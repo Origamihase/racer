@@ -1,6 +1,6 @@
 // Stadt-Baukasten, Teil Straße: Laternen, Ampeln, Haltestellen, Bänke, Kübel, Bäume, Marktstände, Weihnachtsmarkt,
 // Rummel, Ladesäulen, Bahnübergang, Baustelle, Wertstoffinsel, Blitzer, Ortstafeln, Wegweiser, Banner, Wimpel, Ziel-Tor
-// und geparkte Spielzeugautos. Ursprung jedes Teils: Mitte seines Fußes auf dem Boden, die Schauseite blickt nach +z
+// und geparkte Wagen. Ursprung jedes Teils: Mitte seines Fußes auf dem Boden, die Schauseite blickt nach +z
 // (zur Fahrbahn). Teile mit freiem Text (Ortstafel, Wegweiser, Banner, Ziel) baut kit.build(name, { text … }) mit
 // einer Texttafel je Text (Leinwand einmal gemalt, im Cache); alles andere ist Instanz-Geometrie.
 import * as THREE from 'three';
@@ -10,9 +10,7 @@ import { strauss } from './blumen.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
-import { CAR_TYPES } from '../../models/vehicles.js';
-import { ohneWurf } from '../../util.js';
-import { parkNetze } from '../../models/autobau.js';
+import { CAR_TYPES, COLORS } from '../../models/vehicles.js';
 import { schriftFeld } from '../../schrift.js';
 
 const TAU = Math.PI * 2;
@@ -1242,6 +1240,8 @@ prop('carousel', 'fair', (b) => {
   return { w: 9.2, d: 9.2, h: 7.0, r: 4.6 };
 }, { tints: [PAL.red, 0x3f8fd0, 0xf4a6c0] });
 
+/** Farben der Gondeln am Riesenrad. */
+const GONDELN = [0xe5483a, 0x3f8fd0, 0xf2b632, 0x4fae6a, 0xf4a6c0, 0xfdfbf5, 0x6b7fa8, 0xb07cc6];
 /** Riesenrad: zwei Stützen-Böcke, Nabe; Speichen und Gondeln drehen sich (Gondeln bleiben senkrecht). */
 const WHEEL = { R: 9, y: 11, n: 12 };
 function ferrisFrame(b) {
@@ -1410,60 +1410,49 @@ prop('signPosts', 'sign', (b) => {
   return { w: 2.0, d: 0.2, h: 2.25 };
 });
 
-// --- Parkende Spielzeugautos (Karosserie in der Instanzfarbe) ------------------------------------------------------
+// --- Geparkte Wagen ------------------------------------------------------------------------------------------------
 /**
- * Lichter geparkter Autos sind aus (der Eigentümer, 21.11.: „Parkende Autos sollten kein aktives Rücklicht haben“):
- * dunkelrotes Glas hinten, graues vorn. Es leuchtet nur der fahrende Verkehr (models/vehicles.js).
+ * Lacke geparkter Wagen, für den Plan eines Orts: Jeder steht so oft in der Liste, wie es sein Gewicht im Verkehr sagt
+ * (models/vehicles.js COLORS). Nur Silber, Weiß, Grau und Graphit sind viel seltener als auf der Autobahn: Am Straßenrand
+ * eines bunten Orts haben die meisten Wagen Farbe.
  */
-export const LAMP_OFF = frei({ tail: 0x6a2420, head: 0x8f8c82 });
-
+const NEUTRAL = new Set([0xc3c8ce, 0x2b2e34, 0xf2f3f0, 0x6d747d]);
+export const PARK_LACKE = COLORS.flatMap(([farbe, gewicht]) => new Array(Math.round(NEUTRAL.has(farbe) ? gewicht * 0.35 : gewicht)).fill(farbe));
 /**
- * Stehendes Auto im Bauplan des Verkehrs (models/autobau.js), auf die Länge L und die Breite Wd gestreckt, Front nach
- * +z, Lichter aus (LAMP_OFF). farbe: fester Lack, sonst färbt ihn die Instanzfarbe. grob: die Fernform des Verkehrs, so
- * sieht man es ab 260 m (Fassung lod 1). schatten false: Er wirft keinen (kit/terminal.js, Autozug). Die Netze entstehen
- * ohne Wurf (ohneWurf): der Baukasten zieht dieselben Zufallszahlen wie vor Paket B7.
+ * Ein geparkter Wagen: derselbe wie im Verkehr (models/autotypen.js), Front nach +z. Der Baustein selbst hat keine Flächen,
+ * er sagt nur, welcher Wagen hier steht (info.wagen: Typ, Ort und Drehung im Baustein; ohne eigene Farbe in der des
+ * Bausteins) und wie groß er ist. Gezeichnet werden alle Wagen eines Orts gemeinsam (standwagen.js). mehr(b, Höhe): was
+ * noch auf ihm liegt.
  */
-const parkCache = new Map();
-export function stehendesAuto(b, typ, L, Wd, { farbe = null, grob = b.lod > 0, schatten = true } = {}) {
-  const p = CAR_TYPES[typ];
-  const einmal = (key, bau) => {
-    if (!parkCache.has(key)) parkCache.set(key, ohneWurf(bau));
-    return parkCache.get(key);
-  };
-  const netz = einmal(`${typ}|${grob}`, () => parkNetze(p, LAMP_OFF, grob));
-  const lack = farbe === null ? netz.lack : einmal(`${typ}|${grob}|${farbe}`, () => {
-    const g = netz.lack.clone();
-    const [c, f] = [g.attributes.color, new THREE.Color(farbe)];
-    for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * f.r, c.getY(i) * f.g, c.getZ(i) * f.b);
-    return g;
-  });
-  b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => b.xf([0, 0, 0], [0, 0, 0], [Wd / (2 * p.half + 0.06), 1, L / p.L], () => {
-    (farbe === null ? b.T : b.F).geometrie(lack, false, schatten);
-    b.G.geometrie(netz.glas, false);
-    b.F.geometrie(netz.rest, false, schatten);
-  }));
+function geparkt(name, typ, o = {}, mehr = null) {
+  prop(name, 'car', (b) => {
+    const { L, half, H } = CAR_TYPES[typ];
+    if (!b.lod) mehr?.(b, H);
+    // (der weiche Bodenfleck reicht rundum über den Wagen hinaus, aber nicht über die Kante des Bordsteins, 1,15 m neben
+    // seiner Mitte: kit/layout.js)
+    return { w: 2 * half + 0.02, d: L + 0.12, h: H, fleck: [Math.min(2 * half + 0.42, 2.3), L + 0.8], wagen: [{ typ, x: 0, y: 0, z: 0, ry: Math.PI }] };
+  }, { tints: PARK_LACKE, far: !!mehr, ...o });
 }
-function parkAuto(b, typ, L, Wd, extra) {
-  stehendesAuto(b, typ, L, Wd);
-  const top = CAR_TYPES[typ].H;
-  if (extra && !b.lod) extra(b, L, Wd, top);
-  return { w: Wd + 0.06, d: L + 0.12, h: top };
-}
-const CAR_TINTS = [0xe5483a, 0x3f8fd0, 0xf2b632, 0x4fae6a, 0xf4a6c0, 0xfdfbf5, 0x6b7fa8, 0xb07cc6];
-prop('carSmall', 'car', (b) => parkAuto(b, 'klein', 3.2, 1.62), { tints: CAR_TINTS });
-prop('carCompact', 'car', (b) => parkAuto(b, 'kompakt', 3.9, 1.72), { tints: CAR_TINTS });
-prop('carVan', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85), { tints: CAR_TINTS });
+geparkt('carSmall', 'klein');
+geparkt('carCompact', 'kompakt');
+geparkt('carSedan', 'limo');
+geparkt('carEstate', 'kombi');
+geparkt('carVan', 'suv');
+geparkt('carSport', 'sport');
+// (die Farbe eines Transporters bestimmt die Firma, die an ihm steht: standwagen.js)
+geparkt('carDelivery', 'transporter', { tints: [0xf2f3f0] });
+geparkt('carCamper', 'wohnmobil', { tints: [0xf4f4f0] });
 // Der Wagen mit Surfbrett parkt nur in Küstenorten (Steckbrief x 'kueste', kit/layout.js): der Eigentümer 12.12., ein
 // Surfbrett passt an die Küste (auch Miami), nicht nach Hanau. Zwei Querträger klemmen auf der Dachreling des SUV
 // (models/gesicht.js), ganz auf dem Dach und nicht über der Frontscheibe, darauf liegt das Brett.
-prop('carVanSurf', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85, (bb, len, w, top) => {
+geparkt('carVanSurf', 'suv', {}, (b, top) => {
   const reling = top + 0.02; // Oberkante der Stäbe
-  for (const z of [0.05, -1.1]) {
-    bb.F.box(0, reling + 0.005, z, 1.2, 0.035, 0.05, PAL.ink);
-    for (const s of [-1, 1]) bb.F.box(s * 0.594, reling - 0.03, z, 0.05, 0.065, 0.07, PAL.ink);
+  for (const z of [0.05, -1.13]) {
+    b.F.box(0, reling + 0.005, z, 1.26, 0.035, 0.05, PAL.ink);
+    for (const s of [-1, 1]) b.F.box(s * 0.622, reling - 0.03, z, 0.05, 0.065, 0.07, PAL.ink);
   }
-  bb.F.rbox(0, reling + 0.04, -0.5, 0.46, 0.06, 2.3, 0.23, PAL.signYellow, { seg: 4, bottom: true }); // aus dem Wagen schaut man von unten darauf
-}), { tints: CAR_TINTS });
+  b.F.rbox(0, reling + 0.04, -0.51, 0.46, 0.06, 2.3, 0.23, PAL.signYellow, { seg: 4, bottom: true }); // aus dem Wagen schaut man von unten darauf
+});
 
 // --- Einzelstücke mit Text ------------------------------------------------------------------------------------------
 const unique = (name, kind, info, build) => {
@@ -1626,7 +1615,7 @@ unique('ferrisWheel', 'fair', { w: 20, d: 4, h: 21, animated: true }, (kit, o = 
     const im = new THREE.InstancedMesh(geo, mat, WHEEL.n);
     im.castShadow = true;
     im.frustumCulled = false;
-    if (geo === gg.tint) for (let i = 0; i < WHEEL.n; i++) im.setColorAt(i, new THREE.Color(CAR_TINTS[i % CAR_TINTS.length]));
+    if (geo === gg.tint) for (let i = 0; i < WHEEL.n; i++) im.setColorAt(i, new THREE.Color(GONDELN[i % GONDELN.length]));
     g.add(im);
     inst.push(im);
   }
@@ -1648,7 +1637,7 @@ unique('ferrisWheel', 'fair', { w: 20, d: 4, h: 21, animated: true }, (kit, o = 
 });
 defs.ferrisFrame = { kind: 'part', far: true, make: (b) => (ferrisFrame(b), { w: 10, d: 4, h: 12 }) };
 defs.ferrisRing = { kind: 'part', far: true, make: (b) => (ferrisWheel(b), { w: 19, d: 1.4, h: 19 }) };
-defs.ferrisGondola = { kind: 'part', far: true, tints: CAR_TINTS, make: (b) => (gondola(b), { w: 1.5, d: 1.5, h: 1.9 }) };
+defs.ferrisGondola = { kind: 'part', far: true, tints: GONDELN, make: (b) => (gondola(b), { w: 1.5, d: 1.5, h: 1.9 }) };
 unique('carouselTurning', 'fair', { w: 9.2, d: 9.2, h: 7, animated: true }, (kit, o = {}) => {
   const g = compose(kit.core, [{ g: kit.geo('carouselBase', !!o.far), tint: o.tint }]);
   const rot = new THREE.Group();

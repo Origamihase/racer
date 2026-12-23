@@ -118,6 +118,9 @@ const LOADER_HALF = 4.5;
 
 const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
 
+/** Wer in den Wartespuren steht: alle Typen des Verkehrs, Wohnmobile öfter als dort (wer übersetzt, macht oft Urlaub). */
+const WARTENDE = ['carSmall', 'carCompact', 'carCompact', 'carSedan', 'carEstate', 'carEstate', 'carVan', 'carVan', 'carSport', 'carDelivery', 'carCamper', 'carCamper'];
+
 /**
  * Plan eines Terminals. opts: { infoOf, art (terminalArt), label (Name der Überfahrt auf der Karte: „Fähre“,
  * „Autozug“, „Eurotunnel“, „Luftfracht“), to (Ziel der Überfahrt, nur an der Abfahrt), arrival, len, seed }.
@@ -165,7 +168,7 @@ export function planTerminal(opts = {}) {
       let u = u0 + rnd() * 3;
       while (u < u1) {
         const truck = rnd() < 0.18;
-        const name = truck ? 'lkw_stehend' : pick(rnd, ['carSmall', 'carCompact', 'carCompact', 'carVan']);
+        const name = truck ? 'lkw_stehend' : pick(rnd, WARTENDE);
         const d = truck ? 16.5 : infoOf(name).d;
         if (u + d > u1) break;
         add(name, x, ay, -(u + d / 2), arrival ? 0 : Math.PI);

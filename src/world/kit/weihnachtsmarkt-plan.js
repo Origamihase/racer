@@ -27,7 +27,7 @@ const PARKEN = { vor: 0.5, d: 1.35, suche: 1.6 };
 // frühestens so weit hinter der Mitte des Platzes (davor steht noch eine Laterne des Brunnens). Dahinter eines gleich hinter
 // ihr (höchstens nah Meter) und weitere, bis dort mit denen des Orts auf bis Metern wenigstens dahinter stehen. abstand:
 // zwischen zweien, tor: so weit neben einer Einfahrt
-const AUTOS = { aussen: 2.1, platz: 2.18, rand: 0.2, ab: 6.3, vor: ['carSmall', 'carCompact'], alle: ['carSmall', 'carCompact', 'carCompact', 'carVan'], nah: 3, dahinter: 2, bis: 30, abstand: [1, 2], tor: 0.5 };
+const AUTOS = { aussen: 2.1, platz: 2.18, rand: 0.2, ab: 6.3, vor: ['carSmall', 'carCompact'], alle: ['carSmall', 'carCompact', 'carCompact', 'carEstate', 'carSedan', 'carVan'], nah: 3, dahinter: 2, bis: 30, abstand: [1, 2], tor: 0.5 };
 const BODEN = /^(pavement|plaza|lawn)/;
 const GAESTE = ['adventmann_tasse', 'adventfrau_stand', 'adventkind_stand', 'adventfrau_tasse', 'adventmann_stand', 'adventkind_wave'];
 const AM_TISCH = ['adventmann_tasse', 'adventfrau_tasse'];
@@ -263,7 +263,7 @@ export function planMarkt(plan, markt, h) {
     const bis = bucht.u1 + AUTOS.bis;
     const imOrt = plan.items.filter((it) => infoOf(it.name).kind === 'car' && it.x > sx(1, 0) && -it.z > bucht.u1 && -it.z < bis).length;
     let da = 0;
-    for (let u = bucht.u1 + AUTOS.rand; u < (da + imOrt < AUTOS.dahinter ? bis : da ? 0 : bucht.u1 + AUTOS.nah); u += 0.3) {
+    for (let u = bucht.u1 + AUTOS.rand; u < (da + imOrt < AUTOS.dahinter ? bis : da ? 0 : bucht.u1 + AUTOS.nah); u += 0.1) {
       // (passt das ausgesuchte nicht, dann vielleicht ein kleines)
       if (!parke(AUTOS.alle[Math.floor(rnd() * AUTOS.alle.length)], u) && !parke('carSmall', u)) continue;
       da++;
@@ -287,9 +287,12 @@ export function planMarkt(plan, markt, h) {
     // (die nächste zählt von der vorigen weiter; findet eine keinen Platz, bleibt ihre Stelle leer)
     let u = anfang;
     for (let i = 0; i < n; i++, u += dir * BOGEN.abstand) {
-      for (let k = 0; k <= suche; k += 0.5) {
-        if (!bogenBei(u + dir * k)) continue;
-        u += dir * k;
+      // (erst vom Platz weg; stehen dort überall Autos, dann ein Stück zurück zur vorigen hin)
+      const zurueck = i ? BOGEN.abstand * 0.4 : 0;
+      for (let k = 0; k <= suche + zurueck; k += 0.5) {
+        const v = u + dir * (k <= suche ? k : suche - k);
+        if (!bogenBei(v)) continue;
+        u = v;
         break;
       }
     }

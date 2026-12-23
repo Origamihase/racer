@@ -3,7 +3,8 @@
 // Vorher waren die Fenster gemalte blaue Flächen, in jeder Straße gleich, egal von wo man schaut. Jetzt steht in ihnen der
 // Himmel mit seinen Wolken und darunter die Häuserzeile gegenüber (world/kit/citycore.js, scheiben). Geprüft ohne
 // Grafikkarte:
-//  1. Welche Flächen spiegeln: in jedem Haus und an jedem parkenden Auto, nah und fern, jede Scheibe und sonst nichts.
+//  1. Welche Flächen spiegeln: in jedem Haus, nah und fern, jede Scheibe und sonst nichts, und die Scheiben jedes
+//     stehenden Wagens (die spiegeln wie die im Verkehr).
 //  2. Eine Scheibe, ein Spiegelbild: Was hinter demselben Glas liegt (Gardine, Rollo, Auslage), gehört zu ihr, und sie hängt
 //     nah wie fern gleich im Rahmen.
 //  3. Das Bild in der Scheibe, gerechnet mit dem Text des Shaders selbst.
@@ -16,6 +17,9 @@ const THREE = await import('three');
 const { W, CLOUD, sunUniforms } = await import('../src/curve.js');
 const { Bau, FENSTER_U, PAL, SCHEIBE, cityCore, mix } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { CAR_TYPES } = await import('../src/models/autotypen.js');
+const { TEIL, paletteLesen } = await import('../src/models/fernform.js');
+const { wagenFlaechen } = await import('./lib/stehwagen.mjs');
 
 let checks = 0;
 let fails = 0;
@@ -149,8 +153,14 @@ const innen = (e, m) => {
   ok(!gemischt.length, `Gardine, Rollo oder Auslage spiegeln anders als ihre Scheibe, an ${erste(gemischt)}`);
   ok(!vorbei.length, `neben Rollo oder Laibung scheint nachts Licht am Rahmen vorbei, an ${erste(vorbei)}`);
   ok(!weg.length, `nah und fern spiegelt verschieden viel, an ${erste(weg)}`);
-  for (const auto of ['carSmall', 'carCompact', 'carVan', 'carVanSurf']) {
-    for (const fern of [false, true]) ok(dreiecke(kits.street.geo(auto, fern).gloss).filter((d) => glas(...d.uv[0])).reduce((s, d) => s + d.a, 0) > 2, `${auto}${fern ? ' fern' : ''}: Die Scheiben des parkenden Autos spiegeln nicht`);
+  // Stehende Wagen haben die Scheiben des Verkehrs: in jeder Form gleich viel Glas, glatt und mit einem Rest Metall
+  for (const typ of [...Object.keys(CAR_TYPES), 'lkw']) {
+    const m2 = ['nah', 'mitte', 'fern'].map((form) => wagenFlaechen(typ, form).filter((t) => t.teil === 'glas' || t.teil === 'glasHell').reduce((s, { p: [a, b, c] }) => s + new THREE.Triangle(...[a, b, c].map((q) => new THREE.Vector3(...q))).getArea(), 0));
+    ok(Math.min(...m2) > 2.5 && Math.min(...m2) > 0.8 * m2[0], `${typ}: Der stehende Wagen hat ${m2.map((v) => v.toFixed(1)).join(', ')} m² Glas (nah, Mitte, fern)`);
+  }
+  for (const teil of ['glas', 'glasHell']) {
+    const { r, m } = paletteLesen(0xc9372c, TEIL[teil], 'steht');
+    ok(r < 0.15 && m > 0.25, `Die Scheiben stehender Wagen spiegeln nicht (${teil}: Rauheit ${r.toFixed(2)}, Metall ${m.toFixed(2)})`);
   }
 }
 {

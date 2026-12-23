@@ -13,7 +13,7 @@ export const BY_PLACE = new Map();
  * Was make(b, lod) selbst meldet (Breite, Tiefe, Höhe …), ohne die Angaben, die der Baukasten und landmark() dazutun:
  * so steht es in landmark-dims.js (tools/landmark-dims.mjs).
  */
-const ADDED = new Set(['name', 'kind', 'tints', 'weight', 'far', 'places', 'slot', 'title', 'animated', 'tris', 'jets']);
+const ADDED = new Set(['name', 'kind', 'tints', 'weight', 'far', 'places', 'slot', 'title', 'animated', 'tris', 'jets', 'wagen']);
 export function landmarkDims(info) {
   return Object.fromEntries(Object.entries(info).filter(([k]) => !ADDED.has(k)));
 }
@@ -30,6 +30,7 @@ let building = null;
  * spins: Teile, die sich drehen (Mühlenflügel, Riesenrad): [{ at: [x, y, z], ry, speed, axis, make(b, lod) }] – make
  * baut um die eigene Nabe (Drehachse axis, sonst z mit Blick nach +z), at und ry setzen die Nabe ins Stück, speed in
  * rad/s. Dann liefert build eine Gruppe mit userData.update(t), die der Ort jedes Bild aufruft.
+ * wagen: Fahrzeuge, die an ihm parken (kit/standwagen.js): [{ typ, x, y, z, ry, farbe }] im Rahmen des Stücks, Front −z.
  */
 export function landmark(name, meta, make) {
   META[name] = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, frei: !!meta.frei, strahler: meta.strahler };
@@ -37,6 +38,7 @@ export function landmark(name, meta, make) {
     if (!BY_PLACE.has(p)) BY_PLACE.set(p, []);
     BY_PLACE.get(p).push(name);
   }
+  const dazu = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins, ...(meta.wagen && { wagen: meta.wagen }) };
   defs[name] = {
     kind: 'landmark',
     far: true,
@@ -52,7 +54,7 @@ export function landmark(name, meta, make) {
         }
       };
       if (meta.strahler !== undefined) b.licht = meta.strahler;
-      const mit = (info) => ({ ...info, places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins });
+      const mit = (info) => ({ ...info, ...dazu });
       const r = benannt(() => make(b, lod));
       // (ein Berg entsteht in Teilen, kit/berge.js)
       if (typeof r.next !== 'function') return mit(r);
@@ -62,7 +64,7 @@ export function landmark(name, meta, make) {
     },
     extras: meta.extras,
     // Maße ohne Bauen (kit.info): der Ortsplan fragt danach, die nahe Fassung entsteht erst, wenn man hinfährt
-    dims: LANDMARK_DIMS[name] && { ...LANDMARK_DIMS[name], places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins },
+    dims: LANDMARK_DIMS[name] && { ...LANDMARK_DIMS[name], ...dazu },
   };
   if (!meta.spins) return;
   meta.spins.forEach((sp, i) => {

@@ -39,6 +39,7 @@ const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { buildPiece } = await import('../src/world/xxl/roadkit.js');
 const { squareOf } = await import('../src/world/xxl/plan.js');
+const { dieWagen } = await import('./lib/stehwagen.mjs');
 
 let fails = 0;
 let checks = 0;
@@ -327,8 +328,8 @@ for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest'])
     const info = city[kn].info(name);
     if (!g || !info?.w || ['lamp', 'tree', 'signal'].includes(info.kind)) continue;
     const [lo, hi] = [[Infinity, Infinity], [-Infinity, -Infinity]];
-    for (const netz of [g.tint, g.fixed, g.roof, g.gloss, g.water, g.light]) {
-      const P = netz?.attributes?.position?.array ?? [];
+    // (samt den Wagen, die zu ihm gehören)
+    for (const P of [...[g.tint, g.fixed, g.roof, g.gloss, g.water, g.light].map((netz) => netz?.attributes?.position?.array ?? []), dieWagen(info, 'huelle').flatMap((t) => t.p.flat())]) {
       for (let i = 0; i < P.length; i += 3) {
         for (const k of [0, 1]) {
           lo[k] = Math.min(lo[k], P[i + 2 * k]);

@@ -17,6 +17,7 @@ import { modellstadtLeben } from './modellstadt-leben.js';
 import { planTerminal } from './terminalplan.js';
 import { darsteller, lebenRaten, lebt } from './leben.js';
 import { lebenPlanen, tageszeit } from './stadtleben.js';
+import { standwagen } from './standwagen.js';
 import { schildwahl } from './schilder.js';
 import { amStueck, inHuelle, ohneWurf } from '../../util.js';
 import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
@@ -404,12 +405,21 @@ export function createCityKit(F, { bend = null } = {}) {
       const mitgebracht = new Set(dazu.dinge);
       const form = (it, far) => (mitgebracht.has(it) ? stumm(() => kitOf(it.name).geo(it.name, far)) : kitOf(it.name).geo(it.name, far));
       const raus = new Set(menschen.filter((it) => !hunde.includes(it)));
+      // die Fahrzeuge, die zu den Bausteinen gehören (info.wagen), im Rahmen des Orts; gezeichnet in standwagen.js
+      const wagen = [];
+      const parkt = (it) => {
+        const i = stumm(() => info(it.name));
+        if (!i.wagen) return;
+        const [c, s] = [Math.cos(it.ry), Math.sin(it.ry)];
+        for (const w of i.wagen) wagen.push({ ...w, x: it.x + w.x * c + w.z * s, y: it.y + w.y, z: it.z - w.x * s + w.z * c, ry: it.ry + w.ry, farbe: w.farbe ?? it.tint ?? i.tints[0] });
+      };
       for (const da of [...plan.items, ...dazu.dinge]) {
         const tafel = tafeln.get(da);
         if (raus.has(da) && !tafel) continue;
         const it = tafel ? { ...da, ...tafel, name: 'tafel_' + info(da.name).pose, tint: undefined } : da;
         // der Brunnen auf der Insel der Straße gehört dem Straßenbau (layout.js planTown, island)
         if (it.external) continue;
+        parkt(it);
         // Wahrzeichen zuerst: ihre nahe Fassung entsteht erst in ihrem eigenen Schritt (nearJobs), nicht schon hier
         // (die hinteren Reihen der Stadttiefe, layout.js planTiefe, sind gewöhnliche Bausteine in den Ortsstücken; ihre
         // Abrufe holen keine Würfe nach, citycore.js stumm)
@@ -598,6 +608,17 @@ export function createCityKit(F, { bend = null } = {}) {
             if (g.userData.update) anim.push(g);
           });
         }
+      }
+      // alle stehenden Fahrzeuge (standwagen.js): eigene Netze, je Bild nach dem Abstand in der Form des Verkehrs
+      if (wagen.length) {
+        const g = standwagen(wagen, { pad: BEND_PAD, ort: plan.place.key ?? plan.place.name, carU: lazy ? -Infinity : null });
+        farJobs.push(function* () {
+          yield* g.fern();
+          root.add(g.group);
+          root.wagen = g.group;
+          anim.push(g.group);
+        });
+        nearJobs.push(g.nah);
       }
       const jobs = [...farJobs, ...nearJobs];
       root.pending = jobs.length;

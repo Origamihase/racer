@@ -39,9 +39,11 @@ const PLANEN = 12;
 const KENNZEICHEN_BAU = KENNZEICHEN.slice(0, 16).map((k) => k.t);
 // Anteil der Pkw mit Aufkleber auf der Heckscheibe und bis wohin er sich zeichnet (m; mit dem Zoom weiter): Auf 70 m ist
 // er 13 Bildpunkte breit
-const KLEBER = { anteil: 0.45, weit: 70 };
+export const KLEBER = { anteil: 0.45, weit: 70 };
 // Lackfarben, auf die der Aufkleber vom blauen Wagen passt
 const BLAU = [0x2f5fa8, 0x4aa3d8, 0x7fc8e8];
+/** Passt der Aufkleber a (data-aufschriften.js) zu einem Wagen in dieser Farbe mit diesem Kennzeichen? */
+export const kleberPasst = (a, farbe, platte) => !a.nur || (a.nur === 'blau' ? BLAU.includes(farbe) : platte.startsWith(a.nur));
 
 // Was als Nächstes kommt: je Sorte ein Stapel, gemischt aus dem Bereich „beschriftung“ – alles kommt einmal dran, bevor
 // sich etwas wiederholt
@@ -95,7 +97,7 @@ export const fernZoom = (camera) => Math.max(1, camera.projectionMatrix.elements
 // liegt wenige Millimeter darüber. Ab rund 130 m löst die Tiefe des Bilds das nicht mehr auf (bei 200 m noch rund
 // 1 cm), dann gewänne der Lack und es flimmerte. Deshalb ein fester Tiefenversatz wie bei Schildern und Markierungen:
 // ein paar Stufen der Tiefe nach vorn (AUF). Aus der Nähe sind das Tausendstel Millimeter.
-const AUF = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -4 };
+export const AUF = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -4 };
 // (Blinker liegen über den Leuchten, die selbst schon bis zu fünf Lagen haben: models/fernform.js LAGE_STUFEN)
 const AUF_LEUCHTE = { ...AUF, polygonOffsetUnits: -24 };
 
@@ -605,8 +607,7 @@ export class Vehicle {
     platte ??= NAECHSTE.kennzeichen().t;
     this.beschrifte({ kennzeichen: platte });
     if (this.kleber) {
-      const passt = (a) => !a.nur || (a.nur === 'blau' ? BLAU.includes(this.farbe) : platte.startsWith(a.nur));
-      this.beschrifte({ aufkleber: WURF.chance(KLEBER.anteil) ? NAECHSTE.aufkleber(passt) : null });
+      this.beschrifte({ aufkleber: WURF.chance(KLEBER.anteil) ? NAECHSTE.aufkleber((a) => kleberPasst(a, this.farbe, platte)) : null });
     }
   }
 

@@ -29,6 +29,8 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
 const { FIGURES, placeFigure } = await import('../src/world/kit/brunnenfiguren.js');
+// (geparkte Autos, Lkw und die Wagen auf dem Autozug zeichnet der Ort gemeinsam: hier gehören sie zu ihrem Baustein)
+const { dieWagen, mitWagen } = await import('./lib/stehwagen.mjs');
 const city = createCityKit(W);
 const kit = city.landmarks;
 
@@ -128,8 +130,7 @@ let ringsum = 0;
 for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k].list()) {
   if ((nur && !n.includes(nur)) || UNBENUTZT.has(n)) continue;
   for (const fern of city[k].info(n).far ? [false, true] : [false]) {
-    const geo = city[k].geo(n, fern);
-    const tris = geo ? flaechen(geo) : [];
+    const tris = city[k].geo(n, fern) ? mitWagen(city[k], n, fern) : [];
     if (!tris.length) continue; // Bausteine, die es nur als fertige Gruppe gibt
     const lo = [0, 1, 2].map((j) => tris.reduce((m, t) => Math.min(m, t.p[0][j], t.p[1][j], t.p[2][j]), 1e9));
     const hi = [0, 1, 2].map((j) => tris.reduce((m, t) => Math.max(m, t.p[0][j], t.p[1][j], t.p[2][j]), -1e9));
@@ -180,10 +181,8 @@ for (const [k, n, [x, y, z], ziel, fov, fern = false] of HINEIN) {
 // Der Dachträger unter dem Surfbrett (23.12.2026): Beide Stangen liegen über dem Dach und klemmen mit beiden Enden auf der
 // Reling. Die vordere hing vor dem Dach in der Luft, bis 23 cm über der Frontscheibe.
 if (!nur || 'carVanSurf'.includes(nur)) {
-  const art = (t) => t.p.flat().map((v) => v.toFixed(4)).join();
-  const wagen = flaechen(city.street.geo('carVan', false));
-  const blech = new Set(wagen.map(art));
-  const dunkel = flaechen(city.street.geo('carVanSurf', false)).filter((t) => !blech.has(art(t)) && t.c[0] + t.c[1] + t.c[2] < 0.3);
+  const wagen = dieWagen(city.street.info('carVanSurf'));
+  const dunkel = flaechen(city.street.geo('carVanSurf', false)).filter((t) => t.c[0] + t.c[1] + t.c[2] < 0.3);
   // was unter dem Punkt x, z liegt: { tief (Abstand nach unten), n (Normale) }
   const unter = (x, y, z) => wagen.reduce((best, { p: [a, b, c], n }) => {
     const d = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]);
@@ -214,9 +213,8 @@ const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
 let stuecke = 0;
 for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].list()) {
   if ((nur && !n.includes(nur)) || TEIL.has(n) || FREI.has(n) || city[k].info(n).h < 0.5) continue;
-  const geo = city[k].geo(n, false);
-  if (!geo) continue; // elf Bausteine gibt es nur als fertige Gruppe (bausteine-test)
-  const tris = flaechen(geo);
+  if (!city[k].geo(n, false)) continue; // elf Bausteine gibt es nur als fertige Gruppe (bausteine-test)
+  const tris = mitWagen(city[k], n);
   if (SCHIENE.has(n)) tris.push(...flaechen(city.terminal.geo('gleis', false)));
   const s = schwebt(tris, 0.125);
   stuecke++;
@@ -228,15 +226,14 @@ const HAENGT = new Set(['stallBakery']);
 let klein = 0;
 for (const k of ['street', 'fountains']) for (const n of city[k].list()) {
   if ((nur && !n.includes(nur)) || TEIL.has(n) || HAENGT.has(n) || city[k].info(n).h < 0.5) continue;
-  const geo = city[k].geo(n, false);
-  if (!geo) continue;
-  const tris = flaechen(geo);
+  if (!city[k].geo(n, false)) continue;
+  const tris = mitWagen(city[k], n);
   const s = schwebt(tris, 0.04);
   klein++;
   ok(s.gross <= 0.15, `${n}: ein Teil von ${(s.gross * 100).toFixed(0)} cm hängt in der Luft bei ${s.wo}`);
   if (k !== 'street') continue;
-  // Rohre bis 6 cm Halbmesser auf Augenhöhe und darunter
-  const enden = freieEnden(tris).filter((e) => e.r < 0.06 && Number(e.wo.split(' / ')[1]) < 2.2);
+  // Rohre bis 6 cm Halbmesser auf Augenhöhe und darunter (nicht an den Wagen: dort sind es Auspuff und Leuchten)
+  const enden = freieEnden(flaechen(city[k].geo(n, false))).filter((e) => e.r < 0.06 && Number(e.wo.split(' / ')[1]) < 2.2);
   ok(!enden.length, `${n}: ${enden.length} Rohre enden offen in der Luft, eins bei ${enden[0]?.wo}`);
 }
 // Und jede Brunnenfigur für sich, noch feiner (die Weltkugel in Pont-de-l'Isère hatte einen losen Ring, der Ritter hielt

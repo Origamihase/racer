@@ -17,6 +17,7 @@ import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 import { planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
+import { PLATZ, parkreihe } from './parkreihe.js';
 import { amStueck, inHuelle } from '../../util.js';
 
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
@@ -821,6 +822,8 @@ export function* planOrt(place, opts = {}) {
   const uc = isl ? Math.round(isl.u) : Math.round(Math.min(len - S / 2 - 30, Math.max(S / 2 + 40, opts.goal ?? len * 0.6)));
   const sq = { kind: 'main', side: 1, u0: uc - S / 2, u1: uc + S / 2, d0: lineD, d1: lineD + D };
   plan.squares.push(sq);
+  // vor dem Platz stehen drei Poller auf dem Streifen (unten gesetzt), dort parkt niemand: von wo bis wo (m), mit Abstand
+  const poller = { u: sq.u0 - 2, von: sq.u0 - 2 - 1.35 - 1.2, bis: sq.u0 - 2 + 1.35 + 1.2 };
   const fountains = [];
   const fountainAt = (kind, x, y, u, ry, o = {}) => {
     // o.def: eine Spielart der Art (nebenbrunnen.js, gleiche Grundfläche), sonst die Art selbst
@@ -889,6 +892,7 @@ export function* planOrt(place, opts = {}) {
   // Surfbrett auf dem Dach nur in Orten an der Meeresküste (Steckbrief x 'kueste', unabhängig von der Bauweise: der
   // Eigentümer 12.12., „auch an Orten wie Miami“); die Wahl des Wagens bleibt dieselbe
   const seebad = prof.kueste;
+  const parkRnd = rng(hashKey('Parkreihe ' + (opts.seed ?? place.key ?? place.name ?? 'Ort')));
   const fx = centre ? sx(1, md) : main.f.x;
   add(lamp, fx + mr + 1.4, top, -(uc - mr * 0.7), 0);
   add(lamp, fx - mr * 0.5, top, -(uc + mr + 1.6), 0);
@@ -1620,6 +1624,7 @@ export function* planOrt(place, opts = {}) {
     let k = 0;
     let lampNo = 0;
     let lampK = 0;
+    const geparkt = []; // die Lacke der Wagen am Bordstein dieser Seite
     while (u < len - 12) {
       yield;
       while (unterBahn(u)) u++;
@@ -1635,16 +1640,26 @@ export function* planOrt(place, opts = {}) {
         if (tram && TRAM_AT.has(lampNo++) && !onSquare(u + 10) && !onSquare(u + 16) && u + 20 < len - 3) {
           add('tramStop', sx(side, 1.15), top, -(u + 13), toRoad(side));
         } else if (size !== 'dorf' && rnd() < cars) {
+          // die Plätze; wer dort steht, sucht parkreihe.js aus
+          const plaetze = [];
           let cu = a + 1;
           while (cu + 4.6 < b) {
             yield;
             const wahl = pick(rnd, ['carSmall', 'carCompact', 'carCompact', 'carVan']);
-            const car = seebad && wahl === 'carVan' ? 'carVanSurf' : wahl;
-            const ci = infoOf(car);
-            if (onSquare(cu) || onSquare(cu + ci.d) || cu + ci.d > len - 2) break;
-            add(car, sx(side, 1.15), top, -(cu + ci.d / 2), side > 0 ? Math.PI : 0);
-            cu += ci.d + 1.2 + rnd() * 1.5;
+            const d = PLATZ[wahl];
+            if (onSquare(cu) || onSquare(cu + d) || cu + d > len - 2) break;
+            plaetze.push({ wahl, u: cu, lack: pick(rnd, infoOf(wahl).tints) });
+            cu += d + 1.2 + rnd() * 1.5;
           }
+          yield;
+          const beiPollern = (von, bis) => side > 0 && bis > poller.von && von < poller.bis;
+          const reihe = parkreihe(plaetze.filter((p) => !beiPollern(p.u, p.u + PLATZ[p.wahl])), {
+            infoOf, rnd: parkRnd, lacke: infoOf('carCompact').tints, davor: geparkt, surf: seebad,
+            frei: (v) => !onSquare(v) && v < len - 2 && !beiPollern(v, v),
+            hoch: !views.some((v) => v.side === side && b > v.u0 - 3 && a < v.u1 + 3),
+          });
+          for (const w of reihe) add(w.name, sx(side, w.quer), top, -w.u, (side > 0 ? Math.PI : 0) + w.schief, { tint: w.lack });
+          geparkt.push(...reihe.filter((w) => w.name !== 'carDelivery').map((w) => w.lack));
         } else if (u + 13 < len - 3 && !onSquare(u + 13) && !unterBahn(u + 13) && !views.some((v) => v.side === side && u + 13 > v.u0 - 3 && u + 13 < v.u1 + 3)) {
           // Krone (bis 2 m Radius) bleibt über dem Gehweg; vor einer Sichtlücke steht keiner
           // der Straßenbaum des Orts; wo keiner steht (enge Altstadt), ein Blumenkübel
@@ -1705,7 +1720,7 @@ export function* planOrt(place, opts = {}) {
     plan.texts.push({ name: 'townExit', x: sx(1, 0.9), y: top, z: -(len - 8), ry: 0, text: sign, next: opts.nextName ?? '' });
   }
   yield;
-  add('bollards3', sx(1, 1.0), top, -(uc - S / 2 - 2), Math.PI / 2);
+  add('bollards3', sx(1, 1.0), top, -poller.u, Math.PI / 2);
   // Laternen der Brücke: je Seite in gleichem Abstand von Ufer zu Ufer, am Bordstein wie im übrigen Ort
   if (river) {
     for (const side of [1, -1]) {
@@ -2201,8 +2216,8 @@ export function planRest(opts = {}) {
   for (const x of [39, 46, 53, 60, 67]) marks.push({ kind: 'line', x0: x - 0.06, x1: x + 0.06, z0: -73, z1: -13 });
   // Autos an den Zapfsäulen (die Inseln liegen bei x 18,5 und 26,5)
   add('carCompact', 22.5, pave, -26, Math.PI);
-  add('carSmall', 22.5, pave, -41, Math.PI);
-  add('carVan', 16.3, pave, -35.5, Math.PI);
+  add('carEstate', 22.5, pave, -41, Math.PI);
+  add('carSedan', 16.3, pave, -35.5, Math.PI);
 
   // 3. Ladepark: Vorderkante an der Zufahrt, Buchten quer (Bug nach +x), Säulen am Bug
   const parkU = 67;
@@ -2259,7 +2274,7 @@ export function planRest(opts = {}) {
   let k = 0;
   for (let u = 85.3; u < 137; u += 2.6, k++) {
     if (k % 3 === 1 || rnd() < 0.3) continue;
-    add(pick(rnd, ['carSmall', 'carCompact', 'carCompact', 'carVan']), 14.6, pave, -u, Math.PI / 2);
+    add(pick(rnd, ['carSmall', 'carCompact', 'carSedan', 'carEstate', 'carVan', 'carSport', 'carCompact', 'carEstate']), 14.6, pave, -u, Math.PI / 2);
   }
   const [dx, dz] = toRoad(shopX, -shopU, si.door[0], si.door[1]);
   for (const du of [-8, 8]) add('bench', 18.2, pave, dz + du, Math.PI / 2);

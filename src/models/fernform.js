@@ -1,11 +1,12 @@
 // Material der Autos (die Netze dazu: models/autobau.js).
 //
 // Jeder Pkw und der Sattelzug ohne seine Plane sind in jeder Form ein einziges Netz mit einem Material: Die Farbe jeder
-// Fläche kommt aus einer kleinen Palette (eine Textur, 64 × 128 Bildpunkte). Jede Fläche zeigt mit ihrer
-// Textur-Koordinate auf eine Spalte (TEIL), jede Wagenfarbe hat zwei Zeilen (Rücklicht, Bremslicht). Drei weitere
-// Zeilen tragen, wo es leuchtet (mit und ohne Bremse) und wie rau und wie metallisch jedes Teil ist. Alle Autos teilen
+// Fläche kommt aus einer kleinen Palette (eine Textur, 64 × 256 Bildpunkte). Jede Fläche zeigt mit ihrer
+// Textur-Koordinate auf eine Spalte (TEIL), jede Wagenfarbe hat zwei Zeilen (Rücklicht, Bremslicht). Weitere Zeilen
+// tragen, wo es leuchtet (mit und ohne Bremse) und wie rau und wie metallisch jedes Teil ist. Alle Autos teilen
 // sich damit ein Shader-Programm und eine Textur; Bremsen wechselt nur das Material (nächste Zeile). Nachts leuchten
 // dazu die Scheinwerfer (Grün in den Zeilen der Leuchten).
+// Stehende Wagen (world/kit/standwagen.js) nehmen dieselbe Palette, je Farbe eine eigene Zeile: Lichter aus.
 // Verkehr steht bis rund 1.300 m vor dem Wagen in der Welt, und die Tiefe des Bilds löst dort nur noch 40 cm auf. Wo
 // zwei Flächen dicht hintereinander liegen (Kennzeichen und Leuchten vor dem Blech, Räder vor dem Radhaus), trägt die
 // vordere eine Lage (Attribut lage, LAGE_STUFEN): Das Material rückt sie in der Tiefe zum Auge, im Bild bleibt sie, wo
@@ -17,12 +18,16 @@ import { PAL } from '../world/kit/palette.js';
 
 /** Spalten der Palette (eine je Teil); eine Textur-Koordinate u gehört zur Spalte u · SPALTEN − 0,5. */
 export const SPALTEN = 64;
-const ZEILEN = 128;
-const MASKE_BREMS = ZEILEN - 4; // Zeile: wo es beim Bremsen leuchtet
+const ZEILEN = 256;
+const STAND = 128; // ab dieser Zeile die stehenden Wagen
+const MASKE_AUS = ZEILEN - 4; // Zeile: Es leuchtet nichts (stehende Wagen)
+const MASKE_BREMS = ZEILEN - 3; // Zeile: wo es beim Bremsen leuchtet
 const MASKE = ZEILEN - 2; // Zeile: wo es sonst leuchtet
 const WERTE = ZEILEN - 1; // Zeile: Rauheit (Grün) und Metall (Blau, in Teilen von METALL_MAX)
 /** So viele Wagenfarben fasst die Palette (je zwei Zeilen); wer darüber hinaus käme, behielte die Nahform. */
-export const FARBEN_MAX = MASKE_BREMS / 2;
+export const FARBEN_MAX = STAND / 2;
+/** So viele Farben fasst sie für stehende Wagen (je eine Zeile). */
+export const STAND_MAX = MASKE_AUS - STAND;
 
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const srgb = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
@@ -140,10 +145,10 @@ export const TEIL = Object.fromEntries(TEILE.map(([name], i) => [name, i]));
 /** Textur-Koordinate, mit der eine Fläche die Spalte teil der Palette liest (die Zeile wählt das Material). */
 export const paletteUv = (teil) => [(teil + 0.5) / SPALTEN, 0.5 / ZEILEN];
 /**
- * Farbe (linear) einer Spalte für eine Wagenfarbe ohne Palette (geparkte Autos im Stadtbaukasten, models/autobau.js):
- * lack 0xrrggbb oder null für Weiß (dort färbt die Instanzfarbe).
+ * Lichter stehender Wagen sind aus (der Eigentümer, 21.11.2026: „Parkende Autos sollten kein aktives Rücklicht haben“):
+ * dunkelrotes Glas hinten, graues vorn. Es leuchtet nur der fahrende Verkehr.
  */
-export const teilFarbe = (name, lack = 0xffffff) => TEILE[TEIL[name]][1].f({ lack: lin(lack), brems: false });
+export const LAMPE_AUS = { licht: 0x6a2420, linse: 0x8f8c82, tagfahr: 0x8f8c82 };
 
 let P = null;
 /** Die Palette: Textur, vergebene Zeilen je Wagenfarbe, Materialien je Wagenfarbe. */
@@ -176,8 +181,17 @@ function palette() {
     t.needsUpdate = true;
     return t;
   };
-  P = { data, basis, blick, zeilen: new Map(), mats: new Map(), maske: [blick(MASKE), blick(MASKE_BREMS)], werte: blick(WERTE) };
+  P = { data, basis, blick, zeilen: new Map(), mats: new Map(), maske: [blick(MASKE), blick(MASKE_BREMS)], werte: blick(WERTE), stand: new Map(), steht: null };
   return P;
+}
+
+/** Eine Zeile der Palette füllen: farbeVon(Teil, Name) → [r, g, b] linear. */
+function zeileFuellen(zeile, farbeVon) {
+  TEILE.forEach(([name, t], s) => {
+    const f = farbeVon(t, name);
+    const a = (zeile * SPALTEN + s) * 4;
+    for (let i = 0; i < 3; i++) P.data[a + i] = byte(f[i]);
+  });
 }
 
 /** Die beiden Zeilen einer Wagenfarbe (Rücklicht, Bremslicht) anlegen; −1, wenn die Palette voll ist. */
@@ -189,14 +203,26 @@ function zeileVon(farbe) {
   p.zeilen.set(farbe, zeile);
   for (const brems of [0, 1]) {
     const z = { farbe, lack: lin(farbe), brems: !!brems };
-    TEILE.forEach(([, t], s) => {
-      const f = t.f(z);
-      const a = ((zeile + brems) * SPALTEN + s) * 4;
-      for (let i = 0; i < 3; i++) p.data[a + i] = byte(f[i]);
-    });
+    zeileFuellen(zeile + brems, (t) => t.f(z));
   }
   return zeile;
 }
+
+/** Die Zeile einer Lackfarbe für stehende Wagen (Lichter aus, LAMPE_AUS). */
+function standZeile(farbe) {
+  const p = palette();
+  if (p.stand.has(farbe)) return p.stand.get(farbe);
+  if (p.stand.size >= STAND_MAX) throw new Error('fernform.js: mehr Farben stehender Wagen, als die Palette fasst');
+  const zeile = STAND + p.stand.size;
+  p.stand.set(farbe, zeile);
+  const z = { farbe, lack: lin(farbe), brems: false };
+  zeileFuellen(zeile, (t, name) => (LAMPE_AUS[name] === undefined ? t.f(z) : lin(LAMPE_AUS[name])));
+  // (die Grafikkarte hat die Palette schon: Mit der nächsten Textur, die sie braucht, bekommt sie die neue Zeile)
+  if (p.steht) p.steht.map.needsUpdate = true;
+  return zeile;
+}
+/** Textur-Koordinate v, mit der eine Ecke eines verschmolzenen Netzes (standMaterial) die Zeile dieser Farbe liest. */
+export const standV = (farbe) => (standZeile(farbe) + 0.5) / ZEILEN;
 
 /**
  * So viele Schritte der Tiefe des Bilds rückt eine aufgesetzte Fläche je Lage zum Auge, so viele wie Kennzeichen und
@@ -223,8 +249,8 @@ const LAGE_SCHRITT = 2 ** -23;
 const PROJEKTION = 'gl_Position = projectionMatrix * mvPosition;';
 
 // Nachts leuchten die Scheinwerfer (Grün der Maske), so stark wie die des eigenen Wagens (models/tesla.js setLicht):
-// uLampe steht für alle (curve.js, main.js). Bei Regen sind sie auch am Tag an (curve.js REGENLICHT). Geparkte Autos
-// haben eigenes Material und bleiben dunkel (parkNetze).
+// uLampe steht für alle (curve.js, main.js). Bei Regen sind sie auch am Tag an (curve.js REGENLICHT). Stehende Wagen
+// lesen eine Maske, in der nichts leuchtet (standMaterial).
 const LEUCHTEN = '#include <emissivemap_fragment>';
 const SCHEINWERFER = `${LEUCHTEN}
 totalEmissiveRadiance += (vec3(1.6, 1.72, 1.9) * emissiveColor.g + diffuseColor.rgb * (1.7 * emissiveColor.b)) * max(uLampe, ${REGENLICHT_GLSL});`;
@@ -293,19 +319,39 @@ export function fernMaterialien(farbe, leuchten) {
   if (p.mats.has(farbe)) return p.mats.get(farbe);
   const zeile = zeileVon(farbe);
   if (zeile < 0) return null;
-  const m = [0, 1].map((brems) => fernMaterial(p.blick(zeile + brems), leuchten[brems], brems));
+  const m = [0, 1].map((brems) => fernMaterial(p.blick(zeile + brems), leuchten[brems], p.maske[brems]));
   p.mats.set(farbe, m);
   return m;
 }
 
 /**
- * Material der Fernform, das die Palette mit map liest (ein Blick auf ihre Zeilen), Rücklicht in der Stärke licht; brems:
- * 1 beim Bremsen (dann leuchtet auch, was sonst dunkel bleibt).
+ * Material stehender Wagen (world/kit/standwagen.js), dasselbe Programm wie das der fahrenden. Mit farbe: für einen
+ * Wagen in den Netzen des Verkehrs, seine Zeile wählt die Textur. Ohne: für viele Wagen in einem Netz, jede Ecke nennt
+ * ihre Zeile selbst (v aus standV); wo es leuchtet und wie rau alles ist, steht für alle in derselben Zeile, die
+ * Texturen dafür dehnen sie über die ganze Höhe (repeat.y = 0). In ohneWurf aufrufen.
  */
-function fernMaterial(map, licht, brems = 0) {
+export function standMaterial(farbe = null) {
   const p = palette();
+  if (farbe !== null) return fernMaterial(p.blick(standZeile(farbe)), 0, p.blick(MASKE_AUS));
+  if (!p.steht) {
+    const ueberall = (zeile) => {
+      const t = p.blick(zeile);
+      t.repeat.y = 0;
+      t.offset.y = (zeile + 0.5) / ZEILEN;
+      return t;
+    };
+    p.steht = fernMaterial(p.blick(0), 0, ueberall(MASKE_AUS), ueberall(WERTE));
+  }
+  return p.steht;
+}
+
+/**
+ * Material der Fernform, das die Palette mit map liest (ein Blick auf ihre Zeilen), Rücklicht in der Stärke licht; maske:
+ * wo es leuchtet (beim Bremsen auch, was sonst dunkel bleibt), werte: Rauheit und Metall.
+ */
+function fernMaterial(map, licht, maske = palette().maske[0], werte = palette().werte) {
   return mitLage(W.std({
-    map, emissiveMap: p.maske[brems], roughnessMap: p.werte, metalnessMap: p.werte,
+    map, emissiveMap: maske, roughnessMap: werte, metalnessMap: werte,
     emissive: 0xff0000, emissiveIntensity: licht, roughness: 1, metalness: METALL_MAX, envMapIntensity: 0.95,
   }));
 }
@@ -332,15 +378,19 @@ export function fernRuecklichter() {
   return out;
 }
 
-/** Für Prüfstände: Farbe (linear), Rauheit, Metall und Leuchten einer Spalte, wie sie in der Palette stehen. */
+/**
+ * Für Prüfstände: Farbe (linear), Rauheit, Metall und Leuchten einer Spalte, wie sie in der Palette stehen. brems: beim
+ * Bremsen, 'steht': die Zeile der stehenden Wagen.
+ */
 export function paletteLesen(farbe, teil, brems = false) {
   const p = palette();
-  const zeile = zeileVon(farbe);
+  const steht = brems === 'steht';
+  const zeile = steht ? standZeile(farbe) : zeileVon(farbe);
   if (zeile < 0) return null;
   const at = (z) => ((z * SPALTEN + teil) * 4);
-  const a = at(zeile + (brems ? 1 : 0));
+  const a = at(zeile + (brems && !steht ? 1 : 0));
   const f = [0, 1, 2].map((i) => linear(p.data[a + i] / 255));
-  const leucht = at(brems ? MASKE_BREMS : MASKE);
+  const leucht = at(steht ? MASKE_AUS : brems ? MASKE_BREMS : MASKE);
   return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: linear(p.data[leucht] / 255), vorn: p.data[leucht + 1] / 255, nachts: p.data[leucht + 2] / 255, zeile, zeilen: p.zeilen.size };
 }
 
