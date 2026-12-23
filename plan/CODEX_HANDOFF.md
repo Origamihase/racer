@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Eine Aktionstaste und die freie Lücke am Weihnachtsmarkt
+
+- **PR / Commit & Datum** [#386](https://github.com/Origamihase/racer/pull/386) · `00d8d9f6` · 23.12.2026
+- **Kategorie** Steuerung und Parken
+- **Ausgangslage** Verschiedene Knöpfe für jeden Halt, ein zweites Angebot am Automaten in vier Orten und Bordsteinschäden beim Wischen an der Parklücke. Der Eigentümer möchte wie an der Ladesäule auf der eigenen Spur halten und den Wagen auf Tastendruck einparken lassen.
+- **Änderung** `aktion.js` ordnet E, RB und den gemeinsamen Touchknopf dem aktuellen Halt zu. X wischt. `parkfahrt.js` nutzt Vorrollen und Geschwindigkeitsverlauf der Ladesäule. Die Rückwärtsfahrt über zwei Kreisbögen endet parallel zum Bordstein. Erst dann beginnt der Besuch, anschließend parkt der Wagen automatisch aus. Die vier Automaten in Geiselwind, Gelbensande, Haunetal und Krausnick liegen außerhalb des Ladebereichs.
+- **Verifikation** Build, Lint, 36 Prüfstände, die zehn neuen oder geänderten Prüfstände mit verschobenem Zufall, Klickprobe am Handy und Szenen-Probe am Markt. `npm test -- =aktion =marktkauf` vergleicht die Haltebereiche aller 427 Orte und prüft den Abstand zu Bordstein, Gegenverkehr und geparkten Autos einschließlich Außenspiegeln. Im alten Wischversuch 30 Schäden in 216 Durchfahrten, danach mit Wisch und ohne je 0 von 216.
+- **Folgehinweise für Claude Code** Die Ansage der Lücke aus #374 bleibt in `Marktkauf.ansage`. Für den geplanten zweiten Satz bitte `hinweisTaste('einparken', device)` bzw. auf Touch „Einparken“ verwenden. Die Taste ist erst im Stand aktiv. Während einer Parkfahrt beginnt keine weitere Durchsage zur Lücke. Die neue Prüfung `aktion` ist hier dokumentiert, weil `tools/PRUEFEN.md` von #381 belegt ist.
+
 ## Abstand der NPC-Autos am Stauende
 
 - **PR / Commit & Datum** [#371](https://github.com/Origamihase/racer/pull/371) · `075bfe8` · 22.12.2026
