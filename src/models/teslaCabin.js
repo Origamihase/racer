@@ -42,33 +42,39 @@ function faerben(g, color, shade) {
   return g;
 }
 
+/** Farben des Mittelbildschirms bei Tag und im Dunkeln, dieselben wie im Cockpit (cockpit/screen.js LIGHT und DARK). */
+export const ANZEIGE = {
+  hell: { bg: '#eceef0', panel: '#f4f5f6', text: '#1d1f22', lane: '#c3c7cc', car: '#9aa0a8', dock: '#1b1c1f' },
+  dunkel: { bg: '#141518', panel: '#1b1c20', text: '#f2f3f5', lane: '#4a4f57', car: '#6d737c', dock: '#0c0d0f' },
+};
+
 /**
- * Mittelbildschirm von außen: nur die Aufteilung des echten Bildschirms (cockpit/screen.js) in dessen hellen
- * Farben – Fahrzeugspalte mit Tempo und Spuren, Kopfleiste, dunkle Symbolleiste. Keine Karte: Das Navi zeigt nur,
- * was die Welt wirklich hat, und ein Kartenbild hier hätte mit der Strecke nichts zu tun.
+ * Mittelbildschirm von außen: nur die Aufteilung des echten Bildschirms (cockpit/screen.js) in den Farben F – Fahrzeugspalte
+ * mit Tempo und Spuren, Kopfleiste, dunkle Symbolleiste. Keine Karte: Das Navi zeigt nur, was die Welt wirklich hat, und
+ * ein Kartenbild hier hätte mit der Strecke nichts zu tun.
  */
-function screenTexture() {
+function screenTexture(F) {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 156;
   const g = c.getContext('2d');
   // Kartenseite ohne Inhalt, oben die Kopfleiste mit Name und Uhrzeit als graue Zeilen
-  g.fillStyle = '#eceef0';
+  g.fillStyle = F.bg;
   g.fillRect(0, 0, 256, 156);
   g.fillStyle = '#9097a1';
   g.fillRect(100, 5, 36, 3);
   g.fillRect(212, 5, 36, 3);
   // links die Fahrzeugspalte: Tempo oben, darunter drei Spuren mit dem eigenen Wagen
-  g.fillStyle = '#f4f5f6';
+  g.fillStyle = F.panel;
   g.fillRect(0, 0, 93, 156);
-  g.fillStyle = '#1d1f22';
+  g.fillStyle = F.text;
   g.fillRect(12, 12, 30, 14);
-  g.fillStyle = '#c3c7cc';
+  g.fillStyle = F.lane;
   for (const x of [22, 46, 70]) g.fillRect(x, 40, 2, 92);
-  g.fillStyle = '#9aa0a8';
+  g.fillStyle = F.car;
   g.fillRect(52, 98, 12, 22);
   // unten die dunkle Symbolleiste
-  g.fillStyle = '#1b1c1f';
+  g.fillStyle = F.dock;
   g.fillRect(0, 140, 256, 16);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -78,7 +84,8 @@ function screenTexture() {
 /**
  * ctx: { R: Randkurven der Außenhaut (teslaAussen.js raender, nach bleche()), wheel: Object3D an der Lenkradmitte
  * (Achse = lokales z) }.
- * Gibt { group, recLed } zurück; recLed ist die rote REC-Lampe vorn an der Action-Cam (blinkt in tesla.update).
+ * Gibt { group, recLed, seatMegaphone, setAnzeige } zurück; recLed ist die rote REC-Lampe vorn an der Action-Cam (blinkt in
+ * tesla.update), setAnzeige(true) stellt den Bildschirm auf seine dunklen Farben.
  */
 export function buildTeslaCabin({ R, wheel }) {
   const group = new THREE.Group();
@@ -164,7 +171,9 @@ export function buildTeslaCabin({ R, wheel }) {
   add(at(place(new THREE.CylinderGeometry(0.018, 0.024, 0.13, 10), 0, -0.13, -0.03), sm), C.low);
   add(at(place(rbox(0.036, 0.022, 0.024, 0.006), 0, 0.119, -0.004), sm), 0x1d1f23);
   add(at(place(new THREE.CylinderGeometry(0.0075, 0.0075, 0.004, 12).rotateX(Math.PI / 2), 0, 0.119, 0.0085), sm), 0x0a1420);
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.2), W.basic({ map: screenTexture() }));
+  const [hell, dunkel] = [screenTexture(ANZEIGE.hell), screenTexture(ANZEIGE.dunkel)];
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.2), W.basic({ map: hell }));
+  screen.name = 'Mittelbildschirm';
   screen.applyMatrix4(sm);
   screen.position.addScaledVector(new THREE.Vector3(0, 0, 1).applyEuler(screen.rotation), 0.0005);
   group.add(screen);
@@ -232,5 +241,8 @@ export function buildTeslaCabin({ R, wheel }) {
   for (const g of parts) g.dispose();
   group.add(mesh);
   const seatMegaphone = (show) => mesh.geometry.setDrawRange(0, show ? Infinity : mesh.geometry.index.count - megaN);
-  return { group, recLed, seatMegaphone };
+  const setAnzeige = (nachts) => {
+    screen.material.map = nachts ? dunkel : hell;
+  };
+  return { group, recLed, seatMegaphone, setAnzeige };
 }

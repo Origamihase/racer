@@ -3,6 +3,7 @@
 // Licht sie gehört, geschaltet wird über vier Stärken.
 import * as THREE from 'three';
 import { W, LICHTKARTE } from '../curve.js';
+import { SPIEGELUNG_NACHT } from '../game/tageszeit.js';
 
 /** Stoffe: Farbe (linear), Rauheit, Metall, Anteil der Spiegelung (in Höhlungen kommt wenig Himmel an). */
 export const STOFF = {
@@ -68,6 +69,7 @@ const z = (v) => v.toFixed(2);
 const UMFELD_GLSL = /* glsl */ `
 uniform float uUmWeg;
 uniform vec3 uUmOrt;
+uniform vec3 uUmHimmel;
 float cwReihe(vec3 p, vec3 r) {
   return (${z(UMFELD.abstand)} - p.x * r.x / (abs(r.x) + 0.12)) / max(abs(r.x), 0.08);
 }
@@ -91,14 +93,27 @@ vec3 cwNachts(vec3 p, vec3 r, float t) {
   return k.rgb * k.rgb * (uLampe * ${z(UMFELD.nachts)} * (1.0 - smoothstep(0.25, 1.0, o.y / max(k.a * ${z(K.hoch)}, 0.1))));
 }
 vec3 cwSpiegelbild(vec3 himmel, vec2 u, vec3 nachts) {
-  return u.x * mix(himmel, dot(himmel, vec3(0.3, 0.5, 0.2)) * vec3(1.05, 1.0, 0.9), u.y) + nachts;
+  return u.x * uUmHimmel * mix(himmel, dot(himmel, vec3(0.3, 0.5, 0.2)) * vec3(1.05, 1.0, 0.9), u.y) + nachts;
 }
 `;
-/** Werte dafür, gemeinsam für alle Materialien eines Wagens: ort ist sein Platz in der Welt, uUmWeg setzt fahre(). */
-export const umfeld = (ort) => ({ uUmWeg: { value: 0 }, uUmOrt: { value: ort } });
+/**
+ * Werte dafür, gemeinsam für alle Materialien eines Wagens: ort ist sein Platz in der Welt, uUmWeg setzt fahre(), uUmHimmel
+ * nachthimmel().
+ */
+export const umfeld = (ort) => ({ uUmWeg: { value: 0 }, uUmOrt: { value: ort }, uUmHimmel: { value: new THREE.Vector3(1, 1, 1) } });
 /** Gefahrener Weg s (m): Die Bäume und Häuser im Lack ziehen vorbei. */
 export function fahre(u, s) {
   u.uUmWeg.value = s % UMFELD.runde;
+}
+/**
+ * Nachthimmel im Lack: nacht 0 am Tag … 1 (game/tageszeit.js). Nachts verliert das Umgebungsbild viel mehr als das Licht auf
+ * der Straße (SPIEGELUNG_NACHT). Ohne Laternen war der schwarze Wagen dort nur ein Fleck ohne Form. MOND: Um Mitternacht
+ * spiegelt er so viel mehr vom Himmel (rot, grün, blau). Dahin wird es gleichmäßig dunkler, in der Dämmerung nie heller.
+ */
+const MOND = new THREE.Vector3(2.4, 3.1, 3.9);
+export function nachthimmel(u, nacht) {
+  const rest = SPIEGELUNG_NACHT * nacht;
+  u.uUmHimmel.value.setScalar(1).lerp(MOND, rest / (1 - nacht + rest));
 }
 const vorMain = (f, dazu) => f.replace('void main() {', `${dazu}void main() {`);
 const spiegelt = (f) => vorMain(nach(f, '#include <lights_fragment_maps>', `{

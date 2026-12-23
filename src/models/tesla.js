@@ -5,7 +5,7 @@ import { buildTeslaCabin } from './teslaCabin.js';
 import { L, ACHSE, ACHSE_Y, uToZ, kamm, form, haus, normale, treffer } from './teslaForm.js';
 import { Netz, lerp, raender, bleche, scheiben, seite, senkrecht, laengs, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE } from './teslaAussen.js';
 import { teile, SPIEGEL, PORT, portUmriss } from './teslaTeile.js';
-import { umfeld, fahre, stoffMaterial, lichtMaterial, lackMaterial, glasMaterial, fensterMaterial, BLINK_HZ } from './teslaStoff.js';
+import { umfeld, fahre, nachthimmel, stoffMaterial, lichtMaterial, lackMaterial, glasMaterial, fensterMaterial, BLINK_HZ } from './teslaStoff.js';
 import { bodyPoint } from './teslaShape.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
@@ -402,6 +402,10 @@ function baue() {
   let brake = false;
   let reverse = false;
   let blinkt = 0;
+  // Rücklicht dunkelrot, Bremslicht hell: sonst sieht beides im Tonemapping gleich aus
+  const ruecklicht = () => {
+    licht.z = brake ? 0.95 : 0.2 + 0.2 * licht.y;
+  };
 
   return {
     root,
@@ -419,9 +423,17 @@ function baue() {
       if (!port) port = buildPort();
       return port;
     },
-    /** Bodenschatten: bei Regen kräftiger (die Sonne wirft dann kaum noch Schatten). */
-    setGroundShade(rain) {
-      groundMat.opacity = 0.62 + 0.23 * Math.min(1, Math.max(0, rain));
+    /** Bodenschatten: k 0 neben dem Schatten der Sonne … 1, wo sie keinen wirft (dann kräftiger, sonst schwebt der Wagen). */
+    setGroundShade(k) {
+      groundMat.opacity = 0.62 + 0.23 * Math.min(1, Math.max(0, k));
+    },
+    /**
+     * Nachts schimmert der Himmel im Lack (teslaStoff.js): k 0 am Tag … 1. dunkel: Der Mittelbildschirm zeigt seine dunklen
+     * Farben, wie im Cockpit (game.darkDisplay). Er blieb von außen weiß und stand nachts als helles Blatt im Wagen.
+     */
+    setNacht(k, dunkel) {
+      nachthimmel(ringsum, k);
+      cabin.setAnzeige(dunkel);
     },
     setVest(v) {
       adam.setVest(v);
@@ -472,8 +484,10 @@ function baue() {
       for (const w of wheels) w.position.y = TESLA.wheelR + w.position.z * pitch - w.position.x * roll - heave;
       bodenlage(ground, pitch, roll, heave);
     },
+    /** Abblendlicht (k 0 … 1), und mit ihm wird das Rücklicht kräftiger: Nachts war es schwächer als das der anderen Wagen. */
     setLicht(k) {
       licht.y = k;
+      ruecklicht();
     },
     get bremst() {
       return brake;
@@ -481,8 +495,7 @@ function baue() {
     setBrake(b) {
       if (b === brake) return;
       brake = b;
-      // Rücklicht dunkelrot, Bremslicht hell: sonst sieht beides im Tonemapping gleich aus
-      licht.z = b ? 0.95 : 0.2;
+      ruecklicht();
     },
     /** Rückfahrlicht an, solange der Rückwärtsgang drin ist (rollend oder stehend). */
     setReverse(r) {

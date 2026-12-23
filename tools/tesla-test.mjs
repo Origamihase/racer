@@ -14,11 +14,13 @@
 //  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, und durch die Scheiben gesehen ist er rundum
 //     zu. Nichts steht vor dem Tagfahrlicht, und jede Fuge ist ein durchgehender Strich, an der Heckscheibe bis in die
 //     Ecken, an den Leuchten genau bis an ihren Rand.
-//  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen.
+//  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen. Der Bildschirm im
+//     Wagen ist auch von außen nachts dunkel wie im Cockpit.
 //  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
 //     Kante in der Mitte des Wagens, keine einzelnen Baumkronen als braune Flecken auf der Haube, es zieht beim Fahren
-//     vorbei, und nachts leuchten die Lampen darin.
+//     vorbei, nachts leuchten die Lampen darin, und es bleibt genug Himmel, dass man auch ohne Lampen seine Form sieht.
 //  8. Der Umbau verschiebt keine Zahl aus der Zufallsfolge des Spiels.
+import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { installDom } from './lib/fakedom.mjs';
 import { rechner } from './lib/glsl.mjs';
@@ -36,6 +38,8 @@ const { raender, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE, R_ACHSE, EINLASS } = await i
 const { BLINK_HZ, STOFF } = await import('../src/models/teslaStoff.js');
 const { LIGHTS } = await import('../src/models/vehicles.js');
 const { TeslaDamage } = await import('../src/models/damage-fx.js');
+const { SPIEGELUNG_NACHT } = await import('../src/game/tageszeit.js');
+const { ANZEIGE } = await import('../src/models/teslaCabin.js');
 
 let checks = 0;
 let fails = 0;
@@ -664,8 +668,30 @@ function kanten() {
   tesla.setReverse(false);
   tesla.setLicht(1);
   ok(an.y === 1, 'Abblendlicht: geht nicht an');
+  // nachts so hell wie die anderen Wagen (es blieb bei zwei Dritteln davon), das Bremslicht noch deutlich heller
+  const beiNacht = an.z;
+  ok(beiNacht > LIGHTS.tail[0] && beiNacht < LIGHTS.tail[1], `Rücklicht: Mit Abblendlicht leuchtet es mit ${beiNacht.toFixed(2)}, die anderen Wagen mit ${LIGHTS.tail.join(' bis ')}`);
+  tesla.setBrake(true);
+  ok(an.z > 2 * beiNacht, 'Bremslicht: Nachts ist es nicht deutlich heller als das Rücklicht');
+  tesla.setBrake(false);
   tesla.setLicht(0);
   ok(an.equals(ruhe), 'Leuchten: Nach dem Ausschalten ist nicht alles wie vorher');
+
+  // Der Mittelbildschirm: Im Cockpit wird er nachts und bei starkem Regen dunkel, außen blieb er weiß und stand als helles Blatt im
+  // schwarzen Wagen
+  const quelle = (datei) => readFileSync(new URL(`../src/${datei}`, import.meta.url), 'utf8');
+  for (const [name, F] of [['LIGHT', ANZEIGE.hell], ['DARK', ANZEIGE.dunkel]]) {
+    const innen = new RegExp(`const ${name} = ({[^}]+})`).exec(quelle('cockpit/screen.js'))?.[1];
+    const T = new Function(`return ${innen ?? '{}'};`)();
+    ok(Object.entries(F).every(([k, v]) => T[k] === v), `Bildschirm: Von außen hat er andere Farben als im Cockpit (${name})`);
+  }
+  const schirm = root.getObjectByName('Mittelbildschirm').material;
+  const tags = schirm.map;
+  tesla.setNacht(1, true);
+  const nachts = schirm.map;
+  tesla.setNacht(0, false);
+  ok(nachts.isTexture && nachts !== tags && nachts.colorSpace === tags.colorSpace && schirm.map === tags, 'Bildschirm: Von außen bleibt er nachts hell');
+  ok(/tesla\.setNacht\(phase\.nacht, [^)]*game\.darkDisplay\)/.test(quelle('main.js')), 'main.js: Der Bildschirm folgt von außen nicht dem im Cockpit (game.darkDisplay)');
 }
 
 // --- 7. Was sich im Lack spiegelt ---------------------------------------------------------------------------------------
@@ -742,7 +768,21 @@ function kanten() {
   ok(bild(tuer, [1, 0.05, 0]).nachts.every((x) => x === 0), 'Spiegelung: Am Tag leuchten Lampen im Lack');
   const nacht = bild(tuer, [1, 0.05, 0], { ...umgebung, uLampe: 1 }).nachts;
   ok(nacht[0] > 0.05 && nacht[0] < 1, `Spiegelung: Nachts sind die Lampen im Lack nicht zu sehen (${nacht[0].toFixed(2)})`);
-  console.log(`7. Spiegelung: größter Sprung über die Mitte ${jetzt.toFixed(3)}; Haube und Deckel: ${haube.punkte} Stellen, davon ${haube.dunkel} mit Bäumen`);
+  // Vom Himmel des Tages bleibt nachts im Lack so viel übrig (rot, grün, blau). Bei 6 % wie im Umgebungsbild war der Wagen auf der
+  // dunklen Autobahn ein schwarzer Fleck ohne Form
+  const spiegelbild = rechner(text, 'cwSpiegelbild');
+  const himmelBei = (n) => {
+    tesla.setNacht(n);
+    return spiegelbild({ uUmHimmel: shader.uniforms.uUmHimmel.value.toArray() }, [1, 1, 1], [1, 0], [0, 0, 0]).map((x) => x * (1 - (1 - SPIEGELUNG_NACHT) * n));
+  };
+  const abend = Array.from({ length: 51 }, (_, i) => himmelBei(i / 50));
+  ok(abend[0].every((x) => x === 1), 'Nachthimmel: Er schimmert schon am Tag im Lack');
+  ok(abend.every((h, i) => !i || h.every((x, j) => x < abend[i - 1][j])), 'Nachthimmel: Der Lack wird in der Dämmerung zwischendurch heller');
+  const mitternacht = abend.at(-1);
+  ok(Math.min(...mitternacht) > 0.13 && Math.max(...mitternacht) < 0.26, `Nachthimmel: Um Mitternacht bleiben ${mitternacht.map((x) => (100 * x).toFixed(0)).join(', ')} % vom Himmel im Lack`);
+  tesla.setNacht(0);
+  ok(shader.uniforms.uUmHimmel.value.toArray().every((x) => x === 1), 'Nachthimmel: Am Morgen bleibt etwas davon im Lack');
+  console.log(`7. Spiegelung: größter Sprung über die Mitte ${jetzt.toFixed(3)}; Haube und Deckel: ${haube.punkte} Stellen, davon ${haube.dunkel} mit Bäumen; vom Himmel bleiben nachts ${mitternacht.map((x) => (100 * x).toFixed(0)).join(', ')} %`);
 }
 
 // --- 8. Zufall ----------------------------------------------------------------------------------------------------------
