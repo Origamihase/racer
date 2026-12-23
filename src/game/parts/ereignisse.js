@@ -277,6 +277,10 @@ export const FACTS = {
   rechts: (g) => Math.abs(g.player.x - rechteSpur(g.player)) <= SPUR_HALB,
   troedelt: (g) => g.rolltLangsam() && g.troedel.seit >= TROEDELT.dauer,
   flink: (g) => !g.troedel?.gerufen,
+  // zuegig: Er fährt gerade so flott, wie es hier geht (Autobahn ab 100 km/h, sonst fast das Limit) – für alles, was vom
+  // Tempo schwärmt. (Code-Audit 11 R70-A17, 23.12.2026: Die Laune einer schnellen Runde hält noch gut zwei Minuten vor.
+  // „Flott! Höchsttempo!“ stand darum auch bei 73 km/h auf der Autobahn im Chat, einmal gleich hinter „Trödel-Adam 🐌“)
+  zuegig: (g) => FACTS.faehrt(g) && (g.player.kmh >= TROEDELT.kmh || g.haeltLimit()),
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),
   folge: (g) => g.ds.just('folge'),

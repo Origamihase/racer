@@ -968,6 +968,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const { CHAT, STUDIO, DURCHSAGEN } = DATA;
   // die Durchsicht (der Eigentümer: „Wir sind auf der Autobahn und streamen in Full HD“ im Ort, „Chatstimmung mau durch
   // Funkloch“ ohne Funkloch): Wer in den allgemeinen Vorräten so etwas sagt, braucht das Stichwort dazu
+  const GLEICH = /\b[Gg]leich\b[^.!?]*\b(Brunnen|BrunnenTV|Folge)\b/;
   const RULES = [
     [/Autobahn|Rechts fahren|Raststätte|Überhol/, 'ab'],
     [/Full HD|Bild (ist|und)|so scharf|kein Funkloch/, 'netz'],
@@ -975,7 +976,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/Regen(?!sburg)|regnet/, 'regen'],
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
     [/10 € mehr|Navi-Ziel ändert|stabilisiert/, 'offen'],
-    [/Wann sind wir da|bald da|noch an\?|kommt bestimmt ein Brunnen/, 'ziel'],
+    [/Wann sind wir da|bald da|noch an\?/, 'ziel'],
+    // (gleich kommt eine Folge nur kurz vor dem Ziel: Seit dem 19.12.2026 liegen elf bis sechzehn Minuten zwischen zweien,
+    // „Gleich kommt bestimmt ein Brunnen“ stand auch zehn Minuten davor im Chat, R70-A15)
+    [GLEICH, 'nah'],
     // (der Rekord von 2021, 14 Stunden 36 Minuten Sendezeit, liegt noch vor uns; Audit 9, Befund ZA1)
     [REKORD_2021, 'rekord'],
     // (dunkel oder spät ist es erst abends: der Eigentümer, 19.12.2026, „Nur abends“ – „Auf der Landstraße ist es so
@@ -1086,21 +1090,25 @@ function folgenMitschreiben(game, log, seed, episodes) {
       }
     }
   }
-  // Lob auf flotte Runden (CHAT.flott): Was vom Tempo dieses Augenblicks schwärmt, kommt nur in Fahrt, was Ziele zählt,
-  // erst ab dem zweiten (22.12.2026: „Wir kommen unterwegs nicht mehr zum Halten“ stand auch an der Ladesäule und am
-  // Brunnen im Chat, „Schon wieder ein Ziel geschafft?!“ in der ersten Runde).
+  // Lob auf flotte Runden (CHAT.flott): Was vom Tempo dieses Augenblicks schwärmt, kommt nur in flotter Fahrt (zuegig),
+  // was Ziele zählt, erst ab dem zweiten (22.12.2026: „Wir kommen unterwegs nicht mehr zum Halten“ stand auch an der
+  // Ladesäule und am Brunnen im Chat, „Schon wieder ein Ziel geschafft?!“ in der ersten Runde. Code-Audit 11 R70-A17,
+  // 23.12.2026: „Flott! Höchsttempo!“ auch bei 73 km/h auf der Autobahn).
   {
     const LOB = [
-      [/\b(zu|so) (flott|schnell)\b(?! wie)|^Flott!|\bläuft flott\b|\bfliegen\b|\bheben\b.*\bab\b|\bzum Halten\b|\bVollgas\b|\bkm\/h\b|\bGeschwindigkeit\b|\bExpresstempo\b|\bkommt kaum hinterher\b|\bweiter!/i, ['faehrt', 'ab']],
-      [/\bZiel um Ziel\b|\bwieder ein Ziel\b/, ['ziele']],
+      [/\b(zu|so) (flott|schnell)\b|^Flott!|\bläuft flott\b|\bfliegen\b|\bheben\b.*\bab\b|\bzum Halten\b|\bVollgas\b|\bkm\/h\b|\bGeschwindigkeit\b|tempo\b|\bkommt kaum hinterher\b|\bweiter!|^Freie Bahn!|\bzack zack\b|Trödel/i, 'zuegig'],
+      [/\bZiel um Ziel\b|\bwieder ein Ziel\b/, 'ziele'],
     ];
-    for (const line of CHAT.flott) for (const [re, keys] of LOB) if (re.test(untag(line))) ok(keys.some((k) => tags(line).includes(k)), `flott: „${line}“ behauptet etwas (${keys.join(' oder ')}) ohne Stichwort`);
-    // … und im Stream: keine davon am Brunnen oder an der Säule, kein Lob in den ersten 150 s
+    for (const line of CHAT.flott) for (const [re, key] of LOB) if (re.test(untag(line))) ok(tags(line).includes(key), `flott: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
+    // … und im Stream: keine davon am Brunnen oder an der Säule, kein Lob in den ersten 150 s, und keins aufs Tempo, solange
+    // er langsam rollt (ab der zwölften Minute fährt er von neun Minuten je drei nur 75 km/h)
     const roh = new Map(CHAT.flott.map((l) => [untag(l), tags(l)]));
     let lobe = 0;
     let ohneZiel = 0;
+    let lahm = 0;
     for (const seed of [21, 23, 24]) {
-      const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, live: true, charge: true });
+      const driver = { ...DRIVERS.zuegig };
+      const S = makeStream({ driver, seed, endless: true, live: true, charge: true });
       const { game } = S;
       const chat = S.game.ui.chat;
       game.ui.chat = (m) => {
@@ -1109,14 +1117,19 @@ function folgenMitschreiben(game, log, seed, episodes) {
           lobe++;
           if (game.stats.naviReached < 2) ohneZiel++;
           ok(game.t >= 150, `flott: „${m.text}“ nach ${game.t.toFixed(0)} s, da ist noch nichts gefahren`);
-          ok(!t.includes('faehrt') || (!game.tv && !game.charging && game.player.kmh >= 3), `flott: „${m.text}“, der Wagen steht (${game.tv ? 'am Brunnen' : game.charging ? 'an der Säule' : 'am Rand'})`);
+          if (game.rolltLangsam()) lahm++;
+          ok(!t.includes('zuegig') || (!game.tv && !game.charging && game.player.kmh >= 3), `flott: „${m.text}“, der Wagen steht (${game.tv ? 'am Brunnen' : game.charging ? 'an der Säule' : 'am Rand'})`);
+          ok(!LOB[0][0].test(m.text) || !game.rolltLangsam(), `flott: „${m.text}“ bei ${game.player.kmh.toFixed(0)} km/h (${S.trip.section.kind})`);
           ok(!t.includes('ziele') || game.stats.naviReached >= 2, `flott: „${m.text}“ nach ${game.stats.naviReached} Zielen`);
         }
         return chat.call(game.ui, m);
       };
-      for (let k = 0; k < 2700; k++) S.step(1);
+      for (let k = 0; k < 2700; k++) {
+        driver.cruise = k > 720 && (k - 720) % 540 < 180 ? 75 : DRIVERS.zuegig.cruise;
+        S.step(1);
+      }
     }
-    ok(lobe > 60 && ohneZiel > 5, `flott: nur ${lobe} Zeilen im Stream, ${ohneZiel} vor dem zweiten Ziel – prüft der Abschnitt noch?`);
+    ok(lobe > 60 && ohneZiel > 5 && lahm > 3, `flott: nur ${lobe} Zeilen im Stream, ${ohneZiel} vor dem zweiten Ziel, ${lahm}, während er langsam rollt – prüft der Abschnitt noch?`);
   }
   // (samt den eigenen Durchsagen der Orte, data-orte-durchsagen.js)
   for (const d of [...DURCHSAGEN, ...Object.values(ORT_DURCHSAGEN).flat()]) {
@@ -1174,10 +1187,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Alle Texte aus data.js samt Chat: Durchsagen mit when, Zeilen mit [Stichworten].
   {
     // (die linke Spur kostet nur dann etwas, wenn sie zu ist: Code-Audit 11 R68-A1, 23.12.2026, Kassandra sagte es, während
-    // sie noch zehn Sekunden frei war)
+    // sie noch zehn Sekunden frei war; R70-A18, der Chat schrieb „links kostet extra“, neun Sekunden nachdem jemand sie
+    // freigeschaltet hatte)
     const BEHAUPTET = [
       [/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']],
-      [/\blinke Spur kostet\b/, ['linkszu']],
+      [/\blink(e Spur|s) kostet\b/, ['linkszu']],
       [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
