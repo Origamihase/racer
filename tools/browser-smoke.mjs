@@ -21,6 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './lib/konsole.mjs';
 import { speicherFuellen, zeileMessen, speicherVollTouch } from './lib/speicherzeile.mjs';
 import { menuTextProbe, RECHNER, titelAmRechner } from './lib/menutext.mjs';
+import { CAR_TYPES } from '../src/models/vehicles.js';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -141,6 +142,35 @@ try {
     __MA.tesla.setWindow(0);
     __MA.rain(0);
   });
+  // … und jede Fahrzeugart einmal wirklich im Bild, mit und ohne Bremslicht, Blinker und Blaulicht: Die Polizei oben kommt
+  // von hinten und war in keinem der Bilder zu sehen. Dass ihre Aufschrift erst in der Fahrt übersetzt wurde, blieb darum
+  // hier verborgen (Code-Audit 11 R65-A6, 23.12.2026)
+  const gezeichnet = await page.evaluate((arten) => {
+    const { THREE, scene, camera, renderer } = __MA;
+    const wagen = arten.map((art, i) => {
+      const v = __MA.fahrzeug(art, {});
+      v.group.position.copy(new THREE.Vector3((i - arten.length / 2) * 3, -1, -30).applyMatrix4(camera.matrixWorld));
+      v.group.traverse((o) => (o.frustumCulled = false));
+      v.setPoliceText?.('PROBE');
+      scene.add(v.group);
+      return v;
+    });
+    const vorher = renderer.info.programs.length;
+    for (const an of [false, true]) {
+      for (const v of wagen) {
+        v.setBrake(an);
+        v.setBlink(an ? 2 : 0);
+        v.updateLights(an ? 0.1 : 0, an);
+      }
+      __MA.redraw();
+    }
+    // (die Aufschrift hat ein Programm: Der Streifenwagen war also im Bild)
+    let schrift = 0;
+    wagen[arten.indexOf('polizei')].group.traverse((o) => (schrift += o.material?.transparent && renderer.properties.get(o.material).currentProgram ? 1 : 0));
+    for (const v of wagen) scene.remove(v.group);
+    return { schrift, dazu: renderer.info.programs.length - vorher };
+  }, [...Object.keys(CAR_TYPES), 'lkw', 'schwer', 'begleit', 'polizei']);
+  pruefe(gezeichnet.schrift > 0, 'Prüfung: Der Streifenwagen war in keinem Bild, seine Aufschrift hat kein Programm');
   const neu = (await programme()).filter((k) => !geladen.has(k));
   pruefe(!neu.length, `${neu.length} Shader erst in der Fahrt übersetzt: ${neu.map((k) => k.slice(-40)).join(' · ')}`);
   // … auch was es nur in manchen Folgen und Schattenkarten gibt (Audit 9, Befund LF3, 16.12.2026): zwei Regenbogen
@@ -163,6 +193,16 @@ try {
       __MA.scene.remove(bogen);
       bogen.userData.dispose();
     }
+    // (und ein Bausch des Stickstoffnebels: Eine Spezialfolge kommt in der Probe nie vor, Code-Audit 11 R65-A7)
+    const nebel = __MA.nebel();
+    nebel.frustumCulled = false;
+    nebel.material.opacity = 0.5;
+    __MA.scene.add(nebel);
+    __MA.redraw();
+    for (const p of neuSeit()) if (R.properties.get(nebel.material).currentProgram === p) out.push(`Stickstoffnebel: ${p.type} ${p.cacheKey.slice(-30)}`);
+    if (!R.properties.get(nebel.material).currentProgram) out.push('Prüfung: der Stickstoffnebel war nicht im Bild');
+    __MA.scene.remove(nebel);
+    nebel.material.dispose();
     const tex = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
     tex.needsUpdate = true;
     const box = new T.BoxGeometry(0.01, 0.01, 0.01);
@@ -189,7 +229,7 @@ try {
     return out;
   });
   pruefe(!selten.length, `${selten.length} Shader erst in der Fahrt übersetzt: ${selten.join(' · ')}`);
-  console.log('✓ alle Shader beim Laden übersetzt (auch Regenbogen und Schatten mit Textur)');
+  console.log('✓ alle Shader beim Laden übersetzt (auch jede Fahrzeugart, Regenbogen, Stickstoffnebel und Schatten mit Textur)');
 
   schritt = 'Zwischenstand';
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));

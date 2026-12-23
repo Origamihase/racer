@@ -234,13 +234,10 @@ function dachbalken(key) {
   return g;
 }
 
-/**
- * Schriftzug „POLIZEI / Gifhorn“ als Folie auf beiden Flanken des Polizei-Kombis: ein Streifen dicht vor der Flanke
- * (über ihre Kante bei 70 % der Höhe geknickt wie sie), zwischen den Radläufen. In ohneWurf aufrufen.
- */
-let policeDecal = null;
-function policeDecals() {
-  if (policeDecal) return policeDecal;
+/** Die Folie „POLIZEI / Gifhorn“ (Schrift auf durchsichtigem Grund), eine für alle Streifenwagen. In ohneWurf aufrufen. */
+let policeFolie = null;
+function polizeiFolie() {
+  if (policeFolie) return policeFolie;
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 192;
@@ -255,7 +252,31 @@ function policeDecals() {
   const tex = schriftTextur(new THREE.CanvasTexture(c));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  const mat = W.std({ map: tex, transparent: true, depthWrite: false, roughness: 0.4, ...AUF });
+  policeFolie = W.std({ map: tex, transparent: true, depthWrite: false, roughness: 0.4, ...AUF });
+  return policeFolie;
+}
+
+/**
+ * Ein winziges Dreieck mit dieser Folie zum Übersetzen beim Laden (main/aufwaermen.js): Kein anderes Material der Welt
+ * ist durchscheinend, mit Bild und nur von vorn zu sehen, sein Programm entstand darum erst mit dem ersten Streifenwagen
+ * im Bild, und das Bild stockte (Code-Audit 11 R65-A6, 23.12.2026). In ohneWurf aufrufen.
+ */
+export function polizeiMuster() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.01, 0, 0, 0, 0, 0.01], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 2));
+  return new THREE.Mesh(g, polizeiFolie());
+}
+
+/**
+ * Der Schriftzug auf beiden Flanken des Polizei-Kombis: ein Streifen dicht vor der Flanke (über ihre Kante bei 70 % der
+ * Höhe geknickt wie sie), zwischen den Radläufen. In ohneWurf aufrufen.
+ */
+let policeDecal = null;
+function policeDecals() {
+  if (policeDecal) return policeDecal;
+  const mat = polizeiFolie();
   const b = netzVon('polizei').bauplan;
   const [u0, u1] = [1.62, 3.22];
   // Querschnitt in der Mitte der Folie: Punkte 4 (unten an der Flanke), 5 (Kante), 6 (Schulter); x je Höhe y
