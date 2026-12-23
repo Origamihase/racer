@@ -892,9 +892,9 @@ function gesicht(N, K) {
     const schraeg = look.braue ?? 0.1;
     auflage(N, K, sx * 21, kind ? 24 : 22, 1.0, F.braue, [[-0.135, -0.02], [0.135, -0.02], [0.11, 0.028], [-0.11, 0.028]], { kippen: sx * -schraeg });
     auflage(N, K, sx * 38, -17, 1.0, F.haut, oval(0.21, 0.17, 6), { mitte: F.wange, rund: true });
-    // Ohren (wo die Frisur sie frei lässt)
+    // Ohren (wo die Frisur sie frei lässt; am runden Kopf wölbt sich auch das Haar, dort liegen sie weiter außen)
     if (!FRISUR[look.haar ?? 'kurz'].ohrZu && look.hut !== 'helm') {
-      const q = amKopf(K, sx * 93 * D, -4, 0.97).p;
+      const q = amKopf(K, sx * 93 * D, -4, fein ? 1.03 : 0.98).p;
       N.kugel(J.kopf, q, [K.hr * 0.1, K.hr * 0.19, K.hr * 0.14], F.haut, { ws: 4, hs: 2, a0: TAU / 8, k: 0.95 });
     }
   }
@@ -953,11 +953,21 @@ function schale(N, K, wi, reihen, f, { oben = null, fOben = null, offen = false,
     return e;
   };
   const t = offen ? m - 1 : m;
+  // (wo eine Reihe auf der nächsten liegt, ist dazwischen nichts, am Übergang ein Dreieck)
+  const eins = (i, j) => P[i][j].every((v, k) => v === P[i + 1][j][k]);
+  const weit = (p, q) => Math.hypot(p[0] + q[0], p[2] + q[2]);
   for (let i = 0; i < P.length - 1; i++) {
     for (let j = 0; j < t; j++) {
       if (da && !da(i, j)) continue;
+      const k = (j + 1) % m;
+      const [zu, weg] = [eins(i, j), eins(i, k)];
+      if (zu && weg) continue;
       const ff = farbe(i, j);
-      N.vier(ecke(i, j, ff), ecke(i, (j + 1) % m, ff), ecke(i + 1, (j + 1) % m, ff), ecke(i + 1, j, ff));
+      const [u, v] = [ecke(i + 1, j, ff), ecke(i + 1, k, ff)];
+      const [a, c] = [zu ? u : ecke(i, j, ff), weg ? v : ecke(i, k, ff)];
+      // (geteilt wird entlang der Diagonale, die weiter außen liegt: Die andere schnitte in den Kopf)
+      if (weit(P[i][j], P[i + 1][k]) > weit(P[i][k], P[i + 1][j]) - 1e-6) N.vier(a, c, v, u);
+      else N.vier(c, v, u, a);
     }
   }
   if (oben !== null) {
@@ -992,37 +1002,60 @@ const rp = (y, nah) => {
   return 0;
 };
 const OHR = Math.sin(14 * D) * 0.97; // Höhe des Kopfrings über den Ohren
+const UNTER = Math.sin(-22 * D) * 0.97; // … und die des Rings darunter
 const weich = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-/** Haaransatz (Höhe) rundum: vorn die Stirn, an der Seite vor dem Ohr, hinten der Nacken. */
-const ansatz = (stirn, seite, nacken) => (g) => {
+/**
+ * Haaransatz (Höhe) rundum: vorn die Stirn, an der Seite vor dem Ohr, hinten der Nacken. Er liegt dort, wo der Hals beginnt:
+ * Darüber sähe man von hinten nackte Haut, unter einer Mütze sähe das Haar aus wie eine Augenbinde. (Der einfache Kopf hat
+ * unter LAT_FERN keine Seiten mehr.)
+ */
+const ansatz = (stirn, seite, nacken, nah = 1) => (g) => {
   const a = Math.abs(g);
-  return a < 90 ? stirn + (seite - stirn) * weich(34, 78, a) : seite + (nacken - seite) * weich(95, 160, a);
+  const tief = nah ? nacken : Math.max(nacken, Math.sin(LAT_FERN[0] * D) * 0.97);
+  return a < 90 ? stirn + (seite - stirn) * weich(34, 78, a) : seite + (tief - seite) * weich(88, nah ? 142 : 175, a);
+};
+/**
+ * So weit steht das Haar am Ansatz (Höhe y) vom Kopf ab: über der Stirn und im Nacken knapp, an der Schläfe und hinter dem Ohr
+ * läuft es schräg über die Kanten des Kopfs hinweg.
+ */
+const saum = (g, y, nah, fuelle) => (Math.abs(g) < 30 ? 0.035 : !nah ? 0.1 : y < UNTER - 0.05 ? 0.02 : 0.07 + 0.12 * fuelle);
+/**
+ * Reihe zwischen Haaransatz und nächster Reihe darüber, auf dem Kopfring unter den Ohren: Dort hat der Kopf eine Kante, die
+ * sonst durch das Haar im Nacken käme. Wo der Ansatz höher liegt, fällt sie mit ihm zusammen (schale zeichnet dort nichts).
+ */
+const nackenring = (rand, nah, auf) => (g) => {
+  const [r, y] = rand(g);
+  return y < UNTER - 0.05 ? [rp(UNTER, nah) + auf, UNTER] : [r, y];
 };
 /**
  * Frisur aus einer Schale: vom Haaransatz über die Fülle (Anteil des Radius) bis zum Scheitel. tolle: vorn aufgestellt,
  * scheitel: zur Seite gekämmt, welle: Locken am Umriss. lang: Das Haar fällt an den Seiten und hinten bis zur Höhe
  * lang.bis, ab dem Ohr (offen ist nur das Gesicht); lang.weit Abstand, lang.nach nach hinten, lang.spitz schmaler unten.
  */
-const schopf = ({ stirn = 0.5, seite = 0.02, nacken = -0.42, fuelle = 0.1, oben = 0.13, tolle = 0, scheitel = 0, welle = 0, lang = null }) => (N, K, nah) => {
+const schopf = ({ stirn = 0.5, seite = 0.02, nacken = -0.72, fuelle = 0.1, oben = 0.13, tolle = 0, scheitel = 0, welle = 0, lang = null }) => (N, K, nah) => {
   const wi = nah ? KOPF : KOPF_FERN;
   const [ab, bis] = nah ? [2, 7] : [1, 5]; // so weit herum reicht langes Haar (Ecken von … bis)
   const m = wi.length;
-  const kurz = ansatz(stirn, seite, nacken);
+  const kurz = ansatz(stirn, seite, nacken, nah);
   const rand = lang ? (g) => (Math.abs(g) < 59 ? stirn - 0.06 * weich(20, 38, Math.abs(g)) : 0.24) : kurz;
   const vorn = (g) => weich(75, 0, Math.abs(g));
   const seit = (g) => scheitel * Math.sin(g * D);
   const w = (g, k) => welle * Math.sin(g * D * (nah ? 4.5 : 3) + k);
-  const y1 = (g) => (lang ? 0.52 : Math.max(rand(g) + 0.14, rand(g) * 0.45 + 0.4));
+  const y1 = (g) => (lang ? 0.52 : Math.max(rand(g) + 0.14, Math.max(-0.42, rand(g)) * 0.45 + 0.4));
   const y2 = 0.8;
   const reihen = [
-    (g) => [lang && Math.abs(g) > 59 ? rk(rand(g)) + lang.weit * 0.9 : rp(rand(g), nah) + (Math.abs(g) > 100 ? 0.055 : 0.035), rand(g)],
+    (g) => [lang && Math.abs(g) > 59 ? rk(rand(g)) + lang.weit * 0.9 : rp(rand(g), nah) + saum(g, rand(g), nah, fuelle), rand(g)],
     (g) => [rk(y1(g)) + fuelle + tolle * 0.9 * vorn(g) + seit(g) * 0.4 + w(g, 0), y1(g)],
   ];
   if (nah) reihen.push((g) => [rk(y2) + oben * 0.9 + tolle * 0.7 * vorn(g) + w(g, 1.6), y2 + oben * 0.45 + tolle * 0.75 * vorn(g) + seit(g)]);
   const ks = nah ? [0.88, 0.98, 1.03] : [0.9, 1];
+  if (nah && !lang) {
+    reihen.splice(1, 0, nackenring(reihen[0], nah, 0.055 + fuelle * 0.5));
+    ks.unshift(0.84);
+  }
   let von = 0;
   if (lang) {
     const { bis: tief, weit, nach = 0, spitz = 0 } = lang;
@@ -1065,12 +1098,15 @@ const schopf = ({ stirn = 0.5, seite = 0.02, nacken = -0.42, fuelle = 0.1, oben 
 /** Haarkranz um den kahlen Kopf, vorn offen. */
 const kranz = (N, K, nah) => {
   const wi = nah ? KOPF.slice(2, 8) : KOPF_FERN.slice(1, 6);
-  const tief = (g) => 0.02 - 0.44 * weich(80, 150, Math.abs(g));
+  const tief = ansatz(0.02, 0.02, -0.7, nah);
+  const oben = (g) => 0.36 + 0.08 * weich(80, 150, Math.abs(g));
+  const rand = (g) => [rp(tief(g), nah) + (nah ? 0.025 : 0.05), tief(g)];
   schale(N, K, wi, [
-    (g) => [rp(tief(g), nah) + 0.03, tief(g)],
+    rand,
+    ...(nah ? [nackenring(rand, nah, 0.07)] : []),
     () => [rp(OHR, nah) + 0.1, OHR],
-    (g) => [rp(0.42, nah) + 0.03, 0.36 + 0.08 * weich(80, 150, Math.abs(g))],
-  ], F.haar, { offen: true, ks: [0.86, 1, 1.02] });
+    (g) => [rp(oben(g), nah) + (nah ? 0.035 : 0.07), oben(g)],
+  ], F.haar, { offen: true, ks: nah ? [0.82, 0.88, 1, 1.02] : [0.86, 1, 1.02] });
 };
 /** Pferdeschwanz mit Haargummi, am Hinterkopf in der Höhe hoch: unter einem Hut tiefer, sonst stäche er hindurch. */
 const zopf = (hoch, lang) => (N, K, nah) => {
@@ -1089,13 +1125,15 @@ const zoepfe = (N, K, nah) => {
 };
 const dutt = (N, K, nah) => N.kugel(J.kopf, [0, K.kopfY + 0.92 * K.hr, -0.5 * K.hr], [K.hr * 0.42, K.hr * 0.38, K.hr * 0.42], F.haar, { ws: nah ? 7 : 5, hs: 3, k: 1.02 });
 /** Unter einem Hut sieht man nur den Rand der Haare: vom Ansatz bis unter die Krempe. */
-const unterHut = (seite = 0, nacken = -0.42, fuelle = 0.06) => (N, K, nah) => {
-  const rand = ansatz(0.44, seite, nacken);
+const unterHut = (seite = 0, nacken = -0.72, fuelle = 0.06) => (N, K, nah) => {
+  const rand = ansatz(0.44, seite, nacken, nah);
+  const unten = (g) => [rp(rand(g), nah) + saum(g, rand(g), nah, fuelle), rand(g)];
   schale(N, K, nah ? KOPF : KOPF_FERN, [
-    (g) => [rp(rand(g), nah) + (Math.abs(g) > 100 ? 0.055 : 0.035), rand(g)],
+    unten,
+    ...(nah ? [nackenring(unten, nah, 0.055 + fuelle * 0.5)] : []),
     (g) => [rp(Math.max(OHR, rand(g)), nah) + (rand(g) < OHR ? fuelle : 0.036), Math.max(OHR, rand(g))],
     (g) => [rp(0.46, nah) + fuelle * 0.8, 0.46 + 0.01 * (Math.abs(g) < 40)],
-  ], F.haar, { ks: [0.88, 0.98, 1] });
+  ], F.haar, { ks: nah ? [0.84, 0.88, 0.98, 1] : [0.88, 0.98, 1] });
 };
 const LANG = {
   lang: { bis: -1.7, weit: 0.12, nach: 0.2, spitz: 0.1 },
@@ -1106,20 +1144,20 @@ const LANG = {
 /** Frisuren: teile, ohrZu (die Ohren liegen darunter), hut: was unter einem Hut davon bleibt. */
 const FRISUR = {
   kurz: { teile: [schopf({ stirn: 0.52, scheitel: 0.05 })], hut: [unterHut()] },
-  scheitel: { teile: [schopf({ stirn: 0.44, seite: -0.04, nacken: -0.41, fuelle: 0.13, oben: 0.17, scheitel: 0.1 })], hut: [unterHut(-0.05, -0.41, 0.08)] },
-  tolle: { teile: [schopf({ stirn: 0.56, seite: 0.1, nacken: -0.36, fuelle: 0.06, oben: 0.15, tolle: 0.2 })], hut: [unterHut(0.08, -0.36)] },
-  stoppel: { teile: [schopf({ stirn: 0.6, seite: 0.12, nacken: -0.34, fuelle: 0.06, oben: 0.05 })], hut: [unterHut(0.1, -0.34, 0.05)] },
-  locken: { teile: [schopf({ stirn: 0.46, seite: -0.08, nacken: -0.42, fuelle: 0.18, oben: 0.2, welle: 0.05 })], hut: [unterHut(-0.05, -0.41, 0.13)] },
-  afro: { teile: [schopf({ stirn: 0.46, seite: -0.3, nacken: -0.55, fuelle: 0.38, oben: 0.42, welle: 0.04 })], ohrZu: true, hut: [unterHut(-0.2, -0.41, 0.2)] },
+  scheitel: { teile: [schopf({ stirn: 0.44, seite: -0.04, nacken: -0.71, fuelle: 0.13, oben: 0.17, scheitel: 0.1 })], hut: [unterHut(-0.05, -0.71, 0.08)] },
+  tolle: { teile: [schopf({ stirn: 0.56, seite: 0.1, nacken: -0.67, fuelle: 0.06, oben: 0.15, tolle: 0.2 })], hut: [unterHut(0.08, -0.67)] },
+  stoppel: { teile: [schopf({ stirn: 0.6, seite: 0.12, nacken: -0.65, fuelle: 0.06, oben: 0.05 })], hut: [unterHut(0.1, -0.65, 0.05)] },
+  locken: { teile: [schopf({ stirn: 0.46, seite: -0.08, nacken: -0.7, fuelle: 0.18, oben: 0.2, welle: 0.05 })], hut: [unterHut(-0.05, -0.7, 0.13)] },
+  afro: { teile: [schopf({ stirn: 0.46, seite: -0.3, nacken: -0.7, fuelle: 0.38, oben: 0.42, welle: 0.04 })], ohrZu: true, hut: [unterHut(-0.2, -0.7, 0.2)] },
   glatze: { teile: [kranz], hut: [kranz] },
   kahl: { teile: [], hut: [] },
   lang: { teile: [schopf({ stirn: 0.5, fuelle: 0.12, oben: 0.14, scheitel: 0.06, lang: LANG.lang })], ohrZu: true, hut: [schopf({ stirn: 0.44, fuelle: 0.04, oben: 0.02, lang: LANG.lang })] },
   wellen: { teile: [schopf({ stirn: 0.48, fuelle: 0.15, oben: 0.18, scheitel: -0.07, welle: 0.04, lang: LANG.wellen })], ohrZu: true, hut: [schopf({ stirn: 0.44, fuelle: 0.04, oben: 0.02, lang: LANG.wellen })] },
   bob: { teile: [schopf({ stirn: 0.38, fuelle: 0.13, oben: 0.14, lang: LANG.bob })], ohrZu: true, hut: [schopf({ stirn: 0.44, fuelle: 0.04, oben: 0.02, lang: LANG.bob })] },
-  zopf: { teile: [schopf({ stirn: 0.55, seite: 0.05, nacken: -0.3, fuelle: 0.07, oben: 0.09 }), zopf(0.42, 0.8)], hut: [unterHut(0.02, -0.4), zopf(0.04, 0.64)] },
-  zoepfe: { teile: [schopf({ stirn: 0.46, seite: -0.05, nacken: -0.42, fuelle: 0.09, oben: 0.11 }), zoepfe], hut: [unterHut(), zoepfe] },
-  dutt: { teile: [schopf({ stirn: 0.52, seite: 0.0, nacken: -0.4, fuelle: 0.08, oben: 0.1 }), dutt], hut: [unterHut()] },
-  bubi: { teile: [schopf({ stirn: 0.34, seite: -0.12, nacken: -0.41, fuelle: 0.12, oben: 0.14 })], ohrZu: true, hut: [unterHut(-0.1, -0.41, 0.09)] },
+  zopf: { teile: [schopf({ stirn: 0.55, seite: 0.05, nacken: -0.64, fuelle: 0.07, oben: 0.09 }), zopf(0.42, 0.8)], hut: [unterHut(0.02, -0.66), zopf(0.04, 0.64)] },
+  zoepfe: { teile: [schopf({ stirn: 0.46, seite: -0.05, nacken: -0.68, fuelle: 0.09, oben: 0.11 }), zoepfe], hut: [unterHut(), zoepfe] },
+  dutt: { teile: [schopf({ stirn: 0.52, seite: 0.0, nacken: -0.66, fuelle: 0.08, oben: 0.1 }), dutt], hut: [unterHut()] },
+  bubi: { teile: [schopf({ stirn: 0.34, seite: -0.12, nacken: -0.7, fuelle: 0.12, oben: 0.14 })], ohrZu: true, hut: [unterHut(-0.1, -0.7, 0.09)] },
 };
 export const FRISUREN = Object.keys(FRISUR);
 

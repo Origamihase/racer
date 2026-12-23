@@ -9,7 +9,8 @@
 //     über dem Gelenk, die Arme hängen im Stand nah am Körper;
 //  3. niemand ist durchsichtig: Rundum, aus Augenhöhe, aus dem Wagen und aus der Drohne sieht man in keine offene Stelle
 //     (Strohhut, Schürze und Rock waren von unten und hinten offen, 23.12.2026);
-//  4. Haare stehen nicht durch Hut oder Mütze, die Hose nicht durch den Saum;
+//  4. Haare stehen nicht durch Hut oder Mütze, reichen hinten bis in den Nacken und lassen keine Haut durchschauen, die Hose
+//     steht nicht durch den Saum;
 //  5. alle stehen, sitzen und gehen auf dem Boden, in jeder Haltung;
 //  6. die Bausteine (people.js) bauen in allen Haltungen und halten die Maße, mit denen ein Ortsplan rechnet;
 //  7. Vielfalt: In einem Ort sehen Leute, die nah beieinander sind, nie gleich aus.
@@ -165,6 +166,57 @@ const HUETE = ['muetze', 'kappe', 'stroh', 'schieber', 'polizei', 'helm', 'zipfe
     ok(raus < 0.012, `Frisur „${haar}“ steht ${(raus * 100).toFixed(1)} cm durch „${hut}“ (Form „${KOSTEN[lod][0]}“)`);
   }
   console.log(`${geprueft} Frisuren unter Hüten`);
+
+  // Das Haar bedeckt den Hinterkopf bis in den Nacken: Endete es höher, sähe es unter einer Mütze von hinten aus wie eine
+  // Augenbinde um ein leeres Gesicht. Und wo Haar ist, schaut keine Haut hindurch (Strahlen aus der Kopfmitte).
+  const D = Math.PI / 180;
+  const LANGE = ['lang', 'wellen', 'bob'];
+  let strahlen = 0;
+  for (const hut of [null, 'muetze', 'kappe']) for (const haar of FRISUREN) for (const lod of [0, 1, 2]) {
+    if (haar === 'kahl') continue;
+    const look = { art: 'f', haar, hut, oben: 'pulli', unten: 'hose', schuh: 'schuh' };
+    const K = koerper(look);
+    const G = HA.neueGelenke();
+    HA.gelenke(K, HA.ruhe(HA.neueHaltung()), G);
+    HA.anhang(K, HA.ruhe(HA.neueHaltung()), G);
+    const k = GELENK.kopf * 12;
+    const mitte = [0, 3, 6].map((i, q) => G[k + i + 1] * K.kopfY + G[k + 9 + q]);
+    const tris = flaechenVon({ w: { look }, B: G }, lod).filter((t) => t.gelenk === GELENK.kopf);
+    // (die Ohren stehen durch das Haar, das sollen sie)
+    const ohr = (p) => Math.hypot(Math.abs(p[0] - mitte[0]) / K.hr - 1, (p[1] - mitte[1]) / K.hr + 0.07, (p[2] - mitte[2]) / K.hr + 0.05) < 0.24;
+    /** Flächen nach ihrer Richtung um die Hochachse sortiert (Fächer zu 10°): Jeder Strahl prüft nur, was dort liegt. */
+    const faecher = (l) => {
+      const f = Array.from({ length: 36 }, () => []);
+      for (const t of l) {
+        const w = t.p.map((p) => Math.atan2(p[0] - mitte[0], p[2] - mitte[2]) / D);
+        const achse = t.p.some((p) => Math.hypot(p[0] - mitte[0], p[2] - mitte[2]) < 0.03);
+        const [a, b] = [Math.min(...w), Math.max(...w)];
+        for (let i = 0; i < 36; i++) {
+          const [u, o] = [i * 10 - 180, i * 10 - 170];
+          if (achse || (b - a > 180 ? w.some((x) => (x > 0 ? x <= o + 60 : x >= u - 60)) : a <= o && b >= u)) f[i].push(t);
+        }
+      }
+      return f;
+    };
+    const kopf = faecher(tris.filter((t) => t.fach === FACH.haut && !t.p.every(ohr)));
+    const schopf = faecher(tris.filter((t) => t.fach === FACH.haar));
+    let durch = 0;
+    let nacken = 90;
+    for (let az = -178; az < 180; az += 4) for (let la = -50; la <= 76; la += 3) {
+      const d = [Math.sin(az * D) * Math.cos(la * D), Math.sin(la * D), Math.cos(az * D) * Math.cos(la * D)];
+      const i = Math.floor((az + 180) / 10);
+      const h = weitAussen(schopf[i], mitte, d);
+      strahlen++;
+      if (!h) continue;
+      if (Math.abs(az) > 160) nacken = Math.min(nacken, la);
+      // (langes Haar fällt neben dem Gesicht frei herab)
+      if (!LANGE.includes(haar)) durch = Math.max(durch, weitAussen(kopf[i], mitte, d) - h);
+    }
+    const wo = `Frisur „${haar}“${hut ? ` unter „${hut}“` : ''} (Form „${KOSTEN[lod][0]}“)`;
+    ok(nacken <= -35, `${wo}: Von hinten endet das Haar ${nacken}° über der Kopfmitte, nicht im Nacken`);
+    ok(durch < (lod === 1 ? 0.012 : 0.001), `${wo}: Die Haut schaut ${(durch * 100).toFixed(1)} cm durch das Haar`);
+  }
+  console.log(`${strahlen} Strahlen durch Haar und Haut`);
 }
 {
   // Schnitte knapp über dem Saum: Dort liegt die Hose ganz im Oberteil
