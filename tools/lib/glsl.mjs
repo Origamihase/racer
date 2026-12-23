@@ -1,15 +1,16 @@
 // Kleiner Rechner für GLSL: macht aus dem Text einer Shader-Funktion eine Funktion für Node. Ein Prüfstand rechnet damit
 // die Formel nach, die im Spiel wirklich läuft, statt sie abzuschreiben; ändert sich der Shader, ändert sich die
-// Rechnung mit. Er kann, was solche Funktionen brauchen: Zahlen und Vektoren, + − * /, Vergleiche, ? :, if, Swizzles
-// (a.xz, t.rgb), Felder (a[i]), einfache Zählschleifen (for ( int i = 0; i < N; i++ )), die üblichen Funktionen und
-// textureLod auf einer DataTexture aus Bytes.
+// Rechnung mit. Er kann, was solche Funktionen brauchen: Zahlen, Vektoren und Matrizen (Felder von Spalten, wie in GLSL),
+// + − * /, Vergleiche, ? :, if, Swizzles (a.xz, t.rgb; schreiben nur eine Stelle: p.y = …), Felder (a[i]), einfache
+// Zählschleifen (for ( int i = 0; i < N; i++ )) mit break, die üblichen Funktionen und textureLod auf einer DataTexture
+// aus Bytes. Ein Vertex-Shader schreibt seine Varyings in die Umgebung.
 //
 //   import { rechner, bildVon } from './lib/glsl.mjs';
 //   const f = rechner(text, 'cwLaternen');            // text: der ganze Shader oder nur die Funktion
 //   f({ uLampe: 1, vCwGerade: [x, y, z], uLichtTex: bildVon(textur) }, [0, 1, 0]);   // Uniforms und Varyings, dann die Parameter
 //
 // Ruft sie eine andere Funktion des Shaders, steht diese als JavaScript mit in der Umgebung. Was er nicht kennt
-// (Matrizen, out-Parameter), meldet er mit einem Fehler. bildpunkt(text) rechnet den ganzen Shader eines Bildpunkts.
+// (out-Parameter), meldet er mit einem Fehler. bildpunkt(text) rechnet den ganzen Shader eines Bildpunkts.
 
 const paar = (f) => (a, b) => {
   if (typeof a === 'number' && typeof b === 'number') return f(a, b);
@@ -29,8 +30,13 @@ const vec = (n) => (...teile) => {
 };
 const dot = (a, b) => (typeof a === 'number' ? a * b : a.reduce((s, x, i) => s + x * b[i], 0));
 const laenge = (a) => Math.sqrt(dot(a, a));
+/** Matrix (Feld von Spalten) mal Vektor oder Matrix. */
+const matMal = (m, b) => (Array.isArray(b[0]) ? b.map((s) => matMal(m, s)) : m[0].map((_, j) => m.reduce((s, spalte, i) => s + spalte[j] * b[i], 0)));
+const mal = paar((a, b) => a * b);
+/** mat3(m) schneidet eine größere Matrix zu, mat3(a, b, c) nimmt Spalten. */
+const mat = (n) => (...teile) => (teile.length === 1 ? teile[0].slice(0, n).map((s) => s.slice(0, n)) : teile);
 export const GLSL = {
-  add: paar((a, b) => a + b), sub: paar((a, b) => a - b), mul: paar((a, b) => a * b), div: paar((a, b) => a / b),
+  add: paar((a, b) => a + b), sub: paar((a, b) => a - b), mul: (a, b) => (Array.isArray(a) && Array.isArray(a[0]) ? matMal(a, b) : mal(a, b)), div: paar((a, b) => a / b),
   neg: jede((a) => -a), abs: jede(Math.abs), floor: jede(Math.floor), fract: jede((a) => a - Math.floor(a)), exp: jede(Math.exp), exp2: jede((a) => 2 ** a),
   sqrt: jede(Math.sqrt), inversesqrt: jede((a) => 1 / Math.sqrt(a)), sin: jede(Math.sin), cos: jede(Math.cos), sign: jede(Math.sign),
   atan: (y, x = 1) => Math.atan2(y, x),
@@ -40,11 +46,12 @@ export const GLSL = {
   dot, length: laenge, distance: (a, b) => laenge(GLSL.sub(a, b)), normalize: (a) => a.map((x) => x / laenge(a)),
   reflect: (i, n) => { const d = 2 * dot(n, i); return i.map((x, k) => x - d * n[k]); },
   cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  vec2: vec(2), vec3: vec(3), vec4: vec(4), float: Number,
+  vec2: vec(2), vec3: vec(3), vec4: vec(4), mat3: mat(3), mat4: mat(4), float: Number, int: Math.trunc,
   textureLod: (bild, uv, stufe) => bild(uv, stufe), texture2D: (bild, uv) => bild(uv),
+  setze: (a, i, x) => a.map((alt, k) => (k === i ? x : alt)), // (p.y = …: ein neues Feld, denn vec3 a = b ist in GLSL eine Kopie)
 };
 const SWIZZLE = { x: 0, y: 1, z: 2, w: 3, r: 0, g: 1, b: 2, a: 3, s: 0, t: 1, p: 2, q: 3 };
-const TYP = /^(float|int|bool|vec[234])$/;
+const TYP = /^(float|int|bool|vec[234]|mat[34])$/;
 
 /**
  * Eine DataTexture aus Bytes (R, RG, RGBA) zum Nachschlagen wie auf der Grafikkarte: bilinear, Rand nach wrapS und wrapT,
@@ -107,7 +114,7 @@ export function bildpunkt(text, fest = {}) {
 
 /**
  * Die Funktion name aus dem Text eines Shaders: f(umgebung, ...parameter), umgebung: Uniforms und Varyings nach Namen.
- * main gibt gl_FragColor zurück.
+ * main gibt gl_FragColor zurück, null bei discard.
  */
 export function rechner(text, name) {
   const kopf = new RegExp(`\\b(?:void|float|bool|vec[234])\\s+${name}\\s*\\(([^)]*)\\)\\s*\\{`).exec(text);
@@ -119,7 +126,9 @@ export function rechner(text, name) {
   let i = 0;
   const frei = new Set();
   const eigen = new Set(kopf[1].split(',').map((p) => p.trim().split(/\s+/).pop()).filter(Boolean));
-  if (name === 'main') eigen.add('gl_FragColor');
+  if (name === 'main') for (const v of ['gl_FragColor', 'gl_FragDepth']) eigen.add(v);
+  const varyings = new Set([...text.matchAll(/^\s*(?:flat\s+)?varying\s+\w+\s+(\w+)\s*;/gm)].map((m) => m[1]));
+  const geschrieben = new Set();
   const nimm = (was) => {
     if (Z[i] !== was) throw new Error(`${name}: „${was}“ erwartet statt „${Z[i]}“ (hinter „${Z.slice(Math.max(0, i - 6), i).join(' ')}“)`);
     i++;
@@ -225,28 +234,41 @@ export function rechner(text, name) {
       nimm(';');
       return `return ${e}; `;
     }
+    if (Z[i] === 'break' || Z[i] === 'discard') {
+      const raus = Z[i++] === 'break' ? 'break; ' : 'return null; ';
+      nimm(';');
+      return raus;
+    }
     if (Z[i] === 'const') i++;
     const neu = TYP.test(Z[i]);
     if (neu) i++;
-    const v = Z[i++];
+    let v = Z[i++];
     if (neu) eigen.add(v);
-    else if (!eigen.has(v)) throw new Error(`${name}: „${v}“ verstehe ich nicht`);
+    else if (varyings.has(v)) {
+      geschrieben.add(v);
+      v = `U.${v}`;
+    } else if (!eigen.has(v)) throw new Error(`${name}: „${v}“ verstehe ich nicht`);
+    let stelle = null; // (p.y = …)
+    if (Z[i] === '.') {
+      stelle = SWIZZLE[Z[i + 1]];
+      i += 2;
+    }
     const op = Z[i++];
     if (neu && op === ';') return `let ${v}; `;
-    const e = ausdruck();
+    let e = ausdruck();
     nimm(';');
-    if (op === '=') return `${neu ? 'let ' : ''}${v} = ${e}; `;
-    const f = { '+=': 'add', '-=': 'sub', '*=': 'mul', '/=': 'div' }[op];
-    if (!f) throw new Error(`${name}: „${v} ${op}“ verstehe ich nicht`);
-    return `${v} = G.${f}(${v}, ${e}); `;
+    const f = { '=': '', '+=': 'add', '-=': 'sub', '*=': 'mul', '/=': 'div' }[op];
+    if (f === undefined || stelle === undefined) throw new Error(`${name}: „${v} ${op}“ verstehe ich nicht`);
+    if (f) e = `G.${f}(${v}${stelle === null ? '' : `[${stelle}]`}, ${e})`;
+    return `${neu ? 'let ' : ''}${v} = ${stelle === null ? e : `G.setze(${v}, ${stelle}, ${e})`}; `;
   };
-  let code = name === 'main' ? 'let gl_FragColor; ' : '';
+  let code = name === 'main' ? 'let gl_FragColor, gl_FragDepth; ' : '';
   while (i < Z.length) code += satz();
   if (name === 'main') code += 'return gl_FragColor; ';
   const par = kopf[1].split(',').map((p) => p.trim().split(/\s+/).pop()).filter(Boolean);
   const f = new Function('G', 'U', ...par, code);
   return Object.assign((U, ...a) => {
-    for (const k of frei) if (!(k in U)) throw new Error(`${name} braucht ${k}`);
+    for (const k of frei) if (!(k in U) && !geschrieben.has(k)) throw new Error(`${name} braucht ${k}`);
     return f(GLSL, U, ...a);
   }, { braucht: [...frei] });
 }

@@ -1,13 +1,14 @@
 // Woher die Daten der Karte kommen und was ihre Lizenzen verlangen – für „Über das Spiel“ (src/ui/menus.js).
-// Quellen und Wege stehen in tools/map/README.md („Quellen und Lizenzen“). Vier der fünf Quellen bitten um einen
+// Quellen und Wege stehen in tools/map/README.md („Quellen und Lizenzen“). Fünf der sechs Quellen bitten um einen
 // Nachweis dort, wo die Daten benutzt werden: GeoNames und ESA WorldCover (CC BY 4.0: Quelle und Lizenz nennen und
 // sagen, dass die Daten angepasst wurden), OpenStreetMap (ODbL: „© OpenStreetMap-Mitwirkende“ mit Link und Lizenz;
-// die Flüsse in water-data.js sind eine abgeleitete Datenbank) und die Quellen der Höhenkacheln mit ihren Hinweisen
-// im Wortlaut.
+// die Flüsse in water-data.js sind eine abgeleitete Datenbank), die Quellen der Höhenkacheln mit ihren Hinweisen
+// im Wortlaut und d3-celestial (BSD: Copyright, Bedingungen und Haftungsausschluss im Wortlaut; daraus sind die Sterne
+// in src/world/sterne-daten.js).
 
 /**
- * Die Quellen der Karte: was (what), von wem (name, url), unter welcher Lizenz (license, optional mit licenseUrl) und
- * was das Spiel daran geändert hat (changed).
+ * Die Quellen der Karte: was (what), von wem (name, url), unter welcher Lizenz (license, optional mit licenseUrl oder
+ * dem Wortlaut licenseText: nie übersetzen, nie kürzen) und was das Spiel daran geändert hat (changed).
  */
 export const MAP_SOURCES = [
   { what: 'Straßenverläufe, Küsten, Grenzen und Seen', name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', license: 'gemeinfrei' },
@@ -24,6 +25,18 @@ export const MAP_SOURCES = [
     what: 'Wald, Siedlungen und Äcker', name: 'ESA WorldCover 2021', url: 'https://esa-worldcover.org/',
     by: '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium',
     license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/deed.de', changed: 'vergröbert und zu Wald, Siedlung, Acker und Fels zusammengefasst',
+  },
+  {
+    what: 'Sterne am Nachthimmel', name: 'd3-celestial', url: 'https://github.com/ofrohn/d3-celestial', by: 'Copyright (c) 2015, Olaf Frohn', license: 'BSD-Lizenz',
+    changed: 'so gestellt, wie sie an Heiligabend 2026 um 18:30 Uhr über Erlensee stehen',
+    licenseText: [
+      'Copyright (c) 2015, Olaf Frohn All rights reserved.',
+      'Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:',
+      '1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.',
+      '2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.',
+      '3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.',
+      'THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.',
+    ],
   },
 ];
 

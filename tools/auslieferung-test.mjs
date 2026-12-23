@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { options, bauen } from '../build.mjs';
 import { node, all, installDom } from './lib/fakedom.mjs';
+import { MAP_SOURCES } from '../src/map/credits.js';
 import { LIBRARIES, MEDIA } from '../src/ui/nachweise.js';
 import { quellenFehler } from './lib/quellen.mjs';
 import { ADAMS_IDEE, GAME_NAME } from '../src/data.js';
@@ -203,7 +204,7 @@ for (const f of geladen) ok(MEDIA.some((m) => m.file === f), `src/ lädt ${f}, d
   const ohne = (art) => text.match(new RegExp(`ohne[^.;]*${art}`))?.[0];
   ok(!(ton && ohne('Tondatei')), `Über das Spiel sagt „${ohne('Tondatei')}“, ausgeliefert werden aber Tondateien`);
   ok(!(bild && ohne('Bild(?:er-|datei)')), `Über das Spiel sagt „${ohne('Bild(?:er-|datei)')}“, ausgeliefert werden aber Bilddateien`);
-  for (const l of LIBRARIES) {
+  for (const l of [...LIBRARIES, ...MAP_SOURCES.filter((q) => q.licenseText)]) {
     for (const t of [l.name, l.by, l.license, ...l.licenseText]) ok(text.includes(t), `Über das Spiel: „${t.slice(0, 60)}“ (${l.name}) fehlt`);
     const knopf = all(s).find((n) => n.tag === 'button' && n.dataset.action === 'credits' && n.textContent.includes(l.name));
     ok(!!knopf, `Über das Spiel: kein Knopf zum Aufklappen des Lizenztexts von ${l.name}`);
