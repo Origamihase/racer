@@ -4,8 +4,8 @@
 // (CREW_LINES, CHAT) und data-chat.js, wie oft geraidet wird, in data.js CREW, wie ein großes Gebot läuft, in economy.js
 // BONTANA – hier steht, wer es ist.
 //
-// Raids und Großgebote wechseln sich ab, und beides beginnt nie beim Selben: Raidet König Knolli zuerst, bietet Scarbex
-// als Erster groß, raidet Scarbex zuerst, ist es BontanaBack. Wer den ersten Raid hat, wechselt von Stream zu Stream
+// Jeder raidet höchstens einmal. Die Großgebote laufen unabhängig davon weiter. Raidet König Knolli zuerst,
+// bietet Scarbex als Erster groß, sonst BontanaBack. Wer den ersten Raid hat, wechselt von Stream zu Stream
 // (save.stats.runs zählt die abgerechneten). Ohne Zufall: So kommt jeder dran, und kein Wurf verschiebt den übrigen
 // Stream. Reine Daten und Logik ohne Grafik (läuft unter Node).
 import { CREW, CREW_LINES, CHAT } from '../data.js';
@@ -39,7 +39,7 @@ export class Grosse {
   reset(n = 0) {
     // (gerade oder ungerade; ohne Zahl wie 0)
     const erster = n & 1;
-    this.raidN = erster;
+    this.offen = [...RAIDER.slice(erster), ...RAIDER.slice(0, erster)];
     this.bietN = 1 - erster;
     // wer zuletzt geraidet hat (FACTS knolli und scarbex) und wer gerade groß bietet
     this.raidVon = null;
@@ -48,13 +48,13 @@ export class Grosse {
 
   /** Wer als Nächster raidet (der Wunschbrunnen nennt ihn vorher). */
   get raider() {
-    return RAIDER[this.raidN % RAIDER.length];
+    return this.offen[0] ?? null;
   }
 
-  /** Der nächste Raid beginnt: wer ihn macht. Danach ist der andere dran. */
+  /** Nach dem letzten Raid bleibt sein Absender für die laufenden Reaktionen erhalten. */
   raidet() {
-    this.raidVon = this.raider;
-    this.raidN++;
+    if (!this.raider) return null;
+    this.raidVon = this.offen.shift();
     return this.raidVon;
   }
 

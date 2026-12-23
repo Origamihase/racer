@@ -2,17 +2,15 @@
 // Streamer seltener und die Raids der kleinen Streamer öfter“; Takt in data.js CREW, die kleinen in src/game/kleine.js).
 // Bis dahin raideten nur König Knolli und Scarbex, alle 18 bis 28 Minuten. Geprüft:
 // 1. Die Kanäle: ausgedacht, nie nur ein einzelnes Wort vor „TV“ und nie länger, als ein Name im Chat sein darf.
-// 2. Die Texte: Jede Zeile hat Platz, füllt ihre Lücken, und der Streamer spricht von sich nicht mit seinem Namen. Wer
-//    wiederkommt, nennt jedes Mal die Zahl, mit der er kommt.
+// 2. Die Texte: Jede Zeile hat Platz, füllt ihre Lücken, und der Streamer spricht von sich nicht mit seinem Namen.
 // 3. Takt und Größe über viele Stunden: Der erste Raid und die Abstände liegen im Rahmen, die meisten bringen nur wenige
-//    Leute mit, niemand kommt zweimal außer dem einen, der jedes zweite Mal dran ist: mit 10, 12, 8 und 150 Leuten. Kein
-//    Wurf kommt aus Math.random.
+//    Leute mit, kein Kanal kommt zweimal. Kein Wurf kommt aus Math.random.
 // 4. Wann keiner kommt: in einer Folge BrunnenTV und kurz davor, am Automaten und beim Einkauf, beim Hausmeister von La
 //    Famila, eine Minute vor und nach einem großen Raid. Danach kommt er bald. (Mit Gegenprobe: ein Streamer, der nie
 //    wartet, und einer, der immer denselben Kanal nennt, fallen auf)
-// 5. Im Stream, bis zum zweiten großen Raid: Ansage, Hinweis am Rand, Zuschauer, Gruß, Partypeople, Antwort des Chats und
+// 5. Im Stream, auch nach dem letzten großen Raid: Ansage, Hinweis am Rand, Zuschauer, Gruß, Partypeople, Antwort des Chats und
 //    Mini Adams Lächeln passen zusammen. Zwischen zwei großen Raids liegen mindestens CREW.raid.every und viele kleine.
-// 6. Im Abspann stehen alle mit ihren Gästen. Den Pokal bekommen die großen und der kleine, der bis zum Schluss wiederkam.
+// 6. Im Abspann stehen alle mit ihren Gästen. Den Pokal bekommen die großen und kleine mit 150 Gästen.
 // (Die großen selbst: tools/grosse-test.mjs)
 //   node tools/kleine-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
@@ -35,7 +33,7 @@ const ok = (c, msg) => {
   }
 };
 const K = CREW.klein;
-const { kleinHallo, kleinLeute, kleinChat, stamm: STAMM } = CREW_LINES;
+const { kleinHallo, kleinLeute, kleinChat } = CREW_LINES;
 const fmt = (x, d = 1) => x.toFixed(d).replace('.', ',');
 
 // --- der Wunsch, in Zahlen --------------------------------------------------------------------------------------------
@@ -64,7 +62,7 @@ ok(K.n[1] * 100 <= CREW.raid.n[0], `Ein kleiner Raid bringt bis zu ${K.n[1]} Leu
   // (so lang kann eine Zeile im Chat werden: der längste Name und dreistellig viele Leute)
   const lang = { name: 'M'.repeat(22), n: '150' };
   const voll = (l) => fillTemplate(l, lang);
-  const toepfe = { kleinHallo, kleinLeute, kleinChat, ...Object.fromEntries(STAMM.flatMap((s, i) => [[`stamm ${i + 1}, hallo`, s.hallo], [`stamm ${i + 1}, chat`, s.chat]])) };
+  const toepfe = { kleinHallo, kleinLeute, kleinChat };
   const gesehen = new Set();
   for (const [topf, zeilen] of Object.entries(toepfe)) {
     for (const l of zeilen) {
@@ -76,9 +74,6 @@ ok(K.n[1] * 100 <= CREW.raid.n[0], `Ein kleiner Raid bringt bis zu ${K.n[1]} Leu
     }
   }
   ok(!/^Raid! /.test(CREW_LINES.kleinRaid) && /\{name\}.*\{n\} Partypeople/.test(CREW_LINES.kleinRaid), `Noras Ansage „${CREW_LINES.kleinRaid}“`);
-  // die Geschichte von der Gamescom LAN: 10, 12, 8 – und dann 150. Jeder Gruß nennt seine Zahl
-  ok(STAMM.map((s) => s.n).join() === '10,12,8,150', `Wer wiederkommt, bringt ${STAMM.map((s) => s.n).join(', ')} Leute mit`);
-  for (const s of STAMM) for (const l of s.hallo) ok(new RegExp(`\\b${s.n}\\b`).test(l), `Er kommt mit ${s.n} Leuten und schreibt „${l}“`);
 }
 
 // --- 3. Takt und Größe --------------------------------------------------------------------------------------------------
@@ -86,7 +81,7 @@ ok(K.n[1] * 100 <= CREW.raid.n[0], `Ein kleiner Raid bringt bis zu ${K.n[1]} Leu
 function buehne() {
   const raids = [];
   const g = {
-    t: 0, viewers: 300, raidT: -1e9, crewT: { raid: Infinity }, automat: null, charging: null, gags: { famila: { laeuft: false } }, folgeIn: () => Infinity,
+    grosse: { raider: RAIDER[0] }, t: 0, viewers: 300, raidT: -1e9, crewT: { raid: Infinity }, automat: null, charging: null, gags: { famila: { laeuft: false } }, folgeIn: () => Infinity,
     eco: { viewers: 300, raidIn(n, fade, freut) {
       raids.push({ t: g.t, n, fade, freut });
       this.viewers += n;
@@ -99,8 +94,7 @@ function buehne() {
 /** Was an Takt, Größe und Namen von streams Streams zu je 90 Minuten nicht stimmt, dazu die Zahlen. */
 function takt(Klasse, streams) {
   const falsch = [];
-  const sonst = [];
-  const zuerst = [0, 0];
+  const groessen = [];
   let n = 0;
   for (let k = 0; k < streams; k++) {
     zufallKeim(7001 + 7919 * k);
@@ -115,15 +109,10 @@ function takt(Klasse, streams) {
       if (nach < von * 60 - 1 || nach > bis * 60 + 1) falsch.push(`Raid ${i + 1} nach ${fmt(nach / 60)} min`);
       if (x.n < K.n[0] || x.n > K.n[1] || x.fade !== CREW.raid.fade || x.freut !== 'kleinerRaid') falsch.push(`Raid ${i + 1}: ${JSON.stringify(x)}`);
     });
-    const [er, andere] = [raids.filter((x) => x.name === kleine.stamm), raids.filter((x) => x.name !== kleine.stamm)];
-    if (er.map((x) => x.n).join() !== STAMM.map((s) => s.n).join()) falsch.push(`${kleine.stamm} kommt mit ${er.map((x) => x.n).join(', ')} Leuten`);
-    // (jedes zweite Mal ist er dran, bis seine Geschichte erzählt ist)
-    if (er.some((x, i) => i && raids.indexOf(x) !== raids.indexOf(er[i - 1]) + 2)) falsch.push(`${kleine.stamm} ist nicht jedes zweite Mal dran`);
-    if (new Set(andere.map((x) => x.name)).size !== andere.length) falsch.push('Ein anderer kommt zweimal');
-    zuerst[raids.indexOf(er[0])]++;
-    sonst.push(...andere.map((x) => x.n));
+    if (new Set(raids.map((x) => x.name.toLowerCase())).size !== raids.length) falsch.push('Ein Kanal kommt zweimal');
+    groessen.push(...raids.map((x) => x.n));
   }
-  return { falsch, sonst: sonst.sort((a, b) => a - b), zuerst, jeStunde: n / (streams * 1.5) };
+  return { falsch, groessen: groessen.sort((a, b) => a - b), jeStunde: n / (streams * 1.5) };
 }
 /** Bei welchen Gelegenheiten ein fälliger Raid trotzdem kommt oder danach ausbleibt. */
 function wartet(Klasse) {
@@ -134,6 +123,7 @@ function wartet(Klasse) {
     'am Automaten oder beim Einkauf': (g, an) => (g.automat = an ? {} : null),
     'beim Hausmeister von La Famila': (g, an) => (g.gags.famila.laeuft = an),
     'kurz vor einem großen Raid': (g, an) => (g.crewT.raid = an ? 55 : 65),
+    '35 Sekunden vor dem gewünschten Raid': (g, an) => (g.wunschOffen = { kind: 'raid', ok: true, gast: g.grosse.raider, at: g.t + (an ? 35 : 65) }),
     'kurz nach einem großen Raid': (g, an) => (g.raidT = g.t - (an ? 55 : 65)),
   };
   for (const [lage, stelle] of Object.entries(LAGEN)) {
@@ -165,15 +155,42 @@ function wartet(Klasse) {
   };
   const T = takt(KleineStreamer, 240);
   ok(!T.falsch.length, `Takt: ${T.falsch.length}× daneben, etwa ${T.falsch.slice(0, 3).join(' | ')}`);
-  ok(T.zuerst[0] > 60 && T.zuerst[1] > 60, `Wer wiederkommt, ist ${T.zuerst[0]}× als Erster und ${T.zuerst[1]}× als Zweiter dran`);
-  // (rund 1.900 Raids der übrigen: Die Mitte liegt bei 31 Leuten, viereinhalb Standardfehler reichen bis 26 und 38)
-  const mitte = T.sonst[T.sonst.length >> 1];
-  const viele = T.sonst.filter((n) => n > 100).length / T.sonst.length;
+  // Der gemeldete Fall mit DoktorFunklochTV (10 + 12 Gäste vor der Korrektur). Ein einzelner Raid reicht.
+  // Im nächsten Stream darf derselbe Kanal erneut beginnen. Danach folgen ausschließlich andere.
+  {
+    const { g, raids } = buehne();
+    const kleine = new KleineStreamer(g);
+    const start = () => {
+      zufallKeim(4525);
+      kleine.reset();
+      kleine.raid();
+    };
+    start();
+    ok(raids.length === 1, 'Ein einzelner Raid löst weitere aus');
+    const vorher = raids.pop().name;
+    start();
+    ok(raids[0]?.name === vorher, 'Der Kanal ist im nächsten Stream weiter gesperrt');
+    for (let i = 1; i < 24; i++) kleine.raid();
+    ok(raids.length === 24 && new Set(raids.map((x) => x.name.toLowerCase())).size === 24, 'Nach dem ersten Raid fehlen weitere Kanäle oder einer raidet erneut');
+    // Auch nach 50 Fehlversuchen darf kein bekannter Name durchrutschen.
+    kleine.namen.has = () => true;
+    kleine.raid();
+    ok(raids.length === 24, 'Bei lauter belegten Namen löst das Spiel trotzdem einen Raid aus');
+  }
+  // Mit der eingestellten Verteilung liegt die Mitte bei 31 Leuten.
+  const mitte = T.groessen[T.groessen.length >> 1];
+  const viele = T.groessen.filter((n) => n > 100).length / T.groessen.length;
   ok(mitte >= 26 && mitte <= 38 && viele > 0.05 && viele < 0.25, `Die Hälfte bringt bis zu ${mitte} Leute mit, ${fmt(100 * viele)} % mehr als 100`);
   ok(T.jeStunde > 7 && T.jeStunde < 9.5, `${fmt(T.jeStunde)} kleine Raids je Stunde`);
   // --- 4. wann keiner kommt ---
   const W = wartet(KleineStreamer);
   ok(!W.length, W.join(' | '));
+  // Ein abgelehnter Wunsch und ein bereits besuchter Kanal halten kleine Raids nicht auf.
+  for (const [erfuellt, gast] of [[false, RAIDER[0]], [true, RAIDER[1]]]) {
+    const { g } = buehne();
+    g.wunschOffen = { kind: 'raid', ok: erfuellt, gast, at: 35 };
+    ok(new KleineStreamer(g).passt(), 'Ein nicht mehr möglicher Raidwunsch blockiert einen kleinen Kanal');
+  }
   // beim Laden darf einer kommen
   {
     const { g, raids } = buehne();
@@ -197,9 +214,19 @@ function wartet(Klasse) {
       return 'KrümelKarlTV';
     }
   }
-  ok(wartet(Ungeduldig).length === 6, `Gegenprobe: Ein ungeduldiger Streamer fällt nur in ${wartet(Ungeduldig).length} von 6 Lagen auf`);
+  ok(wartet(Ungeduldig).length === 7, `Gegenprobe: Ein ungeduldiger Streamer fällt nur in ${wartet(Ungeduldig).length} von 7 Lagen auf`);
   ok(takt(Einfallslos, 3).falsch.length >= 3, 'Gegenprobe: Immer derselbe Kanal fällt nicht auf');
   console.log(`  ohne Fahrt, 240 Streams zu 90 min: ${fmt(T.jeStunde)} kleine Raids je Stunde, die Hälfte mit bis zu ${mitte} Leuten, ${fmt(100 * viele, 0)} % mit mehr als 100`);
+}
+
+// Endet der Stream nach dem ersten Raid, gibt es genau diesen einen Eintrag im Abspann.
+for (const gross of [false, true]) {
+  const { game: g } = makeStream({ driver: DRIVERS.zuegig, seed: 4525, endless: true });
+  if (gross) g.raid();
+  else g.kleine.raid();
+  g.end('quit');
+  const danke = thanksGroups(g.over.fans).find((x) => x.id === 'raids');
+  ok(danke?.names.length === 1 && danke.names[0].what.startsWith('1\u00a0Raid,'), 'Ein einzelner Raid im Abspann fehlt oder wird mehrfach gezählt');
 }
 
 // --- 5. im Stream -------------------------------------------------------------------------------------------------------
@@ -233,8 +260,9 @@ for (const [fahrer, seed, opts] of [['zuegig', 41, {}], ['mittel', 52, { charge:
     if (g.funkloch <= 0) live += dt;
     return update(dt, ...rest);
   };
-  // (bis zum zweiten großen Raid und bis die Geschichte dessen erzählt ist, der wiederkommt)
-  for (let i = 0; i < 150 * 6 && (gross.length < 2 || g.kleine.besuche < STAMM.length); i++) sim.step(10);
+  // Weiterfahren, bis auch nach dem letzten großen Raid noch ein kleiner gekommen ist.
+  for (let i = 0; i < 150 * 6 && (gross.length < RAIDER.length || !(klein.at(-1)?.t > gross.at(-1)?.t)); i++) sim.step(10);
+  ok(klein.at(-1)?.t > gross.at(-1)?.t, `${V}: Nach den großen kommt kein kleiner Raid mehr`);
   sim.step(8);
   summe.klein += klein.length;
   summe.gross += gross.length;
@@ -242,7 +270,7 @@ for (const [fahrer, seed, opts] of [['zuegig', 41, {}], ['mittel', 52, { charge:
 
   // die großen: im Takt, dazwischen viele kleine. (Ein Wunsch aus dem Wunschbrunnen holt einen nach vorn, der Hausmeister
   // von La Famila hält ihn eine halbe Minute auf)
-  ok(gross.length >= 2, `${V}: ${gross.length} große Raids in ${fmt(g.t / 60)} min`);
+  ok(gross.length === RAIDER.length && g.crewT.raid === Infinity, `${V}: ${gross.length} große Raids in ${fmt(g.t / 60)} min`);
   gross.forEach((x, i) => {
     const wunsch = log.toast.some((m) => m.text.startsWith('⛲ Wunsch erfüllt: ein Raid von ') && m.t <= x.t && m.t > x.t - 10);
     const [von, bis] = i ? CREW.raid.every : CREW.raid.first;
@@ -255,7 +283,6 @@ for (const [fahrer, seed, opts] of [['zuegig', 41, {}], ['mittel', 52, { charge:
 
   // die kleinen
   const raider = new Map();
-  let besuch = 0;
   for (const [i, x] of klein.entries()) {
     const W = `${V}, kleiner Raid ${i + 1} (${fmt(x.t / 60)} min)`;
     const da = (von, bis) => log.chat.filter((m) => m.t > x.t + von && m.t <= x.t + bis);
@@ -271,37 +298,32 @@ for (const [fahrer, seed, opts] of [['zuegig', 41, {}], ['mittel', 52, { charge:
     const aus = (topf) => topf.map((l) => fillTemplate(l, texte));
     const nora = da(-0.02, 0.02).filter((m) => m.bot === 'nora' && m.text === fillTemplate(CREW_LINES.kleinRaid, texte));
     ok(nora.length === 1, `${W}: Nora sagt ihn ${nora.length}× an`);
-    // wer wiederkommt: seine Zahl, sein Gruß und die passende Antwort des Chats
-    const S = name === g.kleine.stamm ? STAMM[besuch++] : null;
-    if (S) ok(n === S.n, `${W}: ${name} kommt zum ${besuch}. Mal, mit ${n} statt ${S.n} Leuten`);
-    else ok(!raider.has(name), `${W}: ${name} war schon da`);
-    const e = raider.get(name) || { n: 0, sum: 0 };
-    raider.set(name, { n: e.n + 1, sum: e.sum + n });
+    ok(!raider.has(name), `${W}: ${name} war schon da`);
+    raider.set(name, n);
     const gruss = da(0, 3).filter((m) => m.name === name);
-    ok(gruss.length === 1 && aus(S ? S.hallo : kleinHallo).includes(gruss[0].text), `${W}: Gruß ${gruss.map((m) => `„${m.text}“`).join(' | ') || 'fehlt'}`);
+    ok(gruss.length === 1 && aus(kleinHallo).includes(gruss[0].text), `${W}: Gruß ${gruss.map((m) => `„${m.text}“`).join(' | ') || 'fehlt'}`);
     const leute = da(2, 6).filter((m) => aus(kleinLeute).includes(m.text));
     ok(leute.length === (n < 20 ? 1 : n < 60 ? 2 : 3) && leute.every((m) => m.name !== name), `${W}: ${leute.length} Zeilen seiner ${n} Partypeople`);
-    const antwort = da(5, 6).filter((m) => aus(S ? S.chat : kleinChat).includes(m.text) && m.name !== name);
-    ok(S ? antwort.length === 1 : antwort.length <= 1, `${W}: ${antwort.length} Antworten des Chats`);
+    const antwort = da(5, 6).filter((m) => aus(kleinChat).includes(m.text) && m.name !== name);
+    ok(antwort.length <= 1, `${W}: ${antwort.length} Antworten des Chats`);
     summe.antwort += antwort.length;
   }
   const leer = log.chat.find((m) => /\{(?:n|name)\}|undefined|NaN/.test(m.text));
   ok(!leer, `${V}: „${leer?.text}“`);
-  ok(besuch === STAMM.length, `${V}: ${g.kleine.stamm} kam nur ${besuch}×`);
 
   // --- 6. der Abspann ---
   g.end('quit');
   const { text } = renderAbspann(g.over);
   const danke = thanksGroups(g.over.fans).find((x) => x.id === 'raids');
-  for (const [name, e] of raider) {
+  ok(g.over.fans.raids.every((x) => x.n === 1), `${V}, Abspann: Ein Kanal hat mehrfach geraidet`);
+  for (const [name, n] of raider) {
     const zeile = danke?.names.find((x) => x.name === name)?.what;
-    ok(zeile === `${e.n}\u00a0${e.n === 1 ? 'Raid' : 'Raids'}, ${e.sum}\u00a0Gäste`, `${V}, Abspann: ${name} mit „${zeile}“ statt ${e.n}× und ${e.sum} Gästen`);
-    ok(text.includes(`${name}: für erfolgreichen und netten Auftritt`) === (name === g.kleine.stamm), `${V}, Abspann: ${name} ${name === g.kleine.stamm ? 'kam bis zum Schluss wieder und bekommt keinen' : 'war einmal da und bekommt einen'} Pokal`);
+    ok(zeile === `1\u00a0Raid, ${n}\u00a0Gäste`, `${V}, Abspann: ${name} mit „${zeile}“ statt einem Raid mit ${n} Gästen`);
+    ok(text.includes(`${name}: für erfolgreichen und netten Auftritt`) === (n === K.n[1]), `${V}, Abspann: falsche Pokalvergabe für ${name} mit ${n} Gästen`);
   }
   for (const { name } of RAIDER) ok(text.includes(`${name}: für erfolgreichen und netten Auftritt`), `${V}, Abspann: kein Pokal für ${name}`);
   ok(danke?.names.length === raider.size + RAIDER.length, `${V}, Abspann: ${danke?.names.length} Namen unter Raids statt ${raider.size + RAIDER.length}`);
 }
-// (auf wen, der wiederkommt, antwortet er immer, auf die übrigen in CREW.klein.antwort der Fälle: im Mittel auf drei von vier)
 ok(summe.antwort > summe.klein * 0.4, `Auf ${summe.klein} kleine Raids antwortet der Chat nur ${summe.antwort}×`);
 console.log(`  im Stream, ${fmt(summe.min / 60)} h: ${summe.klein} kleine und ${summe.gross} große Raids, jeder mit Ansage, Gruß und Partypeople, dazu ${summe.antwort} Antworten des Chats`);
 
