@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as espree from 'espree';
 import { GENUG, verteile, wiederholer, zerlege } from './lib/abschnitte.mjs';
-import { betroffenePruefstaende, geaenderteDateien } from './lib/geaendert.mjs';
+import { betroffenePruefstaende, geaenderteDateien, geaenderteZeilen } from './lib/geaendert.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -78,6 +78,17 @@ try {
   ok(auswahl('main') === 'karte', `ein Prüfstand geändert, noch nicht eingecheckt: [${auswahl('main')}]`);
   eincheckt('karte');
   ok(auswahl('main') === 'karte', `ein Prüfstand geändert und eingecheckt: [${auswahl('main')}]`);
+  // … und welche Zeilen darin: geändert, dazugekommen, weggefallen (dann die davor), auch noch nicht eingecheckt
+  const zeilen = (...z) => `${z.join('\n')}\n`;
+  schreibe('tools/strecke-test.mjs', zeilen('// 1', '// 2', '// 3', '// 4', '// 5', '// 6', '// 7', '// 8'));
+  eincheckt('eine Strecke');
+  git('branch', '-f', 'vorher');
+  schreibe('tools/strecke-test.mjs', zeilen('// 1', '// zwei', '// 3', '// neu', '// neu', '// 4', '// 5', '// 7', '// 8'));
+  const wo = () => ['strecke', 'karte'].map((n) => geaenderteZeilen('vorher', `tools/${n}-test.mjs`, REPO).join(' ')).join(' | ');
+  ok(wo() === '2,2 4,5 7,7 | ', `geänderte Zeilen: ${wo()}`);
+  git('checkout', '-q', '--', 'tools/strecke-test.mjs');
+  git('rm', '-q', 'tools/strecke-test.mjs');
+  eincheckt('und wieder weg');
   schreibe('tools/ganzneu-test.mjs', '// neu\n');
   ok(auswahl('main') === 'ganzneu karte', `ein neuer Prüfstand, den git noch nicht kennt: [${auswahl('main')}]`);
   eincheckt('neu');
@@ -202,7 +213,7 @@ if (process.argv[2] !== 'kind' && kinder++ < 2) {
 }
 `);
   const teile = mitZeit(60, '--geaendert', 'HEAD^1');
-  ok(teile.status === 0 && [...abschnitt(teile).matchAll(/Zeile (\d+) (\d+)×/g)].map((m) => m[1]).join() === '11,14,17,25,36' && /Zeile 11 5×.*, im Ganzen 5×$/.test(abschnitt(teile)), `die Abschnitte: Exit ${teile.status}, ${abschnitt(teile)}`);
+  ok(teile.status === 0 && [...abschnitt(teile).matchAll(/Zeile (\d+) (\d+)×/g)].map((m) => m[1]).join() === '11,14,17,25,36' && /Zeile 11 5×\*.*, im Ganzen 5×$/.test(abschnitt(teile)), `die Abschnitte: Exit ${teile.status}, ${abschnitt(teile)}`);
   // Rot ist, was der Prüfstand selbst als Fehler zählt, auch wenn er dabei nichts schreibt: in einer Liste, die am Ende
   // process.exit oder assert liest (stadttiefe, fassaden). Oder was außerhalb der Abschnitte durchfällt. Und wer keine
   // Abschnitte hat oder dort kaum etwas tut, läuft ganz (citykit-orte1)
@@ -216,7 +227,7 @@ if (process.argv[2] !== 'kind' && kinder++ < 2) {
     ['Ausnahme neben den Abschnitten', 4, `{\n  assert.ok(true, 'drin');\n}\nwuerfel();\nassert.notEqual(Math.random(), 4, 'draußen');\n`, `import assert from 'node:assert/strict';\n${WUERFEL}`, '', /karte, im Ganzen, Verschiebung 4: bricht ab \(Exit 1\)/],
     ['Abbruch mitten im Abschnitt', 7, `{\n  wuerfel();\n  ok(true, 'drin');\n  if (Math.random() === 7) process.exit(3);\n}\n`, KOPF, FUSS, /karte, Zeile 9 bis 13, Verschiebung 7: bricht ab \(Exit 3\)/],
     ['kein Abschnitt', 11, `wuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: im Ganzen 3×, rot im Ganzen mit 11$/m],
-    ['kaum etwas in Abschnitten', 11, `{\n  ok(true, 'drin');\n}\nfor (let bis = performance.now() + 100; performance.now() < bis; );\nwuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: Zeile 9 5×, im Ganzen 3×, rot im Ganzen mit 11$/m],
+    ['kaum etwas in Abschnitten', 11, `{\n  ok(true, 'drin');\n}\nfor (let bis = performance.now() + 100; performance.now() < bis; );\nwuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: Zeile 9 5×\*, im Ganzen 3×, rot im Ganzen mit 11$/m],
   ];
   for (const [name, k, text, kopf, fuss, meldung] of FAELLE) {
     klein(text, kopf, fuss);
@@ -235,7 +246,7 @@ warte(150);
 `);
   const viertel = spawnSync(process.execPath, ['tools/karte-test.mjs'], { cwd: tief2, encoding: 'utf8',
     env: { ...UMGEBUNG, RUETTEL_HOECHSTENS: '300', RUETTEL: '4', RUETTEL_ABSCHNITTE: '1', NODE_OPTIONS: `--import=${pathToFileURL(join(tief2, 'tools/lib/abschnitte.mjs')).href}` } });
-  const oft = +(/^fertig \[\[12,(\d+)\]\]$/m.exec(viertel.stdout)?.[1] ?? 0);
+  const oft = +(/^fertig \[\[12,(\d+),0\]\]$/m.exec(viertel.stdout)?.[1] ?? 0);
   ok(oft >= 3 && oft <= 10, `ein Viertel der Zeit für den Abschnitt: ${oft} Läufe, ${viertel.stdout}${viertel.stderr}`);
   // und ohne Zeit bleibt es bei den ganzen Prüfständen
   ok(runden(gruen).join() === '1,2,3' && !/Abschnitt für Abschnitt/.test(gruen.stdout), `keine Zeit für Abschnitte: [${runden(gruen).join(' ')}]`);
@@ -270,6 +281,12 @@ warte(150);
     for (const von of [1, 3, 5]) await allein.abschnitt(von, von + 1, () => { t += 1000; liefen.push(von); });
     const [einer, ...andere] = await allein.wiederholen(5);
     ok(liefen.join() === '3,3,3,3,3,3' && einer.von === 3 && !andere.length, `nur der Abschnitt ab Zeile 3: ${liefen}`);
+    // (was der Zweig ändert, bekommt zehnmal so viel Zeit: In seinen Zeilen 13 bis 15 endet der zweite Abschnitt und beginnt
+    // der dritte)
+    const mehr = wiederholer(4, () => {}, { uhr: () => t, geaendert: [[2, 2], [13, 15]] });
+    for (const von of [4, 9, 14]) await mehr.abschnitt(von, von + 4, () => { t += 1000; });
+    const oft = (await mehr.wiederholen(120)).map((a) => a.laeufe);
+    ok(oft[0] >= 5 && oft[0] <= 7 && oft[1] >= 55 && oft[2] >= 55, `geänderte Abschnitte zuerst: ${oft.join(', ')} Läufe`);
     ok(alle[2].laeufe === GENUG && rot.map((r) => r.k).join() === '4,5,6' && rot[0].was === '✗ immer', `immer rot: ${JSON.stringify(rot)}`);
   }
   // … auf die Prüfstände verteilt: gleich viel für jeden, nie mehr als übrig ist; wird es knapp, fallen die langen weg
