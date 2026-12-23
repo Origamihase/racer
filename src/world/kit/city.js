@@ -195,10 +195,11 @@ export function createCityKit(F, { bend = null } = {}) {
       if (!lebt(info(neu)) && stumm(() => kitOf(neu).geo(neu))) yield* vorrat(neu);
     }
   }
-  /** Ein Wahrzeichen (landmarks.build) in Teilen: erst seine Geometrie (hold: bis es dasteht, bleibt sie im Cache), dann es selbst. */
+  /** Ein Wahrzeichen (landmarks.build) in Teilen: erst seine Geometrie (ein Berg selbst in Teilen; hold: bis es dasteht, bleibt sie im Cache), dann es selbst. */
   function* wahrzeichenRaten(name, far) {
     landmarks.hold(name);
     try {
+      yield* landmarks.vorbauen(name, far);
       const g = stumm(() => landmarks.geo(name, far));
       yield;
       if (g) yield* vorrechnen(g);

@@ -3,12 +3,12 @@
 // Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
 // von landmarks.js (T) und die Helfer der Teile davor herein.
 import { mix, textPanel, fitFont } from './citycore.js';
-import { ballTree } from './parts.js';
+import { bewalde, gelaende, linien, rausch } from './berge.js';
 import { ss, around } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer). */
 export function registerAuslandSammel(T) {
-  const { landmark, loft, spire, chamfer, rrect, circle, terrain, gridLines, mottle, palm, houseRow, waterFront, darkArch, pond, woodBoat, portico } = T;
+  const { landmark, loft, spire, chamfer, rrect, circle, palm, houseRow, waterFront, darkArch, pond, woodBoat, portico } = T;
   // Sammelstücke für Länder ohne eigenes Wahrzeichen: Bryggen (Norwegen), Dorf am Mittelmeer, Sauna am See (Finnland)
   // ===========================================================================================================
   const BRY = { water: 0x5f9fba, bed: 0x3f7f9a, quay: 0x8a7a68, plank: 0xb08a62, pile: 0x6b5442, white: 0xf4efe4, pane: 0x4c5562, roofDark: 0x5a4a44, roofRed: 0xa8473a };
@@ -34,12 +34,12 @@ export function registerAuslandSammel(T) {
     return { w: 60, d: 32, h: 17.5 };
   });
 
-  const MED = { grass: 0xb5b07a, grass2: 0xa4a86e, white: 0xf7f3ea, cream: 0xf3e6c8, ochre: 0xecd3a2, roof: 0xc8664a, shutter: [0x3f7ab8, 0x3f8f6a, 0x5aa8b0], cypress: 0x3f6f4a, olive: 0x8c9a5a, dark: 0x6a5a4c };
+  const MED = { grass: 0xb9b47c, grass2: 0x8c9a5a, white: 0xf7f3ea, cream: 0xf3e6c8, ochre: 0xecd3a2, roof: 0xc8664a, shutter: [0x3f7ab8, 0x3f8f6a, 0x5aa8b0], cypress: 0x3f6f4a, dark: 0x6a5a4c };
   /** Zypresse: schlanker dunkler Kegel. */
   function cypress(b, x, y, z, h) {
     b.F.lathe(x, y, z, [[0.5, 0], [0.9, h * 0.2], [0.75, h * 0.6], [0.1, h]], MED.cypress, { seg: b.lod ? 5 : 8, bottom: true, g: [0.85, 1.08] });
   }
-  landmark('mittelmeerDorf', { places: ['Monaco', 'Èze', 'Céret', 'Calella', 'Caldes de Malavella', 'Celrà', 'Borrassà'], slot: 'skyline', far: true, title: 'Weißes Dorf am Hang' }, (b) => {
+  landmark('mittelmeerDorf', { places: ['Monaco', 'Èze', 'Céret', 'Calella', 'Caldes de Malavella', 'Celrà', 'Borrassà'], slot: 'skyline', far: true, title: 'Weißes Dorf am Hang' }, function* (b) {
     const { F, G } = b;
     const near = !b.lod;
     const C = MED;
@@ -53,11 +53,13 @@ export function registerAuslandSammel(T) {
       const m = 1 - ss(0, 5, out);
       return 0.05 + hill(x, z) * (1 - m) + P * m;
     };
-    terrain(b, gridLines(-80, 80, near ? 24 : 12, [...KX, KX[0] - 5, KX[1] + 5]), gridLines(0, -130, near ? 20 : 10, [...KZ, KZ[0] - 5, KZ[1] + 5]), hf, (x, z) => (Math.sin(x * 0.09 + z * 0.07) > 0.3 ? C.grass2 : C.grass), mottle);
+    // (die Kanten der Terrasse liegen auf Gitterlinien) trockene Wiese, dazwischen Buschwald
+    const netz = yield* gelaende(b, linien([-80, KX[0] - 5, 7.4], [KX[0] - 5, KX[0], 5], [KX[0], KX[1], 8.3], [KX[1], KX[1] + 5, 5], [KX[1] + 5, 80, 7.4]), linien([0, KZ[1] + 5, 7], [KZ[1] + 5, KZ[1], 5], [KZ[1], KZ[0], 9], [KZ[0], KZ[0] - 5, 5], [KZ[0] - 5, -130, 11]), hf, (x, z, y) => (y > 1 && rausch(x / 19 + 4, z / 19) * 0.7 + rausch(x / 7, z / 7 + 2) * 0.3 > 0.47 ? C.grass2 : C.grass), (x, z) => 0.95 + 0.13 * rausch(x / 14, z / 14 + 4));
+    yield;
     // Häuser am Hang: weiße Würfel mit flachen Ziegeldächern und bunten Läden
     const lots = [];
     let n = 0;
-    for (let i = 0; i < (near ? 44 : 26); i++) {
+    for (let i = 0; i < 44; i++) {
       const x = -58 + ((i * 41) % 116);
       const z = -14 - ((i * 23) % 92);
       const w = 6 + (i % 3);
@@ -65,9 +67,9 @@ export function registerAuslandSammel(T) {
       if (x + w / 2 > KX[0] - 7 && x - w / 2 < KX[1] + 7 && z + d / 2 > KZ[0] - 7 && z - d / 2 < KZ[1] + 7) continue;
       if (lots.some((l) => Math.abs(l[0] - x) < (l[2] + w) / 2 + 0.6 && Math.abs(l[1] - z) < (l[3] + d) / 2 + 0.6)) continue;
       lots.push([x, z, w, d]);
-      const corners = [hf(x - w / 2, z - d / 2), hf(x + w / 2, z - d / 2), hf(x - w / 2, z + d / 2), hf(x + w / 2, z + d / 2)];
+      const corners = [netz.hoehe(x - w / 2, z - d / 2), netz.hoehe(x + w / 2, z - d / 2), netz.hoehe(x - w / 2, z + d / 2), netz.hoehe(x + w / 2, z + d / 2)];
       const y = Math.min(...corners) - 0.4;
-      const top = Math.max(...corners, hf(x, z)) + 4.2 + (i % 2) * 2.4;
+      const top = Math.max(...corners, netz.hoehe(x, z)) + 4.2 + (i % 2) * 2.4;
       const col = [C.white, C.cream, C.white, C.ochre][i % 4];
       F.box(x, y, z, w, top - y, d, col, { g: [0.84, 1.04], skip: 'tb' });
       b.gable(x, top, z, w, d, 1.5, C.roof, { axis: i % 2 ? 'x' : 'z', oe: 0.35, og: 0.3, ridge: false });
@@ -75,8 +77,8 @@ export function registerAuslandSammel(T) {
       else F.extrude([[-w / 2 + x, top], [w / 2 + x, top], [x, top + 1.5]], z - d / 2, z + d / 2, col);
       // Fenster mit Läden oben links, Tür unten rechts (nur wo das Gelände sie frei lässt)
       const sc = C.shutter[n++ % C.shutter.length];
-      const gl = hf(x - w / 4, z + d / 2);
-      const gr = hf(x + w / 4, z + d / 2);
+      const gl = netz.hoehe(x - w / 4, z + d / 2);
+      const gr = netz.hoehe(x + w / 4, z + d / 2);
       b.at(x, 0, z + d / 2, 0, () => {
         if (gl < top - 3.0) {
           G.rect(-w / 4, top - 2.6, 0.03, 1.0, 1.4, C.dark);
@@ -101,9 +103,10 @@ export function registerAuslandSammel(T) {
     spire(F, chamfer(4.6, 4.6, 0, tx, tz), P + 17.5, P + 20.5, C.roof, { ax: tx, az: tz, bottom: true });
     // Zypressen und Ölbäume zwischen den Häusern, Palmen an der Straße
     const free = (x, z, r) => !lots.some((l) => Math.abs(l[0] - x) < l[2] / 2 + r && Math.abs(l[1] - z) < l[3] / 2 + r);
-    for (const [x, z, h] of [[-30, -40, 9], [-24, -44, 11], [28, -30, 10], [34, -36, 8], [-14, -100, 10], [24, -98, 9], [-18, -62, 9], [40, -64, 10]]) if (free(x, z, 1.2)) cypress(b, x, hf(x, z) - 0.2, z, h);
-    if (near) for (const [x, z] of [[-44, -18], [40, -20], [-12, -24], [52, -48], [-48, -52]]) if (free(x, z, 2)) ballTree(b, x, hf(x, z), z, 1.8, 4.2, C.olive);
-    for (const x of [-60, -36, 30, 58]) palm(b, x, hf(x, -5), -5, 8 + (Math.abs(x) % 3), 0.5, x);
+    for (const [x, z, h] of [[-30, -40, 9], [-24, -44, 11], [28, -30, 10], [34, -36, 8], [-14, -100, 10], [24, -98, 9], [-18, -62, 9], [40, -64, 10]]) if (free(x, z, 1.2)) cypress(b, x, netz.hoehe(x, z) - 0.2, z, h);
+    yield;
+    yield* bewalde(b, netz, [-79, 79, -126, -3], 4.6, C.grass2, { nadel: 0, platz: (x, z) => !free(x, z, 3.2) || Math.hypot(x - 2, z + 82) < 15 });
+    for (const x of [-60, -36, 30, 58]) palm(b, x, netz.hoehe(x, -5), -5, 8 + (Math.abs(x) % 3), 0.5, x);
     return { w: 160, d: 130, h: 54 };
   });
 

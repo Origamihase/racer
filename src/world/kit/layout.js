@@ -167,6 +167,9 @@ const TIEFE = {
 // Querstraße: so breit die Lücke in der Zeile, mit Stummel etwas breiter (die Einmündung liest sich aus der Fahrt), und
 // so lang der Stummel bis zum Giebelhaus an seinem Ende
 const QUER = { breit: 10, stummel: 12, lang: 32 };
+// Blick durch die Sichtlücke auf ein Wahrzeichen: von so weit bis so weit (m) vor der Mitte der Lücke sieht man am
+// meisten von ihm, zeile = so tief sind die Häuser der Zeile, die ihn begrenzen
+const BLICK = { von: 40, bis: 12, zeile: 12 };
 // Höchstens einmal je Ort (die Messe ist ein Unikat)
 const ONCE = new Set(['messe']);
 // Hafenorte: am Rand der Häuserzeilen stehen Speicher aus Backstein (wie in der Speicherstadt)
@@ -1162,7 +1165,7 @@ export function* planOrt(place, opts = {}) {
       const it = add(name, sx(side, d), 0, -(u + info.w / 2), toRoad(side));
       const b = aabb(it.fp);
       const [f, h] = dOf(side, b);
-      if (f < lineD + 6 || h > lineD + T.maxD || -b[3] < 16 || -b[2] > len - 16 || gesperrt(side, -b[3], -b[2], f) || !frei(b)) {
+      if (f < lineD + 6 || h > lineD + T.maxD || -b[3] < 16 || -b[2] > len - 16 || gesperrt(side, -b[3], -b[2], f) || imBlick(side, b) || !frei(b)) {
         plan.items.pop();
         return null;
       }
@@ -1175,6 +1178,10 @@ export function* planOrt(place, opts = {}) {
     // die Bäume der Stadttiefe und Boden und Hecken ihrer Höfe: am Ende noch einmal gegen alles, was dann steht
     const baeume = [];
     const pflanze = (it) => {
+      if (imBlick(it.x > STREET.curbL ? 1 : -1, aabb(it.fp))) {
+        plan.items.pop();
+        return null;
+      }
       baeume.push(it);
       return tiefe(it);
     };
@@ -1188,11 +1195,14 @@ export function* planOrt(place, opts = {}) {
       if (hoch.some((q) => touches(q, lane)) || (river && riverHits(river, lane[0], lane[1], -lane[3], -lane[2], river.bank + 2))) continue;
       // (nicht durch das Pflaster eines Brunnenplatzes: Gasse und Platz lägen auf einer Höhe und flimmerten)
       if (plan.squares.some((q) => touches(aabbOf(q.side, q.d0, q.d1, q.u0, q.u1), lane))) continue;
+      // (und nicht dort, wo das Giebelhaus an ihrem Ende ein Wahrzeichen verstellte: Ohne es endete die Gasse im Leeren)
+      const gw = infoOf('hinterGiebel').w;
+      const gd = lineD + QUER.lang + 1.2;
+      if (imBlick(g.side, aabbOf(g.side, gd, gd + infoOf('hinterGiebel').d, g.u + (g.breit - gw) / 2, g.u + (g.breit + gw) / 2))) continue;
       for (let d = lineD + 4; d < lineD + QUER.lang; d += 8) tiefe(add('gasse', sx(g.side, d), 0, -(g.u + g.breit / 2), toRoad(g.side)));
       stummel.push(lane);
       quer.push({ side: g.side, u: r1(g.u + g.breit / 2) });
-      const gw = infoOf('hinterGiebel').w;
-      setze('hinterGiebel', g.side, lineD + QUER.lang + 1.2, g.u + g.breit / 2 - gw / 2);
+      setze('hinterGiebel', g.side, gd, g.u + g.breit / 2 - gw / 2);
       const tb = aabbOf(g.side, lineD + QUER.lang - 5, lineD + QUER.lang - 1, g.u + g.breit + 0.5, g.u + g.breit + 4.5);
       if (frei(tb, 0.3)) pflanze(add(baum(), sx(g.side, lineD + QUER.lang - 3), top0, -(g.u + g.breit + 2.5), trnd() * 6.28));
     }
@@ -1425,6 +1435,26 @@ export function* planOrt(place, opts = {}) {
   // --- 3. Wahrzeichen hinter der linken Zeile, je mit einer Lücke (Grünstreifen), durch die man es sieht -------------
   const skyBoxes = [];
   const views = []; // Sichtlücken: dort kein Straßenbaum vor dem Wahrzeichen
+  // Steht ein Grundriss b vor dem Wahrzeichen, das man durch die Lücke daneben sieht? Der Blick geht schräg nach vorn:
+  // Hinter der Lücke selbst war immer frei, ein Stück weiter vorn aber stand die zweite Reihe im Bild. So sah man vom
+  // Hochzeitsturm in Darmstadt nichts, vom Herkules in Kassel 8 % und vom Eiffelturm ein Viertel (23.12.2026,
+  // „Grafik weiter verbessern“, Teil 13; wahrzeichenblick-test.mjs misst es nach). Gerechnet in Steigungen vom Auge aus
+  // (Meter längs je Meter quer), von BLICK.von bis BLICK.bis Metern vor der Mitte der Lücke
+  const imBlick = (side, b) => {
+    const [f, h] = side > 0 ? [b[0] - STREET.curbR, b[1] - STREET.curbR] : [STREET.curbL - b[1], STREET.curbL - b[0]];
+    return views.some((v) => {
+      if (!v.blick || v.side !== side) return false;
+      const { u0, u1, d0, d1 } = v.blick;
+      for (let c = (v.u0 + v.u1) / 2 - BLICK.von; c <= (v.u0 + v.u1) / 2 - BLICK.bis; c += 4) {
+        const s = (d, u) => (u - c) / (d + STREET.lane - STREET.curbL);
+        // was von hier aus frei ist: zwischen den Häusern der Zeile links und rechts der Lücke, so weit das Stück reicht
+        const lo = Math.max(s(lineD, v.u0), Math.min(s(d0, u0), s(d1, u0)));
+        const hi = Math.min(s(lineD + BLICK.zeile, v.u1), Math.max(s(d0, u1), s(d1, u1)));
+        if (Math.min(s(f, -b[3]), s(h, -b[3])) < hi && Math.max(s(f, -b[2]), s(h, -b[2])) > lo && lo < hi) return true;
+      }
+      return false;
+    });
+  };
   // tief: ab dieser Tiefe hinter der Bordsteinkante verstellt nichts mehr die Sicht (Stadttiefe, planTiefe)
   if (sight) views.push({ side: 1, u0: greenU0, u1: sq.u0, tief: sq.d1 + 4 });
   const free = (side, u0, u1) => busy.every((b) => b.side !== side || u1 <= b.u0 || u0 >= b.u1);
@@ -1476,9 +1506,11 @@ export function* planOrt(place, opts = {}) {
     inRow++;
     // Lücke in der Zeile vor dem Stück (im Ort), so weit vor seiner Mitte, dass man es von dort schräg nach vorn sieht
     // (knapp 30° neben der Fahrtrichtung: mitten im Bild, nicht quer zur Seite oder unter den Tafeln am Rand); liegt dort ein Nebenplatz, daneben
-    const gc = Math.min(Math.max(Math.round(u - 1.9 * (deep + info.d / 2 - 6)), 44), len - 40);
+    // mitte: wie tief im Stück das steht, worauf es ankommt, wo es nicht die Mitte ist (Schloss vor seinem Berg)
+    const gc = Math.min(Math.max(Math.round(u - 1.9 * (deep + (info.mitte ?? info.d / 2) - 6)), 44), len - 40);
     let gu = null;
-    for (const du of [0, 30, -30, 60, -60]) {
+    // (die feineren Schritte braucht nur ein Dorf: Dort sind 48 m neben Platz und Ortsende knapp)
+    for (const du of [0, 30, -30, 60, -60, 15, -15, 45, -45, 75, -75, 90, -90]) {
       if (free(-1, gc + du - half, gc + du + half) && gc + du - half > 20 && gc + du + half < len - 16) {
         gu = gc + du;
         break;
@@ -1489,7 +1521,10 @@ export function* planOrt(place, opts = {}) {
     plan.landmarks.push({ name: m.name, slot: 'skyline', placed: true, u, view: gu });
     if (gu === null) continue;
     busy.push({ side: -1, u0: gu - half, u1: gu + half });
-    views.push({ side: -1, u0: gu - half, u1: gu + half, tief: deep });
+    // blick: was man durch die Lücke sehen soll, die Mitte des Stücks (breite Berge und Skylines nur 60 m nach jeder
+    // Seite) in seiner vorderen Hälfte
+    const bw = Math.min(0.4 * info.w, 60);
+    views.push({ side: -1, u0: gu - half, u1: gu + half, tief: deep, blick: { u0: u - bw, u1: u + bw, d0: deep, d1: deep + 0.6 * info.d } });
     // Grünstreifen mit nur Niedrigem: Rasen, Beete und Bänke, zwei kleine Bäume an den Enden
     for (let du = -half + 4; du <= half - 4; du += 8) for (const d of [4, 12]) add('lawn', sx(-1, lineD + d), 0, -(gu + du), 0);
     for (let du = -half + 12; du <= half - 12; du += 12) add('flowerBed', sx(-1, lineD + 2.4), top, -(gu + du), 0);
@@ -1559,9 +1594,10 @@ export function* planOrt(place, opts = {}) {
       if (u < 60 || u > len - 60) continue;
       if (plan.squares.some((q) => q.side === side && u > q.u0 - 40 && u < q.u1 + 40)) continue;
       const it = add(pick(rnd, towers), sx(side, lineD + 32 + (k % 3) * 24 + rnd() * 8), 0, -u, toRoad(side));
-      // nicht in ein Wahrzeichen und nicht in ein tiefes Haus der Zeile (Messe 34 m, Kaufhaus 20 m)
+      // nicht in ein Wahrzeichen, nicht vor eins (in Paris stand einer vor dem Eiffelturm) und nicht in ein tiefes Haus
+      // der Zeile (Messe 34 m, Kaufhaus 20 m)
       const tb = aabb(it.fp);
-      if (skyBoxes.some((b) => touches(b, tb)) || (river && inRiver(it, river.bank)) || plan.items.some((o) => o !== it && HOUSE_KINDS.has(infoOf(o.name).kind) && touches(aabb(o.fp), tb))) plan.items.pop();
+      if (skyBoxes.some((b) => touches(b, tb)) || imBlick(side, tb) || (river && inRiver(it, river.bank)) || plan.items.some((o) => o !== it && HOUSE_KINDS.has(infoOf(o.name).kind) && touches(aabb(o.fp), tb))) plan.items.pop();
     }
   }
 
