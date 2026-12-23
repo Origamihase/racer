@@ -1,34 +1,27 @@
-// Prüft die Leine der Passantin mit Hund (people.js leinePunkte, layout.js planWalkers): node tools/leine-test.mjs
+// Prüft die Leine der Leute mit Hund (kit/haltung.js leine und hundGelenke, kit/figur.js hund, layout.js):
+// node tools/leine-test.mjs
 // Michael 17.12.2026, Bild einer gehenden Passantin mit schwarzem Hund, nur „Clippingfehler“: Die rote Leine endete in
 // der Mitte des Halsbands (im Hals) und hing davor unter dem Halsband durch den Rücken des Hundes. Und wer mit Hund
 // stehen blieb, hielt die Leine ins Leere: Der Hund saß da, wo ihn der Plan zuerst hingestellt hatte, hinter ihr.
-// Seitdem gilt:
-// - in jedem Bild des Gehens, im Stand und bei der stehenden Figur mit sitzendem Hund beginnt die Leine an der Hand,
-//   endet außen am Halsband (auf dem Ring, nicht darin) und kein Stück von ihr liegt in Rumpf, Kopf, Schnauze oder Ohr;
+// Seitdem gilt, seit dem 23.12.2026 an den Figuren mit Gelenken (vier Rassen, jeder Hund läuft und sitzt):
+// - im Gehen, im Stand und bei jedem Blick des Hunds beginnt die Leine in der Hand, endet am Halsband und kein Stück von
+//   ihr liegt im Hund oder im Menschen, gemessen an den Dreiecken der Figur in jeder Form;
 // - in jedem Ort der Karte sitzt der Hund einer stehenden Figur genau dort, wo ihre Leine endet (DOG_AT, gedreht wie
-//   die Figur), auf dem Gehweg und nicht in Auslage, Stufe oder Treppe eines Hauses (Audit 10 W2).
+//   die Figur), auf dem Gehweg und nicht in Auslage, Stufe oder Treppe eines Hauses (Audit 10 W2), und jeder dieser Hunde
+//   gehört zu seinem Menschen (leben.js darsteller).
 // Gegenprobe: Die alte Leine (Ende 4 cm innen im Halsband, Mitte 8 cm unter ihm) fällt durch.
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { installDom } from './lib/fakedom.mjs';
 
-const ctx = new Proxy({}, {
-  get(t, k) {
-    if (k === 'measureText') return (s) => ({ width: String(s).length * 10 });
-    if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} });
-    if (k === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
-    if (k in t) return t[k];
-    return () => {};
-  },
-  set(t, k, v) {
-    t[k] = v;
-    return true;
-  },
-});
-globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
+installDom();
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET, DOG_AT } = await import('../src/world/kit/layout.js');
-const P = await import('../src/world/kit/people.js');
+const { HUNDE, FACH, GELENK } = await import('../src/world/kit/figur.js');
+const { darsteller } = await import('../src/world/kit/leben.js');
+const HA = await import('../src/world/kit/haltung.js');
+const { stelle, flaechenVon } = await import('./lib/figuren.mjs');
 const dataPath = process.argv[2] ? pathToFileURL(resolve(process.argv[2])).href : new URL('../src/map/data.js', import.meta.url).href;
 const { PLACES } = await import(dataPath).catch((e) => {
   if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
@@ -44,78 +37,108 @@ const ok = (cond, msg) => {
   }
 };
 const city = createCityKit(W);
-const { HUND } = P;
-const R = 0.012; // Dicke der Leine (Radius)
 
-/** Figur-Koordinaten -> Hund-Koordinaten (der Hund bei DOG_AT, sitzend um HUND.sitzDreh gedreht). */
-const lokal = (p, sitzt) => {
-  const a = sitzt ? HUND.sitzDreh : 0;
-  const dx = p[0] - DOG_AT[0];
-  const dz = p[2] - DOG_AT[2];
-  return [dx * Math.cos(a) - dz * Math.sin(a), p[1], dx * Math.sin(a) + dz * Math.cos(a)];
-};
-/** Wie tief ein Punkt in einem Ellipsoid liegt (< 1: drin), das Ellipsoid um die Dicke der Leine vergrößert. */
-const tiefe = (q, e) => Math.hypot(...[0, 1, 2].map((i) => (q[i] - e.c[i]) / (e.r[i] + R)));
-
-/** Fehler einer Leine (Punkte in Figur-Koordinaten) oder null. */
-function pruefe(pts, hand, sitzt) {
-  if (!pts || pts.length < 2) return 'keine Leine';
-  if (hand && Math.hypot(...pts[0].map((v, i) => v - hand[i])) > 1e-6) return 'beginnt nicht an der Hand';
-  const end = lokal(pts.at(-1), sitzt);
-  const hb = HUND.halsband;
-  const ring = Math.hypot(end[0] - hb.c[0], end[2] - hb.c[2]);
-  if (Math.abs(ring - hb.r) > 0.004 || end[1] < hb.c[1] - 0.002 || end[1] > hb.c[1] + hb.h + 0.002) {
-    return `endet nicht außen am Halsband (${ring.toFixed(3)} m von seiner Mitte, Ring ${hb.r} m, Höhe ${end[1].toFixed(3)})`;
-  }
-  for (let i = 1; i < pts.length; i++) {
-    // das letzte Stück erst ab 2 cm vor dem Halsband: dort berührt es den Ring, und der sitzt am Fell
-    const bis = i === pts.length - 1 ? 1 - 0.02 / Math.hypot(...pts[i].map((v, k) => v - pts[i - 1][k])) : 1;
-    for (let k = 0; k <= 40; k++) {
-      const t = (k / 40) * bis;
-      const q = lokal(pts[i - 1].map((v, j) => v + (pts[i][j] - v) * t), sitzt);
-      for (const [name, e] of [['Rumpf', HUND.rumpf], ['Kopf', HUND.kopf], ['Schnauze', HUND.schnauze], ['Ohr', HUND.ohr]]) {
-        const d = tiefe(q, e);
-        if (d < 0.999) return `Stück ${i} geht durch ${name} des Hundes (Tiefe ${d.toFixed(3)} bei ${q.map((v) => v.toFixed(3)).join(', ')})`;
-      }
+// --- 1. Die Leine an jeder Figur ----------------------------------------------------------------------------------------
+const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/**
+ * Der Körper aus diesen Flächen, soweit er über oder unter dem Kasten der Punkte liegt, als Prüfung: Liegt der Punkt darin?
+ * Ein Strahl nach oben zählt die Flächen, durch die er hinausgeht, minus die, durch die er hineingeht: So zählt auch, wo
+ * zwei Teile (Kopf und Hals) ineinanderstecken. Er läuft ein wenig schräg, genau durch eine Kante ginge er sonst zweimal.
+ */
+function koerper(tris, punkte) {
+  const [SX, SZ] = [0.0137, 0.0071];
+  const box = [0, 2].map((k) => [Math.min(...punkte.map((p) => p[k])) - 0.05, Math.max(...punkte.map((p) => p[k])) + 0.05]);
+  const T = tris.filter(({ p }) => box.every(([a, b], i) => p.some((q) => q[i * 2] > a) && p.some((q) => q[i * 2] < b)))
+    .map(({ p }) => p.flatMap(([x, y, z]) => [x - SX * y, y, z - SZ * y]));
+  return ([px, py, pz]) => {
+    const [x, z] = [px - SX * py, pz - SZ * py];
+    let n = 0;
+    for (const t of T) {
+      if (t[1] <= py && t[4] <= py && t[7] <= py) continue;
+      const u = (t[3] - x) * (t[8] - z) - (t[5] - z) * (t[6] - x);
+      const v = (t[6] - x) * (t[2] - z) - (t[8] - z) * (t[0] - x);
+      const w = (t[0] - x) * (t[5] - z) - (t[2] - z) * (t[3] - x);
+      if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue;
+      const s = u + v + w;
+      if (s && (u * t[1] + v * t[4] + w * t[7]) / s > py) n += s < 0 ? 1 : -1;
     }
+    return n > 0;
+  };
+}
+const HUND_AB = GELENK.hund;
+const amHund = (g) => g >= HUND_AB && g < HUND_AB + 7;
+/** Abstand eines Punkts von einer Fläche. */
+function zurFlaeche(p, { p: [a, b, c] }) {
+  let d = Infinity;
+  for (let i = 0; i <= 6; i++) for (let j = 0; i + j <= 6; j++) d = Math.min(d, weg(p, a.map((v, k) => v + ((b[k] - v) * i + (c[k] - v) * j) / 6)));
+  return d;
+}
+
+/**
+ * Fehler einer Leine oder null. figur: stelle(), lod: Form, krumm: verbiegt die Leine (Gegenprobe). Die ersten 8 cm steckt
+ * sie in der Hand, die letzten 3 cm liegt sie am Halsband.
+ */
+function pruefe(figur, lod, krumm = (p) => p) {
+  const tris = flaechenVon(figur, lod);
+  const leine = tris.filter((t) => t.gelenk === GELENK.leine);
+  if (leine.length < 6) return 'keine Leine';
+  const m = figur.w.K;
+  const hand = HA.handOrt(m, figur.B, 1);
+  const b = GELENK.hundKopf * 12;
+  const kragen = [0, 1, 2].map((i) => figur.B[b + 9 + i] + figur.B[b + i * 3] * HA.GRIFF[0] + figur.B[b + 1 + i * 3] * HA.GRIFF[1] + figur.B[b + 2 + i * 3] * HA.GRIFF[2]);
+  const lang = weg(hand, kragen);
+  const [hund, mensch] = [tris.filter((t) => amHund(t.gelenk)), tris.filter((t) => !amHund(t.gelenk) && t.gelenk !== GELENK.leine)];
+  // Punkte auf ihren Kanten, alle 2,5 cm
+  const punkte = leine.flatMap(({ p }) => p.flatMap((q, i) => {
+    const r = p[(i + 1) % 3];
+    if (q[1] < r[1]) return []; // (jede Kante gehört zwei Flächen)
+    const n = Math.ceil(weg(q, r) / 0.025);
+    return Array.from({ length: n }, (_, j) => q.map((v, k) => v + ((r[k] - v) * j) / n));
+  })).map((p) => krumm(p, Math.min(1, weg(p, hand) / lang), hand, kragen, figur));
+  const an = (o) => Math.min(...punkte.map((p) => weg(p, o)));
+  if (an(hand) > 0.02) return `beginnt ${(an(hand) * 100).toFixed(1)} cm neben der Hand`;
+  const band = hund.filter((t) => t.fach === FACH.band);
+  const ende = punkte.reduce((a, p) => (weg(p, kragen) < weg(a, kragen) ? p : a));
+  const luft = band.length ? Math.min(...band.map((t) => zurFlaeche(ende, t))) : weg(ende, kragen);
+  if (luft > 0.02) return `endet ${(luft * 100).toFixed(1)} cm neben dem Halsband`;
+  const [imHund, imMenschen] = [koerper(hund, punkte), koerper(mensch, punkte)];
+  for (const p of punkte) {
+    if (weg(p, kragen) > 0.03 && imHund(p)) return `geht ${(weg(p, kragen) * 100).toFixed(0)} cm vor dem Halsband durch den Hund (${p.map((v) => v.toFixed(2)).join(', ')})`;
+    if (weg(p, hand) > 0.08 && imMenschen(p)) return `geht ${(weg(p, hand) * 100).toFixed(0)} cm von der Hand durch den Menschen (${p.map((v) => v.toFixed(2)).join(', ')})`;
   }
   return null;
 }
 
-// --- 1. Gehen: jedes Bild und der Stand ------------------------------------------------------------------------------
+const gesehen = Object.fromEntries(Object.keys(HUNDE).map((k) => [k, { geht: 0, steht: 0 }]));
 let leinen = 0;
-for (const kind of P.WALK_KINDS) {
-  const f = P.walkFrames(kind, 0x3a3f47);
-  if (!f.dog) {
-    ok(f.leine.length === 0, `${kind}: Leine ohne Hund`);
-    continue;
-  }
-  ok(f.leine.length === P.WALK_FRAMES + 1, `${kind}: ${f.leine.length} Leinen statt ${P.WALK_FRAMES + 1} (Bilder und Stand)`);
-  for (const [i, pts] of f.leine.entries()) {
+for (let seed = 1; seed < 90; seed++) {
+  for (const tut of ['geht', 'steht']) for (let i = 0; i < 4; i++) {
+    const figur = stelle('gassi', tut, { grad: [3, 14, 25][seed % 3], seed: seed * 7919, t: 0.7 + i * 1.37, regen: seed % 4 ? 0 : 1 });
+    const { hund } = figur.w.look;
+    if (i === 0) gesehen[hund][tut]++;
+    const lod = [0, 1, 2, 3][(seed + i) % 4];
+    const e = pruefe(figur, lod);
     leinen++;
-    const e = pruefe(pts, null, false);
-    ok(!e, `${kind} ${i < P.WALK_FRAMES ? 'Bild ' + i : 'Stand'}: Leine ${e}`);
+    ok(!e, `${hund}, Form ${lod}, ${tut} (Wurf ${seed * 7919}, ${(0.7 + i * 1.37).toFixed(2)} s): Die Leine ${e}`);
   }
 }
-ok(leinen >= P.WALK_FRAMES + 1, `nur ${leinen} Leinen geprüft`);
+for (const [hund, n] of Object.entries(gesehen)) ok(n.geht > 5 && n.steht > 5, `${hund}: nur ${n.geht} Mal im Gehen und ${n.steht} Mal im Stand geprüft`);
 
-// --- 2. Stehen mit sitzendem Hund ------------------------------------------------------------------------------------
-const mitHund = city.people.list().filter((n) => /^gassi_/.test(n));
-ok(mitHund.length > 0, 'keine Figur mit Hund in der Liste');
-for (const name of mitHund) {
-  const e = pruefe(P.leineVon(name), null, true);
-  ok(!e, `${name}: Leine ${e}`);
-}
-
-// --- 3. Gegenprobe: die alte Leine -----------------------------------------------------------------------------------
+// --- 2. Gegenprobe: die alte Leine -----------------------------------------------------------------------------------
 {
-  const h = P.walkFrames('gassi').leine[0][0];
-  const end = [DOG_AT[0] - 0.04, 0.31, DOG_AT[2] + 0.17];
-  const mid = [(h[0] + end[0]) / 2, Math.min(h[1], end[1]) - 0.08, (h[2] + end[2]) / 2];
-  ok(pruefe([h, mid, end], h, false), 'Gegenprobe: die alte Leine (durch den Rücken) fällt nicht durch');
+  // (Ende 4 cm tiefer im Hals, in der Mitte 8 cm unter dem Halsband)
+  const alt = (p, t, hand, kragen, { B }) => {
+    const b = GELENK.hundKopf * 12;
+    const hals = [B[b + 9], B[b + 10], B[b + 11]];
+    const l = weg(hals, kragen);
+    return p.map((v, k) => v + ((hals[k] - kragen[k]) / l) * 0.04 * t - (k === 1 ? 4 * t * (1 - t) * (0.08 + Math.max(0, (hand[1] + kragen[1]) / 2 - kragen[1])) : 0));
+  };
+  let faellt = 0;
+  for (let i = 0; i < 8; i++) if (pruefe(stelle('gassi', 'geht', { seed: (i + 1) * 7919, t: i * 0.4 }), 0, alt)) faellt++;
+  ok(faellt >= 7, `Gegenprobe: die alte Leine (durch den Rücken) fällt nur ${faellt} von 8 Mal durch`);
 }
 
-// --- 4. Orte: der Hund sitzt, wo die Leine endet ---------------------------------------------------------------------
+// --- 3. Orte: der Hund sitzt, wo die Leine endet ---------------------------------------------------------------------
 // … und nicht in dem, was ein Haus vor seiner Wand hat (Audit 10 W2: in der Auslage von Kiosk und Café). Gemessen an
 // den Dreiecken der Nahform des Hauses (wie vorbau-test), nicht an dem Profil, mit dem der Plan ausweicht; flacher
 // Boden (roter Teppich des Kinos, höchstens 2 cm über dem Gehweg) zählt nicht.
@@ -167,6 +190,11 @@ for (const place of places) {
     const plan = city.planTown(place, size ? { size } : {});
     const hunde = plan.items.filter((it) => it.name === 'dog');
     const haeuser = plan.items.filter((it) => HAUS.has(city.info(it.name).kind));
+    // Mensch und Hund sind im Ort einer: Übrig bleibt kein Hund, dessen Mensch selbst einen an der Leine hat
+    const besitzer = plan.items.filter((it) => /^gassi_/.test(it.name)).length;
+    const leute = plan.items.filter((it) => it.name === 'dog' || city.info(it.name).kind === 'person');
+    const frei = darsteller(leute, [], city.info, { ort: place.name }).hunde.length;
+    ok(frei === hunde.length - besitzer, `${place.name} (${plan.size}): ${frei} Hunde ohne Menschen, ${hunde.length} im Plan für ${besitzer} Menschen mit Leine`);
     for (const it of plan.items) {
       if (!/^gassi_/.test(it.name)) continue;
       stehend++;
@@ -188,7 +216,7 @@ for (const place of places) {
 }
 ok(stehend > 0, 'keine stehende Figur mit Hund in den Orten');
 
-console.log(`Leine: ${leinen} Bilder beim Gehen, ${mitHund.length} stehende Bausteine, ${stehend} stehende Figuren mit Hund in den Orten (${hundVorbau} Hunde im Vorbau eines Hauses)`);
+console.log(`Leine: ${leinen} Haltungen (${Object.entries(gesehen).map(([k, n]) => `${k} ${n.geht + n.steht}`).join(', ')} Leute), ${stehend} stehende Figuren mit Hund in den Orten (${hundVorbau} Hunde im Vorbau eines Hauses)`);
 if (fails) {
   console.log(`${fails} Fehler`);
   process.exit(1);

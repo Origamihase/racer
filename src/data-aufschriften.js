@@ -691,7 +691,7 @@ export const PLAKATE = [
   { n: 'Was das hier alles nicht ist', s: 'Aufzug|Kamin|Grillhütte|Sauna|Toilette', bg: '#fdfbf5', fg: '#2b2e34', art: 'liste', ort: 'Marburg', q: 'FrbtZZxtuB4?t=652' },
 ];
 
-/** Schilder der Fans am Ziel und auf den Plätzen (world/kit/people.js fanSign): t Text, „|“ trennt die Zeilen. */
+/** Schilder der Fans am Ziel und auf den Plätzen (world/kit/people.js SIGNS): t Text, „|“ trennt die Zeilen. */
 export const FANSCHILDER = [
   // Kölner Karneval, geworfen wird Popcorn: „Nächstes Mal bauen wir so große Schilder, wo draufsteht: Bitte kein Popcorn
   // mehr.“

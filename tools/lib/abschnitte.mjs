@@ -16,6 +16,7 @@
 // weiter, oder ein Stapel ist leer). Deshalb lässt tools/ruettel.mjs danach den ganzen Prüfstand mit derselben
 // Verschiebung laufen, und nur was dann auch rot ist, zählt. Und was außerhalb der Abschnitte steht, wiederholt nur er:
 // Braucht ein Prüfstand dort ein Drittel seiner Zeit, bleibt ein Drittel der 60 Sekunden für ganze Läufe.
+import { writeSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import * as espree from 'espree';
@@ -190,10 +191,10 @@ export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [], jet
 if (process.env.RUETTEL_ABSCHNITTE && process.argv[1]) {
   const sekunden = Number(process.env.RUETTEL_ABSCHNITTE);
   const k0 = Math.max(1, Math.floor(Number(process.env.RUETTEL) || 0));
+  const nur = Number(process.env.RUETTEL_ZEILE) || 0;
+  const geaendert = JSON.parse(process.env.RUETTEL_GEAENDERT ?? '[]');
   // (ein Prüfstand, der selbst Node startet, soll sein Kind ganz gewöhnlich laufen lassen)
-  delete process.env.RUETTEL_ABSCHNITTE;
-  delete process.env.RUETTEL;
-  delete process.env.NODE_OPTIONS;
+  for (const n of ['RUETTEL', 'RUETTEL_ABSCHNITTE', 'RUETTEL_ZEILE', 'RUETTEL_GEAENDERT', 'NODE_OPTIONS']) delete process.env[n];
   const ziel = pathToFileURL(process.argv[1]).href;
   registerHooks({
     load(url, kontext, weiter) {
@@ -202,13 +203,24 @@ if (process.env.RUETTEL_ABSCHNITTE && process.argv[1]) {
     },
   });
   // (jede Meldung sofort: Bleibt ein Abschnitt hängen, beendet ihn tools/ruettel.mjs von außen. Was er davor fand, gilt, und
-  // wo er hing, steht in der letzten Zeile „jetzt“)
-  const schreib = process.stdout.write.bind(process.stdout);
+  // wo er hing, steht in der letzten Zeile „jetzt“. Nicht mit process.stdout.write: Liest gerade keiner und das Rohr ist
+  // voll, landet die Zeile und jede danach in einem Puffer, der sich erst in einer Pause leert. Hier folgt aber Lauf auf
+  // Lauf, und process.exit verwirft ihn. Gefunden von Codex, 23.12.2026. Jetzt wartet der Lauf, bis wieder Platz ist)
+  const schlaf = new Int32Array(new SharedArrayBuffer(4));
+  const schreib = (zeile) => {
+    for (let rest = Buffer.from(zeile); rest.length; ) {
+      try {
+        rest = rest.subarray(writeSync(1, rest));
+      } catch (e) {
+        if (e.code !== 'EAGAIN') throw e;
+        Atomics.wait(schlaf, 0, 0, 1);
+      }
+    }
+  };
   let zaehler = () => [];
   let beginn = 0;
   const w = wiederholer(k0, (r) => schreib(`rot ${JSON.stringify(r)}\n`), {
-    zaehler: () => zaehler(), jetzt: (r) => schreib(`jetzt ${JSON.stringify(r)}\n`), nur: Number(process.env.RUETTEL_ZEILE) || 0,
-    geaendert: JSON.parse(process.env.RUETTEL_GEAENDERT ?? '[]'),
+    zaehler: () => zaehler(), jetzt: (r) => schreib(`jetzt ${JSON.stringify(r)}\n`), nur, geaendert,
   });
   globalThis.__beginn = (z) => {
     zaehler = z;

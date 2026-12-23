@@ -984,6 +984,9 @@ for (const fern of [false, true]) {
   const cars = [];
   const S = makeStream({ seed: 6, endless: true, traffic: new Proxy({ cars }, { get: (o, k) => o[k] ?? (k === 'nearby' || k === 'update' ? () => [] : () => 0) }) });
   const { game, log } = S;
+  // (aus dem Stream selbst kauft hier keiner etwas: Sonst hupte manchmal schon einer aus dem Chat, bevor es die Probe tut.
+  // Rüttel-Probe, 23.12.2026, Verschiebung 6)
+  game.T.trunk = Infinity;
   while (game.t < 200 || game.tv || game.charging || game.halt || game.navi.stopping || game.gags.famila.hupeVergeben()) S.step(1);
   const bus = { s: 0, x: game.player.x, len: 6, w: 2, v: { company: 'Der Hausmeister', height: 2.6 } };
   cars.push(bus);

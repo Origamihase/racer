@@ -41,7 +41,9 @@ const { StreamGags } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_STUDIO, MARKT_SZENE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
-const { masse } = await import('../src/world/kit/mensch.js');
+const { GELENK } = await import('../src/world/kit/figur.js');
+const HA = await import('../src/world/kit/haltung.js');
+const { ARTEN, stelle, flaechenVon } = await import('./lib/figuren.mjs');
 const { dreieckeVon } = await import('./lib/durchsicht.mjs');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
 
@@ -115,35 +117,38 @@ for (const n of xmas) {
 // Beim Einkauf (scenes/marktkauf.js) steht die Kamera einen halben Meter vor der Ware und gut einen vor dem Verkäufer. Beide
 // waren für Vorbeifahrende gebaut: Die Kugeln im Regal waren Fünfecke, der Kopf hatte acht Ecken. knick: so viele Grad
 // liegen an der Rückseite einer Kugel (Mitte, Radius r) höchstens zwischen zwei Ecken (vorn sitzt am Kopf das Gesicht)
-function knick(geo, [x, y, z], r) {
-  const grad = dreieckeVon(geo).flatMap((t) => t.slice(0, 3))
+function knick(dreiecke, [x, y, z], r) {
+  const grad = dreiecke.flatMap((t) => t.slice(0, 3))
     .filter((p) => Math.abs(p[1] - y + 0.2 * r) < 0.45 * r && Math.hypot(p[0] - x, p[1] - y, p[2] - z) < 1.08 * r && Math.hypot(p[0] - x, p[2] - z) > 0.6 * r)
     .map((p) => ((Math.atan2(p[0] - x, p[2] - z) * 180) / Math.PI + 360) % 360).filter((a) => a > 75 && a < 285).sort((a, b) => a - b);
   return grad.length < 3 ? 360 : Math.max(...grad.slice(1).map((a, i) => a - grad[i]));
 }
 for (const n of xmas.filter((q) => q.startsWith('xmasSterne'))) {
   // (die erste Kugel auf dem Tresen und die erste im Regal)
-  const [tresen, regal] = [knick(city.street.build(n), [-1.125, 1.18, 1.08], 0.09), knick(city.street.build(n), [-1.071, 1.44, -0.95], 0.1)];
+  const [tresen, regal] = [knick(dreieckeVon(city.street.build(n)), [-1.125, 1.18, 1.08], 0.09), knick(dreieckeVon(city.street.build(n)), [-1.071, 1.44, -0.95], 0.1)];
   ok(tresen <= 26 && regal <= 46, `${n}: Die Kugeln haben alle ${tresen.toFixed(0)}° eine Ecke auf dem Tresen, alle ${regal.toFixed(0)}° im Regal`);
 }
-for (const n of ['adventwirt_stand', 'adventwirt_wave']) {
-  const M = masse(1, 1.12);
-  const kopf = knick(city.people.build(n), [0, M.yN + M.hals + M.hr * 0.94, 0], M.hr);
-  ok(kopf <= 26, `${n}: Sein Kopf hat alle ${kopf.toFixed(0)}° eine Ecke`);
+// (so nah zeichnet das Spiel die runde Form, leben.js NETZE; der Kopf ohne die Drehung, mit der er sich umsieht)
+for (let seed = 1; seed < 9; seed++) {
+  const { w } = stelle('adventwirt', 'steht', { grad: 2, seed: seed * 7919 });
+  const B = HA.gelenke(w.K, HA.ruhe(HA.neueHaltung()), HA.neueGelenke());
+  const nr = GELENK.kopf * 12;
+  const kopf = knick(flaechenVon({ w, B: HA.anhang(w.K, HA.ruhe(HA.neueHaltung()), B) }, 2).map((t) => t.p), [B[nr + 9], B[nr + 10] + w.K.kopfY, B[nr + 11]], w.K.hr);
+  ok(kopf <= 26, `Verkäufer (Wurf ${w.seed}): Sein Kopf hat alle ${kopf.toFixed(0)}° eine Ecke`);
 }
 
 // Gäste und Verkäufer aus 3,5 m rundum: Durch Schal, Mütze und Becher sieht man nicht hindurch. (Am Umschlag der Mütze und
-// hinter dem Schal waren es bis zu 2,6 % der Figur. Beim Verkäufer zählt die Schürze mit, deren Rückseite der Tresen verdeckt.)
-for (const n of city.people.list('advent')) {
-  const T = flaechen(city.people.geo(n));
-  const { h } = city.people.info(n);
+// hinter dem Schal waren es bis zu 2,6 % der Figur. menschen-test prüft alle Arten, hier dazu jede Kleidung für den Markt.)
+for (const [art, tuts] of Object.entries(ARTEN).filter(([a]) => a.startsWith('advent'))) for (const tut of tuts) for (const lod of [0, 2]) for (let k = 1; k < 4; k++) {
+  const figur = stelle(art, tut, { grad: k * 3 - 4, seed: k * 7919 + tut.length, t: k * 1.9 });
+  const T = flaechenVon(figur, lod);
   let offen = 0;
-  for (const y of [0.9, 1.4, 2.6]) for (let grad = 3; grad < 360; grad += 30) {
+  for (const y of [0.9, 1.4, 2.6]) for (let grad = 3 + k * 15; grad < 360; grad += 45) {
     const a = (grad * Math.PI) / 180;
-    const v = blick(T, [Math.sin(a) * 3.5, y, Math.cos(a) * 3.5], [0, h / 2, 0], 32, 220);
-    offen = Math.max(offen, v.hohl / v.flaeche);
+    const v = blick(T, [Math.sin(a) * 3.5, y, Math.cos(a) * 3.5], [0, figur.w.K.H / 2, 0], 32, 180);
+    offen = Math.max(offen, v.kern / v.flaeche);
   }
-  ok(offen < (/^adventwirt/.test(n) ? 0.016 : 0.01), `${n}: bis zu ${(offen * 100).toFixed(1)} % durchsichtig`);
+  ok(offen < 0.008, `${art} (${tut}, Wurf ${figur.w.seed}, Form ${lod}): bis zu ${(offen * 100).toFixed(1)} % durchsichtig`);
 }
 
 // --- 3. und 4. Jeder Platz -------------------------------------------------------------------------------------------
