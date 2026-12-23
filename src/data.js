@@ -630,7 +630,7 @@ export const CHAT = {
     'Was ist eigentlich im Kofferraum?', 'Grüße an die Polizei Gifhorn 👮',
     '[ab] Autopilot an? Den lässt Adam doch oft fahren 😄',
     '[laden] Laden wie beim ersten Navi-Stream 2021 in Erlensee ⚡',
-    '[ort] Wils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
+    '[ort] Nils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
     'Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
     '[ort] Falsche Bude? 😂', '[ziel] Wer hat das Navi so eingestellt', 'Adam, schreib mal eine Zahl in den Chat',
     'Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
@@ -2100,7 +2100,7 @@ export const SPEICHER_ERKLAERUNG = {
  *   Bis dahin raideten nur die beiden großen, alle 18 bis 28 Minuten. Gemessen mit 36 Streams zu einer Stunde: 1,0 statt
  *   2,8 große Raids und 8,3 kleine, die Einnahmen bleiben gleich)
  * - Die Mods (Abzeichen MOD) schreiben alle modEvery Minuten eine kurze freundliche Zeile.
- * - Wils oder DomZe erinnern alle discordEvery Minuten an den Discord.
+ * - Nils oder DomZe erinnern alle discordEvery Minuten an den Discord.
  * - Nach jedem Funkloch meldet einer von back nach backAfter Sekunden (nach Nora), dass der Stream wieder läuft.
  * - „❤“ schickt alle heart Minuten ein Herz, still – niemand antwortet.
  * - Das Münchner Herz (der Besitzer, 08.12.2026, Idee 18 aus dem Wissensarchiv): Steht München im Navi, schreibt „❤“
@@ -2117,9 +2117,9 @@ export const CREW = {
   raid: { first: [12, 25], every: [45, 70], n: [20000, 50000], fade: 480 },
   klein: { first: [2.5, 6], every: [5, 9], n: [8, 150], schief: 2.6, abstand: 60, warten: 8, antwort: 0.6, zeichen: '🎥' },
   knolliEvery: [6, 11], cheer: [1, 5], gift: [2, 10],
-  mods: ['Wils', 'Walte', 'AchPünktchen', 'Delta34st', 'Eismann077', 'Cptbalu1991', 'Kieskauer', 'Muyinnchen'],
+  mods: ['Nils', 'Walte', 'AchPünktchen', 'Delta34st', 'Eismann077', 'Cptbalu1991', 'Kieskauer', 'Muyinnchen'],
   modEvery: [2.5, 5],
-  discord: ['Wils', 'DomZe'], discordEvery: [9, 15],
+  discord: ['Nils', 'DomZe'], discordEvery: [9, 15],
   back: ['IceBonbon', 'Muyinnchen'], backAfter: 1.6,
   heart: '❤', heartEvery: [7, 14],
   herzMuenchen: 'Hotellobby? ❤', herzAfter: 7,
@@ -2221,9 +2221,9 @@ export const ABSPANN_CREW = [
 export const ABSPANN_REISE = [
   ['Musik', 'Elti und IceBonbon'],
   ['Geek im Hintergrund', 'Arno Nühm'],
-  ['Discord', 'Wils und DomZe'],
+  ['Discord', 'Nils und DomZe'],
   ['Raid-Kommando', 'König Knolli und Scarbex'],
-  ['Moderation', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'wide'],
+  ['Moderation', 'Nils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'wide'],
   // aus Podcast und Presse (data-memes.js): der Titel seiner Biografie und der Sieg im Container 2024
   ['Biografie', '»13 SIM-Karten waren nicht genug«', 'wide'],
   ['Auszeichnung', 'Gewinner von »Großer Bruder«, König-Knolli-Edition', 'wide'],

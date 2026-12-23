@@ -886,7 +886,7 @@ export const ORT_CHAT = {
   ],
   Eisenach: [
     '[unterwegs] Eisenach 2022: Alle 15 Minuten lost ein Zuschauer das Navi-Ziel aus. Wartburg! 🏰',
-    'Wartburg 2022: Wils lost, doch lieber Walte abholen. Adam dreht auf halbem Weg um 🙄',
+    'Wartburg 2022: Nils lost, doch lieber Walte abholen. Adam dreht auf halbem Weg um 🙄',
     'Eisenach, Wartburg: Am Automaten gibt\'s 0-Euro-Scheine. Endlich bezahlbar 💶',
     'Eisenach: IceDrache schickt Adam durch die Drachenschlucht. Familientreffen verpasst 🐉',
     'Wartburg in Eisenach: Der Würfel wählt den Zuschauer, der Zuschauer wählt das Ziel 🎲🏰',
@@ -1857,7 +1857,7 @@ export const ORT_CHAT = {
     'Oben in Laboe spielte Adam Suchbild mit dem Kamerazoom. Walte war nicht dabei 🔍',
   ],
   Lahnau: [
-    'Lahnau! 2021 fast vier Stunden Eiscafé, Wils im Sprachstudio 🍨',
+    'Lahnau! 2021 fast vier Stunden Eiscafé, Nils im Sprachstudio 🍨',
     'Lahnau 2021: Eis im Eiscafé, und ein Automat wurde auch noch bespielt 🕹️',
     'Nach dem Eis in Lahnau hieß es 2021: den Kameramann ins Bett bringen 😴',
     'Im Brunnen von Lahnau lag ein goldener Pferdekopf. Herr Schönnbrun sucht den Rest 🐴⛲',

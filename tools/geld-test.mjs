@@ -678,8 +678,9 @@ console.log('Die Leute des Streams (Reise):');
     ok(gezogen >= 20 && !falsch.length, `Rekord: ${falsch.length} von ${gezogen} gezogenen Vergleichen stimmen nicht, etwa bei ${falsch[0]}`);
   }
   // der Abspann der Reise: die Leute mit ihren Berufen, und am Ende die Zeile des Gedenkens im Wortlaut
+  ok(CREW.mods.includes('Nils') && CREW.discord.includes('Nils'), 'Nils moderiert und erinnert an den Discord');
   const names = ABSPANN_REISE.map(([, v]) => v).join(' | ');
-  const want = ['Elti und IceBonbon', 'Arno Nühm', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'Wils und DomZe', 'König Knolli und Scarbex'];
+  const want = ['Elti und IceBonbon', 'Arno Nühm', 'Nils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'Nils und DomZe', 'König Knolli und Scarbex'];
   ok(want.every((w) => ABSPANN_REISE.some(([, v]) => v === w)), `Abspann: ${names}`);
   // nicht im Abspann (Eigentümer, 23.11.2026): kein „Großbieter vom Dienst“ (BontanaBack steht bei den Navi-Geboten), keine Drohne
   ok(![...ABSPANN_CREW, ...ABSPANN_REISE].some(([k, v]) => /Großbieter|Drohne/.test(k) || v === 'BontanaBack' || v === 'die Drohne'), `Abspann mit Großbieter oder Drohne: ${names}`);
