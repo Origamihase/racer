@@ -11,10 +11,11 @@ import { RAIDER } from '../src/game/grosse.js';
 import { WETTEN } from '../src/game/wetten.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { REGEN } from '../src/game/parts/spur-wetter.js';
-import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
+import { VOICES, SCHOENER_BRUNNEN, fillTemplate } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { hupeFrei } from './lib/hupe.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -201,7 +202,7 @@ function episodes(sim, n, force = null, secs = 4800) {
     for (let t = 0; t < 2400 && eps.length < 4; t += 0.5) {
       sim.step(0.5);
       if (game.weather.active) rain.push(game.t);
-      if (game.tv && !tv) tv = { t0: game.tv.t0, t1: Infinity, rubrik: game.tv.rubrik };
+      if (game.tv && !tv) tv = { t0: game.tv.t0, t1: Infinity, rubrik: game.tv.rubrik, ort: game.tv.name };
       if (game.tv && tv && game.tv.wunsch) tv.wunsch = game.tv.wunsch;
       if (!game.tv && tv) {
         tv.t1 = game.t;
@@ -239,7 +240,7 @@ function episodes(sim, n, force = null, secs = 4800) {
       // die nächste Runde: erfüllt (Hinweis am Rand und die Sache selbst) oder nicht (der Wünschende sagt es im Chat)
       const end = e.t1 + WUNSCH.delay[1] + 60;
       const done = log.toast.find((x) => x.key === 'wunsch' && x.t > e.t1 && x.t < end);
-      const nicht = log.chat.find((m) => m.t > e.t1 && m.t < end && m.name === e.wunsch.name && WUNSCH.nicht.some((l) => m.text.startsWith(l.split('{')[0])));
+      const nicht = log.chat.find((m) => m.t > e.t1 && m.t < end && m.name === e.wunsch.name && WUNSCH.nicht.some((l) => m.text === fillTemplate(l, { ort: e.ort })));
       ok(!!done !== !!nicht, `Seed ${seed}: Wunsch weder erfüllt noch abgesagt (oder beides)`);
       // (ein ausgeloster Regen bleibt aus, wenn die Stunde ihre Schauer schon hatte: regenFrei, gebaut in taktgeber)
       const schauer = nicht ? rain.filter((t, i) => (!i || t - rain[i - 1] > 1) && t <= nicht.t && nicht.t - t < 3600).length : 0;
@@ -258,6 +259,37 @@ function episodes(sim, n, force = null, secs = 4800) {
   ok(folgen >= 10, `nur ${folgen} Folgen Wunschbrunnen`);
   ok(res.nicht >= 1 && res.regen + res.raid + res.geld >= 4, `Wünsche: ${JSON.stringify(res)}`);
   console.log(`  Wunschbrunnen: ${folgen} Folgen, erfüllt ${res.regen}× Regen, ${res.raid}× Raid, ${res.geld}× Geldregen, ${res.nicht}× nicht`);
+}
+
+// --- Der Brunnen steht „auf Sylt“ und „in der SkylineTV-LIVE-Stadt“ ------------------------------------------------
+// (Rüttel-Probe, 23.12.2026: Hier setzte das Spiel den Ort von Hand ein, „Der Wunschbrunnen in Sylt hat wohl geschlafen“.
+// Gebaut, nicht gesucht: ein Wunsch aus jedem dieser Orte, erfüllt und nicht erfüllt, jede Zeile einmal)
+{
+  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 3, endless: true });
+  const g = sim.game;
+  const ruhig = () => !(g.tv || g.charging || g.automat || g.funkloch > 0 || g.gags.famila.laeuft);
+  sim.step(30);
+  for (let t = 0; t < 300 && !ruhig(); t += 0.5) sim.step(0.5);
+  ok(ruhig(), 'Wunsch mit Ort: in 300 s kein ruhiger Augenblick');
+  const { chat, say, later } = g;
+  const saetze = (erfuellt, ort, wurf) => {
+    const da = [];
+    Object.assign(g, { chat: (text) => da.push(text), say: (text) => da.push(text), later: (_, f) => f() });
+    g.wunschOffen = { kind: 'geld', name: 'Testerin', ok: erfuellt, ort, rng: () => wurf, at: g.t };
+    g.wunschTick();
+    Object.assign(g, { chat, say, later });
+    return da;
+  };
+  for (const [ort, wo] of [['Sylt', 'auf Sylt'], ['SkylineTV-LIVE-Stadt', 'in der SkylineTV-LIVE-Stadt'], ['Fulda', 'in Fulda']]) {
+    for (const [erfuellt, zeilen] of [[true, WUNSCH.omi], [false, WUNSCH.nicht]]) {
+      zeilen.forEach((l, i) => {
+        const soll = l.replace('in {ort}', wo).replace('{ort}', ort).replace('{wunsch}', wunschTexte('geld', null).kurz);
+        const da = saetze(erfuellt, ort, (i + 0.5) / zeilen.length);
+        ok(da.includes(soll), `Wunschbrunnen: „${soll}“ fehlt, gesagt: ${da.join(' | ')}`);
+      });
+    }
+  }
+  console.log('  Wunschbrunnen auf Sylt, in der SkylineTV-LIVE-Stadt und in Fulda: jede Zeile mit dem richtigen Vorwort');
 }
 
 // --- Rubrik in einer Sprachversion: keine, auch keine halbe ------------------------------------------------------
@@ -300,6 +332,7 @@ function episodes(sim, n, force = null, secs = 4800) {
     },
     'laufende Wette': (g) => {
       g.wetten.offer = { kind: 'haarscharf', w: WETTEN.haarscharf.make(g, () => 0), name: 'Testerin', text: 'haarscharf', until: g.t + 12 };
+      hupeFrei(g);
       g.wetten.horn();
     },
     'Regenschauer': (g) => Object.assign(g.weather, { level: 0.8, target: 0.8, active: true, dur: 120 }),

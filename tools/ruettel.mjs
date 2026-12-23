@@ -6,7 +6,8 @@
 //   npm run ruettel                 – K = 1, 2 und 3 nacheinander, alle Prüfstände
 //   npm run ruettel -- 2            – nur K = 2
 //   npm run ruettel -- 1 3 geld     – K = 1 und 3, nur Prüfstände mit „geld“ im Namen (wie npm test -- geld)
-//   npm run ruettel -- --geaendert origin/main  – nur, was dieser Zweig seit main ändert (tools/lib/geaendert.mjs)
+//   npm run ruettel -- --geaendert origin/main  – nur, was dieser Zweig seit main ändert (tools/lib/geaendert.mjs):
+//                                     K = 1, 2 und 3, dazu so viele weitere, wie in eine Viertelstunde passen
 // Was tun, wenn einer durchfällt: siehe tools/PRUEFEN.md, „Zufall“.
 import { spawn } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
@@ -31,6 +32,12 @@ if (nurGeaendert >= 0) {
   if (!namen.length) process.exit(0);
   filter.push(...namen.map((n) => `=${n}`));
 }
+// Bei wenigen geänderten Prüfständen ist nach 1, 2 und 3 noch Zeit, und die Nacht dreht bei jeder Änderung am Spiel neu:
+// Wer in jedem zwanzigsten Lauf Pech hat, fällt mit drei Verschiebungen nur in jedem siebten Pull Request auf, sonst in
+// irgendeiner Nacht danach. Mit --geaendert (ohne eigene K) kommen deshalb weitere dazu, solange noch eine ganze in diese
+// Minuten passt, gerechnet mit der längsten bisher; höchstens bis K = BIS_K. (Issue 236, 23.12.2026)
+const MINUTEN = Number(process.env.RUETTEL_MINUTEN ?? 15);
+const BIS_K = 40;
 const preload = `--import=${pathToFileURL(join(hier, 'lib', 'ruettel.mjs')).href}`;
 
 function runde(k) {
@@ -50,9 +57,17 @@ function runde(k) {
 }
 
 const ergebnis = [];
-for (const k of K) {
+const beginn = performance.now();
+let laengste = 0;
+async function ruettle(k) {
   console.log(`\n=== Rüttel ${k}: jeder Würfel wirft vorher ${k}× weg ===`);
+  const t = performance.now();
   ergebnis.push(await runde(k));
+  laengste = Math.max(laengste, performance.now() - t);
+}
+for (const k of K) await ruettle(k);
+if (nurGeaendert >= 0 && !ks.length) {
+  for (let k = Math.max(...K) + 1; k <= BIS_K && performance.now() - beginn + laengste <= MINUTEN * 60_000; k++) await ruettle(k);
 }
 
 const zeilen = ergebnis.map((r) => `| ${r.k} | ${r.ok ? 'alle grün' : r.durch.join(', ')} |`);

@@ -17,6 +17,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './konsole.mjs';
+import { einrichten } from './bildpunkte.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const DOCS = join(HIER, '..', '..', 'docs');
@@ -94,15 +95,17 @@ function vorab([keim, datum]) {
  * Öffnet das Spiel und fährt los. opt: keim (Zufall), breite, hoehe, docs (Ordner mit index.html und game.js, sonst
  * docs/ dieses Repos), hud (false blendet das HUD aus: Seine Animationen laufen nach der echten Uhr und machten jedes
  * Bild anders), fahrt (false: am Titel stehen bleiben), ton (false: stumm), datum (die feste Uhr der Seite in ms, sonst
- * der 29.11.2026, 12 Uhr UTC: ein Sommer-Stream – die Szenen-Probe stellt den Dezember ein, für Frost und Eis).
+ * der 29.11.2026, 12 Uhr UTC: ein Sommer-Stream – die Szenen-Probe stellt den Dezember ein, für Frost und Eis), punkte
+ * (false: die Probe sucht kaputte Bildpunkte selbst; sonst steht jeder, den bild() findet, unter den Fehlern der Seite).
  */
 export async function oeffne(opt = {}) {
-  const { keim = 1, breite = 640, hoehe = 360, docs = DOCS, hud = false, fahrt = true, datum = Date.UTC(2026, 10, 29, 12) } = opt;
+  const { keim = 1, breite = 640, hoehe = 360, docs = DOCS, hud = false, fahrt = true, datum = Date.UTC(2026, 10, 29, 12), punkte = true } = opt;
   const index = join(resolve(docs), 'index.html');
   if (!existsSync(join(resolve(docs), 'game.js'))) throw new Error(`${join(docs, 'game.js')} fehlt: zuerst „npm run build“`);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   const page = await (await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1 })).newPage();
   const fehler = [];
+  let bilder = 0;
   page.on('pageerror', (e) => fehler.push(`Seitenfehler: ${e.message}`));
   // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs)
   page.on('console', (m) => {
@@ -186,11 +189,13 @@ export async function oeffne(opt = {}) {
      * geschehen in einem Zug, sonst ist die Leinwand schon wieder leer. mal: so oft wird vorher gezeichnet.
      */
     async bild(mal = 2) {
-      const url = await ev((n) => {
+      if (punkte && !bilder++) await einrichten(s);
+      const [url, K] = await ev(([n, p]) => {
         // zweimal: Facecam und Seitenfenster filmen nur jedes zweite Bild (außen genügt einmal)
         for (let i = 0; i < n; i++) __MA.redraw();
-        return __MA.renderer.domElement.toDataURL('image/png');
-      }, mal);
+        return [__MA.renderer.domElement.toDataURL('image/png'), p ? window.__kaputtePunkte() : null];
+      }, [mal, punkte]);
+      if (K?.n) fehler.push(`${K.n} kaputte Bildpunkte im ${bilder}. Bild (x, y, Farbe: ${K.orte[0].join(', ')}), gemalt von ${await ev(() => window.__werMaltSie())}`);
       const png = PNG.sync.read(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
       return { w: png.width, h: png.height, data: png.data };
     },

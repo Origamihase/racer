@@ -15,8 +15,9 @@ import { PAL } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, sunUniforms, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
+import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
 
 export { PAL };
@@ -821,122 +822,6 @@ const SOFT_GLSL = /* glsl */ `#include <lights_fragment_end>
 function soften(mat) {
   return patch(mat, 'soft', (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', SOFT_GLSL);
-  });
-}
-
-// Wasser: ein Material für alle Brunnen. aKind je Eckpunkt: 0 stehende Fläche (uv = Meter ab Beckenmitte; aFlow.x =
-// Radius, an dem Strahlen auftreffen, aFlow.y = Stärke der Ringe), 1 Strahl (uv.y = Meter entlang, aFlow = Tempo,
-// Pulsieren, Phase), 2 Tropfen auf der Wurfparabel (aFlow = Startgeschwindigkeit und Phase, uv.x = Flugdauer),
-// 3 Ring, der sich auf der Fläche ausbreitet (aFlow = Wachstum und Phase, uv.x = Dauer).
-// uWater = (Zeit in s, Regen 0 … 1). Steht die Zeit, steht das Wasser – es bleibt aber als Wasser lesbar.
-const WATER_PARS = /* glsl */ `uniform vec2 uWater;
-uniform vec2 uShow;
-uniform float uTag;
-varying float vKind;
-varying vec2 vWuv;
-varying vec4 vFlow;
-varying float vLife;
-`;
-const WATER_VERT = /* glsl */ `#include <begin_vertex>
-vKind = aKind;
-vWuv = uv;
-vFlow = aFlow;
-vLife = 0.0;
-if (aKind > 1.5) {
-  float ckT = max(uv.x, 0.05);
-  float ckTau = fract(uWater.x / ckT + aFlow.w);
-  vLife = ckTau;
-  if (aKind < 2.5) {
-    float ckS = ckTau * ckT;
-    // Wasserspiel (BrunnenTV Spezial): die Tropfen fliegen im Takt höher und weiter
-    float ckBoost = 1.0 + uShow.x * (0.25 + 0.3 * sin(uShow.y * 3.6 + aFlow.w * 6.2832));
-    transformed += aFlow.xyz * ckS * ckBoost;
-    transformed.y -= 4.905 * ckS * ckS;
-  } else {
-    transformed += aFlow.xyz * ckTau;
-  }
-} else if (aKind > 0.5) {
-  // Wülste laufen mit dem Wasser den Strahl entlang
-  transformed += normal * (sin(uv.y * 7.0 - uWater.x * aFlow.x * 7.0 + aFlow.z) * aFlow.y * (1.0 + uShow.x * 1.4));
-}
-`;
-const WATER_FRAG = /* glsl */ `#include <color_fragment>
-{
-  float ckT = uWater.x;
-  if (vKind < 0.5) {
-    vec2 p = vWuv;
-    // wandernde Wellenkämme
-    float ckA = sin(p.x * 5.3 + ckT * 1.7) + sin(p.y * 4.7 - ckT * 1.3) + sin((p.x + p.y) * 3.9 + ckT * 2.1);
-    float ckCrest = smoothstep(1.2, 2.7, ckA);
-    // Ringe, die von der Auftreffstelle der Strahlen nach innen und außen laufen
-    float ckD = abs(length(p) - vFlow.x);
-    float ckRing = smoothstep(0.55, 1.0, sin(ckD * 11.0 - ckT * 4.2)) * exp(-ckD * 1.6) * vFlow.y;
-    diffuseColor.rgb += vec3(0.42, 0.44, 0.4) * (ckCrest * 0.4 + ckRing * 0.75);
-    if (uWater.y > 0.02) {
-      // Regen: in jedem Feld eines Gitters springt ab und zu ein Ring auf
-      vec2 ckG = p * 2.6;
-      vec2 ckC = floor(ckG);
-      float ckH = fract(sin(dot(ckC, vec2(127.1, 311.7))) * 43758.5453);
-      float ckL = fract(ckT * (0.8 + ckH * 0.7) + ckH * 9.0);
-      vec2 ckO = fract(ckG) - 0.5 - (vec2(ckH, fract(ckH * 17.0)) - 0.5) * 0.36;
-      float ckDrop = smoothstep(0.07, 0.0, abs(length(ckO) - ckL * 0.4)) * (1.0 - ckL) * step(ckH, 0.35 + uWater.y * 0.6);
-      diffuseColor.rgb += vec3(0.5) * ckDrop * uWater.y;
-    }
-    diffuseColor.a = 0.9;
-  } else if (vKind < 1.5) {
-    float ckS = sin(vWuv.y * 9.0 - ckT * vFlow.x * 9.0 + sin(vWuv.x * 6.2832) * 1.4 + vFlow.z);
-    diffuseColor.rgb += vec3(0.2) * smoothstep(0.0, 0.9, ckS);
-  } else if (vKind > 2.5) {
-    diffuseColor.rgb = mix(vec3(1.0), diffuseColor.rgb, smoothstep(0.1, 1.0, vLife));
-    diffuseColor.a = 0.92 - 0.5 * vLife;
-  }
-}
-`;
-// Strahlen und Tropfen: in der Mitte durchscheinend, zu den Rändern hin dichter und heller (wie ein echter Wasserstrahl).
-// Im Wasserspiel (uShow.x > 0, BrunnenTV Spezial) leuchtet das Wasser in wandernden Farben (Farbenspiel wie am Bellagio).
-const WATER_GLINT = /* glsl */ `#include <emissivemap_fragment>
-if (uShow.x > 0.001) {
-  // kräftige Farben (Farbton rund um den Kreis, volle Sättigung), langsam wandernd und je Strahl versetzt
-  float ckH = fract(uShow.y * 0.16 + vWuv.y * 0.08 + vWuv.x * 0.04 + vFlow.z * 0.11);
-  vec3 ckHue = clamp(abs(fract(ckH + vec3(0.0, 0.6667, 0.3333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
-  // im Takt der Musik pulsiert das Licht
-  float ckBeat = 0.75 + 0.25 * sin(uShow.y * 7.48);
-  diffuseColor.rgb = mix(diffuseColor.rgb, ckHue * 0.6, 0.85 * uShow.x);
-  totalEmissiveRadiance += ckHue * (0.85 * ckBeat * uShow.x);
-}
-if (vKind > 0.5 && vKind < 2.5) {
-  float ckF = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-  diffuseColor.a = mix(0.5, 0.95, ckF * ckF);
-  // (Licht im Wasser: so viel wie der Tag hergibt, nachts leuchtet kein Strahl von selbst, curve.js uTag)
-  totalEmissiveRadiance += vec3(0.22, 0.27, 0.32) * (uTag * (0.35 + 0.65 * ckF * ckF));
-}
-#if NUM_DIR_LIGHTS > 0
-{
-float ckSunK = 1.0;
-#ifdef CW_SUN
-  // unter einer Wolke glitzert weniger (cwSunK gibt es hier noch nicht); außerhalb der Verzweigung gelesen, weil die
-  // Kachel Mipmaps hat und die Ableitungen in einer Verzweigung je Bildpunkt nicht feststehen
-  ckSunK = cwSunAt();
-#endif
-if (vKind < 0.5) {
-  // Glitzern in der Sonne: wenige helle Punkte, die aufblitzen und wandern
-  vec2 q = vWuv;
-  float ckG = sin(q.x * 23.0 + uWater.x * 2.3) * sin(q.y * 27.0 - uWater.x * 1.9) * sin((q.x - q.y) * 11.0 + uWater.x * 3.1);
-  totalEmissiveRadiance += directionalLights[0].color * (0.16 * ckSunK * smoothstep(0.62, 0.95, ckG));
-}
-}
-#endif
-`;
-// Durchscheinend, aber mit Tiefenschreiben: Becken und Boden liegen darunter, also stimmt die Reihenfolge innerhalb
-// eines Brunnens (erst die Fläche, dann Strahlen und Tropfen darüber).
-function waterMaterial(F, uWater, uShow) {
-  const mat = F.std({ vertexColors: true, roughness: 0.16, metalness: 0, envMapIntensity: 1.1, transparent: true });
-  return patch(mat, 'water', (shader) => {
-    shader.uniforms.uWater = uWater;
-    shader.uniforms.uShow = uShow;
-    shader.uniforms.uTag = sunUniforms.uTag;
-    shader.vertexShader = 'attribute vec4 aFlow;\nattribute float aKind;\n' + WATER_PARS + shader.vertexShader.replace('#include <begin_vertex>', WATER_VERT);
-    shader.fragmentShader = WATER_PARS + shader.fragmentShader.replace('#include <color_fragment>', WATER_FRAG).replace('#include <emissivemap_fragment>', WATER_GLINT);
   });
 }
 
@@ -1753,40 +1638,63 @@ class Part {
 
   /**
    * Stehende Wasserfläche: Scheibe oder Ring (o.r0 … r) um (x, z) in Höhe y. o.hit = Radius, an dem Strahlen
-   * auftreffen (von dort laufen Ringe), o.rings = Stärke der Ringe (0 … 1).
+   * auftreffen (von dort laufen Ringe), o.rings = Stärke der Ringe (0 … 1), o.c = [x, z]: Mitte der Wellenringe (wo mehrere
+   * Flächen ein Becken bilden, überall dieselbe Stelle, sonst springt das Muster an der Naht).
    */
   pool(x, y, z, r, col, o = {}) {
     const seg = o.seg ?? 20;
     const r0 = o.r0 ?? 0;
     const sx = o.sx ?? 1;
     const sz = o.sz ?? 1;
+    const [cx, cz] = o.c ?? [0, 0];
     const a0 = o.a0 ?? 0;
     const a1 = o.a1 ?? a0 + TAU; // (wie lathe: ohne a1 ein voller Umlauf ab a0)
+    const breit = (r - r0) * Math.sqrt(sx * sz); // (Oval: zwischen beiden Halbachsen)
+    const flow = (rand) => flaechenFlow(o.hit ?? 0, o.rings ?? 0.6, rand, r0 > 0 ? breit - rand : null, breit);
     const P = [];
     const UV = [];
     const K = [];
+    const FL = [];
     const idx = [];
     for (let i = 0; i <= seg; i++) {
       const a = a0 + ((a1 - a0) * i) / seg;
       const s = Math.sin(a);
       const c = Math.cos(a);
       P.push(x + s * r0 * sx, y, z + c * r0 * sz, x + s * r * sx, y, z + c * r * sz);
-      UV.push(s * r0 * sx, c * r0 * sz, s * r * sx, c * r * sz);
+      UV.push(s * r0 * sx - cx, c * r0 * sz - cz, s * r * sx - cx, c * r * sz - cz);
       K.push(0.9, 1.08);
+      FL.push(...flow(breit), ...flow(0));
       if (i < seg) {
         const q = i * 2;
         idx.push(q, q + 1, q + 3, q, q + 3, q + 2);
       }
     }
-    return this._tris(P, null, idx, col, { flat: true, kind: 0, flow: [o.hit ?? 0, o.rings ?? 0.6, 0, 0] }, K, UV);
+    return this._tris(P, null, idx, col, { flat: true, kind: 0 }, K, UV, FL);
   }
 
-  /** Rechteckige Wasserfläche w × d um (x, z) in Höhe y (Tröge, Kanäle); o.c = [x, z]: Mitte der Wellenringe. */
-  poolRect(x, y, z, w, d, col, o = {}) {
+  /**
+   * Wasserfläche in Höhe y aus Ecken [x, z, Meter bis zum Beckenrand] und Dreiecken (gegen den Uhrzeigersinn von oben), breite =
+   * von der Mitte bis zum Rand; o.c = [x, z]: Mitte der Wellenringe. Eine Kante, an der gleich hohes Wasser anschließt, ist
+   * kein Rand: Ihre Ecken bekommen den Abstand zum nächsten, sonst liefe dort ein heller Saum quer übers Wasser.
+   */
+  poolNetz(x, y, z, ecken, idx, breite, col, o = {}, K = null) {
     const [cx, cz] = o.c ?? [0, 0];
-    const P = [x - w / 2, y, z + d / 2, x + w / 2, y, z + d / 2, x + w / 2, y, z - d / 2, x - w / 2, y, z - d / 2];
-    const UV = [-w / 2 - cx, d / 2 - cz, w / 2 - cx, d / 2 - cz, w / 2 - cx, -d / 2 - cz, -w / 2 - cx, -d / 2 - cz];
-    return this._tris(P, null, [0, 1, 2, 0, 2, 3], col, { flat: true, kind: 0, flow: [o.hit ?? 0, o.rings ?? 0.5, 0, 0] }, null, UV);
+    const FL = ecken.flatMap(([, , rand]) => flaechenFlow(o.hit ?? 0, o.rings ?? 0.5, rand, null, breite));
+    return this._tris(ecken.flatMap(([ex, ez]) => [x + ex, y, z + ez]), null, idx, col, { flat: true, kind: 0 }, K, ecken.flatMap(([ex, ez]) => [ex - cx, ez - cz]), FL);
+  }
+
+  /**
+   * Rechteckige Wasserfläche w × d um (x, z) in Höhe y (Tröge, Kanäle). Wie ein Walmdach gebaut, damit der Abstand zum Rand
+   * überall stimmt: vier Ecken am Rand, zwei Punkte auf der Mittellinie. o.offen: An den beiden kurzen Seiten geht das Wasser
+   * weiter (ein Trog mit runden Enden).
+   */
+  poolRect(x, y, z, w, d, col, o = {}) {
+    const h = Math.min(w, d) / 2;
+    const [fx, fz] = w >= d ? [w / 2 - (o.offen ? 0 : h), 0] : [0, d / 2 - (o.offen ? 0 : h)];
+    const ecken = [[-w / 2, d / 2, 0], [w / 2, d / 2, 0], [w / 2, -d / 2, 0], [-w / 2, -d / 2, 0], [-fx, fz, h], [fx, -fz, h]];
+    // (4 und 5 sind links und rechts, bei einer hohen Fläche unten und oben; die beiden letzten Dreiecke sind die Walme)
+    const idx = w >= d ? [0, 1, 5, 0, 5, 4, 2, 3, 4, 2, 4, 5, 1, 2, 5, 3, 0, 4] : [1, 2, 5, 1, 5, 4, 3, 0, 4, 3, 4, 5, 0, 1, 4, 2, 3, 5];
+    return this.poolNetz(x, y, z, ecken, o.offen ? idx.slice(0, 12) : idx, h, col, o);
   }
 
   /**
@@ -1894,7 +1802,7 @@ class Part {
   /** Ring, der sich auf der Wasserfläche von r0 auf r1 ausbreitet und dabei zur Wasserfarbe verblasst (col). */
   splash(x, y, z, r0, r1, col, o = {}) {
     if (this.bau.lod > 0) return this;
-    const seg = o.seg ?? 10;
+    const seg = o.seg ?? 14;
     const wd = o.w ?? 0.03;
     const T = o.T ?? 1.5;
     const ph = o.ph ?? 0;
@@ -1907,7 +1815,7 @@ class Part {
       const s = Math.sin(a);
       const c = Math.cos(a);
       P.push(x + s * (r0 - wd), y, z + c * (r0 - wd), x + s * (r0 + wd), y, z + c * (r0 + wd));
-      UV.push(T, 0, T, 0);
+      UV.push(T, -1, T, 1);
       FL.push(s * (r1 - r0), 0, c * (r1 - r0), ph, s * (r1 - r0), 0, c * (r1 - r0), ph);
       if (i < seg) {
         const q = i * 2;
