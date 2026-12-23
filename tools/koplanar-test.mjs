@@ -9,6 +9,11 @@
 //     über seinem Fuß noch auf Gehweghöhe über dem Fuß eines Hauses. Sie lagen 2 cm hoch, genau wie Türstufen, der
 //     Vorplatz des Bahnhofs und die Sockel der Ladesäulen: Wer darüber ging, dessen Fleck flimmerte (gefunden mit der
 //     Bildprüfung, die jedes Netz in eigener Farbe zeichnet und um 1 mm hin und her schiebt).
+//  3. In jedem Ort liegt unter dem Rand von Platz und Rasen der Gehweg weiter, ein Stück tiefer (roadkit.js LIPPE), und
+//     seine helle Außenkante steht dahinter. Beide stoßen an verschieden geteilten Kanten aneinander, in der Kurve
+//     klaffen dort Haarrisse: Durch sie blitzte die Außenkante, als Punktlinie quer über den Brunnenplatz.
+//  4. Keine zwei Kacheln von Platz und Rasen eines Orts liegen übereinander, und keine auf dem Gehweg.
+//  5. Der Grundriss eines Bausteins, mit dem der Ortsplan rechnet, liegt unter ihm. Der von Platz und Rasen lag 4 m daneben.
 //   node tools/koplanar-test.mjs
 const ctx = new Proxy({}, {
   get(t, k) {
@@ -27,9 +32,11 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau, FLECK } = await import('../src/world/kit/citycore.js');
-const { STREET } = await import('../src/world/kit/layout.js');
+const { STREET, footprint } = await import('../src/world/kit/layout.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
+const { buildPiece } = await import('../src/world/xxl/roadkit.js');
+const { squareOf } = await import('../src/world/xxl/plan.js');
 
 let fails = 0;
 let checks = 0;
@@ -144,13 +151,97 @@ function pruefeStueck(it, m) {
   ok(pruefeStueck(vorHaus, teppich(0.13)).length === 0, 'Gegenprobe: der Teppich 1 cm über dem Gehweg fällt auf');
   ok(pruefeStueck({ ...vorHaus, x: -1.1, ry: Math.PI / 2 }, teppich(STREET.top)).length === 1, 'Gegenprobe: der alte Teppich links fällt nicht auf');
 }
+// --- 3. und 4. Bodenkacheln: Naht am Gehweg, keine zwei übereinander (je Ort in der Schleife unten) --------------------
+const STOFF = { strip: { name: 'strip', isMaterial: true }, walk: { name: 'walk', isMaterial: true } };
+const MATS = new Proxy({ pave: () => STOFF }, { get: (t, k) => (t[k] ??= { name: String(k), isMaterial: true }) });
+const KACHEL = 4; // halbe Kantenlänge einer Bodenkachel (kit/street.js plaza, lawn), Ursprung in ihrer Mitte
+const istKachel = (it) => /^(plaza|lawn)/.test(it.name ?? '');
+const boden = { orte: 0, kacheln: 0, proben: 0, naht: [], paare: [] };
+/** Höhe der obersten Fläche der Dreiecke liste (Ecken [x, Höhe, s]) bei (x, s), NaN: dort ist keine. */
+function hoehe(liste, x, s) {
+  let h = NaN;
+  for (const [p, q, r] of liste) {
+    const n = (q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]);
+    if (Math.abs(n) < 1e-9) continue;
+    const u = ((x - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (s - p[2])) / n;
+    const v = ((q[0] - p[0]) * (s - p[2]) - (x - p[0]) * (q[2] - p[2])) / n;
+    if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+    const y = p[1] + u * (q[1] - p[1]) + v * (r[1] - p[1]);
+    h = Number.isNaN(h) ? y : Math.max(h, y);
+  }
+  return h;
+}
+/**
+ * Kacheln von Platz und Rasen rund um den Brunnenplatz gegen den gebauten Gehweg: Keine liegt auf ihm. Stößt eine an
+ * ihn, reicht er unter ihren Rand, und seine Außenkante steht dahinter.
+ */
+function pruefeNaht(sec, plan, wo) {
+  const sq = squareOf(sec);
+  const von = Math.max(sec.s0 + 8, sq.s0 - 40);
+  const bis = Math.min(sec.s1 - 8, sq.s1 + 40);
+  const oben = []; // Dreiecke des Gehwegs: Ecken [x, Höhe, s]
+  const kanten = []; // Außenkanten: { x, s0, s1 }
+  buildPiece(MATS, sec, null, null, von, bis, false).traverse((o) => {
+    if (!o.isMesh || (o.material !== STOFF.walk && o.material !== MATS.solid)) return;
+    const P = o.geometry.attributes.position.array;
+    const I = o.geometry.index.array;
+    for (let t = 0; t < I.length; t += 3) {
+      const d = [0, 1, 2].map((k) => [P[I[t + k] * 3], P[I[t + k] * 3 + 1], von - P[I[t + k] * 3 + 2]]);
+      const x = d.map((e) => e[0]);
+      if (o.material === STOFF.walk) oben.push(d);
+      else if (Math.max(...x) - Math.min(...x) < 1e-4) kanten.push({ x: x[0], s0: Math.min(...d.map((e) => e[2])), s1: Math.max(...d.map((e) => e[2])) });
+    }
+  });
+  let hier = 0;
+  for (const it of plan.items) {
+    if (!istKachel(it)) continue;
+    const s = sec.s0 - it.z;
+    if (s - KACHEL < von || s + KACHEL > bis) continue;
+    const nah = oben.filter((d) => [[0, it.x], [2, s]].every(([k, m]) => Math.min(...d.map((e) => e[k])) < m + KACHEL + 0.1 && Math.max(...d.map((e) => e[k])) > m - KACHEL - 0.1));
+    if (!nah.length) continue;
+    const name = `${wo}, ${it.name} bei x ${it.x.toFixed(1)}, ${(s - sec.s0).toFixed(0)} m`;
+    let drauf = 0;
+    for (let a = 0.5 - KACHEL; a < KACHEL; a++) for (let b = 0.5 - KACHEL; b < KACHEL; b++) if (Math.abs(hoehe(nah, it.x + a, s + b) - STREET.top) < TOL / 2) drauf++;
+    if (drauf) boden.naht.push(`${name}: auf ${drauf} von 64 m² liegt der Gehweg gleich hoch`);
+    // am Gehweg liegt sie, wenn er auf ihrer Straßenseite bis an sie heranreicht (sonst ist die Höhe NaN)
+    const side = Math.sign(it.x - (STREET.curbL + STREET.curbR) / 2);
+    const rand = it.x - side * KACHEL;
+    if (!(Math.abs(hoehe(nah, rand - side * 0.01, s) - STREET.top) < TOL / 2)) continue;
+    hier++;
+    for (let u = 0.5 - KACHEL; u < KACHEL; u++) {
+      for (const d of [0.01, 0.03, 0.06]) {
+        boden.proben++;
+        const tiefer = STREET.top - hoehe(nah, rand + side * d, s + u);
+        if (!(tiefer > TOL / 2 && tiefer < 0.03)) boden.naht.push(`${name}, ${(d * 100).toFixed(0)} cm hinter dem Rand: ${Number.isNaN(tiefer) ? 'kein Gehweg' : `Gehweg ${(tiefer * 1000).toFixed(1)} mm tiefer`}`);
+      }
+      if (kanten.some((k) => Math.abs(k.x - rand) < 0.05 && k.s0 < s + u && k.s1 > s + u)) boden.naht.push(`${name}: die Außenkante des Gehwegs steht in der Fuge`);
+    }
+  }
+  boden.kacheln += hier;
+  if (hier) boden.orte++;
+}
+/** Zwei Kacheln eines Orts, die sich überlappen, liegen gleich hoch: Dort flimmert es. */
+function pruefePaare(plan, wo) {
+  const K = plan.items.filter(istKachel);
+  K.forEach((a, i) => {
+    for (const b of K.slice(i + 1)) {
+      const x = 2 * KACHEL - Math.abs(a.x - b.x);
+      const z = 2 * KACHEL - Math.abs(a.z - b.z);
+      if (x > 0.05 && z > 0.05) boden.paare.push(`${wo}, ${a.name} und ${b.name} bei x ${a.x.toFixed(1)}, ${(-a.z).toFixed(0)} m: ${x.toFixed(1)} × ${z.toFixed(1)} m`);
+    }
+  });
+}
+
 const funde = new Map();
 let orte = 0;
 let stuecke = 0;
 for (const p of places) {
   const len = townLen(p.pop);
-  const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) });
+  const sec = { kind: 'stadt', profile: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6), link: {} };
+  const plan = townPlan(city, sec);
   orte++;
+  pruefeNaht(sec, plan, p.name);
+  pruefePaare(plan, p.name);
   // (dazu Hochbahn, Tafeln und Schilder der SkylineTV-LIVE-Stadt)
   for (const it of [...plan.items, ...(plan.modell?.bauten ?? [])]) {
     if (!it.name) continue;
@@ -168,6 +259,9 @@ for (const p of places) {
 }
 ok(orte === places.length && orte >= 400, `nur ${orte} Lagepläne geprüft`);
 for (const [key, r] of funde) ok(false, `${key}: ${r.n}× im Lageplan (${r.a.toFixed(2)} m², z. B. ${r.bsp})`);
+ok(boden.orte === places.length && boden.kacheln > 2 * places.length, `Naht am Gehweg nur in ${boden.orte} Orten geprüft (${boden.kacheln} Kacheln)`);
+ok(!boden.naht.length, `Naht zwischen Gehweg und Platz stimmt an ${boden.naht.length} Stellen nicht: ${boden.naht.slice(0, 3).join('; ')}`);
+ok(!boden.paare.length, `Bodenkacheln liegen in ${boden.paare.length} Fällen übereinander: ${boden.paare.slice(0, 3).join('; ')}`);
 
 // --- 2. Bodenflecken: ihre Höhe teilt keine Fläche ------------------------------------------------------------------
 let teile = 0;
@@ -190,5 +284,34 @@ for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 
 ok(teile > 1500, `nur ${teile} Bausteine geprüft`);
 for (const f of flecken) ok(false, `Fläche in der Höhe der Bodenflecken (FLECK.y über dem Fuß oder über dem Gehweg): ${f}`);
 
-console.log(`koplanar-test: ${orte} Lagepläne (${stuecke} Stücke), ${teile} Bausteine, ${checks} Prüfungen, ${fails} Fehler, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+// --- 5. Der Grundriss, mit dem der Ortsplan rechnet (layout.js footprint), liegt unter dem Baustein --------------------
+// Laternen, Bäume und Ampeln ragen gewollt heraus, und die Teile der Modellbahn (kind 'bahn') setzt ein eigener Plan
+const daneben = [];
+let risse = 0;
+for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest']) {
+  for (const name of city[kn].list()) {
+    const g = city[kn].geo(name, false);
+    const info = city[kn].info(name);
+    if (!g || !info?.w || ['lamp', 'tree', 'signal'].includes(info.kind)) continue;
+    const [lo, hi] = [[Infinity, Infinity], [-Infinity, -Infinity]];
+    for (const netz of [g.tint, g.fixed, g.roof, g.gloss, g.water, g.light]) {
+      const P = netz?.attributes?.position?.array ?? [];
+      for (let i = 0; i < P.length; i += 3) {
+        for (const k of [0, 1]) {
+          lo[k] = Math.min(lo[k], P[i + 2 * k]);
+          hi[k] = Math.max(hi[k], P[i + 2 * k]);
+        }
+      }
+    }
+    if (lo[0] > hi[0]) continue;
+    risse++;
+    const f = footprint({ x: 0, z: 0, ry: 0 }, info);
+    const ab = Math.hypot((lo[0] + hi[0]) / 2 - f.cx, (lo[1] + hi[1]) / 2 - f.cz);
+    if (ab > 0.6 && ab > Math.min(info.w, info.d) / 4) daneben.push(`${kn}/${name}: ${ab.toFixed(1)} m`);
+  }
+}
+ok(risse > 1200, `nur ${risse} Grundrisse geprüft`);
+ok(!daneben.length, `Grundriss liegt neben dem Baustein bei ${daneben.length}: ${daneben.slice(0, 6).join(', ')}`);
+
+console.log(`koplanar-test: ${orte} Lagepläne (${stuecke} Stücke), ${boden.kacheln} Bodenkacheln am Gehweg (${boden.proben} Proben), ${teile} Bausteine, ${risse} Grundrisse, ${checks} Prüfungen, ${fails} Fehler, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exit(fails ? 1 : 0);

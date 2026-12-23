@@ -301,7 +301,11 @@ function pavement(L) {
 defs.pavement = pavement(8);
 defs.pavement4 = pavement(4);
 
-/** Platzpflaster 8 × 8 m (Ursprung in der Mitte): helle Platten im Wechsel, ein Band aus Kleinpflaster am Rand. */
+/**
+ * Platzpflaster 8 × 8 m (Ursprung in der Mitte): helle Platten im Wechsel, ein Band aus Kleinpflaster am Rand. centre sagt
+ * dem Ortsplan, dass die Kachel um ihren Ursprung liegt (layout.js footprint). Ohne das rechnete er mit einem Grundriss,
+ * der 4 m daneben lag: Rasen und Höfe überlappten sich, und am anderen Ende blieb eine Lücke (Code-Audit 11 R64-A17).
+ */
 defs.plaza = {
   kind: 'ground', far: true, fade: 0.2, low: 1,
   make(b) {
@@ -310,7 +314,7 @@ defs.plaza = {
     const n = near ? 4 : 1;
     const q = 8 / n;
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) flat(F, -4 + i * q, -4 + j * q, -4 + (i + 1) * q, -4 + (j + 1) * q, GROUND_Y, PLAZA[(i + j) % 2]);
-    return { w: 8, d: 8, h: GROUND_Y, r: 4 };
+    return { w: 8, d: 8, h: GROUND_Y, r: 4, centre: true };
   },
 };
 
@@ -327,7 +331,7 @@ for (const [key, P] of Object.entries(PAVES)) {
       const n = near ? 4 : 1;
       const q = 8 / n;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) flat(b.F, -4 + i * q, -4 + j * q, -4 + (i + 1) * q, -4 + (j + 1) * q, GROUND_Y, cols[(i + j) % 2]);
-      return { w: 8, d: 8, h: GROUND_Y, r: 4 };
+      return { w: 8, d: 8, h: GROUND_Y, r: 4, centre: true };
     },
   };
 }
@@ -340,7 +344,7 @@ defs.lawn = {
     const n = b.lod === 0 ? 2 : 1;
     const q = 8 / n;
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) flat(b.F, -4 + i * q, -4 + j * q, -4 + (i + 1) * q, -4 + (j + 1) * q, GROUND_Y, LAWN[(i + j) % 2]);
-    return { w: 8, d: 8, h: GROUND_Y, r: 4 };
+    return { w: 8, d: 8, h: GROUND_Y, r: 4, centre: true };
   },
 };
 
@@ -354,14 +358,14 @@ defs.gasse = {
   make(b) {
     flat(b.F, -3.5, -4, 3.5, 4, 0.03, PAL.asphaltTown);
     for (const s of [-1, 1]) flat(b.F, s > 0 ? 3.5 : -6, -4, s > 0 ? 6 : -3.5, 4, GROUND_Y, SLAB[s > 0 ? 0 : 1]);
-    return { w: 12, d: 8, h: GROUND_Y, r: 6 };
+    return { w: 12, d: 8, h: GROUND_Y, r: 6, centre: true };
   },
 };
 
 /** Stadttiefe (B9b): geschnittene Gartenhecke, 8 m lang längs x, 0,8 m tief, 1,2 m hoch, runde Kanten. */
 prop('gartenHecke', 'ground', (b) => {
   b.F.rbox(0, 0, 0, 8, 1.2, 0.8, 0.25, 0x4f8f42, { seg: 2 });
-  return { w: 8, d: 0.8, h: 1.2 };
+  return { w: 8, d: 0.8, h: 1.2, centre: true };
 }, { low: 1, fade: 0.4 });
 
 // --- Laternen ----------------------------------------------------------------------------------------------------

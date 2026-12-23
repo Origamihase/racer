@@ -46,6 +46,8 @@ const SHOULDER = { aL: 7.8, aR: AB_EDGE, eL: 7.65, eR: 10.25, ewL: 0.3, ewR: 0.2
 export const KERB = { h: STREET.top, w: STREET.kerb, bevel: 0.035, strip: STREET.strip, pave: STREET.pave, garden: 2.4 };
 const KERB_STRIP_W = KERB.strip - KERB.w; // Breite des Pflasterstreifens hinter dem Bordstein
 const PAVE_ROUND = KERB.pave - KERB.w; // Halbmesser, mit dem sich der Gehweg an einem Ortsende zum Bordstein einrundet
+const WEITUNG = 2; // auf so vielen Metern weitet sich der Gehweg am Brunnenplatz
+const LIPPE = { breit: 0.08, tief: 0.015 }; // so weit reicht der Gehweg unter den Boden daneben, und so viel tiefer liegt er dort
 /** Nachbar q hat Bordstein und Gehweg (dort gehen sie ohne Ende weiter). */
 const kerbedNb = (q) => !!q && q.kind !== 'ab' && !!VIS[q.profile].kerb;
 const RAIL_OUT = 0.45; // Planke so weit neben dem Asphaltrand
@@ -727,7 +729,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   const extra = [];
   if (sq) {
     const c = squareCuts(sec, sq);
-    extra.push(sq.s0, sq.s1, c.a, c.b);
+    // (davor und dahinter weitet sich der Gehweg links bis zur zurückgesetzten Flucht, siehe x3: auf WEITUNG Metern. Bis
+    // zur nächsten Stützstelle, bis 10 m weit, läge er schräg über dem Rasen daneben, gleich hoch wie er)
+    extra.push(sq.s0 - WEITUNG, sq.s0, sq.s1, sq.s1 + WEITUNG, c.a, c.b);
   }
   const st = stubOf(sec, prev, next);
   if (st) extra.push(st.a, st.b, st.cut - 0.01, st.cut + 0.01);
@@ -949,17 +953,24 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         // Plattenweg außen: die Häuserflucht. Am Brunnenplatz eines Orts aus dem Stadtbaukasten reicht er links über
         // den ganzen Platz bis zur zurückgesetzten Flucht (dort stehen dessen Häuser, kit/layout.js planTown island)
         const x3 = wide && side < 0 && s >= sq.s0 && s <= sq.s1 ? sq.aL - KERB.pave : edge + side * pw;
+        // … und mit einer Lippe unter den Boden daneben: Platz und Gehweg stoßen dort an verschieden geteilten Kanten
+        // aneinander, und durch die Haarrisse dazwischen blitzte die helle Außenkante (Code-Audit 11 R64-A16). Wo der
+        // Gehweg aus dem Boden steigt, wächst sie mit
+        const auf = hh / KERB.h;
+        const xl = x3 + side * LIPPE.breit * auf;
+        const hl = hh - LIPPE.tief * auf;
         const z = Z[i];
-        // Bordstein: Stirn, runde Kante und Oberseite (vertex-farbig), Pflasterstreifen, Plattenweg, Außenkante
+        // Bordstein: Stirn, runde Kante und Oberseite (vertex-farbig), Pflasterstreifen, Plattenweg, Lippe, Außenkante
         const row = {
           f0: solid.vert(x0, 0, z, -side, 0, 0), f1: solid.vert(x0, hh - bv, z, -side, 0, 0),
           c0: solid.vert(x0, hh - bv, z, -side * Math.SQRT1_2, Math.SQRT1_2, 0), c1: solid.vert(xb, hh, z, -side * Math.SQRT1_2, Math.SQRT1_2, 0),
           t0: solid.vert(xb, hh, z, 0, 1, 0), t1: solid.vert(x1, hh, z, 0, 1, 0),
-          o0: solid.vert(x3, hh, z, side, 0, 0), o1: solid.vert(x3, 0, z, side, 0, 0),
+          o0: solid.vert(xl, hl, z, side, 0, 0), o1: solid.vert(xl, 0, z, side, 0, 0),
           s0: strip.vert(x1, hh, z, 0, 1, 0, zurueck / KERB_STRIP_W, (s - stBase) / STRIP_TILE),
           s1: strip.vert(x2, hh, z, 0, 1, 0, (d2 - KERB.w) / KERB_STRIP_W, (s - stBase) / STRIP_TILE),
           w0: walk.vert(x2, hh, z, 0, 1, 0, slabU(side, x2), (s - wBase) / WALK_TILE),
           w1: walk.vert(x3, hh, z, 0, 1, 0, slabU(side, x3), (s - wBase) / WALK_TILE),
+          l1: walk.vert(xl, hl, z, 0, 1, 0, slabU(side, xl), (s - wBase) / WALK_TILE),
         };
         for (let k = 0; k < 8; k++) solid.color(COL.kerb.r, COL.kerb.g, COL.kerb.b);
         if (prevRow) {
@@ -974,6 +985,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
           q(solid, A.o0, B.o0, B.o1, A.o1);
           if (Math.max(d2 - zurueck, prevRow.breit) > KERB.w + 0.001) q(strip, A.s0, B.s0, B.s1, A.s1);
           q(walk, A.w0, B.w0, B.w1, A.w1);
+          q(walk, A.w1, B.w1, B.l1, A.l1);
         }
         row.breit = d2 - zurueck; // Bordstein und Streifen: In der Parkbucht bleibt nur der Bordstein
         prevRow = row;
