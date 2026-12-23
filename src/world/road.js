@@ -208,7 +208,8 @@ export function stripGeometry(segments, rows = ROWS) {
 // (w −len…0), kein äußerer Rand in der Sperrfläche (w 0…gore) · verge: rechts nur bis zur Winkelhalbierenden des
 // Keils (das Gebiet der Rampe) · rail: rechte Planke, Pfosten und Leitpfosten offen, bis Rampe und Autobahn Platz
 // für eigene Planken haben (w 0…railGap). Alles: nur zwischen Anfang und Ende der Fahrbahn.
-// Z: { railGap, gore, lane (Länge der Streifen), cap, kappa, wedgeSum (Asphaltränder von Autobahn + Rampe) }
+// Z: { railGap, gore, lane (Länge der Streifen), cap, kappa, wedgeSum (Asphaltränder von Autobahn + Rampe), sperre
+// (Sperrfläche vor dem Ende der Autobahn, xxl/junction.js SPERRE) }
 /** So viele Brücken der gezeichneten Autobahn spart das Bankett höchstens aus (gerade Zahl; Abstand ≥ 310 m). */
 export const BR_SLOTS = 8;
 /**
@@ -237,6 +238,35 @@ float xxlGapU() {
 float xxlR(float u) { float v = max(u, 0.0); float q = min(v, ${Z.cap.toFixed(3)}); return q * (v - q * 0.5) * ${Z.kappa.toFixed(6)}; }
 `;
 }
+// So viele Meter daneben holt die Fahrbahn ihren Asphalt (sonst 0): in den Lücken der Blockmarkierung, auf dem äußeren
+// Rand neben der Sperrfläche einer Ausfahrt oder Einfädelung und auf den Leitlinien unter der Sperrfläche vor dem Ende
+// der Autobahn.
+// xxlSperre: rechter Rand dieser Sperrfläche, m Meter vor dem Ende der Fahrbahn (xxl/junction.js closeLine).
+const nebenGlsl = (Z) => /* glsl */ `
+float xxlSperre(float m) {
+  return mix(${Z.sperre.x0.toFixed(2)}, ${Z.sperre.x1.toFixed(2)}, clamp((${(Z.sperre.ab + Z.sperre.lang).toFixed(1)} - m) / ${Z.sperre.lang.toFixed(1)}, 0.0, 1.0));
+}
+float xxlNeben(float w0, float w1) {
+  float neben = 0.0;
+  if (vXxlX > 7.42 && vXxlX < 7.88) {
+    if ((w0 > -${Z.lane.toFixed(1)} && w0 < 0.0 && mod(-w0, 12.0) > 6.0) || (w1 > -${Z.lane.toFixed(1)} && w1 < 0.0 && mod(-w1, 12.0) > 6.0)) neben = 0.6;
+  } else if (vXxlX > ${(OPP_EDGE_X + 0.08).toFixed(2)} && vXxlX < ${(OPP_EDGE_X + 0.42).toFixed(2)}) {
+    float g = xxlGapU();
+    if (g >= 0.0 && mod(g, 12.0) > 6.0) neben = 0.6;
+  } else if (vXxlX > ${(ROAD.right - 0.85).toFixed(2)}) {
+    float w = w0 >= 0.0 && w0 < ${Z.gore.toFixed(1)} ? w0 : w1;
+    if (w >= 0.0 && w < ${Z.gore.toFixed(1)}) {
+      // (der Staub am Rand der Textur bleibt nur, wo der Rand der Rampe noch daneben liegt: sonst zieht er als Strich
+      // schräg über die Rampe)
+      if (vXxlX < ${(ROAD.right - 0.7).toFixed(2)} + xxlR(w)) neben = 1.6;
+      else if (vXxlX > 10.08 && vXxlX < 10.42) neben = 0.6;
+    }
+  } else if (vXxlX > -4.05 && vXxlX < xxlSperre(uXxlClip.y - vXxlD) - 0.15) {
+    if (abs(vXxlX - ${ROAD.laneWidth.toFixed(2)} * floor(vXxlX / ${ROAD.laneWidth.toFixed(2)} + 0.5)) < 0.3) neben = 0.6;
+  }
+  return neben;
+}
+`;
 // Lage für die Zonen: x quer und Meter voraus in der geraden Simulation, vor jeder Biegung der Welt. Hängt sich an
 // begin_vertex, das der Biege-Shader aus curve.js (alt wie neu) nicht ersetzt, auch nicht im Schattenpass.
 function zoneVertex(src) {
@@ -298,21 +328,12 @@ function zonePatch(material, kind, uniforms, Z) {
       if (vXxlX > ${ROAD.right.toFixed(2)} && ((xxlW0 >= 0.0 && xxlW0 < ${Z.railGap.toFixed(2)}) || (xxlW1 >= 0.0 && xxlW1 < ${Z.railGap.toFixed(2)}))) discard;
       if (vXxlX < ${OPP_EDGE_X.toFixed(2)} && xxlGapU() >= 0.0) discard;`;
     }
-    sh.fragmentShader = zoneGlsl(Z) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', frag + '\n#include <clipping_planes_fragment>');
+    sh.fragmentShader = zoneGlsl(Z) + (kind === 'road' ? nebenGlsl(Z) : '') + sh.fragmentShader.replace('#include <clipping_planes_fragment>', frag + '\n#include <clipping_planes_fragment>');
     if (kind === 'road') {
-      // Lücken der Blockmarkierung und die gelöschte Randlinie zeigen den Asphalt daneben (gleiche Ableitungen, keine Naht)
+      // Wo ein Strich der Textur hier nicht gilt, zeigt sie den Asphalt daneben (gleiche Ableitungen, keine Naht)
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
       vec2 xxlUv = vMapUv;
-      float xxlShift = 0.0;
-      if (vXxlX > 7.42 && vXxlX < 7.88) {
-        if ((xxlW0 > -${Z.lane.toFixed(1)} && xxlW0 < 0.0 && mod(-xxlW0, 12.0) > 6.0) || (xxlW1 > -${Z.lane.toFixed(1)} && xxlW1 < 0.0 && mod(-xxlW1, 12.0) > 6.0)) xxlShift = 0.6;
-      } else if (vXxlX > ${(OPP_EDGE_X + 0.08).toFixed(2)} && vXxlX < ${(OPP_EDGE_X + 0.42).toFixed(2)}) {
-        float xxlG = xxlGapU();
-        if (xxlG >= 0.0 && mod(xxlG, 12.0) > 6.0) xxlShift = 0.6;
-      } else if (vXxlX > 10.08 && vXxlX < 10.42) {
-        if ((xxlW0 >= 0.0 && xxlW0 < ${Z.gore.toFixed(1)}) || (xxlW1 >= 0.0 && xxlW1 < ${Z.gore.toFixed(1)})) xxlShift = 0.6;
-      }
-      xxlUv.x -= xxlShift / ${ROAD.width.toFixed(4)};
+      xxlUv.x -= xxlNeben(xxlW0, xxlW1) / ${ROAD.width.toFixed(4)};
       vec4 sampledDiffuseColor = textureGrad( map, xxlUv, dFdx( vMapUv ), dFdy( vMapUv ) );
       diffuseColor *= sampledDiffuseColor;`);
     }

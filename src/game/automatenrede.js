@@ -100,7 +100,7 @@ const gezaehlt = (n, ziel, keiner, einer, viele) => (n >= ziel ? `${gross(ZAHL[n
 export function bilanz(w, z, ding = '') {
   if (w.nr === 1) return z.scam ? 'Scambetrug' : Object.values(z.farben)[0] > 1 ? `Zwei auf einmal, ${z.farben.rot ? 'beide rot' : 'aber kein roter'}` : `Ein ${ding}`;
   if (w.nr === 4) return gezaehlt(z.farben.weiss || 0, 5, 'einziger weißer Kaugummi', 'weißer Kaugummi', 'weiße Kaugummis');
-  if (w.nr === 5) return z.scam ? 'Ein Scambetrug war dabei' : `${z.n >= w.n ? '' : 'Nur '}${z.n} Kaugummis in ${Math.min(w.secs, Math.max(1, Math.ceil(z.t)))} Sekunden`;
+  if (w.nr === 5) return z.scam ? 'Ein Scambetrug war dabei' : `${z.n >= w.n ? '' : 'Nur '}${z.n === 1 ? 'ein Kaugummi' : `${z.n} Kaugummis`} in ${Math.min(w.secs, Math.max(1, Math.ceil(z.t)))} Sekunden`;
   if (w.nr === 6) return gezaehlt(z.farben.gelb || 0, 4, 'einziges gelbes Glibber-Spielzeug', 'gelbes Glibber-Spielzeug', 'gelbe Glibber-Spielzeuge');
   return z.scam ? `Scambetrug bei Ziehung ${z.n}` : `${gross(ZAHL[z.n])} Ziehungen, kein Scambetrug`;
 }

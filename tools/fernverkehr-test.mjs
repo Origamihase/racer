@@ -55,7 +55,7 @@ Math.random = () => {
   return saat / 2147483647;
 };
 const { Vehicle, CAR_TYPES, COLORS, FERN, MITTE, LIGHTS, fernZoom, setVehicleLights, prewarmVehicles } = await import('../src/models/vehicles.js');
-const { TEIL, SPALTEN, RAD_MASS, FARBEN_MAX, LAGE_STUFEN, SCHILD_FELD_ANTEIL, paletteLesen, fernMuster } = await import('../src/models/fernform.js');
+const { TEIL, SPALTEN, RAD_MASS, FARBEN_MAX, LAGE_STUFEN, SCHILD_FELD_ANTEIL, paletteLesen, paletteUv, fernMuster } = await import('../src/models/fernform.js');
 const { ohneWurf } = await import('../src/util.js');
 const { METALL_MAX } = await import('../src/curve.js');
 const TYPEN = [...Object.keys(CAR_TYPES), 'lkw'];
@@ -141,7 +141,7 @@ for (const kind of TYPEN) {
   for (let i = 0; i < N.count; i++) {
     sauber &&= Math.abs(Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) - 1) < 1e-4;
     const s = U.getX(i) * SPALTEN - 0.5;
-    sauber &&= Math.abs(s - Math.round(s)) < 1e-4 && U.getY(i) === 0.5 / 128;
+    sauber &&= Math.abs(s - Math.round(s)) < 1e-4 && Math.abs(U.getY(i) - paletteUv(0)[1]) < 1e-6;
     spalten.add(Math.round(s));
   }
   check(sauber && [...spalten].every((s) => s >= 0 && s < Object.keys(TEIL).length), `… Normalen der Länge 1, ${spalten.size} Spalten der Palette in Gebrauch`);

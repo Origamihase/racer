@@ -15,8 +15,8 @@
 import * as THREE from 'three';
 import { PAL, mix, makeKit, textPanel, fitFont, Bau, compose } from './citycore.js';
 import { riverWater, mitUfer, uferlos } from './river.js';
-import { stehendesAuto } from './street.js';
 import { TERM } from './terminalplan.js';
+import { RINDE } from '../../curve.js';
 
 const S = TERM.ship;
 const IN = TERM.inner;
@@ -820,7 +820,7 @@ const RAIL = { bed: 0.2, sleeper: 0.12, top: 0.47, gauge: 0.7175 };
 const ZUG = {
   gravel: 0xb9b2a6, sleeper: 0x7a6a5a, rail: 0x8a8f96, wagon: 0x3f6fa8, wagonDark: 0x2f5a8e, deck: 0x9aa1a8,
   shuttle: 0xe6e8e6, shuttleBand: 0x2f9e9a, lok: 0xd2453a, lokTunnel: 0xf2f2ee, roofGrey: 0x8f969a,
-  cars: [0xd2453a, 0xf2c94a, 0x5ec8c0, 0xf4f1ea, 0x8a5aa8, 0xf08a3a, 0x7fbf5a, 0x3f7ab8, 0xc9cdd2],
+  cars: [0xc9372c, 0xf2c230, 0x8fd3c2, 0xf2f3f0, 0xb9a7e0, 0xf08a2c, 0xa8d672, 0x2f5fa8, 0xc3c8ce], // Lacke aus dem Verkehr (models/vehicles.js COLORS)
 };
 /** Gleis: ein Stück so lang wie ein Wagen samt Lücke (TERM.wagon), Schotterbett, Schwellen, Schienen; die Enden offen. */
 defs.gleis = {
@@ -868,25 +868,13 @@ function bogies(b, l, near) {
     for (const dz of [-1.0, 1.0]) for (const s of [-1, 1]) b.xf([s * RAIL.gauge, RAIL.top + r, zc + dz], [0, 0, Math.PI / 2], 1, () => F.cyl(0, -0.07, 0, r, r, 0.14, ZUG.rail, { seg: 8, bottom: true }));
   }
 }
-// Die Autos auf dem Autozug: Typ, Länge, Breite (dieselben Wagen wie am Straßenrand, kit/street.js)
-const ZUG_AUTOS = [['kompakt', 3.9, 1.72], ['suv', 4.5, 1.85], ['klein', 3.2, 1.62]];
-/**
- * Ein Auto auf dem Autozug, Front zur Lok (−z), der Boden in der Höhe y. Seinen Schatten wirft ein Kern aus zwei Kästen
- * darin: 36 Wagen stehen auf dem Zug, unter Dach und Zwischendeck sieht man davon nur einen Rest. Ab 260 m genügen zwei
- * Kästen in der Farbe des Wagens.
- */
-function zugAuto(b, nr, y, z) {
-  const farbe = ZUG.cars[nr % ZUG.cars.length];
-  const [typ, l, w] = ZUG_AUTOS[nr % ZUG_AUTOS.length];
-  if (!b.lod) {
-    b.at(0, y, z, Math.PI, () => stehendesAuto(b, typ, l, w, { farbe, schatten: false }));
-    b.F.box(0, y + 0.3, z, w - 0.5, 0.35, l - 0.5, C.soot);
-    b.F.frust(0, y + 0.65, z + 0.2, w - 0.5, l * 0.6, w - 0.7, l * 0.35, 0.55, C.soot);
-    return;
-  }
-  b.F.box(0, y + 0.25, z, w, 0.7, l, farbe);
-  b.F.frust(0, y + 0.95, z + 0.2, w - 0.15, l * 0.62, w - 0.45, l * 0.42, 0.5, mix(farbe, PAL.glassDark, 0.6));
-}
+// Die Autos auf dem Autozug: neun je Wagen, unten fünf, oben vier, Front zur Lok (−z), dieselben Typen wie im Verkehr
+// (gezeichnet in standwagen.js)
+const ZUG_AUTOS = ['kompakt', 'kombi', 'klein', 'suv', 'limo', 'sport', 'klein', 'kombi', 'kompakt'];
+const zugAutos = (unten, oben) => ZUG_AUTOS.map((typ, nr) => ({
+  typ, farbe: ZUG.cars[nr], x: 0, ry: 0,
+  ...(nr < 5 ? { y: unten, z: -10.4 + nr * 5.2 } : { y: oben, z: -7.8 + (nr - 5) * 5.2 }),
+}));
 defs.autozug_wagen = {
   kind: 'terminal', far: true,
   make(b) {
@@ -901,12 +889,7 @@ defs.autozug_wagen = {
     // (Pfosten außen 2 cm vor der Seite des Zwischendecks, nicht in ihrer Ebene)
     for (let i = 0; i <= 8; i++) for (const s of [-1, 1]) F.box(s * 1.44, y0 + 0.35, -12.8 + i * 3.2, 0.16, 4.85, 0.22, ZUG.wagon, { skip: 'b' });
     if (near) for (const s of [-1, 1]) F.box(s * 1.45, y0 + 1.6, 0, 0.08, 0.12, l, C.white);
-    // Autos auf beiden Ebenen (je Wagen dieselben)
-    for (let i = 0; i < 5; i++) {
-      zugAuto(b, i, y0 + 0.35, -10.4 + i * 5.2);
-      if (i < 4) zugAuto(b, 5 + i, y0 + 3.0, -7.8 + i * 5.2);
-    }
-    return { w: 3.2, d: l, h: y0 + 5.6, centre: true };
+    return { w: 3.2, d: l, h: y0 + 5.6, centre: true, wagen: zugAutos(y0 + 0.35, y0 + 3.0) };
   },
 };
 defs.shuttle_wagen = {
@@ -1025,14 +1008,16 @@ function portalBody(b, end) {
   const zF = end === 'f' ? 0 : -len;
   const zH = zF - s * PORTAL.setback;
   const [z0, z1] = end === 'f' ? [-len, zH] : [zH, 0];
-  F.extrude([[hx0, 0], [bx0, 0], [bx0, top], [bx1, top], [bx1, 0], [hx1, 0], [k1, hh], [k0, hh]], z0, z1, PAL.grass[1], { caps: '', sideCol: PAL.grass[1] });
-  // Böschungen links und rechts des Portals (vom Kamm hinab bis an die Wand), Seitenhänge an den Enden
+  // Böschungen links und rechts des Portals (vom Kamm hinab bis an die Wand), Seitenhänge an den Enden. Alles ist Gras
   const grass = PAL.grass[1];
   const slope = [0, PORTAL.setback, s * hh];
-  face(F, [k0, hh, zH], [bx0, hh, zH], [bx0, 0, zF], [k0, 0, zF], slope, grass);
-  face(F, [bx1, hh, zH], [k1, hh, zH], [k1, 0, zF], [bx1, 0, zF], slope, grass);
-  face3(F, [hx0, 0, zH], [k0, hh, zH], [k0, 0, zF], [-1, 1, s], grass);
-  face3(F, [k1, hh, zH], [hx1, 0, zH], [k1, 0, zF], [1, 1, s], grass);
+  b.organisch(() => {
+    F.extrude([[hx0, 0], [bx0, 0], [bx0, top], [bx1, top], [bx1, 0], [hx1, 0], [k1, hh], [k0, hh]], z0, z1, grass, { caps: '', sideCol: grass });
+    face(F, [k0, hh, zH], [bx0, hh, zH], [bx0, 0, zF], [k0, 0, zF], slope, grass);
+    face(F, [bx1, hh, zH], [k1, hh, zH], [k1, 0, zF], [bx1, 0, zF], slope, grass);
+    face3(F, [hx0, 0, zH], [k0, hh, zH], [k0, 0, zF], [-1, 1, s], grass);
+    face3(F, [k1, hh, zH], [hx1, 0, zH], [k1, 0, zF], [1, 1, s], grass);
+  }, RINDE);
   // Stirnmauer über dem Betonkörper und die Flanken der Böschungen darüber
   const zT = zH + s * (hh - top) * (PORTAL.setback / hh);
   wallZ(F, zH, bx0, bx1, top, hh, s, C.concrete, { g: [0.9, 1.02] });

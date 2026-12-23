@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { mainSource } from './lib/main-source.mjs';
 import { hupeFrei } from './lib/hupe.mjs';
-import { STUDIO, STAMM, STAMM_LINES, INCOME, WETTEN_LINES, BAUSTELLE_LINES, MUSTER_LINES, CHAT } from '../src/data.js';
+import { viewerName, STUDIO, STAMM, STAMM_LINES, INCOME, WETTEN_LINES, BAUSTELLE_LINES, MUSTER_LINES, CHAT } from '../src/data.js';
 import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { PRAISE } from '../src/game/studio.js';
@@ -179,12 +179,25 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
 // --- 4. Spontan-Wetten --------------------------------------------------------------------------------------------------
 {
   ok(INCOME.Wetten === 'Wette', 'Abrechnung: Zeile Wetten fehlt');
-  const run = (honk, seed = 2) => {
+  const run = (honk, seed = 2, aus = false) => {
     const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
     const g = S.game;
     // („Der Boden ist Lava“ wartet mit Absicht, solange eine Wette angeboten wird – nie zwei Spiele zugleich, lava.js
     // quiet –, und verschiebt dann den Stream; hier geht es nur um die Wetten)
     g.lava.update = () => {};
+    if (aus) {
+      g.wetten.next = Infinity;
+      g.wetten.update = () => {};
+    }
+    // Nur im Vergleich ohne Annahme haben beide Streams dieselben neuen Zuschauer (wie in ortschat-test). Sonst
+    // ändern schon die Namen der Wettanbieter im Chat den Ersatznamen für einen Neuling (R70-A4). Ein längerer
+    // Gruß belegt dann das Studio länger und verschiebt die nächste Stimmungsansage (Keim 5, nach 1125 s).
+    // Aus demselben Grund gilt der Chat in beiden Läufen als belebt (R70-A12, wie in streamgags-test).
+    if (!honk) {
+      g.neuerName = (name = viewerName()) => name;
+      g.chatStill = () => false;
+    }
+    const spenden = [];
     const rows = [];
     g.ui.wette = (r) => rows.push(r && { ...r, t: g.t });
     // was die Jobliste gerade zeigt, gegen die echte Restzeit der laufenden Wette (Audit 8, Befund S6, 16.12.2026:
@@ -199,6 +212,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const zuWenig = () => honk && (st.offered < 3 || !g.breakdown.Wetten || !!g.wetten.offer);
     for (let t = 0; (t < 1200 || (t < 2400 && zuWenig())) && !g.over; t += 0.5) {
       S.step(0.5);
+      if (!honk && g.stats.donations !== (spenden.at(-1)?.[1] ?? 0)) spenden.push([g.t, g.stats.donations, g.money]);
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();
       const b = g.wetten.bet;
       if (b && Number.isFinite(b.end) && !g.tv && !g.charging && !g.automat && rows.length && rows.at(-1)) {
@@ -207,7 +221,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
         watched++;
       }
     }
-    return { S, g, rows, lag, watched };
+    return { S, g, rows, lag, watched, spenden };
   };
   const yes = run(true);
   const w = yes.g.wetten.stats;
@@ -238,16 +252,10 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   ok(yes.watched > 100 && yes.lag <= 1, `Die Jobliste zeigt die Restzeit der Wette bis zu ${yes.lag} s zu hoch (${yes.watched} Stichproben)`);
   // ohne Annahme: Der Stream verläuft genau wie ohne Wetten (eigener Zufall, keine Kasse)
   const no = run(false, 5);
-  const off = (() => {
-    const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
-    S.game.wetten.next = Infinity;
-    S.game.wetten.update = () => {};
-    S.game.lava.update = () => {};
-    for (let t = 0; t < 1200 && !S.game.over; t += 0.5) S.step(0.5);
-    return S.game;
-  })();
+  const off = run(false, 5, true);
+  ok(no.spenden.length > 0 && JSON.stringify(no.spenden) === JSON.stringify(off.spenden), 'Wetten ohne Annahme verschieben Spenden oder Kontostände');
   ok(no.g.wetten.stats.offered >= 2 && no.g.wetten.stats.taken === 0 && !no.g.breakdown.Wetten, `Wetten ohne Annahme: ${JSON.stringify(no.g.wetten.stats)}`);
-  ok(Math.abs(no.g.money - off.money) < 1e-6 && no.g.stats.donations === off.stats.donations, `Wetten verändern den Stream (${no.g.money.toFixed(2)} statt ${off.money.toFixed(2)})`);
+  ok(Math.abs(no.g.money - off.g.money) < 1e-6 && no.g.stats.donations === off.g.stats.donations, `Wetten verändern den Stream (${no.g.money.toFixed(2)} statt ${off.g.money.toFixed(2)})`);
   ok(WETTE.offer >= 10 && Object.keys(WETTEN_LINES.text).length === 4, 'Wetten: Angebotszeit oder Arten');
 }
 

@@ -11,7 +11,7 @@ import { PAL } from '../src/world/kit/palette.js';
 import { stil, istFrei } from '../src/world/kit/stil.js';
 import { CITY, mix } from '../src/world/kit/citycore.js';
 import { tone, blend } from '../src/world/kit/shapes.js';
-import { LAMP_OFF, PAVEMENT } from '../src/world/kit/street.js';
+import { PAVEMENT } from '../src/world/kit/street.js';
 import { PAVES } from '../src/world/kit/steckbrief.js';
 import { GRASS_RGB } from '../src/textures.js';
 import { W, KLASSE, METALL_MAX } from '../src/curve.js';
@@ -112,7 +112,6 @@ for (const x of [0x8a6fd1, 0xb5713c, 0xe8b89a, 0xd9c9a6]) ok(stil(x) === x, `${h
 }
 
 // --- 4. Ausnahmen der Bausteine ------------------------------------------------------------------------------------
-for (const [k, v] of Object.entries(LAMP_OFF)) ok(istFrei(v), `Lampe aus (${k}) ${hex(v)} läuft durch den Stilfilter`);
 // Ampellichter an und aus und die Scheiben der alten Laterne (street.js) behalten ihre Farbe
 const strasse = readFileSync(new URL('../src/world/kit/street.js', import.meta.url), 'utf8');
 for (const name of ['LIT', 'DARK', 'LATERNE']) {

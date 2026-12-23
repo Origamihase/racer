@@ -642,13 +642,13 @@ for (const p of places) {
   console.log(`Bodenflecken: ${mitFleck.length} Flecken in einem Netz, der Bau zieht ${nMit} Zahlen aus Math.random (ohne Flecken ${nOhne})`);
 }
 
-// Schatten der Hülle (citycore.js composeRaten, 23.12.2026): Leuchten, Griffe, Räderspeichen und Fugen geparkter Autos
-// (Kleinteile, models/autobau.js) werfen keinen Schatten, denn man sähe ihn nicht. Im verschmolzenen Stück stehen sie am
-// Ende des Index, und beide Schattenkarten der Sonne zeichnen nur, was davor steht. Im Bild fehlt nichts.
+// Schatten der Hülle (citycore.js composeRaten, 23.12.2026): Halme und Blümchen im Rasen (Part.ohneSchatten) werfen keinen
+// Schatten, denn man sähe ihn nicht. Im verschmolzenen Stück stehen sie am Ende des Index, und beide Schattenkarten der
+// Sonne zeichnen nur, was davor steht. Im Bild fehlt nichts.
 {
   const { BufferGeometry, BufferAttribute, PerspectiveCamera } = await import('three');
   const { FarShadow } = await import('../src/world/farshadow.js');
-  const names = ['bench', 'carSmall', 'lampOld', 'carVan', 'lkw_stehend', 'carCompact', 'autozug_wagen', 'spruce'];
+  const names = ['bench', 'lawn:r', 'lampOld', 'lawn:r1', 'flowerBed', 'lawn:2', 'lawn', 'spruce'];
   const lage = (g, i) => ({ g, x: i * 9, y: 0.2, z: -i * 3, ry: i * 0.8, tint: 0x3f8fd0 });
   const items = names.map((n, i) => lage(city.kitOf(n).geo(n), i));
   const MATT = ['tint', 'fixed', 'roof'];
@@ -677,7 +677,7 @@ for (const p of places) {
   const g = ganz.matt.geometry;
   const { huelle } = g.userData;
   const klein = items.reduce((n, { g: q }) => n + MATT.reduce((m, k) => m + (q[k]?.userData.huelle === undefined ? 0 : q[k].attributes.position.count - q[k].userData.huelle), 0), 0);
-  ok(klein > 30000 && huelle === g.index.count - klein && ganz.group.children.filter((m) => m.castShadow).length === 1, `Schatten der Hülle: ${huelle / 3} von ${g.index.count / 3} Dreiecken davor, ${klein / 3} Kleinteile`);
+  ok(klein > 2000 && huelle === g.index.count - klein && ganz.group.children.filter((m) => m.castShadow).length === 1, `Schatten der Hülle: ${huelle / 3} von ${g.index.count / 3} Dreiecken davor, ${klein / 3} Kleinteile`);
   ok(dreiecke(ganz, huelle).join() === dreiecke(nurHuelle).join() && nurHuelle.matt.geometry.userData.huelle === undefined, 'Schatten der Hülle: Vorn im Index steht nicht genau die Hülle der Bausteine');
   ok(dreiecke(ganz).sort().join() === dreiecke(ungeteilt).sort().join() && ganz.group.userData.tris === ungeteilt.group.userData.tris, 'Schatten der Hülle: Im Bild fehlt ein Dreieck, oder eins steht doppelt da');
   // Karte der Sonne (onBeforeShadow), weite Karte (die Szene mit der Kamera aus farshadow.js), jedes andere Bild
@@ -886,8 +886,11 @@ ok(xxl.posts === xxl.towns && xxl.posts > 400, `Ladesäulen: ${xxl.posts} in ${x
     n++;
   }
   ok(n === PARKS.length && n > 100, 'Ladepark: zu wenig geprüft');
-  // geparkte Autos: die Buchse, in der das Kabel ihrer Säule steckt, sitzt auf ihrer Flanke zur Säule, hinter dem Bug
+  // geparkte Autos: die Buchse, in der das Kabel ihrer Säule steckt, sitzt genau auf dem Blech der Flanke zur Säule, hinter
+  // dem Bug (bis zum 23.12.2026 stand sie 16 mm davor)
   const { parkedPorts } = await import('../src/world/kit/rest.js');
+  const { dieWagen, strahl } = await import('./lib/stehwagen.mjs');
+  const { gesetzt } = await import('./lib/ebenen.mjs');
   const plan0 = parkPlan(city, { kind: 'park', park: 0, s0: S0, s1: S0 + PARK.len, spotS: S0 + PARK.halt - 2 });
   const parked = plan0.items.filter((it) => city.info(it.name).kind === 'car');
   let plugs = 0;
@@ -897,7 +900,9 @@ ok(xxl.posts === xxl.towns && xxl.posts > 400, `Ladesäulen: ${xxl.posts} in ${x
       const z = -(PARK.u - (px + port[0]));
       const car = parked.find((it) => Math.abs(it.z - z) < 1.3 && Math.abs(it.x - x) < 2);
       const ci = car && city.info(car.name);
-      ok(car && near(Math.abs(car.z - z), (ci.w - 0.06) / 2, 0.005) && Math.abs(car.x - x) < (ci.d - 0.12) / 2 - 0.3, `Ladepark: Kabel an Säule ${px} steckt in keinem Auto`);
+      const s = car && Math.sign(z - car.z);
+      const vor = car && strahl(gesetzt(dieWagen(ci), car), [x, car.y + port[1], z + s], [0, 0, -s]) - 1;
+      ok(car && Math.abs(vor) < 0.004 && Math.abs(car.x - x) < (ci.d - 0.12) / 2 - 0.3, `Ladepark: Kabel an Säule ${px} steckt in keinem Auto (${car ? `${(vor * 1000).toFixed(1)} mm vor dem Blech` : 'keins da'})`);
       plugs++;
     }
   }

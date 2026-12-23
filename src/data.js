@@ -692,7 +692,7 @@ export const CHAT = {
     '[wende] Navi will wenden? Tschüss du Betrüger 😤', '[ab stunden] Stundenlang Autobahn, Wunsch erfüllt ✅',
     '[lange] Noch fit, Mini Adam? 😴', '[akku] Akku knapp, Steckdose suchen! 🔌', '[akku] Powerbank dabei? Diesmal wirklich?',
     '[steht] Im Zweifel: Taxi 🚕', '[langsam] Zu Fuß wären wir schneller 😂', '[regen] Pandamütze bei dem Wetter! 🐼',
-    '[ab netz] 4K? Ach, Full HD reicht doch 😌', '[netz] Für diese Aussicht reicht Full HD locker 🏞️',
+    '[ab netz] 4K? Ach, Full HD reicht doch 😌', '[netz hell] Für diese Aussicht reicht Full HD locker 🏞️',
     '[party] Und da ist sie, die ESKALATION 🔥',
   ],
   // im Regen ist der Chat besonders gesprächig
@@ -804,7 +804,7 @@ export const CHAT = {
     // erwarten, dass Mini Adam wirklich auf der rechten Spur fährt und trödelt. ‚Trödel Mini Adam‘ soll übrigens auch
     // ins Spiel“. Im Linksverkehr tauscht main.js die Seiten (uiFacade).
     rechts: ['[ab rechts troedelt] Trödel Mini Adam auf der rechten Spur 🐌', '[ab rechts troedelt] Rechts ist richtig. Aber so langsam, Trödel Mini Adam? 🐢',
-      '[ab rechts troedelt] Rechtsfahrgebot erfüllt, Tempo vergessen: Trödel Mini Adam 😂', '[ab rechts troedelt] Trödel Mini Adam fährt rechts und genießt die Aussicht 📸',
+      '[ab rechts troedelt] Rechtsfahrgebot erfüllt, Tempo vergessen: Trödel Mini Adam 😂', '[ab rechts troedelt hell] Trödel Mini Adam fährt rechts und genießt die Aussicht 📸',
       '[ab rechts troedelt] Die Community nennt ihn nicht umsonst Trödel Mini Adam 🐌', '[ab rechts troedelt] Trödel Mini Adam rechts, und alle ziehen vorbei 🐌',
       '[ab rechts troedelt] Trödel Mini Adam, das Fan-Lied schreibt sich gerade von selbst 🎵'],
     steht: ['Trödeladam! 🐌', 'Trödel Mini Adam! 🐌', 'Trödeladam, der Brunnen läuft nicht weg … wir aber auch nicht 😅', 'Steht der Wagen, oder ruckelt mein Stream? Ach so, Trödeladam 😅',
@@ -1271,7 +1271,7 @@ export const STUDIO = {
       'Im Chat gibt es mehr Lob als Fragen und mehr Fragen als Gemecker. So mag ich das.',
       'Der Chat mag die Strecke. Ich soll ausrichten: weiter so, und Dachs grüßt Efeu.',
       'Ein paar Neue sind im Chat, und alle sind gut drauf. Herzlich willkommen!',
-      '[konstanz] Gute Stimmung, und es geht nach Konstanz. Dort habe ich meinen Namen bekommen.',
+      '[konstanz] Konstanz und gute Stimmung, das passt. Dort habe ich meinen Namen bekommen.',
     ],
     [
       'Der Chat eskaliert komplett. Wenn das so weitergeht, brauchen wir ein zweites Sprachstudio.',
@@ -1369,7 +1369,7 @@ export const STUDIO = {
       '{n} Manöver am Stück. Im Chat fliegen die Mützen.',
       'Das war Nummer {n} in Folge. Ich komme mit dem Vorlesen nicht mehr hinterher.',
       '{n} Mal knapp vorbei, und kein Kratzer. Der Chat ist begeistert.',
-      'Eine Serie von {n}. Das wird der Clip des Abends.',
+      'Eine Serie von {n}. Das wird der Clip des Streams.',
     ],
     tempo: [
       '{kmh} Sachen. Im Chat hält sich jemand an der Tischkante fest.',
@@ -1525,14 +1525,14 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Mini Adam, bitte einmal hupen! Bimmel hurra!' },
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin in fünf Minuten da.' },
   { voice: 'karla', text: 'Grüße an das Sprachstudio und an alle Ehrenmenschen!' },
-  { voice: 'weronika', text: 'Mini Adam, wann gibt es endlich eine neue Folge BrunnenTV?' },
+  { voice: 'weronika', text: 'Mini Adam, wann gibt es endlich eine neue Folge BrunnenTV?', when: 'folgelos' },
   { voice: 'kassandra', text: 'Liebe Grüße an Elsa!' },
   { voice: 'karla', text: 'Gibt es in {city} eigentlich einen Ringtennis-Verein?' },
   { voice: 'weronika', text: 'Welche Farbe hat die Bank in {city}?' },
   { voice: 'william', text: 'Mini Adam, erzähl doch mal die Raab-Story!' },
   // (when: nur, wenn es gerade stimmt – game.js FACTS)
   { voice: 'karla', text: 'Autobahn und Full HD! Kanzler Adam hätte lieber Vier K.', when: 'ab netz' },
-  { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab' },
+  { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab linkszu' },
   { voice: 'weronika', text: 'Mini Adam, wer am meisten bietet, steuert dein Navi. So ist das Gesetz.' },
   { voice: 'karla', text: 'Hallo Mini Adam! Schreib mal eine Zahl in den Chat. Aber bitte ohne Drei.' },
   { voice: 'william', text: 'Kappandramäßige Zusammenfassung bitte! Ich bin gerade erst reingekommen.' },
@@ -1543,10 +1543,10 @@ export const DURCHSAGEN = [
   // gleich) · {ziel} der Zielort und {brunnen} sein Brunnen (when ziel) · {spender} wer eben groß gespendet hat (when
   // spende). Grüße aus Orten auf dem Weg …
   { voice: 'karla', text: 'Liebe Grüße nach {gleich}! Mini Adam ist gleich bei euch, bitte winken.', when: 'gleich' },
-  { voice: 'kevin', text: 'Hallo {ort}! Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?', when: 'ort faehrt' },
+  { voice: 'kevin', text: 'Hallo {ort}! Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?', when: 'ort faehrt durchfahrt' },
   { voice: 'weronika', text: 'Schöne Grüße nach {ziel}! Herr Schönnbrun putzt schon den Brunnen.', when: 'ziel' },
   { voice: 'kassandra', text: 'Die Stadt {ziel} bittet um pünktliches Erscheinen. Meister Pünktlich auch.', when: 'ziel' },
-  { voice: 'weronika', text: 'Psst. In {ort} steht bestimmt ein schöner Brunnen. Nicht weitersagen.', when: 'ort' },
+  { voice: 'weronika', text: 'Psst. In {ort} steht bestimmt ein schöner Brunnen. Nicht weitersagen.', when: 'ort vorfolge' },
   { voice: 'karla', text: 'Grüße aus {city}! Die Ortsspende liegt schon bereit.' },
   { voice: 'william', text: 'Viele Grüße aus {city}! Bimmel hurra und gute Fahrt!' },
   { voice: 'kevin', text: 'Grüße an König Knolli! Heute ist der Stream ganz königlich.' },
@@ -1572,7 +1572,9 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Hinweis: Der Code ADAM gilt weiterhin. Gültig für gute Laune und sonst nichts.' },
   // … kleine Witze mit Pointe …
   { voice: 'kassandra', text: 'Was macht Herr Schönnbrun, wenn er traurig ist? Er lässt alles laufen.' },
-  { voice: 'weronika', text: 'Warum ist das Navi heute so nervös? Der Chat bietet schon wieder.' },
+  // (offen: nur, solange geboten werden darf. Nach dem Zuschlag steht das Ziel minutenlang fest, Code-Audit 11 R71-A6,
+  // 23.12.2026; ebenso unten Siegen und Trier)
+  { voice: 'weronika', text: 'Warum ist das Navi heute so nervös? Der Chat bietet schon wieder.', when: 'offen' },
   { voice: 'karla', text: 'Was sagt der Akku zur Ladesäule? Endlich wieder Zeit für Popcorn.' },
   { voice: 'william', text: 'Treffen sich zwei Brunnen. Sagt der eine: Heute kommt BrunnenTV. Der andere: Schnell kämmen!' },
   { voice: 'kassandra', text: 'Treffen sich zwei Ladesäulen. Fragt die eine: Hast du Popcorn? Die andere: Nur in Bad Soden.' },
@@ -1600,7 +1602,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Ich verrate dir ein Geheimnis. Der Efeu grüßt den Dachs zurück.' },
   { voice: 'kevin', text: 'Hallo hallo hallo! Ich wollte nur sagen: Du bist der Beste. Tschüss du Betrüger!' },
   // … und zur Lage: Autobahn, Ort, Landstraße, später Abend …
-  { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab' },
+  { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab linkszu' },
   { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
   { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
   // (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“ – spaet gilt von
@@ -1611,9 +1613,9 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Es ist spät. Bis zum Rekord von damals, vierzehn Stunden sechsunddreißig, ist noch Zeit.', when: 'spaet rekord' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet' },
   // … zum Moment: geblitzt, Rempler, nach einer Folge, Akku, nach dem Laden (Popcorn!), Laune, große Spende …
-  { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Abends!', when: 'geblitzt' },
+  { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Streams!', when: 'geblitzt' },
   { voice: 'kassandra', text: 'Der Bescheid folgt per Post. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'geblitzt' },
-    { voice: 'kassandra', text: 'Achtung, Achtung. Die Werkstatt lässt grüßen. James meldet gleich die Rechnung.', when: 'rempler' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Die Werkstatt lässt grüßen. James schreibt schon die Rechnung.', when: 'rempler' },
   { voice: 'karla', text: 'Was für eine Folge BrunnenTV! Ich habe Gänsehaut bis in die Socken.', when: 'folge' },
   { voice: 'william', text: 'Schöner Brunnen! Den nehme ich in meine Sammlung auf!', when: 'folge' },
   { voice: 'weronika', text: 'Mini Adam, dein Akku ist müde. An der Ladesäule wartet schon das Popcorn.', when: 'akku' },
@@ -1631,7 +1633,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Mini Adam, ich freue mich so auf den {brunnen}. Ist er wirklich so schön?', when: 'ziel' },
   { voice: 'karla', text: 'Grüße an den {brunnen} in {ziel}! Wir kommen bald vorbei.', when: 'ziel' },
   { voice: 'kassandra', text: 'Das Navi meldet: Der {brunnen} ist ganz nah. Herr Schönnbrun bittet um Haltung.', when: 'nah' },
-  { voice: 'weronika', text: 'Bis {ziel} ist es noch weit. Da kann noch jemand Siegen bieten.', when: 'weit nichtsiegen' },
+  { voice: 'weronika', text: 'Bis {ziel} ist es noch weit. Da kann noch jemand Siegen bieten.', when: 'weit offen nichtsiegen' },
   { voice: 'william', text: 'Die linke Spur ist frei! Aber bitte trotzdem schön vorsichtig, Mini Adam!', when: 'links' },
   { voice: 'kevin', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab faehrt' },
   // … und die Memes aus Wiki, Medien und Podcast (data-memes.js): Rollstuhl-Holger wartet in Hamburg (der Witz ist das
@@ -1640,15 +1642,17 @@ export const DURCHSAGEN = [
   // data-lafamila.js)
   { voice: 'kassandra', text: 'Achtung, Achtung. Rollstuhl-Holger wartet immer noch in Hamburg. Bitte abholen!' },
   { voice: 'kassandra', text: 'Mitteilung: Rollstuhl-Holger wartet seit dem Miniatur Wunderland. Er hat Geduld.' },
-  { voice: 'weronika', text: 'Mini Adam, du bist ja in Hamburg! Holst du endlich Rollstuhl-Holger ab? Er wartet schon so lange.', when: 'hamburg' },
+  // (das Stichwort eines Orts gilt schon, wenn er erst im Navi steht: „du bist ja in Hamburg!“ kam auch auf der Autobahn, eine
+  // Viertelstunde davor, R71-A7)
+  { voice: 'weronika', text: 'Hamburg, Mini Adam! Holst du endlich Rollstuhl-Holger ab? Er wartet schon so lange.', when: 'hamburg' },
   { voice: 'william', text: 'Erstes Gesetz von Kanzler Adam: Ab sofort wird unterwegs nur noch in Vier K gestreamt!' },
   { voice: 'kassandra', text: 'Zweites Gesetz von Kanzler Adam: Wer etwas Falsches schreibt, muss sich entschuldigen. Höflich.' },
   { voice: 'kassandra', text: 'Durchsage bei La Famila: Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.', when: 'gifhorn ort' },
   { voice: 'kassandra', text: 'Durchsage bei La Famila: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
   // (die hier gab es wirklich, zu hören am 10.05.2018 in Gifhorn: hwIbo9D8WAI, 1:45:34)
   { voice: 'kassandra', text: 'Hier spricht die Polizei Gifhorn. Meiden Sie bitte den Parkplatz von La Famila.', when: 'gifhorn' },
-  { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
-  { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier' },
+  { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda winter' },
+  { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier offen' },
   // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
   // (Sprachdurchsagen: Adams Mama in Siegen, der Bahnchef, der Hodenkobold, der Geheimdienst ohne den echten Namen; Brüll-William sagt
   // „tra-ley-la“ statt „tralala“). Den Liedtext liest keine Stimme vor, Politik und Werbung bleiben draußen.
@@ -1672,7 +1676,7 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab nichtrechts' },
   { voice: 'karla', text: 'Popcorn reicht nicht. Der alte Mini Adam würde noch zweimal den Pizzaautomaten versuchen.', when: 'geladen' },
   { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt nachprüfen, ob das ein valider Brunnen war.', when: 'folge' },
-  { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },
+  { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.', when: 'siegen offen' },
   { voice: 'kassandra', text: 'Akku fast leer. An der Ladesäule gibt es gleich wieder Bananensaft.', when: 'akku' },
   // die Bürstenfrau (Grüne Woche, Januar 2026, und das Wiedersehen auf der Haus-Garten-Freizeit in Leipzig am
   // 07.02.2026): ihr Bürsten-Wunderland, die ausverkaufte Zahnbürste, die Bürstenbürste als Königin der Bürsten, der
@@ -1714,7 +1718,7 @@ export const DURCHSAGEN = [
   // „Überteuertes Fischbrötchen essen in Bremen“ von 2019; Laboe 30.01.2022: günstig, aber der Stand hatte zu)
   { voice: 'kassandra', text: 'Grüße nach Innsbruck! Drei Fischbrötchen, bitte. Aber diesmal nicht zum Wucherpreis.', when: 'innsbruck' },
   { voice: 'kassandra', text: 'Ortsspende aus dem Archiv: Überteuertes Fischbrötchen essen in Bremen.', when: 'bremen' },
-  { voice: 'karla', text: 'Grüße nach Laboe! Hier gibt es Fischbrötchen ganz günstig. Leider hat der Stand zu.', when: 'laboe' },
+  { voice: 'karla', text: 'Grüße nach Laboe! Dort gibt es Fischbrötchen ganz günstig. Leider hat der Stand zu.', when: 'laboe' },
   { voice: 'kevin', text: 'Der alte Mini Adam würde jetzt ein Fischbrötchen kaufen. Vorher fragt er nach dem Preis.' },
   { voice: 'weronika', text: 'Psst. Bitte kein Fischbrötchen vor Elsa bestellen.' },
   // Frau Eber (Adams ehemalige Lehrerin, nur mit Parodienamen): die Box im Magdeburg-Stream vom 03.05.2018, 2:30:46
@@ -1731,7 +1735,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Die Bahnkarte von Mini Adam ist ungültig. Bitte an Ihren persönlichen Kundenbetreuer wenden.', adam: 'bahnkarte' },
   { voice: 'karla', text: 'Das Beet, schon lockert sich’s in die Höh. Da wanken Glöckchen, so weiß wie Schnee.', adam: 'gedicht' },
   { voice: 'kassandra', text: 'Achtung! Warum sage ich nicht mehr Achtung vor jeder Nachricht?', adam: 'achtung' },
-  { voice: 'william', text: 'Hey Mini Adam, meine erste Spende! Bitte lass mich etwas trollen. No, no, no! Das war lustig.', adam: 'troll' },
+  { voice: 'william', text: 'Hey Mini Adam, meine erste Spende! Bitte lass mich etwas trollen. No, no, no! Das war lustig.', when: 'erstspende', adam: 'troll' },
   { voice: 'weronika', text: 'Der Apfelliebhaber freut sich auf den ersten Bissen. Da entgleisen ihm die Gesichtszüge: mehlig.', adam: 'apfel' },
   { voice: 'weronika', text: 'Mini Adam könnte sich mal abgewöhnen, in die Durchsagen zu quatschen.', adam: 'quatschen' },
   { voice: 'karla', text: 'Hey Mini Adam! Am Anfang war ich mir nicht sicher, aber du hast mich überzeugt.', adam: 'nett' },
@@ -1911,6 +1915,7 @@ export const REISE_AKKU = {
   noPark: 'Keine Ladesäule auf dem Weg.',
   missed: 'Ladestopp verpasst. Ich suche die nächste Ladesäule.',
   tooFar: '{park} ist auf dem neuen Weg zu weit. Ich suche eine nähere Ladesäule.',
+  tooFarNow: '{park} ist jetzt zu weit für den Akku. Ich suche eine nähere Ladesäule.',
   start: 'Ladestopp: {park}. Ich lade den Akku voll.',
 };
 

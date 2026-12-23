@@ -2,7 +2,7 @@
 // in plan/ORTE.md. Türme haben 0,4- bis 0,5-fache Höhe wie die übrigen Wahrzeichen, die Kirchenschiffe sind kürzer als in echt.
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { PAL as P } from './palette.js';
-import { bauwerk } from './ortsbild-bau.js';
+import { bauwerk, klinker } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
 import { loft, ngon, spire } from './wahrzeichen-formen.js';
 
@@ -82,13 +82,13 @@ function kreuz(b, y, h = 1.5) {
 // Greifswald, Dom St. Nikolai, der „Lange Nikolaus“: Auf dem breiten Unterbau stehen vier runde Ecktürme mit kleinen Hauben, dazwischen
 // steigt das Achteck mit weißen Blenden auf. Darüber die Haube von 1652 mit zwei offenen Laternen und grüner Spitze. Das
 // Hauptdach ist grünlich, die Dächer der Seitenschiffe sind ziegelrot.
-export const domGreifswald = bauwerk(28, 14, 43.4, b => {
+const GREIFSWALD = [0xa8563f, 0x94493a];
+export const domGreifswald = klinker(bauwerk(28, 14, 43.4, b => {
   const { F, G, lod } = b;
-  const stein = 0xa8563f;
+  const [stein, nische] = GREIFSWALD;
   const dunkel = 0x7d3b2d; // glasierte Steine
   const haube = 0x3c4a46;
   const z = -6.6;
-  const nische = 0x94493a;
   basilika(b, { x0: -12.9, x1: 4.6, z, mb: 5.6, mh: 10.8, mf: 15.2, sb: 2.9, sh: 5.8, sf: 7.8, joche: 5, wand: stein, dach: 0x8fae9b, seitendach: P.roof[1] });
   // Ostgiebel: eine Schauwand über alle drei Schiffe mit weißen Blenden, vier Türmchen und einem Dachreiter
   b.at(-12.9, 0, z, -Math.PI / 2, () => {
@@ -154,14 +154,14 @@ export const domGreifswald = bauwerk(28, 14, 43.4, b => {
     F.lathe(0, 38, 0, [[0.95, 0], [0.92, 0.2], [0.55, 0.55], [0.6, 0.9], [0.3, 1.3], [0.12, 2.8], [0.05, 4]], P.patina, kante);
     b.at(0, 42, 0, 0, () => kreuz(b, 0, 1.4));
   });
-});
+}), ...GREIFSWALD);
 
 // Buxtehude, St. Petri: Backsteinbasilika mit fünfseitigem Chor und dem Turm, dessen Schaft und langer graugrüner Helm achteckig
 // sind. Am Fuß des Helms steht ein Kranz aus Spitzgiebeln, dazwischen kleine Spitzen aus Metall, ganz oben über dem Kreuz ein Drache.
-export const petriBuxtehude = bauwerk(24, 13, 43.6, b => {
+const BUXTEHUDE = [0xb9674a, 0xa65a42];
+export const petriBuxtehude = klinker(bauwerk(24, 13, 43.6, b => {
   const { F, G, lod } = b;
-  const stein = 0xb9674a;
-  const nische = 0xa65a42;
+  const [stein, nische] = BUXTEHUDE;
   const dunkel = 0x8f4a35;
   const gruen = 0x4d7265; // Kupfer mit dunkler Patina
   const z = -6;
@@ -220,7 +220,7 @@ export const petriBuxtehude = bauwerk(24, 13, 43.6, b => {
       G.extrude(drache.map(([x, y]) => [x, y + 1.6]), -0.04, 0.04, P.gold);
     });
   });
-});
+}), ...BUXTEHUDE);
 
 // Lampertheim, die Domkirche („Dom des Rieds“, 1863 bis 1868): roter Stein, vorn der hohe Hauptturm. Unter dem langen Schallfenster
 // sitzt die schwarze Uhr, oben läuft eine Brüstung zwischen vier Ecktürmchen, dahinter steht der spitze Helm mit kleinen Giebeln.
@@ -284,7 +284,7 @@ export const domLampertheim = bauwerk(18, 16, 32.4, b => {
     spire(F, achteck(2.75), h0 + 0.1, 30.6, helm, { g: [0.9, 1.1] });
     rundum(b, 4, 1.3, () => {
       F.extrude([[-0.62, 20.2], [0.62, 20.2], [0.62, 21.7], [0, 23.3], [-0.62, 21.7]], -0.9, 0.75, helm);
-      b.at(0, 0, 0.75, 0, () => archWin(b, 0, 20.5, 0.55, 1.6, { pointed: true, frame: hell, pane: P.ink, cross: 0 }));
+      b.at(0, 0, 0.75, 0, () => archWin(b, 0, 20.6, 0.55, 1.5, { pointed: true, frame: hell, pane: P.ink, cross: 0 }));
     });
     b.at(0, 30.6, 0, 0, () => kreuz(b, 0, 1.7));
   });
@@ -297,9 +297,10 @@ function fensterpaar(b, x, y, h, rahmen) {
 
 // Dassow, St. Nikolai: Chor aus Backstein, dahinter das höhere Schiff aus Granitquadern und der Turm. Alle drei tragen steile Giebel
 // aus Backstein, einer hinter dem anderen. Im vorderen stehen drei lange weiße Blenden über dem Spitzbogenfenster.
-export const nikolaiDassow = bauwerk(16, 16, 22, b => {
+const DASSOW = 0xa55f49;
+export const nikolaiDassow = klinker(bauwerk(16, 16, 22, b => {
   const { F, lod } = b;
-  const ziegel = 0xa55f49;
+  const ziegel = DASSOW;
   const dunkel = 0x7f4434;
   const feld = 0x9c8f80;
   const dach = P.roof[0];
@@ -339,7 +340,7 @@ export const nikolaiDassow = bauwerk(16, 16, 22, b => {
     loft(F, [[achteck(0.65), 0], [achteck(0.65), 1.5]], P.darkMetal);
     spire(F, achteck(0.85), 1.5, 3.7, P.darkMetal, { bottom: true });
   });
-});
+}), DASSOW);
 
 // Birx, Martin-Luther-Kirche von 1870: kleine neuromanische Kirche aus Buntsandstein. Drei Paare heller Rundbogenfenster unter dem
 // roten Dach, am Ende der gedrungene Turm mit einem Aufsatz aus Schiefer, sechseckiger Spitze, Knauf, Kreuz und Hahn.

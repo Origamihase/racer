@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as espree from 'espree';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const SRC = join(HIER, '..', 'src');
@@ -98,6 +99,58 @@ const probeAufrufe = aufrufe('g.ui.studio(a); this.ui.studioDurchsage?.(b, c);')
 const probeFassade = fassade('const uiFacade = {\n  studio: (t, d) => ui.studio(t, d),\n};');
 if (!(probeAufrufe.has('studioDurchsage') && probeFassade.has('studio') && !probeFassade.has('studioDurchsage'))) fehler.push('Gegenprobe: die fehlende Methode fiel nicht auf');
 
+// --- der Szenen-Kontext (src/scenes/context.js) --------------------------------------------------------------------------
+// Dasselbe eine Tür weiter: Die Szenen, Kameras und die Prüfschnittstelle lesen aus m, was main.js mit setSceneContext
+// hineinlegt. Fehlt dort ein Name, ist er still undefined. (Gefunden von Codex, 23.12.2026: window.__MA.road war bei ?debug
+// immer undefined; Code-Audit 11 R71-A17)
+
+/** Geht durch einen Syntaxbaum; f(n) === false lässt aus, was darunter liegt. */
+const gehe = (n, f) => {
+  if (!n || typeof n.type !== 'string' || f(n) === false) return;
+  for (const k in n) for (const c of Array.isArray(n[k]) ? n[k] : [n[k]]) if (c && typeof c.type === 'string') gehe(c, f);
+};
+const baum = (text) => espree.parse(text, { ecmaVersion: 'latest', sourceType: 'module', loc: true });
+
+/** Namen, die ein Modul aus m liest (m.name und const { name } = m) → Zeile. Ein eigenes m einer Funktion zählt nicht. */
+export const ausKontext = (text) => {
+  const out = new Map();
+  const ast = baum(text);
+  if (!ast.body.some((n) => n.type === 'ImportDeclaration' && /\bcontext\.js$/.test(n.source.value) && n.specifiers.some((s) => s.local.name === 'm'))) return out;
+  const merke = (key) => !out.has(key.name) && out.set(key.name, key.loc.start.line);
+  gehe(ast, (n) => {
+    if (n.params && n.params.some((p) => p.type === 'Identifier' && p.name === 'm')) return false;
+    if (n.type === 'MemberExpression' && !n.computed && n.object.type === 'Identifier' && n.object.name === 'm') merke(n.property);
+    if (n.type === 'VariableDeclarator' && n.init && n.init.type === 'Identifier' && n.init.name === 'm' && n.id.type === 'ObjectPattern') for (const p of n.id.properties) if (p.key) merke(p.key);
+    return true;
+  });
+  return out;
+};
+
+/** Namen, die main.js in den Kontext legt. */
+export const imKontext = (text) => {
+  const out = new Set();
+  gehe(baum(text), (n) => {
+    if (n.type === 'CallExpression' && n.callee.name === 'setSceneContext') for (const p of n.arguments[0].properties) if (p.key) out.add(p.key.name);
+  });
+  return out;
+};
+
+const kontext = imKontext(readFileSync(join(SRC, 'main.js'), 'utf8'));
+let gelesen = 0;
+for (const f of dateien(SRC)) {
+  for (const [name, zeile] of ausKontext(readFileSync(f, 'utf8'))) {
+    gelesen++;
+    if (!kontext.has(name)) fehler.push(`${f.slice(SRC.length + 1)}:${zeile} liest m.${name}, setSceneContext in src/main.js gibt es nicht hinein`);
+  }
+}
+if (gelesen < 200) fehler.push(`nur ${gelesen} Namen aus dem Szenen-Kontext gefunden – sucht das Muster noch richtig?`);
+// (Gegenprobe: ein fehlender Name fällt auf, das m einer Pfeilfunktion nicht)
+{
+  const gibt = imKontext('setSceneContext({ game, get state() { return state; } });');
+  const liest = [...ausKontext("import { m } from '../scenes/context.js';\nconst { game, road } = m;\nif (m.state) list.map((m) => m.text);").keys()];
+  if (liest.filter((k) => !gibt.has(k)).join() !== 'road') fehler.push(`Gegenprobe: aus dem Kontext fehlen „${liest.filter((k) => !gibt.has(k)).join()}“ statt „road“`);
+}
+
 for (const f of fehler) console.log(`FEHLER: ${f}`);
 if (fehler.length) process.exit(1);
-console.log(`uifassade-test: ${gerufen.size} UI-Methoden aus src/game, alle in der Fassade`);
+console.log(`uifassade-test: ${gerufen.size} UI-Methoden aus src/game, alle in der Fassade; ${gelesen} Namen aus dem Szenen-Kontext, alle darin`);

@@ -42,6 +42,9 @@ export const FIVE_JOBS_TEXT = {
   missbilligung: '📝 Schriftliche Missbilligung: Rempler bei Five Jobs',
   geschafft: 'Danke schön an alle, die Kanalpunkte auf mich gesetzt haben!',
   jaGewinnt: '🎲 Kanalpunkte-Wette entschieden: Ja gewinnt!',
+  // … und der Chat zu denen, die auf „Nein“ gesetzt hatten (lbItN-BYlKE 24:25). Code-Audit 11 R71-A9, 23.12.2026: Die
+  // Zeile stand in CHAT.clean und kam nach jeder zweiten Minute ohne Rempler, auch mitten in der Wette
+  pech: 'Wer Kanalpunkte gegen Mini Adam gesetzt hat: Pech gehabt 😎',
   // was das Sprachstudio nach dem Ausruf vorliest (StreamPart fiveVorlesen): worum es geht, Job für Job (jobSatz), was es
   // dafür gibt; weiter: nach einer längeren Unterbrechung
   kopf: 'Hier kommen die fünf Jobs für diesen Stream.',

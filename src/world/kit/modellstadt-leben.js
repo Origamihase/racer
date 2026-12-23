@@ -14,6 +14,7 @@ import { schildSchrift } from './modellstadt-bauten.js';
 import { SEE } from './modellstadt-szenen.js';
 import { FARM_LEBEN } from './modellstadt-serverfarm.js';
 import { schriftMaterial, schriftAspekt, schriftUV } from './modellstadt-schrift.js';
+import { EICHHORN, tierNetz } from './tiere.js';
 
 const WAGEN = [
   { name: 'msZugKopf', l: 12 }, { name: 'msZugWagen', l: 12 }, { name: 'msZugWagen', l: 12 },
@@ -345,17 +346,19 @@ function serverfarm(core, it, { geo }, padBounds) {
   g.name = 'Server-Farm';
   g.position.set(it.x, it.y, it.z);
   g.rotation.y = it.ry;
-  const teil = (name, ort = [0, 0, 0]) => {
-    const m = compose(core, [{ g: geo(name) }], { shadows: false });
+  const setze = (m, name, ort) => {
     padBounds(m);
     m.name = name;
     m.position.set(...ort);
     g.add(m);
     return m;
   };
+  const teil = (name, ort = [0, 0, 0]) => setze(compose(core, [{ g: geo(name) }], { shadows: false }), name, ort);
   const luefter = teil('msSfLuefter', FARM_LEBEN.luefter);
   const loeffel = teil('msSfLoeffel', FARM_LEBEN.topf);
-  const tier = teil('msSfHoernchen', FARM_LEBEN.hoernchen);
+  // aus dem Stoff der Menschen (pluesch.js), mit eigenem Schatten auf der Trommel, aber nicht in der weiten Karte
+  const tier = setze(tierNetz(core, [{ name: 'eichhorn', farben: EICHHORN }]), 'msSfHoernchen', FARM_LEBEN.hoernchen);
+  tier.layers.disable(FAR_LAYER);
   const lichter = FARM_LEBEN.takte.map((_, i) => teil('msSfLicht' + i, FARM_LEBEN.lichter));
   g.userData.update = (t, carU) => {
     const weg = carU === undefined ? 40 : -it.z - carU;

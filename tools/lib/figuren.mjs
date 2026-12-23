@@ -78,7 +78,7 @@ export function flaechenVon(figur, lod) {
       const [a, b] = [1, 2].map((k) => p[k].map((v, j) => v - p[0][j]));
       const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
       const l = Math.hypot(...n);
-      if (l > 1e-12) out.push({ p, n: n.map((v) => v / l), c: new Array(9).fill(0.5), g: 0, fach: t.f[t.i[e]], gelenk: gelenk[t.i[e]] });
+      if (l > 1e-12) out.push({ p, n: n.map((v) => v / l), c: new Array(9).fill(0.5), g: 0, fach: t.f[t.i[e]], ecken: [0, 1, 2].map((k) => [t.f[t.i[e + k]], t.k[t.i[e + k]]]), gelenk: gelenk[t.i[e]] });
     }
   }
   return out;

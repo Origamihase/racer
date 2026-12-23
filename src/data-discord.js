@@ -1,13 +1,19 @@
 // Die Discord-Fans (der Eigentümer, 19.12.2026: „Bau diese User in den Chat ein“). Echte Leute aus dem
-// SkylineTV-Discord, Kanal #gaming: Am 16.12.2026 bat der Eigentümer dort um Feedback zum Spiel; diese elf gaben dem
-// Beitrag ein Herz, und diese fünf antworteten (17. und 19.12.2026, Bildschirmfotos des Eigentümers in diesem Projekt).
+// SkylineTV-Discord, Kanal #gaming. Am 16.12.2026 bat der Eigentümer dort um Feedback zum Spiel. Die ersten
+// Bildschirmfotos zeigen elf Herzen und fünf Antworten, die neuen ein weiteres Herz und zwei Daumen hoch.
 // Bewusste Ausnahme von „keine echten Zuschauernamen“: Sie stehen mit ihrem Anzeigenamen aus dem Discord im Chat und
-// sagen nur, was sie wirklich geschrieben haben – ihre Antwort, wörtlich, oder ihr Herz. Nichts Erfundenes, nichts
-// Peinliches. Wo es zur Lage passt, sagen sie es (game/discordfans.js).
+// senden nur ihre Antwort oder ihre Reaktion, wenn es zur Lage passt (game/discordfans.js).
 
 /** Die ein Herz gegeben haben (Reaktionen auf den Beitrag): Im Chat schicken sie ihr Herz. */
 export const DISCORD_HERZEN = ['Selinach1999_', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'AmyTess', 'The__Micha__', 'CoiNiki',
   'Vivi81', 'Sven', 'kaffee_mit_milc'];
+
+// Weitere Reaktionen auf den Bildschirmfotos vom 23.12.2026. Nur Chat und VIP, keine Abos und Spenden.
+export const DISCORD_VIPS = [
+  { name: 'Sash', reaktion: '❤' },
+  { name: 'OrigamiHase', reaktion: '👍' },
+  { name: 'Mainz', reaktion: '👍' },
+];
 
 /**
  * Die geantwortet haben, mit ihrer Antwort und wann sie passt:

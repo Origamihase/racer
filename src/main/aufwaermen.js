@@ -6,12 +6,16 @@ import { W } from '../curve.js';
 import { ohneWurf } from '../util.js';
 import { fernMuster } from '../models/fernform.js';
 import { polizeiMuster } from '../models/vehicles.js';
+import { standMuster } from '../world/kit/standwagen.js';
 import { buildSchranke } from '../world/xxl/schranke.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { baueSpiegelungen, postScene } from './bild.js';
 import { rearMuster } from '../cockpit/rearcam.js';
 import { warmLiveCanvases } from '../cockpit/livecanvas.js';
 import { nebelMuster } from '../scenes/spezial-fx.js';
+import { stoffMuster } from '../world/kit/leben.js';
+import { cityKit } from '../world/xxl/towns.js';
+import { rehMuster } from '../world/xxl/forest.js';
 import { m } from '../scenes/context.js';
 
 export function warmPrograms() {
@@ -64,6 +68,10 @@ export function warmPrograms() {
   fern.frustumCulled = false;
   fern.position.set(0, -50, 0);
   warmGroup.add(fern);
+  // die stehenden Wagen der Orte
+  const steht = ohneWurf(standMuster);
+  steht.position.set(0, -50, 0);
+  warmGroup.add(steht);
   // die Aufschrift des Streifenwagens (Audit 11 R65-A6): durchscheinend und nur von vorn, so gibt es sonst nichts
   const streife = ohneWurf(polizeiMuster);
   streife.frustumCulled = false;
@@ -74,6 +82,14 @@ export function warmPrograms() {
   nebel.frustumCulled = false;
   nebel.position.set(0, -50, 0);
   warmGroup.add(nebel);
+  // der Stoff der Menschen in den Orten (kit/pluesch.js): Am Ladepark des Titels steht keiner von ihnen
+  const stoff = stoffMuster(cityKit().core);
+  warmGroup.add(stoff);
+  // und der Rehe am Waldrand (xxl/forest.js), dieselbe Art Stoff als Instanz
+  const reh = ohneWurf(() => rehMuster(stoff.geometry));
+  reh.frustumCulled = false;
+  reh.position.set(0, -50, 0);
+  warmGroup.add(reh);
   // der Regenbogen einer Folge BrunnenTV (Audit 9, Befund LF3, 16.12.2026): Jede Folge baut ihn mit eigenem Material
   // und gibt es an ihrem Ende frei, three.js mit ihm sein Programm – es entstand in jeder Folge mit Regenbogen neu,
   // mitten in der Kamerafahrt. Das Material dieses Musters bleibt (wie das ausgestanzte der Schattenwerfer): So behält
@@ -139,8 +155,11 @@ export function warmPrograms() {
   for (const o of unculled) o.frustumCulled = true;
   scene.remove(warmGroup);
   fern.geometry.dispose();
+  steht.geometry.dispose();
   streife.geometry.dispose();
   bogen.geometry.dispose();
+  stoff.geometry.dispose();
+  reh.dispose();
   schatten.dispose();
   scenery.warmDone(warmScenery);
   pickups.warmDone(warmPickup);

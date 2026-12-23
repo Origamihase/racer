@@ -324,7 +324,7 @@ function rolandFigure(b, x, y, z, h, col, shield) {
   });
 }
 
-landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus und Roland', strahler: 0 }, (b) => {
+landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus und Roland', strahler: 0, backstein: [BRE.brick] }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const C = BRE;

@@ -15,7 +15,7 @@ import { installDom } from './lib/fakedom.mjs';
 import { rechner, GLSL } from './lib/glsl.mjs';
 
 installDom();
-const { W, weich, sunUniforms, formWert, weichheit, LACK, FIGUR, STANDBILD, NADEL, RINDE } = await import('../src/curve.js');
+const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE } = await import('../src/curve.js');
 const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { createStreetKit } = await import('../src/world/kit/street.js');
 const { createTownKit } = await import('../src/world/kit/town.js');
@@ -82,7 +82,7 @@ const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, karte = [0.5, 0.5, 0.5, 0
   const orte = [];
   const steht = grad !== FIGUR; // (Menschen und Tiere haben keinen Ort, curve.js WEICH_BEGIN)
   const farbe = muster({
-    vCw: [grad === LACK ? -1 : weichheit(formWert(3, grad)), 3, 1, 0],
+    vCw: [weichheit(formWert(3, grad)), 3, 1, 0],
     cwSteine: (f) => f, // (Ziegel und Backsteine: steine-test)
     vCwOrt: steht ? ort : [0, 0, 0],
     dFdx: () => a.map((v) => (steht ? v * 1e-3 : 0)),
@@ -116,7 +116,7 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
   const holz = { ton: RINDE_FARBE };
   const gruen = { ton: [0.16, 0.27, 0.21] }; // Patina, ein grüner Pullover
   for (const [was, grad, o, soll] of [['Laub', true, {}, '2'], ['Nadelbaum', NADEL, {}, '3'], ['Stamm', RINDE, holz, '1'], ['Wand', false, holz, '1'],
-    ['Standbild aus Bronze', STANDBILD, gruen, '1'], ['Mensch in Grün', FIGUR, gruen, ''], ['grüner Lack', LACK, gruen, '']]) {
+    ['Standbild aus Bronze', STANDBILD, gruen, '1'], ['Mensch in Grün', FIGUR, gruen, '']]) {
     const ist = kanaele(grad, o);
     ok(ist === soll, `${was}: Man sieht darauf die Kanäle „${ist}“ der Karte statt „${soll}“ (1 Korn, 2 Blätter, 3 Zweige)`);
   }

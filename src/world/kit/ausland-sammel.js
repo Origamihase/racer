@@ -4,6 +4,7 @@
 // von landmarks.js (T) und die Helfer der Teile davor herein.
 import { mix, textPanel, fitFont } from './citycore.js';
 import { bewalde, gelaende, linien, rausch } from './berge.js';
+import { ELEFANT, GIRAFFE, tierNetz } from './tiere.js';
 import { ss, around } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer). */
@@ -427,7 +428,7 @@ export function registerAuslandSammel(T) {
     return { w: 34, d: 22, h: 9 };
   });
 
-  const ZOO = { wood: 0xb98a5a, woodDark: 0x8a6448, green: 0x6faa56, giraffe: 0xf2c25a, spot: 0xb8763a, elephant: 0xa9b1bb, elephantDark: 0x8e97a2, white: 0xf6f2e8, red: 0xd2453a, pane: 0x56677a, path: 0xe2d4b4, eye: 0x4a3a30, pennant: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a, 0xf08a3a] };
+  const ZOO = { wood: 0xb98a5a, woodDark: 0x8a6448, green: 0x6faa56, white: 0xf6f2e8, red: 0xd2453a, pane: 0x56677a, path: 0xe2d4b4, pennant: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a, 0xf08a3a] };
   landmark('zooEingang', {
     places: [], slot: 'square', title: 'Zoo-Eingang',
     extras: (kit) => {
@@ -444,7 +445,8 @@ export function registerAuslandSammel(T) {
         ctx.fillText('Tierpark', cw / 2, ch * 0.55);
       });
       m.position.set(0, 7.9, -2.66);
-      return [m];
+      // die Giraffe schaut über den Zaun, der Elefant steht hinter dem Tor (tiere.js), ein Netz aus Plüsch
+      return [m, tierNetz(kit.core, [{ name: 'giraffe', x: 9.5, y: 0.1, z: -8.5, ry: -0.55, farben: GIRAFFE }, { name: 'elefant', x: 0.8, y: 0.1, z: -10.2, ry: 0.4, farben: ELEFANT }])];
     },
   }, (b) => {
     const { F, G } = b;
@@ -470,26 +472,6 @@ export function registerAuslandSammel(T) {
     F.box(-11, 0.1, -9, 5, 3, 4, C.white, { g: [0.88, 1.04], skip: 'b' });
     F.box(-11, 3.1, -9, 5.6, 0.4, 4.6, C.red);
     b.at(-11, 0, -7, 0, () => G.rect(0, 1.2, 0.03, 3, 1.1, C.pane));
-    // Giraffe schaut über den Zaun, Elefant als großes Plüschtier hinter dem Tor
-    const gx = 9;
-    const gz = -8;
-    F.ball(gx, 3.0, gz, 1.0, C.giraffe, { ws: 10, hs: 6, sx: 1.4 });
-    for (const [lx, lz] of [[0.8, 0.4], [0.8, -0.4], [-0.8, 0.4], [-0.8, -0.4]]) F.rod([gx + lx, 2.6, gz + lz], [gx + lx, 0.1, gz + lz], 0.13, C.giraffe, { seg: 5 });
-    F.rod([gx + 0.8, 3.4, gz], [gx + 1.8, 7.2, gz + 0.6], 0.3, C.giraffe, { seg: 6, r1: 0.22 });
-    F.ball(gx + 1.95, 7.5, gz + 0.7, 0.45, C.giraffe, { ws: 8, hs: 5, sx: 1.4 });
-    if (near) {
-      for (const s of [-1, 1]) F.cyl(gx + 1.85, 7.85, gz + 0.7 + s * 0.2, 0.06, 0.05, 0.35, C.spot, { seg: 4 });
-      for (let i = 0; i < 8; i++) F.ball(gx + Math.sin(i * 2.1) * 1.1, 3.0 + Math.cos(i * 1.7) * 0.5, gz + Math.cos(i * 2.1) * 0.62, 0.22, C.spot, { ws: 5, hs: 3, sy: 0.4 });
-      F.ball(gx + 2.35, 7.45, gz + 0.75, 0.08, C.eye, { ws: 4, hs: 2 });
-    }
-    const ex = 2;
-    const ez = -10;
-    F.ball(ex, 2.0, ez, 1.6, C.elephant, { ws: 10, hs: 7, sx: 1.25, g: [0.85, 1.05] });
-    for (const [lx, lz] of [[1.0, 0.7], [1.0, -0.7], [-1.0, 0.7], [-1.0, -0.7]]) F.cyl(ex + lx, 0.1, ez + lz, 0.42, 0.42, 1.2, C.elephant, { seg: 8 });
-    F.ball(ex + 2.0, 2.6, ez, 1.0, C.elephant, { ws: 10, hs: 6 });
-    for (const s of [-1, 1]) F.ball(ex + 1.8, 2.7, ez + s * 0.95, 0.75, C.elephantDark, { ws: 8, hs: 5, sx: 0.35 });
-    F.rod([ex + 2.8, 2.4, ez], [ex + 3.2, 1.0, ez], 0.28, C.elephant, { seg: 6, r1: 0.18 });
-    if (near) for (const s of [-1, 1]) F.ball(ex + 2.75, 2.95, ez + s * 0.38, 0.1, C.eye, { ws: 4, hs: 2 });
     return { w: 32, d: 14, h: 10 };
   });
 }

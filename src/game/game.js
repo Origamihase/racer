@@ -460,6 +460,8 @@ export class Game {
     // (mit der Folge auch ihre Musik, audio.js MUSIK: Neustart mitten im Wasserspiel – Audit 9, Befund ZS4, 16.12.2026)
     this.audio.stopMusik?.();
     this.wayDone = new WeakSet();
+    // Orte (places[].key), aus denen in diesem Stream schon eine Folge kam (FACTS vorfolge)
+    this.folgenOrte = new Set();
     this.wayHint = false;
     this.wayNoteT = 0;
     // Akku: Ladestopp, Verbrauch, Warnungen, Akku-Karte, Hinweis an der Ladesäule, Zuckerschub (akku.js reset)
