@@ -7,7 +7,9 @@
 //     zu ihrem Rand (danach färbt sie der Shader).
 //  2. Der Shader, in Node gerechnet: überall eine Farbe, am Rand hell, in der Mitte tief, in der Ferne ruhig (sonst flimmert
 //     es), im Hafen kein Lichtnetz, ohne Strahlen ruhiger, Regen und Fensterlicht nur bei Regen und in der Nacht, neben
-//     einem Ring um einen Strahl keine Deckkraft (sonst schwarze Punkte).
+//     einem Ring um einen Strahl keine Deckkraft (sonst schwarze Punkte). Die Strahlen haben laufende Fäden, ein
+//     senkrechter zerfällt oben (vorher endete er wie abgesägt), und die Tropfen sind rund (vorher Rauten). Wo ein Strahl
+//     auftrifft, schäumt es (vorher hörte er am Wasser wie abgeschnitten auf).
 //  3. Jeder Eingriff in den Shader von three.js sitzt.
 import { bildpunkt } from './lib/glsl.mjs';
 
@@ -156,6 +158,90 @@ function randImWasser(rand, y, alle) {
   });
 }
 
+/**
+ * Ein Dreieck eines Strahls, dessen Ecken nicht sagen, wie weit das Wasser schon ist (aFlow.w = Anteil des Wegs, uv.y = Meter
+ * ab der Düse), sonst null. Nach der Zeit statt nach dem Weg gezählt lägen die letzten 40 % auf den obersten Zentimetern, und
+ * nach der Zeit geteilt drängten sich dort die Ringe eines senkrechten Strahls.
+ */
+function strahlFalsch(g) {
+  const a = g?.water?.attributes;
+  if (!a) return null;
+  let ganz = 0;
+  const stuecke = new Map(); // Länge eines senkrechten Strahls → Anteile zwischen seinen Ringen
+  for (let i = 0; i < a.aKind.count; i += 3) {
+    if (a.aKind.array[i] !== 1 || a.aFlow.array[i * 4 + 1] === 0) continue; // (ohne Pulsieren: ein Band)
+    strahlen++;
+    const e = [0, 1, 2].map((k) => [a.aFlow.array[(i + k) * 4 + 3], a.uv.array[(i + k) * 2 + 1]]);
+    const [w, m] = e.reduce((v, q) => (Math.abs(q[0]) > Math.abs(v[0]) ? q : v));
+    if (!(Math.abs(w) > 0 && Math.abs(w) < 1.0001) || e.some(([w2, m2]) => Math.abs(w2 - (w * m2) / m) > 0.002)) return `Anteil ${e.map((q) => q[0].toFixed(2)).join(', ')} nach ${e.map((q) => q[1].toFixed(2)).join(', ')} m`;
+    ganz = Math.max(ganz, Math.abs(w));
+    if (w <= 0) continue;
+    const wer = (m / w).toFixed(3);
+    stuecke.set(wer, [...(stuecke.get(wer) ?? []), w - Math.min(...e.map((q) => q[0]))]);
+  }
+  if ([...stuecke.values()].some((l) => Math.max(...l) > 2 * Math.min(...l))) return 'die Ringe eines senkrechten Strahls liegen nicht gleich weit auseinander';
+  return ganz && ganz < 0.999 ? `nur bis ${ganz.toFixed(2)}` : null;
+}
+
+/**
+ * Wo ein Strahl auftrifft (aFlow.w = −1), steht Gischt: um die Mitte seines letzten Rings und so breit, dass sie ihn verdeckt.
+ * Sie kommt nach allem anderen Wasser, denn ihr weicher Rand schreibt in die Tiefe. Ergebnis: was daran falsch ist, sonst null.
+ */
+function gischtFalsch(g) {
+  const a = g?.water?.attributes;
+  if (!a) return null;
+  const [P, F, K, U] = [a.position.array, a.aFlow.array, a.aKind.array, a.uv.array];
+  const ort = (v) => [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]];
+  const schaum = new Map(); // Mitte → halbe Breite des Achtflachs
+  for (let i = 0; i < K.length; i += 3) {
+    if (K[i] !== 4) {
+      if (schaum.size) return 'nach der Gischt kommt noch Wasser';
+      continue;
+    }
+    const v = [i, i + 1, i + 2];
+    const [spitze, ...unten] = v.sort((p, q) => U[q * 2 + 1] - U[p * 2 + 1]).map(ort);
+    if (U[v[0] * 2 + 1] !== 1 || U[v[1] * 2 + 1] || U[v[2] * 2 + 1]) return 'die Gischt weiß nicht, wie hoch sie über dem Wasser steht';
+    schaum.set([spitze[0], unten[0][1], spitze[2]].map((x) => x.toFixed(3)).join(), Math.hypot(unten[0][0] - spitze[0], unten[0][2] - spitze[2]));
+  }
+  const mitten = [...schaum].map(([m, s]) => [m.split(',').map(Number), s]);
+  for (let v = 0; v < K.length; v++) {
+    if (K[v] !== 1 || F[v * 4 + 1] === 0 || F[v * 4 + 3] > -0.9999) continue;
+    const e = ort(v);
+    // (dicht ist die Gischt bis zu einem Drittel ihrer halben Breite, der letzte Ring steht quer zum Strahl, also schräg)
+    if (!mitten.some(([m, s]) => Math.hypot(e[0] - m[0], e[2] - m[2]) < 0.33 * s && Math.abs(e[1] - m[1]) < 0.33 * s)) return `ein Strahl endet bei ${e.map((x) => x.toFixed(2)).join(', ')} m ohne Gischt`;
+    landungen++;
+  }
+  return null;
+}
+
+/**
+ * Ein Tropfen, der durch die Düse seines Strahls fällt: Sie steht unter dessen erstem Ring (aFlow.w = 0), und dort blitzte er
+ * durch den Stein. Ergebnis: wo, sonst null.
+ */
+function tropfenFalsch(g) {
+  const a = g?.water?.attributes;
+  if (!a) return null;
+  const [P, F, K, U] = [a.position.array, a.aFlow.array, a.aKind.array, a.uv.array];
+  const ringe = [];
+  for (let i = 0; i < K.length; i += 3) {
+    if (K[i] !== 1 || F[i * 4 + 1] === 0 || Math.max(F[i * 4 + 3], F[i * 4 + 7], F[i * 4 + 11]) <= 0) continue;
+    for (const v of [i, i + 1, i + 2]) if (F[v * 4 + 3] === 0) ringe.push([P[v * 3], P[v * 3 + 1], P[v * 3 + 2]]);
+  }
+  for (let i = 0; i < K.length; i += 24) {
+    while (i < K.length && K[i] !== 2) i += 3;
+    if (i >= K.length) break;
+    // (ein Achtflach: Die Mitte seiner 24 Ecken ist die Stelle, an der er losfliegt)
+    const m = [0, 1, 2].map((k) => { let x = 0; for (let v = i; v < i + 24; v++) x += P[v * 3 + k]; return x / 24; });
+    const [vx, vy, vz] = [F[i * 4], F[i * 4 + 1], F[i * 4 + 2]];
+    const ring = ringe.find((r) => r[1] < m[1] && Math.hypot(r[0] - m[0], r[2] - m[2]) < 0.15);
+    if (!ring) continue;
+    const t = (vy + Math.sqrt(vy * vy + 19.62 * (m[1] - ring[1]))) / 9.81; // (dann ist er wieder an der Düse)
+    if (U[i * 2] > t + 0.02 && Math.hypot(vx, vz) * t < 1.5 * Math.hypot(ring[0] - m[0], ring[2] - m[2])) return `${(Math.hypot(vx, vz) * t).toFixed(2)} m neben der Mitte einer Düse`;
+    tropfen++;
+  }
+  return null;
+}
+
 const kit = createCityKit(W);
 const teile = new Map();
 for (const k of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal', 'modellstadt']) for (const n of kit[k].list()) teile.set(`${k} ${n}`, kit[k].geo(n));
@@ -163,9 +249,18 @@ for (const p of places) {
   const group = kit.fountains.forPlace(passOf(p), p.key, 0);
   teile.set(`Hauptbrunnen ${p.key}`, kit.fountains.geo(group.userData.info.def ?? passOf(p).kind));
 }
-const [versteckt, kopf, daneben, quer] = [[], [], [], []];
+const [versteckt, kopf, daneben, quer, abgesaegt, kahl, durch] = [[], [], [], [], [], [], []];
 let anzahl = 0;
+let strahlen = 0;
+let landungen = 0;
+let tropfen = 0;
 for (const [wo, g] of teile) {
+  const falsch = strahlFalsch(g);
+  if (falsch) abgesaegt.push(`${wo} (${falsch})`);
+  const ohne = gischtFalsch(g);
+  if (ohne) kahl.push(`${wo} (${ohne})`);
+  const stein = tropfenFalsch(g);
+  if (stein) durch.push(`${wo} (${stein})`);
   const alle = flaechen(g);
   anzahl += alle.length;
   for (const fl of alle) {
@@ -183,6 +278,9 @@ ok(!versteckt.length, `Wasser liegt unsichtbar im Stein, ${liste(versteckt, 12)}
 ok(!kopf.length, `Wasser schaut nach unten, ${liste(kopf)}`);
 ok(!daneben.length, `Der Abstand zum Rand stimmt nicht, ${liste(daneben, 12)}`);
 ok(!quer.length, `Ein Beckenrand läuft quer übers Wasser, ${liste(quer, 12)}`);
+ok(strahlen > 20000 && !abgesaegt.length, `Ein Strahl weiß nicht, wie weit sein Wasser ist (${strahlen} Dreiecke), ${liste(abgesaegt)}`);
+ok(landungen > 5000 && !kahl.length, `Wo ein Strahl auftrifft, fehlt die Gischt (${landungen} Ecken an Strahlenden), ${liste(kahl)}`);
+ok(tropfen > 1000 && !durch.length, `Tropfen fallen durch die Düse (${tropfen} an senkrechten Strahlen), ${liste(durch)}`);
 
 // --- 2. Der Shader ------------------------------------------------------------------------------------------------------
 const BLAU = [0.36, 0.62, 0.78];
@@ -279,6 +377,61 @@ ok(steil(feld(20, 1.8), 0) < 0.6 * steil(feld(20, 1.8), 1), 'Ohne Strahlen liegt
   ok([-40, -3, -1, 1, 1.05, 3, 40].every((quer) => [...lebt, 1].every((l) => deck(quer, l) === 0)), 'Neben einem Ring um einen Strahl hat das Wasser eine Deckkraft: Aus der Ferne stehen dort schwarze oder helle Punkte');
 }
 
+// Strahlen. strahl(x, y) = [wie weiß, Deckkraft] rundum bei x (0 … 1), y Meter ab der Düse; weg > 0: ein senkrechter
+{
+  const strahl = (x, y, { t = 0, px = 0.004, weg = 0.1, vorn = 1, puls = 0.01, tempo = 1.5 } = {}) => G.ckStrahl([x, y], t, px, [tempo, puls, 0.7, weg], vorn);
+  const stellen = Array.from({ length: 900 }, (_, i) => [(i * 0.618) % 1, (i * 0.0131) % 5]);
+  const [weiss, deckt] = [0, 1].map((k) => (o) => stellen.map(([x, y]) => strahl(x, y, o)[k]));
+  const alle = [-1.2, -1, -0.5, 0, 0.5, 1, 1.2].flatMap((weg) => [1e-5, 0.05, 40].flatMap((px) => [0, 0.2, 1].flatMap((vorn) => [0, 86400].flatMap((t) => stellen.slice(0, 200).flatMap(([x, y]) => strahl(x, y, { t, px, weg, vorn }))))));
+  ok(alle.every((v) => Number.isFinite(v) && v >= 0 && v <= 1), 'Ein Strahl hat nicht überall eine brauchbare Farbe und Deckkraft');
+  const [nah, fern, spaeter] = [{}, { px: 0.1 }, { t: 0.2 }].map(weiss);
+  ok(streut(nah) > 0.2 && streut(fern) < 1e-6, `Strahl: nah keine Fäden oder in der Ferne kein ruhiges Bild (${streut(nah).toFixed(2)}, ${streut(fern).toFixed(2)})`);
+  ok(stellen.every(([, y]) => Math.abs(strahl(0, y)[0] - strahl(1, y)[0]) < 1e-6), 'Am Strahl läuft eine Naht entlang');
+  ok(stellen.every(([x, y]) => Math.abs(strahl(x, y + 0.3, { t: 0.2 })[0] - strahl(x, y)[0]) < 1e-6) && mittel(spaeter.map((v, i) => Math.abs(v - nah[i]))) > 0.1, 'Die Fäden laufen nicht mit dem Wasser');
+  // (nah und fern: Aus der Ferne trägt ihn nur noch das Mittel der Fäden)
+  for (const px of [0.004, 0.1]) {
+    const [duese, mitte, oben, ende, bogen] = [0.1, 0.6, 0.85, 1, -1].map((weg) => mittel(deckt({ px, weg })));
+    ok(duese > 0.6 && mitte < duese && oben < 0.5 * duese && ende === 0, `Ein senkrechter Strahl zerfällt oben nicht (Deckkraft ${[duese, mitte, oben, ende].map((v) => v.toFixed(2)).join(', ')})`);
+    ok(bogen > 0.25 && bogen < duese, `Ein Bogen kommt nicht im Becken an oder reißt nicht auf (Deckkraft ${bogen.toFixed(2)})`);
+    ok(Math.max(...deckt({ px, vorn: 0 })) === 0 && mittel(deckt({ px, vorn: 0.3 })) < 0.8 * duese, 'Der Umriss eines Strahls ist nicht weich');
+  }
+  ok([-0.02, -0.3, -0.6].every((weg) => Math.min(...deckt({ weg })) > 0.5), 'Ein Bogen reißt schon in der Luft auf: In seiner Mitte fehlt ein Stück');
+  // Umriss eines Rohrs, das quer zum Blick läuft, schräg, und fast genau aufs Auge zu (dort war es beim Bau unsichtbar). Zwei
+  // Schritte auf dem Bildschirm geben die Ableitungen, w = Winkel um seine Achse, 0 = zum Auge hin
+  for (const schraeg of [0, 0.6, 1.2, 1.45]) {
+    const [s, c] = [Math.sin(schraeg), Math.cos(schraeg)];
+    const quer = (w) => {
+      const n = [Math.sin(w), -s * Math.cos(w), c * Math.cos(w)];
+      const schritt = (rum, lang) => [[rum * Math.cos(w), rum * s * Math.sin(w) + lang * c, -rum * c * Math.sin(w) + lang * s].map((v) => v * 0.05), [rum / 6.2832, lang * 0.05]];
+      const [[ox, ux], [oy, uy]] = [schritt(0.004, 0.003), schritt(-0.002, 0.005)];
+      return G.ckQuer(n, [0, 0, 1], G.ckLauf(ox, oy, ux, uy));
+    };
+    ok([0, 0.7, 1.3, 1.5708, 2.5].every((w) => Math.abs(quer(w) - Math.max(Math.cos(w), 0)) < 0.01), `Ein Strahl, der ${schraeg ? 'schräg ' : ''}aufs Auge zuläuft, ist zu schmal oder unsichtbar (${[0, 0.7, 1.3].map((w) => quer(w).toFixed(2)).join(', ')})`);
+  }
+  ok(mittel(deckt({ weg: 0, puls: 0, vorn: 0.05 })) > 0.6, 'Ein Überlauf (flaches Band) verschwindet, sobald man schräg darauf sieht');
+  ok(mittel(weiss({ tempo: 7 })) > mittel(nah) + 0.15 && streut(weiss({ tempo: 7 })) > 0.1, 'Ein hoher Strahl ist nicht weißer als ein Rinnsal, oder seine Fäden sind verschwunden');
+}
+// Tropfen: von vorn auf ein Achtflach gesehen; zwischen den Ecken ist seine Normale (a, b, 1 − |a| − |b|)
+{
+  const tropfen = (r, w, vorn = 1) => {
+    const [a, b] = [r * Math.cos(w), r * Math.sin(w)];
+    return G.ckTropfen([a, b, vorn * (1 - Math.abs(a) - Math.abs(b))], [0, 0, 1]);
+  };
+  const rundum = Array.from({ length: 48 }, (_, i) => (i / 48) * 2 * Math.PI);
+  const kreis = (r) => rundum.map((w) => tropfen(r, w));
+  ok([0, 0.3, 0.45, 0.6].every((r) => Math.max(...kreis(r)) - Math.min(...kreis(r)) < 1e-9) && [0, 0.3, 0.45].every((r) => tropfen(r, 1) > 0.5 && tropfen(r, 1) < 1), 'Ein Tropfen ist nicht rund oder nicht zu sehen');
+  const kante = (w) => 1 / (Math.abs(Math.cos(w)) + Math.abs(Math.sin(w)));
+  ok(rundum.every((w) => tropfen(kante(w), w) === 0 && tropfen(0.2, w, -1) === 0), 'An einem Tropfen sieht man die Kanten des Achtflachs');
+  // Gischt: ebenso gesehen, über dem Wasser (h > 0)
+  const gischt = (r, w, { t = 0, px = 0.01, h = 0.5, vorn = 1 } = {}) => G.ckGischt([r * Math.cos(w), r * Math.sin(w), vorn * (1 - r * (Math.abs(Math.cos(w)) + Math.abs(Math.sin(w))))], [0, 0, 1], h, t, px);
+  const saum = (o) => rundum.flatMap((w) => [0.3, 0.36, 0.42].map((r) => gischt(r, w, o)));
+  ok([0, 0.1, 0.2, 0.3, 0.45, 0.6].flatMap((r) => rundum.flatMap((w) => [1e-5, 0.05, 40].flatMap((px) => [0, 3600].map((t) => gischt(r, w, { px, t }))))).every((v) => Number.isFinite(v) && v >= 0 && v <= 1), 'Die Gischt hat nicht überall eine brauchbare Deckkraft');
+  ok(gischt(0, 0) > 0.8 && rundum.every((w) => gischt(0.2, w) > 0.35 && gischt(kante(w), w) === 0 && gischt(0.58, w) === 0 && gischt(0.1, w, { vorn: -1 }) === 0), 'Die Gischt ist innen nicht dicht, oder man sieht die Kanten des Achtflachs');
+  ok(rundum.every((w) => gischt(0.1, w, { h: 0 }) === 0) && gischt(0.1, 1, { h: 0.25 }) > 0.7, 'Die Gischt steht mit einer harten Kante auf dem Wasser');
+  const [nah, nahSpaeter, fern, fernSpaeter] = [{}, { t: 0.3 }, { px: 0.2 }, { t: 0.3, px: 0.2 }].map(saum);
+  ok(mittel(nahSpaeter.map((v, i) => Math.abs(v - nah[i]))) > 0.05 && fernSpaeter.every((v, i) => v === fern[i]) && Math.max(...fern.slice(0, 3)) === Math.max(...fern), 'Der Rand der Gischt brodelt nicht, oder er flimmert in der Ferne');
+}
+
 // Was sich spiegelt. Richtung: Himmelsrichtung w, Höhe h (Tangens)
 const nach = (w, h) => { const l = Math.hypot(1, h); return [Math.sin(w) / l, h / l, Math.cos(w) / l]; };
 {
@@ -313,5 +466,5 @@ const nach = (w, h) => { const l = Math.hypot(1, h); return [Math.sin(w) / l, h 
   ok(['uWater', 'uShow', 'uTag'].every((u) => shader.uniforms[u]), 'Eine Größe des Wassers fehlt');
 }
 
-console.log(`Wasser: ${checks} Prüfungen, ${fails} Fehler (${anzahl} Flächen in ${teile.size} Bauteilen)`);
+console.log(`Wasser: ${checks} Prüfungen, ${fails} Fehler (${anzahl} Flächen und ${strahlen} Dreiecke an Strahlen in ${teile.size} Bauteilen)`);
 process.exit(fails ? 1 : 0);
