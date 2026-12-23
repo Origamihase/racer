@@ -21,7 +21,7 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 |---|---|
 | `AUSWAHL.md` | 59 nummerierte Vorschläge fürs Spiel mit Status (neu / teilweise drin); Michael entscheidet |
 | `pruefung/erfunden-*.md` | Prüfung vom 29.11.2026: Inhalte im Spiel ohne SkylineTV-Bezug (umgesetzt in PR #115) |
-| `youtube/themen/*.md` | Themenübersichten: Running Gags, Personen, Mechaniken, Orte und Brunnen, Adam und SkylineTV, mit Belegen aus Videos, Twitch-Clips und dem Podcast |
+| `youtube/themen/*.md` | Themenübersichten: Running Gags, Personen, Mechaniken, Orte und Brunnen, Adam und SkylineTV, mit Belegen aus Videos, Twitch-Clips, dem Podcast und dem Wiki |
 | `youtube/themen/_eingang/*.txt` | die Einträge aus `paket-01.md` bis `paket-69.md` nach Art sortiert, Vorlage der Themenübersichten |
 | `youtube/befunde/paket-NN.md` | Befunde pro Video, Einträge `[Gag\|Ort\|Brunnen\|Person\|Mechanik\|Fakt\|Idee] mm:ss – …`; ab `paket-70.md` die zweite Lesung. „(Whisper)“ am Ende heißt: beim zweiten Lesen gefunden, der Wortlaut folgt dem Whisper-Text |
 | `youtube/eintraege.json`, `youtube/videos.json` | alle YouTube-Einträge maschinenlesbar und der Index aller 623 Videos (`datum` = hochgeladen, `stream` = Tag des Streams, `stream_quelle` = woher er bekannt ist) |

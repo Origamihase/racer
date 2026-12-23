@@ -55,9 +55,39 @@ ol.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .e .meta button{font:inherit;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-align:left}
 .ts{font:400 .8rem var(--mono)}
 .kg{font-size:.75rem;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:1px 6px}
+.chip[hidden]{display:none}
+/* Drei Ansichten: alle Einträge, die Themen mit ihren Belegen, die Zeilen aus dem Spiel */
+.ansicht{display:inline-flex;flex:none;border:1px solid var(--accent);border-radius:999px;overflow:hidden}
+.ansicht[hidden],.ansicht button[hidden]{display:none}
+.ansicht button{font:600 .85rem var(--body);border:0;padding:5px 12px;background:var(--paper);color:var(--accent);cursor:pointer}
+.ansicht button+button{border-left:1px solid var(--accent)}
+.ansicht button[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+.ansicht button:focus-visible{outline-offset:-4px;outline-color:currentColor}
+/* Themen: zugeklappt nur der Anfang der Erklärung, aufgeklappt alles mit den Belegen vom ersten Stream an */
+.kap{font:700 1.05rem/1.2 var(--display);margin-top:16px}
+.kap span{color:var(--muted);font-weight:500}
+.e.th{display:block;padding:0}
+.th>details>summary{list-style:none;cursor:pointer;padding:11px 14px;border-radius:6px}
+.th>details>summary::-webkit-details-marker{display:none}
+.th>details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.th h2{font:700 1.12rem/1.25 var(--display);margin:0;overflow-wrap:anywhere}
+.th h2::before{content:"▸";display:inline-block;width:1.1em;color:var(--accent)}
+.th>details[open] h2::before{content:"▾"}
+.th .zahl{display:block;font-size:.85rem;color:var(--muted);margin:1px 0 3px;font-variant-numeric:tabular-nums}
+.th .ein p{margin:0;overflow-wrap:anywhere}
+.th .ein p+p,.th .ein table{margin-top:.6em}
+.th>details:not([open]) .ein>:not(:first-child),.th>details[open] .vor{display:none}
+.th>details:not([open]) .ein p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--muted)}
+.th table{border-collapse:collapse;font-size:.92rem}
+.th th,.th td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.th>details>ol{list-style:none;margin:0;padding:2px 14px 12px;display:grid;gap:9px}
+.th>details>ol>li{border-left:3px solid var(--accent-soft);padding-left:11px;min-width:0;overflow-wrap:anywhere}
+.th>details>ol .meta{grid-column:auto}
+.th ol button.alle{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.e .meta .zt{display:contents}
+.e .meta .zt button{color:var(--accent)}
+.e.da{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 /* Im Spiel: Zeilen aus dem Spiel, unter dem Eintrag zum Aufklappen und als eigene Ansicht */
-.chip.spiel{border-style:dashed;border-color:var(--accent)}
-.chip.spiel[aria-pressed="true"]{border-style:solid}
 .e .im{grid-column:2;font-size:.92rem}
 .e .im summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content}
 .e .im ul{list-style:none;margin:4px 0 2px;padding:0 0 0 12px;border-left:3px solid var(--accent-soft);display:grid;gap:4px}
@@ -70,13 +100,14 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
 /* auf dem Handy bleibt die Kopfleiste beim Blättern stehen, darum ist sie dort niedrig: Auswahlfelder in einer Reihe, Arten zum Wischen */
 @media (max-width:520px){.bar .row:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.bar input[type=search]{grid-column:1/-1}.bar select{padding-inline:4px}
   #chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px}#chips .chip{flex:none}
-  header h1{font-size:1.6rem}.e{grid-template-columns:1fr}.e .meta,.e .im{grid-column:1}}
+  .stats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+  header h1{font-size:1.6rem}.e{grid-template-columns:1fr}.e .meta,.e .im{grid-column:1}.ansicht button{padding-inline:10px}.th>details>summary,.th>details>ol{padding-inline:12px}}
 </style>
 <div class="wrap">
 <header>
   <h1>SkylineTV-Wissensarchiv</h1>
-  <p>Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken aus SkylineTV LIVE, jeweils mit Quelle und, bei Videos, mit der genauen Stelle.<span id="imspiel" hidden> „Im Spiel“ zeigt die Chatzeilen, Durchsagen und Aufschriften aus dem Spiel und woher sie stammen.</span></p>
-  <details class="ueber"><summary>Über das Archiv</summary><p>Die Einträge stammen aus dem YouTube-Kanal, dem BrunnenTV-Kanal, den Twitch-Clips, dem SkylineTV-Wiki, Presseberichten, dem Podcast und den Nachrufen. Bei Videos und Twitch-Clips steht der Tag des Streams; wo er nicht bekannt ist, der Tag des Hochladens. Der Ort dazu stammt aus der Streamliste des Wikis, und mit „Alle Orte“ lässt sich ein Ort auswählen. Ein Klick auf den Tag zeigt alles, was es zu diesem Stream gibt. Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p></details>
+  <p>Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken aus SkylineTV LIVE, jeweils mit Quelle und, bei Videos, mit der genauen Stelle.</p>
+  <details class="ueber"><summary>Über das Archiv</summary><p id="ansichten" hidden>Es gibt drei Ansichten. „Einträge“ sind die einzelnen Fundstellen. „Themen“ erklärt Running Gags, Spielregeln, Personen und Orte und zeigt die Belege dazu vom ersten Stream an. „Im Spiel“ zeigt die Chatzeilen, Durchsagen und Aufschriften aus dem Spiel und woher sie stammen.</p><p>Die Einträge stammen aus dem YouTube-Kanal, dem BrunnenTV-Kanal, den Twitch-Clips, dem SkylineTV-Wiki, Presseberichten, dem Podcast und den Nachrufen. Bei Videos und Twitch-Clips steht der Tag des Streams; wo er nicht bekannt ist, der Tag des Hochladens. Der Ort dazu stammt aus der Streamliste des Wikis, und mit „Alle Orte“ lässt sich ein Ort auswählen. Ein Klick auf den Tag zeigt alles, was es zu diesem Stream gibt. Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p></details>
   <div class="stats" id="stats">Archiv wird geladen …</div>
 </header>
 <div class="bar">
@@ -86,7 +117,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
     <select id="art" aria-label="Quelle"><option value="">Alle Quellen</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option><option value="wiki">Wiki</option><option value="presse">Presse</option><option value="podcast">Podcast</option><option value="nachruf">Nachrufe</option><option value="twitch">Twitch</option><option value="brunnentv">BrunnenTV-Kanal</option></select>
     <select id="ort" aria-label="Ort des Streams" hidden><option value="">Alle Orte</option></select>
   </div>
-  <div class="row" id="chips"></div>
+  <div class="row" id="chips"><div class="ansicht" role="group" aria-label="Ansicht" hidden><button type="button" id="alle" aria-pressed="true">Einträge</button><button type="button" id="themen" aria-pressed="false" hidden>Themen</button><button type="button" id="spiel" aria-pressed="false" hidden>Im Spiel</button></div></div>
   <div class="info" id="info"></div>
 </div>
 <div id="vhead"></div>
@@ -97,9 +128,11 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
 const TAGCOL=['--t0','--t1','--t2','--t3','--t4','--t5','--t6'];
 const ARTNAME={video:'Video',live:'Live-Aufzeichnung',short:'Short',wiki:'Wiki-Seite',presse:'Presse',podcast:'Podcast',nachruf:'Nachruf',twitch:'Twitch',brunnentv:'BrunnenTV-Kanal'};
 const LINKNAME={video:'auf YouTube ansehen',live:'auf YouTube ansehen',short:'auf YouTube ansehen',wiki:'im Wiki öffnen',presse:'Artikel öffnen',podcast:'Folge öffnen',nachruf:'Quelle öffnen',twitch:'auf Twitch ansehen',brunnentv:'auf YouTube ansehen'};
+const SEITENCOL=['--t0','--t2','--t4','--t1','--t3'];
 const TAGNAME={Gag:'Gag',Fakt:'Fakt',Mechanik:'Mechanik',Ort:'Ort',Person:'Person',Brunnen:'Brunnen',Idee:'Idee'};
 let D=null, ORT=null, sel=new Set(), vid=null, tagf='', tage=[], shown=150, res=[];
-let S=[], WO=[], SO={}, IM=new Map(), spiel=false; // Zeilen des Spiels wie Einträge: [Art des Eintrags, Quelle, Zeit, Zeile, 0, Suchtext, wo im Spiel, Nummer des Eintrags]
+let S=[], WO=[], SO={}, IM=new Map(), spiel=false, NR=new Map(); // NR: Quelle und Sekunde → Nummern der Einträge; Zeilen des Spiels wie Einträge: [Art des Eintrags, Quelle, Zeit, Zeile, 0, Suchtext, wo im Spiel, Nummer des Eintrags]
+let T=[], SEITEN=[], TM=new Map(), them=false, thema=-1, selS=new Set(), merk={}; // Themen: [Seite, Kapitel, Titel, Schild, Einleitung, Belege, Suchtext, Nummer]; Beleg: [Text, Schild, [[Quelle, Sekunde, Tag, Upload]], Suchtext]
 const $=id=>document.getElementById(id);
 const RANG=['wiki','video','live','short','brunnentv','twitch','podcast','presse','nachruf'];
 function secs(t){if(!t)return 0;return t.split(':').reduce((a,b)=>a*60+(+b||0),0)}
@@ -149,7 +182,9 @@ fetch('archiv.json').then(r=>r.json()).then(d=>{
     b.innerHTML=`<span class="dot" style="background:var(${TAGCOL[i]})"></span>${TAGNAME[t]}<span class="n">${n.toLocaleString('de-DE')}</span>`;
     b.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',sel.has(i));run()};$('chips').appendChild(b)});
   $('ort').hidden=!d.orte; d.orte=d.orte||{}; ortswahl();
+  D.e.forEach((e,i)=>{if(e[2])lege(NR,e[1]+'|'+secs(e[2]),i)});
   run();
+  fetch('themen.json').then(r=>r.json()).then(ladeThemen).catch(()=>{});
   fetch('spiel.json').then(r=>r.json()).then(ladeSpiel).catch(()=>{});
 }).catch(()=>{$('stats').textContent='Das Archiv konnte nicht geladen werden. Seite neu laden.'});
 function ortswahl(){const s=$('ort'),da=s.value;s.length=1;Object.keys(D.orte).sort((a,b)=>a.localeCompare(b,'de')).forEach(o=>s.add(new Option(o,o)));s.value=da}
@@ -163,17 +198,51 @@ function ladeSpiel(s){
   S=s.z.map(([w,t,k,sek,nr])=>{const e=D.e[nr],v=D.v[k]||[];
     return [e?e[0]:-1,k,sek?zeitText(sek):'',t,0,norm(t+' '+WO[w].join(' ')+' '+(e?e[3]:'')+' '+(v[0]||'')+' '+(v[7]||'')),w,nr]});
   S.forEach(z=>{if(z[7]>=0)IM.set(z[7],[...(IM.get(z[7])||[]),z])});
-  $('imspiel').hidden=false;
-  const b=document.createElement('button');b.className='chip spiel';b.type='button';b.id='spiel';b.setAttribute('aria-pressed','false');
-  b.innerHTML=`Im Spiel<span class="n">${S.length.toLocaleString('de-DE')}</span>`;
-  b.onclick=()=>{spiel=!spiel;b.setAttribute('aria-pressed',spiel);run()};$('chips').appendChild(b);
+  $('spiel').hidden=$('spiel').parentNode.hidden=false;
   $('stats').insertAdjacentHTML('beforeend',`<span>${S.length.toLocaleString('de-DE')} Zeilen aus dem Spiel</span>`);
   render();
 }
-let tmr; $('q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(run,180)});
-$('jahr').onchange=run; $('art').onchange=run; $('ort').onchange=run;
+const lege=(m,k,x)=>{const l=m.get(k);l?l.includes(x)||l.push(x):m.set(k,[x])};
+const belegt=b=>b.filter(p=>p[2].length).length; // Punkte mit Quelle; „insgesamt in 237 Videos zu hören“ zählt nicht mit
+function ladeThemen(d){
+  SEITEN=d.seiten;
+  T=d.t.map((t,i)=>[...t,norm([t[2],t[1],SEITEN[t[0]],...t[4].flat(2)].join(' ')),i]);
+  T.forEach(t=>t[5].forEach(p=>{
+    p.push(norm(p[0]+' '+p[2].map(([k])=>{const v=D.v[k]||[];return (v[0]||'')+' '+(v[7]||'')}).join(' ')));
+    if(!/^(Einzelstücke|Lieblingszitate|Weitere Orte|Wiederkehrende Kleinigkeiten|Verzeichnis|Bemerkenswerte einmalige)/.test(t[2]))
+      p[2].forEach(([k,s])=>{if(s>=0)lege(TM,k+'|'+s,t[7])})}));
+  SEITEN.forEach((n,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.hidden=true;b.dataset.s=i;b.setAttribute('aria-pressed','false');
+    b.innerHTML=`<span class="dot" style="background:var(${SEITENCOL[i]})"></span>${esc(n)}<span class="n">${T.filter(t=>t[0]===i).length}</span>`;
+    b.onclick=()=>{selS.has(i)?selS.delete(i):selS.add(i);b.setAttribute('aria-pressed',selS.has(i));neu()};$('chips').appendChild(b)});
+  $('ansichten').hidden=$('themen').hidden=$('themen').parentNode.hidden=false;
+  $('stats').insertAdjacentHTML('beforeend',`<span>${T.length} Themen mit ${T.reduce((a,t)=>a+belegt(t[5]),0).toLocaleString('de-DE')} Belegen</span>`);
+  if(!vid&&!tagf)render();
+}
+// Filter ändern: ab jetzt gibt es keinen Weg zurück an die gemerkte Stelle
+function neu(){merk={};thema=-1;run()}
+let tmr; $('q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(neu,180)});
+const FELDER=['jahr','art','ort']; FELDER.forEach(i=>$(i).onchange=neu);
+// Die drei Ansichten: Die Filter bleiben beim Wechseln stehen
+function zeige(a){spiel=a==='spiel';them=a==='themen';
+  ['alle','themen','spiel'].forEach(i=>$(i).setAttribute('aria-pressed',i===(a||'alle')));
+  document.querySelectorAll('.chip[data-i]').forEach(c=>c.hidden=them);document.querySelectorAll('.chip[data-s]').forEach(c=>c.hidden=!them)}
+function wechsel(a){const m=merk[a];if(m){zurueck(a);return}merk={};thema=-1;zeige(a);run()}
+$('alle').onclick=()=>wechsel('alle'); $('themen').onclick=()=>wechsel(them?'alle':'themen'); $('spiel').onclick=()=>wechsel(spiel?'alle':'spiel');
+// Vor einem Sprung in die andere Ansicht alles merken: Filter, aufgeklappte Themen, Stelle auf der Seite
+function merke(a){merk={[a]:{f:['q',...FELDER].map(i=>$(i).value),sel:[...sel],vid,tagf,thema,shown,offen:[...document.querySelectorAll('.th>details[open]')].map(x=>+x.dataset.i),y:window.scrollY}}}
+function filter(f,s){['q',...FELDER].forEach((i,n)=>$(i).value=f[n]||'');sel=new Set(s);document.querySelectorAll('.chip[data-i]').forEach(c=>c.setAttribute('aria-pressed',sel.has(+c.dataset.i)))}
+function zurueck(a){const m=merk[a];merk={};filter(m.f,m.sel);({vid,tagf,thema}=m);zeige(a);run();shown=m.shown;render();
+  document.querySelectorAll('.th>details').forEach(x=>{if(m.offen.includes(+x.dataset.i))x.open=true;auf(x)});window.scrollTo(0,m.y)}
+// Vom Beleg in die Quelle: alles aus diesem Video, an der Stelle des Belegs
+function zurQuelle(k,s,p){merke('themen');filter([],[]);vid=k;tagf='';thema=-1;zeige('alle');run();
+  const i=s<0?-1:res.findIndex(e=>secs(e[2])>=s&&e[2]);if(i<0){window.scrollTo(0,0);return}
+  if(i>=shown){shown=i+50;render()}
+  let li=$('list').children[i];
+  if(Math.abs(secs(res[i][2])-s)>5&&p){li.insertAdjacentHTML('beforebegin',`<li class="e"><span class="tag" style="background:var(--accent)">Beleg</span><div class="txt">${md(p[0],[])}</div><div class="meta">${zeitlink(zeitText(s),D.v[k][4]||'')}</div></li>`);li=li.previousElementSibling}
+  li.classList.add('da');li.scrollIntoView({block:'center'})}
+function zumThema(i){merke('alle');thema=i;vid=null;tagf='';zeige('themen');run();window.scrollTo(0,0)}
 // Ort und Tag springen zu allem, was es dazu gibt: Die übrigen Filter gehen dabei auf Anfang
-function springe(o,d){vid=null;tagf=d;$('q').value='';$('jahr').value='';$('art').value='';$('ort').value=o;run();window.scrollTo(0,0)}
+function springe(o,d){if(them){merke('themen');filter(['','','',o],[]);zeige('alle')}else{const m=merk;filter(['','','',o],[...sel]);merk=m}vid=null;thema=-1;tagf=d;run();window.scrollTo(0,0)}
 // Die Tage, an denen an diesem Ort gestreamt wurde, soweit das Archiv sie kennt (ohne Videos über mehrere Tage und Orte)
 function ortstage(){
   const t=[...new Set(D.orte[$('ort').value].map(k=>D.v[k]).filter(v=>!v[6]).map(v=>v[5]||(v[2]==='wiki'?v[1]:'')).filter(x=>x&&x.length===10))].sort();
@@ -181,9 +250,25 @@ function ortstage(){
 // In der Kopfzeile einer Quelle ist jeder Ort ein Knopf
 function ortKnoepfe(k,s){let h=esc(s);Object.keys(D.orte).filter(o=>D.orte[o].includes(k)).forEach(o=>{h=h.replace(esc(o),`<button type="button" data-o="${esc(o)}" title="Alles von diesem Ort zeigen">${esc(o)}</button>`)});return h}
 $('more').onclick=()=>{shown+=150;render()};
+// Ein Thema passt, wenn alle Suchwörter in Überschrift oder Erklärung stehen; sonst bleiben die Belege übrig, in denen sie vorkommen
+function themenLauf(words,y,a){
+  const passt=([k,s,d])=>{const v=D.v[k]||[];return (!y||(d||tag(v)).startsWith(y))&&(!a||v[2]===a)&&(!ORT||ORT.has(k))&&(!vid||k===vid)&&(!tagf||amTag(v,s<0?'':zeitText(s)))};
+  res=[];
+  T.forEach(t=>{
+    if(thema>=0?t[7]!==thema:selS.size&&!selS.has(t[0]))return;
+    let b=t[5], rang=0;
+    if(thema<0){
+      if(y||a||ORT||vid||tagf){b=b.filter(p=>p[2].some(passt));if(!b.length)return}
+      if(!words.every(w=>norm(t[2]).includes(w))){rang=1;
+        if(!words.every(w=>t[6].includes(w))){rang=2;b=b.filter(p=>words.every(w=>t[6].includes(w)||p[3].includes(w))&&words.some(w=>p[3].includes(w)));if(!b.length)return}}}
+    res.push([t,b,rang])});
+  if(words.length)res.sort((p,q)=>p[2]-q[2]);
+  shown=150; render();
+}
 function run(){
   const q=norm($('q').value.trim()); const words=q.split(/\s+/).filter(Boolean);
   const y=$('jahr').value, a=$('art').value, o=$('ort').value; ORT=o?new Set(D.orte[o]):null;
+  if(them){themenLauf(words,y,a);return}
   res=(spiel?S:D.e).filter(e=>{const v=D.v[e[1]]||['','','',''];
     if(vid&&e[1]!==vid)return false;
     if(tagf&&!vid&&!amTag(v,e[2]))return false;
@@ -199,25 +284,54 @@ function run(){
   shown=150; render();
 }
 function hl(s,words){let h=esc(s);words.forEach(w=>{if(w.length<2)return;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(re,'<mark>$1</mark>')});return h}
+// Text aus den Themenseiten: **fett**, Schilder wie [kein Gag] und Tabellen
+function md(s,words){return hl(s,words).replace(/\*\*\[(.+?)\]\*\*|\[((?:kein Gag|nicht fürs Spiel)[^\]]*)\]/g,(m,a,b)=>`<span class="kg">${a||b}</span>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function absatz(x,words){return Array.isArray(x)?`<table>${x.map((z,i)=>`<tr>${z.map(c=>i?`<td>${md(c,words)}</td>`:`<th>${md(c,words)}</th>`).join('')}</tr>`).join('')}</table>`:`<p>${md(x,words)}</p>`}
+function imSpiel(im){return im.length?`<details class="im"><summary>im Spiel${im.length>1?` (${im.length})`:''}</summary><ul>${im.map(z=>`<li>${esc(z[3])} <span class="wo">${esc(WO[z[6]].join(', '))}</span></li>`).join('')}</ul></details>`:''}
+function beleg(p,words){
+  return `<li><div class="txt">${md(p[0],words)}${p[1]?` <span class="kg">${esc(p[1])}</span>`:''}</div>${p[2].map(([k,s])=>{const v=D.v[k],z=s<0?'':zeitText(s);
+    return v?`<div class="meta">${zeitlink(z,v[4]||'')}<span>${tagKnopf(v,z).replace('>Stream ','>')}</span><button type="button" data-k="${esc(k)}" data-z="${s}" title="Diese Stelle zwischen den anderen Einträgen der Quelle zeigen">${esc(v[0])}</button>${ortKurz(v)?`<span>${esc(ortKurz(v))}</span>`:''}</div>`:`<div class="meta"><a href="${esc(k)}" target="_blank" rel="noopener">Quelle öffnen</a></div>`}).join('')}${imSpiel(p[2].flatMap(([k,s])=>(NR.get(k+'|'+s)||[]).flatMap(n=>IM.get(n)||[])))}</li>`}
+// Die Belege eines Themas entstehen erst beim Aufklappen
+function auf(x){const ol=x.lastElementChild;if(!x.open||ol.childElementCount)return;const [t,b]=res[+x.dataset.r],words=$('q').value.trim().split(/\s+/).filter(Boolean);
+  ol.innerHTML=b.map(p=>beleg(p,words)).join('')+(b.length<t[5].length?`<li><button type="button" class="alle" data-alle="${x.dataset.r}">alle ${belegt(t[5])} Belege zeigen</button></li>`:'')}
+function themenListe(L,words){
+  let kap='';
+  L.innerHTML=res.length?res.slice(0,shown).map(([t,b,rang],r)=>{
+    const k=t[0]+t[1], kopf=words.length||thema>=0||k===kap?'':`<li class="kap">${esc(SEITEN[t[0]])}${t[1]===SEITEN[t[0]]?'':` <span>${esc(t[1])}</span>`}</li>`; kap=k;
+    const n=belegt(t[5]),m=belegt(b), j=b.flatMap(p=>p[2].filter(x=>x[2]&&!x[3]).map(x=>x[2].slice(0,4))).sort(); // Jahre nur, wo der Tag des Streams bekannt ist
+    const zahl=[words.length||thema>=0?SEITEN[t[0]]+(t[1]===t[2]?'':', '+t[1]):'',!n?'':m<n?`${m} von ${n} Belegen`:n+(n===1?' Beleg':' Belege'),j.length?j[0]===j[j.length-1]?j[0]:`${j[0]} bis ${j[j.length-1]}`:''].filter(Boolean).join(' · ');
+    const vor=rang===2||m<n||!t[4].length?`<p class="vor">${b.slice(0,2).map(p=>md(p[0],words)).join(' · ')}</p>`:'';
+    return `${kopf}<li class="e th"><details data-i="${t[7]}" data-r="${r}"${res.length<4?' open':''}><summary><h2>${md(t[2],words)}</h2><span class="zahl">${esc(zahl)}${t[3]?` <span class="kg">${esc(t[3])}</span>`:''}</span><div class="ein">${vor}${t[4].map(x=>absatz(x,words)).join('')}</div></summary><ol></ol></details></li>`}).join(''):'<li class="empty">Kein Thema gefunden. Weniger Suchwörter oder andere Filter versuchen.</li>';
+  L.querySelectorAll('.th>details').forEach(x=>{x.ontoggle=()=>auf(x);auf(x)});
+}
 function render(){
   const words=$('q').value.trim().split(/\s+/).filter(Boolean);
   const v=vid&&D.v[vid];
   $('vhead').innerHTML=v?`<div class="vhead"><h2>${esc(v[0])}</h2><div class="k">${[tagKnopf(v),v[5]&&v[1]&&v[5]!==v[1]?(v[2]==='twitch'?'Clip vom ':'hochgeladen ')+fmtDate(v[1]):'',v.von?'Clip von '+esc(v.von):'',v[7]?'Ort: '+ortKnoepfe(vid,v[7]):'',ARTNAME[v[2]]||v[2],v[4]?`<a href="${esc(v[4])}" target="_blank" rel="noopener">${LINKNAME[v[2]]||'Quelle öffnen'}</a>`:'',v[8]&&D.v[v[8][0]]?`dieselbe Stelle im Video <button type="button" data-v="${esc(v[8][0])}">${esc(D.v[v[8][0]][0])}</button> ${zeitlink(zeitText(v[8][1]),D.v[v[8][0]][4]||'https://youtu.be/'+v[8][0])}`:''].filter(Boolean).join(' · ')}</div>${v[3]?`<p>${esc(v[3])}</p>`:''}</div>`:'';
-  $('info').innerHTML=`${res.length.toLocaleString('de-DE')} ${spiel?(res.length===1?'Zeile':'Zeilen')+' aus dem Spiel':'Treffer'}`+(vid?` in einer Quelle · <button type="button" id="back">${tagf?'alles vom '+esc(fmtStream(tagf)):'alle Quellen'}</button>`:tagf?` vom ${esc(fmtStream(tagf))}${quellen()}${nachbarn()} · <button type="button" id="back">alle Tage</button>`:ORT?`${quellen()} · <button type="button" data-o="">alle Orte</button>${ortstage()}`:'');
-  if(vid) $('back').onclick=()=>{vid=null;run()}; else if(tagf) $('back').onclick=()=>{tagf='';run()};
-  const L=$('list'); L.innerHTML='';
+  const n=res.length.toLocaleString('de-DE'), her=merk.themen?' · <button type="button" data-zu="themen">zurück zu den Themen</button>':merk.alle?' · <button type="button" data-zu="alle">zurück zu den Einträgen</button>':'';
+  $('info').innerHTML=(them?`${n} ${res.length===1?'Thema':'Themen'} mit ${res.reduce((a,[,b])=>a+belegt(b),0).toLocaleString('de-DE')} Belegen`:`${n} ${spiel?(res.length===1?'Zeile':'Zeilen')+' aus dem Spiel':'Treffer'}`)+(them&&thema>=0?' · <button type="button" id="back">alle Themen</button>':vid?` in einer Quelle · <button type="button" id="back">${tagf?'alles vom '+esc(fmtStream(tagf)):'alle Quellen'}</button>`:tagf?` vom ${esc(fmtStream(tagf))}${them?'':quellen()}${nachbarn()} · <button type="button" id="back">alle Tage</button>`:ORT?`${them?'':quellen()} · <button type="button" data-o="">alle Orte</button>${ortstage()}`:'')+her;
+  if(them&&thema>=0) $('back').onclick=()=>{merk={};thema=-1;run()}; else if(vid) $('back').onclick=()=>{vid=null;run()}; else if(tagf) $('back').onclick=()=>{tagf='';run()};
+  $('more').hidden=res.length<=shown;
+  const L=$('list'); if(them){themenListe(L,words);return}
+  L.innerHTML='';
   if(!res.length){L.innerHTML='<li class="empty">Keine Einträge gefunden. Weniger Suchwörter oder andere Filter versuchen.</li>'}
   const frag=document.createDocumentFragment();
   res.slice(0,shown).forEach(e=>{const vv=D.v[e[1]]||['?','','','',''];const li=document.createElement('li');li.className='e';
     const art=spiel?`<span class="tag" style="background:var(--accent)">${esc(WO[e[6]][0])}</span>`:`<span class="tag" style="background:var(${TAGCOL[e[0]]})">${D.tags[e[0]]}</span>`;
-    const dazu=spiel?`<div class="hint">${esc(WO[e[6]][1])}${e[7]>=0?' · '+hl(D.e[e[7]][3],words):''}</div>`:'', im=spiel?[]:IM.get(e.nr)||[];
-    li.innerHTML=`${art}<div class="txt">${hl(e[3],words)} ${e[4]?'<span class="kg">kein Gag</span>':''}${dazu}</div>${im.length?`<details class="im"><summary>im Spiel${im.length>1?` (${im.length})`:''}</summary><ul>${im.map(z=>`<li>${esc(z[3])} <span class="wo">${esc(WO[z[6]].join(', '))}</span></li>`).join('')}</ul></details>`:''}
-    <div class="meta">${zeitlink(e[2],vv[4]||'')}${vid?'':`<button type="button" data-v="${esc(e[1])}">${esc(vv[0])}</button>`}<span>${[tagKnopf(vv,e[2]),vid?'':esc(ortKurz(vv))].filter(Boolean).join(' · ')}</span></div>`;
+    const dazu=spiel?`<div class="hint">${esc(WO[e[6]][1])}${e[7]>=0?' · '+hl(D.e[e[7]][3],words):''}</div>`:'', im=spiel?[]:IM.get(e.nr)||[], zt=e[2]?TM.get(e[1]+'|'+secs(e[2]))||[]:[];
+    li.innerHTML=`${art}<div class="txt">${hl(e[3],words)} ${e[4]?'<span class="kg">kein Gag</span>':''}${dazu}</div>${imSpiel(im)}
+    <div class="meta">${zeitlink(e[2],vv[4]||'')}${vid?'':`<button type="button" data-v="${esc(e[1])}">${esc(vv[0])}</button>`}<span>${[tagKnopf(vv,e[2]),vid?'':esc(ortKurz(vv))].filter(Boolean).join(' · ')}</span>${zt.length?`<span class="zt">Thema: ${zt.slice(0,3).map(i=>`<button type="button" data-th="${i}">${esc(T[i][2])}</button>`).join(' ')}</span>`:''}</div>`;
     frag.appendChild(li)});
   L.appendChild(frag);
-  document.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{vid=b.dataset.v;run();window.scrollTo(0,0)});
-  document.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>springe('',b.dataset.t));
-  document.querySelectorAll('button[data-o]').forEach(b=>b.onclick=()=>springe(b.dataset.o,''));
-  $('more').hidden=res.length<=shown;
 }
+// Alle Knöpfe in Trefferliste und Kopfzeile: Quelle, Tag, Ort, Beleg, Thema, zurück
+document.addEventListener('click',ev=>{const b=ev.target.closest('button'),x=b&&b.dataset;if(!x)return;
+  if('v' in x){vid=x.v;run();window.scrollTo(0,0)}
+  else if('t' in x)springe('',x.t);
+  else if('o' in x)springe(x.o,'');
+  else if('k' in x){const li=b.closest('li'),r=res[+b.closest('.th>details').dataset.r];zurQuelle(x.k,+x.z,r[1][[...li.parentNode.children].indexOf(li)])}
+  else if('th' in x)zumThema(+x.th);
+  else if('zu' in x)zurueck(x.zu);
+  else if('alle' in x){const d=b.closest('.th>details');res[+x.alle][1]=res[+x.alle][0][5];d.lastElementChild.innerHTML='';auf(d)}
+});
 </script>

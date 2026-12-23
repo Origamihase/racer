@@ -1,6 +1,6 @@
 # SkylineTV – Stream-Mechaniken
 
-Spenden, Ortsgebote, Durchsagen, Wetten, Spiele, Technik und Formate von SkylineTV LIVE: von den ersten Live-Touren 2017 über die Donnerstags-Shows bis zu den Twitch-Streams der 2020er Jahre. Quelle: die Mechanik-Befunde aus den ersten 583 Transkripten, am 22. und 23.12.2026 ergänzt um 116 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Belege kommen aus drei Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Die Belege sind chronologisch sortiert. Das Datum vor jedem Beleg ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. Auch die Einleitungen und Tabellen nennen den Tag des Streams. Belege ohne Sprungmarke stammen meist aus der Videobeschreibung, und die wurde erst beim Hochladen geschrieben. Bei Preisen und Regeln zeigt jeder Eintrag, wie sie sich verändert haben.
+Spenden, Ortsgebote, Durchsagen, Wetten, Spiele, Technik und Formate von SkylineTV LIVE: von den ersten Live-Touren 2017 über die Donnerstags-Shows bis zu den Twitch-Streams der 2020er Jahre. Quelle: die Mechanik-Befunde aus den ersten 583 Transkripten, am 22. und 23.12.2026 ergänzt um 166 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Belege kommen aus vier Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Einzelne Belege führen ins SkylineTV-Wiki (`skylinetv.live`), auch dort ist das Datum der Tag des Streams, soweit es einen gibt. Die Belege sind chronologisch sortiert. Das Datum vor jedem Beleg ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. Auch die Einleitungen und Tabellen nennen den Tag des Streams. Belege ohne Sprungmarke stammen meist aus der Videobeschreibung, und die wurde erst beim Hochladen geschrieben. Bei Preisen und Regeln zeigt jeder Eintrag, wie sie sich verändert haben.
 
 Markierungen: **[kein Gag]** steht bei Politik, echten Marken als Werbung, Gesundheit echter Menschen, Spott über echte Personen und Ähnlichem.
 
@@ -387,10 +387,36 @@ Ab Mai 2017 zeigt skylinetv.live Adams Live-Position per GPS (Glympse), damit Zu
 ### Universalfernbedienung
 Mit einer Universalfernbedienung schaltet Adam fremde Fernseher in Schaufenstern und Museen um, 2018 zum Beispiel im Gutenberg-Museum. 2022 sucht er an einem Schaufenster-TV den passenden Code und spielt seinen Stream darauf ab.
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1089 · Universalfernbedienung
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=9907 · Ingolstadt, warum gerade ein Billigfernseher: „weil dann rennen die morgen los und kaufen sich einen neuen Fernseher, einen Markenfernseher, um dann festzustellen, dass ich wieder in Ingolstadt bin.“ Die Batterien hat er an diesem Abend vergessen.
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=597 · Fernbedienung mit griechischer Anzeige
+- 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=614 · Potsdam: „Ach komm, machen wir Griechisch. Griechisch sieht lustig aus.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=8740 · Potsdam: Die Suche nach Schaufenster-Fernsehern macht ihn misstrauisch gegen jedes beleuchtete Plakat. „Es wechselt zumindest nicht das Motiv. Das finde ich schon verdächtig.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=8256 · Potsdam, vor einem fremden Fernseher mit der Anleitung in der Hand: „Standby genügt nicht.“ – „Wieso nicht? Wollt ihr mich verarschen?“
 - 2018-04-19 · https://youtu.be/aYZgTYqSG70?t=828 · Gutenberg-Museum, Hotspot „SkylineTV_2“ [kein Gag: Erwachseneninhalt]
+- 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=8350 · Mainz, zur Tarnung ein Kulturvortrag: „könnt ihr bitte einfach nur weitergehen und nicht hingucken, was ich mache“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=6349 · Wolfsburg, der Chat will mehr: „Außerdem, das sind Werbeplakate, das sind kein Fernseher.“
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=199 · Code-Suche
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=698 · Stream läuft auf dem Schaufenster-TV
+- 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=564 · Bad Homburg, Auskunft an einen Passanten: „Ich manipulier die Fernseher in Bad Homburg.“
+- 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=772 · Bad Homburg: Knossi schaut offenbar zu und entdeckt sich im Schaufenster. „In was für einem Geschäft bin ich da gerade?“
+
+### Selfie-Stick statt Kameramann
+Wenn kein Kameramann bezahlbar ist oder niemand passt, filmt Adam selbst am Stab, bis der Arm abfällt. Das Wiki führt den Selfie-Stick in seinen Tabellen wie einen Kameramenschen und zählt 44 Einsätze bis Mai 2019. Dazu kommen die Überlängen: Schon 2015 heißt ein Video „Ich habe den längsten Selfiestick“, 2018 in Malta sind es drei Meter, und im Mai 2022 läuft er mit acht Metern durch Offenbach.
+- 2015-05-08 (Upload) · https://youtu.be/SlHzpMETcEo?t=14 · „Eigentlich hießen sie mal Teleskopstab, aber seit der Englischreform in Deutschland heißen sie Selfiestick.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=6841 · Saarbrücken: Der lange Stab ist nur für Großstädte. „Die anderen Städte sind, glaube ich, für diesen großen Selfie-Stick zu klein.“
+- 2017-07-20 · https://skylinetv.live/wiki/index.php?title=20.07.2017_Soltau · Soltau: laut Wiki der erste Einsatz des Selfie-Sticks bei SkylineTV LIVE
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=8805 · Graz: zwei Selfiesticks, zwei Livestreams. „Also jetzt komme ich mir so richtig bescheuert vor. Spätestens jetzt.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=10119 · Graz: „Oh, weil mein Arm fällt ab.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=15427 · Augsburg, Maltes Beobachtung: Mit Kameramann fragen die Leute nach der Produktion, mit Selfie-Stick „rufen sie die Polizei“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=13486 · Lahnstein: „In Lahnstein heißt ein Selfie-Stick mit ein bisschen Licht schon Filmteam.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=5447 · Saarbrücken: Die Statue eines Mannes mit langer Stange ist „der Selfie-Stick des 18. Jahrhunderts“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=11053 · Kapstadt: „Wenn ich nichts sehe, dann seht ihr was, weil dann halt ich den Selfie-Stick einfach hoch.“
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=2904 · London: „es gibt nichts Schöneres als einen Selfie-Stick auf den Mülleimer zu stellen. Und dann auch noch schief.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7588 · Koblenz: Der Guide darf auch mal halten. „In vier Stunden hast du einen Bizeps, der sich gewaschen hat.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=15422 · Malta: „Ich habe ja eine 3-Meter-Selfie-Stick-Stange“
+- 2022-05-26 · https://skylinetv.live/wiki/index.php?title=26.05.2022_Ich_hole_einen_8m-Selfie-Stick_raus%21 · Offenbach, Volksfest: acht Meter Stab, das Smartphone daran „musste einiges einstecken“
+- https://skylinetv.live/wiki/index.php?title=Selfie-Stick · Wiki-Artikel über den umgebauten Selfie-Stick, mit den Gründen: teure Eintrittskarten und spontane Bonusstreams
+- insgesamt in 54 der 623 Videos zu hören („Selfiestick“)
 
 ### Nightbot, Chat-Regeln und Moderation
 Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; „Darmstadt“ scheitert am Filter wegen „Darm“). Das Chat-Regelwerk vom August 2017 sieht gelbe und rote Verwarnungen vor; bei Hakenkreuzen gibt es sofort einen Bann. Weitere Regeln: keine Witze über den Ort, und der Chat soll still sein, wenn Konzentration gebraucht wird.
@@ -489,6 +515,25 @@ Ab 2024 kommt der jährliche „Weihnachtsmarkt-Marathon“ dazu.
 - 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=16 · Zuschauertreffen in Gifhorn
 - 2020-07-10 (Upload) · https://youtu.be/zgxmrvG9Q5Q?t=62 · Schlaf-Streams am Samstag um 23 Uhr
 - 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=0 · Ankündigung „Weihnachtsmarkt-Marathon“ („früher, als euch lieb ist“)
+
+### Zugstreams
+Auf Bahnfahrten nimmt Adam den Chat einfach mit, oft nur mit einer Kamera im Abteil. Aus einzelnen Fahrten wird 2020 eine kleine Reihe, darunter laut Wiki der erste offizielle 5G-Stream. Ein Gag bleibt: In Wuppertal steigt er kurz aus, um der Kamera zuzuwinken, die im Zug geblieben ist.
+- 2018-11-06 · https://skylinetv.live/wiki/index.php?title=06.11.2018_ICE-Fahrt_von_Kassel_nach_FFM · eine ganze ICE-Fahrt von Kassel nach Frankfurt
+- 2020-02-15 · https://skylinetv.live/wiki/index.php?title=15.02.2020_Zugstream_2 · „Zugstream 2“ am Rhein entlang: In Wuppertal steigt Adam kurz aus und winkt der Kamera im Zug zu
+- 2020-05-07 · https://skylinetv.live/wiki/index.php?title=07.05.2020_Zugstream_mit_Maske_f%C3%BCr_3_Kekse · „Zugstream mit Maske für 3 Kekse“ vom Frankfurter Flughafen über Solingen und Wuppertal nach Bad Salzig
+- 2020-06-26 · https://skylinetv.live/wiki/index.php?title=26.06.2020_Zugfahrt_von_Dithmarschen_nach_Hamburg · für die VIP-Zuschauer von Dithmarschen nach Hamburg
+- 2020-07-24 · https://skylinetv.live/wiki/index.php?title=24.07.2020_Spontaner_Zugstream_%28erster_5G-Stream%29 · spontan von Berlin nach Magdeburg, laut Wiki der erste offizielle 5G-Stream
+- 2022-11-13 · https://skylinetv.live/wiki/index.php?title=13.11.2022_Spontaner_Zugstream · gut eine Stunde von Frankfurt nach Kassel
+- 2024-01-24 · https://skylinetv.live/wiki/index.php?title=24.01.2024_Eine_Zugfahrt_die_ist_lustig.... · „Eine Zugfahrt die ist lustig....“ von Miami nach Orlando
+
+### Mystery-Aktion: Adams Pyjama-Streams (2020)
+Im Sommer 2020 kündigt Adam eine Reihe für die Samstagabende an: Alle zwei bis drei Wochen geht er live an einem Ort schlafen, der von Folge zu Folge „untypischer für eine Übernachtung“ wird. Das Wiki führt vier Folgen.
+- 2020-07-10 (Upload) · https://youtu.be/zgxmrvG9Q5Q?t=85 · Ankündigung: „Eine Staffel Pyjama-Samstagspartys für Erwachsene an Orten, an denen wir isoliert oder eingesperrt sind“. „Schlafwandeln ist dabei nicht erlaubt“.
+- 2020-07-10 (Upload) · https://youtu.be/zgxmrvG9Q5Q?t=116 · Ankündigung, die Suche nach einem Namen mit brauchbarer Abkürzung scheitert zweimal: „Machen wir es kurz: Adams Pyjama-Streams.“
+- https://skylinetv.live/wiki/index.php?title=W%C3%BCrzburg · Folge 1, 11. Juli 2020: von Hamburg nach Würzburg
+- https://skylinetv.live/wiki/index.php?title=R%C3%BCdersdorf_bei_Berlin · Folge 2, 1. August 2020: Rüdersdorf bei Berlin
+- https://skylinetv.live/wiki/index.php?title=Torfhaus · Folge 3, 15. August 2020: Torfhaus im Harz
+- https://skylinetv.live/wiki/index.php?title=Frankfurt_am_Main · Folge 4, 12. September 2020: Frankfurt am Main
 
 ---
 
@@ -626,6 +671,26 @@ Schon zur YouTube-Zeit stimmen die Zuschauer ab, welche Rolle Adam bei versteckt
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=21 · Fakten-Datenbank
 - 2017-10-26 · https://youtu.be/7eHTOjdFKI0?t=36 · 20 Fakten über Berchtesgaden
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=8065 · Malente, Fletball in der Sporthalle: „Wir stellen uns vor, es ist ein Fleet.“ Gespielt wird über eine Linie bis 21
+
+### Zungenbrecher
+Zuschauer schicken Zungenbrecher über die Box oder zusammen mit einer Spende, und Adam scheitert verlässlich. Dauergast ist „Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid“, in Bad Godesberg wird damit geprüft, ob der „Zombie-Einfluss“ schon wirkt. Adams Trick: ein Wort dazuschmuggeln.
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=11040 · Bad Godesberg, der Test: „Blaukraut bleibt ja Blaukraut.“ – „Ohne ja.“ – „Hast du schon gemerkt, dass ich es mir einfacher mache“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=6410 · Weingarten: Der einzige Nachtzug fährt über Ulm, und von da an hängt Adam an die Stadt immer „um Ulm herum“ an
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=4695 · Bad Kreuznach: Der Guide hat ein Zungenbrecherspiel vorbereitet, Adam tritt gegen einen Einheimischen an. Mit dabei sind Esel, Nesseln, der Whiskymixer und die Katze auf der Treppe.
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=3490 · Graz: Aus dem Oachkatzlschwoaf wird „Ohrkatzelschweiß“. Ausrede: „Das gilt nicht, ich hab noch einen Kaugummi“.
+- 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=7553 · Düsseldorf: Blaukraut und Brautkleid kommen mit einer Spende von 3,33 Euro
+- 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=11378 · Düsseldorf, ein ungewollter: Nürnberg mit Mister Monster Jam. „Jeder denkt, es ist einfach, aber probiert es mal aus“.
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=4626 · Potsdam, diesmal auf Englisch: „Ich kann ja nicht mal deutsche Zungenbrecher hier.“
+- 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=6315 · Prora: Die Box trägt siebzehn schwitzende Schnitzer auf siebzehn Schnitzsitzen vor. „Ja, es ist ja alles schön und gut, aber warum?“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1573 · Weeze, auf dem Festival: „Klapperschlangen, bis ihre Klapper schlapper klangen“
+
+### Winter-Kampf
+Vier Folgen lang tritt Adam in vielen kleinen Spielen gegen einen Gegner an; das zehnte Spiel bringt zehn Punkte, entschieden wird also erst spät. Die Reihe heißt auch im Juli noch Winter-Kampf. Als Nachfolger führt das Wiki „Besieg Adam“ in Köln am 20. Januar 2022, Gegner ist Malte.
+- 2018-11-22 · https://skylinetv.live/wiki/index.php?title=22.11.2018_Winter-Kampf_Folge_1 · Folge 1 in Leipzig: Adam schlägt Julian Schlichting
+- 2019-01-10 · https://skylinetv.live/wiki/index.php?title=10.01.2019_Winter-Kampf_Folge_2 · Folge 2 in Soltau, 13 Spiele vom Tischtennis bis zum Bullenreiten: Adam 32, !CF 48. Der Chat streitet beim Wettrutschen über einen Frühstart.
+- 2020-02-13 · https://skylinetv.live/wiki/index.php?title=13.02.2020_Winter-Kampf_Folge_3 · Folge 3 in Hamburg: 68 zu 52 gegen Kaddi Wunder, unter anderem im Papptellerdrehen und Gießkannenstapeln. „Stadt, Land, Nuss“ dauert 45 Minuten.
+- 2020-07-02 · https://skylinetv.live/wiki/index.php?title=02.07.2020_Winter-Kampf_Folge_4 · Folge 4 in Hamburg auf einem Indoorspielplatz: Adam gewinnt gegen Holger Kreymeier, Moderator ist !CF
+- https://skylinetv.live/wiki/index.php?title=Winter-Kampf · Wiki-Übersicht aller Folgen
 
 ---
 

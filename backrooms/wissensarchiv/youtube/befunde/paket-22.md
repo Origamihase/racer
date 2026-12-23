@@ -178,7 +178,7 @@ Kurzinhalt: Tag 5 der ersten Live-Tour, vier Stunden zu Fuß durch die Saarbrüc
 - [Fakt] 3:15:42 – Chat: Freitag ist doch FKTV live. Adam: „da ist aber auch Skyline TV live … live haben wir mehr Zuschauer“.
 - [Fakt] 3:16:15 – Adam packt den Crêpe ein, „wie letztes Mal den Döner, den ich vier Stunden später gegessen hab … ein guter Döner schmeckt nämlich auch kalt“; den Crêpe will er später im Waschbecken waschen (3:30:21).
 - [Gag] 3:17:00 – Chat: „Adam sollte generell einmal pro Monat einen Stream machen, bei dem Geld, was heute reingekommen ist“.
-- [Gag] 3:19:47 – Bester Deppenapostroph laut Adam: ein Grill namens „Alex's Holzkohlengrill“.
+- [Gag] 3:19:47 – Bester Deppenapostroph laut Adam: ein Holzkohlengrill, dessen Besitzer Alex heißt: auf dem Schild steht „Alex, dann ein s und dann Apostroph“, also Alexs' Holzkohlengrill.
 - [Person] 3:20:11 – Chatter „kalumbo85“ grüßt „willkommen bei den Drachis“; macht laut Chat IT-Support.
 - [Fakt] 3:21:34 – Smash ist selbständig und Informatikstudent. Adams Trick: „ich sag, ich bin Taxifahrer, dann fragen die Leute höchstens nach dem Weg … und dann sag ich, ich bin nicht von hier“.
 - [Fakt] 3:24:33 – Saarländisches Wort „buppern“ („da buppert das Herz“), Adam kennt es aus einer Anekdote mit der Familie einer Ex-Freundin [kein Gag, private Details Dritter].

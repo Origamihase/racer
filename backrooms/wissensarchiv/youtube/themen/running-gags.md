@@ -1,6 +1,6 @@
 # SkylineTV – Running Gags, Catchphrases, Insider und Zitate
 
-Quelle: alle Gag-, Begrüßungs- und Verabschiedungsbefunde aus 583 Transkripten (Eingang `_eingang/gags.txt`, rund 5.900 Zeilen, 2012–2026). Belege im Format Datum · Link mit Sprungmarke · Notiz. Das Datum ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. „insgesamt N Erwähnungen“ zählt die Befundzeilen, in denen das Stichwort vorkommt, „insgesamt in N Videos“ die Videos, in deren Abschrift es steht (623 Videos, Stand 22.12.2026). Am 22. und 23.12.2026 kamen 534 Belege aus der zweiten Lesung aller Abschriften, aus Twitch-Clips und aus dem Podcast Henke's Corner dazu. Belege kommen aus drei Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Zitate stehen, wo möglich, nach dem Vergleich beider Abschriften (YouTube und Whisper). Markierungen nach AUFTRAG: **[kein Gag]** = heikles Thema (Politik, echte Marke als Werbung, Gesundheit, Privatpersonen usw.), wird trotzdem dokumentiert.
+Quelle: alle Gag-, Begrüßungs- und Verabschiedungsbefunde aus 583 Transkripten (Eingang `_eingang/gags.txt`, rund 5.900 Zeilen, 2012–2026). Belege im Format Datum · Link mit Sprungmarke · Notiz. Das Datum ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. „insgesamt N Erwähnungen“ zählt die Befundzeilen, in denen das Stichwort vorkommt, „insgesamt in N Videos“ die Videos, in deren Abschrift es steht (623 Videos, Stand 22.12.2026). Am 22. und 23.12.2026 kamen 672 Belege aus der zweiten Lesung aller Abschriften, aus Twitch-Clips, aus dem Podcast Henke's Corner und aus dem SkylineTV-Wiki dazu, darunter elf ganz neue Abschnitte (von den Kaugummiautomaten bis zu den Robotern). Belege kommen aus vier Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Einzelne Belege führen ins SkylineTV-Wiki (`skylinetv.live`), auch dort ist das Datum der Tag des Streams, soweit es einen gibt. Zitate stehen, wo möglich, nach dem Vergleich beider Abschriften (YouTube und Whisper). Markierungen nach AUFTRAG: **[kein Gag]** = heikles Thema (Politik, echte Marke als Werbung, Gesundheit, Privatpersonen usw.), wird trotzdem dokumentiert.
 
 ---
 
@@ -1048,6 +1048,177 @@ Adam geht mitten im Gespräch einfach weg („Adams Klassiker“) oder versteht 
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=1172 · nominierter Clip: läuft immer wieder aus dem Foto
 - 2025-03-30 · https://youtu.be/0P5cAraQKQY?t=0 · „Du willst gar kein Foto? … nee, okay, tschüss.“
 - 2025-05-31 · https://youtu.be/-aQL1RtnzYk?t=1427 · „Adams Klassiker: mitten in Unterhaltungen einfach wegzugehen“
+
+### Kaugummiautomaten
+An einem Kaugummiautomaten kommt Adam nicht vorbei, „dann bin ich ein bisschen …“, und sobald nichts herauskommt, ist es ein „Scam-Betrugs-Automat“. Anfang 2022 wird daraus ein eigenes Spiel: Der Chat wettet mit Kanalpunkten auf die Farbe der nächsten Kugel und auf den nächsten „Scambetrug“, also Münze weg und nichts gezogen. Höhepunkt ist am 24. März 2022 ein Automat mit sieben Kammern in Borken (Hessen), auf den ihn ein Fotograf von Instagram hingewiesen hatte.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2499 · Saarbrücken, mitten in der Brückenkunde: „Ja, sorry, ich bin ein bisschen abgelenkt, wenn da so ein Kaugummiautomat kommt, dann bin ich ein bisschen …“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2552 · Heraus kommt eine Kugel, die wie ein weinendes Auge aussieht: „Weil ich es jetzt von seinen Freunden getrennt habe, ist das ganz fürchterlich.“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=3256 · Gifhorn: Den Trick mit dem Kieselstein statt der Münze lehnt er ab, „weil dann kommt das nächste Kind und vielleicht geht dann der Automat nicht mehr“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=3305 · Gifhorn: In der Kapsel steckt ein Anhänger: „was soll ein Kind eigentlich jetzt mit einem Dollar-Emoji“? Er kommt an Adams Schlüsselbund.
+- 2021-12-28 · https://youtu.be/5ByMA-cwhyk?t=985 · Seattle: Zur Kaugummiwand führt ein eigener Wegweiser. „Wahrscheinlich wurden die so oft gefragt, dass sie völlig genervt waren.“
+- 2022-02-06 · https://skylinetv.live/wiki/index.php?title=06.02.2022_Tesla-Navi_ferngesteuert · Gifhorn, am Ende der ferngesteuerten Fahrt: Wetten am Kaugummiautomaten nahe dem Parkplatz
+- 2022-02-12 · https://skylinetv.live/wiki/index.php?title=12.02.2022_Karton-Action_in_Alsfeld · Alsfeld: wieder Kanalpunktwetten, nur ist an diesem Automaten die rechte Ausgabe defekt
+- 2022-03-24 · https://skylinetv.live/wiki/index.php?title=24.03.2022_Kaugummiautomaten_suchen · Zur Vorbereitung sucht Adam mit den VIP-Zuschauern den Automaten mit den sieben Kammern. Er steht tatsächlich da.
+- 2022-03-24 · https://skylinetv.live/wiki/index.php?title=24.03.2022_Am_7-Fach-Kaugummiautomaten · Am Abend steht er mit Licht und mehreren Kameras auf dem Bürgersteig davor. Sechs Wetten, unter anderem: Kommt unter 15 Ziehungen ein „Scambetrug“ vor? (Nein.)
+- 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=238 · Köln: Im Battle gegen einen Gast mit Halskette fällt Adam auch dazu der Automat ein: „krass, dass es noch Kaugummiautomaten gibt, die so eine Kette für 50 Cent ausspucken“
+- 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=90 · Fulda, Rosenmontag: 50 Cent eingeworfen, nichts kommt: „Scam-Betrugs-Automat“
+
+### Deppenapostroph
+Adam achtet „akribisch“ auf Rechtschreibfehler an Läden und am liebsten auf den Apostroph, der dort nicht hingehört. Schon am ersten Live-Abend will er daraus eine eigene Sendung machen, zwei Tage später sucht der Chat mit, und in Saarbrücken gibt es Schulnoten für die Zeichensetzung. In München erzählt er einem Passanten sogar, er arbeite hauptberuflich in der „Qualitätssicherung für Schilder“.
+- 2015-05-03 (Upload) · https://youtu.be/bR_KNw2caaE?t=76 · Platz 7.520.617 der meistabonnierten Kanäle, noch vor „Erika’s Testkanal“. Dessen Apostroph ist „natürlich ein völlig unprofessioneller Schachzug“.
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=4246 · Berlin, erster Live-Abend: ein Schild mit „Snack's“ bringt ihn auf die Idee einer Sendung über Apostroph-Fehler. Meistens sei es sogar ein Akzent.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=8856 · Coburg: Der Chat schickt ihn los, Schilder mit Deppenapostroph zu suchen, „in Berlin wurde ich nämlich fündig“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=10539 · Coburg: Ein Handyladen macht alles richtig. „Man könnte in einem Handyladen eigentlich mit allem rechnen, mit jedem Apostroph.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=1743 · Dortmund: ein Deppenapostroph an einem Laden, mitten im größten Trubel: „Ich weiß, die Ereignisse überschlagen sich hier, aber guck mal.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=4941 · Saarbrücken, Note für ein Ladenschild: „kein Plural-Apostroph, die Leertaste war auch kaputt, ich gebe eine Zwei … Zwei minus“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=11983 · Saarbrücken: Der Chat fragt nach den Deppenapostrophen des Tages. „Ja, steht ihr auf den Scheiß? … Wenn ihr darauf steht, dann suche ich noch ein paar.“ Bester Fund bisher: der Holzkohlengrill von Alex, „dann ein s und dann Apostroph“.
+- 2017-03-30 · https://youtu.be/3NLWznkppoM?t=349 · München: Qualitätsprüfer für Schilder, zuständig für Druckauflösung und Apostrophe
+- 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=1051 · Bern: Auf der Packung einer Mystery-Box sitzt der Apostroph so hoch, dass er rätselt: „Ich weiß nicht, ob da jemand gesabbert hat“
+- 2023-01-28 · https://youtu.be/uy5tdNgHiFw?t=16 · Neuwied: Auch 2023 fällt ihm an einem Imbiss noch der Deppenapostroph auf
+
+### Poller
+In Augsburg tragen Adam und sein Guide Malte am 2. November 2017 einen Absperrpoller ein Stück weiter, und ein Anwohner droht mit der Polizei. Den Rest des Abends spielt Malte die „SkylineTV-Rechtsberatung“, und der Chat findet einen Online-Shop nur für Poller. Seitdem ist jeder Poller eine Anspielung, und Aschenbecher werden nur noch mit juristischem Beistand verrückt.
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=10267 · Augsburg: Adam trägt den Poller zurück. „Ich werde mich mit dem Rücken zudecken, damit die mich nicht sehen. Das ist mir zu unangenehm.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=10355 · Augsburg, Rechtslage: „Was sagst du als Jurist dazu, als besoffener Jurist?“ – „Im Prinzip nicht, also zumindest nicht strafrechtlich.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=11389 · Augsburg: Malte telefoniert zum Schein mit der Polizei: „Ja, hier ist SkylineTV-Rechtsberatung … Den Poller haben wir mitgebracht.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=11479 · Augsburg: „Du meinst, es gibt wirklich einen Online-Shop nur für Poller?“ – „Ja, wo willst du Poller sonst kaufen?“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=17899 · Augsburg, beim Aufbruch aus dem Pub: „Das muss immer alles einen Meter weiter weg stehen, Malte.“
+- 2017-11-02 · https://youtu.be/H-UyQWIEqDo?t=557 · Augsburg, ein Zuschauer sieht nach dem Vogeltor die Rettung: „wir sind jetzt im anderen Stadtgebiet, weil wir durch das Tor gegangen sind. Dadurch sind wir safe.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=9052 · Nürnberg, Rückblick auf den Poller-Shop aus dem Chat: „Überspitzter kannst du die reale Welt nicht darstellen.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=13555 · Bielefeld: „Oh fuck, ein Poller.“ Und gleich danach, vor einem kaputten Schild: „Das war ich nicht. Das war schon vorher da.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=857 · Hamburg: Adam stolpert fast über einen. „Hamburg hat eine sehr hohe Pollerdichte“.
+- 2018-04-26 · https://youtu.be/3Bz2WAeyeXI?t=903 · Greifswald: „Lass uns wieder Poller klauen.“ Am dicken Stahlpoller vor der Wiecker Klappbrücke packen Adam und Malte auf drei gemeinsam an, den Rest soll die Nachbearbeitung erledigen.
+- 2018-05-24 · https://youtu.be/dETFBlka8cc?t=1113 · Bocholt: Eine Schranke, neben der schon ein Poller steht. „Also was schrankt dieses Ding?“
+
+### „Scheiße, Schirm kaputt“ und „Bucht Georg!“
+Regen und Adams Schirme vertragen sich nicht. In Augsburg wird im Mai 2017 noch die „Regenschirmdichte“ gemessen, am 14. September 2017 in Graz stülpt der Wind dann den einzigen Schirm um. Guide Georg biegt ihn den ganzen Abend wieder gerade und bekommt dafür einen Werbespruch, der bleibt: „Wenn auch ihr einen kaputten Regenschirm habt: bucht Georg.“ Danach versucht es Adam mit einem freihändigen Ringschirm, der nicht an den Arm passt.
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=15 · Augsburg, Wetterbericht zum Einstieg: „Ungefähr 100 von 100 Leuten haben einen Schirm, wenn sie überhaupt noch draußen sind.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=4792 · Augsburg, Wettercheck: „Fällt es euch auch immer so schwer, festzustellen, ob es draußen regnet? … Aber in Augsburg ist es kein Problem. Da kann man überall hingucken und es regnet überall.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=5660 · Augsburg, Blick nach draußen: „So, kurzer Check. Wer hat den größten Regenschirm?“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=9990 · Augsburg: „Ich finde, Regenschirme sind ein guter Bestandteil unseres Lebens.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=15080 · Buxtehude: Adam hat drei Schirme gekauft und schenkt Vivi Joy einen davon. „Das ist die beste Gage, die ich hatte.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=10255 · Hannover, Unwetter mit einem einzigen Schirm: Der Chat löst das wie das Ziegenrätsel am Fluss, immer zwei gehen hinüber und einer kommt mit dem Schirm zurück
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=5082 · Graz: „Scheiße, Schirm kaputt.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=11111 · Graz, mitten im Vorlesen einer großen Spende: „Scheiß Schirm! Moment mal, was?“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=11210 · Graz, Reparaturanleitung: „Man muss einfach nur so ein bisschen treten. Dann geht das wieder.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=11869 · Graz: Adam überreicht Georg „symbolisch diesen völlig kaputten Schirm“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=12806 · Graz, der Ursprung: „Dieser Stream wäre ohne Georg nichts, denn unsere Regenschirme wären schon längst kaputt. Wenn auch ihr einen kaputten Regenschirm habt: bucht Georg.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=13006 · Graz, an der Sprechanlage der Polizei: „Ich wollte fragen, ob Sie noch einen Schirm haben zufällig.“ – „Nein, wir haben keinen Schirm für Sie.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=2484 · Gifhorn: Aus der Telegram-Gruppe kommt der Tipp für einen Schirm zum Umhängen. „Das Ding funktioniert überhaupt nicht … die Verarschung Number One“.
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=822 · eine Woche später, der Ringschirm im Test: „wie soll das Ding denn viereinhalb Sterne haben?“
+- 2020-04-30 · https://skylinetv.live/wiki/index.php?title=30.04.2020_Flughafenerkundung_FFM_mit_Mindestabstand · Frankfurt: Der Schirm öffnet sich von selbst, wird irgendwann hingeworfen und ist am Ende völlig ramponiert
+- 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=371 · New York: Nach drei bis vier Stunden im Regen kauft Adam einen Schirm im Spielzeugladen, laut ihm für 35 Dollar
+- 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=403 · Paris: der Schirm aus dem Souvenirladen für 17 Euro
+- insgesamt in 34 der 623 Videos zu hören („Regenschirm“)
+
+### Der Straßenbahnfahrer von Graz
+In Graz hält am 14. September 2017 ein Straßenbahnfahrer extra an und steigt aus, um Adam das Filmen zu verbieten. Adam verspricht, sich „umgehend eine Drehgenehmigung“ zu besorgen, und widmet dem Mann danach den halben Abend. In den Wochen darauf wird er zur Figur, die überall auftaucht, wo etwas verboten sein könnte.
+- 2017-09-14 · https://youtu.be/0HELCCdt_1w?t=798 · Graz: „Ich werde mir umgehend eine Drehgenehmigung besorgen.“ Der Fahrer habe trotzdem gewonnen, „weil ich renne hier rum mit einem halben Schirm“, „und der sitzt im Trockenen“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=12088 · Graz, die Begrüßung: „Ach, wir streamen HD. Sind Sie der Fahrer oder sind Sie die Security?“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=12156 · Graz, fast eine Auszeichnung: „wie gesegnet ist denn jetzt dieser Stream, wenn der Fahrer höchstpersönlich von der Straßenbahn aussteigt“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=12479 · Graz: „Mein Schirm ist sowas von durch. Genau wie der Straßenbahnfahrer heute Abend.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=12521 · Graz: Die Bahn kommt noch einmal vorbei. „Lacht er wegen meinem scheiß Schirm oder lache ich über ihn?“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=14914 · Graz, eine Widmung am Drive-in-Fenster: „Es geht raus an den Straßenbahnfahrer.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=740 · Osthessen, drei Wochen später: Drinnen spannt man keinen Regenschirm auf, „weil dann kommt immer ein Straßenbahnfahrer“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=577 · Augsburg: Eine leere Straßenbahn versperrt den Weg, aber wer daran etwas macht, bekommt es mit dem Straßenbahnfahrer aus Graz zu tun
+
+### Visitenkarten und der „Ankündigungsadam“
+Monatelang kündigt Adam 2017 Visitenkarten an, die nie fertig werden („die Leute nennen mich schon Ankündigungsadam“), dann stimmt der Chat über den Entwurf ab. Ab August 2017 verteilt er sie zu Tausenden: hinter Scheibenwischern, in fremden Kartenhaltern und sogar an Katzen. Weil sie nass werden, sind sie bald gewellt, und im März 2018 hat er noch 23.480 Stück, „wegen Mengenrabatt“.
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=2208 · Dortmund: Bei Ärger wegen Dreharbeiten verteile er versehentlich die Karten von Massengeschmack. „Nein, kleiner Spaß, Herr Kreymeier.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=5896 · Hannover: „die Leute nennen mich schon Ankündigungsadam, weil ich immer Sachen ankündige und dann dauern die“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=5195 · Landshut: Die Zuschauer stimmen über die Entwürfe ab
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=896 · Soltau: Abstimmung über drei Entwürfe, am selben Abend wird die neue Karte in die Kamera gehalten
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4117 · Gelbensande: Karten hinter die Scheibenwischer geparkter Autos, „das ist wirklich so Billo-Marketing, was niemanden irgendwas bringt“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=12000 · Wilhelmshaven: Die Karten fallen in den nassen Strandsand. „Das ist meine Lieblingskarte geworden hier.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=16417 · Wilhelmshaven: „Das Problem ist, ich habe vorhin mit den Karten geduscht. Das ist eine lange Geschichte.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=13482 · Augsburg: „Die Leute haben mir mal 10.000 Mal gesagt, Adam, jetzt druck mal Visitenkarten aus.“
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=8865 · London: „ich hab noch 23.480 von diesen Visitenkarten – wegen Mengenrabatt“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14821 · Ingolstadt: Die Karten haben abgerundete Ecken, „das hat 3,80 Euro extra gekostet“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=3471 · Potsdam: Er steckt seine Karten in den Kartenhalter einer Goldschmiede: „diesen Kartenhalter haben wir ja extra gekauft … damit wir unsere Karten dahin stellen“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6787 · Potsdam: Neben den Konfettihaufen gehört eine Karte, „damit die wissen, wo sie anrufen können“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12544 · Koblenz: „ich habe mich von dem Brunnen anpissen lassen, deswegen sind die jetzt ein bisschen gewellt“
+- 2018-06-07 · https://youtu.be/Kw387jcei5E?t=1442 · Valletta: Auch Katzen bekommen eine. „Sie nimmt die Karte, die nächste Katze.“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=8870 · Wolfsburg: Die Karten wirken, ein Fremder ruft an und fragt nach einem Fußballspiel. „Achso, wir streamen in Full HD. Gut, aber das weiß er ja, oder?“
+- 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=364 · Köln 2026: Er bekommt eine Visitenkarte in Form einer Diskette. „Jetzt habe ich 1,44 Megabyte Speicherplatz.“
+- insgesamt in 46 der 623 Videos zu hören („Visitenkarte“)
+
+### Fletball
+In Buxtehude erfindet Adam am 15. Juni 2017 mit Guide Vivi Joy eine Sportart: Man spielt sich einen Ball mit federnden Fangscheiben über ein Fleth zu, bis er im Wasser landet. Die angekündigte „Fletball-WM“ wird zum Dauerversprechen, das Hallenturnier vom Oktober 2017 fällt aus. Gespielt wird trotzdem weiter, auf dem Floß in Braunschweig und in Malente, wo Adam den ersten Satz gewinnt.
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=9542 · Buxtehude, die Erfindung: „Lass uns es Fletball nennen und dann machen wir eine WM draus.“ Der Chat zählt mit: „Nicht mal einen Meter hast du geschafft“.
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=9729 · Buxtehude, die erste Taktik: „Gegen Baum und rüber. Das ist einfach, weil ich es mit Gewalt gemacht habe.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=10834 · Buxtehude: Für den Seitenwechsel geht es außen herum über die Brücke, „jetzt muss man einmal erst mal zehn Jahre hier rumlaufen“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=12249 · Buxtehude, warum hier nichts anderes geht: „Das ist halt eher so Fletballstadt, ne?“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=7407 · Hamburg, drei Tage später: „Oh, ich hätte voll Bock mal Flethball mit dir zu spielen. Aber ohne Fleth.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10047 · Braunschweig: Auf dem Floß heißt es „Floßball“, und der Ball kostet angeblich 85 Euro
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=11258 · Braunschweig, „Unser Spiel aus Buxtehude“ an einer Strandbar ohne Fleth: „Das ist eine abgerundete Variante.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=0 · Osthessen: „Heute das große Fletball-Hallenturnier“ – „Ah, ne doch nicht.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=256 · Regelkunde: Im Winter spielt man die Wintermeisterschaft, kurz WM, im Sommer klassisch über ein Fleth, „idealerweise in Buxtehude“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=2973 · „Aber genug BahnTV. Kommen wir zum Spielplan.“ Das nächste Spiel? „Also, immer noch nichts.“
+- 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=8878 · Torfhaus, auf dem Glatteis: „hier jetzt eine Runde Fletball, das wär's“ – „Oh, Fletball, die Special Edition“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=7457 · Malente: „normalerweise über Fleth. Deswegen heißt es Fletball.“ Gespielt wird bis 21.
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9210 · Malente: Den ersten Satz gewinnt Adam mit 21 zu 13
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=18328 · Hamburg: Der Chat fordert eine Runde, aber der „Fletball-geeichte Ball“ ist nicht dabei
+
+### Sightseeing-Busse und die „Scambus-Tour“
+Auf Reisen setzt sich Adam gern oben in den Doppeldecker, und fast immer geht etwas schief: Der Audioguide spielt nur Musik, der bezahlte Bus kommt nicht, oder er macht gerade Feierabend, wenn Adam ihn endlich eingeholt hat. 2024 heißt das in Miami „Scambus-Tour“ und gilt als „große Institution unserer Liveshows“, in New York sucht er kurz darauf freiwillig den nächsten Verkäufer.
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=1315 · Kapstadt: Er sitzt schon oben und weiß nicht, welche Linie es ist. „Ich habe jetzt alle Linien recherchiert und jetzt steht hier aber nichts dran.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=3853 · Kapstadt, Urteil über den Audioguide: „Vorhin war die Hälfte Musik.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=9010 · Bielefeld: Zur Not tut es ein Linienbus. „Ich benutze das immer als Sightseeing-Bus.“
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=8258 · London, hinten im Doppeldecker: „hinten sitzen die ganz coolen Jungs, die, die livestreamen“
+- 2019-03-14 · https://youtu.be/CwlIG7rhTSs?t=190 · New York: Der bezahlte Bus kommt nicht. „Ich glaube, er ruft jetzt auch schon an bei der Scam-Hotline“.
+- 2019-03-14 · https://youtu.be/CwlIG7rhTSs?t=252 · New York, dann doch im Bus, mit Kopfhörern für die Erklärungen: „Und man hört einfach nichts.“
+- 2022-01-22 · https://skylinetv.live/wiki/index.php?title=22.01.2022_Spaziergang_durch_Schweinfurt · Schweinfurt: Adam fragt einen Busfahrer vergeblich, ob er seinen Bus als Sightseeing-Bus benutzen darf
+- 2023-04-29 · https://youtu.be/XRwjv__9TuI?t=2548 · Oslo: Nach einer Verfolgungsjagd erwischt er den Bus, doch der macht Feierabend. „Oh nein, mein Leben!“
+- 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=7 · Miami: die „Scambus-Tour“, eine „große Institution unserer Liveshows“
+- 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=130 · Miami: „Das ist genau die Busqualität, die ich doch immer so in Erinnerung habe. Die Kabel noch so rumlaufen und so.“
+- 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=193 · Miami: Der Audioguide weiß, dass man hier einkaufen kann. „Ja, das ist so langsam die Menge von Wissen, die ich für 55 Dollar erwartet habe.“
+- 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=181 · New York: „Es war noch nie so schwierig, wie dass ich mir eine Scambustour andrehen lasse.“
+- 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=487 · New York: „Warte mal, warum überholt uns der Bus? Bezahlen die mehr oder was?“
+
+### Autogramme
+Adam unterschreibt, was man ihm hinhält: Klorollen, Null-Euro-Scheine, Kartons. Das erste Autogramm auf einer Klorolle ist eine gezeichnete Wolke, „weil mein Nachname Wolke ist“. Genauso gern verschenkt er die Unterschriften anderer, „für Ebay oder sowas“.
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=7412 · Berlin, eine markierte Klorolle als Trostgeschenk: „ich würde so aus hygienischen Gründen jetzt vielleicht die ersten drei Blätter nicht nehmen, aber ab da geht's bestimmt“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=7459 · Berlin: „Mein erstes Autogramm auf eine Klorolle.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14821 · Ingolstadt: Ein Schein aus Südafrika soll durch seine Unterschrift wertvoll werden, dann vergessen alle das Unterschreiben: „Dann ist es tatsächlich nur 13 Euro wert.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=6717 · Hamburg: Ein Zuschauer aus dem Miniatur Wunderland wünscht sich „ein Autogramm auf meinen Arbeitsplatz“
+- 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=334 · Sülze: Ein Zuschauer bringt mit dem Rad Getränke vorbei und bekommt „ein Autogramm live in Full HD“
+- 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=741 · Hannover, Unterschrift auf einem Geschenkkarton: „hiermit taufe ich dich als Geschenkgeber“
+- 2022-12-18 · https://youtu.be/j-thOAKXj7Y?t=292 · Hannover: „Gib mir ein Autogramm.“ – „Ich habe einen 0-Euro-Schein unterschrieben.“
+- 2023-02-05 · https://youtu.be/TRqT3vSdwxg?t=151 · Erfurt: „Darf ich euch ein Autogramm von Rumathra anbieten?“ – „Ja, gerne.“ – „Ist original.“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=196 · Leuna: Ein Fan lobt das Motiv der Autogrammkarte. „Ich werde das Gefühl nicht los, dass du dich in mich verliebt hast.“
+- 2023-12-02 · https://youtu.be/Rk8wBt3yK2A?t=298 · Dortmund: „Dieses Autogramm war kostenfrei. Nein, Spaß.“
+- insgesamt in 38 der 623 Videos zu hören („Autogramm“)
+
+### Lustige Friseurnamen und Adams Friseurbesuche
+Schon in Coburg will Adam im Januar 2017 eine Liste mit Friseurnamen führen, und noch 2018 kommen neue Funde dazu („Frise-T-Bär“). In Mainz soll er in einem Salon Grüße einer Firma ausrichten, die dort niemand kennt. Am 17. Januar 2019 bezahlen ihm die Zuschauer einen ganzen „Abend beim Friseur“ mit Haarschnitt live, und am Ende schneidet er selbst.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5088 · Coburg, erster Eintrag der Liste: „Haarsträubend“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=2641 · Erfurt: Für 20 Euro würde er sich live die Haare schneiden lassen. Ein Irokese ist ausgeschlossen, er hat noch Termine mit seriösen Kunden.
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=4074 · Augsburg: Er war tags zuvor in Krakau beim Friseur, „weil die Friseure billig sind“
+- 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=2952 · Mainz: Er soll zu einem Friseur gehen und dort „alle von der Firma Lirsch“ grüßen. Niemand kennt sie.
+- 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=3782 · Mainz, das Nachspiel: Nächste Woche will er dort mit leicht verstellter Stimme anrufen: „Man hat euch nicht gesehen, aber ich finde euch eigentlich ganz cool. Ich würde einen Termin machen.“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=4235 · Wolfsburg, aus der Reihe „Lustige Friseurnamen“: „Frise-T-Bär, ein Wortspiel, das man nicht auf Anhieb versteht.“
+- 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=110 · Norderstedt: „Macht ihr eigentlich auch Augenbrauen?“ – „Ja, klar.“ – „Okay, dann haben wir noch viel zu tun heute Abend.“
+- 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=333 · Norderstedt: „Adam sieht richtig schneidig aus mit der neuen Frisur.“ – „Naja, sie ist ja noch nicht fertig.“
+- 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=785 · Norderstedt, nach seinem ersten selbst gemachten Haarschnitt: „Ja, darf es dann noch eine Kopfmassage sein?“
+- 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=1347 · Bern, der Haken an der Kopfmassage bei seinem Friseur: „Das geht viel länger, als man für den Haarschnitt selbst braucht.“
+- 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=1509 · Bern, vor dem Star-Friseur: „Jetzt wäre die Challenge, kriegen wir was noch langweiligeres hin?“
+- 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=1073 · Köln 2026: Die Friseure am Messestand machen Pause. „Die kommen in so 20 Stunden wieder.“
+
+### Adam und die Roboter
+Auf Messen interviewt Adam Roboter wie Passanten und stellt immer dieselbe Frage: Steuert dich jemand fern? Im Mai 2023 geht er in Hamburg so dem Roboter auf den Grund, mit dem tags zuvor noch Knossi gesprochen hatte, denn durch ihn spricht offenbar ein Mensch. Er schließt Frieden mit ihnen, führt einen Roboterhund aus und gibt zu, dass er ihnen am liebsten beim Umfallen zusieht.
+- 2023-05-10 · https://youtu.be/M-_37PrxBAQ?t=137 · Hamburg: Wie kann der Roboter beweisen, dass ihn kein Mensch steuert? „Das kann ich dir nicht beweisen. Ich bin durchaus auch fernsteuerbar.“
+- 2023-05-10 · https://youtu.be/M-_37PrxBAQ?t=215 · Hamburg, noch einmal nachgefragt: „Diese Frage habe ich akustisch leider nicht verstanden.“
+- 2023-08-20 · https://youtu.be/UOjlylsAds0?t=378 · Hannover, zu einem Roboter: „ich muss mich entschuldigen, ich spreche Ihre Sprache nicht … ich bin ein Mensch, ich bringe viele Geschenke“
+- 2023-08-20 · https://youtu.be/UOjlylsAds0?t=721 · Hannover: „Hand aufs Herz, wie autonom bist du wirklich? Hinter dir ist doch bestimmt irgendjemand mit Fernbedienung“
+- 2023-08-20 · https://youtu.be/UOjlylsAds0?t=1231 · Hannover, beim Roboterkampf landet einer auf dem Kopf und fährt weiter: „Aus vorne geht auf einmal hinten, aus hinten geht vorne.“
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=1438 · Köln, Interview mit einem tanzenden Roboter, der kein Wort sagt: „inhaltlich natürlich auch halt sehr stark abgeliefert. Schweigen ist manchmal Gold.“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2055 · Berlin, Fragen zum Roboterhund: „versucht es die Menschheit auszulöschen oder macht es Männchen?“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2105 · Berlin, beim Gassigehen durch die Messehalle: „Hunde sind erlaubt, nur solange sie keinen Dreck machen.“
+- 2025-01-31/02-01 · https://youtu.be/G0QXAtFdkSM?t=534 · Nürnberg: Die Roboterkatze kommt nicht in Gang, der Stand entschuldigt sie auf Englisch: Sie sei müde, es sei der letzte Messetag
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5340 · Podcast Henke's Corner: Aus dem Rundfunk macht Adam ein Maskottchen, die Rundfunksau, als Roboterschweinchen
+- 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=104 · Köln, vor dem Roboter-Küken Blinky: „Ich finde das immer was Süßes, wenn Roboter auf die Schnauze fallen.“
+- 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=784 · Köln 2026, Friedensangebot: „ich hab nichts gegen euch. Also wir können gern in Frieden leben.“ Und falls doch einer umfällt: „sag vorher Bescheid, ich fang dich.“
+- 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=4028 · Köln 2026, zu einem Roboter-Pferd: „Das letzte Mal, als ich mit einem Pferd zu tun hatte, hatte ich das Gefühl, es will mich treten. Wie ist es bei dir?“
 
 ### Wiederkehrende Kleinigkeiten (2017–2025, je 2–3 Belege)
 - Rezeption / Hoteltester · 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1761 · 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4114 · 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7155
