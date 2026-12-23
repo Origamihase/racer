@@ -1280,7 +1280,7 @@ export const STUDIO = {
       'Der Chat ist völlig aus dem Häuschen. So laut war es hier lange nicht.',
       'Im Chat herrscht Ausnahmezustand. Der schönste, den es gibt.',
       'Der Chat schreibt nur noch in Großbuchstaben. Das ist ein sehr gutes Zeichen.',
-      '[rekord] Beste Stimmung! Der Chat will den alten Rekord knacken: vierzehn Stunden, sechsunddreißig Minuten.',
+      '[rekord] Beste Stimmung! Der Chat will den Rekord von damals knacken, vierzehn Stunden sechsunddreißig.',
       'Der Chat feiert dich gerade. Sogar James kommt mit dem Zählen kaum hinterher.',
       'So glücklich habe ich den Chat selten erlebt. Volle Fahrt voraus!',
       'Kurzer Stimmungsbericht: lauter Herzen, lauter Ausrufezeichen, keine einzige Beschwerde.',
