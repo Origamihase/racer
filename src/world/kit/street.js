@@ -4,7 +4,7 @@
 // (zur Fahrbahn). Teile mit freiem Text (Ortstafel, Wegweiser, Banner, Ziel) baut kit.build(name, { text … }) mit
 // einer Texttafel je Text (Leinwand einmal gemalt, im Cache); alles andere ist Instanz-Geometrie.
 import * as THREE from 'three';
-import { PAL, CITY, mix, lin, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
+import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike, baumStamm, astZiele } from './parts.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
@@ -1430,8 +1430,8 @@ export function stehendesAuto(b, typ, L, Wd, { farbe = null, grob = b.lod > 0, s
   const netz = einmal(`${typ}|${grob}`, () => parkNetze(p, LAMP_OFF, grob));
   const lack = farbe === null ? netz.lack : einmal(`${typ}|${grob}|${farbe}`, () => {
     const g = netz.lack.clone();
-    const [c, f] = [g.attributes.color, lin(farbe)];
-    for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * f[0], c.getY(i) * f[1], c.getZ(i) * f[2]);
+    const [c, f] = [g.attributes.color, new THREE.Color(farbe)];
+    for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * f.r, c.getY(i) * f.g, c.getZ(i) * f.b);
     return g;
   });
   b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => b.xf([0, 0, 0], [0, 0, 0], [Wd / (2 * p.half + 0.06), 1, L / p.L], () => {
