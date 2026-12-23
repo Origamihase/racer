@@ -523,43 +523,43 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
 
 // --- 5. Verkehr: vorn weiß, hinten rot ---------------------------------------------------------------------------------
 // Die Scheinwerfer der anderen Wagen waren nur ein helles Stück Lack: Nachts kam der Gegenverkehr ohne Licht, und in
-// den Spiegeln standen die Wagen dahinter dunkel. Jeder Wagen, nah wie fern, trägt vorn links und rechts eine Linse
-// (Grün der Maske, leuchtet mit uLampe) und hinten links und rechts ein Rücklicht (Rot der Maske), nirgends sonst.
+// den Spiegeln standen die Wagen dahinter dunkel. Jeder Wagen, in jeder seiner Formen (nah, mittel, fern), trägt vorn
+// links und rechts eine Linse (Grün der Maske, leuchtet mit uLampe) und hinten links und rechts ein Rücklicht (Rot der
+// Maske), nirgends sonst. Das rote Glas um das Rücklicht glimmt mit, das Bremslicht leuchtet nur beim Bremsen.
 {
   const { sunUniforms } = await import('../src/curve.js');
   const { CAR_TYPES, Vehicle } = await import('../src/models/vehicles.js');
-  const { TEIL, paletteLesen } = await import('../src/models/fernform.js');
+  const { TEIL, SPALTEN, paletteLesen } = await import('../src/models/fernform.js');
   const { LAMP_OFF } = await import('../src/world/kit/street.js');
   const FARBE = 0x3f8fd0;
   for (const [name, t] of Object.entries(TEIL)) {
-    const w = paletteLesen(FARBE, t);
-    ok(w.licht === (name === 'licht' ? 1 : 0) && w.vorn === (name === 'linse' ? 1 : 0), `Palette ${name}: Rot ${w.licht}, Grün ${w.vorn} (nur licht leuchtet rot, nur linse weiß)`);
+    const [ruck, stopp] = [false, true].map((brems) => paletteLesen(FARBE, t, brems));
+    const soll = { licht: [1, 1], lichtGlas: [0.45, 0.5], bremse: [0, 1] }[name] ?? [0, 0];
+    ok(Math.abs(ruck.licht - soll[0]) < 0.01 && Math.abs(stopp.licht - soll[1]) < 0.01, `Palette ${name}: Rot ${ruck.licht.toFixed(2)}, beim Bremsen ${stopp.licht.toFixed(2)} statt ${soll.join(' und ')}`);
+    ok([ruck, stopp].every((w) => w.vorn === (['linse', 'tagfahr'].includes(name) ? 1 : 0) && w.nachts === (name === 'seitenlicht' ? 1 : 0)), `Palette ${name}: Grün ${ruck.vorn}, Blau ${ruck.nachts} (nur linse und tagfahr leuchten weiß, nur seitenlicht nachts in seiner Farbe)`);
   }
   for (const art of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'schwer']) {
     const v = new Vehicle(art, { color: FARBE, plate: 'FD-BR 1', company: 0 });
-    for (const [form, netz] of [['nah', v.koerper], ['fern', v.fern?.[0]]]) {
-      if (!netz) continue;
-      const P = netz.geometry.attributes.position;
-      const N = netz.geometry.attributes.normal;
-      const U = netz.geometry.attributes.uv;
-      netz.geometry.computeBoundingBox();
-      const { min, max } = netz.geometry.boundingBox;
+    for (const [form, geometrie, m] of [['nah', v.formenNah[0], v.koerper.material], ['mittel', v.formenNah[1], v.koerper.material], ['fern', v.fern?.[0].geometry, v.fern?.[0].material]]) {
+      if (!geometrie) continue;
+      const { position: P, normal: N, uv: U } = geometrie.attributes;
+      geometrie.computeBoundingBox();
+      const { min, max } = geometrie.boundingBox;
       for (const [teil, ende, richtung] of [['linse', min.z, -1], ['licht', max.z, 1]]) {
         const seiten = new Set();
         let falsch = 0;
         for (let i = 0; i < P.count; i++) {
-          if (Math.round(U.getX(i) * 32 - 0.5) !== TEIL[teil]) continue;
+          if (Math.round(U.getX(i) * SPALTEN - 0.5) !== TEIL[teil]) continue;
           if (Math.abs(P.getZ(i) - ende) > 0.75) falsch++; // (Stoßfänger und Unterfahrschutz stehen davor)
-          if (N.getZ(i) * richtung > 0.5) seiten.add(Math.sign(P.getX(i)));
+          if (N.getZ(i) * richtung > 0.4) seiten.add(Math.sign(P.getX(i))); // (am Sportwagen liegen sie schräg im Kotflügel)
         }
         ok(seiten.has(1) && seiten.has(-1) && !falsch, `${art} ${form}: ${teil === 'linse' ? 'Scheinwerfer vorn' : 'Rücklicht hinten'} links und rechts (${[...seiten]}), ${falsch} Ecken am falschen Ende`);
       }
-      const m = netz.material;
       const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
       m.onBeforeCompile(sh, {});
       ok(m.emissiveMap && sh.uniforms.uLampe === sunUniforms.uLampe && sh.uniforms.uNass === sunUniforms.uNass, `${art} ${form}: Die Scheinwerfer kennen Nacht und Regen nicht`);
       // so hell sind sie (Faktor vor der Maske), gerechnet mit der Formel des Shaders: nachts und im Regen, sonst aus
-      const [, formel] = /totalEmissiveRadiance \+= vec3\(1\.6, 1\.72, 1\.9\) \* \((.*) \* emissiveColor\.g\);/.exec(sh.fragmentShader) ?? [];
+      const [, formel] = /totalEmissiveRadiance \+= \(vec3\(1\.6, 1\.72, 1\.9\) \* emissiveColor\.g \+ diffuseColor\.rgb \* \([\d.]+ \* emissiveColor\.b\)\) \* (.*);/.exec(sh.fragmentShader) ?? [];
       const an = formel && rechner(`float an() { return ${formel}; }`, 'an');
       ok(an && an({ uLampe: 0, uNass: 0 }) === 0 && an({ uLampe: 1, uNass: 0 }) === 1 && an({ uLampe: 1, uNass: 1 }) === 1 && an({ uLampe: 0, uNass: 1 }) > 0.4, `${art} ${form}: Die Scheinwerfer leuchten nicht nachts und im Regen oder am trockenen Tag (${formel})`);
     }

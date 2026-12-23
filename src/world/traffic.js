@@ -615,11 +615,11 @@ export class Traffic {
   /**
    * Nah- oder Fernform jedes Fahrzeugs nach seinem Abstand zum Auge bei (ex, ez) wählen (models/vehicles.js FERN,
    * Vehicle.formNach); zoom: Faktor der Schwelle (fernZoom). Einmal je Bild vor dem Zeichnen (main/bild.js): Die Form
-   * gilt dann für alle Durchgänge dieses Bilds.
+   * gilt dann für alle Durchgänge dieses Bilds. Mit ihrer Stelle auf der Straße rollen auch ihre Räder.
    */
   formen(ex, ez, zoom) {
-    for (const c of this.cars) c.v.formNach(augenAbstand(c.v, ex, ez), zoom);
-    for (const o of this.oncoming) o.v.formNach(augenAbstand(o.v, ex, ez), zoom);
+    for (const c of this.cars) c.v.formNach(augenAbstand(c.v, ex, ez), zoom, c.s);
+    for (const o of this.oncoming) o.v.formNach(augenAbstand(o.v, ex, ez), zoom, o.s);
   }
 
   /** Lage und Tempo des Spielers für die Fahrer (ohne seine Beschleunigung: die schätzt spieler). */

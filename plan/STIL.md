@@ -43,6 +43,14 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   Scheiben der parkenden Autos steht nur Himmel. Wer ein Fenster baut, meldet nichts an: Glas ist, was eine Glasfarbe der
   Palette hat oder überwiegend aus ihr gemischt ist (`GLAS`); was dahinter hängt, bekommt mit `glas:` die Nummer seiner
   Scheibe. Ferne Wahrzeichen mit eigenen Farben bleiben matt, im Dunst sähe man es nicht. `scheiben-test` prüft das.
+- Die Wagen des Verkehrs und die geparkten Autos der Orte sind seit dem 23.12.2026 runde Spielzeugautos mit einem eigenen
+  Gesicht je Typ, keine echten Marken. `src/models/karosserie.js` zieht die Haut, `gesicht.js` setzt Leuchten, Grill,
+  Leisten, Fugen und Leute hinein, `raeder.js` baut Reifen und Felgen; Kastenwagen, Sattelzug und Tieflader haben eigene
+  Dateien, Maße und Eigenheiten je Typ stehen in `autotypen.js`. Ein Wagen bleibt ein Netz mit einem Material: Jede Farbe
+  ist eine Spalte der Palette in `fernform.js`, auch was leuchtet. Was auf dem Blech liegt, teilt `blech.js` an den Knicken
+  der Karosserie und hebt es gemeinsam ab; damit es in der Ferne nicht flimmert, rückt es der Vertex-Shader über das
+  Attribut `lage` ein paar Tiefenstufen zum Auge. Derselbe Shader dreht die Räder. Wer ein Teil ergänzt, setzt es dort
+  ein und nicht als eigenes Netz. `autobau-test`, `fernverkehr-test` und `nachtlicht-test` prüfen das.
 - Am Rand der Straßen wachsen Grasbüschel und Wiesenblumen (`src/world/gras.js`): kleine dicht an der Kante des Asphalts,
   Horste am Rand des gemähten Streifens, lockerer in der Wiese dahinter und um die Füße der Bäume. Sie stehen in Flecken,
   nicht als Teppich, und jeder Fleck blüht in einer Farbe. Ein Halm nimmt am Fuß die Farbe der Wiese unter ihm und wird
@@ -166,8 +174,9 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
 - Ein Detailgrad je Entfernung, mit denselben Farben und derselben Silhouette:
   - Pflanzen: Mittelform ab 120 m, Fernform ab 300 m (E2; `FORMEN` in `src/world/rowcull.js`, im Rückspiegel und im
     Seitenfenster früher).
-  - Verkehr: Fernform ab 200 m aus demselben Bauplan wie die Nahform (`FERN` in `src/models/vehicles.js`); Polizei,
-    Begleitfahrzeug und Schwertransport bleiben nah.
+  - Verkehr: mittlere Form ab 40 m, Fernform ab 200 m, beide aus demselben Bauplan wie die Nahform (`MITTE` und `FERN` in
+    `src/models/vehicles.js`; zoomt die Kamera, entsprechend weiter weg); Polizei, Begleitfahrzeug und Schwertransport haben
+    keine Fernform. Geparkte Autos nehmen die mittlere Form mit feinerem Gesicht, ab 260 m die Fernform.
   - Häuser: Fernform ab 260 m; Hinterhäuser der 2. und 3. Reihe in eigener schlichter Form (B9b).
   - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11); die Plüschform bleibt nur für Brunnen-Standbilder.
 - Spielzeugmaßstab: Proportionen von Häusern, Autos und Figuren bleiben spielzeughaft; geändert wurden Kanten,
