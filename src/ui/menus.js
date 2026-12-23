@@ -1311,9 +1311,27 @@ export class Menus {
         range.setAttribute('aria-valuetext', zahl.textContent);
       };
       zeige();
+      // Auf dem Handy verschiebt schon das Aufsetzen den Regler. Erst beim Abheben steht fest,
+      // ob es ein Tipp/Ziehen war oder der Browser die Liste gerollt hat (pointercancel).
+      let finger = null;
+      range.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' && e.isPrimary) finger = { id: e.pointerId, vor: range.value };
+      });
+      range.addEventListener('pointercancel', (e) => {
+        if (!finger || e.pointerId !== finger.id) return;
+        range.value = finger.vor;
+        finger = null;
+        zeige();
+      });
+      range.addEventListener('pointerup', (e) => {
+        if (!finger || e.pointerId !== finger.id) return;
+        const vor = finger.vor;
+        finger = null;
+        if (vor !== range.value) this.h.setting(key, parseFloat(range.value));
+      });
       range.addEventListener('input', () => {
         zeige();
-        this.h.setting(key, parseFloat(range.value));
+        if (!finger) this.h.setting(key, parseFloat(range.value));
       });
     };
     el('h3', 'set-head', list, 'Ton & Radio');

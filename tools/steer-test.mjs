@@ -1014,6 +1014,17 @@ section('Fahr-Einstellungen (alte Spielstände)');
   check('alter Spielstand → Voreinstellungen (Handy: Tempomat an)', driveSettings(old, true).cruise === true && driveSettings(old, false).cruise === false);
   const broken = { laneAssist: 'kaputt', curveAssist: 3, steerSens: 7, tipLane: 'ja', cruise: null, touchMode: 'x', vibration: 1 };
   check('kaputte Werte → Voreinstellung', JSON.stringify(driveSettings(broken, false)) === JSON.stringify(driveDefaults(false)));
+  // Neue und alte Spielstände starten in der Mitte. Auch die beiden Anschläge sind gültige eigene Werte.
+  for (const touch of [false, true]) {
+    for (const eintrag of [{}, old, broken, { steerSens: null }, { steerSens: 0 }, { steerSens: 1 }]) {
+      const ds = driveSettings(eintrag, touch);
+      const p = new Player();
+      p.configure(playerOptions(ds));
+      p.reset({});
+      const soll = [0, 1].includes(eintrag.steerSens) ? eintrag.steerSens : 0.5;
+      check(`Lenkempfindlichkeit (${touch ? 'Touch' : 'Tastatur'}), gespeichert ${eintrag.steerSens} → ${soll}`, ds.steerSens === soll && p.opts.sens === soll);
+    }
+  }
   const mine = { laneAssist: 'an', curveAssist: 'stark', steerSens: 0.4, tipLane: true, cruise: true, touchMode: 'tasten', vibration: false };
   const ds = driveSettings({ ...old, ...mine }, false);
   check('eigene Werte bleiben erhalten', Object.keys(mine).every((k) => ds[k] === mine[k]));
