@@ -345,7 +345,7 @@ for (const C of CASES) {
     tex: new THREE.Texture(),
     mat: { color: new THREE.Color() },
   };
-  const core = { F: { std: (o) => W.std(o) } };
+  const core = { F: { lambert: (o) => W.lambert(o) } };
   const parent = new THREE.Group();
   // zieht der Bau Zufall, verschiebt er die Welt (Prüfstände mit festem Keim, Gegenverkehr)
   const random = Math.random;

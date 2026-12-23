@@ -10,11 +10,12 @@
 import * as THREE from 'three';
 import { W } from '../../curve.js';
 import { BRIDGE } from '../../map/crossings.js';
-import { riverWater } from '../kit/river.js';
+import { riverWater, mitUfer } from '../kit/river.js';
 import { meadowTexture, GROUND_Y } from './ground.js';
-import { terrainAt } from './bridgeplan.js';
+import { terrainAt, uferVon } from './bridgeplan.js';
 import { bandsOf, centreline, ARM_STATIONS } from './bandplan.js';
 import { NAH, Raten } from './raten.js';
+import { mitUferrand, uferPlan, Bewuchs } from './ufer.js';
 
 export { bandsOf, inBand } from './bandplan.js';
 
@@ -25,6 +26,8 @@ const CLEAR = 46;
 // Querschnitt einer fremden Straße in ihrem Rahmen (Landstraße 3 … 11, Autobahn samt Gegenfahrbahn −29 … 11), mit Luft
 const FOREIGN = [-31, 14];
 const ARC = 12;
+// so weit die Arme entlang stehen Schilf und Steine am Ufer (Meter)
+const ARM_BIS = 160;
 // Breite einer Spalte des Wassers (Meter)
 const WCOL = 12;
 
@@ -90,6 +93,7 @@ function* sweep(b, pts, sm, plugs, inward) {
   const bn = [];
   const bc = [];
   const buv = [];
+  const br = []; // Meter bis zum Wasser (Kies, ufer.js)
   const bi = [];
   const pp = [];
   const pn = [];
@@ -126,6 +130,7 @@ function* sweep(b, pts, sm, plugs, inward) {
         bn.push(0, 1, 0);
         bc.push(...colOf(b, D));
         buv.push(q[0] / 7, -q[2] / 7);
+        br.push(Math.abs(D) - b.half);
       }
     }
     if (i > 0) {
@@ -162,17 +167,17 @@ function* sweep(b, pts, sm, plugs, inward) {
     if (i % 16 === 15) yield;
   }
   orient(wp, wi, 1);
-  const water = geo(wp, wi, [['uv', wuv, 2]]);
+  const water = mitUfer(geo(wp, wi, [['uv', wuv, 2]]), uferVon(b));
   water.computeVertexNormals();
   yield;
   orient(bp, bi, 1);
-  const bank = geo(bp, bi, [['normal', bn, 3], ['color', bc, 3], ['uv', buv, 2]]);
+  const bank = mitUferrand(geo(bp, bi, [['normal', bn, 3], ['color', bc, 3], ['uv', buv, 2]]), br);
   bank.computeVertexNormals();
   yield;
   let plug = null;
   if (plugs) {
     orientTo(pp, pi, inward);
-    plug = geo(pp, pi, [['normal', pn, 3], ['color', pc, 3], ['uv', puv, 2]]);
+    plug = mitUferrand(geo(pp, pi, [['normal', pn, 3], ['color', pc, 3], ['uv', puv, 2]]));
   }
   return { water, bank, plug, ranges };
 }
@@ -222,7 +227,7 @@ function fillers(b, sm) {
     ['color', new Array(n * 3).fill(1), 3],
     ['uv', pos.flatMap((v, i) => (i % 3 === 0 ? [v / 7] : i % 3 === 2 ? [-v / 7] : [])), 2],
   ]);
-  return g;
+  return mitUferrand(g);
 }
 
 export class RiverBands {
@@ -324,6 +329,23 @@ export class RiverBands {
       arms.push(arm);
       yield;
     }
+    // Schilf und Steine an beiden Ufern, auch ein Stück die Arme entlang
+    const U = (it.ufer = [C.pts[ic - 1].u, C.pts[ib].u]);
+    it.bewuchs = new Bewuchs();
+    for (const sg of [-1, 1]) {
+      let i = 1;
+      uferPlan(b.key + sg, U[0] - ARM_BIS, U[1] + ARM_BIS, (stein, u, e, k, hoch, rot, farbe) => {
+        while (i > 1 && C.pts[i - 1].u > u) i--;
+        while (i < C.pts.length - 1 && C.pts[i].u < u) i++;
+        const [p, q] = [C.pts[i - 1], C.pts[i]];
+        const t = (u - p.u) / (q.u - p.u);
+        const auf = (n) => p[n] + (q[n] - p[n]) * t;
+        const D = sg * (b.half + e);
+        it.bewuchs.setze(stein, u, auf('x') + auf('nx') * D, terrainAt(b, D) - (stein ? 0.2 * hoch : 0.08), -(auf('s') + auf('ns') * D - sm), k, hoch, rot, farbe);
+      });
+      yield;
+    }
+    it.bewuchs.baue(group);
     this.setReach(it, ARM_STATIONS.length - 1, ARM_STATIONS.length - 1);
   }
 
@@ -331,7 +353,9 @@ export class RiverBands {
     this.raten.lass(it.bau);
     if (it.group.parent) it.group.parent.remove(it.group);
     it.group.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
+      // (Form und Material von Schilf und Steinen teilen sich alle Flüsse)
+      if (o.isInstancedMesh) o.dispose();
+      else if (o.geometry) o.geometry.dispose();
     });
   }
 
@@ -356,6 +380,7 @@ export class RiverBands {
       a.plug.geometry.setDrawRange(r[n], r[n + 1] - r[n]);
     });
     it.reach = [ARM_STATIONS[nA], ARM_STATIONS[nB]];
+    it.bewuchs.lege(it.ufer[0] - ARM_STATIONS[nA], it.ufer[1] + ARM_STATIONS[nB]);
   }
 
   /**

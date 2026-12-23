@@ -60,7 +60,8 @@ const packe = (wert, stufen) => {
 /** Aus dem Farbindex B−V die Temperatur in Kelvin (Ballesteros 2012, EPL 97, 34008). */
 const waerme = (bv) => 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
 const sterne = JSON.parse(readFileSync(process.argv[2], 'utf8')).features.map(({ properties: { mag, bv }, geometry: { coordinates: [ra, dek] } }) => (
-  { v: amHimmel(vomTag(ra, dek)), hell: mag, kelvin: waerme(Number(bv) || 0.4) }
+  // (ohne Farbindex: 0,4; der Index 0 ist eine Farbe, die von Wega)
+  { v: amHimmel(vomTag(ra, dek)), hell: mag, kelvin: waerme(bv === '' || bv == null ? 0.4 : Number(bv)) }
 )).filter((s) => s.hell <= HELLSTE && s.v[1] > 0.02).sort((a, b) => a.hell - b.hell);
 const text = sterne.map(({ v, hell, kelvin }) => packe((v[0] / (1 + v[1]) + 1) / 2, 4096) + packe((v[2] / (1 + v[1]) + 1) / 2, 4096)
   + packe(10 ** (-0.1 * (hell + 1.5)), 64) + packe(Math.log2(kelvin / 2500) / 3, 64)).join('');

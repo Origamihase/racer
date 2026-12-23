@@ -14,7 +14,7 @@
 // (Verfolger 3,3 m, Orbit höchstens 4,8 m; camera/orbit.js ORBIT.yMax): die Querträger hängen bis 5,15 m herab.
 import * as THREE from 'three';
 import { PAL, mix, makeKit, textPanel, fitFont, Bau, compose } from './citycore.js';
-import { riverWater } from './river.js';
+import { riverWater, mitUfer, uferlos } from './river.js';
 import { stehendesAuto } from './street.js';
 import { TERM } from './terminalplan.js';
 
@@ -1155,7 +1155,7 @@ export function buildTerminalGround(core, t) {
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    geo.userData.merged = true;
+    mitUfer(geo, uferlos).userData.merged = true;
     sea = new THREE.Mesh(geo, riverWater(core));
     sea.name = 'Hafenbecken';
     sea.receiveShadow = true;

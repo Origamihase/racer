@@ -24,7 +24,7 @@
 import * as THREE from 'three';
 import { curveTable, curveUniforms, curveAt, curve, CURVE_U0, CURVE_DS } from '../../curve.js';
 import { HOLES, STENCIL_BACK } from './ground.js';
-import { waterOf } from '../kit/river.js';
+import { waterOf, uferlos } from '../kit/river.js';
 import { FARBPUFFER } from '../../farbpuffer.js';
 
 /** Ebene des Fangbodens: Nur die Kameras des Hauptbilds (Spiel, Fotos, Album) schalten sie zu (main.js). */
@@ -843,7 +843,8 @@ export class Fangboden {
       Object.assign(sh.uniforms, u, { uHoleA: ground.uHoleA, uHoleB: ground.uHoleB });
       sh.vertexShader = sh.vertexShader.replace('void main() {', FANG_VERT + '\nvoid main() {').replace(PROJECTED, PROJECTED + FANG_FAR);
       let frag = sh.fragmentShader.replace('void main() {', FANG_FRAG + '\n' + fangTest(wet));
-      if (wet) frag = frag.replaceAll('vRiver.', 'cwFangRiver.');
+      // (in den Falten der Welt liegt nur Wasser weit weg vom Ufer)
+      if (wet) frag = frag.replaceAll('vRiver.', 'cwFangRiver.').replace('vec3 ckUfer = vUfer;', `vec3 ckUfer = vec3( ${uferlos.map((v) => v.toFixed(1)).join(', ')} );`);
       // die Kachel des Bodens an der Stelle vor der Biegung (wie ground.js: x / TILE, −z / TILE, gleitend mit s)
       else frag = 'uniform vec2 uFangUv;\n' + frag.replace('#include <map_fragment>', '#ifdef USE_MAP\n  diffuseColor *= texture2D( map, cwFangUv + uFangUv );\n#endif');
       // ohne die weite Schattenkarte: Er liegt unter dem Boden, und der wirft dort hinein (auf der Welt darüber läge
