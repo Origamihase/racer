@@ -27,6 +27,7 @@ const { postAt } = await import('../src/map/parks.js');
 const { modellstadtLeben } = await import('../src/world/kit/modellstadt-leben.js');
 const S = await import('../src/world/kit/modellstadt-schrift.js');
 const { MODEMS, BOTS, FARM_LEBEN } = await import('../src/world/kit/modellstadt-serverfarm.js');
+const { EICHHORN, tierGeometrie } = await import('../src/world/kit/tiere.js');
 const { amStueck } = await import('../src/util.js');
 
 let fails = 0;
@@ -77,7 +78,9 @@ const fern = flaechen(kit.geo('msServerfarm', true));
 const leute = info.zutaten.map(([n, x, y, z, ry]) => gesetzt(flaechen(city.kitOf(n).geo(n)), { x, y, z, ry }));
 // was modellstadt-leben.js bewegt, in Ruhe an seinem Platz
 const ruht = (name, [x, y, z]) => gesetzt(flaechen(kit.geo(name)), { x, y, z });
-const [luefter, loeffel, tier] = [ruht('msSfLuefter', FARM_LEBEN.luefter), ruht('msSfLoeffel', FARM_LEBEN.topf), ruht('msSfHoernchen', FARM_LEBEN.hoernchen)];
+const [luefter, loeffel] = [ruht('msSfLuefter', FARM_LEBEN.luefter), ruht('msSfLoeffel', FARM_LEBEN.topf)];
+const [hx, hy, hz] = FARM_LEBEN.hoernchen;
+const tier = flaechen({ fixed: tierGeometrie([{ name: 'eichhorn', x: hx, y: hy, z: hz, ry: FARM_LEBEN.blick, farben: EICHHORN }]).toNonIndexed() });
 const auge = rahmen({ x: STREET.eye, y: STREET.eyeY, z: farm.z });
 ok(nah.length < 30000 && fern.length < 8000, `Dreiecke: nah ${nah.length} (höchstens 30.000), fern ${fern.length} (höchstens 8.000)`);
 

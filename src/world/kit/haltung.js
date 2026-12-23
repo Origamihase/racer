@@ -243,7 +243,9 @@ function saum(K, B, cy, sy) {
   const zz = Math.max(1, ((vorn - hinten) / 2 / 0.8 + 0.006) / rz);
   const p = J.becken * 12;
   const o = J.rock * 12;
-  const z = zz > 1 ? (vorn + hinten) / 2 : 0;
+  // (er rückt nur so weit vor oder zurück, wie er muss: Eine feste Grenze ließ ihn hier um bis zu 3 cm springen)
+  const reicht = 0.8 * rz * zz;
+  const z = Math.max(vorn - reicht, Math.min(hinten + reicht, 0));
   for (let i = 0; i < 9; i += 3) {
     B[o + i] = B[p + i];
     B[o + i + 1] = B[p + i + 1];
@@ -385,8 +387,8 @@ const ORT2 = [0, 0, 0];
 
 const KRAGEN = [0, 0, 0];
 const HAND = [0, 0, 0];
-/** Punkt am Halsband, an dem die Leine greift: seitlich, zum Menschen hin (Hals-Gelenk; der Hund geht links von ihm). */
-export const GRIFF = [-0.07, 0.055, 0.005];
+/** Punkt am Halsband, an dem die Leine greift: seitlich hinten, zum Menschen hin (Hals-Gelenk; der Hund geht links vor ihm). */
+export const GRIFF = [-0.087, 0.06, -0.034];
 /**
  * Gelenke des Hunds bei (x, y, z), Blick yaw. p Stelle im Doppelschritt seines Menschen (0 … 1), weg dessen Länge (m): Der Hund
  * trabt dazu drei- oder viermal über Kreuz, so weit, dass seine Pfoten am Boden nicht rutschen. gang wie sehr er trabt, sitz
@@ -400,7 +402,7 @@ export function hundGelenke(B, rasse, x, y, z, yaw, { p = 0, weg = DOPPELSCHRITT
   const weit = Math.min(0.72, weg / (4 * takt * lang)) * gang; // so weit (Beinlängen) geht eine Pfote vor und zurück
   const w = TAU * p * takt;
   // Sitzen: hinten am Boden, vorn auf gestreckten Beinen
-  const hinten = 0.09 * M.d;
+  const hinten = 0.082 * M.d;
   const neig = Math.asin(Math.min(0.6, Math.max(0, (lang + 0.03 - hinten) / (0.38 * M.l)))) * sitz;
   const o = J.hund * 12;
   dreh(B, o, -neig + 0.02 * gang * Math.sin(2 * w), yaw, 0.03 * gang * Math.sin(w));
@@ -426,9 +428,11 @@ export function hundGelenke(B, rasse, x, y, z, yaw, { p = 0, weg = DOPPELSCHRITT
     B[b + 4] = (B[b + 10] - y) / lang - 0.22 * gang * Math.sin(Math.PI * u);
     B[b + 7] = -Math.cos(yaw) * vor;
     if (i < 2 || sitz <= 0) continue;
-    // im Sitzen liegen die Hinterbeine angewinkelt
-    dreh(LIEGT, 0, -1.2, yaw, 0);
-    for (let k = 0; k < 9; k++) B[b + k] += (LIEGT[k] * (k % 3 === 1 ? 0.55 : 1) - B[b + k]) * sitz;
+    // im Sitzen liegen die Hinterbeine nach vorn, flacher als im Stehen, und die Pfoten auf dem Boden. Kurze Beine (Dackel)
+    // schauen so weit heraus wie lange
+    const laenger = Math.max(1, 0.165 / lang);
+    dreh(LIEGT, 0, -Math.acos(Math.min(0.9, Math.max(0, (B[b + 10] - y - 0.036 * Math.sqrt(M.d)) / (lang * laenger)))), yaw, 0);
+    for (let k = 0; k < 9; k++) B[b + k] += (LIEGT[k] * (k % 3 === 0 ? 1 : k % 3 === 1 ? laenger : 0.64) - B[b + k]) * sitz;
   }
   rel(J.schwanz, S.rute);
   dreh(B, J.schwanz * 12, 0.15 * Math.sin(t * 3 + seed), yaw + wedeln * Math.sin(t * 13 + seed), wedeln * 0.4 * Math.sin(t * 13 + seed));
@@ -721,7 +725,7 @@ export function schirmen(h, K, auf, { x, y, z, schwenkt = false }, eng = 0, zu =
   const seit = weich((klapp - 0.25) / 0.5);
   let hx = 0.6 * x - 0.1;
   let hz = 0.28 * z + 0.21;
-  x += (-0.34 * K.s - x) * seit;
+  x += (-0.31 * K.s - x) * seit;
   z += (0.34 * K.s - z) * seit;
   hx += (x - hx) * seit;
   hz += (z - hz) * seit;
@@ -814,8 +818,9 @@ export function schildhalten(h, K, t, seed = 1) {
   h[H.fL] = 0.03;
   h[H.fR] = -0.03;
   const [y, z] = schildOrt(K);
-  for (const sx of [1, -1]) hand(h, sx, 0.2 - (sx * h[H.px] * q) / K.arm, (y - K.yS - h[H.py] * q) / K.arm, z / K.arm, 1, -0.4, -0.2);
-  umsehen(h, t, seed, 0.6);
+  // (die Arme so weit außen und der Kopf nur so weit gedreht, dass kein Ellbogen vor dem Gesicht steht)
+  for (const sx of [1, -1]) hand(h, sx, 0.28 - (sx * h[H.px] * q) / K.arm, (y - K.yS - h[H.py] * q) / K.arm, z / K.arm, 1, -0.4, -0.2);
+  umsehen(h, t, seed, 0.35);
   return h;
 }
 
@@ -851,18 +856,19 @@ export function spielen(h, t, seed = 1) {
 }
 
 /**
- * Sitzen auf einer Fläche in der Höhe sitz (m über dem Boden). Die Beine sind kürzer, als eine Bank hoch ist: Die Knie liegen
- * etwas tiefer als die Hüfte, dann stehen die Füße am Boden. Kinder reichen nicht hinunter, sie lassen die Beine baumeln.
+ * Sitzen auf einer Fläche in der Höhe sitz (m über dem Boden), weich, wie sie sind, sinken sie ein Stück ein. Die Beine sind
+ * kürzer, als eine Bank hoch ist: Die Knie liegen etwas tiefer als die Hüfte, dann stehen die Füße am Boden. Kinder reichen
+ * nicht hinunter, sie lassen die Beine baumeln.
  */
 export function sitzen(h, K, sitz, t, seed = 1) {
   ruhe(h);
   const q = K.bein / 0.6836;
-  const huefte = sitz + K.oberschenkel * 0.95;
+  const huefte = sitz + K.oberschenkel * 0.76;
   h[H.py] = (huefte - K.hipY) / q;
   h[H.bx] = -0.08;
   h[H.rx] = -0.05 + 0.01 * Math.sin(t * 1.5 + seed);
   const fehlt = huefte - K.ANK - K.L1;
-  const tief = Math.max(0, Math.min(fehlt, K.L1 * 0.5)); // so viel liegt das Knie tiefer
+  const tief = Math.max(0, Math.min(fehlt, K.L1 * 0.6)); // so viel liegt das Knie tiefer
   const vorn = Math.sqrt(K.L1 * K.L1 - tief * tief); // so weit vor der Hüfte
   const luft = Math.max(0, fehlt - tief);
   const baumelt = weich(luft / 0.06);
