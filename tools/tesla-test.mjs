@@ -22,8 +22,8 @@
 //     den Ecken von Bug und Heck, an den Türen zieht es beim Fahren vorbei, nachts leuchten die Lampen darin, und es bleibt
 //     genug Himmel, dass man auch ohne Lampen seine Form sieht.
 //  8. Glattes Blech: In der Flanke ist kein Knick, über den Radläufen steht keine Beule, die Stoßfänger sind neben den Rädern
-//     nicht hohl, und zwischen den Ecken des Netzes weicht die Normale kaum von der Form ab. Schwarzer Lack zeigt jede Welle
-//     doppelt.
+//     nicht hohl, und zwischen den Ecken des Netzes weicht die Normale kaum von der Form ab, auch nicht an der Abrisskante.
+//     Schwarzer Lack zeigt jede Welle doppelt.
 //  9. Der Umbau verschiebt keine Zahl aus der Zufallsfolge des Spiels.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -946,6 +946,10 @@ function kanten() {
   const [p, n, e] = [new V(), new V(), new V()];
   let schief = [0];
   let punkte = 0;
+  // An der Abrisskante zwischen den Rückleuchten dreht sich das Blech auf drei Zentimetern vom Himmel zur Straße. Die Reihen des
+  // Netzes liefen dort quer zur Kante, bis zu 4,4° daneben: Der Horizont darin wellte sich (gefunden am 23.12.2026)
+  let kante = [0];
+  let anKante = 0;
   for (let i = 0; i < I.count; i += 3) {
     const ecken = [0, 1, 2].map((k) => I.getX(i + k));
     for (const teil of [[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) {
@@ -956,6 +960,11 @@ function kanten() {
         n.addScaledVector(e.fromBufferAttribute(M, k), teil[j]);
       });
       const u = p.z + L / 2;
+      if (u > 4.45 && p.x >= 0 && p.y > 0.96 && normale(form, u, p.x, p.y, e).y > 0.08 && e.y < 0.6) {
+        anKante++;
+        const w = Math.abs(grad(Math.asin(n.normalize().y) - Math.asin(e.y)));
+        if (w > kante[0]) kante = [w, p.clone()];
+      }
       if (p.x < 0 || p.y < 0.44 || p.y > kamm(u) - 0.1) continue;
       normale(form, u, p.x, p.y, e);
       if (e.y < 0 || e.y > 0.26 || n.normalize().dot(e) < 0.95) continue; // (auch der Rand der Kennzeichenmulde fällt heraus)
@@ -965,7 +974,8 @@ function kanten() {
     }
   }
   ok(punkte > 2000 && schief[0] < 1.5, `Blech: Zwischen den Ecken des Netzes ist das Spiegelbild ${schief[0].toFixed(1)} Grad neben der Form, ${schief[1] && ort(schief[1])} (${punkte} Punkte)`);
-  console.log(`8. Glattes Blech: größter Knick ${sprung.toFixed(2)} Grad, ${wulst} von 54 Strahlen über den Rädern gewellt, Stoßfänger um ${mulde.toFixed(2)} Grad hohl, das Netz höchstens ${schief[0].toFixed(2)} Grad neben der Form (${punkte} Punkte)`);
+  ok(anKante > 200 && kante[0] < 2, `Blech: An der Abrisskante ist das Spiegelbild ${kante[0].toFixed(1)} Grad neben der Form, ${kante[1] && ort(kante[1])} (${anKante} Punkte)`);
+  console.log(`8. Glattes Blech: größter Knick ${sprung.toFixed(2)} Grad, ${wulst} von 54 Strahlen über den Rädern gewellt, Stoßfänger um ${mulde.toFixed(2)} Grad hohl, das Netz höchstens ${schief[0].toFixed(2)} Grad neben der Form (${punkte} Punkte), an der Abrisskante ${kante[0].toFixed(2)} Grad (${anKante} Punkte)`);
 }
 
 // --- 9. Zufall ----------------------------------------------------------------------------------------------------------
