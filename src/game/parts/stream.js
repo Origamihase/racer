@@ -27,6 +27,9 @@ const STRAIGHT_KAPPA = 1 / 20000;
 const STRAIGHT_RUN = 400;
 // Wie flott der Chat schreibt, je nach Stufe der heimlichen Chat-Stimmung (0 im Keller … 4 bester Laune)
 const CHAT_PACE = [1.3, 1.12, 1, 0.92, 0.85];
+// Still ist es im Chat (chatStill), wenn die Zuschauer in den letzten sekunden Sekunden höchstens zeilen Zeilen geschrieben
+// haben. (Im Mittel sind es sechs, wenn die Stimmung im Keller ist, und acht bei bester Laune)
+export const STILL = { zeilen: 5, sekunden: 10 };
 // Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die höchste Zuschauerzahl seither,
 // mit der Sendezeit dazu (Reiseuhr, Game.airtime – die Achse der Kurve)
 export const QUOTE_DT = 5;
@@ -466,6 +469,12 @@ export class StreamPart {
     this.memes.raid(wer.id);
     this.later(1.3, () => this.chat(this.chatLine(wer.hallo), wer.name));
     shuffle([...wer.leute]).slice(0, 4).forEach((line, i) => this.later(2.2 + i * rand(0.5, 1.1), () => this.chat(line, this.neuerName())));
+  }
+
+  /** Ist es im Chat gerade still (STILL)? James und die anderen Bots zählen nicht mit. */
+  chatStill() {
+    const z = this.zeilen;
+    return z.length <= STILL.zeilen || this.t - z[0] > STILL.sekunden;
   }
 
   updateChat(dt, kappa = 0) {

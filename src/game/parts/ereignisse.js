@@ -253,6 +253,11 @@ export const FACTS = {
   // (Code-Audit 11 R69-A8, 23.12.2026: Die Mods schrieben „Gute Stimmung hier heute 😊“, während das Sprachstudio meldete
   // „Der Chat schmollt.“)
   heiter: (g) => g.eco.level >= 3,
+  // still: Im Chat schreibt gerade kaum jemand (stream.js STILL). Nur für Chatzeilen: Mit diesem Stichwort hinge die Wahl
+  // einer Ansage an jeder einzelnen Chatzeile, und der Chat hat seinen eigenen Zufall (ortschat-test). (Code-Audit 11
+  // R70-A12, 23.12.2026: „Chat wie leergefegt“ stand im Chat, während zwanzig Zeilen in zehn Sekunden durchliefen, und das
+  // Sprachstudio sagte dazu „so still, dass man den Akku summen hört“)
+  still: (g) => !!g.chatStill?.(),
   links: (g) => !!g.left && g.left.open,
   // linkszu: Die linke Spur ist nicht freigeschaltet, und der Wagen fährt auch nicht auf ihr. („Jetzt bräuchten wir die
   // linke Spur“ rief der Chat auch, wenn er auf ihr hinter jemandem klebte: Hinweis von Codex, 22.12.2026)

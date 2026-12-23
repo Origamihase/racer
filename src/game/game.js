@@ -45,7 +45,7 @@ import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
 import { EreignissePart, ELEFANT, FACTS, FUNKLOCH, TROEDELT } from './parts/ereignisse.js';
 import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
 import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
-import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
+import { StreamPart, LAGE_SHARE, QUOTE_DT, STILL, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp, imRegen, tempAm, SOMMER_TEMP } from './zustand.js';
 import { reportError, rufe } from '../ui/errorbox.js';
@@ -54,7 +54,7 @@ import { hinweisTaste } from '../ui/controls.js';
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
 export { ELEFANT, FACTS, RADAR, REKORD_AIR } from './parts/ereignisse.js';
-export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
+export { QUOTE_DT, STILL, TROEDEL, untag } from './parts/stream.js';
 
 /**
  * Gelungene Manöver spüren (der Eigentümer, 27.11.2026: „ein Feedback für ein gutes Manöver fehlt“ – ohne Zischen):
@@ -152,11 +152,15 @@ export class Game {
     // wer in diesem Stream schon etwas geschrieben hat (neuerName, parts/stream.js). Gags, Memes und Schilderjagd schreiben
     // an chat und bot vorbei, durch ui.chat gehen alle Zeilen: Darum zählt es der Weg dorthin
     this.schrieb = new Set();
+    // … und wann die Zuschauer zuletzt geschrieben haben: die Zeiten ihrer letzten Zeilen (chatStill, parts/stream.js)
+    this.zeilen = [];
     const { ui } = this;
     this.ui = Object.assign(Object.create(ui), {
       chat: (m) => {
         this.schrieb.add(m.name);
         ui.chat?.(m);
+        // (erst danach zählt sie mit: „Chat wie leergefegt“ meint die Zeilen vor ihr)
+        if (!m.bot && this.zeilen.push(this.t) > STILL.zeilen + 1) this.zeilen.shift();
       },
     });
     this.folgeInFn = () => this.folgeIn();
@@ -442,6 +446,7 @@ export class Game {
     this.fans = { gifts: {}, vips: [], abos: [], donors: {}, bids: {}, raids: {} };
     // … und wer geschrieben und wer sich als neu vorgestellt hat (neuerName)
     this.schrieb.clear();
+    this.zeilen = [];
     this.neue = [];
     this.stats = {
       leftLaneTime: 0, naviReached: 0, nearMisses: 0, maxSpeedKmh: 0, bananas: 0, cleanDistance: 0, naviChanges: 0,

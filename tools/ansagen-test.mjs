@@ -28,10 +28,11 @@ import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
+import { MEME_CHAT } from '../src/data-memes.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { MOOD_START, Economy, CHEER } from '../src/game/economy.js';
-import { AUKTION, QUOTE_DT, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
+import { AUKTION, QUOTE_DT, STILL, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
 import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
 import { UI } from '../src/ui/ui.js';
@@ -997,6 +998,12 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/^Mond in\b/, 'spaet'],
     [/^Mond in\b/, 'trocken'],
     [/^Navi will woandershin|\bumgeplant\?/, 'umgestellt'],
+    // (Laternen brennen nur nachts und stehen im Ort: „Wer knipst hier die Laternen aus?“ fragte der Chat mittags, auch auf
+    // der Autobahn, R70-A13)
+    [/^Wer knipst .*Laternen/, 'spaet'],
+    [/^Wer knipst .*Laternen/, 'ort'],
+    // (still ist es im Chat nur, wenn wirklich kaum jemand schreibt, R70-A12)
+    [/\bso still\b|\bschreibt kaum jemand\b|^Stille\b|^Chat (schweigt|schläft|wie leergefegt)\b|\bdespawnt\b/, 'still'],
     // (wie weit es noch ist, weiß keine feste Zeile)
     [/^Noch \d+ (km|Kilometer|Minuten)\b/, 'nie'],
     [/^Kreuzung voraus/, 'nie'],
@@ -1005,6 +1012,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
   ];
   // geprüft und für wahr befunden, obwohl ein Wort passt: Fragen und Witze, die nichts über den Moment behaupten
   const FREE = new Set([
+    // (data-memes.js: ob die Porta Nigra zu sehen ist, nicht wie gut die Leitung ist)
+    '[trier] Ich glaube erst an Trier, wenn die Porta Nigra im Bild ist',
     'Ist das Bild wirklich Full HD?', 'Die Stimmung im Chat steigt. Es regnet Herzen.', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅',
     // (data-chat.js: Adam zitiert, oder etwas von früher – über den Moment sagen sie nichts)
     '„Komisch, dass sie das Argument mit Full HD nicht gelten lässt.“ 😅',
@@ -1027,7 +1036,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // … und keine nennt eine Zahl von Stunden, die dieser Stream schon laufe („Vier Stunden Stream verquatscht“ schrieb der
   // Chat um elf Uhr vormittags, „27 Stunden am Stück. Und wir jammern nach einer“ nach zweiundzwanzig, R70-A8)
   const DAUER = /^(Schon )?(\d+|Zwei|Drei|Vier|Fünf) Stunden Stream\b(?! von)|\bwir [^.!?„]*\bnach (einer|zwei|drei|vier)( Stunden?)?\b/;
-  const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat(), kolonne: DATA.MUSTER_LINES.kolonne };
+  const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, memes: MEME_CHAT, levels: STUDIO.levels.flat(), short: STUDIO.short.flat(), kolonne: DATA.MUSTER_LINES.kolonne };
   const tags = (l) => (l.startsWith('[') ? l.slice(1, l.indexOf(']')).split(' ') : []);
   let audited = 0;
   for (const [name, pool] of Object.entries(general)) {
@@ -1387,6 +1396,38 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const fern = places.filter((p) => !inEuropa(p)).length;
   ok(fern >= 30, `Stichwort europa: nur ${fern} Orte außerhalb – prüft der Abschnitt noch?`);
   console.log(`  Stichwort europa: ${places.length - fern} Orte darin, ${fern} außerhalb`);
+}
+
+// --- Stichwort still: nur, wenn im Chat wirklich kaum jemand schreibt ------------------------------------------------
+// (Code-Audit 11 R70-A12, 23.12.2026, beim Mitlesen: „Im Chat ist es so still, dass man den Akku summen hört“ sagte das
+// Sprachstudio, als in zehn Sekunden zwanzig Zeilen durchliefen, und der Chat nannte sich dabei „wie leergefegt“)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const schreibt = (n, bot) => {
+    for (let i = 0; i < n; i++) g.chat(`Zeile ${i}`, bot ? 'James' : `Zuschauer${i}`, bot ? { bot } : {});
+  };
+  const still = () => g.fits('[still] Chat schweigt.');
+  // (was der miese Chat in dieser Lage über sich sagen könnte: 400 Züge aus dem Vorrat)
+  const sagt = () => [...new Set(Array.from({ length: 400 }, () => g.chatLine(DATA.CHAT.restless)))].filter((l) => /leergefegt|schweigt|despawnt|schläft/.test(l));
+  g.eco.level = 0;
+  g.t = 100;
+  schreibt(STILL.zeilen);
+  schreibt(20, 'james');
+  ok(still(), `Stichwort still: gilt nicht, obwohl die Zuschauer nur ${STILL.zeilen} Zeilen geschrieben haben`);
+  ok(sagt().length, 'Im stillen Chat nennt sich keiner mehr leergefegt – prüft der Abschnitt noch?');
+  schreibt(1);
+  ok(!still(), `Stichwort still: gilt trotz ${STILL.zeilen + 1} Zeilen in ${STILL.sekunden} Sekunden`);
+  ok(!sagt().length, `Der Chat nennt sich still, während er schreibt: ${sagt().join(' · ')}`);
+  g.t += STILL.sekunden + 0.1;
+  ok(still(), 'Stichwort still: gilt nicht wieder, wenn die letzten Zeilen lange her sind');
+  schreibt(9);
+  g.start(g.save);
+  ok(still(), 'Stichwort still: Ein neuer Stream fängt mit den Zeilen des alten an');
+  // Ansagen tragen es nie: Ihre Wahl hinge sonst an jeder Chatzeile (ereignisse.js FACTS)
+  const ansagen = [];
+  const sammle = (o) => (typeof o === 'string' ? ansagen.push(o) : o && typeof o === 'object' && Object.values(o).forEach(sammle));
+  sammle(DATA.STUDIO);
+  ok(ansagen.length > 100 && !ansagen.some((l) => /^\[[^\]]*\bstill\b/.test(l)) && !DATA.DURCHSAGEN.some((d) => /\bstill\b/.test(d.when || '')), 'Eine Ansage trägt das Stichwort still');
 }
 
 // --- Handy hochkant: die Akku-Karte als kleine Kopie am Rand ---------------------------------------------------------

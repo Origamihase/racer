@@ -5,7 +5,9 @@
 // König Knolli, Rollstuhl-Holger) – nie mit dem echten. Die Berichte über Adams Tod sind nie Stoff für einen Gag.
 //
 // Stichworte am Anfang einer Zeile wie in CHAT.meme (game/parts/ereignisse.js FACTS): Die Zeile kommt nur, wenn jedes
-// gerade gilt. Für Orte gilt ein Stichwort, wenn der Ort das Navi-Ziel ist oder der Wagen gerade durch ihn fährt.
+// gerade gilt. Für Orte gilt ein Stichwort, wenn der Ort das Navi-Ziel ist oder der Wagen gerade durch ihn fährt. „Hier“
+// darf so eine Zeile darum nicht sagen: Der Wagen kann noch eine Viertelstunde entfernt sein. (Code-Audit 11 R70-A14,
+// 23.12.2026: „Hier saß Adam früher im Studiopublikum“ stand auf der ganzen Fahrt nach Köln im Chat)
 
 /**
  * Was der Chat ab und zu schreibt (Memes.updateChat). Jede Zeile kommt je Stream höchstens einmal.
@@ -21,7 +23,7 @@ export const MEME_CHAT = [
   'Kriegt der Hase heute wieder einen eigenen Sitzplatz? 🐇',
   'Kopfhörer gut festhalten, nicht dass sie wieder im Gulli landen 🎧',
   'Krabbencocktail-Chips für Mini Adam! 🦀',
-  'Wer knipst hier die Laternen aus? Superkraft! 🏮',
+  '[ort spaet] Wer knipst hier die Laternen aus? Superkraft! 🏮',
   'Walte nimmt bestimmt wieder das bessere Hotelzimmer. Sparfuchs 🦊',
   'Hab gerade Elsa im Fernseher im Schaufenster gesehen. Elsa-Inception 🐟📺',
   'Titel der Biografie: »13 SIM-Karten waren nicht genug«. Ich kauf sie sofort 📖',
@@ -66,15 +68,15 @@ export const MEME_CHAT = [
   '[modellstadt] Brunnen, Papphaufen! ⛲📦',
   '[modellstadt] Komm her, du Haufen, ich liebe Haufen! 📦',
   '[modellstadt] Ungefähr 600 Straßen, und jedes Jahr wird angebaut 🏗️',
-  '[modellstadt] Gibt es hier auch eine Straße mit meinem Namen? 🪧',
-  '[modellstadt] Hier wird keine Figur gestohlen. Die wird entführt 😄',
+  '[modellstadt] Gibt es da auch eine Straße mit meinem Namen? 🪧',
+  '[modellstadt] In der SkylineTV-LIVE-Stadt wird keine Figur gestohlen. Die wird entführt 😄',
   // Köln: mit dem Zug ins Studiopublikum von TV Total (Podcast)
-  '[koeln] Hier saß Adam früher im Studiopublikum von TV Total 📺',
+  '[koeln] In Köln saß Adam früher im Studiopublikum von TV Total 📺',
   '[koeln] Mit dem Zug zur Studioaufzeichnung, das waren Zeiten 🚆',
   // Konstanz 18.05.2017: Ein Reporter des Südkuriers gab dem Sprachstudio seinen Namen
   '[konstanz] In Konstanz hat das Sprachstudio seinen Namen bekommen 🎧',
   // Lübeck/Travemünde: Goldschmied wäre sein Handwerk geworden (Podcast)
-  '[luebeck] Travemünde! Hier hätte Adam Goldschmied werden können 💍',
+  '[luebeck] Lübeck! In Travemünde hätte Adam Goldschmied werden können 💍',
   // Gifhorn: der Hausmeister, der „alle Frequenzen löschen“ ließ (Podcast: der Ursprung des Gifhorn-Memes)
   '[gifhorn] Sie löschen jetzt alle Frequenzen! 📡',
   '[gifhorn] Wo ist der Hausmeister? Alle Frequenzen löschen! 😂',
@@ -93,7 +95,7 @@ export const MEME_CHAT = [
   'Mit der Bürstenbürste kann man alle Bürsten bürsten. Logisch 🧹',
   'Einen bürstigen Tag euch allen! Auf Wieder-Bürsten 🧹',
   '[leipzig] Leipzig! Ist die Bürstenfrau wieder auf der Messe? 🧹❤',
-  '[leipzig] Auf der Messe hier gab es den eigenen Scambetrugstüten-Stand 🛍️',
+  '[leipzig] Auf der Messe in Leipzig gab es den eigenen Scambetrugstüten-Stand 🛍️',
   '[berlin] Grüne Woche! Für jedes Problem die passende Bürste 🧹',
   // … und aus den Twitch-Clips (Grüne Woche 17.01.2026, Clip „Alle Bürsten“; Leipzig 07.02.2026, Clip „Alle Bürsten
   // da!“): Viele hören sich die Liste seit drei Jahren an; Adam wollte beim Wiedersehen mitsprechen, aber „Es ist eine
@@ -116,10 +118,10 @@ export const MEME_CHAT = [
   'Wer kauft eine Scambetrugstüte? Warenwert garantiert höher! Vielleicht 🛍️',
   'Noch nie so gescammt worden wie in New York 😂🗽',
   '[hannover] Geniale Erfindung oder Scambetrug? 🤔',
-  '[hamburg] Hier gab es die Scambetrugstüten auf der Polaris 🛍️',
+  '[hamburg] In Hamburg gab es die Scambetrugstüten, auf der Polaris 🛍️',
   // Fischbrötchen (Innsbruck 2019: drei für 18 €, der Chat triezte ihn mit dem Wucher; Ortsspende Bremen 2019;
   // Laboe 2022: 2,20 €, Stand geschlossen)
-  'Was kostet hier ein Fischbrötchen? Hoffentlich keine 6 € wie in Innsbruck 🐟💸',
+  '[ort] Was kostet hier ein Fischbrötchen? Hoffentlich keine 6 € wie in Innsbruck 🐟💸',
   '[innsbruck] Drei Fischbrötchen für 18 €. Ich sag nur: WUCHER 🐟💸',
   '[innsbruck] Innsbruck! Bitte vorher nach dem Fischbrötchen-Preis fragen 😂',
   '[bremen] Die Ortsspende »Überteuertes Fischbrötchen in Bremen« ist noch offen 🐟',
@@ -132,9 +134,9 @@ export const MEME_CHAT = [
   // den Zwischenruf „Schule darf keinen Spaß machen“: „störte den Unterricht durch Zwischenrufe … und verhielt sich
   // unsozial auch während der Pausen“ – „Ich weiß bis heute nicht, was heißt während der Pausen.“ Bei mieser Laune
   // im Chat (mau) zitiert einer sie.
-  '[mdina] Mdina! Hier kam die Geschichte: Buch zu, »So ein Unfug«, raus zum Telefonieren 📕☎️',
-  '[mdina] In dieser stillen Stadt hat Adam über Frau Eber ausgepackt 🤫📕',
-  '[hamburg] Hier gab es die Tadel-Geschichte: »Schule darf keinen Spaß machen« 📝',
+  '[mdina] Mdina! Von da kommt die Geschichte: Buch zu, »So ein Unfug«, raus zum Telefonieren 📕☎️',
+  '[mdina] In der stillen Stadt hat Adam über Frau Eber ausgepackt 🤫📕',
+  '[hamburg] Aus Hamburg kommt die Tadel-Geschichte: »Schule darf keinen Spaß machen« 📝',
   '[hamburg] Unsozial während der Pausen? Bis heute weiß keiner, was Frau Eber damit meinte 📝',
   '[mau] So ein Unfug muss ich mir nicht mehr geben! *Buch zu* 📕 (frei nach Frau Eber)',
   // ein Übertragungswagen steht am Rand (Memes.uewagen)
