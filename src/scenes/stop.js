@@ -5,6 +5,7 @@ import { POPPING_AT, POPPING_YAW, buildPopping, windowAim } from '../world/xxl/p
 import * as THREE from 'three';
 import { clamp, smoothstep } from '../util.js';
 import { CHARGE_KEYS, chargeM } from './start.js';
+import { zeigeAktion } from '../ui/touch.js';
 import { m } from './context.js';
 
 // --- Ladestopp im Park (world/xxl/charge.js STOP, Akku.start) -------------------------------------------------
@@ -115,7 +116,7 @@ export function stopBegin(c) {
   r.from.copy(m.camera.position);
   m.camera.getWorldDirection(r.fromLook).multiplyScalar(20).add(m.camera.position);
   r.look.copy(r.fromLook);
-  if (m.stopBtn) m.stopBtn.classList.remove('show');
+  if (m.aktionBtn) zeigeAktion(m.aktionBtn, '');
   if (!creep) m.audio.gear('R');
 }
 

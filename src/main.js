@@ -39,7 +39,8 @@ import { Daecher, TROCKEN_SICHT } from './world/dach.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
 import { Input, stepTimes, menuPadState } from './input.js';
-import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
+import { aktion } from './game/aktion.js';
+import { TouchControls, TOUCH_BUTTONS, zeigeAktion } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { speicherAnzeige, speicherToast } from './ui/speicherhinweis.js';
 import { emojisErsetzen } from './ui/emoji.js';
@@ -407,38 +408,20 @@ ui.setFacecam(settings.facecam !== false);
 // Touch-Knöpfe (nur auf Geräten mit Touchscreen sichtbar)
 const touchEl = document.createElement('div');
 touchEl.className = 'touch';
-// Lenken, Bremse und Strom kommen aus src/ui/touch.js (Daumen-Zug oder Lenkknöpfe), die Knöpfe am Rand aus dessen
-// Liste TOUCH_BUTTONS: „Ladestopp einplanen“ (wie Taste L) ist zu sehen, wenn der Akku halb leer ist oder OMI gewarnt
-// hat, und heißt „Jetzt laden“, solange der Wagen neben einer Ladesäule oder Bucht steht (Akku.chargeOffer); „BrunnenTV
-// hier“ (wie Taste B), solange der Wagen neben einem Brunnen auf dem Weg steht (Game.wayOffer)
+// Ein gemeinsamer Knopf am Rand. Erst mit der Aufschrift wird er sichtbar (zeigeAktion).
 const touchBtn = {};
 for (const t of TOUCH_BUTTONS) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = t.cls;
-  if (t.icon) {
-    b.setAttribute('aria-label', t.label);
-    b.append(Object.assign(document.createElement('span'), { textContent: t.icon }), ' ' + t.label);
-  } else b.textContent = t.label;
+  b.textContent = t.label;
   touchEl.appendChild(b);
   input.bindTouch(b, t.action);
   touchBtn[t.action] = b;
 }
-const stopBtn = touchBtn.ladestopp;
-const wayBtn = touchBtn.brunnen;
-const kgBtn = touchBtn.kaugummi;
-// Steuerung in der Runde am Kaugummiautomaten: nur Hupe und K (der Wagen steht)
+const aktionBtn = touchBtn.aktion;
+// Steuerung in der Runde am Kaugummiautomaten: Hupe und Ziehen (der Wagen steht).
 const KG_CTL = { ...STOP_CTL, kaugummi: false };
-/** Der Knopf der Taste L sagt, was er gerade tut: neben einer Säule oder Bucht „Jetzt laden“, sonst „Ladestopp einplanen“. */
-let stopNow = false;
-function stopLabel(now) {
-  if (!stopBtn || now === stopNow) return;
-  stopNow = now;
-  const t = TOUCH_BUTTONS.find((b) => b.action === 'ladestopp');
-  const label = now ? t.now : t.label;
-  stopBtn.setAttribute('aria-label', label);
-  stopBtn.lastChild.textContent = ' ' + label;
-}
 app.appendChild(touchEl);
 const touch = new TouchControls(touchEl, input);
 const jolt = new Jolt();
@@ -843,6 +826,7 @@ function startRun() {
   interimT = 1;
   menus.hide();
   paused = false;
+  zeigeAktion(aktionBtn, '');
   game.start(save);
   xxlStart(false);
   applyCosmetics();
@@ -969,7 +953,7 @@ function toDrive() {
 // Kontext. Was sich nie ändert, steht als Wert darin, was main.js neu setzt, als Getter (und Setter, wo sie es stellen).
 setSceneContext({
   // Spiel, Spielstand (jeder Schreibvorgang über tabs.write), Welt, Wagen und Oberfläche
-  game, save, tabs, xxl, traffic, gegen, pickups, scenery, popStand, tesla, cockpit, facecam, adams, audio, speech, input, ui, menus, stopBtn, fxState,
+  game, save, tabs, xxl, traffic, gegen, pickups, scenery, popStand, tesla, cockpit, facecam, adams, audio, speech, input, ui, menus, aktionBtn, fxState,
   // Renderer, Szenen, Kameras und Render-Ziele (main/bild.js, main/aufwaermen.js)
   renderer, scene, sky, camera, cockpitCam, rearCam, sideCam, photoCam, worldRT, mirrorRT, sideRT, compScene, compCam, U, windshield, auto, sideOn, DEBUG,
   // aus main/kameras.js, main/bild.js und main/fahrt.js (für die Szenen)
@@ -1298,9 +1282,7 @@ function step(dt, { render = true, t } = {}) {
         // der Tempomat hält danach nichts von selbst: erst wieder, was der Spieler mit Strom erreicht (player.js cruiseSet)
         p.cruiseSet = null;
         game.update(dt, STOP_CTL, camera);
-        // (die Folge beginnt oft erst nach dem Bild der Fahrt, mit dem Halt der Welt: Der Knopf „Ladestopp einplanen“
-        // stünde sonst die ganze Folge da, und ein Tipp täte nichts – Audit 11 R8-C2)
-        if (stopBtn) stopBtn.classList.toggle('show', game.akku.stopOffer());
+        zeigeAktion(aktionBtn, '');
         // Wo ist Walte? Hupen, wenn er im Bild ist (die Hupe selbst bleibt in der Folge stumm)
         if (input.take('horn')) tvHorn();
         tvTick();
@@ -1318,21 +1300,20 @@ function step(dt, { render = true, t } = {}) {
       // die Runde im Spiel schon fort, Kaugummi.cutShort; erst kgTick räumt dann die Szene ab. Audit 11 R14-Z1: Der Zweig
       // fragte nur game.automat – Mini Adam blieb im Abspann am Automaten stehen, der Wagen rollte ohne ihn davon)
       if (game.automat || kgRun.on || mkRun.on) {
-        // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; K zieht
-        // schneller (am Gamepad auch der Knopf für BrunnenTV), die Hupe nimmt die Wette an. Kamera und Figur stellt
+        // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; die Aktionstaste zieht
+        // schneller, die Hupe nimmt die Wette an. Kamera und Figur stellt
         // kgPlace nach der Welt. Ebenso der Einkauf am Weihnachtsmarkt (game/marktkauf.js, scenes/marktkauf.js), dort
         // gibt es nichts zu drücken
         if (!kgRun.on && !mkRun.on && game.automat) (game.markt.run ? mkBegin : kgBegin)(game.automat);
         KG_CTL.device = input.lastDevice;
         KG_CTL.horn = input.take('horn') && !game.markt.run;
-        KG_CTL.kaugummi = [input.take('kaugummi'), input.take('brunnen')].some(Boolean) && !game.markt.run;
+        KG_CTL.kaugummi = [input.take('kaugummi'), input.take('brunnen'), input.take('aktion')].some(Boolean) && !game.markt.run;
         p.speed = 0;
         p.cruiseSet = null;
         game.update(dt, KG_CTL, camera);
         kgTick();
         mkTick();
-        kgBtn.classList.toggle('show', game.kaugummi.on);
-        if (stopBtn) stopBtn.classList.toggle('show', game.akku.stopOffer());
+        zeigeAktion(aktionBtn, game.kaugummi.on ? 'kaugummi' : '');
         if (game.automat) break;
         // vorbei: ab dem nächsten Bild fährt der Spieler, die Kamera ist schon seine
         updateCarMatrix();
@@ -1374,6 +1355,7 @@ function step(dt, { render = true, t } = {}) {
         horn: input.take('horn'),
         wiper: input.take('wiper'),
         megafon: input.take('megafon'),
+        aktion: input.take('aktion') ? aktionBtn.dataset.aktion : '',
         ladestopp: input.take('ladestopp'),
         brunnen: input.take('brunnen'),
         kaugummi: input.take('kaugummi'),
@@ -1393,13 +1375,7 @@ function step(dt, { render = true, t } = {}) {
       game.update(dt, ctl, camera);
       if ((interimT -= dt) <= 0) storeInterim();
       waveAtWalkers(dt, p);
-      if (stopBtn) {
-        stopBtn.classList.toggle('show', game.akku.stopOffer());
-        stopLabel(game.akku.hint);
-      }
-      wayBtn.classList.toggle('show', game.wayHint);
-      // Kaugummiautomat: daneben angehalten (die Runde beginnen) oder in der Runde (schneller ziehen)
-      kgBtn.classList.toggle('show', game.kaugummi.hint || game.kaugummi.on);
+      zeigeAktion(aktionBtn, aktion(game));
       driveHintTick(dt, ctl);
       tipsTick(dt, ctl, camKey);
       // Leitplanke: der Kopf ruckt zur Planke hin, Gamepad und Handy rütteln kurz (zur Seite am Wagen: im Linksverkehr
@@ -1600,6 +1576,7 @@ function step(dt, { render = true, t } = {}) {
     const scr = game.screenState && cockpit.screen.due(dt, cockpitOn) ? safeScreen() : null;
     // Ladestopp: das Display zeigt den Gang des Wagens der Szene (in R mit dem Bild der Rückfahrkamera)
     if (scr && stopRun.on) scr.gear = stopRun.gear;
+    if (scr && game.markt.run?.geparkt) scr.gear = 'P';
     if (scr && tvRun.on) scr.gear = 'P';
     if (scr) scr.trunk = fxState.trunk;
     if (scr) {

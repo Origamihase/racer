@@ -6,7 +6,7 @@ import { places } from '../../map/graph.js';
 import { islandRadius } from '../kit/layout.js';
 import { PARKS, PARK, PARK_STOP_AFTER, POST, postName } from '../../map/parks.js';
 import { MARKT_ORTE } from '../../data-weihnachtsmarkt.js';
-import { BUCHT, MARKT, buchtGrenzen } from './marktbucht.js';
+import { BUCHT, MARKT } from './marktbucht.js';
 
 /** So weit hinter dem Spieler gibt es Welt (Boden, Straßen, Autobahn); dahinter beginnt der Himmel wie bisher. */
 export const XXL_BEHIND = 300;
@@ -585,9 +585,7 @@ export function limitsFor(trip, out, stop = null) {
   out.slackR = 0;
   if (P.kind === 'stadt') {
     out.left = squareXmin(squareOf(P.sec), s, out.left);
-    // Parklücke am Weihnachtsmarkt: rechts wird Platz
-    const b = buchtOf(P.sec);
-    if (b) buchtGrenzen(b, s, trip.x, out);
+    // Nur der Fahrplan der Marktszene führt in die Lücke. Sie ist keine zusätzliche Fahrspur.
   }
   out.closing = P.closing;
   return out;

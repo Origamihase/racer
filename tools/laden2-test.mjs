@@ -10,11 +10,12 @@ import { PerspectiveCamera } from 'three';
 import { Trip, J } from '../src/game/trip.js';
 import { findPlace } from '../src/map/graph.js';
 import { Arrival, limitsFor, AUTO, POST_ZONE } from '../src/world/xxl/plan.js';
+import { aktion } from '../src/game/aktion.js';
 import { Game } from '../src/game/game.js';
 import { PARK, PARKS, POST, postAt, postName } from '../src/map/parks.js';
 import { dockHalt } from '../src/world/xxl/charge.js';
 import { mulberry32 } from './stream-sim.mjs';
-import { TOUCH_BUTTONS } from '../src/ui/touch.js';
+import { AKTIONEN } from '../src/ui/touch.js';
 import { controlRows } from '../src/ui/controls.js';
 
 let fails = 0;
@@ -35,8 +36,8 @@ const NONE = [];
 const noop = () => {};
 const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
 
-// --- 1. Laden mit L an jeder Säule und Bucht ------------------------------------------------------------------------
-console.log('1. Laden mit L an jeder Säule und Bucht:');
+// --- 1. Laden mit E und L an jeder Säule und Bucht ------------------------------------------------------------------------
+console.log('1. Laden mit E und L an jeder Säule und Bucht:');
 /**
  * Ein Stream mit dem echten Spiel, der echten Fahrt und dem Halt der Welt (Arrival mit Spielzeit und den Haken
  * chargeSpot/charge wie main.js), am Steuer ein Mensch. target: Zielort; park: dieser Park wird eingeplant (die Route
@@ -44,7 +45,7 @@ console.log('1. Laden mit L an jeder Säule und Bucht:');
  * schon ab u = at − 40 auf so viele m/s abbremsen und weiterkriechen); key: so viele Sekunden nach dem Halt (kriechend:
  * nach Erreichen von at) drückt er L. Ergebnis: Halt, Hinweise am Rand, Touch-Knopf, Beginn und Fahrplan des Ladestopps, Akku danach.
  */
-function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 900, battery = 30, stopAfterKey = false }) {
+function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 900, battery = 30, stopAfterKey = false, taste = false }) {
   Math.random = mulberry32(11);
   const trip = new Trip({ rng: Math.random });
   const arrival = new Arrival();
@@ -84,6 +85,7 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
   for (let i = 0; i < secs / DT; i++) {
     game.T.bid = Math.max(game.T.bid, 60);
     // L auf der Autobahn: anderswo plant die Taste den nächsten Stopp
+    ctl.aktion = '';
     ctl.ladestopp = planPost && !out.planned && game.t > 1.5;
     if (ctl.ladestopp) out.planned = true;
     limitsFor(trip, lim, arrival.stop(trip));
@@ -121,7 +123,8 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
     ctl.brake = game.tv ? 0 : slow && p.speed > 0.02 ? 1 : p.speed > vWant + 0.3 || (brunnen && halt.s - p.s < 0.3 && p.speed > 0.02) ? 1 : 0;
     const from = crawl ? out.reached : out.stood;
     if (key !== undefined && from && !out.pressed && !game.charging && game.t - from.t >= key) {
-      ctl.ladestopp = true;
+      if (taste) ctl.aktion = aktion(game);
+      else ctl.ladestopp = true;
       out.pressed = { t: game.t, u: +u.toFixed(2), kmh: +(p.speed * 3.6).toFixed(1), offer: game.akku.hint, button: game.akku.stopOffer() };
     }
     const was = !!game.charging;
@@ -164,15 +167,15 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
 
 const L_AFTER = 5;
 // a) ohne Plan neben der Bucht der Säule in Hanau stehen (dort hinter dem Brunnenplatz: erst die Ankunft am Brunnen,
-// dann weiter zur Säule): Hinweis am Rand, nach 5 s noch kein Stopp, dann L
-const a = run({ target: 'Hanau', at: 62, key: L_AFTER });
+// dann weiter zur Säule): Hinweis am Rand, nach 5 s noch kein Stopp, dann E
+const a = run({ target: 'Hanau', at: 62, key: L_AFTER, taste: true });
 {
   const hint = a.toasts.filter((x) => x.key === 'ladenHier');
   const apa = a.pa || POST;
   ok(a.stood && a.stood.u >= apa.u - POST_ZONE.back && a.stood.u <= apa.halt + POST_ZONE.ahead, `a: stand bei ${a.stood && a.stood.u} m, nicht in der Zone der Säule bei ${apa.u}`);
-  ok(hint.length >= 1 && /Taste L/.test(hint[0].text) && hint[0].t - a.stood.t < 0.2, `a: Hinweis am Rand ${JSON.stringify(hint[0])} (Halt bei ${a.stood && a.stood.t.toFixed(2)} s)`);
-  ok(a.pressed && a.pressed.offer && a.pressed.button, `a: beim Druck auf L kein Angebot ${JSON.stringify(a.pressed)}`);
-  ok(a.charge && near(a.charge.t, a.pressed.t, DT + 1e-6) && a.charge.post === a.town && a.charge.park === -1 && a.charge.name === postName(a.town), `a: Ladestopp ${JSON.stringify(a.charge)} nach L bei ${a.pressed && a.pressed.t.toFixed(2)} s`);
+  ok(hint.length >= 1 && /Taste E/.test(hint[0].text) && hint[0].t - a.stood.t < 0.2, `a: Hinweis am Rand ${JSON.stringify(hint[0])} (Halt bei ${a.stood && a.stood.t.toFixed(2)} s)`);
+  ok(a.pressed && a.pressed.offer && a.pressed.button, `a: beim Druck auf E kein Angebot ${JSON.stringify(a.pressed)}`);
+  ok(a.charge && near(a.charge.t, a.pressed.t, DT + 1e-6) && a.charge.post === a.town && a.charge.park === -1 && a.charge.name === postName(a.town), `a: Ladestopp ${JSON.stringify(a.charge)} nach E bei ${a.pressed && a.pressed.t.toFixed(2)} s`);
   ok(a.charge && a.charge.t - a.stood.t >= L_AFTER - DT, `a: ohne Plan begann der Stopp von selbst nach ${a.charge && (a.charge.t - a.stood.t).toFixed(2)} s`);
   ok(a.dropped.some((d) => d.key === 'ladenHier' && near(d.t, a.charge.t, 0.05)), 'a: Hinweis bleibt nach dem Start stehen');
   ok(a.plan && a.plan.creep && a.held, `a: Szene ohne Vorrollen oder ungehalten (u ${a.charge && a.charge.u}, Halt ${dockHalt(apa.u).toFixed(2)})`);
@@ -217,11 +220,11 @@ const e = pk >= 0 ? run({ target: 'Würzburg', park: pk, at: PARK.u - 8, key: 1.
 }
 // f) die Texte: Touch-Knopf mit beiden Bedeutungen, die Steuerung nennt beide
 {
-  const t = TOUCH_BUTTONS.find((x) => x.action === 'ladestopp');
+  const t = AKTIONEN.laden;
   const row = controlRows().find((r) => r.id === 'ladestopp');
-  ok(t.now === 'Jetzt laden' && row.touch.includes('🔌 Jetzt laden') && /gleich hier laden/.test(row.note) && /einplanen/.test(row.note), `f: Knopf ${t.now}, Zeile ${JSON.stringify(row)}`);
+  ok(t.label === 'Jetzt laden' && row.touch.includes('🔌 Jetzt laden') && /gleich hier laden/.test(row.note) && /einplanen/.test(row.note), `f: Knopf ${t.label}, Zeile ${JSON.stringify(row)}`);
 }
-console.log(`  a: stand bei u ${a.stood && a.stood.u} m, Hinweis „${(a.toasts.find((x) => x.key === 'ladenHier') || {}).text}“, L nach ${L_AFTER} s → Stopp im selben Bild` +
+console.log(`  a: stand bei u ${a.stood && a.stood.u} m, Hinweis „${(a.toasts.find((x) => x.key === 'ladenHier') || {}).text}“, E nach ${L_AFTER} s → Stopp im selben Bild` +
   ` · b: kriechend ${b.pressed && b.pressed.kmh} km/h, Halt ${b.charge && (b.charge.u - b.pressed.u).toFixed(2)} m nach L, Stopp nach ${b.charge && (b.charge.t - b.pressed.t).toFixed(2)} s` +
   ` · c: ${c.stood ? ((c.offer.length * DT) | 0) + ' s' : '–'} gestanden ohne L, kein Stopp` +
   ` · d: geplant, von selbst nach ${d.charge && (d.charge.t - d.stood.t).toFixed(2)} s` +
