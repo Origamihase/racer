@@ -222,9 +222,10 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     ok(e < grenze || amWagen(n) || m.emissive.getHex() === 0xff7a00, `${m.type} (${n.name || n.type}, #${m.emissive.getHexString()}): leuchtet nachts mit ${e.toFixed(3)} von selbst (eine weiße Fläche hat dann ${(grenze * 3).toFixed(3)})`);
   }
   // Licht, das ein Shader des Spiels dazugibt: Es hängt an einer Lampe (uLampe), an der Sonne, am Tag (uTag) oder am
-  // Wasserspiel (uShow). Fest ist es nur in der Kabine (Wischer: uCabinFill, das der Himmel stellt) und an den Augen von
-  // Mini Adam (Glanzpunkt und ein Hauch im Weiß, damit man sie im Schatten der Kappe sieht)
-  const FEST = { 'src/models/plushMaterial.js': 2 };
+  // Wasserspiel (uShow). Fest ist es nur in der Kabine (Wischer: uCabinFill, das der Himmel stellt), an den Augen von
+  // Mini Adam (Glanzpunkt und ein Hauch im Weiß, damit man sie im Schatten der Kappe sieht) und in den Leuchten seines
+  // Wagens (Tagfahrlicht, Abblendlicht, Rücklichter, Blinker: teslaStoff.js lichtMaterial, geschaltet über uLicht und uBlink)
+  const FEST = { 'src/models/plushMaterial.js': 2, 'src/models/teslaStoff.js': 1 };
   const eigen = {};
   for (const f of readdirSync(new URL('../src/', import.meta.url), { recursive: true })) {
     if (!f.endsWith('.js')) continue;
