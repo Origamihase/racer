@@ -17,6 +17,12 @@ Hinweise zur Lesart:
 Malte war zuerst Zuschauer, wurde Guide, dann ehrenamtlicher Chat-Mod und ist die am längsten wiederkehrende Person aus der Community. Er stellte sich am 31. August 2017 in Bamberg vor: 25 Jahre alt, wissenschaftlicher Mitarbeiter in Strafrecht, hatte vorher über 100 € für Greifswald gespendet. Seitdem heißt er „der Jurist“. Er wird per Skype zu Rechtsfragen dazugeholt (Persönlichkeitsrecht, Kunsturhebergesetz) führte im November 2017 durch Augsburg und im April 2018 durch Greifswald, wo er studiert hatte. Er war später Gegner in „Besieg Adam“ und ist 2025 als „Ehrenzuschauer und Twitch-Mod“ dabei. Die Transkripte schreiben ihn auch „Walter“ oder „Walte“. Laut Wiki-Beschreibung ist „Walte“ = Malte.
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1689 · Bamberg, 31.8.2017: erste Vorstellung als Guide, „der Jurist“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12170 · „Willkommen bei Deutschlandtour 2017 mit Malte, live in HD“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1745 · Bamberg, 31.8.2017, das Vorstellungsgespräch: „Wie sehr kennst du dich denn hier aus?“ – „Gar nicht.“ – „Das ist sehr gut.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2395 · Bamberg, 31.8.2017, er will bei der Fakten-Wette Schiedsrichter sein. Adam: „Bist du so ein Möchtegern-Jurist wie 50 % im Chat?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6135 · Bamberg, 31.8.2017, er rechnet seine Berufsjahre ab „minus fünf“: „Dann arbeitest du quasi erst in fünf Jahren als Anwalt.“ – „Richtig dekodiert.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7585 · Bamberg, 31.8.2017, er vertritt Adam vor der Kamera: „Also Chat, ich weiß auch nicht, was ich tun soll. Ich bin halt kein Adam Wolke.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=11832 · Bamberg, 31.8.2017: „Ich verstehe keinen Humor, ich bin Jurist, das ist eine Berufskrankheit.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12092 · Bamberg, 31.8.2017, der Chat nennt ihn „eine gute Adam-Kopie“: „Ja, ich bin doch so, wie SkylineTV auch früher war, als es noch gut war.“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=61 · „unser bekannter Jurist“ soll sagen, was rechtlich erlaubt ist, fühlt sich später „auf diese Rolle degradiert“
 - 2017-09-28 · https://youtu.be/hsQVikM5sw8?t=898 · per Skype: Wenn der Ort gefilmt wird, gilt kein Persönlichkeitsrecht; Idee einer Live-Verpixelung
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=11482 · [kein Gag] Gifhorn, 28.9.2017: Rät er vom Lost Place ab? Adam übersetzt den Vortrag über Hausfriedensbruch: „Okay, das deute ich als Nein, als mein Jurist.“
@@ -55,6 +61,9 @@ CF kommt aus Hamburg, macht bei Massengeschmack TV mit und hat einen eigenen Twi
 ### IceDragon („Eisdragon“, „Icy“) – vom Ehrenkameramann zur Stimme im Ohr
 Niemand aus dem Team war bei so vielen Streams dabei wie IceDragon: laut Streamliste des Wikis 433-mal im Sprachstudio (28.12.2017 bis 30.8.2026) und 38-mal an der Kamera. Im echten Leben heißt er Chris, deshalb unterscheidet Adam zeitweise zwischen MG-Chris, Ravensburg-Chris und Ice-Dragon-Chris. Angefangen hat er am 31.8.2017 in Bamberg als „Ehrenmann, weil du ein ehrenamtlicher Mann bist“. Von ihm stammt auch der Windschutz mit dem SkylineTV-Logo am Mikrofon, und laut Wiki war er der erste 4K-Kameramann. Die Abschriften hören „Eicy“, „IC“, „Eisi“ oder „Eisdrecken“.
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=418 · Bamberg, 31.8.2017, der erste Einsatz: „Du bist ein Ehrenmann, weil du ein ehrenamtlicher Mann bist“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7700 · Bamberg, 31.8.2017, am ersten Brunnen des Abends: „Kennst du dich eigentlich hier aus, Ice Dragon?“ – „Überhaupt gar nicht.“ – „Das ist sehr gut. Aber du weißt, dass es ein Brunnen ist.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=11165 · Bamberg, 31.8.2017, er hat offenbar das gesuchte Ladekabel dabei: „Er rettet einfach alle fünf Minuten den kompletten Abend.“ Dann passt der Stecker nicht
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12875 · Bamberg, 31.8.2017, Adam und Malte sitzen, er filmt im Stehen: „Er weiß halt, dass der Kameramann eigentlich besser steht.“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=3206 · Talk-Stream, 5.10.2017, der Lohn: „Ich werde ihm wieder eine völlig magere Aufmerksamkeit zu Entschädigung zukommen lassen.“
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=14553 · Talk-Stream, 19.10.2017, er ruft selbst an: „Ich bin es ja gewohnt, dass ich eigentlich nur hinter der Kamera stehe und nichts zu sagen habe.“ – „Dann ist heute ein großer Tag.“
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=15310 · Einblendungen sieht Adam unterwegs nicht. Sein Vorschlag: „Du müsstest ja im Prinzip nur dem Kameramann noch einen kleinen Monitor um den Hals hängen.“
@@ -297,6 +306,7 @@ Bittersweet ist ein Chat-Name. Er war 2017 Guide in Dresden und ersteigerte „e
 - 2017-04-13 · https://youtu.be/-1asxZvU3zA?t=30 · „der im Chat als Bittersweet bekannte Guide“ (Off-Sprecher)
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=79 · Dorf ersteigert von „bittersweet“
 - 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=259 · magischer Sand gesponsert von Bittersweet, „treuer Zuschauer“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=180 · Bamberg, 31.8.2017, sein Wunschort: „wo CF wohnt, nur ohne CF und ohne Sprachstudio“
 
 ### Chris 86/87 und Spenden-Chris
 Ein Großspender mit Jahreszahl im Nick. Adam wusste nie, ob er „86“ oder „87“ heißt, und ging deshalb immer mehr Jahreszahlen durch (bis 1995). Adam machte einen Clip über ihn und nennt ihn einen der Hauptgründe für Full HD. Er packte versiegelte Quiz-Umschläge mit Geld. Ob „Spenden-Chris“ und „User Chris“ mit 140 € dieselbe Person sind, bleibt offen.
@@ -351,6 +361,7 @@ Nussstulle ist Chatter seit 2017 („wenn Nussstulle das sagt …“). Er führt
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=9656 · Dortmund, 26.1.2017: Nussstulle ist offenbar selbst in der Stadt, Adam denkt nur ans Essen: „So eine Nussstulle, das wäre es jetzt.“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=6811 · „denke, es reicht“ – „wenn Nussstulle das sagt …“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8447 · in der Spenderliste (Nusstulle)
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1445 · Bamberg, 31.8.2017, Adam versteht eine Regel nicht, die Nussstulle offenbar gerade aufstellt: „Kann mir jemand Nussstulle neu starten? Weil ich verstehe ihn irgendwie gerade nicht.“
 - 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=4 · zeigt Bochum, Start am Rathaus
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=517 · Lob vier Tage nach Bochum: „Nussi, nochmal Props vom letzten Stream. Ich fand, du hattest dich wirklich super vorbereitet.“
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=8 · Guide „Nussi“, Geburtstag am Vortag

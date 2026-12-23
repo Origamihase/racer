@@ -107,7 +107,7 @@ Die Gebote liegen meist zwischen 90 Cent und rund 150 €. Bekannt sind „krumm
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10133 · „Sonnenritter“ 33,33 €
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=9287 · 66,66 € für Reihen bei Sinsheim
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=9410 · 99,99 € unter dem Nick „Boris Becker“ für Warschau [kein Gag: echte Person nur als Nickname]
-- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13575 · Bamberg gewinnt mit 8 Cent Vorsprung
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13575 · Bamberg, das nächste Ziel wird „ganz knapp“, zwischendurch trennen die Orte 8 Cent. Laut Wiki gewinnt der Jadebusen mit 335,12 € vor Lübeck mit 333,00 €
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=5107 · Rekordspende: Chris, 350 € für Kapstadt **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-03-01 · https://youtu.be/29e_0NeISOI?t=620 · Malente, 1.3.2018: „500 euro in einer einzelspende“ von Tim „Wawambo“ (die Untertitel hören „tim wu hongbo“) „ermöglichen den nächsten stream in london“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=9397 · Rückblick auf Magdeburg, 3.5.2018: „Die größte Einzelspende in der Geschichte von SkylineTV von Chris in Höhe von 650 Euro“, zwei Minuten später überbietet Meister Proper „um einen Euro“
@@ -686,6 +686,7 @@ Die Hymne besteht aus einer Zeile, in die Adam den Ort des Abends einsetzt („W
 Das Kinderspiel taucht ab 2017 immer wieder auf: Adam darf den Boden nicht berühren, 2022 gibt es sogar die Variante „Das Boot ist Lava“.
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=847 · „Der Boden ist Lava“
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=940 · „das bestimmt der Chat. Jetzt währenddessen ist der Floor Lava“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6835 · Bamberg im Regen: „Aber es regnet doch, wie kann denn das sein? … So, ich stehe jetzt hier drauf. Das zählt.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=1937 · Lava
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=92 · Lava
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3510 · Koblenz, für beide zugleich: „Gilt für beide. Der Boden ist Lava und steigt über 30 cm.“ Der Countdown ist „auch schon längst vorbei“, bevor sie loslaufen
@@ -765,6 +766,11 @@ Schon zur YouTube-Zeit stimmen die Zuschauer ab, welche Rolle Adam bei versteckt
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=2419 · Wissensquiz [kein Gag: Politikfragen]
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=202 · Fakten-Challenge 15/15
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=21 · Fakten-Datenbank
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1280 · Bamberg, der erste Trick: nach dem Weg zum Dom fragen und die Antwort als Fakt anmelden. „Neuer Fakt, oder? Zählt das nicht? … Ihr seid Schiedsrichter.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1575 · Bamberg, die Abkürzung: „Zähle ich eigentlich selbst auch als Person, wenn ich mich selbst frage?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2505 · Bamberg, Hilfe für Befragte: „Ja, Bamberg, das gehört zum Bundesland Punkt, Punkt, Punkt. Das wäre schon ein Fakt.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8255 · Bamberg, der „Faktentausch“: „Ich sage einen Fakt über SkylineTV, den noch keiner wusste. … Und im Gegenzug bekomme ich einen Fakt über Bamberg.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13302 · Bamberg, die Frage nach dem letzten Fakt: „Hallo, haben Sie einen Fakt über Augsburg? Ne, warte mal, wie heißt das hier?“ – „Bamberg.“
 - 2017-10-26 · https://youtu.be/7eHTOjdFKI0?t=36 · 20 Fakten über Berchtesgaden
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=8065 · Malente, Fletball in der Sporthalle: „Wir stellen uns vor, es ist ein Fleet.“ Gespielt wird über eine Linie bis 21
 

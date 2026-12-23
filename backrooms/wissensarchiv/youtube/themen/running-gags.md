@@ -55,6 +55,9 @@ Am ersten Live-Abend im Januar 2017 noch eine nüchterne Technikangabe, im Somme
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=9385 · Stuttgart: Adam will einer Fremden Handyguthaben schicken, „ich verschicke immer Leuten Geld und am Ende des Monats streame ich dann nicht mehr HD“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=12812 · „2000 Abos und wir streamen in HD!“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5264 · Gelbensande: Hinter ihm drängelt einer, „ich streame halt in HD, kann man doch ein bisschen abwarten“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1940 · Bamberg, Adam will sich mit der Kamera zu einer fremden Stadtführung stellen, bis jemand fragt: „Und dann, glaube ich, wird das Argument, dass wir in Full HD streamen, doch durchaus überwiegen.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5802 · Bamberg, Maltes Handy hat schlechten Empfang: „Aber ich hab hier nur Edge.“ – „Er hat Edge. Streaming in Full HD.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13150 · Bamberg, warum er es so oft sagt: Wer spontan dazustößt, „weil sie auf der Startseite völlig unberechtigt diesen Stream gelistet sehen“, soll gleich Bescheid wissen
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=2752 · er hofft auf Extra-Funkmasten, weil die Anbieter denken: „okay, jetzt kommt Adam und streamt in Full HD.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=10270 · Kapstadt, über ihnen die Vögel: Mal sehen, „wann wir zusammengeschissen werden und zwar nicht weil wir in full hd von hier streamen sondern von den vögeln“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1678 · Malente, Adam möchte in eine Kneipe: „Wir können uns in irgendeine Ecke setzen, wo wir niemanden stören, und wir streamen in Full HD.“ Der Wirt hält das für keine gute Idee
@@ -227,6 +230,8 @@ Spaßhafte Rechtevermerke und Herkunftsbehauptungen: Begrüßungen tragen 2017 e
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=14674 · Buxtehude: „Hey, Partypeople, Copyright Adam Wolke.“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=1033 · Heide Park, Wurfbude: „ich komme aus vermögendem Hause.“ Drei Bälle kosten 5 Euro, „da muss ich mal hinten wühlen“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4561 · „aus vermögendem Hause“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2260 · Bamberg, Malte über seinen teuren blauen Schirm: „weil ich komme aus vermögendem Hause“. – „Du auch? Was für ein Zufall.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7550 · Bamberg, Malte prüft seine Kontoauszüge nicht, „weil ich habe es ja. Ich komme aus vermögendem Hause.“ – „Das kenne ich, das Problem.“
 - 2018-05-10 · https://youtu.be/fiau61aDQOI?t=1 · Münz-Hubschrauber für 50 Cent: „ich komme eigentlich aus“ vermögendem Hause „und deswegen kann man sich das hart gönnen“
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=963 · Freiburg, 12,50 Euro am Automaten: „Ich habe heute genug Subs eingenommen. Ich komme aus vermögendem Hause.“
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=747 · Hero Fest, Kartenstand: „Was ist das Teuerste, was ihr im Angebot habt?“ Er komme aus vermögendem Hause
@@ -295,6 +300,7 @@ Floskel, mit der Adam sich von allem Peinlichen distanziert, sogar von der einzi
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12532 · Lüneburg, am Ende des Abends fehlt ihm offenbar noch der WLAN-Schlüssel des Hotels: „da kann ich mich ja auch nicht mehr an die Rezeption trauen“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=13106 · Braunschweig, am Tisch ging es gerade darum, wie viel Eis in den Gläsern der Strandbar steckt: „Okercabana, Rezeption. Nein, kleiner Spaß, super Laden.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7453 · Bamberg, zwei Wochen später läuft ein Nachbericht: wie er das Lüneburger Zimmer am Morgen danach geputzt hat. „Und dann kam der große Augenblick, der Gang zur Rezeption, um ein Zimmer abzugeben. Herzklopfen, Schweißausbrüche, schlaflose Nächte. Doch erst mal Schuhe putzen.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7010 · Bamberg, zwei Wochen nach Lüneburg mit laufender Kamera durchs nächste Hotel: „so tun, als wenn wir gar nicht in Full HD streamen“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=2598 · Graz, Rat an einen Zuschauer, der im Urlaub in Lissabon den Stream schaut: „Und wenn irgendjemand fragt, dann sagst du Rezeption.“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=7541 · Graz, eine Kerze ist auf dem Tisch festgewachsen: „Nee, das war ich aber nicht.“ … „Rezeption. Das war schon vorher so.“ – „Fingerabdruck!“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=8663 · Gifhorn, der Chat ahnt etwas: „Adam geht zur Rezeption. Ich glaube, die Tante ist da auch sauer.“ – „Das Schöne ist, hier gibt es keine Rezeption. Beziehungsweise, es gibt eine, aber die hat schon zu.“
@@ -353,6 +359,7 @@ Die zweite feste Abschiedsformel 2017, laut Adam von seiner Mutter übernommen u
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=3711 · Reihen bei Sinsheim: „alles Gute vielen Dank“ … „wir bleiben in Kontakt“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=12181 · „Tschüss bis nächste Woche … wir bleiben in Kontakt“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13966 · „macht es gut, bis bald – bleiben in Kontakt“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9330 · Bamberg, nach dem Anruf bei einer Fremden am Jadebusen ärgert er sich: „Ich hätte noch sagen können, okay, ich melde mich. Wir bleiben in Kontakt.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=13666 · Augsburg, der Chat hofft auf ein Wiedersehen: Sie habe nicht „wir bleiben“ in Kontakt gesagt, aber sinngemäß „auf jeden Fall“
 - 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=8816 · Torfhaus, zur Kamera: „Kamera, Chris, wir bleiben in Kontakt.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=282 · Ingolstadt, Malte hat eine Linse verloren: „Heiko sagt, wir bleiben in Kontaktlinsen.“
@@ -563,6 +570,7 @@ Chat und Adam rufen „falsche Bude!“, wenn er beim falschen Imbiss bestellt o
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=7057 · Bad Godesberg, Flucht nach dem Kartonsprung: „Falsche Bude, falsche Bude, komm mit!“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9372 · Konstanz, die Gäste holen mit seinen 20 Euro Frozen Joghurt. Er selbst „würde dann sagen, falsche Bude, und einfach nur weg dann“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=2989 · Weingarten, statt des Busses: „Das hinten ist eine Bude, das ist die falsche Bude dann quasi.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12660 · Bamberg, der Chat will, dass er den Nebentisch grüßt. Adam macht sich bereit, „dass ich dann Falsche Bude rufe und dann weglaufe“
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=6829 · Rubbellos kaufen, mitten im Studio: „Ähm, falsche Bude.“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=13549 · CF verspricht sich in der Durchsage: „Achso, scheiße. Falsche Bude.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=425 · Augsburg, die Ersatzbuden am Hauptbahnhof sind lauter falsche Buden
@@ -596,6 +604,8 @@ Chat und Adam rufen „falsche Bude!“, wenn er beim falschen Imbiss bestellt o
 - 2017-08-10 · https://youtu.be/1Nlgg8Q7lFk?t=662 · „jetzt stehe ich hier und warte auf ihn. Meister Proper!“
 - 2017-08-10 · https://youtu.be/1Nlgg8Q7lFk?t=852 · Fake-Account „Meister Proper“: „Ich stehe auf dem Parkplatz“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6338 · Gelbensande: „dass jemand sich angekündigt hat und dann kommt er einfach nicht“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2282 · Bamberg, der Chat fragt, ob er noch kommt: „Meister Proper habe ich in meinem Rucksack. … Ja, für den Fall der Fälle.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4625 · Bamberg, die Echtheitsprüfung: „Er muss mir sagen, wann er seine letzte E-Mail an mich geschrieben hatte.“ Das Datum stimmt: „Er ist validiert.“
 - 2017-09-28 · https://youtu.be/hsQVikM5sw8?t=1083 · der Off-Sprecher verspricht sich: Er könne „damit die Gifhorner Polizei“ erregen. „Oh, erregt.“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=10186 · „Hat sich zwar keiner beschwert, außer die Polizei Gifhorn“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=7585 · „Polizei Gifhorn 4,8 Sterne auf Google.“ – „Gibt es ja gar nicht.“
@@ -790,6 +800,9 @@ Kamera, Mikrofon, kleines Team: Passanten halten Adam immer wieder für einen Ma
 - 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=427 · Weingarten, auf der Jagd nach dem Bus: „Ich muss durch, wir sind vom Fernsehen.“ Geholfen hat es nicht: „Hier fährt kein Bus.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=5874 · Landshut: „Komme ich eigentlich ins Fernsehen?“ – „YouTube, nur YouTube.“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=2143 · Braunschweig: „Ist das jetzt im Fernsehen?“ – „Ja, auf YouTube.“ – „Ehrlich?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12562 · Bamberg, Malte hofft auf seinen großen Auftritt: „irgendjemand von euch wird es auf seinem Fernseher schauen“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12605 · Bamberg: „Aber heute hat noch keiner gefragt, ob wir einen Film drehen.“ Malte sieht den Grund in der Selfie-Kamera: „Das sieht auch wahnsinnig nach Filmequipment aus.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13942 · Bamberg, kurz vor Schluss: „Aber ich komm bitte nicht ins Fernsehen, ne?“ – „Nee, nee, ist nur Internet.“ – „Ach so.“
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=768 · München, vor dem Oktoberfest, das Wort YouTube enttäuscht einen Passanten. „Hätte ich einen Sender sagen sollen?“ – „Ja, sag immer RTL, das mögen die Leute.“
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=876 · München, vor dem Oktoberfest, auf die nächste Frage spielt er mit: „Du bist von Arte, oder?“ – „Ja, genau.“ Beim nächsten Mal wird daraus „Arte-Journal, Skyline-Fernsehen, GmbH“ (16:40)
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1246 · München, die Masche geht auf: „Mein Lieblingssender ist Arte. Wann sehe ich mich auf Arte live?“
@@ -962,6 +975,8 @@ Zwei Fragen, die der Chat 2017 in jeder Stadt stellt, die erste schon am zweiten
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=4892 · Stuttgart: „gibt es leider hier in Stuttgart gar nicht“, der Chat findet sofort einen, „haben wir dann wohl geschlampt bei der Recherche“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=431 · „die typische Frage, die jedes Mal gestellt wird“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=9533 · Braunschweig, ein Scherzartikel? „Nee, Ringtennis gibt es wirklich. Das ist eine echte Sportart.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6815 · Bamberg, der Chat ist besser vorbereitet: „In der Jahnstraße gibt es einen Faustball- und Ringtennisverein.“ Adam: „Den habe ich aber nicht gefunden.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8465 · Bamberg: „Welche Farben haben die Sparkassen?“ An diesem Abend zählt die Antwort sogar als Fakt über die Stadt
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=2141 · Augsburg: „Kannst du denn auch für die Kreissparkasse sprechen?“ – „Ja, schon.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=305 · der Verein verfolgt ihn bis nach Krakau: Der Chat will wissen, ob es dort einen gibt, „das muss ich gleich mal fragen“
 
@@ -1958,6 +1973,7 @@ In Buxtehude erfindet Adam am 15. Juni 2017 mit Guide Vivi Joy eine Sportart: Ma
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=7407 · Hamburg, drei Tage später: „Oh, ich hätte voll Bock mal Flethball mit dir zu spielen. Aber ohne Fleth.“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10047 · Braunschweig: Auf dem Floß heißt es „Floßball“, und der Ball kostet angeblich 85 Euro
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=11258 · Braunschweig, „Unser Spiel aus Buxtehude“ an einer Strandbar ohne Fleth: „Das ist eine abgerundete Variante.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4378 · Bamberg, auf der Spendenliste steht ein „Beach-Fleetball-Turnier mit Adam und Vivi“: „Ich glaube, das könnte man umsetzen. Wir müssen nur gucken wegen des Wetters.“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=0 · Osthessen: „Heute das große Fletball-Hallenturnier“ – „Ah, ne doch nicht.“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=256 · Regelkunde: Im Winter spielt man die Wintermeisterschaft, kurz WM, im Sommer klassisch über ein Fleth, „idealerweise in Buxtehude“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=2973 · „Aber genug BahnTV. Kommen wir zum Spielplan.“ Das nächste Spiel? „Also, immer noch nichts.“
@@ -2292,6 +2308,9 @@ In Erfurt soll Adam die Enten im Park interviewen, in Bamberg ruft er wegen eine
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=305 · Bamberg, der Laden hat zu, an der Tür steht eine Nummer für Notfälle: „Ich würde hier so eine Bamberg-Kitsch-Ente kaufen und dann würde ich damit baden.“ … „Der Chat sagt auch, das ist ein Notfall. Ohne Ente geht's nicht weiter.“
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=313 · Bamberg, der Anruf: „Ich brauche ganz dringend eine Ente.“ – „Eine Ente? Aber die kann ich Ihnen leider nicht geben, weil der Laden ist seit 19 Uhr geschlossen.“ … „Ach, dann bin ich eine halbe Stunde zu spät.“
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=330 · Bamberg, die Verhandlung: „Okay, ich gebe Ihnen 20 Euro für eine Ente.“ … „Das geht nicht? 30?“ – „Nein, das geht nicht.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4900 · Bamberg, vor dem Schaufenster: „Eigentlich müssen die Enten Gummienten sein, sonst sind es ja keine richtigen Enten.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5405 · Bamberg, nach der Absage am Telefon: „Ich muss einfach mehr bieten.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5835 · Bamberg, die verpasste Gelegenheit: Hätte jemand dafür gespendet, „dann hätte ich das Essen, die Ente, besorgt“, einfach im China-Restaurant
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=839 · Wilhelmshaven, der Chat rät, Käse für die Möwen mitzunehmen: „Ich bin sowieso ein großer Freund davon“ … „Möwen zu füttern, weil das ja garantiert keiner macht und dadurch ökologisch ein ganz anderes Problem entsteht“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=11312 · Berchtesgaden, zwei Euro für zwölfmal „Ente“, und nach den Regeln gilt das als neuer Ort: „wenn ihr mich nach Ente, Ente, Ente“ … „schicken wollt“, müsste nur noch jemand nachlegen
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=771 · Augsburg, eine Woche später spendet jemand unter dem Namen „Malte war es nicht“ und nennt diesmal einen echten Ort: „für Ente, in Klammern Wipperfürth“

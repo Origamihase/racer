@@ -436,6 +436,9 @@ Seit 2017 gilt Adams Regel: Wer vor die Kamera tritt und mit ihm spricht, gibt �
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8633 · an der Grenze, so stellt er sich ein Interview vor: „Wenn der dann jetzt über die Grenze geht, dann kriegt er ein Emotikon aufs Gesicht für die Zensur und wenn er wieder zurückgeht, dann wieder nicht.“
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=370 · so bittet er in einem Laden um Erlaubnis: „ist auch eine sehr überschaubare Zuschauerschaft. Ich würde aber auf jeden Fall was kaufen“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4211 · Dialoge von Betrunkenen vor dem Start sendet er bewusst nicht: „Das war fast schon Gold, aber das Problem ist natürlich, da einfach so etwas zu senden wäre eine Niveaustufe“, auf die er sich nicht begeben will
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5985 · Bamberg, er ist stolz auf ein Gespräch: „Cool fand ich, dass ich völlig ignoriert habe, dass er gefragt hat: Werden wir gefilmt?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6592 · Bamberg, wie im Stadion: „Ich teile vorher die Karten aus, dass die Leute wissen. Und wem es nicht gefällt, der braucht ja nicht herkommen, hier in die Innenstadt von Bamberg zum Beispiel.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6802 · Bamberg, mit Malte durchgespielt: „Du winkst in die Kamera, das heißt, ich darf dich filmen.“ – „Nein, ich möchte nicht gefilmt werden. Ich habe es dir eben schon gesagt.“
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=4576 · „Ich will keine Leichen filmen, das steht im SkylineTV-LIVE-Ehrenkodex“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=11740 · „wir machen hier generell keinen Unfug mit Leuten, die es schwerer haben als uns“ **[kein Gag]**
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1599 · Kinder aus dem Bild halten
@@ -788,6 +791,7 @@ Adam ist bekennender Bahnfan. Er reiste jahrelang mit BahnCard 100 (1. Klasse) u
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=14124 · mag den Nachtzug und findet es aufregend, „durch die Gänge zu stampfen, während die Leute im Pyjama verschlafen“ umherwandeln
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=484 · Bahnübergänge in der Kindheit
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8908 · „Ich lebe ja nirgendswo, außer in der Bahn“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9726 · Bamberg, Malte sagt ihn an: „Herzlich willkommen bei BahnTV. Heute unser Bahnexperte Adam Wolke, der einmal in seinem Leben Bahn gefahren ist.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=4768 · kennt den ersten Zug ab Hamburg-Altona, „die um vier Uhr morgens fährt, die nehme ich immer, wenn ich Freitagabend die letzte Bahn verpasst habe“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2462 · ohne Ziel losfahren? „Das mache ich immer, aber nur mit dem ICE.“
 - 2018-03-29 · https://youtu.be/QuPqjF-hmGY?t=1299 · „Ich bin ja ein großer Freund von Schattenbahnhöfen.“
@@ -1597,6 +1601,8 @@ Stundenlang live zu sein frisst Strom. Am Anfang lässt Adam sich ein Akkukabel 
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=7541 · Augsburg, das Handy hängt am Laptop: „Ich bin nämlich bei 17%. Und wir haben noch so viel Stream vor uns.“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=9768 · Hannover, die neue Powerbank aus Spenden hat noch 70 Prozent: „da könnte ich jetzt mein Handy aufladen, wenn ich das Kabel nicht“ vergessen hätte. „Weil ich einfach nur losrennen wollte“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=10136 · Stuttgart: „mein Mobiltelefon wird in 30 Sekunden runtergefahren“ … „ich glaube, ich schaffe das nicht“ … „Ich habe es geschafft“, trotz Wackelkontakt
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7540 · Bamberg, der Akku liegt noch im Hotelzimmer: „Für sowas hat man normalerweise halt Mitarbeiter.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=11090 · Bamberg, er fragt Passanten: „Haben Sie zufällig ein USB-Typ-C-Kabel, weil ich das im Zimmer gelassen habe?“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=15163 · Augsburg, Stromversorgung im Pub: „Kann man irgendein Foto von dieser Kabeleskalation machen?“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=14132 · Kapstadt: „ich glaube, dass ich gar kein Ladekabel mit habe“ … „Jetzt ist mein Handy aus. Ist aber witzig, weil wir eh sowieso jetzt ein bisschen am Ende sind.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=16843 · Bielefeld: „ich habe vor Kapstadt Powerbanks gekauft. Das alleine hat 200 Euro gekostet, damit wir wirklich stundenlang auf der Sendung bleiben können“

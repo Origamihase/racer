@@ -187,6 +187,14 @@ Stream am 31.8.17 mit Malte als „Juristen“-Begleiter. Adam sucht lange einen
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8627 · BrunnenTV am unbeleuchteten Brunnen
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=10878 · Kneipenmeile Sandstraße, „alle Brücken führen zur Sandstraße“
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=199 · Geyerswörthsteg, Gespräch über das beste Bier
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=575 · verregneter Start: „Guck mal, wie schön voll das hier ist. Hier ist auch wirklich gar keiner, oder?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1460 · „Hallo, kommen Sie von hier?“ – „Bitte nicht.“ – „Okay, alles klar.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2325 · Stadtmodell zum Tasten, „Bamberg zum Fühlen und Sehen“: „ein bisschen was vom Werkunterricht der 6. Klasse“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2835 · Adam wirbt einen kundigen Passanten an: „Sie sollten vielleicht auch Stadtführer werden“ … „Ich mache die Internetseite und dann trommel ich die Leute zusammen.“ – „Nee, nee, mach mal nicht.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=3215 · viele Baustellen: „Baustellen heißt für mich immer neue Wohnorte.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=3545 · die Suche nach dem Eingang des Doms als Spielshow: „Nehmen wir Tor 1 oder Tor 2? … Oder nehmen wir den Umschlag?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5625 · „Wir kommen jetzt übrigens gleich wieder beim Laden vorbei, also irgendwie sind wir im Kreis gelaufen.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=11925 · Schild in der vollen Sandstraße, man möge die Nachtruhe respektieren: „Das klappt ja gut, ne?“
 - insgesamt 10 Erwähnungen
 
 ### Berlin
@@ -1701,6 +1709,7 @@ Münzwürfe sind ein eigener Strang. Bremens Gast spottet über Leute, die Gelds
 ### Der Brunnen ist aus
 Oft ist der Brunnen abgeschaltet, abgesperrt oder ohne Wasser. Das wird selbst zum Gag: Im Winter werden Brunnen abgestellt, in Kapstadt fehlt Wasser, in Bern sagt Adam „BrunnenTV ist ein seriöses Format, die brauchen echte Brunnen“.
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8701 · Bamberg: Sprachstudio, im Winter werden die Brunnen abgeschaltet, BrunnenTV soll trotzdem weitergehen
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8760 · Bamberg, so geht BrunnenTV auch im Winter: „Was ist das für ein Brunnen? Der ist ja gar nicht an.“
 - 2017-11-02 · https://youtu.be/H-UyQWIEqDo?t=589 · Augsburg: auch Maltes zweiter Brunnen ist aus
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=11864 · Augsburg: „Wir können durchaus zum Univiertel fahren, zu dem Brunnen, der auch aus ist“ – „Aber die Frage ist, was machen wir dann?“
 - 2017-11-30 · https://youtu.be/WfpILV84dy0?t=1009 · Lahnstein: Münzbrunnen ausgeschaltet, Zuschauer verlangen trotzdem ihren Ausschnitt

@@ -865,22 +865,22 @@ CwcATwClfWg|2017-08-31|9:08|Fakt|Adams Handydisplay ist kaputt; Handy (Huawei, s
 CwcATwClfWg|2017-08-31|13:06|Fakt|Auf Twitch hätte er evtl. mehr Erfolg; eine teurere Box könnte 3-4 Plattformen gleichzeitig bedienen; YouTube ist der primäre Chat (15:50).
 CwcATwClfWg|2017-08-31|30:49|Fakt|Adams Brille ist relativ neu (ca. ein halbes Jahr); Witz über eine Optiker-Werbekampagne [kein Gag als Marke].
 CwcATwClfWg|2017-08-31|34:17|Fakt|Adam ist Nichtraucher (auch 2:59:38, „kann aber jederzeit anfangen“).
-CwcATwClfWg|2017-08-31|40:05|Fakt|Eine Passantin mit Staatsexamen (Volljuristin, Medienrecht) wird zur Hotel-Eskalation befragt („Hotelzimmer zu 95 Prozent ordnungsgemäß gereinigt“).
-CwcATwClfWg|2017-08-31|1:03:25|Fakt|Adam: „Trauergottesdienste sind das letzte Tabu bei SkylineTV“ – wird das gebrochen, beendet er den Stream [kein Gag]; Adam hat katholischen Background (1:06:05).
-CwcATwClfWg|2017-08-31|1:09:32|Fakt|Adam würde gerne mal länger als bis 22 Uhr streamen, Rekordversuch (z. B. Auto-Anfassen-Gewinnspiel); Gebot „24 Stunden live Tennis Adam gegen jeden“ (2:15:05) und „großes SkylineTV-live-Beachvolleyball-Turnier mit Adam“ (1:13:02).
+CwcATwClfWg|2017-08-31|40:05|Fakt|Guide Malte hat ein Staatsexamen, für den Anwaltsberuf braucht man zwei, und schreibt gerade an seiner Doktorarbeit: „Deshalb bin ich so halber.“ Adam fragt ihn gleich zur Hotel-Eskalation von Lüneburg aus. (Whisper)
+CwcATwClfWg|2017-08-31|1:03:25|Fakt|Adam über gefilmte Kirchen: „Ich glaube, Trauerdienste ist das letzte Tabu hier im Rahmen von SkylineTV. Wenn das gebrochen wird, dann müsste ich den Stream beenden.“ Er hat einen katholischen Hintergrund (1:06:05). (Whisper) [kein Gag]
+CwcATwClfWg|2017-08-31|1:09:32|Fakt|Adam würde gerne mal länger als bis 22 Uhr streamen und dabei einen Rekord versuchen, zum Beispiel im Dauertennis: „24 Stunden Live-Tennis“, Adam gegen seine Zuschauer, „jeder kann vorbeikommen“ (2:15:05). Auf der Spendenliste steht auch „Das große SkylineTV LIVE Beach-Fleetball-Turnier mit Adam und Vivi“ (1:13:02). (Whisper)
 CwcATwClfWg|2017-08-31|1:14:30|Fakt|Adam schaut Videos und seine eigenen Chat-Replays mit 1,5- bis 2-facher Geschwindigkeit; danach reden ihm normale Menschen viel zu langsam (Wortlaut unklar).
 CwcATwClfWg|2017-08-31|1:22:31|Fakt|Jurist erklärt Diebstahl vs. Unterschlagung, Telefonterror § 238 StGB (1:29:21), Einwilligung beim Filmen (1:40:06), Panoramarecht (1:48:07), Urheberrecht 70 Jahre nach dem Tod (1:43:01).
-CwcATwClfWg|2017-08-31|1:45:23|Fakt|Ohne teure Technik (ca. 4000 Euro Equipment, auf das er spart) dauert jeder Kamera-/Quellwechsel 2 Minuten; 300 Euro Spendengeld für Surfstick-Zubehör (1:50:54).
-CwcATwClfWg|2017-08-31|2:09:03|Fakt|Selbstbeschreibung: „SkylineTV ist eine vielfältige Reiseshow mit vielen informativen Elementen“; typischer Ablauf wie in Buxtehude: seriöses Gespräch mit einem Opa aus dem Seniorenheim, danach Flunkyball.
-CwcATwClfWg|2017-08-31|2:44:55|Fakt|Adam arbeitet aktuell drei Tage pro Woche am Projekt (vor vier Wochen zwei); Arbeit = Stadt recherchieren, programmieren (PHP).
+CwcATwClfWg|2017-08-31|1:45:23|Fakt|Ohne teure Technik (ca. 4000 Euro Equipment, auf das er spart) dauert jeder Kamera-/Quellwechsel 2 Minuten; 300 Euro Spendengeld flossen in ein Mikrofon nur für den Selfie-Stick (1:50:54).
+CwcATwClfWg|2017-08-31|2:09:03|Fakt|Selbstbeschreibung: „SkylineTV ist eine vielfältige Reiseshow mit vielen informativen Elementen“; typischer Ablauf wie in Buxtehude: seriöses Gespräch mit einem Opa aus dem Seniorenheim, danach Fletball.
+CwcATwClfWg|2017-08-31|2:44:55|Fakt|Adam arbeitet aktuell drei Tage pro Woche am Projekt (kurz davor einige Wochen lang nur zwei, „dann hat man es gleich gemerkt“); Arbeit = Stadt recherchieren, programmieren (PHP).
 CwcATwClfWg|2017-08-31|2:45:48|Fakt|Google in den USA hat bei Google Maps nur 4,1 von 5 Sternen; in Krakau fand Adam eine automatisch falsch übersetzte Friseurbewertung.
 CwcATwClfWg|2017-08-31|2:49:30|Fakt|SkylineTV LIVE war noch nie in Sachsen-Anhalt, Schleswig-Holstein, Bremen, Brandenburg (Stand 3:38:16); bisher in 12 von 16 Bundesländern, über 1000 Gespräche geführt, über 2000 YouTube-Abonnenten (3:44:16).
 CwcATwClfWg|2017-08-31|2:51:35|Fakt|Spender-Nick nach einem verstorbenen Politiker [kein Gag, Politik].
 CwcATwClfWg|2017-08-31|2:54:08|Fakt|Anekdote: E-Mails von Adam an Microsoft-Adressen kommen nicht an (nicht mal im Spam).
 CwcATwClfWg|2017-08-31|3:02:13|Fakt|Wahlplakate zur Bundestagswahl 2017 werden kommentiert [kein Gag, Politik].
-CwcATwClfWg|2017-08-31|3:28:36|Fakt|Zugbuchung wurde nach Abbruch zweimal 5 Euro teurer.
+CwcATwClfWg|2017-08-31|3:28:36|Fakt|Malte über seine Bahnfahrt nach Bamberg: Er musste die Buchung abbrechen, beim zweiten Versuch war die Fahrt „auf einmal fünf Euro teurer“. (Whisper)
 CwcATwClfWg|2017-08-31|3:32:11|Fakt|Aufzeichnungen erscheinen inzwischen erst nach über einer Woche (früher am nächsten Tag); Chat für die Aufzeichnung zu zensieren dauert 5-6 Stunden, das neue Chat-Replay-Tool soll das automatisieren.
-CwcATwClfWg|2017-08-31|3:41:20|Fakt|Adam fährt am nächsten Tag nach Augsburg (Termin).
+CwcATwClfWg|2017-08-31|3:41:20|Fakt|Malte wollte ursprünglich am nächsten Tag über Berlin weiter nach Greifswald. Weil er noch einen Termin in Augsburg hat, muss er erst dorthin zurück. (Whisper)
 CwcATwClfWg|2017-08-31|3:42:45|Fakt|Fakt: In Bamberg 9 angestammte, realistisch 11 Brauereien; früher gab es das „Bierdiplom“ (an einem Tag zehn Bier à halber Liter mit Stempeln der Brauereien), dazu Stufen „Doktor“ (mit Schnaps) und „Professor“ (mit Bockbier).
 Ug-_17YMpTw|2017-08-31|3:50|Fakt|Adam und Malte finden einen offenen Kircheneingang, drinnen Gottesdienst wegen einer Beerdigung [kein Gag].
 Ug-_17YMpTw|2017-08-31|15:22|Fakt|Bierdiplom: zehn Bier an einem Tag mit Brauereistempeln (9 bzw. realistisch 11 Brauereien).
