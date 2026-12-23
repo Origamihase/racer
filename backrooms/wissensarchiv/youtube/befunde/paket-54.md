@@ -144,7 +144,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Fakt] 1:29:55 – Einspieler-Clips sollen künftig auch unterwegs abspielbar werden; darum kümmert sich Ice Dragon.
 - [Mechanik] 1:31:35 – Chat entscheidet die Drinks: „die meisten wollen den Eimer“ (3 Liter) – zu viel; Malte nimmt „Liebestraum“, Adam „Ego Zombie“; Malte rechnet 5 Eimer = 15 Liter, nur 12 bezahlen.
 - [Fakt] 1:34:05 – Ice Dragon trinkt keinen Alkohol (fährt); er fährt später nach Nürnberg; Malte hat Führerschein, aber kein eigenes Auto.
-- [Mechanik] 1:34:40 – Kuno 2 € für Göppingen („hatten wir bisher ungefähr in jedem Stream gefühlt, kam aber nie dran“); „Hans Meiser Notruf“ 16 € für Köln mit Julian – Adam fürchtet, Hans Meiser würde die Sendung schlechtreden („immer diese Insider“). [kein Gag]
+- [Mechanik] 1:34:40 – Yakuno 2 € für Göppingen („hatten wir bisher ungefähr in jedem Stream gefühlt, kam aber nie dran“); „Hans Meiser Notruf“ 16 € für Köln mit Julian – Adam fürchtet, Hans Meiser würde die Sendung schlechtreden („immer diese Insider“). [kein Gag]
 - [Fakt] 1:34:51 – Alles auf eine Rechnung; Adam: kann er „sogar absetzen, weil das Beruf ist“.
 - [Gag] 1:36:53 – Zur Kellnerin: „der verdient hier 10.000 damit“ – „Das stimmt auch gar nicht. Der Kameramensch kriegt da gar nichts. Nur weil die dreimal innerhalb von 5 Minuten 100 Euro, 100 Euro und 180 Euro schicken.“
 - [Gag] 1:37:39 – Prost-Runde: auf Malte, Ice Dragon, den Chat, den Hoster der Seite, CF und Sprachstudio, Christine („die den Chat moderiert“) – Ritual.

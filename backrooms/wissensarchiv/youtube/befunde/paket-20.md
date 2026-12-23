@@ -548,7 +548,7 @@ Kurzinhalt: Adam besucht als erster Streamer ein Dorf-Festival in Bayern (Landkr
 - [Gag] 21:25 – Adam: „Ich bin dieser eine Influencer, ich mache immer Werbung für alles: Code Adam. Hallo, ich bin Influencer, Content Creator, hallo!“ (Selbstironie)
 - [Fakt] 21:44 – Gespräch über die Concorde (bis ca. 2003, über 2000 km/h; heute fliegt man mit 800 km/h nach China).
 - [Gag] 22:38 – „Siehst du, und dieser Kumpel war ich.“
-- [Gag] 22:42 – „Cola für Jakuno Kameramann – ich spreche mich hiermit für eine Lohnerhöhung aus.“ (Kameramann-Gag)
+- [Gag] 22:42 – „Cola für Yakuno Kameramann – ich spreche mich hiermit für eine Lohnerhöhung aus.“ (Kameramann-Gag)
 - [Fakt] 22:49 – Adam ist "mehrere Stunden" angereist; vor Ort geht auf dem Dorf alles nur mit dem Auto.
 - [Gag] 23:09 – Bobby-Car-Business: "Bobby Car Club", aufgemotzte Bobby-Cars, Leasing mit "zwei Tagen Mindestlaufzeit" – „ich mach die GbR noch fertig“; „Ich kann den Motor bestellen, weil ich habe Geld, aber ich habe nicht die Fähigkeit.“
 - [Fakt] 24:52 – Adam bringt immer Sonnenmilch mit, aber keine Getränke; hat immer seine angetrunkene Flasche dabei.
@@ -571,7 +571,7 @@ Kurzinhalt: Adam besucht als erster Streamer ein Dorf-Festival in Bayern (Landkr
 
 ## FESTIVAL & CAMPING auf dem DEICHBRAND 2026! (CP-taJM775s, Stream 2026-07-18, hochgeladen 2026-08-01, Video)
 https://youtu.be/CP-taJM775s
-Kurzinhalt: Adam (mit Kameramann Jakuno) erkundet das Deichbrand-Festival 2026 bei Cuxhaven: Gespräche zwischen den Stages und auf dem Campingplatz, "Therapiedinos", Glitzer-Station, Let's-Dance-Parodie, Ex-Streamerin Badewanne, Riesenrad/Hochgerüst, Videoanruf von Knossi und Lia zum Hochzeitsgeschenk, aufwendige Camps mit selbstgebauter Dusche und eine explodierte Bockwurstdose.
+Kurzinhalt: Adam (mit Kameramann Yakuno) erkundet das Deichbrand-Festival 2026 bei Cuxhaven: Gespräche zwischen den Stages und auf dem Campingplatz, "Therapiedinos", Glitzer-Station, Let's-Dance-Parodie, Ex-Streamerin Badewanne, Riesenrad/Hochgerüst, Videoanruf von Knossi und Lia zum Hochzeitsgeschenk, aufwendige Camps mit selbstgebauter Dusche und eine explodierte Bockwurstdose.
 - [Fakt] Beschreibung: Streams auf Twitch, VIP-Angebot, Werbecode "ADAM" für Getränkepulver (Werbung, im Video 26:03 als Werbeblock). [kein Gag – echte Marke]
 - [Gag] 0:00 – „Jedes Jahr da. Wir sind wieder da.“ (Adam ist regelmäßig beim Deichbrand.)
 - [Gag] 0:14 – „So funktioniert das nicht – Recht am eigenen Bild!“ / „Extra Datenschutzpapiere gekauft auf DIN A4“ (Datenschutz-Running-Gag).
@@ -626,7 +626,7 @@ Kurzinhalt: Adam (mit Kameramann Jakuno) erkundet das Deichbrand-Festival 2026 b
 - [Gag] 34:21 – "Restetag"-Mischgetränk (Melone, Rotwein, Multivitaminsaft, Korn, Cider, Bier) – „Chat, ihr müsst wissen: Ich übertreibe, Schauspielerei.“
 - [Gag] 35:06 – Camper haben eine Dose Bockwurst offenbar auf den heißen Grill gepackt. Nach einer halben bis dreiviertel Stunde kam einer und wollte erzählen, dass das keine schlaue Idee ist, „und genau in dem Moment“ flog sie in die Luft, das Wurstwasser klebt noch an der Tür: „Die Bombe ist bis dahin geflogen, die Wurst.“ Adam: „Ich verstehe, was du sagst, aber ich kann es physikalisch gar nicht einordnen.“
 - [Gag] 35:54 – Outro-Parodie eines Besuchers: „Ohne Abo seid ihr kein Vollpol – klickt jetzt auf Abonnieren!“
-- [Person] 14:36 – Kameramann Jakuno muss sich mit Adam wegdrehen, weil das Motiv eines Besuchers „vielleicht nicht ganz Twitch geeignet ist“.
+- [Person] 14:36 – Kameramann Yakuno muss sich mit Adam wegdrehen, weil das Motiv eines Besuchers „vielleicht nicht ganz Twitch geeignet ist“.
 - [Idee] Chatzeile/Durchsage: „Recht am eigenen Bild! Extra Datenschutzpapiere gekauft auf DIN A4.“
 - [Idee] Spielfigur-Spitzname "Trödel-Adam" für langsames Fahren/Warten.
 - [Idee] Weltobjekt: "Therapiedinos" als Passanten-Gruppe; Mecklenburg-Hymnen-Fans.

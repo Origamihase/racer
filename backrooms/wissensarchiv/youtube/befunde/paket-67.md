@@ -174,7 +174,7 @@ Kurzinhalt: SkylineTV LIVE auf Malta am maltesischen Nationalfeiertag (Sette Giu
 - [Gag] 2:42:08 – Die Creepy-Opa-Stimme liest einen englischen Wikipedia-Text über Mdina vor, inklusive „backslash single quote“ (Escape-Fehler im Text; tritt 3:27:08 erneut auf) – Adam: „manchmal hoffe ich einfach, dass es vorbei ist. Das ist tatsächlich unsere Creepy-Stimme.“
 - [Ort] 2:42:54 – Klassische rote britische Telefonzelle und britische Briefkästen (Kolonialzeit).
 - [Gag] 2:43:33 – Box in Dauerschleife: „Get to the chopper!“ – Adam: „Sorry, sorry, sorry … Wir haben nur dreimal sorry, das wird auch bezahlt.“ Das Wort muss erst geklärt werden: „Was heißt Chopper?“ – „Ja, Hubschrauber.“ (2:44:06)
-- [Person] 2:44:36 – Spende für Ilshofen von „Jakuno, unser Ehrenkameramann aus Ludwigsburg … mit Sabrina“.
+- [Person] 2:44:36 – Spende für Ilshofen von „Yakuno, unser Ehrenkameramann aus Ludwigsburg … mit Sabrina“.
 - [Mechanik] 2:44:52 – Spenden (der Link, 5 € für Mödlareuth) finanzieren das maltesische SIM-Kartenpaket.
 - [Gag] 2:45:37 – Erinnerung an Malente: dort beim Supermarkt-Einkauf (mit Drehgenehmigung) übergroße Tampons gekauft: „falls irgendjemand Tampons in super super groß braucht, ich habe die übrig, die sind ungeöffnet“. Letzter Ausweg: „ich könnte in der Familie herumfragen“.
 - [Gag] 2:46:27 – Mdina war als Stadt ohne Autos angekündigt, Patrick schreibt: „Dafür, dass es da keine Autos gibt“, stehen „ganz schön viele rum“. Der Guide: „Ich habe jetzt ganz schön viel versprochen, ne?“ Die Ausrede für alles: „Im Zweifelsfall sag einfach: heute ist Feiertag.“

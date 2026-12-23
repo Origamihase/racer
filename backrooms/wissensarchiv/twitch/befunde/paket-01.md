@@ -1348,7 +1348,7 @@ Kurzinhalt: Bröllin in Vorpommern, 26.4.2026 („Pampa“, Lagerfeuer-Kulisse):
 ## Adam redet mit Nici über Technik während Achterbahn-Fahrt 😂 (tw-2596730041, 2025-10-20, vod, SkylineTVlive)
 Link: https://www.twitch.tv/videos/2596730041
 Kurzinhalt: Movie Park Germany mit Nici: Adam ist nervös auf der Achterbahn, Nici lenkt ihn mit Technikfragen ab.
-- [Person] Nici (Niki) – Begleiterin bei den Movie-Park-Fahrten; hält Adam für den „Freizeitpark-Geek“.
+- [Person] Nici (Niki) Stemmler – Begleiter bei den Movie-Park-Fahrten; hält Adam für den „Freizeitpark-Geek“.
 - [Fakt] 00:29 – Adam assoziiert Achterbahnen mit Arbeit, weil er in den meisten Achterbahnen Streams umsetzen und testen musste.
 - [Gag] 00:39 – „Red weiter über die Arbeit.“ (Ablenkung bei Angst)
 - [Gag] 00:51 – Frage mitten in der Fahrt: welche Kamera die beste sei, „Welche Auflösung und welche Bikes sind am besten?“

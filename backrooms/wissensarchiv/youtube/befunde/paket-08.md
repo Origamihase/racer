@@ -243,11 +243,11 @@ Kurzinhalt: Adam hat auf der Polaris (Hamburg) einen eigenen Stand und verkauft 
 
 ## HORROR FESTIVAL im MOVIE PARK mit NICI STEMMLER 👻😂 (jJMREOaqysk, Stream 2025-10-18, hochgeladen 2025-10-30, video)
 https://youtu.be/jJMREOaqysk
-Kurzinhalt: Adam mit Psychologin/Streamerin Nici Stemmler beim Halloween Horror Festival im Movie Park Germany (Bottrop): Achterbahnen, Freefall-Tower, Schießbude, Scare-Zonen und Horror-Mazes inkl. „Mördermuseum“.
+Kurzinhalt: Adam mit dem Streamer Nici Stemmler (dem Bruder von Trymacs) beim Halloween Horror Festival im Movie Park Germany (Bottrop): Achterbahnen, Freefall-Tower, Schießbude, Scare-Zonen und Horror-Mazes inkl. „Mördermuseum“.
 - [Ort] 0:00–0:28 – Movie Park Germany, Halloween Horror Festival („Europe's biggest Halloween Event“).
-- [Person] 0:06 – Nici Stemmler, „auch bekannt als Achterbahnfan“, Psychologin (9:50).
+- [Person] 0:06 – Nici Stemmler, „auch bekannt als Achterbahnfan“, Streamer und Bruder von Trymacs. Ein Fan überlegt (5:16): „Wie heißt der Bruder von Trymacs? Warte, warte …“ Adam fragt ihn später „als Psychologen“, warum man sich erschreckt, obwohl alles harmlos ist (9:42).
 - [Person] 0:37–1:13 – Fan „Jackie“ (zuletzt getroffen beim Fasching in Hanau, die Wurstbuden-Jackie aus Video 5WrMvEulhHk); Spendenaktion: Chat spendete für den Schulranzen ihrer Tochter, ca. 150 €. Jackie hat sich den Fuß gebrochen [kein Gag – Gesundheit].
-- [Gag] 1:52–2:20 – Verkehrte Welt: Jemand kennt Nici nicht und hält sie für „von iCrimax der Bruder“. Dahinter steckt ein sehr altes Meme, das gerade wieder hochgespült wurde: iCrimax könne keinen Stream mehr starten, ohne dass im Chat „Sag Walla“ steht. Adam: „So geht's mir immer, wenn ich mit Knossi unterwegs bin.“
+- [Gag] 1:52–2:20 – Verkehrte Welt: Jemand hält Nici, den Bruder von Trymacs, für „von iCrimax der Bruder“, und Nici spielt mit: „Ich bin der Bruder von Yalla Fortnite.“ Dahinter steckt ein sehr altes Meme, das gerade wieder hochgespült wurde: iCrimax könne keinen Stream mehr starten, ohne dass im Chat „Sag Walla“ steht. Adam: „So geht's mir immer, wenn ich mit Knossi unterwegs bin.“
 - [Gag] 2:38–3:20 – Adam bittet Nici, ihn zu beruhigen; ruft in der Achterbahn ständig „Achtung Kurve!“ – Nici: „…als wenn der Fahrer Bescheid bekommen muss.“
 - [Gag] 3:42–4:03 – Achterbahn „Speedy Pass“-Missverständnis: „Mama, fahren wir Geschwindigkeitspass? Ja, mein Sohn, wenn du 1,50 m groß bist.“
 - [Gag] 4:26 – Adam in der Bahn: „Red weiter über die Arbeit!“ (Kamera, Auflösung) zur Ablenkung.
@@ -582,7 +582,7 @@ Kurzinhalt: Adam ist erneut im Supermarkt von Familie Wurm (in/bei Augsburg, Bay
 - [Gag] 18:46–18:53 – Durchsage: „Liebe Kundschaft, auch Kasse 2 hat nun geschlossen. Bedanken Sie sich nicht bei uns, bedanken Sie sich bei Bayern.“
 - [Mechanik] 19:00–20:47 – Challenge: Wer findet in begrenzter Zeit die meisten falsch abgelegten Artikel? – „Hier wurde aufgeräumt. Die Challenge ist tot.“; Inhaber: „Wenn ein Artikel irgendwo liegt, liegt da noch ein zweiter und ein dritter.“
 - [Mechanik] 20:52–21:01 – VIP auf der Website: Zugriff auf alle Stream-Aufzeichnungen mit mitlaufendem Chat (früherer Stream analysierte den Pfandautomaten von hinten).
-- [Gag] 21:18–21:38 – Vorbereitetes Picknick (wegen Streamtitel), das Adam nicht durchgeführt hat – „Jakuno an der Kamera und ich, wir schreddern gleich alles komplett. Also die Häppchen.“ (Kameramann Jakuno)
+- [Gag] 21:18–21:38 – Vorbereitetes Picknick (wegen Streamtitel), das Adam nicht durchgeführt hat – „Yakuno an der Kamera und ich, wir schreddern gleich alles komplett. Also die Häppchen.“ (Kameramann Yakuno)
 - [Ort] 21:45–22:18 – Papppresse/Ballenpresse im Lager.
 - [Gag] 22:18–23:09 – Adam klettert auf einen Klopapier-Stapel: „Party People, herzlich willkommen. Ich hab es geschafft, hier nach oben zu klettern… äußerst stabil.“ – „Das bleibt unter uns. Keiner macht irgendwelche Clips. Das ist jetzt unsere kleine Secret Story.“
 - [Idee] Sprachdurchsagen im Supermarkt-Stil (Kassandra-/Karla-Stimme): „Amina, bitte einmal Kasse zwei!“, „Dieser Supermarkt schließt in 4 Minuten und 45 Sekunden… und empfiehlt Kasse 2.“, „Bedanken Sie sich bei Bayern.“

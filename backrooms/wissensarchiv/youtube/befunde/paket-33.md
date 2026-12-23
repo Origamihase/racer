@@ -349,7 +349,7 @@ Kurzinhalt: Vierte SkylineTV-Folge (nach Sommerpause, Alsterfilm-Studio): Berlin
 - [Gag] 7:56 – „Als ich aus dem Krankenhaus entlassen wurde und wieder Freigang hatte …“
 - [Gag] 8:15 – BSR-Mülleimer als „eins der größten Kunstobjekte der Weltgeschichte“, „installiert vom Künstler Mohammed D., 500.000 €“ (MülleimerTV-Fortsetzung); Pfandflaschen auf dem Mülleimer.
 - [Gag] 8:45 – Berliner Blitzer als „lange Säule, die ab und zu funkelt“ – „es gibt sehr, sehr viele davon“.
-- [Gag] 9:04 – „Ein Taxi, das Werbung für U-Bahn macht – das macht Sinn.“
+- [Gag] 9:04 – „Ah wie geil, ein Taxi, das Werbung für Uber macht? Ja, das macht Sinn.“ Ausgerechnet für die Konkurrenz (YouTube schreibt „U-Bah“). (Whisper) [kein Gag]
 - [Ort] 9:50 – Berliner Mengenlehreuhr („endlich mal eine Uhr der Mengenlehre – 13:41 Uhr“).
 - [Gag] 9:56 – Fahrrad geklaut bis auf den Reifen: „bei uns klaut man halt Sattel“.
 - [Gag] 10:11 – Hop-on-Hop-off-Stadtrundfahrt: „Du kannst einfach, wenn der Bus hält, wieder aussteigen – wow wow wow, ich piss mich weg.“
@@ -359,7 +359,7 @@ Kurzinhalt: Vierte SkylineTV-Folge (nach Sommerpause, Alsterfilm-Studio): Berlin
 - [Person] 15:29 – JGA aus Fürth/bei Nürnberg (wollten zum Brombachsee, spontan nach Berlin); Bierflaschen-Bowling als Olympia-Disziplin (16:41).
 - [Person] 17:11 – Braut „Linda“ (Hochzeit in einer Woche), JGA mit Frau aus Breslau.
 - [Gag] 18:12 – „Es kommt zwar auf YouTube, es guckt da kein Schwein“; „ich habe irgendwie 400 Abonnenten“ (18:49); „in Berlin ist es ein Problem, viele Leute erkennen mich“.
-- [Fakt] 19:14 – Adam wünscht sich Mädels mit richtig bayerischem Dialekt (Fürth); Lernwort „Budaka“ (Leute aus Baden-Württemberg).
+- [Fakt] 19:14 – Adam wünscht sich Mädels mit richtig bayerischem Dialekt (Fürth). Lernwort „Budaken“: So nennt die Oma auf dem Dorf die Kartoffeln. Adam: „Ach so, ich dachte, Budaken ist so eine Beleidigung.“ Daraus wird gleich eine erfundene für Leute „aus Baden-Württemberg oder so“: „Letztens ist eine Budaka auch bei uns auf dem Dorf gezogen.“ (Whisper)
 - [Gag] 19:52 – JGA-Bauchladen: Adam fragt nach „Loyalty-Rabatt“ und „Warenkorb“; Schnaps 5 €.
 - [Gag] 22:09 – Kuss auf die Wange abgelehnt: „Ich versuche ein Image aufzubauen, bei dem ich so ein Single Boy bin“ (für 14-jährige Zuschauerinnen).
 - [Gag] 23:24 – Adam schenkt dem JGA Handschellen und eine Klobrille.
