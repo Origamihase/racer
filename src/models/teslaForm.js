@@ -78,24 +78,31 @@ const FUELLE_H = 2.5;
 const breite = spline([[0, 0.9], [0.5, 0.908], [0.84, 0.914], [1.4, 0.912], [2.3, 0.915], [3.1, 0.92], [3.7, 0.9245], [4.2, 0.915], [4.69, 0.89]]);
 // Kamm: Kotflügel vorn, Gürtellinie unter den Fenstern, Schulter hinten
 export const kamm = spline([[0, 0.678], [0.1, 0.704], [0.22, 0.737], [0.36, 0.773], [0.55, 0.813], [0.84, 0.858], [1.15, 0.905], [1.45, 0.944], [1.8, 0.965], [2.4, 0.984], [3.0, 1.006], [3.5, 1.034], [3.9, 1.058], [4.3, 1.064], [4.69, 1.05]]);
-// Einzug der Flanke gegen die breiteste Stelle: oben ab der Schulter (Höhe unter dem Kamm), unten bis zum Schweller
-const einzugOben = spline([[-0.26, 0], [-0.205, 0.0], [-0.16, 0.004], [-0.115, 0.017], [-0.07, 0.043], [-0.03, 0.08], [0, 0.116], [0.05, 0.185]]);
-const einzugUnten = spline([[0.11, 0.16], [0.14, 0.105], [0.17, 0.066], [0.21, 0.034], [0.26, 0.015], [0.32, 0.008], [0.38, 0.013], [0.46, 0.0205], [0.56, 0.018], [0.66, 0.008], [0.73, 0.001], [0.78, 0]]);
+// Einzug der Flanke gegen die breiteste Stelle: oben ab der Schulter (Höhe unter dem Kamm), unten bis zum Schweller. Beide
+// beginnen ohne Knick, sonst springt dort das Spiegelbild
+const einzugOben = spline([[-0.27, 0], [-0.235, 0.0001], [-0.2, 0.0009], [-0.16, 0.0046], [-0.115, 0.017], [-0.07, 0.043], [-0.03, 0.08], [0, 0.116], [0.05, 0.185]]);
+const einzugUnten = spline([[0.11, 0.16], [0.14, 0.105], [0.17, 0.066], [0.21, 0.034], [0.26, 0.015], [0.32, 0.008], [0.38, 0.013], [0.46, 0.0205], [0.56, 0.018], [0.66, 0.008], [0.73, 0.0009], [0.78, 0]]);
+// Die Türen sind unten hohl und fangen dort das Licht. Die Stoßfänger vor und hinter den Rädern sind es nicht: Dort stünden sonst
+// noch einmal Bäume im Lack, als dunkler Fleck knapp über der Straße
+const einzugEcke = spline([[0.11, 0.16], [0.14, 0.105], [0.17, 0.068], [0.21, 0.04], [0.26, 0.024], [0.32, 0.0155], [0.38, 0.0112], [0.46, 0.0072], [0.56, 0.0036], [0.66, 0.0012], [0.73, 0.0002], [0.78, 0]]);
 // Haube in der Mitte, Kofferraumdeckel in der Mitte (mit Abrisskante)
 const haube = spline([[0, 0.678], [0.06, 0.693], [0.14, 0.712], [0.28, 0.741], [0.5, 0.783], [0.75, 0.826], [1.0, 0.873], [1.2, 0.914], [1.4, 0.962]]);
 const deckel = spline([[3.7, 1.052], [3.95, 1.075], [4.15, 1.086], [4.35, 1.089], [4.5, 1.091], [4.58, 1.099], [4.64, 1.111], [4.72, 1.13]]);
 
 function halbeBreite(u, y, k) {
   const t = y - k;
-  let w = breite(u) - (t > -0.26 ? max(0, einzugOben(min(t, 0.1))) : 0);
+  let w = breite(u) - (t > -0.27 ? einzugOben(min(t, 0.1)) : 0);
   // hinten steigt die breiteste Stelle mit der Schulter an: Stünde dort ein Stück Blech genau senkrecht, zerfiele der Horizont
   // im Lack in Flecken
   const h = y - rundMax(0, k - 0.985, 0.03) * stufe(0.5, 0.78, y);
-  if (h < 0.78) w -= einzugUnten(max(0.11, h));
-  // Radläufe: Das Blech wölbt sich zur Kante hin ein wenig nach außen
+  if (h < 0.78) {
+    const ecke = u < 2 ? 1 - stufe(0.65, 1.1, u) : stufe(3.5, 3.95, u);
+    w -= lerp(einzugUnten(max(0.11, h)), einzugEcke(max(0.11, h)), ecke);
+  }
+  // Radläufe: Das Blech wölbt sich zur Kante hin nach außen, weich auslaufend. Ein kurzer Wulst spiegelt wie eine Beule
   for (const a of ACHSE) {
     const r = sqrt((u - a) * (u - a) + (y - ACHSE_Y) * (y - ACHSE_Y)) - LAUF_R;
-    if (r < 0.16) w += 0.013 * (1 - stufe(-0.02, 0.16, r));
+    if (r < 0.3) w += 0.013 * (1 - max(-0.03, r) / 0.3) ** 3;
   }
   return w;
 }
@@ -103,8 +110,8 @@ function halbeBreite(u, y, k) {
 /** Oberseite: Haube zwischen den Kotflügeln, Brüstung unter den Fenstern, Kofferraumdeckel. */
 function oben(u, x, k) {
   if (u < 1.6) {
-    const h = lerp(min(haube(u), k + 0.05), k, stufe(1.3, 1.55, u));
-    return lerp(h, k, stufe(0.3, 0.74, x)) - 0.12 * max(0, x - 0.74) ** 2;
+    const zu = stufe(1.3, 1.55, u);
+    return lerp(lerp(min(haube(u), k + 0.05), k, zu), k, stufe(0.3, 0.74, x)) - 0.12 * max(0, x - 0.74) ** 2 * (1 - zu);
   }
   if (u < 3.55) return k;
   const d = deckel(max(3.7, u));
@@ -128,7 +135,7 @@ export function karosserie(u, x, y) {
     q += pow(rundMax(0, 1 - (heck(y) - u) / eckeH(y), 0.2), FUELLE_H);
     seite = w * (pow(q, 1 / FUELLE_H) - 1);
   } else seite = x - w;
-  return rundMax(seite, y - oben(u, x, k), max(0.02, kanteOben(u)));
+  return rundMax(seite, y - oben(u, x, k), rundMax(0.02, kanteOben(u), 0.02));
 }
 
 // --- Fensterhaus ---------------------------------------------------------------------------------------------------

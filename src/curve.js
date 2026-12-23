@@ -602,17 +602,33 @@ vec3 cwLaternen( vec3 n ) {
   }
   return uLampe * licht;
 }
+#ifdef STANDARD
+// So weit dreht sich der gespiegelte Strahl r über einen Bildpunkt (dahin, wohin er sich am meisten dreht): Auf einer ebenen
+// Fläche fast gar nicht, an einer scharfen Kante um viele Grad. Wer dort nur in seiner Mitte nachsieht, was sich spiegelt,
+// trifft eine Leuchte in einem Bildpunkt ganz und im nächsten gar nicht: Die Kante war eine Kette heller Punkte.
+vec3 cwBreit( vec3 r ) {
+  vec3 x = dFdx( r );
+  vec3 y = dFdy( r );
+  vec3 b = dot( x, y ) < 0.0 ? x - y : x + y;
+  return b * sqrt( ( dot( x, x ) + dot( y, y ) ) / max( dot( b, b ), 1e-10 ) );
+}
+#endif
 #if defined( PHYSICAL ) && ! defined( USE_SHEEN )
 #define CW_GLANZ
 uniform sampler2D uGlanzTex;
 // Auf Lack und Glas des Tesla spiegeln sich die Leuchten selbst: Dort, wo der gespiegelte Strahl r auf ihrer Höhe ankommt,
-// steht in der Karte, ob eine hängt.
-vec3 cwGlanz( vec3 r ) {
-  if ( r.y <= 0.08 || vCwGerade.y > 4.0 ) return vec3( 0.0 );
+// steht in der Karte, ob eine hängt (cwLeuchte). cwGlanz: das Mittel über den Bildpunkt, b aus cwBreit.
+float cwLeuchte( vec3 r ) {
+  if ( r.y <= 0.08 ) return 0.0;
   vec2 q = ${imBild(LICHTKARTE, '( vCwGerade.xz + r.xz * ( ( 5.5 - vCwGerade.y ) / r.y ) )')};
-  if ( q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0 ) return vec3( 0.0 );
-  float g = pow( textureLod( uGlanzTex, vec2( q.x, q.y + uLichtRing ), 0.0 ).r, ${GLANZ_ENG.toFixed(1)} );
-  return vec3( 1.0, 0.86, 0.66 ) * ( uLampe * g * smoothstep( 0.08, 0.3, r.y ) );
+  if ( q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0 ) return 0.0;
+  return pow( textureLod( uGlanzTex, vec2( q.x, q.y + uLichtRing ), 0.0 ).r, ${GLANZ_ENG.toFixed(1)} ) * smoothstep( 0.08, 0.3, r.y );
+}
+vec3 cwGlanz( vec3 r, vec3 b ) {
+  if ( vCwGerade.y > 4.0 ) return vec3( 0.0 );
+  float g = cwLeuchte( r );
+  if ( dot( b, b ) > 0.003 ) g = 0.25 * ( cwLeuchte( r - 0.375 * b ) + cwLeuchte( r - 0.125 * b ) + cwLeuchte( r + 0.125 * b ) + cwLeuchte( r + 0.375 * b ) );
+  return vec3( 1.0, 0.86, 0.66 ) * ( uLampe * g );
 }
 #endif
 `;
@@ -673,7 +689,9 @@ if (uLampe > 0.0) {
     #else
       float cwG = roughnessFactor < 0.5 ? 0.6 : 0.0;
     #endif
-    if (cwG > 0.0) outgoingLight += cwG * cwGlanz(inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix));
+    vec3 cwR = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+    vec3 cwB = cwBreit(cwR);
+    if (cwG > 0.0) outgoingLight += cwG * cwGlanz(cwR, cwB);
   #endif
 }
 // Kein Licht unter null: An den Umrissen rechnet die Kantenglättung auch neben der Fläche. Eine steil abfallende Eckenfarbe

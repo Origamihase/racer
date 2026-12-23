@@ -111,6 +111,9 @@ export function terrainAt(b, D, ground = -0.02) {
   return top + (ground - top) * u * u * (3 - 2 * u);
 }
 
+/** Das Ufer des Flusses b, wie es sich im Wasser spiegelt (kit/river.js mitUfer): halbe Breite, Höhe der Böschung, Steigung. */
+export const uferVon = (b) => [b.half, b.drop - (b.aue ? b.aueY : 0), (b.drop - (b.aue ? b.aueY : 0)) / b.bank];
+
 /**
  * Stützstellen des Querschnitts als Anteile von half … edge (0 = Ufer, 1 = Rand der Senke): die Böschung dicht, die
  * Aue weiter (die Netze der Ufer und Enden, bridges.js).
