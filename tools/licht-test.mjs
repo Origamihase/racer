@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, LACK, FIGUR, STANDBILD, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, LACK, FIGUR, STANDBILD, NADEL, RINDE, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
 import { rechner } from './lib/glsl.mjs';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
@@ -412,12 +412,12 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     && curveSrc.includes('float cwS = saturate( cwD * 2.0 + 0.3 );') && curveSrc.includes('irradiance += ( uWeich.y * vCw.x * cwV * cwV * cwS ) * directLight.color * uWeichFarbe;')
     && curveSrc.includes('diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;') && curveSrc.includes('float cwF = 1.0 - smoothstep( 0.0, 1.0, cwFuss );'),
   'Shader und diese Rechnung stimmen überein (Übergang, Kantenlicht an der Sonne, Kontakt-AO)');
-  ok(curveSrc.includes('\tif ( vCw.x > 0.0 ) {') && curveSrc.includes('\t\tirradiance = saturate( cwD ) * directLight.color;') && curveSrc.includes('if ( cwFuss < 1.0 ) {')
+  ok(curveSrc.includes('\tif ( vCw.x > ${BACKSTEIN + 0.005} ) {') && curveSrc.includes('\t\tirradiance = saturate( cwD ) * directLight.color;') && curveSrc.includes('if ( cwFuss < 1.0 ) {')
     && curveSrc.includes('\t\tif ( cwS > 0.0 ) {') && hart === 0 && fuss(1, 0) === 1 && fuss(1, 1) === 1 && rand(-0.15, 0, 1) === 0,
-  'abgekürzt nur, wo die volle Rechnung dasselbe ergibt: Weichheit 0 = Lambert, abgewandt kein Kantenlicht, ab einer Bandbreite Faktor 1');
+  'abgekürzt nur, wo die volle Rechnung (fast) dasselbe ergibt: Weichheit 0 (Dach, Rinde und Backstein bis 0,03) = Lambert, abgewandt kein Kantenlicht, ab einer Bandbreite Faktor 1');
   // … und er liest cwForm wie formWert und weichheit (Weichheit aus den Tausendern, Höhe aus dem Rest)
   ok(curveSrc.includes('float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );') && curveSrc.includes('cwWeich = max( cwN, 0.0 ) * 0.01;')
-    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ) );'),
+    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec4( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );'),
   'Shader liest cwForm wie formWert (Weichheit, Lack, Höhe über dem Fuß, senkrechte Flächen)');
   let lack = 0;
   for (const h of [null, -3, -0.2, 0, 0.7, 12, 60, 1e6]) {
@@ -436,7 +436,7 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   const a = probe(hartMat);
   const b = probe(weichMat);
   ok(b.vertexShader.includes('attribute float cwForm;') && b.fragmentShader.includes('#define RE_Direct RE_Direct_Weich') && b.uniforms.uWeich === weichUniforms.uWeich
-    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*?vCw = vec3\([^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
+    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*?vCw\.w = [^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
     && (b.vertexShader.match(/varying /g) || []).length === (a.vertexShader.match(/varying /g) || []).length + 1,
   'weich(): dasselbe Programm wie hart, dazu nur cwForm, Übergang, Kantenlicht und Kontakt-AO');
   ok(weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich', 'eigener Schlüssel, nur ein Programm mehr Text, keine neue Variante je Weichheit');
@@ -445,8 +445,9 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   {
     const F = b.fragmentShader;
     const von = F.indexOf('vec3 cwFlaeche = ');
-    const struktur = von > 0 && rechner(`float k() { ${F.slice(von, F.indexOf('float blatt', von))} return maserung; }`, 'k');
-    const auf = (x, y, hell) => struktur({ vCwOrt: [3.2, 1.1, 7.4], uCloudTex: () => [0, hell, 0, 1], dFdx: () => x, dFdy: () => y });
+    const struktur = von > 0 && rechner(`float k() { ${F.slice(von, F.indexOf('diffuseColor.rgb *=', von))} return maserung; }`, 'k');
+    // (eine Wand liest das Korn, den zweiten Kanal; der Rest der Karte ist hier ganz hell)
+    const auf = (x, y, hell) => struktur({ vCw: [0, 3, 1], diffuseColor: [0.6, 0.6, 0.6], vCwOrt: [3.2, 1.1, 7.4], uCloudTex: () => [1, hell, 1, 1], dFdx: () => x, dFdy: () => y });
     ok(struktur && [[[0.01, 0, 0], [0, 0.01, 0]], [[0, 0, -2], [0, 3, 0]], [[1e-4, 2e-4, 0], [0, 1e-4, 1e-4]]].every(([x, y]) => Math.abs(auf(x, y, 0.8) - 0.3) < 1e-6 && Math.abs(auf(x, y, 0.2) + 0.3) < 1e-6), 'die Struktur der Flächen kommt nicht aus ihrem Bild');
     ok(struktur && [[[0, 0, 0], [0, 0, 0]], [[0.01, 0.02, 0], [0.01, 0.02, 0]], [[0, 0.3, 0], [0, 0, 0]]].every(([x, y]) => auf(x, y, 0.8) === 0), 'eine Hauskante genau längs zum Blick wird zu einem schwarzen Punkt (0/0)');
   }
@@ -458,7 +459,7 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     const [laub, patina, rinde] = [[0.08, 0.29, 0.05], [0.16, 0.27, 0.21], [0.2, 0.12, 0.06]];
     // (cwS: Menschen und Tiere haben keinen Ort und damit kein Korn, sonst liefe es über ihre Kleidung)
     const an = (w, c, cwS = 1) => blatt({ vCw: [Math.fround(formWert(3, w) - 3) / 1e5, 3, 1], diffuseColor: c, cwS });
-    ok(blatt && [true, 0.94, 0.86, 0.5].every((w) => Math.abs(an(w, laub) - Number(w)) < 1e-6) && an(true, rinde) === 0, 'Laub hat keine Blätter, oder seine Rinde hat welche');
+    ok(blatt && [true, NADEL, 0.94, 0.86, 0.5].every((w) => Math.abs(an(w, laub) - Number(w)) < 1e-6) && an(true, rinde) === 0 && an(RINDE, rinde) === 0, 'Laub hat keine Blätter, oder seine Rinde hat welche');
     ok(blatt && [laub, patina].every((c) => an(STANDBILD, c) === 0 && an(FIGUR, c, 0) === 0 && an(false, c) === 0), 'Standbilder aus Bronze und Leute in Grün sehen aus wie Büsche');
     ok(STANDBILD > 0.95 && formWert(null, STANDBILD) !== formWert(null, true) && weichheit(formWert(1, STANDBILD)) === STANDBILD, 'Ein Standbild ist nicht mehr weich, oder nicht von Laub zu unterscheiden');
   }
@@ -470,11 +471,11 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     const V = b.vertexShader;
     const lies = rechner(`vec3 k() { float cwWeich = 0.0; ${V.slice(V.indexOf('float cwN = '), V.indexOf('#ifdef CW_SUN', V.indexOf('float cwN = ')))} return vec3( cwN, cwHoch, cwWeich ); }`, 'k');
     let daneben = 0;
-    for (const art of [LACK, 0, 0.01, 0.5, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
+    for (const art of [LACK, 0, 0.01, RINDE, 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
       const v = Math.fround(formWert(h, art, an));
       const [n, hoch] = lies({ cwForm: v });
       const soll = art === LACK ? -1 : art === FIGUR ? 101 : Math.round(Number(art) * 100);
-      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 0) daneben++;
+      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 100 * RINDE) daneben++;
     }
     ok(!daneben, `Strahler: ${daneben} Kennzeichen kommen im Shader anders an, als formWert sie schreibt`);
     const F = b.fragmentShader;

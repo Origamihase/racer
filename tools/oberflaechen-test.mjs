@@ -82,8 +82,9 @@ welt.scene.traverse((o) => [o.material].flat().forEach((m) => m && materialien.a
 // --- 2. Struktur auf Laub und Wänden -------------------------------------------------------------------------------------
 {
   const q = fragment(weich(W.lambert({ vertexColors: true })));
-  // je Seite: zwei Achsen der Lage im Bild der Struktur, dazu die Achse, nach der sie gewichtet wird
-  const seiten = [...q.matchAll(/texture2D\( uCloudTex, vCwOrt\.([xyz]{2})[^)]*\)\.g \* cwA\.([xyz])/g)].map((m) => [m[1], m[2]]);
+  // je Seite: zwei Achsen der Lage im Bild der Struktur, dazu die Achse, nach der sie gewichtet wird (so auf Wänden; Laub und
+  // Rinde rechnet tools/laub-test.mjs)
+  const seiten = [...q.matchAll(/texture2D\( uCloudTex, (cw[UVW]) \) \* cwA\.([xyz])/g)].map((m) => [new RegExp(`vec2 ${m[1]} = cwOrt\\.([xyz]{2})`).exec(q)?.[1] ?? '', m[2]]);
   const hoch = 2 ** [...q.matchAll(/cwA \*= cwA;/g)].length;
   const richtig = seiten.length === 3 && ['x', 'y', 'z'].every((a) => seiten.some(([bild, achse]) => achse === a && !bild.includes(a) && bild[0] !== bild[1]));
   ok(richtig, `Struktur: ${seiten.length} Seiten (${seiten.map((s) => s.join('→')).join(', ')}): Jede Fläche braucht das Bild, das längs ihrer eigenen Achse aufliegt`);
@@ -111,10 +112,10 @@ welt.scene.traverse((o) => [o.material].flat().forEach((m) => m && materialien.a
 
 // --- 1b. Korn des Asphalts -------------------------------------------------------------------------------------------------
 {
-  const tex = sunUniforms.uCloudTex.value.image.data; // zwei Kanäle: Wolken, Struktur
+  const tex = sunUniforms.uCloudTex.value.image.data; // vier Kanäle: Wolken, Korn, Blätter, Zweige
   let mittel = 0;
-  for (let i = 1; i < tex.length; i += 2) mittel += tex[i] / 255;
-  mittel /= tex.length / 2;
+  for (let i = 1; i < tex.length; i += 4) mittel += tex[i] / 255;
+  mittel /= tex.length / 4;
   let n = 0;
   for (const m of materialien) {
     if (!m.isMeshStandardMaterial) continue;

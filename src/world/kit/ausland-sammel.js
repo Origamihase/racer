@@ -176,7 +176,9 @@ export function registerAuslandSammel(T) {
     // Garten: Rasenparterre mit Hecken und Kugelbäumchen, Wasserbecken mit Fontäne in der Mitte
     for (const s of [-1, 1]) {
       F.box(s * 24, 0.1, -12, 34, 0.06, 16, C.lawn, { skip: 'b' });
-      if (near) for (const [dx, dz, w, d] of [[0, -7.6, 34, 0.8], [0, 7.6, 34, 0.8], [-16.6, 0, 0.8, 14.4], [16.6, 0, 0.8, 14.4]]) F.rbox(s * 24 + dx, 0.16, -12 + dz, w, 0.9, d, 0.3, C.hedge, { seg: 2 });
+      if (near) b.organisch(() => {
+        for (const [dx, dz, w, d] of [[0, -7.6, 34, 0.8], [0, 7.6, 34, 0.8], [-16.6, 0, 0.8, 14.4], [16.6, 0, 0.8, 14.4]]) F.rbox(s * 24 + dx, 0.16, -12 + dz, w, 0.9, d, 0.3, C.hedge, { seg: 2 });
+      }, true);
       for (const dx of [-10, 0, 10]) F.ball(s * 24 + dx, 1.3, -12, 1.2, C.hedge2, { ws: 8, hs: 5, sy: 1.1 });
     }
     pond(b, 0, -12, 8, 8, 0.1, C.water, C.white);

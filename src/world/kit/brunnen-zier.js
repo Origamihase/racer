@@ -162,7 +162,7 @@ function blumen(b, B, seed) {
       F.rbox(0, top - 0.24, 0, w, 0.24, 0.22, 0.03, col, { seg: near ? 2 : 1 });
       // zwei Haken über den Rand
       if (near) for (const s of [-1, 1]) F.box(s * w * 0.35, top - 0.04, -0.13, 0.03, 0.12, 0.08, BLACK_IRON);
-      F.box(0, top - 0.01, 0, w - 0.06, 0.03, 0.16, CITY.leafDark);
+      b.organisch(() => F.box(0, top - 0.01, 0, w - 0.06, 0.03, 0.16, CITY.leafDark), true);
       const nf = near ? Math.max(3, Math.round(w / 0.16)) : 2;
       for (let i = 0; i < nf; i++) {
         const x = -w / 2 + 0.08 + ((w - 0.16) * (i + 0.5)) / nf;

@@ -11,11 +11,11 @@
 // Text von Läden und Schildern kommt aus einem einzigen Atlas, deshalb kostet Schrift keinen eigenen Draw Call.
 import * as THREE from 'three';
 import { FAR_LAYER } from '../farshadow.js';
-import { PAL } from './palette.js';
+import { PAL, BACKSTEINE, REET } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, STANDBILD, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, weichheit, STANDBILD, DACH, BACKSTEIN, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
@@ -48,6 +48,22 @@ export const CITY = {
   cloth: [0xe5483a, 0x3f8fd0, 0x4fae6a, 0xf2b632, 0xb07cc6, 0xf08a2c, 0x5fbfb0, 0xf4a6c0, 0x6b7fa8, PAL.frame],
 };
 frei(CITY);
+
+/**
+ * Was der Shader auf ein Dach in dieser Farbe (sRGB-Hex) legt: Ziegel oder Schiefer auf Rot bis Braun und Grau (curve.js
+ * DACH), Halme auf Reet (sie sehen aus wie die Furchen der RINDE). Kupfer, Schnee, heller Stein, Blech und Zeltstoff in Weiß,
+ * Gelb, Grün oder Blau bleiben glatt (0).
+ */
+export function dachart(hex) {
+  if (hex === REET) return RINDE;
+  const [r, g, b] = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+  const hell = Math.max(r, g, b);
+  const ziegel = hell - Math.min(r, g, b) < 0.3 * hell ? hell < 180 && !(g > b && g > 1.1 * r) : r > g && g < 0.72 * r;
+  return ziegel ? DACH : 0;
+}
+const BACKSTEINTON = new Set([PAL.brick, CITY.brickYellow, ...Object.values(BACKSTEINE).flat()]);
+/** Trägt die Wand eines Bausteins (info aus kit.geo) in dieser Farbe Steine (curve.js BACKSTEIN)? */
+const gemauert = (info, farbe) => (BAUTEN.has(info.kind) || info.kind === 'shop') && (info.backstein ?? BACKSTEINTON.has(farbe));
 
 const TAU = Math.PI * 2;
 // Dreiecke eines Vierecks: nur die Vorderseite, oder beide Seiten (die Rückseite mit umgekehrtem Umlaufsinn)
@@ -2062,6 +2078,13 @@ export class Bau {
     return this;
   }
 
+  /** fn baut ein Dach, art: was darauf liegt (dachart; 0 nichts). */
+  dach(fn, art) {
+    if (art) return this.organisch(fn, art);
+    fn();
+    return this;
+  }
+
   /**
    * fn baut Beiwerk: Kübel, Bank, Tauben, Moos, Blumen. Es steht an oder auf einem Brunnen, ist aber keiner – seine Wertung
    * misst die Symmetrie ohne diese Ecken (info.beiwerk: [Teil, von, bis], tools/brunnen-messen.mjs).
@@ -2428,6 +2451,8 @@ export class Bau {
    * Straße, 'z' Giebel zur Straße. o.oe / o.og Überstand an Traufe / Giebel, o.t Dicke.
    * o.giebel färbt und schließt beide Stirnseiten. Für nur eine Seite o.vordergiebel (+z bzw. +x)
    * oder o.rueckgiebel (−z bzw. −x) angeben, etwa hinter einer eigenen Treppenfassade.
+   * Ziegel oder Reet bekommt es nach seiner Farbe (dachart); o.glatt: keine, es ist aus Blei oder Stoff. In b.R entscheidet
+   * das die Farbe des Orts (geoRaten).
    */
   gable(x, y, z, w, d, rh, col, o = {}) {
     const alongX = (o.axis ?? 'x') === 'x';
@@ -2445,13 +2470,14 @@ export class Bau {
     const prof = [[-span - oe, ye], [0, yr], [span + oe, ye], [span + oe, ye - t], [0, yr - t * 1.1], [-span - oe, ye - t]];
     // o.part: Teil, in das die Dachfläche kommt (b.R: Farbe erst beim Verschmelzen, col ist dann Weiß)
     const P = o.part ?? this.F;
+    const art = o.glatt || P === this.R ? 0 : dachart(col);
     this.at(x, 0, z, alongX ? Math.PI / 2 : 0, () => {
       // Die Wand endet unter der Dachhaut. Der Überstand bleibt frei.
       for (const s of [-1, 1]) {
         const wand = (s > 0 ? o.vordergiebel : o.rueckgiebel) ?? o.giebel;
         if (wand != null) this.F.tri([-s * span, y, s * len], [s * span, y, s * len], [0, y + rh, s * len], wand);
       }
-      P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F });
+      this.dach(() => P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F }), art);
       if (this.lod === 0 && o.ridge !== false) P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 });
       if (neu) {
         // Traufbrett vor der Stirn beider Traufen, dunkles Holz
@@ -2459,8 +2485,8 @@ export class Bau {
           const xs = sg * (span + oe + 0.015);
           this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, CITY.woodDark ?? PAL.timber, { skip: 'tb', g: [0.9, 1.02] });
         }
-        // Ziegelreihen: drei leichte Helligkeitsbänder je Dachseite, knapp über der Fläche
-        for (const sg of [-1, 1]) {
+        // glatt: drei leichte Helligkeitsbänder je Dachseite, knapp über der Fläche
+        for (const sg of art || P === this.R ? [] : [-1, 1]) {
           for (const f of [0.25, 0.5, 0.75]) {
             const x0 = sg * (span + oe) * (1 - f);
             const x1 = sg * (span + oe) * (1 - f - 0.05);
@@ -2497,10 +2523,12 @@ export class Bau {
     const R3 = [x + rx, yr, z - rz];
     const R4 = [x - rx, yr, z - rz];
     const g = { g: [0.84, 1.05] };
-    F.quad(A, B, R2, R1, col, g);
-    F.quad(B, C, R3, R2, col, g);
-    F.quad(C, D, R4, R3, col, g);
-    F.quad(D, A, R1, R4, col, g);
+    this.dach(() => {
+      F.quad(A, B, R2, R1, col, g);
+      F.quad(B, C, R3, R2, col, g);
+      F.quad(C, D, R4, R3, col, g);
+      F.quad(D, A, R1, R4, col, g);
+    }, o.glatt || F === this.R ? 0 : dachart(col));
     // Traufbrett rundum und Untersicht
     const lo = (p) => [p[0], p[1] - t, p[2]];
     F.quad(lo(A), lo(B), B, A, col, { k: 0.8 });
@@ -2669,7 +2697,9 @@ export function* teilungRaten(geo) {
  * Viele gesetzte Bausteine zu höchstens vier Geometrien verschmelzen: matt, glänzend, Wasser und Leuchtendes.
  * items: [{ g: Ergebnis von kit.geo(), x, y, z, ry, s, tint, roof, schild }] (tint und roof als sRGB-Hex; roof färbt die
  * Dachflächen, Standard info.roofCol; schild(grundfeld, film) → Atlas-Feld, das statt eines Grundfelds am Baustein
- * hängt, schilder.js). Fehlt eine Art, ist sie null. Seit Paket B9 mit Index und geteilten Ecken
+ * hängt, schilder.js). Die Farbe sagt auch, woraus es ist (curve.js STEINE): Ein Dach bekommt Ziegel oder Halme (dachart), die
+ * Wand eines Hauses Backsteine, wenn sie einen Ton davon hat (BACKSTEINTON); info.backstein: true immer, false nie, sie
+ * ist aus Holz oder Beton. Fehlt eine Art, ist sie null. Seit Paket B9 mit Index und geteilten Ecken
  * (teilung), dieselben Dreiecke in derselben Reihenfolge; teilen: false baut wie vorher ohne Index (zum Vergleich,
  * tools/haeuser-test.mjs).
  */
@@ -2705,7 +2735,7 @@ export function* geoRaten(items, { teilen = true } = {}) {
   const G = buf(zahl.G, true, false);
   const Wt = buf(zahl.W, true, true);
   const L = buf(zahl.L, false, false);
-  const put = (dst, geo, it, tint) => {
+  const put = (dst, geo, it, tint, art = 0) => {
     if (!geo) return;
     const s = it.s ?? 1;
     const cs = Math.cos(it.ry ?? 0);
@@ -2725,6 +2755,7 @@ export function* geoRaten(items, { teilen = true } = {}) {
     const versatz = gf ? schildVersatz(gf, it.schild) : null;
     const CF = dst.f && geo.attributes.cwForm ? geo.attributes.cwForm.array : null;
     const leer = dst.f && !CF ? formWert(null, false) : 0;
+    const belag = 1000 * Math.round(100 * art); // (curve.js formWert)
     const FL = dst.fl ? geo.attributes.aFlow.array : null;
     const KD = dst.fl ? geo.attributes.aKind.array : null;
     // Fuß des Körpers (curve.js KOERPER): schon verschmolzen (die Stadttiefe) mitgedreht aus dessen Füßen, sonst der
@@ -2749,7 +2780,10 @@ export function* geoRaten(items, { teilen = true } = {}) {
         dst.uv[(dst.i + k) * 2] = UV[q * 2] + (v ? v[0] : 0);
         dst.uv[(dst.i + k) * 2 + 1] = UV[q * 2 + 1] + (v ? v[1] : 0);
       }
-      if (dst.f) dst.f[dst.i + k] = CF ? CF[q] : leer;
+      if (dst.f) {
+        const f = CF ? CF[q] : leer;
+        dst.f[dst.i + k] = belag && !weichheit(f) ? f + belag : f;
+      }
       if (FA ? FA[q * 2] > FUSS_AB : starr) {
         const fx = FA ? FA[q * 2] - CURVE_FUSS : 0;
         const fz = FA ? FA[q * 2 + 1] : 0;
@@ -2787,9 +2821,12 @@ export function* geoRaten(items, { teilen = true } = {}) {
   yield;
   let stand = 0;
   for (const it of items) {
-    put(M, it.g.tint, it, lin(stil(it.tint ?? (it.g.info.tints ? it.g.info.tints[0] : 0xffffff), BAUTEN.has(it.g.info.kind))));
+    const { info } = it.g;
+    const wand = it.tint ?? (info.tints ? info.tints[0] : 0xffffff);
+    const dach = it.roof ?? info.roofCol ?? 0xffffff;
+    put(M, it.g.tint, it, lin(stil(wand, BAUTEN.has(info.kind))), gemauert(info, wand) ? BACKSTEIN : 0);
     put(M, it.g.fixed, it, ONE);
-    put(M, it.g.roof, it, lin(stil(it.roof ?? it.g.info.roofCol ?? 0xffffff)));
+    put(M, it.g.roof, it, lin(stil(dach)), dachart(dach));
     put(G, it.g.gloss, it, ONE);
     put(Wt, it.g.water, it, ONE);
     put(L, it.g.light, it, ONE);

@@ -17,16 +17,37 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   Helligkeiten prüft `formen-test` mit denselben Toleranzen wie zuvor. Der Straßenbaum bekommt einen
   Kranz aus fünf unteren und zwei oberen Büscheln.
 - Pflanzen und matte Ortsflächen bekommen einen zusätzlichen gefilterten Texturzugriff pro Bildpunkt.
-  Die 512 × 512 große Wolkenkarte enthält im roten Kanal die bisherigen Schatten und im grünen
-  eine feinere Oberflächenstruktur. Die zusätzliche Belegung einschließlich Mip-Stufen beträgt für
-  RG8 rund 341 KiB. Der Wolkenshader nutzt den grünen Kanal auch am unteren Rand der Wolken.
+  Die 512 × 512 große Wolkenkarte enthält im roten Kanal die bisherigen Schatten, im grünen
+  eine feinere Oberflächenstruktur und seit dem 23.12.2026 im blauen Blätter und im Alphakanal
+  Zweige mit Nadeln (`src/world/oberflaeche.js`). Einschließlich Mip-Stufen belegt sie als RGBA8
+  rund 1,4 MiB. Der Wolkenshader nutzt den grünen Kanal auch am unteren Rand der Wolken.
 - Asphalt und Wiese erhalten kachelbare Farbverläufe in mehreren Größen. Die Markierungen liegen
   darüber. Lamellen und Sonnenkachel belegen zwei freie Felder des vorhandenen Stadtatlas.
   Das wärmere Sonnenlicht behält die Leuchtdichte der Wiese im bisherigen Toleranzbereich.
 - Das feine Korn liegt seit dem 22.12.2026 nicht mehr in der Kachel des Asphalts, sondern kommt im Shader aus dem grünen
   Kanal der Wolkenkarte (`asphaltKorn` in `road.js`): scharf vor dem Wagen, in der Ferne von selbst weg.
-- Auf Laub und Wänden liegt die Struktur von drei Seiten auf (`WEICH_FUSS` in `curve.js`). Eine einzige schräge Lage zog
-  sie auf manchen Flächen zu Streifen.
+- Auf Wänden liegt die Struktur von drei Seiten auf (`WEICH_FUSS` in `curve.js`). Eine einzige schräge Lage zog sie auf
+  manchen Flächen zu Streifen.
+- Kronen, Büsche und Hecken tragen Blätter, Nadelbäume Zweige mit Nadeln, Stämme die Furchen der Rinde (23.12.2026). Die
+  Blätter hängen mit der Spitze nach unten und decken sich wie Dachziegel. Aus der Ferne bleiben davon hellere und dunklere
+  Stellen der Krone. Jede Fläche liest ihr Muster nur von einer Seite, zwei Muster übereinander wären ein Fleck. Das kostet
+  keinen weiteren Zugriff auf eine Textur, kein Programm und keinen Zeichenaufruf. Was eine Fläche trägt, sagt ihre
+  Weichheit (`src/curve.js`): 1 Blätter, `NADEL` Zweige, `RINDE` Furchen, hart wie eine Wand. Einer Krone aus
+  `Part.geometrie` gibt das `userData.form`. Eine Birke und der Stamm einer Palme sind glatt. `laub-test` prüft das.
+- Ziegeldächer tragen Ziegel mit runder Unterkante, Wände aus Backstein Steine mit hellen Fugen und Reetdächer Halme
+  (`STEINE` in `src/curve.js`, 23.12.2026). Ein Stein ist einen halben Meter breit, wie an einem Modellhaus, sonst sähe man
+  ihn nur aus nächster Nähe. Der Shader rechnet das Muster ohne Textur aus dem Ort auf der Fläche: jede Reihe um einen
+  halben Stein versetzt, jeder Stein ein wenig anders hell, im Mittel genau die Farbe des Hauses. Keine Kante ist schmaler
+  als ein Bildpunkt, und was kleiner wird als rund drei Bildpunkte je Stein, läuft aus. Niemand meldet etwas an, es
+  entscheidet die Farbe beim Verschmelzen (`dachart` und `geoRaten` in `kit/citycore.js`): Rot, Braun und Grau sind Ziegel
+  oder Schiefer, `REET` ist Reet, Kupfer, Schnee, heller Stein und Zeltstoff bleiben glatt. Eine Hauswand ist aus Backstein,
+  wenn sie einen Ton aus `BACKSTEINE` (`kit/palette.js`) hat. Ein graues oder rotes Dach aus Blei oder Stoff bekommt
+  `glatt: true`. `steine-test` prüft das.
+- Die Kronen der Bäume in den Orten sind unten und oben so hell wie die der Landschaft (`polsterKrone`). `baeume-test` misst
+  es.
+- Am Busch der Landschaft liegen fünf Blüten mit fünf Blättern und gelber Mitte flach auf dem Laub. An den Seitenwänden der
+  Reihenhäuser wächst wilder Wein (`wein` in `haus-bau.js`): ein einziges Polster mit gezacktem Rand, unten schmal wie ein
+  Stamm, oben breit.
 - Flüsse und Seen spiegeln, was um sie herum steht (`kit/river.js`, 23.12.2026): unten das Ufer gegenüber, darüber Bäume
   oder hinter einer Kaimauer Häuser, dann die Hügel am Horizont und oben den Himmel mit seinen Wolken. Gezeichnet wird
   dafür nichts, auch kein Bild der Umgebung: Jedes Wasser weiß, wie breit es ist und wie hoch und steil sein Ufer

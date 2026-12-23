@@ -112,7 +112,7 @@ export function cloudField(n = CLOUD.n) {
   return data;
 }
 const CLOUD_DATA = cloudField();
-const CLOUD_TEX = new THREE.DataTexture(mitStruktur(CLOUD_DATA, CLOUD.n), CLOUD.n, CLOUD.n, THREE.RGFormat, THREE.UnsignedByteType);
+const CLOUD_TEX = new THREE.DataTexture(mitStruktur(CLOUD_DATA, CLOUD.n), CLOUD.n, CLOUD.n, THREE.RGBAFormat, THREE.UnsignedByteType);
 CLOUD_TEX.wrapS = CLOUD_TEX.wrapT = THREE.RepeatWrapping;
 CLOUD_TEX.minFilter = THREE.LinearMipmapLinearFilter;
 CLOUD_TEX.magFilter = THREE.LinearFilter;
@@ -766,6 +766,27 @@ export const FIGUR = 2;
  * dunkler Bronze sahen aus wie Büsche).
  */
 export const STANDBILD = 0.99;
+/** Weichheit der Nadelbäume: An ihr erkennt der Shader, dass im Laub Zweige mit Nadeln hängen statt Blätter. */
+export const NADEL = 0.97;
+/** Weichheit der Rinde: so gut wie hart, aber der Shader zieht das Korn zu Furchen in die Höhe. */
+export const RINDE = 0.02;
+/** Weichheit der Dächer aus Ziegeln oder Schiefer und der Wände aus Backstein: hart, der Shader legt Steine darauf (STEINE). */
+export const DACH = 0.01;
+export const BACKSTEIN = 0.03;
+/**
+ * Dachziegel und Backsteine, in Metern: breit, hoch (die sichtbare Höhe einer Reihe), jede zweite Reihe um einen halben
+ * Stein versetzt. Größer als in Wirklichkeit, wie an einem Modellhaus, sonst sähe man sie nur aus nächster Nähe.
+ * Ziegel sind unten rund: rund ist, wie weit die Kante bis zur Fuge steigt (Anteil der Reihe), schatten liegt unter der
+ * Kante, licht auf ihr, beides läuft auf tief (Anteil der Reihe) aus. Backsteine haben eine Fuge aus Mörtel: so dick (m),
+ * so deutlich, in dieser Farbe. bunt: so verschieden hell sind die Steine. Im Mittel bleibt die Fläche so hell, wie sie
+ * gefärbt ist (steine-test).
+ */
+export const STEINE = {
+  dach: { breit: 0.44, hoch: 0.4, rund: 0.44, schatten: 0.42, licht: 0.18, tief: 0.32, bunt: 0.1 },
+  wand: { breit: 0.5, hoch: 0.2, dick: 0.024, fuge: 0.5, moertel: [0.55, 0.5, 0.44], bunt: 0.13 },
+  // Kleiner als nah Bildpunkte je Stein läuft das Muster aus, bei weg ist es verschwunden (sonst flimmert es)
+  nah: 5, weg: 2.2,
+};
 // Zuschlag auf die Tausender von cwForm: Diese Fläche wird nachts angestrahlt (STRAHLER)
 const ANGESTRAHLT = 200;
 /**
@@ -781,8 +802,8 @@ const tausender = (v) => Math.floor((v + 500) / 1000);
 export const istAngestrahlt = (v) => tausender(v) > ANGESTRAHLT - 50;
 /** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. */
 export const weichheit = (v) => (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v)) / 100;
-/** Ist cwForm v eine organische (weiche) Form? */
-export const istWeich = (v) => weichheit(v) > 0;
+/** Ist cwForm v eine organische (weiche) Form? (Dach, Rinde und Backstein sind es nicht) */
+export const istWeich = (v) => weichheit(v) > BACKSTEIN;
 /**
  * Burgen, Dome, Rathäuser und Türme stehen nachts im Licht von Strahlern (landmark in world/kit/wahrzeichen-liste.js): warm
  * (farbe), unten am hellsten (stark), nach je halb Bandbreiten Höhe um die Hälfte dunkler, aber nie unter oben, und was
@@ -805,7 +826,7 @@ export const weichUniforms = {
   uWeichFarbe: { value: new THREE.Vector3(...WEICH.farbe) },
 };
 // Rechnung je Bildpunkt (Korrektur nach der Laptop-Messung von B3, 11.12.2026: der Wald kostete im Cockpit bis
-// +0,7 ms): Die drei Werte je Eckpunkt reisen als ein vec3 (vCw: Weichheit, Höhe über dem Fuß, senkrecht) statt als
+// +0,7 ms): Die Werte je Eckpunkt reisen als ein vec4 (vCw: Weichheit, Höhe über dem Fuß, senkrecht, quer) statt als
 // float und vec2, und der Shader überspringt, was nichts ändert: harte Flächen (Weichheit 0, Häuser, Straßenmöbel)
 // rechnen Lambert ohne Übergang und Kantenlicht, auf der Schattenseite weicher Formen (cos ≤ −0,15) entfällt das
 // Kantenlicht, und über einer Bandbreite (fast alles außer dem Fuß) das Kontakt-AO. Überall kommt dasselbe heraus
@@ -814,18 +835,19 @@ export const weichUniforms = {
 const WEICH_VERT = `#define CW_WEICH
 attribute float cwForm;
 uniform vec4 uWeich;
-varying vec3 vCw;
+varying vec4 vCw;
 float cwWeich;
 `;
 const WEICH_FRAG = `#define CW_WEICH
 uniform vec4 uWeich;
 uniform vec3 uWeichFarbe;
-varying vec3 vCw;
+varying vec4 vCw;
 `;
 const W_BEGIN = '#include <begin_vertex>';
 const KORN = 0.215; // Körnung der Struktur auf Laub, Stein und Putz: vCwOrt ist der Ort im Modell (m) mal diese Zahl
 // vCw.x: Weichheit 0 … 1, −1 für Lack; vCw.y: Höhe über dem Fuß (Bandbreiten); vCw.z: wie senkrecht die Fläche steht
-// (1 Wand … 0 Boden); cwWeich: dieselbe Weichheit für die Schattenabfrage im Vertex-Shader (world/sky.js)
+// (1 Wand … 0 Boden); vCw.w: Ort quer über Dach oder Backsteinwand (m); cwWeich: dieselbe Weichheit für die
+// Schattenabfrage im Vertex-Shader (world/sky.js)
 // (ab 1000: dieselbe Höhe einer Fläche, die nachts angestrahlt wird, formWert)
 const WEICH_BEGIN = `
 float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
@@ -840,15 +862,90 @@ cwWeich = max( cwN, 0.0 ) * 0.01;
   // keinen, damit auch keine Richtung (cwS = 0) und keine Struktur.
   vCwOrt = cwN > 100.0 ? vec3( 0.0 ) : position * ${KORN.toFixed(3)};
 #endif
-vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ) );
+vCw = vec4( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );
+// Dach und Backstein: der Ort quer über die Fläche in Metern. Aus der Normalen der Ecke ist er genau; aus Ableitungen
+// zitterte er mitten im Ort um Meter, denn dort liegen die Häuser einige hundert Meter vom Ursprung.
+if ( cwN == ${(DACH * 100).toFixed(1)} || cwN == ${(BACKSTEIN * 100).toFixed(1)} )
+  vCw.w = dot( position.xz, vec2( objectNormal.z, - objectNormal.x ) ) / max( length( objectNormal.xz ), 1e-4 );
 `;
 const W_PARS = '#include <lights_lambert_pars_fragment>';
 // Lambert wie three.js (RE_Direct_Lambert), mit weichem Übergang und Kantenlicht, wo vCw.x = 1 ist
-const WEICH_DIRECT = /* glsl */ `
+const f3 = (v) => v.toFixed(3);
+const f7 = (v) => v.toFixed(7);
+const { dach: ZIEGEL, wand: MAUER } = STEINE;
+/**
+ * Dachziegel und Backsteine (STEINE), nur auf Flächen mit ihrem Kennzeichen. ort: quer über die Fläche und auf ihr nach
+ * oben (m), schritt: so weit geht es in beidem von einem Bildpunkt zum nächsten. Wo sich die Fläche rundet (Hausecke,
+ * Rohr auf dem First), läuft der Ort schneller als der Bildpunkt, dort bleibt sie glatt. Ohne Textur. Keine Kante ist
+ * schmaler als ein Bildpunkt, sonst flimmerte sie.
+ */
+const STEINE_GLSL = /* glsl */ `
+#ifdef CW_SUN
+// So hoch liegt die Unterkante eines Ziegels und so steil steigt sie dort, u: Ort in ihm 0 … 1
+vec2 cwRund( float u ) {
+  u = abs( u - 0.5 );
+  float q = u * u;
+  return ${f3(ZIEGEL.rund)} * vec2( q * ( 1.6 + 9.6 * q ), u * ( 3.2 + 38.4 * q ) );
+}
+float cwAus( float weit ) {
+  weit = clamp( 1.0 - weit * ${f3(1 / ZIEGEL.tief)}, 0.0, 1.0 );
+  return weit * weit;
+}
+// So viel heller oder dunkler ist der Stein p, −0,5 … 0,5; am Rand nicht (rand: Abstand dorthin in Bildpunkten)
+float cwBunt( vec2 p, float rand ) {
+  vec3 q = fract( p.xyx * 0.1031 );
+  q += dot( q, q.yzx + 33.33 );
+  return ( fract( ( q.x + q.y ) * q.z ) - 0.5 ) * clamp( rand, 0.0, 1.0 );
+}
+vec3 cwSteine( vec3 farbe, vec2 ort, vec2 schritt ) {
+  bool dach = vCw.x < ${f3((DACH + BACKSTEIN) / 2)};
+  // (Traufkante, Ortgang und Untersicht stehen senkrecht oder schauen nach unten, ein flaches Dach trägt keine Ziegel)
+  if ( dach ? vCw.z < 0.02 || vCw.z > 0.92 : vCw.z < 0.98 ) return farbe;
+  vec2 mass = dach ? vec2( ${f7(1 / ZIEGEL.breit)}, ${f7(1 / ZIEGEL.hoch)} ) : vec2( ${f7(1 / MAUER.breit)}, ${f7(1 / MAUER.hoch)} );
+  // so viele Steine deckt ein Bildpunkt
+  vec2 px = max( schritt * mass, 0.001 );
+  vec2 da = 1.0 - smoothstep( vec2( ${f3(1 / STEINE.nah)} ), vec2( ${f3(1 / STEINE.weg)} ), px );
+  if ( da.y <= 0.0 ) return farbe;
+  ort *= mass;
+  float reihe = floor( ort.y );
+  float y = ort.y - reihe;
+  // quer in dieser Reihe und in der darunter
+  float halb = 0.5 * mod( reihe, 2.0 );
+  vec2 x = vec2( ort.x + halb, ort.x + 0.5 - halb );
+  vec2 rand = 0.5 - abs( fract( x ) - 0.5 );
+  if ( ! dach ) {
+    // Fuge mit weichem Rand, wenigstens einen Bildpunkt breit und dann entsprechend blasser
+    vec2 dick = ${f3(MAUER.dick)} * mass;
+    vec2 weit = max( px, dick );
+    vec2 zur = vec2( rand.x, 0.5 - abs( y - 0.5 ) );
+    vec2 fuge = clamp( ( 0.5 * dick - zur ) / weit + 0.5, 0.0, 1.0 ) * 4.0 * dick * weit / ( ( dick + weit ) * ( dick + weit ) );
+    fuge.x *= da.x;
+    // (abzüglich des Mittels über die Wand: So hell und so rot, wie sie von weitem ist, ist sie auch aus der Nähe)
+    vec2 anteil = dick * vec2( da.x, 1.0 );
+    float f = fuge.x + fuge.y - fuge.x * fuge.y - ( anteil.x + anteil.y - anteil.x * anteil.y );
+    farbe *= 1.0 + ${f3(2 * MAUER.bunt)} * da.x * da.y * cwBunt( vec2( floor( x.x ), reihe ), min( zur.x / px.x, zur.y / px.y ) );
+    return farbe + ( ${f3(MAUER.fuge)} * da.y * f ) * ( vec3( ${MAUER.moertel.map(f3).join(', ')} ) - farbe );
+  }
+  // Über der Kante liegt ein Ziegel dieser Reihe, darunter der aus der Reihe davor in ihrem Schatten. Wo man die Fugen
+  // nicht mehr sieht, läuft die Kante gerade auf ihrer mittleren Höhe.
+  vec2 hier = mix( vec2( ${f3(ZIEGEL.rund * (1.6 / 12 + 9.6 / 80))}, 0.0 ), cwRund( fract( x.x ) ), da.x );
+  vec2 drueber = mix( vec2( ${f3(ZIEGEL.rund * (1.6 / 12 + 9.6 / 80))}, 0.0 ), cwRund( fract( x.y ) ), da.x );
+  // so breit ist die Kante: ein Bildpunkt, wo sie steil steigt entsprechend mehr
+  vec2 weich = max( px.y + px.x * vec2( hier.y, drueber.y ), 0.03 );
+  vec2 kante = vec2( hier.x, drueber.x ) + 0.5 * weich;
+  float oben = clamp( ( y - kante.x ) / weich.x + 0.5, 0.0, 1.0 );
+  float hell = mix( - ${f3(ZIEGEL.schatten)} * cwAus( kante.x - y ),
+    ${f3(ZIEGEL.licht)} * cwAus( y - kante.x ) - ${f3(ZIEGEL.schatten)} * cwAus( 1.0 + kante.y - y ), oben );
+  hell += ${f3(2 * ZIEGEL.bunt)} * da.x * mix( cwBunt( vec2( floor( x.y ), reihe - 1.0 ), rand.y / px.x ), cwBunt( vec2( floor( x.x ), reihe ), rand.x / px.x ), oben );
+  return farbe * ( 1.0 + da.y * ( hell + ${f3(((ZIEGEL.schatten - ZIEGEL.licht) * ZIEGEL.tief) / 3)} ) );
+}
+#endif
+`;
+const WEICH_DIRECT = STEINE_GLSL + /* glsl */ `
 void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
 	float cwD = dot( geometryNormal, directLight.direction );
 	vec3 irradiance;
-	if ( vCw.x > 0.0 ) {
+	if ( vCw.x > ${BACKSTEIN + 0.005} ) {
 		float cwW = uWeich.x * vCw.x;
 		float dotNL = saturate( ( cwD + cwW ) / ( 1.0 + cwW ) );
 		irradiance = dotNL * directLight.color;
@@ -882,11 +979,32 @@ const WEICH_FUSS = /* glsl */ `
   cwA *= cwA;
   // (an einer Kante genau längs zum Blick ist die Summe 0; 0/0 gab dort schwarze Punkte)
   float cwS = cwA.x + cwA.y + cwA.z;
-  float maserung = cwS > 0.0 ? ( texture2D( uCloudTex, vCwOrt.zy ).g * cwA.x + texture2D( uCloudTex, vCwOrt.xz + 0.37 ).g * cwA.y
-    + texture2D( uCloudTex, vCwOrt.xy + 0.71 ).g * cwA.z ) / cwS - 0.5 : 0.0;
-  float blatt = cwS > 0.0 ? max(vCw.x, 0.0) * step(0.005, abs(vCw.x - ${STANDBILD})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
-  diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * (0.28 + blatt * 1.02);
+  float blatt = cwS > 0.0 && vCw.x > ${BACKSTEIN + 0.005} ? vCw.x * step(0.005, abs(vCw.x - ${STANDBILD})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
+  // An Stämmen ist sie in die Höhe gezogen, das sind die Furchen der Rinde
+  bool cwRinde = abs( vCw.x - ${RINDE} ) < 0.005;
+  vec3 cwOrt = cwRinde ? vCwOrt * vec3( 1.4, 0.2, 1.4 ) : vCwOrt;
+  vec2 cwU = cwOrt.zy;
+  vec2 cwV = cwOrt.xz + 0.37;
+  vec2 cwW = cwOrt.xy + 0.71;
+  vec4 cwWas = vec4( 0.0, 1.0, 0.0, 0.0 );
+  if ( blatt > 0.0 ) {
+    // Laub trägt Blätter, Nadelbäume tragen Zweige (oberflaeche.js), auf jeder Fläche nur von einer Seite: Zwei solche Muster
+    // übereinander wären ein Fleck. Die Zweige hängen auch auf dem schrägen Dach einer Fichte nach unten. Umgeschaltet wird
+    // nicht genau bei 45 Grad: Dort stehen die Ecken von Hecken, und die Rundung entschiede für jeden Bildpunkt anders
+    bool cwNadel = abs( vCw.x - ${NADEL} ) < 0.005;
+    cwU = ( cwA.y > ( cwNadel ? 3.68 : 0.92 ) * max( cwA.x, cwA.z ) ? cwV : cwA.x > 1.15 * cwA.z ? cwU : cwW ) * ( cwNadel ? vec2( 1.5, 1.1 ) : vec2( 1.6 ) );
+    cwV = cwU;
+    cwW = cwU;
+    cwWas = cwNadel ? vec4( 0.0, 0.0, 0.0, 1.0 ) : vec4( 0.0, 0.0, 1.0, 0.0 );
+  }
+  float maserung = cwS > 0.0 ? dot( texture2D( uCloudTex, cwU ) * cwA.x + texture2D( uCloudTex, cwV ) * cwA.y + texture2D( uCloudTex, cwW ) * cwA.z, cwWas ) / cwS - 0.5 : 0.0;
+  diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * ( blatt > 0.0 ? blatt * vec3( 1.45, 1.3, 0.95 ) : vec3( cwRinde ? 1.1 : 0.28 ) );
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
+  // (die Ableitungen stehen vor dem if: In einem Zweig je Bildpunkt gelten sie nicht)
+  vec2 cwPlatz = vec2( vCw.w, vCwOrt.y * ${f3(1 / KORN)} / sqrt( max( vCw.z * ( 2.0 - vCw.z ), 1e-4 ) ) );
+  vec2 cwPlatzX = dFdx( cwPlatz );
+  vec2 cwPlatzY = dFdy( cwPlatz );
+  if ( vCw.x > 0.0 && vCw.x < ${BACKSTEIN + 0.005} && ! cwRinde ) diffuseColor.rgb = cwSteine( diffuseColor.rgb, cwPlatz, sqrt( cwPlatzX * cwPlatzX + cwPlatzY * cwPlatzY ) );
 #endif
 float cwFuss = vCw.y > 500.0 ? vCw.y - 1000.0 : vCw.y;
 if ( cwFuss < 1.0 ) {
@@ -913,7 +1031,6 @@ if ( vCw.x < 0.0 ) {
 #endif
 `;
 // Strahler (STRAHLER): nachts, nur auf Flächen mit dem Kennzeichen (vCw.y ab 500, siehe WEICH_BEGIN)
-const f3 = (v) => v.toFixed(3);
 const STRAHLER_LICHT = /* glsl */ `
 #ifdef CW_SUN
 if ( uLampe > 0.0 ) {
@@ -942,7 +1059,8 @@ if ( uLampe > 0.0 ) {
 				* ( mix( ${f3(STRAHLER.zwischen)}, 1.0, cwImKegel ) + ${f3(STRAHLER.fuss)} * cwImKegel * exp2( cwUeber / -${f3(STRAHLER.fussHalb)} ) );
 		}
 		vec3 cwStein = max( diffuseColor.rgb, 0.0 );
-		if ( vCw.x < 0.995 ) cwStein = sqrt( cwStein );
+		// (Pflanzen nicht: Laub hat die Weichheit 1, Nadelbäume NADEL)
+		if ( vCw.x < 0.995 && abs( vCw.x - ${NADEL} ) > 0.005 ) cwStein = sqrt( cwStein );
 		outgoingLight += cwStein * vec3( ${STRAHLER.farbe.map(f3).join(', ')} ) * ( ${f3(STRAHLER.stark)} * uLampe * cwAuf
 			* ( 1.0 - max( cwNorm.y, 0.0 ) ) * mix( ${f3(STRAHLER.seite)}, 1.0, abs( cwNorm.x ) ) );
 	}

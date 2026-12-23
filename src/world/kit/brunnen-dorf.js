@@ -51,7 +51,7 @@ function osterbogen(b) {
   F.box(-2.2, 0.1, 0, 0.31, 1.64, 0.33, STONE);
   F.box(-2.2, 1.74, 0, 0.37, 0.11, 0.39, PAL.steel);
   b.at(-2.21, 0, 0, 0, () => spout(b, PI / 2, 0.09, 1.42, 0.83, { len: 0.63, v: 0.73 }));
-  for (const k of paar) F.box(0, 0.93, k * 0.53, 4.16, 0.048, 0.18, CITY.leaf);
+  b.organisch(() => paar.forEach((k) => F.box(0, 0.93, k * 0.53, 4.16, 0.048, 0.18, CITY.leaf)), true);
   // Sechs Rippen über einem länglichen Trog.
   b.xf([0, 0.99, 0], [0, 0, 0], [1.23, 0.76, 0.31], () => figureAt(b, 0, 0, 0, 0, 2));
   for (let i = 0; i < 13; i++) {
