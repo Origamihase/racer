@@ -1458,11 +1458,11 @@ tsrvTDiWvLI|2017-09-21|2:07:16|Gag|Riesenbratwurst 5,50 € – „Heidewitzka, 
 tsrvTDiWvLI|2017-09-21|2:41:04|Gag|„SkylineTV war noch nie so lange an einem Fleck“ (wegen Erkältung).
 tsrvTDiWvLI|2017-09-21|3:49:01|Gag|Dank „an die Security für die unkomplizierte Entgegennahme“ und „der Stadt München für die konstruktive Diskussion, nachdem ich fünf Mal versucht habe anzurufen“.
 tsrvTDiWvLI|2017-09-21|3:52:37|Gag|Verabschiedung: „Kuschelt schön in eurer Bettdecke, an den Liebsten, an die Liebste, und genießt das Wochenende bei Disco-Eskalationen.“
-uo8agJSjyG4|2017-09-21|0:22|Gag|„Falscher Stream, falscher Ort … grüß Gott, willkommen vom Oktoberfest 2017.“
+uo8agJSjyG4|2017-09-21|0:22|Gag|Begrüßung mit Anlauf: „Moin Moin! Ah ne, falscher Stream. Falscher Ort, meine ich. Grüß Gott, willkommen vom Oktoberfest 2017.“ (Whisper)
 uo8agJSjyG4|2017-09-21|3:20|Gag|Chat-User „Internet-Rambo“ mit absurden Vorschlägen.
-uo8agJSjyG4|2017-09-21|3:38|Gag|Taschentuch-Gag: „Er wird es nicht los, er kämpft, er kämpft“; „Adam hat Schnupfen und muss benutzte Taschentücher loswerden, der Chat zählt fleißig mit“ (11:33).
-uo8agJSjyG4|2017-09-21|27:03|Gag|Rucksack-Fazit: „Rucksäcke sind strikt verboten, die Security achtet sehr stark darauf.“
-uo8agJSjyG4|2017-09-21|27:45|Gag|Abmoderation: „Das war SkylineTV LIVE, immer da, wo ihr Adam hinschickt – oder zumindest am Eingang. Abonniere zünftig … zur Gruppe der Live-Eskalation.“
+uo8agJSjyG4|2017-09-21|3:38|Gag|Taschentuch-Gag: Eins von Adams Taschentüchern bleibt offenbar an einem Passanten hängen. „Ah, jetzt hat er's gemerkt, schade. Mann, er wird es nicht los. Er kämpft, er kämpft.“ Später heißt es: „Adam hat Schnupfen und muss seine benutzten Taschentücher loswerden. Der Chat zählt fleißig mit und hat keine Ahnung, wo die alle herkommen.“ (11:39) (Whisper)
+uo8agJSjyG4|2017-09-21|27:03|Gag|Für 10 Euro ist Adam mit dem Rucksack unbemerkt an der Security vorbei aufs Oktoberfest spaziert. Sein Fazit dort: „Ja, wir kommen zum Thema Sicherheit auf dem Oktoberfest. Wie wir sehen, klappt das wunderbar.“ … „Rucksäcke sind strikt verboten. Die Security achtet sehr stark darauf“. (Whisper)
+uo8agJSjyG4|2017-09-21|27:45|Gag|Abmoderation: „Das war SkylineTV LIVE. Immer da, wo ihr Adam hinschickt. Oder zumindest am Eingang davon. Abonniere zünftig diesen Kanal“, um „zur Gruppe der Live-Eskalatoren“ zu gehören. (Whisper)
 hsQVikM5sw8|2017-09-28|2:41|Gag|„Warum habe ich immer so ein Pech mit dem Wetter?“
 hsQVikM5sw8|2017-09-28|3:30|Gag|Kinder-Schaukelauto am Eingang: Adam wirft Münzen ein, während ein Kind darin sitzt – „mal gucken, wie er reagiert, wenn das Auto wirklich losfährt“.
 hsQVikM5sw8|2017-09-28|4:32|Gag|Einkaufswagen-Euro-Idee: Adam kauft einer „betagten Dame“ den Einkaufswagen ab.
@@ -2306,21 +2306,21 @@ NBVLj5IbtZ0|2018-05-10|1:38|Gag|Adam an der Pforte: „Ich habe heute nicht vor 
 NBVLj5IbtZ0|2018-05-10|6:54|Gag|Adam fragt, wie lange die Dokumentation dauert, wenn jemand „vom Famila-Parkplatz irgendwelche Leute filmt“ (Anspielung auf seine eigene Eskalation 2017), und schiebt nach: „Wie viel Zeit habe ich geklaut im Prinzip?“.
 NBVLj5IbtZ0|2018-05-10|14:28|Gag|Adam: wenn er 2017 unkooperativ gewesen wäre, wäre er in der Gewahrsamszelle gelandet; 17:03 „Ich habe kooperiert.“
 NBVLj5IbtZ0|2018-05-10|29:55|Gag|Adam hatte Angst, weil er „vor ein paar Monaten halt hier ein bisschen eskaliert“ hat; Polizei lädt ihn ein wiederzukommen; „schöner Ausflug beim Freund und Helfer, Polizei Gifhorn“.
-20GHZq0RCY8|2018-05-17|2:44|Gag|Adam: „Ich kann ja so tun, als hätte ich eigentlich Moderation vor.“
-20GHZq0RCY8|2018-05-17|6:28|Gag|„Kannst du die Tauben nicht einmal küssen?“ – Tauben stehen angeblich unter Naturschutz.
-20GHZq0RCY8|2018-05-17|8:14|Gag|Adam tut so, als moderiere er, und redet einen Blindtext "Lorem ipsum", während die Kamera den Fokus verliert.
-20GHZq0RCY8|2018-05-17|9:25|Gag|Dom: „Wo gibt's aus dem Fegefeuer noch hin?“ – „Da gibt es nämlich das Paradies“ (Paradies-Vorhalle am Dom); Vergleich mit dem Kölner Dom.
-20GHZq0RCY8|2018-05-17|10:29|Gag|Zuschauernachricht über die Box mit Ortsnamen/Straßen: "Engelbert Strauss, Scharbeutz, Niendorfer Straße" (Box-Durchsagen).
-20GHZq0RCY8|2018-05-17|10:38|Gag|Vor dem Dom: Ein Ehepaar, der Mann „scheint wohl zu ahnen, was auf ihn zukommt, und verschwindet“; Adam macht der Dame etwas am Sakko kaputt.
-20GHZq0RCY8|2018-05-17|12:55|Gag|Adam schaltet die Bluetooth-Box aus, weil peinliche Durchsagen kommen: „Stellt euch vor, das wäre abgespielt worden, während ich neben der Dame stehe – dann gute Nacht Deutschland.“
-20GHZq0RCY8|2018-05-17|17:40|Gag|„Ich frage mich immer bei Leuten mit Schirmmütze, ob sie darunter eine Glatze oder prächtiges Haar haben.“
-20GHZq0RCY8|2018-05-17|18:15|Gag|Adam findet eine wassergeprüfte "Collection Box" aus Plastik.
-20GHZq0RCY8|2018-05-17|19:43|Gag|„Achtung, das ist ein Überfall!“ – Spruch beim Bierkauf.
+20GHZq0RCY8|2018-05-17|2:44|Gag|Adam stellt die Lautsprecherbox ab („Ich platziere sie dort einfach nur.“) und wartet auf die Durchsagen des Chats: „Ich kann ja so tun, als hätte ich eigentlich eine Moderation vor. Jetzt bin ich mal gespannt“. (Whisper)
+20GHZq0RCY8|2018-05-17|6:28|Gag|Auf dem Turm der Petrikirche brütet eine Taube. „Kannst du die Taube nicht einmal küssen?“ – „Ich glaube, dass die Taube tatsächlich unter einem gewissen Naturschutz steht.“ (Whisper)
+20GHZq0RCY8|2018-05-17|8:14|Gag|Für einen albernen Zuschauerwunsch an die Kamera tut Adam so, als moderiere er, und redet „irgendeinen Blindtext mit dem Inhalt Lorem Ipsum“, während der Fokus längst woanders ist. (Whisper) [kein Gag]
+20GHZq0RCY8|2018-05-17|9:25|Gag|Die Straßen am Lübecker Dom heißen Fegefeuer und Hölle, danach kommt das Paradies (Vorhalle am Dom): „Wo geht es aus dem Fegefeuer noch hin?“ Es folgt ein Größenvergleich mit dem Kölner Dom. (Whisper) [kein Gag]
+20GHZq0RCY8|2018-05-17|10:29|Gag|Im Lübecker Dom taucht zwischen den alten Grabplatten ein Zettel auf: „Oh, hier ist ein Zettel.“ Darauf stehen eine Firma und eine Straße in Scharbeutz, vorgelesen wird beides. (Whisper) [kein Gag]
+20GHZq0RCY8|2018-05-17|10:38|Gag|Vor dem Dom: Ein Ehepaar, der Mann „scheint wohl zu ahnen, was auf ihn zukommt“, und verschwindet. Der Frau zeigt Adam, wie er seine Box umhängt: „Wir kriegen es halt mit dem Knoten nicht so hin, dass es hier hängt.“ Dabei reißt offenbar etwas: „Ich hab's kaputt gemacht, Kai.“ (Whisper)
+20GHZq0RCY8|2018-05-17|12:55|Gag|Nach unpassenden Durchsagen im Gespräch mit einer gläubigen Helferin des Doms schaltet Adam die Box aus: „Und wenn wir uns vorstellen, dass das auch noch alles abgespielt worden wäre, während ich neben der Dame stehe. Dann gute Nacht Deutschland.“ (Whisper) [kein Gag]
+20GHZq0RCY8|2018-05-17|17:40|Gag|Offenbar eine Durchsage: „Ich frage mich immer, ob Leute, die eine Schirmmütze tragen, wohl eine Glatze haben oder prächtiges Haar darunter ist. Wenn man nur jemanden fragen könnte, der gerade eine Mütze trägt.“ (Whisper)
+20GHZq0RCY8|2018-05-17|18:15|Gag|Adams Fund in der Altstadt: „Kai, weißt du, was ich gefunden habe?“ – „Nö.“ – „Das ist eine wassergeprüfte Connection Box.“ (Whisper)
+20GHZq0RCY8|2018-05-17|19:43|Gag|Beim Bierkauf ruft die Box dazwischen: „Achtung, das ist ein Überfall.“ Adam beruhigt den Verkäufer: „Nein, das ist kein Überfall. Das ist Unsinn.“ (Whisper)
 20GHZq0RCY8|2018-05-17|20:00|Gag|"Der Boden ist Lava" – Adam (Countdown 17, 16, 15 …); später Variante "Unterhose ist Lava".
 20GHZq0RCY8|2018-05-17|21:00|Gag|Box-Witz: „Treffen sich zwei Unterhosen …“ (wiederkehrender Zuschauerwitz, auch im Gifhorn-Stream erwähnt).
-20GHZq0RCY8|2018-05-17|22:32|Gag|Countdown "2,5 – 2,4 – … 0,1 – verloren"; Adam verliert seine Schuhe: „Man kann doch nicht einfach die Schuhe verlieren!“
-20GHZq0RCY8|2018-05-17|23:37|Gag|"Unterhose ist Lava" – Adam muss etwas mit seiner Unterhose machen (Countdown 20, 19, 18 …; später 200, 199 …).
-20GHZq0RCY8|2018-05-17|26:06|Gag|„Ich bin ein kleines Teufelchen“; „Du kriegst eine Ersatzunterhose“.
+20GHZq0RCY8|2018-05-17|22:32|Gag|Durchsage: „Achtung Adam, deine Schuhe sind in genau 10 Sekunden Lava.“ Ab 2,5 zählt der Countdown in Zehnteln weiter bis „verloren“. Adam: „Nicht verloren, ich habe doch gewonnen. Aber da habe ich die Schuhe verloren.“ … „Oh Mensch, das gibt es doch gar nicht.“ (Whisper)
+20GHZq0RCY8|2018-05-17|23:37|Gag|„Achtung Adam, deine Unterhose ist Lava.“ – „Ich freue mich schon.“ Der Countdown von 20 ist ihm zu kurz: „Ich musste das halt irgendwie versuchen in der Schnelligkeit zu machen, aber ich habe es nicht geschafft.“ Beim zweiten Versuch zählt die Box deshalb ab 200. (Whisper)
+20GHZq0RCY8|2018-05-17|26:06|Gag|Nach der Unterhosen-Lava meldet sich Zuschauer „Komischer Kautz“ per Durchsage: „Adam, du kriegst eine DB-Ersatzunterhose. Gib mir gleich deine Zugnummer, ich informiere die Kollegen.“ – „Das ist nett.“ (Whisper)
 20GHZq0RCY8|2018-05-17|26:40|Gag|Durchsage: „Information zum RE 8: Dieser Zug darf heute nur von Fahrgästen genutzt werden, die eine Unterhose tragen.“
 20GHZq0RCY8|2018-05-17|28:05|Gag|Abmoderation: „Abonniere, um mit Adam live jeden Donnerstag von 18 bis 22 Uhr durch die Welt zu reisen.“
 R2Rw4PjGuB8|2018-05-24|0:29|Gag|„Von wem sind Sie?“ – „Ich bin von mir selbst.“

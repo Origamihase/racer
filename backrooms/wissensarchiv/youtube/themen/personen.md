@@ -361,7 +361,7 @@ In den Ortsfolgen 2017–2019 führen meist Zuschauer aus der Gegend herum. Sie 
 - 2018-04-12 · https://youtu.be/SEtlRc4L1Oo?t=669 · Prora, 12.4.2018, Zuschauer Guanin nimmt Adam nach Stralsund mit. Vorher fragte einer im Chat: „Ich frage für einen Adam.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1793 · Standardfrage „Und wie hast du den Stream gefunden?“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1844 · Gifhorn, 10.5.2018: „Gugu“, gebürtiger Gifhorner, fand SkylineTV, weil er seine kleine Stadt mal im Internet sehen wollte
-- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=7 · Willkommensgeschenk für Guide Kai, „macht er immer so“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=7 · Lübeck, Guide Kai begrüßt Adam und den Kameramann mit einem Geschenk. Adam: „Best Friends for Life mache ich immer so, um Nähe zu den Guides zu suggerieren, obwohl wir uns erst seit einer halben Stunde gesehen haben.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=142 · Patrick aus Koblenz; „konsequente Ein-Guide-Regelung“, weil der Bruder krank ist
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=36 · Münster, 20.9.2018, Guide Simon: „Tatsächlich nicht. Ich werde Erzieher.“ – „Ach cool, was erziehst du dann?“
 - insgesamt deutlich über 60 Guide-Erwähnungen
@@ -726,14 +726,14 @@ MC Adam ist Adams Rap-Alter-Ego (angekündigt im Juni 2015 in der London-Folge, 
 - 2023-01-02 · https://clips.twitch.tv/HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF · MC Adam in Marseille: „Überall. Ego Touris, die den Blick genießen.“
 
 ### Kassandra und Veronika – die Sprachassistentinnen
-2018 baut Adam Text-zu-Sprache-Stimmen ein, die Zuschauerzahlen und Infos ansagen. „Fräulein Kassandra“ ist „meine automatische Assistentin“ („ich habe ja keinen freien Willen“) und spricht auch Off-Texte. „Veronika Voss“ hat Adam selbst programmiert, sie erzählt Unsinn. Eine Zuschauerin heißt ebenfalls Cassandra. Die Befunde vermerken das nur als Hinweis.
+2018 baut Adam Text-zu-Sprache-Stimmen ein, die Zuschauerzahlen und Infos ansagen. „Fräulein Kassandra“ ist „meine automatische Assistentin“ („ich habe ja keinen freien Willen“) und spricht auch Off-Texte. „Veronika“ (im Wiki Weronika) ist laut Sprecher ebenfalls „seine selbstprogrammierte Assistentin“. Der Nachname „Voss“ aus den Untertiteln war ein Hörfehler, gemeint ist „Veronika, wo ist …“. Eine Zuschauerin heißt ebenfalls Cassandra. Die Befunde vermerken das nur als Hinweis.
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=355 · die angebliche KI im Straßentest: „Ein Geschenk für mich?“ – „Nein, für seine Eltern.“
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=235 · sie findet Schuhgröße 44 „eine große Schuhgröße“. – „Ja, mag sein. Ich finde sie normal, aber gut.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10965 · erste „Fräulein Kassandra“-Figur am Wohnmobil (Kontext unklar)
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12164 · Ankündigung: nächste Woche statt Kassandra „der Typ“, „so ein Macho“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=688 · Assistentin „Veronika“ für Zuschauerzahlen: „Hallo Adam, bin ich Veronika?“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=7447 · „Kassandra, du bist meine Assistentin – wie hoch ist die Zuschauerzahl?“
-- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=518 · Veronika Voss: Adams selbst programmierte Sprachassistentin
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=518 · Lübeck, gespendet wurde für einen Ort im Ruhrgebiet: „Veronika, wo ist Wetter?“ – „Das Wetter in Wetter ist genauso kalt wie in Lübeck.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7635 · Koblenz, sie stichelt bei der Zuschauerzahl: „268 Koblenzer feiern deine Aktionen auf YouTube. Willst du nicht den Leuten mal was bieten?“ – „Ja, okay, bin dabei.“
 - 2018-06-14 · https://youtu.be/8aEVevIBkFo?t=245 · „Kassandra übernimmt wieder“ als Off-Erzählerin
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=441 · „na klar, ich habe ja keinen freien Willen, somit bin ich immer willig“

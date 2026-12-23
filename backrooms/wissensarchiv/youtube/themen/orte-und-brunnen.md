@@ -573,6 +573,11 @@ Stream am 17.5.18 mit Kai: Holstentor, Puppenbrücke mit dem „blanken Po“ de
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=793 · Lübecker Gänge
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1087 · getarnter Bunker
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1466 · Marienkirche, Adam fragt, ob er dem Teufelchen Boxershorts anziehen darf
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=23 · Passanten: „Lübeck ist hässlich.“ – „Was ist am hässlichsten?“ – „Alles. Die Leute hier.“ Dabei kommen sie selbst von dort
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=351 · in der Petrikirche steht am Aufzug „Lift“: „Und für die Leute, die nicht wissen, dass es ein Lift ist, haben sie hier nochmal“ … „draufgeschrieben“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=363 · oben auf dem Turm die Aufforderung „bitte nichts vom Turm werfen“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=913 · Marzipanprobe unter freiem Himmel, Passanten bekommen ein Angebot: „Brauchen Sie Marzipan, dann werfe ich Ihnen ein ganzes Ei“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1524 · Umziehen neben der Teufelsfigur an der Marienkirche: „Dass der Teufel mich dabei so anguckt, ist irgendwie ein bisschen suboptimal.“
 - 2025-07-18 · https://clips.twitch.tv/AntediluvianStupidBasenjiBabyRage-9xI9G8R3mfmMa8ub · Travemünder Woche: Adam sei hier, weil es passend zum Namen SkylineTV einen einzigen Wolkenkratzer gebe
 - insgesamt 14 Erwähnungen
 
@@ -640,6 +645,12 @@ Stream am 30.3.17 mit Chirley und Impro-Ramona (Marienplatz, Englischer Garten, 
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=9347 · Schild am Englischen Garten: „gegrüßt wird nicht!“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=4045 · „rein rechtlich war ich schon auf dem Oktoberfest“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=6031 · Adam sucht sich im Bild der Wiesn-Cam
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=154 · Oktoberfest, die Abstimmungsfrage: „Soll ich für 375 Euro auf dem Oktoberfest drinnen nicht eskalieren oder sollen wir hier draußen für nicht 375 Euro eskalieren?“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=296 · statt im Lottoladen landet er in einem indischen Laden: „Haben Sie indische Rubbellose?“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=343 · Oktoberfest, Passanten dürfen mitrubbeln und den Gewinn teilen: „Im Verhältnis 99 % 1 %.“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=663 · Oktoberfest, ohne Rucksack, aber mit Mikrofon hinein: „Wie easy war das denn? Alter, ich hab mich auf alles eingestellt, aber nicht das.“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1229 · Oktoberfest, Lebensmotto eines Passanten: „ich kann mich aushalten“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1566 · Oktoberfest, das Lebkuchenherz für 15 Euro gäbe es im Internet schon für 5. „Ist mir egal, meine Frau ist mir das wert.“
 - 2019-03-28 · https://youtu.be/QNVpx1TMaTo?t=0 · Café Katzentempel (Video von 2020)
 - 2024-06-14 · https://youtu.be/3H5WEmxqjsU?t=0 · 2024: Fanmeile im Olympiapark
 - 2025-10-01 (Upload) · https://youtu.be/XB04RgY7yvU · 2025: Oktoberfest verlangt Geld von Streamern
@@ -1823,7 +1834,7 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2018-06-14 · https://youtu.be/8aEVevIBkFo?t=332 · Montanejos: Quellwasser trinken
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo · München (2017): keine Brunnenerwähnung im Transkript
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=2516 · München (Oktoberfest): Das Licht am Brunnen geht nicht an: „Betrug, falsche Bude!“
-- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=396 · München: „Brunnengalerie“ (Hörfehler möglich)
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=396 · München (Oktoberfest), Wiedersehen mit jemandem aus Landshut: „Wir haben am Brunnen geangelt.“ – „Das glaubt uns doch kein Schwein.“
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=879 · Münster: „Jeden Donnerstag BrunnenTV oder Unterhosenwitz?“ Adam nimmt den Witz
 - 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=517 · New York: „schöner Brunn(en)“ beim Jubel
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=764 · New York (Chelsea Market): „Willkommen am Brunnen im Haus. Schöner Brunnen.“

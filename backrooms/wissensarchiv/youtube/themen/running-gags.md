@@ -293,6 +293,7 @@ Die Abschiedsformel 2017. Sie wird so bekannt, dass ein Chatter sich danach bene
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=5776 · Passanten hören nur Gebrabbel und „Tschüss, du Betrüger“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=13645 · „Tschüss, ihr Betrüger“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4616 · rechtzeitig gebremst: „kann ich doch nicht zu einem Kind sagen. Tschüss, du Kind, wollte ich sagen“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1318 · München, vor dem Oktoberfest, diesmal trifft es Adam selbst: Malte will mal den Rucksack tragen, „Danke, dass du es trägst.“ Dann rennt er los und ruft: „Tschüss, du Betrüger!“ – „Scheiße, er ist wirklich weg.“
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=1686 · am Telefon: „Ja, dann sage ich mal Tschüss, du Betrüger.“ … „Achso, da hat er schon aufgelegt.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8833 · Ingolstadt, zu Passanten: „wenn die euch nicht feiern würden, dann wäre ich schon längst weg und würde sagen, tschüss, ihr Betrüger“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=4267 · Abschied von der Mainzer Innenstadt: „Jetzt habt ihr Ruhe“ … „Tschüss, du Betrüger.“
@@ -328,7 +329,7 @@ Adam bettelt um Abos auf bewusst unpassende Weise: „falls du das Live-Format i
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=5207 · Berlin: „denn normalerweise ist keiner, der mich abonniert hat, Abonnent von dir“ – „Das hat Gründe.“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=12664 · „Nee, ich hab ein paar Inaktive, die bleiben dann.“ – „Außer die paar Bots, die du gekauft hast noch.“
 - 2017-07-20 · https://youtu.be/7hCendUFLXc?t=1377 · „… oder sogar sexuell erregend findest“
-- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1665 · „Abonniere zünftig … zur Gruppe der Live-Eskalation“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1665 · „Abonniere zünftig diesen Kanal“ … „der Live-Eskalatoren“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=5661 · Nürnberg, ein Zuschauer stellt Bedingungen: „wenn du die Mütze zurücknimmst, dann abonniere ich auch wieder“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=13557 · Gifhorn: „Blablabla. Ihr wisst, wie ihr sollt.“
 - 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=1018 · „klein und niedlich“
@@ -614,6 +615,113 @@ Adam kann „nie von so einem Stand weggehen, ohne was zu kaufen“. Zum ersten 
 - 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=446 · „Man darf beim Mitleidskauf nicht vergessen, das wieder mitzunehmen“
 - 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=330 · Händler: „Adam kauft das auch“
 
+### „Seid ihr vom Fernsehen?“
+Kamera, Mikrofon, kleines Team: Passanten halten Adam immer wieder für einen Mann vom Fernsehen und tippen auf RTL, Arte oder den NDR. Mal klärt er sie auf („ich bin nur aus dem Internet“), mal spielt er mit („Ja, genau, Arte-Journal“), und wenn es eilig ist, sagt er es selbst: „Ich muss durch, wir sind vom Fernsehen.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=14001 · Dortmund, offenbar ein Rat aus dem Chat: „Ich soll einfach sagen, wir sind von RTL.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=13895 · Saarbrücken: „Jeder sofort denkt RTL. Ja, wieso sehen wir immer aus wie RTL?“ Dabei hat er doch einen Namen: „SkylineTV klingt auch wie ein eigener Fernsehsender.“
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=3200 · München, zu Hause liegen Schaumstoffschützer von Sat.1, RTL und NTV fürs Mikrofon, bei eBay ersteigert: „ich wollte damit Scherze machen, bis mir irgendjemand gesagt hat, dass es vielleicht keine gute Idee ist“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=7476 · Erfurt: „Habt ihr es jetzt im Fernsehen?“ – „Auf YouTube.“ – „Ah, okay.“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=12577 · Erfurt, am Autoscooter: „Wofür wird das gefilmt?“ – „Für SkylineTV. Ist auf YouTube. Ist unbedeutend. Kennt kein Schwein.“
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=12856 · Dresden, nicht nur Menschen drängen vor die Kamera: „Ich glaube, der Hund will ins Fernsehen.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=4578 · Augsburg, der Plan für Köln, wo die Leute Kameras schon gewohnt sind: „Aber ansonsten sage ich halt, ich komme von RTL Punkt 12“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=1020 · Bonn, jemand hat gefragt: „Seid ihr YouTuber?“ Adam: „Sehr interessante Frage, weil eigentlich versuchen wir immer so ein bisschen auszusehen wie Arte.“
+- 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=427 · Weingarten, auf der Jagd nach dem Bus: „Ich muss durch, wir sind vom Fernsehen.“ Geholfen hat es nicht: „Hier fährt kein Bus.“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=5874 · Landshut: „Komme ich eigentlich ins Fernsehen?“ – „YouTube, nur YouTube.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=2143 · Braunschweig: „Ist das jetzt im Fernsehen?“ – „Ja, auf YouTube.“ – „Ehrlich?“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=768 · München, vor dem Oktoberfest, das Wort YouTube enttäuscht einen Passanten. „Hätte ich einen Sender sagen sollen?“ – „Ja, sag immer RTL, das mögen die Leute.“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=876 · München, vor dem Oktoberfest, auf die nächste Frage spielt er mit: „Du bist von Arte, oder?“ – „Ja, genau.“ Beim nächsten Mal wird daraus „Arte-Journal, Skyline-Fernsehen, GmbH“ (16:40)
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1246 · München, die Masche geht auf: „Mein Lieblingssender ist Arte. Wann sehe ich mich auf Arte live?“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=9435 · Osthessen, bei Drehanfragen schämt er sich „für die eigene Homepage, weil dann da steht Eskalation oder so“. Seine Idee ist eine zweite, „Skyline Fernsehen oder so“, für ein seriöses Reisemagazin
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=7253 · Augsburg, nach einem missglückten Satz: „Ich ziehe die Karte zurück. Ich muss mir Karten machen für Skyline Fernsehen, wo man nicht auf diesen Kanal kommt.“
+- 2017-11-09 · https://youtu.be/98W60YgYYrU?t=356 · Köln, am Taxi: „In welchem Programm komme ich morgen?“ – „ARD, tschüss.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=5552 · Danzig, auf Polnisch wird Adam gefragt, „ob ich da auch im Fernsehen arbeite“. Seine Übersetzung der Antwort: „Nein, nur auf YouTube und Internetseiten.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=8945 · Nürnberg: „Kommen wir jetzt im Fernsehen?“ – „Aber auf YouTube“ … „Können Sie meine Familie grüßen?“ – „Ja, gerne.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=200 · Ludwigsburg, ein neuer Schutz fürs Mikrofon macht Eindruck: „dadurch denken die Leute jetzt, wir sind investigative Journalisten, und das ist sehr praktisch“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=6339 · Ingolstadt, der Haken an der Arte-Masche: „es ist ein bisschen schwierig, wenn man mit einem SkylineTV Live-Logo herumrennt, dann zu sagen, das ist für“ Arte
+- 2018-03-29 · https://youtu.be/QuPqjF-hmGY?t=471 · Hamburg: „Hi, du willst ins Fernsehen, ne? Bestimmt.“ Angesprochen sind Gäste aus Slowenien und Dänemark, die kein Deutsch verstehen
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1397 · Lübeck, offenbar ist der Sender NDR gemeint, die Abschrift hört „LDR“: „Moin, seid ihr von“ … – „Fast.“
+- 2022-08-06 · https://youtu.be/_kStNUwezjY?t=995 · Hamburg: „Hallo, bin ich jetzt im Fernsehen?“ … „Hallo Mama.“
+- 2024-01-15 · https://youtu.be/RVVr1epsBI4?t=1022 · Köln, Baller League: „In welchem Sender sind Sie denn?“ – „Nun, SkylineTV Live heißt die Antenne.“ – „Haben Sie eine Drehgenehmigung hier?“
+- 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1458 · Fulda, Rosenmontag, ein Mann zeigt den Livestream gleich auf seinem Handy herum: „guck mal, wir sind im Fernsehen“
+- 2024-06-15 · https://youtu.be/WKf7t7L58ug?t=919 · Berlin, vor einer Party-Tram: „wir machen einfach so auf Selbstverständnis“ … „wir sind vom Fernsehen“ – „Ohne Ticket kein Eintritt heute.“
+- 2024-07-26 · https://youtu.be/JPueL2uHDsg?t=386 · Paris, bei der Eröffnung der Olympischen Spiele: „So was sieht man bei der ARD nicht.“
+- 2024-10-06 · https://youtu.be/--P9hE3NgmM?t=108 · Essen, auf der Spielemesse: „Nee, nur Twitch. So weniger Reichweite, mehr Werbung.“
+- 2024-10-31 · https://youtu.be/dcHRftNgLNA?t=565 · Alsdorf: „Moin, seid ihr vom Fernsehen?“ – „Nee, ich bin nur aus dem Internet.“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=693 · auf einem Weihnachtsmarkt, der WDR ist auch da: „Denn wir sind mehrere Kamerateams. Wir sind eines davon. Aber du hast dich entschieden“ für SkylineTV, „zu dem Original zu kommen“
+- 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=469 · Leipzig, Messe: „Seid ihr vom Fernsehen?“ – „Ja.“ … „Wir sind begeistert.“ – „Von mir oder von der ganzen Messe?“
+- 2026-04-26 · https://youtu.be/ilYym2LFz14?t=1229 · Bröllin, als er mit laufendem Livestream in einer Fernsehshow landet: „Ich war im Fernsehen, versehentlich.“
+- 2026-07-18 · https://youtu.be/CP-taJM775s?t=404 · Deichbrand-Festival: „Wofür dreht ihr?“ – „Ich mach Twitch.“ … „Wie wär's mit NDR?“ – „Das ist geil.“ Die Lösung: „Dann blenden wir einfach bei YouTube bei der Zusammenfassung das NDR-Logo ein.“
+
+### „Haben Sie eine Drehgenehmigung?“
+Wer jede Woche woanders live streamt, muss ständig fragen, ob er da filmen darf. Adam verschickt seine Anfragen „haufenweise“, bekommt erstaunlich viele Zusagen und macht aus den Absagen einen Gag, im Heide Park und in der Straßenbahn von Graz (beide haben einen eigenen Abschnitt) und einmal sogar gegenüber einer ganzen Stadt: „Sorry, Wolfsburg.“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=6829 · Berlin, in der Bahn, ein Tipp aus dem Chat: „Mit der BahnCard 100 brauchst du keine Drehgenehmigung.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5247 · Coburg, an der Tür eines Kebabhauses, über den Mann, den sie um Erlaubnis bitten: „bis jetzt gehören Sie zu dem Laden, aber gleich nicht mehr, weil Sie uns hier eine Drehgenehmigung geben“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=1117 · Dortmund, ein Tipp aus dem Chat: „einfach sagen, dass ihr Promis seid, dann kommt ihr da auch mit Kamera durch“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=11059 · Dortmund, in der Kneipe ist das Drehen gerade erlaubt, da soll die rosa Panda-Mütze wieder auf den Kopf: „Dann zieh mal kurz deine Mütze auf, dann werden sie sich das gleich mit der Drehgenehmigung noch mal überlegen.“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=8163 · Berlin: „Firesmoke fragt nämlich zu Recht: Dürft ihr da drehen? Und die Antwort ist: Nee. Aber dürfen wir in Euronight um 22.04 Uhr drehen? Nein.“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=13618 · Berlin, neun Minuten vor der Abfahrt: „Wir gehen ja nicht nur ohne Drehgenehmigung in den Euronight, wir gehen auch ohne Drehgenehmigung in den Hauptbahnhof.“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=13809 · Berlin, im Nachtzug kommt ein Mitarbeiter entgegen, Adam trällert: „wir steigen hier nicht ein, lalala“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=7667 · Bonn: „Die Leute lieben es immer, wenn ich während des Live-Dings … nach einer Drehgenehmigung frage, weil ich immer nicht vorbereitet war“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=365 · Hamburg, beim Essen mit CF, der Kellner ist gerade weg: „Wir haben keine Drehgenehmigung erfragt, es tut uns leid.“ Die Kamera hat er trotzdem gesehen: „Dein Equipment ist auch nicht gerade unauffällig.“
+- 2017-07-20 · https://skylinetv.live/wiki/index.php?title=20.07.2017_Soltau · Soltau: Der Heide Park lehnt Adams Anfrage ab, weil er zu wenige Zuschauer habe. Er kauft sich trotzdem eine Karte
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=3048 · Soltau, eine Mitarbeiterin ruft, dass geschlossen wird: „Ihr hättet euch um 18 Uhr den Stream angucken müssen.“ Und an die Leitung des Parks: „dann wäre es doch mal eine sinnvolle Investition, den Stream einzuschalten“
+- 2017-07-20 · https://youtu.be/7hCendUFLXc?t=437 · Soltau, vor dem Tor des Heide Parks: „Das habt ihr davon, wer mir eine Drehgenehmigung verweigert, mit einer ganz netten Antwort“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=4957 · Stuttgart, eine Woche später hat der Kanal 2000 Abonnenten: „Aber hey, 2000, und das ist alles, was zählt, zumindest wenn es beim Heidepark um eine Drehgenehmigung geht.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7048 · Stuttgart, nach der Farbkanone von Kopf bis Fuß blau: „Wisst ihr, das Tolle ist, ich habe auch eine Drehgenehmigung bekommen auf dem Fernsehturm.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=5433 · Wilhelmshaven, ein Lob für einen Laden, dessen Küche bis nachts offen hat, soll keine Masche sein: „Ich schleim mich häufig ein, weil ich dann Drehgenehmigungen bekomme“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=84 · München, vor dem Oktoberfest, die Behörde ruft nicht zurück: „Ich rufe jetzt noch zum vierten Mal an. Ist ja auch nur heute Abend.“ Auf seiner Startseite hat er vorsichtshalber den Zusatz „Sicherheitsbehörden schrecken auf“ weggenommen
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1514 · München, ein Passant hört, dass die Drehgenehmigung 400 Euro kostet, und will aushelfen: „Ich gebe dir sogar 1000 Euro.“ … „Wollt ihr das haben?“ – „Sehr gerne, ja.“ – „Aber ich brauche es selber.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=8219 · Gifhorn, Freshmaker fragt, warum er sich die Drehgenehmigungen nicht im Vorfeld holt: „Ganz einfach, mache ich. Und zwar haufenweise.“ Der Waffelladen sagt trotzdem ab: „Darf ich nicht vom Chef.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=9665 · Augsburg, nach der Rechnung über 41,70 Euro gibt er 50: „Das ist einfach wegen einer Drehgenehmigung. Da packe ich immer so viel zu.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=10436 · Kapstadt: „Ja, cool, dass wir noch keinen Ärger bekommen haben. Weil irgendjemand meinte, hier zu drehen, das needed eine Permission.“ … „Aber ich sehe halt aus wie ein gottverdammter Tourist.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=6915 · Nürnberg, im LEGO-Laden spielt er die Reise mit Figuren nach: „Ich bin hier in Kapstadt, auf dem großen Berg“ … „Nach meiner Drehgenehmigung fragen.“ … „Give me 1000 Rand.“ … „okay, give me 200 Rand“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=9377 · Bielefeld: „So, jetzt mogeln wir uns ein bisschen in den Bus rein.“ … „Wir drehen einfach mal das Licht aus. Wir tun einfach mal so, als hätten wir schon längst die“ Drehgenehmigung
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=4480 · Hamburg, vor der Elbphilharmonie: „Wir haben eine Drehgenehmigung.“ – „Was heißt das konkret eigentlich?“ – „Dass wir eine Genehmigung haben zu drehen.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=4762 · Hamburg, hinein kommen sie trotzdem nicht so leicht: „Bei dieser Serie geht es darum, dass wir mit einer Drehgenehmigung, mit einem offiziellen TV-Pass“ versuchen, „in die Elbphilharmonie reinzugehen. Das klappt manchmal gut, manchmal weniger gut. Wir sind bei Folge 1.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=9414 · Magdeburg, seine Bilanz: „ganz, ganz häufig habe ich sehr positive Resonanzen“. Als Beispiele nennt er das Miniatur Wunderland, ein Flippermuseum in Krakau und eine Boulderhalle in Lüneburg
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=17864 · Malta, in New York hatte er für eine Folge gedreht, der Kameramann dort „hat eigentlich auch schon angefangen zu lachen, dass man sich da irgendwelche Permissions holt oder sowas“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=14158 · Wolfsburg, in der Abmoderation: „Sorry, Wolfsburg. Aber die Autostadt GmbH hat mir einfach keine Drehgenehmigung gegeben.“
+- 2018-10-04 · https://skylinetv.live/wiki/index.php?title=04.10.2018_Oktoberfest_M%C3%BCnchen · München, ein Jahr nach dem ersten Versuch: Diesmal hat Adam eine Drehgenehmigung und darf mit Malte ganz legal auf die Wiesn
+- 2024-01-15 · https://youtu.be/RVVr1epsBI4?t=1031 · Köln, am Rand einer Pressekonferenz spielt sein Gesprächspartner den Strengen: „Haben Sie eine Drehgenehmigung hier?“ … „Sie wirken jetzt nicht sehr seriös.“
+- 2024-05-11 · https://youtu.be/rLplHgzMCDk?t=662 · Hamburg, beim Hafengeburtstag: „Das unterscheidet uns von den Profis, weil alle, die hier waren zum Film, hatten eine Drehgenehmigung.“ – „Ja, Drehgenehmigung ist was von 1990.“
+- 2024-09-27 · https://clips.twitch.tv/UgliestTriangularCurlewPermaSmug-P6uzLLrS2xz96128 · Berlin, ein Ordner, der Adam kennt: „Hast du eine Drehgenehmigung?“ … „ich kenne dich ja, aber wenn es der Veranstalter sieht, dann haben wir big Probleme“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=79 · Köln, Silvester, an der Tür eines Süßwarenladens: „Darf ich einkaufen mit der Kamera? Nee. Okay, schade. Party People, der Einkauf im Wert von 500 Euro für Süßigkeiten fällt leider flach.“
+- 2025-09-30 · https://clips.twitch.tv/SmilingPhilanthropicAntelopeTinyFace-Ww_UyvIB0AS2O54Y · München, Oktoberfest, zu einer Streamerin: „Was dir noch fehlt, ist eine Drehgenehmigung.“ – „Ich habe eine Drehgenehmigung, ja.“ … „Ich habe hingeschrieben, ganz normal über die Seite, und die haben sich gemeldet.“
+
+### „Bis ich rausgeworfen werde“: Security und Hausverbot
+Schon in Folge 2 wird Adam als der Mann vorgestellt, der „in der kompletten Stadt Montpellier Hausverbot hat“. Seitdem rechnet er überall mit dem Rauswurf, wartet ihn manchmal regelrecht ab und kommentiert ihn live. Umgekehrt spielt er gern selbst den Mann mit eigener Security.
+- 2015-05-12 (Upload) · https://youtu.be/5LuiPJK5fo4?t=235 · Folge 2, die Ansage: „hier kommt der Mann, der inzwischen in der kompletten Stadt Montpellier Hausverbot hat. Adam Wolke.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=14494 · Dortmund: „Hat eigentlich die Pommesbude noch auf?“ … „Die, wo wir Hausverbot haben?“ – „Ja, genau.“ Der Plan: „lass dann nochmal bestellen und nochmal weglaufen“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=5548 · Berlin, warum er sich über Zehner aus dem Geldautomaten freut: „Ich habe immer Pech, der gibt mir immer 50, jedes Mal schreie ich den Automaten an und werde rausgeschmissen.“
+- 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=448 · Hamburg, mit eigenem Security-Mann auf dem Kiez, als er auf andere Sicherheitsleute trifft: „und dann kämpft eure Security gegen meine Security“
+- 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=981 · Hamburg, der Security-Mann hat gleich Feierabend. Und wenn danach etwas passiert? „ja dann ruf an, dann schick ich dir ein Foto und sag hier, schöne Grüße“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=13956 · Hannover, unter dem Vordach der Oper: „Wir werden gleich rausgeschmissen. Da kommt so ein Typ und guckt uns schon böse an.“ – „Ja, der soll schauen.“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=165 · Soltau, im Heide Park: „bis 19 Uhr mache ich hier das Ganze. Also quasi bis ich rausgeworfen werde, vielleicht werde ich auch gleich rausgeworfen. Das kommt auch darauf an, wie laut ich noch hier schelmisch lache.“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=210 · Soltau, der Park leert sich: „Vor allen Dingen habe ich das Gefühl, die Security nimmt nicht ab, aber die Parkbesucher.“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=3276 · Soltau, es passiert einfach nichts: „Ich dachte, ich werde zurückgepfiffen, dabei ruft er nur seinen Kollegen.“ … „Ich warte nochmal kurz zwei Minuten, bis ich rausgeworfen werde. Ich glaube, die wollen es provozieren.“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=380 · München, vor dem Oktoberfest: „Hier ist ja gar keine Security. Das ist natürlich clever. Okay, let's go.“ Und dann: „da hinten ist Security“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1408 · München, wie Malte mit dem verbotenen Rucksack aufs Gelände kommen soll: „und wenn die fragen, sollst du sagen, ich bin Anwalt. Aus dem Weg.“
+- 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=1958 · München, aus einer Liste mit Dingen, die man auf dem Oktoberfest lassen soll: „dass man den Security-Typen nicht versuchen sollte bestechen, weil das halt 0% Erfolgsaussicht“ hat
+- 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=13741 · München, in der Abmoderation: „dann bedanke ich mich bei der Security hier auf dem Oktoberfest München für die unkomplizierte Entgegennahme von mir als Person“
+- 2017-11-09 · https://skylinetv.live/wiki/index.php?title=09.11.2017_K%C3%B6ln · Köln, vor einem Fernsehstudio, wo Adam im Taxi nach seinem Smartphone sucht: Security schickt ihn und Julian vom Grundstück
+- 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=737 · Elend, das Team steht in der Unterkunft mit Böllern in der Hand, da ruft jemand herein: „Sollte hier irgendwo ein Böller hochgehen, dann sind Sie innerhalb von 10 Minuten draußen.“ Ratlosigkeit: „Aber woher weiß er vom Böller?“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=6030 · Kapstadt, der Bus zum Sonnenuntergang muss nicht sein, „weil den haben wir gestern im Prinzip gemacht. Da hat uns der Typ rausgeschmissen oder weggeschmissen oder so.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14299 · Ingolstadt: „Lass uns nicht zur Bar gehen.“ … „Hast du ein Hausverbot?“ – „Nee.“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=8684 · Wolfsburg: „Das ist Privatgelände“ – „Ach, das ist Privatgelände, weil so viele Leute öffentlich durchgehen.“ Das Team weicht über den Kantstein auf die Straße aus
+- 2019-01-31 · https://youtu.be/ah46fxqavtk?t=62 · Genf, auf einer geschlossenen Eisbahn, ein Sicherheitsauto hält: „Vielleicht sollte ich einfach verschwinden. Das wäre, glaube ich, die beste Idee.“ Dann rennt er: „Alter, die laufen nicht ernsthaft hinterher.“
+- 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=0 · Fulda: „ich wurde vom Weihnachtsmarkt Fulda geschmissen, weil ich in einem Twitch-Stream mich selbst dabei gefilmt habe, wie ich einen Punsch trinke“. Zwei Wochen später ist er wieder da, diesmal mit dem Stadtmarketing
+- 2022-11-24 · https://youtu.be/b2Pq4dgkSMg?t=201 · Vatikanstadt: „Kann man jetzt sagen, ich wurde vom Vatikanstaat rausgeschmissen? Also es gibt Zeitungen im Boulevardsektor, die würden das so sagen.“
+- 2023-04-08 (Upload) · https://youtu.be/ilw0ITu5QWE?t=706 · bei einer Veranstaltung mit vielen Streamern: „Security! Bitte machen Sie eine Ausnahme, ich möchte passieren.“ Dann: „Ich danke dir.“
+- 2023-05-02 · https://youtu.be/XRwjv__9TuI?t=4574 · Skandinavien, vor einem Kreuzfahrtschiff: „ich würde jetzt auch lieben gerne es einfach mal probieren, so nach dem Motto, ja, ich habe meinen Badge vergessen“
+- 2023-07-08 · https://youtu.be/QhYdlDH7rKw?t=9 · Paris, TwitchCon: „ich habe den Security-Menschen wieder getroffen, der mich letztes Jahr rausgeschmissen hat.“ Der begrüßt ihn mit: „Don't take anything, ja?“
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=318 · Weeze, in einer Warteschlange auf dem Festival: „Oh nein, Security war so nett und hat versucht, uns reinzumogeln. Aber habe ich mich jetzt vorgedrängelt?“
+- 2023-07-23 · https://clips.twitch.tv/CovertGleamingParrotCmonBruh-JDj_JIVsR_5UPsD9 · Weeze, jemand hat ihm die Sprachbox ausgeschaltet: „Wo ist die Security, wenn man sie einmal braucht?“
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=50 · Köln, Gamescom, mit Begleitschutz im Gedränge: „Also normalerweise sehe ich wichtig aus wegen der Kamera. Jetzt sehen wir noch ein bisschen wichtig aus wegen der Security.“
+- 2024-02-12 · https://clips.twitch.tv/DreamyDrabDurianFunRun-CPvtBW6DAiz70OpL · Fulda, Rosenmontag, ein Angebot aus der Menge: „Wenn du möchtest, können wir auch deine Securities sein.“ Auch im Video: https://youtu.be/SCftwqZKT1U?t=995
+- 2024-05-20 · https://youtu.be/AtOnP6baL8c?t=183 · Kiel, Aufstiegsfeier: „ich sehe so aus dem Augenwinkel, dass drei Securities sich jetzt gerade ganz genau angucken, was wir gerade machen. Aber wichtig ist an der Stelle einfach nur professionell weiter zu moderieren.“
+- 2024-05-20 · https://youtu.be/AtOnP6baL8c?t=325 · Kiel, neuer Versuch, weil die Security offenbar Schichtwechsel hatte: „wir müssen jetzt gerade eine sogenannte Fake-Schalte machen. Das bedeutet, ich rede wieder irgendeinen sinnlosen Text“. Es wirkt: „Leute, wir dürfen rein.“
+- 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=1846 · Köln, Gamescom, Adam spielt den Chef eines Ladens, der nur Karte nimmt, und die Kundin hat offenbar keine: „die Security würde sie jetzt zur Tür bringen“
+
 ### Fake-Sender, Zweitkanäle und „… 3000“
 Adam erfindet ständig Sender und Kanäle: früh „Skyline-Fernsehen“ und „klingt wie ein Fernsehsender“, dann Senderideen wie „Zwischen-den-Beinen-TV“ oder „Laufband TV“. Ab 2025 nennt er Fremden erfundene Zweitkanäle nach dem Muster „Naschkatze 3000“, „Panzerknacker 3000“, „Käsefan 3000“, „Mastercard Fan 3000“.
 - 2015-05-12 (Upload) · https://youtu.be/5LuiPJK5fo4?t=249 · „herzlich willkommen zu Folge 2“ … „auf YouTube, ZDF, Neo und Tele 5.“
@@ -880,6 +988,33 @@ Mit den Kollaborationen ab 2022 bekommt Adam die Rolle des „Typen von Knossi�
 - 2025-10-18 · https://youtu.be/jJMREOaqysk?t=361 · Besucher: „du bist der von Knossi“, Adam: „Sag Walla“
 - insgesamt 56 Erwähnungen Knossi, 19 Monte
 
+### „Maggi, Maggi, Maggi“ **[kein Gag: echte Marke]**
+Beim Neujahrsempfang am 4. Januar 2018 bei Smash und Sissi in Saarbrücken stehen ein paar Flaschen Maggi im Bild, und der Chat hört den ganzen Abend nicht mehr damit auf. Vier Wochen später schmuggelt Guide MrMonsterjamer in Nürnberg eine Flasche in den Stream, und Adam will den Witz durch Übertreibung loswerden. Das gelingt nur halb: Das Wiki hat sogar eine eigene Seite „Maggi“.
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=4148 · Saarbrücken, so fängt es an: „Wie kommen die alle auf Maggi?“ – „Weil da eine Maggi-Flasche steht. Oder zwei oder drei.“
+- 2018-01-04 · https://youtu.be/NCXEO4sbsfk?t=294 · an der Haltestelle, der Chat: „Der Bus fällt aus, weil der Maggi-Tank leer ist.“ Und dann: „Kann man den Bus mit Maggi bezahlen?“ … „Ja, wir sind im Saarland. Hier kann man überall mit Maggi bezahlen.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=4789 · „Hört doch auf mit eurem Maggi.“ … „Der Chat eskaliert jetzt schon über Maggi. Dabei haben die nur die kleinen Flaschen gesehen.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=5400 · eine Bestellung aus dem Chat für die Rückreise nach Krakau: „Deutsches Maggi mit nach Polen.“ – „Hört auf mit diesem Maggi, ich sag euch das.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=5504 · eine Drohung aus dem Chat: „ich bestelle euch gleich Maggi auf den Tisch.“ – „Nein! Hört auf.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=6613 · im Restaurant, über ein spendiertes Glas: „Ich bin mir nicht sicher, ob das Ramazzotti ist“ … „oder ob es doch Maggi ist.“ – „Es ist nicht Maggi.“ – „Von der Farbe her könnte es schon.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=7989 · sogar aus Malaysia wurde eine Flasche mitgebracht: „Warum?“ – „Weil das Maggi ist. Der Saarländer ist mit Maggi sehr verbunden.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=11819 · Smash holt am Tisch offenbar wirklich eine Flasche heraus: „Es ist nicht dein Ernst.“ … „Es ist sogar Hot Maggi.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=11922 · eine Zuschauerin hat noch nie Maggi gekauft: „Komm uns besuchen, du bekommst so viel Maggi, bis es dir aus den Ohren wieder rauskommt.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=12189 · probieren will Adam es nicht: „ich will dem Chat nicht geben, was es verlangt“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15940 · kurz vor Schluss: „Hilft Maggi gegen Schluckauf?“ … „Ihr mit eurem scheiß Maggi.“ … „Für alle, die neu eingeschaltet haben, lecker Maggi.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=6114 · Nürnberg, Adam ist im Laden, der Guide flüstert mit dem Chat: „Ich hab euch was mitgebracht. Schreibt es jetzt nicht in den Chat“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=10889 · Nürnberg, erwischt: „Was denn für Maggi?“ – „Du hast es doch da in der Tasche drin.“ … „ich muss mich hier nicht beleidigen lassen“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=12654 · Nürnberg, der erste Test: „Sind es die Nudeln oder das Maggi?“ – „Ja, beides. Aber ich schmecke nur eine … überwürzte defekte Suppe.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=12871 · Nürnberg, die Pommes sind dran: „Ich mach das nur wegen dem Chat.“ … „Wie böse der dich von da hinten anguckt, weil du da Maggi drauf machst.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=12949 · Nürnberg, der Plan dahinter: „Aber wenn ich mit dieser Nummer durch bin, dann … ist es vorbei mit diesem Scheiß.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=13071 · Nürnberg, aus dem Chat: „Maggi soll in die Haare.“ – „Also schon gleich disqualifiziert aufgrund von unlauterem Wettbewerb.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=13182 · Nürnberg, jetzt ein russischer Schokoriegel: „Das ist halt nicht so verschwenderisch, weil das alles, was tropft, landet in meiner Nudelbox. Willkommen bei Glasieren24.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=13240 · Nürnberg, das Urteil: „zwischendurch hat man … so ein bisschen das Gefühl, okay, da ist noch Normalität, da ist noch Menschheit. Aber dann überwiegt natürlich das Maggi.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=13560 · Nürnberg: „beim nächsten Mal kommt nie wieder Maggi.“ … „Genau das wollte ich erreichen.“ … „Ich weiß doch, wie ich meine Schäfchen lenke.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=10833 · Ingolstadt, sechs Wochen nach Nürnberg schreibt das Publikum live am Wiki-Artikel mit: „jetzt hat jemand ganz oft Maggi geschrieben unter Trivia“
+- 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=191 · Norderstedt, beim Friseur: „Maggi auf unschuldige Nahrungsmittel zu kippen, hat in Adams Livestreams Tradition.“ Diesmal trifft es Popcorn: „die Leute sollen genug von Maggi haben.“ – „Ich weiß, bei mir hast du's schon geschafft.“
+- 2025-08-02 · https://youtu.be/iEuybtca6M8?t=367 · Wacken, siebeneinhalb Jahre nach Saarbrücken hat eine Taverne Absinth mit Maggi auf der Karte: „Das wird ja immer schlimmer.“
+- https://skylinetv.live/wiki/index.php?title=Maggi · Die Wiki-Seite kennt auch die größte Maggi-Flasche der Welt auf einem Kreisverkehr in Lüdinghausen und den Turm der Burg Kronberg, der 2011 drei Monate lang als Flasche verkleidet war
+
 ### Süßigkeiten: „Ich kann jederzeit aufhören“
 Den Satz „Ich kann jederzeit aufhören“ sagt er zuerst 2022 in Japan, da noch am Spielautomaten. Ab Silvester 2024 schwört Adam den Süßigkeiten ab und bricht den Vorsatz sofort. Seine Ausreden: Feiertag, chinesisches Neujahr, „versehentlich zwei genommen“, „dann mach ich die zweite Packung auf, dann sieht es nicht so aus, als hätte ich eine komplett leer gefressen“.
 - 2017-11-09 · https://youtu.be/BV_iYYq7ErE?t=475 · im Kiosk: „nicht dass ihr jetzt sagt, irgendwie ich kaufe zu viel ein oder so. Ich brauche wirklich noch für die Rückfahrt“
@@ -916,6 +1051,46 @@ Hanau 2025: „Fünf goldene Regeln“, deren wichtigste lautet, nicht „Karnev
 Adams Konter auf Kunstphilosophie, zweimal verwendet.
 - 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=147 · Hero Fest, vor düsteren Bildern: „in der Düsternis ist Licht“ … „Wo Licht ist, ist auch ein Energiekonzern.“ – „Was?“
 - 2025-10-03/04 · https://youtu.be/nNeWuKJLz-4?t=10 · auf „In der Düsternis ist Licht“
+
+### „Toiletten-TV“
+Der Chat kommt überall hin mit, nur an einer Tür muss er warten. Adam macht daraus eine Programmansage, stellt die Kamera auch mal auf den Würstchen ab und lässt den Chat bei seinen Gästen. Später gehört die Frage nach der „Toilettensituation“ zu seinem festen Vorrat, und 2026 kommt die Geschäftsidee mit den Fenstern dazu.
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=12512 · Dortmund, in der Kneipe, über einen anderen Gast: „Ich dachte, der steckt da Geld rein. Der geht nur auf Toilette.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=14157 · Dortmund, Adams Mikrofon ist noch an, Julian hört mit: „So, Adam wäscht sich jetzt, oder trocknet sich jetzt die Hände ab. Das hört man.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=9045 · Hamburg, Führung durchs Studio: „Wir können ja mal die sauberen Toiletten zeigen. Die sind wirklich sehr sauber. Ich gucke erst mal, ob sie wirklich sauber sind diesmal.“
+- 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=5322 · Darmstadt, vor dem WC sitzt jemand und sagt, es sei zu: „Sie sehen aber gar nicht so aus wie eine Klofrau, sonst hätte ich Sie schon vorher informiert.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=14258 · Buxtehude, die Herrentoilette ist gesperrt: „Ich musste auf die Damentoilette und habe eine Dame getroffen.“ … „Also guckte sie mich an und ich guckte sie an und sie guckte mich an und ich dachte mir, oh scheiße.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=8264 · Hannover, Bimbam erfindet „Toiletten-Tennis“: „Rechts steht: Schau links, linke Seite steht: Schau rechts.“ – „Ah, das ist gewieft.“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=4261 · Landshut, es wird dringend: „denk nicht an Wasserfall, denk nicht an Brunnen“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=4346 · Landshut: „jetzt ist der Zeitpunkt, der heute Abend am spannendsten ist, denn ich geh gerade auf Toilette.“ – „Toiletten-TV“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=2435 · Soltau, der Heide Park macht zu: „Ja, und kann man sich da nicht jetzt einfach in der Toilette einschließen?“ … „Hallo? Wir schließen jetzt in 20 Sekunden die Toilette.“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=7800 · Soltau, eine Entschuldigung: „ich war noch kurz auf Toilette, aber ich habe den Gürtel nicht aufbekommen“ … „Ich habe ihn immer noch nicht richtig zu.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=11109 · Braunschweig: „Aber die wichtigste Sache, wisst ihr, wo die Toiletten sind?“ – „Nee. Also, ich bin hier eigentlich jede Woche.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=6268 · Wilhelmshaven, auf dem Weg hinaus: „Soll ich dir den Chat dalassen?“ … „du wolltest dich doch beeilen, oder?“ – „Ja, ja, ja, tschüss.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=8927 · Graz: „Ich weiß jetzt nicht, ob ich den Stream mit auf Toilette nehmen soll“ … „Ich stell das kurz auf die Würstchen.“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9161 · Graz, zurück von der Toilette: „Aber Leute, das sind wirklich Katakomben hier.“ … „Hast du Unfug gemacht?“ – „Ja, ja, ich hab deine Kamera zweimal auf den Boden fallen lassen.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=14907 · Gifhorn, in der Abmoderation: „Ich möchte mich ausführlich bedanken, dass ihr mir die Stange gehalten habt, als ich vorhin pinkeln war.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=1133 · Augsburg: „es wird kompliziert, wenn der Kameramann auch aufs Klo muss“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=1511 · Augsburg, die Quittung vom Restaurant-WC ist 50 Cent wert: „Und so mache ich mein Geld, Leute. Ich ziehe die Wertbons von den McDonald's-Toiletten ab. Von den Touristen, die hier nie wieder hinkommen.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=13210 · Augsburg: „Warum wisst ihr alle, wo die öffentliche Toilette hier ist?“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=15553 · Augsburg, Malte ist kurz weg, der Chat rät: „Adam, hau schnell ab.“ – „Ja, wäre schon ganz witzig, oder?“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=4841 · Danzig, beim Aufbau eines Toilettenspiels, das Wasserspülung und Batterien braucht: „2 Euro, das ist übrigens auch der offizielle Umrechnungskurs aller Toiletten hier in Polen.“ In Breslau hatte er am Bahnhof einmal 2 Euro statt 2 Złoty bezahlt
+- 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=549 · Torfhaus, neben einem WC für 50 Cent: „ich habe hier extra so ein Häuslein angemietet“ … „Für nur 40 Cent. Und das kommt dann alles in die Spendenkasse mit rein.“
+- 2017-12-21 · https://skylinetv.live/wiki/index.php?title=21.12.2017_Weihnachtsfeier · Weihnachtsfeier: Das Toilettenspiel aus Danzig kommt endlich zum Einsatz, dort war es am fehlenden Schraubendreher gescheitert
+- 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=669 · Marburg, ein Schild zählt auf, was die Camera obscura alles nicht ist: „eine Grillhütte, eine Sauna, eine Wetterstation, eine Schutzhütte, keine Schule, keine Toilette“
+- 2019-02-14 · https://youtu.be/qfwLwNfQiis?t=69 · Vilnius, die Tür geht nur mit dem Code vom Kassenzettel auf: „jetzt müssen wir süßsaure Soße kaufen, damit ich diesen scheiß Receipt bekomme“. Am Ende führt ihn ein Mitarbeiter hin, ganz ohne Code
+- 2021-12-30 · https://youtu.be/AeJpgWJwzJk?t=183 · Seattle, die Probleme amerikanischer Badezimmer. Nummer drei fiel ihm schon am Flughafen seiner ersten USA-Reise auf: „da dachte ich, die Toilette ist irgendwie verstopft, weil das Wasser immer so hoch steht“
+- 2022-04-15 · https://youtu.be/3-VHUGBulVs?t=715 · Romanshorn, ohne Ticket auf der Bodenseefähre: „Hier ist eine Toilette. Das ist ganz praktisch.“ … „Das ist mein illegalster Klobesuch seit 1999.“
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=442 · Madeira: „Oh, hier sind öffentliche Toiletten.“ … „Ich glaube, vorsichtshalber.“ – „Dann mach das.“ – „Einfach wegen des Kicks.“
+- 2022-12-18 · https://youtu.be/j-thOAKXj7Y?t=286 · Hannover, Dreamhack: „wirklich sehr, sehr weirde Toiletten hier auf der Dreamhack. Bei dem einen fehlt das Licht, bei dem anderen kommt ein Spatz raus.“
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=1089 · Leipzig, auf der Messe: „stell dir vor, du machst hier bei der Tombola mit und gewinnst ein spülrandloses WC.“ … „Und dann musst du das Ding mitnehmen. Stell dir vor, du bist mit der Bahn hier, also wie ich.“
+- 2023-06-04 · https://youtu.be/oRo9NaOM4OU?t=397 · Nürburgring, ein erstes Plakat für ein eigenes Festival ist fertig: „bald in deiner Nähe, irgendwo in Deutschland, geringer Eintritt, viele saubere Toiletten“
+- 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=213 · Vancouver: „ich habe natürlich mal wieder das typisch amerikanische Dünnrohrklo verstopft“ … „ich will so zehn kanadische Dollar direkt neben dem Klo platzieren und dann so ein kleines Schild“
+- 2023-08-25 · https://clips.twitch.tv/SuccessfulObservantRadicchioFunRun-pvLUqvDI-tARrhae · Köln, in einem Bus: „Können wir anhalten? Ich muss pinkeln. Spaß!“ … „das war nur so für die Kamera“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2056 · Florida, im nachgebauten Marokko eines Freizeitparks: „War das Klo authentisch? Mitnichten. Es war wieder typisch amerikanische Kloschüssel. Zur Hälfte mit Wasser gefüllt, keiner weiß warum.“
+- 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=640 · Fulda, Rosenmontag: „Ich bin ein rasender Reporter. Wie ist die Toilettensituation hier in Fulda?“ … „Oh, dann kann ich wirklich einen halben Schluck mehr trinken.“
+- 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=851 · Fulda: „Sind die Toiletten in Fulda zur Karnevalszeit eine Dschungelprüfung?“ – „Ja, ich glaube schon. Kann man schon so sagen.“
+- 2025-03-02 · https://skylinetv.live/wiki/index.php?title=02.03.2025_Karneval_mit_Blick_hinter_die_Kulissen · In den Taschen steckt noch Konfetti vom Umzug in Hanau, und die frisch geputzte Toilette eines Einkaufszentrums bekommt versehentlich etwas davon ab
+- https://skylinetv.live/wiki/index.php?title=Raab-Story · Die Raab-Story: In einer Werbepause von „Schlag den Raab“ muss Adam aufs Klo, und in den Katakomben läuft ihm Stefan Raab über den Weg. Weil es so dringend ist, verzichtet Raab darauf, ihn auf seine Full-HD-Livestreams anzusprechen
 
 ### Toiletten mit Fenstern
 Adams wiederholte Geschäftsidee auf der FIBO 2026.
@@ -1094,12 +1269,59 @@ In Augsburg tragen Adam und sein Guide Malte am 2. November 2017 einen Absperrpo
 - 2018-04-26 · https://youtu.be/3Bz2WAeyeXI?t=903 · Greifswald: „Lass uns wieder Poller klauen.“ Am dicken Stahlpoller vor der Wiecker Klappbrücke packen Adam und Malte auf drei gemeinsam an, den Rest soll die Nachbearbeitung erledigen.
 - 2018-05-24 · https://youtu.be/dETFBlka8cc?t=1113 · Bocholt: Eine Schranke, neben der schon ein Poller steht. „Also was schrankt dieses Ding?“
 
+### „Weil es jeden Donnerstag regnet“: Adams Wetterpech
+In den ersten Jahren gehört der Regen fast so fest zum Donnerstagsstream wie die Begrüßung. Adam macht Wetterberichte daraus, entschuldigt sich beim Publikum, beruft sich auf die Vorhersage und fragt immer wieder, warum er so ein Pech mit dem Wetter hat. Der Chat hat dafür wenig Verständnis. Was bei Regen aus seinen Schirmen wird, steht im Abschnitt „Scheiße, Schirm kaputt“.
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=4822 · Augsburg, das Team sitzt noch im veganen Café, ein Tipp aus dem Chat: „leiht euch einen veganen Schirm und dann raus“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=9315 · Augsburg: „Da liegt ein Regenschirm im Eingang.“ … „Schade, dass es hinter der Tür ist und nicht vor der Tür.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=9990 · Augsburg: „jetzt habe ich das Gefühl, es regnet zwei Millimeter Wasser weniger als sonst“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=6681 · Bonn, bevor er auf den Papphaufen klettert: „Je mehr es regnet, desto stabiler wird doch die Pappe, oder? Oder war das andersrum?“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7819 · Buxtehude, im Gespräch mit Passanten: „das ist leider jeden Donnerstag“ … „Was ist denn Donnerstag?“ – „Das Wetter.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=11225 · Buxtehude: „Ich finde, vom Timing sind wir, was Regen angeht, heute perfekt. Jetzt fängt es nämlich an zu schiffen.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=1204 · Hannover, am Anfang noch voller Lob: „Aber Hannover stellt sich nicht so an wie Schleswig-Holstein oder Hamburg“, wo es bei etwas Hitze gleich ein Gewitter gibt
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=4800 · Hannover, geplant war die Kieler Woche: „jetzt gerade bin ich ersatzweise in Hannover mit Ersatz-Kameramann und Ersatz-Regen“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=10255 · Hannover, anderthalb Stunden danach: „Ach du Scheiße! … Leute, das eskaliert draußen gerade richtig.“
+- 2017-06-22 · https://youtu.be/vJo3dHL70u8?t=227 · Hannover, der Versuch, hinauszugehen: „Also wir sind jetzt gerade 5 Meter rausgegangen. Noch nicht mal. Und wir sind klitschnass.“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=4081 · Soltau: „Was für eine Scheiße, oder? Ich ziehe das an wie die Mücken, dieses Wetter.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=26 · Lüneburg „zeigt sich heute wieder von der schönsten Seite“, also muss Thomas den Schirm halten
+- 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=375 · Bamberg, eine Chatfrage zum Juristen Malte: „Wie lange der Schirmhalter schon als Anwalt arbeitet?“ – „Ich schätze mal so minus 5 Jahre.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=2796 · Wilhelmshaven: „Wenn es in Frankfurt mal blitzt, weil irgendwie fünf Tage am Stück 35 Grad waren, dann verstehe ich es. Aber jetzt blitzt es hier, nachdem es heute 19 Grad sonnig war.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=3997 · Graz: „Kachelmannwetter.com hat aber gesagt, es regnet erst ab 21 Uhr. Und ich verlasse mich drauf. Aber dieser Wind flüstert mir zu.“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=4856 · Graz: „Warum habe ich immer so viel Pech bei den Streams?“ – „Aber echt.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=5025 · Graz: „Was ist denn das für ein komischer Regen? Warum hört er zwischendurch einfach auf?“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=5406 · Graz, noch lange vor 21 Uhr: „ich entschuldige mich für dieses schlechte Wetter. Es regnet laut Kachelmannwetter.com seit 21 Uhr in der Zukunft.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=8760 · Graz, der Satz, der alles erklärt: „wir wollten nur den Regen überbrücken. So wie jeden Donnerstag. Weil es jeden Donnerstag regnet.“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9535 · Graz: „Du hast Regen-HD.“ – „Genau.“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=11745 · Graz, aus dem Chat: „Adam muss nach Dänemark, wenn er das schon hier für Unwetter hält.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=28 · Gifhorn, gleich nach der Begrüßung: „Natürlich haben wir heute auch wieder Regen.gif.“
+- 2017-09-28 · https://youtu.be/hsQVikM5sw8?t=160 · Gifhorn, oben auf dem Wasserturm: „Warum habe ich immer so ein Pech mit dem Wetter?“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=2784 · Gifhorn, Bittersweet erklärt es ihm: „du wunderst dich, dass es regnet, wenn du am Wasserturm bist. Am Sandturm hättest du Sonne gehabt.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=2937 · Osthessen, die Bahn fährt wegen Unwetter nicht nach Norden, also sagt er einem Mitstreiter dort ab: „Und schickt er mir ein Foto zurück mit strahlend blauem Himmel und sagt, wo?“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=10641 · Osthessen, eine Beschwerde im Chat: „Finde ich echt daneben, dass Adam das mit dem Wetter nicht hinkriegt.“ – „Ja, schade, ne?“ … „ich habe versucht, noch alle Züge nach vorne zu schieben, aber es hat nicht geklappt“
+- 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=3153 · Torfhaus im Harz: „Es regnet, es ist nicht gut, aber es ist in Full HD. Aber auf der anderen Seite ist es nicht gut.“
+- 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=11786 · Torfhaus: „Warum ist immer überall alles nass? Ich verstehe das einfach nicht.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=5282 · Saarbrücken: „Soll ich den Schirm eigentlich lieber über dich oder über die Kamera halten?“ – „Aber besser über die Kamera, ich kann gerne nass werden. … Das vermittelt Authentizität.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=11303 · Saarbrücken, die alte Regel vom leeren Teller: „dann gibt es morgen schlechtes Wetter“ – „Ist das jetzt auch schon schlechtes Wetter?“ … „Morgen muss ich nirgendwo hin.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15977 · Saarbrücken, zum Abschied: „Aber wir haben euch den Beweis gebracht, es hat sehr, sehr geregnet.“
+- 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=8223 · Düsseldorf, warum er keinen Schirm nimmt: „ich will halt lieber rumheulen, dass es regnet“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=6 · Bielefeld, zur Begrüßung: „Jeden Donnerstag von 18 bis 22 Uhr live. Wirklich jeden Donnerstag, auch hier im Winter, auch im Regen.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=1754 · Potsdam, Dank für eine Spende: „Das finanziert diesen Regen hier in Potsdam, den wir extra eingekauft haben, damit das Ganze noch schöner ist.“
+- 2018-04-26 · https://youtu.be/3Bz2WAeyeXI?t=329 · Greifswald: „Dieser Wolkenmix, den wir hier auch sehen, genau das ist der Grund für das heutige wechselhafte Wetter.“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=1664 · Wolfsburg, aus dem Chat: „Laut Google bekommst du keinen Regen.“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=2390 · Wolfsburg, zwölf Minuten danach: „Was war das für ein komischer Regen? Ich meine, sind wir hier auf Hawaii oder so, dass es einmal so richtig heftig regnet, während die Sonne scheint, und dann nicht mehr?“
+- 2018-08-09 · https://youtu.be/QoFLi-yrFFI?t=283 · Hamburg, ein Gewitter, und draußen wird es laut: „die schreien wegen des Wetters, hier ist keine Party“
+- 2019-05-09 · https://skylinetv.live/wiki/index.php?title=09.05.2019_Bilbao · Bilbao: Die Fahrradtour wird wegen Regen abgesagt, am Ende ist auch das Equipment nass
+- 2020-01-09 · https://skylinetv.live/wiki/index.php?title=09.01.2020_Frankfurt_am_Main · Frankfurt: Es regnet so stark, dass die Kamera kaputtgeht
+- 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=230 · Weeze, ein Pilot am Flughafen: „ich glaube, wir müssen heute nach einer schönen Insel fliegen oder so. Mit diesem Regen, das geht eigentlich nicht.“
+- 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=574 · New York, am Times Square läuft gerade sein eigener Clip: „Für einen Moment habe ich nicht nur alle meine Sorgen vergessen, sondern auch das Wetter, was übrigens jetzt hier gerade auch heute meine größte Sorge ist.“
+- 2024-07-15 · https://youtu.be/okAdoKcjzRI?t=185 · USA, Stormchasing mit dem Mietwagen, in der Waschanlage: „Hä, wieso regnet es rein? Sind die Fenster dicht?“
+- 2024-07-26 · https://youtu.be/JPueL2uHDsg?t=699 · Paris, Eröffnung der Olympischen Spiele: „Ich kann mir auch als Kameramann Yakuno nichts Besseres vorstellen, als bei gutem Regen die Kamera noch mal schön nach oben zu halten.“
+
 ### „Scheiße, Schirm kaputt“ und „Bucht Georg!“
 Regen und Adams Schirme vertragen sich nicht. In Augsburg wird im Mai 2017 noch die „Regenschirmdichte“ gemessen, am 14. September 2017 in Graz stülpt der Wind dann den einzigen Schirm um. Guide Georg biegt ihn den ganzen Abend wieder gerade und bekommt dafür einen Werbespruch, der bleibt: „Wenn auch ihr einen kaputten Regenschirm habt: bucht Georg.“ Danach versucht es Adam mit einem freihändigen Ringschirm, der nicht an den Arm passt.
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=15 · Augsburg, Wetterbericht zum Einstieg: „Ungefähr 100 von 100 Leuten haben einen Schirm, wenn sie überhaupt noch draußen sind.“
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=4792 · Augsburg, Wettercheck: „Fällt es euch auch immer so schwer, festzustellen, ob es draußen regnet? … Aber in Augsburg ist es kein Problem. Da kann man überall hingucken und es regnet überall.“
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=5660 · Augsburg, Blick nach draußen: „So, kurzer Check. Wer hat den größten Regenschirm?“
-- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=9990 · Augsburg: „Ich finde, Regenschirme sind ein guter Bestandteil unseres Lebens.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=10103 · Augsburg: „Ich finde, Regenschirme sind ein guter Bestandteil unseres Lebens.“
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=15080 · Buxtehude: Adam hat drei Schirme gekauft und schenkt Vivi Joy einen davon. „Das ist die beste Gage, die ich hatte.“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=10255 · Hannover, Unwetter mit einem einzigen Schirm: Der Chat löst das wie das Ziegenrätsel am Fluss, immer zwei gehen hinüber und einer kommt mit dem Schirm zurück
 - 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=5082 · Graz: „Scheiße, Schirm kaputt.“
@@ -1162,6 +1384,45 @@ In Buxtehude erfindet Adam am 15. Juni 2017 mit Guide Vivi Joy eine Sportart: Ma
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=7457 · Malente: „normalerweise über Fleth. Deswegen heißt es Fletball.“ Gespielt wird bis 21.
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9210 · Malente: Den ersten Satz gewinnt Adam mit 21 zu 13
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=18328 · Hamburg: Der Chat fordert eine Runde, aber der „Fletball-geeichte Ball“ ist nicht dabei
+
+### „Taxi, Taxi!“
+Fast jede Taxifahrt wird zur eigenen Nummer: Die Fahrer wollen nicht ins Bild oder bekommen Durchsagen aus der Box, und am Ende braucht Adam eine Quittung für das Finanzamt Frankfurt. Wer ihn im eigenen Auto mitnimmt, heißt trotzdem Taxifahrer. Später dreht er den Spieß um und sucht mit dem Tesla selbst nach Fahrgästen.
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1112 · Folge 1, über New York: „es sind viele Taxen da, aber man kriegt irgendwie nie ein freies Taxi“ … „Das ist wie auf einer schlechten Party. Es sind viele da, aber alle sind vergeben.“
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1127 · Folge 1, seine erste Fahrt war „eigentlich eine Sightseeing-Tour“: „Ich habe innerhalb von zweieinhalb Stunden alles gesehen, nur mein eigentliches Ziel nicht.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=4002 · Dortmund, Julian erklärt den Nahverkehr: „es gibt jetzt einen neuen Taxibetrieb“, der „fährt schon mit anderthalb Wagen und aber nur unter der Woche von 8 Uhr bis 18 Uhr“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=9904 · Dortmund, die Taxifahrer wollen keine Kamera: „Du bist viel zu ehrlich, Adam.“ … „Erzähl denen einfach, die Kamera bleibt aus. Die hat nur Licht an.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9953 · Saarbrücken: „Oh, ein Taxi. Wer hat Taxi bestellt für mich? Hallo.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=7145 · Hamburg, der Fahrer: „Warum filmt ihr das jetzt?“ – „Wir sind Influencer.“ … „wie viel sind das? 86 Leute.“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=9469 · Berlin, Bimbam zur Parkplatznot: „macht euch ein Taxi-Schild aufs Dach, dann dürft ihr in zweite Reihe halten“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=3315 · Weingarten, warum der Chat lieber kein Taxi rufen soll: „Dann rufen fünf Leute gleichzeitig an und dann gibt es hier eine Taxi-Polonaise.“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=3357 · Weingarten, CF bestellt aus der Regie: „Ja, ruf Taxi Mac an. Taxi Mac ist der Boss, das weiß ich jetzt schon.“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=3581 · Weingarten, Taxi Mac kommt und fährt vorbei: „Wieso fährt er denn weg? Mac? Mac? Mac?“ Als er umdreht: „Servicewüste Taxi.“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=3632 · Soltau, am Steuer sitzt als Überraschungsgast CF und verstellt die Stimme: „Bitte Taxifahrer nicht filmen, bitte.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=10193 · Stuttgart, mit Farbbeuteln im Gepäck: „Ob mich da noch ein Taxi mitnimmt? Man weiß es nicht. Ich bestelle es einfach. Was sollen die da machen? Es gibt doch eine Beförderungspflicht, oder?“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=14135 · Wilhelmshaven, ob der Fahrer eine Quittung ausstellen kann? Das sei „sogar mit das Einfachste, sogar noch einfacher als fahren“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=14190 · Wilhelmshaven, kurz darauf: „So kann man doch den Stream enden lassen, oder? Mit seiner Taxi-Quittung in der Hand.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=15343 · Graz, Georg fährt alle im eigenen Auto: „Hier möchte jemand dem Taxifahrer auf Twitch folgen. Hast du einen Twitch-Kanal, Taxifahrer?“ – „Leider nicht.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=15600 · Graz: „Wie alt ist der Taxifahrer“ … „Älter als 18 und bei meinen Eltern.“ … „er heißt trotzdem Taxifahrer“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=5231 · Köln, die Bitte um eine Quittung kontert der Fahrer: „Wir haben auch noch Filmen. 5 Euro Filmen und 10 Euro“ Fahrkosten
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=12782 · Köln, das Handy mit der Leitung zur Regie ist weg: „Ich hab das Sprachstudio im Taxi liegen lassen.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=13752 · Köln, vier Taxifahrten werden es an diesem Abend: „Chat, das ist der reinste Taxi-Stream.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=14494 · Köln, das Taxi hält am Dom statt am Hotel: „Hol den Mann zurück. Was haben wir ihm gesagt?“ – „Hauptbahnhof.“ – „Haben wir Hauptbahnhof gesagt?“ – „Ja.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5186 · Malente, ein Taxi für 1,3 Kilometer? „Google Maps sagt, das wären sonst 23 Minuten zu Fuß.“ … „Das Taxi braucht auch länger als 23 Minuten.“
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=7301 · London, die Quittung hat er dem Fahrer geschenkt: „Finanzamt Frankfurt 4, ich habe mal eine Frage.“ Ob es nicht reiche, den Bezahlvorgang auf Video festzuhalten
+- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1323 · Ingolstadt, für die leeren Batterien ist jeder gefragt: „Lieber Taxifahrer, haben Sie zufällig zwei AAA-Batterien, die Sie uns leihen könnten?“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=12794 · Ingolstadt, der Plan hat sich geändert, aber das Taxi ist bestellt: „Wenn das Taxi kommt, dann will es uns doch irgendwo hinfahren.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=13665 · Ingolstadt, beim Bezahlen, knapp acht Wochen nach dem Stream aus Südafrika: „ich habe hier schon mal 100 südafrikanischer Rand“
+- 2018-05-24 · https://youtu.be/dETFBlka8cc?t=906 · Bocholt, eine Durchsage aus der Box: „Taxifahrer, bitte ziehen Sie den netten Herrn Wolke nicht ab, machen Sie bitte heute einen Rabatt.“ Der Fahrer: „ich bin nur angestellt“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12265 · Koblenz: „Lass uns mal in Taxi setzen und sagen, folgen Sie dem blauen Wagen. Wir warten einfach, bis ein blauer Wagen vorbeikommt.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=437 · Prien am Chiemsee, am Telefon: „Ich hätte gerne ein Taxi zur Fraueninsel.“ – „Zur Fraueninsel ist schwierig. Ich habe kein Boot.“ – „Ach so, nee, ich würde das Auto nehmen, was Sie da auf der Abbildung drauf haben.“
+- 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=477 · Ahlen, zweiter Anruf: „Ich versuche jetzt mal den Taxi-Mann anzurufen. Das reizt mich, dass er mich vorhin nicht gehört hat.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1264 · Münster, das Taxi fährt sie nur zur Steckdose zurück, also „im Kreis“. Die Erklärung für den Fahrer: „Wir machen so ein Format, das nennt sich Zuckerwatten-TV.“
+- 2019-02-07 · https://youtu.be/arrJ95BIPWs?t=992 · Las Vegas: „Bist du frei?“ … „Warum reagiert er? Mach ich irgendwas falsch? Wir gucken uns das mal an, wie sie das macht.“ … „Und dann steigt sie einfach rein.“
+- 2019-03-07 · https://youtu.be/7Eh9VfC5Y2c?t=110 · Mailand, Adam fragt auf Englisch nach den Taxis und nennt gleich den Grund für die Eile: Er streame in Full HD
+- 2019-10-24 · https://skylinetv.live/wiki/index.php?title=24.10.2019_Frankfurt_%28Oder%29_und_Slubice_/_S%C5%82ubice · Frankfurt (Oder): Der Taxifahrer kann ihn nicht zum Flughafen fahren. Adam hatte offenbar vergessen, in welchem Frankfurt er ist
+- 2020-01-30 · https://youtu.be/OMe3tAuuczs?t=315 · Amman, so winkt man ein Taxi heran: „Winky, winky, tinky, winky. Tinky, winky von den Teletubbies.“
+- 2021-12-11 · https://skylinetv.live/wiki/index.php?title=11.12.2021_Tesla-Taxi_spielen_II · von Bingen nach Mainz, die zweite Ausgabe von „Tesla-Taxi spielen“: Diesmal fährt Adam die Leute
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=1458 · Madeira, für eine Spende soll er im Taxi rappen: „Aber der Taxifahrer versteht ja nicht, was für einen Text ich rappe.“
 
 ### Sightseeing-Busse und die „Scambus-Tour“
 Auf Reisen setzt sich Adam gern oben in den Doppeldecker, und fast immer geht etwas schief: Der Audioguide spielt nur Musik, der bezahlte Bus kommt nicht, oder er macht gerade Feierabend, wenn Adam ihn endlich eingeholt hat. 2024 heißt das in Miami „Scambus-Tour“ und gilt als „große Institution unserer Liveshows“, in New York sucht er kurz darauf freiwillig den nächsten Verkäufer.
@@ -1393,6 +1654,7 @@ Ab der Twitch-Zeit wettet der Chat mit Kanalpunkten auf Adams Erfolg, meist zu U
 ### Deine-Mutter-Konter
 Wiederkehrende „Deine Mutter“-Konter zwischen Adam, Chat und Passanten, später der Insider „Mutter beleidigen“.
 - 2016-03-30 (Upload) · https://youtu.be/-OTqxaePerY?t=53 · Beleidigungshotline 2016: „deine Mutter hat was mit Pisa zu tun“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=608 · München, Schätzfrage vor dem Oktoberfest: „Nein, erste Antwort zählt.“ – „Deine Mutter zählt.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=12992 · „Deine Mutter ist ein Quatschkopf.“ – „Das stimmt.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=19631 · „Russisch? Deine Mutter hatte russisch.“ Stimmt zufällig
 - 2018-01-04 · https://youtu.be/NCXEO4sbsfk?t=237 · Konter mitten im Länderkunde-Vortrag über Nauru
@@ -1418,6 +1680,24 @@ Adam überlässt dem Chat Entscheidungen: was er trinkt, welches Gewicht, welche
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=628 · TwitchCon Rotterdam, der Chat wählt für ihn die Cap mit der 42: „kann das sein dass wir uns ein bisschen auseinander entwickelt haben“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=954 · Chat stimmt den Text eines Kennzeichenschilds ab
 - 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=41 · Chat erhöht das Trainingsgewicht: „Ihr lässt euch nicht lumpen.“ … „Aber wir gucken mal, was 40 mit mir macht.“
+
+### „Adam, hier ist Mama“
+Seit Zuschauer 2018 Durchsagen über die Box schicken können, melden sie sich gern als Mutter: als Adams Mutter, als die des Guides oder als die eines anderen Zuschauers. Es geht um Wäsche, ums Essen und darum, sofort nach Hause zu kommen. Adam antwortet wie ein braver Sohn.
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=14657 · Magdeburg, eine frisch aufgeräumte Durchsage: Etwas sei „gereinigt und wieder in dein Zimmer gestellt“. – „Danke schön. Danke, Mama, danke.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=16615 · Magdeburg, sie gilt einem anderen Zuschauer: „Hier spricht die Mutter von Couch-Client. Komm sofort nach Hause oder deine Kaninchen landen im Backofen.“ – „Welche Kaninchen?“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=3663 · Gifhorn, eine Woche später: „Deine Mama wollte nur kurz sagen, dass du deine Unterwäsche nächstes Mal selber waschen sollst.“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9726 · Gifhorn, auch „Großmama“ schreibt, Adam soll 100 Meter rückwärts laufen, „damit ich mich wieder wohlfühle. Ich suche gerade meine Brille. Hast du sie gesehen?“ – „Nein.“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1155 · Lübeck: „Adam, hier ist Mama. Das Essen ist fertig.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=6221 · Koblenz, das Geheimnis der Stimme: „das ist auch eine richtig polnische Stimme, der ich aber halt antrainiert habe, dass sie die Sachen deutsch“ ausspricht
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12978 · Koblenz, diesmal trifft es den Guide: „Patrick, hier ist deine Mutter. Komm sofort nach Hause. Es ist spät.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13036 · Koblenz, der nächste Vorwand ist ein Wasserschaden: „die ganzen Festplatten schwimmen durch die Wohnung“. Adam überlegt ernsthaft, was darauf war: über 60 Folgen, „verteilt auf fünf verschiedene Festplatten“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=6953 · Malta: „Komm sofort nach Hause.“ – „Äh, lass uns am Esstisch darüber reden. Ich wusste das nicht.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=7189 · Malta, die Mutter eines Zuschauers stellt richtig: „Er hat gelogen, sein Lieblingstier ist“ Pummel-Hummel, „nun muss ich die ganze Zeit Pummel-Hummel trösten“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=594 · Wolfsburg, die Autostadt: „Hast du dich vorher über die“ Stickoxidwerte „in Wolfsburg informiert?“ – „Oh, stimmt!“ – „Komm lieber nach Hause!“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=443 · Stade: „Adam, hier ist Mama.“ Sie zweifelt, ob „diese Frau ein guter Umgang für dich ist“. – „Ja, eigentlich schon.“
+- 2018-10-11 · https://youtu.be/IiaUppeq5as?t=55 · Essen, Glückwünsche für einen Zuschauer: „Hier ist Adams Mama. Alles Gute zum Geburtstag.“
+- 2019-01-31 · https://youtu.be/ah46fxqavtk?t=80 · Genf, mitten auf der Flucht vor der Security: „Hier ist Mama.“ – „Hallo Mama.“ … „Ist auch gerade ein echt schlechter Zeitpunkt.“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1389 · Berlin, fünf Jahre später: „hier ist deine Mama, ich habe dir keine Erlaubnis gegeben, dich tätowieren zu lassen, bitte höre sofort damit auf“
 
 ### „Hallo Mama“ ins Internet
 Gruß an die Mutter oder Verwandte in die Kamera, auch von Passanten.

@@ -644,6 +644,44 @@ Ab 2018 kauft Adam in jeder Stadt einen Magneten und prägt Münzen in der Münz
 - 2019-02-14 · https://youtu.be/9Wi3KmwuPUA?t=139 · Magnete in Vilnius und Riga
 - 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=119 · Souvenir-Challenge (2023)
 
+### Wettessen: nach Gewicht, nach Schärfe, nach Wette
+Dreimal tritt Adam zum Wettessen an: am 18. Juni 2017 in Hamburg gegen CF, am 4. Januar 2018 in Saarbrücken gegen Smash und Sissi und am 9. Februar 2018 noch einmal gegen CF. In den beiden ersten Runden wird der volle Teller gewogen und danach der Rest, der Chat rechnet mit und passt auf, dass nichts unter den Tisch fällt. Dazu kommen vier Big Macs für eine Wette und ein Schärfe-Wettessen in Magdeburg, bei dem Adam bis 600.000 Scoville mithält.
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=3427 · Dresden, vor der schärfsten Currywurst der Stadt: „Ich sehe immer, wenn ich mit irgendwie Freunden essen bin und … wir haben was leicht Scharfes, dann bin ich der Einzige, der dann weint.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=13106 · Buxtehude, die Ankündigung: „Setzt euch einen Kalendereintrag, 12.30 Uhr am Sonntag“ … „wer schafft die meisten kleinen Sushi-Teller?“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=86 · Hamburg, drei Tage später: „Eigentlich wollten wir Sushi essen und die Anzahl der Teller, die wir bereits geschafft haben, übertrumpfen. Das hat aber nicht geklappt, weil uns irgendwann aufgefallen ist, dass sie ja gar nicht offen haben.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=312 · Hamburg, die neue Regel: „wir nehmen den Teller, machen ihn voll, essen ihn so weit runter, wie wir es schaffen, nehmen dann wieder das Gewicht und die Differenz zählt dann“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=843 · Hamburg, der erste Teller: „Ich habe ein bisschen Sushi, ein paar Weintrauben und vier Pommes. Die Mischung macht es, würde ich sagen.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=1361 · Hamburg, jeder setzt auf den anderen: „Ich glaube, CF gewinnt. Die Leute wissen zwar, dass du langsam isst, aber die wissen gar nicht, wie viel der isst.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=1495 · Hamburg, eine Taktik wird verraten: „ich versuche natürlich auch, so wenig Flüssigkeit wie“ möglich „aufzunehmen“. – „Vielen Dank für diesen Trick.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=1768 · Hamburg: „Was sollen die Weintrauben? Möchtest du mir was sagen?“ – „Ähm, ne. Ich hatte gerade Lust darauf.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=2126 · Hamburg, der Chat ist Linienrichter: „Da ist ein Maiskolben nach links vom Teller geflogen.“ – „Oh ne, das ist ein Betrugsvorsatz.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=5825 · Hamburg: „Dann haben wir 1066.“ … „Kleiner Funfact, ich ändere das jetzt schon zu Kilogramm.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=6109 · Hamburg, ein großer Teller wiegt weniger als gedacht: „Das sind nämlich gerade mal 780.“ … „Ich dachte echt, dieser Wackelpudding haut es raus.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=7614 · Hamburg: „Oh, ich hab versehentlich einen Schluck Wasser genommen, ich Idiot.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=8024 · Hamburg: „Wie lange esst ihr noch?“ – „Ja, ja, noch zwei Stunden. CF nicht mehr lange, ich sehr lange.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=13755 · Hamburg, nach fast vier Stunden: „Ich bin jetzt erst mal für die nächsten Tage ausgesorgt.“ … „Bauch-Sparvertrag“
+- 2017-08-10 · https://youtu.be/1Nlgg8Q7lFk?t=1131 · nach dem Stream aus Gelbensande geht es im Bonusstream zurück nach Rostock, und Adam „verspeist nach einer Wette mit dem Chat fast vier Big Macs“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=10370 · Gifhorn, ein Vorschlag auf der Gebotsliste gefällt Adam: „CF wird mich zwar hassen, aber Sushi-Teller-Wettessen finde ich sehr interessant.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=7615 · Augsburg, der Chat fragt nach einem Pizza-Wettessen: „Das wäre eine gute Idee. Fordere jemanden, der dafür bekannt ist, dass er im Stream langsam isst, zum Wettessen heraus.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=6042 · Saarbrücken, wer rechnet mit? „Dann würde ich in der Aufzeichnung auch so eine schöne Grafik machen. Ach, guck mal, da ist die Grafik schon.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=6816 · Saarbrücken, Startschuss am Buffet: „Das sind die guten Vorsätze fürs neue Jahr. Weniger essen.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=11278 · Saarbrücken: „ich tue jetzt alles dafür, erstens aufzuholen und zweitens für die nächsten zwei Tage mir einen Vorrat anzuhäufen“ … „Das zählt aber nicht, wenn du dir die Sachen heimlich in den Rucksack schaufelst.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=12007 · Saarbrücken, Streit um einen Rest: „Also, lieber Chat, das sind zwei Löffel.“ – „Aber das ist doch kein Eis mehr.“ – „Aber Eiscreme-Saft.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=12421 · Saarbrücken, Smash lässt sich Zeit: „Ich spekuliere auf das Streamende. Nein, ich warte nur, ich will dir ein wenig eine Chance geben.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=13456 · Saarbrücken, Mundraub auf der Waage: „Hey, was ist denn hier für illegale“ … „Zieh 2 Gramm ab, noch 1060.“
+- 2018-01-04 · https://youtu.be/NCXEO4sbsfk?t=743 · Saarbrücken, das Buffet ist zu, also bedient sich Smash bei Adam: „Nein, das gilt nicht. Er kann nicht einfach mein Essen klauen.“ … „Ich bin der Gewinner der Herzen aufgrund von Diebstahl.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15137 · Saarbrücken, Adam hat angeblich seine „Rechtsanwaltskanzlei“ gefragt: „Das, was auf meinem Teller war, wurde gegessen. Von wem, hat keiner gesagt.“ … „Und damit habe ich gewonnen.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15340 · Saarbrücken, danach: „irgendwie habe ich jetzt einen zweiten Bauch oberhalb des Bauchs. Oh, ein Doppelbauch.“
+- 2018-01-04 · https://skylinetv.live/wiki/index.php?title=04.01.2018_Saarbr%C3%BCcken_%28Neujahrsempfang%29 · Saarbrücken, der Endstand laut Wiki: Smash 1.711 Gramm, Adam 1.607, Sissi 726. Smash lag nur vorn, weil er von Adams letztem Teller aß
+- 2018-02-09 · https://skylinetv.live/wiki/index.php?title=09.02.2018_Sushi-Wettessen · Hamburg: Im zweiten Duell mit CF gibt es wirklich Sushi, als Bonusstream von einer Stunde und 16 Minuten
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=11831 · Magdeburg, Currywurst nach Schärfe: „Erster Punkt geht eindeutig an mich.“ – „Es geht nicht um die Schnelligkeit, es geht einfach nur, wer mehr durchhält.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=12075 · Magdeburg, mitten im Wettkampf: „Was passiert eigentlich mit dem Gewinner von dem hier?“ – „Ja, wir haben uns überhaupt nichts“ … „Ich hatte nur die Idee.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=12940 · Magdeburg, einer ist ausgestiegen: „Naja, der letzte Platz ist ja schon weg. Ab jetzt geht es um die Ehre.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=13369 · Magdeburg: „Ich hätte gerne kalte Wurst bei der nächsten Soße.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=14471 · Magdeburg, Adam steigt nach 600.000 Scoville aus, Bimbam tröstet: „Dann bist du auf jeden Fall der Gewinner der Herzen“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=14728 · Magdeburg, aus Frust will er die letzte Wurst dann doch: „Aber du hast gerade die Milch alle gemacht, ja?“ – „Ja. Nee, dann nicht.“
+- 2018-05-03 · https://skylinetv.live/wiki/index.php?title=03.05.2018_Magdeburg · Magdeburg, das Ergebnis: Tim isst die Currywurst mit einer Million Scoville und gewinnt vor Adam
+
 ### Tippspiele: Taxipreis, Pizza-Essen, Einkaufssumme
 Der Chat schätzt Taxipreise, Einkaufssummen oder wie lange jemand für seine Pizza braucht. 2018 gibt es als Preis „Tombola-Ramsch“.
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=3768 · Taxipreis schätzen
