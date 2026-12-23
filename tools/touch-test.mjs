@@ -3,11 +3,13 @@
 // aufsteigen. Reines Node, ohne Browser.
 //
 //   node tools/touch-test.mjs [--verbose]
+import { readFileSync } from 'node:fs';
 import { installHud, Knoten, all } from './lib/fakedom.mjs';
 import { Input } from '../src/input.js';
 import { Player } from '../src/game/player.js';
 import { TouchControls, TOUCH_BUTTONS } from '../src/ui/touch.js';
 
+const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8');
 const VERBOSE = process.argv.includes('--verbose');
 let checks = 0;
 let fails = 0;
@@ -152,6 +154,32 @@ for (const art of ['pointerup', 'pointercancel', 'lostpointercapture', 'reset', 
     check(art + (schonGelenkt ? ' nach einem Schritt' : ' vor dem nächsten Schritt') + ': Spurwechsel nur bei echtem Tipp',
       p.laneChanging === (art === 'pointerup') && !p.ctrl.held);
   }
+}
+
+// --- 4. Szenen, in denen der Wagen steht (R64-A15) ----------------------------------------------------------------
+// In einer Szene bleiben nur die Knöpfe, die dort etwas tun. main.js nennt sie in jedem Bild: Losgelassen wird nur, wenn sie
+// beginnt oder endet, sonst käme am Kaugummiautomaten kein Finger durch.
+section('4. Szenen: Beginn und Ende lassen los, dazwischen bleibt gedrückt, was gedrückt ist');
+for (const [name, bleibt] of [['folge', ['pause', 'horn']], ['szene-automat', ['pause', 'horn', 'kaugummi']], ['szene-halt', ['pause']]]) {
+  const { input, tc } = build();
+  tc.configure({ touchMode: 'tasten' });
+  const an = () => ['folge', 'szene-automat', 'szene-halt'].filter((k) => document.body.classList.contains(k)).join();
+  tc.szene('');
+  fire(tc.gas, 'pointerdown', { pointerId: 31 });
+  tc.szene('');
+  check(`${name}: Ohne Szene bleibt „Strom“ gedrückt`, input.touch.gas && an() === '');
+  tc.szene(name);
+  check(`${name}: Mit der Szene ist „Strom“ los`, !input.touch.gas && an() === name, `${input.touch.gas}, ${an()}`);
+  fire(tc.gas, 'pointerdown', { pointerId: 32 });
+  tc.szene(name);
+  check(`${name}: Im nächsten Bild derselben Szene bleibt gedrückt, was ein Finger hält`, input.touch.gas);
+  tc.szene('szene-halt');
+  tc.szene('');
+  check(`${name}: Nach der Szene ist alles los, und am body steht nichts mehr`, !input.touch.gas && an() === '', an());
+  // style.css blendet genau die Knöpfe aus, die in der Szene nichts tun
+  const regel = css.match(new RegExp(`body\\.${name} \\.touch > :not\\(([^)]*)\\)`))?.[1].split(/,\s*/).sort().join();
+  const soll = bleibt.map((a) => '.' + TOUCH_BUTTONS.find((b) => b.action === a).cls.split(' ').at(-1)).sort().join();
+  check(`${name}: style.css lässt ${soll} stehen`, regel === soll, regel);
 }
 
 console.log(`\n${checks} Prüfungen, ${fails} Fehler`);

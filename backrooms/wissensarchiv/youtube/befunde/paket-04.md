@@ -224,7 +224,7 @@ Kurzinhalt: Gamescom 2024 Tag 2: Cosplayer, Brettspiele, Merch-Halle mit teuren 
 - [Gag] 15:34 – Fan will Adams Mütze, „Impressum ist meine Adresse“
 - [Gag] 16:05 – „sobald ich ihn sehe, schrei ich: Exel, komm her zu deiner Mutter“; Adam flirtet mit der Mutter eines Streamers („habe deine Mutter schon angeflirtet, als ich sie noch nicht kannte“)
 - [Gag] 17:40 – Maskottchen am Stand reden nicht: „10 €, wenn ihr anfangt zu reden … 20 € … 30 € spende ich“; Fahrkarte „für mich, den Kameramann und sechs Securities“
-- [Person] 18:30 – Fan „der mit dem Basketballkorb“ (von der TwitchCon), schenkte Trinkflasche
+- [Person] 18:30 – Fan „der mit dem Basketballkorb“ (von der TwitchCon) bedankt sich für die Trinkflasche, die Adam ihm dort geschenkt hat
 - [Person] 19:00 – Basti (Radfahrer, 5 Wochen Europa ab Paris, 450 km in 24 Std.) wiedergetroffen
 - [Mechanik] 19:31 – Surprise-Bag 29 €: violettes Tuch („Warenwert 30 Cent“), Leuchtbrille, blaue Tasche „aufgedruckter Preis suggeriert, dass andere 5 € zahlen“ – „lustigste Tüte der Messe“
 - [Gag] 20:44 – Adam darf keine Fotos machen, „bei der Hälfte werde ich schwach“; Schild „ich will ein Kind von dir“

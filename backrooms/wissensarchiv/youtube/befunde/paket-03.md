@@ -504,14 +504,14 @@ Kurzinhalt: TwitchCon Europe 2024 in Rotterdam: Adam trifft Streamer und Zuschau
 - [Person] 1:32–2:57 – LKW-Streamer „Druckverlust“: 3,5–4 Jahre, 9 Kameras („mehr Kameras als ich beim Tesla – dafür hast du mehr SIM-Karten, ich benutze nur fünf“), Reifen-Cam, Fahrten Neumünster–Hannover; Adam darf mal mitfahren; Shoutout an alle Nachtarbeiter („die ganzen Helden“).
 - [Fakt] 1:40 – Adam streamt aus dem Tesla mit mehreren Kameras und vielen SIM-Karten.
 - [Gag] 3:14 – Alle kopieren DJI-Mic-Ladecases; „Farming Simulator hat downgegradet, die fahren hier keine Trecker mehr rein“.
-- [Gag] 3:21 – Fastfood-Stand mit Assassin's-Creed-Kooperation, Leute stehen für Retroautomaten an; „wenn du Pilze frisst, wirst du größer“.
+- [Gag] 3:21 – Fastfood-Stand mit Assassin's-Creed-Kooperation, Leute stehen für Retroautomaten an; offenbar zu jemandem im Mario-Kostüm: „Wenn du Pilze frisst, wirst du denn größer?“ – „Weiß ich nicht.“ – „Lass es uns ausprobieren.“ (4:09)
 - [Gag] 4:58 – „Wenn ich die Kamera neige, müsst ihr euren Bildschirm nicht neigen?“.
 - [Fakt] 5:24 – Minimalistischster Stand: Preisliste ab 350 €.
-- [Gag] 6:08 – „Nenn mir ein Tier ohne zwei Haare“ – „Affe“.
-- [Gag] 6:17–7:35 – Besucher warnt Adam, dass sein Funk verifiziert werden muss – Adam (kabelgebundenes Lavalier) kontert: „bist du auch geeicht? Am Eingang musst du dich eichen lassen… verschiedene Schokoladengrößen“; Besucher hat eigene Rittersport mit Logo.
+- [Gag] 6:08 – Ein Besucher hat gewartet, offenbar um Adam ein Buchstabenrätsel zu stellen: Er soll ein Tier nennen, „was keine zwei“ A „drin hat“ (die Abschriften hören „Haars“). Adam: „Affe.“
+- [Gag] 6:17–7:35 – Besucher warnt Adam, dass sein Funk verifiziert werden muss – Adams Mikro hängt aber am Kabel. Dann bekommt er offenbar Schokolade mit dem eigenen Logo des Besuchers und dreht den Spieß um: „aber sind die auch geeicht“? Das müsse man am Eingang machen lassen, sonst „wäre halt schade wenn du eigentlich jetzt hier die normale Vollmilch essen möchtest und dann hast du auf einmal Erdbeer im Mund“.
 - [Gag] 7:46 – „Depot hat hier eine Außenfiliale“ (90 € handgemacht); „ich habe meine Kaufsucht befriedigt“.
 - [Gag] 8:04 – „morgen wird die Veranstaltung wiederholt, aber der musikalische Part wird gemutet sein“ (Twitch-VOD-Mute).
-- [Fakt] 8:12 – Eine Zuschauerin steckte Adam 5 € in die Socke, er wollte das Geld nicht, gibt es woanders aus.
+- [Fakt] 8:12 – Am Abend davor hat eine Streamerin Adam 5 € zugesteckt, offenbar in die Socke, obwohl er das Geld nicht wollte. Er gibt es woanders aus: „Nicht, dass sie denken, die haben das jetzt von meinen Füßen. Aber das riecht gar nicht.“
 - [Gag] 8:45 – Greifautomat: „Niete, Niete… Leute, wir haben Scam-Betrug aufgedeckt“; Gewinn verschenkt.
 - [Fakt] 9:37 – Adams Stream-Setup bis ca. 4000 € (5G-Modems).
 - [Mechanik] 9:54 – Chat-Abstimmung, ob Adam sich 20 Minuten für Twitch-Merch anstellt.
@@ -519,15 +519,15 @@ Kurzinhalt: TwitchCon Europe 2024 in Rotterdam: Adam trifft Streamer und Zuschau
 - [Gag] 11:09 – „privat bin ich nicht so einer, der große Tüten nach Hause schleppt“ – „oh Gott, ist das schwer“; zwei Trinkflaschen zufällig gewählt.
 - [Gag] 12:23 – Leberwurstfarbene Twitch-Cap: „die Caps sehen aus wie der Ton“; „Chat, es kommen bestimmt auch wieder bessere Streams“.
 - [Gag] 13:11 – Kissen vom Sofa versehentlich fast eingesteckt.
-- [Gag] 13:37–14:04 – Bekannte: „weißt du noch, wo wir uns fast geküsst haben – das Mädchen mit dem Weingummi?“ – „unser Kuss ist mein Offline-Screen“.
+- [Gag] 13:37–14:04 – Ein Fan stellt sich vor als der, „wo wir uns fast geküsst haben“, offenbar im Laden mit dem Weingummi: „Hast du mich vergessen?“ Adam: „Das Problem ist, Männer küsse ich immer nur aus Spaß“, da gebe es viele. – „Du meinst, ich bin einer von vielen?“ – „In dem Fall, ja.“ – „Unser Kuss ist mein Offline-Screen.“
 - [Gag] 14:04 – „kann ich dich trösten, wie meine Eltern mich damals getröstet haben – mit Materialismus“.
-- [Gag] 14:37 – „der kürzeste Feueralarm, den ich jemals erlebt habe“; Pikachu-Puzzle „ehrenlos“.
-- [Mechanik] 15:44 – Aktion „Adam ist barmherzig“ (abgekürzt „AB“): Adam gibt viel zu viel Geld im Twitch-Store aus und verschenkt alles, um es nicht mit nach Hause nehmen zu müssen.
-- [Gag] 15:59 – Profi-Tipp gegen Stream-Abbrüche: „ich streame mit Kameramännern, die seriöser aussehen als… nein Spaß“.
-- [Gag] 16:16–17:01 – Besucher mit Basketballkorb auf dem Kopf (Ball im Hotel vergessen); Adam trifft fast; Trinkflasche „aus rechtlichen Gründen: du bist zur Annahme dieses Artikels nicht verpflichtet“.
+- [Gag] 14:37 – „Also das war wirklich der kürzeste Feueralarm, den ich jemals irgendwo … erlebt habe“; Pikachu-Puzzle „ehrenlos“.
+- [Mechanik] 15:44 – Aktion „Adam ist barmherzig“ („wird immer abgekürzt A, I, B“): Adam gibt viel zu viel Geld im Twitch-Store aus und verschenkt alles, um es nicht mit nach Hause nehmen zu müssen.
+- [Gag] 15:59 – Profi-Tipp gegen Stream-Abbrüche: Jemand fragt: „Wie machst du das, dass du keine Abbrüche hast?“ Adam: „Ja, ich streame halt mit Kameramännern, die auch von der Optik her seriöser sind als... Nein, Spaß.“
+- [Gag] 16:16–17:01 – Verkleideter Besucher mit kleinem Basketballkorb, aber ohne Ball: „Den hab ich im Hotel gelassen. Aber du bist heute schon der Zehnte, der mich drauf anspricht, wo der Ball ist.“ Adam schenkt ihm „diese attraktive Trinkflasche“ und wird förmlich: „Aus rechtlichen Gründen weise ich darauf hin, dass du zur Annahme dieses Artikels nicht verpflichtet bist.“
 - [Person] 17:34 – Tobi, „ich bin ihr Mentor“ (Kontakte verknüpfen).
 - [Person] 18:45 – „Michelle“, „mein Plastikkind / Stieftochter“ (Zuschauerin/Streamerin, scherzhaft).
-- [Gag] 19:12 – „warum ist die Hälfte der Leute völlig verschallert? – Sonnenstich“.
+- [Gag] 19:12 – „Also warum ist denn hier die Hälfte der Leute völlig verschallert?“ Die Diagnose kommt kurz darauf: „Die Hälfte der Menschen hier hat Sonnenstich.“
 - [Person] 19:47 – Hörspiel-Sprecher (Live-Hörspiel-Discord, donnerstags); bekommt die leberwurstfarbene Cap.
 - [Gag] 22:54 – Gespräch mit Niederländern über deutsche Fahrradwege.
 - [Idee] Mechanik „Adam ist barmherzig“: Merch kaufen und an Passanten verschenken (Spielaktion).

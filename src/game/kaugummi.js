@@ -9,7 +9,8 @@
 //    der sechs Kaugummi-Wetten an, die am 24.03.2022 in Dillich liefen – im Wortlaut des Wikis. Wer hupt, nimmt sie an
 //    (wie die Spontan-Wetten in wetten.js: Mini Adam setzt auf „Ja“, der Wettende auf „Nein“; gewinnt Mini Adam, zahlt
 //    der Wettende seinen Einsatz als Spende, sonst lacht der Chat – eigenes Geld steht nie auf dem Spiel). Ohne Hupen
-//    wetten die Zuschauer mit Kanalpunkten unter sich, wie im echten Stream.
+//    wetten die Zuschauer mit Kanalpunkten unter sich, wie im echten Stream. Worum es geht, wie es geht und wie es
+//    ausgeht, erklären das Sprachstudio und Mini Adam (automatenrede.js, der Eigentümer am 23.12.2026).
 // 3. Dann wird gezogen: von selbst in flottem Takt (nach den ersten Ziehungen noch flotter: Mini Adam hat den Dreh raus),
 //    mit K schneller. Die Wette „30 Kaugummis“ ist ein Geschicklichkeitsspiel: Ohne K zieht Mini Adam gemächlich und
 //    schafft es nie, jedes K bringt eine schnelle Ziehung; die Frist ist kürzer als die drei Minuten von damals.
@@ -22,11 +23,12 @@
 //
 // Eigener Zufall (mulberry32, je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
-import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES, SCHOENNBRUN } from '../data.js';
+import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES } from '../data.js';
 import { mulberry32, fmtEuro, fmtCent, kontoStand } from '../util.js';
 import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
+import { AutomatenRede } from './automatenrede.js';
 import { hinweisTaste } from '../ui/controls.js';
 import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '../world/xxl/kaugummi.js';
 
@@ -35,21 +37,27 @@ import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '
  * Wette am Rand, ruhig/schnell – Dauer einer Ziehung ohne bzw. mit K, routine – ohne K ab der Ziehung eingespielt,
  * mash – im Geschicklichkeitsspiel mit K, nach – die Abrechnung, ein – Mini Adam steigt ein (Abblenden, Schnitt zurück).
  * hurry: so lange nach dem letzten K bleibt es schnell (im Geschicklichkeitsspiel mashHurry).
- * remind: Steht der Wagen länger daneben, kommt der Hinweis am Rand so oft wieder.
+ * remind: Steht der Wagen länger daneben, kommt der Hinweis am Rand so oft wieder. einzeln: die einzige Ziehung der ersten
+ * Wette (sonst wäre die Runde vorbei, bevor man den Kaugummi gesehen hat).
+ * Hört man die Stimmen, wartet die Runde auf drei Sätze (automatenrede.js), aber nie länger als …Max: das Angebot, bis die
+ * Wette vorgelesen ist und danach antwort Sekunden zum Hupen blieben, die einzige Ziehung, bis man die Frage kennt, die
+ * Abrechnung, bis man hört, wie es ausging.
  */
-export const KG = { aus: 1.3, angebot: 4, ruhig: 1.05, routine: [3, 0.85], schnell: 0.6, mash: 0.42, hurry: 1.6, mashHurry: 0.3, nach: 2.6, ein: 1.1, remind: 8, doppelt: 0.03 };
+export const KG = {
+  aus: 1.3, angebot: 4, ruhig: 1.05, routine: [3, 0.85], schnell: 0.6, mash: 0.42, hurry: 1.6, mashHurry: 0.3, nach: 2.6, ein: 1.1, remind: 8, doppelt: 0.03,
+  einzeln: 2, antwort: 1.4, angebotMax: 16, frageMax: 8, nachMax: 7,
+};
 
 /**
  * Automaten-TV (der Besitzer, 08.12.2026, Idee 14 aus dem Wissensarchiv): In Graz am 14.09.2017 steht Adam vor einem
  * Automaten und sagt „Schöner Automat. Automaten-TV?“ (https://youtu.be/8L9Rw61VUUk?t=5108), später „Wollt ihr
  * Automaten-TV? Dann suche ich euch nächstes Mal ganz viele Automaten raus.“ (https://youtu.be/8L9Rw61VUUk?t=7900). Keine
  * Folge von BrunnenTV: Bei der ersten Runde eines Streams sagt Mini Adam es manchmal (chance) in Herrn Schönnbruns
- * Stimme, am Rand mit seinem Namen; der Chat antwortet. at: so viele Sekunden nach dem Aussteigen.
+ * Stimme, am Rand mit seinem Namen; der Chat antwortet.
  */
 export const AUTOMATEN_TV = {
   text: 'Schöner Automat. Automaten-TV?',
   chance: 0.6,
-  at: 1.2,
   chat: ['Automaten-TV! 📺', 'Automaten-TV statt BrunnenTV? 😄', 'Ja, Automaten-TV! 🍬📺', '„Dann suche ich euch nächstes Mal ganz viele Automaten raus.“ 😄'],
 };
 
@@ -68,23 +76,27 @@ export const TIPP = { at: 150 };
  * die Kammern beschreibend statt mit Sortennamen. n: Ziehungen, kammer: aus welcher, ja(z): steht „Ja“ fest, nein(z):
  * steht „Nein“ fest (z: { n Ziehungen, scam, farben: Zähler je Farbe, t: Sekunden seit der ersten Ziehung }). Die
  * dritte Minute der fünften Wette ist hier eine Frist von secs Sekunden (das habe ich dem Besitzer so vorgeschlagen).
+ * sag: Am Rand und im Chat steht der Wortlaut, vorgelesen wird die Frage kürzer (automatenrede.js).
  */
 export const KG_WETTEN = [
-  { nr: 1, kammer: 'bunt', n: 1, frage: 'Ist der nächste gezogene Kaugummi ein roter?', ja: (z) => (z.farben.rot || 0) > 0, nein: (z) => z.n >= 1 },
-  { nr: 2, kammer: 'glibber', n: 10, frage: 'Ist unter zehn Ziehungen mindestens ein Scambetrug dabei?', ja: (z) => z.scam > 0 },
-  { nr: 3, kammer: 'bunt', n: 15, frage: 'Ist unter fünfzehn Ziehungen mindestens ein Scambetrug dabei?', ja: (z) => z.scam > 0 },
+  { nr: 1, kammer: 'bunt', n: 1, frage: 'Ist der nächste gezogene Kaugummi ein roter?', sag: 'Ist der nächste Kaugummi ein roter?', ja: (z) => (z.farben.rot || 0) > 0, nein: (z) => z.n >= 1 },
+  { nr: 2, kammer: 'glibber', n: 10, frage: 'Ist unter zehn Ziehungen mindestens ein Scambetrug dabei?', sag: 'Zehn Ziehungen, ist ein Scambetrug dabei?', ja: (z) => z.scam > 0 },
+  { nr: 3, kammer: 'bunt', n: 15, frage: 'Ist unter fünfzehn Ziehungen mindestens ein Scambetrug dabei?', sag: 'Fünfzehn Ziehungen, ist ein Scambetrug dabei?', ja: (z) => z.scam > 0 },
   {
     nr: 4, kammer: 'bunt', n: 20, frage: 'Sind unter zwanzig Ziehungen mindestens fünf weiße Kaugummis dabei?',
+    sag: 'Zwanzig Ziehungen, sind fünf weiße Kaugummis dabei?',
     ja: (z) => (z.farben.weiss || 0) >= 5, nein: (z) => (z.farben.weiss || 0) + (20 - z.n) < 5,
   },
   {
     nr: 5, kammer: 'cola', n: 30, secs: 20, mash: true,
     frage: 'Schafft Mini Adam es innerhalb von 20 Sekunden 30 Kaugummis zu ziehen? Es darf keine Scambetrug-Ziehung dabei sein.',
     kurz: '30 Kaugummis in 20 Sekunden, ohne Scambetrug',
+    sag: '30 Kaugummis in 20 Sekunden, ohne Scambetrug?',
     ja: (z) => z.n - z.scam >= 30 && z.scam === 0, nein: (z) => z.scam > 0 || z.t > 20,
   },
   {
     nr: 6, kammer: 'glibber', n: 12, frage: 'Sind mindestens vier Glibber-Spielzeuge aus 12 Ziehungen gelb?',
+    sag: 'Zwölf Glibber-Spielzeuge, sind vier gelbe dabei?',
     ja: (z) => (z.farben.gelb || 0) >= 4, nein: (z) => (z.farben.gelb || 0) + (12 - z.n) < 4,
   },
 ];
@@ -211,6 +223,7 @@ export class Kaugummi {
   /** g: das Spiel (Game). */
   constructor(g) {
     this.g = g;
+    this.rede = new AutomatenRede(g);
     this.reset(1);
   }
 
@@ -218,6 +231,7 @@ export class Kaugummi {
   reset(seed) {
     this.rnd = folge((seed ^ 0x6b61) >>> 0);
     this.run = null;
+    this.rede.reset();
     this.done = new WeakSet(); // Ortsdurchfahrten, deren Automat in diesem Stream schon dran war
     this.hint = false;
     this.hintT = -99;
@@ -375,33 +389,23 @@ export class Kaugummi {
       this.kartonSaid = true;
       g.later(2.6, () => this.say(this.pick(KG_TEXT.karton)));
     }
-    // bei der ersten Runde des Streams manchmal: „Schöner Automat. Automaten-TV?“
+    // bei der ersten Runde des Streams manchmal: „Schöner Automat. Automaten-TV?“ – der Chat antwortet nach dem Satz
+    // (spricht beim Beginn der Runde noch eine Durchsage, wartet er hinter ihr. Code-Audit 11 R28-S2, 19.12.2026:
+    // Untertitel und Antwort kamen beim Einreihen und waren vorbei, bevor er sprach)
+    let tv = null;
     if (!this.atv) {
       this.atv = true;
-      if (this.rnd() < AUTOMATEN_TV.chance) g.later(AUTOMATEN_TV.at, () => this.automatenTV());
+      if (this.rnd() < AUTOMATEN_TV.chance) {
+        const dann = (dur) => {
+          this.stats.automatenTV = (this.stats.automatenTV || 0) + 1;
+          g.later(dur + 0.6, () => this.say(this.pick(AUTOMATEN_TV.chat)));
+        };
+        tv = { text: AUTOMATEN_TV.text, dann };
+      }
     }
+    this.rede.beginnt(R, tv);
     g.ui.wette(this.row());
     return R;
-  }
-
-  /** Mini Adam als Herr Schönnbrun am Automaten (AUTOMATEN_TV): gesprochen, am Rand mit Namen, der Chat antwortet. */
-  automatenTV() {
-    const g = this.g;
-    const R = this.run;
-    if (!R || R.phase === 'ein') return;
-    const text = AUTOMATEN_TV.text;
-    this.stats.automatenTV = (this.stats.automatenTV || 0) + 1;
-    // Untertitel und Antwort des Chats kommen mit seinem Satz: Redet beim Beginn der Runde noch jemand aus (eine
-    // Durchsage, das Studio), spricht er erst danach (speech.js szene). Ist die Runde bis dahin vorbei, entfällt er.
-    // (Code-Audit 11 R28-S2, 19.12.2026: Untertitel und Antwort kamen beim Einreihen – sprach noch eine Durchsage, war
-    // beides vorbei, bevor er sprach)
-    let line = null;
-    const sagt = (dur) => {
-      line = g.ui.adam(text, dur + 0.8, SCHOENNBRUN.name);
-      g.later(dur + 0.6, () => this.say(this.pick(AUTOMATEN_TV.chat)));
-    };
-    if (!g.speech?.say) return void sagt(2.4);
-    g.speech.say(text, 'schoennbrun', { scene: true, wortlaut: () => (this.run === R ? text : null), onStart: (d) => sagt(d), onDrop: () => line && (line.t = 0) });
   }
 
   /** K in der Runde. */
@@ -448,7 +452,9 @@ export class Kaugummi {
       const w = R.w;
       const key = g.hornKey();
       const n = g.ui.toast(`🎲 ${R.name} wettet ${fmtEuro(R.stake)} auf Nein: ${w.frage} Annehmen (Ja): Hupen (${key})`, 'info', 'kaugummiWette');
-      if (n && typeof n === 'object') n.t = n.hold = KG.angebot;
+      // (es steht, bis gezogen wird: Mit dem Ziehen geht es weg)
+      if (n && typeof n === 'object') n.t = n.hold = KG.angebotMax;
+      this.rede.angebot();
       this.say(fillTemplate(this.pick(KG_TEXT.angebot), { frage: w.frage, betrag: fmtEuro(R.stake) }), R.name);
     } else if (p === 'ziehen') {
       // (das Angebot geht weg; hat die Hupe es angenommen, hat horn es schon durch „🤝 Wette gilt“ ersetzt – das bleibt
@@ -456,6 +462,7 @@ export class Kaugummi {
       if (!R.accepted) g.ui.dropKey('kaugummiWette');
       // im Geschicklichkeitsspiel: sagen, was zu tun ist (ohne K zieht Mini Adam zu gemächlich)
       if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : hinweisTaste('kaugummi', g.device, true)} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette');
+      this.rede.zieht();
       g.ui.wette(this.row());
     }
   }
@@ -477,7 +484,7 @@ export class Kaugummi {
     R.kosten = Math.round((R.kosten + K.preis) * 100) / 100;
     R.pulls++;
     const fast = g.t < R.fastUntil;
-    const takt = R.w.mash || R.pulls <= KG.routine[0] ? KG.ruhig : KG.routine[1];
+    const takt = R.w.n === 1 ? KG.einzeln : R.w.mash || R.pulls <= KG.routine[0] ? KG.ruhig : KG.routine[1];
     R.cur = { i: R.pulls, t0: g.t, dur: fast ? (R.w.mash ? KG.mash : KG.schnell) : takt, scam, f, doppelt, kammer: R.w.kammer, kaputt };
     this.stats.ziehungen++;
     this.stats.ausgaben = Math.round((this.stats.ausgaben + K.preis) * 100) / 100;
@@ -511,6 +518,7 @@ export class Kaugummi {
       }
     }
     if (R.first !== null) z.t = g.t - R.first;
+    this.rede.gezogen(c);
     g.ui.wette(this.row());
     this.decide();
   }
@@ -548,6 +556,8 @@ export class Kaugummi {
     R.ergebnis = r;
     R.phase = 'fertig';
     R.phaseT = g.t;
+    const zuletzt = R.items.at(-1);
+    this.rede.ausgang(r, zuletzt ? dingName(zuletzt.kammer, zuletzt.f) : '');
     const h = heftOf(g.save || {});
     h.r++;
     g.ui.wette(null);
@@ -587,9 +597,10 @@ export class Kaugummi {
       if (!this.run) this.offerHint();
       return;
     }
+    this.rede.tick();
     const t = g.t - R.phaseT;
     if (R.phase === 'aus' && t >= KG.aus) this.phase('angebot');
-    else if (R.phase === 'angebot' && t >= KG.angebot) this.phase('ziehen');
+    else if (R.phase === 'angebot' && t >= KG.angebot && (this.rede.angebotDurch(KG.antwort) || t >= KG.angebotMax)) this.phase('ziehen');
     else if (R.phase === 'ziehen') {
       // das Geschicklichkeitsspiel endet mit seiner Frist
       if (R.w.mash && R.first !== null && !R.cur) {
@@ -597,7 +608,8 @@ export class Kaugummi {
         if (R.z.t > R.w.secs) return this.result('nein');
       }
       if (R.cur && g.t >= R.cur.t0 + R.cur.dur) this.pulled();
-      if (this.run && R.phase === 'ziehen' && !R.cur) this.pull();
+      // (bei einer einzigen Ziehung käme der Ausgang sonst vor der Frage)
+      if (this.run && R.phase === 'ziehen' && !R.cur && (R.w.n > 1 || this.rede.wetteGesagt() || t >= KG.frageMax)) this.pull();
       if (R.w.mash && R.first !== null && R.phase === 'ziehen') {
         const left = Math.max(0, Math.ceil(R.w.secs - (g.t - R.first)));
         if (left !== R.left) {
@@ -605,7 +617,7 @@ export class Kaugummi {
           g.ui.wette(this.row());
         }
       }
-    } else if (R.phase === 'fertig' && t >= KG.nach) {
+    } else if (R.phase === 'fertig' && t >= KG.nach && (this.rede.ausgangGesagt() || t >= KG.nachMax)) {
       R.phase = 'ein';
       R.phaseT = g.t;
     } else if (R.phase === 'ein' && t >= KG.ein) this.finish();
@@ -615,6 +627,7 @@ export class Kaugummi {
   finish() {
     const g = this.g;
     this.run = null;
+    this.rede.endet();
     g.world.release();
     g.szeneTon?.();
     // was OMI während der Runde sagen wollte, sagt sie jetzt
@@ -629,6 +642,7 @@ export class Kaugummi {
     if (!R) return;
     if (R.cur) this.pulled();
     this.run = null;
+    this.rede.endet();
   }
 
   /** Steht der Wagen neben einem Automaten, sagt es der Rand oben (alle KG.remind Sekunden wieder). */

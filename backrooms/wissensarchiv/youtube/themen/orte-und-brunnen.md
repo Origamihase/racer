@@ -1,8 +1,9 @@
 # SkylineTV LIVE – Orte, Reisen und Brunnen
 
-Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/orte-brunnen.txt`, 1.623 Zeilen: 1.466 Orte, 151 Brunnen, 6 Tesla), am 22.12.2026 ergänzt um 94 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos). „insgesamt N Erwähnungen“ zählt die Zeilen der ersten Lesung. Aufbau: zuerst die Reisemuster, die sich durch alle Jahre ziehen. Dann die Orte nach Ländern, Deutschland zuerst, die übrigen Länder alphabetisch, innerhalb jedes Landes alphabetisch nach Stadt. Danach Sehenswürdigkeiten, die immer wiederkehren, Messen und Events, Autobahn/Tesla/Laden, der eigene Abschnitt **Brunnen** und am Ende die Einzelstücke.
+Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/orte-brunnen.txt`, 1.623 Zeilen: 1.466 Orte, 151 Brunnen, 6 Tesla), am 22. und 23.12.2026 ergänzt um 236 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. „insgesamt N Erwähnungen“ zählt die Zeilen der ersten Lesung. Aufbau: zuerst die Reisemuster, die sich durch alle Jahre ziehen. Dann die Orte nach Ländern, Deutschland zuerst, die übrigen Länder alphabetisch, innerhalb jedes Landes alphabetisch nach Stadt. Danach Sehenswürdigkeiten, die immer wiederkehren, Messen und Events, Autobahn/Tesla/Laden, der eigene Abschnitt **Brunnen** und am Ende die Einzelstücke.
 
 Hinweise zur Lesart:
+- Belege kommen aus drei Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“.
 - Das Datum vor jedem Beleg ist der Tag des Streams (aus dem Videotitel oder dem SkylineTV-Wiki). Die Videos erschienen oft erst Wochen, manche Jahre später. Mit „(Upload)“ steht das Datum des Hochladens, wo der Tag des Streams nicht bekannt ist oder das Video gedreht wurde.
 - Ortsnamen und Zitate kommen aus automatischen Transkripten. Hörfehler sind so markiert, wie sie in den Befunden stehen.
 - Markierungen nach Auftrag: **[kein Gag]** steht bei Tod, Politik, Geschichte des Nationalsozialismus, Gesundheit, privaten Details Dritter, Spott über Privatpersonen und echten Marken als Werbung.
@@ -245,7 +246,7 @@ Stream am 13.4.17 mit Bittersweet als Guide: Prager Straße, Curry 24, Zwinger, 
 - insgesamt 22 Erwähnungen
 
 ### Düsseldorf (NRW)
-Stream am 25.1.18 mit dem Zuschauer „Holländer“ als Guide: Japan-Viertel an der Immermannstraße, Asia-Supermarkt, Kö, Altbier. Am Rheinturm entschlüsselt Adam live die Lichtuhr. Später kommt Düsseldorf über die DoKomi und die DEG vor.
+Stream am 25.1.18 mit dem Zuschauer „Holländer“ als Guide: Japan-Viertel an der Immermannstraße, Asia-Supermarkt, Kö, Altbier. Am Rheinturm entschlüsselt Adam live die Lichtuhr. Später kommt Düsseldorf über die DoKomi, die DEG und den Weihnachtsmarkt vor.
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=541 · Düsseldorf hat die größte japanische Community Deutschlands
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=4320 · Nudelladen Takumi überfüllt, der Laden sagt nein
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=6528 · Tesla-Store neben dem Apple Store
@@ -254,6 +255,7 @@ Stream am 25.1.18 mit dem Zuschauer „Holländer“ als Guide: Japan-Viertel an
 - 2018-01-25 · https://youtu.be/VGmb0X0oHEE?t=520 · Kö-Bogen-II-Baustelle, „paar Milliarden mehr“
 - 2023-11-26 · https://youtu.be/BM5ZgRnkHRg?t=0 · 2023: Eishockey DEG gegen Ingolstadt
 - 2024-06-28 · https://youtu.be/j9L6xqmoIOM?t=0 · 2024: DoKomi, Messe Düsseldorf
+- 2024-12-07 · https://clips.twitch.tv/DignifiedFunSquirrelKappaClaus-p-JiR69bU9I7x0K7 · Weihnachtsmarkt: „Wolltest du einfach nur Gratisente eigentlich?“
 - insgesamt 28 Erwähnungen
 
 ### Elend (Harz, Sachsen-Anhalt)
@@ -301,6 +303,7 @@ Adams Wohnort und Heimatstadt („Mainhattan“, „Skyline-Stadt“). Von hier 
 - 2021-02-20 · https://youtu.be/Gm4Esnbc5Uo?t=0 · Burg Ronneburg, 30 km nordöstlich von Frankfurt
 - 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=696 · Vancouver: Turm erinnert an den OpernTurm
 - 2023-10-21 · https://youtu.be/er_-avMUSic · Frankfurter Buchmesse 2023 in Adams Heimatstadt
+- 2023-11-12 · https://clips.twitch.tv/CovertFilthyVultureDatSheffy-Plkhq593Jp9rupA0 · auf dem ersten Weihnachtsmarkt des Jahres ruft Adam mit einem Footballfan „Tampa! Bay!“ und entschuldigt sich bei den Anwohnern
 - insgesamt 12 Erwähnungen (ohne Vergleiche)
 
 ### Fulda (Hessen)
@@ -326,6 +329,8 @@ Stream am 10.8.17: Jagdschloss der mecklenburgischen Großherzöge, Wasserski-An
 ### Gifhorn (Niedersachsen)
 Adams „Traditionsstadt“. Beim ersten Stream am 28.9.17 holte eine Frau auf dem Famila-Parkplatz die Polizei, „dort eskalierte Adam bis zum Polizeieinsatz“. Am 10.5.18 kam er für „das Wiedersehen“ zurück und besuchte die Polizeiinspektion samt Gewahrsamszelle. Es folgten der Weihnachtsmarkt (29.11.18), ein Zuschauertreffen (3.1.19), das Altstadtfest mit der Spielewelt Schütte (23.8.19) und Zaubern (18.6.23). 2025 sagt er: „Ich bin ein großer Fan von Gifhorn.“
 - 2017-09-28 · https://youtu.be/hsQVikM5sw8?t=13 · Café im historischen Wasserturm, „die Diashow nimmt kein Ende“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=2375 · der Maßstab reicht bis Südafrika: „Also Kapstadt ist ungefähr gleich groß wie Gifhorn, knapp.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=13402 · Kapstadt, 6 Euro für Gifhorn: „dann können wir übernächsten Donnerstag fahren“
 - 2018-05-10 · https://youtu.be/RfkZOFol_3Q?t=60 · derselbe Famila-Parkplatz, auf dem eine Frau die Polizei holte
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=291 · „Meine Lieblingsstelle in Gifhorn“: der Parkplatz von Famila/Media Markt
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1555 · auf dem fast leeren Supermarktparkplatz: „Es gibt einen Parkplatz für Hunde.“
@@ -337,6 +342,7 @@ Adams „Traditionsstadt“. Beim ersten Stream am 28.9.17 holte eine Frau auf d
 - 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=600 · Zuschauertreffen, ein Stammgast: „Flax ist eigentlich das geilste, was es gibt.“ Adam war der Laden gleich sympathisch, „weil direkt vorne der Kicker ist“
 - 2019-08-23 · https://youtu.be/9JF8gojHPeY?t=0 · Spielewelt Schütte, Traditionsunternehmen seit 1864 (Video von 2021)
 - 2025-01-25 · https://youtu.be/7EESxS1l9fA?t=2300 · 2025: „Ich bin ein großer Fan von Gifhorn, ich war schon öfter da“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7731 · Podcast: „die Stadt ist ein bisschen irgendwie verflucht, keine Ahnung. Stadt aus Denunzianten.“
 - insgesamt 55 Erwähnungen
 
 ### Greifswald (Mecklenburg-Vorpommern)
@@ -364,6 +370,8 @@ Nach Berlin der häufigste Ort, oft mit Holger Kreymeier. 2015 drehte Adam hier 
 - 2022-08-06 · https://youtu.be/_kStNUwezjY?t=1187 · 2022: Regenbogen an der Alsterfontäne, „schöner Brunnen!“
 - 2024-05-25 · https://youtu.be/t1fI5VnsV1s?t=696 · Schlagermove, ein Wagen wirbt offenbar gegen das Wildpinkeln; schon zu Beginn hatte Adam gewarnt: „Vorsicht, Wildpinkler.“
 - 2024-05-25 · https://youtu.be/t1fI5VnsV1s?t=943 · Schlagermove, Tipp für alle, denen es zu voll ist: An den Landungsbrücken hat man „ganz viel Luft zum Atmen“
+- 2024-09-02 · https://clips.twitch.tv/GiantArborealTomatoYouDontSay-9wLRoaZESeMxuFdN · Planten un Blomen, die Parkaufsicht verbietet das Filmen: „Dürfen wir denn Boden filmen oder auch nicht?“
+- 2024-09-02 · https://clips.twitch.tv/ManlyUnusualMonkeyPeteZarollTie-O0g6w-9vKq9W42Bn · Planten un Blomen, längere Fassung: „Ich glaube, so privat bist du so ein ganz Netter.“ – „Ich bin auch dienstlich ein Lieber.“
 - 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=759 · 2025: „herzlich willkommen in der legendären Ritze“
 - 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=904 · Boxkeller der Ritze: „Das ist ja kein echtes Fenster, ne?“
 - insgesamt rund 55 Erwähnungen
@@ -413,8 +421,14 @@ Lahnstein am 30.11.17: Lost Place Thermalbad und eine Innenstadt mit ausgeschalt
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=21 · Seilbahn Koblenz, eigentlich nur für die BUGA 2011 gebaut
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=77 · Plateau: „Teletubbie-Land“, „UFO-Landeplatz“
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=250 · Deutsches Eck, Festung schon zu
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=895 · in der Gondel: „Ach du Scheiße, wir steuern drauf zu. Aber was passiert dann?“ Es geht nur unter etwas hindurch: „Wuppertal Style.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3535 · Deutsches Eck: „Wir können uns ans Eck begeben, ans Eck vom Eck.“ Das Denkmal war aus der Seilbahn „deutlich kleiner“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3810 · im kühlen Labyrinth des Denkmals ist eine Tür zu, der Chat glaubt es nicht: „Hier ist ein Ding, und das Ding ist definitiv zu.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=5121 · Eisdiele, „soll das beste Eis Deutschlands sein“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=6890 · Spuckbrunnen: „Ganz ehrlich, es schmeckt richtig scheiße“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=9913 · runde Lautsprecher am Rhein: „das sind die Teletubbie-Lautsprecher, oder?“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12093 · mitten in der Innenstadt ein Bahnhof, offenbar Koblenz Stadtmitte: „Oh, hätte ich das vorher gewusst.“ Sein InterCity hält dort aber gar nicht
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12250 · das Einkaufszentrum hatte der Chat schon vorgeschlagen: „und ich habe es ignoriert. Jetzt sind wir hier.“
 - insgesamt 31 Erwähnungen
 
 ### Köln (NRW)
@@ -457,6 +471,7 @@ Stream am 17.5.18 mit Kai: Holstentor, Puppenbrücke mit dem „blanken Po“ de
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=793 · Lübecker Gänge
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1087 · getarnter Bunker
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1466 · Marienkirche, Adam fragt, ob er dem Teufelchen Boxershorts anziehen darf
+- 2025-07-18 · https://clips.twitch.tv/AntediluvianStupidBasenjiBabyRage-9xI9G8R3mfmMa8ub · Travemünder Woche: Adam sei hier, weil es passend zum Namen SkylineTV einen einzigen Wolkenkratzer gebe
 - insgesamt 14 Erwähnungen
 
 ### Ludwigsburg (Baden-Württemberg)
@@ -558,6 +573,7 @@ Stream am 27.4.17 im Dorf, für das ein Zuschauer bei jeder Abstimmung bietet. D
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=14037 · Adam überlegt, irgendwo zu klingeln und Grüße von Zuschauer Bittersweet auszurichten, der früher hier wohnte: Er „hat ein Telegramm geschickt: I love you“ **[kein Gag: private Details]**
 - 2017-04-27 · https://youtu.be/woN87naqlSU?t=5 · „da ist jemand, egal für welchen Ort abgestimmt wird“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=0 · Bad Godesberg wird gleich mit Reihen verglichen
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5970 · Podcast: Er will die Strecke von 2017 zum dritten Mal ablaufen und schauen, was sich verändert hat. „Das ist so spannend, das ist wie eine Zeitreise.“
 - insgesamt 18 Erwähnungen
 
 ### Rügen / Prora (Mecklenburg-Vorpommern)
@@ -598,7 +614,7 @@ Stream am 7.12.17 aus einer Siedlung, die „so klein ist, dass Wikipedia keine 
 - 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=84 · mobile Toilette für 50 Cent
 - 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=329 · Ferienhaus als „Winterresidenz“ mit Sauna
 - 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=599 · Restaurant Halali, 45 Minuten Wartezeit
-- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3342 · Koblenz: Kabine heiß wie „in der Sauna in Torfhaus“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3342 · Koblenz, letzte Talfahrt mit der Seilbahn: „Wir waren ja damals in der Sauna in Torfhaus und das war definitiv jetzt gerade wärmer.“
 - insgesamt 9 Erwähnungen
 
 ### Trier (Rheinland-Pfalz)
@@ -637,6 +653,8 @@ Stream am 21.6.18, kurz nach Gifhorn, „die Grenze zu Wolfsburg“.
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=194 · „im Prinzip ist das der VW-Hauptbahnhof“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=560 · Designer Outlet mitten in der Stadt
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=3373 · Porschestraße, „der Inbegriff der Innenstadt“
+- 2018-06-21 · https://youtu.be/wINjK2SQkEM?t=312 · Designer Outlet, ein Plakat: „Gut, hier ist der Obergangster. Also gibt auf alles 10 Prozent.“ … „Er weiß halt nur nicht genau auf was.“
+- 2018-06-21 · https://youtu.be/wINjK2SQkEM?t=484 · statt Wolfsburg-Magneten gibt es nur Smileys: „Ich bring's einfach mit, dann sag ich, das ist hier Nationalsymbol.“
 - 2018-06-27 (Upload) · https://youtu.be/ynEnKRIm_c0?t=15 · Wolfsburg nach Gifhorn
 - insgesamt 7 Erwähnungen
 
@@ -666,6 +684,7 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=264 · Dautphetal: Ort des Mystery-Automaten
 - 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=0 · Fränkisch-Crumbach: Muschelfest
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=8 · Freiburg: Automaten-Center am Bahnhof, Start der Alpentour
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=602 · Freiburg: Salat aus dem Automaten, aber keine Gabel: „eigentlich gibt es überall, wo es Eis gibt, auch einen Löffel.“
 - 2019-10-31 · https://youtu.be/bYba-jXPI6Q?t=0 · Geiselwind: Freizeit-Land, Geisterhaus
 - 2018-11-16 · https://youtu.be/PhPI5puqP5Q?t=26 · Güstrow: Heimat von Mama Doreen
 - 2024-02-08 · https://youtu.be/CpfthgEw4zY?t=0 · Halle (Saale): Ausbildungszentrum
@@ -677,7 +696,9 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1247 · Ingolstadt: Kunstobjekt im dunklen Park, Adam liest die feierliche Tafel vor: „Genieße mein Schweben und meine Schönheit.“ … „Rechtschreibfehler.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=3497 · Ingolstadt: an vielen Ampeln ist der Bordstein nicht abgesenkt: „Das ist halt typisch Autostadt.“
 - 2024-08-07 (Upload) · https://youtu.be/Q80jzouIKCY?t=27 · Kelkheim im Taunus: Praktikum bei einer Sanierungsfirma, „Party People, es ist wieder Praktikumszeit.“
+- 2022-08-21 · https://clips.twitch.tv/MuddyBillowingYakKreygasm-kGn4lUtuJeV-bvCk · Kleve und Kranenburg: Draisinenfahrt mit dem Lied vom Schrankenmann
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=18 · Königsbrunn: Supermarkt mit 18 m langem Leergutautomaten
+- 2025-09-25 · https://clips.twitch.tv/FineCourageousBarracudaTwitchRaid-_2lWbER-anRJ8QmV · Lampertheim, Maislabyrinth: „Hallo, mein Name ist Spinne. Ich laufe hier rum und möchte jetzt das Maislabyrinth anschauen.“
 - 2023-02-12 · https://youtu.be/11-kviu62hQ?t=16 · Leipzig: Messen (Haus-Garten-Freizeit, Buchmesse, Caggtus), mehrmals 2023–2026
 - 2023-04-09 · https://youtu.be/wetqt_V8Um8?t=0 · Lügde: brennende Osterräder, „mit GD geschrieben“
 - 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=7 · Mittweida: Wasserkraftwerk
@@ -703,6 +724,7 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=33 · Stade: Nudelschmiede mit Schokoladennudeln; ein Gastronom aus Bayern hat 25 Kilo Biernudeln bestellt
 - 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=203 · Sülze: „kein Dorf, ein Wohnplatz“
 - 2024-08-27 · https://youtu.be/rAtP2r3faq8 · Sylt: VR-Test, „Fiebertraum Sylt“
+- 2024-08-27 · https://clips.twitch.tv/BenevolentEasyCheeseBCouch-4hv09qnDX4uWTksa · Sylt: Adam will am Wasser Socken und Schuhe sauber wieder anziehen, „jetzt kurz den Schuh hier“ einklemmen, fällt hinein, und danach fehlt eine violette Socke
 - 2018-12-20 · https://youtu.be/wgC-bHSNANk?t=19 · Timmendorfer Strand: der „seltsamste Zuschauer-Gast“
 - 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=182 · Uelzen: Hundertwasser-Bahnhof, Platz 4 in Europa
 - 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=0 · Warstein: Montgolfiade
@@ -726,7 +748,7 @@ Orte mit wenigen Belegen, alphabetisch:
 
 ### Dänemark (Storebælt, Kopenhagen)
 Nur auf der Durchreise: Die Skandinavien-Tour begann am 25.4.23 in Halsskov an der Storebælt-Brücke und in Kopenhagen und endete am 5.5.23 mit der Rückfahrt durch Dänemark. Am 7.9.23 kam Adam noch einmal nach Kopenhagen. Dazu die Geschichte von der dänischen Zugtoilette.
-- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10255 · Kassandra 2018: „Kopenhagen oder Koblenz – egal wo du bist, Hauptsache Brunnen“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10255 · Kassandra 2018: Ob Kopenhagen oder Koblenz, „270 Zuschauern ist es egal, wo du bist. Hauptsache Brunnen.“
 - 2022-12-17 · https://youtu.be/fw54o7C78Q4?t=982 · dänischer Zug: die Tür ging auf, obwohl jemand drauf saß
 - 2023-04-25 · https://youtu.be/XRwjv__9TuI?t=68 · Storebælt-Brücke, innen begehbar
 - 2023-04-25 · https://youtu.be/XRwjv__9TuI?t=80 · Storebælt-Brücke, Becca erzählt, was alles darunter durchpasst: „bis Flugzeugträger, was habe ich schon gesehen“
@@ -759,6 +781,7 @@ TwitchCon 2023 und die Olympischen Spiele 2024 (Eröffnung im Ausnahmezustand, F
 - 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=182 · während Olympia ist Paris leerer als gedacht: Viele Franzosen seien gerade in den Ferien, sagen Leute auf der Straße
 - 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=402 · Bootsfahrt auf der Seine, Adam winkt seinem Team an Land zu: „Hallo, ich bin hier oben.“
 - 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=1030 · Fanzone, Adam darf nur „grün“ klettern
+- 2024-07-27 · https://clips.twitch.tv/IgnorantCalmDurianBatChest-q-CoRxSS1N4ylJ3e · zur Zeit der Olympischen Spiele: „Es ist krass, wie oft wir heute hier fotografiert werden, weil die Leute wirklich denken, wir sind TV.“ Auch im Video: https://youtu.be/hA0KKxJvyhM?t=225
 - insgesamt 6 Erwähnungen
 
 ## 2.6 Großbritannien
@@ -883,6 +906,7 @@ Stream am 7.6.18 mit Fähre, Mdina und Nationalfeiertag in Valletta.
 ### Monte Carlo
 - 2025-04-02 · https://youtu.be/IVH_07Yz3CE?t=429 · Pokersaal direkt am Wasser, bei gutem Wetter wird das Dach aufgeschoben: „Das ist so surreal und so cool.“
 - 2025-04-30 · https://youtu.be/t2EuBe_vzb4?t=55 · 2025: EPT Monte Carlo, 550-€-Pokerturnier
+- 2025-04-30 · https://clips.twitch.tv/InnocentCorrectGazelleHeyGirl-PUK-ceZSEhgRKy9c · mit Knossi, offenbar Kreditkarten-Roulette: Jemand zieht blind eine Karte, und es ist Adams. „Nein, das ist meine“, „No problem, that's the game.“
 
 ## 2.16 Niederlande
 
@@ -894,6 +918,7 @@ Dinxperlo 2018 als Grenzort zu Bocholt. Amsterdam kam 2022 mit Knossi („Knossi
 - 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=583 · zwei Damen wollen „das Amsterdam-Lied singen“: „Das ist unser Urlaubsziel für nächstes Jahr.“
 - 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk?t=158 · Amsterdam: Coffeeshop Greenhouse, Automatenrestaurant
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=0 · TwitchCon Rotterdam, „ohne Ausschluss von der Messe“
+- 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=858 · TwitchCon Rotterdam, in der stillen Puzzle-Ecke geht offenbar der Feueralarm los: „Das war jetzt kein Lottogewinn, kein Jackpot.“
 - insgesamt 11 Erwähnungen
 
 ## 2.17 Norwegen
@@ -915,13 +940,14 @@ Skandinavien-Tour vom 29.4. bis 4.5.23 (Oslo, Riesen-Elch und Trondheim, Atlanti
 ## 2.18 Österreich
 
 ### Graz, Wien, Feldkirch und die Alpen
-Graz am 14.9.17 mit Shakegirl und Georg, Wien am 25.10.18 (Naschmarkt-Abzocke, Prater). 2022 Gleitschirmfliegen und Weihnachtsmarkt Feldkirch mit Krampussen.
+Graz am 14.9.17 mit Shakegirl und Georg, Wien am 25.10.18 (Naschmarkt-Abzocke, Prater). 2022 Gleitschirmfliegen in Großarl und die Weihnachtsmärkte in Bludenz und Feldkirch, dort mit Krampussen.
 - 2017-09-14 · https://youtu.be/0HELCCdt_1w?t=67 · Graz: Brunnen mit herausguckendem Kabel, kommentiert „in so einer creepy Stimme, dass man gar nicht dahinter kommt, dass ich dahinter stecke“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=4118 · Graz, Schuhe hängen hoch über der Straße: „guck mal, hier sind sogar mehrere, kann die Straßenbahn dann überhaupt durch“
 - 2017-09-28 · https://youtu.be/hsQVikM5sw8?t=1093 · „das ist nicht der Grazer Fleischautomat“: Rückbezug im Gifhorner Hotel, wo Adam sein heißgelaufenes Übertragungsgerät im Kühlschrank kühlt
 - 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=65 · Wien: zwei Kilo Süßes statt einem eingepackt
 - 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=1102 · Prater: Kartbahn leer, in der Geisterbahn „Geisterschloss“ ist es stockdunkel: „Hauptsache ist Dunkelheit in HD.“
 - 2022-04-21 · https://youtu.be/Bo4WxVjRkkI?t=9 · Gleitschirmstart mit Blick auf Dachstein und Großglockner
+- 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=24 · Bludenz: „Wir gehen gleich 10 Minuten zu Fuß in die Motherfucking-Altstadt“, zu einem „sehr, sehr urigen Weihnachtsmarkt“. Danach fährt ihn ein Zuschauer nach Feldkirch
 - 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=470 · Feldkirch: Krampusse
 - insgesamt 16 Erwähnungen
 
@@ -931,12 +957,17 @@ Graz am 14.9.17 mit Shakegirl und Georg, Wien am 25.10.18 (Naschmarkt-Abzocke, P
 Krakau-Bonusstream Ende 2017 („teuerste Kutschfahrt ever“), Danzig am 16.11.17, Zugfahrt in der Holzklasse und Oświęcim am 11.1.18. In Oświęcim macht Adam BrunnenTV „auf dem leeren Parkplatz“, und „der Brunnenverein“ spendet 10 €.
 - 2017-11-16 · https://youtu.be/M3eXZ3FXdUs?t=672 · Danzig: Neptunbrunnen, Adam geht vorbei
 - 2017-11-16 · https://youtu.be/M3eXZ3FXdUs?t=851 · Zuschauer fordern „ihre frische Portion BrunnenTV“
-- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=77 · Krakau: Betonklötze und Polizisten mit Sturmgewehren am Weihnachtsmarkt **[kein Gag]**
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=77 · Krakau: der Chat fragt nach Betonklötzen und Polizisten mit Sturmgewehren am Weihnachtsmarkt, Adam findet später nur Poller **[kein Gag]**
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=222 · Krakau, auf dem Weg zum Weihnachtsmarkt: „hier ist meine Hotelanlage, die ich aufgekauft habe vor zwei Jahren“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=929 · Krakau, Großbildleinwand am Platz: „hier ist das Public Viewing von Skyline TV. Leider haben die Polen die Aufschaltung noch nicht gerafft.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=1098 · Breslau familienfreundlicher als Krakau
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3618 · Kutschfahrt, die Kutscherin hatte eigentlich Feierabend
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=4021 · Krakau, die Kutsche kostet 300 statt 30 Zloty: „Was denn jetzt hier in Deutschland los? Ich meine in Polen.“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=4316 · Krakau, Videobeweis im eigenen Stream: „Das ist mein Übersetzungsfehler. Lost in Translation.“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=142 · Oświęcim: die meisten Besucher kommen wegen des Lagers **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=5484 · „Der Brunnenverein“ spendet 10 € **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-12 · https://youtu.be/RcP7Pqr78vY · Bahnstrecke Oświęcim–Krakau in der Holzklasse
+- 2023-09-16 · https://clips.twitch.tv/FreezingDistinctGiraffeCclamChamp-op-0Gj-4y-du8ACt · Krakau: Eine Durchsage spricht mit Adams Stimme Polnisch, „So spreche ich Polnisch ohne Akzent?“
 - insgesamt 34 Erwähnungen
 
 ## 2.20 Portugal
@@ -1018,14 +1049,20 @@ Valencia am 14.6.18 mit Ausflug in die Quellen von Montanejos. Bilbao am 9.5.19 
 ## 2.24 Südafrika
 
 ### Kapstadt
-Drei Streams im Januar 2018 (18.–20.1.) plus Making-Of. Gezeigt werden Signal Hill, Tafelberg, Bo-Kaap, V&A Waterfront und Robben Island. In die Townships geht Adam bewusst nicht. Wegen der Dürre gibt es kaum Brunnen. Am Trinkbrunnen fühlt er sich „wie eine Katze“, und eine Spende für „Schöner Brunnen“ bringt Herrn Schönbrunn ins Spiel.
+Drei Streams im Januar 2018 (18.–20.1.) plus Making-Of. Gezeigt werden Signal Hill, Tafelberg, Bo-Kaap, V&A Waterfront und Robben Island. In die Townships geht Adam bewusst nicht. Wegen der Dürre gibt es kaum Brunnen. Am Trinkbrunnen fühlt er sich „wie eine Katze“, und eine Spende für „Schönbrunnen, Baden“ bringt Herrn Schönbrunn ins Spiel: ein Wortspiel mit dem Baden im Brunnen, das Adam erst anderthalb Minuten später versteht.
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=16 · Signal Hill, „weil man da ein wunderbares Signal hat“
 - 2018-01-18/20 · https://youtu.be/Z-eX-SwT8Is?t=227 · Townships, „Eskalationsreserven lieber auf Deutschland verschieben“ **[kein Gag]**
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=166 · Bo-Kaap
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=2003 · zweimal auf dem Tafelberg, nie Affen gesehen
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=2142 · kaum Brunnen, Pools und Autowaschen verboten
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=2375 · eher klein wie Gelbensande und Reihen oder groß wie Gifhorn, fragt der Chat; „Also Kapstadt ist ungefähr gleich groß wie Gifhorn, knapp.“ Es fehle nur „ein Famila und diese Famila-Frau“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=7878 · nach dem Turm mit dem Zeitsignal die nächste Sehenswürdigkeit: „Das ist ein voller Parkplatz. Volle Parkplätze prägen manchmal auch das Stadtbildchen.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=8859 · eine Markthalle, die gerade schließt: „Das Schöne ist aber, dass hier einige Stände gar nicht bewacht sind. Fehlt ein bisschen Personal.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11755 · Trinkbrunnen: „ich fühl mich wie eine Katze“, „Trinkbrunnen-TV“
-- 2018-01-20 · https://youtu.be/UpscqyLN138?t=12202 · Spende „Schöner Brunnen“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=12202 · 10 Euro für „Schönbrunnen, Baden“, und dann: „Oh, jetzt habe ich es auch kapiert.“ (3:25:02)
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=12442 · am 20. Januar, mitten im Sommer: „ist weihnachten oder warum leuchten die palmen“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=13272 · auf der Stadtautobahn tut Adam so, als fahre er durch Hamburg: Die Palmen seien Dekoration aus Plastik, und der Linksverkehr? „Ah, das Bild ist nur gespiegelt.“ (3:45:26)
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=13983 · Geheimtipp aus dem Chat für die Parkhausschranke, nach zwölfmal Hupen gehe sie auf: „Das stimmt ja, das ist akustisch gesteuert.“
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=6446 · Düsseldorf: Palmen, „da kann ich so tun, als wäre ich in Kapstadt“
 - insgesamt 48 Erwähnungen
 
@@ -1034,6 +1071,9 @@ Drei Streams im Januar 2018 (18.–20.1.) plus Making-Of. Gezeigt werden Signal 
 ### New York City
 2014 SkylineTV Folge 1 (Times Square, Central Park, Freiheitsstatue als Strippkostüm). Am 14.3.19 der erste Live-Stream, aus dem 2020 auch das Video „Die 3 größten Abzocken“ wurde, am 16.3.19 ein Bonusstream. Vom 28.2. bis 3.3.24 mit Knossi und Monte (LED-Wall am Times Square, Helikopter, Friends Experience).
 - 2014-12-10 (Upload) · https://youtu.be/J9Kf62FNtBQ?t=72 · Wolkenkratzer-Fakten aus Folge 1
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=230 · der „Faktencheck New York“: „Verkehr. Alle vier Minuten wird in New York City ein Kind geboren.“ Erst unter „Verkehr 2“ kommt die U-Bahn
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1336 · Times Square, Schlange für günstige Broadway-Karten: Adam redet den Wartenden auf Englisch ein, sie stünden in der falschen
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=2272 · ein Kartenverkäufer am Times Square lernt von Adam einen deutschen Satz: „Ich gehe in die Stadt.“
 - 2014-12-12 (Upload) · https://youtu.be/zFhv4s4RI6M · Straßenkünstlerin im Freiheitsstatuen-Kostüm
 - 2019-03-14 · https://youtu.be/CwlIG7rhTSs?t=18 · Straßenmusiker verkaufen CDs „für eine Spende“ **[kein Gag: Privatpersonen]**
 - 2019-03-14 · https://youtu.be/CwlIG7rhTSs?t=291 · Straßenzeichner, der Preis steigt auf 35–40 Dollar
@@ -1080,6 +1120,11 @@ Erster Halt der USA-Tour 2024. In Miami gibt es Hundebrunnen und Muscle Beach. I
 - 2024-01-25 · https://youtu.be/55LaX28PTu4?t=2107 · weltgrößter McDonald's, 24 h offen
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=473 · Fischzucht in Epcot, Adam „unterstützt das nicht“ (Vegetarier)
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1242 · Deutschland-Pavillon, Gurken am Weihnachtsbaum
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1557 · deutsches Buffet in Epcot: „Geil, diese amerikanischen Käsewürfel.“ … „Doch, das ist schon ein deutsches Buffet, das kann man schon sagen.“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1621 · die Riesenbrezel bekommt er offenbar geschenkt: „So gut, dass ich dafür nicht 12 Dollar bezahlt habe. Nein, Spaß.“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2008 · im nachgebauten Marokko: „Wir haben mal in Jordanien gestreamt.“ … „So sehr kann ich mich verarschen lassen.“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2182 · erst nach sieben Ländern findet er in Frankreich eine Karte: „Ach, das Ganze geht einmal um den See?“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2653 · offenbar vor der großen Kugel in Epcot: „herzlich willkommen aus Las Vegas“ … „jetzt endlich fertig geworden. Sphere in Las Vegas.“
 - 2024-01-28 · https://youtu.be/dguJfcO6Ix0?t=1298 · Winkelgasse: „einer der Momente, für die wir nach Florida geflogen sind“
 - insgesamt 40 Erwähnungen
 
@@ -1088,10 +1133,16 @@ Texas-Roadtrip im Frühjahr 2024: Houston Space Center, Walmart, Brenham, Ziplin
 - 2024-03-05 · https://youtu.be/d4tPwPF9q9k?t=78 · Space Center Houston, Saturn V
 - 2024-03-06 · https://youtu.be/72rvW29AtHM?t=4 · Walmart: eine ganze Reihe nur Handtücher, „genau mein Humor“
 - 2024-03-06 · https://youtu.be/72rvW29AtHM?t=508 · Brenham, „kleinste Stadt, die wir je in den USA besucht haben“
+- 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=62 · Lake Travis, vor der Zipline erst Boot fahren und wandern: „Okay, jetzt verstehe ich, was sie meinten mit gute gesundheitliche Konditionen“
 - 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=724 · Fredericksburg: „Main Street / Hauptstraße“
+- 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=758 · Fredericksburg, vor einem Laden: „Oh, stell dir vor, ich sag einfach Moin und dann antworten sie Moin.“
+- 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=773 · Fredericksburg, der erste Laden der US-Reise mit Fotoverbot: „Nein, wir sind in der deutschen Stadt angekommen.“ … „hier wird alles verboten.“
+- 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=997 · Fredericksburg, zweisprachige Schilder: „Nein, die meinen gar nicht den Main, oder? Ach nein, weil es die Main Street ist. Ich habe erst gelesen, am Main.“
 - 2024-03-08 · https://youtu.be/oCXGwkaOkxw?t=0 · Fort Worth: „Danke Bauer Horst“
 - 2024-07-15 · https://youtu.be/okAdoKcjzRI?t=39 · Storm Chasing Richtung Iowa
 - 2024-07-17 · https://youtu.be/MZrSvK8ITH8?t=0 · Chicago: das unfreundlichste Restaurant
+- 2024-07-17 · https://clips.twitch.tv/EndearingGiftedBottlePeteZarollTie-XliuHgqU4rLKtDY5 · Chicago, das unfreundlichste Restaurant: „So, habe ich mich schon schlecht benommen, ja?“ – „Natürlich. Du bist durch die Tür gelaufen.“ Auch im Video: https://youtu.be/MZrSvK8ITH8?t=185
+- 2024-07-17 · https://youtu.be/MZrSvK8ITH8?t=1081 · Chicago, nach dem filmreifen Abgang fehlt die Box mit dem Brownie: „ich kann da jetzt nicht zurückgehen. Nein, das ist ganz schwierig für Storytelling.“
 - insgesamt 25 Erwähnungen
 
 ### Ohne Land: das Tote Meer
@@ -1119,10 +1170,13 @@ Das Miniatur Wunderland in Hamburg besuchte Adam 2018 mit Holger, auch hinter de
 Vom verfallenen Heide-Park 2017 über Ratanga Junction in Kapstadt bis zu Disney/Universal in Florida, dem Europa-Park (Traumatica mit Knossi) und dem Movie Park Germany (2025 mit Nici Stemmler).
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=438 · Heide-Park 2017 mit vielen gesperrten Bahnen
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=12091 · Ratanga Junction: 1999 eröffnet, Flop
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=13576 · Kapstadt: Der stillgelegte Park erinnert den Chat an den Heide-Park, „Gleich ist Heidewitzka.“ – „Stimmt.“ So hieß die Spielhalle, die Adam am 20.7.2017 in Soltau für den Stream gemietet hatte
 - 2019-10-31 · https://youtu.be/bYba-jXPI6Q?t=0 · Freizeit-Land Geiselwind, Geisterhaus
 - 2023-09-30 · https://youtu.be/Bzil1ecri0A?t=0 · Europa-Park, Traumatica mit Knossi
 - 2024-01-26 · https://youtu.be/3xxKHPAClqY?t=182 · Kissimmee: fast verlassener Park mit einem kleinen Freefall-Tower, über den Adam spottet
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=0 · Epcot, Test Track
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2679 · Epcot, die Schlange der Achterbahn: „Eben habe ich noch gescherzt, vielleicht kommt da gleich noch ein Raum und noch ein Raum“, und so war es
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=4174 · Podcast über die Blue Fire im Europa-Park: „Ich bin die vorher 30 Mal gefahren, um mir die Wegeführung einzuprägen“, damit er weiß, wohin er die Kamera halten muss
 - 2025-10-18 · https://youtu.be/p1glF6yOXBY · Movie Park, Operation Enterprise mit Nici
 - 2025-10-18 · https://youtu.be/jJMREOaqysk?t=0 · Movie Park Halloween Horror Festival
 - insgesamt 22 Erwähnungen
@@ -1167,14 +1221,17 @@ McDonald's taucht als Pause, Testobjekt und Reiseziel auf: der Automat in Valenc
 ### Gamescom und Gamescom LAN (Köln)
 Laut Wiki schon am 20. und 24. August 2019, ab 2022 dann jedes Jahr, dazu ab 2024 die Gamescom LAN. Feste Orte sind „die legendäre Rolltreppe“ und „hinter Halle 8“. 2024 ist das Haus hinter Halle 8 weg („alles ausradiert“).
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=0 · 2022: „Du bist doch der Typ von Knossi!“
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=385 · 2022, der Weg zu Halle 7: „Ich wunderte mich über diese Kurve. Sie verwirrte mich nachhaltig.“
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=1356 · 2022, zwei Besucher mit einer Figur für 650 Euro: „Ihr seid der Inbegriff dafür, dass man auf der Gamescom auch etwas einkaufen kann.“
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=0 · 2023: Zuschauer-Rekord, die legendäre Rolltreppe
 - 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=694 · an der Brücke, unter der sich traditionell Influencer in die Haare kriegen: „Dieses Jahr noch nichts, ne? Aber das Wochenende ist noch jung.“
 - 2024-03-16 · https://youtu.be/Prc_B7Q2AHw?t=0 · 2024: „Mein erstes richtiges LAN-Erlebnis“
 - 2024-08-22 · https://youtu.be/gnnqAqx1kZc?t=40 · 2024: „hinter Halle 8 existiert nicht mehr“
 - 2024-08-22/25 · https://youtu.be/3tvfJlWPcZs?t=136 · „unter der Brücke, wo so viel Geschichte geschrieben wurde, alles ausradiert“
 - 2024-08-22/25 · https://youtu.be/3tvfJlWPcZs?t=336 · gläserne Streaming-Kabinen in der Creator Lounge: „Okay, und dann haben sie hier so Gewächshäuser. Da sind echte Streamer drin.“
+- 2024-08-25 · https://clips.twitch.tv/CulturedCautiousPoultryNerfBlueBlaster-Nga_r4r1LkZirN0W · Letzter Tag 2024, Ratschlag vor einer Radwende mit Rückwärtssalto: „Zur Not mach während des Fluges einen Rückzieher.“
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=0 · 2025: Gamescom LAN „schon fast unser zweites Zuhause“
-- 2025-08-22/24 · https://youtu.be/ku66H89XTEc?t=204 · 2025: Indie-Stände hinter Halle 8
+- 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=204 · 2025: Indie-Stände hinter Halle 8
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=4044 · 2026: Hallen-Übersicht
 - insgesamt 20 Erwähnungen
 
@@ -1200,6 +1257,8 @@ Grüne Woche (2025, 2026 mit Bürstenfrau und BrunnenTV-Spezial), Haus-Garten-Fr
 - 2025-01-25 · https://youtu.be/7EESxS1l9fA?t=1301 · Venus jahrelang besucht, 2024 nicht, „weil ich im Container war“ **[kein Gag: Spott über Besucher]**
 - 2025-01-31/02-01 · https://youtu.be/G0QXAtFdkSM?t=0 · Spielwarenmesse 2025
 - 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=8 · Haus-Garten-Freizeit Leipzig
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=609 · Haus-Garten-Freizeit Leipzig, am Stand einer Firma namens Techno sucht er Technofans: „Das war das verwirrendste Standgespräch des Tages bisher“
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=1396 · Haus-Garten-Freizeit Leipzig, am Stand einer Fensterfirma mit gebuchtem Moderator: „Und hier verdiene ich meinen Sommerurlaub, weißt du?“ **[kein Gag: echte Marke]**
 - 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=0 · Grüne Woche 2026 „wird 100“
 - 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=1475 · Badezuber für 7.000 €: „Dann kaufe ich ein Grundstück und ein Haus“
 - insgesamt rund 40 Erwähnungen
@@ -1208,6 +1267,7 @@ Grüne Woche (2025, 2026 mit Bürstenfrau und BrunnenTV-Spezial), Haus-Garten-Fr
 Laut Wiki war er schon am 7. Juli 2018 auf dem Splash, seit 2021 gibt es jeden Sommer Festivals: Natural High (2021), Splash und Parookaville (2022 laut Wiki, 2023 mit Videos), Rock am Ring, Airbeat One, San Hejmo und Lollapalooza (2023), Wacken (2024 bis 2026), Deichbrand und ein Festival ohne Bands (2026). Typisch sind Camping-Rundgänge und Festival-Supermärkte.
 - 2021-08-21 · https://youtu.be/uVCZlG6ZH1w?t=99 · Natural High, Festival ohne Alkohol
 - 2023-06-02 · https://youtu.be/bpzrwyqJ38g?t=443 · Rock am Ring: Festival-Lidl bis 4 Uhr
+- 2023-06-02 · https://clips.twitch.tv/TallInterestingLampSpicyBoy-M8canBb8zwcJ74n6 · Rock am Ring: Wie viele schauen gerade zu? „Ja, so 400.000 momentan.“ – „Echt?“ – „Ja, krass.“
 - 2023-06-29 · https://youtu.be/Pqn6IuXgWUw?t=374 · Splash: Wand mit alten Plakaten seit 1998, „guck mal, das ist mal ein Splash gewesen“
 - 2023-07-15 · https://youtu.be/gfpDB6KsCCs?t=378 · Airbeat One: Bühne als 1:1-Brandenburger-Tor
 - 2023-07-15 · https://youtu.be/gfpDB6KsCCs?t=399 · Airbeat One, die Brandenburger-Tor-Bühne hat laut Führung „die höchste Höhe, die man bauen darf, weil die ganzen Maschinen höher nicht können“
@@ -1215,6 +1275,7 @@ Laut Wiki war er schon am 7. Juli 2018 auf dem Splash, seit 2021 gibt es jeden S
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=572 · Parookaville, im Tattoo-Bereich: „dann unterschreiben die Leute, dass sie es wirklich wollen und dass sie es nicht bereuen und so.“
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=1268 · Parookaville: Festival auf der Landebahn von Weeze
 - 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=0 · Lollapalooza Berlin
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5684 · Podcast über Parookaville und San Hejmo: Weil das Netz überlastet war, „hatte ich dann auch mal Bollerwagen dabei mit Großantennen“
 - 2026-05-28 · https://youtu.be/ioMFRR0NN_8?t=132 · 2026: Festival ohne Bands, „Malle nachgestellt“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=1828 · Deichbrand, an der Essensausgabe der Crew: „Und beim Crew-Essen haben sie einen eigenen DJ hier.“
 - 2026-08-08 · https://youtu.be/a385DXrIq7c?t=40 · 2026: DIY-Festival, „Wasserski auf dem Acker“
@@ -1223,6 +1284,8 @@ Laut Wiki war er schon am 7. Juli 2018 auf dem Splash, seit 2021 gibt es jeden S
 ### Volksfeste, Weihnachtsmärkte und Karneval
 Vom Landshuter Tribünenfest 2017 über Oktoberfest und Hamburger Dom bis zu Karneval in Köln, Mainz, Fulda, Hanau und Bad Godesberg. Weihnachtsmärkte gibt es in fast jedem Winter (Bochum, Krakau, Magdeburg, Fulda, Berlin, Feldkirch, Madeira, Nürnberg, Kiel).
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1394 · Landshut: Tribünenfest mit mitgebrachter Brotzeit
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=1096 · Krakau 2017: Urlauber Patrick findet, „jeder deutsche Weihnachtsmarkt kackt ab“ gegen Krakau und Breslau. Adam: „das ist eine Einschätzung, die ich teile“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3972 · Krakau 2017: Was hat die Wurst gekostet? „Das ist nämlich für den Weihnachtsmarkt Wurstindex, den ich erhebe.“ – „Wunderbar. Aber wir haben keine Würste gegessen.“
 - 2018-04-05 · https://youtu.be/DpMPMoUFoVY?t=420 · Nürnberger Volksfest mit Themenabend Atlanta
 - 2019-04-11 · https://youtu.be/227lNZ6fpMk?t=163 · Hamburger Dom mit Holger Kreymeier
 - 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=0 · 2021: Rauswurf vom Weihnachtsmarkt Fulda
@@ -1244,6 +1307,7 @@ Ab 2021 streamt Adam aus einem umgebauten Tesla mit vielen Modems („15 modems 
 - 2021-10-21 · https://youtu.be/geEgdt3HdWo?t=40 · „14 modems, 15 modems … drin im auto“
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=549 · 2022: „extra tesla“ mit Kameraperspektiven, voll mit Koffern
 - 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=60 · „wahrscheinlich ein starlink drin“
+- 2023-08-12 · https://clips.twitch.tv/StrangeRoughGorillaDxCat-V7DjDEAREX7nVR_q · München, über angekratzte Felgen: „das liegt nicht an mir, das liegt an Tesla, wie die Dinger gebaut haben“ … „Ansonsten bin ich komplett unfallfrei.“
 - 2024-07-15 · https://youtu.be/okAdoKcjzRI?t=62 · 2024: Fluchtplan, auf 180 km/h beschleunigen
 - 2024-07-15 · https://youtu.be/okAdoKcjzRI?t=147 · Tesla gewählt, „weil der so schön schwer ist“
 - insgesamt 10 Erwähnungen
@@ -1303,7 +1367,7 @@ Der Kanal wurde von Zuschauern geführt. Genannt wird vor allem Bimbam bzw. „B
 - insgesamt 20 Erwähnungen
 
 ### Herr Schönbrunn – die Figur hinter der Stimme
-Die Brunnenstimme gehört zu einer Figur, die in den Transkripten „Schönbrunn“, „Schönbrun“ oder „Schönnbrun“ heißt. Malte macht sie im November 2017 nach („ich bin der Schönbrunnen und bin heute gut drauf“). In Kapstadt verwechselt jemand einen Wachmann mit ihm, und eine Spende für „Schöner Brunnen“ klärt Adam auf: „Hey, die Stimme habe ich doch gar nicht nachgemacht.“ 2023 führt Adam die Stimme Synchronsprechern vor. 2026 tritt „Herr Schönnbrun“ in der Grüne-Woche-Edition auf.
+Die Brunnenstimme gehört zu einer Figur, die in den Transkripten „Schönbrunn“, „Schönbrun“ oder „Schönnbrun“ heißt. Malte macht sie im November 2017 nach („ich bin der Schönbrunnen und bin heute gut drauf“). In Kapstadt (Januar 2018) hält der Chat offenbar eine neue Stimme von Adam für ihn, doch: „Der Schönbrunn ist nicht so Grönemeyer-mäßig.“ Bei einer Spende für „Schönbrunnen, Baden“ wundert sich Adam: „Hey, die Stimme habe ich doch gar nicht nachgemacht.“ 2023 führt Adam die Stimme Synchronsprechern vor. 2026 tritt „Herr Schönnbrun“ in der Grüne-Woche-Edition auf.
 - 2017-05-04 · https://youtu.be/g9CFsU0o6gQ?t=484 · Augsburg: „Schöner Brunnen, spritzt hoch, spritzt hoch.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=7000 · Landshut: Spielzeugkrebs, „Das ist ja die BrunnenTV-Stimme!“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7913 · Gelbensande: „Es ist nicht ganz die BrunnenTV-Stimme, aber es ist schon sehr in die Richtung.“
@@ -1311,8 +1375,8 @@ Die Brunnenstimme gehört zu einer Figur, die in den Transkripten „Schönbrunn
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=17212 · Berchtesgaden: Bim Bam hat ein Lied vom Herrn Schönbrunn geschrieben, „es wollte auf die Welt, habe ich im Nachhinein fast das Gefühl“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=17633 · das Lied soll auf BrunnenTV laufen, „weil die Leute da noch denken, der Typ hat das selbst gemacht. Der Herr Schönbrunn.“
 - 2017-11-02 · https://youtu.be/H-UyQWIEqDo?t=1107 · Malte kommentiert einen abgeschalteten Steinbrunnen („Schön, schöner Stein!“), auf Chatwunsch als „Adam-Version“: „ich bin der Schönbrunnen und bin heute gut drauf.“
-- 2018-01-20 · https://youtu.be/UpscqyLN138?t=10452 · Kapstadt: „Der Schönbrun ist nicht so grün“
-- 2018-01-20 · https://youtu.be/UpscqyLN138?t=12202 · Spende „Schöner Brunnen“, es gibt auch einen Ort Schönbrunn in Baden
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=10452 · Kapstadt, über eine neue Stimme: „Nein, das war nicht der Schönbrunn, der war ein bisschen anders. Der Schönbrunn ist nicht so Grönemeyer-mäßig.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=12202 · Kapstadt, 10 Euro für die Stadt „Schönbrunnen, Baden“: Adam denkt zuerst an die Figur, dann glaubt er an einen echten Ort und nimmt ihn in die Abstimmung auf
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1192 · 2023 Video Days: Synchronsprecher geben der Brunnenstimme „zehn von zehn“
 - 2024-06-15 · https://youtu.be/WKf7t7L58ug?t=672 · Berlin 2024: Warnung an Isa, „Schreck dich nicht über meine creepy Stimme.“ … „Das ist normal, das mache ich seit Jahren so. Das ist auch kein Grund, sich zu schämen.“
 - 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=1389 · 2026: Herr-Schönnbrun-Stimme an einem mobilen Zimmerbrunnen
@@ -1330,6 +1394,7 @@ Der Standardsatz der Figur. Er ist so fest, dass er in Transkripten verhört wir
 - 2024-01-21 · https://youtu.be/CEKhS2Jxkeg?t=31 · Miami: „schöner Hundebrunnen“
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=764 · New York, Chelsea Market: „Willkommen am Brunnen im Haus. Schöner Brunnen.“ (Whisper hört jedes Mal „Mund“)
 - 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=663 · Gamescom 2024: „schöner digitaler Brunnen!“
+- 2024-08-22 · https://clips.twitch.tv/FuriousDoubtfulTofuRitzMitz-H2-_hbQVY_Qe7gsD · Gamescom, ein Fan schenkt ihm eine kleine Brunnenfigur aus Brüssel, den Manneken Pis: „Ich war mal live im Stream vor ihm.“ Auch im Video: https://youtu.be/gnnqAqx1kZc?t=688
 - 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=827 · Jerewan: im Transkript „schöner Mund“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=1489 · Gamescom 2026: „Hier schöpft man das Wasser noch direkt. Gute Qualität. Tolles Wasser.“
 - insgesamt 18 Erwähnungen
@@ -1358,9 +1423,11 @@ Der Chat bietet Geld dafür, dass Adam in einen Brunnen springt, daraus trinkt o
 - 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=2939 · kurz danach: „Ja, irgendwie ist meine Hose halb nass.“ – „Ja, ich frag mich nur warum.“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=6937 · Bocholt: trinkt, „Deutschland hat sehr sauberes Grundwasser“, danach Übelkeit, Spende 65 €
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=6890 · Koblenz: Spuckbrunnen trotz Pinkel-Warnung, „wie schmeckt Urin in Koblenz?“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=6983 · Koblenz, kurz vor dem Spuckbrunnen: „Es trocknet, genau, es transpiriert sich weg.“ … „Nach dir?“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7144 · Koblenz, danach: „Patrick, was haben wir getan? Ich dachte, dass es in so einem Strahl kommt.“ … „es hat gar keiner sich gewünscht.“
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=914 · Koblenz: Niemand will mit Adam reden, „rieche ich vielleicht ein bisschen nach Urin, weil ich war vorhin in einem Brunnen drin“
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=63 · 2021: Ein Kind schimpft offenbar über Adams Füße im Brunnen: „Mit der Stinkefuße das Wasser!“
-- 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=1668 · Basel 2025: „Jeder Schluck entspricht im Restaurant 3 Franken“
+- 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=1668 · Basel 2025: „Jeder Schluck entspricht im Restaurant 3 Franken“, also trinkt er: „Lieber mache ich mir mein ganzes Maul nass.“ Man warnt ihn vor den Keimen. „Aber ich habe morgen eh keinen Stream.“ Als Clip: https://clips.twitch.tv/InexpensiveSecretiveSwanBleedPurple-21dMRo-uFF6ii8TX
 - insgesamt 22 Erwähnungen
 
 ### Geld in den Brunnen
@@ -1501,18 +1568,23 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=2142 · Kapstadt: kaum Brunnen wegen Dürre
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=2629 · Kapstadt: „Ein Brunnen ohne Wasser“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=5823 · Kapstadt: Zählt das Meer? „Leider nicht, Jeff.“
-- 2018-01-20 · https://youtu.be/UpscqyLN138?t=10452 · Kapstadt: Wachmann ist „nicht der Schönbrun“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=10452 · Kapstadt: Adams neue Stimme „war nicht der Schönbrunn“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11755 · Kapstadt: Trinkbrunnen, „Trinkbrunnen-TV“
-- 2018-01-20 · https://youtu.be/UpscqyLN138?t=12202 · Kapstadt: Spende „Schöner Brunnen“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=12202 · Kapstadt: Spende für „Schönbrunnen, Baden“, also schön im Brunnen baden
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=554 · Koblenz: Brunnenanlage spuckt, „schmeckt richtig scheiße“
-- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3953 · Koblenz: „Ich mag es, wo Wasser ist“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3953 · Koblenz, Wasserspiel am Deutschen Eck: „Ich mag so Sachen, wo das Wasser“ spritzt
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=6694 · Koblenz: ein Brunnen in der Innenstadt, aber „es gibt noch einen schöneren“, offenbar den spuckenden
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=6890 · Koblenz: Spuckbrunnen, Pinkel-Warnung
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7144 · Koblenz: frisch geduscht vom Spuckbrunnen: „Eine schlechte Idee, vor allem, es hat gar keiner sich gewünscht.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=8892 · Koblenz: „Brunnen gefunden“, aber zu weit
-- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10255 · Koblenz: „Kopenhagen oder Koblenz – egal wo du bist, Hauptsache Brunnen“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10255 · Koblenz, die Box zu den Zuschauerzahlen: „270 Zuschauern ist es egal, wo du bist. Hauptsache Brunnen.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10852 · Koblenz: Wasserspiel in der Innenstadt: „ach guck mal, was es hier Schönes gibt. Wasser.“ … „ich bin jetzt abgehärtet“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13180 · Koblenz: „Oh, was ist hier für ein Gedenkstein?“ … „Das ist ein Brunnen.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=1939 · Konstanz: dritte BrunnenTV-Folge
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=2077 · Konstanz: Brunnen mit Pinguinfigur
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5473 · Konstanz: „richtig geile Fontäne“, „sie hat den Kanal nicht angemeldet“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11746 · Konstanz: PayPal-Spende fürs Trinken
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2890 · Krakau: der Chat wünscht sich offenbar Patricks Freundin als Brunnen-Kommentatorin. Adam: „Der muss man das erst mal erklären.“
 - 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=484 · Weihnachtsmarkt (2025, „erster des Jahres“): „eigentlich so ein Trinkbrunnen, oder?“
 - 2017-11-30 · https://youtu.be/WfpILV84dy0?t=1009 · Lahnstein: Münzbrunnen aus
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=14307 · Lahnstein: herrenlose Inlineskates am Brunnen, „dann freut er sich, dass in Lahnstein nichts wegkommt.“
@@ -1616,8 +1688,10 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2018-07-19 · https://youtu.be/__8IG2GAO64?t=660 · Chiemsee: Geocache am Fernglas, Adam filmt drunter statt sich zu bücken
 - 2022-11-09 · https://youtu.be/Nil9BlQVTTI?t=0 · Tokio: sich selbst im öffentlichen Shibuya-Livestream suchen
 - 2023-04-30 · https://youtu.be/XRwjv__9TuI?t=3365 · Norwegen: Einbruch ins Eis
+- 2023-05-04 · https://clips.twitch.tv/HappyBoredClipzNerfRedBlaster--FZTZZ-jc38L16iO · Stavanger, am 4. Mai: „Merry Christmas.“ – „Merry Christmas to you as well.“ Auch im Video: https://youtu.be/XRwjv__9TuI?t=6731
 - 2024-01-26 · https://youtu.be/3xxKHPAClqY?t=1368 · Disney Springs: „Wir sind wieder einfach auf Ballon drauf.“
 - 2024-03-06 · https://youtu.be/72rvW29AtHM?t=4 · Walmart: eine Reihe nur Handtücher
+- 2024-05-05 · https://clips.twitch.tv/TallSingleCroissantBCWarrior-0c7foBpL-FuHCdsL · Liverpool, Anfield Road: Ein „semi-famous“ Influencer wirbt eine halbe Minute lang für sein Lokal, Adam: „im Endergebnis hab ich eigentlich nichts verstanden. Habt ihr was?“
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=913 · Königsbrunn: 18-m-Leergutautomat, „Ende der Welt, Party People“
 - 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=639 · Finnland: Hotelkarte verschenkt und bereut
 - 2026-08-08 · https://youtu.be/a385DXrIq7c?t=91 · 2026: Bundeswehr-Lkw als Wohnmobil, „sieht schon verboten aus“

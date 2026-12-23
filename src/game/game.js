@@ -25,6 +25,7 @@ import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
 import { DiscordFans } from './discordfans.js';
 import { Grosse } from './grosse.js';
+import { KleineStreamer } from './kleine.js';
 import { Spendentexte } from './spendentexte.js';
 import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
@@ -179,6 +180,8 @@ export class Game {
     this.discord = new DiscordFans(this);
     // die großen Streamer (grosse.js): wer als Nächster raidet und wer als Nächster groß bietet
     this.grosse = new Grosse();
+    // … und die kleinen, die öfter mit ihren wenigen Leuten vorbeischauen (kleine.js): eigener Zufall
+    this.kleine = new KleineStreamer(this);
     // was Zuschauer zu ihrer Spende schreiben (spendentexte.js): eigener Zufall
     this.spendentexte = new Spendentexte();
     this.wetten = new Wetten(this);
@@ -288,8 +291,9 @@ export class Game {
     this.aussen = aussenTemp(this.streamT, salt);
     this.world.setZustand?.({ salt, aussen: this.aussen });
     this.memes.reset(this.stammSeed ?? this.streamT);
-    this.raidT = -1e9; // wann zuletzt jemand raidete (FACTS.raid; wer: grosse.raidVon)
+    this.raidT = -1e9; // wann zuletzt ein Großer raidete (FACTS.raid; wer: grosse.raidVon)
     this.grosse.reset(save.stats?.runs);
+    this.kleine.reset();
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
     // das Gedächtnis der Folgen gehört zum Stream wie tvLastRubrik: das Besondere der Folge davor (spezial.js) und die
@@ -955,6 +959,17 @@ export class Game {
   }
 
   /**
+   * OMIs Satz zu einem Rempler, zu einer zu schnellen Kurve oder zu einem Pflaster (damage.js): keiner, den sie in den
+   * letzten ANSAGE.sperre Sekunden gesagt hat, sonst der, der am längsten her ist; mit schweigen dann lieber keiner (null).
+   * (Code-Audit 11 R64-A9, 22.12.2026: Sie zog blind aus drei Sätzen. Nach dem dritten Rempler kam in jeder dritten
+   * Fahrt derselbe wie nach dem zweiten, und wer jede Kurve zu schnell nahm, hörte alle 25 Sekunden einen von drei
+   * Hinweisen.)
+   */
+  schadenSatz(kind, zone, schweigen = false) {
+    return damageLine(kind, zone, Math.random, { gesagt: this.omiGesagt, t: this.t, sperre: ANSAGE.sperre, schweigen });
+  }
+
+  /**
    * Sagt der Sprachausgabe, ob gerade eine Szene außer BrunnenTV läuft (Ladestopp, Kaugummiautomat; die Folge hat
    * speech.episode): Dann beginnt dort nur ein Satz der Szene, was schon wartete, kommt danach oder verfällt (speech.js
    * szene; Code-Audit 11 R28-S1). In jedem Bild (update) und gleich beim Beginn und Ende einer Szene.
@@ -1155,7 +1170,8 @@ export class Game {
       } else if (e.type === 'understeer' && this.t > (this.understeerSaid ?? -99) + 25) {
         // zu schnell für die Kurve: OMI sagt es freundlich (höchstens alle 25 s)
         this.understeerSaid = this.t;
-        this.say(damageLine('understeer'), 'worried', { priority: false });
+        const satz = this.schadenSatz('understeer', null, true);
+        if (satz) this.say(satz, 'worried', { priority: false });
       } else if (e.type === 'gear') this.onGear(e.gear);
       else if (e.type === 'reverseEnd') this.say(BOARD.reverseEnd, 'think', { priority: false });
     }
@@ -1434,7 +1450,7 @@ export class Game {
       return;
     }
     const kind = front ? 'frontal' : left === 1 ? 'last' : p.hits === 1 ? 'first' : 'more';
-    if (left > 0) this.later(0.6, () => this.say(damageLine(kind, e.zone), left === 1 || front ? 'worried' : 'talk', { priority: false }));
+    if (left > 0) this.later(0.6, () => this.say(this.schadenSatz(kind, e.zone), left === 1 || front ? 'worried' : 'talk', { priority: false }));
     this.burst(front ? CHAT.frontal : CHAT.crash, 3, 2);
     this.dsMoment('rempler');
     if (left <= 0) {

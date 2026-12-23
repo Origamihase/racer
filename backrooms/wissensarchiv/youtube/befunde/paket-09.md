@@ -414,30 +414,30 @@ Kurzinhalt: Sightseeing-Tag in San Francisco: Chinatown, erste chinesische Kirch
 
 ## Automat schluckt 2 mal meine Pizza! Pizza, Salat & Kuchen aus dem Automaten? (tuHA0o8rMTY, Stream 2022-04-12, hochgeladen 2022-04-14, video)
 https://youtu.be/tuHA0o8rMTY
-Kurzinhalt: Erster Tag der Alpentour (noch auf der Hinfahrt): Automaten-Center im Freiburger Hauptbahnhof; Pizzaautomat schluckt zweimal die Pizza, Salatautomat, 21/22-Euro-Käsekuchen, Kuckucksuhr, „Millionster Kunde“-Aktion mit Resten; Besuch von Knossi im Stream.
+Kurzinhalt: Erster Tag der Alpentour (noch auf der Hinfahrt): Automaten-Center im Freiburger Hauptbahnhof; Pizzaautomat schluckt zweimal die Pizza, Salatautomat, 22-Euro-Kuchen (offenbar eine Linzer Torte), Kuckucksuhr, Aktion „einmillionster Kunde“ mit Resten; Besuch von Knossi im Stream.
 - [Ort] 0:08 – Alpentour, Hinfahrt; Freiburg im Breisgau, Automaten-Center im Bahnhof.
-- [Person] Beschreibung – Knossi besucht den Stream (Streamer-Kollege, nur Parodiename); Schnitt: shocki5.
-- [Gag] 0:36 – „ich muss weg, es ist zu viel und es ist zu unangenehm für den anfang“.
-- [Ort] 1:49–2:32 – Fußgängerbrücke am Bahnhof, auf die man (laut Leuten) hochklettern kann; Adam ironisch: „es handelt sich um eine performance, die mit der DB-Sicherheit und Freiburg abgesprochen wurde“ (1:57).
-- [Mechanik] 2:05 – Spende per Text-to-Speech: „ich kaufe skyline tv live und betrüge leute“ (Spender „keys“).
+- [Person] Beschreibung – Knossi besucht den Stream, offenbar nicht vor Ort, sondern als Stimme in Adams Ohr: „Den habe ich gerade im Ohr.“ (16:46) (Streamer-Kollege, nur Parodiename); Schnitt: shocki5.
+- [Gag] 0:36 – Adam singt offenbar zur Begrüßung ein Lied auf die Subbomb („da kommt ne Subbomb“) und bricht ab: „Okay, ich muss weg. Es ist zu unangenehm für den Anfang.“
+- [Ort] 1:49–2:32 – Fußgängerbrücke am Bahnhof, auf die man laut den Leuten von der DB-Sicherheit hochklettern kann; Adam ironisch ans Aufsichtspersonal von Twitch: „Twitch-Administration, es handelt sich um eine Performance, die eben mit der DB-Sicherheit von Freiburg abgesprochen wurde.“ (1:55). Zweifel folgen sofort: „Oder die haben gesagt, was man nicht machen sollte.“
+- [Mechanik] 2:05 – Spende per Text-to-Speech: „ich kaufe skyline tv live und betrüge leute“ (Spender offenbar Kieskauer; angesagt werden „5000 Euro“, Adam: „Ich glaube nicht.“).
 - [Mechanik] 2:40 – Zuschauer haben für die Aktion ein Budget von mindestens 100 Euro zusammengelegt; Abstimmungen im Chat (z. B. „79 prozent sagen ja“ 5:37, Kuchenkauf per Abstimmung 8:04).
 - [Gag] 2:49–3:29 – Automatensortiment: Backmischung, Äpfel, eine Kuckucksuhr – „erstes andenken von der alpentour: ich habe mir eine kuckucksuhr mit euch geholt“; „privat hätte ich das so nie gemacht“.
-- [Fakt] 3:45 – Adam braucht dringend ein Deo, es gibt aber keinen Deo-Automaten.
-- [Gag] 4:10–6:41 – Pizzaautomat (umgebaute „Waschmaschine“, riesige Blase in der Scheibe): erste Pizza fällt hinten runter, leerer Karton, 8 Euro; zweiter Versuch (7 Euro) – wieder geschluckt; „das teil ist außer betrieb ... ich habe das teil wieder kaputt gemacht“ (6:41).
-- [Gag] 5:12 – „da haben die extra 40.000 euro am automaten gebaut und dann sowas – wir wurden hintergangen“.
-- [Gag] 6:57 – „ich als großverdiener keine pizza“ vs. ein Kind.
-- [Fakt] 7:05 – Sushi-/Maki-Box aus dem Automaten (vegan, 6,50 Euro); Adam nimmt viel Sojasauce: „je mehr desto besser“.
-- [Gag] 8:04–8:41 – Käsekuchen aus dem Automaten für 21–22 Euro („ich habe monatelang gespart für diesen kuchen“ 12:25); schmeckt „einfach nach einem frischen käsekuchen“ (10:35); „kein kuchenstück, das ist für eine ganze familie ... oma irenes sechzigster“ (12:35).
+- [Fakt] 3:45 – Offenbar eine Durchsage aus dem Stream, die Adam mitten im Automaten-Center blamiert: „Hallo, gibt es hier einen Deo-Automaten? Ich rieche leider nicht gut.“ Adam erklärt den Umstehenden, das sei nur ein Spaß der Zuschauer.
+- [Gag] 4:10–6:41 – Pizzaautomat (umgebaute „Waschmaschine“, mit einem „Spliss“ in der Scheibe; die Pizza wirft eine riesige Blase und bleibt offenbar deshalb hängen): erste Pizza fällt hinten runter, leerer Karton, 8 Euro; zweiter Versuch (7 Euro) – wieder geschluckt; „das teil ist außer betrieb ... ich habe das teil wieder kaputt gemacht“ (6:41).
+- [Gag] 5:12 – „Da haben die extra für zigtausend Euro so einen Automaten gebaut und dann sowas. Wir wurden hintergangen“.
+- [Gag] 6:57 – Nach Adam kann am kaputten Automaten auch der Nächste keine Pizza mehr ziehen. Adam tröstet ihn: „Und ich frag mich, was besser ist, wenn ich als Großverdiener keine Pizza bekomme oder du.“
+- [Fakt] 7:05 – Sushi-/Maki-Box aus dem Automaten (vegan, 6,50 Euro); Adam mag eigentlich keine Sojasauce und kippt sie genau deshalb drauf: „wenn ich jetzt keine Sojasoße mag, wie viel sollte ich dann drauf machen? Letztendlich ist doch je mehr, desto besser, oder?“ Der Chat ruft Stopp, zu spät: „Das ist nicht der Sushi, das ist die Sojasauce.“ (8:00)
+- [Gag] 8:04–8:41 – Kuchen aus dem Automaten für 21–22 Euro, offenbar eine Linzer Torte („Ich habe monatelang gespart für diesen Kuchen.“ 12:30). Beim Probieren die Einsicht: „Ich glaube, so ein Kuchenstück ist für eine ganze Familie.“ (12:37) Den könne man mitbringen, wenn man verschwitzt hat, „dass du heute zu Oma Irenes Geburtstag kommst und die ihren 60. feiert“. Den Käsekuchen hatte er schon vorher: „es schmeckt einfach nach frischem Käsekuchen“ (10:36).
 - [Gag] 9:03–10:03 – Salatautomat „24/7, salatbar neu erfunden“; keine Gabel – nur Löffel.
-- [Gag] 11:13 – Creativ-Werkstatt-Automat (soziales Projekt): Adam kauft trotzdem, „kein betrug des todes“; Running Gag „Scam-Betrug“.
+- [Gag] 11:13 – Creativ-Werkstatt-Automat (soziales Projekt): „Aber komm, Mitleidskauf, hier die vier Euro.“ Adam zahlt sie, „damit die denken, dass das Erfolg hat“, und entdeckt dann den Preis: „Scambetrug des Todes. Das kostet eigentlich“ 3,80 (das Wort „Mitleidskauf“ fällt hier zum ersten Mal); Running Gag „Scam-Betrug“.
 - [Gag] 13:07–14:50 – Masken-Automat (Apotheke) hängt; pro Einkauf eine Maske; „kann ich euch eine maske anbieten“.
-- [Fakt] 16:31 – Aussage im Stream: „ich mache das auch nur im stream ... privat trinke ich nie“ (Sprecher im Transkript nicht eindeutig).
-- [Gag] 17:16 – Diskussion „hässlichste Stadt“: Karlsruhe wird genannt.
-- [Mechanik] 17:47–22:24 – Aktion „Sie sind der millionste Kunde!“: Adam verschenkt am Tisch die Reste (angebissener Käsekuchen, geöffneter Salat, Likör, Klorolle) an Passanten; „der schnellste gewinnt“; „seid jubiläum“.
+- [Fakt] 16:31 – Der junge Mann, mit dem Adam den Käsekuchen-Likör teilt, würde sich so etwas privat nicht kaufen. Adam, ironisch: „Ja, so geht es mir genauso. Ich mache das auch nur im Stream.“ … „Ich nehme auch privat nie Drogen, nur im Stream.“ [kein Gag]
+- [Gag] 17:16 – Der junge Mann am Automaten kommt aus Karlsruhe. Knossi stichelt offenbar im Ohr: „sag ihm ehrlich, Karlsruhe ist wirklich die hässlichste Stadt, die du kennst“. Adam richtet es aus: „Das ist, glaube ich, die hässlichste Stadt, die es gibt, ne?“ Der Karlsruher nimmt es offenbar gelassen, da gebe es noch andere.
+- [Mechanik] 17:47–22:24 – Aktion „Sie sind der einmillionste Kunde!“: Adam verschenkt am Tisch die Reste (angebissener Käsekuchen, geöffneter Salat, Likör, Klorolle) an Passanten; „der schnellste gewinnt“; „seid jubiläum“.
 - [Fakt] 21:00 – „ich habe ein budget von den zuschauern zusammen gesammelt bekommen, das gebe ich aus“.
-- [Ort] 22:31 – Danach Zug: „aus dem bordbistro“; Türen schließen.
+- [Ort] 22:31 – Mit fast leerem Kamera-Akku springt Adam in einen stehenden Zug, um im Bordbistro noch Besteck zu holen. Im Ohr hofft offenbar Knossi auf das Schlimmste: „Bitte lass die Türen schließen und abfahren, Alter. Komm, gönn, gönn.“ Adam findet das Bistro nicht und muss wieder raus: „Jesus, der fährt schon ab?“ (22:59)
 - [Fakt] 24:13 – Verabschiedung „danke fürs zuschauen, bis morgen, da sind wir dann richtig offiziell in den alpen“.
-- [Idee] Weltobjekt Pizzaautomat, der jede zweite Pizza schluckt; Aktion „Sie sind der millionste Kunde!“ als Durchsage; Sammel-Item Kuckucksuhr; Käsekuchen für 21 Euro als teuerstes Power-up.
+- [Idee] Weltobjekt Pizzaautomat, der jede zweite Pizza schluckt; Aktion „Sie sind der einmillionste Kunde!“ als Durchsage; Sammel-Item Kuckucksuhr; Kuchen für 21 Euro (offenbar eine Linzer Torte) als teuerstes Power-up.
 
 ## Ein Tag in Zürich! Cynthia zeigt uns ihre Heimat! (O5l2BqdxN4k, Stream 2022-04-13, hochgeladen 2022-04-16, video)
 https://youtu.be/O5l2BqdxN4k
@@ -768,33 +768,33 @@ Kurzinhalt: VIP-Stream (nicht auf Twitch) vom CSD Hamburg mit Model Rike und Lar
 
 ## Du bist doch der Typ von Knossi! Stream von der Gamescom 2022 (yx7f3nEqOGQ, Stream 2022-08-25/26, hochgeladen 2022-08-30, video)
 https://youtu.be/yx7f3nEqOGQ
-Kurzinhalt: Adam streamt bei Hitze von der Gamescom 2022 in Köln: 360-Grad-Kamera auf Kettenfahrzeug, Begegnungen mit vielen Fans („der Typ von Knossi“), Cosplay, Merch-Händler, 40-Euro-Mystery-Box mit Figur, exotisches Getränk, 650-Euro-Mystery-Box, Autogrammwünsche.
+Kurzinhalt: Adam streamt bei Hitze von der Gamescom 2022 in Köln: 360-Grad-Kamera auf Kettenfahrzeug, Begegnungen mit vielen Fans („der Typ von Knossi“), Cosplay, Merch-Händler, 40-Euro-Mystery-Box mit Figur, ein vermeintlich exotisches Getränk, eine Statue für 650 Euro, Autogrammwünsche.
 - [Ort] 0:00 – Gamescom 2022, Kölnmesse; große Hitze draußen; Hallen 4.0, 7.
 - [Fakt] 1:01–1:09 – Adam hat „vor fünf jahren auf youtube in 360 grad“ gestreamt, mit einer großen Kugelkamera.
 - [Fakt] 1:16–2:40 – Aussteller zeigt 360-Grad-Kamera auf ferngesteuertem Kettenfahrzeug (Modellbau, Akku), Bediener wird später herausretuschiert, simulierte „Flüge“ durch Messehallen; Profi-Kopf für 7000 Euro.
-- [Gag] 3:05 – „wenn du mit der geschwindigkeit von der polizei angehalten wirst“; Adam: „ich bin der typ von monte“ (3:12; Umkehrung von „der Typ von Knossi“, auch CSD 1:18).
+- [Gag] 3:05 – Zur ferngesteuerten Kamera: „Da würde mich aber auch nicht wundern, wenn du von der Polizei angehalten wärst bei der Geschwindigkeit.“ Dann stellt sich Adam vor: „Ich bin der Typ von Monte.“ (3:13; Umkehrung von „der Typ von Knossi“, auch CSD 1:18).
 - [Gag] 3:19 – „mit dem teil fünf minuten gamescom und dann bin ich draußen“.
-- [Gag] 3:43 – „warum hat eigentlich niemand einen imkeranzug an?“ (Ganzkörperschutz vor Menschenmassen).
-- [Gag] 4:53 – Autogramm-Wunsch „an einer erogenen zone“ – „zum glück ist mein name nicht so lang“.
-- [Person] 5:02–5:32 – Mods: Chat sei „besser geworden in letzter zeit, nicht mehr so viele timeouts“; Mod „Ronny“ (Hörfehler möglich). [Bemerkung zu Behinderung: kein Gag]
-- [Gag] 5:41–5:50 – Adam zittert vor Aufregung/Stress, singt spontan einen Schlager-Satz über „die normalität des zitterns“ (eigener Spontan-Gag, kein Fremdtext).
+- [Gag] 3:36 – Ein Besucher weiß, was man bei „7 vs. Wild“ tragen müsste, einen Imkeranzug: „geschützt von oben bis unten, Imkeranzug, dir kann nichts passieren“. Adam: „Das klingt geil, ich habe aber Angst, dass Fritz Meinecke dann anruft und sagt, nein, das sind 47 Teile.“ Erlaubt sind in der Show nur sieben Gegenstände. (Whisper)
+- [Gag] 4:53 – Adam darf sich aussuchen, wo er sein Autogramm hinsetzt, und macht erst einen anzüglichen Witz. Dann passt es doch: „Zum Glück ist mein Name nicht so lang.“ (Whisper) [kein Gag]
+- [Person] 5:02–5:32 – Zwei Moderatoren aus dem Chat von Ronny (offenbar Ronny Berger), einer streamt „auch immer mal wieder mit Ronny“. Der Chat sei „besser geworden in letzter Zeit“, man müsse nicht mehr so viele Leute sperren. (Whisper) [Bemerkung zu Behinderung: kein Gag]
+- [Gag] 5:41–5:50 – Ein Fan zittert, und zwar wegen Adam. Der überlässt ihm das Mikrofon: „Das ist dann egal, wie sehr du zitterst, das absorbiert das.“ Dazu erfindet er einen Schlager, „der nennt sich Menschen sind zum Zittern da. Und beschreibt die Normalität des Zitterns.“ (Whisper)
 - [Fakt] 5:59–6:09 – Fotos mit Fans im Minutentakt, „langsam artet das schon aus“.
-- [Person] 6:26 – Grüße an „Janka“ und „Bianca“ (Zuschauerinnen).
+- [Person] 6:26 – Ein Fan filmt Adam für Bianca: „Bianca, liebe Grüße zu dir. Ich habe ihn gefunden.“ (Whisper)
 - [Fakt] 7:42–8:31 – Fans: „ich kenne dich schon länger als knossi“; „ich vergesse immer zu abonnieren“.
-- [Gag] 9:07 – Nach einem verlorenen Spiel: „ich spiele dieses spiel nie wieder“.
+- [Gag] 8:55 – Adam will am Dialekt erraten, wo ein Fan herkommt, und lässt ihn „Fische“ sagen: „Du bist Schleswig-Holstein?“ Falsch, nur „die Gegend ist schon gut“. Adam zieht die Konsequenz: „ich spiele dieses Spiel nicht wieder.“ (Whisper)
 - [Fakt] 10:05 – Cosplayerin trägt „vier paar strumpfhosen“ bei Hitze.
 - [Fakt] 10:22–10:44 – Grünes Bändchen „ab 12“, weil Ausweis vergessen; FSK-18-Bereich abgeschirmt „wie eine spielothek“.
 - [Gag] 11:17 – „ich habe nicht so viel ahnung, aber ich bin wissbegierig und lerne viel“.
-- [Fakt] 13:31 – „Adam-Security“ prüfte selbstgebastelte Cosplay-Waffen.
-- [Gag] 15:38 – „ich komme aus frankfurt“ (Witz über Frankfurt-Klischees). [vorsichtig]
-- [Mechanik] 16:02–17:30 – Mystery-Box für 40 Euro: Adam fragt nach „Bewertungsbeleg“ (Quittung); „kein betrug, chat“; Inhalt: Figur einer virtuellen Sängerin (Hologramm-Konzerte), originalverpackt angeblich 1500 Euro auf der Börse.
-- [Fakt] 17:38–18:12 – Fan kennt Adam aus Clip-Compilations; Rückblick: frühere Gamescom mit sieben Stunden Wartezeit an einem Stand.
-- [Fakt] 21:33–22:16 – Exotisches Getränk probiert: „schmeckt recht nah an einem lolli“; „hat der chat bezahlt“.
-- [Fakt] 22:16–22:31 – Mystery-Box/Statue für 650 Euro.
-- [Fakt] 23:12 – T-Shirt-Autogramm abgelehnt „aus lizenzrechtlichen gründen“ – Adam hat „bald eine t-shirt-kooperation“.
+- [Gag] 13:33 – Zeile aus Adams Stegreif-Rap für Fallout-Cosplayer, kein echter Vorfall: „MC Adams Security war am Anfang sehr besorgt“, habe dann aber geprüft, „ob die schießen, ob sie wehtun“. (Whisper)
+- [Gag] 15:38 – Adam soll Knossi für „7 vs. Wild“ einen Chip einpflanzen, er sei doch „der Technikexperte für die Insel“. Er antwortet mit einem derben Witz über Schmuggel in Frankfurt. (Whisper) [kein Gag]
+- [Mechanik] 16:02–17:30 – Mystery-Box für 40 Euro: Adam fragt aus Spaß nach einem „Bewirtungsbeleg“ (16:17); Inhalt: ein T-Shirt, das im Dunkeln leuchtet, und die Figur einer virtuellen Sängerin (Hologramm-Konzerte), originalverpackt angeblich 1500 Euro auf der Börse.
+- [Fakt] 17:38–18:12 – Fan kennt Adam aus Clip-Compilations; Rückblick auf die Gamescom 2019: Vor dem Fortnite-Stand habe jemand sein Geschäft verrichtet. Adam: „Oh, war das aus Unzufriedenheit gegenüber Fortnite?“ – „Nein, weil die sieben Stunden Wartezeit hatten.“ (17:52) (Whisper) [kein Gag]
+- [Fakt] 21:33–22:16 – Adam probiert ein Getränk mit Lutscher-Geschmack: „das schmeckt schon echt nah an einem Lolli dran. Der hat so einen guten Abgang.“ (Whisper)
+- [Fakt] 22:16–22:31 – Keine Mystery-Box: Zwei Besucher haben 650 Euro für eine Statue aus dem damals noch nicht erschienenen „Diablo 4“ bezahlt. (Whisper)
+- [Gag] 23:10 – Adam soll ein T-Shirt unterschreiben: „Ich glaube ja aus lizenzrechtlichen Gründen nicht, weil ich jetzt schon bald eine T-Shirt-Kooperation habe.“ – „Verständlich.“ Auf die Rückfrage, ob das ernst gemeint sei, löst er offenbar auf: ein Scherz („Kappa“). (Whisper)
 - [Gag] 23:51–24:25 – Wortverwirrung „versteigern oder ersteigern?“
-- [Fakt] 24:33–24:50 – Zwei Kameramänner im Team; Dank an Mods und Technik; „bis morgen“.
-- [Idee] Chatzeile „Du bist doch der Typ von Knossi!“ (Parodiename) mit Antwort „Ich bin der Typ von Monte“; Mystery-Box-Mechanik mit Quittung („Bewertungsbeleg“); Imkeranzug als Kostüm-Item.
+- [Fakt] 24:33–24:50 – Zwei Kameramänner im Team, Bauma und Yakuno; Dank an Mods und Technik; „Bis morgen!“ (Whisper)
+- [Idee] Chatzeile „Du bist doch der Typ von Knossi!“ (Parodiename) mit Antwort „Ich bin der Typ von Monte“; Mystery-Box-Mechanik mit der Frage nach dem „Bewirtungsbeleg“; Imkeranzug als Kostüm-Item.
 
 ## Ausgesetzten Teddybär gerettet! Crumbacher Muschelfest & Flohmarkt Scam (a1zYg5zfzQ8, Stream 2022-09-04, hochgeladen 2022-09-08, video)
 https://youtu.be/a1zYg5zfzQ8

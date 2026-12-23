@@ -25,8 +25,10 @@
 //   „Das war beim Einfädeln vor einer Baustelle“): Wer steht, kommt nicht zur Seite; ausgeschert und zurückgezogen
 //   wird im Rollen und nur, so weit Platz ist; wer dafür zurücksetzen muss, dem machen die hinter ihm Platz; und in
 //   der Baustelle kommt der Nachschub nicht schneller, als dort gefahren wird. Und was die Rüttel-Probe am 22.12.2026
-//   fand: Wer mitten im Wechsel umkehrt, dreht erst die Nase, und wer dort festsitzt, dem machen sie auch Platz. Zu
-//   jeder Lage gehört ihre Gegenprobe: dieselbe Lage mit ausgeschalteter Regel – dort muss die Prüfung anschlagen.
+//   fand: Wer mitten im Wechsel umkehrt, dreht erst die Nase, und wer dort festsitzt, dem machen sie auch Platz. Und der
+//   Wunsch des Eigentümers vom 23.12.2026: Am Stauende schaltet der letzte Wagen die Warnblinkanlage ein (Teil 2 zählt
+//   es im Labor mit). Zu jeder Lage gehört ihre Gegenprobe: dieselbe Lage mit ausgeschalteter Regel – dort muss die
+//   Prüfung anschlagen.
 //
 // Die Grenzen in Teil 2 sind gemessene Zahlen mit Abstand nach beiden Seiten; woher jede kommt, steht an ihr
 // (GRENZEN). Gegenprobe: Derselbe Prüfstand läuft auch am Stand vor der Überarbeitung (main 9806ac2, mit diesem
@@ -349,6 +351,18 @@ const GRENZEN = {
   // kommt). Neu 1,45 bis 11,2 – 1,45 ist der Sattelzug im Kriechen (AUS.laengen in traffic.js: 23,9 m), und zwar
   // genau; bisher 0,55 („quer“), 0,83 („steht“) und 1,31 („ende“).
   wechselWeg: 1.44,
+  // Stauende (der Eigentümer, 23.12.2026: „Wenn es auf der Autobahn wegen eines Staus zum absoluten Stillstand kommt,
+  // sollte der letzte Wagen die Warnblinkanlage einschalten“): So viele Sekunden steht der letzte Wagen einer Schlange
+  // ohne Warnblinker, je Lage. (Null muss es nicht ganz sein: Rollt hinter ihm schon der Nächste heran und zeigt dabei,
+  // wohin er muss, warnt für den Augenblick keiner von beiden.) Neu 0,0 in jeder Lage, mit verschobenem Zufall (RUETTEL
+  // 1 bis 3) einmal 1,6 s („ende“); bis dahin die ganze Zeit, 1.936 von 1.937 s („ende“ allein 16).
+  stauDunkel: 6,
+  // Mitten in der Schlange: so viele Sekunden warnt einer noch, dessen Hintermann schon länger als 3,5 s da ist, und so
+  // oft schaltet dort einer den Warnblinker ein, je Lage. Neu 0,0 s und höchstens 4-mal, mit verschobenem Zufall
+  // (RUETTEL 1 bis 3) 5,6 s und 7-mal; zählt hinter einem nur, wer schon steht oder kriecht (die erste Fassung), sind es
+  // hinter dem quer stehenden Mini Adam in jedem der beiden Keime 46 bis 115 s und 31- bis 48-mal.
+  stauMitte: 20,
+  stauMitteAn: 20,
 };
 
 const LAGEN = {
@@ -542,6 +556,18 @@ function teil2() {
     ok(alle.every(([, r]) => r.drehtImStand <= GRENZEN.drehtImStand), `Wagen drehten sich im Stand (Grad; Grenze ${GRENZEN.drehtImStand}): ${faellt((r) => r.drehtImStand > GRENZEN.drehtImStand, (r) => r.drehtImStand, 2)}`);
     ok(alle.every(([, r]) => r.rutscht <= GRENZEN.rutscht), `Ein Wagen rutschte quer zu seiner Nase (m am Stück; Grenze ${GRENZEN.rutscht}): ${faellt((r) => r.rutscht > GRENZEN.rutscht, (r) => r.rutscht, 2)}`);
     ok(alle.every(([, r]) => r.roh.wechselGanz > 0 && r.wechselWegMin >= GRENZEN.wechselWeg), `Ein Wagen wechselte die Spur auf weniger als ${GRENZEN.wechselWeg} eigenen Längen: ${faellt((r) => !(r.roh.wechselGanz > 0 && r.wechselWegMin >= GRENZEN.wechselWeg), (r) => r.wechselWegMin, 2)}`);
+  }
+  // Am Stauende warnt der letzte Wagen, und nur er (der Eigentümer, 23.12.2026; bis dahin rot in vier Lagen)
+  {
+    const summe = (k) => alle.reduce((q, [, r]) => q + r.roh[k], 0);
+    const je = (k) => alle.filter(([, r]) => r.roh[k] > 0).map(([name, r]) => `${name} ${f1(r.roh[k])}`).join(', ');
+    zeige(`Stauende: Der Letzte stand ${f1(summe('stauEnde'), 0)} s (${je('stauEnde')}), davon ohne Warnblinker ${f1(summe('stauDunkel'))} s (${je('stauDunkel')}); in der Schlange ${f1(summe('stauMitte'), 0)} s, davon mit Warnblinker ${f1(summe('stauMitteWarnt'))} s (${je('stauMitteWarnt')}), dort eingeschaltet ${summe('stauMitteAn')}-mal (${je('stauMitteAn')})`);
+    // (sonst prüfte das Labor hier nichts: In 20 Spielminuten je Lage stehen hinter Mini Adam immer einige)
+    ok(summe('stauEnde') > 60 && summe('stauMitte') > 60, `Stauende: Im Labor staute es sich kaum (der Letzte stand ${f1(summe('stauEnde'), 0)} s, die anderen ${f1(summe('stauMitte'), 0)} s) – die Prüfung hat nichts zu prüfen`);
+    for (const [name, r] of alle) {
+      ok(r.roh.stauDunkel <= GRENZEN.stauDunkel, `${name}: Der letzte Wagen im Stau stand ${f1(r.roh.stauDunkel)} s von ${f1(r.roh.stauEnde)} s ohne Warnblinker (Grenze ${GRENZEN.stauDunkel} s)`);
+      ok(r.roh.stauMitteWarnt <= GRENZEN.stauMitte && r.roh.stauMitteAn <= GRENZEN.stauMitteAn, `${name}: Mitten in der Schlange warnblinkte einer ${f1(r.roh.stauMitteWarnt)} s von ${f1(r.roh.stauMitte)} s, und ${r.roh.stauMitteAn}-mal schaltete dort einer den Warnblinker ein (Grenzen ${GRENZEN.stauMitte} s und ${GRENZEN.stauMitteAn}-mal)`);
+    }
   }
   // hinter einem Bummler ganz links hängt niemand lange: Wer schneller will, fährt rechts an Mini Adam vorbei (vor dem
   // Zweiten Blick: rot)
@@ -1626,7 +1652,8 @@ function teil4() {
         if (tLkw === Infinity && lkw.lane === 2 && !lkw.change) tLkw = t;
         if (tPkw === Infinity && pkw.lane === 2 && !pkw.change) tPkw = t;
         if (tLkw === Infinity && pkw.change && pkw.change.to === 2 && pkw.change.t >= pkw.change.delay) draengt = true;
-        if (tLkw === Infinity && pkw.blink === -1) blinkt += DT;
+        // (als Letzter im Stau warnblinkt er, solange er steht: Seinen Wunsch zeigt dann nur will)
+        if (tLkw === Infinity && (pkw.blink === -1 || pkw.will === 2)) blinkt += DT;
         return tLkw === Infinity || tPkw === Infinity;
       });
       return { tLkw, tPkw, draengt, blinkt };
@@ -1644,8 +1671,8 @@ function teil4() {
   }
 
   // Der Weg um ein Hindernis, das zwei Spuren versperrt: Mini Adam steht quer über den beiden rechten Spuren, vorn auf
-  // der linken von beiden steht ein Lkw. Er blinkt nach links (nie nach rechts: Dort steht dasselbe Hindernis), rollt
-  // über die Spur daneben um ihn herum und ist binnen einer halben Minute vorbei. Zwei Gegenproben: Bleiben Lkw ohne
+  // der linken von beiden steht ein Lkw. Er blinkt nie nach rechts (dort steht dasselbe Hindernis), sondern rollt nach
+  // links um ihn herum und ist binnen einer halben Minute vorbei. Zwei Gegenproben: Bleiben Lkw ohne
   // Ausnahme auf den rechten Spuren, steht er für immer (vor dem Zweiten Blick: rot); bewertet er die Spur daneben
   // ohne den Platz zum Ausscheren, blinkt er nach rechts und zieht dorthin, wo es auch nicht weitergeht – das zeigt
   // sich, solange er noch heranrollt (70 m dahinter mit 30 km/h: Steht er erst dicht hinter Mini Adam, fehlt ihm für
@@ -1662,7 +1689,8 @@ function teil4() {
           vorbei = t;
           return false;
         }
-        if (lkw.blink > 0 || lkw.will === 3 || (lkw.change && lkw.change.to === 3)) rechts += DT;
+        // (1: rechts – 2 ist der Warnblinker, den er als Letzter im Stau anhat)
+        if (lkw.blink === 1 || lkw.will === 3 || (lkw.change && lkw.change.to === 3)) rechts += DT;
       });
       return { rechts, vorbei };
     };
@@ -1692,11 +1720,13 @@ function teil4() {
   // 30 km/h, alle 20 m). Er blinkt ohne Unterbrechung, bis er hinüberzieht – wer ihn hineinlassen soll, sieht den
   // Blinker auch in dem Augenblick, in dem gerade einer neben ihm ist. Gegenprobe: Hält der Wunsch nur einen Blick
   // lang, geht der Blinker mit jedem Vorbeifahrenden aus (im Labor stand die Schlange damit 225 bis 481 s statt gut 100).
+  // (Hinter ihm steht noch einer: Als Letzter im Stau hätte er den Warnblinker an, siehe unten.)
   {
     const blinkt = (Verkehr) => {
       const P = adam(0, 2.5, 0);
       const B = buehne({ Verkehr, spieler: P });
       const lkw = B.auto(-18, 2, 0, { kind: 'lkw', wunsch: 85 });
+      B.auto(-55, 2, 0, { bleibt: true }).halt = true;
       for (let i = 0; i < 11; i++) B.auto(-30 - i * 20, 1, 30, { bleibt: true });
       let an = 0;
       let aus = 0;
@@ -2378,7 +2408,7 @@ function teil4() {
       const c = B.auto(-50, 3, 0, { kind: 'lkw', wunsch: 85 });
       c.s = vorn.s - (vorn.len + c.len) / 2 - 8.9;
       // (mal: so oft setzt er zurück · auf: so weit rückt er nach dem ersten Mal wieder auf, solange der Vordermann
-      // blinkt · stumm: so lange blinkt er dabei selbst nicht)
+      // blinkt · stumm: so lange zeigt er dabei selbst nicht hinaus – als Letzter im Stau hat er den Warnblinker an)
       const r = { zurueck: 0, vorbei: Infinity, platz: 0, mal: 0, auf: 0, stumm: 0 };
       let setzt = false;
       let hinten = null;
@@ -2391,7 +2421,7 @@ function teil4() {
         if (c.vz > 0) r.platz = luecke(vorn, c);
         if (hinten !== null && blinkt && t < blinkt[1]) {
           r.auf = Math.max(r.auf, c.s - hinten);
-          if (c.blink === 0) r.stumm += DT;
+          if (Math.abs(c.blink) !== 1 && c.will === null) r.stumm += DT;
         }
         if (c.s > vorn.s + (c.len + vorn.len) / 2 + 2) {
           r.vorbei = t;
@@ -3255,6 +3285,305 @@ function teil4() {
     zeige(`F wechselt selbst, sein Vordermann zieht auf dieselbe Spur hinaus: ${zeile(r3)} (sieht ihn auf der alten Spur nicht kommen: ${zeile(g3)})`);
     ok(r3.every((o) => o.netz === 0 && o.hart >= -BEQUEM && o.hinter && o.drueben), `Wer selbst wechselt, sieht den Vordermann kommen: F bremst ${zeile(r3)} (höchstens ${f1(BEQUEM, 2)} m/s², ohne Netz, hinter A: ${r3.map((o) => o.hinter && o.drueben).join(', ')})`);
     ok(g3.every((o) => o.netz > 0), `Wer selbst wechselt, sieht den Vordermann kommen, Gegenprobe (sieht ihn nicht): ${zeile(g3)} – das Netz griff nicht in jeder Lage ein`);
+  }
+
+  // Am Stauende warnt der Letzte (der Eigentümer, 23.12.2026: „Wenn es auf der Autobahn wegen eines Staus zum absoluten
+  // Stillstand kommt, sollte der letzte Wagen die Warnblinkanlage einschalten. Checke bitte die StVO“ – § 16 Abs. 2
+  // erlaubt es, um andere zu warnen, zum Beispiel bei Annäherung an einen Stau). Sechs Lagen; bis dahin warnte einer nur
+  // drei Sekunden lang nach einer scharfen Bremsung aus hohem Tempo (NurNachDerBremsung).
+  // (1) Auf den drei rechten Spuren steht je eine Schlange, die mittlere ist die kürzeste. Dorthin fährt einer mit 130 km/h,
+  // und gut 13 s nach ihm der Nächste. Jeder warnt, lange bevor er steht, und ohne Unterbrechung, bis der Nächste hinter
+  // ihm steht. Dunkel ist das Stauende nie, und weiter vorn warnt niemand. Fährt die Schlange an, gehen die Warnblinker
+  // aus. Auf der Gegenfahrbahn ist es genauso. Zwei Gegenproben: wie bis dahin (dunkel), und jeder hält sich für den
+  // Letzten (dann warnt die ganze Schlange).
+  {
+    class NurNachDerBremsung extends LaborVerkehr {
+      naht() {
+        return false;
+      }
+
+      stauende() {}
+    }
+    class JederWarnt extends LaborVerkehr {
+      reihe(R, c, seite, lane) {
+        return seite < 0 ? null : super.reihe(R, c, seite, lane);
+      }
+    }
+    // (die Schlangen: auf Spur 2 vier Wagen, daneben je zehn – wer dort heranfährt, will nicht hinüber. Der erste hält,
+    // bis die Lage ihn fahren lässt. stelle: setzt einen so viele Meter hinter den ersten. Liefert die auf Spur 2)
+    const schlangen = (stelle) => {
+      const alle = [];
+      for (const lane of [1, 2, 3]) {
+        for (let i = 0; i < (lane === 2 ? 4 : 10); i++) alle.push(stelle(i * 7.6, lane, 0, { wunsch: 120, bleibt: true }));
+      }
+      const erste = alle.filter((c, i) => !i || alle[i - 1].lane !== c.lane);
+      for (const c of erste) c.halt = true;
+      return { spur2: alle.filter((c) => c.lane === 2), erste };
+    };
+    const heran = (Verkehr, gegen) => {
+      const B = buehne({ Verkehr });
+      const stelle = (hinten, lane, kmh, o) => (gegen ? B.gegen(400 + hinten, lane, kmh, o) : B.auto(-hinten, lane, kmh, o));
+      const { spur2, erste } = schlangen(stelle);
+      const K = [stelle(320, 2, 130), stelle(820, 2, 130)];
+      const reihe = [spur2.pop(), ...K];
+      // (ab: so viele Sekunden, bevor er steht, warnt jeder der beiden · weg: so oft geht sein Warnblinker aus, bevor
+      // der Nächste steht · noch: so lange warnt einer noch, wenn der hinter ihm steht · aus: so lange noch, wenn die
+      // Schlange wieder rollt)
+      const r = { ab: [NaN, NaN], weg: 0, dunkel: 0, vorn: 0, noch: 0, aus: 0 };
+      const an = K.map(() => null);
+      const steht = K.map(() => null);
+      let vorher = [];
+      let los = null;
+      let rollt = null;
+      B.spiele(45, (t) => {
+        const warnt = reihe.map((c) => c.blink === 2);
+        K.forEach((c, i) => {
+          if (warnt[i + 1] && an[i] === null) an[i] = t;
+          if (steht[i] === null && c.speed < 0.3) {
+            steht[i] = t;
+            r.ab[i] = t - (an[i] ?? Infinity);
+          }
+        });
+        if (los === null) {
+          if (!warnt.some(Boolean)) r.dunkel += DT;
+          if (spur2.some((c) => c.blink === 2)) r.vorn += DT;
+          reihe.forEach((c, i) => {
+            const folgt = i < 2 ? steht[i] : null;
+            if (vorher[i] && !warnt[i] && folgt === null) r.weg++;
+            if (warnt[i] && folgt !== null) r.noch = Math.max(r.noch, t - folgt);
+          });
+          vorher = warnt;
+          if (steht[1] !== null && t > steht[1] + 6) {
+            los = t;
+            for (const c of erste) c.halt = false;
+          }
+        } else {
+          if (rollt === null && K[1].speed > 3) rollt = t;
+          if (warnt.some(Boolean)) r.aus = rollt === null ? 0 : t - rollt;
+        }
+      });
+      return r;
+    };
+    for (const gegen of [false, true]) {
+      const wo = gegen ? 'Stauende auf der Gegenfahrbahn' : 'Stauende';
+      const r = heran(LaborVerkehr, gegen);
+      const g1 = heran(NurNachDerBremsung, gegen);
+      const g2 = heran(JederWarnt, gegen);
+      zeige(`${wo}: Wer heranfährt, warnt ${r.ab.map((v) => f1(v)).join(' und ')} s, bevor er steht, und noch ${f1(r.noch)} s, wenn der Nächste steht; ${f1(r.dunkel)} s dunkel, weiter vorn warnt ${f1(r.vorn)} s lang einer; ${f1(r.aus)} s nach dem Anfahren ist alles aus (nur nach der Bremsung: ${f1(g1.dunkel)} s dunkel; jeder warnt: vorn ${f1(g2.vorn)} s, noch ${f1(g2.noch)} s)`);
+      // (gemessen 13 s: Er warnt schon mit 120 km/h. 5 s vor dem Stehen fährt er noch rund 50 km/h)
+      ok(r.ab.every((v) => v > 5 && v < 30) && r.weg === 0 && r.dunkel === 0, `${wo}: Wer heranfährt, warnte ${r.ab.map((v) => f1(v)).join(' und ')} s, bevor er stand, ${r.weg}-mal unterbrochen; das Stauende war ${f1(r.dunkel)} s dunkel`);
+      // (3 s: WARN.dauer in traffic.js, und ein paar Bilder)
+      ok(r.vorn === 0 && r.noch < 3.2 && r.aus > 0 && r.aus < 3.2, `${wo}: Vorn in der Schlange warnte ${f1(r.vorn)} s lang einer, der Letzte noch ${f1(r.noch)} s, als der Nächste stand, und ${f1(r.aus)} s, als es weiterging`);
+      ok(g1.dunkel > 10, `${wo}, Gegenprobe (gewarnt wird nur nach einer scharfen Bremsung): nur ${f1(g1.dunkel)} s dunkel – die Lage braucht die Regel nicht`);
+      ok(g2.vorn > 10 && g2.noch > 5, `${wo}, Gegenprobe (jeder hält sich für den Letzten): Vorn warnte nur ${f1(g2.vorn)} s lang einer`);
+    }
+
+    // (2) Der Letzte will hinaus: Hinter dem stehenden Mini Adam steht einer und möchte nach links. Zehn Sekunden lang
+    // kann er nicht, so lange warnt er; dann zieht er hinaus und zeigt vorher die Richtung, mindestens 0,9 s lang (so
+    // lange blinken die Achtsamen vor jedem Wechsel). Gegenprobe: Zeigt er stattdessen seinen Wunsch, warnt er nie.
+    const willHinaus = (Verkehr, kind, luft) => {
+      const P = adam(0, 3, 0);
+      const B = buehne({ Verkehr, spieler: P });
+      const c = B.auto(-50, 3, 0, { kind, wunsch: kind === 'lkw' ? 85 : 120 });
+      c.s = P.s - (P.len + c.len) / 2 - luft;
+      const x = c.x;
+      const r = { warnt: 0, richtung: 0, vorbei: Infinity };
+      B.spiele(60, (t) => {
+        if (c.blink === 2) r.warnt += DT;
+        if (c.blink === -1 && c.change && Math.abs(c.x - x) < 0.01) r.richtung += DT;
+        // (er hält und entscheidet nicht selbst: Sein Wunsch ist der der Lage)
+        c.halt = t < 10;
+        if (c.halt) c.will = 2;
+        if (c.s > P.s) r.vorbei = t;
+        return c.s <= P.s;
+      });
+      return r;
+    };
+    class WunschGehtVor extends LaborVerkehr {
+      blinker(c) {
+        const ende = c.ende;
+        if (c.will !== null) c.ende = false;
+        super.blinker(c);
+        c.ende = ende;
+      }
+    }
+    // (mit dem Abstand, in dem sie dort im Verkehr halten: wie oben, „Vortritt in der Schlange“)
+    for (const [wer, kind, luft] of [['Pkw', 'kompakt', 5.8], ['Lkw', 'lkw', 16.4]]) {
+      const r = willHinaus(LaborVerkehr, kind, luft);
+      const g = willHinaus(WunschGehtVor, kind, luft);
+      zeige(`${wer} am Stauende will hinaus: warnt ${f1(r.warnt)} s, zeigt dann ${f1(r.richtung, 2)} s die Richtung, bevor er zur Seite rollt, und ist nach ${f1(r.vorbei)} s vorbei (Wunsch geht vor: warnt ${f1(g.warnt)} s)`);
+      ok(r.warnt > 9.8 && r.richtung >= 0.89 && r.vorbei < 60, `${wer} am Stauende will hinaus: Er stand zehn Sekunden und warnte ${f1(r.warnt)} s; die Richtung zeigte er ${f1(r.richtung, 2)} s, bevor er zur Seite rollte; vorbei nach ${f1(r.vorbei)} s`);
+      ok(g.warnt < 1, `${wer} am Stauende will hinaus, Gegenprobe (der Wunsch geht vor): Er warnte ${f1(g.warnt)} s`);
+    }
+
+    // (3) Mini Adam fährt selbst auf das Stauende zu. Der vor ihm warnt, bis er steht, und nicht länger; danach warnt der
+    // Nächste, der hinter ihm hält. Gegenprobe: wie bis dahin.
+    const adamHinten = (Verkehr) => {
+      const P = new Fahrer({ kmh: 130, lane: 2, s: -300 });
+      const B = buehne({ Verkehr, spieler: P });
+      const vorn = schlangen((hinten, lane, kmh, o) => B.auto(-hinten, lane, kmh, o)).spur2.pop();
+      const n = B.auto(-520, 2, 130, { bleibt: true });
+      const r = { dunkel: 0, noch: 0, hinten: 0, zeit: 0 };
+      let steht = null;
+      B.spiele(40, (t) => {
+        if (steht === null && P.speed < 0.3) steht = t;
+        if (steht === null && vorn.blink !== 2) r.dunkel += DT;
+        if (steht !== null && vorn.blink === 2) r.noch = t - steht;
+        if (n.speed < 0.3) {
+          r.zeit += DT;
+          if (n.blink === 2) r.hinten += DT;
+        }
+      });
+      return r;
+    };
+    {
+      const r = adamHinten(LaborVerkehr);
+      const g = adamHinten(NurNachDerBremsung);
+      zeige(`Mini Adam fährt auf das Stauende zu: Der vor ihm warnt, bis er steht (${f1(r.dunkel)} s dunkel), und noch ${f1(r.noch)} s; der hinter ihm steht ${f1(r.zeit)} s und warnt ${f1(r.hinten)} s (wie bis dahin: ${f1(g.dunkel)} s dunkel, hinten ${f1(g.hinten)} s)`);
+      ok(r.dunkel < 0.1 && r.noch > 0 && r.noch < 3.2 && r.zeit > 5 && r.hinten > r.zeit - 0.1, `Mini Adam fährt auf das Stauende zu: Der vor ihm war ${f1(r.dunkel)} s dunkel und warnte noch ${f1(r.noch)} s, als er stand; der hinter ihm warnte ${f1(r.hinten)} s von ${f1(r.zeit)} s`);
+      ok(g.dunkel > 5 && g.hinten < 3.2, `Mini Adam fährt auf das Stauende zu, Gegenprobe (gewarnt wird nur nach einer scharfen Bremsung): ${f1(g.dunkel)} s dunkel, der hinter ihm warnte ${f1(g.hinten)} s`);
+    }
+
+    // (4) Zieht der Letzte hinaus, warnt wieder der vor ihm – sobald jener die Richtung zeigt. Gegenprobe: Er zählt noch
+    // als der Letzte, bis er drüben ist. (So gemessen im Labor, Lage „quer“, Keim 5: Er zeigte die Richtung und stand
+    // noch, und das Stauende war 6,3 s dunkel.)
+    const ziehtHinaus = (Verkehr) => {
+      const B = buehne({ Verkehr });
+      const [, m, l] = [0, 7.6, 17.1].map((hinten, i) => Object.assign(B.auto(-hinten, 2, 0, { wunsch: 120, bleibt: true }), { halt: !i }));
+      const r = { dunkel: 0, richtung: 0 };
+      B.spiele(4);
+      B.wechsle(l, 1, { blinken: 1.5 });
+      B.spiele(12, () => {
+        if (m.blink !== 2 && l.blink !== 2) r.dunkel += DT;
+        if (l.blink === -1) r.richtung += DT;
+        return !!l.change;
+      });
+      return r;
+    };
+    class HinausZaehltMit extends LaborVerkehr {
+      reihe(R, c, seite, lane) {
+        return super.reihe(R, c, seite, lane) || (seite < 0 && R.cars.find((o) => o.change && o.s < c.s && laneOverlap(o, c.lane))) || null;
+      }
+    }
+    {
+      const r = ziehtHinaus(LaborVerkehr);
+      const g = ziehtHinaus(HinausZaehltMit);
+      zeige(`Der Letzte zieht hinaus: Er zeigt ${f1(r.richtung)} s die Richtung, dabei ist das Stauende ${f1(r.dunkel, 2)} s dunkel (zählt er noch mit: ${f1(g.dunkel)} s)`);
+      // (0,1 s: Der vor ihm sieht es ein Bild später)
+      ok(r.richtung > 2 && r.dunkel < 0.1, `Der Letzte zieht hinaus: Er zeigte ${f1(r.richtung)} s die Richtung, und das Stauende war ${f1(r.dunkel, 2)} s dunkel`);
+      ok(g.dunkel > 1, `Der Letzte zieht hinaus, Gegenprobe (er zählt noch als der Letzte): nur ${f1(g.dunkel, 2)} s dunkel`);
+    }
+
+    // (5) Stop and go: Auf allen Spuren rollt eine Schlange in Wellen, einmal im Schritt (bis 24 km/h), einmal schneller
+    // (bis 37). Nur der Letzte jeder Schlange warnt. Gegenprobe: Zählt hinter einem nur, wer schon steht oder kriecht,
+    // hält sich jeder für den Letzten, der als Erster anhält. (So war es in der ersten Fassung.)
+    const wellen = (Verkehr, steht, faehrt) => {
+      const B = buehne({ Verkehr });
+      const spuren = [0, 1, 2, 3].map((lane) => Array.from({ length: 8 }, (_, i) => B.auto(-i * 7.6, lane, 0, { wunsch: 120 })));
+      const r = { mitte: 0, dunkel: 0, stand: 0, kmh: 0 };
+      B.spiele(50, (t) => {
+        for (const spur of spuren) {
+          spur[0].halt = t % (steht + faehrt) < steht;
+          const l = spur[spur.length - 1];
+          r.mitte += DT * spur.filter((c) => c !== l && c.blink === 2).length;
+          r.kmh = Math.max(r.kmh, l.speed / KMH);
+          if (l.speed < 0.3) {
+            r.stand += DT;
+            if (l.blink !== 2) r.dunkel += DT;
+          }
+        }
+      });
+      return r;
+    };
+    class NurWerSteht extends LaborVerkehr {
+      reihe(R, c, seite, lane) {
+        const o = super.reihe(R, c, seite, lane);
+        return seite < 0 && o && o.speed >= 3 ? null : o;
+      }
+    }
+    for (const [wie, steht, faehrt] of [['im Schritt', 9, 7], ['schneller', 12, 10]]) {
+      const r = wellen(LaborVerkehr, steht, faehrt);
+      const g = wellen(NurWerSteht, steht, faehrt);
+      zeige(`Stop and go ${wie} (bis ${f1(r.kmh, 0)} km/h): mitten in den Schlangen warnt ${f1(r.mitte)} s lang einer, der Letzte steht ${f1(r.stand)} s und ist davon ${f1(r.dunkel, 2)} s dunkel (nur wer steht, zählt: ${f1(g.mitte)} s in der Mitte)`);
+      ok(r.mitte < 0.1 && r.stand > 20 && r.dunkel < 0.1, `Stop and go ${wie}: Mitten in den Schlangen warnte ${f1(r.mitte)} s lang einer; der Letzte stand ${f1(r.stand)} s, davon ${f1(r.dunkel, 2)} s ohne Warnblinker`);
+      ok(g.mitte > 20, `Stop and go ${wie}, Gegenprobe (hinter einem zählt nur, wer schon steht): In der Mitte warnte nur ${f1(g.mitte)} s lang einer`);
+    }
+
+    // (6) Das Warnen ändert am Fahren nichts. Gefunden von Codex am 23.12.2026 in der ersten Fassung: Vor einer Baustelle
+    // richtete sich das Einordnen nach der Lampe – wer dort als Letzter warnte, statt nach rechts zu blinken, zog bis zu
+    // 0,7 s später hinüber, und es wurde einmal mehr gewürfelt. Vier Lagen vor einer Engstelle, jede einmal mit und einmal
+    // ohne Warnen: Jeder Wagen ist in jedem Bild am selben Ort. Und der Letzte, der sich dort einordnen muss, zeigt die
+    // Richtung, sobald er rollt: mindestens 1,1 s lang, bevor er zehn Zentimeter zur Seite ist. Zwei Gegenproben: Das
+    // Einordnen richtet sich nach der Lampe (die drei Pkw fahren anders), und er warnt, bis er hinüberzieht (kommt er ins
+    // Rollen, sieht man die Richtung nur 0,7 s).
+    class NachDerLampe extends LaborVerkehr {
+      blinker(c) {
+        super.blinker(c);
+        if (c.zeigte === c.blink) return;
+        c.zeigte = c.blink;
+        c.zeigteAb = this.t;
+      }
+    }
+    class WarntBisErZieht extends LaborVerkehr {
+      blinker(c) {
+        super.blinker(c);
+        if (c.ende && !c.change) c.blink = 2;
+      }
+    }
+    // (eine stehende Schlange auf Spur lane, daneben fließt es mit 80 km/h; liefert ihren Letzten)
+    const vorDerEngstelle = (B, lane, arten) => {
+      const schlange = arten.map((kind) => B.auto(1478, lane, 0, { kind, wunsch: 110 }));
+      schlange.forEach((c, i) => i && (c.s = schlange[i - 1].s - (schlange[i - 1].len + c.len) / 2 - 4));
+      for (let i = 0; i < 9; i++) B.auto(1495 - i * 37.6, lane + 1, 80, { bleibt: true });
+      return schlange.pop();
+    };
+    const engstellen = {
+      'Baustelle, drei Pkw': [{ work: { s0: 1500 } }, (B) => vorDerEngstelle(B, 1, ['kompakt', 'kompakt', 'kompakt'])],
+      'Baustelle, Pkw und Transporter': [{ work: { s0: 1500 } }, (B) => vorDerEngstelle(B, 1, ['kompakt', 'transporter'])],
+      'Ende der Autobahn, drei Pkw': [{ end: autobahnEnde(1500) }, (B) => vorDerEngstelle(B, 2, ['kompakt', 'kompakt', 'kompakt'])],
+      // (die Lage von Codex: Er kommt mit 49 km/h auf einen Stehenden zu und ordnet sich im Rollen ein)
+      'Baustelle, im Rollen': [{ work: { s0: 1500 } }, (B) => {
+        B.auto(1470, 1, 0, { bleibt: true }).halt = true;
+        const c = B.auto(1440, 1, 49, { bleibt: true, wunsch: 90 });
+        B.auto(1444, 2, 90, { bleibt: true, wunsch: 85 });
+        return c;
+      }],
+    };
+    const gefahren = (Verkehr, [strecke, stelle]) => {
+      const B = buehne({ Verkehr, keim: 4 });
+      Object.assign(B.tr, strecke);
+      const c = stelle(B);
+      const x = c.x;
+      // (dunkel: so lange steht er, ohne zu warnen und ohne schon hinüberzuziehen)
+      const r = { bilder: [], steht: 0, dunkel: 0, richtung: null };
+      let ab = null;
+      B.spiele(30, (t) => {
+        r.bilder.push(B.tr.cars.map((o) => `${o.s} ${o.x} ${o.speed}`).join());
+        if (c.speed < 0.3) r.steht += DT;
+        if (c.speed < 0.3 && c.blink !== 2 && !c.change) r.dunkel += DT;
+        if (c.blink !== 1) ab = null;
+        else ab ??= t;
+        if (r.richtung === null && Math.abs(c.x - x) > 0.1) r.richtung = ab === null ? 0 : t - ab;
+      });
+      return r;
+    };
+    // (so viele Sekunden nach Beginn fährt b anders als a, sonst null)
+    const andersAb = (a, b) => {
+      const i = a.bilder.findIndex((v, k) => v !== b.bilder[k]);
+      return i < 0 ? null : (i + 1) * DT;
+    };
+    for (const [name, lage] of Object.entries(engstellen)) {
+      const r = gefahren(LaborVerkehr, lage);
+      const anders = andersAb(gefahren(NurNachDerBremsung, lage), r);
+      zeige(`${name}: Der Letzte steht ${f1(r.steht)} s, davon ${f1(r.dunkel, 2)} s dunkel, und zeigt ${f1(r.richtung, 2)} s die Richtung, bevor er zur Seite kommt; ohne Warnen ${anders === null ? 'fahren alle genau gleich' : `fahren sie ab ${f1(anders)} s anders`}`);
+      ok(anders === null, `${name}: Mit Warnblinker fuhr einer ab ${f1(anders ?? 0)} s anders als ohne`);
+      ok(r.richtung !== null && r.richtung > 1.1 && r.dunkel < 0.1, `${name}: Der Letzte stand ${f1(r.steht)} s, davon ${f1(r.dunkel, 2)} s ohne Warnblinker; die Richtung zeigte er ${f1(r.richtung ?? 0, 2)} s, bevor er zur Seite kam`);
+    }
+    const lampe = andersAb(gefahren(NurNachDerBremsung, engstellen['Baustelle, drei Pkw']), gefahren(NachDerLampe, engstellen['Baustelle, drei Pkw']));
+    const spaet = gefahren(WarntBisErZieht, engstellen['Baustelle, im Rollen']).richtung;
+    zeige(`Das Warnen ändert am Fahren nichts, Gegenproben: Richtet sich das Einordnen nach der Lampe, fahren sie ab ${f1(lampe ?? 0)} s anders; warnt er, bis er zieht, zeigt er im Rollen nur ${f1(spaet ?? 0, 2)} s die Richtung`);
+    ok(lampe !== null, 'Das Warnen ändert am Fahren nichts, Gegenprobe (das Einordnen richtet sich nach der Lampe): Sie fahren trotzdem gleich – die Lage prüft nichts');
+    ok(spaet !== null && spaet < 0.9, `Das Warnen ändert am Fahren nichts, Gegenprobe (er warnt, bis er zieht): Die Richtung war ${f1(spaet ?? 0, 2)} s zu sehen`);
   }
 
   // Die Gegenfahrbahn fährt mit demselben Kern: Ein Schneller (160) hinter einem Langsamen (80) auf derselben Spur

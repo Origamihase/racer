@@ -4,9 +4,10 @@
 // Seil), Spurwechsel hin und gleich zurück, Überholen rechts, Schleichen auf der Überholspur, Hängen hinter einem
 // Langsameren neben freier Spur, knappes Einscheren vor Mini Adam, Hineinziehen in ihn, Rempler nach Ursache, Wagen,
 // die ineinander stecken (unsere Richtung und die Gegenfahrbahn), Wagen, die zur Seite kommen, ohne zu rollen, oder sich
-// im Stand drehen, und der kürzeste Weg, auf dem einer die Spur wechselt. Der Beobachter liest nur, was jeder Stand des
-// Verkehrs je Fahrzeug führt (s, x, speed, lane, change, truck, v0, behavior, careless, len, w, die Lichter am
-// Fahrzeug und wie es gezeichnet würde: v.group.rotation): Derselbe Lauf misst die KI von gestern und die von heute.
+// im Stand drehen, der kürzeste Weg, auf dem einer die Spur wechselt, und wer im Stau warnblinkt. Der Beobachter liest
+// nur, was jeder Stand des Verkehrs je Fahrzeug führt (s, x, speed, lane, change, truck, v0, behavior, careless, len,
+// w, die Lichter am Fahrzeug und wie es gezeichnet würde: v.group.rotation): Derselbe Lauf misst die KI von gestern und
+// die von heute.
 //
 // Was die Zähler sagen und was nicht (Zweiter Blick, 17.12.2026):
 // - Bremsungen zählen nur, wenn der Wagen selbst gebremst hat. Wird er versetzt (Zurücksetzer), springt auch sein
@@ -249,6 +250,7 @@ const neu = () => ({
   geister: 0, geisterZeit: 0, gegenZeit: 0, ineinander: 0, ineinanderZeit: 0,
   elefantZeit: 0, lkwLinks: 0,
   gleitet: 0, drehtImStand: 0, gierFehler: 0, rutscht: 0, wechselGanz: 0, wechselWegMin: Infinity,
+  stauEnde: 0, stauDunkel: 0, stauMitte: 0, stauMitteWarnt: 0, stauMitteAn: 0,
   spielerKm: 0, spielerGebremst: 0,
 });
 
@@ -262,6 +264,13 @@ const ROLLT = 0.005;
 // ab so vielen Grad zwischen Nase und Weg rutscht ein Wagen (darunter liegt, was die Rechnung in Bildern ausmacht: in
 // den gebauten Lagen des Prüfstands höchstens 0,1°)
 const SCHIEF = 3;
+
+// Stau: In einer Schlange sind zwischen zweien höchstens nah Meter frei, und beim Nachrücken fährt keiner schneller als
+// rueckt (m/s; 60 km/h). Langsamer als v (m/s) kriecht einer. Und so lange (s) darf einer noch warnblinken, nachdem der
+// Nächste hinter ihm angekommen ist
+const STAU = { nah: 60, v: 3, rueckt: 60 / 3.6, noch: 3.5 };
+/** Zieht der Wagen gerade hinaus (und nicht wieder zurück)? */
+const zieht = (o) => !!o.change && !o.change.rueck;
 
 /** Liegt das Fahrzeug (bei x, Breite w) auf Spur L? Wie laneOverlap im Verkehr. */
 const aufSpur = (x, w, L) => Math.min(x + w / 2, LANE(L) + 1.875) - Math.max(x - w / 2, LANE(L) - 1.875) > 0.35;
@@ -300,6 +309,55 @@ export class Beobachter {
     return true;
   }
 
+  /**
+   * Die Schlange vor (seite 1) oder hinter c (−1), vom Nächsten an: alle, die ihm der Breite nach im Weg sind, jeder
+   * höchstens STAU.nah Meter vom vorigen (von Stoßstange zu Stoßstange) und langsamer als STAU.rueckt. Mini Adam zählt
+   * mit, hinter c aber keiner, der gerade hinauszieht.
+   */
+  schlange(cars, P, c, seite) {
+    const reihe = [P, ...cars].filter((o) => o !== c && seite * (o.s - c.s) > 0 && Math.abs(o.x - c.x) < (o.w + c.w) / 2 && (seite > 0 || !zieht(o)));
+    reihe.sort((a, b) => seite * (a.s - b.s));
+    let am = c;
+    const bis = reihe.findIndex((o) => {
+      const luft = Math.abs(o.s - am.s) - (o.len + am.len) / 2;
+      am = o;
+      return luft >= STAU.nah || o.speed >= STAU.rueckt;
+    });
+    return bis < 0 ? reihe : reihe.slice(0, bis);
+  }
+
+  /**
+   * Der Stau (der Eigentümer, 23.12.2026: „Wenn es auf der Autobahn wegen eines Staus zum absoluten Stillstand kommt,
+   * sollte der letzte Wagen die Warnblinkanlage einschalten“).
+   * stauEnde: so lange steht c hinter einem, der auch steht, und in der Schlange hinter ihm steht keiner – er ist der
+   * Letzte. stauDunkel: so lange warnblinkt dabei weder er noch einer, der hinter ihm heranrollt (wer gerade
+   * hinauszieht, zeigt die Richtung und zählt nicht; Mini Adam hat hier keine Blinker, hinter ihm wäre es dunkel).
+   * stauMitte: so lange hat c schon länger als STAU.noch einen hinter sich, der steht oder warnend herankriecht, und
+   * stauMitteWarnt: so lange warnblinkt er trotzdem. stauMitteAn: so oft schaltet einer den Warnblinker ein, dem in der
+   * Schlange schon länger als eine Sekunde einer folgt. (Wer hinausmuss und nicht zurücksetzen kann, zeigt das mit
+   * demselben Licht und zählt nicht.)
+   */
+  stau(cars, P, c, q, dt) {
+    const m = this.m;
+    const warnt = (o) => o.v.blinkDir === 2;
+    const hinten = c.speed < STAU.rueckt ? this.schlange(cars, P, c, -1) : [];
+    q.folgt = hinten.length ? q.folgt + dt : 0;
+    q.geloest = hinten.some((o) => o.speed < 0.3 || (o.speed < STAU.v && warnt(o))) ? q.geloest + dt : 0;
+    const an = warnt(c);
+    const neu = an && !q.warnte;
+    q.warnte = an;
+    if (c.behavior === 'begleit' || c.rueckWunsch > 0 || zieht(c)) return;
+    if (neu && q.folgt > 1) m.stauMitteAn++;
+    if (q.geloest > STAU.noch) {
+      m.stauMitte += dt;
+      if (an) m.stauMitteWarnt += dt;
+    }
+    const letzter = c.speed < 0.3 && !hinten.some((o) => o.speed < 0.3) && hinten[hinten.length - 1] !== P;
+    if (!letzter || !this.schlange(cars, P, c, 1).some((o) => o.speed < 0.3)) return;
+    m.stauEnde += dt;
+    if (!an && !hinten.some(warnt)) m.stauDunkel += dt;
+  }
+
   bild(tr, P, dt, t, events, opt = {}) {
     const m = this.m;
     const cars = tr.cars;
@@ -311,7 +369,7 @@ export class Beobachter {
       seen.add(c);
       let q = this.st.get(c);
       if (!q) {
-        q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, blinkSeit: null, lane: c.lane, x: c.x, weg: 0, gier: c.v.group.rotation.y, rutscht: 0 };
+        q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, folgt: 0, geloest: 0, warnte: true, blinkSeit: null, lane: c.lane, x: c.x, weg: 0, gier: c.v.group.rotation.y, rutscht: 0 };
         this.st.set(c, q);
         m.autos++;
         continue;
@@ -345,6 +403,7 @@ export class Beobachter {
       // wie lange einer am Stück steht (ein Verkehr, der sich festfährt, fällt daran auf)
       q.stehT = c.speed < 0.3 ? q.stehT + dt : 0;
       if (q.stehT > m.stehMax) m.stehMax = q.stehT;
+      this.stau(cars, P, c, q, dt);
       // Zur Seite nur, so weit er rollt (der Eigentümer, 17.12.2026: „Hier ist gerade ein LKW vom Stand aus nach rechts
       // geslided“): die Meter, die ein Wagen in diesem Bild weiter zur Seite kam, als er vor- oder zurückrollte –
       // steiler als 45° fährt keiner, und wer steht, kommt gar nicht zur Seite. Und die Grad, um die er sich drehte,

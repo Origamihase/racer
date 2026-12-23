@@ -12,8 +12,27 @@ def de2iso(s):
     if m: return '%s-%02d-%02d'%(m.group(3),int(m.group(2)),int(m.group(1)))
     m=re.search(r'\b(19|20)(\d\d)\b',s or '')
     return m.group(0) if m else ''
-def kg(s):   # Markierung steht auf der Seite als eigenes Schild; ein genannter Grund oder eine Einschränkung („kein Gag über Dritte“) bleibt in Klammern stehen
-    return re.sub(r'\s{2,}',' ',re.sub(r'\s*\[kein Gag(?:\s*[–:,-]\s*([^\]]*)|\s+([^\]]+))?\]',lambda m:f' ({m[1]})' if m[1] else f' (kein Gag {m[2]})' if m[2] else '',s)).strip()
+KEIN=re.compile(r'\s*\[([^\]]*?)[\s,;:–-]*\bkein Gag\b([^\]]*)\]')
+def kg(s):   # Die Markierung steht auf der Seite als eigenes Schild. Ein genannter Grund oder eine Einschränkung bleibt stehen: „[Marke, kein Gag]“ → „(Marke)“, „[kein Gag über Dritte]“ → „(kein Gag über Dritte)“. Mitten im Text bleibt „kein Gag“ dabei, damit man sieht, welcher Satz gemeint ist
+    aus='';i=0
+    for m in KEIN.finditer(s):
+        aus+=s[i:m.start()]; i=m.end(); rest=s[i:]
+        vor=m[1].strip(); nach=m[2].strip(); grund=re.match(r'[–:,-]\s*(.*)',nach)
+        mitten=re.search(r'\w',aus) and re.search(r'\w',re.sub(r'\((?:auch [^()]*|Whisper)\)','',rest))
+        if grund: teile=[vor,'kein Gag' if mitten or vor=='eher' else '',grund[1].strip()]
+        elif nach: teile=[vor,'kein Gag '+nach]
+        else: teile=[vor,'kein Gag' if mitten else '']
+        t=', '.join(x for x in teile if x).replace('eher, kein Gag','eher kein Gag')
+        if aus.count('(')>aus.count(')'):   # in einer Klammer: ohne eigene Klammern
+            a=aus.rstrip(); t=t or 'kein Gag'
+            naht='' if a.endswith('(') else ' ' if re.search(r'[:,;–-]$',a) else ', '
+            f=re.match(r'\s*[,:;–-]?\s*(?=\w)',rest)
+            aus=a+naht+t
+            if f and not re.match(r'\s*[;)]',rest) and not re.match(r'\s*(als|für)\b',rest): aus+=', '; i+=f.end()
+        elif t: aus+=(' ' if aus and not aus.endswith(' ') else '')+f'({t})'
+    aus+=s[i:]
+    aus=re.sub(r'\(kein Gag\) \((?!auch|Whisper|\d)([^()]*)\)',r'(kein Gag: \1)',aus)
+    return re.sub(r'\s{2,}',' ',aus).strip()
 ZEIT=r'\d+(?::\d\d){1,2}(?:\s*(?:[–-]|bis)\s*\d+(?::\d\d){1,2})?'
 KOPF=re.compile(r'^(\[kein Gag[^\]]*\]\s*)?(?:ca\.\s*)?('+ZEIT+r')((?:\s*[/,]\s*(?:'+ZEIT+r'|Beschreibung))*)\s*(?:Uhr|ff\.?)?\s*(\[kein Gag[^\]]*\]\s*)?[–—:-]\s*')
 def zeit(rest):   # „4:17 – …“ → ('4:17', '…'); eine Markierung „[kein Gag]“ vor dem Strich wandert ans Ende, weitere Zeiten bleiben als „(auch 29:13)“ stehen
@@ -25,7 +44,8 @@ V={};E=[]
 d=json.load(open(A+'/youtube/eintraege.json'))
 for k,v in d['videos'].items():
     V[k]=[v.get('titel') or '',v.get('datum') or '',v.get('art') or '',v.get('kurz') or '','https://youtu.be/'+k,v.get('stream') or '']   # 1: Tag des Hochladens, 5: Tag des Streams (auch „2023-08-25/27“)
-    if v.get('stream_teile'): V[k].append(v['stream_teile'])   # 6: ab Sekunde → Tag, für Videos über mehrere Tage
+    if v.get('stream_teile') or v.get('ort'): V[k].append(v.get('stream_teile') or 0)   # 6: ab Sekunde → Tag, für Videos über mehrere Tage
+    if v.get('ort'): V[k].append(v['ort'])   # 7: Ort aus der Streamliste des Wikis (whisper/orte_videos.py)
 for e in d['eintraege']:
     E.append([tags.index(tagof(e['tag'])),e['id'],e['t'],kg(e['text']),1 if e['kein_gag'] else 0])
 def parse_md(files,art,keyf,urlf,datef):
@@ -42,6 +62,12 @@ def parse_md(files,art,keyf,urlf,datef):
                 V[cur]=[title,datef(title),a,'',urlf(title)]; continue
             if not cur: continue
             if line.startswith('Kurzinhalt:'): V[cur][3]=line[11:].strip(); continue
+            if art=='twitch' and line.startswith('Stream: '):   # Tag, Titel und Ort des Streams, aus dem der Clip stammt
+                tag,_,ort=[x.strip() for x in line[8:].split('|')]; V[cur]+=['']*(8-len(V[cur])); V[cur][5]=tag; V[cur][6]=0; V[cur][7]=ort; continue
+            if art=='twitch' and line.startswith('Video: '):   # dieselbe Stelle in einem YouTube-Video: [Video, Sekunde]
+                m=re.search(r'youtu\.be/([\w-]{11})\?t=(\d+)',line)
+                if m: V[cur]+=['']*(8-len(V[cur])); V[cur][6]=0; V[cur].append([m[1],int(m[2])])
+                continue
             if line.startswith(('Quelle:','Link:')):
                 u=re.search(r'https?://\S+',line); V[cur][4]=u.group(0).rstrip(').,') if u else line.split(':',1)[1].strip(); continue
             m=re.match(r'^- \[([^\]]+)\]\s*(.*)',line)
@@ -49,7 +75,7 @@ def parse_md(files,art,keyf,urlf,datef):
                 rest=m.group(2).strip(); t=''
                 if art in ('podcast','nachruf','twitch','brunnentv'):
                     t,rest=zeit(rest)
-                E.append([tags.index(tagof(m.group(1).strip())),cur,t,kg(rest),1 if '[kein Gag' in rest or 'kein Gag' in m.group(1) else 0])
+                E.append([tags.index(tagof(m.group(1).strip())),cur,t,kg(rest),1 if KEIN.search(rest) or 'kein Gag' in m.group(1) else 0])
 wikiurl=lambda t:'https://skylinetv.live/wiki/index.php?title='+urllib.parse.quote(t.replace(' ','_'))
 parse_md(sorted(glob.glob(A+'/wiki/befunde/paket-*.md')),'wiki',lambda t,n:'w:'+t,wikiurl,lambda t:de2iso(t[:10]) if re.match(r'\d\d\.\d\d\.\d{4}',t) else '')
 def pdate(t):
