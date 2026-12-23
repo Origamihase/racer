@@ -7,9 +7,11 @@
 //   2. Struktur auf Laub und Wänden: auf keiner Fläche zu Streifen gezogen, egal, wohin sie schaut.
 //   3. Fluss: Jede Welle ist ausgelaufen, bevor sie kürzer wird als zwei Bildpunkte (dort bliebe nur Flimmern).
 //   4. Bodenschatten: reicht bei jedem Wagen sichtbar über ihn hinaus; der des Tesla liegt flach auf der Straße, auch wenn
-//      die Karosserie nickt, wankt und sich hebt; was seinen Schlagschatten schließt, steckt unsichtbar in ihm.
+//      die Karosserie nickt, wankt und sich hebt; was seinen Schlagschatten schließt, steckt unsichtbar in ihm. Wo die
+//      Sonne keinen Schatten wirft (Wolken, Nacht, niedrige Grafikstufe), ist er bei allen kräftiger.
 //   5. Kurven sind rund: Zwischen zwei Stützstellen weicht der Rand der Fahrbahn höchstens 5 cm vom Bogen ab.
 //   6. Lack: Jedes parkende Auto ist nah und fern überall dort lackiert, wo es seine Farbe trägt, sonst nichts in den Orten.
+import { readFileSync } from 'node:fs';
 import { THREE, makeWorld } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten)
 
 let checks = 0;
@@ -156,7 +158,7 @@ welt.scene.traverse((o) => [o.material].flat().forEach((m) => m && materialien.a
 // --- 4. Bodenschatten ----------------------------------------------------------------------------------------------------------
 {
   const { buildTesla } = await import('../src/models/tesla.js');
-  const { Vehicle, CAR_TYPES } = await import('../src/models/vehicles.js');
+  const { Vehicle, CAR_TYPES, setVehicleGround } = await import('../src/models/vehicles.js');
   const auto = buildTesla();
   const root = auto.root || auto.group;
   root.updateMatrixWorld(true);
@@ -208,14 +210,30 @@ welt.scene.traverse((o) => [o.material].flat().forEach((m) => m && materialien.a
   ok(hoehe[0] > 0.012 && hoehe[1] < 0.03, `Tesla: Der Bodenschatten liegt ${(hoehe[0] * 100).toFixed(1)} bis ${(hoehe[1] * 100).toFixed(1)} cm über der Straße, wenn die Karosserie nickt und wankt`);
   // der Verkehr
   const raender = [];
+  let verkehr = null;
   for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'schwer']) {
     const w = new Vehicle(kind, { plate: 'FD-BR 1', company: 0 });
+    verkehr = w.ground.material;
     w.group.updateMatrixWorld(true);
     const r = ueber(kasten(w.group, [w.ground, ...(w.fern || [])]), flaeche(w.ground));
     raender.push(r);
     ok(r > 0.3, `Verkehr, ${kind}: Der Bodenschatten reicht nur ${(r * 100).toFixed(0)} cm über das Fahrzeug hinaus – es schwebt`);
   }
-  console.log(`4. Bodenschatten: Tesla ${(rand * 100).toFixed(0)} cm Rand, ${(hoehe[0] * 100).toFixed(1)} bis ${(hoehe[1] * 100).toFixed(1)} cm über der Straße; Verkehr mindestens ${(Math.min(...raender) * 100).toFixed(0)} cm (${raender.length} Arten)`);
+  // Wie kräftig er ist, rechnet main.js jedes Bild aus: hier mit der Zeile von dort und allem, was die Sonne schluckt
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const rechnung = /const schattenlos = (.+);/.exec(main)?.[1];
+  ok(rechnung && main.includes('tesla.setGroundShade(schattenlos);') && main.includes('setVehicleGround(schattenlos);'), 'main.js: Die Stärke der Bodenschatten (schattenlos) nicht gefunden');
+  const kraft = (wolken, nacht, shadows = true) => {
+    const s = new Function('quality', 'cloud', 'phase', `return ${rechnung ?? 0};`)({ shadows }, wolken, { nacht });
+    auto.setGroundShade(s);
+    setVehicleGround(s);
+    return [schatten.material.opacity, verkehr.opacity];
+  };
+  const sonne = kraft(0, 0);
+  const allein = { Wolken: kraft(1, 0), Nacht: kraft(0, 1), 'niedrige Grafikstufe': kraft(0, 0, false) };
+  for (const [wann, k] of Object.entries(allein)) ok(k.every((x, i) => x > sonne[i] + 0.2 && x < 0.9), `Bodenschatten: ${wann}, die Sonne wirft keinen Schatten, und die Autos schweben (Tesla ${k[0].toFixed(2)}, Verkehr ${k[1].toFixed(2)}, bei Sonne ${sonne.map((x) => x.toFixed(2)).join(' und ')})`);
+  kraft(0, 0);
+  console.log(`4. Bodenschatten: Tesla ${(rand * 100).toFixed(0)} cm Rand, ${(hoehe[0] * 100).toFixed(1)} bis ${(hoehe[1] * 100).toFixed(1)} cm über der Straße; Verkehr mindestens ${(Math.min(...raender) * 100).toFixed(0)} cm (${raender.length} Arten); ohne Sonne ${allein.Nacht.map((x) => x.toFixed(2)).join(' und ')} statt ${sonne.map((x) => x.toFixed(2)).join(' und ')}`);
 }
 
 // --- 5. Kurven sind rund -------------------------------------------------------------------------------------------------------

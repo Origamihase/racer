@@ -118,7 +118,7 @@ function mats() {
     // Kennzeichen, die nicht auf dem Blatt der Folien stehen (Polizei, Schwertransport), und die Planen je Platz
     plates: new Map(),
     planen: new Map(),
-    // weicher Bodenschatten (bei Regen kräftiger, siehe setVehicleLights)
+    // weicher Bodenschatten (ohne Sonne kräftiger, siehe setVehicleGround)
     ground: W.basic({ color: 0x000000, map: contactShadowTexture(), transparent: true, opacity: 0.5, depthWrite: false }),
   };
   return M;
@@ -161,16 +161,19 @@ function plateMaterial(text) {
 }
 
 /**
- * Lichter und Bodenschatten aller Fahrzeuge ans Wetter angleichen: dim 0 … 1 (Regen oder Wolken; je trüber, desto
- * kräftiger die Rücklichter), rainy: nasse Fahrbahn (der Bodenschatten wird kräftiger).
+ * Lichter aller Fahrzeuge ans Wetter angleichen: dim 0 … 1 (Regen oder Wolken; je trüber, desto kräftiger die Rücklichter).
  */
-export function setVehicleLights(dim, rainy) {
+export function setVehicleLights(dim) {
   const m = mats();
   const k = Math.min(1, Math.max(0, dim));
   m.tail.emissiveIntensity = LIGHTS.tail[0] + (LIGHTS.tail[1] - LIGHTS.tail[0]) * k;
   // die Rücklichter der Fernformen leuchten genauso (ihr Bremslicht ist wie das der Nahform fest)
   for (const ruck of fernRuecklichter()) ruck.emissiveIntensity = m.tail.emissiveIntensity;
-  m.ground.opacity = rainy ? 0.78 : 0.5;
+}
+
+/** Bodenschatten aller Fahrzeuge: k 0 neben dem Schatten der Sonne … 1, wo sie keinen wirft (dann kräftiger, sonst schweben sie). */
+export function setVehicleGround(k) {
+  mats().ground.opacity = 0.5 + 0.28 * Math.min(1, Math.max(0, k));
 }
 // ---------------------------------------------------------------------------
 // Zufallsfolge wie vor Paket B7

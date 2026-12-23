@@ -14,6 +14,7 @@ import { CLOUD, SHADOW_FADE, setCloudShadows, sunUniforms } from '../curve.js';
 import { setWind } from './wind.js';
 import { FarShadow, FAR_LAYER } from './farshadow.js';
 import { FARBPUFFER } from '../farbpuffer.js';
+import { SPIEGELUNG_NACHT } from '../game/tageszeit.js';
 
 // Schattenkasten der Sonne (Licht-Einheiten bei 2048er Schattenkarte, „mittel“ mit 1024 nimmt 0,7 davon): u quer
 // zur Straße (±63 m), v längs (rund 220 m, davon 40 m hinter der Kamera, der Rest in Blickrichtung). Am Boden
@@ -1596,7 +1597,7 @@ export class Sky {
     this.fogColor.copy(this.fogClear).lerp(this.fogRain, o);
     this.envFog.copy(this.fogColor);
     this.fogColor.lerp(ABEND_DUNST, gold).lerp(NACHT_DUNST, night);
-    this.scene.environmentIntensity = (1 - 0.4 * gold) * (1 - 0.94 * night);
+    this.scene.environmentIntensity = (1 - 0.4 * gold) * (1 - (1 - SPIEGELUNG_NACHT) * night);
     // so hell ist eine weiße Fläche gerade gegen den Mittag (Sonne und Himmel unten; nachts bei Regen 0,12 bis 0,18)
     sunUniforms.uTag.value = (1 - 0.53 * gold) * (1 - 0.87 * night);
     const fog = this.scene.fog;
