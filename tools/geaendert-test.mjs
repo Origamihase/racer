@@ -135,6 +135,11 @@ try {
   writeFileSync(join(tief2, 'tools/karte-test.mjs'), "process.exit(process.env.RUETTEL === '3' ? 1 : 0);\n");
   const rot = ruettel('--geaendert', 'HEAD^1', '1', '3');
   ok(rot.status === 1 && /^\| 1 \| alle grün \|$/m.test(rot.stdout) && /^\| 3 \| karte \|$/m.test(rot.stdout), `ein Prüfstand, der nur mit Verschiebung 3 durchfällt: Exit ${rot.status}, ${rot.stdout.slice(-200)}`);
+  // … auch einer, der dabei sehr viel schreibt: Alles kommt an, und am Ende steht sein Name (Codex, 23.12.2026)
+  writeFileSync(join(tief2, 'tools/karte-test.mjs'), "for (let i = 0; i < 8000; i++) console.log('FEHLER: Zeile ' + i + ' ' + '-'.repeat(60));\nprocess.exitCode = 1;\n");
+  const laut = ruettel('1', '=karte');
+  ok(laut.status === 1 && /^\| 1 \| karte \|$/m.test(laut.stdout) && laut.stdout.match(/^FEHLER: Zeile \d+ -{60}$/gm)?.length === 8000, `ein Prüfstand, der 8.000 Zeilen schreibt: Exit ${laut.status}, ${laut.stdout.match(/^FEHLER/gm)?.length} Zeilen, ${laut.stdout.trim().slice(-120)}`);
+  writeFileSync(join(tief2, 'tools/karte-test.mjs'), "process.exit(process.env.RUETTEL === '3' ? 1 : 0);\n");
   // eigene K: genau die, auch mit viel Zeit danach
   const runden = (r) => [...r.stdout.matchAll(/^\| (\d+) \| /gm)].map((m) => +m[1]);
   const eigene = mitZeit(60, '--geaendert', 'HEAD^1', '2', '5');

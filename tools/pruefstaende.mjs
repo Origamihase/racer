@@ -117,5 +117,6 @@ const durch = ergebnisse.filter((r) => !r.ok);
 console.log(`\n${ergebnisse.length - durch.length}/${ergebnisse.length} grün in ${sek(Date.now() - t0)}`);
 if (durch.length) {
   console.log(`Durchgefallen: ${durch.map((r) => r.name).join(', ')}`);
-  process.exit(1);
+  // (nicht process.exit: Das verwirft, was noch nicht im Rohr ist. Schrieb der letzte Prüfstand sehr viel, fehlte hier sein Name)
+  process.exitCode = 1;
 }

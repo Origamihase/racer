@@ -161,5 +161,5 @@ const glueck = [...new Set(ergebnis.flatMap((r) => r.durch))];
 if (glueck.length) {
   const msg = `Nur mit Glück grün: ${glueck.join(', ')} – siehe tools/PRUEFEN.md, „Zufall“`;
   console.log(process.env.GITHUB_ACTIONS ? `::error title=Rüttel-Probe::${msg}` : msg);
-  process.exit(1);
+  process.exitCode = 1; // (nicht process.exit: Es verwirft, was noch nicht im Rohr ist)
 }
