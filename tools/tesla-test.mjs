@@ -11,7 +11,7 @@
 //     helle Punkte durch). Teile, die sich eine Ecke mit dem Blech teilen, verformen sich mit ihm: auch mit Dellen keine
 //     Ritze. Und hinter einer Scheibe steht kein zweites Glas, das zur Kamera zeigt: Es wäre über das vordere gemalt.
 //  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, nichts steht vor dem Tagfahrlicht, und jede
-//     Fuge ist ein durchgehender Strich, an der Heckscheibe bis in die Ecken.
+//     Fuge ist ein durchgehender Strich, an der Heckscheibe bis in die Ecken, an den Leuchten genau bis an ihren Rand.
 //  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen.
 //  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
 //     Kante in der Mitte des Wagens, keine einzelnen Baumkronen als braune Flecken auf der Haube, es zieht beim Fahren
@@ -30,7 +30,7 @@ Math.random = () => {
 };
 const { buildTesla, TESLA } = await import('../src/models/tesla.js');
 const { L, form, normale, uToZ } = await import('../src/models/teslaForm.js');
-const { raender } = await import('../src/models/teslaAussen.js');
+const { raender, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE } = await import('../src/models/teslaAussen.js');
 const { BLINK_HZ, STOFF } = await import('../src/models/teslaStoff.js');
 const { LIGHTS } = await import('../src/models/vehicles.js');
 const { TeslaDamage } = await import('../src/models/damage-fx.js');
@@ -486,13 +486,29 @@ function kanten() {
   ok(!lose.length, `Fugen: ${lose.length} von ${striche.length} sind unterbrochen oder ganz verdeckt, etwa bei ${orte(lose)}`);
   // An der unteren Ecke der Heckscheibe treffen sich drei: neben dem Glas, darunter und neben dem Deckel (die unter dem Glas
   // endete 5 cm davor unter dem Blech)
-  const { glasRand } = raender();
+  const { glasRand, pkt } = raender();
   const E = glasRand[glasRand.length - 1];
   for (const seite of [-1, 1]) {
     a.set(seite * E.x, E.y, uToZ(E.u));
     const hier = zuSehen.filter((w) => w.some((q) => q.distanceTo(a) < 0.008)).length;
     ok(hier === 3, `Fugen: In der Ecke der Heckscheibe ${seite < 0 ? 'links' : 'rechts'} treffen sich ${hier} statt 3`);
   }
+  // Wo eine Fuge an einer Leuchte endet, endet sie an deren Rand: nicht davor (die vom vorderen Stoßfänger ließ 7 mm frei)
+  // und nicht darin (die vom hinteren ragte 4 mm ins rote Glas)
+  const linien = [];
+  for (const [von, bis, oben] of [[...LAMPE_V, 0], [...LAMPE_H, R_OBEN]]) {
+    const reihe = (j) => pkt.slice(von, bis + 1).map((sp) => new V(sp[j].x, sp[j].y, uToZ(sp[j].u)));
+    const rund = [...reihe(oben), ...reihe(R_LAMPE).toReversed()];
+    rund.forEach((q, i) => linien.push(new THREE.Line3(q, rund[(i + 1) % rund.length])));
+  }
+  const zumRand = (q) => {
+    a.set(Math.abs(q.x), q.y, q.z);
+    return Math.min(...linien.map((l) => l.closestPointToPoint(a, true, b).distanceTo(a)));
+  };
+  const enden = zuSehen.flatMap((w) => [w[0], w[w.length - 1]]).map((q) => [zumRand(q), q]).filter(([w]) => w < 0.02);
+  const daneben = enden.filter(([w]) => w > 0.0035);
+  ok(enden.length === 8, `Fugen: ${enden.length} statt 8 enden an einer Leuchte`);
+  ok(!daneben.length, `Fugen: ${daneben.length} Enden liegen nicht am Rand der Leuchte, etwa ${daneben.length && `${(daneben[0][0] * 1000).toFixed(1)} mm daneben bei ${ort(daneben[0][1])}`}`);
   console.log(`5. Innenraum: ${geprueft} Punkte dicht unter der Haut, keiner davor; Tagfahrlicht: ${band} Punkte frei; ${striche.length} Fugen, davon ${lose.length} unterbrochen`);
 }
 

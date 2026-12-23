@@ -271,8 +271,9 @@ function fugen(R, T) {
   fuge([...sims(3.586, 3.577, 1.035), ...flanke([[3.577, 1.035], [3.545, 0.93], [3.51, 0.85], lauf(1.02, 0.45), lauf(0.7, 0.43), lauf(0.4, 0.425), lauf(0.12, 0.425), [3.285, 0.285], [3.24, 0.24]], 40)], 0.003);
   fuge(flanke([[1.545, 0.24], [2.1, 0.238], [2.7, 0.237], [3.24, 0.238]], 24));
   // Stoßfänger vorn und hinten: von der Leuchte zum Radlauf
-  fuge(bis(12, (i) => R.auf(21, R_LAMPE, R_ACHSE, lerp(0.02, 0.98, i / 12))));
-  fuge(flanke([[4.35, 0.888], [4.318, 0.85], [4.275, 0.798], [4.21, 0.735], [4.13, 0.668], [4.05, 0.594], [4.012, 0.556]], 16));
+  fuge(bis(12, (i) => R.auf(21, R_LAMPE, R_ACHSE, lerp(0.004, 0.98, i / 12))));
+  const leuchte = R.pkt[LAMPE_H[0] + 5][R_LAMPE];
+  fuge(flanke([[leuchte.u, leuchte.y - 0.001], [4.318, 0.85], [4.275, 0.798], [4.21, 0.735], [4.13, 0.668], [4.05, 0.594], [4.012, 0.556]], 16));
   // Haube: vorn quer von Leuchte zu Leuchte, seitlich vom Ende der Leuchte innen am Kotflügel entlang
   fuge(bis(15, (i) => R.auf(lerp(0, LAMPE_V[0] + 0.1, i / 15), 0, R_OBEN, 0.05)));
   const kante = spline([[0.45, 0.713], [0.6, 0.73], [0.84, 0.74], [1.1, 0.745], [1.3, 0.748], [1.6, 0.75]]);
