@@ -204,7 +204,7 @@ export function ortsbilder() {
   platz('Jämsän seutukunta', 'Holzhäuser am Päijänne', giebel(12, 8, rot, grau), tanne(14), giebel(9, 7, gelb, schiefer));
   platz('Jüchen', 'Gelbes Wasserschloss Dyck', uhr(6, 21, gelb), palais(17, 14, gelb), uhr(6, 21, gelb));
   platz('Kajaanin seutukunta', 'Burgruine im Kajaaninjoki', zinnen(9, 11, grau), boegen(2, 14, 6, grau), zinnen(8, 14, stein));
-  platz('Kappeln', 'Hafen an der Schlei', segel(18, rot), giebel(9, 10, weiss), haus('speicher', 11, 12, ziegel));
+  platz('Kappeln', 'Hafen an der Schlei', segel(18, rot), giebel(9, 10, weiss), haus('speicher', 11, 12.2, ziegel));
   platz('Karlsruhe', 'Pyramide auf dem Marktplatz', lauben(11, 12, gelb), pyramide(12, 13, ziegel), lauben(11, 12, gelb));
   platz('Katowice', 'Flache Schüssel der Spodek-Arena', spodek);
   platz('Kehrig', 'Heller Kirchturm mit Schieferhelm', spitz(6, 22, sand), kirche(11, 9, stein), tanne(12));

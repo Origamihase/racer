@@ -842,7 +842,7 @@ export function house(b, p) {
       T.box(x, y0, zf - run / 2, dw, dh, run, wand, { skip: 'kb', k: 0.97 });
       b.gable(x, y0 + dh, zf - run / 2, dw, run, 0.5, rc, { axis: 'z', oe: 0.14, og: 0.14, t: 0.12, ridge: false, ...rp });
       T.extrude([[x - dw / 2, y0 + dh], [x + dw / 2, y0 + dh], [x, y0 + dh + 0.5]], zf - 0.02, zf, wand, { sides: false, caps: 'f' });
-      b.at(x, 0, zf, 0, () => b.win(0, y0 + 0.22, 0.75, 0.8, { frame, cross: 1, sill: false, fw: 0.07 }));
+      b.at(x, 0, zf, 0, () => b.win(0, y0 + 0.25, 0.75, 0.8, { frame, cross: 1, sill: false, fw: 0.07 }));
     }
   }
   // Erker neben der Tür (über bayFloors Geschosse), mit kleinem Walmdach

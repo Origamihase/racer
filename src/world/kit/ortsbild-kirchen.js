@@ -284,7 +284,7 @@ export const domLampertheim = bauwerk(18, 16, 32.4, b => {
     spire(F, achteck(2.75), h0 + 0.1, 30.6, helm, { g: [0.9, 1.1] });
     rundum(b, 4, 1.3, () => {
       F.extrude([[-0.62, 20.2], [0.62, 20.2], [0.62, 21.7], [0, 23.3], [-0.62, 21.7]], -0.9, 0.75, helm);
-      b.at(0, 0, 0.75, 0, () => archWin(b, 0, 20.5, 0.55, 1.6, { pointed: true, frame: hell, pane: P.ink, cross: 0 }));
+      b.at(0, 0, 0.75, 0, () => archWin(b, 0, 20.6, 0.55, 1.5, { pointed: true, frame: hell, pane: P.ink, cross: 0 }));
     });
     b.at(0, 30.6, 0, 0, () => kreuz(b, 0, 1.7));
   });
