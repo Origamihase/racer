@@ -128,7 +128,8 @@ function oeffnungen(R, T) {
     T.flaeche([rand.map((q) => P(q.u + 0.014, q.x, q.y)), rand], STOFF.matt, 1);
     T.flaeche([xs.map((x) => p(x, y1, 0.007)), xs.map((x) => p(x, y0, 0.007))], STOFF.matt, 1);
   }
-  // Mulde des hinteren Kennzeichens
+  // Mulde des hinteren Kennzeichens. Ihre Wände sind matt: Sie sind nur 1 bis 2 cm tief und aus der Drohne haarfein. Glänzend
+  // spiegelte jede vom Boden bis zum Himmel alles, und rund um das Kennzeichen standen einzelne helle Bildpunkte
   {
     const [o, u] = [R_LAMPE, R_LAMPE + 3];
     const oben = pkt.slice(MULDE).map((sp) => sp[o]);
@@ -136,7 +137,7 @@ function oeffnungen(R, T) {
     const seit = [pkt[MULDE][o + 1], pkt[MULDE][o + 2]];
     const innen = (p) => P(4.602, p.x * 0.97, lerp(p.y, 0.833, 0.07));
     const rand = [...oben.toReversed(), ...seit, ...unten];
-    T.flaeche([rand, rand.map(innen)], STOFF.glanz, -1, anKante);
+    T.flaeche([rand, rand.map(innen)], STOFF.matt, -1, anKante);
     T.platte([innen(oben[0]), P(4.602, 0, innen(oben[0]).y), P(4.602, 0, innen(unten[0]).y), innen(unten[0])], N.set(0, 0, 1), STOFF.glanz);
   }
   // Diffusor: schwarzer Kunststoff mit senkrechten Finnen, ein Stück hinter dem Blech
