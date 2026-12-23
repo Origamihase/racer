@@ -145,11 +145,13 @@ console.log('4. Alle fünf:');
   ok(S.log.chat.some((c) => c.bot === 'victoria'), 'Victoria jubelt nicht');
   ok(spenden.filter((x) => x.label === 'Challenges').length === 6, `${spenden.filter((x) => x.label === 'Challenges').length} Spenden (5 Jobs + alle fünf)`);
   ok(S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), 'Die Wette ging nicht an „Ja“');
-  ok(adam(S, FIVE_JOBS_TEXT.geschafft).length === 1, 'Mini Adam dankt nicht für die Kanalpunkte');
   ok(g.five.ja > 60, `Kanalpunkte nach fünf Jobs nur ${Math.round(g.five.ja)} % Ja`);
   const u = g.fiveStand();
   ok(u.wette && u.over && u.alle && uhr.length > 0, `Rand nach allen fünf: ${JSON.stringify(u)}`);
   S.step(600);
+  // (gezählt erst jetzt: Der Dank wartet, bis die anderen Stimmen fertig sind und Mini Adam „Das zählt!“ gesagt hat. Das
+  // dauert 13 bis 32 Sekunden, und nach 30 fehlte er in drei von sechzig Streams. 23.12.2026)
+  ok(adam(S, FIVE_JOBS_TEXT.geschafft).length === 1, `Mini Adam dankt ${adam(S, FIVE_JOBS_TEXT.geschafft).length}-mal für die Kanalpunkte statt einmal`);
   g.end('akku');
   ok(g.jobs.every((j) => j.done && !j.failed) && g.over.fiveJobs.alle, `Stream-Ende nach allen fünf: ${JSON.stringify(g.over.fiveJobs)}`);
 }
