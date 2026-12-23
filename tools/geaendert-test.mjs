@@ -267,6 +267,13 @@ warte(150);
   await once(schnell, 'close');
   const orte = kam.match(/^jetzt .+}$/gm)?.length; // (je Lauf zwei: wo er ist und dass er vorbei ist)
   ok(orte === 1200 && kam.endsWith('\nfertig [[9,300,0],[12,300,0]]\n'), `600 schnelle Läufe, eine Sekunde liest keiner: ${orte} Zeilen „jetzt“, zuletzt ${kam.trim().split('\n').at(-1)}`);
+  // ein Prüfstand, der festhält, was er bei jedem Lauf baut: Bevor der Speicher voll ist, ist Schluss, und das Ergebnis
+  // kommt an (sparsam räumte in der CI nur noch auf und kam nicht zum Ende, 23.12.2026)
+  klein("const halde = [];\n{\n  halde.push(Array.from({ length: 5e5 }, (_, i) => i + 0.5));\n  ok(true, 'drin');\n}\n");
+  const eng = einzeln(60);
+  const speicher = spawnSync(process.execPath, ['--max-old-space-size=200', 'tools/karte-test.mjs'], { cwd: tief2, encoding: 'utf8', env: eng });
+  const satt = +(/^fertig \[\[10,(\d+),0\]\]$/m.exec(speicher.stdout)?.[1] ?? 0);
+  ok(speicher.status === 0 && satt >= 5 && satt < 300, `ein Prüfstand, der den Speicher füllt: Exit ${speicher.status ?? speicher.signal}, ${satt} Läufe, zuletzt ${speicher.stdout.trim().split('\n').at(-1)}`);
   // und ohne Zeit bleibt es bei den ganzen Prüfständen
   ok(runden(gruen).join() === '1,2,3' && !/Abschnitt für Abschnitt/.test(gruen.stdout), `keine Zeit für Abschnitte: [${runden(gruen).join(' ')}]`);
 
