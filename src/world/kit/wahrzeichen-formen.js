@@ -287,12 +287,6 @@ export const GLASS = mix(PAL.glass, PAL.glassDark, 0.35);
 export const WATER = 0x7cc8ec;
 export const QUAY = 0xc7b9a6;
 
-/** Gitterlinien von a nach b in n Schritten, dazu die Linien extra (z. B. Ränder von Wegen und Weinbergen). */
-export function gridLines(a, b, n, extra = []) {
-  const out = [...Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), ...extra.filter((v) => (v - a) * (v - b) < 0)];
-  return [...new Set(out.map((v) => Math.round(v * 100) / 100))].sort((p, q) => (b > a ? p - q : q - p));
-}
-
 /**
  * Höhe der vier Ränder jedes gebauten Geländes (lokal, vor b.xf): { name, lod, closed, front, back, left, right }. Vorn und
  * an den Seiten muss das Gelände auf Bodenhöhe auslaufen, sonst sieht man von der Straße eine offene Schnittkante
@@ -345,9 +339,6 @@ export function terrain(b, xs, zs, hf, cf, kf = null, { closed = [] } = {}) {
   }
   for (const [c, list] of byCol) b.F._tris(P, N, list, c, { g: [0.88, 1.04], umlauf: true }, K);
 }
-
-/** Weiche Flecken für Wald und Wiesen: Helligkeit um 1 (0,86 … 1,1). */
-export const mottle = (x, z) => 0.98 + 0.07 * Math.sin(x * 0.13 + z * 0.05) + 0.05 * Math.sin(z * 0.11 - x * 0.07);
 
 /** Weicher Übergang 0 … 1 zwischen a und c. */
 export const ss = (a, c, v) => {

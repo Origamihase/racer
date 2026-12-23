@@ -3,13 +3,14 @@
 // Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
 // von landmarks.js (T) und die Helfer der Teile davor herein.
 import { PAL, mix } from './citycore.js';
+import { bewalde, gelaende, linien, rausch } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
 import { TAU, ss } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer), gibt die Helfer zurück, die spätere Teile brauchen. */
 export function registerWienRomAmerika(T) {
-  const { landmark, loft, prism, spire, bands, slots, chamfer, ngon, terrain, gridLines, mottle, pinnacle, lancet } = T;
+  const { landmark, loft, prism, spire, bands, slots, chamfer, ngon, pinnacle, lancet } = T;
   // Wien: Riesenrad im Prater, Stephansdom mit dem Zickzack-Dach
   // ===========================================================================================================
   const WIEN = { steel: 0x9aa0a6, steelDark: 0x6e747b, red: 0xc8392e, redDark: 0xa02e26, cream: 0xf3ebdc, ground: 0xcfc6b2, green: 0x8fbf63, stone: 0xbfb2a0, stoneDark: 0x9c8f7e, roofY: 0xe8c04a, roofG: 0x5f9a6a, roofK: 0x3c3f45, roofW: 0xf1ede2, pane: 0x4c5562, copper: 0x7fae98, gold: 0xe2b84e };
@@ -346,7 +347,7 @@ export function registerWienRomAmerika(T) {
   // ===========================================================================================================
   // Amerika: New York, San Francisco, Los Angeles, Chicago, Miami/Key West, Texas
   // ===========================================================================================================
-  const USA = { lime: 0xdcd4c2, limeDark: 0xc4bba7, steel: 0xc9cfd6, steelDark: 0x9aa3ad, glass: 0x8fb4cf, glassDark: 0x5f7f99, band: 0x56687a, copper: 0x7fb8a4, copperDark: 0x5f9a86, granite: 0xcbbfa9, lawn: 0x8fbf63, water: 0x6fb2cf, orange: 0xcf4f36, orangeDark: 0xa83f2c, hill: 0xc9b47a, scrub: 0x8f9c5c, gold: 0xe9c25a, black: 0x3d4148 };
+  const USA = { lime: 0xdcd4c2, limeDark: 0xc4bba7, steel: 0xc9cfd6, steelDark: 0x9aa3ad, glass: 0x8fb4cf, glassDark: 0x5f7f99, band: 0x56687a, copper: 0x7fb8a4, copperDark: 0x5f9a86, granite: 0xcbbfa9, lawn: 0x8fbf63, water: 0x6fb2cf, orange: 0xcf4f36, orangeDark: 0xa83f2c, hill: 0xc9b47a, scrub: 0x869a58, strand: 0xd8c9a0, gold: 0xe9c25a, black: 0x3d4148 };
 
   /** Hochhaus aus Stufen: steps = [[w, d, bis y], …] um (x, z), Fensterbänder (G) alle step Meter. */
   function setbacks(b, x, z, steps, col, band, o = {}) {
@@ -455,7 +456,7 @@ export function registerWienRomAmerika(T) {
     }
     return pts;
   }
-  landmark('goldenGate', { places: ['San Francisco'], slot: 'skyline', far: true, title: 'Rote Hängebrücke' }, (b) => {
+  landmark('goldenGate', { places: ['San Francisco'], slot: 'skyline', far: true, title: 'Rote Hängebrücke' }, function* (b) {
     const { F, G, W } = b;
     const near = !b.lod;
     const C = USA;
@@ -467,8 +468,18 @@ export function registerWienRomAmerika(T) {
     // Meerenge mit Hügeln an beiden Enden
     W.poolRect(0, 0.12, zc, 2 * half - 40, 120, C.water, { rings: 0.05 });
     // Hügel als Rücken quer zur Bucht, die zu allen Rändern hin auslaufen (keine offenen Schnittkanten)
-    const hf = (x, z) => 0.05 + 46 * ss(160, 240, Math.abs(x)) * (1 - ss(222, 260, Math.abs(x))) * ss(0, 45, -z) * ss(0, 45, 140 + z) * (0.8 + 0.2 * Math.sin(z * 0.05 + x * 0.02));
-    terrain(b, gridLines(-260, 260, near ? 52 : 26, [-170, 170]), gridLines(0, -140, near ? 14 : 7), hf, (x, z, y) => (y > 18 ? C.scrub : y > 3 ? C.hill : 0xd8c9a0), mottle);
+    const hf = (x, z) => 0.05 + 46 * ss(160, 240, Math.abs(x)) * (1 - ss(222, 260, Math.abs(x))) * ss(0, 45, -z) * ss(0, 45, 140 + z) * (0.7 + 0.45 * rausch(x / 34, z / 34));
+    const cf = (x, z, y) => {
+      const n = rausch(x / 22, z / 22) - 0.5;
+      return y < 2.5 + 2 * n ? C.strand : n + 0.4 * (rausch(x / 8, z / 8) - 0.5) > 0.04 ? C.scrub : C.hill;
+    };
+    for (const s of [-1, 1]) {
+      const xs = s < 0 ? linien([-260, -160, 8]) : linien([160, 260, 8]);
+      const netz = yield* gelaende(b, xs, linien([0, -140, 8]), hf, cf, (x, z) => 0.95 + 0.13 * rausch(x / 18, z / 18 + 4));
+      yield;
+      yield* bewalde(b, netz, [xs[0], xs[xs.length - 1], -139, -1], 5.4, C.scrub, { nadel: 0.1 });
+      yield;
+    }
     // Fahrbahn mit Fachwerkträger an den Seiten
     F.box(0, deck, zc, 2 * half, 1.6, 15, C.orangeDark, { g: [0.85, 1] });
     for (const s of [-1, 1]) F.box(0, deck + 1.6, zc + s * 7.3, 2 * half, 1.4, 0.5, C.orange);
@@ -529,20 +540,18 @@ export function registerWienRomAmerika(T) {
       if (near) for (let i = 0; i < 3; i++) F.ball(lean + Math.cos(i * 2.1) * 0.3, h - 0.35, Math.sin(i * 2.1) * 0.3, 0.2, 0x7a5a3a, { ws: 6, hs: 3 });
     });
   }
-  landmark('skylineLetters', { places: ['Los Angeles'], slot: 'skyline', far: true, title: 'Hügel mit Buchstaben' }, (b) => {
+  landmark('skylineLetters', { places: ['Los Angeles'], slot: 'skyline', far: true, title: 'Hügel mit Buchstaben' }, function* (b) {
     const { F } = b;
     const near = !b.lod;
     const C = USA;
     const hf = (x, z) => 0.05 + (82 * Math.exp(-((x / 125) ** 2) - (((z + 135) / 78) ** 2)) + 26 * Math.exp(-(((x + 95) / 60) ** 2) - (((z + 120) / 50) ** 2)) * ss(-170, -20, -x)) * ss(0, 40, -z) * ss(0, 50, 230 + z) * (1 - ss(165, 200, Math.abs(x)));
-    // trockenes Gras als eine Farbe mit weichen Flecken (keine Zellmuster), dazu Buschballen am Hang
-    const kf = (x, z) => 0.94 + 0.08 * Math.sin(x * 0.045 + z * 0.06) + 0.05 * Math.sin(x * 0.13 - z * 0.05);
-    terrain(b, gridLines(-200, 200, near ? 40 : 20), gridLines(0, -230, near ? 23 : 12), hf, () => C.hill, kf);
-    if (near) for (let i = 0; i < 44; i++) {
-      const x = -150 + ((i * 67) % 300);
-      const z = -20 - ((i * 37) % 170);
-      if (Math.abs(z + 72) < 9 && Math.abs(x) < 70) continue;
-      F.ball(x, hf(x, z) + 0.6, z, 2.2 + (i % 3) * 0.6, C.scrub, { ws: 6, hs: 4, sy: 0.6, g: [0.85, 1.05] });
-    }
+    // trockenes Gras, in den Mulden dichter Buschwald, am Weg der Buchstaben frei
+    const frei = (x, z) => Math.abs(z + 72) < 13 && Math.abs(x) < 74;
+    const cf = (x, z, y) => (y > 1.5 && !frei(x, z) && rausch(x / 30 + 6, z / 30) * 0.65 + rausch(x / 11, z / 11 + 3) * 0.35 > 0.61 ? C.scrub : C.hill);
+    const netz = yield* gelaende(b, linien([-200, 200, 10]), linien([0, -230, 10]), (x, z) => hf(x, z) * (1 + 0.14 * (rausch(x / 24, z / 24) - 0.5) * ss(14, 40, Math.abs(z + 72))), cf, (x, z) => 0.94 + 0.14 * rausch(x / 22, z / 22 + 4));
+    yield;
+    yield* bewalde(b, netz, [-196, 196, -205, -2], 6.4, C.scrub, { nadel: 0 });
+    yield;
     // SKYLINE am Hang, jeder Buchstabe 12 m hoch, auf Stelzen
     const word = 'SKYLINE';
     const u = 12 / 7;
@@ -553,15 +562,15 @@ export function registerWienRomAmerika(T) {
     [...word].forEach((c, i) => {
       const w = widths[i] * u;
       const xm = x + w / 2;
-      const yb = Math.max(hf(x, zl), hf(x + w, zl), hf(xm, zl - 3)) + 0.6;
+      const yb = Math.max(netz.hoehe(x, zl), netz.hoehe(x + w, zl), netz.hoehe(xm, zl - 3)) + 0.6;
       const minX = Math.min(...LETTERS[c].map((p) => p[0]));
       b.at(x, yb, zl, 0, () => F.extrude(LETTERS[c].map(([px, py]) => [(px - minX) * u, py * u]), -0.7, 0, 0xf6f4ee, { crease: 0.3 }));
-      for (const fx of [0.2, 0.8]) F.rod([x + w * fx, hf(x + w * fx, zl - 2.4) - 0.5, zl - 2.4], [x + w * fx, yb + 6, zl - 0.7], 0.22, 0x9aa1a8, { seg: 4 });
+      for (const fx of [0.2, 0.8]) F.rod([x + w * fx, netz.hoehe(x + w * fx, zl - 2.4) - 0.5, zl - 2.4], [x + w * fx, yb + 6, zl - 0.7], 0.22, 0x9aa1a8, { seg: 4 });
       F.rod([x + w * 0.2, yb + 0.4, zl - 0.75], [x + w * 0.8, yb + 0.4, zl - 0.75], 0.16, 0x9aa1a8, { seg: 4 });
       x += w + 2.6;
     });
-    if (near) for (let i = 0; i < 7; i++) palm(b, -66 + i * 22, hf(-66 + i * 22, -8), -8 - (i % 2) * 5, 13 + (i % 3) * 2, 0.4 + (i % 2) * 0.3, i * 0.9);
-    return { w: 400, d: 230, h: 84 };
+    if (near) for (let i = 0; i < 7; i++) palm(b, -66 + i * 22, netz.hoehe(-66 + i * 22, -8 - (i % 2) * 5), -8 - (i % 2) * 5, 13 + (i % 3) * 2, 0.4 + (i % 2) * 0.3, i * 0.9);
+    return { w: 400, d: 230, h: 94, mitte: 72 };
   });
 
   landmark('chicagoSkyline', { places: ['Chicago'], slot: 'skyline', far: true, title: 'Skyline' }, (b) => {

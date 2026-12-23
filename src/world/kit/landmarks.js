@@ -20,7 +20,7 @@ import { makeKit } from './citycore.js';
 import { sizeOf, regionOf, hashKey } from './layout.js';
 import { registerAbroad } from './abroad.js';
 import { registerHeimat } from './heimat.js';
-import { chamfer, rrect, ngon, circle, grow, move, loft, prism, spire, bands, slots, gridLines, terrain, mottle } from './wahrzeichen-formen.js';
+import { chamfer, rrect, ngon, circle, grow, move, loft, prism, spire, bands, slots } from './wahrzeichen-formen.js';
 import { defs, META, BY_PLACE, landmark } from './wahrzeichen-liste.js';
 import { containers, crane, dial, lancet, pinnacle, river, truss } from './wahrzeichen-frankfurt-koeln-hamburg.js';
 import { antenna, baroqueHelm, flatArch, galleryMill, goldDial, millSails } from './wahrzeichen-berlin-bis-hannover.js';
@@ -32,12 +32,12 @@ export { terrainEdges } from './wahrzeichen-formen.js';
 
 // Wahrzeichen im Ausland und weitere Sammelsätze stehen in abroad.js und nutzen dieselben Werkzeuge
 registerAbroad({
-  landmark, loft, prism, spire, bands, slots, chamfer, rrect, ngon, circle, grow, move, terrain, gridLines, mottle, river, truss,
+  landmark, loft, prism, spire, bands, slots, chamfer, rrect, ngon, circle, grow, move, river, truss,
   antenna, dial, galleryMill, millSails, gothicSpire, pinnacle, lancet, merlons, castleHouse, roundTower, containers, crane,
   cargoPlane, strandkorb, wheelStand, wheelRotor, robedFigure,
 });
 // die zweite Runde für Orte in Deutschland steht in heimat.js
-registerHeimat({ landmark, loft, prism, spire, chamfer, rrect, ngon, circle, lancet, flatArch, goldDial, baroqueHelm, voluteGable, roundTower, terrain, gridLines });
+registerHeimat({ landmark, loft, prism, spire, chamfer, rrect, ngon, circle, lancet, flatArch, goldDial, baroqueHelm, voluteGable, roundTower });
 ortsbilder();
 // Schwangau: erst das Schloss auf seinem Fels (nah hinter der Zeile, mit Sichtlücke), dann die Alpen dahinter; in der
 // Reihenfolge der Anmeldung käme der Berg zuerst und schöbe das Schloss in eine Reihe hinter sich

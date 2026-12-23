@@ -5,7 +5,7 @@ import { buildTeslaCabin } from './teslaCabin.js';
 import { L, ACHSE, ACHSE_Y, uToZ, kamm, form, haus, normale, treffer } from './teslaForm.js';
 import { Netz, lerp, raender, bleche, scheiben, seite, senkrecht, laengs, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE } from './teslaAussen.js';
 import { teile, SPIEGEL, PORT, portUmriss } from './teslaTeile.js';
-import { umfeld, fahre, nachthimmel, stoffMaterial, lichtMaterial, lackMaterial, glasMaterial, fensterMaterial, BLINK_HZ } from './teslaStoff.js';
+import { umfeld, fahre, nachthimmel, dach, stoffMaterial, lichtMaterial, lackMaterial, glasMaterial, fensterMaterial, BLINK_HZ } from './teslaStoff.js';
 import { bodyPoint } from './teslaShape.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
@@ -434,6 +434,10 @@ function baue() {
     setNacht(k, dunkel) {
       nachthimmel(ringsum, k);
       cabin.setAnzeige(dunkel);
+    },
+    /** Was über ihm hängt, spiegelt sich im Lack: d aus world/dach.js naechstes, s und tag wie in teslaStoff.js dach. */
+    setDach(d, s, tag) {
+      dach(ringsum, d, s, tag);
     },
     setVest(v) {
       adam.setVest(v);

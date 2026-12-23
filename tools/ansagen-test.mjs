@@ -998,7 +998,13 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Satz erwarten, dass Mini Adam wirklich auf der rechten Spur fährt und trödelt.“ – sie kam auch, wenn er links fuhr).
   // Alle Texte aus data.js samt Chat: Durchsagen mit when, Zeilen mit [Stichworten].
   {
-    const BEHAUPTET = [[/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']]];
+    // (die linke Spur kostet nur dann etwas, wenn sie zu ist: Code-Audit 11 R68-A1, 23.12.2026, Kassandra sagte es, während
+    // sie noch zehn Sekunden frei war)
+    const BEHAUPTET = [
+      [/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']],
+      [/\blinke Spur kostet\b/, ['linkszu']],
+      [/\bRekord von (14|vierzehn) Stunden\b/, ['rekord']],
+    ];
     const zeilen = [];
     const sammle = (v) => {
       if (typeof v === 'string') zeilen.push({ text: untag(v), when: v.startsWith('[') ? v.slice(1, v.indexOf(']')).split(' ') : [] });
@@ -1017,7 +1023,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
         ok(keys.every((k) => z.when.includes(k)), `„${z.text}“ behauptet etwas über seine Fahrt ohne ${keys.filter((k) => !z.when.includes(k)).join(', ')}`);
       }
     }
-    ok(behauptet >= 1, 'Keine Zeile behauptet „Mini Adam fährt rechts“ – sucht der Prüfstand noch?');
+    ok(behauptet >= 4, `Nur ${behauptet} Zeilen behaupten etwas über seine Fahrt – sucht der Prüfstand noch?`);
+    // Der Rekord liegt bei 14 Stunden 36 Minuten (REKORD_AIR). „Bis zum Rekord von vierzehn Stunden ist noch Zeit“ kam auch,
+    // als der Stream schon länger lief (R68-A2). Und nach dem Regen kann es Nacht sein: keine Sonne (R68-A3).
+    for (const z of zeilen) if (/\bRekord von\b.*\bStunden\b/.test(z.text)) ok(/Stunden (und )?(36|sechsunddreißig)\b/.test(z.text), `„${z.text}“ nennt den Rekord ohne seine Minuten`);
+    for (const l of CHAT.rainEnd) ok(!/☀|🌞|\bSonne/.test(l), `„${l}“ kommt nach jedem Regen, auch nachts`);
     // … und die Stichworte am echten Wagen: rechts nur auf der rechtesten befahrbaren Spur (nicht auf dem
     // Einfädelstreifen), troedelt nur rollend unter TROEDELT.kmh und deutlich unter dem Limit, das hier gilt
     const g = makeStream({ driver: DRIVERS.mittel, seed: 1 }).game;
