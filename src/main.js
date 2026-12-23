@@ -1873,8 +1873,8 @@ function boot() {
     frame(t);
     performance.mark('ma:frame');
     // die Netze aller Fahrzeuge vorab (gegen Ruckler beim ersten Auftauchen) erst nach dem ersten Bild des Titels: bis
-    // dahin baut jedes Fahrzeug, was es braucht, selbst
-    setTimeout(prewarmVehicles, 300);
+    // dahin baut jedes Fahrzeug, was es braucht, selbst. Eins nach dem anderen, dazwischen läuft der Titel weiter
+    setTimeout(() => prewarmVehicles(30), 300);
   });
 }
 

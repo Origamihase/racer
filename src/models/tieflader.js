@@ -76,13 +76,14 @@ function brunnen() {
     drehkoerper([[0.14, y + 1.94], [0.38, y + 1.98], [0.62, y + 2.1], [0.74, y + 2.22], [0.78, y + 2.3], [0.74, y + 2.33], [0.68, y + 2.3], [0.6, y + 2.2]], 18, STEIN.mittel),
     drehkoerper([[0.11, y + 2.2], [0.11, y + 2.34], [0.06, y + 2.38], [0.13, y + 2.45], [0.155, y + 2.53], [0.11, y + 2.64], [0, y + 2.7]], 10, STEIN.hell),
   ];
-  const scheibe = (r, yy, n) => {
+  const scheibe = (r, yy, n, farbe = WASSER, unten = false) => {
     const g = new THREE.CircleGeometry(r, n, Math.PI / n);
-    g.rotateX(-Math.PI / 2);
+    g.rotateX(unten ? Math.PI / 2 : -Math.PI / 2);
     g.translate(0, yy, z(MITTE));
-    return colorize(g, WASSER);
+    return colorize(g, farbe);
   };
-  T.push(scheibe(1.27, y + 0.8, 8), scheibe(0.69, y + 2.28, 18));
+  // (der Sockel steht auf Balken, darum hat er unten eine Sohle)
+  T.push(scheibe(1.27, y + 0.8, 8), scheibe(0.69, y + 2.28, 18), scheibe(1.47, y, 8, STEIN.mittel, true));
   // die acht Wände, in jeder ein dunkleres Feld (darin, nicht darauf: siehe holm)
   const [b, t] = [1.33 * Math.sin(Math.PI / 8), 1.33 * Math.cos(Math.PI / 8)];
   const [X, Y] = [[-b, -0.34, 0.34, b], [y + 0.22, y + 0.29, y + 0.59, y + 0.66]];
@@ -170,17 +171,25 @@ function ladeflaeche() {
   const T = [];
   const [u0, u1] = [3.05, 16.5];
   const lang = u1 - u0;
-  // (der Boden zwischen den Holmen, an den Seiten offen: Dort stehen sie davor. Er endet ein Stück vor dem Heckträger)
-  const [b, h, y0, y1] = [SCHWER_W / 2 - 0.05, u1 - 0.12, BODEN - 0.27, BODEN - 0.03];
-  T.push(viereck([-b, y0, z(h)], [b, y0, z(h)], [b, y1, z(h)], [-b, y1, z(h)], 0x3b3d42));
-  T.push(viereck([b, y0, z(u0)], [-b, y0, z(u0)], [-b, y1, z(u0)], [b, y1, z(u0)], 0x3b3d42));
-  T.push(viereck([-b, y0, z(u0)], [b, y0, z(u0)], [b, y0, z(h)], [-b, y0, z(h)], 0x3b3d42));
+  // Der Boden zwischen den Holmen, an den Seiten offen: Dort stehen sie davor. Er endet ein Stück vor dem Heckträger
+  // (dicht dahinter flimmerte er aus der Ferne durch), nur seine Decke reicht über ihm bis ans Ende der Bohlen.
+  const DUNKEL = 0x3b3d42;
+  const [b, h, y0, y1] = [SCHWER_W / 2 - 0.05, u1 - 0.12, BODEN - 0.27, BODEN - 0.08];
+  const hinten = (u, von, bis) => T.push(viereck([-b, von, z(u)], [b, von, z(u)], [b, bis, z(u)], [-b, bis, z(u)], DUNKEL));
+  const unten = (y, von, bis) => T.push(viereck([-b, y, z(von)], [b, y, z(von)], [b, y, z(bis)], [-b, y, z(bis)], DUNKEL));
+  T.push(viereck([b, y0, z(u0)], [-b, y0, z(u0)], [-b, BODEN, z(u0)], [b, BODEN, z(u0)], DUNKEL));
+  unten(y0, u0, h);
+  hinten(h, y0, y1);
+  unten(y1, h, u1);
+  hinten(u1, y1, BODEN);
+  // Bohlen, dazwischen dunkle Fugen in derselben Ebene
   const n = 26;
+  const w = SCHWER_W / 2 - 0.09;
+  const oben = (von, bis, farbe) => T.push(viereck([-w, BODEN, z(bis)], [w, BODEN, z(bis)], [w, BODEN, z(von)], [-w, BODEN, z(von)], farbe));
   for (let k = 0; k < n; k++) {
-    const g = new THREE.PlaneGeometry(SCHWER_W - 0.18, lang / n - 0.03);
-    g.rotateX(-Math.PI / 2);
-    g.translate(0, BODEN, z(u0 + ((k + 0.5) * lang) / n));
-    T.push(colorize(g, [0x9a6b3c, 0x8a5e34, 0xa3743f][(k * 7) % 3]));
+    const [von, bis] = [u0 + (k * lang) / n, u0 + ((k + 1) * lang) / n];
+    oben(von, bis - 0.03, [0x9a6b3c, 0x8a5e34, 0xa3743f][(k * 7) % 3]);
+    oben(bis - 0.03, bis, DUNKEL);
   }
   for (const s of [-1, 1]) {
     T.push(...holm(s, u0, u1));

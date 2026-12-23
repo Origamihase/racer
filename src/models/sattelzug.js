@@ -53,7 +53,11 @@ function haus(wr, stufe) {
     const c = zeilen(t);
     let k = 0;
     while (k < 7 && y > c.y[k + 1]) k++;
-    const d = lerp(c.d[k], c.d[k + 1], (y - c.y[k]) / (c.y[k + 1] - c.y[k]));
+    const f = (y - c.y[k]) / (c.y[k + 1] - c.y[k]);
+    const einzug = (D) => lerp(D[k], D[k + 1], f);
+    // (hinten ist die Ecke enger als der Einzug zum Dach: Längs ihrer Rundung verschoben faltete sich das Blech dort)
+    if (c.nu > 0) return [c.x * (1 - einzug(SD) / half), y, z(c.u - einzug(HD) * c.nu * c.nu)];
+    const d = einzug(c.d);
     return [c.x - d * c.nx, y, z(c.u - d * c.nu)];
   }, (t) => {
     const c = G.bei(t);
@@ -202,11 +206,16 @@ function anbauten(n, stufe) {
     quader(n, [x + 0.03, 2.52, z(u)], [0.085, 0.36, 0.05], 'rahmen');
     return;
   }
+  if (!nah) {
+    quader(n, [x + 0.03, 2.66, z(u)], [0.09, 0.24, 0.055], 'rahmen');
+    quader(n, [x + 0.03, 2.26, z(u)], [0.08, 0.12, 0.05], 'rahmen');
+    return;
+  }
   rundkasten(n, [x - 0.06, x + 0.12], [2.42, 2.9], [z(u - 0.06), z(u + 0.05)], 0.035, 'rahmen');
   rundkasten(n, [x - 0.05, x + 0.11], [2.14, 2.38], [z(u - 0.05), z(u + 0.05)], 0.03, 'rahmen');
-  if (!nah) return;
   n.klein(() => {
-    for (const [y0, y1] of [[2.455, 2.865], [2.17, 2.35]]) n.quad([x - 0.035, y0, z(u) + 0.056], [x + 0.095, y0, z(u) + 0.056], [x + 0.095, y1, z(u) + 0.056], [x - 0.035, y1, z(u) + 0.056], 'glasHell', [0, 0, 1], 1);
+    // (nur auf dem ebenen Teil der Rückseite: Breiter schaute das Glas von vorn neben dem Gehäuse hervor)
+    for (const [y0, y1] of [[2.455, 2.865], [2.17, 2.35]]) n.quad(...[[-0.02, y0], [0.076, y0], [0.076, y1], [-0.02, y1]].map(([d, y]) => [x + d, y, z(u) + 0.053]), 'glasHell', [0, 0, 1], 1);
   });
   for (const y of [2.2, 2.84]) stab(n, [[1.2, y, z(u + 0.12)], [x, y, z(u)]], 0.018, 'rahmen', { enden: false });
 }
@@ -284,25 +293,31 @@ function kotfluegel(n, u, r, [x0, x1], [w0, w1], m) {
     n.quad(e(a, R - 0.03, x0, -1), e(b, R - 0.03, x0, -1), e(b, R - 0.03, x1, -1), e(a, R - 0.03, x1, -1), 'lippe');
     n.quad([x1, ...P(a, R)], [x1, ...P(b, R)], [x1, ...P(b, R - 0.03)], [x1, ...P(a, R - 0.03)], 'lippe', [1, 0, 0]);
   }
+  for (const [w, s] of [[w0, -1], [w1, 1]]) n.quad([x0, ...P(w, R)], [x1, ...P(w, R)], [x1, ...P(w, R - 0.03)], [x0, ...P(w, R - 0.03)], 'lippe', [0, -s * sin(w), s * cos(w)]);
 }
 
 /** Rahmen, Tank und Kotflügel der Zugmaschine. */
 function zugmaschine(n, stufe) {
   n.beide(() => quader(n, [0, 0.78, z(3.25)], [0.5, 0.22, 2.7], 'lippe'));
   if (stufe === 2) {
-    quader(n, [0.89, 0.71, z(3.26)], [0.31, 0.27, 0.76], 'felge', 0, 0, 'x-');
+    quader(n, [0.89, 0.71, z(3.26)], [0.31, 0.27, 0.76], 'felge', 0, 0);
     return;
   }
   // Tank mit Spannbändern und Deckel, dahinter der Kotflügel der Antriebsachse
-  n.laengs(() => {
-    const quer = (e, u0, u1, r, teil) => {
-      const P = rundeck([[0.58 - e, 0.42 - e], [1.2 + e, 0.42 - e], [1.2 + e, 1.0 + e], [0.58 - e, 1.0 + e]], 0.2, stufe === 0 ? 3 : 1);
-      profilkasten(n, P, { von: z(u0), bis: z(u1), r, weich: 80, rund: 1 }, teil);
-    };
-    quer(0, 2.5, 4.02, 0.03, 'felge');
-    if (stufe === 0) for (const u of [2.82, 3.62]) quer(0.01, u, u + 0.06, 0.003, 'rahmen');
+  const umriss = (e) => rundeck([[0.58 - e, 0.42 - e], [1.2 + e, 0.42 - e], [1.2 + e, 1.0 + e], [0.58 - e, 1.0 + e]], 0.2, stufe === 0 ? 3 : 1);
+  n.laengs(() => profilkasten(n, umriss(0), { von: z(2.5), bis: z(4.02), r: 0.03, weich: 80, rund: 1 }, 'felge'));
+  if (stufe === 0) n.klein(() => {
+    const [aussen, innen] = [umriss(0.01), umriss(0)];
+    for (const u of [2.82, 3.62]) for (let i = 0; i < aussen.length; i++) {
+      const k = (i + 1) % aussen.length;
+      const [a, b] = [aussen[i], aussen[k]];
+      const m = [(a[0] + b[0]) / 2 - 0.89, (a[1] + b[1]) / 2 - 0.71, 0];
+      n.quad([...a, z(u)], [...b, z(u)], [...b, z(u + 0.06)], [...a, z(u + 0.06)], 'rahmen', m);
+      // (die Kante zum Tank nur dort, wohin man sieht: vorn und hinten an der Außenseite)
+      if (m[0] > -0.2) for (const [w, s] of [[u, -1], [u + 0.06, 1]]) n.quad([...a, z(w)], [...b, z(w)], [...innen[k], z(w)], [...innen[i], z(w)], 'rahmen', [0, 0, s]);
+    }
+    stab(n, [[1.09, 0.98, z(3.24)], [1.12, 1.03, z(3.24)]], 0.05, 'lippe', { n: 8 });
   });
-  if (stufe === 0) n.klein(() => stab(n, [[1.09, 0.98, z(3.24)], [1.12, 1.03, z(3.24)]], 0.05, 'lippe', { n: 8 }));
   kotfluegel(n, 4.9, 0.52, [0.66, AUSSEN], [-1.35, 1.35], stufe === 0 ? 10 : 5);
 }
 
@@ -340,18 +355,20 @@ function auflieger(n, K, stufe, plane) {
   if (stufe === 2) quader(n, [1.22, 0.85, z(9.16)], [0.025, 0.19, 3.44], 'felge', 1);
   // Schmutzfänger hinter der letzten Achse
   if (stufe < 2) quader(n, [0.985, 0.58, z(16.41)], [0.245, 0.38, 0.008], 'lippe');
-  // Kotflügel über den Achsen des Aufliegers
-  if (nah) for (const [u, r] of RAEDER.slice(2)) kotfluegel(n, u, r, [0.74, AUSSEN], [-0.92, 0.92], 7);
+  // Kotflügel über den Achsen des Aufliegers (ohne eigenen Schatten: Er fiele in den des Aufliegers, ebenso der der Leisten)
+  if (nah) n.klein(() => RAEDER.slice(2).forEach(([u, r]) => kotfluegel(n, u, r, [0.74, AUSSEN], [-0.92, 0.92], 7)));
   if (!plane) return;
   // Aluleisten rings um die Plane: unten, oben, an den vier Ecken; das Heckportal bekommt einen Rahmen
   const [x0, x1] = [1.24, 1.29];
   const leiste = (x, y, u) => quader(n, [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2, z((u[0] + u[1]) / 2)], [(x[1] - x[0]) / 2, (y[1] - y[0]) / 2, (u[1] - u[0]) / 2], 'felge', stufe === 2 ? 1 : 0);
-  leiste([x0, x1], [1.17, 1.3], [2.89, L + 0.02]);
-  if (stufe > 1) return;
-  leiste([x0, x1], [3.965, 4.04], [2.89, L + 0.02]);
-  leiste([x0, x1], [1.3, 3.965], [2.89, 2.97]);
-  leiste([x0, x1], [1.3, 3.965], [L - 0.06, L + 0.02]);
-  n.beide(() => leiste([-x0, x0], [3.965, 4.04], [L - 0.04, L + 0.02]));
+  n.klein(() => {
+    leiste([x0, x1], [1.17, 1.3], [2.89, L + 0.02]);
+    if (stufe > 1) return;
+    leiste([x0, x1], [3.965, 4.04], [2.89, L + 0.02]);
+    leiste([x0, x1], [1.3, 3.965], [2.89, 2.97]);
+    leiste([x0, x1], [1.3, 3.965], [L - 0.06, L + 0.02]);
+    n.beide(() => leiste([-x0, x0], [3.965, 4.04], [L - 0.04, L + 0.02]));
+  });
   if (!nah) return;
   n.klein(() => {
     // Spanner der Plane an der unteren Leiste

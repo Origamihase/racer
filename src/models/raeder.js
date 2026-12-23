@@ -35,8 +35,8 @@ function scheibenrad(n, { x, r, z, breit = 0.21, felge = {} }) {
   // (aufgesetzt: Die Scheibe steht nur zwei, drei Zentimeter vor dem Blech)
   scheibe(A, 'reifen', 1);
   n.schatten(0.45, () => {
-    // innen die untere Hälfte: Von der anderen Seite sieht man sie unter dem Wagen hindurch
-    scheibe([B[6], B[7], B[0], B[1], B[2]], 'reifen', 0, [-1, 0, 0]);
+    // innen die untere Hälfte: Von der anderen Seite sieht man sie unter dem Wagen hindurch, am Lkw das ganze Rad
+    scheibe(lkw ? B : [B[6], B[7], B[0], B[1], B[2]], 'reifen', 0, [-1, 0, 0]);
     for (let k = 0; k < 8; k++) {
       const m = (k + 1) % 8;
       if (lkw || k < 2 || k > 5) n.quad(A[k], A[m], B[m], B[k], 'reifen', [0, (A[k][1] + A[m][1]) / 2 - r, (A[k][2] + A[m][2]) / 2 - z]);
@@ -126,7 +126,8 @@ function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {}, geparkt =
       const m = (k + 1) % N;
       n.quad(h0[k], h0[m], h1[m], h1[k], farbe, aussen);
     }
-    n.schatten(0.35, () => scheibe(kreis(rF * 0.93, x - 0.062), 'felgeTief'));
+    // (die Mulde reicht hinter das Horn bis in den Reifen: Schräg gesehen schaute man sonst zwischen beiden hindurch)
+    n.schatten(0.35, () => scheibe(kreis(r * 0.92, x - 0.062), 'felgeTief'));
     if (felge.sattel) scheibe(kreis(rF * 0.72, x - 0.058, 16), 'chrom', 1);
     const rN = rF * 0.24;
     for (let s = 0; s < speichen; s++) {

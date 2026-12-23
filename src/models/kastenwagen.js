@@ -118,7 +118,9 @@ function wohnmobil(n, K, stufe) {
   const rund = [2, 1, 1][stufe];
   rundkasten(n, [0, b], [y0, H], [z(u0), z(u1)], r, 'lack', { rund });
   // Alkoven: die Nase über dem Fahrerhaus
-  const N = [[2.14, 2.26], [0.98, 2.26], [0.55, 2.42], [0.4, 2.66], [0.52, 2.9], [0.85, H], [2.14, H]];
+  // (bis hinter die Rundungen beider Körper, sonst klafft dort eine Fuge)
+  const innen = u0 + 2.2 * r;
+  const N = [[innen, 2.26], [0.98, 2.26], [0.55, 2.42], [0.4, 2.66], [0.52, 2.9], [0.85, H], [innen, H]];
   profilkasten(n, (nah ? N : [N[0], N[1], [0.5, 2.46], [0.42, 2.72], [0.7, H], N[6]]).map(([u, y]) => [z(u), y]), { bis: b, r, rund, weich: 80, ohne: nah ? [6] : [5] }, 'lack');
   // Flächen für die Auflagen: Seitenwand (a längs u, b Höhe), Rückwand (a quer x, b Höhe), Stirn des Alkovens
   const eben = (P) => {
@@ -134,8 +136,8 @@ function wohnmobil(n, K, stufe) {
   const nl = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]);
   const nn = [0, -(q0[0] - q1[0]) / nl, -(q1[1] - q0[1]) / nl];
   const S = eben([[-1.2, 0], [1.2, 0], [1.2, 1], [-1.2, 1]].map(([x, v]) => [x, v, x, lerp(q0[1], q1[1], v), z(lerp(q0[0], q1[0], v)), ...nn]));
-  // Stoßfänger hinten (mittel und fern nur seine Rückseite und die Enden; fern aufgesetzt)
-  profilkasten(n, [[z(6.8), 0.42], [z(7.0), nah ? 0.46 : 0.42], [z(7.0), nah ? 0.7 : 0.74], [z(6.8), 0.74]], { bis: 1.1, r: 0.03, rund: 1, ohne: nah ? [3] : [0, 2, 3], lage: stufe === 2 ? 1 : 0 }, 'lippe');
+  // Stoßfänger hinten (fern nur seine Rückseite und die Enden, aufgesetzt)
+  profilkasten(n, [[z(6.8), 0.42], [z(7.0), nah ? 0.46 : 0.42], [z(7.0), nah ? 0.7 : 0.74], [z(6.8), 0.74]], { bis: 1.1, r: 0.03, rund: 1, ohne: stufe === 2 ? [0, 2, 3] : [], lage: stufe === 2 ? 1 : 0 }, 'lippe');
   n.klein(() => {
     const scheibe = (grund, a0, a1, c0, c1, e = 0.03, rr = 0.07) => {
       grund.auflegen(n, feld(a0, a1, c0, c1, nah ? rr : 0, 3), 'rahmen', { ueber: 0.012, lage: 2 });
@@ -186,7 +188,7 @@ function wohnmobil(n, K, stufe) {
     // Leiter an der Rückwand (links), oben über die Dachkante gebogen
     const x = -0.78;
     const hinten = z(u1) + 0.07;
-    for (const s of [-0.16, 0.16]) stab(n, [[x + s, 1.72, z(u1) - 0.01], [x + s, 1.79, hinten], [x + s, H + 0.06, hinten], [x + s, H + 0.09, z(u1) - 0.12], [x + s, H - 0.01, z(u1) - 0.22]], 0.013, 'chrom', { enden: false, hoch: [0, 0, 1] });
+    for (const s of [-0.16, 0.16]) stab(n, [[x + s, 1.72, z(u1) - 0.01], [x + s, 1.79, hinten], [x + s, H + 0.06, hinten], [x + s, H + 0.09, z(u1) - 0.12], [x + s, H - 0.01, z(u1) - 0.22]], 0.013, 'chrom', { enden: false, hoch: [1, 0, 0] });
     for (let k = 0; k < 5; k++) stab(n, [[x - 0.16, 1.86 + k * 0.25, hinten], [x + 0.16, 1.86 + k * 0.25, hinten]], 0.011, 'chrom', { enden: false });
   });
 }

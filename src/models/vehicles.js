@@ -381,6 +381,8 @@ export class Vehicle {
     this.radWinkel = 0;
     this.weg = null;
     this.blinkDir = 0;
+    // Aufkleber auf der Heckscheibe (beschrifte)
+    this.beklebt = false;
     // jeder Blinker hat seinen eigenen Takt (sonst blinkt die ganze Autobahn im Gleichschritt)
     this.blinkPhase = Math.random();
     this.police = kind === 'polizei';
@@ -732,16 +734,21 @@ export function randomKind(allowTruck = true, truckShare = 0.18) {
   const keys = Object.keys(CAR_TYPES);
   return weightedPick(keys, (k) => CAR_TYPES[k].weight);
 }
-/** Baut alle Geometrien vorab (verhindert Ruckler beim ersten Auftauchen). */
-export function prewarmVehicles() {
+
+/** Was vorab entsteht, in Teilen: jeder kostet etwa ein bis drei Bilder. Die Zufallszahlen zieht schon der erste. */
+function* vorab() {
   // (bis Paket B7 baute das die alten Geometrien der Pkw, des Sattelzugs und der Polizei: so viele Zahlen wie sie)
   for (const k of Object.keys(CAR_TYPES)) bisherEinmal('auto:' + k, BISHER.auto[k]);
   bisherEinmal('lkw', BISHER.lkw);
   for (let i = 0; i < PLANEN; i++) planeAuf(i);
   bisherEinmal('polizeiLack', BISHER.polizeiLack);
   bisherEinmal('polizeiFolie', BISHER.polizeiFolie);
+  for (const k of [...Object.keys(CAR_TYPES), 'lkw', 'schwer', 'polizei', 'begleit']) {
+    yield;
+    ohneWurf(() => netzVon(k));
+  }
+  yield;
   ohneWurf(() => {
-    for (const k of [...Object.keys(CAR_TYPES), 'lkw', 'schwer', 'polizei', 'begleit']) netzVon(k);
     dachbalken('polizei');
     dachbalken('transporter');
     policeDecals();
@@ -751,4 +758,18 @@ export function prewarmVehicles() {
     for (const k of Object.keys(CAR_TYPES)) folienNetz(k);
     for (const t of TRANSPORTER) fernMaterialien(t.lack, [mats().tail.emissiveIntensity, LIGHTS.brake]);
   });
+}
+
+/**
+ * Baut alle Geometrien vorab (verhindert Ruckler beim ersten Auftauchen). pause: so viele Millisekunden zwischen zwei
+ * Teilen, in denen der Titel weiterläuft – am Stück stünde er auf einem Handy ein bis zwei Sekunden. Ohne Angabe
+ * entsteht alles sofort. Wer schon vorher losfährt, wartet auf nichts: Ein Wagen baut, was ihm noch fehlt, selbst.
+ */
+export function prewarmVehicles(pause) {
+  const teile = vorab();
+  const weiter = () => {
+    if (!teile.next().done) setTimeout(weiter, pause);
+  };
+  if (pause !== undefined) weiter();
+  else while (!teile.next().done);
 }

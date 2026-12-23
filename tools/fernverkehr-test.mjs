@@ -51,8 +51,8 @@ Math.random = () => {
   saat = (saat * 16807) % 2147483647;
   return saat / 2147483647;
 };
-const { Vehicle, CAR_TYPES, COLORS, FERN, LIGHTS, fernZoom, setVehicleLights, prewarmVehicles } = await import('../src/models/vehicles.js');
-const { TEIL, FARBEN_MAX, LAGE_STUFEN, SCHILD_FELD_ANTEIL, paletteLesen, fernMuster } = await import('../src/models/fernform.js');
+const { Vehicle, CAR_TYPES, COLORS, FERN, MITTE, LIGHTS, fernZoom, setVehicleLights, prewarmVehicles } = await import('../src/models/vehicles.js');
+const { TEIL, SPALTEN, RAD_MASS, FARBEN_MAX, LAGE_STUFEN, SCHILD_FELD_ANTEIL, paletteLesen, fernMuster } = await import('../src/models/fernform.js');
 const { ohneWurf } = await import('../src/util.js');
 const { METALL_MAX } = await import('../src/curve.js');
 const TYPEN = [...Object.keys(CAR_TYPES), 'lkw'];
@@ -120,7 +120,7 @@ for (const kind of TYPEN) {
   const Lg = G.attributes.lage;
   const I = G.index.array;
   const gelegt = [0, 0];
-  let eine = Lg.itemSize === 1;
+  let eine = Lg.itemSize === 4;
   for (let t = 0; t < I.length; t += 3) {
     const l = Lg.getX(I[t]);
     eine &&= Number.isInteger(l) && Math.abs(l) <= 2 && Lg.getX(I[t + 1]) === l && Lg.getX(I[t + 2]) === l;
@@ -136,7 +136,7 @@ for (const kind of TYPEN) {
   const spalten = new Set();
   for (let i = 0; i < N.count; i++) {
     sauber &&= Math.abs(Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) - 1) < 1e-4;
-    const s = U.getX(i) * 32 - 0.5;
+    const s = U.getX(i) * SPALTEN - 0.5;
     sauber &&= Math.abs(s - Math.round(s)) < 1e-4 && U.getY(i) === 0.5 / 128;
     spalten.add(Math.round(s));
   }
@@ -175,6 +175,7 @@ for (const kind of TYPEN) {
  * Grundfarben derselben Fernform in dieser zweiten Wagenfarbe (color2: formbild zeichnet dann beide Bilder in einem
  * Durchgang). Die Lage jeder Ecke der Fernform (aufgesetzt, Grund, zurückgesetzt) kommt als Attribut lage mit.
  */
+const schattenAn = (G, P, i) => Math.max(G.getY(i), G.getW(i) > 0 ? 0.35 * Math.min(1, Math.max(0, (P.getY(i) / G.getW(i) - 1) * 1.1)) : 0);
 function alsBild(v, netze, farbe = farbeVon(v), farbe2 = null) {
   const schild = paletteLesen(farbe, TEIL.schild).f;
   const schildFeld = paletteLesen(farbe, TEIL.schildFeld).f;
@@ -215,9 +216,9 @@ function alsBild(v, netze, farbe = farbeVon(v), farbe2 = null) {
             let f2 = null;
             let l = [0, 0, 0];
             if (palette) {
-              const T = paletteLesen(farbe, Math.round(U.getX(i) * 32 - 0.5), v.brake);
+              const T = paletteLesen(farbe, Math.round(U.getX(i) * SPALTEN - 0.5), v.brake);
               f = T.f;
-              if (farbe2 !== null) f2 = paletteLesen(farbe2, Math.round(U.getX(i) * 32 - 0.5), v.brake).f;
+              if (farbe2 !== null) f2 = paletteLesen(farbe2, Math.round(U.getX(i) * SPALTEN - 0.5), v.brake).f;
               l = [T.licht * m.emissive.r * m.emissiveIntensity, T.licht * m.emissive.g * m.emissiveIntensity, T.licht * m.emissive.b * m.emissiveIntensity];
             } else if (o === v.plate) f = g.attributes.feld.getX(i) ? schildFeld : schild;
             else if (m.map || o === v.trailer) f = [0.6, 0.6, 0.6];
@@ -227,8 +228,10 @@ function alsBild(v, netze, farbe = farbeVon(v), farbe2 = null) {
               f = [_c.r, _c.g, _c.b];
               if (m.emissive) l = [m.emissive.r * m.emissiveIntensity, m.emissive.g * m.emissiveIntensity, m.emissive.b * m.emissiveIntensity];
             }
-            col.push(f[0], f[1], f[2]);
-            if (farbe2 !== null) col2.push(...(f2 || f));
+            // (Schatten der Ecke: Der Shader nimmt ihr diesen Anteil am Licht, fernform.js DUNKEL)
+            const hell = palette ? 1 - schattenAn(G, P, i) : 1;
+            col.push(f[0] * hell, f[1] * hell, f[2] * hell);
+            if (farbe2 !== null) col2.push(...(f2 || f).map((w) => w * hell));
             leu.push(l[0], l[1], l[2]);
             lag.push(palette && G ? G.getX(i) : 0);
           }
@@ -401,21 +404,21 @@ function verfaelscht(o, { ohne = new Set(), statt = new Map(), dx = 0, lage = nu
   const uv = [];
   const lag = [];
   for (let t = 0; t < P.count; t += 3) {
-    const spalte = Math.round(U.getX(t) * 32 - 0.5);
+    const spalte = Math.round(U.getX(t) * SPALTEN - 0.5);
     if (ohne.has(spalte)) continue;
     const l = lage?.({ teil: spalte, lage: G.getX(t), z: (P.getZ(t) + P.getZ(t + 1) + P.getZ(t + 2)) / 3 }) ?? G.getX(t);
     for (let i = t; i < t + 3; i++) {
       pos.push(P.getX(i) + dx, P.getY(i), P.getZ(i));
       nor.push(N.getX(i), N.getY(i), N.getZ(i));
-      uv.push(((statt.get(spalte) ?? spalte) + 0.5) / 32, U.getY(i));
-      lag.push(l);
+      uv.push(((statt.get(spalte) ?? spalte) + 0.5) / SPALTEN, U.getY(i));
+      lag.push(l, G.getY(i), G.getZ(i), G.getW(i));
     }
   }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  out.setAttribute('lage', new THREE.Float32BufferAttribute(lag, 1));
+  out.setAttribute('lage', new THREE.Float32BufferAttribute(lag, 4));
   return new THREE.Mesh(out, o.material);
 }
 {
@@ -444,7 +447,7 @@ function rahmen(o, passt) {
   const U = o.geometry.attributes.uv;
   const r = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
   for (let i = 0; i < P.count; i++) {
-    if (!passt(P.getX(i), U ? Math.round(U.getX(i) * 32 - 0.5) : -1)) continue;
+    if (!passt(P.getX(i), U ? Math.round(U.getX(i) * SPALTEN - 0.5) : -1)) continue;
     r[0] = Math.min(r[0], P.getX(i));
     r[1] = Math.max(r[1], P.getX(i));
     r[2] = Math.min(r[2], P.getY(i));

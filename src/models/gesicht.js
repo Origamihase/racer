@@ -219,9 +219,13 @@ export function blinker(K, s, stufe) {
   blinkerVorn(n, K, g.scheinwerfer);
   const [grund, e, glatt] = leuchtenOrt(K, R);
   for (const q of R.blinker ?? [[0.34, 0.86, 0.2, 0.62]]) grund.auflegen(n, rundeck(teilfeld(e, ...q), 0.016, 2), 'blinker', { ueber: 0.012, lage: 0, glatt });
+  // am Spiegel um das Gehäuse herum, vier Millimeter davor (quer und längs die Punkte seiner Schichten, siehe spiegel)
   const m = spiegelMitte(K);
-  n.quad([m[0] - 0.02, m[1] - 0.012, m[2] - 0.071], [m[0] + 0.07, m[1] - 0.012, m[2] - 0.052], [m[0] + 0.07, m[1] + 0.008, m[2] - 0.052], [m[0] - 0.02, m[1] + 0.008, m[2] - 0.071], 'blinker', [0, 0, -1]);
-  n.quad([m[0] + 0.07, m[1] - 0.012, m[2] - 0.052], [m[0] + 0.104, m[1] - 0.012, m[2] + 0.012], [m[0] + 0.104, m[1] + 0.008, m[2] + 0.012], [m[0] + 0.07, m[1] + 0.008, m[2] - 0.052], 'blinker', [1, 0, -0.5]);
+  const streifen = [[0.012, -0.077], [0.0753, -0.0656], [0.0995, -0.0263], [0.1016, 0.01]].map(([x, z]) => [-0.012, 0.01].map((y) => [m[0] + x, m[1] + y, m[2] + z]));
+  for (let i = 0; i < 3; i++) {
+    const [[a, d], [b, c]] = [streifen[i], streifen[i + 1]];
+    n.quad(a, b, c, d, 'blinker', [i ? 1 : 0, 0, i < 2 ? -1 : 0]);
+  }
   return n.einzeln(s);
 }
 
@@ -377,16 +381,21 @@ function spoiler(n, K, stufe) {
   const u0 = p.re - 0.05;
   const xB = dachB(p.re) - 0.055;
   const fall = 0.02 + lang * 0.1;
+  // Vorn liegt er zwei Millimeter auf dem Dach, nah ist diese Fuge zu (sonst blitzt von vorn der Himmel hindurch); mittel
+  // beginnt er darum knapp darunter.
+  const fuge = stufe === 1 ? -0.004 : 0.002;
   const R = Array.from({ length: J + 1 }, (_, j) => {
     const s = j / J;
     const x = xB * s;
     // zur Seite hin kürzer und flacher, damit er in die Säule ausläuft
     const [k, l] = [1 - 0.55 * s ** 4, lang * (1 - 0.35 * s ** 3)];
     const [, y0] = dach.f(x, u0);
-    return [[x, y0 + 0.002, z(u0)], [x, y0 - fall * 0.5, z(p.re + l)], [x, y0 - fall * 0.5 - 0.03 * k, z(p.re + l - 0.004)], [x, y0 - fall - 0.035 * k - 0.012, z(p.re - 0.03)]];
+    return [[x, y0 + fuge, z(u0)], [x, y0 - fall * 0.5, z(p.re + l)], [x, y0 - fall * 0.5 - 0.03 * k, z(p.re + l - 0.004)], [x, y0 - fall - 0.035 * k - 0.012, z(p.re - 0.03)]];
   });
   for (let j = 0; j < J; j++) {
     const [a, b] = [R[j], R[j + 1]];
+    const [av, bv] = [a, b].map((q) => [q[0][0], q[0][1] - 0.02, q[0][2]]);
+    if (stufe === 0) n.quad(av, bv, b[0], a[0], 'lack', [0, 0, -1]);
     n.quad(a[0], b[0], b[1], a[1], 'lack', [0, 1, 0.1]);
     n.quad(a[1], b[1], b[2], a[2], S.farbe ?? 'lack', [0, 0, 1]);
     n.quad(a[2], b[2], b[3], a[3], 'lippe', [0, -1, 0]);
@@ -549,5 +558,5 @@ export function einzelheiten(n, K, stufe) {
     griffe(n, K, stufe);
     if (stufe === 0) wischer(n, K, g);
   });
-  if (stufe === 0) antenne(n, K);
+  if (stufe === 0) n.klein(() => antenne(n, K));
 }

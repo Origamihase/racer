@@ -149,6 +149,7 @@ export const CAR_TYPES = {
     nose: 1.0, belt: 1.29, steig: 0, hood: 0.72, ws: 1.6, re: 2.5, ce: 2.62, dachB: 0.9, dachEnde: 0.012,
     einzug: 0.045, kant: 0.07, wolb: 0.04, bauch: 0.035, fall: [0.05, 0.01], knick: [0.2, 0.2], backe: 0.018,
     bug: { tief: 0.62, a: 4.4, b: 2.2 }, ende: { tief: 0.16, a: 9, b: 2.4 }, stoss: 4,
+    profil: { hinten: [0.09, 0.04, 0.01, 0, 0.006, 0.034, 0.046, 0.062, 0.09] },
     kabine: { L: 6.94, half: 1.05, H: 2.42 },
     fenster: { ende: [1.98, 1.96] }, tueren: { vorn: 1.44, b: 2.02 }, sitz: 0.8, spiegel: { farbe: 'lippe', hoch: 1.7, u: 0.16 },
     felge: { speichen: 6, rand: 0.66 }, griff: 'lippe',
