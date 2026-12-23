@@ -2,20 +2,20 @@
 // Weg, auf dem die heimliche Chat-Stimmung nach außen kommt), dankt für große Spenden, macht Kassensturz und begrüßt,
 // wer neu im Chat Hallo sagt. Eine eigene Klasse mit eigenem Zustand; vom Spiel (Game, game.js) liest sie nur, was
 // STUDIO_HOST nennt (die Prüfstände halten die Liste ehrlich: ansagen-test).
-import { CHAT, STUDIO, viewerName, fillTemplate } from '../data.js';
+import { CHAT, STUDIO, viewerName, viewerNameAt, fillTemplate } from '../data.js';
 import { rand, chance, pick, fmtCent, fmtEuro } from '../util.js';
 import { untag } from './parts/stream.js';
 
 /**
  * Was das Studio vom Spiel liest oder aufruft (und sonst nichts): Spielzeit und Kasse, den Chat (für den Hallo-Satz
- * des Neuen), die Ökonomie (Stufe und Anlass) samt Game.causeTrue, ob ein Satz gerade stimmt (Game.fits), ob ein
- * Funkloch oder eine Szene läuft, ob der Wagen am Brunnen zum Halt bremst (halt, navi) oder bald eine Folge beginnt
- * (folgeIn), bis wann OMI spricht (und bis
- * wann eine Durchsage die Lücke freihält), die Sprachausgabe, Töne und den Untertitel.
+ * des Neuen und die Antwort darauf: later, mit dem Zufall des Chats), die Ökonomie (Stufe und Anlass) samt
+ * Game.causeTrue, ob ein Satz gerade stimmt (Game.fits), ob ein Funkloch oder eine Szene läuft, ob der Wagen am Brunnen
+ * zum Halt bremst (halt, navi) oder bald eine Folge beginnt (folgeIn), bis wann OMI spricht (und bis wann eine Durchsage
+ * die Lücke freihält), die Sprachausgabe, Töne und den Untertitel.
  */
 export const STUDIO_HOST = [
-  't', 'money', 'chat', 'chatLine', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging', 'voiceUntil', 'speech',
-  'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi', 'folgeIn',
+  't', 'money', 'chat', 'chatLine', 'chatRnd', 'later', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging',
+  'voiceUntil', 'speech', 'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi', 'folgeIn',
 ];
 
 /**
@@ -67,6 +67,9 @@ export const zweiklang = (audio) => ({
     audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
   },
 });
+
+/** Wer neu im Chat Hallo sagt, bekommt nach so vielen Sekunden Antwort von einem anderen Zuschauer (von … bis). */
+const GRUSS_ZURUECK = { von: 3.5, bis: 7 };
 
 /** So lange (Sekunden) darf ein Tipp aus dem Chat hinter anderen Stimmen warten, dann ist er veraltet (tipp). */
 const TIPP_STALE = 6;
@@ -206,6 +209,12 @@ export class Studio {
         const name = viewerName();
         this.greet = { name, until: g.t + 40 };
         g.chat(g.chatLine(CHAT.newViewer), name);
+        // … ein anderer Zuschauer schreibt ihm nach ein paar Sekunden zurück
+        g.later(GRUSS_ZURUECK.von + (GRUSS_ZURUECK.bis - GRUSS_ZURUECK.von) * g.chatRnd(), () => {
+          let n = Math.floor(g.chatRnd() * 9973);
+          while (viewerNameAt(n) === name) n++;
+          g.chat(g.chatLine(CHAT.willkommen), viewerNameAt(n));
+        });
       }
     }
     if (this.extra && g.t > this.extra.until) this.extra = null;

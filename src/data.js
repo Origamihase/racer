@@ -638,7 +638,7 @@ export const CHAT = {
     'Cap mit live drauf, also ist es live ✅', '[ab] Nächste Raststätte: ist der Pizzaautomat wieder defekt? 🍕',
     'erster stream für mich. wie bietet man aufs navi? unten im panel?',
     '[offen] Überbotenes Geld ist weg. Sind ja Spenden 😂', 'Das Lenkrad ist größer als Mini Adam', 'OMI guckt so lieb',
-    'Wann wieder Drohne?', 'Supercharger wann?', '15 SIM-Karten an Bord und mein Handy hat 4 % 😅',
+    'Wann wieder Drohne?', '[faehrt] Supercharger wann?', '15 SIM-Karten an Bord und mein Handy hat 4 % 😅',
     'Chat, benehmt euch, Gifhorn liest mit', '[spaet] Ich sollte schlafen. Gibt es nicht samstags den Schlaf-Stream? 😴',
     '[netz] Nur zehn Sekunden Delay, Profi-Technik 👌', 'Bin kurz stilles Wasser holen. Ohne Kohlensäure, wie Adam 💧',
     '[ort] Frag mal jemanden, ob er gerne Äpfel mag 🍎', 'Danke fürs Vorlesen, Sprachstudio! 🎧',
@@ -697,10 +697,14 @@ export const CHAT = {
     'Regenschirm festhalten, wie damals in Gifhorn ☂️', 'Regen in Full HD 🌧', 'Der Wischer hat Lampenfieber',
     'Aquarium in Full HD 🐟', 'Bei dem Regen würde ich auch im Tesla übernachten, wie Adam ☔',
     'Wisch! … oder auch nicht 😂', 'Wischwasser noch voll? Sonst lernt Mini Adam gleich Wischwasser kennen 🧴'],
-  // jemand ist zum ersten Mal da – das Sprachstudio begrüßt ihn dann mit Namen
+  // jemand ist zum ersten Mal da und stellt sich vor – das Sprachstudio begrüßt ihn dann mit Namen (studio.js update)
   newViewer: ['Hallo! Bin zum ersten Mal hier 👋', 'Hallo Chat, ich wurde geboren 👶',
     'Hi, bin neu. Warum fährt da ein Plüschmann? 😄', 'Moin aus {city}! Was sind das alles für Insider hier? 😅',
     'Neu hier und schon Fan von OMI 😍', 'Hab den Stream über einen Clip gefunden. Hallo Party People!'],
+  // … und ein anderer Zuschauer heißt ihn willkommen. (Code-Audit 11 R66-A11, 23.12.2026: Die 56 Begrüßungen aus
+  // data-chat.js standen bei newViewer. So begrüßte der Neue selbst jemanden – „Willkommen! Dein Vater kennt Adam
+  // bestimmt auch 😂“ –, und gleich danach nannte das Sprachstudio gerade ihn neu im Chat)
+  willkommen: ['Willkommen! Adam führt eine Tabelle, woher die Neuen kommen. Also, woher? 📋'],
   // Abos und VIP
   sub: ['ABO! 🎉', 'Lasst ein Abo da, Grundgütiger! 🎉', 'Bimmel hurra, ein Abo! 🔔', 'Danke fürs Abo!',
     'Wir sind ja hier wie zuhause ❤', 'Klein und niedlich? Dann abonniere! 🧸'],
