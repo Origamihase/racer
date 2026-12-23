@@ -183,8 +183,9 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
 
 // --- Bahnen -------------------------------------------------------------------------------------------------------------
 /**
- * Eine geschlossene Bahn aus Punkten [x, u, breit], gleichmäßig neu geteilt: { L, n, P (x, u je Punkt), W (Blick, fortlaufend),
- * E (breit), v (Tempo) }. Wer darauf geht, ist zur Zeit t bei s = s0 + v · t (leben.js aufBahn).
+ * Eine geschlossene Bahn aus Punkten [x, u, breit, breit für ein Kind an der Hand], gleichmäßig neu geteilt: { L, n, P (x, u je
+ * Punkt), W (Blick, fortlaufend), E (breit), H (dasselbe für Hand in Hand), v (Tempo) }. Wer darauf geht, ist zur Zeit t bei
+ * s = s0 + v · t (leben.js aufBahn).
  */
 export function bahn(punkte, v) {
   const m = punkte.length;
@@ -194,6 +195,7 @@ export function bahn(punkte, v) {
   const n = Math.max(8, Math.round(L / 0.4));
   const P = new Float32Array((n + 1) * 2);
   const E = new Float32Array(n + 1);
+  const H = new Float32Array(n + 1);
   for (let i = 0, k = 0; i <= n; i++) {
     const s = (L * (i % n)) / n;
     if (i === n) k = 0;
@@ -203,6 +205,7 @@ export function bahn(punkte, v) {
     P[i * 2] = a[0] + (b[0] - a[0]) * f;
     P[i * 2 + 1] = a[1] + (b[1] - a[1]) * f;
     E[i] = a[2] + (b[2] - a[2]) * f;
+    H[i] = Math.min(1, 1.6 * ((a[3] ?? a[2]) + ((b[3] ?? b[2]) - (a[3] ?? a[2])) * f));
   }
   // der Blick folgt der Bahn, in Kurven etwas voraus
   const W = new Float32Array(n + 1);
@@ -214,7 +217,7 @@ export function bahn(punkte, v) {
     w = i ? w + (roh - w) - TAU * Math.round((roh - w) / TAU) : roh;
     W[i] = w;
   }
-  return { L, n, P, W, E, v };
+  return { L, n, P, W, E, H, v };
 }
 
 /** Schnittstellen langer Wege: alle 70 bis 130 m, aber nicht, wo der Wagen gern steht (halt: [u0, u1]). */
@@ -254,7 +257,7 @@ export function gehwegBahnen(G, side, r, halt = []) {
         const [p, q] = [ort(j, dir > 0 ? hin : !hin), ort(j, dir > 0 ? !hin : hin)];
         for (let a = 1; a < 6; a++) {
           const w = (Math.PI * a) / 6;
-          pts.push([(p[0] + q[0]) / 2 + ((p[0] - q[0]) / 2) * Math.cos(w), p[1] + dir * (Math.abs(p[0] - q[0]) / 2) * Math.sin(w), 0]);
+          pts.push([(p[0] + q[0]) / 2 + ((p[0] - q[0]) / 2) * Math.cos(w), p[1] + dir * (Math.abs(p[0] - q[0]) / 2) * Math.sin(w), 0, Math.min(p[2], q[2])]);
         }
       };
       for (let j = ia; j <= ib; j++) pts.push(ort(j, hin));
@@ -453,13 +456,13 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     // Runden um den Baum in der Mitte: Kinder rennen, auf dem Weihnachtsmarkt schlendern Familien. (Steht dort der Brunnen,
     // läuft keiner herum: Die Kamera von BrunnenTV fährt um ihn)
     const amBrunnen = plan.fountains.some((f) => !f.island && f.x > x0 && f.x < x1 && f.u > u0 && f.u < u1);
-    const mitte = markt?.baum ? { x: markt.baum.x, u: -markt.baum.z, r: 1.9 } : !amBrunnen ? { x: plan.gehweg?.mitte?.x ?? (x0 + x1) / 2, u: plan.gehweg?.mitte?.u ?? (u0 + u1) / 2, r: 0.4 } : null;
+    const mitte = markt?.baum ? { x: markt.baum.x, u: -markt.baum.z, r: 1.9 } : !amBrunnen ? { x: plan.gehweg?.mitte?.x ?? (x0 + x1) / 2, u: plan.gehweg?.mitte?.u ?? (u0 + u1) / 2, r: 0.95 } : null;
     if (mitte && !spaet) {
       const eng = runde(mitte, mitte.r + 0.75, 0.32, (x, u) => innen(x, u, -0.1) && luft(x, u, 1));
       if (eng) {
         // Fangen: eins läuft weg, die anderen hinterher
         const b = bahn(eng, 1.9 + r() * 0.3);
-        const n = b.L > 14 ? 3 : 2;
+        const n = b.L > 9 ? 3 : 2;
         for (let k = 0; k < n; k++) dazu(kinder, 0, 0, 0, 'geht', { bahn: b, s0: b.L - k * 2.1, quer: (k % 2) * 0.12 - 0.06, laengs: 0, eile: true, fang: k });
         for (let k = 0; k < eng.length; k += 3) kreise.push([eng[k][0], eng[k][1], 0.42]);
       }
@@ -608,6 +611,9 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       best.q.wer = [{ art: p.kind, quer: 0, laengs: 0 }];
     }
     bahnen.forEach((b, i) => {
+      // auf jeder längeren Runde geht höchstens einer mit dem Hund spazieren
+      const frei = plaetze[i].filter((q) => !q.wer);
+      if (!b.hund && b.L > 60 && frei.length > 2 && r() < 0.6 * teil) nimm(r, frei).wer = [{ art: 'gassi' }];
       for (const q of plaetze[i]) stelleAufBahn(b, q.s, q.wer ?? gemeinsam(r, { spaet, gross: plan.size === 'gross' || plan.size === 'stadt' }), dazu);
     });
     yield;

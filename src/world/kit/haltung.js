@@ -7,7 +7,7 @@
 //
 // Längen der Beine und des Beckens in Metern eines Erwachsenen (ein Kind bekommt sie im Verhältnis seiner Beine), Ziele
 // der Hände in Armlängen ab der Schulter. Achsen: x nach links (von der Figur aus), y nach oben, z nach vorn.
-import { GELENK as J, GELENKE, dreh, hundStand } from './figur.js';
+import { GELENK as J, GELENKE, SCHOSS, dreh, hundStand } from './figur.js';
 
 const TAU = Math.PI * 2;
 
@@ -107,6 +107,8 @@ function glied(B, a, m, e, l, tx, ty, tz, hx, hy, hz, sg) {
 
 /** Maßstab der Schritte: Beine eines Erwachsenen = 1. */
 export const beinMass = (K) => K.bein / 0.6836;
+/** Der weiteste Schritt (gehen a): Ein enger Rock lässt nur kleine zu. */
+export const schrittMax = (K) => (K.saum && K.look.eng ? 0.78 : 1.12);
 
 /**
  * Lage aller Gelenke für die Haltung h einer Figur mit den Maßen K (figur.js koerper), in B. Die Figur steht bei
@@ -248,6 +250,40 @@ function saum(K, B, cy, sy) {
 }
 const SCHENKEL = [J.osL, J.osR];
 
+/**
+ * Der Ring am Schoß (Gelenk 'schoss', zwischen Hüfte und Rocksaum): im Stehen und Gehen auf der geraden Linie zwischen beiden,
+ * im Sitzen (sitz = 1) um die Oberschenkel an der Hüfte. Ohne ihn läge die Unterseite des Rocks frei in der Luft, und unter dem
+ * Mantel käme hinten die Hose heraus.
+ */
+function schoss({ saum: S, hipX, oberschenkel, s }, B, sitz, cy, sy) {
+  const b = J.becken * 12;
+  const r = J.rock * 12;
+  const o = J.schoss * 12;
+  const g = 1 - SCHOSS;
+  for (let i = 0; i < 9; i += 3) {
+    B[o + i] = (g * S.hx * B[b + i] + SCHOSS * S.rx * B[r + i]) / S.mx;
+    B[o + i + 1] = g * B[b + i + 1] + SCHOSS * B[r + i + 1];
+    B[o + i + 2] = (g * S.hz * B[b + i + 2] + SCHOSS * S.rz * B[r + i + 2]) / S.mz;
+    B[o + 9 + i / 3] = g * (B[b + 9 + i / 3] + S.hy * B[b + i + 1]) + SCHOSS * B[r + 9 + i / 3];
+  }
+  if (sitz <= 0) return;
+  // Achsen im Sitzen: x zur Seite, y vom Knie zur Hüfte (wie am Saum), z quer dazu, oben etwas nach vorn gezogen
+  const xx = (hipX + oberschenkel * 1.36) / S.mx;
+  const zz = (oberschenkel * 1.4) / S.mz;
+  const [X, Z] = [cy, -sy];
+  for (let i = 0; i < 9; i += 3) {
+    const x = i === 0 ? X : i === 3 ? 0 : Z;
+    const y = B[r + i + 1];
+    // (z = x × y)
+    const z = i === 0 ? -Z * B[r + 4] : i === 3 ? Z * B[r + 1] - X * B[r + 7] : X * B[r + 4];
+    const m = (B[J.osL * 12 + 9 + i / 3] + B[J.osR * 12 + 9 + i / 3]) / 2 - y * 0.02 * s;
+    B[o + i] += (x * xx - B[o + i]) * sitz;
+    B[o + i + 1] += (y - B[o + i + 1]) * sitz;
+    B[o + i + 2] += (z * zz - (y * 0.055 * s) / S.mz - B[o + i + 2]) * sitz;
+    B[o + 9 + i / 3] += (m - B[o + 9 + i / 3]) * sitz;
+  }
+}
+
 /** So weit (m, Erwachsener) reicht eine Tasche unter die Hand (figur.js zubehoer). */
 const TASCHE_TIEF = { hand: 0.295, tuete: 0.375 };
 /** Was an der Figur hängt: Rock, Tasche, Stock, Schirm. Nach gelenke() aufrufen. */
@@ -265,28 +301,33 @@ export function anhang(K, h, B, x = 0, y = 0, z = 0, yaw = 0) {
     const lang = K.saum.lang;
     // Mittel der Beinachsen (vom Knie zur Hüfte): v nach vorn, u nach oben, w zur Seite
     const u = (B[l + 4] + B[r + 4]) / 2;
-    const sitz = weich((0.8 - u) / 0.5);
+    const sitz = weich((0.78 - u) / 0.28);
     const v = ((sy * (B[l + 1] + B[r + 1]) + cy * (B[l + 7] + B[r + 7])) / 2) * (0.6 + 0.4 * sitz);
     const w = (cy * (B[l + 1] + B[r + 1]) - sy * (B[l + 7] + B[r + 7])) / 2;
     const n = Math.sqrt(v * v + u * u) || 1;
     const spreiz = Math.abs(sy * (B[l + 1] - B[r + 1]) + cy * (B[l + 7] - B[r + 7])) * lang;
-    const zz = (1 + (spreiz * 0.42) / K.saum.rz) * (1 - sitz) + 0.62 * sitz;
+    // (im Sitzen so breit und hoch, dass beide Beine hineinpassen, vorn über die Knie gezogen, unten vor den Waden zu Ende)
+    const dick = K.oberschenkel + (K.knie - K.oberschenkel) * Math.min(1, lang / K.L1);
+    const xx = 1 + ((K.hipX + dick * 1.64) / K.saum.rx - 1) * sitz;
+    const zz = (1 + (spreiz * 0.5) / K.saum.rz) * (1 - sitz) + ((dick * 1.5) / K.saum.rz) * sitz;
+    const kipp = ((lang > K.L1 * 0.7 ? 0.05 : 0.02) * K.s * sitz) / K.saum.rz;
     const o = J.rock * 12;
     const uy = u / n;
     const vz = v / n;
     // Achsen: x zur Seite, y längs der Beine, z quer dazu
-    B[o] = cy;
+    B[o] = cy * xx;
     B[o + 3] = 0;
-    B[o + 6] = -sy;
+    B[o + 6] = -sy * xx;
     B[o + 1] = sy * vz;
     B[o + 4] = uy;
     B[o + 7] = cy * vz;
-    B[o + 2] = sy * uy * zz;
-    B[o + 5] = -vz * zz;
-    B[o + 8] = cy * uy * zz;
+    B[o + 2] = sy * uy * zz - B[o + 1] * kipp;
+    B[o + 5] = -vz * zz - uy * kipp;
+    B[o + 8] = cy * uy * zz - B[o + 7] * kipp;
     B[o + 9] = B[p] - (cy * w + sy * v) * lang;
     B[o + 10] = B[p + 1] - u * lang;
     B[o + 11] = B[p + 2] + (sy * w - cy * v) * lang;
+    schoss(K, B, sitz, cy, sy);
   }
   // Die Tasche hängt links, der Becher steckt rechts in der Hand
   if (look.tasche) {
@@ -712,22 +753,36 @@ export function spielen(h, t, seed = 1) {
   return h;
 }
 
-/** Sitzen auf einer Fläche in der Höhe sitz (m über dem Boden). */
+/**
+ * Sitzen auf einer Fläche in der Höhe sitz (m über dem Boden). Die Beine sind kürzer, als eine Bank hoch ist: Die Knie liegen
+ * etwas tiefer als die Hüfte, dann stehen die Füße am Boden. Kinder reichen nicht hinunter, sie lassen die Beine baumeln.
+ */
 export function sitzen(h, K, sitz, t, seed = 1) {
   ruhe(h);
   const q = K.bein / 0.6836;
-  h[H.py] = (sitz + K.oberschenkel * 0.95 - K.hipY) / q;
+  const huefte = sitz + K.oberschenkel * 0.95;
+  h[H.py] = (huefte - K.hipY) / q;
   h[H.bx] = -0.08;
   h[H.rx] = -0.05 + 0.01 * Math.sin(t * 1.5 + seed);
-  const v = K.L1 * 0.98;
+  const fehlt = huefte - K.ANK - K.L1;
+  const tief = Math.max(0, Math.min(fehlt, K.L1 * 0.5)); // so viel liegt das Knie tiefer
+  const vorn = Math.sqrt(K.L1 * K.L1 - tief * tief); // so weit vor der Hüfte
+  const luft = Math.max(0, fehlt - tief);
+  const baumelt = weich(luft / 0.06);
   for (const [i, sx] of [[H.fL, 1], [H.fR, -1]]) {
+    // (am Boden rückt ab und zu ein Fuß vor oder zurück)
+    const setzt = 0.05 * (wechsel(t, 9, 0.8, seed + (sx > 0 ? 31 : 33)) - 0.3);
+    const schwingt = baumelt * Math.sin(t * 2.3 + seed + (sx > 0 ? 0 : 2.4)) * (0.45 + 0.55 * wechsel(t, 7, 1.5, seed + 35));
     h[i] = sx * 0.012;
-    h[i + 1] = Math.max(0, (sitz + K.oberschenkel * 0.95 - K.ANK - K.L1 * 1.02) / q);
-    h[i + 2] = v / q + 0.05 * (wechsel(t, 9, 0.8, seed + (sx > 0 ? 31 : 33)) - 0.3);
-    h[i + 3] = h[i + 1] > 0 ? 0.25 : 0;
+    h[i + 1] = (luft + baumelt * 0.012 * (1 + schwingt * schwingt)) / q;
+    h[i + 2] = vorn / q + setzt * (1 - baumelt) + (0.075 * K.s * schwingt) / q;
+    h[i + 3] = baumelt * (0.22 - 0.3 * schwingt);
   }
-  hand(h, 1, -0.06, -0.62, 0.52, 0.8, -0.5, -0.6);
-  hand(h, -1, -0.06, -0.62, 0.52, 0.8, -0.5, -0.6);
+  // die Hände liegen auf den Oberschenkeln
+  const auf = (K.oberschenkel * 1.05 + 0.03 * K.s - tief * 0.52 - (K.yS - K.hipY)) / K.arm;
+  const weit = (vorn * 0.56) / K.arm + 0.06;
+  hand(h, 1, -0.08, auf, weit, 0.8, -0.5, -0.6);
+  hand(h, -1, -0.08, auf, weit, 0.8, -0.5, -0.6);
   h[H.abgestellt] = 1;
   umsehen(h, t, seed, 1);
   return h;

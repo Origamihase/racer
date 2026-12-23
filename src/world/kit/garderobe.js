@@ -69,7 +69,8 @@ export function kleide(art, seed, grad = 17, o = {}) {
     }
     return k0;
   };
-  const kalt = grad <= 8;
+  // (auf dem Weihnachtsmarkt steht man lange draußen: Mantel und Mütze schon, wenn es nur kühl ist)
+  const kalt = grad <= (/^advent/.test(art) ? 14 : 8);
   const kuehl = !kalt && grad <= 14;
   const warm = grad > 21;
   const kind = art === 'kind' || art === 'adventkind';
@@ -194,7 +195,14 @@ export function kleide(art, seed, grad = 17, o = {}) {
     delete look.brille;
     f.holz = mix(PAL.brass, PAL.trunk, 0.55);
     f.tasche = PAL.walnut;
-    if (!look.hut && haar !== 'afro' && haar !== 'dutt' && ja(0.6)) muetze();
+    if (!look.hut && haar !== 'afro' && haar !== 'dutt' && ja(0.6)) {
+      if (kalt || kuehl) muetze();
+      else {
+        look.hut = ja(0.5) ? 'schieber' : 'stroh';
+        f.hut = look.hut === 'stroh' ? mix(PAL.brass, PAL.hay, 0.45) : aus([mix(PAL.walnut, PAL.stone, 0.45), PAL.granite, mix(PAL.marine, PAL.stone, 0.3)]);
+        f.hut2 = aus([C[0], PAL.marine, TINTE]);
+      }
+    }
     if (look.oben === 'mantel') look.oben = 'jacke';
   } else if (art === 'polizei') {
     for (const k of ['schal', 'brille', 'rucksack', 'umhaenge', 'handschuh', 'aermel', 'rockLang', 'eng', 'tasche']) delete look[k];

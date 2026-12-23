@@ -160,22 +160,30 @@ function gespraeche(ws) {
   const sitzt = ws.filter((w) => w.tut === 'sitzt' && !w.mit);
   for (const a of sitzt) for (const b of sitzt) if (a !== b && !a.mit && !b.mit && Math.hypot(a.x - b.x, a.u - b.u) < 1.2) rede([a, b], a.seed);
 }
-/** Kinder an der Hand (hand: dieselbe Gruppe): wo sich beide Hände treffen, in den Armlängen eines jeden. */
+/** Kinder an der Hand (hand: dieselbe Gruppe): auf welcher Seite, wie weit weg und wie hoch sich beide Hände treffen. */
 function haendchen(ws) {
   const paare = new Map();
   for (const w of ws) if (w.hand) paare.set(w.hand, [...(paare.get(w.hand) ?? []), w]);
   for (const g of paare.values()) {
     if (g.length !== 2) continue;
-    const [a, b] = g[0].gross > g[1].gross ? g : [g[1], g[0]];
+    const [a, b] = g[0].K.yS * g[0].gross > g[1].K.yS * g[1].gross ? g : [g[1], g[0]];
     const breit = Math.abs(a.quer - b.quer);
-    // (gemessen von der Mitte des Großen: etwas neben seiner Hüfte, so hoch, wie das Kind bequem reicht)
-    const bei = 0.62 * breit;
-    const hoch = Math.min(b.K.yS * b.gross - 0.1, a.K.yS * a.gross - 0.5);
-    for (const [w, d] of [[a, bei], [b, breit - bei]]) {
-      const { K, gross: m } = w;
-      w.halt = { sx: w === a ? Math.sign(b.quer - a.quer) : Math.sign(a.quer - b.quer), x: (d / m - K.schulterX) / K.arm, y: (hoch / m - K.yS) / K.arm };
+    // (gemessen von der Mitte des Großen: etwas neben seiner Hüfte, so hoch, wie das Kind bequem reicht, aber nie tiefer, als
+    // der Arm des Großen lang ist: Dann hebt das Kind die Hand)
+    const quer = 0.62 * breit - a.K.schulterX * a.gross;
+    const tief = a.K.yS * a.gross - Math.sqrt((0.95 * a.K.arm * a.gross) ** 2 - quer * quer - 0.01);
+    const hoch = Math.max(Math.min(b.K.yS * b.gross - 0.1, a.K.yS * a.gross - 0.5), tief);
+    for (const [w, x, anteil] of [[a, b, 0.62], [b, a, 0.38]]) {
+      w.halt = { sx: Math.sign(x.quer - w.quer), x: anteil * breit, y: (hoch / w.gross - w.K.yS) / w.K.arm, z: -anteil, vor: w.laengs - x.laengs, arm: w.K.arm * w.gross, schulter: w.K.schulterX * w.gross };
     }
   }
+}
+/** Die Hand am Kind (oder am Großen): Sie geht mit, wo der Weg eng wird, und lässt los, wenn beide hintereinander gehen. */
+function anDerHand(h, w, out, t) {
+  const { halt } = w;
+  const vor = halt.vor + Math.sign(w.quer) * 0.8 * out.eng;
+  const z = vor * halt.z + 0.045 * Math.sin((Math.PI * 2 * (w.s0 + w.bahn.v * t)) / 1.25);
+  HA.hand(h, halt.sx, (halt.x * (1 - out.eng) - halt.schulter) / halt.arm, halt.y, z / halt.arm, 0.5, -0.2, -1, weich((0.62 - Math.abs(vor)) * 4));
 }
 
 // --- Bewegung --------------------------------------------------------------------------------------------------------
@@ -210,10 +218,10 @@ export function gang(w, t, out) {
 function plane(w, K) {
   const { a, b, cadence, pause, spin, off } = w.weg;
   Object.assign(w, { a, b, pause, spin, off, L: b - a });
-  const voll = HA.DOPPELSCHRITT * HA.beinMass(K) * w.gross;
+  const voll = HA.DOPPELSCHRITT * HA.beinMass(K) * w.gross * Math.min(1, HA.schrittMax(K));
   // so viele halbe Schritte, dass der letzte genau am Ende des Wegs schließt
   w.stride = w.L / (Math.max(1, Math.round((2 * w.L) / voll)) / 2);
-  w.weite = w.stride / voll;
+  w.weite = (w.stride / voll) * Math.min(1, HA.schrittMax(K));
   w.v = w.stride * cadence;
   w.zeit = w.L / w.v + LEBEN.anlauf;
   w.T = 2 * (w.zeit + w.pause + LEBEN.wende);
@@ -223,7 +231,9 @@ function plane(w, K) {
  * nebeneinander (quer), wo es eng wird, hintereinander. Zur Bahn passt eine ganze Zahl von Schritten, so schließt sie sich.
  */
 export function aufBahn(w, t, out) {
-  const { P, W, E, L, n, v } = w.bahn;
+  const { P, W, L, n, v } = w.bahn;
+  // (Kind an der Hand: Beide brauchen weniger Platz und kehren nebeneinander um)
+  const E = w.hand ? w.bahn.H : w.bahn.E;
   let s = w.s0 + w.laengs + v * t;
   // (Fangen: mal holt einer auf, mal läuft er davon)
   if (w.fang !== undefined) s += 0.62 * Math.sin(0.83 * t + w.fang * 2.4) + 0.3 * Math.sin(1.37 * t + w.fang * 1.1);
@@ -249,7 +259,7 @@ function planeBahn(w, K) {
   const { L, v } = w.bahn;
   const voll = HA.DOPPELSCHRITT * HA.beinMass(K) * w.gross * (w.eile ? 1.5 : 1);
   // wer kurze Beine hat, macht mehr Schritte und etwas größere
-  const weite = klemme(Math.sqrt(v / ((w.eile ? 1.7 : 1.02) * voll)), 0.62, 1.12);
+  const weite = klemme(Math.sqrt(v / ((w.eile ? 1.7 : 1.02) * voll)), 0.62, HA.schrittMax(K));
   w.stride = L / Math.max(1, Math.round(L / (voll * weite)));
   w.weite = (w.stride / voll) * (w.eile ? 1.5 : 1);
 }
@@ -376,7 +386,7 @@ export function stellung(w, t, carU, regen, h, out) {
     if (ruht < 1) for (let i = 0; i < h.length; i++) h[i] = M[i] + (h[i] - M[i]) * ruht;
   }
   // Was jemand in den Händen hat
-  if (w.halt) HA.hand(h, w.halt.sx, w.halt.x, w.halt.y, 0.02 + 0.09 * Math.sin((Math.PI * 2 * (w.bahn ? w.s0 + w.bahn.v * t : 0)) / 1.25), 0.5, -0.2, -1, 1 - out.eng * 0.9);
+  if (w.halt && w.bahn) anDerHand(h, w, out, t);
   if (w.tut === 'spielt') HA.spielen(h, t, seed);
   if (look.tasche === 'becher') HA.trinken(h, t, seed);
   if (look.stock) HA.hand(h, 1, 0.12, -0.72, 0.26 + (out.geht > 0 ? 0.1 * out.geht * Math.cos(Math.PI * 2 * out.p) : 0), 0.5, -0.2, -1);
@@ -436,14 +446,19 @@ export function besetze(w, grad = 17, o = null, schrank = null) {
     if (w.art === 'kind' && w.tut !== 'sitzt' && !w.eile && !w.hand) o.ballon = k(3) < 0.22;
     if (/^advent(mann|frau)$/.test(w.art) && w.tut === 'steht') o.becher = k(4) < 0.4;
   }
-  // (wer ein Schild hochhält, ein Kind führt oder rennt, hat nichts in den Händen)
-  const leer = w.tut === 'schild' || w.eile ? 2 : w.hand || w.hoert ? 1 : 0;
+  // (wer ein Schild hochhält, ein Kind führt oder rennt, hat nichts in den Händen; gerannt wird in Hosen)
+  const leer = w.eile ? 3 : w.tut === 'schild' ? 2 : w.hand || w.hoert ? 1 : 0;
   const key = `${w.art}|${kleid}|${grad}|${leer}|${+!!o.schirm}${+!!o.becher}${+!!o.telefon}${+!!o.ballon}`;
   let fig = schrank?.get(key);
   if (!fig) {
     const look = kleide(w.art, kleid, grad, o);
     if (leer) for (const q of ['tasche', 'stock', 'telefon', 'ballon', 'schirm']) delete look[q];
     if (leer > 1) for (const q of ['gitarre', 'umhaenge']) delete look[q];
+    if (leer > 2) {
+      if (look.oben === 'kleid') look.oben = 'tshirt';
+      if (look.unten !== 'shorts') look.unten = 'hose';
+      for (const q of ['rockLang', 'eng']) delete look[q];
+    }
     fig = { look, K: koerper(look), farben: fachFarben(look.farben), netze: [] };
     schrank?.set(key, fig);
   }
