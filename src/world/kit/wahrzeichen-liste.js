@@ -3,6 +3,7 @@
 // Baukasten (createLandmarkKit).
 import { LANDMARK_DIMS } from './landmark-dims.js';
 import * as THREE from 'three';
+import { inHuelle } from '../../util.js';
 import { compose } from './citycore.js';
 
 export const defs = {};
@@ -40,12 +41,21 @@ export function landmark(name, meta, make) {
     fade: meta.fade ?? 4,
     low: meta.low ?? 0.82,
     make: (b, lod) => {
-      building = name;
-      try {
-        return { ...make(b, lod), places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins };
-      } finally {
-        building = null;
-      }
+      const benannt = (fn) => {
+        building = name;
+        try {
+          return fn();
+        } finally {
+          building = null;
+        }
+      };
+      const mit = (info) => ({ ...info, places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins });
+      const r = benannt(() => make(b, lod));
+      // (ein Berg entsteht in Teilen, kit/berge.js)
+      if (typeof r.next !== 'function') return mit(r);
+      return (function* () {
+        return mit(yield* inHuelle(benannt, r));
+      })();
     },
     extras: meta.extras,
     // Maße ohne Bauen (kit.info): der Ortsplan fragt danach, die nahe Fassung entsteht erst, wenn man hinfährt

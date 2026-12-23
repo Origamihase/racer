@@ -3,13 +3,14 @@
 // Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
 // von landmarks.js (T) und die Helfer der Teile davor herein.
 import { PAL, CITY, mix } from './citycore.js';
+import { ALP, fichten, gelaende, grate, linien, rausch, streu } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
 import { TAU, ss } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer), gibt die Helfer zurück, die spätere Teile brauchen. */
 export function registerAlpenSueden(T) {
-  const { landmark, prism, spire, chamfer, ngon, terrain, gridLines, mottle, dial, pinnacle, lancet, merlons, chevronRoof, palm, legFrameAt } = T;
+  const { landmark, prism, spire, chamfer, ngon, dial, pinnacle, lancet, merlons, chevronRoof, palm, legFrameAt } = T;
   // Bunte Häuserzeilen (Innsbruck, Zürich, Nyhavn, Lissabon …) teilen sich houseRow
   // ===========================================================================================================
   const ROW = { trim: 0xfbf6ec, pane: 0x4f6272, door: 0x6b4a36, roof: 0xb8573f };
@@ -96,13 +97,19 @@ export function registerAlpenSueden(T) {
   // ===========================================================================================================
   // Innsbruck: bunte Häuser am Inn vor der Nordkette, Goldenes Dachl
   // ===========================================================================================================
-  const INN = { water: 0x79bdb0, bed: 0x5d9c94, quay: 0xcfc4b0, meadow: 0x93bf66, forest: 0x557e4c, forest2: 0x648f55, rock: 0x9c978f, rock2: 0xb3ada4, snow: 0xf3f6f8, gold: 0xe8bf4a, goldDark: 0xd2a63a, cream: 0xf3e6c8, ochre: 0xe9c98c, stone: 0xd8ccb4, copper: 0x7fae98, plaza: 0xd9cfbe, relief: 0xe9dcc0, red: 0xc8473a, blue: 0x5b7fb0, dark: 0x5a4e44 };
+  const INN = { water: 0x79bdb0, bed: 0x5d9c94, quay: 0xcfc4b0, meadow: 0x93bf66, gold: 0xe8bf4a, goldDark: 0xd2a63a, cream: 0xf3e6c8, ochre: 0xe9c98c, stone: 0xd8ccb4, copper: 0x7fae98, plaza: 0xd9cfbe, relief: 0xe9dcc0, red: 0xc8473a, blue: 0x5b7fb0, dark: 0x5a4e44 };
   const INN_ROW = [
     [7, 14, 0xf2d27a, 'x'], [6, 16.5, 0xf1b3a6, 'z'], [8, 13, 0xa8d8c0, 'x'], [6.5, 17, 0x9cc4e4, 'z'], [7.5, 15, 0xf0b070, 'x'],
     [6, 18, 0xf4ead2, 'z'], [8, 14.5, 0xd8766a, 'x'], [6.5, 16, 0xb8d890, 'z'], [7, 13.5, 0xc8b4e0, 'x'], [6, 15.5, 0xf2d27a, 'z'],
     [7.5, 17.5, 0xf1b3a6, 'x'], [6.5, 14, 0x9cc4e4, 'z'],
   ];
-  landmark('innsbruck', { places: ['Innsbruck'], slot: 'skyline', far: true, title: 'Häuser am Inn und Nordkette' }, (b) => {
+  // Grate der Nordkette: der Kamm quer, von ihm laufen Rippen nach vorn hinab, dazwischen liegen Rinnen
+  const KAMM = [[-126, 34], [-104, 92], [-78, 118], [-56, 104], [-30, 131], [-6, 112], [18, 127], [44, 106], [70, 121], [98, 90], [124, 36]];
+  const NORDKETTE = [
+    KAMM.map(([x, h]) => [x, -232, h]),
+    ...KAMM.filter((_, i) => i % 2 === 0 || i === 5).map(([x, h], i) => [[x, -232, h], [x + 6 - 5 * (i % 3), -178, h * 0.72], [x - 4 + 7 * (i % 2), -128, h * 0.42], [x + 3, -84, h * 0.17]]),
+  ];
+  landmark('innsbruck', { places: ['Innsbruck'], slot: 'skyline', far: true, title: 'Häuser am Inn und Nordkette' }, function* (b) {
     const { F } = b;
     const near = !b.lod;
     const C = INN;
@@ -110,17 +117,21 @@ export function registerAlpenSueden(T) {
     waterFront(b, 260, -24, C);
     F.box(0, -1.2, -27, 260, 2.6, 6, C.quay, { skip: 'b' });
     houseRow(b, -41.25, -30, INN_ROW, { y: 1.4, d: 11 });
-    const ridge = (x) => 116 + 13 * Math.sin(x * 0.045 + 0.6) + 8 * Math.sin(x * 0.11 + 2.1) + 5 * Math.cos(x * 0.23);
-    const hf = (x, z) => 0.05 + (1.35 + (ridge(x) - 1.4) * Math.pow(ss(-46, -235, z), 1.3) * (1 - 0.3 * ss(-240, -300, z)) * (1 - ss(60, 130, Math.abs(x)))) * (1 - ss(116, 130, Math.abs(x)));
-    const cf = (x, z, y) => {
-      const v = y + 7 * Math.sin(x * 0.07 + z * 0.031);
-      if (v > 98) return C.snow;
-      if (v > 58) return Math.sin(x * 0.05 - z * 0.02) > -0.2 ? C.rock : C.rock2;
-      if (v > 9) return Math.sin(x * 0.09 + z * 0.05) > 0 ? C.forest : C.forest2;
-      return C.meadow;
+    yield;
+    const kern = grate(NORDKETTE, 0.8);
+    const hf = (x, z) => 0.05 + (1.35 + kern(x, z) * (1 + 0.2 * (rausch(x / 13, z / 13) - 0.5)) * ss(-46, -90, z)) * (1 - ss(116, 130, Math.abs(x)));
+    const cf = (x, z, y, s) => {
+      const v = y + 34 * (rausch(x / 24, z / 24) - 0.5);
+      if (v > 98 + 8 * (s - 1.4)) return ALP.schnee;
+      if (v > 56 || (y > 20 && s > 2.1)) return Math.sin((y + 0.3 * x) / 5) > 0.3 ? ALP.fels2 : ALP.fels;
+      return v > 5 ? ALP.wald : ALP.wiese;
     };
     // der vordere Rand (Höhe 1,4 m) liegt auf der Oberkante der Kaimauer
-    terrain(b, gridLines(-130, 130, near ? 34 : 14), gridLines(-30, -300, near ? 26 : 11, [-46]), hf, cf, mottle, { closed: ['front'] });
+    const netz = yield* gelaende(b, linien([-130, 130, 8]), linien([-30, -46, 8], [-46, -238, 8], [-238, -300, 21]), hf, cf, (x, z, y) => (0.95 + 0.14 * rausch(x / 22, z / 22 + 4)) * (1 + 0.16 * ss(76, 116, y)), { closed: ['front'], kantig: new Set([ALP.fels, ALP.fels2]) });
+    yield;
+    const baeume = [];
+    for (const [x, z, w] of streu(-116, 116, -200, -50, 6.2)) if (netz.farbe(x, z) === ALP.wald) baeume.push([x, z, 8 + 6 * w]);
+    fichten(b, netz, baeume);
     if (near) for (const x of [-96, -80, -62, -50, 50, 64, 82, 100]) ballTree(b, x, 1.4, -38 - (Math.abs(x) % 5), 2.4, 7, PAL.crown[(x > 0) | 0]);
     return { w: 260, d: 300, h: 136 };
   });
