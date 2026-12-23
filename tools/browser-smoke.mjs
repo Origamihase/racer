@@ -22,6 +22,8 @@ import { zeigtFehler } from './lib/konsole.mjs';
 import { speicherFuellen, zeileMessen, speicherVollTouch } from './lib/speicherzeile.mjs';
 import { menuTextProbe, RECHNER, titelAmRechner } from './lib/menutext.mjs';
 import { CAR_TYPES } from '../src/models/vehicles.js';
+import { JOB_TEMPLATES } from '../src/data.js';
+import { AKTIV_JOBS } from '../src/game/fivejobs.js';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -925,16 +927,35 @@ try {
     // Unten links lag die Karte dort auf dem Anfang der Navi-Zeile (R64-A5). Und Herrn Schönnbruns Wertung in der Folge:
     // Bis 760 px lag sie auf der Navi-Zeile und dem Hinweis (R64-A6)
     if (!touch) {
-      for (const [w, h] of [[683, 625], ...[700, 722, 740, 760, 800, 850, 900, 1000, 1100, 1239].map((b) => [b, 600])]) {
+      // Fünf lange Aufträge statt einer zufälligen (oft kürzeren) Liste. Mit Fortschrittsbalken passten in
+      // 683 × 625 weder die nächste Ausfahrt noch die Wertung, in 761 × 561 lag die Starthilfe auf der Liste.
+      const jobs = [...AKTIV_JOBS, ...JOB_TEMPLATES].filter((j) => ['lava', 'schwer', 'unterwegs', 'left20', 'blitzfrei'].includes(j.id))
+        .map(({ text, id }) => ({ text, progress: id === 'left20' ? 0.65 : 0 }));
+      for (const [w, h] of [[562, 561], [640, 580], [683, 625], [701, 661], [761, 561], [761, 700], [1068, 571], ...[700, 701, 722, 740, 760, 800, 850, 900, 1000, 1100, 1239].map((b) => [b, 600])]) {
         await pH.setViewportSize({ width: w, height: h });
         for (const view of ['cockpit', 'drone']) {
           const drohne = view === 'drone';
           const wo = `${w} × ${h}${drohne ? ' Drohne' : ''}`;
-          const r = await pH.evaluate((v) => {
+          const r = await pH.evaluate(({ v, liste }) => {
             __MA.view = v;
             __MA.step(1 / 30);
-            return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Folge mit Wertung') || (v === 'drone' && (x.was === 'Navi-Ansage' || x.was === 'BrunnenTV' || x.szene.startsWith('Nächste Ausfahrt'))));
-          }, view);
+            const { game, ui, sicht } = __MA;
+            const vorher = game.jobs;
+            game.jobs = liste;
+            ui.jobs(liste);
+            ui.layout();
+            if (ui.hud.classList.contains('hud-narrow')) {
+              const passt = () => ui.infoEl.getBoundingClientRect().bottom <= sicht.infoBottom(innerWidth, innerHeight) + 1;
+              ui.wette({ text: '🎲 3 Minuten ohne Kratzer und Rempler (15 € von Satelliten_FFM)', progress: 0.5, left: 90 });
+              if (!passt() || !ui.wetteEl.offsetHeight) throw new Error(`${innerWidth} × ${innerHeight}: Wette passt nicht ins Info-Feld`);
+              ui.wette(null);
+              if (!passt() || ui.jobsEl.querySelectorAll('.job-text').length !== 5 || !ui.jobsEl.offsetHeight) throw new Error(`${innerWidth} × ${innerHeight}: fünf Jobs nach der Wette fehlen oder sind zu hoch`);
+            }
+            const { rows } = window.__sichtCheck();
+            game.jobs = vorher;
+            ui.jobs(vorher);
+            return rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Folge mit Wertung') || (v === 'drone' && (x.was === 'Navi-Ansage' || x.was === 'BrunnenTV' || x.szene.startsWith('Nächste Ausfahrt'))));
+          }, { v: view, liste: jobs });
           pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
           pruefe(r.filter((x) => x.szene.startsWith('Untertitel')).length >= 5, `${wo}: Untertitel nicht gemessen`);
           pruefe(!drohne || r.filter((x) => x.was === 'Navi-Ansage').length >= 3, `${wo}: Navi-Ansage nicht gemessen`);

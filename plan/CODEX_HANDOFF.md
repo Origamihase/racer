@@ -2,14 +2,14 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
-## Starthilfe im Querformat
+## Starthilfe und freie Sicht im Querformat
 
 - **PR / Commit & Datum** [#404](https://github.com/Origamihase/racer/pull/404) · `7734a470` · 23.12.2026
-- **Kategorie** Bedienung auf dem Handy
-- **Ausgangslage** Auf schmalen Handys quer überdeckte „So steuerst du“ die Hupe und den Wischer. Mit Noto Sans schon bei 712 × 325, mit DejaVu Sans bei 667 × 320. Auch die Tipps für die Ausfahrt und das Laden waren in kleinen Fenstern zu hoch.
-- **Änderung** Kürzere Zeilen und eine Prüfung der tatsächlichen Kartenhöhe gegen `touchTop`. Reicht es nicht, entfällt wie bisher bei Platzmangel zuerst die Unterzeile, dann die Überschrift. Die Schriftgröße und die Steuerung bleiben gleich.
-- **Verifikation** Build, Lint, `tipps`, `menues`, `touch`, `sicht`, `aktion`, `aktionstipp`, `steer`. Die neue Browser-Probe misst die Starthilfe und drei Tipps bei vier Fenstergrößen mit Zeilenhöhe 1,4. Vorher sieben Überlappungen, danach mindestens neun Pixel Abstand in allen 16 Fällen.
-- **Folgehinweise für Claude Code** Beim Ergänzen von Tipps auch die schmale Spalte neben der Straße prüfen. Die getrennte Messung der Navi-Ansage und der Wertung mit Tastatur in schmalen Fenstern bleibt unverändert.
+- **Kategorie** Bedienung, Info-Feld und Einblendungen
+- **Ausgangslage** Auf schmalen Handys quer überdeckte „So steuerst du“ die Hupe und den Wischer. Mit Noto Sans schon bei 712 × 325, mit DejaVu Sans bei 667 × 320. Mit Tastatur schoben fünf lange Jobs das Navi in die freie Sicht. Bei 701 × 661 überschnitten sich Bauchbinde und Wertung.
+- **Änderung** Kürzere Tipps und eine Prüfung der Kartenhöhe gegen `touchTop`. Die Aufträge stehen in niedrigen Fenstern dichter und bleiben bei Platzmangel während einer Wette oder Folge im Pausenmenü abrufbar. Die Wertung wechselt früher in die Ecke. Auf dem blauen Schild bleibt dem Namen der nächsten Ausfahrt mehr Platz.
+- **Verifikation** Build, Lint, `tipps`, `menues`, `touch`, `sicht`, `aktion`, `aktionstipp`, `steer`, `drivehud`, `fivejobs`. Die Browser-Probe misst die Starthilfe und drei Tipps bei vier Fenstergrößen mit Zeilenhöhe 1,4. Vorher sieben Überlappungen, danach mindestens neun Pixel Abstand in allen 16 Fällen. Die Tastaturprobe enthält gezielt fünf lange Aufträge, einen Fortschrittsbalken und eine Wette.
+- **Folgehinweise für Claude Code** Beim Ergänzen von Tipps die schmale Spalte neben der Straße mitprüfen. Die Schrifthöhe und die Umbrüche unterscheiden sich je nach System. Keine Änderung an der Bedienung oder an den Texten der Folgen.
 
 ## Nach der Durchsicht der Aktionstaste
 
