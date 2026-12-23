@@ -44,7 +44,7 @@ import { TouchControls, TOUCH_BUTTONS, zeigeAktion } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { speicherAnzeige, speicherToast } from './ui/speicherhinweis.js';
 import { emojisErsetzen } from './ui/emoji.js';
-import { showDriveHint, driveHintTick, kurzTipp } from './ui/drive-hint.js';
+import { showDriveHint, driveHintTick, kurzTipp, showTip } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
@@ -1304,7 +1304,12 @@ function step(dt, { render = true, t } = {}) {
         // schneller, die Hupe nimmt die Wette an. Kamera und Figur stellt
         // kgPlace nach der Welt. Ebenso der Einkauf am Weihnachtsmarkt (game/marktkauf.js, scenes/marktkauf.js), dort
         // gibt es nichts zu drücken
-        if (!kgRun.on && !mkRun.on && game.automat) (game.markt.run ? mkBegin : kgBegin)(game.automat);
+        if (!kgRun.on && !mkRun.on && game.automat) {
+          // (ein Tipp zum Fahren räumt seine Karte: In der Szene liefe seine Zeit nicht ab, er stünde bis zum Ende da – auf
+          // dem Handy auf dem Chat, und die Wette rutschte darunter auf Mini Adams Augen)
+          showTip(ui, null);
+          (game.markt.run ? mkBegin : kgBegin)(game.automat);
+        }
         KG_CTL.device = input.lastDevice;
         KG_CTL.horn = input.take('horn') && !game.markt.run;
         KG_CTL.kaugummi = [input.take('kaugummi'), input.take('brunnen'), input.take('aktion')].some(Boolean) && !game.markt.run;
