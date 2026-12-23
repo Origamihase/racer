@@ -2,6 +2,7 @@
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, BOARD, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
 import { clamp, rand, chance, pick, damp } from '../../util.js';
+import { SCHAUER } from '../zustand.js';
 
 /**
  * So lange (Sekunden) bleibt es nach einem Schauer trocken, bevor der nächste aufzieht (der erste kommt bald nach dem
@@ -139,7 +140,7 @@ export class SpurWetterPart {
       W.cool -= dt;
       if (W.cool <= 0 && (W.calm >= 30 || W.cool <= -60) && this.regenFrei()) {
         W.front = rand(6, 9);
-        W.next = rand(0.6, 1);
+        W.next = rand(SCHAUER, 1);
       }
     } else {
       W.dur -= dt;
