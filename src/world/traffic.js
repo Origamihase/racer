@@ -107,9 +107,18 @@ export const UNACHTSAM = { anteil: 0.08, anteilMehr: 0.18, wurf: 0.06, mehr: 0.1
 const NACHSCHUB = { schneller: 4, hinten: [150, 190], vorn: [620, 950], sanft: 0.7 };
 // Gegenfahrbahn: so viele Fahrzeuge zugleich, und so viel Platz (m) braucht ein neues auf seiner Spur
 const GEGEN = { max: 11, frei: 50 };
-// Warnblinker am Stauende: Wer bei über v so stark bremst (acc), weil der Vordermann höchstens anteil seines Tempos
-// fährt, warnt dauer Sekunden lang die hinter ihm
-const WARN = { acc: -3.2, v: 70 * KMH, anteil: 0.5, dauer: 3 };
+/**
+ * Warnblinker am Stauende. Der Eigentümer, 23.12.2026: „Wenn es auf der Autobahn wegen eines Staus zum absoluten
+ * Stillstand kommt, sollte der letzte Wagen die Warnblinkanlage einschalten. Checke bitte die StVO“. Sie erlaubt das
+ * Warnblinklicht (§ 16 Abs. 2), um andere vor Gefahren zu warnen, und nennt als Beispiel die Annäherung an einen Stau.
+ * Ohne solchen Grund bleibt es aus: Mitten in der Schlange schaltet es niemand ein.
+ * Eine Schlange reicht von einem zum Nächsten, solange zwischen ihnen weniger als nah Meter frei sind und der Nächste
+ * langsamer als fliesst ist. Steht darin einer, warnt der Letzte (stauende). Wer von weiter weg auf den Stau zufährt,
+ * warnt schon vorher: sobald er dafür mit stau (m/s²) bremst (naht), oder wenn er bei über v schärfer als acc bremst,
+ * weil der Vordermann höchstens anteil seines Tempos fährt. Der Warnblinker bleibt danach noch dauer Sekunden an.
+ * (Bis zum 23.12.2026 gab es nur die scharfe Bremsung: Bis einer stand, war sein Warnblinker längst wieder aus.)
+ */
+const WARN = { acc: -3.2, stau: -1.5, v: 70 * KMH, anteil: 0.5, dauer: 3, nah: 60, fliesst: 60 * KMH };
 /**
  * So lange dauert ein Spurwechsel zur Seite (s; Pkw und Lkw, jeder Wechsel irgendwo dazwischen: startChange). Der
  * kürzeste ist zugleich das Schärfste, was einer im Kriechen einlenkt (einlenken): 3,75 m zur Seite auf 7,2 m Weg
@@ -331,7 +340,7 @@ function neuerWagen(v, kind, truck, lane, s, speed, v0, f, behavior, careless, b
     speed, v0, vZiel: v0, acc: 0, accNeu: 0, len: v.length, w: v.width,
     change: null, decideIn: rand(0.5, 2.5), ruhe: 0, launeAb: 0, megafonBis: 0, pflicht: null, will: null, closed: false, steht: 0, zurueck: 0, vz: 0, platzFuer: null, rueckWunsch: 0,
     f, T: f.T, vor: null, warte: 0, frei: 0, laesst: 0, sturBis: 0,
-    brake: false, brakeT: 0, kurve: false, blink: 0, blinkAb: 0, warn: 0, draengt: false,
+    brake: false, brakeT: 0, kurve: false, blink: 0, zeigte: 0, zeigteAb: 0, warn: 0, ende: false, draengt: false,
     passed: false, behavior, sirens: behavior === 'polizei', careless, born,
   };
 }
@@ -832,6 +841,7 @@ export class Traffic {
       if (!c.change && c.decideIn <= 0 && !c.halt && c.zurueck <= 0) {
         c.decideIn = rand(0.6, 1.6);
         this.decide(R, c);
+        if (this.naht(R, c)) this.warnt(c, WARN.dauer);
       }
       if (c.zurueck > 0 || c.vz > 0) this.zuruecksetzen(R, c, dt);
       if (c.change) this.wechseln(R, c, dt);
@@ -852,10 +862,60 @@ export class Traffic {
       // er zeigt, wohin er rollt – und dreht sich nur, so weit er rollt (AUS.dreh): Wer schräg steht, bleibt schräg
       const dreh = drehbar(c, (c.speed - c.vz) * dt);
       c.gier += clamp(Math.atan(c.steig) - c.gier, -dreh, dreh);
-      // Stauende: Wer aus hohem Tempo scharf bremsen muss, weil vorn fast alles steht, warnt die hinter ihm
-      if (acc < WARN.acc && c.speed > WARN.v && c.vor && c.vor.speed < c.speed * WARN.anteil) c.warn = this.t + WARN.dauer;
+      // Wer aus hohem Tempo scharf bremsen muss, weil vorn fast alles steht, warnt die hinter ihm (WARN)
+      if (acc < WARN.acc && c.speed > WARN.v && c.vor && c.vor.speed < c.speed * WARN.anteil) this.warnt(c, WARN.dauer);
     }
     this.netz(R);
+    this.stauende(R);
+  }
+
+  /**
+   * Fährt c, der sich gerade umgesehen hat (decide), auf ein Stauende zu (WARN)? Vor ihm steht einer oder kriecht nur
+   * noch, er bremst dafür – wer schon warnt, auch sanft –, und hinaus möchte er nicht, sonst blinkt er dorthin. Rollt
+   * schon einer hinter ihm mit (reihe), ist er nicht der Letzte.
+   */
+  naht(R, c) {
+    return !!c.vor && c.vor.speed < AUS.kriech && c.acc <= (this.t < c.warn ? 0 : WARN.stau) && !c.change && c.will === null && !this.reihe(R, c, -1);
+  }
+
+  /**
+   * Das Ende eines Staus (WARN): Steht in der Schlange einer, warnt ihr Letzter, auch wenn er selbst noch rollt. Er
+   * bleibt dabei (c.ende), bis vor ihm alle wieder schneller rollen als AUS.kriech oder der Nächste angekommen ist: Der
+   * steht hinter ihm, oder er kriecht heran und warnt selbst. So ist das Stauende nie dunkel, und mitten in der Schlange
+   * schaltet niemand den Warnblinker ein, auch nicht im Stop and go. Wer hinauszieht, ist nicht mehr der Letzte.
+   */
+  stauende(R) {
+    for (const c of R.cars) {
+      const stau = c.speed < WARN.fliesst && !(c.change && !c.change.rueck) && this.stauVor(R, c, c.ende ? AUS.kriech : STAND_V);
+      const h = stau ? this.reihe(R, c, -1) : null;
+      const angekommen = !!h && (h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2));
+      c.ende = stau && (!h || (c.ende && !angekommen));
+      if (c.ende) this.warnt(c, WARN.dauer);
+    }
+  }
+
+  /** Ist in der Schlange vor c einer langsamer als v? */
+  stauVor(R, c, v) {
+    for (let o = this.reihe(R, c, 1); o; o = this.reihe(R, o, 1, c.lane)) if (o.speed < v) return true;
+    return false;
+  }
+
+  /**
+   * Der Nächste in derselben Schlange vor (seite 1) oder hinter c (−1) auf Spur lane, auch Mini Adam – sonst null: Sie
+   * reißt ab, wo mehr als WARN.nah Meter frei sind (von Stoßstange zu Stoßstange) oder der Nächste mit WARN.fliesst
+   * fährt. Hinter ihm zählt nicht, wer gerade hinauszieht.
+   */
+  reihe(R, c, seite, lane = c.lane) {
+    let wer = null;
+    let nah = Infinity;
+    for (let i = -1; i < R.cars.length; i++) {
+      const o = i < 0 ? R.P : R.cars[i];
+      const d = R.dir * seite * (o.s - c.s);
+      if (d <= 0 || d >= nah || !laneOverlap(o, lane) || (seite < 0 && o.change && !o.change.rueck)) continue;
+      nah = d;
+      wer = o;
+    }
+    return wer && wer.speed < WARN.fliesst && nah - (wer.len + c.len) / 2 < WARN.nah ? wer : null;
   }
 
   /**
@@ -2182,7 +2242,7 @@ export class Traffic {
         // tools/verkehrski-test.mjs. Vor Baustelle und Autobahnende, wo eingeordnet wird, fahren alle schon ähnlich
         // schnell; dort fiel es nicht auf.)
         if (knapp) c.change.delay = 0.3;
-        else if (!c.careless) c.change.delay = c.blink === 1 ? clamp(1 - (this.t - c.blinkAb), 0.3, 1) : rand(0.9, 1.3);
+        else if (!c.careless) c.change.delay = c.zeigte === 1 ? clamp(1 - (this.t - c.zeigteAb), 0.3, 1) : rand(0.9, 1.3);
         c.change.fest = knapp;
       }
     }
@@ -2227,6 +2287,9 @@ export class Traffic {
    * Blinker eines Wagens in diesem Bild: beim Spurwechsel in dessen Richtung (wer zurückzieht, nimmt ihn heraus), beim
    * Einordnen rechts, beim Warten auf eine Lücke dorthin, der Drängler links, am Stauende, am Begleitfahrzeug und bei
    * dem, der zurücksetzen will und nicht kann (rueckWunsch), beide.
+   * Beim Letzten im Stau geht das Warnen vor (c.ende): Wohin er möchte, zeigt er erst, wenn er wirklich hinauszieht;
+   * wohin er muss (pflicht), sobald er rollt. Wer ihn hineinlässt, sieht seinen Wunsch auch so (laengs), und er selbst
+   * ordnet sich ein, als hätte er ihn gezeigt (zeigte, seit zeigteAb): Das Warnen ändert am Fahren nichts.
    */
   blinker(c) {
     const ch = c.change;
@@ -2237,9 +2300,13 @@ export class Traffic {
     else if (c.will !== null) b = c.will < c.lane ? -1 : 1;
     else if (c.draengt) b = -1;
     else if (this.t < c.warn || c.rueckWunsch > 0) b = 2;
+    if (b !== c.zeigte) {
+      c.zeigte = b;
+      c.zeigteAb = this.t;
+    }
+    if (c.ende && (ch ? ch.rueck : c.pflicht === null || c.speed < STAND_V)) b = 2;
     if (b === c.blink) return;
     c.blink = b;
-    c.blinkAb = this.t;
     c.v.setBlink(b);
   }
 

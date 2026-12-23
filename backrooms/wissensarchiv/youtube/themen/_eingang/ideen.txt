@@ -457,7 +457,7 @@ mTH8ElEvwgc|2022-01-09||Idee|Spielmechanik „TV-Crash“: Chat-Tweet erscheint 
 pdYIRI0_Klg|2022-01-18 (Upload)||Idee|Durchsage im Boxkampf-Ton „Wer will es jetzt noch gegen mich aufnehmen?“ vor Rennstart; Minispiel-Duell gegen Walte.
 -tzWnhMyZVI|2022-01-20||Idee|Minispiel-Turnier „Besieg Adam“ gegen „Walte“ als Bossrennen; Kuchendiagramm-Punkteanzeige.
 80jJ5wVKZ_c|2022-03-17||Idee|Spielmechanik „Schaufenster-TV hacken“: Chat erscheint auf Fernsehern am Straßenrand; Durchsage „An die Polizei: Ich mache nur Spaß!“.
-tuHA0o8rMTY|2022-04-12||Idee|Weltobjekt Pizzaautomat, der jede zweite Pizza schluckt; Aktion „Sie sind der millionste Kunde!“ als Durchsage; Sammel-Item Kuckucksuhr; Käsekuchen für 21 Euro als teuerstes Power-up.
+tuHA0o8rMTY|2022-04-12||Idee|Weltobjekt Pizzaautomat, der jede zweite Pizza schluckt; Aktion „Sie sind der einmillionste Kunde!“ als Durchsage; Sammel-Item Kuckucksuhr; Kuchen für 21 Euro (offenbar eine Linzer Torte) als teuerstes Power-up.
 O5l2BqdxN4k|2022-04-13||Idee|Brunnen-Rubrik „Rosenbrunnen Zürich“ (Brunnen voller Rosen, „ihr habt zu viel Geld!“); Minispiel Anstarr-Challenge; Durchsage „Ich entschuldige mich in aller Ausführlichkeit als Deutscher.“
 WR8rOduG4tA|2022-04-14||Idee|Weltobjekt Holzkuh zum Besteigen; Schweiz-Level mit „-li“-Durchsagen („Grüezi-li!“); Rheinfall als Brunnen-Rubrik-Sonderfolge „größter Brunnen Europas“.
 3-VHUGBulVs|2022-04-15||Idee|Durchsage „Sorry, ich bin Deutscher und kenne die Verkehrsregeln nicht!“; Rodelbahn-Minilevel; Schlagersingle „Palmen in der Schweiz“ als Radio im Spiel (eigene Melodie, kein Fremdtext); Kuh-Tauschhandel Flachland gegen Berg.
@@ -469,7 +469,7 @@ K77rctUePKQ|2022-06-26||Idee|Chatzeilen „Filmerei, Filmerei!“, „Moin“ al
 UjbooTZ-VTk|2022-07-15/18||Idee|Chatzeile "Knossi zeigt seine 2. Heimat (Amsterdam)"; Weltobjekt Automaten-Snackwand in NL.
 _kStNUwezjY|2022-08-06||Idee|BrunnenTV-Rubrik „Regenbogenbrunnen“ (25 m Fontäne mit Regenbogen, „Schöner Brunnen!“); Mechanik „Gratis-Umarmungen sammeln“; Chatzeile „Du bist der Typ von Knossi!“ (mit Parodienamen).
 RGOHCQ-RCEI|2022-08-06||Idee|(Nur als Mechanik-Info:) VIP-Bereich als „Bonus-Kanal“ im Spiel ohne Inhalte dieses Videos; Spruch „Ist das Kunst oder kann das weg?“ als neutrale Passanten-Reaktion.
-yx7f3nEqOGQ|2022-08-25/26||Idee|Chatzeile „Du bist doch der Typ von Knossi!“ (Parodiename) mit Antwort „Ich bin der Typ von Monte“; Mystery-Box-Mechanik mit Quittung („Bewertungsbeleg“); Imkeranzug als Kostüm-Item.
+yx7f3nEqOGQ|2022-08-25/26||Idee|Chatzeile „Du bist doch der Typ von Knossi!“ (Parodiename) mit Antwort „Ich bin der Typ von Monte“; Mystery-Box-Mechanik mit der Frage nach dem „Bewirtungsbeleg“; Imkeranzug als Kostüm-Item.
 a1zYg5zfzQ8|2022-09-04||Idee|Weltobjekt „Presse (Kategorie Streaming)“-Schild als Zugangspass; Flohmarkt-Minispiel mit Handeln; Plüsch-Teddy als Rettungs-Sammelobjekt (passt zu Plüschmann).
 Sj7YzOXpNjc|2022-09-10||Idee|Rap-Alter-Ego „MC Adam“ als Durchsagestimme; Kanalpunkte-Aktion „Ess-Pause“; Wolkenschatten-Weisheit als Ladebildschirm-Spruch; Steilste-Seilbahn-Level.
 WXz9liC7OtA|2022-09-17||Idee|Durchsage „Das war jetzt auch für alle unangenehm.“; Comic-Sans-Schilder als Weltobjekte, die Adam kommentiert; Lootbox-Mechanik (80 Euro, eine Figur).
@@ -574,10 +574,11 @@ mTyBvsOXSjg|2023-11-04 (Upload)||Idee|Power-up „Bücherstapel“: Adam wirkt i
 BM5ZgRnkHRg|2023-11-26||Idee|Durchsage im TV-Sprecher-Ton: „Adam, der Erfinder von IRL, macht sich auf den Weg … sehen Sie gleich nach der Werbung!“; Chatzeile „Funktioniert die Eismaschine oder ist die wie bei Fastfood?“; Weltobjekt Eisbahn mit Eismaschine als rutschige Strecke; Socken-Slide als Bewegungs-Gag.
 txNHBIq-W1Q|2023-11-30 (Upload)||Idee|Durchsage im Big-Brother-Stil („Adam, bitte ins Sprechzimmer“) als Stimme.
 Rk8wBt3yK2A|2023-12-02||Idee|Mechanik „Tombolasucht“: Mini Adam kauft Lose (2 € pro Los, jedes Los gewinnt) und wirft Gewinne als „Umsonst!“-Items in die Menge; Durchsage „Umsonst, umsonst, hier gibt's Sachen umsonst!“; Chat-Regel „Der Letzte muss den Karton nehmen“; Gag-Zeile „Kennt mich denn keiner? Perfekt.“; Mystery-Bag-Wertzähler als Mini-Spiel.
-wwnP_5puQPY|2023-12-03 (Upload)||Idee|Fortbewegungsmodus „Karton-Schieben“ als Bonus-Fahrzeug.
+wwnP_5puQPY|2023-12-02||Idee|Fortbewegungsmodus „Karton-Schieben“ als Bonus-Fahrzeug.
 AEOM1-5E84M|2023-12-12 (Upload)||Idee|Durchsage „Big Brother hat ein Auge auf euch“ als Überwachungs-Event (Blitzer-Parodie).
 gZIZq9Ia09I|2023-12-16||Idee|Weltobjekt Polizei-Anhaltesignalgeber mit Lauftext („BITTE FOLGEN – SUSI LIEBT …“); Item „100-seitiger Würfel“ als Zufallsgenerator; Durchsage „Ich muss kurz ins Lager“ beim Geld-Holen; Minispiel „Wie viel passt in den Rucksack“; Gag-Item geschmolzener Schokoriegel.
 aW3LTbZewEs|2023-12-31||Idee|Brunnen-Rubrik „Doppelbrunnen – alles doppelt!“; Korbschlitten-Abfahrt als Bonuslevel mit Autos im Gegenverkehr; Durchsage „Der Lernprozess setzt immer erst ein, wenn es zu spät ist“; Item „Ananas-Drink“; Gag-Schild „Alimente an die Tiere zahlen“.
+6xkhYDLNkFk|2024-01-13||Idee|Münzen-Sammeln + Portal-Türen als Spielmechanik („Diese Tür dürfen wir nicht verlieren!“).
 RVVr1epsBI4|2024-01-15||Idee|Glücksrad-Mechanik nach Baller-League-Vorbild („in den letzten 3 Minuten wird das Glücksrad gedreht“) für Rennen; Durchsage im ran-Stil „In 25 Sekunden geht's in die sechsminütige Werbung!“; Chatzeile „Saufcamp! Saufcamp!“; Figur „der Präsident“ mit Uralt-Handy; Raststätten-Ritual (Hörspiel, Brötchen, Beine vertreten) als Pausen-Event.
 ci4FQHyDId4|2024-01-20||Idee|Durchsage „Alexa, folge SkylineTV auf Twitch!“ (Parodie ohne echte Marke: „Assistentin“); Mechanik „Scambus“ als Sightseeing-Fahrzeug; Preisanzeige „plus Steuer plus Tip plus …“ als Running Gag im Shop; Chatzeile „Partyjacht!“; „Window-Putzer“-Rubrik; GTA-Parodie „die Ingame-Kamera wackelt“.
 CEKhS2Jxkeg|2024-01-21||Idee|Brunnen-Rubrik „Hundebrunnen“ (BrunnenTV Miami); Mission „teuerster Cocktail“ mit Preis-Auktionsansage („13,19 sind geboten!“); Durchsage im ASMR-Flüsterton mit absurden Steuerketten; Weltobjekt Muscle Beach mit Klimmzug-Minispiel (Klimmzug pro Sub); Ananas-Cocktail als teures Item („jeder Schluck ein Dollar“).
@@ -592,7 +593,6 @@ dguJfcO6Ix0|2024-01-28||Idee|Zauberstab-Minispiel an „Zauberstellen“ (Brunne
 7Gos6aPOktI|2024-02-04||Idee|Durchsage „Gewinne, Gewinne, Gewinne!“ als Losansager; Weltobjekt „Troll-Tombola“ (nur Freilose); Minispiel „Crêpe mit Gefühl wenden“.
 CpfthgEw4zY|2024-02-08||Idee|Spielmechanik „Tagespraktikum“: Station-Minispiel (Bohren mit Gefühl, Sortieranlage); Urkunde „Praktikum bestanden“ als Trophäe.
 SCftwqZKT1U|2024-02-12||Idee|Durchsage „Ich bin der rasende Reporter!“; Chat-Gag „Ach ja, die Currywurst!“; Karnevals-Event mit Süßigkeitenkanone und Orden als Sammelobjekt.
-6xkhYDLNkFk|2024-02-16 (Upload)||Idee|Münzen-Sammeln + Portal-Türen als Spielmechanik („Diese Tür dürfen wir nicht verlieren!“).
 kXc8jkQ2MP0|2024-02-28||Idee|Weltobjekt „99-Cent-Pizza, die mit Trinkgeld am Ende über 20 $ kostet“; Durchsage „Rotkraut muss in den Döner – keine Kompromisse!“; Mechanik „Werbewand buchen“ (Zuschauer zahlen, damit Botschaft auf Riesenbildschirm erscheint).
 kXXd296H_pE|2024-02-29||Idee|Weltobjekt „Seilbahn über die Stadt“; Durchsage „Drehtüren sind geprägt von Asozialität!“; Mechanik „TV-Schalte crashen“ (Zuschauer-Aktion: Werbeprodukt in fremde Kamera halten).
 Ww0mdnYFp9E|2024-03-01||Idee|Wiederkehrende NPC-Figur „Nackter Cowboy“ (Parodiename), die man „alle 5 Jahre“ trifft; Minispiel „Basar-Verhandlung mit Steuer-Trick“.
@@ -787,7 +787,7 @@ YYuQcTV3YAU|2025-08-02 (Upload)||Idee|HUD-Anzeige „Besoffski-Quote“ pro Stad
 iEuybtca6M8|2025-08-02|26:33|Idee|Adams Wacken-Business-Ideen: Gummistiefel-Verkauf (keiner verkauft im Umkreis von 15 km), warmes Fußbad – „10 000 Business-Ideen“.
 iEuybtca6M8|2025-08-02||Idee|– Durchsage/Chat-Ruf „Wacken!“; Brunnen-artige Rubrik „Edding-Tafel-Kunst“; Spielobjekt Schwebefähre Rendsburg „fährt nie“.
 nLK-0cZH8kM|2025-08-14||Idee|– Pinguin-Längengrad Chemnitz–Antarktis als Weltobjekt; Kunsttausch-Umkleide als Sammelstation.
-ku66H89XTEc|2025-08-22/24||Idee|– Weltobjekt „Halle 8“ mit falschem Flashmob-Schild; Durchsage „Clipverbot, ab sofort Submodus“; Mini-Adam-Fan mit Original-Cap als Figur.
+ku66H89XTEc|2025-08-20/24||Idee|– Weltobjekt „Halle 8“ mit falschem Flashmob-Schild; Durchsage „Clipverbot, ab sofort Submodus“; Mini-Adam-Fan mit Original-Cap als Figur.
 pT_nBZpnquU|2025-08-22/24|0:37|Idee|Business-Idee: Stand, der spontan Ventilatoren in Cosplay-Kostüme einbaut.
 pT_nBZpnquU|2025-08-22/24||Idee|– Fastlane-Mechanik: Ticket gegen Reim/Dialekt/wertlosestes Merch; Durchsage „Das waren einfach nur rote Bänder“; Mini-Adam-Plüsch als Opfer der „Rammel-Figur“ (Weltobjekt mit Augenzwinkern).
 t_DVQq6rmTo|2025-08-22/24||Idee|Weltobjekt Messe-Roboter, der umkippt.
@@ -803,7 +803,7 @@ XfaO0-Ur9kQ|2025-09-17 (Upload)||Idee|Chat-Minispiel „Werwolf“: Wer im Konvo
 0BlF0w639no|2025-09-19||Idee|Spiel-Event „BrunnenTV vor Gericht“: Richter-Durchsage „Ordnungsgeld 500 €, wenn das Gerät noch einmal piept!“ – jede weitere Sprachdurchsage erhöht das Ordnungsgeld.
 0BlF0w639no|2025-09-19||Idee|Chatzeile: „Steht doch überall LIVE drauf!“ / Adam-Durchsage „Ich weiß nicht, wie oft ich noch LIVE draufschreiben muss.“
 0BlF0w639no|2025-09-19||Idee|Nebenfigur Würstchenverkäufer mit Follower-Zähler, der sich über jeden neuen Follower freut.
-4karUU6gOUI|2025-10-02 (Upload)||Idee|Weltobjekt Maisbecken als Hindernis/Sprung-Spot (Fahrzeug wird mit Popcorn bedeckt).
+4karUU6gOUI|2025-09-25||Idee|Weltobjekt Maisbecken als Hindernis/Sprung-Spot (Fahrzeug wird mit Popcorn bedeckt).
 jrDdSK-KP8A|2025-10-03/04||Idee|Sprachdurchsage im Schweiz-Level: „Znüni-Pause! Alle Rennwagen halten an.“ oder „Liebe Gäste, das Mittelalterfest ist geschlossen.“
 jrDdSK-KP8A|2025-10-03/04||Idee|Rennstrecken-Gag: Pilze auf der Autobahn („In Deutschland liegen leider nicht so viele Pilze auf der Fahrbahn“).
 jrDdSK-KP8A|2025-10-03/04||Idee|Mini-Event Kakerlakenrennen „Lauf, mein Engel, lauf!“

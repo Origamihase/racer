@@ -350,8 +350,8 @@ https://youtu.be/ynuKJTaPL-g
 Kurzinhalt: Montagnachmittag in den Bergen Österreichs (Vorarlberg), Weihnachtsmarkt in einer Altstadt, Mitleidskäufe, ein Zuschauer holt Adam ab und fährt ihn zum Weihnachtsmarkt in Feldkirch; Schokobananen-Mission, Gespräche mit Einheimischen über Dialekt.
 - [Gag] 0:00 – „Hallo Party People, seid ihr gut drauf? Wir sind in den Bergen, ich schleppe euch am Montagnachmittag raus in die Welt, ans Tageslicht.“
 - [Gag] 0:16 – „ein sogenanntes österreichisches Fahrzeug da unten“; Adam hat Lust auf einen Almdudler: „Ah, shit, ich bekomme kein Geld dafür.“ So dächten „Influencer …, wenn sie ein bisschen Reichweite haben“: „Ah, normalerweise hätte ich dafür Geld bekommen.“.
-- [Ort] 0:24 – „zehn Minuten zu Fuß in die motherfucking Altstadt“ – uriger Weihnachtsmarkt.
-- [Gag] 0:58 – Keks-Kauf: „ich fahre nur so einen kleinen Smart“ (Scherz, Packungsgröße); „ich dachte, wir sind nicht in der Schweiz“ – „der teuerste Mitleidskauf der letzten Tage“ (ca. 1 € pro Keks).
+- [Ort] 0:24 – Bludenz (so die Wiki-Seite zum Stream): „Wir gehen gleich 10 Minuten zu Fuß in die Motherfucking-Altstadt“, dort ein „sehr, sehr uriger“ Weihnachtsmarkt. Ab 5:43 fährt ihn ein Zuschauer weiter nach Feldkirch.
+- [Gag] 0:58 – Keks-Kauf: „ich fahre nur so einen kleinen Smart“ (Scherz, Packungsgröße); „Ich dachte, wir sind nicht in der Schweiz oder so.“ … „Dann war das der teuerste Mitleidskauf, den wir jetzt in den letzten Tagen hatten.“ (ca. 1 € pro Keks, Weihnachtsmarkt Bludenz).
 - [Gag] 2:06 – Passanten sagen, wen sie auf Twitch schauen: AnniTheDuck und „Uiso“ (so Whisper, offenbar Rezo). Adam: „Ich mag ihn. So ein intellektueller kleiner Schlumpf.“.
 - [Fakt] 2:14 – Berge faszinieren Adam: „für euch Alltag, aber ich gucke versehentlich in die Mitte, und da sind einfach Berge“.
 - [Gag] 2:35 – „Grüß Gott. Ich bin die Jugend von heute.“ Zu einer offenbar älteren Person mit Hut: „Ja, ach, Sie sehen noch jung aus.“ Die habe eben „noch Pfeffer im Arsch“. Adam: „Das ist gut, das freut mich.“

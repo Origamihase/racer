@@ -222,7 +222,7 @@ Kurzinhalt: Adam auf dem Schiersteiner Hafenfest (Wiesbaden): Entenrennen für e
 - [Gag] 5:14 – Countdown, Startschuss nicht gehört; dafür will die Moderatorin mit allen ein Lied singen. Adam: „Um Gottes Willen, lass uns weitergehen.“ Er bleibt dann doch („War nur Spaß“), und als „Alle meine Entchen“ angestimmt wird, meldet er: „Oh, wir haben eine Tonstörung.“
 - [Gag] 6:16 – Adams Beschwerde ist ein Schachtelsatz: „wenn ihr jetzt einfach meine bodenlose Fantasie euch einfach selbst einmal vorstellt, dann könnt ihr euch wiederum vorstellen, dass ich mir vorgestellt habe, dass um jede Ente ein bisschen mehr Platz ist.“ – Enten schwimmen in enger Bahn hintereinander.
 - [Gag] 6:27 – Moderatorin spricht privat ins offene Mikro: „Weiß sie, dass das Mikrofon noch läuft?“
-- [Gag] 7:17 – Taucher (mit Haiflosse) schiebt die Enten an: „So eine Form der Schiebung habe ich auch selten gesehen“, „Hat der Taucher gerade selbst eine Ente in der Hand?“ . Adam fragt, ob der Verein überhaupt von dem Taucher weiß oder ob es „nur irgendein Marvin“ ist, „der das aufdeckt. Wie einfach manipulierbar sind Entenrennen.“ (vermutlich Anspielung auf den YouTuber Marvin Wildhage)
+- [Gag] 7:17 – Taucher (mit Haiflosse) schiebt die Enten an: „So eine Form der Schiebung habe ich auch selten gesehen“, „Hat der Taucher gerade selbst eine Ente in der Hand?“ Adam fragt, ob der Verein überhaupt von dem Taucher weiß oder ob es „nur irgendein Marvin“ ist, „der das aufdeckt. Wie einfach manipulierbar sind Entenrennen.“ (vermutlich Anspielung auf den YouTuber Marvin Wildhage)
 - [Gag] 7:51 – „Wenn wir irgendwas gewinnen, ich schrei so laut Bingo“; dann ruft er wirklich „Bingo!“, hat aber nur einen Zahlendreher (eigene Nummer 7707, ausgerufen 7077): „Doch nicht.“ Kein Gewinn: „mein Gewinn ist, dass ich für einen guten Zweck etwas ausgegeben habe“.
 - [Gag] 8:54 – Adam kündigt einer Passantin an, nächstes Jahr räume man beim Entenrennen alles ab. Sie trocken: „Warum alles?“ – „Ja, oder die Hälfte wenigstens.“ Adam danach: „so Gespräche mit Privatpersonen holen mich wieder auf den Boden zurück. Wenn man mir einfach die Wahrheit ins Gesicht sagt“.
 - [Fakt] 9:44 – Organisatoren (Leos Mainz-Kastel): 159 Enten verkauft ≈ 1200 € Spende.
@@ -328,7 +328,7 @@ Kurzinhalt: Adam im Dorf Wacken (ohne Festivalgelände) während des Wacken Open
 - [Mechanik] 36:21 – VIP-Outro.
 - [Idee] – Durchsage/Chat-Ruf „Wacken!“; Brunnen-artige Rubrik „Edding-Tafel-Kunst“; Spielobjekt Schwebefähre Rendsburg „fährt nie“.
 
-## LURKGIRLY hinter HALLE 8 getroffen?! GAMESCOM 2025 (ku66H89XTEc, Stream 2025-08-22/24, hochgeladen 2025-08-25, video)
+## LURKGIRLY hinter HALLE 8 getroffen?! GAMESCOM 2025 (ku66H89XTEc, Stream 2025-08-20/24, hochgeladen 2025-08-25, video)
 https://youtu.be/ku66H89XTEc
 Kurzinhalt: Adam auf der Gamescom 2025 in Köln: Streamer-Begegnungen, Indie-Stände, Roboter-Ente, Hund im Robotergewand, falscher Flashmob „hinter Halle 8“, Lurkgirly-Cosplay mit Mutter am Telefon, Hangel-Challenge, Mini-Adam-Fan.
 - [Gag] 0:00 – Einstieg: „Party B[eople], wir sind auf der Gamescom. Alle Hallen, alle Stände.“ – „Ich freue mich schon auf eure YouTube-Kommentare zu Halle 8.“ (Running Gag „hinter Halle 8“).

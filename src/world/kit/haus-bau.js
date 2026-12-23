@@ -695,10 +695,15 @@ export function house(b, p) {
   // Nur im freien Achsabstand. Holzstreben, Erker und schmale Reihen bleiben unverändert.
   const laden = near && shop && style === 'plaster' && !p.flatWin && w / cols >= 2 * ww + 0.32
     ? PAL.door[((SHOPS[p.shop]?.awn ?? 0) + 2) % 3] : undefined;
+  // Breite der Läden: ein halbes Fenster, an schmalen Häusern nur bis kurz vor die Hauskante (am äußersten Fenster hing
+  // der Laden sonst bis zu 14 cm neben der Wand in der Luft oder vor dem Nachbarhaus). 0,11 ist die Fasche (winA), 0,03
+  // der Spalt zwischen ihr und dem Laden
+  const ladenB = Math.min(ww / 2, w / cols / 2 - ww / 2 - 0.11 - 0.03 - 0.02);
   const winOpt = (f, i) => ({
     frame,
     cross: p.cross ?? 2,
     shutter: p.shutter ?? laden,
+    shutterW: ladenB,
     flowers: p.flowers && near && (p.flowersAll || (i + f) % 2 === 0) ? p.flowers[(i + f) % p.flowers.length] : 0,
     sillCol: p.sillCol,
     // große Häuser: bündige Fenster (flacher Rahmen), sonst sprengen 50 Fenster das Dreiecksbudget

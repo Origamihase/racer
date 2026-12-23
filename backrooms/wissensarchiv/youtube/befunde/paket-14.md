@@ -196,7 +196,7 @@ Kurzinhalt: Stream aus Lübeck mit Guide Kai. Neuer Lautsprecher, Marzipan-Fachs
 - [Gag] 21:00 – Box-Witz: „Treffen sich zwei Unterhosen …“ (wiederkehrender Zuschauerwitz, auch im Gifhorn-Stream erwähnt).
 - [Gag] 22:32 – Countdown "2,5 – 2,4 – … 0,1 – verloren"; Adam verliert seine Schuhe: „Man kann doch nicht einfach die Schuhe verlieren!“
 - [Ort] 22:47 – Initiative "Nette Toilette" (Toilettenbenutzung ohne Einkauf).
-- [Fakt] 23:30 – Lübeck als Stadt mit höchster Nobelpreisträgerdichte (Thomas Mann, Willy Brandt [kein Gag, Politik], Günter Grass).
+- [Fakt] 23:30 – Lübeck als Stadt mit höchster Nobelpreisträgerdichte (Thomas Mann, Günter Grass, Willy Brandt [kein Gag, Politik]).
 - [Gag] 23:37 – "Unterhose ist Lava" – Adam muss etwas mit seiner Unterhose machen (Countdown 20, 19, 18 …; später 200, 199 …).
 - [Ort] 24:26 – Marienkirche mit dem höchsten Backsteingewölbe der Welt (38 m); Lübecker Sage vom Teufelchen; Adam fragt, ob er dem Teufelchen die Boxershorts anziehen darf.
 - [Gag] 26:06 – „Ich bin ein kleines Teufelchen“; „Du kriegst eine Ersatzunterhose“.
@@ -219,29 +219,29 @@ Kurzinhalt: Zweiter Gifhorn-Stream an Vatertag/Christi Himmelfahrt. Warten auf M
 - [Gag] 1:17 – Statt Meister Proper kommt nur eine Box-Durchsage: Meister Proper habe einen schlimmen Unfall gehabt, seine letzten Worte seien „große Brüste“ gewesen.
 - [Fakt] 1:42 – Adam versucht Kinder aus dem Bild zu halten, wenn nicht klar ist, dass die Eltern nichts dagegen haben (Grund, warum er beim ersten Besuch 1 € in den Kinderheli warf).
 - [Gag] 1:50 – Haarschnitt "sehr windschnittig"; Friseur-Anekdote (Friseurin legte Brust auf seinen Arm/Schulter).
-- [Mechanik] 3:05 – Zuschauer Chris stellt eine Aufgabe: Für 50 € soll Adam einen "Walkiefer" in Gifhorn finden – laut Hinweis an der Hauswand Steinweg 12 in der Gifhorner Fußgängerzone (Transkript-Hörfehler "Wahlkiefer/Wahlkampf"; Auflösung in der Komplettaufzeichnung).
-- [Gag] 3:57 – Chat-Nachricht über Box: „Der Mann mit den schwarzen Haaren ist mein Bewährungshelfer“ (zweimal wiederholt).
-- [Person] 4:21 – Zuschauer "Gugu/Gogo" begleitet Adam weiter.
+- [Mechanik] 3:05 – Zuschauer Chris stellt eine Aufgabe: Für 50 € soll Adam einen "Walkiefer" in Gifhorn finden – laut Hinweis an der Hauswand Steinweg 12 in der Gifhorner Fußgängerzone (Auflösung bei 20:21).
+- [Gag] 3:57 – Chat-Nachricht über Box: „Der Mann mit den schwarzen Haaren ist mein Bewährungshelfer“ (zweimal). Adam: „Ihr habt doch alle schwarze Haare, oder nicht?“
+- [Person] 4:21 – Zuschauer Gugu begleitet Adam weiter.
 - [Gag] 4:30 – Meister Proper erscheint nicht am Treffpunkt: „Allen anderen 15 Leuten habe ich gesagt, ich glaube, diesmal kommt er wirklich.“
-- [Gag] 4:48 – „Der Lautsprecher ist nicht kaputt – Achtung, Achtung …“
+- [Gag] 4:48 – Durchsage: „der Lautsprecher ist nicht kaputt. Achtung, Achtung“, dann läuft der Countdown von „Der Boden ist Lava“. Adam: „Gilt das jetzt nur für mich?“
 - [Gag] 6:15 – Box-Durchsage: „Hier spricht Meister Proper, ich habe mich verfahren, bin falsch abgebogen und befinde mich nun in Braunschweig – soll ich noch kommen?“
-- [Ort] 6:24 – Alte Pommesbude, "Inbegriff von ungesundem Essen", bis heute offen.
+- [Ort] 6:24 – Alte Pommesbude, "Inbegriff von ungesundem Essen", laut Schild 2014 geschlossen (siehe Komplettaufzeichnung). Zuschauer Heiko meint: „aus gesundheitlichen Gründen“. Rückfrage: „Beim Inhaber oder bei den Gästen“?
 - [Gag] 6:47 – Durchsage-Aufgabe: Adam soll noch einmal zur Ampel laufen und den Knopf drücken, der Countdown ist erst viel zu kurz, dann beginnt er bei 1999.
-- [Gag] 7:34 – Chat spammt "Polizei Gifhorn" – „alle häufen sich“.
-- [Ort] 8:49 – Spielzeugladen/Laden, den es seit 150 Jahren gibt; Crêpes-Stand; Adam: einziges Mal in Deutschland, dass ein Spielzeugladen nach Waffeln roch.
-- [Gag] 9:22 – Wetterdurchsage: „Partypeople, das Wetter wird in den nächsten Stunden immer besser, das Hoch zieht in den Osten.“
-- [Mechanik] 9:30 – „Ich mache gerne Kniebeugen“ – Sport-Einlagen ("Sport für Adam") auf Zuschauerwunsch.
+- [Gag] 7:34 – Streifenwagen tauchen auf: „Die sind ins Bild gekommen, Polizei Gifhorn.“ Danach: „Alle häuspern sich und das ist nichts gewesen.“
+- [Ort] 8:49 – Spielzeughaus Schütte, das es seit 150 Jahren gibt; Crêpes-Stand; Adam: einziges Mal in Deutschland, dass ein Spielzeugladen nach Waffeln roch.
+- [Gag] 9:22 – Weil die Durchsagen Alexa missbrauchen, muss Adam selbst als Sprachassistent herhalten und das Gifhorner Wetter ansagen. Er meldet: „Das Wetter wird in den nächsten zwölf Stunden immer besser“, lässt dann aber ausgerechnet das Hoch abziehen: „Verkackt.“
+- [Mechanik] 9:30 – Durchsage-Aufgabe: „mache zehn Kniebeugen und fasse dir dabei an die Nase“. Adam zählt großzügig: „Fünf, sechs, zehn. Muskelkater.“
 - [Gag] 9:43 – Wiederholung Kinderheli (50 Cent/1 €, „Ich komme in Frieden“, „Content liefern“, „Danke Simon für die 30“).
 - [Fakt] 10:56 – Beim ersten Gifhorn-Besuch Ende September 2017 rief eine Eskalation die Polizei auf den Plan; der Einsatz blieb ohne Folgen, „außer dass sie ständig auf der ganzen Welt erwähnt wird“ – "Polizei Gifhorn" wurde zum festen Begriff im SkylineTV-Sprachgebrauch.
 - [Gag] 11:41 – Adam wird von einem Jungen verfolgt, „diesmal hat er seine Gang und sein Fahrrad mitgebracht“; „sie folgen uns in sicherem Abstand“.
 - [Gag] 12:07 – Kleines Wäldchen mit Brennnesseln: „Wenn ich jetzt irgendwas Geiles finde, dann ist das das Highlight des Tages – im Full-HD-Stream.“
 - [Ort] 12:24 – Polizeiinspektion Gifhorn: Einspieler vom Vortag-Besuch; Adam: „Ich habe heute nicht vor zu eskalieren – ich komme in Frieden.“
 - [Person] 12:46 – Pressesprecher der Polizeiinspektion Gifhorn führt Adam herum (Einsatzleitstelle, Sachbearbeitung, Erkennungsdienst mit Fotos/Fingerabdrücken, Gewahrsamszelle).
-- [Fakt] 13:52 – Beispiel des Pressesprechers: „Ich bin auf dem Famila-Parkplatz und filme etliche Leute“ – kleiner Vorfall, Dokumentation dauert.
-- [Ort] 15:20 – Gewahrsamszelle mit spartanischer Ausstattung; Kosten trägt der Festgenommene.
+- [Fakt] 13:52 – Adam fragt den Pressesprecher nach dem Schreibaufwand für seinen eigenen Fall („ich bin vor dem Famila-Parkplatz und filme irgendwelche Leute“): „Wie viel Zeit habe ich Ihnen geklaut im Prinzip?“ Antwort: Die Anfahrt dauere vermutlich länger als der Bericht.
+- [Ort] 15:20 – Gewahrsamszelle mit spartanischer Ausstattung; eine Nacht kostet den Festgenommenen „über 100 Euro. Ohne Frühstück.“
 - [Fakt] 16:01 – Streifenwagen der Polizei Gifhorn sind Hybridfahrzeuge mit Ladevorrichtung, fahren im Stadtverkehr nur elektrisch (Ladesäule in der Garage).
 - [Fakt] 16:48 – Ergänzungsbau, nahezu 100 Kolleginnen und Kollegen.
-- [Fakt] 17:05 – Adam: vor vier (bzw. mehreren) Monaten eskaliert, jetzt sehr netter Kontakt; Pressesprecher würde sich freuen, wenn es wieder klappt.
+- [Fakt] 17:05 – Adam hatte „ein bisschen Angst, weil ich vor ein paar Monaten hier ein bisschen eskaliert habe“, jetzt sehr netter Kontakt; Pressesprecher würde sich freuen, wenn es wieder klappt.
 - [Gag] 17:34 – Adam fragt seinen Begleiter Gugu: „Müssen wir den Kollegen jetzt Bescheid sagen, dass sie dich abholen“, und bestellt dessen Freund Michel einfach über den Livestream. Kurz darauf hupt es: „Er hat mich gehört.“
 - [Ort] 17:55 – Eisdiele: Adam will eine leckere und eine möglichst eklige Sorte und nimmt Carrot Cake und ausgerechnet Kaffee, den er nicht mag; "recht günstig".
 - [Fakt] 18:41 – „Ich mag selbst keinen Kaffee.“

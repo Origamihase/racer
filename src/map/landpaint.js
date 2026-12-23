@@ -3,9 +3,9 @@
 // renderStatic zeichnet. Dieselben Daten stellen in der Welt den Wald und die Dörfer neben die Straße
 // (world/xxl/landcover.js): COMMON.md §9.
 //
-// Gerechnet wird auf einem gröberen Gitter (STEP Bildpunkte der Leinwand je Probe, mit einer Probe Rand rundherum)
-// und weich hochgezogen: so bleibt ein Rechteck von 512 × 512 Bildpunkten bei wenigen Millisekunden, und benachbarte
-// Kacheln stoßen ohne Naht aneinander (alles hängt nur an Kartenkoordinaten).
+// Gerechnet wird auf einem gröberen Gitter (STEP Bildpunkte der Leinwand je Probe, mit RAND Proben rundherum) und weich
+// hochgezogen: so bleibt ein Rechteck von 512 × 512 Bildpunkten bei wenigen Millisekunden, und benachbarte Kacheln
+// stoßen ohne Naht aneinander (alles hängt nur an Kartenkoordinaten).
 import { coverAt, heightAt, heightCell, landscapeReady } from './landscape.js';
 
 const RAD = Math.PI / 180;
@@ -100,6 +100,10 @@ function canvasOf(w, h) {
   return work;
 }
 
+// Proben rund um das Rechteck: So viele Nachbarn brauchen die Browser beim Hochziehen am Rand (Chromium rechnet mit vier
+// Proben je Richtung, die anderen mit zwei)
+const RAND = 2;
+
 /**
  * Landschaft in ein Rechteck malen: Leinwand-Bildpunkt (dx, dy) liegt bei Kartenpunkt (wx, wy), s = Leinwand-
  * Bildpunkte je Einheit, cw × ch Bildpunkte, k = CSS-Bildpunkte je km (für die Detailstufe). Der Aufrufer hat schon
@@ -110,8 +114,8 @@ export function paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, theme = 'light
   // Probenabstand in Bildpunkten der Leinwand: nah feiner (scharfe Waldränder), im Navi immer grob (jedes Bild zählt)
   const STEP = !coarse && k > 16 ? 2 : 4;
   const P = LAND_COLORS[theme] || LAND_COLORS.light;
-  const nx = Math.ceil(cw / STEP) + 2;
-  const ny = Math.ceil(ch / STEP) + 2;
+  const nx = Math.ceil(cw / STEP) + 2 * RAND;
+  const ny = Math.ceil(ch / STEP) + 2 * RAND;
   const W = canvasOf(nx, ny);
   const cctx = W.cover.getContext('2d');
   const rctx = W.relief.getContext('2d');
@@ -138,9 +142,9 @@ export function paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, theme = 'light
   const cov = { forest: 0, urban: 0, crop: 0, rock: 0 };
   let any = false;
   for (let j = 0; j < ny; j++) {
-    const y = wy + (j - 1 + 0.5) * u;
+    const y = wy + (j - RAND + 0.5) * u;
     for (let i = 0; i < nx; i++) {
-      const x = wx + (i - 1 + 0.5) * u;
+      const x = wx + (i - RAND + 0.5) * u;
       const o = (j * nx + i) * 4;
       const hc = heightCell(x, y);
       if (!hc) continue;
@@ -185,14 +189,20 @@ export function paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, theme = 'light
   rctx.putImageData(rimg, 0, 0);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.beginPath();
+  ctx.rect(dx, dy, cw, ch);
+  ctx.clip();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  // Probe i liegt bei Bildpunkt (i − 1 + 0,5) · STEP: die Quelle beginnt nach der Randprobe
-  const sw = cw / STEP;
-  const shh = ch / STEP;
-  ctx.drawImage(W.cover, 1, 1, sw, shh, dx, dy, cw, ch);
+  // Probe i liegt bei Bildpunkt (i − RAND + 0,5) · STEP. Das ganze Gitter samt Rand wird gezeichnet, der Rand fällt
+  // außerhalb des Rechtecks weg. (Audit 11, Runde 64, Befund A2, 22.12.2026: Vorher begann die Quelle erst nach der
+  // Randprobe. Chromium holt sich die Nachbarn beim Weichzeichnen trotzdem von dort, Firefox nicht – dort zog sich an
+  // jeder Kachelgrenze eine gerade Kante durch Wald und Relief.)
+  const x0 = dx - RAND * STEP;
+  const y0 = dy - RAND * STEP;
+  ctx.drawImage(W.cover, 0, 0, nx, ny, x0, y0, nx * STEP, ny * STEP);
   ctx.globalCompositeOperation = 'overlay';
-  ctx.drawImage(W.relief, 1, 1, sw, shh, dx, dy, cw, ch);
+  ctx.drawImage(W.relief, 0, 0, nx, ny, x0, y0, nx * STEP, ny * STEP);
   ctx.restore();
   return true;
 }

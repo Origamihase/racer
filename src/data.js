@@ -1848,20 +1848,20 @@ export const RAHMEN = [
 // ---------------------------------------------------------------------------
 // „You had 5 Jobs“ – pro Fahrt fünf kleine Aufgaben. Geld gibt es dafür nur, weil jemand im Chat genau das
 // versprochen hat („Wenn {wenn}, spende ich …“). Strecken zählen Reisekilometer (Game.odometer); geladen wird in den
-// Ladeparks an den Ausfahrten (REISE.md A5).
+// Ladeparks an den Ausfahrten (REISE.md A5). sag: So liest das Sprachstudio den Job vor (fivejobs.js jobSatz).
 export const JOB_TEMPLATES = [
-  { id: 'left20', text: '20 Sekunden auf der freigeschalteten linken Spur', goal: 20, stat: 'leftLaneTime', wenn: 'du 20 Sekunden ganz links fährst' },
-  { id: 'navi1', text: 'Ein Navi-Ziel erreichen', goal: 1, stat: 'naviReached', wenn: 'du ein Navi-Ziel erreichst' },
-  { id: 'near3', text: '3× haarscharf überholen', goal: 3, stat: 'nearMisses', wenn: 'du dreimal haarscharf überholst' },
-  { id: 'speed200', text: '200 km/h fahren', goal: 200, stat: 'maxSpeedKmh', wenn: 'du 200 km/h fährst' },
-  { id: 'stop1', text: 'Einen Ladestopp einplanen', goal: 1, stat: 'stopsPlanned', wenn: 'du einen Ladestopp einplanst' },
-  { id: 'clean40', text: '40 km ohne Blechschaden', goal: 40000, stat: 'cleanDistance', wenn: 'du 40 km ohne Blechschaden schaffst' },
-  { id: 'changes25', text: '25 Navi-Gebote überstehen', goal: 25, stat: 'naviChanges', wenn: 'du 25 Navi-Gebote überstehst' },
-  { id: 'viewers1000', text: '1.000 Zuschauer erreichen', goal: 1000, stat: 'maxViewers', wenn: 'hier 1.000 Partypeople zuschauen' },
-  { id: 'park1', text: 'An der Ladesäule den Akku füllen', goal: 1, stat: 'parkCharges', wenn: 'du an der Ladesäule den Akku füllst' },
-  { id: 'dist50', text: '50 km Strecke schaffen', goal: 50000, stat: 'distance', wenn: 'du 50 km weit kommst' },
-  { id: 'blitzfrei', text: 'An einem Blitzer vorbei, ohne geblitzt zu werden', goal: 1, stat: 'blitzerClean', wenn: 'du brav am Blitzer vorbeikommst' },
-  { id: 'rain8', text: '8 km im Regen fahren', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen durchhältst' },
+  { id: 'left20', text: '20 Sekunden auf der freigeschalteten linken Spur', sag: 'Fahr 20 Sekunden auf der freigeschalteten linken Spur.', goal: 20, stat: 'leftLaneTime', wenn: 'du 20 Sekunden ganz links fährst' },
+  { id: 'navi1', text: 'Ein Navi-Ziel erreichen', sag: 'Erreiche ein Navi-Ziel.', goal: 1, stat: 'naviReached', wenn: 'du ein Navi-Ziel erreichst' },
+  { id: 'near3', text: '3× haarscharf überholen', sag: 'Überhole dreimal haarscharf.', goal: 3, stat: 'nearMisses', wenn: 'du dreimal haarscharf überholst' },
+  { id: 'speed200', text: '200 km/h fahren', sag: 'Fahr einmal Tempo 200.', goal: 200, stat: 'maxSpeedKmh', wenn: 'du 200 km/h fährst' },
+  { id: 'stop1', text: 'Einen Ladestopp einplanen', sag: 'Plane einen Ladestopp ein.', goal: 1, stat: 'stopsPlanned', wenn: 'du einen Ladestopp einplanst' },
+  { id: 'clean40', text: '40 km ohne Blechschaden', sag: 'Fahr 40 Kilometer ohne Blechschaden.', goal: 40000, stat: 'cleanDistance', wenn: 'du 40 km ohne Blechschaden schaffst' },
+  { id: 'changes25', text: '25 Navi-Gebote überstehen', sag: 'Überstehe 25 Navi-Gebote.', goal: 25, stat: 'naviChanges', wenn: 'du 25 Navi-Gebote überstehst' },
+  { id: 'viewers1000', text: '1.000 Zuschauer erreichen', sag: 'Erreiche tausend Zuschauer.', goal: 1000, stat: 'maxViewers', wenn: 'hier 1.000 Partypeople zuschauen' },
+  { id: 'park1', text: 'An der Ladesäule den Akku füllen', sag: 'Füll an der Ladesäule den Akku.', goal: 1, stat: 'parkCharges', wenn: 'du an der Ladesäule den Akku füllst' },
+  { id: 'dist50', text: '50 km Strecke schaffen', sag: 'Schaffe 50 Kilometer Strecke.', goal: 50000, stat: 'distance', wenn: 'du 50 km weit kommst' },
+  { id: 'blitzfrei', text: 'An einem Blitzer vorbei, ohne geblitzt zu werden', sag: 'Fahr an einem Blitzer vorbei, ohne geblitzt zu werden.', goal: 1, stat: 'blitzerClean', wenn: 'du brav am Blitzer vorbeikommst' },
+  { id: 'rain8', text: '8 km im Regen fahren', sag: 'Fahr acht Kilometer im Regen.', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen durchhältst' },
 ];
 
 // Reise: OMIs Akku-Warnungen nennen den nächsten Ladeplatz auf dem Weg mit Entfernung (trip.js nextRest: ein Ladepark
@@ -2071,11 +2071,16 @@ export const SPEICHER_ERKLAERUNG = {
  * updateCrew). Minuten, wo nicht anders gesagt.
  * - König Knolli und Scarbex raiden im Wechsel (wer dran ist: game/grosse.js): zuerst nach raid.first, dann alle
  *   raid.every Minuten, mit raid.n (zufällig dazwischen) Leuten – König Knolli bringt mindestens das Zehnfache des Streams
- *   mit (Besitzer, 17.12.2026), Scarbex ebenso –, die mit raid.fade Sekunden Zeitkonstante wieder gehen; Nora sagt es an,
- *   er grüßt, seine Leute schreiben. Danach jubelt er alle knolliEvery Minuten mit cheer Euro oder spendet gift Euro.
- *   (Scarbex: Wunsch des Eigentümers vom 22.12.2026, „Er soll wie König Knolli oder BontanaBack agieren können“. Bis dahin
- *   raidete König Knolli allein, alle 30 bis 45 Minuten. Mit zweien im alten Takt käme jeder nur in jedem zweiten Stream;
- *   im neuen kommen in 40 Minuten beide. Gemessen mit 36 Streams zu einer Stunde: 2,8 statt 2,0 Raids, 1 bis 2 % mehr Geld)
+ *   mit (Besitzer, 17.12.2026), Scarbex ebenso (22.12.) –, die mit raid.fade Sekunden Zeitkonstante wieder gehen; Nora
+ *   sagt es an, er grüßt, seine Leute schreiben. Danach jubelt er alle knolliEvery Minuten mit cheer Euro oder spendet
+ *   gift Euro.
+ * - Dazwischen raiden die kleinen Streamer (game/kleine.js): zuerst nach klein.first, dann alle klein.every Minuten, mit
+ *   klein.n Leuten (meist wenigen: schief). Jeder zweite dieser Raids gehört einem, der wiederkommt (CREW_LINES.stamm),
+ *   auf die übrigen antwortet der Chat in antwort der Fälle. Zu einem großen Raid halten sie abstand Sekunden Abstand,
+ *   davor wie danach; passt es gerade nicht, versuchen sie es alle warten Sekunden wieder.
+ *   (Der Eigentümer, 23.12.2026: „Mach die Raids der großen Streamer seltener und die Raids der kleinen Streamer öfter“.
+ *   Bis dahin raideten nur die beiden großen, alle 18 bis 28 Minuten. Gemessen mit 36 Streams zu einer Stunde: 1,0 statt
+ *   2,8 große Raids und 8,3 kleine, die Einnahmen bleiben gleich)
  * - Die Mods (Abzeichen MOD) schreiben alle modEvery Minuten eine kurze freundliche Zeile.
  * - Wils oder DomZe erinnern alle discordEvery Minuten an den Discord.
  * - Nach jedem Funkloch meldet einer von back nach backAfter Sekunden (nach Nora), dass der Stream wieder läuft.
@@ -2091,7 +2096,8 @@ export const SPEICHER_ERKLAERUNG = {
 export const CREW = {
   knolli: 'König Knolli',
   scarbex: 'Scarbex',
-  raid: { first: [6, 14], every: [18, 28], n: [20000, 50000], fade: 480 },
+  raid: { first: [12, 25], every: [45, 70], n: [20000, 50000], fade: 480 },
+  klein: { first: [2.5, 6], every: [5, 9], n: [8, 150], schief: 2.6, abstand: 60, warten: 8, antwort: 0.6, zeichen: '🎥' },
   knolliEvery: [6, 11], cheer: [1, 5], gift: [2, 10],
   mods: ['Wils', 'Walte', 'AchPünktchen', 'Delta34st', 'Eismann077', 'Cptbalu1991', 'Kieskauer', 'Muyinnchen'],
   modEvery: [2.5, 5],
@@ -2114,6 +2120,51 @@ export const CREW_LINES = {
     'Endlich mal sitzen beim Fahren 😂', 'Scarbex hat uns hergeklingelt 🔔', 'Ich stell nur schnell mein Rad ab 🚲', 'Ein Lenkrad! Wie modern 😄'],
   scarbexJubel: ['Kräftig in die Pedale, Mini Adam! 🚲', 'Ich roll immer noch mit 🚲', 'Starke Etappe! 🚲', 'Grüße an den Chat 🚲'],
   scarbexDanke: ['Danke, Scarbex! 🚲', 'Scarbex hat geklingelt, die Kasse auch 🔔', 'Scarbex ❤'],
+  // Die kleinen Streamer (game/kleine.js), {n}: wie viele sie mitbringen. Die Ansage klingt wie die im Stream vom
+  // 26.04.2026, „… mit 20 Leuten. Herzlich willkommen.“ (https://youtu.be/ilYym2LFz14?t=789). Die Grüße erzählen, was die
+  // Bewerber für „Dein Superstream“ von sich erzählten – damit schenkte Adam im Frühjahr 2025 kleinen Streamern eine große
+  // Produktion: Selbstgespräche, kein Star und keine Community (https://youtu.be/ACqVdhEDOm4?t=325 und ?t=384),
+  // Streaming studiert, mehr Kühe als Einwohner, null Zuschauer, die Streamer-Spinne, der Twitch-Bordstein und das
+  // Gras-Anfassen (https://youtu.be/4qq7M2erKg0?t=1747, ?t=1773, ?t=1795, ?t=1460, ?t=1909 und ?t=1938)
+  kleinRaid: 'Raid von {name} mit {n} Partypeople. Herzlich willkommen!',
+  kleinHallo: ['Hallo Mini Adam! Ich bring dir meine {n} Partypeople vorbei 👋', 'Feierabend bei mir! Meine {n} gucken jetzt bei euch weiter 👋',
+    'Früher habe ich Selbstgespräche geführt, heute hören {n} zu 😄', 'Ich bin kein Star, also raide ich hier einfach mal rein 😄',
+    'Ich habe Streaming studiert. Das sind meine {n} Mitstudierenden 🎓', 'Bei uns im Dorf leben mehr Kühe als Menschen. {n} gucken trotzdem zu 🐄',
+    'Sonst streame ich pflichtbewusst für null Zuschauer, heute waren es {n} 🎉', 'Mich hat eine radioaktive Streamer-Spinne gebissen. Seitdem folgen mir {n} 🕷️',
+    'Vom Twitch-Bordstein zu Skyline! Ich hab {n} Partypeople dabei 😎', 'Ich dachte, ich habe gar keine Community. Jetzt sind {n} mitgekommen ❤',
+    'Ich war heute im echten Leben und hab Gras angefasst. {n} haben zugeguckt 🌱'],
+  // (die Leute des kleinen Streamers. „Völlig unnötig große Produktion“: Adam im Trailer zu „Dein Superstream“,
+  // https://youtu.be/JKtuxcQRuME?t=17; wer neben dem Streamer wohnt, hört die Selbstgespräche von oben ohnehin)
+  kleinLeute: ['Hallo! Wir sind die {n} von {name} 👋', 'Grüße aus dem Chat von {name} 👋', 'Bei uns im Chat kennt jeder jeden. Und wer seid ihr alle? 😄',
+    'So viele Partypeople auf einmal! 😳', 'Fährt hier wirklich ein Plüschmann? 😍', 'Klein, aber laut! Hallo zusammen 📣', 'Euer Chat ist aber schnell! 😳',
+    '{name} hat gesagt, hier gibt es Brunnen ⛲', 'Eine „völlig unnötig große Produktion“ hier. Ich bleibe! 😍',
+    'Ich wohne neben {name} und höre sonst alles durch die Wand 😂', 'Moment, der Chat bestimmt das Ziel? Ich bleibe hier 😍',
+    'Stimmt es, dass ihr Brunnen anhupt? ⛲', 'Ich gehöre zu den {n} 😄', 'Ich folge euch jetzt auch ❤'],
+  // (und Zuschauer von hier: „Dein Superstream“, https://youtu.be/JKtuxcQRuME?t=31 und https://youtu.be/mPaU8NPaKMs?t=66,
+  // der Raid-Dank auf der Polaris 2025, https://youtu.be/0SByy30PVz0?t=438, die 15 Follower, aus denen in zwei Minuten
+  // 3.200 wurden, https://clips.twitch.tv/AbstemiousBrightSalsifyTooSpicy-ohgRNX37LzSel7Vl, Buxtehude 2017,
+  // https://youtu.be/xiTq20NvYaM?t=7157, die TwitchCon in Paris 2023, https://youtu.be/QhYdlDH7rKw?t=903, und die
+  // Gamescom LAN, https://youtu.be/1icj1i8DIMk?t=1046)
+  kleinChat: ['Willkommen, ihr {n}! Kleine Streamer unterstützen wir hier gern ❤', 'Adam: „Als Community konnten wir schon viele kleine Streamer unterstützen“ ❤',
+    'Adam über kleine Streamer: „Leute, die das komplett aus Leidenschaft machen“ ❤', 'Adam: „Ich muss die Leute würdigen, die mich raiden.“ Also Applaus! 👏',
+    'Adam schickte mal 6.500 Zuschauer zu einem kleinen Streamer: von 15 auf 3.200 Follower 🚀',
+    'Adam hat mal einer kleinen Streamerin einen ganzen Profi-Stream spendiert 🎬❤', 'Auch hier fing es klein an: „Oh, wir sind 164 Partypeople.“ Buxtehude 2017 ❤',
+    'TwitchCon Paris: „Wie viele Zuschauer hast du?“ – „Ein Zuschauer.“ Ihr seid schon {n}! 🎉', '„Einfach probieren und Spaß daran haben.“ Weiter so, {name}! 💪'],
+  // Wer wiederkommt: vier Raids, die zusammen ein Gespräch von der Gamescom LAN erzählen (Video vom 02.03.2025,
+  // https://youtu.be/1icj1i8DIMk?t=1039): „Ab und zu mal, aber halt 10 Viewer maximal.“ – „Aber irgendwann werden 12
+  // draus.“ – „Irgendwann.“ – „Dann wird es aber wieder nur 8.“ – „Alles ist möglich.“ Das Ende stammt von der TwitchCon in
+  // Paris (08.07.2023, https://youtu.be/QhYdlDH7rKw?t=1023), von jemandem, bei dem gerade ein Raid ankam: „Ich hab gerade
+  // 150 Viewer gehabt, einfach aus dem Nichts.“ n: so viele kommen, hallo: der Streamer, chat: ein Zuschauer von hier
+  stamm: [
+    { n: 10, hallo: ['Hallo Mini Adam! Ich hab 10 Viewer, maximal. Und alle sind mitgekommen 😄', 'Mehr als 10 Viewer hab ich nie. Aber die sind alle hier 😄'],
+      chat: ['„Aber irgendwann werden 12 draus.“ 😄'] },
+    { n: 12, hallo: ['Da bin ich wieder! Irgendwann ist heute: Wir sind 12 🎉', 'Zwei mehr als vorhin! Wir sind jetzt 12 🎉'],
+      chat: ['„Dann wird es aber wieder nur 8.“ 😂'] },
+    { n: 8, hallo: ['Ich schon wieder. Diesmal sind es nur 8 😅', 'Vier sind unterwegs falsch abgebogen. Wir sind noch 8 😅'],
+      chat: ['„Alles ist möglich.“ Dranbleiben, {name}! 💪'] },
+    { n: 150, hallo: ['Wir sind 150! Einfach aus dem Nichts! 😱', '150 Viewer! Ich weiß auch nicht, wo die alle herkommen 😱'],
+      chat: ['Erst 10, dann 12, dann 8 und jetzt 150! Ich freu mich so für {name} ❤'] },
+  ],
   cheer: '{name} jubelt mit {betrag}! {zeichen}',
   mod: ['Bitte nett bleiben im Chat ❤', 'Willkommen an alle Neuen! 👋', 'Schön, dass ihr da seid!',
     'Wer neu ist: Navi-Gebote gibt es ab 10 €', 'Alle Links findet ihr im Panel unter dem Stream',

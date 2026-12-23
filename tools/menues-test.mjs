@@ -17,7 +17,8 @@ import { TIPS, ORDER } from '../src/ui/first-tips.js';
 import { hintRows } from '../src/ui/drive-hint.js';
 import { FEEDBACK } from '../src/ui/menus.js';
 import { thanksGroups } from '../src/ui/abspann.js';
-import { fmtBetrag, INCOME } from '../src/data.js';
+import { fmtBetrag, CREW, INCOME } from '../src/data.js';
+import { RAIDER } from '../src/game/grosse.js';
 import { LAFAMILA_TEXT } from '../src/data-lafamila.js';
 import { fmtNum } from '../src/util.js';
 import { fmtOdo } from '../src/map/navroute.js';
@@ -813,8 +814,11 @@ let credits;
     if (vip) add(want.vips, vip[1], 0);
   }
   for (const t of sim.log.toast) {
-    const raid = /^(?:👑|🚲) Raid von (.+): \+([\d.]+) Zuschauer$/u.exec(t.text);
-    if (raid) add(want.raids, raid[1], +raid[2].replace(/\./g, ''));
+    // (die großen mit ihrem Zeichen, die kleinen mit der Kamera, kleine.js)
+    const raid = /^(👑|🚲|🎥) Raid von (.+): \+([\d.]+) Zuschauer$/u.exec(t.text);
+    if (!raid) continue;
+    add(want.raids, raid[2], +raid[3].replace(/\./g, ''));
+    ok((raid[1] === CREW.klein.zeichen) === !RAIDER.some((w) => w.name === raid[2]), `Raid mit fremdem Zeichen: ${t.text}`);
   }
   const F = g.supporters();
   const groups = thanksGroups(F);
@@ -844,7 +848,8 @@ let credits;
     // höchste Summe zuerst
     ok(grp.names.every((x, i) => i === 0 || id === 'vips' || id === 'abos' || m.get(grp.names[i - 1].name).sum >= m.get(x.name).sum), `Danke an, ${id}: nicht nach Summe geordnet`);
   }
-  ok(byId.raids?.names.every((x) => x.name === 'König Knolli' || x.name === 'Scarbex'), 'Raids: nur König Knolli und Scarbex raiden');
+  const gross = byId.raids?.names.filter((x) => RAIDER.some((w) => w.name === x.name)).length;
+  ok(gross >= 1 && byId.raids.names.length - gross >= 3, `Raids: ${gross} große und ${byId.raids?.names.length - gross} kleine Streamer in 50 Minuten`);
   ok(!('top' in F), 'keine eigene Zeile „Größte Spende“ mehr (Besitzer, 25.11.)');
   const sum = (m) => [...m.values()].reduce((a, e) => a + e.sum, 0);
   ok(byId.spenden.sub.endsWith(fmtBetrag(Math.round(sum(want.spenden) * 100) / 100)), `Spenden: Summe ${byId.spenden.sub}`);

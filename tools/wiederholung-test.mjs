@@ -21,6 +21,8 @@
 //      die Lücke. Und der übrige Stream bleibt derselbe, der Chat zieht dafür nichts aus Math.random.
 //   8. Megafon (alle 15 Sekunden zu haben): zwölf Rufe, zwölf verschiedene Antworten. Und was im Stream immer wieder
 //      vorkommt, schöpft aus einem Vorrat der Datentabellen, nicht aus zwei, drei Sätzen im Code (22.12.2026).
+//   9. OMI nach Remplern und in zu schnellen Kurven, und das Pflaster am Ziel (R64-A9): keinen Satz, der jünger als
+//      ANSAGE.sperre ist, solange einer der drei älter ist; danach schweigt sie in der Kurve, zum Rempler kommt der älteste.
 //   node tools/wiederholung-test.mjs
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
@@ -29,7 +31,9 @@ import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
 import { CHAT, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
 import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
+import { DAMAGE_LINES, ZONES, damageLine } from '../src/game/damage.js';
 import { FACTS, untag } from '../src/game/game.js';
+import { ANSAGE } from '../src/game/studio.js';
 import { mulberry32 } from '../src/util.js';
 import { vielfahrer } from './lib/gluecksrad.mjs';
 import { alleTexte, dateien } from './lib/quelltexte.mjs';
@@ -462,6 +466,71 @@ const ok = (cond, msg) => {
   for (const [d, satz] of listen) ok(SELTEN.includes(satz), `${d}: Der Chat schöpft aus einer Liste im Code („${satz}“ …) – gehört als Vorrat nach src/data-chat.js`);
   for (const satz of SELTEN) ok(listen.some(([, t]) => t === satz), `Liste „${satz}“ gibt es im Code nicht mehr: Ausnahme streichen`);
   console.log(`Megafon: ${antworten.length} Rufe, ${new Set(antworten).size} verschiedene Antworten; ${listen.length} Listen im Code`);
+}
+
+// --- 9. OMI nach Remplern und in Kurven ---------------------------------------------------------------------------
+{
+  // welcher Satz aus DAMAGE_LINES das ist: fertiger Text → Vorlage mit {wo} und {teil}
+  const vorlage = new Map();
+  for (const [kind, list] of Object.entries(DAMAGE_LINES)) list.forEach((z, i) => ZONES.forEach((zone) => vorlage.set(damageLine(kind, zone, () => (i + 0.5) / list.length), z)));
+  /** Ein Stream mit Remplern und zu schnellen Kurven; ersatz: OMIs Satz anders gezogen (Gegenprobe). */
+  const stream = (seed, ersatz = null) => {
+    const S = makeStream({ seed, endless: true, driver: DRIVERS.zuegig, upgrades: { polster: 2 } });
+    const { game: g, p } = S;
+    const saetze = [];
+    const zieht = ersatz || g.schadenSatz.bind(g);
+    g.schadenSatz = (kind, zone, schweigen) => {
+      const satz = zieht(kind, zone, schweigen);
+      saetze.push({ kind, satz, t: g.t });
+      return satz;
+    };
+    // (die Kurve kommt wie im Spiel aus Player.update)
+    const update = p.update.bind(p);
+    let kurve = false;
+    p.update = (...a) => {
+      update(...a);
+      if (kurve) p.events.push({ type: 'understeer' });
+      kurve = false;
+    };
+    for (let k = 1; k <= 2400; k++) {
+      kurve = k % 26 === 0;
+      if (k % 40 === 0 && p.maxHits - p.hits > 1 && !g.tv && !g.charging) g.onCrash({ type: 'crash', car: { s: p.s, speed: p.speed, len: 4.6, w: 1.9, behavior: 'normal' }, lonOverlap: 3, latOverlap: 0.3, dx: k % 80 ? 1 : -1, ds: 0 });
+      S.step(1);
+    }
+    return { S, saetze };
+  };
+  const zuFrueh = ({ saetze }) => {
+    const wann = new Map();
+    const funde = [];
+    for (const { kind, satz, t } of saetze) {
+      const her = (z) => t - (wann.get(z) ?? -Infinity);
+      const frisch = DAMAGE_LINES[kind].filter((z) => her(z) >= ANSAGE.sperre);
+      if (satz === null) {
+        if (kind !== 'understeer' || frisch.length) funde.push(`${Math.round(t)} s: kein Satz zu „${kind}“`);
+        continue;
+      }
+      const z = vorlage.get(satz);
+      const alt = Math.max(...DAMAGE_LINES[kind].map(her));
+      if (!z || (her(z) < ANSAGE.sperre && (frisch.length || kind === 'understeer' || her(z) < alt))) funde.push(`${Math.round(t)} s: „${satz}“ nach ${Math.round(her(z))} s`);
+      wann.set(z, t);
+    }
+    return funde;
+  };
+  const zahl = {};
+  for (const seed of [1, 2, 3, 4]) {
+    const lauf = stream(seed);
+    const funde = zuFrueh(lauf);
+    ok(!funde.length, `OMI, Keim ${seed}: ${funde.length} Sätze zu früh wieder oder ausgelassen (${funde.slice(0, 3).join(' · ')})`);
+    for (const { kind, satz } of lauf.saetze) zahl[kind] = (zahl[kind] || 0) + (satz ? 1 : 0);
+    // (niemand geht daran vorbei: Jeder dieser Sätze in Stimme und Einblendungen kam aus Game.schadenSatz)
+    const gezogen = new Set(lauf.saetze.map((x) => x.satz));
+    const fremd = [...lauf.S.log.say.map((x) => x.text), ...lauf.S.log.toast.map((x) => x.text.replace('🩹 ', ''))].filter((x) => vorlage.has(x) && !gezogen.has(x));
+    ok(!fremd.length, `OMI, Keim ${seed}: ${fremd.length} Sätze ohne Gedächtnis (${fremd.slice(0, 2).join(' · ')})`);
+  }
+  ok(['first', 'more', 'last', 'repair', 'understeer'].every((k) => zahl[k] >= 3), `OMI: zu wenige Sätze, prüft der Abschnitt noch? (${JSON.stringify(zahl)})`);
+  // Gegenprobe: blind gezogen wie vorher fällt es auf
+  ok(zuFrueh(stream(1, (kind, zone) => damageLine(kind, zone))).length > 5, 'OMI: Die Gegenprobe mit blind gezogenen Sätzen fällt nicht auf');
+  console.log(`OMI nach Remplern und in Kurven: ${JSON.stringify(zahl)}`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

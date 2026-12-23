@@ -44,6 +44,13 @@ export function fehlendeEmojis(zeichen, leinwand = document.createElement('canva
   return bunt[0] ? zeichen.filter((z, i) => !bunt[i + 1]) : [];
 }
 
+let nachziehen = () => {};
+/**
+ * Setzt den Ersatz in allem ein, was seit eben geschrieben wurde. Wer einen neuen Text sofort misst, ruft das vorher: Ein
+ * Kästchen ist schmaler als sein Ersatz, und die Zeile bricht danach vielleicht um (ui.js trimChat).
+ */
+export const emojisJetzt = () => nachziehen();
+
 /**
  * Setzt unter wurzel überall den Ersatz ein, auch in Texten, die erst später kommen. Ein Beobachter statt eines Aufrufs an
  * jeder Stelle, die Text ins Bild setzt: So gilt es für alle Menüs und jede neue Zeile, und er läuft nur, wo etwas fehlt.
@@ -58,11 +65,14 @@ export function emojisErsetzen(wurzel = document.body, fehlt = fehlendeEmojis(Ob
       if (text !== knoten.data) knoten.data = text;
     } else knoten.childNodes.forEach(richten);
   };
-  richten(wurzel);
-  new MutationObserver((liste) => {
+  const alle = (liste) => {
     for (const m of liste) {
       if (m.type === 'characterData') richten(m.target);
       else m.addedNodes.forEach(richten);
     }
-  }).observe(wurzel, { subtree: true, childList: true, characterData: true });
+  };
+  richten(wurzel);
+  const beobachter = new MutationObserver(alle);
+  beobachter.observe(wurzel, { subtree: true, childList: true, characterData: true });
+  nachziehen = () => alle(beobachter.takeRecords());
 }

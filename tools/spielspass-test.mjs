@@ -188,9 +188,10 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     let lag = 0;
     let watched = 0;
     // (mit Hupe zwanzig Minuten und weiter, bis drei Wetten kamen und eine gewonnen ist: Von vierzig Streams hatten vier
-    // genau drei und einer nur eine gewonnene. Rüttel-Probe, 22.12.2026)
+    // genau drei und einer nur eine gewonnene. Rüttel-Probe, 22.12.2026. Und nicht mitten in einem Angebot aufhören: In
+    // seinen ersten drei Sekunden hat noch niemand gehupt, dann fehlt in jedem achtzigsten Lauf eine Annahme. 23.12.2026)
     const st = g.wetten.stats;
-    const zuWenig = () => honk && (st.offered < 3 || st.won < 1);
+    const zuWenig = () => honk && (st.offered < 3 || st.won < 1 || !!g.wetten.offer);
     for (let t = 0; (t < 1200 || (t < 2400 && zuWenig())) && !g.over; t += 0.5) {
       S.step(0.5);
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();

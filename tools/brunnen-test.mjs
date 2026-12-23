@@ -337,7 +337,7 @@ function episode(seed, during = null) {
     // Attrappe begann OMIs Satz ohne den Gong – die Prüfung „OMI bei TV.nomi + 0,35 s“ fiel durch)
     speech: loose({
       say: (text, voice, o) => {
-        log.push({ k: 'say', voice, text, t: at(), g: game.t });
+        log.push({ k: 'say', voice, text, t: at(), g: game.t, tv: !!game.tv });
         const gong = o && o.gong;
         const los = () => o && o.onStart && o.onStart(2.5);
         if (gong && gong.sec > 0 && gong.warte) {
@@ -352,7 +352,7 @@ function episode(seed, during = null) {
     }),
     ui: loose({
       brunnenTV: (n, name) => log.push({ k: 'card', n, name, t: at() }),
-      megafon: (text, dur, buyer, label) => log.push({ k: 'sub', text, label, t: at() }),
+      megafon: (text, dur, buyer, label) => log.push({ k: 'sub', text, label, t: at(), tv: !!game.tv }),
       chat: (m) => log.push({ k: 'chat', text: m.text, t: at(), g: game.t }),
       nomi: (text) => log.push({ k: 'nomi', text, t: at(), tv: !!game.tv }),
     }),
@@ -380,7 +380,9 @@ function episode(seed, during = null) {
   let endT = -1;
   let releaseT = -1;
   let bidT = -1;
-  for (let i = 0; i < 40 * 30; i++) {
+  // (bis zum Ende des Fensters, in dem nach der Folge jemand bietet: Bis zum 23.12.2026 waren es 40 s, und in jedem
+  // zweihundertsten Lauf kam das Gebot erst danach. Rüttel-Probe, Verschiebung 156)
+  for (let i = 0; i < (TV.end + AUKTION.window + 3) * 30; i++) {
     if (during && game.tv && game.brunnenT() >= during.t && !during.done) {
       during.done = true;
       during.fn(game);
@@ -406,8 +408,10 @@ for (const [name, skipAt] of [['none', null]]) {
   runs[name] = r;
   const card = r.log.filter((e) => e.k === 'card');
   const S = SCHOENER_BRUNNEN;
-  const subs = r.log.filter((e) => e.k === 'sub' && e.text !== S.text);
-  const adam = r.log.filter((e) => e.k === 'say' && e.voice === 'adam');
+  // (nur während der Folge: Danach steht ihre Uhr auf 0, und was Mini Adam dann sagt, etwa „Five Jobs!“, sähe aus wie
+  // ein dritter Satz zur Eröffnung)
+  const subs = r.log.filter((e) => e.k === 'sub' && e.tv && e.text !== S.text);
+  const adam = r.log.filter((e) => e.k === 'say' && e.tv && e.voice === 'adam');
   const call = r.log.filter((e) => e.k === 'say' && e.voice === 'brunnen');
   const callSub = r.log.filter((e) => e.k === 'sub' && e.text === S.text);
   const echo = r.log.filter((e) => e.k === 'chat' && e.text === S.chat[0]);

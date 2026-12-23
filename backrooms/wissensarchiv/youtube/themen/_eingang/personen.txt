@@ -267,7 +267,7 @@ M3eXZ3FXdUs|2017-11-16|6:19|Person|Camille, den Adam am Vortag beim Teststream g
 iuLY_5R3ZRc|2017-11-23|0:04|Person|NussStulle (Zuschauer/Chatter, "Phantom der monatelangen Chat") zeigt Bochum; Start am Bochumer Rathaus.
 iuLY_5R3ZRc|2017-11-23|4:01|Person|Zuschauerin Cassandra kommt hinzu und bringt ein Geschenk ihrer siebenjährigen Tochter (eine Zeichnung von Adam: „ich besser dargestellt als ich wirklich aussehe“). (Name passt zur Stimme "Fräulein Kassandra" – nur als Hinweis.)
 iuLY_5R3ZRc|2017-11-23|5:42|Person|"Der Sprecher der Highlights" (Johannes Lehmann) kommt persönlich vorbei – „was für ein sympathischer Kerl“; Adam: „ich stehe jetzt hier und bin gleichzeitig hinter der Kamera“.
-p99TA1oYoVY|2017-11-27|2:06|Person|Im Chat/Sprachstudio moderiert heute jemand (Name im Transkript unverständlich); wer hinter der Kamera steht, wird geheim gehalten ("man weiß es nicht", nur vereinzelte Hinweise).
+p99TA1oYoVY|2017-11-27|2:06|Person|Adam stellt das Team vor und besetzt jeden Posten selbst: im Chat Adam, im Sprachstudio Adam, „Und moderieren tut das ganze Adam.“ Nur wer hinter der Kamera steht, wird geheim gehalten ("man weiß es nicht", nur vereinzelte Hinweise).
 p99TA1oYoVY|2017-11-27|16:23|Person|Passant/Tourist Patrick aus Berlin (lebt seit ca. 10 Jahren auf der Nordseeinsel Föhr, Gastronomie, Saison Februar–November) mit polnischer Freundin Alexandra (aus der Nähe von Breslau); sprachen Adam an, weil er Deutsch sprach und laut "Süd" sagte. Privatpersonen: nur als Fakt.
 WfpILV84dy0|2017-11-30|2:31|Person|Alex vom YouTube-Kanal "Team Buzz" (Team, spezialisiert auf Lost Places) als Guide; fand auf einem Lost Place eine Kassette "Instrumentalmusik".
 WfpILV84dy0|2017-11-30|12:34|Person|Zuschauer Patrick und Bruder David kommen dazu und fahren Adam später in die Stadt.
@@ -305,10 +305,10 @@ Z-eX-SwT8Is|2018-01-18/20|7:17|Person|Cynthia und Niklas begleiten den Hauptstre
 Qz9DnFgWqE4|2018-01-20||Person|Titel/0:59 – Cynthia ("sind ja" im Transkript): Begleiterin, die die Kamera übernimmt, "große Beschützerin", wohnt dort; Chat lobt "Kamerafrau macht einen sehr guten Job".
 Qz9DnFgWqE4|2018-01-20|1:39|Person|Chat fragt nach "erster Kamerafrau"; Adam: nein, Julia war schon z. B. in Hennigsdorf Kamerafrau.
 Qz9DnFgWqE4|2018-01-20|6:54|Person|"Kameramann der Herzen" im Chat erwähnt, der in Süddeutschland ehrenamtlich die Kamera macht.
-UpscqyLN138|2018-01-20|1:44|Person|Die Begleiterin vom Mittag (im Transkript "Sünche/Zünch/Sja", wohl Guide "Cynthia" aus Bonusstream 1) lässt grüßen, hat den Livechat „in ihr Herz geschossen“; lieh ihm Sonnencreme (LSF 50); fliegt bald auf die Philippinen.
+UpscqyLN138|2018-01-20|1:44|Person|Cynthia, die Begleiterin vom Mittag (Bonusstream 1), lässt grüßen und hat den Livechat „in ihr Herz geschlossen“; lieh ihm Sonnencreme (LSF 50); fliegt bald auf die Philippinen.
 UpscqyLN138|2018-01-20|3:22|Person|„Ehrenmann Malte heute wieder im Chat“; Malte ist Jurist – Wortspiel: Chat fragt nach dem Lieblings"gericht", „unser Jurist Malte kriegt sein Gericht heute“ (2:08:39).
 UpscqyLN138|2018-01-20|2:24:07|Person|CF hat eine eigene Sendung (kürzer, "kompakteres, schöneres Programm") – Adam streamt parallel, CF hat nichts dagegen.
-UpscqyLN138|2018-01-20|2:50:05|Person|Rollen von Adam: "MC Adam" (Rapper, braucht eigentlich seine Kappe; Adam nennt ihn selbst frauenfeindlich und rassistisch, Reim [kein Gag]), "Bienchen Adam" (Stimme, 2:52:01), ein Kanal-Charakter mit „1000 Abonnenten“, Frage „Wo ist eigentlich Maximilian?“ (2:53:13) – „jetzt kommt eine Rolle hinter der anderen“.
+UpscqyLN138|2018-01-20|2:50:05|Person|Rollen von Adam: "MC Adam" (Rapper, braucht eigentlich seine Kappe; Adam nennt ihn selbst frauenfeindlich und rassistisch, Reim [kein Gag]), "Bienchen Adam" (2:52:01, mit eigenem Kanal und „tausend Abonnenten“), Frage „Wo ist eigentlich Maximilian?“ (2:53:13) – „jetzt kommt eine Rolle hinter der anderen“.
 UpscqyLN138|2018-01-20|3:09:34|Person|Zuschauer seit dem Sinsheim-Stream dabei; Alco bald ein Jahr dabei; Anne vor einem Jahr in Berlin dazugekommen (3:12:00); "Cony" ist in Hamburg (3:13:12); Thomas, Party Bibi, Bimbam, Genie, Lucky, Fredy Flunder, Alfred, David, Jeff, Reiner, Rudi als Chatter.
 UpscqyLN138|2018-01-20|3:28:01|Person|Parallel streamen andere Streamer (Lars, eine interaktive Sendung): „Lars' Stream ist wesentlich spannender als ich hier“.
 KgxbC_v_Z24|2018-01-20|0:45|Person|Begleiterin, die in Kapstadt wohnt (laut Beschreibung Cynthia) – "meine bezaubernde …"; 1:08 Niklas, Deutscher, schon länger in Kapstadt.
@@ -372,7 +372,7 @@ AO8nO76RtXI|2018-05-03|16:10|Person|Zuschauer „Couch-Client“ fragt: „darf 
 VeQXhWuy-so|2018-05-10|0:00|Person|"Meister Proper": Zuschauer-/Spender-Spitzname, "einer der Gründe, warum SkylineTV LIVE läuft", unterstützt die Kosten massiv; 100 € für den Neujahrsempfang u. Ä. (Name ist eine echte Marke – im Spiel nur parodiert verwenden).
 fiau61aDQOI|2018-05-10||Person|Beschreibung/2:51 – "Gugu": Zuschauer und Einwohner von Gifhorn, Begleiter beim "Hubschrauberflug".
 RfkZOFol_3Q|2018-05-10|0:26|Person|Meister Proper: Zuschauer, der immer fleißig spendet, als Guide vorbeikommen möchte, aber nie kommt; Einspieler "Was bisher geschah".
-RfkZOFol_3Q|2018-05-10|4:21|Person|Zuschauer "Gugu/Gogo" begleitet Adam weiter.
+RfkZOFol_3Q|2018-05-10|4:21|Person|Zuschauer Gugu begleitet Adam weiter.
 RfkZOFol_3Q|2018-05-10|12:46|Person|Pressesprecher der Polizeiinspektion Gifhorn führt Adam herum (Einsatzleitstelle, Sachbearbeitung, Erkennungsdienst mit Fotos/Fingerabdrücken, Gewahrsamszelle).
 hwIbo9D8WAI|2018-05-10|1:03|Person|Chat-Moderation mit "Bannhammer": Malte, Eisdragon und CF, alle ehrenamtlich; Kameramann Christoph ("Christos/Chris aus Hamburg").
 hwIbo9D8WAI|2018-05-10|29:53|Person|Zuschauer aus Hamburg (Pflichtpraktikum, Familie in Gifhorn) trifft Adam, kennt den Stream seit einigen Monaten; Adam: „Und wie hast du den Stream gefunden?“ (Standardfrage).
@@ -398,12 +398,12 @@ i18ttNga9wE|2018-05-24|3:56:04|Person|Dank am Ende: CF („Sprachschule“), Kam
 SrPchdojOIc|2018-05-31|0:05|Person|Guide Patrick aus Koblenz („Best Friends for Life“, kennt man aus dem Lahnstein-Stream mit seinem Bruder).
 SrPchdojOIc|2018-05-31|6:34|Person|Weitere Anekdote über die frühere Lehrerin „Frau L.“: das widerwillige „Sehr gut“ [kein Gag: Privatperson].
 SrPchdojOIc|2018-05-31|16:41|Person|Adam fragt einen Pizzaboten auf Englisch, ob er ihm die Pizza auch einfach auf die Straße liefern würde, weil er gerade streamt, oder vor ein Haus, das ihm gar nicht gehört. Der Bote braucht nur eins: „eine richtige Adresse“. Bestellt wird nichts.
-GRBA3CXbrhk|2018-05-31|1:07|Person|Mods im Chat: Malte, (Eis-)Dragon, CF; Website-Hosting durch „Kuju“ (o. ä.).
-GRBA3CXbrhk|2018-05-31|2:22|Person|Guide Patrick („Best Friends for Life“), war mit seinem Bruder schon im Lahnstein-Stream (Lost Place Thermalbad, man dachte, sie seien die Polizei); Bruder heute krank. „Konsequente Guide-Regelung“: Brüder wechseln sich sonst nach zwei Stunden ab.
+GRBA3CXbrhk|2018-05-31|1:07|Person|Mods im Chat: Malte, Eisdragon, CF; Website-Hosting durch QSO4U.
+GRBA3CXbrhk|2018-05-31|2:22|Person|Guide Patrick („Best Friends for Life“), war mit seinem Bruder schon im Lahnstein-Stream (Lost Place Thermalbad, sie hatten sich dort mit „Polizei“ angekündigt und wurden prompt dafür gehalten: „wir haben euch ein bisschen verarscht“); Bruder heute krank. Es gilt eine „konsequente Ein-Guide-Regelung“: Die Brüder hätten sich nach zwei Stunden abgewechselt, jetzt übernimmt Patrick alle vier.
 GRBA3CXbrhk|2018-05-31|20:48|Person|Meister Proper (Zuschauer/Spender) hat sich angekündigt, „diesmal wirklich“; Verdacht, er sei der Mann an der Bar in Gifhorn gewesen (2:16:00).
 GRBA3CXbrhk|2018-05-31|22:09|Person|„Ruddy“ hat den Stream gehostet (Twitch-Host).
 GRBA3CXbrhk|2018-05-31|1:31:03|Person|Ausführliche Frau-L.-Anekdote (Lehrerin, „Sehr gut“-Strichliste nach Rüge der Rektorin) [kein Gag: Privatperson].
-GRBA3CXbrhk|2018-05-31|2:09:56|Person|„Unser Guide aus Bocholt“ spendet ebenfalls.
+GRBA3CXbrhk|2018-05-31|2:09:56|Person|Huki spendet 8,81 € für Malta. Adam hält ihn kurz für „unser Guide aus Bocholt“, offenbar war das aber jemand anderes.
 GRBA3CXbrhk|2018-05-31|3:15:03|Person|Pizzabote (Englisch), Adam fragt, ob er auch ohne Adresse liefert; früher bestellte Adam Pizza an „lustige Orte, Parkreihe 2“.
 GRBA3CXbrhk|2018-05-31|3:53:12|Person|Dank: CF (Chat-Zusammenfassung), Moderatoren Malte u. a., Chat-Aufzeichnung, Hosting, Jana fürs Schneiden, Johannes fürs Sprechen, Julia für das Rendern der Intro-Buchstaben.
 Kw387jcei5E|2018-06-07|0:30|Person|Guide MrMonsterJam (Zuschauer, im Video „Mister Monster Jam“) erwartet Adam an der Anlegestelle, begleitet den ganzen Stream.
@@ -522,7 +522,7 @@ pyNlLqulXNk|2022-01-02|6:50|Person|Erwähnung „Claus Kleber“ (vermutlich Ver
 pdYIRI0_Klg|2022-01-18 (Upload)|0:24|Person|„diesmal gegen wald“ – wahrscheinlich Hörfehler für „Walte“ (= Malte), Folge fünf, Donnerstag ab 18 Uhr live.
 -tzWnhMyZVI|2022-01-20||Person|Beschreibung – Gegner: Malte (Wiki-Seite „20.01.2022 Besieg Adam – Gegner: Malte“ auf skylinetv.live/wiki) – bestätigt: „Walte“ = Malte, vgl. Trailer pdYIRI0_Klg („diesmal gegen wald[e]“).
 80jJ5wVKZ_c|2022-03-17|9:12|Person|Entschuldigung an „Partner Sky“, „der fast so viele follower hat wie ich“ (Anspielung). Beschreibung: Knossi wurde auf einen fremden Fernseher „gehackt“ (Streamer-Kollege, nur Parodiename).
-tuHA0o8rMTY|2022-04-12||Person|Beschreibung – Knossi besucht den Stream (Streamer-Kollege, nur Parodiename); Schnitt: shocki5.
+tuHA0o8rMTY|2022-04-12||Person|Beschreibung – Knossi besucht den Stream, offenbar nicht vor Ort, sondern als Stimme in Adams Ohr: „Den habe ich gerade im Ohr.“ (16:46) (Streamer-Kollege, nur Parodiename); Schnitt: shocki5.
 O5l2BqdxN4k|2022-04-13|0:19|Person|Cynthia, Zürcherin, kennt das Format „schon vor vier jahren“; mit Knossi o. ä. sei es „wie auf dem schulhof, man triezt sich gegenseitig hoch“ – mit Cynthia „einen kleinen tick ruhiger“.
 3-VHUGBulVs|2022-04-15|6:57|Person|Der Chat fragt, ob die Schweizer Jugendlichen Knossi verstehen. Adam stellt ihn vor: „Das ist so ein deutscher Schreihals, nennt man das bei uns. Der brüllt immer rum.“ Kollege von MontanaBlack, blonde Haare, Krone, und: „In der Schweiz sagt man Knossli.“ Einer hat Adam sogar schon zusammen mit Knossi gesehen.
 Bo4WxVjRkkI|2022-04-21|0:09|Person|Pilot „Louis“, Skilehrer, er schätzt „Zwischen 7000 und 9000 Flüge“ (1:17), gezählt hat er die ersten Jahre nicht.
@@ -542,8 +542,8 @@ _kStNUwezjY|2022-08-06|15:11|Person|Singer-Songwriterin (Spotify) – Privatpers
 _kStNUwezjY|2022-08-06|21:05|Person|Dank an Kameramann Domse, an Ice Dragon (offenbar; Whisper „IC“) für Sprachstudio und Technik in der Regie, an „anonym“ für die Weiterentwicklung und an die Mods.
 RGOHCQ-RCEI|2022-08-06|0:03|Person|Rike (Model, Erotik-Creatorin) und Lars (Partner/Begleiter) – Gäste; nur als Fakt. [kein Gag: Privatleben/Sexualität]
 RGOHCQ-RCEI|2022-08-06|16:22|Person|Passanten Chris und Noah („Schnur“). [Privatpersonen]
-yx7f3nEqOGQ|2022-08-25/26|5:02|Person|Mods: Chat sei „besser geworden in letzter zeit, nicht mehr so viele timeouts“; Mod „Ronny“ (Hörfehler möglich). [Bemerkung zu Behinderung: kein Gag]
-yx7f3nEqOGQ|2022-08-25/26|6:26|Person|Grüße an „Janka“ und „Bianca“ (Zuschauerinnen).
+yx7f3nEqOGQ|2022-08-25/26|5:02|Person|Zwei Moderatoren aus dem Chat von Ronny (offenbar Ronny Berger), einer streamt „auch immer mal wieder mit Ronny“. Der Chat sei „besser geworden in letzter Zeit“, man müsse nicht mehr so viele Leute sperren. (Whisper) [Bemerkung zu Behinderung: kein Gag]
+yx7f3nEqOGQ|2022-08-25/26|6:26|Person|Ein Fan filmt Adam für Bianca: „Bianca, liebe Grüße zu dir. Ich habe ihn gefunden.“ (Whisper)
 Sj7YzOXpNjc|2022-09-10||Person|Beschreibung – Reved (Streamerin, im Transkript „Rewe TV“; nur Parodiename); Titel: Madeira als „Insel von Unge“ (YouTuber, Anspielung).
 Sj7YzOXpNjc|2022-09-10|26:49|Person|Aus Gronkhs eigenem Stream (offenbar ein Ausschnitt): „Schaust du manchmal Skyline zu?“ – „Äh, ja, gestern erst ein bisschen. Das ist immer lustig. Skyline TV, IRL-Streams, sehr nice.“
 WXz9liC7OtA|2022-09-17|1:52|Person|Knossi (Name im Transkript „Jens“) ist kurz dabei; derbe Gespräche über eine Bühnenshow. [kein Gag: Sexualität/Privatleben Dritter]
@@ -748,7 +748,7 @@ CEKhS2Jxkeg|2024-01-21|24:06|Person|Deutscher Schüler auf Sprachreise/Internat 
 55LaX28PTu4|2024-01-25|21:12|Person|Begrüßt Figur/Animatronic im Laden als „Wilhelm“: „der spricht ja nur amerikanisch“.
 3xxKHPAClqY|2024-01-26|18:14|Person|Plüsch-Axolotl heißt jetzt „Axel“ („Axel ist echt ein unattraktiver Vorname“).
 3xxKHPAClqY|2024-01-26|25:18|Person|Trifft österreichischen Austauschschüler in Florida (grüß Österreich).
-0yXq7OvClrE|2024-01-27|8:49|Person|Grüße an Matthias und Robert.
+0yXq7OvClrE|2024-01-27|8:49|Person|Die Fischbecken bei der Bootsfahrt sind Adam unangenehm. Er richtet offenbar vorsorglich ein paar Worte an einen Robert: „ich selbst unterstütze das nicht, ich gehe extra nicht“ ins Sea Life, „bis bald, tschüss“. Danach: „das ist ja echt eng gewesen gerade, ne Anzeige gegen Disney“.
 dguJfcO6Ix0|2024-01-28|6:36|Person|Trifft eine Darstellerin, offenbar Marilyn Monroe: „Are you time traveling or is it me?“; „dezenter Körperkontakt mit einer Frau des letzten Jahrhunderts“.
 dguJfcO6Ix0|2024-01-28|22:55|Person|Deutsche Zuschauer erkennen Adam, waren gestern auch bei Disney – „schaust aus wie Sky“; erkannt an der Cap.
 7Gos6aPOktI|2024-02-04|0:08|Person|Tim „Wawambo“ (offenbar als Obelix verkleidet), bekannt aus Lego-Weihnachtsstream Nr. 1 und Nr. 2.
@@ -765,7 +765,7 @@ dguJfcO6Ix0|2024-01-28|22:55|Person|Deutsche Zuschauer erkennen Adam, waren gest
 7Gos6aPOktI|2024-02-04|26:46|Person|Streamerin, Vollzeit Game-Designerin, 30–40 h Stream/Woche; Adam raidete sie vor 1,5 Jahren (damals 3 Zuschauer, jetzt 35–40); Name „Shiba“.
 7Gos6aPOktI|2024-02-04|29:41|Person|Streamerin „wfro“ (nennt sich so, „weil ich immer so froh bin“), knackt 6000 Follower; Adam empfiehlt ihr einen Follow.
 7Gos6aPOktI|2024-02-04|30:57|Person|Mann im karierten Oberteil verschenkt Onigiri (Reisecken), die er auf der Messe für 70 € komplett aufgekauft und so vor dem Wegwerfen gerettet hat; Adam gibt ihm dafür einen Sticker von WeFro.
-CpfthgEw4zY|2024-02-08|20:44|Person|Social-Media-Mitarbeiterin hat Adam letztes Jahr auf einer Messe getroffen, bastelte Collage/„Altar“ für ihn; Adam hat das damalige Geschenk zu Hause aufgehängt.
+CpfthgEw4zY|2024-02-08|20:44|Person|Social-Media-Mitarbeiterin hat Adam letztes Jahr auf der Gaming-Messe Caggtus getroffen, bastelte Collage/„Altar“ für ihn; offenbar hat sie das Selfie von damals zu Hause aufgehängt, Adam erinnert sich nicht mehr daran.
 SCftwqZKT1U|2024-02-12||Person|0:58 / 28:52 – „Der Vermittler“ – wiederkehrender Mann, der Adam Leute vermittelt.
 SCftwqZKT1U|2024-02-12|7:43|Person|Kindertanzgruppe: 17 Tänzerinnen zwischen 6 und 12 Jahren, je zwei Beutel Süßigkeiten.
 SCftwqZKT1U|2024-02-12|8:06|Person|Bauma = Kameramann („mein Kamerapersonal“), drängelt sich durch; später „ein weiterer Fall von: wir haben den Kameramann verloren“ (22:44).
@@ -778,7 +778,7 @@ Ww0mdnYFp9E|2024-03-01|0:24|Person|Naked Cowboy (Times Square): „Wir sehen uns
 9PUvPoFZeWc|2024-03-02|10:30|Person|Deutsche Touristinnen („Frischfleisch“), eine besucht Opa in NY.
 9PUvPoFZeWc|2024-03-02|13:27|Person|Gruß an Jens; Einblendung „Monte ist auf dem Times Square“ (13:34).
 d4tPwPF9q9k|2024-03-05|22:37|Person|Studenten aus Indien (University of Houston), reden über Mario-Spielen in der Kindheit.
-VOi3ijYlXhE|2024-03-07|17:02|Person|Luxemburger Schwestern betreiben eine Heavy-Metal-Bar in Texas („Zum Teufel mit den Durstigen“); „Das kann man jetzt gar nicht mehr toppen“ (19:49).
+VOi3ijYlXhE|2024-03-07|17:02|Person|Luxemburger Schwestern betreiben eine Heavy-Metal-Bar in Texas, dort hängt ein deutscher Zeitungsausschnitt („Zum Teufel mit den Durstigen“); „Das kann man jetzt gar nicht mehr toppen“ (19:49).
 VOi3ijYlXhE|2024-03-07|21:15|Person|Älterer Texas-Deutsch-Sprecher erklärt: Gürteltier heißt auf Texas-Deutsch „Panzerschwein“.
 oCXGwkaOkxw|2024-03-08|7:00|Person|Deutscher Auswanderer aus Kaiserslautern (35 Jahre in den USA, Ex-Marine in Flensburg) erzählt lange über Angelschein, Versicherungen, Urlaub – Adam: „dann fahre ich jetzt Walmart und hol mir einen Angelschein“ (10:42).
 oCXGwkaOkxw|2024-03-08|16:32|Person|Cowboy rät: Hutwahl ist „personal choice“, trägt privat anderen Hut.
@@ -872,7 +872,7 @@ gnnqAqx1kZc|2024-08-22|11:52|Person|Vorschlag, offenbar aus dem Chat: „Gib die
 SVFe344yKxM|2024-08-22/25|7:04|Person|„Rocket Beans“-Team mobil unterwegs: „wir gehen aus Versehen aufeinander zu“ – Adam läuft „versehentlich“ ins Bild, wird ignoriert
 SVFe344yKxM|2024-08-22/25|9:34|Person|„Hugo, der alte Bühnenanimateur“; Süßigkeiten gegen Liegestütze
 SVFe344yKxM|2024-08-22/25|14:38|Person|Streamer-Kollege („wir reifen“, graue Stoppeln) war mit „Joey Kelly“ in Kanada; „Adam, du gehörst zum ganz alten Eisen … du bist der Älteste“ (15:18)
-SVFe344yKxM|2024-08-22/25|18:30|Person|Fan „der mit dem Basketballkorb“ (von der TwitchCon), schenkte Trinkflasche
+SVFe344yKxM|2024-08-22/25|18:30|Person|Fan „der mit dem Basketballkorb“ (von der TwitchCon) bedankt sich für die Trinkflasche, die Adam ihm dort geschenkt hat
 SVFe344yKxM|2024-08-22/25|19:00|Person|Basti (Radfahrer, 5 Wochen Europa ab Paris, 450 km in 24 Std.) wiedergetroffen
 SVFe344yKxM|2024-08-22/25|21:32|Person|„Levin“ („ein sehr interessanter Mensch“), Creator aaronartig („mit doppel a“) sammelt auf einem Gamescom-Shirt Unterschriften für einen guten Zweck
 SVFe344yKxM|2024-08-22/25|22:51|Person|Team: Flo und Yakuno an der Kamera, Bauma assistiert, Dean geht mit, CF in der Regie, „bis morgen um 11 Uhr“
@@ -961,12 +961,12 @@ CZHAf2A3mTk|2025-02-10 (Upload)||Person|Monte-Rust-Server.
 iELgQN57kLc|2025-02-15|6:21|Person|Junger Fan mit Vater (Truck-Modellbau, Leipziger Modellbaumesse).
 iELgQN57kLc|2025-02-15|7:34|Person|Angetrunkene Fans („drei bis fünf Bier reingedrängt“) – Adam: „sich nebenbei abzuschießen ist natürlich noch mal besonderer Spaß“.
 iELgQN57kLc|2025-02-15|21:17|Person|Aussteller (Lichtdioramen E.T., Batman), den Adam vor zwei Jahren auf der Maker Faire Hannover getroffen hat.
-NvhLmC7ekZk|2025-02-16|0:39|Person|Ramon, „krasser Fan“, will mit ins Video.
+NvhLmC7ekZk|2025-02-16|0:39|Person|Ramon vom Halva-Stand kennt Adam und ist laut Kollege „ein krasser Fan“.
 NvhLmC7ekZk|2025-02-16|4:49|Person|TikTok-Live-Verkäufer „Lappenprinz“ mit „Männertüchern“ (Fenster/Autoscheiben); Adam: „wenn 25 Leute bei dir zuschauen und einer hat mich erkannt, ist das eine gute Quote“; Hater im Chat – „ich bann dich doch, Alter“.
-NvhLmC7ekZk|2025-02-16|10:09|Person|„Technosänger Klaus“ am Stand der „Techno GmbH“ – „das verwirrendste Standgespräch des Tages“.
-NvhLmC7ekZk|2025-02-16|14:02|Person|Mini Adam soll neue Freunde (Sammelfiguren aus Peru, 150 €) kennenlernen – „ich will schon die ganze Zeit raus“.
+NvhLmC7ekZk|2025-02-16|10:09|Person|Am Stand der „Techno GmbH“, einer Gerätefabrik, sucht Adam Fans von Techno-Partys. Dort war in dieser Woche wirklich ein Sänger zu Gast. Adam: „Zufällig einen Techno-Sänger?“ Es war offenbar Klaus von Klaus & Klaus. Adams Fazit: „Das war das verwirrendste Standgespräch des Tages bisher, aber wir haben noch Potenzial, dass das getoppt wird.“
+NvhLmC7ekZk|2025-02-16|14:02|Person|Mini Adam (offenbar von Adam gesprochen) meldet sich: „Ich will schon die ganze Zeit raus.“ Adam zeigt ihm Sammelfiguren aus Peru: „Guck doch mal, hier sind neue Freunde. Und was sagst du?“ – „Ernsthaft?“ – „Ja, die kosten nur 1,50. Deswegen.“ – „Deswegen stellst du sie mir vor.“
 NvhLmC7ekZk|2025-02-16|22:49|Person|Hund „Amy“ leckt Adam; Besitzerin hat am selben Tag Adams Süßigkeitenmesse-Video geschaut – Adam: „Ich war überzuckert“.
-NvhLmC7ekZk|2025-02-16|23:19|Person|MDR-Moderator am NWM-Stand (Fenster) als „Profimoderator“; Adam will seinen Vermieter mit neuen Fenstern überraschen („einfach machen und dem Vermieter danach Bescheid geben“).
+NvhLmC7ekZk|2025-02-16|23:19|Person|MDR-Moderator am NWM-Stand (Fenster) als „Profimoderator“; Adam: „Ich würde gerne meinen Vermieter überraschen, dass ich da ein paar Fenster einbaue.“ Der Rat vom Stand: „Einfach machen. Das ist immer das Beste.“
 5WrMvEulhHk|2025-03-01|2:42|Person|American-Football-Verein (Cheerleader-Würfe, Tackle-/Flagfootball ab 6, U13) wirbt um Nachwuchs; Adam: „ich habe die Gefahr runtergespielt“.
 5WrMvEulhHk|2025-03-01|10:55|Person|„Bundes-Äppelwoi-Königspaar“ Sabine und Joachim werfen Äpfel; Apfel für den Kameramann als „tägliche Vergütung“.
 5WrMvEulhHk|2025-03-01|19:01|Person|Hexe, die ~100 Talismane verteilt hat: „ich bin eine nette Hexe“, „Hex Hex“.
@@ -1085,11 +1085,11 @@ iEuybtca6M8|2025-08-02|25:10|Person|Mann feiert seinen „achten Junggesellenabs
 iEuybtca6M8|2025-08-02|26:03|Person|DJ-Streamer „Captain_Schlumpf_TV“.
 iEuybtca6M8|2025-08-02|33:07|Person|Metalcore-Schlagzeuger, Modellbau-Account; Bauern-Jungs (Silo abdecken, 150 Milchkühe): „Eine Kuh hat einen Pass“, „Man darf keine Kuh transportieren ohne Pass“ – Adam: „Dann habe ich vielleicht gegen Gesetze verstoßen.“
 nLK-0cZH8kM|2025-08-14|13:26|Person|FC Wacker Wittgensdorf (Kreisoberliga); Adam als Motivator: „Verkackt es nicht, sonst sponsort euch die Gruppe nicht mehr. Okay, let's go.“
-ku66H89XTEc|2025-08-22/24|0:09|Person|Streamer-Kollege plant Werwolf-Abend (Ziel: alle gehen im Streit auseinander); danach ein Pong-Duell: „Mein Chat schreibt bei mir, Monte hätte jetzt schon eine ganze Eigentumswohnung verzockt.“ Wäre Monte am Vortag hier gegen Schradin angetreten, „der hätte Haus und Hof verspielt“. – „Kann sein, sein Lambo wäre weg gewesen.“ [kein Gag]
-ku66H89XTEc|2025-08-22/24|12:05|Person|Zwei Fans laufen Reklame für HandOfBlood („So, ich habe was zu sagen. Abonniert HAND OF BLOOD.“) und „noch ganz wichtig“ auch für Mina, die 2024 in Ritterrüstung bei den Streamer Awards gewonnen hat. Adam muss sich erst erklären lassen, wer sie ist: „Man könnte fast meinen, ich war der Pre-Show-Moderator. Danke, dass ihr mich updatet.“
-ku66H89XTEc|2025-08-22/24|15:54|Person|Lurkgirly-Cosplayerin; ihre Mutter am Telefon = „die Mutter, mit der ich immer flirte bei jeder Veranstaltung“ (Running Gag): Date beim „Holy Run“, wo Adam backstage moderiert; Tochter: „Die redet jeden Tag über dich. Ich kann nicht mehr.“
-ku66H89XTEc|2025-08-22/24|21:06|Person|Wednesday-Darstellerin, schlecht gelaunt in der Rolle – „Ich liebe es. Die hat einfach so keinen Bock.“
-ku66H89XTEc|2025-08-22/24|29:54|Person|Fan „Mini Adam“ (Original-Cap aus dem früheren Onlineshop), „einer der treuesten Zuschauer, die es jemals auf diesem Planeten Erde und im Universum bis hin zum Mars gibt“; „Es gehört zur Tradition, dass wir uns jedes Jahr sehen“; Adam macht keine neuen Caps mehr.
+ku66H89XTEc|2025-08-20/24|0:09|Person|Streamer-Kollege plant Werwolf-Abend (Ziel: alle gehen im Streit auseinander); danach ein Pong-Duell: „Mein Chat schreibt bei mir, Monte hätte jetzt schon eine ganze Eigentumswohnung verzockt.“ Wäre Monte am Vortag hier gegen Schradin angetreten, „der hätte Haus und Hof verspielt“. – „Kann sein, sein Lambo wäre weg gewesen.“ [kein Gag]
+ku66H89XTEc|2025-08-20/24|12:05|Person|Zwei Fans laufen Reklame für HandOfBlood („So, ich habe was zu sagen. Abonniert HAND OF BLOOD.“) und „noch ganz wichtig“ auch für Mina, die 2024 in Ritterrüstung bei den Streamer Awards gewonnen hat. Adam muss sich erst erklären lassen, wer sie ist: „Man könnte fast meinen, ich war der Pre-Show-Moderator. Danke, dass ihr mich updatet.“
+ku66H89XTEc|2025-08-20/24|15:54|Person|Lurkgirly-Cosplayerin; ihre Mutter am Telefon = „die Mutter, mit der ich immer flirte bei jeder Veranstaltung“ (Running Gag): Date beim „Holy Run“, wo Adam backstage moderiert; Tochter: „Die redet jeden Tag über dich. Ich kann nicht mehr.“
+ku66H89XTEc|2025-08-20/24|21:06|Person|Wednesday-Darstellerin, schlecht gelaunt in der Rolle – „Ich liebe es. Die hat einfach so keinen Bock.“
+ku66H89XTEc|2025-08-20/24|29:54|Person|Fan „Mini Adam“ (Original-Cap aus dem früheren Onlineshop), „einer der treuesten Zuschauer, die es jemals auf diesem Planeten Erde und im Universum bis hin zum Mars gibt“; „Es gehört zur Tradition, dass wir uns jedes Jahr sehen“; Adam macht keine neuen Caps mehr.
 pT_nBZpnquU|2025-08-22/24|11:41|Person|Cosplayerin mit Leuchtkugel aus 15-€-Teilen.
 pT_nBZpnquU|2025-08-22/24|12:33|Person|„Party Kanunchi Kitty“ (Streamerin, streamt sehr lange): Gag, ob sie gerade ein VOD sei.
 pT_nBZpnquU|2025-08-22/24|18:37|Person|Paar, dessen Managerin ebenfalls „Annika“ heißt (Adams Managerin heißt Annika); Mystery-Tüten-Challenge: Fan muss bei jedem Teil sagen „Oh, das ist auch viel cooler in dieser Tüte“.
@@ -1107,7 +1107,7 @@ ZZD8PeUuVGM|2025-09-13|12:55|Person|Fan-Duo Mutter und Tochter; Adam: „die Mut
 dlShUM3BxvY|2025-09-15 (Upload)||Person|Bruder von Max Schradin (Shooter-Content).
 XfaO0-Ur9kQ|2025-09-17 (Upload)||Person|Nici Stemmler, Lisa Küppers.
 0BlF0w639no|2025-09-19|0:53|Person|Rollen: Klägerin Karen West mit Anwalt Stenzel; Beklagter „Adam Wolke“ mit Rechtsanwalt Eversheim; Zeuginnen Jana Zahn und Valeria Ivanova; Zeuge Julian Schlichting (Würstchenverkäufer aus Düsseldorf).
-4karUU6gOUI|2025-10-02 (Upload)||Person|Nici (Stemmler).
+4karUU6gOUI|2025-09-25||Person|Nici (Stemmler).
 jrDdSK-KP8A|2025-10-03/04|14:31|Person|Fan-Gruppe kommt mit dem Wohnwagen von den LEC-Finals in Madrid: „Deutschlands schlechtester ADC“, „schlechtester Topliner“, einer „arbeitslos seit drei Tagen“; behauptet, er sei der Mann im Monte-Hoodie neben Faker gewesen.
 jrDdSK-KP8A|2025-10-03/04|17:07|Person|Indiana-Jones-Fan/Kostümträger erklärt, dass hinter den Filmen echte Archäologie steckt.
 jrDdSK-KP8A|2025-10-03/04|21:04|Person|Die Streamer Aditotoro („Adi“) und Aquaria, die „eigentlich gar keine Haare schneiden“ können, verpassen einem Besucher einen Avatar-Pfeil mit Reverse Fade, Adam darf mitschneiden. Danach kommt Adam selbst dran, bei Star-Friseur „Wizdomblends“ (Instagram) aus der Schweiz: Haarschnitt 80 Franken, mit Bart 95, mindestens 1 Stunde Service, ca. 3000 Twitch-Follower.

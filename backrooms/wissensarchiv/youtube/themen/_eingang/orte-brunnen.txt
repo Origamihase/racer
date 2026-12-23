@@ -428,13 +428,13 @@ iuLY_5R3ZRc|2017-11-23|14:26|Ort|Hauptbahnhof, dann Bermuda-Dreieck Bochum.
 iuLY_5R3ZRc|2017-11-23|14:50|Brunnen|Am Platz "kein aktiver Brunnen".
 iuLY_5R3ZRc|2017-11-23|14:58|Ort|Currywurst-Stand, an dem Adam schon früher mit SkylineTV LIVE war; das Lied über die Currywurst sei genau hier entstanden (Diether Krebs / Jugendliebe genannt).
 p99TA1oYoVY|2017-11-27|0:15|Ort|Lahnstein (Gemeinde bei Koblenz, 37:30): Zuschauer wünschen sich einen Guide namens Alex und einen Lost Place; Adam hat schon einmal einen Lost Place besucht (damals vorher aufgezeichnet und eingespielt, 37:40).
-p99TA1oYoVY|2017-11-27|1:17|Ort|Krakau: Betonklötze und Polizisten mit Sturmgewehren auf den Wegen am Weihnachtsmarkt.
+p99TA1oYoVY|2017-11-27|1:17|Ort|Der Chat fragt, wie es in Polen mit Betonklötzen und Polizisten mit Sturmgewehren auf dem Weihnachtsmarkt aussieht. Adam: „Das können wir im Prinzip herausfinden.“ Am Markt entdeckt er später nur Poller (11:42).
 p99TA1oYoVY|2017-11-27|11:41|Ort|Poller am Krakauer Weihnachtsmarkt: polnische LKW kommen nicht drüber, Reifen sind auf Schlaglöcher ausgelegt.
-p99TA1oYoVY|2017-11-27|12:52|Ort|Restaurant am Platz: "goldige Speisen", etwas teuer und dekadent ("Tussen mit Pelzmantel").
+p99TA1oYoVY|2017-11-27|12:52|Ort|Restaurant am Platz, in dem Adam schon gegessen hat, offenbar im Scherz nach der Modekette benannt: „Meinst du in dem Restaurant Zara?“ – „Ja, das Restaurant Zara.“ Dort gebe es "goldige Speisen", etwas teuer und dekadent ("Tussen mit Pelzmantel").
 p99TA1oYoVY|2017-11-27|18:18|Ort|Weihnachtsmärkte Breslau und Krakau vs. deutsche: lokale Vielfalt, große Grills mit Schaschlik; Breslau sehr familienfreundlich und voller.
 p99TA1oYoVY|2017-11-27|22:12|Ort|Zakopane: Ausflugsziel der Touristen am nächsten Tag; Chat fragt nach Skispringern, Zakopane als Skisprung-Mekka (24:13).
 p99TA1oYoVY|2017-11-27|29:49|Ort|Trompeter von Krakau (Turmbläser), der mittendrin aufhört – Geschichte soll am 14. Dezember erklärt werden, wenn Krakau gewählt wird.
-p99TA1oYoVY|2017-11-27|30:46|Ort|"Bierhalle" in Krakau: deutsches Ambiente, aber Karte nur Englisch/Polnisch; Gäste bestellten einen "Kuchen", bekamen Pudding mit Soft-Cake-Teig.
+p99TA1oYoVY|2017-11-27|30:46|Ort|"Bierhalle" in Krakau: deutsches Ambiente, aber Karte nur Englisch/Polnisch; Patrick bestellte dort „Beer Cake“ und erwartete „einen Kuchen, wo Bier drin ist“, bekam aber „eher so eine Art Pudding“ auf Soft-Cake-Teig.
 p99TA1oYoVY|2017-11-27|1:00:18|Ort|Kutschfahrt durch Krakau (Pferdekutsche, "zwei PS", "zusammen vier PS" 1:04:12); Kutscherin hatte eigentlich Feierabend, fuhr erst in die falsche Richtung.
 WfpILV84dy0|2017-11-30|2:31|Ort|Das Hotel ist selbst Teil des Lost-Place-Komplexes in Oberlahnstein, "mitten im Nirgendwo".
 WfpILV84dy0|2017-11-30|3:02|Ort|Lost Place: verlassenes Thermalbad (Palmen, Natur holt sich den Ort zurück, Schließfächer, Möbel, geschlechtergetrennte Bereiche, Saunabereich, Fangoküche), Schließung um 2003.
@@ -509,10 +509,10 @@ UpscqyLN138|2018-01-20|56:22|Ort|Lion's Head (abends Stau beim Hochgehen); Bauve
 UpscqyLN138|2018-01-20|1:15:02|Ort|Zwölf Apostel (eigentlich 17 Gipfel), Camps Bay (1:15:23), Strand "Bakoven" („Backofen“, 1:20:15), Clifton (1:50:30), Bantry Bay (1:51:46), Sea Point als erste Pendlergegend (1:58:40).
 UpscqyLN138|2018-01-20|1:37:03|Brunnen|Jeff fragt, ob das Meer als Brunnen zählt („Wasser und so“) – „Leider nicht, Jeff. Leider nicht.“
 UpscqyLN138|2018-01-20|2:10:38|Ort|V&A Waterfront: Riesenrad „arschteuer“ (zuletzt Riesenrad in Danzig, 2:47:44), Time-Ball-Tower (13 Uhr Zeitsignal für Schiffe), Swing Bridge, Clock Tower, gelber Fotorahmen mit Tafelberg (2:40:46), Riesenschach (2:41:21), Nobel Square mit vier Nobelpreisträgern (eröffnet 16.12.2005, 2:35:22).
-UpscqyLN138|2018-01-20|2:54:12|Brunnen|Über einen Wachmann: „Nee, das war nicht der Schönbrun, der war ein bisschen anders. Der Schönbrun ist nicht so grün“ – Herr Schönbrunn als bekannte Figur.
+UpscqyLN138|2018-01-20|2:54:12|Brunnen|Adam probiert eine neue Stimme aus, bei der sich „der Bauch zusammen“ spannt (2:53:33), und der Chat hält sie offenbar für Herrn Schönnbrun. Adam: „Nein, das war nicht der Schönbrunn, der war ein bisschen anders. Der Schönbrunn ist nicht so Grönemeyer-mäßig.“ Die Figur war den Zuschauern im Januar 2018 also schon vertraut. (Whisper)
 UpscqyLN138|2018-01-20|3:15:55|Brunnen|Trinkbrunnen an der Waterfront: „Da ist er. Ein Brunnen. Cooler Brunnen“, „ich fühl mich wie eine Katze“, das meiste geht daneben; Chat: „Trinkbrunnen-TV“, „Brunnen-TV, aber mit Totmannschalter“ (3:17:21) – „wenn ich da jetzt kommentiere … läuft der Brunnen ja nicht“.
 UpscqyLN138|2018-01-20|3:21:31|Ort|Freizeitpark Ratanga Junction (1999 eröffnet, Flop, wird zurückgebaut; Chat vergleicht mit dem Heide-Park, 3:45:47); Century City mit Canal Walk (eine der größten Malls Afrikas, über 400 Geschäfte, Kuppeln nach viktorianischen Gewächshäusern, 3:39:29), dort hatte er die SIM-Karten gekauft.
-UpscqyLN138|2018-01-20|3:23:22|Brunnen|Spende Herbert G.: 10 Euro für "Schöner Brunnen" – „Ah, jetzt verstehe ich, warum ihr alle Schön Brunnen geschrieben habt. Hey, die Stimme habe ich doch gar nicht nachgemacht“ (Schönbrunn-Stimme ist eine Adam-Rolle); es gibt einen Ort Schönbrunn in Baden – zählt für die Abstimmung in zwei Wochen; „wenn das gewinnt, müssen wir vier Stunden im Whirlpool streamen“ (3:25:10).
+UpscqyLN138|2018-01-20|3:23:22|Brunnen|Spende Herbert G.: 10 Euro für die Stadt „Schönbrunnen, Baden“. Adam denkt zuerst an Herrn Schönnbrun („Hey, die Stimme habe ich doch gar nicht nachgemacht“), dann glaubt er an einen echten Ort in Baden und nimmt ihn in die Abstimmung für übernächsten Donnerstag auf. Erst anderthalb Minuten später versteht er das Wortspiel, schön im Brunnen baden: „Oh, jetzt habe ich es auch kapiert. Danke, Bimbam.“ (3:25:02) „Wenn das gewinnt, dann müssen wir vier Stunden im Whirlpool streamen.“ (3:25:10) (Whisper)
 KgxbC_v_Z24|2018-01-20|0:30|Ort|Hauptstream "über den Dächern der Stadt" (Signal Hill), im Hintergrund zirpen zahlreiche Grillen – „keine Störung“.
 KgxbC_v_Z24|2018-01-20|1:16|Ort|Tafelberg (Table Mountain) mit Wolken; Aufstieg ca. vier Stunden hoch und runter.
 KgxbC_v_Z24|2018-01-20|1:47|Ort|Stadtzentrum relativ klein, Stadt aber extrem weitläufig; Hauptbahnhof, kaum Bahnverkehr als öffentliches Verkehrsmittel.
@@ -692,10 +692,10 @@ AO8nO76RtXI|2018-05-03|19:31|Ort|Magdeburg-Modell mit Blindenschrift; Magdeburge
 AO8nO76RtXI|2018-05-03|20:47|Ort|Curry 54: von Tim geplantes Currywurst-Essen; Erinnerung an einen, der "umgekippt" ist, weil er zu viel/zu scharf gegessen hat (offenbar Schlagermoderator Stefan Mross, „live im Fernsehen“) [kein Gag: Gesundheit].
 VeQXhWuy-so|2018-05-10|2:46|Ort|Frage an einen Mitstreiter: „bist du Meister Propper“? – „Nee, Meisterpropper kommt nächste Woche nach Kapstadt.“ Kapstadt war offenbar das nächste Ziel.
 RfkZOFol_3Q|2018-05-10|1:00|Ort|Gleicher Parkplatz (Famila-Parkplatz) wie beim ersten Gifhorn-Besuch, als eine Frau wegen Adam die Polizei holte.
-RfkZOFol_3Q|2018-05-10|6:24|Ort|Alte Pommesbude, "Inbegriff von ungesundem Essen", bis heute offen.
-RfkZOFol_3Q|2018-05-10|8:49|Ort|Spielzeugladen/Laden, den es seit 150 Jahren gibt; Crêpes-Stand; Adam: einziges Mal in Deutschland, dass ein Spielzeugladen nach Waffeln roch.
+RfkZOFol_3Q|2018-05-10|6:24|Ort|Alte Pommesbude, "Inbegriff von ungesundem Essen", laut Schild 2014 geschlossen (siehe Komplettaufzeichnung). Zuschauer Heiko meint: „aus gesundheitlichen Gründen“. Rückfrage: „Beim Inhaber oder bei den Gästen“?
+RfkZOFol_3Q|2018-05-10|8:49|Ort|Spielzeughaus Schütte, das es seit 150 Jahren gibt; Crêpes-Stand; Adam: einziges Mal in Deutschland, dass ein Spielzeugladen nach Waffeln roch.
 RfkZOFol_3Q|2018-05-10|12:24|Ort|Polizeiinspektion Gifhorn: Einspieler vom Vortag-Besuch; Adam: „Ich habe heute nicht vor zu eskalieren – ich komme in Frieden.“
-RfkZOFol_3Q|2018-05-10|15:20|Ort|Gewahrsamszelle mit spartanischer Ausstattung; Kosten trägt der Festgenommene.
+RfkZOFol_3Q|2018-05-10|15:20|Ort|Gewahrsamszelle mit spartanischer Ausstattung; eine Nacht kostet den Festgenommenen „über 100 Euro. Ohne Frühstück.“
 RfkZOFol_3Q|2018-05-10|17:55|Ort|Eisdiele: Adam will eine leckere und eine möglichst eklige Sorte und nimmt Carrot Cake und ausgerechnet Kaffee, den er nicht mag; "recht günstig".
 RfkZOFol_3Q|2018-05-10|20:21|Ort|Zwei große Walkiefer an der Hauswand Steinweg 12 (Geschenk Hamburger Kolonialwarenhändler an eine ansässige Firma, 1890 erstmals montiert, zeitweise im Historischen Museum, heute als Leihgabe wieder angebracht).
 hwIbo9D8WAI|2018-05-10|3:15|Ort|Gifhorner Stadtbahnhof vs. Bahnhof Gifhorn (der nicht-zentrale heißt "Gifhorn", der zentrale "Gifhorn Stadt"); Gedenktafel für zwei Zugunglücke innerhalb von fünf Jahren; Baustelle, neue leere Parkplätze.
@@ -777,19 +777,19 @@ SrPchdojOIc|2018-05-31|12:23|Ort|Adam warnt eine Frau im Schlosspark vor einer S
 SrPchdojOIc|2018-05-31|13:10|Ort|Kunstwerk zur Abschiebung/Aufnahme (Stempel, Fließband); Adam erkennt darin Frau L. und sich selbst „mit langem Haar damals“.
 SrPchdojOIc|2018-05-31|15:19|Ort|Stadttheater Koblenz.
 GRBA3CXbrhk|2018-05-31|30:34|Ort|Blick bis Neuwied (Nachbarstadt), Kraftwerk, Brückenbogen.
-GRBA3CXbrhk|2018-05-31|55:42|Ort|Kabine heiß wie damals „in der Sauna in Torfhaus“.
-GRBA3CXbrhk|2018-05-31|1:01:15|Ort|Labyrinth-artiger Gang (in der Festungsanlage), kühl; „ich komme mir vor wie auf einem Kreuzfahrtschiff“.
+GRBA3CXbrhk|2018-05-31|55:42|Ort|In der letzten Seilbahnkabine waren es gefühlt 200 bis 300 Grad: „Wir waren ja damals in der Sauna in Torfhaus und das war definitiv jetzt gerade wärmer.“
+GRBA3CXbrhk|2018-05-31|1:01:15|Ort|Labyrinth-artiger Gang (offenbar im Denkmal am Deutschen Eck), kühl; „ich komme mir vor wie auf einem Kreuzfahrtschiff“.
 GRBA3CXbrhk|2018-05-31|1:05:12|Ort|Wappen der Bundesländer inkl. historischer (Ostpreußen) an der Gedenkstätte.
-GRBA3CXbrhk|2018-05-31|1:05:53|Brunnen|„Ich mag es, wo Wasser ist“ – Brunnenanlage/Wasserspiel am Deutschen Eck.
+GRBA3CXbrhk|2018-05-31|1:05:53|Brunnen|„Ich mag so Sachen, wo das Wasser“ spritzt – Brunnenanlage/Wasserspiel am Deutschen Eck.
 GRBA3CXbrhk|2018-05-31|1:25:21|Ort|Eisdiele in der Altstadt (macht alles selbst, „Labor“), Sorte Marzipan, 3 Größen; „soll das beste Eis Deutschlands sein“ (1:32:04).
 GRBA3CXbrhk|2018-05-31|1:54:50|Brunnen|Brunnen mit Figur, die in Abständen einen Wasserstrahl spuckt („das ding ist ja jetzt lange ohne diese Spuckerei geblieben“); Chat: nachts wird reingepinkelt (Monster Jam wohnt in der Nähe); Adam lässt sich trotzdem bespucken, Strahl streut flächendeckend: „Ganz ehrlich, es schmeckt richtig scheiße“, Haare nass, wechselt T-Shirt; Chat: „wie schmeckt Urin in Koblenz?“ (2:04:24); Spenden-Durchsage „… in den Brunnen geschissen“ (2:09:06).
 GRBA3CXbrhk|2018-05-31|2:17:06|Ort|Kurfürstliches Schloss Koblenz, Eingang/Schlossgarten.
 GRBA3CXbrhk|2018-05-31|2:28:12|Brunnen|„Brunnen gefunden“ – aber zu weit weg.
 GRBA3CXbrhk|2018-05-31|2:41:02|Ort|Kunstinstallation (Fließband, Stempel, Abschiebung) am Rhein; Teletubbies-Theater-Flyer (2:45:46).
-GRBA3CXbrhk|2018-05-31|2:50:55|Brunnen|Durchsage von Kassandra: „Kopenhagen oder Koblenz – egal wo du bist, Hauptsache Brunnen.“
-GRBA3CXbrhk|2018-05-31|3:12:23|Ort|Radio Fritz läuft; 1Live in NRW „Verkehr im Sektor“.
+GRBA3CXbrhk|2018-05-31|2:50:55|Brunnen|Durchsage von Kassandra: Ob Kopenhagen oder Koblenz, „270 Zuschauern ist es egal, wo du bist. Hauptsache Brunnen.“ So meldet die Box nebenbei die Zuschauerzahl auf YouTube.
+GRBA3CXbrhk|2018-05-31|3:12:23|Ort|Offenbar vor einem Laden von Jeans Fritz meldet Adam: „Hier ist Radio Fritz.“ Der Chat korrigiert: Jeans Fritz. „Nein, nein, das ist Radio Fritz“ (3:13:23). Dazwischen wundert er sich über den Sender 1Live in NRW, der seine Hörer Sektor nenne: „das ist der Verkehr im Sektor und das ist das Wetter im Sektor“.
 GRBA3CXbrhk|2018-05-31|3:18:46|Ort|Tipp: „Drehspieß-Pizza“ in der Clemensstraße.
-GRBA3CXbrhk|2018-05-31|3:20:45|Ort|Kirche (Seitentür), drinnen kurz.
+GRBA3CXbrhk|2018-05-31|3:20:45|Ort|Eine Kirche in der Innenstadt, auf Zuschauerwunsch als Abkühlung angesteuert. Hinein kommen sie nicht, die Türen sind offenbar zu.
 Kw387jcei5E|2018-06-07|0:04|Ort|Live vom Boot auf der 25-minütigen Fähre von Gozo zur Hauptinsel Malta; als Passagier ohne Auto ca. 10 Euro.
 Kw387jcei5E|2018-06-07|5:10|Ort|Wilde Autofahrt nach Mdina („Diener Land“ Hörfehler) über typisch maltesische Straßen; Häuser zwei Etagen hoch mit kleinen Balkonen.
 Kw387jcei5E|2018-06-07|6:47|Ort|Mdina: komplett mittelalterliche Stadt, kaum bewohnt, Filmkulisse für viele Serien, u. a. Game of Thrones (mind. zwei Drehorte, berühmtes Tor).
@@ -1069,8 +1069,8 @@ mTH8ElEvwgc|2022-01-09|0:57|Ort|Tailgate-Partys vor dem Stadion; Adam imitiert G
 80jJ5wVKZ_c|2022-03-17|0:16|Ort|Bad Homburg (Hessen): moderner Bahnhof ohne Schließfächer (0:24), „sehr edel“, sauber „wie ein Freizeitpark“, Adam vermutet dort reiche Banker aus Frankfurt und fragt: „Gibt es Jugendliche in Bad Homburg?“ (0:57).
 80jJ5wVKZ_c|2022-03-17|3:59|Ort|Genussladen mit Ravioli, Ricotta und viel Wein. Adam hält die Auslage für Attrappen („Schaufensteressen“) und bekommt erklärt: „Nein, das ist echtes Essen. Das produzieren wir auch selber.“ Hergestellt wird es in der Hauptfirma in Hofheim.
 tuHA0o8rMTY|2022-04-12|0:08|Ort|Alpentour, Hinfahrt; Freiburg im Breisgau, Automaten-Center im Bahnhof.
-tuHA0o8rMTY|2022-04-12|1:49|Ort|Fußgängerbrücke am Bahnhof, auf die man (laut Leuten) hochklettern kann; Adam ironisch: „es handelt sich um eine performance, die mit der DB-Sicherheit und Freiburg abgesprochen wurde“ (1:57).
-tuHA0o8rMTY|2022-04-12|22:31|Ort|Danach Zug: „aus dem bordbistro“; Türen schließen.
+tuHA0o8rMTY|2022-04-12|1:49|Ort|Fußgängerbrücke am Bahnhof, auf die man laut den Leuten von der DB-Sicherheit hochklettern kann; Adam ironisch ans Aufsichtspersonal von Twitch: „Twitch-Administration, es handelt sich um eine Performance, die eben mit der DB-Sicherheit von Freiburg abgesprochen wurde.“ (1:55). Zweifel folgen sofort: „Oder die haben gesagt, was man nicht machen sollte.“
+tuHA0o8rMTY|2022-04-12|22:31|Ort|Mit fast leerem Kamera-Akku springt Adam in einen stehenden Zug, um im Bordbistro noch Besteck zu holen. Im Ohr hofft offenbar Knossi auf das Schlimmste: „Bitte lass die Türen schließen und abfahren, Alter. Komm, gönn, gönn.“ Adam findet das Bistro nicht und muss wieder raus: „Jesus, der fährt schon ab?“ (22:59)
 O5l2BqdxN4k|2022-04-13|0:01|Ort|Zürich (Schweiz), „im prinzip badewetter“; Adam ist das erste Mal in Zürich (0:51).
 O5l2BqdxN4k|2022-04-13|1:58|Ort|Traditioneller Briefmarkenladen (Münzen führt er ausdrücklich nicht), Inhaber seit 35 Jahren, Vater gründete ihn vor 50 Jahren. Adam stellt sich vor: „ich mache einen tourismus-kanal auf youtube“.
 O5l2BqdxN4k|2022-04-13|5:47|Ort|Grossmünster; Cynthias Heimweg von der Arbeit führt an der Tramstation vorbei.
@@ -1141,7 +1141,7 @@ b2Pq4dgkSMg|2022-11-24|17:18|Brunnen|Münzwurf in einen Brunnen (vermutlich Trev
 b2Pq4dgkSMg|2022-11-24|18:52|Ort|„hässlichste Weihnachtsinstallation“ in Rom.
 kfP-NFIRhgo|2022-11-24|0:07|Ort|Opernsänger live auf der Straße: „hat jetzt noch irgendjemand Zweifel, dass wir in Italien sind?“
 kfP-NFIRhgo|2022-11-24|4:29|Ort|Tische neben einer Telefonzelle; „das römische Shibuya“ (belebte Kreuzung).
-ynuKJTaPL-g|2022-11-28|0:24|Ort|„zehn Minuten zu Fuß in die motherfucking Altstadt“ – uriger Weihnachtsmarkt.
+ynuKJTaPL-g|2022-11-28|0:24|Ort|Bludenz (so die Wiki-Seite zum Stream): „Wir gehen gleich 10 Minuten zu Fuß in die Motherfucking-Altstadt“, dort ein „sehr, sehr uriger“ Weihnachtsmarkt. Ab 5:43 fährt ihn ein Zuschauer weiter nach Feldkirch.
 ynuKJTaPL-g|2022-11-28|7:50|Ort|Krampusse auf dem Weihnachtsmarkt Feldkirch; „ich komme aus Vorarlberg“ (Passant).
 ynuKJTaPL-g|2022-11-28|17:26|Ort|Bäckerei Konditorei Mangold (Ende des Videos).
 KFcfbK3_UnU|2022-12-01|2:36|Ort|Kinder machen auf dem Weihnachtsmarkt Musik, laut Adam die Unterstützung „vom Knabenverein des 1. FC Rüdesheim. Einfach jetzt vermute ich.“ Und vorsorglich: „ich will nichts Negatives im Chat lesen“.
@@ -1310,11 +1310,11 @@ CEKhS2Jxkeg|2024-01-21|16:33|Ort|„Peach Museum“ (Selfie-Museum) – Adam rä
 0yXq7OvClrE|2024-01-27|10:28|Ort|Coca-Cola-Probierstation (Club Cool): Beverly aus Italien „schmeckt wie Medizin“, Sorte aus China noch schlimmer, Sprite aus Russland schmeckt nach Gurke, Sorte aus Moldawien, Madagaskar gut.
 0yXq7OvClrE|2024-01-27|15:41|Ort|Mexiko-Pavillon mit Zuckerschädel-Wand („macht mir Angst“); Gran Fiesta Tour mit Donald Duck, Streamer sitzen vorne.
 0yXq7OvClrE|2024-01-27|18:00|Ort|Norwegen-Pavillon („Harry Potter – Entschuldigung, Norwegen“); Adam hat früher in Norwegen gestreamt; Wasserfall plus Lautsprecher.
-0yXq7OvClrE|2024-01-27|19:49|Ort|Kristallfigur für 7.000 $ plus Steuer plus Tip.
+0yXq7OvClrE|2024-01-27|19:49|Ort|Original-Gemälde für 7.000 $ plus Steuer plus Tip.
 0yXq7OvClrE|2024-01-27|20:42|Ort|Deutschland-Pavillon: Bier, Brezeln, Werther's-Karamell-Popcorn für 10 $, Gurken am Weihnachtsbaum (als „typisch deutsch“), Hofbräuhaus, „Volkskunst“-Hütte, Pullover „Guten Tag“ mit Micky Maus (55 $), deutsches Buffet, Modelleisenbahn mit DB-Zug und Löwenbräu-Waggon.
 0yXq7OvClrE|2024-01-27|28:39|Ort|Italien-Pavillon: Limoncello-Cocktail 15 $ – „jeder Schluck ein Dollar“.
 0yXq7OvClrE|2024-01-27|31:10|Ort|American Adventure (Kapitol-ähnliches Gebäude); Japan-Pavillon mit „Fake“-Mario-Pilz (Lizenzverwirrung Universal/Nintendo); Fächer für 5 $; Sicherheitskontrolle krasser als am Flughafen.
-0yXq7OvClrE|2024-01-27|33:18|Ort|Marokko-Pavillon; Adam hat in Jordanien gestreamt; marokkanische Toilette mit dünnem Wasserstrahl (Situationskomik 34:27).
+0yXq7OvClrE|2024-01-27|33:18|Ort|Marokko-Pavillon; Adam hat in Jordanien gestreamt; auf der Toilette dort wartet aber nur eine „typisch amerikanische Kloschüssel“, extrem dünn ist der Wasserstrahl am Waschbecken (Situationskomik 34:27).
 0yXq7OvClrE|2024-01-27|35:15|Ort|Frankreich-Pavillon: Parfüm-„Referat“ über TV-Parfümwerbung (35:46).
 0yXq7OvClrE|2024-01-27|40:33|Ort|UK-Pavillon („Harry Potter-Bereich – Entschuldigung, UK“), Telefonzellen mit Fake-Stimmen (Gag-Telefonat 42:01: „Nimm das zurück!“).
 0yXq7OvClrE|2024-01-27|44:11|Ort|Guardians of the Galaxy: Cosmic Rewind, 51 Minuten Wartezeit, viele Warteräume, App-Buchung; „Ich bin Universum“ (47:50); „Warum so dunkel? Mach Licht an!“ (48:08); Max 97 km/h; Cap musste abgesetzt werden.
@@ -1451,7 +1451,7 @@ iELgQN57kLc|2025-02-15|0:00|Ort|Erfurt, Messe „Modell Leben“, Maßstäbe von
 iELgQN57kLc|2025-02-15|9:16|Ort|Modell des Ostflügels des Hamburger Hauptbahnhofs (12 Jahre Arbeit, Eröffnung 1906, schon damals zu klein); Adam: Er habe erst nach 15 Jahren gemerkt, dass man am Hamburger Hbf draußen über eine Treppe direkt zur Querbrücke gehen kann (z. B. Richtung Saturn).
 iELgQN57kLc|2025-02-15|13:59|Ort|Breakdancer-Fahrgeschäft im Modell; Adam: „Zehn Jahre lang bin ich keinen Breakdancer gefahren, und dann haben wir einen Stream auf dem Dom umgesetzt – ich wusste schon, warum ich das privat nicht besuche.“
 NvhLmC7ekZk|2025-02-16|0:08|Ort|Haus-Garten-Freizeit-Messe Leipzig („wo ich dieses Jahr wieder mit euch alles erkunden darf“), Halle 3 (14:34).
-NvhLmC7ekZk|2025-02-16|24:41|Ort|Tipp eines Besuchers: Spergauer Lichtmess (Sonntag im Februar, immaterielles UNESCO-Kulturerbe, seit über 500 Jahren, ganzes Dorf öffnet die Häuser).
+NvhLmC7ekZk|2025-02-16|24:41|Ort|Tipp vom Fensterstand, „ist aus meinem Dorf“: Spergauer Lichtmess (erster Sonntag im Februar, immaterielles UNESCO-Kulturerbe, seit über 500 Jahren, ganzes Dorf öffnet die Häuser).
 5WrMvEulhHk|2025-03-01|2:02|Ort|Hanau: erst Markt, dann Umzug; „wie steht man morgens auf als Superman“.
 5WrMvEulhHk|2025-03-01|19:41|Ort|Faschingsmarkt mit Ständen in Hanau.
 1icj1i8DIMk|2025-03-02 (Upload)|0:00|Ort|Gamescom LAN, Köln: „schon fast unser zweites Zuhause“, im Vergleich zum Vorjahr größer.
@@ -1521,16 +1521,16 @@ iEuybtca6M8|2025-08-02|30:33|Ort|Fans aus Rendsburg: „Die fährt nie, scheiß 
 nLK-0cZH8kM|2025-08-14|1:11|Ort|Pinguin-Skulpturen in der Chemnitzer Innenstadt: Längengrad verbindet Chemnitz mit der Antarktis, Bodenumrisse von Chemnitz (weiß) und Antarktis (rot) „fast eins zu eins“ (Künstler Peter Kallfels).
 nLK-0cZH8kM|2025-08-14|2:09|Ort|Herz-Rahmen als Selfie-Spot der Kulturhauptstadt; Innere Klosterstraße als Foodmeile; Einkaufszentrum mit Kino.
 nLK-0cZH8kM|2025-08-14|6:14|Ort|E-Sports-Raum am Standort (kleiner als der in Halle): „Mal klopfen. Vielleicht schläft jemand.“ – „Auch der wildeste Flex: jemanden mit zur Arbeit nehmen, die einen Gamingraum hat.“
-ku66H89XTEc|2025-08-22/24|3:24|Ort|Indie-Stände: „Upalo Mundi“ (Schweiz, isometrisch, Güter transportieren), Zauberschule, Musikbox-Spiel mit Schwan.
-ku66H89XTEc|2025-08-22/24|6:56|Ort|Stand von „Gronkh“-Merch („offizieller Stand von Gronk“) [reale Person, nur Fakt].
+ku66H89XTEc|2025-08-20/24|3:24|Ort|Indie-Stände: „Upalo Mundi“ (Schweiz, isometrisch, Güter transportieren), Zauberschule, Musikbox-Spiel mit Schwan.
+ku66H89XTEc|2025-08-20/24|6:56|Ort|Stand von „Gronkh“-Merch („offizieller Stand von Gronk“) [reale Person, nur Fakt].
 pT_nBZpnquU|2025-08-22/24|17:14|Ort|Fan aus der Stadt, „wo du von der Polizei verfolgt wurdest“; Adam streamte damals beim Polizeipräsidium; dort sei das Kino und ein Burgerladen abgebrannt [kein Gag].
 dH6v56sj8t4|2025-08-22/24||Ort|Gamescom 2025, Alien-Escape-Stand (Zahlencode 0426 gelöst).
 mPaU8NPaKMs|2025-09-13 (Upload)|1:18|Ort|Testfahrt „Movie Park Studios Tour“ (kalifornische Filmstudios, 360°-Drehplattform) – „Damit kann und soll meiner Meinung nach jeder mitfahren, den man mit in den Movie Park nimmt“; Überraschung: man wird rückwärts gesogen.
 ZZD8PeUuVGM|2025-09-13|4:43|Ort|Produktionsgelände mit großer Drohne (Genehmigung nur für halbes Gelände), Antennen, Kabelage, Regie mit Headsets/Funkgruppen.
 ZZD8PeUuVGM|2025-09-13|18:22|Ort|Hotfoot Run auch am Nürburgring (April/Mai); nächstes Jahr wieder am Fühlinger See in Köln.
 0BlF0w639no|2025-09-19|1:17|Ort|Fiktiver Tatort: Altstadtfest in Gifhorn 2024.
+4karUU6gOUI|2025-09-25||Ort|Bauernladen Steinmetz (Maisbecken).
 XB04RgY7yvU|2025-10-01 (Upload)||Ort|Oktoberfest München.
-4karUU6gOUI|2025-10-02 (Upload)||Ort|Bauernladen Steinmetz (Maisbecken).
 jrDdSK-KP8A|2025-10-03/04|0:00|Ort|Hero Festival in Bern, Schweiz: Mittelaltermarkt, eigene LAN, viele Hallen.
 jrDdSK-KP8A|2025-10-03/04|2:49|Ort|Stand mit Kalligraphie (Zertifikate „Gleis 9¾“-Anspielung) und Messing-Wachssiegeln.
 jrDdSK-KP8A|2025-10-03/04|4:20|Ort|Drechsel-Stand (Wippdrehbank); ältester Fund vor ~2500 Jahren bei den Ägyptern; Kinder bekommen Schlüsselanhänger. Chat: „Damals gab's doch noch keine Schlüsselanhänger.“

@@ -590,7 +590,8 @@ console.log('Die Leute des Streams (Reise):');
     }
     // (niemand von den Leuten des Streams nennt sich selbst: Der Dank an König Knolli kommt nie von ihm. Code-Audit 11
     // R40-C1, 20.12.2026: Nach seinem Jubel schrieb er in jedem vierten Fall selbst „Danke, König Knolli! 👑“,
-    // „Der König hat gesprochen 👑“ oder „Knolli ❤“)
+    // „Der König hat gesprochen 👑“ oder „Knolli ❤“. Seit dem 23.12.2026 raiden die großen nur noch etwa einmal je Stunde,
+    // in 30 Minuten dankt ihnen der Chat selten: Bis jeder Dank kam, treibt es grosse-test)
     const leute = [...RAIDER.map((w) => w.name), ...GROSSBIETER.map((w) => w.name), ...CREW.mods, ...CREW.discord, ...CREW.back];
     const selbst = by(r, (m) => !m.bot && leute.includes(m.name) && (m.text.includes(m.name) || RAIDER.some((w) => m.name === w.name && w.danke.includes(m.text))));
     ok(!selbst.length, `${where}: ${selbst.length}× nennt sich einer selbst, etwa ${selbst[0]?.name}: „${selbst[0]?.text}“`);
@@ -620,7 +621,6 @@ console.log('Die Leute des Streams (Reise):');
   }
   const per = (k) => fmt((60 * n[k]) / n.minutes, 1);
   ok(n.funkloch >= 3, `nur ${n.funkloch} Funklöcher geprüft`);
-  ok(n.dank >= 3, `nur ${n.dank}× Dank an König Knolli oder Scarbex geprüft`);
   ok(Object.values(raidN).every((k) => k >= 3), `Raids je Name: ${JSON.stringify(raidN)}`);
   console.log(`  ${all.length} Streams, ${fmt(n.minutes / 60, 1)} h: je Stunde Raids ${per('raid')} (${Object.entries(raidN).map(([name, k]) => `${name} ${k}`).join(', ')}), ihre Spenden danach ${per('danach')} (Dank an sie ${n.dank}×, nie von ihnen selbst), Mod-Zeilen ${per('mod')}, Discord ${per('discord')}, Herzen ${per('heart')} · nach ${n.funkloch} Funklöchern ${n.back}× „läuft wieder“`);
   // der Zuschauerrekord: Was der Chat dabei über die Zahl von heute sagt, stimmt (Stichworte ueber…/unter…, FACTS).
