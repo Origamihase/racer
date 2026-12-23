@@ -904,6 +904,33 @@ let credits;
     const regler = knoten.filter((n) => n.tag === 'input' && n.type === 'range');
     ok(regler.length >= 5, `Einstellungen: nur ${regler.length} Regler gefunden`);
     for (const r of regler) ok(r.dataset.key && knoten.find((n) => n.dataset.key === r.dataset.key) === r, `Einstellungen: Regler ${r.dataset.key || '(ohne Schlüssel)'} ist nach refresh nicht wiederzufinden`);
+    // Bildschirmleser und Sprachsteuerung nennen jeden Regler und jeden Schalter beim Namen, keinen wie einen anderen
+    // (Audit 11 R65-A8: fünf Regler hießen nur „Schieberegler“, die Schalter nur „An“ oder „Aus“, im Shop jeder Knopf
+    // nur nach seinem Preis)
+    const laden = node('div');
+    Menus.prototype.render_shop.call(Object.create(Menus.prototype), laden, { wallet: 350, upgrades: {} });
+    for (const [wo, seite, soll] of [['Einstellungen', knoten, 25], ['Shop', all(laden), 20]]) {
+      const teile = seite.filter((n) => n.tag === 'button' || (n.tag === 'input' && n.type === 'range'));
+      const name = (n) => n.attrs['aria-label'] || n.textContent;
+      const namen = teile.map(name);
+      const doppelt = namen.filter((n, i) => namen.indexOf(n) !== i);
+      ok(teile.length >= soll, `${wo}: nur ${teile.length} bedienbare Teile gefunden`);
+      ok(namen.every((n) => /\p{L}{3}/u.test(n)) && !doppelt.length, `${wo}: ohne eigenen Namen: ${teile.filter((n) => !/\p{L}{3}/u.test(name(n))).map((n) => n.dataset.key).join(', ') || '–'}; doppelt: ${[...new Set(doppelt)].join(', ') || '–'}`);
+      // der sichtbare Text steht im Namen, sonst hilft „Klick auf Hoch“ der Sprachsteuerung nichts
+      for (const n of teile) ok(!n.textContent || name(n).includes(n.textContent), `${wo}: Der Knopf „${n.textContent}“ heißt „${name(n)}“`);
+    }
+    // … und eine Auswahl sagt, was gewählt ist, nicht nur mit Farbe
+    const wahl = knoten.filter((n) => n.tag === 'button' && ['quality', 'choice'].includes(n.dataset.action));
+    ok(wahl.length >= 12 && wahl.every((n) => n.attrs['aria-pressed'] === String(n.className.split(' ').includes('on'))), `Einstellungen: Auswahl ohne „gedrückt“: ${wahl.filter((n) => n.attrs['aria-pressed'] !== String(n.className.split(' ').includes('on'))).map((n) => n.textContent).join(', ')} (${wahl.length} Knöpfe)`);
+    // Kontrastdesigns von Windows nehmen jede Hintergrundfarbe weg: Wer nur aus ihr besteht (Balken des HUD, Stufen im
+    // Shop) oder nur mit ihr etwas sagt (gewählt), steht im Block forced-colors (Audit 11 R65-A9: Der Akku-Balken war leer)
+    const kontrast = /@media \(forced-colors: active\) \{\n([\s\S]*?)\n\}/.exec(src('docs/style.css'))?.[1] ?? '';
+    const frei = kontrast.split('\n').filter((z) => /forced-color-adjust: none/.test(z)).join(' ');
+    const hud = src('src/ui/ui.js');
+    const balken = [...hud.matchAll(/el\('\w+', '([\w-]+-bar)[ \w-]*'/g)].map((m) => m[1]).filter((k) => new RegExp(`\\.${k} \\{[^}]*height: \\d+px`).test(src('docs/style.css')));
+    ok(new Set(balken).size >= 4, `Balken im HUD: nur ${[...new Set(balken)].join(', ')} gefunden`);
+    for (const k of [...new Set(balken), 'akku-mini-icon', 'load-bar', 'pip']) ok(new RegExp(`\\.${k}[ ,]`).test(frei), `Kontrastdesign: .${k} besteht nur aus seiner Hintergrundfarbe und ist dort leer`);
+    for (const m of src('docs/style.css').matchAll(/^(\.[\w-]+ \.btn\.on) \{/gm)) ok(frei.includes(m[1]), `Kontrastdesign: „${m[1]}“ zeigt die Auswahl nur mit der Hintergrundfarbe`);
   }
   globalThis.document = keep;
   // derselbe Bildschirm zweimal beobachtet (Hinweise der Höhendaten auf und zu): ein Zuhörer, nicht zwei

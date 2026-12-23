@@ -1556,3 +1556,13 @@ body:has(.screens.active) .speicher-hinweis { display: none; }
   padding: 5px 10px; border-radius: 6px; background: var(--panel-strong);
   font: 600 13px/1.35 var(--font); font-variant-numeric: tabular-nums; color: var(--text);
 }
+
+/* --- Kontrastdesigns von Windows (forced-colors) ------------------------------
+   Der Browser ersetzt dort jede Hintergrundfarbe durch die des Systems. Balken und Stufen bestehen aber nur aus ihr: Sie
+   waren leer, und die gewählte Grafikstufe sah aus wie jede andere (Code-Audit 11 R65-A9, 23.12.2026). Balken behalten
+   ihre Farben und bekommen einen Rand, Gewähltes nimmt die Auswahlfarbe des Systems. */
+@media (forced-colors: active) {
+  .load-bar, .battery-bar, .akku-mini-icon, .leftlane-bar, .job-bar, .wertung-bar, .pip { forced-color-adjust: none; }
+  .battery-bar, .leftlane-bar, .job-bar, .wertung-bar, .pip { outline: 1px solid CanvasText; }
+  .set-row .btn.on, .album-tabs .btn.on { forced-color-adjust: none; background: Highlight; border-color: HighlightText; color: HighlightText; }
+}
