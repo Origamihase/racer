@@ -45,10 +45,12 @@
 // Ist das Bild zu langsam, liegt das nicht immer am Zeichnen. Im Stromsparmodus zeigen das iPhone und Chrome am Akku nur
 // noch 30 Bilder je Sekunde, ein Fernseher am HDMI-Kabel manchmal auch, und manche Geräte 40. (Code-Audit 11 R69-G1,
 // 23.12.2026: Dort sparte „Auto“ bis ganz hinab, und nach einer Viertelminute war das Bild unscharf, ohne ein Bild je
-// Sekunde mehr.) Deshalb geht dem ersten Schritt hinab eine Taktprobe voraus (Schirm): Ein paar Bilder lang zeichnet das
-// Spiel nichts, das letzte steht solange da. Kommen die Bilder jetzt schneller, lag es am Zeichnen, und es wird gespart.
-// Kommen sie genauso langsam, zeigt der Bildschirm nicht mehr. Dann messen sich „flüssig“ und „zu langsam“ an seinem Takt:
-// Die Qualität bleibt oder kommt zurück, und gespart wird erst, wenn das Bild auch dafür zu langsam ist.
+// Sekunde mehr.) Deshalb geht dem ersten Schritt hinab eine Taktprobe voraus (Schirm): Acht Bilder lang zeichnet das Spiel
+// nur jedes zweite, dazwischen bleibt das letzte stehen. Kommen die Bilder jetzt schneller, lag es am Zeichnen, und es wird
+// gespart. Kommen sie genauso langsam, zeigt der Bildschirm nicht mehr. Dann messen sich „flüssig“ und „zu langsam“ an
+// seinem Takt: Die Qualität bleibt oder kommt zurück, und gespart wird erst, wenn das Bild auch dafür zu langsam ist.
+// (Jedes zweite und nicht acht am Stück: Die Probe läuft auch während der Fahrt, und bei 30 Bildern je Sekunde stünde die
+// Straße dann 0,3 s lang, bei 180 km/h fünfzehn Meter weit. Gefunden von Codex, 23.12.2026.)
 
 /** Stufe 0, 1, 2: Die Welt im Rückspiegel wird in jedem, jedem zweiten, jedem dritten Bild neu gezeichnet. */
 export const AUTO_MIRROR = [1, 2, 3];
@@ -69,9 +71,9 @@ export const AUTO = {
 };
 
 export const TAKT = {
-  frames: 8, // so viele Bilder bleiben für die Taktprobe höchstens ungezeichnet …
-  short: 2, // … und schon nach so vielen unter AUTO.slow ist klar, dass der Bildschirm schneller kann
-  even: 6, // so viele davon müssen gleich lang sein (auf 15 %), sonst war der Rechner beschäftigt und nicht der Bildschirm langsam
+  frames: 8, // so viele Bilder dauert die Taktprobe; jedes zweite davon bleibt ungezeichnet
+  short: 3, // so viele davon deutlich kürzer (unter drei Vierteln) als das Mittel davor: Es lag am Zeichnen …
+  even: 6, // … sonst müssen so viele gleich lang sein (auf 15 %), oder der Rechner war beschäftigt und nicht der Bildschirm langsam
   gap: 60, // s bis zur nächsten Taktprobe, nach jeder mit demselben Ergebnis doppelt so spät …
   gapMax: 300, // … höchstens so spät
   sure: 2, // so oft hintereinander „er zeigt nicht mehr“, dann gilt es ohne weitere Probe
@@ -89,7 +91,7 @@ export class Schirm {
   /** Nichts bekannt: Es gelten die Grenzen für einen Bildschirm mit 60 Hz. */
   reset() {
     this.takt = 0; // s je Bild, wenn der Bildschirm langsamer ist als 57 Hz, sonst 0
-    this.probe = null; // die Dauer der ungezeichneten Bilder, solange eine Taktprobe läuft
+    this.probe = null; // die Dauer ihrer Bilder, solange eine Taktprobe läuft
     this.avg = 0; // das Mittel der Messung, das nach der Probe fragte
     this.wait = 0; // s, bis wieder eine Probe beginnen darf
     this.gap = TAKT.gap;
@@ -111,9 +113,14 @@ export class Schirm {
     this.wait -= dt;
   }
 
-  /** Eine Messung mit dem Mittel avg ist langsam. Beginnt jetzt die Taktprobe? */
+  /** Bleibt das nächste Bild ungezeichnet? In der Taktprobe jedes zweite, angefangen mit dem ersten. */
+  get still() {
+    return !!this.probe && this.probe.length % 2 === 0;
+  }
+
+  /** Eine Messung mit dem Mittel avg ist langsam. Beginnt jetzt die Taktprobe? (Langsamer als slowest ist kein Bildschirm.) */
   ask(avg) {
-    if (avg <= AUTO.slow || this.wait > 0 || this.sure >= TAKT.sure) return false;
+    if (avg <= AUTO.slow || avg > TAKT.slowest || this.wait > 0 || this.sure >= TAKT.sure) return false;
     this.probe = [];
     this.avg = avg;
     return true;
@@ -125,16 +132,20 @@ export class Schirm {
   }
 
   /**
-   * Ein Bild während der Taktprobe: Das davor dauerte dt (s). drawn: Es wurde gezeichnet (eine Pause oder die Karte kam
-   * dazwischen), dann beginnt die Probe von vorn. Gibt true zurück, wenn sie fertig ist.
+   * Ein Bild während der Taktprobe: Das davor dauerte dt (s). drawn: Es wurde gezeichnet. Hätte es ungezeichnet bleiben
+   * sollen (eine Pause kam dazwischen), beginnt die Probe von vorn. Gibt true zurück, wenn sie fertig ist.
    */
   measure(dt, drawn) {
-    if (drawn) this.probe.length = 0;
-    else this.probe.push(dt);
-    const short = this.probe.filter((x) => x <= AUTO.slow);
-    const faster = short.length >= TAKT.short;
-    if (!faster && this.probe.length < TAKT.frames) return false;
-    const list = (faster ? short : this.probe).sort((a, b) => a - b);
+    if (drawn && this.still) {
+      this.probe.length = 0;
+      return false;
+    }
+    this.probe.push(dt);
+    if (this.probe.length < TAKT.frames) return false;
+    // (die Grafikkarte hat jetzt für jedes Bild doppelt so viel Zeit: Lag es an ihr, ist von je zwei Bildern mindestens
+    // eines höchstens halb so lang wie zuvor, gleich wie viele Bilder der Browser ihr im Voraus gibt)
+    const list = this.probe.sort((a, b) => a - b);
+    const faster = list.filter((x) => x < 0.75 * this.avg).length >= TAKT.short;
     const mid = (list[(list.length - 1) >> 1] + list[list.length >> 1]) / 2;
     const even = list.filter((x) => Math.abs(x - mid) < 0.15 * mid).length >= TAKT.even;
     const takt = faster ? list[0] : even ? mid : 0;
@@ -305,7 +316,7 @@ export class AutoViews {
 
   /** Bleibt das nächste Bild ungezeichnet (Taktprobe)? Das letzte steht solange da. */
   get still() {
-    return !!this.schirm.probe;
+    return this.schirm.still;
   }
 
   /** Das nächste Bild muss gezeichnet werden (neue Zeichenfläche): Eine Taktprobe endet hier. */
