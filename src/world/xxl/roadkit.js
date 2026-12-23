@@ -766,6 +766,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   const marks = new GeoBuf({ mark: true, uv: false });
   const rails = new GeoBuf();
   const solid = new GeoBuf({ color: true, uv: false });
+  const posts = new GeoBuf({ color: true, uv: false });
   const strip = new GeoBuf();
   const walk = new GeoBuf();
   const cobble = new GeoBuf();
@@ -1014,7 +1015,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
     const railRange = railSpans(sec, prev, next, sa, sb);
     for (const side of [-1, 1]) {
       for (const [r0, r1, endA, endB] of railRange[side < 0 ? 0 : 1]) {
-        railStrip(rails, solid, ss, X, O, Z, side, r0, r1, endA, endB, sRef);
+        railStrip(rails, posts, ss, X, O, Z, side, r0, r1, endA, endB, sRef);
       }
     }
   }
@@ -1080,14 +1081,13 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
 
   const g = new THREE.Group();
   g.position.z = -sRef;
-  const add = (buf, mat, shadow = true) => {
+  const add = (buf, mat, cast = false) => {
     const geo = buf.build();
     if (!geo) return;
     const m = new THREE.Mesh(geo, mat);
     m.receiveShadow = true;
-    m.castShadow = false;
+    m.castShadow = cast;
     m.frustumCulled = false;
-    if (!shadow) m.receiveShadow = false;
     g.add(m);
   };
   add(asph, mats.asphalt);
@@ -1101,14 +1101,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   add(marks, mats.mark);
   add(rails, mats.rail);
   add(fieldBuf, mats.field);
-  const sg = solid.build();
-  if (sg) {
-    const m = new THREE.Mesh(sg, mats.solid);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    m.frustumCulled = false;
-    g.add(m);
-  }
+  // Planken und ihre Pfosten werfen keinen Schatten (warum: road.js), Leitpfosten, Bordsteine und Inseln schon
+  add(posts, mats.solid);
+  add(solid, mats.solid, true);
   return g;
 }
 
@@ -1374,7 +1369,7 @@ function railSpans(sec, prev, next, sa, sb) {
 }
 
 /** Schutzplanke (W-Profil wie an der Autobahn) mit Pfosten alle 2 m; Endstücke senken sich auf 4 m in den Boden. */
-function railStrip(rails, solid, ss, X, O, Z, side, s0, s1, endA, endB, sRef) {
+function railStrip(rails, posts, ss, X, O, Z, side, s0, s1, endA, endB, sRef) {
   const y0 = 0.52;
   const y1 = 0.84;
   // eigene Stützstellen im Bereich [s0, s1] (die Endstücke brauchen feine Schritte)
@@ -1428,7 +1423,7 @@ function railStrip(rails, solid, ss, X, O, Z, side, s0, s1, endA, endB, sRef) {
   for (let s = Math.ceil(s0 / 2) * 2; s <= s1; s += 2) {
     if ((endA && s - s0 < 3) || (endB && s1 - s < 3)) continue;
     // Pfosten 0,17 m hinter der Planke (wie an der Autobahn)
-    boxInto(solid, at(s) + side * 0.17, 0.4, -(s - sRef), 0.05, 0.4, 0.035, COL.post);
+    boxInto(posts, at(s) + side * 0.17, 0.4, -(s - sRef), 0.05, 0.4, 0.035, COL.post);
   }
 }
 
