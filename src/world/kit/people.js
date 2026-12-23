@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { PAL, CITY, mix, rng, makeKit, compose, Bau } from './citycore.js';
 import { bike } from './parts.js';
-import { masse, tube, ik, dreh, sub, add as vadd, norm as vnorm } from './mensch.js';
+import { masse, tube, glatt, ik, dreh, sub, add as vadd, norm as vnorm } from './mensch.js';
 import { DOG_AT } from './layout.js';
 import { amStueck } from '../../util.js';
 
@@ -190,11 +190,14 @@ const NEU_POSES = {
  * Eine Figur auf dem Grundkörper (mensch.js, Kopf 1 : 4,5). Dieselben Angaben wie figure (s, skin,
  * hair, pants, shoe, dress, hat, pose, arms, extra) und statur (1 schmal … 1,12 kräftig). Gesicht, Frisuren und Hüte
  * wie bei den Plüschfiguren, ihre Maße hängen am Kopf. P wie bei figure, dazu P.rumpf (Höhen und Querschnitte des
- * Rumpfs für Schürze und Weste).
+ * Rumpfs für Schürze und Weste). fein: von nahem doppelt so viele Ecken und ein runder Ellbogen (die Verkäufer auf dem
+ * Weihnachtsmarkt: Beim Einkauf stehen sie einen Meter vor der Kamera, scenes/marktkauf.js). Die Beine nicht, die verdeckt
+ * dort der Tresen.
  */
 function figurNeu(b, p) {
   const { F, G, T } = b;
   const near = b.lod === 0;
+  const fein = (b.fein = near && !!p.fein);
   const pname = p.pose ?? 'stand';
   const pose = typeof pname === 'object' ? { reach: 0.92, ...pname } : NEU_POSES[pname] ?? POSES[pname];
   const s = p.s ?? 1;
@@ -257,7 +260,7 @@ function figurNeu(b, p) {
     const yBr = hipY + span * 0.74;
     const ySc = M.yS + dy + (M.yN - M.yS) * 0.2;
     const yK = M.yN + dy;
-    const rs = near ? 8 : 6;
+    const rs = fein ? 16 : near ? 8 : 6;
     if (p.dress && !sit) {
       // Rock von der Taille bis über das Knie, unten weiter (eine Bahn, Instanzfarbe)
       const kneeY = M.ANK + L1 + 0.04 * s;
@@ -272,34 +275,35 @@ function figurNeu(b, p) {
     else tube(T, [[0, yT, 0], [0, ySc, 0], [0, yK, 0]], [R.taille, R.schulter, R.kragen], 0xffffff, { seg: rs, side: [1, 0, 0], rot: [tw * 0.3, tw, tw] });
     // Hals (nur die natürliche Fassung hat einen sichtbaren)
     const hc = [0, yK + M.hals + M.hr * 0.94, pose.tilt ? 0.01 * s : 0];
-    if (near && M.hals > 0.02) tube(F, [[0, yK - 0.03 * s, 0], [0, hc[1] - M.hr * 0.6, 0]], [R.kragen[0] * 0.52, R.kragen[0] * 0.5], skin, { seg: 5, side: [1, 0, 0] });
+    if (near && M.hals > 0.02) tube(F, [[0, yK - 0.03 * s, 0], [0, hc[1] - M.hr * 0.6, 0]], [R.kragen[0] * 0.52, R.kragen[0] * 0.5], skin, { seg: fein ? 10 : 5, side: [1, 0, 0] });
     P.head = hc;
     P.hr = M.hr;
     const hr = M.hr;
-    F.ball(hc[0], hc[1], hc[2], hr, skin, { ws: near ? 8 : 6, hs: near ? 5 : 3, sy: 0.96 });
+    F.ball(hc[0], hc[1], hc[2], hr, skin, { ws: rs, hs: fein ? 10 : near ? 5 : 3, sy: 0.96 });
     if (near) {
+      const mal = fein ? 2 : 1;
       // Gesicht wie bei den Plüschfiguren (Knopfaugen mit Glanzpunkt, Wangen, Näschen, Lächeln), am Kopf gemessen
       for (const sx of [-1, 1]) {
         const de = norm([sx * 0.34, 0.08, 0.94]);
         facing(b, add(hc, de, hr * 0.985), de, () => {
-          G.disc(0, 0, 0.004, 0.05 * q, INK, { seg: 6 });
-          G.disc(-0.015 * q, 0.017 * q, 0.009, 0.016 * q, PAL.frame, { seg: 4, flat: true });
+          G.disc(0, 0, 0.004, 0.05 * q, INK, { seg: 6 * mal });
+          G.disc(-0.015 * q, 0.017 * q, 0.009, 0.016 * q, PAL.frame, { seg: 4 * mal, flat: true });
         });
         const dc = norm([sx * 0.56, -0.17, 0.81]);
-        facing(b, add(hc, dc, hr * 0.99), dc, () => G.disc(0, 0, 0.002, 0.048 * q, mix(skin, CHEEK, 0.55), { seg: 6, flat: true }));
+        facing(b, add(hc, dc, hr * 0.99), dc, () => G.disc(0, 0, 0.002, 0.048 * q, mix(skin, CHEEK, 0.55), { seg: 6 * mal, flat: true }));
       }
-      F.ball(hc[0], hc[1] - 0.03 * q, hc[2] + hr * 0.97, 0.036 * q, mix(skin, 0xb5523b, 0.18), { ws: 4, hs: 2, lat: [-0.6, Math.PI / 2] });
+      F.ball(hc[0], hc[1] - 0.03 * q, hc[2] + hr * 0.97, 0.036 * q, mix(skin, 0xb5523b, 0.18), { ws: 4 * mal, hs: 2 * mal, lat: [-0.6, Math.PI / 2] });
       const dm = norm([0, -0.33, 0.94]);
       facing(b, add(hc, dm, hr * 0.985), dm, () => {
         const pts = [];
-        for (let i = 0; i <= 4; i++) {
-          const a = Math.PI + (i / 4) * Math.PI;
+        for (let i = 0; i <= 4 * mal; i++) {
+          const a = Math.PI + (i / (4 * mal)) * Math.PI;
           pts.push([Math.cos(a) * 0.045 * q, Math.sin(a) * 0.03 * q + 0.008 * q, 0.003]);
         }
         G.poly(pts, mix(INK, 0xb5523b, 0.35), { flat: true });
       });
     }
-    if (p.hair) hair(b, p.hair, hc, hr, q, true, near ? 8 : 5);
+    if (p.hair) hair(b, p.hair, hc, hr, q, true, near ? rs : 5);
     if (p.hat) p.hat(b, hc, hr, q);
     // Arme: Schulter – Ellbogen – Handgelenk als eine Röhre (Ärmel, Instanzfarbe), Fäustling in Hautfarbe
     const sh = [dreh([M.schulter, M.yS + dy, 0], tw), dreh([-M.schulter, M.yS + dy, 0], tw)];
@@ -316,9 +320,11 @@ function figurNeu(b, p) {
       const wrist = vadd(end, vnorm(sub(mid, end)), M.hand * 0.75);
       // Ansatz knapp innerhalb des Schultergelenks, mit kurzer runder Kuppe (runde Schulter statt offener Kante)
       const ansatz = vadd(q0, vnorm(sub(mid, q0)), -M.oberarm * 0.25);
-      if (near || Math.abs(pose.reach ?? 0.92) < 0.85) tube(T, [ansatz, mid, wrist], [M.oberarm, M.ellbogen, M.handgelenk], 0xffffff, { seg: near ? 5 : 4, capA: near ? 0.7 : false });
+      const [arm, dick] = [[ansatz, mid, wrist], [M.oberarm, M.ellbogen, M.handgelenk]];
+      if (fein) tube(T, ...glatt(arm, dick), 0xffffff, { seg: 10, capA: 0.7 });
+      else if (near || Math.abs(pose.reach ?? 0.92) < 0.85) tube(T, arm, dick, 0xffffff, { seg: near ? 5 : 4, capA: near ? 0.7 : false });
       else tube(T, [ansatz, wrist], [M.oberarm, M.handgelenk], 0xffffff, { seg: 4 });
-      F.ball(end[0], end[1], end[2], M.hand, skin, { ws: near ? 5 : 4, hs: near ? 3 : 2, sx: 0.85 });
+      F.ball(end[0], end[1], end[2], M.hand, skin, { ws: fein ? 10 : near ? 5 : 4, hs: fein ? 6 : near ? 3 : 2, sx: 0.85 });
     }
     P.neckY = yK;
     P.s = s;
@@ -351,10 +357,10 @@ function hair(b, { style, col }, c, r, s, lean = false, wsNeu = 0) {
   };
   switch (style) {
     case 'bald':
-      // Haarkranz unter dem Hut (nur mit Hut): Band um den Hinterkopf, von nahem mit denselben Kanten wie der Kopf (acht
-      // Seiten, sonst klafft es bis 3 cm) und vorn an den Ohren auch von innen
+      // Haarkranz unter dem Hut (nur mit Hut): Band um den Hinterkopf, von nahem mit denselben Kanten wie der Kopf (wsNeu:
+      // acht Seiten, sonst klafft es bis 3 cm) und vorn an den Ohren auch von innen
       if (ort) for (const [a0, a1] of [[Math.PI / 2, Math.PI * 1.5], [Math.PI * 0.75, Math.PI / 2], [Math.PI * 1.5, Math.PI * 1.25]]) {
-        F.ball(c[0], c[1], c[2], r * 1.04, col, { ws: a1 > a0 ? 4 : 1, hs: 2, lat: [-0.32, 0.4], top: false, a0, a1, facet: a1 < a0 });
+        F.ball(c[0], c[1], c[2], r * 1.04, col, { ws: a1 > a0 ? wsNeu / 2 : wsNeu / 8, hs: 2, lat: [-0.32, 0.4], top: false, a0, a1, facet: a1 < a0 });
       } else F.ball(c[0], c[1], c[2], r * 1.04, col, { ws: near ? 6 : 4, hs: 2, lat: [-0.32, 0.4], top: false, a0: 1.9, a1: TAU - 1.9 });
       break;
     case 'bob': {
@@ -423,9 +429,13 @@ const beanie = (col, rolle = false) => (b, c, r, s) => {
 const zipfelmuetze = (b, c, r, s) => {
   const y = c[1] + r * 0.36;
   const spitze = [c[0] + r * 1.12, y + r * 0.52, c[2] - r * 0.1];
-  tube(b.F, [[c[0], y, c[2]], [c[0] + r * 0.06, y + r * 0.7, c[2]], [c[0] + r * 0.5, y + r * 1.1, c[2] - r * 0.05], spitze], [r * 1.02, r * 0.72, r * 0.4, r * 0.16], PAL.red, { seg: b.lod === 0 ? 7 : 5 });
-  b.F.lathe(c[0], y - r * 0.12, c[2], [[r * 1.04, 0], [r * 1.18, r * 0.14], [r * 1.04, r * 0.3]], PAL.frame, { seg: b.lod === 0 ? 8 : 5, top: false });
-  b.F.ball(spitze[0], spitze[1], spitze[2], 0.08 * s, PAL.frame, { ws: 5, hs: 3 });
+  const zipfel = [[c[0], y, c[2]], [c[0] + r * 0.06, y + r * 0.7, c[2]], [c[0] + r * 0.5, y + r * 1.1, c[2] - r * 0.05], spitze];
+  const dick = [r * 1.02, r * 0.72, r * 0.4, r * 0.16];
+  if (b.fein) tube(b.F, ...glatt(zipfel, dick), PAL.red, { seg: 14 });
+  else tube(b.F, zipfel, dick, PAL.red, { seg: b.lod === 0 ? 7 : 5 });
+  const saum = b.fein ? [[r * 1.02, 0], [r * 1.14, r * 0.05], [r * 1.18, r * 0.15], [r * 1.13, r * 0.26], [r * 1.0, r * 0.31]] : [[r * 1.04, 0], [r * 1.18, r * 0.14], [r * 1.04, r * 0.3]];
+  b.F.lathe(c[0], y - r * 0.12, c[2], saum, PAL.frame, { seg: b.fein ? 16 : b.lod === 0 ? 8 : 5, top: false });
+  b.F.ball(spitze[0], spitze[1], spitze[2], 0.08 * s, PAL.frame, { ws: b.fein ? 10 : 5, hs: b.fein ? 6 : 3 });
 };
 const strawHat = (b, c, r, s) => {
   const straw = 0xe9cf8a;
@@ -623,7 +633,7 @@ const schuerze = (farbe) => (b, P) => {
   const { yB, yH, yT, yBr, R } = P.rumpf;
   const sz = R.huefte[1] / R.huefte[0];
   const prof = [[R.huefte[0] * 1.08, yB - 0.1 * s - yB], [R.huefte[0] * 1.07, yH - yB], [R.taille[0] * 1.07, yT - yB], [R.brust[0] * 1.06, yBr - yB]];
-  b.F.lathe(0, yB, 0, prof, farbe, { seg: 6, a0: -0.95, a1: 0.95, top: false, sz, ks: [0.9, 1, 1.02, 1] });
+  b.F.lathe(0, yB, 0, prof, farbe, { seg: b.fein ? 12 : 6, a0: -0.95, a1: 0.95, top: false, sz, ks: [0.9, 1, 1.02, 1] });
 };
 /**
  * Der Hausmeister von La Famila (Wunsch des Eigentümers, 22.12.2026; world/xxl/lafamila.js): Blaumann, Schiebermütze und
@@ -646,7 +656,7 @@ const brauenUndBart = (farbe) => (b, P) => {
 // Becher in der Hand, dazu wer hinter dem Tresen steht. Eigene Liste und eigene Art (kind 'advent', wie Walte), damit sie
 // außerhalb der Adventszeit niemand unter die Passanten mischt.
 const ADVENT = {
-  adventwirt: { tints: [0x3f7d55, 0x8a4a3a, 0x3f5f8a], poses: ['stand', 'wave'], p: { statur: 1.12, skin: SKIN[1], hair: { style: 'bald', col: HAIR[4] }, pants: PANTS[2], hat: zipfelmuetze, hatH: 0.32, apron: true, lean: true } },
+  adventwirt: { tints: [0x3f7d55, 0x8a4a3a, 0x3f5f8a], poses: ['stand', 'wave'], p: { statur: 1.12, skin: SKIN[1], hair: { style: 'bald', col: HAIR[4] }, pants: PANTS[2], hat: zipfelmuetze, hatH: 0.32, apron: true, lean: true, fein: true } },
   adventmann: { tints: [0x4f6f9a, 0x6b5a4a, 0x3f7d55, 0x5a5f69], poses: ['stand', 'tasse'], p: { statur: 1.12, skin: SKIN[0], hair: null, pants: PANTS[1], hat: beanie(0x3f7d55, true), hatH: 0.14, schal: PAL.red, becher: 0x3f6fa8 } },
   adventfrau: { tints: [0xb5523b, 0x8f5f9a, 0xd9b36a, 0x4f7f8f], poses: ['stand', 'tasse'], p: { statur: 0.98, skin: SKIN[2], hair: { style: 'bob', col: HAIR[2] }, dress: true, shoe: SHOE[3], hat: beanie(PAL.red, true), hatH: 0.14, schal: 0xf6e3b8, becher: PAL.red } },
   adventkind: { tints: [CLOTH[3], CLOTH[0], CLOTH[1], CLOTH[7]], poses: ['stand', 'wave'], p: { s: 0.66, skin: SKIN[0], hair: null, pants: PANTS[3], shoe: SHOE[2], hat: beanie(0x3f8fd0, true), hatH: 0.14, schal: PAL.red } },
