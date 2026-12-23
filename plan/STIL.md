@@ -130,7 +130,9 @@ Eigene Materialien behalten: der Tesla (`src/models/teslaStoff.js`), der Plüsch
 (P9, 13.12., vom Besitzer ohne Änderung geschlossen).
 
 Der Tesla (Umbau vom 23.12.2026) ist ein schwarzes Model 3 mit schwarzen statt verchromten Leisten, ohne Markenzeichen.
-Schwarz heißt: Der Lack zeigt, was ringsum steht (Himmel, eine Reihe aus Bäumen und Häusern, den Boden), nicht nur Himmel.
+Schwarz heißt: Der Lack zeigt, was ringsum steht (Himmel, eine Reihe aus Bäumen und Häusern, den Boden, nachts die Laternen,
+unter einem Dach das Dach mit seinen Leuchten), nicht nur Himmel. Ein neues Dach über der Straße kommt deshalb in
+`src/world/dach.js`: Dann regnet es darunter nicht, die Sonne scheint dort nicht auf den Wagen, und im Lack steht es auch.
 Alles Unlackierte teilt sich ein Netz und ein Material (Farbe, Rauheit und Metall je Ecke), alle Leuchten ein zweites. Ein
 neues Teil kommt dort dazu, nicht als eigenes Netz.
 
