@@ -416,6 +416,7 @@ export class Game {
     this.voiceUntil = 0;
     this.dsHold = 0; // bis dahin hält eine Durchsage außer der Reihe die Lücke vor dem Sprachstudio frei (extraDurchsage)
     this.sammel = null;
+    this.sammelAlt = null; // die zuletzt gestartete Sammelaktion: Die nächste ist eine andere
     this.duel = null;
     this.fern = null; // das Fernziel dieses Streams, solange es angesteuert wird (ziel.js fernziel)
     // Zwischenstopp (zwischenstopp.js): die laufende Abstimmung, der gewählte Brunnen, und in welcher Etappe zuletzt

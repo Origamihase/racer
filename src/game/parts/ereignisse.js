@@ -891,7 +891,10 @@ export class EreignissePart {
     // Stream-Kasse, siehe onStream), und wenn es erreicht ist, passiert es
     if (T.sammel <= 0 && !this.sammel) {
       T.sammel = rand(170, 260);
-      this.sammel = pick(SAMMELAKTIONEN);
+      // (nicht dieselbe wie eben. Code-Audit 11 R66-A12, 23.12.2026: Es gibt vier, und in einem Stream von 40 Minuten kam
+      // zweimal dieselbe gleich hintereinander)
+      this.sammel = pick(SAMMELAKTIONEN.filter((a) => a !== this.sammelAlt));
+      this.sammelAlt = this.sammel;
       const goal = this.eco.startSammel();
       this.bot('claudia', `Sammelaktion gestartet: »${this.sammel.name}« – Ziel: ${fmtEuro(goal)}. Jeder Beitrag zählt!`);
       this.burst(CHAT.sammel, 2, 3);
