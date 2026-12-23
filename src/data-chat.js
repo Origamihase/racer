@@ -1059,7 +1059,7 @@ export const CHAT_MEHR = {
     'Einer schreibt „kurze Frage“. Und dann nichts. „Schade, schade, schade.“ 🙋😂',
     '„Also, ich habe jetzt nur nachgedacht.“ – „Du hast laut nachgedacht.“ 💭😂',
     '[weit] „Wie weit ist das noch? Mir ist langweilig.“ – „Noch sechs Minuten.“ 😂',
-    '[troedelt] „Starte mal das Auto neu, weil es zu langsam ist.“ 🔄🚗',
+    '[langsam troedelt] „Starte mal das Auto neu, weil es zu langsam ist.“ 🔄🚗',
     '[steht] „Okay, wir sind aus irgendeinem Grund stehen geblieben.“ – „Keine Ahnung.“ 🤷😂',
     '[mau] Gerade nichts los? „… zur Not strecke ich immer.“ 😂',
     '[mau] Adam im Französischunterricht: „um einfach nur Zeit zu schinden, Fragen gestellt“ 🇫🇷😂',
