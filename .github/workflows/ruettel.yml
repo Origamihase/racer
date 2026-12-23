@@ -42,6 +42,9 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      # (die Nacht braucht drei. Von Hand geht auch eine lange Liste, etwa [16, 17, …, 33]: GitHub arbeitet höchstens 20
+      # Aufgaben zugleich ab, und ein Pull Request braucht acht davon. Ohne die Grenze stünde er so lange an, 22.12.2026)
+      max-parallel: 6
       matrix:
         k: ${{ fromJSON(inputs.k || '[1, 2, 3]') }}
     steps:

@@ -1,6 +1,6 @@
 # Befunde Paket 22
 
-## LIVE-Tour | Di. 31.1.17 | Saarbrücken | Tag 5 (UOBSMzpMcIM, 2017-02-01, Video / Live-Aufzeichnung 4:02:29)
+## LIVE-Tour | Di. 31.1.17 | Saarbrücken | Tag 5 (UOBSMzpMcIM, Stream 2017-01-31, hochgeladen 2017-02-01, Video / Live-Aufzeichnung 4:02:29)
 https://youtu.be/UOBSMzpMcIM
 Kurzinhalt: Tag 5 der ersten Live-Tour, vier Stunden zu Fuß durch die Saarbrücker Innenstadt (Eurobahnhof, Fußgängerzone, Alte Brücke, Schloss, Rathaus, Fressmeile, Lokal „Baker Street“, Saarbahn) mit Guide Smash (Forum Massengeschmack) und dessen Freundin, Kameramann Tom. Hauptgags: das „Propeller-Flugzeug“ aus dem Ramschladen, das Adam für 5 € weiterverkaufen will, die Städte-Versteigerung mit Fake-Bot und Holger-Anruf, Feuerwerk bei 100 Zuschauern.
 - [Gag] 0:00 – Begrüßung: „hey willkommen beim Livestream pünktlich um 18:01 Uhr hier ist Skyline TV, die Live-Tour aus Saarbrücken“
@@ -161,7 +161,7 @@ Kurzinhalt: Tag 5 der ersten Live-Tour, vier Stunden zu Fuß durch die Saarbrüc
 - [Ort] 2:48:04 – Lokal „Baker Street“ (viktorianisch-britisch eingerichtet, dunkelrote Ledersessel, Kamin, britisches Bier, viele Teesorten). Gag 3:03:12: „deshalb heißt die Baker Street in London so, die haben sich nach diesem Lokal benannt“.
 - [Gag] 2:48:52 – Adam zum Barkeeper: „wir müssen uns betrinken im laufenden Livestream“, er sei „Gelegenheitsalkoholiker“. Getränk: ein fruchtiger Longdrink (englischer Likör mit Ginger, Sprite, „Gürkchen und Zitrönchen“).
 - [Fakt] 2:50:03 – Innen im Lokal kein Empfang („Betonwände wie letztes Mal“), am Fenster geht es.
-- [Mechanik] 2:51:33 – Potsdam 70 € (User „hdgdl“), dann 110 € (2:56:30), „einmal hin und zurück für mich“; höchstes Gebot der Tour bis dahin (Saarbrücken lag bei etwa 66 €).
+- [Mechanik] 2:51:33 – Potsdam 70 € (User „hdgdl“), dann 110 € (2:56:30), „das ist einmal hin und zurück, glaube ich, dann für mich nach Potsdam“ (bei 70 €); höchstes Gebot der Tour bis dahin (Saarbrücken lag bei etwa 66 €).
 - [Mechanik] 2:53:51 – Chat schlägt Getränke vor (Zombie, Piña Colada, Bananenweizen für Smash), Cocktails gibt es nicht.
 - [Fakt] 2:54:44 – Die SPD Saar bietet 101 € für Neunkirchen, „damit ist das Datenvolumen für diese Woche zusammen“ [kein Gag, Politik].
 - [Person] 2:59:13 – Chat: Adam hat „fast so viel eingenommen wie Holgers legendäre Spendennacht“, „und seine Haare sind nicht mehr blau“ (Spendennacht bei Massengeschmack, laut Adam 4–5000 €).
@@ -220,14 +220,14 @@ Kurzinhalt: Tag 5 der ersten Live-Tour, vier Stunden zu Fuß durch die Saarbrüc
 - [Idee] Mechanik Fake-Bot: falsche Gebote ohne Haken im Chat, die der Spieler erkennen und blockieren muss.
 - [Idee] Weltobjekt „Ein Fall für Mülleimer TV“ (Stromkasten, der wie ein Mülleimer aussieht); Comic-Sans-Preistafel; Fahrkartenautomat „Wabennummer zum Umwählen“.
 
-## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, 2017-02-21, Video / Live-Aufzeichnung 4:03:38)
+## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, Stream 2017-02-03, hochgeladen 2017-02-21, Video / Live-Aufzeichnung 4:03:38)
 https://youtu.be/AMnB8bdbpdM
 Kurzinhalt: kein Transkript. Laut Beschreibung: Tag 6 der Live-Tour in Hamburg, Adam „begann leider zu kränkeln“, die Folge enthält viele Insider über das Portal massengeschmack.tv.
 - [Fakt] Beschreibung – Adam war an Tag 6 angeschlagen bzw. krank [kein Gag].
 - [Fakt] Beschreibung – Massengeschmack.tv wird beschrieben als „so wie Netflix, nur selbstgemacht und skurril“.
 - [Fakt] Beschreibung – Das Intro ist von „Polarstorm“; Unterstützung „auch nach der ersten Tour“ über Streamtip.
 
-## SkylineTV LIVE regelmäßig (oha) (iPUmC-Zl2oE, 2017-03-21, Video / Trailer 4:41)
+## SkylineTV LIVE regelmäßig (oha) (iPUmC-Zl2oE, hochgeladen 2017-03-21, Video / Trailer 4:41)
 https://youtu.be/iPUmC-Zl2oE
 Kurzinhalt: Ankündigungstrailer: Nach der Februar-Tour gibt es SkylineTV LIVE jeden Donnerstag von 18 bis 22 Uhr. Zusammengeschnittene Szenen aus der Tour (Saarbrücken, Hamburg, Frankfurt u. a.).
 - [Mechanik] 0:00 – Neuer fester Termin: jeden Donnerstag 18–22 Uhr SkylineTV Live; neben den vorbereiteten Studio-Folgen.
@@ -243,13 +243,13 @@ Kurzinhalt: Ankündigungstrailer: Nach der Februar-Tour gibt es SkylineTV LIVE j
 - [Gag] 1:50 – „Live einkaufen“: der Pferdeballon für 8 €: „haben Sie Pferde mit mehr Beinen? Weil der hat nur zwei Beine – haben Sie welche mit vier?“
 - [Gag] 2:05 – Clip: „hallo, ich möchte diese blauen Handschuhe käuflich erwerben – ich bin Handschuhvertreter und sehe eine Absatzmöglichkeit“.
 - [Gag] 2:13 – „Live Straftaten“: Schwarzfahr-Clip, „das ist nur Satire“.
-- [Gag] 2:30 – Panne-Clip: „au scheiße, ist nicht dein Ernst jetzt, Alter – sorry sorry sorry Jungs“.
+- [Gag] 2:30 – „Live Ärger machen“: Leute wollen offenbar gleich ins Kino, Adam fragt: „Was guckt ihr?“ und verrät: „Der stirbt am Ende.“ – „Au scheiße, ist nicht dein Ernst jetzt, Alter!“ – „Sorry, sorry, sorry.“ Im nächsten Clip bittet jemand die Jungs, „das hier zu unterlassen“.
 - [Gag] 2:37 – Propeller-Clip aus Saarbrücken: „rat mal, was es gekostet hat – 100 €“.
 - [Gag] 2:44 – „im Rathaus geht im Moment ein Vortrag, den mal crashen“.
 - [Gag] 2:53 – Comic-Sans-Clip: „was ist denn hier mit der Schrift? Comic Sans – und seitdem kann er mich mal kreuzweise“.
 - [Gag] 3:01 – Clip: „große Portion“ – „oh, falsche Bude, die sagen falsche Bude … Bude-Entschuldigung“ (Rigatoni-Buden Saarbrücken).
 - [Gag] 3:17 – „Live Menschen kennenlernen“, Passanten-Clips (Lob für günstiges, leckeres Essen mit gutem Service).
-- [Gag] 3:33 – „12 Grad aktuell, Patrick?“ – „es geht ja noch, kurze Hose“ – „was zum Teufel ist hier los, wie ertragen Sie das?“ (Kurze-Hose-Running-Gag).
+- [Gag] 3:33 – Coburg bei „Minus 12 Grad aktuell“: „Ja, das geht ja noch.“ – „Kurze Hose, was zum Teufel ist hier los? Wie ertragen Sie das denn?“ (Kurze-Hose-Running-Gag).
 - [Gag] 3:40 – „Live flirten“: Propeller-Flirt aus Saarbrücken („eigentlich ist der Plan, dass ich damit jemanden aufreißen soll“, „Delle, das hatte ich bei den Proben nicht“), „fast so schöne Augen wie ihr sie habt“.
 - [Gag] 4:02 – Werbespruch: „sei dabei, solange die Server von YouTube noch frei sind“; Feuerwerk-Clip „wir haben jetzt 100 Zuschauer live – oh holy“.
 - [Gag] 4:09 – „ich habe es einmal angehustet, aber ansonsten …“.

@@ -238,7 +238,7 @@ export class Kaugummi {
   /** Der Automat neben dem Wagen ({ a, sec }) oder null: in einem Ort, fast still, nicht in einer anderen Szene. */
   offer() {
     const g = this.g;
-    if (!g.running || g.over || this.run || g.tv || g.charging || g.halt || g.funkloch > 0 || g.navi.stopping) return null;
+    if (!g.running || g.over || this.run || g.automat || g.tv || g.charging || g.halt || g.funkloch > 0 || g.navi.stopping) return null;
     if (g.world.stopping && g.world.stopping()) return null;
     const trip = g.world.trip();
     const sec = trip && trip.section;
@@ -301,7 +301,7 @@ export class Kaugummi {
   /** Darf jetzt etwas vorweg kommen (der Tipp)? Nicht in einer Szene, nicht im Funkloch, nicht beim Halt am Ziel. */
   free() {
     const g = this.g;
-    return g.running && !g.over && !this.run && !g.tv && !g.charging && !g.halt && !(g.funkloch > 0) && !g.navi.stopping;
+    return g.running && !g.over && !this.run && !g.automat && !g.tv && !g.charging && !g.halt && !(g.funkloch > 0) && !g.navi.stopping;
   }
 
   /**

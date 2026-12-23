@@ -93,6 +93,21 @@ export const SPEDITIONEN = [
   // Auf der Messe entschied der Chat, was Adam kauft. Vor einem vollen Whirlpool kam der Vorschlag: „Kauf den ganzen Stand und
   // bestell eine Spedition dazu, die das Ganze abholt, dann ist der Stress vorbei.“ – „Abgemacht.“
   { n: 'Der ganze Messestand', s: 'Spedition bestellt, dann ist der Stress vorbei', bg: '#e3f1f4', fg: '#1f6f8a', bild: 'messestand', art: 'bild', q: '11-kviu62hQ?t=538' },
+  // Potsdam, der Stream beginnt im Treppenhaus: „ich bin im ersten Erdgeschoss“. Gleich darauf der Vorschlag: „Geh doch mal ins
+  // zweite Erdgeschoss.“
+  { n: 'Umzüge', s: 'Auch ins zweite Erdgeschoss', bg: '#fbe6b8', fg: '#1f6b5a', bild: 'erdgeschoss', art: 'bild', q: 'f1jqNVUH5Co?t=172 f1jqNVUH5Co?t=216' },
+  // New York, auf dem Weg zu einer Markthalle: „Ich glaube, ich habe den besten Text gerade gelesen, den es auf einer Wand zu
+  // bestaunen gibt. Und zwar hier: Achtung, das ist eine Wand.“
+  { n: 'Achtung, das ist eine Wand', s: 'Der beste Text, den es auf einer Wand zu bestaunen gibt', bg: '#a34a33', fg: '#f1e9da', art: 'mauer', q: 'Ww0mdnYFp9E?t=690' },
+  // So nannte sich 2018 jemand beim Spenden, damit Adam es vorliest: „Danke, Kleinvieh macht auch Mett, für die 2,95 Euro.
+  // Wohl kalkuliert, vielen Dank.“
+  { n: 'Kleinvieh', s: 'macht auch Mett', bg: '#ffe3ea', fg: '#a83258', bild: 'kleinvieh', art: 'bild', q: 'CcC1Kzms8r4?t=15807' },
+  // Potsdam, vor einem Schaufenster voller Fernseher. Adam hat eine Universalfernbedienung dabei und liest die Anleitung vor:
+  // „Schalten Sie Ihr Fernsehgerät ein. … Standby genügt nicht. Wieso nicht?“
+  { n: 'Standby genügt nicht', s: 'Schalten Sie Ihr Fernsehgerät ein', bg: '#e4e9f7', fg: '#2b3f8c', bild: 'fernbedienung', art: 'bild', q: 'f1jqNVUH5Co?t=8265' },
+  // Dortmund, der Mitstreiter vor der Kamera erfindet Neues aus der Stadt: „Es gibt jetzt einen neuen Taxibetrieb … der fährt
+  // schon mit anderthalb Wagen, aber nur unter der Woche.“
+  { n: 'Neuer Taxibetrieb', s: 'Fährt schon mit anderthalb Wagen', bg: '#f3e4b0', fg: '#2b2e34', bild: 'taxi', art: 'bild', q: 'ul7OBS7nqoM?t=4002' },
   // Im ersten Stream aus Gifhorn wollte der Chat unbedingt in den Supermarkt, und Adam staunte davor: „Krass, oder?
   // Überdachter Parkplatz.“ Im Spiel steht der Markt am Brunnenplatz von Gifhorn (world/kit/lafamila.js), sein Lkw fährt
   // überall
@@ -156,6 +171,14 @@ export const HECKZEILEN = [
   { t: 'Ich muss hier wenden, ich habe mich verquatscht', q: 'dlHhuuqDtjI?t=5179' },
   // im Auto durch Jordanien, es war gerade wieder passiert: „Die Handbremse zu vergessen ist schon sehr beliebt geworden.“
   { t: 'Die Handbremse zu vergessen ist sehr beliebt', q: 'JLiJ4u_J_-0?t=713' },
+  // im Linksverkehr auf Malta, mitten im Kreisverkehr: „Ehrlich gesagt weiß ich nicht, was ich hier gerade tue. Ich folge halt
+  // meistens irgendwelchen Leuten.“
+  { t: 'Ich folge halt meistens irgendwelchen Leuten', q: 'XuR-yL3Ily0?t=5940' },
+  // Potsdam, für später steht ein Auto bereit: „Dann können wir rumcruisen wie junge Rumcruiser.“
+  { t: 'Rumcruisen wie junge Rumcruiser', q: 'f1jqNVUH5Co?t=943' },
+  // Der Chat hat getippt, wie viele Leute Adam auf dem Rückweg trifft, da fährt ein Auto vorbei: „Wie viele Personen waren denn
+  // im Auto? Verdammt.“
+  { t: 'Wie viele Personen waren denn im Auto?', q: 'AFPJAWJTuzs?t=12849' },
 ];
 
 /**

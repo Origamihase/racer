@@ -219,7 +219,7 @@ export class Player {
     this.kS = null;
     this.ctrl.reset();
     // Grenzen der Welt: bis die Welt sie setzt (jedes Bild, setLimits), die vier Spuren der Autobahn
-    this.limits = { left: LEFT_LIMIT, right: RIGHT_LIMIT, shoulder: SHOULDER_X, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, back: 0, laneDrift: 0 };
+    this.limits = { left: LEFT_LIMIT, right: RIGHT_LIMIT, shoulder: SHOULDER_X, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, slackR: 0, back: 0, laneDrift: 0 };
     this.lanes = [];
     this.laneKey = null;
     this.setLimits(this.limits);
@@ -242,10 +242,11 @@ export class Player {
    * der Welt, nur das Höchsttempo des Wagens (Wer fährt, plan/COMMON.md). posted: das Tempolimit an dieser Stelle in
    * km/h, wie es das Schild zeigt (0 = keins; Anzeige und Stream-Kasse).
    * slack: Querbewegung nach außen in m/s, bis zu der eine Grenze den Wagen nur mitschiebt (siehe rails; 0 = feste
-   * Leitplanke, die XXL-Welt gibt ihren wandernden Grenzen dieses Spiel). back: bis hierher (Meter der Straße) darf
-   * der Rückwärtsgang zurück (die XXL-Welt setzt den Anfang ihres Abschnitts). laneDrift: so viele Meter wandern die
-   * Spuren je Meter Fahrt quer (Verschwenkung der Baustelle; 0 = sie liegen fest): Spurhalteassistent und Spurwechsel
-   * per Tipp fahren mit ihnen mit.
+   * Leitplanke, die XXL-Welt gibt ihren wandernden Grenzen dieses Spiel), slackR: rechts wenigstens so viel (dort öffnet
+   * sich gleich eine Parkbucht: Wer früh einlenkt, gleitet am Bordstein entlang hinein). back: bis hierher (Meter der
+   * Straße) darf der Rückwärtsgang zurück (die XXL-Welt setzt den Anfang ihres Abschnitts). laneDrift: so viele Meter
+   * wandern die Spuren je Meter Fahrt quer (Verschwenkung der Baustelle; 0 = sie liegen fest): Spurhalteassistent und
+   * Spurwechsel per Tipp fahren mit ihnen mit.
    */
   setLimits(l = {}) {
     const L = this.limits;
@@ -258,6 +259,7 @@ export class Player {
     if (l.decel !== undefined) L.decel = l.decel > 0 ? l.decel : 0;
     if (l.posted !== undefined) L.posted = l.posted > 0 ? l.posted : 0;
     if (l.slack !== undefined) L.slack = l.slack > 0 ? l.slack : 0;
+    if (l.slackR !== undefined) L.slackR = l.slackR > 0 ? l.slackR : 0;
     if (l.back !== undefined) L.back = l.back;
     if (l.laneDrift !== undefined) L.laneDrift = l.laneDrift || 0;
     // befahrbare Spuren (unsere Richtung, nicht gesperrt, innerhalb der Grenzen) für den Spurhalteassistenten und den
@@ -678,7 +680,7 @@ export class Player {
     const side = this.x < L.left ? -1 : 1;
     this.x = side < 0 ? L.left : L.right;
     const out = (this.vs + this.vc + this.vi) * side;
-    if (out <= L.slack) return;
+    if (out <= (side > 0 ? Math.max(L.slack, L.slackR) : L.slack)) return;
     const hard = out > 1.2;
     if (this.vs * side > 0) this.vs = 0;
     if (this.vc * side > 0) this.vc = 0;

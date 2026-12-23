@@ -281,6 +281,10 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       if (!bet && g.wetten.offer && g.wetten.offer.kind === 'ziel') {
         g.honk();
         bet = g.wetten.bet;
+        // (eine Stunde mehr Zeit: Geprüft wird hier, wie die Wette am Brunnen ausgeht, nicht ob die Frist reicht. Eine
+        // Baustelle auf dem Weg, in der er 45 Sekunden lang nur 80 fährt, kostet die Uhr dort acht Minuten; so viel Luft
+        // hat die Wette nicht, und sie war vor dem Brunnen verloren. Rüttel-Probe, 22.12.2026, Verschiebung 19)
+        if (bet) bet.end += 3600;
         if (bet && vorbei) S.arrival.stop = () => null;
       }
       if (bet && g.wetten.bet && g.navi.stopping) frist.push(g.wetten.bet.end - g.wetten.now(g.wetten.bet));

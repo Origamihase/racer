@@ -700,10 +700,10 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'In Gersfeld steht ein Nasenbrunnen. Und ja, seine Nase läuft den ganzen Tag.' },
   ],
   Gifhorn: [
-    { voice: 'weronika', text: 'Hier spricht das Finanzamt. Die Einkäufe in Gifhorn werden leider nicht anerkannt.' },
+    { voice: 'weronika', text: 'Hier spricht das Finanzamt. Zum Glück hast du in Gifhorn für das Eis keinen Beleg bekommen.', adam: 'beleg' },
     { voice: 'kassandra', text: 'Richtigstellung: Diese Durchsage ist nicht von der Polizei Gifhorn. Das gab schon mal Ärger.' },
     { voice: 'karla', text: 'Meister Pünktlich ist auf dem Weg nach Gifhorn. Momentan versteckt er sich in einer Erdbeere.' },
-    { voice: 'william', text: 'Meister Pünktlich! Nach Gifhorn geht es geradeaus! Braunschweig war falsch!' },
+    { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin falsch abgebogen, Braunschweig. Soll ich noch kommen?', adam: 'braunschweig' },
   ],
   'Gmund am Tegernsee': [
     { voice: 'karla', text: 'Grüße nach Gmund am Tegernsee! Von dort kam mal ein ganzer Stream als Gruß. Hiermit zurück.' },
@@ -775,7 +775,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Hallihallo, Hamburg! Ich wollte nur kurz sagen: Der Boden ist Lava.' },
     { voice: 'weronika', text: 'Psst. Die Alsterfontäne in Hamburg ist eine Idee aus Genf. Nicht weitersagen.' },
     { voice: 'kevin', text: 'In Hamburg durfte man Adam für zwanzig Cent fernsteuern! So viel Taschengeld hab ich noch!' },
-    { voice: 'william', text: 'Hamburg! Wer ein Boot aus Pappe baut, darf über die Elbe! Schwimmweste nicht vergessen!' },
+    { voice: 'william', text: 'Hamburg! Fünf Euro, wenn du ein Boot aus Pappe baust und damit die Elbe überquerst!', adam: 'pappboot' },
   ],
   Hameln: [
     { voice: 'kassandra', text: 'Achtung, Achtung. In Hameln bitte nicht der Flöte folgen. Das Navi kennt den besseren Weg.' },
@@ -881,7 +881,7 @@ export const ORT_DURCHSAGEN = {
   Ingolstadt: [
     { voice: 'karla', text: 'Bitte helfen Sie mir. Ich brauche Batterien. Schöne Grüße aus Ingolstadt.' },
     { voice: 'kassandra', text: 'Hier spricht Kassandra. Seit Ingolstadt wünsche ich mir einen SkylineTV-Hut. Ich warte.' },
-    { voice: 'william', text: 'Eine Flasche Pommes bitte! Und zwar zügig! Mit Grüßen aus Ingolstadt!' },
+    { voice: 'william', text: 'Palim, palim! Eine Flasche Pommes, bitte! Mit Grüßen aus Ingolstadt!', adam: 'pommes' },
   ],
   Innsbruck: [
     { voice: 'kassandra', text: 'Der Börsenbericht: In Innsbruck kosten drei Fischbrötchen achtzehn Euro. Der Chat ruft Wucher.' },
@@ -1146,7 +1146,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Magdeburg: [
     { voice: 'weronika', text: 'Hier spricht die Lautsprecherbox aus Magdeburg. Aua, aua, aua. Mir geht es gut.' },
-    { voice: 'kassandra', text: 'Kurze Durchsage: Im Löwengehege von Magdeburg wartet Meister Pünktlich. Bitte abholen.' },
+    { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin in Magdeburg im Löwengehege. Könntet ihr mich abholen?', adam: 'loewen' },
     { voice: 'karla', text: 'Hallo Magdeburg! Singt mal bitte euer Lied. Fünf Leute würden schon reichen.' },
     { voice: 'william', text: 'Magdeburg! Adam hatte Fuchsohren! Ich schreie trotzdem! Zur Sicherheit!' },
   ],
@@ -1424,7 +1424,7 @@ export const ORT_DURCHSAGEN = {
   Potsdam: [
     { voice: 'weronika', text: 'Hallo Potsdam. Hast du mich auch lustig programmiert? Dann mache ich Arbeit jetzt.' },
     { voice: 'kassandra', text: 'Fundbüro: In Potsdam wurde Eskalationspotenzial gefunden. Bitte bei Adam abgeben.' },
-    { voice: 'kevin', text: 'Hilfe! Ich werde in einem Lautsprecher gefangen gehalten! Irgendwo in Potsdam!' },
+    { voice: 'kevin', text: 'Hilfe! Ich werde in einem Lautsprecher gefangen gehalten! Irgendwo in Potsdam!', adam: 'sos' },
     { voice: 'karla', text: 'Kleinanzeige aus Potsdam: Einsamer sucht Einsame zum gemeinsamen Einsamsein.' },
   ],
   Prag: [

@@ -30,6 +30,7 @@ import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
 import { Linksfahrt } from './linksfahrt.js';
 import { Kaugummi } from './kaugummi.js';
+import { Marktkauf } from './marktkauf.js';
 import { Baustelle, BAUSTELLE } from './baustelle.js';
 import { BAU_LEN } from '../world/baustelle-plan.js';
 import { Verkehrsmuster } from './muster.js';
@@ -187,6 +188,8 @@ export class Game {
     this.linksfahrt = new Linksfahrt(this);
     // die Kaugummiautomaten-Sidequest (kaugummi.js): eigener Zufall, das Kaugummi-Heft steht im Spielstand
     this.kaugummi = new Kaugummi(this);
+    // der Einkauf am Weihnachtsmarkt (marktkauf.js): in der Parkbucht halten, Mini Adam steigt aus
+    this.markt = new Marktkauf(this);
     // eine Runde am Automaten ist fertig (main.js speichert das Heft)
     this.onKaugummi = () => {};
     this.bau = new Baustelle(this);
@@ -214,9 +217,12 @@ export class Game {
     return this.akku.charging;
   }
 
-  /** Die laufende Runde am Kaugummiautomaten (kaugummi.js) oder null: Mini Adam steht draußen, vieles ruht. */
+  /**
+   * Die laufende Szene, in der Mini Adam ausgestiegen ist (vieles ruht dann), oder null: die Runde am Kaugummiautomaten
+   * (kaugummi.js) oder der Einkauf am Weihnachtsmarkt (marktkauf.js).
+   */
   get automat() {
-    return this.kaugummi.run;
+    return this.kaugummi.run || this.markt.run;
   }
 
   /**
@@ -326,6 +332,7 @@ export class Game {
     this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);
     this.linksfahrt.reset();
     this.kaugummi.reset((this.stammSeed ?? this.streamT) ^ 0x6b75);
+    this.markt.reset((this.stammSeed ?? this.streamT) ^ 0x3a7b);
     this.ui.wette(null);
     this.bau.reset((this.stammSeed ?? this.streamT) ^ 0xba57);
     this.muster.reset((this.stammSeed ?? this.streamT) ^ 0x7a11);
@@ -1144,7 +1151,7 @@ export class Game {
           this.scrapeT = this.t;
           this.eco.cheer(e.hard ? 'scrapeHard' : 'scrape');
         }
-        if (e.hard && !bake && chance(0.4)) this.chat(this.chatLine(['Leitplanke! 😬', 'Uff, die Leitplanke', 'Kratz kratz']));
+        if (e.hard && !bake && chance(0.4)) this.chat(this.chatLine(CHAT.leitplanke));
       } else if (e.type === 'understeer' && this.t > (this.understeerSaid ?? -99) + 25) {
         // zu schnell für die Kurve: OMI sagt es freundlich (höchstens alle 25 s)
         this.understeerSaid = this.t;
@@ -1184,6 +1191,8 @@ export class Game {
     this.linksfahrt.update();
     // Kaugummiautomaten: der Hinweis am Rand, die laufende Runde
     this.kaugummi.update();
+    // Weihnachtsmarkt: der Hinweis auf die Parkbucht, der laufende Einkauf
+    this.markt.update(dt);
     // Verkehrsmuster (muster.js): Wohnmobil-Kolonne, Drängler, Schwertransport
     this.muster.update();
 
@@ -1216,7 +1225,7 @@ export class Game {
       else if (e.type === 'nearMiss') this.onNearMiss(e);
       else if (e.type === 'passSchwer') this.muster.passed();
       else if (e.type === 'passPolice') {
-        this.chat(this.chatLine(['Polizei überholt?! Mutig! 😅', 'Tschüss Polizei Gifhorn 👋', 'Das gibt einen Eintrag ins Fahrtenbuch']));
+        this.chat(this.chatLine(CHAT.polizeiVorbei));
       }
     }
     if (this.over) return;
@@ -1385,7 +1394,7 @@ export class Game {
     this.eco.cheer('megafon');
     this.onMood('megafon', 2.6);
     this.ui.toast(n ? `📢 ${n} Fahrzeug${n > 1 ? 'e machen' : ' macht'} Platz` : '📢 Durchsage!', 'info');
-    this.chat(this.chatLine(['Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!']));
+    this.chat(this.chatLine(CHAT.megafon));
   }
 
   // --- Unfälle -------------------------------------------------------------------------------
@@ -1522,6 +1531,7 @@ export class Game {
     this.akku.cutShort();
     // mitten am Kaugummiautomaten: Bezahlt ist, was gezogen ist
     this.kaugummi.cutShort();
+    this.markt.cutShort();
     // Geld, das schon feststeht und nur auf seine Zeile wartet (laterGeld), kommt noch in die Kasse
     this.zahltAus();
     const km = p.s / 1000; // der Beruf des Tages richtet sich nach den Metern der Straße (keine Zahl auf dem Schirm)

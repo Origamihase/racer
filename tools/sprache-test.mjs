@@ -12,7 +12,7 @@
 // - Die aktuelle Navi-Durchsage kommt immer, gekaufte Durchsagen verfallen nie und werden nie abgebrochen.
 // - Vorrang nach Frist: Wer zu einem Ereignis gehört, steht vor den anderen, wer am wenigsten Zeit hat, zuerst.
 import { messen } from './sprache-probe.mjs';
-import { Speech, STALE, GONG } from '../src/speech.js';
+import { Speech, STALE, GONG, SATZ_PAUSE } from '../src/speech.js';
 import { EXIT_CALL } from '../src/game/parts/ziel.js';
 import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
@@ -157,6 +157,68 @@ function ok(cond, msg) {
       const an = log.filter((x) => x.startsWith(`${k} an`)).length;
       ok(!drin && (kommt ? gongs === 2 && an === 1 : gongs === 1 && !an && log.some((x) => x.startsWith(`${k} weg`))), `Folge im Gong (stale ${stale}): ${log.join(' | ')}`);
       sp.stopAll();
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+}
+
+// --- Die kleine Pause zwischen zwei Sätzen (Rüttel-Probe, 22.12.2026) -----------------------------------------------
+// Zwischen zwei Sätzen liegt SATZ_PAUSE, auch wenn genau in ihr ein neuer dazukommt: Bis dahin begann mit jedem Einreihen
+// sofort der nächste, und zwei Stimmen klebten aneinander („… machen Sie die Straße frei!“ und gleich das Studio; in vier
+// Stunden Stream 31 von 522 dichten Übergängen). Auf eigener Uhr, je Fall ein Satz, der endet, und was 0,1 s später
+// geschieht: ein neuer Satz (hinter einem wartenden oder in die leere Schlange), eine Szene endet, der Aufrufer schiebt
+// ihn mit onEnd nach. Ein Satz einer Folge wartet nicht, und nach stopAll (neuer Stream) keiner.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let now = 0;
+  let timers = [];
+  let tid = 0;
+  performance.now = () => now;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: now + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const bis = (ms) => {
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > ms) break;
+      const x = timers.shift();
+      now = Math.max(now, x.at);
+      x.fn();
+    }
+    now = ms;
+  };
+  const faelle = {
+    'ein neuer Satz, einer wartet': { wartet: true, tu: (sp, o) => sp.say('Das Naviziel wurde umgestellt.', 'board', { ...o('neu'), stale: Infinity }), erst: 'alt', pause: true },
+    'ein neuer Satz in die leere Schlange': { tu: (sp, o) => sp.say('Der Chat hat richtig Spaß.', 'sprachstudio', o('neu')), erst: 'neu', pause: true },
+    'eine Szene endet': { wartet: true, vorher: (sp) => sp.szene(true), tu: (sp) => sp.szene(false), erst: 'alt', pause: true },
+    'mit onEnd nachgeschoben': { onEnd: (sp, o) => sp.say('Und noch etwas.', 'board', o('neu')), erst: 'neu', pause: true },
+    'ein Satz einer Folge': { tu: (sp, o) => sp.say('Willkommen bei BrunnenTV', 'adam', { ...o('neu'), episode: true }), erst: 'neu', pause: false },
+    'ein neuer Stream': { tu: (sp, o) => (sp.stopAll(), sp.say('Hallo Partypeople!', 'adam', o('neu'))), erst: 'neu', pause: false },
+  };
+  try {
+    for (const [name, { wartet, vorher, onEnd, tu, erst, pause }] of Object.entries(faelle)) {
+      const sp = new Speech();
+      const an = [];
+      let ende = null;
+      const o = (k) => ({ priority: true, onStart: () => an.push({ k, t: now }) });
+      const d = sp.say('Achtung, Achtung! Bitte machen Sie die Straße frei!', 'karla', { ds: true, onEnd: () => ((ende = now), onEnd?.(sp, o)) });
+      if (wartet) sp.say('Achtung, da vorne steht ein Brunnen.', 'board', { ...o('alt'), stale: 30 });
+      vorher?.(sp);
+      bis(now + d * 1000);
+      const t = now;
+      if (tu) {
+        bis(t + 100);
+        tu(sp, o);
+      }
+      bis(t + 5000);
+      const [a, b] = an;
+      const luft = a ? (a.t - ende) / 1000 : NaN;
+      ok(ende === t && a?.k === erst && (pause ? Math.abs(luft - SATZ_PAUSE) < 1e-6 : luft <= 0.1 + 1e-6), `Pause nach einem Satz, ${name}: ${an.map((x) => `${x.k} ${((x.t - ende) / 1000).toFixed(3)} s danach`).join(', ') || 'niemand spricht'}`);
+      ok(!wartet || !tu || name.includes('Szene') || b?.k === 'neu', `Pause nach einem Satz, ${name}: Der neue Satz kommt nie`);
+      sp.stopAll();
+      bis(now + 1000);
     }
   } finally {
     performance.now = saved.perf;
@@ -412,7 +474,7 @@ function ok(cond, msg) {
           }
         };
         lauf(30);
-        while (sp.busy || sp.queue.length) lauf(0.5);
+        while (sp.busy || sp.queue.length || sp.satzPause) lauf(0.5);
         // ein langer Satz spricht; dahinter warten Sätze mit verschiedenen Fristen und die Ansage eines Liedes
         const saetze = [];
         const warte = (text, voice, o) => {
@@ -550,7 +612,7 @@ function ok(cond, msg) {
       // oft lange keiner, weil eine Ausfahrt davor liegt); es spricht noch ein langer Satz, dann wird gehupt
       lauf(20);
       for (let t = 0; t < 600 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping); t++) lauf(1);
-      while (sp.busy || sp.queue.length) lauf(0.2);
+      while (sp.busy || sp.queue.length || sp.satzPause) lauf(0.2);
       if (g.offAutobahn) continue;
       const s0 = g.player.s + 150;
       g.landmark = { type: 'brunnen', s: s0, seen: true, seenT: g.t, greeted: false, id: g.scenery.request('brunnen', s0) };
@@ -679,7 +741,7 @@ function ok(cond, msg) {
       }
     };
     lauf(20);
-    for (let t = 0; t < 900 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping || g.halt || sp.busy || sp.queue.length); t++) lauf(1);
+    for (let t = 0; t < 900 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping || g.halt || sp.busy || sp.queue.length || sp.satzPause); t++) lauf(1);
     return g.offAutobahn || g.tv || g.charging ? null : { sim, g, sp, log, lauf };
   };
   // der Satz beginnt, gleich darauf beginnt eine Folge (sie bricht ihn ab), während ihr ändert sich die Lage (aendern),
@@ -1175,16 +1237,19 @@ for (const fall of ['vor dem Gong', 'im Gong', 'anderer Auftrag']) {
  * Jede Navi-Durchsage wird ganz gesprochen – außer ein neueres Gebot hat sie ersetzt, bevor OMI dran war (Game.announceTarget
  * wortlaut): Dann entfällt sie, und die des neueren Auftrags steht schon an oder wartet in der Szene (gemuetlich/12: Köln
  * wartete noch hinter dem Studio, als Bad Hersfeld das neue Ziel wurde). Kommen mehrere Gebote, während OMI wartet, ist das
- * die letzte; jede dazwischen prüft ihr eigener Durchgang. Ergebnis: die Fehler als Text.
+ * die letzte; jede dazwischen prüft ihr eigener Durchgang. In einem Rennen springt das Ziel mit jedem Gebot, und angesagt
+ * wird erst der Gewinner: Dann muss danach noch eine kommen. Ihr Gong klingt nur, solange sie gilt; überboten werden kann
+ * sie noch in den Sekunden zwischen Gong und Satz. Ergebnis: die Fehler als Text.
  */
 function naviFehler(alle) {
   const fehler = [];
   const navi = alle.filter((x) => x.k === 'Navi-Durchsage');
   for (const [i, s] of navi.entries()) {
     const was = `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“`;
-    if (s.ersetztDurch !== undefined && s.auftrag !== undefined && s.ersetztDurch !== s.auftrag && s.gongs.every((q) => q.gehalten !== undefined)) {
-      const neu = navi.slice(i + 1).find((x) => x.lauf === s.lauf && x.auftrag === s.ersetztDurch);
-      if (s.dropped === undefined || s.started !== null || !neu || (neu.vorgemerkt ?? neu.t0) > s.t0 + s.dropped) fehler.push(`${was} ersetzt, aber doch gesprochen oder ohne Nachfolgerin`);
+    if (s.ersetztDurch !== undefined && s.auftrag !== undefined && s.gongs.every((q) => q.gehalten !== undefined || q.galt)) {
+      const rennen = s.ersetztDurch === s.auftrag;
+      const neu = navi.slice(i + 1).find((x) => x.lauf === s.lauf && (rennen ? x.auftrag > s.auftrag : x.auftrag === s.ersetztDurch));
+      if (s.dropped === undefined || s.started !== null || !neu || (!rennen && (neu.vorgemerkt ?? neu.t0) > s.t0 + s.dropped)) fehler.push(`${was} ersetzt, aber doch gesprochen oder ohne Nachfolgerin`);
     } else if (!s.ended) fehler.push(`${was} nicht ganz gesprochen`);
   }
   return fehler;
@@ -1213,6 +1278,31 @@ for (const [name, orte, weg] of [['zweimal dasselbe Ziel', [0, 0]], ['zweimal da
   const fehler = naviFehler(saetze);
   ok(new Set(texte).size === orte.length && (weg ? !ganz.length : ganz.length === 1 && ganz[0] === texte.at(-1)), `${name}: gesprochen wurde ${ganz.map((t) => `„${t}“`).join(', ') || 'keine'} (bestellt: ${texte.join(' · ')})`);
   ok(weg ? fehler.length === 1 : !fehler.length, `${name}: Die Messung meldet ${fehler.join(' · ') || 'nichts'}`);
+}
+
+// Überboten zwischen Gong und Satz: Als ihr Gong klang, galt sie noch, der Satz entfällt. Ein ruhiges Gebot sagt sein Ziel
+// gleich selbst an, ein Rennen erst seinen Gewinner – auch wenn die Messzeit vorher endet. Gegenproben: Geht dessen Durchsage
+// verloren, oder klang der Gong, obwohl sie nicht mehr galt, meldet es die Messung. (22.12.2026, mittel/11: Gersfeld, eine
+// Sekunde nach dem Gong von Kirchheim überboten; die Messung hielt die Durchsage für verloren.)
+for (const [name, nach, weg] of [['ruhiges Gebot im Gong', 0], ['Rennen im Gong', 3], ['Rennen im Gong, der Gewinner geht verloren', 3, true]]) {
+  const { saetze } = messen({ min: 1 / 60, laeufe: [['gemuetlich', 12]], vorbereiten: (g) => {
+    const [alt, neu] = ['Köln', 'Würzburg'].map((n) => g.navi.targets.find((t) => t.name === n));
+    g.T.bid = 300; // (kein echtes Gebot dazwischen)
+    g.navi.overbid(g.player.s, 'Dachs', 10, alt);
+    g.announceTarget(alt);
+    g.later(0.6, () => {
+      g.navi.overbid(g.player.s, 'Dachs', 20, neu);
+      g.later(nach, () => {
+        if (weg) g.say = () => null;
+        g.announceTarget(neu);
+      });
+    });
+  } });
+  const [s, neu, ...rest] = saetze.filter((x) => x.k === 'Navi-Durchsage');
+  const fehler = naviFehler(saetze);
+  ok(!rest.length && s.gongs.length === 1 && s.gongs[0].galt && s.dropped !== undefined && !s.starts.length && (weg ? !neu : neu?.ended), `${name}: ${JSON.stringify([s, neu, ...rest])}`);
+  ok(weg ? fehler.length === 1 : !fehler.length, `${name}: Die Messung meldet ${fehler.join(' · ') || 'nichts'}`);
+  if (!weg) ok(naviFehler([{ ...s, gongs: [{ ...s.gongs[0], galt: false }] }, neu]).length === 1, `${name}: Ein Gong zu einer Durchsage, die schon nicht mehr galt, fällt nicht auf`);
 }
 
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });

@@ -680,6 +680,7 @@ export class Traffic {
     const rampX = this.rampe && E ? E.rampX : null;
 
     // Spieler-Interaktion: Unfälle, knappe Überholmanöver, Auffahrschutz von hinten
+    let geschont = false;
     for (const c of seen ? objs : NONE) {
       const cx = c.x + this.shiftAt(c.s) - (rampX ? rampX(c.s - E.fs) : 0);
       const dx = Math.abs(cx - player.x);
@@ -691,6 +692,7 @@ export class Traffic {
           // KI würde auffahren: zurücksetzen statt Unfall (fair bleiben)
           c.s = player.s - (c.len + player.len) / 2 - 0.4;
           c.speed = Math.min(c.speed, player.speed * 0.95);
+          geschont = true;
         } else {
           c.contactT = t; // wer gerade gestreift wurde, zählt beim Vorbeifahren nicht als „haarscharf“
           this.events.push({ type: 'crash', car: c, ds, dx: cx - player.x, latOverlap, lonOverlap });
@@ -708,6 +710,9 @@ export class Traffic {
       }
       if (ds > 0) c.passed = false;
     }
+
+    // Der Auffahrschutz kann einen Wagen in seinen Hintermann geschoben haben. Noch vor dem Zeichnen trennen.
+    if (geschont) this.netz(hin);
 
     // Aufräumen + Darstellung
     const keep = [];
@@ -863,24 +868,24 @@ export class Traffic {
    * das Heck des Hinausziehenden; der wartete auf ihn (nebenan), er auf den – und kam der Vordere weder vor noch zurück
    * (dicht hinter dem stehenden Mini Adam), standen beide ineinander verhakt, bis Mini Adam weiterfuhr.
    */
-  netz(R) {
-    const cars = R.cars;
+  netz(R, reihe = null) {
+    const cars = reihe || R.cars;
     const dir = R.dir;
     for (let i = 0; i < cars.length; i++) {
+      const front = cars[i];
       for (let j = i + 1; j < cars.length; j++) {
-        const a = cars[i];
-        const bq = cars[j];
-        const quer = Math.abs(a.x - bq.x) - (a.w + bq.w) / 2;
+        const back = cars[j];
+        const quer = Math.abs(front.x - back.x) - (front.w + back.w) / 2;
         if (quer >= AUS.luft) continue;
-        const ds = dir * (bq.s - a.s);
-        const minD = (a.len + bq.len) / 2 + 0.5;
-        if (Math.abs(ds) < minD) {
-          const back = ds > 0 ? a : bq;
-          const front = ds > 0 ? bq : a;
-          if (quer > -0.2 && !this.auffahren(back, front, minD - Math.abs(ds))) continue;
-          back.s = front.s - dir * minD;
-          back.speed = Math.min(back.speed, front.speed);
-        }
+        const ds = dir * (front.s - back.s);
+        const minD = (front.len + back.len) / 2 + 0.5;
+        if ((reihe ? ds : Math.abs(ds)) >= minD) continue;
+        // Erst bei einem engen Paar eine Kopie von vorn nach hinten ordnen. So erreicht eine Korrektur im
+        // selben Bild auch den letzten Hintermann. Die Reihenfolge für die nächste Fahrentscheidung bleibt.
+        if (!reihe) return this.netz(R, [...cars].sort((a, b) => dir * (b.s - a.s)));
+        if (quer > -0.2 && !this.auffahren(back, front, minD - ds)) continue;
+        back.s = front.s - dir * minD;
+        back.speed = Math.min(back.speed, front.speed);
       }
     }
   }

@@ -539,7 +539,7 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
   const stumm = () => !!(g.tv || g.funkloch > 0 || g.charging || g.automat);
   let lauf = null;
   for (let versuch = 0; versuch < 20 && !lauf; versuch++) {
-    for (let i = 0; i < 600 && (stumm() || sp.busy || sp.queue.length); i++) S.step(0.5);
+    for (let i = 0; i < 600 && (stumm() || sp.busy || sp.queue.length || sp.satzPause); i++) S.step(0.5);
     const n4 = said.length;
     const r = { gestoert: false, bananeFrei: 0 };
     const schritt = (dt) => {
@@ -609,7 +609,7 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
     };
     const stumm = () => !!(g.tv || g.funkloch > 0 || g.charging || g.automat);
     const ruhig = () => {
-      for (let i = 0; i < 2000 && (stumm() || sp.busy || sp.queue.length); i++) S.step(0.5);
+      for (let i = 0; i < 2000 && (stumm() || sp.busy || sp.queue.length || sp.satzPause); i++) S.step(0.5);
       return !stumm();
     };
     // spricht, bis die Ansage text dran ist (was schon wartete, vorgespult)

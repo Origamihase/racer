@@ -1,6 +1,6 @@
 # Befunde Paket 68
 
-## Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, Stream 06.04.2017, hochgeladen 2017-04-07, LIVE-Aufzeichnung 3:45:54)
+## Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, Stream 2017-04-06, hochgeladen 2017-04-07, LIVE-Aufzeichnung 3:45:54)
 https://youtu.be/nDh92KoOLdU
 Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altstadt: drei Jackpot-Spiele mit Passanten, ein Besuch bei Tom von Zentrum TV im Augustiner und danach ein fast leerer Rummel (Altstadtfrühling am Domplatz) mit Schießbude, Tombola, Kettenkarussell und Autoscooter. Das sehr frühe SkylineTV hat unter 1000 Abonnenten und rund 80–120 Zuschauer. Am Ende wird Dresden als nächste Stadt ersteigert.
 
@@ -20,12 +20,12 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Mechanik] 0:06:51 – Erstes Städtegebot: 2 € für Hannover.
 - [Idee] 0:07:21 – Adams eigene frühe Idee einer Live-Map auf einer neuen Homepage (mit Logo und Sofortüberweisung), „damit auch der Letzte kapiert, wo er uns auflauern muss“, wie das Tracking beim Pizzaboten. Das ist ein Ursprung des späteren Live-Stalkings.
 - [Mechanik] 0:08:45 – Spiel 1, Klorollen-Spiel: Eine Klorolle auf dem Kopf soll durch Nicken auf eine zweite Rolle fallen (höchstens aus Kinnhöhe), 5 Runden.
-- [Gag] 0:08:45 – Die erste Passantin: „Bin ich so suspekt? – Ich gucke ernst“. Sie sei früher wegen ihres trockenen Humors „immer auf die Fresse geflogen“.
+- [Gag] 0:08:45 – Die ersten Angesprochenen trauen Adam nicht (0:10:13): „Du traust mir nicht oder traust du dem Spiel nicht?“ – „Beiden.“ – „Bin ich so suspekt?“ – „Ich bin mir nicht sicher.“ Adam erklärt sich: „Das Problem ist, dass ich ernst gucke. Aber normalerweise schließe ich damit immer Geschäfte ab.“ Mit seinem trockenen Humor sei er früher „immer auf die Fresse geflogen“.
 - [Fakt] 0:11:02 – Das Funkmikro kostet „bei Ebay 700 Euro“.
 - [Gag] 0:13:00 – Adam verliert trotz Bonusrunden („Der Wind, das ist unfair“), der Gegner bekommt 40 €. Adam: „hätte ich bei Facebook in Werbung reinballern können“, das sei eben eine „Betriebsausgabe“.
-- [Gag] 0:17:17 – Erster Auftritt des RUNNING GAGS „Tschüss, du Betrüger“ als Verabschiedung. Er kommt immer wieder: 0:26:29, 0:39:04, 1:03:56 („ich habe doch noch gar nicht Tschüss du Betrüger gesagt, dann muss er doch dableiben“), 1:11:12, 1:28:20, 2:10:41, 2:24:35, 2:36:39 („Betrügerin“), 3:05:51, 3:13:02, 3:32:57, 3:36:26. Ganz am Ende heißt es „Tschüss, ihr Betrüger … also nicht alle, nur die Haters“ (3:45:39).
+- [Gag] 0:17:17 – Früher Auftritt des RUNNING GAGS „Tschüss, du Betrüger“ als Verabschiedung (der früheste belegte stammt vom 23.3.17 aus Berlin, _A-5RB2Xbgo 2:02). Er kommt immer wieder: 0:26:29, 0:39:04, 1:03:56 („ich habe doch noch gar nicht Tschüss du Betrüger gesagt, dann muss er doch dableiben“), 1:11:12, 1:28:20, 2:10:41, 2:24:35, 2:36:39 („Betrügerin“), 3:05:51, 3:13:02, 3:32:57, 3:36:26. Ganz am Ende heißt es „Tschüss, ihr Betrüger … also nicht alle, nur die Haters“ (3:45:39).
 - [Fakt] 0:17:25 – Adam hat die Spiele nie geübt. Beim Hula-Hoop-Spiel in Berlin galt „faire Bedingungen für faire Bürger“.
-- [Gag] 0:17:53 – Eine Klorolle hängt an der Ladentür eines Bekleidungsgeschäfts. Chatter Texler will die Servicenummer (0800) anrufen; Adam spielt das Telefonat: „Entschuldigung, da ist eine Klorolle an den Schränken dran.“
+- [Gag] 0:17:53 – Eine Klorolle hängt an der Ladentür eines Bekleidungsgeschäfts. Chatter Texler will die Servicenummer (0800) anrufen; weil dort nur eine allgemeine Hotline abhebt, geht Adam selbst in den Laden und meldet seine eigenen Klorollen: „Da ist eine Klorolle an den Schränken dran.“ (0:21:11) Eine nimmt er wieder mit, weil sie noch „ganz frisch“ aussieht.
 - [Gag] 0:22:16 – Das Quietsch-Schweinchen (aus der Zoohandlung, eigentlich für einen Hund gekauft). Es sollte schon in London und Amsterdam hinter Leute gehalten werden.
 - [Mechanik] 0:23:55 – Spiel 2 nach einer US-Show (Link von Chris von Massengeschmack): „Ich gebe Ihnen 5 Euro, wenn Sie nicht in das Mikrofon sprechen.“ Alle sagen nur „Keine Lust“. Adams Fazit: „Erfurt schwimmt im Geld“, „Seltsame Menschen hier“.
 - [Mechanik] 0:26:36 – Ernstbleiben als best of three, mit Störung durch das Schweinchen; schon ein zuckender Mundwinkel zählt. Adam gewinnt 2:1.
@@ -35,7 +35,7 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 ### Teil 2 (0:30 – 1:00)
 - [Mechanik] 0:29:49 – Gebot 2,22 € für Chemnitz („Schnapszahlen“). Regeln: Verwendungszweck „Stadt Leerzeichen Name“; Ortsteile sind möglich, LTE wird vorab geprüft, Inseln gehen auch. Für das Ausland gelten Mindestgebote laut AGB auf skylinetv.com/tour.
 - [Gag] 0:29:49 – „Belinkung ist ein normales Wort, das benutze ich als Webdesigner“.
-- [Mechanik] 0:31:55 – Spiel 3, Würfel-Kopfrechnen: vier Würfel werden multipliziert, Jackpot 20 €. Adam sagt „zu selbstsicher“ 400 statt 500; richtig wäre 144 gewesen. Nächsten Donnerstag geht es um 30 €, „keine Bonusrunden mehr aus Mitleid“.
+- [Mechanik] 0:31:55 – Spiel 3, Würfel-Kopfrechnen: vier Würfel werden multipliziert, Jackpot 20 €. Adam ruft 400 und verrechnet sich beim Verbessern gleich noch einmal („Sind 525 oder sowas“, richtig 500): „Da war ich zu selbstsicher.“ Die letzte Runde geht mit 144 (2 × 3 × 4 × 6) offenbar an ihn. Nächsten Donnerstag geht es um 30 €, „ich werde keine Bonusrunden mehr verteilen“.
 - [Gag] 0:32:07 – „Erfurt ist die reichste Stadt weltweit“.
 - [Fakt] 0:33:10 – Die Domain skyline.tv hätte 500 Dollar gekostet; es gibt außerdem einen anderen YouTube-Kanal namens „Skyline“. Adam selbst: „Name mit großer Wortschöpfungshöhe“.
 - [Fakt] 0:34:31 – Freizeitpark: Adam wird nach zwei Achterbahnen übel, ist aber auch schon achtmal am Stück gefahren. Im Heide Park Soltau bräuchte er eine Drehgenehmigung.
@@ -43,7 +43,7 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Gag] 0:41:43 – Sonderzusammenfassung für Heiko, der kurz Wäsche holt. Dazu 0:46:40: Adams Waschmaschine zeigt immer 3 Minuten an, in der letzten Minute passiert nichts, dann macht es „Klong“. Später (3:39:04): „du brauchst eine schnellere Waschmaschine“.
 - [Mechanik] 0:43:09 – Auf skylinetv.com/live bzw. /tour stehen alle Gebote („damit wir nach Hawaii fliegen“).
 - [Mechanik] 0:44:01 – Friseur live für 20 € (der Pony ist zu lang). Ausgeschlossen ist ein Irokese, weil er wichtige Termine mit seriösen Kunden hat; Haarkreide oder Faschingsfarbe wären denkbar.
-- [Fakt] 0:44:01 – Adam „würde gern blondierter Low-Carber mit Hornbrille sein“.
+- [Fakt] 0:44:01 – Adam über seinen fehlenden Sinn für Mode: „ich würde gern so ein … blondierter Low-Carber sein, der mit seiner Hornbrille durch die Gegend zieht“ (0:47:40).
 - [Ort] 0:44:53 – Wenigemarkt und Hotel am Kaisersaal; „Erfurt hat alles“.
 - [Fakt] 0:44:53 – Die Kamera gehört Adam; ihr Zoom eignet sich für versteckte Kamera.
 - [Mechanik] 0:46:19 – Chat-Fragen-Trio für den Abend: Ringtennisverein, Busse, Farbe der Sparkasse.
@@ -58,7 +58,7 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Idee] Würfel-Kopfrechnen als Minispiel; eine Durchsage „Erfurt ist die reichste Stadt weltweit“, wenn niemand 5 € annimmt.
 
 ### Teil 3 (1:00 – 1:30)
-- [Gag] 1:02:55 – Ringtennis: „Irgendwann, wenn ihr nicht damit rechnet, komme ich aus dem Hinterhalt und spiele Ringtennis.“
+- [Gag] 1:02:55 – Adam verspricht, eines Tages in einer ersteigerten Stadt spontan in einen Ringtennisverein zu gehen, dessen Besitzer schon vorher Bescheid weiß: „Irgendwann, aber dann, wenn ihr nicht damit rechnet, dann komme ich aus dem Hinterhalt, so wie immer in diesem Stream.“
 - [Gag] 1:03:43 – Das 5-€-Spiel an einer Ente versucht: „verloren, ich dachte die Tiere kapieren das wenigstens“.
 - [Ort] 1:04:17 – Touristen aus der Lausitz. Thema ist die Gartenmesse ega („Du und dein Garten“); die Enten „sitzen da wie Plastiken“.
 - [Gag] 1:05:27 – Der Augustiner-Wirt Uwe will nicht rauskommen. Adams Regel: „Die Quote von Leuten vor der Kamera ist am niedrigsten, wenn sie in einem Gebäude sind“. Es gibt Bier vom Holzfass.
@@ -72,7 +72,7 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Fakt] 1:18:36 – ADAM-FAKT: In der 4. Klasse bezahlte Adam Mitschüler fürs Ausmalen seiner Mandalas mit „Adam-Bonuspunkten“. In der 5. Klasse bekam er eine schriftliche Missbilligung mit der Begründung „Adam hat seinen Mitschülern sogenannte Adam-Bonuspunkte geschenkt“.
 - [Person] 1:18:36 – Tom stammt aus einem Dorf am Großen Inselsberg (Wald, Staudämme, Sauerampfer).
 - [Mechanik] 1:22:31 – Gebote: Esslingen 2,50 €, 1:28:27 Schwerin 3,17 € (Master).
-- [Fakt] 1:23:01 – Adam trägt meistens blaue Hemden und war fünf Tage unrasiert („Yeti“).
+- [Fakt] 1:23:01 – Adam trägt wegen seiner blauen Augen meistens blaue Hemden, „und dann finden die Leute das aber irgendwann langweilig“. Fünf Tage unrasiert war dagegen offenbar Gast Tom („Ich sah aus wie ein Yeti heute Nachmittag“, 1:23:14), für Adams Besuch hat er sich extra rasiert.
 - [Fakt] 1:26:34 – Der Kanal hat 958 Abonnenten. Adam hat Facebook-Werbung für 30 € mit Zielgebiet Erfurt geschaltet. Im Chat sind „so wenig Leute, dass wir namentlich begrüßen können“.
 - [Gag] 1:28:50 – „Nie wieder Alkohol, aber ich merke es nur ganz leicht“. Bei Trinkpäckchen hat er Angst, Plastik mitzutrinken.
 - [Idee] „Adam-Bonuspunkte“ als Spielwährung oder Sammelpunkte, die jemand „schriftlich missbilligt“.
@@ -95,15 +95,15 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Gag] 1:48:00 – Sparkassenfarbe aufgelöst: kaum Rot, Schlagschatten wie in den 90ern, beige-gelber Rand. Dazu ein gespielter Photoshop-Kunde: „Herr Wolke, das sieht aus wie aus den 90ern.“
 - [Gag] 1:49:00 – Rabattschild „20 % auf alles außer Dienstleistung“.
 - [Gag] 1:50:03 – „Meine Galerie, gekauft mit Vernissage, ich bin Künstler.“
-- [Fakt] 1:50:17 – In München lief Adam drei Stunden im Kreis zum Zoo.
+- [Fakt] 1:50:17 – In München liefen sie „irgendwie drei Stunden im Kreis“, um den ZOB (Busbahnhof) zu suchen.
 - [Fakt] 1:50:30 – Böller vergessen: „normalerweise zünde ich immer einen Eiswaffel-Böller“ (Ende der München-Folge, Englischer Garten).
-- [Gag] 1:50:51 – QR-Code „Erfurt-App“ mit rot markiertem R, daraus wird eine „Presseanfrage“.
+- [Gag] 1:50:51 – QR-Code „Erfurt-App“ mit offenbar rot markiertem „ER“, daraus wird eine „Presseanfrage“.
 - [Gag] 1:52:46 – Der Laden heißt „Tarama“, alle lesen Tamara.
 - [Gag] 1:53:51 – Fake-Telefonat mit dem Callcenter-Typen der Vorwoche: „wollte mir was verkaufen, dann wollte ich kaufen, dann wollte er nicht mehr“.
 - [Gag] 1:54:55 – Schild mit durchgestrichenem „Eis“. 1:55:13 Spendenkasten Theatrum Mundi „vorübergehend außer Betrieb“.
 - [Gag] 1:56:06 – „Wenn ich in einer Stadt mit mindestens 200.000 Einwohnern ein leeres Fest gesehen habe, dann hier.“
 - [Gag] 1:56:53 – Technikpanne: Akku- und Speicherkartenwechsel (64 GB), Bluescreen, ein lockeres HDMI-Kabel, „fünf Techniker“.
-- [Mechanik] 1:58:14 – Katharina schickt 2,50 € für Zuckerwatte („ich esse eine auf dich mit“). Die Zuckerwatte kostet 2 €, also bleibt Gewinn.
+- [Mechanik] 1:58:14 – Katharina schickt 2,50 € für Zuckerwatte („ich esse eine auf dich mit“). Adam rechnet: „Wenn ich die Zuckerwatte jetzt erwische für zwei Euro, dann habe ich sogar Gewinn gemacht“. Am Stand kostet sie dann offenbar nur 1,50 € (2:00:56).
 - [Gag] 1:58:37 – Fake: „Stadt hat abgesperrt, alles hier sind Komparsen, 30 Passanten“. Chat: „sogar die Straßenbahn konnten wir uns leisten“.
 - [Idee] Durchsage „Alles hier sind Komparsen“ bei leerem Level; ein Quietsch-Schweinchen-Item, das man an NPC-Kinder verschenkt.
 
@@ -111,31 +111,31 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Fakt] 2:02:08 – Equipment-Erklärung: Licht, LTE-Stick am Cube, Empfangsverstärker, Funkempfänger, Spezialakku.
 - [Gag] 2:03:00 – Am Fahrgeschäft gibt es die Kotztüte beim Bezahlen. Autoscooter kostet 6 €; mittwochs ist Familientag („guter Wille zählt“).
 - [Fakt] 2:04:05 – SCHOKOBANANEN-INDEX: „Wie andere Länder den Big-Mac-Index haben, gucke ich, was die Schokobanane kostet.“ Norddeutschland 1,50–2 €, Weihnachtsmarkt Frankfurt 4,50 €, hier 2 €.
-- [Gag] 2:04:45 – Eine Standfrau schenkt ihm Fruchtspieße: „normalerweise nehme ich nur Geldspenden“.
+- [Gag] 2:04:45 – Eine Besucherin, die offenbar welche auf Vorrat gekauft hat, schenkt ihm Fruchtspieße. Adam: „Normalerweise nehme ich nur Geldspenden an, aber das ist praktisch.“
 - [Mechanik] 2:06:18 – Kapconi schickt 1,11 € für das niedlichste Pony auf dem Kinderkarussell. Um 2:10:24 wird Adam abgewiesen („nur für Kinder“): „Aber ich bin gar nicht so groß … Dann gehe ich zur Konkurrenz. Tschüss, du Betrüger … so etwas Freches.“
 - [Mechanik] 2:09:04 – Ratti schickt 2 € für Automaten und 2 € für die Geisterbahn.
 - [Mechanik] 2:09:42 – Gebot Leer (Capandra).
-- [Gag] 2:11:17 – Spielhalle: Er „würde drei Musiken gleichzeitig laufen lassen, damit es nicht automatisch erkannt wird“ (Musikrechte). Erwähnt wird auch der Minion-Greifautomat aus der Wien-Folge. Ein Lichtspiel für 50 Cent geht verloren.
-- [Mechanik] 2:14:15 – Aktion Polarstern: eine Rose schießen und einer Dame schenken.
+- [Gag] 2:11:17 – In der Spielhalle läuft dreimal Musik durcheinander: „Ich glaube, das haben sie extra gemacht für den Livestream, … damit es nicht automatisch erkannt werden kann.“ (Musikrechte) Am Greifautomaten versucht Adam für 1 € einen gelben Minion („das ist todsicher“), offenbar vergeblich wie schon in der Wien-Folge. Auch das Lichtspiel für 50 Cent geht verloren: „Man darf mich wirklich nicht auf so eine Kirmes lassen“.
+- [Mechanik] 2:14:15 – Auftrag von Polarstorm (macht auch den Schnitt): eine Rose schießen und einer Dame schenken.
 - [Fakt] 2:14:15 – „Da ich keine Werbung schalte, habe ich es schwer bei YouTube.“
 - [Gag] 2:14:15 – Schießbude für 40 Cent pro Schuss bzw. 10 Schuss für 4 €. „In Erfurt ist der Kunde König“ (lange Wartezeit), „Ich rede gerne mit mir selbst und mit anderen Leuten“, „Ich bin ein Naturtalent“: Anfängerglück mit zwei Rosen („20-Cent-Rosen für 4 €“, „sieht so schön billig aus“).
 - [Fakt] 2:24:59 – Münzschieber gibt es in Deutschland nur mit Token, in England mit echtem Geld; das sollte für die London-Folge gedreht werden.
 - [Gag] 2:25:41 – „Ich liebe Tombola, sie sind immer so seriös“: 5 Lose, alles Nieten. Lose gelten auch nächstes Jahr, Hauptgewinn ist eine große Banane, dazu „Glückspilz“.
 - [Fakt] 2:27:19 – ADAM-FAKT: Mit 14 machte er auf dem Flohmarkt eine eigene Tombola. Eine Frau kaufte die halbe Tombola leer, „bevor das Ordnungsamt kommen konnte“. Selbsteinschätzung: „ich werde leicht süchtig“.
-- [Gag] 2:30:10 – „Bieten Sie das Abreißen als Dienstleistung an?“
+- [Gag] 2:30:10 – 33 Lose kosten nur 10 €, aber Adam scheut das Aufreißen: „Bieten Sie das als Dienstleistung an, dass ich die 33 Lose kaufe und Sie reißen das für einen ab und ich komme nach 5 Minuten wieder“? Im Automatencenter macht er es angeblich genauso: „Ich lasse einfach den Automaten laufen und dann gehe ich weg und dann beschwere ich mich, falls sich doch jemand drangesetzt hat.“
 - [Idee] Schokobananen-Index als Preisanzeige pro Stadt; Schießbude „20-Cent-Rosen für 4 €“ als Minispiel.
 
 ### Teil 6 (2:30 – 3:00)
-- [Mechanik] 2:32:07 – Gebote: 50 € (Hannover?) und 34 € von Ingo, dem Lupferkönig, der schon München ersteigert hatte. Herbert G. aus Bochum: „Adam, such dir was aus“. Verlängerungsregel: Ein Gebot nach 20:55 verlängert die Auktion um 5 Minuten („warum führt eBay das nicht ein“).
+- [Mechanik] 2:32:07 – Gebote: 50 € für Hannover und 34 €, sie kommen von Ingo und von Lupferkönig, der schon München ersteigert hatte. Herbert G., der schon Bochum ersteigert hatte, überließ Adam beim letzten Mal sogar die Wahl: „hier, Adam, such dir was aus“. Verlängerungsregel: Ein Gebot nach 20:55 verlängert die Auktion um 5 Minuten („Ich frage mich, warum eBay das nicht einführt.“ Global Beam aus dem Chat, 2:34:06: „eBay hatte das, wurde aber abgeschafft.“).
 - [Gag] 2:34:22 – Rosen verschenkt. Autoscooter allein? Der Chat ist dagegen: „Ich suche jemanden, der mit mir Autoscooter fährt.“
 - [Ort] 2:37:27 – Spiegellabyrinth „Jumanji“ in „3D“ für 3,50 €, „billig gemacht“.
-- [Gag] 2:37:27 – Fake-Anstoßen „für den Trailer – Fake-Kanal number one“. „Hier bin ich öfters oben, denke viel über mein Leben nach.“ An der Rutsche korrigiert er die Grammatik: „nach dem Rutschen ist nominalisiert, großschreiben“.
+- [Gag] 2:37:27 – Fake-Anstoßen „für den Trailer – Fake-Kanal number one“. „Hier bin ich öfters oben, denke viel über mein Leben nach.“ An der Rutsche korrigiert er die Grammatik: „Nach dem Rutschen, das ist ein nominalisiertes Verb. Ich bitte euch, bitte großschreiben nächstes Mal.“ (2:44:01) Offenbar stand das klein auf dem Schild, das zum Verlassen des Sicherheitsbereichs auffordert.
 - [Mechanik] 2:39:45 – Bittersweet bietet 155 € für Dresden. Um 2:45:59 steht Dresden als Siegerstadt für nächsten Donnerstag fest.
 - [Fakt] 2:44:57 – Der verlassene Rummel wird mit Tschernobyl verglichen [kein Gag].
-- [Gag] 2:45:19 – Bahn: „ich fahre immer nur erste Klasse“.
-- [Gag] 2:46:35 – Schild „We never close“; ein Notausgangsschild wird mit „Massenpanik“ kommentiert.
-- [Gag] 2:47:24 – Ein Fahrgeschäft für 6,50 € wird teils gefakt: „Ich mache einfach das Geräusch … nur ein 10-Sekunden-Schnipsel für die Zusammenfassung … unser kleines Geheimnis.“ Oben bleibt er stecken; Aussicht auf Dom und Hauptbahnhof.
-- [Fakt] 2:52:01 – Die Currywurst war scharf, Adam hat „geheult“.
+- [Gag] 2:45:19 – An einem Fahrgeschäft in Zugform steht „zur zweiten Klasse“, also nichts für Adam: „Ich fahre immer nur erste Klasse.“ Dann findet er sie doch: „Sieht aber genauso aus, also ungefähr wie die erste Klasse im Regionalexpress.“
+- [Gag] 2:46:35 – Gegen 21 Uhr wird auf dem Fest schon abgebaut, obwohl es bis 22 Uhr gehen soll („Kann man die jetzt nicht eigentlich verklagen“, 2:45:34), dabei hängt dort das Schild „We never close“: „Na ja, das wage ich auch zu bezweifeln.“ Gleich daneben ein riesiges Notausgangsschild am ohnehin breiten Ausgang, falls Massenpanik ausbricht: „Das ist nur eine Orientierungshilfe, weil ich weiß, es ist schwer zu sehen, dass man hier rauskommt.“
+- [Gag] 2:47:24 – Ein Fahrgeschäft für 6,50 € fährt Adam gar nicht, er fakt die Fahrt vom Boden aus, weil Kamera und Mikro nicht mitkönnen: „ich mache einfach das Geräusch, welches entstehen würde, wenn ich in diesem Ding drin sitzen würde“. In die Zusammenfassung sollen davon nur zehn Sekunden Geschrei: „Das soll unser kleines Geheimnis bleiben.“ Dann bleibt das Ding oben stehen und er muss minutenlang weiterspielen, samt erfundener Aussicht auf Dom und Hauptbahnhof: „Die oben sind einfach gefangen gehalten.“
+- [Gag] 2:52:01 – Nach der gefakten Fahrt beteuert Adam, dass er sonst nie schummelt, „außer bei der Currywurst, die war nicht ganz so scharf“. Geheult habe er damals aber wirklich, das tue er sonst nur, wenn er an die Frau denke, die ihn vorhin abgewiesen hat.
 - [Mechanik] 2:53:17 – Der Chat schickt ihn für 4 € (bzw. 2 € „ohne Absprache“) aufs Kettenkarussell „Aviator“.
 - [Gag] 2:55:10 – Aviator, 3,50 € für 3,5 Minuten („Ah, deswegen 3,5 Euro“). Adam: „übernehmen Sie die Verantwortung für alle Brocken, die so runterfallen“.
 - [Fakt] 2:55:29 – Kindheitserinnerung: Nach einem Kapitän-Karussell mit dem Stiefvater ging es ihm richtig übel.
@@ -164,7 +164,7 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Fakt] 3:10:25 – Einen Liebestest-Automaten hat er nicht gefunden (Tipp von Indigo), sonst hätte er ihn gern gemacht.
 - [Gag] 3:12:50 – „Kann man das massenhaft abreißen? Ich bräuchte so einen Bolzenschneider.“
 - [Gag] 3:13:05 – „Meine Hose rutscht, weil mein Portemonnaie drin ist.“
-- [Gag] 3:14:16 – Adam bittet eine Gruppe von Touristinnen, beim Lose-Aufreißen zu helfen; den Gewinn will er teilen („drittel, drittel, drittel“, „Ich nehme auch den Müll“).
+- [Gag] 3:14:16 – Adam bittet zwei Polinnen vor dem Festgelände, beim Lose-Aufreißen zu helfen; den Gewinn will er teilen („drittel, drittel, drittel“, „Ich nehme auch den Müll“).
 - [Gag] 3:17:01 – „Das, was ich früher immer ganz gerne gemacht habe, ist ganz schnell zu reden“, damit die Leute rätseln, was er eigentlich sagt.
 - [Gag] 3:19:21 – Die Punkte werden gegen Preise getauscht. Die Helferinnen bekommen eine Hello Kitty (Plüsch) für die Tochter.
 - [Gag] 3:23:02 – Panne bzw. Glücksfall: Adam löst dieselben 10 Punkte ein zweites Mal ein und bekommt eine weiße Hello Kitty. „Im fucking Ernst jetzt? Der hat nicht gecheckt, dass ich die 10 Punkte doppelt einlöse?“ Er hat kein schlechtes Gewissen, weil er ca. 14 € dagelassen hat.
@@ -183,7 +183,7 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Mechanik] 3:41:56 – Bim Bam schlägt QR-Code-Karten vor, die Adam an Passanten verteilen kann, weil das Buchstabieren von „SkylineTV“ dauert. Kommt, wenn das Logo-Design fertig ist.
 - [Mechanik] 3:42:20 – Nächsten Donnerstag 18–22 Uhr Dresden. Aufzeichnung mit Chat und Zusammenfassung erscheinen Freitag 22 Uhr; geschnitten wird im Zug, das Rendern dauert „ungefähr 80 Stunden“.
 - [Mechanik] 3:42:56 – Smash schickt 1,09 € mit „wo bleiben Chorisis?“.
-- [Fakt] 3:43:22 – Anekdote: Ein Bahnhofs-Buffet in Kassel-Wilhelmshöhe (4–5 €, nur drei Gerichte, meist vergriffen, man sitzt immer allein). Als Vergleich dient eine frühere Restaurant-Folge. Adam würde für Kassel gern wiederkommen [kein Gag, reales Lokal].
+- [Fakt] 3:43:22 – Anekdote: Ein Bahnhofs-Buffet in Kassel-Wilhelmshöhe (4–5 €, nur drei Gerichte, meist vergriffen, man sitzt immer allein). Adam vergleicht es mit „Romeo Cini“, dem Restaurant aus seinen frühen Berliner Folgen, und nennt das Buffet „das Allerwitzigste, was ich jemals in meinem Leben gesehen habe an kulinarischen Speisen“: Decken mit Haaren auf eingerissenen Bänken, und die Köchin fragt ihn, ob sie Nudeln nachkochen soll. Adam würde für Kassel gern wiederkommen [kein Gag, reales Lokal].
 - [Gag] 3:45:11 – Ziel „120 Zuschauer beim nächsten Mal“. Abschied: „Macht es euch schön gemütlich, kuschelt euch ein, ihr habt es bestimmt richtig schön weich in euren Kisten.“
 - [Gag] 3:45:39 – Schlusswort: „Tschüss, ihr Betrüger. Also nicht alle, nur die Haters.“
 - [Idee] Ein Hello-Kitty-Plüsch als doppelt einlösbarer Tombola-Gewinn (Glitch-Gag); das Riesen-Notausgangsschild als Weltobjekt mit „DIN 47“.

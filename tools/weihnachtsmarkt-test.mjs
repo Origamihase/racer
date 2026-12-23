@@ -18,6 +18,8 @@
 //   7. Der Chat: Was er dort schreibt, kommt nur am Markt und nur zur Marktzeit, die erste Zeile sofort.
 //   8. Mitleidskauf: Vom Halt einer Folge BrunnenTV aus erreicht Mini Adam in jedem der 33 Orte die Hütten, außerhalb der
 //      Marktzeit nicht (Teil von 3; was er kauft, prüfen fundstuecke-test und streamgags-test).
+//   9. Die Parkbucht am Bordstein ist leer, gleich davor steht das Parkschild; an der ersten Hütte bleibt vor dem Tresen
+//      Platz für Mini Adam und seine Kiste (Teil von 3; die Szene selbst prüft marktkauf-test).
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -27,11 +29,13 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan, Towns } = await import('../src/world/xxl/towns.js');
 const { Raten } = await import('../src/world/xxl/raten.js');
-const { fanSpot, FAN_RAUM, sightBlockers, STREET } = await import('../src/world/kit/layout.js');
+const { fanSpot, FAN_RAUM, sightBlockers, STREET, aabb } = await import('../src/world/kit/layout.js');
 const { chargeOf } = await import('../src/world/xxl/charge.js');
-const { STOP_AFTER_SPOT, ZIEL_FENSTER } = await import('../src/world/xxl/plan.js');
+const { STOP_AFTER_SPOT, ZIEL_FENSTER, buchtOf } = await import('../src/world/xxl/plan.js');
+const { BUCHT, BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
 const { StreamGags } = await import('../src/game/gags.js');
-const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_SZENE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
 const { dreieckeVon } = await import('./lib/durchsicht.mjs');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
@@ -45,7 +49,7 @@ const ok = (c, msg) => {
 };
 const city = createCityKit(W);
 const HUETTE = /^xmas(Gluehwein|Lebkuchen|Sterne|Mandeln)(Warm)?$/;
-const STRASSE = /^xmas(Bogen|Lichtmast)$/;
+const STRASSE = /^xmas(Bogen|Lichtmast|Parken)$/; // was am Bordstein steht, nicht auf dem Platz
 const BODEN = /^(pavement|plaza|lawn)/;
 
 // --- 1. Orte und Kalender --------------------------------------------------------------------------------------------
@@ -78,7 +82,8 @@ ok(xmas.filter((n) => HUETTE.test(n)).length === 8, `${xmas.filter((n) => HUETTE
 for (const n of xmas) {
   const nah = city.street.geo(n);
   const fern = city.street.geo(n, true);
-  ok(nah.info.tris <= 1900 && fern.info.tris <= 340, `${n}: ${nah.info.tris} / ${fern.info.tris} Dreiecke`);
+  // (an den Hütten steht beim Einkauf die Kamera, dort ist die Ware auf dem Tresen runder)
+  ok(nah.info.tris <= (HUETTE.test(n) ? 2700 : 1900) && fern.info.tris <= 340, `${n}: ${nah.info.tris} / ${fern.info.tris} Dreiecke`);
   // die angegebenen Maße umschließen, was gebaut ist: Mit ihnen rechnet der Plan
   const pts = dreieckeVon(city.street.build(n)).flatMap((t) => t.slice(0, 3));
   for (const [k, soll] of [[0, nah.info.w / 2], [2, nah.info.d / 2]]) {
@@ -131,6 +136,8 @@ function gestellt(it) {
 }
 const huelleVon = (T) => [0, 1, 2].flatMap((k) => [T.reduce((a, t) => Math.min(a, t.b[2 * k]), Infinity), T.reduce((a, t) => Math.max(a, t.b[2 * k + 1]), -Infinity)]);
 const trifft = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3] && a[4] < b[5] && b[4] < a[5];
+/** Berühren sich zwei Grundflächen [x0, x1, z0, z1]? */
+const flachTrifft = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -188,11 +195,15 @@ for (const key of orte) {
       ok(false, `${wo}: kein Markt im Plan`);
       continue;
     }
-    // alles andere bleibt, wo es war
+    // alles andere bleibt, wo es war (nur eine Laterne, die in der Parkbucht stünde, rückt hinter ihren Bordstein)
     const neu = mit.items.filter((it) => !ohne.items.some((q) => gleich(it, q)));
     const weg = ohne.items.filter((it) => !mit.items.some((q) => gleich(it, q)));
     const sq = mit.squares[0];
-    for (const it of weg) ok(WEICHT.test(it.name) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
+    const B = M.bucht;
+    const gerueckt = (it) => weg.some((q) => q.name === it.name && q.z === it.z && q.x < BUCHT_RAND && -q.z > B.u0 && -q.z < B.u1 && Math.abs(it.x - BUCHT_RAND - 0.45) < 0.01);
+    const umgezogen = neu.filter((it) => /^lamp/.test(it.name) && gerueckt(it));
+    for (const it of umgezogen) neu.splice(neu.indexOf(it), 1);
+    for (const it of weg) ok(WEICHT.test(it.name) || umgezogen.some((q) => q.name === it.name && q.z === it.z) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
     ok(neu.every((it) => /^(xmas|advent)/.test(it.name) || (MARKT_ORTE[key].warm && city.info(it.name).kind === 'person') || (MARKT_ORTE[key].extra ?? []).includes(it.name)), `${wo}: fremde Bausteine ${neu.map((it) => it.name)}`);
     ok(JSON.stringify(ohne.walkers) === JSON.stringify(mit.walkers), `${wo}: die Gehenden gehen andere Wege`);
     // was dazugehört
@@ -234,14 +245,25 @@ for (const key of orte) {
       ok(sec.s0 - k.z < einfahrt.s0 - 0.3 || sec.s0 - k.z > einfahrt.s1 + 0.3, `${wo}: ein Lichtmast steht in der Einfahrt des Ladeparks`);
       lichter++;
     }
-    // Mitleidskauf: wo der Wagen nach der Folge steht (überall im Fenster, in dem der Halt zählt), und mitten auf dem Platz
+    // die Parkbucht: dort, wo Straße und Wagen sie auch erwarten (plan.js buchtOf), leer, davor das Schild
+    const b = buchtOf(sec, 'winter');
+    ok(B && b && Math.abs(B.u0 + sec.s0 - b.s0) < 1e-9 && Math.abs(B.u1 + sec.s0 - b.s1) < 1e-9 && Math.abs(B.u0 - (sq.u0 + sq.u1) / 2 - BUCHT.ab) < 1e-9 && !buchtOf(sec, ''), `${wo}: Parkbucht ${JSON.stringify(B)} im Ort, ${JSON.stringify(b)} auf der Straße`);
+    const drin = mit.items.filter((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.05 && flachTrifft(aabb(it.fp.thin ?? it.fp), [STREET.curbR - 0.4, BUCHT_RAND, -B.u1, -B.u0]));
+    ok(!drin.length, `${wo}: in der Parkbucht steht ${drin.map((it) => it.name)}`);
+    const parken = neu.filter((it) => it.name === 'xmasParken');
+    ok(parken.length === 1 && parken[0].x - parken[0].fp.hw > STREET.curbR + 0.2 && parken[0].x + parken[0].fp.hw < BUCHT_RAND && B.u0 + parken[0].z > 0.3 && B.u0 + parken[0].z < 2.6, `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (B.u0 + it.z).toFixed(1))} m vor der Bucht`);
+    // die Hütte, an der Mini Adam einkauft: vorn frei, wo er auf seiner Kiste steht und wo die Kamera hinschaut
+    const kauf = H.find((it) => it.x === M.huetten[0].x && it.z === M.huetten[0].z);
+    ok(kauf.ry === 0 && !mit.items.some((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.3 && it !== kauf && Math.abs(it.fp.cx - kauf.x) < 0.9 + it.fp.hw && it.fp.cz - kauf.z > 1.4 && it.fp.cz - kauf.z < 3.6 + it.fp.hd && !(it.fp.thin && Math.abs(it.fp.thin.cx - kauf.x) > 1)), `${wo}: vor dem Tresen der ersten Hütte ist kein Platz`);
+    // Mitleidskauf im Vorbeigehen: Neben dem Markt gibt es ihn zur Marktzeit nicht, dort kauft Mini Adam in der Szene ein
+    // (Parkbucht, tools/marktkauf-test.mjs). Wo der Wagen nach der Folge steht (überall im Fenster, in dem der Halt zählt)
     const laden = (plan, u) => StreamGags.prototype.shopAt.call({ g: { world: { town: () => ({ plan }) } } }, sec, u);
     const halt = start ? (sq.u0 + sq.u1) / 2 : sec.spotS - sec.s0 + STOP_AFTER_SPOT;
     for (const u of [halt - ZIEL_FENSTER.before, halt, halt + ZIEL_FENSTER.after]) {
-      ok(laden(mit, u) === 'weihnachtsmarkt' && laden(ohne, u) !== 'weihnachtsmarkt', `${wo}: beim Halt ${u.toFixed(0)} liegt ${laden(mit, u)} neben dem Wagen, außerhalb der Zeit ${laden(ohne, u)}`);
+      ok(laden(mit, u) === null, `${wo}: beim Halt ${u.toFixed(0)} liegt ${laden(mit, u)} neben dem Wagen`);
     }
-    // (am Platz stehen nur Hütten: Davor und dahinter kauft er nichts vom Markt)
-    ok([sq.u0 - 1, sq.u1 + 1].every((u) => laden(mit, u) !== 'weihnachtsmarkt') && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
+    // (davor und dahinter wie außerhalb der Zeit)
+    ok([sq.u0 - 1, sq.u1 + 1].every((u) => laden(mit, u) === laden(ohne, u)) && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
     // die Brunnen und die Fangruppe
     ok(JSON.stringify(ohne.fountains) === JSON.stringify(mit.fountains), `${wo}: andere Brunnen`);
     for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);
@@ -309,7 +331,13 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
   ok(Object.keys(MARKT_CHAT).every((k) => MARKT_ORTE[k]), 'MARKT_CHAT nennt einen Ort ohne Weihnachtsmarkt');
   // Der Wagen fährt am Markt vorbei: Keine Zeile macht daraus einen Witz („Mini Adam fährt“ heißt nur: Kinderpunsch)
   for (const l of [...eigen, ...orte.flatMap((k) => marktChat(k))]) ok(!/Tesla|Vollgas|rast\b|rasen\b|Fast Lane|Slalom|brems|überfahr|umfahr|mitten durch/i.test(l), `Autofahren am Weihnachtsmarkt: ${l}`);
-  for (const key of LEISE) for (const l of marktChat(key)) ok(!/\bfahr|gefahren|\bAuto|Kilometer|Parkplatz/i.test(l), `Vom Fahren auf dem Weihnachtsmarkt in ${key}: ${l}`);
+  // In vier Städten auch kein harmloses „fahren“. Dort kommen genauso die Zeilen für alle Märkte und alles, was bei einem
+  // Einkauf gesagt und geschrieben wird
+  const FAHREN = /\bfahr|gefahren|\bAuto|Kilometer|Parkplatz/i;
+  for (const key of LEISE) for (const l of marktChat(key)) ok(!FAHREN.test(l), `Vom Fahren auf dem Weihnachtsmarkt in ${key}: ${l}`);
+  const einkauf = [...EINKAEUFE.filter((e) => e.laden === 'weihnachtsmarkt').map((e) => e.c), ...Object.values(MARKT_SZENE).flatMap((s) => [...s.rede.map(([, satz]) => satz), s.dazu])];
+  ok(einkauf.length > 60, `nur ${einkauf.length} Sätze zu den Einkäufen`);
+  for (const l of [...MARKT_CHAT_ALLE, ...MARKT_KAUF, ...einkauf]) ok(!FAHREN.test(l), `Vom Fahren auf jedem Weihnachtsmarkt: ${l}`);
   for (const key of orte) ok(marktChat(key).length > 0, `${key}: zum Weihnachtsmarkt fällt dem Chat nichts ein`);
   const andere = new Set([CHAT, ORT_CHAT, LAND_CHAT].flatMap((t) => Object.values(t).filter(Array.isArray).flat()).filter((l) => typeof l === 'string').map(untag));
   ok(new Set(eigen.map(untag)).size === eigen.length && !eigen.some((l) => andere.has(untag(l))), 'eine Zeile vom Weihnachtsmarkt steht zweimal im Chat');

@@ -11,7 +11,8 @@ import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
 import { tempAm, zustandFor } from '../../game/zustand.js';
-import { XXL_BEHIND, brunnenRadius, startPlatz, squareOf, squareWeight, secSeedKey } from './plan.js';
+import { XXL_BEHIND, brunnenRadius, buchtOf, startPlatz, squareOf, squareWeight, secSeedKey } from './plan.js';
+import { BUCHT_RAND, MARKT } from './marktbucht.js';
 import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
@@ -105,8 +106,15 @@ function ortsWunsch(sec, markt) {
     // Platz im Streifen bleibt frei
     ...(poles.length ? { poles } : {}),
     ...(river ? { river } : {}),
-    ...(markt ? { markt: marktOf(p, markt) } : {}),
+    ...(markt ? { markt: marktWunsch(sec, markt) } : {}),
   };
+}
+/** Der Weihnachtsmarkt des Orts von sec für den Ortsplaner (marktOf), dazu seine Parkbucht (plan.js buchtOf) in Ortskoordinaten. */
+function marktWunsch(sec, zeit) {
+  const markt = marktOf(places[sec.place], zeit);
+  const b = buchtOf(sec, zeit);
+  if (markt && b) markt.bucht = { u0: b.s0 - sec.s0, u1: b.s1 - sec.s0, rand: BUCHT_RAND };
+  return markt;
 }
 
 /**
@@ -214,8 +222,19 @@ export class Towns {
      * r0, r1, skew, d, it }], it = der Abschnitt im Abgleich); world.js mergeHoles verteilt sie mit den anderen.
      */
     this.holes = [];
-    /** Weihnachtsmarktzeit (data-weihnachtsmarkt.js marktzeit): main/fahrt.js stellt sie vor jeder Fahrt und im Titel. */
     this.marktzeit = '';
+  }
+
+  /**
+   * Weihnachtsmarktzeit (data-weihnachtsmarkt.js marktzeit): main/fahrt.js stellt sie vor jeder Fahrt und im Titel. Sie
+   * gilt auch für die Parkbucht davor (marktbucht.js), nach der Straßenbau und Grenzen des Wagens fragen.
+   */
+  get marktzeit() {
+    return MARKT.zeit;
+  }
+
+  set marktzeit(zeit) {
+    MARKT.zeit = zeit;
   }
 
   /**

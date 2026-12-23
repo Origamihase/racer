@@ -32,10 +32,14 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 const { places, townLen, distKm } = await import('../src/map/graph.js');
 const { MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
 const { AKTIONEN, VOICES } = await import('../src/data.js');
+const { SPEDITIONEN, TRANSPORTER } = await import('../src/data-aufschriften.js');
 const { LAFAMILA_TEXT, SPRECHER } = await import('../src/data-lafamila.js');
 const { FAMILA, LaFamila } = await import('../src/game/lafamila.js');
 const { LAFAMILA, laFamilaOf, buildLaFamila } = await import('../src/world/xxl/lafamila.js');
-const { squareOf } = await import('../src/world/xxl/plan.js');
+const { squareOf, buchtOf, limitsFor } = await import('../src/world/xxl/plan.js');
+const { MARKT: MARKTZEIT } = await import('../src/world/xxl/marktbucht.js');
+const { PROFILES } = await import('../src/game/trip.js');
+const { TESLA } = await import('../src/models/tesla.js');
 const { mitSelfie } = await import('../src/main/selfie.js');
 const { TV } = await import('../src/world/xxl/brunnentv.js');
 const { estimateSpeech } = await import('../src/speech.js');
@@ -117,20 +121,40 @@ const plan = townPlan(K, S0);
   // Hausmeister, Verbotsschild und Pylon stehen frei von allem, was dort steht, auch vom kleinsten Weihnachtsmarkt
   // Deutschlands (data-weihnachtsmarkt.js), auf der Durchfahrt und dort, wo die Fahrt in Gifhorn beginnt
   for (const [wo, sec] of [['Durchfahrt', S0], ['Startort', START]]) {
-    const { mitte, u: um } = laFamilaOf(sec);
+    const { mitte } = laFamilaOf(sec);
     const [sonst, advent] = ['', 'winter'].map((markt) => townPlan(K, sec, markt));
     ok(advent.items.some((it) => it.name === 'xmasSchildGifhorn'), `${wo}: Im Advent steht in Gifhorn kein Weihnachtsmarkt, die Prüfung sieht ihn nicht`);
     const q = sonst.squares.find((sq) => sq.kind === 'main');
     ok(Math.abs(mitte - (q.u0 + q.u1) / 2) < 1 && sonst.items.some((it) => it.name === 'laFamila' && Math.abs(-it.z - mitte) < 10), `${wo}: Der Platz liegt bei u ${(q.u0 + q.u1) / 2}, der Hausmeister rechnet mit ${mitte}`);
-    for (const [wer, x, u, hw, hd] of [['Hausmeister', LAFAMILA.mann.x, um, 0.45, 0.45], ['Verbotsschild', LAFAMILA.schild.x, mitte + LAFAMILA.schild.nach, 0.55, 0.2], ['Pylon', LAFAMILA.pylon.x, mitte - LAFAMILA.pylon.vor, 3.25, 0.5]]) {
-      for (const it of [...sonst.items, ...advent.items]) {
-        const f = it.fp;
-        if (!f || /^(plaza|lawn)/.test(it.name) || /_(walk|stand|sit|wave|cheer|film)/.test(it.name)) continue;
-        const [c, s] = [Math.abs(Math.cos(f.ang)), Math.abs(Math.sin(f.ang))];
-        const [bx, bz] = [f.hw * c + f.hd * s, f.hw * s + f.hd * c];
-        ok(Math.abs(f.cx - x) >= hw + bx || Math.abs(-f.cz - u) >= hd + bz, `${wo}: ${wer} steckt in ${it.name} (x ${f.cx.toFixed(1)}, u ${(-f.cz).toFixed(1)})`);
+    for (const [zeit, ort] of [['', sonst], ['winter', advent]]) {
+      MARKTZEIT.zeit = zeit;
+      const { x: xm, u: um } = laFamilaOf(sec);
+      for (const [wer, x, u, hw, hd] of [['Hausmeister', xm, um, 0.45, 0.45], ['Verbotsschild', LAFAMILA.schild.x, mitte + LAFAMILA.schild.nach, 0.55, 0.2], ['Pylon', LAFAMILA.pylon.x, mitte - LAFAMILA.pylon.vor, 3.25, 0.5]]) {
+        for (const it of ort.items) {
+          const f = it.fp;
+          if (!f || /^(plaza|lawn)/.test(it.name) || /_(walk|stand|sit|wave|cheer|film)/.test(it.name)) continue;
+          const [c, s] = [Math.abs(Math.cos(f.ang)), Math.abs(Math.sin(f.ang))];
+          const [bx, bz] = [f.hw * c + f.hd * s, f.hw * s + f.hd * c];
+          ok(Math.abs(f.cx - x) >= hw + bx || Math.abs(-f.cz - u) >= hd + bz, `${wo}${zeit && ' im Advent'}: ${wer} steckt in ${it.name} (x ${f.cx.toFixed(1)}, u ${(-f.cz).toFixed(1)})`);
+        }
+      }
+      // … und von Mini Adams Wagen, wo immer er dort hinkommt (plan.js limitsFor), auch in der Parkbucht am Weihnachtsmarkt
+      // (Codex, 22.12.2026: Der Hausmeister stand mitten in ihrer Einfahrt). Gebaut steht er, wo laFamilaOf es sagt.
+      const bucht = buchtOf(sec);
+      ok(!!bucht === !!zeit, `${wo}${zeit && ' im Advent'}: ${bucht ? 'eine' : 'keine'} Parkbucht, die Prüfung sieht nicht richtig hin`);
+      const da = buildLaFamila(K, laFamilaOf(sec)).group.children.find((o) => o.name.startsWith('Hausmeister')).position;
+      ok(Math.abs(da.x - xm) < 1e-6 && Math.abs(da.z + um) < 1e-6, `${wo}: Gebaut steht der Hausmeister bei x ${da.x}, u ${-da.z}`);
+      const trip = { s: 0, x: 9, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
+      for (const [wer, x, u, r] of [['Hausmeister', da.x, -da.z, 0.35], ['Verbotsschild', LAFAMILA.schild.x, mitte + LAFAMILA.schild.nach, 0.06]]) {
+        let luft = Infinity;
+        for (let d = -TESLA.length / 2 - r; d <= TESLA.length / 2 + r; d += 0.1) {
+          trip.s = sec.s0 + u + d;
+          luft = Math.min(luft, x - r - (limitsFor(trip, {}).right + TESLA.width / 2));
+        }
+        ok(luft >= 0.2, `${wo}${zeit && ' im Advent'}: Zwischen dem Wagen und ${wer} bleiben ${luft.toFixed(2)} m`);
       }
     }
+    MARKTZEIT.zeit = '';
   }
   // (beim Bau und beim Selfie, für das Mini Adam ein zweites Mal gebaut wird, zieht nichts eine Zahl aus dem Zufall des
   // Spiels: Sonst führe der Verkehr danach anders)
@@ -574,7 +598,9 @@ Math.random = echt;
   const verkehr = new Traffic({ add() {} }, { emit() {} });
   const hole = (kind, firma, lane = 2) => {
     const c = verkehr.spawn(0, lane, { kind });
-    for (let i = 0; i < 80 && c.v.company !== firma; i++) c.v.neuBeschriften();
+    // (gezogen wird aus einem Stapel, in dem jede Firma einmal drankommt, bevor sich eine wiederholt: Nach zwei Stapeln war
+    // jede dabei. Bis 22.12.2026 waren es höchstens 80 Züge, das reichte für 40 Firmen, und 39 gibt es)
+    for (let i = 0; i < 2 * Math.max(SPEDITIONEN.length, TRANSPORTER.length) && c.v.company !== firma; i++) c.v.neuBeschriften();
     ok(c.v.company === firma, `kein ${kind} trägt die Aufschrift „${firma}“`);
     return c;
   };

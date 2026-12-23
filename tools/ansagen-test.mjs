@@ -124,8 +124,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     ok(fast.game.zufrieden.value > ZUFRIEDEN.start + 1, `Seed ${seed}: zügig hebt die Zufriedenheit nicht (${fast.game.zufrieden.value.toFixed(1)})`);
     const slow = makeStream({ driver: DRIVERS.troedler, seed });
     // je Seed: Auf der Fahrt zum ersten Ziel sinkt sie deutlich unter den Start. Wo sie nach 240 s steht, hängt am
-    // Zeitpunkt einzelner Ereignisse (eine geschaffte Folge BrunnenTV oder Sammelaktion hebt sie; bietet nach der Folge
-    // niemand, ist der Stream vorbei, und sie bleibt stehen), deshalb gilt der Stand nach 240 s im Schnitt aller Seeds (unten)
+    // Zeitpunkt einzelner Ereignisse (eine geschaffte Folge BrunnenTV oder Sammelaktion hebt sie), deshalb gilt der Stand
+    // nach 240 s im Schnitt aller Seeds (unten)
     let low = MOOD_START;
     let folge = false;
     for (let t = 0; t < 240; t++) {
@@ -463,7 +463,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   }
 
   // nach der ersten Folge bietet niemand: Das Fenster läuft ab, James und der Chat verabschieden sich, OMI sagt Gute Nacht
-  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1 });
+  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: false });
   const { game, log } = sim;
   game.eco.windowBid = () => false;
   let opened = -1;
@@ -510,8 +510,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(/'👁 ' \+ fmtNum\(Math\.round\(g\.viewers\)\)/.test(ui), 'HUD: Zuschauerzahl am 👁 fehlt');
   ok(!/chatCount|chat-count|chatMood|Zuschauer'/.test(ui), 'HUD: eine zweite Zuschauerzahl oder die Stimmung im Chat-Kopf');
   ok(!/chat-count|chat-mood/.test(read('docs/style.css')), 'style.css: Reste von Zuschauerzahl oder Stimmung im Chat-Kopf');
-  // (endless: Ohne Gebot nach der ersten Folge wäre er vor den fünf Minuten zu Ende)
-  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 2, endless: true });
+  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 2 });
   sim.step(300);
   const q = sim.game.quote;
   ok(Math.abs(q.v.length - 300 / QUOTE_DT) <= 2 && q.v.every((v) => v > 0), `Einschaltquote: ${q.v.length} Werte in 300 s`);
@@ -832,6 +831,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     '[land] Nur Landstraße? Adam behauptete mal: „Es gibt gar keine Autobahn ins Saarland“ 😂',
     // (data-orte-durchsagen.js: der Brunnen heißt so)
     'Psst. Der Schneckenbrunnen in Dreieich ist schneller als die Schranke.',
+    // (data.js: „langsam sauer“ heißt allmählich; echte Durchsage, Malta 07.06.2018)
+    'Hier spricht Meister Pünktlich. Halte endlich deine Zusage ein! Ich bin langsam sauer auf dich.',
   ]);
   const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat() };
   const tags = (l) => (l.startsWith('[') ? l.slice(1, l.indexOf(']')).split(' ') : []);
@@ -1404,7 +1405,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       for (const lage of lagen) {
         if (lage === 'langsame Stimme') langsam();
         const sp = new Speech();
-        const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1 });
+        const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: false });
         const g = sim.game;
         g.speech = sp;
         g.eco.windowBid = () => false;

@@ -1,7 +1,7 @@
 // Prüfstand „Neustart mitten in einer Szene“ (Code-Audit 9, Befund ZS2, 16.12.2026). „↻ Neustart“ aus der Pause und
-// der Weg zurück in den Titel beenden eine laufende Szene – Ladestopp, BrunnenTV, Kaugummiautomat – ohne ihre Übergabe;
-// abgeräumt wird sie in main/fahrt.js xxlStart. Danach muss jedes Feld ihrer Lauf-Objekte (stopRun, tvRun, kgRun) so
-// sein wie nach dem Laden, sonst sieht der nächste Stream etwas von der alten Szene. Gefunden hatte das Audit stopRun.rev:
+// der Weg zurück in den Titel beenden eine laufende Szene – Ladestopp, BrunnenTV, Kaugummiautomat, Weihnachtsmarkt – ohne
+// ihre Übergabe; abgeräumt wird sie in main/fahrt.js xxlStart. Danach muss jedes Feld ihrer Lauf-Objekte (stopRun, tvRun,
+// kgRun, mkRun) so sein wie nach dem Laden, sonst sieht der nächste Stream etwas von der alten Szene. Gefunden hatte das Audit stopRun.rev:
 // „Neustart“, während der Wagen rückwärts in die Bucht setzte, und Rückfahrlicht und Rückfahrkamera blieben im nächsten
 // Stream in D an.
 // Geprüft wird die ganze Art, nicht nur rev: Jedes Feld bekommt vor dem Neustart einen anderen Wert (wie mitten in der
@@ -21,6 +21,7 @@ const { xxlStart } = await import('../src/main/fahrt.js');
 const { stopRun } = await import('../src/scenes/stop.js');
 const { tvRun } = await import('../src/scenes/tv.js');
 const { kgRun } = await import('../src/scenes/kaugummi.js');
+const { mkRun } = await import('../src/scenes/marktkauf.js');
 
 let fails = 0;
 let checks = 0;
@@ -31,7 +32,7 @@ const ok = (cond, msg) => {
   console.error('FEHLER: ' + msg);
 };
 
-const RUNS = { stopRun, tvRun, kgRun };
+const RUNS = { stopRun, tvRun, kgRun, mkRun };
 /** Was nach dem Neustart mit Absicht nicht wie nach dem Laden ist, mit Grund. */
 const BLEIBT = {
   stopRun: {
@@ -48,6 +49,10 @@ const BLEIBT = {
     adam: 'die Figur am Automaten, bei der ersten Runde gebaut (abgenommen: geprüft)',
     karton: 'der Karton, bei der ersten Runde gebaut (abgenommen: geprüft)',
   },
+  mkRun: {
+    rahmen: 'was die Szene an die Hütte stellt, beim ersten Einkauf gebaut (abgenommen: geprüft)',
+    adam: 'die Figur, hängt im Rahmen', karton: 'hängt im Rahmen', kiste: 'hängt im Rahmen', geld: 'das Geldstück in seiner Hand',
+  },
 };
 
 /** Stand eines Felds zum Vergleich: Zahl, Text, Wahrheitswert, null – Objekte als JSON (gebaute Dinge nur als Art). */
@@ -60,6 +65,7 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : t
 const seen = { window: [], port: [], megafonSitz: 0 };
 const tesla = loose({
   adam: { root: new THREE.Group() },
+  cabinLight: { userData: {}, target: { userData: {} } },
   setWindow: (k) => seen.window.push(k),
   seatMegaphone: () => seen.megafonSitz++,
 });
@@ -100,6 +106,11 @@ function mitten(name, alterOrt) {
     r.adam = { root: alterOrt.add(new THREE.Group()).children.at(-1) };
     r.karton = alterOrt.add(new THREE.Group()).children.at(-1);
   }
+  if (name === 'mkRun') {
+    r.rahmen = alterOrt.add(new THREE.Group()).children.at(-1);
+    r.fans = { visible: false };
+    tesla.cabinLight.userData.woanders = tesla.cabinLight.target.userData.woanders = new THREE.Vector3();
+  }
 }
 
 for (const title of [false, true]) {
@@ -108,8 +119,9 @@ for (const title of [false, true]) {
     const alterOrt = new THREE.Group();
     seen.window.length = seen.port.length = 0;
     seen.megafonSitz = 0;
-    tesla.adam.root.visible = name !== 'kgRun';
+    tesla.adam.root.visible = name !== 'kgRun' && name !== 'mkRun';
     mitten(name, alterOrt);
+    const { fans } = mkRun;
     xxlStart(title);
     const r = RUNS[name];
     for (const k of Object.keys(r)) {
@@ -122,6 +134,7 @@ for (const title of [false, true]) {
     if (name === 'stopRun') ok(JSON.stringify(seen.port.at(-1)) === '[0,0]', `${wo} mitten im Ladestopp: die Ladeklappe bleibt offen (${JSON.stringify(seen.port)})`);
     if (name === 'tvRun') ok(!tvRun.prop.visible && seen.megafonSitz > 0, `${wo} mitten in BrunnenTV: das Megafon bleibt in der Hand`);
     if (name === 'kgRun') ok(tesla.adam.root.visible, `${wo} am Kaugummiautomaten: Mini Adam fehlt im Auto`);
+    if (name === 'mkRun') ok(tesla.adam.root.visible && fans.visible && !tesla.cabinLight.userData.woanders && !tesla.cabinLight.target.userData.woanders, `${wo} am Weihnachtsmarkt: Mini Adam fehlt im Auto, die Fangruppe am Brunnen, oder die Innenraumleuchte leuchtet noch an der Hütte`);
   }
 }
 // die Gegenprobe: ein Feld, das xxlStart nicht zurücksetzt, wird gefunden (die Prüfung oben ist nicht leer)
@@ -143,7 +156,7 @@ for (const title of [false, true]) {
 
 // Stream endet von außen: Endet der Stream mitten in einer Szene („Stream beenden“, ein anderer Tab beginnt einen Stream – Game.end,
 // nicht in game.update), hat das Spiel seinen Teil schon beendet (game.automat, game.charging, game.tv), die Szene aber
-// noch nicht: Erst ihr Tick (stopTick, tvTick, kgTick) räumt sie ab, und den ruft main.js in ihrem Zweig der Fahrt.
+// noch nicht: Erst ihr Tick (stopTick, tvTick, kgTick, mkTick) räumt sie ab, und den ruft main.js in ihrem Zweig der Fahrt.
 // Öffnet sich der Zweig nur mit dem Zustand des Spiels, läuft er dann nie mehr, und die Szene bleibt im Abspann stehen
 // (Code-Audit 11 R14-Z1: Der Zweig des Kaugummiautomaten fragte nur game.automat – Mini Adam blieb nach „Stream
 // beenden“ am Automaten, der Wagen rollte im Abspann ohne ihn davon). Darum: Jeder Zweig, der einen Szenen-Tick ruft,
@@ -151,7 +164,7 @@ for (const title of [false, true]) {
 {
   const { readFileSync } = await import('node:fs');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  for (const [run, tick] of [['stopRun', 'stopTick'], ['tvRun', 'tvTick'], ['kgRun', 'kgTick']]) {
+  for (const [run, tick] of [['stopRun', 'stopTick'], ['tvRun', 'tvTick'], ['kgRun', 'kgTick'], ['mkRun', 'mkTick']]) {
     const at = main.indexOf(`        ${tick}();`);
     ok(at > 0, `main.js: ${tick}() steht nicht im Zweig der Fahrt`);
     if (at < 0) continue;

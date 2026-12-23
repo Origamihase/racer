@@ -60,7 +60,7 @@ export class SpurWetterPart {
         L.rgWarned = true;
         this.ui.toast('⚠️ Rechtsfahrgebot! Die linke Spur ist gesperrt.', 'bad');
         this.callPolice('BITTE RECHTS FAHREN');
-        this.burst(['Rechts fahren! 😅', 'Rechtsfahrgebot!', 'Polizei Gifhorn kommt …'], 2, 1.5);
+        this.burst(CHAT.rechtsFahren, 2, 1.5);
       }
       if (L.rg > 15) {
         L.rg = 0;
@@ -149,7 +149,7 @@ export class SpurWetterPart {
         W.cool = rand(REGEN.trocken[0], REGEN.trocken[1]);
         // (wann der Schauer endete: Danach zeigt BrunnenTV öfter einen Regenbogen, wertung.js)
         W.endT = this.t;
-        this.later(8, () => this.chat(this.chatLine(['Endlich trocken ☀️', 'Regen vorbei!', 'Der Wischer hat sich erholt'])));
+        this.later(8, () => this.chat(this.chatLine(CHAT.rainEnd)));
       }
     }
     const rate = W.target > W.level ? 0.12 : 0.15;

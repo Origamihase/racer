@@ -201,11 +201,11 @@ export const MARKT_CHAT = {
 export const MARKT_CHAT_ALLE = [
   'Mitleidskauf-Regel: Wer am Stand drei Stunden nichts eingenommen hat, bei dem kauft Adam ❤️', // KFcfbK3_UnU 20:43
   'Weihnachtsmarkt-Marathon heißt das bei SkylineTV LIVE. Heute dabei: Mini Adam 🎄', // hTPANuVQmSE 0:00
-  'Weihnachtsmarkt! Mini Adam bleibt lieber bei Kinderpunsch, der muss heute noch fahren 🧃🎄', // YarNwfndf4Y 0:32, 1:57
+  'Weihnachtsmarkt! Mini Adam bleibt lieber bei Kinderpunsch 🧃🎄', // YarNwfndf4Y 0:32, 1:57
 ];
 /**
- * … und zu jedem Mitleidskauf an einer Hütte (game/gags.js), nach der Zeile zu genau diesem Kauf. Was Mini Adam dort
- * kauft, steht in data-funde.js (EINKAEUFE, laden 'weihnachtsmarkt').
+ * … und zu jedem Mitleidskauf an einer Hütte (game/marktkauf.js), nach der Zeile zu genau diesem Kauf. Was Mini Adam dort
+ * kauft, steht in data-funde.js (EINKAEUFE, laden 'weihnachtsmarkt'), was dabei gesprochen wird, in MARKT_SZENE.
  */
 export const MARKT_KAUF = [
   'Mitleidskauf auf dem Weihnachtsmarkt! 🛍️🎄',
@@ -215,6 +215,79 @@ export const MARKT_KAUF = [
   '„Ich habe gemerkt, in meinem Koffer ist noch Platz.“ Im Kofferraum auch 🧳😂', // aW3LTbZewEs 7:32
   'Die Hütte freut sich 😊🎄',
 ];
+
+// Zwei Sätze, die Adam zu Mitleidskäufen gesagt hat und die an jeden Stand passen
+const GESCHAEFT = 'Ich würde gerne diesen Mitleidskauf hier machen.'; // y5eaT0EBdb0 2:19
+const SCHLIMMER = 'Also es gab schon mal schlimmere Mitleidskäufe, finde ich.'; // 3-VHUGBulVs 2:45
+/**
+ * Der Einkauf als Szene (der Besitzer am 22.12.2026: „In dieser Szene steht Mini Adam wieder auf einer Kiste und führt
+ * einen Mitleidskauf durch.“; game/marktkauf.js): was dabei gesprochen wird, je Einkauf in data-funde.js (EINKAEUFE, laden
+ * 'weihnachtsmarkt', sein Text t). Jeder Satz ist wirklich so gefallen, meist an dem Stand, an dem Adam genau das gekauft
+ * hat. rede: vor dem Kauf, je Satz wer ('adam' oder 'stand': die Leute dort) und was; dazu: Mini Adam, wenn er es in die
+ * Kamera hält. „…“ steht, wo der echte Satz weitergeht (eine Marke, ein halber Satz). ding: was er in der Hand hat
+ * (models/mitbringsel.js). Was der Chat dazu schreibt (c in EINKAEUFE), wiederholt keinen dieser Sätze.
+ */
+export const MARKT_SZENE = {
+  // rJJsTw6PGz8 4:21
+  'einen kleinen Stern': { ding: 'stern', rede: [['adam', 'Ist das der günstigste?'], ['stand', 'Nein, wir haben die kleinen, 3 Euro.']], dazu: SCHLIMMER },
+  // rJJsTw6PGz8 5:53
+  'einen Kinderpunsch': {
+    ding: 'punsch', rede: [['adam', 'Ich hätte gerne einmal Punsch, alkoholfrei.'], ['stand', 'Kinderpunsch.']], dazu: 'Ach so, das heißt der Kinderpunsch.',
+  },
+  // rJJsTw6PGz8 10:30, 10:43
+  'eine Schokobanane': { ding: 'schokobanane', rede: [['adam', 'Verfügen Sie über sogenannte Ladenhüter?'], ['adam', 'Haben Sie so eine Banane einfach mit Schokoüberzug?']], dazu: 'Ja, dann machen wir es so.' },
+  // rJJsTw6PGz8 4:09 (damals noch mit „Leute“ am Ende, die Zuseher heißen im Spiel aber Partypeople), 12:20
+  'ein hässliches Schild': { ding: 'schild', rede: [['adam', 'Ein Stand für Mitleidskäufe.']], dazu: 'Das ist schon sehr primitiv, das gefällt mir schon sehr gut.' },
+  // ynuKJTaPL-g 0:58, 1:00, 1:07
+  'zehn Zimtsterne': {
+    ding: 'zimtsterne', rede: [['adam', 'Was sind die leckersten Kekse, die Sie haben?'], ['stand', '… natürlich die Zimtsterne.']],
+    dazu: 'Anscheinend ist das ein bisschen teurer, als ich dachte, ehrlich gesagt.',
+  },
+  // ynuKJTaPL-g 7:28 (auf dem Schild: 2,50 €), 7:43
+  'einen Teekerzenhalter': { ding: 'teekerze', rede: [['adam', 'Hier hab ich zum Beispiel einen schönen Teekerzenhalter für zwei fünfzig.']], dazu: 'Typisch weihnachtlicher Artikel auf jeden Fall.' },
+  // ynuKJTaPL-g 10:53, 7:25
+  'drei Schokobananen': { ding: 'schokobananen', rede: [['adam', 'Drei Schokobananen hätte ich gerne.']], dazu: 'Wir fördern die Wirtschaft hier.' },
+  // KFcfbK3_UnU 17:25, 14:48; der Pinguin: 14:44
+  'einen Elch': {
+    ding: 'elch', rede: [['adam', 'Bleiben Sie offen, bleiben Sie offen. Wir kommen mit Umsatz.']], dazu: 'Ich finde den Elch halt hübscher.',
+  },
+  // KFcfbK3_UnU 16:41; das kleine Herz: 16:36
+  'ein Lebkuchenherz': {
+    ding: 'herz', rede: [['adam', 'Kleine Menschen brauchen kleine Lebkuchenherzen?'], ['stand', 'Ja.']], dazu: 'Ich dachte, das wäre genau andersrum.',
+  },
+  // KFcfbK3_UnU 17:25, 18:00
+  'etwas zum Umklappen': { ding: 'wende', rede: [['adam', 'Bleiben Sie offen, bleiben Sie offen. Wir kommen mit Umsatz.']], dazu: 'Okay, dann nehmen wir den.' },
+  // aW3LTbZewEs 8:35, 8:39
+  'ein schwarzes Schaf': { ding: 'schaf', rede: [['adam', 'Machen wir bei jedem Zehner voll?']], dazu: 'Hier, das schwarze Schaf der Familie.' },
+  // aW3LTbZewEs 7:45, 8:20
+  'Kopfhörer aus Wachs': {
+    ding: 'kopfhoerer', rede: [['adam', 'Was mir auffällt: total günstig.']], dazu: 'Nein, guck mal, wie geil.',
+  },
+  // aW3LTbZewEs 8:59, 9:01
+  'Croissant-Ohrringe': {
+    ding: 'croissant', rede: [['adam', 'Ich such ein progressives Geschenk.']], dazu: 'Ja komm, ich nehme die Croissant-Dinger.',
+  },
+  // aW3LTbZewEs 8:42, 9:17
+  'einen Weihnachtsmann': { ding: 'haekel', rede: [['adam', 'Noch mal ein bisschen Basteleien unterstützen, Chat.']], dazu: 'Das ist wirklich einer der schönsten Weihnachtsmänner, die ich jemals …' },
+  // iuLY_5R3ZRc 1:37
+  'gebrannte Mandeln': { ding: 'mandeln', rede: [['adam', GESCHAEFT]], dazu: 'Was ist denn das für eine geile Quittung hier?' },
+  'eine Handvoll Lose': { ding: 'lose', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
+  // rJJsTw6PGz8 4:09, QFg1HIviH9Q 5:55
+  'drei Würste': { ding: 'wuerste', rede: [['adam', 'Ein Stand für Mitleidskäufe.']], dazu: 'Ich würde diese drei Würste verschenken.' },
+  // f5Xm8FcgHcM 10:24, 11:04
+  'eine Postkarte': { ding: 'postkarte', rede: [['adam', 'Guck mal da, wie schön, oder?']], dazu: 'Ich dachte, ich schenke Ihnen das einfach mal.' },
+  // Ku4PjFMt8CM 10:24, 10:26
+  'eine Schneekugel': { ding: 'schneekugel', rede: [['adam', 'Da weiß ich gar nicht, wo ich mich entscheiden soll.'], ['stand', 'Kommt drauf an, Geschmäcker sind verschieden.']], dazu: SCHLIMMER },
+  // nhZaoI9wXOE 12:12
+  'Rettich-Mandeln': {
+    ding: 'rettich', rede: [['adam', 'Rettichgeschmack-Mandeln gibt es.']], dazu: 'Das würde mich ja mal interessieren.',
+  },
+  // 5UPO34y5bkY 20:41, 20:45, 20:50
+  'eine Bananenwaffel': {
+    ding: 'waffel', rede: [['adam', 'Hallo, ich hätte gerne eine Waffel …'], ['stand', 'Keine mehr.'], ['adam', 'Ja, nehm ich Banane …']], dazu: 'Wollen Sie, dass ich durchstreiche?',
+  },
+  'einen Waffel-Crêpe': { ding: 'crepe', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
+};
 
 const AM_MARKT = /Weihnachtsm[aä]rkt|Weihnachtsbaum|Drehbaum/;
 /** Die Zeilen des Orts key für den Chat am Markt: die eigenen und die des Ortsgedächtnisses, die davon erzählen. */

@@ -18,6 +18,19 @@ globalThis.SpeechSynthesisUtterance = class {
   }
 };
 
+// (eigene Zeitgeber: Nach jedem Satz ist eine kleine Pause, speech.js SATZ_PAUSE. zuEnde lässt ihn enden und sie vergehen)
+const zeitgeber = new Map();
+let nr = 0;
+globalThis.setTimeout = (fn) => (zeitgeber.set(++nr, fn), nr);
+globalThis.clearTimeout = (id) => zeitgeber.delete(id);
+const zuEnde = () => {
+  ansage.onend();
+  for (const [id, fn] of [...zeitgeber]) {
+    zeitgeber.delete(id);
+    fn();
+  }
+};
+
 const ziffern = 'null eins zwei drei vier fünf sechs sieben acht neun'.split(' ');
 for (let seed = 1; seed <= 20; seed++) {
   const { game } = makeStream({ seed });
@@ -28,14 +41,13 @@ for (let seed = 1; seed <= 20; seed++) {
   setSceneContext({ game, speech, ui: game.ui, state: 'charge', stateT: 0, worldT: 0 });
 
   streamStart();
-  ansage.onend(); // „Wir sind live.“
-  speech.pump();
+  zuEnde(); // „Wir sind live.“
   const pruefeCode = (gruss) => {
     const { code } = game.sync.plan;
     assert.match(code, /^\d{4}$/);
     assert.equal(untertitel, `${gruss}Gebt mir eine ${code}.`);
     assert.equal(ansage.text, `${gruss}Gebt mir eine ${[...code].map((z) => ziffern[z]).join(' ')}.`);
-    ansage.onend();
+    zuEnde();
   };
   pruefeCode('Partypeople! ');
   game.syncRuf(); // nach einem Funkloch
@@ -44,5 +56,5 @@ for (let seed = 1; seed <= 20; seed++) {
   const satz = 'Noch 1500 Meter.';
   speech.say(satz, 'adam');
   assert.equal(ansage.text, satz);
-  ansage.onend();
+  zuEnde();
 }

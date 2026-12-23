@@ -1,6 +1,6 @@
 # Befunde Paket 34
 
-## Krakau-Bonusstream vom Montag: Teuerste Kutschfahrt ever (p99TA1oYoVY, 2017-12-01, video)
+## Krakau-Bonusstream vom Montag: Teuerste Kutschfahrt ever (p99TA1oYoVY, Stream 2017-11-27, hochgeladen 2017-12-01, video)
 https://youtu.be/p99TA1oYoVY
 Kurzinhalt: Spontaner Test-/Bonusstream aus Krakau (Polen) mit Kameramann; Adam läuft zum Weihnachtsmarkt am großen Platz, quatscht spontan einen Berliner Touristen (Patrick) und dessen polnische Freundin an, wirbt für "Südpolen" als Ziel am 14. Dezember und endet mit einer Kutschfahrt, die statt der verstandenen 30 dann 300 Zloty (ca. 75 Euro) kostet. Beschreibung: "Türchen 1" (Adventskalender), "Es sollte doch alles nur ein kleiner Bonusstream ohne große Zusatzkosten werden".
 - [Fakt] 0:08 – Bonusstream dient zum Testen ("ganz viel Datenvolumen verbraucht werden"); nächster Donnerstag-Stream übermorgen aus Lahnstein.
@@ -71,24 +71,24 @@ Kurzinhalt: Spontaner Test-/Bonusstream aus Krakau (Polen) mit Kameramann; Adam 
 - [Fakt] 1:13:19 – Aufzeichnung muss wegen Unterbrechung zusammengefügt und neu hochgeladen werden; Verabschiedung: „macht es gut, bis Donnerstag dann aus Lahnstein … mit Lost Place und Alex“.
 - [Idee] – Durchsage "Kutschfahrt: 30 oder 300?" als Preisfalle/Ereignis in polnischen Städten; Chat-Spam "süd süd süd" als Chatzeile; Weltobjekt Trompeter-Turm Krakau.
 
-## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | komplette Aufzeichnung (jn-wmgW15JA, 2017-12-02, video)
+## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | komplette Aufzeichnung (jn-wmgW15JA, Stream 2017-10-26, hochgeladen 2017-12-02, video)
 https://youtu.be/jn-wmgW15JA
 Kurzinhalt: kein Transkript. Laut Titel/Beschreibung: Stream vom 26.10.2017 in Berchtesgaden, Lost-Place-Hotel am Obersalzberg (4:59 h).
 - [Fakt] – Beschreibung: "Eskalation jeden Donnerstagabend 18-22 Uhr LIVE wo ihr mich hinschickt", Website mit GPS-Position, Orts-Abstimmung und (Scherz) "Nudes"; Mailadresse "für exe-Dateien"; "Kampf gegen die Datenvolumenkosten".
 - [Fakt] – Instagram-Name "hungry_adam_ffm", Twitter "Adam_Wolke_FFM".
 
-## 19.10.17 - Endlich Donnerstag - von euch gewünschtes Talk-Format als Abwechslung zwischendurch (uBEI3SSfbCA, 2017-12-02, live)
+## 19.10.17 - Endlich Donnerstag - von euch gewünschtes Talk-Format als Abwechslung zwischendurch (uBEI3SSfbCA, Stream 2017-10-19, hochgeladen 2017-12-02, live)
 https://youtu.be/uBEI3SSfbCA
 Kurzinhalt: kein Transkript. Laut Beschreibung: Zuschauer stimmten für einen Talk-Abend statt einer Stadt; Zuschauer konnten anrufen und mitquatschen (4:19 h).
 - [Mechanik] – Ortsabstimmung kann auch "Talk-Abend" statt Stadt ergeben; Anruf-Format.
 
-## Holzklasse - Zugfahren in Polen LIVE | Bonusstream-Aufzeichnung (RcP7Pqr78vY, 2018-01-14, live)
+## Holzklasse - Zugfahren in Polen LIVE | Bonusstream-Aufzeichnung (RcP7Pqr78vY, Stream 2018-01-12, hochgeladen 2018-01-14, live)
 https://youtu.be/RcP7Pqr78vY
 Kurzinhalt: kein Transkript. Laut Beschreibung: einfache Zugfahrt in der Holzklasse vom letzten Stream-Ort Auschwitz (Oświęcim) nach Krakau am 12. Januar 2018 (26 min), "Keine Eskalation, nur paar Chatantworten … Highlights: Keine."
 - [Ort] – Bahnstrecke Oświęcim–Krakau, Holzklasse.
 - [Gag] – Selbstironische Beschreibung „Highlights: Keine.“
 
-## Kapstadt (am Abend) | 18.1.18 | komplette Aufzeichnung (2jat3eDIIN8, 2018-01-19, live)
+## Kapstadt (am Abend) | 18.1.18 | komplette Aufzeichnung (2jat3eDIIN8, Stream 2018-01-18, hochgeladen 2018-01-19, live)
 https://youtu.be/2jat3eDIIN8
 Kurzinhalt: Donnerstagsstream aus Kapstadt (Südafrika), während in Deutschland ein Wintersturm den Bahnverkehr lahmlegt. Start auf dem Signal Hill mit Blick auf Tafelberg und Lion's Head, Gespräche mit zwei in Kapstadt lebenden deutschen Freiwilligen (Niklas und eine Begleiterin) über Wasserkrise, Sicherheit, Sprachen und Geld, danach Spaziergang an der Küste und Abendessen mit Xylophon-/Marimba-Liveband in einem afrikanischen Restaurant (Marketplace). Laut Beschreibung wenige Locations, weil es früh dunkel wurde; zwei Bonusstreams am Samstag (mit Cynthia, Sightseeing).
 - [Gag] 0:00 – Einstieg: Schneesturm in Deutschland, Bahnverkehr eingestellt – „zusammen schaffen wir es … willkommen in Afrika“.
@@ -176,13 +176,13 @@ Kurzinhalt: Donnerstagsstream aus Kapstadt (Südafrika), während in Deutschland
 - [Gag] 3:57:20 – Verabschiedung: „wir sehen uns am nächsten Donnerstag wieder live in Full HD aus Düsseldorf“.
 - [Idee] – Brunnen-/Wasser-Rubrik "Day Zero": Durchsage zum Wassersparen ("Duschwasser im Eimer sammeln"); Weltobjekt Zikaden-Lautstärkeregler; Chatzeile "Greenscreen!"/"Laufband!"; Mechanik "Muschel als Spendenbelohnung".
 
-## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, 2018-02-02, live)
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, Stream 2018-02-01, hochgeladen 2018-02-02, live)
 https://youtu.be/15dMc9rcCLo
 Kurzinhalt: kein Transkript. Laut Titel: Stream aus Nürnberg am 1.2.2018 mit LEGO, U-Bahn und Kaiserburg (4:19 h); Wiki-Artikel auf skylinetv.live.
 - [Ort] – Nürnberg: Kaiserburg, U-Bahn, LEGO.
 - [Fakt] – Ab 2018 verweisen die Beschreibungen auf ein SkylineTV-Wiki.
 
-## Kapstadt (Sightseeing-Tour mit Strand & Waterfront; Bonusstream) | 20.1.18 | komplette Aufzeichnung (UpscqyLN138, 2018-01-23, live)
+## Kapstadt (Sightseeing-Tour mit Strand & Waterfront; Bonusstream) | 20.1.18 | komplette Aufzeichnung (UpscqyLN138, Stream 2018-01-20, hochgeladen 2018-01-23, live)
 https://youtu.be/UpscqyLN138
 Kurzinhalt: Zweiter Südafrika-Bonusstream (Samstag, ab Nachmittag, vorher schon ab 12 Uhr deutscher Zeit mit Guide im Bo-Kaap): Adam fährt allein mit dem roten Hop-on-hop-off-Sightseeing-Bus durch Kapstadt (Innenstadt, Tafelberg-Seilbahnstation, Camps Bay, Clifton, Sea Point), steigt in Camps Bay im Sturm aus, läuft an der V&A Waterfront herum (Nobel Square, Riesenrad, Marimba-Musiker, Trinkbrunnen) und fährt zum Schluss mit Uber zur Canal-Walk-Mall in Century City. Beschreibung: Teile der Aufzeichnung wegen YouTube asynchron.
 - [Fakt] 0:20 – Bustour online gebucht, ca. 1 Stunde 20; rote Linie fährt am längsten.
@@ -293,28 +293,28 @@ Kurzinhalt: Zweiter Südafrika-Bonusstream (Samstag, ab Nachmittag, vorher schon
 - [Fakt] 3:57:32 – Seit 12 Uhr deutscher Zeit (mit Pause) in Full HD gestreamt; Abschied: in einer Stunde Tweet, ob noch was kommt; „ich sollte vielleicht was essen … Bis bald. Tschüss.“
 - [Idee] – Sightseeing-Bus als Spielmodus/Durchsage ("Ein Hoch auf den Busfahrer", Audioguide "Afrika Paprika"); Zoom-Counter als Chat-Mechanik; Cheat-Code "Stern" schaltet Städte frei; Brunnen-Rubrik "Trinkbrunnen-TV mit Totmannschalter"; Weltobjekt Raben, die klauen; Ort Schönbrunn (Baden) als Spezial-Ziel.
 
-## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, 2018-03-30, live)
+## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, Stream 2018-02-15, hochgeladen 2018-03-30, live)
 https://youtu.be/R3Z_xuWR_9w
 Kurzinhalt: kein Transkript. Laut Titel: Stream aus Bielefeld am 15.2.2018 (4:54 h); Zusammenfassung und Wiki-Artikel verlinkt.
 - [Ort] – Bielefeld.
 - [Fakt] – Beschreibung: Mailadresse "für exe-Dateien", „unter dieser Adresse wird jede Mail bearbeitet (wenn auch manchmal erst nach vielen Tagen)“.
 
-## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | komplette Aufzeichnung (s-PawEX72hw, 2018-04-02, live)
+## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | komplette Aufzeichnung (s-PawEX72hw, Stream 2018-03-29, hochgeladen 2018-04-02, live)
 https://youtu.be/s-PawEX72hw
 Kurzinhalt: kein Transkript. Laut Titel: Stream aus Hamburg am 29.3.2018 mit Miniatur Wunderland und Elbphilharmonie (5:09 h).
 - [Ort] – Hamburg: Miniatur Wunderland, Elbphilharmonie.
 
-## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, 2018-04-06, live)
+## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, Stream 2018-03-08, hochgeladen 2018-04-06, live)
 https://youtu.be/u8sHNWmPoNY
 Kurzinhalt: kein Transkript. Laut Titel: Stream aus London, Camden Town, am 8.3.2018 (4:16 h).
 - [Ort] – London, Camden Town.
 
-## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, 2018-04-12, live)
+## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, Stream 2018-03-15, hochgeladen 2018-04-12, live)
 https://youtu.be/iFPh4Q1aXaY
 Kurzinhalt: kein Transkript. Laut Titel: Stream aus Ingolstadt am 15.3.2018 (4:18 h).
 - [Ort] – Ingolstadt.
 
-## Potsdam | 22.3.18 | komplette Aufzeichnung (f1jqNVUH5Co, 2018-04-20, live)
+## Potsdam | 22.3.18 | komplette Aufzeichnung (f1jqNVUH5Co, Stream 2018-03-22, hochgeladen 2018-04-20, live)
 https://youtu.be/f1jqNVUH5Co
 Kurzinhalt: kein Transkript. Laut Titel: Stream aus Potsdam am 22.3.2018 (4:22 h).
 - [Ort] – Potsdam.

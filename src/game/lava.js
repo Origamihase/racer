@@ -28,8 +28,26 @@ export const LAVA = { first: [240, 420], gap: [420, 720], T: 10, voice: 'william
 export const LAVA_TEXTE = {
   durchsage: 'Achtung, der Boden ist Lava in zehn, neun, acht …',
   zeile: '🌋 Der Boden ist Lava! Bei null auf einer Brücke sein',
-  geschafft: ['Gerettet! 🌉', 'Auf der Brücke, keine Lava 😅', 'Boden ist Lava, Brücke ist sicher 🌉', 'Haarscharf! 🌋🌉'],
-  lava: ['LAVA! 🌋', 'Zu spät, Lava! 🔥', 'Boden ist Lava, und Mini Adam steht drin 😂', 'Fünf, vier, drei, zwei, eins, null … Lava! 🌋'],
+  // (die Zitate: Videokennung und Sekunde im Wissensarchiv)
+  start: ['Boden ist Lava! 🌋', 'Schnell auf die Brücke! 🌉', 'LAVA-ALARM 🔥', 'Zehn, neun, acht … 😱',
+    '„Oh, nicht schon wieder. Zählst du da noch runter oder nicht?“ 🌋😂', // RaxZ46YXOaU?t=4688
+    '„Muss schon runterzählen, sonst gildet das nicht.“ 🌋🤓', // RaxZ46YXOaU?t=4700
+    '„Warte, stell dich auf meine Schuhe.“ 🌋👟', // u8sHNWmPoNY?t=11793
+    '„Boden ist Lava? Ja, dann gehe ich auf den Schnee.“ 🌋😂', // qZpPanLJ5TY?t=8887
+    'Die Box zählte 2018 so: „zehn, acht, sieben, sechs, drei, zwei“ 🌋😂', // CcC1Kzms8r4?t=1631
+  ],
+  geschafft: ['Gerettet! 🌉', 'Auf der Brücke, keine Lava 😅', 'Boden ist Lava, Brücke ist sicher 🌉', 'Haarscharf! 🌋🌉',
+    '„Cool, diesmal hat er langsamer gezählt.“ 🌋😅', // RaxZ46YXOaU?t=2851
+    'Zählt die Brücke? „Weiß ich nicht, ob das nicht zählt.“ 🌉😂', // u8sHNWmPoNY?t=11796
+    '„Das war knapp. Das war knapp.“ 🌉😅', // xiTq20NvYaM?t=12279
+    '„Gilt das?“ Die Brücke gilt! 🌉', // s-PawEX72hw?t=6453
+  ],
+  lava: ['LAVA! 🌋', 'Zu spät, Lava! 🔥', 'Boden ist Lava, und Mini Adam steht drin 😂', 'Fünf, vier, drei, zwei, eins, null … Lava! 🌋',
+    'Brüll-William: „Ihr habt verloren!“ 🌋📢', // w3pM--t_NQc?t=271
+    '„Verloren, verloren, verloren. Ich hoffe, du bist gut versichert.“ 🌋😂', // WR8rOduG4tA?t=582
+    '„Ach Leute, warum macht ihr so etwas?“ 🌋😂', // RaxZ46YXOaU?t=5864
+    '„Oh nee, das gilt nicht, das geht nicht.“ 🌋😂', // f1jqNVUH5Co?t=3798
+  ],
   jubel: 'auf der Brücke, als die Lava kam',
 };
 
@@ -162,7 +180,7 @@ export class Lava {
     this.stats.started++;
     // (bezahlt wird, was zu hören ist: Kommt die Brücke nicht in Reichweite, bevor es still ist, entfällt der Kauf)
     g.donate(name, g.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
-    g.burst(['Boden ist Lava! 🌋', 'Schnell auf die Brücke! 🌉', 'LAVA-ALARM 🔥', 'Zehn, neun, acht … 😱'], 2, 2);
+    g.burst(LAVA_TEXTE.start, 2, 2);
     this.row();
   }
 

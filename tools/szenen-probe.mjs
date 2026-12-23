@@ -5,7 +5,7 @@
 //
 //   npm run szenen                       (braucht docs/game.js: npm run build)
 //   npm run szenen -- --bilder ORDNER    legt die Bilder ab (Kontaktbögen je Szene und je Brunnenart)
-//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht (mit Komma mehrere)
+//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht, markt (mit Komma mehrere)
 //
 // Geprüft wird, im echten Spiel (Licht, Schatten, Shader, Kameras der Szenen):
 // 1. BrunnenTV am Ziel (Gelnhausen, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
@@ -25,6 +25,9 @@
 //    (world/xxl/lichtkarte.js). Unter den Laternen wird die Straße heller, nirgends dunkler, der Lack des Tesla spiegelt
 //    die Laternen, vor einem fremden Auto liegt weißes Licht auf der Straße, dahinter rotes. Mittags sind beide Bilder
 //    gleich, Punkt für Punkt. (Ob es an den richtigen Stellen liegt, rechnet tools/lichtkarte-test.mjs für alle nach.)
+// 7. Weihnachtsmarkt (20. Dezember, Frankfurt am Main): Der Wagen steht in der Parkbucht, und der Mitleidskauf läuft vom
+//    Aussteigen bis zum Einsteigen. Seine Bilder zeigen etwas, und Mini Adam mit seinen Kisten ist in jeder Einstellung zu
+//    sehen, beim Bezahlen und beim Zeigen groß. Gegenprobe im Lauf: dasselbe Bild ohne ihn. Danach darf der Wagen weiter.
 // Und überall: Die Seite wirft keinen Fehler.
 //
 // Die Grenzen sind am 14.12.2026 eingemessen (Bühne 384 × 216): kleinster Unterschied eines Zustands 25 Bildpunkte
@@ -53,6 +56,8 @@ const GRENZE = {
   folgeBrunnen: 0.03, // der Zielbrunnen in der Folge
   bogen: 0.002, // der Regenbogen
   folgeEis: 0.001, // Eis in der Folge im Winter
+  marktFern: 0.004, // Mini Adam und seine Kisten in der Totale vom Weihnachtsmarkt
+  marktNah: 0.08, // … und beim Bezahlen und Zeigen
 };
 
 let fails = 0;
@@ -627,6 +632,69 @@ async function nacht() {
   }
 }
 
+// --- 7. Weihnachtsmarkt ---------------------------------------------------------------------------------------------
+async function markt() {
+  const t0 = Date.now();
+  const s = await oeffne({ keim: 3, datum: Date.UTC(2026, 11, 20, 12) });
+  await einrichten(s);
+  try {
+    if (!ok((await s.ev(zumZiel, ['Frankfurt am Main', 60])) !== null, 'Weihnachtsmarkt: Der Brunnenplatz von Frankfurt liegt nicht auf dem Weg')) return;
+    // Die Folge BrunnenTV ist schon gelaufen (am Navi-Ziel gibt es die Bucht erst danach), Geld ist da, und der Wagen steht
+    // mitten in der Bucht: Hinein lenkt sonst der Spieler (tools/marktkauf-test.mjs fährt das mit den Tasten nach)
+    const bucht = await s.ev(() => {
+      const sec = __MA.trip.section;
+      sec.spotDone = true;
+      const b = __MA.game.markt.bucht(sec);
+      if (!b) return null;
+      __MA.xxl.auto = false;
+      __MA.game.money = Math.max(__MA.game.money, 100);
+      __MA.xxl.standAt((b.s0 + b.s1) / 2);
+      return b;
+    });
+    if (!ok(bucht, 'Weihnachtsmarkt: In Frankfurt fehlt die Parkbucht')) return;
+    for (let i = 0; i < 20 && !(await s.ev(() => __MA.markt.on)); i++) {
+      await s.ev(() => {
+        __MA.game.player.speed = 0;
+        __MA.game.player.x = 12;
+      });
+      await s.schritt(0.1);
+    }
+    if (!ok(await s.ev(() => __MA.markt.on), 'Weihnachtsmarkt: In der Parkbucht beginnt keine Szene (2 s)')) return;
+    const bilder = [];
+    const gross = {};
+    let was = '';
+    let leer = null;
+    for (let i = 0; i < 60 && (await s.ev(() => __MA.markt.on)); i++) {
+      const R = await s.ev(() => {
+        const r = __MA.game.automat;
+        return r && { ph: r.phase, was: r.what.t, offen: __MA.markt.rahmen.visible };
+      });
+      // (beim Aus- und Einsteigen liegt das Bild ein paar Zehntelsekunden im Dunkeln: dann zählt das nächste)
+      if (R?.offen && !(R.ph in gross)) {
+        was = R.was;
+        const mit = await s.bild(1);
+        if (farben(mit) > 20) {
+          await s.ev(() => (__MA.markt.rahmen.visible = false));
+          gross[R.ph] = anders(mit, await s.bild(1));
+          await s.ev(() => (__MA.markt.rahmen.visible = true));
+          bilder.push(mit);
+        } else leer = R.ph;
+      }
+      await s.schritt(0.5);
+    }
+    ok(!(await s.ev(() => __MA.markt.on)), 'Weihnachtsmarkt: Der Einkauf endet nicht (30 s)');
+    ok(!leer || leer in gross, `Weihnachtsmarkt, ${leer}: Das Bild wirkt leer`);
+    for (const [ph, min] of [['aus', GRENZE.marktFern], ['rede', GRENZE.marktFern], ['gabe', GRENZE.marktNah], ['zeigen', GRENZE.marktNah]]) {
+      ok(gross[ph] >= min, `Weihnachtsmarkt, ${ph}: Von Mini Adam sind ${pct(gross[ph] ?? 0)} des Bilds zu sehen, mindestens ${pct(min)}`);
+    }
+    ablegen('markt', bilder);
+    ok(!s.fehler.length, `Weihnachtsmarkt: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    console.log(`✓ Weihnachtsmarkt (Frankfurt am Main, ${was}): ${Object.entries(gross).map(([ph, g]) => `${ph} ${pct(g)}`).join(', ')} (${sek(t0)})`);
+  } finally {
+    await s.zu();
+  }
+}
+
 // --- Lauf ----------------------------------------------------------------------------------------------------------
 if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
   const s = await oeffne({ keim: 3 });
@@ -642,6 +710,7 @@ if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
 }
 if (teil('winter')) await winter();
 if (teil('nacht')) await nacht();
+if (teil('markt')) await markt();
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden (${sek(t00)})`);
 if (fails) process.exit(1);

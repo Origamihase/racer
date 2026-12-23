@@ -1318,6 +1318,34 @@ function teil4() {
     ok(stecken(OhneNetz) < 0, 'Netz, Gegenprobe (ohne Netz): Die beiden stecken nicht mehr ineinander – die Lage prüft nichts');
   }
 
+  // Am Stauende: Hinter einem stehenden Wagen kommen drei Kompakte mit je 54 cm Luft an. Noch steht jeder
+  // für sich. Beim Bremsen muss die Korrektur im selben Bild bis zum letzten reichen, auch hinter Mini Adam.
+  // Auf e92d48e überlappten sich zwei um bis zu 94 cm, je nachdem, wer zuerst eingesetzt wurde.
+  for (const vorn of ['Auto', 'Gegenfahrbahn', 'Mini Adam']) {
+    const gegen = vorn === 'Gegenfahrbahn';
+    const dir = gegen ? -1 : 1;
+    const P = vorn === 'Mini Adam' ? adam(0, 2, 0) : null;
+    for (const reihenfolge of [[0, 1, 2, 3], [3, 2, 1, 0], [1, 3, 0, 2]]) {
+      const B = buehne({ spieler: P });
+      const wagen = [];
+      for (const i of reihenfolge) {
+        const s = i ? -dir * (6 + (i - 1) * 4.8) : 0;
+        wagen[i] = !i && P ? P : (gegen ? B.gegen : B.auto)(s, 2, i ? 144 : 0, { bleibt: true });
+      }
+      let eng = Infinity;
+      let rempler = 0;
+      B.spiele(0.5, (t, ev) => {
+        for (let i = P ? 2 : 1; i < wagen.length; i++) {
+          const a = wagen[i - 1];
+          const b = wagen[i];
+          eng = Math.min(eng, gegen ? luecke(a, b) : luecke(b, a));
+        }
+        rempler += ev.filter((e) => e.type === 'crash').length;
+      });
+      ok(eng >= 0.5 - 1e-6 && !rempler, `Stauende hinter ${vorn} (${reihenfolge}): ${f1(eng, 3)} m Luft, ${rempler} Rempler`);
+    }
+  }
+
   // Rücksicht auf den Blinkenden: Einer fährt 90, rechts vor ihm (34 m) fährt einer 80 und blinkt 1,6 s lang herüber.
   // Solange der blinkt, nimmt er Gas weg; wenn der drüben ist, hat er mehr Abstand als einer, der den Blinker nicht
   // sieht (Gegenprobe: Der fährt weiter und muss danach kräftiger bremsen).

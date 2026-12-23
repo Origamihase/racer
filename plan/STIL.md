@@ -190,6 +190,10 @@ Brunnenplatz; Bilder aus dem Wissensarchiv und die Zeichnung der Kofferraum-Kame
   null steigen. Am knappsten ist das Cockpit bei km 0,8 (Puffer −0,10 ms). Gemessen wird die GPU-Zeit je Bild
   (Zeitabfrage, Median über 60 Bilder) an festen Stellen, alt gegen neu möglichst in derselben Seite, weil die
   Streuung zwischen zwei Ladevorgängen größer ist als die Wirkung eines Pakets. Keine Probe der CI sieht diese Zeit.
+- Auch der Prozessor zahlt für jeden Zeichenaufruf. Was three.js dabei umsonst tut, nimmt ihm `src/world/sparsam.js` ab:
+  leere Netze und die Suche nach dem Programm, wenn ein Material an verschiedenen Arten von Netzen hängt. Durchsichtiges
+  mit zwei Seiten bekommt `forceSinglePass: true`, sonst zeichnet three.js es in jedem Bild zweimal. Die Welt-Probe zählt
+  beides.
 - Jeder Pull Request zeigt den Bilderbogen gegen main mit den Stil-Kennzahlen (`tools/lib/stilmass.mjs`). Ziele:
   Median der Außenansichten bei Sonne L 0,64 bis 0,72, fast Schwarz im Cockpit höchstens 3 % (Regen 6 %), sehr Sattes
   höchstens 4 %, Wiese C 0,09 bis 0,11 bei 122 bis 128°.

@@ -825,8 +825,12 @@ function mitfahren(obj, root, local) {
   obj.position.copy(local);
   obj.matrixAutoUpdate = false;
   const folgen = () => {
-    root.updateWorldMatrix(true, false);
-    obj.matrixWorld.multiplyMatrices(root.matrixWorld, lokal);
+    const w = obj.userData.woanders;
+    if (w) obj.matrixWorld.makeTranslation(w.x, w.y, w.z);
+    else {
+      root.updateWorldMatrix(true, false);
+      obj.matrixWorld.multiplyMatrices(root.matrixWorld, lokal);
+    }
     obj.matrix.copy(obj.matrixWorld);
     obj.matrixWorldNeedsUpdate = false;
   };

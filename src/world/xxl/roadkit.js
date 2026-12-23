@@ -20,8 +20,9 @@ import { PAVES } from '../kit/steckbrief.js';
 import { TROCKEN_MAX } from '../dach.js';
 import { places } from '../../map/graph.js';
 import { PAVEMENT } from '../kit/street.js';
-import { squareOf, squareWeight, kitTown } from './plan.js';
+import { squareOf, squareWeight, kitTown, buchtOf } from './plan.js';
 import { chargeOf, kerbAt } from './charge.js';
+import { BUCHT, buchtTiefe } from './marktbucht.js';
 import { bridgeCuts } from './bridgeplan.js';
 import { fieldsOf, CROPS } from './fieldplan.js';
 import { fieldTexture, FIELD_V } from './fieldtex.js';
@@ -733,6 +734,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   // Einfahrt des Ladeparks (charge.js): der Bordstein rechts ist dort abgesenkt, mit Übergängen davor und dahinter
   const dw = chargeOf(sec)?.drive ?? null;
   if (dw) extra.push(dw.s0 - dw.ramp, dw.s0, dw.s1, dw.s1 + dw.ramp);
+  // Parkbucht am Weihnachtsmarkt (marktbucht.js): Der Bordstein rechts weicht dort zurück
+  const bucht = buchtOf(sec);
+  if (bucht) extra.push(bucht.s0, bucht.s0 + BUCHT.rein, bucht.s1 - BUCHT.raus, bucht.s1);
   // gerundete Gehwegenden (Ortsenden, siehe paveW)
   if (VIS[sec.profile].kerb) {
     for (const k of [0.04, 0.1, 0.18, 0.28, 0.4, 0.55, 0.75]) {
@@ -805,6 +809,20 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
       band(asph, (i) => rows[i][0], (i) => rows[i][1], ASPHALT_TILE, aBase, (i) => !inPlaza(i));
       band(cobble, (i) => rows[i][0], (i) => rows[i][1], COBBLE_TILE, uvBase(sRef, COBBLE_TILE), inPlaza);
     } else band(asph, (i) => rows[i][0], (i) => rows[i][1], ASPHALT_TILE, aBase);
+  }
+
+  // --- Parkbucht am Weihnachtsmarkt: gepflastert wie der Streifen, den sie einnimmt, auf Höhe der Fahrbahn -----------
+  const tiefe = ss.map((s) => (bucht ? buchtTiefe(bucht, s) : 0));
+  if (bucht && bucht.s0 < sb && bucht.s1 > sa) {
+    let vorher = null;
+    for (let i = 0; i < n; i++) {
+      const x = X[i].aR;
+      const v = (ss[i] - stBase) / STRIP_TILE;
+      const paar = [strip.vert(x, 0, Z[i], 0, 1, 0, -KERB.w / KERB_STRIP_W, v), strip.vert(x + tiefe[i], 0, Z[i], 0, 1, 0, (tiefe[i] - KERB.w) / KERB_STRIP_W, v)];
+      if (vorher && tiefe[i - 1] + tiefe[i] > 0.001) strip.quad(vorher[0], vorher[1], paar[1], paar[0]);
+      vorher = paar;
+    }
+    buchtMarken(marks, bucht, X[0].aR, sa, sb, sRef);
   }
 
   // --- Brunneninsel: runder Bordstein, gepflastert (der Brunnen selbst kommt von world.js) ------------------------
@@ -921,11 +939,13 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         const hh = dw && side > 0 ? kerbAt(dw, s, rise(s)) : rise(s);
         const edge = side < 0 ? X[i].aL : X[i].aR;
         const bv = Math.min(KERB.bevel, hh); // runde Kante (verschwindet, wo der Bordstein aus dem Boden steigt)
-        const x0 = edge; // Bordsteinkante zur Fahrbahn
-        const xb = edge + side * bv;
-        const x1 = edge + side * KERB.w; // Bordstein oben
+        const zurueck = side > 0 ? tiefe[i] : 0; // in der Parkbucht weicht der Bordstein in den Streifen zurück
+        const x0 = edge + side * zurueck; // Bordsteinkante zur Fahrbahn
+        const xb = x0 + side * bv;
+        const x1 = x0 + side * KERB.w; // Bordstein oben
         const pw = paveW(s);
-        const x2 = edge + side * Math.min(KERB.strip, pw); // Pflasterstreifen außen
+        const d2 = Math.max(zurueck + KERB.w, Math.min(KERB.strip, pw));
+        const x2 = edge + side * d2; // Pflasterstreifen außen
         // Plattenweg außen: die Häuserflucht. Am Brunnenplatz eines Orts aus dem Stadtbaukasten reicht er links über
         // den ganzen Platz bis zur zurückgesetzten Flucht (dort stehen dessen Häuser, kit/layout.js planTown island)
         const x3 = wide && side < 0 && s >= sq.s0 && s <= sq.s1 ? sq.aL - KERB.pave : edge + side * pw;
@@ -936,8 +956,8 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
           c0: solid.vert(x0, hh - bv, z, -side * Math.SQRT1_2, Math.SQRT1_2, 0), c1: solid.vert(xb, hh, z, -side * Math.SQRT1_2, Math.SQRT1_2, 0),
           t0: solid.vert(xb, hh, z, 0, 1, 0), t1: solid.vert(x1, hh, z, 0, 1, 0),
           o0: solid.vert(x3, hh, z, side, 0, 0), o1: solid.vert(x3, 0, z, side, 0, 0),
-          s0: strip.vert(x1, hh, z, 0, 1, 0, 0, (s - stBase) / STRIP_TILE),
-          s1: strip.vert(x2, hh, z, 0, 1, 0, (Math.min(KERB.strip, pw) - KERB.w) / KERB_STRIP_W, (s - stBase) / STRIP_TILE),
+          s0: strip.vert(x1, hh, z, 0, 1, 0, zurueck / KERB_STRIP_W, (s - stBase) / STRIP_TILE),
+          s1: strip.vert(x2, hh, z, 0, 1, 0, (d2 - KERB.w) / KERB_STRIP_W, (s - stBase) / STRIP_TILE),
           w0: walk.vert(x2, hh, z, 0, 1, 0, slabU(side, x2), (s - wBase) / WALK_TILE),
           w1: walk.vert(x3, hh, z, 0, 1, 0, slabU(side, x3), (s - wBase) / WALK_TILE),
         };
@@ -952,9 +972,10 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
           q(solid, A.c0, B.c0, B.c1, A.c1);
           q(solid, A.t0, B.t0, B.t1, A.t1);
           q(solid, A.o0, B.o0, B.o1, A.o1);
-          q(strip, A.s0, B.s0, B.s1, A.s1);
+          if (Math.max(d2 - zurueck, prevRow.breit) > KERB.w + 0.001) q(strip, A.s0, B.s0, B.s1, A.s1);
           q(walk, A.w0, B.w0, B.w1, A.w1);
         }
+        row.breit = d2 - zurueck; // Bordstein und Streifen: In der Parkbucht bleibt nur der Bordstein
         prevRow = row;
       }
     }
@@ -1077,6 +1098,35 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
     g.add(m);
   }
   return g;
+}
+
+/**
+ * Markierungen der Parkbucht b in einem Stück [sa, sb]: gestrichelte Kante zur Fahrbahn (xr) und ein weißes P, lang gezogen
+ * wie jede Schrift auf der Straße, damit man es vom Fahrersitz aus liest. Jeder Strich gehört in das Stück, in dem seine
+ * Mitte liegt.
+ */
+const P_MARKE = { x: 11.62, w: 1.15, s: 9.6, h: 3.6, hw: 0.13 };
+function buchtMarken(marks, b, xr, sa, sb, sRef) {
+  const hier = (s) => s >= sa && s < sb;
+  const n = Math.round((b.s1 - b.s0) / 1.8);
+  const je = (b.s1 - b.s0) / n;
+  for (let i = 0; i < n; i++) {
+    const s = b.s0 + (i + 0.5) * je;
+    if (hier(s)) markLine(marks, [[xr + 0.02, s - je * 0.27], [xr + 0.02, s + je * 0.27]], 0.06, 1, 1, sRef);
+  }
+  const P = P_MARKE;
+  const s0 = b.s0 + P.s;
+  if (!hier(s0)) return;
+  markLine(marks, [[P.x, s0], [P.x, s0 + P.h]], P.hw, 1, 1, sRef);
+  // der Bauch: oben am Stamm nach rechts, im Halbkreis (längs gestreckt) zurück
+  const r = P.h * 0.27;
+  const bauch = [[P.x, s0 + P.h - P.hw]];
+  for (let i = 0; i <= 10; i++) {
+    const a = (i / 10) * Math.PI;
+    bauch.push([P.x + P.w * 0.45 + Math.sin(a) * P.w * 0.55, s0 + P.h - P.hw - r + Math.cos(a) * r]);
+  }
+  bauch.push([P.x, s0 + P.h - P.hw - 2 * r]);
+  markLine(marks, bauch, P.hw, 1, 1, sRef);
 }
 
 // --- Markierungen als Linienzug und als Fläche (Abschnittskoordinaten [x, s]) --------------------------------------

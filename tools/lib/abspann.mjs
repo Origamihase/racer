@@ -18,12 +18,11 @@ export function renderAbspann(over, extra = {}) {
 
 /**
  * Ein kurzer simulierter Stream (tools/stream-sim.mjs), beendet mit reason: dessen game.over für renderAbspann. Mit bis
- * fährt er, bis bis(game) stimmt, höchstens secs Sekunden – und ohne von selbst zu enden: Bietet nach einer Folge niemand
- * mehr, wäre er sonst mitunter schon nach acht Minuten vorbei.
+ * fährt er, bis bis(game) stimmt, höchstens secs Sekunden.
  */
 export async function overAus({ seed = 3, secs = 120, bis = null, reason = 'quit', ...o } = {}) {
   const { makeStream, DRIVERS } = await import('../stream-sim.mjs');
-  const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: !!bis, ...o });
+  const sim = makeStream({ driver: DRIVERS.mittel, seed, ...o });
   if (bis) while (!bis(sim.game) && sim.game.t < secs && sim.step(5));
   else sim.step(secs);
   if (!sim.game.over) sim.game.end(reason);

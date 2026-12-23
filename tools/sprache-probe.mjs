@@ -24,7 +24,8 @@ export const LAEUFE = [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['tro
  * Misst die Streams laeufe ([Fahrer, Saat]) zu je min Minuten. Ergebnis: { sum: Map(Art → { n, ok, cut, drop, rej,
  * wait[] }), cuts: Map('Art ← von wem' → Anzahl), saetze: [{ k, text, t0, started, wait, stale, cutBy, cutByText (der Satz,
  * der dabei eingereiht wurde), dropped }] }. Navi-Durchsagen tragen dazu die Nummer ihres Auftrags (auftrag) und, wenn sie
- * deshalb entfielen, die des neueren (ersetztDurch).
+ * deshalb entfielen, die des neueren (ersetztDurch) – oder noch einmal ihre eigene: Dann sprang das Ziel in einem laufenden
+ * Rennen weiter, und angesagt wird erst dessen Gewinner. Jeder ihrer Gongs merkt sich, ob sie da noch galt (galt).
  */
 export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
   // --- Spieluhr: Date.now und setTimeout laufen mit der Spielzeit ---------------------------------------------------
@@ -139,7 +140,11 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
           }
           o.wortlaut = () => {
             const satz = opts.wortlaut();
-            if (satz === null) rec.ersetztDurch = auftrag(game);
+            if (satz === null) {
+              rec.ersetztDurch = auftrag(game);
+              // (im Rennen überboten: Die Durchsage zum Gewinner steht noch aus, auch im Nachlauf)
+              if (rec.ersetztDurch === rec.auftrag) folgt = true;
+            }
             return satz;
           };
         }
@@ -148,7 +153,8 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
           const g = opts.gong;
           rec.gongSec = g.sec;
           rec.gongs ||= [];
-          o.gong = { ...g, ton: () => (rec.gongs.push({ t: game.t, frei: !sp.current || sp.current.opts === o }), g.ton?.()) };
+          const galt = () => (k === 'Navi-Durchsage' && opts.wortlaut ? { galt: opts.wortlaut() !== null } : {});
+          o.gong = { ...g, ton: () => (rec.gongs.push({ t: game.t, frei: !sp.current || sp.current.opts === o, ...galt() }), g.ton?.()) };
           if (k === 'Navi-Durchsage' && opts.wortlaut && g.weiter) {
             o.gong.weiter = () => {
               const weiter = g.weiter();
