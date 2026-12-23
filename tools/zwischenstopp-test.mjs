@@ -1010,11 +1010,14 @@ function centImVote(nr, wann) {
   const g = S.game;
   const nv = g.navi;
   const r = { gebaut: false, fehler: [] };
+  // (alle, die während der Abstimmung fällig werden: Einen kann der Stream schon selbst geplant haben, und der kam auch
+  // einmal vor dem Ruf, als die Lage einen danach verlangte. Rüttel-Probe, 23.12.2026)
+  const faellig = [];
   const cm = g.centMehr.bind(g);
   g.centMehr = (b, t) => {
     const v = g.zwVote;
     const ja = cm(b, t);
-    if (v && !r.faellig) r.faellig = { t: g.t, ausgerufen: v.ende !== Infinity };
+    if (v) faellig.push({ t: g.t, ausgerufen: v.ende !== Infinity });
     if (v && ja) r.fehler.push(`Cent mehr von ${b} → ${t.name} während der Abstimmung (${v.ende !== Infinity ? 'ausgerufen' : 'vor dem Ruf'})`);
     return ja;
   };
@@ -1056,7 +1059,8 @@ function centImVote(nr, wann) {
   }
   if (!r.geplant) return null;
   for (let s = 0; s < 200 && g.zwVote === V; s++) if (!S.step(0.5)) return null;
-  if (!r.faellig || (wann !== 'memes' && r.faellig.ausgerufen !== (wann === 'ausgerufen'))) return null;
+  r.faellig = faellig.find((x) => wann === 'memes' || x.ausgerufen === (wann === 'ausgerufen'));
+  if (!r.faellig) return null;
   r.gebaut = true;
   if (nv.changes !== r.changes) r.fehler.push(`das Navi zählt ${nv.changes - r.changes} Gebote während der Abstimmung`);
   if (nv.cent && nv.gebotText !== r.gebot0) r.fehler.push(`das Navi zeigt den Cent mehr (${nv.gebotText}, vor der Abstimmung ${r.gebot0})`);
