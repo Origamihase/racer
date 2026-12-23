@@ -129,7 +129,7 @@ function person(b, art, haltung) {
   // das Schild steht fest über den Händen (leben.js tafelLage)
   if (SIGNS[haltung]) {
     const [y, z] = HA.schildOrt(w.K);
-    b.at(0, y - 0.02, z + 0.03, 0, () => tafel(b, SIGNS[haltung]));
+    b.at(0, y - 0.02, z + 0.018, 0, () => tafel(b, SIGNS[haltung]));
   }
 }
 /** Pappschild, die Unterkante im Ursprung; key = Atlas-Feld der Fanschilder. */
@@ -194,15 +194,15 @@ export function armGeometries() {
   const { teil: t, fuss } = armNetz({ art: 'm', oben: 'uniform' });
   const P = new Float64Array(t.n * 3);
   for (const [g, von, bis] of t.zuege) for (let e = von; e < bis; e++) for (let a = 0; a < 3; a++) P[e * 3 + a] = t.p[e * 3 + a] + t.fuss[g][a] - fuss[a];
-  const [sleeve, hand] = [(f) => f === 0, (f) => f !== 0].map((da) => {
+  const stueck = (aermel) => {
     // weich wie die Figur, ohne Schatten am Boden (der Ursprung ist die Schulter)
     const b = new Bau({ fuss: 0 });
     const idx = [];
-    for (let i = 0; i < t.i.length; i += 3) if (da(t.f[t.i[i]])) idx.push(t.i[i], t.i[i + 1], t.i[i + 2]);
+    for (let i = 0; i < t.i.length; i += 3) if ((t.f[t.i[i]] === FACH.oben) === aermel) idx.push(t.i[i], t.i[i + 1], t.i[i + 2]);
     b.organisch(() => b.T.mesh(P, t.nn, idx, 0xffffff, undefined, null, t.k), FIGUR);
     return b.done({}).tint;
-  });
-  return (armGeos = { sleeve, hand });
+  };
+  return (armGeos = { sleeve: stueck(true), hand: stueck(false) });
 }
 /** Schultergelenk (x, y) des Hausmeisters und Maßstab k seines Arms gegenüber armGeometries. */
 export function armMass(p) {

@@ -2545,8 +2545,8 @@ export function* teilungRaten(geo) {
  * items: [{ g: Ergebnis von kit.geo(), x, y, z, ry, s, tint, roof, schild }] (tint und roof als sRGB-Hex; roof färbt die
  * Dachflächen, Standard info.roofCol; schild(grundfeld, film) → Atlas-Feld, das statt eines Grundfelds am Baustein
  * hängt, schilder.js). Fehlt eine Art, ist sie null. Seit Paket B9 mit Index und geteilten Ecken
- * (teilung), dieselben Dreiecke in derselben Reihenfolge; teilen: false baut wie vorher ohne Index (die Gehenden
- * verschieben ihre Ecken Bild für Bild einzeln, walkers.js).
+ * (teilung), dieselben Dreiecke in derselben Reihenfolge; teilen: false baut wie vorher ohne Index (zum Vergleich,
+ * tools/haeuser-test.mjs).
  */
 export const composeGeo = (items, opts) => amStueck(geoRaten(items, opts));
 /** composeGeo in Teilen: ein Generator, der zwischendurch das Bild weiterlaufen lässt (xxl/raten.js) und dasselbe ergibt. */

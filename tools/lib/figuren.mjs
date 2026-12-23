@@ -39,6 +39,8 @@ export function ecken({ w, B }, lod) {
     gelenkig(t, B, P, N);
     const gelenk = new Uint8Array(t.n);
     for (const [g, von, bis] of t.zuege) gelenk.fill(g, von, bis);
+    // (die runde Form hat dazu Ecken auf den Kanten, kanten: [Ecke, Ecke, …] je drei Zahlen: Sie folgen den beiden Enden)
+    if (t.kanten) for (let e = t.eigen, q = 0; e < t.n; e++, q += 3) gelenk[e] = gelenk[t.kanten[q]];
     return { t, P, N, gelenk };
   });
 }

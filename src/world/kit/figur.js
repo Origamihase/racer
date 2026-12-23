@@ -1069,12 +1069,12 @@ const kranz = (N, K, nah) => {
     (g) => [rp(0.42, nah) + 0.03, 0.36 + 0.08 * weich(80, 150, Math.abs(g))],
   ], F.haar, { offen: true, ks: [0.86, 1, 1.02] });
 };
-const zopf = (N, K, nah) => {
-  // Pferdeschwanz hoch am Hinterkopf mit Haargummi
+/** Pferdeschwanz mit Haargummi, am Hinterkopf in der Höhe hoch: unter einem Hut tiefer, sonst stäche er hindurch. */
+const zopf = (hoch, lang) => (N, K, nah) => {
   const h = K.hr;
-  const [y, z] = [K.kopfY + 0.42 * h, -1.0 * h];
+  const [y, z] = [K.kopfY + hoch * h, -1.0 * h];
   N.kugel(J.kopf, [0, y, z], [h * 0.19, h * 0.19, h * 0.15], F.band, { ws: nah ? 5 : 4, hs: 2 });
-  N.schlauch(J.kopf, [[0, y + 0.02 * h, z - 0.08 * h], [0, y - 0.18 * h, z - 0.34 * h], [0, y - 0.8 * h, z - 0.36 * h]], [0.12 * h, [0.2 * h, 0.19 * h], [0.16 * h, 0.13 * h]], F.haar, { n: nah ? 5 : 4, spitze: 0.5 * h });
+  N.schlauch(J.kopf, [[0, y + 0.02 * h, z - 0.08 * h], [0, y - 0.18 * h, z - 0.34 * h], [0, y - lang * h, z - 0.36 * h]], [0.12 * h, [0.2 * h, 0.19 * h], [0.16 * h, 0.13 * h]], F.haar, { n: nah ? 5 : 4, spitze: 0.6 * lang * h });
 };
 const zoepfe = (N, K, nah) => {
   for (const sx of [-1, 1]) {
@@ -1113,7 +1113,7 @@ const FRISUR = {
   lang: { teile: [schopf({ stirn: 0.5, fuelle: 0.12, oben: 0.14, scheitel: 0.06, lang: LANG.lang })], ohrZu: true, hut: [schopf({ stirn: 0.44, fuelle: 0.04, oben: 0.02, lang: LANG.lang })] },
   wellen: { teile: [schopf({ stirn: 0.48, fuelle: 0.15, oben: 0.18, scheitel: -0.07, welle: 0.04, lang: LANG.wellen })], ohrZu: true, hut: [schopf({ stirn: 0.44, fuelle: 0.04, oben: 0.02, lang: LANG.wellen })] },
   bob: { teile: [schopf({ stirn: 0.38, fuelle: 0.13, oben: 0.14, lang: LANG.bob })], ohrZu: true, hut: [schopf({ stirn: 0.44, fuelle: 0.04, oben: 0.02, lang: LANG.bob })] },
-  zopf: { teile: [schopf({ stirn: 0.55, seite: 0.05, nacken: -0.3, fuelle: 0.07, oben: 0.09 }), zopf], hut: [unterHut(0.02, -0.4), zopf] },
+  zopf: { teile: [schopf({ stirn: 0.55, seite: 0.05, nacken: -0.3, fuelle: 0.07, oben: 0.09 }), zopf(0.42, 0.8)], hut: [unterHut(0.02, -0.4), zopf(0.04, 0.64)] },
   zoepfe: { teile: [schopf({ stirn: 0.46, seite: -0.05, nacken: -0.42, fuelle: 0.09, oben: 0.11 }), zoepfe], hut: [unterHut(), zoepfe] },
   dutt: { teile: [schopf({ stirn: 0.52, seite: 0.0, nacken: -0.4, fuelle: 0.08, oben: 0.1 }), dutt], hut: [unterHut()] },
   bubi: { teile: [schopf({ stirn: 0.34, seite: -0.12, nacken: -0.41, fuelle: 0.12, oben: 0.14 })], ohrZu: true, hut: [unterHut(-0.1, -0.41, 0.09)] },
@@ -1443,12 +1443,13 @@ function schirm(N, K, nah) {
   N.stab(J.schirm, [0, -0.06 * s, 0], [0, h, 0], 0.011 * s, F.metall, { n: 3 });
   for (const [sg, k] of [[1, 1], [-1, 0.62]]) {
     const top = N.ecke(J.schirm, 0, h + 0.03 * s, 0, 0, sg, 0, F.schirm, k);
-    const mi = rund(n).map((a) => N.ecke(J.schirm, Math.sin(a) * r * 0.58, h - 0.05 * s, Math.cos(a) * r * 0.58, Math.sin(a) * 0.5 * sg, sg, Math.cos(a) * 0.5 * sg, F.schirm, k));
     const ra = rund(n).map((a) => N.ecke(J.schirm, Math.sin(a) * r, h - 0.2 * s, Math.cos(a) * r, Math.sin(a) * 0.9 * sg, sg * 0.6, Math.cos(a) * 0.9 * sg, F.schirm, k * 0.94));
+    // (von unten spannt er sich weiter weg gerade vom Rand zur Spitze: zu, mit einem Drittel der Dreiecke)
+    const mi = nah || sg > 0 ? rund(n).map((a) => N.ecke(J.schirm, Math.sin(a) * r * 0.58, h - 0.05 * s, Math.cos(a) * r * 0.58, Math.sin(a) * 0.5 * sg, sg, Math.cos(a) * 0.5 * sg, F.schirm, k)) : null;
     for (let j = 0; j < n; j++) {
       const j1 = (j + 1) % n;
-      N.drei(mi[j], mi[j1], top);
-      if (nah || sg > 0) N.vier(mi[j], mi[j1], ra[j1], ra[j]);
+      N.drei((mi ?? ra)[j], (mi ?? ra)[j1], top);
+      if (mi) N.vier(mi[j], mi[j1], ra[j1], ra[j]);
     }
   }
 }

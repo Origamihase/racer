@@ -66,7 +66,7 @@ export const lebt = (info) => info.kind === 'person' || info.kind === 'advent';
 
 // So viele verschiedene Leute einer Art gibt es in einem Ort; danach kommt wieder der erste. Wer sich gleicht, ist weit
 // voneinander entfernt, und jede Figur entsteht nur einmal
-const VERSCHIEDEN = { mann: 16, frau: 16, frau2: 12, opa: 7, oma: 8, kind: 12, fan: 10, fan2: 10, gassi: 5, polizei: 2, markt: 3, musik: 2, radler: 4, adventmann: 14, adventfrau: 14, adventkind: 8, adventwirt: 5 };
+const VERSCHIEDEN = { mann: 16, frau: 16, frau2: 12, opa: 7, oma: 8, kind: 12, fan: 10, fan2: 10, gassi: 5, polizei: 5, markt: 3, musik: 2, radler: 4, adventmann: 14, adventfrau: 14, adventkind: 8, adventwirt: 5 };
 
 const NACHTS = { kind: 'fan', adventkind: 'adventmann' };
 
@@ -117,10 +117,10 @@ export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17
   for (const [w, it] of schilder) if (w.tut === 'schild') tafeln.set(it, tafelLage(besetze(w, grad)));
   return { leute, hunde, tafeln };
 }
-/** Ort der Tafel, die der Darsteller w hochhält: Unterkante zwei Zentimeter unter den Händen, drei davor. */
+/** Ort der Tafel, die w hochhält: Unterkante 2 cm unter der Mitte der Hände und 2 cm davor, die Finger schauen vorn heraus. */
 export function tafelLage(w) {
   const [y, z] = HA.schildOrt(w.K);
-  const v = z * w.gross + 0.03;
+  const v = z * w.gross + 0.018;
   return { x: w.x + Math.sin(w.yaw) * v, y: w.y + y * w.gross - 0.02, z: -w.u + Math.cos(w.yaw) * v, ry: w.yaw };
 }
 

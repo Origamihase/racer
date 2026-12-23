@@ -364,7 +364,7 @@ const ORT2 = [0, 0, 0];
 const KRAGEN = [0, 0, 0];
 const HAND = [0, 0, 0];
 /** Punkt am Halsband, an dem die Leine greift: seitlich, zum Menschen hin (Hals-Gelenk; der Hund geht links von ihm). */
-export const GRIFF = [-0.066, 0.05, 0.012];
+export const GRIFF = [-0.07, 0.055, 0.005];
 /**
  * Gelenke des Hunds bei (x, y, z), Blick yaw. p Stelle im Doppelschritt (0 … 1, er trabt über Kreuz), gang wie sehr er
  * trabt, sitz wie weit er sitzt (0 … 1), t und seed für Rute und Kopf.
@@ -493,6 +493,12 @@ const VOR = 0.27; // so weit vor der Hüfte setzt die Ferse auf
 const BALLEN = 0.06; // Ballen vor dem Knöchel
 const FERSE = 0.05;
 const ANKEL = 0.064;
+const ZEHE = 0.062; // so weit reicht die Schuhspitze über den Ballen hinaus
+/**
+ * So hoch steigt der Knöchel, wenn sich die Ferse um w hebt: erst über dem Ballen, dann über der Schuhspitze (sie biegt sich
+ * nicht, über den Ballen allein steckte sie beim Abstoßen bis zu 5 cm im Pflaster).
+ */
+const abrollen = (w) => Math.cos(w) * ANKEL + Math.sin(w) * BALLEN - ANKEL + Math.max(0, Math.sin(w) * ZEHE - 0.012);
 
 /** Ein Fuß im Schritt: p = 0 Aufsetzen … STAND Abheben … 1. a: Weite des Schritts (1 = DOPPELSCHRITT). */
 function fuss(h, i, p, a) {
@@ -514,7 +520,7 @@ function fuss(h, i, p, a) {
       const w = 0.82 * a * u * u;
       const c = Math.cos(w);
       const s = Math.sin(w);
-      h[i + 1] = c * ANKEL + s * BALLEN - ANKEL;
+      h[i + 1] = abrollen(w);
       h[i + 2] = z + BALLEN + s * ANKEL - c * BALLEN;
       h[i + 3] = w;
     }
@@ -523,7 +529,7 @@ function fuss(h, i, p, a) {
   const u = (p - STAND) / (1 - STAND);
   const w0 = 0.82 * a;
   const w1 = -0.34 * a;
-  const y0 = Math.cos(w0) * ANKEL + Math.sin(w0) * BALLEN - ANKEL;
+  const y0 = abrollen(w0);
   const z0 = vor - S * STAND + BALLEN + Math.sin(w0) * ANKEL - Math.cos(w0) * BALLEN;
   const y1 = Math.cos(w1) * ANKEL - Math.sin(w1) * FERSE - ANKEL;
   const z1 = vor - FERSE + Math.sin(w1) * ANKEL + Math.cos(w1) * FERSE;
@@ -598,14 +604,14 @@ function laufFuss(h, i, p, a) {
   if (p < LAUF) {
     const u = p / LAUF;
     const w = 0.95 * Math.max(0, u - 0.3) ** 1.5; // die Ferse hebt sich
-    h[i + 1] = Math.cos(w) * ANKEL + Math.sin(w) * BALLEN - ANKEL;
+    h[i + 1] = abrollen(w);
     h[i + 2] = vor - S * p + BALLEN + Math.sin(w) * ANKEL - Math.cos(w) * BALLEN;
     h[i + 3] = w;
     return;
   }
   const u = (p - LAUF) / (1 - LAUF);
   const w0 = 0.95 * 0.7 ** 1.5;
-  const y0 = Math.cos(w0) * ANKEL + Math.sin(w0) * BALLEN - ANKEL;
+  const y0 = abrollen(w0);
   const z0 = vor - S * LAUF + BALLEN + Math.sin(w0) * ANKEL - Math.cos(w0) * BALLEN;
   h[i + 1] = y0 * (1 - u) + 0.3 * Math.sin(Math.PI * Math.min(1, u * 1.18)) ** 1.2 * (1 - 0.35 * u);
   h[i + 2] = z0 + (vor + 0.03 - z0) * weich(u * 1.06) - 0.03 * weich((u - 0.85) / 0.15);

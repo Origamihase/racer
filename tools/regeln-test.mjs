@@ -391,8 +391,10 @@ REGELN.forEach((r, i) => {
 // hebt STAND im selben Pull Request an und sagt, warum. Sinkt der Anteil deutlich, zieht man STAND nach: So geht die
 // Klinke nur in eine Richtung. Stand am 13.12.2026 (main e94d905, nach B1 bis B11): Vor dem Umbau (Phase 1, 09.12.)
 // folgten 15,7 % der Werte 0xRRGGBB der Palette. Die Zeichnungen auf Canvas nachgezogen am 22.12.2026 (SkylineTV-LIVE-Stadt).
+// Die Werte 0xRRGGBB angehoben am 23.12.2026 mit den neuen Menschen (kit/garderobe.js): Außerhalb liegen sieben weniger als
+// vorher, dazu stehen 21 Werte der Palette nicht mehr als Zahl da, sondern als PAL.…: Die zählen hier nicht mehr mit.
 export const STAND = {
-  '0x': { ausserhalb: 2938, von: 3415 }, // 86,0 % außerhalb
+  '0x': { ausserhalb: 3260, von: 3773 }, // 86,4 % außerhalb
   '#': { ausserhalb: 379, von: 566 }, // 67,0 % außerhalb (Zeichnungen auf Canvas)
 };
 const farben = inventur();
