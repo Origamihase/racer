@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { L, ACHSE, ACHSE_Y, LAUF_R, uToZ, spline, kamm, form, karosserie, haus, treffer, normale, dach, seitenscheibe } from './teslaForm.js';
 
-const { min, max, sin, cos, sqrt, floor, PI, atan2, hypot } = Math;
+const { abs, min, max, sin, cos, sqrt, floor, PI, atan2, hypot } = Math;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const stufe = (a, b, v) => {
   const t = min(1, max(0, (v - a) / (b - a)));
@@ -118,6 +118,8 @@ export class Netz {
       const a = w[max(0, i - 1)];
       const b = w[min(w.length - 1, i + 1)];
       T.set(b.x - a.x, b.y - a.y, b.u - a.u);
+      // In der Mitte des Wagens geht er drüben gespiegelt weiter: Nur gerade abgeschnitten klafft dort nichts
+      if (abs(p.x) < 1e-6) T.set(Math.sign(T.x), 0, 0);
       normale(f, p.u, p.x, p.y, N);
       Q.crossVectors(N, T).normalize().multiplyScalar(breite / 2);
       const h = lift[i] ?? lift;

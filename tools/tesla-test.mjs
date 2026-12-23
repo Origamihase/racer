@@ -4,14 +4,14 @@
 // Die Außenhaut entsteht aus einer Formel (models/teslaForm.js), Bleche, Scheiben, Leuchten und Fugen sind Ausschnitte
 // davon (teslaAussen.js, teslaTeile.js). Geprüft wird das gebaute Modell ohne Grafikkarte:
 //  1. Aufwand: nicht mehr Ecken, Dreiecke, Zeichenaufrufe und Schatten als vor dem Umbau.
-//  2. Die Netze sind heil: keine ungültige Zahl, links und rechts gleich.
+//  2. Die Netze sind heil: keine ungültige Zahl, links und rechts gleich, in der Mitte kein Spalt.
 //  3. Die Maße des Vorbilds (Model 3, Baujahr 2021).
 //  4. Keine Löcher: Von außen trifft der Blick überall zuerst eine Vorderseite (Rückseiten zeichnet das Spiel nicht, dort
 //     sähe man hindurch), und neben jeder Kante im Lack liegt gleich etwas darunter (beim Bau blitzten rund um die Leuchten
 //     helle Punkte durch). Teile, die sich eine Ecke mit dem Blech teilen, verformen sich mit ihm: auch mit Dellen keine
 //     Ritze. Und hinter einer Scheibe steht kein zweites Glas, das zur Kamera zeigt: Es wäre über das vordere gemalt.
 //  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, nichts steht vor dem Tagfahrlicht, und jede
-//     Fuge ist ein durchgehender Strich.
+//     Fuge ist ein durchgehender Strich, an der Heckscheibe bis in die Ecken.
 //  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen.
 //  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
 //     Kante in der Mitte des Wagens, keine einzelnen Baumkronen als braune Flecken auf der Haube, es zieht beim Fahren
@@ -30,6 +30,7 @@ Math.random = () => {
 };
 const { buildTesla, TESLA } = await import('../src/models/tesla.js');
 const { L, form, normale, uToZ } = await import('../src/models/teslaForm.js');
+const { raender } = await import('../src/models/teslaAussen.js');
 const { BLINK_HZ, STOFF } = await import('../src/models/teslaStoff.js');
 const { LIGHTS } = await import('../src/models/vehicles.js');
 const { TeslaDamage } = await import('../src/models/damage-fx.js');
@@ -94,6 +95,10 @@ const dreiecke = (m, f) => {
     for (let i = 0; i < N.count; i++) if (Math.abs(n.fromBufferAttribute(N, i).length() - 1) > 0.01) kurz++;
     ok(!kurz, `${name}: ${kurz} Normalen haben nicht die Länge 1`);
     if (name === 'Rad') continue;
+    // In der Mitte stoßen beide Hälften genau aneinander (die Fugen waren dort schräg abgeschnitten, ein heller Punkt blieb)
+    let daneben = 0;
+    for (let i = 0; i < P.count; i++) if (P.getX(i) && Math.abs(P.getX(i)) < 0.003) daneben++;
+    ok(!daneben, `${name}: ${daneben} Ecken liegen knapp neben der Mitte des Wagens, dort klafft es`);
     const da = new Set();
     const s = (x, y, z) => `${Math.round(x * 1e5) || 0},${Math.round(y * 1e5)},${Math.round(z * 1e5)}`;
     for (let i = 0; i < P.count; i++) da.add(s(P.getX(i), P.getY(i), P.getZ(i)));
@@ -459,22 +464,35 @@ function kanten() {
   const [a, b, h] = [new V(), new V(), new V()];
   const mitte = (i, q) => q.fromBufferAttribute(T, i).add(h.fromBufferAttribute(T, i + 1)).multiplyScalar(0.5);
   const lose = [];
+  const zuSehen = [];
   for (const [von, bis] of striche) {
     const wechsel = [];
+    const hell = [];
     for (let i = von; i + 3 <= bis; i += 2) {
       mitte(i, a);
       mitte(i + 2, b);
       const m = Math.ceil(a.distanceTo(b) / 0.002);
       for (let k = 0; k < m; k++) {
         const z = verdeckt(darauf, p.lerpVectors(a, b, (k + 0.5) / m));
+        if (!z) hell.push(p.clone());
         if (!wechsel.length || wechsel[wechsel.length - 1][0] !== z) wechsel.push([z, p.clone()]);
       }
     }
     const sichtbar = wechsel.filter(([z]) => !z);
     if (sichtbar.length !== 1) lose.push(sichtbar.length ? sichtbar[1][1] : wechsel[0][1]);
+    zuSehen.push(hell);
   }
   ok(striche.length > 15, `Fugen: nur ${striche.length} gefunden`);
   ok(!lose.length, `Fugen: ${lose.length} von ${striche.length} sind unterbrochen oder ganz verdeckt, etwa bei ${orte(lose)}`);
+  // An der unteren Ecke der Heckscheibe treffen sich drei: neben dem Glas, darunter und neben dem Deckel (die unter dem Glas
+  // endete 5 cm davor unter dem Blech)
+  const { glasRand } = raender();
+  const E = glasRand[glasRand.length - 1];
+  for (const seite of [-1, 1]) {
+    a.set(seite * E.x, E.y, uToZ(E.u));
+    const hier = zuSehen.filter((w) => w.some((q) => q.distanceTo(a) < 0.008)).length;
+    ok(hier === 3, `Fugen: In der Ecke der Heckscheibe ${seite < 0 ? 'links' : 'rechts'} treffen sich ${hier} statt 3`);
+  }
   console.log(`5. Innenraum: ${geprueft} Punkte dicht unter der Haut, keiner davor; Tagfahrlicht: ${band} Punkte frei; ${striche.length} Fugen, davon ${lose.length} unterbrochen`);
 }
 

@@ -222,13 +222,17 @@ function leisten(R, T) {
     return seite(feld, p.u, p.y + lerp(0.004, -0.015, b) * (1 - 0.85 * stufe(0.92, 1, a)));
   }, 46, 1, 0.0022, STOFF.leiste);
   // Spalt zwischen Glas und Blech: rund um Frontscheibe, Glasdach und Heckscheibe
-  T.streifen(haus, [...R.dachRand, ...R.glasRand.slice(1)], 0.008, 0.0012, STOFF.rand);
+  T.streifen(haus, [...R.dachRand.slice(R.saeule), ...R.glasRand.slice(1)], 0.008, 0.0012, STOFF.fuge);
   // Windlauf: schwarzer Kunststoff am Fuß der Frontscheibe, darin sitzen die Wischer; hinten eine Dichtung
   T.fleck(haus, (a, b) => {
     const x = (R.dachRand[R.saeule].x + 0.004) * a;
     return senkrecht(haus, R.fussV(x) + lerp(-0.012, lerp(0.052, 0.02, a * a), b), x);
   }, 17, 2, 0.002, STOFF.matt);
-  T.streifen(haus, bis(12, (i) => senkrecht(haus, R.fussH(0.0442 * i) - 0.003, 0.0442 * i)), 0.012, 0.0015, STOFF.rand);
+  // (bis in die Ecke, wo sie die Fugen neben dem Glas und neben dem Deckel trifft. Auf dem letzten Stück hebt sich das Blech
+  // zur Schulter von der Scheibe ab, dort steht sie auch senkrecht im Spalt)
+  const dichtung = [...bis(11, (i) => senkrecht(haus, R.fussH(0.0442 * i) - 0.003, 0.0442 * i)), R.glasRand[R.glasRand.length - 1]];
+  T.streifen(haus, dichtung, 0.012, 0.0015, STOFF.fuge);
+  T.gitter([0, 0.015].map((tief) => dichtung.slice(-2).map((p) => T.ecke(P(p.u, p.x, p.y - tief), normale(form, p.u, p.x, p.y, N), STOFF.rand))), null, 1);
   // B-Säule, Steg vor dem hinteren Dreiecksfenster, Dreieck am Spiegel
   const steg = (u0, u1, o0, o1) => T.fleck(haus, (a, b) => {
     const u = lerp(lerp(u0, u1, a), lerp(o0, o1, a), b);
