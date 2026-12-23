@@ -74,17 +74,20 @@ console.log(`  ${sung} Hymnen bei ${targets} erreichten Zielen in ${streams} Str
   // (wartet schon eine gekaufte Durchsage oder hält Lava die Lücke frei, gibt es keine Hymne: erst, wenn sie gesprochen
   // haben; in einer Szene auch nicht)
   const frei = () => !g.ds.pending && !g.tv && !g.charging && !g.automat && g.t >= (g.dsHold || 0);
-  for (let t = 0; t < 120 && !frei(); t += 0.5) sim.step(0.5);
-  ok(frei(), 'Fähre: keine ruhige Fahrt zum Prüfen');
-  g.onTrip({ type: 'transit', kind: 'faehre', from: 0, to: 1, sec: null });
-  // (sie wartet bis zu 60 s auf eine ruhige Lücke, extraDurchsage wait; bis zur CI-Prüfung vom 08.12.2026 wartete die
-  // Probe nur 40 s und fiel durch, wenn das Sprachstudio gerade viel zu sagen hatte)
+  // (sie wartet bis zu 60 s auf eine ruhige Lücke, extraDurchsage wait. Manchmal kommt keine, etwa wenn das Sprachstudio
+  // gerade die fünf Jobs vorliest und danach noch mehr zu sagen hat; dann entfällt sie, und es kommt die nächste Fähre.
+  // Rüttel-Probe, 23.12.2026, Verschiebung 59)
   let said = null;
-  for (let t = 0; t < 61 && !said; t += 0.5) {
-    sim.step(0.5);
-    said = sim.log.say.find((x) => x.text === meer[0].text) || null;
+  for (let faehre = 0; faehre < 3 && !said; faehre++) {
+    for (let t = 0; t < 600 && !frei(); t += 0.5) sim.step(0.5);
+    ok(frei(), 'Fähre: keine ruhige Fahrt zum Prüfen');
+    g.onTrip({ type: 'transit', kind: 'faehre', from: 0, to: 1, sec: null });
+    for (let t = 0; t < 61 && !said; t += 0.5) {
+      sim.step(0.5);
+      said = sim.log.say.find((x) => x.text === meer[0].text) || null;
+    }
   }
-  ok(!!said, 'nach der Fähre keine Hymne „auf offenem Meer“ binnen 60 s');
+  ok(!!said, 'nach drei Fähren keine Hymne „auf offenem Meer“, jedes Mal 60 s gewartet');
   const n = sim.log.say.filter((x) => x.text === meer[0].text).length;
   g.onTrip({ type: 'transit', kind: 'zug', from: 0, to: 1, sec: null });
   sim.step(60);
