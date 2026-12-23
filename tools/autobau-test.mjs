@@ -26,7 +26,9 @@
 //      Schwertransports). Gegenprobe: ein Türgriff in der Ebene der Tür.
 //   7. Was auf dem Blech liegt (Scheiben, Leuchten, Grill, Leisten), hat keine Risse: An einem Knick der Karosserie hob
 //      sich jedes Stück in seine eigene Richtung, und dazwischen blitzte ein heller Strich durch, am SUV quer durch den
-//      Grill (23.12.2026, 705 Stellen an allen Wagen). An den Radlaufleisten schaut kein Blech in Wagenfarbe hervor.
+//      Grill (23.12.2026, 705 Stellen an allen Wagen). An den Radlaufleisten schaut kein Blech in Wagenfarbe hervor, und
+//      sie liegen überall auf dem Blech. Keine hellen Striche: unten im Radlauf neben dem dunklen Schweller und auf dem
+//      Dach des Lkw neben dem Windabweiser.
 import * as THREE from 'three';
 
 let fails = 0;
@@ -256,10 +258,10 @@ for (const { k, g, stufe, name } of formen) {
 console.log('2. Räder');
 const werfer = new THREE.Raycaster();
 const beidseitig = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-/** Treffer eines Strahls im Netz g, der Reihe nach: { d (m), teil }. */
+/** Treffer eines Strahls im Netz g, der Reihe nach: { d (m), teil, lage }. */
 const strahl = (g, von, richtung) => {
   werfer.set(new THREE.Vector3(...von), new THREE.Vector3(...richtung).normalize());
-  return werfer.intersectObject(new THREE.Mesh(g, beidseitig)).map((h) => ({ d: h.distance, teil: teil(g, h.face.a) }));
+  return werfer.intersectObject(new THREE.Mesh(g, beidseitig)).map((h) => ({ d: h.distance, teil: teil(g, h.face.a), lage: g.attributes.lage?.getX(h.face.a) }));
 };
 for (const { k, n, g, stufe, name } of formen.map((q) => ({ ...q, n: netze.find((x) => x.k === q.k).n }))) {
   const { position: P, lage: LA } = g.attributes;
@@ -710,7 +712,8 @@ console.log('7. Auflagen ohne Risse');
     if (!CAR_TYPES[k]?.verkleidung) continue;
     const K = karosse(CAR_TYPES[k]);
     let [zahl, blech] = [0, 0];
-    for (const a of K.axles) for (const quer of [-60, -35, 0, 35, 60]) for (let w = 15; w < 180; w += 15) for (const d of [-0.02, -0.012, -0.003, 0.004, 0.012, 0.03]) {
+    const bogen = [2, 4, 6, 9, ...Array.from({ length: 11 }, (_, i) => 15 * (i + 1)), 171, 174, 176, 178];
+    for (const a of K.axles) for (const quer of [-60, -35, 0, 35, 60]) for (const w of bogen) for (const d of [-0.02, -0.012, -0.003, 0.004, 0.012, 0.03]) {
       const [r, s, q] = [K.rA + d, (w * Math.PI) / 180, (quer * Math.PI) / 180];
       const [x, y, z] = K.haut.ecke(K.G.seite(a - r * Math.cos(s)), K.wr + r * Math.sin(s), 0.003);
       const zur = [Math.cos(q), 0.12, Math.sin(q)];
@@ -718,6 +721,44 @@ console.log('7. Auflagen ohne Risse');
       if (['lack', 'lackTief'].includes(strahl(netz, [x + zur[0] * 3, y + zur[1] * 3, z + zur[2] * 3], zur.map((v) => -v))[0]?.teil)) blech++;
     }
     ok(zahl > 0 && blech === 0, `${name}: An den Radlaufleisten schaut kein Blech hervor (${blech} von ${zahl} Strahlen)`);
+    // Sie stehen nirgends frei: Von jeder Ecke ihres äußeren Rands geradewegs nach innen kommt gleich das Blech (unten
+    // stand das Ende bis zu 5 cm daneben und ragte wie ein Messer unter dem Stoßfänger hervor)
+    const { position: P, lage: LA } = netz.attributes;
+    const frei = [];
+    const gesehen = new Set();
+    for (const i of netz.index?.array ?? Array.from({ length: P.count }, (_, j) => j)) {
+      const o = [P.getX(i), P.getY(i), P.getZ(i)];
+      const r = Math.min(...K.axles.map((a) => Math.hypot(o[2] - K.z(a), Math.max(0, o[1] - K.wr))));
+      if (gesehen.has(o.join()) || o[0] < 0 || o[1] > 1.1 || teil(netz, i) !== 'lippe' || LA?.getX(i) !== 1 || Math.abs(r - K.rA - CAR_TYPES[k].verkleidung) > 0.01) continue;
+      gesehen.add(o.join());
+      const dahinter = (strahl(netz, [o[0] + 0.03, o[1], o[2]], [-1, 0, 0]).find((h) => h.lage === 0)?.d ?? Infinity) - 0.03;
+      if (dahinter > 0.02) frei.push(`${(100 * dahinter).toFixed(1)} cm bei ${o.map((v) => v.toFixed(2)).join(' ')}`);
+    }
+    if (LA) ok(gesehen.size > 20 && !frei.length, `${name}: Sie liegen auf dem Blech, höchstens 2 cm davor (${gesehen.size} Ecken${frei.length ? `, ${frei.length} frei: ${frei[0]}` : ''})`);
+  }
+
+  // Unten im Radlauf: Das Blech ist dort umgelegt, neben dem dunklen Schweller stand diese Kante als heller Strich in
+  // Wagenfarbe
+  const hell = formen.filter((q) => q.stufe === 0 && CAR_TYPES[q.k]).map(({ k, g }) => {
+    const p = { ...CAR_TYPES[k], ...CAR_TYPES[k].kabine };
+    const { position: P } = g.attributes;
+    const I = g.index.array;
+    let zahl = 0;
+    for (let t = 0; t < I.length; t += 3) if (teil(g, I[t]) === 'lackTief' && Math.max(...[0, 1, 2].map((q) => P.getY(I[t + q]))) < p.cl + 0.13) zahl++;
+    return { k, zahl };
+  });
+  ok(hell.length === 8 && hell.every((q) => q.zahl === 0), `Unten im Radlauf ist die umgelegte Kante so dunkel wie der Schweller (${hell.filter((q) => q.zahl).map((q) => `${q.k}: ${q.zahl} helle Dreiecke`).join(', ') || 'alle acht Typen'})`);
+
+  // Dach des Lkw: Neben dem Windabweiser blieb ein halber Zentimeter frei, von oben eine helle Linie über der Tür. Mit
+  // Strahlen von oben entlang der Dachkante (3,42 m hoch): Getroffen wird der Windabweiser oder schon die Wand darunter.
+  for (const { g, name } of formen.filter((q) => ['lkw', 'schwer'].includes(q.k))) {
+    let [zahl, dach] = [0, 0];
+    for (let u = 1.1; u < 2.2; u += 0.1) for (let x = 1.08; x < 1.14; x += 0.002) {
+      const y = 5 - (strahl(g, [x, 5, u - TRUCK_L / 2], [0, -1, 0])[0]?.d ?? 5);
+      zahl++;
+      if (y > 3.405 && y < 3.45) dach++;
+    }
+    ok(zahl > 300 && dach === 0, `${name}: Neben dem Windabweiser bleibt kein Streifen Dach frei (${dach} von ${zahl} Strahlen)`);
   }
 }
 

@@ -435,6 +435,15 @@ export class Grund {
     for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < P[i].length - 1; j++) this.quad(P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]);
   }
 
+  /** Ecke [x, y, z, nx, ny, nz] an der Stelle (a, b) der Fläche, um ueber Meter davor; null, wo keine liegt. */
+  ecke(a, b, ueber = 0) {
+    const t = this.d.find(({ E, a0, a1, b0, b1 }) => a > a0 - 1e-6 && a < a1 + 1e-6 && b > b0 - 1e-6 && b < b1 + 1e-6 && tiefe(E, a, b) > -1e-7);
+    if (!t) return null;
+    const e = auf(t.E, a, b);
+    const n = norm(e.slice(3));
+    return [...n.map((v, i) => e[i] + v * ueber), ...n];
+  }
+
   /**
    * Den konvexen Umriss [[a, b], …] an den Kanten der Fläche zuschneiden: Vielecke aus Ecken [x, y, z, nx, ny, nz, a, b],
    * um ueber Meter davor. links: auf der linken Seite des Wagens (a zählt dort wie rechts). glatt: Fläche, deren Normalen

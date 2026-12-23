@@ -347,9 +347,10 @@ export function baueHaut(n, K, stufe, farbe) {
     n.schatten(0.55, () => {
       for (let i = 0; i < R.length - 1; i++) {
         const [q, r] = [R[i], R[i + 1]];
-        // die umgelegte Kante des Blechs, zwei Zentimeter tief
+        // die umgelegte Kante des Blechs, zwei Zentimeter tief (unten in der Farbe des Schwellers, neben dem sie steht)
         const [q2, r2] = [q, r].map((v) => [v[0] - 0.014, v[1], v[2]]);
-        n.quad(q, r, r2, q2, K.p.verkleidung ? 'lippe' : 'lackTief', zur(q, r));
+        const kante = K.p.verkleidung ? 'lippe' : 'lackTief';
+        n.quad(q, r, r2, q2, i === 0 || i === R.length - 2 ? farbe(0, a, 1) : kante, zur(q, r));
         n.quad(q2, r2, [xi, r[1], r[2]], [xi, q[1], q[2]], 'rad', zur(q, r));
       }
       const I = R.map((q) => [xi, q[1], q[2]]);

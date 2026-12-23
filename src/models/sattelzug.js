@@ -185,7 +185,9 @@ function wischer(n, K) {
 function anbauten(n, stufe) {
   const nah = stufe === 0;
   const spoiler = nah ? [[0.72, 3.46], [0.98, 3.66], [1.45, 3.85], [2.0, 3.96], [2.36, 3.98], [2.36, 3.22], [0.78, 3.22]] : [[0.72, 3.46], [1.2, 3.77], [2.36, 3.98], [2.36, 3.22], [0.78, 3.22]];
-  profilkasten(n, spoiler.map(([u, y]) => [z(u), y]), { bis: 1.1, r: 0.16, rund: [2, 1, 1][stufe], ohne: [spoiler.length - 2], weich: 60 }, 'lack');
+  // (einen Zentimeter breiter als die Dachkante: Sonst bleibt neben ihm ein halber Zentimeter Dach frei, der von oben als
+  // helle, flimmernde Linie über der Tür steht)
+  profilkasten(n, spoiler.map(([u, y]) => [z(u), y]), { bis: 1.115, r: 0.16, rund: [2, 1, 1][stufe], ohne: [spoiler.length - 2], weich: 60 }, 'lack');
   // Verkleidung bis kurz vor den Auflieger: Sie führt die Flanke des Fahrerhauses bis zum Windabweiser hinauf weiter
   // (sie beginnt in ihm, einen Zentimeter hinter dem Blech: ein schmaler Spalt an der runden Ecke. Fern beginnt sie
   // genau an der Ecke: Dort trennt die Tiefe des Bilds die beiden nicht mehr, wo sie sich überlappen)

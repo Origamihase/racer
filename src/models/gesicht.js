@@ -548,19 +548,30 @@ function insassen(n, K, leer = false) {
   ]) auf.seite.auflegen(n, u, farbe, { ...lagen[l], links: true });
 }
 
-/** Radlaufleisten aus dunklem Kunststoff (SUV). */
+/** Radlaufleisten aus dunklem Kunststoff (SUV): von Schweller zu Schweller, der ist aus demselben. */
 function radlaufleisten(n, K) {
   const V = K.p.verkleidung;
   if (!V || !K.bogen) return;
-  const { haut, G, axles, rA, wr, cl, bogen: m } = K; // (so viele Felder wie der Radlauf darunter: kein Spalt)
+  const { haut, G, axles, rA, wr, bogen: m } = K; // (so viele Felder wie der Radlauf darunter: kein Spalt)
   // Die Leiste steht außen so weit vor dem Blech und innen so weit; um so viel ragt sie innen über seine Kante. (Mittel
   // weiter: Dessen Felder sind dort größer und stünden sonst vor ihr.)
   const [aussen, innen, ragt] = K.stufe ? [0.013, 0.006, 0.012] : [0.007, 0.002, 0.006];
   for (const a of axles) {
+    // Sie liegt auf dem Blech, wie es gezeichnet ist (zwischen seinen Spalten läuft es gerade, bis zu einem Zentimeter
+    // neben der Fläche), innen über dem Ausschnitt auf der Fläche selbst
+    const ecke = (u, y, ueber) => K.auf.haut.ecke(G.seite(u), y, ueber) ?? haut.ecke(G.seite(u), y, ueber);
+    // Unten hört sie an der Kante auf, an der der dunkle Schweller beginnt (karosserie.js spalten), innen neben dem Blech
+    // und mindestens vier Millimeter vor ihm: Es knickt an seinem Rand und stünde sonst vor ihr
+    const ende = (s, r, ueber) => {
+      const u = a + s * max(r, rA + 0.001);
+      const q = ecke(u, max(wr, K.zeilen(G.seite(a + s * rA)).y[2] + 0.02), ueber > 0 ? max(ueber, 0.004) : ueber);
+      q[2] += a + s * r - u;
+      return q;
+    };
     const reihe = (r, ueber) => [
-      haut.ecke(G.seite(a - r), cl + 0.03, ueber),
-      ...Array.from({ length: m + 1 }, (_, i) => haut.ecke(G.seite(a - r * cos((i / m) * PI)), wr + r * sin((i / m) * PI), ueber)),
-      haut.ecke(G.seite(a + r), cl + 0.03, ueber),
+      ende(-1, r, ueber),
+      ...Array.from({ length: m - 1 }, (_, i) => ecke(a - r * cos(((i + 1) / m) * PI), wr + r * sin(((i + 1) / m) * PI), ueber)),
+      ende(1, r, ueber),
     ];
     // (innen dicht am Blech, sonst schaut es von schräg als Strich in Wagenfarbe dahinter hervor)
     const rand = reihe(rA + V, aussen);
