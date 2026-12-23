@@ -12,6 +12,7 @@ import { curvePoint } from '../../curve.js';
 import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, STAPEL, kern } from '../durchsagen.js';
+import { isWinter } from '../zustand.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
@@ -122,6 +123,8 @@ function rechteSpur(p) {
   for (const x of p.lanes) if (x !== p.limits.extraLane && x > r) r = x;
   return r;
 }
+/** Eine Sprachdurchsage dieser Stimme lief eben (FACTS kassandra, karla, weronika, william). */
+const eben = (voice) => (g) => g.t - g.said.t < 20 && g.said.voice === voice;
 /**
  * Was ein Satz über den Moment behauptet, muss stimmen (der Eigentümer: „Wir sind auf der Autobahn und streamen in
  * Full HD“ kam mitten im Ort). Ein Satz in data.js kann mit Stichworten beginnen, „[ab] Wir sind …“, eine Durchsage
@@ -142,7 +145,8 @@ export const FACTS = {
   // dem Streckenrekord · weit das Ziel mehr als zehn Minuten entfernt · nah weniger als eine · steht ohne Szene · laden
   // an der Säule · tv in der Folge · folge2 ab der zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku
   // unter 25 % · party beste Laune · studio das Sprachstudio sprach eben · durchsage eine Durchsage lief eben
-  // (kassandra: ihre) · donnerstag Streamtag
+  // (kassandra, karla, weronika, william: ihre) · donnerstag Streamtag · winter Dezember bis Februar · trocken kein Regen ·
+  // unfallfrei in diesem Stream kein Rempler und kein Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
   start: (g) => g.t < 150,
   // (Audit 9, Befund ZA1, 16.12.2026: lange zählte Spielsekunden; die Sendezeit, die Pause und Abspann nennen, ist die
   // Reiseuhr – airtime –, auf der Autobahn rund sechsmal so schnell. rekord: der Streckenrekord von 14 Stunden 36
@@ -183,10 +187,25 @@ export const FACTS = {
   party: (g) => g.eco.level >= 4,
   studio: (g) => g.t - g.studio.last < 20,
   durchsage: (g) => g.t - g.said.t < 20,
-  kassandra: (g) => g.t - g.said.t < 20 && g.said.voice === 'kassandra',
+  // (wer eine Stimme beim Namen nennt, meint die, die eben sprach. Code-Audit 11 R67-A2, 23.12.2026: Nach einer Durchsage
+  // von Brüll-William schrieb der Chat „Karla spricht!“, nach einer von Fräulein Kassandra „Das war bestimmt Brüll-William“)
+  kassandra: eben('kassandra'),
+  karla: eben('karla'),
+  weronika: eben('weronika'),
+  william: eben('william'),
   donnerstag: (g) => new Date(g.streamT ?? Date.now()).getDay() === 4,
   // (keindonnerstag: an jedem anderen Tag – „Und das ist nicht mal Donnerstag“, Code-Audit 11 R40-C3)
   keindonnerstag: (g) => new Date(g.streamT ?? Date.now()).getDay() !== 4,
+  // (keinsamstag: „Der Schlaf-Stream ist doch samstags“ passt an jedem anderen Tag. Code-Audit 11 R67-A3, 23.12.2026)
+  keinsamstag: (g) => new Date(g.streamT ?? Date.now()).getDay() !== 6,
+  winter: (g) => isWinter(g.streamT ?? Date.now()),
+  trocken: (g) => !FACTS.regen(g),
+  // (unfallfrei: Der Chat lobt jede volle Minute ohne Rempler, CHAT.clean – „Lack wie neu ✨“ und „Heute geht alles
+  // reibungslos“ schrieb er auch mit Beule. Nach der Reparatur klebt ein Pflaster. Code-Audit 11 R67-A7, 23.12.2026)
+  unfallfrei: (g) => g.player.damage.pristine,
+  // (umgestellt: Das erste Gebot einer Runde überbietet niemanden. Code-Audit 11 R67-A9, 23.12.2026: „Überboten! 🤑“ und
+  // „Ziel getauscht?“ schrieb der Chat auch, wenn das Navi vorher gar kein Ziel hatte)
+  umgestellt: (g) => g.navi.umgestellt,
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
   // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen ist in Fahrt (die
   // Paketsuche; am Brunnen und an der Säule rollt er nur noch aus)

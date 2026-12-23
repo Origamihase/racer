@@ -224,9 +224,11 @@ await loadLandscape();
   // … außer die Seite gehört nicht zur Straße
   const EGAL = ['Links von wo aus gesehen?', 'einfache Links-rechts-Taktik', 'Einige gehen links, einige gehen rechts.', 'Von allen Seiten, links und rechts', 'Ich crash den links erstmal.', 'der Daumen rechts ist, ist die Hand links', 'aber rechts ist ein Polizeiwagen', 'zwei Meter nach rechts gehen', 'welches Links er meint', 'Links oder rechts?'];
   const zitat = (l) => (l.match(ZITAT) || []).join(' ');
-  const schief = (l) => SEITE.test(zitat(l)) && !/^\[[^\]]*\b(?:rechts|links)verkehr\b/.test(l) && !EGAL.some((e) => l.includes(e));
+  // (linksseitig, rechtsseitig tauscht der Chat auch außerhalb nicht: Neben einer getauschten Spur passt es nicht mehr)
+  const seitig = (l) => /(?:links|rechts)seitig/i.test(l) && seitenTausch(l) !== l;
+  const schief = (l) => (SEITE.test(zitat(l)) || seitig(l)) && !/^\[[^\]]*\b(?:rechts|links)verkehr\b/.test(l) && !EGAL.some((e) => l.includes(e));
   const strasse = [...Object.values(CHAT), ...Object.values(BAUSTELLE_LINES)].filter(Array.isArray).flat();
-  for (const l of strasse) ok(!schief(l), `Seite im Zitat stimmt im Linksverkehr nicht (Stichwort rechtsverkehr fehlt): „${l}“`);
+  for (const l of strasse) ok(!schief(l), `Seite im Satz stimmt im Linksverkehr nicht (Stichwort rechtsverkehr fehlt): „${l}“`);
   for (const e of EGAL) ok(strasse.some((l) => l.includes(e)), `Ausnahme ohne Satz: „${e}“`);
   const nurRechts = strasse.filter((l) => /^\[[^\]]*\brechtsverkehr\b/.test(l));
   ok(nurRechts.length >= 10 && nurRechts.every((l) => schief(l.replace(/^\[[^\]]*\] /, ''))), 'Gegenprobe: ohne Stichwort fiele der Satz nicht auf');
