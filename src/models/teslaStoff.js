@@ -64,8 +64,8 @@ const nach = (s, zeile, dazu) => {
 // lage (cwLage, je 0 bis 1): x, wie flach die Fläche liegt. Haube, Dach und Deckel zeigen den Himmel. Ragte dort eine einzelne
 // Baumkrone hinein, stand sie als brauner Fleck mitten im Lack: Für sie ist die Reihe nur so hoch wie eine Hecke. y, wie sehr sie
 // nach vorn oder hinten zeigt. An den runden Ecken von Bug und Heck drängt sich auf ein paar Zentimetern Blech die halbe Straße:
-// Die Kronen standen dort als gezackter Rand im Lack, wie zerrissenes Papier. Darum ist die Reihe dort überall gleich hoch und
-// ihr Rand weich.
+// Die Kronen standen dort als gezackter Rand im Lack, wie zerrissenes Papier, und neben dem Rücklicht als dunkle Stufe. Darum
+// ist die Reihe dort überall gleich hoch und ihr Rand weich. Auf der Haube reicht ein halb so weicher.
 // cwDach: das nächste Dach (world/dach.js): Farbe seiner Unterseite, w wie sehr der Strahl r vom Punkt p der Welt es trifft
 // (an der Unterkante oder vorn an der Kante). In einem Schiff, einer Halle und einer Röhre endet er sonst an der Wand links oder
 // rechts (uUmWand), nur vorn und hinten sieht er hinaus. Darunter hängen Leuchten im Raster (uUmReihe: die erste und der Abstand zur
@@ -98,14 +98,14 @@ float cwReihe(vec3 p, vec3 r) {
   return (${z(UMFELD.abstand)} - p.x * r.x / (abs(r.x) + 0.12)) / max(abs(r.x), 0.08);
 }
 vec2 cwLage(vec2 n) {
-  return smoothstep(vec2(0.8, 0.1), vec2(0.94, 0.5), vec2(n.x, abs(n.y)));
+  return smoothstep(vec2(0.8, 0.0), vec2(0.94, 0.2), vec2(n.x, abs(n.y)));
 }
 vec2 cwUmfeld(vec3 p, vec3 r, float t, vec2 lage) {
   float unten = mix(${z(UMFELD.schatten)}, 1.0, smoothstep(0.05, 1.7, p.y / max(-r.y, 0.02) * length(r.xz)));
   float a = (p.z + r.z * t - uUmWeg) * ${((2 * Math.PI) / UMFELD.runde).toFixed(6)};
   float h = ${z(UMFELD.hoehe)} + (1.0 - lage.y) * (1.5 * sin(3.0 * a + 1.0) + 1.1 * sin(7.0 * a) + 0.7 * sin(13.0 * a + 2.0)) / (1.0 + t * t * 0.002);
   h = mix(h, ${z(UMFELD.hecke)}, lage.x);
-  float weich = 0.7 + lage.y;
+  float weich = 0.7 + lage.y * (1.0 - 0.5 * lage.x);
   float frei = smoothstep(h - weich, h + weich, p.y + r.y * t);
   float hoch = smoothstep(-0.07, 0.05, r.y);
   return vec2(mix(unten * ${z(UMFELD.boden)}, mix(${z(UMFELD.hell)}, 1.0, frei), hoch), hoch * (1.0 - frei));

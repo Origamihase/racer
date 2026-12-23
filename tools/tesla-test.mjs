@@ -798,14 +798,17 @@ function kanten() {
   ok(haube.punkte > 500 && !haube.dunkel, `Spiegelung: An ${haube.dunkel} von ${haube.punkte} Stellen auf Haube und Deckel spiegeln sich Bäume`);
   const kronen = text.replace(/h = mix\(h, [\d.]+, lage\.x\);/, '');
   ok(kronen !== text && flecken(baue(kronen)).dunkel > 100, 'Spiegelung: Die Gegenprobe mit Bäumen auf der Haube fällt nicht auf');
-  // Die runden Ecken von Bug und Heck: Dort drängt sich auf ein paar Zentimetern Blech die halbe Straße. Einzelne Kronen standen
-  // darin als gezackter Rand, der beim Fahren um die Ecke lief. Glatt ist er, wenn sich dort beim Fahren nichts ändert
-  const zacken = (f) => {
-    const l = amBlech(f, (n) => Math.abs(n.z) > 0.5 && n.y < 0.8);
+  // Die runden Ecken von Bug und Heck, auch neben dem Rücklicht: Dort drängt sich auf ein paar Zentimetern Blech die halbe Straße.
+  // Einzelne Kronen standen darin als gezackter Rand, der beim Fahren um die Ecke lief. Glatt ist er, wenn sich dort beim Fahren
+  // nichts ändert. An den Türen ziehen die Kronen vorbei
+  const zacken = (f, wo = (z) => z > 0.2) => {
+    const l = amBlech(f, (n) => wo(Math.abs(n.z)) && n.y < 0.8);
     return { punkte: l.length, unruhig: l.filter(([a, b]) => b - a > 0.02).length };
   };
   const rund = zacken(bild);
-  ok(rund.punkte > 500 && !rund.unruhig, `Spiegelung: An ${rund.unruhig} von ${rund.punkte} Stellen an Bug und Heck läuft der Rand der Bäume in Zacken über den Lack`);
+  ok(rund.punkte > 900 && !rund.unruhig, `Spiegelung: An ${rund.unruhig} von ${rund.punkte} Stellen an Bug und Heck läuft der Rand der Bäume in Zacken über den Lack`);
+  const seite = zacken(bild, (z) => z < 0.05);
+  ok(seite.unruhig > 40, `Spiegelung: Nur an ${seite.unruhig} von ${seite.punkte} Stellen an den Türen ziehen Bäume vorbei`);
   const gezackt = text.replace('(1.0 - lage.y) * ', '');
   ok(gezackt !== text && zacken(baue(gezackt)).unruhig > 200, 'Spiegelung: Die Gegenprobe mit einzelnen Kronen an Bug und Heck fällt nicht auf');
   const s0 = uUmWeg.value;

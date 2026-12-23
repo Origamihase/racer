@@ -617,7 +617,9 @@ vec3 cwBreit( vec3 r ) {
 #define CW_GLANZ
 uniform sampler2D uGlanzTex;
 // Auf Lack und Glas des Tesla spiegeln sich die Leuchten selbst: Dort, wo der gespiegelte Strahl r auf ihrer Höhe ankommt,
-// steht in der Karte, ob eine hängt (cwLeuchte). cwGlanz: das Mittel über den Bildpunkt, b aus cwBreit.
+// steht in der Karte, ob eine hängt (cwLeuchte). cwGlanz: das Mittel über den Bildpunkt, b aus cwBreit. Streicht der Strahl dort
+// oben weiter als einen Meter, sieht der Shader an vier Stellen nach. Bei einer fernen Leuchte genügt dafür ein halbes Grad, sonst
+// stand sie an der Kante des Kofferdeckels als Reihe kurzer Striche statt als feine Linie.
 float cwLeuchte( vec3 r ) {
   if ( r.y <= 0.08 ) return 0.0;
   vec2 q = ${imBild(LICHTKARTE, '( vCwGerade.xz + r.xz * ( ( 5.5 - vCwGerade.y ) / r.y ) )')};
@@ -627,7 +629,9 @@ float cwLeuchte( vec3 r ) {
 vec3 cwGlanz( vec3 r, vec3 b ) {
   if ( vCwGerade.y > 4.0 ) return vec3( 0.0 );
   float g = cwLeuchte( r );
-  if ( dot( b, b ) > 0.003 ) g = 0.25 * ( cwLeuchte( r - 0.375 * b ) + cwLeuchte( r - 0.125 * b ) + cwLeuchte( r + 0.125 * b ) + cwLeuchte( r + 0.375 * b ) );
+  float y = max( r.y, 0.08 );
+  vec2 weit = ( b.xz - r.xz * ( b.y / y ) ) * ( ( 5.5 - vCwGerade.y ) / y );
+  if ( dot( weit, weit ) > 1.0 ) g = 0.25 * ( cwLeuchte( r - 0.375 * b ) + cwLeuchte( r - 0.125 * b ) + cwLeuchte( r + 0.125 * b ) + cwLeuchte( r + 0.375 * b ) );
   return vec3( 1.0, 0.86, 0.66 ) * ( uLampe * g );
 }
 #endif
