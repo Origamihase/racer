@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, LACK, FIGUR, STANDBILD, NADEL, RINDE, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, LACK, FIGUR, STANDBILD, NADEL, RINDE, BACKSTEIN, rundmauer, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
 import { rechner } from './lib/glsl.mjs';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
@@ -436,7 +436,7 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   const a = probe(hartMat);
   const b = probe(weichMat);
   ok(b.vertexShader.includes('attribute float cwForm;') && b.fragmentShader.includes('#define RE_Direct RE_Direct_Weich') && b.uniforms.uWeich === weichUniforms.uWeich
-    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*?vCw\.w = [^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
+    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*vCw\.w = [^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
     && (b.vertexShader.match(/varying /g) || []).length === (a.vertexShader.match(/varying /g) || []).length + 1,
   'weich(): dasselbe Programm wie hart, dazu nur cwForm, Übergang, Kantenlicht und Kontakt-AO');
   ok(weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich', 'eigener Schlüssel, nur ein Programm mehr Text, keine neue Variante je Weichheit');
@@ -471,11 +471,13 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     const V = b.vertexShader;
     const lies = rechner(`vec3 k() { float cwWeich = 0.0; ${V.slice(V.indexOf('float cwN = '), V.indexOf('#ifdef CW_SUN', V.indexOf('float cwN = ')))} return vec3( cwN, cwHoch, cwWeich ); }`, 'k');
     let daneben = 0;
-    for (const art of [LACK, 0, 0.01, RINDE, 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
+    // (eine runde Wand aus Backstein, rundmauer, ist im Licht eine Wand wie jede andere)
+    const rund = [0.1, 6.6, 40].map(rundmauer);
+    for (const art of [LACK, 0, 0.01, RINDE, BACKSTEIN, ...rund, 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
       const v = Math.fround(formWert(h, art, an));
       const [n, hoch] = lies({ cwForm: v });
-      const soll = art === LACK ? -1 : art === FIGUR ? 101 : Math.round(Number(art) * 100);
-      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 100 * RINDE) daneben++;
+      const soll = art === LACK ? -1 : art === FIGUR ? 101 : Math.round(Number(rund.includes(art) ? BACKSTEIN : art) * 100);
+      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 100 * BACKSTEIN) daneben++;
     }
     ok(!daneben, `Strahler: ${daneben} Kennzeichen kommen im Shader anders an, als formWert sie schreibt`);
     const F = b.fragmentShader;

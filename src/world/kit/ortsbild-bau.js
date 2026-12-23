@@ -7,9 +7,11 @@ import { spruce } from './parts.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { NADEL, RINDE } from '../../curve.js';
 
-export function teil(w, d, h, bau) {
-  return { w, d, h, bau };
+export function teil(w, d, h, bau, wand) {
+  return { w, d, h, bau, wand };
 }
+/** Dieses Teil ist aus Backstein gemauert: seine Wände (Teil.wand) und was sonst in einer der farben steht. */
+export const klinker = (t, ...farben) => ({ ...t, bau: b => b.mauerwerk([t.wand, ...farben], () => t.bau(b)) });
 /** Teil, für das der Ort bekannt ist. Es steht rechts am Platz (rechts, weil der Wagen von dort kommt), und davor bleibt es frei. */
 export const bauwerk = (w, d, h, bau) => ({ ...teil(w, d, h, bau), bekannt: true });
 
@@ -30,7 +32,13 @@ export function platz(key, title, ...teile) {
 
 // Hausbreite und Traufhöhe in Metern. Dieselben Fensterraster in beiden Stufen,
 // die kleinen Sprossen, Simse, Balken und Geländer erst im Vorbeifahren.
+// Giebelhäuser, Speicher und Fabriken in Backsteinrot sind gemauert wie die Häuser des Orts daneben. Bei Kirchen,
+// Palästen und Türmen sagt es klinker: Manche sind aus rotem Sandstein.
 export function haus(art, w, h, wand, dach = P.roof[1]) {
+  const t = gebaeude(art, w, h, wand, dach);
+  return wand === P.brick && ['giebel', 'stufen', 'speicher', 'werk'].includes(art) ? klinker(t) : t;
+}
+function gebaeude(art, w, h, wand, dach) {
   const flach = ['glas', 'hotel', 'flach', 'werk'].includes(art);
   const giebel = ['fach', 'giebel', 'holz', 'stufen', 'speicher'].includes(art);
   const rh = art === 'werk' ? 2.8 : flach ? 0.6 : giebel ? w * 0.58 : art === 'alm' ? 2.8 : 4.6;
@@ -124,7 +132,7 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
         for (let i = 0; i <= spalten; i++) F.cyl(i * dx - breite / 2, 0, 0.16, 0.35, 0.28, h, P.chalk, { seg: 8 });
       }
     }, 'frl');
-  }));
+  }), wand);
 }
 
 // Höhe einschließlich Turmhelm. Die Zifferblätter und Schallfenster zeigen
@@ -192,7 +200,7 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
       else F.frust(0, y, 0, w + 0.72, w + 0.72, 0.22, 0.22, h - y - 0.35, dach, { g: [0.8, 1.14] });
       G.ball(0, h - 0.32, 0, 0.36, P.gold, { ws: 8, hs: 4 });
     }
-  }));
+  }), wand);
 }
 
 // Von unten offene Viadukte und Arkaden. Der Scheitel trägt bei
@@ -210,7 +218,7 @@ export function boegen(n, w, h, farbe, oben) {
     b.F.extrude(pts, -d, -0.3, farbe);
     b.F.box(0, h - 0.6, -d / 2, w + 0.42, 0.6, d + 0.32, P.stone);
     if (oben) b.at(0, h, 0, 0, () => oben.bau(b));
-  });
+  }, farbe);
 }
 
 export function baum(art, h) {

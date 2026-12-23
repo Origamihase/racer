@@ -791,21 +791,33 @@ export const STEINE = {
   // Kleiner als nah Bildpunkte je Stein läuft das Muster aus, bei weg ist es verschwunden (sonst flimmert es)
   nah: 5, weg: 2.2,
 };
+// Darüber (in Hundertsteln) steht bei einer runden Wand aus Backstein, wie viele Steine ein Viertel ihres Umfangs hat
+const RUND = 1.05;
+/**
+ * Weichheit einer runden Wand aus Backstein mit dem Halbmesser r (m, höchstens 14), etwa an den Türmen des Holstentors: hart
+ * wie BACKSTEIN. Den Ort quer misst der Shader dort am Winkel (WEICH_BEGIN) und braucht dafür den Umfang. Ein Viertel hat
+ * ganze Steine, so geht der Verband rundum auf.
+ */
+export const rundmauer = (r) => RUND + Math.min(Math.max(Math.round((Math.PI * r) / 2 / STEINE.wand.breit), 1), 44) / 100;
 // Zuschlag auf die Tausender von cwForm: Diese Fläche wird nachts angestrahlt (STRAHLER)
 const ANGESTRAHLT = 200;
 /**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
- * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK oder FIGUR; strahler: nachts angestrahlt.
+ * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK, FIGUR oder rundmauer(r); strahler: nachts
+ * angestrahlt.
  */
 export function formWert(h, grad, strahler = false) {
-  const n = grad === LACK ? -1 : grad === FIGUR ? 101 : Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
+  const n = grad === LACK ? -1 : grad === FIGUR ? 101 : Math.round((grad > RUND ? grad : Math.min(Math.max(Number(grad) || 0, 0), 1)) * 100);
   return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * (strahler ? n + ANGESTRAHLT : n);
 }
 const tausender = (v) => Math.floor((v + 500) / 1000);
 /** Wird diese Fläche nachts angestrahlt? (v = ihr Wert cwForm) */
 export const istAngestrahlt = (v) => tausender(v) > ANGESTRAHLT - 50;
-/** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. */
-export const weichheit = (v) => (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v)) / 100;
+/** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. Eine runde Wand aus Backstein ist BACKSTEIN wie jede andere. */
+export const weichheit = (v) => {
+  const n = (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v)) / 100;
+  return n > RUND ? BACKSTEIN : n;
+};
 /** Ist cwForm v eine organische (weiche) Form? (Dach, Rinde und Backstein sind es nicht) */
 export const istWeich = (v) => weichheit(v) > BACKSTEIN;
 /**
@@ -860,6 +872,12 @@ if ( cwN > ${(ANGESTRAHLT - 50).toFixed(1)} ) {
   cwN -= ${ANGESTRAHLT.toFixed(1)};
   cwHoch += 1000.0;
 }
+// Runde Wand aus Backstein (rundmauer): so viele Steine auf ein Viertel ihres Umfangs
+float cwViertel = 0.0;
+if ( cwN > ${(RUND * 100).toFixed(1)} ) {
+  cwViertel = cwN - ${(RUND * 100).toFixed(1)};
+  cwN = ${(BACKSTEIN * 100).toFixed(1)};
+}
 cwWeich = max( cwN, 0.0 ) * 0.01;
 #ifdef CW_SUN
   // Ort der Struktur im Modellraum, vor Biegung und Wind: Das Muster haftet am Baum. Menschen und Tiere (FIGUR) haben
@@ -871,6 +889,9 @@ vCw = vec4( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 )
 // zitterte er mitten im Ort um Meter, denn dort liegen die Häuser einige hundert Meter vom Ursprung.
 if ( cwN == ${(DACH * 100).toFixed(1)} || cwN == ${(BACKSTEIN * 100).toFixed(1)} )
   vCw.w = dot( position.xz, vec2( objectNormal.z, - objectNormal.x ) ) / max( length( objectNormal.xz ), 1e-4 );
+// Um einen runden Turm herum steht dieser Ort still, dort zählt der Winkel. Er läuft auf beiden Seiten gleich nach vorn: So
+// gibt es keine Stelle, an der er von einem Umlauf in den nächsten springt.
+if ( cwViertel > 0.0 ) vCw.w = cwViertel * ${(STEINE.wand.breit / (Math.PI / 2)).toFixed(7)} * atan( objectNormal.z, max( abs( objectNormal.x ), 1e-5 ) );
 `;
 const W_PARS = '#include <lights_lambert_pars_fragment>';
 // Lambert wie three.js (RE_Direct_Lambert), mit weichem Übergang und Kantenlicht, wo vCw.x = 1 ist
@@ -903,8 +924,9 @@ float cwBunt( vec2 p, float rand ) {
 }
 vec3 cwSteine( vec3 farbe, vec2 ort, vec2 schritt ) {
   bool dach = vCw.x < ${f3((DACH + BACKSTEIN) / 2)};
-  // (Traufkante, Ortgang und Untersicht stehen senkrecht oder schauen nach unten, ein flaches Dach trägt keine Ziegel)
-  if ( dach ? vCw.z < 0.02 || vCw.z > 0.92 : vCw.z < 0.98 ) return farbe;
+  // (Traufkante, Ortgang und Untersicht stehen senkrecht oder schauen nach unten, ein flaches Dach trägt keine Ziegel.
+  // Eine Mauer darf sich etwas zurücklehnen wie der Fuß eines Turms)
+  if ( dach ? vCw.z < 0.02 || vCw.z > 0.92 : vCw.z < 0.9 ) return farbe;
   vec2 mass = dach ? vec2( ${f7(1 / ZIEGEL.breit)}, ${f7(1 / ZIEGEL.hoch)} ) : vec2( ${f7(1 / MAUER.breit)}, ${f7(1 / MAUER.hoch)} );
   // so viele Steine deckt ein Bildpunkt
   vec2 px = max( schritt * mass, 0.001 );

@@ -15,7 +15,7 @@ import { PAL, BACKSTEINE, REET } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, weichheit, STANDBILD, DACH, BACKSTEIN, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, weichheit, rundmauer, STANDBILD, DACH, BACKSTEIN, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
@@ -1047,6 +1047,18 @@ export const einheit = (x, y, z) => {
   return [x / l, y / l, z / l];
 };
 
+/**
+ * Halbmesser (m) einer Wand, die sich von der Ecke a zur Ecke b um eine senkrechte Achse dreht: Abstand der Ecken geteilt
+ * durch den Unterschied ihrer Normalen, beides waagerecht. 0, wo sie eben ist, auch an einem Bogen oder einem First. P, N:
+ * Orte und Normalen, e, q: Lage und Drehung des Teils.
+ */
+function rundung(P, N, e, q, a, b) {
+  const [n, m] = [a, b].map((i) => einheit(...[0, 1, 2].map((k) => q[k] * N[i] + q[k + 3] * N[i + 1] + q[k + 6] * N[i + 2])));
+  if (Math.abs(n[0] * m[2] - n[2] * m[0]) < 1e-3) return 0;
+  const [x, y, z] = [0, 1, 2].map((k) => P[b + k] - P[a + k]);
+  return laenge(e[0] * x + e[4] * y + e[8] * z, 0, e[2] * x + e[6] * y + e[10] * z) / laenge(m[0] - n[0], 0, m[2] - n[2]);
+}
+
 /** Ein Eimer: sammelt Dreiecke (Ort, Normale, Farbe, bei G auch Atlas-Koordinaten, bei W die Angaben zur Bewegung). */
 class Part {
   constructor(bau, withUv, withFlow = false, gefiltert = false, matt = false) {
@@ -1140,6 +1152,8 @@ class Part {
     // Glas (o.glas: welche Scheibe; false: keins; sonst sagt es die Farbe)
     const glas = L.uv && !L.fl && !UV && o?.glas !== false && (o?.glas !== undefined || GLAS.has(col)) ? glasV(o?.glas ?? Math.round((P[0] + e[12]) * 3.7) + Math.round((P[1] + e[13]) * 2.3)) : WHITE_V;
     const noShade = !!(o && o.flat);
+    const mauer = L.f && !B.weich && B.backstein?.has(c);
+    let r = 0;
     let ecke = this.ecken;
     for (let t = 0; t < idx.length; t += 3) {
       const ia = idx[t] * 3;
@@ -1165,6 +1179,13 @@ class Part {
         ib = ic;
         ic = sw;
       }
+      let art = B.weich;
+      // Backstein (Bau.backstein), wo die Wand steht. Ist sie rund, zählt für alle ihre Flächen derselbe Halbmesser
+      if (mauer && Math.abs(einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1]) < 0.1) {
+        const rund = N ? rundung(P, N, e, q, ia, ib) || rundung(P, N, e, q, ia, ic) : 0;
+        r ||= rund;
+        art = rund ? rundmauer(r) : BACKSTEIN;
+      }
       for (let s = 0; s < 3; s++) {
         const i = s === 0 ? ia : (s === 1) !== flip ? ib : ic;
         const x = P[i];
@@ -1179,7 +1200,7 @@ class Part {
         const NZ = q[2] * nx + q[5] * ny + q[8] * nz;
         const nl = laenge(NX, NY, NZ) || 1;
         let k = noShade ? k0 : k0 * B.shade(Y);
-        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : (Y - (B.licht ?? 0)) / B.band, B.weich, B.licht !== null);
+        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : (Y - (B.licht ?? 0)) / B.band, art, B.licht !== null);
         // Flächen, die nach unten schauen, bekommen nur Bodenlicht (Himmelslicht von unten und das Licht vom
         // sonnigen Pflaster, siehe SOFT_GLSL): etwas aufhellen, damit Balkone, Markisen und Traufen nicht absaufen
         // (Laub nicht, o.laub: Unter einem Busch und in einer Krone soll es dunkel sein, wie bei den Bäumen, geometrie)
@@ -2035,7 +2056,9 @@ const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
  * fuss: Bandbreite (m) des schmalen, kräftigen Kontakt-AO darüber (curve.js WEICH), Vorgabe ein Zehntel von fade;
  * 0 (und Vorgabe bei low = 1, ohne Bodenschatten) heißt ohne. weich (Eigenschaft, beim Bauen umzuschalten):
  * organische Form (Kronen, Büsche, Figuren) mit weichem Lichtübergang und Kantenlicht. licht (ebenso): Höhe der Strahler,
- * die das Gebaute nachts von unten anleuchten (curve.js STRAHLER), null: keine.
+ * die das Gebaute nachts von unten anleuchten (curve.js STRAHLER), null: keine. backstein (ebenso): die Farben, in denen
+ * stehende Wände aus Backstein sind (Set), null: keine. Nur für Wahrzeichen, die Häuser der Orte bekommen ihre Farbe erst
+ * beim Verschmelzen (geoRaten).
  * zu: Stäbe, Zylinder, Kugelkappen und runde Kästen haben ohne weitere Angabe auch unten und an den Enden eine Fläche
  * (Brunnen aus der Nähe: Mini Adam und die Kameras der Folge schauen von unten zu ihnen hinauf).
  */
@@ -2047,6 +2070,7 @@ export class Bau {
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
     this.licht = null;
+    this.backstein = null;
     this.m = new THREE.Matrix4();
     this.nm = new THREE.Matrix3();
     this.flip = false;
@@ -2075,6 +2099,15 @@ export class Bau {
     this.weich = art;
     fn();
     this.weich = w;
+    return this;
+  }
+
+  /** fn baut Wände, die in diesen Farben aus Backstein sind. */
+  mauerwerk(farben, fn) {
+    const b = this.backstein;
+    this.backstein = new Set(farben);
+    fn();
+    this.backstein = b;
     return this;
   }
 

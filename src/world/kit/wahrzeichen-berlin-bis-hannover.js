@@ -174,10 +174,11 @@ landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brand
 // =============================================================================================================
 // München: Frauenkirche
 // =============================================================================================================
-landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauenkirche', strahler: 0 }, (b) => {
+const FK_ZIEGEL = 0xd08b67;
+landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauenkirche', strahler: 0, backstein: [FK_ZIEGEL] }, (b) => {
   const { F } = b;
   const near = !b.lod;
-  const brick = 0xd08b67;
+  const brick = FK_ZIEGEL;
   const tuff = 0xeaddbf;
   const tile = 0xb8603f;
   const dome = 0x82b9a0;
@@ -517,10 +518,10 @@ export function galleryMill(b, x, z) {
   const near = !b.lod;
   const M = MILL;
   const oct = { seg: 8, a0: Math.PI / 8 };
-  // 1) Backsteinsockel mit Steinsockel und hellem Band, Tür und zwei kleine Fenster
-  F.lathe(x, 0, z, [[4.6, 0], [4.2, 4.4]], M.brick, { ...oct, top: false, g: [0.82, 1.02] });
-  F.lathe(x, 0, z, [[4.75, 0], [4.72, 0.4]], M.plinth, { ...oct, top: false });
-  F.lathe(x, 2.2, z, [[4.47, 0], [4.45, 0.2]], M.cream, { ...oct, top: false });
+  // 1) Backsteinsockel mit acht ebenen Seiten, Steinsockel und hellem Band, Tür und zwei kleine Fenster
+  F.lathe(x, 0, z, [[4.6, 0], [4.2, 4.4]], M.brick, { ...oct, facet: true, top: false, g: [0.82, 1.02] });
+  F.lathe(x, 0, z, [[4.75, 0], [4.72, 0.4]], M.plinth, { ...oct, facet: true, top: false });
+  F.lathe(x, 2.2, z, [[4.47, 0], [4.45, 0.2]], M.cream, { ...oct, facet: true, top: false });
   onOctFace(b, x, z, 0, 4.6, 4.2, 0, 4.4, () => {
     G.extrude(arch(0, 1.3, 0.4, 2.3, near ? 8 : 5), 0.02, 0.04, M.door, { caps: 'f', sides: false });
     if (near) for (const a of [-1, 1]) G.rect(a * 0.8, 3.0 - 0.0, 0.03, 0.01, 0.01, M.frame);
@@ -629,7 +630,7 @@ function postMill(b, x, z) {
 }
 
 landmark('muehlenmuseum', {
-  places: ['Gifhorn'], slot: 'skyline', far: true, title: 'Mühlenmuseum',
+  places: ['Gifhorn'], slot: 'skyline', far: true, title: 'Mühlenmuseum', backstein: [MILL.brick],
   spins: [
     { at: [9, 15.9, -16.7 + 3.4], speed: 0.32, make: (b) => millSails(b, 10) },
     { at: [-15, 8.6, -12 + 3.45], speed: 0.4, phase: 0.6, make: (b) => millSails(b, 7.4, { panel: 1.6 }) },

@@ -797,7 +797,7 @@ export function dial(b, x, y, r, base = MICHEL.slate) {
   hand(Math.PI / 3, r * 0.85, r * 0.07);
 }
 
-landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', strahler: 0 }, (b) => {
+landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', strahler: 0, backstein: [MICHEL.brick] }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const M = MICHEL;
@@ -848,7 +848,8 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', stra
   return { w: 61.2, d: 44, h: 112.5 };
 });
 
-landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbphilharmonie' }, (b) => {
+const ELPHI_ZIEGEL = 0x94503f;
+landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbphilharmonie', backstein: [ELPHI_ZIEGEL] }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   b.xf([0, 0, 0], [0, 0, 0], 0.85, () => {
@@ -866,7 +867,7 @@ landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbp
       return [front, back.reverse()];
     };
     const [f0, b0] = edge(0);
-    prism(F, [...f0, ...b0], 0, 37, 0x94503f, { g: [0.8, 1.02] });
+    prism(F, [...f0, ...b0], 0, 37, ELPHI_ZIEGEL, { g: [0.8, 1.02] });
     for (let r = 0; r < (near ? 3 : 1); r++) for (let i = 0; i < (near ? 28 : 10); i++) G.rect(-58 + (i + 0.5) * (116 / (near ? 28 : 10)), 9 + r * 9, 0.04, near ? 1.4 : 3, near ? 1.4 : 1.6, 0x4a3c3a, { licht: b.brennt(i, r) });
     // Plaza: helle Fuge
     const [f1, b1] = edge(1.5);

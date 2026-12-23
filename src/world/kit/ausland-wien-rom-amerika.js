@@ -312,7 +312,7 @@ export function registerWienRomAmerika(T) {
     return { w: 105, d: 112, h: 66 };
   });
 
-  landmark('campanile', { places: ['Caorle'], slot: 'square', title: 'Campanile', strahler: 0 }, (b) => {
+  landmark('campanile', { places: ['Caorle'], slot: 'square', title: 'Campanile', strahler: 0, backstein: [ROM.brick, ROM.brickDark] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = ROM;

@@ -461,7 +461,7 @@ function sheave(b, r) {
 }
 
 landmark('zeche', {
-  places: ['Essen', 'Gelsenkirchen', 'Bottrop', 'Bochum', 'Herne', 'Duisburg', 'Recklinghausen', 'Gladbeck', 'Oberhausen'], slot: 'skyline', far: true, title: 'Zeche', strahler: 0,
+  places: ['Essen', 'Gelsenkirchen', 'Bottrop', 'Bochum', 'Herne', 'Duisburg', 'Recklinghausen', 'Gladbeck', 'Oberhausen'], slot: 'skyline', far: true, title: 'Zeche', strahler: 0, backstein: [ZE.brick],
   spins: [
     { at: [-4, 52, -26], axis: 'x', speed: 0.5, make: (b) => ((b.licht = -52), sheave(b, 3.4)) },
     { at: [4, 52, -26], axis: 'x', speed: -0.5, make: (b) => ((b.licht = -52), sheave(b, 3.4)) },
