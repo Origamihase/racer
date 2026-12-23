@@ -48,6 +48,7 @@ Die Formel der wöchentlichen Donnerstagsstreams (ab 2017): Er sei „pünktlich
 ### „Wir streamen in (Full) HD!“
 Am ersten Live-Abend im Januar 2017 noch eine nüchterne Technikangabe, im Sommer 2017 die trotzige Antwort auf schlechtes Netz („Er hat kein Netz, aber wir streamen in HD!“) und 2018/19 die Dauerformel. Damit stellt er sich Passanten vor („Hallo, ich bin Adam, ich streame in Full HD“), es wird im Chor gesungen und an absurden Stellen eingesetzt („Dunkelheit in Full HD“, „Aquarium in Full HD“). Nach 2019 kommt sie kaum noch vor, zuletzt im Oktober 2024 in Köln.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=767 · Berlin, der erste Live-Abend: „wir streamen ja sogar“ in HD „mit ausgekügelter Technik“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=1512 · „Deswegen sind wir heute wieder in Full HD unterwegs und bei 25 Frames per Sekunde. Ich hoffe, ihr verzeiht mir das.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=5920 · Netz überlastet, „und wir streamen in HD!“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=2113 · Heide Park: „Dafür streamen wir in HD, streamen wir in HD. Ich lege es einfach hier ab, das wird ja eh keiner klauen.“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=9385 · Stuttgart: Adam will einer Fremden Handyguthaben schicken, „ich verschicke immer Leuten Geld und am Ende des Monats streame ich dann nicht mehr HD“
@@ -55,6 +56,8 @@ Am ersten Live-Abend im Januar 2017 noch eine nüchterne Technikangabe, im Somme
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5264 · Gelbensande: Hinter ihm drängelt einer, „ich streame halt in HD, kann man doch ein bisschen abwarten“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=2752 · er hofft auf Extra-Funkmasten, weil die Anbieter denken: „okay, jetzt kommt Adam und streamt in Full HD.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=10270 · Kapstadt, über ihnen die Vögel: Mal sehen, „wann wir zusammengeschissen werden und zwar nicht weil wir in full hd von hier streamen sondern von den vögeln“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1678 · Malente, Adam möchte in eine Kneipe: „Wir können uns in irgendeine Ecke setzen, wo wir niemanden stören, und wir streamen in Full HD.“ Der Wirt hält das für keine gute Idee
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=11275 · Malente, die Sporthalle schließt um 22 Uhr: „Um 10 Uhr denkt sich der Hausmeister: Das streamt doch keiner mehr in Full HD, und schließt alles ab.“
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=11369 · schwarzes Bild als „Dunkelheit in Full HD“
 - 2018-04-19 · https://youtu.be/aYZgTYqSG70?t=247 · Vorstellungsformel „Hallo, ich bin Adam, ich streame in Full HD“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=443 · Mainz: Diebstahlschutz für die Box, „Hä, ihr seid doch live in Full HD dabei. Wie soll es denn geklaut werden?“
@@ -81,6 +84,8 @@ Kernwort der frühen Streams. Der Satz „Ich wusste, dass das eskaliert, ich wo
 - 2017-01-05 (Upload) · https://youtu.be/PpqstKuvs2g?t=9 · Trailer: „In jeder Sendung gibt es die kompromisslose Eskalation. Direkt vor Ort mit den Menschen.“
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=12436 · Schlusswort des ersten Live-Abends in Berlin: teilen soll, wer „schon den Hauch einer Eskalation gesehen“ hat
 - 2017-01-26 · https://youtu.be/04er2kAqm-0?t=110 · warum er von der Pommesbude flieht: Wenn „58 Leute zuschauen, dann ist es doch das Mindestmaß an Eskalation“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2757 · Saarbrücken: „Da muss ich mal gucken, wo wir dann noch zwischendurch eskalieren können.“ – „Eskalieren kann man hier ziemlich gut überall.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=13740 · Saarbrücken: „Die Eskalation eskaliert eskalationsartig.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=11616 · „Ich wusste es, ich wusste, dass das eskaliert“
 - 2017-03-23 · https://youtu.be/RvZyrBBn4tc?t=99 · „Ich wusste, dass das eskaliert! Ich wollte nie, dass es eskaliert!“ – „Das sagt Adam nach jedem Stream.“
 - 2017-04-20 · https://youtu.be/-6Vceruwfqc?t=28 · Erzähler: „unser Eskalationsspezialist“
@@ -277,7 +282,8 @@ Floskel, mit der Adam sich von allem Peinlichen distanziert, sogar von der einzi
 
 ### Verabschiedung „Tschüss, du Betrüger“
 Die Abschiedsformel 2017. Sie wird so bekannt, dass ein Chatter sich danach benennt; zum Kanalfest heißt es „Tschüss, ihr Betrüger“. Die Erklärung dazu hat Adam im Stream gegeben.
-- 2017-03-23 · https://youtu.be/_A-5RB2Xbgo?t=122 · früheste Stelle (Berlin, Stream vom 23.03.2017): „Dummer Quatscher, habe ich gesagt.“ – „Ich bin ein Quatschkopf, das stimmt. Tschüss, tschüss, du Betrüger.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2365 · früheste Stelle: Saarbrücken, zwei Passanten winken zurück, Adam: „Tschüss, tschüss, ihr Betrüger.“
+- 2017-03-23 · https://youtu.be/_A-5RB2Xbgo?t=122 · Berlin, zum ersten Mal in der Einzahl: „Dummer Quatscher, habe ich gesagt.“ – „Ich bin ein Quatschkopf, das stimmt. Tschüss, tschüss, du Betrüger.“
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4974 · München, Adam erklärt den Spruch: „das ist so eine Klausel die ich öfters mal benutze um die Leute noch“ gebührend „zu verabschieden“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=3831 · Erfurt: „ich habe doch noch gar nicht tschüss, du Betrüger gesagt, dann muss er doch noch da bleiben“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=9391 · Erfurt, weibliche Form: „Tschüss, du Betrügerin.“
@@ -376,6 +382,10 @@ Ab 2018 lesen eine Text-to-Speech-Stimme bzw. Bluetooth-Box Zuschauernachrichten
 - 2017-06-15 · https://youtu.be/1uBMOboKq7c?t=997 · Buxtehude, die Zusammenfassung: „Auf jeden Fall kann man auch solche Sachen sagen, wie alle deine Kleider sind Lava.“ – „Bitte?“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10961 · Gelbensande, ein halbes Jahr vor der Box: „Fräulein Kassandra, ich ruf dich.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=2806 · „Fräulein Kassandra kann nicht so häufig arbeiten“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=729 · Malente, verschneite Brücke, aus dem Chat: „Die Brücke ist Lava.“ Adam: „Oh, geschafft. Da hab ich noch mal Glück gehabt.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1884 · Malente, die Sprach-App bei ihrem ersten Auftritt: „Vielen Dank. Jetzt sag: Ich bin ein blöder Butterkopf.“ Adam: „Willst du mich verarschen oder was?“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=2431 · Malente, die neue Stimme stellt sich vor: „Ich bin Fräulein Kassandra.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9758 · Malente, Kassandra darf nicht mit nach London: „Das finde ich unfair.“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=3386 · London, die allererste Durchsage der neuen Box: „Meister Proper kommt heuer.“ Verstanden hat man sie kaum, „Das Problem ist, glaube ich, auch der Akzent der Dame.“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=8803 · London, der älteste Unterhosenwitz: Adam erklärt gerade auf Englisch, dass die Zuschauer Nachrichten über seine Webseite schicken können, da sagt die Box: „Treffen sich zwei Unterhosen.“ … „Du bist so braun.“
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=681 · Ingolstadt, 15.3.2018: Unterhosenwitz als Durchsage: „warst du im urlaub du bist so braun“
@@ -416,6 +426,8 @@ Adams Gewohnheit, in Pappkartonhaufen zu springen. Die Urszene ist Darmstadt im 
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=8295 · Kevin interviewt den Fachmann: „Du würdest also sagen, dass die Qualität von Kartonstapeln in Darmstadt besser ist?“ – „Grundsätzlich ja.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13064 · „Ein Mann muss tun, was ein Mann tun muss.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=7491 · Bielefeld, das Papphaus: dreimal „Nein, das hält.“, dann: „Oh nein, jetzt kommt ein Wind. Verdammt.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=2630 · Malente: „Oh, Kartons. Sehr cool. Auf diese Kartons kann ich ja später vielleicht springen.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=6335 · Malente, warum der Sprung in den Haufen ausfällt: „Plastikmüll darf ich aus versicherungstechnischen Gründen nicht reinspringen.“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=10472 · London, die Regel: Es muss reine Pappe sein, „wobei da ein bisschen plastik dabei ist dann lehne ich gleich einen sprung ab“
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=3498 · Hamburg: „Das ist so die zweite Stufe der Professionalität, dass wir das jetzt mit Kissen machen.“
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=3564 · so erklärt er dem Besitzer der Pappe die Sendung: „manchmal auch Papphaufen, aber ansonsten geht es manchmal auch kulturell zu“
@@ -436,6 +448,7 @@ Chat und Adam rufen „falsche Bude!“, wenn er beim falschen Imbiss bestellt o
 - 2017-01-26 · https://youtu.be/04er2kAqm-0?t=13 · Clip über die Herkunft: „aufgetaucht das erste Mal in Dortmund“
 - 2017-01-26 · https://youtu.be/04er2kAqm-0?t=84 · Chat schreibt nur noch „falsche Bude falsche Bude“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7315 · Saarbrücken: Chat schreit „falscher Laden“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7331 · Saarbrücken: „wir sind jetzt hier zwei Leute gegen 89. Hier sind 89 Leute, die alle sagen, falscher Laden.“
 - 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=181 · Trailer mit der Szene aus Dortmund: „Oh, falsche Bude, die sagen falsche Bude.“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=7057 · Bad Godesberg, Flucht nach dem Kartonsprung: „Falsche Bude, falsche Bude, komm mit!“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=2989 · Weingarten, statt des Busses: „Das hinten ist eine Bude, das ist die falsche Bude dann quasi.“
@@ -451,6 +464,7 @@ Chat und Adam rufen „falsche Bude!“, wenn er beim falschen Imbiss bestellt o
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=5600 · Saarbrücken, zwei verschlossene Eingänge: „Geh da nicht rein. Falsche Bude.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11601 · Kapstadt: Ein Wachmann schaut streng und geht wieder. „Sonst hätte ich ja immer noch das Argument Falsche Bude, das hätte ich dann auch Afrikans sagen können.“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=6178 · Nürnberg, Tipp für den umlagerten Guide: „zur Not musst du sagen, falsche Bude, dann verschwinden sie.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=7346 · Malente, beim Auspacken der Einkäufe in der Sporthalle: „Oh nee, warte mal. Falsche Bude.“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=14698 · London, Wohnungen in zwei Ländern: „es ist meine englische Bude.“
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=215 · „gehört eindeutig dazu“
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=1091 · die Durchsage platzt in die Rede eines Wirts: „Das ist eine Ansage mit so kleinen Späßchen, was die Leute schicken, einfach ignorieren.“
@@ -479,6 +493,7 @@ Chat und Adam rufen „falsche Bude!“, wenn er beim falschen Imbiss bestellt o
 - 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=14534 · Torfhaus, jemand hält die Saunatür zu: „Ruf die Gifhorner Polizei, die retten dich.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11528 · Kapstadt: Der Chat erinnert daran, dass die Polizei Gifhorn hier nicht zuständig ist, „Ja, das stimmt.“ An einer echten Wache geht er trotzdem lieber schnell weiter (3:22:42)
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=1464 · Nürnberg: „Vielleicht wartet ja auch Albrecht Dürer oder Meister Proper dort.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5568 · Malente, Kassandra kündigt ihn an. Adam: „Sie kennt die Insider. Oh, das ist kein gutes Zeichen.“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=14930 · London, so viele Sirenen gab es nicht einmal in Gifhorn: „Aber die kamen, glaube ich, auch ohne Sirene.“
 - 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=7887 · Magdeburg: „Ich übernehme die volle Verantwortung.“ … „Polizei Gifhorn. Was wollt ihr tun?“
 - 2018-05-10 · https://youtu.be/VeQXhWuy-so?t=112 · vor der Rückkehr nach Gifhorn: „Adam, ich bin auf dem Weg. Wo war nochmal der Treffpunkt?“
@@ -507,6 +522,7 @@ Frühes Fake-Format (ab 2015): Adam präsentiert Mülleimer wie Luxusprodukte, e
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3796 · Text einer handsignierten Postkarte für 50 €: „Berlin ist müllig, aber super“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=4590 · „Ein Fall für Mülleimer TV“, Chat: „200 Folgen“
 - 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=220 · Bielefeld, der Mirabellenplatz: „Generell wird diese Mülltonne vor diesem Motiv sehr hoch gelobt.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=11110 · Malente, Zielwerfen in der Sporthalle: „Ich wusste ja vorher nicht, dass hier so ein geiler Mülleimer ist.“
 - 2018-10-27 (Upload) · https://youtu.be/MQH_HsuUCsM?t=937 · Pisa 2018, der leicht schiefe A 733: „die echte sehenswürdigkeit von pisa“
 - 2022-11-06 · https://youtu.be/v5Zmh-mwekU?t=626 · Japan, ein glibberiger Snack: „Aber hier gibt es keine Mülleimer. Richtig gut, richtig japanisch, richtig lecker.“
 - 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=415 · Feldkirch, Mülleimer mit eingebautem Rohr: „eines der Erfindungen, die nicht unbedingt in die Welt verkauft wurden“
@@ -601,6 +617,8 @@ Adam kann „nie von so einem Stand weggehen, ohne was zu kaufen“. Zum ersten 
 ### Fake-Sender, Zweitkanäle und „… 3000“
 Adam erfindet ständig Sender und Kanäle: früh „Skyline-Fernsehen“ und „klingt wie ein Fernsehsender“, dann Senderideen wie „Zwischen-den-Beinen-TV“ oder „Laufband TV“. Ab 2025 nennt er Fremden erfundene Zweitkanäle nach dem Muster „Naschkatze 3000“, „Panzerknacker 3000“, „Käsefan 3000“, „Mastercard Fan 3000“.
 - 2015-05-12 (Upload) · https://youtu.be/5LuiPJK5fo4?t=249 · „herzlich willkommen zu Folge 2“ … „auf YouTube, ZDF, Neo und Tele 5.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7054 · „Wenn jemand Döner TV produzieren möchte, ich moderiere das freiwillig. Für nichts.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7732 · beim Essen auf der Straße: „Herzlich willkommen bei Social Eating TV.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=13209 · Berlin, zurück durch denselben Tunnel: „So, TunnelTV die zweite.“
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4915 · „Skyline Fernsehen“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=1183 · ein Schüler betreibt Godesberg TV: „sehr große Namensähnlichkeit zu Skyline TV, nur dass Skyline noch keine Stadt ist“
@@ -693,6 +711,7 @@ Adam analysiert Werbung, Flyer und Schilder: Apostroph-Fehler, Comic Sans, sinnl
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=4246 · Berlin: „Ich werde irgendwann mal eine Sendung machen über“ Apostrophe „beim Plural“ … „hier ist wirklich alles falsch, was man falsch machen kann.“
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=8132 · Berlin 2017: „Ich will mal echt jemanden treffen“ … „der einen QR-Code schon mal gescannt hat.“
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=10539 · Coburg, auf Fehlersuche: „man könnte in einem Handyladen eigentlich mit allem rechnen, mit jedem Apostroph“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=11983 · Saarbrücken, der Chat fragt nach den Deppenapostrophen des Tages: „Wenn ihr darauf steht, dann suche ich noch ein paar.“
 - 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=4101 · VIP-Behandlung im Chat: Alle Nachrichten in „Schriftgröße 35“, „Comic Sans.“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5984 · der QR-Code aus München ist tot: „das ist uns nicht wert, das deaktivieren wir wieder“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=1941 · Bad Godesberg, das „größte Unglück“ ist ein Schriftzug in Comic Sans, „ein kleiner insider bei“ uns
@@ -735,6 +754,7 @@ Klopapier taucht immer wieder auf: Klorollen-Aktionen 2017, später bedrucktes T
 ### Kameramann läuft rückwärts / Zoom
 Gags rund um den Kameramann: Er läuft rückwärts („gehört zum guten Ton“), wird „Ehrenmann, weil ehrenamtlich“ genannt und soll eine Lohnerhöhung bekommen. Er steht „professionell außerhalb des Bildes“.
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=857 · Coburg, ob er einen Rückspiegel an der Kamera hat: „er tut halt alles für euch das Risiko ist ihm durchaus bewusst“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=14480 · Saarbrücken, Schlussritual im Chat: „Kameramann loben“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10277 · Julia bewirbt sich: „Rückwärts laufen kann ich nämlich auch.“
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=702 · München: „ob du auch schon rückwärts laufen gelernt hast“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=3316 · 2,50 Euro Spende für Kameramann Tom: „das ist 5 mal so viel, wie du mir normalerweise zahlst.“
@@ -802,6 +822,7 @@ Kleine Insider, die der Chat immer wieder einbringt: ein Siegen-Witz (seit Janua
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9387 · Graz, Frage nach Rettich oder Gurke: „Oh, die Frage hab ich noch nie gehört im Chat.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=7722 · Sushi-Wettessen: „Aber lustig, dass es der Hering schrieb.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9672 · Ludwigsburg: „wann glaubst du wirst du mal nach siegen geschickt“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5899 · Malente, offenbar fällt der Name „Siegen“: „Ob wir siegen heute?“ – „Mal gucken, wer siegt.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=9450 · Ortsabstimmung: „Frage, welche Stadt führt?“ – „Führt?“ … „Und welche Stadt siegt?“ – „Siegt?“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14090 · „Hering fragt, ob man bei diesen Autos auch gut die Beifahrerscheiben einschlagen kann.“ – „Müsste man ausprobieren. Ich habe da keine Erfahrung damit.“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=8894 · „Herings Rätsel mich bis heute“
@@ -843,6 +864,7 @@ Mit den Kollaborationen ab 2022 bekommt Adam die Rolle des „Typen von Knossi�
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=193 · Gamescom 2022, so stellt er sich einem Aussteller vor: „Ich bin der Typ von Monte.“
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=361 · Gamescom 2022, ständig Fotowünsche: Hätte er das gewusst, wäre er gekommen „wie Monte am Samstag dann so mit sechs Securities“
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=462 · Gamescom 2022, ein Fan sucht offenbar Knossi: „Ich wollte schon fragen, wo du deinen Chef gelassen hast.“ Adam: „Ich stehe vor dir.“ – „Ich weiß.“
+- 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1334 · Osijek: „Irgendwas fühlt sich gerade ungewohnt an.“ Es fehlt der Ruf nach dem Cutter von Knossi: „Ah, das war es. Oh ja, dann muss ich es mir schon selbst machen.“
 - 2023-06-30 · https://youtu.be/zjr7m1sXgDo?t=427 · „Sind Sie nicht der Boss von Knossi?“
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=70 · Gamescom 2023: „Hier stand Monte damals.“ … „Winkt aber auch wirklich gar keiner zurück, ne? Ah, einer winkt!“
 - 2024-03-16 · https://youtu.be/Prc_B7Q2AHw?t=1264 · „Wo bleibt Monte?“
@@ -957,6 +979,7 @@ Adams Rap-Alter-Ego. Schon die Beschreibung der London-Folge vom Juni 2015 künd
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=8825 · Berlin, am Telefon als Kunde beim Sprechtraining: „also ich bin eigentlich rapper“, „mein name ist mc adam also es ist mein pseudonym“
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2063 · Bremen: „wann kommt eigentlich das erste Album“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=3955 · Saarbrücken: „wann macht MC Adam“ eine EP? „wenn der Lärm von der Straße nicht so groß ist“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=14227 · Saarbrücken: Freestyle an der Saar, gereimt wird auf „Brücken“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=12099 · „In Braunschweig hab ich das Tonstudio für MC Adam.“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=1144 · zu einem rappenden Schüler: „Ich mach auch manchmal Rap, aber ich hab mir so eine eigene Rolle dafür gegeben.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2111 · Krakau, der Chat ruft nach MC Adam: „Ich habe die Mütze von MC Adam leider nicht.“ … „Heute ist die Hood hier zu kalt dafür.“
@@ -1090,6 +1113,7 @@ Der Chat greift Ortsinsider auf und wiederholt sie massenhaft (siehe die Einträ
 ### Insider statt Outsider („Galgersteine“)
 Ein unerklärter Chat-Insider (2017). Wer ihn nicht kennt, verlässt beleidigt den Chat; Adams Erklärung wird zum geflügelten Wort.
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7923 · „deshalb sind's Insider, sonst wären es ja Outsider“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=8060 · Adam: „ich war früher auch oft eingeschnappt, wenn Leute meine Insider nicht verstanden haben, die selbst auch wirklich keiner gekannt hat“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=13457 · Berlin: „Massengeschmack, Insider versuche ich immer so ein bisschen rauszunehmen“, „damit man halt einsteigen kann“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=11562 · „Wir haben schon so viele Insider hier drin.“
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=12920 · „Irgendwelche Insider muss man doch hier reinbringen. Und deswegen hab ich mir extra hier für 150 Euro die Tastatur geholt.“
@@ -1126,6 +1150,7 @@ Wiederkehrende „Deine Mutter“-Konter zwischen Adam, Chat und Passanten, spä
 - 2018-01-04 · https://youtu.be/NCXEO4sbsfk?t=237 · Konter mitten im Länderkunde-Vortrag über Nauru
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=7409 · Kapstadt, womit man dort Strom macht: „Mit deiner Mutter? Nee, Spaß.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=10416 · Kapstadt, nach dem nächsten Konter entschuldigt er sich: „Sorry, ich war schon so lange im Stream. Es überkam mich.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=10956 · Malente, der Chat zählt mit: „Das war Versuch Nummer 11.“ – „Nein. Deine Mutter war Versuch Nummer 11. Nein, Spaß.“
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=322 · Ingolstadt: „München ist ja um die Ecke.“ – „Deine Mutter ist um die Ecke.“
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=2303 · Prora: „hier in münster schneit es ordentlich“ – „ja aber nur weil deine mutter“
 - 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=13704 · Magdeburg, Schärfewettbewerb: „Deine Mutter ist Pille-Palle.“ … „Ich respektiere deine Mutter.“
@@ -1137,6 +1162,7 @@ Wiederkehrende „Deine Mutter“-Konter zwischen Adam, Chat und Passanten, spä
 
 ### Der Chat lenkt („alles machen, was die anderen sagen“)
 Adam überlässt dem Chat Entscheidungen: was er trinkt, welches Gewicht, welcher Text aufs Schild kommt. Er führt seinen Erfolg darauf zurück.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7523 · ein Zuschauer ist für Pizza: „Ja gut, dann hol ich halt Pizza.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13716 · Koblenz, so waren die Durchsagen eigentlich gedacht: „Ich dachte, dann kommen halt so Anweisungen wie zum Beispiel Adam, bieg links ab oder sowas.“
 - 2018-06-28 · https://youtu.be/Ma_ArBYCDu8?t=338 · Marburg, er gibt eine Zuschauerfrage weiter: „ich verstehe die Frage ehrlich gesagt selbst nicht“
 - 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=715 · „das hat mich generell erfolgreich gemacht: alles zu machen, was die anderen sagen“
@@ -1222,6 +1248,9 @@ Gruß an die Mutter oder Verwandte in die Kamera, auch von Passanten.
 61. „Ich fahre einen halben Looping, aber horizontal.“ (mit dem Modellflugzeug) – 2025-02-15 · https://youtu.be/iELgQN57kLc?t=1227
 62. „Ja, das Schlamassel, das höre ich mir jetzt mal an.“ (so stellt er sich Zuschauer beim Bergwandern vor) – 2025-04-14/17 · https://youtu.be/FrBEZYdThPc?t=308
 63. „Der Laptop sitzt neben mir.“ (im Flugzeug, offenbar auf die Frage nach seinem Sitznachbarn) – 2021-12-27 · https://youtu.be/CDrbG6bQLfc?t=65
+64. „Oh, ich mag Faulschlamm. Ich weiß nicht, was es ist, aber es klingt so geil.“ – 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=622
+65. „Können Sie eine Konkurrenz empfehlen, die da ein bisschen offener ist?“ – 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1693
+66. „Alle beobachten uns, von allen null Leuten hier.“ – 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=6162
 
 ---
 
@@ -1239,6 +1268,8 @@ Gruß an die Mutter oder Verwandte in die Kamera, auch von Passanten.
 - **Tafelsilber**: „Kommt das Tafelsilber vom Tafelberg?“ – „Vermutlich.“ · 2018-01-20 · https://youtu.be/UpscqyLN138?t=9743
 - **Jury-Absage**: So beantwortet er einen Frechling im Chat: „Dein Kommentar hat es leider nicht geschafft. Schade, schade.“ · 2018-01-20 · https://youtu.be/UpscqyLN138?t=1393
 - **Bielefelder Brücke**, die Gebäude erst ab dem ersten Stock verbindet · 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=52
+- **Der besondere Bahnübergang**: Malente hat zwei, der zweite ist das Highlight des Abends: „Ihr habt alle in eurer Familie einen Bahnübergang, der besonders ist. Wir nähern uns jetzt einem.“ · 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1217
+- **26,5 Stunden Frische**: Ein Duschgel verspricht 24 Stunden. Adam malt sich die Entwicklung aus: „Erst hatten sie eine Formel, die hielt 26,5.“ … „Lass uns das einpassen auf 24 Stunden.“ · 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=3788
 - **Sprichwort-Mix der Sprachausgabe**: „Wer anderen eine Grube gräbt, sollte nicht mit Steinen werfen.“ · 2018-03-08 · https://youtu.be/PWikA-k9R48?t=330
 - **„Das internationale Buch“**, eine Buchhandlung, die klingt, „als hätten sie nur ein Buch“ · 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=128
 - **„Nach 58 Jahren Internet“** hat er noch nie jemanden durch Argumente umgestimmt gesehen · 2018-05-24 · https://youtu.be/i18ttNga9wE?t=4580
@@ -1250,6 +1281,7 @@ Gruß an die Mutter oder Verwandte in die Kamera, auch von Passanten.
 - **100 Marken einzeln**: Adam zum Briefmarkenautomaten in Baden-Baden: „Druckst du mir jetzt echt 100 Marken?“ · 2019-02-21 · https://youtu.be/ebEfzu1IA5U?t=720
 - **Negative Bewertungen am Flughafen in China** · 2019-08-01 · https://youtu.be/aVsY4G8am8Q?t=635
 - **Rückwärts gefeilscht**: 70 statt 68,50 Euro: „Und dann habe ich jetzt mehr bezahlt, was ja auch sehr gut ist.“ · 2019-08-23 · https://youtu.be/9JF8gojHPeY?t=808
+- **LAN-Party ohne Computer**: Osijek, am Tisch wird gespielt: „Meint ihr, es gibt LAN-Partys nur für Schere, Stein, Papier?“ · 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1380
 - **Wünsche-Kette**: „dass dein Kopfkissen immer eine kalte Seite hat …“ – Antwort „immer festen Stuhlgang“ · 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=604
 - **Videobotschaft ans zukünftige Kind**: „Es tut mir leid, dass ich dich erst mit 42 bekommen habe.“ · 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=688
 - **Heiratsantrag im Stream**, Geschenk ein Prozessor, „dass die Ehe reibungslos läuft, ohne Lags“ · 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=730

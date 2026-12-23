@@ -257,6 +257,7 @@ Adam erzählt öfter Anekdoten aus der Schule. Er bekam einen Tadel, weil er sag
 Bei den Körpermaßen widersprechen sich die Quellen. 2017 sagt Adam „1 Meter 75, 76“. 2018 ergibt eine Messung an einer Limbo-Stange 1,87–1,88 m. 2024 bestätigt er 1,74 m und nennt sich einen „short King“. Als Schuhgröße nennt er 43 und kurz darauf 40. 2022 sagt er „so 130 kilogramm“, offenbar als Scherz bei einer Seilrutsche. 2024 wiegt er 79,2 kg „vor dem Konsum von Süßigkeiten“.
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=4319 · Schuhgröße 43
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10050 · „mit meinen 1 Meter 75, 76“, Schuhgröße 40
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=3903 · „Ich bin irgendwie 1,77 oder sowas.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M · Widerspruch: Messung ergibt ca. 1,87–1,88 m
 - 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=822 · „so 130 kilogramm“ (Angst, dass etwas abreißt)
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=341 · 79,2 kg, „ist auch viel Muskelmasse“
@@ -265,6 +266,7 @@ Bei den Körpermaßen widersprechen sich die Quellen. 2017 sagt Adam „1 Meter 
 
 ### Haare, Cap, Bart und blaue Augen
 Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht, weil er dann aussehe „wie ein Kinderclown“. Ab etwa 2023 trägt er fast immer eine Cap, die auch sein Erkennungszeichen ist. Den Bart lässt er mal stehen und mal nicht. Gern betont er seine „strahlend blauen Augen“.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2854 · frisch rasiert, damit er „nicht ganz wie ein Urmensch“ aussieht
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5006 · offenbar Adam über seinen Bartwuchs: „wenn ich mir ein Vollbart wachsen lassen würde wie Tino, da würde hier immer sowas fehlen“ (Tino ist der Kameramann in Erfurt)
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=8608 · verliert seit zwei Jahren Haare: „meine drei Haare“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=9979 · Kapstadt, Sturmfrisur: „ich werde so am montag in deutschland landen“, und als der Chat weiter lästert: „die Frisur ist doch in Ordnung, was willst du denn? Es ist halt Sturm“ (2:59:00)
@@ -288,6 +290,7 @@ Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=80 · immer weiße T-Shirts
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=5513 · die kaputte Hosentasche ist immer noch nicht genäht: „Nee, ich hatte kein Nähzeug.“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=1942 · Fans schicken ihm Klamotten, die er im Stream trägt **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=6997 · trägt „auch heute wieder“ einen gespendeten SkylineTV-Pulli
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=431 · ohne Jacke von Frankfurt nach Mainz: „Ich bin so, wie ich bin.“
 - 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=726 · „jeden Tag Twitch-Socken, schon sehr ausgeblichen“
 - 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=292 · Socken von der Anime-Convention: „eins der praktischsten Sachen“
@@ -445,6 +448,7 @@ Die angebliche KI „Kassandra“ sprach ursprünglich Jasmin. Ab März 2017 lie
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI · Kassandra, gesprochen von Jasmin
 - 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=3097 · die Regie sitzt ihm über Skype im Ohr. Ruft eine fremde Nummer an, fliegt die Verbindung raus: „Das ist lästig.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=10021 · Kassandra läuft nur auf Adams Handy mit „uralter Android-Version“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1946 · „Chat feiert unsere neue Assistentin. Ja, wie schön. Hat mich ja auch nur 30 Stunden gekostet.“
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=12464 · woher der Name Sprachstudio kommt: Den hat laut Adam „mal eine Zeitung in Süddeutschland“ geprägt
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=0 · Begriff „Sprachstudio“ aus dem Südkurier vom 29.05.2017
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=0 · ab dem 23. März 2017 Chat über Knopf im Ohr
@@ -518,6 +522,7 @@ Seit etwa 2023 nennt Adam Produktion sein „zweites Standbein“. Er setzt Stre
 - 2015-06-10 (Upload) · https://youtu.be/g4wQqum6JSY · „eine primitive Show“, „komplett selbstgemacht“
 - 2016-03-30 (Upload) · https://youtu.be/-OTqxaePerY · „SkylineTV ist immer noch eine Reisecomedy.“
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=765 · das Konzept der Show: Städte vorstellen „Ohne Berücksichtigung jeglicher Fakten“. Beschweren sich Einheimische, dass das Wichtigste fehlt: „ja, okay, dann hast du es verstanden“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5464 · „Guckt kaum jemand, aber wenn es jemand guckt, dann richtig.“
 - 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=14494 · den Leuten echte Geschichten zu entlocken: „Ist uns bisher noch nicht so häufig gelungen. Da haben wir dann die Schwerpunkte auf was anderes gesetzt.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=531 · „Ist das ein Prank oder ist das hier ernsthaft?“ – „Ja, halb ernst, halb lustig miteinander schwatzen.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=9587 · kein Comedian, „weil dafür ist es zu vielfältig“. Wer sage, er arbeite in der Unterhaltungsbranche, höre sofort: „ja erzähl mal einen Witz“
@@ -542,6 +547,7 @@ Seit etwa 2023 nennt Adam Produktion sein „zweites Standbein“. Er setzt Stre
 
 ### Humor: trocken und unfreiwillig
 Adam beschreibt seinen Humor als trocken und als „Mix aus Stromberg und Jerks“: „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“ Nach eigener Aussage sind 98 % seiner Pointen zufällig. Sein neutraler Gesichtsausdruck gehört dazu. Knossi sagt, er „geht zum Lachen in den Keller“.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=310 · „Ich kann dir ein Tutorial geben in Nicht-Grinsen. Das übe ich den ganzen Tag.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11950 · offenbar Adam spielt nebenbei Improtheater: „ich mache Impro-Theater nebenbei und das ist mir dann auch häufig aufgefallen, je einfacher, desto schwieriger“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=4323 · Koblenz, er habe seit zwei Jahren einen Butler namens James: „Die heißen echt alle James. Das ist unfassbar.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=3985 · unter dem Trailer steht, er sei „der neue Oliver Pocher“. Seine Klarstellung: „dass mein Humor zum Beispiel nicht darauf aufbaut, andere Leute zu denunzieren“
@@ -675,6 +681,7 @@ Adam ist bekennender Bahnfan. Er reiste jahrelang mit BahnCard 100 (1. Klasse) u
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=300 · Bahnfan
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=92 · 7000 € für die BahnCard 100
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=11267 · nach der Schule die „Zeit der Wochenendtickets, wo ich dann immer nach Deutschland gefahren bin mit neun Stunden Fahrt, um dann einmal Party zu machen“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5183 · Hitze zu Hause? Er steigt in den klimatisierten Zug, „und dann fahre ich nach Berlin, wechsle das Gleis und fahr dann wieder zurück“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=14124 · mag den Nachtzug und findet es aufregend, „durch die Gänge zu stampfen, während die Leute im Pyjama verschlafen“ umherwandeln
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=484 · Bahnübergänge in der Kindheit
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8908 · „Ich lebe ja nirgendswo, außer in der Bahn“
@@ -931,6 +938,7 @@ Adam fragt überall nach Döner- und Kebappreisen, auch in Vilnius, wo es keinen
 
 ### Crêpe-Index und Preisvergleiche
 Statt eines Big-Mac-Index führt Adam einen „Crêpe-Index“ mit einem Durchschnitt von ca. 4,50 €. Den teuersten der Runde hat nicht er gegessen, sondern ein Begleiter in London: 28 € für zwei. Preise vergleicht er überall mit Frankfurt.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=8761 · Saarbrücken, frühe Umfrage: „wie ist der Crêpe-Index hier in Saarbrücken?“ Mit Puderzucker 1,20 €: „Macht das teurer! Nimm 5! Ich sag dir, nimm 5!“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=4579 · „Ich finde es auch andersrum etwas suspekt, wenn Schokolade zum Beispiel teurer ist als Fleisch im gleichen Supermarkt.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=10658 · Eispreise 2018: in Gifhorn kostet die Kugel einen Euro, in Frankfurt viel mehr. „Deswegen komme ich jetzt zukünftig immer hierher einfach.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3421 · Döner in Koblenz „zwischen 3,50 und 4 Euro“: „kein Frankfurter Preis, da sind die deutlich teurer“
@@ -942,6 +950,7 @@ Statt eines Big-Mac-Index führt Adam einen „Crêpe-Index“ mit einem Durchsc
 
 ### Lieblingsessen und Abneigungen im Einzelnen
 Lieblingsessen sind schwarzer Reis mit Süß-Sauer-Soße im Soul Kitchen in der Weserstraße (Frankfurt), Weintrauben, Spätzle, Erdbeermarmelade, Schokocreme „volle Pulle“, Falafel, Drei-Käse-Pizza, Kimchi und süßes Popcorn. Die Frage „Popcorn süß oder salzig?“ stellt er allen Interviewpartnern. Nicht mag er Ananas, Lakritz, Erdnussbutter, Croutons, Bananen und Rotwein (den er 2023 zum ersten Mal trank). Er kocht kaum („zwei Zutaten, das ist genau das Maximum“), sagt aber 2025: „Ich koche leidenschaftlich gerne … bald“.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7667 · sucht in Saarbrücken Bananensaft: „Ich habe mich durchgefragt.“ Es gibt keinen
 - 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=560 · Süßkartoffel-Running-Gag: „Die haben es immer mit Süßkartoffeln schon seit zehn Folgen oder so.“ (gern kocht hier Guide Cynthia)
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=7094 · Lieblingsgericht: schwarzer Reis im Soul Kitchen, Weserstraße
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=887 · nie wieder Bananensaft oder nie wieder Tic Tacs? „Das ist eine sehr schwierige Frage. Die beantworte ich nicht.“ Das kostet ihn zehn Kniebeugen
@@ -1059,6 +1068,7 @@ Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will e
 ### Kleine Ticks
 Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „privat und im Stream“, desinfiziert sich gern die Hände („polnischer Trick von meiner Mutter“) und verliert „immer ungefähr 10 % meines Geldes“. Er verwechselt links und rechts und erkennt Gesichter schlecht. Er schaut Videos in 1,5- bis 2-facher Geschwindigkeit und trägt überall SIM-Karten-Nadeln bei sich.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=7850 · „ich stehe dann vor dem laden und google das erstmal“, erst danach geht er ins Restaurant
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=6310 · Saarbrücken: „Ich glaube, Adam ist der Einzige, der jeden beim Vorbeigehen begrüßt.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10172 · „Ich nerve immer meine Familie, indem ich jedes Mal einfach nach dem Trinken … mache. Und zwar konsequent“, seit 20 Jahren
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5374 · putzt sich im Stream die Nase: „im Privatbereich krieg ich manchmal Beschwerden, dass mein Nasenputzen zu laut ist“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2727 · für Gummibärchen-Reste „so eine richtig fancy Dose gekauft“, absichtlich in Rosa, weil ihn nervt, „dass immer die Farben so geschlechtsbezogen sind“
@@ -1188,6 +1198,7 @@ Adams Technik-Markenzeichen ist das Bündeln vieler Mobilfunkverbindungen. 2017 
 
 ### Rucksack mit Lüfter
 Das Equipment steckt im Rucksack. 2017 wiegt er 12 kg, später mit „10.000 Powerbanks“. Gegen Überhitzung gibt es einen Rucksack mit Lüfter bzw. LED-Ventilator, eine Sonderanfertigung, die „in Südafrika Gold wert“ war. Andere erkennen ihn daran, und die Polizei Gifhorn stellte fest, dass ein WLAN-Router darin steckt. 2025 führt Pilot McBern einen Unikat-Rucksack des Labels „Rheinkind“ vor.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=6000 · der Tour-Rucksack von 2017 ist „sowieso schon halb verrottet“ und hat ein großes Loch
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10206 · Blick in den Koffer: Ersatzkabel, Regenschirm und der Selfiestick. „Gibt nichts zu sehen, bitte gehen Sie weiter.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15473 · lässt den Rucksack absichtlich offen, „weil das alles so warm läuft“, das ist sein „Südafrika-Test“
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4 · 12 kg Equipment im Rucksack
@@ -1274,6 +1285,7 @@ SkylineTV LIVE finanziert sich von Anfang an über Spenden: Streamtip, später P
 Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte etwa in Kapstadt 100 € drauf und zeigt Kassenzettel als Nachweis. An manchen Tagen kommen nur 50–80 € zusammen. Zwei Handyverträge kosten 2017 fast dreistellig. Vor der Zeitumstellung 2018 erwägt er eine Pause, falls es zu wenig bringt.
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5180 · Coburg: „Wir sind noch nicht mal dabei, dass wir diese Schwelle erreichen“. Das stört ihn nicht, „weil das macht ja Bock“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5137 · Spenden decken die Gesamtkosten wieder nicht
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5554 · „Die Kohle ist knapp, aber ich musste mir auch das Ticket hierher holen.“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=9127 · zwei Gebote über 50 und 34 Euro: „Damit hätte ich jetzt die Ticketkosten für die Hinfahrt drin und ich glaube für die Rückfahrt.“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=14193 · zahlt die Differenz selbst
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=8072 · Mai 2017: Erstmals, seit er regelmäßig donnerstags streamt, könnte ein Stream „sogar die Kosten wieder“ hereinholen

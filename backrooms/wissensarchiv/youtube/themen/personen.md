@@ -46,6 +46,7 @@ CF kommt aus Hamburg, macht bei Massengeschmack TV mit und hat einen eigenen Twi
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=671 · Krakau, 27.11.2017: offenbar CF verlangt im Chat Nachhilfe: „das ist YouTube. Du musst erklären, wo Süd ist.“ Adam: „Scheiße, es ist alles über Süd.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=8647 · CF hat eine eigene Sendung, Adam streamt parallel
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=14288 · Kapstadt: Nach dem „Tschüss“ ruft er noch nach CF, „Aber nur falls du da bist, falls du das gehört hast. Meine Hoffnung ist aber nicht so groß.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12707 · Malente, 1.3.2018, Dank an CF „für das Sprachstudio, dass du 10.000 technische Sachen gemacht hast“: „Wegen ihm wusste ich, was los ist.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=13804 · Mainz, 19.4.2018, Dank an CF in der Technik, „der auf alles aufgepasst hat“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=132 · Eselsbrücke: CF „erfasst“, wie „Fass!“ zum Hund
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=86 · Dank zum Start: „Er ist mein Check24, was die ganze Technik angeht“ und „der absolute Ehrenmann im Durchsagen von Chatnachrichten“
@@ -98,6 +99,7 @@ Chris kommt aus dem Massengeschmack-Umfeld und ist 2017–2018 der häufigste Ka
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9764 · „Spenden-Chris“; Verwechslung, weil mehrere Kameramänner Chris heißen
 - 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=387 · Schlafzimmer von „Kamera-Chris“ mit Pay-TV-Kanälen
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=75 · stundenlang mit der Bahn aus Hamburg angereist
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12687 · Dank am Ende eines eiskalten Abends: „Extra hergefahren, mitgefroren, ganze Zeit geduldig gewesen.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=53 · Chris aus Hamburg ehrenamtlich an der Kamera
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=86 · Chris aus Hamburg an der Kamera („mein Check24“ ist CF, Geburtstag hat Eisdragon)
 
@@ -133,6 +135,7 @@ Neben Malte und Christine moderieren 2017–2018 vor allem „Ice Dragon“/„E
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4 · „Ice Dragon“ an der Kamera
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=67 · Chat-Moderatoren Malte und Eisdragon („Ehrenmänner“)
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12682 · Dank an die Mods Malte und Eisdragon und an CF
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=499 · hat Adam den Windschutz fürs Mikrofon geschenkt: „bei dem tollen Windschutz, den mir Eisdragon geschenkt hat“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=21 · Mods: Eceagon/Ecce Dragon, Malte, CF
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=736 · Wolfsburg, 21.6.2018: Eisdragon, „unser Kamera-Ehrenmann“, hat an seinem Geburtstag sicher Besseres zu tun, „als irgendeinem Typen im Internet zu schauen, wie er happy birthday singt“
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=283 · Delta: langjähriger Zuschauer, Teammitglied und Mod; neben ihm Elten, „der allererste Zuschauer“

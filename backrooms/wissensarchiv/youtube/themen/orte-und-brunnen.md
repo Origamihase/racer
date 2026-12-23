@@ -155,6 +155,9 @@ Stream am 1.3.18. Adam verballhornt den Namen („Gremsdings“, „Gremsbumms�
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1243 · Kurpark um 17:30 zu: „Wie kann ein Park geschlossen haben?“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5260 · nur ein Taxiunternehmen, nur auf Vorbestellung
 - 2018-03-01 · https://youtu.be/29e_0NeISOI?t=109 · Museumsbahnstrecke 17 km
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=986 · die sogenannte Innenstadt: „alles, was man hier sehen muss, innerhalb von wenigen Minuten“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5682 · laufender Brunnen? „Es gibt eine Brunnenstraße.“ Ob dort einer läuft, bleibt offen
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9171 · Warum spielen die beiden in der Turnhalle? „Weil hier nichts anderes ist.“
 - insgesamt 14 Erwähnungen
 
 ### Bamberg (Bayern)
@@ -594,11 +597,21 @@ Stream am 12.4.18 an der KdF-Anlage Prora. Vieles hat schon zu, ein Italiener is
 ### Saarbrücken (Saarland)
 Tag 5 der LIVE-Tour am 31.1.17, ein langer Stream mit vielen kleinen Stationen: Absinthbrunnen im Shisha-Laden, Saarbrücker Schloss „aus der Monopoly-Deutschland-Edition“, Parkdeck-Döner, Ramschladen. Zum Neujahrsempfang am 4.1.18 kam Adam zurück, die Zuschauer spendeten über 600 € dafür.
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=733 · Chat: Luft im Saarland „die beste ever“, „besonders in Völklingen“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=1571 · der große Platz in der Altstadt ist menschenleer: „der randvoll gefüllt mit Leuten“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2277 · Absinthbrunnen mit vier Zapfhähnen
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2370 · das „Gasthaus Zahm“ steht leer: „war denen wohl ein wenig zu zahm“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2939 · Alte Brücke: „Na ja, wenn man drüber geht, ist es halt auch einfach nur eine Brücke.“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=3180 · Schloss „bekannt aus der Deutschland-Edition von Monopoly“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=3218 · vor dem Laden „Tomate 2“: „Tomate 1 ist wahrscheinlich am Hauptbahnhof.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=3749 · die Stadtbahn mit dem „einfallsreichen Namen Saarbahn“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5258 · der „Parkdeck-Döner“ ist Kult
-- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5283 · Kinderroller von 59 € auf 18–20 € heruntergehandelt
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5283 · Kinderroller von 20 € auf 18 € heruntergehandelt
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=8590 · der „Zwiebelbaum“ in der Fußgängerzone: „Dann muss man die nicht neu kaufen.“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=10084 · Lokal „Baker Street“: die Londoner Straße sei nach dem Lokal benannt
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=11845 · „Wie viel Prozent von Saarbrücken haben wir heute schon erkundet?“ – „Nicht viel eigentlich.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=13941 · eine Station mit der Saarbahn: „Ja, das hat sich ja gelohnt hier mit der Kurzstrecke.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=14006 · Adams Stadtgeschichte: „Davor, als es die erste Brücke noch nicht gab, hieß es übrigens Saar ohne Brücke.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=14435 · Bilanz nach vier Stunden: „Ich glaube, wir sind nur zu der Hälfte der Dinge gegangen.“
 - 2018-01-04 · https://youtu.be/NCXEO4sbsfk?t=4 · 2018: Neujahrsempfang in einer Privatwohnung
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1001 · über 600 € Spenden für Saarbrücken
 - insgesamt 29 Erwähnungen
@@ -895,6 +908,9 @@ Eine Reise vom 28. bis 30.1.20, knapp zwei Monate vor dem ersten Lockdown: Strea
 Stream am 3. und 4.2.23 von der Messe „Wandercon“.
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=0 · Wandercon, VIP-Bereich
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=961 · Fan aus München findet Kroatien besser
+- 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=593 · keine Tür ist beschriftet: „Kommt mir das vor wie bei Takeshi's Castle, dass man raten muss, welche Tür die richtige ist.“
+- 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1236 · Kroatien hat den Euro seit einem Monat: „Das sind die frischesten Münzen, die man in Europa gerade haben kann.“
+- 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1326 · Sonnenuntergang vor der Tür: „eigentlich genauso viel wie aus dem Fenster, nur dass uns jetzt hier kalt ist“
 
 ## 2.12 Litauen
 

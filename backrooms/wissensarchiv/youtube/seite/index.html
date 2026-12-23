@@ -25,48 +25,66 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);margin:0}
 .wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
 header h1{font:700 2rem/1.1 var(--display);margin:0;letter-spacing:.01em;text-wrap:balance}
 header p{color:var(--muted);margin:.4rem 0 0;max-width:65ch}
+.ueber summary{cursor:pointer;color:var(--accent);font-size:.95rem;margin-top:.5rem;width:fit-content}
 .stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font:400 .82rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;border-bottom:1px solid var(--line);margin-top:18px;display:grid;gap:10px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 input[type=search]{flex:1 1 260px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 input[type=search]:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-select{font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+select{max-width:100%;font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 .chip{font:600 .85rem var(--body);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .chip .n{font:400 .75rem var(--mono);color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 .chip .dot{width:8px;height:8px;border-radius:50%}
 .info{font-size:.9rem;color:var(--muted)}
 .info button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.info details{margin-top:4px}
+.info summary{cursor:pointer;color:var(--accent);width:fit-content}
+.info .tage{max-height:9.5em;overflow:auto;margin-top:4px}
 .vhead{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px}
 .vhead h2{font:700 1.25rem/1.2 var(--display);margin:0 0 4px}
 .vhead .k{color:var(--muted);font-size:.92rem}
 .vhead .k button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-align:left}
 ol.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .e{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
-.e .tag{font:600 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px;color:var(--paper);align-self:start;margin-top:3px}
+.e .tag{font:600 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px;color:var(--paper);align-self:start;justify-self:start;margin-top:3px}
 .e .txt{min-width:0;overflow-wrap:anywhere}
 .e .meta{grid-column:2;font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
 .e .meta a{color:var(--accent)}
-.e .meta button{font:inherit;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted}
+.e .meta button{font:inherit;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-align:left}
 .ts{font:400 .8rem var(--mono)}
 .kg{font-size:.75rem;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:1px 6px}
+/* Im Spiel: Zeilen aus dem Spiel, unter dem Eintrag zum Aufklappen und als eigene Ansicht */
+.chip.spiel{border-style:dashed;border-color:var(--accent)}
+.chip.spiel[aria-pressed="true"]{border-style:solid}
+.e .im{grid-column:2;font-size:.92rem}
+.e .im summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content}
+.e .im ul{list-style:none;margin:4px 0 2px;padding:0 0 0 12px;border-left:3px solid var(--accent-soft);display:grid;gap:4px}
+.e .im .wo,.e .hint{color:var(--muted);font-size:.9rem}
+.e .hint{margin-top:3px}
 mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px}
 .more{margin:16px auto 0;display:block;font:600 .95rem var(--body);padding:10px 18px;border-radius:6px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.more[hidden]{display:none}
 .empty{padding:30px 0;color:var(--muted)}
-@media (max-width:520px){header h1{font-size:1.6rem}.e{grid-template-columns:1fr}.e .meta{grid-column:1}}
+/* auf dem Handy bleibt die Kopfleiste beim Blättern stehen, darum ist sie dort niedrig: Auswahlfelder in einer Reihe, Arten zum Wischen */
+@media (max-width:520px){.bar .row:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.bar input[type=search]{grid-column:1/-1}.bar select{padding-inline:4px}
+  #chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px}#chips .chip{flex:none}
+  header h1{font-size:1.6rem}.e{grid-template-columns:1fr}.e .meta,.e .im{grid-column:1}}
 </style>
 <div class="wrap">
 <header>
   <h1>SkylineTV-Wissensarchiv</h1>
-  <p>Gesammeltes SkylineTV-LIVE-Wissen aus dem YouTube-Kanal, dem BrunnenTV-Kanal, den Twitch-Clips, dem SkylineTV-Wiki, Presseberichten, dem Podcast und den Nachrufen: Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken, jeweils mit Quelle (bei Videos mit Zeitstempel). Bei Videos und Twitch-Clips steht der Tag des Streams; wo er nicht bekannt ist, der Tag des Hochladens. Der Ort dazu stammt aus der Streamliste des Wikis, und die Suche findet ihn auch, wenn er im Titel fehlt. Ein Klick auf den Tag zeigt alles, was es zu diesem Stream gibt. Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p>
+  <p>Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken aus SkylineTV LIVE, jeweils mit Quelle und, bei Videos, mit der genauen Stelle.<span id="imspiel" hidden> „Im Spiel“ zeigt die Chatzeilen, Durchsagen und Aufschriften aus dem Spiel und woher sie stammen.</span></p>
+  <details class="ueber"><summary>Über das Archiv</summary><p>Die Einträge stammen aus dem YouTube-Kanal, dem BrunnenTV-Kanal, den Twitch-Clips, dem SkylineTV-Wiki, Presseberichten, dem Podcast und den Nachrufen. Bei Videos und Twitch-Clips steht der Tag des Streams; wo er nicht bekannt ist, der Tag des Hochladens. Der Ort dazu stammt aus der Streamliste des Wikis, und mit „Alle Orte“ lässt sich ein Ort auswählen. Ein Klick auf den Tag zeigt alles, was es zu diesem Stream gibt. Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p></details>
   <div class="stats" id="stats">Archiv wird geladen …</div>
 </header>
 <div class="bar">
   <div class="row">
-    <input type="search" id="q" placeholder="Suchen, z. B. Brunnen, Kaugummi, Gifhorn, Fulda" aria-label="Archiv durchsuchen">
+    <input type="search" id="q" placeholder="Suchen, z. B. Brunnen, Kaugummi, Deppenapostroph" aria-label="Archiv durchsuchen">
     <select id="jahr" aria-label="Jahr"><option value="">Alle Jahre</option></select>
     <select id="art" aria-label="Quelle"><option value="">Alle Quellen</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option><option value="wiki">Wiki</option><option value="presse">Presse</option><option value="podcast">Podcast</option><option value="nachruf">Nachrufe</option><option value="twitch">Twitch</option><option value="brunnentv">BrunnenTV-Kanal</option></select>
+    <select id="ort" aria-label="Ort des Streams" hidden><option value="">Alle Orte</option></select>
   </div>
   <div class="row" id="chips"></div>
   <div class="info" id="info"></div>
@@ -80,7 +98,8 @@ const TAGCOL=['--t0','--t1','--t2','--t3','--t4','--t5','--t6'];
 const ARTNAME={video:'Video',live:'Live-Aufzeichnung',short:'Short',wiki:'Wiki-Seite',presse:'Presse',podcast:'Podcast',nachruf:'Nachruf',twitch:'Twitch',brunnentv:'BrunnenTV-Kanal'};
 const LINKNAME={video:'auf YouTube ansehen',live:'auf YouTube ansehen',short:'auf YouTube ansehen',wiki:'im Wiki öffnen',presse:'Artikel öffnen',podcast:'Folge öffnen',nachruf:'Quelle öffnen',twitch:'auf Twitch ansehen',brunnentv:'auf YouTube ansehen'};
 const TAGNAME={Gag:'Gag',Fakt:'Fakt',Mechanik:'Mechanik',Ort:'Ort',Person:'Person',Brunnen:'Brunnen',Idee:'Idee'};
-let D=null, sel=new Set(), vid=null, tagf='', tage=[], shown=150, res=[];
+let D=null, ORT=null, sel=new Set(), vid=null, tagf='', tage=[], shown=150, res=[];
+let S=[], WO=[], SO={}, IM=new Map(), spiel=false; // Zeilen des Spiels wie Einträge: [Art des Eintrags, Quelle, Zeit, Zeile, 0, Suchtext, wo im Spiel, Nummer des Eintrags]
 const $=id=>document.getElementById(id);
 const RANG=['wiki','video','live','short','brunnentv','twitch','podcast','presse','nachruf'];
 function secs(t){if(!t)return 0;return t.split(':').reduce((a,b)=>a*60+(+b||0),0)}
@@ -129,22 +148,52 @@ fetch('archiv.json').then(r=>r.json()).then(d=>{
     const n=d.e.filter(e=>e[0]===i).length;
     b.innerHTML=`<span class="dot" style="background:var(${TAGCOL[i]})"></span>${TAGNAME[t]}<span class="n">${n.toLocaleString('de-DE')}</span>`;
     b.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',sel.has(i));run()};$('chips').appendChild(b)});
+  $('ort').hidden=!d.orte; d.orte=d.orte||{}; ortswahl();
   run();
+  fetch('spiel.json').then(r=>r.json()).then(ladeSpiel).catch(()=>{});
 }).catch(()=>{$('stats').textContent='Das Archiv konnte nicht geladen werden. Seite neu laden.'});
+function ortswahl(){const s=$('ort'),da=s.value;s.length=1;Object.keys(D.orte).sort((a,b)=>a.localeCompare(b,'de')).forEach(o=>s.add(new Option(o,o)));s.value=da}
+// Ort, an dem eine Zeile im Spiel kommt, mit dem Namen aus der Ortsauswahl
+function imOrt(w){const o=(w.find(x=>x.startsWith('Ort: '))||'').slice(5);return SO[o]||o}
+// Die Zeilen des Spiels zeigen auf Nummern der Einträge: Sie gelten nur zusammen mit dem Archiv, für das sie gebaut sind
+function ladeSpiel(s){
+  if(s.n!==D.e.length)return;
+  Object.assign(D.v,s.v||{}); // Wiki-Seiten, zu denen das Archiv keinen eigenen Eintrag hat
+  WO=s.wo; SO=s.ort||{}; WO.forEach(w=>{const o=imOrt(w);if(o)D.orte[o]=D.orte[o]||[]}); ortswahl(); D.e.forEach((e,i)=>{e.nr=i});
+  S=s.z.map(([w,t,k,sek,nr])=>{const e=D.e[nr],v=D.v[k]||[];
+    return [e?e[0]:-1,k,sek?zeitText(sek):'',t,0,norm(t+' '+WO[w].join(' ')+' '+(e?e[3]:'')+' '+(v[0]||'')+' '+(v[7]||'')),w,nr]});
+  S.forEach(z=>{if(z[7]>=0)IM.set(z[7],[...(IM.get(z[7])||[]),z])});
+  $('imspiel').hidden=false;
+  const b=document.createElement('button');b.className='chip spiel';b.type='button';b.id='spiel';b.setAttribute('aria-pressed','false');
+  b.innerHTML=`Im Spiel<span class="n">${S.length.toLocaleString('de-DE')}</span>`;
+  b.onclick=()=>{spiel=!spiel;b.setAttribute('aria-pressed',spiel);run()};$('chips').appendChild(b);
+  $('stats').insertAdjacentHTML('beforeend',`<span>${S.length.toLocaleString('de-DE')} Zeilen aus dem Spiel</span>`);
+  render();
+}
 let tmr; $('q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(run,180)});
-$('jahr').onchange=run; $('art').onchange=run;
+$('jahr').onchange=run; $('art').onchange=run; $('ort').onchange=run;
+// Ort und Tag springen zu allem, was es dazu gibt: Die übrigen Filter gehen dabei auf Anfang
+function springe(o,d){vid=null;tagf=d;$('q').value='';$('jahr').value='';$('art').value='';$('ort').value=o;run();window.scrollTo(0,0)}
+// Die Tage, an denen an diesem Ort gestreamt wurde, soweit das Archiv sie kennt (ohne Videos über mehrere Tage und Orte)
+function ortstage(){
+  const t=[...new Set(D.orte[$('ort').value].map(k=>D.v[k]).filter(v=>!v[6]).map(v=>v[5]||(v[2]==='wiki'?v[1]:'')).filter(x=>x&&x.length===10))].sort();
+  return t.length?`<details${t.length<9?' open':''}><summary>${t.length} ${t.length===1?'Streamtag':'Streamtage'} in ${esc($('ort').value)}</summary><div class="tage">${t.map(x=>`<button type="button" data-t="${x}">${fmtDate(x)}</button>`).join(' · ')}</div></details>`:''}
+// In der Kopfzeile einer Quelle ist jeder Ort ein Knopf
+function ortKnoepfe(k,s){let h=esc(s);Object.keys(D.orte).filter(o=>D.orte[o].includes(k)).forEach(o=>{h=h.replace(esc(o),`<button type="button" data-o="${esc(o)}" title="Alles von diesem Ort zeigen">${esc(o)}</button>`)});return h}
 $('more').onclick=()=>{shown+=150;render()};
 function run(){
   const q=norm($('q').value.trim()); const words=q.split(/\s+/).filter(Boolean);
-  const y=$('jahr').value, a=$('art').value;
-  res=D.e.filter(e=>{const v=D.v[e[1]]||['','','',''];
+  const y=$('jahr').value, a=$('art').value, o=$('ort').value; ORT=o?new Set(D.orte[o]):null;
+  res=(spiel?S:D.e).filter(e=>{const v=D.v[e[1]]||['','','',''];
     if(vid&&e[1]!==vid)return false;
     if(tagf&&!vid&&!amTag(v,e[2]))return false;
     if(sel.size&&!sel.has(e[0]))return false;
     if(y&&!tag(v).startsWith(y))return false;
     if(a&&v[2]!==a)return false;
+    if(ORT&&!ORT.has(e[1])&&!(spiel&&imOrt(WO[e[6]])===o))return false; // im Spiel zählt auch der Ort, an dem die Zeile kommt
     return words.every(w=>e[5].includes(w));});
   if(tagf&&!vid) res.sort((p,q2)=>{const a=D.v[p[1]],b=D.v[q2[1]];return RANG.indexOf(a[2])-RANG.indexOf(b[2])||(p[1]<q2[1]?-1:p[1]>q2[1]?1:secs(p[2])-secs(q2[2]))});
+  else if(!vid&&spiel) res.sort((p,q2)=>(tag(D.v[p[1]]||[])||'9').localeCompare(tag(D.v[q2[1]]||[])||'9')||(p[1]<q2[1]?-1:p[1]>q2[1]?1:secs(p[2])-secs(q2[2]))); // vom ersten Stream an
   else if(!vid) res.sort((p,q2)=>tag(D.v[q2[1]]||[]).localeCompare(tag(D.v[p[1]]||[]))||secs(p[2])-secs(q2[2]));
   else res.sort((p,q2)=>secs(p[2])-secs(q2[2]));
   shown=150; render();
@@ -153,19 +202,22 @@ function hl(s,words){let h=esc(s);words.forEach(w=>{if(w.length<2)return;const r
 function render(){
   const words=$('q').value.trim().split(/\s+/).filter(Boolean);
   const v=vid&&D.v[vid];
-  $('vhead').innerHTML=v?`<div class="vhead"><h2>${esc(v[0])}</h2><div class="k">${[tagKnopf(v),v[5]&&v[1]&&v[5]!==v[1]?(v[2]==='twitch'?'Clip vom ':'hochgeladen ')+fmtDate(v[1]):'',v.von?'Clip von '+esc(v.von):'',v[7]?'Ort: '+esc(v[7]):'',ARTNAME[v[2]]||v[2],v[4]?`<a href="${esc(v[4])}" target="_blank" rel="noopener">${LINKNAME[v[2]]||'Quelle öffnen'}</a>`:'',v[8]&&D.v[v[8][0]]?`dieselbe Stelle im Video <button type="button" data-v="${esc(v[8][0])}">${esc(D.v[v[8][0]][0])}</button> ${zeitlink(zeitText(v[8][1]),D.v[v[8][0]][4]||'https://youtu.be/'+v[8][0])}`:''].filter(Boolean).join(' · ')}</div>${v[3]?`<p>${esc(v[3])}</p>`:''}</div>`:'';
-  $('info').innerHTML=`${res.length.toLocaleString('de-DE')} Treffer`+(vid?` in einer Quelle · <button type="button" id="back">${tagf?'alles vom '+esc(fmtStream(tagf)):'alle Quellen'}</button>`:tagf?` vom ${esc(fmtStream(tagf))}${quellen()}${nachbarn()} · <button type="button" id="back">alle Tage</button>`:'');
+  $('vhead').innerHTML=v?`<div class="vhead"><h2>${esc(v[0])}</h2><div class="k">${[tagKnopf(v),v[5]&&v[1]&&v[5]!==v[1]?(v[2]==='twitch'?'Clip vom ':'hochgeladen ')+fmtDate(v[1]):'',v.von?'Clip von '+esc(v.von):'',v[7]?'Ort: '+ortKnoepfe(vid,v[7]):'',ARTNAME[v[2]]||v[2],v[4]?`<a href="${esc(v[4])}" target="_blank" rel="noopener">${LINKNAME[v[2]]||'Quelle öffnen'}</a>`:'',v[8]&&D.v[v[8][0]]?`dieselbe Stelle im Video <button type="button" data-v="${esc(v[8][0])}">${esc(D.v[v[8][0]][0])}</button> ${zeitlink(zeitText(v[8][1]),D.v[v[8][0]][4]||'https://youtu.be/'+v[8][0])}`:''].filter(Boolean).join(' · ')}</div>${v[3]?`<p>${esc(v[3])}</p>`:''}</div>`:'';
+  $('info').innerHTML=`${res.length.toLocaleString('de-DE')} ${spiel?(res.length===1?'Zeile':'Zeilen')+' aus dem Spiel':'Treffer'}`+(vid?` in einer Quelle · <button type="button" id="back">${tagf?'alles vom '+esc(fmtStream(tagf)):'alle Quellen'}</button>`:tagf?` vom ${esc(fmtStream(tagf))}${quellen()}${nachbarn()} · <button type="button" id="back">alle Tage</button>`:ORT?`${quellen()} · <button type="button" data-o="">alle Orte</button>${ortstage()}`:'');
   if(vid) $('back').onclick=()=>{vid=null;run()}; else if(tagf) $('back').onclick=()=>{tagf='';run()};
   const L=$('list'); L.innerHTML='';
   if(!res.length){L.innerHTML='<li class="empty">Keine Einträge gefunden. Weniger Suchwörter oder andere Filter versuchen.</li>'}
   const frag=document.createDocumentFragment();
   res.slice(0,shown).forEach(e=>{const vv=D.v[e[1]]||['?','','','',''];const li=document.createElement('li');li.className='e';
-    li.innerHTML=`<span class="tag" style="background:var(${TAGCOL[e[0]]})">${D.tags[e[0]]}</span><div class="txt">${hl(e[3],words)} ${e[4]?'<span class="kg">kein Gag</span>':''}</div>
+    const art=spiel?`<span class="tag" style="background:var(--accent)">${esc(WO[e[6]][0])}</span>`:`<span class="tag" style="background:var(${TAGCOL[e[0]]})">${D.tags[e[0]]}</span>`;
+    const dazu=spiel?`<div class="hint">${esc(WO[e[6]][1])}${e[7]>=0?' · '+hl(D.e[e[7]][3],words):''}</div>`:'', im=spiel?[]:IM.get(e.nr)||[];
+    li.innerHTML=`${art}<div class="txt">${hl(e[3],words)} ${e[4]?'<span class="kg">kein Gag</span>':''}${dazu}</div>${im.length?`<details class="im"><summary>im Spiel${im.length>1?` (${im.length})`:''}</summary><ul>${im.map(z=>`<li>${esc(z[3])} <span class="wo">${esc(WO[z[6]].join(', '))}</span></li>`).join('')}</ul></details>`:''}
     <div class="meta">${zeitlink(e[2],vv[4]||'')}${vid?'':`<button type="button" data-v="${esc(e[1])}">${esc(vv[0])}</button>`}<span>${[tagKnopf(vv,e[2]),vid?'':esc(ortKurz(vv))].filter(Boolean).join(' · ')}</span></div>`;
     frag.appendChild(li)});
   L.appendChild(frag);
   document.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{vid=b.dataset.v;run();window.scrollTo(0,0)});
-  document.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{tagf=b.dataset.t;vid=null;$('q').value='';$('jahr').value='';$('art').value='';run();window.scrollTo(0,0)});
+  document.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>springe('',b.dataset.t));
+  document.querySelectorAll('button[data-o]').forEach(b=>b.onclick=()=>springe(b.dataset.o,''));
   $('more').hidden=res.length<=shown;
 }
 </script>

@@ -139,7 +139,7 @@ Kurzinhalt: 21-minütige Zusammenfassung des Bad-Kreuznach-Streams, vom „Sprac
 - [Gag] 15:29 – Sprachstudio: Adam kauft beim netten Betreiber mit Spendengeld Capri-Sonne, „der Chat möchte, dass Adam die Capri-Sonnen nun wieder verschenkt – welch eine Logik“.
 - [Gag] 16:50 – „Vier Capri-Sonne, Werbung für Capri-Sonne.“
 - [Gag] 18:31 – Sprachstudio: „Das vor 22 Uhr gezündete und für Kinder frei zugängliche Feuerwerk erregt allerdings auch das Gemüt einer auf der anderen Flussseite wohnenden Frau.“ [kein Gag] (Privatperson)
-- [Gag] 20:48 – Outro: „Und die Frau schimpft noch heute“; „Abonniere den Kanal, wenn dich ebenfalls Feuerwerk der Klasse 1 vor 22 Uhr nicht nervös macht“.
+- [Gag] 20:48 – Outro: „Und die Frau schimpft noch heute“; „Abonniere den Kanal, wenn dich ebenfalls Feuerwerk der Klasse 1 vor 22 Uhr nervös macht oder du jeden Donnerstag live dabei sein möchtest“.
 - [Idee] Durchsage im Sprachstudio-Ton: „Niemand hat die Punkte gezählt, dennoch hält sich das Gerücht …“ als Ergebnisansage nach einem Minispiel.
 
 ## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | Zusammenfassung (1Nlgg8Q7lFk, Stream 2017-08-10, hochgeladen 2017-08-23, video, 0:19:25)

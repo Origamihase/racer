@@ -163,6 +163,7 @@ Im Januar 2017 läuft ein Startnext-Crowdfunding (u. a. für Untertitel und Audi
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3550 · direkter Einstieg auf der Straße: „Habt ihr Geld?“ – „Nicht viel.“ – „Ein bisschen.“
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3783 · ehrliche Werbung: „Die Belohnungen sind nicht so viel wert wie das Geld, was dahintersteckt, aber immerhin ein bisschen.“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2131 · Startnext-Belohnungen: Stadt weltweit, Postkarte, Freund anrufen
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2136 · Saarbrücken, zum Stand: „Es wächst und gedeiht mit sehr überschaubarem Fortschritt.“
 - 2019-03-10 (Upload) · https://youtu.be/8nqhlYVrPUo?t=0 · Live-Bereich skylinetv.live/dabei
 - 2019-03-10 (Upload) · https://youtu.be/8nqhlYVrPUo?t=7 · Erste Sammelaktion für New York gedeckt
 
@@ -302,6 +303,7 @@ Auf die erste Computerstimme folgen schnell weitere:
 ### Twitch-Sounds: Bits, Spendengeräusch, Soundalerts, Hypetrain
 In der Twitch-Ära lösen Bits Text-to-Speech aus, eingehende Spenden machen ein Geräusch, und über Soundalerts spielt der Chat für Kanalpunkte Sounds ab (Air-Horn, „Kasse“). Schon 2018 gab es einen Alarm-Sound bei größeren Spenden.
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1408 · Alarm-Sound bei größeren Spenden (2018)
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9242 · Malente: Große Spenden meldet die Stimme offenbar mit „Alter, Alter, Alter“. Adam geht sofort nachsehen, „weil Alter-Spenden sind in der Regel immer hoch“. Diesmal sind es 500 Euro
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=230 · Spendengeräusch
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=125 · TTS-Spende mit Bits
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=330 · Bits-TTS auf dem Trödelmarkt
@@ -394,6 +396,7 @@ Mit einer Universalfernbedienung schaltet Adam fremde Fernseher in Schaufenstern
 Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; „Darmstadt“ scheitert am Filter wegen „Darm“). Das Chat-Regelwerk vom August 2017 sieht gelbe und rote Verwarnungen vor; bei Hakenkreuzen gibt es sofort einen Bann. Weitere Regeln: keine Witze über den Ort, und der Chat soll still sein, wenn Konzentration gebraucht wird.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=10025 · Bot mit Spamfilter
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=474 · Nightbot
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2078 · der Bot streikt: „Das Saarland meint es nicht gut mit meinem Bot hier.“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10993 · „Darmstadt“ hängt im Filter fest
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=590 · Chat-Regelwerk mit gelben und roten Verwarnungen
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2726 · Mehrere Chancen, aber bei Hakenkreuz sofort raus [kein Gag]
@@ -531,6 +534,7 @@ In fast jeder Stadt stellt Adam die gleichen Pflichtfragen:
 - „Magst du gerne Äpfel?“ (nach eigener Aussage aus dem KiKA übernommen)
 
 Ab 2023 kommen die „Umfragefrage des Tages“ und die Frage nach der Toilettensituation dazu.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=1353 · manipulierte „Meinungsumfrage“ zu Kräuterbonbons: „Kannst du noch eine Schippe drauflegen?“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=425 · Pflichtfragen: Ringtennisverein und Kolonialdenkmal
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=6351 · Standardfragen: Ringtennis, Busse, Kolonialdenkmal, Äpfel, Sparkassenfarbe
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=7034 · 37 € für Siegen, die „Ringtennis-Welthauptstadt“
@@ -548,8 +552,10 @@ Ein Stream beginnt „traditionell“ am Hauptbahnhof. Ab Folge 2 begleitet ein 
 - später nur ein Guide, der sich vorher anmeldet
 - 2019 formal „drei Guide-Regeln“
 - 2015-05-12 (Upload) · https://youtu.be/5LuiPJK5fo4?t=289 · Lokaler Guide in jeder Folge ab Folge 2
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=121 · Guide Smash: „Zum Glück ist es jetzt doch Saarbrücken geworden.“ – Adam: „Du sagst zum Glück?“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=759 · Guides auf der Spendenseite
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5093 · Höchstens drei Leute als Guides
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5682 · Malente, Adam fragt nach einem laufenden Brunnen: „Sag du es mir, du bist mein Guide heute Abend.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=1419 · Aufgabenteilung in Ingolstadt mit Guide Malte, der selbst erst einmal dort war: „einer von uns beiden muss halt ein bisschen improvisieren“
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=10893 · Guide-Regel: ein einziger Guide, vorher anmelden
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=68 · Start am Hauptbahnhof als Tradition
@@ -619,6 +625,7 @@ Schon zur YouTube-Zeit stimmen die Zuschauer ab, welche Rolle Adam bei versteckt
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=202 · Fakten-Challenge 15/15
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=21 · Fakten-Datenbank
 - 2017-10-26 · https://youtu.be/7eHTOjdFKI0?t=36 · 20 Fakten über Berchtesgaden
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=8065 · Malente, Fletball in der Sporthalle: „Wir stellen uns vor, es ist ein Fleet.“ Gespielt wird über eine Linie bis 21
 
 ---
 
@@ -712,6 +719,7 @@ Ein Chat-Ritual seit Herbst 2022, das Wort benutzt Adam schon am 12. April 2022 
 ### „Besieg Adam“ / „Schlag den Adam“ / Duelle
 Seit 2018 gibt es ein Duell-Konzept nach dem Vorbild von „Schlag den Raab“ („Schlag den Adam“, mit Location). 2022 läuft daraus die Serie „Besieg Adam“ mit Minispielen (Folge 5). Später verweist Adam darauf („Besieg Adam Fußgängeredition“), und Passanten werden in Minispielen herausgefordert.
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=11260 · Kicker-Jackpot „Schlag den Raab“ (2017)
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=10912 · Malente, die Idee ist älter als das Format: „Ich will endlich ‚Schlag den Adam‘ spielen, wo auch immer das dann stattfinden soll.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=11709 · Konzept „Schlag den Adam“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13257 · einen Ort für „Schlag den Adam“ gibt es schon, nur die E-Mail fehlt noch: „die schicke ich raus, gut, die habe ich bis heute nicht rausgeschickt“
 - 2022-01-18 (Upload) · https://youtu.be/pdYIRI0_Klg?t=16 · Duell mit Minispielen, Folge 5
