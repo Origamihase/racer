@@ -13,7 +13,8 @@
 //   5. Orte (city.js buildTown): Ein Laden trägt nah wie fern dasselbe Schild, das Fundstück hängt, die SkylineTV-LIVE-Stadt
 //      und die Zuckerwatte-Bude behalten ihre Schilder, die Fans am Ziel halten verschiedene hoch.
 //   6. Banner an den Brücken (scenery.js): lesbar, jede Brücke mit eigenem Tuch, beim Bemalen keine neue Textur.
-//   7. Fans mit Schild (people.js fanSign), nah wie fern: Vor dem Gesicht steht nichts, beide Fäuste greifen die Unterkante.
+//   7. Fans mit Schild (haltung.js schildhalten, leben.js tafelLage), in jeder Form und Kleidung, während sie sich bewegen:
+//      Vor dem Gesicht steht nichts, beide Fäuste greifen die Unterkante.
 //   8. Freie Sicht (haus-bau.js): In keinem Baustil steht vor einem Schild etwas vom selben Haus, nah wie fern, auch kein
 //      Pfeiler eines Laubengangs, keine Konsole eines Balkons und kein Balkenkopf. Wo kein Schild hängt, trägt den Balkon
 //      eine Reihe Konsolen ohne Lücke.
@@ -248,7 +249,7 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
     // die Fans am Ziel (zwei Schilder in der Gruppe)
     const fans = [];
     ort.traverse((o) => {
-      if (o.name === 'fanGroup') fans.push(felderIn(o));
+      if (o.name === 'Fans') fans.push(felderIn(o));
     });
     ok(fans.length === 1 && fans[0].size === 2, `${key}: die Fans am Ziel halten ${fans[0]?.size ?? 0} verschiedene Schilder hoch`);
   }
@@ -302,38 +303,51 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
 
 // --- 7. Fans mit Schild -------------------------------------------------------------------------------------------
 {
-  const { masse } = await import('../src/world/kit/mensch.js');
-  const { H, Dh } = masse();
-  const strahl = new THREE.Raycaster();
-  const stoff = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-  /** Eine Figur von vorn: wie weit vorn liegt an der Stelle (x, y) das Erste, was man sieht? */
-  const blick = (g) => {
-    const teile = [g.tint, g.fixed, g.gloss].filter(Boolean).map((t) => new THREE.Mesh(t, stoff));
-    return (x, y) => {
-      strahl.set(new THREE.Vector3(x, y, 5), new THREE.Vector3(0, 0, -1));
-      return strahl.intersectObjects(teile)[0]?.point.z ?? -Infinity;
-    };
-  };
-  const reihe = (von, bis, n) => Array.from({ length: n }, (_, i) => von + ((bis - von) * i) / (n - 1));
-  const traeger = stadt.people.list('person').filter((n) => n.includes('_sign'));
-  ok(traeger.length >= 4, `nur ${traeger.length} Fans mit Schild`);
-  for (const name of traeger) {
-    for (const fern of [false, true]) {
-      const wer = `${name} (${fern ? 'fern' : 'nah'})`;
-      const g = stadt.people.geo(name, fern);
-      const vorn = blick(g);
-      // dieselbe Figur, wie sie mit leeren Händen jubelt: Das Gesicht muss genauso aussehen
-      const ohne = blick(stadt.people.geo(name.replace(/_.*/, '_cheer'), fern));
-      const verdeckt = reihe(-0.3, 0.3, 9).flatMap((x) => reihe(-0.4, 0.2, 9).map((y) => [x * Dh, H + (y - 0.5) * Dh])).filter(([x, y]) => Math.abs(vorn(x, y) - ohne(x, y)) > 1e-3);
-      ok(!verdeckt.length, `${wer}: vor dem Gesicht steht etwas (${verdeckt.length} von 81 Stellen)`);
-      // Unterkante und Lage der Tafel aus ihren Ecken im Atlas
-      const [uv, p] = [g.gloss.attributes.uv, g.gloss.attributes.position];
-      const tafel = [...Array(p.count).keys()].filter((i) => feldBei(uv.getX(i), uv.getY(i))?.startsWith('f:'));
-      const unten = Math.min(...tafel.map((i) => p.getY(i)));
-      const z = Math.max(...tafel.map((i) => p.getZ(i)));
-      for (const [seite, von, bis] of [['rechte', 0.05, 0.42], ['linke', -0.42, -0.05]]) ok(reihe(von, bis, 40).some((x) => vorn(x, unten) > z + 0.01 && vorn(x, unten - 0.05) > -1), `${wer}: die ${seite} Hand greift das Schild nicht`);
+  const { stelle, flaechenVon } = await import('./lib/figuren.mjs');
+  const { tafelLage } = await import('../src/world/kit/leben.js');
+  const { FACH, GELENK } = await import('../src/world/kit/figur.js');
+  /** Was sieht man von vorn an der Stelle (x, y) zuerst? Die Fläche mit ihrem Ort z oder null. */
+  const zuerst = (tris, x, y) => {
+    let vorn = null;
+    for (const t of tris) {
+      const [a, b, c] = t.p;
+      const u = (b[0] - x) * (c[1] - y) - (b[1] - y) * (c[0] - x);
+      const v = (c[0] - x) * (a[1] - y) - (c[1] - y) * (a[0] - x);
+      const w = (a[0] - x) * (b[1] - y) - (a[1] - y) * (b[0] - x);
+      if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue;
+      const z = (u * a[2] + v * b[2] + w * c[2]) / (u + v + w);
+      if (z > (vorn?.z ?? -Infinity)) vorn = { z, t };
     }
+    return vorn;
+  };
+  let geprueft = 0;
+  for (const art of ['fan', 'fan2']) for (let i = 0; i < 24; i++) for (const lod of [0, 1, 2, 3]) {
+    const figur = stelle(art, 'schild', { grad: [2, 14, 25][i % 3], seed: i * 7919 + 5, t: i * 0.77 });
+    const { w } = figur;
+    const wer = `${art} (Wurf ${w.seed}, Form ${lod})`;
+    const gross = (q) => q.map((v) => v * w.gross);
+    const tris = flaechenVon(figur, lod).map((t) => ({ ...t, p: t.p.map(gross) }));
+    const tafel = tafelLage(w);
+    const [unten, z] = [tafel.y, tafel.z];
+    const brett = [[[-0.43, 0], [0.43, 0], [0.43, 0.54]], [[-0.43, 0], [0.43, 0.54], [-0.43, 0.54]]].map((d) => ({ brett: true, p: d.map(([x, y]) => [x, unten + y, z]) }));
+    // Das Gesicht: von den Augen bis zum Mund (die fernen Formen haben keins gemalt, es sitzt an derselben Stelle)
+    const maske = flaechenVon(figur, 0).filter((t) => t.fach === FACH.auge || t.fach === FACH.mund).flatMap((t) => t.p.map(gross));
+    ok(maske.length > 6, `${wer}: kein Gesicht`);
+    const [x0, x1, y0, y1] = [0, 1].flatMap((k) => [Math.min(...maske.map((q) => q[k])), Math.max(...maske.map((q) => q[k]))]);
+    let zu = 0;
+    for (let a = 0; a <= 8; a++) for (let b = 0; b <= 8; b++) {
+      const v = zuerst([...tris, ...brett], x0 + ((x1 - x0) * a) / 8, y0 + ((y1 - y0) * b) / 8);
+      if (!v || v.t.brett || v.t.gelenk !== GELENK.kopf) zu++;
+    }
+    ok(zu <= (lod === 3 ? 2 : 0), `${wer}: vor dem Gesicht steht etwas (${zu} von 81 Stellen)`);
+    // (die einfache Form, ab 60 m, hat keine Hände)
+    if (lod < 3) for (const [seite, g, sx] of [['linke', GELENK.uaL, 1], ['rechte', GELENK.uaR, -1]]) {
+      const hand = tris.filter((t) => t.gelenk === g && (t.fach === FACH.haut || t.fach === FACH.schal)).flatMap((t) => t.p).filter((q) => sx * q[0] > 0.05 && sx * q[0] < 0.42);
+      ok(hand.some((q) => q[2] > z + 0.008 && q[1] > unten - 0.03 && q[1] < unten + 0.06) && hand.some((q) => q[1] < unten - 0.008), `${wer}: die ${seite} Hand greift das Schild nicht`);
+    }
+    geprueft++;
   }
+  ok(geprueft === 192, `nur ${geprueft} Fans mit Schild geprüft`);
 }
 
 // --- 8. Freie Sicht -----------------------------------------------------------------------------------------------

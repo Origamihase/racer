@@ -5,7 +5,8 @@
 // Das kleine Repo hat die echten Werkzeuge und die Namen aller echten Prüfstände, ihr Inhalt ist eine Zeile.
 // Dazu, was nach den ganzen Prüfständen kommt: jeder Abschnitt für sich mit immer neuen Verschiebungen (lib/abschnitte.mjs).
 // node tools/geaendert-test.mjs
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -52,7 +53,7 @@ const eincheckt = (text) => {
 const auswahl = (basis, wo = REPO) => betroffenePruefstaende(geaenderteDateien(basis, wo), wo).join(' ');
 
 try {
-  mkdirSync(REPO);
+  mkdirSync(REPO, { recursive: true });
   for (const f of readdirSync(TOOLS).filter((x) => x.endsWith('-test.mjs'))) schreibe(`tools/${f}`, '// still\n');
   for (const f of ['ruettel.mjs', 'pruefstaende.mjs', 'lib/abschnitte.mjs', 'lib/geaendert.mjs', 'lib/ruettel.mjs']) {
     mkdirSync(join(REPO, 'tools', dirname(f)), { recursive: true });
@@ -134,6 +135,11 @@ try {
   writeFileSync(join(tief2, 'tools/karte-test.mjs'), "process.exit(process.env.RUETTEL === '3' ? 1 : 0);\n");
   const rot = ruettel('--geaendert', 'HEAD^1', '1', '3');
   ok(rot.status === 1 && /^\| 1 \| alle grün \|$/m.test(rot.stdout) && /^\| 3 \| karte \|$/m.test(rot.stdout), `ein Prüfstand, der nur mit Verschiebung 3 durchfällt: Exit ${rot.status}, ${rot.stdout.slice(-200)}`);
+  // … auch einer, der dabei sehr viel schreibt: Alles kommt an, und am Ende steht sein Name (Codex, 23.12.2026)
+  writeFileSync(join(tief2, 'tools/karte-test.mjs'), "for (let i = 0; i < 8000; i++) console.log('FEHLER: Zeile ' + i + ' ' + '-'.repeat(60));\nprocess.exitCode = 1;\n");
+  const laut = ruettel('1', '=karte');
+  ok(laut.status === 1 && /^\| 1 \| karte \|$/m.test(laut.stdout) && laut.stdout.match(/^FEHLER: Zeile \d+ -{60}$/gm)?.length === 8000, `ein Prüfstand, der 8.000 Zeilen schreibt: Exit ${laut.status}, ${laut.stdout.match(/^FEHLER/gm)?.length} Zeilen, ${laut.stdout.trim().slice(-120)}`);
+  writeFileSync(join(tief2, 'tools/karte-test.mjs'), "process.exit(process.env.RUETTEL === '3' ? 1 : 0);\n");
   // eigene K: genau die, auch mit viel Zeit danach
   const runden = (r) => [...r.stdout.matchAll(/^\| (\d+) \| /gm)].map((m) => +m[1]);
   const eigene = mitZeit(60, '--geaendert', 'HEAD^1', '2', '5');
@@ -244,10 +250,20 @@ warte(150);
   ok(true, 'drin');
 }
 `);
-  const viertel = spawnSync(process.execPath, ['tools/karte-test.mjs'], { cwd: tief2, encoding: 'utf8',
-    env: { ...UMGEBUNG, RUETTEL_HOECHSTENS: '300', RUETTEL: '4', RUETTEL_ABSCHNITTE: '1', NODE_OPTIONS: `--import=${pathToFileURL(join(tief2, 'tools/lib/abschnitte.mjs')).href}` } });
+  const einzeln = (sekunden) => ({ ...UMGEBUNG, RUETTEL_HOECHSTENS: '300', RUETTEL: '4', RUETTEL_ABSCHNITTE: String(sekunden), NODE_OPTIONS: `--import=${pathToFileURL(join(tief2, 'tools/lib/abschnitte.mjs')).href}` });
+  const viertel = spawnSync(process.execPath, ['tools/karte-test.mjs'], { cwd: tief2, encoding: 'utf8', env: einzeln(1) });
   const oft = +(/^fertig \[\[12,(\d+),0\]\]$/m.exec(viertel.stdout)?.[1] ?? 0);
   ok(oft >= 3 && oft <= 10, `ein Viertel der Zeit für den Abschnitt: ${oft} Läufe, ${viertel.stdout}${viertel.stderr}`);
+  // jede Zeile kommt an, auch wenn eine Sekunde lang keiner liest: Zwei Abschnitte mit je 300 schnellen Läufen schreiben
+  // mehr, als in das Rohr passt, und ohne zu warten endete der Prüfstand, bevor es wieder leer ist (Codex, 23.12.2026)
+  klein("{\n  ok(true, 'erste');\n}\n{\n  ok(true, 'zweite');\n}\n");
+  const schnell = spawn(process.execPath, ['tools/karte-test.mjs'], { cwd: tief2, env: einzeln(3000), stdio: ['ignore', 'pipe', 'inherit'] });
+  let kam = '';
+  schnell.stdout.on('data', (d) => (kam += d));
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
+  await once(schnell, 'close');
+  const orte = kam.match(/^jetzt .+}$/gm)?.length; // (je Lauf zwei: wo er ist und dass er vorbei ist)
+  ok(orte === 1200 && kam.endsWith('\nfertig [[9,300,0],[12,300,0]]\n'), `600 schnelle Läufe, eine Sekunde liest keiner: ${orte} Zeilen „jetzt“, zuletzt ${kam.trim().split('\n').at(-1)}`);
   // und ohne Zeit bleibt es bei den ganzen Prüfständen
   ok(runden(gruen).join() === '1,2,3' && !/Abschnitt für Abschnitt/.test(gruen.stdout), `keine Zeit für Abschnitte: [${runden(gruen).join(' ')}]`);
 

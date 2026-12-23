@@ -541,21 +541,28 @@ for (const p of places) {
   // die Fangruppe am Brunnen steht frei: in keinem Café, keiner Laterne, keinem Kind, keiner Bank (am Start und am Ziel)
   for (const [pl, what] of [[sp, 'am Start'], [plan, 'am Ziel']]) fansFree(pl, `${where} ${what}`);
 }
-// Die Fangruppe im gebauten Ort steht genau dort, wo fanSpot sie plant (Erlensee am Start)
+// Die Fangruppe im gebauten Ort steht genau dort, wo fanSpot sie plant (Erlensee am Start): die Leute (kit/leben.js) auf der
+// Fläche, die der Plan für sie freihält, ihre Schilder in root.fans, das die Einkaufsszene ausblendet
 {
   const p = places.find((q) => q.key === 'Erlensee');
   const sec = { kind: 'stadt', place: p.i, s0: -300, s1: -300 + Math.max(townLen(p.pop), 500), start: true, spotS: 0 };
   const plan = townPlan(city, sec);
-  const g = city.buildTown(plan, { lazy: true });
-  const fan = g.children.find((c) => c.name === 'fanGroup');
+  const g = city.buildTown(plan);
+  const fan = g.children.find((c) => c.name === 'Fans');
   const spot = L.fanSpot(plan, city.fanExt());
   ok(fan && spot && near(fan.position.x, spot.x, 1e-9) && near(fan.position.z, spot.z, 1e-9), 'Fangruppe in Erlensee nicht an ihrem geplanten Platz');
   if (fan) {
-    fan.updateMatrixWorld(true);
-    const { Box3 } = await import('three');
-    const b = new Box3().setFromObject(fan);
+    const { FANS, SIGNS } = await import('../src/world/kit/people.js');
     const e = city.fanExt();
-    ok(near(b.min.x - fan.position.x, e[0], 1e-6) && near(b.max.z - fan.position.z, e[3], 1e-6), 'Fangruppe: ausgemessene Grundfläche passt nicht zur gebauten');
+    const leute = g.leben.userData.leute.filter((w) => w.halter === fan);
+    ok(fan === g.fans && leute.length === FANS.length, `Fangruppe: ${leute.length} Fans statt ${FANS.length}`);
+    const draussen = leute.filter((w) => w.x - spot.x < e[0] || w.x - spot.x > e[1] || -w.u - spot.z < e[2] || -w.u - spot.z > e[3]);
+    ok(!draussen.length, `Fangruppe: ${draussen.length} Fans stehen nicht auf der Fläche, die der Plan freihält`);
+    const { Box3 } = await import('three');
+    fan.updateMatrixWorld(true);
+    const b = new Box3().setFromObject(fan);
+    ok(fan.children.length > 0 && b.max.y - b.min.y > 0.4 && b.min.x > spot.x + e[0] && b.max.x < spot.x + e[1] && b.min.z > spot.z + e[2] && b.max.z < spot.z + e[3],
+      `Fangruppe: Die Schilder der ${FANS.filter((f) => SIGNS[f[4]]).length} Fans hängen nicht über ihnen`);
   }
   city.release(g);
   console.log(`Fangruppe: frei an ${fans.ok} von ${fans.n} Brunnen (Erlensee bei x ${spot && spot.x.toFixed(1)}, u ${spot && (-spot.z).toFixed(1)})`);
@@ -565,8 +572,7 @@ for (const p of places) {
 // entstehen in ohneWurf (util.js): Der Bau zieht so viele Zahlen aus Math.random wie ohne Flecken, sonst führe der
 // Verkehr einer Fahrt mit festem Keim anders (siehe PRUEFEN.md, „Zufall“).
 {
-  const { WALK_KINDS } = await import('../src/world/kit/people.js');
-  const names = ['bench', 'benchPark', 'flowerTub', 'flowerTubSquare', 'parkTree', 'parkTree2', 'spruce', 'dog', WALK_KINDS[0] + '_walk', WALK_KINDS[0] + '_sit', 'lampOld'];
+  const names = ['bench', 'benchPark', 'flowerTub', 'flowerTubSquare', 'parkTree', 'parkTree2', 'spruce', 'dog', 'mann_walk', 'mann_sit', 'lampOld'];
   const items = names.map((name, i) => ({ g: city.kitOf(name).geo(name), x: i * 4, y: 0.2, z: -i, ry: i * 0.7, s: 1 + i * 0.05 }));
   // die Textur der Flecken ist die des Bodenschattens der Autos: Im Spiel legt sie der Tesla beim Laden an (und zieht
   // dafür wie eh und je vier Zahlen), lange vor dem ersten Ort; hier vor dem Zählen
@@ -660,7 +666,8 @@ for (const p of places) {
   const ecken = (name) => lies(city.kitOf(name).geo(name));
   // Bandbreite je Baustein (fade / 10): Häuser 2,4 m, Straßenmöbel 1,2 m, Figuren 0,9 m breiter Verlauf
   for (const [name, band] of [['bench', 0.12], ['flowerTub', 0.12], ['lampOld', 0.12], ['treeLinde', 0.12], ['townHouse1', 0.24], ['mann_stand', 0.09]]) {
-    const e = ecken(name);
+    // (Ungeschattetes, h = 2 überall, etwa Augen und Mund der Menschen, hat keine)
+    const e = ecken(name).filter((v) => v.h !== 2);
     const falsch = e.filter((v) => !(Math.abs(v.h - Math.min(v.y / band, 499)) < 0.01)).length;
     const fuss = e.filter((v) => Math.abs(v.y) < 1e-3 && Math.abs(v.h) < 0.01).length;
     ok(e.length > 0 && falsch === 0 && fuss > 0, `Kontakt-AO ${name}: ${falsch} von ${e.length} Ecken nicht auf Höhe / ${band} m, ${fuss} am Fuß`);
@@ -669,10 +676,10 @@ for (const p of places) {
     const e = ecken(name);
     ok(e.length > 0 && e.every((v) => v.h === 2 && v.w === 0), `Kontakt-AO ${name}: ${e.filter((v) => v.h !== 2).length} von ${e.length} Ecken mit Band (gewollt keins: ohne Bodenschatten oder Schild)`);
   }
-  // organisch: Figuren und Tiere ganz, Bäume in der Krone (oben weich, der Stamm am Fuß hart), Möbel und Häuser nie
+  // organisch: Figuren und Tiere ganz (FIGUR, 1,01: ohne die Struktur der Rinde), Bäume in der Krone (oben weich, der Stamm am Fuß hart), Möbel und Häuser nie
   for (const name of ['mann_stand', 'frau_walk', 'dog', 'pigeon']) {
     const e = ecken(name);
-    ok(e.length > 0 && e.every((v) => v.w === 1), `organisch ${name}: ${e.filter((v) => v.w !== 1).length} von ${e.length} Ecken nicht weich`);
+    ok(e.length > 0 && e.every((v) => near(v.w, 1.01, 1e-6)), `organisch ${name}: ${e.filter((v) => !near(v.w, 1.01, 1e-6)).length} von ${e.length} Ecken nicht weich wie eine Figur`);
   }
   for (const name of ['bench', 'flowerTub', 'lampOld', 'townHouse1']) {
     const e = ecken(name);
@@ -932,11 +939,11 @@ const { Towns } = await import('../src/world/xxl/towns.js');
   const u = towns.of(sec);
   ok(u && u.group.visible && u.group.pending === 0, 'XXL-Ort: mitten im Ort nicht sofort fertig');
   const textsBuilt = towns.kit.core.textMats.size;
-  // die Instanzen (Arme der Fangruppe) gehen mit: three.js gibt ihre Puffer nur beim dispose frei
-  const inst = [];
-  root.traverse((o) => o.isInstancedMesh && inst.push(o));
-  let instFreed = 0;
-  for (const o of inst) o.addEventListener('dispose', () => instFreed++);
+  // die Netze der Menschen (kit/leben.js) gehen mit: three.js gibt ihre Puffer nur beim dispose frei
+  const netze = [];
+  root.traverse((o) => o.isMesh && o.name.startsWith('Menschen ') && netze.push(o.geometry));
+  let netzeFrei = 0;
+  for (const g of netze) g.addEventListener('dispose', () => netzeFrei++);
   const keep0 = towns.kit.core.textKeep.size;
   const freed = [];
   for (const m of towns.kit.core.textMats.values()) m.addEventListener('dispose', () => freed.push(m));
@@ -944,7 +951,7 @@ const { Towns } = await import('../src/world/xxl/towns.js');
   ok(towns.items.size === 0 && root.children.length === 0, 'XXL-Ort: nach reset nicht leer');
   // abgeräumt gehen auch seine Schilder (Ortstafel, Wegweiser …), die niemand sonst nutzt
   ok(textsBuilt > texts0 && towns.kit.core.textMats.size === texts0, `XXL-Ort: Textmaterialien vor dem Ort ${texts0}, gebaut ${textsBuilt}, abgeräumt ${towns.kit.core.textMats.size}`);
-  ok(inst.length > 0 && instFreed === inst.length, `XXL-Ort: ${instFreed} von ${inst.length} InstancedMesh entsorgt`);
+  ok(netze.length > 3 && netzeFrei === netze.length, `XXL-Ort: ${netzeFrei} von ${netze.length} Netzen der Menschen entsorgt`);
   // … aber je Seite bleibt eins ohne Leinwand, sonst warfe three.js das Programm der Tafeln weg (Neuübersetzung im
   // nächsten Ort, mitten in der Fahrt)
   const kept = [...towns.kit.core.textKeep.values()];

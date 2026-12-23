@@ -1882,8 +1882,6 @@ export class Bau {
     this.low = low;
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
-    // eine Figur, an die die Kamera nah herangeht: Ihre Teile haben mehr Ecken (people.js figurNeu)
-    this.fein = false;
     this.m = new THREE.Matrix4();
     this.nm = new THREE.Matrix3();
     this.flip = false;
@@ -1902,10 +1900,10 @@ export class Bau {
     this.R = new Part(this, false, false, false, true);
   }
 
-  /** fn als organische Form bauen (weich, siehe oben); danach gilt wieder, was vorher galt. */
-  organisch(fn) {
+  /** fn als organische Form bauen (weich, siehe oben; art FIGUR: Mensch oder Tier, curve.js); danach gilt wieder, was vorher galt. */
+  organisch(fn, art = true) {
     const w = this.weich;
-    this.weich = true;
+    this.weich = art;
     fn();
     this.weich = w;
     return this;
@@ -2344,8 +2342,9 @@ export class Bau {
    * Was vor der Hauswand am Boden steht (Hydrant-Clipping 17.12.: der Kleinkram am Gehweg stand in Türstufen, Erkern,
    * Treppen, Auslagen): je VOR.step Meter der Front (x von x0 an) die größte Tiefe vor der Wand (z > VOR.z) all dessen,
    * was tiefer als VOR.h[0] beginnt (z), und all dessen, was tiefer als VOR.h[1] beginnt (hoch: Markisen, Vordächer,
-   * Schilder, für Litfaßsäule und Telefonzelle). Gemessen an den Dreiecken selbst, so gilt es für jede Hausart, auch
-   * für künftige. null: nichts davor.
+   * Schilder, für Litfaßsäule und Telefonzelle), dazu das unter VOR.schirm (dach: Markisen, unter denen man den Regenschirm
+   * zuklappt, stadtleben.js gehweg). Gemessen an den Dreiecken selbst, so gilt es für jede Hausart, auch für künftige.
+   * null: nichts davor.
    */
   vorbau() {
     let x0 = Infinity;
@@ -2369,21 +2368,23 @@ export class Bau {
     const n = Math.max(1, Math.ceil((x1 - x0) / VOR.step));
     const z = new Array(n).fill(0);
     const hoch = new Array(n).fill(0);
+    const dach = new Array(n).fill(0);
     for (let i = 0; i < tris.length; i += 4) {
       const k1 = Math.min(n - 1, Math.floor((tris[i + 1] - x0) / VOR.step - 1e-9));
       for (let k = Math.max(0, Math.floor((tris[i] - x0) / VOR.step)); k <= k1; k++) {
         hoch[k] = Math.max(hoch[k], tris[i + 2]);
+        if (tris[i + 3] < VOR.schirm) dach[k] = Math.max(dach[k], tris[i + 2]);
         if (tris[i + 3] < VOR.h[0]) z[k] = Math.max(z[k], tris[i + 2]);
       }
     }
     const r = (v) => Math.ceil(v * 100) / 100;
-    return { x0: Math.round(x0 * 100) / 100, step: VOR.step, h: VOR.h[0], z: z.map(r), hoch: hoch.map(r) };
+    return { x0: Math.round(x0 * 100) / 100, step: VOR.step, h: VOR.h[0], z: z.map(r), hoch: hoch.map(r), dach: dach.map(r) };
   }
 }
 
 /** Häuser (layout.js HOUSE_KINDS): ihr Vorbau am Boden (Bau.vorbau) bis VOR.h Höhe, ab VOR.z vor der Wand, in VOR.step. */
 const VOR_KINDS = new Set(['village', 'shop', 'town', 'city', 'region']);
-const VOR = { h: [1.75, 4.2], z: 0.05, step: 0.1 };
+const VOR = { h: [1.75, 4.2], schirm: 2.2, z: 0.05, step: 0.1 };
 
 
 // ---------------------------------------------------------------------------
@@ -2470,8 +2471,8 @@ export function* teilungRaten(geo) {
  * items: [{ g: Ergebnis von kit.geo(), x, y, z, ry, s, tint, roof, schild }] (tint und roof als sRGB-Hex; roof färbt die
  * Dachflächen, Standard info.roofCol; schild(grundfeld, film) → Atlas-Feld, das statt eines Grundfelds am Baustein
  * hängt, schilder.js). Fehlt eine Art, ist sie null. Seit Paket B9 mit Index und geteilten Ecken
- * (teilung), dieselben Dreiecke in derselben Reihenfolge; teilen: false baut wie vorher ohne Index (die Gehenden
- * verschieben ihre Ecken Bild für Bild einzeln, walkers.js).
+ * (teilung), dieselben Dreiecke in derselben Reihenfolge; teilen: false baut wie vorher ohne Index (zum Vergleich,
+ * tools/haeuser-test.mjs).
  */
 export const composeGeo = (items, opts) => amStueck(geoRaten(items, opts));
 /** composeGeo in Teilen: ein Generator, der zwischendurch das Bild weiterlaufen lässt (xxl/raten.js) und dasselbe ergibt. */

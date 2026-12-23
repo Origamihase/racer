@@ -192,7 +192,7 @@ for (const K of [THREE.BufferGeometry, THREE.InstancedMesh]) {
     return d.call(this);
   };
 }
-const frei = { stuecke: 0, eigen: 0, geteilt: 0, gehende: 0 };
+const frei = { stuecke: 0, eigen: 0, geteilt: 0, leben: 0 };
 function freigabe(where, bau) {
   let a;
   let b;
@@ -214,7 +214,7 @@ function freigabe(where, bau) {
   const A = inhalt(a);
   const B = inhalt(b);
   a.traverse((o) => {
-    if (o.name === 'Gehende') frei.gehende++;
+    if (o.name === 'Leben') frei.leben++;
   });
   city.release(a);
   const name = (x) => (x.isInstancedMesh ? 'InstancedMesh' : x.type) + (x.attributes?.position ? ':' + x.attributes.position.count : '');
@@ -262,7 +262,7 @@ function freigabe(where, bau) {
       return o;
     });
   }
-  // was nicht nur zusammengesetzt wird: die Sonderbausteine (Schilder, Banner, Fangruppe …) und Wahrzeichen mit Drehteilen
+  // was nicht nur zusammengesetzt wird: die Sonderbausteine (Schilder, Banner …) und Wahrzeichen mit Drehteilen
   for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal', 'modellstadt']) {
     const kit = city[kn];
     for (const name of kit.list()) {
@@ -272,9 +272,9 @@ function freigabe(where, bau) {
       freigabe(`${kn}/${name}`, () => kit.build(name, {}));
     }
   }
-  ok(frei.stuecke > 40 && frei.eigen > 500 && frei.geteilt > 50 && frei.gehende >= 5, `Freigabe nur an wenigen geprüft: ${JSON.stringify(frei)}`);
+  ok(frei.stuecke > 40 && frei.eigen > 500 && frei.geteilt > 50 && frei.leben >= 5, `Freigabe nur an wenigen geprüft: ${JSON.stringify(frei)}`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);
-console.log(`Bausteine: ${zahl.bausteine} (${zahl.gebaut} nur gebaut) mit ${zahl.geos} Geometrien, ${zahl.orte} Ortsbrunnen mit ${zahl.ortGeos} Geometrien – alle Attribute endlich; Freigabe an ${frei.stuecke} Stücken: ${frei.eigen} eigene Geometrien frei (${frei.gehende} Orte mit Gehenden), ${frei.geteilt} geteilte geblieben · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`Bausteine: ${zahl.bausteine} (${zahl.gebaut} nur gebaut) mit ${zahl.geos} Geometrien, ${zahl.orte} Ortsbrunnen mit ${zahl.ortGeos} Geometrien – alle Attribute endlich; Freigabe an ${frei.stuecke} Stücken: ${frei.eigen} eigene Geometrien frei (${frei.leben} Orte mit Menschen), ${frei.geteilt} geteilte geblieben · ${((Date.now() - t0) / 1000).toFixed(1)} s`);

@@ -584,7 +584,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     sp.stopAll();
   }
   // OMI fällt dem Sprachstudio nicht ins Wort (game.js say; Besitzer, 09.12.2026): Das Studio sagt seinen Satz ganz, mit
-  // seinem Untertitel, und OMI kommt gleich danach, ganz, mit ihrem
+  // seinem Untertitel, und OMI kommt gleich danach, ganz, mit ihrem – auch wenn das Studio gerade eine Liste vorliest
   {
     clock.timers = [];
     const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
@@ -614,8 +614,8 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
         g.say(OMI, 'talk');
       }
       if (asked !== null) {
-        seen.push({ dt: +(g.t - asked).toFixed(3), studio: sub.lines.some((l) => l.who === 'studio'), omi: sub.subText.textContent === OMI, speaking: engine.speaking ? engine.speaking.text : null });
-        if (g.t - asked > 16) break;
+        seen.push({ dt: +(g.t - asked).toFixed(3), studio: sub.lines.some((l) => l.who === 'studio'), omi: sub.subText.textContent === OMI, voice: c?.voiceKey });
+        if (g.t - asked > 30 || engine.log.some((e) => e.text === OMI && e.done)) break;
       }
     }
     const omiAt = seen.find((s) => s.omi);
@@ -630,8 +630,11 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     ok(asked !== null, '3 Studio: Das Sprachstudio sprach in 150 s nie');
     ok(st && st.done && st.cut === undefined && studioBis, `3 Studio: Satz des Studios ${st ? (st.done ? 'ganz' : 'abgebrochen') : 'fehlt'}, Untertitel ${studioBis ? 'steht' : 'fehlt'} bis zum Ende`);
     // (ihre Glocke klingt erst nach dem Satz des Studios und der Pause, SATZ_PAUSE, ihr Satz GONG.omi danach – nicht
-    // schon, während das Studio spricht: Code-Audit 11 R32-Antwort-s)
-    ok(omiAt && said && said.done && said.start >= st.end + SATZ_PAUSE + GONG.omi - 0.05 && said.start - st.end <= SATZ_PAUSE + GONG.omi + 0.15, `3 Studio: OMI ${said ? `ab ${(said.start - st.end).toFixed(2)} s nach dem Studio, ${said.done ? 'ganz' : 'abgebrochen'}` : 'nie'} (Studio: ${studioText && studioText.slice(0, 30)})`);
+    // schon, während das Studio spricht: Code-Audit 11 R32-Antwort-s. Stand schon eine andere Ansage an, etwa „Nächste
+    // Ausfahrt“, kommt die zuerst und ihr Satz gleich nach ihr: Rüttel-Probe, 23.12.2026, Verschiebungen 11, 36 und 58)
+    const davor = engine.log.findLast((e) => e.start < said?.start);
+    ok(omiAt && said && said.done && said.start >= davor.end + SATZ_PAUSE + GONG.omi - 0.05 && said.start - davor.end <= SATZ_PAUSE + GONG.omi + 0.15, `3 Studio: OMI ${said ? `ab ${(said.start - davor.end).toFixed(2)} s nach „${davor.text.slice(0, 30)}“, ${said.done ? 'ganz' : 'abgebrochen'}` : 'nie'} (Studio: ${studioText && studioText.slice(0, 30)})`);
+    ok(!seen.some((s) => s.dt > endDt + 0.05 && s.dt < omiAt?.dt && /^sprachstudio/.test(s.voice)), `3 Studio: Das Studio spricht weiter, bevor OMI dran ist (Studio: ${studioText && studioText.slice(0, 30)})`);
     speech.stopAll();
   }
   Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });

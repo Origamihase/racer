@@ -25,10 +25,10 @@ import { fileURLToPath } from 'node:url';
 // Lauf 51004238726 (22.12.2026, 181 Prüfstände in 1788 s): neu geordnet, elf standen zu weit hinten (vorbau 162 s, journey 298 s).
 // Lauf 51133897131 (22.12.2026): ortsbau (169 s) und geld (70 s) nach vorn.
 const ZUERST = [
-  'zielwahl', 'startorte', 'journey', 'verkehrski', 'ortsbau', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'memeslive', 'zwischenstopp',
+  'zielwahl', 'startorte', 'gehende', 'journey', 'verkehrski', 'ortsbau', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'memeslive', 'zwischenstopp',
   'map', 'vorbau', 'ansagen', 'gluecksrad', 'auftakt', 'dauerlauf', 'kronen', 'baustellenschilder', 'geld', 'stopp', 'xxl', 'citykit',
   'nahansicht', 'brunnen', 'streamgags', 'brunnenhalt', 'raten', 'sprache', 'prost', 'brunnensicht', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
-  'gehende', 'leine', 'heyomi', 'spielspass', 'flusskarte', 'lava', 'testlauf5', 'rubriken', 'taktgeber', 'wiper', 'bausteine', 'tafelplatz',
+  'leine', 'heyomi', 'spielspass', 'flusskarte', 'lava', 'testlauf5', 'rubriken', 'taktgeber', 'wiper', 'bausteine', 'tafelplatz',
   'abspannzahlen', 'durchsicht', 'schilder', 'ortsbilder', 'koplanar', 'ortschat', 'fassaden', 'wertung', 'course', 'testlauf3', 'fangboden', 'hymne',
   'trip', 'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
 ];
@@ -117,5 +117,6 @@ const durch = ergebnisse.filter((r) => !r.ok);
 console.log(`\n${ergebnisse.length - durch.length}/${ergebnisse.length} grün in ${sek(Date.now() - t0)}`);
 if (durch.length) {
   console.log(`Durchgefallen: ${durch.map((r) => r.name).join(', ')}`);
-  process.exit(1);
+  // (nicht process.exit: Das verwirft, was noch nicht im Rohr ist. Schrieb der letzte Prüfstand sehr viel, fehlte hier sein Name)
+  process.exitCode = 1;
 }
