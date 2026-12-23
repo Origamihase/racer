@@ -771,7 +771,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Gefragt ist jede Zeile aus jedem Vorrat, die ihn so nennt oder ihn antreibt – und die Vorräte „Schneller!“ und „flott“
   // im Ganzen
   {
-    const treibt = /^schneller[,!]|^dieses tempo\?|bisschen beschleunigen/i;
+    const treibt = /^schneller[,!]|^dieses tempo\?|bisschen beschleunigen|auto neu, weil es zu langsam/i;
     const { game: g } = (() => {
       const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
       // (gelobt wird erst nach den ersten zweieinhalb Minuten, Stichwort start)
