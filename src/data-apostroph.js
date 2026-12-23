@@ -27,6 +27,8 @@ export const APOSTROPH = {
     { t: '„Oh, finden wir wieder irgendwelche schönen Schreibfehler?“ 🔎', q: 'AMnB8bdbpdM?t=5160' },
     // Coburg: „Also, wenn ihr darauf steht, dann sagt gerne Bescheid“, dann achtet er „wirklich akribisch“ auf jeden Laden
     { t: 'Ab jetzt achtet Adam „wirklich akribisch“ auf jeden Laden 🔎', q: '9W-j7EIyuj4?t=10345' },
+    // Saarbrücken: Der Chat fragt nach den Deppenapostrophen des Tages, bisher gab es keins
+    { t: '„Wenn ihr darauf steht, dann suche ich noch ein paar.“ 🔎', q: 'UOBSMzpMcIM?t=11989' },
   ],
   /** Dazu der Hinweis am oberen Rand. */
   tipp: '🔎 Deppenapostroph entdeckt? Dann hupen ({taste})!',
@@ -150,6 +152,8 @@ export const SCHILDER = {
     dazu: [
       // Bremen: Dort stehe „Steh“ nämlich für Kekse, und Touristen bestellten Tee und kriegten Kaffee
       { z: ['Kein versehentliches Leerzeichen, das ist bewusst gesetzt 😎', '„Steh“ ist nämlich Bremerisch für Kekse 🍪', 'Verstehen Touristen auch häufig falsch 😂'], q: 'ooln78a8Hw0?t=1369' },
+      // Saarbrücken, über den Namen einer Dönerbude, der dort so gehört: „Ach so, okay, dann habe ich nichts gesagt.“
+      { z: ['„Trotzdem fehlt da ein Bindestrich.“ 🤓', '„So oder so ist das erwähnenswert.“ 😂'], q: 'UOBSMzpMcIM?t=9964' },
     ],
   },
   // Und einmal alles richtig: ein Handyladen ohne

@@ -1353,7 +1353,7 @@ Stream: 2024-07-15 | Unterwegs auf Tornadojagd |
 Kurzinhalt: USA: Adam fragt, ob er rechts halten darf, um VIP zu vergeben; der Tesla meldet eine Panne, Adam muss manuell eingreifen.
 - [Mechanik] 00:00 – Adam vergibt VIP-Status am Handy während der Fahrt.
 - [Gag] 00:20 – „Tesla hat mich schon bei anderen Vergehen nicht gewarnt.“
-- [Fakt] 00:31 – „Oh nein, der Tesla schreibt, er hat eine Panne.“ (Mietwagen USA, Juli 2024)
+- [Fakt] 00:31 – „Oh nein, der Tesla schreibt, der hat eine Panne.“ (Mietwagen USA, Juli 2024)
 - [Idee] Tesla-Pannenmeldung als Event.
 
 ## Adam in Gefahr (Blitz während Adam Ast wegräumt") (twc-DoubtfulGloriousNikudonNerfBlueBlaster-ypiR9-pCgYwE_AH4, 2024-07-16, clip, flo350)

@@ -189,7 +189,7 @@ Kurzinhalt: Donnerstags-Stadtstream in Buxtehude (per Zuschauer-Gebot gewählt).
 - [Mechanik] 3:21:22 – Dr. Heinrich Faust sendet 20 €: „Gönnt euch mal ordentlich.“ (Getränke-Einladung per Spende.)
 - [Fakt] 3:22:38 – Adam: „Whisky-Cola habe ich immer in China getrunken. Jedes Mal, wenn ich das trinke, denke ich an Shanghai“ (Discos). Adam war in Shanghai.
 - [Mechanik] 3:23:29 – Gekauftes Spielzeug wird nicht verschenkt, sondern in ca. zwei Wochen bei eBay über den Account „SkylineTV“ verkauft – erst nach Kiel, wo er mit den Holz-Verkehrsschildern „Eskalation betreiben und Besoffene davon abhalten“ will, die Straße zu überqueren.
-- [Gag] 3:24:09 – „Buxtehude ist halt eher so Fletballstadt.“
+- [Gag] 3:24:09 – Mit dem Halt-Schild auf der Straße hätte Kiel mehr hergegeben, Buxtehude dagegen: „Das ist halt eher so Fletballstadt, ne?“
 - [Gag] 3:24:15 – Floor-is-Lava-Runde am Tisch: „der Stuhl und der Boden beides Lava“, Countdown von 8. Später: „Alle deine Kleider sind Lava“ (3:26:02) – nicht gemacht.
 - [Gag] 3:24:59 – Vivis Freund-Verwirrung als Running Gag: „Der Chat flippt jedes Mal aus, wenn ich einen Freund habe.“ „Hat man einen Freund, hat man keinen Freund?“ Adam: „Du trittst jedes Mal sowas los.“
 - [Fakt] 3:25:30 – Adam zu Trennungen: „Ich hatte noch nie Gefühle für dich“ sei so unglaubwürdig, „dass man sich denken kann, okay, Vollidiot.“

@@ -187,6 +187,9 @@ export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [], jet
     },
     /** Nach dem ersten Durchgang: Zählt der Prüfstand Fehler, die in keinem Abschnitt dazukamen, meldet es auch die. */
     ausserhalb() {
+      // (läuft nur ein Abschnitt, fehlt dem, was danach kommt, was die übrigen gebaut und gezählt hätten: Am 23.12.2026 war
+      // das bei 43 von 221 einzeln gelaufenen Abschnitten rot, und keiner dieser Prüfstände war es ganz)
+      if (nur) return;
       const jetzt = stand().map(zahl);
       if (jetzt.some((n, i) => n > (gezaehlt[i] ?? 0))) melde({ k: k0, von: 0, bis: 0, was: 'außerhalb der Abschnitte' });
     },

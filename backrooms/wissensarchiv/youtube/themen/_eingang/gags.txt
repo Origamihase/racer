@@ -293,19 +293,19 @@ ooln78a8Hw0|2017-01-24|1:04:12|Gag|„Was braucht man für eine erfolgreiche Cro
 04er2kAqm-0|2017-01-26|1:33|Gag|Adam: „jetzt weiß ich endlich, was man machen muss, wenn man sich vertan hat: einfach weglaufen … da bin ich die letzten 45 Jahre nicht drauf gekommen“.
 UOBSMzpMcIM|2017-01-31|0:00|Gag|Begrüßung: „hey willkommen beim Livestream pünktlich um 18:01 Uhr hier ist Skyline TV, die Live-Tour aus Saarbrücken“
 UOBSMzpMcIM|2017-01-31|3:02|Gag|Running Gag aus den Vortagen: Frage, ob die Stadt einen Ringtennisverein hat (wieder 2:19:03).
-UOBSMzpMcIM|2017-01-31|4:26|Gag|Nähe zur französischen Grenze: angeblich die Hälfte der Passanten Franzosen; Idee, Adam soll Franzose spielen, „darf nur nicht grinsen“.
+UOBSMzpMcIM|2017-01-31|4:26|Gag|Nähe zur französischen Grenze: angeblich die Hälfte der Passanten Franzosen; Adams Idee: Guide Smash soll so tun, als könne er nur Französisch, und Adam fragt Leute, ob sie übersetzen: „du darfst dann auch nicht grinsen“.
 UOBSMzpMcIM|2017-01-31|6:27|Gag|Hotline-Gag: Zuschauer können anrufen, „zwischen Tür und Angel“ werden auch ernste Probleme vermittelt, „durchstellen zum Psychologen“.
 UOBSMzpMcIM|2017-01-31|6:50|Gag|„Thema der Sendung: Brücken“ – „Kennt ihr Brücken? Ist es eine sinnvolle Investition? Habt ihr schon mal unter einer Brücke geschlafen?“ (wieder 40:23, 1:02:40).
 UOBSMzpMcIM|2017-01-31|14:01|Gag|Smash soll Passanten mit saarländischem Dialekt „eins zu eins auf Hochdeutsch“ übersetzen, ist aber selbst „nicht der perfekte Hochdeutsch-Redner“.
 UOBSMzpMcIM|2017-01-31|15:20|Gag|Smash: „das Saarland ist so das Hobbingen von Deutschland“, gechillt, ländlich.
-UOBSMzpMcIM|2017-01-31|16:50|Gag|Chatter knuffchat: das Internet „kommt ja schon fast an [Kirchen] ran“ (Bezug zu einer früheren Stadt mit schlechtem Netz).
+UOBSMzpMcIM|2017-01-31|16:50|Gag|Chatter knuffchat: „Das Internet kommt ja schon fast an Emskirchen dran“ (Bezug zu einem früheren Stream mit schlechtem Netz). [kein Gag]
 UOBSMzpMcIM|2017-01-31|17:53|Gag|Chat zu den Rucklern: „alle 30 bis 40 Sekunden eine Sekunde Lag, ihr verwöhntes Pack“ / „schlimm, nur 59 FPS“.
 UOBSMzpMcIM|2017-01-31|18:07|Gag|Chat lässt Adam eine Passantin fragen, warum hier Stroh rumliegt; das war eine Chat-Verarsche mit Anspielung auf ein Video (Adam: „wurde ich da verarscht im Chat?“).
 UOBSMzpMcIM|2017-01-31|19:18|Gag|Chat: „Frankfurt ist scheiße“ (Anspielung auf den schwierigen Frankfurt-Stream).
 UOBSMzpMcIM|2017-01-31|20:17|Gag|Smash am Fußgängerüberweg: „man darf nur bei Rot über die Straße“.
 UOBSMzpMcIM|2017-01-31|21:09|Gag|„Premium-Laden“ = 1-Euro-Laden. Ein Passant kauft dort Gummibärchen; Adam gibt ihm Kräuterbonbons aus der 1. Klasse der Bahn und überredet ihn, für eine „Meinungsumfrage“ zu sagen, sie schmecken „scheiße, Würgereiz“, um zu testen, wie „manipulierbar“ die Saarbrücker sind.
 UOBSMzpMcIM|2017-01-31|27:43|Gag|„wir sind gerade im Plus – finanziell natürlich nicht, ich meine nur die Temperaturen“.
-UOBSMzpMcIM|2017-01-31|29:34|Gag|Running Gag: Der Guide soll sonst immer etwas sagen, „was der Drachenlord ab und zu sagt“; diesmal „Saarländer-Edition“: Smash soll den Begriff „Kirch“ erklären (Brotkruste / Knäppchen).
+UOBSMzpMcIM|2017-01-31|29:34|Gag|Running Gag: Der Guide soll sonst immer etwas sagen, „was der Drachenlord ab und zu sagt“; diesmal die „Saarländer-Edition“: Smash soll „Kirschtja“ erklären, die Brotkruste, auch „Knieschen“ genannt. [kein Gag]
 UOBSMzpMcIM|2017-01-31|32:26|Gag|Chat (kuriso) fragt, was der weibliche Gast von blauen Haaren hält; sie hatte schon viele Farben; Idee: der Chat stimmt über ihre nächste Haarfarbe ab.
 UOBSMzpMcIM|2017-01-31|33:37|Gag|Chat meldet eine kaputte Laterne, die vor Ort keiner bemerkt hat.
 UOBSMzpMcIM|2017-01-31|38:15|Gag|Moderatoren-Tausch: „ich halte das Mikrofon, ich bin der Moderator“ / „jetzt bist du der Moderator“.
@@ -321,9 +321,9 @@ UOBSMzpMcIM|2017-01-31|1:03:29|Gag|Das Sexbuch so in die Tasche stecken, „dass
 UOBSMzpMcIM|2017-01-31|1:05:55|Gag|Chat: Adam soll mal wieder ein paar Zeilen aus „Bambule“ bringen; „wann macht MC Adam eine EP?“ (MC Adam = Adams Rapper-Alter-Ego).
 UOBSMzpMcIM|2017-01-31|1:08:22|Gag|Neues Gebot 5,01 € für Bielefeld: „ich freue mich auf die Leute, wenn wir sagen: Bielefeld gibt's gar nicht“.
 UOBSMzpMcIM|2017-01-31|1:12:04|Gag|Umfrage an der Bushaltestelle: „Finden Sie den saarländischen Dialekt so schön, dass er bundesweit eingeführt werden sollte?“ – die Passantin findet Bayerisch am schönsten.
-UOBSMzpMcIM|2017-01-31|1:16:30|Gag|Ein Stromkasten sieht aus wie ein Mülleimer: „Ein Fall für Mülleimer TV“; Chat: „Mülleimer TV wäre das beste Format, 200 Folgen“, Pilotfolge vor Ort.
+UOBSMzpMcIM|2017-01-31|1:16:30|Gag|Der Kasten mit Modell und Tafel am Denkmal „Der unterbrochene Wald“ wird für einen Mülleimer gehalten: „Ein Fall für Mülleimer TV“; Chat: „Mülleimer TV wäre das beste Format, 200 Folgen“. [kein Gag]
 UOBSMzpMcIM|2017-01-31|1:17:03|Gag|Es gibt zwei „Rigatoni-Männer“ nebeneinander, Einheimische schwören je auf einen. Idee: „erst zum falschen gehen, dann weglaufen“ wie „die beste Stelle im Livestream in Dortmund“ (Klingel-Wegrennen).
-UOBSMzpMcIM|2017-01-31|1:18:47|Gag|Chat-Witz: Die Noppen am Denkmal ergeben in Blindenschrift „Skyline TV“.
+UOBSMzpMcIM|2017-01-31|1:18:47|Gag|Witz am Holocaust-Denkmal: Die Noppen ergäben in Blindenschrift „Skyline TV“. [kein Gag]
 UOBSMzpMcIM|2017-01-31|1:22:21|Gag|Adam bewertet die Zeichensetzung eines Ladenschilds: „kein Plural-Apostroph, die Leertaste war auch kaputt, ich gebe eine Zwei … Zwei minus“.
 UOBSMzpMcIM|2017-01-31|1:24:17|Gag|Fitnessstudio direkt über einem McDonald's in Saarbrücken-Ost: „die Kilos, die man sich abtrainiert hat, unten drunter gleich wieder reinschieben“; 1:26:35: All-you-can-eat-Buffets unten, oben der „Abstrampeltempel“.
 UOBSMzpMcIM|2017-01-31|1:25:02|Gag|Anrufer mit zwei Stunden Stream-Verzögerung: „bei ihm ist es dann erst 17:27“.
@@ -331,11 +331,11 @@ UOBSMzpMcIM|2017-01-31|1:29:23|Gag|Chatter Tobi: „ich muss eigentlich kacken, 
 UOBSMzpMcIM|2017-01-31|1:34:10|Gag|Adam erklärt einem Passanten den Stream: „eigentlich setz ich mich zu Hause hin und les Kommentare vor, aber das WLAN war so gut, dass ich meinem Kameramann gesagt hab: nimm mal das Handy in die Hand“.
 UOBSMzpMcIM|2017-01-31|1:35:00|Gag|Kauf des Abends: ein lautes, buntes Schiebe-Spielzeug-Propellerflugzeug für 4,99 € („mein Propeller“, später „Hubschrauber“ oder „Helikopter“), wohl aus einem Disney-Kinderfilm (1:36:23). Es rattert ohrenbetäubend.
 UOBSMzpMcIM|2017-01-31|1:39:05|Gag|Adam führt es einem Passanten vor: „rat mal, was es gekostet hat – 100 €“, ja „fast“: 4,99 €. Bezug zum 8-€-Ballon in Frankfurt, einem „Pferd mit nur zwei Beinen“ (1:31:31, 1:37:21, 2:35:43).
-UOBSMzpMcIM|2017-01-31|1:40:44|Gag|Chat-Idee: „im Rathaus läuft gerade ein Vortrag, den mal crashen“, mit dem Propeller hineinrollen. „alles, was unter 100 Zuschauern ist, bleibt unter uns“.
+UOBSMzpMcIM|2017-01-31|1:40:44|Gag|Chat-Idee: „im Rathaus läuft gerade ein Vortrag, den mal crashen“, mit dem Propeller hineinrollen. „alles, was unter 100 Zuschauern ist, bleibt unter uns“. Der Vortrag handelte vom Unrecht der NS-Zeit. [kein Gag]
 UOBSMzpMcIM|2017-01-31|1:44:38|Gag|Chat-Witz: Der Oberbürgermeister sei das Pokémon Gengar.
 UOBSMzpMcIM|2017-01-31|1:53:30|Gag|Passanten wollen nicht ins Bild. Adam: „wir arbeiten ja auch für den größten amerikanischen Geheimdienst: Google“.
 UOBSMzpMcIM|2017-01-31|1:57:30|Gag|Chat: „Döner TV“; Adam würde es „freiwillig für nichts“ moderieren. „wie viele wissen, bin ich ja Veganer und esse nur Döner“.
-UOBSMzpMcIM|2017-01-31|1:58:29|Gag|Ein Passant würde den Propeller für 4,80 € nehmen, Adam schlägt fast ein. „das ist unprofessionell, dafür entschuldige ich mich im Namen aller Beteiligten, die nichts damit zu tun haben“.
+UOBSMzpMcIM|2017-01-31|1:58:29|Gag|Ein Passant hat für den Propeller „leider keine Verwendung“, da geht Adam von selbst auf 4,80 € herunter, obwohl er 4,99 € bezahlt hat. „Das ist unprofessionell, dafür entschuldige ich mich im Namen aller Beteiligten, die nichts damit zu tun haben“.
 UOBSMzpMcIM|2017-01-31|2:00:13|Gag|Marktschreier-Versteigerung an einer Wartegruppe: „5 €, 5 €, nur für 5 €!“
 UOBSMzpMcIM|2017-01-31|2:01:55|Gag|Rigatoni-Bude: Der Chat schreit „falscher Laden“, Smash isst bei der einen Bude, die Gruppe holt Pizza bei der anderen.
 UOBSMzpMcIM|2017-01-31|2:08:10|Gag|„so vier Stunden Stream, da ist man immer ganz dankbar, wenn es mal eine kurze Sitzgelegenheit gibt“.
@@ -364,6 +364,7 @@ UOBSMzpMcIM|2017-01-31|3:40:34|Gag|„heute ist Flohmarkt bei Skyline TV“; „
 UOBSMzpMcIM|2017-01-31|3:43:49|Gag|Verkaufsrede an zwei junge Frauen: „ich bin käuflich sozusagen“, „wunderschöne Augen, fast so schöne Augen wie ihr sie habt“, „ihr habt es in der Hand, ihr könnt die Welt bewegen“.
 UOBSMzpMcIM|2017-01-31|3:45:15|Gag|Uralter Fahrkartenautomat: „zum Umwählen Wabennummer eingeben“, Adam will das mehrfach von der „Regie“ eingeblendet haben; „vielleicht Informatik-Standort, aber kein Rechtschreib-Standort“.
 UOBSMzpMcIM|2017-01-31|3:46:15|Gag|Am Ende kauft Smash den Propeller für 5 € (per PayPal verrechnet). Chat: „Schiebung“, „gecheatet“; Bimbam will „ein Autogramm auf den Hubschrauber“.
+UOBSMzpMcIM|2017-01-31|3:47:27|Gag|Wortklauberei am Bahnsteig, Wangen oder Backen: „Ja, man sagt ja auch Backen zu den Wangen.“ – „Das ist geläufiger Ausdruck.“
 UOBSMzpMcIM|2017-01-31|3:50:08|Gag|Adam kauft nur ein Ticket für Tom: „ich fahr schwarz, ich will den Leuten noch mal was bieten“; Chat/Adam 3:51:15: „ihr fahrt gar nicht schwarz, das ist nur Satire“.
 UOBSMzpMcIM|2017-01-31|3:51:31|Gag|„jeder denkt sofort RTL“, „Skyline TV klingt auch wie ein eigener Fernsehsender“.
 UOBSMzpMcIM|2017-01-31|3:53:07|Gag|Adams Pseudo-Stadtgeschichte: Die Stadt hieß ursprünglich „Saarbrücke“ mit nur einer Brücke, „da das doof klang, hat man später noch ein paar Brücken dazugebaut, damit man sie in Saarbrücken umbenennen konnte“. Chat: „ich habe nur eine einzige Brücke gesehen, ich will mein Geld zurück“.
@@ -379,7 +380,7 @@ iPUmC-Zl2oE|2017-03-21 (Upload)|2:05|Gag|Clip: „hallo, ich möchte diese blaue
 iPUmC-Zl2oE|2017-03-21 (Upload)|2:13|Gag|„Live Straftaten“: Schwarzfahr-Clip, „das ist nur Satire“.
 iPUmC-Zl2oE|2017-03-21 (Upload)|2:30|Gag|„Live Ärger machen“: Leute wollen offenbar gleich ins Kino, Adam fragt: „Was guckt ihr?“ und verrät: „Der stirbt am Ende.“ – „Au scheiße, ist nicht dein Ernst jetzt, Alter!“ – „Sorry, sorry, sorry.“ Im nächsten Clip bittet jemand die Jungs, „das hier zu unterlassen“.
 iPUmC-Zl2oE|2017-03-21 (Upload)|2:37|Gag|Propeller-Clip aus Saarbrücken: „rat mal, was es gekostet hat – 100 €“.
-iPUmC-Zl2oE|2017-03-21 (Upload)|2:44|Gag|„im Rathaus geht im Moment ein Vortrag, den mal crashen“.
+iPUmC-Zl2oE|2017-03-21 (Upload)|2:44|Gag|„im Rathaus geht im Moment ein Vortrag, den mal crashen“ (ein Vortrag zur NS-Zeit). [kein Gag]
 iPUmC-Zl2oE|2017-03-21 (Upload)|2:53|Gag|Comic-Sans-Clip: „was ist denn hier mit der Schrift? Comic Sans – und seitdem kann er mich mal kreuzweise“.
 iPUmC-Zl2oE|2017-03-21 (Upload)|3:01|Gag|Clip: „große Portion“ – „oh, falsche Bude, die sagen falsche Bude … Bude-Entschuldigung“ (Rigatoni-Buden Saarbrücken).
 iPUmC-Zl2oE|2017-03-21 (Upload)|3:17|Gag|„Live Menschen kennenlernen“, Passanten-Clips (Lob für günstiges, leckeres Essen mit gutem Service).
@@ -1287,7 +1288,7 @@ gApC7YX2PwI|2017-08-03|15:06|Gag|Sprachstudio: „Niemand hat im Laufe des Spiel
 gApC7YX2PwI|2017-08-03|15:29|Gag|Sprachstudio: Adam kauft beim netten Betreiber mit Spendengeld Capri-Sonne, „der Chat möchte, dass Adam die Capri-Sonnen nun wieder verschenkt – welch eine Logik“.
 gApC7YX2PwI|2017-08-03|16:50|Gag|„Vier Capri-Sonne, Werbung für Capri-Sonne.“
 gApC7YX2PwI|2017-08-03|18:31|Gag|Sprachstudio: „Das vor 22 Uhr gezündete und für Kinder frei zugängliche Feuerwerk erregt allerdings auch das Gemüt einer auf der anderen Flussseite wohnenden Frau.“ [kein Gag] (Privatperson)
-gApC7YX2PwI|2017-08-03|20:48|Gag|Outro: „Und die Frau schimpft noch heute“; „Abonniere den Kanal, wenn dich ebenfalls Feuerwerk der Klasse 1 vor 22 Uhr nicht nervös macht“.
+gApC7YX2PwI|2017-08-03|20:48|Gag|Outro: „Und die Frau schimpft noch heute“; „Abonniere den Kanal, wenn dich ebenfalls Feuerwerk der Klasse 1 vor 22 Uhr nervös macht oder du jeden Donnerstag live dabei sein möchtest“.
 1Nlgg8Q7lFk|2017-08-10|0:21|Gag|„Die Leute schicken mich jedes Mal woanders hin … diesmal in eine Gemeinde, ich glaube, man kann da wirklich Dorf zu sagen. Die haben kein gelbes Ortsschild, das Schild ist grün.“ (Gelbensande ohne gelbes Ortsschild)
 1Nlgg8Q7lFk|2017-08-10|9:10|Gag|„Ich frage für einen Freund“: Kann man Schläger nach Geschäftsschluss irgendwo hinlegen und Pfand zahlen?
 1Nlgg8Q7lFk|2017-08-10|11:02|Gag|Dramatischer Monolog: „Ich verstehe das nicht … er hat Geld in dieses Projekt investiert … und jetzt stehe ich hier und warte auf ihn. Meister Proper!“

@@ -229,9 +229,10 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
    sonst bricht schon OMIs Gruß dreizeilig um und reicht in die freie Sicht (Code-Audit 11, W3; R6-L2: in 481 × 854 mit
    Tastatur fünf Zeilen hoch) */
 @media (max-width: 480px), (max-width: 900px) and (orientation: portrait) { .bottom-strip { max-width: min(820px, calc(100vw - 2 * 28px)); } }
-/* Im schmalen Querformat ohne Facecam kann ein langer Untertitel nach links ausweichen. Sonst ragt
-   die fünfte Zeile bei 562 × 561 um 14 px in die freie Sicht. Rechts bleibt Platz für das Blitzerfoto. */
+/* Im schmalen Querformat ohne Facecam kann der Untertitel nach links ausweichen. Sonst ragt die fünfte
+   Zeile bei 562 × 561 in die freie Sicht. Neben dem Rahmen-Hinweis braucht schon die erste Zeile Platz. */
 @media (min-height: 561px) and (orientation: landscape) and (pointer: fine) {
+  .hud-narrow:has(.rahmen) .bottom-strip:not(.tv),
   .hud-narrow .bottom-strip:not(.tv):has(> .sub-bar.enger) { left: 28px; right: 208px; max-width: calc(100vw - 236px); }
 }
 @media (min-width: 1240px) and (min-height: 561px) {
@@ -486,6 +487,8 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .gluecksrad.seite .gr-wer { white-space: normal; max-height: 28px; overflow-wrap: anywhere; }
 .gluecksrad.seite .gr-ort { white-space: normal; line-height: 1.2; height: 41px; display: flex; align-items: center; }
 .gluecksrad.lang .gr-wer { display: none; }
+/* Im Chat-Feld bei 562 × 561 braucht „Krausnick (Tropical Islands)“ die ganze Breite. */
+.gluecksrad.lang .gr-schild { padding-inline: 5px; }
 .gluecksrad.lang .gr-ort { white-space: normal; overflow-wrap: anywhere; line-height: 1.05; }
 .gluecksrad.steht .gr-schild { border-color: rgba(255, 215, 106, 0.85); }
 .gluecksrad.steht .gr-ort { color: var(--gold); }
@@ -589,6 +592,18 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .rahmen.corner-only .strip-top, .rahmen.corner-only .strip-left, .rahmen.corner-only .strip-right { display: none; }
 .rahmen.corner-only .strip-bottom { left: auto; width: 17vmin; height: 16vmin; font-size: 13vmin; right: 4vmin; bottom: 22vh; background: none; }
 .rahmen-kuerbis .strip-bottom span:not(:first-child) { display: none; }
+/* Fast quadratische Laptop-Fenster: Die freie Sicht reicht seitlich bis zum Rahmen. Unten bleiben
+   Käufer und Kürbis im Rand. Das Foto steht auf dem Chat-Feld, in der Drohne unter Tacho und Karte. */
+@media (min-height: 561px) and (orientation: landscape) and (pointer: fine) {
+  .hud-narrow .photo { top: 14px; right: 14px; bottom: auto; width: 144px; padding: 6px 6px 8px; z-index: 6; }
+  body.drone .hud-narrow .photo { top: var(--dh-chat-top); }
+  .hud-narrow:has(> .photo:not(.hidden)) > .chat { visibility: hidden; }
+  .hud-narrow .photo-cap { white-space: normal; }
+  .hud-narrow .photo-sub { display: none; }
+  .hud-narrow .rahmen-caption { bottom: 10px; right: 14px; max-width: 184px; }
+  .hud-narrow .rahmen.corner-only .strip-bottom { width: 40px; height: 40px; font-size: 32px; right: 14px; bottom: 12px; }
+  .hud-narrow .rahmen.corner-only .rahmen-caption { right: 58px; max-width: 144px; }
+}
 /* schmale Fenster (W ≤ 480) und hochkant bis 900 px auch mit Tastatur: 17vmin groß, 22 % der Höhe über dem Rand lag
    der Kürbis in der freien Sicht. Dort steht er wie auf Touch hochkant klein im Rand unten rechts (ohne Knöpfe:
    --touch-top 8 px), Untertitel und Rahmen-Hinweis links daneben (Code-Audit 11 R5-K2, R6-L2; die Touch-Regeln darunter
@@ -1299,12 +1314,16 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 }
 /* Fünf lange Jobs schoben die Navi-Ansage in die freie Sicht (683 × 625) oder lagen auf der Starthilfe
    (761 × 561). In niedrigen Querformaten die Zeilenabstände begrenzen. Brauchen die Wertung oder eine
-   laufende Wette den Platz, bleiben die Jobs wie im Hochformat im Pausenmenü abrufbar. */
-@media (min-height: 561px) and (max-height: 700px) and (orientation: landscape) {
+   laufende Wette den Platz, bleiben die Jobs im Pausenmenü abrufbar. Ab 1280 px Breite passen sie
+   auch mit Wette und Tipp ins Bild, ab 640 px Höhe dort sogar mit normalen Abständen. */
+@media (min-height: 561px) and (max-height: 700px) and (max-width: 1279px) and (orientation: landscape),
+       (min-width: 1280px) and (min-height: 561px) and (max-height: 639px) {
   .hud-info { padding-block: 6px; line-height: 1.15; }
   .stat-rows { gap: 1px; }
   .jobs-mini { margin-top: 5px; padding-top: 4px; gap: 1px; }
   .jobs-mini .job { row-gap: 1px; }
+}
+@media (min-height: 561px) and (max-height: 700px) and (max-width: 1279px) and (orientation: landscape) {
   .hud-narrow:has(.bottom-strip.tv) .jobs-mini,
   .hud:is(.hud-narrow, :has(.bottom-strip.tv, > .hint-card:not(.hidden))) .jobs-mini:has(+ .wette-mini.on) { display: none; }
 }
