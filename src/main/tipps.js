@@ -61,11 +61,13 @@ export function tipsTick(dt, ctl, camera) {
   if (camera) firstTips.did('camera');
   if (ctl.megafon) firstTips.did('megafon');
   if (ctl.aktion || ctl.ladestopp || ctl.brunnen || ctl.kaugummi) firstTips.did('aktion');
-  if (firstTips.cur && input.take('confirm')) tipsOff();
+  const photo = m.ui.photoT > 0 && m.ui.hintPlatzOben();
+  if (!photo && !firstTips.covered && firstTips.cur && input.take('confirm')) tipsOff();
   const ins = m.turnIns;
   const see = firstTips.seen.has('brunnen') && firstTips.seen.has('laden') ? tipSeen : tipSights();
   const ev = firstTips.update(dt, {
     free,
+    photo,
     t: tipT,
     // die Ansage nennt ab dem 1000-m-Schild eine Ausfahrt, die noch nicht zu nah ist
     exit: !!ins && ins.turn === 'exit' && !ins.calm && ins.dist > 250,
