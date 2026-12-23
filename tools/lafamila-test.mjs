@@ -3,7 +3,8 @@
 // - Vorrat: Jede Zeile hat ihren Beleg im Wissensarchiv, ist nach dem Füllen fertig und passt in den Chat. Der echte Name
 //   der Kette steht in keinem Text des Spiels.
 // - Ort: Der Hausmeister steht nur in Gifhorn, am Bordstein kurz hinter der Mitte des Brunnenplatzes, frei von allem, was
-//   dort sonst steht. Fürs Selfie tritt er vor und steht danach wieder da wie vorher. Der Verkehr würfelt davon unberührt.
+//   dort sonst steht. Fürs Selfie tritt er vor, ist mit der winkenden Hand ganz im Bild und steht danach wieder da wie
+//   vorher. Der Verkehr würfelt davon unberührt.
 // - Ablauf bei jedem Tempo: Er ruft genau einmal je Durchfahrt, wenn der Wagen bei ihm ist, danach sind die Frequenzen weg,
 //   und erst wenn sie wieder da sind, reden OMI und Chat darüber, er winkt, und das Selfie erscheint. Der Lautsprecher ruft
 //   nur, wenn bis dahin noch Zeit ist. Redet gerade jemand, wartet er; kommt er nicht mehr dran, passiert nichts.
@@ -20,7 +21,7 @@
 // - Der Chat will nach Gifhorn, bis dort eine Folge im Album steht (game/navi.js vorliebe): In seiner Umgebung ist es so
 //   lange eines der häufigsten Gebote, aber nie die Mehrheit. Von weiter weg bietet es niemand, und danach zählt es wie jeder Ort.
 import { readFileSync } from 'node:fs';
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { installDom } from './lib/fakedom.mjs';
 import { quellenFehler } from './lib/quellen.mjs';
 import { dateien, zeichenketten } from './lib/quelltexte.mjs';
@@ -175,7 +176,9 @@ const plan = townPlan(K, S0);
   F.hausmeister('wild');
   for (let i = 0; i < 60; i++) F.update(1 + i / 30, L.u - 20);
   const mann = F.group.children.find((c) => c.name.startsWith('Hausmeister'));
-  const stand = () => JSON.stringify([mann.position.toArray(), mann.rotation.y, F.haltung, ...mann.children.filter((c) => c.isInstancedMesh).map((c) => [...c.instanceMatrix.array])], (k, x) => (typeof x === 'number' ? Math.round(x * 1e4) / 1e4 + 0 : x));
+  // (er ist je Form ein Netz, zu sehen ist eins: kit/leben.js einzelnerRaten)
+  const koerper = () => mann.children.find((c) => c.visible && c.name.startsWith('Menschen'));
+  const stand = () => JSON.stringify([mann.position.toArray(), mann.rotation.y, F.haltung, koerper().name, ...koerper().geometry.attributes.position.array], (k, x) => (typeof x === 'number' ? Math.round(x * 1e4) / 1e4 + 0 : x));
   const vorher = stand();
   let foto = null;
   F.posiert([18, -8], [15, -7], () => (foto = { x: mann.position.x, u: -mann.position.z, ry: mann.rotation.y, haltung: F.haltung }));
@@ -183,6 +186,16 @@ const plan = townPlan(K, S0);
   // (sein Gesicht zeigt nach +z, gedreht um ry: zur Kamera heißt hier nach −x und zu größerem u)
   ok(foto && Math.sin(foto.ry) < -0.9, 'Selfie: Er schaut nicht in die Kamera');
   ok(stand() === vorher, 'nach dem Selfie steht er anders da als vorher');
+  // … und auf dem echten Selfie (main/selfie.js) ist er vom Gürtel bis zur winkenden Hand ganz im Bild, die Hand über dem Kopf
+  let rand = null;
+  mitSelfie(kamera, F, () => {
+    const P = koerper().geometry.attributes.position;
+    mann.updateWorldMatrix(true, false);
+    const bild = Array.from({ length: P.count }, (_, e) => new Vector3().fromBufferAttribute(P, e)).filter((q) => q.y > 1).map((q) => ({ hoch: q.y, ...q.applyMatrix4(mann.matrixWorld).project(kamera) }));
+    rand = { quer: Math.max(...bild.map((q) => Math.abs(q.x))), oben: Math.max(...bild.map((q) => q.y)), hoch: Math.max(...bild.map((q) => q.hoch)) };
+  });
+  ok(rand.quer < 0.97 && rand.oben < 0.97, `Selfie: Der Hausmeister reicht bis ${(rand.quer * 100).toFixed(0)} % zum Rand und ${(rand.oben * 100).toFixed(0)} % nach oben, seine Hand ist abgeschnitten`);
+  ok(rand.hoch > 1.75, `Selfie: Er winkt nicht (höchster Punkt ${rand.hoch.toFixed(2)} m)`);
   let geworfen = false;
   try {
     F.posiert([18, -8], [15, -7], () => {

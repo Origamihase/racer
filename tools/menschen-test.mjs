@@ -18,6 +18,9 @@
 //     hatten fern den Streifen am Bauch oder gar keinen, 23.12.2026);
 //  9. der Stoff (pluesch.js): Jede Ecke weiß, wie er liegt. Glattes (Augen, Brille, Telefon) hat keinen Flor, Stiche laufen nur
 //     neben einer Naht, und an jedem Saum gibt es welche.
+// 10. Schürzen: Was darunter getragen wird, schaut nirgends durch. Ihr Band läuft ohne Lücke um die Taille, die beiden vom Latz
+//     verschwinden einmal unter dem Kragen und blitzen darüber nicht wieder auf (23.12.2026: grüne Splitter auf Jacken).
+// Walte und den Hausmeister von La Famila zeichnet das Spiel für sich: einzelne-test.
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -26,11 +29,12 @@ const { W } = await import('../src/curve.js');
 const { masse, FORM } = await import('../src/world/kit/mensch.js');
 const { figurNetz, koerper, FACH, FRISUREN, GELENK } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
+const { HAUSMEISTER } = await import('../src/world/kit/people.js');
 const { teilung } = await import('../src/world/kit/citycore.js');
 const { NAHT, WEITE } = await import('../src/world/kit/pluesch.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
-const { flaechen, blick } = await import('./lib/ebenen.mjs');
+const { blick } = await import('./lib/ebenen.mjs');
 const { ARTEN, stelle, ecken, flaechenVon } = await import('./lib/figuren.mjs');
 
 let fails = 0;
@@ -314,7 +318,7 @@ const city = createCityKit(W);
 const kit = city.people;
 const TOEPFE = ['tint', 'fixed', 'gloss'];
 const ATTR = { tint: 'color,cwForm,normal,position', fixed: 'color,cwForm,normal,position', gloss: 'color,normal,position,uv' };
-const namen = [...kit.list('person'), ...kit.list('advent'), 'walte', 'hausmeister'];
+const namen = [...kit.list('person'), ...kit.list('advent'), 'walte'];
 ok(kit.list('person').length === 44 && kit.list('advent').length === 8, `${kit.list('person').length} Bausteine statt 44, ${kit.list('advent').length} für den Weihnachtsmarkt statt 8`);
 for (const nm of namen) {
   for (const fern of [false, true]) {
@@ -333,15 +337,6 @@ for (const nm of namen) {
     ok(y0 > -0.035 && y0 < 0.05, `${nm}: steht nicht auf dem Boden (tiefster Punkt ${y0.toFixed(3)} m)`);
     ok(y1 < g.info.h + 0.08 && y1 > g.info.h - 0.35, `${nm}: ${y1.toFixed(2)} m hoch, der Plan rechnet mit ${g.info.h.toFixed(2)}`);
     ok(breit < g.info.w / 2 + 0.3, `${nm}: reicht ${breit.toFixed(2)} m zur Seite, der Plan rechnet mit ${(g.info.w / 2).toFixed(2)}`);
-  }
-}
-for (const nm of ['walte', 'hausmeister']) {
-  const tris = flaechen(kit.geo(nm));
-  for (let k = 0; k < 8; k++) {
-    const a = (Math.PI * (k * 45 + 3)) / 180;
-    // (dem Hausmeister setzt die Welt die Arme an, world/xxl/lafamila.js: dort ist er allein offen)
-    const v = blick(tris, [Math.sin(a) * 1.9, 1.5, Math.cos(a) * 1.9], [0, 1.5, 0], 22, 200);
-    ok(v.kern / v.flaeche < 0.01, `${nm}: Kopf aus ${k * 45}° zu ${((100 * v.kern) / v.flaeche).toFixed(1)} % durchsichtig bei ${v.wokern}`);
   }
 }
 
@@ -474,6 +469,100 @@ for (const name of ['Hanau', 'Fulda']) {
     }
   }
   console.log(`${kanten} Kanten an Nähten`);
+}
+
+// --- 10. Schürzen -----------------------------------------------------------------------------------------------------
+{
+  const RUMPF = new Set([GELENK.becken, GELENK.brust, GELENK.rock]);
+  const vek = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  /** Die erste der Flächen, die der Strahl ab o in Richtung d nach mehr als 0,3 mm und höchstens weit m trifft. */
+  const erste = (o, d, flaechen_, weit) => {
+    let wer = null;
+    for (const f of flaechen_) {
+      const k = mal(f.n, d);
+      if (Math.abs(k) < 1e-9) continue;
+      const t = mal(f.n, vek(f.p[0], o)) / k;
+      if (t < 0.0003 || t >= weit) continue;
+      const q = o.map((v, a) => v + d[a] * t);
+      if ([0, 1, 2].some((a) => mal(kreuz(vek(f.p[(a + 1) % 3], f.p[a]), vek(q, f.p[a])), f.n) < 0)) continue;
+      [wer, weit] = [f, t];
+    }
+    return wer;
+  };
+  const PROBE = [[0.33, 0.33], [0.06, 0.06], [0.88, 0.06], [0.06, 0.88], [0.47, 0.47], [0.06, 0.47], [0.47, 0.06]];
+  // je Schnitt einer: Statur, Bauch und was er trägt
+  const leute = new Map();
+  for (const [art, grade] of [['markt', [-3, 8, 17, 25]], ['adventwirt', [-3, 2, 8]]]) for (const grad of grade) for (let seed = 1; seed <= 60; seed++) {
+    const figur = stelle(art, seed % 2 ? 'steht' : 'winkt', { grad, seed });
+    const { look } = figur.w;
+    if (look.schuerze) leute.set([look.art, look.statur, look.bauch, look.oben, look.schal, seed % 2].join(), figur);
+  }
+  {
+    // … und der Hausmeister von La Famila
+    const figur = { w: { look: HAUSMEISTER, art: 'hausmeister' }, B: HA.neueGelenke() };
+    HA.gelenke(koerper(HAUSMEISTER), HA.stehen(HA.neueHaltung(), 1.3), figur.B);
+    leute.set('hausmeister', figur);
+  }
+  ok(leute.size > 40, `nur ${leute.size} verschiedene Leute mit Schürze`);
+  let punkte = 0;
+  for (const figur of leute.values()) {
+    const { look } = figur.w;
+    const K = koerper(look);
+    const wer = `${figur.w.art} (${kleidung(figur.w)})`;
+    for (const lod of [2, 0, 1]) {
+      const da = `${wer}, Form „${KOSTEN[lod][0]}“`;
+      const rumpf = flaechenVon(figur, lod).filter((f) => RUMPF.has(f.gelenk) && f.fach !== FACH.schal);
+      const [tuch, stoff] = [true, false].map((s) => rumpf.filter((f) => (f.fach === FACH.schuerze) === s));
+      // (die Brust hängt am Gelenk an der Taille, ihr Kasten B: drei Zeilen Drehung, dann der Ort)
+      const B = figur.B.subarray(GELENK.brust * 12);
+      const dreh = (v) => [0, 1, 2].map((a) => mal(B.subarray(a * 3, a * 3 + 3), v));
+      // (4 mm über dem Ring an der Taille und nicht genau von vorn, sonst liefe der Strahl auf einer Kante)
+      const taille = dreh([0, 0.004, 0]).map((v, k) => v + B[9 + k]);
+      const latz = B[10] + K.yBrust - K.yTaille;
+      // Steckt ein Punkt der Schürze unter Stoff, so trifft er ihn auf dem Weg nach vorn von hinten. (Die Bänder über dem Latz
+      // sollen unter den Kragen.)
+      let drunter = 0;
+      let wo = '';
+      for (const f of tuch) {
+        if (f.n[2] < 0.15 || f.p.some((q) => q[1] > latz + 0.004)) continue;
+        for (const [g, h] of PROBE) {
+          const o = f.p[0].map((v, a) => v + (f.p[1][a] - v) * g + (f.p[2][a] - v) * h);
+          punkte++;
+          const vorn = erste(o, f.n, stoff, 0.06);
+          if (vorn && mal(vorn.n, f.n) > 0) [drunter, wo] = [drunter + 1, o.map((v) => v.toFixed(2)).join(' / ')];
+        }
+      }
+      ok(!drunter, `${da}: An ${drunter} Punkten schaut Stoff durch die Schürze, zuletzt bei ${wo}`);
+      // rund um die Taille: vorn die Schürze, dahinter ihr Band (ab 34 m hat sie keins)
+      for (let a = lod === 1 ? -43 : 2; a < (lod === 1 ? 45 : 360); a += 5) {
+        const r = dreh([Math.sin((a * Math.PI) / 180), 0, Math.cos((a * Math.PI) / 180)]);
+        const f = erste(taille.map((v, k) => v + r[k] * 0.8), r.map((v) => -v), rumpf, 0.8);
+        ok(f?.fach === FACH.schuerze, `${da}: An der Taille ist bei ${a}° keine Schürze zu sehen`);
+      }
+      if (lod === 1) continue;
+      // die Bänder vom Latz hinauf: erst zu sehen, dann unter dem Kragen (oder bis zum Hals zu sehen), nie wieder darüber
+      const baender = tuch.filter((f) => f.p.some((q) => q[1] > latz + 0.004));
+      for (const seite of [-1, 1]) {
+        const band = baender.filter((f) => f.p.every((q) => q[0] * seite > 0));
+        const oben = Math.max(...band.flatMap((f) => f.p.map((q) => q[1])));
+        ok(oben > figur.B[GELENK.kopf * 12 + 10] - 0.05, `${da}: Ein Band endet ${((figur.B[GELENK.kopf * 12 + 10] - oben) * 100).toFixed(0)} cm unter dem Kragen`);
+        let bild = '';
+        for (let y = latz + 0.012; y < oben - 0.004; y += 0.004) {
+          // die Mitte des Bands in dieser Höhe
+          const xs = band.flatMap((f) => [0, 1, 2].flatMap((a) => {
+            const [p, q] = [f.p[a], f.p[(a + 1) % 3]];
+            return p[1] > y !== q[1] > y ? [p[0] + ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1])] : [];
+          }));
+          const f = xs.length ? erste([(Math.min(...xs) + Math.max(...xs)) / 2, y, 1], [0, 0, -1], rumpf, 1) : null;
+          bild += f?.fach === FACH.schuerze ? 'B' : '-';
+        }
+        ok(/^B{5,}-*$/.test(bild), `${da}: Das Band ${seite > 0 ? 'links' : 'rechts'} ist vom Latz zum Kragen so zu sehen: ${bild}`);
+      }
+    }
+  }
+  console.log(`Schürzen: ${leute.size} verschiedene Leute, ${punkte} Punkte`);
 }
 
 if (fails) {
