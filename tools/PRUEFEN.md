@@ -588,6 +588,9 @@ passt:
   und wurde übersehen. Woran ein Satz zu erkennen ist, steht im Spiel (`opts.ds`, `opts.scene`); `tools/lib/stimme.mjs`
   gibt es weiter. Und `spielspass` suchte James' Meldung am Wort „Wette“, das in „Wettschulden sind Ehrenschulden“ nicht
   vorkommt (330). Jetzt zählen Name und Betrag, für jede gewonnene Wette.
+- **Im Stream kommt es fast nie vor.** `ereignis` wollte sehen, dass „Überboten!“ nicht nach dem ersten Gebot einer Runde
+  im Chat steht, und wartete zwei halbe Stunden lang auf vier Zeilen dazu. Mit den Verschiebungen 2 und 3 kamen zwei und
+  null (Runde 67, 23.12.2026). Jetzt stellt der Abschnitt je dreißig Gebote ohne und mit Ziel, in drei Minuten Stream.
 - **Auch einen Fehler findet ein Prüfstand manchmal nur mit Glück.** Nach einer Szene drängte sich eine Sprachdurchsage vor,
   bevor das Sprachstudio die fünf Jobs weiterlas. `fivejobs` sah es nur, wenn gerade eine gekauft war und weder eine
   Stimmungsansage noch ein Lob anstand: mit 0 bis 5 nie, mit 6 und 7 schon (23.12.2026). Nach einem echten Fund gehört
