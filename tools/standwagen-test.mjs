@@ -472,6 +472,9 @@ if (teil(5)) {
     }
     // Netze: vier für alle Wagen, je Platz eins und die Hülle; die mittlere Form teilt ihre Ecken zwischen Bild und Spiegel
     ok(gruppe.children.length === 5 + STAND.plaetze, `${name}: ${gruppe.children.length} Netze`);
+    // Sie kommen vor Boden und Häusern ins Bild (three.js ordnet nach der Gruppe): Ihr Lack rechnet je Bildpunkt am meisten,
+    // und was sie verdecken, rechnet die Grafikkarte dann nicht
+    ok(gruppe.isGroup && gruppe.renderOrder < 0 && gruppe.children.every((m) => !m.material.transparent), `${name}: Die stehenden Wagen kommen nicht zuerst ins Bild (renderOrder ${gruppe.renderOrder})`);
     const [a, b] = ['Stehende Wagen', 'Stehende Wagen im Spiegel'].map((n) => gruppe.children.find((m) => m.name === n).geometry.attributes);
     ok(Object.keys(a).every((n) => a[n] === b[n]), `${name}: Bild und Spiegel haben die Ecken doppelt`);
     const felder = new Set(gruppe.children.filter((m) => m.name !== 'Stehender Wagen').flatMap((m) => [...Object.values(m.geometry.attributes), m.geometry.index]));
