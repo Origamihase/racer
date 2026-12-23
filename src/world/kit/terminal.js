@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { PAL, mix, makeKit, textPanel, fitFont, Bau, compose } from './citycore.js';
 import { riverWater } from './river.js';
+import { stehendesAuto } from './street.js';
 import { TERM } from './terminalplan.js';
 
 const S = TERM.ship;
@@ -863,10 +864,24 @@ function bogies(b, l, near) {
     for (const dz of [-1.0, 1.0]) for (const s of [-1, 1]) b.xf([s * RAIL.gauge, RAIL.top + r, zc + dz], [0, 0, Math.PI / 2], 1, () => F.cyl(0, -0.07, 0, r, r, 0.14, ZUG.rail, { seg: 8, bottom: true }));
   }
 }
-/** Spielzeugauto (Länge 4 m, längs z) mit der Mitte des Bodens auf (x, y, z). */
-function toyCar(b, x, y, z, col) {
-  b.F.rbox(x, y, z, 1.8, 0.8, 4.0, 0.4, col, { seg: 2 });
-  b.F.rbox(x, y + 0.8, z + 0.3, 1.6, 0.65, 2.2, 0.35, mix(col, 0xffffff, 0.2), { seg: 2 });
+// Die Autos auf dem Autozug: Typ, Länge, Breite (dieselben Wagen wie am Straßenrand, kit/street.js)
+const ZUG_AUTOS = [['kompakt', 3.9, 1.72], ['suv', 4.5, 1.85], ['klein', 3.2, 1.62]];
+/**
+ * Ein Auto auf dem Autozug, Front zur Lok (−z), der Boden in der Höhe y. Seinen Schatten wirft ein Kern aus zwei Kästen
+ * darin: 36 Wagen stehen auf dem Zug, unter Dach und Zwischendeck sieht man davon nur einen Rest. Ab 260 m genügen zwei
+ * Kästen in der Farbe des Wagens.
+ */
+function zugAuto(b, nr, y, z) {
+  const farbe = ZUG.cars[nr % ZUG.cars.length];
+  const [typ, l, w] = ZUG_AUTOS[nr % ZUG_AUTOS.length];
+  if (!b.lod) {
+    b.at(0, y, z, Math.PI, () => stehendesAuto(b, typ, l, w, { farbe, schatten: false }));
+    b.F.box(0, y + 0.3, z, w - 0.5, 0.35, l - 0.5, C.soot);
+    b.F.frust(0, y + 0.65, z + 0.2, w - 0.5, l * 0.6, w - 0.7, l * 0.35, 0.55, C.soot);
+    return;
+  }
+  b.F.box(0, y + 0.25, z, w, 0.7, l, farbe);
+  b.F.frust(0, y + 0.95, z + 0.2, w - 0.15, l * 0.62, w - 0.45, l * 0.42, 0.5, mix(farbe, PAL.glassDark, 0.6));
 }
 defs.autozug_wagen = {
   kind: 'terminal', far: true,
@@ -884,8 +899,8 @@ defs.autozug_wagen = {
     if (near) for (const s of [-1, 1]) F.box(s * 1.45, y0 + 1.6, 0, 0.08, 0.12, l, C.white);
     // Autos auf beiden Ebenen (je Wagen dieselben)
     for (let i = 0; i < 5; i++) {
-      toyCar(b, 0, y0 + 0.35, -10.4 + i * 5.2, ZUG.cars[(i * 3) % ZUG.cars.length]);
-      if (i < 4) toyCar(b, 0, y0 + 3.0, -7.8 + i * 5.2, ZUG.cars[(i * 5 + 2) % ZUG.cars.length]);
+      zugAuto(b, i, y0 + 0.35, -10.4 + i * 5.2);
+      if (i < 4) zugAuto(b, 5 + i, y0 + 3.0, -7.8 + i * 5.2);
     }
     return { w: 3.2, d: l, h: y0 + 5.6, centre: true };
   },

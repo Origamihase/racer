@@ -509,7 +509,61 @@ for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug'
   }
   for (const h of halves) city.release(h.group);
 }
-// d) Sichtbarkeit: Terminals nur auf dem Weg des Wagens, Orte auch auf anderen Wegen
+// e) Was dort steht und fährt: der Lkw in den Wartespuren und die Autos auf dem Autozug sind dieselben Fahrzeuge wie im
+// Verkehr (bis zum 23.12.2026 zwei Kästen mit Rädern und ein Quader mit Dach). Der Lkw ist rundum zu, und beide bleiben im
+// Budget. Von den Autos auf dem Zug wirft nur je ein Kern aus zwei Kästen einen Schatten: Er steckt ganz im Wagen.
+{
+  const { blick, flaechen } = await import('./lib/ebenen.mjs');
+  const dreieckeVon = (g) => Object.values(g).reduce((n, q) => n + (q?.attributes ? q.attributes.position.count / 3 : 0), 0);
+  const mitSchatten = (g) => ['tint', 'fixed', 'roof'].reduce((n, k) => n + (g[k] ? (g[k].userData.huelle ?? g[k].attributes.position.count) / 3 : 0), 0);
+  const BUDGET = { lkw_stehend: [city.rest, 3000, 1100, 2100], autozug_wagen: [city.terminal, 16500, 500, 800] };
+  for (const [name, [kit, nahMax, fernMax, schattenMax]] of Object.entries(BUDGET)) {
+    const [nah, fern] = [false, true].map((f) => kit.geo(name, f));
+    const [n, f, s] = [dreieckeVon(nah), dreieckeVon(fern), mitSchatten(nah)];
+    ok(n <= nahMax && f <= fernMax && s <= schattenMax, `${name}: ${n} Dreiecke nah, ${f} fern, ${s} mit Schatten (Budget ${nahMax}, ${fernMax}, ${schattenMax})`);
+    ok(n > 5 * f || name === 'lkw_stehend' && n > 2 * f, `${name}: nah ${n} Dreiecke gegen ${f} fern – die nahe Form ist die grobe`);
+  }
+  for (const f of [false, true]) {
+    const T = flaechen(city.rest.geo('lkw_stehend', f));
+    for (const grad of [20, 70, 110, 160, 200, 250, 290, 340]) {
+      const w = (grad * Math.PI) / 180;
+      const b = blick(T, [Math.sin(w) * 16, 2.4, Math.cos(w) * 16], [0, 1.8, 0], 70, 320);
+      // (fern fehlt der Sonnenblende über der Frontscheibe die Rückseite: ein Bildpunkt)
+      ok(b.kern <= (f ? 40 : 0), `lkw_stehend ${f ? 'fern' : 'nah'}: aus ${grad}° sieht man durch das Blech (${b.kern.toFixed(0)} Bildpunkte bei ${b.wokern})`);
+    }
+  }
+  const zug = city.terminal.geo('autozug_wagen', false).fixed;
+  const { position: P } = zug.attributes;
+  const netz = (von, bis) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P.array.slice(von * 3, bis * 3), 3));
+    return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  };
+  const autos = netz(zug.userData.huelle, P.count);
+  // die Ecken der Kerne: was in der Hülle zwischen den Pfosten steht (halbe Breite unter 80 cm), über dem unteren Deck
+  // (kit/terminal.js: Schienenkopf 0,47 + 0,85 + 0,35 m)
+  const DECK = 1.67;
+  const kerne = [];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < zug.userData.huelle; i += 3) {
+    const E = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(P, i + k));
+    if (E.every((e) => Math.abs(e.x) < 0.8 && e.y > DECK && e.y < DECK + 5)) kerne.push(...E);
+  }
+  ok(kerne.length === 9 * 24 * 3, `Autozug: ${kerne.length / 3} Dreiecke in den Kernen der Schatten (neun Autos zu je 24)`);
+  // von jeder Ecke nach außen, nach oben und längs zum nächsten Ende steht das Blech des Autos davor
+  const frei = [];
+  const strahl = new THREE.Raycaster();
+  for (const e of kerne) {
+    const mitte = (e.y < DECK + 2 ? [-10.4, -5.2, 0, 5.2, 10.4] : [-7.8, -2.6, 2.6, 7.8]).reduce((a, z) => (Math.abs(z - e.z) < Math.abs(a - e.z) ? z : a), 99);
+    for (const [x, y, z, weit] of [[Math.sign(e.x), 0, 0, 0.5], [0, 1, 0, 1], [0, 0, Math.sign(e.z - mitte), 1.2]]) {
+      strahl.set(e, v.set(x, y, z));
+      const h = strahl.intersectObject(autos)[0];
+      if (!h || h.distance > weit) frei.push(`${e.toArray().map((q) => q.toFixed(2)).join(' / ')} nach ${[x, y, z].join(' ')} ${h ? h.distance.toFixed(2) : 'nichts'}`);
+    }
+  }
+  ok(!frei.length, `Autozug: Der Kern eines Autos schaut heraus (${frei.length} Strahlen, etwa ${frei.slice(0, 3).join('; ')})`);
+}
+// f) Sichtbarkeit: Terminals nur auf dem Weg des Wagens, Orte auch auf anderen Wegen
 {
   const cur = { id: 'eigen' };
   const fremd = { id: 'fremd' };

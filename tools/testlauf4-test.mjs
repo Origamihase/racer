@@ -741,7 +741,7 @@ console.log('7. Geparkte Autos leuchten nicht:');
   // die Netze der geparkten Autos selbst: Rückleuchten und Scheinwerfer tragen die Farben von LAMP_OFF, nichts darin
   // ist so hell und rot wie ein Rücklicht im Betrieb (nah und fern, alle drei Typen der Straße)
   const street = readFileSync(new URL('../src/world/kit/street.js', import.meta.url), 'utf8');
-  ok(/parkNetze\(p, LAMP_OFF, grob\)/.test(street), 'street.js: geparkte Autos bauen nicht mit LAMP_OFF');
+  ok(/parkNetze\(p, LAMP_OFF, grob\b/.test(street), 'street.js: geparkte Autos bauen nicht mit LAMP_OFF');
   const farbe = (h) => new Color(h).toArray().map((v) => v.toFixed(4)).join();
   const an = new Color(PAL.red);
   let netze = 0;

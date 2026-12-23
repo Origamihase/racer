@@ -16,16 +16,13 @@
 // - der Lautsprecher am Vordach: Adam ließ im Markt „lustige Namen so Bart-Simpson-mäßig ausrufen“ (Podcast Henke’s
 //   Corner 72, youtu.be/ptA5QyqOMfQ, 2:07:28); die Namen dazu kommen als Durchsagen (data.js)
 // Der Pylon an der Straße und der Hausmeister davor stehen in world/xxl/lafamila.js.
-import { PAL, CITY, mix, lin, textPanel } from './citycore.js';
+import { PAL, CITY, mix, textPanel } from './citycore.js';
 import { STREET } from './layout.js';
-import { LAMP_OFF } from './street.js';
+import { stehendesAuto } from './street.js';
 import { landmark } from './wahrzeichen-liste.js';
-import { CAR_TYPES } from '../../models/vehicles.js';
-import { parkNetze } from '../../models/autobau.js';
 import { FARBEN, nameszug, parkplatzZeile } from '../../models/lafamila.js';
 import { css } from '../../models/piktogramme.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
-import { ohneWurf } from '../../util.js';
 import { sunUniforms } from '../../curve.js';
 
 /** Der Ort, in dem La Famila steht (Schlüssel der Karte). */
@@ -48,28 +45,6 @@ const M = {
 // hier stehen die Kiste und das Kinderauto an der Kante des Brunnenplatzes (m quer zur Mitte)
 const KISTE = -12.6;
 const KINDERAUTO = -5.6;
-
-const autos = new Map();
-/** Ein geparktes Auto wie an der Straße (street.js parkAuto), hier fest in der Farbe farbe; Front nach +z. */
-function auto(b, typ, L, B, farbe) {
-  const p = CAR_TYPES[typ];
-  const grob = b.lod > 0;
-  const key = typ + '|' + farbe + '|' + (grob ? 1 : 0);
-  if (!autos.has(key)) {
-    const netz = ohneWurf(() => parkNetze(p, LAMP_OFF, grob));
-    const lack = netz.lack.clone();
-    const c = lack.attributes.color;
-    const f = lin(farbe);
-    for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * f[0], c.getY(i) * f[1], c.getZ(i) * f[2]);
-    autos.set(key, { ...netz, lack });
-  }
-  const netz = autos.get(key);
-  b.xf([0, 0, 0], [0, Math.PI, 0], [B / (2 * p.half + 0.06), 1, L / p.L], () => {
-    b.F.geometrie(netz.lack, false);
-    b.G.geometrie(netz.glas, false);
-    b.F.geometrie(netz.rest, false);
-  });
-}
 
 /** Ein Einkaufswagen, Griff hinten (−z), 1 m lang; enden: nur die sichtbaren Teile eines eingeschobenen. */
 function einkaufswagen(b, eingeschoben = false) {
@@ -180,7 +155,7 @@ function markt(b) {
     [5, -1, 'kompakt', 3.9, 1.72, PAL.frame], [6, -1, 'klein', 3.2, 1.62, CITY.cloth[2]],
     [1, 1, 'klein', 3.2, 1.62, CITY.cloth[7]], [2, 1, 'kompakt', 3.9, 1.72, CITY.cloth[0]],
   ];
-  for (const [i, s, typ, l, w, farbe] of wagen) b.at(mitte(i, s), top, B.z + 0.1, i % 2 ? Math.PI : 0, () => auto(b, typ, l, w, farbe));
+  for (const [i, s, typ, l, w, farbe] of wagen) b.at(mitte(i, s), top, B.z + 0.1, i % 2 ? Math.PI : 0, () => stehendesAuto(b, typ, l, w, { farbe }));
   b.at(mitte(2, -1), top, B.z + 1.2, 0.12, () => b.xf([0, 0, 0], [0, 0, 0], 1.12, () => einkaufswagen(b)));
   // Sammelbox der Einkaufswagen neben dem Gang (rechte erste Bucht): sechs ineinander, darüber ein Bügel
   b.at(mitte(0, 1), top, B.z, 0, () => {
