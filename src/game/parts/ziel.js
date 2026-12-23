@@ -67,7 +67,9 @@ export function exitLine(nx) {
   // die Nummer der Ausfahrt wie im Kästchen der Tafel vor dem Namen („Nächste Ausfahrt: 6 Hanau in 1000 Metern.“)
   const head = fillTemplate(L[nx.kind], { name: nx.kind === 'ausfahrt' && nx.no ? nx.no + ' ' + nx.name : nx.name, d });
   if (nx.plan === 'exit' && nx.kind !== 'ende') return head + ' ' + L.take;
-  return nx.plan === 'stay' ? head + ' ' + fillTemplate(L.stay, { road: nx.road }) : head;
+  // (Code-Audit 11 R72-A4: An 260 von 1.718 Gabelungen geht geradeaus eine andere Autobahn weiter. OMI blieb dort „auf der
+  // A7“, während der Wagen noch auf der A5 fuhr)
+  return nx.plan === 'stay' ? head + ' ' + fillTemplate(nx.wechsel ? L.weiter : L.stay, { road: nx.road }) : head;
 }
 // Erste Runde: Fährt der Wagen schon im Zielort, wartet das nächste Gebot – höchstens so viele Sekunden nach der
 // Einfahrt (wer dort parkt, statt zum Brunnen zu fahren, hält die Bieter nicht ewig auf)

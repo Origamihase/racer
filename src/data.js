@@ -1817,6 +1817,8 @@ export const BOARD = {
     ende: 'Die Autobahn endet in {d}. Alle Spuren führen hinaus.',
     take: 'Dort fahren wir ab.',
     stay: 'Wir bleiben auf der {road}.',
+    // geradeaus geht eine andere Autobahn weiter (am Hattenbacher Dreieck von der A5 auf die A7)
+    weiter: 'Geradeaus weiter auf die {road}.',
   },
   rain: 'Regen erkannt. Automatische Scheibenwischer aktiviert.',
   // OMI entschuldigt sich ab und zu für den hängenden Wischer

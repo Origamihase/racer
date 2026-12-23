@@ -269,7 +269,22 @@ const kinds = (o) => [...o.over].map(([k, v]) => `${k} ${v.limit}: +${f0(v.max)}
     }
   }
   ok(boards >= 20 && calls >= 20, `zu wenig geprüft: ${boards} Tafeln, ${calls} Sätze`);
-  console.log(`2. Nummern der Ausfahrten: ${numbered} Anschlussstellen nummeriert (${erstes.size} Autobahnen je Land ab 1, ${laeufe.auf} Stücke aufwärts, ${laeufe.ab} rückwärts, ${laeufe.ring} Ring), ${boards} Tafeln und ${calls} OMI-Sätze mit derselben Nummer wie das Navi`);
+  // Bleibt die Route geradeaus, nennt OMI die Autobahn, die dort weitergeht: „Wir bleiben auf der A5“ nur, wenn es die ist,
+  // auf der der Wagen schon fährt, sonst „Geradeaus weiter auf die A7“ (Code-Audit 11 R72-A4, 24.12.2026: Am Hattenbacher
+  // Dreieck blieb OMI auf der A7, da fuhr der Wagen noch auf der A5). An jeder Gabelung der Karte.
+  const geradeaus = { bleibt: 0, wechselt: 0 };
+  for (let de = 0; de < G.edges.length * 2; de++) {
+    const stay = G.deKind(de) === 'ab' ? G.straight(de) : -1;
+    if (stay < 0) continue;
+    const fork = { de, node: G.deTo(de), stay, forced: false, s: 1000 };
+    const satz = exitLine(Trip.prototype.nextExit.call({ section: { kind: 'ab' }, s: 0, cur: { sections: [{ s1: fork.s, fork }] }, planFor: () => 'stay' }));
+    const hier = G.deRoad(de).label;
+    const dort = G.deRoad(stay).label;
+    geradeaus[hier === dort ? 'bleibt' : 'wechselt']++;
+    ok(satz.endsWith(hier === dort ? ` Wir bleiben auf der ${dort}.` : ` Geradeaus weiter auf die ${dort}.`), `OMI auf der ${hier} vor ${G.nodeTitle(fork.node)}, geradeaus geht es auf der ${dort} weiter: „${satz}“`);
+  }
+  ok(geradeaus.bleibt > 1000 && geradeaus.wechselt > 100, `Gabelungen geradeaus: zu wenig geprüft ${JSON.stringify(geradeaus)}`);
+  console.log(`2. Nummern der Ausfahrten: ${numbered} Anschlussstellen nummeriert (${erstes.size} Autobahnen je Land ab 1, ${laeufe.auf} Stücke aufwärts, ${laeufe.ab} rückwärts, ${laeufe.ring} Ring), ${boards} Tafeln und ${calls} OMI-Sätze mit derselben Nummer wie das Navi, ${geradeaus.wechselt} von ${geradeaus.bleibt + geradeaus.wechselt} Gabelungen geradeaus auf eine andere Autobahn`);
 }
 
 /** Ein Spiel ohne Grafik wie in tools/geld-test.mjs (Reise, Stream ohne Ende); chat sammelt den Chat, ui erweitert die UI. */
