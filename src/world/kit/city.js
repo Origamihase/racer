@@ -392,7 +392,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const gruppe = spot ? FANS.map(([quer, tief, ry, art, pose]) => ({ x: spot.x - tief, y: STREET.top, u: -(spot.z + quer), yaw: ry - Math.PI / 2, art, pose, halter: root.fans })) : [];
       // Die Menschen des Plans stehen nicht in den Ortsstücken: Sie leben (leben.js). Dort bleiben nur die Schilder, die
       // jemand hochhält, und wer ohne Herrchen da sitzt (Hunde)
-      const menschen = plan.items.filter((it) => it.name === 'dog' || lebt(info(it.name)));
+      const menschen = plan.items.filter((it) => kitOf(it.name) === people && (it.name === 'dog' || lebt(info(it.name))));
       // Dazu kommen die vielen, die nur unterwegs sind (stadtleben.js); wo die Fans stehen, geht keiner durch
       const platz = spot ? [[spot.x + FAN_BOX[0] - 0.3, spot.x + FAN_BOX[1] + 0.3, spot.z + FAN_BOX[2] - 0.3, spot.z + FAN_BOX[3] + 0.3]] : [];
       const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : { leute: [], dinge: [] };

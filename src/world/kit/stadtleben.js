@@ -46,12 +46,14 @@ export const WEG = {
 const BODEN = /^(pavement|plaza|lawn)/;
 const OHNE = /^(pigeon|lampBanner|xmasBogen|guitarCase)/;
 
+// (Die Häuser der zweiten Reihe gibt es nur in der Fernform: Wer nach ihren Angaben fragt, baut die nahe umsonst)
+const NUR_FERN = {};
 /** Was einem Gehenden im Weg ist, als Hüllen [x0, x1, z0, z1]: von Bäumen der Stamm, von Laternen der Mast, wer sitzt mit den Knien. */
 export function hindernisse(plan, infoOf) {
   const out = [];
   for (const it of plan.items) {
     if (it.external || !it.fp || it.fp.h <= 0.2 || BODEN.test(it.name) || OHNE.test(it.name)) continue;
-    const info = infoOf(it.name);
+    const info = it.tiefe ? NUR_FERN : infoOf(it.name);
     const fp = it.fp.thin ?? it.fp;
     if (info.kind === 'tree') out.push([fp.cx - 0.17, fp.cx + 0.17, fp.cz - 0.17, fp.cz + 0.17]);
     else if (/^msWegweiser/.test(it.name)) out.push([fp.cx - 0.2, fp.cx + 0.2, fp.cz - 0.2, fp.cz + 0.2]);
@@ -91,6 +93,7 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
   }
   // Stufen, Auslagen, Kübel und Erker der Häuser an der Flucht (citycore.js Bau.vorbau), bis in Kopfhöhe
   for (const it of plan.items) {
+    if (it.tiefe) continue;
     const { vor, w } = infoOf(it.name);
     if (!vor || Math.sign(it.x - STREET.lane + 2) !== side) continue;
     const vorn = side > 0 ? it.x - STREET.curbR : 0;
@@ -321,7 +324,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
   yield;
 
   // --- 1. Sitzende: Bänke, Café, Haltestelle. Auf dem Gehweg nur, wo daneben noch zwei aneinander vorbeikommen ---------
-  const besetzt = plan.items.filter((it) => infoOf(it.name).sit).map((it) => [it.x, -it.z]);
+  const besetzt = plan.items.filter((it) => !it.tiefe && infoOf(it.name).sit).map((it) => [it.x, -it.z]);
   const amWeg = (x, u) => {
     const side = Math.sign(x - (STREET.curbL + STREET.curbR) / 2);
     const d = side * (x - (side > 0 ? STREET.curbR : STREET.curbL));
@@ -562,8 +565,9 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     }
     yield;
     for (const it of plan.items) {
+      if (it.tiefe) continue;
       const info = infoOf(it.name);
-      if (info.kind !== 'shop' || it.tiefe || Math.sign(it.x - STREET.lane + 2) !== side || r() > los.fenster * teil) continue;
+      if (info.kind !== 'shop' || Math.sign(it.x - STREET.lane + 2) !== side || r() > los.fenster * teil) continue;
       const u = -it.z + (r() - 0.5) * (info.w - 3);
       if (gesperrt(u)) continue;
       const s = Math.sin(it.ry);
