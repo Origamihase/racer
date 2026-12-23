@@ -198,39 +198,57 @@ export const spire = (part, pts, y0, y1, col, o = {}) => loft(part, [[pts, y0], 
 const FELD = 8;
 
 /**
+ * Umriss eines Körpers aus loft-Ringen auf der Höhe y (zwischen zwei Ringen), nach außen gerichtet. Er liegt genau auf den
+ * Dreiecken, in die loft die Seiten teilt: Zwischen zwei gegeneinander verdrehten Ringen sind es doppelt so viele Ecken.
+ */
+export function querschnitt(rings, y) {
+  const k = Math.max(1, rings.findIndex(([, h]) => h > y));
+  const [[A, ya], [B, yb]] = [rings[k - 1], rings[k]];
+  const [P, Q] = area2(A) < 0 ? [[...A].reverse(), [...B].reverse()] : [A, B];
+  const t = (y - ya) / (yb - ya);
+  const auf = (p, q) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  return P.flatMap((p, i) => [auf(p, Q[i]), auf(p, Q[(i + 1) % Q.length])]);
+}
+
+/**
  * Ein Fensterband (G) um den Körper mit Grundriss ring (nach außen gerichtet: grow), von y0 bis y1. Nachts brennt in drei
  * von sieben Feldern Licht (Bau.brennt), zeile zählt die Bänder von unten. Eine Seite wird nur geteilt, wo Hell an Dunkel
- * grenzt. o.licht: false bleibt dunkel (Fugen, Zierstreifen), o.smooth und o.g wie bei loft.
+ * grenzt. Wird der Körper nach oben schmaler oder dreht er sich, ist ring eine Funktion der Höhe (y) => Grundriss.
+ * o.licht: false bleibt dunkel (Fugen, Zierstreifen), true ist überall hell, o.smooth und o.g wie bei loft.
  */
 export function fensterband(b, ring, y0, y1, zeile, col, o = {}) {
-  const n = ring.length;
-  const lang = ring.map((p, i) => Math.hypot(ring[(i + 1) % n][0] - p[0], ring[(i + 1) % n][1] - p[1]));
+  const [unten, oben] = typeof ring === 'function' ? [ring(y0), ring(y1)] : [ring, ring];
+  const n = unten.length;
+  const lang = unten.map((p, i) => Math.hypot(unten[(i + 1) % n][0] - p[0], unten[(i + 1) % n][1] - p[1]));
   const umfang = lang.reduce((a, l) => a + l, 0);
   const spalten = Math.round(umfang / FELD);
-  const pts = [];
+  const [pts, auch] = [[], []];
   const hell = [];
   let s = 0;
-  ring.forEach((p, i) => {
-    const q = ring[(i + 1) % n];
+  unten.forEach((p, i) => {
+    const q = unten[(i + 1) % n];
+    const [u, v] = [oben[i], oben[(i + 1) % n]];
     const k = Math.max(1, Math.round(lang[i] / FELD));
     for (let j = 0; j < k; j++) {
       // (nach dem Anteil am Umfang: ein runder Turm hat fern weniger Seiten als nah)
-      const an = o.licht !== false && b.brennt(Math.floor(((s + (lang[i] * (j + 0.5)) / k) / umfang) * spalten), zeile);
+      const an = o.licht ?? b.brennt(Math.floor(((s + (lang[i] * (j + 0.5)) / k) / umfang) * spalten), zeile);
       if (j && an === hell[hell.length - 1]) continue;
       pts.push([p[0] + ((q[0] - p[0]) * j) / k, p[1] + ((q[1] - p[1]) * j) / k]);
+      auch.push([u[0] + ((v[0] - u[0]) * j) / k, u[1] + ((v[1] - u[1]) * j) / k]);
       hell.push(an);
     }
     s += lang[i];
   });
-  loft(b.G, [[pts, y0], [pts, y1]], col, { smooth: o.smooth ?? 0.7, top: false, g: o.g, hell });
+  loft(b.G, [[pts, y0], [auch, y1]], col, { smooth: o.smooth ?? 0.7, top: false, g: o.g, hell });
 }
 
 /**
- * Fensterbänder rund um einen senkrechten Körper mit Grundriss pts (G, glänzend): ab y0 alle step Meter ein Band
- * der Höhe h, solange es unter y1 endet; o.e Meter vor der Wand, o.smooth und o.licht wie bei fensterband.
+ * Fensterbänder rund um einen Körper mit Grundriss pts (G, glänzend; auch (y) => Grundriss, siehe fensterband): ab y0 alle
+ * step Meter ein Band der Höhe h, solange es unter y1 endet; o.e Meter vor der Wand, o.smooth und o.licht wie bei fensterband.
  */
 export function bands(b, pts, y0, y1, step, h, col, o = {}) {
-  const ring = grow(pts, o.e ?? 0.08);
+  const e = o.e ?? 0.08;
+  const ring = typeof pts === 'function' ? (y) => grow(pts(y), e) : grow(pts, e);
   // (nah stehen zwei Bänder, wo fern eines steht: Sie gehören zu derselben Zeile)
   for (let y = y0, k = 0; y + h <= y1 + 1e-6; y += step, k++) fensterband(b, ring, y, y + h, b.lod ? k : k >> 1, col, o);
 }

@@ -57,7 +57,7 @@ export function registerNordenOsten(T) {
       G.cyl(x + Math.sin(a) * r * 1.05, y + r * 0.5, z + Math.cos(a) * r * 1.05, r * 0.16, 0.02, r * 0.55, STO.gold, { seg: 4 });
     }
   }
-  landmark('stadshuset', { places: ['Stockholm'], slot: 'skyline', title: 'Rathaus mit drei Kronen' }, (b) => {
+  landmark('stadshuset', { places: ['Stockholm'], slot: 'skyline', title: 'Rathaus mit drei Kronen', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = STO;
@@ -142,7 +142,7 @@ export function registerNordenOsten(T) {
     F.extrude([[-w / 2 - 0.3, y + h + 1.6], [w / 2 + 0.3, y + h + 1.6], [0, y + h + 1.6 + w * 0.18]], 0, d + 0.1, col, { g: [0.95, 1.05] });
     F.box(0, y - 0.6, d / 2, w + 1.2, 0.6, d + 1.4, HEL.step);
   }
-  landmark('helsinkiDom', { places: ['Helsinki'], slot: 'skyline', far: true, title: 'Weiße Kathedrale' }, (b) => {
+  landmark('helsinkiDom', { places: ['Helsinki'], slot: 'skyline', far: true, title: 'Weiße Kathedrale', strahler: 0 }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = HEL;
@@ -287,7 +287,7 @@ export function registerNordenOsten(T) {
   // Valletta (Bastionen am Hafen), Dublin (bunte Türen), Krakau, Prag, Brüssel (Atomium)
   // ===========================================================================================================
   const MAL = { stone: 0xe2c992, stoneDark: 0xc9ac72, stoneLight: 0xf0deb2, dome: 0xa7b0b3, water: 0x5fa8c8, bed: 0x3f88a8, quay: 0xd9c49a, pane: 0x5a5f66, dark: 0x6a5a48, balcony: [0x3f7a5a, 0x2f5f8a, 0xb5443a, 0x4c8f8a, 0xe2a63a], luzzu: [0x3f6fa8, 0xf2c94a, 0xd2453a, 0x5f9a5a] };
-  landmark('valletta', { places: ['Valletta'], slot: 'skyline', far: true, title: 'Bastionen am Hafen' }, (b) => {
+  landmark('valletta', { places: ['Valletta'], slot: 'skyline', far: true, title: 'Bastionen am Hafen', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = MAL;
@@ -399,7 +399,7 @@ export function registerNordenOsten(T) {
   });
 
   const KRK = { brick: 0xb0563e, brickDark: 0x8f4532, brickLight: 0xc66e52, copper: 0x7fae98, gold: 0xe6c25a, attic: 0xf1e6cf, atticDark: 0xd9cbb0, roof: 0xb5503c, pane: 0x4c5562, plaza: 0xd9cdb6, dark: 0x4f3e36 };
-  landmark('marienkirche', { places: ['Krakau'], slot: 'square', title: 'Marienkirche und Tuchhallen' }, (b) => {
+  landmark('marienkirche', { places: ['Krakau'], slot: 'square', title: 'Marienkirche und Tuchhallen', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = KRK;
@@ -457,7 +457,7 @@ export function registerNordenOsten(T) {
   });
 
   const PRG = { wall: 0xf1ead8, wallDark: 0xdcd2bc, roofG: 0x6fa58c, roofR: 0xb5503c, stone: 0x9e978c, stoneDark: 0x857e74, spire: 0x5f6a66, forest: 0x47763f, lawn: 0x8fbf63, gold: 0xe6c25a, pane: 0x5a6068, dark: 0x4f4a46 };
-  landmark('pragerBurg', { places: ['Prag'], slot: 'skyline', far: true, title: 'Burg über der Moldau' }, function* (b) {
+  landmark('pragerBurg', { places: ['Prag'], slot: 'skyline', far: true, title: 'Burg über der Moldau', strahler: 32 }, function* (b) {
     const { F, G } = b;
     const near = !b.lod;
     const C = PRG;
@@ -507,7 +507,7 @@ export function registerNordenOsten(T) {
 
   const ATO = { steel: 0xd6dce2, steelDark: 0xaab3bc, pane: 0x4f6a86, lawn: 0x8fbf63, path: 0xe2dccd, pavilion: 0xf2efe8 };
   landmark('atomium', { places: ['Brüssel'], slot: 'skyline', far: true, title: 'Atomium' }, (b) => {
-    const { F, G } = b;
+    const { F, G, L } = b;
     const near = !b.lod;
     const C = ATO;
     F.box(0, 0, -40, 90, 0.1, 80, C.lawn, { skip: 'b' });
@@ -534,6 +534,11 @@ export function registerNordenOsten(T) {
     const ws = near ? 18 : 10;
     const hs = near ? 12 : 6;
     for (const p of [...pts, mid]) G.ball(p[0], p[1], p[2], r, C.steel, { ws, hs, g: [0.86, 1.06] });
+    // Auf den Meridianen jeder Kugel sitzen Leuchtdioden (Wikipedia, „Atomium“: neues Außenlicht seit 2005)
+    for (const p of [...pts, mid]) for (let i = 0; i < 8; i++) for (const h of [-1, -0.5, 0, 0.5, 1]) {
+      const [w, c] = [(i / 8) * TAU, Math.cos(h) * (r + 0.1)];
+      L.ball(p[0] + Math.sin(w) * c, p[1] + Math.sin(h) * (r + 0.1), p[2] + Math.cos(w) * c, 0.2, 0xeef4ff, { ws: 4, hs: 2, flat: true });
+    }
     // Röhren: zwölf Kanten und acht Speichen zur Mitte
     for (let i = 0; i < 8; i++) {
       for (let j = i + 1; j < 8; j++) if ([1, 2, 4].includes(i ^ j)) F.rod(pts[i], pts[j], 1.4, C.steelDark, { seg: near ? 8 : 5 });
@@ -559,7 +564,7 @@ export function registerNordenOsten(T) {
   // Amman/Petra (Säulen auf dem Burgberg), Jerewan und Teneriffa (Vulkane), Kapstadt (Tafelberg)
   // ===========================================================================================================
   const AMM = { lime: 0xe8dcc0, limeDark: 0xcfc0a0, rock: 0xd6b88e, rock2: 0xbf9c70, scrub: 0xa0a566, olive: 0x8c9a5a, dome: 0xd9cdb6, white: 0xf3efe6, pane: 0x6a6258, tank: 0xe6e8ea };
-  landmark('zitadelle', { places: ['Amman'], slot: 'skyline', far: true, title: 'Säulen auf dem Burgberg' }, function* (b) {
+  landmark('zitadelle', { places: ['Amman'], slot: 'skyline', far: true, title: 'Säulen auf dem Burgberg', strahler: 28 }, function* (b) {
     const { F, G } = b;
     const near = !b.lod;
     const C = AMM;

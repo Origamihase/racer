@@ -6,7 +6,7 @@ import { PAL, mix } from './citycore.js';
 import { bewalde, gelaende, linien, rausch } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
-import { TAU, ss } from './wahrzeichen-formen.js';
+import { TAU, ss, querschnitt } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer), gibt die Helfer zurück, die spätere Teile brauchen. */
 export function registerWienRomAmerika(T) {
@@ -18,7 +18,7 @@ export function registerWienRomAmerika(T) {
     places: ['Wien'], slot: 'skyline', far: true, title: 'Riesenrad',
     spins: [{
       at: [0, 33, -18], speed: TAU / 120, make: (b) => {
-        const { F, G } = b;
+        const { F, G, L } = b;
         const near = !b.lod;
         const C = WIEN;
         const R = 28;
@@ -42,9 +42,11 @@ export function registerWienRomAmerika(T) {
           const y = Math.sin(a) * (R + 1.9);
           // Waggon als rote Trommel zwischen den Kränzen: sieht in jeder Lage des Rads gleich aus
           b.xf([x, y, -1.35], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 1.45, 1.45, 2.7, C.red, { seg: near ? 12 : 8, bottom: true, g: [0.9, 1.05] }));
-          // Fenster auf beiden Stirnseiten
-          if (near) for (const s of [-1, 1]) b.xf([x, y, s * 1.37], [0, s > 0 ? 0 : Math.PI, 0], 1, () => G.disc(0, 0, 0, 1.0, C.cream, { seg: 10 }));
+          // Fenster auf beiden Stirnseiten, abends ist jeder Waggon hell
+          for (const s of [-1, 1]) b.xf([x, y, s * 1.37], [0, s > 0 ? 0 : Math.PI, 0], 1, () => G.disc(0, 0, 0, 1.0, C.cream, { seg: near ? 10 : 6, licht: true }));
         }
+        // Lämpchen auf dem äußeren Kranz
+        for (let i = 0; i < 60; i++) L.ball(Math.cos((i / 60) * TAU) * R, Math.sin((i / 60) * TAU) * R, hw + 0.65, 0.36, 0xfff1b8, { ws: 4, hs: 2, flat: true });
       },
     }],
   }, (b) => {
@@ -84,7 +86,7 @@ export function registerWienRomAmerika(T) {
       }
     }
   }
-  landmark('stephansdom', { places: ['Wien'], slot: 'skyline', title: 'Stephansdom' }, (b) => {
+  landmark('stephansdom', { places: ['Wien'], slot: 'skyline', title: 'Stephansdom', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = WIEN;
@@ -183,7 +185,7 @@ export function registerWienRomAmerika(T) {
       b.at(mx, 0, mz, Math.atan2(nx, nz), () => b.G.extrude(arch(0, w, y, h, b.lod ? 4 : 6), 0.06, 0.08, col, { caps: 'f', sides: false }));
     }
   }
-  landmark('kolosseum', { places: ['Rom'], slot: 'skyline', far: true, title: 'Kolosseum' }, (b) => {
+  landmark('kolosseum', { places: ['Rom'], slot: 'skyline', far: true, title: 'Kolosseum', strahler: 0 }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = ROM;
@@ -234,7 +236,7 @@ export function registerWienRomAmerika(T) {
     return { w: 132, d: 108, h: 33 };
   });
 
-  landmark('petersdom', { places: ['Vatikanstadt'], slot: 'skyline', far: true, title: 'Kuppel' }, (b) => {
+  landmark('petersdom', { places: ['Vatikanstadt'], slot: 'skyline', far: true, title: 'Kuppel', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = ROM;
@@ -309,7 +311,7 @@ export function registerWienRomAmerika(T) {
     return { w: 105, d: 112, h: 66 };
   });
 
-  landmark('campanile', { places: ['Caorle'], slot: 'square', title: 'Campanile' }, (b) => {
+  landmark('campanile', { places: ['Caorle'], slot: 'square', title: 'Campanile', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = ROM;
@@ -347,7 +349,7 @@ export function registerWienRomAmerika(T) {
   // ===========================================================================================================
   // Amerika: New York, San Francisco, Los Angeles, Chicago, Miami/Key West, Texas
   // ===========================================================================================================
-  const USA = { lime: 0xdcd4c2, limeDark: 0xc4bba7, steel: 0xc9cfd6, steelDark: 0x9aa3ad, glass: 0x8fb4cf, glassDark: 0x5f7f99, band: 0x56687a, copper: 0x7fb8a4, copperDark: 0x5f9a86, granite: 0xcbbfa9, lawn: 0x8fbf63, water: 0x6fb2cf, orange: 0xcf4f36, orangeDark: 0xa83f2c, hill: 0xc9b47a, scrub: 0x869a58, strand: 0xd8c9a0, gold: 0xe9c25a, black: 0x3d4148 };
+  const USA = { lime: 0xdcd4c2, limeDark: 0xc4bba7, steel: 0xc9cfd6, steelDark: 0x9aa3ad, glass: 0x8fb4cf, glassDark: 0x5f7f99, band: 0x56687a, copper: 0x7fb8a4, copperDark: 0x5f9a86, granite: 0xcbbfa9, lawn: 0x8fbf63, water: 0x6fb2cf, orange: 0xcf4f36, orangeDark: 0xa83f2c, hill: 0xc9b47a, scrub: 0x869a58, strand: 0xd8c9a0, gold: 0xe9c25a, black: 0x3d4148, feuer: 0xe8402f, lampe: 0xffd79a };
 
   /** Hochhaus aus Stufen: steps = [[w, d, bis y], …] um (x, z), Fensterbänder (G) alle step Meter. */
   function setbacks(b, x, z, steps, col, band, o = {}) {
@@ -403,12 +405,15 @@ export function registerWienRomAmerika(T) {
       const r = i % 2 ? 9.5 : 13;
       star.push([ix + Math.cos(a) * r, iz + Math.sin(a) * r]);
     }
+    b.licht = 1.6; // die Statue steht nachts im Flutlicht (nps.gov, „New LED Lighting System“, 2015)
     prism(F, star, 1.6, 5.0, C.granite, { g: [0.85, 1] });
     prism(F, chamfer(10, 10, 1.2, ix, iz), 5.0, 9.5, C.granite);
     prism(F, chamfer(8.4, 8.4, 0.8, ix, iz), 9.5, 24, mix(C.granite, 0xffffff, 0.1), { g: [0.9, 1.04] });
     prism(F, chamfer(9.2, 9.2, 0.8, ix, iz), 24, 25.4, C.granite);
     if (near) for (let k = 0; k < 4; k++) b.at(ix, 0, iz, (k * Math.PI) / 2, () => G.rect(0, 13, 4.22, 2.4, 6, mix(C.granite, 0x000000, 0.2)));
+    b.licht = 25.4; // (die Figur hat eigene Strahler, sonst wäre sie oben halb so hell wie der Sockel)
     libertyFigure(b, ix, 25.4, iz, 32);
+    b.licht = null;
     // Manhattan: Turm mit Stufen und Mast, Turm mit Bogenkrone, schlanker Glasturm, dazu Füller
     setbacks(b, 0, -140, [[34, 26, 30], [28, 20, 95], [22, 16, 150], [14, 14, 178]], C.lime, C.band, { slots: true, y0: 1.2 });
     F.cyl(0, 178, -140, 4, 3.2, 14, C.lime, { seg: 10 });
@@ -433,8 +438,10 @@ export function registerWienRomAmerika(T) {
     const cx3 = -40;
     const cz3 = -150;
     const ring = (s, a) => ngon(4, s, a, 0, 0, cx3, cz3);
-    loft(F, [[ring(20, 0), 1.2], [ring(20, 0), 40], [ring(15, Math.PI / 4), 140], [ring(10, 0), 210]], C.glass, { smooth: 0.9, g: [0.85, 1.1] });
-    bands(b, ring(20, 0), 44, 52, 4, 1.6, C.glassDark);
+    const glas = [[ring(20, 0), 1.2], [ring(20, 0), 40], [ring(15, Math.PI / 4), 140], [ring(10, 0), 210]];
+    loft(F, glas, C.glass, { smooth: 0.9, g: [0.85, 1.1] });
+    bands(b, ring(20, 0), 6, 38, near ? 4 : 8, near ? 1.5 : 2.4, C.glassDark);
+    bands(b, (y) => querschnitt(glas, y), 46, 208, near ? 4 : 8, near ? 1.5 : 2.4, C.glassDark, { e: 0.12 });
     F.cyl(cx3, 210, cz3, 1.4, 0.3, 50, C.steel, { seg: 6 });
     // Füller in zwei Reihen
     const fill = [[-110, -118, 18, 16, 70], [-70, -112, 16, 18, 95], [-15, -110, 18, 14, 60], [25, -100, 14, 14, 85], [85, -112, 20, 16, 110], [118, -120, 16, 16, 75],
@@ -456,8 +463,10 @@ export function registerWienRomAmerika(T) {
     }
     return pts;
   }
+  // Nachts leuchten Strahler auf Höhe der Gehwege die Pylone an, oben schwächer als unten, die Fahrbahn hat 128 Masten mit
+  // warmem Licht, und auf jeder Spitze steht ein rotes Feuer (goldengate.org, „Color & Art Deco Styling“, 23.12.2026)
   landmark('goldenGate', { places: ['San Francisco'], slot: 'skyline', far: true, title: 'Rote Hängebrücke' }, function* (b) {
-    const { F, G, W } = b;
+    const { F, G, W, L } = b;
     const near = !b.lod;
     const C = USA;
     const zc = -70;
@@ -486,6 +495,7 @@ export function registerWienRomAmerika(T) {
     if (near) for (const s of [-1, 1]) F.box(0, deck - 2.4, zc + s * 7.53, 2 * half, 2.4, 0.08, mix(C.orangeDark, 0x000000, 0.25));
     F.box(0, deck - 2.4, zc, 2 * half, 2.4, 13.5, C.orangeDark);
     // Pylone: zwei Beine mit Stufen, Querriegel, Sockel im Wasser
+    b.licht = deck;
     for (const sx of [-1, 1]) {
       const x = sx * tx;
       F.box(x, 0, zc, 18, 6, 30, C.granite, { g: [0.85, 1] });
@@ -497,6 +507,13 @@ export function registerWienRomAmerika(T) {
         if (near) for (const yy of [20, 50, 72]) b.at(x, 0, z, Math.PI / 2 * (s > 0 ? 0 : 2), () => G.rect(0, yy, 3.52, 1.4, 6, C.orangeDark));
       }
       for (const [y0, h] of [[deck + 2, 3], [44, 3], [62, 2.6], [top - 3, 3]]) F.box(x, y0, zc, 4.4, h, 13, C.orange);
+      L.ball(x, top + 1, zc, 0.8, C.feuer, { ws: 6, hs: 4 });
+    }
+    b.licht = null;
+    for (let i = 0; i < 26; i++) for (const s of [-1, 1]) {
+      const [x, z] = [(i - 12.5) * 15.4, zc + s * 6.6];
+      if (near) F.rod([x, deck + 1.6, z], [x, deck + 6.6, z], 0.1, C.orangeDark, { seg: 3 });
+      L.ball(x, deck + 6.6, z, 0.5, C.lampe, { ws: 4, hs: 2, flat: true });
     }
     // Tragseile: von den Ankern auf die Pylone und in der Mitte durchhängend, Hänger zur Fahrbahn
     for (const s of [-1, 1]) {
@@ -595,6 +612,10 @@ export function registerWienRomAmerika(T) {
     const hx = 70;
     const hz = -95;
     loft(F, [[chamfer(26, 20, 0, hx, hz), 1], [chamfer(16, 12, 0, hx, hz), 215]], C.black, { smooth: 0.9, g: [0.85, 1.12] });
+    // Fensterreihen, und unter dem Dach der Lichtkranz des 99. Stocks (buildings.com, „Crown of dynamic LED lighting“)
+    const schlank = (y) => chamfer(26 - (10 * (y - 1)) / 214, 20 - (8 * (y - 1)) / 214, 0, hx, hz);
+    bands(b, schlank, 5, 200, near ? 4 : 8, near ? 1.4 : 2.4, 0x5f6670, { e: 0.12 });
+    bands(b, schlank, 205, 210, 8, 4, 0xe9e9e9, { e: 0.12, licht: true });
     if (near) for (let k = 0; k < 5; k++) {
       const y0 = 1 + k * 42.8;
       const y1 = y0 + 42.8;
@@ -608,6 +629,7 @@ export function registerWienRomAmerika(T) {
     for (const x of [-72, -56]) {
       const n = near ? 16 : 10;
       F.cyl(x, 1, -60, 7, 7, 60, 0xe9e6de, { seg: n, g: [0.88, 1.04] });
+      bands(b, ngon(n, 7, Math.PI / 2, 0, 0, x, -60), 4.6, 60, near ? 3 : 6, near ? 2 : 3.6, 0x6b7480); // zwischen den Balkonringen
       if (near) for (let y = 4; y < 60; y += 3) F.cyl(x, y, -60, 7.6, 7.6, 0.4, 0xf4f1ea, { seg: n, bottom: true });
     }
     setbacks(b, -30, -140, [[24, 24, 230]], 0xf2f0ea, 0xb9bfc7, { slots: true, y0: 1 });
@@ -698,7 +720,7 @@ export function registerWienRomAmerika(T) {
     F.lathe(wx, 21.5, wz, [[0.6, 0], [4.6, 0.6], [6.8, 2.8], [7.2, 5.2], [6.8, 7.4], [4.2, 9.6], [0.4, 10.6]], C.steel, { seg: near ? 20 : 12, g: [0.86, 1.06] });
     F.torus(wx, 26.7, wz, 7.35, 0.18, C.steelDark, { seg: near ? 20 : 12, tube: 3 });
     G.lathe(wx, 25.1, wz, [[7.18, 0], [7.25, 1.4]], C.blue, { seg: near ? 20 : 12, top: false });
-    F.ball(wx, 32.3, wz, 0.5, C.red, { ws: 6, hs: 3 });
+    b.L.ball(wx, 32.3, wz, 0.5, USA.feuer, { ws: 6, hs: 3 }); // Warnlicht
     // Windpumpe: Gittermast mit Plattform und Windfahne, das Rad dreht sich
     const px = 14;
     const pz = -18;

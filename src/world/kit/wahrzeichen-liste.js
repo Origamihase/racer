@@ -25,12 +25,14 @@ let building = null;
 
 /**
  * Wahrzeichen anmelden: make(b, lod) baut und gibt die Maße zurück; meta = { places, slot, far, title, spins, extras }; extras(kit) liefert Texttafeln (eigene Meshes).
+ * strahler: nachts leuchten es Strahler von unten an, die so hoch über dem Boden stehen (0, bei einer Burg der Fuß ihrer
+ * Mauer; was darunter liegt, bekommt noch einen Schimmer).
  * spins: Teile, die sich drehen (Mühlenflügel, Riesenrad): [{ at: [x, y, z], ry, speed, axis, make(b, lod) }] – make
  * baut um die eigene Nabe (Drehachse axis, sonst z mit Blick nach +z), at und ry setzen die Nabe ins Stück, speed in
  * rad/s. Dann liefert build eine Gruppe mit userData.update(t), die der Ort jedes Bild aufruft.
  */
 export function landmark(name, meta, make) {
-  META[name] = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, frei: !!meta.frei };
+  META[name] = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, frei: !!meta.frei, strahler: meta.strahler };
   for (const p of meta.places) {
     if (!BY_PLACE.has(p)) BY_PLACE.set(p, []);
     BY_PLACE.get(p).push(name);
@@ -49,6 +51,7 @@ export function landmark(name, meta, make) {
           building = null;
         }
       };
+      if (meta.strahler !== undefined) b.licht = meta.strahler;
       const mit = (info) => ({ ...info, places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins });
       const r = benannt(() => make(b, lod));
       // (ein Berg entsteht in Teilen, kit/berge.js)
@@ -73,7 +76,8 @@ export function landmark(name, meta, make) {
       hub.position.set(...sp.at);
       hub.rotation.y = sp.ry ?? 0;
       const rot = new THREE.Group();
-      for (const c of compose(kit.core, [{ g: kit.geo(name + ':spin' + i, far) }]).children) rot.add(c);
+      // (add nimmt das Netz aus der alten Gruppe: Eine Schleife über deren children überspränge jedes zweite)
+      rot.add(...compose(kit.core, [{ g: kit.geo(name + ':spin' + i, far) }]).children);
       hub.add(rot);
       g.add(hub);
       return rot;

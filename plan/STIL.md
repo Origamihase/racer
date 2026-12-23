@@ -162,6 +162,18 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
   `FENSTER_U`, alles im Eimer L). Lampenlicht ist warm, Scheinwerfer sind fast weiß; beides läuft weich aus, und
   überstrahlt ist fast nichts. Gemessen auf dem Adreno X1-85 bei 1920 × 1080 in der Nacht: im Ort +0,4 ms (Cockpit) bis
   +1 ms (Drohne) je Bild, auf der Autobahn im Regen +0,2 bis +0,6 ms.
+- Burgen, Dome, Rathäuser und Türme stehen nachts im Licht von Strahlern: warm, unten am hellsten, nach oben schwächer,
+  die Dächer fast dunkel, und der Fels unter einer Burg bekommt noch einen Schimmer (`strahler` am Wahrzeichen in
+  `src/world/kit/wahrzeichen-*.js`, die Werte in `STRAHLER`, `src/curve.js`). Am Fuß der Wand sieht man alle acht Meter
+  den Lichtkegel eines Strahlers, weiter oben laufen sie zusammen. Auch das ist keine Lichtquelle, sondern ein
+  Kennzeichen je Eckpunkt und ein Stück im Shader. Ihre Fenster bleiben dunkel, drinnen ist nachts niemand. Ein
+  Hochhaus hat stattdessen Fensterbänder (`bands`), in denen drei von sieben Stücken brennen, und ein Turm der Technik
+  seine Lampen: Kein Turm über 35 m steht ohne Licht da. Auf dem Rummel brennen bunte Lämpchen (`birne`). Nah und fern
+  leuchtet dasselbe, sonst ginge beim Heranfahren Licht an. Dunkel bleibt nur, was es auch in Wirklichkeit ist: ein Berg,
+  ein Fels, ein Zoo nach Feierabend. `nachtlicht-test` und `licht-test` prüfen das.
+- In fernem Wasser spiegeln sich nachts keine Fenster, sondern schmale, senkrechte Lichtstreifen, die zum Betrachter hin
+  ausfransen (`ckHaeuser` in `src/world/kit/brunnenwasser.js`). Fenster von der Größe wie im Brunnen vor der Kühlerhaube
+  lägen auf der Meerenge hinter der Golden Gate Bridge so groß wie Häuser. `wasser-test` prüft ihre Breite.
 - Nasse Straße („Grafik weiter verbessern“, 22.12.2026): Im Regen steht Wasser in flachen Pfützen (`pfuetzen` in
   `src/world/road.js`). Dort ist der Asphalt dunkel und glatt, er spiegelt den Himmel, und Tropfen ziehen Ringe. Jeder
   Wagen steht über seinem verwischten Spiegelbild, seine Lichter ziehen lange Streifen (`src/fx/spiegelung.js`: je Wagen
