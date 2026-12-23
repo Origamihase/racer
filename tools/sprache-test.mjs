@@ -719,11 +719,14 @@ function ok(cond, msg) {
     }
   };
   const gefahren = [];
+  // Reisekilometer bis zu dem Ladeplatz, den ein Satz nennt, wie die Fahrt sie in diesem Moment zählt
+  const bisPlatz = (g, text) => g.world.trip().restsAhead(8, undefined, 0, true).find((q) => text.includes(q.name))?.km;
   // Ein Stream bis zur freien Fahrt auf der Autobahn, echte Sprachausgabe; jeder Satz mit seinen Beginnen (gesprochener
-  // Wortlaut) und ob er entfiel
-  const stream = (seed) => {
+  // Wortlaut, Akku und Kilometer von dann) und ob er entfiel
+  // (auch: was die Lage außerdem braucht)
+  const stream = (seed, auch = () => true) => {
     timers = [];
-    const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true });
+    const sim = makeStream({ driver: { ...DRIVERS.mittel }, seed, endless: true, charge: true });
     const g = sim.game;
     uhr = g;
     const sp = new Speech();
@@ -733,7 +736,7 @@ function ok(cond, msg) {
     sp.say = (text, voice, o = {}) => {
       const rec = { text, starts: [], weg: false };
       log.push(rec);
-      return say(text, voice, { ...o, onStart: (d, x) => (rec.starts.push({ t: g.t, text: x, pct: Math.round(g.player.battery) }), o.onStart?.(d, x)), onDrop: () => ((rec.weg = true), (rec.wegT ??= g.t), o.onDrop?.()) });
+      return say(text, voice, { ...o, onStart: (d, x) => (rec.starts.push({ t: g.t, text: x, pct: Math.round(g.player.battery), km: bisPlatz(g, x) }), o.onStart?.(d, x)), onDrop: () => ((rec.weg = true), (rec.wegT ??= g.t), o.onDrop?.()) });
     };
     const lauf = (sek) => {
       for (let i = 0; i < Math.round(sek / sim.DT); i++) {
@@ -742,22 +745,30 @@ function ok(cond, msg) {
       }
     };
     lauf(20);
-    for (let t = 0; t < 900 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping || g.halt || sp.busy || sp.queue.length || sp.satzPause); t++) lauf(1);
+    for (let t = 0; t < 900 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping || g.halt || sp.busy || sp.queue.length || sp.satzPause || !auch(g)); t++) lauf(1);
     return g.offAutobahn || g.tv || g.charging ? null : { sim, g, sp, log, lauf };
   };
   // der Satz beginnt, gleich darauf beginnt eine Folge (sie bricht ihn ab), während ihr ändert sich die Lage (aendern),
-  // dann endet sie
+  // dann endet sie. Der Wagen hält in ihr an wie im Spiel und rollt dabei aus, danach sind es weniger Kilometer. (Bis
+  // 23.12.2026 fuhr er 45 s mit Tempo weiter: Mit verschobenem Zufall lag der Ladeplatz nach der Folge hinter ihm, und
+  // der Satz entfiel zu Recht.)
   const folge = (S, rec, aendern, dauer = 45) => {
     for (let i = 0; i < 300 && !rec.starts.length; i++) S.lauf(0.1);
     if (!rec.starts.length) return false;
     S.lauf(0.3);
     S.sp.episode(true);
     aendern();
+    const { driver } = S.sim;
+    const tempo = driver.cruise;
+    driver.cruise = 0;
     S.lauf(dauer);
+    driver.cruise = tempo;
     S.sp.episode(false);
     S.lauf(15);
     return true;
   };
+  // Der nächste Ladeplatz, auch einer abseits des Wegs, liegt so weit voraus, dass er nach der Folge noch kommt
+  const platzVoraus = (g) => (g.world.trip().nextRest(undefined, undefined, true)?.km ?? 0) > 3;
   const neu = (S, n) => S.log.slice(n);
   // (Game.say reiht erst nach dem Gong ein: warten, bis der Satz in der Sprachausgabe steht)
   const warte = (S, n, pred, sek = 6) => {
@@ -768,18 +779,22 @@ function ok(cond, msg) {
     }
     return rec;
   };
-  const km = (text) => Number((/in ([\d,]+) Kilometern?/.exec(text)?.[1] ?? 'NaN').replace(',', '.'));
+  const km = (text) => (/in einem Kilometer\b/.test(text) ? 1 : Number((/in ([\d,]+) Kilometern/.exec(text)?.[1] ?? 'NaN').replace(',', '.')));
+  // Beide Male nennt der Satz die Kilometer von dann (akku.js kmWords rundet auf Zehntel auf, ab 10 km auf ganze), und es
+  // sind wirklich andere als vorher: weniger, oder mehr, wenn das Navi inzwischen einen anderen Weg nimmt
+  const kmVonDann = ([a, b]) => [a, b].every((x) => Math.abs(km(x.text) - x.km) <= (x.km < 10 ? 0.11 : 0.51)) && Math.abs(a.km - b.km) > 0.3;
+  const zeig = (rec) => rec.starts.map((x) => `„${x.text}“ (Akku ${x.pct} %, ${x.km?.toFixed(2)} km)`).join(' → ');
   try {
     for (const seed of [4, 6]) {
       // 1. „Ladestopp eingeplant: … in X Kilometern.“ – nach der Folge mit den Kilometern von dann
-      let S = stream(seed);
+      let S = stream(seed, platzVoraus);
       if (S) {
         const n = S.log.length;
         S.g.akku.planStop();
         const rec = warte(S, n, (r) => r.text.startsWith('Ladestopp eingeplant: '));
         if (rec && folge(S, rec, () => {})) {
           const [a, b] = rec.starts;
-          ok(rec.starts.length === 2 && km(b.text) < km(a.text) - 0.3, `Keim ${seed}: „Ladestopp eingeplant“ nach der Folge: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          ok(rec.starts.length === 2 && kmVonDann(rec.starts), `Keim ${seed}: „Ladestopp eingeplant“ nach der Folge: ${zeig(rec)}`);
           gefahren.push(`Ladestopp km ${seed}: ${a && km(a.text)} → ${b && km(b.text)}`);
         } else ok(false, `Keim ${seed}: Lage „Ladestopp eingeplant“ nicht gebaut`);
       }
@@ -817,7 +832,7 @@ function ok(cond, msg) {
       }
       // 4. Akku-Warnung: nach der Folge mit den Prozent von dann; geladen, entfällt sie
       for (const geladen of [false, true]) {
-        S = stream(seed);
+        S = stream(seed, platzVoraus);
         if (!S) continue;
         const { g } = S;
         const p = g.player;
@@ -834,7 +849,7 @@ function ok(cond, msg) {
         }
         if (rec && folge(S, rec, () => (p.battery = geladen ? 90 : 18), 20)) {
           if (geladen) ok(rec.starts.length === 1 && rec.weg, `Keim ${seed}: Akku-Warnung kommt nach der Folge bei ${Math.round(p.battery)} %: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
-          else ok(rec.starts.length === 2 && rec.starts[1].text.startsWith(`Akku ${rec.starts[1].pct} Prozent`) && rec.starts[1].pct < rec.starts[0].pct && km(rec.starts[1].text) < km(rec.starts[0].text), `Keim ${seed}: Akku-Warnung nach der Folge: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          else ok(rec.starts.length === 2 && rec.starts[1].text.startsWith(`Akku ${rec.starts[1].pct} Prozent`) && rec.starts[1].pct < rec.starts[0].pct && kmVonDann(rec.starts), `Keim ${seed}: Akku-Warnung nach der Folge: ${zeig(rec)}`);
           gefahren.push(`Akku ${geladen ? 'geladen' : '18 %'} ${seed}`);
         } else ok(false, `Keim ${seed}: Lage Akku-Warnung (${geladen}) nicht gebaut: ${neu(S, n).map((r) => r.text.slice(0, 40)).join(' | ')} warned ${g.akku.warned} Akku ${p.battery.toFixed(1)}`);
       }
