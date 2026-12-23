@@ -76,7 +76,7 @@ export const FERN = { ab: 200, band: 0.05 };
 /**
  * Mittlere Form (models/karosserie.js, stufe 1): Ab so vielen Metern vom Auge (mit dem Zoom weiter, band wie bei FERN)
  * fällt weg, was dort kleiner als ein Bildpunkt ist: Fugen, Griffe, Wischer, runde Ecken; die Räder stehen. Auf 40 m ist
- * ein Pkw 45 Bildpunkte breit, eine Türfuge ein Viertel eines Bildpunkts. Das Netz hat dann weniger Dreiecke als die
+ * ein Pkw 45 Bildpunkte breit, eine Türfuge ein Viertel eines Bildpunkts. Ein Pkw hat dann weniger Dreiecke als seine
  * Nahform vor dem 23.12.2026: Was die Wagen in der Nähe mehr kosten, sparen die übrigen wieder ein.
  */
 export const MITTE = { ab: 40, band: 0.08 };

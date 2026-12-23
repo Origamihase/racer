@@ -190,7 +190,7 @@ function ladeflaeche() {
   const oben = (von, bis, farbe) => T.push(viereck([-w, BODEN, z(bis)], [w, BODEN, z(bis)], [w, BODEN, z(von)], [-w, BODEN, z(von)], farbe));
   for (let k = 0; k < n; k++) {
     const [von, bis] = [u0 + (k * lang) / n, u0 + ((k + 1) * lang) / n];
-    oben(von, bis - 0.03, [PAL.earth, PAL.trunk, PAL.wood][(k * 7) % 3]);
+    oben(von, bis - 0.03, [PAL.earth, PAL.wood, PAL.earth][(k * 7) % 3]);
     oben(bis - 0.03, bis, DUNKEL);
   }
   for (const s of [-1, 1]) {
