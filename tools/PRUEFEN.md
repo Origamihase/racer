@@ -721,8 +721,15 @@ verändert.
 Die CI macht das seit 22.12.2026 in jedem Pull Request (Job „Rüttel-Probe der geänderten Prüfstände“), die Abschnitte seit
 23.12.2026. Vorher fiel ein Prüfstand, der nur mit Glück grün ist, erst in der Nacht nach dem Merge auf:
 Vom 17. bis 22.12.2026 war die Rüttel-Probe jede Nacht rot (Issue 236), und 14 von 15 Ausfällen kamen von Prüfständen, die
-seit der Nacht davor neu oder geändert waren. Ist der Job rot, gilt dasselbe wie nach einer roten Nacht. Was eine Änderung
-am Spiel mit den übrigen Prüfständen macht, sieht weiter nur die Nacht.
+seit der Nacht davor neu oder geändert waren. Ist der Job rot, gilt dasselbe wie nach einer roten Nacht.
+
+Was eine Änderung am Spiel mit den übrigen Prüfständen macht, sieht der Job nicht: Kommt in `src/` ein Wurf dazu oder eine
+Chatzeile, fallen in jedem Stream alle Würfe danach anders. Wer so etwas mergt, startet vorher die ganze Rüttel-Probe
+von Hand auf seinem Zweig, mit denselben Verschiebungen wie die Nacht:
+`gh api -X POST repos/origamihase/racer/actions/workflows/ruettel.yml/dispatches -f ref=ZWEIG -f 'inputs[k]=[1, 2, 3]'`
+(25 bis 45 Minuten). Derselbe Stand und dieselbe Verschiebung ergeben immer dasselbe. Ist sie dort grün, ist es nach dem
+Merge auch die Nacht, wenn der Zweig den neuesten Stand von `main` enthält. So geht es seit 23.12.2026 vor jedem Merge
+(auf `main` selbst nicht zwischen 2 und 10 Uhr UTC: Das bricht den Lauf der Nacht ab).
 
 Auch three.js würfelt mit: Jedes Material, jede Geometrie und jede Textur zieht beim Bau vier Zahlen für ihre Kennung
 (UUID). Legte der Aufbau der Welt ein Objekt mehr oder weniger an, fuhr bis 14.12.2026 der Verkehr der Rundfahrt in
