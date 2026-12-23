@@ -4,9 +4,10 @@
 // gehen, stehen und sehen sich um, reden miteinander, winken, trinken, spielen Gitarre, sitzen auf Bänken, Kinder rennen, und
 // wenn Mini Adams Wagen kommt, drehen sie den Kopf.
 //
-// Körper und Kleidung kommen aus figur.js und garderobe.js, die Bewegungen aus haltung.js. Gezeichnet werden sie in vier
-// Netzen aus dem matten Material des Baukastens: rund (die paar Leute gleich neben der Kamera), voll und zweimal sparsam (für
-// die Ferne; nur die näheren werfen Schatten), dazu die weichen Bodenflecken. Das sind fünf Zeichenaufrufe, egal wie viele
+// Körper und Kleidung kommen aus figur.js und garderobe.js, die Bewegungen aus haltung.js. Gezeichnet werden sie in fünf
+// Netzen aus dem matten Material des Baukastens: rund (die paar Leute gleich neben der Kamera), voll, sparsam und zweimal ganz
+// einfach (für die Ferne; nur die näheren werfen Schatten), dazu die weichen Bodenflecken. Wer hinter der Kamera ist, steht in
+// zwei eigenen Netzen für den Rückspiegel. Jeder Durchgang zeichnet nur, was er sehen kann: sechs Aufrufe, egal wie viele
 // unterwegs sind. Die Netze haben feste Größen und bestehen aus Kacheln: Wer näher kommt, bekommt im genaueren Netz ein paar
 // freie und gibt seine alten zurück. Neu gerechnet wird in jedem Bild nur, wer nah ist; die fernen sind reihum dran (LEBEN).
 // Die Bewegung hängt allein von der Zeit und vom Ort des Wagens ab (kein Gedächtnis): Wer zur selben Zeit hinsieht, sieht
@@ -23,27 +24,31 @@ import { STREET, DOG_AT, hashKey } from './layout.js';
 const { H, wuerfel, wechsel } = HA;
 
 export const LEBEN = {
-  // bis zu diesem Abstand vom Auge (m) zeigt jemanden welche Form: rund, voll, sparsam mit Schatten (sky.js SHADOW), sparsam.
-  // Hinter dem Auge sieht ihn nur der Spiegel, dort zählt er als weiter weg, und nur bis hinten
-  bis: [11, 34, 120, 300],
-  hinten: 110,
-  // mehr Menschen zeigen die ersten beiden nicht auf einmal, die nächsten zuerst
-  hoechstens: [6, 30],
-  // so oft je Sekunde bewegen sie sich (0: in jedem Bild); wer neben dem Bild steht, so oft wie die ganz fernen
-  takt: [0, 30, 15, 6],
   jedes: 18, // bis hier (m) bewegt sich auch die volle Form in jedem Bild
   neben: 0.42, // Kosinus zur Blickrichtung: darunter ist jemand neben dem Bild (65°, das Bild ist auch breit nicht weiter)
+  traege: 6, // so oft je Sekunde bewegt sich, wer neben dem Bild steht
+  // ohne Rückspiegel zählt hinter dem Auge nur, wessen Schatten noch ins Bild fallen kann (m)
+  schatten: 14,
   flecken: 120, // so weit voraus liegen Bodenflecken
   anlauf: 0.7, // so lange (s) kommt jemand in Gang und bleibt stehen
   wende: 1.1, // so lange dreht er sich um
 };
-/** Die vier Netze: Form (figurNetz lod), Ecken und Einträge der Dreiecksliste je Kachel (ganze Dreiecke: durch 3 teilbar), Kacheln. */
+/**
+ * Die Netze, erst die vor dem Auge, dann die dahinter (hinten: nur der Rückspiegel sieht sie). lod: Form (figurNetz), bis: So
+ * weit vom Auge (m) zeigt es jemanden, bleibt: um so viel weiter, wen es schon hat, hoechstens: mehr zeigt es nicht, die
+ * nächsten zuerst. takt: So oft je Sekunde bewegen sie sich (0: in jedem Bild). Je Kachel ecken Ecken und liste Einträge der
+ * Dreiecksliste (ganze Dreiecke: durch 3 teilbar). Schatten wirft, wer im Kasten der Sonne sein kann (sky.js SHADOW).
+ */
 export const NETZE = [
-  { name: 'Menschen ganz nah', lod: 2, ecken: 128, liste: 624, kacheln: 128 },
-  { name: 'Menschen nah', lod: 0, ecken: 64, liste: 246, kacheln: 400 },
-  { name: 'Menschen fern', lod: 1, ecken: 32, liste: 126, kacheln: 1000 },
-  { name: 'Menschen weit weg', lod: 1, ecken: 32, liste: 126, kacheln: 1600, ohneSchatten: true },
+  { name: 'Menschen ganz nah', lod: 2, bis: 11, bleibt: 1.12, hoechstens: 6, takt: 0, ecken: 128, liste: 624, kacheln: 128 },
+  { name: 'Menschen nah', lod: 0, bis: 34, bleibt: 1.06, hoechstens: 30, takt: 30, ecken: 64, liste: 246, kacheln: 400 },
+  { name: 'Menschen weiter weg', lod: 1, bis: 60, bleibt: 1.05, takt: 15, ecken: 32, liste: 126, kacheln: 800 },
+  { name: 'Menschen fern', lod: 3, bis: 120, bleibt: 1.04, takt: 10, ecken: 24, liste: 78, kacheln: 1200 },
+  { name: 'Menschen ganz fern', lod: 3, bis: 300, bleibt: 1, takt: 6, ecken: 24, liste: 78, kacheln: 2000, ohneSchatten: true },
+  { name: 'Menschen dahinter', lod: 1, bis: 34, bleibt: 1.06, takt: 15, ecken: 32, liste: 126, kacheln: 400, hinten: true },
+  { name: 'Menschen weit dahinter', lod: 3, bis: 110, bleibt: 1, takt: 10, ecken: 24, liste: 78, kacheln: 1000, hinten: true, ohneSchatten: true },
 ];
+const VORN = NETZE.findIndex((T) => T.hinten);
 
 const weich = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const klemme = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -529,11 +534,12 @@ function huellen(g) {
 }
 
 /** Ein leeres Netz (NETZE) mit Platz für kacheln Kacheln. */
-function kachelnetz(core, { name, lod, ecken, liste, ohneSchatten }, kacheln) {
+function kachelnetz(core, art, kacheln) {
+  const { name, ecken, liste, ohneSchatten } = art;
   const n = kacheln * ecken;
   const m = kacheln * liste;
   const T = {
-    lod, ecken, liste, kacheln, voll: new Uint8Array(kacheln), ende: 0,
+    ...art, kacheln, voll: new Uint8Array(kacheln), ende: 0, zahl: 0,
     P: new Float32Array(n * 3), N: new Int8Array(n * 4), C: new Float32Array(n * 3), A: new Float32Array(n), I: n > 65535 ? new Uint32Array(m) : new Uint16Array(m),
   };
   return ohneWurf(() => {
@@ -598,7 +604,8 @@ export const baueLeben = (core, leute, o) => amStueck(lebenRaten(core, leute, o)
  * Alle Menschen eines Orts, in Teilen (xxl/raten.js). leute: darsteller(), grad: Temperatur im Ort (°C), pad: so viel
  * größer die Hüllen sind, weil der Shader die Welt biegt (city.js BEND_PAD), carU: Ort des Wagens am Anfang (−Infinity:
  * noch weit weg, null: keiner da, dann stehen alle in voller Form). Ergebnis: Gruppe mit userData.update(t, carU, auge); auge:
- * { x, u, rx, ru } Ort und Blickrichtung der Kamera im Ort (ohne: am Steuer).
+ * { x, u, rx, ru, kamera, spiegel } Ort und Blickrichtung der Kamera im Ort, sie selbst und ob es einen Rückspiegel gibt (ohne:
+ * am Steuer).
  */
 export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = {}) {
   const ws = leute.map((w) => ({ ...w }));
@@ -611,6 +618,7 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
     w.kachel = -1; // sein Platz darin
     w.takt = NaN;
     w.d = Infinity; // Abstand vom Auge
+    w.hinter = false; // ist er dahinter?
     w.ox = w.x; // wo er zuletzt stand
     w.ou = w.u;
     w.oyaw = w.yaw;
@@ -619,8 +627,7 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
   haendchen(ws);
   let k = 0;
   for (const f of schrank.values()) {
-    f.netze[0] = figurNetz(f.look, 0);
-    f.netze[1] = figurNetz(f.look, 1);
+    for (const lod of [0, 1, 3]) f.netze[lod] = figurNetz(f.look, lod);
     if (++k % 3 === 0) yield;
   }
   const n = ws.length;
@@ -718,12 +725,28 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
     if (w.ou > z.u1) z.u1 = w.ou;
   };
 
+  // Jeder Durchgang zeichnet nur, wen er sehen kann: der Rückspiegel die Netze hinter dem Auge, das Hauptbild die davor. Die
+  // Schattenkarte und alle anderen (Fotos, das Seitenfenster der Facecam) nehmen beide
+  const blick = { kamera: null, x: 0, z: 0, rx: 0, rz: 0 };
+  const hauptbild = (kamera) => {
+    if (kamera !== blick.kamera) return false;
+    // (nach einem Schnitt sieht sie woanders hin als eben, da noch einmal beide)
+    const k = kamera.matrixWorld.elements;
+    return Math.abs(k[12] - blick.x) + Math.abs(k[14] - blick.z) < 3 && k[8] * blick.rx + k[10] * blick.rz > 0.8;
+  };
+  for (const T of netze) {
+    const alles = () => T.g.setDrawRange(0, T.ende * T.liste);
+    T.mesh.onBeforeRender = (_renderer, _scene, kamera) => {
+      if (T.hinten ? hauptbild(kamera) : kamera.userData.rowLod === 'spiegel') T.g.setDrawRange(0, 0);
+      else alles();
+    };
+    T.mesh.onBeforeShadow = T.mesh.onAfterRender = alles;
+  }
+
   // alle nach ihrem Abstand geordnet (die Reihe vom letzten Bild ist schon fast richtig)
   const reihe = ws.slice();
-  const [FEIN, NAH] = LEBEN.hoechstens;
-  const [D0, D1, D2, D3] = LEBEN.bis;
   const letzt = { t: NaN, u: NaN, x: NaN, a: NaN };
-  const STEUER = { x: STREET.eye, u: 0, rx: 0, ru: 1 };
+  const STEUER = { x: STREET.eye, u: 0, rx: 0, ru: 1, kamera: null, spiegel: true };
   let bild = 0;
   let runder = null; // wessen runde Form gerade entsteht, und wie weit sie ist
   /** Wie weit jeder vom Auge weg ist (alle: auch die, bei denen das nur alle paar Bilder nötig ist). */
@@ -742,8 +765,9 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       const du = (w.bahn || w.weg ? ORT.u : w.u) - a.u;
       const d = Math.sqrt(dx * dx + du * du);
       const vorn = (dx * a.rx + du * a.ru) / lang;
-      w.neben = d > 4 && vorn < d * LEBEN.neben;
-      w.d = vorn < -1.5 ? (d < LEBEN.hinten ? d * 1.5 + 9 : Infinity) : d;
+      w.hinter = vorn < (w.hinter ? -0.7 : -1.5);
+      w.neben = !w.hinter && d > 4 && vorn < d * LEBEN.neben;
+      w.d = w.hinter && !a.spiegel && d > LEBEN.schatten ? Infinity : d;
     }
     for (let i = 1; i < n; i++) {
       const w = reihe[i];
@@ -755,10 +779,9 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       reihe[j + 1] = w;
     }
   };
-  /** Wer welche Form bekommt; an den Grenzen behält jeder die seine noch ein Stück. */
+  /** Wer in welches Netz kommt; an den Grenzen behält jeder das seine noch ein Stück. */
   const verteilen = (alleVoll) => {
-    let fein = 0;
-    let nah = 0;
+    for (const T of netze) T.zahl = 0;
     let warten = null;
     for (let i = 0; i < n; i++) {
       const w = reihe[i];
@@ -766,17 +789,18 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       const { d } = w;
       let soll = -1;
       if (alleVoll) soll = d < Infinity ? 1 : -1;
-      else if (d < (z === 0 ? D0 * 1.12 : D0) && fein < FEIN) soll = 0;
-      else if (d < (z === 1 ? D1 * 1.06 : D1) && nah < NAH) soll = 1;
-      else if (d < (z === 2 ? D2 * 1.04 : D2)) soll = 2;
-      else if (d < D3) soll = 3;
-      if (!w.fig.netze[2]) {
-        if (!warten && d < 40 && fein + nah < 24) warten = w.fig;
-        if (soll === 0) soll = 1;
+      else {
+        for (let f = w.hinter ? VORN : 0, bis = w.hinter ? netze.length : VORN; f < bis && soll < 0; f++) {
+          const T = netze[f];
+          if (d < T.bis * (z === f ? T.bleibt : 1) && !(T.zahl >= T.hoechstens)) soll = f;
+        }
+        if (!w.fig.netze[2]) {
+          if (!warten && !w.hinter && d < 40 && netze[0].zahl + netze[1].zahl < 24) warten = w.fig;
+          if (soll === 0) soll = 1;
+        }
       }
-      if (soll === 0) fein++;
-      else if (soll === 1) nah++;
       w.soll = soll;
+      if (soll >= 0) netze[soll].zahl++;
       if (z >= 0 && z !== soll) raus(w);
     }
     // Die runde Form ist die größte: Sie entsteht vorher, in jedem Bild ein Körperteil
@@ -802,6 +826,14 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
     messen(t, a, !(Math.abs(t - letzt.t) < 0.3 && Math.abs(a.x - letzt.x) + Math.abs(a.u - letzt.a) < 4));
     if (wagen === null) for (const w of ws) w.d = w.halter && !w.halter.visible ? Infinity : 20;
     verteilen(wagen === null);
+    blick.kamera = a.kamera;
+    if (a.kamera) {
+      const k = a.kamera.matrixWorld.elements;
+      blick.x = k[12];
+      blick.z = k[14];
+      blick.rx = k[8];
+      blick.rz = k[10];
+    }
     letzt.t = t;
     letzt.u = wagen;
     letzt.x = a.x;
@@ -819,7 +851,7 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       // Die fernen bewegen sich seltener, in jedem Bild ein anderer Teil von ihnen: So viele, wie im Netz beieinander liegen,
       // dann geht auch nur dieses Stück zur Karte
       let q = t;
-      let takt = w.neben ? LEBEN.takt[3] : w.soll === 1 && w.d < LEBEN.jedes ? 0 : LEBEN.takt[w.soll];
+      let takt = w.neben ? LEBEN.traege : w.soll === 1 && w.d < LEBEN.jedes ? 0 : netze[w.soll].takt;
       if (wagen === null) takt = 0;
       if (takt) {
         const teile = 60 / takt;
@@ -837,7 +869,7 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
         const m = w.gross;
         fleck(0, 0, 0.8 * w.K.s * m, 0.7 * w.K.s * m, w.ox, w.y, -w.ou, c, s);
         if (w.look.hund) fleck(w.hx * m, (w.hz - 0.05) * m, 0.55 * m, 0.8 * m, w.ox, w.y, -w.ou, c, s);
-        weiter(Z[4], w);
+        weiter(Z[netze.length], w);
       }
     }
     for (let f = 0; f < netze.length; f++) {
@@ -859,7 +891,7 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       fl.g.setDrawRange(0, flecken * 6);
       fl.at.position.clearUpdateRanges();
       melde(fl.at.position, 0, flecken * 4);
-      huelle(fl.g, Z[4]);
+      huelle(fl.g, Z[netze.length]);
     }
   };
   yield;

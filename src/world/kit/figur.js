@@ -488,18 +488,25 @@ const TEILE = {
   zubehoer: { bau: zubehoer, von: [...MASSE, 'schal', 'rucksack', 'umhaenge', 'schuerze', 'guertel', 'stern', 'tasche', 'stock', 'schirm', 'telefon', 'gitarre', 'ballon'] },
   hund: { bau: hund, von: ['hund'] },
 };
+/** Dieselbe Figur für weit weg (lod 3): ein Drittel der Dreiecke, ohne Gesicht und Finger. */
+const TEILE_WEIT = {
+  koerperWeit: { bau: koerperWeit, von: [...MASSE, 'oben', 'unten', 'aermel', 'handschuh', 'rockLang', 'eng', 'weit', 'schuerze'] },
+  kopfWeit: { bau: kopfWeit, von: ['s', 'haar', 'hut'] },
+  dabeiWeit: { bau: dabeiWeit, von: [...MASSE, 'rucksack', 'tasche', 'schirm', 'ballon'] },
+  hund: TEILE.hund,
+};
 // (höchstens MERKEN Teile: Eine lange Fahrt sieht Tausende Menschen. Wer steht, hält seine Teile selbst fest)
 const FERTIG = new Map();
 const MERKEN = 1200;
 /** Wie genau die Bauteile bauen (nah), je Form: 0 sparsam, 1 voll, 2 so, dass alles auf dem runden Kopf aufliegt. */
-const STUFE = [1, 0, 2];
+const STUFE = [1, 0, 2, 0];
 /** Steckbrief so, dass ein Teil nur die Angaben sieht, an denen er hängen darf (von). */
 const auszug = (look, von) => Object.fromEntries(von.filter((k) => look[k] !== undefined).map((k) => [k, look[k]]));
 /**
  * Die Netze einer Figur (Netz.fertig, geteilt von allen, die gleich aussehen) und ihre Maße K. look: { s, statur, art ('m',
  * 'f'), bauch, haar, hut, bart, brille, oben, aermel, unten, schuh, schal, rucksack, umhaenge, tasche, stock, hund, schirm … }
- * (garderobe.js), lod 0 nah, 1 fern, 2 rund (für die paar Leute direkt neben dem Wagen, siehe rundung). Welche Farbe in
- * welchem Fach steht, gehört nicht dazu (FACH).
+ * (garderobe.js), lod 0 nah, 1 fern, 2 rund (für die paar Leute direkt neben dem Wagen, siehe rundung), 3 weit weg (ab 60 m,
+ * dort ist ein Mensch keine 30 Bildpunkte hoch). Welche Farbe in welchem Fach steht, gehört nicht dazu (FACH).
  */
 export function figurNetz(look, lod = 0) {
   const gen = figurRaten(look, lod);
@@ -510,7 +517,7 @@ export function figurNetz(look, lod = 0) {
 /** figurNetz in Teilen: nach jedem Körperteil, das es noch nicht gab, darf das Bild weiterlaufen. */
 export function* figurRaten(look, lod = 0) {
   const teile = [];
-  for (const [name, { bau, von }] of Object.entries(TEILE)) {
+  for (const [name, { bau, von }] of Object.entries(lod === 3 ? TEILE_WEIT : TEILE)) {
     if (name === 'hund' && !look.hund) continue;
     const q = auszug(look, von);
     const key = name + lod + JSON.stringify(q);
@@ -1431,6 +1438,97 @@ function schirm(N, K, nah) {
       if (nah || sg > 0) N.vier(mi[j], mi[j1], ra[j1], ra[j]);
     }
   }
+}
+
+// --- Weit weg --------------------------------------------------------------------------------------------------------
+/** Beine, Rumpf und Arme für weit weg: Beine und Arme dreieckig, der Rumpf mit den fünf Ecken der fernen Form. */
+function koerperWeit(N, K) {
+  const { look, s, R, L1, A1 } = K;
+  const o = look.oben;
+  const mantel = o === 'mantel';
+  const rock = K.saum && !mantel;
+  const nackt = rock || look.unten === 'shorts';
+  const drei = rund(3);
+  for (const [sx, os, kn, us, fu] of [[1, J.osL, J.knL, J.usL, J.fuL], [-1, J.osR, J.knR, J.usR, J.fuR]]) {
+    const knie = K.knie * (nackt ? 1.02 : 1.16);
+    const unten = K.knoechel * (nackt ? 0.95 : (look.weit ?? 1.12) * 1.12);
+    N.rohr([
+      { b: os, y: mantel ? -L1 * 0.3 : -0.01 * s, rx: K.oberschenkel, rz: K.oberschenkel * 1.06 },
+      { b: kn, y: 0, rx: knie, rz: knie * 1.06 },
+      { b: us, y: -L1, rx: unten, rz: unten * 1.1 },
+    ], drei, (i) => (nackt && (rock || i) ? F.bein : F.hose));
+    // Schuh: ein Keil, von oben und von der Seite zu sehen
+    const [h, b, l] = [K.ANK, K.knoechel * 1.15, 0.13 * s];
+    const e = [[0, 0.02 * s, -0.02 * s, 0, 1, 0], [-b, -h, -b, -1, 0.3, -0.4], [b, -h, -b, 1, 0.3, -0.4], [sx * 0.01 * s, -h, l, 0, 0.6, 1]].map(([x, y, z, ...n]) => N.ecke(fu, x, y, z, ...n, F.schuh));
+    N.drei(e[0], e[1], e[2]);
+    N.drei(e[0], e[2], e[3]);
+    N.drei(e[0], e[3], e[1]);
+  }
+  const b = J.brust;
+  const y = (v) => v - K.yTaille;
+  const dick = /^(jacke|mantel|weste)$/.test(o) ? 1.05 : 1;
+  if (K.saum) {
+    N.fuss[J.rock] = [0, K.hipY - K.saum.lang, 0];
+    N.rohr([{ b: J.rock, y: 0, rx: K.saum.rx, rz: K.saum.rz, k: 0.93 }, { b: J.becken, y: 0.06 * s, rx: K.saum.hx * 0.94, rz: K.saum.hz * 0.94 }], RUMPF_FERN, look.unten === 'rock' ? F.hose : F.oben);
+  } else N.fuss[J.rock] = [0, K.hipY - K.tief, 0];
+  N.rohr([
+    K.saum ? { b: J.becken, y: 0, rx: R.huefte[0] * 0.98, rz: R.huefte[1] * 0.98, k: 0.95 } : { b: J.rock, y: 0, rx: R.huefte[0] * 1.08, rz: R.huefte[1] * 1.08, k: 0.95 },
+    { b, y: y(K.yBrust), rx: R.brust[0] * dick, rz: R.brust[1] * dick },
+    { b, y: y(K.yN), rx: R.kragen[0] * 1.2, rz: R.kragen[1] * 1.2, k: 1.02 },
+  ], RUMPF_FERN, (i, j) => (o === 'latz' && i === 0 ? F.hose : /^(jacke|weste)$/.test(o) && i === 0 && j === 0 ? F.zweit : F.oben));
+  if (look.schuerze) {
+    N.rohr([
+      { b: J.becken, y: -0.16 * s, rx: R.huefte[0] * 1.24, rz: R.huefte[1] * 1.5, k: 0.92 },
+      { b, y: y(K.yBrust), rx: R.brust[0] * 1.14, rz: R.brust[1] * 1.22 },
+    ], grad(-48, 0, 48), F.schuerze, { offen: true });
+  }
+  const arm = look.aermel === 'kurz' ? F.haut : o === 'weste' || o === 'latz' ? F.zweit : F.oben;
+  for (const [sx, oa, ua] of [[1, J.oaL, J.uaL], [-1, J.oaR, J.uaR]]) {
+    N.rohr([
+      { b: ua, y: -A1 + K.hand * 0.7, rx: K.handgelenk * 1.1, rz: K.handgelenk * 1.2 },
+      { b: oa, y: 0.01 * s, rx: K.oberarm * 1.02, rz: K.oberarm * 1.12, x: -sx * 0.012 * s },
+    ], drei, arm, { unten: K.hand * 1.7, fUnten: look.handschuh ? F.schal : F.haut });
+  }
+}
+
+/** Kopf für weit weg: Er sitzt mit einer Spitze auf dem Kragen, hinten ist er Haar, darüber Haar oder Hut. */
+function kopfWeit(N, K) {
+  const { look } = K;
+  const b = J.kopf;
+  const wi = grad(-34, 34, 103, 180, 257);
+  const kahl = /^(glatze|kahl)$/.test(look.haar ?? '');
+  const haar = kahl ? F.haut : F.haar;
+  const lang = /^(lang|wellen|bob|zopf|afro)$/.test(look.haar ?? '');
+  const ring = (la, auf, f) => wi.map((az, j) => {
+    const q = amKopf(K, az, typeof la === 'function' ? la(j) : la, auf);
+    return N.ecke(b, ...q.p, ...q.n, f);
+  });
+  const hinten = (j) => j === 2 || j === 3;
+  // (jede Farbe hat ihre eigenen Ecken)
+  const unten = [F.haut, haar].map((f) => ring(-36, 1.02, f));
+  const mitte = [F.haut, haar].map((f) => ring(24, 1.03, f));
+  const hals = [F.haut, haar].map((f) => N.ecke(b, 0, 0, 0, 0, -1, 0, f, 0.86));
+  const deckel = look.hut ? F.hut : haar;
+  const rand = ring(look.hut ? 20 : (j) => (j < 2 ? 34 : hinten(j) || j === 3 ? (lang ? -58 : -6) : lang ? -30 : 8), look.hut ? 1.16 : lang ? 1.2 : 1.1, deckel);
+  const oben = ring(60, look.hut ? 1.16 : 1.12, deckel);
+  const spitze = N.ecke(b, 0, amKopf(K, 0, 90, look.hut ? 1.26 : 1.12).p[1], 0, 0, 1, 0, deckel, 1.02);
+  for (let j = 0; j < 5; j++) {
+    const j1 = (j + 1) % 5;
+    const h = hinten(j) ? 1 : 0;
+    N.drei(unten[h][j], unten[h][j1], hals[h]);
+    N.vier(unten[h][j], unten[h][j1], mitte[h][j1], mitte[h][j]);
+    N.vier(rand[j], rand[j1], oben[j1], oben[j]);
+    N.drei(oben[j], oben[j1], spitze);
+  }
+}
+
+/** Was jemand weit weg dabeihat: nur, was man dort noch sieht. */
+function dabeiWeit(N, K) {
+  const { look, s, R } = K;
+  if (look.rucksack) N.kasten(J.brust, [0, K.yBrust - K.yTaille - 0.05 * s, -R.brust[1] - 0.06 * s], [0.27 * s, 0.34 * s, 0.17 * s], F.tasche, { ohne: 'v' });
+  if (look.tasche === 'hand' || look.tasche === 'tuete') N.kasten(J.tasche, [0, -0.2 * s, 0], [0.11 * s, 0.22 * s, 0.24 * s], F.tasche, { spitz: 0.8, ohne: 'o' });
+  if (look.ballon) N.kugel(J.ballon, [0.05, 1.12, 0], [0.16, 0.2, 0.16], F.ballon, { ws: 5, hs: 2 });
+  if (look.schirm) schirm(N, K, 0);
 }
 
 /**

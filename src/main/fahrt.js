@@ -101,6 +101,7 @@ export function xxlStep(p, w, dt) {
   // Wegs, und eine Pause an der Säule zählte als Stillstand zum Laden)
   const { xxl, traffic, pickups, game, worldT } = m;
   xxl.towns.uhr = m.state === 'title' ? START_MINUTEN : game.clock;
+  xxl.towns.spiegel = m.shownInside; // (nur das Cockpit hat einen Rückspiegel)
   xxl.update(p.s, p.x, w, p.speed, worldT);
   xxlNav.update(dt);
   xxlHorizon();

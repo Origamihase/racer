@@ -50,9 +50,11 @@ const BUILD_NEAR = 900;
 // Bis in diese Entfernung regt sich ein Ort (Fangruppe, Mühlenflügel, Riesenrad)
 const ALIVE = 400;
 const PT = [0, 0];
-const AUGE = { x: 0, u: 0, rx: 0, ru: 1 };
+const AUGE = { x: 0, u: 0, rx: 0, ru: 1, kamera: null, spiegel: true };
 /** Ort und Blick der Kamera im Rahmen des Orts g (u = m ab Ortsbeginn), für die Menschen vor ihr (kit/leben.js). */
-function augeIn(g, kamera) {
+function augeIn(g, kamera, spiegel) {
+  AUGE.kamera = kamera;
+  AUGE.spiegel = spiegel;
   const e = g.matrix.elements;
   const k = kamera.matrixWorld.elements;
   // (die Matrix eines Orts hat die Determinante 1: siehe update)
@@ -241,10 +243,12 @@ export class Towns {
     this.holes = [];
     this.marktzeit = '';
     // Außentemperatur bei uns (°C, main/fahrt.js): Danach kleiden sich die Menschen (kit/garderobe.js); die Uhrzeit in
-    // Minuten (nachts sind wenige unterwegs, kit/stadtleben.js) und die Kamera, die sie zeigt (ohne: am Steuer)
+    // Minuten (nachts sind wenige unterwegs, kit/stadtleben.js), die Kamera, die sie zeigt (ohne: am Steuer), und ob es
+    // dazu einen Rückspiegel gibt
     this.aussen = SOMMER_TEMP;
     this.uhr = START_MINUTEN;
     this.kamera = null;
+    this.spiegel = true;
   }
 
   /** Temperatur (°C) im Ort p, nach der sich die Menschen kleiden. */
@@ -502,7 +506,7 @@ export class Towns {
       g.matrixWorldNeedsUpdate = true;
       if (g.pending && (now || g.pendingFar || d0 < BUILD_NEAR)) this.weiter(it, now);
       if (here && d0 < ALIVE) {
-        g.update(t, -d0, this.kamera && augeIn(g, this.kamera));
+        g.update(t, -d0, this.kamera && augeIn(g, this.kamera, this.spiegel));
         it.famila?.update(t, -d0);
       }
       if (g.river) {
