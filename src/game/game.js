@@ -842,6 +842,8 @@ export class Game {
     if (k === 'tempo') return Math.abs(this.player.kmh) >= TEMPO_GRUND.tempo;
     if (k === 'stau') return !!this.stuck;
     if (k === 'funkloch') return this.t - this.funklochT < 90;
+    // (ein Kratzer, während der Satz wartet: economy.js cheer)
+    if (k === 'sauber') return this.eco.causes.up.sauber > 0;
     return true;
   }
 

@@ -244,8 +244,11 @@ export class Studio {
     // FOLGE_HALTEN)
     if (g.folgeIn?.() < STUDIO_VOR_FOLGE) return;
     let text;
-    // der Grund, den der Satz nennt (why): Er muss noch stimmen, wenn der Satz dran ist – sonst entfällt er
+    // der Grund, den der Satz nennt (why), und seine Teile mit ihren Stichworten (roh): Beides muss noch stimmen, wenn der
+    // Satz dran ist – sonst entfällt er
     let grundWhy = null;
+    const roh = [];
+    const neu = (list, key) => this.fresh(list, key, roh);
     if (mood) {
       // Woran es liegt, sagt es gern dazu: bei guter Laune das Schöne, bei schlechter den Kummer – und in der Mitte
       // das, was die Stimmung gerade dorthin gebracht hat.
@@ -253,21 +256,21 @@ export class Studio {
       const dir = lv > 2 ? 'up' : lv < 2 ? 'down' : this.trend;
       const frisch = (k) => !(g.t - (this.whyT.get(dir + k) ?? -Infinity) < ANSAGE.grund);
       let why = dir && chance(0.75) ? g.eco.why(dir, this.why, (k) => g.causeTrue(k) && frisch(k)) : null;
-      if (lv === 2 && this.trend) text = this.fresh(STUDIO.turn[this.trend], 'turn' + this.trend);
-      else text = why ? this.fresh(STUDIO.short[lv], 'short' + lv) : this.fresh(STUDIO.levels[lv], 'level' + lv);
+      if (lv === 2 && this.trend) text = neu(STUDIO.turn[this.trend], 'turn' + this.trend);
+      else text = why ? neu(STUDIO.short[lv], 'short' + lv) : neu(STUDIO.levels[lv], 'level' + lv);
       // (war jeder Satz davon eben erst dran, nimmt es einen anderen zur selben Stufe, dann ohne Anlass dahinter. Bis
       // 23.12.2026 schwieg es stattdessen: Nach zwölf Minuten bester Laune waren alle elf langen Sätze dran gewesen, die
       // neun kurzen nicht. Rüttel-Probe, Verschiebung 301)
       if (text === null) {
         why = null;
-        text = this.fresh(STUDIO.levels[lv], 'level' + lv) ?? this.fresh(STUDIO.short[lv], 'short' + lv);
+        text = neu(STUDIO.levels[lv], 'level' + lv) ?? neu(STUDIO.short[lv], 'short' + lv);
       }
       this.trend = null;
       this.moodT = g.t;
       this.due = rand(52, 72);
       // (war jeder Satz dieser Stufe eben erst dran, schweigt es diesmal: ANSAGE)
       if (text === null) return;
-      const grund = why ? this.fresh(STUDIO.why[dir][why], dir + why) : null;
+      const grund = why ? neu(STUDIO.why[dir][why], dir + why) : null;
       if (grund) {
         text += ' ' + grund;
         grundWhy = why;
@@ -276,7 +279,7 @@ export class Studio {
       }
     } else if (cheer) {
       const c = this.cheer;
-      const satz = c.text || this.fresh(c.pool, 'praise' + c.kind);
+      const satz = c.text || neu(c.pool, 'praise' + c.kind);
       this.cheer = null;
       if (satz === null) return;
       text = c.text || fillTemplate(satz, c.vars);
@@ -284,24 +287,26 @@ export class Studio {
       // (die Stimmungsansage wartet danach einen Moment, damit nicht Satz an Satz kommt)
       this.due = Math.max(this.due, 10);
     } else if (greet) {
-      text = fillTemplate(this.fresh(STUDIO.greet, 'greet'), { name: this.greet.name });
+      text = fillTemplate(neu(STUDIO.greet, 'greet'), { name: this.greet.name });
       this.greet = null;
     } else {
       this.extra = null;
       this.extraT = g.t;
       if (alter) {
-        text = fillTemplate(this.fresh(STUDIO.alter, 'alter'), { name: x.name, betrag: fmtCent(x.amount) });
+        text = fillTemplate(neu(STUDIO.alter, 'alter'), { name: x.name, betrag: fmtCent(x.amount) });
         this.due = Math.max(this.due, 12);
-      } else if (x.kind === 'thanks') text = fillTemplate(this.fresh(STUDIO.thanks, 'thanks'), { name: x.name, betrag: fmtCent(x.amount) });
-      else text = fillTemplate(this.fresh(STUDIO.total, 'total'), { summe: fmtEuro(Math.floor(g.money)) });
+      } else if (x.kind === 'thanks') text = fillTemplate(neu(STUDIO.thanks, 'thanks'), { name: x.name, betrag: fmtCent(x.amount) });
+      else text = fillTemplate(neu(STUDIO.total, 'total'), { summe: fmtEuro(Math.floor(g.money)) });
     }
     let line = null;
     const said = text.replace(/_/g, ' ');
     // (wartet der Satz und fährt Mini Adam inzwischen wieder 200, sagt niemand mehr „Sie gähnen und wollen Tempo“:
     // wortlaut prüft den Grund, wenn der Satz dran ist – der Eigentümer, 19.12.2026: „Solche Meldungen sollen in der
     // Warteschlange verfallen, wenn sie nicht mehr gültig sind.“)
-    const wortlaut = grundWhy ? () => (g.causeTrue(grundWhy) ? said : null) : undefined;
-    const dur = g.speech.say(said, this.voice(), { ...(wortlaut ? { wortlaut } : {}), gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    // (ebenso die Stichworte. Code-Audit 11 R73-A3, 24.12.2026: „Die wollen die linke Spur sehen.“ kam sechs Sekunden,
+    // nachdem sie wieder zu war. Wer dem Satz folgte, fuhr ohne Freischaltung links und zahlte Strafe)
+    const wortlaut = () => ((!grundWhy || g.causeTrue(grundWhy)) && roh.every((l) => g.fits(l)) ? said : null);
+    const dur = g.speech.say(said, this.voice(), { wortlaut, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
   }
@@ -478,8 +483,11 @@ export class Studio {
     return key;
   }
 
-  /** Ein Satz aus der Liste, aber keiner der beiden zuletzt gesagten (key: je Liste ein Gedächtnis). */
-  fresh(list, key) {
+  /**
+   * Ein Satz aus der Liste, aber keiner der beiden zuletzt gesagten (key: je Liste ein Gedächtnis). roh: Feld, in das er
+   * mit seinen Stichworten kommt (Game.fits).
+   */
+  fresh(list, key, roh = null) {
     const used = this.used[key] || (this.used[key] = []);
     // (nur Sätze, die gerade stimmen: FACTS – und davon einer, der nicht eben erst dran war; jeder höchstens alle
     // ANSAGE.sperre Sekunden. Ist keiner so lange her: ein fester Satz ohne Namen oder Betrag gar nicht – null, das Studio
@@ -498,6 +506,7 @@ export class Studio {
     used.push(i);
     if (used.length > Math.min(2, list.length - 1)) used.shift();
     this.gesagt.set(list[i], t);
+    roh?.push(list[i]);
     return untag(list[i]);
   }
 }

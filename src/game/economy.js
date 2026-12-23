@@ -293,6 +293,8 @@ export class Economy {
     if (kind === 'crash' || kind === 'scrape' || kind === 'scrapeHard') {
       this.cleanT = 0;
       this.cleanN = 0;
+      // (und niemand lobt die saubere Fahrt von eben: „Kein Kratzer, das fällt ihnen auf.“, Game.causeTrue)
+      this.causes.up.sauber = 0;
     }
   }
 
