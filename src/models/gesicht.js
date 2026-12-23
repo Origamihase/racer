@@ -1,0 +1,458 @@
+// Gesicht und Einzelheiten der Pkw (models/karosserie.js): Scheinwerfer, Grill, Stoßfänger, Rückleuchten, Fugen, Griffe,
+// Spiegel, Wischer und was man durch die Scheiben sieht. Fast alles liegt als Auflage auf dem Blech oder dem Glas
+// (models/blech.js Grund); wo es sitzt, steht je Typ in models/autotypen.js. Die mittlere Form (stufe 1) und die ferne (2)
+// haben nur, was man dort noch sieht: Leuchten, Grill, Stoßfänger, Spiegel.
+import { lerp } from '../util.js';
+import { band, imFeld, Netz, oval, quader, ring, rundeck, stab, teilfeld } from './blech.js';
+import { SCHILD_FELD_ANTEIL } from './fernform.js';
+
+const { abs, acos, cos, max, min, PI, sin } = Math;
+
+/** Ort auf der Haut: ['v', x, y] vorn quer, ['s', u, y] an der Seite längs, ['h', x, y] hinten quer → [Weg t, Höhe y]. */
+const ort = (K, [wo, a, y]) => [wo === 'v' ? K.G.vorn(a) : wo === 's' ? K.G.seite(a) : K.G.hinten(a), y];
+/** Feld um die Wagenmitte (vorn oder hinten), halbe Breite und Höhe unten und oben: die rechte Hälfte genügt. */
+const mittig = (K, wo, [x0, y0], [x1, y1]) => {
+  const m = wo === 'v' ? 0 : K.G.lang;
+  const e = (x, y) => (wo === 'v' ? [K.G.vorn(x), y] : [K.G.hinten(x), y]);
+  const [p, q] = [e(x0, y0), e(x1, y1)];
+  return [[2 * m - p[0], y0], p, q, [2 * m - q[0], y1]];
+};
+
+// ---------------------------------------------------------------------------
+// Vorn
+
+/** Tagfahrlicht, wenn der Typ kein eigenes hat: ein Band am unteren Rand, außen nach oben (Anteile im Scheinwerfer). */
+const TAG = [[0.05, 0.15], [0.4, 0.15], [0.86, 0.19], [0.925, 0.45], [0.9, 0.78]];
+
+/** Umriss u um den runden Scheinwerfer S drehen. */
+const augenDreh = (K, S, u) => {
+  const [a, b] = ort(K, S.oval);
+  const w = S.dreh ?? 0;
+  return u.map(([x, y]) => [a + (x - a) * cos(w) - (y - b) * sin(w), b + (x - a) * sin(w) + (y - b) * cos(w)]);
+};
+/** Ring im runden Scheinwerfer: außen k, so breit wie breit (Anteile des Radius). */
+const augenRing = (K, S, k, breit) => {
+  const [a, b] = ort(K, S.oval);
+  const [ra, rb] = S.r;
+  return ring(a, b, ra * k, rb * k, min(ra, rb) * breit, 16).map((u) => augenDreh(K, S, u));
+};
+
+/** Runder Scheinwerfer: unter klarem Glas ein Ring aus Tagfahrlicht um die Linse. */
+function augen(n, K, S, stufe) {
+  const { haut } = K.auf;
+  const [a, b] = ort(K, S.oval);
+  const [ra, rb] = S.r;
+  const o = (k, spalte, l, m = 16) => haut.auflegen(n, augenDreh(K, S, oval(a, b, ra * k, rb * k, m)), spalte, { ueber: 0.004 + 0.0015 * l, lage: 1 + l, glatt: K.glasig });
+  if (stufe > 0) {
+    o(1, 'rahmen', 0, 10);
+    o(0.66, 'linse', 1, 8);
+    return;
+  }
+  o(1.1, 'chrom', 0);
+  o(1, 'glas', 1);
+  for (const u of augenRing(K, S, 0.86, 0.15)) haut.auflegen(n, u, 'tagfahr', { ueber: 0.007, lage: 3, glatt: K.glasig });
+  o(0.56, 'chrom', 2);
+  o(0.44, 'linse', 3);
+}
+
+export function scheinwerfer(n, K, S, stufe) {
+  if (S.oval) {
+    augen(n, K, S, stufe);
+    return;
+  }
+  const { haut } = K.auf;
+  const e = S.ecken.map((o) => ort(K, o));
+  if (stufe > 0) {
+    haut.auflegen(n, e, 'rahmen', { ueber: 0.005 });
+    haut.auflegen(n, teilfeld(e, 0.1, 0.74, 0.2, 0.84), 'linse', { ueber: 0.008, lage: 2 });
+    return;
+  }
+  const am = (q) => imFeld(e, q);
+  haut.auflegen(n, rundeck(e, S.rund ?? 0.03, 3), 'glas', { glatt: K.glasig });
+  for (const q of S.linsen ?? [[0.12, 0.4, 0.34, 0.86], [0.47, 0.72, 0.36, 0.86]]) {
+    const f = teilfeld(e, ...q);
+    haut.auflegen(n, rundeck(f, 0.032, 2), 'chrom', { ueber: 0.006, lage: 2, glatt: K.glasig });
+    haut.auflegen(n, rundeck(teilfeld(f, 0.13, 0.87, 0.16, 0.84), 0.024, 2), 'linse', { ueber: 0.0075, lage: 3, glatt: K.glasig });
+  }
+  haut.alle(n, band((S.tag ?? TAG).map(am), S.tagBreit ?? 0.016), 'tagfahr', { ueber: 0.0075, lage: 3 });
+}
+
+/** Grill, Einlässe und Nebelleuchten (g: models/autotypen.js gesicht). */
+export function vorn(n, K, g, stufe) {
+  const { haut } = K.auf;
+  const nah = stufe === 0;
+  for (const G of g.grill ?? []) {
+    const e = mittig(K, 'v', G.unten, G.oben);
+    if (G.rahmen && nah) {
+      const r = 0.016;
+      haut.auflegen(n, rundeck([[e[0][0] - r, e[0][1] - r], [e[1][0] + r, e[1][1] - r], [e[2][0] + r, e[2][1] + r], [e[3][0] - r, e[3][1] + r]], (G.rund ?? 0.03) + r, 3), G.rahmen);
+    }
+    haut.auflegen(n, nah ? rundeck(e, G.rund ?? 0.03, 3) : e, 'einlass', G.rahmen && nah ? { ueber: 0.006, lage: 2 } : undefined);
+    if (!nah) continue;
+    const [q, hoehe] = [G.streben ?? 3, G.dick ?? 0.009];
+    for (let k = 1; k <= q; k++) {
+      const t = k / (q + 1);
+      haut.auflegen(n, teilfeld(e, 0.03, 0.97, t - hoehe / 2 / (e[3][1] - e[0][1]), t + hoehe / 2 / (e[3][1] - e[0][1])), G.strebe ?? 'felgeTief', { ueber: 0.008, lage: 3 });
+    }
+  }
+  for (const [ecken, rund, spalte, l = 1] of g.vorn ?? []) haut.auflegen(n, nah ? rundeck(ecken.map((o) => ort(K, o)), rund, 3) : ecken.map((o) => ort(K, o)), spalte ?? 'einlass', { ueber: 0.002 + 0.002 * l, lage: l });
+  if (!nah) return;
+  for (const o of g.nebel ?? []) {
+    const [a, b] = ort(K, o);
+    haut.auflegen(n, oval(a, b, 0.036), 'chrom', { ueber: 0.006, lage: 2 });
+    haut.auflegen(n, oval(a, b, 0.027), 'linse', { ueber: 0.0075, lage: 3 });
+  }
+}
+
+/** Neutrales Zeichen vorn und hinten (keine echte Marke): ein Ring aus Chrom auf einer dunklen Scheibe. */
+export function zeichen(n, K, t, y, r = 0.05) {
+  K.auf.haut.auflegen(n, oval(t, y, r, r, 14), 'rahmen', { ueber: 0.01, lage: 4 });
+  K.auf.haut.alle(n, ring(t, y, r * 0.86, r * 0.86, r * 0.27), 'chrom', { ueber: 0.013, lage: 5 });
+}
+
+// ---------------------------------------------------------------------------
+// Hinten
+
+/** Worauf eine Rückleuchte liegt und ihre Ecken darauf: die Haut oder eine ebene Rückwand (auf, Ecken dort [x, y]). */
+const leuchtenOrt = (K, R) => (R.auf ? [K.auf[R.auf], R.ecken, null] : [K.auf.haut, R.ecken.map((o) => ort(K, o)), K.glasig]);
+
+/** Rückleuchte: rotes Glas, darin Rücklicht (band), Bremslicht und Rückfahrlicht. */
+export function leuchteHinten(n, K, R, stufe) {
+  const [haut, e, glatt] = leuchtenOrt(K, R);
+  if (stufe > 0) {
+    // (so hell wie die Nahform: oben das Rücklicht, darunter, was nur beim Bremsen leuchtet)
+    haut.auflegen(n, e, 'lichtGlas', { ueber: 0.005 });
+    haut.auflegen(n, teilfeld(e, 0.05, 0.92, 0.5, 0.88), 'licht', { ueber: 0.008, lage: 2 });
+    haut.auflegen(n, teilfeld(e, 0.08, 0.84, 0.14, 0.46), 'bremse', { ueber: 0.008, lage: 2 });
+    return;
+  }
+  haut.auflegen(n, rundeck(e, R.rund ?? 0.03, 3), 'lichtGlas', { ueber: 0.005, glatt });
+  const o = { ueber: 0.0075, lage: 3, glatt };
+  for (const [punkte, breit] of R.band ?? [[[[0.05, 0.84], [0.45, 0.84], [0.88, 0.82], [0.94, 0.55], [0.92, 0.2]], 0.022]]) haut.alle(n, band(punkte.map((q) => imFeld(e, q)), breit), 'licht', o);
+  for (const q of R.bremse ?? [[0.1, 0.8, 0.2, 0.62]]) haut.auflegen(n, rundeck(teilfeld(e, ...q), 0.016, 2), 'bremse', o);
+  for (const q of R.rueckfahr ?? []) haut.auflegen(n, rundeck(teilfeld(e, ...q), 0.01, 2), 'klarglas', o);
+}
+
+function hinten(n, K, g, stufe) {
+  const { haut } = K.auf;
+  const nah = stufe === 0;
+  for (const [a, b, rund, spalte, l = 1] of g.mitte ?? []) if (nah || (spalte !== 'fuge' && spalte !== 'chrom')) haut.auflegen(n, nah ? rundeck(mittig(K, 'h', a, b), rund, 3) : mittig(K, 'h', a, b), spalte, { ueber: 0.002 + 0.002 * l, lage: l });
+  for (const [ecken, rund, spalte] of g.hinten ?? []) if (nah || spalte === 'lippe') haut.auflegen(n, nah ? rundeck(ecken.map((o) => ort(K, o)), rund, 3) : ecken.map((o) => ort(K, o)), spalte, { ueber: 0.006, lage: 2 });
+  if (!nah) return;
+  for (const [x, y, b, h] of g.auspuff ?? []) {
+    const [a] = ort(K, ['h', x, y]);
+    const f = (k) => [[a - b * k, y - h * k], [a + b * k, y - h * k], [a + b * k, y + h * k], [a - b * k, y + h * k]];
+    haut.auflegen(n, rundeck(f(1), h * 0.9, 3), 'chrom', { ueber: 0.02, lage: 3 });
+    haut.auflegen(n, rundeck(f(0.72), h * 0.6, 3), 'rahmen', { ueber: 0.022, lage: 4 });
+  }
+}
+
+/** Mitte des Kennzeichens hinten und vorn: [y, z] (die Tafel steht senkrecht davor). tafel: [vorn y, hinten y, hinten u]. */
+export function tafelOrt(K, g) {
+  const [yv, yh, uh] = g.tafel ?? [0.47, 0.66];
+  const tief = (t, y, f) => f(...[-0.054, 0, 0.054].map((d) => K.haut.f(t, y + d)[2]));
+  return { vorn: [yv, tief(0, yv, min) - 0.014], hinten: [yh, (uh ? K.z(uh) : tief(K.G.lang, yh, max)) + 0.014] };
+}
+
+/** Fernform: die Kennzeichen als Felder der Palette (nah sind sie ein eigenes Netz mit der Schrift), links das blaue. */
+export function tafeln(n, { vorn: [yv, zv], hinten: [yh, zh] }) {
+  const x = 0.26 - 0.52 * SCHILD_FELD_ANTEIL;
+  const feld = (x0, x1, y, z, d, teil) => n.quad([x0, y - 0.056, z], [x1, y - 0.056, z], [x1, y + 0.056, z], [x0, y + 0.056, z], teil, [0, 0, d], 2);
+  n.beide(() => {
+    for (const [y, z, d] of [[yh, zh, 1], [yv, zv, -1]]) {
+      feld(-0.26 * d, -x * d, y, z, d, 'schildFeld');
+      feld(-x * d, 0.26 * d, y, z, d, 'schild');
+    }
+  });
+}
+
+/**
+ * Blinker einer Seite (s: 1 rechts, −1 links): vorn das Tagfahrlicht in Orange, hinten ein Feld der Rückleuchte, dazu
+ * ein Streifen außen am Spiegel. Ein eigenes Netz, das nur zu sehen ist, solange er leuchtet (models/vehicles.js).
+ */
+export function blinker(K, s) {
+  const n = new Netz();
+  const g = K.p.gesicht;
+  blinkerVorn(n, K, g.scheinwerfer);
+  const R = g.rueckleuchten;
+  const [grund, e, glatt] = leuchtenOrt(K, R);
+  for (const q of R.blinker ?? [[0.34, 0.86, 0.2, 0.62]]) grund.auflegen(n, rundeck(teilfeld(e, ...q), 0.016, 2), 'blinker', { ueber: 0.012, lage: 0, glatt });
+  const m = spiegelMitte(K);
+  n.quad([m[0] - 0.02, m[1] - 0.012, m[2] - 0.071], [m[0] + 0.07, m[1] - 0.012, m[2] - 0.052], [m[0] + 0.07, m[1] + 0.008, m[2] - 0.052], [m[0] - 0.02, m[1] + 0.008, m[2] - 0.071], 'blinker', [0, 0, -1]);
+  n.quad([m[0] + 0.07, m[1] - 0.012, m[2] - 0.052], [m[0] + 0.104, m[1] - 0.012, m[2] + 0.012], [m[0] + 0.104, m[1] + 0.008, m[2] + 0.012], [m[0] + 0.07, m[1] + 0.008, m[2] - 0.052], 'blinker', [1, 0, -0.5]);
+  return n.einzeln(s);
+}
+
+/** Vorderer Blinker: das Tagfahrlicht des Scheinwerfers S in Orange. */
+export function blinkerVorn(n, K, S) {
+  const { haut } = K.auf;
+  const o = { ueber: 0.012, lage: 0, glatt: K.glasig };
+  if (S.oval) for (const u of augenRing(K, S, 0.9, 0.24)) haut.auflegen(n, u, 'blinker', o);
+  else {
+    const e = S.ecken.map((q) => ort(K, q));
+    haut.alle(n, band((S.tag ?? TAG).map((q) => imFeld(e, q)), (S.tagBreit ?? 0.016) * 1.5), 'blinker', o);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Seiten, Fugen, Anbauteile
+
+function fugen(n, K, g) {
+  const { auf, G, rand, breit, p, rA, wr, cl } = K;
+  const T = p.tueren;
+  const f = 0.011;
+  const o = { ueber: 0.002, lage: 1 };
+  const farbe = K.fuge ?? 'fuge';
+  const haut = (punkte, b = f) => auf.haut.alle(n, band(punkte, b), farbe, o);
+  const an = (u, y) => [G.seite(u), y];
+  const y0 = cl + 0.125;
+  const oben = (u) => rand(u) - 0.004;
+  const ende = T.hinten ?? T.b;
+  // vordere Tür: vorn leicht nach vorn geschwungen, B-Säule senkrecht; unten am Schweller entlang
+  haut([an(T.vorn, oben(T.vorn)), an(T.vorn, lerp(y0, rand(T.vorn), 0.6)), an(T.vorn + 0.025, lerp(y0, rand(T.vorn), 0.22)), an(T.vorn + 0.06, y0), an(T.hinten ? min(ende, K.axles[1] - rA - 0.07) : T.b, y0), ...(T.hinten ? [] : [an(T.b, oben(T.b))])]);
+  if (T.hinten) {
+    haut([an(T.b, oben(T.b)), an(T.b, y0)]);
+    // die hintere Tür läuft um den Radlauf herum
+    const a = K.axles[1];
+    const r = rA + 0.075;
+    const w0 = acos(min(1, max(-1, (a - T.hinten) / r)));
+    const bogen = Array.from({ length: 5 }, (_, i) => {
+      const w = lerp(w0, 0.1, i / 4);
+      return an(a - r * cos(w), wr + r * sin(w));
+    });
+    haut([an(T.hinten, oben(T.hinten)), ...bogen, an(min(T.hinten, a - r), y0)]);
+  }
+  // Haube: an den Seiten bis zur Scheibe, vorn quer über die Kante
+  const h = g.haube ?? {};
+  const uH = [h.von ?? 0.36, lerp(h.von ?? 0.36, p.hood, 0.35), lerp(h.von ?? 0.36, p.hood, 0.7), p.hood + 0.12];
+  auf.haube.alle(n, band(uH.map((u) => [breit(u) - 0.055, u]), f), farbe, o);
+  haut([[0, p.nose - 0.024], [G.vorn(h.breit ?? 0.43), p.nose - 0.024]], 0.009);
+  // Heckklappe: neben den Leuchten hinunter, unten quer
+  if (g.klappe) {
+    const { x: [xU, xO], y } = g.klappe;
+    haut([[G.hinten(xO), K.hinten - 0.004], [G.hinten(xU), y], [G.lang, y]]);
+  }
+}
+
+function griffe(n, K) {
+  const { auf, haut, G, knick, p } = K;
+  for (const u of [p.tueren.b - 0.17, ...(p.tueren.hinten ? [p.tueren.hinten - 0.2] : [])]) {
+    const y = knick(u) + (p.griffHoch ?? 0.028);
+    const t = G.seite(u);
+    auf.haut.auflegen(n, oval(t - 0.015, y - 0.004, 0.06, 0.024, 10), 'fuge', { ueber: 0.0025 });
+    const P = [[-0.095, 0.004], [-0.075, 0.026], [0.075, 0.026], [0.095, 0.004]].map(([a, d]) => haut.ecke(t + a, y, d).slice(0, 3));
+    stab(n, P, 0.0115, p.griff ?? 'lack', { platt: 1.1, enden: false });
+  }
+}
+
+/** Mitte des rechten Außenspiegels; dazu der Punkt an der Scheibe, an dem sein Fuß sitzt. */
+function spiegelMitte(K) {
+  const { seite, saeule, rand, p } = K;
+  const u = saeule.a(0.1) + (p.spiegel?.u ?? 0.1);
+  const y = rand(u) + 0.085 * (p.spiegel?.hoch ?? 1);
+  const [x, , z] = seite.f(u, y);
+  const m = [x + 0.125, y, z - 0.01];
+  m.fuss = [x, y, z];
+  return m;
+}
+
+/** Außenspiegel: ein gerundetes Gehäuse auf kurzem Fuß, hinten das Spiegelglas. */
+function spiegel(n, K, stufe) {
+  const { p } = K;
+  const m = spiegelMitte(K);
+  const [x, y, z] = m.fuss;
+  const { farbe = 'lack', hoch = 1 } = p.spiegel ?? {};
+  if (stufe > 0) {
+    quader(n, m, [0.095, 0.06 * hoch, 0.045], farbe);
+    return;
+  }
+  // Querschnitt: ein Zehneck mit runden Ecken; Schichten von hinten (Glas) nach vorn (Kuppe)
+  const schicht = (k, dz) => Array.from({ length: 10 }, (_, i) => {
+    const w = ((i + 0.5) / 10) * PI * 2;
+    const f = 1 / (abs(cos(w)) ** 3 + abs(sin(w)) ** 3) ** (1 / 3);
+    return [m[0] + 0.1 * k * cos(w) * f + 0.012 * (1 - k), m[1] + 0.066 * hoch * k * sin(w) * f, m[2] + dz];
+  });
+  const R = [schicht(0.97, 0.05), schicht(1, 0.03), schicht(0.96, -0.025), schicht(0.7, -0.062)];
+  for (let i = 0; i < R.length - 1; i++) {
+    for (let k = 0; k < 10; k++) {
+      const j = (k + 1) % 10;
+      const mitte = [0, 1, 2].map((a) => (R[i][k][a] + R[i][j][a] + R[i + 1][k][a] + R[i + 1][j][a]) / 4 - m[a]);
+      n.quad(R[i][k], R[i][j], R[i + 1][j], R[i + 1][k], farbe, mitte);
+    }
+  }
+  n.faecher([m[0], m[1], m[2] - 0.075], R[3], farbe, 0, [0, 0, -1]);
+  n.faecher([m[0], m[1], m[2] + 0.05], R[0], 'rahmen', 0, [0, 0, 1]);
+  n.klein(() => n.faecher([m[0], m[1], m[2] + 0.052], R[0].map((q) => [lerp(m[0], q[0], 0.86), lerp(m[1], q[1], 0.84), m[2] + 0.052]), 'glasHell', 1, [0, 0, 1]));
+  stab(n, [[x - 0.03, y - 0.075 * hoch, z + 0.01], [m[0] - 0.05, m[1] - 0.045 * hoch, m[2] + 0.005]], 0.022, 'rahmen', { enden: false, platt: 0.7 });
+}
+
+/** Dachkantenspoiler: verlängert das Dach über die Heckscheibe, hinten darin die dritte Bremsleuchte. */
+function spoiler(n, K, stufe) {
+  const S = K.p.spoiler;
+  if (!S) return;
+  const { dach, dachB, p, z } = K;
+  const J = [5, 3, 2][stufe];
+  const lang = S.lang ?? 0.13;
+  const u0 = p.re - 0.05;
+  const xB = dachB(p.re) - 0.055;
+  const fall = 0.02 + lang * 0.1;
+  const R = Array.from({ length: J + 1 }, (_, j) => {
+    const s = j / J;
+    const x = xB * s;
+    // zur Seite hin kürzer und flacher, damit er in die Säule ausläuft
+    const [k, l] = [1 - 0.55 * s ** 4, lang * (1 - 0.35 * s ** 3)];
+    const [, y0] = dach.f(x, u0);
+    return [[x, y0 + 0.002, z(u0)], [x, y0 - fall * 0.5, z(p.re + l)], [x, y0 - fall * 0.5 - 0.03 * k, z(p.re + l - 0.004)], [x, y0 - fall - 0.035 * k - 0.012, z(p.re - 0.03)]];
+  });
+  for (let j = 0; j < J; j++) {
+    const [a, b] = [R[j], R[j + 1]];
+    n.quad(a[0], b[0], b[1], a[1], 'lack', [0, 1, 0.1]);
+    n.quad(a[1], b[1], b[2], a[2], S.farbe ?? 'lack', [0, 0, 1]);
+    n.quad(a[2], b[2], b[3], a[3], 'lippe', [0, -1, 0]);
+  }
+  n.quad(R[J][0], R[J][1], R[J][2], R[J][3], 'lack', [1, 0, 0]);
+  if (stufe > 0) return;
+  const [, a, b] = R[0];
+  const at = (x, s) => [x, lerp(a[1], b[1], s), lerp(a[2], b[2], s) + 0.004];
+  n.klein(() => n.beide(() => n.quad(at(-0.17, 0.3), at(0.17, 0.3), at(0.17, 0.72), at(-0.17, 0.72), 'bremse', [0, 0, 1], 1)));
+}
+
+/** Antennenflosse hinten auf dem Dach. */
+function antenne(n, K) {
+  const { dach, p, z } = K;
+  const u = p.antenne ?? p.re - 0.24;
+  const [, y] = dach.f(0, u);
+  const spitze = [0, y + 0.05, z(u) + 0.075];
+  const [v, h] = [[0, y - 0.004, z(u) - 0.1], [0, y - 0.004, z(u) + 0.09]];
+  n.beide(() => {
+    for (const s of [-1, 1]) {
+      const q = [s * 0.026, y - 0.006, z(u) + 0.05];
+      n.tri(v, q, spitze, p.dachFarbe ?? 'lack', [s, 0.4, -0.2]);
+      n.tri(q, h, spitze, p.dachFarbe ?? 'lack', [s, 0.4, 0.4]);
+    }
+  });
+}
+
+function wischer(n, K, g) {
+  const { auf, xVorn } = K;
+  const xw = xVorn(0) - 0.08;
+  const o = { ueber: 0.013, lage: 6 };
+  // (zwei Arme in dieselbe Richtung: jeder für sich, nicht gespiegelt)
+  n.beide(() => {
+    auf.front.alle(n, band([[xw * 0.05, 0.065], [xw * 0.45, 0.058], [xw * 0.84, 0.068]], 0.016), 'rahmen', o);
+    auf.front.alle(n, band([[xw * 0.84, 0.03], [xw * 0.42, 0.07]], 0.013), 'rahmen', { ueber: 0.016, lage: 7 });
+  });
+  auf.front.alle(n, band([[xw * 0.03, 0.068], [xw * 0.42, 0.058], [xw * 0.82, 0.065]], 0.016), 'rahmen', { ...o, links: true });
+  auf.front.alle(n, band([[xw * 0.03, 0.03], [xw * 0.4, 0.07]], 0.013), 'rahmen', { ueber: 0.016, lage: 7, links: true });
+  if (!g.heckwischer) return;
+  n.beide(() => auf.heck.alle(n, band([[0, 0.035], [0.09, 0.085], [0.36, 0.105]], 0.016), 'rahmen', o));
+  auf.heck.auflegen(n, oval(0, 0.035, 0.026, 0.026, 8), 'rahmen', { ueber: 0.015, lage: 7 });
+}
+
+/**
+ * Hinter den Scheiben: Sitze mit Kopfstützen, am Steuer (links) ein Mensch. Gezeichnet auf dem Glas, dort, wo man sie
+ * aus einiger Entfernung in Augenhöhe durch die Scheibe sähe.
+ */
+function insassen(n, K) {
+  const { auf, front, heck, saeule, rand, p, kante, langV, langH } = K;
+  const sitz = 0.37; // Mitte eines Sitzes quer
+  const gurt = p.belt;
+  const k = min(1, (kante(lerp(p.ws, p.re, 0.4)) - gurt) / 0.44); // niedrige Dächer: alles etwas kleiner
+  // Höhe über dem Boden → Stelle auf der schrägen Scheibe (Umrisse in echten Maßen angeben)
+  const glas = (fl, lang) => {
+    const [y0, y1] = [fl.f(0, 0)[1], fl.f(0, 1)[1]];
+    return (u) => u.map(([x, y]) => [x, ((y - y0) / (y1 - y0)) * lang]);
+  };
+  const V = glas(front, langV);
+  const H = glas(heck, langH);
+  const lagen = [{ ueber: 0.006, lage: 3 }, { ueber: 0.007, lage: 4 }, { ueber: 0.008, lage: 5 }];
+  const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r * k, 2);
+  // ein Sitz: Lehne und Kopfstütze
+  const lehne = (y0) => [kasten(sitz, y0, 0.2 * k, 0.17 * k, 0.2 * k, 0.05), kasten(sitz, y0 + 0.22 * k, 0.1 * k, 0.09 * k, 0.11 * k, 0.035)];
+  const yS = gurt + 0.05;
+  const yK = gurt + 0.3 * k; // Mitte des Kopfs
+  const rechts = (fn) => n.beide(fn);
+  // durch die Frontscheibe
+  for (const u of lehne(yS)) {
+    rechts(() => auf.front.auflegen(n, V(u), 'sitz', lagen[0]));
+    auf.front.auflegen(n, V(u), 'sitz', { ...lagen[0], links: true });
+  }
+  const mensch = [
+    [kasten(sitz, yS - 0.01, 0.2 * k, 0.13 * k, 0.17 * k, 0.06), 'jacke', 1],
+    [oval(sitz, yK, 0.075 * k, 0.1 * k, 12), 'gesicht', 1],
+    [kasten(sitz, yK + 0.03 * k, 0.083 * k, 0.062 * k, 0.085 * k, 0.04), 'haare', 2],
+  ];
+  for (const [u, farbe, l] of mensch) {
+    auf.front.auflegen(n, V(u), farbe, { ...lagen[l], links: true });
+    rechts(() => auf.front.auflegen(n, V(u), farbe + '2', lagen[l]));
+  }
+  for (const u of ring(sitz, gurt + 0.02, 0.17, 0.13, 0.022, 7, 0.05, 0.45)) auf.front.auflegen(n, V(u), 'sitz', { ...lagen[2], links: true });
+  // durch die Heckscheibe: vorn die Kopfstütze und der Kopf am Steuer, davor die Rückbank
+  if (p.rear !== 'box') {
+    rechts(() => auf.heck.auflegen(n, H(kasten(0.33, gurt + 0.23 * k, 0.085, 0.075, 0.11 * k, 0.03)), 'sitz', lagen[0]));
+    auf.heck.auflegen(n, H(oval(0.33, gurt + 0.3 * k, 0.07 * k, 0.09 * k, 12)), 'haare', { ...lagen[0], links: true });
+    if (p.rear !== 'coupe') auf.heck.auflegen(n, H(kasten(0.36, K.hinten + 0.05, 0.13, 0.11, 0.13 * k, 0.04)), 'sitz', lagen[1]);
+  }
+  // durch die vordere Seitenscheibe: Lehne und Kopfstütze, auf der linken Seite der Mensch am Steuer
+  const uS = saeule.a(0) + (p.sitz ?? 0.98);
+  const s = (liste) => liste.map(([u, t]) => [uS + u, lerp(rand(uS) + 0.04, kante(uS) - 0.03, t)]);
+  const stuhl = [rundeck(s([[-0.01, 0], [0.17, 0], [0.24, 0.5], [0.1, 0.5]]), 0.04, 3), rundeck(s([[0.13, 0.56], [0.24, 0.56], [0.27, 0.84], [0.17, 0.84]]), 0.03, 3)];
+  for (const u of stuhl) auf.seite.auflegen(n, u, 'sitz', lagen[0]);
+  const [mitteK] = s([[0.05, 0.68]]);
+  for (const [u, farbe, l] of [
+    [rundeck(s([[-0.17, 0], [0.12, 0], [0.16, 0.42], [-0.02, 0.44]]), 0.05, 3), 'jacke', 1],
+    [oval(...mitteK, 0.09 * k, 0.105 * k, 12), 'gesicht', 1],
+    [rundeck(s([[0.05, 0.62], [0.16, 0.5], [0.15, 0.93], [-0.02, 0.95], [-0.03, 0.8]]), 0.04, 3), 'haare', 2],
+  ]) auf.seite.auflegen(n, u, farbe, { ...lagen[l], links: true });
+}
+
+/** Radlaufleisten aus dunklem Kunststoff (SUV). */
+function radlaufleisten(n, K) {
+  const V = K.p.verkleidung;
+  if (!V) return;
+  const { haut, G, axles, rA, wr, cl, bogen: m } = K; // (so viele Felder wie der Radlauf darunter: kein Spalt)
+  for (const a of axles) {
+    const reihe = (r) => [
+      haut.ecke(G.seite(a - r), cl + 0.03, 0.007),
+      ...Array.from({ length: m + 1 }, (_, i) => haut.ecke(G.seite(a - r * cos((i / m) * PI)), wr + r * sin((i / m) * PI), 0.007)),
+      haut.ecke(G.seite(a + r), cl + 0.03, 0.007),
+    ];
+    n.gitter([reihe(rA - 0.006), reihe(rA + V)], 'lippe', 1);
+  }
+}
+
+/** Dachreling: zwei Stäbe auf Füßen. */
+function reling(n, K, stufe) {
+  if (!K.p.reling) return;
+  const { dach, dachB, p, z } = K;
+  const us = [p.ws + 0.16, p.ws + 0.26, lerp(p.ws, p.re, 0.5), p.re - 0.22, p.re - 0.1];
+  const P = us.map((u, i) => {
+    const x = dachB(u) - 0.075;
+    return [x, dach.f(x, u)[1] + (i === 0 || i === 4 ? 0 : 0.042), z(u)];
+  });
+  stab(n, stufe === 0 ? P : [P[0], P[1], P[3], P[4]], 0.0135, p.reling, { enden: false });
+}
+
+/** Alles, was auf der Karosserie sitzt. */
+export function einzelheiten(n, K, stufe) {
+  const g = K.p.gesicht;
+  spiegel(n, K, stufe);
+  spoiler(n, K, stufe);
+  if (stufe < 2) reling(n, K, stufe);
+  if (!g) return;
+  n.klein(() => {
+    radlaufleisten(n, K);
+    scheinwerfer(n, K, g.scheinwerfer, stufe);
+    vorn(n, K, g, stufe);
+    leuchteHinten(n, K, g.rueckleuchten, stufe);
+    hinten(n, K, g, stufe);
+    if (stufe > 0) return;
+    if (g.zeichen?.[0]) zeichen(n, K, 0, g.zeichen[0], g.zeichen[2]);
+    if (g.zeichen?.[1]) zeichen(n, K, K.G.lang, g.zeichen[1]);
+    fugen(n, K, g);
+    griffe(n, K);
+    wischer(n, K, g);
+    insassen(n, K);
+  });
+  if (stufe === 0) antenne(n, K);
+}

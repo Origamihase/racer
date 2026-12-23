@@ -1,7 +1,7 @@
 // Material der Autos (Ausbaustufe „Stylized 3D“: Palette seit Paket B2, Formen seit Paket B7 in models/autobau.js).
 //
 // Jeder Pkw und die Zugmaschine des Sattelzugs sind nah wie fern ein einziges Netz mit einem Material: Die Farbe jeder
-// Fläche kommt aus einer kleinen Palette (eine Textur, 32 × 128 Bildpunkte). Jede Fläche zeigt mit ihrer
+// Fläche kommt aus einer kleinen Palette (eine Textur, 64 × 128 Bildpunkte). Jede Fläche zeigt mit ihrer
 // Textur-Koordinate auf eine Spalte (TEIL), jede Wagenfarbe hat zwei Zeilen (Rücklicht, Bremslicht). Zwei weitere
 // Zeilen tragen, wo es leuchtet (nur die Rücklichter) und wie rau und wie metallisch jedes Teil ist. Alle Autos teilen
 // sich damit ein Shader-Programm und eine Textur; Bremsen wechselt nur das Material (nächste Zeile). Nachts leuchten
@@ -14,12 +14,14 @@
 import * as THREE from 'three';
 import { W, METALL_MAX, REGENLICHT_GLSL } from '../curve.js';
 
-const SPALTEN = 32;
+/** Spalten der Palette (eine je Teil); eine Textur-Koordinate u gehört zur Spalte u · SPALTEN − 0,5. */
+export const SPALTEN = 64;
 const ZEILEN = 128;
-const MASKE = ZEILEN - 2; // Zeile: wo es leuchtet
+const MASKE_BREMS = ZEILEN - 4; // Zeile: wo es beim Bremsen leuchtet
+const MASKE = ZEILEN - 2; // Zeile: wo es sonst leuchtet
 const WERTE = ZEILEN - 1; // Zeile: Rauheit (Grün) und Metall (Blau, in Teilen von METALL_MAX)
 /** So viele Wagenfarben fasst die Palette (je zwei Zeilen); wer darüber hinaus käme, behielte die Nahform. */
-export const FARBEN_MAX = MASKE / 2;
+export const FARBEN_MAX = MASKE_BREMS / 2;
 
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const srgb = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
@@ -37,6 +39,7 @@ const RADHAUS = lin(0x0c0c0d);
 const LIPPE_F = lin(0x1b1b1d);
 const LINSE = lin(0xe4ecf4);
 const EINLASS = lin(0x222326);
+const RAHMEN = lin(0x16181b);
 // Kennzeichen (textures.js plateTexture: heller Grund, schwarzer Rand und Schrift, links das blaue Feld): zwei Flächen
 // in den Mitteln der Textur, das blaue Feld (die linken 29 von 256 Texeln, 5,9 cm) und der Rest. Im Browser über die
 // 16 Kennzeichen des Verkehrs gemessen, linear (am 11.12.2026 mit der Schrift des Prüfrechners; der Rest liegt je nach
@@ -48,9 +51,28 @@ const EINLASS = lin(0x222326);
 const SCHILD = [0.644, 0.644, 0.615];
 const SCHILD_FELD = [0.075, 0.099, 0.286];
 export const SCHILD_FELD_ANTEIL = 29 / 256;
-// Blech und Kleinteile: Rauheit und Metall der Materialien der Nahform
-const LACK = { r: 0.36, m: 0.28 };
+// Blech und Kleinteile: Rauheit und Metall. Der Lack spiegelt den Himmel klar genug, dass man die Wölbung von Haube und
+// Flanke liest (bis zum 23.12.2026 Rauheit 0,36: ein stumpfer Schimmer), und bleibt matter als das Spielerauto
+const LACK = { r: 0.24, m: 0.24 };
 const KLEIN = { r: 0.6, m: 0.15 };
+const GLANZ = { r: 0.12, m: METALL_MAX };
+/** Was man durch getöntes Glas sieht: die Farbe f, zum Anteil k aus dem Glas davor. */
+const hinterGlas = (f, k = 0.5) => misch([[GLAS, k], [lin(f), 1 - k]]);
+// Wer im Wagen sitzt, hängt an der Lackfarbe (Zeile der Palette): Kleidung, Haut und Haare am Steuer, und ob jemand
+// daneben sitzt. Ist der Platz leer, haben die drei Spalten die Farbe des Sitzes.
+const KLEIDUNG = [0x8a4a3a, 0x2f6f8f, 0xc9a13a, 0x5a7d4a, 0xd9d4c8, 0x7a4f86, 0xb8543f, 0x3d4a6b];
+const HAUT = [0xe8b898, 0xd9a583, 0xb97f5a, 0xefc6a6, 0x8a5a3e];
+const HAAR = [0x3a2417, 0x17120f, 0xb98d52, 0x8f8f92, 0x6e3b1f, 0x54402c];
+const SITZ = 0x0d1016;
+/** Lackfarbe der Polizei (Silber). In ihrem Wagen sitzen zwei in Uniform. */
+export const POLIZEI_LACK = 0xd9dde2;
+const UNIFORM = 0x1c2c4c;
+/** Aus einer Liste nach der Lackfarbe wählen (n: der wievielte Griff). */
+const nachLack = (z, liste, n) => liste[(Math.imul((z.farbe ?? 0) ^ (n * 0x9e3779b9), 0x85ebca6b) >>> 11) % liste.length];
+const jemand = (z) => z.farbe === POLIZEI_LACK || nachLack(z, [true, false, true, false, false], 7);
+// (zur Uniform gehört eine dunkle Mütze: Sie sitzt, wo sonst die Haare sind)
+const haar = (z, n) => (z.farbe === POLIZEI_LACK ? 0x131c30 : nachLack(z, HAAR, n));
+const kleidung = (z, n) => (z.farbe === POLIZEI_LACK ? UNIFORM : nachLack(z, KLEIDUNG, n));
 // Rad von der Seite: Um die Felge liegt ein dunkler Fleck aus Reifen und Radhaus (radlaufUmriss). Anteile an seiner
 // Fläche im Mittel der acht Typen; das Radhaus hat beim Sportwagen 0,13, beim Kleinwagen 0,36 – beide Farben sind fast
 // schwarz, eine Spalte der Palette genügt für alle
@@ -58,14 +80,15 @@ const RING_RAD = { reifen: 0.7, haus: 0.3 };
 
 /**
  * Spalten der Palette: f Farbe (fest oder aus der Zeile: Wagenfarbe lack, Bremslicht an?), r Rauheit, m Metall,
- * licht: leuchtet (Rück- und Bremslicht), vorn: leuchtet nachts (Scheinwerfer).
+ * licht: leuchtet (Rück- und Bremslicht), brems: leuchtet nur beim Bremsen, vorn: leuchtet nachts (Scheinwerfer),
+ * nachts: leuchtet nachts in der eigenen Farbe (Seitenleuchten, ein erhelltes Fenster).
  */
 const TEILE = [
   ['lack', { f: (z) => z.lack, ...LACK }],
   ['glas', { f: () => GLAS, r: 0.12, m: METALL_MAX }],
   ['rad', { f: () => misch([[REIFEN, RING_RAD.reifen], [RADHAUS, RING_RAD.haus]]), r: RING_RAD.reifen * KLEIN.r + RING_RAD.haus * 0.85, m: RING_RAD.reifen * KLEIN.m }],
   ['felge', { f: () => FELGE, ...KLEIN }],
-  ['reifen', { f: () => REIFEN, ...KLEIN }],
+  ['reifen', { f: () => REIFEN, r: 0.95, m: 0 }],
   ['lippe', { f: () => LIPPE_F, ...KLEIN }],
   ['linse', { f: () => LINSE, ...KLEIN, vorn: true }],
   ['einlass', { f: () => EINLASS, ...KLEIN }],
@@ -76,12 +99,37 @@ const TEILE = [
   // dem Schweller, der helle Himmelsreflex oben in den Scheiben, dunkle Fensterrahmen und B-Säulen, Blinkerglas
   ['lackTief', { f: (z) => z.lack.map((v) => v * 0.7), ...LACK }],
   ['glasHell', { f: () => misch([[GLAS, 0.62], [lin(0x9fb6cc), 0.38]]), r: 0.12, m: METALL_MAX }],
-  ['rahmen', { f: () => lin(0x16181b), ...KLEIN }],
+  ['rahmen', { f: () => RAHMEN, r: 0.85, m: 0 }],
   ['blinker', { f: () => lin(0xd98a2b), r: 0.3, m: 0 }],
   // Polizei (Paket B7): blaues Band über die Flanken und der Neonstreifen darüber, wie die frühere Lackierung
   ['polizeiBlau', { f: () => lin(0x1b4ea3), ...LACK }],
   ['polizeiGelb', { f: () => lin(0xd7e64a), ...LACK }],
+  // Feinheiten der Nahform (23.12.2026, models/karosserie.js): Fugen zwischen Türen und Hauben (dunkler Lack statt
+  // Schwarz, sonst flimmern sie), Zierleisten und Auspuff, das rote Glas um die Leuchten, was nur beim Bremsen
+  // leuchtet, Tagfahrlicht, die Mulde der Felge, und hinter den Scheiben: Sitze, Gesicht, Haare und Kleidung
+  ['fuge', { f: (z) => z.lack.map((v) => v * 0.3 + 0.002), r: 0.6, m: 0 }],
+  ['chrom', { f: () => lin(0xc9ced6), r: 0.2, m: METALL_MAX }],
+  ['lichtGlas', { f: () => lin(0x6e1114), r: 0.14, m: 0.1 }],
+  ['bremse', { f: (z) => lin(z.brems ? 0x8a0a0a : 0x4a0d0f), r: 0.14, m: 0, brems: true }],
+  ['tagfahr', { f: () => lin(0xf6fafe), r: 0.3, m: 0, vorn: true }],
+  ['felgeTief', { f: () => lin(0x2a2d31), ...KLEIN }],
+  ['sitz', { f: () => hinterGlas(SITZ, 0.35), ...GLANZ }],
+  ['gesicht', { f: (z) => hinterGlas(nachLack(z, HAUT, 1), 0.42), ...GLANZ }],
+  ['haare', { f: (z) => hinterGlas(haar(z, 2), 0.35), ...GLANZ }],
+  ['jacke', { f: (z) => hinterGlas(kleidung(z, 3), 0.45), ...GLANZ }],
+  ['gesicht2', { f: (z) => (jemand(z) ? hinterGlas(nachLack(z, HAUT, 4), 0.42) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
+  ['haare2', { f: (z) => (jemand(z) ? hinterGlas(haar(z, 5), 0.35) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
+  ['jacke2', { f: (z) => (jemand(z) ? hinterGlas(kleidung(z, 6), 0.45) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
+  ['seitenlicht', { f: () => lin(0xe39a2e), r: 0.3, m: 0, nachts: true }],
+  ['klarglas', { f: () => lin(0xb9c4cf), r: 0.14, m: 0.2 }],
+  // helles Dach zum farbigen Wagen (Kleinwagen), Bremssattel (Sportwagen)
+  ['dachHell', { f: () => lin(0xf2f3f0), ...LACK }],
+  ['sattel', { f: () => lin(0xc9372c), r: 0.35, m: 0.1 }],
+  // Wohnmobil: die beiden Zierstreifen
+  ['zierA', { f: () => lin(0x3f8fa0), ...LACK }],
+  ['zierB', { f: () => lin(0xd9a35c), ...LACK }],
 ];
+if (TEILE.length > SPALTEN) throw new Error('fernform.js: mehr Spalten, als die Palette hat');
 /** Nummer der Spalte je Teil. */
 export const TEIL = Object.fromEntries(TEILE.map(([name], i) => [name, i]));
 /** Textur-Koordinate, mit der eine Fläche die Spalte teil der Palette liest (die Zeile wählt das Material). */
@@ -100,10 +148,13 @@ function palette() {
   const data = new Uint8Array(SPALTEN * ZEILEN * 4);
   for (let i = 3; i < data.length; i += 4) data[i] = 255;
   TEILE.forEach(([, t], s) => {
-    const a = (MASKE * SPALTEN + s) * 4;
-    data[a] = t.licht ? 255 : 0; // (Rot: Rück- und Bremslicht, Grün: Scheinwerfer)
-    data[a + 1] = t.vorn ? 255 : 0;
-    data[a + 2] = 0;
+    for (const [zeile, brems] of [[MASKE, false], [MASKE_BREMS, true]]) {
+      const a = (zeile * SPALTEN + s) * 4;
+      // (Rot: Rück- und Bremslicht, Grün: Scheinwerfer, Blau: nachts in der eigenen Farbe)
+      data[a] = t.licht || (brems && t.brems) ? 255 : 0;
+      data[a + 1] = t.vorn ? 255 : 0;
+      data[a + 2] = t.nachts ? 255 : 0;
+    }
     const b = (WERTE * SPALTEN + s) * 4;
     data[b + 1] = byte(t.r);
     data[b + 2] = byte(t.m / METALL_MAX);
@@ -121,7 +172,7 @@ function palette() {
     t.needsUpdate = true;
     return t;
   };
-  P = { data, basis, blick, zeilen: new Map(), mats: new Map(), maske: blick(MASKE), werte: blick(WERTE) };
+  P = { data, basis, blick, zeilen: new Map(), mats: new Map(), maske: [blick(MASKE), blick(MASKE_BREMS)], werte: blick(WERTE) };
   return P;
 }
 
@@ -133,7 +184,7 @@ function zeileVon(farbe) {
   const zeile = p.zeilen.size * 2;
   p.zeilen.set(farbe, zeile);
   for (const brems of [0, 1]) {
-    const z = { lack: lin(farbe), brems: !!brems };
+    const z = { farbe, lack: lin(farbe), brems: !!brems };
     TEILE.forEach(([, t], s) => {
       const f = t.f(z);
       const a = ((zeile + brems) * SPALTEN + s) * 4;
@@ -172,7 +223,33 @@ const PROJEKTION = 'gl_Position = projectionMatrix * mvPosition;';
 // uLampe steht für alle (curve.js, main.js). Bei Regen sind sie auch am Tag an (curve.js REGENLICHT). Geparkte Autos haben eigenes Material und bleiben dunkel (parkNetze).
 const LEUCHTEN = '#include <emissivemap_fragment>';
 const SCHEINWERFER = `${LEUCHTEN}
-totalEmissiveRadiance += vec3(1.6, 1.72, 1.9) * (max(uLampe, ${REGENLICHT_GLSL}) * emissiveColor.g);`;
+float cwNacht = max(uLampe, ${REGENLICHT_GLSL});
+totalEmissiveRadiance += (vec3(1.6, 1.72, 1.9) * emissiveColor.g + diffuseColor.rgb * (1.7 * emissiveColor.b)) * cwNacht;`;
+/**
+ * Räder drehen sich im Shader: Jede Ecke eines Rads kennt seine Achse (Attribut lage, z und w), den Winkel (rad)
+ * trägt das Netz in seiner Breite (Vehicle.rolle: scale.x = 1 + RAD_MASS · Winkel, ein halber Millimeter an der
+ * Flanke) – so brauchen die Räder weder ein eigenes Netz noch ein eigenes Material.
+ */
+export const RAD_MASS = 5e-4;
+const NORMALE = '#include <beginnormal_vertex>';
+const ORT = '#include <begin_vertex>';
+const RAD_GLSL = `
+vec2 cwRad( vec2 q ) {
+  float w = ( length( modelMatrix[ 0 ].xyz ) / length( modelMatrix[ 1 ].xyz ) - 1.0 ) * ${(1 / RAD_MASS).toFixed(1)};
+  float c = cos( w );
+  float s = sin( w );
+  return vec2( q.x * c + q.y * s, q.y * c - q.x * s );
+}
+`;
+// Schatten einer Ecke (Attribut lage, y: unter dem Wagen, im Radhaus, in Fugen und Mulden): nimmt dort alles Licht, das
+// von außen kommt, Sonne wie Himmel, und lässt, was selbst leuchtet
+const NACH_LICHT = '#include <aomap_fragment>';
+const DUNKEL = `${NACH_LICHT}
+float cwHell = 1.0 - vDunkel;
+reflectedLight.directDiffuse *= cwHell;
+reflectedLight.indirectDiffuse *= cwHell;
+reflectedLight.directSpecular *= cwHell;
+reflectedLight.indirectSpecular *= cwHell;`;
 
 /**
  * Das Material rückt Ecken nach ihrem Attribut lage in der Tiefe (LAGE_STUFEN je Lage zum Auge); die Lage im Bild bleibt.
@@ -184,10 +261,20 @@ function mitLage(mat) {
   mat.onBeforeCompile = (shader, renderer) => {
     gebogen.call(mat, shader, renderer);
     if (!shader.vertexShader.includes(PROJEKTION)) throw new Error('fernform.js: curve.js projiziert anders als erwartet');
+    if (!shader.fragmentShader.includes(NACH_LICHT)) throw new Error('fernform.js: three.js rechnet das Licht anders als erwartet');
+    if (!shader.vertexShader.includes(NORMALE) || !shader.vertexShader.includes(ORT)) throw new Error('fernform.js: three.js setzt die Ecken anders als erwartet');
     // (toExponential: immer eine Kommazahl – „0“ wäre im Shader eine ganze Zahl und ließe ihn nicht übersetzen)
-    shader.fragmentShader = 'uniform float uNass;\n' + shader.fragmentShader;
-    shader.vertexShader = 'attribute float lage;\n' + shader.vertexShader.replace(PROJEKTION, `${PROJEKTION}\ngl_Position.z -= lage * ${(LAGE_STUFEN * LAGE_SCHRITT).toExponential()} * gl_Position.w;`);
-    shader.fragmentShader = shader.fragmentShader.replace(LEUCHTEN, SCHEINWERFER);
+    shader.fragmentShader = 'uniform float uNass;\nvarying float vDunkel;\n' + shader.fragmentShader;
+    shader.vertexShader = `attribute vec4 lage;\nvarying float vDunkel;${RAD_GLSL}` + shader.vertexShader
+      .replace(NORMALE, `${NORMALE}\nif ( lage.w > 0.0 ) objectNormal.yz = cwRad( objectNormal.yz );`)
+      .replace(ORT, `${ORT}
+vDunkel = lage.y;
+if ( lage.w > 0.0 ) {
+  transformed.yz = lage.wz + cwRad( transformed.yz - lage.wz );
+  vDunkel = max( vDunkel, 0.35 * clamp( ( transformed.y / lage.w - 1.0 ) * 1.1, 0.0, 1.0 ) );
+}`)
+      .replace(PROJEKTION, `${PROJEKTION}\ngl_Position.z -= lage.x * ${(LAGE_STUFEN * LAGE_SCHRITT).toExponential()} * gl_Position.w;`);
+    shader.fragmentShader = shader.fragmentShader.replace(LEUCHTEN, SCHEINWERFER).replace(NACH_LICHT, DUNKEL);
   };
   mat.customProgramCacheKey = () => schluessel.call(mat) + '|lage';
   return mat;
@@ -202,16 +289,19 @@ export function fernMaterialien(farbe, leuchten) {
   if (p.mats.has(farbe)) return p.mats.get(farbe);
   const zeile = zeileVon(farbe);
   if (zeile < 0) return null;
-  const m = [0, 1].map((brems) => fernMaterial(p.blick(zeile + brems), leuchten[brems]));
+  const m = [0, 1].map((brems) => fernMaterial(p.blick(zeile + brems), leuchten[brems], brems));
   p.mats.set(farbe, m);
   return m;
 }
 
-/** Material der Fernform, das die Palette mit map liest (ein Blick auf ihre Zeilen), Rücklicht in der Stärke licht. */
-function fernMaterial(map, licht) {
+/**
+ * Material der Fernform, das die Palette mit map liest (ein Blick auf ihre Zeilen), Rücklicht in der Stärke licht; brems:
+ * 1 beim Bremsen (dann leuchtet auch, was sonst dunkel bleibt).
+ */
+function fernMaterial(map, licht, brems = 0) {
   const p = palette();
   return mitLage(W.std({
-    map, emissiveMap: p.maske, roughnessMap: p.werte, metalnessMap: p.werte,
+    map, emissiveMap: p.maske[brems], roughnessMap: p.werte, metalnessMap: p.werte,
     emissive: 0xff0000, emissiveIntensity: licht, roughness: 1, metalness: METALL_MAX, envMapIntensity: 0.95,
   }));
 }
@@ -227,7 +317,7 @@ export function fernMuster() {
   g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.01, 0, 0, 0, 0, 0.01], 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 2));
-  g.setAttribute('lage', new THREE.Float32BufferAttribute([0, 0, 0], 1));
+  g.setAttribute('lage', new THREE.Float32BufferAttribute(new Array(12).fill(0), 4));
   return new THREE.Mesh(g, fernMaterial(palette().basis, 0));
 }
 
