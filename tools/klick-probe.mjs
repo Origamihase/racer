@@ -40,7 +40,7 @@ const NICHT = new Set(['feedback']);
 const ZURUECK = 'back';
 // Fehler der Seite, die nichts mit dem Spiel zu tun haben: das Radio findet in der CI keinen Sender
 const NETZ = /Failed to load resource|net::ERR_/;
-const TASTEN = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyE', 'KeyH', 'KeyV', 'KeyM', 'KeyC', 'KeyL', 'KeyB', 'KeyK', 'KeyR', 'Enter'];
+const TASTEN = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyE', 'KeyX', 'KeyH', 'KeyV', 'KeyM', 'KeyC', 'KeyL', 'KeyB', 'KeyK', 'KeyR', 'Enter'];
 
 const fehler = [];
 let schritt = '';
@@ -296,11 +296,19 @@ async function szenenAmHandy() {
   });
   pruefe(automat, 'Handy: kein Kaugummiautomat auf dem Weg nach Borken (Hessen)');
   await fahre();
-  pruefe(/t-kg/.test(await touchKnoepfe()), `Handy: neben dem Automaten fehlt sein Knopf (${await touchKnoepfe()})`);
-  const kg = await page.$eval('.t-kg', (b) => {
-    const r = b.getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  });
+  pruefe(/t-aktion/.test(await touchKnoepfe()), `Handy: neben dem Automaten fehlt sein Knopf (${await touchKnoepfe()})`);
+  // Beide Male wirklich dieselbe Stelle antippen. Auch ein unsichtbarer oder verdeckter Knopf fällt so auf.
+  const taste = async (art) => {
+    const ziel = await page.$eval(`.t-aktion.show[data-aktion="${art}"]`, (b) => {
+      const r = b.getBoundingClientRect();
+      const x = r.x + r.width / 2;
+      const y = r.y + r.height / 2;
+      return { x, y, frei: !b.disabled && b.contains(document.elementFromPoint(x, y)) };
+    });
+    pruefe(ziel.frei, `Handy: ${art} ist verdeckt oder gesperrt`);
+    return ziel;
+  };
+  const kg = await taste('kaugummi');
   await page.touchscreen.tap(kg.x, kg.y);
   klicks++;
   // (so lange eine Szene läuft, in Schritten ohne Bild; gemerkt, welche Knöpfe in jeder Phase zu sehen waren)
@@ -319,7 +327,7 @@ async function szenenAmHandy() {
     return { dauer: phasen / 2, da: [...da].join(' | ') };
   };
   const kaugummi = await inDerSzene('kaugummi');
-  pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-horn t-kg t-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur Pause, Hupe und sein Knopf`);
+  pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-aktion t-horn t-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur Pause, Hupe und sein Knopf`);
 
   schritt = 'Handy hochkant: Weihnachtsmarkt';
   const bucht = await page.evaluate(() => {
@@ -340,14 +348,16 @@ async function szenenAmHandy() {
     __MA.xxl.auto = false;
     __MA.game.money = Math.max(__MA.game.money, 100);
     __MA.xxl.standAt((b.s0 + b.s1) / 2);
-    for (let k = 0; k < 40 && !__MA.markt.on; k++) {
-      __MA.game.player.speed = 0;
-      __MA.game.player.x = 12;
-      __MA.step(0.1, 1 / 30, false);
-    }
-    return { on: __MA.markt.on };
+    __MA.step(0.7, 1 / 30, false);
+    return { on: __MA.markt.on, taste: document.querySelector('.t-aktion.show')?.getAttribute('aria-label') };
   });
-  pruefe(bucht?.on, `Handy: keine Szene in der Parkbucht von Frankfurt (${JSON.stringify(bucht)})`);
+  pruefe(bucht && !bucht.on && bucht.taste === 'Einparken', `Handy: kein Einparken in Frankfurt (${JSON.stringify(bucht)})`);
+  const park = await taste('einparken');
+  pruefe(park.x === kg.x && park.y === kg.y, 'Handy: Die Aktionstaste springt beim Wechsel zum Weihnachtsmarkt');
+  await page.touchscreen.tap(kg.x, kg.y);
+  klicks++;
+  await fahre(4);
+  pruefe(await page.evaluate(() => __MA.markt.on), 'Handy: Einparken startet nicht');
   // bis er das Mitbringsel in die Kamera hält: Kein Knopf und kein Untertitel liegt darauf
   const ding = await page.evaluate(() => {
     const M = __MA.game.markt;

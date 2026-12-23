@@ -201,21 +201,8 @@ export const DOCK = { lead: 1.2, v: 3.4, up: 1.0, down: 1.5 };
  */
 export const dockHalt = (u) => u - CHARGE.bay[0] + CHARGE.off + CHARGE.R + DOCK.lead + CHARGE.rear;
 
-/**
- * Weg des Einparkens für einen Park mit Mitte u, wenn der Wagen mit seiner Mitte bei u0 und x0 (Ortskoordinaten) steht
- * (der Begrenzer hält ihn auf einige Zentimeter genau an): das Stück in der Spur wird um den Unterschied länger oder
- * kürzer, und die seitliche Abweichung von der Spurmitte läuft auf ihm aus. Ergebnis: { T (Sekunden bis zum Stand in der
- * Bucht), len (Meter der Hinterachse), pose(t, out) } mit pose wie rollPose ({ x, u, yaw, v, steer }; v ist negativ:
- * rückwärts). links: in die Nachbarbucht (Linksverkehr; der Halt bleibt, das Stück in der Spur wird länger).
- */
-export function dockPath(u, u0, x0 = lane, links = false) {
-  const yb = bayU(u, links);
-  const R = CHARGE.R;
-  const S = Math.atan(CHARGE.wheelbase / R);
-  const lead = Math.max(0, u0 - CHARGE.rear - (yb + R));
-  const turn = Math.max(lead, 0.3);
-  const dx = x0 - lane;
-  const len = lead + SB + SA;
+/** Dieselbe Anfahrt und Bremsung für die Ladesäule und die Lücke am Markt. len in Metern der Hinterachse. */
+export function dockTempo(len) {
   const { v, up, down } = DOCK;
   const T = up + down + (len - (v * (up + down)) / 2) / v;
   // gefahrene Meter nach t Sekunden: sanft anfahren (wie rollPose), gleichmäßig, sanft bis zum Stand bremsen
@@ -232,6 +219,25 @@ export function dockPath(u, u0, x0 = lane, links = false) {
     }
     return [(v * up) / 2 + v * (t - up), v];
   };
+  return { T, along };
+}
+
+/**
+ * Weg des Einparkens für einen Park mit Mitte u, wenn der Wagen mit seiner Mitte bei u0 und x0 (Ortskoordinaten) steht
+ * (der Begrenzer hält ihn auf einige Zentimeter genau an): das Stück in der Spur wird um den Unterschied länger oder
+ * kürzer, und die seitliche Abweichung von der Spurmitte läuft auf ihm aus. Ergebnis: { T (Sekunden bis zum Stand in der
+ * Bucht), len (Meter der Hinterachse), pose(t, out) } mit pose wie rollPose ({ x, u, yaw, v, steer }; v ist negativ:
+ * rückwärts). links: in die Nachbarbucht (Linksverkehr; der Halt bleibt, das Stück in der Spur wird länger).
+ */
+export function dockPath(u, u0, x0 = lane, links = false) {
+  const yb = bayU(u, links);
+  const R = CHARGE.R;
+  const S = Math.atan(CHARGE.wheelbase / R);
+  const lead = Math.max(0, u0 - CHARGE.rear - (yb + R));
+  const turn = Math.max(lead, 0.3);
+  const dx = x0 - lane;
+  const len = lead + SB + SA;
+  const { T, along } = dockTempo(len);
   return {
     T,
     len,

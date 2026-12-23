@@ -190,6 +190,11 @@ export function mkPlace(dt) {
   const R = r.run;
   const g = m.game;
   const tp = g.t - R.phaseT;
+  if (R.phase === 'einparken' || R.phase === 'ausparken') {
+    r.rahmen.visible = false;
+    r.inside = playerCam(dt);
+    return { inside: r.inside };
+  }
   const outside = aussteigen(R.phase, tp, r.tuer);
   r.rahmen.visible = outside;
   if (!outside) {

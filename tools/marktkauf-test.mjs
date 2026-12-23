@@ -34,7 +34,7 @@ const { MARKT_ORTE, MARKT_STUDIO, MARKT_SZENE, MARKT_KAUF } = await import('../s
 const { EINKAEUFE, LAEDEN } = await import('../src/data-funde.js');
 const { VOICES } = await import('../src/data.js');
 const { estimateSpeech, Speech } = await import('../src/speech.js');
-const { Player } = await import('../src/game/player.js');
+const { ausfuehren, aktion } = await import('../src/game/aktion.js');
 const { PROFILES } = await import('../src/game/trip.js');
 const { makeStream } = await import('./stream-sim.mjs');
 
@@ -93,11 +93,11 @@ function spiel(secs, plan, { money = 100, wallet = 0, target = -1, speech = null
   const g = {
     t: 0, running: true, over: null, money, save: { wallet }, breakdown: {}, tv: null, charging: null, halt: null, funkloch: 0, viewers: 1000, voiceUntil: 0,
     navi: { target: null, stopping: null }, eco: { cheer: (k) => log.weg.push(k) }, audio: { coin: () => log.muenzen++, pling() {} }, fits: () => true, speech,
-    player: { x: 9, speed: 0, get s() { return trip.s; }, get kmh() { return g.player.speed * 3.6; } },
+    player: { x: 9, speed: 0, get s() { return trip.s; }, set s(s) { trip.s = s; }, get kmh() { return g.player.speed * 3.6; } },
     later: (s, f) => wartet.push({ t: g.t + s, f }),
     chat: (text, name) => log.chat.push({ t: g.t, text, name }),
     onMood() {}, szeneTon: () => speech?.szene(!!g.automat), sayHeld: () => log.welt.push('sayHeld'),
-    kaugummi: { run: null, kartonSaid: false },
+    kaugummi: { run: null, kartonSaid: false }, akku: { stopOffer: () => false },
     get automat() { return g.kaugummi.run || g.markt.run; },
     ui: {
       toast: (text, kind, key) => log.toast.push({ t: g.t, text, kind, key }), dropKey: (key) => log.weg.push(key), money: (v, wofuer) => log.geld.push([v, wofuer]),
@@ -126,14 +126,16 @@ function spiel(secs, plan, { money = 100, wallet = 0, target = -1, speech = null
   };
   return { g, log, trip, step };
 }
-/** Umriss des Wagens (ohne Spiegel), so gezeichnet um gier gedreht: Ecken und alle 0,2 m ein Punkt, als [x, s]. */
-const WAGEN = { l: 2.345, b: 0.925 };
+/** Umriss des Wagens (mit Außenspiegeln), so gezeichnet um gier gedreht: Ecken und alle 0,2 m ein Punkt, als [x, s]. */
+// Aufgerundet auf die äußeren Kanten von Stoßfängern, Türen und Spiegeln.
+const WAGEN = { l: 2.36, b: 0.93, spiegel: 1.04 };
 function umriss(s, x, gier = 0) {
   const pts = [];
   for (let u = -WAGEN.l; u <= WAGEN.l + 1e-9; u += WAGEN.l / 12) for (const q of [-WAGEN.b, WAGEN.b]) pts.push([q, u]);
   for (let q = -WAGEN.b; q <= WAGEN.b + 1e-9; q += WAGEN.b / 5) for (const u of [-WAGEN.l, WAGEN.l]) pts.push([q, u]);
+  for (const q of [-WAGEN.spiegel, WAGEN.spiegel]) for (const u of [0.61, 0.75]) pts.push([q, u, true]);
   const [c, d] = [Math.cos(gier), Math.sin(gier)];
-  return pts.map(([q, u]) => [x + q * c + u * d, s + u * c - q * d]);
+  return pts.map(([q, u, spiegel]) => [x + q * c + u * d, s + u * c - q * d, spiegel]);
 }
 /** Kleinster Abstand (m) des Wagens zu den parkenden Autos ([x0, x1, s0, s1]), 0: Er berührt eines, Infinity: keines ist nah. */
 function abstand(autos, s, x, gier = 0) {
@@ -144,53 +146,13 @@ function abstand(autos, s, x, gier = 0) {
 }
 /** Die am Bordstein rechts parkenden Autos des Orts, in Metern der Fahrt. */
 const parkend = (sec, plan) => plan.items.filter((it) => city.info(it.name).kind === 'car' && it.x > STREET.curbR).map((it) => aabb(it.fp)).map(([x0, x1, z0, z1]) => [x0, x1, sec.s0 - z1, sec.s0 - z0]);
-/** Ein Mensch am Steuer: von s aus nach x = nach und bei ziel anhalten, mit den Grenzen der Straße (plan.js limitsFor). */
-function fahre(sec, b, { s, x, v, ziel, nach, autos }) {
-  const p = new Player();
-  Object.assign(p, { s, x, speed: v });
-  let nah = Infinity;
-  const trip = { s, x, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
-  const lim = {};
-  const ctl = { steer: 0, throttle: 0, brake: 0, horn: false, wiper: false, megafon: false };
-  let schrammen = 0;
-  for (let t = 0; t < 40; t += 1 / 60) {
-    trip.s = p.s;
-    trip.x = p.x;
-    p.setLimits(limitsFor(trip, lim));
-    const rest = ziel - p.s;
-    // (hinein lenkt er erst kurz vor der Bucht, hinaus gleich)
-    const lenkt = nach < b.s0 && (nach > x ? p.s > b.s0 - 4 : true);
-    ctl.steer = lenkt && p.speed > 0.3 ? Math.max(-1, Math.min(1, (nach - p.x - p.vx * 0.45) * 0.7)) : 0;
-    const bremst = p.speed ** 2 / 2 / 5 >= rest;
-    ctl.brake = bremst ? 0.75 : 0;
-    ctl.throttle = !bremst && p.speed < (rest > 40 ? 12 : 4.5) ? 0.5 : 0;
-    p.update(1 / 60, ctl, { wet: 0, kappa: 0, grade: 0, reverse: false });
-    schrammen += p.events.filter((e) => e.type === 'rail').length;
-    nah = Math.min(nah, abstand(autos, p.s, p.x, p.yaw));
-    if (bremst && p.speed < 0.1) break;
-  }
-  return { s: p.s, x: p.x, schrammen, nah };
+// Die Aktionstaste bekommt nur das Angebot, das gerade auf dem Schirm steht.
+function druck(S) {
+  const art = aktion(S.g);
+  ausfuehren(S.g, { aktion: art });
+  return art;
 }
-/** Steht der Wagen bei s und x und fährt so weit zurück, wie er kann: { s, x, nah (Abstand zu den Autos), seit (seitlich verschoben) }. */
-function zurueck(sec, { s, x, autos }) {
-  const p = new Player();
-  Object.assign(p, { s, x, sFar: s, speed: 0 });
-  const trip = { s, x, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
-  const lim = {};
-  const ctl = { steer: 0, throttle: 0, brake: 1, horn: false, wiper: false, megafon: false };
-  let nah = Infinity;
-  let gerollt = false;
-  for (let t = 0; t < 20; t += 1 / 60) {
-    trip.s = p.s;
-    trip.x = p.x;
-    p.setLimits(limitsFor(trip, lim));
-    p.update(1 / 60, ctl, { wet: 0, kappa: 0, grade: 0, reverse: true });
-    nah = Math.min(nah, abstand(autos, p.s, p.x, p.yaw));
-    gerollt ||= p.speed > 0.5;
-    if (gerollt && p.speed === 0) break;
-  }
-  return { s: p.s, x: p.x, nah, seit: Math.abs(p.x - x), gerollt };
-}
+
 const orte = Object.keys(MARKT_ORTE);
 const plaene = new Map();
 const enge = { hinein: Infinity, hinaus: Infinity }; // so nah kommt er den parkenden Autos dabei höchstens
@@ -209,44 +171,62 @@ for (const key of orte) {
       S.g.player.x = x;
       return S;
     };
-    // mitten in der Bucht beginnt sie, daneben in der Spur, vor und hinter ihr und im Rollen nicht
     const mitte = (b.s0 + b.s1) / 2;
-    const S = an(mitte, BUCHT.x);
-    S.step(PARK.stand + 0.1);
-    ok(S.g.markt.run && S.g.automat, `${wo}: In der Parklücke beginnt keine Szene`);
+    const S = an(mitte, 9);
+    S.step(3);
+    ok(!S.g.markt.run && druck(S) === 'einparken' && S.g.automat, `${wo}: Nur die Taste soll das Einparken starten`);
+    ok(!druck(S) && S.g.markt.run.phase === 'einparken', `${wo}: zweiter Tastendruck während des Einparkens`);
     const erlaubt = einkaeufe.filter((e) => e.ort === key);
     ok(!erlaubt.length || erlaubt.includes(S.g.markt.run?.what), `${wo}: Er kauft ${S.g.markt.run?.what.t}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
-    for (const [name, s, x, v] of [['in der Spur daneben', mitte, 9, 0], ['noch halb in der Spur', mitte, 10.6, 0], ['davor', b.s0 - 1, BUCHT.x, 0], ['dahinter', b.s1 + 1, BUCHT.x, 0], ['im Rollen', mitte, BUCHT.x, 1]]) {
+    for (const [name, s, x, v] of [['in der Lücke', mitte, BUCHT.x, 0], ['Gegenspur', mitte, 5.75, 0], ['davor', b.s0 - 0.1, 9, 0], ['dahinter', b.s1 + 0.1, 9, 0], ['im Rollen', mitte, 9, 1], ['rückwärts', mitte, 9, -1]]) {
       const T = an(s, x);
       T.g.player.speed = v;
       T.step(3);
-      ok(!T.g.markt.run && !T.g.gags.mitleid.n, `${wo}: Szene oder Kauf ${name}`);
+      ok(!druck(T) && !T.g.markt.run && !T.g.gags.mitleid.n, `${wo}: Angebot oder Kauf ${name}`);
     }
     // … und weder außerhalb der Marktzeit noch, solange der Ort nicht geplant ist
     const O = spiel([sec], () => null);
     O.trip.s = mitte;
-    O.g.player.x = BUCHT.x;
+    O.g.player.x = 9;
     O.step(1);
-    ok(!O.g.markt.run && !O.log.toast.length, `${wo}: Szene ohne gebauten Ort`);
+    ok(!druck(O) && !O.g.markt.run && !O.log.toast.length, `${wo}: Szene ohne gebauten Ort`);
     MARKTZEIT.zeit = '';
-    const A = an(mitte, BUCHT.x);
+    const A = an(mitte, 9);
     A.step(1);
-    ok(!A.g.markt.run && !A.log.toast.length, `${wo}: Szene außerhalb der Marktzeit`);
+    ok(!druck(A) && !A.g.markt.run && !A.log.toast.length, `${wo}: Szene außerhalb der Marktzeit`);
     MARKTZEIT.zeit = 'winter';
-    // Ein Mensch kommt hinein, ohne am Bordstein zu schrammen: aus der Fahrt und vom Halt neben dem Brunnen aus. Und
-    // wieder hinaus
+    // Die ganze Karosserie, auch die beim Rückwärtsfahren ausschwenkenden Ecken.
     const autos = parkend(sec, plan);
-    for (const [woher, s, v] of [['aus der Fahrt', b.s0 - 150, 50 / 3.6], ['vom Brunnen aus', b.s0 - BUCHT.ab + ZIEL_FENSTER.after, 0]]) {
-      const F = fahre(sec, b, { s: Math.max(sec.s0 + 2, s), x: 9, v, ziel: mitte + 2, nach: BUCHT.x, autos });
-      const T = an(F.s, F.x);
-      T.step(1);
-      ok(T.g.markt.run && !F.schrammen, `${wo}, ${woher}: Der Wagen steht ${(F.s - b.s0).toFixed(1)} m in der Lücke bei x = ${F.x.toFixed(2)}, ${F.schrammen} Schrammen`);
-      ok(F.nah > 0.2, `${wo}, ${woher}: ${F.nah.toFixed(2)} m neben einem parkenden Auto`);
-      enge.hinein = Math.min(enge.hinein, F.nah);
+    for (const [s, x] of [[b.s0, PARK.links], [b.s0, PARK.rechts], [mitte, 9], [b.s1, PARK.links], [b.s1, PARK.rechts]]) {
+      const T = an(s, x);
+      T.step(0.1);
+      const p = T.g.player;
+      druck(T);
+      let bord = Infinity;
+      let spiegel = Infinity;
+      let links = Infinity;
+      const gang = new Set();
+      let steht = false;
+      T.step(50, (g) => {
+        const r = g.markt.run;
+        if (!r) return;
+        if (r.geparkt) {
+          steht = p.speed === 0 && p.x === BUCHT.x && !p.yaw;
+          return;
+        }
+        gang.add(p.gear);
+        const richtung = r.phase === 'einparken' ? 'hinein' : 'hinaus';
+        enge[richtung] = Math.min(enge[richtung], abstand(autos, p.s, p.x, p.yaw));
+        for (const [qx, qs, aussen] of umriss(p.s, p.x, p.yaw)) {
+          const rand = STREET.curbR + buchtTiefe(b, qs) - qx;
+          if (aussen) spiegel = Math.min(spiegel, rand);
+          else bord = Math.min(bord, rand);
+          links = Math.min(links, qx);
+        }
+      });
+      ok(steht && gang.has('D') && gang.has('R') && !T.g.markt.run && Math.abs(p.x - 9) < 1e-6 && p.gear === 'D' && p.speed === 0, `${wo}: falscher Halt oder falsche Übergabe`);
+      ok(links >= (STREET.lane + STREET.other) / 2 && bord > 0.1 && spiegel > 0.05 && enge.hinein > 0.2 && enge.hinaus > 0.2, `${wo}: links ${links}, Bordstein ${bord}, Spiegel ${spiegel}, parkende Wagen ${JSON.stringify(enge)}`);
     }
-    const R = fahre(sec, b, { s: mitte, x: BUCHT.x, v: 0, ziel: b.s1 + 30, nach: 9, autos });
-    ok(!R.schrammen && Math.abs(R.x - 9) < 0.6 && R.nah > 0.2, `${wo}, aus der Lücke hinaus: bei x = ${R.x.toFixed(2)}, ${R.schrammen} Schrammen, ${R.nah.toFixed(2)} m neben einem parkenden Auto`);
-    enge.hinaus = Math.min(enge.hinaus, R.nah);
     // Wo auch immer er am rechten Rand der Straße entlangfährt, bleibt neben den parkenden Autos Platz
     const lim = {};
     let rand = Infinity;
@@ -255,11 +235,7 @@ for (const key of orte) {
       rand = Math.min(rand, abstand(autos, s, limitsFor(trip, lim).right));
     }
     ok(rand > 0.2, `${wo}: am rechten Rand entlang nur ${rand.toFixed(2)} m neben einem parkenden Auto`);
-    // … und rückwärts bleibt er vor dem Auto hinter ihm stehen, statt seitlich hinausgeschoben zu werden
-    for (const [s, x] of [[mitte, BUCHT.x], [b.s0 + PARK.rand + 0.5, PARK.x + 0.05]]) {
-      const Z = zurueck(sec, { s, x, autos });
-      ok(Z.gerollt && Z.nah > 0.3 && Z.seit < 0.05 && Z.s > b.s0 + WAGEN.l, `${wo}, rückwärts von ${(s - b.s0).toFixed(1)} m: Er steht bei ${(Z.s - b.s0).toFixed(1)} m, ${Z.nah.toFixed(2)} m vor dem nächsten Auto, ${Z.seit.toFixed(2)} m zur Seite geschoben`);
-    }
+    ok(lim.right === PARK.rechts && !lim.extraLane, `${wo}: zusätzliche Fahrspur`);
   }
 }
 // Die gebaute Straße (xxl/roadkit.js): In der Bucht liegt das Pflaster auf Höhe der Fahrbahn, und der Bordstein steht
@@ -329,10 +305,10 @@ console.log(`Parklücke in ${orte.length} Orten geprüft, zwischen den Autos ble
   let bei = NaN;
   V.step(45, (g) => {
     V.trip.s += g.player.speed * 0.05;
-    if (V.log.toast.some(hier) && Number.isNaN(bei)) bei = b.s0 + PARK.rand - V.trip.s;
+    if (V.log.toast.some(hier) && Number.isNaN(bei)) bei = b.s0 - V.trip.s;
   });
   const T = V.log.toast.filter(hier);
-  ok(T.length === 1 && Math.abs(bei - PARK.vor) < 2 && T[0].text === '🅿️ Weihnachtsmarkt in 150 m rechts · in der Parklücke anhalten', `vorbeigefahren: ${T.map((x) => x.text)} bei ${bei.toFixed(0)} m`);
+  ok(T.length === 1 && Math.abs(bei - PARK.vor) < 2 && T[0].text === '🅿️ Weihnachtsmarkt in 150 m rechts · neben der Lücke anhalten', `vorbeigefahren: ${T.map((x) => x.text)} bei ${bei.toFixed(0)} m`);
   ok(!V.g.markt.run && !V.log.geld.length, 'vorbeigefahren: trotzdem eingekauft');
   // im Ort des Navi-Ziels erst nach der Folge: Dann steht der Wagen neben dem Brunnen, bis zur Bucht ist es nicht weit
   const Z = spiel([sec], () => plan, { target: sec.place });
@@ -341,13 +317,23 @@ console.log(`Parklücke in ${orte.length} Orten geprüft, zwischen den Autos ble
   ok(!Z.log.toast.length, `am Navi-Ziel vor der Folge: ${Z.log.toast.map((x) => x.text)}`);
   sec.spotDone = true;
   Z.step(40);
-  ok(Z.log.toast.length === 2 && Z.log.toast[0].text === '🅿️ Weihnachtsmarkt in 20 m rechts · in der Parklücke anhalten' && Z.log.toast[1].text === KAUF_TEXT.hier, `am Navi-Ziel nach der Folge: ${Z.log.toast.map((x) => x.text)}`);
+  ok(Z.log.toast.length === 1 && Z.log.toast[0].text === KAUF_TEXT.hier, `am Navi-Ziel nach der Folge: ${Z.log.toast.map((x) => x.text)}`);
   sec.spotDone = false;
-  // daneben in der Spur: Der Rand sagt zweimal, wo er hinmuss, dann nicht mehr
+  // Daneben in der Spur: Im Stand erinnert der Rand an die Taste. Er startet nie von selbst.
   const N = spiel([sec], () => plan);
   N.trip.s = (b.s0 + b.s1) / 2;
   N.step(90);
-  ok(N.log.toast.length === 2 && N.log.toast[1].t - N.log.toast[0].t >= PARK.remind && N.log.toast.every((x) => x.text === KAUF_TEXT.hier), `daneben in der Spur: ${N.log.toast.map((x) => x.t.toFixed(0) + ' s ' + x.text)}`);
+  ok(N.log.toast.length > 1 && N.log.toast[1].t - N.log.toast[0].t >= PARK.remind && N.log.toast.every((x) => x.text.includes('Taste E')) && !N.g.markt.run, `daneben in der Spur: ${N.log.toast.map((x) => x.t.toFixed(0) + ' s ' + x.text)}`);
+  // Beim Bremsen noch keine Aktion, auch bei niedrigem Akku. Erst im Stand darf er einparken.
+  const B = spiel([sec], () => plan);
+  B.g.akku.stopOffer = () => true;
+  B.trip.s = b.s0;
+  B.g.player.speed = 1;
+  B.step(0.1);
+  ok(!druck(B) && !B.g.markt.run, 'beim Bremsen neben der Lücke einen Ladestopp angeboten');
+  B.g.player.speed = 0;
+  B.step(0.1);
+  ok(druck(B) === 'einparken' && !B.g.markt.free(), 'im Stand neben der Lücke kein Einparken oder eine zweite Aktion möglich');
   // ohne Geld kündigt der Rand nichts an, was es nicht gibt; in einer anderen Szene auch nicht
   for (const [name, o, vorher] of [['ohne Geld', { money: 0 }], ['im Minus', { money: 20, wallet: -60 }], ['im Funkloch', {}, (g) => (g.funkloch = 5)], ['beim Laden', {}, (g) => (g.charging = {})], ['am Automaten', {}, (g) => (g.kaugummi.run = {})], ['in einer Folge', {}, (g) => (g.tv = {})]]) {
     const A = spiel([sec], () => plan, o);
@@ -356,7 +342,7 @@ console.log(`Parklücke in ${orte.length} Orten geprüft, zwischen den Autos ble
     A.step(5);
     A.trip.s = (b.s0 + b.s1) / 2;
     A.step(5);
-    ok(!A.log.toast.length && !A.g.markt.run, `${name}: ${A.log.toast.map((x) => x.text)}${A.g.markt.run ? ', Szene' : ''}`);
+    ok(!druck(A) && !A.log.toast.length && !A.g.markt.run, `${name}: ${A.log.toast.map((x) => x.text)}${A.g.markt.run ? ', Szene' : ''}`);
   }
 }
 
@@ -415,7 +401,7 @@ for (const [lage, tempo, stumm, vorher, bisS] of [
       const S = spiel([sec], () => plan, { speech, money: 100 });
       const { g, log, trip } = S;
       trip.s = (b.s0 + b.s1) / 2 + 3;
-      g.player.x = BUCHT.x - 0.4;
+      g.player.x = 9;
       // (dieser Einkauf ist dran)
       g.gags.fund.laden[MARKT] = () => e;
       const uhr = (q) => lauf(q.t);
@@ -429,13 +415,19 @@ for (const [lage, tempo, stumm, vorher, bisS] of [
       let kauf = null;
       let ende = null;
       let schnittX = NaN;
+      S.step(0.05, uhr);
+      druck(S);
+      const beginn = {};
       const t0 = g.t;
       S.step(60, (q) => {
         uhr(q);
         const R = q.markt.run;
-        if (R && reihe[reihe.length - 1] !== R.phase) reihe.push(R.phase);
+        if (R && reihe[reihe.length - 1] !== R.phase) {
+          reihe.push(R.phase);
+          beginn[R.phase] = R.phaseT;
+        }
         if (R && dunkel === null) dunkel = q.t;
-        if (R && q.t - R.t0 >= KAUF.schnitt + 0.06 && Number.isNaN(schnittX)) schnittX = q.player.x;
+        if (R?.geparkt && q.t - R.phaseT >= KAUF.schnitt + 0.06 && Number.isNaN(schnittX)) schnittX = q.player.x;
         if (kauf === null && q.gags.mitleid.n) kauf = q.t;
         // mitten in der Szene will OMI etwas sagen: Das wartet
         if (R?.phase === 'gabe' && !omi) {
@@ -444,10 +436,11 @@ for (const [lage, tempo, stumm, vorher, bisS] of [
         }
         if (dunkel !== null && !R && ende === null) ende = q.t;
       });
-      ok(reihe.join() === 'aus,rede,gabe,zeigen,ein', `${wo}: ${reihe}`);
-      const dauerS = ende - dunkel;
+      ok(reihe.join() === 'einparken,aus,rede,gabe,zeigen,ein,ausparken', `${wo}: ${reihe}`);
+      // Nur die Zeit am Stand, ohne die beiden auf volle Bilder gerundeten Fahrten.
+      const dauerS = beginn.ausparken - beginn.aus;
       if (lage === 'geschätzte Stimme') laengen.push([dauerS, e.t]);
-      ok(dunkel - t0 < 0.8 && dauerS <= bisS && dauerS >= 8, `${wo}: ${dauerS?.toFixed(1)} s`);
+      ok(dunkel - t0 < 0.8 && dauerS <= bisS + 1e-9 && dauerS >= 8, `${wo}: ${dauerS?.toFixed(1)} s`);
       // Untertitel: jeder Satz einmal, der Reihe nach, mit dem Namen, und keiner beginnt, bevor der davor gesagt ist
       const soll = [...szene.rede, ['adam', szene.dazu]];
       ok(log.adam.map((x) => x.text).join('|') === soll.map(([, t]) => t).join('|') && log.adam.every((x, i) => x.name === { adam: 'Mini Adam', stand: 'Am Stand' }[soll[i][0]]), `${wo}: ${log.adam.map((x) => `${x.name}: ${x.text}`)}`);
@@ -461,7 +454,7 @@ for (const [lage, tempo, stumm, vorher, bisS] of [
       const zeile = log.chat.find((x) => x.text === e.c);
       ok(zeile && zeile.t > kauf + 1 && zeile.t < ende + 2 && log.chat.every((x) => x.t < ende + 3), `${wo}: Der Chat schreibt ${zeile ? `${(zeile.t - kauf).toFixed(1)} s nach dem Kauf` : 'nichts zum Kauf'}`);
       ok(new Set(log.chat.map((x) => x.text)).size === log.chat.length && !log.chat.some((x) => doppelt(x.text, soll.map(([, t]) => t))), `${wo}: Der Chat wiederholt etwas: ${log.chat.map((x) => x.text)}`);
-      // der Wagen: im Dunkeln gerade gerückt, gehalten, wieder frei; und er kauft hier nicht noch einmal
+      // der Wagen: eingeparkt, gehalten, wieder frei; und er kauft hier nicht noch einmal
       ok(schnittX === BUCHT.x && log.welt.filter((x) => x[0] === 'hold').length === 1 && log.welt.filter((x) => x === 'release').length === 1 && log.welt.indexOf('sayHeld') === log.welt.length - 1, `${wo}: ${JSON.stringify(log.welt.map((x) => (Array.isArray(x) ? x[0] : x)))}, x = ${schnittX}`);
       ok(!log.toast.some((x) => x.key === 'marktkauf' && x.t > ende), `${wo}: Nach dem Einkauf lädt der Rand noch einmal ein`);
       speech.stopAll();
@@ -478,16 +471,20 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   const geparkt = (o) => {
     const S = spiel([sec], () => plan, o);
     S.trip.s = (b.s0 + b.s1) / 2;
-    S.g.player.x = BUCHT.x;
+    S.g.player.x = 9;
     return S;
   };
   for (const [name, o, text] of [['im Minus', { money: 5, wallet: -40 }, KAUF_TEXT.minus], ['ohne Kasse', { money: 0.5, wallet: 80 }, KAUF_TEXT.kleingeld]]) {
     const S = geparkt(o);
     S.step(30);
+    ok(!druck(S), `${name}: kein Angebot ohne Geld`);
+    S.g.markt.press();
+    S.g.markt.press();
     ok(!S.g.markt.run && S.g.money === o.money && S.log.toast.length === 1 && S.log.toast[0].text === text, `${name}: ${S.log.toast.map((x) => x.text)}${S.g.markt.run ? ', Szene' : ''}`);
     // kommt Geld, steigt er doch noch aus
     S.g.money = 90;
     S.step(1);
+    druck(S);
     ok(S.g.markt.run, `${name}: mit Geld beginnt die Szene nicht`);
   }
   // Mit 8 € reicht es nicht für den Elch (15 €), aber für alles andere dort
@@ -496,6 +493,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     const S = geparkt({ money: 8, seed });
     S.g.gags.reset(seed);
     S.step(1);
+    druck(S);
     was.add(S.g.markt.run?.what.t);
   }
   ok(!was.has('einen Elch') && !was.has(undefined) && was.size === 2, `mit 8 €: ${[...was]}`);
@@ -514,6 +512,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     g.money = 60;
     ok(g.markt instanceof Marktkauf && g.automat === null, 'das Spiel hat den Einkauf am Weihnachtsmarkt');
     const vorher = g.breakdown['Mitleidskäufe'] || 0;
+    Object.assign(g.player, { x: 9, s: (b.s0 + b.s1) / 2, speed: 0 });
     ok(g.markt.start({ sec, b }) && g.automat === g.markt.run, 'Game.automat: der laufende Einkauf');
     ok(!g.wetten.quiet() && !g.akku.chargeOffer() && !g.kaugummi.offer() && !g.kaugummi.press(), 'im Einkauf: keine Spontan-Wette, kein Ladeangebot, kein Kaugummi');
     g.honk();
@@ -558,11 +557,13 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     const S = spiel([sec], () => plan);
     const M = S.g.markt;
     S.trip.s = s;
-    S.g.player.x = BUCHT.x;
+    S.g.player.x = 9;
     if (was) M.angebot = () => [was];
-    S.step(PARK.stand + 0.1);
+    S.step(0.1);
+    druck(S);
+    S.step(M.run.fahrt.ein);
     const gruppe = new Group();
-    gruppe.position.z = s - sec.s0;
+    gruppe.position.z = S.trip.s - sec.s0;
     gruppe.updateMatrixWorld(true);
     // die Fangruppe des Brunnens (kit/city.js), dort, wo sie am Navi-Ziel steht
     const platz = fanSpot(plan, city.fanExt());
@@ -711,8 +712,8 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   }
   ok(new Set(MARKT_STUDIO).size === MARKT_STUDIO.length, 'ein Satz des Studios steht zweimal da');
   /**
-   * Eine Fahrt mit der echten Sprachausgabe von ab Metern vor der Lücke an, mit kmh. parkt: Er bremst sanft und stellt sich
-   * hinein. fremd: [Meter vor der Lücke, Satz, Vorrang], dort beginnt jemand anders zu sprechen. lage: noch eine Änderung am Spiel.
+   * Eine Fahrt mit der echten Sprachausgabe von ab Metern vor der Lücke an, mit kmh. parkt: Er bremst sanft und drückt daneben
+   * die Aktionstaste. fremd: [Meter vor der Lücke, Satz, Vorrang], dort beginnt jemand anders zu sprechen. lage: noch eine Änderung am Spiel.
    */
   const gehoert = new Set();
   const tour = (key, kmh, { ab = 520, parkt = false, fremd = [], lage = null, geld = {}, dauer = 90 } = {}) => {
@@ -737,10 +738,10 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
         }
         if (g.automat) return void (szene ??= g.t);
         if (szene !== null) return;
-        const rest = b.s0 + 9.7 - trip.s;
+        const rest = (b.s0 + b.s1) / 2 - trip.s;
         if (parkt) {
           g.player.speed = rest < 0.03 ? 0 : Math.min(g.player.speed, Math.sqrt(2 * 1.5 * rest));
-          g.player.x = 9 + 3 * Math.min(1, Math.max(0, (trip.s - b.s0 + 2) / 9));
+          if (g.player.speed === 0 && g.markt.bereit) druck(S);
         }
         trip.s += Math.min(g.player.speed * 0.05, parkt ? Math.max(0, rest) : Infinity);
       });
@@ -753,7 +754,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     ok(saetze.length <= 1, `${wo}: ${saetze.map((z) => z.text)}`);
     for (const z of saetze) {
       gehoert.add(z.text);
-      ok(z.t > 0 && !z.szene && z.x < PARK.x, `${wo}: „${z.text}“ ${z.t > 0 ? 'in der Lücke oder in der Szene' : 'bricht ab'}`);
+      ok(z.t > 0 && !z.szene && z.x <= PARK.rechts, `${wo}: „${z.text}“ ${z.t > 0 ? 'in der Lücke oder in der Szene' : 'bricht ab'}`);
       const bleibt = (b.s0 + b.s1) / 2 - z.s - z.v * sek(z.text);
       ok(z.v === 0 || bleibt > -0.5, `${wo}: „${z.text}“ endet ${(-bleibt).toFixed(0)} m hinter der Lücke`);
     }
@@ -801,7 +802,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     ['am Navi-Ziel', (b) => b.s0 - BUCHT.ab + ZIEL_FENSTER.after, 9, 3, 1],
     ['neben der Lücke', (b) => b.s0 + 7, 9, 0, 1],
     ['in der Lücke', (b) => b.s0 + 3, BUCHT.x, 0, 0],
-    ['hinter der Lücke', (b) => b.s1, 9, 0, 0],
+    ['hinter der Lücke', (b) => b.s1 + 0.1, 9, 0, 0],
   ]) {
     const { sec, plan } = plaene.get('Bremen');
     const b = buchtOf(sec);
@@ -845,6 +846,32 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     });
     speech.stopAll();
     ok(gewartet && !Z.log.studio.length && !Z.g.markt.wartet, `losgefahren, während jemand redet: ${Z.log.studio.map((z) => z.text)}`);
+  });
+  // Sobald der Spieler die Aktion drückt, verfällt eine noch wartende Ansage.
+  mitUhr(({ lauf }) => {
+    const { sec, plan } = plaene.get('Fulda');
+    const speech = new Speech();
+    const A = spiel([sec], () => plan, { speech });
+    A.trip.s = buchtOf(sec).s0 + 1;
+    speech.say(FREMD, 'kassandra', {});
+    A.step(0.5, (g) => lauf(g.t));
+    ok(A.g.markt.wartet && druck(A) === 'einparken', 'während der wartenden Ansage kein Einparken möglich');
+    A.step(55, (g) => lauf(g.t));
+    ok(!A.log.studio.length && !A.g.markt.wartet && !A.g.markt.run, 'nach Tastendruck noch eine Ansage zur freien Lücke');
+    speech.stopAll();
+  });
+  // Ein Druck kann auch einen bereits begonnenen Satz überholen. Im Rückwärtsgang
+  // darf das Studio die Lücke nicht mehr als frei bezeichnen.
+  mitUhr(({ lauf }) => {
+    const { sec, plan } = plaene.get('Fulda');
+    const speech = new Speech();
+    const A = spiel([sec], () => plan, { speech });
+    A.trip.s = buchtOf(sec).s0 + 1;
+    A.step(1, (g) => lauf(g.t));
+    const satz = A.log.studio[0];
+    ok(satz && speech.pending(satz.text) && druck(A) === 'einparken', 'Tastendruck während der laufenden Marktansage');
+    ok(satz && !speech.pending(satz.text) && satz.t === 0, 'Ansage und Untertitel zur freien Lücke laufen beim Einparken weiter');
+    speech.stopAll();
   });
   // Es schweigt, wo es nichts zu kaufen gibt oder etwas anderes läuft, und wenn er dort schon eingekauft hat
   for (const [name, o] of [
