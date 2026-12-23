@@ -81,40 +81,40 @@ export const netzZahlen = (g) => ({ dreiecke: (g.index ? g.index.count : g.attri
 
 /**
  * Geparktes Auto für den Stadtbaukasten (world/kit/street.js): dieselbe Form, Farben als Ecken-Farben (Lack weiß, die
- * Instanzfarbe färbt ihn), Lichter aus (Rückleuchten dunkelrot, Scheinwerfer grau, LAMP_OFF). Liefert drei Netze ohne
- * Index: lack (für den Eimer mit Instanzfarbe, in der Fläche als Lack vermerkt), glas (glänzend, als Glas vermerkt) und
- * rest. grob = true liefert die Fernform (Baukasten-Fassung lod 1).
+ * Instanzfarbe färbt ihn, Fugen als dunkler Lack), Lichter aus (Rückleuchten dunkelrot, Scheinwerfer und Tagfahrlicht
+ * grau, LAMP_OFF). Liefert drei Netze ohne Index: lack (für den Eimer mit Instanzfarbe, in der Fläche als Lack
+ * vermerkt), glas (glänzend, als Glas vermerkt) und rest. grob = true liefert die Fernform (Baukasten-Fassung lod 1).
  */
 export function parkNetze(p, lampen, grob = false) {
-  const { geo } = pkwBau(p, grob ? 2 : 1);
-  const uv = geo.attributes.uv;
-  const farbe = new Map();
-  const spalte = (i) => Math.round(uv.getX(i) * SPALTEN - 0.5);
+  const { geo } = pkwBau(p, grob ? 2 : 1, { geparkt: !grob });
+  const { position: P, normal: N, uv, lage } = geo.attributes;
   const namen = Object.fromEntries(Object.entries(TEIL).map(([k, v]) => [v, k]));
-  const zu = { licht: lampen.tail, linse: lampen.head };
-  const teile = { lack: [], glas: [], rest: [] };
+  const eimer = { lack: 'lack', lackTief: 'lack', fuge: 'lack', glas: 'glas', glasHell: 'glas' };
+  const zu = { licht: lampen.tail, linse: lampen.head, tagfahr: lampen.head };
+  const farbe = new Map();
+  const farbeVon = (name) => {
+    if (!farbe.has(name)) farbe.set(name, zu[name] !== undefined ? new THREE.Color(zu[name]).toArray() : name === 'lack' ? [1, 1, 1] : name === 'fuge' ? [0.3, 0.3, 0.3] : teilFarbe(name));
+    return farbe.get(name);
+  };
+  const teile = { lack: [[], [], []], glas: [[], [], []], rest: [[], [], []] };
   const I = geo.index.array;
-  const P = geo.attributes.position.array;
-  const N = geo.attributes.normal.array;
   for (let t = 0; t < I.length; t += 3) {
-    const name = namen[spalte(I[t])];
-    const ziel = name === 'lack' || name === 'lackTief' ? teile.lack : name === 'glas' || name === 'glasHell' ? teile.glas : teile.rest;
-    let c = farbe.get(name);
-    if (!c) {
-      if (zu[name] !== undefined) c = new THREE.Color(zu[name]).toArray();
-      else c = name === 'lack' ? [1, 1, 1] : teilFarbe(name);
-      farbe.set(name, c);
-    }
+    const name = namen[Math.round(uv.getX(I[t]) * SPALTEN - 0.5)];
+    const [pos, nrm, col] = teile[eimer[name] ?? 'rest'];
+    const c = farbeVon(name);
     for (let k = 0; k < 3; k++) {
       const i = I[t + k];
-      ziel.push([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], ...c]);
+      pos.push(P.getX(i), P.getY(i), P.getZ(i));
+      nrm.push(N.getX(i), N.getY(i), N.getZ(i));
+      const hell = 1 - lage.getY(i);
+      col.push(c[0] * hell, c[1] * hell, c[2] * hell);
     }
   }
-  const bau = (liste) => {
+  const bau = ([pos, nrm, col]) => {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(liste.flatMap((e) => e.slice(0, 3)), 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(liste.flatMap((e) => e.slice(3, 6)), 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(liste.flatMap((e) => e.slice(6, 9)), 3));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     return g;
   };
   const lack = bau(teile.lack);

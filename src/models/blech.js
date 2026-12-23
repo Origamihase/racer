@@ -313,8 +313,26 @@ export class Netz {
 // ---------------------------------------------------------------------------
 // Auflagen: Teile, die auf dem Blech oder dem Glas liegen (Scheiben, Leuchten, Grill, Fugen)
 
+/** So weit (m) darf die vierte Ecke eines Felds neben der Ebene der drei anderen liegen, damit es als eben gilt. */
+const EBEN = 0.0012;
+
+/** Ort und Normale an der Stelle (a, b) eines Stücks: aus den Ecken des Dreiecks darin, in dem sie liegt. */
+function auf(E, a, b) {
+  let i = 1;
+  const [p] = E;
+  if (E.length > 3) {
+    const r = E[2];
+    if ((r.a - p.a) * (b - p.b) - (r.b - p.b) * (a - p.a) > 0) i = 2;
+  }
+  const [q, r] = [E[i], E[i + 1]];
+  const f = (q.a - p.a) * (r.b - p.b) - (r.a - p.a) * (q.b - p.b);
+  const s1 = ((a - p.a) * (r.b - p.b) - (r.a - p.a) * (b - p.b)) / f;
+  const s2 = ((q.a - p.a) * (b - p.b) - (a - p.a) * (q.b - p.b)) / f;
+  return p.e.map((v, k) => v + s1 * (q.e[k] - v) + s2 * (r.e[k] - v));
+}
+
 /**
- * Ein Stück Oberfläche aus Dreiecken, die ihre Koordinaten (a, b) auf der Fläche kennen. auflegen schneidet einen Umriss
+ * Ein Stück Oberfläche aus Feldern, die ihre Koordinaten (a, b) auf der Fläche kennen. auflegen schneidet einen Umriss
  * an ihren Kanten zu und hebt ihn um ein paar Millimeter an: So folgt die Auflage dem Netz darunter genau, in jeder
  * Form, und nirgends schaut Blech durch eine Leuchte.
  */
@@ -323,18 +341,33 @@ export class Grund {
     this.d = [];
   }
 
-  /** Dreieck aus Ecken { a, b, e: [x, y, z, nx, ny, nz] }. */
-  tri(p, q, r) {
-    const f = (q.a - p.a) * (r.b - p.b) - (r.a - p.a) * (q.b - p.b);
+  /** Stück mit den Ecken E ({ a, b, e: [x, y, z, nx, ny, nz] }), drei oder vier: links herum in (a, b), konvex. */
+  stueck(E) {
+    let f = 0;
+    for (let i = 1; i < E.length - 1; i++) f += (E[i].a - E[0].a) * (E[i + 1].b - E[0].b) - (E[i + 1].a - E[0].a) * (E[i].b - E[0].b);
     if (Math.abs(f) < 1e-9) return;
-    const D = [p.a, q.a, r.a];
-    const E = [p.b, q.b, r.b];
-    this.d.push({ p, q, r, f, a0: Math.min(...D), a1: Math.max(...D), b0: Math.min(...E), b1: Math.max(...E) });
+    const D = f < 0 ? [...E].reverse() : E;
+    const [A, B] = [D.map((e) => e.a), D.map((e) => e.b)];
+    this.d.push({ E: D, a0: Math.min(...A), a1: Math.max(...A), b0: Math.min(...B), b1: Math.max(...B) });
   }
 
+  /**
+   * Viereck p, q, r, s (im Netz darunter zwei Dreiecke mit der Diagonale p–r). Ist es eben (auf EBEN genau), liegt eine
+   * Auflage darauf in einem Stück, sonst je Dreieck in einem: Sie folgt dem Blech, ohne unnötig zu zerfallen.
+   */
   quad(p, q, r, s) {
-    this.tri(p, q, r);
-    this.tri(p, r, s);
+    const n = kreuz(minus(q.e, p.e), minus(r.e, p.e));
+    const ab = Math.abs(punkt3(norm(n), minus(s.e, p.e)));
+    const dreh = [p, q, r, s].map((_, i, E) => {
+      const [u, v, w] = [E[i], E[(i + 1) % 4], E[(i + 2) % 4]];
+      return (v.a - u.a) * (w.b - v.b) - (w.a - v.a) * (v.b - u.b);
+    });
+    if (ab < EBEN && Math.hypot(...n) > 1e-7 && (dreh.every((d) => d > 1e-9) || dreh.every((d) => d < -1e-9))) {
+      this.stueck([p, q, r, s]);
+      return;
+    }
+    this.stueck([p, q, r]);
+    this.stueck([p, r, s]);
   }
 
   /** Gitter aus Reihen von Ecken { a, b, e }: Felder wie Netz.gitter. */
@@ -355,31 +388,25 @@ export class Grund {
     const stuecke = [];
     for (const t of this.d) {
       if (t.a1 <= a0 || t.a0 >= a1 || t.b1 <= b0 || t.b0 >= b1) continue;
-      const { p, q, r, f } = t;
-      // Anteile der drei Ecken an einem Punkt; der Umriss wird dort gekappt, wo einer negativ würde
-      let V = umriss.map(([a, b]) => {
-        const s1 = ((a - p.a) * (r.b - p.b) - (r.a - p.a) * (b - p.b)) / f;
-        const s2 = ((q.a - p.a) * (b - p.b) - (a - p.a) * (q.b - p.b)) / f;
-        return [1 - s1 - s2, s1, s2];
-      });
-      for (let k = 0; k < 3 && V.length; k++) {
+      const { E } = t;
+      // an jeder Kante des Stücks wird gekappt, was außerhalb liegt
+      let V = umriss;
+      for (let k = 0; k < E.length && V.length; k++) {
+        const [p, q] = [E[k], E[(k + 1) % E.length]];
+        const [ka, kb] = [q.a - p.a, q.b - p.b];
+        const innen = (v) => ka * (v[1] - p.b) - kb * (v[0] - p.a);
         const W = [];
         for (let i = 0; i < V.length; i++) {
           const [v, w] = [V[i], V[(i + 1) % V.length]];
-          if (v[k] >= 0) W.push(v);
-          if (v[k] * w[k] < 0) {
-            const u = v[k] / (v[k] - w[k]);
-            const m = [0, 1, 2].map((j) => lerp(v[j], w[j], u));
-            m[k] = 0;
-            W.push(m);
-          }
+          const [dv, dw] = [innen(v), innen(w)];
+          if (dv >= 0) W.push(v);
+          if (dv * dw < 0) W.push([lerp(v[0], w[0], dv / (dv - dw)), lerp(v[1], w[1], dv / (dv - dw))]);
         }
         V = W;
       }
       if (V.length < 3) continue;
-      stuecke.push(V.map((v) => {
-        const [x, y, z, nx, ny, nz] = [0, 1, 2, 3, 4, 5].map((i) => v[0] * p.e[i] + v[1] * q.e[i] + v[2] * r.e[i]);
-        const [a, b] = [v[0] * p.a + v[1] * q.a + v[2] * r.a, v[0] * p.b + v[1] * q.b + v[2] * r.b];
+      stuecke.push(V.map(([a, b]) => {
+        const [x, y, z, nx, ny, nz] = auf(E, a, b);
         const m = glatt ? glatt.normale(a, b) : norm([nx, ny, nz]);
         return [s * (x + m[0] * ueber), y + m[1] * ueber, z + m[2] * ueber, s * m[0], m[1], m[2], a, b];
       }));

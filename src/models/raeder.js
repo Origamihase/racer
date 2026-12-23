@@ -4,14 +4,39 @@ const { cos, hypot, min, PI, sin } = Math;
 
 /**
  * Ein Rad rechts am Wagen, es steht auf dem Boden: x die Außenseite des Reifens, r Radius, z Lage längs, breit Breite,
- * stufe 0 nah (runde Schulter, Felge mit Speichen), 1 mittel, 2 fern. felge: speichen (Zahl), rand (Radius der Felge
+ * stufe 0 nah (runde Schulter, Felge mit Speichen), 1 mittel, 2 fern (eine Scheibe, sie dreht sich nicht). felge: speichen (Zahl), rand (Radius der Felge
  * als Anteil), zweier (jede Speiche doppelt), sattel (Bremsscheibe mit rotem Sattel dahinter), farbe; art 'lkw': Schüssel
  * mit zehn Löchern und Nabe, tief: so weit liegt sie innen.
  */
 export function rad(n, o) {
+  if (o.stufe === 2) {
+    scheibenrad(n, o);
+    return;
+  }
   // (der Bremssattel steht still, alles andere rollt)
   n.rollt(o.z, o.r, () => reifenUndFelge(n, o));
   if (o.stufe === 0 && o.felge?.sattel) sattel(n, o);
+}
+
+/** Fern: der Reifen als Achteck mit der Felge darauf; Lauffläche, wo man sie sieht (beim Pkw nur unten). */
+function scheibenrad(n, { x, r, z, breit = 0.21, felge = {} }) {
+  const lkw = felge.art === 'lkw';
+  const kreis = (rr, xx, m) => Array.from({ length: m }, (_, i) => {
+    const w = (i / m) * PI * 2;
+    return [xx, r - rr * cos(w), z + rr * sin(w)];
+  });
+  const [A, B] = [kreis(r, x, 8), kreis(r, x - breit, 8)];
+  const scheibe = (R, teil, lage) => {
+    for (let i = 1; i < R.length - 1; i++) n.tri(R[0], R[i], R[i + 1], teil, [1, 0, 0], lage);
+  };
+  scheibe(A, 'reifen', 0);
+  n.schatten(0.45, () => {
+    for (let k = 0; k < 8; k++) {
+      const m = (k + 1) % 8;
+      if (lkw || k < 2 || k > 5) n.quad(A[k], A[m], B[m], B[k], 'reifen', [0, (A[k][1] + A[m][1]) / 2 - r, (A[k][2] + A[m][2]) / 2 - z]);
+    }
+  });
+  n.klein(() => scheibe(kreis(r * (felge.rand ?? (lkw ? 0.6 : 0.71)), x + 0.002, 6), felge.farbe ?? 'felge', 1));
 }
 
 function sattel(n, { x, r, z, felge }) {
@@ -23,9 +48,9 @@ function sattel(n, { x, r, z, felge }) {
   });
 }
 
-function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {} }) {
+function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {}, geparkt = false }) {
   const lkw = felge.art === 'lkw';
-  const N = [lkw ? 18 : 20, 12, 8][stufe];
+  const N = [lkw ? 18 : 20, 12][stufe];
   const { speichen = 5, rand = lkw ? 0.6 : 0.71, zweier = false, farbe = 'felge' } = felge;
   // (eine Ecke unten: Mit einer flachen Seite unten schwebte das grobe Rad)
   const kreis = (rr, xx, m = N) => Array.from({ length: m }, (_, i) => {
@@ -46,14 +71,25 @@ function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {} }) {
     return [...e, q / l, ((e[1] - r) / rr) * (a / l), ((e[2] - z) / rr) * (a / l)];
   }));
   // (Lauffläche und Innenseite liegen unter dem Wagen: dort kommt wenig Licht hin)
+  // (geparkt steht das Rad: Oben im Radhaus fehlt, was man nie sieht)
   const lauf = (i, d) => n.schatten(d, () => {
-    for (let k = 0; k < N; k++) n.quad(ringe[i][k], ringe[i][(k + 1) % N], ringe[i + 1][(k + 1) % N], ringe[i + 1][k], 'reifen');
+    for (let k = 0; k < N; k++) if (i || !geparkt || k < N / 3 || k >= (N * 2) / 3) n.quad(ringe[i][k], ringe[i][(k + 1) % N], ringe[i + 1][(k + 1) % N], ringe[i + 1][k], 'reifen');
   });
   for (let i = 0; i < ringe.length - 1; i++) lauf(i, i ? 0 : 0.45);
-  n.schatten(0.45, () => scheibe(kreis(profil[0][0], x - breit), 'reifen', 0, [-1, 0, 0]));
+  const innen = kreis(profil[0][0], x - breit);
+  n.schatten(0.45, () => scheibe(geparkt ? [...innen.slice(-2), ...innen.slice(0, 3)] : innen, 'reifen', 0, [-1, 0, 0]));
   if (stufe > 0) {
     scheibe(kreis(rF, x - 0.002), farbe);
-    n.klein(() => scheibe(kreis(r * 0.2, x + 0.004, stufe === 1 ? 6 : 4), 'felgeTief', 1));
+    n.klein(() => {
+      scheibe(kreis(r * 0.2, x + 0.004, 6), 'felgeTief', 1);
+      if (lkw) return;
+      // zwischen den Speichen ist es dunkel
+      const p = (rr, w) => [x + 0.002, r - rr * cos(w), z + rr * sin(w)];
+      for (let k = 0; k < speichen; k++) {
+        const w = (a) => ((k + a) / speichen) * PI * 2;
+        n.quad(p(rF * 0.36, w(0.36)), p(rF * 0.36, w(0.64)), p(rF * 0.88, w(0.74)), p(rF * 0.88, w(0.26)), 'felgeTief', aussen, 1);
+      }
+    });
     return;
   }
   if (lkw) {

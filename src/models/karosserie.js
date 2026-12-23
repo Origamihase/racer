@@ -18,11 +18,14 @@ import { balkenSockel } from './dachbalken.js';
 
 const { cos, hypot, max, min, PI, pow, sin } = Math;
 
-/** Wie dicht die drei Formen ihre Flächen abtasten: Winkel und Weg je Spalte der Haut, Felder je Radlauf, Zeilen. */
+/**
+ * Wie dicht die drei Formen ihre Flächen abtasten: Winkel und Weg je Spalte der Haut, Felder je Radlauf (fern keiner: Ein
+ * Wagen ist dort rund 20 Pixel lang, die Räder sitzen als Scheiben vor dem Blech), Zeilen.
+ */
 const STUFEN = [
   { name: 'nah', winkel: 14, weit: 0.8, bogen: 11, zeilen: [0, 2, 3, 4, 5, 6, 7, 8] },
-  { name: 'mitte', winkel: 27, weit: 1.0, bogen: 8, zeilen: [0, 2, 3, 5, 7, 8] },
-  { name: 'fern', winkel: 40, weit: 1.6, bogen: 6, zeilen: [0, 2, 3, 5, 8] },
+  { name: 'mitte', winkel: 27, weit: 1.0, bogen: 6, zeilen: [0, 2, 3, 5, 8] },
+  { name: 'fern', winkel: 42, weit: 2.2, bogen: 0, zeilen: [0, 2, 5, 8] },
 ];
 /** Zeilen der Haut mit harter Kante: Unterkante der Türen, Knick an der Schulter. */
 const KNICKE = new Set([2, 5]);
@@ -220,7 +223,14 @@ function spalten(K, S) {
     liste.push({ t: t1, ...schluss });
   };
   let t = 0;
-  for (const a of axles) {
+  // (ohne Radläufe: je eine Spalte dort, wo unten die Scheiben beginnen, baueDeckel)
+  if (!S.bogen) {
+    for (const u of K.stellen) {
+      const t1 = G.seite(u);
+      fuelle(t, t1, {});
+      t = t1;
+    }
+  } else for (const a of axles) {
     const [t0, t1] = [G.seite(a - rA), G.seite(a + rA)];
     fuelle(t, t0, { amBogen: true });
     for (let i = 0; i <= S.bogen; i++) {
@@ -284,7 +294,12 @@ export function baueHaut(n, K, stufe, farbe) {
   const unten = [0, -1, 0];
   const punkt = (c, k) => haut.f(c.t, c.y[k]);
   let vor = null;
-  for (const c of C) {
+  // (mittel und fern ein Fächer: Dort reicht kein Radhaus bis unter den Wagen)
+  if (stufe > 0) {
+    const R = C.filter((c) => c.bogen === undefined).map((c) => punkt(c, 0));
+    n.faecher([0, cl, (R[0][2] + R[R.length - 1][2]) / 2], R, 'rad', 0, unten, false);
+  }
+  for (const c of stufe > 0 ? [] : C) {
     if (c.bogen !== undefined) continue;
     const q = punkt(c, 0);
     if (vor) {
@@ -294,22 +309,24 @@ export function baueHaut(n, K, stufe, farbe) {
     }
     vor = { u: c.u, q };
   }
-  // Radhäuser: vom Rand des Radlaufs nach innen, innen eine Wand
-  for (const a of axles) {
+  // Radhäuser: vom Rand des Radlaufs nach innen, innen eine Wand (mittel nur ein flacher Trichter hinter dem Rad)
+  for (const a of S.bogen ? axles : []) {
     const B = C.filter((c) => c.a === a);
     const [w0, w1] = [C[C.indexOf(B[0]) - 1], C[C.indexOf(B[B.length - 1]) + 1]];
     // der Rand einmal herum: Wand hinunter bis zum Schweller, Bogen, Wand
     const R = [...[0, 2].map((k) => punkt(w0, k)), ...B.map((c) => punkt(c, 3)), ...[2, 0].map((k) => punkt(w1, k))];
+    if (stufe > 0) {
+      n.schatten(0.55, () => n.faecher([xi, wr, z(a)], R, 'rad', 0, [1, 0, 0]));
+      continue;
+    }
     const zur = (q, r) => [0, max(-1, wr - (q[1] + r[1]) / 2), z(a) - (q[2] + r[2]) / 2];
     n.schatten(0.55, () => {
       for (let i = 0; i < R.length - 1; i++) {
         const [q, r] = [R[i], R[i + 1]];
-        if (stufe === 0) {
-          // die umgelegte Kante des Blechs, zwei Zentimeter tief
-          const [q2, r2] = [q, r].map((v) => [v[0] - 0.014, v[1], v[2]]);
-          n.quad(q, r, r2, q2, K.p.verkleidung ? 'lippe' : 'lackTief', zur(q, r));
-          n.quad(q2, r2, [xi, r[1], r[2]], [xi, q[1], q[2]], 'rad', zur(q, r));
-        } else n.quad(q, r, [xi, r[1], r[2]], [xi, q[1], q[2]], 'rad', zur(q, r));
+        // die umgelegte Kante des Blechs, zwei Zentimeter tief
+        const [q2, r2] = [q, r].map((v) => [v[0] - 0.014, v[1], v[2]]);
+        n.quad(q, r, r2, q2, K.p.verkleidung ? 'lippe' : 'lackTief', zur(q, r));
+        n.quad(q2, r2, [xi, r[1], r[2]], [xi, q[1], q[2]], 'rad', zur(q, r));
       }
       const I = R.map((q) => [xi, q[1], q[2]]);
       n.faecher([xi, wr, z(a)], [...I, [xi, cl, I[0][2]]], 'rad', 0, [1, 0, 0]);
@@ -338,6 +355,9 @@ function baueDeckel(n, kante, seite, fl, mitte, grund) {
   n.gitter(N, 'lack');
   grund.gitter(N.map((r) => r.map((e) => ({ a: e[0], b: e[2] + mitte, e }))));
 }
+
+/** Füllt die Heckscheibe die ganze Schräge zwischen Dach und Kofferraum aus? (Beim Sportwagen liegt sie nur oben darin.) */
+const randImBlech = (p) => p.rear !== 'box' && !p.heckscheibe;
 
 /** Kabine (ohne die Scheiben) und Dach. farbe: Spalte der Säulen und des Dachs. */
 function baueKabine(n, K, stufe, farbe = 'lack', dachFarbe = farbe) {
@@ -372,7 +392,9 @@ function baueKabine(n, K, stufe, farbe = 'lack', dachFarbe = farbe) {
   const langH = (K.langH = hypot(p.ce - p.re, kante(p.re) - rand(p.ce)));
   const P = V.map(spalte);
   for (const k of ['front', 'heck', 'seite']) (K.auf[k] = new Grund()).gitter(reihen.map((r) => r[k]));
-  n.gitter(P, farbe);
+  // (mittel und fern ist der schwarze Rand der Front- und Heckscheibe das Blech darunter, baueScheiben)
+  const ende = randImBlech(p) ? P[0].length - X.length : Infinity;
+  n.gitter(P, (i, j) => (stufe > 0 && (j < X.length - 1 || j >= ende) ? 'rahmen' : farbe));
   // Dach: Gitter innerhalb der Kante, ringsum die gerundete Kante
   const m = P[P.length - 1];
   const I = Q.length - 1;
@@ -422,12 +444,12 @@ function baueSeitenscheiben(n, K, stufe) {
     return [...R.slice(0, k), ...U.slice(1, m), ...R.slice(k, 2 * k), ...R.slice(2 * k, 3 * k), ...O.slice(1, m), ...R.slice(3 * k)];
   };
   const m = stufe === 0 ? 4 : stufe === 1 ? 2 : 1;
-  auf.seite.auflegen(n, feld(vorn, ende, 0, 0.06, m), 'rahmen', { ueber: 0.003, lage: 1 });
+  if (stufe < 2) auf.seite.auflegen(n, feld(vorn, ende, 0, 0.06, m), 'rahmen', { ueber: 0.003, lage: 1 });
   if (F.zier && stufe === 0) {
     const us = Array.from({ length: 5 }, (_, i) => lerp(vorn(0) + 0.02, ende(0) - 0.02, i / 4));
     auf.seite.alle(n, band(us.map((u) => [u, rand(u) + 0.021]), 0.013), F.zier, { ueber: 0.006, lage: 3 });
   }
-  const stege = [...(F.b ? [[F.b, 0.045]] : []), ...(F.teilung ? [[F.teilung, 0.022]] : [])];
+  const stege = stufe === 2 ? [] : [...(F.b ? [[F.b, 0.045]] : []), ...(F.teilung ? [[F.teilung, 0.022]] : [])];
   let von = vorn;
   for (const [u, halb] of [...stege, [null, 0]]) {
     const bis = u === null ? ende : () => u - halb;
@@ -441,39 +463,47 @@ function baueScheiben(n, K, stufe) {
   const { xVorn, xHeck, p, auf, langV, langH } = K;
   const rund = stufe === 0 ? 3 : 0;
   // (die rechte Hälfte; spiegeln baut die linke dazu)
-  const scheibe = (grund, xB, [v0, v1], lang) => {
+  const scheibe = (grund, xB, [v0, v1], lang, mitRand = stufe === 0) => {
     const teil = (e, r, spalte, ueber, lage) => {
       const [a, b] = [v0 * lang + e, v1 * lang - e];
       const w = (y) => xB(y / lang) - 0.012 - e;
       const R = rundeck([[-w(a), a], [w(a), a], [w(b), b], [-w(b), b]], r, rund);
       grund.auflegen(n, R, spalte, { ueber, lage });
     };
-    teil(0, 0.06, 'rahmen', 0.003, 1);
+    if (mitRand) teil(0, 0.06, 'rahmen', 0.003, 1);
     teil(0.022, 0.055, 'glas', 0.005, 2);
   };
   scheibe(auf.front, xVorn, [0.02, 0.985], langV);
-  if (p.rear !== 'box') scheibe(auf.heck, xHeck, p.heckscheibe ?? [0.03, 0.97], langH);
+  if (p.rear !== 'box') scheibe(auf.heck, xHeck, p.heckscheibe ?? [0.03, 0.97], langH, stufe === 0 || (stufe === 1 && !randImBlech(p)));
 }
 
 /**
  * Der ganze Pkw in einer Form (stufe 0 nah, 1 mittel, 2 fern): Netz, Mitte im Ursprung, Bug bei −z. polizei: blaues Band
- * über die Flanken, darüber der Neonstreifen. Liefert { K (die Flächen, für alles, was noch darauf sitzt), geo, tafel
+ * über die Flanken, darüber der Neonstreifen. geparkt: die mittlere Form mit mehr Einzelheiten, ohne Leute (die Wagen am
+ * Straßenrand sieht man aus der Nähe, und es sind viele). Liefert { K (die Flächen, für alles, was noch darauf sitzt), geo, tafel
  * (Ort der Kennzeichen), blinkL, blinkR (nur nah gebaut: Sie gelten für alle Formen) }.
  */
-export function pkwBau(typ, stufe, { polizei = false } = {}) {
+export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   // (Wohnmobil: Die Karosserie ist nur Fahrerhaus und Fahrgestell, der Aufbau kommt aus kastenwagen.js)
   const p = typ.kabine ? { ...typ, ...typ.kabine, gesamt: typ.L } : typ;
   const K = karosse(p);
   const n = new Netz();
+  // (Feinheiten des Gesichts und wie rund ihre Ecken sind: models/gesicht.js)
+  K.fein = stufe === 0 || geparkt;
+  K.rund = stufe === 0 ? 3 : geparkt ? 1 : 0;
   if (polizei) K.fuge = 'rahmen'; // (auf Blau wäre der dunkle Lack der Fugen heller als das Band)
   // (unten: dunkler Kunststoff bis an die Türen, sonst nur die Kante des Schwellers)
   const dunkelBis = p.unten ? 3 : 2;
+  const { hood, ce } = p;
+  K.stellen = [hood + 0.2, ce - 0.16];
+  // (eine Zeile liegt immer dort, wo der dunkle Kunststoff aufhört: am Unterteil des SUV, am Stoßfänger der Kastenwagen)
+  if (p.stoss && stufe > 0) K.zeilenListe = stufe === 1 ? [0, 2, 3, p.stoss, 5, 8] : [0, 2, p.stoss, 8];
+  else if (p.unten && stufe === 2) K.zeilenListe = [0, 3, 5, 8];
   const C = baueHaut(n, K, stufe, (k, u, nx) => {
     if (k < dunkelBis || (p.stoss && nx < 0.8 && k < p.stoss)) return 'lippe';
     if (polizei && nx > 0.9) return k === 3 || k === 4 ? 'polizeiBlau' : k === 5 ? 'polizeiGelb' : 'lack';
     return 'lack';
   });
-  const { hood, ce } = p;
   // Deckel: die Haut vorn bis zur Ecke, dann die Flanke bis unter die Frontscheibe; hinten ebenso
   const eckV = C.findIndex((c) => c.nx > 0.74);
   const eckH = C.length - 1 - [...C].reverse().findIndex((c) => c.nx > 0.74);
@@ -490,9 +520,9 @@ export function pkwBau(typ, stufe, { polizei = false } = {}) {
   if (p.rear === 'box') aufbau(n, K, stufe);
   einzelheiten(n, K, stufe);
   if (polizei) balkenSockel(n, K, stufe);
-  for (const a of p.axles) rad(n, { x: p.half - 0.02, r: p.wr, z: K.z(a), stufe, felge: p.felge });
+  for (const a of p.axles) rad(n, { x: p.half + (stufe === 2 ? 0.026 : -0.02), r: p.wr, z: K.z(a), stufe, felge: p.felge, geparkt });
   const tafel = tafelOrt(K, p.gesicht ?? {});
-  if (stufe === 2) tafeln(n, tafel);
+  if (stufe === 2 || geparkt) tafeln(n, tafel);
   n.spiegeln();
   const geo = n.fertig(bodenSchatten(K));
   return { K, geo, tafel, ...(stufe === 0 ? { blinkL: blinker(K, -1), blinkR: blinker(K, 1) } : {}) };

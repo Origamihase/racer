@@ -37,7 +37,7 @@ const GESICHT = {
 };
 
 /** Die Flächen des Fahrerhauses (wie models/karosserie.js karosse). */
-function haus(wr) {
+function haus(wr, stufe) {
   const { L, half, bug, ende, VY, VD, SY, SD, HY, HD } = HAUS;
   const G = grundriss(L, half, bug, ende);
   const zeilen = (t) => {
@@ -59,7 +59,7 @@ function haus(wr) {
     const c = G.bei(t);
     return [c.nx, 0, c.nu];
   }, 0.02, 0.022);
-  return { auf: {}, p: {}, L, half, z, G, rA: wr + 0.08, wr, axles: [RAEDER[0][0]], cl: 0.46, zeilen, haut, glasig: new Flaeche(haut.f, haut.aussen, 0.05, 0.09), innen: half - 0.42, knicke: new Set([2, 3, 5]) };
+  return { auf: {}, p: {}, fein: stufe === 0, rund: stufe === 0 ? 3 : 0, L, half, z, G, rA: wr + 0.08, wr, axles: [RAEDER[0][0]], cl: 0.46, zeilen, haut, glasig: new Flaeche(haut.f, haut.aussen, 0.05, 0.09), innen: half - 0.42, knicke: new Set([2, 3, 5]), stellen: [] };
 }
 
 /** Dach: ein flaches Kissen von der Oberkante der Haut (Spalten C) zur Mittellinie. */
@@ -101,8 +101,8 @@ function fahrerhaus(n, K, stufe) {
     const tw = G.vorn(1.14);
     glas([[-tw, 2.05], [tw, 2.05], [tw * 0.95, 3.12], [-tw * 0.95, 3.12]], 0.035, 0.09);
     glas([[s(0.56), 2.05], [s(1.78), 2.05], [s(1.78), 3.02], [s(0.76), 3.02]], 0.03, 0.08);
-    scheinwerfer(n, K, GESICHT.scheinwerfer, stufe);
-    vorn(n, K, GESICHT, stufe);
+    scheinwerfer(n, K, GESICHT.scheinwerfer);
+    vorn(n, K, GESICHT);
     // Trittstufen vor dem Radlauf
     for (const y of nah ? [0.56, 1.05] : [0.56]) {
       const e = [[s(0.42), y - 0.05], [s(0.7), y - 0.05], [s(0.7), y + 0.05], [s(0.42), y + 0.05]];
@@ -304,7 +304,7 @@ function auflieger(n, K, stufe, plane) {
   g.quad(...[[0, 0.9], [1.3, 0.9], [1.3, 1.25], [0, 1.25]].map(([x, y]) => ({ a: x, b: y, e: [x, y, z(16.515), 0, 0, 1] })));
   K.auf.rueck = g;
   n.klein(() => {
-    leuchteHinten(n, K, LEUCHTE, stufe);
+    leuchteHinten(n, K, LEUCHTE);
     if (stufe > 1) return;
     // Seitenleuchten in Orange, am Unterfahrschutz rote Strahler
     for (let k = 0; k < (nah ? 6 : 3); k++) {
@@ -356,12 +356,13 @@ const LEUCHTE = {
  */
 export function sattelzugBau(stufe, { schwer = false } = {}) {
   const n = new Netz();
-  const K = haus(RAEDER[0][1]);
+  const K = haus(RAEDER[0][1], stufe);
   fahrerhaus(n, K, stufe);
   zugmaschine(n, stufe);
   auflieger(n, K, stufe, !schwer);
   fahrgestell(n, stufe);
-  RAEDER.forEach(([u, r, wdt], i) => rad(n, { x: AUSSEN, r, z: z(u), stufe, breit: wdt, felge: { art: 'lkw', tief: i === 1 ? 0.17 : 0.05 } }));
+  // (fern hat die Haut keine Radläufe: Das Vorderrad sitzt davor)
+  RAEDER.forEach(([u, r, wdt], i) => rad(n, { x: stufe === 2 && !i ? HAUS.half + 0.015 : AUSSEN, r, z: z(u), stufe, breit: wdt, felge: { art: 'lkw', tief: i === 1 ? 0.17 : 0.05 } }));
   const [yv, yh] = GESICHT.tafel;
   const tafel = { vorn: [yv, K.haut.f(0, yv)[2] - 0.012], hinten: [yh, z(16.515) + 0.012] };
   if (stufe === 2) tafeln(n, tafel);
