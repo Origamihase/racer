@@ -1054,6 +1054,8 @@ class Part {
     // Instanzfarbe; nicht bei W und L: Wasser und Lichter behalten ihre Farbe)
     this.stil = gefiltert;
     this.ecken = 0;
+    // Kleinteile (ohneSchatten): von welcher bis vor welche Ecke
+    this.klein = [];
     // was das matte Material zeichnet (T, F, R), trägt cwForm (curve.js WEICH): Höhe über dem Fuß in Bandbreiten des
     // Kontakt-AO (Bau.band) und das Kennzeichen organischer Formen (Bau.weich)
     this.vorrat = VORRAT[`${withUv} ${withFlow} ${matt}`] ??= [];
@@ -1269,6 +1271,14 @@ class Part {
       }
     }
     this.ecken = ecke;
+    return this;
+  }
+
+  /** Was fn ablegt, wirft keinen Schatten: Kleinteile, deren Schatten man nicht sähe. */
+  ohneSchatten(fn) {
+    const von = this.ecken;
+    fn();
+    if (this.ecken > von) this.klein.push([von, this.ecken]);
     return this;
   }
 
@@ -1975,10 +1985,31 @@ class Part {
     if (!this.ecken) return null;
     const g = new THREE.BufferGeometry();
     for (const [name, k] of [['position', 'p'], ['normal', 'n'], ['color', 'c'], ['cwForm', 'f'], ['uv', 'uv'], ['aFlow', 'fl'], ['aKind', 'kd']]) {
-      if (this.roh[k]) g.setAttribute(name, new THREE.Float32BufferAttribute(this.liste(k), LISTEN[k]));
+      if (this.roh[k]) g.setAttribute(name, new THREE.Float32BufferAttribute(this.kleinZuletzt(k), LISTEN[k]));
     }
+    if (this.klein.length) g.userData.huelle = this.klein.reduce((n, [a, b]) => n - (b - a), this.ecken);
     huelle(g);
     return g;
+  }
+
+  /** Eine Liste (LISTEN) mit den Kleinteilen am Ende. */
+  kleinZuletzt(k) {
+    const alle = this.liste(k);
+    if (!this.klein.length) return alle;
+    const [aus, je] = [new alle.constructor(alle.length), LISTEN[k]];
+    let ziel = 0;
+    const nimm = (a, b) => {
+      aus.set(alle.subarray(a * je, b * je), ziel);
+      ziel += (b - a) * je;
+    };
+    let ab = 0;
+    for (const [a, b] of this.klein) {
+      nimm(ab, a);
+      ab = b;
+    }
+    nimm(ab, this.ecken);
+    for (const [a, b] of this.klein) nimm(a, b);
+    return aus;
   }
 }
 
@@ -2676,7 +2707,10 @@ export function* teilungRaten(geo) {
  * tools/haeuser-test.mjs).
  */
 export const composeGeo = (items, opts) => amStueck(geoRaten(items, opts));
-/** composeGeo in Teilen: ein Generator, der zwischendurch das Bild weiterlaufen lässt (xxl/raten.js) und dasselbe ergibt. */
+/**
+ * composeGeo in Teilen: ein Generator, der zwischendurch das Bild weiterlaufen lässt (xxl/raten.js) und dasselbe ergibt.
+ * Kleinteile (Part.ohneSchatten) stehen im Index alle am Ende, ab userData.huelle: Der Schatten lässt sie aus (composeRaten).
+ */
 export function* geoRaten(items, { teilen = true } = {}) {
   const ecken = (g) => (g ? (teilen ? teilung(g).uniq.length : g.attributes.position.count) : 0);
   const spitzen = (g) => (g ? (teilen ? teilung(g).ecke.length : g.attributes.position.count) : 0);
@@ -2697,7 +2731,7 @@ export function* geoRaten(items, { teilen = true } = {}) {
     p: new Float32Array(n * 3), n: new Float32Array(n * 3), c: new Float32Array(n * 3),
     uv: uv ? new Float32Array(n * 2) : null, fl: flow ? new Float32Array(n * 4) : null, kd: flow ? new Float32Array(n) : null,
     f: form ? new Float32Array(n) : null, a: new Float32Array(n * 2), i: 0,
-    ix: teilen ? new Uint32Array(ni) : null, ii: 0,
+    ix: teilen ? new Uint32Array(ni) : null, ii: 0, ie: ni,
   });
   // das matte Material liest cwForm (curve.js weich): jede seiner Geometrien trägt es
   const M = buf(zahl.M, false, false, true);
@@ -2777,9 +2811,13 @@ export function* geoRaten(items, { teilen = true } = {}) {
       }
     }
     if (teil) {
+      // Kleinteile kommen ans Ende der Liste: Der Schatten zeichnet nur, was davor steht (composeRaten)
       const E = teil.ecke;
-      for (let t = 0; t < E.length; t++) dst.ix[dst.ii + t] = dst.i + E[t];
-      dst.ii += E.length;
+      const h = geo.userData.huelle ?? E.length;
+      for (let t = 0; t < h; t++) dst.ix[dst.ii + t] = dst.i + E[t];
+      dst.ii += h;
+      dst.ie -= E.length - h;
+      for (let t = h; t < E.length; t++) dst.ix[dst.ie + t - h] = dst.i + E[t];
     }
     dst.i += n;
   };
@@ -2814,6 +2852,7 @@ export function* geoRaten(items, { teilen = true } = {}) {
       g.setAttribute('aKind', new THREE.BufferAttribute(d.kd, 1));
     }
     if (d.ix) g.setIndex(new THREE.BufferAttribute(d.ix, 1));
+    if (d.ix && d.ii < d.ix.length) g.userData.huelle = d.ii;
     huelle(g);
     // eigens für diesen Aufruf verschmolzen (anders als die geteilten Bausteine): siehe release()
     g.userData.merged = true;
@@ -2902,6 +2941,22 @@ export function fleckGeo(items) {
  * enthält (city.js, Stadttiefe), sonst items.
  */
 export const compose = (core, items, opts) => amStueck(composeRaten(core, items, opts));
+/**
+ * Das Netz m wirft nur den Schatten seiner Hülle: Die Kleinteile, die in g hinter userData.huelle stehen, überspringt es in
+ * beiden Schattenkarten der Sonne, ihren Schatten sähe man nicht.
+ */
+function schattenDerHuelle(m, g) {
+  const nurHuelle = () => g.setDrawRange(0, g.userData.huelle);
+  const ganz = () => g.setDrawRange(0, Infinity);
+  m.onBeforeShadow = nurHuelle;
+  m.onAfterShadow = ganz;
+  // (die weite Karte, world/farshadow.js, zeichnet die Szene als gewöhnliches Bild mit ihrer eigenen Kamera)
+  m.onBeforeRender = (renderer, scene, camera) => {
+    if (camera.userData.rowLod === 'weit') nurHuelle();
+  };
+  m.onAfterRender = ganz;
+}
+
 /** compose in Teilen (geoRaten). */
 export function* composeRaten(core, items, { shadows = true, flecken = false, fleckItems = null } = {}) {
   const geo = yield* geoRaten(items);
@@ -2912,6 +2967,7 @@ export function* composeRaten(core, items, { shadows = true, flecken = false, fl
     m.castShadow = cast;
     if (cast) m.layers.enable(FAR_LAYER);
     m.receiveShadow = shadows;
+    if (cast && g.userData.huelle !== undefined) schattenDerHuelle(m, g);
     group.add(m);
   };
   mesh(geo.matte, core.matte, shadows);
