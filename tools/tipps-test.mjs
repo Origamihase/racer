@@ -1,6 +1,6 @@
 // Prüft die Tipps der ersten Minuten ohne Browser (src/ui/first-tips.js): Jeder Tipp kommt einmal je Spieler, wenn er
-// gebraucht wird – die Ausfahrt ab dem 1000-m-Schild, BrunnenTV (B), sobald der erste Brunnen auf dem Weg in Sicht
-// kommt, Laden (L) an der ersten Ladesäule oder sobald sich ein Stopp einplanen lässt, das Megafon hinter einem
+// gebraucht wird – die Ausfahrt ab dem 1000-m-Schild, BrunnenTV (E), sobald der erste Brunnen auf dem Weg in Sicht
+// kommt, Laden (E) an der ersten Ladesäule oder sobald sich ein Stopp einplanen lässt, das Megafon hinter einem
 // Langsameren (spätestens nach zwei Minuten), die Kamera nach den ersten Sekunden –, nie zwei auf einmal,
 // nie während eines Halts oder solange „So steuerst du“ den Platz hat; Enter oder ✕ schaltet alle ab, auch für die
 // nächsten Streams. Die Zeilen nennen je Gerät die richtige Taste.
@@ -83,6 +83,30 @@ function drive(tips, sec, world = () => ({}), t0 = 0) {
   const log = drive(tips, 60, (t) => ({ free: t < 22 || t > 40 }));
   ok(log[0].id === 'kamera' && log[0].to < 22.1, `Kamera bleibt im Halt stehen: ${JSON.stringify(log[0])}`);
   ok(log.length === 1, 'Während des Halts beginnt ein Tipp');
+}
+// Auf dem Handy teilen sich Tipp und Foto den Platz oben rechts. Erst das Foto, dann die restliche Lesezeit.
+{
+  const tips = new FirstTips('kamera,megafon,ausfahrt,brunnen');
+  const frei = { free: true, post: true };
+  const foto = { ...frei, photo: true };
+  ok(!tips.update(GAP + 1, foto) && !tips.seen.has('laden'), 'Das Foto verbraucht einen neuen Tipp');
+  ok(tips.update(GAP, frei)?.show === 'laden', 'Nach dem Foto fehlt der Ladetipp');
+  tips.update(2, frei);
+  const rest = TIPS.laden.show - 2;
+  ok(tips.update(DT, foto)?.hide, 'Der Ladetipp liegt hinter dem Foto');
+  ok(!tips.update(6, foto) && tips.left === rest, 'Die Lesezeit läuft hinter dem Foto weiter');
+  ok(tips.update(DT, frei)?.show === 'laden' && tips.left === rest, 'Der letzte Tipp kehrt nicht mit seiner Restzeit zurück');
+  ok(!tips.update(rest - 0.1, frei) && tips.update(0.2, frei)?.hide, 'Nach dem Foto stimmt die Lesezeit nicht');
+  ok(!tips.update(30, frei) && tips.done, 'Der fortgesetzte Tipp erscheint ein zweites Mal');
+  for (const ende of ['halt', 'aus', 'neustart']) {
+    const t = new FirstTips();
+    t.update(GAP, frei);
+    t.update(DT, foto);
+    if (ende === 'aus') t.stop();
+    if (ende === 'neustart') t.restart();
+    t.update(DT, { photo: true, free: ende !== 'halt' });
+    ok(!t.cur && !t.update(DT, frei), `Foto: Nach ${ende} kommt der alte Tipp zurück`);
+  }
 }
 // befolgt: Wer die Kamera wechselt, während der Tipp steht, sieht ihn gleich darauf verschwinden
 {

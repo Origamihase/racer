@@ -1,8 +1,8 @@
 // Die ersten Minuten: Wer zum ersten Mal losfährt, bekommt nacheinander kurze Tipps am Rand – auf der Karte, auf der
 // beim ersten Start „So steuerst du“ stand (drive-hint.js: unten links an Stelle der Facecam, auf Touch-Geräten auf
 // dem Chat-Feld; nie in der freien Sicht, siehe sicht.js HOMES.steuerung). Jeder Tipp kommt, wenn er gebraucht wird:
-// die Ausfahrt am 1000-m-Schild der ersten Ausfahrt, die das Navi nehmen will, BrunnenTV (B), sobald der erste Brunnen
-// auf dem Weg in Sicht kommt, Laden (L), sobald die erste Ladesäule in Sicht kommt, der Wagen neben einer steht oder
+// die Ausfahrt am 1000-m-Schild der ersten Ausfahrt, die das Navi nehmen will, BrunnenTV (E), sobald der erste Brunnen
+// auf dem Weg in Sicht kommt, Laden (E), sobald die erste Ladesäule in Sicht kommt, der Wagen neben einer steht oder
 // sich ein Ladestopp einplanen lässt (Akku höchstens halb voll oder OMI warnt), das Megafon, sobald vor dem Wagen
 // jemand langsamer fährt (spätestens nach zwei Minuten), die Kamera nach den ersten Sekunden (Besitzer, 21.11.2026:
 // „B für BrunnenTV, L für Laden sollte in die Tipps kommen“). Jeder Tipp erscheint einmal je Spieler
@@ -84,9 +84,7 @@ export class FirstTips {
   constructor(stored = '') {
     this.off = stored === OFF;
     this.seen = new Set(this.off || !stored ? [] : stored.split(',').filter((k) => k in TIPS));
-    this.cur = null; // der Tipp, der gerade steht
-    this.left = 0; // so lange steht er noch
-    this.gap = GAP; // so lange wartet der nächste noch
+    this.restart();
   }
 
   /** Alle gezeigt oder abgeschaltet: Es kommt keiner mehr. */
@@ -101,17 +99,22 @@ export class FirstTips {
 
   /**
    * Jedes Bild der Fahrt (ctx wie bei due, dazu free: freie Fahrt – kein Halt, keine Szene, kein anderer Hinweis an
-   * diesem Platz). Ergebnis: {show: id}, wenn ein Tipp beginnt, {hide: true}, wenn er endet, sonst null.
+   * diesem Platz), photo: Ein Foto liegt auf dem Platz des Tipps. Solange ruht die Lesezeit.
+   * Ergebnis: {show: id} zum Einblenden oder Fortsetzen, {hide: true} zum Ausblenden, sonst null.
    */
   update(dt, ctx) {
     if (this.cur) {
-      this.left -= dt;
-      if (this.left > 0 && ctx.free && !this.off) return null;
-      this.cur = null;
-      this.gap = GAP;
+      if (ctx.free && !this.off) {
+        if (this.covered !== !!ctx.photo) {
+          this.covered = !!ctx.photo;
+          return this.covered ? { hide: true } : { show: this.cur };
+        }
+        if (this.covered || (this.left -= dt) > 0) return null;
+      }
+      this.restart();
       return { hide: true };
     }
-    if (this.done || !ctx.free || (this.gap -= dt) > 0) return null;
+    if (this.done || !ctx.free || ctx.photo || (this.gap -= dt) > 0) return null;
     const id = ORDER.find((k) => !this.seen.has(k) && due(k, ctx));
     if (!id) return null;
     this.cur = id;
@@ -123,6 +126,7 @@ export class FirstTips {
   /** Ein neuer Stream: Es steht kein Tipp, der nächste wartet GAP Sekunden freier Fahrt. */
   restart() {
     this.cur = null;
+    this.covered = false;
     this.left = 0;
     this.gap = GAP;
   }

@@ -510,14 +510,19 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
    (Code-Audit 11, R6-L3) */
 .hud.hud-narrow:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 
-/* Blitzerfoto: unten rechts in der Ecke, unter dem Mittelbildschirm des Cockpits. Die Unterzeile richtet ihre
-   Schriftgröße nach der Breite des Fotos selbst (cqw), damit sie bei jeder Fensterbreite ganz auf dem Rand steht */
+/* Blitzerfoto: unten rechts in der Ecke, unter dem Mittelbildschirm des Cockpits. */
 .photo { position: absolute; right: 22px; bottom: 8px; width: clamp(176px, 13vw, 240px); background: #fbfaf5; color: #222; padding: 8px 8px 9px; border-radius: 4px;
   transform: rotate(-3deg); box-shadow: 0 10px 30px rgba(0,0,0,0.45); animation: photoin 0.5s cubic-bezier(.2,1.4,.4,1); z-index: 4; container-type: inline-size; }
 /* 4:3 wie die Aufnahme – so steht die Höhe schon fest, bevor das Bild geladen ist */
 .photo img { width: 100%; display: block; border-radius: 2px; background: #111; aspect-ratio: 4 / 3; object-fit: cover; }
 .photo-cap { font-weight: 800; margin-top: 6px; font-size: clamp(12.5px, 0.95vw, 14px); line-height: 1.25; white-space: nowrap; }
 .photo-sub { font-size: clamp(9.5px, 6cqw, 12px); line-height: 1.25; color: #555; white-space: nowrap; }
+/* Wo beide Zeilen jeweils am Stück auf den Rand passen müssen, zählt die Innenbreite des Fotos.
+   Bei 176 px ragte mit DejaVu Sans die Uhrzeit 14 px und die Unterzeile 8 px über den Satzspiegel. */
+@media (min-height: 561px) and (pointer: fine) {
+  .hud:not(.hud-narrow) .photo-cap { font-size: clamp(11px, 7cqw, 14px); }
+  .hud:not(.hud-narrow) .photo-sub { font-size: clamp(9px, 5.5cqw, 12px); }
+}
 @keyframes photoin { from { transform: translateX(120%) rotate(12deg); } }
 /* schmale Fenster (W ≤ 480, sicht.js isCompact) und hochkant bis 900 px (portraitNarrow) auch mit Tastatur: unten
    rechts lag es in der freien Sicht (360 × 740: bis 300 px nach links und 557 px hinauf). Dort steht es wie auf Touch
