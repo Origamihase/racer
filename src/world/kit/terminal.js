@@ -17,6 +17,7 @@ import { PAL, mix, makeKit, textPanel, fitFont, Bau, compose } from './citycore.
 import { riverWater, mitUfer, uferlos } from './river.js';
 import { stehendesAuto } from './street.js';
 import { TERM } from './terminalplan.js';
+import { RINDE } from '../../curve.js';
 
 const S = TERM.ship;
 const IN = TERM.inner;
@@ -1025,14 +1026,16 @@ function portalBody(b, end) {
   const zF = end === 'f' ? 0 : -len;
   const zH = zF - s * PORTAL.setback;
   const [z0, z1] = end === 'f' ? [-len, zH] : [zH, 0];
-  F.extrude([[hx0, 0], [bx0, 0], [bx0, top], [bx1, top], [bx1, 0], [hx1, 0], [k1, hh], [k0, hh]], z0, z1, PAL.grass[1], { caps: '', sideCol: PAL.grass[1] });
-  // Böschungen links und rechts des Portals (vom Kamm hinab bis an die Wand), Seitenhänge an den Enden
+  // Böschungen links und rechts des Portals (vom Kamm hinab bis an die Wand), Seitenhänge an den Enden. Alles ist Gras
   const grass = PAL.grass[1];
   const slope = [0, PORTAL.setback, s * hh];
-  face(F, [k0, hh, zH], [bx0, hh, zH], [bx0, 0, zF], [k0, 0, zF], slope, grass);
-  face(F, [bx1, hh, zH], [k1, hh, zH], [k1, 0, zF], [bx1, 0, zF], slope, grass);
-  face3(F, [hx0, 0, zH], [k0, hh, zH], [k0, 0, zF], [-1, 1, s], grass);
-  face3(F, [k1, hh, zH], [hx1, 0, zH], [k1, 0, zF], [1, 1, s], grass);
+  b.organisch(() => {
+    F.extrude([[hx0, 0], [bx0, 0], [bx0, top], [bx1, top], [bx1, 0], [hx1, 0], [k1, hh], [k0, hh]], z0, z1, grass, { caps: '', sideCol: grass });
+    face(F, [k0, hh, zH], [bx0, hh, zH], [bx0, 0, zF], [k0, 0, zF], slope, grass);
+    face(F, [bx1, hh, zH], [k1, hh, zH], [k1, 0, zF], [bx1, 0, zF], slope, grass);
+    face3(F, [hx0, 0, zH], [k0, hh, zH], [k0, 0, zF], [-1, 1, s], grass);
+    face3(F, [k1, hh, zH], [hx1, 0, zH], [k1, 0, zF], [1, 1, s], grass);
+  }, RINDE);
   // Stirnmauer über dem Betonkörper und die Flanken der Böschungen darüber
   const zT = zH + s * (hh - top) * (PORTAL.setback / hh);
   wallZ(F, zH, bx0, bx1, top, hh, s, C.concrete, { g: [0.9, 1.02] });

@@ -61,6 +61,17 @@ export function dachart(hex) {
   const ziegel = hell - Math.min(r, g, b) < 0.3 * hell ? hell < 180 && !(g > b && g > 1.1 * r) : r > g && g < 0.72 * r;
   return ziegel ? DACH : 0;
 }
+const RASENTON = new Map();
+/** Ist das ein Grasgrün, wie Rasen es hat (PAL.grass und seine Nachbarn, auch etwas trocken)? Laub ist dunkler oder kälter. */
+export function rasenton(hex) {
+  let ist = RASENTON.get(hex);
+  if (ist === undefined) {
+    const [r, g, b] = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+    const satt = g - b;
+    RASENTON.set(hex, (ist = g > 130 && g < 204 && satt > 0.3 * g && r - b > 0.13 * satt && r - b < 0.84 * satt));
+  }
+  return ist;
+}
 const BACKSTEINTON = new Set([PAL.brick, CITY.brickYellow, ...Object.values(BACKSTEINE).flat()]);
 /** Trägt die Wand eines Bausteins (info aus kit.geo) in dieser Farbe Steine (curve.js BACKSTEIN)? */
 const gemauert = (info, farbe) => (BAUTEN.has(info.kind) || info.kind === 'shop') && (info.backstein ?? BACKSTEINTON.has(farbe));
@@ -1153,6 +1164,7 @@ class Part {
     const glas = L.uv && !L.fl && !UV && o?.glas !== false && (o?.glas !== undefined || GLAS.has(col)) ? glasV(o?.glas ?? Math.round((P[0] + e[12]) * 3.7) + Math.round((P[1] + e[13]) * 2.3)) : WHITE_V;
     const noShade = !!(o && o.flat);
     const mauer = L.f && !B.weich && B.backstein?.has(c);
+    const rasen = L.f && !N && !B.weich && typeof c === 'number' && rasenton(c);
     let r = 0;
     let ecke = this.ecken;
     for (let t = 0; t < idx.length; t += 3) {
@@ -1186,6 +1198,8 @@ class Part {
         r ||= rund;
         art = rund ? rundmauer(r) : BACKSTEIN;
       }
+      // Rasen: jede größere Fläche in Grasgrün, die nach oben schaut (Vorgarten, Park, Spielfeld), trägt Halme wie Reet
+      if (rasen && fl > 8 && einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1] > 0.7) art = RINDE;
       for (let s = 0; s < 3; s++) {
         const i = s === 0 ? ia : (s === 1) !== flip ? ib : ic;
         const x = P[i];
@@ -1297,6 +1311,14 @@ class Part {
     const h = this.ecken + (schatten ? g.userData.huelle ?? n : 0);
     if (h < ecke) this.klein.push([h, ecke]);
     this.ecken = ecke;
+    return this;
+  }
+
+  /** Was fn ablegt, wirft keinen Schatten: Kleinteile, deren Schatten man nicht sähe. */
+  ohneSchatten(fn) {
+    const von = this.ecken;
+    fn();
+    if (this.ecken > von) this.klein.push([von, this.ecken]);
     return this;
   }
 
@@ -1514,9 +1536,9 @@ class Part {
    * Blüte um p auf der Achse n (Einheitsvektor), Radius r: fünf Blätter um eine Mitte. stufe 2: runde Blätter, dazwischen
    * Kerben, eine erhabene Mitte in eigener Farbe (26 Dreiecke; am Brunnen, Bau.zu, 20 mehr für die Unterseite, sonst sähe
    * man von unten durch sie hindurch). 1: ein gezackter Kranz (10; Geranien am Fenster, davon stehen Hunderte im Bild).
-   * 0: ein Fünfeck (5, in der Ferne).
+   * 0: ein Fünfeck (5, in der Ferne). art: ihre Weichheit (curve.js), Vorgabe wie jede Pflanze.
    */
-  bluete(p, n, r, col, dreh = 0, stufe = this.bau.lod > 0 ? 0 : 2) {
+  bluete(p, n, r, col, dreh = 0, stufe = this.bau.lod > 0 ? 0 : 2, art = true) {
     const quer = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     const t = einheit(quer[1] * n[2] - quer[2] * n[1], quer[2] * n[0] - quer[0] * n[2], quer[0] * n[1] - quer[1] * n[0]);
     const u = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]];
@@ -1534,7 +1556,7 @@ class Part {
       }
       const idx = [];
       for (let i = 0; i < rand.length; i++) idx.push(0, 1 + i, 1 + ((i + 1) % rand.length));
-      this.bau.organisch(() => this.mesh(P, N, idx, farbe, null, null, K), true);
+      this.bau.organisch(() => this.mesh(P, N, idx, farbe, null, null, K), art);
     };
     const w = TAU / 5;
     const fuenf = [0, 1, 2, 3, 4].map((j) => dreh + j * w);
@@ -3082,7 +3104,8 @@ export function stumm(fn, nurStunden = false) {
 /**
  * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, low, fuss, zu (siehe Bau;
  * Schilder, kind 'sign', ohne Fuß; Brunnen, kind 'fountain', immer zu), make(b, lod) → info, build(kit, opts) → Group (nur
- * für Einzelstücke mit Text oder beweglichen Teilen) }.
+ * für Einzelstücke mit Text oder beweglichen Teilen), statt: Es ist eine Spielart dieses Bausteins und zieht aus der
+ * Zufallsfolge des Spiels genau das, was er an seiner Stelle zöge }.
  */
 export function makeKit(F, defs) {
   const core = cityCore(F);
@@ -3113,6 +3136,7 @@ export function makeKit(F, defs) {
       if (!def.make) return null;
       const lod = far && def.far ? 1 : 0;
       const key = name + '|' + lod;
+      if (def.statt) kit.geo(def.statt, far);
       let g = cache.get(key);
       if (!g) {
         const bau = () => {
@@ -3132,8 +3156,8 @@ export function makeKit(F, defs) {
               Math.random = w;
             }
           });
-          if (n) schuld.set(key, n);
-        } else g = bau();
+          if (n && !def.statt) schuld.set(key, n);
+        } else g = def.statt ? ohneWurf(bau) : bau();
         cache.set(key, g);
       } else if (!STUMM && !STUNDUNG && schuld.has(key)) {
         for (let i = schuld.get(key); i > 0; i--) Math.random();

@@ -436,7 +436,7 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   const a = probe(hartMat);
   const b = probe(weichMat);
   ok(b.vertexShader.includes('attribute float cwForm;') && b.fragmentShader.includes('#define RE_Direct RE_Direct_Weich') && b.uniforms.uWeich === weichUniforms.uWeich
-    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*vCw\.w = [^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
+    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*transformed\.y -= [^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
     && (b.vertexShader.match(/varying /g) || []).length === (a.vertexShader.match(/varying /g) || []).length + 1,
   'weich(): dasselbe Programm wie hart, dazu nur cwForm, Übergang, Kantenlicht und Kontakt-AO');
   ok(weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich', 'eigener Schlüssel, nur ein Programm mehr Text, keine neue Variante je Weichheit');

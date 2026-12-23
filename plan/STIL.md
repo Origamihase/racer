@@ -50,6 +50,13 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   der Verband auf. Dafür muss vorn und hinten eine Ecke liegen. Ein Achteck bekommt ebene Seiten (`facet`), und wo ein
   schräger Fuß an eine Wand stößt, bleibt die Kante scharf (`crease: 2`), sonst sieht man dort keine Steine. Nur mit Beleg
   ([ORTE.md](ORTE.md)). `steine-test`, Punkt 6, prüft das.
+- Rasen trägt Halme, dieselbe Struktur wie Reet (`RINDE`, 23.12.2026). Niemand meldet ihn an: Jede Fläche ab 4 m² je Dreieck,
+  die in Grasgrün (`rasenton` in `kit/citycore.js`) flach gebaut ist und nach oben schaut, bekommt sie, vom Vorgarten bis zum
+  Spielfeld. Berge mit ihren weichen Normalen bleiben, wie sie sind; eine Fläche mit eigenen Normalen sagt es selbst
+  (`organisch(…, RINDE)`). Der Rasen im Ort (`rasen` in `kit/blumen.js`) ist längs der Straße in Streifen von 2 m gemäht, 10 %
+  heller und dunkler, mit weichen Kanten. Auf gut der Hälfte der Stücke blühen Gänseblümchen und Löwenzahn in Flecken, am
+  Gehweg steht das Gras etwas länger. Blümchen und Halme (`WIESE`) versinken zwischen 45 und 80 m im Boden, sonst flimmerten
+  sie, und werfen keinen Schatten. `rasen-test` prüft das.
 - Die Kronen der Bäume in den Orten sind unten und oben so hell wie die der Landschaft (`polsterKrone`). `baeume-test` misst
   es.
 - Am Busch der Landschaft liegen fünf Blüten mit fünf Blättern und gelber Mitte flach auf dem Laub. An den Seitenwänden der

@@ -16,6 +16,8 @@
 //  5. Der Grundriss eines Bausteins, mit dem der Ortsplan rechnet, liegt unter ihm. Der von Platz und Rasen lag 4 m daneben.
 //  6. Was hinter der Häuserflucht auf der Höhe des Gehwegs steht, hat Pflaster oder Rasen unter sich. Vor jedem Brunnenplatz
 //     schwebten ein Beet und eine Bank 14 cm über dem blanken Boden, zwischen den Häusern Bäume und Hecken.
+//  7. Keine Wand endet genau in der schrägen Dachfläche über ihr. Dort entscheidet die Rundung, was vorn liegt, und die Kante
+//     scheint durch das Dach: An den Giebeln und Traufen der Hinterhäuser standen helle Punktreihen (23.12.2026).
 //   node tools/koplanar-test.mjs
 const ctx = new Proxy({}, {
   get(t, k) {
@@ -345,6 +347,85 @@ for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest'])
 }
 ok(risse > 1200, `nur ${risse} Grundrisse geprüft`);
 ok(!daneben.length, `Grundriss liegt neben dem Baustein bei ${daneben.length}: ${daneben.slice(0, 6).join(', ')}`);
+
+// --- 7. Wände, die genau in der Dachfläche über ihnen enden --------------------------------------------------------------
+const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** Dachflächen eines Bausteins und die Länge der Wandkanten (m), die in einer von ihnen liegen, mit der Wand darunter. */
+function kantenImDach(geos) {
+  const ueber = new Map(); // Feld von 1 m² im Grundriss → Dachflächen darüber: { p: Ecken, n: Normale }
+  const waende = [];
+  let daecher = 0;
+  for (const geo of geos) {
+    const P = geo?.attributes?.position?.array;
+    if (!P) continue;
+    const I = geo.index?.array;
+    for (let t = 0; t + 2 < (I ? I.length : P.length / 3); t += 3) {
+      const p = [t, t + 1, t + 2].map((k) => 3 * (I ? I[k] : k)).map((i) => [P[i], P[i + 1], P[i + 2]]);
+      const v = kreuz(minus(p[1], p[0]), minus(p[2], p[0]));
+      const l = Math.hypot(...v); // doppelte Fläche
+      const n = v.map((x) => x / l);
+      if (l > 0.1 && Math.abs(n[1]) < 0.15) waende.push(p);
+      if (!(l > 1 && n[1] > 0.3 && n[1] < 0.98)) continue;
+      daecher++;
+      const [x0, x1, z0, z1] = [0, 2].flatMap((k) => [Math.min, Math.max].map((f) => Math.floor(f(p[0][k], p[1][k], p[2][k]))));
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const k = `${x},${z}`;
+        if (!ueber.has(k)) ueber.set(k, []);
+        ueber.get(k).push({ p, n });
+      }
+    }
+  }
+  /** Liegt m in der Fläche d, 3 cm weg von jedem Rand? */
+  const innen = (m, { p, n }) => p.every((q, i) => {
+    const quer = kreuz(n, minus(p[(i + 1) % 3], q));
+    return mal(quer, minus(m, q)) > 0.03 * Math.hypot(...quer);
+  });
+  let laenge = 0;
+  for (const w of waende) {
+    for (let i = 0; i < 3; i++) {
+      const [a, b, c] = [w[i], w[(i + 1) % 3], w[(i + 2) % 3]];
+      for (const f of [0.25, 0.5, 0.75]) {
+        const m = a.map((x, k) => x + f * (b[k] - x));
+        const im = (ueber.get(`${Math.floor(m[0])},${Math.floor(m[2])}`) ?? []).some((d) => {
+          const h = (q) => mal(d.n, minus(q, d.p[0])); // Höhe über der Dachfläche
+          return Math.abs(h(a)) < 0.004 && Math.abs(h(b)) < 0.004 && h(c) < -0.05 && innen(m, d);
+        });
+        if (im) laenge += Math.hypot(...minus(a, b)) / 3;
+      }
+    }
+  }
+  return { daecher, laenge };
+}
+{
+  // Gegenprobe: ein Giebelhaus wie die alten Hinterhäuser fällt auf, mit 5 cm Luft unter der Dachhaut nicht
+  const haus = (luft) => {
+    const b = new Bau({ lod: 0 });
+    b.F.box(0, 0, -4, 9, 5 - luft, 8, 0xe8dcc0, { skip: 'ktb' });
+    b.F.tri([4.5, 5 - luft, 0], [4.5, 5 - luft, -8], [4.5, 9 - luft, -4], 0xe8dcc0);
+    for (const s of [1, -1]) b.F.quad([-4.8 * s, 4.5, -4 + 4.5 * s], [4.8 * s, 4.5, -4 + 4.5 * s], [4.8 * s, 9, -4], [-4.8 * s, 9, -4], 0xc0502a);
+    return kantenImDach([b.done({ name: 'haus' }).fixed]);
+  };
+  const [alt, neu] = [haus(0), haus(0.05)];
+  ok(alt.daecher === 4 && alt.laenge > 15, `Gegenprobe: Wände in der Dachfläche fallen nicht auf (${JSON.stringify(alt)})`);
+  ok(neu.daecher === 4 && neu.laenge === 0, `Gegenprobe: Wände 5 cm unter der Dachfläche fallen auf (${JSON.stringify(neu)})`);
+}
+let daecher = 0;
+const kanten = [];
+for (const kn of ['town', 'street', 'landmarks', 'rest', 'modellstadt']) {
+  for (const name of city[kn].list()) {
+    for (const far of [false, true]) {
+      const g = city[kn].geo(name, far);
+      if (!g || (far && !g.info?.far)) continue;
+      const r = kantenImDach([g.tint, g.fixed, g.roof, g.gloss]);
+      daecher += r.daecher;
+      if (r.laenge > 0) kanten.push(`${kn}/${name}${far ? ' (fern)' : ''} ${r.laenge.toFixed(1)} m`);
+    }
+  }
+}
+ok(daecher > 20000, `nur ${daecher} Dachflächen geprüft`);
+ok(!kanten.length, `Wände enden genau in der Dachfläche bei ${kanten.length} Bausteinen: ${kanten.slice(0, 12).join(', ')}`);
 
 console.log(`koplanar-test: ${orte} Lagepläne (${stuecke} Stücke), ${boden.kacheln} Bodenkacheln am Gehweg (${boden.proben} Proben), ${teile} Bausteine, ${risse} Grundrisse, ${checks} Prüfungen, ${fails} Fehler, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exit(fails ? 1 : 0);

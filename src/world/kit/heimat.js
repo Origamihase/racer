@@ -380,7 +380,8 @@ export function registerHeimat(T) {
         }
       });
       const rY = H + 2.6;
-      b.gable(0, rY, tz + 1, WC, 16, 11, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near });
+      // (5 cm höher als die Mauer: Sonst liegt die Oberkante des obersten Bands genau in der Dachfläche und scheint durch)
+      b.gable(0, rY + 0.05, tz + 1, WC, 16, 11, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near });
       // Giebel vorn: Backstein-Dreieck mit Blendnischen; hinten der Treppengiebel der Stadtseite
       F.extrude([[-WC / 2, rY], [WC / 2, rY], [0, rY + 11]], tz + 8.6, tz + 9.1, C.brick, { crease: 2 });
       if (near) for (const x of [-3, 0, 3]) b.at(0, 0, tz + 9.12, 0, () => G.extrude(arch(x, 1.3, rY + 1, 6 - Math.abs(x) * 1.1, 6, true), 0.0, 0.02, C.brickDark, { caps: 'f', sides: false }));
@@ -821,8 +822,8 @@ export function registerHeimat(T) {
         }
         const top = 10.5;
         const k = 0.85;
-        // sehr steiles Satteldach, Giebel zur Seite; zwei Gauben
-        b.gable(0, top, z0 - RD / 2 + k / 2, RW + 2 * k, RD + k, 11, C.slate, { axis: 'x', oe: 0.4, og: 0.4, ridge: near });
+        // sehr steiles Satteldach, Giebel zur Seite; zwei Gauben (5 cm höher als die Wand: Sonst scheint ihr oberster Balken durch)
+        b.gable(0, top + 0.05, z0 - RD / 2 + k / 2, RW + 2 * k, RD + k, 11, C.slate, { axis: 'x', oe: 0.4, og: 0.4, ridge: near });
         for (const sx of [-1, 1]) b.at(sx * (RW / 2 + k), 0, z0 - RD / 2 + k / 2, (sx * Math.PI) / 2, () => {
           F.extrude([[-(RD + k) / 2, top], [(RD + k) / 2, top], [0, top + 11]], -0.2, 0, C.plaster, { crease: 2 });
           if (near) {

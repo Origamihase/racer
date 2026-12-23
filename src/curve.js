@@ -772,7 +772,17 @@ export const FIGUR = 2;
 export const STANDBILD = 0.99;
 /** Weichheit der Nadelbäume: An ihr erkennt der Shader, dass im Laub Zweige mit Nadeln hängen statt Blätter. */
 export const NADEL = 0.97;
-/** Weichheit der Rinde: so gut wie hart, aber der Shader zieht das Korn zu Furchen in die Höhe. */
+/**
+ * Weichheit der Halme und Blümchen im Rasen der Orte (kit/blumen.js rasen): weich, aber ohne die Struktur des Laubs. Zwischen
+ * WIESE_NAH und WIESE_FERN (m) versinken sie im Boden. Weiter weg wären sie schmaler als ein Bildpunkt und flimmerten.
+ */
+export const WIESE = 0.98;
+export const WIESE_NAH = 45;
+export const WIESE_FERN = 80;
+/**
+ * Weichheit der Rinde: so gut wie hart, aber der Shader zieht das Korn zu Furchen in die Höhe. Auf Flächen, die nach oben
+ * schauen, sind es die Halme von Reet und Rasen.
+ */
 export const RINDE = 0.02;
 /** Weichheit der Dächer aus Ziegeln oder Schiefer und der Wände aus Backstein: hart, der Shader legt Steine darauf (STEINE). */
 export const DACH = 0.01;
@@ -892,6 +902,9 @@ if ( cwN == ${(DACH * 100).toFixed(1)} || cwN == ${(BACKSTEIN * 100).toFixed(1)}
 // Um einen runden Turm herum steht dieser Ort still, dort zählt der Winkel. Er läuft auf beiden Seiten gleich nach vorn: So
 // gibt es keine Stelle, an der er von einem Umlauf in den nächsten springt.
 if ( cwViertel > 0.0 ) vCw.w = cwViertel * ${(STEINE.wand.breit / (Math.PI / 2)).toFixed(7)} * atan( objectNormal.z, max( abs( objectNormal.x ), 1e-5 ) );
+// Halme und Blümchen im Rasen: In der Ferne versinken sie
+if ( cwN == ${(WIESE * 100).toFixed(1)} )
+  transformed.y -= 0.4 * smoothstep( ${WIESE_NAH.toFixed(1)}, ${WIESE_FERN.toFixed(1)}, distance( cameraPosition, ( modelMatrix * vec4( transformed, 1.0 ) ).xyz ) );
 `;
 const W_PARS = '#include <lights_lambert_pars_fragment>';
 // Lambert wie three.js (RE_Direct_Lambert), mit weichem Übergang und Kantenlicht, wo vCw.x = 1 ist
@@ -1005,7 +1018,7 @@ const WEICH_FUSS = /* glsl */ `
   cwA *= cwA;
   // (an einer Kante genau längs zum Blick ist die Summe 0; 0/0 gab dort schwarze Punkte)
   float cwS = cwA.x + cwA.y + cwA.z;
-  float blatt = cwS > 0.0 && vCw.x > ${BACKSTEIN + 0.005} ? vCw.x * step(0.005, abs(vCw.x - ${STANDBILD})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
+  float blatt = cwS > 0.0 && vCw.x > ${BACKSTEIN + 0.005} ? vCw.x * step(0.0075, abs(vCw.x - ${((STANDBILD + WIESE) / 2).toFixed(4)})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
   // An Stämmen ist sie in die Höhe gezogen, das sind die Furchen der Rinde
   bool cwRinde = abs( vCw.x - ${RINDE} ) < 0.005;
   vec3 cwOrt = cwRinde ? vCwOrt * vec3( 1.4, 0.2, 1.4 ) : vCwOrt;

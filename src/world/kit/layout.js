@@ -723,6 +723,14 @@ export function* planOrt(place, opts = {}) {
   };
   // Seitenrahmen: side +1 rechts, −1 links; d = Abstand von der Bordsteinkante nach außen
   const sx = (side, d) => (side > 0 ? STREET.curbR + d : STREET.curbL - d);
+  // Welches Rasenstück bei u in der Tiefe d liegt: vorn am Gehweg steht das Gras etwas länger, auf gut der Hälfte blüht es,
+  // und nebenan nie gleich (die Ziffern sind die Muster, 0: keine Blümchen)
+  const wiese0 = hashKey('Rasen ' + (place.key ?? place.name ?? ''));
+  const rasen = (u, d) => {
+    const vorn = d < 8;
+    const muster = '1023010203'[(wiese0 + Math.floor(u / 8 + 0.26) + (vorn ? 0 : 3)) % 10].replace('0', '');
+    return 'lawn' + (vorn || muster ? ':' : '') + (vorn ? 'r' : '') + muster;
+  };
   const toRoad = (side) => (side > 0 ? -Math.PI / 2 : Math.PI / 2);
   const lineD = STREET.pave; // Häuserflucht
 
@@ -866,7 +874,7 @@ export function* planOrt(place, opts = {}) {
   // Gehwegs – dort schwebten sie 14 cm über ihrem Schatten; Code-Audit 11, R65-A3, 23.12.2026)
   add('flowerBed', sx(1, lineD + 2.2), 0, -(sq.u0 - 7), 0);
   add('bench', sx(1, lineD + 4.2), 0, -(sq.u0 - 10.5), -Math.PI / 2);
-  for (let u = greenU0 + 4; u + 4 <= sq.u0 - 14 + 0.01; u += 8) for (const d of [4, 12]) add('lawn', sx(1, lineD + d), 0, -u, 0);
+  for (let u = greenU0 + 4; u + 4 <= sq.u0 - 14 + 0.01; u += 8) for (const d of [4, 12]) add(rasen(u, d), sx(1, lineD + d), 0, -u, 0);
   for (let u = greenU0 + 10; u < sq.u0 - 18; u += 16) add('flowerBed', sx(1, lineD + 2.4), top, -u, 0);
 
   yield;
@@ -1526,7 +1534,7 @@ export function* planOrt(place, opts = {}) {
     const bw = Math.min(0.4 * info.w, 60);
     views.push({ side: -1, u0: gu - half, u1: gu + half, tief: deep, blick: { u0: u - bw, u1: u + bw, d0: deep, d1: deep + 0.6 * info.d } });
     // Grünstreifen mit nur Niedrigem: Rasen, Beete und Bänke, zwei kleine Bäume an den Enden
-    for (let du = -half + 4; du <= half - 4; du += 8) for (const d of [4, 12]) add('lawn', sx(-1, lineD + d), 0, -(gu + du), 0);
+    for (let du = -half + 4; du <= half - 4; du += 8) for (const d of [4, 12]) add(rasen(gu + du, d), sx(-1, lineD + d), 0, -(gu + du), Math.PI);
     for (let du = -half + 12; du <= half - 12; du += 12) add('flowerBed', sx(-1, lineD + 2.4), top, -(gu + du), 0);
     for (const du of [-6, 6]) add('bench', sx(-1, lineD + 5.2), top, -(gu + du), toRoad(-1));
     for (const du of [-half + 3, half - 3]) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), sx(-1, lineD + 3), top, -(gu + du), rnd() * 6);

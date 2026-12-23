@@ -18,6 +18,7 @@ import { STONE, TAU, figureAt, segs, statueRecol, stoneRecol, setDeco } from './
 import { BRUNNEN_1 } from './brunnen-familie1.js';
 import { BRUNNEN_2 } from './brunnen-familie2.js';
 import { BRUNNEN_3 } from './brunnen-familie3.js';
+import { RINDE } from '../../curve.js';
 import { buildZier, zierExtras } from './brunnen-zier.js';
 import { vorbild } from './brunnen-vorbilder.js';
 import { mikrofonbrunnen, sendeschilder } from './brunnen-mikrofon.js';
@@ -136,7 +137,11 @@ function islandGarden(b, ri, ro, cam, seed) {
   const c = ro - 0.04;
   const edge = mix(PAL.stone, 0xffffff, 0.12);
   const lawn = mix(PAL.grass[1], PAL.grass[2], 0.6);
-  F.lathe(0, 0, 0, [[c, 0], [c, 0.08], [c - 0.1, 0.08], [c - 0.1, 0.06], [a + 0.1, 0.06], [a + 0.1, 0.08], [a, 0.08], [a, 0]], [edge, edge, edge, lawn, edge, edge, edge], { seg: segs(c), top: false, ks: [0.8, 1, 1, 0.92, 0.92, 1, 1, 0.8] });
+  // Steinkante außen, Rasen, Steinkante innen
+  const seg = segs(c);
+  F.lathe(0, 0, 0, [[c, 0], [c, 0.08], [c - 0.1, 0.08], [c - 0.1, 0.06]], edge, { seg, top: false, ks: [0.8, 1, 1, 0.92] });
+  b.organisch(() => F.lathe(0, 0, 0, [[c - 0.1, 0.06], [a + 0.1, 0.06]], lawn, { seg, top: false, ks: [0.92, 0.92] }), RINDE);
+  F.lathe(0, 0, 0, [[a + 0.1, 0.06], [a + 0.1, 0.08], [a, 0.08], [a, 0]], edge, { seg, top: false, ks: [0.92, 1, 1, 0.8] });
   const rm = (a + c) / 2;
   const rb = Math.min(0.85, (c - a) / 2 - 0.22);
   const n = Math.max(4, Math.floor((TAU * rm) / (2 * rb + 1.0)));

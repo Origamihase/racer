@@ -247,7 +247,7 @@ export function ortsbilder() {
   platz('Marburg', 'Elisabethkirche', spitz(8, 37, stein), kirche(12, 17, sand), spitz(8, 37, stein));
   platz('Markkleeberg', 'Seevilla und Segel', palais(16, 12, sand, rot), segel(15, blau), linde(13));
   platz('Marseille', 'Notre-Dame de la Garde am Alten Hafen', segel(16, sand), uhr(8, 31, sand, gold), kuppel(12, 19, stein, grau));
-  platz('Mazara del Vallo', 'Gassen am Fischerhafen', segel(18, blau), lauben(12, 10, lachs), kuppel(8, 15, sand, ton));
+  platz('Mazara del Vallo', 'Gassen am Fischerhafen', segel(18, blau), lauben(12, 10, lachs), kuppel(8, 15.2, sand, ton));
   platz('Mdina', 'Stadttor aus honigfarbenem Kalkstein', turm('wehr', 7, 15, sand), boegen(1, 11, 9, sand, palais(11, 7, sand, stein)), turm('wehr', 7, 15, sand));
   platz('Mellieha', 'Kuppelkirche über der Bucht', uhr(6, 20, sand, ton), kuppel(13, 22, sand, rot), uhr(6, 20, sand, ton));
   platz('Meschede', 'Schieferdächer am Hennesee', segel(12, gelb), giebel(10, 10, grau, schiefer), spitz(6, 25, grau));
@@ -336,7 +336,7 @@ export function ortsbilder() {
   platz('Sosberg', 'Geierlay über dem Bachtal', tanne(16), steg('seil', 26, 12, holz), tanne(17));
   platz('Speyer', 'Kaiserdom aus rotem Sandstein', spitz(7, 30, ziegel, kupfer), kirche(14, 18, ziegel, kupfer), kuppel(11, 25, ziegel), spitz(6, 28, ziegel, kupfer));
   platz('St. Goar', 'Mauern von Rheinfels', boegen(3, 18, 11, grau), turm('wehr', 10, 16, stein), linde(13));
-  platz('St. Goarshausen', 'Burg Katz mit rundem Bergfried', rund(5, 17), giebel(12, 14, stein, schiefer), zinnen(9, 25, grau));
+  platz('St. Goarshausen', 'Burg Katz mit rundem Bergfried', rund(5, 17.4), giebel(12, 14, stein, schiefer), zinnen(9, 25, grau));
   platz('St. Wendel', 'Wendalinusbasilika', turm('haube', 10, 31, sand, schiefer), kirche(17, 15, stein), land(11, 10, gelb, schiefer));
   platz('Stade', 'Schwedenspeicher am Hafen', haus('speicher', 16, 13, ziegel, rot), segel(15, sand));
   platz('Staufen im Breisgau', 'Weißer Rathausgiebel', land(11, 9, gelb), stufen(12, 12, weiss), spitz(5, 21, weiss, grau));
