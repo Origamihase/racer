@@ -1754,6 +1754,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Wenn wir in dem Tempo weitermachen, werdet ihr heute nicht mehr fertig.', when: 'troedelt', adam: 'tempo' },
   { voice: 'kevin', text: 'Achtung, Achtung! Hör mal zu. Der Browser heißt Gurgelstrom.', adam: 'gurgelstrom' },
   { voice: 'karla', text: 'Wird Mini Adam wieder acht Millionen ausgeben, damit der Stream geiler wird?', when: 'folge', adam: 'millionen' },
+  { voice: 'kevin', text: 'Eine Tonprobe nach dem Piepton. Piep. Frische Fische, frische Fische. Kann man mich verstehen?', adam: 'tonprobe' },
   // Linksverkehr (Besitzer, 08.12.2026, Idee 9): die Box im Malta-Stream vom 07.06.2018, 1:56:04
   // (https://youtu.be/XuR-yL3Ily0?t=6964), wörtlich (gekürzt um „Achtung, Achtung!“ und „Fahren Sie sofort links ran.“,
   // damit sie auf die Karte passt); nur, wo links gefahren wird (game/linksfahrt.js)

@@ -895,6 +895,13 @@ export const CHAT_MEHR = {
     '„Warum ist an dem heißen Gefäß kein Griff dran?“ Der Chat stellt die wichtigen Fragen ☕😂',
     '[durchsage] Hä? „… kannst du mal das auf Hochdeutsch sagen? Ich verstehe nur die Hälfte.“ 😂',
     'Adams Vorsatz 2017: „… dass da nicht so viele Insider mit drin sind.“ Hat super geklappt 😂',
+    '„… das schönste Porträt hier an der Wand.“ – „Ja, ich würde es die Tapete nennen.“ 🖼️😂',
+    'Welche Fremdsprachen könnt ihr noch? „Java, C, HTML und Englisch.“ 💻😂',
+    '„Meine Mutter denkt ja immer noch, dass ich Drucker repariere …“ Adam über seinen Beruf 🖨️😂',
+    '„Adam, geht auch Fernschreiber?“ – „Das geht, ja. Aber …“ Scheibe richtig rumdrehen! ☎️😂',
+    'Per SMS: „Hast du erste oder erste Klasse?“ – „Ich glaube, es war erste Klasse, oder?“ 📱😂',
+    '„Lass mal treffen.“ – „Da werden hier schon Dates gemacht.“ Der Chat 2017 💌😂',
+    '[ort] Theater? „Habt ihr eine Vorstellung darüber, ob da eine Vorstellung läuft?“ 🎭😂',
   ],
   restless: [
     '[steht] Steht schon wieder. „Das ist normal in Deutschland.“ 🙄',
@@ -2054,6 +2061,11 @@ export const CHAT_MEHR = {
     '✔️ „Da wurde versehentlich von einer Putzfrau der Stecker gezogen.“ 🔌😂',
     'Netz zurück? „Habe ich schon wieder zu früh gelesen. Ich falle jedes Mal drauf rein.“ 😂',
     'Netz zurück! „Ja wie, das war\'s schon, oder was?“ – „Bestimmt zehn Sekunden.“ ⏱️😂',
+    '„Stream live.“ – „Offline.“ – „Ja, was denn jetzt? Offline oder nicht?“ 😂',
+    '„Standbild.“ – „Weg.“ – „Miserabel.“ – „Geht wieder.“ Der Chat 2017 in Echtzeit 📡😂',
+    '✔️ „Adam, kauf dir besseres Internet.“ Geht ja schon wieder 📶😂',
+    '„Nur das Bild kann nicht asynchron sein.“ 🎬😂',
+    '„Geht wieder.“ – „Jetzt bitte neu starten.“ – „Jetzt gut.“ Der Chat ist sich einig ✔️😂',
   ],
   heil: [
     'Heil angekommen! Applaus für eine Leistung, die man „längst hätte erbringen müssen“ 👏',
@@ -2662,6 +2674,7 @@ export const CHAT_MEHR = {
     '„Einfach mal so eine große Packung nur Bausteine. Ohne irgendwie Schnickschnack“ 🧱',
     '„Hier steht 626.000 Bausteine.“ Für den Rahmen reichen ein paar weniger 🧱',
     '„Warum sitzt die Katze dazwischen?“ – „Ich dachte, es ist stabil.“ 🧱🐈😂',
+    '„… ich kombiniere dann immer so neue Bausteine zusammen. Das ist so ein Bausteinkasten.“ 🧱',
   ],
   rahmenBriefmarken: [
     'Briefmarkenrahmen für 10,01 €. Der eine Cent macht\'s 🤓',

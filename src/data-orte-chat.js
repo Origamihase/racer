@@ -1030,6 +1030,7 @@ export const ORT_CHAT = {
     'Streit in Frankfurt? Laut Adam: Pack schlägt sich, Pack verträgt sich, in 15 Sekunden ⏱️',
     'Frankfurt, langer Weg zum Gate: „ich hätte doch das Auto nehmen sollen“. Haben wir jetzt 🚗',
     '„Adam, wann bist du wieder in Frankfurt?“ – „Ja, sobald es geboten wird. Das entscheidet ja ihr.“ 🧭',
+    'Adam verglich in Frankfurt die Ballonpreise: „Überall acht Euro für so ein Gasluftballon.“ 🎈',
   ],
   'Fredericksburg (Texas)': [
     'Fredericksburg! Zweisprachige Straßenschilder: Main Street / Hauptstraße 🇩🇪',
@@ -2750,6 +2751,9 @@ export const ORT_CHAT = {
     'Zwei Grad in Saarbrücken, einer läuft in kurzer Hose: „Ach, den kriegen wir.“ 🏃😂',
     'Saarbrücken an einem dunklen Januarabend, der Guide: „so wie heute schön hell und warm“ 🌙😂',
     'Die Banken in Saarbrücken zählen, Adam? „Das zählen wir gleich. Da wird richtig gezählt.“ 🔢',
+    'Saarbrücken: „Keine Kaugummiflecken auf dem Boden zu sehen, einfach herrlich.“ ✨',
+    'Ein Laden in Saarbrücken: „Das ist, wenn du Seife mit gutem Gewissen kaufen möchtest.“ 🧼😂',
+    'Saarbrücken: Die Bibliothek hat zu, also kauft dort keiner Adams Propellerspielzeug „für 5 Euro“ 📚😂',
   ],
   Salzburg: [
     'Salzburg 2019: Adam behauptet, er warte Schornsteine in Wolkenkratzern. Klar 😂',
