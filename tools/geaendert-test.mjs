@@ -53,7 +53,7 @@ const eincheckt = (text) => {
 const auswahl = (basis, wo = REPO) => betroffenePruefstaende(geaenderteDateien(basis, wo), wo).join(' ');
 
 try {
-  mkdirSync(REPO);
+  mkdirSync(REPO, { recursive: true });
   for (const f of readdirSync(TOOLS).filter((x) => x.endsWith('-test.mjs'))) schreibe(`tools/${f}`, '// still\n');
   for (const f of ['ruettel.mjs', 'pruefstaende.mjs', 'lib/abschnitte.mjs', 'lib/geaendert.mjs', 'lib/ruettel.mjs']) {
     mkdirSync(join(REPO, 'tools', dirname(f)), { recursive: true });

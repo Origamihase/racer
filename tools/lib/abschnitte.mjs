@@ -191,10 +191,10 @@ export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [], jet
 if (process.env.RUETTEL_ABSCHNITTE && process.argv[1]) {
   const sekunden = Number(process.env.RUETTEL_ABSCHNITTE);
   const k0 = Math.max(1, Math.floor(Number(process.env.RUETTEL) || 0));
+  const nur = Number(process.env.RUETTEL_ZEILE) || 0;
+  const geaendert = JSON.parse(process.env.RUETTEL_GEAENDERT ?? '[]');
   // (ein Prüfstand, der selbst Node startet, soll sein Kind ganz gewöhnlich laufen lassen)
-  delete process.env.RUETTEL_ABSCHNITTE;
-  delete process.env.RUETTEL;
-  delete process.env.NODE_OPTIONS;
+  for (const n of ['RUETTEL', 'RUETTEL_ABSCHNITTE', 'RUETTEL_ZEILE', 'RUETTEL_GEAENDERT', 'NODE_OPTIONS']) delete process.env[n];
   const ziel = pathToFileURL(process.argv[1]).href;
   registerHooks({
     load(url, kontext, weiter) {
@@ -220,8 +220,7 @@ if (process.env.RUETTEL_ABSCHNITTE && process.argv[1]) {
   let zaehler = () => [];
   let beginn = 0;
   const w = wiederholer(k0, (r) => schreib(`rot ${JSON.stringify(r)}\n`), {
-    zaehler: () => zaehler(), jetzt: (r) => schreib(`jetzt ${JSON.stringify(r)}\n`), nur: Number(process.env.RUETTEL_ZEILE) || 0,
-    geaendert: JSON.parse(process.env.RUETTEL_GEAENDERT ?? '[]'),
+    zaehler: () => zaehler(), jetzt: (r) => schreib(`jetzt ${JSON.stringify(r)}\n`), nur, geaendert,
   });
   globalThis.__beginn = (z) => {
     zaehler = z;
