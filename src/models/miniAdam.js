@@ -4,9 +4,10 @@
 // (einmal, für alle Instanzen), die Mimik rechnet adamMimic.js; hier entstehen Material, Gelenke und Bewegung.
 import * as THREE from 'three';
 import { W } from '../curve.js';
+import { bananaLabel } from '../cockpit/cabinTextures.js';
 import { liveLogoTexture } from '../textures.js';
 import { plush, eyeMaterial } from './plushMaterial.js';
-import { buildAdamGeometry, FABRIC, NECK, HEAD_C, EYE_C, EYE_R, BROW_C, JAW_C, STACHE_SMILE, STACHE_POUT, SHOULDER, UPPER_ARM, FORE_ARM, HIP } from './adamSculpt.js';
+import { buildAdamGeometry, BOTTLE_BASE, BOTTLE_ROTATION, FABRIC, NECK, HEAD_C, EYE_C, EYE_R, BROW_C, JAW_C, STACHE_SMILE, STACHE_POUT, SHOULDER, UPPER_ARM, FORE_ARM, HIP } from './adamSculpt.js';
 import { Mimic, GESTURES, GAZE } from './adamMimic.js';
 
 export { plush };
@@ -47,7 +48,7 @@ const logo = () => (logoTex ||= liveLogoTexture({ w: 512, h: 512 }));
 // Die Hände folgen Zielpunkten in Körperkoordinaten (Lenkradkranz bzw. Winkposition neben dem Kopf),
 // Ellbogen zeigen in eine vorgegebene Richtung, die Handfläche in eine vorgegebene Richtung.
 const V = () => new THREE.Vector3();
-const ik = { d: V(), u: V(), v: V(), e: V(), u1: V(), u2: V(), x: V(), y: V(), z: V(), down: new THREE.Vector3(0, -1, 0), m: new THREE.Matrix4(), q: new THREE.Quaternion() };
+const ik = { d: V(), u: V(), v: V(), e: V(), u1: V(), u2: V(), x: V(), y: V(), z: V(), m: new THREE.Matrix4(), q: new THREE.Quaternion() };
 
 /** Setzt Oberarm (arm) und Unterarm (elbow) so, dass die Hand auf target liegt. */
 export function solveArm(arm, target, pole, palm) {
@@ -69,7 +70,6 @@ export function solveArm(arm, target, pole, palm) {
   const u1 = ik.u1.copy(u).multiplyScalar(cosA).addScaledVector(v, sinA);
   const e = ik.e.copy(S).addScaledVector(u1, a);
   const u2 = ik.u2.copy(S).addScaledVector(u, len).sub(e).normalize();
-  arm.quaternion.setFromUnitVectors(ik.down, u1);
   // Unterarm + Hand: -y entlang des Unterarms, +z = Handfläche
   const y = ik.y.copy(u2).negate();
   const z = ik.z.copy(palm).addScaledVector(y, -palm.dot(y));
@@ -78,6 +78,10 @@ export function solveArm(arm, target, pole, palm) {
   const x = ik.x.crossVectors(y, z);
   ik.m.makeBasis(x, y, z);
   ik.q.setFromRotationMatrix(ik.m);
+  // Vom Unterarm aus nur so weit zurückbeugen, bis der Oberarm zur Schulter passt. Richtet man
+  // beide unabhängig aus, verdreht sich der Stoff beim Winken um bis zu 180° und schnürt den
+  // Ellbogen ein. Die Drehung der Hand trägt jetzt der ganze Arm.
+  arm.quaternion.setFromUnitVectors(u2, u1).multiply(ik.q);
   arm.userData.elbow.quaternion.copy(arm.quaternion).invert().multiply(ik.q);
 }
 
@@ -95,11 +99,11 @@ export function solveArm(arm, target, pole, palm) {
  */
 const WAVE_POS = new THREE.Vector3(0.28, 0.75, 0.06);
 const CHEER_POS = new THREE.Vector3(0.235, 0.84, 0.15);
-// Prost mit Bananensaft (raiseBottle): die Faust bleibt tiefer und weiter vorn als beim Jubeln, die Flasche ragt ja
-// noch rund 20 cm über die Fingerspitzen hinaus – bei CHEER_POS stachen Hals und Deckel oben durchs Glasdach
-// (Clippingfehler, Screenshot vom 17.12.2026); BOTTLE_TILT neigt sie in der Faust nach vorn zum Prost
-export const BOTTLE_POS = new THREE.Vector3(0.23, 0.66, 0.22);
-export const BOTTLE_TILT = -0.3;
+// Prost mit Bananensaft (raiseBottle): die Faust bleibt tief und nah am Körper, damit der Ellbogen gebeugt bleibt.
+// Die Flasche ist knapp 20 cm hoch. Bei CHEER_POS stachen Hals und Deckel oben durchs Glasdach
+// (Clippingfehler, Screenshot vom 17.12.2026); BOTTLE_ROTATION hält sie im Griff leicht schräg.
+export const BOTTLE_POS = new THREE.Vector3(0.234, 0.64, 0.108);
+const BOTTLE_PALM = new THREE.Vector3(0.28, 0.12, 0.94).normalize();
 const WAVE_C1 = new THREE.Vector3(0.2, 0.55, 0.22);
 const WAVE_C2 = new THREE.Vector3(0.22, 0.69, 0.1);
 const WAVE_PALM = new THREE.Vector3(0.55, -0.1, 0.83).normalize();
@@ -237,7 +241,7 @@ export function handTarget(side, wheel, { wave = 0, cheer = 0, steer = 0, t = 0,
     // ganzen gespreizten Handrücken), sonst WAVE_PALM; beim Jubeln CHEER_PALM
     if (to) gripTmp.m.subVectors(to, gripTmp.end).normalize().z += WAVE_FWD;
     else sideV(WAVE_PALM, side, gripTmp.m);
-    out.palm.lerp(gripTmp.m.lerp(sideV(CHEER_PALM, side, gripTmp.n), kc).normalize(), smooth(0.2, 0.9, w)).normalize();
+    out.palm.lerp(gripTmp.m.lerp(sideV(bottle ? BOTTLE_PALM : CHEER_PALM, side, gripTmp.n), kc).normalize(), smooth(0.2, 0.9, w)).normalize();
   }
   return out;
 }
@@ -249,13 +253,13 @@ export function handTarget(side, wheel, { wave = 0, cheer = 0, steer = 0, t = 0,
 export function buildBottle(curved) {
   const g = new THREE.Group();
   g.name = 'bananensaft';
-  const add = (geo, color, roughness) => {
-    const params = { color, roughness };
+  const add = (geo, color, roughness, map = null) => {
+    const params = { color, roughness, map };
     g.add(new THREE.Mesh(geo, curved ? W.std(params) : new THREE.MeshStandardMaterial(params)));
   };
   const lathe = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 16);
   add(lathe([[0, 0], [0.023, 0], [0.03, 0.005], [0.0318, 0.026], [0.0318, 0.116], [0.0296, 0.131], [0.019, 0.153], [0.0122, 0.163], [0.0122, 0.1745], [0, 0.1745]]), 0xf3c53a, 0.3);
-  add(new THREE.CylinderGeometry(0.0324, 0.0324, 0.074, 16, 1, true).translate(0, 0.071, 0), 0xfaf6e8, 0.6);
+  add(new THREE.CylinderGeometry(0.0324, 0.0324, 0.074, 16, 1, true, -Math.PI).translate(0, 0.071, 0), 0xffffff, 0.6, bananaLabel());
   add(lathe([[0, 0.1735], [0.0152, 0.1735], [0.0152, 0.1905], [0, 0.1915]]), 0x2f9e44, 0.5);
   return g;
 }
@@ -422,9 +426,10 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
       }
       solveArm(arm, tg.pos, tg.pole, tg.palm);
       const waving = side === waveSide(drive ? wheel : null);
-      // beim Winken die offene Hand mit gespreizten Fingern, sonst (Lenkrad, Jubeln, Megafon, Flasche) der Fäustling
+      // Beim Zuprosten greifen die Finger um die sichtbare Flasche, am Lenkrad bleibt der Fäustling.
       const open = waving && !mega && !gest.bottle && gest.wave > 0.3 && gest.cheer < 0.15;
-      const geo = open ? (side < 0 ? G.armOpenL : G.armOpenR) : side < 0 ? G.armL : G.armR;
+      const greift = arm === armR && bottle?.visible;
+      const geo = greift ? G.armBottle : open ? (side < 0 ? G.armOpenL : G.armOpenR) : side < 0 ? G.armL : G.armR;
       if (arm.userData.skin.geometry !== geo) arm.userData.skin.geometry = geo;
       arm.userData.hand.rotation.set(0, 0, waving ? side * Math.sin(gest.t * 9 - 0.6) * 0.3 * smooth(0.7, 1, gest.wave) * (1 - gest.cheer) : 0);
     }
@@ -524,9 +529,9 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
     raiseBottle() {
       if (!bottle) {
         bottle = buildBottle(curved);
-        // Boden vorn in der Faust, Bauch mit Etikett und Hals ragen über die Fingerspitzen hinaus
-        bottle.rotation.set(0, 0, Math.PI + BOTTLE_TILT);
-        bottle.position.set(0, -0.03, 0.006);
+        // Gleiche Lage wie die Finger in bottleGrip (adamSculpt.js).
+        bottle.rotation.copy(BOTTLE_ROTATION);
+        bottle.position.copy(BOTTLE_BASE);
         bottle.scale.setScalar(1);
         bottle.visible = false;
         armR.userData.hand.add(bottle);
