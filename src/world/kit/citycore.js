@@ -1963,6 +1963,8 @@ export class Bau {
     this.low = low;
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
+    // eine Figur, an die die Kamera nah herangeht: Ihre Teile haben mehr Ecken (people.js figurNeu)
+    this.fein = false;
     this.m = new THREE.Matrix4();
     this.nm = new THREE.Matrix3();
     this.flip = false;

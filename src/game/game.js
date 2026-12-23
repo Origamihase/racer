@@ -191,7 +191,7 @@ export class Game {
     this.linksfahrt = new Linksfahrt(this);
     // die Kaugummiautomaten-Sidequest (kaugummi.js): eigener Zufall, das Kaugummi-Heft steht im Spielstand
     this.kaugummi = new Kaugummi(this);
-    // der Einkauf am Weihnachtsmarkt (marktkauf.js): in der Parkbucht halten, Mini Adam steigt aus
+    // der Einkauf am Weihnachtsmarkt (marktkauf.js): in der Parklücke halten, Mini Adam steigt aus
     this.markt = new Marktkauf(this);
     // eine Runde am Automaten ist fertig (main.js speichert das Heft)
     this.onKaugummi = () => {};
@@ -1195,7 +1195,7 @@ export class Game {
     this.linksfahrt.update();
     // Kaugummiautomaten: der Hinweis am Rand, die laufende Runde
     this.kaugummi.update();
-    // Weihnachtsmarkt: der Hinweis auf die Parkbucht, der laufende Einkauf
+    // Weihnachtsmarkt: der Hinweis auf die Parklücke, der laufende Einkauf
     this.markt.update(dt);
     // Verkehrsmuster (muster.js): Wohnmobil-Kolonne, Drängler, Schwertransport
     this.muster.update();

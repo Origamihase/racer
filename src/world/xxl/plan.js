@@ -227,7 +227,7 @@ export function squareOf(sec) {
 
 const buchten = new WeakMap();
 /**
- * Die Parkbucht am Weihnachtsmarkt einer Ortsdurchfahrt (marktbucht.js) oder null: { s0, s1 }, Meter der Fahrt. Nur zur
+ * Die Parklücke am Weihnachtsmarkt einer Ortsdurchfahrt (marktbucht.js) oder null: { s0, s1 }, Meter der Fahrt. Nur zur
  * Marktzeit zeit, nur in den Orten mit Markt. Sie hängt an der Mitte des Brunnenplatzes, wie der Ortsplan sie rechnet
  * (kit/layout.js planTown uc: ganze Meter ab Ortsbeginn; tools/marktkauf-test.mjs vergleicht beide in jedem Ort).
  */
@@ -556,7 +556,7 @@ function capOver(sections, s, out) {
  * - Halt am Navi-Ziel: stop = {s} (Arrival.stop), dann fällt vmax bis dorthin auf 0 – wieder nur für lawful. Das
  *   Strompedal des Spielers kennt weder Tempolimit noch Halt: Er darf überall zu schnell fahren und hält selbst an.
  * - slack: die Grenzen wandern mit der Strecke (Verengung, Brunneninsel) und schieben den quer ruhenden Wagen nur mit
- *   (slackR: rechts so viel mehr, vor der Parkbucht am Weihnachtsmarkt).
+ *   (slackR: rechts so viel mehr, vor der Parklücke am Weihnachtsmarkt).
  */
 export function limitsFor(trip, out, stop = null) {
   const P = trip.profile();
@@ -585,9 +585,9 @@ export function limitsFor(trip, out, stop = null) {
   out.slackR = 0;
   if (P.kind === 'stadt') {
     out.left = squareXmin(squareOf(P.sec), s, out.left);
-    // Parkbucht am Weihnachtsmarkt: rechts wird Platz
+    // Parklücke am Weihnachtsmarkt: rechts wird Platz
     const b = buchtOf(P.sec);
-    if (b) buchtGrenzen(b, s, out);
+    if (b) buchtGrenzen(b, s, trip.x, out);
   }
   out.closing = P.closing;
   return out;
