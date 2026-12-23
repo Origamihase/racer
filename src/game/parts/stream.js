@@ -8,7 +8,7 @@ import { clamp, rand, randInt, chance, pick, shuffle, fmtCent, fmtEuro, fmtNum }
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { WAVE, chatGap } from '../wave.js';
 import { verenaLive } from '../../verena.js';
-import { FIVE_JOBS, FIVE_JOBS_TEXT } from '../fivejobs.js';
+import { FIVE_JOBS, FIVE_JOBS_TEXT, jobSatz } from '../fivejobs.js';
 import { DS } from '../durchsagen.js';
 import { istNacht } from '../tageszeit.js';
 import { SYNC_CODE } from '../synccode.js';
@@ -661,6 +661,7 @@ export class StreamPart {
         const lines = [...shuffle(FIVE_JOBS_TEXT.gegen, rnd).slice(0, 2), FIVE_JOBS_TEXT.fuer[Math.floor(rnd() * FIVE_JOBS_TEXT.fuer.length)]];
         lines.forEach((l, i) => this.later(d + SYNC_CODE.delay[0] + i * (1.5 + rnd() * 2), () => this.chat(l)));
         this.ui.jobs(this.jobs, this.fiveStand());
+        this.fiveVorlesen();
       },
       0,
       () => {
@@ -668,7 +669,26 @@ export class StreamPart {
         F.ruf = null;
         this.later(1, () => this.fiveRuf());
       },
+      FIVE_JOBS.anschluss,
     );
+  }
+
+  /**
+   * Gleich nach dem Ausruf liest das Sprachstudio die fünf Jobs dieses Streams vor (der Eigentümer, 23.12.2026: „"You had
+   * 5 jobs" wird leider auch nicht wirklich per Sprache erklärt. Es wäre schön, wenn das Sprachstudio die 5 Jobs der
+   * aktuellen Fahrt vorliest.“): worum es geht, Job 1 bis Job 5 und was es dafür gibt; Mini Adam antwortet. Bis dahin
+   * standen sie nur in der Liste am Rand, die auf dem Handy nicht zu sehen ist. Einmal je Stream; unterbricht etwas, geht es danach
+   * weiter (studio.js lies).
+   */
+  fiveVorlesen() {
+    const F = this.five;
+    const T = FIVE_JOBS_TEXT;
+    this.studio.lies({
+      saetze: [() => T.kopf, ...this.jobs.map((j, i) => () => jobSatz(j, i)), () => T.lohn],
+      weiter: () => T.weiter,
+      gilt: () => !F.over,
+      fertig: () => this.adamRuf(T.los[Math.floor(F.rnd() * T.los.length)]),
+    });
   }
 
   /**
@@ -745,13 +765,14 @@ export class StreamPart {
    * Mini Adam sagt etwas (seine Stimme, Untertitel wie sein Gruß): sobald niemand spricht, höchstens SYNC_CODE.warten
    * Sekunden gewartet (wie der Sync-Code, Game.syncRuf). In einer Szene (Folge, Ladestopp, Automat) entfällt der Satz.
    * dann(d): wenn er zu sprechen beginnt (d: Dauer). weg(): wenn er nicht zu sprechen beginnt – Szene, Funkloch, zu
-   * lange gewartet, Stream vorbei (fiveRuf ruft ihn dann nach, R27-G-Antwort-d).
+   * lange gewartet, Stream vorbei (fiveRuf ruft ihn dann nach, R27-G-Antwort-d). ruhe: so viele Sekunden danach spricht
+   * niemand (voiceUntil).
    */
-  adamRuf(text, dann = null, warten = 0, weg = null) {
+  adamRuf(text, dann = null, warten = 0, weg = null, ruhe = DS.quiet) {
     if (this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return void (weg && weg());
     const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
     if (laut && warten < SYNC_CODE.warten) {
-      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg));
+      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg, ruhe));
       return;
     }
     let line = null;
@@ -768,7 +789,7 @@ export class StreamPart {
       onStart: (d) => {
         if (!frei()) return void (weg && weg());
         begonnen = true;
-        this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
+        this.voiceUntil = Math.max(this.voiceUntil, this.t + d + ruhe);
         line = this.ui.adam(text, d + 0.8);
         if (dann) dann(d);
       },
@@ -778,6 +799,6 @@ export class StreamPart {
         if (!begonnen && weg) weg();
       },
     });
-    this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + ruhe);
   }
 }

@@ -45,6 +45,12 @@ export const PRAISE = { wait: 10, gap: 45, memory: 60, pause: 4 };
 export const ANSAGE = { sperre: 720, grund: 300 };
 
 /**
+ * Eine Liste vorlesen (lies): pause – so viele Sekunden liegen zwischen zwei Sätzen · neu – kam länger niemand vom Studio zu
+ * Wort (eine Folge, ein Ladestopp, OMI), sagt es vor dem nächsten Satz noch einmal, worum es geht.
+ */
+export const LISTE = { pause: 0.35, neu: 9 };
+
+/**
  * Der Gong des Sprachstudios: ein leiser Zweiklang, damit man hört, dass jetzt nicht OMI spricht. Er gehört zum Satz
  * (speech.js opts.gong, sec 0: der Satz beginnt mit ihm) und klingt erst, wenn der Satz dran ist und gilt – wie OMIs Gong
  * (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s). (Code-Audit 11 R42-T2, 20.12.2026: Er klang
@@ -100,6 +106,8 @@ export class Studio {
     // ein gelungenes Manöver, das es gleich lobt (praise), und wann es zuletzt eins gelobt hat
     this.cheer = null;
     this.cheerT = -99;
+    // was es gerade Satz für Satz vorliest (lies)
+    this.liste = null;
   }
 
   /** Die Uhren des Studios laufen mit den Ereignis-Uhren des Spiels (Game.update, gleich vor updateEvents). */
@@ -159,8 +167,8 @@ export class Studio {
    * Sprachdurchsage lässt ihm dann den Vortritt (game/parts/ereignisse.js dsQuiet).
    */
   soon(s) {
-    // (auch ein wartendes Lob: Sonst nähme eine Durchsage ihm die Lücke)
-    return this.due <= s || this.extra?.kind === 'alter' || !!this.cheer;
+    // (auch ein wartendes Lob: Sonst nähme eine Durchsage ihm die Lücke; und zwischen zwei Jobs der Liste kommt keine)
+    return this.due <= s || this.extra?.kind === 'alter' || !!this.cheer || !!this.liste;
   }
 
   /**
@@ -207,6 +215,8 @@ export class Studio {
     // sonst ein paar Sekunden Abstand zum letzten Satz, etwa wenn die Stufe gleich nach einem Dank wechselt). Ein Gruß
     // wartet nicht auf die Pause zwischen den Zugaben: Der Neue hat ja schon Hallo gesagt.
     const alter = x?.kind === 'alter' && g.t - this.last > 3;
+    // (liest es gerade eine Liste vor, kommt nur ein „Alter!“ dazwischen, alles andere danach: lies)
+    if (this.liste && !alter) return void this.liesWeiter();
     // (wartet ein Lob fürs Manöver, wartet die Stimmungsansage: Das Lob gilt nur PRAISE.wait Sekunden, sie kann warten.
     // Bis 08.12.2026 nahm sie ihm oft die Lücke, und nur etwa jede dritte Serie wurde gelobt; gefunden von der Gegenprobe
     // der CI-Prüfung)
@@ -218,7 +228,7 @@ export class Studio {
     // (in einer Szene – Folge, Ladestopp – schweigt das Studio und spricht danach; ebenso, während der Wagen am Brunnen zum
     // Halt bremst: Gleich beginnt die Folge und schnitte den Satz ab – gefunden von der Gegenprobe der CI-Prüfung vom
     // 08.12.2026, ein Gruß setzte ein Bild vor „Willkommen bei BrunnenTV“ ein)
-    if (g.funkloch > 0 || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.t < (g.dsHold || 0) || g.speech.busy || g.speech.queue.length) return;
+    if (this.stumm()) return;
     // (gleich beginnt eine Folge, ein neuer Satz käme nicht mehr zu Ende: Das Studio hebt ihn sich auf, speech.js
     // FOLGE_HALTEN)
     if (g.folgeIn?.() < STUDIO_VOR_FOLGE) return;
@@ -278,6 +288,72 @@ export class Studio {
     this.until = g.t + dur + 0.8;
   }
 
+  /** Schweigt das Studio jetzt: in einer Szene, im Funkloch, beim Halt am Brunnen, oder weil noch jemand spricht? */
+  stumm() {
+    const g = this.g;
+    return !!(g.funkloch > 0 || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.t < (g.dsHold || 0) || g.speech.busy || g.speech.queue.length);
+  }
+
+  /**
+   * Eine Liste vorlesen, Satz für Satz mit beiden Stimmen im Wechsel (der Eigentümer, 23.12.2026: „Es wäre schön, wenn das
+   * Sprachstudio die 5 Jobs der aktuellen Fahrt vorliest.“ – StreamPart fiveVorlesen). saetze: je Satz () => Text, gefragt,
+   * wenn er dran ist (null: entfällt) · weiter: () => Text nach einer längeren Unterbrechung (LISTE.neu) · gilt(): solange
+   * wahr, sonst ist die Liste hinfällig · fertig(): wenn der letzte Satz verklungen ist.
+   * Der nächste Satz stellt sich erst an, wenn niemand mehr spricht: OMI kommt also zwischen zwei Sätzen zu Wort. In einer
+   * Szene und im Funkloch wartet die Liste, und ein Satz, den eine Folge abbricht, kommt danach noch einmal ganz. Bis sie
+   * durch ist, warten das übrige Studio (nur ein „Alter!“ nicht) und die Sprachdurchsagen (soon).
+   */
+  lies({ saetze, weiter, gilt, fertig }) {
+    this.liste = { saetze, weiter, gilt, fertig, i: 0, ende: 0 };
+  }
+
+  /** Je Bild, solange eine Liste offen ist (lies): der nächste Satz, sobald niemand spricht. */
+  liesWeiter() {
+    const g = this.g;
+    const L = this.liste;
+    if (!L.gilt()) {
+      this.liste = null;
+      return;
+    }
+    if (this.stumm()) return;
+    if (L.i >= L.saetze.length) {
+      this.liste = null;
+      // (die Stimmungsansage kommt nicht gleich hinterher)
+      this.due = Math.max(this.due, 10);
+      L.fertig?.();
+      return;
+    }
+    // (gleich beginnt eine Folge: Der Satz käme nicht mehr zu Ende, er wartet bis nach ihr)
+    if (g.folgeIn?.() < STUDIO_VOR_FOLGE) return;
+    const i = L.i;
+    const wieder = i > 0 && g.t - L.ende > LISTE.neu;
+    const satz = wieder ? L.weiter : L.saetze[i];
+    const text = satz();
+    if (!text) {
+      L.i++;
+      return;
+    }
+    let line = null;
+    const dur = g.speech.say(text, this.voice(), {
+      wortlaut: () => (this.liste === L && L.gilt() ? satz() : null),
+      // (der Gong nur, wo das Studio neu ansetzt, nicht vor jedem Satz)
+      ...(i === 0 || wieder ? { gong: zweiklang(g.audio) } : {}),
+      onStart: (d, t = text) => {
+        if (!wieder) L.i = i + 1;
+        line = g.ui.studio(t, d + 0.8);
+      },
+      // (schneller gesprochen als geschätzt: Der nächste wartet nicht länger als die Pause)
+      onEnd: () => this.liste === L && (this.until = Math.min(this.until, g.t + LISTE.pause)),
+      onDrop: () => {
+        if (line) line.t = 0;
+        L.i = i;
+      },
+    });
+    this.last = g.t;
+    this.until = g.t + dur + LISTE.pause;
+    L.ende = this.until;
+  }
+
   /**
    * Eine Durchsage, die immer kommt (STUDIO.keineGebote): mit Vorrang, nie veraltet in der Warteschlange, groß wie die
    * Navi-Durchsage. Gibt zurück, wie lange sie dauert (s, geschätzt) – spricht gerade jemand, kommt sie erst danach,
@@ -289,6 +365,19 @@ export class Studio {
     // (scene: Sie spricht auch in einem Ladestopp oder am Automaten – lief das Bieterfenster dort ab, endet mit dem
     // Stream auch die Szene, und sie wartete sonst bis zum Abspann vergeblich, speech.js szene, Code-Audit 11 R28-S1)
     const dur = g.speech.say(text, this.voice(), { priority: true, stale: Infinity, scene: true, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studioDurchsage(text, d + 1.5)), onDrop: () => line && (line.t = 0) });
+    this.last = g.t;
+    this.until = g.t + dur + 0.8;
+    return dur;
+  }
+
+  /**
+   * Ein Satz des Studios in einer Szene außer BrunnenTV: Er gehört zu ihr und darf in ihr beginnen (speech.js scene). Was
+   * am Kaugummiautomaten erklärt wird und wann, weiß automatenrede.js. leise: ohne den Zweiklang (ihr erster Satz hatte
+   * ihn schon). opts: wie speech.say. Gibt zurück, wie lange der Satz dauert (s, geschätzt).
+   */
+  inSzene(text, { leise = false, ...opts } = {}) {
+    const g = this.g;
+    const dur = g.speech.say(text, this.voice(), { scene: true, ...(leise ? {} : { gong: zweiklang(g.audio) }), ...opts });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     return dur;

@@ -141,6 +141,14 @@ export class Speech {
   }
 
   /**
+   * Hört man, was gesprochen wird: eine deutsche Stimme auf dem Gerät, die Sprachausgabe an und nicht auf null gestellt?
+   * Nur dann wartet eine Szene auf ihre Sätze (automatenrede.js) – sonst stünde sie für einen Untertitel still.
+   */
+  get hoerbar() {
+    return this.supported && this.enabled && this.voices.length > 0 && this.volume > 0;
+  }
+
+  /**
    * Die Stimme zu einem Sprecher (VOICES). Wer nicht OMI ist, klingt nie wie sie (der Eigentümer: „Man sieht das
    * Megafon, hört aber OMI.“): Hat das Gerät mehr als eine deutsche Stimme, bekommt OMI ihre, und alle anderen nehmen
    * eine andere – auch Mini Adam, wenn keine tiefe Männerstimme da ist. Und BrunnenTV hat seine Stimme für sich (der
