@@ -1,9 +1,12 @@
-// Menschen (kit/figur.js) in einer Haltung (kit/haltung.js), wie leben.js sie in einem Ort aufstellt, aber einzeln und ohne
-// Bild: für die Prüfstände, die sie ansehen (menschen-, leine-, weihnachtsmarkt- und leben-test).
-import { besetze, stellung, stelleAuf } from '../../src/world/kit/leben.js';
+// Menschen (kit/figur.js) in einer Haltung (kit/haltung.js), wie leben.js sie in einem Ort aufstellt, einzeln oder alle, ohne
+// Bild: für die Prüfstände, die sie ansehen (menschen-, leine-, weihnachtsmarkt-, leben- und schirm-test).
+import { besetze, stellung, stelleAuf, darsteller, baueLeben, lebt } from '../../src/world/kit/leben.js';
 import { figurNetz, gelenkig } from '../../src/world/kit/figur.js';
-import { bahn } from '../../src/world/kit/stadtleben.js';
+import { bahn, lebenPlanen } from '../../src/world/kit/stadtleben.js';
 import * as HA from '../../src/world/kit/haltung.js';
+import { places, townLen } from '../../src/map/graph.js';
+import { townPlan } from '../../src/world/xxl/towns.js';
+import { amStueck } from '../../src/util.js';
 
 /** Alle Arten, die ein Ort kennt, und was sie dort tun (leben.js TUT). */
 export const ARTEN = {
@@ -35,6 +38,21 @@ export function stelle(art, tut, { grad = 17, seed = 1, t = 1.3, regen = 0, ...m
   }
   o.yaw = 0;
   return { w, h, o, B };
+}
+
+/**
+ * Alle Leute des Orts name wie im Spiel (city.js aufbau), fertig angezogen, zu zweit und mit Kindern an der Hand: { name, plan,
+ * len, gruppe (leben.js), ws (die Darsteller) }. city: createCityKit(), grad °C, winter 'winter': mit Weihnachtsmarkt.
+ */
+export function leuteIn(city, name, { grad = 12, winter = '', carU = -Infinity, uhr = 840 } = {}) {
+  const p = places.find((q) => q.name === name);
+  const len = townLen(p.pop);
+  const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) }, winter);
+  const menschen = plan.items.filter((it) => it.name === 'dog' || lebt(city.info(it.name)));
+  const { leute: dazu, unter } = amStueck(lebenPlanen(plan, city.info, { uhr }));
+  const { leute } = darsteller(menschen, dazu, city.info, { ort: p.key ?? p.name, grad, unter });
+  const gruppe = baueLeben(city.core, leute, { grad, carU });
+  return { name, plan, len, gruppe, ws: gruppe.userData.leute };
 }
 
 /** Die Ecken einer Figur in der Form lod: je Teil { t (figurNetz), P (Orte), N (Normalen), gelenk (je Ecke) }. */

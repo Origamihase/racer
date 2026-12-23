@@ -17,7 +17,7 @@ import { shuffle } from '../../util.js';
 const TAU = Math.PI * 2;
 
 /** So viel ist los: Gruppen je 100 m Gehweg und Richtung, Gespräche auf dem Platz, je Größe des Orts (sizeOf). */
-export const LOS = {
+const LOS = {
   dorf: { gehen: 1.7, reden: 1, bank: 0.35, rand: 90, fenster: 0.2, musik: 0 },
   klein: { gehen: 3.3, reden: 2, bank: 0.45, rand: 60, fenster: 0.3, musik: 0.5 },
   stadt: { gehen: 4.6, reden: 4, bank: 0.55, rand: 45, fenster: 0.4, musik: 0.8 },
@@ -37,6 +37,7 @@ export function tageszeit(uhr) {
 export const WEG = {
   takt: 0.5, // Raster längs
   halb: 0.28, // halbe Breite eines Menschen, der geht
+  schirm: 0.62, // … und seines Regenschirms
   vorbei: 0.6, // so nah kommen sich die Mitten zweier Leute, die aneinander vorbeigehen
   davor: 0.55, // so weit vor einem Hindernis (längs) ist man ihm schon ausgewichen
   rand: 2.46, // näher am Bordstein geht keiner
@@ -45,16 +46,20 @@ export const WEG = {
   kurz: 15, // kürzere Stücke bleiben leer
   brunnen: 6.5, // so weit um das Becken eines Brunnens am Gehweg bleibt der Weg davor leer
 };
+const SCHIRM_AB = 1.6; // (m) so hoch hängt der Rand eines Regenschirms: Was niedriger ist, stört ihn nicht
 const BODEN = /^(pavement|plaza|lawn)/;
 const OHNE = /^(pigeon|lampBanner|xmasBogen|guitarCase)/;
 
 // (Die Häuser der zweiten Reihe gibt es nur in der Fernform: Wer nach ihren Angaben fragt, baut die nahe umsonst)
 const NUR_FERN = {};
-/** Was einem Gehenden im Weg ist, als Hüllen [x0, x1, z0, z1]: von Bäumen der Stamm, von Laternen der Mast, wer sitzt mit den Knien. */
-export function hindernisse(plan, infoOf) {
+/**
+ * Was einem Gehenden im Weg ist, als Hüllen [x0, x1, z0, z1]: von Bäumen der Stamm, von Laternen der Mast, wer sitzt mit den Knien.
+ * Nur, was höher ist als hoch (m).
+ */
+function hindernisse(plan, infoOf, hoch = 0.2) {
   const out = [];
   for (const it of plan.items) {
-    if (it.external || !it.fp || it.fp.h <= 0.2 || BODEN.test(it.name) || OHNE.test(it.name)) continue;
+    if (it.external || !it.fp || it.fp.h <= hoch || BODEN.test(it.name) || OHNE.test(it.name)) continue;
     const info = it.tiefe ? NUR_FERN : infoOf(it.name);
     const fp = it.fp.thin ?? it.fp;
     const stamm = it.fp.thin ? Math.max(0.17, fp.hw, fp.hd) : 0.17;
@@ -72,8 +77,9 @@ const kante = (plan, side) => (side > 0 ? () => STREET.curbR : (plan.gehweg?.kan
 
 /**
  * Der freie Weg auf der Seite side (1 rechts, −1 links): je Raster WEG.takt die Lage beider Spuren (c straßenseitig, h
- * hausseitig, in d), wie breit dort zwei nebeneinander gehen können (bc, bh: 0 hintereinander … 1), ob man durchkommt (ok) und
- * von wo bis wo (in d) nichts steht, wenn beide Spuren nebeneinander frei liegen (von, bis: Dort kann man umkehren).
+ * hausseitig, in d), wie breit dort zwei nebeneinander gehen können (bc, bh: 0 hintereinander … 1), ob dort ein Regenschirm
+ * aufgeht (rc, rh: 0 unter einer Markise), ob man durchkommt (ok) und von wo bis wo (in d) nichts steht, wenn beide Spuren
+ * nebeneinander frei liegen (von, bis: Dort kann man umkehren).
  */
 export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
   const { takt, halb, vorbei, davor, rand, spur, steil } = WEG;
@@ -96,19 +102,23 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
       if (d1 > 1.2 && d0 < 9) (spalte[i] ??= []).push(d0, d1);
     }
   }
-  // Stufen, Auslagen, Kübel und Erker der Häuser an der Flucht (citycore.js Bau.vorbau), bis in Kopfhöhe
+  // Stufen, Auslagen, Kübel und Erker der Häuser an der Flucht (citycore.js Bau.vorbau), bis in Kopfhöhe, und ihre Markisen
+  const markise = new Float32Array(N).fill(20);
   for (const it of plan.items) {
     if (it.tiefe) continue;
     const { vor, w } = infoOf(it.name);
     if (!vor || Math.sign(it.x - STREET.lane + 2) !== side) continue;
     const vorn = side > 0 ? it.x - STREET.curbR : 0;
     const s = Math.sin(it.ry);
+    const oben = { ...vor, z: vor.dach };
     for (let i = Math.max(0, Math.ceil((-it.z - w / 2 - davor) / takt)); i <= Math.min(N - 1, Math.floor((-it.z + w / 2 + davor) / takt)); i++) {
       const u = i * takt;
       const x = (u + it.z) * s;
       const t = vorTiefe(vor, x - davor, x + davor, 1.75);
       const d = side > 0 ? vorn : kerb(u) - it.x;
       if (t > 0.02 && d < 12) (spalte[i] ??= []).push(d - t, 20);
+      const m = vorTiefe(oben, x - WEG.schirm, x + WEG.schirm, 0);
+      if (m > 0) markise[i] = Math.min(markise[i], d - m);
     }
   }
   sperre(0, 6);
@@ -189,16 +199,17 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
       b[i] = s / 7;
     }
   }
+  const offen = (x) => x.map((d, i) => (markise[i] - d > WEG.schirm ? 1 : 0));
   const [von, bis] = [G[0].slice(), G[1].slice()];
   for (let i = 0; i < N; i++) if (!ok[i] || G[0][i] !== G[2][i]) [von[i], bis[i]] = [9, 0];
-  return { N, c, h, bc, bh, ok, von, bis, kerb };
+  return { N, c, h, bc, bh, rc: offen(c), rh: offen(h), ok, von, bis, kerb };
 }
 
 // --- Bahnen -------------------------------------------------------------------------------------------------------------
 /**
- * Eine geschlossene Bahn aus Punkten [x, u, breit, breit für ein Kind an der Hand], gleichmäßig neu geteilt: { L, n, P (x, u je
- * Punkt), W (Blick, fortlaufend), E (breit), H (dasselbe für Hand in Hand), v (Tempo) }. Wer darauf geht, ist zur Zeit t bei
- * s = s0 + v · t (leben.js aufBahn).
+ * Eine geschlossene Bahn aus Punkten [x, u, breit, breit für ein Kind an der Hand, Platz für einen Schirm], gleichmäßig neu
+ * geteilt: { L, n, P (x, u je Punkt), W (Blick, fortlaufend), E (breit), H (dasselbe für Hand in Hand), R (Schirm), v (Tempo) }.
+ * Wer darauf geht, ist zur Zeit t bei s = s0 + v · t (leben.js aufBahn).
  */
 export function bahn(punkte, v) {
   const m = punkte.length;
@@ -209,6 +220,7 @@ export function bahn(punkte, v) {
   let P = new Float32Array((n + 1) * 2);
   const E = new Float32Array(n + 1);
   const H = new Float32Array(n + 1);
+  const R = new Float32Array(n + 1);
   for (let i = 0, k = 0; i <= n; i++) {
     const s = (L * (i % n)) / n;
     if (i === n) k = 0;
@@ -219,9 +231,9 @@ export function bahn(punkte, v) {
     P[i * 2 + 1] = a[1] + (b[1] - a[1]) * f;
     E[i] = a[2] + (b[2] - a[2]) * f;
     H[i] = Math.min(1, 1.6 * ((a[3] ?? a[2]) + ((b[3] ?? b[2]) - (a[3] ?? a[2])) * f));
+    R[i] = Math.min(a[4] ?? 1, b[4] ?? 1);
   }
-  sanft(E, n);
-  sanft(H, n);
+  for (const A of [E, H, R]) sanft(A, n);
   // Ecken abrunden: So biegt jemand ab, statt zu knicken (in einer Kehre geht er dadurch auch etwas langsamer)
   for (let mal = 0; mal < 2; mal++) {
     P = P.map((p, i) => {
@@ -239,7 +251,7 @@ export function bahn(punkte, v) {
     w = i ? w + (roh - w) - TAU * Math.round((roh - w) / TAU) : roh;
     W[i] = w;
   }
-  return { L, n, P, W, E, H, v };
+  return { L, n, P, W, E, H, R, v };
 }
 
 /**
@@ -274,7 +286,7 @@ function stuecke(a, b, r, halt) {
 }
 
 /** Die Bahnen eines Gehwegs G (gehweg): je freies Stück hin auf der einen und zurück auf der anderen Spur, rechts gehend. */
-export function gehwegBahnen(G, side, r, halt = []) {
+function gehwegBahnen(G, side, r, halt = []) {
   const { takt, kurz } = WEG;
   const out = [];
   /** Ist beim Raster j Platz, um in Richtung dir umzukehren? (Der Halbkreis reicht um den halben Abstand der Spuren hinaus) */
@@ -299,7 +311,7 @@ export function gehwegBahnen(G, side, r, halt = []) {
       if ((ib - ia) * takt < kurz) continue;
       const ort = (j, haus) => {
         const u = j * takt;
-        return [G.kerb(u) + side * (haus ? G.h : G.c)[j], u, (haus ? G.bh : G.bc)[j]];
+        return [G.kerb(u) + side * (haus ? G.h : G.c)[j], u, (haus ? G.bh : G.bc)[j], undefined, (haus ? G.rh : G.rc)[j]];
       };
       const pts = [];
       // (in Fahrtrichtung rechts gehen heißt auf der rechten Seite an den Häusern, auf der linken am Bordstein)
@@ -308,7 +320,7 @@ export function gehwegBahnen(G, side, r, halt = []) {
         const [p, q] = [ort(j, dir > 0 ? hin : !hin), ort(j, dir > 0 ? !hin : hin)];
         for (let a = 1; a < 6; a++) {
           const w = (Math.PI * a) / 6;
-          pts.push([(p[0] + q[0]) / 2 + ((p[0] - q[0]) / 2) * Math.cos(w), p[1] + dir * (Math.abs(p[0] - q[0]) / 2) * Math.sin(w), 0, Math.min(p[2], q[2])]);
+          pts.push([(p[0] + q[0]) / 2 + ((p[0] - q[0]) / 2) * Math.cos(w), p[1] + dir * (Math.abs(p[0] - q[0]) / 2) * Math.sin(w), 0, Math.min(p[2], q[2]), Math.min(p[4], q[4])]);
         }
       };
       for (let j = ia; j <= ib; j++) pts.push(ort(j, hin));
@@ -349,10 +361,11 @@ function gemeinsam(r, { spaet, gross }) {
 }
 
 /**
- * Das Leben eines Orts: { leute, dinge }. leute: alle Gehenden (auch die des Plans, plan.walkers, bekommen eine Bahn, wo es
+ * Das Leben eines Orts: { leute, dinge, unter }. leute: alle Gehenden (auch die des Plans, plan.walkers, bekommen eine Bahn, wo es
  * eine gibt) und alle, die zu den Menschen des Plans dazukommen, für leben.js: { art, x, y, u, yaw, tut } und je nachdem weg
  * (hin und her, layout.js planWalkers), bahn mit s0, quer und laengs, mit (Gespräch), hand, hund, eile. dinge: was sie
- * mitbringen und was stehen bleibt (Gitarrenkoffer, Rad), Bausteine wie in plan.items.
+ * mitbringen und was stehen bleibt (Gitarrenkoffer, Rad), Bausteine wie in plan.items. unter: die Menschen des Plans, die dort
+ * keinen Regenschirm aufspannen können (bei leute: unter).
  * infoOf: Angaben der Bausteine · uhr: Uhrzeit in Minuten · platz: [Hüllen], die frei bleiben (die Fangruppe am Brunnen).
  */
 export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
@@ -692,7 +705,18 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     if (b - a < 4 || kreise.some(([x, u, q]) => Math.abs(x - p.x) < q + 0.3 && u > a - q && u < b + q)) continue;
     dazu(p.kind, p.x, Math.min(b, Math.max(a, p.u0)), 0, 'geht', { y: p.y, weg: { ...p, a, b } });
   }
-  return { leute, dinge };
+  yield;
+
+  // --- 6. Regenschirme: Wer an einer Wand, unter einem Vordach oder neben einem Stamm steht, lässt seinen zu ---------------
+  const hoch = hindernisse(plan, infoOf, SCHIRM_AB);
+  const eng = (x, u, yaw) => {
+    // (der Schirm steht etwas vor ihm, haltung.js schirmen)
+    const [a, b] = [x + Math.sin(yaw) * 0.26, u - Math.cos(yaw) * 0.26];
+    return hoch.some((q) => a > q[0] - 0.6 && a < q[1] + 0.6 && -b > q[2] - 0.6 && -b < q[3] + 0.6) || !!vorbauHaus(haeuser, infoOf, { x: a, y: top, z: -b, fp: { cx: a, cz: -b, hw: 0.55, hd: 0.55, ang: 0, h: 2.05 - top } });
+  };
+  for (const w of leute) if (!w.bahn && !w.weg && eng(w.x, w.u, w.yaw)) w.unter = true;
+  const unter = new Set(plan.items.filter((it) => !it.tiefe && infoOf(it.name).person && eng(it.x, -it.z, it.ry ?? 0)));
+  return { leute, dinge, unter };
 }
 
 /**

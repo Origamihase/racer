@@ -7,7 +7,7 @@
 //
 // Längen der Beine und des Beckens in Metern eines Erwachsenen (ein Kind bekommt sie im Verhältnis seiner Beine), Ziele
 // der Hände in Armlängen ab der Schulter. Achsen: x nach links (von der Figur aus), y nach oben, z nach vorn.
-import { GELENK as J, GELENKE, SCHOSS, dreh, hundStand } from './figur.js';
+import { GELENK as J, GELENKE, SCHOSS, SCHIRM, dreh, hundStand } from './figur.js';
 
 const TAU = Math.PI * 2;
 
@@ -21,8 +21,9 @@ export const H = {
   schwung: 34, schirm: 35, stock: 36, // Pendeln der Tasche, Schirm offen (0 … 1), Fußpunkt des Stocks (x, y, z)
   telefon: 39, // Neigung des Telefons
   abgestellt: 40, // 1: Die Tasche hängt nicht an der Hand, sie steht neben den Füßen am Boden
+  dach: 41, breit: 44, lang: 45, // Mitte des Schirmdachs (x, y, z ab dem Boden unter der Figur), wie breit und wie lang es ist (1: offen)
 };
-export const HALTUNG = 41;
+export const HALTUNG = 46;
 export const neueHaltung = () => new Float64Array(HALTUNG);
 export const neueGelenke = () => new Float64Array(GELENKE * 12);
 
@@ -355,8 +356,27 @@ export function anhang(K, h, B, x = 0, y = 0, z = 0, yaw = 0) {
   if (look.telefon) anHand(K, B, J.telefon, -1, yaw + h[H.ky], h[H.telefon], 0);
   if (look.ballon) anHand(K, B, J.ballon, 1, yaw, h[H.schwung] * 0.5, h[H.schwung] * 0.4);
   if (look.schirm) {
-    const o = anHand(K, B, J.schirm, -1, yaw, 0.06, 0.1);
-    for (let i = 0; i < 9; i++) B[o + i] *= h[H.schirm];
+    // der Stiel zeigt von der Hand zur Mitte des Dachs, es sitzt an seinem Ende
+    const v = handOrt(K, B, -1, ORT);
+    const [vx, vy, vz] = [v[0] - x, v[1] - y, v[2] - z];
+    const dx = h[H.dach] - (cy * vx - sy * vz);
+    const dy = h[H.dach + 1] - vy;
+    const dz = h[H.dach + 2] - (sy * vx + cy * vz);
+    const da = h[H.schirm];
+    const breit = da * h[H.breit];
+    const lang = da * h[H.lang];
+    const a = anHand(K, B, J.schirm, -1, yaw, Math.atan2(dz, dy), -Math.asin(dx / Math.sqrt(dx * dx + dy * dy + dz * dz)));
+    const d = J.dach * 12;
+    for (let i = 0; i < 3; i++) {
+      const [p, q] = [a + i * 3, d + i * 3];
+      B[d + 9 + i] = B[a + 9 + i] + B[p + 1] * SCHIRM.stiel * K.s * da;
+      B[q] = B[p] * breit;
+      B[q + 1] = B[p + 1] * lang;
+      B[q + 2] = B[p + 2] * breit;
+      B[p] *= da;
+      B[p + 1] *= da;
+      B[p + 2] *= da;
+    }
   }
   return B;
 }
@@ -675,6 +695,55 @@ export function hand(h, sx, x, y, z, ex, ey, ez, w = 1) {
   h[e] += (sx * ex - h[e]) * w;
   h[e + 1] += (ey - h[e + 1]) * w;
   h[e + 2] += (ez - h[e + 2]) * w;
+}
+
+/**
+ * Regenschirm in der rechten Hand. Ist er offen (auf 1), steht die Mitte seines Dachs bei (x, y, z): m neben, über und vor dem
+ * Boden unter der Figur, in ihrer Grundgröße. An einer Engstelle (eng 0 … 1) hält sie ihn vor sich und halb zu, unter einer
+ * Markise (zu 0 … 1) klappt sie ihn zusammen und hält ihn neben sich. schwenkt: Sie hat vor sich Platz, ihn dabei nach vorn
+ * hinunterzuschwenken, und trägt ihn wie einen Stock.
+ */
+export function schirmen(h, K, auf, { x, y, z, schwenkt = false }, eng = 0, zu = 0) {
+  // Kommt der Regen, greift sie erst danach, hat ihn dann zusammengeklappt in der Hand und spannt ihn zuletzt auf
+  h[H.schirm] = weich((auf - 0.1) / 0.12);
+  if (auf <= 0) return;
+  zu = Math.max(zu, (1 - auf) / 0.8);
+  const klapp = weich((zu - 0.05) / 0.5);
+  // (halb offen reicht sein Rand gerade bis an die Köpfe: Dann hält sie ihn höher)
+  x += (-0.04 - x) * eng;
+  y += 0.05 * eng + 0.6 * eng * (1 - eng) + 0.6 * klapp * (1 - klapp);
+  z += (0.3 - z) * eng;
+  h[H.breit] = (1 - 0.5 * eng) * (1 - 0.86 * klapp);
+  h[H.lang] = 1 + 1.7 * weich((klapp - 0.6) / 0.4);
+  // die Hand etwas neben der Mitte: So geht der Stiel am Gesicht vorbei. Zusammengeklappt hängt das Dach tief herunter, dann
+  // steht der ganze Schirm senkrecht neben dem Kopf
+  const l = SCHIRM.stiel * K.s;
+  const seit = weich((klapp - 0.25) / 0.5);
+  let hx = 0.6 * x - 0.1;
+  let hz = 0.28 * z + 0.21;
+  x += (-0.34 * K.s - x) * seit;
+  z += (0.34 * K.s - z) * seit;
+  hx += (x - hx) * seit;
+  hz += (z - hz) * seit;
+  let runter = weich((zu - 0.5) / 0.5);
+  if (!schwenkt) y -= 0.3 * K.s * runter;
+  let hy = y - Math.sqrt(l * l - (x - hx) ** 2 - (z - hz) ** 2);
+  if (!schwenkt) runter = 0;
+  else if (runter > 0) {
+    // oben, vorn, unten: Der Stiel dreht sich um die Hand, und die sinkt
+    const w = 2.35 * runter;
+    const quer = (x - hx) * (1 - runter);
+    hx += (-0.3 * K.s - hx) * runter;
+    hy += (0.84 * K.s - hy) * runter;
+    hz += (0.16 - hz) * runter;
+    x = hx + quer;
+    y = hy + l * Math.cos(w);
+    z = hz + l * Math.sin(w);
+  }
+  h[H.dach] = x;
+  h[H.dach + 1] = y;
+  h[H.dach + 2] = z;
+  hand(h, -1, (-hx - K.schulterX) / K.arm, (hy - K.yS) / K.arm, hz / K.arm, 0.8 - 0.4 * runter, -0.8 + 0.5 * runter, -0.1 - 0.8 * runter, weich(auf / 0.2));
 }
 
 /** Winken: Der Arm geht hoch (w = 0 … 1), der Unterarm schwingt. */

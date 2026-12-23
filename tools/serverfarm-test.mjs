@@ -224,8 +224,9 @@ const zeilen = new Map();
 
 // --- 4. Bewegt --------------------------------------------------------------------------------------------------------
 {
-  // (nur die Farm im Plan: So baut die Stadt ihr Ortsstück und ihre Bewegung wie im Spiel)
-  const allein = { ...plan, items: [farm], texts: [], river: null, terminal: null, fountains: [], squares: [] };
+  // (nur die Farm im Plan, und ohne Gehweg bringt niemand etwas mit: So baut die Stadt ihr Ortsstück und ihre Bewegung wie
+  // im Spiel, und es ist das einzige)
+  const allein = { ...plan, items: [farm], texts: [], river: null, terminal: null, fountains: [], squares: [], gehweg: null };
   const auftrag = amStueck(modellstadtLeben(city.fountains.core, { ...allein, modell: plan.modell }, { geo: (n, far) => city.kitOf(n).geo(n, far), info: city.info }, () => {})).at(-1);
   let wuerfe = 0;
   const echt = Math.random;

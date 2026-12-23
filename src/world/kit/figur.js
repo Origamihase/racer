@@ -19,9 +19,9 @@ export const GELENK = {
   osL: 9, knL: 10, usL: 11, fuL: 12, osR: 13, knR: 14, usR: 15, fuR: 16,
   rock: 17, tasche: 18, stock: 19, schirm: 20, leine: 21,
   hund: 22, hundKopf: 23, hb1: 24, hb2: 25, hb3: 26, hb4: 27, schwanz: 28,
-  telefon: 29, ballon: 30, rad: 31, vorne: 32, hinten: 33, schoss: 34,
+  telefon: 29, ballon: 30, dach: 31, schoss: 32,
 };
-export const GELENKE = 35;
+export const GELENKE = 33;
 const J = GELENK;
 const rund = (n, a0 = 0) => Array.from({ length: n }, (_, i) => a0 + (i / n) * TAU);
 
@@ -479,7 +479,7 @@ function stand(K) {
     g[fu] = [sx * K.hipX, K.ANK, 0];
   }
   // was an der Hand hängt oder in ihr steckt (nur für die Höhe: unten am Boden ist alles etwas dunkler)
-  for (const [b, y] of [[J.tasche, 0.7], [J.stock, 0.8], [J.schirm, 1.1], [J.telefon, 1.1], [J.ballon, 0.8], [J.leine, 0.7]]) g[b] = [0, y * K.H / 1.68, 0];
+  for (const [b, y] of [[J.tasche, 0.7], [J.stock, 0.8], [J.schirm, 1.1], [J.dach, 1.96], [J.telefon, 1.1], [J.ballon, 0.8], [J.leine, 0.7]]) g[b] = [0, y * K.H / 1.68, 0];
   return g;
 }
 
@@ -1437,18 +1437,22 @@ function hund(N, K, nah) {
   N.schlauch(J.leine, m.map((t) => [0, -t, -0.16 * t * (1 - t)]), m.map(() => 0.009), F.band, { n: 3 });
 }
 
-/** Aufgespannter Regenschirm am Gelenk 'schirm' (Ursprung: die Hand; die Haltung lässt ihn bei Regen wachsen). */
+/** Regenschirm (m, Erwachsener): So lang ist der Stiel über der Hand, so weit reicht das Dach um ihn herum. */
+export const SCHIRM = { stiel: 0.86, weit: 0.56 };
+/**
+ * Aufgespannter Regenschirm: der Stiel am Gelenk 'schirm' (Ursprung: die Hand), das Dach am Gelenk 'dach' an seinem Ende (haltung.js
+ * schirmen klappt es auf und zu).
+ */
 function schirm(N, K, nah) {
   const { s } = K;
   const n = nah ? 8 : 6;
-  const h = 0.74 * s;
-  const r = 0.56 * s;
-  N.stab(J.schirm, [0, -0.06 * s, 0], [0, h, 0], 0.011 * s, F.metall, { n: 3 });
+  const r = SCHIRM.weit * s;
+  N.stab(J.schirm, [0, -0.09 * s, 0], [0, SCHIRM.stiel * s, 0], 0.011 * s, F.metall, { n: 3 });
   for (const [sg, k] of [[1, 1], [-1, 0.62]]) {
-    const top = N.ecke(J.schirm, 0, h + 0.03 * s, 0, 0, sg, 0, F.schirm, k);
-    const ra = rund(n).map((a) => N.ecke(J.schirm, Math.sin(a) * r, h - 0.2 * s, Math.cos(a) * r, Math.sin(a) * 0.9 * sg, sg * 0.6, Math.cos(a) * 0.9 * sg, F.schirm, k * 0.94));
+    const top = N.ecke(J.dach, 0, 0.03 * s, 0, 0, sg, 0, F.schirm, k);
+    const ra = rund(n).map((a) => N.ecke(J.dach, Math.sin(a) * r, -0.2 * s, Math.cos(a) * r, Math.sin(a) * 0.9 * sg, sg * 0.6, Math.cos(a) * 0.9 * sg, F.schirm, k * 0.94));
     // (von unten spannt er sich weiter weg gerade vom Rand zur Spitze: zu, mit einem Drittel der Dreiecke)
-    const mi = nah || sg > 0 ? rund(n).map((a) => N.ecke(J.schirm, Math.sin(a) * r * 0.58, h - 0.05 * s, Math.cos(a) * r * 0.58, Math.sin(a) * 0.5 * sg, sg, Math.cos(a) * 0.5 * sg, F.schirm, k)) : null;
+    const mi = nah || sg > 0 ? rund(n).map((a) => N.ecke(J.dach, Math.sin(a) * r * 0.58, -0.05 * s, Math.cos(a) * r * 0.58, Math.sin(a) * 0.5 * sg, sg, Math.cos(a) * 0.5 * sg, F.schirm, k)) : null;
     for (let j = 0; j < n; j++) {
       const j1 = (j + 1) % n;
       N.drei((mi ?? ra)[j], (mi ?? ra)[j1], top);

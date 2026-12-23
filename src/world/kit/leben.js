@@ -74,10 +74,10 @@ const NACHTS = { kind: 'fan', adventkind: 'adventmann' };
  * Darsteller aus den Bausteinen eines Plans: items (die Menschen und Hunde des Plans), mehr (wer dazukommt: stadtleben.js
  * lebenPlanen, oder nur plan.walkers als { art, weg }), fans (people.js FANS, mit halter: die Gruppe, mit der sie verschwinden).
  * infoOf: Angaben der Bausteine, grad: Temperatur im Ort, spaet: Es ist Nacht, da ist kein Kind mehr draußen (an seiner Stelle
- * steht jemand Erwachsenes). hunde: Hunde, zu denen niemand gehört; tafeln: Baustein → wo das
- * Schild hängt, das er hochhält ({ x, y, z, ry }).
+ * steht jemand Erwachsenes), unter: Bausteine, über denen kein Platz für einen Regenschirm ist (lebenPlanen). hunde: Hunde, zu
+ * denen niemand gehört; tafeln: Baustein → wo das Schild hängt, das er hochhält ({ x, y, z, ry }).
  */
-export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17, spaet = false } = {}) {
+export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17, spaet = false, unter = null } = {}) {
   const leute = [];
   const tafeln = new Map();
   const hunde = items.filter((it) => it.name === 'dog');
@@ -85,7 +85,7 @@ export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17
   for (const it of items) {
     if (it.name === 'dog') continue;
     const info = infoOf(it.name);
-    const w = { art: info.person, x: it.x, y: it.y, u: -it.z, yaw: it.ry ?? 0, tut: TUT[info.pose] };
+    const w = { art: info.person, x: it.x, y: it.y, u: -it.z, yaw: it.ry ?? 0, tut: TUT[info.pose], unter: !!unter?.has(it) };
     if (info.with === 'dog') {
       // der Hund sitzt als eigener Baustein daneben (layout.js, DOG_AT): Beide sind jetzt einer
       const c = Math.cos(w.yaw);
@@ -168,6 +168,63 @@ function gespraeche(ws) {
   }
   const sitzt = ws.filter((w) => w.tut === 'sitzt' && !w.mit);
   for (const a of sitzt) for (const b of sitzt) if (a !== b && !a.mit && !b.mit && Math.hypot(a.x - b.x, a.u - b.u) < 1.2) rede([a, b], a.seed);
+}
+/**
+ * Wer bei Regen seinen Schirm aufspannt: Zwei, die nebeneinander gehen oder beieinander stehen, teilen sich einen, der dann über
+ * beiden steht (dach). Sonst stäche der Kopf des einen durch den Schirm des anderen, oder zwei Schirme steckten ineinander.
+ * Ergebnis: alle, die ihren nicht brauchen oder dort nicht aufbekommen (unter: stadtleben.js).
+ */
+function schirme(ws) {
+  const ohne = [];
+  const offen = []; // Mitten der offenen Schirme: x, u
+  const steht = [];
+  const zu = (w) => {
+    w.schirm = false;
+    ohne.push(w);
+  };
+  for (const w of ws) {
+    if (!w.bahn && !w.weg) {
+      if (w.tut !== 'sitzt') steht.push(w);
+    } else if (w.look.schirm) {
+      const v = ws.find((q) => q.bahn && q.bahn === w.bahn && q.s0 === w.s0 && Math.abs(q.quer - w.quer) > 0.3);
+      // (links geht, wer ihn in der rechten Hand zwischen beiden trägt)
+      if (w.weg || v?.quer > w.quer) zu(w);
+      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.03, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
+      // (nur wer allein geht, hat vor sich Platz, ihn hinunterzuschwenken)
+      w.dach.schwenkt = !!w.bahn && !ws.some((q) => q !== w && q.bahn === w.bahn && q.s0 === w.s0);
+    }
+  }
+  const spanntAuf = (w, x, z) => {
+    const [c, s] = [Math.cos(w.yaw) * w.gross, Math.sin(w.yaw) * w.gross];
+    const [mx, mu] = [w.x + c * x + s * z, w.u + s * x - c * z];
+    if (offen.some(([a, b]) => Math.hypot(a - mx, b - mu) < 1.12)) return false;
+    offen.push([mx, mu]);
+    // (steht jemand am Rand darunter, hält er ihn höher)
+    const hoch = steht.some((q) => q !== w && Math.abs(Math.hypot(q.x - mx, q.u - mu) - 0.6) < 0.25);
+    Object.assign(w.dach, { x, y: w.dach.y + (hoch ? 0.1 : 0), z });
+    return true;
+  };
+  const allein = [];
+  for (const w of steht) {
+    if (!w.look.schirm) continue;
+    if (w.unter) {
+      zu(w);
+      continue;
+    }
+    // der Nächste: Steht er vor ihm oder rechts, kommt er mit darunter
+    let v = null;
+    let d = 1.05;
+    for (const q of steht) {
+      const e = Math.hypot(q.x - w.x, q.u - w.u);
+      if (q !== w && e < d) [v, d] = [q, e];
+    }
+    const [c, s] = [Math.cos(w.yaw) / w.gross, Math.sin(w.yaw) / w.gross];
+    const rechts = v ? c * (v.x - w.x) + s * (v.u - w.u) : 1;
+    if (rechts > 0.3) allein.push(w);
+    else if (!spanntAuf(w, Math.min(-0.08, 0.42 * rechts), Math.max(0.02, 0.42 * (s * (v.x - w.x) - c * (v.u - w.u))))) zu(w);
+  }
+  for (const w of allein) if (!spanntAuf(w, w.dach.x, w.dach.z)) zu(w);
+  return ohne;
 }
 /** Kinder an der Hand (hand: dieselbe Gruppe): auf welcher Seite, wie weit weg und wie hoch sich beide Hände treffen. */
 function haendchen(ws) {
@@ -277,6 +334,14 @@ export function aufBahn(w, t, out) {
   out.ende = Infinity;
   out.p = (((s / w.stride) % 1) + 1) % 1;
   return out;
+}
+
+/** Ist w nach c Doppelschritten auf seiner Bahn unter einer Markise (0 … 1)? */
+function markise(w, c) {
+  const { R, L, n } = w.bahn;
+  const q = ((((((c + HA.MITTE) * w.stride) / L) % 1) + 1) % 1) * n;
+  const i = Math.min(n - 1, Math.floor(q));
+  return 1 - R[i] - (R[i + 1] - R[i]) * (q - i);
 }
 
 const TRITT = { f: 0, u: 0, von: 0, bis: 0, ab: 1, auf: 1 };
@@ -462,11 +527,7 @@ export function stellung(w, t, carU, regen, h, out) {
     const telefon = weich((wechsel(t, 11, 0.9, seed + 81) - 0.42) * 8) * (1 - 0.8 * wagen);
     HA.telefon(h, t, telefon, seed);
   }
-  if (look.schirm) {
-    const s = weich(regen * 4);
-    h[H.schirm] = s;
-    if (s > 0) HA.hand(h, -1, 0.02, -0.25, 0.42, 0.8, -0.8, -0.1, s);
-  }
+  if (look.schirm) HA.schirmen(h, w.K, klemme((regen - w.dach.ab) / 0.3, 0, 1), w.dach, out.eng, regen > 0 && w.bahn ? markise(w, out.c) : 0);
   if (w.tut === 'filmt') HA.filmen(h, t, 1, seed);
 
   // Der Wagen kommt: hinschauen, winken, jubeln
@@ -495,6 +556,8 @@ const OFFEN = { neugier: 1 };
 const ACHTET = { neugier: 0.35 };
 const STILL = { spielt: { neugier: 0.3 }, filmt: { neugier: 0.15 } };
 
+// Wer einen Regenschirm dabeihaben kann (Art und was er tut): Der Wirt steht in seiner Bude, die Polizei trägt eine Mütze
+const SCHIRMT = /^(mann|frau2?|opa|oma|fan2?|gassi|radler|adventmann|adventfrau)_(steht|geht|winkt)$/;
 /**
  * Gibt dem Darsteller w alles, was fest ist: Aussehen (garderobe.js, passend zu grad °C), Maße, Farben, Gewohnheiten. o: was
  * er dabeihat ({ telefon, becher, schirm, ballon }, ohne: ausgewürfelt). schrank: Map, in der ein Ort seine Figuren sammelt:
@@ -506,7 +569,7 @@ export function besetze(w, grad = 17, o = null, schrank = null) {
   const r = (i) => wuerfel(i, w.seed);
   const erwachsen = !/^(kind|adventkind)$/.test(w.art);
   if (!o) {
-    o = { schirm: erwachsen && w.tut !== 'sitzt' && w.tut !== 'schild' && !w.hand && k(1) < 0.6, becher: w.tut === 'trinkt', telefon: w.tut === 'filmt' };
+    o = { schirm: SCHIRMT.test(`${w.art}_${w.tut}`) && !w.hand && w.schirm !== false && k(1) < 0.6, becher: w.tut === 'trinkt', telefon: w.tut === 'filmt' };
     if (/^(steht|geht|sitzt)$/.test(w.tut) && /^(mann|frau|frau2|fan|fan2|gassi)$/.test(w.art) && !w.mit && !w.hand && !w.hoert) o.telefon = k(2) < 0.26;
     if (w.art === 'kind' && w.tut !== 'sitzt' && !w.eile && !w.hand) o.ballon = k(3) < 0.22;
     if (/^advent(mann|frau)$/.test(w.art) && w.tut === 'steht') o.becher = k(4) < 0.4;
@@ -533,6 +596,8 @@ export function besetze(w, grad = 17, o = null, schrank = null) {
   w.winkt = r(6) < (erwachsen ? 0.12 : 0.55) && !look.gitarre && w.tut !== 'schild' && !w.hand;
   w.winkArm = look.tasche === 'becher' || look.telefon || look.schirm ? 1 : look.hund || look.stock || look.ballon || look.tasche || r(7) < 0.35 ? -1 : 1;
   w.laune = !look.gitarre && !look.tasche && !look.stock && !look.hund && !look.ballon && !look.schirm && !look.telefon && !look.schuerze;
+  // (ab: So stark regnet es, wenn er den Schirm aufspannt)
+  w.dach = { x: -0.08, y: (1.97 + 0.04 * r(8)) / look.gross, z: 0.26, ab: 0.03 + 0.22 * r(9) };
   w.weite = 1;
   if (w.bahn) planeBahn(w, K);
   else if (w.weg) plane(w, K);
@@ -684,9 +749,11 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
     w.oyaw = w.yaw;
     if (i % 12 === 11) yield;
   }
+  for (const w of schirme(ws)) besetze(w, grad, null, schrank);
+  yield;
   haendchen(ws);
   let k = 0;
-  for (const f of schrank.values()) {
+  for (const f of new Set(ws.map((w) => w.fig))) {
     for (const lod of [0, 1, 3]) f.netze[lod] = figurNetz(f.look, lod);
     if (++k % 3 === 0) yield;
   }

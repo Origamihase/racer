@@ -27,12 +27,12 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET } = await import('../src/world/kit/layout.js');
 const { figurNetz, gelenkig, GELENK, GELENKE } = await import('../src/world/kit/figur.js');
-const { NETZE, LEBEN, TUT, darsteller, baueLeben, besetze, stellung, stelleAuf, lebt } = await import('../src/world/kit/leben.js');
-const { lebenPlanen, bahn } = await import('../src/world/kit/stadtleben.js');
+const { NETZE, LEBEN, TUT, besetze, stellung, stelleAuf, lebt } = await import('../src/world/kit/leben.js');
+const { bahn } = await import('../src/world/kit/stadtleben.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
-const { amStueck } = await import('../src/util.js');
+const { leuteIn } = await import('./lib/figuren.mjs');
 
 let fails = 0;
 let checks = 0;
@@ -64,17 +64,6 @@ function ort(w, g, p = [0, 0, 0]) {
   const m = g * 12;
   const v = [0, 1, 2].map((i) => w.gross * (B[m + i * 3] * p[0] + B[m + i * 3 + 1] * p[1] + B[m + i * 3 + 2] * p[2] + B[m + 9 + i]));
   return [o.x + v[0], v[1], -o.u + v[2]];
-}
-/** Alle Leute eines Orts wie im Spiel (city.js aufbau), fertig angezogen und mit Kindern an der Hand. */
-function leuteIn(name, { grad = 12, winter = '', carU = -Infinity, uhr = 840 } = {}) {
-  const p = places.find((q) => q.name === name);
-  const len = townLen(p.pop);
-  const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) }, winter);
-  const menschen = plan.items.filter((it) => it.name === 'dog' || lebt(city.info(it.name)));
-  const dazu = amStueck(lebenPlanen(plan, city.info, { uhr }));
-  const { leute } = darsteller(menschen, dazu.leute, city.info, { ort: p.key ?? p.name, grad });
-  const gruppe = baueLeben(city.core, leute, { grad, carU });
-  return { name, plan, len, gruppe, ws: gruppe.userData.leute };
 }
 
 // --- 1. Schritte -----------------------------------------------------------------------------------------------------
@@ -181,7 +170,7 @@ if (teil(1)) {
 }
 
 // --- 2. Unterwegs ----------------------------------------------------------------------------------------------------
-const ORTE = [leuteIn('Fulda'), leuteIn('Hanau', { winter: 'winter', grad: 2 }), leuteIn('Erlensee'), leuteIn('Birx')];
+const ORTE = [leuteIn(city, 'Fulda'), leuteIn(city, 'Hanau', { winter: 'winter', grad: 2 }), leuteIn(city, 'Erlensee'), leuteIn(city, 'Birx')];
 if (teil(2)) {
   const eng = [9, ''];
   const pfoten = [];
@@ -287,9 +276,10 @@ if (teil(3)) {
     const t0 = (i % 17) * 3.1;
     stell(w, t0 + 4);
     const u4 = o.u;
-    // (der Wagen fährt nach vier Sekunden an ihm vorbei)
+    // (der Wagen fährt nach vier Sekunden an ihm vorbei; jeder zweite mit Schirm hat ihn dabei offen)
+    const nass = w.look.schirm && i % 2 ? 1 : 0;
     const bei = (t) => {
-      stell(w, t, u4 + 14 * (t - t0 - 4));
+      stell(w, t, u4 + 14 * (t - t0 - 4), nass);
       return T.map(([g, p]) => ort(w, g, p));
     };
     let a = bei(t0);
@@ -561,13 +551,14 @@ function fahre(ort_, sicht, { tempo = 14, dt = 1 / 30, schnitt = 0 } = {}) {
     const lenk = 0.12 * Math.sin(u / 40);
     [a.rx, a.ru] = [Math.sin(lenk), Math.cos(lenk)];
     richte(k, a.x, a.u, a.rx, a.ru);
-    const davor = ws.map((w) => w.takt);
+    const davor = ws.map((w) => [w.takt, w.zeigt, w.kachel]);
     gruppe.userData.update(t, u, a);
     // was der Prozessor in diesem Bild neu rechnet und was zur Karte geht
     let ecken = 0;
     let figuren = 0;
     for (const [i, w] of ws.entries()) {
-      if (w.zeigt < 0 || w.takt === davor[i]) continue;
+      // (wer in ein anderes Netz umzieht, wird dort neu gezeichnet, auch wenn sein Takt derselbe geblieben ist)
+      if (w.zeigt < 0 || (w.takt === davor[i][0] && w.zeigt === davor[i][1] && w.kachel === davor[i][2])) continue;
       w.wagen = u;
       figuren++;
       ecken += w.fig.netze[NETZE[w.zeigt].lod].n;
