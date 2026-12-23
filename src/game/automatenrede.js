@@ -69,6 +69,12 @@ export const KG_REDE = {
   nein: '{bilanz}: Nein gewinnt.',
 };
 
+/**
+ * So nennt eine Stimme ein Satzzeichen, das auf der Taste steht (Belegung des Systems, etwa Dvorak): „Drück Punkt“ –
+ * „Drück .“ spräche sie als Pause.
+ */
+const GESPROCHEN = { '.': 'Punkt', ',': 'Komma', ';': 'Semikolon', "'": 'Apostroph', '-': 'Bindestrich' };
+
 /** An welchem echten Automaten Mini Adam steht (den aus Alsfeld erklärt das Studio, sobald aus ihm nichts kommt: saeule). */
 const ECHT_SATZ = {
   gifhorn: 'Ein Automat bei La Famila, wie im Februar 2022.',
@@ -380,6 +386,8 @@ export class AutomatenRede {
   /** Ein Satz mit der Taste des Geräts ({k}); touch: seine Fassung für den Knopf auf dem Handy. */
   taste(text, touch) {
     const g = this.g;
-    return g.touchUI && touch ? touch : fillTemplate(text, { k: hinweisTaste('kaugummi', g.device, true) });
+    if (g.touchUI && touch) return touch;
+    const k = hinweisTaste('kaugummi', g.device, true);
+    return fillTemplate(text, { k: GESPROCHEN[k] ?? k });
   }
 }

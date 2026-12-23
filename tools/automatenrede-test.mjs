@@ -24,7 +24,7 @@ import { autoTarget } from '../src/world/xxl/plan.js';
 import { automatOf, automatenOrte, KAMMER } from '../src/world/xxl/kaugummi.js';
 import { KG, KG_WETTEN, AUTOMATEN_TV } from '../src/game/kaugummi.js';
 import { REDE, KG_REDE, ERKLAERT, bilanz } from '../src/game/automatenrede.js';
-import { setKeyLayout } from '../src/ui/controls.js';
+import { setKeyLayout, hinweisTaste } from '../src/ui/controls.js';
 import { fillTemplate } from '../src/data.js';
 import { fmtEuro, fmtCent } from '../src/util.js';
 
@@ -38,6 +38,12 @@ const ok = (cond, msg) => {
 };
 const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const f1 = (x) => (x === null || x === undefined ? '–' : x.toFixed(1));
+/** Wie die Stimme die Taste des Automaten nennt (die Belegung steht in input.js, ein Punkt heißt „Punkt“). */
+const taste = (device = null) => {
+  const k = hinweisTaste('kaugummi', device, true);
+  return k === '.' ? 'Punkt' : k;
+};
+const mitTaste = (text) => fillTemplate(text, { k: taste() });
 
 /** Der Automat im Ort name: { sec, a } (eine Reise, Saat 5, bis dorthin). */
 function automatIn(name) {
@@ -256,7 +262,7 @@ stream({ seed: 6 }, ({ runde }) => {
       // die Hupe beim ersten Mal, die Erklärungen je einmal
       ok(mal(KG_REDE.hupe).length === 1 && mal(KG_REDE.hupe)[0].i === 0, `Saat ${seed}: „${KG_REDE.hupe}“ ${mal(KG_REDE.hupe).length}-mal`);
       for (const e of ERKLAERT) {
-        const text = fillTemplate(e.text(runden[0].R), { k: 'K' });
+        const text = mitTaste(e.text(runden[0].R));
         const n = mal(text).length;
         ok(n <= 1, `Saat ${seed}: „${text}“ ${n}-mal in einem Stream`);
         alle += n;
@@ -269,8 +275,8 @@ stream({ seed: 6 }, ({ runde }) => {
       const M = runden[1];
       const wann = (text) => M.saetze.find((s) => s.text === text)?.von;
       const t0 = M.muenzen[0];
-      ok(wann('Jeder Druck auf K ist eine Ziehung.') < M.phase.ziehen, `Saat ${seed}: Wie das Geschicklichkeitsspiel geht, sagt niemand vorher`);
-      ok(Math.abs(wann('Drück K, so schnell du kannst!') - t0 - REDE.hilfe) < 0.5, `Saat ${seed}: „Drück K …“ bei ${f1(wann('Drück K, so schnell du kannst!') - t0)} s`);
+      ok(wann(mitTaste(KG_REDE.mash)) < M.phase.ziehen, `Saat ${seed}: Wie das Geschicklichkeitsspiel geht, sagt niemand vorher`);
+      ok(Math.abs(wann(mitTaste(KG_REDE.hilfe)) - t0 - REDE.hilfe) < 0.5, `Saat ${seed}: „${mitTaste(KG_REDE.hilfe)}“ bei ${f1(wann(mitTaste(KG_REDE.hilfe)) - t0)} s`);
       const { secs } = M.R.w;
       ok(Math.abs(wann(KG_REDE.letzte) - t0 - (secs - REDE.letzte)) < 0.6, `Saat ${seed}: „${KG_REDE.letzte}“ ${f1(secs - (wann(KG_REDE.letzte) - t0))} s vor dem Ende`);
       // ein neuer Stream erklärt wieder von vorn
@@ -395,19 +401,27 @@ stream({ seed: 6 }, ({ runde }) => {
 {
   const satz = (E, muster) => E.saetze.filter((s) => s.szene && muster.test(s.text)).map((s) => s.text);
   // (\b hört vor einem Umlaut auf: Das K in „Kürbis hh wettet 5 €“ ist keine Taste)
-  const TASTEN = ['K', 'T', 'RB', 'Knopf'].map((k) => new RegExp(`(?<![\\p{L}\\d])${k}(?![\\p{L}\\d])`, 'u'));
-  const TASTE = new RegExp(TASTEN.map((m) => m.source).join('|'), 'u');
-  for (const [i, [wo, opt, layout]] of [
+  const muster = (woerter) => new RegExp(`(?<![\\p{L}\\d])(?:${woerter.join('|')})(?![\\p{L}\\d])`, 'u');
+  const belegung = (zeichen) => new Map([...zeichen].map((z, i) => ['Key' + String.fromCharCode(65 + i), z]));
+  const geraete = [
     ['Tastatur', {}, null],
-    ['Dvorak', {}, { KeyK: 't', KeyB: 'x', KeyL: 'n' }],
+    // (die Zeichen von Dvorak auf den Tasten A bis Z)
+    ['Dvorak', {}, belegung("axje.uidchtnmbrl'poygk,qf;")],
+    ['jede Taste ein Punkt', {}, belegung('.'.repeat(26))],
     ['Gamepad', { device: 'gamepad' }, null],
     ['Handy', { touch: true }, null],
-  ].entries()) {
-    setKeyLayout(layout && new Map(Object.entries(layout)));
+  ].map(([wo, opt, layout]) => {
+    setKeyLayout(layout);
+    return { wo, opt, layout, wort: opt.touch ? 'Knopf' : taste(opt.device) };
+  });
+  const woerter = [...new Set(geraete.map((d) => d.wort))];
+  ok(woerter.length >= 4, `Tasten: nur ${woerter.join(', ')}`);
+  for (const { wo, opt, layout, wort } of geraete) {
+    setKeyLayout(layout);
     ohneScam(() => stream({ seed: 3, ...opt }, ({ runde }) => {
-      const T = [5, 4].flatMap((nr) => satz(runde(nr), TASTE));
+      const T = [5, 4].flatMap((nr) => satz(runde(nr), muster(woerter)));
       ok(T.length === 3, `${wo}: ${T.length} Sätze sagen, was zu drücken ist (${T.join(' | ')})`);
-      ok(T.every((t) => TASTEN.every((m, j) => m.test(t) === (j === i))), `${wo}: falsche Taste: ${T.join(' | ')}`);
+      ok(T.every((t) => woerter.every((w) => muster([w]).test(t) === (w === wort))), `${wo}: falsche Taste, erwartet ${wort}: ${T.join(' | ')}`);
     }));
   }
   setKeyLayout(null);
