@@ -275,7 +275,7 @@ const touchKnoepfe = () => page.evaluate(() => [...document.querySelectorAll('.t
  */
 const vorDenAugen = () => page.evaluate(() => {
   const { on, adam } = __MA.kaugummi;
-  if (!on || __MA.game.automat?.phase !== 'angebot' || !document.querySelector('.toast')?.textContent.includes('Annehmen')) return null;
+  if (!on || __MA.game.automat?.phase !== 'angebot' || !document.querySelector('.toast')?.textContent.includes('Hupen (')) return null;
   const augen = adam.root.getObjectByName('eyes');
   augen.geometry.computeBoundingBox();
   const { min, max } = augen.geometry.boundingBox;
@@ -317,19 +317,32 @@ async function szenenAmHandy() {
     g.player.maxHits = 1e6;
     // (Kleingeld für die Ziehungen: im Minus bleibt der Automat zu)
     g.money = Math.max(g.money, 50);
-    // (immer die Wette mit der längsten Frage)
+    // (welche Wette drankommt, sagt die Probe: kg.probe ist ihre Nummer)
     const kg = g.kaugummi;
     const { wettenFor } = kg;
+    kg.probe = 5;
     kg.wettenFor = (a) => {
       kg.lastNr = 0;
-      return [wettenFor.call(kg, a).reduce((x, y) => (y.frage.length > x.frage.length ? y : x))];
+      return wettenFor.call(kg, a).filter((w) => w.nr === kg.probe);
     };
+    Object.defineProperty(g.navi, 'stopping', { value: false, configurable: true });
+    // bis zum Automaten in Borken: Er hat sieben Kammern, nur dort geht jede der sechs Wetten
+    const ort = __MA.orte.findIndex((p) => p.name === 'Borken (Hessen)');
+    const { visited } = __MA.trip;
+    if (visited.includes(ort)) visited.splice(visited.indexOf(ort), 1);
     __MA.xxl.target('Borken (Hessen)');
-    const r = __MA.xxl.warpTo('kaugummi', 90, 40000);
-    if (r) __MA.xxl.standAt(r.at - 1.2);
-    return !!r;
+    for (let k = 0; k < 40; k++) {
+      const r = __MA.xxl.warpTo('kaugummi', 90, 400000);
+      if (!r) return false;
+      if (__MA.trip.cur.sections.some((c) => c.kind === 'stadt' && c.place === ort && c.s0 <= r.at && c.s1 >= r.at)) {
+        __MA.xxl.standAt(r.at - 1.2);
+        return true;
+      }
+      __MA.xxl.warp(400);
+    }
+    return false;
   });
-  pruefe(automat, 'Handy: kein Kaugummiautomat auf dem Weg nach Borken (Hessen)');
+  pruefe(automat, 'Handy: kein Weg zum Kaugummiautomaten in Borken (Hessen)');
   await fahre();
   pruefe(/t-aktion/.test(await touchKnoepfe()), `Handy: neben dem Automaten fehlt sein Knopf (${await touchKnoepfe()})`);
   // Beide Male wirklich dieselbe Stelle antippen. Auch ein unsichtbarer oder verdeckter Knopf fällt so auf.
@@ -361,28 +374,37 @@ async function szenenAmHandy() {
       da.add(await touchKnoepfe());
       augen.add(await vorDenAugen());
     }
-    return { dauer: phasen / 2, da: [...da].join(' | '), wette: augen.size > 1, davor: [...augen].filter(Boolean).join(' | ') };
+    return { dauer: phasen / 2, da: [...da].join(' | '), wette: [...augen].some((x) => x !== null), davor: [...augen].filter(Boolean).join(' | ') };
   };
   const kaugummi = await inDerSzene('kaugummi');
   pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-aktion t-horn t-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur Pause, Hupe und sein Knopf`);
   pruefe(kaugummi.wette && !kaugummi.davor, `Handy: Die Wette am Automaten ${kaugummi.wette ? `verdeckt Mini Adams Augen (${kaugummi.davor})` : 'steht nie am Rand'}`);
-  // (auf den übrigen kleinen Handys, quer im Browser mit seiner Leiste: je eine Wette, bis gezogen wird – mit einem langen
-  // Namen und einem kurzen: Wird der Streifen zu hoch, schrumpft seine Schrift, und dann war der lange der harmlose)
-  for (const [width, height, name] of [[360, 560, 'EichhörnchenMitSchal'], [667, 325, 'EichhörnchenMitSchal'], [667, 325, 'kurz_afk17'], [844, 340, 'EichhörnchenMitSchal']]) {
+  // jede der sechs Wetten auf jedem kleinen Handy, auch quer im Browser mit seiner Leiste, bis gezogen wird. (Am 23.12.2026
+  // nahm die Probe je Format nur eine, und welche, hing am ersten Automaten auf dem Weg: Zwei der sechs lagen in 667 × 325
+  // mit der breiten Schrift der CI noch auf den Augen, und das fiel erst auf main auf)
+  const schlecht = [];
+  for (const [width, height] of [[375, 553], [360, 560], [667, 325], [844, 340]]) {
     await page.setViewportSize({ width, height });
-    await page.evaluate((name) => {
-      const kg = __MA.game.kaugummi;
-      kg.done = new kg.done.constructor();
-      kg.press();
-      __MA.game.automat.name = name;
-    }, name);
-    const { wette, davor } = await inDerSzene('kaugummi', () => __MA.game.automat?.phase === 'ziehen');
-    pruefe(wette && !davor, `Handy ${width} × ${height}: Die Wette am Automaten ${wette ? `verdeckt Mini Adams Augen (${davor})` : 'steht nie am Rand'}`);
-    await page.evaluate(() => {
-      __MA.game.kaugummi.cutShort();
-      __MA.step(0.5, 1 / 30, false);
-    });
+    for (let nr = 1; nr <= 6; nr++) {
+      const los = await page.evaluate((nr) => {
+        const { game: g, ui } = __MA;
+        const kg = g.kaugummi;
+        g.money = Math.max(g.money, 50);
+        kg.done = new kg.done.constructor();
+        kg.probe = nr;
+        // (was am Rand noch wartet, kommt weg: Sonst stünde die Wette vielleicht nie da)
+        while (ui.notice) ui.dropNotice(ui.notice);
+        return kg.press();
+      }, nr);
+      const { wette, davor } = await inDerSzene('kaugummi', () => __MA.game.automat?.phase === 'ziehen');
+      if (!los || !wette || davor) schlecht.push(`${width} × ${height}, Wette ${nr}: ${!los ? 'die Runde beginnt nicht' : davor || 'sie steht nie am Rand'}`);
+      await page.evaluate(() => {
+        __MA.game.kaugummi.cutShort();
+        __MA.step(0.5, 1 / 30, false);
+      });
+    }
   }
+  pruefe(!schlecht.length, `Handy: Die Wette am Automaten verdeckt Mini Adams Augen (${schlecht.join(' · ')})`);
   await page.setViewportSize({ width: 375, height: 553 });
 
   schritt = 'Handy hochkant: Weihnachtsmarkt';

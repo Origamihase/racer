@@ -21,6 +21,7 @@ import { REDE } from '../src/game/automatenrede.js';
 import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
 import { FINES } from '../src/data.js';
+import { fmtEuro } from '../src/util.js';
 import { CHEER } from '../src/game/economy.js';
 import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
 import { keyName, padName, setKeyLayout } from '../src/ui/controls.js';
@@ -256,6 +257,18 @@ function runde(nr, opts = {}) {
   ok(H.log.chat.some((c) => KG_TEXT.scamDefekt.includes(c.text)), 'der Chat kennt die kaputte Säule aus Alsfeld');
   ok(H.log.chat.some((c) => KG_TEXT.echt.alsfeld.includes(c.text)), 'der Chat erkennt den echten Automaten');
   ok(H.log.cheer.includes('scambetrug') && H.log.cheer.includes('wetteGewonnen'), 'Scambetrug und Gewinn bewegen den Chat');
+}
+{
+  // auf dem Handy steht die Wette kurz da: Betrag, die Frage wie vorgelesen, die Hupe, ohne den Namen. Der ganze Satz lag
+  // in 667 × 325 auf Mini Adams Augen (23.12.2026; am Bild misst es die Klick-Probe, vorDenAugen)
+  for (const w of KG_WETTEN) {
+    const H = runde(w.nr);
+    H.g.touchUI = true;
+    H.kg.press();
+    H.step(KG.aus + 0.2);
+    const text = H.log.toast.find((x) => x.key === 'kaugummiWette')?.text || '';
+    ok(text.includes(` ${fmtEuro(H.kg.run.stake)}: ${w.sag} `) && text.includes('Hupen (Leertaste)') && !text.includes(H.kg.run.name), `Wette ${w.nr} auf dem Handy: „${text}“`);
+  }
 }
 {
   // verloren: kein eigenes Geld außer den Ziehungen
