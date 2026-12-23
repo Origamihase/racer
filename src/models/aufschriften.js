@@ -1,4 +1,5 @@
-// Aufschriften der Fahrzeuge (Texte mit Quelle: src/data-aufschriften.js) als Bilder und ihre Flächen am Wagen.
+// Aufschriften der Fahrzeuge (Texte mit Quelle: src/data-aufschriften.js) als Bilder. Ihre Flächen am Wagen baut
+// models/schriftflaechen.js.
 //
 // - Planen und Heckportale der Sattelzüge: zeichnePlane, zeichneHeck. models/vehicles.js hält davon zwölf Plätze und
 //   beschreibt einen neu, wenn ein Lkw in den Verkehr kommt (so viele Leinwände wie vor dem 22.12.2026, aber beliebig
@@ -6,14 +7,11 @@
 // - Alles Kleinere steht einmal auf einem gemeinsamen Blatt (folien): Tafeln der Transporter, Bänder der Wohnmobile,
 //   Aufkleber und Kennzeichen. Jede Aufschrift hat ihr Material mit einem Blick auf ihr Feld (schrift.js schriftBlick):
 //   eine Textur auf der Grafikkarte statt einer je Kennzeichen.
-// - Die Flächen dafür (tafelNetz, aufkleberNetz) liegen wenige Millimeter vor der Karosserie und folgen ihrem Bauplan
-//   (models/autobau.js).
-import * as THREE from 'three';
 import { W } from '../curve.js';
 import { schriftBlick, schriftTextur } from '../schrift.js';
 import { SCHRIFTEN, setze } from '../schriftsatz.js';
 import { leinwandTextur, zeichneKennzeichen } from '../textures.js';
-import { hashString, lerp } from '../util.js';
+import { hashString } from '../util.js';
 import { AUFKLEBER, KENNZEICHEN, TRANSPORTER, WOHNMOBILE } from '../data-aufschriften.js';
 import { PAL } from '../world/kit/palette.js';
 import { nameszug, parkplatzZeile } from './lafamila.js';
@@ -462,125 +460,3 @@ export function folien() {
 
 /** Material einer Folie: art 't' Transporter, 'w' Wohnmobil, 'a' Aufkleber, 'k' Kennzeichen; undefined: gibt es nicht. */
 export const folie = (art, text) => folien().stoff.get(art + ':' + text);
-
-// ---------------------------------------------------------------------------
-// Flächen am Wagen
-
-/** Netz aus Gittern: je { p: Reihen von Punkten [x, y, z], uv: Reihen von [u, v] }, von außen gesehen links unten zuerst. */
-function gitterNetz(gitter) {
-  const pos = [];
-  const uv = [];
-  const idx = [];
-  for (const g of gitter) {
-    const n = g.p[0].length;
-    const basis = pos.length / 3;
-    g.p.forEach((reihe, r) => reihe.forEach((q, i) => {
-      pos.push(...q);
-      uv.push(...g.uv[r][i]);
-    }));
-    for (let r = 0; r + 1 < g.p.length; r++) {
-      for (let i = 0; i + 1 < n; i++) {
-        const a = basis + r * n + i;
-        idx.push(a, a + 1, a + n + 1, a, a + n + 1, a + n);
-      }
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  geo.computeBoundingSphere();
-  return geo;
-}
-
-/** Teilfeld [x, y, w, h] eines Felds F als Funktion (s, t) → [u, v] (s, t: 0 … 1 nach rechts und nach oben). */
-const teilUv = (F, [x, y, w, h]) => (s, t) => [(x + s * w) / F.w, 1 - (y + (1 - t) * h) / F.h];
-
-// Lage der Tafeln am Aufbau (m, u ab dem Bug): Seite u0 … u1, y0 … y1; Heck: halbe Breite, y0 … y1 (unter den
-// Heckscheiben, über dem Kennzeichen, zwischen den Leuchten)
-export const TAFELN = {
-  transporter: { seite: [2.25, 5.25, 1.32, 2.32], heck: [0.58, 0.73, 1.213] },
-  wohnmobil: { seite: [2.35, 6.45, 1.76, 2.21], heck: [0.6, 0.78, 1.28] },
-};
-const VOR = 0.006; // so weit vor der Wand (m)
-
-/**
- * Tafel eines Kastenwagens: beide Seitenwände und das Heck als ein Netz. b: sein Bauplan (models/autobau.js), typ:
- * 'transporter' oder 'wohnmobil'.
- */
-export function tafelNetz(b, typ) {
-  const F = FELDER[typ];
-  const { seite: [u0, u1, y0, y1], heck: [hw, h0, h1] } = TAFELN[typ];
-  // Seitenwand: eben zwischen den Punkten 1 und 3 eines Querschnitts, zwischen zwei Querschnitten geradlinig
-  const wand = (ring, y) => {
-    const [, p1, , p3] = ring.pts;
-    return lerp(p1[0], p3[0], (y - p1[1]) / (p3[1] - p1[1]));
-  };
-  const xBei = (u, y) => {
-    let i = 0;
-    while (i < b.kab.length - 2 && b.kab[i + 1].u < u) i++;
-    const [a, c] = [b.kab[i], b.kab[i + 1]];
-    return lerp(wand(a, y), wand(c, y), (u - a.u) / (c.u - a.u));
-  };
-  const us = [u0, ...b.kab.map((r) => r.u).filter((u) => u > u0 + 0.01 && u < u1 - 0.01), u1];
-  const uvS = teilUv(F, F.seite);
-  const gitter = [];
-  for (const s of [-1, 1]) {
-    // von außen lesbar: links am Wagen läuft die Schrift vom Bug zum Heck, rechts vom Heck zum Bug
-    const reihe = s < 0 ? us : [...us].reverse();
-    const t = (u) => (s < 0 ? (u - u0) / (u1 - u0) : (u1 - u) / (u1 - u0));
-    gitter.push({
-      p: [y0, y1].map((y) => reihe.map((u) => [s * (xBei(u, y) + VOR), y, u - b.L / 2])),
-      uv: [0, 1].map((v) => reihe.map((u) => uvS(t(u), v))),
-    });
-  }
-  const uvH = teilUv(F, F.heck);
-  gitter.push({ p: [h0, h1].map((y) => [-hw, hw].map((x) => [x, y, b.L / 2 + 0.008])), uv: [0, 1].map((v) => [0, 1].map((x) => uvH(x, v))) });
-  return gitterNetz(gitter);
-}
-
-/** Aufkleber auf der Heckscheibe: Breite, Höhe entlang der Scheibe und Abstand vom Glas (m). */
-export const KLEBER_MASS = { b: 0.84, h: 0.236, vor: 0.008 };
-/**
- * Aufkleber auf der Heckscheibe eines Pkw: Er folgt dem Knick der Scheibe und ihrer Wölbung (in der Wagenmitte 18 mm
- * höher als am Rand). b: Bauplan des Typs.
- */
-export function aufkleberNetz(b) {
-  const { b: breit, h: hoch, vor } = KLEBER_MASS;
-  // Heckscheibe: die Querschnitte vom Ende des Dachs (re) bis zum Deckel (ce), als Linie in der Wagenmitte
-  const ringe = b.kab.filter((r) => r.u >= b.re - 0.001);
-  const linie = [{ s: 0, ...punkt(ringe[0]) }];
-  for (const r of ringe.slice(1)) {
-    const a = linie[linie.length - 1];
-    const q = punkt(r);
-    linie.push({ s: a.s + Math.hypot(q.z - a.z, q.y - a.y), ...q });
-  }
-  function punkt(r) {
-    const rand = r.pts[4];
-    return { z: r.u - b.L / 2, y: r.yt, halb: rand[0], woelbung: r.pts[5][1] - rand[1] };
-  }
-  const lang = linie[linie.length - 1].s;
-  // in der oberen Hälfte der Scheibe (darunter sitzt bei der Polizei nichts, bei den anderen der Deckel nah davor)
-  const mitte = Math.min(lang - hoch / 2 - 0.05, Math.max(hoch / 2 + 0.05, lang * 0.46));
-  const [s0, s1] = [mitte - hoch / 2, mitte + hoch / 2];
-  const bei = (s) => {
-    let i = 0;
-    while (i < linie.length - 2 && linie[i + 1].s < s) i++;
-    const [a, c] = [linie[i], linie[i + 1]];
-    const k = (s - a.s) / (c.s - a.s);
-    const len = c.s - a.s;
-    // Normale der Scheibe an dieser Stelle (nach hinten oben)
-    return { z: lerp(a.z, c.z, k), y: lerp(a.y, c.y, k), halb: lerp(a.halb, c.halb, k), woelbung: lerp(a.woelbung, c.woelbung, k), nz: (a.y - c.y) / len, ny: (c.z - a.z) / len };
-  };
-  // Reihen von unten nach oben, eine am Knick
-  const reihen = [s1, ...linie.map((q) => q.s).filter((s) => s > s0 + 0.01 && s < s1 - 0.01).reverse(), s0];
-  const xs = [-breit / 2, 0, breit / 2];
-  return gitterNetz([{
-    p: reihen.map((s) => xs.map((x) => {
-      const q = bei(s);
-      return [x, q.y + q.woelbung * (1 - Math.abs(x) / q.halb) + q.ny * vor, q.z + q.nz * vor];
-    })),
-    uv: reihen.map((s) => xs.map((x) => [x / breit + 0.5, (s1 - s) / (s1 - s0)])),
-  }]);
-}

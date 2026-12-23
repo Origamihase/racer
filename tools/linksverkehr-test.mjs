@@ -956,10 +956,10 @@ console.log('11. BrunnenTV durchs Fenster auf der Seite des Brunnens:');
     tesla.root.scale.set(links ? -1 : 1, 1, 1);
     const seite = brunnenSeite(f.x, tesla.root.scale.x);
     ok(seite === (links ? -1 : 1), `${wo}: Folge durchs ${seite < 0 ? 'Beifahrer' : 'Fahrer'}fenster`);
-    // Fenster: Das Glas fällt auf der Seite uWinA.w des Wagenmodells weg (x · sign(w) > |w|)
+    // Fenster: Das Glas fällt auf der Seite des Wagenmodells weg, die win.value.y nennt (teslaStoff.js fensterMaterial)
     tesla.setWindow(1, seite);
     const wm = winMesh();
-    const w = wm ? wm.material.userData.win.uWinA.value.w : 0;
+    const w = wm ? wm.material.userData.win.value.y : 0;
     ok(!!wm && Math.sign(w * tesla.root.scale.x) === Math.sign(f.x), `${wo}: Das offene Fenster liegt in der Simulation ${w * tesla.root.scale.x < 0 ? 'links' : 'rechts'}, der Brunnen ${f.x < 0 ? 'links' : 'rechts'}`);
     // Mini Adam: Blick zum Brunnen (wie tvBegin), Megafon gehoben, Kopf zum Fenster (wie tvPlace)
     const fx = f.x * Math.sign(tesla.root.scale.x);

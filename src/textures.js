@@ -404,41 +404,6 @@ export function fabricTexture(seed = 1) {
   return tex(c, { repeat: true, srgb: false });
 }
 
-// Aero-Radkappe des Model 3 (stilisiert)
-export function aeroWheelTexture() {
-  const S = 256;
-  const c = canvas(S, S);
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#1b1c1e';
-  ctx.fillRect(0, 0, S, S);
-  const cx = S / 2;
-  const g = ctx.createRadialGradient(cx, cx, 10, cx, cx, cx);
-  g.addColorStop(0, '#9da2a7');
-  g.addColorStop(0.75, '#7c8186');
-  g.addColorStop(1, '#4b4f53');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(cx, cx, cx * 0.92, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(30,30,30,0.6)';
-  ctx.lineWidth = 6;
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * 30, cx + Math.sin(a) * 30);
-    ctx.quadraticCurveTo(
-      cx + Math.cos(a + 0.5) * 80, cx + Math.sin(a + 0.5) * 80,
-      cx + Math.cos(a + 0.9) * 112, cx + Math.sin(a + 0.9) * 112,
-    );
-    ctx.stroke();
-  }
-  ctx.fillStyle = '#2a2c2e';
-  ctx.beginPath();
-  ctx.arc(cx, cx, 20, 0, Math.PI * 2);
-  ctx.fill();
-  return tex(c);
-}
-
 // Weicher runder Partikel (Gischt, Rauch)
 export function softDotTexture() {
   const S = 64;

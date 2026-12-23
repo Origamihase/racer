@@ -306,7 +306,7 @@ Kurzinhalt: Dritte SkylineTV-Folge über London (Transkript nur in Teilen ab 12:
 - [Gag] 19:26 – „Vielleicht gibt es die nächste Folge in Bangkok.“
 - [Gag] 19:54 – Eichhörnchen kommt angelaufen – „Vielleicht ist hier irgendwo eine Eichhörnchen-Party“; graue vs. rote Eichhörnchen in England.
 - [Ort] 20:38 / 35:47 – Brixton, Markt („Dealerzone, aber die verkaufen schöne Früchte“).
-- [Gag] 36:36 – „Ich habe Bock auf eine Banane“: Bananen 89 Pence, Orange 1,20 – Händlerin nennt ihn „Schätzchen“; Adam verkauft eine Orange weiter; verschenkt übrige Banane „ein Geschenk aus Deutschland“ – „Banana!!!“ (38:09).
+- [Gag] 36:36 – „Ich habe Bock auf eine Banane“: Bananen 89 Pence, Orange 1,20 – Händlerin nennt ihn „Schätzchen“; Adam will seine Orange für 50 Pence weiterverkaufen und erfährt am nächsten Stand, dass sie dort nur 10 Pence kostet („Waaaaaaaaas?“, 37:16); verschenkt übrige Banane „ein Geschenk aus Deutschland“ – „Banana!!!“ (38:09).
 - [Gag] 38:18 – Mülleimer-Suche (vgl. MülleimerTV): „Ist das ein öffentlicher Mülleimer in London?“ – „Du kannst es einfach auf den Boden werfen.“
 - [Ort] 39:35 – The Shard im Hintergrund; Matthews Auto: Lenkrad „auf der falschen Seite“, „es fühlt sich so falsch an“.
 - [Fakt] 40:00 – Matthew fuhr in Deutschland erstmals auf der Autobahn auf der „schnellen Spur“ und wunderte sich über Lichthupen; UK-Tempolimit 70 mph ≈ 110 km/h – Adam: „Arme Leute.“

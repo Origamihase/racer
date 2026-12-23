@@ -4,7 +4,7 @@
 // eine Belegung, ändert sich die Übersicht mit; tools/menues-test.mjs prüft, dass jede belegte Taste und jeder Knopf
 // hier steht und nichts, was nirgends belegt ist. Ohne DOM.
 import { ACTIONS, PAD_BUTTONS, PAD_DRIVE } from '../input.js';
-import { TOUCH_BUTTONS, TOUCH_LABELS } from './touch.js';
+import { AKTIONEN, TOUCH_BUTTONS, TOUCH_LABELS } from './touch.js';
 import { FULLSCREEN_KEY } from './fullscreen.js';
 
 const KEY_NAMES = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Leertaste', Escape: 'Esc', Enter: 'Enter' };
@@ -56,14 +56,8 @@ export const keysOf = (action) => Object.keys(ACTIONS).filter((c) => ACTIONS[c] 
 export const padOf = (action) => Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === action).map((i) => padName(+i));
 /** Beschriftung des Touch-Knopfs einer Aktion (mit Symbol) oder null. */
 export function touchOf(action) {
-  const t = TOUCH_BUTTONS.find((b) => b.action === action);
+  const t = AKTIONEN[action] || TOUCH_BUTTONS.find((b) => b.action === action);
   return t ? (t.icon ? t.icon + ' ' + t.label : t.label) : null;
-}
-
-/** Beschriftung des Touch-Knopfs einer Aktion, solange er gleich hier handelt (TOUCH_BUTTONS now), oder null. */
-export function touchNowOf(action) {
-  const t = TOUCH_BUTTONS.find((b) => b.action === action && b.now);
-  return t ? (t.icon ? t.icon + ' ' + t.now : t.now) : null;
 }
 
 /** Was eine Taste der Tipps zeigt (first-tips.js): für das Gerät die erste Belegung der Aktion. */
@@ -72,18 +66,17 @@ export function deviceKey(action, device) {
   return (device === 'gamepad' ? padOf(action) : keysOf(action))[0] ?? null;
 }
 
-// am Gamepad hat der Kaugummiautomat keinen eigenen Knopf: Dort zieht der Knopf für BrunnenTV (game.js update)
-const PAD_WIE = { kaugummi: 'brunnen' };
-
 /**
  * Wie ein Hinweis am Rand die Taste einer Aktion nennt, passend zum Gerät, mit dem gerade gespielt wird (Game.device):
- * am Gamepad „Knopf RB“, sonst „Taste K“ mit dem Zeichen der Belegung des Systems (keyName); kappe: nur „RB“ bzw. „K“.
+ * am Gamepad „Knopf RB“, sonst „Taste E“ mit dem Zeichen der Belegung des Systems (keyName); kappe: nur „RB“ bzw. „E“.
  * (Code-Audit 11 R40-E1, 20.12.2026: „⛲ BrunnenTV hier: Taste B“, „🔌 Ladesäule: Jetzt laden mit Taste L“ und
  * „🍬 Kaugummiautomat: Taste K“ standen fest da, auch am Gamepad – dessen Knopf B schaltet die Kamera um)
  */
 export function hinweisTaste(action, device, kappe = false) {
+  // Auch das Sprachstudio nennt bei einer Ortsaktion immer die gemeinsame Taste.
+  if (Object.hasOwn(AKTIONEN, action)) action = 'aktion';
   const pad = device === 'gamepad';
-  const k = pad ? (padOf(action)[0] ?? padOf(PAD_WIE[action])[0]) : keysOf(action)[0];
+  const k = pad ? padOf(action)[0] : keysOf(action)[0];
   return kappe ? k : (pad ? 'Knopf ' : 'Taste ') + k;
 }
 
@@ -95,6 +88,11 @@ export function hinweisTaste(action, device, kappe = false) {
 export function controlRows() {
   const pair = (a, b) => keysOf(a).map((k, i) => k + ' ' + keysOf(b)[i]);
   const one = (action, text, note) => ({ id: action, text, keys: keysOf(action), pad: padOf(action), touch: touchOf(action) ? [touchOf(action)] : [], note });
+  const vorOrt = (action, text, note) => ({
+    ...one(action, text, note),
+    keys: [...keysOf('aktion'), ...keysOf(action)],
+    pad: [...padOf('aktion'), ...padOf(action)],
+  });
   const stick = PAD_DRIVE.stick === 0 ? 'Linker Stick' : 'Rechter Stick';
   const brake = { keys: keysOf('brake'), pad: PAD_DRIVE.brake.map(padName), touch: [TOUCH_LABELS.brake] };
   return [
@@ -108,10 +106,10 @@ export function controlRows() {
     { id: 'reverse', text: 'Rückwärtsgang', ...brake, note: 'Im Stand die Bremse halten: R ist drin, die Bremse fährt rückwärts. Strom bremst und legt wieder D ein.' },
     one('horn', 'Hupen', 'Brunnen und Elsa grüßen.'),
     one('megafon', 'Megafon', 'Eine Durchsage – wer vor dir fährt, macht Platz.'),
-    one('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen anhalten, den das Navi zeigt – dann geht es los.'),
-    // am Gamepad zieht der Knopf für BrunnenTV, wo kein Brunnen ist (game.js update)
-    { ...one('kaugummi', 'Kaugummiautomat', `Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann ${keysOf('kaugummi')[0]}. In der Runde schneller ziehen; Hupen nimmt die Wette an.`), pad: padOf(PAD_WIE.kaugummi) },
-    { ...one('ladestopp', 'Laden', 'Neben einer Ladesäule oder Bucht: gleich hier laden. Sonst den nächsten Ladestopp einplanen – das Navi führt hin, danach weiter zum Ziel.'), touch: [touchOf('ladestopp'), touchNowOf('ladestopp')] },
+    { ...one('aktion', 'Aktion', 'Laden, BrunnenTV, Kaugummi oder Einparken. Am Weihnachtsmarkt neben der Lücke anhalten und drücken. Der Wagen parkt selbst ein und aus.'), touch: [touchOf('einparken')] },
+    vorOrt('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen auf dem Weg anhalten und die Aktionstaste drücken.'),
+    vorOrt('kaugummi', 'Kaugummiautomat', `Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann die Aktionstaste drücken. In der Runde schneller ziehen; Hupen nimmt die Wette an.`),
+    { ...vorOrt('ladestopp', 'Laden', 'Neben einer Ladesäule oder Bucht: gleich hier laden. Bei niedrigem Akku einen Stopp einplanen. Die eigene Ladetaste plant auch bei vollem Akku.'), touch: [touchOf('ladestopp'), touchOf('laden')] },
     one('camera', 'Kamera: Cockpit oder Drohne'),
     one('wiper', 'Scheibenwischer von Hand'),
     one('pause', 'Pause'),

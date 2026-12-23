@@ -2,9 +2,12 @@
 // Geometrien baut dort Part (pool, poolRect, jet, drops, splash), hier bewegt sie der Shader. aKind je Eckpunkt:
 //   0  Fläche: uv = Meter ab der Mitte der Ringe, aFlow aus flaechenFlow(). Senkrecht gestellt ist sie eine Wasserwand,
 //      uv.y wächst dann nach unten
-//   1  Strahl: uv.y = Meter entlang, aFlow = Tempo, Pulsieren, Phase
+//   1  Strahl: uv.x = 0 … 1 rundum, uv.y = Meter entlang, aFlow = Tempo, Pulsieren, Phase, Anteil des Wegs (0 an der Düse,
+//      am Ende −1; an einem, der senkrecht steigt und oben zerfällt, +1). Pulsiert er nicht, ist er kein Schlauch, sondern
+//      ein flaches Band (Überlauf am Mikrofonbrunnen)
 //   2  Tropfen auf der Wurfparabel: aFlow = Startgeschwindigkeit und Phase, uv.x = Flugdauer
 //   3  Ring, der sich auf der Fläche ausbreitet: aFlow = Wachstum und Phase, uv.x = Dauer, uv.y = −1 … 1 über seine Breite
+//   4  Gischt, wo ein Strahl auftrifft: eine halbe Kugel, die stehen bleibt, aFlow.w = Phase, uv.y = 0 … 1 über ihre Höhe
 // uWater = (Zeit in s, Regen 0 … 1). Steht die Zeit, steht das Wasser – es bleibt aber als Wasser lesbar.
 import { sunUniforms, CLOUD } from '../../curve.js';
 
@@ -27,7 +30,7 @@ vKind = aKind;
 vWuv = uv;
 vFlow = aFlow;
 vLife = 0.0;
-if (aKind > 1.5) {
+if (aKind > 1.5 && aKind < 3.5) {
   float ckT = max(uv.x, 0.05);
   float ckTau = fract(uWater.x / ckT + aFlow.w);
   vLife = ckTau;
@@ -40,7 +43,7 @@ if (aKind > 1.5) {
   } else {
     transformed += aFlow.xyz * ckTau;
   }
-} else if (aKind > 0.5) {
+} else if (aKind > 0.5 && aKind < 1.5) {
   // Wülste laufen mit dem Wasser den Strahl entlang
   transformed += normal * (sin(uv.y * 7.0 - uWater.x * aFlow.x * 7.0 + aFlow.z) * aFlow.y * (1.0 + uShow.x * 1.4));
 }
@@ -138,6 +141,55 @@ vec3 ckWand( vec2 p, float t, float px, vec3 farbe ) {
   float faden = ( 0.5 + 0.5 * cos( ( fract( b ) - 0.5 ) * 6.2832 ) ) * hell * hell;
   return farbe * vec3( 0.55, 0.85, 0.9 ) + vec3( 0.5, 0.52, 0.5 ) * mix( 0.25, faden, 1.0 - smoothstep( 0.01, 0.045, px ) );
 }
+// Fäden im Strahl: ein Gitter aus Zufallswerten, rundum geschlossen (n Felder), weich dazwischen; 0 … 1
+float ckFaeden( vec2 w, float n ) {
+  vec2 z = floor( w );
+  vec2 f = fract( w );
+  f = f * f * ( 3.0 - 2.0 * f );
+  float a = mod( z.x, n );
+  float b = mod( z.x + 1.0, n );
+  return mix( mix( ckZufall( vec2( a, z.y ) ).x, ckZufall( vec2( b, z.y ) ).x, f.x ), mix( ckZufall( vec2( a, z.y + 1.0 ) ).x, ckZufall( vec2( b, z.y + 1.0 ) ).x, f.x ), f.y );
+}
+// Wohin ein Strahl läuft: dorthin, wo uv.x gleich bleibt (ox, oy, ux, uy = Ableitungen von Ort und uv auf dem Bildschirm)
+vec3 ckLauf( vec3 ox, vec3 oy, vec2 ux, vec2 uy ) {
+  return oy * ux.x - ox * uy.x;
+}
+// Wie weit vorn auf einem Strahl ein Bildpunkt liegt: 1 in seiner Mitte, 0 an seinem Umriss, auch wenn er aufs Auge zuläuft
+// (dann sieht man auch seine Mitte fast von der Seite). n = Normale, v = zum Auge, a = wohin der Strahl läuft
+float ckQuer( vec3 n, vec3 v, vec3 a ) {
+  v -= a * ( dot( v, a ) / max( dot( a, a ), 1e-20 ) );
+  return max( dot( n, v ), 0.0 ) / max( length( v ), 0.05 );
+}
+// Strahl: weiße Fäden laufen mit dem Wasser, gegen Ende reißt er auf, ein senkrechter zerfällt oben in Fetzen. quer aus
+// ckQuer. Ergebnis: x = wie weiß, y = Deckkraft
+vec2 ckStrahl( vec2 w, float t, float px, vec4 f, float quer ) {
+  float y = w.y - t * f.x + f.z * 3.0;
+  float n = 0.6 * ckFaeden( vec2( w.x * 5.0, y * 2.6 ), 5.0 ) + 0.4 * ckFaeden( vec2( w.x * 11.0 + 0.5, y * 5.0 + 7.0 ), 11.0 );
+  n = mix( 0.6, smoothstep( 0.28, 0.72, n ), 1.0 - smoothstep( 0.02, 0.08, px ) );
+  float weg = min( abs( f.w ), 1.0 );
+  float auf = f.w > 0.0 ? 0.95 * smoothstep( 0.35, 1.0, weg ) : 0.5 * smoothstep( 0.6, 1.0, weg ) - 0.2;
+  float voll = smoothstep( auf - 0.35, auf + 0.15, n );
+  if ( f.y > 0.0 ) voll *= smoothstep( 0.1, 0.6, quer - 0.4 * ( 1.0 - n ) );
+  if ( f.w > 0.0 ) voll *= 1.0 - smoothstep( 0.6 + 0.25 * n, 0.8 + 0.2 * n, weg );
+  // (je schneller das Wasser ist, desto mehr Luft reißt es mit, und desto weißer ist es)
+  n = mix( n, 1.0, 0.5 * smoothstep( 2.0, 6.0, f.x ) );
+  return vec2( n, voll * mix( f.w > 0.0 ? 0.68 - 0.3 * weg : 0.75 - 0.2 * weg, 0.95, n ) );
+}
+// Tropfen: ein Achtflach, gezeichnet als Kugel, am Rand dichter als in der Mitte. n = Normale zwischen seinen Ecken (kürzer
+// als 1, so ergibt sie einen Kreis), v = zum Auge
+float ckTropfen( vec3 n, vec3 v ) {
+  float vorn = dot( n, v );
+  float r = length( n - vorn * v );
+  return step( 0.0, vorn ) * mix( 0.6, 0.92, smoothstep( 0.1, 0.42, r ) ) * ( 1.0 - smoothstep( 0.46, 0.62, r ) );
+}
+// Gischt: auch eine Kugel im Achtflach, innen dicht, nach außen löst sie sich in Blasen auf, die aufsteigen. h = Höhe über dem
+// Wasser (sie beginnt weich, sonst sähe man dort die Ecken des Achtflachs), px = Größe eines Bildpunkts, beides in Kugelradien
+float ckGischt( vec3 n, vec3 v, float h, float t, float px ) {
+  float vorn = dot( n, v );
+  vec3 q = n - vorn * v;
+  float s = mix( 0.5, ckFaeden( vec2( q.x * 9.0 + 32.0, q.y * 9.0 - t * 2.5 ), 64.0 ), 1.0 - smoothstep( 0.03, 0.1, px ) );
+  return step( 0.0, vorn ) * 0.9 * smoothstep( 0.0, 0.25, h ) * ( 1.0 - smoothstep( 0.25 * s, 0.32 + 0.25 * s, length( q ) ) );
+}
 // Ring um die Auftreffstelle eines Strahls: weich über seine Breite (quer = −1 … 1), er verläuft sich ganz (leben = 0 … 1).
 // Aus der Ferne ist er schmaler als ein Bildpunkt, dessen Mitte liegt dann neben ihm und quer weit über 1 (Kantenglättung)
 vec4 ckRing( float quer, float leben, vec3 farbe ) {
@@ -180,12 +232,14 @@ vec2 ckDx = dFdx( vWuv );
 vec2 ckDy = dFdy( vWuv );
 vec2 ckWx = dFdx( vCwGerade.xz );
 vec2 ckWy = dFdy( vCwGerade.xz );
+vec3 ckRichtung = ckLauf( dFdx( vViewPosition ), dFdy( vViewPosition ), ckDx, ckDy );
 float ckPixel = max( length( ckDx ), length( ckDy ) );
 bool ckFlach = vKind < 0.5 && abs( inverseTransformDirection( normalize( vNormal ), viewMatrix ).y ) > 0.7;
 vec4 ckOrt = vec4( 0.0 );
 vec3 ckWelle = vec3( 0.0 );
 vec2 ckDreh = vec2( 1.0, 0.0 );
 float ckBlitz = 0.0;
+float ckWeiss = 0.0;
 if ( ckFlach ) {
   // Wie das Becken gedreht in der Welt steht, aus den Ableitungen (ohne Kehrmatrix: Von der Seite gesehen wäre sie unendlich)
   ckDreh = vec2( dot( ckDx, ckWx ) + dot( ckDy, ckWy ), ckDx.x * ckWx.y - ckDx.y * ckWx.x + ckDy.x * ckWy.y - ckDy.y * ckWy.x );
@@ -198,17 +252,27 @@ if ( ckFlach ) {
   ckWelle.xy = ckDrehe( ckWelle.xy, ckDreh );
 } else if ( vKind < 0.5 ) {
   diffuseColor = vec4( ckWand( vWuv, uWater.x, ckPixel, diffuseColor.rgb ), 0.86 );
-} else if (vKind < 1.5) {
-  float ckS = sin(vWuv.y * 9.0 - uWater.x * vFlow.x * 9.0 + sin(vWuv.x * 6.2832) * 1.4 + vFlow.z);
-  diffuseColor.rgb += vec3(0.2) * smoothstep(0.0, 0.9, ckS);
-} else if (vKind > 2.5) {
-  diffuseColor = ckRing( vWuv.y, vLife, diffuseColor.rgb );
+} else {
+  vec3 ckV = normalize( vViewPosition );
+  if ( vKind < 1.5 ) {
+    vec2 ckS = ckStrahl( vWuv, uWater.x, max( abs( ckDx.y ), abs( ckDy.y ) ), vFlow, ckQuer( normalize( vNormal ), ckV, ckRichtung ) );
+    ckWeiss = ckS.x;
+    diffuseColor = vec4( diffuseColor.rgb * mix( vec3( 0.45, 0.74, 0.92 ), vec3( 1.1 ), ckS.x ), ckS.y );
+  } else if ( vKind < 2.5 ) {
+    ckWeiss = 0.8;
+    diffuseColor.a = ckTropfen( vNormal, ckV );
+  } else if ( vKind < 3.5 ) diffuseColor = ckRing( vWuv.y, vLife, diffuseColor.rgb );
+  else {
+    ckWeiss = 1.0;
+    diffuseColor = vec4( diffuseColor.rgb * 1.1, ckGischt( vNormal, ckV, vWuv.y, uWater.x + vFlow.w, ckPixel ) );
+  }
+  // (was durchsichtig ist, darf nicht in die Tiefe schreiben: Dahinter fehlte sonst der nächste Strahl)
+  if ( diffuseColor.a < 0.1 ) discard;
 }
 `;
 const NORMALE = /* glsl */ `#include <normal_fragment_begin>
 if ( ckFlach ) normal = normalize( normal - ( viewMatrix * vec4( ckWelle.x, 0.0, ckWelle.y, 0.0 ) ).xyz );
 `;
-// Strahlen und Tropfen: in der Mitte durchscheinend, zu den Rändern hin dichter und heller (wie ein echter Wasserstrahl).
 // Im Wasserspiel (uShow.x > 0, BrunnenTV Spezial) leuchtet das Wasser in wandernden Farben (Farbenspiel wie am Bellagio).
 const LEUCHTEN = /* glsl */ `#include <emissivemap_fragment>
 if (uShow.x > 0.001) {
@@ -220,11 +284,9 @@ if (uShow.x > 0.001) {
   diffuseColor.rgb = mix(diffuseColor.rgb, ckHue * 0.6, 0.85 * uShow.x);
   totalEmissiveRadiance += ckHue * (0.85 * ckBeat * uShow.x);
 }
-if (vKind > 0.5 && vKind < 2.5) {
-  float ckF = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-  diffuseColor.a = mix(0.5, 0.95, ckF * ckF);
+if (vKind > 0.5 && abs(vKind - 3.0) > 0.5) {
   // (Licht im Wasser: so viel wie der Tag hergibt, nachts leuchtet kein Strahl von selbst, curve.js uTag)
-  totalEmissiveRadiance += vec3(0.22, 0.27, 0.32) * (uTag * (0.35 + 0.65 * ckF * ckF));
+  totalEmissiveRadiance += vec3(0.22, 0.27, 0.32) * (uTag * (0.4 + 0.6 * ckWeiss));
 }
 `;
 const SPIEGEL = /* glsl */ `

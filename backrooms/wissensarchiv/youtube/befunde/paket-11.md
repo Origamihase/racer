@@ -130,7 +130,7 @@ Kurzinhalt: Adam moderierte im Dezember 2022 die Preshow der Benefiz-Veranstaltu
 - [Person] 3:04 – Tim Mälzer (Koch, Bullerei): sonst 300 Gäste am Abend, Catering sei „Urlaub“; wollte als Kind Schlagzeuger bei KISS werden, Lehrer gab der Mutter nach sechs Stunden das Geld zurück; liebt Live-Musik bis zum Panflötenspieler in der Fußgängerzone.
 - [Fakt] 3:22 – Adam als Vegetarier: Mini-Rotkohl und veganer Salat.
 - [Gag] 3:44 – „du bist ein sogenannter Interviewpartner – ach verdammt, das ärgert mich jetzt“; Mälzer: „du grinst, weil du merkst, dass ich mich vorbereitet habe“.
-- [Gag] 5:50 – Mälzer: „wir sind ja live auf Twitch, ist das nicht die Sendung, wo ich verarscht werde?“
+- [Gag] 5:50 – Tim Mälzer: „Wir sind ja live auf Twitch. Ist das nicht die Sendung, wo ich verarscht werde?“ Adam: „Ja, das ist Switch.“
 - [Fakt] 6:20 [kein Gag] – Gespräch über drei schwere Jahre der Veranstaltungsbranche (Pandemie).
 - [Fakt] 6:54 – Adam lobt, dass Österreicher und Schweizer krass auf Hochdeutsch umschalten können.
 - [Person] 7:09 – Conchita Wurst: Adam hat Conchita in den ersten Sekunden nicht erkannt (Outfit noch nicht fertig).

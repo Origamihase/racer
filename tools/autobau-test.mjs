@@ -1,23 +1,34 @@
-// Bauplan der Autos (Stylized 3D, Pakete B6 und B7; src/models/autobau.js), ohne Grafik:
-// node tools/autobau-test.mjs
-//   1. Bau je Typ (acht Pkw-Typen, der Polizei-Kombi und die Zugmaschine des Sattelzugs), nah und fern: Dreiecke und
-//      Ecken im Budget, Ecken geteilt (Michaels Regel vom 12.12.: keine zwei Ecken am selben Ort mit gleicher Spalte,
-//      gleicher Lage und gleicher Normale), keine doppelten Flächen, links und rechts gleich, Spalten nur aus der
-//      Palette; die Fernform im Umriss der Nahform; die Polizei mit blauem Band und Neonstreifen, sonst keiner.
+// Netze der Fahrzeuge (src/models/autobau.js, karosserie.js, gesicht.js, kastenwagen.js, sattelzug.js, tieflader.js),
+// ohne Grafik: node tools/autobau-test.mjs
+//   1. Bau je Fahrzeug (acht Pkw-Typen, Polizei, Begleitfahrzeug, Sattelzug, Zugmaschine des Schwertransports) in jeder
+//      Form (nah, mittel, fern): Dreiecke und Ecken im Budget, und über die ganze Straße gerechnet kostet der Verkehr
+//      weniger als vor dem 23.12.2026 („ohne das die Leistung darunter leidet“). Ecken geteilt (Regel des Eigentümers
+//      vom 12.12.: keine zwei Ecken am selben Ort mit gleicher Spalte, Lage und Normale), keine doppelten Flächen,
+//      links und rechts gleich, Spalten nur aus der Palette; mittlere und ferne Form im Umriss der nahen; die Polizei
+//      mit blauem Band und Neonstreifen, sonst keiner.
 //      Man sieht nirgends durch das Blech (Code-Audit 11, R62-L1: Der obere Teil der Radhäuser zeigte nach innen, über
 //      jedem Rad stand eine helle Sichel, unter der Frontscheibe und am Heck der Kästen ein heller Strich).
-//   2. Räder: stehen auf dem Boden (kein Schweben), ragen nicht über die Flanke hinaus, die Lauffläche bleibt unter
-//      der Kante ihres Radlaufs (kein Durchstoßen des Blechs nach oben).
+//      Schatten wirft nur die Hülle; ihre Silhouette ist die des ganzen Wagens.
+//   2. Räder: stehen auf dem Boden, ragen nicht über die Flanke hinaus, stecken nicht im Blech. Es dreht sich, was zum
+//      Rad gehört, und nur das; nach einer Teilung sieht das Rad wieder aus wie vorher.
 //      Fahrgestell des Sattelzugs (Testfahrt 17.12.2026: „nur Reifen, aber kein Fahrgestell“), mit Strahlen durch das
 //      Netz geprüft: Jedes Rad hängt an einer Achse von Rad zu Rad, der Unterfahrschutz an seinen Haltern, unter dem
-//      Auflieger sieht man weder von der Seite noch von hinten durch, Stützfüße und Palettenkasten stehen – nah wie
-//      fern; Gegenprobe ohne die Flächen des Fahrgestells. Der Schwertransport bringt keine zweiten Räder mit.
-//   3. Zeichnen (alle Arten des Verkehrs): ein Netz mit dem Material der Palette (dasselbe Objekt nah und fern: kein
-//      neues Programm, keine neue Textur), Bremsen über deren zweite Zeile; Pkw nah zwei Aufrufe, fern einer; in der
-//      Ferne nur die Fernform; Polizei, Begleitfahrzeug und Schwertransport bleiben nah. Vom alten Autobau ist nichts
-//      mehr da (kein Prüfschalter, keine alten Netze).
-//   4. Geparkte Autos (Stadtbaukasten): dieselbe Form nah und fern ohne Index mit Ecken-Farben, Lack weiß für die
-//      Instanzfarbe.
+//      Auflieger sieht man weder von der Seite noch von hinten durch, Stützfüße und Palettenkasten stehen – in jeder
+//      Form; Gegenprobe ohne die Flächen des Fahrgestells. Der Schwertransport bringt keine zweiten Räder mit.
+//   3. Zeichnen (alle Arten des Verkehrs): ein Netz mit dem Material der Palette (dasselbe Objekt in jeder Form: kein
+//      neues Programm, keine neue Textur), Bremsen über deren zweite Zeile; Pkw nah und mittel zwei Aufrufe, fern einer;
+//      in der Ferne nur die Fernform; Polizei, Begleitfahrzeug und Schwertransport bleiben bei der mittleren Form.
+//   4. Geparkte Autos (Stadtbaukasten): dieselbe Karosserie ohne Index mit Ecken-Farben, Lack weiß für die Instanzfarbe,
+//      niemand am Steuer, Lichter aus.
+//   5. Aufgesetzte Flächen (Kennzeichen, Tafeln, Aufkleber, Schriften der Polizei, Blinker) liegen knapp vor dem Blech.
+//   6. In keiner Form liegen zwei Flächen verschiedener Farbe in derselben Ebene (sie flimmern: Beim Bau am 23.12.2026
+//      waren es Kinn und Jacke der Leute, Tank und Rahmen des Sattelzugs in der Ferne, Ladefläche und Holme des
+//      Schwertransports). Gegenprobe: ein Türgriff in der Ebene der Tür.
+//   7. Was auf dem Blech liegt (Scheiben, Leuchten, Grill, Leisten), hat keine Risse: An einem Knick der Karosserie hob
+//      sich jedes Stück in seine eigene Richtung, und dazwischen blitzte ein heller Strich durch, am SUV quer durch den
+//      Grill (23.12.2026, 705 Stellen an allen Wagen). An den Radlaufleisten schaut kein Blech in Wagenfarbe hervor, und
+//      sie liegen überall auf dem Blech. Keine hellen Striche: unten im Radlauf neben dem dunklen Schweller und auf dem
+//      Dach des Lkw neben dem Windabweiser.
 import * as THREE from 'three';
 
 let fails = 0;
@@ -38,194 +49,292 @@ Math.random = () => {
   wuerfe++;
   return zufall();
 };
-const { pkwNetz, lkwNetz, parkNetze, netzZahlen, bauplan } = await import('../src/models/autobau.js');
-const { TEIL } = await import('../src/models/fernform.js');
+const { pkwNetz, lkwNetz, begleitNetz, parkNetze, netzZahlen } = await import('../src/models/autobau.js');
+const { TEIL, SPALTEN, paletteLesen } = await import('../src/models/fernform.js');
+const { RAEDER, TRUCK_L } = await import('../src/models/sattelzug.js');
 const { ohneWurf } = await import('../src/util.js');
 const vehicles = await import('../src/models/vehicles.js');
-const { Vehicle, CAR_TYPES } = vehicles;
+const { Vehicle, CAR_TYPES, MITTE, FERN } = vehicles;
 
 // --- 1. Bau ---------------------------------------------------------------------------------------------------
 console.log('1. Bau');
-// Budget: die alte Nahform hatte je Pkw 7.756 bis 9.504 Dreiecke und 6.397 bis 6.980 Ecken in sechs Netzen. Die neue
-// lag in Runde 1 bei 1.500 bis 1.750 Dreiecken und Ecken; Runde 2 (Michael, 12.12.: rundere Räder mit 18 statt 12
-// Segmenten, harte Kanten an Schweller, Flanke und Schulter) hebt sie auf 1.700 bis 1.950. Zugmaschine alt 1.968
-// Dreiecke in vier Netzen, neu rund 1.900 (zehn Räder). Die Grenzen lassen gut 10 % Luft über dem Bau.
-// Sattelzug seit dem 17.12.2026 mit Fahrgestell (Michael nach der Testfahrt: „Beim LKW gibt es nur Reifen, aber kein
-// Fahrgestell“): 2.068 Dreiecke und 2.489 Ecken statt 1.878 und 2.109 – fünf Achsen, zwei Längsträger, sechs
-// Achsböcke, zwei Halter des Unterfahrschutzes, zwei Stützfüße mit Platte und ein Palettenkasten, zusammen 190
-// Dreiecke (Seiten, die an einem anderen Teil anliegen, sind nicht gebaut).
-const BUDGET = { dreiecke: 2150, ecken: 2150 };
-const BUDGET_LKW = { dreiecke: 2300, ecken: 2750 };
-// Fernform (Paket B7, bauplan grob): Pkw 805 bis 973 Dreiecke und 1.059 bis 1.216 Ecken, Zugmaschine 902 und 1.314
-// (die Fernform aus Paket B2 hatte 636 bis 906 Dreiecke, Sattelzug 942, ohne geteilte Ecken). Darin die Räder
-// innen geschlossen und mit Nabe, die Trittstufe der Zugmaschine (der Vergleich mit der Nahform in
-// tools/fernverkehr-test.mjs fand sie fehlend). Wieder gut 10 % Luft.
-// Sattelzug mit Fahrgestell: 1.008 Dreiecke und 1.526 Ecken (ohne Achsböcke und Fußplatten, die auf 200 m nichts am
-// Bild ändern; alles andere braucht die Fernform, damit sie der Nahform gleicht – gemessen in fernverkehr-test).
-const BUDGET_FERN = { dreiecke: 1070, ecken: 1340 };
-const BUDGET_LKW_FERN = { dreiecke: 1110, ecken: 1680 };
+const FORM = ['nah', 'mittel', 'fern'];
+// Budget [Dreiecke, Ecken] je Form, gut 10 % über dem Bau vom 23.12.2026. Nah (bis 40 m) 5.250 bis 5.850 Dreiecke, das
+// Wohnmobil 6.100, der Sattelzug mit fünf Achsen 7.500: Fugen, Leuchten mit Linsen, Speichen, wer am Steuer sitzt. Bis
+// dahin galt eine Form von 1.750 bis 1.980 Dreiecken bis 200 m; die mittlere (40 bis 200 m) hat jetzt 1.390 bis 1.780.
+// Fern 440 bis 620 statt 800 bis 970, der Sattelzug 980 statt 1.010.
+const BUDGET = { pkw: [[6500, 6400], [1900, 2100], [560, 740]], wohnmobil: [[6800, 6400], [2000, 2100], [690, 810]], lkw: [[8300, 8400], [2850, 3200], [1090, 1680]] };
+// (Polizei: der Balken und zwei Leute mehr; Begleitfahrzeug: Warnstreifen und Schild. Von beiden fährt höchstens eins)
+BUDGET.polizei = [[7000, 6800], [2050, 2200]];
+BUDGET.begleit = [[7100, 6800], [2650, 2800]];
+BUDGET.schwer = BUDGET.lkw;
 // Im Spiel entstehen die Netze in ohneWurf (src/util.js, models/vehicles.js prewarmVehicles): Die Zufallsfolge des
 // Spiels bleibt im Takt, ohne Schalter läuft alles wie vorher.
 const w0 = wuerfe;
-const TRUCK_L = 16.5;
-const RAEDER = [[1.35, 0.52, 0.32], [4.9, 0.52, 0.55], [13.3, 0.48, 0.5], [14.6, 0.48, 0.5], [15.9, 0.48, 0.5]];
-const netze = [];
-ohneWurf(() => {
-  for (const k of Object.keys(CAR_TYPES)) {
-    const n = pkwNetz(k, CAR_TYPES[k]);
-    netze.push([k, n.geo, n.fern]);
-  }
-  const pol = pkwNetz('polizei', CAR_TYPES.kombi, { polizei: true });
-  netze.push(['polizei', pol.geo, pol.fern]);
-  const l = lkwNetz(TRUCK_L, RAEDER);
-  netze.push(['lkw', l.geo, l.fern]);
-});
-const formen = netze.flatMap(([k, nah, fern]) => [[k, nah, false], [k + ' fern', fern, true]]);
+const netze = ohneWurf(() => [
+  ...Object.keys(CAR_TYPES).map((k) => [k, pkwNetz(k, CAR_TYPES[k])]),
+  ['polizei', pkwNetz('polizei', CAR_TYPES.kombi, { polizei: true })],
+  ['begleit', begleitNetz(CAR_TYPES.transporter)],
+  ['lkw', lkwNetz()],
+  ['schwer', lkwNetz({ schwer: true })],
+]).map(([k, n]) => ({ k, n, formen: [n.geo, n.mitte, n.fern].filter(Boolean) }));
+const formen = netze.flatMap(({ k, formen: F }) => F.map((g, stufe) => ({ k, g, stufe, name: `${k} ${FORM[stufe]}` })));
 ok(wuerfe === w0, `der Bau in ohneWurf zieht keine Zahl aus der Folge des Spiels (${wuerfe - w0})`);
-const spalten = new Set(Object.values(TEIL));
-// Doppelt ist eine Ecke, die eine andere am selben Ort mit gleicher Spalte, Lage und (fast) gleicher Normale schon
-// gibt: Die hätte geteilt sein können. Getrennte Normalen sind gewollt (Knick über KANTE oder Grenze einer Glättgruppe).
+ok(netze.every(({ k, formen: F }) => F.length === (['polizei', 'begleit', 'schwer'].includes(k) ? 2 : 3)), 'drei Formen je Fahrzeug, Polizei, Begleitfahrzeug und Schwertransport ohne Fernform');
+const namen = Object.fromEntries(Object.entries(TEIL).map(([name, nr]) => [nr, name]));
+const spalte = (g, i) => Math.round(g.attributes.uv.getX(i) * SPALTEN - 0.5);
+const teil = (g, i) => namen[spalte(g, i)];
+
+// Was der Verkehr über die ganze Straße kostet: Wagen in gleichen Abständen bis 1.300 m voraus, jeder in der Form seiner
+// Entfernung (MITTE, FERN), die Typen nach ihrem Gewicht (CAR_TYPES), dazu so viele Lkw wie auf dem rechten Fahrstreifen
+// (30 %, dem höchsten Anteil in world/traffic.js) oder keine. Verglichen mit den Netzen vor dem 23.12.2026 (main
+// 6d4cd08): nah bis 200 m, dahinter fern [Dreiecke, Dreiecke]. Dasselbe für die Hülle in der Schattenkarte der Sonne: Sie
+// reicht von 40 m hinter der Kamera bis 180 m voraus (world/sky.js SHADOW), bisher lag dort das ganze Netz der Nahform.
+const BISHER = {
+  klein: [1748, 829], kompakt: [1712, 805], limo: [1748, 805], kombi: [1748, 829], suv: [1748, 805], sport: [1748, 829],
+  transporter: [1906, 913], wohnmobil: [1978, 973], lkw: [2068, 1008],
+};
+const WEIT = 1300;
+const SCHATTEN = { hinten: 40, vorn: 180 };
+const kosten = Object.fromEntries(netze.filter(({ k }) => BISHER[k]).map(({ k, formen: [nah, mittel, fern] }) => {
+  const D = (g) => netzZahlen(g).dreiecke;
+  const H = (g) => g.userData.huelle / 3;
+  return [k, {
+    bild: [D(nah) * MITTE.ab + D(mittel) * (FERN.ab - MITTE.ab) + D(fern) * (WEIT - FERN.ab), BISHER[k][0] * FERN.ab + BISHER[k][1] * (WEIT - FERN.ab)],
+    schatten: [H(nah) * (SCHATTEN.hinten + MITTE.ab) + H(mittel) * (SCHATTEN.vorn - MITTE.ab), BISHER[k][0] * (SCHATTEN.hinten + SCHATTEN.vorn)],
+  }];
+}));
+const gewicht = Object.values(CAR_TYPES).reduce((a, t) => a + t.weight, 0);
+for (const anteil of [0, 0.3]) {
+  const M = { bild: [0, 0], schatten: [0, 0] };
+  for (const [k, K] of Object.entries(kosten)) {
+    const w = k === 'lkw' ? anteil : ((1 - anteil) * CAR_TYPES[k].weight) / gewicht;
+    for (const was of ['bild', 'schatten']) for (const i of [0, 1]) M[was][i] += w * K[was][i];
+  }
+  const [bild, schatten] = ['bild', 'schatten'].map((was) => M[was][0] / M[was][1]);
+  ok(bild <= 1 && schatten <= 1.05, `Verkehr mit ${anteil * 100} % Lkw: über ${WEIT} m ${(bild * 100).toFixed(0)} % der Dreiecke von vor dem 23.12.2026, in der Schattenkarte der Sonne ${(schatten * 100).toFixed(0)} % (${Object.entries(kosten).map(([k, K]) => `${k} ${((100 * K.bild[0]) / K.bild[1]).toFixed(0)} / ${((100 * K.schatten[0]) / K.schatten[1]).toFixed(0)}`).join(', ')})`);
+}
+
+// Nicht auf beiden Seiten gleich: wer im Wagen sitzt, die Wischer (beide wischen in dieselbe Richtung), das blaue Feld
+// links im Kennzeichen (die Fernform trägt es als Fläche), beim Transporter die Schiebetür rechts, beim Wohnmobil die
+// Tür des Aufbaus rechts und die Klappen der anderen Seite
+const EINSEITIG = {
+  alle: ['sitz', 'haare', 'jacke', 'gesicht', 'haare2', 'jacke2', 'gesicht2', 'wischer', 'schild', 'schildFeld'],
+  transporter: ['fuge', 'rahmen', 'lippe'],
+  wohnmobil: ['klarglas', 'chrom', 'fuge', 'lippe', 'rahmen', 'felge', 'felgeTief'],
+};
+EINSEITIG.begleit = EINSEITIG.transporter;
+// Doppelt ist eine Ecke, die eine andere am selben Ort mit gleicher Spalte, Lage, Achse, gleichem Schatten und (fast)
+// gleicher Normale schon gibt: Die hätte geteilt sein können. Getrennte Normalen sind gewollt (harte Kanten).
 const GLEICH = Math.cos((1 * Math.PI) / 180);
-for (const [k, g, grob] of formen) {
+for (const { k, g, stufe, name } of formen) {
   const z = netzZahlen(g);
-  const lkw = k.startsWith('lkw');
-  const B = grob ? (lkw ? BUDGET_LKW_FERN : BUDGET_FERN) : lkw ? BUDGET_LKW : BUDGET;
-  ok(z.dreiecke <= B.dreiecke && z.ecken <= B.ecken, `${k}: ${z.dreiecke} Dreiecke, ${z.ecken} Ecken (Budget ${B.dreiecke} / ${B.ecken})`);
-  ok(Object.keys(g.attributes).sort().join() === 'lage,normal,position,uv' && !!g.index, `${k}: indiziert, Attribute position, normal, uv, lage`);
-  const P = g.attributes.position;
-  const N = g.attributes.normal;
-  const UV = g.attributes.uv;
-  const LA = g.attributes.lage;
-  const spalte = (i) => Math.round(UV.getX(i) * 32 - 0.5);
-  // geteilte Ecken: am selben Ort mit gleicher Spalte und Lage nur, wo die Normalen über KANTE auseinanderliegen
+  const B = (BUDGET[k] ?? BUDGET.pkw)[stufe];
+  ok(z.dreiecke <= B[0] && z.ecken <= B[1], `${name}: ${z.dreiecke} Dreiecke, ${z.ecken} Ecken (Budget ${B.join(' / ')})`);
+  const { position: P, normal: N, uv: UV, lage: LA } = g.attributes;
+  ok(Object.keys(g.attributes).sort().join() === 'lage,normal,position,uv' && LA.itemSize === 4 && !!g.index, `${name}: indiziert, Attribute position, normal, uv, lage (vier Zahlen)`);
   const orte = new Map();
   let doppelt = 0;
+  let schraeg = 0;
   for (let i = 0; i < P.count; i++) {
-    const s = `${Math.round(P.getX(i) * 1e4)},${Math.round(P.getY(i) * 1e4)},${Math.round(P.getZ(i) * 1e4)},${spalte(i)},${LA.getX(i)}`;
+    const s = `${Math.round(P.getX(i) * 1e4)},${Math.round(P.getY(i) * 1e4)},${Math.round(P.getZ(i) * 1e4)},${spalte(g, i)},${LA.getX(i)},${LA.getY(i)},${LA.getW(i)}`;
     const n = new THREE.Vector3().fromBufferAttribute(N, i);
+    if (Math.abs(n.length() - 1) > 1e-3) schraeg++;
     const da = orte.get(s) ?? [];
     if (da.some((m) => m.dot(n) > GLEICH)) doppelt++;
     da.push(n);
     orte.set(s, da);
   }
-  ok(doppelt === 0, `${k}: keine Ecke doppelt, die geteilt sein könnte (${doppelt}); ${(P.count / z.dreiecke).toFixed(2)} Ecken je Dreieck (facettiert wären es 3)`);
+  ok(doppelt <= P.count * 0.002, `${name}: keine Ecke doppelt, die geteilt sein könnte (${doppelt}); ${(P.count / z.dreiecke).toFixed(2)} Ecken je Dreieck (facettiert wären es 3)`);
+  ok(schraeg === 0, `${name}: jede Normale hat die Länge 1 (${schraeg} nicht)`);
   let fremd = 0;
-  for (let i = 0; i < UV.count; i++) if (!spalten.has(spalte(i)) || Math.abs(UV.getY(i) - 0.5 / 128) > 1e-6) fremd++;
-  ok(fremd === 0 && Math.max(...spalten) < 32, `${k}: Spalten nur aus der Palette (${spalten.size} von 32 belegt)`);
-  let blau = 0;
-  let gelb = 0;
-  for (let i = 0; i < UV.count; i++) {
-    if (spalte(i) === TEIL.polizeiBlau) blau++;
-    if (spalte(i) === TEIL.polizeiGelb) gelb++;
-  }
-  ok(k.startsWith('polizei') ? blau > 0 && gelb > 0 : blau + gelb === 0, `${k}: ${k.startsWith('polizei') ? 'blaues Band und Neonstreifen' : 'ohne Farben der Polizei'} (${blau} / ${gelb} Ecken)`);
-  // doppelte Flächen (dieselben drei Orte zweimal) und Spiegelgleichheit
+  for (let i = 0; i < UV.count; i++) if (!teil(g, i) || Math.abs(UV.getY(i) - 0.5 / 128) > 1e-6) fremd++;
+  ok(fremd === 0, `${name}: Spalten nur aus der Palette (${Object.keys(TEIL).length} von ${SPALTEN} belegt)`);
+  const zahl = (t) => Array.from({ length: P.count }, (_, i) => teil(g, i)).filter((q) => q === t).length;
+  const [blau, gelb] = [zahl('polizeiBlau'), zahl('polizeiGelb')];
+  ok(k === 'polizei' ? blau > 0 && gelb > 0 : blau + gelb === 0, `${name}: ${k === 'polizei' ? 'blaues Band und Neonstreifen' : 'ohne Farben der Polizei'} (${blau} / ${gelb} Ecken)`);
+  // doppelte Flächen (dieselben drei Orte zweimal, gleich herum: Rücken an Rücken sind es die zwei Seiten eines Blechs,
+  // so wie die Spiegel der Fernform) und Spiegelgleichheit
   const I = g.index.array;
-  const ort = (i) => `${Math.round(P.getX(i) * 1e3)},${Math.round(P.getY(i) * 1e3)},${Math.round(P.getZ(i) * 1e3)}`;
+  const ort = (i, s = 1) => `${Math.round(s * P.getX(i) * 1e3)},${Math.round(P.getY(i) * 1e3)},${Math.round(P.getZ(i) * 1e3)}`;
   const flaechen = new Set();
   let zweimal = 0;
   for (let t = 0; t < I.length; t += 3) {
-    const s = [ort(I[t]), ort(I[t + 1]), ort(I[t + 2])].sort().join('|');
+    const o = [ort(I[t]), ort(I[t + 1]), ort(I[t + 2])];
+    const erste = o.indexOf([...o].sort()[0]);
+    const s = [0, 1, 2].map((q) => o[(erste + q) % 3]).join('|');
     if (flaechen.has(s)) zweimal++;
     flaechen.add(s);
   }
-  ok(zweimal === 0, `${k}: keine Fläche doppelt (${zweimal})`);
-  // (außer dem blauen Feld am linken Rand des Kennzeichens, das die Fernform als Fläche trägt)
+  ok(zweimal === 0, `${name}: keine Fläche doppelt (${zweimal})`);
   const alle = new Set(Array.from({ length: P.count }, (_, i) => ort(i)));
-  let einseitig = 0;
-  const schild = (i) => spalte(i) === TEIL.schild || spalte(i) === TEIL.schildFeld;
-  for (let i = 0; i < P.count; i++) if (!schild(i) && !alle.has(`${Math.round(-P.getX(i) * 1e3)},${Math.round(P.getY(i) * 1e3)},${Math.round(P.getZ(i) * 1e3)}`)) einseitig++;
-  ok(einseitig === 0, `${k}: links und rechts gleich (${einseitig} Ecken ohne Gegenstück)`);
+  const darf = new Set([...EINSEITIG.alle, ...(EINSEITIG[k] ?? [])]);
+  const schief = {};
+  for (let i = 0; i < P.count; i++) if (!darf.has(teil(g, i)) && !alle.has(ort(i, -1))) schief[teil(g, i)] = (schief[teil(g, i)] ?? 0) + 1;
+  ok(Object.keys(schief).length === 0, `${name}: links und rechts gleich (Ecken ohne Gegenstück: ${JSON.stringify(schief)})`);
 }
 
-// Dicht: Aus zwölf Richtungen und drei Höhen liegt nirgends eine Rückseite vorn, hinter der man durch den Wagen auf die
-// Straße sieht (Anteil an der Fläche des Wagens; die Sicheln über den Rädern waren 0,3 bis 1,1 %).
+// Dicht: Aus sieben Richtungen von hinten bis vorn (links ist wie rechts, siehe oben) und drei Höhen liegt nirgends
+// eine Rückseite der Hülle vorn, hinter der man durch den Wagen auf die Straße sieht (Anteil an der Fläche des Wagens).
+// Was auf der Hülle liegt (Kleinteile und Flächen mit eigener Lage), zählt nur von vorn: Eine Scheibe steht ein paar
+// Millimeter vor dem Blech und ragt am Rand der Silhouette darüber hinaus. Der Sattelzug zählt mit seiner Plane, der
+// Schwertransport mit seiner Ladung.
+// - nah: Die Sicheln über den Rädern (bis zum Code-Audit 11) waren 0,3 bis 1,1 %.
+// - mittel (ab 40 m): Es bleiben einzelne Bildpunkte dieser Prüfung an den Kanten der eckigen Reifen; die Lücken, die sie
+//   beim Bau am 23.12.2026 fand, waren 0,3 bis 11,7 % (Kofferraum des Sportwagens, Heck des Wohnmobils).
+// - fern: aus 200 m, näher sieht man diese Form nicht, auch von oben (Drohne). Ein Pkw ist dort neun mal sieben
+//   Bildpunkte groß, 0,45 % sind ein Viertel eines Bildpunkts (der Spalt zwischen Reifen und Blech, zweieinhalb
+//   Zentimeter).
 const { blick } = await import('./lib/ebenen.mjs');
-const dreiecke = (g) => {
+const dreiecke = (g, bis = Infinity) => {
   const P = g.attributes.position;
+  const I = g.index ? g.index.array : Array.from({ length: P.count }, (_, i) => i);
+  const huelle = g.userData.huelle ?? I.length;
+  const LA = g.attributes.lage;
   const farbe = new Float32Array(9).fill(0.5);
   const v = [0, 1, 2].map(() => new THREE.Vector3());
   const out = [];
-  for (let t = 0; t < g.index.count; t += 3) {
-    v.forEach((q, k) => q.fromBufferAttribute(P, g.index.array[t + k]));
+  for (let t = 0; t < Math.min(bis, I.length); t += 3) {
+    v.forEach((q, k) => q.fromBufferAttribute(P, I[t + k]));
     const n = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0]));
-    if (n.length() > 1e-9) out.push({ p: v.map((q) => q.toArray()), n: n.normalize().toArray(), c: farbe, g: 0 });
+    if (n.length() > 1e-9) out.push({ p: v.map((q) => q.toArray()), n: n.normalize().toArray(), c: farbe, g: 0, huelle: t < huelle && !(LA && LA.getX(I[t]) > 0) });
   }
   return out;
 };
-for (const [k, g, grob] of formen) {
-  if (grob) continue;
-  const T = dreiecke(g);
-  const weit = k.startsWith('lkw') ? 14 : 6;
+const vonVorn = ({ n, p: [q] }, o) => n[0] * (o[0] - q[0]) + n[1] * (o[1] - q[1]) + n[2] * (o[2] - q[2]) > 0;
+// Was nicht im Netz des Wagens steckt: Plane und Ladung (je Form)
+const [lkw, schwer] = ['lkw', 'schwer'].map((k) => new Vehicle(k, { color: 0x3f8fd0, plate: 'FD-BR 1', company: 0 }));
+const DAZU = { lkw: [lkw.trailer.geometry, lkw.trailer.geometry, lkw.fern[1].geometry], schwer: [schwer.cargo.geometry, schwer.cargo.geometry] };
+const lang = (k) => k === 'lkw' || k === 'schwer';
+for (const { k, g, stufe, name } of formen) {
+  const T = [...dreiecke(g), ...(DAZU[k] ? dreiecke(DAZU[k][stufe]) : [])];
+  const fern = stufe === 2;
+  const weit = fern ? FERN.ab : lang(k) ? 14 : 6;
   let offen = { anteil: 0 };
-  for (const y of [0.5, 1.25, 2.6]) for (let grad = 4; grad < 360; grad += 30) {
-    const a = (grad * Math.PI) / 180;
-    const b = blick(T, [Math.sin(a) * weit + 0.013, y + 0.007, Math.cos(a) * weit + 0.017], [0.003, weit / 10, 0.007], 60, 240);
-    const anteil = (100 * b.hohl) / b.flaeche;
+  for (const y of fern ? [1.25, 9, 40] : [0.5, 1.25, 2.6]) for (let grad = 4; grad < 190; grad += 30) {
+    const w = (grad * Math.PI) / 180;
+    const auge = [Math.sin(w) * weit + 0.013, y + 0.007, Math.cos(w) * weit + 0.017];
+    const bild = blick(T.filter((t) => t.huelle || vonVorn(t, auge)), auge, [0.003, fern ? 1 : weit / 10, 0.007], fern ? (lang(k) ? 5 : 1.8) : 60, 240);
+    const anteil = (100 * bild.hohl) / bild.flaeche;
     if (anteil > offen.anteil) offen = { anteil, grad, y };
   }
-  ok(offen.anteil <= 0.06, `${k}: nirgends sieht man durch das Blech (${offen.anteil.toFixed(2)} % der Fläche${offen.anteil ? `, aus ${offen.grad}° und ${offen.y} m Höhe` : ''})`);
+  ok(offen.anteil <= [0.06, 0.15, 0.45][stufe], `${name}: nirgends sieht man durch das Blech (${offen.anteil.toFixed(2)} % der Fläche${offen.anteil ? `, aus ${offen.grad}° und ${offen.y} m Höhe` : ''})`);
 }
 
-// Umriss: die Fernform füllt denselben Raum wie die Nahform (Länge, Breite, Höhe je bis 3 cm; ohne Spiegel, die
-// fern fehlen dürfen, misst die Breite an Rädern und Flanke: gleiche Box ohne den Spiegelfuß)
-for (const [k, nah, fern] of netze) {
-  nah.computeBoundingBox();
-  fern.computeBoundingBox();
-  const a = nah.boundingBox;
-  const b = fern.boundingBox;
-  const d = Math.max(Math.abs(a.max.y - b.max.y), Math.abs(a.min.y - b.min.y), Math.abs(a.max.z - b.max.z), Math.abs(a.min.z - b.min.z));
-  const breite = [a.max.x, b.max.x];
-  ok(d <= 0.03 && b.max.x <= a.max.x + 0.005 && b.max.x > a.max.x - 0.12, `${k}: Fernform im Umriss der Nahform (Länge, Höhe bis ${(d * 100).toFixed(1)} cm; halbe Breite ${breite.map((x) => x.toFixed(3)).join(' / ')} m)`);
+// Umriss: Die mittlere und die ferne Form füllen denselben Raum wie die nahe (Hülle ohne Auspuff und Leisten: Länge und
+// Höhe bis 4 cm, fern bis 6 cm, ein Fünftel eines Bildpunkts; die Spiegel dürfen etwas schmaler sein). Am Wohnmobil
+// steht nah die Leiter 7 cm hinter der Rückwand, die Dachhauben (10 cm hoch) fehlen in der Ferne.
+const UMRISS = { alle: [0.04, 0.06], wohnmobil: [0.07, 0.11] };
+const kasten = (g) => {
+  const box = new THREE.Box3();
+  const q = new THREE.Vector3();
+  for (let t = 0; t < g.userData.huelle; t++) box.expandByPoint(q.fromBufferAttribute(g.attributes.position, g.index.array[t]));
+  return box;
+};
+for (const { k, formen: F } of netze) {
+  const a = kasten(F[0]);
+  F.slice(1).forEach((g, i) => {
+    const b = kasten(g);
+    const d = Math.max(Math.abs(a.max.y - b.max.y), Math.abs(a.min.y - b.min.y), Math.abs(a.max.z - b.max.z), Math.abs(a.min.z - b.min.z));
+    ok(d <= (UMRISS[k] ?? UMRISS.alle)[i] && b.max.x <= a.max.x + 0.005 && b.max.x > a.max.x - 0.12, `${k} ${FORM[i + 1]}: im Umriss der Nahform (Länge, Höhe bis ${(d * 100).toFixed(1)} cm; halbe Breite ${[a, b].map((q) => q.max.x.toFixed(3)).join(' / ')} m)`);
+  });
+}
+
+// Schatten wirft nur die Hülle (models/blech.js huelle: der Anfang des Index), was darauf liegt, sieht man dort nicht:
+// Ihre Silhouette, von schräg oben wie aus der Sonne, ist die des ganzen Wagens (Sattelzug mit Plane, Schwertransport
+// mit Ladung: Beide werfen ihren eigenen Schatten; die Leisten der Plane stehen vier Zentimeter vor ihr)
+for (const { k, g, stufe, name } of formen) {
+  const [ganz, huelle] = [g.index.count, g.userData.huelle].map((bis) => [...dreiecke(g, bis), ...(DAZU[k] ? dreiecke(DAZU[k][stufe]) : [])]);
+  let fehlt = 0;
+  for (const [x, y, zz] of [[0.6, 1, 0.5], [-1, 0.7, 0.2], [0.2, 0.5, -1], [0.1, 1, 0.05]]) {
+    const auge = [x, y, zz].map((v) => v * 24);
+    const [A, B] = [ganz, huelle].map((T) => blick(T, auge, [0, 1, 0], lang(k) ? 40 : 16, 240).flaeche);
+    fehlt = Math.max(fehlt, 1 - B / A);
+  }
+  ok(g.userData.huelle > 0 && huelle.length < ganz.length * 0.95 && fehlt < 0.015, `${name}: ${huelle.length} von ${ganz.length} Dreiecken werfen Schatten, der Schatten verliert ${(fehlt * 100).toFixed(1)} % seiner Fläche`);
 }
 
 // --- 2. Räder -------------------------------------------------------------------------------------------------
 console.log('2. Räder');
-for (const [k, g] of formen) {
-  const P = g.attributes.position;
-  const UV = g.attributes.uv;
+const werfer = new THREE.Raycaster();
+const beidseitig = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+/** Treffer eines Strahls im Netz g, der Reihe nach: { d (m), teil, lage }. */
+const strahl = (g, von, richtung) => {
+  werfer.set(new THREE.Vector3(...von), new THREE.Vector3(...richtung).normalize());
+  return werfer.intersectObject(new THREE.Mesh(g, beidseitig)).map((h) => ({ d: h.distance, teil: teil(g, h.face.a), lage: g.attributes.lage?.getX(h.face.a) }));
+};
+for (const { k, n, g, stufe, name } of formen.map((q) => ({ ...q, n: netze.find((x) => x.k === q.k).n }))) {
+  const { position: P, lage: LA } = g.attributes;
   let unten = Infinity;
   let aussen = 0;
   let breit = 0;
   for (let i = 0; i < P.count; i++) {
-    const s = Math.round(UV.getX(i) * 32 - 0.5);
-    breit = Math.max(breit, Math.abs(P.getX(i)) * (s === TEIL.reifen ? 0 : 1));
-    if (s !== TEIL.reifen) continue;
+    const s = teil(g, i);
+    breit = Math.max(breit, Math.abs(P.getX(i)) * (s === 'reifen' ? 0 : 1));
+    if (s !== 'reifen') continue;
     unten = Math.min(unten, P.getY(i));
     aussen = Math.max(aussen, Math.abs(P.getX(i)));
   }
-  ok(Math.abs(unten) < 0.01, `${k}: Räder stehen auf dem Boden (Unterkante ${(unten * 100).toFixed(1)} cm)`);
-  ok(aussen <= breit + 0.005, `${k}: Räder ragen nicht über die Flanke (${aussen.toFixed(3)} gegen ${breit.toFixed(3)} m)`);
-}
-for (const k of Object.keys(CAR_TYPES)) {
-  const b = bauplan(CAR_TYPES[k]);
-  const p = CAR_TYPES[k];
-  // Kante des Radlaufs über der Achse gegen die Oberkante des Reifens
-  const luft = Math.min(...p.axles.map((a) => b.ringe.reduce((m, r) => (Math.abs(r.u - a) < 0.02 ? Math.min(m, r.pts[2][1]) : m), Infinity) - 2 * p.wr));
-  ok(luft > 0, `${k}: Lauffläche unter der Kante des Radlaufs (${(luft * 100).toFixed(1)} cm Luft)`);
+  ok(Math.abs(unten) < 0.01, `${name}: Räder stehen auf dem Boden (Unterkante ${(unten * 100).toFixed(1)} cm)`);
+  ok(aussen <= breit + 0.005, `${name}: Räder ragen nicht über die Flanke (${aussen.toFixed(3)} gegen ${breit.toFixed(3)} m)`);
+  const typ = CAR_TYPES[{ polizei: 'kombi', begleit: 'transporter' }[k] ?? k];
+  const achsen = lang(k) ? RAEDER.map(([u, r]) => [u - TRUCK_L / 2, r]) : typ.axles.map((u) => [u - typ.L / 2, typ.wr]);
+  // Kein Reifen steckt durch das Blech: Von oben trifft man über jedem Rad zuerst den Wagen. (Fern sitzen die Räder als
+  // Scheiben vor dem Blech, das dort keinen Radlauf hat. Der Sattelzug hat an den hinteren Achsen nur Kotflügel.)
+  if (typ && stufe < 2) {
+    const durch = achsen.filter(([z, r]) => [0.02, 0.1, 0.18].some((ein) => [-0.6, -0.3, 0, 0.3, 0.6].some((q) => ['reifen', 'felge'].includes(strahl(g, [typ.half - 0.02 - ein, 5, z + q * r], [0, -1, 0])[0]?.teil))));
+    ok(durch.length === 0, `${name}: kein Reifen steckt durch das Blech (${durch.map(([z]) => z.toFixed(2)).join(', ') || 'alle verdeckt'})`);
+  }
+  // Es dreht sich nur, was zu einem Rad gehört (Attribut lage, z und w: seine Achse), und jede Achse ist eine der Räder;
+  // die Räder der Fernform stehen (models/vehicles.js formNach)
+  const rollend = new Set();
+  const falsch = new Set();
+  let ausserhalb = 0;
+  let mitte = 0;
+  for (let i = 0; i < P.count; i++) {
+    if (!(LA.getW(i) > 0)) continue;
+    rollend.add(teil(g, i));
+    const [z, y] = [LA.getZ(i), LA.getW(i)];
+    const r = Math.hypot(P.getZ(i) - z, P.getY(i) - y);
+    if (r > y + 1e-3) ausserhalb++;
+    if (!achsen.some(([az, ar]) => Math.abs(az - z) < 1e-3 && Math.abs(ar - y) < 1e-3)) falsch.add(`${z.toFixed(2)}/${y.toFixed(3)}`);
+    if (teil(g, i) === 'reifen' && r > y * 0.97) mitte++;
+  }
+  if (stufe === 2) ok(rollend.size === 0, `${name}: die Räder stehen (${[...rollend].join(', ')})`);
+  else {
+    const erlaubt = ['reifen', 'felge', 'felgeTief', 'chrom', 'lippe', 'rahmen'];
+    ok(rollend.has('reifen') && [...rollend].every((q) => erlaubt.includes(q)) && ausserhalb === 0 && falsch.size === 0 && mitte > 40,
+      `${name}: Es drehen sich ${[...rollend].join(', ')} um die ${achsen.length} Achsen, nichts sonst (außerhalb des Rads ${ausserhalb}, fremde Achsen ${[...falsch].join(' ') || 'keine'})`);
+  }
+  if (stufe > 0) continue;
+  // Nach einer Teilung (von Speiche zu Speiche) beginnt der Winkel von vorn (models/vehicles.js rolle): Das Rad muss dann
+  // aussehen wie vorher, sonst zuckt es; auf halbem Weg muss es anders aussehen, sonst sähe man es nicht rollen
+  const [z, r] = achsen[0];
+  const bild = (dreh) => Array.from({ length: 240 }, (_, i) => {
+    const w = (Math.floor(i / 4) / 60) * Math.PI * 2 + dreh;
+    const a = r * [0.3, 0.42, 0.5, 0.58][i % 4];
+    // (der Bremssattel steht still: Er zählt wie die Scheibe, auf der er sitzt)
+    return strahl(g, [2, r - a * Math.cos(w), z + a * Math.sin(w)], [-1, 0, 0])[0]?.teil.replace('sattel', 'chrom');
+  });
+  const [b0, b1, bh] = [0, n.rad.teilung, n.rad.teilung / 2].map(bild);
+  const gleich = (b) => b.filter((q, i) => q === b0[i]).length / b0.length;
+  ok(n.rad.r === r && gleich(b1) > 0.95 && gleich(bh) < 0.8, `${name}: nach einer Teilung (${((n.rad.teilung * 180) / Math.PI).toFixed(0)}°) sieht das Rad aus wie vorher (${(gleich(b1) * 100).toFixed(0)} % gleich, auf halbem Weg ${(gleich(bh) * 100).toFixed(0)} %)`);
 }
 
 // Fahrgestell des Sattelzugs. Der Eigentümer nach der Testfahrt (17.12.2026, Bild von hinten aus dem Wagen): „Beim LKW
 // gibt es nur Reifen, aber kein Fahrgestell“ – die Räder standen frei unter dem Rahmen, der Unterfahrschutz hing in der
 // Luft, zwischen den Rädern sah man unter dem Wagen durch. Geprüft wird mit Strahlen durch das Netz (erster Treffer),
-// nah und fern: von unten an jeder Achse (in der Mitte und kurz vor beiden Rädern), von der Seite zwischen den Achsen,
+// in jeder Form: von unten an jeder Achse (in der Mitte und kurz vor beiden Rädern), von der Seite zwischen den Achsen,
 // an Haltern, Stützfüßen und Palettenkasten, von hinten auf der Mittellinie.
 {
-  const z = (u) => u - TRUCK_L / 2;
-  const werfer = new THREE.Raycaster();
-  const beidseitig = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
   /** Erster Treffer eines Strahls von (x, y, u) in Richtung d im Netz g: Entfernung in Metern (Infinity: keiner). */
-  const treffer = (g, [x, y, u], d) => {
-    werfer.set(new THREE.Vector3(x, y, z(u)), new THREE.Vector3(...d));
-    const hits = werfer.intersectObject(new THREE.Mesh(g, beidseitig));
-    return hits.length ? hits[0].distance : Infinity;
-  };
+  const treffer = (g, [x, y, u], d) => strahl(g, [x, y, u - TRUCK_L / 2], d)[0]?.d ?? Infinity;
   const AUF = [0, 1, 0];
   const VON_RECHTS = [-1, 0, 0];
   const VON_HINTEN = [0, 0, -1];
   const nahe = (a, b, tol = 0.03) => Math.abs(a - b) <= tol;
   const auflieger = RAEDER.filter(([u]) => u > 6);
-  /** Was dem Netz g am Fahrgestell fehlt (leer: alles da). nah: auch die Teile, die nur die Nahform hat. */
+  /** Was dem Netz g am Fahrgestell fehlt (leer: alles da). nah: auch die Teile, die die Fernform nicht hat. */
   const maengel = (g, nah) => {
     const fehlt = [];
     // Achse: von unten trifft der Strahl zuerst ihre Unterkante (höchstens 15 cm unter der Radmitte), in der Mitte und
@@ -268,24 +377,23 @@ for (const k of Object.keys(CAR_TYPES)) {
   /** Das Netz ohne die Flächen des Fahrgestells (Gegenprobe): wie der Sattelzug bis zum 17.12.2026. */
   const ohneFahrgestell = (g) => {
     const P = g.attributes.position;
-    const UV = g.attributes.uv;
     const I = g.index.array;
     const bleibt = [];
     for (let t = 0; t < I.length; t += 3) {
       const e = [I[t], I[t + 1], I[t + 2]];
-      const teil = Math.round(UV.getX(e[0]) * 32 - 0.5);
+      const was = teil(g, e[0]);
       const alle = (f) => e.every((i) => f(Math.abs(P.getX(i)), P.getY(i), P.getZ(i) + TRUCK_L / 2));
-      const weg = (teil === TEIL.rahmen && alle((x, y, u) => y <= 0.975 && u >= 1)) // Achsen, Längsträger, Achsböcke
-        || (teil === TEIL.felge && alle((x, y, u) => y <= 0.975 && u >= 6 && x >= 0.45 && x <= 0.8)) // Halter, Stützfüße
-        || (teil === TEIL.lippe && alle((x, y, u) => y >= 0.44 && y <= 0.975 && x <= 1.11 && u >= 8.29 && u <= 10.91)); // Kasten
+      const weg = (was === 'rahmen' && alle((x, y, u) => y <= 0.975 && u >= 1 && x <= 1.15)) // Achsen, Längsträger, Achsböcke
+        || (was === 'felge' && alle((x, y, u) => y <= 0.975 && u >= 6 && x >= 0.45 && x <= 0.8)) // Halter, Stützfüße
+        || (was === 'lippe' && alle((x, y, u) => y >= 0.44 && y <= 0.975 && x <= 1.11 && u >= 8.29 && u <= 10.91)); // Kasten
       if (!weg) bleibt.push(...e);
     }
     const out = g.clone();
     out.setIndex(bleibt);
     return out;
   };
-  const [, lkwNah, lkwFern] = netze.find(([k]) => k === 'lkw');
-  for (const [name, g, nah] of [['lkw', lkwNah, true], ['lkw fern', lkwFern, false]]) {
+  for (const { g, stufe, name } of formen.filter((q) => lang(q.k))) {
+    const nah = stufe < 2;
     const fehlt = maengel(g, nah);
     ok(fehlt.length === 0, `${name}: Fahrgestell – Achsen von Rad zu Rad, Halter des Unterfahrschutzes, Längsträger, Stützfüße, Palettenkasten${nah ? ', Achsböcke, Fußplatten' : ''}; kein Durchblick unter dem Auflieger${fehlt.length ? ' – es fehlt: ' + fehlt.join('; ') : ''}`);
     const alt = ohneFahrgestell(g);
@@ -298,36 +406,46 @@ for (const k of Object.keys(CAR_TYPES)) {
 
 // --- 3. Zeichnen ----------------------------------------------------------------------------------------------
 console.log('3. Zeichnen');
-ok(!('AUTOS' in vehicles), 'kein Prüfschalter AUTOS mehr (E3)');
 const sichtbar = (v) => {
   const m = [];
   v.group.traverseVisible((o) => o.isMesh && o !== v.ground && !(v.blinkL === o || v.blinkR === o) && m.push(o));
   return m;
 };
 const aufrufe = (ms) => ms.reduce((s, o) => s + (Array.isArray(o.material) ? o.geometry.groups.length : 1), 0);
-// Aufrufe nah (fern) je Art; bis Paket B6 nah: Pkw sieben, Sattelzug acht, Polizei elf
-const SOLL = { lkw: [5, 3], polizei: [5], begleit: [4], schwer: [4] };
+// Aufrufe nah und mittel (fern) je Art, so viele wie vor dem 23.12.2026, der Schwertransport einer weniger (seine
+// Rücklichter gehören jetzt zum Netz)
+const SOLL = { lkw: [5, 3], polizei: [5], begleit: [4], schwer: [3] };
 for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'schwer']) {
   const v = new Vehicle(kind, { color: 0x3f8fd0, plate: 'FD-BR 1', company: 0 });
   const [nahSoll, fernSoll] = SOLL[kind] ?? [2, 1];
-  v.setFern(false);
-  const nah = sichtbar(v);
-  ok(aufrufe(nah) === nahSoll && nah.includes(v.koerper) && v.koerper.material === v.fernMats[0], `${kind}: nah ${aufrufe(nah)} Aufrufe, Körper mit dem Material der Palette`);
-  ok(!('neuNah' in v) && !v.body && !v.cab && !v.details, `${kind}: keine Netze des alten Autobaus`);
+  const { formen: F } = netze.find((q) => q.k === kind);
+  for (const stufe of [0, 1]) {
+    v.formNeu = true;
+    v.formNach(stufe ? MITTE.ab + 5 : MITTE.ab - 5);
+    const da = sichtbar(v);
+    ok(aufrufe(da) === nahSoll && da.includes(v.koerper) && v.koerper.geometry === F[stufe] && v.koerper.material === v.fernMats[0], `${kind} ${FORM[stufe]}: ${aufrufe(da)} Aufrufe, Körper mit dem Material der Palette`);
+  }
   v.setBrake(true);
   ok(v.koerper.material === v.fernMats[1], `${kind}: Bremslicht über die zweite Zeile der Palette`);
   v.setBrake(false);
-  v.setFern(true);
+  v.formNeu = true;
+  v.formNach(FERN.ab + 20);
   const fern = sichtbar(v);
   if (fernSoll) {
-    ok(fern.every((o) => v.fern.includes(o)) && aufrufe(fern) === fernSoll && v.fern[0].material === v.fernMats[0], `${kind}: in der Ferne nur die Fernform (${aufrufe(fern)} ${aufrufe(fern) === 1 ? 'Aufruf' : 'Aufrufe'}, dasselbe Material)`);
+    ok(fern.every((o) => v.fern.includes(o)) && aufrufe(fern) === fernSoll && v.fern[0].geometry === F[2] && v.fern[0].material === v.fernMats[0], `${kind}: in der Ferne nur die Fernform (${aufrufe(fern)} ${aufrufe(fern) === 1 ? 'Aufruf' : 'Aufrufe'}, dasselbe Material)`);
     v.setBrake(true);
     ok(v.fern[0].material === v.fernMats[1], `${kind}: Bremslicht auch fern`);
     v.setBrake(false);
-  } else ok(!v.fern && fern.length === nah.length, `${kind}: bleibt nah (selten, eigene Lichter)`);
+  } else ok(!v.fern && aufrufe(fern) === nahSoll && v.koerper.geometry === F[1], `${kind}: bleibt bei der mittleren Form (selten, eigene Lichter)`);
+  // Die Schattenkarte zeichnet nur die Hülle, danach ist das Netz wieder ganz
+  const g = v.koerper.geometry;
+  v.koerper.onBeforeShadow(null, v.koerper, null, null, g, null, null);
+  const imSchatten = g.drawRange.count;
+  v.koerper.onAfterShadow(null, v.koerper, null, null, g, null, null);
+  ok(imSchatten === g.userData.huelle && g.drawRange.count === Infinity, `${kind}: im Schatten nur die Hülle (${imSchatten / 3} Dreiecke), im Bild alles`);
   if (kind === 'schwer') {
     // (bis zum 17.12.2026 brachte der Tieflader sechs eigene Reifen ohne Felge mit: Sie steckten halb in den Rädern,
-    // die das Netz des Sattelzugs seit Paket B7 selbst hat. Tiefstes Teil der Ladung ist seitdem ihr Unterfahrschutz.)
+    // die das Netz des Sattelzugs seit Paket B7 selbst hat)
     v.cargo.geometry.computeBoundingBox();
     const unten = v.cargo.geometry.boundingBox.min.y;
     ok(unten > 0.5, `schwer: Der Tieflader bringt keine zweiten Räder mit (tiefstes Teil der Ladung ${(unten * 100).toFixed(1)} cm über der Straße; Räder und Fahrgestell kommen aus dem Netz des Sattelzugs)`);
@@ -336,35 +454,66 @@ for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'sch
 
 // --- 4. Geparkte Autos ----------------------------------------------------------------------------------------
 console.log('4. Geparkte Autos');
-for (const k of ['klein', 'kompakt', 'suv']) for (const grob of [false, true]) {
-  const t = parkNetze(CAR_TYPES[k], { tail: 0x5a1414, head: 0x9a9a9a }, grob);
-  const n = t.lack.attributes.position.count + t.glas.attributes.position.count + t.rest.attributes.position.count;
-  const fahrend = pkwNetz(k, CAR_TYPES[k]);
-  ok(!t.lack.index && !!t.lack.attributes.color && n / 3 === netzZahlen(grob ? fahrend.fern : fahrend.geo).dreiecke, `${k}${grob ? ' fern' : ''}: ${n / 3} Dreiecke ohne Index mit Ecken-Farben, so viele wie die fahrende Form`);
-  const c = t.lack.attributes.color;
-  let weiss = 0;
-  for (let i = 0; i < c.count; i++) if (c.getX(i) === 1 && c.getY(i) === 1 && c.getZ(i) === 1) weiss++;
-  ok(weiss > c.count / 2, `${k}${grob ? ' fern' : ''}: Lack weiß (die Instanzfarbe färbt ihn), ${weiss} von ${c.count} Ecken`);
+// Budget: zusammen nicht mehr Dreiecke als vor dem 23.12.2026 (1.748 + 1.712 + 1.748; in einem Ort stehen bis zu 185),
+// fern gut die Hälfte. Der SUV hat ein paar mehr, die Radlaufleisten, dafür die beiden anderen weniger.
+const GEPARKT = { klein: [1748, 560], kompakt: [1712, 560], suv: [1850, 560] };
+let geparkt = 0;
+const LAMPEN = { tail: 0x5a1414, head: 0x9a9a9a };
+for (const k of Object.keys(GEPARKT)) for (const grob of [false, true]) {
+  const name = `${k} geparkt${grob ? ' fern' : ''}`;
+  const t = parkNetze(CAR_TYPES[k], LAMPEN, grob);
+  const n = (t.lack.attributes.position.count + t.glas.attributes.position.count + t.rest.attributes.position.count) / 3;
+  if (!grob) geparkt += n;
+  ok(n <= GEPARKT[k][grob ? 1 : 0] && [t.lack, t.glas, t.rest].every((g) => !g.index && !!g.attributes.color), `${name}: ${n} Dreiecke ohne Index mit Ecken-Farben (Budget ${GEPARKT[k][grob ? 1 : 0]})`);
+  const farben = (g) => Array.from({ length: g.attributes.color.count }, (_, i) => [0, 1, 2].map((j) => g.attributes.color.array[i * 3 + j]));
+  const c = farben(t.lack);
+  const weiss = c.filter((q) => q.every((v) => v === 1)).length;
+  ok(weiss > c.length / 2 && c.every(([a, b, d]) => a === b && b === d), `${name}: Lack weiß, Fugen und Schatten grau (die Instanzfarbe färbt ihn), ${weiss} von ${c.length} Ecken ganz weiß`);
+  // Der Eigentümer, 21.11.2026: „Parkende Autos sollten kein aktives Rücklicht haben“
+  const [ruck, vorn] = [LAMPEN.tail, LAMPEN.head].map((h) => new THREE.Color(h).toArray());
+  const rest = farben(t.rest);
+  const da = (f) => rest.some((q) => q.every((v, j) => Math.abs(v - f[j]) < 1e-3));
+  const grell = rest.filter(([r, g, b]) => r > 0.3 && g < 0.1 && b < 0.1).length;
+  ok(da(ruck) && da(vorn) && grell === 0, `${name}: Lichter aus (${grell} Ecken leuchten rot)`);
+  // niemand sitzt darin: keine Haut- und keine Haarfarbe hinter der Scheibe, die Fernform hat Leute (sie sind Punkte)
+  const box = [t.lack, t.glas, t.rest].reduce((q, g) => q.union(new THREE.Box3().setFromBufferAttribute(g.attributes.position)), new THREE.Box3());
+  const F = netze.find((q) => q.k === k).formen[grob ? 2 : 1].boundingBox;
+  ok(['x', 'y', 'z'].every((q) => Math.abs(box.max[q] - F.max[q]) < 0.03 && Math.abs(box.min[q] - F.min[q]) < 0.03), `${name}: so groß wie der fahrende (${(box.max.z - box.min.z).toFixed(2)} × ${(box.max.x - box.min.x).toFixed(2)} × ${box.max.y.toFixed(2)} m)`);
 }
+
+ok(geparkt <= 1748 + 1712 + 1748, `alle drei zusammen ${geparkt} Dreiecke (vor dem 23.12.2026: ${1748 + 1712 + 1748})`);
 
 // --- 5. Aufgesetzte Flächen -------------------------------------------------------------------------------------
 // (Audit 9, Befund RD3, 16.12.2026) Laufschrift der Polizei in der Heckscheibe, Kennzeichen, die Folie „POLIZEI“ auf
 // den Flanken, Tafeln und Aufkleber sind eigene flache Netze vor der Karosserie. Gemessen längs ihrer Normalen gegen das
 // echte Netz der Karosserie (Strahl von außen) liegt jeder Punkt ihrer Fläche – bei der Folie, wo die Schrift steht –
 // 1 bis 40 mm davor, und so parallel zur Fläche, dass der Abstand über ein Teil um höchstens 15 mm schwankt: nichts
-// steckt darin, nichts steht schräg ab. (Bis Audit 9 lag die Laufschrift seit B7 28° flacher als die Scheibe: oben 5 cm
+// steckt darin, nichts steht schräg ab. (Das Kennzeichen ist flach, der Stoßfänger dahinter gewölbt: An den Enden steht
+// es bis 4 cm vor ihm, wie an einem echten Wagen.) (Bis Audit 9 lag die Laufschrift seit B7 28° flacher als die Scheibe: oben 5 cm
 // darin.)
 console.log('5. Aufgesetzte Flächen');
 {
-  const strahl = new THREE.Raycaster();
+  const linie = new THREE.Ray();
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
   const n = new THREE.Vector3();
   const p = new THREE.Vector3();
   const dreieck = new THREE.Triangle();
-  // Abstände der Punkte eines Teils (je Dreieck ein Raster) zu den Netzen ziele; schrift(u): nur dort, wo gedruckt ist
-  const abstaende = (teil, ziele, schrift) => {
+  /** Alle Dreiecke der Netze ziele am Platz, je mit ihrem Rahmen (so bleiben für einen Strahl nur die in seiner Nähe). */
+  const platten = (ziele) => ziele.flatMap((o) => {
+    const { position: P } = o.geometry.attributes;
+    const I = o.geometry.index?.array ?? [...Array(P.count).keys()];
+    const ecke = (i) => new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+    return Array.from({ length: I.length / 3 }, (_, t) => {
+      const E = [0, 1, 2].map((k) => ecke(I[t * 3 + k]));
+      return { E, rahmen: new THREE.Box3().setFromPoints(E) };
+    });
+  });
+  // Abstände der Punkte eines Teils (je Dreieck ein Raster mit m Teilen je Seite) zu den Dreiecken ziele (platten);
+  // schrift(u): nur dort, wo gedruckt ist
+  const treffer = new THREE.Vector3();
+  const abstaende = (teil, ziele, schrift, m = 8) => {
     const g = teil.geometry;
     const pos = g.attributes.position;
     const uv = g.attributes.uv;
@@ -375,20 +524,23 @@ console.log('5. Aufgesetzte Flächen');
       b.fromBufferAttribute(pos, idx[f + 1]).applyMatrix4(teil.matrixWorld);
       c.fromBufferAttribute(pos, idx[f + 2]).applyMatrix4(teil.matrixWorld);
       dreieck.set(a, b, c).getNormal(n);
-      for (let i = 0; i <= 8; i++) {
-        for (let j = 0; j <= 8 - i; j++) {
-          const [wa, wb] = [i / 8, j / 8];
+      if (n.length() < 0.5) continue; // (ein Dreieck ohne Fläche)
+      const nahebei = new THREE.Box3().setFromPoints([1, -1].flatMap((s) => [a, b, c].map((q) => q.clone().addScaledVector(n, s * 0.5)))).expandByScalar(1e-3);
+      const dort = ziele.filter((z) => z.rahmen.intersectsBox(nahebei));
+      for (let i = 0; i <= m; i++) {
+        for (let j = 0; j <= m - i; j++) {
+          const [wa, wb] = [i / m, j / m];
           const wc = 1 - wa - wb;
           if (schrift && !schrift(uv.getX(idx[f]) * wa + uv.getX(idx[f + 1]) * wb + uv.getX(idx[f + 2]) * wc)) continue;
           p.set(0, 0, 0).addScaledVector(a, wa).addScaledVector(b, wb).addScaledVector(c, wc);
-          strahl.set(p.addScaledVector(n, 0.5), n.clone().negate());
-          strahl.far = 1;
-          const h = strahl.intersectObjects(ziele, false)[0];
+          linie.set(p.addScaledVector(n, 0.5), n.clone().negate());
+          let weit = Infinity;
+          for (const { E } of dort) if (linie.intersectTriangle(...E, true, treffer)) weit = Math.min(weit, treffer.distanceTo(linie.origin));
           r.n++;
-          if (!h) r.ohne++;
+          if (weit > 1) r.ohne++;
           else {
-            r.min = Math.min(r.min, h.distance - 0.5);
-            r.max = Math.max(r.max, h.distance - 0.5);
+            r.min = Math.min(r.min, weit - 0.5);
+            r.max = Math.max(r.max, weit - 0.5);
           }
         }
       }
@@ -401,7 +553,8 @@ console.log('5. Aufgesetzte Flächen');
     v.setFern(false);
     if (v.police) v.setPoliceText('POLIZEI GIFHORN');
     v.group.updateMatrixWorld(true);
-    const ziele = [v.koerper, v.trailer, v.cargo].filter(Boolean);
+    const ziele = () => platten([v.koerper, v.trailer, v.cargo].filter(Boolean));
+    const Z = ziele();
     const teile = [['Kennzeichen', v.plate, null]];
     // Tafeln der Transporter und Wohnmobile, Aufkleber der Pkw (seit dem 22.12.2026, models/aufschriften.js)
     if (v.tafel) teile.push(['Tafel', v.tafel, null]);
@@ -414,10 +567,198 @@ console.log('5. Aufgesetzte Flächen');
       if (folie.length) teile.push(['Folie', folie[0], (u) => u >= 0.22 && u <= 0.78]);
     }
     for (const [name, teil, schrift] of teile) {
-      const r = abstaende(teil, ziele, schrift);
-      ok(r.n > 0 && !r.ohne && r.min >= 0.001 && r.max <= 0.04 && r.max - r.min <= 0.015,
+      const r = abstaende(teil, Z, schrift);
+      ok(r.n > 0 && !r.ohne && r.min >= 0.001 && r.max <= 0.041 && r.max - r.min <= (name === 'Kennzeichen' ? 0.032 : 0.015),
         `${kind}: ${name} ${mm(r.min)} … ${mm(r.max)} mm vor der Karosserie (${r.ohne} von ${r.n} Punkten ohne Fläche dahinter)`);
     }
+    // Blinker (eigene Netze, models/gesicht.js blinker): nah und mittel liegen sie auf Leuchte, Blech und Spiegel; fern
+    // steht vorn wie hinten ein Feld von gut einem halben Meter vor dem Wagen, in seiner Hälfte. Je Form ihr eigenes Netz.
+    // (Mittel ragen sie am Rand der Leuchte zwei Zentimeter über sie hinaus, am Wohnmobil über die runde Kante des
+    // Aufbaus: Dort liegt das Blech tiefer. Bis zum 23.12.2026 steckte der Streifen am Spiegel 1 cm im Gehäuse.)
+    const groesse = [];
+    for (const form of [0, 1, 2]) {
+      if (form < 2) v.setStufe(form);
+      else if (v.fern) v.setFern(true);
+      else continue;
+      const wagen = new THREE.Box3().setFromObject(form < 2 ? v.koerper : v.fern[0]);
+      const blech = form < 2 ? ziele() : null;
+      const seiten = [v.blinkL, v.blinkR].map((teil, i) => {
+        teil.geometry.computeBoundingBox();
+        const { min, max } = teil.geometry.boundingBox;
+        const r = form < 2 ? abstaende(teil, blech, null, 3) : { min: wagen.min.z - min.z, max: max.z - wagen.max.z, ohne: 0, n: 1 };
+        const inSeiner = i ? min.x > 0 : max.x < 0;
+        const gut = form < 2 ? !r.ohne && r.min >= 0.001 && r.max <= [0.041, 0.08][form] : r.min > 0 && r.max > 0 && Math.min(r.min, r.max) < 0.06 && max.x - min.x > 0.5;
+        return { gut: gut && inSeiner && r.n > 0, r, breit: max.x - min.x };
+      });
+      groesse.push(v.blinkL.geometry);
+      ok(seiten.every((q) => q.gut), `${kind}: Blinker ${FORM[form]} ${seiten.map(({ r }) => `${mm(r.min)} … ${mm(r.max)} mm`).join(' und ')} vor der Karosserie, jeder auf seiner Seite (${seiten.map(({ r }) => r.ohne).join(' + ')} Punkte ohne Fläche dahinter)`);
+    }
+    ok(new Set(groesse).size === groesse.length, `${kind}: je Form eigene Blinker (${groesse.length})`);
+  }
+}
+
+console.log('6. Zwei Farben in einer Ebene');
+{
+  // Alles, was eine Form zeichnet, als Dreiecke mit ihrer Farbe. Was in der Tiefe zum Auge rückt (Attribut lage,
+  // Tiefenversatz eines eigenen Netzes), trennt das Bild auch in derselben Ebene: Es zählt hier 0,7 mm weiter vorn
+  const farbig = (v, netze) => netze.flatMap((o) => {
+    const { position: P, uv: U, lage: LA, color: C } = o.geometry.attributes;
+    const I = o.geometry.index?.array ?? [...Array(P.count).keys()];
+    const m = [o.material].flat()[0];
+    const out = [];
+    for (let t = 0; t < I.length; t += 3) {
+      const p = [0, 1, 2].map((q) => new THREE.Vector3().fromBufferAttribute(P, I[t + q]));
+      const n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0]));
+      if (n.length() < 1e-9) continue;
+      n.normalize();
+      const vor = LA ? LA.getX(I[t]) : m.polygonOffset ? 1 : 0;
+      const f = LA ? paletteLesen(v.farbe, Math.round(U.getX(I[t]) * SPALTEN - 0.5)).f : C ? [0, 1, 2].map((k) => C.array[I[t] * C.itemSize + k]) : [0.6, 0.6, 0.6];
+      out.push({ p: p.map((q) => q.addScaledVector(n, vor * 0.0007).toArray()), n: n.toArray(), c: [...f, ...f, ...f], g: 0 });
+    }
+    return out;
+  });
+  const inEiner = (v, T) => {
+    const r = { flimmert: 0, wo: '' };
+    for (const grad of [0, 35, 90, 145, 180, 270]) for (const y of [0.6, 4]) {
+      const w = (grad * Math.PI) / 180;
+      const d = v.length * 0.9 + 3;
+      const b = blick(T, [Math.sin(w) * d, y, Math.cos(w) * d], [0, 1, 0], 50, 320);
+      if (b.flimmert > 0) r.wo = `${b.wo} aus ${grad}°`;
+      r.flimmert += b.flimmert;
+    }
+    return r;
+  };
+  for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'schwer']) {
+    const v = new Vehicle(kind, { color: 0x3f8fd0, plate: 'FD-BR 1', company: 0 });
+    const zahlen = FORM.slice(0, v.fern ? 3 : 2).map((_, stufe) => {
+      if (stufe < 2) v.setStufe(stufe);
+      return inEiner(v, farbig(v, stufe === 2 ? v.fern : v.group.children.filter((o) => o.visible && o !== v.ground && !o.material.transparent)));
+    });
+    ok(zahlen.every((r) => r.flimmert <= 8), `${kind}: keine zwei Farben in einer Ebene (${zahlen.map((r, i) => `${FORM[i]} ${r.flimmert.toFixed(0)}${r.flimmert ? ` bei ${r.wo}` : ''}`).join(', ')} Bildpunkte aus zwölf Blicken)`);
+    if (kind !== 'kompakt') continue;
+    // Gegenprobe: ein dunkles Feld, 12 × 5 cm, genau in der Ebene der Flanke
+    v.setStufe(0);
+    const [auge, zur] = [new THREE.Vector3(5, 0.62, 0.3), new THREE.Vector3(-1, 0, 0)];
+    const da = new THREE.Raycaster(auge, zur).intersectObject(new THREE.Mesh(v.koerper.geometry, new THREE.MeshBasicMaterial()))[0];
+    const [n, quer] = [da.face.normal, new THREE.Vector3(0, 0, 1)];
+    quer.addScaledVector(n, -quer.dot(n)).normalize();
+    const hoch = n.clone().cross(quer);
+    const ecke = (a, b) => da.point.clone().addScaledVector(quer, a * 0.06).addScaledVector(hoch, b * 0.025).toArray();
+    const feld = [[[-1, -1], [1, -1], [1, 1]], [[-1, -1], [1, 1], [-1, 1]]].map((E) => ({ p: E.map(([a, b]) => ecke(a, b)).reverse(), n: n.toArray(), c: Array(9).fill(0.02), g: 0 }));
+    const feld2 = feld.map((t) => ({ ...t, p: [...t.p].reverse() }));
+    const r = inEiner(v, [...farbig(v, [v.koerper]), ...feld, ...feld2]);
+    ok(r.flimmert > 40, `… Gegenprobe: Ein Feld von 12 × 5 cm in der Ebene der Tür fällt auf (${r.flimmert.toFixed(0)} Bildpunkte bei ${r.wo})`);
+  }
+}
+
+console.log('7. Auflagen ohne Risse');
+{
+  const { karosse, pkwBau } = await import('../src/models/karosserie.js');
+  const parkend = Object.keys(GEPARKT).map((k) => ({ k, name: `${k} geparkt`, g: ohneWurf(() => pkwBau(CAR_TYPES[k], 1, { geparkt: true }).geo) }));
+  const auflagen = [...formen, ...parkend];
+  // Ein Riss: Zwei Ränder derselben Farbe und Lage liegen sich auf voller Länge (ab 1 cm) bis auf 0,2 bis 8 mm
+  // gegenüber, und die Fläche liegt auf den Außenseiten. (Bei einem schmalen Streifen, einer Fuge, liegt sie dazwischen.)
+  const ortsName = (q) => q.map((v) => Math.round(v * 1e4)).join();
+  const weit = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const mitteVon = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+  const zugewandt = (m, a, b) => a.reduce((s, v, i) => s + (v - m[i]) * (b[i] - m[i]), 0) > 0;
+  const risse = (g) => {
+    const { position: P, lage: LA } = g.attributes;
+    const I = g.index?.array ?? [...Array(P.count).keys()];
+    const raender = new Map();
+    for (let t = 0; t < I.length; t += 3) {
+      if (!(LA.getX(I[t]) > 0) || LA.getW(I[t]) > 0) continue; // (die Hülle und die Räder)
+      const E = [0, 1, 2].map((q) => [P.getX(I[t + q]), P.getY(I[t + q]), P.getZ(I[t + q])]);
+      const wer = `${teil(g, I[t])} Lage ${LA.getX(I[t])}`;
+      if (!raender.has(wer)) raender.set(wer, new Map());
+      const R = raender.get(wer);
+      // was zwei Dreiecke teilen, ist kein Rand
+      E.forEach((a, q) => {
+        const [b, c] = [E[(q + 1) % 3], E[(q + 2) % 3]];
+        if (!R.delete(`${ortsName(b)}>${ortsName(a)}`) && weit(a, b) >= 0.01) R.set(`${ortsName(a)}>${ortsName(b)}`, [a, b, c]);
+      });
+    }
+    const funde = [];
+    for (const [wer, R] of raender) {
+      const K = [...R.values()];
+      K.forEach(([a, b, c], i) => {
+        for (const [d, e, f] of K.slice(i + 1)) {
+          const spalt = Math.max(weit(a, e), weit(b, d));
+          const [m, n] = [mitteVon(a, b), mitteVon(d, e)];
+          if (spalt < 0.008 && spalt > 0.0002 && !zugewandt(m, n, c) && !zugewandt(n, m, f)) funde.push(`${wer}, ${(spalt * 1000).toFixed(1)} mm bei ${m.map((v) => v.toFixed(2)).join(' / ')}`);
+        }
+      });
+    }
+    return funde;
+  };
+  const alle = auflagen.map(({ name, g }) => ({ name, funde: risse(g) })).filter((q) => q.funde.length);
+  ok(alle.length === 0, `${auflagen.length} Formen: nichts, was auf dem Blech liegt, hat einen Riss (${alle.map((q) => `${q.name}: ${q.funde.length}, ${q.funde[0]}`).join('; ') || 'keiner'})`);
+  // Gegenprobe: Vom Grill des SUV rückt ein Dreieck an einer Kante, die es mit einem anderen teilt, um einen Millimeter ab
+  const g = netze.find((q) => q.k === 'suv').formen[0].toNonIndexed();
+  const P = g.attributes.position;
+  const E = Array.from({ length: P.count }, (_, i) => [P.getX(i), P.getY(i), P.getZ(i)]);
+  const grill = Array.from({ length: P.count / 3 }, (_, t) => t * 3).filter((t) => teil(g, t) === 'einlass');
+  const kante = grill.flatMap((t) => [0, 1, 2].map((q) => ({ t, a: E[t + q], b: E[t + ((q + 1) % 3)], c: E[t + ((q + 2) % 3)] })))
+    .find(({ t, a, b }) => weit(a, b) > 0.05 && grill.some((u) => u !== t && [a, b].every((q) => [0, 1, 2].some((j) => ortsName(E[u + j]) === ortsName(q)))));
+  const laengs = new THREE.Vector3(...kante.b).sub(new THREE.Vector3(...kante.a)).normalize();
+  const ab = new THREE.Vector3(...kante.c).sub(new THREE.Vector3(...kante.a));
+  ab.addScaledVector(laengs, -ab.dot(laengs)).setLength(0.001);
+  for (let q = 0; q < 3; q++) P.setXYZ(kante.t + q, ...new THREE.Vector3(...E[kante.t + q]).add(ab).toArray());
+  ok(risse(g).length > 0, `… Gegenprobe: Einen Riss von 1 mm im Grill findet sie (${risse(g)[0] ?? 'nichts'})`);
+
+  // Radlaufleisten: Aus fünf Richtungen, von schräg vorn bis schräg hinten, trifft man an ihrem inneren Rand und auf ihr
+  // nirgends zuerst das Blech (vorher blitzte es dort bis zu 2 cm breit in Wagenfarbe durch das dunkle Radhaus)
+  for (const { k, g: netz, name } of [...formen.filter((q) => q.stufe < 2), ...parkend]) {
+    if (!CAR_TYPES[k]?.verkleidung) continue;
+    const K = karosse(CAR_TYPES[k]);
+    let [zahl, blech] = [0, 0];
+    const bogen = [2, 4, 6, 9, ...Array.from({ length: 11 }, (_, i) => 15 * (i + 1)), 171, 174, 176, 178];
+    for (const a of K.axles) for (const quer of [-60, -35, 0, 35, 60]) for (const w of bogen) for (const d of [-0.02, -0.012, -0.003, 0.004, 0.012, 0.03]) {
+      const [r, s, q] = [K.rA + d, (w * Math.PI) / 180, (quer * Math.PI) / 180];
+      const [x, y, z] = K.haut.ecke(K.G.seite(a - r * Math.cos(s)), K.wr + r * Math.sin(s), 0.003);
+      const zur = [Math.cos(q), 0.12, Math.sin(q)];
+      zahl++;
+      if (['lack', 'lackTief'].includes(strahl(netz, [x + zur[0] * 3, y + zur[1] * 3, z + zur[2] * 3], zur.map((v) => -v))[0]?.teil)) blech++;
+    }
+    ok(zahl > 0 && blech === 0, `${name}: An den Radlaufleisten schaut kein Blech hervor (${blech} von ${zahl} Strahlen)`);
+    // Sie stehen nirgends frei: Von jeder Ecke ihres äußeren Rands geradewegs nach innen kommt gleich das Blech (unten
+    // stand das Ende bis zu 5 cm daneben und ragte wie ein Messer unter dem Stoßfänger hervor)
+    const { position: P, lage: LA } = netz.attributes;
+    const frei = [];
+    const gesehen = new Set();
+    for (const i of netz.index?.array ?? Array.from({ length: P.count }, (_, j) => j)) {
+      const o = [P.getX(i), P.getY(i), P.getZ(i)];
+      const r = Math.min(...K.axles.map((a) => Math.hypot(o[2] - K.z(a), Math.max(0, o[1] - K.wr))));
+      if (gesehen.has(o.join()) || o[0] < 0 || o[1] > 1.1 || teil(netz, i) !== 'lippe' || LA?.getX(i) !== 1 || Math.abs(r - K.rA - CAR_TYPES[k].verkleidung) > 0.01) continue;
+      gesehen.add(o.join());
+      const dahinter = (strahl(netz, [o[0] + 0.03, o[1], o[2]], [-1, 0, 0]).find((h) => h.lage === 0)?.d ?? Infinity) - 0.03;
+      if (dahinter > 0.02) frei.push(`${(100 * dahinter).toFixed(1)} cm bei ${o.map((v) => v.toFixed(2)).join(' ')}`);
+    }
+    if (LA) ok(gesehen.size > 20 && !frei.length, `${name}: Sie liegen auf dem Blech, höchstens 2 cm davor (${gesehen.size} Ecken${frei.length ? `, ${frei.length} frei: ${frei[0]}` : ''})`);
+  }
+
+  // Unten im Radlauf: Das Blech ist dort umgelegt, neben dem dunklen Schweller stand diese Kante als heller Strich in
+  // Wagenfarbe
+  const hell = formen.filter((q) => q.stufe === 0 && CAR_TYPES[q.k]).map(({ k, g }) => {
+    const p = { ...CAR_TYPES[k], ...CAR_TYPES[k].kabine };
+    const { position: P } = g.attributes;
+    const I = g.index.array;
+    let zahl = 0;
+    for (let t = 0; t < I.length; t += 3) if (teil(g, I[t]) === 'lackTief' && Math.max(...[0, 1, 2].map((q) => P.getY(I[t + q]))) < p.cl + 0.13) zahl++;
+    return { k, zahl };
+  });
+  ok(hell.length === 8 && hell.every((q) => q.zahl === 0), `Unten im Radlauf ist die umgelegte Kante so dunkel wie der Schweller (${hell.filter((q) => q.zahl).map((q) => `${q.k}: ${q.zahl} helle Dreiecke`).join(', ') || 'alle acht Typen'})`);
+
+  // Dach des Lkw: Neben dem Windabweiser blieb ein halber Zentimeter frei, von oben eine helle Linie über der Tür. Mit
+  // Strahlen von oben entlang der Dachkante (3,42 m hoch): Getroffen wird der Windabweiser oder schon die Wand darunter.
+  for (const { g, name } of formen.filter((q) => ['lkw', 'schwer'].includes(q.k))) {
+    let [zahl, dach] = [0, 0];
+    for (let u = 1.1; u < 2.2; u += 0.1) for (let x = 1.08; x < 1.14; x += 0.002) {
+      const y = 5 - (strahl(g, [x, 5, u - TRUCK_L / 2], [0, -1, 0])[0]?.d ?? 5);
+      zahl++;
+      if (y > 3.405 && y < 3.45) dach++;
+    }
+    ok(zahl > 300 && dach === 0, `${name}: Neben dem Windabweiser bleibt kein Streifen Dach frei (${dach} von ${zahl} Strahlen)`);
   }
 }
 

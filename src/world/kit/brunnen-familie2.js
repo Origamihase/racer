@@ -255,9 +255,9 @@ defs.fountainFish = {
     });
     // Maul vorn oben: der Strahl steigt und fällt ins Becken
     const mouth = [0, by + 1.0 + Math.cos(0.72) * 1.02, -0.05 + Math.sin(0.72) * 1.02];
-    W.jet(mouth, [0, 3.0, 0.55], wy, 0.042, JET, { apex: true, n: near ? 8 : 3, seg: near ? 6 : 3, r1: 0.03 });
+    W.jet(mouth, [0, 3.0, 0.55], wy, 0.042, JET, { apex: true, n: near ? 8 : 3, seg: near ? 6 : 3, r1: 0.05 });
     const hit = W.jet(mouth, [0, 3.0, 0.55], wy, 0.042, JET, { n: near ? 12 : 4, seg: near ? 6 : 3, r1: 0.05, ph: 0.4 });
-    W.drops([0, mouth[1] + 0.4, mouth[2] + 0.07], [0, 2.0, 0.4], wy, 10, JET, rnd, { spread: 0.25, size: 0.028 });
+    W.drops([0, mouth[1] + 0.4, mouth[2] + 0.07], [0, 2.0, 0.4], wy, 10, JET, rnd, { spread: 0.25, size: 0.028, duese: [mouth[1], 0.25] });
     W.splash(hit[0], wy + 0.012, hit[2], 0.07, 0.55, SURF, { T: 1.4 });
     W.splash(hit[0], wy + 0.012, hit[2], 0.07, 0.55, SURF, { T: 1.4, ph: 0.5 });
     // kleine Fischköpfe am Rand, spucken zur Mitte

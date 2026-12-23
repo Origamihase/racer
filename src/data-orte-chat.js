@@ -57,6 +57,7 @@ export const ORT_CHAT = {
     '„Können wir nicht einfach nett zueinander sein?“ Adam zu den Gruslern von Alsdorf 🥺',
     'Alsdorf, Grusler im Kostüm. Adam: „Rumlaufen und Fresse ziehen, das kann ich auch“ 👹',
     'Alsdorf 2024: „Wir haben einfach gesagt Halloween-Stream. Was habt ihr denn gedacht?“ 🎃',
+    'Alsdorf, Halloween 2024: „Kannst überall sein, aber du bist in Alsdorf. Was soll das?“ 🎃😂',
   ],
   Alsfeld: [
     'Alsfeld? Da musste der Chat 2022 raten, wo Adam ist. Walte wusste es zuerst 🕵️',
@@ -312,6 +313,7 @@ export const ORT_CHAT = {
     'Bay Lake? Freizeitpark-Stream auf der Florida-Reise 2024, mit krassen Achterbahnen 🎢',
     'Bay Lake 2024: zehneinhalb Stunden Freizeitpark. Der Kindheitstraum hatte Überlänge 🎢😄',
     'Bay Lake: Gurken am Weihnachtsbaum? „Üblicher Familienstreit“, sagt Adam 🥒🎄',
+    'Oldtimer in Bay Lake: „Hier parkt jemand illegal, aber der will nur kurz Brötchen holen.“ 🥖',
   ],
   Bayreuth: [
     'Bayreuth 2019 ohne Guide. Adam und die Kamera, mehr Oper braucht der Chat nicht 🎭',
@@ -528,6 +530,8 @@ export const ORT_CHAT = {
     'BrunnenTV in Bremen: „Der Neptun ist ein Wassermensch und hat Pferde mit Wasser“ 🔱⛲',
     'Bremer Panzerglas, „1635 gebaut“. Die Panzer kamen erst später dazu 🤓',
     'Bremer Zauberschwein: dreimal rubbeln, bisschen brummeln, fertig ist die Magie 🐷✨',
+    'Umfrage in Bremen: „Wir haben nämlich das Problem, dass wir keine Bremer finden.“ 🎤😂',
+    'Bremer Nebenjob: Fische füttern. „Ich weiß, was ich tue, ich mach das seit zwei Wochen.“ 🐟😂',
   ],
   Bremerhaven: [
     'Bremerhaven 2021: Maritime Tage, Volksfest zwischen den Schiffen ⚓',
@@ -666,6 +670,7 @@ export const ORT_CHAT = {
     'Chicago hat den weltweit kleinsten Eisbecher. Das Logo ist größer als das Eis 🍨',
     'Chicago: Brownies vergessen, aber zurück traut sich Adam erst mal nicht 🍫😬',
     '[unterwegs] In Chicago gibt\'s ein Lokal, da wird man beleidigt. Also wie im Chat, nur mit Pommes 🍟',
+    'Chicago 2024, Adam fragt, was er falsch gemacht hat: „Du bist durch die Tür gelaufen.“ 🚪😂',
   ],
   'Clausthal-Zellerfeld': [
     'Clausthal-Zellerfeld! 2020 Folge 3 der mysteriösen Pyjama-Streams 🛌',
@@ -1025,6 +1030,8 @@ export const ORT_CHAT = {
     'Luxemburgerinnen mit Metal-Bar in Texas: „Kann man gar nicht mehr toppen“ 🤘',
     'Fredericksburg, Texas: Kaffeehaus, Ratskeller, Texas-Deutsch. Adam: „Das ist aufregend“ ☕🤠',
     'Adam fliegt nach Texas und isst dann beim Ratskeller. Heimweh erledigt 🤠',
+    'Fredericksburg: „Ich habe erst gelesen: am Main. Ach, egal.“ Es war die Main Street 😂',
+    'Fredericksburg, Schild „No pictures“. Adam: „Wir sind in der deutschen Stadt angekommen.“ 🤓',
   ],
   'Freiburg im Breisgau': [
     'Freiburg! Wo der Pizzaautomat Adams Pizza zweimal geschluckt hat 🍕',
@@ -1035,6 +1042,7 @@ export const ORT_CHAT = {
     'Freiburg: „Ich kaufe die teuerste Lootbox für 80 Euro.“ Drin war genau ein Ding 📦',
     'Freiburg: Adam kauft eine Brosche in Comic Sans. Er leidet jetzt wenigstens stilvoll 🖍️',
     'Meister Pünktlich gab 40 € für Freiburg. Adam nennt ihn den besten Troll überhaupt 💶',
+    'Automaten-Dinner in Freiburg: „Wo gibt es jetzt die Gabel? Shit. Okay, nächster Automat.“ 🥗😂',
   ],
   Freising: [
     'Freising 2019: Erst mal die Sprachbox im Hotel vergessen 🙈',
@@ -1074,6 +1082,7 @@ export const ORT_CHAT = {
     'Muschelfest Fränkisch-Crumbach: ein Stand mit Muscheln, hundert Leute in der Schlange 🦪',
     'Muschelfest: Adam räumt seinen Schlangenplatz und dankt für die Aufmerksamkeit 🦪',
     'In Fränkisch-Crumbach fährt eine Bimmelbahn zum Flohmarkt. Schneller als die Schlange 🚂',
+    '[drin] Adam 2022: „Hier ist man mit der Natur eins“, und „allgemein schöner Boden“ 🌱😂',
   ],
   Fulda: [
     'Fulda-Weihnachtsmarkt: Gimbal verstecken, sonst gilt\'s als professionelles Equipment 🎥',
@@ -1181,6 +1190,7 @@ export const ORT_CHAT = {
     'Gifhorn 2017: Adam zahlt einem fremden Kind die Fahrt im Kinderauto. „Richtig rebellisch“ 🪙',
     'Polizei Gifhorn hat 4,8 Sterne. Adam 2017: „Gibt es ja gar nicht.“ ⭐🚓',
     'Magdeburg 2018: „Ich spende 60 Euro für Gifhorn.“ – „Nein, nicht mehr Gifhorn.“ 😂',
+    'Gifhorn 2018: „Also, irgendwas läuft hier schief in Gifhorn.“ 😂',
   ],
   'Gmund am Tegernsee': [
     'Gmund am Tegernsee 2020: ein ganzer Stream als Gruß vom See. Postkarten waren wohl aus 📮',
@@ -1286,6 +1296,9 @@ export const ORT_CHAT = {
     'Praktikant Adam in Halle an der Saale: Arbeitskleidung hübscher als sein Date-Outfit 👷',
     '2018 kamen Grüße aus Halle an der Saale bis nach Malta. Inhalt: Paramsamsam 🎶',
     'Halle an der Saale hat Adam als Praktikanten in die Werkstatt gelassen. Mutig 🔧',
+    'Adam in Halle an der Saale: „Ich bohre gerade seriös, weil … Oh, ich bin durch.“ 🔩😂',
+    'Halle 2024: „Wie proaktiv kann man Bugfixen betreiben?“ Es ging um den Wandkalender 📅😂',
+    'Werkstatt in Halle, 2024: keine Faxen! „Vor allen Dingen richtet sich das an mich.“ 🔧😇',
   ],
   Halsskov: [
     'Halsskov! Start der Skandinavien-Tour 2023, erster Stream aus Dänemark 🇩🇰',
@@ -1580,6 +1593,9 @@ export const ORT_CHAT = {
     '„Ich dachte, das ist irgendein Sand.“ Am Strand von Kapstadt stand Adam dann auf Holz 🪵',
     'Flug nach Kapstadt: Reisekissen für 43 €. Adam hat lieber den Kopf hängen lassen 😴💸',
     'Was „Kapstadt dringend braucht“? Laut Adam 2018 ein La Famila 🛒😂',
+    'Kapstadt 2018: „Kommt das Tafelsilber vom Tafelberg? Vermutlich.“ 🍽️⛰️',
+    'Kapstadt, 20. Januar 2018: „Ist Weihnachten, oder warum leuchten hier die Palmen?“ 🌴🎄',
+    'Kapstadt: „Da spielen … 15 Leute gleichzeitig Schach.“ Einer sitzt auf dem Bauern ♟️😂',
   ],
   Karlsruhe: [
     'In Karlsruhe war Adam 2019 angeblich Techniker für WLAN in Flugzeugen ✈️',
@@ -1655,6 +1671,7 @@ export const ORT_CHAT = {
     '[unterwegs] Kleve stand schon 2017 im Städtewettkampf. Geklappt hat\'s dann 2022 😅',
     'Draisine in Kleve 2022: Der Chat wollte lenken. Die Schienen waren dagegen 🛤️',
     'Schwanenbrunnen in Kleve: Baden nur nach Absprache mit dem Schwan 🦢⛲',
+    'Adam dichtet 2022 in Kleve sein Schrankenmann-Lied: „Manchmal muss man Zeilen auffüllen.“ 🎶🚧',
   ],
   Koblenz: [
     '[drin] Koblenz! 2018 kam von hier der allererste Stream aus einer Seilbahn 🚡',
@@ -1667,6 +1684,8 @@ export const ORT_CHAT = {
     'Ortsspende in Koblenz: Arrestzelle Gifhorn, Kosten übernehmen wir. 5 € lagen schon da 🚔',
     'Koblenz 2018, Tatort Parkbank: umgekippt. „Schade, dass es so weit kommen musste“ 🪑',
     'Von Koblenz direkt nach Malta: Der Chat hat dafür 515 € hingelegt. Fernweh ist teuer 🇲🇹',
+    'Am Deutschen Eck in Koblenz: „Wir können uns ans Eck begeben, ans Eck vom Eck.“ 📐😂',
+    '[drin] Adams Spürsinn: „Hier ist ein Imbiss. Das suggeriert mir dieser Aufsteller …“ 🌭🕵️',
   ],
   Konstanz: [
     '[drin] Konstanz! Hier schleppte Adam 2017 den ganzen Abend ein Rohr vom Sperrmüll mit 😂',
@@ -1704,6 +1723,8 @@ export const ORT_CHAT = {
     '„Nur ein kleiner Bonusstream ohne große Zusatzkosten.“ Dann kam in Krakau die Kutsche 🐎💸',
     'Kutschfahrt in Krakau: 30 verstanden, 300 gemeint. Eine Null kann so teuer sein 🐎',
     'Riesenleinwand in Krakau: Eigentlich lief da SkylineTV. Nur aufgeschaltet hat\'s keiner 📺',
+    'Krakau 2017, der Chat fragt: Welchen Teil von Polen? Adam: „Süd.“ 🧭😂',
+    'Krakaus Kutschpferde, sind das Kampfpferde? „Das glaube ich nicht. Die sind zu nett.“ 🐴😇',
   ],
   Kranenburg: [
     'Draisine 2022: „Ich bin der Schrankenmann, damit die Draisine passieren kann“ 🎶',
@@ -2046,6 +2067,7 @@ export const ORT_CHAT = {
     'Schild in Marburg: kein Aufzug, keine Sauna, keine Grillhütte. Und leider kein Klo 🪧',
     'Adam prüft in Marburg ein Schild: Landgrafenschloss, mal zusammen, mal getrennt 🤓🏰',
     'Harte Verhandlungen in Marburg 2018: „Ich habe 5000 Euro geboten“. Hat nicht gereicht 💸',
+    'Marburg 2018, abends endlich ein offener Kiosk: „Das war so unfassbar schwer …“ 🏪😅',
   ],
   Markkleeberg: [
     'Thailand-Festival Markkleeberg 2025, es gibt Wurm: „Ich möchte einen Joker einlösen“ 🐛',
@@ -2243,6 +2265,10 @@ export const ORT_CHAT = {
     'New York 2024: 20 $ für bunte Schokolinsen. „Das sind nur drei Stück gewesen“ 😳',
     'LED-Wand am Times Square, Adam ganz groß im Bild. Und die Leute? Alle am Telefonieren 📺',
     'New York 2024: Adam fragt, ob er mit der Guthabenkarte von La Famila zahlen kann 💳😂',
+    'Gullys in New York: „In keiner anderen Stadt habe ich gesehen, dass die so dampfen können.“ 🗽',
+    'New York hat rund 6000 Hochhäuser, „500 mehr als die virtuelle SkylineTV-Stadt hat“ 🏙️🤓',
+    'New York, zwei leere Etagen im Wolkenkratzer. Adam 2024: „Filmfehler!“ 🏙️😂',
+    'New York: Adam interviewt lieber die Hunde als die Herrchen. „Wuff, wuff, wuff!“ 🐕🎤',
   ],
   'Newport Beach': [
     'Newport Beach 2022: Ein Fotograf hatte im Chat eingeladen – und Adam kam vorbei 📸',
@@ -2580,6 +2606,7 @@ export const ORT_CHAT = {
     'Rotterdam 2024, Merch-Stand leer gekauft: „ich habe meine Kaufsucht befriedigt“ 🛍️',
     'Einkaufstüte in Rotterdam: „Oh Gott, das ist so schwer.“ Drin sind zwei Trinkflaschen 🛍️',
     'Rotterdam 2024: Adam zieht per Zufall Merch. Ergebnis: „eine sehr hässliche Cap“ 🧢',
+    'Rotterdam 2024, eine Kappe als Geschenk: „Leberwurstfarben.“ – „Ja, kann man so sagen.“ 🧢😂',
   ],
   Röttle: [
     'Skandinavien-Tour 2023: fast acht Stunden live bis Röttle. Kennt jeder. Also jetzt 😎',
@@ -2656,6 +2683,8 @@ export const ORT_CHAT = {
     'Stehroller in San Francisco? Adam fürchtet, er bekommt dann „selbstgemachte Marmelade“ 🛴🍓',
     'Adam wackelt in San Francisco am Feuermelder: „Ich will nur gucken, ob der locker ist“ 🚨😂',
     'Greenscreen-Fotos mitten in San Francisco. Adam wundert sich, „nur für einen Freund“ 📸🤔',
+    'Lombard Street in San Francisco, all die Kurven: „Der Fußweg ist allerdings gerade.“ 🚶😂',
+    'Riesenkarre in San Francisco. Adam 2022: „Das ist ein typisches Stadtauto.“ 🚙😂',
   ],
   'Sankt Tönis': [
     'Sankt Tönis! Jahrelang Dauergast in den Ortsspenden, 2019 dann endlich live 🎉',
@@ -2845,12 +2874,14 @@ export const ORT_CHAT = {
   'St. Goar': [
     'Die Loreley lockt mit Gesang. Und Adam kommt mit Mikrofon. Arme Schiffer 🎤',
     'St. Goar 2021: Adam kommt mit Drohne und Boot. Die Loreley bringt nur einen Felsen mit 🏞️😄',
+    'Adam 2018: „Was ist Loreley, ist das auch ein Fluss?“ 2021 kam er dann mit dem Boot 🚤😂',
   ],
   'St. Goarshausen': [
     'St. Goarshausen! Loreley-Stream 2021: Drohne in der Luft, Boot auf dem Rhein 🏞️',
     'St. Goarshausen und St. Goar: ein Stream, beide Rheinufer. Loreley 2021 🌊',
     'Loreley-Stream 2021: Endlich ein Gast, der stillhält. Es war ja auch ein Felsen 🏞️',
     'St. Goarshausen von oben mit Drohne, von unten mit Boot. Fehlt nur noch der Tauchgang 🤿',
+    'Adam lässt sich 2018 die Loreley erklären: „Ach so, ein Bermudadreieck oder sowas.“ 🌀😂',
   ],
   'St. Wendel': [
     '[unterwegs] Auf nach St. Wendel! Zauberstab einpacken, 2021 war da Zauber-Abend 🪄',
@@ -2967,6 +2998,7 @@ export const ORT_CHAT = {
     'Timmendorf, 20. Dezember 2018: Adam geht baden. „Es ist einfach nur kalt“ 🥶🌊',
     '50 € waren Adam fürs Eisbaden versprochen. Angekommen ist nur die Gänsehaut 🥶',
     'Timmendorf im Winter: Am Laden hängt ein Schild, dass geöffnet ist. Der Laden ist zu 🚪',
+    'Timmendorfer Strand 2018: „Wissen Sie, wo ich diesen Karton loswerden kann?“ 📦😂',
   ],
   'Titisee-Neustadt': [
     'Titisee-Neustadt 2022: Mülltonnenrennen im Schwarzwald! Exklusiv für die VIPs 🗑️',
@@ -3023,6 +3055,7 @@ export const ORT_CHAT = {
     'Adam fragt im Lokal in Trier nach freien Plätzen: „Weil wir sind 300 Zuschauer“ 🍽️',
     'Durchsage in Trier 2018: Adam dreht die Kappe um, damit er cooler ist. Fast geklappt 🧢😎',
     'Formvollendet in Trier: „Schönen Tag, mein Name ist Adam.“ Mit Manieren 🎩😄',
+    'Trier 2018: „Willkommen beim neuen Projekt: Adam zeigt Einwohnern der Stadt ihre Stadt.“ 😂',
   ],
   Trondheim: [
     'Trondheim 2023: weiter nördlich war SkylineTV bis dahin nie live 🧭',
@@ -3308,6 +3341,8 @@ export const ORT_CHAT = {
     'Wolfsburg 2018: Adam sucht ein La Famila. Antwort eines Passanten: Nö, in Gifhorn 🛒😂',
     '„Nicht mal das Outlet findet man hier ohne Auto.“ Wolfsburg 2018. Diesmal haben wir eins 🚗',
     'Adam 2018: „Oder hat einfach Wolfsburg keine Blitzer?“ Verlass dich nicht drauf 📸',
+    '„Warum ist der ICE hier in Wolfsburg? Das verstehe ich auch schon wieder nicht.“ 🚄😂',
+    'Souvenir aus Wolfsburg, ein Smiley-Magnet: „Ja gut, das kann auch zu Wolfsburg passen.“ 🙂🧲',
   ],
   Worms: [
     'Worms 2021: Start unter der Nibelungenbrücke, Ende obendrauf, schon in Hessen 🌉',

@@ -24,7 +24,7 @@ import { FINES } from '../src/data.js';
 import { CHEER } from '../src/game/economy.js';
 import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
 import { keyName, padName, setKeyLayout } from '../src/ui/controls.js';
-import { TOUCH_BUTTONS } from '../src/ui/touch.js';
+import { AKTIONEN, TOUCH_BUTTONS } from '../src/ui/touch.js';
 import { mulberry32, makeStream } from './stream-sim.mjs';
 import { Speech } from '../src/speech.js';
 import { installDom, node, all } from './lib/fakedom.mjs';
@@ -185,7 +185,7 @@ function runde(nr, opts = {}) {
 {
   const H = host();
   H.step(0.2);
-  ok(H.log.toast.some((x) => x.key === 'kaugummi' && x.text === '🍬 Kaugummiautomat: Taste K'), 'daneben stehend: Hinweis am Rand (Taste K)');
+  ok(H.log.toast.some((x) => x.key === 'kaugummi' && x.text === '🍬 Kaugummiautomat: Taste E'), 'daneben stehend: Hinweis am Rand (Taste K)');
   H.g.player.speed = 5;
   ok(!H.kg.offer(), 'fahrend: kein Angebot');
   H.g.player.speed = 0;
@@ -296,7 +296,7 @@ function runde(nr, opts = {}) {
     const { ziehungen, scam } = O.kg.stats;
     if (!scam) ohneK++;
     ok((scam || ziehungen >= 10) && ziehungen < 30 && O.kg.run?.ergebnis !== 'ja', `ohne K, Saat ${seed}: ${ziehungen} Ziehungen, ${scam} Scambetrug, nicht geschafft`);
-    ok(O.log.toast.some((x) => /Schnell! Jedes K/.test(x.text)), 'Geschicklichkeitsspiel: der Rand sagt nicht, dass K zu drücken ist');
+    ok(O.log.toast.some((x) => /Schnell! Jedes E/.test(x.text)), 'Geschicklichkeitsspiel: der Rand sagt nicht, dass E zu drücken ist');
   }
   ok(ohneK >= 1, 'ohne K: jede Runde endet mit einem Scambetrug (der Fall prüft die Frist nicht)');
   // K in schnellem Takt: Mini Adam schafft alle 30 in der Frist – außer ein Scambetrug beendet die Runde vorher (einer von
@@ -463,7 +463,7 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   ok(FINES.includes('Kaugummiautomat'), 'Rechnung: Posten „Kaugummiautomat“ bei den Ausgaben');
   ok(CHEER.kaugummi && CHEER.scambetrug, 'Stimmung: Kaugummi und Scambetrug');
   ok(ACTIONS.KeyK === 'kaugummi', 'Taste K');
-  ok(TOUCH_BUTTONS.some((b) => b.action === 'kaugummi' && b.when), 'Touch-Knopf „Kaugummi ziehen“');
+  ok(TOUCH_BUTTONS.some((b) => b.action === 'aktion') && AKTIONEN.kaugummi.label === 'Kaugummi ziehen', 'Touch-Knopf „Kaugummi ziehen“');
   const S = makeStream({ seed: 3 });
   const g = S.game;
   ok(g.kaugummi instanceof Kaugummi && g.automat === null, 'das Spiel hat die Automaten');
@@ -485,11 +485,11 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
 // (dort zieht RB, der Knopf für BrunnenTV, game.js update), und auf Dvorak, wo die Taste K „T“ heißt).
 // Jeder Hinweis, der eine Taste nennt, nennt eine, die am Gerät des Spielers die Runde startet bzw. zieht.
 {
-  const DVORAK = { KeyK: 't', KeyB: 'x', KeyL: 'n' };
+  const DVORAK = { KeyE: '.', KeyK: 't', KeyB: 'x', KeyL: 'n' };
   const kappen = (device) =>
     device === 'gamepad'
-      ? Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === 'kaugummi' || PAD_BUTTONS[i] === 'brunnen').map((i) => padName(+i))
-      : Object.keys(ACTIONS).filter((c) => ACTIONS[c] === 'kaugummi').map(keyName);
+      ? Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === 'aktion').map((i) => padName(+i))
+      : Object.keys(ACTIONS).filter((c) => ACTIONS[c] === 'aktion').map(keyName);
   for (const [lay, L] of [['US', null], ['Dvorak', DVORAK]]) {
     setKeyLayout(L && new Map(Object.entries(L)));
     for (const device of [undefined, 'keyboard', 'gamepad']) {
@@ -759,7 +759,7 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
 // tickNotices), jede Wette, mit und ohne Hupe, ohne K: Jeder Hinweis der Runde steht mindestens eine Sekunde, außer ein
 // neuerer der Runde mit demselben Schlüssel löst ihn ab (im Geschicklichkeitsspiel „Schnell! …“) oder er wartete aufs
 // Angebot (das Angebot selbst endet mit dem Ziehen). Ebenso, wenn der Automat zu bleibt (im Minus, im Plus unter den
-// Kosten): R50-K3 – stand der Wagen schon mit „🍬 Kaugummiautomat: Taste K“ daneben, nahm offerHint im nächsten Bild
+// Kosten): R50-K3 – stand der Wagen schon mit „🍬 Kaugummiautomat: Taste E“ daneben, nahm offerHint im nächsten Bild
 // alles mit dem Schlüssel 'kaugummi' weg, auch „🍬 Kein Kleingeld“, das start eben hingestellt hatte. Der Wagen steht
 // darum in jedem Fall erst 1,5 s mit dem Hinweis daneben, dann kommt K.
 {

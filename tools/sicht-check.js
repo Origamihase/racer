@@ -344,9 +344,9 @@
     const tc = $('.touch');
     if (touch && tc && shown(tc)) {
       const gasEl = $('.t-gas', tc);
-      const stopEl = $('.t-stop', tc);
-      const pillen = [['.t-stop', ['Ladestopp einplanen', 'Jetzt laden']], ['.t-way', [null]], ['.t-kg', [null]]].filter(([s]) => $(s, tc));
-      const vorher = { tasten: tc.classList.contains('tc-tasten'), cruise: tc.classList.contains('tc-cruise'), gas: gasEl.textContent, stop: stopEl && stopEl.lastChild.textContent, show: pillen.map(([s]) => $(s, tc).classList.contains('show')) };
+      const aktion = $('.t-aktion', tc);
+      const vorher = { tasten: tc.classList.contains('tc-tasten'), cruise: tc.classList.contains('tc-cruise'), gas: gasEl.textContent, inhalt: [...aktion.childNodes], show: aktion.classList.contains('show') };
+      aktion.classList.add('show');
       const zu = [];
       // („Strom +“ mit dem Tempomat, wie touch.js ihn zeigt: mit der Klasse tc-cruise – deren Schrift soll kleiner sein,
       // nicht größer; hochkant überstimmte sie die kleinere Schrift der schmalen Handys, und die Aufschrift wuchs beim
@@ -358,14 +358,11 @@
           gasEl.textContent = gas;
           tc.classList.toggle('tc-cruise', gas !== 'Strom');
           schrift[gas] = parseFloat(getComputedStyle(gasEl).fontSize);
-          for (const [sel, labels] of pillen) {
-            for (const label of labels) {
-              for (const [s] of pillen) $(s, tc).classList.toggle('show', s === sel);
-              if (label) $(sel, tc).lastChild.textContent = ' ' + label;
-              for (const b of tc.querySelectorAll('button')) {
-                if (!shown(b)) continue;
-                if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) zu.push(`„${b.textContent.trim()}“ (${tasten ? 'Tasten' : 'Wischen'}): Schrift ${b.scrollWidth} × ${b.scrollHeight} im Knopf ${b.clientWidth} × ${b.clientHeight}`);
-              }
+          for (const [icon, label] of [['🔌', 'Ladestopp einplanen'], ['🔌', 'Jetzt laden'], ['⛲', 'BrunnenTV hier'], ['🍬', 'Kaugummi ziehen'], ['🅿️', 'Einparken']]) {
+            aktion.replaceChildren(Object.assign(document.createElement('span'), { textContent: icon }), ' ' + label);
+            for (const b of tc.querySelectorAll('button')) {
+              if (!shown(b)) continue;
+              if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) zu.push(`„${b.textContent.trim()}“ (${tasten ? 'Tasten' : 'Wischen'}): Schrift ${b.scrollWidth} × ${b.scrollHeight} im Knopf ${b.clientWidth} × ${b.clientHeight}`);
             }
           }
         }
@@ -374,8 +371,8 @@
       tc.classList.toggle('tc-tasten', vorher.tasten);
       tc.classList.toggle('tc-cruise', vorher.cruise);
       gasEl.textContent = vorher.gas;
-      if (stopEl) stopEl.lastChild.textContent = vorher.stop;
-      pillen.forEach(([s], i) => $(s, tc).classList.toggle('show', vorher.show[i]));
+      aktion.replaceChildren(...vorher.inhalt);
+      aktion.classList.toggle('show', vorher.show);
       const okKnopf = !zu.length;
       if (!okKnopf) fehler++;
       rows.push({ szene: 'Touch-Knöpfe', was: 'Aufschrift bleibt im Knopf', platz: 'Rand', kasten: '', frei: true, andere: [...new Set(zu)], instrumente: [], ok: okKnopf });

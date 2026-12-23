@@ -1,0 +1,71 @@
+// Parken am Weihnachtsmarkt wie an der Ladesäule. Die Lücke liegt längs zur Straße. Die Hinterachse
+// fährt zwei entgegengesetzte Kreisbögen. Am Ende steht der Wagen wieder parallel zur Spur.
+import { CHARGE, DOCK, STOP, creepPath, dockTempo } from './charge.js';
+import { BUCHT } from './marktbucht.js';
+import { smoothstep } from '../../util.js';
+
+const SPUR = 9;
+const R = 12; // Mit diesem Radius bleibt auch die ausschwenkende Front auf unserer Seite der Straße.
+
+/**
+ * b und s in Metern der Fahrt. Das Vorrollen bringt den Wagen auf die Höhe des vorderen Autos.
+ * Die letzten Meter vor der Bucht gehören dem Einschlagen. Beim Ausparken fährt er den Weg zurück.
+ */
+export function parkfahrt(b, s, x) {
+  const ziel = b.s1 - BUCHT.raus - 5; // noch im voll geöffneten Stück des Bordsteins
+  const winkel = Math.acos(1 - (BUCHT.x - SPUR) / (2 * R));
+  const bogen = winkel * R;
+  const wende = ziel + 2 * R * Math.sin(winkel);
+  // Je weiter der Wagen seitlich versetzt steht, desto mehr Weg braucht er zum Einscheren.
+  const dx = SPUR - x;
+  const halt = Math.max(wende + DOCK.lead, s + Math.sqrt(6 * CHARGE.R * Math.abs(dx)));
+  const vor = creepPath(s, halt, x);
+  const gerade = halt - wende;
+  const len = gerade + 2 * bogen;
+  const { T, along } = dockTempo(len);
+  const einschlag = Math.atan(CHARGE.wheelbase / R);
+
+  // d in Metern ab dem Halt vor dem Rückwärtsfahren. Die Vorderachse lenkt beim
+  // Richtungswechsel weich um. Bei der Ausfahrt läuft auch die Lenkung zurück.
+  function pose(d, v, q) {
+    const rest = len - d;
+    const anfang = d <= gerade + bogen;
+    const a = Math.max(0, Math.min(d - gerade, rest)) / R;
+    const quer = R * (1 - Math.cos(a));
+    const laengs = R * Math.sin(a);
+    q.x = (anfang ? SPUR + quer : BUCHT.x - quer) - CHARGE.rear * Math.sin(a);
+    q.u = (anfang ? wende - laengs + Math.max(0, gerade - d) : ziel + laengs) + CHARGE.rear * (Math.cos(a) - 1);
+    q.yaw = -a;
+    q.v = v;
+    const mitte = gerade + bogen;
+    q.steer = einschlag * smoothstep(0, gerade, d) * (1 - 2 * smoothstep(mitte - 0.8, mitte + 0.8, d)) * smoothstep(0, 1.2, rest);
+    return q;
+  }
+
+  return {
+    vor: vor.T,
+    ein: vor.T + STOP.shift + T,
+    aus: T,
+    rein(t, q = {}) {
+      if (t < vor.T) {
+        vor.pose(t, q);
+        const k = (q.u - s) / (halt - s);
+        // Wie im Bogen folgt die Hinterachse der Kurve. Dadurch schwenkt das Heck am
+        // rechten Fahrbahnrand beim Vorrollen nur um seinen Überhang aus.
+        const neigung = 6 * k * (1 - k) * dx / (halt - s);
+        const kruemmung = 6 * (1 - 2 * k) * dx / ((halt - s) ** 2 * (1 + neigung ** 2) ** 1.5);
+        q.yaw = Math.atan(neigung);
+        q.x += dx * smoothstep(0, 1, k) + CHARGE.rear * Math.sin(q.yaw);
+        q.u += CHARGE.rear * (Math.cos(q.yaw) - 1);
+        q.steer = Math.atan(CHARGE.wheelbase * kruemmung) * smoothstep(0, 0.1, Math.min(k, 1 - k));
+        return q;
+      }
+      const [d, v] = along(t - vor.T - STOP.shift);
+      return pose(d, -v, q);
+    },
+    raus(t, q = {}) {
+      const [d, v] = along(t);
+      return pose(len - d, v, q);
+    },
+  };
+}

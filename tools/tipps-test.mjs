@@ -130,8 +130,8 @@ function drive(tips, sec, world = () => ({}), t0 = 0) {
 }
 // die Zeilen: je Gerät die richtige Taste, kurz genug für die Karte am Rand
 {
-  // der Ladestopp liegt am Gamepad auf LB (vorher zeigte der Tipp dort die Taste L, die es am Pad nicht gibt)
-  const KEYS = { kamera: { keyboard: 'V', touch: '🎥', gamepad: 'B' }, megafon: { keyboard: 'H', touch: '📢', gamepad: 'Y' }, laden: { keyboard: 'L', gamepad: 'LB' }, brunnen: { keyboard: 'B', gamepad: 'RB' } };
+  // die Aktionstaste liegt am Gamepad auf RB (vorher zeigte der Tipp dort die Taste L, die es am Pad nicht gibt)
+  const KEYS = { kamera: { keyboard: 'V', touch: '🎥', gamepad: 'B' }, megafon: { keyboard: 'H', touch: '📢', gamepad: 'Y' }, laden: { keyboard: 'E', gamepad: 'RB' }, brunnen: { keyboard: 'E', gamepad: 'RB' } };
   for (const id of ORDER) {
     for (const device of ['keyboard', 'touch', 'gamepad']) {
       const rows = TIPS[id].rows(device);

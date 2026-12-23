@@ -82,7 +82,7 @@ Kurzinhalt: Adam mit Streamerkollege "Mystery Monster Jam" (Nürnberger) auf dem
 - [Gag] 20:18 – Situationskomik im Fahrgeschäft (Autoscooter "Fahrzeug kaputt beim Boxen").
 - [Fakt] 20:26 – Adam wird wie in jeder Folge von Instagram-"Jünglingen" angesprochen, die für ihre Kanäle werben wollen.
 - [Gag] 21:48 – Schießbude: Mystery Monster Jam schießt eine komplette Reihe; Adam hat 10 Schuss richtig und bekommt nur einen ganz kleinen Preis (24:08).
-- [Gag] 23:02 – Automat will nicht geben („da ist kein Nutella drin“).
+- [Gag] 23:02 – Vor einem Automaten auf dem Volksfest: „Ich glaube, da ist kein Nutella drin.“ – „Warum nicht?“ – „Weil da Müll drin ist.“ Urteil danach: „Dieser Automat will anscheinend nicht geben.“
 - [Fakt] 24:46 – Abmoderation: „bis nächsten Donnerstag“; "selbst aus der Pampa in Full HD".
 - [Idee] 14:00 – Fahrgeschäft/Achterbahn als Weltobjekt; Schießbuden-Minispiel mit lächerlich kleinem Preis.
 
@@ -332,7 +332,7 @@ Kurzinhalt: Adam mit Medienkritiker Holger (Kreymeier) im Winter in Hamburg: Pla
 - [Gag] 2:18 – Erzähler im Tierdoku-Stil über Holger: „in freier Natur … ein Ritual, durch das er hofft, Frauen anzulocken“.
 - [Ort] 2:43 – Hamburger Dom (Volksfest), mobile Aussichtsplattform.
 - [Mechanik] 3:41 – Basketball mit sechs Körben: Adam gewinnt, Holger trifft nur einmal; Dosenwerfen nur Trostpreis (4:03); Losbude Holger gewinnt (6:32, „30 Lose 5 Euro“); Bowling Unentschieden mit besten Trostpreisen (8:20).
-- [Fakt] 3:48 – Adam mag "diesen billigen Plastik" (Preise) nicht.
+- [Fakt] 3:48 – Adam mag bei den Gewinnen „diesen billigen Plastik“ nicht. Der Off-Sprecher tröstet: „Plastik gibt es bestimmt auch beim Dosenwerfen zu gewinnen.“
 - [Fakt] 4:18 – Holger erzählt über Sperrmüll (Hamburg, jedes Halbjahr anders) und Spam-Mails von "saudischen Prinzen" (4:44).
 - [Gag] 6:09 – Lospreis: „das steht auch wertlos auf der Rückseite“.
 - [Fakt] 7:56 – Holger isst Chili-Cheeseburger und eine schokolierte Banane.
@@ -362,7 +362,7 @@ Kurzinhalt: Neujahr 2020 in Cuxhaven: Adam macht bei der Silvester-Cleanup-Aktio
 ## Zuschauerin will Adam abfüllen, wird aber selbst besoffen 🍹 Regensburg besucht (Y5QNyLM1Gxg, Stream 2019-04-04, hochgeladen 2020-05-24, Zusammenfassung)
 https://youtu.be/Y5QNyLM1Gxg
 Kurzinhalt: Vor-Corona-Stream in Regensburg: Zuschauerin "Banana Bambi" (die "Taubenlady") führt Adam auf eine Sauftour durch Regensburg; Dom, Briefmarken-Automat, Kulturlocation, Cocktailbars; Zuschauer bestimmen die Getränke.
-- [Gag] 0:01 – Erzähler: „Es gehört zur Tradition zu versuchen, Adam betrunken zu machen“ – schon Mystery Monster Jam (?) versuchte es und hatte dann selbst mit dem Alkohol zu kämpfen (Running Gag: wer Adam abfüllen will, wird selbst betrunken).
+- [Gag] 0:01 – Erzähler: „Es gehört zur Tradition zu versuchen, Adam betrunken zu machen“ – schon Goreminister versuchte es (Dortmund, 15.11.2018) und hatte dann selbst mit dem Alkohol zu kämpfen (Running Gag: wer Adam abfüllen will, wird selbst betrunken).
 - [Person] 0:23 – "Banana Bambi", Zuschauerin und "Taubenlady" aus Regensburg; betreibt privaten Taubenschutz mit eigenem Geld (3:51), hat über 100 Tauben angefasst, nie krank geworden (5:40); ihre Taube hat eine eigene Facebook-Seite aus Taubenperspektive, die Taube "begattet" gern ihr Knie (9:41).
 - [Gag] 0:55 – Chat-Durchsage: „…der Pilz meiner Ex-Freundin.“
 - [Fakt] 1:49 – Beide irren eine Stunde etwas planlos durch Regensburg.
@@ -392,7 +392,7 @@ Kurzinhalt: Ankündigungsvideo: Adam streamt seit Juni 2020 auf Twitch; neue "My
 - [Gag] 0:54 – „Der Mensch schläft im Schnitt 24 Jahre in seinem Leben.“
 - [Mechanik] 1:02 – Format: Morgens vorbereiten, abends gemeinsam schlafen gehen, aber nicht zu Hause; Ort wird erst zu Beginn jeder Ausgabe verraten, wird mit jeder Folge bizarrer und untypischer; Start "ganz harmlos" am Samstag um 23 Uhr; zusätzlich zu den Donnerstags-Streams.
 - [Gag] 1:25 – „Eine Staffel Pyjama-Samstagspartys für Erwachsene an Orten, an denen wir isoliert oder eingesperrt sind“; „Schlafwandeln ist dabei nicht erlaubt“; Leute sollen sich fragen „wie zum Henker ist der da reingekommen“.
-- [Gag] 1:56 – Abkürzungsversuch des Formatnamens „unglücklich abgekürzt“ → „krasse Orte, krasses Schlafen“ → „Adams Pyjama-Streams“ (2:15).
+- [Gag] 1:56 – Adam sucht einen Namen für die Reihe: „bei einzigartigen Orten schlafen und dabei eingesperrt live“, kurz offenbar „BESUDEL“. „Das ist natürlich unglücklich abgekürzt.“ Der zweite Versuch „Krasse Orte, krasses Schlafen“ ist es offenbar auch: „Machen wir es kurz: Adams Pyjama-Streams.“
 - [Idee] 1:02 – Spielmodus "Pyjama-Stream": Übernachtungsort an verrücktem Platz finden.
 
 ## 25€ Trinkgeld aus Versehen :( (ugOxsSvxKhU, Stream 2019-04-04, hochgeladen 2020-07-25, Clip)
@@ -401,10 +401,10 @@ Kurzinhalt: Clip aus der Regensburger Kneipentour mit Taubenlady Banana Bambi: D
 - [Begrüßung] 0:00 – „Na hallo Partypeople“; der Clip ist "als eine Art Warnung zu verstehen".
 - [Gag] 0:16 – Panne: Während Adam nach Geld suchte, hatte die Taubenlady bereits alles (17 Euro) bezahlt; Adam gibt 25 Euro, der Kellner freut sich – über die Hälfte Trinkgeld; „was ist denn hier los in Deutschland“.
 - [Gag] 2:15 – „Deswegen hat er sich so gefreut!“; Adam rechnet, dass er sonst eh Verlust mit dem Projekt macht.
-- [Gag] 3:58 – Kellner: „Ich gebe gerne 100 Prozent Trinkgeld“ / Adam: Ich wollte das wirklich nicht.
+- [Gag] 3:58 – Adam nimmt es offenbar mit Humor: „Ich gebe gerne 100 Prozent Trinkgeld.“
 - [Ort] 4:40 – Erwähnung Alteglofsheim (Oberpfalz) im Gespräch.
 - [Gag] 4:57 – „28 Euro für drei“ – „Sie werden mich hassen“.
-- [Fakt] 5:12 – Appell: Prüft, ob in eurer Gruppe nicht schon jemand bezahlt hat.
+- [Fakt] 5:12 – „Ich kann durch dieses Livestream-Erlebnis an euch nur den Appell richten: Kontrolliert, ob nicht vielleicht zufällig schon irgendjemand in eurer Gruppe die Rechnung bezahlt hat.“
 - [Fakt] 5:35 – Wegen Corona keine Veranstaltungen, es geht ruhiger weiter; Termine auf der Homepage.
 - [Idee] 0:16 – Spielereignis "Doppelt bezahlt": Geld weg, Kellner jubelt.
 
@@ -426,20 +426,20 @@ https://youtu.be/9JF8gojHPeY
 Kurzinhalt: Vor-Corona-Stream in Gifhorn: Chef Udo von Ey führt Adam nach Geschäftsschluss durch die 2.200 m² große Spielewelt Schütte (seit 1864, fünfte Generation), Lager, Elternhaus, Café und Bio-Burger; Adam kauft ein ("üblicher Cringe beim Bezahlen").
 - [Ort] 0:00 – Spielewelt Schütte, Gifhorn (Herz der Stadt), Traditionsunternehmen seit 1864, ursprünglich Eisenwaren (3:37).
 - [Person] 0:08 – Udo von Ey, Chef, führt persönlich; wuchs im Haus auf, Zimmer mit Zwillingsbruder blieb unverändert (8:23).
-- [Fakt] 0:16 – Verbotsschild am Eingang (kein Eis, keine Rollschuhe o. ä.).
+- [Fakt] 0:16 – In großen Läden hänge sonst immer ein Verbotsschild („kein Eis“), hier offenbar nicht: Den Kindern werde Verantwortung zugetraut.
 - [Ort] 0:33 – Lebensgroßes Lego-Auto, von Lego-Mitarbeitern zusammengesetzt, fünf Wochen im Laden.
 - [Mechanik] 0:58 – Geburtstagsboxen: Kinder packen Wunschbox, Gäste kaufen daraus; knapp 250 Boxen, zur Einschulung Raum voll.
 - [Fakt] 2:47 – Großes, nicht automatisiertes Lager, "mit viel Liebe"; Stärke: Einzelverkauf vieler Kleinteile.
-- [Gag] 4:14 – Adam: „Ich fühle mich hier pudelwohl“; „Ich wollte immer nach Kuchen, Freude ohne Reue schauen – jetzt hab ich's endlich gefunden.“
+- [Gag] 4:14 – Adam: „Ich fühle mich hier pudelwohl“; „Ich wollte immer nach ‚Kuchenfreude ohne Reue‘ schauen – jetzt hab ich's endlich gefunden.“ (offenbar ein Buchtitel)
 - [Fakt] 5:16 – Vergoldete Modellbahn-Lok "Krokodil" für ca. 1000 Euro; Modellbahnwelt mit blinkenden fahrenden Autos, Carrera-Bahn (6:14).
 - [Fakt] 7:03 – Über 100 Jahre alte Säule; Schraube für 15 (Cent) vs. Teil für 1800 Euro.
 - [Fakt] 7:35 – Inventur an einem Tag nach Neujahr, Schrauben werden geschätzt/gewogen.
 - [Mechanik] 9:41 – Lautsprecher dabei, Zuschauer schicken Grüße/Wünsche; Zuschauer spenden 10 Euro für einen Kauf (9:57).
-- [Gag] 10:05 – „Was ist denn Kobe? Ähnlich wie Rewe, aber auf Militär spezialisiert“ (Hörfehler/Chat-Witz über Spielzeugmarke); Laden führt kein Kriegsspielzeug.
-- [Gag] 10:37 – Adam schwärmt über ein Produkt „einfach so geil“; Lebensmittel-Spielzeug „auch mit dem Rettich, das ist geil“ (11:14); „die Menschen sind größer als die 15 Fischstäbchen“.
+- [Fakt] 10:05 – Der Chat wünscht sich etwas von einem anderen Klemmbaustein-Hersteller (Hörfehler „Kobe“). Der Chef erklärt, der sei ähnlich wie Lego, habe sich aber auf Militär spezialisiert, während Lego kein Kriegsspielzeug mache.
+- [Gag] 10:37 – Adam schwärmt über ein Produkt „einfach so geil“; Lebensmittel-Spielzeug „auch mit dem Rettich, das ist geil“ (11:14).
 - [Ort] 11:30 – Café im Laden seit 17 Jahren (Waffelduft), Kinder spielen daneben.
 - [Gag] 12:47 – Bezahl-Cringe: 68,50 Euro, Adam will mit 70 zahlen, „gib ihm Eskalation“, Verkäufer zu nett, Trinkgeld; Gutscheine als greifbare Boxen für Kinder (13:35).
-- [Gag] 14:22 – „Etwas habe ich in meiner Tasche gefunden – ein Versöhnlicher.“
+- [Gag] 14:22 – Adam findet in seiner Tasche noch etwas, das er offenbar versehentlich eingesteckt hat.
 - [Ort] 14:36 – Bio-Burger-Restaurant vor der Tür, Altstadtfest Gifhorn; Galloway-Patties, selbstgemachte Pommes (15:12) – „jetzt habe ich Hunger“.
 - [Fakt] 15:28 – Aktionen: Verlosungstag für bis zu 500 Kinder, 800 gefüllte Nikolausstiefel; während Pandemie Abholstation.
 - [Idee] 0:58 – Spielzeugladen als Weltobjekt mit Wunschbox.
