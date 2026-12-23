@@ -42,6 +42,7 @@ import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
 import { RAIDER } from '../src/game/grosse.js';
 import { seitenTausch } from '../src/map/linksverkehr.js';
+import { places } from '../src/map/graph.js';
 import { fmtEuro } from '../src/util.js';
 
 let fails = 0;
@@ -688,7 +689,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // „Trödel Mini Adam“ (der Eigentümer, 19.12.2026, „A + D“): der Name steht in jedem Anlass, die Sätze für die rechte
   // Spur tragen alle ihre Stichworte
   ok(['steht', 'langsam', 'runde', 'rechts', 'echo'].every((k) => T[k].some((l) => l.includes('Trödel Mini Adam'))), 'Trödel Mini Adam fehlt in einem Anlass');
-  ok(T.rechts.every((l) => l.startsWith('[ab rechts troedelt] ')), 'Ein Satz zu „Trödel Mini Adam rechts“ ohne seine Stichworte');
+  // (der mit der Aussicht dazu „hell“, siehe tageszeit-test)
+  ok(T.rechts.every((l) => /^\[ab rechts troedelt( hell)?\] /.test(l)), 'Ein Satz zu „Trödel Mini Adam rechts“ ohne seine Stichworte');
   const sum = { troedler: 0, zuegig: 0, steht: 0, langsam: 0, rechts: 0, runde: 0, echo: 0, mins: 0 };
   // (Startwerte: Wer die Länge der BrunnenTV-Folge oder die Listen ändert, aus denen das Spiel würfelt, verschiebt, wann
   // der Trödler steht und wohin er fährt – mit Folgen von 12 s rief der Chat bei Startwert 3 nur einmal: Ein Funkloch
@@ -979,6 +981,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/Regen(?!sburg)|regnet/, 'regen'],
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
     [/10 € mehr|Navi-Ziel ändert|stabilisiert/, 'offen'],
+    // (bieten darf nur jemand, solange das Ziel offen ist: Seit dem 19.12.2026 steht es nach dem Zuschlag noch minutenlang
+    // fest. „Bis Valencia ist es noch weit. Da kann noch jemand Siegen bieten.“ kam vier Minuten danach, R71-A6)
+    [/\bbietet schon wieder\b|\bnoch jemand\b.*\bbieten\b|\bjemand überbietet\b/, 'offen'],
     [/Wann sind wir da|bald da|noch an\?/, 'ziel'],
     // (gleich kommt eine Folge nur kurz vor dem Ziel: Seit dem 19.12.2026 liegen elf bis sechzehn Minuten zwischen zweien,
     // „Gleich kommt bestimmt ein Brunnen“ stand auch zehn Minuten davor im Chat, R70-A15)
@@ -1163,6 +1168,25 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(when.every((k) => k in FACTS), `Durchsage mit unbekanntem when: ${d.text}`);
     for (const [re, key] of RULES) if (re.test(d.text) && !FREE.has(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
     ok(!/Ich biete|Neues Ziel/.test(d.text), `Durchsage gibt ein Gebot vor, das es nicht gibt: ${d.text}`);
+  }
+  // Das Stichwort eines Orts gilt schon, wenn er erst im Navi steht, und ebenso auf der Durchfahrt zu einem anderen Ziel
+  // (ereignisse.js hier): Eine Zeile damit sagt weder, dass der Wagen schon dort ist, noch, dass er dorthin will. (Code-Audit
+  // 11 R71-A7, 23.12.2026: „Mini Adam, du bist ja in Hamburg!“ kam schon eine Viertelstunde vor Hamburg, „Trier im Navi!“ auch
+  // auf der Durchfahrt nach Luxemburg)
+  {
+    const ORTE = Object.keys(FACTS).filter((k) => /=>\s*hier\(g, /.test(String(FACTS[k])));
+    const DORT = /\bhier\b|\b(du bist|bist du|wir sind|sind wir|ihr seid)\b[^.!?]*\b(in|da|dort)\b|\b(geht|fahren|auf) nach\b|\bim Navi\b/i;
+    let mit = 0;
+    for (const z of [...Object.values(general).flat().map((l) => ({ text: untag(l), when: tags(l) })), ...DURCHSAGEN.map((d) => ({ text: d.text, when: d.when ? d.when.split(' ') : [] }))]) {
+      if (!z.when.some((k) => ORTE.includes(k))) continue;
+      mit++;
+      ok(!DORT.test(z.text.replace(/„[^“]*“/g, '„“')), `„${z.text}“ [${z.when.join(' ')}] weiß nicht, ob der Wagen schon dort ist und ob er dorthin will`);
+    }
+    ok(ORTE.length >= 14 && mit >= 40, `Ortsstichworte: ${ORTE.length} Orte, ${mit} Zeilen – prüft der Abschnitt noch?`);
+    // … Trier dagegen meint in jeder Zeile das Navi-Ziel (wie siegen und gifhorn)
+    const an = (name) => places.findIndex((q) => q.name === name);
+    const lage = (ziel, hier) => FACTS.trier({ navi: { target: { place: an(ziel), special: DATA.INSIDER_ORTE[ziel]?.special } }, world: { trip: () => ({ section: { kind: 'stadt', place: an(hier) } }) } });
+    ok(an('Trier') >= 0 && lage('Trier', 'Koblenz') && !lage('Luxemburg', 'Trier'), `Stichwort trier: mit Trier als Ziel ${lage('Trier', 'Koblenz')}, auf der Durchfahrt nach Luxemburg ${lage('Luxemburg', 'Trier')}`);
   }
   // … und spaet an der Reiseuhr (game.clock, Start 10 Uhr): Die dunkle Landstraße kommt ab 20 Uhr bis zum Ende der Nacht
   // um 5 Uhr, vorher nicht (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“)

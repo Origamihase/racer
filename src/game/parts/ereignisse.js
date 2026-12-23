@@ -1,4 +1,4 @@
-import { istNacht, istPrimetime, wirdDunkel } from '../tageszeit.js';
+import { istHell, istNacht, istPrimetime, wirdDunkel } from '../tageszeit.js';
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
@@ -199,6 +199,9 @@ export const FACTS = {
   // Ziel kein Ausweichziel mehr. Code-Audit 11 R54-T2, 20.12.2026)
   sonstwo: (g) => !(g.navi.target && g.navi.target.special === 'siegen'),
   gifhorn: (g) => !!g.navi.target && g.navi.target.special === 'gifhorn',
+  // (trier: Alle Zeilen dazu reden vom Ziel – „Trier im Navi!“ hieß es sonst auch auf der Durchfahrt nach Luxemburg,
+  // Code-Audit 11 R71-A7, 23.12.2026)
+  trier: (g) => !!g.navi.target && g.navi.target.special === 'trier',
   akku: (g) => g.player.battery < 25,
   party: (g) => g.eco.level >= 4,
   studio: (g) => g.t - g.studio.last < 20,
@@ -244,6 +247,9 @@ export const FACTS = {
   // 'land'.)
   land: (g) => g.roadKind() === 'land',
   spaet: (g) => istNacht(g.clock),
+  // hell: Draußen ist es Tag. Einen Regenbogen gibt es nur in der Sonne, und eine schöne Aussicht sieht man nachts nicht.
+  // (Code-Audit 11 R71-A8, 23.12.2026: „Hoffentlich kommt ein Regenbogen“ schrieb der Chat um halb drei Uhr nachts)
+  hell: (g) => istHell(g.clock),
   // dunkelt: Es wird gerade dunkel · primetime: die beste Sendezeit, 20 bis 23 Uhr. (Code-Audit 11 R70-A7, 23.12.2026: „Es
   // wird echt schnell dunkel, wir müssen uns beeilen“ und „Primetime!“ trugen spaet und kamen auch um halb vier Uhr nachts)
   dunkelt: (g) => wirdDunkel(g.clock),
@@ -293,7 +299,6 @@ export const FACTS = {
   hamburg: (g) => hier(g, 'Hamburg'),
   // Frau Eber (data-memes.js): in Mdina erzählte Adam ihre Unfug-Geschichte
   mdina: (g) => hier(g, 'Mdina'),
-  trier: (g) => hier(g, 'Trier'),
   fulda: (g) => hier(g, 'Fulda'),
   bonn: (g) => hier(g, 'Bonn'),
   dortmund: (g) => hier(g, 'Dortmund'),
