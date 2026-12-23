@@ -27,6 +27,12 @@ const STUFEN = [
   { name: 'mitte', winkel: 27, weit: 1.0, bogen: 6, zeilen: [0, 2, 3, 5, 8] },
   { name: 'fern', winkel: 42, weit: 2.2, bogen: 0, zeilen: [0, 2, 5, 8] },
 ];
+/**
+ * Geparkt aus der Nähe (K.leer): die mittlere Form, aber mit runden Radläufen, denn man fährt dicht daran vorbei. halb:
+ * Die Kante des Radlaufs knickt in jedem Feld noch einmal, rund wie aus doppelt so vielen Feldern, ohne dass die Zeilen
+ * darüber mehr Spalten brauchen.
+ */
+const GEPARKT = { ...STUFEN[1], name: 'geparkt', halb: true };
 /** Zeilen der Haut mit harter Kante: Unterkante der Türen, Knick an der Schulter. */
 const KNICKE = new Set([2, 5]);
 
@@ -247,7 +253,7 @@ function spalten(K, S) {
     mitSchnitt(t, t0, { amBogen: true });
     for (let i = 0; i <= S.bogen; i++) {
       const w = (i / S.bogen) * PI;
-      liste.push({ t: i === 0 ? t0 : i === S.bogen ? t1 : G.seite(a - rA * cos(w)), bogen: wr + rA * sin(w), a, amBogen: i === 0 || i === S.bogen });
+      liste.push({ t: i === 0 ? t0 : i === S.bogen ? t1 : G.seite(a - rA * cos(w)), bogen: wr + rA * sin(w), a, w, amBogen: i === 0 || i === S.bogen });
     }
     liste.push({ t: t1, amBogen: true });
     t = t1;
@@ -280,9 +286,9 @@ function spalten(K, S) {
  * der Radhäuser, wo sie anders sind als beim Pkw (models/sattelzug.js).
  */
 export function baueHaut(n, K, stufe, farbe) {
-  const S = STUFEN[stufe];
+  const S = K.leer && stufe === 1 ? GEPARKT : STUFEN[stufe];
   const { haut, half, wr, axles, cl, z } = K;
-  K.bogen = S.bogen;
+  K.bogen = S.bogen * (S.halb ? 2 : 1);
   K.auf.haut = new Grund();
   const Z = K.zeilenListe ?? S.zeilen;
   const knicke = K.knicke ?? KNICKE;
@@ -293,6 +299,13 @@ export function baueHaut(n, K, stufe, farbe) {
     if (c.t === 0 || c.t === K.G.lang) m[0] = 0;
     return [...q, ...m];
   };
+  // (S.halb) die Ecke auf der Kante des Radlaufs mitten in seinem Feld zwischen den Spalten A und B
+  const bogenecke = (A, B) => {
+    const w = (A.w + B.w) / 2;
+    const [a, y] = [K.G.seite(A.a - K.rA * cos(w)), wr + K.rA * sin(w)];
+    return { a, b: y, e: [...haut.f(a, y), ...haut.normale(a, y + 0.024)] };
+  };
+  const imBogen = (A, B) => S.halb && A.a !== undefined && A.a === B.a;
   for (let b = 0; b < Z.length - 1; b++) {
     const [k0, k1] = [Z[b], Z[b + 1]];
     const d0 = knicke.has(k0) || b === 0 ? 1 : 0;
@@ -301,8 +314,22 @@ export function baueHaut(n, K, stufe, farbe) {
     for (let i = 0; i < C.length - 1; i++) {
       const [A, B] = [C[i], C[i + 1]];
       if (B.t - A.t < 1e-6) continue;
-      n.quad(A.e[0], B.e[0], B.e[1], A.e[1], farbe(k0, (A.u + B.u) / 2, (A.nx + B.nx) / 2));
+      const teil = (k) => farbe(k, (A.u + B.u) / 2, (A.nx + B.nx) / 2);
       const [p, q, r, s] = [[A, 0, k0], [B, 0, k0], [B, 1, k1], [A, 1, k1]].map(([c, e, k]) => ({ a: c.t, b: c.y[k], e: c.e[e] }));
+      if (imBogen(A, B) && k0 <= 3) {
+        // das Feld über dem Bogen als Fächer um seine Ecke, an den Enden des Radlaufs von dessen Anfang an
+        if (k0 < 3) continue;
+        const m = bogenecke(A, B);
+        const fuss = (c) => ({ a: c.t, b: c.y[2], e: ecke(c, 2, 1) });
+        const rand = [fuss(A), p, s, r, q, fuss(B)];
+        for (let j = 0; j < rand.length - 1; j++) {
+          const [v, w] = [rand[j], rand[j + 1]];
+          n.tri(m.e, v.e, w.e, teil(j === 0 || j === rand.length - 2 ? 2 : 3));
+          K.auf.haut.stueck([m, v, w]);
+        }
+        continue;
+      }
+      n.quad(A.e[0], B.e[0], B.e[1], A.e[1], teil(k0));
       K.auf.haut.quad(p, q, r, s);
     }
   }
@@ -338,7 +365,8 @@ export function baueHaut(n, K, stufe, farbe) {
     const B = C.filter((c) => c.a === a);
     const [w0, w1] = [C[C.indexOf(B[0]) - 1], C[C.indexOf(B[B.length - 1]) + 1]];
     // der Rand einmal herum: Wand hinunter bis zum Schweller, Bogen, Wand
-    const R = [...[0, 2].map((k) => punkt(w0, k)), ...B.map((c) => punkt(c, 2)), ...[2, 0].map((k) => punkt(w1, k))];
+    const rund = B.flatMap((c, i) => (i && S.halb ? [bogenecke(B[i - 1], c).e.slice(0, 3), punkt(c, 2)] : [punkt(c, 2)]));
+    const R = [...[0, 2].map((k) => punkt(w0, k)), ...rund, ...[2, 0].map((k) => punkt(w1, k))];
     if (stufe > 0) {
       n.schatten(0.55, () => n.faecher([xi, wr, z(a)], R, 'rad', 0, [1, 0, 0]));
       continue;

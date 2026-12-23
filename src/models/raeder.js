@@ -59,7 +59,8 @@ function sattel(n, { x, r, z, felge }) {
 
 function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {}, geparkt = false }) {
   const lkw = felge.art === 'lkw';
-  const N = [lkw ? 18 : 20, 12][stufe];
+  // (geparkt steht das Rad zwei Meter neben dem Cockpit: so rund wie nah, sonst sieht man seine Ecken)
+  const N = [lkw ? 18 : 20, geparkt ? 20 : 12][stufe];
   const { speichen = 5, rand = lkw ? 0.6 : 0.71, zweier = false, farbe = 'felge' } = felge;
   // (eine Ecke unten: Mit einer flachen Seite unten schwebte das grobe Rad)
   const kreis = (rr, xx, m = N) => Array.from({ length: m }, (_, i) => {
@@ -80,17 +81,24 @@ function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {}, geparkt =
     return [...e, q / l, ((e[1] - r) / rr) * (a / l), ((e[2] - z) / rr) * (a / l)];
   }));
   // (Lauffläche und Innenseite liegen unter dem Wagen: dort kommt wenig Licht hin)
-  // (geparkt steht das Rad: Oben im Radhaus fehlt, was man nie sieht)
+  // (geparkt steht das Rad: Oben im Radhaus fehlt, was man nie sieht. Seinen Schatten werfen Lauffläche und Innenseite,
+  // hinter dem Rad schließt das Radhaus den Wagen; Flanke und Felge zählen deshalb zu den Kleinteilen)
+  const unten = N / 4; // so viele Felder zu jeder Seite des Bodens
   const lauf = (i, d) => n.schatten(d, () => {
-    for (let k = 0; k < N; k++) if (i || !geparkt || k < N / 3 || k >= (N * 2) / 3) n.quad(ringe[i][k], ringe[i][(k + 1) % N], ringe[i + 1][(k + 1) % N], ringe[i + 1][k], 'reifen');
+    for (let k = 0; k < N; k++) if (i || !geparkt || k < unten || k >= N - unten) n.quad(ringe[i][k], ringe[i][(k + 1) % N], ringe[i + 1][(k + 1) % N], ringe[i + 1][k], 'reifen');
   });
-  for (let i = 0; i < ringe.length - 1; i++) lauf(i, i ? 0 : 0.45);
+  const seite = geparkt ? (bau) => n.klein(bau) : (bau) => bau();
+  lauf(0, 0.45);
+  seite(() => {
+    for (let i = 1; i < ringe.length - 1; i++) lauf(i, 0);
+  });
   const innen = kreis(profil[0][0], x - breit);
-  n.schatten(0.45, () => scheibe(geparkt ? [...innen.slice(-2), ...innen.slice(0, 3)] : innen, 'reifen', 0, [-1, 0, 0]));
+  const nurUnten = Math.round(N / 6);
+  n.schatten(0.45, () => scheibe(geparkt ? [...innen.slice(-nurUnten), ...innen.slice(0, nurUnten + 1)] : innen, 'reifen', 0, [-1, 0, 0]));
   if (stufe > 0) {
-    scheibe(kreis(rF, x - 0.002), farbe);
+    seite(() => scheibe(kreis(rF, x - 0.002), farbe));
     n.klein(() => {
-      scheibe(kreis(r * 0.2, x + 0.004, 6), 'felgeTief', 1);
+      scheibe(kreis(r * 0.2, x + 0.004, geparkt ? 8 : 6), 'felgeTief', 1);
       if (lkw) return;
       // zwischen den Speichen ist es dunkel
       const p = (rr, w) => [x + 0.002, r - rr * cos(w), z + rr * sin(w)];
