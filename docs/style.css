@@ -1326,6 +1326,9 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
      Hinweis steht, weicht ihm der Balken (seine Warnung vor dem Ende kommt selbst als dringender Hinweis) */
   .top-row { flex-direction: column; align-items: center; gap: 0; }
   .top-strip:has(> .notice > .toast) .leftlane { display: none; }
+  /* am Kaugummiautomaten steht der Wagen: Navi-Zeile und Navi-Ansage machen der Wette Platz, sie lag sonst auf Mini Adams
+     Augen (375 × 553, 667 × 325) */
+  body.szene-automat .top-strip > :not(.notice) { display: none; }
   /* die Akku-Kopie (nur hochkant, 8 s lang) nimmt hier den Platz der Navi-Ansage: Der Hinweis dazu bleibt stehen */
   .top-row:has(.akku-mini.on) .navi-turn { display: none; }
   .leftlane { width: 230px; max-width: 100%; padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }

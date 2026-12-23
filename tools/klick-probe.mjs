@@ -270,9 +270,37 @@ async function bisFahrt(was) {
 const touchKnoepfe = () => page.evaluate(() => [...document.querySelectorAll('.touch button, .touch .tc-hint')].filter((b) => b.getClientRects().length).map((b) => b.className.match(/(?:t|tc)-(?!small|pedal)\w+/)[0]).sort().join(' '));
 
 /**
+ * Steht am Kaugummiautomaten gerade die Wette am Rand (sonst null)? Dann, was mehr als ein Drittel von Mini Adams Augen
+ * zudeckt: „.toast 233 bis 299“ (Bildpunkte von oben), '' für nichts.
+ */
+const vorDenAugen = () => page.evaluate(() => {
+  const { on, adam } = __MA.kaugummi;
+  if (!on || __MA.game.automat?.phase !== 'angebot' || !document.querySelector('.toast')?.textContent.includes('Annehmen')) return null;
+  const augen = adam.root.getObjectByName('eyes');
+  augen.geometry.computeBoundingBox();
+  const { min, max } = augen.geometry.boundingBox;
+  adam.root.updateWorldMatrix(true, true);
+  __MA.camera.updateMatrixWorld(true);
+  const ecken = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => augen.localToWorld(__MA.camera.position.clone().set(x, y, z)).project(__MA.camera))));
+  const x = ecken.map((q) => ((1 + q.x) / 2) * innerWidth);
+  const y = ecken.map((q) => ((1 - q.y) / 2) * innerHeight);
+  const [links, rechts, oben, unten] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
+  // (gemessen in Ruhe: Hinweise fliegen in echter Zeit ein, das Spiel läuft hier schneller)
+  for (const e of document.querySelectorAll('.toast, .sub-bar')) for (const a of e.getAnimations()) a.finish();
+  return [...document.querySelectorAll('.hud-info, .chat, .navi-line, .top-row > *, .toast, .hint-card, .sub-bar, .touch button')]
+    .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+    .map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()])
+    .filter(([, b]) => b.left < rechts && b.right > links && Math.min(b.bottom, unten) - Math.max(b.top, oben) > (unten - oben) / 3)
+    .map(([k, b]) => `.${k} ${Math.round(b.top)} bis ${Math.round(b.bottom)}, die Augen ${Math.round(oben)} bis ${Math.round(unten)}`)
+    .join(' und ');
+});
+
+/**
  * Kaugummiautomat und Weihnachtsmarkt auf einem kleinen Handy, hochkant (Code-Audit 11 R64-A15, 23.12.2026): In der Szene
  * stehen nur die Touch-Knöpfe da, die dort etwas tun. Vorher lagen „Bremse“ und Megafon auf dem Mitbringsel, das Mini Adam
- * in die Kamera hält. Lädt ihre Seite selbst; bis zu den Szenen läuft das Spiel ohne Bild.
+ * in die Kamera hält. Und die Wette am Rand liegt auf keinem kleinen Handy auf Mini Adams Augen, auch nicht, wenn „So
+ * steuerst du“ noch stand (Fund von Codex zu #378, 23.12.2026). Lädt ihre Seite selbst; bis zu den Szenen läuft das Spiel
+ * ohne Bild.
  */
 async function szenenAmHandy() {
   schritt = 'Handy hochkant: Losfahren (Szenen)';
@@ -289,6 +317,13 @@ async function szenenAmHandy() {
     g.player.maxHits = 1e6;
     // (Kleingeld für die Ziehungen: im Minus bleibt der Automat zu)
     g.money = Math.max(g.money, 50);
+    // (immer die Wette mit der längsten Frage)
+    const kg = g.kaugummi;
+    const { wettenFor } = kg;
+    kg.wettenFor = (a) => {
+      kg.lastNr = 0;
+      return [wettenFor.call(kg, a).reduce((x, y) => (y.frage.length > x.frage.length ? y : x))];
+    };
     __MA.xxl.target('Borken (Hessen)');
     const r = __MA.xxl.warpTo('kaugummi', 90, 40000);
     if (r) __MA.xxl.standAt(r.at - 1.2);
@@ -312,10 +347,11 @@ async function szenenAmHandy() {
   await page.touchscreen.tap(kg.x, kg.y);
   klicks++;
   // (so lange eine Szene läuft, in Schritten ohne Bild; gemerkt, welche Knöpfe in jeder Phase zu sehen waren)
-  const inDerSzene = async (wer) => {
+  const inDerSzene = async (wer, bis = () => false) => {
     const da = new Set();
+    const augen = new Set();
     let phasen = 0;
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 80 && !(await page.evaluate(bis)); i++) {
       await page.evaluate(() => __MA.step(0.5, 1 / 30, false));
       if (!(await page.evaluate((wer) => __MA[wer].on, wer))) {
         if (phasen) break;
@@ -323,11 +359,31 @@ async function szenenAmHandy() {
       }
       phasen++;
       da.add(await touchKnoepfe());
+      augen.add(await vorDenAugen());
     }
-    return { dauer: phasen / 2, da: [...da].join(' | ') };
+    return { dauer: phasen / 2, da: [...da].join(' | '), wette: augen.size > 1, davor: [...augen].filter(Boolean).join(' | ') };
   };
   const kaugummi = await inDerSzene('kaugummi');
   pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-aktion t-horn t-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur Pause, Hupe und sein Knopf`);
+  pruefe(kaugummi.wette && !kaugummi.davor, `Handy: Die Wette am Automaten ${kaugummi.wette ? `verdeckt Mini Adams Augen (${kaugummi.davor})` : 'steht nie am Rand'}`);
+  // (auf den übrigen kleinen Handys, quer im Browser mit seiner Leiste: je eine Wette, bis gezogen wird – mit einem langen
+  // Namen und einem kurzen: Wird der Streifen zu hoch, schrumpft seine Schrift, und dann war der lange der harmlose)
+  for (const [width, height, name] of [[360, 560, 'EichhörnchenMitSchal'], [667, 325, 'EichhörnchenMitSchal'], [667, 325, 'kurz_afk17'], [844, 340, 'EichhörnchenMitSchal']]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((name) => {
+      const kg = __MA.game.kaugummi;
+      kg.done = new kg.done.constructor();
+      kg.press();
+      __MA.game.automat.name = name;
+    }, name);
+    const { wette, davor } = await inDerSzene('kaugummi', () => __MA.game.automat?.phase === 'ziehen');
+    pruefe(wette && !davor, `Handy ${width} × ${height}: Die Wette am Automaten ${wette ? `verdeckt Mini Adams Augen (${davor})` : 'steht nie am Rand'}`);
+    await page.evaluate(() => {
+      __MA.game.kaugummi.cutShort();
+      __MA.step(0.5, 1 / 30, false);
+    });
+  }
+  await page.setViewportSize({ width: 375, height: 553 });
 
   schritt = 'Handy hochkant: Weihnachtsmarkt';
   const bucht = await page.evaluate(() => {
