@@ -177,19 +177,43 @@ export function tafeln(n, { vorn: [yv, zv], hinten: [yh, zh] }) {
 
 /**
  * Blinker einer Seite (s: 1 rechts, −1 links): vorn das Tagfahrlicht in Orange, hinten ein Feld der Rückleuchte, dazu
- * ein Streifen außen am Spiegel. Ein eigenes Netz, das nur zu sehen ist, solange er leuchtet (models/vehicles.js).
+ * ein Streifen außen am Spiegel. Ein eigenes Netz, das nur zu sehen ist, solange er leuchtet (models/vehicles.js). Für
+ * die mittlere und die ferne Form (stufe 1, 2) sind die Felder größer (blinkerWeit).
  */
-export function blinker(K, s) {
+export function blinker(K, s, stufe) {
   const n = new Netz();
   const g = K.p.gesicht;
-  blinkerVorn(n, K, g.scheinwerfer);
   const R = g.rueckleuchten;
+  if (stufe > 0) {
+    const [auf, e] = leuchtenOrt(K, R);
+    blinkerWeit(n, K, g.scheinwerfer, [auf, e, K.mitte + 0.03], stufe);
+    return n.einzeln(s);
+  }
+  blinkerVorn(n, K, g.scheinwerfer);
   const [grund, e, glatt] = leuchtenOrt(K, R);
   for (const q of R.blinker ?? [[0.34, 0.86, 0.2, 0.62]]) grund.auflegen(n, rundeck(teilfeld(e, ...q), 0.016, 2), 'blinker', { ueber: 0.012, lage: 0, glatt });
   const m = spiegelMitte(K);
   n.quad([m[0] - 0.02, m[1] - 0.012, m[2] - 0.071], [m[0] + 0.07, m[1] - 0.012, m[2] - 0.052], [m[0] + 0.07, m[1] + 0.008, m[2] - 0.052], [m[0] - 0.02, m[1] + 0.008, m[2] - 0.071], 'blinker', [0, 0, -1]);
   n.quad([m[0] + 0.07, m[1] - 0.012, m[2] - 0.052], [m[0] + 0.104, m[1] - 0.012, m[2] + 0.012], [m[0] + 0.104, m[1] + 0.008, m[2] + 0.012], [m[0] + 0.07, m[1] + 0.008, m[2] - 0.052], 'blinker', [1, 0, -0.5]);
   return n.einzeln(s);
+}
+
+/**
+ * Blinker, die man von weitem sieht (wer am Ende eines Staus warnt, soll auf 300 m auffallen): In echter Größe wären sie
+ * dort kleiner als ein Bildpunkt. Mittel leuchten rund zwei Drittel der Leuchte, fern ein Feld von gut einem halben Meter
+ * davor. S: Scheinwerfer; heck: worauf die Rückleuchte liegt, ihre Ecken darauf und z der Rückseite des Wagens.
+ */
+export function blinkerWeit(n, K, S, heck, stufe) {
+  const [a, b] = S.oval ? ort(K, S.oval) : [];
+  const vorne = S.oval ? [[a - S.r[0], b - S.r[1]], [a + S.r[0], b - S.r[1]], [a + S.r[0], b + S.r[1]], [a - S.r[0], b + S.r[1]]] : S.ecken.map((q) => ort(K, q));
+  for (const [grund, e, zz, d] of [[K.auf.haut, vorne, K.z(0) - 0.03, -1], [...heck, 1]]) {
+    if (stufe === 1) {
+      grund.auflegen(n, d < 0 ? teilfeld(e, 0.2, 1, -0.15, 0.6) : teilfeld(e, 0.32, 1.02, -0.12, 1.12), 'blinker', { ueber: 0.014, lage: 0 });
+      continue;
+    }
+    const [x, y] = grund.zuschnitt(teilfeld(e, 0.45, 0.55, 0.45, 0.55))[0][0];
+    n.quad([x - 0.27, y - 0.2, zz], [x + 0.27, y - 0.2, zz], [x + 0.27, y + 0.2, zz], [x - 0.27, y + 0.2, zz], 'blinker', [0, 0, d]);
+  }
 }
 
 /** Vorderer Blinker: das Tagfahrlicht des Scheinwerfers S in Orange. */
@@ -366,14 +390,14 @@ function wischer(n, K, g) {
   const o = { ueber: 0.013, lage: 6 };
   // (zwei Arme in dieselbe Richtung: jeder für sich, nicht gespiegelt)
   n.beide(() => {
-    auf.front.alle(n, band([[xw * 0.05, 0.065], [xw * 0.45, 0.058], [xw * 0.84, 0.068]], 0.016), 'rahmen', o);
-    auf.front.alle(n, band([[xw * 0.84, 0.03], [xw * 0.42, 0.07]], 0.013), 'rahmen', { ueber: 0.016, lage: 7 });
+    auf.front.alle(n, band([[xw * 0.05, 0.065], [xw * 0.45, 0.058], [xw * 0.84, 0.068]], 0.016), 'wischer', o);
+    auf.front.alle(n, band([[xw * 0.84, 0.03], [xw * 0.42, 0.07]], 0.013), 'wischer', { ueber: 0.016, lage: 7 });
   });
-  auf.front.alle(n, band([[xw * 0.03, 0.068], [xw * 0.42, 0.058], [xw * 0.82, 0.065]], 0.016), 'rahmen', { ...o, links: true });
-  auf.front.alle(n, band([[xw * 0.03, 0.03], [xw * 0.4, 0.07]], 0.013), 'rahmen', { ueber: 0.016, lage: 7, links: true });
+  auf.front.alle(n, band([[xw * 0.03, 0.068], [xw * 0.42, 0.058], [xw * 0.82, 0.065]], 0.016), 'wischer', { ...o, links: true });
+  auf.front.alle(n, band([[xw * 0.03, 0.03], [xw * 0.4, 0.07]], 0.013), 'wischer', { ueber: 0.016, lage: 7, links: true });
   if (!g.heckwischer) return;
-  n.beide(() => auf.heck.alle(n, band([[0, 0.035], [0.09, 0.085], [0.36, 0.105]], 0.016), 'rahmen', o));
-  auf.heck.auflegen(n, oval(0, 0.035, 0.026, 0.026, 8), 'rahmen', { ueber: 0.015, lage: 7 });
+  n.beide(() => auf.heck.alle(n, band([[0, 0.035], [0.09, 0.085], [0.36, 0.105]], 0.016), 'wischer', o));
+  auf.heck.auflegen(n, oval(0, 0.035, 0.026, 0.026, 8), 'wischer', { ueber: 0.015, lage: 7 });
 }
 
 /**

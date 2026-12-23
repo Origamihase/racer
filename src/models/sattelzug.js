@@ -8,7 +8,7 @@
 import { lerp } from '../util.js';
 import { band, Flaeche, Grund, kurve, Netz, oval, profilkasten, quader, rundeck, rundkasten, stab } from './blech.js';
 import { baueHaut, grundriss } from './karosserie.js';
-import { blinkerVorn, leuchteHinten, scheinwerfer, tafeln, vorn, zeichen } from './gesicht.js';
+import { blinkerVorn, blinkerWeit, leuchteHinten, scheinwerfer, tafeln, vorn, zeichen } from './gesicht.js';
 import { rad } from './raeder.js';
 
 const { cos, max, min, sin } = Math;
@@ -157,8 +157,8 @@ function wischer(n, K) {
   const { haut } = K.auf;
   const o = { ueber: 0.016, lage: 6 };
   const P = [[0.08, 2.1], [0.45, 2.105], [0.86, 2.13]];
-  n.beide(() => haut.alle(n, band(P, 0.02), 'rahmen', o));
-  haut.alle(n, band([[0.04, 2.1], [0.45, 2.105], [0.84, 2.13]], 0.02), 'rahmen', { ...o, links: true });
+  n.beide(() => haut.alle(n, band(P, 0.02), 'wischer', o));
+  haut.alle(n, band([[0.04, 2.1], [0.45, 2.105], [0.84, 2.13]], 0.02), 'wischer', { ...o, links: true });
 }
 
 /** Windabweiser, Seitenverkleidung und Spiegel. */
@@ -351,8 +351,8 @@ const LEUCHTE = {
 };
 
 /**
- * Der ganze Zug ohne Plane in einer Form (stufe 0 nah, 1 mittel, 2 fern): { geo, tafel (Ort der Kennzeichen), blinkL,
- * blinkR (nah) }. schwer: mit Tieflader statt Aufbau.
+ * Der ganze Zug ohne Plane in einer Form (stufe 0 nah, 1 mittel, 2 fern): { K, geo, tafel (Ort der Kennzeichen), blinker
+ * [links, rechts] }. schwer: mit Tieflader statt Aufbau.
  */
 export function sattelzugBau(stufe, { schwer = false } = {}) {
   const n = new Netz();
@@ -368,13 +368,17 @@ export function sattelzugBau(stufe, { schwer = false } = {}) {
   if (stufe === 2) tafeln(n, tafel);
   n.spiegeln();
   const geo = n.fertig(schatten);
-  return { K, geo, tafel, ...(stufe === 0 ? { blinkL: blinker(K, -1), blinkR: blinker(K, 1) } : {}) };
+  return { K, geo, tafel, blinker: [blinker(K, -1, stufe), blinker(K, 1, stufe)] };
 }
 
-function blinker(K, s) {
+function blinker(K, s, stufe) {
   const n = new Netz();
-  blinkerVorn(n, K, GESICHT.scheinwerfer);
   const [r, e] = [K.auf.rueck, LEUCHTE.ecken];
+  if (stufe > 0) {
+    blinkerWeit(n, K, GESICHT.scheinwerfer, [r, e, z(16.56)], stufe);
+    return n.einzeln(s);
+  }
+  blinkerVorn(n, K, GESICHT.scheinwerfer);
   const [a, b] = [lerp(e[0][0], e[1][0], 0.53), lerp(e[0][0], e[1][0], 0.75)];
   r.auflegen(n, rundeck([[a, 1.0], [b, 1.0], [b, 1.12], [a, 1.12]], 0.02, 2), 'blinker', { ueber: 0.014, lage: 0 });
   const t = (u) => K.G.seite(u);

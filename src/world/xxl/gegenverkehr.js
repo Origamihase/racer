@@ -388,9 +388,9 @@ export class Gegenverkehr {
     }
   }
 
-  /** Nah- oder Fernform nach dem Abstand zum Auge, wie der Verkehr der Autobahn (traffic.js formen). */
+  /** Form nach dem Abstand zum Auge und Räder nach der Stelle, wie der Verkehr der Autobahn (traffic.js formen). */
   formen(ex, ez, zoom) {
-    for (const c of this.cars) c.v.formNach?.(augenAbstand(c.v, ex, ez), zoom);
+    for (const c of this.cars) c.v.formNach?.(augenAbstand(c.v, ex, ez), zoom, c.s);
   }
 
   /** Setzen wie der Verkehr: Rahmen des Abschnitts (im Bogen eines Knotens der der Autobahn), dazu dessen Scherung. */

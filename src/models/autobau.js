@@ -24,14 +24,14 @@ function kennzeichen({ vorn, hinten }) {
 }
 
 /**
- * Netze aus bau(stufe): { geo, mitte, fern (die drei Formen), plate (Kennzeichen), blinkL, blinkR, K (die Flächen der
- * Nahform für alles, was noch darauf kommt: models/schriftflaechen.js), rad (Radius der Räder und Winkel, nach dem sie
- * wieder gleich aussehen: models/vehicles.js rolle) }.
+ * Netze aus bau(stufe): { geo, mitte, fern (die drei Formen; fern null, wo es keine gibt), plate (Kennzeichen), blinker
+ * (je Form [links, rechts]), K (die Flächen der Nahform für alles, was noch darauf kommt: models/schriftflaechen.js),
+ * rad (Radius der Räder und Winkel, nach dem sie wieder gleich aussehen: models/vehicles.js rolle) }.
  */
-function netze(bau, r, speichen) {
-  const nah = bau(0);
+function netze(bau, r, speichen, mitFern = true) {
+  const F = (mitFern ? [0, 1, 2] : [0, 1]).map(bau);
   return {
-    geo: nah.geo, mitte: bau(1).geo, fern: bau(2).geo, plate: kennzeichen(nah.tafel), blinkL: nah.blinkL, blinkR: nah.blinkR, K: nah.K,
+    geo: F[0].geo, mitte: F[1].geo, fern: F[2]?.geo ?? null, plate: kennzeichen(F[0].tafel), blinker: F.map((f) => f.blinker), K: F[0].K,
     rad: { r, teilung: (2 * Math.PI) / speichen },
   };
 }
@@ -42,11 +42,11 @@ const einmal = (key, bau) => {
   return cache.get(key);
 };
 
-/** Netze eines Pkw, Transporters oder Wohnmobils (p aus models/autotypen.js CAR_TYPES). */
-export const pkwNetz = (key, p, opt = {}) => einmal(key, () => netze((stufe) => pkwBau(p, stufe, opt), p.wr, p.felge?.speichen ?? 5));
+/** Netze eines Pkw, Transporters oder Wohnmobils (p aus models/autotypen.js CAR_TYPES); polizei: in ihrer Lackierung. */
+export const pkwNetz = (key, p, { polizei = false } = {}) => einmal(key, () => netze((stufe) => pkwBau(p, stufe, { polizei }), p.wr, p.felge?.speichen ?? 5, !polizei));
 
 /** Netze des Sattelzugs ohne die Plane (models/vehicles.js); schwer: die Zugmaschine mit dem Tieflader. */
-export const lkwNetz = ({ schwer = false } = {}) => einmal(schwer ? 'schwer' : 'lkw', () => netze((stufe) => sattelzugBau(stufe, { schwer }), RAEDER[0][1], 10));
+export const lkwNetz = ({ schwer = false } = {}) => einmal(schwer ? 'schwer' : 'lkw', () => netze((stufe) => sattelzugBau(stufe, { schwer }), RAEDER[0][1], 10, !schwer));
 
 /** Netz b ins Netz a: ein Index, zuerst die Hülle von beiden (models/blech.js Netz.fertig). */
 function zusammen(a, b) {

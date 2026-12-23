@@ -4,9 +4,9 @@ const { cos, hypot, min, PI, sin } = Math;
 
 /**
  * Ein Rad rechts am Wagen, es steht auf dem Boden: x die Außenseite des Reifens, r Radius, z Lage längs, breit Breite,
- * stufe 0 nah (runde Schulter, Felge mit Speichen), 1 mittel, 2 fern (eine Scheibe, sie dreht sich nicht). felge: speichen (Zahl), rand (Radius der Felge
- * als Anteil), zweier (jede Speiche doppelt), sattel (Bremsscheibe mit rotem Sattel dahinter), farbe; art 'lkw': Schüssel
- * mit zehn Löchern und Nabe, tief: so weit liegt sie innen.
+ * stufe 0 nah (runde Schulter, Felge mit Speichen), 1 mittel, 2 fern (eine Scheibe, sie dreht sich nicht). felge:
+ * speichen (Zahl), rand (Radius der Felge als Anteil), zweier (jede Speiche doppelt), sattel (Bremsscheibe mit rotem
+ * Sattel dahinter), farbe; art 'lkw': Schüssel mit zehn Löchern und Nabe, tief: so weit liegt sie innen.
  */
 export function rad(n, o) {
   if (o.stufe === 2) {
@@ -17,6 +17,9 @@ export function rad(n, o) {
   n.rollt(o.z, o.r, () => reifenUndFelge(n, o));
   if (o.stufe === 0 && o.felge?.sattel) sattel(n, o);
 }
+
+/** So groß ist die Felge der Fernform (Anteil der nahen): dieselbe Helligkeit, in einer Scheibe ohne Speichen. */
+const FELGE_FERN = 0.78;
 
 /** Fern: der Reifen als Achteck mit der Felge darauf; Lauffläche, wo man sie sieht (beim Pkw nur unten). */
 function scheibenrad(n, { x, r, z, breit = 0.21, felge = {} }) {
@@ -36,7 +39,8 @@ function scheibenrad(n, { x, r, z, breit = 0.21, felge = {} }) {
       if (lkw || k < 2 || k > 5) n.quad(A[k], A[m], B[m], B[k], 'reifen', [0, (A[k][1] + A[m][1]) / 2 - r, (A[k][2] + A[m][2]) / 2 - z]);
     }
   });
-  n.klein(() => scheibe(kreis(r * (felge.rand ?? (lkw ? 0.6 : 0.71)), x + 0.002, 6), felge.farbe ?? 'felge', 1));
+  // (kleiner als die Felge der Nahform: Zwischen deren Speichen ist es dunkel, eine volle Scheibe wirkte heller)
+  n.klein(() => scheibe(kreis(r * FELGE_FERN * (felge.rand ?? (lkw ? 0.6 : 0.71)), x + 0.002, 6), felge.farbe ?? 'felge', 1));
 }
 
 function sattel(n, { x, r, z, felge }) {

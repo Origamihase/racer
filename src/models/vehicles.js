@@ -64,12 +64,11 @@ const NAECHSTE = {
 export const LIGHTS = { tail: [0.3, 0.55], brake: 0.95, blinkHz: 1.45 };
 
 /**
- * Fernform (models/autobau.js bauplan grob; Ausbaustufe „Stylized 3D“, Paket B2, seit Paket B7 aus demselben Bauplan wie
- * die Nahform): Weiter als ab Meter vom Auge zeichnet sich ein Fahrzeug als ein grobes Netz (Sattelzug: dazu die Plane
- * mit dem Heckportal). Die Schwelle wächst mit dem Zoom der Kamera wie die der Bäume (world/rowcull.js FORMEN). band:
+ * Fernform (models/karosserie.js, stufe 2; aus denselben Linien wie die Nahform): Weiter als ab Meter vom Auge zeichnet
+ * sich ein Fahrzeug als ein grobes Netz (Sattelzug: dazu die Plane mit dem Heckportal). Die Schwelle wächst mit dem Zoom der Kamera wie die der Bäume (world/rowcull.js FORMEN). band:
  * Zwischen (1 − band) und (1 + band) mal der Schwelle bleibt die Form, wie sie ist – ein Wagen, der im gleichen Abstand
- * mitfährt, wechselt nicht hin und her. Polizei, Schwertransport und sein Begleitfahrzeug behalten immer die Nahform
- * (selten, mit eigenen Lichtern; nah ist auch ihr Wagen ein Netz).
+ * mitfährt, wechselt nicht hin und her. Polizei, Schwertransport und sein Begleitfahrzeug haben keine: Sie bleiben bei
+ * der mittleren Form (selten, mit eigenen Lichtern und Schriften).
  */
 export const FERN = { ab: 200, band: 0.05 };
 
@@ -393,7 +392,8 @@ export class Vehicle {
       this.farbe = farbe;
       this.fernMats = fernMaterialien(farbe, [m.tail.emissiveIntensity, LIGHTS.brake]);
       const n = netzVon(key);
-      this.formenNah = [n.geo, n.mitte ?? n.geo];
+      this.formenNah = [n.geo, n.mitte];
+      this.blinkNetze = n.blinker;
       this.koerper = new THREE.Mesh(n.geo, this.fernMats[0]);
       this.koerper.castShadow = true;
       nurHuelle(this.koerper);
@@ -415,8 +415,7 @@ export class Vehicle {
       ohneWurf(() => {
         if (!geoCache.has('ladung')) geoCache.set('ladung', tiefladerGeometry());
         this.cargo = new THREE.Mesh(geoCache.get('ladung'), m.detail);
-        this.blinkL = new THREE.Mesh(n.blinkL, m.blink);
-        this.blinkR = new THREE.Mesh(n.blinkR, m.blink);
+        [this.blinkL, this.blinkR] = n.blinker[0].map((g) => new THREE.Mesh(g, m.blink));
       });
       // (bis Paket B7: Fahrerhaus, Details, Ladung, Rücklichter, zwei Blinker)
       bisher(6 * NETZ);
@@ -440,8 +439,7 @@ export class Vehicle {
       const n = netze('lkw', cabColor, true);
       ohneWurf(() => {
         this.trailer = new THREE.Mesh(truckGeometry().trailerGeo, plane.mats);
-        this.blinkL = new THREE.Mesh(n.blinkL, m.blink);
-        this.blinkR = new THREE.Mesh(n.blinkR, m.blink);
+        [this.blinkL, this.blinkR] = n.blinker[0].map((g) => new THREE.Mesh(g, m.blink));
       });
       // (bis Paket B7: Plane, Rücklichter, zwei Blinker)
       bisher(4 * NETZ);
@@ -467,8 +465,7 @@ export class Vehicle {
       }
       const n = netze(kind === typeKey ? typeKey : kind, farbe, kind === typeKey);
       ohneWurf(() => {
-        this.blinkL = new THREE.Mesh(n.blinkL, m.blink);
-        this.blinkR = new THREE.Mesh(n.blinkR, m.blink);
+        [this.blinkL, this.blinkR] = n.blinker[0].map((g) => new THREE.Mesh(g, m.blink));
       });
       // (bis Paket B7: Karosserie, Scheiben, Details, Radhäuser, Rücklichter, zwei Blinker)
       bisher(7 * NETZ);
@@ -525,12 +522,19 @@ export class Vehicle {
     this.istFern = an;
     for (const o of this.nah) o.visible = !an;
     for (const o of this.fern) o.visible = an;
+    this.blinkerForm();
   }
 
   /** Stufe der Nahform: 0 mit allen Einzelheiten, 1 die Form der mittleren Entfernung (MITTE). */
   setStufe(k) {
     this.stufe = k;
     this.koerper.geometry = this.formenNah[k];
+    this.blinkerForm();
+  }
+
+  /** Die Blinker der geltenden Form: Je weiter weg, desto größer sind sie (models/gesicht.js blinkerWeit). */
+  blinkerForm() {
+    [this.blinkL.geometry, this.blinkR.geometry] = this.blinkNetze[this.istFern ? 2 : this.stufe];
   }
 
   /**

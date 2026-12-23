@@ -1,16 +1,16 @@
-// Material der Autos (Ausbaustufe „Stylized 3D“: Palette seit Paket B2, Formen seit Paket B7 in models/autobau.js).
+// Material der Autos (die Netze dazu: models/autobau.js).
 //
-// Jeder Pkw und die Zugmaschine des Sattelzugs sind nah wie fern ein einziges Netz mit einem Material: Die Farbe jeder
+// Jeder Pkw und der Sattelzug ohne seine Plane sind in jeder Form ein einziges Netz mit einem Material: Die Farbe jeder
 // Fläche kommt aus einer kleinen Palette (eine Textur, 64 × 128 Bildpunkte). Jede Fläche zeigt mit ihrer
-// Textur-Koordinate auf eine Spalte (TEIL), jede Wagenfarbe hat zwei Zeilen (Rücklicht, Bremslicht). Zwei weitere
-// Zeilen tragen, wo es leuchtet (nur die Rücklichter) und wie rau und wie metallisch jedes Teil ist. Alle Autos teilen
+// Textur-Koordinate auf eine Spalte (TEIL), jede Wagenfarbe hat zwei Zeilen (Rücklicht, Bremslicht). Drei weitere
+// Zeilen tragen, wo es leuchtet (mit und ohne Bremse) und wie rau und wie metallisch jedes Teil ist. Alle Autos teilen
 // sich damit ein Shader-Programm und eine Textur; Bremsen wechselt nur das Material (nächste Zeile). Nachts leuchten
-// dazu die Scheinwerfer (Spalte linse, Grün in der Zeile der Leuchten).
+// dazu die Scheinwerfer (Grün in den Zeilen der Leuchten).
 // Verkehr steht bis rund 1.300 m vor dem Wagen in der Welt, und die Tiefe des Bilds löst dort nur noch 40 cm auf. Wo
 // zwei Flächen dicht hintereinander liegen (Kennzeichen und Leuchten vor dem Blech, Räder vor dem Radhaus), trägt die
 // vordere eine Lage (Attribut lage, LAGE_STUFEN): Das Material rückt sie in der Tiefe zum Auge, im Bild bleibt sie, wo
-// sie ist. Dazu die Plane des Sattelzugs für die Ferne (planeFern). Geprüft in tools/fernverkehr-test.mjs und
-// tools/autobau-test.mjs.
+// sie ist. Dasselbe Attribut trägt den Schatten jeder Ecke und die Achse der Räder (mitLage). Dazu die Plane des
+// Sattelzugs für die Ferne (planeFern). Geprüft in tools/fernverkehr-test.mjs und tools/autobau-test.mjs.
 import * as THREE from 'three';
 import { W, METALL_MAX, REGENLICHT_GLSL } from '../curve.js';
 
@@ -73,9 +73,7 @@ const jemand = (z) => z.farbe === POLIZEI_LACK || nachLack(z, [true, false, true
 // (zur Uniform gehört eine dunkle Mütze: Sie sitzt, wo sonst die Haare sind)
 const haar = (z, n) => (z.farbe === POLIZEI_LACK ? 0x131c30 : nachLack(z, HAAR, n));
 const kleidung = (z, n) => (z.farbe === POLIZEI_LACK ? UNIFORM : nachLack(z, KLEIDUNG, n));
-// Rad von der Seite: Um die Felge liegt ein dunkler Fleck aus Reifen und Radhaus (radlaufUmriss). Anteile an seiner
-// Fläche im Mittel der acht Typen; das Radhaus hat beim Sportwagen 0,13, beim Kleinwagen 0,36 – beide Farben sind fast
-// schwarz, eine Spalte der Palette genügt für alle
+// Radhaus und Unterboden: fast schwarz, zwischen der Farbe der Reifen und der eines Radhauses im Schatten
 const RING_RAD = { reifen: 0.7, haus: 0.3 };
 
 /**
@@ -95,11 +93,13 @@ const TEILE = [
   ['licht', { f: (z) => lin(z.brems ? 0x5a0a0a : 0x2a0505), r: 0.3, m: 0, licht: true }],
   ['schild', { f: () => SCHILD, r: 0.6, m: 0 }],
   ['schildFeld', { f: () => SCHILD_FELD, r: 0.6, m: 0 }],
-  // Bauplan der Pkw (Paket B6, models/autobau.js): Lack im Kontakt-AO über
-  // dem Schweller, der helle Himmelsreflex oben in den Scheiben, dunkle Fensterrahmen und B-Säulen, Blinkerglas
+  // Lack im Schatten über dem Schweller, der helle Himmelsreflex oben in den Scheiben, dunkle Fensterrahmen und
+  // B-Säulen, Blinkerglas
   ['lackTief', { f: (z) => z.lack.map((v) => v * 0.7), ...LACK }],
   ['glasHell', { f: () => misch([[GLAS, 0.62], [lin(0x9fb6cc), 0.38]]), r: 0.12, m: METALL_MAX }],
   ['rahmen', { f: () => RAHMEN, r: 0.85, m: 0 }],
+  // (Wischer: etwas bläulich, neutrales Schwarz sähe auf dem dunkelblauen Glas braun aus)
+  ['wischer', { f: () => lin(0x0f141c), r: 0.55, m: 0 }],
   ['blinker', { f: () => lin(0xd98a2b), r: 0.3, m: 0 }],
   // Polizei (Paket B7): blaues Band über die Flanken und der Neonstreifen darüber, wie die frühere Lackierung
   ['polizeiBlau', { f: () => lin(0x1b4ea3), ...LACK }],
@@ -139,7 +139,6 @@ export const paletteUv = (teil) => [(teil + 0.5) / SPALTEN, 0.5 / ZEILEN];
  * lack 0xrrggbb oder null für Weiß (dort färbt die Instanzfarbe).
  */
 export const teilFarbe = (name, lack = 0xffffff) => TEILE[TEIL[name]][1].f({ lack: lin(lack), brems: false });
-// Das blaue Feld des Kennzeichens: von hinten gesehen links, bei kleinem x (Netz.platte: links)
 
 let P = null;
 /** Die Palette: Textur, vergebene Zeilen je Wagenfarbe, Materialien je Wagenfarbe. */
@@ -195,18 +194,17 @@ function zeileVon(farbe) {
 }
 
 /**
- * So viele Schritte der Tiefe des Bilds rückt eine aufgesetzte Fläche (Netz.auf) zum Auge, so viele wie die
- * aufgesetzten Teile der Nahform (models/vehicles.js AUF). Ein Schritt ist der kleinste Unterschied, den der
+ * So viele Schritte der Tiefe des Bilds rückt eine aufgesetzte Fläche je Lage zum Auge, so viele wie Kennzeichen und
+ * Folien, die eigene Netze sind (models/vehicles.js AUF). Ein Schritt ist der kleinste Unterschied, den der
  * Tiefenpuffer hält: bei 24 Bit und der nahen Ebene der Hauptkamera (0,25 m) im Abstand z rund z² / (0,25 · 2²⁴) –
  * auf 200 m knapp 1 cm, auf 400 m 3,8 cm, auf 800 m 15 cm. Was dichter hintereinander liegt, trennt das Bild nicht
  * mehr: Fallen zwei Flächen in denselben Schritt, bleibt stehen, was später gezeichnet wird, und weil die Grafikkarte
  * die Tiefe auch nur auf etwa einen Schritt genau rechnet, hängt es von ihrer Rundung ab, welche das ist – die Wand
- * des Fahrerhauses oder die Seitenscheibe des Sattelzugs, die 2 bis 7 cm vor ihr steht. Die Nahform gibt ihren
- * aufgesetzten Teilen dafür einen festen Tiefenversatz am Material; die Fernform hat nur ein Material, also trägt
- * jede Ecke ihre Lage (Attribut lage: 0 Grund, 1 aufgesetzt, −1 zurückgesetzt: Netz.hinter), und das Material rückt
- * danach.
+ * des Fahrerhauses oder die Seitenscheibe des Sattelzugs, die 2 bis 7 cm vor ihr steht. Eigene Netze bekommen dafür
+ * einen festen Tiefenversatz am Material; der Wagen selbst hat nur ein Material, also trägt jede Ecke ihre Lage
+ * (Attribut lage: 0 Grund, 1 und mehr aufgesetzt: models/blech.js), und das Material rückt danach.
  *
- * Was die Lagen ausmachen (fertiger Stand, 11.12.2026, im wahren Bildmaßstab, Abweichung in Stufen von 255):
+ * Was die Lagen ausmachen (Fernform vom 11.12.2026, im wahren Bildmaßstab, Abweichung in Stufen von 255):
  * - Im Browser des Prüfrechners (tools/fernverkehr-mess.mjs --tiefe: das Bild mit der Tiefe des Spiels gegen dasselbe
  *   mit hundertmal feinerer) weicht die Fernform mit Lagen auf 300 / 400 / 600 / 800 m höchstens 7 / 6 / 7 / 9 ab,
  *   ohne sie 18 / 26 / 30 / 41. Dieser Browser rechnet das Bild ohne Grafikkarte; dort hält offenbar schon die
@@ -220,7 +218,8 @@ const LAGE_SCHRITT = 2 ** -23;
 const PROJEKTION = 'gl_Position = projectionMatrix * mvPosition;';
 
 // Nachts leuchten die Scheinwerfer (Grün der Maske), so stark wie die des eigenen Wagens (models/tesla.js setLicht):
-// uLampe steht für alle (curve.js, main.js). Bei Regen sind sie auch am Tag an (curve.js REGENLICHT). Geparkte Autos haben eigenes Material und bleiben dunkel (parkNetze).
+// uLampe steht für alle (curve.js, main.js). Bei Regen sind sie auch am Tag an (curve.js REGENLICHT). Geparkte Autos
+// haben eigenes Material und bleiben dunkel (parkNetze).
 const LEUCHTEN = '#include <emissivemap_fragment>';
 const SCHEINWERFER = `${LEUCHTEN}
 float cwNacht = max(uLampe, ${REGENLICHT_GLSL});
@@ -252,8 +251,9 @@ reflectedLight.directSpecular *= cwHell;
 reflectedLight.indirectSpecular *= cwHell;`;
 
 /**
- * Das Material rückt Ecken nach ihrem Attribut lage in der Tiefe (LAGE_STUFEN je Lage zum Auge); die Lage im Bild bleibt.
- * Dazu leuchten nachts die Scheinwerfer (SCHEINWERFER).
+ * Was die Ecken der Wagen tragen (Attribut lage): x die Lage in der Tiefe (LAGE_STUFEN je Lage zum Auge, im Bild bleibt
+ * die Ecke, wo sie ist), y ihr Schatten (DUNKEL), z und w bei Rädern Ort und Höhe der Achse. Dazu leuchten nachts die
+ * Scheinwerfer (SCHEINWERFER).
  */
 function mitLage(mat) {
   const gebogen = mat.onBeforeCompile;

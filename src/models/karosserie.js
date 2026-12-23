@@ -481,7 +481,7 @@ function baueScheiben(n, K, stufe) {
  * Der ganze Pkw in einer Form (stufe 0 nah, 1 mittel, 2 fern): Netz, Mitte im Ursprung, Bug bei −z. polizei: blaues Band
  * über die Flanken, darüber der Neonstreifen. geparkt: die mittlere Form mit mehr Einzelheiten, ohne Leute (die Wagen am
  * Straßenrand sieht man aus der Nähe, und es sind viele). Liefert { K (die Flächen, für alles, was noch darauf sitzt), geo, tafel
- * (Ort der Kennzeichen), blinkL, blinkR (nur nah gebaut: Sie gelten für alle Formen) }.
+ * (Ort der Kennzeichen), blinker [links, rechts] }.
  */
 export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   // (Wohnmobil: Die Karosserie ist nur Fahrerhaus und Fahrgestell, der Aufbau kommt aus kastenwagen.js)
@@ -525,7 +525,7 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   if (stufe === 2 || geparkt) tafeln(n, tafel);
   n.spiegeln();
   const geo = n.fertig(bodenSchatten(K));
-  return { K, geo, tafel, ...(stufe === 0 ? { blinkL: blinker(K, -1), blinkR: blinker(K, 1) } : {}) };
+  return { K, geo, tafel, blinker: geparkt ? null : [blinker(K, -1, stufe), blinker(K, 1, stufe)] };
 }
 
 /** Nähe zum Boden: Unter dem Knick wird es zum Schweller hin dunkler, in den Radläufen verschwindet der Reifen im Schatten. */

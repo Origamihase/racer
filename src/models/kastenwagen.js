@@ -2,7 +2,7 @@
 // - Transporter (auch als Begleitfahrzeug): Schiebetür mit Schiene (rechts), Stoßleisten, Flügeltüren mit Scheiben,
 //   Scharnieren und Griff,
 // - Wohnmobil: der Aufbau mit Alkoven, Fenstern, Tür, Klappen, Zierstreifen, Markise, Leiter und Dachhauben.
-// Die Schrift auf beiden kommt als eigenes Netz dazu (models/aufschriften.js TAFELN: Diese Felder bleiben frei).
+// Die Schrift auf beiden kommt als eigenes Netz dazu (models/schriftflaechen.js TAFELN: Diese Felder bleiben frei).
 import { lerp } from '../util.js';
 import { balkenSockel } from './dachbalken.js';
 import { band, Grund, oval, profilkasten, rundeck, rundkasten, stab } from './blech.js';
