@@ -27,6 +27,7 @@ import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES } from '..
 import { mulberry32, fmtEuro, fmtCent, kontoStand } from '../util.js';
 import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
+import { FRIST } from './frist.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
 import { AutomatenRede } from './automatenrede.js';
 import { hinweisTaste } from '../ui/controls.js';
@@ -332,7 +333,7 @@ export class Kaugummi {
     const billig = Math.min(...this.wettenFor(o.a).map((w) => Kaugummi.kosten(w)));
     if (!canBuy(kontoStand(g.save?.wallet, g.money), billig)) return;
     const m = Math.max(50, Math.round(o.d / 10) * 10);
-    g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi');
+    g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi', null, FRIST.weg);
     const name = viewerNameAt(this.n++);
     const echt = o.a.echt && KG_TEXT.tippEcht[o.a.echt];
     this.say(echt || this.pick(KG_TEXT.tipp), name);
@@ -433,7 +434,7 @@ export class Kaugummi {
       R.accepted = true;
       const g = this.g;
       g.ui.dropKey('kaugummiWette');
-      g.ui.toast(`🤝 Wette gilt: ${R.w.kurz || R.w.frage}`, 'good', 'kaugummiWette');
+      g.ui.toast(`🤝 Wette gilt: ${R.w.kurz || R.w.frage}`, 'good', 'kaugummiWette', null, FRIST.antwort);
       this.say(this.pick(WETTEN_LINES.top), R.name);
       g.audio?.chime?.();
       this.phase('ziehen');
@@ -454,9 +455,8 @@ export class Kaugummi {
       // (auf dem Handy kurz und mit der Frage, wie das Sprachstudio sie vorliest: Der ganze Satz stand dort in bis zu acht
       // Zeilen auf Mini Adams Augen. Wer wettet, steht im Chat und im Untertitel)
       const text = g.touchUI ? `🎲 Wette um ${fmtEuro(R.stake)}: ${w.sag} Ja: Hupen (${key})` : `🎲 ${R.name} wettet ${fmtEuro(R.stake)} auf Nein: ${w.frage} Annehmen (Ja): Hupen (${key})`;
-      const n = g.ui.toast(text, 'info', 'kaugummiWette');
-      // (es steht, bis gezogen wird: Mit dem Ziehen geht es weg)
-      if (n && typeof n === 'object') n.t = n.hold = KG.angebotMax;
+      // (es steht, bis gezogen wird: Mit dem Ziehen geht es weg. Ohne Stimmen sind das nur KG.angebot Sekunden, darum sofort)
+      g.ui.toast(text, 'info', 'kaugummiWette', null, { ...FRIST.angebot(KG.angebotMax), sofort: true });
       this.rede.angebot();
       this.say(fillTemplate(this.pick(KG_TEXT.angebot), { frage: w.frage, betrag: fmtEuro(R.stake) }), R.name);
     } else if (p === 'ziehen') {
@@ -464,7 +464,7 @@ export class Kaugummi {
       // stehen. Code-Audit 11 R50-K2, 20.12.2026: Hier ging auch die Bestätigung weg, sie stand kein einziges Bild.)
       if (!R.accepted) g.ui.dropKey('kaugummiWette');
       // im Geschicklichkeitsspiel: sagen, was zu tun ist (ohne K zieht Mini Adam zu gemächlich)
-      if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : hinweisTaste('kaugummi', g.device, true)} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette');
+      if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : hinweisTaste('kaugummi', g.device, true)} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette', null, { ...FRIST.jetzt, sofort: true });
       this.rede.zieht();
       g.ui.wette(this.row());
     }
@@ -654,7 +654,7 @@ export class Kaugummi {
     const o = !!this.offer();
     if (o && (!this.hint || g.t - this.hintT >= KG.remind)) {
       this.hintT = g.t;
-      g.ui.toast(g.touchUI ? KG_TEXT.hierTouch : fillTemplate(KG_TEXT.hier, { taste: hinweisTaste('kaugummi', g.device) }), 'info', 'kaugummi');
+      g.ui.toast(g.touchUI ? KG_TEXT.hierTouch : fillTemplate(KG_TEXT.hier, { taste: hinweisTaste('kaugummi', g.device) }), 'info', 'kaugummi', null, FRIST.jetzt);
     } else if (!o && this.hint) g.ui.dropKey('kaugummi');
     this.hint = o;
   }

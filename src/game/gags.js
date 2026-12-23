@@ -191,11 +191,17 @@ export class StreamGags {
     return fillTemplate(l.charCodeAt(0) === 91 ? l.slice(l.indexOf(']') + 2) : l, vars);
   }
 
-  /** Der nächste Ort voraus auf dem Weg, höchstens TRACKER.near Meter entfernt: { sec, name, d } oder null. */
+  /**
+   * Der nächste Ort voraus auf dem Weg, höchstens TRACKER.near Meter entfernt: { sec, name, d } oder null. Im Zielort
+   * keiner, bis der Brunnen erreicht ist und der Wagen dort gehalten hat: Was dahinter liegt, kommt nicht gleich, und das
+   * nächste Gebot führt vielleicht ganz woandershin. (Code-Audit 11 R72-A2, 23.12.2026: Mini Adam bremste am Brunnen in
+   * Valletta, und der Chat schrieb „Mein Geo-Tracker meldet: Mdina kommt gleich 👀“)
+   */
   nextTown() {
+    const nv = this.g.navi;
     const trip = this.g.world.trip();
     // (Prüfstände mit einer Fahrt ohne Abschnitte: kein Ort)
-    if (!trip || !trip.cur) return null;
+    if (!trip || !trip.cur || nv.stopping || nv.inTown) return null;
     const s = this.g.player.s;
     for (const sec of trip.cur.sections) {
       if (sec.kind !== 'stadt' || sec.s0 <= s) continue;

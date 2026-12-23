@@ -13,6 +13,7 @@ import { berufFor } from '../data-berufe.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
 import { zufallKeim, folge } from '../zufall.js';
 import { Player } from './player.js';
+import { FRIST } from './frist.js';
 import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
 import { WorldNavi } from './navi.js';
@@ -1261,7 +1262,7 @@ export class Game {
     if (offer && (!this.wayHint || this.t - this.wayNoteT >= WAY.remind)) {
       this.wayNoteT = this.t;
       this.ui.dropKey('ladestopp');
-      this.ui.toast('⛲ BrunnenTV hier: ' + (this.touchUI ? 'Knopf unten' : hinweisTaste('brunnen', this.device)), 'info', 'brunnenHier');
+      this.ui.toast('⛲ BrunnenTV hier: ' + (this.touchUI ? 'Knopf unten' : hinweisTaste('brunnen', this.device)), 'info', 'brunnenHier', null, FRIST.jetzt);
     } else if (!offer && this.wayHint) this.ui.dropKey('brunnenHier');
     this.wayHint = offer;
     // Laden ohne Plan: neben einer Ladesäule oder Bucht bietet es der Rand oben an (Aktionstaste, Knopf „Jetzt laden“)
@@ -1430,7 +1431,7 @@ export class Game {
   /** Taste H: Das Megafon gehört zur Ausstattung (kein Shop-Artikel mehr), es lädt nur nach jeder Durchsage nach. */
   useMegafon() {
     if (this.megafonCd > 0) {
-      this.ui.toast(`📢 Megafon lädt noch (${Math.ceil(this.megafonCd)} s)`, 'info');
+      this.ui.toast(`📢 Megafon lädt noch (${Math.ceil(this.megafonCd)} s)`, 'info', 'megafon', null, FRIST.antwort);
       return;
     }
     this.megafonCd = 15;
@@ -1442,7 +1443,7 @@ export class Game {
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 4);
     this.eco.cheer('megafon');
     this.onMood('megafon', 2.6);
-    this.ui.toast(n ? `📢 ${n} Fahrzeug${n > 1 ? 'e machen' : ' macht'} Platz` : '📢 Durchsage!', 'info');
+    this.ui.toast(n ? `📢 ${n} Fahrzeug${n > 1 ? 'e machen' : ' macht'} Platz` : '📢 Durchsage!', 'info', 'megafon', null, FRIST.antwort);
     this.chat(this.chatLine(CHAT.megafon));
   }
 

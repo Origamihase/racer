@@ -447,7 +447,7 @@ console.log('Werkstatt-Rechnung (Reise):');
   // Im Browser geht der Hinweis über die UI-Fassade in main.js: Sie muss die Teile weiterreichen, sonst steht die Zeile
   // einfarbig am Rand (so war es bis 694f1ff – die Bilder zeigten es, dieser Test nicht)
   const facade = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').match(/^\s*toast: \(([^)]*)\) => ui\.toast\((.*)\),\s*$/m);
-  ok(facade && facade[1].split(',').length === 4 && /\bparts\b/.test(facade[2]), `UI-Fassade (main.js) reicht die Teile eines Hinweises nicht weiter: ${facade && facade[0].trim()}`);
+  ok(facade && facade[1].split(',').length === 5 && /\bparts\b/.test(facade[2]), `UI-Fassade (main.js) reicht die Teile eines Hinweises nicht weiter: ${facade && facade[0].trim()}`);
   console.log(`  60 min zügig: ${run.bills.map((b) => `Runde ${b.n} +${fmt(b.income)} € / −${fmt(b.paid)} € (Kasse ${fmt(b.left)} €)`).join(' · ')} · „${b1 && b1.toast.text}“`);
   // ohne Absicht: wie oft rempelt und kratzt der zügige Fahrer ohne Verkehr? (gar nicht – die Rechnung kommt vom Verkehr)
   const all = [...runs.values()].flat().flatMap((r) => r.bills);
