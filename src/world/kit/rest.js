@@ -1090,9 +1090,11 @@ defs.lade_dach_3 = {
 const BAY = 2.6;
 /**
  * Die beiden Ladedächer im Park (Rahmen des Parks): Mitten cx, Mitte z, Breite w längs der Reihe, Tiefe d, Unterkante
- * y. Darunter regnet es nicht (world/dach.js).
+ * y, dick bis zur Oberkante. Darunter regnet es nicht (world/dach.js). roehren: die beiden warmen Lichtbänder unter jedem
+ * Dach, Mitten z, längs der Reihe halb Meter zu beiden Seiten der Mitte, quer breit (auch sie spiegeln sich im Tesla,
+ * models/teslaStoff.js).
  */
-export const LADEDACH = { cx: [-4.15, 4.15], z: -3.75, w: 8.2, d: 6.5, y: 4.15 };
+export const LADEDACH = { cx: [-4.15, 4.15], z: -3.75, w: 8.2, d: 6.5, y: 4.15, dick: 0.35, roehren: { z: [-2.4, -5.1], halb: 3.6, breit: 0.18 } };
 const BAYS = Array.from({ length: 8 }, (_, i) => -9.1 + i * BAY);
 const POSTS = [[-5.2, 'dc'], [0, 'dc'], [5.2, 'dc'], [-10.7, 'ac'], [10.7, 'ac']];
 // die Reihe der Säulen: Tiefe z im Park, Hof y (darauf stehen sie)
@@ -1132,11 +1134,11 @@ defs.ladepark = {
     // Dächer (wie lade_dach_3)
     const D = LADEDACH;
     for (const cx of D.cx) {
-      F.rbox(cx, D.y, D.z, D.w, 0.35, D.d, 0.15, C.cream, { seg: near ? 2 : 1, ks: [0.86, 1] });
+      F.rbox(cx, D.y, D.z, D.w, D.dick, D.d, 0.15, C.cream, { seg: near ? 2 : 1, ks: [0.86, 1] });
       soffit(L, cx, D.y, D.z, D.w, D.d, 0.15, near ? 2 : 1);
       solar(b, cx, 4.5, -3.75, 7.6, 5.9, 4, 3, near);
       L.box(cx, 4.22, -0.5, 7.9, 0.15, 0.04, C.teal);
-      for (const z of [-2.4, -5.1]) flat(L, cx - 3.6, z - 0.18, cx + 3.6, z + 0.18, 4.13, C.warm, true);
+      for (const z of D.roehren.z) flat(L, cx - D.roehren.halb, z - D.roehren.breit, cx + D.roehren.halb, z + D.roehren.breit, 4.13, C.warm, true);
       for (const dx of [-2.9, 2.9]) F.lathe(cx + dx, 0.05, -6.4, [[0.4, 0], [0.4, 0.15], [0.25, 0.32], [0.25, 4.1]], C.column, { seg: near ? 12 : 6, top: false });
     }
     // Säulen (DC zwischen je zwei Buchten, AC an den Enden mit dem Kabel zur Bucht hin) mit Poller davor

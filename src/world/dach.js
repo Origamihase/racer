@@ -8,7 +8,9 @@
 // Portal), die Brücken der Anschlussstellen (xxl/anschlussplan.js plan.bridge), die Überführungen der Szenerie
 // (scenery.js overpasses, OVERPASS) und die Ladedächer der Ladeparks (plan.charge der gebauten Orte, rest.js LADEDACH:
 // dort steht der Wagen beim Ladestopp). Ein Dach ist ein Kasten { s0, s1 (Meter der Fahrt), x0, x1 (seitlich wie der
-// Spieler), y (Höhe darüber) }.
+// Spieler), y (Höhe darüber) }. Das nächste spiegelt sich auch im Lack des Tesla (naechstes, models/teslaStoff.js): Dafür
+// steht dabei, wie dick es ist, ob es unten hell ist, wo Leuchten hängen (kit/terminalplan.js LEUCHTEN) und ob an den Seiten
+// Wände stehen (zu).
 //
 // Das Wetter bleibt das Wetter: Regensensor, Wischer, Chat und OMI (spur-wetter.js) gehen weiter nach game.weather –
 // unter einem Dach hält nur der Regen an dieser Stelle an. Die Kästen liegen im ungebogenen Rahmen der Fahrt; die
@@ -35,6 +37,28 @@ export const TROCKEN_SICHT = { hinter: 150, voraus: 900 };
 export const DACH_MAX = 6;
 /** Rand (m), über den das Dach an seinen Kanten einsetzt: kein Umspringen am Rand. */
 export const DACH_RAND = 1.0;
+/**
+ * So weit weg (m) vom Wagen spiegelt sich ein Dach noch ganz im Lack und ab hier gar nicht mehr (naechstes). Hinter dem Wagen
+ * sammelt main.js 30 m weit: Vorher muss es verschwunden sein, sonst springt es weg.
+ */
+export const DACH_BILD = [18, 29];
+/** Dicke einer Brücke (m): Bei ihr ist y die Oberkante, bei allen anderen Dächern die Unterkante. */
+const PLATTE = 1.1;
+
+const kasten = () => ({ s0: 0, s1: 0, x0: 0, x1: 0, y: 0, unten: 0, dick: 0, hell: false, licht: null, zu: false });
+function kopie(b, o) {
+  o.s0 = b.s0;
+  o.s1 = b.s1;
+  o.x0 = b.x0;
+  o.x1 = b.x1;
+  o.y = b.y;
+  o.unten = b.unten ?? b.y;
+  o.dick = b.dick ?? PLATTE;
+  o.hell = !!b.hell;
+  o.licht = b.licht ?? null;
+  o.zu = !!b.zu;
+  return o;
+}
 
 const termCache = new WeakMap();
 const anschlussCache = new WeakMap();
@@ -46,7 +70,7 @@ export function terminalBoxes(sec) {
   let out = termCache.get(base);
   if (out) return out;
   const art = terminalArt(sec.transit, deRoad(sec.de).label);
-  out = terminalDaecher(art, !!sec.arrival, sec.s1 - sec.s0).map((d) => ({ s0: sec.s0 + d.u0, s1: sec.s0 + d.u1, x0: d.x0, x1: d.x1, y: d.y }));
+  out = terminalDaecher(art, !!sec.arrival, sec.s1 - sec.s0).map((d) => ({ s0: sec.s0 + d.u0, s1: sec.s0 + d.u1, x0: d.x0, x1: d.x1, y: d.y, hell: d.hell, licht: d.licht, zu: d.zu }));
   termCache.set(base, out);
   return out;
 }
@@ -56,19 +80,24 @@ export function anschlussBox(plan) {
   let b = anschlussCache.get(plan);
   if (!b) {
     const br = plan.bridge;
-    b = { s0: br.sc - br.width / 2, s1: br.sc + br.width / 2, x0: br.x0, x1: br.x1, y: br.y };
+    b = { s0: br.sc - br.width / 2, s1: br.sc + br.width / 2, x0: br.x0, x1: br.x1, y: br.y, unten: br.y - PLATTE };
     anschlussCache.set(plan, b);
   }
   return b;
 }
 
+// die Lichtbänder der Ladedächer (rest.js LADEDACH.roehren) wie LEUCHTEN: quer zwei, längs unter jedem Dach eines
+const ROEHREN = (() => {
+  const { cx, z, d, w, roehren: r } = LADEDACH;
+  return { x: z + d / 2 - r.z[0], dx: r.z[0] - r.z[1], nx: r.z.length, hx: r.breit, u: w / 2, du: cx[1] - cx[0], hu: r.halb };
+})();
 /**
  * Die beiden Ladedächer des Ladeparks eines Plans (plan.charge = { u, x }: Mitte längs, Häuserflucht; der Park steht
  * zur Straße gedreht wie in layout.js planPark: Punkt (lx, lz) des Parks liegt bei x − lz, u + lx) im Abschnitt sec.
  */
 export function ladeBoxes(sec, charge) {
   const D = LADEDACH;
-  return D.cx.map((c) => ({ s0: sec.s0 + charge.u + c - D.w / 2, s1: sec.s0 + charge.u + c + D.w / 2, x0: charge.x - D.z - D.d / 2, x1: charge.x - D.z + D.d / 2, y: D.y }));
+  return D.cx.map((c) => ({ s0: sec.s0 + charge.u + c - D.w / 2, s1: sec.s0 + charge.u + c + D.w / 2, x0: charge.x - D.z - D.d / 2, x1: charge.x - D.z + D.d / 2, y: D.y, dick: D.dick, hell: true, licht: ROEHREN }));
 }
 
 /** Dach einer Überführung der Szenerie mit der Mitte bei sc (Meter der Fahrt) nach b. */
@@ -78,6 +107,11 @@ export function overpassBox(sc, b = {}) {
   b.x0 = OVERPASS.x0;
   b.x1 = OVERPASS.x1;
   b.y = OVERPASS.y;
+  b.unten = OVERPASS.y - PLATTE;
+  b.dick = PLATTE;
+  b.hell = false;
+  b.licht = null;
+  b.zu = false;
   return b;
 }
 
@@ -88,14 +122,21 @@ export function coverBox(b, s, x) {
   return t * t * (3 - 2 * t);
 }
 
+/** So weit (m) ist es vom Punkt (s, x) bis unter den Kasten b. */
+const abstand = (b, s, x) => Math.hypot(Math.max(0, b.s0 - s, s - b.s1), Math.max(0, b.x0 - x, x - b.x1));
+/** Dächer mit einem schmaleren Spalt (m) dazwischen sind im Lack eines. */
+const FUGE = 0.5;
+
 /** Die Dächer um den Wagen, Bild für Bild neu gesammelt (ohne neue Felder: die Kästen werden wiederverwendet). */
 export class Daecher {
   constructor() {
     this.n = 0;
-    this.box = Array.from({ length: DACH_MAX }, () => ({ s0: 0, s1: 0, x0: 0, x1: 0, y: 0 }));
+    this.box = Array.from({ length: DACH_MAX }, kasten);
     // die großen Dächer, unter denen die Fahrbahn trocken bleibt (trocken; TROCKEN_MAX)
     this.nDry = 0;
-    this.dry = Array.from({ length: TROCKEN_MAX }, () => ({ s0: 0, s1: 0, x0: 0, x1: 0, y: 0 }));
+    this.dry = Array.from({ length: TROCKEN_MAX }, kasten);
+    // das Dach, das sich im Lack spiegelt (naechstes)
+    this.bild = { ...kasten(), k: 0, ab: 0 };
     this.ov = [];
     this.lo = 0;
     this.hi = 0;
@@ -115,12 +156,7 @@ export class Daecher {
 
   add(b) {
     if (this.n >= DACH_MAX) return;
-    const o = this.box[this.n++];
-    o.s0 = b.s0;
-    o.s1 = b.s1;
-    o.x0 = b.x0;
-    o.x1 = b.x1;
-    o.y = b.y;
+    kopie(b, this.box[this.n++]);
   }
 
   /**
@@ -165,12 +201,7 @@ export class Daecher {
       for (let k = 0; k < list.length && this.nDry < TROCKEN_MAX; k++) {
         const b = list[k];
         if (b.s1 <= lo || b.s0 >= hi) continue;
-        const o = this.dry[this.nDry++];
-        o.s0 = b.s0;
-        o.s1 = b.s1;
-        o.x0 = b.x0;
-        o.x1 = b.x1;
-        o.y = b.y;
+        kopie(b, this.dry[this.nDry++]);
       }
     }
     return this;
@@ -188,5 +219,37 @@ export class Daecher {
     let c = 0;
     for (let i = 0; i < this.n; i++) c = Math.max(c, coverBox(this.box[i], s, x));
     return c;
+  }
+  /**
+   * Das Dach, das sich am Wagen bei (s, x) spiegelt: das nächste. Die beiden Ladedächer eines Parks stoßen aneinander und zählen
+   * als eines (ab: Anfang dessen, zu dem licht gehört). k (0 … 1) sagt, wie deutlich: Es blendet mit dem Abstand aus (DACH_BILD),
+   * und kurz bevor ein anderes näher ist, damit das Bild im Lack nie umspringt.
+   */
+  naechstes(s, x) {
+    let b = null;
+    let nah = Infinity;
+    for (let i = 0; i < this.n; i++) {
+      const d = abstand(this.box[i], s, x);
+      if (d < nah) {
+        b = this.box[i];
+        nah = d;
+      }
+    }
+    const o = this.bild;
+    o.k = Math.min(1, Math.max(0, (DACH_BILD[1] - nah) / (DACH_BILD[1] - DACH_BILD[0])));
+    if (o.k === 0) return o;
+    kopie(b, o);
+    o.ab = b.s0;
+    let zweites = Infinity;
+    for (let i = 0; i < this.n; i++) {
+      const c = this.box[i];
+      if (c === b) continue;
+      if (c.unten === o.unten && c.x0 === o.x0 && c.x1 === o.x1 && c.s0 < o.s1 + FUGE && c.s1 > o.s0 - FUGE) {
+        o.s0 = Math.min(o.s0, c.s0);
+        o.s1 = Math.max(o.s1, c.s1);
+      } else zweites = Math.min(zweites, abstand(c, s, x));
+    }
+    o.k *= Math.min(1, Math.max(0, 1 - nah, (zweites - nah) / 4));
+    return o;
   }
 }
