@@ -101,7 +101,10 @@ function oeffnungen(R, T) {
     const unten = pkt.slice(0, EINLASS + 1).map((sp) => sp[R_ACHSE + 2]);
     const hinten = (p) => P(p.u + 0.075, p.x * 0.985, lerp(p.y, 0.28, 0.12));
     const rand = [...oben, pkt[EINLASS][R_ACHSE + 1], ...unten.toReversed()];
-    T.flaeche([rand, rand.map(hinten)], STOFF.hohl, 1, anKante);
+    // (hinten eine gerade Kante wie an der Rückwand, sonst schien dort die Straße als heller Strich durch)
+    const tief = rand.map(hinten);
+    tief[EINLASS + 1] = misch(tief[EINLASS], tief[EINLASS + 2], 0.5);
+    T.flaeche([rand, tief], STOFF.hohl, 1, anKante);
     T.flaeche([oben.map(hinten), unten.map(hinten)], STOFF.hohl, 1);
     for (const y of [0.262, 0.297]) {
       const p = (k, ab, dy) => {
@@ -234,14 +237,19 @@ function leisten(R, T) {
   T.streifen(haus, dichtung, 0.012, 0.0015, STOFF.fuge);
   T.gitter([0, 0.015].map((tief) => dichtung.slice(-2).map((p) => T.ecke(P(p.u, p.x, p.y - tief), normale(form, p.u, p.x, p.y, N), STOFF.rand))), null, 1);
   // B-Säule, Steg vor dem hinteren Dreiecksfenster, Dreieck am Spiegel
-  const steg = (u0, u1, o0, o1) => T.fleck(haus, (a, b) => {
-    const u = lerp(lerp(u0, u1, a), lerp(o0, o1, a), b);
-    return seite(haus, u, hSaeule(u, b, fensterOben(R, u) - 0.006));
-  }, 3, 7, 0.0012, STOFF.glanz);
+  // (innen haben beide Säulen eine Verkleidung: Durch die Fenster gegenüber gesehen fehlten sie sonst)
+  const steg = (u0, u1, o0, o1) => {
+    const p = (a, b) => {
+      const u = lerp(lerp(u0, u1, a), lerp(o0, o1, a), b);
+      return seite(haus, u, hSaeule(u, b, fensterOben(R, u) - 0.006));
+    };
+    T.fleck(haus, p, 3, 7, 0.0012, STOFF.glanz);
+    T.flaeche(bis(3, (j) => [-0.1, 1.1].map((a) => versetzt(haus, p(a, j / 3), -0.009))), STOFF.kunststoff);
+  };
   steg(2.592, 2.69, 2.575, 2.668);
   steg(3.49, 3.53, 3.385, 3.42);
   T.fleck(haus, (a, b) => {
-    const u = lerp(R.fensterVorn, 1.625, a);
+    const u = lerp(F[R.vorn].u + 0.012, 1.625, a);
     return seite(haus, u, hSaeule(u, b, max(kamm(u) + 0.01, fensterOben(R, u) - 0.004)));
   }, 8, 3, 0.0012, STOFF.glanz);
 }
@@ -364,8 +372,9 @@ function rad(T, r = 0.335, breit = 0.235) {
     [r - 0.03, b - 0.004], [f + 0.032, b], [f + 0.012, b - 0.002], [f, b - 0.01]], 48, STOFF.gummi);
   // Felgenhorn, Bett, Rückwand, Bremsscheibe
   T.dreh(O, X, [[f + 0.001, b - 0.011], [f - 0.004, b - 0.005], [f - 0.012, b - 0.014]], 48, STOFF.horn);
-  T.dreh(O, X, [[f - 0.012, b - 0.014], [f - 0.03, -0.01], [0.08, -0.012]], 30, STOFF.hohl);
-  T.dreh(O, X, [[0.168, 0.01], [0.166, 0.02], [0.08, 0.02]], 30, STOFF.scheibe);
+  // (sie greifen ineinander: Horn und Bett haben verschieden viele Ecken, dazwischen blitzte sonst die Straße durch)
+  T.dreh(O, X, [[f - 0.0075, b - 0.0125], [f - 0.03, -0.01], [0.08, -0.012]], 24, STOFF.hohl);
+  T.dreh(O, X, [[0.168, 0.01], [0.166, 0.02], [0.066, 0.02]], 24, STOFF.scheibe);
   // Speichen: Vorderseite leicht gewölbt, Flanken nach hinten
   const h = spline([[0.03, 0.074], [0.08, 0.079], [0.14, 0.088], [0.2, 0.098], [f - 0.008, 0.103]]);
   const q = [0.052, 0.1, 0.16, f - 0.009];
@@ -379,11 +388,12 @@ function rad(T, r = 0.335, breit = 0.235) {
         return P(O.u + c * qq - z * e * halb, h(qq) - tief, z * qq + c * e * halb);
       };
       T.flaeche([-1, -0.75, 0, 0.75, 1].map((e) => q.map((qq) => punkt(qq, e, abs(e) === 1 ? 0.005 : abs(e) * 0.0015))), STOFF.felge, -1);
-      for (const e of [-1, 1]) T.flaeche([[e, 0.005], [e * 0.86, 0.045]].map(([ee, t]) => q.map((qq) => punkt(qq, ee, t))), STOFF.felge, -e);
+      // (dunkel: Der Wagen empfängt keinen Schatten, und im Radkasten blitzten sie sonst weiß in der Sonne auf)
+      for (const e of [-1, 1]) T.flaeche([[e, 0.005], [e * 0.86, 0.045]].map(([ee, t]) => q.map((qq) => punkt(qq, ee, t))), STOFF.flanke, -e);
     }
   }
   // Nabe mit Kappe
-  T.dreh(O, X, [[0.072, 0.012], [0.07, 0.066], [0.06, 0.074], [0.034, 0.075], [0.03, 0.08], [0.0005, 0.082]], 24, STOFF.felge);
+  T.dreh(O, X, [[0.072, 0.012], [0.07, 0.066], [0.06, 0.074], [0.034, 0.075], [0.03, 0.08], [0.0005, 0.082]], 24, (j) => (j < 2 ? STOFF.flanke : STOFF.felge));
 }
 
 /** Ladeklappe links hinten: Mitte (u, Höhe), halbe Breite und Höhe, Breite der Fuge. */
