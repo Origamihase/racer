@@ -1061,6 +1061,28 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // erste Folge des Streams sein. (Code-Audit 11 R70-A11, 23.12.2026: „Schneller als der Chat bieten kann“ und „Gleich wieder
   // die BrunnenTV-Stimme“ schrieb der Chat an jedem Ziel)
   for (const line of CHAT.ortReached) ok(!/\bGebote?n?\b|\bbieten\b|\b([Gg]leich|[Ss]chon) wieder\b/.test(untag(line).replace(/„[^“]*“/g, '')), `ortReached: „${line}“ passt nicht zur Ankunft`);
+  // Im Bieter-Chaos hat gerade der Letzte geboten, sein Ziel gilt (CHAT.bidCalm, ziel.js): „Keiner bietet“ stimmt da nicht,
+  // nur „Keiner bietet mehr“. (Code-Audit 11 R71-A2, 23.12.2026: „Keiner bietet. „Ich zieh mich kurz zur Beratung zurück.““
+  // stand vier Sekunden nach dem neunten Gebot in 25 Sekunden im Chat)
+  for (const line of CHAT.bidCalm) ok(!/^(Keiner|Niemand) bietet\b(?! mehr)/.test(untag(line)), `bidCalm: „${line}“ kommt gleich nach einem Gebot`);
+  // Welche Tageszeit gerade ist, weiß keine Zeile ohne ihr Stichwort: Feierabend und heute Abend gibt es sonst nur am Ende
+  // des Streams und bei kleinen Streamern, die nach ihrem eigenen Stream vorbeikommen. (Code-Audit 11 R71-A3, 23.12.2026:
+  // „Feierabend? Adam-Plan 2017 …“ stand um zehn Uhr vormittags im Chat, „das läuft heute Abend in der Lokalzeit“ kam
+  // auch nachts)
+  {
+    const MEMES = await import('../src/data-memes.js');
+    const UHR = /\bheute (Abend|Nacht|früh|Morgen|Mittag|Vormittag|Nachmittag)\b|^Feierabend\b/i;
+    let mit = 0;
+    const pruefe = (v, weg) => {
+      if (typeof v === 'string') {
+        if (!UHR.test(untag(v).replace(/„[^“]*“/g, '„“'))) return;
+        mit++;
+        ok(/\.(streamEnde|kleinHallo)$/.test(weg) || tags(v).some((k) => ['spaet', 'dunkelt', 'primetime'].includes(k)), `${weg}: „${v}“ behauptet eine Tageszeit ohne Stichwort`);
+      } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) pruefe(x, Array.isArray(v) ? weg : `${weg}.${k}`);
+    };
+    for (const [weg, v] of Object.entries({ ...DATA, ...MEMES })) pruefe(v, weg);
+    ok(mit >= 4, `Tageszeit: ${mit} Zeilen – prüft der Abschnitt noch?`);
+  }
   // Das Navi will wenden (CHAT.ortWende): in welche Himmelsrichtung er gerade fuhr, weiß keine feste Zeile. Wer eine nennt,
   // erzählt von früher und sagt das zuerst. (Code-Audit 11 R70-A8, 23.12.2026: „Stundenlang nach Norden, und jetzt zurück.
   // Wie Ostern 2024 😂“ stand auch auf dem Weg nach Süden im Chat)

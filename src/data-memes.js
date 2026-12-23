@@ -380,7 +380,7 @@ export const TOMBOLA = [
  */
 export const UEWAGEN = {
   gesehen: '📺 Ü-Wagen am Rand! Hupen ({taste}) bringt Adam ins Fernsehen',
-  tv: ['WIR SIND IM FERNSEHEN! 📺', 'Mama, ich bin im Fernsehen! 😂', 'Reingeschlichen, wie immer 📺', 'Clip it, das läuft heute Abend in der Lokalzeit 🎬'],
+  tv: ['WIR SIND IM FERNSEHEN! 📺', 'Mama, ich bin im Fernsehen! 😂', 'Reingeschlichen, wie immer 📺', 'Clip it, das läuft bestimmt in der Lokalzeit 🎬'],
   vorbei: ['Nicht gehupt? Kein Fernsehen 😅', 'Da war die Kamera, und keiner hat gehupt'],
 };
 

@@ -1044,7 +1044,7 @@ export const ORT_DURCHSAGEN = {
   Kuopio: [
     { voice: 'kassandra', text: 'Sicherheitshinweis: Finnische Häuser haben angeblich Elch-Warnsirenen. Kuopio, bitte prüfen.' },
     { voice: 'kevin', text: 'Eine Warnsirene für Elche? Vor einem Elch hab ich doch keine Angst! Grüße nach Kuopio!' },
-    { voice: 'karla', text: 'Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.' },
+    { voice: 'karla', text: 'Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', when: 'winter' },
   ],
   Laboe: [
     { voice: 'kassandra', text: 'Fundbüro: In Laboe liegt ein Strafzettel. Jemand hat darauf gewettet und gewonnen.' },

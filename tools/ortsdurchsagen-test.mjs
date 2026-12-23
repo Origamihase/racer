@@ -67,6 +67,7 @@ const EIGENE = STAPEL.slice(ALL.length);
   // auf der Straße: Ob der Brunnen läuft, aus oder leer ist, würfelt jede Durchfahrt (game/zustand.js), und die
   // Passanten gehen immer. (R61-I4: „Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen.“, und eine Minute später
   // lief er)
+  // (R71-A1, 23.12.2026: „Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.“ käme auch im Juli)
   // Eine Runde von „Ihr steuert mein Navi“ mit ihrer Zahl steht nie ohne „damals“ (im Chat: ohne das Jahr oder den Namen
   // der Reihe) da, denn das Spiel zählt selbst Runden. (Audit 11 R67-A1, 23.12.2026: Mini Adam fuhr in seiner ersten
   // Runde nach Friedrichsdorf, und Fräulein Kassandra sagte: „Zwischenstand: Friedrichsdorf war das Ziel der dritten Runde.“)
@@ -79,6 +80,7 @@ const EIGENE = STAPEL.slice(ALL.length);
     if (/\b(?:Ab|Von) [A-ZÄÖÜ][\wäöüß-]*(?: [A-ZÄÖÜ][\wäöüß-]*)* geht es\b|\bwird verlassen\b|\bist das Ziel\b|\bmöchte nach\b|\b(?:sind|ist) nur auf der Durchreise\b|\bAdam kommt aus\b/.test(t)) return 'den Weg';
     if (/\b(?:Sturm|Orkan|Gewitter)\b|\b[Gg]utes Wetter\b|\bEs ist (?:[a-zäöüß]+ )*(?:kalt|warm|heiß)\b/.test(t) && !DAMALS.test(t) && !w.includes('regen')) return 'das Wetter';
     if (/\bum diese Zeit\b|(?<!\b(?:bis|nach|um) )\bMitternacht\b/.test(t) && !w.includes('spaet')) return 'die Uhrzeit';
+    if (/\bheute\b/i.test(t) && /Weihnacht|Advent|Nikolaus|Silvester/.test(t) && !w.includes('winter')) return 'die Jahreszeit';
     if (/\b(?:Heute ist|heute ist) \S+tag\b|(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), live\b/.test(t) && !w.includes('donnerstag')) return 'den Wochentag';
     if (/\b(?:Brunnen|Loch) (?:läuft|(?:ist|sind)(?: (?:auch|heute|gerade|leider|noch))* (?:aus|leer|kaputt|trocken|ausgelaufen|zugefroren|abgestellt|außer Betrieb))[.,!]/.test(t)) return 'den Zustand des Brunnens';
     if (/\b[Aa]ber aus!/.test(t) && !DAMALS.test(t)) return 'den Zustand des Brunnens';
@@ -90,6 +92,7 @@ const EIGENE = STAPEL.slice(ALL.length);
   for (const [text, was, when] of [['Zwischenstand: Friedrichsdorf war das Ziel der dritten Runde. Aussteigen gilt nicht.', 'die Runde'], ['Zur Erinnerung: Beverungen war damals die Endstation von Navi-Runde fünf.', ''],
     ['Kurze Durchsage: Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.', 'den Weg'], ['Zwischenstand: Ab Bruchsal geht es nach Hause.', 'den Weg'],
     ['Elmshorn! Sturm! Holt die Preisschilder rein! Sofort!', 'das Wetter'], ['Entschuldigung, Dortmund. Wo kann man um diese Zeit noch Margarine kaufen?', 'die Uhrzeit'],
+    ['Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', 'die Jahreszeit'], ['Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', '', 'winter'],
     ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
     ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],
     ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', ''], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
