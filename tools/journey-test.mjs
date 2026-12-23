@@ -790,8 +790,9 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
           game.akku.planStop();
           // (der Weg führt jetzt über den Park: Was das Navi hinter dem Horizont versprach, galt dem alten Weg)
           promised.clear();
-          // (Taste L nimmt seit dem 11.12.2026 den wirklich nächsten Ladeplatz, auch abseits des Wegs – nicht immer den,
-          // den OMI nennt; gezählt wird, was eingeplant ist, mit nextRest, das dann nur ihn kennt)
+          // (Taste L kommt hier, ehe OMIs Satz beginnt, und nimmt den wirklich nächsten Ladeplatz, auch abseits des Wegs –
+          // nach ihrer Frage nähme sie den, den OMI nennt: Akku.angebot, stopp-test. Gezählt wird, was eingeplant ist, mit
+          // nextRest, das dann nur ihn kennt)
           const r = trip.stop >= 0 || trip.post >= 0 ? trip.nextRest() : null;
           if (r && r.planned) {
             m.planned++;

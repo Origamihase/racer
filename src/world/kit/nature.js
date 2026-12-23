@@ -12,7 +12,7 @@ import { PAL } from './palette.js';
 import { ball, rod, cone, disc, box, lathe, tube, face, prism, puffs, move, fuse, tone, blend, paint, tris } from './shapes.js';
 import { stil } from './stil.js';
 import { mulberry32 } from '../../util.js';
-import { formWert } from '../../curve.js';
+import { formWert, NADEL, RINDE } from '../../curve.js';
 
 const WHITE = 0xffffff;
 const FOOT = 0.3;
@@ -86,7 +86,7 @@ function blooms(list, n, size, cols, seed, gap = 3.5) {
 const LEAF = [tone(WHITE, 0.87), WHITE];
 const leaves = (list, seed, o = {}) => puffs(jitter(list, seed), { col: LEAF, ao: 0.14, under: 0.1, soft: 0.45, crease: 0.25, cap: 0.35, weich: true, ...o });
 /** Stamm oder Pfosten, der FOOT unter den Boden reicht. */
-const stem = (r0, r1, h, col = PAL.trunk, o = {}) => rod(r0, r1, h + FOOT, { at: [0, -FOOT, 0], seg: 7, col: [tone(col, 0.86), tone(col, 1.1)], ao: 0.1, ...o });
+const stem = (r0, r1, h, col = PAL.trunk, o = {}) => rod(r0, r1, h + FOOT, { at: [0, -FOOT, 0], seg: 7, col: [tone(col, 0.86), tone(col, 1.1)], ao: 0.1, weich: RINDE, ...o });
 const post = (x, z, h, r = 0.06, col = PAL.timber) => rod(r, r, h + FOOT, { at: [x, -FOOT, z], seg: 6, top: true, col: [tone(col, 0.9), tone(col, 1.15)], ao: 0.1 });
 
 // --- Bäume ---------------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ const SKIRTS = [[2.5, 3.9, 1.5], [2.0, 3.5, 3.7], [1.45, 3.4, 5.9]];
 function coniferSkirts(col) {
   return SKIRTS.map(([r, h, y], i) => {
     const lip = h * 0.12;
-    return lathe([[0, y + lip * 0.7], [r * 0.88, y], [r, y + lip], [0, y + h]], { seg: 8 - i, rot: [0, i * 0.5, 0], col, ao: 0.14, under: 0.22, weich: true });
+    return lathe([[0, y + lip * 0.7], [r * 0.88, y], [r, y + lip], [0, y + h]], { seg: 8 - i, rot: [0, i * 0.5, 0], col, ao: 0.14, under: 0.22, weich: NADEL });
   });
 }
 def('fichte', 'tree', () => ({
@@ -128,7 +128,7 @@ def('birke', 'tree', () => {
   const rings = [1.2, 2.6, 4.0].map((y, i) => rod(0.185 - y * 0.012, 0.18 - y * 0.012, 0.13, { at: [0, y, 0], seg: 6, rot: [0, i, 0], col: 0x55524e, ao: 0 }));
   return {
     tint: [leaves([[0, 6.6, 0, 1.55, 1.2, 2], [0.95, 5.5, 0.35, 1.12, 1.1], [-0.9, 5.7, -0.3, 1.18, 1.1], [0.15, 8.0, 0.1, 1.0, 1.25]], 13)],
-    fixed: [stem(0.19, 0.11, 6.2, PAL.birch), rings],
+    fixed: [stem(0.19, 0.11, 6.2, PAL.birch, { weich: false }), rings],
     info: { w: 4.4, d: 4.4, h: 9.2, r: 2.2, tints: [0x9acb5a, 0x8cc45a, 0xa8d466], weight: 5 },
   };
 });
@@ -146,18 +146,18 @@ def('eiche', 'tree', () => ({
   tint: [leaves([[0, 8.1, 0, 3.5, 0.82], [3.0, 6.8, 0.6, 2.4, 0.85], [-3.1, 6.9, -0.5, 2.5, 0.85], [0.6, 7.0, 2.6, 2.2, 0.85], [-0.5, 7.1, -2.7, 2.2, 0.85], [0.3, 10.0, 0, 2.3, 0.8]], 19, { ao: 0.2 })],
   fixed: [
     stem(0.78, 0.5, 4.4, tone(PAL.trunk, 0.92), { seg: 8 }),
-    tube([[0.1, 3.6, 0], [1.3, 5.0, 0.3], [2.5, 6.0, 0.5]], 0.24, { seg: 4, steps: 2, col: tone(PAL.trunk, 0.95), ao: 0 }),
-    tube([[-0.1, 3.4, 0], [-1.4, 4.9, -0.3], [-2.6, 6.1, -0.4]], 0.26, { seg: 4, steps: 2, col: tone(PAL.trunk, 0.95), ao: 0 }),
+    tube([[0.1, 3.6, 0], [1.3, 5.0, 0.3], [2.5, 6.0, 0.5]], 0.24, { seg: 4, steps: 2, col: tone(PAL.trunk, 0.95), ao: 0, weich: RINDE }),
+    tube([[-0.1, 3.4, 0], [-1.4, 4.9, -0.3], [-2.6, 6.1, -0.4]], 0.26, { seg: 4, steps: 2, col: tone(PAL.trunk, 0.95), ao: 0, weich: RINDE }),
   ],
   info: { w: 11.4, d: 10, h: 11.9, r: 5.7, tints: [0x4f9440, 0x5a9c46, 0x488a3e], weight: 2 },
 }));
 
 // Kiefer: hoher rötlicher Stamm, flache Schirmkrone weit oben
 def('kiefer', 'tree', () => ({
-  tint: [leaves([[0, 9.3, 0, 2.5, 0.5, 2], [1.5, 8.5, 0.6, 1.7, 0.52], [-1.4, 8.6, -0.6, 1.8, 0.52], [0.3, 10.3, 0.1, 1.6, 0.55]], 23, { ao: 0.2 })],
+  tint: [leaves([[0, 9.3, 0, 2.5, 0.5, 2], [1.5, 8.5, 0.6, 1.7, 0.52], [-1.4, 8.6, -0.6, 1.8, 0.52], [0.3, 10.3, 0.1, 1.6, 0.55]], 23, { ao: 0.2, weich: NADEL })],
   fixed: [
     stem(0.3, 0.19, 8.4, 0xb4703f),
-    tube([[0, 5.6, 0], [0.7, 6.3, 0.2], [1.2, 6.5, 0.3]], 0.09, { seg: 5, steps: 3, col: 0xa9683a, ao: 0 }),
+    tube([[0, 5.6, 0], [0.7, 6.3, 0.2], [1.2, 6.5, 0.3]], 0.09, { seg: 5, steps: 3, col: 0xa9683a, ao: 0, weich: RINDE }),
   ],
   info: { w: 6.4, d: 6.4, h: 11.2, r: 3.2, tints: [0x3f7d55, 0x356f4c, 0x4a8a58], weight: 4 },
 }));

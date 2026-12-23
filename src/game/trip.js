@@ -1206,7 +1206,7 @@ export class Trip {
           break;
         }
         const f = c.fork;
-        if (f && !f.taken && dry.planFor(f) === 'exit') {
+        if (f && !f.taken && f !== this.vorbei && dry.planFor(f) === 'exit') {
           // der Plan fährt hier ab: weiter auf dem Zweig – dem angelegten oder dem, den die Fahrt hier anlegen wird
           // (whatIf: Einen angelegten Zweig, der nicht zum gedachten Ziel passt, ersetzt setTarget außerhalb der
           // Sperrzone – also zählt dort der, den die Fahrt dann anlegt)
@@ -1252,7 +1252,8 @@ export class Trip {
    * Die eine Entfernung des Spiels: vom Wagen bis zur Stelle to auf dem geplanten Weg (Meter auf dem Band; ohne Angabe
    * der Zielpunkt). km: Reisekilometer – genau das, was der Kilometerzähler bis dorthin zählen wird · m: Meter Straße ·
    * real: dazwischen liegt nur echte Straße (1:1), dann sind beide dieselbe Strecke und die Anzeigen nennen Meter ·
-   * realM: die Meter davon auf echter Straße (der Akku leert sich je Meter Straße, nicht je Reisekilometer) · secs:
+   * realM: die Meter davon auf echter Straße (der Akku leert sich je Meter Straße, nicht je Reisekilometer) · hop: die
+   * Kilometer davon, die Überfahrten zurücklegen (Fähre, Flug; 0: keine) · secs:
    * Fahrzeit im Tempo des Navis in echten Sekunden · clock: dieselbe Fahrt in Sekunden der Uhr (Reisezeit: jede
    * Sekunde zählt im Maßstab ihres Abschnitts). Eine Überfahrt bis dorthin zählt mit ihren Kartenkilometern zu km
    * (gefahren wird sie nicht: der Zähler lässt sie aus). Ohne Ziel oder ohne Weg dorthin ist alles Infinity; eine
@@ -1260,7 +1261,7 @@ export class Trip {
    */
   reach(to) {
     const P = this.plan();
-    if (to === undefined && !P.done) return { km: Infinity, m: Infinity, real: false, realM: Infinity, secs: Infinity, clock: Infinity };
+    if (to === undefined && !P.done) return { km: Infinity, m: Infinity, real: false, realM: Infinity, secs: Infinity, clock: Infinity, hop: 0 };
     if (to === undefined) to = P.end;
     const s = this.s;
     let km = 0;
@@ -1268,6 +1269,7 @@ export class Trip {
     let clock = 0;
     let real = true;
     let realM = 0;
+    let hop = 0;
     for (const L of P.legs) {
       if (L.s1 <= s) continue;
       if (L.s0 >= to) break;
@@ -1275,6 +1277,7 @@ export class Trip {
       // Überfahrt PACE.transit dazu, 25 s, die nie vergingen; Durchsicht DA4, L6)
       if (L.hop && L.s0 >= s) {
         km += L.hop;
+        hop += L.hop;
         real = false;
       }
       const len = Math.min(L.s1, to) - Math.max(L.s0, s);
@@ -1285,7 +1288,7 @@ export class Trip {
       if (L.k !== J.real) real = false;
       else realM += len;
     }
-    return { km, m: Math.max(to - s, 0), real, realM, secs, clock };
+    return { km, m: Math.max(to - s, 0), real, realM, secs, clock, hop };
   }
   /**
    * Was wäre, wenn das Navi-Ziel jetzt place hieße? Die Entfernung dorthin wie reach() nach setTarget(place, road),
@@ -1458,8 +1461,9 @@ export class Trip {
    * derselben Autobahn (bis WALK_KM) – was zuerst kommt. Ergebnis { park (Index in PARKS, an einer Ladesäule −1), post
    * (Ort der Ladesäule, sonst −1), name, node, m (Meter
    * Straße bis zum Halt an der Säule), realM (die Meter davon auf echter Straße, wie reach), km (Reisekilometer bis
-   * dorthin, wie reach und der Kilometerzähler sie zählen), planned (der geplante Stopp), fork (die Gabelung, wenn die
-   * Fahrt sie schon angelegt hat) } oder null. fits(r): erreicht der Wagen diesen Park? (das Spiel fragt seinen Akku)
+   * dorthin, wie reach und der Kilometerzähler sie zählen), hop (die Kilometer davon auf einer Überfahrt, wie reach),
+   * planned (der geplante Stopp), fork (die Gabelung, wenn die Fahrt sie schon angelegt hat) } oder null. fits(r):
+   * erreicht der Wagen diesen Park? (das Spiel fragt seinen Akku)
    */
   nextRest(fits = ALL, near = POST.near, alle = false) {
     return this.restsAhead(1, fits, near, alle)[0] ?? null;
@@ -1470,14 +1474,15 @@ export class Trip {
    * ersten nicht (fits), oder mit alle immer, dazu der nächste Park und die nächste Ladesäule über Straßen von der
    * nächsten Gabelung aus, auch abseits des Wegs (ein Abstecher: km, m und realM wie nach setStop dorthin, siehe
    * detour). Mit geplantem Stopp nur dieser. near: eine Säule am Weg, die näher als so viele Meter voraus steht, wird
-   * nicht mehr angeboten (davor halten geht nicht mehr).
+   * nicht mehr angeboten (davor halten geht nicht mehr); aus: ebenso kein Platz hinter einer Ausfahrt, die der Weg nicht
+   * nimmt und die näher als so viele Meter voraus liegt (dort noch abfahren geht nicht mehr).
    */
-  restsAhead(n = 2, fits = ALL, near = POST.near, alle = false) {
+  restsAhead(n = 2, fits = ALL, near = POST.near, alle = false, aus = 0) {
     const found = [];
     const s = this.s;
     const ex = parkExcursion();
-    const add = (pk, m, realM, km, fork = null) => {
-      if (!found.some((r) => r.park === pk)) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m, realM, km, planned: pk === this.stop, fork });
+    const add = (pk, m, realM, km, hop, fork = null) => {
+      if (!found.some((r) => r.park === pk)) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m, realM, km, hop, planned: pk === this.stop, fork });
       return found.length >= n;
     };
     // die Ladesäule eines Orts auf dem Weg (place); mit geplantem Stopp nur dieser
@@ -1487,9 +1492,10 @@ export class Trip {
       // (zu nah, um noch davor zu halten: angeboten wird sie nicht mehr)
       if (!planned && c.postS - s < near) return false;
       const r = this.reach(c.postS);
-      found.push({ park: -1, post: c.place, name: postName(c.place), node: c.node, m: c.postS - s, realM: r.realM, km: r.km, planned, fork: null });
+      found.push({ park: -1, post: c.place, name: postName(c.place), node: c.node, m: c.postS - s, realM: r.realM, km: r.km, hop: r.hop, planned, fork: null });
       return found.length >= n;
     };
+    const vorbei = (f) => !f.forced && f.s - s < aus && this.planFor(f) !== 'exit';
     const P = this.plan();
     const onRoute = () => {
       for (const L of P.legs) {
@@ -1497,7 +1503,7 @@ export class Trip {
         if (L.s1 <= s && c.kind !== 'park') continue;
         if (c.kind === 'park' && !c.spotDone && c.spotS > s) {
           const r = this.reach(c.spotS);
-          if (add(c.park, c.spotS - s, r.realM, r.km)) return;
+          if (add(c.park, c.spotS - s, r.realM, r.km, r.hop)) return;
           continue;
         }
         if (c.kind === 'stadt' && c.postS !== undefined && !c.postDone && c.postS > s && addPost(c)) return;
@@ -1508,9 +1514,10 @@ export class Trip {
         // in der Sperrzone führt der angelegte Zweig schon woandershin (etwa in einen Ort, dessen Ladesäule dann folgt):
         // der Park liegt nicht mehr am Weg
         if (f.branch && f.s - s < J.lock && !f.branch.sections.some((q) => q.kind === 'park' && q.park === pk)) continue;
+        if (vorbei(f)) continue;
         // abfahren und hinein: Rampe und Abstecher sind echte Straße
         const r = this.reach(f.s);
-        if (add(pk, f.s - s + J.ramp + ex.m, r.realM + J.ramp + ex.m, r.km + J.ramp / 1000 + ex.km, f)) return;
+        if (add(pk, f.s - s + J.ramp + ex.m, r.realM + J.ramp + ex.m, r.km + J.ramp / 1000 + ex.km, r.hop, f)) return;
       }
       // hinter dem Geplanten geradeaus weiter (ohne Ziel kennt die Fahrt nur ihren Horizont)
       const last = P.legs.length ? P.legs[P.legs.length - 1].sec : this.section;
@@ -1522,7 +1529,7 @@ export class Trip {
       let de = last.fork.de;
       for (let guard = 0; guard < 80 && km < WALK_KM; guard++) {
         const pk = parkAt(deTo(de));
-        if (pk >= 0 && (guard > 0 || !last.fork.taken) && add(pk, m + J.ramp + ex.m, r.realM + J.ramp + ex.m, km + J.ramp / 1000 + ex.km, guard ? null : last.fork)) return;
+        if (pk >= 0 && (guard > 0 || !last.fork.taken) && add(pk, m + J.ramp + ex.m, r.realM + J.ramp + ex.m, km + J.ramp / 1000 + ex.km, r.hop, guard ? null : last.fork)) return;
         const st = straight(de);
         if (st < 0) break;
         const e = deEdge(st);
@@ -1532,17 +1539,21 @@ export class Trip {
       }
     };
     onRoute();
-    // alle (Taste L, akku.js planStop): dazu immer der nächste Ladepark und die nächste Ladesäule über Straßen, auch
-    // abseits des Wegs – L soll wirklich zur nächsten Säule führen, nicht zur nächsten am geplanten Weg (Besitzer,
-    // Testfahrt 11.12.2026: „L führt nicht wirklich zur nächsten Ladesäule, sondern zu irgendeiner“); sortiert wird
-    // unten nach Reisekilometern
+    // alle (Taste L und OMIs „Nächster Ladestopp“, akku.js genannt): dazu immer der nächste Ladepark und die nächste
+    // Ladesäule über Straßen, auch abseits des Wegs – L soll wirklich zur nächsten Säule führen, nicht zur nächsten am
+    // geplanten Weg (Besitzer, Testfahrt 11.12.2026: „L führt nicht wirklich zur nächsten Ladesäule, sondern zu
+    // irgendeiner“); sortiert wird unten nach Reisekilometern
     if (this.stop < 0 && this.post < 0 && (alle || !found.length || !fits(found[0]))) {
       // der nächste über Straßen von der nächsten Gabelung (bzw. dem Ende des Angelegten) aus
       const N = nearestParks();
+      // (kommt der Wagen an ihr nicht mehr hinaus, von der übernächsten: Audit 11, R70-A1 – 100 m vor der Ausfahrt Bad Orb
+      // bot OMI die Säule dort an, der Satz war länger als der Weg)
       let st = -1;
-      for (const c of this.cur.sections) {
-        if (c.fork && !c.fork.taken && c.fork.s > s) {
-          st = c.fork.de;
+      let ohne = null;
+      for (const { fork: f } of this.cur.sections) {
+        if (f && !f.taken && f.s > s) {
+          if (vorbei(f)) ohne = f;
+          st = ohne ? f.stay : f.de;
           break;
         }
       }
@@ -1550,8 +1561,8 @@ export class Trip {
       if (st < 0 && fr) st = fr.t === 'fork' ? fr.fork.de : stateOfNode(fr.n);
       const pk = st >= 0 && isFinite(N.km[st]) ? N.park[st] : -1;
       if (pk >= 0 && !found.some((r) => r.park === pk)) {
-        const r = this.detour(pk);
-        if (isFinite(r.km)) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m: r.m, realM: r.realM, km: r.km, planned: false, fork: null });
+        const r = this.detour(pk, ohne);
+        if (isFinite(r.km)) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: null });
       }
       // ebenso die Ladesäule des nächsten Orts über Straßen (jeder Ort hat eine): Ein Gebot änderte bei knappem Akku das
       // Ziel, die Säule im Ort lag nicht mehr am Weg, und bis 08.12.2026 kannte der Abstecher nur Ladeparks – der nächste
@@ -1564,8 +1575,8 @@ export class Trip {
       // er wieder: Den Weg zurück rechnet detourPost so, wie setPost ihn plant – Arona, Rüttel-1 und R16-D1)
       const here = this.section && this.section.kind === 'stadt' ? this.section.place : -1;
       if (pi >= 0 && pi !== here && !found.some((r) => r.post === pi)) {
-        const r = this.detourPost(pi);
-        if (isFinite(r.km)) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, planned: false, fork: null, abstecher: true });
+        const r = this.detourPost(pi, ohne);
+        if (isFinite(r.km)) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: null, abstecher: true });
       }
     }
     found.sort((a, b) => a.km - b.km);
@@ -1574,10 +1585,12 @@ export class Trip {
   /**
    * Der Weg zum Ladepark pk, als wäre er jetzt der geplante Stopp (setStop, gerechnet auf einem Schatten wie whatIf: an
    * der Fahrt ändert sich nichts): reach bis zu seinem Halt – Reisekilometer, Meter Straße und echte Straße darunter.
+   * vorbei: an dieser Gabelung fährt der Wagen nicht mehr ab (plan).
    */
-  detour(pk) {
+  detour(pk, vorbei = null) {
     const t = this.shadow();
     t.asIf = true;
+    t.vorbei = vorbei;
     t.target = -1;
     t.post = -1;
     t.postRoute = null;
@@ -1597,9 +1610,10 @@ export class Trip {
    * wo der Weg zurück kurz ist, nicht mehr die nächste Säule (Code-Audit 11 R16-D1: Osnabrück 17,5 km, stattdessen
    * Ladepark Münster 49 km).
    */
-  detourPost(place) {
+  detourPost(place, vorbei = null) {
     const t = this.shadow();
     t.asIf = true;
+    t.vorbei = vorbei;
     t.target = -1;
     t.stop = -1;
     t.post = place;

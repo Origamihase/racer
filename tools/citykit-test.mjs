@@ -647,7 +647,7 @@ for (const p of places) {
 // Verlaufs (fade) des Bausteins; ohne Band bleiben Bausteine ohne Bodenschatten (low = 1, etwa das Pflaster), Schilder
 // und Ungeschattetes (flat). Organisch (weich) sind Figuren, Tiere und Laub, nicht Bänke, Häuser, Laternen, Stämme.
 {
-  const { weichheit, STANDBILD } = await import('../src/curve.js');
+  const { weichheit, STANDBILD, NADEL, RINDE } = await import('../src/curve.js');
   const { Bau } = await import('../src/world/kit/citycore.js');
   const lies = (g) => {
     const out = [];
@@ -688,15 +688,19 @@ for (const p of places) {
     const e = g ? lies(g).filter((v) => v.w !== 0 && !near(v.w, 1.01, 1e-6)) : [];
     ok(!e.length, `${name}${far ? ' (fern)' : ''}: ${e.length} Ecken eines Menschen oder Tiers gelten als Laub, Grün daran sähe aus wie ein Busch`);
   }
+  // (am Reihenhaus wächst wilder Wein: nur an den Seitenwänden und nur dort, wo es an die Gärten grenzt)
   for (const name of ['bench', 'lampOld', 'townHouse1']) {
     const e = ecken(name);
-    ok(e.length > 0 && e.every((v) => v.w === 0), `organisch ${name}: ${e.filter((v) => v.w !== 0).length} von ${e.length} Ecken weich (gewollt hart)`);
+    const wand = city.kitOf(name).geo(name).info?.w / 2;
+    const wein = (v) => name === 'townHouse1' && v.w === 1 && Math.abs(v.x) > wand - 0.35 && v.y < 3;
+    const falsch = e.filter((v) => v.w !== 0 && !wein(v)).length;
+    ok(e.length > 0 && !falsch, `organisch ${name}: ${falsch} von ${e.length} Ecken weich (gewollt hart)`);
   }
-  for (const name of ['treeLinde', 'parkTree', 'spruce', 'flowerTub']) {
+  for (const [name, fuss, krone] of [['treeLinde', RINDE, 1], ['parkTree', RINDE, 1], ['spruce', RINDE, NADEL], ['flowerTub', 0, 1]]) {
     const e = ecken(name);
     const lo = e.reduce((a, v) => (v.y < a.y ? v : a));
     const hi = e.reduce((a, v) => (v.y > a.y ? v : a));
-    ok(lo.w === 0 && hi.w === 1, `organisch ${name}: oben ${hi.w ? 'weich' : 'hart'}, am Fuß ${lo.w ? 'weich' : 'hart'} (gewollt weich und hart)`);
+    ok(near(lo.w, fuss, 1e-6) && near(hi.w, krone, 1e-6), `organisch ${name}: oben ${hi.w} (gewollt ${krone}), am Fuß ${lo.w} (gewollt ${fuss})`);
   }
   // Bau.organisch gilt nur für das, was darin gebaut wird; Ungeschattetes (flat) bekommt kein Band
   const b = new Bau({ fade: 1.2, low: 0.82 });

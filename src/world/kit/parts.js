@@ -2,6 +2,7 @@
 // Jede Funktion baut in den übergebenen Bau b; Maße in Metern, Ursprung am Fuß.
 import * as THREE from 'three';
 import { PAL, CITY, mix } from './citycore.js';
+import { RINDE } from '../../curve.js';
 import { polsterKrone, fichteKrone } from './baeume.js';
 import { kissen, strauss } from './blumen.js';
 
@@ -205,7 +206,7 @@ export function crownBalls(x, cy, z, r, lo) {
  * in der Krone, ab: Höhe des Abzweigs als Anteil von th). col2: Farbe oben (Kiefer: oben orange Spiegelrinde).
  * Fern ein schlichter Kegelstumpf wie bisher. Gibt die Mitte des Stamms auf Höhe y zurück (für Rindenflecken).
  */
-export function baumStamm(b, x, y, z, th, { r = 0.15, col = PAL.trunk, col2 = col, schwung = [0.1, 0.06], aeste = [], ab = 0.72 } = {}) {
+export function baumStamm(b, x, y, z, th, { r = 0.15, col = PAL.trunk, col2 = col, schwung = [0.1, 0.06], aeste = [], ab = 0.72, glatt = false } = {}) {
   const { F } = b;
   const near = b.lod === 0;
   const mitte = (t) => [x + schwung[0] * t * t, y + th * t, z + schwung[1] * Math.sin(Math.PI * t) + schwung[1] * 0.4 * t];
@@ -214,21 +215,23 @@ export function baumStamm(b, x, y, z, th, { r = 0.15, col = PAL.trunk, col2 = co
     F.lathe(x, y, z, [[r + 0.05, 0], [r, 0.3], [r * 0.8, th]], col, { seg: 5, top: false });
     return amStamm;
   }
-  F.lathe(x, y, z, [[r * 1.75, -0.02], [r * 1.2, 0.16], [r, 0.42]], col, { seg: 6, top: false, ks: [0.8, 0.88, 0.95] });
-  const T = [0, 0.33, 0.66, 1];
-  for (let i = 0; i + 1 < T.length; i++) {
-    const p0 = mitte(T[i]);
-    const p1 = mitte(T[i + 1]);
-    // ein Stück über die Fuge hinaus, damit am Knick kein Spalt aufgeht
-    const q1 = i + 2 < T.length ? [p1[0] + (p1[0] - p0[0]) * 0.06, p1[1] + (p1[1] - p0[1]) * 0.06, p1[2] + (p1[2] - p0[2]) * 0.06] : p1;
-    const ra = r * (1 - 0.3 * T[i]);
-    const rb = r * (1 - 0.3 * T[i + 1]);
-    F.rod(p0, q1, ra, col === col2 ? col : mix(col, col2, i / (T.length - 2)), { seg: 6, r1: rb, ks: [0.92, 1] });
-  }
-  aeste.forEach((to, i) => {
-    const from = amStamm(y + th * (ab + ((i * 0.37) % 0.2) - 0.1));
-    F.rod(from, to, r * 0.55, col2, { seg: 5, r1: r * 0.3, ks: [0.95, 0.8] });
-  });
+  b.organisch(() => {
+    F.lathe(x, y, z, [[r * 1.75, -0.02], [r * 1.2, 0.16], [r, 0.42]], col, { seg: 6, top: false, ks: [0.8, 0.88, 0.95] });
+    const T = [0, 0.33, 0.66, 1];
+    for (let i = 0; i + 1 < T.length; i++) {
+      const p0 = mitte(T[i]);
+      const p1 = mitte(T[i + 1]);
+      // ein Stück über die Fuge hinaus, damit am Knick kein Spalt aufgeht
+      const q1 = i + 2 < T.length ? [p1[0] + (p1[0] - p0[0]) * 0.06, p1[1] + (p1[1] - p0[1]) * 0.06, p1[2] + (p1[2] - p0[2]) * 0.06] : p1;
+      const ra = r * (1 - 0.3 * T[i]);
+      const rb = r * (1 - 0.3 * T[i + 1]);
+      F.rod(p0, q1, ra, col === col2 ? col : mix(col, col2, i / (T.length - 2)), { seg: 6, r1: rb, ks: [0.92, 1] });
+    }
+    aeste.forEach((to, i) => {
+      const from = amStamm(y + th * (ab + ((i * 0.37) % 0.2) - 0.1));
+      F.rod(from, to, r * 0.55, col2, { seg: 5, r1: r * 0.3, ks: [0.95, 0.8] });
+    });
+  }, glatt ? false : RINDE);
   return amStamm;
 }
 
@@ -261,9 +264,9 @@ export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {
 const KRONEN = new Map();
 export function polster(b, list, col, o = {}) {
   const grob = !!o.grob || b.lod > 0;
-  const key = JSON.stringify([list, col, grob, o.seed ?? 1]);
+  const key = JSON.stringify([list, col, grob, o.seed ?? 1, !!o.nadel]);
   let g = KRONEN.get(key);
-  if (!g) KRONEN.set(key, (g = polsterKrone(list, col, { grob, seed: o.seed ?? 1 })));
+  if (!g) KRONEN.set(key, (g = polsterKrone(list, col, { grob, seed: o.seed ?? 1, nadel: o.nadel })));
   (o.part ?? b.F).geometrie(g);
   return g;
 }
@@ -302,7 +305,7 @@ export function aufKrone(g, a, y, tiefer = 0) {
 export function spruce(b, x, y, z, r = 2.2, h = 8) {
   const { F } = b;
   const lo = b.lod > 0;
-  F.lathe(x, y, z, [[0.24, 0], [0.18, 0.25], [0.15, h * 0.3]], PAL.trunk, { seg: 6, top: false, ks: [0.8, 0.9, 1] });
+  b.organisch(() => F.lathe(x, y, z, [[0.24, 0], [0.18, 0.25], [0.15, h * 0.3]], PAL.trunk, { seg: 6, top: false, ks: [0.8, 0.9, 1] }), RINDE);
   // Krone: die Quirle der Landschaftsfichte (Paket B5, kit/baeume.js fichteKrone), in ihren eigenen Farben
   const key = JSON.stringify(['fichte', r, h, lo]);
   let g = KRONEN.get(key);

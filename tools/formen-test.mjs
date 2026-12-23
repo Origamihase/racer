@@ -38,7 +38,7 @@ Math.random = () => (drawn++, random());
 const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { formen } = await import('../src/world/kit/shapes.js');
 const { windGeo, WIND, PFLANZE_FUSS } = await import('../src/world/wind.js');
-const { formWert, istWeich, weichheit, STANDBILD } = await import('../src/curve.js');
+const { formWert, istWeich, weichheit, STANDBILD, NADEL, RINDE } = await import('../src/curve.js');
 const { ohneWurf } = await import('../src/util.js');
 // einmal vor dem Zählen gewürfelt: Die Rüttel-Probe (tools/lib/ruettel.mjs) lässt jeden neu zugewiesenen Würfel beim
 // ersten Wurf K Zahlen wegwerfen. Bis Paket B3 zogen schon die Importe oben; seit lib/formbild.mjs curve.js lädt, bevor
@@ -58,14 +58,15 @@ const FORM = ['nah', 'mittel', 'fern'];
 // Dreiecke je Form (seit Paket B5). Laubbaum mit acht runden Büscheln im Diorama, sonst B5; mittel und fern
 // entstehen aus denselben Polstern und Quirlen mit weniger Ringen und sind mit ihnen abgeglichen (baeume.js ANGLEICH,
 // siehe unten). Wer hier etwas ändert, ändert die Last (tools/welt-probe.mjs) und das Bild an den Schwellen
-const DREIECKE = { decid: [408, 136, 70], conifer: [154, 106, 46], bush: [226, 57, 19] };
+const DREIECKE = { decid: [408, 136, 70], conifer: [154, 106, 46], bush: [240, 57, 19] };
 // Prüfsumme der Nahform nach windGeo: ihr Index und alle Attribute ihrer Ecken (Lage, Normale, Farbe, Wind). Laubbaum:
 // Referenz fürs Diorama 804267d7ecbadde3. Vorheriger Stand hinter __MA.baeume, wie ihn Gate 1 freigegeben hat (main d26eac4, dort mit demselben Verfahren
 // gerechnet: 3c2f0eb3cca256ef). Zwei Abweichungen davon aus B5: Der Nadelbaum wendet die Dreiecke seiner Quirle richtig
-// herum (sie zeigten die Innenseite der hinteren Hälfte; Gate 1: 3c9ed38c30adb386), und die Blüten des Buschs sind
-// flache Kuppeln statt Oktaeder (Michael: an der Außenkante etwas spitz; Gate 1: debdb2f3600d545b); die Polster beider
-// sind dieselben. cwForm (seit Paket B3) zählt nicht mit und hat unten eine eigene Prüfung.
-const NAHFORM = { decid: '804267d7ecbadde3', conifer: 'df236626cbb0a5cd', bush: 'bae28173fcc6e8da' };
+// herum (sie zeigten die Innenseite der hinteren Hälfte; Gate 1: 3c9ed38c30adb386), und der Busch trägt andere Blüten
+// (Gate 1: Oktaeder, debdb2f3600d545b; Michael: an der Außenkante etwas spitz; dann flache Kuppeln, bae28173fcc6e8da; seit
+// „Grafik weiter verbessern“, Teil 17, fünf Blätter um eine gelbe Mitte); die Polster beider sind dieselben. cwForm (seit
+// Paket B3) zählt nicht mit und hat unten eine eigene Prüfung.
+const NAHFORM = { decid: '804267d7ecbadde3', conifer: 'df236626cbb0a5cd', bush: '41ac5ca21dedc5c4' };
 // Zahlen aus Math.random beim Bau: keine (baeume.js baut in ohneWurf)
 const WUERFE = { decid: 0, conifer: 0, bush: 0 };
 
@@ -158,7 +159,7 @@ for (const name of Object.keys(GEO)) {
       const w = weichheit(cf.getX(v));
       // (cwForm ist eine Zahl um 10⁵ in 32 Bit: auf knapp 0,01 genau, an einem Fuß von 0,25 m gut 2 mm)
       hoehe &&= Math.abs(cf.getX(v) - formWert(p.getY(v) / PFLANZE_FUSS, w)) < 1e-2;
-      if (w > 0) {
+      if (w > RINDE) {
         org[n][0]++;
         grad[n].add(w);
       }
@@ -172,7 +173,8 @@ for (const name of Object.keys(GEO)) {
   const hart = org.map(([a]) => a === 0);
   const oben = rand.every(([v], n) => hart[n] || istWeich(cf.getX(v)));
   const unten = rand.every(([, v], n) => hart[n] || istWeich(cf.getX(v)) === !tree);
-  const gleich = grad.every((s, n) => s.size === (hart[n] ? 0 : 1) && !s.has(STANDBILD)) && grad[0].has(1) && !hart[0]; // (als STANDBILD verlöre sie ihre Blätter)
+  // (an ihrer Weichheit erkennt der Shader Blätter und Nadeln, als STANDBILD verlöre die Pflanze beides)
+  const gleich = grad.every((s, n) => s.size === (hart[n] ? 0 : 1) && !s.has(STANDBILD)) && grad[0].has(name === 'conifer' ? NADEL : 1) && !hart[0];
   check(hoehe && oben && unten && gleich && (tree ? org.every(([a, b]) => a > 0 && a < b) : org.every(([a, b], n) => a === b || (n > 0 && a === 0))), `… Schattierung: cwForm jeder Ecke = Höhe / ${PFLANZE_FUSS} m (Kontakt-AO am Fuß); weich ${org.map(([a, b]) => `${a} von ${b}`).join(' / ')} Ecken (${tree ? 'Krone ja, Stamm nein' : 'ganz'}), Weichheit ${grad.map((s) => [...s].map(f2).join('+')).join(' / ')}`);
 }
 
@@ -281,7 +283,7 @@ console.log('Netze mit Formen');
   };
   const got = TYPES.map((name, t) => (ps.meshes[t] && forms(ps.meshes[t]) ? `${name} ${forms(ps.meshes[t])}` : '')).filter(Boolean).join(', ');
   const fern = ps.meshes[PROP.fern].geometry.userData.formen;
-  check(got === 'conifer 154/106/46, decid 408/136/70, bush 226/57/19, fern 56/56/0' && fern[0] === fern[1] && fern[2] === null, `Bewuchs (xxl/forest.js): ${got}; der Farn ist nah und mittel derselbe Bereich, fern gibt es ihn nicht`);
+  check(got === 'conifer 154/106/46, decid 408/136/70, bush 240/57/19, fern 56/56/0' && fern[0] === fern[1] && fern[2] === null, `Bewuchs (xxl/forest.js): ${got}; der Farn ist nah und mittel derselbe Bereich, fern gibt es ihn nicht`);
   check(ps.meshes[PROP.decid].geometry === GEO.decid && ps.meshes[PROP.conifer].geometry === GEO.conifer && ps.meshes[PROP.bush].geometry === GEO.bush, '… Bäume und Busch sind dieselben Geometrien wie oben geprüft');
   // Rand der Autobahn
   const sc = new Scenery(new THREE.Group());

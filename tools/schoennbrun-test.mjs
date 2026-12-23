@@ -358,22 +358,31 @@ function folgeUnterwegs(S, name) {
   // weiter, das Ziel steht noch im Navi. Dort schreibt der Chat nicht, das Ziel sei erreicht; am Ziel darf er es. (Code-
   // Audit 11 R38-D1, 20.12.2026: „Brunnen gesichtet, Ziel erreicht, alles richtig gemacht“ aus CHAT.brunnenTV kam in rund
   // jeder fünften Folge unterwegs.)
-  // a) Klasse in den Töpfen der Folge: Wer vom Ziel spricht, trägt das Stichwort amziel (game.js FACTS)
+  // a) Klasse in den Töpfen der Folge: Wer vom Ziel spricht, trägt das Stichwort amziel (game.js FACTS) – und wer von einem
+  // Brunnen obendrauf spricht, das Gegenteil, amweg (R70-A5, 23.12.2026: „Bonusbrunnen!“ kam auch am Brunnen des Ziels)
   const toepfe = { 'CHAT.brunnenTV': CHAT.brunnenTV, 'SCHOENER_BRUNNEN.chat': SCHOENER_BRUNNEN.chat, 'CHAT.brunnenJubel': CHAT.brunnenJubel, ANTWORT_CHAT, 'SCHOENNBRUN.gruss': SCHOENNBRUN.gruss };
   let ziel = 0;
+  const bonus = new Set();
   for (const [name, pool] of Object.entries(toepfe)) {
     for (const l of pool) {
+      if (/\bBonus/.test(l)) {
+        bonus.add(untag(l));
+        ok(/^\[[^\]]*\bamweg\b[^\]]*\]/.test(l), `${name}: „${l}“ spricht von einem Brunnen obendrauf ohne Stichwort amweg – kommt auch am Ziel`);
+      }
       if (!/\bZiel/.test(l)) continue;
       ziel++;
       ok(/^\[[^\]]*\bamziel\b[^\]]*\]/.test(l), `${name}: „${l}“ spricht vom Ziel ohne Stichwort amziel – kommt auch unterwegs und am Zwischenstopp`);
     }
   }
   ok(ziel >= 1 && 'amziel' in FACTS, `Töpfe der Folge: ${ziel} Zeilen vom Ziel (prüft nichts) oder kein Stichwort amziel`);
+  ok(bonus.size >= 1 && 'amweg' in FACTS, `Töpfe der Folge: ${bonus.size} Zeilen vom Bonusbrunnen (prüft nichts) oder kein Stichwort amweg`);
   // b) im Spiel: viele Folgen am Ziel und unterwegs, derselbe Ablauf, nur way anders
   // (nur die Zeilen der Folge: „Ziel erreicht“ einer Sammelaktion oder der Ankunft gehört nicht hierher)
   const zielZeilen = new Set(Object.values(toepfe).flat().filter((l) => /\bZiel/.test(l)).map(untag));
   let amZiel = 0;
+  let amWeg = 0;
   const falsch = [];
+  const obendrauf = [];
   let folgen = 0;
   for (let i = 0; i < 40; i++) {
     for (const name of ['Fulda', 'Kassel', 'Hanau', 'Würzburg']) {
@@ -386,6 +395,9 @@ function folgeUnterwegs(S, name) {
         const z = r.log.filter((e) => e.k === 'chat' && zielZeilen.has(e.text));
         if (way) for (const e of z) falsch.push(`${name}, Folge ${r.tv.n}: ${e.text}`);
         else if (z.length) amZiel++;
+        const b = r.log.filter((e) => e.k === 'chat' && bonus.has(e.text));
+        if (way) amWeg += b.length;
+        else for (const e of b) obendrauf.push(`${name}, Folge ${r.tv.n}: ${e.text}`);
       }
     }
   }
@@ -393,7 +405,9 @@ function folgeUnterwegs(S, name) {
   // verlangt gewesen, und für „der Chat sagt den Satz am Ziel“ genügt einer, 22.12.2026)
   ok(amZiel >= 1, 'Folgen am Ziel: keine mit „Ziel erreicht“ im Chat – prüft nichts');
   ok(falsch.length === 0, `Chat schreibt in einer Folge unterwegs „Ziel erreicht“ (${falsch.length} von ${folgen / 2} Folgen):\n    ${falsch.slice(0, 6).join('\n    ')}`);
-  console.log(`  Folgen unterwegs: ${folgen / 2} ohne „Ziel erreicht“ im Chat (am Ziel in ${amZiel} von ${folgen / 2})`);
+  ok(amWeg >= 1, 'Folgen unterwegs: keine mit „Bonusbrunnen“ im Chat – prüft nichts');
+  ok(!obendrauf.length, `Chat ruft am Brunnen des Ziels „Bonusbrunnen“ (${obendrauf.length} von ${folgen / 2} Folgen):\n    ${obendrauf.slice(0, 6).join('\n    ')}`);
+  console.log(`  Folgen unterwegs: ${folgen / 2} ohne „Ziel erreicht“ im Chat (am Ziel in ${amZiel} von ${folgen / 2}), „Bonusbrunnen“ nur dort (${amWeg}×)`);
 }
 
 {

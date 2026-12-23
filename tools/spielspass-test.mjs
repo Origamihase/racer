@@ -325,6 +325,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
 // „2× haarscharf in 60 Sekunden“ und „In 40 Sekunden auf 200 km/h“ gehen nur auf der Autobahn. Sie werden darum nur
 // angeboten, solange der Wagen auf dem Weg des Navis lange genug auf ihr bleibt, für das Angebot und die ganze Frist.
 // (Code-Audit 11 R66-A13, 23.12.2026: Jedes fünfte dieser Angebote kam in den letzten 30 Sekunden vor der Ausfahrt)
+// Und auf ein Ziel wettet nur einer. (R70-A2, 23.12.2026: „Mainz in unter 23 Minuten“, „22“, „22“, „19½“, „9“, „6“, sechs
+// Zuschauer in sieben Minuten. In 16 Stunden Stream war das jede dritte Wette)
 {
   // so viele Meter braucht die Wette noch auf der Autobahn (aus dem, was sie verspricht, nicht aus wetten.js)
   const braucht = {
@@ -332,16 +334,28 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     tempo: (g) => (g.player.kmh * WETTE.offer + WETTEN.tempo.mark(g) * 30) / 3.6,
   };
   const falsch = [];
+  const nochmal = [];
+  let aufsZiel = 0;
   let zuSpaet = 0;
   let passend = 0;
   for (const [seed, driver] of [[1, DRIVERS.zuegig], [2, DRIVERS.mittel], [3, DRIVERS.gemuetlich]]) {
     const S = makeStream({ driver, seed, endless: true });
     const g = S.game;
+    let angebot = null;
+    const ziele = new Map(); // Ort samt Runde: die Wette darauf
     let bis = {};
     let ziel = null;
     let flott = 0; // zuletzt schneller als 90 auf der Autobahn (s)
     while (g.t < 40 * 60) {
       S.step(0.5);
+      const o = g.wetten.offer;
+      if (o && o !== angebot && o.kind === 'ziel') {
+        const z = `${o.w.ort}, Runde ${g.stats.naviReached + 1}`;
+        if (ziele.has(z)) nochmal.push(`Saat ${seed}, ${(g.t / 60).toFixed(1)} min: „${o.text}“ nach „${ziele.get(z)}“`);
+        ziele.set(z, o.text);
+        aufsZiel++;
+      }
+      angebot = o;
       // (ein neues Ziel darf den Weg ändern, das Angebot stand dann schon)
       if (g.navi.target !== ziel) [ziel, bis] = [g.navi.target, {}];
       if (S.trip.section.kind === 'ab') {
@@ -362,7 +376,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   ok(!falsch.length, `Wetten: ${falsch.length}-mal passte eine, und der Wagen fuhr vor ihrem Ende ab: ${falsch.slice(0, 4).join(' · ')}`);
   // (Gegenprobe: Er fährt oft genug mit Tempo ab, und es bleibt genug Autobahn, auf der die Wetten passen)
   ok(zuSpaet >= 4 && passend >= 200, `Wetten und Ausfahrten: ${zuSpaet} Ausfahrten mit Tempo, ${passend} Momente, in denen eine passt – prüft der Abschnitt noch?`);
-  console.log(`   Wetten und Weg: ${passend} Momente passen, ${zuSpaet} Ausfahrten mit Tempo, keine mitten in einer Wette`);
+  ok(aufsZiel >= 4 && !nochmal.length, `Wetten: ${nochmal.length} von ${aufsZiel} aufs Navi-Ziel gelten einem, auf das schon jemand gewettet hat (${nochmal.slice(0, 3).join(' · ')})`);
+  console.log(`   Wetten und Weg: ${passend} Momente passen, ${zuSpaet} Ausfahrten mit Tempo, keine mitten in einer Wette, ${aufsZiel} Wetten auf ${aufsZiel} Ziele`);
   // … und ohne Ziel bis zum Ende der Autobahn, auch wenn davor noch Ausfahrten liegen. (R67-C1, gefunden von Codex: Die
   // Wette sah nur bis zur ersten Ausfahrt. Kreuz Hilden, Keim 42: Erkelenz in 240 m, das Ende der Autobahn in 1.640 m, bei
   // Tempo 120 nach 49 s, und beide Wetten passten.) Von jedem Startort geradeaus: Vor dem Ende passt keine, für die es

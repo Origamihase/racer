@@ -170,12 +170,21 @@ export class SpurWetterPart {
     // der zuckende Wischer ist ein Dauerbrenner (gezählt wird in onWiper): alle paar Sekunden ein Lacher
     if (this.stats.twitches !== W.twitches) {
       W.twitches = this.stats.twitches;
-      if (W.level > 0.2 && this.t > W.laughT) {
+      if (W.level > 0.2 && this.t > W.laughT && this.scheibeImBild()) {
         W.laughT = this.t + 10;
         this.thrill('wiperTwitch', 'den zuckenden Wischer');
       }
     }
     this.windshield.setRain(W.level);
+  }
+
+  /**
+   * Zeigt das Bild gerade die Windschutzscheibe? In einer Folge BrunnenTV, am Kaugummiautomaten und am Weihnachtsmarkt
+   * nicht: Dort zuckt der Wischer ungesehen weiter, und niemand redet über ihn. (Code-Audit 11 R70-A16, 23.12.2026: „Der
+   * Wischer träumt“ schrieb der Chat mitten in der Folge aus Stade, das Bild zeigte den Brunnen – in jeder achten Folge.)
+   */
+  scheibeImBild() {
+    return !this.tv && !this.automat;
   }
 
   /**
@@ -185,18 +194,19 @@ export class SpurWetterPart {
   onWiper(type) {
     const A = this.audio;
     const wet = this.running && this.weather.level > 0.2;
+    const zuSehen = this.running && this.scheibeImBild();
     if (type === 'wipe') {
       A.wiperSweep();
       this.stats.wipes++;
       // jeder Wisch kostet Wischwasser (memes.js): leer schmiert er nur noch
       if (this.running) this.memes.wiped();
       // mit früher Firmware ist ein ganzer Wisch ein kleines Wunder
-      if (wet && this.windshield.firmware < 2 && chance(0.5)) this.later(1.3, () => this.chat(this.chatLine(CHAT.wiperWipe)));
+      if (wet && zuSehen && this.windshield.firmware < 2 && chance(0.5)) this.later(1.3, () => this.chat(this.chatLine(CHAT.wiperWipe)));
     } else if (type === 'twitch') {
       A.wiperStrain();
       this.stats.twitches++;
       this.onMood('wiper', 1);
-      if (wet && this.T.wiperChat <= 0 && chance(0.3)) {
+      if (wet && zuSehen && this.T.wiperChat <= 0 && chance(0.3)) {
         this.T.wiperChat = 14;
         // ab dem fünften Zucken zählt der Chat auch mal mit
         const n = this.stats.twitches;
@@ -206,7 +216,7 @@ export class SpurWetterPart {
       // Fehlalarm bei trockener Scheibe
       A.wiperSqueak();
       this.stats.twitches++;
-      if (this.running) {
+      if (zuSehen) {
         if (chance(0.5)) this.later(1, () => this.chat(this.chatLine(CHAT.wiperPhantom)));
         // (höchstens alle zwölf Minuten, wie jede Ansage, die oft käme: „so oft soll keine Ansage wiederholt werden“, der
         // Eigentümer, 19.12.2026. Code-Audit 11 R69-A14, 23.12.2026: Sie kam bis zu achtmal in 45 Minuten)

@@ -8,6 +8,8 @@
 //      Oberseiten; der Busch hat Blüten.
 //   3. Zeichnen in den Reihen: ein Material, höchstens ein Aufruf je Form und Stück; Blattatlas, Kartenzeichnung und
 //      der Prüfschalter des Prototyps (__MA.baeume, world/baumwechsel.js) sind fort (E3).
+//   4. Die Laubbäume der Orte (kit/street.js, polsterKrone) sind oben so kräftig grün wie die der Landschaft. Bis zum
+//      23.12.2026 waren sie auf das Anderthalbfache aufgehellt und standen in der Sonne cremeweiß da.
 import * as THREE from 'three';
 
 let fails = 0;
@@ -17,7 +19,7 @@ const ok = (c, t) => {
 };
 const { neuePflanze, pflanzenZahlen, FARBEN } = await import('../src/world/kit/baeume.js');
 const { windGeo, WIND } = await import('../src/world/wind.js');
-const { weichheit } = await import('../src/curve.js');
+const { istWeich, weichheit, NADEL, RINDE } = await import('../src/curve.js');
 const { PAL } = await import('../src/world/kit/palette.js');
 const { oklab, farbton } = await import('./lib/stilmass.mjs');
 
@@ -68,11 +70,15 @@ for (const art of ['decid', 'conifer', 'bush']) {
   let wmax = 0;
   for (let i = 0; i < ws.count; i++) wmax = Math.max(wmax, ws.getX(i));
   ok(wmax <= 1 + 1e-6 && WIND.rain * WIND.peak <= WIND.max + 1e-9, `${art}: Wind höchstens ${WIND.max} m`);
-  // Laub organisch (weich), der Stamm nicht
+  // Laub organisch (weich), an seiner Weichheit erkennt der Shader Blätter und Nadeln; der Stamm ist hart und hat Rinde
   const cf = w.attributes.cwForm;
-  let weich = 0;
-  for (let k = F[0].start; k < F[0].start + F[0].count; k++) if (weichheit(cf.getX(w.index.getX(k))) >= 1) weich++;
-  ok(weich > F[0].count * 0.5, `${art}: Laub der Nahform organisch (${Math.round((100 * weich) / F[0].count)} % der Ecken)`);
+  const zahl = {};
+  for (let k = F[0].start; k < F[0].start + F[0].count; k++) {
+    const v = weichheit(cf.getX(w.index.getX(k)));
+    zahl[v] = (zahl[v] ?? 0) + 1;
+  }
+  const laub = art === 'conifer' ? NADEL : 1;
+  ok(zahl[laub] > F[0].count * 0.5 && Object.keys(zahl).every((v) => [String(laub), String(RINDE)].includes(v)), `${art}: Laub der Nahform organisch (Ecken je Weichheit: ${Object.entries(zahl).map((e) => e.join(' × ')).join(', ')})`);
 }
 
 // --- 2. Farben ------------------------------------------------------------------------------------------------
@@ -101,7 +107,7 @@ const seiten = (art, gruen = true) => {
   const acc = { oben: [0, 0, 0, 0], unten: [0, 0, 0, 0], weiss: 0 };
   for (let k = F.start; k < F.start + F.count; k++) {
     const i = g.index.getX(k);
-    if (weichheit(W.getX(i)) < 0.5) continue;
+    if (!istWeich(W.getX(i))) continue;
     if (C.getX(i) > 0.6 && C.getZ(i) > 0.6) {
       acc.weiss++;
       continue;
@@ -123,7 +129,7 @@ const d = seiten('decid');
 ok(d.unten && d.unten[0] <= d.oben[0] * 0.85, `decid: Unterseiten dunkler (L ${d.unten && d.unten[0].toFixed(3)} gegen ${d.oben[0].toFixed(3)} oben)`);
 ok(d.unten && d.unten[1] > d.oben[1] && d.oben[1] >= 133 && d.unten[1] <= 144, `decid: Unterseiten kühler (Farbton ${d.unten && d.unten[1].toFixed(1)}° gegen ${d.oben[1].toFixed(1)}° oben, beide im Fenster)`);
 const bu = seiten('bush', false);
-ok(bu.weiss >= 5 * 18, `bush: Blüten (${bu.weiss / 18} flache Kuppeln aus sechs Dreiecken)`);
+ok(bu.weiss >= 5 * 10, `bush: Blüten (${bu.weiss / 10} mit je fünf hellen Spitzen)`);
 {
   // Unterkante im Boden: der Rand jedes Polsters liegt unter null (keine Kerbe zwischen Busch und Wiese)
   const g = neuePflanze('bush');
@@ -181,6 +187,39 @@ for (const [lod, name] of [[undefined, 'Hauptbild'], ['spiegel', 'Rückspiegel']
   const formen = n.map((c) => c.form);
   ok(n.length > 0 && n.every((c) => c.m === mat && c.form >= 0) && new Set(formen).size === formen.length && formen.join() === [...formen].sort().join(),
     `${name}: ${n.length} Aufrufe (Formen ${formen.join(', ')}), je Form höchstens einer, dasselbe Material, ${n.reduce((s, c) => s + c.n, 0)} Bäume`);
+}
+
+// --- 5. Die Bäume der Orte ------------------------------------------------------------------------------------
+console.log('4. Die Laubbäume der Orte');
+{
+  const { installDom } = await import('./lib/fakedom.mjs');
+  installDom();
+  const { W } = await import('../src/curve.js');
+  const { createStreetKit } = await import('../src/world/kit/street.js');
+  const kit = createStreetKit(W);
+  // Laub oben in der Krone (Normale nach oben) im Mittel: Helligkeit und Anteil von Blau an Grün. Je blasser, desto mehr Blau
+  const krone = (g, von = 0, zahl = Infinity) => {
+    const { normal: N, color: C, cwForm: F, position: P } = g.attributes;
+    const m = [0, 0, 0, 0];
+    for (let k = von; k < Math.min(von + zahl, g.index ? g.index.count : P.count); k++) {
+      const i = g.index ? g.index.getX(k) : k;
+      if (weichheit(F.getX(i)) !== 1 || N.getY(i) < 0.5 || P.getY(i) < 2.5) continue;
+      [C.getX(i), C.getY(i), C.getZ(i), 1].forEach((v, j) => (m[j] += v));
+    }
+    const [r, gr, b] = m.map((v) => v / m[3]);
+    return m[3] ? { hell: 0.2126 * r + 0.7152 * gr + 0.0722 * b, blass: b / gr } : null;
+  };
+  const w = neuePflanze('decid');
+  const wald = krone(w, w.userData.formen[0].start, w.userData.formen[0].count);
+  let n = 0;
+  for (const name of kit.list().filter((x) => /tree/i.test(x))) {
+    const { fixed } = kit.geo(name);
+    const o = fixed && krone(fixed);
+    if (!o) continue; // (Nadelbäume, Palme, Baumstumpf)
+    n++;
+    ok(o.hell < 1.45 * wald.hell && o.blass < 1.75 * wald.blass, `${name}: oben ${(o.hell / wald.hell).toFixed(2)}-mal so hell und ${(o.blass / wald.blass).toFixed(2)}-mal so blass wie der Laubbaum der Landschaft`);
+  }
+  ok(n >= 10, `${n} Arten Laubbäume in den Orten`);
 }
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung.');

@@ -11,6 +11,7 @@ import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES, COLORS } from '../../models/vehicles.js';
+import { NADEL, RINDE } from '../../curve.js';
 import { schriftFeld } from '../../schrift.js';
 
 const TAU = Math.PI * 2;
@@ -876,7 +877,7 @@ prop('flowerTub', 'green', (b) => {
 prop('flowerTubSquare', 'green', (b) => {
   const { F } = b;
   F.rbox(0, 0, 0, 1.0, 0.55, 1.0, 0.1, CITY.wood, { seg: 2, prof: [[0, 0], [0, 0.5], [-0.03, 0.55]], ks: [0.8, 1, 1.05] });
-  F.box(0, 0.5, 0, 0.9, 0.04, 0.9, CITY.leafDark);
+  b.organisch(() => F.box(0, 0.5, 0, 0.9, 0.04, 0.9, CITY.leafDark), true);
   strauss(b, 0, 0.53, 0, 0.45, 0.26, [PAL.red, PAL.signYellow, 0xf4a6c0], b.lod > 0 ? 5 : 12, 0.14, { eckig: true });
   return { w: 1.0, d: 1.0, h: 0.85, fleck: [1.4, 1.4] };
 });
@@ -982,7 +983,7 @@ const BIRKE = [[0.35, 4.2, 0.2, 0.75, 1.15], [-0.4, 4.7, -0.25, 0.75, 1.15], [0.
 prop('treeBirke', 'tree', (b) => {
   grate(b);
   const near = b.lod === 0;
-  const mitte = baumStamm(b, 0, 0, 0, 5.3, { r: 0.11, col: PAL.birch, schwung: [0.2, 0.1], aeste: near ? astZiele(BIRKE, 2) : [], ab: 0.68 });
+  const mitte = baumStamm(b, 0, 0, 0, 5.3, { r: 0.11, col: PAL.birch, glatt: true, schwung: [0.2, 0.1], aeste: near ? astZiele(BIRKE, 2) : [], ab: 0.68 });
   if (near) rinde(b, mitte, 5.3, 0.11, 8, 0.6, 0.45, 0.12, 0.04, [0x3a3a3e], 2.2);
   polster(b, near ? BIRKE : [[0, 4.7, 0, 1.1, 1.6]], TREE_COL.birke);
   return { w: 2.4, d: 2.4, h: 6.5, r: 1.2 };
@@ -995,15 +996,17 @@ prop('treeKiefer', 'tree', (b) => {
   grate(b);
   const near = b.lod === 0;
   baumStamm(b, 0, 0, 0, 6.1, { r: 0.15, col: 0x7c5240, col2: 0xc4703e, schwung: [0.28, 0.12], aeste: near ? astZiele(KIEFER, 4, 0.2, 0.05) : [], ab: 0.76 });
-  polster(b, near ? KIEFER : [[0.1, 5.6, 0, 1.7, 0.6]], TREE_COL.kiefer);
+  polster(b, near ? KIEFER : [[0.1, 5.6, 0, 1.7, 0.6]], TREE_COL.kiefer, { nadel: true });
   return { w: 3.6, d: 3.6, h: 6.9, r: 1.8 };
 });
 // Obstbaum (Apfel): kurzer, krummer Stamm, runde Krone mit roten Äpfeln
 prop('treeObst', 'tree', (b) => {
   grate(b);
   const near = b.lod === 0;
-  b.F.rod([0, 0, 0], [0.12, 1.5, 0.05], 0.15, PAL.trunk, { seg: 6, r1: 0.12 });
-  b.F.rod([0.12, 1.5, 0.05], [0, 2.1, 0], 0.12, PAL.trunk, { seg: 6, r1: 0.1 });
+  b.organisch(() => {
+    b.F.rod([0, 0, 0], [0.12, 1.5, 0.05], 0.15, PAL.trunk, { seg: 6, r1: 0.12 });
+    b.F.rod([0.12, 1.5, 0.05], [0, 2.1, 0], 0.12, PAL.trunk, { seg: 6, r1: 0.1 });
+  }, RINDE);
   const krone = polster(b, near ? [[0, 2.9, 0, 1.55, 0.85], [0.7, 2.7, 0.4, 0.95], [-0.7, 2.75, -0.35, 0.95], [0, 3.6, 0, 0.95]] : [[0, 3.0, 0, 1.6, 0.9]], TREE_COL.obst);
   // Äpfel zur Hälfte im Laub: ihre Mitte 0,04 m hinter der Oberfläche der Polster
   if (near) for (let i = 0; i < 10; i++) {
@@ -1030,12 +1033,12 @@ prop('treePalme', 'tree', (b) => {
   const n = near ? 8 : 5;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + 0.3;
-    b.xf([lean, h, 0], [0, a, 0], 1, () => b.xf([0, 0, 0], [-0.3 - (i % 2) * 0.25, 0, 0], 0.62, () => {
+    b.xf([lean, h, 0], [0, a, 0], 1, () => b.xf([0, 0, 0], [-0.3 - (i % 2) * 0.25, 0, 0], 0.62, () => b.organisch(() => {
       F.quad([-0.05, 0, 0], [0.05, 0, 0], [0.55, -0.35, 2.0], [-0.55, -0.35, 2.0], 0x5f9a4a, { flat: false });
       F.quad([-0.55, -0.35, 2.0], [0.55, -0.35, 2.0], [0.05, 0, 0], [-0.05, 0, 0], 0x4f8a3e);
       F.quad([-0.55, -0.35, 2.0], [0.55, -0.35, 2.0], [0.12, -1.2, 3.1], [-0.12, -1.2, 3.1], 0x5f9a4a);
       F.quad([0.12, -1.2, 3.1], [0.55, -0.35, 2.0], [-0.55, -0.35, 2.0], [-0.12, -1.2, 3.1], 0x4f8a3e);
-    }));
+    }, NADEL)));
   }
   if (near) for (let i = 0; i < 3; i++) F.ball(lean + Math.cos(i * 2.1) * 0.2, h - 0.22, Math.sin(i * 2.1) * 0.2, 0.13, 0x7a5a3a, { ws: 6, hs: 3 });
   return { w: 4.0, d: 4.0, h: h + 0.6, r: 2.0 };

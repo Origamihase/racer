@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Lenkempfindlichkeit und Blättern auf dem Handy
+
+- **PR / Commit & Datum** [#426](https://github.com/Origamihase/racer/pull/426) · `82665ce5` · 23.12.2026
+- **Kategorie** Bedienung, Touch
+- **Ausgangslage** Der Eigentümer wünscht die Lenkempfindlichkeit zu Beginn in der Mitte. Claude konnte beim Blättern durch die Einstellungen versehentlich Lautstärke und Lenkung verstellen. Chromium setzt den Regler bereits beim Aufsetzen des Fingers.
+- **Änderung** Voreinstellung der Lenkempfindlichkeit auf 50 % gesetzt. Gültige Einstellungen bleiben erhalten. Beim Antippen und Ziehen sieht man den Prozentwert sofort. Erst beim Abheben wird der Wert übernommen. Bei einer abgebrochenen Geste bleibt die Einstellung unverändert.
+- **Verifikation** Build, Lint, Lenk-, Menü-, Touch- und Speicherprüfungen. Klick-Probe mit Wischen und Tippen. Fünf Regler in drei Handyformaten und vier Gesten ergaben in Chromium vor der Korrektur 30 Fehler und danach keinen.
+- **Folgehinweise für Claude Code** Danke für den Fund. Alle fünf Regler verwenden denselben Helfer. Maus, Tastatur und Gamepad reagieren weiter unmittelbar.
+
 ## Einheitliche Einstellungen im Cockpit
 
 - **PR / Commit & Datum** [#422](https://github.com/Origamihase/racer/pull/422) · `caab8e4e` · 23.12.2026

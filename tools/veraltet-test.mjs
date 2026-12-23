@@ -415,6 +415,49 @@ function ok(cond, msg) {
   console.log(`  ${kommt.length + 1} beiläufige Sätze OMIs entfallen, wenn ihre Lage vorbei ist: ${kommt.join(', ')}, Baustelle`);
 }
 
+// --- über den Wischer redet nur, wer ihn sieht ------------------------------------------------------------------------
+// In einer Folge BrunnenTV, am Kaugummiautomaten und am Weihnachtsmarkt zeigt das Bild keine Windschutzscheibe: Keine
+// Chatzeile, kein Satz OMIs und keine Spende zum Wischer. (Code-Audit 11 R70-A16, 23.12.2026: „Der Wischer träumt“ stand
+// mitten in der Folge aus Stade im Chat, in jeder achten Folge so eine Zeile.) Am Ladestopp steht der Wagen im Bild.
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
+  const gesagt = [];
+  Object.assign(g, { later: (t, fn) => fn(), chat: (text) => gesagt.push(text), sayFrisch: (text) => gesagt.push(text), thrill: (k, was) => gesagt.push(was) });
+  const W = g.weather;
+  const zufall = Math.random;
+  const mit = (werte, fn) => {
+    let k = 0;
+    Math.random = keinWuerfel(() => werte[k++ % werte.length]);
+    try {
+      fn();
+    } finally {
+      Math.random = zufall;
+    }
+  };
+  const alles = () => {
+    gesagt.length = 0;
+    // trocken: der Fehlalarm, einmal der Chat, einmal OMI
+    Object.assign(W, { active: false, level: 0, front: 0, cool: 100 });
+    mit([0.1], () => g.onWiper('phantom'));
+    mit([0.9, 0.1], () => g.onWiper('phantom'));
+    // im Schauer: Zucken, ein ganzer Wisch, die Spende fürs Zucken
+    Object.assign(W, { active: true, level: 0.6, target: 0.6, dur: 30, announced: true, laughT: -99 });
+    g.T.wiperChat = 0;
+    mit([0.1], () => g.onWiper('twitch'));
+    mit([0.1], () => g.onWiper('wipe'));
+    W.twitches = -1;
+    g.updateWeather(0, 0);
+    return gesagt.length;
+  };
+  const faelle = [['Fahrt', null, null, 5], ['BrunnenTV', g, 'tv', 0], ['Kaugummiautomat', g.kaugummi, 'run', 0], ['Weihnachtsmarkt', g.markt, 'run', 0], ['Ladestopp', g.akku, 'charging', 5]];
+  for (const [name, wo, feld, soll] of faelle) {
+    if (wo) wo[feld] = {};
+    const n = alles();
+    if (wo) wo[feld] = null;
+    ok(n === soll, `${name}: ${n} Zeilen über den Wischer, erwartet ${soll}: ${gesagt.join(' | ')}`);
+  }
+}
+
 // --- im simulierten Stream ---------------------------------------------------------------------------------------------
 {
   const { cuts, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['gemuetlich', 12], ['troedler', 13], ['mittel', 21]] });

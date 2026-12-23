@@ -127,10 +127,14 @@ export class Stammgaeste {
     return this.pick(this.here).name;
   }
 
-  /** Eine Abo-Verlängerung des Streams: von einem Stammgast? Dann { name, months }, sonst null. */
+  /**
+   * Eine Abo-Verlängerung des Streams: von einem Stammgast? Dann { name, months }, sonst null. Nicht in seinem ersten: Da hat
+   * er sich eben vorgestellt und gerade erst abonniert (hallo.erst; Code-Audit 11 R70-A4, 23.12.2026).
+   */
   resub() {
-    if (!this.here.length || this.rnd() >= STAMM_CFG.resub) return null;
-    const s = this.pick(this.here);
+    const lange = this.here.filter((s) => this.entry(s.name).n > 1);
+    if (!lange.length || this.rnd() >= STAMM_CFG.resub) return null;
+    const s = this.pick(lange);
     return { name: s.name, months: this.entry(s.name).m };
   }
 

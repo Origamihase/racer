@@ -89,7 +89,7 @@ function waldquelle(b, { ruine, stufen, kasten }) {
     figureAt(b, 0.48, 0.19, -0.97, 0, 0.84);
   }
   if (kasten) F.box(0, 0.31, -0.71, 0.99, 0.42, 0.89, STONE);
-  if (kasten) F.box(0, 0.73, -0.71, 1.04, 0.09, 0.93, CITY.leaf);
+  if (kasten) b.organisch(() => F.box(0, 0.73, -0.71, 1.04, 0.09, 0.93, CITY.leaf), true);
   if (!ruine) for (let i = 0; i < 11; i++) F.ball(1.1 + i * 0.09, 0.34, -0.78, 0.48 - i * 0.022, CITY.leaf, { ws: 7, hs: 5 });
   b.at(0, 0, -0.32, 0, () => {
     if (!ruine) F.ball(0, 0.48, -0.19, 0.37, STONE, { ws: 8, hs: 4 });

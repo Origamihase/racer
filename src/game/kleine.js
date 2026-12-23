@@ -84,7 +84,7 @@ export class KleineStreamer {
 
     g.later(1.3, () => schreibt(name, S ? S.hallo : CREW_LINES.kleinHallo));
     const leute = n < 20 ? 1 : n < 60 ? 2 : 3;
-    for (let i = 0; i < leute; i++) g.later(2.6 + i * WURF.rand(0.7, 1.1), () => schreibt(zuschauer(), CREW_LINES.kleinLeute));
+    for (let i = 0; i < leute; i++) g.later(2.6 + i * WURF.rand(0.7, 1.1), () => schreibt(g.neuerName(zuschauer()), CREW_LINES.kleinLeute));
     if (S || WURF.chance(K.antwort)) g.later(5.4, () => schreibt(zuschauer(), S ? S.chat : CREW_LINES.kleinChat));
   }
 }

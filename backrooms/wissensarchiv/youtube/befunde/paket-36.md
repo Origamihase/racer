@@ -238,7 +238,7 @@ Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der 
 - [Gag] 3:19:04 – Versprechen: Wenn heute Prora gewinnt, springt Adam nackt am Strand ins Wasser, um zu beweisen, dass er sich nicht erkältet (wie angeblich nach Nürnberg).
 - [Ort] 3:21:40 – Sturmflut-Sperrwerk Greifswald (fertig zwischen 2012 und 2017); Adam liest Führungstext vor „in der Stimme, die ich damals in meiner Schule benutzt habe, um meine Lehrer zu verärgern“ (3:22:13); ruft die Telefonnummer an, Bandansage unverständlich; spielt „Rudolf Scharping von der Werbeagentur“ (3:26:15).
 - [Gag] 3:31:33 – TTS-Callcenter-Parodie: „Wir verstehen garantiert nur drei verschiedene Anliegen, damit Sie möglichst spät durchgestellt werden.“
-- [Fakt] 3:27:41 – Plattdeutsch: Adam versteht kein Wort; komisches Hessisch in einer Enklave.
+- [Fakt] 3:27:41 – Plattdeutsch in Greifswald: Auf Familienfeiern gibt es Sketche, „und ich verstehe kein Wort“. Das sagt offenbar der Guide. Adam ging es in einer hessischen Exklave genauso: „da habe ich kein Wort verstanden“, weil dort „irgend so ein komisches Hessisch gebabbelt“ wurde.
 - [Ort] 3:37:10 – Restaurant-Speisekarte: Garnelen 14 €, Baumkuchen mit Rhabarber 14 €.
 - [Mechanik] 3:39:30 – Adam programmiert Chat-Replay-Schnittstelle, die auch Twitch-Kommentare zeigt; seine Technik kann Anfang beliebig kürzen, „besser als YouTube“ (3:43:35).
 - [Fakt] 3:40:36 – Adam isst seit Wochen zu Hause keine Wurst mehr, nur Soja-/vegetarische Wurst vom Discounter, die „krass nach Wurst“ schmeckt; will im Stream mal eine „Zehner-Wurst reinziehen“.
