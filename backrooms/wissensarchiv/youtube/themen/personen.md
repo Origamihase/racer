@@ -361,7 +361,7 @@ In den Ortsfolgen 2017–2019 führen meist Zuschauer aus der Gegend herum. Sie 
 - 2018-04-12 · https://youtu.be/SEtlRc4L1Oo?t=669 · Prora, 12.4.2018, Zuschauer Guanin nimmt Adam nach Stralsund mit. Vorher fragte einer im Chat: „Ich frage für einen Adam.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1793 · Standardfrage „Und wie hast du den Stream gefunden?“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1844 · Gifhorn, 10.5.2018: „Gugu“, gebürtiger Gifhorner, fand SkylineTV, weil er seine kleine Stadt mal im Internet sehen wollte
-- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=7 · Willkommensgeschenk für Guide Kai, „macht er immer so“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=7 · Lübeck, Guide Kai begrüßt Adam und den Kameramann mit einem Geschenk. Adam: „Best Friends for Life mache ich immer so, um Nähe zu den Guides zu suggerieren, obwohl wir uns erst seit einer halben Stunde gesehen haben.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=142 · Patrick aus Koblenz; „konsequente Ein-Guide-Regelung“, weil der Bruder krank ist
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=36 · Münster, 20.9.2018, Guide Simon: „Tatsächlich nicht. Ich werde Erzieher.“ – „Ach cool, was erziehst du dann?“
 - insgesamt deutlich über 60 Guide-Erwähnungen
@@ -612,6 +612,9 @@ Ronny Berger ist Streamer-Kollege ab 2023. Ein Running Gag: Er bekam eine Gratis
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=326 · Gamescom 2022, Adam trifft zwei Moderatoren aus dem Chat von „Ronny“ (offenbar Ronny Berger): „wenn ihr mich zum Mod machen könntet bei Ronny, dann wäre es ganz cool, wenn wir gucken, wie er reagiert, wenn ich auf einmal Mod bin.“
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=436 · Ronny Berger unter den Tätowierern
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=736 · Gratis-Drohne gegen Follower, Adams Drohnen-Präsentation („Schenken macht Spaß“)
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=739 · Berlin, IFA: Der Drohnenhersteller hat Ronny für 500 neue Follower eine Drohne geschenkt. Adams erster Plan: „dass alle, die DJI auf Instagram folgen, entfolgen. Aber das ist natürlich nur ein Witz“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2567 · Berlin, der Chat stichelt am selben Tag weiter: „Rollertour mit Ronny und einer“ Drohne. Adam: „Halt doch einfach.“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2589 · Berlin, in einer schalldichten Kabine erzählt jemand, so eine Box stehe bei ihm schon zu Hause: „die wurde mir gesponsert. Grüße von Ronny.“ – „Alter, also die anderen Creator versuchen mich niederzumachen. Ich muss raus.“
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=606 · Streamer Awards: blaue Brille, Anzug wiederverwendet
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=189 · Wichtel-Geschichten: Banane, dann vier Stunden gebastelt
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=483 · Ronny und Thailand-Reise
@@ -726,14 +729,14 @@ MC Adam ist Adams Rap-Alter-Ego (angekündigt im Juni 2015 in der London-Folge, 
 - 2023-01-02 · https://clips.twitch.tv/HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF · MC Adam in Marseille: „Überall. Ego Touris, die den Blick genießen.“
 
 ### Kassandra und Veronika – die Sprachassistentinnen
-2018 baut Adam Text-zu-Sprache-Stimmen ein, die Zuschauerzahlen und Infos ansagen. „Fräulein Kassandra“ ist „meine automatische Assistentin“ („ich habe ja keinen freien Willen“) und spricht auch Off-Texte. „Veronika Voss“ hat Adam selbst programmiert, sie erzählt Unsinn. Eine Zuschauerin heißt ebenfalls Cassandra. Die Befunde vermerken das nur als Hinweis.
+2018 baut Adam Text-zu-Sprache-Stimmen ein, die Zuschauerzahlen und Infos ansagen. „Fräulein Kassandra“ ist „meine automatische Assistentin“ („ich habe ja keinen freien Willen“) und spricht auch Off-Texte. „Veronika“ (im Wiki Weronika) ist laut Sprecher ebenfalls „seine selbstprogrammierte Assistentin“. Der Nachname „Voss“ aus den Untertiteln war ein Hörfehler, gemeint ist „Veronika, wo ist …“. Eine Zuschauerin heißt ebenfalls Cassandra. Die Befunde vermerken das nur als Hinweis.
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=355 · die angebliche KI im Straßentest: „Ein Geschenk für mich?“ – „Nein, für seine Eltern.“
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=235 · sie findet Schuhgröße 44 „eine große Schuhgröße“. – „Ja, mag sein. Ich finde sie normal, aber gut.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10965 · erste „Fräulein Kassandra“-Figur am Wohnmobil (Kontext unklar)
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12164 · Ankündigung: nächste Woche statt Kassandra „der Typ“, „so ein Macho“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=688 · Assistentin „Veronika“ für Zuschauerzahlen: „Hallo Adam, bin ich Veronika?“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=7447 · „Kassandra, du bist meine Assistentin – wie hoch ist die Zuschauerzahl?“
-- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=518 · Veronika Voss: Adams selbst programmierte Sprachassistentin
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=518 · Lübeck, gespendet wurde für einen Ort im Ruhrgebiet: „Veronika, wo ist Wetter?“ – „Das Wetter in Wetter ist genauso kalt wie in Lübeck.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7635 · Koblenz, sie stichelt bei der Zuschauerzahl: „268 Koblenzer feiern deine Aktionen auf YouTube. Willst du nicht den Leuten mal was bieten?“ – „Ja, okay, bin dabei.“
 - 2018-06-14 · https://youtu.be/8aEVevIBkFo?t=245 · „Kassandra übernimmt wieder“ als Off-Erzählerin
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=441 · „na klar, ich habe ja keinen freien Willen, somit bin ich immer willig“
@@ -757,6 +760,19 @@ Ab Ende 2024 hat Adam eine Plüschfigur von sich dabei („Standable“), mit de
 - 2025-04-12 (Upload) · https://youtu.be/AwuLCNC75Bk?t=58 · Gedicht „Mit Mini Adam an der Seite …“
 - 2025-04-18 (Upload) · https://youtu.be/w5qF78JDmc0?t=19 · Fan-Karte „Mini Adam – ohne Angst, ohne Scham, ohne Schulden, aber mit viel Glitzer“
 - insgesamt 11 Erwähnungen
+
+### Elsa, der Hering vom Zisselfest
+Elsa ist das Maskottchen des Zisselfests in Kassel, ein Mischwesen aus Hering und Mensch mit blauen Schuppen und goldener Krone. Die Community lernt sie Anfang August 2019 kennen, als Adam an drei Tagen hintereinander vom Fest streamt. Seitdem gilt sie laut Wiki als „Spirit-Animal“ von SkylineTV LIVE, mit eigenem Emote und eigenem Bilderrahmen.
+- 2019-08-01 · https://skylinetv.live/wiki/index.php?title=01.08.2019_Gifhorn · in der Liste der Ortsspenden stehen „Zissel Bodybuilding mit Elsa aus Kassel“ (15 Euro) und „Adam als Elsa verkleidet in Marburg“ (2 Euro)
+- 2019-08-02 · https://skylinetv.live/wiki/index.php?title=Episodenliste · Kassel, erster Tag auf dem Fest, Guide ist Delta: In dieser Ausgabe trifft die Community zum ersten Mal auf Elsa
+- 2019-08-15 · https://skylinetv.live/wiki/index.php?title=15.08.2019_Dublin · noch ein Wunsch in den Ortsspenden: „Eurofurence - wenn notwendig, auch alleine mit Nussi, dem Pressesprecher und Elsa“
+- 2022-03-17 · https://skylinetv.live/wiki/index.php?title=17.03.2022_In_der_Fu%C3%9Fg%C3%A4ngerzone_Fernsehen_schauen · Bad Homburg, die „Elsa-Inception“: Adam filmt den Fernseher in einem Schaufenster, auf dem sein eigener Stream mit dem Elsa-Rahmen läuft. Laut Wiki sprengt das „die bisher bekannten Grenzen der Physik“
+- 2022-07-31 · https://clips.twitch.tv/SincerePreciousOwlSSSsss-PIWGdZ37c7OhOE6W · Kassel, beim Zisselfest 2022 wird immer wieder ihr Name gerufen, der Clip heißt „Elsa und Blick der frau“
+- 2023-05-01 · https://youtu.be/XRwjv__9TuI?t=4035 · auf der Reise durch Skandinavien erscheint sie sogar an einem Aussichtspunkt: „Ein anonymer Mensch hat einen Elsa auf den Bildschirm zaubern spendiert.“
+- 2025-08-03 · https://skylinetv.live/wiki/index.php?title=03.08.2025_Zisselfest_2025 · Kassel, auch 2025 streamt Adam wieder viereinhalb Stunden vom Zisselfest
+- https://skylinetv.live/wiki/index.php?title=Elsa · der Steckbrief im Wiki: Elsa geht aufrecht, atmet an Land durch Kiemen, trägt eine Krone mit sechs Zacken und ist „stets gut gelaunt“. Ob die Krone auf ein adliges Elternhaus hinweist, ist unbekannt. Guide cccybercat fertigt 2021 Elsa-Mützen für ausgewählte Zuschauer an
+- https://skylinetv.live/wiki/index.php?title=Rahmen · „Elsa auf den Bildschirm zaubern“ kostet 2,90 Euro für 30 Sekunden, wer das Bild mit einem Pappkartonhaufen verdecken will, zahlt zehn Euro für zwei Minuten
+- https://skylinetv.live/wiki/index.php?title=Delta · der Guide vom ersten Tag mag Elsa so sehr, dass er sogar Fanartikel von ihr trägt
 
 ### „Adam Wolke“
 Adam stellt sich 2017 als „Adam Wolke, bekannt aus Massengeschmack TV und irgendeinem Trashformat“ vor, und Bittersweet nennt ihn „Wolke“. 2024 spricht ihn ein Gast wieder als „Adam Wolke“ an. 2025 heißt der Beklagte in der Gerichtsshow-Parodie „Adam Wolke“. Ob „Wolke“ der echte Nachname oder ein Bühnenname ist, sagen die Befunde nicht.
@@ -842,17 +858,62 @@ Im Sommer 2017 lässt Adam sich von zugezogenen Familien und Touristen jeden Tag
 Ab 2022 sind Messen ein Hauptformat, und die meisten Gesprächspartner dort sind Cosplayer: die 80-jährige Ladybug, Squid-Game-Wächter, Riesen-Kostüme. Adam stellt Fragen zu Bauzeit und Kosten und macht Wortwitze. Typisch sind auch Gespräche über fehlende Wertschätzung.
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=667 · Gamescom 2022: „Ihr seid im Partnerlook oder ist das Zufall?“ … „Wir sind auch aus der gleichen Serie, gleicher Film, alles.“ – „Wirklich oder verarschen?“ – „Nein, das ist verarschen.“
 - 2022-09-17 · https://youtu.be/WXz9liC7OtA?t=518 · zu einer Frau mit Flügeln: „Können Sie Ihre Federn zum Dings erheben?“
+- 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=89 · Bern: „Yamato aus One Piece.“ – „Ist das ein Anime?“ … „Sollte ich das wissen, weil das ein großes Anime ist?“
+- 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1040 · Bern: „Ich finde, du siehst ein bisschen so aus wie von einer KI generiert.“
+- 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=77 · Bern: „In welcher Zeit kann man dich so normalerweise antreffen?“ – „I'm sorry, I don't speak German.“
+- 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=91 · Bern, ein Erfolg: „Seht ihr, Chat, ich habe endlich jemanden erkannt. Also sogar zwei auf einen Streich.“
+- 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=200 · Bern: „Harley Quinn. Von Birds of Prey.“ – „Kenn ich fast. Sieht sehr gut aus.“
+- 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=829 · Bern: „Kennst du Borderlands?“ – „Das ist eine Serie, das weiß ich.“ – „Das ist ein Game.“ – „Ja, okay, aber wie viel Prozent Trefferchance, dass es eine Serie hätte sein können?“
+- 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=1666 · Bern, die Maske kommt ab: „Ach krass, du kannst ja auch lächeln und so.“ – „Ja, ich habe immer gelächelt.“ – „Ja, ja, aber es hat niemand gesehen.“
 - 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=837 · ein Besucher spricht Adam im Spaß als SkylineTV-Cosplayer an, und offenbar spielt Adam mit: „Ich musste einiges abrasieren, damit ich so aussehe wie Adam.“ (die Abschrift nennt keine Sprecher)
+- 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=25 · Berlin: „könntest du dir vorstellen, damit dann auch privat so in S-Bahn und U-Bahn in Berlin rumzulaufen?“ – „Bin ich schon ein paar Mal.“ – „Ich schwöre dir, wenn du sagst, ah, Fahrkarten bitte, dann holen die alle raus.“
+- 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=208 · Berlin, ein bodenlanges Kleid braucht Platz: „Ich muss kurz Sperrzone machen. Wegen des Kleids.“
+- 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=304 · Berlin, statt Kopf ein Fernseher: „Das ist ein TV-Head.“ – „Und du, wie viel Fernsehprogramm hast du eigentlich?“ – „Bitte?“
+- 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=325 · Berlin, über sich selbst: „Ist das für dich auch ein Cosplay? So wie ich rumlaufe?“ – „Jedes Outfit kann ein Cosplay sein.“
 - 2023-02-05 · https://youtu.be/TRqT3vSdwxg?t=388 · ehemaliger „Beauty & the Nerd“-Kandidat, Cosplayer; 2024 wieder getroffen (7Gos6aPOktI 8:41)
+- 2023-02-05 · https://youtu.be/TRqT3vSdwxg?t=678 · Erfurt, Abschied von einem Dino: „Verabschiedet man sich, indem man die Stirn gegeneinander hält hier?“ – „Nur für dich.“ – „Kopfnuss.“ – „Aua!“
+- 2023-04-15 · https://youtu.be/qh-Zzls5w5k?t=970 · Leipzig, Vorschlag für den Wettbewerb: „Ich finde so ein Negativ-Award auch ganz geil“ … „von jemandem halt, der es versucht hat“
+- 2023-04-15 · https://youtu.be/qh-Zzls5w5k?t=1162 · Leipzig, ein Zuschauer verplappert sich: „Pika, Pika. Können wir auch mal ein Bild machen?“ – „Nein, nein, ein Pikachu redet nicht.“
+- 2023-04-15 · https://youtu.be/qh-Zzls5w5k?t=1355 · Leipzig: „Und du bist heute als Blackbox unterwegs?“ – „Als Enderman. Hallo.“ … „Ich habe sogar extra für dich einen Grasblock hier.“
+- 2023-07-01 · https://youtu.be/c5ParSIlrFY?t=14 · Düsseldorf: „Wen cosplayst du?“ – „Ich selber.“
+- 2023-07-01 · https://youtu.be/c5ParSIlrFY?t=49 · Düsseldorf, unter lauter Streamern: „Ich finde es aber auch cool, dass wir alle so ein bisschen im gleichen Cosplay unterwegs sind.“
+- 2023-07-01 · https://youtu.be/c5ParSIlrFY?t=96 · Düsseldorf: „Deine Rolle kann Gedanken lesen?“ – „Ja.“ – „Okay, aber ich meinte es wirklich gerade nicht böse.“
+- 2023-07-01 · https://youtu.be/c5ParSIlrFY?t=162 · Düsseldorf: „Marge Simpson, was ist mit deiner Frisur passiert? Ach stimmt, sie sind immer so, wenn sie nass sind.“
+- 2023-07-01 · https://youtu.be/c5ParSIlrFY?t=187 · Düsseldorf, zu jemandem unter einer Maske: „ich weiß nicht genau, ob du mich siehst, aber ich bin Adam. Ich habe blaue Augen.“ – „Ich kann da durchgucken, ja.“
+- 2023-07-01 · https://youtu.be/c5ParSIlrFY?t=405 · Düsseldorf, vor einer Figur aus Zelda: „Ah, okay. Aber das ist vom König der Löwen, oder?“ – „Das gehört dazu, okay.“
+- 2023-07-01 · https://youtu.be/c5ParSIlrFY?t=530 · Düsseldorf: „Du bist ja ein ganz besonderer Sim.“ – „Ich bin ein special Sim.“ – „Oh, ich dachte, das ist wieder ein Add-On, was man für 50 Euro kaufen muss, damit man drei extra Möbel hat.“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=1290 · Paris, eine Streamerin ist als Pilz gekommen: „Du bist ein sehr schöner Pilz“
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=102 · Gamescom 2023: „Bist du jemand, der hingestellt wurde von Tekken 8 oder bist du ein Cosplayer?“ Er ist beides
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=719 · Köln, die Puppe aus Squid Game: „Ich guck dieses Mädchen an und hab direkt das Gefühl, dass gleich die Ampel auf rot umschaltet.“
 - 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=725 · Squid-Game-Cosplayer, 100–150 Stunden pro Kostüm
+- 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=530 · Köln, eine Banane möchte ein Autogramm: „bist du in deinen ersten sieben Lebensjahren grün?“ – „Ja.“ – „Bekommst du ab dem siebzigsten Lebensjahr braune Flecken?“ – „Ja, hier hinten.“
+- 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=551 · Köln, ein Fan ist als Adam gekommen: „Wie bewertest du mein Adam-Wolke-Cosplay?“ – „Also du hast jetzt wirklich inzwischen an alles gedacht, Bauchtasche und Co.“
+- 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=661 · Köln, zwei Figuren mit Hammer: „Wie sehr tut das weh, wenn ihr am Hammern seid?“ – „Ich kann es probieren.“ … „Ey, du hast mich gehamert.“
+- 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=686 · Köln, zu zwei Sims: „Wenn bei euch ein Balken leer wäre, welcher wäre das jetzt?“ – „Energie.“
+- 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=1621 · Köln, er probiert selbst eine Perücke: „ich bin noch Adam“ … „Oha, ich kann meine Haare jetzt wieder auch hinter das Ohr machen.“
+- 2023-10-13/15 · https://youtu.be/x76mW1qgVns?t=152 · Bern, zu einer Figur mit eckigem Kopf: „Ich will aber auch nicht persönlich werden, aber du hast wirklich einen Kastenkopf.“
+- 2023-12-02 · https://youtu.be/Rk8wBt3yK2A?t=124 · Dortmund, dieselbe Filmfigur gleich mehrfach: „Irgendwie laufen ganz schön viele Martys heute rum, oder?“ – „Ja, das bin immer ich, nur immer eine andere Zeit.“
+- 2023-12-02 · https://youtu.be/Rk8wBt3yK2A?t=707 · Dortmund, eine Statue bewegt sich: „Das ist doch ein Mensch, wie der sich bewegt. Ich bin maximal verwirrt.“ … „Du bist anders als ich, aber vielleicht kann man trotzdem irgendwann Freunde werden.“
+- 2023-12-02 · https://youtu.be/Rk8wBt3yK2A?t=792 · Dortmund, als Lob gemeint: „Aber Respekt, auf mich wirkst du wirklich von Kopf bis Fuß wie so eine komische Trulle halt.“ – „Danke.“
+- 2023-12-16 · https://youtu.be/gZIZq9Ia09I?t=862 · Hannover: „Hi, du hast deinen Kopf verloren.“ – „Ja, ich trag den Kopf unter dem Arm.“
+- 2024-02-04 · https://youtu.be/7Gos6aPOktI?t=237 · Erfurt, zu einem Ken: „Wie geht es denn dem Patriarchat? Ist schon eine Umstellung, oder?“
+- 2024-02-04 · https://youtu.be/7Gos6aPOktI?t=490 · Erfurt, Kontaktlinsen mit Muster: „bei dir ist so ein kleines Gitter“ – „ich sehe trotzdem alles, also alles milchig“ – „siehst du die einzelnen Pixel“
+- 2024-02-04 · https://youtu.be/7Gos6aPOktI?t=963 · Erfurt, an einem Stand: „Das ist auch ein Cosplay, oder?“ – „Nee, ist es nicht. Das ist einfach nur ein Kimono.“ … „Ja, wir verkaufen den jetzt als Cosplay.“
+- 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=4 · Leipzig, Buchmesse, über sich selbst: „Wo ist mein Cosplay? Naja, ich bin ja auch unterwegs in den Bücherhallen“ … „um seriös wahrgenommen zu werden“
+- 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=234 · Leipzig, Buchmesse, die Maid nimmt keine Bestellungen auf: „Trotzdem gerne einen Apfelsaft.“
+- 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=256 · Leipzig, Buchmesse: „Das ist der erste Hase, der Affengeräusche macht. Vielleicht muss man sich noch mal informieren, wie diese Rolle eigentlich gedacht ist.“
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=1800 · Leipzig, ein Vorschlag für ihn: „Du solltest einen Clown cosplayen.“ – „Vielen Dank für das Feedback.“
 - 2024-06-28 · https://youtu.be/j9L6xqmoIOM?t=1334 · DoKomi 2024, die Riesenwaffe hat der Industriemechaniker selbst gebaut: „Dreht sich auch, aber leider hat der Motor nachgegeben heute.“
+- 2024-06-28 · https://youtu.be/j9L6xqmoIOM?t=1159 · Düsseldorf, ein Kostüm aus lauter Süßigkeiten, an dem auch das Mikrofon hängen bleibt: „1000 Euro Mikrofon, ich lasse jetzt los.“ … „Leckerstes Cosplay des Tages.“
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=976 · TwitchCon Rotterdam, Kostüm mit Basketballkorb, aber ohne Ball: „Den hab ich im Hotel gelassen. Aber du bist heute schon der Zehnte, der mich drauf anspricht, wo der Ball ist.“
+- 2024-06-30 · https://youtu.be/rtDAI7r3cHI?t=94 · Köln, zwei Minions: „Hallo, ein herzliches Banana.“ … „Heute eher wieder ein bisschen wortkarger unterwegs, oder?“
 - 2024-08-22/25 · https://youtu.be/3tvfJlWPcZs?t=522 · „die 80-jährige Ladybug“
 - 2025-06-07/08 · https://youtu.be/UTriIJ2nwDo?t=722 · Verkleidete loben offenbar Adam selbst als Cosplay („Sehr guter Adam.“), und er spielt mit: jedes Mal so viel Arbeit, mit blauen Kontaktlinsen und der Cap, „die ja sowieso nicht mehr existiert“
 - 2025-06-07/08 · https://youtu.be/UTriIJ2nwDo?t=845 · Warhammer-artiges Riesen-Kostüm, Adam schlägt eine 360°-Kamera vor
 - 2025-10-11/12 · https://youtu.be/0SByy30PVz0?t=113 · Schachkönig aus „The Amazing Digital Circus“: „Wie oft standst du heute schon im Schach?“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=2296 · Cosplayer über fehlende Wertschätzung, „for the love of the game“
+- 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=2053 · Köln, zwei Spider-Man in leicht verschiedenen Anzügen: „ihr wart wahrscheinlich unterschiedlich schnell unterwegs gewesen“
+- 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=3681 · Köln, der echte Redo stellt sich vor: „Ich bin heute als Redo verkleidet.“ – „Ey, das ist ja ein geiles Cosplay.“
 - insgesamt über 30 Erwähnungen
 
 ### Synchronsprecher
