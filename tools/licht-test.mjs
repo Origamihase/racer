@@ -199,10 +199,10 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   ok(CLOUD.end < FAIR_END, `Schatten sind weg (Bewölkung ${CLOUD.end}), bevor das Schönwetterlicht es ist (${FAIR_END})`);
   // der Himmel reicht sie weiter, und wer das Sonnenlicht selbst liest, rechnet den Anteil ein
   ok(/setCloudShadows\(s, this\.cloudT, this\.cloudK \* \(1 - o \/ CLOUD\.end\)\)/.test(sky), 'world/sky.js stellt die Wolkenschatten in jedem Bild');
-  const city = readFileSync(new URL('../src/world/kit/citycore.js', import.meta.url), 'utf8');
-  const reads = city.split('directionalLights[0].color').slice(1);
-  const ohne = reads.filter((s) => !/\bc[wk]SunK\b/.test(s.slice(0, 260))); // (ckSunK: der Anteil am Wasser, aus cwSunAt)
-  ok(reads.length >= 2 && !ohne.length && /ckSunK = cwSunAt\(\);/.test(city), `kit/citycore.js: ${ohne.length} von ${reads.length} Stellen lesen das Sonnenlicht selbst, ohne den Wolkenschatten einzurechnen: ${ohne.map((s) => s.slice(0, 60).trim()).join(' … ')}`);
+  const kit = ['citycore', 'brunnenwasser'].map((f) => readFileSync(new URL(`../src/world/kit/${f}.js`, import.meta.url), 'utf8')).join('\n');
+  const reads = kit.split('directionalLights[0].color').slice(1);
+  const ohne = reads.filter((s) => !/\bcwSunK\b/.test(s.slice(0, 260)));
+  ok(reads.length >= 3 && !ohne.length, `Stadtbaukasten und Wasser: ${ohne.length} von ${reads.length} Stellen lesen das Sonnenlicht selbst, ohne den Wolkenschatten einzurechnen: ${ohne.map((s) => s.slice(0, 60).trim()).join(' … ')}`);
 }
 
 // 7. Weite Schattenkarte (src/world/farshadow.js): Der Kasten liegt vor der Kamera, rastet auf ganze Punkte der Welt
