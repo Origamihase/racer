@@ -2505,8 +2505,8 @@ export const CHAT_MEHR = {
   rainEnd: [
     '„Was ist denn das für ein komischer Regen? Warum hört er zwischendurch einfach auf?“ 🌦️😂',
     'Glückskeks: „Der Regen ist jetzt weg, aber … es bleibt leider regnerisch.“ 🥠🌦️',
-    '„Jetzt, wo es aufgehört hat zu regnen, ist auch richtig geil.“ ☀️',
-    '„… es regnet gar nicht mehr.“ – „Nee, eigentlich gar nicht.“ ☀️😂',
+    '„Jetzt, wo es aufgehört hat zu regnen, ist auch richtig geil.“ 🙌',
+    '„… es regnet gar nicht mehr.“ – „Nee, eigentlich gar nicht.“ 😂',
     'Gratis-Wäsche! „Die Scheibe ist so sauber geworden.“ ✨',
   ],
   rainStart: [

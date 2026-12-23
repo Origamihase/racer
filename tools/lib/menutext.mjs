@@ -71,17 +71,27 @@ export function menuTextMessen() {
     if (e.scrollWidth > e.clientWidth + 1) probleme.push(`${menu}: ${name(e)} rollt ${e.scrollWidth - e.clientWidth} px nach rechts`);
     if (cs.scrollbarColor === 'auto' || cs.scrollbarWidth === 'auto') probleme.push(`${menu}: ${name(e)} rollt mit dem hellen Balken des Browsers`);
   }
+  // Das Band der Buchstaben einer Zeile, ohne den Zeilenabstand darüber und darunter. Bei großen Überschriften kommt es aus
+  // der Schrift selbst, denn ihr Kasten reicht weit über die Buchstaben (Code-Audit 11 R68-A4, 23.12.2026: Bis dahin ließ
+  // die Probe sie aus, und auf Handys lag der Knopf „Vollbild“ auf dem oberen Rand von „Adam“ im Titel)
+  const stift = document.createElement('canvas').getContext('2d');
+  const band = (e, r) => {
+    const cs = getComputedStyle(e);
+    if (parseFloat(cs.fontSize) <= 24) return [r.top + r.height * 0.3, r.bottom - r.height * 0.2];
+    stift.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = stift.measureText(e.textContent);
+    const grundlinie = r.top + (r.height * m.fontBoundingBoxAscent) / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent);
+    return [grundlinie - m.actualBoundingBoxAscent, grundlinie + m.actualBoundingBoxDescent];
+  };
   // schwebende Schilder über Text
   const schilder = [...scr.querySelectorAll('*')].filter((e) => shown(e) && ['absolute', 'fixed'].includes(getComputedStyle(e).position) && grund(getComputedStyle(e)));
   for (const s of schilder) {
     const b = s.getBoundingClientRect();
     for (const { e, r } of zeilen) {
-      // (große Überschriften nicht: Ihr Zeilenkasten reicht weit über die Buchstaben, „Mini Adam“ im Titel liegt hochkant
-      // mit dem Kasten unter dem Vollbild-Knopf, die Buchstaben nicht – das bleibt dem Auge)
-      if (s.contains(e) || e.contains(s) || parseFloat(getComputedStyle(e).fontSize) > 24) continue;
-      // (das Band der Buchstaben, ohne Zeilenabstand darüber und darunter)
+      if (s.contains(e) || e.contains(s)) continue;
+      const [oben, unten] = band(e, r);
       const ix = Math.min(r.right, b.right) - Math.max(r.left, b.left);
-      const iy = Math.min(r.bottom - r.height * 0.2, b.bottom) - Math.max(r.top + r.height * 0.3, b.top);
+      const iy = Math.min(unten, b.bottom) - Math.max(oben, b.top);
       if (ix > 1 && iy > 1) probleme.push(`${menu}: ${name(s)} ${fmt(b)} liegt auf dem Text ${name(e)} ${fmt(r)}`);
     }
   }
@@ -106,6 +116,8 @@ export function menuTextMessen() {
  */
 export const MENUS = ['title', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
 export const FORMATE = [[360, 640], [375, 553], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
+/** Dazu nur für den Titel: Handys mit Android hochkant im Browser, vom kleinsten bis zum größten, und die Ränder in style.css. */
+export const HANDYS = [[320, 454], [360, 512], [360, 760], [360, 780], [412, 700], [412, 915], [480, 760], [480, 860], [500, 700]];
 
 /**
  * Was der Abspann im längsten Fall trägt (Code-Audit 11 R47-E1/E2, 20.12.2026: Mit der Schrift der CI ragte
@@ -174,8 +186,23 @@ export async function albumLang() {
   return { save, lang: laengste((p) => p.name, 1)[0] };
 }
 
+/** Der Titel im Vollbild: Der Knopf in der Ecke heißt dort „Vollbild beenden“ und ist breiter (src/ui/fullscreen.js fullscreenLabel). */
+async function titelImVollbild(page) {
+  const vorher = await page.evaluate(() => {
+    const b = document.querySelector('.screen-title .fs-corner');
+    if (!b) return null;
+    const text = b.textContent;
+    b.textContent = '⛶  Vollbild beenden';
+    return text;
+  });
+  if (vorher === null) return ['title: der Knopf „Vollbild“ fehlt in der Ecke'];
+  const p = await page.evaluate(menuTextMessen);
+  await page.evaluate((text) => (document.querySelector('.screen-title .fs-corner').textContent = text), vorher);
+  return p;
+}
+
 /**
- * Browser-Probe: jedes Menü aus MENUS in jedem Format aus FORMATE, mit Touch (die Steuerung zeigt dann die Spalte der
+ * Browser-Probe: jedes Menü aus MENUS in jedem Format aus FORMATE (der Titel auch in HANDYS), mit Touch (die Steuerung zeigt dann die Spalte der
  * Touch-Knöpfe, der Titel steht wie auf dem Handy); Ergebnis: Liste der Befunde (leer = gut) und was gemessen wurde. Danach in allen Formaten
  * der Abspann eines Streams mit den längsten Texten (abspannLang).
  */
@@ -198,12 +225,14 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
     for (const m of MENUS) {
       if (m !== 'title') await page.evaluate((m) => __MA.menus.action(m, null), m);
       await page.waitForFunction((m) => __MA.menus.current === m, m, { timeout: 30_000 });
-      for (const [w, h] of FORMATE) {
+      for (const [w, h] of m === 'title' ? [...FORMATE, ...HANDYS] : FORMATE) {
         await page.setViewportSize({ width: w, height: h });
         await page.waitForTimeout(300);
         const p = await page.evaluate(menuTextMessen);
         gemessen.push(`${m} ${w} × ${h}`);
         for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+        // (im Vollbild heißt der Knopf in der Ecke länger)
+        if (m === 'title') for (const x of await titelImVollbild(page)) befunde.push(`${w} × ${h} im Vollbild: ${x}`);
       }
       if (m !== 'title') await page.evaluate(() => __MA.menus.back());
       await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });

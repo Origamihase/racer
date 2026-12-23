@@ -878,6 +878,16 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
   .title-card .menu { display: grid; grid-template-columns: 1fr 1fr; }
   .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
 }
+/* schmale Handys hochkant: „Mini Adam“ reicht bis unter den Knopf „Vollbild“ in der Ecke. Das Schild LIVE steht dort auf einer
+   Höhe mit ihm, und die Überschrift beginnt darunter (Code-Audit 11 R68-A4, 23.12.2026: Der Knopf schnitt „Adam“ oben an).
+   Ein iPhone hat den Knopf nicht und behält den engen Satz */
+@media (orientation: portrait) and (max-width: 480px) {
+  .screen-title:has(> .fs-corner) .title-logo { min-height: 46px; margin-bottom: 0; }
+  .screen-title:has(> .fs-corner) .title-card h1 { margin-top: 2px; }
+}
+@media (orientation: portrait) and (max-width: 480px) and (max-height: 760px) {
+  .screen-title:has(> .fs-corner) .title-card h1 { margin-top: -5px; }
+}
 .menu { display: flex; flex-direction: column; gap: 9px; align-items: stretch; max-width: 330px; }
 .menu.row { flex-direction: row; flex-wrap: wrap; max-width: none; margin-top: 18px; }
 /* Titel: Wo die Knöpfe in Spalten stehen, gehen der erste und der letzte über die ganze Breite (unter „Feedback“ steht noch eine Zeile) */
@@ -914,6 +924,11 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
   padding: 4px 12px; border-radius: 6px; background: rgba(14, 15, 19, 0.86); border: 2px solid rgba(255, 255, 255, 0.85);
   color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); pointer-events: none; user-select: none; }
+/* (in 320 px, einem kleinen iPhone mit vergrößerter Anzeige, rollt der Titel: Unten rechts stünde es auf „Feedback“, also
+   steht es dort oben neben „Navi ferngesteuert“. Code-Audit 11 R68-A5, 23.12.2026) */
+@media (orientation: portrait) and (max-width: 359px) {
+  .title-beta { top: 98px; bottom: auto; }
+}
 .pause-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 6px; }
 .pause-head h2 { margin: 0; }
 .pause-head .fs-btn { padding: 7px 13px; font-size: 15px; }
