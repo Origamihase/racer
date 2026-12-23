@@ -78,7 +78,7 @@ const RING_RAD = { reifen: 0.7, haus: 0.3 };
 
 /**
  * Spalten der Palette: f Farbe (fest oder aus der Zeile: Wagenfarbe lack, Bremslicht an?), r Rauheit, m Metall,
- * licht: leuchtet (Rück- und Bremslicht), brems: leuchtet nur beim Bremsen, vorn: leuchtet nachts (Scheinwerfer),
+ * licht: Anteil, mit dem es rot leuchtet, [mit dem Rücklicht, beim Bremsen], vorn: leuchtet nachts (Scheinwerfer),
  * nachts: leuchtet nachts in der eigenen Farbe (Seitenleuchten, ein erhelltes Fenster).
  */
 const TEILE = [
@@ -90,7 +90,7 @@ const TEILE = [
   ['lippe', { f: () => LIPPE_F, ...KLEIN }],
   ['linse', { f: () => LINSE, ...KLEIN, vorn: true }],
   ['einlass', { f: () => EINLASS, ...KLEIN }],
-  ['licht', { f: (z) => lin(z.brems ? 0x5a0a0a : 0x2a0505), r: 0.3, m: 0, licht: true }],
+  ['licht', { f: (z) => lin(z.brems ? 0x5a0a0a : 0x2a0505), r: 0.3, m: 0, licht: [1, 1] }],
   ['schild', { f: () => SCHILD, r: 0.6, m: 0 }],
   ['schildFeld', { f: () => SCHILD_FELD, r: 0.6, m: 0 }],
   // Lack im Schatten über dem Schweller, der helle Himmelsreflex oben in den Scheiben, dunkle Fensterrahmen und
@@ -109,8 +109,10 @@ const TEILE = [
   // leuchtet, Tagfahrlicht, die Mulde der Felge, und hinter den Scheiben: Sitze, Gesicht, Haare und Kleidung
   ['fuge', { f: (z) => z.lack.map((v) => v * 0.3 + 0.002), r: 0.6, m: 0 }],
   ['chrom', { f: () => lin(0xc9ced6), r: 0.2, m: METALL_MAX }],
-  ['lichtGlas', { f: () => lin(0x6e1114), r: 0.14, m: 0.1 }],
-  ['bremse', { f: (z) => lin(z.brems ? 0x8a0a0a : 0x4a0d0f), r: 0.14, m: 0, brems: true }],
+  // (Das Glas glimmt mit: Die Bänder des Rücklichts sind zwei Zentimeter schmal. Ohne das Glas darum gäben sie nur ein
+  // Viertel des Lichts, und auf 100 m sähe man sie nachts kaum)
+  ['lichtGlas', { f: () => lin(0x6e1114), r: 0.14, m: 0.1, licht: [0.45, 0.5] }],
+  ['bremse', { f: (z) => lin(z.brems ? 0x8a0a0a : 0x4a0d0f), r: 0.14, m: 0, licht: [0, 1] }],
   ['tagfahr', { f: () => lin(0xf6fafe), r: 0.3, m: 0, vorn: true }],
   ['felgeTief', { f: () => lin(0x2a2d31), ...KLEIN }],
   ['sitz', { f: () => hinterGlas(SITZ, 0.35), ...GLANZ }],
@@ -149,10 +151,10 @@ function palette() {
   const data = new Uint8Array(SPALTEN * ZEILEN * 4);
   for (let i = 3; i < data.length; i += 4) data[i] = 255;
   TEILE.forEach(([, t], s) => {
-    for (const [zeile, brems] of [[MASKE, false], [MASKE_BREMS, true]]) {
+    for (const [zeile, brems] of [[MASKE, 0], [MASKE_BREMS, 1]]) {
       const a = (zeile * SPALTEN + s) * 4;
       // (Rot: Rück- und Bremslicht, Grün: Scheinwerfer, Blau: nachts in der eigenen Farbe)
-      data[a] = t.licht || (brems && t.brems) ? 255 : 0;
+      data[a] = byte(t.licht?.[brems] ?? 0);
       data[a + 1] = t.vorn ? 255 : 0;
       data[a + 2] = t.nachts ? 255 : 0;
     }
@@ -339,7 +341,7 @@ export function paletteLesen(farbe, teil, brems = false) {
   const a = at(zeile + (brems ? 1 : 0));
   const f = [0, 1, 2].map((i) => linear(p.data[a + i] / 255));
   const leucht = at(brems ? MASKE_BREMS : MASKE);
-  return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: p.data[leucht] / 255, vorn: p.data[leucht + 1] / 255, zeile, zeilen: p.zeilen.size };
+  return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: linear(p.data[leucht] / 255), vorn: p.data[leucht + 1] / 255, zeile, zeilen: p.zeilen.size };
 }
 
 /**

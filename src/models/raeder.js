@@ -22,13 +22,15 @@ export function rad(n, o) {
 const FELGE_FERN = 0.78;
 
 /** Fern: der Reifen als Achteck mit der Felge darauf; Lauffläche, wo man sie sieht (beim Pkw nur unten). */
-function scheibenrad(n, { x, r, z, breit = 0.21, felge = {} }) {
+function scheibenrad(n, { x, r, z, breit = 0.21, felge = {}, bogen = r }) {
   const lkw = felge.art === 'lkw';
   const kreis = (rr, xx, m) => Array.from({ length: m }, (_, i) => {
     const w = (i / m) * PI * 2;
     return [xx, r - rr * cos(w), z + rr * sin(w)];
   });
   const [A, B] = [kreis(r, x, 8), kreis(r, x - breit, 8)];
+  // (oben reicht die Scheibe bis an den Radlauf: Der dunkle Spalt über dem Reifen gehört zum Bild)
+  for (const i of [3, 4, 5]) A[i] = kreis(bogen, x, 8)[i];
   const scheibe = (R, teil, lage, richtung = [1, 0, 0]) => {
     for (let i = 1; i < R.length - 1; i++) n.tri(R[0], R[i], R[i + 1], teil, richtung, lage);
   };

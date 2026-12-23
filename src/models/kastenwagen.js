@@ -157,6 +157,8 @@ function wohnmobil(n, K, stufe) {
     };
     zier(0.1, 0.1, 'zierA');
     zier(0, 0.05, 'zierB');
+    // dritte Bremsleuchte
+    n.beide(() => K.auf.rueck.auflegen(n, feld(-0.2, 0.2, 2.84, 2.875, nah ? 0.012 : 0, 2), 'bremse', { ueber: 0.008, lage: 2 }));
     if (!nah) return;
     const f = 0.012;
     const fuge = (P) => W.alle(n, band(P, f), 'fuge', { ueber: 0.004, lage: 2 });
@@ -175,8 +177,7 @@ function wohnmobil(n, K, stufe) {
       W.auflegen(n, feld(3.9, 4.3, y, y + 0.13, 0.015, 2), 'felge', { ueber: 0.006, lage: 2, links: true });
       for (let k = 0; k < 3; k++) W.auflegen(n, feld(3.93, 4.27, y + 0.025 + k * 0.034, y + 0.04 + k * 0.034, 0), 'felgeTief', { ueber: 0.008, lage: 3, links: true });
     }
-    // dritte Bremsleuchte und Begrenzungsleuchten oben
-    n.beide(() => K.auf.rueck.auflegen(n, feld(-0.2, 0.2, 2.84, 2.875, 0.012, 2), 'bremse', { ueber: 0.008, lage: 2 }));
+    // Begrenzungsleuchten oben
     K.auf.rueck.auflegen(n, oval(0.98, 2.86, 0.03, 0.03, 8), 'licht', { ueber: 0.01, lage: 2 });
     W.auflegen(n, feld(4.3, 4.4, 0.95, 0.985, 0.01, 2), 'seitenlicht', { ueber: 0.012, lage: 2 });
   });

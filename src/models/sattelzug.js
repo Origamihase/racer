@@ -187,9 +187,10 @@ function anbauten(n, stufe) {
   const spoiler = nah ? [[0.72, 3.46], [0.98, 3.66], [1.45, 3.85], [2.0, 3.96], [2.36, 3.98], [2.36, 3.22], [0.78, 3.22]] : [[0.72, 3.46], [1.2, 3.77], [2.36, 3.98], [2.36, 3.22], [0.78, 3.22]];
   profilkasten(n, spoiler.map(([u, y]) => [z(u), y]), { bis: 1.1, r: 0.16, rund: [2, 1, 1][stufe], ohne: [spoiler.length - 2], weich: 60 }, 'lack');
   // Verkleidung bis kurz vor den Auflieger: Sie führt die Flanke des Fahrerhauses bis zum Windabweiser hinauf weiter
-  // (sie beginnt in ihm, einen Zentimeter hinter dem Blech: ein schmaler Spalt an der runden Ecke)
+  // (sie beginnt in ihm, einen Zentimeter hinter dem Blech: ein schmaler Spalt an der runden Ecke. Fern beginnt sie
+  // genau an der Ecke: Dort trennt die Tiefe des Bilds die beiden nicht mehr, wo sie sich überlappen)
   const V = [[1.12, 0], [2.02, 0], [3.16, 0.05], [3.42, 0.14], [3.86, 0.155]];
-  const flanke = (dx, s) => V.map(([y, d], i) => [2.2, i ? 2.76 : 2.68].map((u) => [HAUS.half - 0.012 - d - dx, y, z(u), s, 0, 0]));
+  const flanke = (dx, s) => V.map(([y, d], i) => [stufe === 2 ? 2.283 : 2.25, i ? 2.76 : 2.68].map((u) => [HAUS.half - 0.012 - d - dx, y, z(u), s, 0, 0]));
   const [aussen, innen] = [flanke(0, 1), flanke(0.03, -1)];
   // (fern aufgesetzt: Die Stirnwand der Plane steht nur 13 cm dahinter)
   n.gitter(aussen, 'lack', stufe === 2 ? 1 : 0, [1, 0, 0]);

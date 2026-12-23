@@ -155,17 +155,24 @@ const leuchtenOrt = (K, R) => (R.auf ? [K.auf[R.auf], R.ecken, null] : [K.auf.ha
 /** Rückleuchte: rotes Glas, darin Rücklicht (band), Bremslicht und Rückfahrlicht. */
 export function leuchteHinten(n, K, R) {
   const [haut, e, glatt] = leuchtenOrt(K, R);
+  const baender = R.band ?? [[[[0.05, 0.84], [0.45, 0.84], [0.88, 0.82], [0.94, 0.55], [0.92, 0.2]], 0.022]];
+  const bremse = R.bremse ?? [[0.1, 0.8, 0.2, 0.62]];
   if (K.stufe === 2) {
-    // (so hell wie die Nahform: oben das Rücklicht, darunter, was nur beim Bremsen leuchtet)
+    // so hell wie die Nahform: oben ein Feld so groß wie die Bänder des Rücklichts, darunter eins wie die Bremslichter
     haut.auflegen(n, e, 'lichtGlas', { ueber: 0.005 });
-    haut.auflegen(n, teilfeld(e, 0.05, 0.92, 0.5, 0.88), 'licht', { ueber: 0.008, lage: 2 });
-    haut.auflegen(n, teilfeld(e, 0.08, 0.84, 0.14, 0.46), 'bremse', { ueber: 0.008, lage: 2 });
+    const weit = (P) => P.reduce((a, q, i) => (i ? a + hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0), 0);
+    const rueck = baender.reduce((a, [punkte, breit]) => a + weit(punkte.map((q) => imFeld(e, q))) * breit, 0) / (weit([e[0], e[1]]) * weit([e[0], e[3]]));
+    const stopp = bremse.reduce((a, [s0, s1, t0, t1]) => a + (s1 - s0) * (t1 - t0), 0);
+    for (const [teil, anteil, t] of [['licht', rueck, 0.71], ['bremse', stopp, 0.28]]) {
+      const h = min(0.42, anteil / 0.87) / 2;
+      haut.auflegen(n, teilfeld(e, 0.05, 0.92, t - h, t + h), teil, { ueber: 0.008, lage: 2 });
+    }
     return;
   }
   haut.auflegen(n, ecken(K, e, R.rund ?? 0.03), 'lichtGlas', { ueber: 0.005, glatt });
   const o = { ueber: 0.0075, lage: 3, glatt };
-  for (const [punkte, breit] of R.band ?? [[[[0.05, 0.84], [0.45, 0.84], [0.88, 0.82], [0.94, 0.55], [0.92, 0.2]], 0.022]]) haut.alle(n, band(punkte.map((q) => imFeld(e, q)), breit), 'licht', o);
-  for (const q of R.bremse ?? [[0.1, 0.8, 0.2, 0.62]]) haut.auflegen(n, ecken(K, teilfeld(e, ...q), 0.016, true), 'bremse', o);
+  for (const [punkte, breit] of baender) haut.alle(n, band(punkte.map((q) => imFeld(e, q)), breit), 'licht', o);
+  for (const q of bremse) haut.auflegen(n, ecken(K, teilfeld(e, ...q), 0.016, true), 'bremse', o);
   for (const q of R.rueckfahr ?? []) haut.auflegen(n, ecken(K, teilfeld(e, ...q), 0.01, true), 'klarglas', o);
 }
 
