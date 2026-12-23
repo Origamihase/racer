@@ -15,12 +15,13 @@ import { ROAD } from '../../textures.js';
 import { hashString, ohneWurf } from '../../util.js';
 import { BRIDGE } from '../../map/crossings.js';
 import { Bau, composeRaten, mix, textPanel, fitFont, vorrechnen } from '../kit/citycore.js';
-import { riverWater } from '../kit/river.js';
+import { riverWater, mitUfer, uferlos } from '../kit/river.js';
 import { ONCOMING } from '../road.js';
 import { meadowTexture, GROUND_Y, HOLES } from './ground.js';
 import { VIS, VERGE } from './roadkit.js';
-import { bridgesOf, DECK, terrainAt, profileOf, waterEnd, STATIONS, stationOf } from './bridgeplan.js';
+import { bridgesOf, DECK, terrainAt, profileOf, waterEnd, STATIONS, stationOf, uferVon } from './bridgeplan.js';
 import { NAH, Raten } from './raten.js';
+import { uferMaterial, mitUferrand, uferPlan, Bewuchs } from './ufer.js';
 
 export { bridgesOf, bridgeCuts, inWater, DECK } from './bridgeplan.js';
 
@@ -44,6 +45,8 @@ const mudAt = (b, D) => {
 };
 // so weit innerhalb des Rands der Aue endet das Loch im Boden (dort liegt die Aue weniger als 1 cm tiefer)
 const HOLE_IN = 1.5;
+// so weit neben der Straße stehen Schilf und Steine am Ufer (weiter weg wäre nichts mehr davon zu sehen, ufer.js FERN)
+const UFER_BIS = 230;
 // so viel Abstand hält das Wasser von einer fremden Straße (ihr halber Querschnitt und Luft)
 const CLEAR = 46;
 // Teilung der langen Teile längs der Straße (m): die Krümmung (curve.js) biegt nur Ecken, ein Streifen von Ende zu Ende
@@ -131,7 +134,7 @@ function damGeo(b, X) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
-  return g;
+  return mitUferrand(g);
 }
 
 /** Viereck mit Vorderseite nach n (der Umlauf wird danach gerichtet). */
@@ -378,9 +381,11 @@ function* sideGeos(b, sx, capX) {
   const bn = [];
   const bc = [];
   const buv = [];
+  const br = []; // Meter bis zum Wasser (Kies, ufer.js)
   const bi = [];
   const pp = [];
   const pc = [];
+  const pr = [];
   const puv = [];
   const pi = [];
   const ranges = { water: [0], bank: [0], plug: [0] };
@@ -407,6 +412,7 @@ function* sideGeos(b, sx, capX) {
         bn.push(0, 1, 0);
         bc.push(...mudAt(b, D));
         buv.push(p[0] / 7, -p[2] / 7);
+        br.push(m - b.half);
       }
     }
     if (i > 0) {
@@ -461,6 +467,7 @@ function* sideGeos(b, sx, capX) {
           pp.push(...p);
           pc.push(...(m > hb + 1e-6 || m >= ho - 1e-9 ? [1, 1, 1] : mudAt(b, m >= hs ? b.half + ((hb - b.half) * (m - hs)) / w : 0)));
           puv.push(p[0] / 7, -p[2] / 7);
+          pr.push(m - hs);
         }
       }
     }
@@ -484,6 +491,7 @@ function* sideGeos(b, sx, capX) {
         pp.push(...p);
         pc.push(1, 1, 1);
         puv.push(p[0] / 7, -p[2] / 7);
+        pr.push(b.bank);
       }
     }
     for (let q = 0; q + 1 < Dq.length; q++) {
@@ -502,15 +510,15 @@ function* sideGeos(b, sx, capX) {
     return g;
   };
   orient(wp, wi, 1);
-  const water = geo(wp, wi, [['uv', wuv, 2]]);
+  const water = mitUfer(geo(wp, wi, [['uv', wuv, 2]]), uferVon(b));
   water.computeVertexNormals();
   // Böschungen: jedes Dreieck nach oben richten
   orient(bp, bi, 1);
-  const bank = geo(bp, bi, [['normal', bn, 3], ['color', bc, 3], ['uv', buv, 2]]);
+  const bank = mitUferrand(geo(bp, bi, [['normal', bn, 3], ['color', bc, 3], ['uv', buv, 2]]), br);
   bank.computeVertexNormals();
   yield;
   orient(pp, pi, 1);
-  const plug = geo(pp, pi, [['color', pc, 3], ['uv', puv, 2]]);
+  const plug = mitUferrand(geo(pp, pi, [['color', pc, 3], ['uv', puv, 2]]), pr);
   yield;
   plug.computeVertexNormals();
   return { water, bank, plug, ranges };
@@ -539,8 +547,8 @@ export class Bridges {
     this.raten = raten;
     this.items = new Map(); // Schlüssel → { key, b, sec, frame, group, sides, reach: [links, rechts], bau }
     this.want = new Set();
-    this.bankMat = W.lambert({ map: meadowTexture(undefined, 57), vertexColors: true });
-    this.plugMat = W.lambert({ map: this.bankMat.map, vertexColors: true });
+    this.bankMat = uferMaterial(W.lambert({ map: meadowTexture(undefined, 57), vertexColors: true }));
+    this.plugMat = uferMaterial(W.lambert({ map: this.bankMat.map, vertexColors: true }));
     this.holes = [];
     const tiny = () => {
       const g = new THREE.BufferGeometry();
@@ -549,7 +557,7 @@ export class Bridges {
       g.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 2));
       g.setDrawRange(0, 0);
-      return g;
+      return mitUferrand(mitUfer(g, uferlos));
     };
     this.warm = new THREE.Group();
     this.warm.name = 'Brücken (Shader)';
@@ -617,7 +625,7 @@ export class Bridges {
   }
 
   *bauen(it) {
-    const { b, X, capX, group } = it;
+    const { key, b, X, capX, group } = it;
     const core = this.kit.core;
     const fest = yield* structure(b, X);
     yield;
@@ -649,6 +657,18 @@ export class Bridges {
       it.sides.push({ sx, water, bank, plug, ranges: G.ranges, n: -1 });
       yield;
     }
+    // Schilf und Steine an beiden Ufern, neben der Brücke
+    it.bewuchs = new Bewuchs();
+    for (const sg of [-1, 1]) {
+      uferPlan(key + sg, -UFER_BIS, UFER_BIS, (stein, u, e, k, hoch, rot, farbe) => {
+        const D = sg * (b.half + e);
+        const x = u * b.cos - D * b.sin;
+        if (x > X.xL - 3 && x < X.xR + 3) return;
+        it.bewuchs.setze(stein, u, x, terrainAt(b, D) - (stein ? 0.2 * hoch : 0.08), -(u * b.sin + D * b.cos), k, hoch, rot, farbe);
+      });
+    }
+    it.bewuchs.baue(group);
+    yield;
     // Gewässerschilder an ihren Pfosten
     if (b.name) {
       const L = b.sc - b.c0;
@@ -695,6 +715,9 @@ export class Bridges {
       sd.plug.geometry.setDrawRange(r[n - 1] ?? 0, n > 0 ? r[n] - r[n - 1] : 0);
     }
     it.reach = [STATIONS[nL], STATIONS[nR], it.capX];
+    // (vor dem runden Ende hört der Bewuchs auf)
+    const bis = (n) => (n < STATIONS.length - 1 ? waterEnd(it.b, STATIONS[n], it.capX).Xs : BRIDGE.reach);
+    it.bewuchs.lege(-bis(nL), bis(nR));
   }
 
   /**

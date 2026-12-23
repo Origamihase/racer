@@ -17,7 +17,7 @@ export const NAH = 48;
 export const FERN = 82;
 
 /** Halme und Blüten sammeln: Lage, Farbe (Faktor auf den Boden bzw. feste Farbe) und wie sie gemeint ist (aFest). */
-class Halme {
+export class Halme {
   constructor() {
     this.p = [];
     this.c = [];
@@ -69,8 +69,8 @@ const MITTE = [0.98, 1.02, 0.84];
 const OBEN = [1.4, 1.34, 0.96];
 // Wie ein Dreieck seine Farbe bekommt (aFest)
 const BODEN = 0; // Farbe des Bodens, dazu der Ton der Instanz
-const EIGEN = 1; // Farbe der Instanz (Blütenblätter)
-const FEST = 2; // nur die eigene (Mitte der Blüte)
+export const EIGEN = 1; // Farbe der Instanz (Blütenblätter)
+export const FEST = 2; // nur die eigene (Mitte der Blüte)
 const HALM = 3; // Farbe des Bodens ohne den Ton der Instanz (Halme zwischen Blumen)
 
 /**
@@ -157,18 +157,22 @@ export function blumenGeo() {
   return windGeo(formen(nah.geo(), weit.geo(), null));
 }
 
-/** Material für beide: matt wie die Wiese, von beiden Seiten sichtbar, im Wind. */
-export function grasMaterial() {
+/**
+ * Material für beide: matt wie die Wiese, von beiden Seiten sichtbar, im Wind. weg: von wo bis wo (Meter vom Auge) es auf
+ * nichts schrumpft (Schilf am Ufer ist weiter zu sehen, xxl/ufer.js; dasselbe Programm).
+ */
+export function grasMaterial(weg = [NAH, FERN]) {
   const m = addWind(W.lambert({ vertexColors: true, side: THREE.DoubleSide }), 'curved-world-wind|gras');
   grasBoden(m);
   const vor = m.onBeforeCompile;
   m.onBeforeCompile = (sh, renderer) => {
     vor(sh, renderer);
-    sh.vertexShader = 'attribute float aFest;\nvarying float vFest;\n' + sh.vertexShader
+    sh.uniforms.uGrasWeg = { value: new THREE.Vector2(...weg) };
+    sh.vertexShader = 'uniform vec2 uGrasWeg;\nattribute float aFest;\nvarying float vFest;\n' + sh.vertexShader
       // zur Ferne hin kleiner, bis nichts mehr steht
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
   float grasWeg = distance( ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xz, cameraPosition.xz );
-  transformed *= 1.0 - smoothstep( ${NAH.toFixed(1)}, ${FERN.toFixed(1)}, grasWeg );`)
+  transformed *= 1.0 - smoothstep( uGrasWeg.x, uGrasWeg.y, grasWeg );`)
       // Halme: Faktor auf die Farbe des Bodens (vGras, ground.js), Blüten: Farbe der Instanz, ihre Mitte: eigene
       .replace('#include <color_vertex>', /* glsl */ `vColor = vec4( aFest < 1.5 ? color * instanceColor.rgb : color, 1.0 );
 vFest = aFest;`);

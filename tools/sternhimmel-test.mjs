@@ -55,9 +55,12 @@ for (const [name, az, hoch, groesse] of BEKANNT) {
   ok(da && winkel(da.dir, soll) < 0.13, `${name} steht ${da ? f2(winkel(da.dir, soll)) + '° neben' : 'nicht an'} seinem Platz (Azimut ${az}°, Höhe ${hoch}°)`);
   ok(da && Math.abs(da.hell - 10 ** (-0.1 * (groesse + 1.5))) < 0.03, `${name}: Helligkeit ${da && f2(da.hell)} statt ${f2(10 ** (-0.1 * (groesse + 1.5)))}`);
 }
-const farbeVon = (name) => { const b = BEKANNT.find((x) => x[0] === name); return STERNE.reduce((a, s) => (winkel(s.dir, richtung(b[1], b[2])) < winkel(a.dir, richtung(b[1], b[2])) ? s : a)).farbe; };
+const farbeBei = (az, hoch) => STERNE.reduce((a, s) => (winkel(s.dir, richtung(az, hoch)) < winkel(a.dir, richtung(az, hoch)) ? s : a)).farbe;
+const farbeVon = (name) => { const b = BEKANNT.find((x) => x[0] === name); return farbeBei(b[1], b[2]); };
 ok(farbeVon('Beteigeuze') < 0.3 && farbeVon('Aldebaran') < 0.35 && farbeVon('Bellatrix') > 0.6 && farbeVon('Mintaka') > 0.6,
   `Farben: Beteigeuze ${f2(farbeVon('Beteigeuze'))}, Aldebaran ${f2(farbeVon('Aldebaran'))} (rot, unten), Bellatrix ${f2(farbeVon('Bellatrix'))}, Mintaka ${f2(farbeVon('Mintaka'))} (blau, oben)`);
+// (Epsilon Aquarii hat den Farbindex genau 0, wie Wega. Bis zum 23.12.2026 galt die 0 als „unbekannt“ und wurde gelblicher)
+ok(farbeBei(234.1, 15.05) > 0.62, `Farben: Epsilon Aquarii ${f2(farbeBei(234.1, 15.05))} (weiß bis bläulich, B−V = 0)`);
 ok(STERNE.length > 2000 && STERNE.every((s) => s.dir[1] >= 0), `${STERNE.filter((s) => s.dir[1] < 0).length} von ${STERNE.length} Sternen stehen unter dem Horizont`);
 const KARTE = sternKarte();
 {

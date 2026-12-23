@@ -68,6 +68,22 @@ export function nachbar(btns, idx, dir) {
   return btns[(((idx + dir) % n) + n) % n];
 }
 
+// In den Einstellungen wechselt ↑ ↓ die Zeile und trifft die aktuelle Wahl, ← → wählt innerhalb der Zeile.
+// Erst Enter oder die A-Taste am Gamepad übernimmt die Wahl. Am Rand einer Zeile bleibt die Auswahl stehen.
+function einstellNachbar(btns, idx, dir, quer) {
+  const b = btns[idx];
+  if (quer && b) {
+    if (!b.dataset?.value) return b;
+    const neben = btns[idx + dir];
+    return neben?.dataset?.key === b.dataset.key ? neben : b;
+  }
+  const zeilen = btns.filter((x) => {
+    if (!x.dataset?.value) return true;
+    return x.dataset.key === b?.dataset?.key ? x === b : x.classList.contains('on');
+  });
+  return nachbar(zeilen, zeilen.indexOf(b), dir);
+}
+
 /**
  * Die Knöpfe (Regler, Links) eines Menüs, die Pfeiltasten und Gamepad wählen können: nur, was zu sehen ist. Ein
  * ausgeblendeter Knopf nimmt keinen Fokus – stand er in der Reihe, blieb die Wahl vor ihm stehen. (Code-Audit 11 R49-D1,
@@ -400,25 +416,16 @@ export class Menus {
         }
         break;
       }
-      case 'toggle': {
-        this.h.setting(b.dataset.key, !(b.dataset.on === '1'));
-        this.render_settings(this.screens.settings, this.h.dataFor('settings'));
-        this.watchScroll(this.screens.settings);
-        this.screens.settings.querySelector(`[data-key="${b.dataset.key}"]`)?.focus({ preventScroll: true });
+      case 'toggle':
+      case 'choice': {
+        if (b.classList.contains('on')) break;
+        const { key, value } = b.dataset;
+        this.h.setting(key, a === 'toggle' ? value === 'true' : value);
+        // Auch beim Tippen (Safari fokussiert Knöpfe nicht von selbst) die Wahl und den Scrollstand behalten.
+        b.focus({ preventScroll: true });
+        this.refresh('settings');
         break;
       }
-      case 'choice':
-        this.h.setting(b.dataset.key, b.dataset.value);
-        this.render_settings(this.screens.settings, this.h.dataFor('settings'));
-        this.watchScroll(this.screens.settings);
-        this.screens.settings.querySelector(`[data-key="${b.dataset.key}"][data-value="${b.dataset.value}"]`)?.focus({ preventScroll: true });
-        break;
-      case 'quality':
-        this.h.setting('quality', b.dataset.value);
-        this.render_settings(this.screens.settings, this.h.dataFor('settings'));
-        this.watchScroll(this.screens.settings);
-        this.screens.settings.querySelector(`[data-value="${b.dataset.value}"]`)?.focus({ preventScroll: true });
-        break;
       case 'quit':
       case 'restart':
         // „Stream beenden“ und „Neustart“ in der Pause fragen nach, wie „Spielstand zurücksetzen“ (frage). „Nochmal
@@ -612,6 +619,7 @@ export class Menus {
     // (Links stehen mit in der Reihe: Mit den Pfeiltasten angesteuert, öffnet Enter sie wie einen Knopf)
     const btns = waehlbar(s, '.btn:not([disabled]), input[type=range], a.link');
     const idx = btns.indexOf(document.activeElement);
+    const weiter = this.current === 'settings' ? einstellNachbar : nachbar;
     if (e.code === 'ArrowDown' || e.code === 'ArrowRight' || e.code === 'KeyS' || e.code === 'KeyD') {
       if (e.target.type === 'range' && (e.code === 'ArrowRight' || e.code === 'KeyD')) {
         // → verstellt der Browser; D wie → (der Browser kennt D am Regler nicht – Audit 11 R9-I3: D und A taten dort nichts)
@@ -622,7 +630,7 @@ export class Menus {
         return;
       }
       e.preventDefault();
-      nachbar(btns, idx, 1)?.focus();
+      weiter(btns, idx, 1, e.code === 'ArrowRight' || e.code === 'KeyD')?.focus();
     } else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft' || e.code === 'KeyW' || e.code === 'KeyA') {
       if (e.target.type === 'range' && (e.code === 'ArrowLeft' || e.code === 'KeyA')) {
         if (e.code === 'KeyA') {
@@ -632,7 +640,7 @@ export class Menus {
         return;
       }
       e.preventDefault();
-      nachbar(btns, idx, -1)?.focus();
+      weiter(btns, idx, -1, e.code === 'ArrowLeft' || e.code === 'KeyA')?.focus();
     } else if (e.code === 'Escape' || e.code === 'Backspace' || (e.code === 'KeyP' && this.current === 'pause')) {
       e.preventDefault();
       if (this.speicherOffen) this.speicherInfo(false);
@@ -673,7 +681,9 @@ export class Menus {
     const s = this.screens[this.current];
     const btns = waehlbar(s, '.btn:not([disabled]), input[type=range]');
     const idx = btns.indexOf(document.activeElement);
-    if (dir) nachbar(btns, idx, dir)?.focus();
+    if (this.current === 'settings' && (dir || (side && btns[idx]?.dataset?.value))) {
+      einstellNachbar(btns, idx, dir || side, !dir)?.focus();
+    } else if (dir) nachbar(btns, idx, dir)?.focus();
     const r = document.activeElement;
     if (side && r && r.type === 'range' && btns.includes(r)) stepRange(r, side);
     // (ohne Wahl wie Enter der Hauptknopf, sonst der erste Knopf, nie ein Regler – in der Pause ist der erste Knopf der
@@ -1262,55 +1272,64 @@ export class Menus {
     const card = el('div', 'card settings-card', s);
     el('h2', '', card, '⚙️ Einstellungen');
     const list = el('div', 'settings-list', card);
-    const toggle = (key, label, on) => {
+    const werte = { ...d, ...driveSettings(d), facecam: d.facecam !== false };
+    const row = (label, text) => {
       const r = el('div', 'set-row', list);
-      el('span', '', r, label);
-      const b = button(r, on ? 'An' : 'Aus', 'toggle', on ? 'on' : 'off');
-      b.dataset.key = key;
-      b.dataset.on = on ? '1' : '0';
-      nenne(b, label);
+      el('span', 'set-label', r, label);
+      if (text) el('div', 'set-note', r, text);
+      return r;
     };
-    toggle('sound', 'Geräusche', d.sound);
-    toggle('speech', 'Sprachausgabe (OMI, Sprachstudio, Durchsagen)', d.speech);
-    toggle('chat', 'Live-Chat anzeigen', d.chat);
-    toggle('facecam', 'Facecam (Mini Adam im Bild)', d.facecam !== false);
-    // Lautstärke: der Gesamtregler über allem, darunter Radio, Sprache und Effekte je für sich (mal Gesamtregler)
-    const slider = (key, label, value) => {
-      const r = el('div', 'set-row', list);
-      el('span', '', r, label);
-      const range = el('input', 'range', r);
+    // Ein Knopf je Wert, immer von links nach rechts. Auch „Aus“ ist eine sichtbare Wahl.
+    const choice = (key, label, options, text) => {
+      const seg = el('div', 'set-choice', row(label, text));
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', label);
+      for (const [v, name] of options) {
+        const aktiv = werte[key] === v;
+        const b = button(seg, name, typeof v === 'boolean' ? 'toggle' : 'choice', aktiv ? 'on' : 'off');
+        b.dataset.key = key;
+        b.dataset.value = String(v);
+        b.setAttribute('aria-pressed', String(aktiv));
+        nenne(b, label);
+      }
+    };
+    const toggle = (key, label, text) => choice(key, label, [[false, 'Aus'], [true, 'Ein']], text);
+    const slider = (key, label, text) => {
+      const feld = el('div', 'set-meter', row(label, text));
+      const range = el('input', 'range', feld);
       range.type = 'range';
       range.min = '0';
       range.max = '1';
       range.step = '0.05';
-      range.value = String(value);
-      // (der Schlüssel, wie am Regler der Lenkempfindlichkeit: refresh – nach M, C oder R – wählt ihn danach wieder;
-      // ohne ihn war der Fokus nach dem Neuzeichnen fort, Audit 11 R9-I4)
+      range.value = String(werte[key]);
       range.dataset.key = key;
       nenne(range, label);
-      range.addEventListener('input', () => this.h.setting(key, parseFloat(range.value)));
+      const zahl = el('span', 'set-value', feld);
+      zahl.setAttribute('aria-hidden', 'true');
+      const zeige = () => {
+        zahl.textContent = Math.round(Number(range.value) * 100) + ' %';
+        range.setAttribute('aria-valuetext', zahl.textContent);
+      };
+      zeige();
+      range.addEventListener('input', () => {
+        zeige();
+        this.h.setting(key, parseFloat(range.value));
+      });
     };
-    slider('volume', 'Lautstärke (gesamt)', d.volume);
-    // das Autoradio (Taste R) für sich: leiser oder lauter als der Rest
-    slider('radioVolume', '📻 Radio', d.radioVolume ?? 0.5);
-    // alle Stimmen: OMI, Sprachstudio, Durchsagen, Ansagen (auch die des Radios)
-    slider('speechVolume', '🗣️ Sprache', d.speechVolume ?? 1);
-    // alle Geräusche: Motor, Fahrtwind, Regen, Hupe, Blinker, Pling, Gong, Crash …
-    slider('effectsVolume', '🔊 Effekte', d.effectsVolume ?? 1);
-    const qr = el('div', 'set-row', list);
-    el('span', '', qr, 'Grafik');
-    const qs = el('div', 'seg', qr);
-    for (const [v, label] of [['auto', 'Automatisch'], ['hoch', 'Hoch'], ['mittel', 'Mittel'], ['niedrig', 'Niedrig']]) {
-      const b = button(qs, label, 'quality', d.quality === v ? 'on' : 'off');
-      b.dataset.value = v;
-      b.setAttribute('aria-pressed', String(d.quality === v));
-      nenne(b, 'Grafik');
-    }
-    if (!d.speechSupported) el('p', 'note', card, 'Hinweis: Dieser Browser hat keine deutsche Sprachausgabe – OMI und das Sprachstudio sprechen dann nur per Untertitel.');
-    // Lenkung, Fahrhilfen, Tempomat, Touch und Vibration (src/ui/drive-settings.js)
-    renderDriveSettings(list, driveSettings(d), (k, v) => this.h.setting(k, v), button);
-    const rr = el('div', 'set-row', list);
-    el('span', '', rr, 'Spielstand');
+    el('h3', 'set-head', list, 'Ton & Radio');
+    toggle('sound', 'Geräusche');
+    toggle('speech', 'Sprachausgabe', d.speechSupported ? 'OMI, Sprachstudio und Durchsagen' : 'Dieser Browser hat keine deutsche Stimme. Du siehst nur die Untertitel.');
+    slider('volume', '🎚️ Lautstärke gesamt');
+    slider('radioVolume', '📻 Radio');
+    slider('speechVolume', '🗣️ Sprache');
+    slider('effectsVolume', '🔊 Effekte');
+    el('h3', 'set-head', list, 'Bild & Stream');
+    toggle('chat', 'Live-Chat');
+    toggle('facecam', 'Facecam', 'Mini Adam im Bild');
+    choice('quality', 'Grafik', [['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch'], ['auto', 'Auto']], 'Auto passt die Grafik an dein Gerät an.');
+    el('h3', 'set-head', list, 'Fahren');
+    renderDriveSettings({ slider, choice, toggle });
+    const rr = row('Spielstand');
     button(rr, 'Spielstand zurücksetzen', 'reset', 'off');
     const menu = el('div', 'menu row', card);
     button(menu, '← Zurück', 'back', 'primary');
