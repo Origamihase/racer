@@ -931,7 +931,7 @@ try {
       // 683 × 625 weder die nächste Ausfahrt noch die Wertung, in 761 × 561 lag die Starthilfe auf der Liste.
       const jobs = [...AKTIV_JOBS, ...JOB_TEMPLATES].filter((j) => ['lava', 'schwer', 'unterwegs', 'left20', 'blitzfrei'].includes(j.id))
         .map(({ text, id }) => ({ text, progress: id === 'left20' ? 0.65 : 0 }));
-      for (const [w, h] of [[562, 561], [640, 580], [683, 625], [701, 661], [761, 561], [761, 700], [1068, 571], ...[700, 701, 722, 740, 760, 800, 850, 900, 1000, 1100, 1239].map((b) => [b, 600])]) {
+      for (const [w, h] of [[562, 561], [640, 580], [683, 625], [700, 660], [701, 661], [761, 561], [761, 700], [1068, 571], ...[700, 701, 722, 740, 760, 800, 850, 900, 1000, 1100, 1239].map((b) => [b, 600])]) {
         await pH.setViewportSize({ width: w, height: h });
         for (const view of ['cockpit', 'drone']) {
           const drohne = view === 'drone';
@@ -954,8 +954,15 @@ try {
             const { rows } = window.__sichtCheck();
             game.jobs = vorher;
             ui.jobs(vorher);
-            return rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Folge mit Wertung') || (v === 'drone' && (x.was === 'Navi-Ansage' || x.was === 'BrunnenTV' || x.szene.startsWith('Nächste Ausfahrt'))));
+            const amRand = (x) => x.was === 'Blitzerfoto' || x.was.startsWith('Rahmen-Hinweis') || x.was === 'Rahmen kuerbis strip-bottom' || x.was.startsWith('Glücksrad:');
+            return rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Folge mit Wertung') ||
+              (innerWidth <= 700 && amRand(x)) || (v === 'drone' && (x.was === 'Navi-Ansage' || x.was === 'BrunnenTV' || x.szene.startsWith('Nächste Ausfahrt'))));
           }, { v: view, liste: jobs });
+          if (w <= 700) {
+            for (const name of ['Blitzerfoto', 'Rahmen-Hinweis elsa', 'Rahmen kuerbis strip-bottom', 'Glücksrad:']) {
+              pruefe(r.some((x) => x.was.startsWith(name)), `${wo}: ${name} nicht gemessen`);
+            }
+          }
           pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
           pruefe(r.filter((x) => x.szene.startsWith('Untertitel')).length >= 5, `${wo}: Untertitel nicht gemessen`);
           pruefe(!drohne || r.filter((x) => x.was === 'Navi-Ansage').length >= 3, `${wo}: Navi-Ansage nicht gemessen`);
@@ -964,6 +971,28 @@ try {
           pruefe(r.filter((x) => x.szene.startsWith('Folge mit Wertung') && x.was === 'Wertung' && x.kasten).length === 2, `${wo}: Folge mit Wertung nicht gemessen`);
           for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.szene} · ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
         }
+      }
+      // Auf dem Laptop verschwanden bei einer Wette alle fünf Jobs, sobald ein Tipp oder eine Folge kam.
+      for (const [w, h] of [[1280, 561], [1280, 600], [1280, 640], [1366, 640], [1536, 700]]) {
+        await pH.setViewportSize({ width: w, height: h });
+        const ok = await pH.evaluate((liste) => {
+          const { ui, tips } = __MA;
+          tips.off = false;
+          tips.update = () => ({ show: 'laden' });
+          __MA.step(1 / 30, 1 / 30, false);
+          ui.jobs(liste, { wette: true, ja: 38 });
+          ui.wette({ text: '🎲 Krausnick (Tropical Islands) in unter 3 Minuten (15 € von Satelliten_FFM)', left: 90, progress: 0.5 });
+          const sichtbar = () => ui.wetteEl.offsetHeight && [...ui.jobsEl.querySelectorAll('.job-text')].filter((e) => e.offsetWidth).length === 5;
+          ui.layout();
+          const tipp = sichtbar() && ui.hintEl.classList.contains('tip') && ui.hintEl.offsetTop >= ui.infoEl.getBoundingClientRect().bottom;
+          ui.hintEl.classList.add('hidden');
+          ui.brunnenTV(12, 'Rothenburg ob der Tauber', 'Interview am Brunnen');
+          ui.layout();
+          const folge = ui.hud.querySelector('.bottom-strip.tv') && sichtbar();
+          ui.brunnenTV(0);
+          return !!(tipp && folge);
+        }, jobs);
+        pruefe(ok, `${w} × ${h}: fünf Jobs und Wette bei Tipp oder Folge nicht vollständig sichtbar`);
       }
     }
     // Die höhere Zeile entspricht etwa Noto Sans. Bei 712 × 325 überdeckte „So steuerst du“ die Hupe um 4 px,

@@ -38,7 +38,7 @@ import { Rain } from './fx/rain.js';
 import { Daecher, TROCKEN_SICHT } from './world/dach.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
-import { Input, stepTimes, menuPadState } from './input.js';
+import { Input, stepTimes, menuPadState, padRoll } from './input.js';
 import { aktion } from './game/aktion.js';
 import { TouchControls, TOUCH_BUTTONS, zeigeAktion } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
@@ -1047,6 +1047,7 @@ function onResize() {
     auto.reset(quality.pr);
     pixelRatio = quality.pr;
   }
+  auto.stop(); // (die Zeichenfläche ist gleich leer: Das nächste Bild wird gezeichnet)
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   drawSize();
@@ -1077,20 +1078,35 @@ function cockpitBlick(p, speed, dt) {
  * (pixelRatio). Läuft es wieder flüssig, kommt alles Schritt für Schritt in umgekehrter Reihenfolge zurück. Bilder mit
  * und ohne Cockpit haben je ihren eigenen Stand: Beim Wechsel der Ansicht kann die Schärfe springen.
  *
- * frame ruft das vor dem Zeichnen: dt, shownInside, state und die Facecam beschreiben hier das Bild davor.
+ * frame ruft das vor dem Zeichnen: dt, shownInside, state und die Facecam beschreiben hier das Bild davor. Gibt true
+ * zurück, wenn dieses Bild ungezeichnet bleibt (die Taktprobe: Liegt es am Zeichnen, oder zeigt der Bildschirm nicht mehr?).
  */
 const mirrorEvery = () => (quality.auto ? AUTO_MIRROR[auto.level] : quality.mirrorEvery);
 function adaptResolution(dt) {
   // (in der Pause steht die Welt, und die Facecam wird nicht neu gefilmt: Das sagt nichts über das Bild beim Fahren)
-  if (!quality.auto || state === 'loading' || paused) return;
+  if (!quality.auto || state === 'loading' || paused) return false;
   // Cockpit ohne die Facecam, die beim Fahren dazugehört (Startszene, Ende der Fahrt, ein Hinweis liegt auf ihrem
   // Platz): leichter als sonst, also nur sparen, nichts zurückholen
   const light = shownInside && (state !== 'drive' || ui.facecamAway);
-  if (!auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light)) return;
-  if (auto.pixelRatio !== pixelRatio) {
+  if (auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) {
     pixelRatio = auto.pixelRatio;
     onResize();
   }
+  return auto.still;
+}
+
+/**
+ * Ein Bild der Taktprobe: Die Welt bleibt ungezeichnet, das letzte Bild steht noch da. Ändert sich auf der Seite gar nichts,
+ * halbiert Chrome aber nach vier Bildern selbst den Takt. Deshalb wechselt in der Ecke ein Punkt, den niemand sieht.
+ */
+let taktPunkt = null;
+function ruheBild() {
+  if (!taktPunkt) {
+    taktPunkt = document.createElement('i');
+    taktPunkt.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;background:#000;pointer-events:none';
+    app.append(taktPunkt);
+  }
+  taktPunkt.style.opacity = taktPunkt.style.opacity === '0.02' ? '0.01' : '0.02';
 }
 
 // --- Rendern (main/bild.js) ---------------------------------------------------------------
@@ -1108,7 +1124,7 @@ const menuPad = { prev: {} };
 
 /** Gamepad im Menü. Die Kanten werden in jedem Bild verfolgt, ausgelöst wird nur bei offenem Menü
  * (sonst schließt der Start-Knopf, der gerade pausiert hat, das Pausenmenü im nächsten Bild wieder). */
-function pollMenuPad(active) {
+function pollMenuPad(active, dt) {
   // (alle verbundenen Pads zusammen, wie in der Fahrt – input.js menuPadState, Audit 11 R9-I1)
   const now = menuPadState(input.pads);
   // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
@@ -1124,7 +1140,7 @@ function pollMenuPad(active) {
     menus.pad(dir, edge('a'), edge('b'), side, edge('start'));
   }
   // der rechte Stick scrollt lange Karten (der Abspann dankt jedem mit Namen)
-  if (active && Math.abs(now.ry) > 0.25) menus.scroll(Math.sign(now.ry) * (Math.abs(now.ry) - 0.25) * 24);
+  if (active) menus.scroll(padRoll(now.ry, dt));
   menuPad.prev = now;
 }
 
@@ -1150,13 +1166,14 @@ function frame(now) {
   // Bild; davor gezeichnet (so war es früher), blieb der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
   // (ein Fehler in einem Bild steht im Fehlerkasten am Rand; das nächste Bild versucht es wieder)
   try {
-    // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s)
-    if (drawn && !mapOpen) adaptResolution(Math.min(real, 1 / 20));
+    // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s; während der Taktprobe auch die ungezeichneter Bilder)
+    const still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20));
+    if (still) ruheBild();
     // jeder Schritt fragt die Eingabe zu seiner eigenen Zeit ab: Eine Lenkkante wirkt in dem Schritt, in dem sie geschah
     // (Audit 9, Befund ZT2, 16.12.2026: Alle fragten mit derselben Zeit ab, der erste nahm alle Kanten des Bilds)
     stepTimes(input.lastPoll, performance.now(), steps, pollAt);
-    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1, t: pollAt[i] });
-    drawn = !mapOpen;
+    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] });
+    drawn = !mapOpen && !still;
     messeBild(now, drawn);
   } catch (e) {
     reportError(e, 'Bild');
@@ -1171,7 +1188,7 @@ function step(dt, { render = true, t } = {}) {
   if ((window.devicePixelRatio || 1) !== dprNow) onResize();
   // (t: Zeit des Teilschritts aus frame; ohne sie – Prüfstand __MA.step – jetzt)
   input.poll(t);
-  pollMenuPad(menus.open);
+  pollMenuPad(menus.open, dt);
   const p = game.player;
   let ctl;
   let cockpitOn = false;

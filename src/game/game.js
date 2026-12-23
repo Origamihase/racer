@@ -42,7 +42,7 @@ import { Studio, ANSAGE } from './studio.js';
 import { Durchsagen, DS } from './durchsagen.js';
 import { SpurWetterPart } from './parts/spur-wetter.js';
 import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
-import { EreignissePart, ELEFANT, FACTS, FUNKLOCH } from './parts/ereignisse.js';
+import { EreignissePart, ELEFANT, FACTS, FUNKLOCH, TROEDELT } from './parts/ereignisse.js';
 import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
 import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
@@ -809,8 +809,9 @@ export class Game {
     if (k === 'nah') return !!this.navi.target && this.navi.driveSecs() < 120;
     // was übers Tempo urteilt, stimmt nur, solange er wirklich so fährt: Die Stimmung erinnert sich an langsame Minuten
     // noch, wenn er längst wieder 200 fährt (der Eigentümer, 19.12.2026: „Bei meiner Testfahrt kamen oft Meldungen, dass
-    // man zu langsam fährt, obwohl wir schon wieder mit 200km/h unterwegs waren.“)
-    if (k === 'langsam' || k === 'troedel') return Math.abs(this.player.kmh) < TEMPO_GRUND.langsam;
+    // man zu langsam fährt, obwohl wir schon wieder mit 200km/h unterwegs waren.“) Und nur, wenn er schneller dürfte und
+    // könnte: nicht im Ort mit 50, nicht in der Baustelle mit 80, nicht hinter einem Lkw (Code-Audit 11 R69-A2, 23.12.2026)
+    if (k === 'langsam' || k === 'troedel') return Math.abs(this.player.kmh) < TEMPO_GRUND.langsam && !this.stuck && !this.haeltLimit();
     if (k === 'tempo') return Math.abs(this.player.kmh) >= TEMPO_GRUND.tempo;
     if (k === 'stau') return !!this.stuck;
     if (k === 'funkloch') return this.t - this.funklochT < 90;
@@ -1691,6 +1692,12 @@ export class Game {
     const Z = this.bau.zone;
     const bau = !!Z && p.s > Z.s0 - BAUSTELLE.limit && p.s < Z.s0 + BAU_LEN + 20;
     return this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
+  }
+
+  /** Fährt er so schnell, wie es hier erlaubt ist (oder fast so, TROEDELT.anteil)? Dann wirft ihm niemand sein Tempo vor. */
+  haeltLimit() {
+    const limit = this.limitHier();
+    return !!limit && Math.abs(this.player.kmh) >= TROEDELT.anteil * limit;
   }
 
   /**

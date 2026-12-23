@@ -216,7 +216,7 @@ Kurzinhalt: Ausschnitt aus Folge 2 im Stil einer Erfolgsreportage: Adam Wolke fe
 - [Fakt] 0:36 – Kanal SkylineTV startete 2014 mit 5 Abonnenten, April 2015: 163 Abonnenten.
 - [Gag] Beschreibung – „nur um die 0,009 % von den Abonnenten, die Dagi Bee hat“; „Sommerresidenz in Schleswig-Holstein“ (wiederkehrender Gag, vgl. Folge 1).
 - [Gag] 1:01 – Nach vier Tagen Abwesenheit „manchmal sogar zwei Abonnenten mehr“.
-- [Gag] 1:16 – Platz 7.520.617 der meistabonnierten Kanäle weltweit, noch vor „Erika’s Testkanal“ (162 Abonnenten – „mit Apostroph geschrieben, völlig unprofessioneller Schachzug“).
+- [Gag] 1:16 – Platz 7.520.617 der meistabonnierten Kanäle weltweit, noch vor „Erika’s Testkanal“ (162 Abonnenten, einer weniger als im Vormonat). Adam vermutet, das hängt mit dem Apostroph zusammen: „das ist natürlich ein völlig unprofessioneller Schachzug“.
 - [Gag] 1:47 – Drama: Am 15. Januar 2015 deabonnierte User „GangsterRobbie98“ (Begründung: „unerträgliche monotone Sprechweise“, SkylineTV sei „alles fake“).
 - [Gag] 1:54 – Festnetzanruf in seiner „Wolkenkratzer-Wohnung in Frankfurt“: „Hier ist Adam.“ – „Hier ist auch Adam, dein Manager“ – „Das bin ich ja selbst“ (Adam macht alles selbst: Show, Kamera, Management).
 - [Gag] 3:00 – Fan-Statement soll „energischer“ wiederholt werden: „SkylineTV ist die beste Show der Welt, und ich schaue sie jeden Tag.“

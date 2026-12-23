@@ -1,5 +1,6 @@
 # Baut archiv.json für die Archivseite aus allen Quellen: YouTube, Wiki, Presse, Podcast, Nachrufe, Twitch, BrunnenTV-Kanal
 import json,re,glob,os,time,urllib.parse
+from collections import Counter,defaultdict
 A='/mnt/project-files/wissensarchiv'
 OUT=os.environ.get('OUT','/tmp/claude-0/stv/site/archiv.json')
 tags=['Gag','Fakt','Mechanik','Ort','Person','Brunnen','Idee']
@@ -78,6 +79,23 @@ def parse_md(files,art,keyf,urlf,datef):
                 E.append([tags.index(tagof(m.group(1).strip())),cur,t,kg(rest),1 if KEIN.search(rest) or 'kein Gag' in m.group(1) else 0])
 wikiurl=lambda t:'https://skylinetv.live/wiki/index.php?title='+urllib.parse.quote(t.replace(' ','_'))
 parse_md(sorted(glob.glob(A+'/wiki/befunde/paket-*.md')),'wiki',lambda t,n:'w:'+t,wikiurl,lambda t:de2iso(t[:10]) if re.match(r'\d\d\.\d\d\.\d{4}',t) else '')
+# Ort der Wiki-Seiten zu einzelnen Streams, aus der Streamliste (whisper/episoden.json): Tag und Titel müssen zusammenpassen
+EP=defaultdict(list)
+for e in json.load(open(A+'/whisper/episoden.json')): EP[e['datum']].append(e)
+wort=lambda s:set(re.findall(r'\w+',s.lower()))
+LAND={'Vereinigte Staaten':'USA','Vereinigte Staaten von Amerika':'USA','Vereinigtes Königreich':'Großbritannien'}
+TITEL=Counter(e['titel'] for es in EP.values() for e in es)
+for k,v in V.items():
+    if v[2]!='wiki' or not v[1]: continue
+    titel=v[0][11:]
+    if TITEL[titel]==1: es=[e for es in EP.values() for e in es if e['titel']==titel]   # genau dieser Titel, auch bei einem Tippfehler im Datum der Seite
+    elif v[1] in EP: es=EP[v[1]]
+    else: continue
+    beste=max(es,key=lambda e:len(wort(e['titel'])&wort(titel))/max(1,len(wort(e['titel'])|wort(titel))))
+    if len(es)>1 and not wort(beste['titel'])&wort(titel): continue
+    o=re.sub(r'\s*->\s*',' → ',beste['ort']).strip().replace(';',','); l=LAND.get(beste['land'],beste['land'].replace(';',','))
+    if not o: continue
+    v+=['']*(8-len(v)); v[6]=0; v[7]=o if l in ('','Deutschland') or l in o or 'http' in l else f'{o} ({l})' if ',' in l else f'{o}, {l}'
 def pdate(t):
     m=re.search(r'\(([^()]*)\)\s*$',t); return de2iso(m.group(1)) if m else ''
 parse_md([A+'/presse/befunde.md'],'presse',lambda t,n:'p:%d'%n,lambda t:'',pdate)
@@ -97,6 +115,26 @@ quer=[(k,v) for k,v in V.items() if len(v)>8]
 for k,v in quer: v[8][0]=v[8][0] if v[8][0] in V else fremd.get(v[8][0],v[8][0])
 leer=[(k,v[8][0]) for k,v in quer if v[8][0] not in V]
 print(len(quer),'Querverweise der Clips,',len(leer),'ohne Ziel',leer)
-json.dump({'stand':time.strftime('%d.%m.%Y'),'tags':tags,'v':V,'e':E},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
-from collections import Counter
+# Verzeichnis der Orte für die Auswahl auf der Seite: Name → Quellen. „Laufbandrad-Tour von Amsterdam nach Hamburg (…)“ → Amsterdam, Hamburg
+LAENDER={'USA','Großbritannien','Vereinigtes Königreich'}|{LAND.get(x,x) for es in EP.values() for e in es if 'http' not in e['land'] for x in re.split(r'\s*;\s*',e['land'])}-{'Köln','Monaco','Vatikanstadt'}
+# andere Schreibweisen desselben Ortes; '' heißt: kein Ort
+ORTNAME={'Frankfurt':'Frankfurt am Main','Freiburg':'Freiburg im Breisgau','Oświęcim':'Auschwitz','Branham':'Brenham','Bei Arnhem':'Arnhem','Bad Godesberg':'Bonn','Düne':'Helgoland',
+ 'Verwaltungsgemeinschaft Bad Mergentheim':'Bad Mergentheim','VVG der Stadt Riedlingen':'Riedlingen','Rovaniemen seutukunta':'Rovaniemi','Comunità montana della Valtellina di Sondrio':'Valtellina',
+ 'verschiedene':'','im Flugzeug in die USA':'','Fahrt zum Beduinencamp':'','weitere':'','unterwegs':''}
+def orte(o):
+    o=re.sub(r'\((?!Oder\))[^()]*\)','',o).replace('Laufbandrad-Tour von ','').replace('Dortmund Köln','Dortmund, Köln')
+    if ':' in o: o=o.split(':',1)[1]
+    t=[x.strip().split(' - ')[0] for x in re.split(r'\s*(?:,|→|/| und | nach )\s*',o)]
+    t=[x for x in (ORTNAME.get(x,x) for x in t if x and not x.startswith('Flug ')) if x]
+    return list(dict.fromkeys([x for x in t if x not in LAENDER] or t))
+ORTE=defaultdict(list)
+for k,v in V.items():
+    for o in orte(v[7]) if len(v)>7 and v[7] else []: ORTE[o].append(k)
+liste={o for es in EP.values() for e in es if 'http' not in e['land'] for o in orte(e['ort'].replace('->',',').replace(';',','))}
+for k,v in V.items():   # Seiten des Wikis über einen Ort selbst
+    if v[2]=='wiki' and not v[1]:
+        for o in orte(v[0]) if not re.search(r'[,/:]',v[0]) else []:
+            if o in liste: ORTE[o].append(k)
+json.dump({'stand':time.strftime('%d.%m.%Y'),'tags':tags,'orte':ORTE,'v':V,'e':E},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
+print(len(ORTE),'Orte')
 print(len(E),'Einträge',Counter(V[e[1]][2] for e in E if e[1] in V),os.path.getsize(OUT))

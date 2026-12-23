@@ -13,6 +13,7 @@ import { DS } from '../durchsagen.js';
 import { istNacht } from '../tageszeit.js';
 import { SYNC_CODE } from '../synccode.js';
 import { RAIDER } from '../grosse.js';
+import { PROFILES } from '../trip.js';
 
 // „5 Cent, wenn du …“: Nur bei einem Teil der Angebote (LAGE_SHARE) achtet der Chat auf die Lage, die übrigen kommen
 // aus dem großen Vorrat – sonst gäbe es fast nur Regen- und Brunnen-Angebote, denn eins von beiden ist fast immer.
@@ -69,9 +70,10 @@ export class StreamPart {
     const d = this.ecoIn;
     const b = this.blitzer;
     d.kmh = p.kmh;
-    // in der Tempo-120-Zone ist langsam fahren richtig – genauso, wo die Strecke selbst das Tempo begrenzt (Welt:
-    // Rampen, Landstraßen, Orte, der Halt am Ziel)
-    d.limit = (!!b && p.s > b.limitS - 200 && p.s < b.endS) || p.limits.vmax < Infinity;
+    // in der Tempo-120-Zone ist langsam fahren richtig – genauso in der Baustelle und wo die Strecke selbst das Tempo
+    // begrenzt (Welt: Rampen, Landstraßen, Orte, der Halt am Ziel). (Code-Audit 11 R69-A1, 23.12.2026: Die Baustelle
+    // fehlte. Wer ihre 80 hielt, verlor dort gut die Hälfte der guten Laune, „Sie gähnen und wollen Tempo“)
+    d.limit = (!!b && p.s > b.limitS - 200 && p.s < b.endS) || this.bau.zoneLimit(p.s) < Infinity || p.limits.vmax < Infinity;
     d.stuck = this.stuck && !d.limit;
     // abseits der Autobahn gibt es keine linke Spur, die er nutzen oder liegen lassen könnte
     d.leftOpen = this.left.open && !this.offAutobahn;
@@ -113,7 +115,10 @@ export class StreamPart {
     const nv = this.navi;
     const counted = !!nv.target && !nv.stopping && !this.tv && !this.charging && !this.automat && !this.world.stopping();
     const secs = counted ? nv.driveSecs() : Infinity;
-    Z.update(dt, { secs, counted, kmh: this.player.kmh });
+    // (das Navi rechnet auf der Autobahn überall mit 137 km/h, in der Baustelle sind 80 erlaubt: Wer die hält, ist dort so
+    // zügig wie sonst im Tempo des Navis – R69-A1)
+    const erlaubt = this.bau.zoneLimit(this.player.s) / PROFILES.ab.pace;
+    Z.update(dt, { secs, counted, kmh: this.player.kmh, erlaubt });
     d.gain = Z.gain;
     d.audience = Z.audience;
     // der Fortschritt zum Ziel bewegt auch die heimliche Stimmung (economy.js PROGRESS) – solange gezählt wird
@@ -341,12 +346,15 @@ export class StreamPart {
 
   /**
    * Der Ton des Chats folgt seiner Zufriedenheit – zufrieden klingt er öfter flott, unzufrieden ruft er nach Tempo
-   * (ZUFRIEDEN.happy/grumpy). Gut gelaunt ist er schon beim Start, das Tempo lobt er erst, wenn er etwas davon gesehen hat.
+   * (ZUFRIEDEN.happy/grumpy). Gut gelaunt ist er schon beim Start, das Tempo lobt er erst, wenn er etwas davon gesehen hat –
+   * und nicht, solange der Wagen hinter jemandem festhängt. Nach Tempo ruft er nur, wenn Mini Adam langsam ist und
+   * schneller dürfte. (Code-Audit 11 R69-A3, 23.12.2026: Nach drei Minuten Stand auf der Autobahn hieß es auch bei 196 km/h
+   * noch „Trödel-Adam! 🐌“ und „Ein bisschen mehr Tempo bitte“)
    */
   zufriedenPool() {
     const Z = this.zufrieden;
-    if (Z.value >= ZUFRIEDEN.happy) return chance(ZUFRIEDEN.happyShare) && !this.fits('[start]') ? CHAT.flott : null;
-    if (Z.value <= ZUFRIEDEN.grumpy) return chance(ZUFRIEDEN.grumpyShare) ? CHAT.schneller : null;
+    if (Z.value >= ZUFRIEDEN.happy) return chance(ZUFRIEDEN.happyShare) && !this.fits('[start]') && !this.stuck ? CHAT.flott : null;
+    if (Z.value <= ZUFRIEDEN.grumpy) return chance(ZUFRIEDEN.grumpyShare) && this.causeTrue('langsam') ? CHAT.schneller : null;
     return null;
   }
 

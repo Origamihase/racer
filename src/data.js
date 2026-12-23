@@ -215,6 +215,8 @@ export const BAUSTELLE_LINES = {
     '„Das ist wieder so was, was dann zu Hause so richtig einfach aussieht, ne?“ 🚧😅',
     'Baken, Baken, Baken: „Guck mal, das ist ein Labyrinth.“ 🚧',
     'Adam 2017 mit Bauhelm: „Hallo Kollegen. Na, ich mache die nächste Schicht.“ 👷',
+    'Baustelle: „Moin! Ich bin der neue Praktikant.“ 👷',
+    '„Wir gehen nur zwei Schritte rein, wir haben … Dreherlaubnis.“ 🚧😎',
   ],
   touch: ['Bake! 🚧😬', 'Die Bake hat gewackelt 😂', 'Zack! Chat, wir stellen das gleich wieder auf 🚧', 'Bauarbeiter sind sauer 👷', 'Ups, das war eng',
     'Bake! „Okay, tat doch weh.“ 🚧😬',
@@ -231,6 +233,7 @@ export const BAUSTELLE_LINES = {
     '„Der war richtig knapp. Ein Millimeter.“ 🚧😅',
     'Keine Bake berührt! „Diese deutsche Präzision“, wie damals beim Döner 🥙🚧',
     'Alle Baken stehen noch! „Ey, einmal Applaus für Adam.“ 👏🚧',
+    'Sauber durch! „Oh, geschafft. Da hab ich noch mal Glück gehabt.“ 🚧😅',
   ],
   cleanFast: ['Und das mit Tempo! 🔥', 'Sauber UND schnell 😱', 'Baustellen-Rennfahrer 🏁', 'Keine Bake, volles Tempo 👏',
     '„Oh, das ging ja schnell.“ Und keine Bake berührt 🏁',
@@ -664,11 +667,11 @@ export const CHAT = {
     '[langsam] Maximal 30 km pro Tim. Wie viele Tims sitzen da drin? 😂',
     '[offen] Kann mal jemand das Navi umstellen? Ich will den Sound hören 🔔',
     '[ziel weit] Kommen wir vor Ostern noch an? 😅', '„Gerade wollte ich meinen eigenen Stream verlassen“ 😴',
-    '[langsam] Trödel-Adam 🐌', '[keinsamstag] Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
+    '[troedelt] Trödel-Adam 🐌', '[keinsamstag] Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
     'Weckt mich, wenn ein Brunnen kommt', 'Hab nebenbei den Müll getrennt. Rechts Plastik, links Restmüll ♻️',
     'Ich wusste, dass das eskaliert … tut es aber nicht 😴', 'zzz',
     '[ziel sonstwo] Hauptsache ankommen. Notfalls in Siegen 😂',
-    '[langsam] Schneller, beim Drive-in werden die Pommes kalt 🍟'],
+    '[troedelt] Schneller, beim Drive-in werden die Pommes kalt 🍟'],
   // Running Gags aus dem Stream (Recherche memes-A, die stärksten zuerst), jede Zeile nur, wenn sie zum Moment passt
   // (Stichworte: game.js FACTS) – sonst plaudert der Chat wie immer (Game.updateChat, MEME_SHARE)
   meme: [
@@ -771,15 +774,17 @@ export const CHAT = {
     'Das Navi hat jetzt Muskelkater 😂', 'Das Ziel gehört ihm. Samt Klingel 🔔', 'Gelbes Trikot für Scarbex! 💛'],
   // Zufriedenheit des Chats (Reise, satisfaction.js): zufrieden klingt er flott, unzufrieden ruft er nach Tempo – nie
   // gemein. (Was vom Tempo dieses Augenblicks schwärmt, kommt nur in Fahrt, faehrt: „Wir kommen unterwegs nicht mehr zum
-  // Halten“ stand auch an der Ladesäule und am Brunnen im Chat. Was Ziele zählt, erst ab dem zweiten; 22.12.2026)
+  // Halten“ stand auch an der Ladesäule und am Brunnen im Chat. Was Ziele zählt, erst ab dem zweiten; 22.12.2026. Ebenso, was
+  // nach mehr Tempo ruft: Nach einer langsamen Runde stand der Wagen schon am Brunnen, und der Chat schrieb „Gib Gas, Mini
+  // Adam!“; Code-Audit 11 R69-A4, 23.12.2026)
   flott: ['Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!', '[ziele] Ziel um Ziel, sehr stark',
     '[faehrt] Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', '[faehrt] Das Navi kommt kaum hinterher 😂',
-    'Kein Trödel-Adam heute 😎', 'Läuft heute 👌', '[ziele erreicht] Schon wieder ein Ziel geschafft?!',
+    '[flink] Kein Trödel-Adam heute 😎', 'Läuft heute 👌', '[ziele erreicht] Schon wieder ein Ziel geschafft?!',
     'Die Bieter kommen gar nicht hinterher',
     '„Dort, wo ihr mich hinschickt“, und zwar flott 😎'],
-  schneller: ['Schneller! 😩', '[ziel] Wann sind wir da?', 'Gib Gas, Mini Adam!', 'Das dauert ja ewig',
-    'Ich schlaf gleich ein 😴', 'Trödel-Adam! 🐌', '[ziel] Sind wir bald da?', '[ziel] Meister Pünktlich wäre schon da 😂',
-    'Pünktlich wie immer, also gar nicht 😅', 'Ein bisschen mehr Tempo bitte', 'Mein Popcorn ist schon alle 🍿',
+  schneller: ['[faehrt] Schneller! 😩', '[ziel] Wann sind wir da?', '[faehrt] Gib Gas, Mini Adam!', 'Das dauert ja ewig',
+    'Ich schlaf gleich ein 😴', '[troedelt] Trödel-Adam! 🐌', '[ziel] Sind wir bald da?', '[ziel] Meister Pünktlich wäre schon da 😂',
+    'Pünktlich wie immer, also gar nicht 😅', '[faehrt] Ein bisschen mehr Tempo bitte', 'Mein Popcorn ist schon alle 🍿',
     '[langsam] Gleich überholt uns ein Traktor 🚜'],
   // Werkstatt-Rechnung am Ziel (Reise): freundlich, die Werkstatt gehört dazu – und wer heil ankommt, wird gefeiert
   reparatur: ['Die Werkstatt freut sich 😅', 'Ein bisschen Spachtel, ein bisschen Liebe', 'Beulen gehören dazu',
@@ -1752,6 +1757,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Wenn wir in dem Tempo weitermachen, werdet ihr heute nicht mehr fertig.', when: 'troedelt', adam: 'tempo' },
   { voice: 'kevin', text: 'Achtung, Achtung! Hör mal zu. Der Browser heißt Gurgelstrom.', adam: 'gurgelstrom' },
   { voice: 'karla', text: 'Wird Mini Adam wieder acht Millionen ausgeben, damit der Stream geiler wird?', when: 'folge', adam: 'millionen' },
+  { voice: 'kevin', text: 'Eine Tonprobe nach dem Piepton. Piep. Frische Fische, frische Fische. Kann man mich verstehen?', adam: 'tonprobe' },
   // Linksverkehr (Besitzer, 08.12.2026, Idee 9): die Box im Malta-Stream vom 07.06.2018, 1:56:04
   // (https://youtu.be/XuR-yL3Ily0?t=6964), wörtlich (gekürzt um „Achtung, Achtung!“ und „Fahren Sie sofort links ran.“,
   // damit sie auf die Karte passt); nur, wo links gefahren wird (game/linksfahrt.js)
@@ -2173,7 +2179,22 @@ export const CREW_LINES = {
   cheer: '{name} jubelt mit {betrag}! {zeichen}',
   mod: ['Bitte nett bleiben im Chat ❤', 'Willkommen an alle Neuen! 👋', 'Schön, dass ihr da seid!',
     'Wer neu ist: Navi-Gebote gibt es ab 10 €', 'Alle Links findet ihr im Panel unter dem Stream',
-    'Gute Stimmung hier heute 😊', 'Grüße an alle Zuschauer!', 'Denkt an eine Pause und ein Glas Wasser 💧'],
+    'Gute Stimmung hier heute 😊', 'Grüße an alle Zuschauer!', 'Denkt an eine Pause und ein Glas Wasser 💧',
+    'Wer sagt, Mini Adam hätte verloren? „… liebe Regie, sofort bannen.“ 🔨😂',
+    'Haten? „… es muss so subtil sein, weil sonst wird der Bannhammer geschwungen“ 🔨😂',
+    '„Dann schwinge ich gleich den Bannhammer.“ Nur Spaß, ihr seid lieb ❤',
+    'Bitte nicht schreien im Chat. „… wer schreibt denn auch in All Caps“ 😂',
+    '„Oh, wenn einer Caps Lock benutzt hat …, dann meint er das wirklich ernst.“ 🔠😂',
+    '„Jetzt trollen sogar die Moderatoren.“ Ich doch nicht 😇',
+    '„Ich will gar kein Mod sein.“ – „Ja, bist du ja auch gar nicht. Es passt doch gut.“ 😂',
+    'Kurz durchgewischt. „Ja, Leute, so sieht das bei den Mods immer aus.“ 🧹😂',
+    'Bitte keine Links! „… dann wird der Bot euch kicken, weil ihr irgendwelche URLs spammt.“ 🤖',
+    'Alles friedlich. „Hey du Hater, ich bann dich doch“, das brauche ich heute nicht 😊',
+    'Der Bot ist „momentan noch ein bisschen schüchtern“, also grüße ich euch 👋',
+    'Kaum schaue ich weg: „Ihr nutzt es aber auch eiskalt aus …“ 👀😂',
+    '„… bei fünf hast du dein Zimmer aber sowas von aufgeräumt.“ Der Chat bitte auch 🧹',
+    'Entbannung? „Es tut mir leid, Freundchen, aus der Nummer kommst du nicht mehr raus.“ 🔨😂',
+  ],
   discord: ['Discord-Link ist im Panel', 'Discord-Link ist im Panel 😊', 'Kommt in den Discord – der Link ist im Panel'],
   back: ['Stream läuft wieder! 🎉', 'Wir sind wieder da!', 'Und weiter geht’s 🎉'],
 };

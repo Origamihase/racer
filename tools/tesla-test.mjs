@@ -33,7 +33,7 @@ Math.random = () => {
   return wurf();
 };
 const { buildTesla, TESLA } = await import('../src/models/tesla.js');
-const { L, form, normale, uToZ } = await import('../src/models/teslaForm.js');
+const { L, ACHSE_Y, LAUF_R, form, normale, uToZ } = await import('../src/models/teslaForm.js');
 const { raender, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE, R_ACHSE, EINLASS } = await import('../src/models/teslaAussen.js');
 const { BLINK_HZ, STOFF } = await import('../src/models/teslaStoff.js');
 const { LIGHTS } = await import('../src/models/vehicles.js');
@@ -113,6 +113,33 @@ const dreiecke = (m, f) => {
     // nur links: die Fuge der Ladeklappe
     ok(allein.every((p) => name === 'Teile' && p.x < -0.8 && Math.abs(p.z - uToZ(4.2)) < 0.08), `${name}: links und rechts verschieden, etwa bei ${allein.slice(0, 2).map(ort).join(' und ')}`);
   }
+  // Schaut eine Fläche nach außen, dann auch jede ihrer Ecken: Die Normale einer Ecke der Heckschürze zeigte zur Seite nach oben,
+  // dort stand in der tiefen Sonne ein heller Fleck (gefunden am 23.12.2026). Ecken am Blech haben dessen Normale.
+  const stelle = (P, i) => [P.getX(i), P.getY(i), P.getZ(i)].map((q) => Math.round(q * 1e5)).join();
+  const blech = new Set(Array.from({ length: lack.geometry.attributes.position.count }, (_, i) => stelle(lack.geometry.attributes.position, i)));
+  const [p, f, e] = [new V(), new V(), new V()];
+  let geprueft = 0;
+  for (const [name, m] of Object.entries(alle)) {
+    if (name === 'Rad') continue;
+    const { position: P, normal: N } = m.geometry.attributes;
+    const mittel = Array.from({ length: P.count }, () => new V());
+    dreiecke(m, ([a, b, c], I) => {
+      f.crossVectors(p.subVectors(b, a), e.subVectors(c, a));
+      for (const i of I) mittel[i].add(f);
+    });
+    const schief = [];
+    mittel.forEach((g, i) => {
+      if (g.lengthSq() < 1e-14 || (m !== lack && blech.has(stelle(P, i)))) return;
+      p.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
+      normale(form, p.z + L / 2, Math.abs(p.x), p.y, e);
+      if (p.x < 0) e.x *= -1;
+      if (g.normalize().dot(e) < 0.3) return; // eine Wand im Inneren oder die Rückseite
+      geprueft++;
+      if (n.fromBufferAttribute(N, i).transformDirection(m.matrixWorld).dot(g) < 0.5) schief.push(p.clone());
+    });
+    ok(!schief.length, `${name}: ${schief.length} Ecken schauen mehr als 60° an ihrer Fläche vorbei, etwa bei ${schief.slice(0, 2).map(ort).join(' und ')}`);
+  }
+  ok(geprueft > 10000, `Normalen: nur ${geprueft} Ecken schauen nach außen`);
 }
 
 // --- 3. Maße ------------------------------------------------------------------------------------------------------------
@@ -498,17 +525,20 @@ function kanten() {
   const davor = [0.06, 0.45, 1.1].flatMap((hoch) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => frei(netze(glas), k, hoch)));
   ok(!davor.length, `Innenraum: An ${davor.length} Bildpunkten steht er vor Blech, Glas oder Rad, etwa bei ${orte(davor)}`);
   ok(frei(netze(glas).filter(([m]) => m !== teile), 2, 0.06).length > 100, 'Innenraum: Die Gegenprobe ohne Radkästen fällt nicht auf');
-  // Neben den Reifen steht nichts davon im Radkasten (dort lag der Boden als heller Strich). Wände, die nur nach innen zeigen,
-  // sieht man von dort nicht
+  // Nichts davon steht im Radkasten, wo man es durch den Radlauf sieht (neben und vor den Hinterrädern lag dort der Boden als
+  // heller Strich). Der Radkasten ist innen etwas weiter als der Radlauf (teslaTeile.js Radhäuser). Was dem Radlauf den Rücken
+  // zeigt wie die Verkleidung neben der Rückbank, sieht man von außen nicht
+  const imKasten = (q, z, innen) => Math.abs(q.x) > innen
+    && Math.hypot(q.z - z, Math.max(0, q.y - ACHSE_Y)) < LAUF_R * (1 + 0.045 * Math.min(1, (q.y - 0.155) / (ACHSE_Y - 0.155)));
+  const zumRadlauf = (q, n, z) => n.x * (Math.sign(q.x) * 0.9 - q.x) + n.y * (ACHSE_Y - q.y) + n.z * (z - q.z) + LAUF_R * Math.hypot(n.y, n.z) > 0;
   const imRad = [];
   const [n1, n2] = [new V(), new V()];
   for (const m of innen) dreiecke(m, (v) => {
     n1.subVectors(v[1], v[0]).cross(n2.subVectors(v[2], v[0])).normalize();
-    if (n1.x * Math.sign(v[0].x) < -0.7) return;
     const N = Math.ceil(Math.max(v[0].distanceTo(v[1]), v[1].distanceTo(v[2]), v[2].distanceTo(v[0])) / 0.02);
     for (let s = 0; s <= N; s++) for (let r = 0; r <= N - s; r++) {
       const q = v[0].clone().multiplyScalar(1 - (s + r) / N).addScaledVector(v[1], s / N).addScaledVector(v[2], r / N);
-      if (Math.abs(q.x) > 0.62 && [TESLA.frontAxleZ, TESLA.rearAxleZ].some((z) => Math.hypot(q.z - z, q.y - TESLA.wheelR) < 0.36)) imRad.push(q);
+      if ([[TESLA.frontAxleZ, 0.42], [TESLA.rearAxleZ, 0.62]].some(([z, innen]) => imKasten(q, z, innen) && zumRadlauf(q, n1, z))) imRad.push(q);
     }
   });
   ok(!imRad.length, `Innenraum: ${imRad.length} Punkte stehen in einem Radkasten, etwa bei ${orte(imRad)}`);

@@ -137,7 +137,7 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Mechanik] 2:00:27 – Klorollen-Spiel, Regeln: zwei markierte Klorollen; mit einer Hand eine Rolle hochwerfen, sodass sie auf der anderen landet; Körper und zweite Hand verboten; fällt sie zu Boden, ist die Runde verloren; „solange sie noch drauf ist, kann man sie retten“. 5 Runden, Gewinner bekommt 10 € „und eine Statue, die ich noch erstellen muss“.
 - [Gag] 2:00:27 – Klorollen markiert mit Edding: „den kenne ich aus der Schule, der grüßt alle Putzfrauen“.
 - [Gag] 2:02:46 – Passantin redet übers Kacken: Adam kauft jetzt Zehnerpacks Klopapier, „Fünferpack hat einfach nicht gereicht … ich lege halt Wert auf Hygiene“. Adam gewinnt 1:0.
-- [Gag] 2:03:32 – Trostpreis markierte Klorolle („die ersten drei Blätter aus hygienischen Gründen nicht nehmen“); Adam gibt sein „erstes Autogramm auf eine Klorolle“: eine gezeichnete Wolke, „weil mein Nachname Wolke ist“; Abschied: „Viel Spaß beim Kacken!“
+- [Gag] 2:03:32 – Trostpreis markierte Klorolle („ich würde so aus hygienischen Gründen jetzt vielleicht die ersten drei Blätter nicht nehmen, aber ab da geht’s bestimmt“); Adam gibt sein „erstes Autogramm auf eine Klorolle“: eine gezeichnete Wolke, „weil mein Nachname Wolke ist“; Abschied: „Viel Spaß beim Kacken!“
 - [Mechanik] 2:04:45 – Nächstes Spiel am Donnerstag geht weiter mit 20 € Jackpot.
 - [Gag] 2:05:05 – Experiment: eine Klopapierrolle quer über den Alexanderplatz ausrollen, um die Länge zu messen („Zuschauer messen mit Geodreieck und Zirkel auf dem Bildschirm“); „Klopapier gegen Rassismus“; die Rolle ist viel kürzer als die erwarteten 50 m (2:09:52).
 - [Fakt] 2:08:19 – Für 10 Sekunden 101 Zuschauer.

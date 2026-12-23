@@ -7,6 +7,7 @@
 // Navi-Tempo fährt, gewinnt je Sekunde genau eine faire Sekunde (p = 1); wer schneller ist, mehr. So zählt eine lange
 // Runde nicht gegen den Fahrer – nur, wie zügig er sie fährt.
 //
+// - In der Baustelle gilt als Tempo des Navis, was dort erlaubt ist (erlaubt): Das Navi weiß von ihr nichts.
 // - Gezählt wird nur, solange ein Ziel gilt und der Wagen nicht am Brunnen (BrunnenTV, Halt) oder an der Säule steht.
 // - Ein Sprung von R (neues Gebot, Ladestopp, Sprung im Debug) ist ein neuer Plan und zählt nicht – außer direkt nach
 //   einer falschen Ausfahrt: Dann ist es der Umweg, und der kostet faire Sekunden.
@@ -66,9 +67,10 @@ export class Satisfaction {
 
   /**
    * Ein Bild. secs: Fahrzeit des Navis zum Ziel (Infinity ohne Ziel) · counted: zählt dieses Bild (Ziel gilt, kein
-   * Halt am Brunnen, keine Säule) · kmh: Tempo des Wagens.
+   * Halt am Brunnen, keine Säule) · kmh: Tempo des Wagens · erlaubt: so viel vom Tempo des Navis ist hier erlaubt (unter
+   * 1 nur in der Baustelle, von der das Navi nichts weiß).
    */
-  update(dt, { secs, counted, kmh }) {
+  update(dt, { secs, counted, kmh, erlaubt = 1 }) {
     const Z = ZUFRIEDEN;
     if (!counted || !Number.isFinite(secs)) {
       this.prev = Number.isFinite(secs) ? secs : null;
@@ -81,7 +83,7 @@ export class Satisfaction {
       // neuer Plan – oder der Umweg nach einer falschen Ausfahrt
       if (!this.wrong) gained = 0;
       this.wrong = false;
-    }
+    } else if (erlaubt < 1) gained = Math.max(gained, Math.min(dt, gained / erlaubt)); // (das Erlaubte ist dort das Tempo des Navis)
     this.fair += gained;
     this.time += dt;
     this.pace += (gained / dt - this.pace) * (1 - Math.exp(-dt / Z.tau));

@@ -129,6 +129,16 @@ export function menuPadState(pads) {
   return st;
 }
 
+/**
+ * So viele Pixel rollt eine lange Karte am rechten Stick (ry, −1 … 1) in dt Sekunden: hinter der Totzone, bei ganz
+ * gekipptem Stick gut 1.000 Pixel je Sekunde. (Code-Audit 11 R69-F1, 23.12.2026: Sie rollte je Bild gleich weit, auf einem
+ * Schirm mit 240 Hz also viermal so schnell wie auf einem mit 60)
+ */
+export function padRoll(ry, dt) {
+  const weg = Math.abs(ry) - 0.25;
+  return weg > 0 ? Math.sign(ry) * weg * 1440 * dt : 0;
+}
+
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /**

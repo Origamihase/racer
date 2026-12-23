@@ -1,9 +1,9 @@
 # SkylineTV LIVE – Personen und Figuren
 
-Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/personen.txt`, 1.186 Zeilen), am 22. und 23.12.2026 ergänzt um 154 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sortiert nach Bedeutung: Team und Mods zuerst, danach Stammzuschauer, Streamer-Kollegen, Adams eigene Figuren, wiederkehrende Passanten-Typen und Prominente. Am Ende stehen die Einzelstücke.
+Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/personen.txt`, 1.186 Zeilen), am 22. und 23.12.2026 ergänzt um 166 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sortiert nach Bedeutung: Team und Mods zuerst, danach Stammzuschauer, Streamer-Kollegen, Adams eigene Figuren, wiederkehrende Passanten-Typen und Prominente. Am Ende stehen die Einzelstücke.
 
 Hinweise zur Lesart:
-- Belege kommen aus drei Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“.
+- Belege kommen aus vier Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Einzelne Belege führen ins SkylineTV-Wiki (`skylinetv.live`), auch dort ist das Datum der Tag des Streams, soweit es einen gibt.
 - Namen sind so geschrieben, wie sie in den Befunden stehen. Viele Namen kommen aus automatischen Transkripten, deshalb gibt es oft mehrere Schreibweisen (z. B. Christine/Christina, Jakuno/yakuno/Kuno). Wo unklar ist, ob zwei Schreibweisen dieselbe Person meinen, steht das dabei.
 - Markierungen nach Auftrag: **[kein Gag]** steht bei Gesundheit/Behinderung, Tod, Politik, privaten Details Dritter, Spott über Privatpersonen und echten Marken.
 - Das Datum vor jedem Beleg ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. Auch die Einleitungen nennen den Tag des Streams.
@@ -46,6 +46,7 @@ CF kommt aus Hamburg, macht bei Massengeschmack TV mit und hat einen eigenen Twi
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=671 · Krakau, 27.11.2017: offenbar CF verlangt im Chat Nachhilfe: „das ist YouTube. Du musst erklären, wo Süd ist.“ Adam: „Scheiße, es ist alles über Süd.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=8647 · CF hat eine eigene Sendung, Adam streamt parallel
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=14288 · Kapstadt: Nach dem „Tschüss“ ruft er noch nach CF, „Aber nur falls du da bist, falls du das gehört hast. Meine Hoffnung ist aber nicht so groß.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12707 · Malente, 1.3.2018, Dank an CF „für das Sprachstudio, dass du 10.000 technische Sachen gemacht hast“: „Wegen ihm wusste ich, was los ist.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=13804 · Mainz, 19.4.2018, Dank an CF in der Technik, „der auf alles aufgepasst hat“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=132 · Eselsbrücke: CF „erfasst“, wie „Fass!“ zum Hund
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=86 · Dank zum Start: „Er ist mein Check24, was die ganze Technik angeht“ und „der absolute Ehrenmann im Durchsagen von Chatnachrichten“
@@ -98,6 +99,7 @@ Chris kommt aus dem Massengeschmack-Umfeld und ist 2017–2018 der häufigste Ka
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9764 · „Spenden-Chris“; Verwechslung, weil mehrere Kameramänner Chris heißen
 - 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=387 · Schlafzimmer von „Kamera-Chris“ mit Pay-TV-Kanälen
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=75 · stundenlang mit der Bahn aus Hamburg angereist
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12687 · Dank am Ende eines eiskalten Abends: „Extra hergefahren, mitgefroren, ganze Zeit geduldig gewesen.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=53 · Chris aus Hamburg ehrenamtlich an der Kamera
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=86 · Chris aus Hamburg an der Kamera („mein Check24“ ist CF, Geburtstag hat Eisdragon)
 
@@ -133,6 +135,7 @@ Neben Malte und Christine moderieren 2017–2018 vor allem „Ice Dragon“/„E
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4 · „Ice Dragon“ an der Kamera
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=67 · Chat-Moderatoren Malte und Eisdragon („Ehrenmänner“)
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12682 · Dank an die Mods Malte und Eisdragon und an CF
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=499 · hat Adam den Windschutz fürs Mikrofon geschenkt: „bei dem tollen Windschutz, den mir Eisdragon geschenkt hat“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=21 · Mods: Eceagon/Ecce Dragon, Malte, CF
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=736 · Wolfsburg, 21.6.2018: Eisdragon, „unser Kamera-Ehrenmann“, hat an seinem Geburtstag sicher Besseres zu tun, „als irgendeinem Typen im Internet zu schauen, wie er happy birthday singt“
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=283 · Delta: langjähriger Zuschauer, Teammitglied und Mod; neben ihm Elten, „der allererste Zuschauer“
@@ -351,6 +354,15 @@ Einige Gäste tauchen in zwei oder mehr Folgen auf:
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=5488 · Potsdam, 22.3.2018, Überraschungsgast Julia, offenbar Kietzi: Die Reifen liegen im Auto, „fünf Busstationen entfernt“
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=12230 · Potsdam, 22.3.2018, alle raten bei ihrem Schlüsselanhänger: „ein Super Mario-Dings“, „der in der Burg rumklappert“
 
+### Toast Kawaii – der Tiroler Toast
+Stammgast im Chat und Guide in Tirol: 2019 zweimal in Innsbruck, Ostern 2022 gleich vier Tage lang von Rattenberg bis zur Bergiselschanze. Im Wiki steht dazu eine erfundene Lebensgeschichte: 1997 in Deutschbrod als „Toast Nassegger“ geboren, „bekannt für Niedlichkeit und besonders fruchtigen Geschmack“. Beantragt war eigentlich der Name „Hawaii“, der Standesbeamte hat sich verlesen.
+- 2019-08-08 · https://skylinetv.live/wiki/index.php?title=08.08.2019_Innsbruck · Innsbruck: der erste Stream als Guide. Drei Fischbrötchen für 18 Euro nennt der Chat Wucher.
+- 2019-12-12 · https://skylinetv.live/wiki/index.php?title=12.12.2019_Innsbruck · Innsbruck: auf dem Weihnachtsmarkt
+- 2022-04-16 · https://skylinetv.live/wiki/index.php?title=16.04.2022_Stadtf%C3%BChrung_durch_Rattenberg · Führung durch Rattenberg
+- 2022-04-17 · https://skylinetv.live/wiki/index.php?title=17.04.2022_Pit-Pat%2C_Minigolf_und_StreetFood-Markt · Seefeld und Innsbruck: Pit-Pat, Minigolf und Streetfood-Markt
+- 2022-04-18 · https://skylinetv.live/wiki/index.php?title=18.04.2022_Kaiserj%C3%A4germuseum_und_Bergiselschanze · Innsbruck: Kaiserjägermuseum und Bergiselschanze
+- https://skylinetv.live/wiki/index.php?title=Toast_Kawaii · Wiki-Seite mit der erfundenen Biografie: wohnt auf einer Hütte und lässt sich auf 1.500 Metern die Toastscheiben bräunen
+
 ### Hungriger Hugo – Compilation-Kanal und „Magst du gerne Äpfel?“
 „Hungriger Hugo“ ist ein Zuschauer-Nick von 2018. Später ist es ein Compilation-Kanal, der Adams Clips verbreitet. Laut Macher kommt der Name aus South Park, und es gibt Ableger („Durstiger Hugo“). 2023 gibt es ein gemeinsames Projekt mit KI-Stimmen, für das Adam die Schnittstelle programmierte („ich bin schlampiger Programmierer“). Die Frage „Magst du gerne Äpfel?“ stellt Adam schon seit April 2017. 2023 antwortet ein Hugo darauf: „Ich bin allergisch gegen Äpfel.“
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=25 · die erste Frage, die Guide Sabrina hört: „Magst du gerne Äpfel?“
@@ -483,6 +495,15 @@ Ronny Berger ist Streamer-Kollege ab 2023. Ein Running Gag: Er bekam eine Gratis
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=483 · Ronny und Thailand-Reise
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=1684 · „Ciao Ron“
 - 2026-08-01 · https://clips.twitch.tv/AffluentAntediluvianKittenOpieOP-4cs-6F5tjrMNgYum · Wacken: Ein heiserer Besucher klingt laut Chat genau wie Ronny Berger und wirbt gleich für ihn
+
+### Zarbex
+Streamer und Dauergast der großen Produktionen, laut Wiki Guide in 28 Episoden (Stand September 2026), die meisten davon auf der Laufbandrad-Tour 2025 und der Liegeradtour 2026. Adam zieht ihn gern auf.
+- 2024-08-13 · https://clips.twitch.tv/VenomousSparklyGrouseDerp-zO8bWvMYjvEjR-rM · Adam über seinen Umgang: „Zarbex hängt mit Monte ab … Einen Tag später Zarbex mit Ronny Berger.“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=1265 · Köln, Stream Awards 2024: Max Schradin spielt den Altersheimbewohner und wartet auf Zarbex als Zimmernachbarn
+- 2025-04-14/15 · https://youtu.be/oYrL-wvrlKM?t=0 · Laufbandrad-Tour, der Streit um Croutons: Adam versteht sie nicht, Zarbex würde nur Croutons essen
+- 2025-04-14/17 · https://youtu.be/FrBEZYdThPc?t=48 · Laufbandrad-Tour: „Ich habe noch einen Ruf zu verlieren, aber Zarbex und Schradin und so weiter nicht mehr“
+- 2025-08-22/24 · https://youtu.be/pT_nBZpnquU?t=1243 · Köln, Gamescom 2025, ein Fan will Streamer treffen: „Zarbex, kannst du bitte ganz schnell in Halle …?“ – „Das war nur ein Spaß.“
+- https://skylinetv.live/wiki/index.php?title=Zarbex · Wiki-Seite mit allen Episoden und den Etappen beider Touren
 
 ### „Party“-Namen
 Adams Ruf „Party People“ färbt auf Kollegen und Fans ab. Viele heißen im Stream „Party …“: Party Moritz, Party Willy, Party Kanunchi Kitty, Party Fibi, in einem Gedicht „Adam ruft: Party People, los!“. Ein „Party Pippel“ aus früheren Fassungen dieser Seite war offenbar nur Adams „Party People“, verhört von den Untertiteln.

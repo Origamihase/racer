@@ -1,9 +1,9 @@
 # SkylineTV LIVE – Fakten über Adam und SkylineTV
 
-Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/fakten.txt`, 3.745 Zeilen, Kategorie „Fakt“), am 22. und 23.12.2026 ergänzt um 332 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sie beginnt mit einer Zeitleiste nach Jahren. Darauf folgen Person und Lebenslauf, Kanal-Geschichte, Vorlieben und Abneigungen, Essen und Trinken, Gewohnheiten, Zahlen und Rekorde, Technik, Finanzierung und am Ende die Einzelstücke.
+Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/fakten.txt`, 3.745 Zeilen, Kategorie „Fakt“), am 22. und 23.12.2026 ergänzt um 389 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sie beginnt mit einer Zeitleiste nach Jahren. Darauf folgen Person und Lebenslauf, Kanal-Geschichte, Vorlieben und Abneigungen, Essen und Trinken, Gewohnheiten, Zahlen und Rekorde, Technik, Finanzierung und am Ende die Einzelstücke.
 
 Hinweise zur Lesart:
-- Belege kommen aus drei Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“.
+- Belege kommen aus vier Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Einzelne Belege führen ins SkylineTV-Wiki (`skylinetv.live`), auch dort ist das Datum der Tag des Streams, soweit es einen gibt.
 - Das Datum vor jedem Beleg ist der Tag des Streams (seit dem 23.12.2026; davor stand hier der Tag des Hochladens). Steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde.
 - Die Angaben stammen aus Adams eigenen Aussagen, aus Videobeschreibungen und aus Gesprächen. Vieles sagt Adam ironisch oder übertrieben („in meinen 58 Jahren Internet“). Wo die Quellen sich widersprechen, stehen beide Angaben da.
 - Markierungen nach Auftrag: **[kein Gag]** steht bei Gesundheit, Familie und privaten Details, Politik, Religion und echten Marken als Werbung. Nichts davon wurde weggelassen.
@@ -257,6 +257,7 @@ Adam erzählt öfter Anekdoten aus der Schule. Er bekam einen Tadel, weil er sag
 Bei den Körpermaßen widersprechen sich die Quellen. 2017 sagt Adam „1 Meter 75, 76“. 2018 ergibt eine Messung an einer Limbo-Stange 1,87–1,88 m. 2024 bestätigt er 1,74 m und nennt sich einen „short King“. Als Schuhgröße nennt er 43 und kurz darauf 40. 2022 sagt er „so 130 kilogramm“, offenbar als Scherz bei einer Seilrutsche. 2024 wiegt er 79,2 kg „vor dem Konsum von Süßigkeiten“.
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=4319 · Schuhgröße 43
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10050 · „mit meinen 1 Meter 75, 76“, Schuhgröße 40
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=3903 · „Ich bin irgendwie 1,77 oder sowas.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M · Widerspruch: Messung ergibt ca. 1,87–1,88 m
 - 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=822 · „so 130 kilogramm“ (Angst, dass etwas abreißt)
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=341 · 79,2 kg, „ist auch viel Muskelmasse“
@@ -265,6 +266,7 @@ Bei den Körpermaßen widersprechen sich die Quellen. 2017 sagt Adam „1 Meter 
 
 ### Haare, Cap, Bart und blaue Augen
 Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht, weil er dann aussehe „wie ein Kinderclown“. Ab etwa 2023 trägt er fast immer eine Cap, die auch sein Erkennungszeichen ist. Den Bart lässt er mal stehen und mal nicht. Gern betont er seine „strahlend blauen Augen“.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2854 · frisch rasiert, damit er „nicht ganz wie ein Urmensch“ aussieht
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5006 · offenbar Adam über seinen Bartwuchs: „wenn ich mir ein Vollbart wachsen lassen würde wie Tino, da würde hier immer sowas fehlen“ (Tino ist der Kameramann in Erfurt)
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=8608 · verliert seit zwei Jahren Haare: „meine drei Haare“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=9979 · Kapstadt, Sturmfrisur: „ich werde so am montag in deutschland landen“, und als der Chat weiter lästert: „die Frisur ist doch in Ordnung, was willst du denn? Es ist halt Sturm“ (2:59:00)
@@ -288,6 +290,7 @@ Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=80 · immer weiße T-Shirts
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=5513 · die kaputte Hosentasche ist immer noch nicht genäht: „Nee, ich hatte kein Nähzeug.“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=1942 · Fans schicken ihm Klamotten, die er im Stream trägt **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=6997 · trägt „auch heute wieder“ einen gespendeten SkylineTV-Pulli
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=431 · ohne Jacke von Frankfurt nach Mainz: „Ich bin so, wie ich bin.“
 - 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=726 · „jeden Tag Twitch-Socken, schon sehr ausgeblichen“
 - 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=292 · Socken von der Anime-Convention: „eins der praktischsten Sachen“
@@ -445,6 +448,7 @@ Die angebliche KI „Kassandra“ sprach ursprünglich Jasmin. Ab März 2017 lie
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI · Kassandra, gesprochen von Jasmin
 - 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=3097 · die Regie sitzt ihm über Skype im Ohr. Ruft eine fremde Nummer an, fliegt die Verbindung raus: „Das ist lästig.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=10021 · Kassandra läuft nur auf Adams Handy mit „uralter Android-Version“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1946 · „Chat feiert unsere neue Assistentin. Ja, wie schön. Hat mich ja auch nur 30 Stunden gekostet.“
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=12464 · woher der Name Sprachstudio kommt: Den hat laut Adam „mal eine Zeitung in Süddeutschland“ geprägt
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=0 · Begriff „Sprachstudio“ aus dem Südkurier vom 29.05.2017
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=0 · ab dem 23. März 2017 Chat über Knopf im Ohr
@@ -513,11 +517,26 @@ Seit etwa 2023 nennt Adam Produktion sein „zweites Standbein“. Er setzt Stre
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=4051 · Podcast: Am Tag vor einem Hubschrauber-Stream flog er zur Probe mit, weil manche Scheiben das Signal abschirmen. „Dann teste ich mal eine Runde Helikopter fahren.“
 - 2025-02-25 · https://youtu.be/JKtuxcQRuME?t=0 · produziert Streams für Firmen und „die Großen der Twitch-Welt“
 
+### Die großen Mehrtagestouren 2025 und 2026
+Dreimal ist SkylineTV LIVE in dieser Zeit tagelang am Stück unterwegs: im April 2025 mit dem Laufbandrad von Amsterdam nach Hamburg (laut Wiki 119 Stunden 56 Minuten), im Dezember 2025 auf Weihnachtstour durch Finnland bis Rovaniemi (101 Stunden 40 Minuten) und im Mai 2026 mit Liegerädern durch Südfrankreich nach Barcelona (138 Stunden 52 Minuten). Gestreamt wird in Schichten von etwa acht Stunden, mit dabei sind unter anderem Trymacs, Zarbex, Ronny Berger, Nici Stemmler und Max Schradin.
+- 2025-04-14 · https://skylinetv.live/wiki/index.php?title=14.04.2025_Laufbandrad-Tour_Tag_1 · Start der Laufbandrad-Tour in Amsterdam
+- 2025-04-14/15 · https://youtu.be/oYrL-wvrlKM?t=12 · Laufbandrad-Tour, Antwort auf Adams Abneigung gegen Croutons: „Ich wünschte, ich könnte Adam verstehen, aber ich kann es nicht. Deswegen sage ich einfach: Ja, Mann.“
+- 2025-04-14/17 · https://youtu.be/FrBEZYdThPc?t=18 · Laufbandrad-Tour, hinter den Kulissen: die „Top 10 Fails der Produktion“. Punkt 10? „Gibt's schon nicht, weil hat alles geklappt.“
+- 2025-04-14/17 · https://youtu.be/FrBEZYdThPc?t=93 · Laufbandrad-Tour: Nachts werden plötzlich Infrarotbilder gebraucht, aber die Spezialbatterien fehlen. Adam bietet zehn Euro pro Stück.
+- 2025-04-19 · https://skylinetv.live/wiki/index.php?title=19.04.2025_Laufbandrad-Tour_Tag_6 · Ankunft der Laufbandrad-Tour in Hamburg
+- 2025-12-06 · https://skylinetv.live/wiki/index.php?title=06.12.2025_Weihnachtsttour_2025 · Start der Weihnachtstour in Helsinki, mit Nici Stemmler, Paul Frege, Adi Totoro und Marc Eggers
+- 2025-12-10 · https://skylinetv.live/wiki/index.php?title=10.12.2025_Weihnachtsttour_2025_Tag_5_3/3 · Weihnachtstour, Ziel ist Rovaniemi in Lappland
+- 2026-05-03 · https://skylinetv.live/wiki/index.php?title=03.05.2026_Liegeradtour_2026_Tag_1 · Start der Liegeradtour in Frankreich
+- 2026-05-03 · https://clips.twitch.tv/SuccessfulConcernedGooseResidentSleeper-WDyNqjmK-mCITahA · Liegeradtour, erster Tag: „Wir sind jetzt 30 Meter gefahren, nachdem wir die Aftershow-Party extra abgelehnt haben.“
+- 2026-05-05 · https://clips.twitch.tv/PlumpBenevolentFlamingoJebaited-HX6zMkZecS-QbyUY · Liegeradtour, ein Rad landet im Wasser: „Ach, jetzt sind auch unsere Nüsse nass.“
+- 2026-05-10 · https://skylinetv.live/wiki/index.php?title=10.05.2026_Liegerattour_Tag_8_Finale · Finale der Liegeradtour in Barcelona
+
 ### Selbstbeschreibungen und Slogans
 Über die Jahre wechseln Adams Formeln. 2015/16 heißt es „Reisecomedy“ und „primitive Show“, 2022 „dieser unseriöse Tourismus-Kanal“. 2023 begrüßt er mit „Hallo Partypeople, hier ist euer Party Adam“ und gibt den Slogan „Du liebst SkylineTV? Dann liebe ich dich auch!“ aus. 2026 lautet die Formel „seriöse bis unseriöse Unterhaltung“. Ob er Comedian ist, beantwortet er unterschiedlich: im Mai 2017 nein, „weil dafür ist es zu vielfältig“, im September 2017 ja, vor der Kamera. Als Gruß sagt er oft „gleichfalls“, wenn ihm jemand einen schönen Stream wünscht.
 - 2015-06-10 (Upload) · https://youtu.be/g4wQqum6JSY · „eine primitive Show“, „komplett selbstgemacht“
 - 2016-03-30 (Upload) · https://youtu.be/-OTqxaePerY · „SkylineTV ist immer noch eine Reisecomedy.“
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=765 · das Konzept der Show: Städte vorstellen „Ohne Berücksichtigung jeglicher Fakten“. Beschweren sich Einheimische, dass das Wichtigste fehlt: „ja, okay, dann hast du es verstanden“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5464 · „Guckt kaum jemand, aber wenn es jemand guckt, dann richtig.“
 - 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=14494 · den Leuten echte Geschichten zu entlocken: „Ist uns bisher noch nicht so häufig gelungen. Da haben wir dann die Schwerpunkte auf was anderes gesetzt.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=531 · „Ist das ein Prank oder ist das hier ernsthaft?“ – „Ja, halb ernst, halb lustig miteinander schwatzen.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=9587 · kein Comedian, „weil dafür ist es zu vielfältig“. Wer sage, er arbeite in der Unterhaltungsbranche, höre sofort: „ja erzähl mal einen Witz“
@@ -542,6 +561,7 @@ Seit etwa 2023 nennt Adam Produktion sein „zweites Standbein“. Er setzt Stre
 
 ### Humor: trocken und unfreiwillig
 Adam beschreibt seinen Humor als trocken und als „Mix aus Stromberg und Jerks“: „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“ Nach eigener Aussage sind 98 % seiner Pointen zufällig. Sein neutraler Gesichtsausdruck gehört dazu. Knossi sagt, er „geht zum Lachen in den Keller“.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=310 · „Ich kann dir ein Tutorial geben in Nicht-Grinsen. Das übe ich den ganzen Tag.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11950 · offenbar Adam spielt nebenbei Improtheater: „ich mache Impro-Theater nebenbei und das ist mir dann auch häufig aufgefallen, je einfacher, desto schwieriger“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=4323 · Koblenz, er habe seit zwei Jahren einen Butler namens James: „Die heißen echt alle James. Das ist unfassbar.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=3985 · unter dem Trailer steht, er sei „der neue Oliver Pocher“. Seine Klarstellung: „dass mein Humor zum Beispiel nicht darauf aufbaut, andere Leute zu denunzieren“
@@ -675,6 +695,7 @@ Adam ist bekennender Bahnfan. Er reiste jahrelang mit BahnCard 100 (1. Klasse) u
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=300 · Bahnfan
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=92 · 7000 € für die BahnCard 100
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=11267 · nach der Schule die „Zeit der Wochenendtickets, wo ich dann immer nach Deutschland gefahren bin mit neun Stunden Fahrt, um dann einmal Party zu machen“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5183 · Hitze zu Hause? Er steigt in den klimatisierten Zug, „und dann fahre ich nach Berlin, wechsle das Gleis und fahr dann wieder zurück“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=14124 · mag den Nachtzug und findet es aufregend, „durch die Gänge zu stampfen, während die Leute im Pyjama verschlafen“ umherwandeln
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=484 · Bahnübergänge in der Kindheit
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8908 · „Ich lebe ja nirgendswo, außer in der Bahn“
@@ -712,6 +733,21 @@ Adam liebt Hunde, vor allem große, und er streichelt gern „dicke Tiere“. Ei
 - 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=988 · fürchtet nur, die gerettete Taube nicht „filigran genug“ zu halten. Dann zur Tierärztin: „Kann ich jetzt eine Taube fliegen lassen, die du repariert hast?“
 - 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=218 · freut sich über einen 0-Euro-Schein vom Sea Life, hingehen würde er nicht: „weil mir zu viele Tiere da eingesperrt sind“
 - insgesamt 25 Erwähnungen
+
+### Aufzüge
+Adam mag Aufzüge, nur vertragen sie sich nicht mit einem Livestream: Drinnen bricht die Verbindung ab. Also wird vorher diskutiert, abgestimmt oder gleich die Treppe genommen, in Laboe 341 Stufen am Stück. Heimlich springt er im Aufzug, sobald der losfährt.
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=12756 · Hamburg, Sorge um den Empfang im Lastenaufzug: „Wie lange dauert denn die Fahrt?“ – „15 Minuten.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=12811 · Hamburg: „Können wir einen Cut setzen und dann an der Elbphilharmonie wieder spawnen?“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=1302 · Berlin, in der vollen Aufzugschlange: „Meine Mutter hat mich immer belohnt für dumme Fragen.“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2992 · Bad Godesberg, am Burgberg: Muss man mit dem Aufzug hoch? „Nein! Stream ist dann weg!“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=1687 · Graz, er nimmt lieber die Stufen: „Ich glaube, ich schaffe zehn“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=7336 · Osthessen: Sogar seine Murmelbahn hat einen Aufzug. „Ich liebe Aufzüge“, nur fehlt die passende Batterie.
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=3022 · Lahnstein: Der Chat stimmt über Aufzug oder Treppe ab. Der Aufzug hieße 20 Sekunden Unterbrechung, also geht es aus dem neunten Stock zu Fuß hinunter.
+- 2022-01-30 · https://skylinetv.live/wiki/index.php?title=30.01.2022_Laboe · Laboe, Marine-Ehrenmal: Die Zuschauer stimmen gegen den Aufzug, 341 Stufen zu Fuß
+- 2024-02-29 · https://youtu.be/kXXd296H_pE?t=1043 · New York: Er springt heimlich, wenn der Aufzug losfährt, aber „nicht zu doll, weil ich Angst habe, dass der Aufzug stehen bleibt“
+- 2025-10-18 · https://youtu.be/jJMREOaqysk?t=1138 · Bottrop, im Gruselhotel des Freizeitparks: „Bing! Ich mach das Bing.“
+- 2025-11-02 · https://clips.twitch.tv/BumblingFurtiveIguanaJebaited-GXwmiiXyqWioCPUl · „Was so aggressiv!“ Die Aufzugstür schließt schneller, als Adam lieb ist.
+- insgesamt in 49 der 623 Videos zu hören („Aufzug“)
 
 ### Höhe und Fahrgeschäfte – widersprüchlich
 Im November 2017 gibt Adam vor dem Danziger Riesenrad „ein bisschen“ Angst zu, im Januar 2018 in Kapstadt sagt er, er möge Höhe, und 2022 bei einem Flug: „keine Höhenangst“. Ab 2023 spricht er wieder von Höhenangst und Angst vor Fahrgeschäften, auf der Glasplatte über New York nennt er sich 2024 aber „sehr gut schwindelfrei“. Er nennt sich „Angsthase“, lehnt Bungee „für kein Geld der Welt“ ab und bekommt in Achterbahnen einen Muskelkrampf. Trotzdem machte er 2022 nach eigener Aussage den ersten Looping-Achterbahn-Stream Europas.
@@ -774,6 +810,19 @@ Ab 2018 kündigt Adam einen „irgendwann geplanten Lego-Stream“ an und bekomm
 - 2025-12-22 (Upload) · https://youtu.be/hVNnt6_pt8M?t=0 · Geschenke: „viel Lego“
 - insgesamt 20 Erwähnungen
 
+### Murmeln und Murmelbahnen
+Zu Hause wartet jahrelang eine angefangene Murmelbahn „für Erwachsene“ auf Adam. Beim Unwetter-Ersatzstream im Oktober 2017 baut er vor der Kamera an einem großen Bausatz mit rund 1.000 Teilen und eigenem Aufzug, fertig wird sie an dem Abend nicht. 2019 kommentiert er im Filzmuseum Soltau ein Rennen, bei dem jede Murmel ein Zuschauer ist.
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4050 · Konstanz: Er liebt Murmeln. Seine Bahn hat 162 Teile, ist rund drei Meter hoch und liegt „seit drei Jahren ein bisschen still“.
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=6463 · Osthessen: „was ihr gleich sehen werdet, ist von zwei Stunden Arbeit“. Die Idee dazu ist ein 14 Stunden langer Nachtstream nur mit der Murmelbahn und einer Computerstimme, die den Chat vorliest.
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=11495 · Osthessen, die Bilanz: „wir haben die Murmelbahn komplett aufgebaut“, dazu die Brunnen „synchronisiert“. Tatsächlich steht sie seit einer Stunde unfertig zur Seite.
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=7460 · Nürnberg: Er sitzt „bis heute dran“, denn „der Bauplan ist 10 DIN-A0-Seiten groß“
+- 2019-01-10 · https://youtu.be/y_cr_yuPfJU?t=141 · Soltau, Filzmuseum: eine Bahn aus 25 Modulen, mit Anlauf 30 Meter lang, die klingt wie ein Güterzug
+- 2019-01-10 · https://youtu.be/y_cr_yuPfJU?t=195 · Soltau: „Jede Murmel ist ein Zuschauer jetzt, oder wie läuft das?“
+- 2019-01-10 · https://youtu.be/y_cr_yuPfJU?t=290 · Soltau, als eine Murmel hängen bleibt: „Das tut mir sehr, sehr leid. Wir werden dich gleich da wieder rausfischen.“
+- 2022-02-20 · https://skylinetv.live/wiki/index.php?title=20.02.2022_Auf_dem_Flohmarkt · Baunatal: sieben Murmeln für 50 Cent, gekauft als angeblicher Betreiber eines Kaugummiautomaten
+- 2022-09-29 · https://skylinetv.live/wiki/index.php?title=29.09.2022_Waldmurmelbahn · Zilshausen: ein ganzer Stream an einer Waldmurmelbahn
+- 2026-01-31 · https://youtu.be/HZXryfBKSO8?t=52 · Nürnberg, Spielwarenmesse 2026: „Wenn ihr Bits donatet, könnte ich anfangen, dass dann immer eine Murmel rollt.“
+
 ### Musik: Deutschrap
 Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Rapmusik mit Beleidigungen“ wegen des festen Takts. Als Jugendlicher hörte er Sido „rauf und runter“. Später chillte er mit Sido auf einer Kreuzfahrt, und Sido sagte, er schaue Adams Streams. Musicals mag er nicht, „weil ich nicht will, dass sie singen“.
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1556 · New York 2014, auf Englisch: Deutschland habe auch einen Jay-Z, und zwar „Kollegah der Boss“ **[kein Gag]**
@@ -811,6 +860,36 @@ Adam mag Kneipen und Discos nicht: „zu laut, zu voll, zu teuer, zu verraucht�
 - 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=1682 · „Ruheräume für Introvertierte“, „wenn der soziale Akku leer ist“
 - 2024-01-15 · https://youtu.be/RVVr1epsBI4?t=24 · „ich bin vor allem introvertiert, wenn die Kamera aus ist“
 - 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=468 · keine Clubs, lieber eine Bar mit Musik zum Sitzen
+
+### Flohmärkte
+Mit neun bis elf Jahren hatte Adam seine „Flohmarktphase“, mit 14 betrieb er dort eine eigene Tombola. 2022 gibt es drei eigene Flohmarkt-Streams. In Gründau muss das gesamte gesammelte Geld an den Ständen ausgegeben werden, und ein sprechender Papagei soll sich mit dem sprechenden Kaktus vom vorigen Mal unterhalten.
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=8839 · Erfurt: Die Tombola mit 14, die Lose kamen aus dem Schreibwarenladen. Eine Frau kaufte sie halb leer, „noch bevor irgendwie das Ordnungsamt kommen konnte“.
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=7782 · Landshut: Hier heißt der Flohmarkt wirklich Flohmarkt und nicht „Trödelmarkt“ oder „Bedarfsbörse“. Das freut ihn.
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6868 · Potsdam, am eigenen Konfettihaufen mit Visitenkarte: „Oh nein, ich habe mich von meinem Flohmarktstand entfernt.“
+- 2022-02-20 · https://skylinetv.live/wiki/index.php?title=20.02.2022_Auf_dem_Flohmarkt · Baunatal: Ein sprechender Kaktus soll sagen: „Mach mich billiger, ich koste acht Euro!“ Er weigert sich und wird trotzdem gekauft.
+- 2022-03-13 · https://skylinetv.live/wiki/index.php?title=13.03.2022_Auf_dem_Flohmarkt · Gründau: ein sprechender Papagei für 18,50 Euro, ein Bobby-Car mit kaputter Hupe und eine AOL-CD, denn „Irgendjemand muss den Müll ja kaufen!“
+- 2022-05-15 · https://skylinetv.live/wiki/index.php?title=15.05.2022_Auf_dem_Flohmarkt · Frankfurt am Main: der dritte Flohmarkt-Stream
+- 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=986 · Fränkisch-Crumbach: nicht zu viel handeln, sonst ist „zack“ die „Drehgenehmigung wieder weg“
+- 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=1041 · Fränkisch-Crumbach, beim Feilschen: „Sind denn die Preise eigentlich gewürfelt?“
+- 2023-04-28 · https://youtu.be/XRwjv__9TuI?t=1944 · Helsinki: Zum Glück fehlen nur die Ramschkisten, „wo die Hälfte irgendwie verrostet ist“
+- 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=422 · Berlin, die Erinnerung an die Kindheit: „den übelsten Ramsch“ verkauft und gelernt, dass man Lebensmittel dort nicht anbietet
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=264 · Leipzig, am eigenen Stand: Er vergisst schon wieder zu kassieren, „deswegen war ich damals auf dem Flohmarkt nicht so erfolgreich“
+- 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=1127 · Jerewan, am Büchertisch: wie beim Schulbuchflohmarkt, „wo man seine liebsten Bücher für 50 Cent verkauft … um es später zu bereuen“
+- insgesamt in 21 der 623 Videos zu hören („Flohmarkt“)
+
+### Spielzeugläden
+Ein Spielzeugladen ist für ihn Kindheitstraum und Fundgrube für den Stream. Der Einkauf in Buxtehude im Juni 2017, aus dem Fletball entsteht, wird zum Maßstab: „dass ich für 130 Euro im Buxtehuder Spielzeugladen eingekauft habe“. In Gifhorn besucht er denselben Laden zweimal, im Mai 2018 im Stream und im August 2019 für ein eigenes Video hinter den Kulissen.
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=967 · Buxtehude, auf der Suche nach etwas Ferngesteuertem: „Oh, hier ist man ja im Schaufenster drin.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=1051 · Buxtehude: Er fragt nach Sachen für „so ein Euro“. Im Laden heißt das „unsere Geburtstagspreise-Ecke“.
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=1366 · Buxtehude: „war mal so ein Kindheitstraum, dass ich da jetzt nochmal reinkomme“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=8800 · Danzig, früher war mehr Spielzeug: „Heute nehme ich sogar die Kloschüssel mit.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=12125 · Nürnberg: Das kleine Verkehrsschild für Wüstenrot ist kein Unikat vom Modellbauer, sondern stammt aus dem Spielzeugladen. Dort hat er über 90 Euro ausgegeben, „Ja, aber ich gebe jeden behutsam aus.“
+- 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=1273 · Mainz, zwischen Lokomotiven und Mainzelmännchen: „Wir haben immer die gleichen Darsteller hier.“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=5256 · Gifhorn: „das ist das einzige Mal in Deutschland, in dem ich in den Spielzeugladen reingegangen bin und es roch nach Waffeln“
+- 2019-08-23 · https://youtu.be/9JF8gojHPeY?t=275 · Gifhorn, an einem großen Spielzeugauto: „Hier bei diesem Auto steht vorne drauf: keine Selbstbedienung.“
+- 2019-08-23 · https://youtu.be/9JF8gojHPeY?t=466 · Gifhorn, bei der Inventur werden die Schrauben geschätzt. Adam macht daraus ein Ratespiel.
+- 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=364 · New York, zu den Preisen: „dann ist auf jeden Fall die Lektion, die sie mitbekommen im Leben, dass man nicht alles bekommen kann“
+- insgesamt in 16 der 623 Videos zu hören („Spielzeugladen“)
 
 ### Automaten, Glücksräder, Probierstände
 Adam „liebt Automaten“ (Cola-Automaten, Japan) und Glücksräder. Er liebt Probierstände und Einkaufswagenrennen. Auf Messen ist er für Tombolas und Lucky Bags zu haben („meine Tombolasucht“).
@@ -931,6 +1010,7 @@ Adam fragt überall nach Döner- und Kebappreisen, auch in Vilnius, wo es keinen
 
 ### Crêpe-Index und Preisvergleiche
 Statt eines Big-Mac-Index führt Adam einen „Crêpe-Index“ mit einem Durchschnitt von ca. 4,50 €. Den teuersten der Runde hat nicht er gegessen, sondern ein Begleiter in London: 28 € für zwei. Preise vergleicht er überall mit Frankfurt.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=8761 · Saarbrücken, frühe Umfrage: „wie ist der Crêpe-Index hier in Saarbrücken?“ Mit Puderzucker 1,20 €: „Macht das teurer! Nimm 5! Ich sag dir, nimm 5!“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=4579 · „Ich finde es auch andersrum etwas suspekt, wenn Schokolade zum Beispiel teurer ist als Fleisch im gleichen Supermarkt.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=10658 · Eispreise 2018: in Gifhorn kostet die Kugel einen Euro, in Frankfurt viel mehr. „Deswegen komme ich jetzt zukünftig immer hierher einfach.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3421 · Döner in Koblenz „zwischen 3,50 und 4 Euro“: „kein Frankfurter Preis, da sind die deutlich teurer“
@@ -942,6 +1022,7 @@ Statt eines Big-Mac-Index führt Adam einen „Crêpe-Index“ mit einem Durchsc
 
 ### Lieblingsessen und Abneigungen im Einzelnen
 Lieblingsessen sind schwarzer Reis mit Süß-Sauer-Soße im Soul Kitchen in der Weserstraße (Frankfurt), Weintrauben, Spätzle, Erdbeermarmelade, Schokocreme „volle Pulle“, Falafel, Drei-Käse-Pizza, Kimchi und süßes Popcorn. Die Frage „Popcorn süß oder salzig?“ stellt er allen Interviewpartnern. Nicht mag er Ananas, Lakritz, Erdnussbutter, Croutons, Bananen und Rotwein (den er 2023 zum ersten Mal trank). Er kocht kaum („zwei Zutaten, das ist genau das Maximum“), sagt aber 2025: „Ich koche leidenschaftlich gerne … bald“.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7667 · sucht in Saarbrücken Bananensaft: „Ich habe mich durchgefragt.“ Es gibt keinen
 - 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=560 · Süßkartoffel-Running-Gag: „Die haben es immer mit Süßkartoffeln schon seit zehn Folgen oder so.“ (gern kocht hier Guide Cynthia)
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=7094 · Lieblingsgericht: schwarzer Reis im Soul Kitchen, Weserstraße
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=887 · nie wieder Bananensaft oder nie wieder Tic Tacs? „Das ist eine sehr schwierige Frage. Die beantworte ich nicht.“ Das kostet ihn zehn Kniebeugen
@@ -1059,6 +1140,7 @@ Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will e
 ### Kleine Ticks
 Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „privat und im Stream“, desinfiziert sich gern die Hände („polnischer Trick von meiner Mutter“) und verliert „immer ungefähr 10 % meines Geldes“. Er verwechselt links und rechts und erkennt Gesichter schlecht. Er schaut Videos in 1,5- bis 2-facher Geschwindigkeit und trägt überall SIM-Karten-Nadeln bei sich.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=7850 · „ich stehe dann vor dem laden und google das erstmal“, erst danach geht er ins Restaurant
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=6310 · Saarbrücken: „Ich glaube, Adam ist der Einzige, der jeden beim Vorbeigehen begrüßt.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10172 · „Ich nerve immer meine Familie, indem ich jedes Mal einfach nach dem Trinken … mache. Und zwar konsequent“, seit 20 Jahren
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5374 · putzt sich im Stream die Nase: „im Privatbereich krieg ich manchmal Beschwerden, dass mein Nasenputzen zu laut ist“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2727 · für Gummibärchen-Reste „so eine richtig fancy Dose gekauft“, absichtlich in Rosa, weil ihn nervt, „dass immer die Farben so geschlechtsbezogen sind“
@@ -1188,6 +1270,7 @@ Adams Technik-Markenzeichen ist das Bündeln vieler Mobilfunkverbindungen. 2017 
 
 ### Rucksack mit Lüfter
 Das Equipment steckt im Rucksack. 2017 wiegt er 12 kg, später mit „10.000 Powerbanks“. Gegen Überhitzung gibt es einen Rucksack mit Lüfter bzw. LED-Ventilator, eine Sonderanfertigung, die „in Südafrika Gold wert“ war. Andere erkennen ihn daran, und die Polizei Gifhorn stellte fest, dass ein WLAN-Router darin steckt. 2025 führt Pilot McBern einen Unikat-Rucksack des Labels „Rheinkind“ vor.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=6000 · der Tour-Rucksack von 2017 ist „sowieso schon halb verrottet“ und hat ein großes Loch
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10206 · Blick in den Koffer: Ersatzkabel, Regenschirm und der Selfiestick. „Gibt nichts zu sehen, bitte gehen Sie weiter.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15473 · lässt den Rucksack absichtlich offen, „weil das alles so warm läuft“, das ist sein „Südafrika-Test“
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4 · 12 kg Equipment im Rucksack
@@ -1274,6 +1357,7 @@ SkylineTV LIVE finanziert sich von Anfang an über Spenden: Streamtip, später P
 Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte etwa in Kapstadt 100 € drauf und zeigt Kassenzettel als Nachweis. An manchen Tagen kommen nur 50–80 € zusammen. Zwei Handyverträge kosten 2017 fast dreistellig. Vor der Zeitumstellung 2018 erwägt er eine Pause, falls es zu wenig bringt.
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5180 · Coburg: „Wir sind noch nicht mal dabei, dass wir diese Schwelle erreichen“. Das stört ihn nicht, „weil das macht ja Bock“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5137 · Spenden decken die Gesamtkosten wieder nicht
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5554 · „Die Kohle ist knapp, aber ich musste mir auch das Ticket hierher holen.“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=9127 · zwei Gebote über 50 und 34 Euro: „Damit hätte ich jetzt die Ticketkosten für die Hinfahrt drin und ich glaube für die Rückfahrt.“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=14193 · zahlt die Differenz selbst
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=8072 · Mai 2017: Erstmals, seit er regelmäßig donnerstags streamt, könnte ein Stream „sogar die Kosten wieder“ hereinholen

@@ -145,6 +145,8 @@ function vergleiche(where, cells, list, u0, u1, xs, zahl) {
 const city = createCityKit(W);
 // gebaute Dächer für 7.: { where, cells, b: Kasten wie im Spiel (Meter ab dem Bezug der Geometrie), x: dort fährt der Wagen }
 const gebaut = [];
+// dasselbe für Abfahrt und Ankunft zusammen, wie sie auf der Fahrt aneinanderstoßen (b: beide Kästen, mitte: der Übergang)
+const paare = [];
 // Fahrbahn und Gehwege (x von der Außenkante des linken bis zu der des rechten Gehwegs)
 const XS = [];
 for (let x = STREET.curbL - STREET.pave + 0.4; x <= STREET.curbR + STREET.pave - 0.4; x += 1.5) XS.push(+x.toFixed(2));
@@ -153,20 +155,29 @@ for (let x = STREET.curbL - STREET.pave + 0.4; x <= STREET.curbR + STREET.pave -
 const zahl1 = { unter: 0, frei: 0 };
 const arten = {};
 for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug', 'Autozug'], ['tunnel', 'Eurotunnel']]) {
+  const beide = new THREE.Group();
+  const paar = { where: `${label} (beide Hälften)`, b: [], x: 9, mitte: J.term };
+  paare.push(paar);
   for (const arrival of [false, true]) {
     const where = `${label} (${arrival ? 'Ankunft' : 'Abfahrt'})`;
     const len = arrival ? J.termOut : J.term;
     const plan = city.planTerminal({ art, label, to: 'Prüfstadt', arrival, len, seed: 7 });
     const list = terminalDaecher(art, arrival, len).map((d) => ({ s0: d.u0, s1: d.u1, x0: d.x0, x1: d.x1, y: d.y, hell: d.hell, licht: d.licht, zu: d.zu }));
     ok(list.length === (arrival ? 1 : 2), `${where}: ${list.length} Dächer statt ${arrival ? 1 : 2}`);
-    const cells = raster(city.buildTown(plan));
+    const ort = city.buildTown(plan);
+    const cells = raster(ort);
     const vor = zahl1.unter;
     vergleiche(where, cells, list, 0, len, XS, zahl1);
     // auch seitlich bis an die Wände: so weit reicht der Kasten, so weit darf der Regen fehlen
     for (const b of list) vergleiche(`${where} (seitlich)`, cells, list, b.s0, b.s1, [b.x0 + 1.5, b.x1 - 1.5], zahl1);
     for (const b of list) gebaut.push({ where, cells, b, x: 9 });
     arten[where] = zahl1.unter - vor;
+    const ab = arrival ? J.term : 0;
+    paar.b.push(...list.slice(-1).map((b) => ({ ...b, s0: b.s0 + ab, s1: b.s1 + ab })));
+    ort.position.z -= ab;
+    beide.add(ort);
   }
+  paar.cells = raster(beide);
 }
 // der Ladepark (Ladestopp: der Wagen steht rückwärts in der Heldenbucht unter dem Ladedach)
 {
@@ -576,6 +587,13 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
     return { U, alle: [...alle.values()] };
   };
   for (const g of gebaut) if (!g.park) for (const s of [g.b.s0 - 8, (g.b.s0 + g.b.s1) / 2]) leuchten(g, g.D.naechstes(s, g.x), s);
+  // Abfahrt und Ankunft stoßen am Übergang aneinander und sind im Lack ein Dach: Davor wie dahinter stehen darin die Leuchten von
+  // beiden, jede wo sie hängt. Sonst springen sie dort um (gefunden von Codex, 23.12.2026)
+  for (const g of paare) {
+    const D3 = new Daecher();
+    for (const b of g.b) D3.add(b);
+    for (const ds of [-30, -8, -0.01, 0.01, 8, 30]) leuchten(g, D3.naechstes(g.mitte + ds, g.x), g.mitte + ds);
+  }
   // am Ladepark sind die beiden Dächer im Lack eines, vom linken wie vom rechten aus gesehen
   const park = gebaut.filter((g) => g.park);
   const D = new Daecher();
