@@ -3565,6 +3565,8 @@ export const CHAT_MEHR = {
     '„Hallo, kennt ihr mich? Okay, na ja, man muss ja nicht jeden kennen.“ Willkommen! 👋😂',
     '„Wenn ihr gerade zugeschaltet habt und euch fragt, was ist das hier: Ich frage es mich selbst auch.“ 😂',
     'Willkommen! „Falls ihr gerade zugeschaltet habt, meine Socken sind nass.“ 🧦',
+    '„Wenn ihr eingeschaltet habt und überhaupt gar nicht wisst, was es ist, ist in Ordnung.“ Willkommen! 😄',
+    '„Falls ihr das das erste Mal seht und euch denkt, ho, was mag das sein? Dann könnt ihr das gerne abonnieren.“ 👋',
     '„Ich bin neu hier.“ – „Hm, aber ist er das auch?“ … Ach was, herzlich willkommen! 😄',
   ],
   wiper: [
