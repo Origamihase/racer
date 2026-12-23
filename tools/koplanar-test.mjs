@@ -14,6 +14,8 @@
 //     klaffen dort Haarrisse: Durch sie blitzte die Außenkante, als Punktlinie quer über den Brunnenplatz.
 //  4. Keine zwei Kacheln von Platz und Rasen eines Orts liegen übereinander, und keine auf dem Gehweg.
 //  5. Der Grundriss eines Bausteins, mit dem der Ortsplan rechnet, liegt unter ihm. Der von Platz und Rasen lag 4 m daneben.
+//  6. Was hinter der Häuserflucht auf der Höhe des Gehwegs steht, hat Pflaster oder Rasen unter sich. Vor jedem Brunnenplatz
+//     schwebten ein Beet und eine Bank 14 cm über dem blanken Boden, zwischen den Häusern Bäume und Hecken.
 //   node tools/koplanar-test.mjs
 const ctx = new Proxy({}, {
   get(t, k) {
@@ -156,7 +158,7 @@ const STOFF = { strip: { name: 'strip', isMaterial: true }, walk: { name: 'walk'
 const MATS = new Proxy({ pave: () => STOFF }, { get: (t, k) => (t[k] ??= { name: String(k), isMaterial: true }) });
 const KACHEL = 4; // halbe Kantenlänge einer Bodenkachel (kit/street.js plaza, lawn), Ursprung in ihrer Mitte
 const istKachel = (it) => /^(plaza|lawn)/.test(it.name ?? '');
-const boden = { orte: 0, kacheln: 0, proben: 0, naht: [], paare: [] };
+const boden = { orte: 0, kacheln: 0, gassen: 0, proben: 0, naht: [], paare: [], stehen: 0, schwebt: [] };
 /** Höhe der obersten Fläche der Dreiecke liste (Ecken [x, Höhe, s]) bei (x, s), NaN: dort ist keine. */
 function hoehe(liste, x, s) {
   let h = NaN;
@@ -220,16 +222,42 @@ function pruefeNaht(sec, plan, wo) {
   boden.kacheln += hier;
   if (hier) boden.orte++;
 }
-/** Zwei Kacheln eines Orts, die sich überlappen, liegen gleich hoch: Dort flimmert es. */
-function pruefePaare(plan, wo) {
-  const K = plan.items.filter(istKachel);
+/** Der Bodenbelag eines Orts: Kacheln und Gassen, je das Rechteck entlang der Straße um ihren Grundriss (layout.js footprint). */
+function belagVon(plan) {
+  return plan.items.filter((it) => istKachel(it) || it.name === 'gasse').map(({ name, fp }) => {
+    const [c, s] = [Math.abs(Math.cos(fp.ang)), Math.abs(Math.sin(fp.ang))];
+    return { name, x: fp.cx, z: fp.cz, hx: fp.hw * c + fp.hd * s, hz: fp.hw * s + fp.hd * c };
+  });
+}
+/**
+ * Zwei Kacheln eines Orts, die sich überlappen, liegen gleich hoch: Dort flimmert es. Ebenso die Gassen der
+ * Querstraßen-Stummel, ihre Gehwege liegen auf derselben Höhe.
+ */
+function pruefePaare(K, wo) {
+  boden.gassen += K.filter((k) => k.name === 'gasse').length;
   K.forEach((a, i) => {
     for (const b of K.slice(i + 1)) {
-      const x = 2 * KACHEL - Math.abs(a.x - b.x);
-      const z = 2 * KACHEL - Math.abs(a.z - b.z);
+      const x = Math.min(a.x + a.hx, b.x + b.hx) - Math.max(a.x - a.hx, b.x - b.hx);
+      const z = Math.min(a.z + a.hz, b.z + b.hz) - Math.max(a.z - a.hz, b.z - b.hz);
       if (x > 0.05 && z > 0.05) boden.paare.push(`${wo}, ${a.name} und ${b.name} bei x ${a.x.toFixed(1)}, ${(-a.z).toFixed(0)} m: ${x.toFixed(1)} × ${z.toFixed(1)} m`);
     }
   });
+}
+/**
+ * Was hinter der Häuserflucht höher steht als der Boden, steht auf Pflaster oder Rasen (Mitte des Stücks über einer Kachel)
+ * oder auf dem Platz der Insel, den der Straßenbau pflastert. Der Popcorn-Eimer steht auf seiner Säule im Ladepark.
+ */
+function pruefeStand(plan, K, wo) {
+  const inseln = plan.squares.filter((q) => q.kind === 'island');
+  for (const it of plan.items) {
+    if (!((it.y ?? 0) > 0.05) || it.name === 'popcorn_eimer') continue;
+    const d = it.x > (STREET.curbL + STREET.curbR) / 2 ? it.x - STREET.curbR : STREET.curbL - it.x;
+    if (d < STREET.pave + 0.01) continue;
+    boden.stehen++;
+    if (K.some((k) => Math.abs(it.x - k.x) < k.hx + 0.01 && Math.abs(it.z - k.z) < k.hz + 0.01)) continue;
+    if (it.x < STREET.curbL && inseln.some((q) => -it.z > q.u0 && -it.z < q.u1 && d < q.d1)) continue;
+    boden.schwebt.push(`${wo}, ${it.name} bei x ${it.x.toFixed(1)}, ${(-it.z).toFixed(0)} m`);
+  }
 }
 
 const funde = new Map();
@@ -241,7 +269,9 @@ for (const p of places) {
   const plan = townPlan(city, sec);
   orte++;
   pruefeNaht(sec, plan, p.name);
-  pruefePaare(plan, p.name);
+  const belag = belagVon(plan);
+  pruefePaare(belag, p.name);
+  pruefeStand(plan, belag, p.name);
   // (dazu Hochbahn, Tafeln und Schilder der SkylineTV-LIVE-Stadt)
   for (const it of [...plan.items, ...(plan.modell?.bauten ?? [])]) {
     if (!it.name) continue;
@@ -261,7 +291,10 @@ ok(orte === places.length && orte >= 400, `nur ${orte} Lagepläne geprüft`);
 for (const [key, r] of funde) ok(false, `${key}: ${r.n}× im Lageplan (${r.a.toFixed(2)} m², z. B. ${r.bsp})`);
 ok(boden.orte === places.length && boden.kacheln > 2 * places.length, `Naht am Gehweg nur in ${boden.orte} Orten geprüft (${boden.kacheln} Kacheln)`);
 ok(!boden.naht.length, `Naht zwischen Gehweg und Platz stimmt an ${boden.naht.length} Stellen nicht: ${boden.naht.slice(0, 3).join('; ')}`);
+ok(boden.gassen > 1000, `nur ${boden.gassen} Gassenstücke geprüft`);
 ok(!boden.paare.length, `Bodenkacheln liegen in ${boden.paare.length} Fällen übereinander: ${boden.paare.slice(0, 3).join('; ')}`);
+ok(boden.stehen > 20 * places.length, `nur ${boden.stehen} Stücke hinter der Häuserflucht geprüft`);
+ok(!boden.schwebt.length, `${boden.schwebt.length} Stücke schweben über dem blanken Boden: ${boden.schwebt.slice(0, 3).join('; ')}`);
 
 // --- 2. Bodenflecken: ihre Höhe teilt keine Fläche ------------------------------------------------------------------
 let teile = 0;
