@@ -325,7 +325,8 @@ console.log('BontanaBack und Scarbex (Reise):');
   {
     const OHNE_TAG = ['[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲', '[start] Pünktlich? Adam sagte selbst: „immer donnerstags mit einer Stunde Verspätung“ 😅', 'Donnerstags 18 Uhr, pünktlich wie immer. Also so ungefähr 😂',
       '[spaet] Ich sollte schlafen. Gibt es nicht samstags den Schlaf-Stream? 😴', 'Chat 2018: „Am Montag gibt es eine dicke, fette Anzeige wegen dieser Langweiligkeit.“ 👮',
-      'Versalzen? „Montagspommes“ 🍟😂', 'Wie Adam an Rosenmontag: „Es ist ja 11:11 Uhr, und man sieht, es ist keine Stimmung.“ 🎭😂'];
+      'Versalzen? „Montagspommes“ 🍟😂', 'Wie Adam an Rosenmontag: „Es ist ja 11:11 Uhr, und man sieht, es ist keine Stimmung.“ 🎭😂',
+      'Augsburg 2017: „Montag ist die Kiste geschlossen.“ … „Ach, Moment. Heute ist ja gar kein Montag.“ 😂'];
     const zeilen = new Set();
     const sammle = (o) => (Array.isArray(o) ? o.forEach(sammle) : o && typeof o === 'object' ? Object.values(o).forEach(sammle) : typeof o === 'string' && zeilen.add(o));
     sammle(CHAT);
