@@ -40,8 +40,15 @@
 // kennt das Cockpit seinen Stand, und ein Ruckler in der Drohnenansicht soll ihn nicht verschlechtern.
 //
 // Schärfer als beim Start (Bildschirme mit hoher Punktdichte, bis maxPR) wird das Bild wie bisher nur, wenn sicher
-// Luft ist: über 75 Bildern je Sekunde, also auf Bildschirmen, die das zeigen können. Bildschirme unter 57 Hz (selten:
-// 50 Hz, Stromsparmodus mit 48 Hz) erreichen „flüssig“ nicht; dort bleibt es beim Sparen wie früher.
+// Luft ist: über 75 Bildern je Sekunde, also auf Bildschirmen, die das zeigen können.
+//
+// Ist das Bild zu langsam, liegt das nicht immer am Zeichnen. Im Stromsparmodus zeigen das iPhone und Chrome am Akku nur
+// noch 30 Bilder je Sekunde, ein Fernseher am HDMI-Kabel manchmal auch, und manche Geräte 40. (Code-Audit 11 R69-G1,
+// 23.12.2026: Dort sparte „Auto“ bis ganz hinab, und nach einer Viertelminute war das Bild unscharf, ohne ein Bild je
+// Sekunde mehr.) Deshalb geht dem ersten Schritt hinab eine Taktprobe voraus (Schirm): Ein paar Bilder lang zeichnet das
+// Spiel nichts, das letzte steht solange da. Kommen die Bilder jetzt schneller, lag es am Zeichnen, und es wird gespart.
+// Kommen sie genauso langsam, zeigt der Bildschirm nicht mehr. Dann messen sich „flüssig“ und „zu langsam“ an seinem Takt:
+// Die Qualität bleibt oder kommt zurück, und gespart wird erst, wenn das Bild auch dafür zu langsam ist.
 
 /** Stufe 0, 1, 2: Die Welt im Rückspiegel wird in jedem, jedem zweiten, jedem dritten Bild neu gezeichnet. */
 export const AUTO_MIRROR = [1, 2, 3];
@@ -61,14 +68,100 @@ export const AUTO = {
   held: 20, // s, die ein Schritt hinauf halten muss, damit die Wartezeit wieder bei retry beginnt
 };
 
+export const TAKT = {
+  frames: 8, // so viele Bilder bleiben für die Taktprobe höchstens ungezeichnet …
+  short: 2, // … und schon nach so vielen unter AUTO.slow ist klar, dass der Bildschirm schneller kann
+  even: 6, // so viele davon müssen gleich lang sein (auf 15 %), sonst war der Rechner beschäftigt und nicht der Bildschirm langsam
+  gap: 60, // s bis zur nächsten Taktprobe, nach jeder mit demselben Ergebnis doppelt so spät …
+  gapMax: 300, // … höchstens so spät
+  sure: 2, // so oft hintereinander „er zeigt nicht mehr“, dann gilt es ohne weitere Probe
+  slowest: 1 / 21, // „zu langsam“ liegt auch auf dem langsamsten Bildschirm hier (main.js zählt höchstens 1/20 s je Bild)
+};
+
+/**
+ * Wie viele Bilder je Sekunde der Bildschirm zeigt (die Taktprobe, siehe oben). Beide Arten von Bild teilen sich einen.
+ */
+export class Schirm {
+  constructor() {
+    this.reset();
+  }
+
+  /** Nichts bekannt: Es gelten die Grenzen für einen Bildschirm mit 60 Hz. */
+  reset() {
+    this.takt = 0; // s je Bild, wenn der Bildschirm langsamer ist als 57 Hz, sonst 0
+    this.probe = null; // die Dauer der ungezeichneten Bilder, solange eine Taktprobe läuft
+    this.avg = 0; // das Mittel der Messung, das nach der Probe fragte
+    this.wait = 0; // s, bis wieder eine Probe beginnen darf
+    this.gap = TAKT.gap;
+    this.sure = 0; // so oft hintereinander hieß es: Er zeigt nicht mehr
+  }
+
+  /** Kürzer ist flüssig (s): fast jedes Bild pünktlich. */
+  get smooth() {
+    return Math.max(AUTO.smooth, this.takt * 60 * AUTO.smooth);
+  }
+
+  /** Länger ist zu langsam (s): weniger als drei Viertel der Bilder, die er zeigen kann. */
+  get slow() {
+    return Math.max(AUTO.slow, Math.min(TAKT.slowest, this.takt * 60 * AUTO.slow));
+  }
+
+  /** Ein Bild der Dauer dt (s) ist vergangen. */
+  tick(dt) {
+    this.wait -= dt;
+  }
+
+  /** Eine Messung mit dem Mittel avg ist langsam. Beginnt jetzt die Taktprobe? */
+  ask(avg) {
+    if (avg <= AUTO.slow || this.wait > 0 || this.sure >= TAKT.sure) return false;
+    this.probe = [];
+    this.avg = avg;
+    return true;
+  }
+
+  /** Die Bilder kommen schneller als gedacht (calm, s): Der Stromsparmodus ist aus, das Fenster auf einem anderen Bildschirm. */
+  faster(calm) {
+    if (this.takt && calm < 0.75 * this.takt) this.reset();
+  }
+
+  /**
+   * Ein Bild während der Taktprobe: Das davor dauerte dt (s). drawn: Es wurde gezeichnet (eine Pause oder die Karte kam
+   * dazwischen), dann beginnt die Probe von vorn. Gibt true zurück, wenn sie fertig ist.
+   */
+  measure(dt, drawn) {
+    if (drawn) this.probe.length = 0;
+    else this.probe.push(dt);
+    const short = this.probe.filter((x) => x <= AUTO.slow);
+    const faster = short.length >= TAKT.short;
+    if (!faster && this.probe.length < TAKT.frames) return false;
+    const list = (faster ? short : this.probe).sort((a, b) => a - b);
+    const mid = (list[(list.length - 1) >> 1] + list[list.length >> 1]) / 2;
+    const even = list.filter((x) => Math.abs(x - mid) < 0.15 * mid).length >= TAKT.even;
+    const takt = faster ? list[0] : even ? mid : 0;
+    this.takt = takt > AUTO.smooth ? takt : 0;
+    const capped = this.takt > AUTO.slow;
+    this.gap = capped === (this.sure > 0) ? Math.min(this.gap * 2, TAKT.gapMax) : TAKT.gap;
+    this.wait = this.gap;
+    this.sure = capped ? this.sure + 1 : 0;
+    this.probe = null;
+    return true;
+  }
+
+  /** Die laufende Taktprobe endet ohne Ergebnis. */
+  stop() {
+    this.probe = null;
+  }
+}
+
 /** Die Regel für eine Art von Bild. */
 export class AutoQuality {
   /**
    * pr: die Schärfe, mit der „Auto“ beginnt (main.js qualityPreset). levels: so viele Sparstufen hat diese Art von
-   * Bild (ohne Cockpit eine einzige: Dort bleibt nur die Schärfe).
+   * Bild (ohne Cockpit eine einzige: Dort bleibt nur die Schärfe). schirm: der Bildschirm, an dessen Takt sie misst.
    */
-  constructor(pr = 1, levels = AUTO_MIRROR.length) {
+  constructor(pr = 1, levels = AUTO_MIRROR.length, schirm = new Schirm()) {
     this.levels = levels;
+    this.schirm = schirm;
     this.reset(pr);
   }
 
@@ -98,10 +191,12 @@ export class AutoQuality {
 
   /**
    * Ein Bild der Dauer dt (s). maxPR: die größte sinnvolle Schärfe dieses Bildschirms. light: Diesem Bild fehlt etwas,
-   * das sonst dazugehört (siehe oben). Gibt true zurück, wenn sich level oder pixelRatio geändert haben.
+   * das sonst dazugehört (siehe oben). probe: Vor dem Sparen darf eine Taktprobe beginnen (AutoViews). Gibt true zurück,
+   * wenn sich level oder pixelRatio geändert haben.
    */
-  tick(dt, maxPR = this.base, light = false) {
+  tick(dt, maxPR = this.base, light = false, probe = false) {
     this.fresh = false;
+    const S = this.schirm;
     this.wait -= dt;
     // (ob ein Schritt hält, zeigt nur das volle Bild)
     if (this.held >= 0 && !light) {
@@ -129,41 +224,41 @@ export class AutoQuality {
     const calm = (this.acc - this.long1 - this.long2) / (this.n - 2);
     const full = !this.light;
     this.clear();
+    S.faster(calm);
 
     const trial = this.trial;
-    if (trial && calm >= AUTO.smooth) {
+    if (trial && calm >= S.smooth) {
       // der Schritt hinauf hat das Bild langsamer gemacht (erst recht, wenn es schon das leichtere ist): zurück damit
       this.trial = null;
       this.quick = false;
       this.back();
       return this.set(trial.level, trial.pixelRatio);
     }
-    if (avg > AUTO.slow) {
-      // (eine offene Probe ist hier schon zurückgenommen: Zu langsam und zugleich flüssig wäre eine Messung nur mit
-      // Bildern, die mehr als 1/20 s zählen, und die lässt main.js nicht durch)
-      this.trial = null;
-      if (this.level < this.levels - 1) {
-        this.back();
-        this.quick = true;
-        return this.set(this.level + 1, this.pixelRatio);
-      }
-      if (this.pixelRatio > AUTO.minPR) {
-        this.back();
-        this.quick = true;
-        return this.set(this.level, Math.max(AUTO.minPR, this.pixelRatio - AUTO.down));
-      }
-      return false;
-    }
+    // (liegt es überhaupt am Zeichnen? Das sagt die Taktprobe, AutoViews.tick)
+    if (probe && S.ask(avg)) return false;
+    if (avg > S.slow) return this.lower();
     // Das leichtere Bild sagt nicht, ob es auch fürs volle reicht: Eine offene Probe bleibt offen, keine neue beginnt
     if (!full) return false;
     this.trial = null;
     // (mit sicher Luft nach einem Schritt hinab ohne Wartezeit, siehe oben)
-    if (calm < AUTO.smooth && (this.wait <= 0 || (this.quick && avg < AUTO.spare))) {
+    if (calm < S.smooth && (this.wait <= 0 || (this.quick && avg < AUTO.spare))) {
       const top = avg < AUTO.spare ? maxPR : Math.min(maxPR, this.base);
       if (this.pixelRatio < top) return this.raise(this.level, Math.min(top, this.pixelRatio + AUTO.up));
       if (this.level > 0) return this.raise(this.level - 1, this.pixelRatio);
     }
     return false;
+  }
+
+  /** Zu langsam: ein Schritt hinab, erst an den Sparstufen, dann an der Schärfe. */
+  lower() {
+    // (eine offene Probe ist hier schon zurückgenommen: Zu langsam und zugleich flüssig wäre eine Messung nur mit
+    // Bildern, die mehr als 1/20 s zählen, und die lässt main.js nicht durch)
+    this.trial = null;
+    const saveLevel = this.level < this.levels - 1;
+    if (!saveLevel && this.pixelRatio <= AUTO.minPR) return false;
+    this.back();
+    this.quick = true;
+    return saveLevel ? this.set(this.level + 1, this.pixelRatio) : this.set(this.level, Math.max(AUTO.minPR, this.pixelRatio - AUTO.down));
   }
 
   /** Ein Schritt hinauf, auf Probe: Die nächste Messung bestätigt ihn oder nimmt ihn zurück. */
@@ -195,15 +290,27 @@ export class AutoQuality {
  */
 export class AutoViews {
   constructor(pr = 1) {
-    this.inside = new AutoQuality(pr);
-    this.outside = new AutoQuality(pr, 1);
+    this.schirm = new Schirm();
+    this.inside = new AutoQuality(pr, AUTO_MIRROR.length, this.schirm);
+    this.outside = new AutoQuality(pr, 1, this.schirm);
     this.now = this.outside;
   }
 
-  /** Von vorn mit voller Qualität (Start, neue Einstellung). */
+  /** Von vorn mit voller Qualität (Start, neue Einstellung, ein anderer Bildschirm). */
   reset(pr) {
+    this.schirm.reset();
     this.inside.reset(pr);
     this.outside.reset(pr);
+  }
+
+  /** Bleibt das nächste Bild ungezeichnet (Taktprobe)? Das letzte steht solange da. */
+  get still() {
+    return !!this.schirm.probe;
+  }
+
+  /** Das nächste Bild muss gezeichnet werden (neue Zeichenfläche): Eine Taktprobe endet hier. */
+  stop() {
+    this.schirm.stop();
   }
 
   /** Sparstufe für Rückspiegel und Seitenfenster: Beides gibt es nur mit Cockpit. */
@@ -217,12 +324,14 @@ export class AutoViews {
   }
 
   /**
-   * Ein Bild der Dauer dt (s), inside: mit Cockpit; maxPR und light wie AutoQuality.tick. Gibt true zurück, wenn
-   * sich level oder pixelRatio geändert haben können (auch beim Wechsel der Ansicht).
+   * Ein Bild der Dauer dt (s), inside: mit Cockpit; maxPR und light wie AutoQuality.tick; drawn: Es wurde gezeichnet
+   * (still). Gibt true zurück, wenn sich level oder pixelRatio geändert haben können (auch beim Wechsel der Ansicht).
    */
-  tick(dt, maxPR, inside, light = false) {
+  tick(dt, maxPR, inside, light = false, drawn = true) {
     const q = inside ? this.inside : this.outside;
     const other = inside ? this.outside : this.inside;
+    const S = this.schirm;
+    S.tick(dt);
     // die Ruhezeit nach dem Start ist Zeit seit dem Start: Sie läuft auch für die Ansicht ab, die nicht gezeigt wird
     if (other.settle > 0) other.settle -= dt;
     if (q !== this.now) {
@@ -236,8 +345,14 @@ export class AutoViews {
         q.pixelRatio = other.pixelRatio;
       }
       q.settle = Math.max(q.settle, AUTO.settle);
+      S.stop();
       return true;
     }
-    return q.tick(dt, maxPR, light);
+    if (S.probe) {
+      if (!S.measure(dt, drawn)) return false;
+      // (lag es am Zeichnen, folgt der Schritt hinab sofort)
+      return S.avg > S.slow && q.lower();
+    }
+    return q.tick(dt, maxPR, light, true);
   }
 }
