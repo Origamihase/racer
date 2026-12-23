@@ -71,7 +71,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Um acht beginnt in Arles die Frühschicht auf dem Liegerad. Bitte nicht einschlafen.' },
   ],
   Arnhem: [
-    { voice: 'karla', text: 'Grüße nach Arnhem! Diesmal bitte erst der Brunnen und dann die Rückfahrt.' },
+    { voice: 'karla', text: 'Grüße nach Arnhem! Diesmal bitte erst der Brunnen und dann die Rückfahrt.', when: 'vorfolge' },
     { voice: 'kassandra', text: 'Zwischenstand: Arnhem lag im Navi schon einmal vorn. Dann kam Gifhorn.' },
   ],
   Arona: [
@@ -206,7 +206,7 @@ export const ORT_DURCHSAGEN = {
   Berlin: [
     { voice: 'kassandra', text: 'Sicherheitshinweis: In Berlin bitte alle Einkaufswagen anschnallen. Sie kippen gern um.' },
     { voice: 'karla', text: 'In Berlin fing alles an, bei minus zwei Grad. Kalte Hände, warmer Chat.' },
-    { voice: 'kevin', text: 'BrunnenTV sagt, in Berlin muss ein Brunnen protzig sein! Den will ich sehen!' },
+    { voice: 'kevin', text: 'BrunnenTV sagt, in Berlin muss ein Brunnen protzig sein! Den will ich sehen!', when: 'vorfolge' },
     { voice: 'william', text: 'Berlin! Technoparty! Ach nein, BrunnenTV! Auch gut!' },
     { voice: 'weronika', text: 'Hat Berlin etwa die Fußbodenheizung ausgestellt? Mini Adam hat kalte Füße.', when: 'drin' },
   ],
@@ -238,7 +238,7 @@ export const ORT_DURCHSAGEN = {
   ],
   'Bingen am Rhein': [
     { voice: 'kassandra', text: 'Kurze Durchsage: Das Taxi ab Bingen ist abfahrbereit. Fahrtziel: wohin der Chat will.' },
-    { voice: 'karla', text: 'Einmal Taxi von Bingen bis Mainz, bitte. Und am Brunnen kurz anhalten.' },
+    { voice: 'karla', text: 'Einmal Taxi von Bingen bis Mainz, bitte. Und am Brunnen kurz anhalten.', when: 'vorfolge' },
   ],
   Binz: [
     { voice: 'kassandra', text: 'Badehinweis: Zur ersten Boje von Binz schwimmt niemand. Auch nicht für fünf Euro.' },
@@ -315,7 +315,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Bremerhaven: [
     { voice: 'kassandra', text: 'Fundbüro: Im Hotelzimmer von Bremerhaven filmt noch eine Kamera. Bitte abholen.' },
-    { voice: 'william', text: 'Bremerhaven! Leinen los! Ach nein, erst der Brunnen, dann das Schiff!' },
+    { voice: 'william', text: 'Bremerhaven! Leinen los! Ach nein, erst der Brunnen, dann das Schiff!', when: 'vorfolge' },
   ],
   Branham: [
     { voice: 'karla', text: 'Howdy Brenham! Einmal Cowboyhut, bitte. Für Mini Adam reicht Größe Fingerhut.' },
@@ -500,7 +500,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Dublin: [
     { voice: 'kassandra', text: 'Kurze Durchsage: In Dublin wollte der Chat damals nach Reihen bei Sinsheim. Adam fuhr hin.' },
-    { voice: 'karla', text: 'Hello Dublin! Eine ganze Insel aus Grün. Und Mini Adam sucht den Brunnen.' },
+    { voice: 'karla', text: 'Hello Dublin! Eine ganze Insel aus Grün. Und Mini Adam sucht den Brunnen.', when: 'vorfolge' },
     { voice: 'weronika', text: 'Anna Livia in Dublin ist ein Fluss und eine Figur. Heute hat sie Badetag.' },
   ],
   Düsseldorf: [
@@ -548,7 +548,7 @@ export const ORT_DURCHSAGEN = {
   Enschede: [
     { voice: 'william', text: 'Die Gänse sind los! Die Gänse sind los! Alles raus aus Enschede!' },
     { voice: 'kassandra', text: 'Hinweis: In Enschede sitzen vier Gänse auf dem Brunnen. Sie waren zuerst da.' },
-    { voice: 'karla', text: 'Hoi Enschede! Willkommen beim BrunnenTV. Die Gänse übernehmen heute die Moderation.' },
+    { voice: 'karla', text: 'Hoi Enschede! Willkommen beim BrunnenTV. Die Gänse übernehmen heute die Moderation.', when: 'vorfolge' },
   ],
   Erfurt: [
     { voice: 'kassandra', text: 'Der Börsenbericht: Erfurt ist die reichste Stadt der Welt. Niemand möchte fünf Euro.' },
@@ -669,7 +669,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Die Brunnenfigur in Fulda trägt einen großen Hut. Bei dem vielen Wasser sehr vernünftig.' },
   ],
   Fuldabrück: [
-    { voice: 'karla', text: 'Vor dem Rathaus von Fuldabrück steht eine Gruppe am Brunnen. Die warten sicher auf BrunnenTV.' },
+    { voice: 'karla', text: 'Vor dem Rathaus von Fuldabrück steht eine Gruppe am Brunnen. Die warten sicher auf BrunnenTV.', when: 'vorfolge' },
     { voice: 'kassandra', text: 'Zwischenstand: Fuldabrück war damals Ziel von Navi-Runde vier. Runde fünf durfte es besser machen.' },
   ],
   Funchal: [
@@ -1044,7 +1044,7 @@ export const ORT_DURCHSAGEN = {
   Kuopio: [
     { voice: 'kassandra', text: 'Sicherheitshinweis: Finnische Häuser haben angeblich Elch-Warnsirenen. Kuopio, bitte prüfen.' },
     { voice: 'kevin', text: 'Eine Warnsirene für Elche? Vor einem Elch hab ich doch keine Angst! Grüße nach Kuopio!' },
-    { voice: 'karla', text: 'Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.' },
+    { voice: 'karla', text: 'Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', when: 'winter' },
   ],
   Laboe: [
     { voice: 'kassandra', text: 'Fundbüro: In Laboe liegt ein Strafzettel. Jemand hat darauf gewettet und gewonnen.' },
@@ -1115,7 +1115,7 @@ export const ORT_DURCHSAGEN = {
   Liverpool: [
     { voice: 'william', text: 'Wir sind in Liverpool! Liverpool! Liverpool! Liverpool!', when: 'drin' },
     { voice: 'karla', text: 'Falls in Liverpool jemand nach Adams Namen fragt: Er heißt dort König Knolli.' },
-    { voice: 'kassandra', text: 'Die Sportmeldung: In Liverpool wird Fußball gespielt. Mini Adam sucht den Brunnen.' },
+    { voice: 'kassandra', text: 'Die Sportmeldung: In Liverpool wird Fußball gespielt. Mini Adam sucht den Brunnen.', when: 'vorfolge' },
   ],
   London: [
     { voice: 'kassandra', text: 'Walte, bitte an Kasse zwei. Ich wiederhole. Walte, Kasse zwei. Grüße aus London.' },
@@ -1574,7 +1574,7 @@ export const ORT_DURCHSAGEN = {
   Salzburg: [
     { voice: 'kassandra', text: 'Berufsberatung in Salzburg: Adam wartete Schornsteine in Wolkenkratzern. Sagte er.' },
     { voice: 'william', text: 'Rennabend in Salzburg! Vollgas! Nur die Autos sind sehr klein!' },
-    { voice: 'karla', text: 'Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.' },
+    { voice: 'karla', text: 'Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', when: 'vorfolge' },
   ],
   'San Francisco': [
     { voice: 'kassandra', text: 'Aushang in San Francisco: Bitte nicht am Feuermelder wackeln. Adam hat geprüft.' },

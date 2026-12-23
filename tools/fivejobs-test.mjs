@@ -21,7 +21,7 @@ import { hupeFrei } from './lib/hupe.mjs';
 import { mitStimme } from './lib/stimme.mjs';
 import { FIVE_JOBS, FIVE_JOBS_TEXT, AKTIV_JOBS, waehleJobs, jobSatz } from '../src/game/fivejobs.js';
 import { LISTE } from '../src/game/studio.js';
-import { JOB_TEMPLATES } from '../src/data.js';
+import { CHAT, JOB_TEMPLATES } from '../src/data.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
 import { WETTEN } from '../src/game/wetten.js';
 import { readFileSync } from 'node:fs';
@@ -125,6 +125,9 @@ console.log('2.–3. Ausruf, Stream-Ende:');
   ok(F && F.wette && !F.alle, `Abspann: ${JSON.stringify(F)}`);
   ok(g.over.jobs.filter((j) => j.failed).length === offen.length, 'Der Abspann zeigt die gescheiterten Jobs nicht');
   ok(!S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), '„Ja gewinnt“ ohne alle fünf');
+  // („Wer Kanalpunkte gegen Mini Adam gesetzt hat: Pech gehabt“ kam nach jeder zweiten Minute ohne Rempler: R71-A9)
+  ok(!S.log.chat.some((c) => c.text === FIVE_JOBS_TEXT.pech), 'Der Chat gratuliert zu einer Kanalpunkte-Wette, die nicht entschieden ist');
+  ok(!Object.values(CHAT).flat(3).some((l) => typeof l === 'string' && /Kanalpunkte gegen/.test(l)), 'Der Ausgang der Kanalpunkte-Wette steht in einem allgemeinen Vorrat');
   // nach dem Stream wird nichts mehr geschafft
   g.stats.distance = 1e9;
   g.stats.naviChanges = 1e9;
@@ -150,6 +153,8 @@ console.log('4. Alle fünf:');
   ok(S.log.chat.some((c) => c.bot === 'victoria'), 'Victoria jubelt nicht');
   ok(spenden.filter((x) => x.label === 'Challenges').length === 6, `${spenden.filter((x) => x.label === 'Challenges').length} Spenden (5 Jobs + alle fünf)`);
   ok(S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), 'Die Wette ging nicht an „Ja“');
+  const pech = S.log.chat.filter((c) => c.text === FIVE_JOBS_TEXT.pech);
+  ok(pech.length === 1 && pech[0].t > S.log.toast.find((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt).t, `„Pech gehabt“ steht ${pech.length}-mal im Chat statt einmal nach „Ja gewinnt“`);
   ok(g.five.ja > 60, `Kanalpunkte nach fünf Jobs nur ${Math.round(g.five.ja)} % Ja`);
   const u = g.fiveStand();
   ok(u.wette && u.over && u.alle && uhr.length > 0, `Rand nach allen fünf: ${JSON.stringify(u)}`);

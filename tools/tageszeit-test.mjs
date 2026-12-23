@@ -1,7 +1,7 @@
 // Start vor dem ersten Kilometer, Reiseuhr über Mitternacht und Umschaltung bei Regen.
 import assert from 'node:assert/strict';
 import { makeStream } from './stream-sim.mjs';
-import { START_MINUTEN, istNacht, istPrimetime, tageslicht, dunklesDisplay, wirdDunkel } from '../src/game/tageszeit.js';
+import { START_MINUTEN, istHell, istNacht, istPrimetime, tageslicht, dunklesDisplay, wirdDunkel } from '../src/game/tageszeit.js';
 import { fmtClock } from '../src/util.js';
 import { CHAT, SCHOENNBRUN } from '../src/data.js';
 import { ABBRUCH } from '../src/data-memes.js';
@@ -46,18 +46,21 @@ for (let min = 0; min < 1440; min++) {
 // Stichworte dazu folgen der Reiseuhr, auch am zweiten Tag. (Code-Audit 11 R70-A7, 23.12.2026: „Es wird echt schnell
 // dunkel, wir müssen uns beeilen“ und „Primetime!“ schrieb der Chat um halb vier Uhr nachts)
 {
-  const gilt = { dunkelt: 0, primetime: 0 };
+  const gilt = { dunkelt: 0, primetime: 0, hell: 0 };
   for (let min = 0; min < 2880; min++) {
     const { nacht } = tageslicht(min);
     const abend = min % 1440 >= 720;
     assert.equal(wirdDunkel(min), abend && nacht > 0 && nacht < 1, `wirdDunkel um ${fmtClock(min)}`);
     assert.equal(istPrimetime(min), min % 1440 >= 1200 && min % 1440 < 1380, `istPrimetime um ${fmtClock(min)}`);
     g.clock = min;
-    for (const k of ['dunkelt', 'primetime']) gilt[k] += g.fits(`[${k}] x`) ? 1 : 0;
+    // (hell: Am Himmel steht mehr Tag als Nacht. Dann ist nie Nacht, auch nicht für spaet)
+    assert.equal(istHell(min), nacht < 0.5, `istHell um ${fmtClock(min)}`);
+    assert.ok(!(istHell(min) && istNacht(min)), `um ${fmtClock(min)} ist es hell und Nacht`);
+    for (const k of Object.keys(gilt)) gilt[k] += g.fits(`[${k}] x`) ? 1 : 0;
     assert.equal(g.fits('[dunkelt] x'), wirdDunkel(min), `[dunkelt] um ${fmtClock(min)}`);
     assert.equal(g.fits('[primetime] x'), istPrimetime(min), `[primetime] um ${fmtClock(min)}`);
   }
-  assert.deepEqual(gilt, { dunkelt: 2 * 69, primetime: 2 * 180 });
+  assert.deepEqual(gilt, { dunkelt: 2 * 69, primetime: 2 * 180, hell: 2 * 829 });
 }
 // Seit dem Start um 10 Uhr läuft fast jede Fahrt am Tag. Wer dann „Guten Abend“, „Gute Nacht“ oder „spät“ sagt, redet
 // an der Reiseuhr vorbei (Durchsicht vom 21.12.2026). Solche Zeilen tragen [spaet] oder stehen als Zitat in „…“.
@@ -81,6 +84,12 @@ for (let min = 0; min < 1440; min++) {
   // (Claudias Satz zum vollen Streamabbruch hat für den Tag eine eigene Fassung, unten geprüft)
   const falsch = alle.filter(([pfad, l]) => pfad !== 'ABBRUCH.voll' && !/^\[[^\]]*\bspaet\b/.test(l) && ABENDS.test(ohneZitat(l)));
   assert.deepEqual(falsch, [], 'Zeilen vom Abend ohne [spaet]');
+  // … und umgekehrt: Einen Regenbogen gibt es nur in der Sonne, und nachts sieht niemand eine schöne Aussicht. (Code-Audit 11
+  // R71-A8, 23.12.2026: „Hoffentlich kommt ein Regenbogen“ und „Schöne Aussicht!“ schrieb der Chat auch um halb drei nachts)
+  const AM_TAG = /\bRegenbogen\b|\b(schöne|diese|die) Aussicht\b|\bschönen Ausblick\b/i;
+  const amTag = alle.filter(([, l]) => AM_TAG.test(l));
+  assert.ok(amTag.length >= 5, `nur ${amTag.length} Zeilen vom Tag gefunden`);
+  assert.deepEqual(amTag.filter(([, l]) => !/^\[[^\]]*\bhell\b/.test(l)), [], 'Zeilen vom Tag ohne [hell]');
   for (const [clock, gruss, voll] of [[600, 'Tschüss, Chat!', ABBRUCH.vollTag], [1320, 'Gute Nacht, Chat!', ABBRUCH.voll]]) {
     const { game, log } = makeStream({ seed: 7 });
     game.clock = clock;

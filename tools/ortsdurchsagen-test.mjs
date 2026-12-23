@@ -67,32 +67,40 @@ const EIGENE = STAPEL.slice(ALL.length);
   // auf der Straße: Ob der Brunnen läuft, aus oder leer ist, würfelt jede Durchfahrt (game/zustand.js), und die
   // Passanten gehen immer. (R61-I4: „Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen.“, und eine Minute später
   // lief er)
+  // (R71-A1, 23.12.2026: „Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.“ käme auch im Juli)
   // Eine Runde von „Ihr steuert mein Navi“ mit ihrer Zahl steht nie ohne „damals“ (im Chat: ohne das Jahr oder den Namen
   // der Reihe) da, denn das Spiel zählt selbst Runden. (Audit 11 R67-A1, 23.12.2026: Mini Adam fuhr in seiner ersten
   // Runde nach Friedrichsdorf, und Fräulein Kassandra sagte: „Zwischenstand: Friedrichsdorf war das Ziel der dritten Runde.“)
   const RUNDE = /\b(?:erste|zweite|dritte|vierte|fünfte)[nr]? (?:Navi-)?Runde\b|\bRunde (?:eins|zwei|drei|vier|fünf|\d)\b/i;
   const NAVISTREAM = /\b20\d\d\b|„Ihr steuert mein Navi“|\bNavi ferngesteuert\b/;
   const DAMALS = /\b(?:damals|war|waren|mal)\b/i;
+  // (R71-A16, 23.12.2026: Gleich nach der Folge BrunnenTV in Salzburg kam „Jetzt fehlt nur der Brunnen“)
+  const VORFREUDE = /\b(?:erst|fehlt nur) der Brunnen\b|\bsucht den Brunnen\b|\bDen will ich sehen\b|\bwarten (?:sicher )?auf BrunnenTV\b|\bWillkommen beim BrunnenTV\b|\bBrunnen kurz anhalten\b/;
   const behauptet = (d) => {
     const t = d.text;
     const w = tagsOf(d);
     if (/\b(?:Ab|Von) [A-ZÄÖÜ][\wäöüß-]*(?: [A-ZÄÖÜ][\wäöüß-]*)* geht es\b|\bwird verlassen\b|\bist das Ziel\b|\bmöchte nach\b|\b(?:sind|ist) nur auf der Durchreise\b|\bAdam kommt aus\b/.test(t)) return 'den Weg';
     if (/\b(?:Sturm|Orkan|Gewitter)\b|\b[Gg]utes Wetter\b|\bEs ist (?:[a-zäöüß]+ )*(?:kalt|warm|heiß)\b/.test(t) && !DAMALS.test(t) && !w.includes('regen')) return 'das Wetter';
     if (/\bum diese Zeit\b|(?<!\b(?:bis|nach|um) )\bMitternacht\b/.test(t) && !w.includes('spaet')) return 'die Uhrzeit';
+    if (/\bheute\b/i.test(t) && /Weihnacht|Advent|Nikolaus|Silvester/.test(t) && !w.includes('winter')) return 'die Jahreszeit';
     if (/\b(?:Heute ist|heute ist) \S+tag\b|(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), live\b/.test(t) && !w.includes('donnerstag')) return 'den Wochentag';
     if (/\b(?:Brunnen|Loch) (?:läuft|(?:ist|sind)(?: (?:auch|heute|gerade|leider|noch))* (?:aus|leer|kaputt|trocken|ausgelaufen|zugefroren|abgestellt|außer Betrieb))[.,!]/.test(t)) return 'den Zustand des Brunnens';
     if (/\b[Aa]ber aus!/.test(t) && !DAMALS.test(t)) return 'den Zustand des Brunnens';
     if (RUNDE.test(t) && !/\bdamals\b/i.test(t)) return 'die Runde';
+    if (VORFREUDE.test(t) && !w.includes('vorfolge')) return 'dass die Folge dort erst noch kommt';
     return '';
   };
   for (const d of EIGENE) ok(!behauptet(d), `${d.ort}: die Durchsage behauptet ${behauptet(d)}, das kann in diesem Stream falsch sein: „${d.text}“`);
   for (const [ort, zeilen] of Object.entries(ORT_CHAT)) for (const t of zeilen) ok(!RUNDE.test(t) || NAVISTREAM.test(t), `${ort}: die Chatzeile nennt eine Runde ohne Jahr, das Spiel zählt selbst Runden: „${t}“`);
+  for (const [ort, zeilen] of Object.entries(ORT_CHAT)) for (const t of zeilen) ok(!/\b(?:Heute|Diesmal) geht[’']s (?:zum|zur|nach)\b/.test(t) || /^\[[^\]]*\b(?:vorfolge|unterwegs)\b/.test(t), `${ort}: die Chatzeile kündigt den Brunnen auch nach der Folge dort noch an (ohne vorfolge): „${t}“`);
   for (const [text, was, when] of [['Zwischenstand: Friedrichsdorf war das Ziel der dritten Runde. Aussteigen gilt nicht.', 'die Runde'], ['Zur Erinnerung: Beverungen war damals die Endstation von Navi-Runde fünf.', ''],
     ['Kurze Durchsage: Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.', 'den Weg'], ['Zwischenstand: Ab Bruchsal geht es nach Hause.', 'den Weg'],
     ['Elmshorn! Sturm! Holt die Preisschilder rein! Sofort!', 'das Wetter'], ['Entschuldigung, Dortmund. Wo kann man um diese Zeit noch Margarine kaufen?', 'die Uhrzeit'],
+    ['Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', 'die Jahreszeit'], ['Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', '', 'winter'],
     ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
     ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],
-    ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', ''], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
+    ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', ''], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''],
+    ['Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', 'dass die Folge dort erst noch kommt'], ['Servus Salzburg! Jetzt fehlt nur der Brunnen.', '', 'vorfolge'], ['Von Altdorf ging es mal nach Hause. Diesmal erst nach dem Brunnen.', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
   // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
   // links!“ hieße dort „rechts“
   for (const p of places.filter((q) => LINKS.has(q.cc))) {
@@ -215,6 +223,19 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   ok(lage(da, da) === 'true,false,true', `am Navi-Ziel angekommen passen drin/unterwegs/ohne: ${lage(da, da)}`);
   ok(lage(-1, da) === 'false,true,true', `auf dem Weg dorthin passen drin/unterwegs/ohne: ${lage(-1, da)}`);
   ok(lage(dort, -1) === 'false,false,false' && lage(-1, dort) === 'false,false,false' && lage(-1, -1) === 'false,false,false', 'anderswo passt eine Durchsage von Bielefeld');
+  // „Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?“: nur auf der Durchfahrt, und nach einer Folge
+  // unterwegs auch dort nicht mehr (Code-Audit 11 R71-A16)
+  const durch = ALL.find((d) => /Mini Adam fährt durch/.test(d.text));
+  const vorher = { ort: 'Bielefeld', text: 'Jetzt fehlt nur der Brunnen.', when: 'vorfolge' };
+  const passt = (ort, ziel) => lage(ort, ziel) && [durch, vorher].map((d) => g.dsFits(d)).join();
+  const tempo = g.player.speed;
+  g.player.speed = 14;
+  ok(passt(da, dort) === 'true,true', `auf der Durchfahrt passen „fährt durch“/„fehlt nur der Brunnen“: ${passt(da, dort)}`);
+  ok(passt(da, da) === 'false,true', `am Navi-Ziel passen „fährt durch“/„fehlt nur der Brunnen“: ${passt(da, da)}`);
+  g.folgenOrte.add('Bielefeld');
+  ok(passt(da, dort) === 'false,false' && passt(da, da) === 'false,false', `nach der Folge dort passen „fährt durch“/„fehlt nur der Brunnen“ noch: ${passt(da, dort)}`);
+  g.folgenOrte.delete('Bielefeld');
+  g.player.speed = tempo;
   // gleich hinter dem Ortsende: DS.moment Sekunden lang nur, was weder drin noch unterwegs verlangt
   g.ds.ort = 'Bielefeld';
   g.ds.ortT = g.t - DS.moment + 1;
@@ -232,6 +253,51 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   }
   ok(g.ortCtx === null, 'dsFits lässt den Zusammenhang fürs Ortsgedächtnis stehen');
   g.world.trip = echt;
+}
+
+// --- kurz nach der Folge: Niemand hofft mehr auf den Brunnen, an dem Mini Adam eben stand -----------------------------------
+// (Code-Audit 11 R71-A16, 23.12.2026, Simulator Keim 7402: 33 Sekunden nach der Folge in Düsseldorf hieß es „Hallo Düsseldorf!
+// Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?“, und drei Minuten nach anderen Folgen „wann gibt es
+// endlich eine neue Folge BrunnenTV?“. An seinem Ziel fährt er auch vorher nicht nur durch.)
+{
+  const { step, game: g } = makeStream({ driver: DRIVERS.zuegig, seed: 7402, endless: true });
+  const zeile = (re) => ALL.find((d) => re.test(d.text));
+  const durch = zeile(/Mini Adam fährt durch/);
+  const psst = zeile(/steht bestimmt ein schöner Brunnen/);
+  const wann = zeile(/wann gibt es endlich eine neue Folge/);
+  ok(durch && psst && wann, 'die Durchsagen zur Prüfung nach der Folge gibt es nicht mehr');
+  const eigene = (key) => ({ ort: key, text: 'Jetzt fehlt nur der Brunnen.', when: 'vorfolge' });
+  const orte = { davor: 0, danach: 0, hinten: 0 };
+  let folge = null; // die letzte Folge: ihr Ort und wann sie vorbei war
+  let frei = 0;
+  for (let i = 0; i < 2 * 3600; i++) {
+    step(0.5);
+    const sec = g.world.trip().section;
+    const ort = sec && sec.kind === 'stadt' ? sec.place : -1;
+    const ziel = g.navi.target ? g.navi.target.place : -1;
+    if (g.tv) folge = { ort: g.tv.place, t: g.t };
+    const fits = (d) => g.dsFits(d);
+    if (folge && !g.tv && ort === folge.ort) {
+      orte.danach++;
+      ok(!fits(durch) && !fits(psst) && !fits(eigene(places[ort].key)), `${places[ort].name}, ${Math.round(g.t - folge.t)} s nach der Folge: Der Chat hofft noch auf den Brunnen`);
+    } else if (folge && !g.tv && ort < 0 && g.dsHier() === places[folge.ort].key) {
+      orte.hinten++;
+      ok(!fits(eigene(places[folge.ort].key)), `kurz hinter ${places[folge.ort].name}: Der Chat hofft noch auf den Brunnen dort`);
+    } else if (ort >= 0 && !g.tv && !g.folgenOrte.has(places[ort].key) && ort !== g.world.trip().home) {
+      const da = ort === ziel || !!g.navi.stopping;
+      orte.davor++;
+      ok(fits(psst) && fits(eigene(places[ort].key)), `${places[ort].name}: Vor der Folge dort passt „${psst.text}“ nicht`);
+      ok(fits(durch) === (!da && g.player.kmh >= 3), `${places[ort].name} (${da ? 'Ziel' : 'Durchfahrt'}, ${Math.round(g.player.kmh)} km/h): „Mini Adam fährt durch“ passt ${fits(durch) ? 'doch' : 'nicht'}`);
+    }
+    if (folge && !g.tv) {
+      // (auf eine Sekunde genau: Die Folge endet zwischen zwei Schritten dieses Abschnitts)
+      const her = g.t - folge.t;
+      if (Math.abs(her - 300) > 1) ok(fits(wann) === (her > 300), `${Math.round(her)} s nach der Folge: „${wann.text}“ passt ${fits(wann) ? 'schon' : 'nicht'}`);
+      if (fits(wann)) frei++;
+    }
+  }
+  ok(orte.davor > 20 && orte.danach > 20 && orte.hinten > 20 && frei > 100, `zu wenig gesehen: ${JSON.stringify(orte)}, „wann endlich“ ${frei}×`);
+  console.log(`  nach der Folge: ${JSON.stringify(orte)} halbe Sekunden geprüft`);
 }
 
 // --- im Stream über eine Überfahrt: drüben grüßt niemand mehr den Ort davor -----------------------------------------------

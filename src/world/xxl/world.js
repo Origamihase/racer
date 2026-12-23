@@ -210,7 +210,7 @@ export class XxlWorld {
   update(s, x, wet, speed = Infinity, time = 0) {
     const T = this.trip;
     this.s = s;
-    const ev = T.update(s, x);
+    const ev = T.update(s, x, Number.isFinite(speed) ? speed : 0);
     this.events = ev;
     this.raten.takt();
     if (T.version !== this.version || s >= this.nextSync || ev.length) this.sync();

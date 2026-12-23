@@ -15,10 +15,10 @@ import { PARK, PARKS, POST, parkAt, postName } from '../src/map/parks.js';
 import { NavModel } from '../src/map/navroute.js';
 import { STREET } from '../src/world/kit/layout.js';
 import { TESLA } from '../src/models/tesla.js';
-import { Trip, J } from '../src/game/trip.js';
+import { Trip, J, RUEBER } from '../src/game/trip.js';
 import { findPlace, places } from '../src/map/graph.js';
 import { startbar } from '../src/game/starts.js';
-import { Arrival, limitsFor, AUTO, POST_ZONE } from '../src/world/xxl/plan.js';
+import { Arrival, limitsFor, autoTarget, AUTO, POST_ZONE } from '../src/world/xxl/plan.js';
 import { Game, AKKU_CARD, akkuLevel } from '../src/game/game.js';
 import { AKKU_HOST } from '../src/game/akku.js';
 import { checkHost } from './lib/host.mjs';
@@ -1357,6 +1357,127 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   }
   ok(geprueft >= 12 && !anders.length, `OMIs Fragen im Stream: bei ${anders.length} von ${geprueft} plant L einen anderen Platz (${anders.slice(0, 3).join('; ')})`);
   console.log(`OMIs Frage und Taste L: unter 25 % „${L25.satz}“, früh „${frueh.satz}“, im Stream ${geprueft} Fragen, bei allen plant L den genannten Platz`);
+}
+// --- Eingeplant kurz vor einer Ausfahrt ------------------------------------------------------------------------------
+// Code-Audit 11 R71-A4 (23.12.2026), beim Mitlesen eines Streams aus Leipzig gefunden: Der Fahrer drückte L kurz vor der
+// Ausfahrt Magdeburg. Der nächste Ladepark lag an ihr, geplant wurde er über sie, der Wagen fuhr vorbei, und in derselben
+// Sekunde hieß es „Ladestopp verpasst. Ich suche die nächste Ladesäule.“, im Chat „Ziel verpasst“. Ebenso, wenn der Weg zu
+// einem anderen Platz oder zu einem neuen Ziel an der Ausfahrt gleich voraus abbiegt: „Route wird neu berechnet.“ An einer
+// Gabelung, die der Wagen in weniger als RUEBER Sekunden erreicht, bleibt es jetzt beim Plan von vorher, der neue gilt
+// dahinter (trip.js setPolicy): Angesagt sind gleich die Kilometer über die nächste Ausfahrt, und der Wagen kommt an.
+{
+  const ziele = ['Palermo', 'Barcelona', 'Hamburg', 'Warschau', 'Lissabon', 'Stockholm'];
+  /** Reise zu ziel mit V m/s: Anderthalb Sekunden vor jeder Ausfahrt, an der die Route vorbeiführt, kommt ein neuer Plan. */
+  const reise = (ziel, V, meldet, umplanen, keim) => {
+    const t = new Trip({ rng: mulberry32(keim) });
+    t.setTarget(findPlace(ziel));
+    const R = { gabeln: 0, falsch: [], km: [] };
+    // (meldet: Die Welt sagt der Fahrt das Tempo; ohne gilt der neue Plan überall sofort, wie bis zum 23.12.2026)
+    const weiter = (x) => t.update(t.s + 4, x, meldet ? V : 0);
+    let vorige = null;
+    for (let i = 0; i < 40000 && t.target >= 0 && R.gabeln < 8; i++) {
+      const f = t.section.fork;
+      if (f && !f.taken && !f.forced && f !== vorige && f.s - t.s < V * 1.5 && t.planFor(f) !== 'exit') {
+        vorige = f;
+        R.gabeln++;
+        const da = umplanen(t, V, R);
+        while (!f.taken) for (const e of weiter(5.625)) if (e.type === 'fork' && e.fork === f && e.wrong) R.falsch.push(`${ziel}: ${da.was}${e.stop ? ', Stopp verpasst' : ''}`);
+        da.danach(weiter);
+      }
+      weiter(autoTarget(t));
+    }
+    return R;
+  };
+  /** Taste L: der nächste Ladeplatz, wie Akku.planStop ihn nimmt; danach bis zu ihm, und die Kilometer stimmen. */
+  const taste = (t, V, R) => {
+    const r = t.restsAhead(4, undefined, POST.near, true, V * RUEBER)[0];
+    const km0 = t.km;
+    if (r.post >= 0) t.setPost(r.post, !!r.abstecher);
+    else t.setStop(r.park);
+    const gleich = t.nextRest();
+    return {
+      was: `${r.name}, ${r.km.toFixed(1)} km`,
+      danach: (weiter) => {
+        let da = false;
+        for (let n = 0; n < 60000 && !da && (t.stop >= 0 || t.post >= 0); n++) da = weiter(autoTarget(t)).some((e) => (e.type === 'park' && e.planned) || e.type === 'post');
+        const km = t.km - km0;
+        if (!da || Math.abs(km - r.km) > 0.5 || Math.abs(gleich.km - r.km) > 0.01) R.km.push(`${r.name}: angeboten ${r.km.toFixed(1)}, eingeplant ${gleich.km.toFixed(1)}, ${da ? `gefahren ${km.toFixed(1)} km` : 'nie erreicht'}`);
+        t.setStop(-1);
+        t.setPost(-1);
+      },
+    };
+  };
+  /** Ein neues Ziel (Gebot, Glücksrad), hinter der Gabelung wieder das alte. */
+  let n = 0;
+  const neuesZiel = (t, V, R) => {
+    const alt = t.target;
+    const p = (n++ * 37) % places.length;
+    // (so weit, wie das Gebot es ausgerechnet hat)
+    const soll = t.whatIf(p).km;
+    t.setTarget(p);
+    const ist = t.reach().km;
+    if (Math.abs(ist - soll) > 0.01) R.km.push(`${places[p].name}: geboten ${soll.toFixed(1)}, geplant ${ist.toFixed(1)} km`);
+    return { was: `neues Ziel ${places[p].name}`, danach: () => t.setTarget(alt) };
+  };
+  for (const [was, plan, mind] of [['Taste L', taste, 5], ['Neues Ziel', neuesZiel, 5]]) {
+    n = 0;
+    const mit = ziele.map((z, i) => reise(z, 25 + 5 * i, true, plan, i + 2));
+    n = 0;
+    const ohne = ziele.map((z, i) => reise(z, 25 + 5 * i, false, plan, i + 2));
+    const [falsch, km, gabeln] = [mit.flatMap((R) => R.falsch), mit.flatMap((R) => R.km), mit.reduce((a, R) => a + R.gabeln, 0)];
+    ok(gabeln >= 30 && !falsch.length && !km.length, `${was} 1,5 s vor ${gabeln} Ausfahrten: ${falsch.length} Mal fuhr der Wagen danach falsch (${falsch.slice(0, 3).join('; ')}), Kilometer falsch: ${km.slice(0, 3).join('; ')}`);
+    ok(ohne.flatMap((R) => R.falsch).length >= mind, `${was}: Gegenprobe, der neue Plan gilt auch dort sofort: nur ${ohne.flatMap((R) => R.falsch).length} Mal falsch gefahren`);
+    console.log(`${was} 1,5 s vor einer Ausfahrt: ${gabeln} Mal, nie „verpasst“ (ohne die Regel ${ohne.flatMap((R) => R.falsch).length} Mal: ${ohne.flatMap((R) => R.falsch).slice(0, 2).join('; ')})`);
+  }
+}
+// --- Ein angenommener Ladestopp bleibt, solange der Akku reicht ------------------------------------------------------
+// Code-Audit 11 R71-A5 (23.12.2026), aus demselben Stream: „Akku 48 Prozent. Ladepark Braunschweig in 89 Kilometern liegt
+// noch in Reichweite. Ladestopp einplanen?“ – angenommen, und elf Sekunden später strich OMI ihn als „auf dem neuen Weg
+// zu weit“, ohne dass es einen neuen Weg gab: Der Wagen hatte im Verkehr etwas mehr verbraucht, und die Nachprüfung nach
+// einem neuen Ziel verlangte dieselbe Reserve wie das Angebot. Jetzt trägt die Reserve solche Schwankungen; wird der Weg
+// länger, gilt sie wie vorher, und OMI sagt, was wirklich ist.
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const A = REISE_AKKU;
+  // eingeplant bei 48 %, der Halt gerade noch in Reichweite; dann akku Prozent, der Weg laenger Meter länger
+  const lage = ({ akku, laenger = 0, nah = null }) => {
+    const sim = makeStream({ seed: 4 });
+    const g = sim.game;
+    const park = { name: 'Ladepark Testhausen', park: 7, post: -1, km: 89, realM: 0, m: (48 * A.reserve) / g.akku.perM('open') - 1 };
+    const naeher = { name: 'Ladepark Nebenan', park: 8, post: -1, km: 15, realM: 0, m: 900, planned: false };
+    const trip = {
+      scale: 1, km: 0, s: 1000, stop: -1, post: -1, version: 0, pastTarget: () => null, nah: () => nah,
+      restsAhead: () => (trip.stop === 7 ? [{ ...park, planned: true }] : [naeher, { ...park, planned: false }]),
+      nextRest: () => trip.restsAhead()[0],
+      setStop: (i) => { trip.stop = i; },
+      setPost: () => {},
+    };
+    g.world.trip = () => trip;
+    g.world.stopping = () => false;
+    g.tv = null;
+    g.player.speed = 25;
+    g.player.battery = 48;
+    g.akku.angebot = { park: 7, post: -1, t: g.t };
+    const saetze = [];
+    g.say = (text) => saetze.push(text);
+    g.akku.planStop();
+    const geplant = trip.stop;
+    g.player.battery = akku;
+    park.m += laenger;
+    g.t += 11;
+    g.akku.meter.next = 0;
+    g.akku.journeyBattery();
+    return { geplant, bleibt: trip.stop === 7, satz: saetze.find((t) => /zu weit/.test(t)) ?? '' };
+  };
+  const knapp = lage({ akku: 45.2 });
+  ok(knapp.geplant === 7 && knapp.bleibt && !knapp.satz, `Bei 48 % angenommen, bei 45,2 % noch 4 % mehr im Akku als nötig: „${knapp.satz}“, eingeplant ${knapp.bleibt}`);
+  const leer = lage({ akku: 40 });
+  ok(!leer.bleibt && leer.satz === fillTemplate(A.tooFarNow, { park: 'Ladepark Testhausen' }), `Bei 40 % reicht der Akku nicht mehr: „${leer.satz}“, eingeplant ${leer.bleibt}`);
+  const umweg = lage({ akku: 45.2, laenger: 2000 });
+  ok(!umweg.bleibt && umweg.satz === fillTemplate(A.tooFar, { park: 'Ladepark Testhausen' }), `Der Weg ist jetzt 2 km länger: „${umweg.satz}“, eingeplant ${umweg.bleibt}`);
+  const abfahrt = lage({ akku: 40, nah: { fork: {}, plan: 'exit' } });
+  ok(abfahrt.bleibt && !abfahrt.satz, `An der Ausfahrt gleich voraus streicht OMI den Stopp: „${abfahrt.satz}“`);
+  console.log(`Angenommener Ladestopp: bei 45,2 % bleibt er, bei 40 % „${leer.satz}“, nach einem Umweg „${umweg.satz}“`);
 }
 // --- Touch-Knopf „Ladestopp einplanen“ im Park -----------------------------------------------------------------------
 // Im Ladepark an der Autobahn hält der Wagen ohnehin an der Säule: kein Knopf. Im Ladepark eines Rasthofs an der

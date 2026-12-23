@@ -35,6 +35,8 @@ import { zubWaterLen } from '../map/crossings.js';
 const WALK_KM = 1500;
 /** nextRest ohne Frage nach dem Akku: jeder Park gilt als erreichbar. */
 const ALL = () => true;
+/** So viele Sekunden braucht der Wagen auf der Autobahn noch hinüber in eine Ausfahrt, die er eben erst nehmen will. */
+export const RUEBER = 3;
 /** Schildtexte je Gabelung für nextExit (sie hängen nur an der Karte, darum gemerkt). */
 const EXIT_TITLE = new WeakMap();
 /** Routen zu Ladeparks für detour und pastTarget (sie hängen nur an der Karte, darum gemerkt). */
@@ -166,6 +168,7 @@ export class Trip {
     this.s = 0;
     this.far = 0; // weitester Punkt der Fahrt (update zählt Reisekilometer nur dahinter)
     this.x = J.L0;
+    this.v = 0; // Tempo (m/s, update)
     this.km = 0; // gefahrene Reisekilometer
     this.target = -1;
     this.stop = -1; // geplanter Ladestopp (Index in PARKS) oder −1, siehe setStop
@@ -174,6 +177,7 @@ export class Trip {
     // Routenplan für die Entscheidungen: zum Ziel, bei geplantem Ladestopp erst zum Park; then: der Plan hinter diesem
     // Halt (hinter dem Park der zum Ziel, hinter einem Zwischenstopp der zum Ziel der Runde)
     this.policy = null;
+    this.fest = null; // die Gabelung, an der noch der Plan von vorher gilt ({fork, plan}, siehe setPolicy)
     this.planned = null; // der geplante Weg zum Ziel (siehe plan)
     this.ghosts = []; // {path, from, until, link}
     this.visited = []; // erreichte Ziele
@@ -312,6 +316,7 @@ export class Trip {
     if (fork.forced) return 'exit';
     const pol = this.policy;
     if (!pol) return null;
+    if (this.fest && this.fest.fork === fork) return this.fest.plan;
     const stayCost = edges[fork.stay >> 1].km + pol.cost[fork.stay];
     const exitCost = 1 + pol.cost[stateOfNode(fork.node)];
     return exitCost < stayCost ? 'exit' : 'stay';
@@ -604,12 +609,32 @@ export class Trip {
   }
   /** Ziel placeIdx (oder −1) mit dem Routenplan T dorthin (oder null); ein geplanter Ladestopp bleibt davor. */
   setPlan(placeIdx, T) {
+    const nah = this.nah();
     this.target = placeIdx;
     if (placeIdx >= 0) this.arrivedSec = null;
-    this.policy = this.stop >= 0 ? { ...this.stopRoute, then: T } : this.postRoute ? { ...this.postRoute, then: T } : T;
+    this.setPolicy(this.stop >= 0 ? { ...this.stopRoute, then: T } : this.postRoute ? { ...this.postRoute, then: T } : T, nah);
     this.rePlan();
     // (eine geplante Ladesäule, deren Ort nicht mehr auf dem neuen Weg liegt, entfällt; ein Abstecher dorthin bleibt)
     if (this.post >= 0 && !this.postRoute && !this.restsAhead(1).some((r) => r.post === this.post)) this.setPost(-1);
+  }
+  /**
+   * Die Gabelung, die der Wagen in weniger als RUEBER Sekunden erreicht, mit dem Plan, der dort gilt (planFor) – oder
+   * null: Dort kommt er nicht mehr rechtzeitig in die Ausfahrt oder aus ihr zurück.
+   */
+  nah() {
+    const f = this.section.fork;
+    return f && !f.taken && !f.forced && f.s - this.s < this.v * RUEBER ? { fork: f, plan: this.planFor(f) } : null;
+  }
+  /**
+   * Den Routenplan setzen. nah: Lage vor dem neuen Plan (nah()) – an der Gabelung gleich voraus bleibt es dann beim
+   * Plan von vorher (fest), der neue gilt dahinter. (Code-Audit 11 R71-A4, 23.12.2026, beim Mitlesen eines Streams aus
+   * Leipzig: Taste L eine halbe Sekunde vor der Ausfahrt plante den Ladepark an ihr ein, der Wagen fuhr vorbei, und OMI
+   * sagte im selben Augenblick „Ladestopp verpasst“, der Chat „Die Ausfahrt war DA“.)
+   */
+  setPolicy(policy, nah = null) {
+    this.policy = policy;
+    this.fest = null;
+    if (nah && policy && this.planFor(nah.fork) !== nah.plan) this.fest = nah;
   }
   /**
    * Ladestopp planen: pk (Index in PARKS) oder −1 (aufheben). Bis zum Halt im Park gilt der Weg dorthin, dahinter der
@@ -619,6 +644,8 @@ export class Trip {
    */
   setStop(pk) {
     // (ein Park ersetzt eine geplante Ladesäule; ein Abstecher dorthin gibt seinen Weg zuerst wieder her)
+    // (gestrichen gilt der Weg zum Ziel sofort, auch an der Gabelung gleich voraus: Wer streicht, will nicht abfahren)
+    const nah = pk >= 0 ? this.nah() : null;
     if (pk >= 0 && this.postRoute) this.setPost(-1);
     const T = this.stop >= 0 && this.policy ? this.policy.then : this.policy;
     if (pk >= 0) this.post = -1;
@@ -627,7 +654,7 @@ export class Trip {
     // ein Park am Weg womöglich drüben, und nur über die Überfahrt gibt es einen Weg dorthin. Durchsicht DA4, V1: 60 km
     // vor Calais bot restsAhead den Park Snodland an; über Straßen unerreichbar, fuhr die Fahrt ohne Plan nach Italien)
     this.stopRoute = pk >= 0 ? routeToPark(pk, !T || T.road !== false) : null;
-    this.policy = pk >= 0 ? { ...this.stopRoute, then: T } : T;
+    this.setPolicy(pk >= 0 ? { ...this.stopRoute, then: T } : T, nah);
     this.rePlan();
     // das Navi zeichnet die Route neu, auch wenn kein Zweig neu geplant werden musste
     this.version++;
@@ -640,13 +667,14 @@ export class Trip {
    * geplanten Stopp.
    */
   setPost(place, abstecher = false) {
+    const nah = place >= 0 ? this.nah() : null;
     if (place >= 0 && this.stop >= 0) this.setStop(-1);
     const had = !!this.postRoute;
     const T = had && this.policy ? this.policy.then : this.policy;
     this.post = place;
     this.postRoute = place >= 0 && abstecher ? postRoute(place) : null;
     if (had || this.postRoute) {
-      this.policy = this.postRoute ? { ...this.postRoute, then: T } : T;
+      this.setPolicy(this.postRoute ? { ...this.postRoute, then: T } : T, nah);
       this.rePlan();
     }
     // das Navi zeichnet den Halt neu
@@ -761,8 +789,10 @@ export class Trip {
    * Einmal pro Bild: Spielerposition melden. Liefert die Ereignisse dieses Schritts.
    * fork {fork, taken, planned, wrong} · enter {sec, prev} · arrive {place, sec} · pass {place, sec} ·
    * transit {kind, from, to, sec} · merge {sec} · country {from, to}
+   * v: Tempo des Wagens in m/s (nah: Reicht die Zeit noch für eine Ausfahrt?)
    */
-  update(s, x) {
+  update(s, x, v = 0) {
+    this.v = v;
     // Reisekilometer gibt es nur für neue Straße: jenseits des weitesten Punkts (far), nicht rückwärts und nicht für
     // Meter, die der Wagen nach dem Rückwärtsfahren noch einmal fährt
     const far = Math.max(this.s, this.far);
@@ -872,9 +902,12 @@ export class Trip {
   }
 
   decide(fork, x, ev) {
-    const planned = this.planFor(fork);
     const exit = fork.forced || x > J.laneEdge;
     fork.taken = exit ? 'exit' : 'stay';
+    // (kam der neue Plan für diese Gabelung zu spät, fährt hier jeder richtig, ob nach dem alten oder dem neuen)
+    const spaet = !!this.fest && this.fest.fork === fork;
+    const planned = spaet ? fork.taken : this.planFor(fork);
+    this.fest = null;
     if (!fork.branch) this.buildBranch(fork);
     if (exit) {
       // Zweige späterer Gabelungen auf der verlassenen Autobahn braucht niemand mehr
@@ -896,7 +929,8 @@ export class Trip {
     }
     this.version++;
     // an der Ausfahrt des geplanten Ladestopps vorbei: der Stopp entfällt (OMI schlägt den nächsten Park vor)
-    let stop = this.stop >= 0 && parkAt(fork.node) === this.stop;
+    // (nicht, wenn er erst eingeplant wurde, als sie nicht mehr zu schaffen war: Dann führt der Weg dahinter zurück)
+    let stop = this.stop >= 0 && parkAt(fork.node) === this.stop && !(spaet && !exit);
     if (stop && !exit) this.setStop(-1);
     // (eine geplante Ladesäule liegt nach einem anderen Weg als dem geplanten meist nicht mehr auf ihm: sie entfällt)
     const wrong = planned !== null && planned !== fork.taken;
@@ -1206,7 +1240,7 @@ export class Trip {
           break;
         }
         const f = c.fork;
-        if (f && !f.taken && f !== this.vorbei && dry.planFor(f) === 'exit') {
+        if (f && !f.taken && dry.planFor(f) === 'exit') {
           // der Plan fährt hier ab: weiter auf dem Zweig – dem angelegten oder dem, den die Fahrt hier anlegen wird
           // (whatIf: Einen angelegten Zweig, der nicht zum gedachten Ziel passt, ersetzt setTarget außerhalb der
           // Sperrzone – also zählt dort der, den die Fahrt dann anlegt)
@@ -1318,7 +1352,7 @@ export class Trip {
     t.asIf = true;
     t.target = place;
     // wie setTarget: ein geplanter Ladestopp bleibt, der Weg führt erst durch den Park (oder den Ort des Abstechers)
-    t.policy = this.stop >= 0 ? { ...this.stopRoute, then: pol } : this.postRoute ? { ...this.postRoute, then: pol } : pol;
+    t.setPolicy(this.stop >= 0 ? { ...this.stopRoute, then: pol } : this.postRoute ? { ...this.postRoute, then: pol } : pol, this.nah());
     t.planned = null;
     const r = t.reach();
     r.wende = false;
@@ -1495,7 +1529,7 @@ export class Trip {
       found.push({ park: -1, post: c.place, name: postName(c.place), node: c.node, m: c.postS - s, realM: r.realM, km: r.km, hop: r.hop, planned, fork: null });
       return found.length >= n;
     };
-    const vorbei = (f) => !f.forced && f.s - s < aus && this.planFor(f) !== 'exit';
+    const vorbei = (f) => !f.forced && (f.s - s < aus || (!!this.fest && this.fest.fork === f)) && this.planFor(f) !== 'exit';
     const P = this.plan();
     const onRoute = () => {
       for (const L of P.legs) {
@@ -1585,12 +1619,12 @@ export class Trip {
   /**
    * Der Weg zum Ladepark pk, als wäre er jetzt der geplante Stopp (setStop, gerechnet auf einem Schatten wie whatIf: an
    * der Fahrt ändert sich nichts): reach bis zu seinem Halt – Reisekilometer, Meter Straße und echte Straße darunter.
-   * vorbei: an dieser Gabelung fährt der Wagen nicht mehr ab (plan).
+   * vorbei: an dieser Gabelung fährt der Wagen nicht mehr ab (fest).
    */
   detour(pk, vorbei = null) {
     const t = this.shadow();
     t.asIf = true;
-    t.vorbei = vorbei;
+    t.fest = vorbei && { fork: vorbei, plan: 'stay' };
     t.target = -1;
     t.post = -1;
     t.postRoute = null;
@@ -1613,7 +1647,7 @@ export class Trip {
   detourPost(place, vorbei = null) {
     const t = this.shadow();
     t.asIf = true;
-    t.vorbei = vorbei;
+    t.fest = vorbei && { fork: vorbei, plan: 'stay' };
     t.target = -1;
     t.stop = -1;
     t.post = place;

@@ -42,6 +42,7 @@ import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
 import { RAIDER } from '../src/game/grosse.js';
 import { seitenTausch } from '../src/map/linksverkehr.js';
+import { places } from '../src/map/graph.js';
 import { fmtEuro } from '../src/util.js';
 
 let fails = 0;
@@ -688,7 +689,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // „Trödel Mini Adam“ (der Eigentümer, 19.12.2026, „A + D“): der Name steht in jedem Anlass, die Sätze für die rechte
   // Spur tragen alle ihre Stichworte
   ok(['steht', 'langsam', 'runde', 'rechts', 'echo'].every((k) => T[k].some((l) => l.includes('Trödel Mini Adam'))), 'Trödel Mini Adam fehlt in einem Anlass');
-  ok(T.rechts.every((l) => l.startsWith('[ab rechts troedelt] ')), 'Ein Satz zu „Trödel Mini Adam rechts“ ohne seine Stichworte');
+  // (der mit der Aussicht dazu „hell“, siehe tageszeit-test)
+  ok(T.rechts.every((l) => /^\[ab rechts troedelt( hell)?\] /.test(l)), 'Ein Satz zu „Trödel Mini Adam rechts“ ohne seine Stichworte');
   const sum = { troedler: 0, zuegig: 0, steht: 0, langsam: 0, rechts: 0, runde: 0, echo: 0, mins: 0 };
   // (Startwerte: Wer die Länge der BrunnenTV-Folge oder die Listen ändert, aus denen das Spiel würfelt, verschiebt, wann
   // der Trödler steht und wohin er fährt – mit Folgen von 12 s rief der Chat bei Startwert 3 nur einmal: Ein Funkloch
@@ -979,6 +981,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/Regen(?!sburg)|regnet/, 'regen'],
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
     [/10 € mehr|Navi-Ziel ändert|stabilisiert/, 'offen'],
+    // (bieten darf nur jemand, solange das Ziel offen ist: Seit dem 19.12.2026 steht es nach dem Zuschlag noch minutenlang
+    // fest. „Bis Valencia ist es noch weit. Da kann noch jemand Siegen bieten.“ kam vier Minuten danach, R71-A6)
+    [/\bbietet schon wieder\b|\bnoch jemand\b.*\bbieten\b|\bjemand überbietet\b|\büberbieten lassen\b/, 'offen'],
+    // (… und Siegen überbieten lassen kann er nur, wenn es im Navi steht: Die Durchsage kam auf dem Weg nach Detroit, R71-A10)
+    [/\bSiegen (sofort )?überbieten\b/, 'siegen'],
     [/Wann sind wir da|bald da|noch an\?/, 'ziel'],
     // (gleich kommt eine Folge nur kurz vor dem Ziel: Seit dem 19.12.2026 liegen elf bis sechzehn Minuten zwischen zweien,
     // „Gleich kommt bestimmt ein Brunnen“ stand auch zehn Minuten davor im Chat, R70-A15)
@@ -1061,6 +1068,28 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // erste Folge des Streams sein. (Code-Audit 11 R70-A11, 23.12.2026: „Schneller als der Chat bieten kann“ und „Gleich wieder
   // die BrunnenTV-Stimme“ schrieb der Chat an jedem Ziel)
   for (const line of CHAT.ortReached) ok(!/\bGebote?n?\b|\bbieten\b|\b([Gg]leich|[Ss]chon) wieder\b/.test(untag(line).replace(/„[^“]*“/g, '')), `ortReached: „${line}“ passt nicht zur Ankunft`);
+  // Im Bieter-Chaos hat gerade der Letzte geboten, sein Ziel gilt (CHAT.bidCalm, ziel.js): „Keiner bietet“ stimmt da nicht,
+  // nur „Keiner bietet mehr“. (Code-Audit 11 R71-A2, 23.12.2026: „Keiner bietet. „Ich zieh mich kurz zur Beratung zurück.““
+  // stand vier Sekunden nach dem neunten Gebot in 25 Sekunden im Chat)
+  for (const line of CHAT.bidCalm) ok(!/^(Keiner|Niemand) bietet\b(?! mehr)/.test(untag(line)), `bidCalm: „${line}“ kommt gleich nach einem Gebot`);
+  // Welche Tageszeit gerade ist, weiß keine Zeile ohne ihr Stichwort: Feierabend und heute Abend gibt es sonst nur am Ende
+  // des Streams und bei kleinen Streamern, die nach ihrem eigenen Stream vorbeikommen. (Code-Audit 11 R71-A3, 23.12.2026:
+  // „Feierabend? Adam-Plan 2017 …“ stand um zehn Uhr vormittags im Chat, „das läuft heute Abend in der Lokalzeit“ kam
+  // auch nachts; R71-A14: „Bestes Foto des Abends!“ nach einem Blitzer am Vormittag)
+  {
+    const MEMES = await import('../src/data-memes.js');
+    const UHR = /\bheute (Abend|Nacht|früh|Morgen|Mittag|Vormittag|Nachmittag)\b|^Feierabend\b|\bdes Abends\b/i;
+    let mit = 0;
+    const pruefe = (v, weg) => {
+      if (typeof v === 'string') {
+        if (!UHR.test(untag(v).replace(/„[^“]*“/g, '„“'))) return;
+        mit++;
+        ok(/\.(streamEnde|kleinHallo)$/.test(weg) || tags(v).some((k) => ['spaet', 'dunkelt', 'primetime'].includes(k)), `${weg}: „${v}“ behauptet eine Tageszeit ohne Stichwort`);
+      } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) pruefe(x, Array.isArray(v) ? weg : `${weg}.${k}`);
+    };
+    for (const [weg, v] of Object.entries({ ...DATA, ...MEMES })) pruefe(v, weg);
+    ok(mit >= 4, `Tageszeit: ${mit} Zeilen – prüft der Abschnitt noch?`);
+  }
   // Das Navi will wenden (CHAT.ortWende): in welche Himmelsrichtung er gerade fuhr, weiß keine feste Zeile. Wer eine nennt,
   // erzählt von früher und sagt das zuerst. (Code-Audit 11 R70-A8, 23.12.2026: „Stundenlang nach Norden, und jetzt zurück.
   // Wie Ostern 2024 😂“ stand auch auf dem Weg nach Süden im Chat)
@@ -1142,6 +1171,25 @@ function folgenMitschreiben(game, log, seed, episodes) {
     for (const [re, key] of RULES) if (re.test(d.text) && !FREE.has(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
     ok(!/Ich biete|Neues Ziel/.test(d.text), `Durchsage gibt ein Gebot vor, das es nicht gibt: ${d.text}`);
   }
+  // Das Stichwort eines Orts gilt schon, wenn er erst im Navi steht, und ebenso auf der Durchfahrt zu einem anderen Ziel
+  // (ereignisse.js hier): Eine Zeile damit sagt weder, dass der Wagen schon dort ist, noch, dass er dorthin will. (Code-Audit
+  // 11 R71-A7, 23.12.2026: „Mini Adam, du bist ja in Hamburg!“ kam schon eine Viertelstunde vor Hamburg, „Trier im Navi!“ auch
+  // auf der Durchfahrt nach Luxemburg)
+  {
+    const ORTE = Object.keys(FACTS).filter((k) => /=>\s*hier\(g, /.test(String(FACTS[k])));
+    const DORT = /\bhier\b|\b(du bist|bist du|wir sind|sind wir|ihr seid)\b[^.!?]*\b(in|da|dort)\b|\b(geht|fahren|auf) nach\b|\bim Navi\b/i;
+    let mit = 0;
+    for (const z of [...Object.values(general).flat().map((l) => ({ text: untag(l), when: tags(l) })), ...DURCHSAGEN.map((d) => ({ text: d.text, when: d.when ? d.when.split(' ') : [] }))]) {
+      if (!z.when.some((k) => ORTE.includes(k))) continue;
+      mit++;
+      ok(!DORT.test(z.text.replace(/„[^“]*“/g, '„“')), `„${z.text}“ [${z.when.join(' ')}] weiß nicht, ob der Wagen schon dort ist und ob er dorthin will`);
+    }
+    ok(ORTE.length >= 14 && mit >= 40, `Ortsstichworte: ${ORTE.length} Orte, ${mit} Zeilen – prüft der Abschnitt noch?`);
+    // … Trier dagegen meint in jeder Zeile das Navi-Ziel (wie siegen und gifhorn)
+    const an = (name) => places.findIndex((q) => q.name === name);
+    const lage = (ziel, hier) => FACTS.trier({ navi: { target: { place: an(ziel), special: DATA.INSIDER_ORTE[ziel]?.special } }, world: { trip: () => ({ section: { kind: 'stadt', place: an(hier) } }) } });
+    ok(an('Trier') >= 0 && lage('Trier', 'Koblenz') && !lage('Luxemburg', 'Trier'), `Stichwort trier: mit Trier als Ziel ${lage('Trier', 'Koblenz')}, auf der Durchfahrt nach Luxemburg ${lage('Luxemburg', 'Trier')}`);
+  }
   // … und spaet an der Reiseuhr (game.clock, Start 10 Uhr): Die dunkle Landstraße kommt ab 20 Uhr bis zum Ende der Nacht
   // um 5 Uhr, vorher nicht (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“)
   {
@@ -1153,6 +1201,27 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(dunkel && uhr.join() === 'false,false,true,true,true,false', `„Landstraße so dunkel“ um 18:00, 19:59, 20:00, 23:30, 4:59, 5:00 Reiseuhr: ${uhr.join(', ')} (erwartet nur ab 20 Uhr bis 5 Uhr)`);
     g.roadKind = () => 'ab';
     ok(!um(21, 0), '„Landstraße so dunkel“ um 21 Uhr auf der Autobahn');
+  }
+  // „Meine erste Spende!“ lässt nur sagen, wer in diesem Stream noch nichts gespendet hat (Code-Audit 11 R71-A19,
+  // 23.12.2026: Der Käufer kam blind aus der Namensfolge, nach einer Stunde hatten 263 der 900 schon gespendet)
+  {
+    const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;
+    const erste = DURCHSAGEN.find((d) => /\bmeine erste Spende\b/i.test(d.text));
+    ok(erste?.when === 'erstspende' && DURCHSAGEN.every((d) => d === erste || !/\berste Spende\b/i.test(d.text)), `Stichwort von „meine erste Spende“: ${erste?.when}`);
+    // (die ersten 40 Käufer der Folge haben schon gespendet)
+    g.ds.reset(5);
+    const schon = Array.from({ length: 40 }, () => g.ds.buyer());
+    for (const n of schon) g.fans.donors[n] = { sum: 2, n: 1 };
+    g.ds.reset(5);
+    const andere = g.dsKaeufer(DURCHSAGEN.find((d) => !d.when));
+    g.ds.reset(5);
+    const neu = g.dsKaeufer(erste);
+    ok(andere === schon[0] && !g.fans.donors[neu], `Käufer von „meine erste Spende“: ${neu} (${g.fans.donors[neu] ? 'hat schon gespendet' : 'neu'}), sonst ${andere} (erwartet ${schon[0]})`);
+    // … und springt sie für eine andere ein, die nicht mehr stimmt (deren Käufer steht fest), gilt es genauso
+    const mit = (name, n) => ((g.fans.donors[name] = { sum: 2 * n, n }), (g.ds.pending = { i: 0, name }), g.dsFits(erste));
+    const ersatz = [mit('Neuling1', 1), mit('Stammspender1', 2)];
+    g.ds.pending = null;
+    ok(ersatz.join() === 'true,false' && g.dsFits(erste), `„Meine erste Spende“ als Ersatz: nach einer Spende ${ersatz[0]}, nach zweien ${ersatz[1]}, noch ohne Käufer ${g.dsFits(erste)}`);
   }
   // „Der alte Mini Adam würde …“ behauptet, dass er es jetzt nicht tut (Eigentümer, 01.12.2026: nie etwas, das er im
   // Spiel tut). Audit 11 R3: „… würde jetzt schön rechts fahren.“ kam auch auf der rechten Spur. Jede solche Zeile
@@ -1191,10 +1260,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
   {
     // (die linke Spur kostet nur dann etwas, wenn sie zu ist: Code-Audit 11 R68-A1, 23.12.2026, Kassandra sagte es, während
     // sie noch zehn Sekunden frei war; R70-A18, der Chat schrieb „links kostet extra“, neun Sekunden nachdem jemand sie
-    // freigeschaltet hatte)
+    // freigeschaltet hatte; R71-A12, Brüll-William schickte ihn nach rechts, zehn Sekunden nachdem der Chat ihm die linke
+    // Spur bezahlt hatte. Die Rechnung der Werkstatt kommt erst am Ziel: „James meldet gleich die Rechnung“ hieß es zehn
+    // Minuten vorher, R71-A13. Und nach 27 Stunden Sendezeit ist „27 Stunden am Stück. Und wir jammern jetzt schon“ so
+    // falsch wie nach 25 „24 Stunden 23 Minuten lief der XXL-Stream 2025. Da geht noch was“, R71-A15. In Fulda steht der
+    // Glühwein auch nicht im Juli bereit, R71-A18)
     const BEHAUPTET = [
       [/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']],
       [/\blink(e Spur|s) kostet\b/, ['linkszu']],
+      [/(?<!würde jetzt )\b(schön|bitte) rechts (bleiben|fahren)\b/i, ['ab', 'linkszu']],
+      [/\bgleich (die|eine) Rechnung\b/, ['nah']],
+      [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
+      [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
       [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];

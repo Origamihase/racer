@@ -1127,7 +1127,7 @@ export const ORT_CHAT = {
     'In Fuldabrück steht am Brunnen gleich eine ganze Gruppe. BrunnenTV mit Publikum ⛲',
   ],
   Funchal: [
-    '2023 war es der „schöne Doppelbrunnen“. Heute geht’s zum Rathausplatz in Funchal ⛲',
+    '[vorfolge] 2023 war es der „schöne Doppelbrunnen“. Heute geht’s zum Rathausplatz in Funchal ⛲',
     'Weihnachtsmarkt in Funchal: „Das erste Mal in meinem Leben … auf einem Markt, in dem eine Hitze ist“ ☀️',
     'Korbschlitten in Funchal: „da ist Anarchie auf diesen Straßen“ 😅',
     '„Alimente sind an die Tiere zu zahlen“ – Adams Schild-Übersetzung in Funchal 😂',
@@ -2196,7 +2196,7 @@ export const ORT_CHAT = {
   ],
   Miami: [
     'Miami: „Baumstöcke“ in den Schredder, fertig ist das Getränk. Adams Urteil: „schmeckt nach Ast“ 🌿',
-    'Erinnert ihr euch an Adams „schönen Hundebrunnen“ in Miami? Diesmal geht’s nach Bayside ⛲',
+    '[vorfolge] Erinnert ihr euch an Adams „schönen Hundebrunnen“ in Miami? Diesmal geht’s nach Bayside ⛲',
     'Teuerster Cocktail am Ocean Drive: 60 $, mit Aufschlägen rund 80 $ 🍹💸',
     'Neues Format aus Miami: die Window-Putzer. Wie viele Fenster werden geputzt? 🪟',
     'Miami-Mathe: Mit fünf Subs gibt\'s locker drei Tüten Candy 🍬 Plus Steuern natürlich',
@@ -3476,7 +3476,7 @@ export const ORT_CHAT = {
     '[unterwegs] Wilhelmshaven-Tipp: Stadtpark, laut Adam „die größte Brunnendichte Wilhelmshavens“ ⛲',
     '[drin] Südstrand Wilhelmshaven: Adam hielt die Wachstation für eine Waschstation 🧺',
     '2017 gewann ein Gewässer die Ortswahl: der Jadebusen. Also ab nach Wilhelmshaven 🌊',
-    'Vom Gezeitenbrunnen hat der Guide damals erzählt. Heute geht’s zum Theaterplatz ⛲',
+    '[vorfolge] Vom Gezeitenbrunnen hat der Guide damals erzählt. Heute geht’s zum Theaterplatz ⛲',
     'Bunter Brunnen in Wilhelmshaven, und Adams Blick fällt auf: „die Achseln“ 😂',
     'Verrostete Minigolfanlage in Wilhelmshaven, laut Adam „wie ein Lost Place“ ⛳',
     'Der Chat schickt Adam in Wilhelmshaven in einen leeren Bus. Adam: „Der Bus hat zu“ 🚌😂',

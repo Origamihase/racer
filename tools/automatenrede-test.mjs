@@ -457,6 +457,7 @@ stream({ seed: 6 }, ({ runde }) => {
     [4, z(12, 0, { weiss: 6 }), 'Sechs weiße Kaugummis'],
     [5, z(30, 0, {}, 12.4), '30 Kaugummis in 13 Sekunden'],
     [5, z(19, 0, {}, 20.03), 'Nur 19 Kaugummis in 20 Sekunden'],
+    [5, z(1, 0, {}, 20.03), 'Nur ein Kaugummi in 20 Sekunden'],
     [5, z(7, 1, {}, 5), 'Ein Scambetrug war dabei'],
     [6, z(9, 0), 'Kein einziges gelbes Glibber-Spielzeug'],
     [6, z(10, 0, { gelb: 1 }), 'Nur ein gelbes Glibber-Spielzeug'],
