@@ -501,9 +501,9 @@ export class Game {
     // wie dort maxHits), schalten es ab
     this.verhaftbar = true;
     this.shoulderWarned = false;
-    // Trödeladam (TROEDEL): Sekunden im Stand, unter dem Tempo des Navis und rechts trödelnd, wann der Chat ihn zuletzt so
-    // nannte und wie oft (n, für den Titel im Abspann)
-    this.troedel = { standT: 0, slowT: 0, rechtsT: 0, lastT: -99, n: 0 };
+    // Trödeladam (TROEDEL): Sekunden im Stand, unter dem Tempo des Navis und rechts trödelnd, seit wann er überhaupt so
+    // langsam rollt (Stichwort troedelt), wann der Chat ihn zuletzt so nannte und wie oft (n, für den Titel im Abspann)
+    this.troedel = { standT: 0, slowT: 0, rechtsT: 0, seit: 0, lastT: -99, n: 0 };
     this.lastHugo = 0;
 
     this.scenery.reset();
@@ -1698,6 +1698,12 @@ export class Game {
   haeltLimit() {
     const limit = this.limitHier();
     return !!limit && Math.abs(this.player.kmh) >= TROEDELT.anteil * limit;
+  }
+
+  /** Rollt er gerade so langsam, dass es Trödeln wäre (TROEDELT) – weder im Stau noch mit dem Tempo, das hier gilt? */
+  rolltLangsam() {
+    const v = this.player.kmh;
+    return v >= TROEDELT.min && v < TROEDELT.kmh && !this.stuck && !this.haeltLimit();
   }
 
   /**

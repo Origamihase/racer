@@ -99,9 +99,11 @@ const SPUR_HALB = 1.875;
  * fährt langsamer als kmh und als anteil des Limits, das hier gilt (Game.limitHier). 100 km/h liegt klar unter dem, was
  * Autos auf der rechten Spur einer Autobahn fahren (110 bis 130; die Lkw fahren 80 bis 90, und der Chat murrt schon
  * unter 125, economy.js PACE.slowBelow); wo ein Limit das Tempo drückt (Baustelle 80, Blitzer-Zone 120, 70 mph in
- * Großbritannien), trödelt nur, wer deutlich darunter bleibt (Baustelle: unter 64 km/h).
+ * Großbritannien), trödelt nur, wer deutlich darunter bleibt (Baustelle: unter 64 km/h). Und das seit dauer Sekunden:
+ * Wer eben vom Vordermann freikommt, anfährt oder aus der Rampe beschleunigt, fährt auch kurz so langsam (Code-Audit 11
+ * R69-A9, 23.12.2026: Der Wagen vor ihm machte Platz, und eine Sekunde später schrieb der Chat „Trödel-Adam 🐌“).
  */
-export const TROEDELT = { min: 30, kmh: 100, anteil: 0.8 };
+export const TROEDELT = { min: 30, kmh: 100, anteil: 0.8, dauer: 8 };
 const elsaTmp = new Vector3();
 /**
  * Elefantenrennen (zwei Lkw nebeneinander): bestellt wird es frühestens first, dann alle every Meter Straße (bei Tempo
@@ -229,6 +231,10 @@ export const FACTS = {
   land: (g) => g.roadKind() === 'land',
   spaet: (g) => istNacht(g.clock),
   mau: (g) => g.eco.level <= 1,
+  // heiter: Der Chat ist gut drauf oder besser (die Stufen, in denen er aus CHAT.cheerful plaudert, stream.js updateChat).
+  // (Code-Audit 11 R69-A8, 23.12.2026: Die Mods schrieben „Gute Stimmung hier heute 😊“, während das Sprachstudio meldete
+  // „Der Chat schmollt.“)
+  heiter: (g) => g.eco.level >= 3,
   links: (g) => !!g.left && g.left.open,
   // linkszu: Die linke Spur ist nicht freigeschaltet, und der Wagen fährt auch nicht auf ihr. („Jetzt bräuchten wir die
   // linke Spur“ rief der Chat auch, wenn er auf ihr hinter jemandem klebte: Hinweis von Codex, 22.12.2026)
@@ -243,13 +249,10 @@ export const FACTS = {
   // rechnet die Simulation seitenverkehrt: Ihre rechte Spur ist die linke im Bild, und der Satz sagt dort „links“
   // (linksverkehr.js seiten) – das Stichwort gilt in beiden Ländern unverändert. (Der Eigentümer, 19.12.2026, siehe
   // TROEDELT: „Verkehrsmeldung: Ein Mini Adam fährt rechts …“ kam auch, wenn er links fuhr.) Hinter jemandem festgehangen
-  // trödelt er nicht (Hinweis von Codex, 23.12.2026: Im Stau rief ihn der Chat „Trödel-Adam 🐌“) · flink: In diesem Stream
-  // hat ihn der Chat noch nicht Trödeladam genannt
+  // trödelt er nicht (Hinweis von Codex, 23.12.2026: Im Stau rief ihn der Chat „Trödel-Adam 🐌“; Game.rolltLangsam) ·
+  // flink: In diesem Stream hat ihn der Chat noch nicht Trödeladam genannt
   rechts: (g) => Math.abs(g.player.x - rechteSpur(g.player)) <= SPUR_HALB,
-  troedelt: (g) => {
-    const v = g.player.kmh;
-    return v >= TROEDELT.min && v < TROEDELT.kmh && !g.stuck && !g.haeltLimit();
-  },
+  troedelt: (g) => g.rolltLangsam() && g.troedel.seit >= TROEDELT.dauer,
   flink: (g) => !g.troedel?.n,
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),

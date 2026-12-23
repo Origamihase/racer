@@ -788,10 +788,12 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const lob = zeilen.filter((z) => z.weg.startsWith('CHAT.flott'));
     const echt = g.limitHier;
     const p = g.player;
-    const lage = (kmh, limit = null, stau = false) => {
+    // (seit: wie viele Sekunden er schon so langsam rollt, FACTS.troedelt)
+    const lage = (kmh, limit = null, stau = false, seit = 60) => {
       p.speed = kmh / 3.6;
       g.stuck = stau;
       g.limitHier = () => limit;
+      g.troedel.seit = seit;
       const griff = (wert) => {
         g.zufrieden.value = wert;
         return Array.from({ length: 120 }, () => g.zufriedenPool());
@@ -812,6 +814,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const frei = lage(60);
     ok(vorwurf.length >= 8 && frei.ruft.length >= 8 && frei.draengelt > 5 && frei.grund, `Mit 60 km/h auf freier Autobahn: ${frei.ruft.length} von ${vorwurf.length} Zeilen, ${frei.draengelt}-mal „Schneller!“ – prüft der Abschnitt noch?`);
     // „Kein Trödel-Adam heute“ nur, solange ihn der Chat heute auch nicht so genannt hat
+    // … und erst, wenn er schon eine Weile so rollt (R69-A9): nicht, wenn der Vordermann eben Platz gemacht hat
+    const eben = lage(80, null, false, 2);
+    const nichtFlott = eben.ruft.filter((l) => /troedelt/.test(l));
+    ok(!nichtFlott.length && lage(80).ruft.length > eben.ruft.length, `Eben vom Vordermann freigekommen (80 km/h): ${nichtFlott.join(' · ')}`);
     const n = g.troedel.n;
     const heute = [0, 1].map((k) => ((g.troedel.n = k), lob.filter((z) => g.fits(z.v)).length));
     g.troedel.n = n;
@@ -825,6 +831,36 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const daneben = ruf.filter((l) => g.fits(l));
     g.tv = tv;
     ok(ruf.length >= 10 && !daneben.length, `Am Brunnen ruft der Chat nach Tempo: ${daneben.map(untag).join(' · ')} (${ruf.length} geprüft)`);
+  }
+  // Kommt er vom Vordermann frei und beschleunigt, trödelt er in keinem Augenblick; fährt er so langsam weiter, nach
+  // TROEDELT.dauer Sekunden schon (Code-Audit 11 R69-A9, 23.12.2026: Ein Wagen machte auf die Durchsage hin Platz, eine
+  // Sekunde später schrieb der Chat „Trödel-Adam 🐌“)
+  {
+    const { TROEDELT } = await import('../src/game/parts/ereignisse.js');
+    const frei = (weiter) => {
+      const fahrer = { ...DRIVERS.mittel, cruise: 80 };
+      const sim = makeStream({ driver: fahrer, seed: 7, endless: true });
+      const { game: g } = sim;
+      const auto = { s: 0, x: 0, speed: 80 / 3.6, len: 4.6 };
+      for (let t = 0; t < 900 && (g.offAutobahn || g.roadKind() !== 'ab' || g.tv || g.halt || g.limitHier()); t += 0.5) sim.step(0.5);
+      for (let t = 0; t < 20; t += 0.25) {
+        Object.assign(auto, { s: g.player.s + 14, x: g.player.x, speed: g.player.speed });
+        g.traffic.cars = [auto];
+        sim.step(0.25);
+      }
+      const stau = g.stuck;
+      g.traffic.cars = [];
+      fahrer.cruise = weiter;
+      const ab = [];
+      for (let t = 0; t < 20; t += 0.25) {
+        sim.step(0.25);
+        if (g.fits('[troedelt]')) ab.push(t);
+      }
+      return { stau, ab: ab[0] ?? null, kmh: g.player.kmh };
+    };
+    const [los, lahm] = [frei(DRIVERS.mittel.cruise), frei(80)];
+    ok(los.stau && los.ab === null && los.kmh > TROEDELT.kmh + 5, `Hinter einem Auto (festgehangen: ${los.stau}), dann frei und auf ${los.kmh.toFixed(0)} km/h beschleunigt: nach ${los.ab} s gilt er als Trödler`);
+    ok(lahm.stau && lahm.ab !== null && Math.abs(lahm.ab - TROEDELT.dauer) < 1.5, `Hinter einem Auto, dann frei und weiter mit ${lahm.kmh.toFixed(0)} km/h: nach ${lahm.ab} s gilt er als Trödler, erwartet nach ${TROEDELT.dauer}`);
   }
   // Wer in der Baustelle die 80 hält, trödelt nicht: Es kostet keine gute Laune, und der Chat ruft ihn danach nicht so.
   // (Code-Audit 11 R69-A1, 23.12.2026: Das Navi rechnet auf der Autobahn mit 137 km/h. Jede Baustelle halbierte die
@@ -1138,6 +1174,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     p.setLimits({ extraLane: null });
     const { TROEDELT } = await import('../src/game/parts/ereignisse.js');
     const echt = g.limitHier;
+    // (schon lange genug: TROEDELT.dauer)
+    g.troedel.seit = TROEDELT?.dauer ?? 0;
     const troedelt = (kmh, limit = null) => ((p.speed = kmh / 3.6), (g.limitHier = () => limit), !!FACTS.troedelt?.(g));
     const frei = [10, 29, 30, 60, 99, 100, 130].map((v) => troedelt(v));
     ok(TROEDELT && frei.join() === 'false,false,true,true,true,false,false', `troedelt ohne Limit bei 10, 29, 30, 60, 99, 100, 130 km/h: ${frei.join(', ')}`);

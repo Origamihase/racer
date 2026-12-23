@@ -712,6 +712,40 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(J.funde.size === 1 && !!g.wetten.bet, 'Ein Ladenschild, das noch keiner gerufen hat, nimmt der Wette die Hupe weg');
   }
 
+  // „… ohne Kratzer und Rempler“ gewinnt nur, wer fährt: Im Stand ruht die Wette (Code-Audit 11 R69-A7, 23.12.2026: Wer
+  // nach dem Hupen anhielt, gewann sie im Stehen). Ein Rempler im Stand zählt, sobald der Wagen weiterfährt.
+  for (const rempler of [false, true]) {
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true });
+    const g = S.game;
+    for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+    S.step(5);
+    hupeFrei(g);
+    g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
+    g.honk();
+    const wette = g.wetten.bet;
+    const vorher = { ...g.wetten.stats };
+    S.step(20);
+    const steht = (secs) => {
+      for (let i = 0; i < secs; i++) {
+        g.player.speed = 0;
+        g.wetten.update(1);
+        g.t += 1;
+      }
+    };
+    steht(180);
+    ok(!!wette && g.wetten.bet === wette && g.wetten.stats.won === vorher.won, `Die Wette „ohne Kratzer“ ${g.wetten.bet === wette ? 'läuft noch' : 'ist entschieden'}, nachdem der Wagen drei Minuten stand`);
+    if (rempler) g.stats.crashes++;
+    g.player.speed = 130 / 3.6;
+    let fahrt = 0;
+    while (g.wetten.bet === wette && fahrt < 120) {
+      g.wetten.update(1);
+      g.t += 1;
+      fahrt++;
+    }
+    const gewonnen = g.wetten.stats.won - vorher.won;
+    ok(rempler ? !gewonnen && fahrt <= 2 : gewonnen === 1 && fahrt >= 35 && fahrt <= 45, `Die Wette „ohne Kratzer“ nach 20 s Fahrt und drei Minuten Stand${rempler ? ' mit Rempler' : ''}: ${gewonnen ? 'gewonnen' : 'verloren'} nach ${fahrt} s weiterer Fahrt`);
+  }
+
   // Im Schritt über die Gabelung: Der Wagen ist schon dort, Trip entscheidet erst nach Game.update.
   // Rüttel 3: Bei 14 950,02 m kam ein Schwertransport auf die Autobahn, die der Wagen bei 14 950 m verließ.
   {

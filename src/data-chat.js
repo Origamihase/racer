@@ -833,7 +833,7 @@ export const CHAT_MEHR = {
     '[mau] „so gucke ich immer, wenn ich Freundlichkeit nur suggerieren möchte“ 🙂',
     'Taxi, Taxi, Taxi! 🚕',
     '[weit] „die Idee ist geil, fertig ist geil, aber der Weg dahin ist beschwerlich“',
-    'Adams Mann in der Regie über seinen ersten Urlaub: „ziemlich langweilig“. Diese Strecke auch 😴',
+    '[faehrt] Adams Mann in der Regie über seinen ersten Urlaub: „ziemlich langweilig“. Diese Strecke auch 😴',
     '[mau] „Ja, lass doch früher anfangen. Ist jetzt noch keiner da.“ 😅',
     '[mau] Wo seid ihr alle? „Chat ist komplett despawnt“ 👻',
     'Bisschen „kleinkariert, so wie ihr manchmal im Chat“, oder? 🙄',

@@ -55,7 +55,7 @@ export const CHEER = {
   banana: [0.012, 8], // Bananensaft
   blitzerClean: [0.015, 10, 'sauber'], // brav am Blitzer vorbei
   blitzerFlash: [0.01, 25, 'blitzer'], // geblitzt: Der Chat liebt das Foto
-  cleanMinute: [0.008, 10, 'sauber'], // eine volle Minute ohne Kratzer
+  cleanMinute: [0.008, 10, 'sauber'], // eine volle Minute Fahrt ohne Kratzer
   laneOpen: [0.005, 40], // linke Spur freigeschaltet
   laneUsed: [0.005, 0, 'spur'], // … und sie wurde gut genutzt (beim Schließen)
   bid: [0, 12], // neues Navi-Gebot
@@ -347,7 +347,7 @@ export class Economy {
    *   freigeschaltete linke Spur und ob Mini Adam sie nutzt · funkloch Stream gerade weg · pace Fortschritt zum Ziel
    *   (satisfaction.js; ohne Ziel undefined) und near Sekunden Fahrt bis dorthin (PROGRESS)
    * @returns {object[]} was in diesem Schritt passiert ist: donation, sub, vip, sammel (jeweils mit amount), clean
-   *   (volle Minute ohne Kratzer; amount > 0, wenn jemand dafür spendet) und level (Stimmungsstufe hat gewechselt).
+   *   (volle Minute Fahrt ohne Kratzer; amount > 0, wenn jemand dafür spendet) und level (Stimmungsstufe hat gewechselt).
    *   Das Feld wird beim nächsten Aufruf wiederverwendet.
    */
   update(dt, d) {
@@ -389,7 +389,9 @@ export class Economy {
     this.#mood += (NEUTRAL - this.#mood) * (1 - Math.exp(-dt / DRIFT));
     this.#slow = damp(this.#slow, this.#mood, 1 / 30, dt);
 
-    this.cleanT += dt;
+    // (nur wer fährt, fährt sauber. Code-Audit 11 R69-A6, 23.12.2026: Auch ein Wagen, der stand, bekam jede Minute Geld für
+    // „sauberes Fahren“, und der Chat lobte „So fährt ein Profi“)
+    if (d.kmh >= 3) this.cleanT += dt;
     if (this.cleanT >= 60 * (this.cleanN + 1)) {
       this.cleanN++;
       ev.push({ type: 'clean', minutes: this.cleanN, amount: this.thrill('cleanMinute') });

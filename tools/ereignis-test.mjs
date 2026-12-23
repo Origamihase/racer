@@ -9,7 +9,7 @@
 //   3. Andere Ereignisse: Was sie nicht hergeben, steht in ihrem Vorrat nicht (ZU_VIEL), oder nur mit Stichwort.
 //   node tools/ereignis-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { CHAT, RAHMEN } from '../src/data.js';
+import { CHAT, CREW_LINES, RAHMEN } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -173,6 +173,19 @@ for (const { topf, re, nur } of ZU_VIEL) {
   b.player.damage.scrape('left');
   const kratzer = lobt(b);
   ok(heil > 20 && punkte === 1 && !beule && !pflaster && !kratzer, `Lob auf den heilen Wagen (von 200 Zeilen): heil ${heil}, mit Beule ${beule}, mit Pflaster ${pflaster}, mit Kratzer ${kratzer}`);
+}
+{
+  // … und die Mods finden die Stimmung nur gut, wenn der Chat es ist: in den Stufen, in denen er auch selbst jubelt (über
+  // „entspannt“). Sie schreiben alle paar Minuten, in jeder Laune (Code-Audit 11 R69-A8, 23.12.2026: „Gute Stimmung hier
+  // heute 😊“ kam auch, während das Sprachstudio meldete „Der Chat schmollt.“)
+  const g = makeStream({ seed: 5, endless: true, driver: DRIVERS.mittel }).game;
+  const n = [0, 1, 2, 3, 4].map((stufe) => {
+    g.eco.level = stufe;
+    const l = Array.from({ length: 200 }, () => g.chatLine(CREW_LINES.mod));
+    ok(l.every((x) => x && !x.startsWith('[')), `Stufe ${stufe}: Die Mods schreiben „${l.find((x) => !x || x.startsWith('['))}“`);
+    return l.filter((x) => /gute (stimmung|laune)|gut drauf/i.test(x)).length;
+  });
+  ok(!n[0] && !n[1] && !n[2] && n[3] > 5 && n[4] > 5, `„Gute Stimmung hier heute“ von den Mods, von 200 Zeilen je Stufe der Laune: ${n.join(', ')}`);
 }
 {
   // … und „Überboten!“ nur, wenn das Gebot ein anderes Ziel ablöst: abwechselnd das erste Gebot einer Runde (das Navi hat
