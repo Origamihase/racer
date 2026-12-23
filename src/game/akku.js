@@ -62,8 +62,8 @@ export class Akku {
    * Neue Fahrt: kein Ladestopp ({ t0, from, park, name, sec, plan, … }, start), Verbrauch seit dem letzten Laden
    * (meterAkku: Meter Straße und Akku je Art der Straße, für OMIs Warnung) und wann sie wieder misst; warned: 1 früh,
    * 2 bei 25 %, 3 bei 10 % (journeyBattery); low: Stufe der Akku-Karte und seit wann; hint: neben einer Ladesäule oder
-   * Bucht wird Laden mit L angeboten, der Hinweis kam zuletzt bei hintT; sugarDue: der Zuckerschub des Bananensafts
-   * kommt, sobald der Wagen nach dem Stopp wieder auf der Autobahn ist.
+   * Bucht wird Laden mit L angeboten, der Hinweis kam zuletzt bei hintT und steht noch (amRand); sugarDue: der
+   * Zuckerschub des Bananensafts kommt, sobald der Wagen nach dem Stopp wieder auf der Autobahn ist.
    */
   reset() {
     this.charging = null;
@@ -79,6 +79,7 @@ export class Akku {
     this.low = { lvl: 0, t: 0 };
     this.hint = false;
     this.hintT = 0;
+    this.amRand = false;
     // der Park, den OMI zuletzt als zu weit gestrichen hat (journeyBattery); nach dem Laden wieder keiner
     this.dropped = -1;
     // wann OMI den geplanten Park wieder auf „zu weit“ prüft (Spielzeit) und welchen Plan sie behalten hat
@@ -96,12 +97,20 @@ export class Akku {
    */
   offerHint() {
     const g = this.g;
-    const here = !!this.chargeOffer();
+    const o = this.chargeOffer();
+    // (wo der Stopp von selbst beginnt, sobald der Wagen steht – am geplanten Ladeplatz –, gibt es nichts zu drücken.
+    // Code-Audit 11 R69-A13, 23.12.2026: „🔌 Ladesäule: Jetzt laden mit Taste E“ stand in den letzten Metern vor jedem
+    // geplanten Stopp am Rand, eine Sekunde später lud der Wagen)
+    const here = !!o && !o.selbst;
     if (here && (!this.hint || g.t - this.hintT >= WAY.remind)) {
       this.hintT = g.t;
+      this.amRand = true;
       g.ui.dropKey('ladestopp');
       g.ui.toast(g.touchUI ? '🔌 Ladesäule: Knopf „Jetzt laden“' : '🔌 Ladesäule: Jetzt laden mit ' + hinweisTaste('ladestopp', g.device), 'info', 'ladenHier');
-    } else if (!here && this.hint) g.ui.dropKey('ladenHier');
+    } else if (!o && this.amRand) {
+      this.amRand = false;
+      g.ui.dropKey('ladenHier');
+    }
     this.hint = here;
   }
 
@@ -184,7 +193,7 @@ export class Akku {
         // (derselbe Park ohne Plan, als Abstecher gerechnet, zählt nicht als etwas Besseres)
         if (alt && (alt.park !== pk || alt.post >= 0) && (fits(alt) || alt.km < r.km)) {
           this.dropped = r.park;
-          this.g.say(fillTemplate(A.tooFar, { park: r.name }), 'think', { priority: false });
+          this.ohnePlan(fillTemplate(A.tooFar, { park: r.name }), 15);
           planned = false;
         } else {
           trip.setStop(pk);
@@ -290,6 +299,18 @@ export class Akku {
   }
 
   /**
+   * OMI sagt, dass gerade kein Ladestopp (mehr) geplant ist – gestrichen, verpasst, zu weit, keiner zu finden. Das gilt
+   * nur, solange keiner geplant ist, und kommt als Nächstes an die Reihe (vorn), höchstens stale Sekunden später: vor
+   * ihrer Warnung mit dem neuen Ladeplatz, auch wenn beide hinter einem langen Satz warten (die Warnung darf 20 s
+   * warten, speech.js STALE). (Code-Audit 11 R69-A12, 23.12.2026: Dann hieß es erst „Nächster Ladestopp: Ladesäule in
+   * Celle …“ und danach „… ist auf dem neuen Weg zu weit. Ich suche eine nähere Ladesäule.“)
+   */
+  ohnePlan(text, stale = 8) {
+    const trip = this.g.world.trip();
+    this.g.say(text, 'think', { priority: false, vorn: true, stale, wortlaut: () => (trip.stop < 0 && trip.post < 0 ? text : null) });
+  }
+
+  /**
    * Akku-Karte (AKKU_CARD): merkt sich, wann der Akku unter eine Stufe fiel. Leer sagt es auch das HUD – in jeder
    * Ansicht, nicht nur im Cockpit.
    */
@@ -382,6 +403,7 @@ export class Akku {
     if (!this.chargeOffer(true)) return false;
     this.g.ui.dropKey('ladenHier');
     const e = this.g.world.charge(this.g.player.speed);
+    this.amRand = !e;
     if (e) this.start(e);
     else this.g.ui.toast('🔌 Hier laden: neben der Säule anhalten', 'info', 'ladenHier');
     return true;
@@ -399,7 +421,7 @@ export class Akku {
     if (trip.stop >= 0 || trip.post >= 0) {
       trip.setStop(-1);
       trip.setPost(-1);
-      this.g.say(A.cancel, 'think', { priority: false });
+      this.ohnePlan(A.cancel);
       return;
     }
     // eine Säule am Weg zählt, solange der Wagen davor noch sanft zum Stehen kommt (BRAKE_PLAN): langsam in einem Ort
@@ -412,7 +434,7 @@ export class Akku {
     const rs = trip.restsAhead(4, fits, near, true);
     const r = rs.find(fits) ?? rs[0] ?? null;
     if (!r) {
-      this.g.say(A.noPark, 'think', { priority: false });
+      this.ohnePlan(A.noPark);
       return;
     }
     // (liegt der Ort abseits des Wegs, ist er ein Abstecher: trip.restsAhead, wenn am Weg nichts in Reichweite ist)

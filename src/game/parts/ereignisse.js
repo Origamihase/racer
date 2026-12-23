@@ -23,16 +23,18 @@ import { SYNC_CODE } from '../synccode.js';
 import { estimateSpeech, FOLGE_HALTEN } from '../../speech.js';
 
 /**
- * Funklöcher: das erste nach first Sekunden, danach je gap Sekunden (mit Starlink bleibt das Bild stabil, der Takt ist
- * derselbe). Der Eigentümer, 19.12.2026: „Funklöcher soll es maximal 3x pro Stunde geben.“ (bis dahin alle 2 bis 3,7
- * Minuten, gemessen etwa 21 je Stunde). Nach jedem ruft Mini Adam den Sync-Code aus (synccode.js).
- */
-/**
  * Beginnt in weniger als so vielen Sekunden eine Folge BrunnenTV (Game.folgeIn), kauft niemand die Hymne: Bis sie nach
  * DS.speak spräche und zu Ende wäre, hätte die Folge begonnen, und sie verfiele bezahlt und ungehört.
  */
 export const HYMNE_VOR_FOLGE = 30;
-export const FUNKLOCH = { first: [420, 900], gap: [1200, 1500] };
+/**
+ * Funklöcher: das erste nach first Sekunden, danach je gap Sekunden (mit Starlink bleibt das Bild stabil, der Takt ist
+ * derselbe). Der Eigentümer, 19.12.2026: „Funklöcher soll es maximal 3x pro Stunde geben.“ (bis dahin alle 2 bis 3,7
+ * Minuten, gemessen etwa 21 je Stunde). Nach jedem ruft Mini Adam den Sync-Code aus (synccode.js). nach: So viele
+ * Sekunden, nachdem das Bild wieder da ist, darf OMIs „Verbindung schwach“ noch beginnen (dann meldet Nora schon: „Weiter
+ * geht’s!“).
+ */
+export const FUNKLOCH = { first: [420, 900], gap: [1200, 1500], nach: 1 };
 
 /** Wer bei „Hey OMI“ die Bitte vorliest: die erwachsenen Stimmen der Sprachdurchsagen (VOICES). */
 const HEY_OMI_STIMMEN = ['kassandra', 'weronika', 'karla', 'william'];
@@ -253,7 +255,7 @@ export const FACTS = {
   // flink: In diesem Stream hat ihn der Chat noch nicht Trödeladam genannt
   rechts: (g) => Math.abs(g.player.x - rechteSpur(g.player)) <= SPUR_HALB,
   troedelt: (g) => g.rolltLangsam() && g.troedel.seit >= TROEDELT.dauer,
-  flink: (g) => !g.troedel?.n,
+  flink: (g) => !g.troedel?.gerufen,
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),
   folge: (g) => g.ds.just('folge'),
@@ -879,7 +881,10 @@ export class EreignissePart {
         this.eco.cheer('funkloch');
         this.burst(CHAT.funkloch, 5, 1.6);
         const omi = BOARD.funkloch[this.funklochN++ % BOARD.funkloch.length];
-        if (chance(0.5)) this.later(0.5, () => this.say(omi, 'worried', { priority: false }));
+        // (Code-Audit 11 R69-A12, 23.12.2026: Hinter einem langen Satz kam er bis zu acht Sekunden, nachdem das Bild
+        // wieder da war)
+        const bis = this.t + this.funkloch + FUNKLOCH.nach;
+        if (chance(0.5)) this.later(0.5, () => this.say(omi, 'worried', { priority: false, wortlaut: () => (this.t < bis ? omi : null) }));
       } else if (chance(0.5)) {
         this.chat(this.chatLine(CHAT.satellit));
       }
@@ -989,7 +994,7 @@ export class EreignissePart {
     }
     if (ab && this.t >= this.elefantT && elephantPair(this.traffic.cars, p.s)) {
       this.elefantT = this.t + ELEFANT.cool;
-      this.say(BOARD.elefant, 'worried', { priority: false });
+      this.say(BOARD.elefant, 'worried', { priority: false, wortlaut: () => (elephantPair(this.traffic.cars, this.player.s) ? BOARD.elefant : null) });
       this.later(3, () => this.burst(CHAT.elefant, 3, 3));
     }
 

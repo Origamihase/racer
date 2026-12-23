@@ -217,6 +217,202 @@ function ok(cond, msg) {
   sp.stopAll();
 }
 
+// --- OMIs beiläufige Sätze zur Lage (Code-Audit 11 R69-A12, 23.12.2026) -------------------------------------------------
+// Sie warten bis zu STALE.sonst Sekunden hinter anderen Sätzen. Beim Mitlesen eines Streams kam „Verbindung schwach. Alle
+// fünfzehn SIM-Karten werden neu gebündelt.“ sechs Sekunden, nachdem das Bild wieder da war. Jeder dieser Sätze stellt sich
+// an, wartet, und ist seine Lage dann vorbei, entfällt er; gilt sie noch, kommt er. (Dass keiner ohne Prüfung bleibt, sagt
+// sprache-test am Quelltext.)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
+  const g = sim.game;
+  for (let t = 0; t < 900 && (t < 20 || g.offAutobahn || g.roadKind() !== 'ab' || g.tv || g.halt || g.stuck || g.bau.active || g.player.s < 2500); t += 0.5) sim.step(0.5);
+  const p = g.player;
+  const cam = g.camera ?? null;
+  const jetzt0 = performance.now.bind(performance);
+  let vor = 0;
+  performance.now = () => jetzt0() + vor;
+  const spaeter = g.later;
+  const zufall = Math.random;
+  // Ein Bild des Spiels, in dem alles, was es für später plant, gleich geschieht, mit festem Zufall
+  const mitZufall = (werte, fn) => {
+    let i = 0;
+    Math.random = () => werte[Math.min(i++, werte.length - 1)];
+    g.later = (d, f) => f();
+    try {
+      fn();
+    } finally {
+      Math.random = zufall;
+      g.later = spaeter;
+    }
+  };
+  // Eine Sprachausgabe, die jeden Satz anhält, als redete davor ein langer (das Spiel setzt folgeIn in jedem Bild neu)
+  const angehalten = () => {
+    const sp = new Speech();
+    sp.weiter = false;
+    Object.defineProperty(sp, 'folgeIn', { get: () => (sp.weiter ? null : () => 1), set() {} });
+    return (g.speech = sp);
+  };
+  /** Was OMI sagt, wenn lage() einen Satz anstellt, der re trifft, und vor seinem Beginn noch danach() geschieht. */
+  const spricht = (re, lage, danach) => {
+    const sp = angehalten();
+    lage();
+    const satz = sp.queue.find((q) => re.test(q.text));
+    if (!satz) return { satz: null, sagt: null, weg: 0 };
+    sp.queue = [satz];
+    let weg = 0;
+    const drop = satz.opts.onDrop;
+    satz.opts = { ...satz.opts, onDrop: () => (weg++, drop?.()) };
+    danach?.();
+    sp.weiter = true;
+    g.later = (d, f) => f();
+    sp.pump();
+    g.later = spaeter;
+    const sagt = sp.current?.text ?? null;
+    clearTimeout(sp.haltTimer);
+    sp.stopAll();
+    return { satz: satz.text, sagt, weg };
+  };
+  const { BOARD, MUSTER_LINES, REISE_AKKU, BAUSTELLE_LINES } = await import('../src/data.js');
+  const { FUNKLOCH } = await import('../src/game/parts/ereignisse.js');
+  const trip = g.world.trip();
+  const cars0 = g.traffic.cars;
+  const truck = (s, lane) => ({ s, lane, x: 0, speed: 24, truck: true, len: 14 });
+  const drg = () => {
+    const c = { s: p.s - 12, x: p.x, speed: p.speed, len: 4.6, behavior: 'draengler', close: false, free: false };
+    g.traffic.cars = [c];
+    g.muster.drg = { car: c, t0: g.t, close: false, free: false };
+    c.close = true;
+    g.muster.watchDraengler();
+    return c;
+  };
+  let auto = null;
+  const faelle = [
+    ['Funkloch', /^(Verbindung schwach|Funkloch)/, () => {
+      g.T.funkloch = Infinity;
+      g.funkloch = 0;
+      mitZufall([0.4], () => {
+        g.T.funkloch = 0;
+        g.updateEvents(0.01, cam);
+      });
+    }, () => {
+      g.t += g.funkloch + FUNKLOCH.nach + 0.5;
+      g.funkloch = 0;
+    }],
+    ['Rückwärtsgang', new RegExp(`^${BOARD.reverse}$`), () => mitZufall([0.4], () => ((p.gear = 'R'), (g.reverseSaid = -99), g.onGear('R'))), () => (p.gear = 'D')],
+    ['Schwertransport', new RegExp(`^${MUSTER_LINES.omiSchwer.slice(0, 20)}`), () => {
+      auto = { s: p.s + 650, x: 0, speed: 17, len: 12 };
+      const T = g.traffic.schwertransport;
+      g.traffic.schwertransport = () => [auto, { s: p.s + 620 }];
+      mitZufall([0.4], () => g.muster.start('schwer'));
+      g.traffic.schwertransport = T;
+    }, () => (auto.s = p.s - 20)],
+    ['Drängler', new RegExp(`^${MUSTER_LINES.omiDraengler.slice(0, 20)}`), () => mitZufall([0.4], () => (auto = drg())), () => {
+      auto.free = true;
+      g.muster.watchDraengler();
+    }],
+    ['Elefantenrennen', new RegExp(`^${BOARD.elefant}$`), () => {
+      g.traffic.cars = [truck(p.s + 200, 2), truck(p.s + 203, 3)];
+      g.elefantT = 0;
+      g.S.elefant = Infinity;
+      const ausfahrt = trip.nextExit;
+      trip.nextExit = () => null; // (nahe einer Ausfahrt sagt sie es nicht an)
+      mitZufall([0.4], () => g.updateEvents(0.01, cam));
+      trip.nextExit = ausfahrt;
+    }, () => (g.traffic.cars = [])],
+    ['Phantomregen', new RegExp(`^${BOARD.wiperPhantom}$`), () => {
+      Object.assign(g.weather, { active: false, level: 0 });
+      g.omiGesagt.clear();
+      mitZufall([0.9, 0.1, 0.4], () => g.onWiper('phantom'));
+    }, () => Object.assign(g.weather, { active: true, level: 0.3 })],
+    ['Wischer im Regen', new RegExp(BOARD.wiperSorry.map((x) => x.slice(0, 12)).join('|')), () => {
+      Object.assign(g.weather, { active: true, level: 0.6 });
+      g.T.wiperSorry = 0;
+      mitZufall([0.4], () => g.onWiper('stand'));
+    }, () => Object.assign(g.weather, { active: false, level: 0 })],
+    ['Ladestopp gestrichen', new RegExp(`^${REISE_AKKU.cancel}$`), () => {
+      trip.stop = trip.post = -1;
+      g.akku.ohnePlan(REISE_AKKU.cancel);
+    }, () => (trip.stop = 3)],
+    ['Falsch abgebogen', /^Route wird neu berechnet/, () => mitZufall([0.4], () => g.onTrip({ type: 'fork', wrong: true, planned: 'stay', taken: 'stay' })), () => (vor += 9000)],
+    ['Zu schnelle Kurve', /Kurve|schieben nach außen/, () => {
+      g.omiGesagt.clear();
+      g.understeerSaid = -99;
+      const weiter = p.update;
+      p.update = () => (p.events = [{ type: 'understeer' }]);
+      mitZufall([0.4], () => g.update(1 / 60, { steer: 0, throttle: 0, brake: 0 }, cam));
+      p.update = weiter;
+      p.events = [];
+    }, () => (vor += 6000)],
+  ];
+  const kommt = [];
+  for (const [name, re, lage, danach] of faelle) {
+    const da = spricht(re, lage);
+    ok(!!da.satz && da.sagt === da.satz && !da.weg, `${name}: Die Lage gilt noch, OMI sagt „${da.sagt}“ statt „${da.satz}“`);
+    const spaet = spricht(re, lage, danach);
+    ok(!!spaet.satz && spaet.sagt === null && spaet.weg === 1, `${name}: Die Lage ist vorbei, OMI sagt trotzdem „${spaet.sagt}“ (${spaet.satz ? 'stand an' : 'stand nicht an'})`);
+    kommt.push(name);
+    g.traffic.cars = cars0;
+    p.gear = 'D';
+    trip.stop = trip.post = -1;
+    Object.assign(g.weather, { active: false, level: 0 });
+  }
+  // „Regen erkannt. Ach nein. Doch nicht.“ höchstens alle zwölf Minuten (R69-A14: fünfmal in einem Stream von 45 Minuten)
+  {
+    g.omiGesagt.clear();
+    const mal = (t) => spricht(new RegExp(`^${BOARD.wiperPhantom}$`), () => ((g.t = t), mitZufall([0.9, 0.1, 0.4], () => g.onWiper('phantom')))).sagt !== null;
+    const t0 = g.t + 1000;
+    const wann = [0, 60, 300, 700, 730, 800, 1500].filter((dt) => mal(t0 + dt));
+    ok(wann.join() === '0,730,1500', `„${BOARD.wiperPhantom}“ bei Fehlalarmen nach 0, 60, 300, 700, 730, 800 und 1500 s: gesagt nach ${wann.join(', ')} s`);
+  }
+  // „… ist auf dem neuen Weg zu weit. Ich suche eine nähere Ladesäule.“ kommt vor der Warnung mit dem neuen Platz, auch
+  // wenn beide hinter einem langen Satz warten
+  {
+    const sp = angehalten();
+    trip.stop = trip.post = -1;
+    g.say('Akku 40 Prozent. Nächster Ladestopp: Ladesäule in Celle.', 'worried', { wortlaut: () => 'Akku 40 Prozent.' });
+    g.akku.ohnePlan('Ladepark Bispingen ist auf dem neuen Weg zu weit.', 15);
+    ok(sp.queue.length === 2 && /zu weit/.test(sp.queue[0].text), `Zu weit und neuer Ladeplatz warten in dieser Reihenfolge: ${sp.queue.map((q) => q.text).join(' | ')}`);
+    clearTimeout(sp.haltTimer);
+    sp.stopAll();
+  }
+  // Die Baustelle mit der Strecke von dem Augenblick, in dem OMI spricht; dicht davor gar nicht mehr, dann warnt der Rand
+  {
+    const { strecke } = await import('../src/game/baustelle.js');
+    ok([1300, 1040, 960, 830, 260, 20].map(strecke).join() === '1300 Metern,einem Kilometer,einem Kilometer,800 Metern,300 Metern,100 Metern', `Strecke in Worten: ${[1300, 1040, 960, 830, 260, 20].map(strecke).join(', ')}`);
+    const re = new RegExp(`^${BAUSTELLE_LINES.omi.split('{')[0]}`);
+    const rand = [];
+    const toast = g.ui.toast;
+    g.ui.toast = (text, ...r) => (/Baustelle in/.test(text) && rand.push(text), toast?.call(g.ui, text, ...r));
+    // (die nächste Baustelle dieses Streams, sobald eine Platz hat; OMIs Satz wartet)
+    const sp = angehalten();
+    g.omiGesagt.clear();
+    let satz = null;
+    for (let t = 0; t < 1200 && !satz; t += 0.25) {
+      if (!g.bau.zone) g.bau.next = p.s;
+      sim.step(0.25);
+      satz = sp.queue.find((q) => re.test(q.text));
+      if (!satz) sp.queue.length = 0;
+    }
+    const s0 = g.bau.zone?.s0 ?? NaN;
+    const sagt = (d) => ((p.s = s0 - d), satz?.opts.wortlaut());
+    const [weit, km, nah] = [1290, 980, 600].map(sagt);
+    const wo = (text) => /in (.*?)\. Die linken/.exec(text ?? '')?.[1] ?? null;
+    ok(wo(weit) === '1300 Metern' && wo(km) === 'einem Kilometer' && wo(nah) === '600 Metern' && !rand.length, `Baustelle, gesprochen 1290, 980 und 600 m davor: ${[weit, km, nah].join(' | ')} (am Rand: ${rand.join(' | ') || 'nichts'})`);
+    ok(sagt(150) === null, `Baustelle, 150 m davor: OMI sagt „${sagt(150)}“`);
+    sp.queue = [];
+    sp.stopAll();
+    sp.queue = satz ? [satz] : [];
+    sp.weiter = true;
+    sp.pump();
+    ok(!sp.current && rand.length === 1 && /Baustelle in 150 m/.test(rand[0]), `Baustelle, 150 m davor: OMI sagt „${sp.current?.text}“, am Rand „${rand.join(' | ')}“`);
+    clearTimeout(sp.haltTimer);
+    sp.stopAll();
+    g.ui.toast = toast;
+  }
+  performance.now = jetzt0;
+  console.log(`  ${kommt.length + 1} beiläufige Sätze OMIs entfallen, wenn ihre Lage vorbei ist: ${kommt.join(', ')}, Baustelle`);
+}
+
 // --- im simulierten Stream ---------------------------------------------------------------------------------------------
 {
   const { cuts, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['gemuetlich', 12], ['troedler', 13], ['mittel', 21]] });

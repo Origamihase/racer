@@ -188,13 +188,13 @@ export const MUSTER_LINES = {
   tschuess: ['Tschüss, reisender Brunnen 👋⛲', 'Gute Reise, Brunnen!', 'Der Brunnen kommt hoffentlich gut an 🙏'],
 };
 
-// Baustelle (game/baustelle.js): omi kündigt sie an (das Schild steht einen Kilometer davor) · chatSign danach ·
+// Baustelle (game/baustelle.js): omi kündigt sie an ({d}: „einem Kilometer“, dort steht das Schild) · chatSign danach ·
 // chatStart an den ersten Baken · touch eine Bake gestreift · clean sauber durch (cleanFast: mit Tempo) · messy mit
 // Berührungen ({n}: so viele)
 // Was in „…“ steht, fiel wirklich so in einem Stream (22.12.2026; die Fundstelle jeder Zeile steht im Wissensarchiv unter
 // pruefung/chat-5000/quellen.md, wie bei data-chat.js).
 export const BAUSTELLE_LINES = {
-  omi: 'Achtung, Baustelle in einem Kilometer. Die linken Spuren sind gesperrt, bitte rechts einordnen.',
+  omi: 'Achtung, Baustelle in {d}. Die linken Spuren sind gesperrt, bitte rechts einordnen.',
   chatSign: ['Baustelle 🚧', 'Oh nein, eine Baustelle 😩', 'Jetzt wird es eng 😬', 'Baken-Slalom! 🚧🚧🚧', 'Rechts rüber, Mini Adam!',
     'Baustelle! „Hey, Chat, wirklich! Ich liebe Pylonen.“ 🚧😍',
     'Baustelle? „Das ist ein Filmset. Ihr habt gedacht, hier sind Bauarbeiten, ne?“ 🎬',

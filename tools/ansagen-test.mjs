@@ -813,15 +813,22 @@ function folgenMitschreiben(game, log, seed, episodes) {
     }
     const frei = lage(60);
     ok(vorwurf.length >= 8 && frei.ruft.length >= 8 && frei.draengelt > 5 && frei.grund, `Mit 60 km/h auf freier Autobahn: ${frei.ruft.length} von ${vorwurf.length} Zeilen, ${frei.draengelt}-mal „Schneller!“ – prüft der Abschnitt noch?`);
-    // „Kein Trödel-Adam heute“ nur, solange ihn der Chat heute auch nicht so genannt hat
     // … und erst, wenn er schon eine Weile so rollt (R69-A9): nicht, wenn der Vordermann eben Platz gemacht hat
     const eben = lage(80, null, false, 2);
     const nichtFlott = eben.ruft.filter((l) => /troedelt/.test(l));
     ok(!nichtFlott.length && lage(80).ruft.length > eben.ruft.length, `Eben vom Vordermann freigekommen (80 km/h): ${nichtFlott.join(' · ')}`);
-    const n = g.troedel.n;
-    const heute = [0, 1].map((k) => ((g.troedel.n = k), lob.filter((z) => g.fits(z.v)).length));
-    g.troedel.n = n;
-    ok(lob.length > 0 && heute[0] === lob.length && heute[1] === 0, `„Kein Trödel-Adam heute“: ohne Ruf ${heute[0]}, nach einem ${heute[1]} von ${lob.length}`);
+    // „Kein Trödel-Adam heute“ nur, solange ihn der Chat heute auch nicht so genannt hat, gleich aus welchem Anlass (R69-A11)
+    const gerufen = g.troedel.gerufen;
+    const heute = (text) => {
+      g.troedel.gerufen = false;
+      g.chat(untag(text));
+      return lob.filter((z) => g.fits(z.v)).length;
+    };
+    const rufe = [...Object.values(DATA.CHAT.troedel).flat(), ...vorwurf.map((z) => z.v)].filter((l) => /trödel/i.test(l));
+    const trotzdem = rufe.filter((l) => heute(l));
+    const ohne = ['Läuft heute 👌', ...lob.map((z) => z.v)].map(heute);
+    g.troedel.gerufen = gerufen;
+    ok(lob.length > 0 && rufe.length > 30 && ohne.every((k) => k === lob.length) && !trotzdem.length, `„Kein Trödel-Adam heute“: ohne Ruf ${ohne.join(', ')} von ${lob.length}, trotz Ruf nach ${trotzdem.length} von ${rufe.length} Zeilen, etwa „${trotzdem[0]}“`);
     // Am Ziel einer langsamen Runde steht der Wagen am Brunnen: Dort ruft niemand mehr nach Tempo (R69-A4)
     lage(0);
     g.limitHier = echt;

@@ -664,6 +664,17 @@ function ok(cond, msg) {
     ['q.antwort', 'Abspann: Antwort der Stadtpolizei'],
     ['text', 'Game.sayFrisch/studio.announce: reichen weiter bzw. „Keine Gebote mehr“, stimmt bis zum Ende'],
   ]);
+  // … und jeder beiläufige Satz OMIs (priority: false) trägt wortlaut oder eine eigene Frist, außer er stimmt auch eine
+  // Viertelminute später noch (BLEIBT, mit Grund): So lange kann er hinter anderen warten (speech.js STALE). (Code-Audit
+  // 11 R69-A12, 23.12.2026: „Verbindung schwach. Alle fünfzehn SIM-Karten werden neu gebündelt.“ kam sechs Sekunden,
+  // nachdem das Bild wieder da war)
+  const BLEIBT = new Map([
+    ['S.omi', 'Bezahlschranke: Der Chat hat bezahlt, die Schranke ist offen'],
+    ['this.schadenSatz(kind, e.zone)', 'Rempler: Die Beule bleibt'],
+    ['WISCHWASSER.leer', 'bis zum nächsten Ladestopp'],
+    ['fillTemplate(pickR(WUNSCH.omi), { ort: w.ort, wunsch: D.kurz })', 'Wunschbrunnen: Der Wunsch ist erfüllt'],
+  ]);
+  let beilaeufig = 0;
   const dir = new URL('../src/', import.meta.url);
   const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));
   let geprueft = 0;
@@ -680,13 +691,17 @@ function ok(cond, msg) {
   for (const f of files) {
     const code = readFileSync(new URL(f, dir), 'utf8');
     const zeile = (at) => code.slice(0, at).split('\n').length;
-    const omi = f === 'game/game.js' || f.startsWith('game/parts/') ? /\bthis\.(say|sayFrisch)\(/g : /\b(?:this\.g|g|game)\.say\(/g;
+    const omi = f === 'game/game.js' || f.startsWith('game/parts/') ? /\bthis\.(say|sayFrisch)\(/g : /\b(?:this\.g|g|game)\.(say|sayFrisch)\(/g;
     const sprache = /speech\??\.say\??\.?\(/g;
     for (const [art, re] of [['omi', omi], ['sprache', sprache]]) {
       if (art === 'omi' && !/^game\//.test(f)) continue;
       for (const a of aufrufe(code, re)) {
         const erstes = (/^'[^']*'/.exec(a.text.trim())?.[0] ?? a.text.split(/,\s*(?![^(]*\))/)[0]).trim();
         if (art === 'omi') {
+          if (/priority:\s*false/.test(a.text) && !/scene:\s*true/.test(a.text)) {
+            beilaeufig++;
+            ok(/\b(wortlaut|stale)\b/.test(a.text) || BLEIBT.has(erstes), `src/${f}:${zeile(a.at)}: „${erstes}“ wartet bis zu ${STALE.sonst} s hinter anderen Sätzen und kommt dann, auch wenn er nicht mehr stimmt (weder wortlaut noch stale)`);
+          }
           if (/priority:\s*false|scene:\s*true/.test(a.text) || (f === 'game/game.js' && /^text, mood, (opts|\{ navi)/.test(a.text))) continue;
         } else {
           const vorrang = /priority:\s*(true|priority)/.test(a.text);
@@ -700,6 +715,7 @@ function ok(cond, msg) {
     }
   }
   ok(geprueft >= 15, `Ansagen nach einer Unterbrechung: nur ${geprueft} Sätze geprüft`);
+  ok(beilaeufig >= 15, `Beiläufige Sätze OMIs: nur ${beilaeufig} geprüft`);
 }
 {
   const { REISE_AKKU, BOARD, fillTemplate } = await import('../src/data.js');
