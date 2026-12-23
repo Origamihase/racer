@@ -3,10 +3,25 @@
 export const START_MINUTEN = 10 * 60;
 const MORGEN = 5 * 60;
 const ABEND = 20 * 60;
+// So viele Minuten vor der Nacht beginnt es draußen zu dunkeln (und so viele nach ihr wird es hell).
+const DAEMMERUNG = 70;
+// Die beste Sendezeit im Fernsehen: ab 20 Uhr, bis hierhin.
+const PRIMETIME_ENDE = 23 * 60;
 
 export function istNacht(minuten) {
   const jetzt = minuten % 1440;
   return jetzt >= ABEND || jetzt < MORGEN;
+}
+
+/** Es wird gerade dunkel: vom ersten Schatten am Himmel, bis die Nacht da ist. */
+export function wirdDunkel(minuten) {
+  const rest = ABEND - (minuten % 1440);
+  return rest > 0 && rest < DAEMMERUNG;
+}
+
+export function istPrimetime(minuten) {
+  const jetzt = minuten % 1440;
+  return jetzt >= ABEND && jetzt < PRIMETIME_ENDE;
 }
 
 function weich(x) {
@@ -21,7 +36,7 @@ export function tageslicht(minuten, out = {}) {
   const m = minuten % 1440;
   const rand = Math.min(m - MORGEN, ABEND - m);
   out.gold = weich((120 - rand) / 60) * weich(rand / 60);
-  out.nacht = weich(1 - rand / 70);
+  out.nacht = weich(1 - rand / DAEMMERUNG);
   out.lampen = weich((85 - rand) / 45);
   return out;
 }

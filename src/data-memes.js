@@ -292,7 +292,7 @@ export const DURCHSAGE_ANTWORT = {
 /** Pi auf 250 Stellen (Podcast): Bei der Zahlen-Aktion schreibt einer Pi, der Rest zählt die Dreien. */
 export const PI = {
   zahl: '3,14159265358979323846',
-  echo: ['Pi! Da sind sogar zwei Dreien drin 🤓', 'Wer kann weiter als 250 Stellen? 😂', 'Synchron mit dem Kreis 🤝', 'Streber 😄'],
+  echo: ['Pi! Da sind sogar vier Dreien drin 🤓', 'Wer kann weiter als 250 Stellen? 😂', 'Synchron mit dem Kreis 🤝', 'Streber 😄'],
 };
 
 /**

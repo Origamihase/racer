@@ -689,7 +689,7 @@ export const CHAT = {
     '[folge2] Der hier ist schöner als der letzte ⛲', '[tv] Bitte auf Polnisch moderieren 😂', '[tv] DAS MUSS INS WIKI! 📝',
     '[gifhorn] GIFHORN GIFHORN GIFHORN', '[gifhorn] Gifhorn, immer eine Reise wert',
     '[siegen] Siegen im Navi? Glaub ich erst, wenn wir da sind', '[siegen] Diesmal siegt Siegen, ich spür es 🏆',
-    '[wende] Navi will wenden? Tschüss du Betrüger 😤', '[ab lange] Stundenlang Autobahn, Wunsch erfüllt ✅',
+    '[wende] Navi will wenden? Tschüss du Betrüger 😤', '[ab stunden] Stundenlang Autobahn, Wunsch erfüllt ✅',
     '[lange] Noch fit, Mini Adam? 😴', '[akku] Akku knapp, Steckdose suchen! 🔌', '[akku] Powerbank dabei? Diesmal wirklich?',
     '[steht] Im Zweifel: Taxi 🚕', '[langsam] Zu Fuß wären wir schneller 😂', '[regen] Pandamütze bei dem Wetter! 🐼',
     '[ab netz] 4K? Ach, Full HD reicht doch 😌', '[netz] Für diese Aussicht reicht Full HD locker 🏞️',
@@ -867,7 +867,7 @@ export const CHAT = {
     'NEIN 😂', '[umgestellt] Und das Navi stellt schon wieder um 😂', '[umgestellt] Ziel weg, Geld auch weg. Ich liebe dieses Format',
     '„Ich muss kurz anhalten, um mich zu beruhigen“ 😂', 'Neuer Ort, neues Glück 🗺️'],
   ortWende: ['Wendemanöver incoming', 'Einmal umdrehen bitte 😂', 'Das liegt ja hinter uns!',
-    'Nächste Ausfahrt raus und zurück', 'Stundenlang nach Norden, und jetzt zurück. Wie Ostern 2024 😂'],
+    'Nächste Ausfahrt raus und zurück', 'Wende wie Ostern 2024: erst stundenlang nach Norden, dann nach Sizilien 😂'],
   ortReached: ['ANGEKOMMEN! 🎉', 'Geschafft!!!', 'Ziel erreicht 🏁', 'Vor dem nächsten Gebot da. Stark!', 'Wo ist der Guide?',
     'Und da ist auch schon der Brunnen ⛲', 'Schneller als der Chat bieten kann 😎'],
   // ein Gebot kam, als der Wagen schon durch den Zielort fuhr: kein BrunnenTV, der Chat neckt liebevoll

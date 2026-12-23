@@ -4,6 +4,7 @@ import { makeStream } from './stream-sim.mjs';
 import { setSceneContext } from '../src/scenes/context.js';
 import { streamStart } from '../src/scenes/start.js';
 import { Speech } from '../src/speech.js';
+import { PI } from '../src/data-memes.js';
 
 let ansage;
 globalThis.window = {
@@ -57,4 +58,12 @@ for (let seed = 1; seed <= 20; seed++) {
   speech.say(satz, 'adam');
   assert.equal(ansage.text, satz);
   zuEnde();
+}
+
+// Statt der Zahl schreibt manchmal einer Pi, und der Chat zählt die Dreien darin: Es müssen so viele sein, wie in seiner
+// Zeile stehen. (Code-Audit 11 R70-A6, 23.12.2026: „Da sind sogar zwei Dreien drin“ stand unter 3,14159265358979323846)
+{
+  assert.ok(String(Math.PI).startsWith(PI.zahl.replace(',', '.').slice(0, 15)), PI.zahl);
+  const gezaehlt = PI.echo.map((l) => /\b(\S+) Dreien\b/.exec(l)?.[1]).filter(Boolean);
+  assert.deepEqual(gezaehlt, [ziffern[PI.zahl.split('3').length - 1]], `Dreien in ${PI.zahl}`);
 }

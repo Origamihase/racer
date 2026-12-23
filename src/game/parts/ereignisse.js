@@ -1,4 +1,4 @@
-import { istNacht } from '../tageszeit.js';
+import { istNacht, istPrimetime, wirdDunkel } from '../tageszeit.js';
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
@@ -162,6 +162,9 @@ export const FACTS = {
   // Reiseuhr – airtime –, auf der Autobahn rund sechsmal so schnell. rekord: der Rekord von 2021, 14 Stunden 36
   // Minuten Sendezeit ist noch nicht erreicht – was „heute knacken wir ihn“ sagt, stimmt nur so lange.)
   lange: (g) => g.airtime > 3600,
+  // stunden: nach mehr als drei Stunden Sendezeit – für „stundenlang“ und „seit drei Stunden“. (Code-Audit 11 R70-A8,
+  // 23.12.2026: „Schon so spät? Vier Stunden Stream verquatscht“ schrieb der Chat nach einer Stunde, um elf Uhr vormittags)
+  stunden: (g) => g.airtime > 3 * 3600,
   rekord: (g) => g.airtime < REKORD_AIR,
   weit: (g) => !!g.navi.target && g.navi.driveSecs() > 600,
   nah: (g) => !!g.navi.target && g.navi.driveSecs() < 60,
@@ -241,6 +244,10 @@ export const FACTS = {
   // 'land'.)
   land: (g) => g.roadKind() === 'land',
   spaet: (g) => istNacht(g.clock),
+  // dunkelt: Es wird gerade dunkel · primetime: die beste Sendezeit, 20 bis 23 Uhr. (Code-Audit 11 R70-A7, 23.12.2026: „Es
+  // wird echt schnell dunkel, wir müssen uns beeilen“ und „Primetime!“ trugen spaet und kamen auch um halb vier Uhr nachts)
+  dunkelt: (g) => wirdDunkel(g.clock),
+  primetime: (g) => istPrimetime(g.clock),
   mau: (g) => g.eco.level <= 1,
   // heiter: Der Chat ist gut drauf oder besser (die Stufen, in denen er aus CHAT.cheerful plaudert, stream.js updateChat).
   // (Code-Audit 11 R69-A8, 23.12.2026: Die Mods schrieben „Gute Stimmung hier heute 😊“, während das Sprachstudio meldete

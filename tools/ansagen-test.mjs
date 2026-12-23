@@ -979,7 +979,13 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [REKORD_2021, 'rekord'],
     // (dunkel oder spät ist es erst abends: der Eigentümer, 19.12.2026, „Nur abends“ – „Auf der Landstraße ist es so
     // dunkel. Bitte jetzt keine Laternen-Superkraft!“ kam auf jeder Landstraße, auch um 18 Uhr Reiseuhr)
-    [/\b(so|ganz|alles|schon) dunkel\b|\bwird [^.!?]{0,20}dunkel\b|\b[Ee]s ist (schon )?spät\b/i, 'spaet'],
+    [/\b(so|ganz|alles|schon) dunkel\b|\b[Ee]s ist (schon )?spät\b/i, 'spaet'],
+    // (dunkel wird es nur in der Dämmerung, und die beste Sendezeit endet am Abend: „Es wird echt schnell dunkel, wir
+    // müssen uns beeilen“ und „Primetime!“ standen um halb vier Uhr nachts im Chat, R70-A7)
+    [/\bwird [^.!?]{0,20}dunkel\b/i, 'dunkelt'],
+    [/\bPrimetime\b/, 'primetime'],
+    // (wie lange dieser Stream schon läuft: lange gilt nach einer Stunde Sendezeit, stunden nach drei, R70-A8)
+    [/^Stundenlang\b|\bseit (zwei|drei) Stunden\b|\bin den ersten beiden Stunden\b/, 'stunden'],
     // (was am Straßenrand steht, wie er fährt, was er isst, welcher Mond und welche Jahreszeit: Code-Audit 11 R67-A4,
     // 23.12.2026, beim Lesen aller Plauderzeilen – „Lass es dir schmecken“ stand auf der Autobahn im Chat, „Der Winter
     // nimmt kein Ende?“ im Juli, „Mond in Full HD“ im Regen)
@@ -1014,7 +1020,13 @@ function folgenMitschreiben(game, log, seed, episodes) {
     'Psst. Der Schneckenbrunnen in Dreieich ist schneller als die Schranke.',
     // (data.js: „langsam sauer“ heißt allmählich; echte Durchsage, Malta 07.06.2018)
     'Hier spricht Meister Pünktlich. Halte endlich deine Zusage ein! Ich bin langsam sauer auf dich.',
+    // (ein Zwiegespräch von früher, und der Bus in Kiel: Wie lange dieser Stream läuft, sagen sie nicht)
+    '[lange] „Wie weit ist es zu diesem Laden, wo wir … schon seit zwei Stunden hingehen?“ – „Da.“ 😂',
+    'Fahrplanauskunft: Der Bus in Kiel kommt gleich. Diese Durchsage läuft seit drei Stunden.',
   ]);
+  // … und keine nennt eine Zahl von Stunden, die dieser Stream schon laufe („Vier Stunden Stream verquatscht“ schrieb der
+  // Chat um elf Uhr vormittags, „27 Stunden am Stück. Und wir jammern nach einer“ nach zweiundzwanzig, R70-A8)
+  const DAUER = /^(Schon )?(\d+|Zwei|Drei|Vier|Fünf) Stunden Stream\b(?! von)|\bwir [^.!?„]*\bnach (einer|zwei|drei|vier)( Stunden?)?\b/;
   const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat(), kolonne: DATA.MUSTER_LINES.kolonne };
   const tags = (l) => (l.startsWith('[') ? l.slice(1, l.indexOf(']')).split(' ') : []);
   let audited = 0;
@@ -1024,8 +1036,15 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const t = tags(line);
       ok(t.every((k) => k in FACTS), `${name}: unbekanntes Stichwort in „${line}“`);
       for (const [re, key] of RULES) if (re.test(untag(line)) && !FREE.has(line)) ok(t.includes(key), `${name}: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
+      ok(!untag(line).split(/(?<=[.!?…]) /).some((satz) => DAUER.test(satz)), `${name}: „${line}“ behauptet, wie lange dieser Stream schon läuft`);
+      // (frei ist die Bahn nur, wenn niemand vor ihm herzuckelt: Darauf achtet der Vorrat flott, stream.js zufriedenPool)
+      if (name !== 'flott') ok(!/^Freie Bahn\b/.test(untag(line)), `${name}: „${line}“ kann auch im Stau kommen, sie gehört zu CHAT.flott`);
     }
   }
+  // Das Navi will wenden (CHAT.ortWende): in welche Himmelsrichtung er gerade fuhr, weiß keine feste Zeile. Wer eine nennt,
+  // erzählt von früher und sagt das zuerst. (Code-Audit 11 R70-A8, 23.12.2026: „Stundenlang nach Norden, und jetzt zurück.
+  // Wie Ostern 2024 😂“ stand auch auf dem Weg nach Süden im Chat)
+  for (const line of CHAT.ortWende) if (/\b(Norden|Süden|Osten|Westen)\b/.test(line)) ok(/^[^.!?]*\b20\d\d:/.test(untag(line)), `ortWende: „${line}“ behauptet, in welche Richtung er gerade fuhr`);
   // Wer zum Sprachstudio oder zu einer Durchsage eine Stimme beim Namen nennt, meint die, die eben sprach: Die Zeile
   // braucht ihr Stichwort (Code-Audit 11 R67-A2, 23.12.2026: „Karla spricht!“ stand nach einer Durchsage von Brüll-William
   // im Chat, „Das war bestimmt Brüll-William“ nach einer von Fräulein Kassandra) – außer sie erzählt von früher oder ruft

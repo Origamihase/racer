@@ -118,7 +118,7 @@ const ends = [];
   };
 }
 
-const facts = { lange: [0, 0], rekord: [0, 0] };
+const facts = { lange: [0, 0], stunden: [0, 0], rekord: [0, 0] };
 let probe = -1;
 // bis die Uhr am zweiten Abend 20 Uhr vorbei ist (Sendezeit 34 h, der Rekord lange geknackt), und weiter, bis es fünf
 // Folgen gibt, eine davon nach Mitternacht: Meist sind es bis dahin 24 bis 32. Am 22.12.2026 fuhr ein Stream von New York
@@ -144,7 +144,7 @@ while ((g.clock < 24 * 60 + 20 * 60 + 5 || !genug()) && g.t < 8 * 3600 && !g.ove
   if (Math.floor(g.t / 10) !== probe) {
     probe = Math.floor(g.t / 10);
     const air = (g.clock - START) * 60;
-    for (const [k, soll] of [['lange', air > 3600], ['rekord', air < REKORD]]) {
+    for (const [k, soll] of [['lange', air > 3600], ['stunden', air > 3 * 3600], ['rekord', air < REKORD]]) {
       const ist = typeof FACTS[k] === 'function' ? FACTS[k](g) : undefined;
       facts[k][soll ? 1 : 0]++;
       ok(ist === soll, `Stichwort ${k} ist ${ist} bei Sendezeit ${std(air)} (Uhr ${uhr(g.clock)}, ${std(g.t)} Spielzeit) – soll ${soll}`);
@@ -186,6 +186,7 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
         said.lange++;
         ok(air(at) > 3600, `„${text}“ [lange] bei Sendezeit ${std(air(at))}`);
       }
+      if (tags.includes('stunden')) ok(air(at) > 3 * 3600, `„${text}“ [stunden] bei Sendezeit ${std(air(at))}`);
       if (tags.includes('rekord')) ok(air(at) < REKORD, `„${text}“ [rekord] bei Sendezeit ${std(air(at))}`);
     }
   }
