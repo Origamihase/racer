@@ -21,7 +21,8 @@
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { readFileSync } from 'fs';
 import { PerspectiveCamera } from 'three';
-import { Trip, J } from '../src/game/trip.js';
+import { Trip, J, PROFILES } from '../src/game/trip.js';
+import { BAUSTELLE } from '../src/game/baustelle.js';
 import { Game } from '../src/game/game.js';
 import { Economy, BONTANA } from '../src/game/economy.js';
 import { RAIDER, GROSSBIETER } from '../src/game/grosse.js';
@@ -489,23 +490,28 @@ console.log('Maßstab der Kasse:');
 console.log('Zufriedenheit des Chats (Reise):');
 {
   const Z = ZUFRIEDEN;
-  /** Eine gestellte Fahrt: p faire Sekunden je Sekunde, secs Sekunden lang (R fällt von 5000), Tempo kmh. */
-  const drive = (z, p, secs, kmh = 120) => {
+  /** Eine gestellte Fahrt: p faire Sekunden je Sekunde, secs Sekunden lang (R fällt von 5000), Tempo kmh, erlaubt siehe update. */
+  const drive = (z, p, secs, kmh = 120, erlaubt = 1) => {
     const dt = 1 / 30;
     let R = 5000;
     for (let i = 0; i < secs * 30; i++) {
       R -= p * dt;
-      z.update(dt, { secs: R, counted: true, kmh });
+      z.update(dt, { secs: R, counted: true, kmh, erlaubt });
     }
     return z;
   };
-  const eq = (p) => drive(new Satisfaction(), p, 4000).value;
+  const eq = (p, erlaubt) => drive(new Satisfaction(), p, 4000, 120, erlaubt).value;
   const e125 = eq(1.25);
   const e100 = eq(1);
   const e085 = eq(0.85);
   // (neutral ist das Tempo fair, knapp unter dem des Navis: Gleichgewicht home + rate · homeTau · (p − fair), in 0 … 100)
   const want = (p) => clamp(Z.home + Z.rate * Z.homeTau * clamp(p - Z.fair, Z.lo, Z.hi), 0, 100);
   ok(Math.abs(e125 - want(1.25)) < 1.5 && Math.abs(e100 - want(1)) < 1.5 && Math.abs(e085 - want(0.85)) < 1.5 && e125 > e100 && e100 > e085, `Gleichgewicht ${fmt(e125, 1)} / ${fmt(e100, 1)} / ${fmt(e085, 1)}`);
+  // In der Baustelle ist das Erlaubte das Tempo des Navis (Code-Audit 11 R69-A1): Wer die 80 hält, fährt so zügig wie sonst mit
+  // dessen Tempo, wer nur 60 % davon fährt, so langsam wie sonst damit. Und Rasen lohnt sich dort nicht
+  const bau = BAUSTELLE.zone / 3.6 / PROFILES.ab.pace;
+  const gasse = [1, 0.6, 1.5].map((f) => eq(bau * f, bau));
+  ok(Math.abs(gasse[0] - e100) < 0.1 && Math.abs(gasse[1] - eq(0.6)) < 0.1 && Math.abs(gasse[2] - e100) < 0.1, `Baustelle mit 80, 48 und 120 km/h: ${gasse.map((x) => fmt(x, 1)).join(' / ')}`);
   const st = new Satisfaction();
   drive(st, 0, 60, 0);
   const standDrop = Z.start - st.value;
