@@ -389,13 +389,13 @@ export function baueHaut(n, K, stufe, farbe) {
   return C;
 }
 
-/** Band zwischen zwei Linien A und B mit verschieden vielen Ecken (x steigt auf beiden): Dreiecke, keine Ecke bleibt übrig. */
+/** Band zwischen zwei Linien A und B mit verschieden vielen Ecken: Dreiecke über die kürzere Diagonale, keine Ecke bleibt übrig. */
 function naht(A, B) {
-  const [a1, b1] = [A, B].map((L) => L[L.length - 1][0]);
+  const weit = (p, q) => hypot(...minus(p, q));
   const out = [];
   let [i, j] = [0, 0];
   while (i < A.length - 1 || j < B.length - 1) {
-    const vor = j === B.length - 1 || (i < A.length - 1 && A[i + 1][0] / a1 <= B[j + 1][0] / b1);
+    const vor = j === B.length - 1 || (i < A.length - 1 && weit(A[i + 1], B[j]) <= weit(A[i], B[j + 1]));
     out.push([A[i], B[j], vor ? A[i + 1] : B[j + 1]]);
     if (vor) i++;
     else j++;
@@ -411,11 +411,17 @@ function naht(A, B) {
  * eine seiner Ecken zwischen zweien der Scheibe, blitzte dort hin und wieder ein Bildpunkt vom Himmel durch.
  */
 function baueDeckel(n, kante, seite, fl, mitte, grund, fuss = null) {
-  // (fern liegt hinten oft schon die Ecke unter der Scheibe: Dann reicht der Deckel von der Kante bis an ihren Fuß)
-  const flanke = fuss && seite.length < 2 ? [seite[0], seite[0]] : seite;
-  const I = flanke.length - 1;
   const J = kante.length - 1;
   const eck = kante[J];
+  const ecke = fuss?.[fuss.length - 1];
+  const hin = fuss ? Math.sign(fuss[0][2] - kante[0][2]) : 0;
+  // Reihen gibt es bis zur Ecke der Scheibe. Was an der Flanke neben ihr liegt, gehört zum Rand, an den der Deckel stößt:
+  // Eine Reihe von dort zur Mitte liefe um die Ecke herum zurück, das Blech läge doppelt und klaffte vier Millimeter.
+  // (Fern liegt hinten oft schon der erste Punkt der Flanke dort: Dann reicht der Deckel von der Kante bis an den Fuß)
+  const neben = fuss ? seite.findIndex((s, i) => i > 0 && hin * (s[2] - ecke[2]) > -0.005) : -1;
+  const reihen = neben < 0 ? seite : seite.slice(0, neben);
+  const daneben = neben < 0 ? [] : seite.slice(neben);
+  const I = fuss ? reihen.length : reihen.length - 1;
   const amFuss = (x) => {
     const k = min(fuss.length - 2, max(0, fuss.findIndex((q) => q[0] > x) - 1));
     const [a, b] = [fuss[k], fuss[k + 1]];
@@ -423,10 +429,9 @@ function baueDeckel(n, kante, seite, fl, mitte, grund, fuss = null) {
   };
   // Mit Fuß teilt jede Reihe den Weg von der Kante bis zu ihm im selben Verhältnis wie an der Flanke, keine reicht über
   // ihn hinaus
-  const hin = fuss ? Math.sign(fuss[0][2] - kante[0][2]) : 0;
-  const weg = fuss ? hin * (fuss[fuss.length - 1][2] - eck[2]) : 0;
+  const weg = fuss ? hin * (ecke[2] - eck[2]) : 0;
   const anteil = (s, i) => (weg > 0.05 ? min(0.96, (hin * (s[2] - eck[2])) / weg) : i / I);
-  const P = flanke.map((s, i) => kante.map((k, j) => {
+  const P = (fuss ? [...reihen, daneben[0] ?? ecke] : reihen).map((s, i) => kante.map((k, j) => {
     if (i === 0) return k;
     if (j === J) return s;
     const x = (k[0] / eck[0]) * s[0];
@@ -436,13 +441,14 @@ function baueDeckel(n, kante, seite, fl, mitte, grund, fuss = null) {
   }));
   const N = mitNormalen(P, [0, 1, 0]);
   // (mit Fuß liegen die Reihen zu verschieden dicht, um die Normalen aus den Nachbarn zu rechnen: Sie kommen aus der Fläche)
-  if (fuss) for (let i = 1; i <= I; i++) for (let j = 0; j < J; j++) N[i][j].splice(3, 3, ...fl.normale(P[i][j][0], P[i][j][2] + mitte));
+  const mitFl = (q) => [...q.slice(0, 3), ...fl.normale(q[0], q[2] + mitte)];
+  if (fuss) for (let i = 1; i < I; i++) for (let j = 0; j < J; j++) N[i][j] = mitFl(N[i][j]);
   const ort = (e) => ({ a: e[0], b: e[2] + mitte, e });
   const G = fuss ? N.slice(0, I) : N;
   n.gitter(G, 'lack');
   grund.gitter(G.map((r) => r.map(ort)));
   if (!fuss) return;
-  for (const D of naht(N[I - 1], [...fuss.map((q) => [...q, ...fl.normale(q[0], q[2] + mitte)]), N[I][J]])) {
+  for (const D of naht(N[I - 1], [...fuss, ...daneben].map(mitFl))) {
     n.tri(...D, 'lack');
     grund.stueck(D.map(ort));
   }
@@ -465,9 +471,17 @@ function baueKabine(n, K, stufe, farbe = 'lack', dachFarbe = farbe) {
   const Q = [[0, 0.22, 0.48, 0.75, 1], [0, 0.3, 0.7, 1], [0, 0.4, 1]][stufe];
   const yBei = (u, v) => lerp(rand(u), kante(u), v);
   const saeuleMitte = stufe === 0;
+  // Beginnt die Rundung des Hecks schon unter dem Seitenfenster, steht am Fuß der Kabine die vorletzte Spalte darin (oben
+  // bleibt sie, wo sie ist): Mit einer geraden Unterkante von der Tür bis zur hinteren Säule klaffte dort ein Schlitz, am
+  // Stadtwagen zwei Zentimeter breit, und schräg von oben sah man hindurch. (Beim Sportwagen sind es nur die letzten zehn
+  // Zentimeter, dafür hebt sich davor der Kotflügel)
+  const [a0, c0] = [saeule.a(0), saeule.c(0)];
+  const rundung = p.L - p.ende.tief;
+  const vorletzte = Q.length - 2;
+  const amFuss = stufe < 2 && c0 - rundung > 0.12 ? max(Q[vorletzte], (lerp(rundung, c0, 0.3) - a0) / (c0 - a0)) : Q[vorletzte];
   const spalte = (v) => {
-    const S = Q.map((q) => {
-      const u = lerp(saeule.a(v), saeule.c(v), q);
+    const S = Q.map((q, i) => {
+      const u = lerp(saeule.a(v), saeule.c(v), i === vorletzte ? lerp(amFuss, q, max(0, v)) : q);
       return seite.ecke(u, yBei(u, v));
     });
     // (die Scheiben reichen ein Stück unter Haube und Kofferraum; mittel und fern stoßen beide aneinander, baueDeckel,

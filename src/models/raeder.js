@@ -6,7 +6,8 @@ const { cos, hypot, min, PI, sin } = Math;
  * Ein Rad rechts am Wagen, es steht auf dem Boden: x die Außenseite des Reifens, r Radius, z Lage längs, breit Breite,
  * stufe 0 nah (runde Schulter, Felge mit Speichen), 1 mittel, 2 fern (eine Scheibe, sie dreht sich nicht). felge:
  * speichen (Zahl), rand (Radius der Felge als Anteil), zweier (jede Speiche doppelt), sattel (Bremsscheibe mit rotem
- * Sattel dahinter), farbe; art 'lkw': Schüssel mit zehn Löchern und Nabe, tief: so weit liegt sie innen.
+ * Sattel dahinter), farbe; art 'lkw': Schüssel mit zehn Löchern und Nabe, tief: so weit liegt sie innen. geparkt: Das Rad
+ * steht am Straßenrand (mittlere Form, aber rund wie nah); frei: ohne Radhaus darüber (Sattelzug).
  */
 export function rad(n, o) {
   if (o.stufe === 2) {
@@ -57,10 +58,11 @@ function sattel(n, { x, r, z, felge }) {
   });
 }
 
-function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {}, geparkt = false }) {
+function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {}, geparkt = false, frei = false }) {
   const lkw = felge.art === 'lkw';
   // (geparkt steht das Rad zwei Meter neben dem Cockpit: so rund wie nah, sonst sieht man seine Ecken)
-  const N = [lkw ? 18 : 20, geparkt ? 20 : 12][stufe];
+  const nah = lkw ? 18 : 20;
+  const N = stufe === 0 || geparkt ? nah : 12;
   const { speichen = 5, rand = lkw ? 0.6 : 0.71, zweier = false, farbe = 'felge' } = felge;
   // (eine Ecke unten: Mit einer flachen Seite unten schwebte das grobe Rad)
   const kreis = (rr, xx, m = N) => Array.from({ length: m }, (_, i) => {
@@ -75,27 +77,37 @@ function reifenUndFelge(n, { x, r, z, stufe, breit = 0.21, felge = {}, geparkt =
   // Reifen von innen nach außen: [Radius, x, Normale radial und quer]
   const profil = stufe === 0
     ? [[r * 0.985, x - breit, 0.8, -0.6], [r, x - 0.035, 1, 0.12], [r * 0.945, x - 0.004, 0.45, 0.9], [rF, x - 0.01, -0.15, 1]]
-    : [[r, x - breit, 1, 0], [r, x - 0.02, 1, 0.3], [rF, x, 0.1, 1]];
+    : [[r, x - breit, 1, 0], [r, x - 0.02, 1, 0.3], [rF, x - 0.002, 0.1, 1]];
   const ringe = profil.map(([rr, xx, a, q]) => kreis(rr, xx).map((e) => {
     const l = hypot(a, q);
     return [...e, q / l, ((e[1] - r) / rr) * (a / l), ((e[2] - z) / rr) * (a / l)];
   }));
-  // (Lauffläche und Innenseite liegen unter dem Wagen: dort kommt wenig Licht hin)
-  // (geparkt steht das Rad: Oben im Radhaus fehlt, was man nie sieht. Seinen Schatten werfen Lauffläche und Innenseite,
-  // hinter dem Rad schließt das Radhaus den Wagen; Flanke und Felge zählen deshalb zu den Kleinteilen)
-  const unten = N / 4; // so viele Felder zu jeder Seite des Bodens
-  const lauf = (i, d) => n.schatten(d, () => {
-    for (let k = 0; k < N; k++) if (i || !geparkt || k < unten || k >= N - unten) n.quad(ringe[i][k], ringe[i][(k + 1) % N], ringe[i + 1][(k + 1) % N], ringe[i + 1][k], 'reifen');
+  // Lauffläche und Innenseite liegen unter dem Wagen: dort kommt wenig Licht hin. Felder von k0 bis k1, 0 steht am Boden,
+  // von dort geht es nach hinten hinauf
+  const lauf = (i, d, k0 = 0, k1 = N) => n.schatten(d, () => {
+    for (let k = k0; k < k1; k++) {
+      const [a, b] = [(k + N) % N, (k + 1 + N) % N];
+      n.quad(ringe[i][a], ringe[i][b], ringe[i + 1][b], ringe[i + 1][a], 'reifen');
+    }
   });
+  // Geparkt stehen in einem Ort bis zu 185 Wagen, und ihr Rad dreht sich nicht. Einen Schatten werfen nur Lauffläche und
+  // Innenseite bis zur Achse (darüber schließt das Radhaus den Wagen), Flanke und Felge sind Kleinteile. Es fehlt, was man
+  // nie sieht: die Innenseite über der Achse und das Viertel der Lauffläche, das zur Wagenmitte zeigt. Das andere sieht
+  // man, wo sich Bug und Heck vor dem Rad runden. (frei: Am Sattelzug ist das Rad ganz zu sehen)
+  const offen = geparkt && !frei;
+  const viertel = N / 4;
   const seite = geparkt ? (bau) => n.klein(bau) : (bau) => bau();
-  lauf(0, 0.45);
+  if (offen) lauf(0, 0.45, -viertel, viertel);
+  else lauf(0, 0.45);
   seite(() => {
+    if (offen) lauf(0, 0.45, (z < 0 ? 2 : 1) * viertel, (z < 0 ? 3 : 2) * viertel);
     for (let i = 1; i < ringe.length - 1; i++) lauf(i, 0);
   });
+  // (bis zur Achse: Unter dem Stoßfänger hindurch sähe man über einem kürzeren Stück durch das Rad)
   const innen = kreis(profil[0][0], x - breit);
-  const nurUnten = Math.round(N / 6);
-  n.schatten(0.45, () => scheibe(geparkt ? [...innen.slice(-nurUnten), ...innen.slice(0, nurUnten + 1)] : innen, 'reifen', 0, [-1, 0, 0]));
+  n.schatten(0.45, () => scheibe(offen ? [...innen.slice(-viertel), ...innen.slice(0, viertel + 1)] : innen, 'reifen', 0, [-1, 0, 0]));
   if (stufe > 0) {
+    // (Ecke an Ecke mit der Flanke des Reifens, sonst sähe man flach von vorn zwischen beiden hindurch)
     seite(() => scheibe(kreis(rF, x - 0.002), farbe));
     n.klein(() => {
       scheibe(kreis(r * 0.2, x + 0.004, geparkt ? 8 : 6), 'felgeTief', 1);
