@@ -14,6 +14,7 @@ import { Speech, FOLGE_HALTEN, STALE } from '../src/speech.js';
 import { TEMPO_GRUND, FOLGE_ANHALTEN } from '../src/game/game.js';
 import { PACE } from '../src/game/economy.js';
 import { STUDIO } from '../src/data.js';
+import { keinWuerfel } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -233,10 +234,11 @@ function ok(cond, msg) {
   performance.now = () => jetzt0() + vor;
   const spaeter = g.later;
   const zufall = Math.random;
-  // Ein Bild des Spiels, in dem alles, was es für später plant, gleich geschieht, mit festem Zufall
+  // Ein Bild des Spiels, in dem alles, was es für später plant, gleich geschieht, mit festem Zufall (keinWuerfel: Diese
+  // Werte sind keine Würfe, die Rüttel-Probe darf sie nicht verschieben)
   const mitZufall = (werte, fn) => {
     let i = 0;
-    Math.random = () => werte[Math.min(i++, werte.length - 1)];
+    Math.random = keinWuerfel(() => werte[Math.min(i++, werte.length - 1)]);
     g.later = (d, f) => f();
     try {
       fn();
