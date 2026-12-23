@@ -41,8 +41,8 @@ const REGELN = [
   },
   {
     name: 'Frau Eber, nie ihr echter Name, nichts Derbes',
-    warum: 'Eigentümer 08.12.: Adams ehemalige Lehrerin ist eine echte Privatperson und heißt im Spiel Frau Eber; Beschimpfungen ja, aber clever und nicht zu derb',
-    muster: /Frau Leber|\bLeber\b|Zirrhose|Fotze|Fatze/i,
+    warum: 'Eigentümer 08.12.: Adams ehemalige Lehrerin ist eine echte Privatperson und heißt im Spiel Frau Eber (ihr Name steht auch hier nicht, denn das Repository ist öffentlich); Beschimpfungen ja, aber clever und nicht zu derb',
+    muster: /\b(?:Frau|FRAU) L[\p{L}.]|[Ff]otze|FOTZE|[Ff]atze|FATZE/u,
   },
   {
     name: 'Kein „Zukunftsadam“',
@@ -52,7 +52,7 @@ const REGELN = [
   {
     name: 'Keine Witze über Krankheit, Verletzung und Tod',
     warum: 'Tribut-Ton: Adam ist im Oktober 2026 verstorben (Audit 3: „Herzinfarkt-TV“ im Chat)',
-    muster: /Infarkt|Schlaganfall|Krematorium|Beerdigung|\bSarg\b|\bgestorben|\bverstorben|\bLeiche|Todesfall|Friedhof|Notarzt|Intensivstation|\bRIP\b/i,
+    muster: /Infarkt|Schlaganfall|Krematorium|Beerdigung|\bSarg\b|\bgestorben|\bverstorben|\bLeiche|Todesfall|Friedhof|Notarzt|Intensivstation|\b(?:Leber|Lunge|Nieren?|Zirrhose)\b|\bRIP\b/i,
   },
   {
     name: 'Kein Rest eines geschmacklosen Witzes',
@@ -80,9 +80,29 @@ const REGELN = [
     muster: /(?<!Mini |Kanzler )\bAdam (?:wäre|würde|hätte)\b|(?<!Mini )\bAdam hat die Gefahr\b|\bnäher an Adams\b|\bAdams \S*traum näher\b|\bich bin noch (?:der echte )?Adam\b|\bich fühle mich einsam\b|\bChance verdient\b|\bjetzt Rentner\b|\bMama\b.*\bIch warte\b|\bhat es überlebt\b|\bBucketlist\b|\bErlösung\b|\bverlorene[nr]? Seelen\b|\bmeines Lebens\b|\bmich komplett ersetzt\b/iu,
   },
   {
+    name: 'Kein Zitat, das heute nach Kummer klingt',
+    warum: 'Tribut-Ton: Sorgen, Erschöpfung und Vorwürfe waren im Stream ein Scherz, seit Oktober 2026 lesen sie sich anders – „Wir haben doch alles getan!“, „Ich habe Weltschmerz“, „der soziale Akku“, „80 Stunden Streamer“, „Euch trifft keine Schuld“ (dritte Durchsicht aller Zeilen, 22.12.)',
+    muster: /\bWeltschmerz\b|\bSorgentelefon\b|\bsoziale[rn]? Akku\b|\b80 Stunden\b|\bnicht leicht, Leute\b|\bKameramann verloren\b|über mich schlecht reden\b|\bSprung vom (?:Turm|Dach|Hochhaus)\b|\balles getan\b|\bich habe alles gegeben\b|\bprivat nicht mehr bekommt\b|\bwerde ich nie\b[^.!?]*\bvergessen\b|\btrifft keine Schuld\b|\bIch will nach Hause\b|\bEnde böse enden\b|\bin den letzten 80 Jahren\b|\bNächstes Mal sitzt\b|\bversprach mal\b|\bin Elend endet\b|\bneu geboren\b|\b65 Jahre alt\b|\bmitten im Satz leer\b|-Karriere\? Vorbei\b|\bWir auch, Adam\b/iu,
+  },
+  {
     name: 'Kein Ortswitz, der an ein echtes Unglück am selben Ort erinnert',
     warum: 'Durchsicht aller Ortstexte, 22.12.: der Freefall-Turm bei Orlando (dort verunglückte 2022 ein Jugendlicher), das „Unglück“ in der alten Grube von Alsdorf (1930), im Auto um den Brunnen von Mannheim (2025), die Schießbude in Erfurt (2002). Die Weihnachtsmärkte prüft weihnachtsmarkt-test',
     muster: /\b(?:Orlando|Kissimmee|Florida)\b.*\bFree-?fall|\bFree-?fall.*\b(?:Orlando|Kissimmee|Florida)\b|\bUnglück\b.*\bAlsdorf\b|\bAlsdorf\b.*\bUnglück\b|\bErfurt(?:er)?\b.*(?:Schießbude|\bHinterhalt\b)|\b(?:Berlin|Magdeburg|Mannheim|Leipzig|Volkmarsen|Trier|Münster)\b.*\b(?:mit dem|im|per) (?:Auto|Tesla|Wagen)\b.*(?:\b(?:um|über|durch|auf) (?:den|die) (?:Brunnen|Platz|Markt|Innenstadt|Fußgängerzone)|\bangepeilt)|\bTesla\b.*\bangepeilt\b/iu,
+  },
+  {
+    name: 'Kein Witz über den Drachenlord',
+    warum: 'Durchsicht aller Ortstexte, 22.12.: Rund um Altschauerberg wurde ein Mensch jahrelang belästigt, das ist kein Stoff für einen Witz. Eine Chatzeile in Köln nannte den Ort',
+    muster: /\bAltschauerberg\b|\bEmskirchen\b|\bDrachenlord\b/i,
+  },
+  {
+    name: 'Kein Witz aus dem Stream an der Gedenkstätte',
+    warum: 'Am 11.1.2018 war Adam in der Gedenkstätte Auschwitz und bat den Chat, dort keine Witze zu machen. Zehn harmlos gemeinte Zeilen hatten trotzdem diesen Stream als Quelle, eine davon war genau diese Bitte. Aus beiden Aufzeichnungen kommt nichts ins Spiel (Abgleich mit dem Wissensarchiv, 22.12.)',
+    muster: /fssRLdvwYOA|qbkuRuKslQg|\bAuschwitz\b|O[śs]wi[ęe]cim|\bkeine Witze über den Ort\b|\bviolette[nr]? Quadrate\b|\bGesamtsituation\b|\bLäden, die so heißen wie ich\b|\bunter besonderem Druck\b|\bsprachlos, sprachlos\b|\bnach Südafrika!“|\bfand den eh fürchterlich\b|\bdenkt, der Stream ist vorbei\b/iu,
+  },
+  {
+    name: 'Kein berichtigtes Jahr kommt zurück',
+    warum: 'Das Wissensarchiv nannte bis zum 22.12. zu jedem Video den Tag, an dem es hochgeladen wurde. Zehn Chatzeilen hatten deshalb ein falsches Jahr: In New York war Adam 2019, in Seattle 2021. Für jede Zeile mit einer Jahreszahl zählt der Tag des Streams',
+    muster: /\bBaden-Baden 2020\b|\b2024 war es der „schöne Doppelbrunnen“|\bKatzencafé München 2020\b|\b(?:New York|NYC) 2020\b|\bSeattle 2022\b|\bDortmund 2019: Mitten im Abo-Aufruf\b|\bAb 400 € hieß es 2017\b/u,
   },
   {
     name: 'Keine Politik',
@@ -203,6 +223,32 @@ const HEUTE_TRAURIG = [
   '[lange] Fühlt sich an wie „der längste Winter meines Lebens“. Sagt Adam alle zwei Stunden 🥶',
   '[studio] Das Sprachstudio übt schon. Adam macht weiter, „bis KI mich komplett ersetzt“ 🤖',
 ];
+const KUMMER = [
+  'Adams Komparsen-Karriere? Vorbei: „Wir können dich nicht mehr benutzen.“ 🎬',
+  'Radio aus! „Ich habe Weltschmerz, deswegen kann ich die Nachrichten nicht hören.“ 📻',
+  '„80 Stunden Streamer“, sagt Adam. Da kommt kein Hund hinterher 🐶',
+  'Adams Sorgentelefon von 2017: „das Gespräch wird vertrauensvoll behandelt“ ☎️',
+  '[akku] Akku knapp? Schlimmer ist nur, „wenn der Akku halt leer ist, der soziale Akku“ 🔋',
+  '„Mit Live-Chat könnte ich rund um die Uhr mitleben.“ Wir auch, Adam 💙',
+  '[lange] „Es ist schon nicht leicht, Leute.“ Adam über den Beruf Streamer 😅',
+  'F. „Wir haben den Kameramann verloren.“ 😂',
+  '„Jetzt werden die über mich schlecht reden. Nein! Und ich krieg\'s nicht mit.“ 😱',
+  'Heil angekommen! Adam nach dem Sprung vom Turm: „Ist super easy, ist gar kein Problem“ 😎',
+  'Ausfahrt weg? „Wir haben doch alles getan!“ 👽',
+  '„Tut mir leid. Versuchen Sie es morgen noch mal. Sie sehen ja, ich habe alles gegeben.“ 👋',
+  'Danke! Für Adam sind das „Komplimente, die man privat nicht mehr bekommt“ 💛',
+  '„Diese Leute werde ich nie, nie vergessen.“ Adam 2017 über seine Unterstützer ❤️',
+  'Zuschlag! „Euch trifft keine Schuld.“ 😇',
+  'Genf, viel Französisch später, sagt Adam nur noch: „Ich will nach Hause.“ 😅',
+  'Modellstadt mit echtem Wasser: Adam liebt das. Bei ihm „würde das Ende böse enden“ 🚂💦',
+  'Spanien! Adams Versprechen aus Bilbao: Nächstes Mal sitzt das Spanisch 🇪🇸',
+  'Schottland 2018, laut Adam „mein einziger privater Urlaub …, glaube ich, in den letzten 80 Jahren“ 😂',
+  'Frankfurt! Adam versprach mal eine Wolkenkratzer-Tour, Höhen auswendig inklusive ☁️',
+  '„Ich möchte die Zuschauer auf eine Reise nehmen, die nicht in Elend endet“ 😂',
+  'Wassermassage am Pier, danach: „Ich bin neu geboren“ 💆',
+  'New York 2024: Rabatt mit der Treuekarte. „Bin ich 65 Jahre alt oder was?“ 😂',
+  'Wacken 2025, Akku mitten im Satz leer. Adam: „Das war keine Absicht“ 🔋😂',
+];
 const UNGLUECK = [
   'Kissimmee: „Der größte Freefall Tower der Welt“, so erzählen es die Kinder 🎢',
   'Achtung, Achtung. Unglück im Plasmareaktor von Alsdorf. Chat, wer von euch war das?',
@@ -211,7 +257,33 @@ const UNGLUECK = [
   'Erfurt! Irgendwann springe ich aus dem Hinterhalt und spiele Ringtennis!',
   '[unterwegs] Trier per Tesla? 2021 zweimal angepeilt, zweimal nicht angekommen 🚗',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, UNGLUECK, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
+const GEDENKSTAETTE = [
+  '[lange] Stundenlang dabei und kein Kaffee? Adam fand den eh fürchterlich ☕',
+  '[ort] Läden, die Adam heißen? „ich liebe Läden, die so heißen wie ich“ 🏪',
+  '[netz] Keine violetten Quadrate im Gesicht heute. Bild top 👌',
+  '[steht netz] Stillstand? Wer in Full HD streamt, „steht unter besonderem Druck“ 😬',
+  'Neu? Regel Nummer eins: keine Witze über den Ort 😇',
+  '350 € für Kapstadt damals, und Adam war „sprachlos, sprachlos und sprachlos“',
+  'Fühlt sich an wie „dann geht\'s nach Südafrika!“ 🎉',
+  'Hennigsdorf 2017: Adam stößt wo an und denkt, der Stream ist vorbei. War er nicht 😅',
+  'Heute bin ich sogar mit der Gesamtsituation zufrieden 😌',
+  'Ich bin einfach mit der Gesamtsituation unzufrieden 😤',
+  'fssRLdvwYOA?t=2206',
+  'qbkuRuKslQg',
+];
+const FALSCHES_JAHR = [
+  'Baden-Baden 2020, Bulldoggen-Besuch: „Wie bereits 15 Mal erwähnt, liebt er Hunde.“ 🐶',
+  '2024 war es der „schöne Doppelbrunnen“. Heute geht’s zum Rathausplatz in Funchal ⛲',
+  'Katzencafé München 2020, die Katze will nicht. „Jegliche Kommunikation ist beendet“ 🐈',
+  'New York 2020: Slang-Lektion „What\'s poppin\', bro?“ – demnächst auch für Oma 👵',
+  'NYC 2020: Adam fragt nach dem unbeliebtesten Cupcake im Laden. Grüne Glasur 🧁',
+  'New York 2020, auf Englisch: „Hi, are you doing also a livestream like me?“ 📱',
+  'Seattle 2022: Adam reitet das Bronze-Schwein am Pike Place Market 🐷',
+  '„Hier ist gestreut. Nein, das ist Schnee. Okay, Fehlalarm, sorry.“ Seattle 2022 ❄️',
+  'Abo! Dortmund 2019: Mitten im Abo-Aufruf klingelt schon wieder das Telefon ☎️',
+  'Großes Gebot! Ab 400 € hieß es 2017: „Ihr könnt mich auch … einfach willkürlich ins Ausland schicken“ 😂',
+];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

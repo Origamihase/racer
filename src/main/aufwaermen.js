@@ -137,8 +137,8 @@ export function warmPrograms() {
 
 /**
  * Je ein winziges Stück jeder Art von Schattenwerfer, die erst unterwegs dazukommt: mit Skinning, mit zwei Morph-Zielen
- * (Position und Normale, wie softMesh.js addMorphs), als Instanz, mit Textur (mit und ohne Alphatest) und mit
- * Schatten von der Vorderseite. three.js baut für jede Art ein eigenes Tiefen-Programm; mit ihnen beim Laden übersetzt es alle vorab.
+ * (Position und Normale, wie softMesh.js addMorphs), als Instanz, ausgestanzt (Textur mit Alphatest) und mit Schatten
+ * von der Vorderseite. three.js baut für jede Art ein eigenes Tiefen-Programm; mit ihnen beim Laden übersetzt es alle vorab.
  */
 function schattenMuster() {
   const group = new THREE.Group();
@@ -182,13 +182,9 @@ function schattenMuster() {
   const cut = new THREE.Mesh(tri(), mat({ map: tex, alphaTest: 0.5 }));
   // Vorderseite wirft (shadowSide wie citycore.js matte: Brücken, Häuser der Orte)
   const front = new THREE.Mesh(tri(), mat({ shadowSide: THREE.FrontSide }));
-  // mit Textur ohne Alphatest: three.js reicht die Textur auch dann an die Tiefe weiter, ein eigenes Programm (Schilder)
-  const bild = new THREE.Mesh(tri(), mat({ map: tex }));
-  // bild gleich hinter einem Werfer anderer Art (Audit 9, Befund LF3, 16.12.2026): Alle Werfer ohne Alphatest teilen
-  // sich in three.js ein Tiefen-Material, dessen Textur es nur umsetzt; ein neues Programm wählt es erst, wenn sich
-  // zugleich etwas anderes ändert (Skinning, Morph, Instanzen). Hinter front (gleiche Art) zeichnete bild mit dessen
-  // Programm ohne Textur, und das mit Textur entstand erst unterwegs. Die Schattenkarte zeichnet in dieser Reihenfolge.
-  for (const o of [skinned, bild, morphed, inst, front, cut]) {
+  // (Werfer mit Textur, aber ohne Alphatest, brauchen kein eigenes Programm: world/sparsam.js reicht ihre Textur nicht an
+  // die Tiefe weiter. Bis dahin entstand es erst unterwegs, Audit 9, Befund LF3, 16.12.2026)
+  for (const o of [skinned, morphed, inst, front, cut]) {
     o.castShadow = true;
     o.receiveShadow = false;
     o.frustumCulled = false;

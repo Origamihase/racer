@@ -193,6 +193,10 @@ export const FACTS = {
   gleich: (g) => !!g.gags.nextTown(),
   // … linksverkehr: der Wagen fährt in einem Land mit Linksverkehr (map/linksverkehr.js; die Box des Bundesamts)
   linksverkehr: (g) => !!g.world.trip && secLinks(g.world.trip()?.section),
+  // … rechtsverkehr: überall sonst – für Sätze, deren Zitat eine Seite nennt. Im Linksverkehr tauscht der Chat links und
+  // rechts, aber nicht in „…“ (map/linksverkehr.js): In London hieß es „Rechte Spur zu. „… Sie müssen nach rechts
+  // gehen.““ (gefunden beim Schreiben, 22.12.2026)
+  rechtsverkehr: (g) => !FACTS.linksverkehr(g),
   glotz: (g) => g.viewers > 0 && g.funkloch <= 0,
   faehrt: (g) => g.player.kmh >= 3 && !g.tv && !g.charging,
   // … und für die Sprachdurchsagen (game/durchsagen.js): land auf der Landstraße · spaet ab acht Uhr abends (die Uhr des
@@ -851,7 +855,7 @@ export class EreignissePart {
         const omi = BOARD.funkloch[this.funklochN++ % BOARD.funkloch.length];
         if (chance(0.5)) this.later(0.5, () => this.say(omi, 'worried', { priority: false }));
       } else if (chance(0.5)) {
-        this.chat(this.chatLine(['Satellit sei Dank: kein Funkloch 🛰️', 'Bild bleibt stabil ✔️', 'Schüssel 🔥']));
+        this.chat(this.chatLine(CHAT.satellit));
       }
     }
 

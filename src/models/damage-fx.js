@@ -436,15 +436,16 @@ export class TeslaDamage {
     this.mirrors = (h.mirrors || []).map(keep);
     this.plates = [h.plateF, h.plateR].filter(Boolean).map((m) => ({ m, p0: m.position.clone(), r0: m.rotation.clone() }));
     const atlas = atlasTexture();
+    // (forceSinglePass wie beim Koriander, game/pickups.js: Die Spuren liegen flach auf dem Blech)
     this.decalMat = W.std({
-      map: atlas, transparent: true, depthWrite: false, roughness: 0.55, metalness: 0, side: THREE.DoubleSide,
+      map: atlas, transparent: true, depthWrite: false, roughness: 0.55, metalness: 0, side: THREE.DoubleSide, forceSinglePass: true,
       polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
     });
     this.decals = new THREE.Mesh(leereForm(true), this.decalMat);
     this.decals.renderOrder = 1;
     this.decals.visible = false;
     const cover = (opacity) => W.basic({
-      color: 0x050607, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
+      color: 0x050607, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
       polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6,
     });
     this.outMesh = new THREE.Mesh(leereForm(), cover(0.9));

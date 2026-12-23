@@ -1,6 +1,6 @@
 # Befunde Paket 32
 
-## Lüneburg (Hotelzimmer zerstört, Bouldern) | 17.8.17 | komplette Aufzeichnung (-o6f2Zr1xNM, 2017-08-31, video, 3:30:36)
+## Lüneburg (Hotelzimmer zerstört, Bouldern) | 17.8.17 | komplette Aufzeichnung (-o6f2Zr1xNM, Stream 2017-08-17, hochgeladen 2017-08-31, video, 3:30:36)
 https://youtu.be/-o6f2Zr1xNM
 Kurzinhalt: Donnerstags-Stream aus dem verregneten Lüneburg (17.8.2017). Adam sucht mit Kameramann/Schirmhalter Thomas "Lüne"-Produkte, kauft Pralinen in einer Schokoladenmanufaktur, flüchtet vor dem Regen ins Hotelzimmer, macht dort Produkttests und zündet Farbbeutel ("Hotel-Eskalation"), danach Bouldern im Kraftwerk Lüneburg.
 - [Fakt] Beschreibung: Stream-Format "JEDEN Donnerstag 18-22 Uhr LIVE von woanders, immer wofür ihr abstimmt"; Chat-Replay auf skylinetv.live; Twitter-Handle Adam_Wolke_FFM, Instagram hungry_adam_ffm; Dank an das Kraftwerk Lüneburg (Boulderhalle).
@@ -84,7 +84,7 @@ Kurzinhalt: Donnerstags-Stream aus dem verregneten Lüneburg (17.8.2017). Adam s
 - [Idee] Weltobjekt Farbbeutel (rot/grün per Chat-Abstimmung), der den Spieler-Plüschmann einfärbt.
 - [Idee] BrunnenTV-Rubrik „Brunnen im Regen mit Regenschirm“.
 
-## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | Zusammenfassung (k_t2WNsJzYc, 2017-09-14, video, 0:20:13)
+## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | Zusammenfassung (k_t2WNsJzYc, Stream 2017-08-24, hochgeladen 2017-09-14, video, 0:20:13)
 https://youtu.be/k_t2WNsJzYc
 Kurzinhalt: Zusammenfassung des Braunschweig-Streams vom 24.8.2017 (Gewinnerstadt aus Lüneburg). Mehrere Zuschauer-Guides führen Adam durch die Stadt, Prank-Anruf wegen QR-Codes, dann Floßfahrt auf der Oker mit Fahrerin Domi, Konfetti-Kanone und Trinkgeld-Eskalation.
 - [Gag] 0:05 – Intro mit Erzählerstimme: „SkylineTV LIVE, immer am Donnerstagabend dort, wo ihr Adam hinschickt – diesmal aus Braunschweig.“
@@ -92,22 +92,22 @@ Kurzinhalt: Zusammenfassung des Braunschweig-Streams vom 24.8.2017 (Gewinnerstad
 - [Ort] 0:12 – Beginn der Kurt-Schumacher-Straße, vorbei an leerstehenden Läden.
 - [Fakt] 0:28 – Guide-Fakten: Braunschweig ca. 1000 Jahre alt, über 250.000 Einwohner, mit Umland ca. 1 Million; TU und PTB; VW hatte hier sein erstes Werk.
 - [Mechanik] 1:03 – Chat-Wunsch: Adam soll beliebige QR-Codes in die Kamera zeigen.
-- [Person] 1:12 – Running Gag Meister Proper: Ein Zuschauer tritt als „Meister Proper TV“ auf und überreicht einen neuen Allzweckreiniger („wir stellen sicher, dass die Leute die neue Produkteinführung kennen“); will dafür Adams Mütze tauschen; macht Werbung für eine eigene Tattoo-Messe.
+- [Person] 1:12 – Running Gag Meister Proper: Adam gibt sich bei einer Passantin als „Meister Proper TV“ aus und schenkt ihr einen neuen Allzweckreiniger („wir stellen sicher, dass die Leute die neue Produkteinführung kennen“); im Tausch hätte er auch ihre Mütze genommen. Sie wirbt dafür für ihre eigene Tattoo-Messe.
 - [Brunnen] 1:21 – Erwähnung „Meister Proper in den Brunnen tun“ (Transkript unklar, wohl Gag über Reiniger im Brunnen).
 - [Ort] 2:46 – Ritterhaus und Hof (heute Bürogebäude mit Shop); Einkaufszentrum, das vorne und hinten völlig unterschiedlich aussieht (rekonstruierte alte Fassade).
-- [Gag] 3:45 – Prank-Anruf: Adam leiht sich ein Handy und ruft eine Nummer an einem Fahrzeug an; stellt sich als „Kowalski, Marja Kowalski“ vor (5:52) und beschwert sich, dass die QR-Codes nicht scannen, verlangt einen Techniker („Abstand der Pixel viel zu gering“).
+- [Gag] 3:45 – Zwei Telefon-Gags: Erst leiht sich Adam ein Handy, um eine abgeschnittene Nummer an einem Fahrzeug anzurufen, und es ist plötzlich kaputt (Auflösung 4:50: „das ist ein altes handy“). Später ruft er bei einem Versicherungsbüro an, dessen QR-Codes nicht funktionieren: „mein name ist kowalski“ (5:52). Er rät, einen Techniker zu schicken, „der abstand noch viel zu gering ist“.
 - [Gag] 5:05 – Spruch: „sieht richtig gut aus, wie aus einer Schimmelwohnung rausgekommen“.
 - [Ort] 7:53 – Floßfahrt auf der Oker, Fahrerin Domi „exklusiv“; „andere Floßboote sind auch unterwegs, streamen aber nicht in Full HD“.
 - [Ort] 8:36 – Buchler-Villa (es gibt noch eine am Flutgraben); Familie Buchler, Gründer der Buchler-Werke (heute in Wenden, früher Frankfurter Straße), produzierten u. a. Kokain für den weltweiten pharmazeutischen Gebrauch.
 - [Fakt] 9:26 – Es gab ein Floß namens „Unsinkbar 3“; Witz über Eisberge hinter den Okerfällen, Floß ohne Kiel, „kein Titanic-Problem“.
 - [Fakt] 10:05 – Floß-AGB: Wer zu viel trinkt, kann während der Fahrt rausgeworfen werden, voller Preis bleibt fällig; bei Junggesellenabschieden zieht sich oft jemand aus und springt ins Wasser; einmal Polizei wegen Prügelei auf dem Floß.
-- [Fakt] 12:00 – Adam hat einen Wasserkocher dabei; Hausmarke eines Getränks (Karamell-Geschmack).
+- [Fakt] 12:00 – Adam hat einen Wasserkocher dabei; daraus würde er gern Tee aus Tims Pfeifentabak machen. Der ist die Hausmarke von Tims Laden in Magdeburg und riecht nach Karamell.
 - [Fakt] 13:01 – Landet eine Getränkekiste im Wasser, kostet das 60 Euro.
 - [Ort] 13:41 – Stelle mit 7-8 Metern Wassertiefe (normal 1,5-3 m) nach einem Bombentreffer, künstlich tief gehalten für Tauchertraining.
 - [Mechanik] 13:57 – Stream-Tipp (PayPal) als Trinkgeld für Domi; PayPal-Gebühren werden abgezogen.
-- [Gag] 14:44 – Konfetti-Kanone mit Countdown „3, 2, 1 – peng“.
+- [Gag] 14:44 – Konfettikanone mit verpatztem Countdown: Auf die Frage „machst du einen Countdown?“ kommt sofort „Peng.“ – „Ne, drei.“ (Wortlaut nach der langen Fassung puFlEtgZFv4, 2:51:46)
 - [Gag] 15:23 – Die Trinkgeld-Spenden für Domi eskalieren und übersteigen die Spenden für die nächste Gewinnerstadt; Abrechnung 130 Euro Floß plus 58 Euro Trinkgeld (16:11).
-- [Ort] 15:39 – Strandbar am Wasser („Okercabana“/Beach), Cocktails; das „aus dem Buxtehude-Stream bekannte“ Flunkyball wird gespielt.
+- [Ort] 15:39 – Strandbar am Wasser („Okercabana“/Beach), Cocktails; das „aus dem Buxtehude-Stream bekannte“ Fletball wird gespielt, diesmal ohne Fleth.
 - [Fakt] 17:45 – Anreise mit dem IC 733.
 - [Gag] 18:12 – Nachbarboot will nicht gefilmt werden – „live ist live“.
 - [Fakt] 18:43 – Braunschweig: große Musikszene, ca. 200 Bars/Musikerbars.
@@ -116,15 +116,15 @@ Kurzinhalt: Zusammenfassung des Braunschweig-Streams vom 24.8.2017 (Gewinnerstad
 - [Idee] Chatzeile „Eskalation, Eskalation!“ bei jeder Spende über einem Schwellenwert.
 - [Idee] Floß-Minispiel auf einem Fluss mit Konfetti-Kanone.
 
-## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, 2017-09-14, video, 4:05:26)
+## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, Stream 2017-08-24, hochgeladen 2017-09-14, video, 4:05:26)
 https://youtu.be/puFlEtgZFv4
 kein Transkript (Inhalt siehe Zusammenfassung k_t2WNsJzYc).
 
-## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, 2017-09-22, video, 4:41:02)
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, Stream 2017-09-07, hochgeladen 2017-09-22, video, 4:41:02)
 https://youtu.be/AFPJAWJTuzs
 kein Transkript (Zusammenfassung: myxxHMXZPEg). Laut Titel Stream am Jadebusen mit Gast Marco von „ehrlichesessen“.
 
-## Bamberg | 31.8.17 | komplette Aufzeichnung (CwcATwClfWg, 2017-09-22, video, 3:53:42)
+## Bamberg | 31.8.17 | komplette Aufzeichnung (CwcATwClfWg, Stream 2017-08-31, hochgeladen 2017-09-22, video, 3:53:42)
 https://youtu.be/CwcATwClfWg
 Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert für nur 36 Euro. Adam soll 15 Fakten über Bamberg von 15 verschiedenen Passanten sammeln, wird von Zuschauer-Guide Malte (Jurist) begleitet, macht Prank-Anrufe ("Ich brauche ganz dringend eine Ente"), zeigt den Nachbericht zur Lüneburger Hotel-Eskalation, ruft eine Frau am Jadebusen an und endet in der Kneipenmeile Sandstraße mit Zombie-Cocktails und Feuerwerk.
 - [Gag] 0:24 – Begrüßung „Willkommen bei SkylineTV live“ bei „super Wetter“ (Regen); Moderation Christine, Sprachstudio dabei.
@@ -142,7 +142,7 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Gag] 17:45 – „Kommt keiner, kommt einfach gar keiner, alles schon dicht hier in Bamberg.“
 - [Ort] 26:20 – Mahnmal (2015 gebaut) für die Hexenverfolgung im 17. Jahrhundert; später zwei Darstellerinnen einer Hexen-Stadtführung (34:17).
 - [Person] 28:09 – Zuschauer-Guide Malte: 25, wohnt seit zwei Monaten in Augsburg, wissenschaftlicher Mitarbeiter an der juristischen Fakultät (Strafrecht, Schwerpunkt Medizinstrafrecht, 1:21:59), studierte in Greifswald, stammt aus NRW zwischen Dortmund und Münster (2:50:46); wird den ganzen Abend „der Jurist“ genannt (2:23:31); hatte sich per E-Mail angemeldet (3:23:16); hatte früher einmal über 100 Euro für Greifswald gespendet. (Vermutlich Vorbild für „Walte“.)
-- [Gag] 30:32 – „Wir müssen auch noch an einen Brunnen denken“ – Chat erwartet Brunnen.
+- [Gag] 30:32 – An einen Brunnen müssen sie ja auch noch denken, meint Adam (Wortlaut unklar); der Chat erwartet einen.
 - [Fakt] 30:49 – Adams Brille ist relativ neu (ca. ein halbes Jahr); Witz über eine Optiker-Werbekampagne [kein Gag als Marke].
 - [Gag] 32:41 – Adams Trick: Bei Stadtführungen (macht er auch in Frankfurt) von hinten langsam annähern, um 180 Grad drehen und schon ist man mitten in der Gruppe.
 - [Fakt] 34:17 – Adam ist Nichtraucher (auch 2:59:38, „kann aber jederzeit anfangen“).
@@ -154,7 +154,7 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Fakt] 1:03:25 – Adam: „Trauergottesdienste sind das letzte Tabu bei SkylineTV“ – wird das gebrochen, beendet er den Stream [kein Gag]; Adam hat katholischen Background (1:06:05).
 - [Fakt] 1:09:32 – Adam würde gerne mal länger als bis 22 Uhr streamen, Rekordversuch (z. B. Auto-Anfassen-Gewinnspiel); Gebot „24 Stunden live Tennis Adam gegen jeden“ (2:15:05) und „großes SkylineTV-live-Beachvolleyball-Turnier mit Adam“ (1:13:02).
 - [Mechanik] 1:11:42 – Auslandsorte haben bis nächste Woche sehr hohe Mindestpreise; danach günstiger, weil Adam dann ein Wochenende Zeit hat (Flugpreise); wenn ein Ort nicht machbar ist, muss er notfalls absagen.
-- [Fakt] 1:14:30 – Adam schaut Videos und seine eigenen Chat-Replays mit 1,5- bis 2-facher Geschwindigkeit: „normale Menschen reden viel zu langsam“.
+- [Fakt] 1:14:30 – Adam schaut Videos und seine eigenen Chat-Replays mit 1,5- bis 2-facher Geschwindigkeit; danach reden ihm normale Menschen viel zu langsam (Wortlaut unklar).
 - [Person] 1:16:46 – Meister Proper (Running Gag) spendet 5 Euro, damit Adam am Straßenrand Almosen sammelt; Diskussion, ob der „echte“ Meister Proper validiert werden muss (Fake-Accounts); spendet später 25 und 4 Euro für den Jadebusen (2:20:30, 3:20:26).
 - [Gag] 1:19:22 – Idee Schild: „Ich bin hier gestrandet mit meiner Show, ich brauche Geld“ bzw. Spenden für eine Bahncard 100; in Krakau sah Adam jemanden mit Schild „Money for Wodka“ auf Polnisch und Englisch.
 - [Gag] 1:28:16 – Prank-Anruf in einem geschlossenen Laden: „Ich brauche ganz dringend eine Ente!“ (aus dem Schaufenster), bietet 20, dann 30 Euro; danach Jagd nach einem offenen Laden – in Bayern schließt fast alles um 20 Uhr; Ente evtl. in der (Not-)Apotheke (1:54:16) oder im China-Restaurant (1:37:22).
@@ -163,7 +163,7 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Fakt] 1:45:23 – Ohne teure Technik (ca. 4000 Euro Equipment, auf das er spart) dauert jeder Kamera-/Quellwechsel 2 Minuten; 300 Euro Spendengeld für Surfstick-Zubehör (1:50:54).
 - [Gag] 1:55:56 – „Du bist ein Ehrenmann, weil du ein ehrenamtlicher Mann bist“ (zum Kameramann).
 - [Gag] 1:59:15 – Nachbericht Lüneburg-Hotel-Eskalation (Video-Beitrag): Adam stand um 7 Uhr auf zum Putzen, Fugen/Leisten 45 Minuten, Handtuch stark beschmutzt, Trinkgeld für das Putzpersonal; Checkout mit Herzklopfen, aber keine Rechnung, Kreditkarte nach zwei Wochen unbelastet; Zuschauer Chris spendete gezielt für die Hotel-Eskalation mehr als den Stundenlohn einer Reinigungskraft – „deshalb werde ich zukünftig weitere Wohnobjekte mit Farbbeuteln beschmutzen – es ist alles nur Satire“.
-- [Brunnen] 2:08:13 – „Immer noch keinen Brunnen in Bamberg gesehen“ – Adam fragt Leute nach Brunnen.
+- [Brunnen] 2:08:13 – Nach gut zwei Stunden haben sie immer noch keinen Brunnen in Bamberg gesehen; Adam will die Leute nach Brunnen fragen (Wortlaut unklar).
 - [Fakt] 2:09:03 – Selbstbeschreibung: „SkylineTV ist eine vielfältige Reiseshow mit vielen informativen Elementen“; typischer Ablauf wie in Buxtehude: seriöses Gespräch mit einem Opa aus dem Seniorenheim, danach Flunkyball.
 - [Mechanik] 2:11:21 – Zuschauerrekord-Feier bei ca. 238 Zuschauern geplant (Wunderkerzen); Diskussion über einen Namen für die Zuschauer-Community (u. a. „Partypeople“, Transkript unklar, evtl. „Eskalanten“).
 - [Gag] 2:13:01 – „Geldgeber“ als Premium-Nutzer-Stufe der Zuschauer.
@@ -172,7 +172,7 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Brunnen] 2:27:13 – „Stein in den Brunnen werfen“ ist ein SkylineTV-Klassiker, der fortgeführt werden soll.
 - [Mechanik] 2:27:22 – Inoffizielle Telegram-Gruppe der Zuschauer (unmoderiert, Adam liest ca. zweimal pro Woche mit); auch WhatsApp-Gruppe (3:26:38).
 - [Mechanik] 2:28:28 – Winter-Pläne: Weihnachtsmärkte als Orte (z. B. „Emskirchen (Weihnachtsmarkt)“), 5-Euro-Glühwein-Spenden, Spielhallen, Indoor-Soccer.
-- [Gag] 2:31:03 – Spontananruf bei einer Frau am Jadebusen aus dem Telefonbuch („Mein Name ist Adam Wolke …“), Frage nach Strand; sie legt nach 5 Sekunden Danke auf; Adam: „ich habe mit ihr geflirtet“. Später: Die Telefon-Frau hat tatsächlich 50 Euro gespendet (3:37:50).
+- [Gag] 2:31:03 – Spontananruf bei einer Frau am Jadebusen aus dem Telefonbuch („Mein Name ist Adam Wolke …“), Frage nach Strand; sie erklärt geduldig Watt und Sandstrand. Kommentar: „Also ich hätte aber nach fünf Sekunden aufgelegt.“ Adam: „Ja, ich habe ja auch ein bisschen mit ihr geflirtet.“ Später: Die Telefon-Frau hat tatsächlich 50 Euro gespendet (3:37:50).
 - [Gag] 2:37:18 – Adam ist stolz, „keinen einzigen Jadebusen-Witz“ gemacht zu haben.
 - [Mechanik] 2:38:15 – Chat-Challenge: Zuschauer schicken ihrem zweitletzten Messenger-Kontakt ohne Vorwarnung „War der Typ nicht neulich bei dir? Der geht jetzt live durch die Stadt und macht irgendwas“ plus Stream-Link und posten Screenshots der Reaktionen; wer keinen Messenger hat, spielt Snake.
 - [Gag] 2:42:06 – „Herzlich willkommen bei SkylineTV, heute unser Bahnexperte Adam“.
@@ -203,7 +203,7 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Idee] Sprachdurchsage beim Brunnen im Winter: „BrunnenTV – auch im Winter, Brunnen abgeschaltet.“
 - [Idee] Bierdiplom-Stempelkarte als Sammelobjekt in einer Bamberg-Strecke.
 
-## Bamberg | 31.8.17 | Zusammenfassung (Ug-_17YMpTw, 2017-09-22, video, 0:17:28)
+## Bamberg | 31.8.17 | Zusammenfassung (Ug-_17YMpTw, Stream 2017-08-31, hochgeladen 2017-09-22, video, 0:17:28)
 https://youtu.be/Ug-_17YMpTw
 Kurzinhalt: 17-minütige Zusammenfassung des Bamberg-Streams mit Erzähler-Einblendungen: Fakten-Challenge, Guide Malte (Jurist), Gottesdienst, Enten-Anruf, Lüneburg-Nachbericht, BrunnenTV, Jadebusen-Anruf, Zombie-Cocktails und Feuerwerk (Details siehe komplette Aufzeichnung CwcATwClfWg).
 - [Mechanik] 0:21 – Fakten-Challenge: 15 Euro für 15 Fakten über Bamberg; „die Fakten-Datenbank füllt sich mit dem dritten Fakt: Bamberg hat die größte Brauereidichte Deutschlands“ (1:22).
@@ -220,7 +220,7 @@ Kurzinhalt: 17-minütige Zusammenfassung des Bamberg-Streams mit Erzähler-Einbl
 - [Gag] 16:48 – Abschluss: „Abonniert diesen Kanal … dann verpasst ihr jeden Donnerstag diesen Stream nicht – nicht die Zombies, macht es gut, bis bald.“
 - [Idee] Erzählerstimme im Doku-Stil („Adam erreicht den Südstrand …“) als Durchsagen-Stil für Zwischensequenzen.
 
-## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | Zusammenfassung (myxxHMXZPEg, 2017-09-22, video, 0:15:37)
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | Zusammenfassung (myxxHMXZPEg, Stream 2017-09-07, hochgeladen 2017-09-22, video, 0:15:37)
 https://youtu.be/myxxHMXZPEg
 Kurzinhalt: Zusammenfassung des Streams vom 7.9.2017 in Wilhelmshaven am Jadebusen (Gewinnerort aus Bamberg). Adam probiert karamellisierten Käse in einem Käseladen, trifft YouTuber Marco („ehrlichesessen“), kommentiert einen Gezeiten-Brunnen und läuft durch Hafen und Brachen zum Südstrand.
 - [Gag] 0:05 – Begrüßung: „Hey Partypeople, willkommen vom Jadebusen! Gleich gibt es jede Menge Busen – dann an der Küste.“
@@ -228,8 +228,8 @@ Kurzinhalt: Zusammenfassung des Streams vom 7.9.2017 in Wilhelmshaven am Jadebus
 - [Person] 3:57 – Käseladen-Inhaber: Laden besteht seit 22 Jahren, er hat vorher drei Jahre in Arabien gewohnt und singt nebenbei.
 - [Person] 4:06 – Gast Marco vom YouTube-Kanal „ehrlichesessen“ (Kochkanal), bekannt auch aus dem friesischen Rundfunk.
 - [Ort] 5:00 – Restaurant/Cocktailbar „Krokodil“; Gespräch über Ebbe und Flut, Wetter laut wetter.com.
-- [Gag] 5:22 – Marcos Anekdote: Laserschwert für den Sohn musste beim Florida-Urlaub am Flughafen als Gepäck aufgegeben werden.
-- [Fakt] 5:55 – Adam wird beim Einkaufen immer dann erkannt/angesprochen, wenn er gerade etwas kauft, wobei er nicht angesprochen werden möchte (Fertigburger, ungesunde Chips).
+- [Gag] 5:22 – Marcos Anekdote: Das im Florida-Urlaub gekaufte Laserschwert seines Sohnes passte nicht in den Koffer, also lief er damit albern über den Flughafen. 24 Stunden später stand unter seinem neuesten Video: „Kann das sein, dass ich dich in Florida auf dem Flughafen mit Laserschwert gesehen habe?“ (Pointe aus der Vollaufzeichnung AFPJAWJTuzs, 0:39:43)
+- [Fakt] 5:55 – Koch-YouTuber Marco wird beim Einkaufen immer dann erkannt/angesprochen, wenn er gerade etwas kauft, wobei er nicht angesprochen werden möchte (Fertigburger, ungesunde Chips).
 - [Gag] 6:34 – Marco: Ein alter Herr sprach ihm auf den Anrufbeantworter, im Burgerbrötchen-Rezept fehle die Milch – „bitte um Rückruf“; Marco rief zurück. Marco musste mal eine Pfanne nach gebrannten Mandeln wegwerfen.
 - [Gag] 7:40 – Witzige deutsche Filmtitel-Übersetzungen („Rambo 4 – jetzt wird extrem gestorben“, „Basic Instinct – ohne Schlüpfer aufs Revier“); Kritik, TV-Kochshows seien zu viel Show.
 - [Brunnen] 8:14 – Gezeiten-Brunnen, der eigentlich die Gezeiten vorausberechnen sollte, aber nie funktionierte; „Hauptmerkmal ist nun ein inspirierend aufgehängter Turnschuh“.
@@ -237,10 +237,10 @@ Kurzinhalt: Zusammenfassung des Streams vom 7.9.2017 in Wilhelmshaven am Jadebus
 - [Brunnen] 9:38 – BrunnenTV-Erklärung: verschiedene User laden ständig die Brunnen hoch; „ich bin selbst nicht im Bild, sage aber etwas dazu“; „die haben ihre Arme hoch und ich gucke schon da – die Achseln“ (Achsel-Running-Gag); „schöner bunter Brunnen“ (10:03).
 - [Gag] 10:03 – Im September gibt es im Supermarkt schon Lebkuchen: „es ist ja Weihnachtszeit“.
 - [Ort] 10:28 – Schild „Wattenmeersekretariat“; stillgelegter Bahnübergang – „Ich liebe stillgelegte Gleise“, wo Leute Fotos machen, weil sie es für kreativ halten.
-- [Ort] 10:45 – „So Partypeople, hier ist tatsächlich der Jadebusen, genießt den Ausblick“ – auf dem Weg zur Kaiser-Wilhelm-Brücke (ca. 30 Minuten).
+- [Ort] 10:45 – „So Partypeople, hier ist tatsächlich der Jadebusen, genießt den Ausblick“ – in Wirklichkeit steht Adam noch am Hafen, der echte Jadebusen liegt hinter der Kaiser-Wilhelm-Brücke (11:16).
 - [Fakt] 11:00 – Kurzer Kommentar über eine Politikerin [kein Gag, Politik].
 - [Ort] 11:31 – Verlassene, verrostete Minigolfanlage wie ein Lost Place, Schild „Betreten auf eigene Gefahr, Eltern haften für ihre Kinder“ auf DIN A4 in Klarsichtfolie an einen Baum gekettet.
-- [Gag] 12:02 – „Hier ist ein interessanter Mann – mit Käse!“ (Käsestück vom Hafen als Köder).
+- [Gag] 12:02 – Adam will die Tochter eines Ehepaars zum Spaß mit Käse vom Käsemann ködern: „Sucht sie noch einen interessanten Mann?“ – „Nee.“ – „Mit Käse fängt man … Fängt man keine Frauen?“ – „Nee.“
 - [Ort] 12:37 – Südzentrale (ehemaliges Kraftwerk, nur noch Ruine), Südstrand im Dunkeln, Deutsches Marinemuseum mit besichtigbaren Booten (13:20).
 - [Gag] 13:41 – Schild Senioren-Nachmittag ab 60 mit Bingo und Mensch ärgere dich nicht: „Ich würde so gerne Bingo spielen, aber leider bin ich nicht ab 60.“
 - [Fakt] 14:04 – Mit dem Taxi zurück in die Innenstadt; ein Chat-Teilnehmer beleidigt Adam, Adam schaut sich daraufhin dessen Kanal-Abos an.

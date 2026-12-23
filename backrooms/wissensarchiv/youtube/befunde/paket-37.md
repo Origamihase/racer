@@ -1,6 +1,6 @@
 # Befunde Paket 37
 
-## Adam hat neue Lieblings-Sportart 😁 (jSp7epLOEaE, 2026-04-23, short)
+## Adam hat neue Lieblings-Sportart 😁 (jSp7epLOEaE, hochgeladen 2026-04-23, short)
 https://youtu.be/jSp7epLOEaE
 Kurzinhalt: 16-Sekunden-Short: Adam dreht auf einer Messe einen roten Hula-Hoop-Reifen und kommentiert sich selbst.
 - [Gag] 00:00 – Einblendung „Adam hat neue Lieblings-Sportart“: Adam mit rotem Hula-Hoop-Reifen auf einer Messe.
@@ -10,7 +10,7 @@ Kurzinhalt: 16-Sekunden-Short: Adam dreht auf einer Messe einen roten Hula-Hoop-
 - [Fakt] 00:00 – Hula-Hoop als (scherzhaft) „neue Lieblings-Sportart“ von Adam.
 - [Idee] Minispiel/Weltobjekt „Hula-Hoop-Stand“ auf einer Messe; Plüschmann dreht den Reifen, Durchsage „Körperspannung!“ als Sprachschnipsel bei Kurvenfahrt.
 
-## Die Schweizerin, die ein Föteli von Adam wollte, kann auch perfekt übersetzen 🤩 (3My6A0H9jzI, 2025-10-09, short)
+## Die Schweizerin, die ein Föteli von Adam wollte, kann auch perfekt übersetzen 🤩 (3My6A0H9jzI, Stream 2025-10-03/04, hochgeladen 2025-10-09, short)
 https://youtu.be/3My6A0H9jzI
 Kurzinhalt: In der Schweiz an einem Stand mit selbst zu mischenden Gewürzen versteht Adam die schweizerdeutsch sprechende Verkäuferin nicht; eine Schweizerin (die laut Titel ein Foto, „Föteli“, mit Adam wollte) übersetzt hin und her.
 - [Gag] 00:00 – Einblendung „Adam braucht Übersetzerin“ – Adam versteht Schweizerdeutsch nicht.
@@ -23,7 +23,7 @@ Kurzinhalt: In der Schweiz an einem Stand mit selbst zu mischenden Gewürzen ver
 - [Fakt] Fans erkennen Adam im Ausland (Schweiz) und wollen Fotos.
 - [Idee] Chatzeile/Durchsage „Was hat sie gesagt?“ als Reaktion, wenn das Navi in die Schweiz führt; Schweiz-Level mit Dolmetscher-NPC, der nur „Ja.“ übersetzt.
 
-## Afrika! Ich war LIVE mit euch in Kapstadt - hier die komplette Übersicht (2doIEJiAIIw, 2018-01-24, video)
+## Afrika! Ich war LIVE mit euch in Kapstadt - hier die komplette Übersicht (2doIEJiAIIw, hochgeladen 2018-01-24, video)
 https://youtu.be/2doIEJiAIIw
 Kurzinhalt: Übersichtstrailer (1:36) über die Kapstadt-Livestreams: Haupt-Stream (Donnerstag), Bonus-Stream mit Cynthia in Bo-Kaap, Bonus-Stream Sightseeing im Doppeldeckerbus, Making-of; alles online mit mitlaufendem Chat.
 - [Ort] 00:00 – Kapstadt, Südafrika (Logo „SKYLINE TV LIVE KAPSTADT“).
@@ -39,7 +39,7 @@ Kurzinhalt: Übersichtstrailer (1:36) über die Kapstadt-Livestreams: Haupt-Stre
 - [Fakt] Adam streamte im Januar 2018 live aus Afrika (Kapstadt), mehrere Streams auf einer Reise.
 - [Idee] Fernziel-Level „Kapstadt“ (Tafelberg als Hintergrund, Doppeldeckerbus-Fahrt, Koeksisters-Stand als Weltobjekt); Durchsage „Was redet der?“.
 
-## Welche Logo-Entwürfe für SkylineTV LIVE gefallen euch? (523P3SJXhdc, 2017-04-22, video)
+## Welche Logo-Entwürfe für SkylineTV LIVE gefallen euch? (523P3SJXhdc, hochgeladen 2017-04-22, video)
 https://youtu.be/523P3SJXhdc
 Kurzinhalt: Präsentation (ohne gesprochenen Text, nur Musik und Einblendungen) zahlreicher Logo-Entwürfe für „SkylineTV LIVE“ von drei Grafikern, mit humorvollen Zwischentiteln; Zuschauer sollen Favoriten nennen.
 - [Gag] 00:00 – Einblendung „Adams Arbeitssklaven präsentieren grafische Ergüsse für SKYLINE TV LIVE (Seit 0 Tagen unfallfrei!)“.
@@ -58,7 +58,7 @@ Kurzinhalt: Präsentation (ohne gesprochenen Text, nur Musik und Einblendungen) 
 - [Fakt] Kanalname/Marke „SkylineTV LIVE“ bekam im April 2017 ein neues Logo; Skyline-Silhouette ist zentrales Motiv.
 - [Idee] Weltobjekt „Leuchtreklame SkylineTV LIVE – Live aus Bad Salzdetfurth“ an einer Raststätte; Merch-Tasse „2 zum Preis von 1“ als Shop-Gag im Spiel; Ladebildschirm-Sprüche im Stil „Seit 0 Tagen unfallfrei!“ / „Einhörner an der Information abgeben!“.
 
-## Satire. Darf alles. (HobVom6wPzI, 2015-10-14, video)
+## Satire. Darf alles. (HobVom6wPzI, hochgeladen 2015-10-14, video)
 https://youtu.be/HobVom6wPzI
 Kurzinhalt: Inszenierter Satire-Sketch (2015) als Fake-Trailer: Adam „überfällt“ Leute im Park (Eis ins Gesicht, Mann in Brunnen ziehen, Oberteil herunterziehen, Beleidigung) und rechtfertigt alles mit „Das ist Satire“; parodiert die Satire-Debatte (JuliensBlog, Böhmermann-Zitat aus zdf_neo).
 - [Gag] 00:00 – Einstieg: „Wir machen erst mal Werbung, äh sind gleich wieder da.“
@@ -77,7 +77,7 @@ Kurzinhalt: Inszenierter Satire-Sketch (2015) als Fake-Trailer: Adam „überfä
 - [Fakt] Frühes Kanalformat (2015): inszenierte Sketche/Parodien statt IRL-Livestreams.
 - [Idee] Nur harmlos verwendbar: Trailer-Sprecher-Stil („In einem Land, längst in der Gegenwart angekommen …“) als Intro-Durchsage; „Wir machen erst mal Werbung, sind gleich wieder da“ als Pausen-Durchsage.
 
-## Adam badet splitternackt am FKK-Strand im eiskalten Wasser (Live-Stream Timmendorfer Strand) (v1UBEB3r38Y, 2019-03-17, video)
+## Adam badet splitternackt am FKK-Strand im eiskalten Wasser (Live-Stream Timmendorfer Strand) (v1UBEB3r38Y, Stream 2018-12-20, hochgeladen 2019-03-17, video)
 https://youtu.be/v1UBEB3r38Y
 Kurzinhalt: Am 20.12.2018 erfüllt Adam an der Ostsee (Timmendorfer Strand/FKK-Strand Scharbeutz) eine per Mail angebotene 50-Euro-Aufgabe: nackt bei 4 °C baden und danach „Bi-Ba-Butzemann“ aufsagen. Nachtrag: Die 50 Euro kamen nie an.
 - [Mechanik] 00:04 – Zuschauer-Angebot per E-Mail (Betreff „Angebot Timmendorf“): 50 Euro „in deinen Stream investieren“, wenn Adam am FKK-Strand im benachbarten Scharbeutz baden geht; Aufgabe gilt als erfüllt, wenn er nach dem Bad den Liedtext von „Bi-Ba-Butzemann“ aufsagt.
@@ -100,7 +100,7 @@ Kurzinhalt: Am 20.12.2018 erfüllt Adam an der Ostsee (Timmendorfer Strand/FKK-S
 - [Fakt] Gebots-/Aufgaben-Prinzip schon 2018: Zuschauer bieten Geld für Aktionen (Aufgabe + Bedingung).
 - [Idee] Gebots-Mechanik „Fake-Gebot“: anonymes Gebot, das nach erfüllter Aufgabe nie bezahlt wird (Durchsage „Die angekündigten 50 Euro sind nie eingetroffen“); Eisbad-Event an der Ostsee mit Temperaturanzeige 4 °C; Durchsage „Jetzt kommt die magische Grenze!“.
 
-## Der geheimnisvolle Opa aus Bilbao (Stream-Zusammenfassung) (9eRBuVq8yow, 2021-06-07, video)
+## Der geheimnisvolle Opa aus Bilbao (Stream-Zusammenfassung) (9eRBuVq8yow, Stream 2019-05-09, hochgeladen 2021-06-07, video)
 https://youtu.be/9eRBuVq8yow
 Kurzinhalt: Zusammenfassung einer Stream-Episode aus Bilbao (Spanien, vor Corona): Adam hält im Regen einem älteren, offenbar orientierungslosen Herrn den Schirm und begleitet ihn lange durch die Stadt; ein großer Niederländer hilft, die baskische Polizei (Ertzaintza) kommt dazu; am Ende geht der Herr zielstrebig in eine Spielhalle bzw. ein Wettbüro. Nachdenkliche Episode. [kein Gag – betrifft eine hilfsbedürftige Privatperson; die Person selbst nicht für Gags verwenden]
 - [Ort] 00:00 – Bilbao, Spanien (Baskenland), Regen, Brücke mit vielen Stufen (00:44 „Treppen waren das Problem“).
@@ -128,7 +128,7 @@ Kurzinhalt: Zusammenfassung einer Stream-Episode aus Bilbao (Spanien, vor Corona
 - [Fakt] Adam hilft spontan Fremden im Stream und priorisiert das vor der Kameraperspektive (00:55 „wichtiger, dem wirklich zu helfen“).
 - [Idee] Neutral nutzbar: Regenwetter-Event in Spanien mit Durchsage „Regenschirm-Support aktiviert“; Chatzeile „Jeder redet seine Sprache und keiner versteht sich“; NPC „riesiger Holländer mit großem Schirm“ als hilfsbereiter Passant.
 
-## 📺 TV gehackt & Porno in Bibelmuseum eingestellt 😲👴 Opa fasst es nicht (bXdRRSHD65k, 2018-05-01, video)
+## 📺 TV gehackt & Porno in Bibelmuseum eingestellt 😲👴 Opa fasst es nicht (bXdRRSHD65k, Stream 2018-04-19, hochgeladen 2018-05-01, video)
 https://youtu.be/bXdRRSHD65k
 Kurzinhalt: Donnerstags-Stream aus Mainz: Adam übernimmt mit seiner Universalfernbedienung den Fernseher im Schaufenster des „Druckladens“ des Gutenberg-Museums, verbindet ihn mit seinem Hotspot, macht ein Software-Update, zeigt seinen eigenen Stream und schließlich eine Pornoseite; ein älterer Passant ist empört; Zuschauer-Durchsagen verraten Adam; am Ende löscht er Verlauf und Browser wieder.
 - [Mechanik] 00:10 – Intro: „Jeden Donnerstag an einem anderen Ort“, „live“, „4h“, „HEUTE Mainz“; Outro 10:52: „SkylineTV LIVE läuft jeden Donnerstagabend von 18 bis 22 Uhr“.
@@ -160,7 +160,7 @@ Kurzinhalt: Donnerstags-Stream aus Mainz: Adam übernimmt mit seiner Universalfe
 - [Gag] 10:52 – Outro-Sprecher: „Abonniere, während Adam gesetzlich fragwürdiges Material auf fremden Fernsehern zeigt.“
 - [Idee] Spielmechanik „Universalfernbedienung“: an Schaufenster-Fernsehern Adams eigenen Stream zeigen (Bild-in-Bild-Effekt), Software-Update-Gag („Ich mache den Fernseher sicherer!“); Zuschauer-Gebot „Verräter-Durchsage“ (Stimme ruft „Der Mann mit der Fernbedienung war das!“) zwingt zur Flucht; Durchsagen „Achtung, Achtung, der Typ manipuliert die Glotze!“ und „Großspende! Gruß an den Keller!“; Weltobjekt Gutenberg-Druckladen in Mainz.
 
-## Holzklasse - Zugfahren in Polen LIVE | Bonusstream-Aufzeichnung (RcP7Pqr78vY, 2018-01-14, live)
+## Holzklasse - Zugfahren in Polen LIVE | Bonusstream-Aufzeichnung (RcP7Pqr78vY, Stream 2018-01-12, hochgeladen 2018-01-14, live)
 https://youtu.be/RcP7Pqr78vY
 Kurzinhalt: Bonusstream am Vormittag aus einem alten, fast leeren polnischen Regionalzug (EN71, Holzvertäfelung) von Oświęcim/Auschwitz zurück nach Krakau; Adam liest Chat, erklärt Preise und Technik, plant den Kapstadt-Trip (Spendenziel erreicht), viele Bildstörungen durch Mobilfunk.
 - [Ort] 00:00 – Polen, alter Regionalzug (Typ-Plakette „EN71-005“, 20:01), dunkelgrüne Kunstledersitze, Holzvertäfelung, Graffiti (17:05); Strecke Auschwitz (Oświęcim) → Krakau, ca. 100 km, ca. 1¾ Stunden (07:29/07:43). [Auschwitz nur als Ortsfakt, kein Gag]

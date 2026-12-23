@@ -1237,16 +1237,19 @@ for (const fall of ['vor dem Gong', 'im Gong', 'anderer Auftrag']) {
  * Jede Navi-Durchsage wird ganz gesprochen – außer ein neueres Gebot hat sie ersetzt, bevor OMI dran war (Game.announceTarget
  * wortlaut): Dann entfällt sie, und die des neueren Auftrags steht schon an oder wartet in der Szene (gemuetlich/12: Köln
  * wartete noch hinter dem Studio, als Bad Hersfeld das neue Ziel wurde). Kommen mehrere Gebote, während OMI wartet, ist das
- * die letzte; jede dazwischen prüft ihr eigener Durchgang. Ergebnis: die Fehler als Text.
+ * die letzte; jede dazwischen prüft ihr eigener Durchgang. In einem Rennen springt das Ziel mit jedem Gebot, und angesagt
+ * wird erst der Gewinner: Dann muss danach noch eine kommen. Ihr Gong klingt nur, solange sie gilt; überboten werden kann
+ * sie noch in den Sekunden zwischen Gong und Satz. Ergebnis: die Fehler als Text.
  */
 function naviFehler(alle) {
   const fehler = [];
   const navi = alle.filter((x) => x.k === 'Navi-Durchsage');
   for (const [i, s] of navi.entries()) {
     const was = `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“`;
-    if (s.ersetztDurch !== undefined && s.auftrag !== undefined && s.ersetztDurch !== s.auftrag && s.gongs.every((q) => q.gehalten !== undefined)) {
-      const neu = navi.slice(i + 1).find((x) => x.lauf === s.lauf && x.auftrag === s.ersetztDurch);
-      if (s.dropped === undefined || s.started !== null || !neu || (neu.vorgemerkt ?? neu.t0) > s.t0 + s.dropped) fehler.push(`${was} ersetzt, aber doch gesprochen oder ohne Nachfolgerin`);
+    if (s.ersetztDurch !== undefined && s.auftrag !== undefined && s.gongs.every((q) => q.gehalten !== undefined || q.galt)) {
+      const rennen = s.ersetztDurch === s.auftrag;
+      const neu = navi.slice(i + 1).find((x) => x.lauf === s.lauf && (rennen ? x.auftrag > s.auftrag : x.auftrag === s.ersetztDurch));
+      if (s.dropped === undefined || s.started !== null || !neu || (!rennen && (neu.vorgemerkt ?? neu.t0) > s.t0 + s.dropped)) fehler.push(`${was} ersetzt, aber doch gesprochen oder ohne Nachfolgerin`);
     } else if (!s.ended) fehler.push(`${was} nicht ganz gesprochen`);
   }
   return fehler;
@@ -1275,6 +1278,31 @@ for (const [name, orte, weg] of [['zweimal dasselbe Ziel', [0, 0]], ['zweimal da
   const fehler = naviFehler(saetze);
   ok(new Set(texte).size === orte.length && (weg ? !ganz.length : ganz.length === 1 && ganz[0] === texte.at(-1)), `${name}: gesprochen wurde ${ganz.map((t) => `„${t}“`).join(', ') || 'keine'} (bestellt: ${texte.join(' · ')})`);
   ok(weg ? fehler.length === 1 : !fehler.length, `${name}: Die Messung meldet ${fehler.join(' · ') || 'nichts'}`);
+}
+
+// Überboten zwischen Gong und Satz: Als ihr Gong klang, galt sie noch, der Satz entfällt. Ein ruhiges Gebot sagt sein Ziel
+// gleich selbst an, ein Rennen erst seinen Gewinner – auch wenn die Messzeit vorher endet. Gegenproben: Geht dessen Durchsage
+// verloren, oder klang der Gong, obwohl sie nicht mehr galt, meldet es die Messung. (22.12.2026, mittel/11: Gersfeld, eine
+// Sekunde nach dem Gong von Kirchheim überboten; die Messung hielt die Durchsage für verloren.)
+for (const [name, nach, weg] of [['ruhiges Gebot im Gong', 0], ['Rennen im Gong', 3], ['Rennen im Gong, der Gewinner geht verloren', 3, true]]) {
+  const { saetze } = messen({ min: 1 / 60, laeufe: [['gemuetlich', 12]], vorbereiten: (g) => {
+    const [alt, neu] = ['Köln', 'Würzburg'].map((n) => g.navi.targets.find((t) => t.name === n));
+    g.T.bid = 300; // (kein echtes Gebot dazwischen)
+    g.navi.overbid(g.player.s, 'Dachs', 10, alt);
+    g.announceTarget(alt);
+    g.later(0.6, () => {
+      g.navi.overbid(g.player.s, 'Dachs', 20, neu);
+      g.later(nach, () => {
+        if (weg) g.say = () => null;
+        g.announceTarget(neu);
+      });
+    });
+  } });
+  const [s, neu, ...rest] = saetze.filter((x) => x.k === 'Navi-Durchsage');
+  const fehler = naviFehler(saetze);
+  ok(!rest.length && s.gongs.length === 1 && s.gongs[0].galt && s.dropped !== undefined && !s.starts.length && (weg ? !neu : neu?.ended), `${name}: ${JSON.stringify([s, neu, ...rest])}`);
+  ok(weg ? fehler.length === 1 : !fehler.length, `${name}: Die Messung meldet ${fehler.join(' · ') || 'nichts'}`);
+  if (!weg) ok(naviFehler([{ ...s, gongs: [{ ...s.gongs[0], galt: false }] }, neu]).length === 1, `${name}: Ein Gong zu einer Durchsage, die schon nicht mehr galt, fällt nicht auf`);
 }
 
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });

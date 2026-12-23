@@ -111,7 +111,7 @@ export const PLANEN_ARTEN = {
         ctx.fillStyle = farbe;
         ctx.beginPath();
         ctx.moveTo(0, 256);
-        for (let x = 0; x <= B; x += 30) ctx.lineTo(x, 256 - hoehe - Math.sin((x / B) * 9 + phase) * 14);
+        for (let x = 0; x < B + 30; x += 30) ctx.lineTo(x, 256 - hoehe - Math.sin((x / B) * 9 + phase) * 14);
         ctx.lineTo(B, 256);
         ctx.closePath();
         ctx.fill();
@@ -185,6 +185,32 @@ export const PLANEN_ARTEN = {
       else for (const [dx, w, h] of [[0, 46, 14], [15, 16, 62]]) strich(x + dx, 0, w, h);
     }
     for (const x of [800, 984, 1168]) felge(ctx, x, 136, 92, f.bg);
+  },
+  // „Achtung, das ist eine Wand“: die Plane als Mauer im Läuferverband, der Text auf einem Rest Putz, der an den Rändern
+  // bröckelt
+  mauer(ctx, f) {
+    const B = PLANE_B;
+    const [lage, stein] = [256 / 9, 86];
+    ctx.fillStyle = ton(f.bg, 0.45);
+    ctx.fillRect(0, 0, B, 256);
+    for (let r = 0; r < 9; r++) {
+      for (let i = -(r % 2) / 2; i * stein < B; i++) {
+        ctx.fillStyle = ton(f.bg, [0, -0.14, 0.1, -0.06, 0.18, -0.2, 0.04][(r * 11 + Math.floor(i) * 5 + 70) % 7]);
+        ctx.fillRect(i * stein + 2.5, r * lage + 2, stein - 5, lage - 4);
+      }
+    }
+    // (Kante des Putzes: feste Zacken, damit jede dieser Planen gleich aussieht)
+    const zacke = (i) => [0, 11, 3, 15, 6, 1, 12, 8][i % 8];
+    const [x0, x1, y0, y1] = [96, B - 96, 26, 230];
+    const rand = [];
+    for (let i = 0; i <= 26; i++) rand.push([x0 + ((x1 - x0) * i) / 26, y0 + zacke(i * 3)]);
+    for (let i = 1; i < 6; i++) rand.push([x1 - zacke(i * 5) * 1.6, y0 + ((y1 - y0) * i) / 6]);
+    for (let i = 26; i >= 0; i--) rand.push([x0 + ((x1 - x0) * i) / 26, y1 - zacke(i * 5 + 2)]);
+    for (let i = 5; i > 0; i--) rand.push([x0 + zacke(i * 3 + 1) * 1.6, y0 + ((y1 - y0) * i) / 6]);
+    vieleck(ctx, 'rgba(0,0,0,0.25)', rand.map(([x, y]) => [x + 4, y + 5]));
+    vieleck(ctx, f.fg, rand);
+    setze(ctx, f.n, [150, 56, B - 300, 86], { schrift: SCHRIFTEN.schmal, farbe: TINTE, max: 86 });
+    setze(ctx, f.s, [150, 150, B - 300, 52], { schrift: SCHRIFTEN.klar, farbe: ton(f.bg, -0.25), max: 38 });
   },
   // La Famila (lafamila.js): der Schriftzug des Markts in Gifhorn, darunter die Zeile zum Parkplatz wie auf dessen Vordach
   laFamila(ctx, f) {

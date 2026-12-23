@@ -1,6 +1,6 @@
 # Befunde Paket 43
 
-## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, Stream 22.06.2017, hochgeladen 25.06.2017, live)
+## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, Stream 2017-06-22, hochgeladen 2017-06-25, live)
 https://youtu.be/Z_VXgDzcmUY
 Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewählt, aber wegen Unwetter/Sturm (Bäume auf den Gleisen, Tornado in Hamburg) wurde der Zugverkehr Hannover–Hamburg eingestellt. Adam strandet nach 4,5 Stunden am Hannover Hbf und streamt spontan mit einem Hannoveraner Bekannten als Kameramann vom Kronsberg (höchster Punkt Hannovers), dann im Regen/Gewitter weiter. Sprachstudio heute: Julian (nicht verbunden, Adam hat keine Kopfhörer).
 
@@ -25,23 +25,23 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Gag] 0:11:20 – „Stein mit Loch hat man hier immerhin“ – ironisch: Aussichtspunkt, zu dem „ganze Reisebusse aus dem Ausland strömen“.
 - [Gag] 0:12:08 – Messe-Running-Thema: „Für alles gibt es eine Messe“ (Holzmesse, Frankfurter Hochzeitsmesse alle drei Wochen).
 - [Ort] 0:08:42 – An dem Abend Guns-N'-Roses-Open-Air in Hannover (Expo Plaza), Stadtbahnen voller teils angetrunkener Fans; Stadtbahn heißt bei der DB manchmal U-Bahn.
-- [Fakt] 0:09:17 – Hitzewelle: Frankfurt 38 Grad; Adam reiste in kurzer Hose; hat „ein kleines Basislager in Schleswig-Holstein“ mit Hemd für die Sendung bei massengeschmack.tv am nächsten Abend (Netzprägen-Ausgabe, 0:35:27).
+- [Fakt] 0:09:17 – Hitzewelle: Frankfurt 38 Grad; Adam reiste in kurzer Hose; hat „ein kleines Basislager in Schleswig-Holstein“ mit Hemd für die Sendung bei massengeschmack.tv am nächsten Abend (Netzprediger-Ausgabe, 0:35:27).
 - [Fakt] 0:20:26 – Adams Wohnung in Frankfurt: siebter Stock, ganz oben im Dachboden, dort 45 Grad; „Sauna-Gepflogenheit“, Klimaanlage nur wenig an (0:22:46: „damit zieht man mehr die Biatches aus“).
 - [Gag] 0:20:04 – Adams Wetter-Lehre: In Schleswig-Holstein/Hamburg gibt es bei jeder Hitze Gewitter, in Frankfurt bei 38 Grad nie.
 - [Person] 0:12:34 – Stammzuschauer „Elton Paul/Elton Power“ aus der Region Hannover, kommt spontan vorbei (Treffpunkt Krügerkamp, ca. 19:30, 0:47:53); Adam: wohl „nicht der Elton aus dem Fernsehen“.
-- [Person] Chatnamen dieser Folge: Patrick (Hose/Hosag), Bim Bam, Julius, Hosenkacker, Marcel, Christina, Kylie-Fan, Smash, Kolumbo/Columbo, Dorian Fester, Radlmann, Videomax, Fleischfloppe (neu), Beny Elektro (Solingen), YouTube-Hater, Andreas Schickowski.
+- [Person] Chatnamen dieser Folge: Patrick (Hose/Hosag), Bim Bam, Julius, Hosenkacker, Marcel, Christina, Kylie-Fan, Smash, Kolumbo/Columbo, Dorian Fester, Radlmann, Videomax, Fleischfloppe (neu), Beny Elektro (Solingen), YouTube-Hater.
 - [Gag] 0:20:44 – Patrick: „Das ist doch alles aufgezeichnet und hier im Chat sind nur Statisten.“ Adam: Er wolle irgendwann einen Offline-Stream machen und den Chat simulieren, indem er den Schreibstil jedes Zuschauers nachahmt.
 - [Idee] 0:20:52 – Chat-Gag: „Ihr seid alle nur Statisten“ – Fake-Chat, der Zuschauer-Schreibstile nachahmt.
 - [Mechanik] 0:21:22 – Städte-Abstimmung kann nicht über mehrere Tage verlängert werden („Software nicht auf diesen Fall vorbereitet“); Kiel wird nicht nachgeholt, wer enttäuscht ist, kann Nachricht schicken oder PayPal-Käuferschutz beantragen.
 - [Fakt] 0:22:05 – Adam vergaß auch seine Kopfhörer (die für Skype); MG Chris kaufte in Hamburg welche, Adam selbst bei Rossmann für 3,99 Euro. Rossmann-Rasierer: kaufte drei auf einmal, falls einer Schrott ist (0:43:20).
 - [Mechanik] 0:22:14 / 0:35:18 / 0:37:26 – Sprachstudio: „normalerweise macht das das Sprachstudio. Das ist ja meistens CF, heute ist es Julian.“ Das Sprachstudio trägt bisher Spenden manuell in den Chat ein; Adam arbeitet an Automatisierung über die YouTube-Chat-API. Julian moderiert heute den Chat und hat „fleißig geblockt“. Heute ist Julian nicht im Ohr (keine Kopfhörer).
-- [Gag] 0:56:14 – Chat: „Julian, geht es dir eigentlich gut im Sprachstudio?“ – Adam: „Hey Julian, schreib auch mal.“
+- [Gag] 0:56:14 – Adam fragt wie gewohnt ins Ohr: „Julian, geht es eigentlich gut im Sprachstudio? Ach so, Julian ist ja gar nicht verbunden.“ Bleibt nur der Chat: „Hey Julian, schreib auch mal.“
 - [Gag] 0:23:41 – Kunde ruft seit 5 Stunden etwa 30-mal an; Adam blockiert ihn live: „Ach komm, ich blocke ihn jetzt. YOLO.“
 - [Ort] 0:24:18 – Lost Place: Holländischer Pavillon auf dem Expo-Gelände (Urbex), zweimal gebrannt, abgezäunt, verkauft, Studentenwohnungen geplant.
 - [Gag] 0:25:07 – „Heidschnucken-Eskalation“: Schafherde hinter ihnen; „das einzige an Eskalation, was ich von oben bieten kann“. Idee: wenn Leute für Hannover geboten hätten und er drei Stunden nur Schafe filmt = „die Verarsche Number One“.
 - [Idee] 0:25:07 – Weltobjekt Heidschnucken-Herde am Kronsberg; Durchsage „Schaf-Eskalation!“.
 - [Gag] 0:25:51 – „Da auf dem Stein sind meine ganzen Wertsachen, falls sich jemand bedienen möchte.“
-- [Gag] 0:27:31 – Klassisches Passanten-Interview mit einer Joggerin am Berg (Strecke 2–3 km); Adam: „Ja, und was machen Sie dann heute hier?“ / erklärt „YouTube-Live-Suite“; „Jetzt kam mal eine Person vorbei. Das ist sehr feierungswürdig.“ (Variation des „Was machen Sie da?“-Rituals, hier umgekehrt.)
+- [Gag] 0:27:31 – Klassisches Passanten-Interview mit einer Joggerin am Berg (Strecke 2–3 km). Dann fragt sie zurück: „Ja, und was machen Sie dann heute hier?“ Adam erklärt ihr seinen YouTube-Livestream (Whisper: „YouTube-Live-Suite“): „Jetzt kam mal eine Person vorbei. Das ist sehr feierungswürdig.“ (Variation des „Was machen Sie da?“-Rituals, hier umgekehrt.)
 - [Fakt] 0:28:05 – Adam lief jahrelang mit Runtastic, seit zwei Jahren „fauler Sack“.
 - [Person] 0:29:59 – Zuschauer Smash: sein Auto (vom verstorbenen Opa übernommen) ist an der Landstraße abgebrannt (Facebook-Story); Adam dichtet daraus eine „Cobra 11“-Szene mit Riesensprung und „Gravitationswelle des Autos“, Material „schon von Cobra 11 aufgekauft“. [kein Gag bzgl. Opa]
 - [Fakt] 0:30:13 – Adam lehnt auf Facebook regelmäßig Freundschaftsanfragen ab, „weil ich den blauen Button nicht finde“.
@@ -64,7 +64,7 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Fakt] 0:41:48 – Kameramann aus Hannover sprang spontan um 17:40 Uhr ein („Kannst du mir eine Kamera halten?“).
 - [Gag] 0:42:19 – „Witziger Stream auf 360p – wer liebt das nicht“ (Erinnerung an einen U-Bahn-Stream, als die Homepage neu war).
 - [Gag] 0:45:21 – Panne: Adam schlägt beim Gestikulieren mit dem Finger auf den Stein, „voll verblutet“, versteckt den Finger, „weil das sonst von YouTube gestrikt wird“; Chat (Dorian): „Alter, der verblutet hier und wir machen nichts.“ Adam: „Ich kann kein Blut sehen.“
-- [Gag] 0:47:08 – Adam: „Ich lüge jetzt den halben Stream“, Vorbild Kumpel Patrick, „der labert so ein Dreck, … aber sehr sympathisch“.
+- [Gag] 0:47:08 – Adam: „Ich lüge jetzt den halben Stream“, Vorbild Kumpel Patrick, „der labert so ein Dreck … aber er redet das trotzdem und das finde ich sehr sympathisch“.
 - [Gag] 0:48:47 – Chat-Wunsch „schon mal im Wald gekackt?“ (Kolumbo) – „wenn ihr mir eine Pizza schickt, könnte ich es einrichten“.
 - [Gag] 0:48:23 – „Wir haben ja immer 158 Party People, die wahnsinnig gerne einen Kameramann in Hannover besuchen möchten.“
 - [Mechanik] 0:49:00 – Chat-Challenges: 100-Meter-Sprint (Patrick), über den Stein springen ohne ihn zu berühren (Dorian), 20 Liegestütze; Adam versucht den Stein-Sprung, scheitert („das wird nichts“); „Ihr könnt mir damit nichts Böses. Ich wollte das alles eh machen.“
@@ -79,19 +79,19 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Ort] 0:57:28 – Rätsel des Kameramanns: Was haben die blauen Pfähle zu bedeuten? Auflösung (0:59:15): Markierung des „Grünen Rings“, ca. 80 km Rad-/Wanderweg um Hannover, alle 500–1000 m blaue Pfähle, blaue Baumstümpfe oder Findlinge.
 - [Idee] 0:59:15 – Weltobjekt „Blaue Pfähle“ als Wegmarkierung / Quizfrage „Was bedeuten die blauen Pfähle?“.
 - [Gag] 0:58:55 – „Ich war traurig und wollte ein bisschen alleine sein, deswegen war ich mit euch oben auf dem Berg.“
-- [Gag] 1:01:42 – Chat: „Falsche Bude!“ in Variante: „ich muss gleich verschwinden wegen Unwetter, falsche Bude, hat das geschüttet hier, die Oma muss echt schnell nach Hause“.
+- [Gag] 1:01:42 – Adam liest offenbar aus dem Chat vor: „ich muss gleich verschwinden wegen Unwetter, falsche Bude“. Dann über eine Passantin im Wolkenbruch: „das schüttet hier, ja, die Oma muss echt schnell nach Hause“.
 - [Gag] 1:01:04 – Kamera mit herabhängendem Stativ im Regen sieht aus „wie eine Steadycam, eine Kamera, die vor sich her schwebt“.
 - [Fakt] 1:03:36 – „Das ganze Equipment ist sowas von nass … in my life“; Flucht ins Auto (Mietwagen des Kameramanns), Kamera wird mit Taschentuch trockengewischt.
 - [Person] 1:04:37 – Tom Knoll ruft an/ist zugeschaltet: „unser regelmäßiger Kameramann von den letzten Wochen“, hat einen neuen Job.
 
 ### Zweites Viertel (1:05:00–2:23:00)
 - [Gag] 1:06:58 – Adam zu Tom Knoll: „Ich bin alleine ohne Gehalt, die ganze Planung ist im Arsch. Und jetzt regnet es auch noch.“
-- [Fakt] 1:06:28 – Tom Knoll erinnert: Die erste Folge sollte eigentlich in Hannover sein (Adam war damals bei einem Termin in Hannover), wurde dann Berlin.
+- [Fakt] 1:06:28 – Tom Knoll erinnert: Für die erste Folge hatte er Hannover vorgeschlagen, weil er an dem Tag selbst dort war, vermutlich auf der CeBIT (Whisper: „DF1-Bedit-B“). Adam wollte lieber nach Berlin (Stream vom 23.3.2017). „Also jetzt kommen wir doch noch zu Hannover.“
 - [Mechanik] 1:07:09 – Städteabstimmung läuft ganz normal für nächste Woche weiter, System umzustellen „viel zu kompliziert“; nur „eine Handvoll“ haben für Kiel gespendet. Stream begann pünktlich um 18 Uhr.
 - [Gag] 1:07:46 – Ringtennis-Running-Gag: Tom Knoll fragt am Telefon „Gibt's da einen Ring-Tennis-Verein?“ – Adam fragt den Kameramann: „Die fragen das jedes Mal.“ Adam: „Das ist irgendwie eine Sportart … mit so Tennisschlägern oder so.“ Später fragt er Passanten am Sportplatz (1:23:08): „Das werde ich jedes Mal gefragt, ob es einen Ringtennisverein in der jeweiligen Stadt gibt.“ Auflösung durch Elton (1:50:00): In Hannover keiner, aber in Burgdorf bei Hannover.
 - [Gag] 1:09:06 – Verabschiedung am Telefon gegenseitig: „Tschüss, Betrüger.“ (vgl. 0:52:09 „tschüss, du Betrüger“) – offenbar Insider-Abschiedsformel.
 - [Idee] 1:09:06 – Chatzeile/Durchsage „Tschüss, Betrüger!“ als Verabschiedung.
-- [Gag] 1:11:04 – Chat-Insider: „Wann ist eigentlich der Fritz-Eichs-Cup?“ – Adam liest vor: am 18./19. April, „steht keine Jahreszahl“.
+- [Gag] 1:11:04 – Am Sportplatz liest Adam offenbar ein Plakat vor: „falls ihr euch gefragt habt, wann ist eigentlich dieser Fritz-Eichs-Cup, der ist am 18., 19. April gewesen oder vielleicht ist er nächstes Jahr, weiß man nicht“. Eine Jahreszahl steht nicht dabei.
 - [Gag] 1:12:37 – Kameramann wird „Jan, unser Kamerakind“ genannt.
 - [Fakt] 1:13:05 – Deo: „Speick Natural“ (Naturpflege, ohne Aluminium), riecht kaum.
 - [Fakt] 1:14:24 – Technik-Erklärung: normale 4K-Kamera, Gerät überträgt Signal über zwei Netze gleichzeitig (T-Mobile und Vodafone, Lastverteilung „auf die Sekunde“), Hotspot in der Brusttasche, Sennheiser-Funkmikrofone, HDMI-auf-Mini-HDMI-Kabel, Kameralicht weggelassen, „weil die Blitze uns genügend Licht spenden“. 2:08:16: Adam hat extra einen weiteren Datenvertrag abgeschlossen, damit nur ca. 10 Sekunden Delay statt YouTube-Langdelay.
@@ -102,13 +102,13 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Mechanik] 1:18:56 – „Live-Stalking“ aktiv: Auf der Homepage sieht man Adams aktuellen Standort (am Abend ca. 31 Betrachter, 1:27:13); fällt später aus und wird nach Chat-Hinweis wieder angeschaltet (1:40:19).
 - [Fakt] 1:19:32 – Temperatur auf dem Sportplatz mit „Huawei-Temperatur-Dings“ gemessen: ca. 35 Grad.
 - [Gag] 1:20:00 – Ersatz-Trilogie: „ersatzweise in Hannover mit Ersatz-Kameramann und Ersatz-Regen“.
-- [Gag] 1:22:02 – Passant fragt ihn aus („Sie haben relativ viel Gepäck, aber wenig Leute hier“); Adam: „Ich mache einfach nur YouTube und dann gucken ein paar Leute zu. Und dann schicken mich die Leute jedes Mal in eine andere Stadt.“ / Chat sagt „renn mal 100 Meter oder mach mal 5 Meter Hochsprung … und dann scheitere ich kläglich“.
-- [Mechanik] 1:23:00 – Schleuderball-Training (Sportabzeichen-Abnahme) auf dem Sportplatz; Adam: „klingt nach so einem Schlag-den-Raab-Spiel“; Spieler: „Die sind stabil, mental.“ – wird im Chat zitiert („Lol, gute Antwort. Die sind stabil, mental. Wir leider nicht.“).
+- [Gag] 1:22:02 – Adam spricht einen Mann auf dem Sportplatz an („Okay, nichts Blödes eigentlich. Ich stelle mir nur kluge Fragen.“) und stellt fest: „Sie haben relativ viel Gepäck, aber wenig Leute hier.“ Auf die Gegenfrage, von wem er komme: „Ich mache einfach nur YouTube und dann gucken ein paar Leute zu. Und dann schicken mich die Leute jedes Mal in eine andere Stadt.“ / Chat sagt „renn mal 100 Meter oder mach mal 5 Meter Hochsprung … und dann scheitere ich kläglich“.
+- [Mechanik] 1:23:00 – Schleuderball-Training (Sportabzeichen-Abnahme) auf dem Sportplatz; Adam: „klingt nach so einem Schlag-den-Raab-Spiel“; Adam will die womöglich „so hochkonzentriert“ spielenden Werfer nicht stören, der Mann am Platz beruhigt ihn: „Die sind stabil, mental.“ – wird im Chat zitiert („Lol, gute Antwort. Die sind stabil, mental. Wir leider nicht.“).
 - [Idee] 1:23:02 – Chatzeile „Die sind stabil, mental.“
 - [Gag] 1:25:44 – Chat: „Ich wusste gar nicht, dass Adam Arsch in der Hose hat“ – Adam kontert derb über seinen Hosen-Inhalt (vgl. 0:38:32 Hose „faltet sich immer so“).
 - [Ort] 1:26:24 – Chat: Maschsee; Adam: das „Schloss“ dort müsste das Rathaus sein. Neues Rathaus mit gläsernem (Bogen-)Fahrstuhl mit Blick über Hannover, kostenlos (1:49:22).
 - [Gag] 1:27:51 – Adam liebt gummiartigen Sportplatzboden; in Frankfurt geht er auf einen kleinen Spielplatz nur, um auf so einem Boden zu laufen.
-- [Mechanik] 1:28:20 – Elfmeterschießen mit Jugendfußballern auf dem Platz (fünf Durchgänge), Adam schießt erst „mit Pike“ („das ist Taktik“), „ich glaube, es geht um 500.000 Euro“, „Am Anfang mache ich immer extra schlecht und am Ende gucken sie doof“; ihm fliegt eine Fliege in den Mund („gut, dass ich noch nichts gegessen habe“). Ergebnis eher knapp; danach Hochhalten-Versuche.
+- [Mechanik] 1:28:20 – Elfmeterschießen mit Jugendfußballern auf dem Platz (fünf Durchgänge), Adam schießt erst „mit Pike“ („das ist Taktik“), „ich glaube, es geht um 500.000 Euro“, „Am Anfang mache ich immer extra schlecht und am Ende gucken sie doof“; ihm fliegt eine Fliege in den Mund („gut, dass ich noch nichts gegessen habe“). Adam liegt vor dem letzten Durchgang vorn und gewinnt („das hab ich jetzt echt nicht gedacht“); danach Hochhalten-Versuche.
 - [Fakt] 1:35:05 – Adam über ein hessisches Dorf: Begriff „Spielerfrauen“ für die Mädels, die sonntags beim Fußball zuschauen.
 - [Gag] 1:37:38 – „Kann irgendjemand zurückspulen und mir sagen, wo ich das Wasser gelassen habe?“ – und Problem, dass Leute zurückspulen, obwohl es ihm schon wieder eingefallen ist (wiederholt 1:42:15 mit „Was war noch mal die 1?“).
 - [Gag] 1:38:16 – Spitzname „Ankündigungsadam“: „die Leute nennen mich schon Ankündigungsadam, weil ich immer Sachen ankündige und dann dauern die“ (hier: Würfel-Visitenkarten werden „bald gedruckt“).
@@ -116,7 +116,7 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Mechanik] 1:38:26 – Veröffentlichungsrhythmus: Stream-Aufzeichnung planmäßig samstags, sonntags Highlights.
 - [Fakt] 1:39:16 – In Laatzen gibt es ein „Café Skyline“; auf der Kieler Woche gab es einen Stand „Skyline“ von Radio Bob – „so kommt zusammen, was zusammen gehört“. Adam hatte „die Kieler Woche auswendig einstudiert“.
 - [Mechanik] 1:40:50 – Chat-Abstimmung per Ziffer: „wenn ja, dann drückt jetzt die 1“ (USB-C-Kabel im Elektronikmarkt) – auch 2:02:41: „Wer hat Lust auf Mango-Orange-Alpenbauer-Bonbons, dann einfach die 1 drücken.“
-- [Gag] 1:41:05 – „Das Spiel ‚Sucht den Elton‘“: Adam ruft im Regen über den Parkplatz „Elton!“, Elton bleibt verschollen (Handy leer). „Kennt ihr diese Dorf-Assis, die … fahren, um dann Elton zu schreien?“
+- [Gag] 1:41:05 – „Das Spiel ‚Sucht den Elton‘“: Adam ruft im Regen über den Parkplatz „Elton!“, Elton bleibt verschollen (Handy leer). „Kennt ihr so diese Dorf-Assis, die paar hunderte Kilometer mit [dem I]CE fahren, um dann Elton zu schreien? Ja, kenne ich auch nicht.“
 - [Idee] 1:41:05 – Minispiel „Sucht den Elton“ (Zuschauer-Figur verstecken).
 - [Gag] 1:41:12 – Auto mit offenem Tankdeckel auf dem Parkplatz – Adam kontrolliert ihn später nochmal: „Er ist noch offen.“
 - [Mechanik] 1:43:04 – Sparkasse/Bargeld: Adam hat kein Bargeld, würde sich Geld leihen und per Onlinebanking sofort überweisen; „auch die Sparkasse habe ich in Kiel eingeplant, direkt am Hauptbahnhof“ (Sparkassen-Running-Gag); Chat 1:44:58: „Sparkassen-App, um Schulden schneller zu zahlen“.
@@ -126,15 +126,15 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Person] 1:47:08 – Elton Power trifft ein (leeres Handy, nach der Arbeit); Stammzuschauer, „immer im Chat … Klugscheißer“; entschuldigt sich offiziell bei MG Chris für Chat-Sprüche („alles Satire“, er sage ihm nach, er stecke kurz ab). Bringt Partyperücken mit (2:04:35).
 - [Ort] 1:48:06 – Am Vortag Fête de la Musique in Hannover; „Schützenfest“ in der Schüttorfer Straße; Wahl zwischen Café Skyline (Laatzen), Straßenfest oder Maschsee; Fahrt im Auto durch Mittelfeld („der Hochadel wohnt hier nicht“), Hinweis auf Kondomautomat.
 - [Mechanik] 1:50:41 – Neues Führungsgebot: „Berlin-Hennigsdorf“ von „Tom Knoll RTL 2“ – Adam: „die Frage ist, ist er das wirklich oder nicht“. Innerhalb Deutschlands keine Mindestsumme, für Auslandsstädte schon; Abstimmung bis 21 Uhr.
-- [Person] 1:50:08 – Julia: Insider-Info – in Berlin war sie dabei, „da haben wir auch zusammen gehupt“ (Hupreifen); in Burgdorf gibt es Ringtennis und „Hupreifen“.
+- [Person] 1:50:08 – Julia: Insider-Info – in Berlin war sie dabei, „da haben wir auch zusammen gehupt“ (gemeint ist das Hula-Hoopen aus dem Berlin-Stream vom 23.3.2017, das Hupen-Wortspiel ist seitdem Insider). Laut Elten gibt es in Burgdorf einen Ringtennisverein und Hula-Hoop-Reifen (Whisper: „hub reifen“).
 - [Gag] 1:54:42 – Chatkritik „Was zur Hölle ist das für eine Scheiße? Warum wird das einem empfohlen?“ – Adam: „Ich habe lange auf diesen Zeitpunkt hingearbeitet … dass das dem einen oder anderen intellektuellen Menschen angezeigt wird.“
 - [Gag] 1:54:22 – „ab und zu ein paar, um es in deiner Sprache zu sagen, Biatches am Start“ (Biatches-Begriff mehrfach: 0:22:51, 2:09:34 „Ich bin leider keine Biatches“).
-- [Person] 1:58:43 – „imp“ (Titel: „Hannover mit imp“): YouTube-Videokünstler, „der sich öfters mal andere YouTuber zur Brust nimmt“, gab Interview mit Dorian; „polarisiert“, „viel Satire“, „sehr netter Gesprächspartner“; kommt später dazu und bringt ein USB-C-Kabel (2:15:39).
+- [Person] 1:58:43 – „imp“ (Titel: „Hannover mit imp“): YouTube-Videokünstler, „der sich öfters mal andere YouTuber zur Brust nimmt“, hat kürzlich zusammen mit „Dorian Übermensch“ (Whisper: „dorian über mensch“) ein Interview gegeben; „polarisiert“, „viel Satire“, „sehr netter Gesprächspartner“; kommt später dazu und bringt ein USB-C-Kabel (2:15:39).
 - [Ort] 1:58:12 – Edeka im ehemaligen Walmart-Gebäude (Laatzen); Adam war noch nie in Amerika.
 - [Ort] 2:00:15 – Café Skyline (Laatzen): verwinkelt, Shisha-Bar, laute Musik; Adam bittet, die Musik leiser zu machen, weil YouTube sonst die Aufzeichnung sperrt (Content-ID) – „Was ist das für eine Kackmusik?“, „Die Musik ist echt grausam“, „echt Holger-mäßig“ (2:17:38).
-- [Gag] 2:00:59 – „Party People, es gibt Gäste, die mag man sofort, es gibt Gäste, die mag man nicht sofort.“
-- [Fakt] 2:02:01 – Adam bekam mal im ICE 1. Klasse einen Gutschein; hat Mango-Orange-Bonbons (Alpenbauer), Bonbon „in der Klebephase“ am Gaumen (2:19:23).
-- [Gag] 2:04:35 – Partyperücken von Elton: blaue, rote/„Locken“, blonde Langhaar-Perücke (15 Euro, Etikett „Perücke Leerzeichen Locken“ / „Langhaar Leerzeichen Perücke“ – „dieses Leerzeichen macht mich verrückt“); Chat-Vote: „Adam blond, Elton rot“; Adam: „ich bin so weiblich“; Bim Bam: die blonde Perücke hätte „der Gummipuppe letztens“ gut gestanden (Insider aus früherem Stream). Adam will sie evtl. in Netzprägen einbauen.
+- [Gag] 2:00:59 – Adam bereitet den Chat auf den umstrittenen imp vor: „Party People, gibt halt Gäste, die mag man sofort, gibt Gäste, die mag man nicht sofort.“ Wer imp nicht möge, das tue ihm leid.
+- [Fakt] 2:02:01 – Statt Tic Tac hat Adam nur ein „Bonscher“ (Bonbon) dabei, das er mal mit einem Erste-Klasse-Ticket im ICE bekommen hat: Mango-Orange-Bonbons (Alpenbauer), Bonbon „in der Klebephase“ am Gaumen (2:19:23).
+- [Gag] 2:04:35 – Partyperücken von Elton: blaue, rote/„Locken“, blonde Langhaar-Perücke (15 Euro, Etikett „Perücke Leerzeichen Locken“ / „Langhaar Leerzeichen Perücke“ – „dieses Leerzeichen macht mich verrückt“); Chat-Vote: „Adam blond, Elton rot“; Adam: „ich bin so weiblich“; Bim Bam: die blonde Perücke hätte „der Gummipuppe letztens“ gut gestanden (Insider aus früherem Stream). Adam will sie am nächsten Tag in seine Sendung Netzprediger einbauen und das Skript dafür umschreiben.
 - [Idee] 2:04:35 – Kosmetik-Item Partyperücke (blond/blau/rot) für Mini-Adam; Chat-Abstimmung „Adam blond!“.
 - [Gag] 2:07:16 – „Jedes Mal meckere ich, dass man im Chat nicht sieht, was es so gibt“ – Getränkekarte wird in die Kamera gehalten; Bestellung: Swimming Pool („haut richtig rein“) bzw. Piña Colada (kommt blau – „passend zum Shirt/zur blauen Perücke?“). Elton: „Ich will nicht besoffener sein als Adam.“ Adam: „Also ja, YOLO.“
 - [Mechanik] 2:07:30 – Drohungen im Chat werden gelöscht, Julian „leitet den Löschvorgang ein“ (Sprachstudio/Moderation).
@@ -144,7 +144,7 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Gag] 2:16:07 – Edding-Anekdote: Auf der Herrentoilette seiner Schule stand „Edding 3000 grüßt alle Putzfrauen“ und jemand simulierte wöchentlich einen „Chat“ auf der Klowand („User3000 betrat den Raum“ in rotem Edding) – „so assig“.
 - [Idee] 2:16:07 – Weltobjekt „Klowand-Chat“ / Chatzeile „User3000 betrat den Raum“.
 - [Gag] 2:16:54 – „Zu dieser Perücke muss ich noch eine andere Stimme gewinnen … das kann eine eigene Rolle werden.“
-- [Brunnen] 2:17:01 – BrunnenTV erwähnt: „BrunnenTV müssten wir heute eigentlich auch noch mal machen“ (bei dem Regen); Adam: „jedes Mal, wenn man einen Brunnen sieht, mache ich einen Clip und der kommt auf den Kanal BrunnenTV und da kommt nichts anderes drauf“ – „im Prinzip ein Toll-Kanal“; einmal hätten Bim Bam oder Raddi das gemacht („muss mal in meiner großen Datenbank nachschauen“).
+- [Brunnen] 2:17:01 – BrunnenTV erwähnt: „BrunnenTV müssten wir heute eigentlich auch noch mal machen“ (bei dem Regen); Adam: „jedes Mal, wenn man einen Brunnen sieht, mache ich einen Clip und der kommt auf den Kanal BrunnenTV und da kommt nichts anderes drauf“ – „also es ist ein Trollkanal im Prinzip“ (Whisper: „tollkanal“); einmal hätten Bim Bam oder Raddi das gemacht („muss mal in meiner großen Datenbank nachschauen“).
 - [Idee] 2:17:01 – BrunnenTV-Regel fürs Spiel: Jeder gesichtete Brunnen = ein Clip auf dem BrunnenTV-Kanal; Regenbrunnen als Sonder-Rubrik.
 - [Gag] 2:17:44 – Bim Bams „Toiletten-Tennis“: rechts steht „Schau links“, links „Schau rechts“ – „Da sind schon Leute bei gestorben“.
 - [Mechanik] 2:18:26 – Chat: „Wieso gab es diese Woche nur einen Insider-Clip?“ – „Die Sprecherstimme fehlt an dem Clip von gestern.“ (Insider-Clips mit Sprecherstimme als Format.)
@@ -157,7 +157,7 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Mechanik] 2:26:56 – Zwischenstand Städteauktion: Magdeburg 55 € vor Berlin(-Hennigsdorf) 50,43 €; „Opa Wambu“/Wawambu stockt für Magdeburg auf; weitere: Dresden-Prohlis, Bad Kreuznach („Patrick und seine Schwester“ Katrin, 3,52 € vom User „Cool, ohne Skyline TV wäre jeder Donnerstag Langeweile pur“), 1,23 € vom User „1.23“, Mettmann bei Düsseldorf (Crush85, 2 €), Braunschweig (Meister Proper, 10 €), Aachen (Sandra, 5 €). Frühere Wunschziele „Kochen und Spülen bei …“ heute nicht dabei.
 - [Gag] 2:27:50 – Spende von „Adam-Fan“, 10 €: „Gönnt euch eine Shisha Doppelapfel.“ – Adam: „Fuck. Ich rauche überhaupt nicht.“ Elton auch nicht; „Leute, vorher mit mir besprechen!“; CF stimmt für die Shisha (2:29:42).
 - [Fakt] 2:28:14 – Panda-Maske: In der regulären Skyline-TV-Folge in London trug Adam eine Panda-Maske, deren gummiger Geruch/Stand drei Tage nicht aus der Haut ging (Bezug zum Panda-Running-Gag).
-- [Gag] 2:28:35 – Mutter-Running-Gag: „Meine Mutter sagt immer: gute Qualität“ – Adam: „nur weil eine ganze Erdbeere auf dem Joghurt ist, ist es keine gute Qualität“. Elton: Adams Mutter ließ sich früher von ihm die Haare machen; „seitdem ich nicht mehr in Schleswig-Holstein wohne, fragt sie jeden anderen“. Elton: „Ich kenne leider alle Insider, weil ich jedes Mal dabei bin.“ Adam: „im Stream quasi so ein Running Gag“.
+- [Gag] 2:28:35 – Mutter-Running-Gag: „Meine Mutter sagt immer: gute Qualität“ – Adam: „nur weil eine ganze Erdbeere auf dem Joghurt ist, ist es keine gute Qualität“. Elton spielt darauf an, dass Adams Mutter sich früher von ihm die Haare machen ließ. Adam: „seitdem ich nicht mehr in Schleswig-Holstein wohne, fragt sie jeden anderen“. Elton: „Ich kenne leider alle Insider, weil ich jedes Mal dabei bin.“ Adam: „im Stream quasi so ein Running Gag“.
 - [Mechanik] 2:29:44 – Sprachstudio-Klarstellung: „CF heute nicht im Sprachstudio … nicht, dass ihr jetzt CF die ganze Zeit anschreibt. Julian ist heute dankenswerterweise Moderator … im nicht vorhandenen Ohr zugeschaltet.“ Später werden die Stadtspenden doch im Chat eingeblendet: „Vielen lieben Dank Julian und CF für das Teamwork“ (2:32:03). 3:08:14: „Julian ist heute im Sprachstudio, deswegen die Meldungen von ihm.“
 - [Person] 2:30:15 – Chatter Robert („Robert gern hat“) will gegrüßt werden; Elton erwähnt „dein Currywurst-Pommes-Gate“ (jemand hat Essen weggeworfen – „wirkt noch leider etwas nach“); Adam: „Ich freue mich immer für jedes Essen, das auch zu Ende gegessen wird.“
 - [Person] 2:31:05 – Bittersweet (Bitterweed/Bitterstiel) als Großspender gelobt; Hater werfen ihm vor, er wolle „alles bestimmen mit seinem Geld“; er finanzierte u. a. die Powerbank (10.000 mAh, 2:42:36).
@@ -166,13 +166,13 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Gag] 2:33:27 – Papierstapel-Running-Gag: Chat will, dass Adam in Papierstapel springt („wird hier immer am Sonntag geleert“); im Konstanz-Stream gab es „an jeder Ecke Papierstapel“, und Adam hatte „dieses schöne lange Rohr“; Elton verspricht fürs nächste Mal in Hannover „einen extra Papierstapel, wo du eskalieren kannst“.
 - [Idee] 2:33:27 – Weltobjekt Altpapier-Stapel zum Reinspringen (Eskalationspunkt).
 - [Mechanik] 2:33:43 – Neues Kanal-Schema: Highlight-Clips werden hochgeladen; Adam schaut alte Streams (Konstanz) dafür nochmal an.
-- [Person] 2:34:36 – MC Adam: hat „sogar einen eigenen Kanal“, Adam will mehr „Webtracks“ hochladen; in der regulären Skyline-TV-Folge in Pisa machte er „den Pisa-Rap“; Elton war „mehr Fan von Bienchen-Adam“ – Adam hat das Bienchen-T-Shirt verschlampt und gestern beim Aufräumen wiedergefunden, „der kommt bestimmt bald wieder“.
+- [Person] 2:34:36 – MC Adam: hat „sogar einen eigenen Kanal“, Adam will mehr Raptracks (Whisper: „webtracks“) hochladen; in der regulären Skyline-TV-Folge in Pisa machte er „den Pisa-Rap“; Elton war „mehr Fan von Bienchen-Adam“ – Adam hat das Bienchen-T-Shirt verschlampt und gestern beim Aufräumen wiedergefunden, „der kommt bestimmt bald wieder“.
 - [Idee] 2:34:36 – Skin „Bienchen-Adam“ (Bienen-T-Shirt) als freischaltbares Outfit.
 - [Ort] 2:35:13 – Aachen: Grenzstadt (Niederlande/Belgien), „hässlichstes Klinikum“ – die Uniklinik als „wunderbar hässliches Gebäude“.
-- [Gag] 2:36:32 – Elton macht nicht den Anfängerfehler, das Mikro zu nehmen und „Hallo, ich bin Holger Kreymeier“ zu sagen (Gag, den Adam am Anfang machen wollte).
+- [Gag] 2:36:32 – Elton macht nicht den Anfängerfehler, das Mikro zu nehmen und „Hallo, ich bin Holger Kreymeier“ zu sagen – dabei hatte er genau den Gag selbst eigentlich am Anfang machen wollen.
 - [Mechanik] 2:36:21 – Delay ca. 11 Sekunden.
 - [Gag] 2:37:22 – Elton übernimmt kurz allein („Tschüss, Rüsschen“), fragt den Chat nach Prank-Ideen gegen Adam (mit dem Mikro hinter der Theke verstecken, so tun als ob eingepennt, unter dem Tisch verstecken).
-- [Gag] 2:38:16 – Chat-Gag „die Oma“: Chat behauptet, hinter Adam sitze eine Oma in der Shisha-Bar; Adam sucht sie („Ich sehe hier keine Oma“) – Bim Bam: „Die Oma ist das Highlight bis heute.“ Adam: „Die Omas gucken lieber Skyline TV.“ (Teils derbe Chat-Begriffe dazu, Julian moderiert.)
+- [Gag] 2:38:16 – Chat-Gag „die Oma“: Chat behauptet, hinter Elton, der gerade allein am Mikrofon ist, sitze eine Oma in der Shisha-Bar; Elton dreht sich um („Ich sehe hier keine Oma“), später schaut auch Adam nach ihr – Bim Bam: „Die Oma ist das Highlight bis heute.“ Adam: „Die Omas gucken lieber Skyline TV.“ (Teils derbe Chat-Begriffe dazu, Julian moderiert.)
 - [Idee] 2:38:16 – Chatzeile „Hinter dir ist eine Oma!“ / „Die Oma ist das Highlight.“
 - [Fakt] 2:40:28 – Adam liebt die Omas von früher, „die sich ein Kissen ans Fenster gelegt und die Leute beobachtet haben“.
 - [Fakt] 2:40:34 – Elton ist Ende 20, Adam „ein bisschen älter“.
@@ -200,7 +200,7 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Gag] 3:09:01 – „Im Hintergrund übrigens meine Beinbehaarung, viel Spaß damit.“
 - [Person] 3:09:32 – imp steigt klitschnass ins Auto (Mietwagen); bringt bei jedem Besuch Regen mit („ich bin verflucht“), will nicht verraten, wo er wohnt; YouTuber mit mehr Abonnenten als Adam, Format, „wo man sich über andere Leute lustig macht“, früher „YouTube-Kacke“ (Videos anderer zusammenschneiden), Kanaltrailer ab 18, nur 6 % Fans unter 18; war Interviewgast bei Adams Massengeschmack-Format Netzprediger (Adam = Moderator dort, 3:14:37); Grimme-Preis-Verwechslung in einem Artikel.
 - [Fakt] 3:10:55 – Adam: Bar-Musik hätte „die GEMA alles weggestrikt“.
-- [Brunnen] 3:12:38 – imp: „Gibt es denn welche hier?“ – Brunnen in Hannover: „der Brunnen auf der Lister Meile ist ganz cool“ (beim Bahnhof, große Baustelle); imp: „Ja, das ist BrunnenTV da. Da haben wir den Kanal gegründet.“ Elton: in Linden und der Nordstadt ist ihm „nirgendwo ein Brunnen aufgefallen“; Maschsee hat Fontänen („die könntest du für BrunnenTV finden“, 3:22:54); „Obwohl wir haben ja schon einen großen Brunnen“ (Gully-Wasser).
+- [Brunnen] 3:12:38 – imp: „Gibt es denn welche hier?“ – Brunnen in Hannover: „der Brunnen auf der Lister Meile ist ganz cool“ (beim Bahnhof, große Baustelle); imp: „Ich kenne mich nicht so gut aus mit Brunnen leider.“ – offenbar Adam: „Ja, das ist BrunnenTV da. Da haben wir den Kanal gegründet.“ imp ist in Linden und der Nordstadt „nirgendwo ein Brunnen aufgefallen“, auch Elton kennt dort keinen; Maschsee hat Fontänen („die könntest du für BrunnenTV finden“, 3:22:54); „Obwohl wir haben ja schon einen großen Brunnen“ (Gully-Wasser).
 - [Idee] 3:12:38 – BrunnenTV-Ziele Hannover: Lister Meile, Maschsee-Fontänen; Rubrik „Stadtteil ohne Brunnen“.
 - [Fakt] 3:16:10 – Gespräch über ein bekanntes Dorf eines anderen Streamers (Drachenlord/Altschauerberg, Poster-Verkauf); Adam würde dort nur Scrabble spielen und nicht über ihn reden. [kein Gag]
 - [Fakt] 3:17:46 – GEZ-/Rundfunkbeitrag-Gespräch (Holger Kreymeiers GEZ-Schulden, Urteil: Rundfunkbeitrag nicht in Münzen zahlbar, 1-Cent-PayPal-Trollspenden), Wahlplakate, Farbbeutel. [kein Gag – Politik]
@@ -227,7 +227,7 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Idee] 3:43:31 – Kanal-Parodie „SturmjägerTV“ als Schwester von BrunnenTV.
 - [Gag] 3:44:56 – „Oh, Eskalation, wir gehen über Rot.“ (Adam bei Fußgängerampel.)
 - [Fakt] 3:44:26 – Gespräch über die Bundeswehr-YouTube-Serie „Die Rekruten“. [kein Gag]
-- [Person] 3:45:42 – „Grüße gehen raus an Donnergeburt“ (Chatter/YouTuber, den imp nicht kennt).
+- [Person] 3:45:42 – „Grüße gehen raus an Donnergeburt“ (offenbar von imp gegrüßt; Adam kennt ihn nicht, soll ihm aber schon begegnet sein).
 - [Ort] 3:46:02 – Opernhaus/Opernplatz Hannover (Staatsoper); Mario Barth war für einen Beitrag dort (FKTV Plus); laut einer Fernsehreporterin ist die Oper „abgesoffen“, Feuerwehr pumpt.
 - [Fakt] 3:46:49 – Adam hatte eine Ex, die Musik und Mathe auf Lehramt studierte; er besuchte viele klassische Konzerte („definitiv aus einer anderen Schicht“). [kein Gag – Privates]
 - [Fakt] 3:47:52 – imp kannte Adam aus Fernsehkritik-Zeiten (Gastauftritte, „Hacker-Code analysiert“); kennt einen Skyline-TV-Clip, „wie du eine scharfe Wurst gegessen hast“ – den hat Adam per YouTube-Werbung promotet. Unter imps Interview erkannten Zuschauer „Bienchen Adam“.
@@ -237,7 +237,7 @@ Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewä
 - [Gag] 3:52:13 – Kameralicht endlich drauf („die ganze Zeit hieß es mehr Licht, mehr Licht“); Chat: „Schleichwerbung für Audi?“ (Ringe/Kreise).
 - [Fakt] 3:52:41 – Wenn Tom Knoll Kamera macht, hat er einen Presseausweis und weiß, wo gefilmt werden darf („dann sagt er auch: nö“); Chat-Tipp Drohne.
 - [Gag] 3:53:00 – Begegnung mit Pressefotografen/Fernsehreporterin („Von wo seid ihr?“ – „Wir sind von YouTube. … Skyline TV ist der Kanal.“ – „Skyline Fernsehen“), Umkehrung von „Was machen Sie da?“; Reporterin bietet Mitfahrt nach Hamburg an (drei Plätze frei).
-- [Person] 3:55:22 – imp und Adam waren am Tag nach imps Netzprediger-Interview beim Pop-up-Store einer bekannten YouTuberin in Hamburg (Eintritt 2,19 €, teures Merch, T-Shirt 25 €); Adam hatte früher für „Bienchen-Adam“-Videos deren Merch gekauft, „bis heute glauben Leute, dass ich wirklich Fan bin“ – „Bin ich auch.“ [kein Gag – reale Person]
+- [Person] 3:55:22 – imp war mit seinen Leuten am Tag nach seinem Netzprediger-Interview beim Pop-up-Store einer bekannten YouTuberin in Hamburg (Eintritt 2,19 €, teures Merch, T-Shirt 25 €); Adam hatte selbst eine Eintrittskarte, ging aber nicht hin; Adam hatte früher für „Bienchen-Adam“-Videos deren Merch gekauft, „bis heute glauben Leute, dass ich wirklich Fan bin“ – „Bin ich auch.“ [kein Gag – reale Person]
 - [Gag] 4:00:42 – Parodie auf einen YouTube-News-Sprecher: „Wie ich eben mitgeteilt bekommen habe, hat der YouTuber Adam Wolke in seinem Livestream am Donnerstag mal wieder eskaliert … und gemacht, dass es regnet.“
 - [Idee] 4:00:42 – Newsticker-Durchsage „Breaking News: Adam hat mal wieder eskaliert und gemacht, dass es regnet.“
 - [Mechanik] 4:01:30 – Zuschauerzahl am Ende: 164.

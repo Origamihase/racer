@@ -831,6 +831,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     '[land] Nur Landstraße? Adam behauptete mal: „Es gibt gar keine Autobahn ins Saarland“ 😂',
     // (data-orte-durchsagen.js: der Brunnen heißt so)
     'Psst. Der Schneckenbrunnen in Dreieich ist schneller als die Schranke.',
+    // (data.js: „langsam sauer“ heißt allmählich; echte Durchsage, Malta 07.06.2018)
+    'Hier spricht Meister Pünktlich. Halte endlich deine Zusage ein! Ich bin langsam sauer auf dich.',
   ]);
   const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat() };
   const tags = (l) => (l.startsWith('[') ? l.slice(1, l.indexOf(']')).split(' ') : []);

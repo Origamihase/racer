@@ -2392,7 +2392,7 @@ Kurzinhalt: 61. Livestream mit Holger Kreymeier. Stationen: Gummibären-Hotline,
 - [Gag] Eine Anwohnerin gab Adam einen Pappkarton und drei Kissen zum Hineinspringen und entsorgte den Karton danach selbst
 - [Gag] Trotz Drehgenehmigung kamen sie nicht direkt in die Elbphilharmonie
 - [Fakt] 18:07–23:16 Uhr; 4 °C, später 1 °C; Zuschauer 271 auf YouTube und 24 auf Twitch (20 Uhr), am Ende 169/28
-- [Mechanik] Ortsspenden: Platz 1 „Reichsparteitagsgelände + Volksfestbesuch mit MrMonsterjamer (ohne Trollen)“ 92 € [kein Gag] (NS-Geschichte); Dresden mit Bittersweet 85 €; Uppsala; Hamburg mit Holger Kreymeier; „Müllwunderland Altschauerberg 8“ [kein Gag] (Drachenlord/Privatperson)
+- [Mechanik] Ortsspenden: Platz 1 „Reichsparteitagsgelände + Volksfestbesuch mit MrMonsterjamer (ohne Trollen)“ 92 € [kein Gag] (NS-Geschichte); Dresden mit Bittersweet 85 €; Uppsala; Hamburg mit Holger Kreymeier; „Müllwunderland Altschauerberg“ [kein Gag] (Drachenlord/Privatperson)
 - [Fakt] Ortsspenden 186,50 €, bereinigt 156,72 €
 - [Idee] Miniatur-Wunderland-Level im Maßstab 1:87
 
