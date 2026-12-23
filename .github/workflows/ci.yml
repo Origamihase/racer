@@ -44,10 +44,11 @@ jobs:
   pruefen:
     name: Build und Prüfstände
     runs-on: ubuntu-latest
-    # Je nach Rechner brauchen die Prüfstände 16 bis 30 Minuten: Der Lauf zu aae602d war am 22.12.2026 zwei Sekunden vor
-    # der alten Zeitgrenze von 30 Minuten fertig. Ein Abbruch hielte den Pull Request auf und auf main auch Pages.
-    # Dieselbe Zahl steht als JOBZEIT in tools/pruefstaende.mjs (ci-test vergleicht sie).
-    timeout-minutes: 45
+    # Je nach Rechner brauchen die Prüfstände 16 bis 37 Minuten: Der Lauf zu aae602d war am 22.12.2026 zwei Sekunden vor
+    # der alten Zeitgrenze von 30 Minuten fertig, tags darauf brauchten drei Läufe 35 bis 37 von 45. Ein Abbruch hielte den
+    # Pull Request auf und auf main auch Pages. Dieselbe Zahl steht als JOBZEIT in tools/pruefstaende.mjs (ci-test
+    # vergleicht sie).
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
 
@@ -112,8 +113,9 @@ jobs:
     name: Browser-Probe
     runs-on: ubuntu-latest
     # Mit Softwaregrafik brauchten Fahrt und Fangboden schon 22 Minuten. Die 34 Halte der Facecam-Runde
-    # müssen danach noch vollständig laufen können (PR 295 brach nach 30 Minuten bei Halt 27 ab).
-    timeout-minutes: 45
+    # müssen danach noch vollständig laufen können (PR 295 brach nach 30 Minuten bei Halt 27 ab). Mit den vielen
+    # Menschen in den Städten waren es am 23.12.2026 auf einem langsamen Rechner 41 Minuten, damals von 45.
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v6
 
@@ -244,8 +246,9 @@ jobs:
   klick:
     name: Klick-Probe
     runs-on: ubuntu-latest
-    # braucht rund 5 Minuten; hängt sie, soll sie den Pull Request nicht 50 Minuten lang festhalten
-    timeout-minutes: 15
+    # braucht je nach Rechner 7 bis 13 Minuten (22./23.12.2026), mit den Wetten am Automaten in vier Fenstern noch zwei
+    # mehr; hängt sie, soll sie den Pull Request nicht eine Stunde lang festhalten
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
 
@@ -350,7 +353,8 @@ jobs:
   welt:
     name: Welt-Probe
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # zwei Rundfahrten gleichzeitig (dieser Stand und main), je nach Rechner 12 bis 36 Minuten (22./23.12.2026)
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v6
 

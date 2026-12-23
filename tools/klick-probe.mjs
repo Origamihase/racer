@@ -763,13 +763,13 @@ async function zustaende() {
     sp.episode(true);
     // Ohne Stimme endet der Satz nach der Wanduhr (Speech.arm). Die acht Bilder der vier Tasten brauchten auf
     // langsamer Software-Grafik länger als die 83 s der 20 Wiederholungen. Der Prüfsatz soll den ganzen Job
-    // überdauern (ci.yml, Klick-Probe: 15 Minuten). Seine wirkliche Dauer prüft die Probe gleich mit.
-    const dauer = sp.say('Willkommen bei BrunnenTV! Heute am schönsten Brunnen der Stadt. '.repeat(240), 'adam', { episode: true });
+    // überdauern (ci.yml, Klick-Probe: 30 Minuten). Seine wirkliche Dauer prüft die Probe gleich mit.
+    const dauer = sp.say('Willkommen bei BrunnenTV! Heute am schönsten Brunnen der Stadt. '.repeat(480), 'adam', { episode: true });
     window.__kpSatz = sp.current ?? sp.queue.find((q) => q.opts.episode);
     sp.say('Neues Ziel: Hanau. Dreihundert Kilometer.', 'board', { priority: true, stale: Infinity, onDrop: () => window.__kpWeg.push('Navi') });
     return dauer;
   });
-  befund(sprechdauer > 15 * 60, `R35-D1: Der Prüfsatz kann während der Klick-Probe enden (${sprechdauer} s)`);
+  befund(sprechdauer > 30 * 60, `R35-D1: Der Prüfsatz kann während der Klick-Probe enden (${sprechdauer} s)`);
   for (const t of ['KeyC', 'KeyC', 'KeyM', 'KeyM']) {
     await taste(t);
     befund(await page.evaluate(() => !!window.__kpSatz && __MA.game.speech.current === window.__kpSatz), `R35-D1: Nach ${t} läuft nicht mehr derselbe Satz`);
