@@ -749,15 +749,6 @@ export const WEICH = {
   // Bausteins, bleibt); über eine Bandbreite (Höhe 0 … 1) läuft es als (1 − smoothstep)² aus
   fuss: 0.24,
 };
-// Lack (parkende Autos): im matten Material des Stadtbaukastens glatt statt verputzt. Statt des Korns der Oberflächen
-// spiegelt er oben den Himmel, an den Seiten die Häuser gegenüber (haus: so hell wie dieser Teil des Himmels) und unten die
-// Straße (boden), je flacher der Blick, desto mehr (steil bis flach), und die Sonne steht als weicher Glanz darauf (sonne,
-// hart: Exponent). Kein Bild der Umgebung, keine Textur: Die Farbe des Himmels ist die des Dunstes am Horizont, also stimmt
-// sie auch am Abend, bei Nacht und im Regen. Das Spiegelbild trägt die Farbe des Lacks mit (nur ganz flach gesehen nicht)
-// und ist im Schatten dunkler: Ein gelbes Auto bleibt auch im Schatten gelb.
-export const LACK_GLANZ = { steil: 0.03, flach: 0.36, sonne: 0.1, hart: 110, haus: 0.4, boden: 0.25 };
-/** Kennzeichen für formWert statt einer Weichheit: Diese Fläche ist lackiert. */
-export const LACK = -1;
 /**
  * Kennzeichen für formWert: ein Mensch oder ein Tier. Weich wie jede organische Form, aber ohne das Korn der Oberflächen:
  * Es haftet am Ort und liefe über die Kleidung, wenn jemand geht, und auf Grün wird es zu Laub (ein grüner Pullover sah
@@ -795,10 +786,10 @@ export const STEINE = {
 const ANGESTRAHLT = 200;
 /**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
- * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK oder FIGUR; strahler: nachts angestrahlt.
+ * (true: 1, organische Form; false: hart), in Hundertsteln, oder FIGUR; strahler: nachts angestrahlt.
  */
 export function formWert(h, grad, strahler = false) {
-  const n = grad === LACK ? -1 : grad === FIGUR ? 101 : Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
+  const n = grad === FIGUR ? 101 : Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
   return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * (strahler ? n + ANGESTRAHLT : n);
 }
 const tausender = (v) => Math.floor((v + 500) / 1000);
@@ -849,9 +840,9 @@ varying vec4 vCw;
 `;
 const W_BEGIN = '#include <begin_vertex>';
 const KORN = 0.215; // Körnung der Struktur auf Laub, Stein und Putz: vCwOrt ist der Ort im Modell (m) mal diese Zahl
-// vCw.x: Weichheit 0 … 1, −1 für Lack; vCw.y: Höhe über dem Fuß (Bandbreiten); vCw.z: wie senkrecht die Fläche steht
-// (1 Wand … 0 Boden); vCw.w: Ort quer über Dach oder Backsteinwand (m); cwWeich: dieselbe Weichheit für die
-// Schattenabfrage im Vertex-Shader (world/sky.js)
+// vCw.x: Weichheit 0 … 1; vCw.y: Höhe über dem Fuß (Bandbreiten); vCw.z: wie senkrecht die Fläche steht (1 Wand …
+// 0 Boden); vCw.w: Ort quer über Dach oder Backsteinwand (m); cwWeich: dieselbe Weichheit für die Schattenabfrage im
+// Vertex-Shader (world/sky.js)
 // (ab 1000: dieselbe Höhe einer Fläche, die nachts angestrahlt wird, formWert)
 const WEICH_BEGIN = `
 float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
@@ -860,13 +851,13 @@ if ( cwN > ${(ANGESTRAHLT - 50).toFixed(1)} ) {
   cwN -= ${ANGESTRAHLT.toFixed(1)};
   cwHoch += 1000.0;
 }
-cwWeich = max( cwN, 0.0 ) * 0.01;
+cwWeich = cwN * 0.01;
 #ifdef CW_SUN
   // Ort der Struktur im Modellraum, vor Biegung und Wind: Das Muster haftet am Baum. Menschen und Tiere (FIGUR) haben
   // keinen, damit auch keine Richtung (cwS = 0) und keine Struktur.
   vCwOrt = cwN > 100.0 ? vec3( 0.0 ) : position * ${KORN.toFixed(3)};
 #endif
-vCw = vec4( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );
+vCw = vec4( cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );
 // Dach und Backstein: der Ort quer über die Fläche in Metern. Aus der Normalen der Ecke ist er genau; aus Ableitungen
 // zitterte er mitten im Ort um Meter, denn dort liegen die Häuser einige hundert Meter vom Ursprung.
 if ( cwN == ${(DACH * 100).toFixed(1)} || cwN == ${(BACKSTEIN * 100).toFixed(1)} )
@@ -961,10 +952,6 @@ void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometry
 		}
 	} else {
 		irradiance = saturate( cwD ) * directLight.color;
-		if ( vCw.x < 0.0 ) {
-			float cwG = saturate( dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) ) );
-			reflectedLight.directDiffuse += ( ${LACK_GLANZ.sonne.toFixed(3)} * pow( cwG, ${LACK_GLANZ.hart.toFixed(1)} ) * saturate( 4.0 * cwD ) ) * directLight.color;
-		}
 	}
 	reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
 }
@@ -1002,7 +989,7 @@ const WEICH_FUSS = /* glsl */ `
     cwWas = cwNadel ? vec4( 0.0, 0.0, 0.0, 1.0 ) : vec4( 0.0, 0.0, 1.0, 0.0 );
   }
   float maserung = cwS > 0.0 ? dot( texture2D( uCloudTex, cwU ) * cwA.x + texture2D( uCloudTex, cwV ) * cwA.y + texture2D( uCloudTex, cwW ) * cwA.z, cwWas ) / cwS - 0.5 : 0.0;
-  diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * ( blatt > 0.0 ? blatt * vec3( 1.45, 1.3, 0.95 ) : vec3( cwRinde ? 1.1 : 0.28 ) );
+  diffuseColor.rgb *= 1.0 + maserung * ( blatt > 0.0 ? blatt * vec3( 1.45, 1.3, 0.95 ) : vec3( cwRinde ? 1.1 : 0.28 ) );
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
   // (die Ableitungen stehen vor dem if: In einem Zweig je Bildpunkt gelten sie nicht)
   vec2 cwPlatz = vec2( vCw.w, vCwOrt.y * ${f3(1 / KORN)} / sqrt( max( vCw.z * ( 2.0 - vCw.z ), 1e-4 ) ) );
@@ -1019,21 +1006,6 @@ if ( cwFuss < 1.0 ) {
 }
 `;
 const W_ENDE = '#include <opaque_fragment>';
-const LACK_HIMMEL = /* glsl */ `
-#ifdef USE_FOG
-if ( vCw.x < 0.0 ) {
-	vec3 cwBlick = normalize( vViewPosition );
-	float cwF = 1.0 - saturate( dot( normal, cwBlick ) );
-	float cwAuf = inverseTransformDirection( reflect( - cwBlick, normal ), viewMatrix ).y;
-	vec3 cwHimmel = fogColor * mix( vec3( mix( ${LACK_GLANZ.boden.toFixed(2)}, ${LACK_GLANZ.haus.toFixed(2)}, smoothstep( -0.12, 0.12, cwAuf ) ) ), mix( vec3( 1.0 ), vec3( 0.62, 0.8, 1.0 ), saturate( cwAuf ) ), smoothstep( 0.15, 0.6, cwAuf ) );
-	vec3 cwTon = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 0.02 ) );
-	float cwHell = dot( outgoingLight, vec3( 1.0 ) ) / max( dot( diffuseColor.rgb, vec3( 1.0 ) ), 0.02 );
-	cwF *= cwF * cwF;
-	cwHimmel *= mix( cwTon, vec3( 1.0 ), cwF ) * min( 0.25 + cwHell, 1.0 );
-	outgoingLight = mix( outgoingLight, cwHimmel, ${LACK_GLANZ.steil.toFixed(2)} + ${LACK_GLANZ.flach.toFixed(2)} * cwF );
-}
-#endif
-`;
 // Strahler (STRAHLER): nachts, nur auf Flächen mit dem Kennzeichen (vCw.y ab 500, siehe WEICH_BEGIN)
 const STRAHLER_LICHT = /* glsl */ `
 #ifdef CW_SUN
@@ -1071,7 +1043,7 @@ if ( uLampe > 0.0 ) {
 }
 #endif
 `;
-if (!THREE.ShaderLib.lambert.fragmentShader.includes(W_ENDE)) throw new Error('curve.js: three.js hat den Lambert-Shader geändert (Lack)');
+if (!THREE.ShaderLib.lambert.fragmentShader.includes(W_ENDE)) throw new Error('curve.js: three.js hat den Lambert-Shader geändert (Strahler)');
 if (!THREE.ShaderLib.lambert.vertexShader.includes(W_BEGIN) || !THREE.ShaderLib.lambert.fragmentShader.includes(W_PARS)
   || !THREE.ShaderLib.lambert.fragmentShader.includes(W_COLOR) || !THREE.ShaderLib.lambert.vertexShader.includes('#include <beginnormal_vertex>')) {
   throw new Error('curve.js: three.js hat den Lambert-Shader geändert (weich)');
@@ -1091,7 +1063,7 @@ export function weich(material, { aussen = false } = {}) {
     Object.assign(shader.uniforms, weichUniforms);
     shader.vertexShader = WEICH_VERT + (aussen ? '#define CW_WEICH_AUSSEN\n' : '') + shader.vertexShader.replace(W_BEGIN, W_BEGIN + WEICH_BEGIN);
     shader.fragmentShader = WEICH_FRAG + shader.fragmentShader.replace(W_PARS, W_PARS + WEICH_DIRECT).replace(W_COLOR, W_COLOR + WEICH_FUSS)
-      .replace(W_ENDE, STRAHLER_LICHT + LACK_HIMMEL + W_ENDE);
+      .replace(W_ENDE, STRAHLER_LICHT + W_ENDE);
   };
   // aussen im Schlüssel: zwei weiche Materialien gleicher Herkunft, eins davon aussen, teilen sonst ein Programm
   material.customProgramCacheKey = () => key.call(material) + (aussen ? '|weich-aussen' : '|weich');

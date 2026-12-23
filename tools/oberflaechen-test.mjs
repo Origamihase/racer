@@ -10,7 +10,6 @@
 //      die Karosserie nickt, wankt und sich hebt; was seinen Schlagschatten schließt, steckt unsichtbar in ihm. Wo die
 //      Sonne keinen Schatten wirft (Wolken, Nacht, niedrige Grafikstufe), ist er bei allen kräftiger.
 //   5. Kurven sind rund: Zwischen zwei Stützstellen weicht der Rand der Fahrbahn höchstens 5 cm vom Bogen ab.
-//   6. Lack: Jedes parkende Auto ist nah und fern überall dort lackiert, wo es seine Farbe trägt, sonst nichts in den Orten.
 import { readFileSync } from 'node:fs';
 import { THREE, makeWorld } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten)
 import { rechner } from './lib/glsl.mjs';
@@ -26,7 +25,7 @@ const ok = (cond, msg) => {
 };
 const pct = (x) => `${(x * 100).toFixed(1)} %`;
 
-const { sunUniforms, W, weich, weichheit } = await import('../src/curve.js');
+const { sunUniforms, W, weich } = await import('../src/curve.js');
 const { asphaltBase, ROAD } = await import('../src/textures.js');
 
 /** Der fertige Fragment-Shader eines Materials, so wie der Renderer ihn bekäme. */
@@ -273,36 +272,6 @@ welt.scene.traverse((o) => [o.material].flat().forEach((m) => m && materialien.a
   for (const [kind, L] of grob) ok(bogen(L, kind) <= 0.05, `Straße „${kind}“: alle ${L.toFixed(1)} m eine Stützstelle, in ihrer engsten Kurve (${(1 / KINDS[kind].kmax).toFixed(0)} m) liegt der Rand ${(bogen(L, kind) * 100).toFixed(0)} cm neben dem Bogen – man sieht Ecken`);
   ok(['land', 'zub'].every((k) => grob.has(k)), `Straßen: nur ${[...grob.keys()].join(', ')} gesehen, Landstraße und Zubringer fehlen`);
   console.log(`5. Kurven: ${[...grob].map(([k, L]) => `${k} ${(bogen(L, k) * 100).toFixed(1)} cm (alle ${L.toFixed(1)} m)`).join(', ')}`);
-}
-
-// --- 6. Lack -----------------------------------------------------------------------------------------------------------
-{
-  const kits = Object.values(welt.xxl.towns.kit).filter((k) => k && typeof k.list === 'function');
-  const lackiert = (part) => {
-    const f = part?.attributes.cwForm;
-    let n = 0;
-    for (let i = 0; f && i < f.count; i++) if (weichheit(f.getX(i)) < 0) n++;
-    return [n, f?.count ?? 0];
-  };
-  const arten = new Map(); // je Art ein Baustein, von den Autos alle
-  let autos = 0;
-  for (const kit of kits) for (const name of kit.list()) {
-    const { kind } = kit.info(name);
-    if (kind !== 'car' && arten.has(kind)) continue;
-    arten.set(kind, name);
-    if (kind === 'car') autos++;
-    for (const fern of kind === 'car' ? [false, true] : [false]) {
-      const g = kit.geo(name, fern);
-      if (!g) continue;
-      for (const teil of ['tint', 'fixed', 'roof']) {
-        const [n, alle] = lackiert(g[teil]);
-        const soll = kind === 'car' && teil === 'tint' ? alle : 0;
-        ok(n === soll && (soll || kind !== 'car' || teil !== 'tint'), `${name}${fern ? ' fern' : ''} (${kind}), ${teil}: ${n} von ${alle} Ecken lackiert statt ${soll}`);
-      }
-    }
-  }
-  ok(autos >= 4 && arten.size > 20, `nur ${autos} Autos und ${arten.size} Arten von Bausteinen gesehen`);
-  console.log(`6. Lack: ${autos} parkende Autos nah und fern, ${arten.size - 1} andere Arten von Bausteinen ohne`);
 }
 
 console.log(fails ? `\noberflaechen-test: ${fails} Fehler (${checks} Prüfungen)` : `\noberflaechen-test: alles in Ordnung (${checks} Prüfungen)`);
