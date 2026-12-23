@@ -21,7 +21,7 @@ const WARM = 0xd9a05e; // Holz in der Hütte, im Schein der Lampe
 const LEBKUCHEN = 0xa8622f;
 const ROST = 0x8f3b22; // Kupferkessel
 const GLUEHWEIN = 0x7d2230;
-/** So viele Ecken hat etwas Rundes auf dem Tresen: von Weitem fern, sonst nah (dort steht die Kamera beim Einkauf). */
+/** So viele Ecken hat etwas Rundes in der Hütte: von Weitem fern, sonst nah (dort steht die Kamera beim Einkauf). */
 const rund = (b, fern, nah) => (b.lod ? fern : nah);
 const KUGELN = [PAL.red, CITY.gold, 0x3f8fd0, PAL.red, 0xf4a6c0, CITY.gold];
 
@@ -208,7 +208,7 @@ const gluehwein = (b) => {
   F.disc(-0.95, TRESEN + 0.3, 0.06, 0.28, GLUEHWEIN, { up: true, seg });
   F.rod([-0.8, TRESEN + 0.28, 0.1], [-0.58, TRESEN + 0.62, 0.16], 0.018, PAL.darkMetal, { seg: 4 });
   reihe(5, 1.8, (x, i) => becher(b, x + 0.5, TRESEN, 0.14 + (i % 2) * 0.16, [PAL.red, 0x3f7d55, 0x3f6fa8][i % 3]));
-  for (const y of REGAL) reihe(7, 2.5, (x, i) => F.lathe(x, y, REGAL_Z, [[0.06, 0], [0.06, 0.17], [0.022, 0.24], [0.022, 0.3]], [GLUEHWEIN, 0x3f7d55][(i + (y > 1.5 ? 1 : 0)) % 2], { seg: 4, crease: -1 }));
+  for (const y of REGAL) reihe(7, 2.5, (x, i) => F.lathe(x, y, REGAL_Z, [[0.06, 0], [0.06, 0.17], [0.022, 0.24], [0.022, 0.3]], [GLUEHWEIN, 0x3f7d55][(i + (y > 1.5 ? 1 : 0)) % 2], { seg: rund(b, 4, 9), crease: -1 }));
 };
 function riesenbecher(b, y) {
   const { F } = b;
@@ -277,11 +277,14 @@ const sterne = (b) => {
     F.box(x, TRESEN, 0.14, 0.52, 0.06, 0.36, CITY.woodDark, { skip: 'b' });
     for (let k = 0; k < 3; k++) {
       const z = 0.08 + (k % 2) * 0.14;
-      F.ball(x - 0.15 + k * 0.15, TRESEN + 0.12, z, 0.09, KUGELN[(i + k) % 6], { ws: rund(b, 6, 10), hs: rund(b, 3, 5) });
+      F.ball(x - 0.15 + k * 0.15, TRESEN + 0.12, z, 0.09, KUGELN[(i + k) % 6], { ws: rund(b, 6, 14), hs: rund(b, 3, 7) });
       if (!b.lod) F.cyl(x - 0.15 + k * 0.15, TRESEN + 0.2, z, 0.022, 0.02, 0.03, CITY.gold, { seg: 5 });
     }
   });
-  for (const y of REGAL) reihe(7, 2.5, (x, i) => F.ball(x, y + 0.1, REGAL_Z, 0.1, KUGELN[(i * 2 + (y > 1.5 ? 1 : 0)) % 6], { ws: 5, hs: 3 }));
+  for (const y of REGAL) reihe(7, 2.5, (x, i) => {
+    F.ball(x, y + 0.1, REGAL_Z, 0.1, KUGELN[(i * 2 + (y > 1.5 ? 1 : 0)) % 6], { ws: rund(b, 5, 8), hs: rund(b, 3, 4) });
+    if (!b.lod) F.cyl(x, y + 0.19, REGAL_Z, 0.024, 0.022, 0.032, CITY.gold, { seg: 4 });
+  });
 };
 function riesenstern(b, y) {
   const { F, L } = b;
@@ -306,7 +309,7 @@ const mandeln = (b) => {
     tuete(b, x - 0.4, TRESEN + 0.08, 0.14 + (i % 2 ? 0.07 : -0.05), 0.1, 0.34, rund(b, 6, 11));
     F.ball(x - 0.4, TRESEN + 0.42, 0.14 + (i % 2 ? 0.07 : -0.05), 0.085, LEBKUCHEN, { ws: rund(b, 5, 11), hs: rund(b, 2, 3), sy: 0.7, lat: [0, Math.PI / 2] });
   });
-  for (const y of REGAL) reihe(6, 2.5, (x, i) => F.lathe(x, y, REGAL_Z, [[0.1, 0], [0.1, 0.17], [0.07, 0.2]], [0xf6e3b8, PAL.red, 0xf2c98a][(i + (y > 1.5 ? 1 : 0)) % 3], { seg: 5 }));
+  for (const y of REGAL) reihe(6, 2.5, (x, i) => F.lathe(x, y, REGAL_Z, [[0.1, 0], [0.1, 0.17], [0.07, 0.2]], [0xf6e3b8, PAL.red, 0xf2c98a][(i + (y > 1.5 ? 1 : 0)) % 3], { seg: rund(b, 5, 11) }));
 };
 function riesentuete(b, y) {
   const near = b.lod === 0;

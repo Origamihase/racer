@@ -243,7 +243,7 @@ export class Player {
    * km/h, wie es das Schild zeigt (0 = keins; Anzeige und Stream-Kasse).
    * slack: Querbewegung nach außen in m/s, bis zu der eine Grenze den Wagen nur mitschiebt (siehe rails; 0 = feste
    * Leitplanke, die XXL-Welt gibt ihren wandernden Grenzen dieses Spiel), slackR: rechts wenigstens so viel (dort öffnet
-   * sich gleich eine Parkbucht: Wer früh einlenkt, gleitet am Bordstein entlang hinein). back: bis hierher (Meter der
+   * sich gleich eine Parklücke: Wer früh einlenkt, gleitet am Bordstein entlang hinein). back: bis hierher (Meter der
    * Straße) darf der Rückwärtsgang zurück (die XXL-Welt setzt den Anfang ihres Abschnitts). laneDrift: so viele Meter
    * wandern die Spuren je Meter Fahrt quer (Verschwenkung der Baustelle; 0 = sie liegen fest): Spurhalteassistent und
    * Spurwechsel per Tipp fahren mit ihnen mit.

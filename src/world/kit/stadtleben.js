@@ -12,6 +12,7 @@
 // Alles hängt nur am Ort: derselbe Plan, dieselben Leute (tools/stadtleben-test.mjs).
 import { rng } from './citycore.js';
 import { STREET, aabb, hashKey, sightBlockers, vorTiefe } from './layout.js';
+import { shuffle } from '../../util.js';
 
 const TAU = Math.PI * 2;
 
@@ -422,7 +423,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       const [vx, vu] = vorm(it, (r() - 0.5) * 0.8, -0.72);
       dazu('markt', vx, vu, it.ry, r() < 0.4 ? 'winkt' : 'steht');
       const n = 1 + Math.floor(r() * 2.4);
-      for (const q of [-0.95, 0.05, 0.95].sort(() => r() - 0.5).slice(0, n)) {
+      for (const q of shuffle([-0.95, 0.05, 0.95], r).slice(0, n)) {
         const [x, u] = vorm(it, q + (r() - 0.5) * 0.2, 1.62 + r() * 0.3);
         if (luft(x, u) > 0.3) steh(nimm(r, ['frau', 'oma', 'opa', 'mann', 'frau2']), x, u, it.ry + Math.PI + (r() - 0.5) * 0.5);
       }

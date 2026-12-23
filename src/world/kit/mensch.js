@@ -1,12 +1,7 @@
-// Stadt-Baukasten, Teil Menschen: der Grundkörper der Figuren (Ausbaustufe „Stylized 3D“, Prototyp Paket B10,
-// ausgerollt in B11). Ein modularer Körper statt Röhre und Stäben: Rumpf mit ovalem Querschnitt und echter
-// Schulterbreite, Becken, getrennte Beine mit Knie, Ober- und Unterarm mit Ellbogen, Fäustlinge, Keilschuhe, Hals.
-// Alles aus durchgehenden Röhren (tube): benachbarte Ringe teilen ihre Ecken, so bleiben die Figuren nach dem
-// Verschmelzen (citycore.js teilung) mit wenigen Ecken (Michaels Regel vom 12.12.: der Adreno rechnet jede Ecke).
-// Proportion Kopf zu Körpergröße 1 : 4,5 (Gate 4, E7: natürlicher als die Plüschfigur mit 1 : 3,2); zwei Staturen
-// (schmal, kräftig), Kinder skaliert und mit verhältnismäßig größerem Kopf. Die Haltungen (people.js NEU_POSES,
-// walkPose) geben nur Richtungen und Fußpunkte vor; Knie und Ellbogen setzt eine Zwei-Gelenk-Lösung (ik). Gesicht,
-// Frisuren, Hüte und Zubehör bleiben die der Plüschfiguren.
+// Stadt-Baukasten, Teil Menschen: die Maße eines Körpers (masse) und die Röhre (tube) mit geteilten Ecken und ovalem
+// Querschnitt. Proportion Kopf zu Körpergröße 1 : 4,5 (Michael, Gate 4: natürlicher als die Plüschfigur mit 1 : 3,2);
+// die Statur macht schmal oder kräftig, Kinder sind kleiner und haben einen verhältnismäßig größeren Kopf. Den Körper
+// dazu baut figur.js, seine Haltungen stehen in haltung.js.
 const TAU = Math.PI * 2;
 
 /** Kopf zu Körpergröße und Größe eines Erwachsenen (m). */
@@ -21,11 +16,6 @@ const len = (a) => Math.hypot(a[0], a[1], a[2]);
 const norm = (a) => {
   const l = len(a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
-};
-const rotY = (p, a) => {
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
 };
 
 /**
@@ -131,28 +121,6 @@ export function tube(part, pts, rad, col, o = {}) {
 }
 
 /**
- * Zwei Gelenke (Hüfte–Knie–Knöchel, Schulter–Ellbogen–Hand): Mittelgelenk zwischen a und Ziel t bei Längen l1, l2,
- * zur Seite pref hin gebeugt. Ist das Ziel zu weit weg, wird es auf die gestreckte Länge herangeholt.
- */
-export function ik(a, t, l1, l2, pref) {
-  let d = sub(t, a);
-  let dist = len(d);
-  const max = (l1 + l2) * 0.999;
-  if (dist > max) {
-    d = d.map((v) => (v / dist) * max);
-    dist = max;
-  }
-  dist = Math.max(dist, Math.abs(l1 - l2) + 1e-3);
-  const u = norm(d);
-  const x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist);
-  const h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
-  let p = sub(pref, u.map((v) => v * dot(pref, u)));
-  if (len(p) < 1e-4) p = Math.abs(u[1]) < 0.9 ? [0, 1, 0] : [0, 0, 1];
-  p = norm(p);
-  return { mid: add(add(a, u, x), p, h), end: add(a, u, dist) };
-}
-
-/**
  * Maße eines Körpers: Größe s (1 = Erwachsener), Statur st (1 schmal … 1,12 kräftig), Kind (etwas größerer Kopf).
  * Alle Höhen ab Sohle, Breiten von der Mitte. Die Zahlenpaare (a, b) gelten für Kopf 1 : 3,2 und 1 : 4,5; ein Kind
  * (Kopf 1 : 3,9) liegt dazwischen.
@@ -181,17 +149,6 @@ export function masse(s = 1, st = 1) {
     schulter: ws(0.19, 0.172), // halbe Schulterbreite (Gelenk)
     arm: (yS - hipY) * lerp(0.95, 1.22), // Schulter bis Mitte der Hand
     bein, // Hüfte bis Knöchel, gestreckt
-    // Rumpf je Höhe [quer, tief]: Becken unten, Hüfte, Taille, Brust, Schulter, Kragen
-    rumpf: {
-      becken: [ws(0.17, 0.158), ws(0.13, 0.108)],
-      // Hüfte so breit wie Hüftgelenk und Oberschenkel zusammen (B11: keine Stufe außen zwischen Becken und Bein)
-      huefte: [ws(0.198, 0.18), ws(0.155, 0.124)],
-      taille: [ws(0.196, 0.158), ws(0.152, 0.11)],
-      brust: [ws(0.2, 0.178), ws(0.15, 0.12)],
-      // Schulterring breiter als das Gelenk und runder: er reicht über den Armansatz (B11: keine Ecke an der Schulter)
-      schulter: [ws(0.21, 0.196), ws(0.13, 0.118)],
-      kragen: [ws(0.11, 0.1), ws(0.09, 0.082)],
-    },
     oberschenkel: ws(0.085, 0.092),
     knie: ws(0.08, 0.068),
     knoechel: ws(0.072, 0.052),
@@ -203,7 +160,3 @@ export function masse(s = 1, st = 1) {
     schritt: bein / 0.496, // Schrittlänge im Verhältnis zur heutigen Figur (Bein 0,496 m)
   };
 }
-
-/** Drehung um die Senkrechte (Gegendrehung des Oberkörpers beim Gehen). */
-export const dreh = rotY;
-export { sub, add, norm, dot, len };

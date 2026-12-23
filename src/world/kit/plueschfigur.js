@@ -13,7 +13,6 @@ const CHEEK = 0xf29a9a;
 const SHOE = [0x5a4a42, 0x3a3f47, 0xf2f0ea, 0x8a5a3c];
 const PANTS = [0x4f6f9a, 0x5a5f69, 0x7a6a5a, 0x3f5f8a, 0x8a7f6f];
 const SKIN = CITY.skin;
-const HAIR = CITY.hair;
 
 const _m = new THREE.Matrix4();
 const _x = new THREE.Vector3();

@@ -359,10 +359,10 @@ function rundung(t) {
       i.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
     }
   }
-  const mehr = (alt, wie) => {
-    const q = new alt.constructor(n + reihe.length);
-    q.set(alt);
-    reihe.forEach(({ u, v }, j) => (q[n + j] = wie(alt[u], alt[v])));
+  const mehr = (feld, wie) => {
+    const q = new feld.constructor(n + reihe.length);
+    q.set(feld);
+    reihe.forEach(({ u, v }, j) => (q[n + j] = wie(feld[u], feld[v])));
     return q;
   };
   const mittel = (a, b) => (a + b) / 2;
@@ -621,7 +621,7 @@ function saumZu(N, K, wi, f, nah) {
 const ueberRock = (look) => look.unten === 'rock' && /^(pulli|hoodie|jacke|weste)$/.test(look.oben);
 
 function schuh(N, K, b, sx, nah) {
-  const { s, look } = K;
+  const { look } = K;
   const q = K.schuh / 0.079; // Maßstab: Schuh eines Erwachsenen
   const y0 = -K.ANK;
   if (!nah) {
@@ -653,7 +653,7 @@ function schuh(N, K, b, sx, nah) {
 }
 
 function rumpf(N, K, nah) {
-  const { look, s, R, span } = K;
+  const { look, s, R } = K;
   const wi = nah ? RUMPF : RUMPF_FERN;
   const b = J.brust;
   const y = (v) => v - K.yTaille; // Höhe über dem Boden → Koordinate am Gelenk 'brust'
@@ -1498,12 +1498,12 @@ function koerperWeit(N, K) {
     ];
     for (const innen of [false, true]) N.rohr(latz, grad(-48, 0, 48), F.schuerze, { offen: true, innen });
   }
-  const arm = look.aermel === 'kurz' ? F.haut : o === 'weste' || o === 'latz' ? F.zweit : F.oben;
+  const aermel = look.aermel === 'kurz' ? F.haut : o === 'weste' || o === 'latz' ? F.zweit : F.oben;
   for (const [sx, oa, ua] of [[1, J.oaL, J.uaL], [-1, J.oaR, J.uaR]]) {
     N.rohr([
       { b: ua, y: -A1 + K.hand * 0.7, rx: K.handgelenk * 1.1, rz: K.handgelenk * 1.2 },
       { b: oa, y: 0.01 * s, rx: K.oberarm * 1.02, rz: K.oberarm * 1.12, x: -sx * 0.012 * s },
-    ], drei, arm, { unten: K.hand * 1.7, fUnten: look.handschuh ? F.schal : F.haut, oben: 0.03 * s });
+    ], drei, aermel, { unten: K.hand * 1.7, fUnten: look.handschuh ? F.schal : F.haut, oben: 0.03 * s });
   }
 }
 
@@ -1549,9 +1549,10 @@ function dabeiWeit(N, K) {
 
 /**
  * Setzt die Ecken eines Teils mit den Gelenken B (je Gelenk 12 Zahlen: Zeilen der Drehung, dann der Ort) nach P (Orte) ab
- * Platz o (Ecke). Q: Normalen, je Ecke breit Zahlen (Bytes mal 127 oder Kommazahlen mal 1: mal).
+ * Platz o (Ecke). Q: Normalen, je Ecke breit Zahlen der Länge lang
+ * (127 für Bytes, 1 für Kommazahlen).
  */
-export function gelenkig(teil, B, P, Q, o = 0, breit = 3, mal = 1) {
+export function gelenkig(teil, B, P, Q, o = 0, breit = 3, lang = 1) {
   const { p, nn, zuege } = teil;
   let e = 0;
   let a = o * 3;
@@ -1572,9 +1573,9 @@ export function gelenkig(teil, B, P, Q, o = 0, breit = 3, mal = 1) {
     const Y = B[m + 10];
     const Z = B[m + 11];
     // (gestreckte Achsen: am Knie, am Saum; die Normale wird dort entsprechend kürzer, länger als 1 darf sie nie sein)
-    const g0 = mal / Math.max(1, B0 * B0 + B3 * B3 + B6 * B6);
-    const g1 = mal / Math.max(1, B1 * B1 + B4 * B4 + B7 * B7);
-    const g2 = mal / Math.max(1, B2 * B2 + B5 * B5 + B8 * B8);
+    const g0 = lang / Math.max(1, B0 * B0 + B3 * B3 + B6 * B6);
+    const g1 = lang / Math.max(1, B1 * B1 + B4 * B4 + B7 * B7);
+    const g2 = lang / Math.max(1, B2 * B2 + B5 * B5 + B8 * B8);
     for (; e < bis; e += 3) {
       const x = p[e];
       const y = p[e + 1];
@@ -1592,11 +1593,11 @@ export function gelenkig(teil, B, P, Q, o = 0, breit = 3, mal = 1) {
       q += breit;
     }
   }
-  if (teil.kanten) runden(teil, P, Q, o, a, q, breit, mal);
+  if (teil.kanten) runden(teil, P, Q, o, a, q, breit, lang);
 }
 /** Die neuen Ecken der runden Form (rundung): Mitte zweier Ecken, nach außen gewölbt, wie ihre Normalen es verlangen. */
-function runden({ kanten, eigen }, P, Q, o, a, q, breit, mal) {
-  const g = 1 / mal;
+function runden({ kanten, eigen }, P, Q, o, a, q, breit, lang) {
+  const g = 1 / lang;
   for (let k = 0, nr = eigen; k < kanten.length; k += 3, nr++) {
     const m = (o + kanten[k]) * breit;
     const n = (o + kanten[k + 1]) * breit;
@@ -1626,7 +1627,7 @@ function runden({ kanten, eigen }, P, Q, o, a, q, breit, mal) {
     const nx = Ax + Cx;
     const ny = Ay + Cy;
     const nz = Az + Cz;
-    const l = mal / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+    const l = lang / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
     Q[q] = nx * l;
     Q[q + 1] = ny * l;
     Q[q + 2] = nz * l;

@@ -25,7 +25,7 @@
 //    (world/xxl/lichtkarte.js). Unter den Laternen wird die Straße heller, nirgends dunkler, der Lack des Tesla spiegelt
 //    die Laternen, vor einem fremden Auto liegt weißes Licht auf der Straße, dahinter rotes. Mittags sind beide Bilder
 //    gleich, Punkt für Punkt. (Ob es an den richtigen Stellen liegt, rechnet tools/lichtkarte-test.mjs für alle nach.)
-// 7. Weihnachtsmarkt (20. Dezember, Frankfurt am Main): Der Wagen steht in der Parkbucht, und der Mitleidskauf läuft vom
+// 7. Weihnachtsmarkt (20. Dezember, Frankfurt am Main): Der Wagen steht in der Parklücke, und der Mitleidskauf läuft vom
 //    Aussteigen bis zum Einsteigen. Seine Bilder zeigen etwas, und Mini Adam mit seinen Kisten ist in jeder Einstellung zu
 //    sehen, beim Bezahlen und beim Zeigen groß. Gegenprobe im Lauf: dasselbe Bild ohne ihn. Danach darf der Wagen weiter.
 // Und überall: Die Seite wirft keinen Fehler.
@@ -651,7 +651,7 @@ async function markt() {
       __MA.xxl.standAt((b.s0 + b.s1) / 2);
       return b;
     });
-    if (!ok(bucht, 'Weihnachtsmarkt: In Frankfurt fehlt die Parkbucht')) return;
+    if (!ok(bucht, 'Weihnachtsmarkt: In Frankfurt fehlt die Parklücke')) return;
     for (let i = 0; i < 20 && !(await s.ev(() => __MA.markt.on)); i++) {
       await s.ev(() => {
         __MA.game.player.speed = 0;
@@ -659,7 +659,7 @@ async function markt() {
       });
       await s.schritt(0.1);
     }
-    if (!ok(await s.ev(() => __MA.markt.on), 'Weihnachtsmarkt: In der Parkbucht beginnt keine Szene (2 s)')) return;
+    if (!ok(await s.ev(() => __MA.markt.on), 'Weihnachtsmarkt: In der Parklücke beginnt keine Szene (2 s)')) return;
     const bilder = [];
     const gross = {};
     let was = '';

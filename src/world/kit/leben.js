@@ -397,10 +397,9 @@ export function stellung(w, t, carU, regen, h, out) {
   if (look.stock) HA.hand(h, 1, 0.12, -0.72, 0.26 + (out.geht > 0 ? 0.1 * out.geht * Math.cos(Math.PI * 2 * out.p) : 0), 0.5, -0.2, -1);
   if (look.hund) HA.hand(h, 1, 0.12, -0.8, 0.2, 0.4, -0.2, -1);
   if (look.ballon) HA.hand(h, 1, 0.2, -0.34, 0.32, 0.6, -0.7, -0.3);
-  let telefon = 0;
   if (look.telefon && w.tut !== 'filmt') {
     // eine Weile aufs Telefon, dann wieder in die Welt
-    telefon = weich((wechsel(t, 11, 0.9, seed + 81) - 0.42) * 8) * (1 - 0.8 * wagen);
+    const telefon = weich((wechsel(t, 11, 0.9, seed + 81) - 0.42) * 8) * (1 - 0.8 * wagen);
     HA.telefon(h, t, telefon, seed);
   }
   if (look.schirm) {
@@ -731,8 +730,8 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
   const hauptbild = (kamera) => {
     if (kamera !== blick.kamera) return false;
     // (nach einem Schnitt sieht sie woanders hin als eben, da noch einmal beide)
-    const k = kamera.matrixWorld.elements;
-    return Math.abs(k[12] - blick.x) + Math.abs(k[14] - blick.z) < 3 && k[8] * blick.rx + k[10] * blick.rz > 0.8;
+    const e = kamera.matrixWorld.elements;
+    return Math.abs(e[12] - blick.x) + Math.abs(e[14] - blick.z) < 3 && e[8] * blick.rx + e[10] * blick.rz > 0.8;
   };
   for (const T of netze) {
     const alles = () => T.g.setDrawRange(0, T.ende * T.liste);
@@ -828,11 +827,11 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
     verteilen(wagen === null);
     blick.kamera = a.kamera;
     if (a.kamera) {
-      const k = a.kamera.matrixWorld.elements;
-      blick.x = k[12];
-      blick.z = k[14];
-      blick.rx = k[8];
-      blick.rz = k[10];
+      const e = a.kamera.matrixWorld.elements;
+      blick.x = e[12];
+      blick.z = e[14];
+      blick.rx = e[8];
+      blick.rz = e[10];
     }
     letzt.t = t;
     letzt.u = wagen;
