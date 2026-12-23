@@ -886,6 +886,40 @@ Gags rund um den Kameramann: Er läuft rückwärts („gehört zum guten Ton“)
 - 2025-06-07/08 · https://youtu.be/UTriIJ2nwDo?t=155 · „Ich stehe wie immer professionell außerhalb des Bildes.“
 - 2026-05-28 · https://youtu.be/ioMFRR0NN_8?t=1362 · „ich spreche mich hiermit für eine Lohnerhöhung aus“
 
+### „Das ist nur Satire“
+In einem kurzen Film macht sich Adam über die Mode lustig, jede Grenzüberschreitung hinterher zur Satire zu erklären. Danach benutzt er die Ausrede selbst: beim Schwarzfahren, ohne Drehgenehmigung, beim Plan mit dem alten Klinikum und wenn ihm etwas Unüberlegtes herausrutscht. Chat und Guides machen mit. Nach 2018 ist der Satz in den Videos kaum noch zu hören.
+- 2015-10-14 (Upload) · https://youtu.be/HobVom6wPzI?t=127 · der Film „Satire. Darf alles.“, Adam erklärt seine Methode: „mein YouTube-Kanal kommt ja völlig ohne Netzwerk aus und deswegen guckt das halt kein Schwein“ … „damit kann man einfach alles rechtfertigen“
+- 2015-10-14 (Upload) · https://youtu.be/HobVom6wPzI?t=143 · im selben Film: „Nein, ich wollte dich nicht beleidigen, das ist Satire.“ – „Ach ja, dann geil, mach weiter.“
+- 2017-01-05 (Upload) · https://youtu.be/PpqstKuvs2g?t=48 · der Trailer verspricht: „Trockenster Humor. Bissige Satire.“ … „Und 18% Fremdscham in jeder Sendung.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=4287 · Dortmund, ein Streich mit Pommes wird geplant: „Und dann sage ich noch, es ist Satire und dann lacht sie mit.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=13875 · Saarbrücken, Adam hat nur für Tom ein Ticket gekauft, der Chat weiß Rat: „Ihr fahrt gar nicht schwarz, das ist nur Satire.“ – „Können wir dem Kontrolleur dann sagen, der wird das mit Sicherheit glauben.“
+- 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=134 · der Satz landet im Trailer der Live-Tour, unter der Überschrift „Live Straftaten begehen“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=814 · Berlin, vor der Fahrt im Nachtzug: „Habe ich eine Drehgenehmigung? Nein.“ … „ist Satire, wenn wir erwischt werden“
+- 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=7025 · Darmstadt, nach dem Sprung in die Kartons: „ich hätte dem Typen auch sagen können, entweder ist ein Junggesellenabschied oder das ist Satire, geht beides“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=3736 · Augsburg, sein Instagram-Profil zeigt nur Essensbilder mit Sprüchen wie „meine heutigen zwölf Portionen auf dem goldenen Tisch, living a dream“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=3974 · Augsburg, die Auflösung dazu: „so kreativ ist natürlich die Idee nicht, einfach mal einen Satireaccount auf die gesamte Instagram-Bewegung zu machen“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=9435 · Buxtehude, ein Fernsehsatiriker hat über das Saarland gelästert, und Vivi kommt aus Saarbrücken: „Also da hört Satire auf.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=6933 · Hannover, Elten entschuldigt sich für seine Sprüche im Chat: „ich meine das immer mit Augenzwinkern, das ist alles Satire“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5648 · Lüneburg, nach der Farbschlacht im Hotelzimmer legt er sich zurecht, was er sagt, falls das Hotel zugeschaut hat: Dass die Farbe nicht mehr abgeht, sei nur ein Stilmittel der Satire gewesen
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7516 · Bamberg, zwei Wochen später der Nachbericht, fünfeinhalb Stunden Putzen inbegriffen: „deshalb werde ich zukünftig weitere Wohnobjekte mit Farbbeuteln beschmutzen“ … „alles nur Satire“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=7494 · Gifhorn, der Plan mit dem alten Klinikum: „Und alles, was ich euch jetzt erzähle von der Planung ist Satire. Das hätte ich nicht wirklich gemacht, okay?“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=7713 · Gifhorn: „Ich war heute auf dem Gelände, das ist nur Satire“ … „hätte ich betreten in meinen Träumen“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=3240 · Osthessen, ein Zuschauer bietet sich als Guide an, einen Lost Place kennt er auch: „Also wenn, dann ist es nur Satire, schreibt er.“
+- 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=14892 · über das Hotel, das „das nächste Lost Place wird“: „Danke für das Lunchpaket. Aber das hat satirische Gründe, dass ich das so sagen muss.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=13134 · Danzig, nach einer unüberlegten Bemerkung über eine Touristin: „Spaß, Satire, künstlerische Freiheit, was ist denn los?“
+- 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=8671 · Torfhaus, über eine unfreundliche Kellnerin: „Bestimmt ist das nur ein Spaß“ … „Das ist alles Satire.“
+- 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=850 · Elend, der Wunsch für die nächste Unterkunft: „dass wir da nicht so einen Vermieter im Nacken haben, die ganze Zeit zuguckt, ob man da Satire macht oder nicht“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=6611 · Elend, eine Frage an die Juristen im Chat: Darf man jemanden, „der nur andeutet, einen Böller anzuzünden“, aus dem Appartement werfen? „weil das ist doch alles nur Satire gewesen“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=7509 · Saarbrücken, noch einmal Instagram: „Eigentlich soll das nur eine Satire sein, aber ich glaub, das versteht keiner.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=7256 · Nürnberg, der Guide und IceDragon sind mit der Kamera weggelaufen: „Das war nur ein Prank.“ … „Das ist Satire. Alles Satire.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=7339 · Ingolstadt, Visitenkarten bekommt auch, wer sich ärgert: „und kann uns beleidigen, weil wir satirisch über Städte herziehen“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=4103 · Magdeburg, Rechtsberatung per Lautsprecher: „ich werde unter dem Deckmantel der Satire diese Dienstleistung erfüllen“ … „Rechtsanwaltskammer Frankfurt Main, ich habe das nur aus Satire gemacht.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=16486 · Magdeburg, am Tisch hat jemand zu viel verraten: „Das ist doch nur Satire.“ – „Natürlich ist das nur Satire.“ … „Wir sind von extra 3.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=839 · Koblenz, im Chat sitzen viele Ortskundige: „Am Ende kannst du das immer abstempeln als Satire oder so.“
+- 2018-07-12 · https://skylinetv.live/wiki/index.php?title=12.07.2018_Troll-Stream · im Troll-Stream läuft ein Einspieler aus Folge 5: Adam ärgert Passanten und erklärt es hinterher zur Satire, und die Passanten finden das dann in Ordnung
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=287 · Hannover, eine Idee mit Presseausweis: irgendwo einsteigen und, wenn man erwischt wird, von einem Experiment oder eben von Satire sprechen
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=1024 · Siegen, zu Gast ist der Macher eines Satire-Portals: Nach seiner Falschmeldung über ein geschlossenes Einkaufszentrum riefen rund 150 Leute an, und im Bus erzählte ihm jemand als Neuigkeit: „die wollen den Bahnhof auf 50 Gleise ausbauen“
+
 ### Greenscreen- und Fake-Vorwürfe
 Seit 2017/18 behauptet der Chat, die Auslandsstreams seien vor dem Greenscreen gedreht oder erfunden wie die „Mondlandung“. Adam spielt mit, zum ersten Mal schon im März 2017 in Berlin.
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=9068 · Berlin, unterwegs im Auto: „So, das Auto steht, die Kulissen werden nur vorbeigeschoben.“ – „Das stimmt, wir arbeiten mit einer aufwendigen Greenscreen-Technologie.“
@@ -1440,6 +1474,30 @@ Auf Reisen setzt sich Adam gern oben in den Doppeldecker, und fast immer geht et
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=181 · New York: „Es war noch nie so schwierig, wie dass ich mir eine Scambustour andrehen lasse.“
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=487 · New York: „Warte mal, warum überholt uns der Bus? Bezahlen die mehr oder was?“
 
+### „Danke für diese Sprachnachricht“: Mailbox und Anrufbeantworter
+Adam spricht lieber, als dass er tippt. In den Videobeschreibungen steht, dass er am liebsten per Telegram antwortet, mit einer Sprachnachricht und nach „24 bis 144 Stunden“. Im Stream redet er mit Anrufbeantwortern, schickt Nachrichten an Freunde und an Eltern von Fans und bedankt sich sogar bei der Lautsprecherbox für eine „Sprachnachricht“.
+- 2017-01-21 · https://skylinetv.live/wiki/index.php?title=21.01.2017_Berlin · beim Rückruf stellt sich Adam als Rapper „McAdam“ vor und fragt nach einer Zusammenarbeit
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5047 · Coburg, Rückblick auf Berlin: „keiner weiß, dass ich so richtig eine blöde asoziale Ansage auf der Mailbox hinterlassen habe“. Der Gesangstrainer rief zurück, er hatte sie „für sogar eine seriöse Anfrage gehalten“
+- 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=3338 · Darmstadt, beim Hersteller des Feuerwerks nach Büroschluss: „mein Name ist Wolke, es geht um eine sehr wichtige Sache“. Auf der Packung steht „ca. 50 Teile“, es sind aber genau 50: „also wenn Sie das einfach ändern könnten“ … „bleiben wir in Kontakt und tschüss“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=3968 · Wilhelmshaven, Koch-YouTuber Marco über einen älteren Herrn, dem im Rezept die Milch fehlte: „Ich erbitte um Rückruf.“ … „Schön, dass Sie sich melden. Habe ich aber auch erwartet.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=4007 · Osthessen, erfundene Gäste neben der Kamera: „Und dann werde ich so zwischendurch Sprachnachrichten verschicken, die ich mir selbst schicke.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=8268 · Osthessen: „Ich mache mal kurz eine Sprachnachricht für meine imaginäre Freundin.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=4485 · Köln, an Julian: „Du machst wie ich gerne lange Sprachnachrichten, ne?“ … „denkst du dann, oh ja, schön, oder nervt dich das dann eher?“ – „Ich freue mich dann mehr über so Nachrichten vom Chat“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=4930 · Köln, Julian wechselte beim Aufnehmen einer Sprachnachricht versehentlich das Gleis, und der letzte Zug fuhr ihm vor der Nase weg. Das Taxi kostete 50 Euro
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=1809 · London, der Chat will bei der Aussprache helfen: „Ja, aber welches?“ … „Schickt doch eine Sprachnachricht.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=13871 · Ingolstadt, eine Durchsage behauptet wieder Unsinn über ihn: „Es stimmt nicht.“ … „Danke für diese Sprachnachricht.“
+- 2018-03-29 · https://youtu.be/QuPqjF-hmGY?t=277 · Hamburg, auf dem Anrufbeantworter einer Ladenkette: „Ja, an sich schmecken ja die Bärchen ganz gut. Aber warum ist da ein Aufkleber drauf?“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10615 · Koblenz, Bewerbung bei einer Fahrschule, keiner hebt ab: „Noch nicht mal eine Mailbox. Das ist alles easy bei euch.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13218 · Koblenz, nach einer sinnlosen Durchsage: „vielen Dank für diese interessante Sprachnachricht“
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=1611 · Madeira, jemand schreibt nur, er habe eine Frage: „Hatte mir das schon eingeplant, aber irgendwie hast du gar nicht geschrieben, was deine Anfrage ist.“
+- 2023-04-09 · https://youtu.be/wetqt_V8Um8?t=764 · Lügde, an die Mutter eines Fans: „ich bin der Zuckerwatte-Händler ihres Vertrauens, ich bin um die Ecke, hab da meinen Stand“ … „100% feinste Zuckerwatte hier aus der Region, Bio-Qualität und so weiter“
+- 2023-05-10 · https://youtu.be/M-_37PrxBAQ?t=309 · Hamburg, nach einer Stunde Recherche für Knossi kommt nur zurück: „du hast wahrscheinlich recht“
+- 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=457 · Köln, ein Fan stellt sich vor: „Hallo Adam, der Einschneider hier.“ Er ist bekannt aus „Sprachnachricht Nummer 1 bis 537.000“
+- 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=1396 · Warstein, nach der Ballonfahrt muss er keine niederen Dienste mehr tun: „Hi, ich bringe jetzt nicht mehr den Müll runter.“ … „Diese Sprachnachricht wurde nie abgeschickt.“
+- 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=453 · Leipzig, ein Cosplayer grüßt mit tiefer Stimme: „Sie klingen wie meine Mailbox.“ – „Das ist schön, aber ich bin Peter von der X-Force.“
+- 2024-11-03 · https://clips.twitch.tv/BrightCharmingBaboonAsianGlow-DH3-LDhY4ttfTk_B · Königsbrunn, wer etwas zurückgeben will, muss warten: „Hey, sag mal, bei welchem Zahnarzt bist du? Es geht um Zahnschmelz wegen Kälte und so weiter.“ Auch im Video: https://youtu.be/Y9PHiBktB7o?t=747
+- 2025-08-20 · https://clips.twitch.tv/AgreeableVivaciousLegItsBoshyTime-UDPmvKbY-PtyjES7 · Köln, Gamescom, eine Nachricht an die Organisation: „Annika, ich habe die Lage komplett unterschätzt.“ Gleich danach zum Gesprächspartner: „Ich kann die Lage super einschätzen. Ich bin sehr professionell.“ Auch im Video: https://youtu.be/ku66H89XTEc?t=269
+
 ### Autogramme
 Adam unterschreibt, was man ihm hinhält: Klorollen, Null-Euro-Scheine, Kartons. Das erste Autogramm auf einer Klorolle ist eine gezeichnete Wolke, „weil mein Nachname Wolke ist“. Genauso gern verschenkt er die Unterschriften anderer, „für Ebay oder sowas“.
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=7412 · Berlin, eine markierte Klorolle als Trostgeschenk: „ich würde so aus hygienischen Gründen jetzt vielleicht die ersten drei Blätter nicht nehmen, aber ab da geht's bestimmt“
@@ -1453,6 +1511,45 @@ Adam unterschreibt, was man ihm hinhält: Klorollen, Null-Euro-Scheine, Kartons.
 - 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=196 · Leuna: Ein Fan lobt das Motiv der Autogrammkarte. „Ich werde das Gefühl nicht los, dass du dich in mich verliebt hast.“
 - 2023-12-02 · https://youtu.be/Rk8wBt3yK2A?t=298 · Dortmund: „Dieses Autogramm war kostenfrei. Nein, Spaß.“
 - insgesamt in 38 der 623 Videos zu hören („Autogramm“)
+
+### „Ich bin leider nicht so ein Tattoo-Mensch“
+Adam will keine Tätowierung, spricht aber ständig darüber: Er lässt sich beraten, nimmt Vorschläge per JPG an, bietet anderen Geld und schaut staunend zu, wenn sich Kollegen auf einer Messe stechen lassen. Auf seine eigene Haut kommen nur Motive, die wieder abgehen. Die 100 Euro für ein „Mama“-Tattoo stehen im Abschnitt „Geld anbieten“ auf der Seite „Mechaniken“.
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=13319 · Berlin, Julias langer lateinischer Name auf Twitter: „ich will mir das auf dem Hintern tätowieren lassen, deswegen muss ich nochmal genauer fragen.“ – „Mach's nicht.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=10951 · Hamburg, CF hätte gern einen Barcode am Hals: „weil jeder Mensch käuflich ist“ … „Mach QR-Code“ … „nur der muss ja irgendwo hin verlinken“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=2351 · Braunschweig, vor einem Tattoo-Studio: „es gibt ja keine Form von Tattoos, die nur so zwei Wochen hält oder sowas“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=2400 · Braunschweig: „wenn man ein gerades Logo hat, aber eben das auf die Arschbacke packen lässt, dann dehnt sich das natürlich“ … „Und kann man sich unter Narkose tätowieren lassen?“ – „Nein.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=2582 · Braunschweig, 200 Euro sind geboten: „Das Problem ist, ich bin überhaupt kein Tattoo-Freund.“ … „Ich bin für Tattoo-Vorschläge per JPG offen“ … „Wie wär's mit dem Text Tattoo.jpg?“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=2671 · Braunschweig, Gegenangebot an Tim: „ich gebe dir 200 Euro, wenn du dir einen halben Schmetterling auf die linke Schulter tätowieren lässt.“ – „Nee.“ Der Name einer Haustechnik-Firma geht auch nicht, „das ist ein Konkurrenzunternehmen“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=5881 · Osthessen, über die Logo-Einblendung: „das Logo sieht aus wie ein Wandtattoo“
+- 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=4505 · ein Zuschauer will sich Adam auf den Oberarm stechen lassen: „dann werd doch mal Guide und dann machen wir das live“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=11200 · Nürnberg, über einen Spruch als Spendername: „Ich werde mir das in meinen Kalender eintätowieren.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=3133 · Potsdam: „Hier links ist ein Tätowierstudio. Das können wir gerne machen, aber erst morgen.“
+- 2018-08-09 · https://youtu.be/QoFLi-yrFFI?t=880 · Hamburg, darf man sich ein Markenlogo stechen lassen? „herzlich willkommen bei: vier Amateure geben ihre Einschätzung zu einer Frage, die überhaupt nicht zu deren Spezialgebiet“ gehört
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=263 · Münster, im Tattoostudio: „drei durchgestrichene Frauennamen auf dem Oberarm, alle untereinander durchgestrichen und ganz unten stand dann Bob“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=399 · Münster: „Mit welchem Budget muss ich rechnen, wenn ich mir ein fesches Tattoo installieren lasse, tätowieren lasse?“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=415 · Münster, aus dem Chat: „Wichtige Frage. Könnte Adam einen Meister Propper auf die Brust tätowieren? Würde für die Kosten aufkommen.“ Das Studio schätzt 400 bis 500 Euro
+- 2019-06-27 · https://skylinetv.live/wiki/index.php?title=27.06.2019_Kieler_Woche · Kieler Woche: zwei Airbrush-Tattoos, eines auf dem linken Unterarm, eines im Gesicht
+- 2022-08-06 · https://youtu.be/_kStNUwezjY?t=759 · Hamburg, ein Abzieh-Tattoo mit Lippen: „weil es dann so aussieht, als hätte mir jemand einen Knutscher gegeben“ … „Ich frage für einen Business-Termin übermorgen.“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1119 · Berlin, am Airbrush-Stand: „hi, ich bin Adam, ich hätte gerne ein Tattoo“. Es wird ein grüner Totenschädel
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=360 · Paris, auf der TwitchCon stechen Streamer einem Kollegen ein Motiv: „Kann es sein, dass man das Equipment irgendwo gefunden hat und jetzt tätowiert sich jeder gegenseitig“ … „Ja gut, die Bank war improvisiert.“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=408 · Paris: „Wer tätowiert hier eigentlich wen?“ – „Wir tätowieren alle ihn. Er ist unser Opfer.“ … „Die gehen doch nicht weg, was macht ihr denn eigentlich?“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=450 · Paris, das Spendenziel dafür: „Für mich ist 420 Euro sehr viel Geld. Aber halt nicht für eine Tätowierung.“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=602 · Paris: „Aber find ich cool, wie jetzt einfach die Deutschen das komplette TwitchCon-Schild in Beschlag genommen haben.“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=702 · Paris, das fertige Werk: „Twitch Deutschland. Ey, alle ein Rad ab.“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=903 · Paris, später ist die Bank leer: „Moment mal, Twitch Deutschland wurde abgebaut.“ … „Wurde das von der Security systematisch aufgelöst?“ – „Alle gebannt jetzt.“
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=158 · Weeze, auf dem Festival: „Bei dir weiß man gar nicht, wann das Hemd aufhört und wann das Tattoo beginnt?“
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=572 · Weeze, das Tattoo-Zelt des Festivals: „dann unterschreiben die Leute, dass sie es wirklich wollen und dass sie es nicht bereuen und so“
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=694 · Köln, Gamescom: „Ich bin leider nicht so ein Tattoo-Mensch. Ich mache das dann so, dass ich andere tätowieren lasse und mich an deren Content sozusagen bereichere.“
+- 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=785 · Berlin, wohin mit dem Flash-Tattoo? „bei mir sind die meisten Körperstellen behaart“ … „ich habe ja gar keinen Platz auf meinem Körper“
+- 2023-09-10 · https://clips.twitch.tv/HandsomeApatheticGalagoKlappa-2_7Tn-BFNvPIG6Y3 · Berlin, am selben Tag: „Der Tattoo-Mann von eben hat auch schon den Stream gefunden.“
+- 2024-08-22 · https://youtu.be/gnnqAqx1kZc?t=215 · Köln, Gamescom, Werbung für die Tattoo-Maschine: „Ah, jetzt kriege ich weitere Infos. Und zwar, ist es ein temporäres Tattoo?“ … „Ja, lass doch sagen, das ist kein temporäres.“
+- 2024-08-22 · https://youtu.be/gnnqAqx1kZc?t=579 · Köln, wer zuerst darf: „wir haben uns für ein Losverfahren entschieden. Beziehungsweise es geht ein bisschen nach Geschicklichkeit. Und zwar, wer von euch am lautesten schreit?“
+- 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=1580 · Köln, ein Zuschauer reist seit seiner Begegnung mit Adam auf Kreuzfahrtschiffen und trägt ein Reise-Tattoo: „ich hab mich verewigt“
+- 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=233 · Hamburg, der Gründer einer Studiokette: „hast du selbst auch Tätowierungen?“ – „Nein.“ – „Doch, habe ich natürlich ganz viele.“
+- 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=336 · Hamburg, dessen erstes Motiv sieht aus wie ein Grundriss. Adam über den Tätowierer von damals: „vielleicht hat der jetzt auch ein Tattoo-Studio und tätowiert Grundrisse“
+- 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=1807 · Hamburg: „Ich glaube, ich würde mir irgendwas mit Rechtschreibfehler tätowieren lassen.“ … „Geil, ich habe sein Wunsch-Tattoo auf meinem Körper.“
+- 2025-04-13 · https://youtu.be/kAsOQGDuzSE?t=72 · Köln, FIBO, das häufigste Motiv: „Tatsache eine Hantel.“
+- 2025-08-14 · https://youtu.be/nLK-0cZH8kM?t=326 · Chemnitz, in der Straßenbahn: „Haben die Mitarbeiter auch alle das Mitarbeiter-Tattoo?“ … „Also, ich habe keins. Der Trend ist an mir vorbeigegangen.“
 
 ### Lustige Friseurnamen und Adams Friseurbesuche
 Schon in Coburg will Adam im Januar 2017 eine Liste mit Friseurnamen führen, und noch 2018 kommen neue Funde dazu („Frise-T-Bär“). In Mainz soll er in einem Salon Grüße einer Firma ausrichten, die dort niemand kennt. Am 17. Januar 2019 bezahlen ihm die Zuschauer einen ganzen „Abend beim Friseur“ mit Haarschnitt live, und am Ende schneidet er selbst.

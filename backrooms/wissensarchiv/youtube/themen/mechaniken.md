@@ -401,6 +401,50 @@ Mit einer Universalfernbedienung schaltet Adam fremde Fernseher in Schaufenstern
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=564 · Bad Homburg, Auskunft an einen Passanten: „Ich manipulier die Fernseher in Bad Homburg.“
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=772 · Bad Homburg: Knossi schaut offenbar zu und entdeckt sich im Schaufenster. „In was für einem Geschäft bin ich da gerade?“
 
+### Drohnen und Hubschrauber: „der fliegende Kameramann“
+2017 überlegt Adam, für 200 bis 300 Euro eine Drohne zu buchen. 2018 kostet der „Hubschrauberflug“ in Gifhorn einen Euro, und einen echten Hubschrauber über Ingolstadt hält der Chat für eine Drohne. Im Februar 2021 erreicht eine Spendenaktion ihr Ziel, danach fliegt eine eigene Streaming-Drohne mit. Das Wiki führt bis Dezember 2024 achtzehn Drohnen-Streams. Im März 2024 sitzt Adam zum ersten Mal selbst in einem Helikopter und streamt daraus.
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=13975 · Hannover, ein Tipp aus dem Chat: „Trick, hol dir eine Drohne, da darfst du überall mit filmen.“ – „Ja, da musst du aber eine Genehmigung haben“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8676 · Stuttgart, Kameramann Peter macht auch Luftaufnahmen, 200 bis 300 Euro für 20 Minuten. Adam überlegt, „ob ich eine Drohne buche und damit dann einmal noch eine zweite Kameraperspektive anbiete“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=4646 · Ingolstadt, der Chat wünscht sich die „Perspektive aus der Donau“: „Aber wir haben doch gar keinen Kameramann dabei.“ … „Ja, das ist eine Kameradrohne.“ – „Eine Drohne? Darüber hab ich mir schon ernsthaft Gedanken gemacht.“
+- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1226 · Ingolstadt, ein Hubschrauber bleibt über dem dunklen Park stehen: „sucht er uns, die haben doch Infrarot oder so“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=11698 · Ingolstadt, der Chat zum Hubschrauber: „Coole Drohne“ … „Ich dachte, diese Drohnen dürfen nicht hier beim bewohnten Gebiet.“ Und MrMonsterjamer schreibt: „das bin ich“
+- 2018-04-19 · https://youtu.be/aYZgTYqSG70?t=1130 · Mainz: „Helikopter? Aber nicht wegen mir, oder?“
+- 2018-05-10 · https://youtu.be/fiau61aDQOI?t=32 · Gifhorn, der „Helikopter-Flug über Gifhorn“ findet in einem Münzhubschrauber für Kinder statt, drei Fahrten für einen Euro: „wie weit kann der Flieger denn fliegen“ … „der Propeller ist halt ein bisschen klein“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=5640 · Gifhorn, vor dem Start fehlen die technischen Daten: „dass man nicht mit fünf Leuten hier rein darf, so wie im Aufzug. Hier steht nämlich gar nichts. Haben die überhaupt einen TÜV?“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=5828 · Gifhorn, in der Luft geht nichts mehr: „Ich muss die Wegfahrsperre rausholen.“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=5895 · Gifhorn, aus dem Chat: „wenn MG Chris einsteigt, dann ist es wie eine Kameradrohne“. Adam: „das Witzige ist nur, dass ein Rucksack von unserem Equipment schon allein diesen ganzen Helikopter füllt“
+- 2018-05-10 · https://skylinetv.live/wiki/index.php?title=10.05.2018_Gifhorn · in der Abrechnung steht danach „Hubschrauberflug während des Streams“, 1,00 €
+- 2018-06-14 · https://youtu.be/8aEVevIBkFo?t=88 · Valencia, der Sprecher: Nach 40 Kilometern geradeaus wird Adam klar, „dass er auch auf einem Helikopterplatz hätte landen können“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=13770 · Wolfsburg, sechs Wochen nach Gifhorn über das Vorschaubild zum „Helikopterflug“, für 4 Dollar auf einer Minijobbörse bestellt: „rechts war immer noch von dieser Vorlage dieser Pilot“ … „die arglistigste Täuschung, die ich jemals auf YouTube hochgeladen habe“
+- 2021-02-13 · https://skylinetv.live/wiki/index.php?title=13.02.2021_Moseltour · Gipfelkreuz am Calmont: der erste Stream mit einer Drohne, geliehen und als Überraschung für die Zuschauer dabei
+- 2021-02-17 · https://skylinetv.live/wiki/index.php?title=17.02.2021_Drohnen-Testfl%C3%BCge_am_Vogelsberg · vier Tage später: Während des Streams wird die Drohnen-Aktion voll, Adam kann eine eigene Streaming-Drohne beschaffen
+- 2021-02-27 · https://skylinetv.live/wiki/index.php?title=27.02.2021_Test_der_Verfolgung_mit_Drohne_/_Wir_wandern_mit_der_Drohne · zwei Streams an einem Tag: erst testet er den Verfolgungsmodus, dann wandert er mit der Drohne
+- 2021-06-27 · https://skylinetv.live/wiki/index.php?title=27.06.2021_Hessen_-_Drohne_%3D_Kameramann · der Titel als Gleichung, die Drohne verfolgt ihn einen Stream lang
+- 2022-02-05 · https://skylinetv.live/wiki/index.php?title=05.02.2022_Tesla-Navi_ferngesteuert · Burg Hauneck ist vom Parkplatz aus selbst mit der Drohne kaum zu sehen, also zu Fuß hinauf und vom Bergfried aus fliegen
+- 2022-03-03 · https://skylinetv.live/wiki/index.php?title=03.03.2022_An_der_G%C3%B6ltzschtalbr%C3%BCcke · eine Familie gibt ihm Tipps zur Bedienung der Drohne und bietet Apfelschnitze an
+- 2022-08-06 · https://youtu.be/_kStNUwezjY?t=272 · Hamburg, ein Drohnenpilot bietet 5 bis 10 Kilometer Flug an: „du hast so Drohnenschein Deluxe“ … „alle 50 Meter jemand steht. Den wir dann rausretuschieren aus den Live-Drohnenbildern, aber es steht da jemand.“
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=125 · Köln, eine ferngesteuerte Kamera auf Ketten: „immer, wenn jemand denkt, hier wäre illegal eine Drohne durchgeflogen, kann es einfach sein, dass du gekommen bist mit deiner Kamera“
+- 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=1211 · Langgöns, die Wirtin über einen Fernsehdreh, bei dem ihr kalt wurde: „Und dann musste die Drohnenpilotin runtergelaufen kommen und mir den Autoschlüssel bringen.“
+- 2023-03-10 · https://skylinetv.live/wiki/index.php?title=10.03.2023_Mit_der_Drohne_auf_F%C3%B6hr · VIP-Stream aus Wyk auf Föhr
+- 2023-05-01 · https://skylinetv.live/wiki/index.php?title=01.05.2023_Skandinavien-Tour%3A_Fjord-F%C3%A4hre_und_Atlantikstra%C3%9Fe · Norwegen, in der Kameraspalte stehen „Adam, stationär, Drohne“
+- 2023-07-15 · https://youtu.be/gfpDB6KsCCs?t=1282 · Neustadt-Glewe, am Landeplatz des Festivals: „Du bist ja auch so aus der Sektion Privatflieger, ne?“ … „Ich hab da noch Helikopter und einen Senkrechtstarter.“
+- 2023-07-30 · https://youtu.be/Te9kVD0Xcw4?t=371 · Mainz, vor der großen Kameradrohne einer Fernsehproduktion: „Ich habe Angst, ich habe Angst.“ – „Respekt sollte man haben“
+- 2023-07-30 · https://youtu.be/Te9kVD0Xcw4?t=570 · Mainz, er darf die Kamera steuern: „wie GTA spielen, schwenken, neigen“ … „okay, wir bieten mal ein professionelles Bild an“
+- 2023-07-30 · https://youtu.be/Te9kVD0Xcw4?t=729 · Mainz: „die Drohne ist live“. Zum professionellen Set fehlt ihm noch „irgendjemand, der einfach so panische Kommentare macht“
+- 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=1588 · Warstein, ein ferngesteuerter Mini-Heißluftballon: „man kann einfach im Grunde auch das Drohnenrecht umgehen?“ – „Genau. Aber wir müssen auch so einen Drohnenschein machen.“
+- 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=5 · New York: „ich werde heute das erste Mal im Leben Helikopter fliegen“
+- 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=1001 · New York, in der Luft: „wir sind komplett gerade über dem Wasser, man merkt aber echt, wie kurvig das hier ist“
+- 2024-03-03 · https://skylinetv.live/wiki/index.php?title=03.03.2024_New_York_City_-_Helicopterflug · der erste Stream aus einem fliegenden Helikopter
+- 2024-06-16 · https://clips.twitch.tv/AbstruseTentativeTofuWoofer-IzPYZQuEjxJb9HmO · Hannover, eine Durchsage zur Frau mit den Tauben: „Tauben sind Drohnen! Das ist eine Regierungsbeamtin!“ … „Die Pappetaube wird deine Frequenzbänder stören!“ Adam: „Okay, Nils, können wir das nächste Mal auch gerne sofort abspielen.“ Auch im Video: https://youtu.be/fY5BlgRN4Mk?t=1228
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=767 · Berlin, IFA, am Stand eines Drohnenherstellers hält er einen Vortrag, warum man ihm „fünf professionelle Drohnen“ mitgeben sollte: „Im psychologischen Sinne macht Schenken manchmal mehr Spaß, als immer nur irgendwas einzutreiben.“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=809 · Berlin, dort läuft gerade ein Gewinnspiel: „Am besten können wir natürlich dieses Gewinnspiel illustrieren, indem ich alle Produkte, die du gerade aufgezählt hast, kostenfrei mitnehmen kann, oder?“ – „Das war ein richtig guter Versuch.“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=1226 · Berlin, die kleine Drohne wiegt so viel wie ein halber Apfel, startet aus der Hand und fliegt hinterher: „jetzt, das ist der fliegende Kameramann“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=1307 · Berlin, die Bilanz: „Aber es ist doch ein fairer Deal. Wir haben jetzt gefühlt 30 Minuten Werbesegment gemacht.“ Geschenkt bekommt er trotzdem keine
+- 2024-12-13 · https://skylinetv.live/wiki/index.php?title=13.12.2024_Kamera_kleben_%26_Drohnentest · VIP-Stream, der jüngste in der Liste der Drohnen-Streams
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=4051 · vor einem Helikopterflug bei Monte steigt er einen Tag vorher selbst ein, weil manche Scheiben den Empfang abschirmen: „Dann teste ich mal eine Runde Helikopter fahren.“
+- 2025-09-13 · https://youtu.be/ZZD8PeUuVGM?t=448 · Köln, beim Laufwettbewerb gibt es keinen Platz, von dem man alles sieht: „Dafür müsstest du in irgendwie zwei Kilometer Höhe gehen oder sowas bei so einer langen Strecke. Oder man packt mich in eine Drohne.“
+- https://skylinetv.live/wiki/index.php?title=Delta · Deltas Karbon-Stativ benutzt Adam auch, um sich bei Drohnenstreams selbst zu filmen
+
 ### Selfie-Stick statt Kameramann
 Wenn kein Kameramann bezahlbar ist oder niemand passt, filmt Adam selbst am Stab, bis der Arm abfällt. Das Wiki führt den Selfie-Stick in seinen Tabellen wie einen Kameramenschen und zählt 44 Einsätze bis Mai 2019. Dazu kommen die Überlängen: Schon 2015 heißt ein Video „Ich habe den längsten Selfiestick“, 2018 in Malta sind es drei Meter, und im Mai 2022 läuft er mit acht Metern durch Offenbach.
 - 2015-05-08 (Upload) · https://youtu.be/SlHzpMETcEo?t=14 · „Eigentlich hießen sie mal Teleskopstab, aber seit der Englischreform in Deutschland heißen sie Selfiestick.“

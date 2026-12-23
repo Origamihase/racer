@@ -612,6 +612,9 @@ Ronny Berger ist Streamer-Kollege ab 2023. Ein Running Gag: Er bekam eine Gratis
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=326 · Gamescom 2022, Adam trifft zwei Moderatoren aus dem Chat von „Ronny“ (offenbar Ronny Berger): „wenn ihr mich zum Mod machen könntet bei Ronny, dann wäre es ganz cool, wenn wir gucken, wie er reagiert, wenn ich auf einmal Mod bin.“
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=436 · Ronny Berger unter den Tätowierern
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=736 · Gratis-Drohne gegen Follower, Adams Drohnen-Präsentation („Schenken macht Spaß“)
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=739 · Berlin, IFA: Der Drohnenhersteller hat Ronny für 500 neue Follower eine Drohne geschenkt. Adams erster Plan: „dass alle, die DJI auf Instagram folgen, entfolgen. Aber das ist natürlich nur ein Witz“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2567 · Berlin, der Chat stichelt am selben Tag weiter: „Rollertour mit Ronny und einer“ Drohne. Adam: „Halt doch einfach.“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2589 · Berlin, in einer schalldichten Kabine erzählt jemand, so eine Box stehe bei ihm schon zu Hause: „die wurde mir gesponsert. Grüße von Ronny.“ – „Alter, also die anderen Creator versuchen mich niederzumachen. Ich muss raus.“
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=606 · Streamer Awards: blaue Brille, Anzug wiederverwendet
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=189 · Wichtel-Geschichten: Banane, dann vier Stunden gebastelt
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=483 · Ronny und Thailand-Reise
