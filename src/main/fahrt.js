@@ -15,6 +15,7 @@ import { mkRun, mkStop } from '../scenes/marktkauf.js';
 import { m } from '../scenes/context.js';
 import { gegenRempler } from '../game/game.js';
 import { marktzeit } from '../data-weihnachtsmarkt.js';
+import { aussenTemp } from '../game/zustand.js';
 
 export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, slackR: 0, laneDrift: 0, closing: 0 };
 let xxlTrafficFrame = null;
@@ -32,6 +33,8 @@ export function xxlStart(title) {
   const p = game.player;
   // Weihnachtsmärkte auf den Brunnenplätzen: im Titel nach der Uhr, in der Fahrt nach dem Beginn des Streams
   xxl.towns.marktzeit = marktzeit(title ? Date.now() : game.streamT);
+  // und wie kalt es ist, davon hängt ab, was die Menschen in den Orten anhaben
+  xxl.towns.aussen = title ? aussenTemp(Date.now(), 0) : game.aussen;
   xxl.reset(startNode(m.startId), startPlace(m.startId));
   // am Navi-Ziel bleibt der Wagen am Brunnen stehen, bis das Spiel ihn weiterfahren lässt (BrunnenTV)
   xxl.arrival.hold = !title;

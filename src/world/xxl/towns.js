@@ -10,7 +10,7 @@ import { createCityKit } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
-import { tempAm, zustandFor } from '../../game/zustand.js';
+import { SOMMER_TEMP, tempAm, zustandFor } from '../../game/zustand.js';
 import { XXL_BEHIND, brunnenRadius, buchtOf, startPlatz, squareOf, squareWeight, secSeedKey } from './plan.js';
 import { BUCHT_RAND, MARKT } from './marktbucht.js';
 import { ISLAND_H } from './roadkit.js';
@@ -223,6 +223,15 @@ export class Towns {
      */
     this.holes = [];
     this.marktzeit = '';
+    // Außentemperatur bei uns (°C, main/fahrt.js): Danach kleiden sich die Menschen (kit/garderobe.js)
+    this.aussen = SOMMER_TEMP;
+  }
+
+  /** Temperatur (°C) im Ort p, nach der sich die Menschen kleiden. */
+  gradAn(p) {
+    const grad = p ? tempAm(this.aussen, p.lat, p.lon) : this.aussen;
+    // (im November zeigt das Cockpit noch 17 °C, aber auf dem Weihnachtsmarkt geht niemand mehr im T-Shirt)
+    return this.marktzeit === 'herbst' ? Math.min(grad, 12) : grad;
   }
 
   /**
@@ -342,7 +351,7 @@ export class Towns {
     yield* this.brunnenVorab(it);
     const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit));
     yield;
-    const group = yield* K.ortsBau(plan, { lazy: true });
+    const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]) });
     // der Ort fährt starr im Rahmen seines Abschnitts mit (siehe update)
     group.matrixAutoUpdate = false;
     group.visible = false;

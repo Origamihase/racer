@@ -10,7 +10,7 @@ import { PAL, CITY, mix } from './citycore.js';
 import { SKULPTUREN } from './brunnen-skulpturen.js';
 import { MOTIVE } from './brunnen-motive.js';
 import { PLASTIK } from './brunnen-plastiken.js';
-import { plushFigure, helmet, strawHat, facing } from './people.js';
+import { plushFigure, helmet, strawHat, facing } from './plueschfigur.js';
 
 const TAU = Math.PI * 2;
 const INK = CITY.ink;

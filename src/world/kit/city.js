@@ -7,7 +7,7 @@ import { cityCore, compose, composeRaten, geoRaten, huelle, release, Bau, stumm,
 import { createTownKit } from './town.js';
 import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
-import { createPeopleKit } from './people.js';
+import { createPeopleKit, FANS } from './people.js';
 import { createLandmarkKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
@@ -15,7 +15,7 @@ import { createTerminalKit, buildTerminalGround } from './terminal.js';
 import { createModellstadtKit } from './modellstadt-bauten.js';
 import { modellstadtLeben } from './modellstadt-leben.js';
 import { planTerminal } from './terminalplan.js';
-import { gehendeRaten } from './walkers.js';
+import { darsteller, lebenRaten, lebt } from './leben.js';
 import { schildwahl } from './schilder.js';
 import { amStueck, inHuelle, ohneWurf } from '../../util.js';
 import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
@@ -29,8 +29,9 @@ const CHUNK = 100;
 const FAR_AT = 260;
 // Bausteine, deren Schild bleibt, wie es ist: An der Zuckerwatte-Bude hängt das Schild eines Cafés, sie ist aber keines
 const EIGENES_SCHILD = new Set(['snackBooth']);
-// Fangruppe am Zielbrunnen (people.js fanGroup): zehn Fans auf 7 × 3 m
-export const FAN_GROUP = { n: 10, seed: 7, w: 7, d: 3 };
+// Grundfläche der Fangruppe am Zielbrunnen (people.js FANS) um ihren Aufstellpunkt, so gedreht, wie sie steht: [x von, x bis,
+// z von, z bis]
+const FAN_BOX = [-0.285, 2.442, -3.824, 3.631];
 // Die Welt wird im Shader gebogen: Hüllkugeln großzügiger, damit nichts am Bildrand zu früh verschwindet
 const BEND_PAD = 14;
 
@@ -41,18 +42,7 @@ export function createCityKit(F, { bend = null } = {}) {
   const street = createStreetKit(F);
   const fountains = createFountainKit(F);
   const people = createPeopleKit(F);
-  // Grundfläche der Fangruppe um ihren Aufstellpunkt (so gedreht, wie sie steht), einmal ausgemessen
-  let fanBox = null;
-  const fanExt = () => {
-    if (fanBox) return fanBox;
-    const g = people.build('fanGroup', FAN_GROUP);
-    g.rotation.y = -Math.PI / 2;
-    g.updateMatrixWorld(true);
-    const b = new THREE.Box3().setFromObject(g);
-    g.traverse((o) => o.isInstancedMesh && o.dispose());
-    fanBox = [b.min.x, b.max.x, b.min.z, b.max.z];
-    return fanBox;
-  };
+  const fanExt = () => FAN_BOX;
   const landmarks = createLandmarkKit(F);
   const rest = createRestKit(F);
   const terminal = createTerminalKit(F);
@@ -201,7 +191,7 @@ export function createCityKit(F, { bend = null } = {}) {
         if (e !== FEHLT) throw e;
       }
       sized.add(neu);
-      if (stumm(() => kitOf(neu).geo(neu))) yield* vorrat(neu);
+      if (!lebt(info(neu)) && stumm(() => kitOf(neu).geo(neu))) yield* vorrat(neu);
     }
   }
   /** Ein Wahrzeichen (landmarks.build) in Teilen: erst seine Geometrie (hold: bis es dasteht, bleibt sie im Cache), dann es selbst. */
@@ -329,7 +319,8 @@ export function createCityKit(F, { bend = null } = {}) {
         const out = info(name);
         if (!sized.has(name)) {
           sized.add(name);
-          if (out.kind !== 'landmark' && kitOf(name).geo(name)) neu.push(name);
+          // (die Maße der Menschen stehen fest, ihre Bausteine braucht der Ort nicht: Sie leben, leben.js)
+          if (out.kind !== 'landmark' && !lebt(out) && kitOf(name).geo(name)) neu.push(name);
         }
         return out;
       };
@@ -347,7 +338,8 @@ export function createCityKit(F, { bend = null } = {}) {
     /**
      * Geplanten Ort aufbauen. Ergebnis: Group in Ortskoordinaten (x seitlich wie im Straßenprofil, z = −u), vom
      * Straßenbau bei z = −s0 in die Strecke gehängt. Dazu group.fountains (Brunnenliste), fountainsInView,
-     * watchFountains, resetFountains (siehe attachFountains), group.update(t) für die Fangruppe am Ziel und
+     * watchFountains, resetFountains (siehe attachFountains), group.update(t, carU) für alles, was sich bewegt, group.leben
+     * (alle Menschen des Orts, leben.js; grad: Temperatur im Ort, danach kleiden sie sich) und
      * group.layout, der Lageplan für das Navi (layout.js townLayout, im selben Rahmen); an einer Säule mit Ladestopp
      * group.popcornStand (LOD mit Maschine und Eimer, versteckt: rest.js POPCORN_STAND), group.walte (Walte hinter dem
      * Zielbrunnen, versteckt: nur in einer Folge mit ihm, scenes/tv.js); mit plan.river group.river
@@ -373,7 +365,7 @@ export function createCityKit(F, { bend = null } = {}) {
       }
     },
     /** Der Ort zu plan in root (buildTown), in Teilen. */
-    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false } = {}) {
+    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17 } = {}) {
       root.name = 'Ort ' + plan.place.name;
       // je Stück ein Auftrag; was in Teilen geht, gibt einen Generator zurück (root.stueck)
       const farJobs = [];
@@ -383,7 +375,29 @@ export function createCityKit(F, { bend = null } = {}) {
       const marks = [];
       const stand = [];
       const walte = [];
-      for (const it of plan.items) {
+      // Fangruppe am Ziel: neben dem Hauptbrunnen, hinter dem Gehweg, schaut zur Straße. Steht sie der Szene am
+      // Weihnachtsmarkt im Bild, blendet die root.fans so lange aus (scenes/marktkauf.js): die Schilder hängen darin, und die
+      // Fans verschwinden mit ihm (halter)
+      const main = plan.fountains[0];
+      const spot = fans && main && plan.squares[0] ? fanSpot(plan, fanExt()) : null;
+      if (spot) {
+        root.fans = new THREE.Group();
+        root.fans.name = 'Fans';
+        root.fans.position.set(spot.x, STREET.top, spot.z);
+        root.fans.rotation.y = -Math.PI / 2;
+        root.add(root.fans);
+      }
+      const gruppe = spot ? FANS.map(([quer, tief, ry, art, pose]) => ({ x: spot.x - tief, y: STREET.top, u: -(spot.z + quer), yaw: ry - Math.PI / 2, art, pose, halter: root.fans })) : [];
+      // Die Menschen des Plans stehen nicht in den Ortsstücken: Sie leben (leben.js). Dort bleiben nur die Schilder, die
+      // jemand hochhält, und wer ohne Herrchen da sitzt (Hunde)
+      const menschen = plan.items.filter((it) => it.name === 'dog' || lebt(info(it.name)));
+      const { leute, hunde, tafeln } = darsteller(menschen, plan.walkers ?? [], info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad });
+      yield;
+      const raus = new Set(menschen.filter((it) => !hunde.includes(it)));
+      for (const da of plan.items) {
+        const tafel = tafeln.get(da);
+        if (raus.has(da) && !tafel) continue;
+        const it = tafel ? { ...da, ...tafel, name: 'tafel_' + info(da.name).pose, tint: undefined } : da;
         // der Brunnen auf der Insel der Straße gehört dem Straßenbau (layout.js planTown, island)
         if (it.external) continue;
         // Wahrzeichen zuerst: ihre nahe Fassung entsteht erst in ihrem eigenen Schritt (nearJobs), nicht schon hier
@@ -555,12 +569,12 @@ export function createCityKit(F, { bend = null } = {}) {
         farJobs.push(() => steht(true, farAt));
         nearJobs.push(() => steht(false, 0));
       }
-      // Gehende auf den Gehwegen (walkers.js): ein eigenes, bewegtes Stück für den ganzen Ort, mit den nahen Fassungen
-      if (plan.walkers && plan.walkers.length) {
-        nearJobs.push(function* () {
-          const g = yield* gehendeRaten(core, plan.walkers);
+      // alle Menschen des Orts (leben.js): ein eigenes, bewegtes Stück, das erste der nahen
+      if (leute.length) {
+        nearJobs.unshift(function* () {
+          const g = yield* lebenRaten(core, leute, { grad, pad: BEND_PAD, carU: lazy ? -Infinity : null });
           root.add(g);
-          root.walkers = g;
+          root.leben = g;
           anim.push(g);
         });
       }
@@ -597,20 +611,19 @@ export function createCityKit(F, { bend = null } = {}) {
         root.add(placeGroup(kitOf(t.name).build(t.name, { name: t.text, next: t.next }), t));
         yield;
       }
-      // Fangruppe am Ziel: neben dem Hauptbrunnen, hinter dem Gehweg, schaut zur Straße
-      const main = plan.fountains[0];
-      const sq = plan.squares[0];
-      const spot = fans && main && sq ? fanSpot(plan, fanExt()) : null;
-      yield;
+      // (die Schilder der Fans im Rahmen ihrer Gruppe; sie zählen vom Ende der Reihe her, schilder.js)
       if (spot) {
-        const g = people.build('fanGroup', { ...FAN_GROUP, schild: wahl && ((fan, grundfeld) => wahl(fan, grundfeld, { hinten: true })) });
-        g.position.set(spot.x, STREET.top, spot.z);
-        g.rotation.y = -Math.PI / 2;
-        root.add(g);
-        anim.push(g);
-        // (steht sie der Szene am Weihnachtsmarkt im Bild, blendet die sie so lange aus: scenes/marktkauf.js)
-        root.fans = g;
+        const schilder = gruppe.flatMap((f, i) => {
+          const t = tafeln.get(f);
+          if (!t) return [];
+          const [dx, dz] = [t.x - spot.x, t.z - spot.z];
+          return [{ g: people.geo('tafel_' + f.pose), x: dz, y: t.y - STREET.top, z: -dx, ry: t.ry + Math.PI / 2, schild: wahl && ((grundfeld) => wahl(i, grundfeld, { hinten: true })) }];
+        });
+        const g = compose(core, schilder);
+        padBounds(g);
+        root.fans.add(g);
       }
+      yield;
       // carU: Ort des Wagens längs der Straße (m ab Ortsbeginn), für die Gehenden (nur wer nah ist, bewegt sich)
       root.update = (t, carU = null) => {
         for (const g of anim) g.userData.update(t, carU);

@@ -1980,10 +1980,10 @@ export class Bau {
     this.R = new Part(this, false, false, false, true);
   }
 
-  /** fn als organische Form bauen (weich, siehe oben); danach gilt wieder, was vorher galt. */
-  organisch(fn) {
+  /** fn als organische Form bauen (weich, siehe oben; art FIGUR: Mensch oder Tier, curve.js); danach gilt wieder, was vorher galt. */
+  organisch(fn, art = true) {
     const w = this.weich;
-    this.weich = true;
+    this.weich = art;
     fn();
     this.weich = w;
     return this;

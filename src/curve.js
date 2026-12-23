@@ -707,14 +707,20 @@ export const LACK_GLANZ = { steil: 0.03, flach: 0.36, sonne: 0.1, hart: 110, hau
 /** Kennzeichen für formWert statt einer Weichheit: Diese Fläche ist lackiert. */
 export const LACK = -1;
 /**
+ * Kennzeichen für formWert: ein Mensch oder ein Tier. Weich wie jede organische Form, aber ohne das Korn der Oberflächen:
+ * Es haftet am Ort und liefe über die Kleidung, wenn jemand geht, und auf Grün wird es zu Laub (ein grüner Pullover sah
+ * aus wie eine Hecke). Im Shader die Weichheit 1,01, das ist im Bild dasselbe wie 1.
+ */
+export const FIGUR = 2;
+/**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
- * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK.
+ * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK oder FIGUR.
  */
 export function formWert(h, grad) {
-  const n = grad === LACK ? -1 : Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
+  const n = grad === LACK ? -1 : grad === FIGUR ? 101 : Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
   return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * n;
 }
-/** Weichheit (0 … 1) eines Werts cwForm. */
+/** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. */
 export const weichheit = (v) => Math.floor((v + 500) / 1000) / 100;
 /** Ist cwForm v eine organische (weiche) Form? */
 export const istWeich = (v) => v >= 500;
@@ -748,8 +754,9 @@ const WEICH_BEGIN = `
 float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
 cwWeich = max( cwN, 0.0 ) * 0.01;
 #ifdef CW_SUN
-  // Ort der Struktur im Modellraum, vor Biegung und Wind: Das Muster haftet am Baum.
-  vCwOrt = position * 0.215;
+  // Ort der Struktur im Modellraum, vor Biegung und Wind: Das Muster haftet am Baum. Menschen und Tiere (FIGUR) haben
+  // keinen, damit auch keine Richtung (cwS = 0) und keine Struktur.
+  vCwOrt = cwN > 100.0 ? vec3( 0.0 ) : position * 0.215;
 #endif
 vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );
 `;
@@ -794,7 +801,7 @@ const WEICH_FUSS = /* glsl */ `
   float cwS = cwA.x + cwA.y + cwA.z;
   float maserung = cwS > 0.0 ? ( texture2D( uCloudTex, vCwOrt.zy ).g * cwA.x + texture2D( uCloudTex, vCwOrt.xz + 0.37 ).g * cwA.y
     + texture2D( uCloudTex, vCwOrt.xy + 0.71 ).g * cwA.z ) / cwS - 0.5 : 0.0;
-  float blatt = max(vCw.x, 0.0) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g);
+  float blatt = cwS > 0.0 ? max(vCw.x, 0.0) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
   diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * (0.28 + blatt * 1.02);
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
 #endif
