@@ -882,9 +882,10 @@ export function sitzen(h, K, sitz, t, seed = 1) {
     h[i + 2] = vorn / q + setzt * (1 - baumelt) + (0.075 * K.s * schwingt) / q;
     h[i + 3] = baumelt * (0.22 - 0.3 * schwingt);
   }
-  // die Hände liegen auf den Oberschenkeln
-  const auf = (K.oberschenkel * 1.05 + 0.03 * K.s - tief * 0.52 - (K.yS - K.hipY)) / K.arm;
-  const weit = (vorn * 0.56) / K.arm + 0.06;
+  // Die Hände liegen vorn auf den Oberschenkeln, vor dem Stoff (weiter hinten steckten sie im Saum), so tief die Arme reichen
+  const weit = (vorn * 0.56) / K.arm + 0.06 + K.vorStoff;
+  const oben = K.oberschenkel * 1.05 + 0.03 * K.s - tief * Math.min(1, (weit * K.arm - 0.04 * K.s) / vorn);
+  const auf = Math.max((oben - (K.yS - K.hipY)) / K.arm, -Math.sqrt(Math.max(0.1, 0.95 - weit * weit)));
   hand(h, 1, -0.08, auf, weit, 0.8, -0.5, -0.6);
   hand(h, -1, -0.08, auf, weit, 0.8, -0.5, -0.6);
   h[H.abgestellt] = 1;

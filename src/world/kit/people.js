@@ -109,7 +109,8 @@ function setzeAuf(b, look, G, { nur = null, tint = FACH.oben } = {}) {
       }
       for (const [key, idx] of listen) {
         const f = key >> 1;
-        (f === tint ? b.T : b.F).mesh(P, N, idx, f === tint ? 0xffffff : farben[f], key & 1 ? { flat: true } : undefined, null, t.k);
+        // (umlauf: Das Netz läuft schon richtig herum, figur.js drei. Am flach geschlossenen Ärmel sagt eine Ecke allein nichts)
+        (f === tint ? b.T : b.F).mesh(P, N, idx, f === tint ? 0xffffff : farben[f], { umlauf: true, flat: key % 2 === 1 }, null, t.k);
       }
     }
   }, FIGUR);
