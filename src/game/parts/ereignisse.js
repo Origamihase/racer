@@ -345,6 +345,9 @@ export const FACTS = {
     return i >= 0 && FACTS.vorfolge(g) && !g.navi.stopping && !(g.navi.target && g.navi.target.place === i);
   },
   folgelos: (g) => !g.tv && g.t - (g.ds.moments.folge ?? -1e9) > FOLGELOS,
+  // … und für „meine erste Spende“ in einer Durchsage: Ihr Käufer hat in diesem Stream sonst nichts gespendet. Vor dem
+  // Kauf steht er noch nicht fest, dsKaeufer sucht dann so jemanden
+  erstspende: (g) => !g.ds.pending || g.fans.donors[g.ds.pending.name]?.n === 1,
   // … und für Sätze, die ein gekauftes Teil aus dem Shop voraussetzen (Michael, 16.12.2026: „Die Ansage, dass die
   // Sattelitenschüssel hoffentlich dicht hält macht nur Sinn, wenn die Sattelitenschüssel schon gekauft wurde.“)
   starlink: (g) => !!g.up?.starlink,
@@ -578,6 +581,17 @@ export class EreignissePart {
     return ok;
   }
 
+  /**
+   * Wer die Durchsage d kauft: ein Name aus der festen Folge (durchsagen.js buyer). „Meine erste Spende“ (Stichwort
+   * erstspende) lässt nur sagen, wer in diesem Stream noch nichts gespendet hat (Code-Audit 11 R71-A19, 23.12.2026: Nach
+   * einer Stunde hatten das 263 der 900 Namen schon getan).
+   */
+  dsKaeufer(d) {
+    let name = this.ds.buyer();
+    if (d.when?.split(' ').includes('erstspende')) for (let n = 0; n < 60 && this.fans.donors[name]; n++) name = this.ds.buyer();
+    return name;
+  }
+
   /** Die nächste Durchsage vom Stapel, die jetzt passt (durchsagen.js draw: Platz in STAPEL oder −1). */
   dsDraw() {
     const t = this.navi.target;
@@ -615,7 +629,7 @@ export class EreignissePart {
       T.durchsage = D.gap();
       const i = this.dsDraw();
       if (i >= 0) {
-        const name = D.buyer();
+        const name = this.dsKaeufer(STAPEL[i]);
         this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
         D.boughtT = this.t;
         // bis sie spricht, hält sie die Lücke frei (das Studio wartet auf voiceUntil); wer sich dennoch dazwischen meldet

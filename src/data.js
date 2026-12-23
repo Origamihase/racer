@@ -1651,7 +1651,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Durchsage bei La Famila: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
   // (die hier gab es wirklich, zu hören am 10.05.2018 in Gifhorn: hwIbo9D8WAI, 1:45:34)
   { voice: 'kassandra', text: 'Hier spricht die Polizei Gifhorn. Meiden Sie bitte den Parkplatz von La Famila.', when: 'gifhorn' },
-  { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
+  { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda winter' },
   { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier offen' },
   // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
   // (Sprachdurchsagen: Adams Mama in Siegen, der Bahnchef, der Hodenkobold, der Geheimdienst ohne den echten Namen; Brüll-William sagt
@@ -1735,7 +1735,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Die Bahnkarte von Mini Adam ist ungültig. Bitte an Ihren persönlichen Kundenbetreuer wenden.', adam: 'bahnkarte' },
   { voice: 'karla', text: 'Das Beet, schon lockert sich’s in die Höh. Da wanken Glöckchen, so weiß wie Schnee.', adam: 'gedicht' },
   { voice: 'kassandra', text: 'Achtung! Warum sage ich nicht mehr Achtung vor jeder Nachricht?', adam: 'achtung' },
-  { voice: 'william', text: 'Hey Mini Adam, meine erste Spende! Bitte lass mich etwas trollen. No, no, no! Das war lustig.', adam: 'troll' },
+  { voice: 'william', text: 'Hey Mini Adam, meine erste Spende! Bitte lass mich etwas trollen. No, no, no! Das war lustig.', when: 'erstspende', adam: 'troll' },
   { voice: 'weronika', text: 'Der Apfelliebhaber freut sich auf den ersten Bissen. Da entgleisen ihm die Gesichtszüge: mehlig.', adam: 'apfel' },
   { voice: 'weronika', text: 'Mini Adam könnte sich mal abgewöhnen, in die Durchsagen zu quatschen.', adam: 'quatschen' },
   { voice: 'karla', text: 'Hey Mini Adam! Am Anfang war ich mir nicht sicher, aber du hast mich überzeugt.', adam: 'nett' },

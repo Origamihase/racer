@@ -1202,6 +1202,27 @@ function folgenMitschreiben(game, log, seed, episodes) {
     g.roadKind = () => 'ab';
     ok(!um(21, 0), '„Landstraße so dunkel“ um 21 Uhr auf der Autobahn');
   }
+  // „Meine erste Spende!“ lässt nur sagen, wer in diesem Stream noch nichts gespendet hat (Code-Audit 11 R71-A19,
+  // 23.12.2026: Der Käufer kam blind aus der Namensfolge, nach einer Stunde hatten 263 der 900 schon gespendet)
+  {
+    const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;
+    const erste = DURCHSAGEN.find((d) => /\bmeine erste Spende\b/i.test(d.text));
+    ok(erste?.when === 'erstspende' && DURCHSAGEN.every((d) => d === erste || !/\berste Spende\b/i.test(d.text)), `Stichwort von „meine erste Spende“: ${erste?.when}`);
+    // (die ersten 40 Käufer der Folge haben schon gespendet)
+    g.ds.reset(5);
+    const schon = Array.from({ length: 40 }, () => g.ds.buyer());
+    for (const n of schon) g.fans.donors[n] = { sum: 2, n: 1 };
+    g.ds.reset(5);
+    const andere = g.dsKaeufer(DURCHSAGEN.find((d) => !d.when));
+    g.ds.reset(5);
+    const neu = g.dsKaeufer(erste);
+    ok(andere === schon[0] && !g.fans.donors[neu], `Käufer von „meine erste Spende“: ${neu} (${g.fans.donors[neu] ? 'hat schon gespendet' : 'neu'}), sonst ${andere} (erwartet ${schon[0]})`);
+    // … und springt sie für eine andere ein, die nicht mehr stimmt (deren Käufer steht fest), gilt es genauso
+    const mit = (name, n) => ((g.fans.donors[name] = { sum: 2 * n, n }), (g.ds.pending = { i: 0, name }), g.dsFits(erste));
+    const ersatz = [mit('Neuling1', 1), mit('Stammspender1', 2)];
+    g.ds.pending = null;
+    ok(ersatz.join() === 'true,false' && g.dsFits(erste), `„Meine erste Spende“ als Ersatz: nach einer Spende ${ersatz[0]}, nach zweien ${ersatz[1]}, noch ohne Käufer ${g.dsFits(erste)}`);
+  }
   // „Der alte Mini Adam würde …“ behauptet, dass er es jetzt nicht tut (Eigentümer, 01.12.2026: nie etwas, das er im
   // Spiel tut). Audit 11 R3: „… würde jetzt schön rechts fahren.“ kam auch auf der rechten Spur. Jede solche Zeile
   // braucht ein Stichwort, das den Gegensatz wahr macht, oder hier den Grund, warum er immer stimmt.
@@ -1242,13 +1263,15 @@ function folgenMitschreiben(game, log, seed, episodes) {
     // freigeschaltet hatte; R71-A12, Brüll-William schickte ihn nach rechts, zehn Sekunden nachdem der Chat ihm die linke
     // Spur bezahlt hatte. Die Rechnung der Werkstatt kommt erst am Ziel: „James meldet gleich die Rechnung“ hieß es zehn
     // Minuten vorher, R71-A13. Und nach 27 Stunden Sendezeit ist „27 Stunden am Stück. Und wir jammern jetzt schon“ so
-    // falsch wie nach 25 „24 Stunden 23 Minuten lief der XXL-Stream 2025. Da geht noch was“, R71-A15)
+    // falsch wie nach 25 „24 Stunden 23 Minuten lief der XXL-Stream 2025. Da geht noch was“, R71-A15. In Fulda steht der
+    // Glühwein auch nicht im Juli bereit, R71-A18)
     const BEHAUPTET = [
       [/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']],
       [/\blink(e Spur|s) kostet\b/, ['linkszu']],
       [/(?<!würde jetzt )\b(schön|bitte) rechts (bleiben|fahren)\b/i, ['ab', 'linkszu']],
       [/\bgleich (die|eine) Rechnung\b/, ['nah']],
       [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
+      [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
       [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
