@@ -25,7 +25,7 @@ const MAL = 2;
 /** So viele Sekunden, nachdem sein Gruß beginnt („Partypeople!“), hat Mini Adam die Hand oben. */
 const HAND_OBEN = 0.7;
 /** Kamera von schräg vorn, im Maß des Wagens (Meter, −z ist vorn): Der Wagen steht rechts, links ist Platz für den Titel. */
-const KAMERA = { von: [-1.55, 1.4, -3.5], nach: [1.45, 0.95, 0], winkel: 37 };
+const KAMERA = { von: [-1.1, 1.35, -4.3], nach: [1.6, 0.69, 0], winkel: 35 };
 
 const STIL = `
   #hud, .hud, .screen, .toast, .tips { visibility: hidden !important; }

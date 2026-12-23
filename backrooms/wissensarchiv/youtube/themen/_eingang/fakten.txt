@@ -1139,6 +1139,25 @@ Z-eX-SwT8Is|2018-01-18/20|8:03|Fakt|Batterie für 66,99 Rand = ca. 4,50 Euro; Bo
 Z-eX-SwT8Is|2018-01-18/20|8:39|Fakt|Budget längst überschritten, Ersparnisse für Uber, Sightseeing-Bus usw. – knapp sechs Stunden Livestream an einem Samstag, so viele Orte wie noch nie an einem Ort in der Geschichte von SkylineTV LIVE.
 Z-eX-SwT8Is|2018-01-18/20|9:47|Fakt|Video erscheint um 18 Uhr, während Adam im Flieger zurück sitzt (Start 18:10 Uhr).
 Z-eX-SwT8Is|2018-01-18/20|10:04|Fakt|„Am heutigen Sonntag wird SkylineTV LIVE übrigens genau 1 Jahr alt“ (Sonntag, 21.1.2018 → Start ca. 21.1.2017).
+KgxbC_v_Z24|2018-01-18/20||Fakt|Beschreibung – Drei Streams: Hauptstream, "1. Bonusstream mit Cynthia", "2. Bonusstream Sightseeing"; eigener Trailer und Making-of; Spendenaufruf "um die erweiterten Kosten reinzuholen"; Slogan "Jedes Mal woanders!".
+KgxbC_v_Z24|2018-01-18/20||Fakt|[kein Gag] 1:54 – Wasserknappheit in Kapstadt: Sparkampagne schon am Flughafen; Stausee bei 27 %, Restriktionslevel 6, ca. 40 (bis 87) Liter pro Person/Tag statt bis zu 120 in Deutschland; "Tag null" (4:15) am 29. April – dann Wasserausgabe durch Militär an 200 Stationen, 25 Liter pro Person; Kritik an fehlender Entsalzungsanlage.
+KgxbC_v_Z24|2018-01-18/20|3:51|Fakt|Begleiterin hat den Linksverkehr drauf; bleibt bis Anfang April.
+KgxbC_v_Z24|2018-01-18/20||Fakt|[kein Gag] 5:04 – Anekdote der Begleiter: an einer Grenze verlangt ein Polizist Strafe ("Nacht im Gefängnis oder zahlen", 1000 Rand, dann 800) – Bestechungsversuch.
+KgxbC_v_Z24|2018-01-18/20||Fakt|[kein Gag] 6:41 – Kriminalität: Adam kontrolliert regelmäßig, ob sich jemand von hinten nähert; Berichte über Überfälle auf Touristen und Freiwillige (Messer, Strand). Nur neutral.
+KgxbC_v_Z24|2018-01-18/20|9:05|Fakt|Chat: angeblich sind deutsche Promis gerade in Kapstadt; ein Restaurant, in dem alle Deutsch sprechen.
+KgxbC_v_Z24|2018-01-18/20|9:45|Fakt|Geld: am Automaten nur 200-Rand-Scheine (ca. 12 €), die kaum jemand annimmt; bei 3000 Rand bekommt man 30 Scheine.
+KgxbC_v_Z24|2018-01-18/20|10:29|Fakt|Afrikaans "lekker" heißt einfach gut/toll und wird für alles benutzt, auch für die Aussicht.
+KgxbC_v_Z24|2018-01-18/20|11:05|Fakt|Biltong (getrocknetes Fleisch verschiedener Tiere) gibt es überall als Snack; "Döner in Afrika" gibt es, aber kein richtiger.
+KgxbC_v_Z24|2018-01-18/20|11:37|Fakt|Live-Musik mit Xylophon: „ich liebe Xylophon“.
+KgxbC_v_Z24|2018-01-18/20|11:53|Fakt|Parkwächter überall in der Stadt, damit Autos nicht aufgebrochen werden; Adam wollte erst „Betrüger“ sagen.
+KgxbC_v_Z24|2018-01-18/20|12:40|Fakt|Anschnallpflicht; Anekdote einer Begleiterin über Polizeikontrolle auf dem Weg nach Lesotho (Polizist glaubte nicht, dass sie 27 ist).
+KgxbC_v_Z24|2018-01-18/20|16:46|Fakt|Big Mac in Südafrika ca. 40 Rand = zwei Euro.
+KgxbC_v_Z24|2018-01-18/20|18:01|Fakt|"Big Five" auf den Rand-Scheinen (Elefant, Löwe, Leopard …); Tiere, die bei Jagd auf Angreifer zulaufen; Nilpferde töten viele Menschen; Nelson Mandela auf den Scheinen.
+KgxbC_v_Z24|2018-01-18/20|21:02|Fakt|Begleiterin hat dual in Villingen-Schwenningen studiert.
+KgxbC_v_Z24|2018-01-18/20|21:44|Fakt|Tauchen mit Weißen Haien hält Adam für eine schlechte Idee (Anfüttern mit Fleisch).
+KgxbC_v_Z24|2018-01-18/20|28:02|Fakt|Typischer einheimischer Sammelbus (Minibus-Taxi): Fahrer ruft raus, man steigt im Fahren ein.
+KgxbC_v_Z24|2018-01-18/20|29:39|Fakt|Zeitsignal-Kanone/-Ball um 13 Uhr für die Schifffahrt.
+KgxbC_v_Z24|2018-01-18/20|30:12|Fakt|Aufblasbares Nackenkissen für lange Flüge gekauft.
 Qz9DnFgWqE4|2018-01-20||Fakt|Beschreibung: Länge 1:08:42; Bonusstream mit Cynthia im Viertel Bo-Kaap ("Boo Cap"); Ankündigung: "noch ein Bonusstream, ein sehr langer, heute Abend". Slogan "Jedes Mal woanders!".
 Qz9DnFgWqE4|2018-01-20|0:02|Fakt|Gleichzeitig schwerer Sturm in Deutschland (Januar 2018); Adam spottet liebevoll über die Unwetterbilder, „Menschen flogen durch die Gegend, manchmal kombiniert mit einer Kuh“ (12:59).
 Qz9DnFgWqE4|2018-01-20|3:40|Fakt|Witz: Bei euch ist es auch schön warm, weil ihr die Heizung so hoch gedreht habt.
@@ -1189,25 +1208,6 @@ UpscqyLN138|2018-01-20|3:40:18|Fakt|LEGO: Chat erwähnt "Held der Steine"; Adam 
 UpscqyLN138|2018-01-20|3:46:16|Fakt|Chat (Radio Rönken) will das Format für einen Webvideopreis nominieren: „das Innovativste, was diese Plattform lange gesehen hat“.
 UpscqyLN138|2018-01-20|3:54:17|Fakt|War in Las Vegas, Hongkong; in Dubai umgestiegen.
 UpscqyLN138|2018-01-20|3:57:32|Fakt|Seit 12 Uhr deutscher Zeit (mit Pause) in Full HD gestreamt; Abschied: in einer Stunde Tweet, ob noch was kommt; „ich sollte vielleicht was essen … Bis bald. Tschüss.“
-KgxbC_v_Z24|2018-01-20||Fakt|Beschreibung – Drei Streams: Hauptstream, "1. Bonusstream mit Cynthia", "2. Bonusstream Sightseeing"; eigener Trailer und Making-of; Spendenaufruf "um die erweiterten Kosten reinzuholen"; Slogan "Jedes Mal woanders!".
-KgxbC_v_Z24|2018-01-20||Fakt|[kein Gag] 1:54 – Wasserknappheit in Kapstadt: Sparkampagne schon am Flughafen; Stausee bei 27 %, Restriktionslevel 6, ca. 40 (bis 87) Liter pro Person/Tag statt bis zu 120 in Deutschland; "Tag null" (4:15) am 29. April – dann Wasserausgabe durch Militär an 200 Stationen, 25 Liter pro Person; Kritik an fehlender Entsalzungsanlage.
-KgxbC_v_Z24|2018-01-20|3:51|Fakt|Begleiterin hat den Linksverkehr drauf; bleibt bis Anfang April.
-KgxbC_v_Z24|2018-01-20||Fakt|[kein Gag] 5:04 – Anekdote der Begleiter: an einer Grenze verlangt ein Polizist Strafe ("Nacht im Gefängnis oder zahlen", 1000 Rand, dann 800) – Bestechungsversuch.
-KgxbC_v_Z24|2018-01-20||Fakt|[kein Gag] 6:41 – Kriminalität: Adam kontrolliert regelmäßig, ob sich jemand von hinten nähert; Berichte über Überfälle auf Touristen und Freiwillige (Messer, Strand). Nur neutral.
-KgxbC_v_Z24|2018-01-20|9:05|Fakt|Chat: angeblich sind deutsche Promis gerade in Kapstadt; ein Restaurant, in dem alle Deutsch sprechen.
-KgxbC_v_Z24|2018-01-20|9:45|Fakt|Geld: am Automaten nur 200-Rand-Scheine (ca. 12 €), die kaum jemand annimmt; bei 3000 Rand bekommt man 30 Scheine.
-KgxbC_v_Z24|2018-01-20|10:29|Fakt|Afrikaans "lekker" heißt einfach gut/toll und wird für alles benutzt, auch für die Aussicht.
-KgxbC_v_Z24|2018-01-20|11:05|Fakt|Biltong (getrocknetes Fleisch verschiedener Tiere) gibt es überall als Snack; "Döner in Afrika" gibt es, aber kein richtiger.
-KgxbC_v_Z24|2018-01-20|11:37|Fakt|Live-Musik mit Xylophon: „ich liebe Xylophon“.
-KgxbC_v_Z24|2018-01-20|11:53|Fakt|Parkwächter überall in der Stadt, damit Autos nicht aufgebrochen werden; Adam wollte erst „Betrüger“ sagen.
-KgxbC_v_Z24|2018-01-20|12:40|Fakt|Anschnallpflicht; Anekdote einer Begleiterin über Polizeikontrolle auf dem Weg nach Lesotho (Polizist glaubte nicht, dass sie 27 ist).
-KgxbC_v_Z24|2018-01-20|16:46|Fakt|Big Mac in Südafrika ca. 40 Rand = zwei Euro.
-KgxbC_v_Z24|2018-01-20|18:01|Fakt|"Big Five" auf den Rand-Scheinen (Elefant, Löwe, Leopard …); Tiere, die bei Jagd auf Angreifer zulaufen; Nilpferde töten viele Menschen; Nelson Mandela auf den Scheinen.
-KgxbC_v_Z24|2018-01-20|21:02|Fakt|Begleiterin hat dual in Villingen-Schwenningen studiert.
-KgxbC_v_Z24|2018-01-20|21:44|Fakt|Tauchen mit Weißen Haien hält Adam für eine schlechte Idee (Anfüttern mit Fleisch).
-KgxbC_v_Z24|2018-01-20|28:02|Fakt|Typischer einheimischer Sammelbus (Minibus-Taxi): Fahrer ruft raus, man steigt im Fahren ein.
-KgxbC_v_Z24|2018-01-20|29:39|Fakt|Zeitsignal-Kanone/-Ball um 13 Uhr für die Schifffahrt.
-KgxbC_v_Z24|2018-01-20|30:12|Fakt|Aufblasbares Nackenkissen für lange Flüge gekauft.
 2doIEJiAIIw|2018-01-24 (Upload)||Fakt|Beschreibung: Länge 1:36; Übersicht aller Kapstadt-Videos (Hauptstream, Bonusstream mit Cynthia, Bonusstream Sightseeing, Making Of, Gesamt-Zusammenfassung); Spendenaufruf, "um die erweiterten Kosten reinzuholen".
 mfL9SKugyqo|2018-01-25|2:17|Fakt|Adam besitzt "genau eine SIM-Karte" (Witz); heute zweimal Telekom, Vodafone, O2.
 mfL9SKugyqo|2018-01-25|5:05|Fakt|Stadtsparkasse Düsseldorf hat einen Japan-Counter mit japanischen Schriftzeichen; Adam hat diesmal genug Geld abgehoben, weil er "die Kosten eines Streams immer unterschätzt" hat.
@@ -1238,7 +1238,7 @@ mfL9SKugyqo|2018-01-25|3:15:10|Fakt|Bestellt Apfelkorn: „ich bin so mädchenm�
 mfL9SKugyqo|2018-01-25|3:15:53|Fakt|Kosten Internet: mehrere Handyverträge (u. a. Vodafone 20 GB); für Auslandsstreams kauft er lokale SIM-Karten (z. B. Österreich) und führt eine Excel-Tabelle.
 mfL9SKugyqo|2018-01-25|3:46:35|Fakt|In Buxtehude haben sie eine Sportart kennengelernt (Bälle aus dem Wasser holen), Chat findet sie super.
 VGmb0X0oHEE|2018-01-25|1:05|Fakt|In Frankfurt seien die Bubble-Tea-Läden "vor sechs Jahren schon eingestellt worden".
-VGmb0X0oHEE|2018-01-25|7:12|Fakt|Gespräch über Helikopter-Eltern und Kindheit: Holländers Eltern vergaßen seinen ersten Schultag und bastelten eine Woche später eine Notfall-Schultüte (Taschenlampe, Apfel).
+VGmb0X0oHEE|2018-01-25|7:12|Fakt|[kein Gag] Gespräch über Helikopter-Eltern und Kindheit: Offenbar Adam erzählt, dass sein erster Schultag vergessen wurde und er später eine Notfall-Schultüte bekam (Taschenlampe, Apfel). In der ganzen Aufzeichnung mfL9SKugyqo ab 1:26:19.
 VGmb0X0oHEE|2018-01-25|9:37|Fakt|Klassenfahrten in Düsseldorf: Abschlussfahrt Klasse 9 meist Berlin, Oberstufe/Leistungskurs ins Ausland.
 VGmb0X0oHEE|2018-01-25|11:37|Fakt|Früher fuhren auf dem Grünstreifen alle paar Minuten Straßenbahnen.
 VGmb0X0oHEE|2018-01-25|13:13|Fakt|Adam hatte als Kind nie Lego; Lego-Geschenk (Saturn-V-Rakete, ein Meter hoch) als "Bereicherung für den irgendwann geplanten Lego-Stream".
@@ -1445,10 +1445,10 @@ aNI0JC6-m9M|2018-04-26|2:38:41|Fakt|Netto: in Ostdeutschland der „dänische Ne
 aNI0JC6-m9M|2018-04-26|3:06:29|Fakt|Malte: Fahrradschlauch in Augsburg ständig platt – TTS „Ansage an meinen Fahrradschlauch“.
 aNI0JC6-m9M|2018-04-26|3:27:41|Fakt|Plattdeutsch: Adam versteht kein Wort; komisches Hessisch in einer Enklave.
 aNI0JC6-m9M|2018-04-26|3:40:36|Fakt|Adam isst seit Wochen zu Hause keine Wurst mehr, nur Soja-/vegetarische Wurst vom Discounter, die „krass nach Wurst“ schmeckt; will im Stream mal eine „Zehner-Wurst reinziehen“.
-TaCnWAZNG8k|2018-05-02 (Upload)|0:00|Fakt|Begriff "Sprachstudio" stammt laut Video aus einem Artikel des Südkurier vom 29.05.2017.
-TaCnWAZNG8k|2018-05-02 (Upload)|0:00|Fakt|Adam ließ sich ab dem 23. März (2017) den Chat über einen Knopf im Ohr vorlesen; eine Woche später übernahm der Erzähler diesen Job fast ohne Unterbrechung.
-TaCnWAZNG8k|2018-05-02 (Upload)|1:47|Fakt|Adam bekommt nach jedem Stream eine 4–5-stündige Regiedatei zum Chat-Synchronisieren, Ausschneiden, Nachverfolgen von Zuschauerzahlen und Bandbreiten.
-TaCnWAZNG8k|2018-05-02 (Upload)|3:10|Fakt|Vieles wurde später von Adam automatisiert; früher musste die Regie Spenden manuell in den Chat eintragen, bei Streamabbruch den Status auf skylinetv.live ändern, falsche Spenden in der Datenbank nachtragen oder sogar ein Taxi rufen.
+TaCnWAZNG8k|2018-04-26|0:00|Fakt|Begriff "Sprachstudio" stammt laut Video aus einem Artikel des Südkurier vom 29.05.2017.
+TaCnWAZNG8k|2018-04-26|0:00|Fakt|Adam ließ sich ab dem 23. März (2017) den Chat über einen Knopf im Ohr vorlesen; eine Woche später übernahm der Erzähler diesen Job fast ohne Unterbrechung.
+TaCnWAZNG8k|2018-04-26|1:47|Fakt|Adam bekommt nach jedem Stream eine 4–5-stündige Regiedatei zum Chat-Synchronisieren, Ausschneiden, Nachverfolgen von Zuschauerzahlen und Bandbreiten.
+TaCnWAZNG8k|2018-04-26|3:10|Fakt|Vieles wurde später von Adam automatisiert; früher musste die Regie Spenden manuell in den Chat eintragen, bei Streamabbruch den Status auf skylinetv.live ändern, falsche Spenden in der Datenbank nachtragen oder sogar ein Taxi rufen.
 AO8nO76RtXI|2018-05-03|9:28|Fakt|Tim erzählt von Otto von Guericke (Magdeburger Halbkugeln, Luftdruck, Erfinder der Luftpumpe); Stadt viermal fast vollständig zerstört und wieder aufgebaut; Johanniskirche.
 AO8nO76RtXI|2018-05-03|13:00|Fakt|Nur zwei Gebäude überstanden den 16. Januar 1945 (Stadt zu über 90 % zerstört), bekannt als "Max und Moritz".
 AO8nO76RtXI|2018-05-03|23:33|Fakt|Durchsage zum jungen Zuschauer Couch-Client: „Der Minderjährige muss 22 Uhr zu Hause sein“, so stehe es im Jugendschutzgesetz.
@@ -1717,7 +1717,7 @@ Ma_ArBYCDu8|2018-06-28|10:03|Fakt|Adam: „ich bin so ein richtig typischer Deut
 Ma_ArBYCDu8|2018-06-28|11:41|Fakt|Erste Shisha: „wäre die ideale Einstiegsdroge für mich“ – Sucht entwickle sich bei ihm aber nicht. [kein Gag: Gesundheit]
 FrbtZZxtuB4|2018-06-28|1:05|Fakt|„die schlimmste Drehanfrage, die ich bisher hatte“: Adam fuhr am Samstag vorher extra hin, traf niemanden an, erhielt erst am Vorabend eine Absage.
 FrbtZZxtuB4|2018-06-28|3:31|Fakt|„sogar die Schildkröte, auf die ich immer raufspringe“ (Mario-Fan).
-FrbtZZxtuB4|2018-06-28|9:57|Fakt|Souvenirmünzen-Automat (1 Euro 5 Cent); Chat entscheidet „beide“; Adam sammelt Sondermünzen.
+FrbtZZxtuB4|2018-06-28|9:57|Fakt|Souvenirmünzen-Automat (1 Euro und 5 Cent), offenbar sogar mit dem Kölner Dom als Motiv; Chat entscheidet „beide“; Adam sammelt Sondermünzen.
 FrbtZZxtuB4|2018-06-28|29:06|Fakt|„wäre die ideale Einstiegsdroge für mich“; Adam fühlt sich nicht abhängig. [kein Gag]
 RGbLlH2SLKc|2018-07-05|4:25|Fakt|Kleinkriminelle wurden früher in das Wasser der Schwinge getaucht (kein Galgen auf dem Kirchplatz).
 RGbLlH2SLKc|2018-07-05|5:41|Fakt|1994 tausend Jahre Stade; Industrie: Dow Chemical, Kernkraftwerk (Rückbau), Aluminiumoxid, Airbus; altes Hertie-Gebäude am Pferdemarkt.
@@ -1776,7 +1776,7 @@ coOu_iPZ6xQ|2018-08-16|17:29|Fakt|Outro: „Adam ist nicht nur an Mini-Orten unt
 7VBnmUqrSF8|2018-08-23|9:01|Fakt|Pressesprecher: Sponsoren subventionieren den normalen Eintritt, kein Urlaub davon.
 7VBnmUqrSF8|2018-08-23|13:25|Fakt|Hotel hat festgestellt, dass es ein paar tausend Leute nicht gleichzeitig bewirten kann.
 7VBnmUqrSF8|2018-08-23|15:00|Fakt|Furry-Motivation: „ein bisschen Farbe in den grauen Alltag bringen“.
-7VBnmUqrSF8|2018-08-23|17:42|Fakt|Einblendung: Adam zahlte 60 Euro, um in drei erlaubten Bereichen zu streamen und Werbung für die Convention zu machen; musste nach vier Stunden (22 Uhr) pünktlich raus; mit Kameramann weitere 60 Euro, die er sich nicht leisten konnte – „SkylineTV Live erzielt bislang keinen Gewinn“.
+7VBnmUqrSF8|2018-08-23|17:42|Fakt|Off-Sprecher: Adam zahlte 60 Euro, um in drei erlaubten Bereichen zu streamen und Werbung für die Convention zu machen; musste nach vier Stunden (22 Uhr) pünktlich raus; mit Kameramann weitere 60 Euro, die er sich nicht leisten konnte – „SkylineTV Live erzielt bislang keinen Gewinn“.
 7VBnmUqrSF8|2018-08-23|22:53|Fakt|Fazit: „alle sehr nett … ich muss wohl drei Wochen nachdenken, um ein Fazit zu ziehen“.
 yHwhxv_Gzxk|2018-08-30|1:09|Fakt|Geschichte: Besiedlung 5000 v. Chr., Phönizier, Römer 123 v. Chr.; Name Balearen von "Steinschleuderer" (1:46).
 yHwhxv_Gzxk|2018-08-30|2:36|Fakt|Touristen zahlen eine "Ökosteuer" (Bettensteuer); Adam hat sie bezahlt.
@@ -1798,7 +1798,7 @@ K-63iuFbHcc|2018-09-13||Fakt|Beschreibung – Stream LIVE jeden Donnerstagabend 
 K-63iuFbHcc|2018-09-13|2:00|Fakt|Adam zeigt wie üblich sein Hotelzimmer.
 K-63iuFbHcc|2018-09-13|11:24|Fakt|Pokémon-Go-Arena in der Nähe, Kampfanimation gezeigt.
 K-63iuFbHcc|2018-09-13|13:31|Fakt|Adam: „ich habe Lust bekommen, die nächste Brennnessel zu essen, die ich sehe, die sind so lecker und gesund“ – er isst eine Brennnessel, Mund/Rachen brennt (14:02).
-K-63iuFbHcc|2018-09-13|16:53|Fakt|Jemand hat die Sendung in die englische Wikipedia (Artikel zu einem Song) eingetragen, weil ständig eine bestimmte Spam-Nachricht durchkam.
+K-63iuFbHcc|2018-09-13|16:53|Fakt|Ein Zuschauer hat in den englischen Wikipedia-Artikel zu einem Lied geschrieben, dass daraus im Stream ständig eine Spam-Nachricht kommt. Adam: „Die Sendung ist damit in einer englischen Wikipedia, und zwar anscheinend dauerhaft.“
 K-63iuFbHcc|2018-09-13|20:43|Fakt|Adam trinkt zu Hause manchmal alleine viel Malibu „und programmiert dann so Sachen für den Stream“.
 K-63iuFbHcc|2018-09-13|22:01|Fakt|„Genau das ist der Grund, warum ich zwei Katzen habe: die beschäftigen sich miteinander“ (sinngemäß, Bezug Katzen).
 K-63iuFbHcc|2018-09-13|22:34|Fakt|„Einmal im Stream trinken wir“ – Feier der 1000 Euro als Ausnahme.
@@ -1837,12 +1837,12 @@ IiaUppeq5as|2018-10-11|14:34|Fakt|Adam fand den Rapper früher gut („so gute R
 IiaUppeq5as|2018-10-11|15:32|Fakt|Adam erklärt Kants kategorischen Imperativ.
 IiaUppeq5as|2018-10-11|17:55|Fakt|Brennender hochprozentiger Rum (ca. 70 %).
 DG3IfjUZakM|2018-10-18|0:05|Fakt|Adam streamt kurz ab 18 Uhr, „damit ich meinen Rekord weiterhin ausbauen kann, dass ich wirklich jede Woche ab 18 Uhr live dabei bin“; ab ca. 19:12 Uhr werden alte Clips gezeigt, Adam geht zur Veranstaltung.
-DG3IfjUZakM|2018-10-18|1:23|Fakt|Adam zu einer Spanierin über das Wetter („für deutsche Verhältnisse“).
+DG3IfjUZakM|2018-10-18|1:23|Fakt|„Das ist natürlich auch ein bisschen unangemessen, einer Spanierin zu sagen, dass sie gutes Wetter erwischt, aber für deutsche Verhältnisse …“
 DG3IfjUZakM|2018-10-18|4:36|Fakt|Ein junger Mann erzählt, er habe eine Schreinerlehre abgebrochen und wollte „was mit Medien“ machen.
-DG3IfjUZakM|2018-10-18|5:02|Fakt|Beobachtung eines Ticket-Wiederverkäufers mit Sporttasche voller Karten.
+DG3IfjUZakM|2018-10-18|5:02|Fakt|Adam über einen Mann, der vor der Arena aus einer Sporttasche Karten verkauft: „Ich glaube, er ist kein guter Händler.“ Am liebsten würde er hingehen und helfen.
 DG3IfjUZakM|2018-10-18|7:12|Fakt|Adam regt sich über Spotify auf (Tastensperre/Datensammeln) [kein Gag: Marke].
 DG3IfjUZakM|2018-10-18|8:03|Fakt|Erinnerung an den „legendären Stream aus München damals mit dem Typen“; Adam hat eine Compilation geschnitten.
-DG3IfjUZakM|2018-10-18|9:16|Fakt|Adam kann einen „Frosch“ bzw. eine Stimme gut imitieren; Chat soll jemanden informieren, über den vier Stunden lang gesprochen wurde.
+DG3IfjUZakM|2018-10-18|9:16|Fakt|Streich-Idee zum Schluss: Wer eine bestimmte Person kennt, soll ihr schreiben, dass Adam heute vier Stunden lang über sie gesprochen hat. „Da muss sie diese Stelle innerhalb von vier Stunden Material suchen.“
 DG3IfjUZakM|2018-10-18||Fakt|Beschreibung – Wiki-Link verweist (vermutlich irrtümlich) auf „25.10.2018 Wien“.
 -h7CoEofYqk|2018-10-25|0:14|Fakt|Erstmals eine Schulterkamera; Adam fährt ein ausgeliehenes Fahrrad, Zuschauer skeptisch bei seinen Fahrradkünsten; „ich hätte mir vielleicht doch einen Helm anziehen sollen“ (0:41).
 -h7CoEofYqk|2018-10-25|6:03|Fakt|Adam hasst es, wenn sich die Technik/das Handy aufhängt.
@@ -1997,10 +1997,10 @@ Y5QNyLM1Gxg|2019-04-04|1:49|Fakt|Beide irren eine Stunde etwas planlos durch Reg
 Y5QNyLM1Gxg|2019-04-04|4:22|Fakt|Falken werden in die Stadt bestellt, um Tauben zu vertreiben – "nur eine Verschiebung"; Taubenschläge mit Eieraustausch als Lösung (5:23).
 Y5QNyLM1Gxg|2019-04-04|14:04|Fakt|Chat stimmt ab, ob man noch weiterzieht; Adam und die Taubenlady gaben versehentlich 25 Euro Trinkgeld (eigener Clip ugOxsSvxKhU).
 Y5QNyLM1Gxg|2019-04-04||Fakt|Beschreibung – Merch (Cap, Hoodie) unter skylinetv.live/shop.
-ugOxsSvxKhU|2019-04-04|5:12|Fakt|Appell: Prüft, ob in eurer Gruppe nicht schon jemand bezahlt hat.
+ugOxsSvxKhU|2019-04-04|5:12|Fakt|„Ich kann durch dieses Livestream-Erlebnis an euch nur den Appell richten: Kontrolliert, ob nicht vielleicht zufällig schon irgendjemand in eurer Gruppe die Rechnung bezahlt hat.“
 ugOxsSvxKhU|2019-04-04|5:35|Fakt|Wegen Corona keine Veranstaltungen, es geht ruhiger weiter; Termine auf der Homepage.
 227lNZ6fpMk|2019-04-11|0:47|Fakt|Erzähler: Adam wollte anscheinend seinen Hubschrauberflug in der Gifhorner Fußgängerzone verbringen (Rückblick auf anderen Stream).
-227lNZ6fpMk|2019-04-11|3:48|Fakt|Adam mag "diesen billigen Plastik" (Preise) nicht.
+227lNZ6fpMk|2019-04-11|3:48|Fakt|Adam mag bei den Gewinnen „diesen billigen Plastik“ nicht. Der Off-Sprecher tröstet: „Plastik gibt es bestimmt auch beim Dosenwerfen zu gewinnen.“
 227lNZ6fpMk|2019-04-11|4:18|Fakt|Holger erzählt über Sperrmüll (Hamburg, jedes Halbjahr anders) und Spam-Mails von "saudischen Prinzen" (4:44).
 227lNZ6fpMk|2019-04-11|7:56|Fakt|Holger isst Chili-Cheeseburger und eine schokolierte Banane.
 227lNZ6fpMk|2019-04-11||Fakt|Beschreibung – Spenden "für Corona-Überbrückung"; Titel: das letzte Mal auf dem Dom vor Corona.
@@ -2015,11 +2015,12 @@ aVsY4G8am8Q|2019-08-01|5:16|Fakt|Adam: trotz vieler Auslandsreisen nur in Deutsc
 aVsY4G8am8Q|2019-08-01|8:11|Fakt|Polizei Gifhorn nimmt Daten auf, „super nett“; später Strafanzeige wegen Verstoßes gegen das Kunsturhebergesetz; Hausverbot bei Famila, vom Polizisten am Telefon ausgerichtet (11:28).
 aVsY4G8am8Q|2019-08-01|9:07|Fakt|Satirische Google-Bewertung im Namen von „Adams Mutter“ (ironisch: „mein Sohn … mit 23.000 Abonnenten unbedeutsamem Kanal … verlor seinen guten Freund Rainer“) – Stand 2019 ca. 23.000 Abonnenten; Bewertungen wurden gelöscht.
 aVsY4G8am8Q|2019-08-01|11:51|Fakt|Sommer 2019: teilweise 20–25 Stunden live pro Woche; geplant: Altstadtfest Gifhorn mit Spielzeugladen, Glockenturm.
-9JF8gojHPeY|2019-08-23|0:16|Fakt|Verbotsschild am Eingang (kein Eis, keine Rollschuhe o. ä.).
+9JF8gojHPeY|2019-08-23|0:16|Fakt|In großen Läden hänge sonst immer ein Verbotsschild („kein Eis“), hier offenbar nicht: Den Kindern werde Verantwortung zugetraut.
 9JF8gojHPeY|2019-08-23|2:47|Fakt|Großes, nicht automatisiertes Lager, "mit viel Liebe"; Stärke: Einzelverkauf vieler Kleinteile.
 9JF8gojHPeY|2019-08-23|5:16|Fakt|Vergoldete Modellbahn-Lok "Krokodil" für ca. 1000 Euro; Modellbahnwelt mit blinkenden fahrenden Autos, Carrera-Bahn (6:14).
 9JF8gojHPeY|2019-08-23|7:03|Fakt|Über 100 Jahre alte Säule; Schraube für 15 (Cent) vs. Teil für 1800 Euro.
 9JF8gojHPeY|2019-08-23|7:35|Fakt|Inventur an einem Tag nach Neujahr, Schrauben werden geschätzt/gewogen.
+9JF8gojHPeY|2019-08-23|10:05|Fakt|Der Chat wünscht sich etwas von einem anderen Klemmbaustein-Hersteller (Hörfehler „Kobe“). Der Chef erklärt, der sei ähnlich wie Lego, habe sich aber auf Militär spezialisiert, während Lego kein Kriegsspielzeug mache.
 9JF8gojHPeY|2019-08-23|15:28|Fakt|Aktionen: Verlosungstag für bis zu 500 Kinder, 800 gefüllte Nikolausstiefel; während Pandemie Abholstation.
 bYba-jXPI6Q|2019-10-31|1:05|Fakt|Chat wollte, dass Adam sich auch schminkt; er wird geschminkt und eingekleidet.
 bYba-jXPI6Q|2019-10-31|1:46|Fakt|Erneut: Adam sagt, er schließe die Augen nie richtig (Augenarzt) – beim Schminken. [kein Gag: Gesundheit]
@@ -2119,7 +2120,6 @@ qXsr0KcTiqU|2021-12-30|9:15|Fakt|US-Gesetz: Alkohol darf in der Öffentlichkeit 
 qXsr0KcTiqU|2021-12-30|10:19|Fakt|Adam trinkt heißen Apfelsaft (Cider), „sehr lecker“.
 AeJpgWJwzJk|2021-12-30||Fakt|Beschreibung – In Seattle sagt man bei 2 cm Schnee „Schneekatastrophe“.
 AeJpgWJwzJk|2021-12-30|3:03|Fakt|Adam war schon früher auf einer USA-Tour („meine allererste usa tour“).
-tzqvhAvMlH4|2021-12-30|2:11|Fakt|Ankündigung (gefilmt im Museum vor Tapetenmotiv): „seit jahren war ich mit euch draußen, jetzt zeit, ein bisschen drinzubleiben“ – die nächsten sechs Monate Streams aus seinem Studio, dem „Bananen-Studio“ mit lustiger Tapete; erster Stream am 15. April (2022).
 tzqvhAvMlH4|2021-12-30||Fakt|/[Gag] 4:16 – Selbstvorstellung im Fake-Therapie-Stil: „mein name ist adam ... ich bezeichne mich als den erfinder von IRL[-Streaming in] europa“ und habe früh gemerkt, „dass mit mir etwas nicht stimmt“.
 DveQdqttqB8|2022-01-01|4:03|Fakt|Adam findet seine verlegten Kopfhörer wieder („Ich hab jetzt die echten wiedergefunden“). Nach der Massage am Pier fällt ihm einer davon in einen Gully (12:30, laut Beschreibung 100 Euro teuer); der Deckel ist fest: „Hey, die haben das verschweißt.“
 DveQdqttqB8|2022-01-01|4:51|Fakt|Cable-Car-Karte (Clipper Card) wie eine Telefonkarte, 3 Dollar.
@@ -2404,8 +2404,8 @@ obavHVQ5ZEM|2023-01-14|1:31|Fakt|„ich würde gerne auf Elektro umsteigen“ (S
 obavHVQ5ZEM|2023-01-14|4:15|Fakt|Publikumsfrage: Chefstrobels Zuschauer im Schnitt 15–16 Jahre.
 obavHVQ5ZEM|2023-01-14|5:14|Fakt|Streamer beschreibt sich als „sehr ruhige Person, häufig als Ruhepol beschrieben“.
 obavHVQ5ZEM|2023-01-14|11:13|Fakt|Gespräch mit Bahnmitarbeitern, die Ärger wegen Verspätungen abbekommen: „wir sind auf dem Zug und arbeiten“. [kein Gag – Privatpersonen]
-obavHVQ5ZEM|2023-01-14|18:52|Fakt|Flaschen-Etikett-Markier-Trick: „ich bin einer von diesen Schlauen, die denken, wenn sie das Etikett einreißen, hätten sie es markiert“.
 obavHVQ5ZEM|2023-01-14|21:21|Fakt|Gesprächspartner: „du bist ganz schön auf dem Boden geblieben“; Abschluss-Aufruf: „Folgt alle Adam … auf jeder Social-Media-Seite, sei es Insta, Twitch, Twitter … liken nicht vergessen“.
+x4nocgAkve8|2023-01-14||Fakt|Adam liebt Synchronsprechen/Stimmen-Imitation.
 uy5tdNgHiFw|2023-01-28|0:00|Fakt|Probier-Auswahl für Adam eingeschränkt (Vegetarier); „ich selbst bin Vegetarier und reibe das auch jedem unter die Nase“ (11:23).
 uy5tdNgHiFw|2023-01-28|3:54|Fakt|Adam verträgt keine Schärfe: „ich finde die Schärfe bei Essen fast so sinnfrei wie Koriander“; „ich habe mir gerade die Tränen weggewischt“.
 uy5tdNgHiFw|2023-01-28|9:41|Fakt|Trüffelwurst für Nicht-Fleischesser empfohlen; Currywurst-Eis, Schokosoße, Sauerkraut-Variationen.
@@ -2434,7 +2434,6 @@ x7floPgx9qQ|2023-02-05|0:00|Fakt|Format laut Kandidat: acht Teams, alle paar Tag
 11-kviu62hQ|2023-02-12|20:58|Fakt|„ich bin Vegetarier“; will sich beim Schlachter entschuldigen, dass er dessen Fleisch nicht gezeigt hat.
 FgghJ5G11IA|2023-02-16|6:25|Fakt|In der Berufsschule war Tasten-Vertauschen ein beliebter Streich.
 FgghJ5G11IA|2023-02-16|8:00|Fakt|Gesprächspartner erklären Low- und High-Sensitivity-Spieler.
-x4nocgAkve8|2023-02-16||Fakt|Adam liebt Synchronsprechen/Stimmen-Imitation.
 pCal9GzbbYg|2023-02-19|0:00|Fakt|Adam bezeichnet sich als Norddeutscher (mehrfach: „ich bin Norddeutscher, ich habe keine Ahnung“).
 pCal9GzbbYg|2023-02-19|2:35|Fakt|Schulwagen mit politischem Motto: Drache = Stadtverwaltung, die das Geld für die Schulsanierung auffrisst. [kein Gag – Politik]
 pCal9GzbbYg|2023-02-19|8:38|Fakt|ca. 6.000 Beteiligte, viele Schulen; „wer in Köln groß wird, muss mitkommen“.
@@ -2646,6 +2645,7 @@ UOjlylsAds0|2023-08-20|11:45|Fakt|Silberbilder mit historischer Großformat-Holz
 _XBW3Q8vrkQ|2023-08-20|1:06|Fakt|Knallgasprobe: „ich war ja nur zur Hälfte da“ (in der Schule).
 _XBW3Q8vrkQ|2023-08-20|1:28|Fakt|Mini-Roboter mit ESP8266 für ca. 15 €, eigenes WLAN, Steuerung per Handy.
 _XBW3Q8vrkQ|2023-08-20|12:07|Fakt|Funkamateure: Antarktis-Station Neumayer III, Satellit; Pager (FunkRUF), BOS-ähnliche Frequenzen.
+oDTua74vYdk|2023-08-20||Fakt|Links-rechts-Verwechslung als Adam-Eigenheit.
 0ddoDm6SZcE|2023-08-25/27||Fakt|Beschreibung – Rekord: bis zu 21.000 gleichzeitige Zuschauer im Gamescom-Stream; 3 Kameramänner im Wechsel.
 0ddoDm6SZcE|2023-08-25/27|3:03|Fakt|Adam: „ich bin immer noch ein ganz normaler Typ aus dieser ganz normalen Vorstadt“; packt zu Hause sofort wieder „15 Transportkoffer“ mit Equipment.
 0ddoDm6SZcE|2023-08-25/27|3:27|Fakt|Ein Fan fragt nach mehr Reise-Streams. Adam kündigt für 2023 die Schweiz im Oktober und die USA im November/Dezember an.
@@ -2722,7 +2722,9 @@ VxQD0s4hQmw|2023-10-07|16:44|Fakt|Bei Fast-Food-Plant-Based-Nuggets findet er di
 VxQD0s4hQmw|2023-10-07|17:52|Fakt|„ich hab noch nie Rotwein getrunken“; erster Rotwein: „oh Gott, der war echt heftig … Gänsehaut“ (18:44); „ich wollte gute Miene zum bösen Spiel machen“.
 VxQD0s4hQmw|2023-10-07|21:14|Fakt|Adam trinkt grundsätzlich kein Koffein und mag Kaffeegeschmack nicht, greift eher zu Tee.
 VxQD0s4hQmw|2023-10-07|24:31|Fakt|Veganer Käse auf Kartoffelstärke-/Reisbasis, Adam merkt keinen Unterschied.
-oDTua74vYdk|2023-10-12 (Upload)||Fakt|Links-rechts-Verwechslung als Adam-Eigenheit.
+ML6TPNA8oWo|2023-10-07||Fakt|Adam liebt Probierstände.
+Uiyi66iuh4U|2023-10-07|0:00|Fakt|„Ich hab noch nie Rotwein getrunken – was mach ich denn jetzt?“
+yNiejsbccVo|2023-10-07||Fakt|Adam mag Schokocreme dick aufs Brötchen.
 x76mW1qgVns|2023-10-13/15|0:25|Fakt|Anekdote Veranstalter: Feueralarm an der Comicon, 5000 Leute in 2 Minuten raus, weil Zombie Walk genebelt hatte; nebenan Flohmarkt-Omas diskutierten weiter Preise.
 x76mW1qgVns|2023-10-13/15|3:06|Fakt|Zuschauer schauen Adams Stream in der Halle auf Großbild; Witz: „Die Hälfte meiner Zuschauer ist in der Halle … mit dem Nightliner angereist“.
 x76mW1qgVns|2023-10-13/15|3:54|Fakt|Fan schenkt einen Korb und ein Glücksrad; „Ich bin Riesenfan, ich liebe deine Streams“; Adam: „ich hoffe, ich habe genug den Bauch eingezogen“.
@@ -2738,9 +2740,6 @@ x76mW1qgVns|2023-10-13/15|21:27|Fakt|Adam bestellt vegetarischen Burger und gro�
 x76mW1qgVns|2023-10-13/15|21:53|Fakt|Adam ist (weitgehend) Vegetarier: schleichender Prozess, erst einmal pro Woche Fleisch, beim Dönermann „wenig Fleisch, viel Salat“, dann Fleischersatz-Scheibenwurst; isst Fleisch nur, wenn es übrig bleibt; schlechte Caesar-Salad-Erfahrung am Bahnhof (22:02).
 x76mW1qgVns|2023-10-13/15|23:39|Fakt|Durchsage zu Krankenkassenbeiträgen für Raucher [kein Gag, Gesundheit/Politik].
 x76mW1qgVns|2023-10-13/15|23:46|Fakt|Frage, ob Adam eine Freundin hat: Adam weicht aus, viele Streamer verschweigen Beziehungen, „überlege, ob ich das nicht so langsam einführe“ [Privates – kein Gag].
-ML6TPNA8oWo|2023-10-16 (Upload)||Fakt|Adam liebt Probierstände.
-Uiyi66iuh4U|2023-10-17 (Upload)|0:00|Fakt|„Ich hab noch nie Rotwein getrunken – was mach ich denn jetzt?“
-yNiejsbccVo|2023-10-17 (Upload)||Fakt|Adam mag Schokocreme dick aufs Brötchen.
 er_-avMUSic|2023-10-21|9:30|Fakt|Nervennahrung: Gratis-Fruchtgummi am Stand eines Rätselbuchs: im Buch versteckte Rätsel (verschiedene Tinten, UV, nachtleuchtend), erster Löser bekommt 10.000 €; Autor anonym (9:46–11:14).
 er_-avMUSic|2023-10-21|11:31|Fakt|Adam über den Duden: bildet gesprochene Sprache ab, nicht umgekehrt.
 er_-avMUSic|2023-10-21|12:22|Fakt|Verband freier Lektoren: Lektoren suchen "Filmfehler in Büchern" (Anschlussfehler, Endlossätze), Korrektoren Rechtschreibung; KI-Texte brauchen Lektorat. Adam: „mein komplettes Leben lang den Job der Lektoren falsch verstanden“.
@@ -2814,7 +2813,7 @@ Rk8wBt3yK2A|2023-12-02|3:13|Fakt|Adam hat die drei „Zurück in die Zukunft“-
 Rk8wBt3yK2A|2023-12-02|3:21|Fakt|Jeder zweite Stand hat Lucky Bags.
 Rk8wBt3yK2A|2023-12-02|4:33|Fakt|Ein einzelnes Autogramm (offenbar von einem „Harry Potter“-Star) kostet 130 €: „Also eins, nicht für beide eins.“
 Rk8wBt3yK2A|2023-12-02||Fakt|Beschreibung – Adam nennt das „meine Tombolasucht“.
-h1DHYb1xhMU|2023-12-09 (Upload)||Fakt|Beschreibung: „Hallo Partypeople!“, „grundgütiger!“.
+h1DHYb1xhMU|2023-12-02||Fakt|Beschreibung: „Hallo Partypeople!“, „grundgütiger!“.
 AEOM1-5E84M|2023-12-12 (Upload)|0:15|Fakt|Big-Brother-Spruch „Big Brother ruft, sein Auge steht's wacht bereit, dich zu sehen bei Tag und bei Nacht“; „Denkt immer daran, ich habe ein Auge auf euch.“
 qlnD2BQSGS0|2023-12-13 (Upload)||Fakt|Adam schreibt Gedichte (Hobby, wiederkehrend).
 gZIZq9Ia09I|2023-12-16|0:06|Fakt|Stream mit Sponsor (Rucksack-Marke „Captain & Son“, offenbar Kapten & Son); Challenge: wie viele Messekäufe passen in den Rucksack; Chat soll ihn stoppen, wenn er sich rausreden will. Adam kannte den Rucksack von der Fahrradtour von Trymacs. [kein Gag – echte Marke/Werbung]
@@ -2947,7 +2946,7 @@ Ww0mdnYFp9E|2024-03-01|0:45|Fakt|Der Naked Cowboy war in der ersten Episode von 
 Ww0mdnYFp9E|2024-03-01|1:31|Fakt|Naked Cowboy war mehrmals bei Stefan Raab (TV total).
 9PUvPoFZeWc|2024-03-02|2:51|Fakt|Nintendo-Geschichte: Super Famicom 1990, Roboter 1985, Virtual Boy 1995, Game Boy Advance SP.
 9PUvPoFZeWc|2024-03-02|4:51|Fakt|Bumerang auf einer Messe probiert, landete in einem Café.
-9PUvPoFZeWc|2024-03-02|6:11|Fakt|Regenschirm im Spielzeugladen 20 $ + Steuern; vorher 3–4 Stunden ohne Schirm durch den Regen beim Ersatzkleidung-Kaufen (Koffer noch nicht da, 10:06).
+9PUvPoFZeWc|2024-03-02|6:11|Fakt|Adam kauft den Regenschirm im Spielzeugladen, laut ihm für 35 $ (10:14). Vorher lief er beim Kauf von Ersatzkleidung drei bis vier Stunden ohne Schirm durch den Regen (Koffer noch nicht da, 10:06).
 9PUvPoFZeWc|2024-03-02|8:46|Fakt|Trolling-Einblendung (Bluescreen) wurde vom Betreiber „abgewunken“; „keiner von euch hat gesehen – ihr seid alle am Telefonieren“ (Passanten).
 9PUvPoFZeWc|2024-03-02|9:18|Fakt|Noch drei weitere Einblendungen: zweimal Schleichwerbung, einmal was Lustiges; „für die 5 Sekunden vermutlich 5000 bezahlt – nein, wir sind dreistellig geblieben“.
 9PUvPoFZeWc|2024-03-02|9:42|Fakt|„Um 19 Uhr wird endlich unser Pärchenbild gezeigt“ (Bild mit anderen Personen; Adam will vorher fragen, ob Stimmen-Einspielungen okay sind).
@@ -3027,7 +3026,7 @@ GXPLNB7VssQ|2024-04-13||Fakt|[kein Gag] 7:47–9:55 – Adam plant eine Nasen-OP
 GXPLNB7VssQ|2024-04-13|19:25|Fakt|Adam-Motivationsrede: kleine Schritte zählen; „Liebe Raucher, zwei Zigaretten weniger, dann seid ihr gut genug für mich“ – verrechnet sich bei den Nichtrauchern.
 GXPLNB7VssQ|2024-04-13|22:49|Fakt|Adam liebt spontane Mini-Interviews und Events (gamescom, kleine Anime-Conventions) und Abende mit Leuten aus dem Business.
 GXPLNB7VssQ|2024-04-13|24:22|Fakt|Adam: „ich wollte schon immer Kinderanimateur werden“ (Animations-Agentur, 4–6 Monate am Stück an Bord).
-IiDov_b32ws|2024-04-13|0:00|Fakt|Adam: „Ich habe immer das Gefühl zu sterben“ beim Sport; Antwort: verschiedene Sportarten probieren, „irgendwann liebt man den Weg“.
+IiDov_b32ws|2024-04-13||Fakt|[kein Gag] 0:00 – Adam: „Ich habe immer das Gefühl zu sterben“ beim Sport; Antwort: verschiedene Sportarten probieren, „irgendwann liebt man den Weg“.
 p7tEgGT_PJ0|2024-05-06|1:05|Fakt|Adam/sein Team produziert die Streams des Events (Kameras, Regie, Kooperation mit Tonmischern des Hauses); 9:02: eigene Streams, Knossi u. a.
 p7tEgGT_PJ0|2024-05-06|1:27|Fakt|Selbstbild: „ich bin immer der Mann des kleinen Flexes“.
 p7tEgGT_PJ0|2024-05-06|5:28|Fakt|Adam lobt Moderator Steven Gätjen: „Ich sah dich bei Papaplatte, ich sah dich bei anderen Twitch-Projekten, jetzt musst du einfach eine TikTok-Awards-Show moderieren.“
@@ -3415,8 +3414,8 @@ LhKE0J8pkpo|2025-04-14/19||Fakt|Beschreibung: Teilnehmer Trymacs, Zarbex, Schrad
 w5qF78JDmc0|2025-04-18 (Upload)|1:13|Fakt|Daraus abgeleitete Insider: Adams Ruf „Can I get a Hoya?“ in Menschenmengen (Italien), Freefall-Tower-Schrei im Freizeitpark, Schradin-Nahaufnahme.
 w5qF78JDmc0|2025-04-18 (Upload)|2:19|Fakt|Sorten-Idee Lavendel-Zitrone „Chill and Juicy“ mit Axolotl.
 w5qF78JDmc0|2025-04-18 (Upload)|3:48|Fakt|Adam Wolke war bei Big Brother (laut Kandidatin).
-w5qF78JDmc0|2025-04-18 (Upload)|12:58|Fakt|Kandidat (Quizformate): Adam fragt, ob er in dessen Quizshow Kandidat sein darf; Adam: „Kreuzworträtsel sind eine der besten Erfindungen der Welt, es gibt keine Situation, wo ein Kreuzworträtsel nicht geht“.
-w5qF78JDmc0|2025-04-18 (Upload)|13:09|Fakt|Adam kennt sich nicht mit Fußball aus (Kandidat ebenfalls).
+w5qF78JDmc0|2025-04-18 (Upload)|12:58|Fakt|Kandidat (Quizformate): Adam fragt, ob er in dessen Quizshow Kandidat sein darf; Kandidat: „Kreuzworträtsel sind eine der besten Erfindungen der Welt, es gibt keine Situation, wo ein Kreuzworträtsel nicht geht“.
+w5qF78JDmc0|2025-04-18 (Upload)|13:09|Fakt|Der Kandidat kennt sich nicht mit Fußball aus: „Ich weiß es nicht.“
 t2EuBe_vzb4|2025-04-30||Fakt|Beschreibung – Werbung +18, Glücksspiel-Hinweis [kein Gag, Werbung]; nächste Station Barcelona im August.
 t2EuBe_vzb4|2025-04-30|0:41|Fakt|Pommes für 12 € in Monaco („das ist nicht normal“).
 t2EuBe_vzb4|2025-04-30|3:08|Fakt|Knossi: „Adam, du bist ein unglaublich talentierter Mensch“; Knossi gibt Positionstipps.
@@ -3509,10 +3508,10 @@ ku66H89XTEc|2025-08-20/24|17:32|Fakt|Lurkgirly = Fake-Account-Figur, die Komment
 ku66H89XTEc|2025-08-20/24|20:06|Fakt|Lego-Modell 57132 Steine, knapp 100 kg, über 210 Stunden Bauzeit; Super-Mario-Set 270 €.
 ku66H89XTEc|2025-08-20/24|24:12|Fakt|Fastpass per App; Resident-Evil-Wartezeit 5 Stunden.
 ku66H89XTEc|2025-08-20/24|30:57|Fakt|VR-E-Sports-Stand (Una, Köln West, Zombie-Modus).
-pT_nBZpnquU|2025-08-22/24|0:07|Fakt|Katzen-Übersetzer: „Jetzt mag ich halt noch viel mehr Katzen als vorher.“ (Adam mag Katzen)
+pT_nBZpnquU|2025-08-22/24|0:07|Fakt|Zu einem Besucher im Katzenkostüm: „Endlich weiß ich, wie Katzen sprechen, und ich wusste gar nicht, dass Katzen so süß reden können. Jetzt mag ich halt noch viel mehr Katzen als vorher.“
 pT_nBZpnquU|2025-08-22/24|1:20|Fakt|Zeitschrift Retro Gamer: „Krass, dass es die noch gibt“ (jedes Jahr derselbe Satz).
 pT_nBZpnquU|2025-08-22/24|4:30|Fakt|Adams erste Glitzer-Zuckerwatte („Ich bin eine Elfe“).
-pT_nBZpnquU|2025-08-22/24|13:10|Fakt|Anno: „das letzte Mal in der Grundschule gespielt“; „Geil, dass ich keine behördliche Genehmigung brauche, durch das Naturschutzgebiet zu bauen.“
+pT_nBZpnquU|2025-08-22/24|13:10|Fakt|Anno: „das letzte Mal in der Grundschule gespielt“; „Geil auch, dass ich dafür keine behördliche Genehmigung brauche, dass ich durch das Naturschutzgebiet baue. Wahrscheinlich, weil die Straße noch öko ist.“
 pT_nBZpnquU|2025-08-22/24|21:32|Fakt|Taschengeld heute 5 € pro Woche; teure Figuren 300 €.
 pT_nBZpnquU|2025-08-22/24|22:27|Fakt|Fan zeigt Twitter-Bild „Sechs Flaschen Coca-Cola in der Badewanne“ (von Basti GHG).
 LLVkzxq9AR8|2025-08-24 (Upload)|0:00|Fakt|Gamescom 2025, Free Trial, DLC Kapitel 2 enthüllt; Ornithopter, Bodenfahrzeuge, Wurm entkommen. [kein Gag: Werbung]
@@ -3540,7 +3539,7 @@ ZZD8PeUuVGM|2025-09-13|17:46|Fakt|Adams Übelkeits-Ritual: er tut so, als hätte
 0BlF0w639no|2025-09-19|36:30|Fakt|Zeuge: Adam „macht das seit 10 Jahren“ (Streamen).
 0BlF0w639no|2025-09-19|41:44|Fakt|Rechtsinhalt im RP: § 23 Kunsturhebergesetz (Personen als „Beiwerk“), erwähnter Fall Landgericht Hamburg zu einem Streamer („Mountain Black“, Hörfehler, gemeint wohl MontanaBlack). [kein Gag – rechtlicher Fakt]
 0BlF0w639no|2025-09-19|43:22|Fakt|Urteil: Klage abgewiesen, Klägerin trägt Kosten; Berufung zugelassen wegen Grundsatzfrage.
-ENsK1QRbOTQ|2025-09-21 (Upload)||Fakt|Tag #rp – vermutlich Rollenspiel/inszeniert.
+ENsK1QRbOTQ|2025-09-19||Fakt|Ausschnitt aus dem gespielten Prozess „Adam vor Gericht“ (Köln, 19.09.2025), einem Rollenspiel; die lange Aufzeichnung heißt „SIE HABEN mir INS GESICHT GEFILMT!!“.
 tebsfJVkcFg|2025-09-23 (Upload)|0:22|Fakt|Adam: „Ich kann gar nichts mehr sehen, ich habe keine Kontaktlinsen.“
 grI5kvZLUPI|2025-09-25 (Upload)||Fakt|Rabattcode „ADAM“ 10 %; Adam nimmt Variante ohne Energy, mag Eistee- und Hydration-Sorten. [kein Gag: Werbung]
 XB04RgY7yvU|2025-10-01 (Upload)|0:00|Fakt|Dreistellige Beträge, unterschiedlich je Streamer (Prozent der Einnahmen + Fixbetrag nach Followern); eingeführt nach einem live gestreamten Belästigungsvorfall. [kein Gag]
@@ -3558,6 +3557,7 @@ jrDdSK-KP8A|2025-10-03/04|34:29|Fakt|Pizzabestellung in der LAN: 13 Pizzen für 
 0SByy30PVz0|2025-10-11/12|22:16|Fakt|Stand-Personal aus Polen; Adam spricht kurz Polnisch (Adam kann Polnisch).
 0SByy30PVz0|2025-10-11/12|23:27|Fakt|Gespräch vom Vorjahr: Lieblingscrêpe/„Joghurette-Crêpe“, Adam mag Marzipan (Lübeckerin mag keins), Adams Lieblingspizza sind „die Drei-Käse-Piccolinis von Wagner“; Zentis-Marzipankartoffeln im September; Baumkuchen-Schneide-Problem.
 0SByy30PVz0|2025-10-11/12|31:19|Fakt|Alter Zuschauer kennt „den Gorminister und die Saufstreams“, Kameramänner „Bauma und Thomas“, Streams von 2016; der andere kennt Adam durch Knossi.
+XnT7rAN8v1w|2025-10-11/12|0:20|Fakt|Hat den ersten Harry-Potter-Teil (Zugszene) „15 mal geguckt“ und ist immer aufgestanden. [Ex-Partnerin erwähnt – kein Gag]
 qprz8VpPekI|2025-10-12|0:48|Fakt|Sandalen von einer „Happy Slice“-Produktion an der Aral-Tankstelle (Adam als Auftragnehmer).
 qprz8VpPekI|2025-10-12|1:22|Fakt|Krone von Streamer „Ruberts“ (Rubius/Ruberts), die Adam ihm nie zurückgeben konnte; Adam lief damit eine Stunde auf der TwitchCon herum.
 qprz8VpPekI|2025-10-12|2:02|Fakt|Goodie-Bag vom Inzoi-Stand der Gamescom; alte Maske von „SkylineTV LIVE“.
@@ -3585,7 +3585,6 @@ qprz8VpPekI|2025-10-12|17:13|Fakt|„Mystery Bag in the Bag“ mit 3D-gedruckten
 qprz8VpPekI|2025-10-12|19:19|Fakt|Adam: „Ich bin nicht so reich, wie er gerade schreibt.“
 qprz8VpPekI|2025-10-12|19:29|Fakt|Unbekannter Bär aus dem Greifautomaten; Spülmittel aus dem Chemnitz-Stream, Geschenk der Stadtführerin („Genauso wie der Turm sieht das aus“), weil Adam zu Hause zu viel davon hat; dazu eine Aral-Trinkdose, „Damit du auch was zum Spülen hast“.
 qprz8VpPekI|2025-10-12|21:17|Fakt|Magnete vom Hero Fest („ausgewogener Fernsehmix zwischen Bibel TV und Netflix“); Original-Okarina vom Hero Fest.
-XnT7rAN8v1w|2025-10-16 (Upload)|0:20|Fakt|Hat den ersten Harry-Potter-Teil (Zugszene) „15 mal geguckt“ und ist immer aufgestanden. [Ex-Partnerin erwähnt – kein Gag]
 wq3WGVfjJrQ|2025-10-18||Fakt|Atemübung „Durch die Nase, aus dem Mund“; Adam hat Höhenangst.
 jJMREOaqysk|2025-10-18|9:50|Fakt|Nici zu Angst: „Angst ist nicht rational“ (wie beim Freefall Tower).
 jJMREOaqysk|2025-10-18|15:32|Fakt|Adam: „Was ein schöner Lolli. Zucker. Ich liebe Zucker.“
@@ -3642,6 +3641,8 @@ H8FS-SJu4rQ|2026-02-07|13:25|Fakt|Bürstenkunde: Schrankbesen für Spinnweben, B
 H8FS-SJu4rQ|2026-02-07|19:46|Fakt|Klappmesser im Checkkartenformat.
 H8FS-SJu4rQ|2026-02-07|24:08|Fakt|Adam wohnt zur Miete: „Eigentlich finde ich es ganz geil, bescheiden zu wohnen, weil ich spare jedes Jahr weiter.“
 H8FS-SJu4rQ|2026-02-07|25:06|Fakt|Adams Bürsten-Einkauf: Hutbürste (für den Opa eines Zuschauers), Bartbürste, Bürstenbürste – „jetzt kann ich alle Bürsten bürsten“.
+ImYVzqCZaTg|2026-02-07|0:31|Fakt|Gemeinnütziger Verein, eine der letzten Werkstätten in Deutschland, wo blinde Menschen Bürsten binden. [kein Gag]
+ImYVzqCZaTg|2026-02-07|0:56|Fakt|Seit dem viralen Video Instagram-Account „Bürstenfee“; Leute sprechen sie auf TV-Total-Ausstrahlung an; Adam fragt einfühlsam nach Meme-Stress.
 1id6oxNrd5k|2026-02-23|0:59|Fakt|Adam: Zeichen von Reichtum ist, Lindt-Schokolade „einfach nebenbei auf dem Sofa wegzusnacken“.
 1id6oxNrd5k|2026-02-23|1:20|Fakt|Lindor-Kugeln lose: Problem MHD und Tara („Wer nimmt die letzte Kugel mit?“).
 1id6oxNrd5k|2026-02-23|1:55|Fakt|Adams regelmäßige Chips: Tacos Texas Barbecue, Pringles Paprika; Western Style mochte er früher; vermisst „Happy Chips“.
@@ -3653,8 +3654,6 @@ H8FS-SJu4rQ|2026-02-07|25:06|Fakt|Adams Bürsten-Einkauf: Hutbürste (für den O
 1id6oxNrd5k|2026-02-23|15:19|Fakt|Alterskontrolle an der Kasse (über 16 / über 18), Adam: „Ist Kunde über 18? Man sieht's.“
 1id6oxNrd5k|2026-02-23|17:53|Fakt|Adam: „Mein Herz hängt hier definitiv an Kasse 2.“
 1id6oxNrd5k|2026-02-23|18:01|Fakt|In Bayern schließen Rewe-Märkte (nicht am Bahnhof) um 20 Uhr.
-ImYVzqCZaTg|2026-03-04 (Upload)|0:31|Fakt|Gemeinnütziger Verein, eine der letzten Werkstätten in Deutschland, wo blinde Menschen Bürsten binden. [kein Gag]
-ImYVzqCZaTg|2026-03-04 (Upload)|0:56|Fakt|Seit dem viralen Video Instagram-Account „Bürstenfee“; Leute sprechen sie auf TV-Total-Ausstrahlung an; Adam fragt einfühlsam nach Meme-Stress.
 XsYNk9LTym4|2026-03-24 (Upload)||Fakt|Begrüßung „Party People“ weiterhin Standard (2026).
 HsdGNQONajg|2026-04-19||Fakt|Adam hat oft „Geschäftsideen“ (Running Gag, vgl. 3D-Kopfscanner).
 V0KkmYixWr0|2026-04-19|0:07|Fakt|Adam trägt die Jogginghose, die er immer zu Hause anhat.

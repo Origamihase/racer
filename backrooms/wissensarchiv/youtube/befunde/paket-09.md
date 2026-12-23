@@ -91,7 +91,7 @@ Kurzinhalt: Clips (teils aus dem Stream von Knossi): Tesla mit 15 Modems, eine g
 - [Person] Beschreibung – Clipquelle twitch.tv/therealknossi (Streamer-Kollege Knossi; im Spiel nur Parodiename).
 - [Tesla] 0:40 – „14 modems, 15 modems ... 15 modems drin [im] auto“ – Streaming-Technik im Tesla.
 - [Gag] 0:48 – „cyber dos angriff“ (Stream-Störung als Gag).
-- [Gag] 1:27 – Adam fragt im Laden nach Ananas, „ich habe ein medizinisches problem“ – keine da, er fährt zum Supermarkt.
+- [Gag] 1:27 – Adam fragt unterwegs nach einer Ananas und bietet offenbar 15 Euro dafür: „Ich habe ein medizinisches Problem.“ Es gibt keine, also fährt er zum Supermarkt.
 - [Gag] 1:46–2:17 – Ananas im Tesla zerplatzt/ausgelaufen: „steht alles voll ... ananas“, „ich habe jetzt schon vier weggewischt“; „wie gut, dass ja auch keiner drin ist“.
 - [Fakt] 3:08 – Adam: „der augenarzt hat gesagt, ich schließe die augen nie richtig“ (Augentropfen-Szene). [kein Gag: Gesundheit]
 - [Gag] 4:44 – „das ist alkohol pur ... ethanol des todes“.
@@ -196,7 +196,7 @@ Kurzinhalt: Nach Bericht der Fuldaer Zeitung entschuldigt sich die Stadt Fulda b
 - [Gag] 1:57 – „ich muss heute noch fahren“ (beim Glühwein/Punsch).
 - [Fakt] 3:09 – Fazit: gemütlicher Markt, viel Platz, Mix aus regionalen, traditionellen Ständen, nette Standbetreiber.
 - [Fakt] 3:18 – Ankündigung: USA ab dem 28. Dezember jeden Tag live, danach zurück durch deutsche Märkte und schönste Gegenden.
-- [Idee] Durchsage „Eine gezielte Aktion, um mich dauerhaft auszuschalten!“ bei scharfem Essen; Weltobjekt Glühweinstand mit „Kehlenschneider“-Power-up.
+- [Idee] Weltobjekt Glühweinstand mit „Kehlenschneider“-Power-up.
 
 ## Twitch Clips Compilation Folge 6 - von Lecker bis Aua (w-RJzKA3xv0, hochgeladen 2021-12-21, video)
 https://youtu.be/w-RJzKA3xv0
@@ -331,7 +331,7 @@ Kurzinhalt: Letzter Seattle-Tag: Adam besucht das (wegen Schnee offene) Selfie-M
 - [Gag] 0:30 – „das ist das unangenehmste, was ich jetzt jemals in seattle gemacht habe“.
 - [Gag] 0:38–0:46 – Fake-Werbeaufnahmen vor Motiven, um sie „später an Gastronomiebetriebe zu verkaufen“ (z. B. „zuverlässiger Partner für Sushi in Karlsruhe/Hamburg“).
 - [Gag] 1:11 – Persiflage auf Partnerbörsen-Werbung („alle elf minuten verliebt sich jemand unglücklich“). [keine echten Marken als Werbung]
-- [Fakt] 2:11–2:27 – Ankündigung (gefilmt im Museum vor Tapetenmotiv): „seit jahren war ich mit euch draußen, jetzt zeit, ein bisschen drinzubleiben“ – die nächsten sechs Monate Streams aus seinem Studio, dem „Bananen-Studio“ mit lustiger Tapete; erster Stream am 15. April (2022).
+- [Gag] 2:11–2:27 – Offenbar gespielte Ankündigung vor einer Tapete im Selfie-Museum: „Seit Jahren war ich mit euch draußen gewesen, jetzt Zeit, ein bisschen drinzubleiben.“ Ein halbes Jahr lang kämen die Streams aus dem „Bananen-Studio“ mit lustiger Tapete, ab dem 15. April. (Laut Wiki war er am 15.4.2022 am Bodensee, in Vaduz und in Innsbruck.)
 - [Gag] 2:46–3:08 – Adam zwängt sich in eine Waschmaschine: „du musst dich wie eine schlange da reinstecken“.
 - [Gag] 4:02 – Begleiter/Chat: „wenn wir mit adam unterwegs sind, blamieren wir uns irgendwie ... adam will und kann nicht normal sein“.
 - [Fakt]/[Gag] 4:16 – Selbstvorstellung im Fake-Therapie-Stil: „mein name ist adam ... ich bezeichne mich als den erfinder von IRL[-Streaming in] europa“ und habe früh gemerkt, „dass mit mir etwas nicht stimmt“.
@@ -408,7 +408,7 @@ Kurzinhalt: Sightseeing-Tag in San Francisco: Chinatown, erste chinesische Kirch
 - [Gag] 16:26 – „DFL steht bei mir bekanntlich für ... deutsch-französische ...“ (Wortspiel, Hörfehler).
 - [Ort] 16:58–17:43 – Tierfriedhof (Presidio Pet Cemetery) mit Gräbern von 1988, 1997, 2008.
 - [Ort] 17:52–18:17 – Golden Gate Bridge: „sieht real gar nicht mal so schlecht aus“; Fahrt im Stream über die Brücke.
-- [Gag] 18:44 – Adam fragt jemanden: „würde es dir helfen, wenn ich deutsch rede und du antwortest auf englisch?“
+- [Gag] 18:44 – Adam schreibt offenbar einem anderen Streamer, der gerade selbst live über die Golden Gate Bridge fährt: „Würde es dir helfen und du würdest dich freuen, wenn ich Deutsch rede und du antwortest auf Englisch?“
 - [Fakt] 19:41 – Abschluss „lieben dank fürs dabei sein, bis dann“.
 - [Idee] Weltobjekt Feuermelder, den man (nicht) auslösen kann; Level „San Francisco“ mit Lombard-Street-Serpentinen und Golden Gate Bridge.
 
@@ -821,13 +821,13 @@ Kurzinhalt: Adam besucht das Muschelfest in Fränkisch-Crumbach (Odenwald, Hesse
 - [Fakt] 19:08 – Anekdote: Adams Mutter hat ihm früher die Bravo weggenommen. [Familie – kein Gag]
 - [Gag] 21:04 – „ein geschenk aus frankfurt – wie ein gruß aus wien“ – Adam verschenkt das Riesenrad-Modell weiter.
 - [Gag] 23:41–25:16 – Teddybär (Titel: „ausgesetzt“ und gerettet), Diskussion mit Kindern/Familie; Teddy mit „völlig ramponierten Augen“.
-- [Ort]/[Brunnen?] 25:40 – „der neptun, na klar – meine allgemeinbildung hätte mir das schon sagen können“ (Neptun-Figur, evtl. an einem Brunnen; im Transkript nicht eindeutig).
+- [Gag] 25:34 – Adam trifft offenbar jemanden im Neptun-Kostüm: „Und nun laufen Sie immer so rum? Das freut mich sehr. Der Neptun, na klar, meine Allgemeinbildung hätte mir das schon sagen können.“ (Kein Brunnen, wie früher hier vermutet.)
 - [Idee] Weltobjekt „Presse (Kategorie Streaming)“-Schild als Zugangspass; Flohmarkt-Minispiel mit Handeln; Plüsch-Teddy als Rettungs-Sammelobjekt (passt zu Plüschmann).
 
 ## Cosplays, Lootboxen & Interviews! Besuch auf der Comic Con in Freiburg (WXz9liC7OtA, Stream 2022-09-17, hochgeladen 2022-09-23, video)
 https://youtu.be/WXz9liC7OtA
 Kurzinhalt: Kleine Comic Con 2022 in Freiburg (Arena): Bastler mit ferngesteuertem Fahrzeug und FPV-Kamera, Knossi/Jens kurz dabei, Synchronsprecher, Comic-Sans-Brosche, Fan aus den frühen YouTube-Zeiten, Lose-Stand, Karikatur, 80-Euro-Lootbox.
-- [Ort] 0:00 – Freiburg, Arena (Hörfehler „Zigarina“), kleine Comic Con; „heute mal was ruhiges“.
+- [Ort] 0:00 – Freiburg, SICK-Arena, kleine Comic Con: „Heute mal was Ruhiges.“ Adam über den Namen der Halle: „Da weiß ich jetzt nicht, ob mich das so positiv stimmt in der Zeit von Corona.“ [kein Gag: Firma, Krankheit]
 - [Fakt] 0:28–1:16 – Bastler: ferngesteuertes Modell, Adam will eine FPV-Kamera einbauen und streamen; Reichweite evtl. 2 km; zwei Akkus (Motor, Lampe 12 V).
 - [Gag] 1:16 – „wie viele sogenannte trampeltiere sind hier schon versehentlich drauf getrampelt?“
 - [Person] 1:52–2:57 – Knossi (Name im Transkript „Jens“) ist kurz dabei; derbe Gespräche über eine Bühnenshow. [kein Gag: Sexualität/Privatleben Dritter]
@@ -839,7 +839,7 @@ Kurzinhalt: Kleine Comic Con 2022 in Freiburg (Arena): Bastler mit ferngesteuert
 - [Gag] 8:01–8:19 – Künstlermarkt: „bitte komm jemand her, der das alles bezahlt“; Mappe für 2,50 Euro.
 - [Gag] 8:53 – Cosplay-Frage „sind sie der Jägermeister?“; „Thor von Wish“ (9:28) – Chat-Gag, „du kriegst Konsequenzen“.
 - [Fakt] 9:43–10:23 – Ein Fan war bei einem der frühesten Skyline-Livestreams dabei (München, auf YouTube, „sehr sehr wenig zuschauer“, „ein paar hundert“); Adam: „was waren das für zeiten“; Begrüßung „herzlich [SkylineTV LIVE]“.
-- [Gag] 10:23–10:31 – Schild „nur Monster mögen Ananas auf Pizza“ – „kontroverses thema“ (vgl. Ananas-Clip).
+- [Gag] 10:23–10:31 – Schild „Nur Monster mögen Ananas auf Pizza“. Adam: „Kontroverses Thema, aber es muss angesprochen werden.“ „Das habt ihr nur gemacht, um zu provozieren.“ (vgl. Ananas-Clip)
 - [Mechanik] 11:21–14:30 – Lose-/Mystery-Stand: Adam versucht „das system zu knacken“, kauft für 10 Euro Lose (3D-Druck-Geister, Niete „Snacks and Sweets“); Box für 20 Euro (Magnete, Tetris).
 - [Fakt] 12:43–12:51 – Chat erneut: „schlechtester Vegetarier aller Zeiten“ (Süßigkeiten mit Gelatine).
 - [Fakt] 16:13–16:46 – Fan schaute Adams Stream heimlich vor der Messe.

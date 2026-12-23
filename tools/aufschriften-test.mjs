@@ -211,7 +211,7 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
 {
   const { CAR_TYPES, COLORS, planenZeichnen, prewarmVehicles, Vehicle } = await import('../src/models/vehicles.js');
   for (const f of TRANSPORTER) ok(COLORS.some(([c]) => c === f.lack), `Transporter „${f.n}“: Farbe 0x${f.lack.toString(16)} fährt sonst niemand`);
-  prewarmVehicles();
+  prewarmVehicles(0);
   zufallKeim(2212);
   // (einer jeder Art blau: Auf ihn passt der Aufkleber vom blauen Wagen)
   const wagen = Object.keys(CAR_TYPES).flatMap((k) => [new Vehicle(k, { color: 0x2f5fa8 }), new Vehicle(k), new Vehicle(k)]);

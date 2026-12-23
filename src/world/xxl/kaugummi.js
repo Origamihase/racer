@@ -23,7 +23,7 @@
 // Streifen, die Front zum heranfahrenden Wagen; wer ihn benutzt, steht im Streifen vor ihm.
 import { places } from '../../map/graph.js';
 import { hashKey } from '../kit/layout.js';
-import { squareOf } from './plan.js';
+import { POST_ZONE, squareOf } from './plan.js';
 import { chargeOf, steleOf, CHARGE } from './charge.js';
 import { schrankeOf } from './schranke.js';
 import { camerasOf } from './blitzer.js';
@@ -131,7 +131,12 @@ function keepOut(sec) {
   const K = AUTOMAT.keep;
   const out = [];
   const c = chargeOf(sec);
-  if (c) out.push([c.u - CHARGE.half - K, c.u + CHARGE.half + K]);
+  if (c) {
+    // Auch vor dem Automaten soll nur seine Aktion angeboten werden. Hinter der Säule reicht
+    // das Ladeangebot weiter als der gebaute Park. Ein Dezimeter Reserve für das Runden in spot.
+    const ende = sec.postAt ? sec.postAt.halt + POST_ZONE.ahead + AUTOMAT.stop.back - AUTOMAT.stop.at + 0.1 : 0;
+    out.push([c.u - CHARGE.half - K, Math.max(c.u + CHARGE.half + K, ende)]);
+  }
   const st = steleOf(sec);
   if (st) out.push([st.u - K, st.u + K]);
   const sb = schrankeOf(sec);

@@ -338,9 +338,12 @@ Adams „Traditionsstadt“. Beim ersten Stream am 28.9.17 holte eine Frau auf d
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=5256 · Spielzeughaus Schütte, „das einzige Mal, dass ein Spielzeugladen nach Waffeln roch“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=13030 · Rockbar Flax, laut Personal „Kulturerbe Gifhorn“: rund 30 Jahre am Schillerplatz, seit zwei Jahren kleiner in der Braunschweiger Straße, Publikum „von 18 bis 68“
 - 2018-05-10 · https://youtu.be/NBVLj5IbtZ0?t=1015 · Gewahrsamszelle, Kosten zahlt der Insasse
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=194 · nach einer irritierenden Durchsage: „Also irgendwas läuft hier schief in Gifhorn.“
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=772 · den Weihnachtsmarktstand könne er ruhig stehen lassen, in Gifhorn werde höchstens noch „was dazu schenkt“
 - 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=477 · Zuschauertreffen, vorbei an der Stelle von Adams selbst gebautem Mini-Weihnachtsmarkt: „Da stand der Weihnachtsmarkt!“ – „Genau der Weihnachtsmarkt!“
 - 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=600 · Zuschauertreffen, ein Stammgast: „Flax ist eigentlich das geilste, was es gibt.“ Adam war der Laden gleich sympathisch, „weil direkt vorne der Kicker ist“
 - 2019-08-23 · https://youtu.be/9JF8gojHPeY?t=0 · Spielewelt Schütte, Traditionsunternehmen seit 1864 (Video von 2021)
+- 2019-08-23 · https://youtu.be/9JF8gojHPeY?t=466 · Inventur im Spielzeugladen, die Schrauben werden geschätzt. Adam macht ein Ratespiel daraus, es zählt, „wer am nächsten dran liegt“
 - 2025-01-25 · https://youtu.be/7EESxS1l9fA?t=2300 · 2025: „Ich bin ein großer Fan von Gifhorn, ich war schon öfter da“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7731 · Podcast: „die Stadt ist ein bisschen irgendwie verflucht, keine Ahnung. Stadt aus Denunzianten.“
 - insgesamt 55 Erwähnungen
@@ -437,6 +440,7 @@ Stream am 9.11.17 mit Julian Schlichting als Fernseh-Tour: WDR, Dom, TV-Total-Ki
 - 2017-11-09 · https://youtu.be/98W60YgYYrU?t=375 · der legendäre TV-Total-Kiosk
 - 2017-11-09 · https://youtu.be/98W60YgYYrU?t=618 · Schanzenstraße, Schlag-den-Star-Studio
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=172 · Start der Fernseh-Tour vor dem WDR, den Adam vorher nicht verraten hatte: „Mit riesengroßen Buchstaben“
+- 2018-10-18 · https://youtu.be/DG3IfjUZakM?t=192 · er will zeigen, dass die Leute Nein sagen, wenn man vorher fragt. Gleich der Erste sagt Ja: „Das hat funktioniert!“
 - 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=869 · 2023: Kölner Karneval, „Feiern ohne Zoff und Stoff“, alkoholfreie Party für bis zu 900 Kinder und Jugendliche
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=0 · 2023: „die legendäre Rolltreppe, hier stand Monte damals“
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=303 · Silvester 2024: komplette Innenstadt Böllerverbotszone
@@ -528,6 +532,7 @@ Stream am 28.6.18. In mehreren Bars wird Adam der Zutritt verweigert, dann klapp
 - 2018-06-28 · https://youtu.be/Ma_ArBYCDu8?t=406 · Shishabar „Keine Ahnung“
 - 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=79 · Comicladen „Comics, Kitsch und Kunst“
 - 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=611 · Camera obscura, „so eine Livekamera, nur ohne Technik“
+- 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=1383 · Suche nach einem offenen Kiosk: „Hab einen geschlossenen gefunden, aber ansonsten …“
 - insgesamt 15 Erwähnungen
 
 ### München (Bayern)
@@ -614,6 +619,8 @@ Stream am 7.12.17 aus einer Siedlung, die „so klein ist, dass Wikipedia keine 
 - 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=84 · mobile Toilette für 50 Cent
 - 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=329 · Ferienhaus als „Winterresidenz“ mit Sauna
 - 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=599 · Restaurant Halali, 45 Minuten Wartezeit
+- 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=45 · so stellt er den Ort vor: „Ich verspreche, alles, was wir jetzt hier sehen, ist dann schon alles gewesen.“
+- 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=374 · die Führung durch das Ferienhaus ist dem Chat zu schnell: „Warum ist Adam so hektisch?“ und „Mach mal bitte langsamer.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3342 · Koblenz, letzte Talfahrt mit der Seilbahn: „Wir waren ja damals in der Sauna in Torfhaus und das war definitiv jetzt gerade wärmer.“
 - insgesamt 9 Erwähnungen
 
@@ -623,6 +630,8 @@ Stream am 13.9.18: Porta Nigra, Karl-Marx-Statue, Römerbrücke, Shot-Bar. Zusch
 - 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=213 · Karl-Marx-Statue, Geschenk aus China
 - 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=946 · BrunnenTV: „aus welcher Fontäne sprichst du?“
 - 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=1029 · Shot-Bar mit 200 Shots
+- 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=633 · seine Begleitung kennt sich kaum aus: „Willkommen beim neuen Projekt: Adam zeigt Einwohnern der Stadt ihre Stadt.“
+- 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=974 · BrunnenTV mit neuen Fachwörtern: „die energetische Nachvollziehbarkeit“, „perfekt ökonomisch“, „der Öffentlichkeit bisher nicht zugänglich“
 - 2024-08-22/25 · https://youtu.be/3tvfJlWPcZs?t=899 · 2024: „hässlich, auch die Porta Nigra“ (scherzhaft)
 - insgesamt 11 Erwähnungen
 
@@ -665,13 +674,17 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=272 · Ahlen: Kunstverein „mit extremen Positionen“, die nächste Ausstellung heißt offenbar „Excuse me for my exudate“: „das würde ich nicht übersetzen“
 - 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=691 · Ahlen: „Ahlen ist ja die Mammutstadt.“ … „Nicht jedes Mammut heißt Manfred.“
 - 2024-10-31 · https://youtu.be/dcHRftNgLNA?t=16 · Alsdorf: Energiemuseum in der Grube Anna 2
+- 2024-10-31 · https://youtu.be/dcHRftNgLNA?t=587 · Alsdorf: ein Besucher wundert sich: „Du kannst überall sein, aber du bist in Alsdorf. Was soll das?“
 - 2023-10-22 · https://youtu.be/GlUFEMIJ6Hs?t=0 · Bad Hersfeld: Lullusfest, „was machst du in Hersfeld, hier ist nichts los“
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=16 · Bad Homburg: Bahnhof sauber „wie ein Freizeitpark“, Adam vermutet dort reiche Banker
 - 2019-02-21 · https://youtu.be/ebEfzu1IA5U?t=0 · Baden-Baden: Spielbank
+- 2019-02-21 · https://youtu.be/ebEfzu1IA5U?t=20 · Baden-Baden: wie sind die Leute hier so? Offenbar ein junger Einheimischer: „Man sieht mehr Stöcke als Beine.“
 - 2017-10-26 · https://youtu.be/7eHTOjdFKI0?t=118 · Berchtesgaden: Lost Place Hotel, Obersalzberg **[kein Gag]**
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=1693 · Berchtesgaden: im Schaufenster steht, der Spielzeugladen sei gegenüber: „Jetzt bin ich gegenüber. Nur leider ist hier gar nichts.“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=7905 · Berchtesgaden: im verlassenen Hotel: „Ausgang zum Markt, wie süß.“ Dahinter ist alles zugewachsen: „Stattdessen sind jetzt Sträucher.“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=9299 · Berchtesgaden: Nachtrag zum verlassenen Hotel: Auch John F. Kennedy soll dort gewesen sein, „habe ich eben noch gelesen, war auch drin“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2455 · Bremen: „Wir haben nämlich das Problem, dass wir keine Bremer finden.“ – „Ich bin aber auch erst seit einem Jahr Bremerin.“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2647 · Bremen: der Slogan auf dem fertigen Entwurf: „You're welcome to Bremen oder was weiß ich“
 - 2026-04-26 · https://youtu.be/ilYym2LFz14?t=498 · Bröllin (Vorpommern): Show-Dreh mit Joko, der die Zuschauer spontan einlädt: „wenn ihr Bock habt, noch rumzukommen, man kann hier heute 100.000 Euro gewinnen.“ (der Ortsname ist verhört: „Brolin“)
 - 2017-06-15 · https://youtu.be/1uBMOboKq7c?t=13 · Buxtehude: mit Vivi, Hase und Igel, Fleetball
 - 2025-08-14 · https://youtu.be/nLK-0cZH8kM?t=71 · Chemnitz: Pinguine, die Chemnitz und die Antarktis verbinden
@@ -683,6 +696,7 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2024-03-26 · https://youtu.be/4Fkmi5RofwM · Dassow: Outpost One
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=264 · Dautphetal: Ort des Mystery-Automaten
 - 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=0 · Fränkisch-Crumbach: Muschelfest
+- 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=31 · Fränkisch-Crumbach: das erste Lob: „Allgemein schöner Boden.“
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=8 · Freiburg: Automaten-Center am Bahnhof, Start der Alpentour
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=602 · Freiburg: Salat aus dem Automaten, aber keine Gabel: „eigentlich gibt es überall, wo es Eis gibt, auch einen Löffel.“
 - 2019-10-31 · https://youtu.be/bYba-jXPI6Q?t=0 · Geiselwind: Freizeit-Land, Geisterhaus
@@ -718,11 +732,13 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=642 · Schierstein (Wiesbaden): Hafenfest, Dyckerhoff-Brücke
 - 2023-03-05 · https://youtu.be/Vayg1c8GCdo?t=140 · Schriesheim: Mathaisemarkt
 - 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=50 · Siegen: „jahrelang Baustellen“, höchste Pro-Kopf-Verschuldung in NRW
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=1068 · Siegen: die Falschmeldung eines Satireportals, offenbar im Bus als Neuigkeit gehört: „Die wollen den Bahnhof auf 50 Gleise ausbauen.“
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=40 · Speyer: Kaiserdom, spätester Weihnachtsmarkt
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=176 · Speyer: Figur eines Jakobspilgers: „Früher waren die Leute halt ein bisschen größer.“
 - 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=21 · Stade: Nudelschmiede, Ratskeller
 - 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=33 · Stade: Nudelschmiede mit Schokoladennudeln; ein Gastronom aus Bayern hat 25 Kilo Biernudeln bestellt
 - 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=203 · Sülze: „kein Dorf, ein Wohnplatz“
+- 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=285 · Sülze: eine Dose Sülze ist „die höchste Auszeichnung, die es gibt in diesem Stream“
 - 2024-08-27 · https://youtu.be/rAtP2r3faq8 · Sylt: VR-Test, „Fiebertraum Sylt“
 - 2024-08-27 · https://clips.twitch.tv/BenevolentEasyCheeseBCouch-4hv09qnDX4uWTksa · Sylt: Adam will am Wasser Socken und Schuhe sauber wieder anziehen, „jetzt kurz den Schuh hier“ einklemmen, fällt hinein, und danach fehlt eine violette Socke
 - 2018-12-20 · https://youtu.be/wgC-bHSNANk?t=19 · Timmendorfer Strand: der „seltsamste Zuschauer-Gast“
@@ -791,6 +807,7 @@ TwitchCon 2023 und die Olympischen Spiele 2024 (Eröffnung im Ausnahmezustand, F
 - 2015-06-14 (Upload) · https://youtu.be/WrOy1hmGNl0?t=816 · St. James's Park, Buckingham Palace, Big Ben
 - 2015-06-14 (Upload) · https://youtu.be/WrOy1hmGNl0?t=1238 · Brixton-Markt, „Dealerzone, aber die verkaufen schöne Früchte“
 - 2015-06-14 (Upload) · https://youtu.be/WrOy1hmGNl0?t=2375 · Lenkrad „auf der falschen Seite“
+- 2015-06-14 (Upload) · https://youtu.be/WrOy1hmGNl0?t=2506 · 2015, nach Straßendealern, Markt und langem Stau: „Du hast mir die allerbesten Plätze gezeigt.“ (deutsche Untertitel)
 - 2018-03-08 · https://youtu.be/PWikA-k9R48?t=5 · „SkylineTV live aus dem Londoner Stadtteil Camden Town“
 - 2018-03-08 · https://youtu.be/PWikA-k9R48?t=583 · Foto am „Hogwarts Express“
 - 2018-03-08 · https://youtu.be/PWikA-k9R48?t=1111 · LEGO-Skyline von London
@@ -917,6 +934,7 @@ Dinxperlo 2018 als Grenzort zu Bocholt. Amsterdam kam 2022 mit Knossi („Knossi
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=9064 · „Promis“ und Frikandel
 - 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=583 · zwei Damen wollen „das Amsterdam-Lied singen“: „Das ist unser Urlaubsziel für nächstes Jahr.“
 - 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk?t=158 · Amsterdam: Coffeeshop Greenhouse, Automatenrestaurant
+- 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk?t=944 · Amsterdam: „Die Stimmung ist schon auf jeden Fall hochpreisig hier.“
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=0 · TwitchCon Rotterdam, „ohne Ausschluss von der Messe“
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=858 · TwitchCon Rotterdam, in der stillen Puzzle-Ecke geht offenbar der Feueralarm los: „Das war jetzt kein Lottogewinn, kein Jackpot.“
 - insgesamt 11 Erwähnungen
@@ -1033,6 +1051,7 @@ Palma am 30.8.18 (Kathedrale, „erste Stadt mit gelungener Brustverkleinerung�
 - 2018-08-30 · https://youtu.be/yHwhxv_Gzxk?t=195 · Sonnenuhr, Spanien in der „falschen“ Zeitzone **[kein Gag: Geschichte]**
 - 2018-08-30 · https://youtu.be/yHwhxv_Gzxk?t=923 · Statue: „erste Stadt weltweit mit gelungener Brustverkleinerung“
 - 2022-05-08 · https://youtu.be/umCEly-B8Qg?t=0 · 2022: Ballermann, Megapark
+- 2022-05-09 · https://youtu.be/bGovAwsaO2g?t=0 · Knossi und Adam gehen vom Strand in Palma: „Wir sind jetzt weg, die Belästigung hört jetzt auf.“
 - 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=1361 · Plan „ein Stream vernünftig mit Kultur und dann ein Tag Asozialität“
 - 2025-10-12 · https://youtu.be/qprz8VpPekI?t=731 · „Starter Kit für den Megapark“ als Souvenir
 - insgesamt 18 Erwähnungen
@@ -1052,6 +1071,7 @@ Valencia am 14.6.18 mit Ausflug in die Quellen von Montanejos. Bilbao am 9.5.19 
 Drei Streams im Januar 2018 (18.–20.1.) plus Making-Of. Gezeigt werden Signal Hill, Tafelberg, Bo-Kaap, V&A Waterfront und Robben Island. In die Townships geht Adam bewusst nicht. Wegen der Dürre gibt es kaum Brunnen. Am Trinkbrunnen fühlt er sich „wie eine Katze“, und eine Spende für „Schönbrunnen, Baden“ bringt Herrn Schönbrunn ins Spiel: ein Wortspiel mit dem Baden im Brunnen, das Adam erst anderthalb Minuten später versteht.
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=16 · Signal Hill, „weil man da ein wunderbares Signal hat“
 - 2018-01-18/20 · https://youtu.be/Z-eX-SwT8Is?t=227 · Townships, „Eskalationsreserven lieber auf Deutschland verschieben“ **[kein Gag]**
+- 2018-01-18/20 · https://youtu.be/KgxbC_v_Z24?t=1045 · im Restaurant: „Jetzt stellt euch das 1,4-fach besser vor, das ist das Niveau des Fleisches.“
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=166 · Bo-Kaap
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=2003 · zweimal auf dem Tafelberg, nie Affen gesehen
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=2142 · kaum Brunnen, Pools und Autowaschen verboten
@@ -1085,7 +1105,9 @@ Drei Streams im Januar 2018 (18.–20.1.) plus Making-Of. Gezeigt werden Signal 
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=838 · Grand Central, die berühmte Decke: „da habe ich jetzt auch mehr erwartet. Spaß.“
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=913 · Aussichtsturm Summit, direkt am Bahnhof: „knapp 400 Meter groß“, oben Spiegelraum, Bälle und eine Glasplatte
 - 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=157 · Nintendo Store: Mario-Röhre gekauft
+- 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=430 · „In keiner anderen Stadt habe ich gesehen, dass die so dampfen können, die ganzen Gullys.“
 - 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=966 · Helikopter: Freiheitsstatue „gar nicht so groß“
+- 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=1093 · im Hubschrauber: „Die Aussicht auf die Freiheitsstatue statt von der Freiheitsstatue finde ich auch noch mal sehr genial.“
 - 2025-10-12 · https://youtu.be/qprz8VpPekI?t=1117 · Originalfoto vom Fotomenschen am Times Square
 - insgesamt rund 35 Erwähnungen
 
@@ -1097,9 +1119,12 @@ Vom 28.12.21 bis 11.1.22 tägliche Streams. Seattle im Schneechaos „ohne Streu
 - 2021-12-28 · https://youtu.be/5ByMA-cwhyk?t=855 · Seattle: Das große Glashaus hält Adam für ein Pflanzenmuseum, ein Passant klärt auf, es sei nur für Mitarbeiter einer Firma
 - 2021-12-29 · https://youtu.be/HbYc0dIOaOU?t=462 · Seattle, im Aufzug der Space Needle darf offenbar nicht gesprochen werden: „No-talking-Elevators. Krass.“
 - 2021-12-30 · https://youtu.be/qXsr0KcTiqU · Schwein „Rachel“ am Pike Place Market geritten
+- 2021-12-30 · https://youtu.be/tzqvhAvMlH4?t=443 · rasante Fahrt durch Seattle: „Kalkuliert waren zehn Minuten“, nach vier Minuten sind sie da
 - 2022-01-01 · https://youtu.be/DveQdqttqB8?t=91 · Versuche, in die Twitch-Zentrale zu kommen
 - 2022-01-01 · https://youtu.be/DveQdqttqB8?t=493 · San Francisco, kleine Mietautos für Touristen: „Mit Sprachbox sogar.“
 - 2022-01-02 · https://youtu.be/pyNlLqulXNk?t=1072 · Golden Gate: „sieht real gar nicht mal so schlecht aus“
+- 2022-01-02 · https://youtu.be/pyNlLqulXNk?t=0 · Stadtporträt: „San Francisco ist eine stadtähnliche Gegend irgendwo an der alten Pazifikseite.“
+- 2022-01-02 · https://youtu.be/pyNlLqulXNk?t=222 · an den Kurven der Lombard Street: „Man kann auch zu Fuß runter. Das können wir jetzt gerne machen, der Fußweg ist allerdings gerade.“
 - 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=709 · ältester McDonald's der Welt (1953)
 - 2022-01-09 · https://youtu.be/mTH8ElEvwgc?t=8 · Los Angeles, SoFi Stadium wenige Stunden vor einem NFL-Spiel
 - insgesamt 45 Erwähnungen
@@ -1139,6 +1164,7 @@ Texas-Roadtrip im Frühjahr 2024: Houston Space Center, Walmart, Brenham, Ziplin
 - 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=773 · Fredericksburg, der erste Laden der US-Reise mit Fotoverbot: „Nein, wir sind in der deutschen Stadt angekommen.“ … „hier wird alles verboten.“
 - 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=997 · Fredericksburg, zweisprachige Schilder: „Nein, die meinen gar nicht den Main, oder? Ach nein, weil es die Main Street ist. Ich habe erst gelesen, am Main.“
 - 2024-03-08 · https://youtu.be/oCXGwkaOkxw?t=0 · Fort Worth: „Danke Bauer Horst“
+- 2024-03-08 · https://youtu.be/oCXGwkaOkxw?t=1242 · im größten Sportladen von Texas gibt es Unterhosen einer Fernsehserie: „Typischer Sportler.“
 - 2024-07-15 · https://youtu.be/okAdoKcjzRI?t=39 · Storm Chasing Richtung Iowa
 - 2024-07-17 · https://youtu.be/MZrSvK8ITH8?t=0 · Chicago: das unfreundlichste Restaurant
 - 2024-07-17 · https://clips.twitch.tv/EndearingGiftedBottlePeteZarollTie-XliuHgqU4rLKtDY5 · Chicago, das unfreundlichste Restaurant: „So, habe ich mich schon schlecht benommen, ja?“ – „Natürlich. Du bist durch die Tür gelaufen.“ Auch im Video: https://youtu.be/MZrSvK8ITH8?t=185
@@ -1164,6 +1190,7 @@ Das Miniatur Wunderland in Hamburg besuchte Adam 2018 mit Holger, auch hinter de
 - 2018-03-29 · https://youtu.be/zUHy6tWesk8?t=291 · hinter den Kulissen, Knuffingen
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=7088 · in den Osterferien „bis 1 Uhr nachts offen“, darüber wundern sich die ersten Zuschauer
 - 2025-02-15 · https://youtu.be/iELgQN57kLc?t=556 · 2025: Modell des Hamburger Hauptbahnhofs
+- 2025-02-15 · https://youtu.be/iELgQN57kLc?t=1347 · ein Außerirdischer telefoniert im Modell nach Hause: „Und wenn er keinen Empfang hat, dann nimmt er einfach die Konkurrenz.“
 - insgesamt 10 Erwähnungen
 
 ### Freizeitparks
@@ -1287,6 +1314,7 @@ Vom Landshuter Tribünenfest 2017 über Oktoberfest und Hamburger Dom bis zu Kar
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=1096 · Krakau 2017: Urlauber Patrick findet, „jeder deutsche Weihnachtsmarkt kackt ab“ gegen Krakau und Breslau. Adam: „das ist eine Einschätzung, die ich teile“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3972 · Krakau 2017: Was hat die Wurst gekostet? „Das ist nämlich für den Weihnachtsmarkt Wurstindex, den ich erhebe.“ – „Wunderbar. Aber wir haben keine Würste gegessen.“
 - 2018-04-05 · https://youtu.be/DpMPMoUFoVY?t=420 · Nürnberger Volksfest mit Themenabend Atlanta
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=554 · Adams eigener Weihnachtsmarkt in Gifhorn: „Minutenlang streamt Adam, wie er seinen Weihnachtsmarktstand aufbaut, bis er irgendwann ‚sofort fertig‘ ist.“
 - 2019-04-11 · https://youtu.be/227lNZ6fpMk?t=163 · Hamburger Dom mit Holger Kreymeier
 - 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=0 · 2021: Rauswurf vom Weihnachtsmarkt Fulda
 - 2023-02-20 · https://youtu.be/OuXA1ciZGTQ?t=74 · 2023: „Es ist 11:11 Uhr, aber keine Stimmung“

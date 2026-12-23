@@ -47,7 +47,7 @@ function goreGeometry(link, rampSec, prev, next, uMax) {
 }
 
 /** Abgesenktes Endstück der Autobahnplanke: von s0 (am Boden) bis s1 (volle Höhe), x fest. */
-function railEnd(rails, solid, x, s0, s1, sRef) {
+function railEnd(rails, posts, x, s0, s1, sRef) {
   const n = 8;
   let prev = null;
   for (let i = 0; i <= n; i++) {
@@ -75,7 +75,7 @@ function railEnd(rails, solid, x, s0, s1, sRef) {
     prev = { a, b, c, d };
   }
   // ein Pfosten am Übergang zur vollen Höhe
-  boxInto(solid, x + 0.17, 0.4, -(s1 - sRef), 0.05, 0.4, 0.035, POST);
+  boxInto(posts, x + 0.17, 0.4, -(s1 - sRef), 0.05, 0.4, 0.035, POST);
 }
 const POST = new THREE.Color(0x8e9398);
 
@@ -403,11 +403,11 @@ export class Junctions {
     }
     // Planke der Autobahn: Endstück am Ende der Lücke (an einem Ende der Autobahn gibt es dort keine Planke mehr)
     const rails = new GeoBuf();
-    const solid = new GeoBuf({ color: true, uv: false });
-    if (type === 'exit' && !forced) railEnd(rails, solid, AB_RAIL, link.s + RAIL_U - 4, link.s + RAIL_U, link.s);
-    else if (type === 'merge') railEnd(rails, solid, AB_RAIL, link.s - RAIL_U + 4, link.s - RAIL_U, link.s);
+    const posts = new GeoBuf({ color: true, uv: false });
+    if (type === 'exit' && !forced) railEnd(rails, posts, AB_RAIL, link.s + RAIL_U - 4, link.s + RAIL_U, link.s);
+    else if (type === 'merge') railEnd(rails, posts, AB_RAIL, link.s - RAIL_U + 4, link.s - RAIL_U, link.s);
     this.addMesh(g, rails, mats.rail, false);
-    this.addMesh(g, solid, mats.solid, true);
+    this.addMesh(g, posts, mats.solid, false);
     // Baken vor der Ausfahrt
     if (type === 'exit') {
       BEACON_D.forEach((d, i) => {

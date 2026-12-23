@@ -10,9 +10,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input, menuPadState, GLOBAL_KEYS } from '../src/input.js';
-import { TOUCH_BUTTONS, TOUCH_LABELS } from '../src/ui/touch.js';
+import { AKTIONEN, TOUCH_BUTTONS, TOUCH_LABELS } from '../src/ui/touch.js';
 import { FULLSCREEN_KEY } from '../src/ui/fullscreen.js';
-import { controlRows, keyName, padName, touchOf, touchNowOf, deviceKey } from '../src/ui/controls.js';
+import { controlRows, keyName, padName, touchOf, deviceKey } from '../src/ui/controls.js';
 import { TIPS, ORDER } from '../src/ui/first-tips.js';
 import { hintRows } from '../src/ui/drive-hint.js';
 import { FEEDBACK } from '../src/ui/menus.js';
@@ -64,6 +64,10 @@ ok(padName(PAD_DRIVE.left) === '✚ ←' && padName(PAD_DRIVE.right) === '✚ �
 for (const t of TOUCH_BUTTONS) {
   const rs = rowOf(t.action);
   ok(rs.length > 0, `Touch ${t.label}: keine Zeile`);
+  if (t.action === 'aktion') {
+    for (const a of Object.keys(AKTIONEN)) ok(rows.some((r) => r.touch.includes(touchOf(a))), 'Aktionstaste fehlt für ' + a);
+    continue;
+  }
   for (const r of rs) ok(r.touch.includes(touchOf(t.action)), `Touch ${t.label}: fehlt in „${r.text}“`);
 }
 ok(rowOf('left')[0].touch.includes(TOUCH_LABELS.drag) && chips(rowOf('left')[0].touch).includes(TOUCH_LABELS.left) && chips(rowOf('right')[0].touch).includes(TOUCH_LABELS.right), 'Touch-Lenken fehlt');
@@ -74,7 +78,7 @@ const realKeys = new Set([...Object.keys(ACTIONS), FULLSCREEN_KEY].map(keyName))
 const realPad = new Set([...Object.keys(PAD_BUTTONS).map((i) => padName(+i)), ...PAD_DRIVE.gas.map(padName), ...PAD_DRIVE.brake.map(padName), '✚', '←', '→']);
 if (PAD_DRIVE.stick === 0 || PAD_DRIVE.stick === 2) realPad.add(PAD_DRIVE.stick === 0 ? 'Linker Stick' : 'Rechter Stick');
 // Touch: die Knöpfe der Liste, Lenken und Pedale und Dinge, die es im Spiel wirklich gibt (Quelle geprüft)
-const realTouch = new Set([...TOUCH_BUTTONS.map((t) => touchOf(t.action)), ...TOUCH_BUTTONS.filter((t) => t.now).map((t) => touchNowOf(t.action)), ...Object.values(TOUCH_LABELS), '⛶ im Menü', '✕ am Tipp', '📻 in der Pause']);
+const realTouch = new Set([...TOUCH_BUTTONS.map((t) => touchOf(t.action)), ...Object.keys(AKTIONEN).map(touchOf), ...Object.values(TOUCH_LABELS), '⛶ im Menü', '✕ am Tipp', '📻 in der Pause']);
 ok(/radioLabel\(\), 'radio'/.test(src('src/ui/menus.js')), 'Radio-Knopf 📻 in der Pause fehlt');
 // fullscreenchange schreibt nur die Vollbild-Knöpfe um, nicht das Radio daneben (sonst zweimal „Vollbild beenden“, 27.11.)
 ok(/onFullscreenChange\([\s\S]{0,300}querySelectorAll\('\.fs-btn\[data-action="vollbild"\]'\)/.test(src('src/ui/menus.js')), 'Vollbild-Wechsel benennt auch das Radio um');
@@ -108,7 +112,7 @@ for (const id of ORDER) {
     if (action && device !== 'touch') ok(TIPS[id].rows(device)[0][0][0] === deviceKey(action, device), `Tipp ${id} (${device}): nicht die erste Belegung`);
   }
 }
-ok(TIPS.laden.rows('gamepad')[0][0][0] === padName(4) && padName(4) === 'LB', 'Laden-Tipp am Gamepad: nicht LB');
+ok(TIPS.laden.rows('gamepad')[0][0][0] === padName(5) && padName(5) === 'RB', 'Laden-Tipp am Gamepad: nicht RB');
 ok(TIPS.brunnen.rows('gamepad')[0][0][0] === padName(5) && padName(5) === 'RB', 'BrunnenTV-Tipp am Gamepad: nicht RB');
 for (const device of ['keyboard', 'gamepad']) {
   const real = device === 'keyboard' ? realKeys : new Set([...realPad, 'Stick']);
@@ -248,8 +252,8 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   const { Menus } = await import('../src/ui/menus.js');
   const { DEFAULT_SAVE } = await import('../src/save.js');
   const US = Object.fromEntries([...Object.keys(ACTIONS), FULLSCREEN_KEY].map((c) => [c, keyName(c)]));
-  const AZERTY = { KeyQ: 'a', KeyW: 'z', KeyE: 'e', KeyR: 'r', KeyA: 'q', KeyS: 's', KeyD: 'd', KeyF: 'f', KeyH: 'h', KeyK: 'k', KeyL: 'l', KeyM: ',', KeyZ: 'w', KeyC: 'c', KeyV: 'v', KeyB: 'b', KeyP: 'p', Semicolon: 'm', Digit1: '&', Space: ' ' };
-  const DVORAK = { KeyQ: "'", KeyW: ',', KeyE: '.', KeyR: 'p', KeyA: 'a', KeyS: 'o', KeyD: 'e', KeyF: 'u', KeyH: 'd', KeyK: 't', KeyL: 'n', KeyM: 'm', KeyZ: ';', KeyC: 'j', KeyV: 'k', KeyB: 'x', KeyP: 'l', Semicolon: 's', Space: ' ' };
+  const AZERTY = { KeyQ: 'a', KeyW: 'z', KeyE: 'e', KeyR: 'r', KeyA: 'q', KeyS: 's', KeyD: 'd', KeyF: 'f', KeyH: 'h', KeyK: 'k', KeyL: 'l', KeyM: ',', KeyZ: 'w', KeyX: 'x', KeyC: 'c', KeyV: 'v', KeyB: 'b', KeyP: 'p', Semicolon: 'm', Digit1: '&', Space: ' ' };
+  const DVORAK = { KeyQ: "'", KeyW: ',', KeyE: '.', KeyR: 'p', KeyA: 'a', KeyS: 'o', KeyD: 'e', KeyF: 'u', KeyH: 'd', KeyK: 't', KeyL: 'n', KeyM: 'm', KeyZ: ';', KeyX: 'q', KeyC: 'j', KeyV: 'k', KeyB: 'x', KeyP: 'l', Semicolon: 's', Space: ' ' };
   const BUCHSTABEN = Object.keys(US).filter((c) => /^Key[A-Z]$/.test(c));
   const setL = typeof ctl.setKeyLayout === 'function' ? ctl.setKeyLayout : null;
   ok(setL && typeof ctl.loadKeyLayout === 'function', 'controls.js: keine Belegung der Tastatur (setKeyLayout, loadKeyLayout)');
@@ -356,7 +360,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
 // eine, die am Gerät des Spielers die Aktion auslöst. (Die Hinweise am Kaugummiautomaten prüft kaugummi-test 7c.)
 {
   const { setKeyLayout } = await import('../src/ui/controls.js');
-  const DVORAK = { KeyB: 'x', KeyL: 'n', KeyK: 't' };
+  const DVORAK = { KeyE: '.', KeyB: 'x', KeyL: 'n', KeyK: 't' };
   const namen = (action, device) =>
     device === 'gamepad'
       ? Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === action).map((i) => 'Knopf ' + padName(+i))
@@ -372,8 +376,12 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
       g.device = device;
       // neben einem Brunnen auf dem Weg und einer Ladesäule (Game.wayOffer, Akku.chargeOffer)
       g.wayOffer = () => ({});
-      g.akku.chargeOffer = () => true;
       sim.log.toast.length = 0;
+      sim.step(0.2);
+      g.wayOffer = () => null;
+      g.akku.chargeOffer = () => true;
+      sim.step(0.2);
+      g.akku.chargeOffer = () => null;
       sim.step(0.2);
       // OMIs Akku-Warnung mit dem Angebot „Ladestopp einplanen“ (wie stopp-test: Akku 22 %, ein Park voraus)
       const park = { name: 'Ladepark Testhausen', km: 12, m: 2000, realM: 300, park: 1, post: -1, planned: false };
@@ -385,7 +393,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
       g.akku.journeyBattery();
       g.t += 1;
       for (const q of g.queue.splice(0)) q.fn();
-      for (const [key, action, vor] of [['brunnenHier', 'brunnen', '⛲ BrunnenTV hier: '], ['ladenHier', 'ladestopp', '🔌 Ladesäule: Jetzt laden mit '], ['ladestopp', 'ladestopp', '🔌 Ladestopp einplanen: ']]) {
+      for (const [key, action, vor] of [['brunnenHier', 'aktion', '⛲ BrunnenTV hier: '], ['ladenHier', 'aktion', '🔌 Ladesäule: Jetzt laden mit '], ['ladestopp', 'aktion', '🔌 Ladestopp einplanen: ']]) {
         const t = sim.log.toast.find((x) => x.key === key);
         const soll = namen(action, device).map((k) => vor + k);
         n++;
@@ -532,7 +540,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   const { Menus, ONCE_KEYS } = await import('../src/ui/menus.js');
   const { MapScreen } = await import('../src/ui/mapscreen.js');
   const { bindFullscreenKey } = await import('../src/ui/fullscreen.js');
-  const CODES = [...new Set([...Object.keys(ACTIONS), FULLSCREEN_KEY, 'KeyX', 'Digit1', 'Backspace', 'Tab', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'PageUp', 'PageDown', 'NumpadEnter', 'ShiftLeft', 'ControlLeft', 'AltLeft'])];
+  const CODES = [...new Set([...Object.keys(ACTIONS), FULLSCREEN_KEY, 'KeyU', 'Digit1', 'Backspace', 'Tab', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'PageUp', 'PageDown', 'NumpadEnter', 'ShiftLeft', 'ControlLeft', 'AltLeft'])];
   const MODS = ['ctrlKey', 'altKey', 'metaKey'];
   const body = { tagName: 'BODY' };
   const key = (code, more = {}) => ({ code, key: code, timeStamp: 0, target: body, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...more });

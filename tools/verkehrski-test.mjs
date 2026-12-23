@@ -41,6 +41,7 @@
 //   node tools/verkehrski-test.mjs            – prüfen
 //   node tools/verkehrski-test.mjs --zahlen   – dazu jede gemessene Zahl zeigen
 //   … --teil=2 --keime=6 --ab=3 --min=20      – nur ein Teil; Teil 2 mit sechs Keimen ab Keim 3, je 20 Spielminuten
+import { readFileSync } from 'node:fs';
 import { Group } from 'three';
 import { lauf, zusammen, buehne, pkwFahrer, lkwFahrer, masse, LaborVerkehr, Fahrer, Beobachter, autobahnEnde, KMH, LANE } from './lib/verkehrslabor.mjs';
 import { laneOverlap } from '../src/world/traffic.js';
@@ -3416,32 +3417,67 @@ function teil4() {
       ok(g.warnt < 1, `${wer} am Stauende will hinaus, Gegenprobe (der Wunsch geht vor): Er warnte ${f1(g.warnt)} s`);
     }
 
-    // (3) Mini Adam fährt selbst auf das Stauende zu. Der vor ihm warnt, bis er steht, und nicht länger; danach warnt der
-    // Nächste, der hinter ihm hält. Gegenprobe: wie bis dahin.
-    const adamHinten = (Verkehr) => {
-      const P = new Fahrer({ kmh: 130, lane: 2, s: -300 });
+    // (3) Mini Adam fährt selbst auf das Stauende zu. Er ist dort einer wie alle: Der vor ihm hört auf, wenn er steht, und
+    // sein Tesla warnt, bis der Nächste hinter ihm steht; danach warnt der. Dunkel ist das Stauende nie, und rollt die
+    // Schlange weiter, geht auch seiner aus. Gegenproben: wie bis dahin (nur nach einer scharfen Bremsung), und Mini Adam
+    // steht genauso lange da, ohne dass sich vor ihm etwas staut – dann bleibt sein Warnblinker aus.
+    const adamHinten = (Verkehr, frei = false) => {
+      const P = new Fahrer({ kmh: 130, lane: 2, s: -300, plan: frei ? (t, p) => (p.wunsch = t > 5 && t < 25 ? 0 : 36) : null });
       const B = buehne({ Verkehr, spieler: P });
-      const vorn = schlangen((hinten, lane, kmh, o) => B.auto(-hinten, lane, kmh, o)).spur2.pop();
+      const { spur2, erste } = frei ? { spur2: [null], erste: [] } : schlangen((hinten, lane, kmh, o) => B.auto(-hinten, lane, kmh, o));
+      const vorn = spur2.pop();
       const n = B.auto(-520, 2, 130, { bleibt: true });
-      const r = { dunkel: 0, noch: 0, hinten: 0, zeit: 0 };
-      let steht = null;
-      B.spiele(40, (t) => {
-        if (steht === null && P.speed < 0.3) steht = t;
-        if (steht === null && vorn.blink !== 2) r.dunkel += DT;
-        if (steht !== null && vorn.blink === 2) r.noch = t - steht;
-        if (n.speed < 0.3) {
+      // (dunkel: so lange warnt keiner der drei, seit einer von ihnen damit anfing · ab: so lange warnt Mini Adam schon, wenn
+      // er steht · weg: so oft geht sein Warnblinker aus, bevor der Nächste steht · vorn, noch: so lange warnen der vor ihm
+      // und er selbst noch, wenn der Nächste dahinter steht · hinten: so lange warnt der hinter ihm, während er steht ·
+      // aus: so lange warnt noch einer, wenn die Schlange wieder rollt · adam: so lange warnt Mini Adam im Ganzen)
+      const r = { dunkel: 0, ab: 0, weg: 0, vorn: 0, noch: 0, hinten: 0, zeit: 0, aus: 0, adam: 0 };
+      let [an, steht, folgt, rollt, vorher, begonnen] = [null, null, null, null, false, false];
+      B.spiele(62, (t) => {
+        const adam = B.tr.P.blink === 2;
+        const hell = adam || n.blink === 2 || (!!vorn && vorn.blink === 2);
+        if (adam) r.adam += DT;
+        if (adam && an === null) an = t;
+        if (steht === null && P.speed < 0.3) {
+          steht = t;
+          r.ab = an === null ? -Infinity : t - an;
+        }
+        if (folgt === null && n.speed < 0.3) folgt = t;
+        if (t > 40) {
+          for (const c of erste) c.halt = false;
+          if (rollt === null && P.speed > 3) rollt = t;
+          if (hell && rollt !== null) r.aus = t - rollt;
+          return;
+        }
+        begonnen ||= hell;
+        if (begonnen && !hell) r.dunkel += DT;
+        if (vorher && !adam && folgt === null) r.weg++;
+        vorher = adam;
+        if (steht !== null && vorn && vorn.blink === 2) r.vorn = t - steht;
+        if (folgt !== null) {
+          if (adam) r.noch = t - folgt;
           r.zeit += DT;
           if (n.blink === 2) r.hinten += DT;
         }
       });
+      r.rollt = rollt !== null;
       return r;
     };
     {
       const r = adamHinten(LaborVerkehr);
       const g = adamHinten(NurNachDerBremsung);
-      zeige(`Mini Adam fährt auf das Stauende zu: Der vor ihm warnt, bis er steht (${f1(r.dunkel)} s dunkel), und noch ${f1(r.noch)} s; der hinter ihm steht ${f1(r.zeit)} s und warnt ${f1(r.hinten)} s (wie bis dahin: ${f1(g.dunkel)} s dunkel, hinten ${f1(g.hinten)} s)`);
-      ok(r.dunkel < 0.1 && r.noch > 0 && r.noch < 3.2 && r.zeit > 5 && r.hinten > r.zeit - 0.1, `Mini Adam fährt auf das Stauende zu: Der vor ihm war ${f1(r.dunkel)} s dunkel und warnte noch ${f1(r.noch)} s, als er stand; der hinter ihm warnte ${f1(r.hinten)} s von ${f1(r.zeit)} s`);
-      ok(g.dunkel > 5 && g.hinten < 3.2, `Mini Adam fährt auf das Stauende zu, Gegenprobe (gewarnt wird nur nach einer scharfen Bremsung): ${f1(g.dunkel)} s dunkel, der hinter ihm warnte ${f1(g.hinten)} s`);
+      const f = adamHinten(LaborVerkehr, true);
+      zeige(`Mini Adam fährt auf das Stauende zu: Er warnt ${f1(r.ab)} s, bevor er steht, und noch ${f1(r.noch)} s, wenn der Nächste steht; der vor ihm noch ${f1(r.vorn)} s, der hinter ihm ${f1(r.hinten)} von ${f1(r.zeit)} s; dunkel ${f1(r.dunkel)} s; aus ${f1(r.aus)} s nach dem Anfahren (wie bis dahin: Mini Adam ${f1(g.adam)} s, ${f1(g.dunkel)} s dunkel; ohne Stau vor ihm: Mini Adam ${f1(f.adam)} s)`);
+      ok(r.ab > 1 && r.weg === 0 && r.noch > 0 && r.noch < 3.2 && r.dunkel === 0, `Mini Adam fährt auf das Stauende zu: Er warnte ${f1(r.ab)} s, bevor er stand, ${r.weg}-mal unterbrochen, und noch ${f1(r.noch)} s, als der Nächste stand; das Stauende war ${f1(r.dunkel)} s dunkel`);
+      ok(r.vorn > 0 && r.vorn < 3.2 && r.zeit > 5 && r.hinten > r.zeit - 0.1, `Mini Adam fährt auf das Stauende zu: Der vor ihm warnte noch ${f1(r.vorn)} s, als er stand; der hinter ihm ${f1(r.hinten)} s von ${f1(r.zeit)} s`);
+      ok(r.rollt && r.aus < 5, `Mini Adam fährt auf das Stauende zu: Die Schlange ${r.rollt ? `rollte, und nach ${f1(r.aus)} s warnte noch einer` : 'fuhr nicht an'}`);
+      ok(g.adam === 0 && g.dunkel > 5 && g.hinten < 3.2, `Mini Adam fährt auf das Stauende zu, Gegenprobe (gewarnt wird nur nach einer scharfen Bremsung): ${f1(g.dunkel)} s dunkel, er selbst warnte ${f1(g.adam)} s, der hinter ihm ${f1(g.hinten)} s`);
+      ok(f.adam === 0, `Mini Adam steht, ohne dass sich vor ihm etwas staut: Er warnte ${f1(f.adam)} s`);
+      // und die Leuchten des Tesla zeigen es: der Ausdruck aus main.js, ausgewertet (die Lampen selbst: tesla-test)
+      const [, was] = /tesla\.setBlink\((.+)\);/.exec(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')) || [];
+      const zeigt = was ? new Function('state', 'traffic', `return ${was};`) : () => null;
+      const lampen = [['drive', 2], ['drive', 0], ['title', 2]].map(([state, blink]) => zeigt(state, { P: { blink } }));
+      ok(lampen.join() === '2,0,0', `main.js schaltet am Tesla ${lampen.join(', ')} statt 2, 0, 0 (warnt auf der Fahrt, warnt nicht, Titel)`);
     }
 
     // (4) Zieht der Letzte hinaus, warnt wieder der vor ihm – sobald jener die Richtung zeigt. Gegenprobe: Er zählt noch

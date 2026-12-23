@@ -56,12 +56,11 @@ export function tipsTick(dt, ctl, camera) {
   const input = m.input;
   const p = game.player;
   // frei: kein Halt am Brunnen oder an der Säule, keine Folge, und „So steuerst du“ hat den Platz geräumt
-  const free = !game.charging && !game.tv && !game.navi.stopping && !driveHintBusy();
+  const free = !game.charging && !game.tv && !game.automat && !game.markt.nebenLuecke && !game.wayHint && !game.kaugummi.hint && !game.akku.hint && !game.navi.stopping && !driveHintBusy();
   if (free) tipT += dt;
   if (camera) firstTips.did('camera');
   if (ctl.megafon) firstTips.did('megafon');
-  if (ctl.ladestopp) firstTips.did('ladestopp');
-  if (ctl.brunnen) firstTips.did('brunnen');
+  if (ctl.aktion || ctl.ladestopp || ctl.brunnen || ctl.kaugummi) firstTips.did('aktion');
   if (firstTips.cur && input.take('confirm')) tipsOff();
   const ins = m.turnIns;
   const see = firstTips.seen.has('brunnen') && firstTips.seen.has('laden') ? tipSeen : tipSights();
@@ -72,9 +71,9 @@ export function tipsTick(dt, ctl, camera) {
     exit: !!ins && ins.turn === 'exit' && !ins.calm && ins.dist > 250,
     carAhead: !firstTips.seen.has('megafon') && slowCarAhead(p),
     stop: game.akku.stopOffer(),
-    // B: der erste Brunnen auf dem Weg kommt in Sicht (oder der Wagen steht schon daneben)
+    // Der erste Brunnen auf dem Weg kommt in Sicht (oder der Wagen steht schon daneben)
     fountain: see.fountain || game.wayHint,
-    // L: die erste Ladesäule kommt in Sicht, der Wagen steht neben einer (oder OMI warnt: stop)
+    // Die erste Ladesäule kommt in Sicht, der Wagen steht neben einer (oder OMI warnt: stop)
     post: see.post || game.akku.hint,
   });
   if (!ev) return;

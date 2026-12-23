@@ -224,6 +224,7 @@ Adam ist „90er-Kind“. Er spielte Super Nintendo und Game Boy (Super Mario, S
 - 2018-01-25 · https://youtu.be/VGmb0X0oHEE?t=793 · hatte als Kind nie Lego
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=1790 · Kindheitskonsole Super Nintendo, SimCity mit dem Professor
 - 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=598 · die eigene Kasse am Bällebad ist „ein bisschen der Traum eines Kaufmannsladens“: „Ich darf kassieren, ich hab mein eigenes Kassensystem und so.“
+- 2023-06-04 · https://youtu.be/oRo9NaOM4OU?t=596 · verabredet wurde sich zwei Tage vorher am Telefon: „Uhrzeiten gab es auch damals schon, Spoiler.“
 - 2023-06-30 · https://youtu.be/zjr7m1sXgDo?t=569 · Otto als „Held der Kindheit“
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=556 · ein aufgeklappter Fragezeichen-Block aus Klemmbausteinen: „Das erinnert mich ein bisschen an Polly Pocket, diese Häuser.“ Die hatte früher seine Schwester
 - 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=274 · Panini-Album „101 Dalmatiner“, Schwester „König der Löwen“
@@ -422,6 +423,7 @@ Seit 2017 gilt Adams Regel: Wer vor die Kamera tritt und mit ihm spricht, gibt �
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=3886 · Lehre aus der Currywurstbude: „Wenn du fragst und das in Ruhe erklärst, dann sagen die natürlich eher nein, als wenn du es einfach machst.“
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=6864 · Julian staunt: „Du läufst doch einfach auf die Leute zu, ne?“ Adam: „Ja, muss man. Machen aber Reporter auch so.“ Wer nein sagt, ist bis dahin nur von hinten zu sehen
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=11541 · warum er größere Gruppen lieber nicht anspricht: „da sind zu viele Leute dann fürs Mikro. Da muss ich immer hin und her“
+- 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=370 · so bittet er in einem Laden um Erlaubnis: „ist auch eine sehr überschaubare Zuschauerschaft. Ich würde aber auf jeden Fall was kaufen“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4211 · Dialoge von Betrunkenen vor dem Start sendet er bewusst nicht: „Das war fast schon Gold, aber das Problem ist natürlich, da einfach so etwas zu senden wäre eine Niveaustufe“, auf die er sich nicht begeben will
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=4576 · „Ich will keine Leichen filmen, das steht im SkylineTV-LIVE-Ehrenkodex“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=11740 · „wir machen hier generell keinen Unfug mit Leuten, die es schwerer haben als uns“ **[kein Gag]**
@@ -431,6 +433,7 @@ Seit 2017 gilt Adams Regel: Wer vor die Kamera tritt und mit ihm spricht, gibt �
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2514 · warum sich in Koblenz niemand beschwert: „Ihr müsst euch das jetzt so vorstellen, die Kamera sieht nicht mehr aus wie eine Kamera.“
 - 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=18114 · „Ich finde es ein bisschen eklig, die Leute von hinten zu überraschen. Die sehen dann nicht sofort, was los ist.“
 - 2018-06-14 · https://youtu.be/j_mqexUfTEM?t=24 · Filmregel: keine Gesichter von Unbeteiligten, „von hinten ist in Ordnung“
+- 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=1412 · Marburg, im Kiosk: „Ihr seid live auf YouTube. Wenn das nicht okay ist, dann hätte ich euch schon vor 30 Sekunden …“
 - 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=52 · DSGVO gilt für Gewerbliches, er fragt seit Jahren vorher
 - 2022-11-19 · https://youtu.be/rJJsTw6PGz8?t=1089 · an den Chat: „Könnt ihr Leute in Ruhe lassen, die gerade nicht direkt im Stream involviert sind? Das ist super nett.“
 - 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=1622 · Appell: bei Unfällen keine Fotos oder Videos machen
@@ -443,8 +446,8 @@ Die angebliche KI „Kassandra“ sprach ursprünglich Jasmin. Ab März 2017 lie
 - 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=3097 · die Regie sitzt ihm über Skype im Ohr. Ruft eine fremde Nummer an, fliegt die Verbindung raus: „Das ist lästig.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=10021 · Kassandra läuft nur auf Adams Handy mit „uralter Android-Version“
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=12464 · woher der Name Sprachstudio kommt: Den hat laut Adam „mal eine Zeitung in Süddeutschland“ geprägt
-- 2018-05-02 (Upload) · https://youtu.be/TaCnWAZNG8k?t=0 · Begriff „Sprachstudio“ aus dem Südkurier vom 29.05.2017
-- 2018-05-02 (Upload) · https://youtu.be/TaCnWAZNG8k?t=0 · ab dem 23. März 2017 Chat über Knopf im Ohr
+- 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=0 · Begriff „Sprachstudio“ aus dem Südkurier vom 29.05.2017
+- 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=0 · ab dem 23. März 2017 Chat über Knopf im Ohr
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=880 · Sprachnachrichten maximal 350 Zeichen
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1508 · [kein Gag] Box-Durchsagen sind nicht seine persönliche Meinung
 - 2018-09-13 (Upload) · https://youtu.be/ds_lgZJZjbI?t=82 · dreistellige Stundenzahl für Forschung, Lizenzierung, Programmierung und Einbindung der Stimmen
@@ -542,12 +545,14 @@ Adam beschreibt seinen Humor als trocken und als „Mix aus Stromberg und Jerks�
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11950 · offenbar Adam spielt nebenbei Improtheater: „ich mache Impro-Theater nebenbei und das ist mir dann auch häufig aufgefallen, je einfacher, desto schwieriger“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=4323 · Koblenz, er habe seit zwei Jahren einen Butler namens James: „Die heißen echt alle James. Das ist unfassbar.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=3985 · unter dem Trailer steht, er sei „der neue Oliver Pocher“. Seine Klarstellung: „dass mein Humor zum Beispiel nicht darauf aufbaut, andere Leute zu denunzieren“
+- 2018-10-18 · https://youtu.be/DG3IfjUZakM?t=350 · Köln, über einen Interviewpartner: „Ich habe das Gefühl gehabt, er versucht zu flüchten, kann aber nicht, weil seine Beine eingeschlafen sind.“
 - 2021-11-14 (Upload) · https://youtu.be/Yvqz_c9Wwtg?t=62 · „adam hat eine ganz eigene art von humor“, „trockener humor“
 - 2022-12-17 · https://youtu.be/fw54o7C78Q4?t=827 · „98 % sind zufällig … wenn ich ernste Sachen sage, lachen die Leute“
 - 2023-02-20 · https://youtu.be/OuXA1ciZGTQ?t=586 · Gesichtsausdruck immer neutral, beim Friseur gefragt, ob er traurig sei
 - 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=1151 · „gerade wollte ich meinen eigenen Stream verlassen“
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1956 · Epcot, erst strengste Taschenkontrolle, drinnen gibt es Schwerter zu kaufen: „Hier verkaufen sie Schwerter. Das ist mein Humor.“
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1265 · „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“
+- 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=748 · New York, nach einer Begegnung am Times Square: „Ich glaube, ich wurde gesegnet, aber weiß nicht komplett.“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3005 · Podcast: Witze über die Eigenschaften anderer mag er schon „aus handwerklicher Sicht“ nicht, sie seien zu einfach, und die Leute hätten sie „schon tausendmal gehört“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3055 · Podcast: „Was findest du denn witzig?“ – „Boah, ich lache ja generell eigentlich nie.“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3082 · Podcast, gleich danach: „Mein nach außen hin Lachen erfreut sich immer größerer Gesundheit“
@@ -712,6 +717,7 @@ Adam liebt Hunde, vor allem große, und er streichelt gern „dicke Tiere“. Ei
 Im November 2017 gibt Adam vor dem Danziger Riesenrad „ein bisschen“ Angst zu, im Januar 2018 in Kapstadt sagt er, er möge Höhe, und 2022 bei einem Flug: „keine Höhenangst“. Ab 2023 spricht er wieder von Höhenangst und Angst vor Fahrgeschäften, auf der Glasplatte über New York nennt er sich 2024 aber „sehr gut schwindelfrei“. Er nennt sich „Angsthase“, lehnt Bungee „für kein Geld der Welt“ ab und bekommt in Achterbahnen einen Muskelkrampf. Trotzdem machte er 2022 nach eigener Aussage den ersten Looping-Achterbahn-Stream Europas.
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=8614 · eine junge Frau hat Angst vor dem Danziger Riesenrad. Adam: „Oh, ich auch ein bisschen.“ Er sucht Mitfahrer, „damit sie mich beruhigen“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=3900 · mag Höhe
+- 2018-04-05 · https://youtu.be/DpMPMoUFoVY?t=868 · nach einer Achterbahn im Dunkeln: „Das Ding hat sich 10.000 Mal gedreht.“
 - 2022-04-21 · https://youtu.be/Bo4WxVjRkkI?t=500 · keine Höhenangst, in der Luft fehlt der Bezug
 - 2023-08-19 · https://youtu.be/elqhzjupvdU?t=529 · Bungee „für kein Geld der Welt“
 - 2023-08-20 (Upload) · https://youtu.be/szUfE6uucqg?t=30 · erster Looping-Achterbahn-Stream Europas im Europa-Park
@@ -763,6 +769,7 @@ Ab 2018 kündigt Adam einen „irgendwann geplanten Lego-Stream“ an und bekomm
 - 2018-01-25 · https://youtu.be/VGmb0X0oHEE?t=793 · Lego-Geschenk als „Bereicherung für den irgendwann geplanten Lego-Stream“
 - 2018-02-01 · https://youtu.be/xXCycYGhyCU?t=332 · Lego-Sammler: Architecture, Technic, Saturn V
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1676 · Kai schenkt etwas für einen zukünftigen Lego-Stream
+- 2018-12-27 · https://youtu.be/C9EIrURnlv0?t=460 · Turmbau: „Warum sitzt die Katze dazwischen?“ – „Ich dachte, es ist stabil.“
 - 2024-01-26 · https://youtu.be/3xxKHPAClqY?t=643 · zu ungeduldig für Lego, bei Super-Mario-Lego würde er schwach
 - 2025-12-22 (Upload) · https://youtu.be/hVNnt6_pt8M?t=0 · Geschenke: „viel Lego“
 - insgesamt 20 Erwähnungen
@@ -811,7 +818,7 @@ Adam „liebt Automaten“ (Cola-Automaten, Japan) und Glücksräder. Er liebt P
 - 2018-04-12 · https://youtu.be/SEtlRc4L1Oo?t=638 · „Er liebt Automaten“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=2079 · „Einkaufswagenrennen fahren – ich liebe das.“
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=602 · Freiburg, er isst Automatensalat mit dem Löffel von einem Eis, denn: „eigentlich gibt es überall, wo es Eis gibt, auch einen Löffel.“
-- 2023-10-16 (Upload) · https://youtu.be/ML6TPNA8oWo · Adam liebt Probierstände
+- 2023-10-07 · https://youtu.be/ML6TPNA8oWo · Adam liebt Probierstände
 - 2023-12-02 · https://youtu.be/Rk8wBt3yK2A · „meine Tombolasucht“
 - 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=2429 · Fazit zum Hafenfest: „Das Krasseste war tatsächlich gar nicht das Entenrennen, sondern dieser Uhrenautomat.“
 - 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=1036 · Glücksrad, „das größte, das ich bisher sehen konnte“
@@ -828,15 +835,17 @@ Adam macht Umwege von bis zu 1,3 km, um über Fallschutzboden zu gehen. Er liebt
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=1328 · liebt seine Wärmebildkamera
 - 2018-04-26 · https://youtu.be/3Bz2WAeyeXI?t=92 · Umwege von bis zu 1,3 km für „diesen geilen Boden“
 - 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=15083 · schreibt noch Briefe mit der Hand: „Das mache ich eigentlich ständig“
+- 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=31 · Boden geht immer, hier das erste Lob für Fränkisch-Crumbach: „Allgemein schöner Boden.“
 - 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=726 · „Bubble Tea gehört zu meinem Lebensstil inzwischen dazu“
 - 2022-11-06 · https://youtu.be/v5Zmh-mwekU?t=124 · „wie sehr ich den Mond mag“
+- 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=555 · vor einer Wand voller Schließfächer: „Ich bin jetzt auch der Einzige, der das irgendwie geil findet gerade.“
 - 2023-11-26 · https://youtu.be/BM5ZgRnkHRg?t=171 · liebt das Trikotdesign aus den 90ern
 - 2025-04-18 (Upload) · https://youtu.be/w5qF78JDmc0?t=778 · „Kreuzworträtsel sind eine der besten Erfindungen der Welt“
 
 ### Gedichte und Stimmen
 Adam schreibt Gedichte als Hobby, und das Team nennt ihn „Gedichtgroßmeister“. Er liebt Stimmen-Imitation und Synchronsprechen und setzt in Streams und im BrunnenTV-Format verschiedene Stimmen ein.
 - 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=5980 · eine Parodie aus der Box erkennt er als seine eigene: „das ist eigentlich immer die Stimme“, die er aufsetze, „wenn ich irgendjemand nachmache“
-- 2023-02-16 · https://youtu.be/x4nocgAkve8 · liebt Synchronsprechen und Stimmen-Imitation
+- 2023-01-14 · https://youtu.be/x4nocgAkve8 · liebt Synchronsprechen und Stimmen-Imitation
 - 2023-08-20 · https://clips.twitch.tv/BigAbstemiousRedpandaAsianGlow-CNG_5YtBMRA1vbQx · Hannover, Tierfilm-Kommentar zu einer Vorführung mit Musik: „Manchmal bedarf es nur wenige Klänge, um die Welt zu begreifen.“ Und nach langer Pause: „Das Pferd.“
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1183 · „in meinen Streams setze ich auch verschiedene Stimmen ein“
 - 2023-11-30 (Upload) · https://youtu.be/txNHBIq-W1Q?t=8 · „Auch ich habe damals Gedichte geschrieben“
@@ -1045,6 +1054,7 @@ Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will e
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=2678 · Podcast, die Werbung dafür: eine Tombola, „Tolle Gewinne!“ stand mit Füller auf selbst geschriebenen Flyern. Omas hielten ihn im Regen für den Zeitungsausträger und schenkten ihm Kekse. Sein Urteil: „ist vielleicht doch ein bisschen Scam auch“
 - 2026-04-19 · https://youtu.be/HsdGNQONajg · Adam hat oft „Geschäftsideen“ (Running Gag)
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=97 · „CKS“, der eigene Cola-Korn-Stand für nächstes Jahr (Witz mit einem Besucher)
+- 2026-07-27 (Upload) · https://youtu.be/uYOelLINoSQ?t=19 · ein selbst gebautes Spiel, so eingestellt, „dass es knapp werden kann, aber möglich ist zu gewinnen“
 
 ### Kleine Ticks
 Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „privat und im Stream“, desinfiziert sich gern die Hände („polnischer Trick von meiner Mutter“) und verliert „immer ungefähr 10 % meines Geldes“. Er verwechselt links und rechts und erkennt Gesichter schlecht. Er schaut Videos in 1,5- bis 2-facher Geschwindigkeit und trägt überall SIM-Karten-Nadeln bei sich.
@@ -1061,10 +1071,11 @@ Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „p
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=3762 · seine Masche an Buden, die gerade zumachen: „Ich hätte gerade was hier gekauft. Schade, dass Sie gerade zumachen“, „mache ich dann immer so“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=12906 · „erstmal generell hasse ich das, wenn andere Leute einem die Tür nicht aufhalten“ (offenbar Adam)
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=234 · desinfiziert die Hand „in zwei Sekunden“, „polnischer Trick von meiner Mutter“
+- 2021-12-30 · https://youtu.be/AeJpgWJwzJk?t=252 · sogar beim Duschen, von oben nach unten, „während oben schon trocknet“: „Das ist ja sowieso die Effizienz von mir.“
 - 2022-10-15 · https://clips.twitch.tv/FrigidColorfulPorcupineKappaRoss-qMpoeKGGwTBwOezb · Bern: „Ich habe kein Gesichtsgedächtnis. Der Linke, ne?“ Auch im Video: https://youtu.be/7jWGNa7FQm0?t=1354
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1268 · SIM-Karten-Nadeln überall (Portemonnaie, Rucksack)
 - 2023-07-30 · https://youtu.be/lmAkhQf6urA?t=43 · „Ich guck dich sehr oft, tatsächlich.“ Er: „Das ist mir immer unangenehm, wenn das jemand sagt. Aber ich freu mich sehr darüber.“
-- 2023-10-12 (Upload) · https://youtu.be/oDTua74vYdk · Links-rechts-Verwechslung
+- 2023-08-20 · https://youtu.be/oDTua74vYdk · Links-rechts-Verwechslung
 - 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=449 · auf TikTok „so ein bisschen in der Organisations-Bubble stehen geblieben“, bei Leuten, die ihr ganzes Leben durchorganisieren
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c?t=227 · „ich verliere immer ungefähr 10 % meines Geldes“
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=101 · wieder Selbstbedienungskassen: „ich habe immer dann keinen Bock, das Personal zu ersetzen“

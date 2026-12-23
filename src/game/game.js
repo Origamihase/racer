@@ -30,6 +30,7 @@ import { Spendentexte } from './spendentexte.js';
 import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
 import { Linksfahrt } from './linksfahrt.js';
+import { ausfuehren } from './aktion.js';
 import { Kaugummi } from './kaugummi.js';
 import { Marktkauf } from './marktkauf.js';
 import { Baustelle, BAUSTELLE } from './baustelle.js';
@@ -1154,7 +1155,10 @@ export class Game {
     // Krümmung und Steigung unter dem Wagen (Kurven-Paket, sonst 0); den Rückwärtsgang gibt es nur auf die eigenen
     // Eingaben des Spielers (ctl.reverse aus main.js) und nie in der Folge – am Brunnen darf er zurücksetzen, wenn er
     // zu weit gerollt ist (ZIEL_FENSTER)
-    p.update(dt, ctl, { wet: W.level, kappa: ctl.kappa || 0, grade: ctl.grade || 0, reverse: ctl.reverse === true && !this.tv });
+    // Am Markt bewegt der Fahrplan den Wagen auch außerhalb der Fahrspur. Die normale Physik
+    // würde ihn dabei am Bordstein abweisen und schon erfolgte Eingaben erneut auswerten.
+    if (this.markt.run) p.events.length = 0;
+    else p.update(dt, ctl, { wet: W.level, kappa: ctl.kappa || 0, grade: ctl.grade || 0, reverse: ctl.reverse === true && !this.tv });
     const ds = p.s - sBefore;
     for (const e of p.events) {
       if (e.type === 'rail') {
@@ -1207,7 +1211,9 @@ export class Game {
     this.lava.update();
     this.linksfahrt.update();
     // Kaugummiautomaten: der Hinweis am Rand, die laufende Runde
+    const amAutomaten = this.kaugummi.hint;
     this.kaugummi.update();
+    if (!amAutomaten && this.kaugummi.hint) this.ui.dropKey('ladestopp');
     // Weihnachtsmarkt: der Hinweis auf die Parklücke, der laufende Einkauf
     this.markt.update(dt);
     // Verkehrsmuster (muster.js): Wohnmobil-Kolonne, Drängler, Schwertransport
@@ -1218,21 +1224,18 @@ export class Game {
     if (ctl.horn) this.honk();
     if (ctl.wiper) this.manualWiper();
     if (ctl.megafon) this.useMegafon();
-    // Taste L: neben einer Ladesäule oder Bucht gleich dort laden, sonst den nächsten Ladestopp einplanen
-    if (ctl.ladestopp && !this.akku.chargeHere()) this.akku.planStop();
-    // Taste K: Kaugummiautomat; der Knopf für BrunnenTV am Gamepad zieht, wo kein Brunnen ist, am Automaten
-    if (ctl.kaugummi) this.kaugummi.press();
-    if (ctl.brunnen && !this.wayEpisode() && !ctl.kaugummi) this.kaugummi.press();
-    // BrunnenTV unterwegs: steht der Wagen neben einem Brunnen auf dem Weg, sagt es der Rand oben (Taste B; auf dem
+    ausfuehren(this, ctl);
+    // BrunnenTV unterwegs: steht der Wagen neben einem Brunnen auf dem Weg, sagt es der Rand oben (Aktionstaste; auf dem
     // Handy steht dazu der Knopf „BrunnenTV hier“ bei den kleinen Knöpfen, main.js)
     // (ein Hinweis steht nur kurz da: wer länger steht, bekommt ihn alle WAY.remind Sekunden wieder)
     const offer = !!this.wayOffer();
     if (offer && (!this.wayHint || this.t - this.wayNoteT >= WAY.remind)) {
       this.wayNoteT = this.t;
+      this.ui.dropKey('ladestopp');
       this.ui.toast('⛲ BrunnenTV hier: ' + (this.touchUI ? 'Knopf unten' : hinweisTaste('brunnen', this.device)), 'info', 'brunnenHier');
     } else if (!offer && this.wayHint) this.ui.dropKey('brunnenHier');
     this.wayHint = offer;
-    // Laden ohne Plan: neben einer Ladesäule oder Bucht bietet es der Rand oben an (Taste L, Knopf „Jetzt laden“)
+    // Laden ohne Plan: neben einer Ladesäule oder Bucht bietet es der Rand oben an (Aktionstaste, Knopf „Jetzt laden“)
     this.akku.offerHint();
 
     // --- Verkehr ---------------------------------------------------------------

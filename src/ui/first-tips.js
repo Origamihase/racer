@@ -32,18 +32,18 @@ export const TIPS = {
   brunnen: {
     title: '⛲ BrunnenTV',
     show: 9,
-    action: 'brunnen',
-    rows: (device) => [[device === 'touch' ? [] : [deviceKey('brunnen', device)], device === 'touch'
+    action: 'aktion',
+    rows: (device) => [[device === 'touch' ? [] : [deviceKey('aktion', device)], device === 'touch'
       ? 'An jedem Brunnen, den das Navi zeigt: daneben anhalten, dann „BrunnenTV hier“ – eine Folge BrunnenTV.'
       : 'BrunnenTV an jedem Brunnen, den das Navi zeigt: daneben anhalten und drücken.']],
   },
   laden: {
     title: '🔌 Laden',
     show: 10,
-    action: 'ladestopp',
+    action: 'aktion',
     rows: (device) => (device === 'touch'
       ? [[[], 'An einer Ladesäule oder Bucht: „Jetzt laden“.'], [[], 'Unterwegs plant „Ladestopp einplanen“ die nächste Säule ein.']]
-      : [[[deviceKey('ladestopp', device)], 'An einer Ladesäule oder Bucht: gleich hier laden.'], [[deviceKey('ladestopp', device)], 'Unterwegs: den nächsten Ladestopp einplanen.']]),
+      : [[[deviceKey('aktion', device)], 'An einer Ladesäule oder Bucht: gleich hier laden.'], [[deviceKey('aktion', device)], 'Bei niedrigem Akku den nächsten Ladestopp einplanen.']]),
   },
   kamera: {
     title: '🎥 Kamera',

@@ -208,7 +208,7 @@ Kurzinhalt: Kompletter vierstündiger Donnerstagsstream aus Oświęcim (Südpole
 - [Idee] Chatzeilen: "Döner, Döner, Kicker!", "BRUNNEN TV!!!!!", "Adam in Polen angekommen, schon klingelt das Auto".
 - [Idee] Mechanik: Spendenziel mit Mindestsumme für Fernreise (Kapstadt), Freudenausbruch beim Erreichen; Spenden "pro 100 Gramm = 40 Minuten Stream".
 
-## Kapstadt | 18.-20.1.18 | Zusammenfassung über ALLE 3 STREAMS (KgxbC_v_Z24, Stream 2018-01-20, hochgeladen 2018-03-13, Video/Zusammenfassung)
+## Kapstadt | 18.-20.1.18 | Zusammenfassung über ALLE 3 STREAMS (KgxbC_v_Z24, Stream 2018-01-18/20, hochgeladen 2018-03-13, Video/Zusammenfassung)
 https://youtu.be/KgxbC_v_Z24
 Kurzinhalt: Zusammenfassung der drei Kapstadt-Streams (Hauptstream am Donnerstag, Bonusstream mit Cynthia, Bonusstream Sightseeing am Samstag): Signal Hill über der Stadt, Gespräche über Wasserknappheit und Kriminalität, Sea Point, Restaurant mit afrikanischen Gerichten und Live-Band, Bo-Kaap, Hop-on-Hop-off-Bustour, Waterfront, Century City. Beschreibung verweist auf Trailer und Making-of.
 - [Fakt] Beschreibung – Drei Streams: Hauptstream, "1. Bonusstream mit Cynthia", "2. Bonusstream Sightseeing"; eigener Trailer und Making-of; Spendenaufruf "um die erweiterten Kosten reinzuholen"; Slogan "Jedes Mal woanders!".

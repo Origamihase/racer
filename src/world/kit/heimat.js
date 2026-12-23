@@ -248,7 +248,7 @@ export function registerHeimat(T) {
       }
       if (near) {
         for (const [x, z, v] of [[-6, -6, 7.5], [6, -6, 7.5], [-6, -14, 6], [6, -14, 6], [0, -10, 9]]) {
-          W.jet([x, 1.2, z], [0, v, 0], 1.15, 0.12, C.jet, { apex: true, n: 7, seg: 6, r1: 0.06, ph: x + z, pulse: 0.3 });
+          W.jet([x, 1.2, z], [0, v, 0], 1.15, 0.12, C.jet, { apex: true, n: 10, seg: 6, r1: 0.14, ph: x + z, pulse: 0.3 });
           for (const ph of [0, 0.5]) W.splash(x, 1.12, z, 0.15, 1.1, C.water, { T: 1.6, ph, w: 0.05 });
         }
       }

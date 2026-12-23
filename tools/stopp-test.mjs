@@ -1390,10 +1390,10 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     // stellt (die Folge am Ziel beginnt mit dem Halt der Welt, nach dem Bild der Fahrt): Folge, Automat, Fahrt; den
     // Ladestopp nimmt stopBegin selbst vom Schirm
     const zweig = (a, b) => main.slice(main.indexOf(a), main.indexOf(b, main.indexOf(a)));
-    const knopf = "stopBtn.classList.toggle('show', game.akku.stopOffer())";
+    const knopf = "zeigeAktion(aktionBtn, '')";
     ok(zweig('if (tvRun.on) {\n        // BrunnenTV:', 'tvTick();').includes(knopf), 'Folge BrunnenTV: main.js stellt den Knopf „Ladestopp einplanen“ nicht');
-    ok(zweig('if (game.automat || kgRun.on || mkRun.on) {', 'if (game.automat) break;').includes(knopf), 'Kaugummiautomat und Weihnachtsmarkt: main.js stellt den Knopf „Ladestopp einplanen“ nicht');
-    ok(/m\.stopBtn\.classList\.remove\('show'\)/.test(stopSrc), 'Ladestopp: stopBegin nimmt den Knopf nicht vom Schirm');
+    ok(zweig('if (game.automat || kgRun.on || mkRun.on) {', 'if (game.automat) break;').includes("zeigeAktion(aktionBtn, game.kaugummi.on ? 'kaugummi' : '')"), 'Kaugummiautomat und Weihnachtsmarkt: main.js stellt den Knopf „Ladestopp einplanen“ nicht');
+    ok(stopSrc.includes("zeigeAktion(m.aktionBtn, '')"), 'Ladestopp: stopBegin nimmt den Knopf nicht vom Schirm');
   }
   console.log('BrunnenTV vor dem Ladestopp-Angebot: keine Warnung im Halt am Brunnen und in der Folge, danach ganz; das Angebot kommt und geht mit OMIs Satz');
 }

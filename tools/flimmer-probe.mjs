@@ -15,6 +15,16 @@
 // der Anteil der Bildpunkte, die flimmern, im Mittel über alle Bildtripel einer Stelle.
 // Gegenprobe im Lauf: Eine Fläche in derselben Ebene wie die Fahrbahn, anders gefärbt (Z-Fighting, wie es ein doppelt
 // gebautes Bauteil hätte), muss die Grenze reißen.
+//
+// Dazu die Schatten der Sonne aus dem Blick des Spielers (Testfahrt 23.12.2026: „jede Menge flimmernder Schatten“). In
+// Schritttempo, von einer Kamera, die nur geradeaus gleitet, war davon nichts zu sehen. Gemessen wird der Schatten allein,
+// dasselbe Bild ohne die beiden Schattenkarten minus das Bild:
+// - Fetzen (an jeder Stelle): der Schatten eines Bildpunkts gegen das Mittel aus vier Bildern, die um einen viertel Bildpunkt
+//   versetzt sind. Weicht er ab, fragt der Bildpunkt die Karte nur an einem Fleck, obwohl er in der Ferne viele Texel
+//   überdeckt. In jedem Bild der Fahrt trifft er einen anderen, und der Schatten zerreißt.
+// - Striche (Autobahn, 120 km/h): zwölf Bilder hintereinander. Gezählt wird, wo der Schatten dreimal umkehrt, also hell,
+//   dunkel, hell, dunkel: So huscht vorbei, was sich neben der Straße alle paar Meter wiederholt.
+// Gegenproben im Lauf: dieselbe Stelle mit einer einzigen Abfrage je Bildpunkt und mit Pfosten, die Schatten werfen.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng } from './lib/spielseite.mjs';
@@ -42,6 +52,11 @@ const MUSS_HIER = { stadt: 1, platz: 1, land: 1, ab: 1 };
 // dafür ausgeblendet.
 const LAGEN = { stadt: [{}, { nacht: true }, { nacht: true, regen: true }], platz: [{}, { nacht: true }], ab: [{}, { regen: true }] };
 const NACHT = 23; // die Reiseuhr in Minuten: 0:23 Uhr
+// Die Grenzen der Schatten (Anteil der Bildpunkte). Gemessen am 23.12.2026, vor und nach der Korrektur: Fetzen auf der
+// Autobahn 0,264 und 0,006 %, im Ort 0,127 und 0,019 %, auf der Landstraße 0,089 und 0,004 %; Striche 0,100 und 0,008 %
+// (mit dem neuen Filter, aber mit Pfosten: 0,057 %)
+const FETZEN_GRENZE = 0.0005;
+const STRICHE_GRENZE = 0.00025;
 
 let fails = 0;
 let checks = 0;
@@ -101,7 +116,8 @@ async function fahrt(s, vorher) {
       window.__flimmerBahn.i = i;
       if (f) new Function(f)();
       window.__UHR.vor(1000 / 60);
-      __MA.step(1 / 60, 1 / 60);
+      // (ohne Bild: Gezeichnet wird erst gleich, ohne Verkehr und Tropfen)
+      __MA.step(1 / 60, 1 / 60, false);
       __MA.traffic.group.visible = false;
       __MA.scene.getObjectByName('Regen').visible = false;
     }, [TEMPO, vorher || null, i]);
@@ -140,6 +156,111 @@ function markiert(b, haeufig) {
   return { w: b.w, h: b.h, data };
 }
 
+/** Läuft in der Seite: legt window.__schatten mit den beiden Messungen an, je Messung die Nummern der Bildpunkte. */
+function schattenmesser() {
+  const R = __MA.renderer;
+  const W = R.domElement.width;
+  const H = R.domElement.height;
+  const N = W * H;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  // die weite Karte schaltet ein Wert, den sich alle Materialien teilen (curve.js, uFar)
+  let fern = null;
+  __MA.scene.traverse((o) => {
+    for (const m of [o.material].flat()) fern ??= (m && R.properties.get(m).uniforms?.uFar) || null;
+  });
+  const helligkeit = () => {
+    __MA.redraw();
+    cx.drawImage(R.domElement, 0, 0);
+    const d = cx.getImageData(0, 0, W, H).data;
+    const h = new Uint8Array(N);
+    for (let p = 0, i = 0; p < N; p++, i += 4) h[p] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+    return h;
+  };
+  /** Das Bild mit und ohne die beiden Schattenkarten der Sonne. */
+  const paar = () => {
+    const sh = __MA.sky.sun.shadow;
+    const vorher = [sh.intensity, fern.value.x];
+    const mit = helligkeit();
+    sh.intensity = fern.value.x = 0;
+    const ohne = helligkeit();
+    [sh.intensity, fern.value.x] = vorher;
+    return [mit, ohne];
+  };
+  window.__schatten = {
+    fetzen(schwelle) {
+      __MA.traffic.group.visible = false;
+      const [mit, ohne] = paar();
+      const summeMit = new Uint16Array(N);
+      const summeOhne = new Uint16Array(N);
+      for (const [x, y] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) {
+        __MA.camera.setViewOffset(W, H, x, y, W, H);
+        const [a, b] = paar();
+        for (let p = 0; p < N; p++) {
+          summeMit[p] += a[p];
+          summeOhne[p] += b[p];
+        }
+      }
+      __MA.camera.clearViewOffset();
+      const falsch = [];
+      for (let p = 0; p < N; p++) {
+        // (nur wo das Bild ohne Schatten glatt ist: An der Kante eines Dings ändert der Versatz mehr als den Schatten)
+        const glatt = Math.abs(ohne[p] - summeOhne[p] / 4) <= 5;
+        if (glatt && Math.abs(ohne[p] - mit[p] - (summeOhne[p] - summeMit[p]) / 4) > schwelle) falsch.push(p);
+      }
+      return falsch;
+    },
+    striche(schwelle, tempo, bilder) {
+      // je Bildpunkt: letzter Umkehrpunkt, Richtung seither, Umkehrungen
+      const wert = new Int16Array(N);
+      const richtung = new Int8Array(N);
+      const kehren = new Uint8Array(N);
+      for (let i = 0; i < bilder; i++) {
+        __MA.game.player.speed = tempo;
+        window.__UHR.vor(1000 / 60);
+        __MA.step(1 / 60, 1 / 60, false);
+        __MA.traffic.group.visible = false;
+        const [mit, ohne] = paar();
+        for (let p = 0; p < N; p++) {
+          const d = ohne[p] - mit[p] - wert[p];
+          if (i && Math.abs(d) > schwelle) {
+            if (richtung[p] && Math.sign(d) !== richtung[p]) kehren[p]++;
+            richtung[p] = Math.sign(d);
+          }
+          // (weiter in dieselbe Richtung oder noch ohne: der Umkehrpunkt wandert mit)
+          if (!i || Math.abs(d) > schwelle || Math.sign(d) === richtung[p]) wert[p] += d;
+        }
+      }
+      const falsch = [];
+      for (let p = 0; p < N; p++) if (kehren[p] >= 3) falsch.push(p);
+      return falsch;
+    },
+    /** Gegenprobe: Jeder Bildpunkt fragt beide Karten nur an einer Stelle (an), oder wieder wie im Spiel. */
+    einzeln(an) {
+      const C = __MA.THREE.ShaderChunk;
+      this.chunk ??= C.shadowmap_pars_fragment;
+      const einmal = this.chunk.replace(/(float cwShadow\([^{]*\{)[^}]*\}/, '$1 return cwTiefe( depthMap, coord ); }');
+      C.shadowmap_pars_fragment = an ? einmal : this.chunk;
+      __MA.scene.traverse((o) => {
+        for (const m of o.receiveShadow ? [o.material].flat() : []) {
+          if (Object.hasOwn(m, 'einzeln') === an) continue;
+          if (an) {
+            const key = (m.einzeln = m.customProgramCacheKey);
+            m.customProgramCacheKey = () => key.call(m) + '|einzeln';
+          } else {
+            m.customProgramCacheKey = m.einzeln;
+            delete m.einzeln;
+          }
+          m.needsUpdate = true;
+        }
+      });
+      return einmal !== this.chunk;
+    },
+  };
+}
+
 const t0 = Date.now();
 const s = await oeffne({ keim: 5, docs: DOCS });
 try {
@@ -150,6 +271,20 @@ try {
     __MA.view = 'drone';
   });
   const ergebnis = [];
+  await s.ev(schattenmesser);
+  const anteil = (punkte) => punkte.length / (s.breite * s.hoehe);
+  /** Fetzen oder Striche an einer Stelle: messen, melden, auf Wunsch das Bild mit den Punkten. */
+  const schatten = async (was, h, zusatz = '') => {
+    const punkte = await s.ev(([w, ...a]) => window.__schatten[w](...a), was === 'fetzen' ? [was, SCHWELLE] : [was, SCHWELLE, 120 / 3.6, 12]);
+    const r = anteil(punkte);
+    console.log(`${`${h.nr} ${h.art}${h.name ? ' ' + h.name : ''}: Schatten, ${was}${zusatz}`.padEnd(48)} ${(r * 100).toFixed(3)} %`);
+    if (BILDER) {
+      const maske = new Uint8Array(s.breite * s.hoehe);
+      for (const p of punkte) maske[p] = 1;
+      writeFileSync(join(BILDER, `schatten-${String(h.nr).padStart(2, '0')}-${h.art}-${was}${zusatz ? '-gegenprobe' : ''}.png`), alsPng(markiert(await s.bild(1), maske)));
+    }
+    return r;
+  };
   await rundfahrt(
     s,
     async (h) => {
@@ -158,6 +293,21 @@ try {
         __MA.traffic.passive = true;
       });
       await s.setzen();
+      const zerrissen = await schatten('fetzen', h);
+      ok(zerrissen <= FETZEN_GRENZE, `${h.nr} ${h.art}: ${(zerrissen * 100).toFixed(3)} % der Bildpunkte sind falsch beschattet, Schatten zerreißen beim Fahren (Grenze ${FETZEN_GRENZE * 100} %)`);
+      if (h.art === 'ab') {
+        const striche = await schatten('striche', h);
+        ok(striche <= STRICHE_GRENZE, `${h.nr} ${h.art}: ${(striche * 100).toFixed(3)} % der Bildpunkte wechseln bei Tempo 120 in 0,2 s dreimal zwischen Schatten und Sonne (Grenze ${STRICHE_GRENZE * 100} %)`);
+        // Gegenproben: beide Fehler wieder eingebaut
+        await s.ev(() => (__MA.xxl.world.road.posts.castShadow = true));
+        const pfosten = await schatten('striche', h, ' mit Pfosten');
+        ok(pfosten > STRICHE_GRENZE * 1.5, `Gegenprobe: Schatten der Pfosten huschen vorbei, die Probe zählt nur ${(pfosten * 100).toFixed(3)} %`);
+        await s.ev(() => (__MA.xxl.world.road.posts.castShadow = false));
+        ok(await s.ev(() => window.__schatten.einzeln(true)), 'Gegenprobe: cwShadow (curve.js) hat sich geändert');
+        const einzeln = await schatten('fetzen', h, ' bei einer Abfrage');
+        ok(einzeln > FETZEN_GRENZE * 2, `Gegenprobe: Mit einer Abfrage je Bildpunkt zerreißen die Schatten, die Probe zählt nur ${(einzeln * 100).toFixed(3)} %`);
+        await s.ev(() => window.__schatten.einzeln(false));
+      }
       const uhr = await s.ev(() => __MA.game.clock);
       for (const { nacht, regen } of LAGEN[h.art] ?? [{}]) {
         if (nacht || regen) {

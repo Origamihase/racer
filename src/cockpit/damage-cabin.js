@@ -4,8 +4,8 @@
 // Dampfwölkchen auf, flach über der Haube und unterhalb jedes Verkehrs. Ab und zu ruckelt der Wagen ein klein wenig,
 // als wäre er müde.
 //
-// Der Deckel folgt genau der Außenhaut (bodyPoint aus tesla.js) und liegt 4,5 mm darüber: Zeigt das Cockpit selbst
-// eine Motorhaube, deckt er sie im Ruhezustand deckungsgleich ab und löst sich erst beim Aufspringen von ihr.
+// Der Deckel folgt genau der Motorhaube im Cockpit (bodyPoint aus models/teslaShape.js) und liegt 4,5 mm darüber: Im
+// Ruhezustand deckt er sie deckungsgleich ab und löst sich erst beim Aufspringen von ihr.
 import * as THREE from 'three';
 import { SteamWisps, ImpactPuff } from '../models/damage-fx.js';
 import { smoothstep } from '../util.js';
@@ -76,7 +76,7 @@ function lidGeometry(bodyPoint, hinge) {
 export class CabinDamage {
   /**
    * @param {import('./cockpit.js').Cockpit} cockpit
-   * @param {{bodyPoint:Function}} hooks Außenhaut des Wagens (tesla.damageHooks)
+   * @param {{bodyPoint:Function}} hooks Form der Haube (tesla.damageHooks)
    */
   constructor(cockpit, hooks) {
     this.cockpit = cockpit;

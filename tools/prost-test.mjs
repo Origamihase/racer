@@ -3,13 +3,14 @@
 // Jubeln ohne Flasche, CHEER_POS – stachen Hals und grüner Deckel oben durchs Glasdach; die Flasche ragt ja noch rund
 // 20 cm über die Fingerspitzen hinaus.)
 // Geprüft wird im gebauten Tesla (tesla.js) über die ganze Geste, alle 100 ms:
-// 1. Jeder Punkt der Flasche liegt unter dem Glas (ein Strahl nach oben trifft es), auch wenn die Faust wippt; in der
-//    ersten Geste dazu mit mindestens LUFT Abstand zum Glas in jeder Richtung der oberen Halbkugel (Dach, Frontscheibe,
-//    Seitenfenster).
-// 2. Auch die Hand selbst (der gehäutete Arm) bleibt unter dem Glas.
+// 1. Jeder Punkt der Flasche liegt unter der Außenhaut (ein Strahl nach oben trifft Glas, den lackierten Rahmen oder seine
+//    Leisten), auch wenn die Faust wippt; in der ersten Geste dazu mit mindestens LUFT Abstand in jeder Richtung der oberen
+//    Halbkugel (Dach, Frontscheibe, Seitenfenster).
+// 2. Auch die Hand selbst (der gehäutete Arm) bleibt darunter.
 // 3. Die Flasche steckt nicht im Kopf und nicht im Körper.
-// Gegenprobe: Mit der alten Haltung (Faust bei CHEER_POS, Flasche senkrecht) findet derselbe Prüfstand Punkte über dem
-// Dach – er würde den Fehler also sehen.
+// Gegenprobe: Mit der alten Haltung (Faust bei CHEER_POS, Flasche senkrecht) und dem Dach 10 cm tiefer findet derselbe
+// Prüfstand Punkte über dem Dach – er würde den Fehler also sehen. (Bis zum Umbau der Außenhaut am 23.12.2026 stach sie
+// auch ohne das durch, seitdem hat Mini Adam mehr Platz über dem Kopf.)
 import * as THREE from 'three';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -33,17 +34,37 @@ const ok = (c, msg) => {
 const tesla = buildTesla();
 const adam = tesla.adam;
 tesla.root.updateMatrixWorld(true);
+const v = new THREE.Vector3();
 const beidseitig = (o) => {
   const m = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   m.matrixAutoUpdate = false;
   m.matrixWorld.copy(o.matrixWorld);
   return m;
 };
+// nur die Außenhaut rund um seinen Platz: links, über den Türen, vom Fuß der Frontscheibe bis hinter seinen Sitz
+const PLATZ = new THREE.Box3(new THREE.Vector3(-1.1, 0.9, -1), new THREE.Vector3(0.15, 2, 0.75));
+const kasten3 = new THREE.Box3();
+const oberteil = (g) => {
+  const { position } = g.attributes;
+  const i = g.index.array;
+  const nah = [];
+  for (let k = 0; k < i.length; k += 3) {
+    kasten3.makeEmpty();
+    for (let d = 0; d < 3; d++) kasten3.expandByPoint(v.fromBufferAttribute(position, i[k + d]));
+    if (kasten3.intersectsBox(PLATZ)) nah.push(i[k], i[k + 1], i[k + 2]);
+  }
+  return new THREE.BufferGeometry().setAttribute('position', position).setIndex(nah);
+};
 const glas = [];
+let scheiben = 0;
 tesla.root.traverse((o) => {
-  if (o.isMesh && o.material === tesla.glass) glas.push(beidseitig(o));
+  if (!o.isMesh) return;
+  if (o.material === tesla.glass) scheiben++;
+  else if (!tesla.damageHooks.netze.slice(0, 2).includes(o)) return;
+  glas.push(beidseitig({ geometry: oberteil(o.geometry), matrixWorld: o.matrixWorld }));
 });
-ok(glas.length > 0, 'Im Tesla gibt es kein Glas');
+ok(scheiben > 0, 'Im Tesla gibt es kein Glas');
+ok(glas.length === 3, `Die Außenhaut des Tesla besteht aus ${glas.length} statt 3 Netzen (Glas, Lack, Anbauteile)`);
 const teil = {};
 adam.root.traverse((o) => {
   if (o.isMesh) teil[o.name] = o;
@@ -59,7 +80,6 @@ for (let k = 0; k < 16; k++) {
   HALB.push(new THREE.Vector3(Math.cos(k * 2.39996) * r, y, Math.sin(k * 2.39996) * r));
 }
 const INNEN = [OBEN, new THREE.Vector3(0.3, 0.2, 0.93).normalize(), new THREE.Vector3(-1, 0.1, 0.2).normalize()];
-const v = new THREE.Vector3();
 const flasche = () => {
   let b = null;
   adam.root.traverse((o) => {
@@ -133,14 +153,16 @@ for (const t0 of [10, 31.3, 77.7]) {
   console.log(`  Start ${t0}: ${r.bilder} Bilder` + (r.luft < 9 ? `, kleinster Abstand zum Glas ${(r.luft * 100).toFixed(1)} cm` : ''));
 }
 
-// Gegenprobe: die alte Haltung (Faust wie beim Jubeln, Flasche senkrecht) sticht durchs Dach
+// Gegenprobe: die alte Haltung (Faust wie beim Jubeln, Flasche senkrecht) sticht durch ein Dach, das 10 cm tiefer liegt
 const neu = BOTTLE_POS.clone();
 BOTTLE_POS.set(0.235, 0.84, 0.15);
 flasche().rotation.set(0, 0, Math.PI);
+for (const g of glas) g.matrixWorld.elements[13] -= 0.1;
 const alt = geste(200, false);
 ok(alt.ueber > 0, 'Gegenprobe: Mit der alten Haltung findet der Prüfstand keine Punkte über dem Dach');
 console.log(`  Gegenprobe alte Haltung: ${alt.ueber} Punkte über dem Dach (erwartet > 0)`);
 BOTTLE_POS.copy(neu);
+for (const g of glas) g.matrixWorld.elements[13] += 0.1;
 flasche().rotation.set(0, 0, Math.PI + BOTTLE_TILT);
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

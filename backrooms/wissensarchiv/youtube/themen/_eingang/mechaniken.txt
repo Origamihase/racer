@@ -612,6 +612,9 @@ fssRLdvwYOA|2018-01-11|3:26:57|Mechanik|Bonusstream am Samstag geplant (mit Powe
 2jat3eDIIN8|2018-01-18|3:07:26|Mechanik|Chat stimmt ab, welchen Cocktail Adam trinkt; Cocktails „so süß, dass ich das Gefühl habe, das ist alles reine Diabetes“.
 2jat3eDIIN8|2018-01-18|3:16:57|Mechanik|10 Euro von User "Bonus".
 Z-eX-SwT8Is|2018-01-18/20|1:31|Mechanik|Am Gate legt Adam am Laptop den Chat auf eine vergangene Stream-Aufzeichnung, damit er auf der Homepage synchron mitläuft (Aufzeichnungen mit Chat).
+KgxbC_v_Z24|2018-01-18/20|20:15|Mechanik|Zuschauer bekommen den ersehnten Tanz zur Live-Band (Adam tanzt).
+KgxbC_v_Z24|2018-01-18/20|28:34|Mechanik|Ticket für Hop-on-Hop-off-Bustour; Adam hat Sonnenbrand.
+KgxbC_v_Z24|2018-01-18/20|35:54|Mechanik|Abspann: „abonnieren, um mit Adam live um die Welt zu reisen … Eskalation jeden Donnerstag 18–22 Uhr“.
 Qz9DnFgWqE4|2018-01-20|16:25|Mechanik|Internet: Bündelung von vier Providern (u. a. Vodacom/"Telkom"-ähnlich, MTN-artig), bisher ca. 280 Euro für Datenvolumen ausgegeben.
 Qz9DnFgWqE4|2018-01-20|9:45|Mechanik|Spenden für Orte zählen erst für übernächsten Donnerstag; Dank an Spender für Datenvolumen-Finanzierung.
 Qz9DnFgWqE4|2018-01-20|1:03:47|Mechanik|Abstimmung: nächste Woche Düsseldorf; 1:08:10 für die übernächste Woche bereits ca. 230 Euro zusammengekommen.
@@ -622,9 +625,6 @@ UpscqyLN138|2018-01-20|55:34|Mechanik|Eine Spende von 3,33 Euro als Stadtspende 
 UpscqyLN138|2018-01-20|1:49:24|Mechanik|Kann man ihn nach Alaska schicken? Für ferne Ziele nennt Adam eine Mindestsumme, berechnet nach Flugkosten; ebenso Libanon (2:51:19): „ich fliege dahin, wo mich die Leute hinschicken“.
 UpscqyLN138|2018-01-20|1:52:09|Mechanik|"Livestalking": GPS-Live-Position auf skylinetv.live; Chat (Alfred) sieht spanische Flagge – „Adam, du hast den Stalker an, du brauchst nichts erklären“ (2:39:50).
 UpscqyLN138|2018-01-20|2:45:54|Mechanik|Nightbot im Chat in Grundkonfiguration („der kann nichts“).
-KgxbC_v_Z24|2018-01-20|20:15|Mechanik|Zuschauer bekommen den ersehnten Tanz zur Live-Band (Adam tanzt).
-KgxbC_v_Z24|2018-01-20|28:34|Mechanik|Ticket für Hop-on-Hop-off-Bustour; Adam hat Sonnenbrand.
-KgxbC_v_Z24|2018-01-20|35:54|Mechanik|Abspann: „abonnieren, um mit Adam live um die Welt zu reisen … Eskalation jeden Donnerstag 18–22 Uhr“.
 mfL9SKugyqo|2018-01-25|1:44|Mechanik|Neue Orts-Mechanik: Zuschauer stimmen nicht nur für eine Stadt, sondern können "in Klammern" etwas dazuschreiben, was Adam dort machen oder wen er dabeihaben soll – diesmal "(Holländer)": der Zuschauer wurde eingeladen und ist Guide.
 mfL9SKugyqo|2018-01-25|10:55|Mechanik|Chat-Raten: welche Fächer unterrichtet der Holländer? Format "Fach & Fach", Adam sucht mit Strg+F; Gewinner bekommt "die japanische Buchhandlung komplett" (Witz).
 mfL9SKugyqo|2018-01-25|55:00|Mechanik|196 Zuschauer ("Party People"), über 200 (55:07, 210 bei 2:11:14, 117 bei 2:02:20 laut Transkript).
@@ -773,12 +773,12 @@ aNI0JC6-m9M|2018-04-26|3:02:32|Mechanik|Wette: „Wie lange ist diese Ampel rot?
 aNI0JC6-m9M|2018-04-26|3:09:16|Mechanik|Spenden 22 € Magdeburg, Spender gewann 20 € und spendete davon (3:10:13).
 aNI0JC6-m9M|2018-04-26|3:39:30|Mechanik|Adam programmiert Chat-Replay-Schnittstelle, die auch Twitch-Kommentare zeigt; seine Technik kann Anfang beliebig kürzen, „besser als YouTube“ (3:43:35).
 aNI0JC6-m9M|2018-04-26|3:53:17|Mechanik|Ergebnis: Magdeburg gewinnt (mit Tim); Büsingen verloren.
-TaCnWAZNG8k|2018-05-02 (Upload)|0:24|Mechanik|Regie liest alle Chatkommentare, leitet die relevantesten weiter und fasst den Rest als "allgemeines Update" zusammen, z. B. „Chat feiert diese Aktion“ / „Chat ist mit sich selbst beschäftigt“.
-TaCnWAZNG8k|2018-05-02 (Upload)|0:40|Mechanik|Regie-Setup: Hauptbildschirm wird abgefangen und darf nicht bewegt werden; dort steht immer der aktuelle Titel; ein Browser zeichnet über eine API den kompletten Chat auf – die API "springt gerne drei- bis viermal pro Sendung raus" und muss neu aktiviert werden.
-TaCnWAZNG8k|2018-05-02 (Upload)|1:06|Mechanik|Chronologische Tabelle der Stadtspenden ("falls einer Eskalation", um alles im Überblick zu haben) und Ansicht skylinetv.live, welche Stadt gerade führt.
-TaCnWAZNG8k|2018-05-02 (Upload)|1:13|Mechanik|Zwei bis vier Opera-Browser für Kanäle (YouTube/Twitch, Periscope, Facebook), um Zuschauerzahlen abzufangen; weitere Fenster mit Weboberfläche der "SkylineTV-Streaming-Box" (Bandbreiten, Reconnect, Stream auf verschiedenen Portalen starten); OBS links.
-TaCnWAZNG8k|2018-05-02 (Upload)|1:54|Mechanik|Admin-Chat wird aufgezeichnet; ein Duplikat zum Scrollen, Kommentare freigeben ("berechtigen") oder löschen; eigener Chrome mit eigenem YouTube-Konto, um "neutral und unabhängig" mitzuposten.
-TaCnWAZNG8k|2018-05-02 (Upload)|3:53|Mechanik|Regie konnte Adam quasi "fernsteuern" (Geld fürs Öffnen eines Car2Go, Automaten); Details unverständlich.
+TaCnWAZNG8k|2018-04-26|0:24|Mechanik|Regie liest alle Chatkommentare, leitet die relevantesten weiter und fasst den Rest als "allgemeines Update" zusammen, z. B. „Chat feiert diese Aktion“ / „Chat ist mit sich selbst beschäftigt“.
+TaCnWAZNG8k|2018-04-26|0:40|Mechanik|Regie-Setup: Hauptbildschirm wird abgefangen und darf nicht bewegt werden; dort steht immer der aktuelle Titel; ein Browser zeichnet über eine API den kompletten Chat auf – die API "springt gerne drei- bis viermal pro Sendung raus" und muss neu aktiviert werden.
+TaCnWAZNG8k|2018-04-26|1:06|Mechanik|Chronologische Tabelle der Stadtspenden ("falls einer Eskalation", um alles im Überblick zu haben) und Ansicht skylinetv.live, welche Stadt gerade führt.
+TaCnWAZNG8k|2018-04-26|1:13|Mechanik|Zwei bis vier Opera-Browser für Kanäle (YouTube/Twitch, Periscope, Facebook), um Zuschauerzahlen abzufangen; weitere Fenster mit Weboberfläche der "SkylineTV-Streaming-Box" (Bandbreiten, Reconnect, Stream auf verschiedenen Portalen starten); OBS links.
+TaCnWAZNG8k|2018-04-26|1:54|Mechanik|Admin-Chat wird aufgezeichnet; ein Duplikat zum Scrollen, Kommentare freigeben ("berechtigen") oder löschen; eigener Chrome mit eigenem YouTube-Konto, um "neutral und unabhängig" mitzuposten.
+TaCnWAZNG8k|2018-04-26|3:53|Mechanik|Regie konnte Adam quasi "fernsteuern" (Geld fürs Öffnen eines Car2Go, Automaten); Details unverständlich.
 AO8nO76RtXI|2018-05-03|0:56|Mechanik|Guide-Aufgabe: Adam soll mit dem Magdeburger Lied 10 Magdeburger finden, die ihm eine Strophe mit Refrain vorsingen – „Das große Feilschen beginnt“ (7, 8, 9 …), Frist bis 21 Uhr; später auf fünf bzw. drei Leute heruntergehandelt.
 AO8nO76RtXI|2018-05-03|1:37|Mechanik|Sofortnachrichten über die Homepage: der Text des Magdeburger Liedes wird in der Stimme von Fräulein Kassandra vorgelesen.
 AO8nO76RtXI|2018-05-03|17:13|Mechanik|Sprachassistentin: man kann ihr sagen, sie soll das zuletzt Erwähnte wiederholen; sie liest einen Text über das Kunstmuseum Kloster Unser Lieben Frauen (ältestes Gebäude Magdeburgs, 1015 gegründet).
@@ -952,7 +952,7 @@ K-63iuFbHcc|2018-09-13|7:18|Mechanik|Telefonate: Adam ruft Verkäufer von Kleina
 K-63iuFbHcc|2018-09-13|11:02|Mechanik|Spiel: Adam fragt Einwohner, ob sie seiner Begleiterin etwas über Trier erzählen können (Begleiterin kennt sich nicht aus).
 K-63iuFbHcc|2018-09-13|14:21|Mechanik|„Meister Proper“ spendet 1000 Euro, die höchste Einzelspende in der Geschichte von SkylineTV (Stand 2018); Adam: „oh Gott oh Gott oh Gott“.
 K-63iuFbHcc|2018-09-13|17:49|Mechanik|Angebot: Mann im schwarzen Hemd soll sich für zehn Euro den Bart abrasieren lassen.
-K-63iuFbHcc|2018-09-13|21:08|Mechanik|Zuschauer will, dass Adam auf einem Bein steht, um zu prüfen, ob er noch laufen kann.
+K-63iuFbHcc|2018-09-13|21:08|Mechanik|Durchsage mit der Unterschrift „MfG Frau L.“: Adam und seine Begleitung sollen auf einem Bein stehen, „um zu prüfen, ob ihr noch laufen könnt“.
 v7vaRUgBeNw|2018-09-20|0:27|Mechanik|Grundfragen an den Guide („bist du Student?“).
 v7vaRUgBeNw|2018-09-20|11:02|Mechanik|Adam wartet vor dem REWE, Simon holt einen von Adam bestellten Gegenstand: eine Zuckerwattemaschine – Idee: Zuckerwatte in der Fußgängerzone machen.
 v7vaRUgBeNw|2018-09-20|12:30|Mechanik|Simons Spiel: Adam muss sich bei Fragen für eins entscheiden, sonst kleine Strafe (Joker möglich); Beispiel Strafe zehn Kniebeugen (15:06), auf „Eskalation mit Geldstrafe zahlen oder langweiliger Stream ohne Eskalation?“ sagt er: „dann würde ich lieber eine Geldstrafe bezahlen“ (15:29).
@@ -962,7 +962,7 @@ EKN2RsHfVj0|2018-09-27|3:20|Mechanik|Neue schottische Stimmen für die Durchsage
 EKN2RsHfVj0|2018-09-27|8:34|Mechanik|Alltägliche Challenge: jedes Mal ein Magnet (Souvenir-Magnet) kaufen.
 AaeHMPQrLnA|2018-10-04|0:22|Mechanik|Feilschen am Stand: Adam hatte gedacht, etwas kostet 12 Euro, es kostet 4 („vier Euro ist fair“); „wir müssen feilschen“.
 AaeHMPQrLnA|2018-10-04|8:16|Mechanik|Malte macht kurz Alleinunterhalter, weil Adam am Handy die Technik optimiert.
-AaeHMPQrLnA|2018-10-04|19:38|Mechanik|Tombola: Malte verbietet Adam, zur Tombola zu gehen (Glücksspiel-Witz).
+AaeHMPQrLnA|2018-10-04|19:38|Mechanik|„Entschuldigung, das ist ein YouTube-Format, und Malte verbietet mir, dass ich zu dieser Tombola gehe.“
 AaeHMPQrLnA|2018-10-04|21:39|Mechanik|Schaukel-Challenge: Adam schafft es nicht, so hoch zu schaukeln wie die „Profi-Schülerin“ (22:09).
 IiaUppeq5as|2018-10-11|0:41|Mechanik|Geburtstags-Durchsagen der Zuschauer; Durchsage: „Hallo, hier ist Adams Mama. Alles Gute zum Geburtstag.“ (0:56).
 IiaUppeq5as|2018-10-11|1:49|Mechanik|Neu: Glücksradspende – wer nicht weiß, für welchen Ort er abstimmen möchte, bucht eine Glücksradspende; das Glücksrad zeigt alle Orte, für die jemals in der SkylineTV-Live-Geschichte gespendet wurde, und wählt zufällig einen aus. „Adam, das fleißige Bienchen, hat eine neue Funktion gebastelt.“
@@ -1240,11 +1240,11 @@ x76mW1qgVns|2023-10-13/15|4:26|Mechanik|Running Format: Adam kauft die teuerste 
 x76mW1qgVns|2023-10-13/15|9:01|Mechanik|Mike's Mystery Box: Mega-Box 55 Franken ausverkauft, 35-Franken-Box gekauft (Wert angeblich ca. 50); Inhalt: Matrix-Tasse/Shirt, Maske, Tokyo-Ghoul-Shirt, Overwatch-Tasse, Funko Pop Minions/Scooby-Doo (10:50–11:21); Adam: „bald auch im Shop: Adam-Surprise-Boxen, Wert 200 €“ (9:26).
 x76mW1qgVns|2023-10-13/15|12:52|Mechanik|Adams offenbar ironische Ausrede, um von einem redseligen Produktstand wegzukommen: „gleich oben großer Contest für Firmen, die alle kostenlos Werbung machen wollen“ … „und dann werden die Top 5 davon gewählt.“
 x76mW1qgVns|2023-10-13/15|15:05|Mechanik|Spiel: Auf den Monitoren der LAN-Party nachsehen, wer gerade den Stream schaut; einer winkt.
+7Z_-MzQ3eSs|2023-10-13/15|0:00|Mechanik|Stand: live 3D-scannen lassen, eine Woche später „deinen Kopf zugesendet“.
 er_-avMUSic|2023-10-21||Mechanik|Beschreibung – Format "5 Jobs": fünf verschiedene Aufgaben innerhalb von 90 Minuten erledigen, nach langer Pause wieder gespielt.
 er_-avMUSic|2023-10-21|0:07|Mechanik|Format "5 Jobs": ein Buch signieren lassen; eine Buchseite mit mindestens vier Absätzen vorlesen; ein slowenisches Buch finden (Gastland Slowenien); vor die Harry-Potter-Treppe stellen; jemanden finden, der zwei Goethe-Zitate aufsagen kann. Zuschauer können gegen Adam wetten (1:44: „Jetzt verstehe ich mein eigenes Konzept wieder ... es gibt Leute, die gesagt haben, ich schaffe es gar nicht“).
 er_-avMUSic|2023-10-21|3:42|Mechanik|Goethe-Zitate: Er braucht beide von einer Person und gibt einer Gruppe einen Wink: „ihr könnt euch ja absprechen, ich habe damit nichts zu tun“. Vor dem Chat rechtfertigt er sich: „ich habe sie vielleicht nur leicht angestupst dazu“. Am Ende kommen beide Sprüche zusammen: „Warum in die Ferne schweifen, das Gute liegt so nah“ und der mit den Steinen, aus denen man etwas Schönes bauen kann (4:11).
 ms02yf1GnKk|2023-10-25|0:15|Mechanik|Chat-Regel: „Chat ruhig, nicht schreien“, weil der Pusher-Fahrer sich konzentrieren muss.
-7Z_-MzQ3eSs|2023-10-28 (Upload)|0:00|Mechanik|Stand: live 3D-scannen lassen, eine Woche später „deinen Kopf zugesendet“.
 Rk8wBt3yK2A|2023-12-02|1:51|Mechanik|Mystery Bag „Back to the Future“ für 20 €; Adam rechnet live den Wert hoch („20 Cent haben wir schon … nur noch 9,80 €“); Inhalt: Stofftüte, Becher, Untersetzer. Becher und Untersetzer bekommt der Begleiter, der die Filme kennt, die Stofftüte offenbar Knossi: „Ich glaube, dass er diese Tasse schon hat. Und dass er die hier, diese wunderschöne Stofftüte, noch nicht hat.“
 Rk8wBt3yK2A|2023-12-02|6:35|Mechanik|Gebastelte Drehlotterie „jeder zehnte Ball freie Wahl“ für 3 €.
 Rk8wBt3yK2A|2023-12-02|14:49|Mechanik|Tombola: „jedes Los 2 €, jedes Los gewinnt“; Adam kauft 70 Lose (140 €) als Spende.
@@ -1366,7 +1366,6 @@ WCrGngpaXGk|2024-09-10|19:48|Mechanik|Escape-Room-Story „Stromausfall am Tag d
 --P9hE3NgmM|2024-10-06|23:10|Mechanik|Aufruf: Vorschläge für die „Stream Awards“ einreichen, es gibt einen Chat-Befehl dafür
 hhPOoKabqu0|2024-10-12|3:33|Mechanik|Ansprache wie im Parlament: „Herr Wolke, gestatten Sie eine Zwischenfrage?“ – „Jetzt nicht.“ → Aufruf: „Twitch Prime ist kostenlos … Kameramann-Kosten, Hotelkosten … was ist los in Deutschland, meine Damen und Herren?“ – Prime-Sub-Appell als Ritual
 hhPOoKabqu0|2024-10-12|10:10|Mechanik|Tombola für Weihnachtsfeier für Wohnungslose in Hannover (13. Mal, 700 Erwachsene, 480 Kinder); Adam gewinnt Los 153, eine Benefiz-CD von Punk- und NDW-Bands
-dcHRftNgLNA|2024-10-31|0:30|Mechanik|Adam bedankt sich für Subs mitten im Maze
 Y9PHiBktB7o|2024-11-03|1:28|Mechanik|eigenes Kassensystem: Scan-Rekord für den ganzen Wagen, Ziel 2 Minuten
 Y9PHiBktB7o|2024-11-03|13:37|Mechanik|Hubwagen-Challenge im Lager: Palette rückwärts ausparken und stapeln – „Cool, Adam fährt wie ein Carrera-Rennen“ (offenbar aus dem Chat). Adam verweist auf ein Rennen vom Vortag: „Ja, aber da habe ich auch die Spielanweisung nicht so gut akustisch verstanden“, „Sonst wäre ich gestern viel besser gewesen.“
 hTPANuVQmSE|2024-11-23|0:00|Mechanik|„Es ist wieder so weit, SkylineTV live“; Ankündigung „Weihnachtsmarkt-Marathon“ beginnt bald („früher, als euch lieb ist“) – jährliche Weihnachtsmarkt-Streamserie
@@ -1409,7 +1408,7 @@ zUaG_5Y-IbU|2025-03-08|35:09|Mechanik|Standard-VIP-Outro.
 t0DozIeITSU|2025-03-09|12:11|Mechanik|Professionelle Moderation vor Kulisse: „Dein Superstream – die Bewerbungsstreams starten jetzt“.
 t0DozIeITSU|2025-03-09|12:29|Mechanik|Chat-Abstimmung „Eins in den Chat, wenn wir drüber reden können, zwei, wenn ihr mich trollen wollt“.
 t0DozIeITSU|2025-03-09|32:27|Mechanik|Standard-VIP-Outro, „Kuss geht raus“.
-xU-4enZ-tls|2025-03-09 (Upload)||Mechanik|Fans schenken Adam live Gegenstände („Live-Donation“).
+xU-4enZ-tls|2025-03-09||Mechanik|Fans schenken Adam live Gegenstände („Live-Donation“).
 yVze3D9XdtA|2025-03-16|4:30|Mechanik|Chat schreibt „Kekse, Kekse, Kekse“, Adam soll eine Packung verlosen; Händler gibt drei Tüten.
 yVze3D9XdtA|2025-03-16|8:48|Mechanik|Glücksrad am Krypto-Stand, Gewinn „100 Coins“; Adam: „was ist, wenn das Kind jetzt 100 GameStop-Coins bekommt“ [kein Gag, Werbung/Finanz].
 yVze3D9XdtA|2025-03-16|19:59|Mechanik|Verabschiedung „Party People, vielen Dank fürs Möglichmachen“; Standard-VIP-Outro.
@@ -1492,7 +1491,6 @@ ZZD8PeUuVGM|2025-09-13|11:39|Mechanik|Schießbuden-Regeln: „Bitte immer hochka
 XfaO0-Ur9kQ|2025-09-17 (Upload)|0:00|Mechanik|Adam veranstaltet Werwolfabend am 25.09.2025; Idee entstand auf Tour mit Nici Stemmler; Nici moderiert, Adam ist Kandidat; „am Ende ein paar weniger Freundschaften, denn jeder wird verdächtigt“.
 0BlF0w639no|2025-09-19|18:11|Mechanik|Adam wollte gerade den „Big Scripts“ anmoderieren (unklar, evtl. Einblendung/Sub-Aktion).
 0BlF0w639no|2025-09-19|22:03|Mechanik|Adam erklärt im RP sein Einkommen: Subs bei Twitch, z. B. per Prime, nennt Chatter „Robo, NBG, Karl 84“.
-tebsfJVkcFg|2025-09-23 (Upload)|1:06|Mechanik|Big Brother bietet 50 € per „Geldpaket in der Schleuse“ für eine Aufgabe.
 jrDdSK-KP8A|2025-10-03/04|18:29|Mechanik|Flashportrait für 35 Franken (fantasy-Stil, mit Mikrofon); Ergebnis 29:38: Adam als Seekreatur mit Mikrofon und als Elfe mit Hut.
 jrDdSK-KP8A|2025-10-03/04|19:59|Mechanik|Spontanaktion: Zuschauer-Fan darf in der Artist Alley einen beliebigen Gegenstand aussuchen, Adam kauft ihn – „Kein Prank“, aber nur 30 Sekunden Zeit; wurde ein Bild für ca. 80–85.
 jrDdSK-KP8A|2025-10-03/04|30:32|Mechanik|Adam bekommt einen PlayStation-Controller geschenkt und verlost ihn im Chat.

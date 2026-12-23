@@ -648,7 +648,7 @@ async function markt() {
   try {
     if (!ok((await s.ev(zumZiel, ['Frankfurt am Main', 60])) !== null, 'Weihnachtsmarkt: Der Brunnenplatz von Frankfurt liegt nicht auf dem Weg')) return;
     // Die Folge BrunnenTV ist schon gelaufen (am Navi-Ziel gibt es die Bucht erst danach), Geld ist da, und der Wagen steht
-    // mitten in der Bucht: Hinein lenkt sonst der Spieler (tools/marktkauf-test.mjs fährt das mit den Tasten nach)
+    // neben der Lücke. Nur die Aktionstaste startet das Einparken.
     const bucht = await s.ev(() => {
       const sec = __MA.trip.section;
       sec.spotDone = true;
@@ -660,19 +660,16 @@ async function markt() {
       return b;
     });
     if (!ok(bucht, 'Weihnachtsmarkt: In Frankfurt fehlt die Parklücke')) return;
-    for (let i = 0; i < 20 && !(await s.ev(() => __MA.markt.on)); i++) {
-      await s.ev(() => {
-        __MA.game.player.speed = 0;
-        __MA.game.player.x = 12;
-      });
-      await s.schritt(0.1);
-    }
+    await s.schritt(0.7);
+    if (!ok(await s.ev(() => !__MA.markt.on && __MA.game.markt.bereit), 'Weihnachtsmarkt: Angebot neben der Lücke fehlt')) return;
+    await s.page.keyboard.press('e');
+    await s.schritt(0.2);
     if (!ok(await s.ev(() => __MA.markt.on), 'Weihnachtsmarkt: In der Parklücke beginnt keine Szene (2 s)')) return;
     const bilder = [];
     const gross = {};
     let was = '';
     let leer = null;
-    for (let i = 0; i < 60 && (await s.ev(() => __MA.markt.on)); i++) {
+    for (let i = 0; i < 100 && (await s.ev(() => __MA.markt.on)); i++) {
       const R = await s.ev(() => {
         const r = __MA.game.automat;
         return r && { ph: r.phase, was: r.what.t, offen: __MA.markt.rahmen.visible };
@@ -690,7 +687,7 @@ async function markt() {
       }
       await s.schritt(0.5);
     }
-    ok(!(await s.ev(() => __MA.markt.on)), 'Weihnachtsmarkt: Der Einkauf endet nicht (30 s)');
+    ok(!(await s.ev(() => __MA.markt.on)), 'Weihnachtsmarkt: Der Einkauf endet nicht (50 s)');
     ok(!leer || leer in gross, `Weihnachtsmarkt, ${leer}: Das Bild wirkt leer`);
     for (const [ph, min] of [['aus', GRENZE.marktFern], ['rede', GRENZE.marktFern], ['gabe', GRENZE.marktNah], ['zeigen', GRENZE.marktNah]]) {
       ok(gross[ph] >= min, `Weihnachtsmarkt, ${ph}: Von Mini Adam sind ${pct(gross[ph] ?? 0)} des Bilds zu sehen, mindestens ${pct(min)}`);

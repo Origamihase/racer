@@ -61,7 +61,7 @@ function quadUp(buf, a, b, c, d) {
 
 /**
  * Ein Strang des Plans: Asphalt, Bankett und Damm (Gras), Randlinien, Mittellinie, Schutzplanken auf dem Damm.
- * B: Puffer {asph, under, grass, marks, yellow, rails, solid}; sRef: Bezug längs; ctx: {sc, x0, x1 (Brücke), kreuz, yellow}.
+ * B: Puffer {asph, under, grass, marks, yellow, rails, posts}; sRef: Bezug längs; ctx: {sc, x0, x1 (Brücke), kreuz, yellow}.
  */
 function strandInto(B, c, sRef, ctx) {
   const P = c.pts;
@@ -230,7 +230,7 @@ function strandInto(B, c, sRef, ctx) {
   }
 }
 
-/** Planke entlang run [{x, s, y, nx, ns (nach außen)}], Pfosten alle 4 m (Pfosten in B.solid). */
+/** Planke entlang run [{x, s, y, nx, ns (nach außen)}], Pfosten alle 4 m (ihre Lagen in B.posts). */
 function railInto(B, run, sRef) {
   const R = B.rails;
   const z = (s) => -(s - sRef);
@@ -586,12 +586,14 @@ export class Anschluesse {
       strandInto(B, c, sRef, ctx);
       yield;
     }
-    // das Feste in Stücken, die für sich verschmelzen: die Brücke, Pfosten der Planken, Lichtmasten
+    // das Feste in Stücken, die für sich verschmelzen: die Brücke, Lichtmasten; die Pfosten der Planken eigens, sie
+    // werfen keinen Schatten (warum: road.js)
     const fest = [bridgeParts(a, B)];
     yield;
     const post = box(0.1, 0.82, 0.08, { col: POST, ao: 0 });
+    const pfosten = [];
     for (let i = 0; i < B.posts.length; i += 64) {
-      fest.push(B.posts.slice(i, i + 64).map(([x, y, s]) => move(post, { at: [x, y, -(s - sRef)] })));
+      pfosten.push(B.posts.slice(i, i + 64).map(([x, y, s]) => move(post, { at: [x, y, -(s - sRef)] })));
       yield;
     }
     const licht = [];
@@ -618,6 +620,7 @@ export class Anschluesse {
       yield;
     }
     this.addMesh(g, yield* fuseRaten(fest), this.mat, true);
+    if (pfosten.length) this.addMesh(g, yield* fuseRaten(pfosten), this.mat, false);
     if (licht.length) this.addMesh(g, yield* fuseRaten(licht), this.kit.glossy, false);
     g.visible = true;
   }

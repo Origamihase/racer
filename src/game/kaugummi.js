@@ -451,7 +451,8 @@ export class Kaugummi {
     if (p === 'angebot') {
       const w = R.w;
       const key = g.hornKey();
-      const n = g.ui.toast(`🎲 ${R.name} wettet ${fmtEuro(R.stake)} auf Nein: ${w.frage} Annehmen (Ja): Hupen (${key})`, 'info', 'kaugummiWette');
+      // (auf dem Handy so kurz, wie das Sprachstudio sie vorliest: Die ganze Frage stand dort in bis zu acht Zeilen)
+      const n = g.ui.toast(`🎲 ${R.name} wettet ${fmtEuro(R.stake)} auf Nein: ${g.touchUI ? w.sag : w.frage} Annehmen (Ja): Hupen (${key})`, 'info', 'kaugummiWette');
       // (es steht, bis gezogen wird: Mit dem Ziehen geht es weg)
       if (n && typeof n === 'object') n.t = n.hold = KG.angebotMax;
       this.rede.angebot();

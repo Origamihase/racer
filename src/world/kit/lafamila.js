@@ -50,15 +50,13 @@ const KISTE = -12.6;
 const KINDERAUTO = -5.6;
 
 const autos = new Map();
-/**
- * Ein geparktes Auto wie an der Straße (street.js parkAuto), hier fest in der Farbe farbe; Front nach +z. Immer in der
- * groben Form: Näher als 20 m kommt an den Parkplatz niemand heran.
- */
+/** Ein geparktes Auto wie an der Straße (street.js parkAuto), hier fest in der Farbe farbe; Front nach +z. */
 function auto(b, typ, L, B, farbe) {
   const p = CAR_TYPES[typ];
-  const key = typ + '|' + farbe;
+  const grob = b.lod > 0;
+  const key = typ + '|' + farbe + '|' + (grob ? 1 : 0);
   if (!autos.has(key)) {
-    const netz = ohneWurf(() => parkNetze(p, LAMP_OFF, true));
+    const netz = ohneWurf(() => parkNetze(p, LAMP_OFF, grob));
     const lack = netz.lack.clone();
     const c = lack.attributes.color;
     const f = lin(farbe);
