@@ -1042,6 +1042,36 @@ try {
     if (!menu) await fahre(15);
   }
   pruefe((await wo()).menu === 'pause', '⏸ hochkant öffnet die Pause nicht');
+  // Auf dem Regler ansetzen und die Liste hochwischen: Das Aufsetzen allein hat in Chromium
+  // schon die Lautstärke verstellt. Ein gezielter Tipp an dieselbe Stelle soll sie weiter ändern.
+  await klick('.screen-pause [data-action="settings"]', 'Handy hochkant: Einstellungen');
+  const mitte = await page.$eval('.settings-card input[data-key="steerSens"]', (r) =>
+    Number(r.value) === 0.5 && r.getAttribute('aria-valuetext') === '50 %' && __MA.game.player.opts.sens === 0.5);
+  pruefe(mitte, 'Die Lenkempfindlichkeit steht beim ersten Start nicht auf 50 %');
+  const regler = '.settings-card input[data-key="volume"]';
+  const stand = () => page.$eval(regler, (r) => ({
+    wert: Number(r.value), gespeichert: __MA.save.settings.volume,
+    text: r.getAttribute('aria-valuetext'), y: r.closest('.card').scrollTop,
+  }));
+  const alt = await stand();
+  const punkt = () => page.$eval(regler, (r, anteil) => {
+    const b = r.getBoundingClientRect();
+    return { x: b.left + b.width * anteil, y: b.top + b.height / 2 };
+  }, alt.wert > 0.5 ? 0.2 : 0.8);
+  const finger = await punkt();
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger] });
+  for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: finger.x, y: finger.y - 20 * i }] });
+  await ruhe();
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await ruhe();
+  const neu = await stand();
+  pruefe(neu.y > alt.y && neu.wert === alt.wert && neu.gespeichert === alt.gespeichert && neu.text === alt.text,
+    `Wischen über Lautstärke: ${JSON.stringify(alt)} → ${JSON.stringify(neu)}`);
+  const ziel = await punkt();
+  await page.touchscreen.tap(ziel.x, ziel.y);
+  const tipp = await stand();
+  pruefe(tipp.wert !== alt.wert && tipp.gespeichert === tipp.wert && tipp.text === Math.round(tipp.wert * 100) + ' %', 'Lautstärke per Tipp nicht übernommen');
+  await klick('.screen-settings [data-action="back"]', 'Handy hochkant: Zurück in die Pause');
   await klick('.screen-pause [data-action="resume"]', 'Handy hochkant: Weiter');
   zeit('Handy hochkant: ⏸ gehalten, Pause und Weiter');
 

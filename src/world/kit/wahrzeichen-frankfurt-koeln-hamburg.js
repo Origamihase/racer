@@ -644,9 +644,9 @@ landmark('koelnerDom', { places: ['Köln'], slot: 'skyline', title: 'Kölner Dom
     const zN = -26.5;
     F.box(0, 0, -73, 45, 20, 93, DOM.stone, { skip: 'f', g: [0.8, 1] });
     F.box(0, 0, -78, 15, 43, 103, DOM.stone, { skip: 'f', g: [0.8, 1.02] });
-    b.gable(0, 43, -78, 15, 103, 18, DOM.lead, { axis: 'z', oe: 0.6, og: 0.1, ridge: near, vordergiebel: DOM.stone });
+    b.gable(0, 43, -78, 15, 103, 18, DOM.lead, { glatt: true, axis: 'z', oe: 0.6, og: 0.1, ridge: near, vordergiebel: DOM.stone });
     F.box(0, 0, -96, 86, 43, 16, DOM.stone, { g: [0.8, 1.02] });
-    b.gable(0, 43, -96, 86, 16, 18, DOM.lead, { axis: 'x', oe: 0.6, og: 0.4, ridge: near });
+    b.gable(0, 43, -96, 86, 16, 18, DOM.lead, { glatt: true, axis: 'x', oe: 0.6, og: 0.4, ridge: near });
     for (const s of [-1, 1]) {
       b.at(s * 43, 0, -96, (s * Math.PI) / 2, () => {
         lancet(b, 0, 14, 7, 24);

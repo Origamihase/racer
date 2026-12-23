@@ -173,8 +173,8 @@ export const RADIO_ANSAGE = {
 // gleich Platz · endlich erst nach einer Weile · schwer der reisende Brunnen (omiSchwer) · gruss angehupt · tschuess
 // vorbei
 export const MUSTER_LINES = {
-  kolonne: ['Urlaubszeit! 🚐🚐🚐', 'Wohnmobil-Konvoi 😄', 'Die fahren bestimmt alle an die Nordsee', 'Campingstühle on tour 🏕️',
-    'Vier Wohnmobile, ein Ziel: Gardasee. Da war die Navi-Tour Ostern 2024 auch', 'Kolonne! Schön vorbei, Mini Adam'],
+  kolonne: ['Urlaubszeit! 🚐🚐🚐', 'Wohnmobil-Konvoi 😄', '[europa] Die fahren bestimmt alle an die Nordsee', 'Campingstühle on tour 🏕️',
+    '[europa] Vier Wohnmobile, ein Ziel: Gardasee. Da war die Navi-Tour Ostern 2024 auch', 'Kolonne! Schön vorbei, Mini Adam'],
   draengler: ['Drängler! 😤', 'Der klebt ja an der Stoßstange 😬', 'Der hat wohl die linke Spur freigeschaltet 😤', 'Ruhig bleiben, Mini Adam 🧘',
     'Hat der es eilig 😅', 'Abstand! 📏'],
   omiDraengler: 'Hinter uns drängelt jemand. Ruhig bleiben, wenn rechts frei ist, lassen wir ihn vorbei.',
@@ -619,7 +619,7 @@ export const CHAT = {
   ambient: ['Grüße aus {city}! Bitte einmal vorlesen, Sprachstudio 👋', '[start] Hallo Party People! 🎉',
     '[netz] Ist das Bild wirklich Full HD?', 'Wo seid ihr gerade? Die Stalking-Karte hängt 😅',
     '[ort] Welche Farbe hat die Bank hier?', '[ort] Gibt es hier einen Ringtennis-Verein?',
-    '[ab] Schön rechts bleiben, links kostet extra 😅', 'Sprachstudio, wie ist der Akkustand? 🔋',
+    '[ab linkszu] Schön rechts bleiben, links kostet extra 😅', 'Sprachstudio, wie ist der Akkustand? 🔋',
     'Wann kommt Meister Pünktlich?', 'Walte Walte Walte Walte Walte', 'Erzähl mal die Raab-Story!',
     '[netz] Selbst aus der Pampa in Full HD 😍', 'Elsa ❤🐟', '[ziel] BrunnenTV wann?', 'Bananensaft-Pause? 🍌',
     'Kappandramäßige Zusammenfassung bitte, bin grad erst rein',
@@ -631,7 +631,7 @@ export const CHAT = {
     '[ab] Autopilot an? Den lässt Adam doch oft fahren 😄',
     '[laden] Laden wie beim ersten Navi-Stream 2021 in Erlensee ⚡',
     '[ort] Wils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
-    'Die Plüsch-Hände am Lenkrad 😂', '[ziel] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
+    'Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
     '[ort] Falsche Bude? 😂', '[ziel] Wer hat das Navi so eingestellt', 'Adam, schreib mal eine Zahl in den Chat',
     'Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
     'Bin grad rein. Ist das live? … steht ja auf der Kappe 😅',
@@ -649,7 +649,7 @@ export const CHAT = {
   // Die heimliche Chat-Stimmung färbt das Geplauder: ausgelassen bei guter Laune …
   cheerful: ['Qualität heute 99 von 100. Das fehlende Prozent ist Plüsch 🧸😂',
     'Du liebst SkylineTV? Dann liebe ich dich auch! ❤', '[ab netz] Full HD, Autobahn, Bananensaft. Perfekt 🍌',
-    'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 14 Stunden 36 ⏱️',
+    'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 2021: 14 Stunden 36 ⏱️',
     'Eskalation, Eskalation, das muss auch sein 🔥', 'Hab Popcorn geholt 🍿',
     'Besser als Fernsehen. Eine Reisecomedy, wie Adam sagt 📺', 'Wer jetzt abschaltet: Tschüss, du Betrüger! 😂',
     'Hypetrain Level 11, jetzt muss getanzt werden! 🚂🕺', 'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥',
@@ -667,7 +667,7 @@ export const CHAT = {
     '[langsam] Maximal 30 km pro Tim. Wie viele Tims sitzen da drin? 😂',
     '[offen] Kann mal jemand das Navi umstellen? Ich will den Sound hören 🔔',
     '[ziel weit] Kommen wir vor Ostern noch an? 😅', '„Gerade wollte ich meinen eigenen Stream verlassen“ 😴',
-    '[troedelt] Trödel-Adam 🐌', '[keinsamstag] Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
+    '[troedelt] Trödel-Adam 🐌', '[keinsamstag still] Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
     'Weckt mich, wenn ein Brunnen kommt', 'Hab nebenbei den Müll getrennt. Rechts Plastik, links Restmüll ♻️',
     'Ich wusste, dass das eskaliert … tut es aber nicht 😴', 'zzz',
     '[ziel sonstwo] Hauptsache ankommen. Notfalls in Siegen 😂',
@@ -689,7 +689,7 @@ export const CHAT = {
     '[folge2] Der hier ist schöner als der letzte ⛲', '[tv] Bitte auf Polnisch moderieren 😂', '[tv] DAS MUSS INS WIKI! 📝',
     '[gifhorn] GIFHORN GIFHORN GIFHORN', '[gifhorn] Gifhorn, immer eine Reise wert',
     '[siegen] Siegen im Navi? Glaub ich erst, wenn wir da sind', '[siegen] Diesmal siegt Siegen, ich spür es 🏆',
-    '[wende] Navi will wenden? Tschüss du Betrüger 😤', '[ab lange] Stundenlang Autobahn, Wunsch erfüllt ✅',
+    '[wende] Navi will wenden? Tschüss du Betrüger 😤', '[ab stunden] Stundenlang Autobahn, Wunsch erfüllt ✅',
     '[lange] Noch fit, Mini Adam? 😴', '[akku] Akku knapp, Steckdose suchen! 🔌', '[akku] Powerbank dabei? Diesmal wirklich?',
     '[steht] Im Zweifel: Taxi 🚕', '[langsam] Zu Fuß wären wir schneller 😂', '[regen] Pandamütze bei dem Wetter! 🐼',
     '[ab netz] 4K? Ach, Full HD reicht doch 😌', '[netz] Für diese Aussicht reicht Full HD locker 🏞️',
@@ -777,9 +777,9 @@ export const CHAT = {
   // Halten“ stand auch an der Ladesäule und am Brunnen im Chat. Was Ziele zählt, erst ab dem zweiten; 22.12.2026. Ebenso, was
   // nach mehr Tempo ruft: Nach einer langsamen Runde stand der Wagen schon am Brunnen, und der Chat schrieb „Gib Gas, Mini
   // Adam!“; Code-Audit 11 R69-A4, 23.12.2026)
-  flott: ['Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!', '[ziele] Ziel um Ziel, sehr stark',
-    '[faehrt] Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', '[faehrt] Das Navi kommt kaum hinterher 😂',
-    '[flink] Kein Trödel-Adam heute 😎', 'Läuft heute 👌', '[ziele erreicht] Schon wieder ein Ziel geschafft?!',
+  flott: ['[zuegig] Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!',
+    '[ziele] Ziel um Ziel, sehr stark', '[zuegig] Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', '[zuegig] Das Navi kommt kaum hinterher 😂',
+    '[flink zuegig] Kein Trödel-Adam heute 😎', 'Läuft heute 👌', '[ziele erreicht] Schon wieder ein Ziel geschafft?!',
     'Die Bieter kommen gar nicht hinterher',
     '„Dort, wo ihr mich hinschickt“, und zwar flott 😎'],
   schneller: ['[faehrt] Schneller! 😩', '[ziel] Wann sind wir da?', '[faehrt] Gib Gas, Mini Adam!', 'Das dauert ja ewig',
@@ -867,9 +867,9 @@ export const CHAT = {
     'NEIN 😂', '[umgestellt] Und das Navi stellt schon wieder um 😂', '[umgestellt] Ziel weg, Geld auch weg. Ich liebe dieses Format',
     '„Ich muss kurz anhalten, um mich zu beruhigen“ 😂', 'Neuer Ort, neues Glück 🗺️'],
   ortWende: ['Wendemanöver incoming', 'Einmal umdrehen bitte 😂', 'Das liegt ja hinter uns!',
-    'Nächste Ausfahrt raus und zurück', 'Stundenlang nach Norden, und jetzt zurück. Wie Ostern 2024 😂'],
-  ortReached: ['ANGEKOMMEN! 🎉', 'Geschafft!!!', 'Ziel erreicht 🏁', 'Vor dem nächsten Gebot da. Stark!', 'Wo ist der Guide?',
-    'Und da ist auch schon der Brunnen ⛲', 'Schneller als der Chat bieten kann 😎'],
+    'Nächste Ausfahrt raus und zurück', 'Wende wie Ostern 2024: erst stundenlang nach Norden, dann nach Sizilien 😂'],
+  // (bieten kann da schon seit Minuten niemand mehr: Der Zuschlag fällt fünf Kilometer vor dem Brunnen, ziel.js AUKTION)
+  ortReached: ['ANGEKOMMEN! 🎉', 'Geschafft!!!', 'Ziel erreicht 🏁', 'Wo ist der Guide?', 'Und da ist auch schon der Brunnen ⛲'],
   // ein Gebot kam, als der Wagen schon durch den Zielort fuhr: kein BrunnenTV, der Chat neckt liebevoll
   brunnenWeg: ['Der Brunnen war schon in Sicht 😭⛲', 'Kein BrunnenTV. So knapp!', 'Winkt dem Brunnen im Vorbeifahren 👋⛲',
     'Der Chat war schneller als der Brunnen 😇', 'Nächstes Mal, Brunnen. Versprochen ❤', 'BrunnenTV fällt heute hier aus 😂',
@@ -1222,10 +1222,10 @@ export const STUDIO = {
       'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN, alle bleiben dran.',
       'Im Chat ist die Luft raus. Ein schöner Moment, und alle sind wieder da.',
       'Der Chat schmollt ein bisschen. Er meint es aber nicht böse.',
-      'Gerade schreibt kaum jemand. Die meisten holen sich wohl Bananensaft.',
+      'Gerade jubelt kaum jemand. Die meisten holen sich wohl Bananensaft.',
       'Der Chat ist heute schwer zu begeistern. Aber er ist noch da, und das zählt.',
       'Ich höre den Chat seufzen. Ganz leise, aber ich höre es.',
-      'Im Chat ist es so still, dass man den Akku summen hört. Das kriegen wir wieder hin.',
+      'Die Stimmung im Chat ist so gedämpft, dass man den Akku summen hört. Das kriegen wir wieder hin.',
       'Der Chat hat die Arme verschränkt. Mit einem Brunnen bekommt man ihn bestimmt wieder.',
       'Ich filtere gerade viel. Sagen wir so: Die hätten gern wieder etwas Programm.',
       'Der Chat brummelt. Einmal irgendwo ankommen, und alle sind sofort wieder lieb.',
@@ -1280,7 +1280,7 @@ export const STUDIO = {
       'Der Chat ist völlig aus dem Häuschen. So laut war es hier lange nicht.',
       'Im Chat herrscht Ausnahmezustand. Der schönste, den es gibt.',
       'Der Chat schreibt nur noch in Großbuchstaben. Das ist ein sehr gutes Zeichen.',
-      '[rekord] Beste Stimmung! Der Chat will heute die vierzehn Stunden und sechsunddreißig Minuten knacken.',
+      '[rekord] Beste Stimmung! Der Chat will den Rekord von damals knacken, vierzehn Stunden sechsunddreißig.',
       'Der Chat feiert dich gerade. Sogar James kommt mit dem Zählen kaum hinterher.',
       'So glücklich habe ich den Chat selten erlebt. Volle Fahrt voraus!',
       'Kurzer Stimmungsbericht: lauter Herzen, lauter Ausrufezeichen, keine einzige Beschwerde.',
@@ -1608,7 +1608,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land spaet' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
-  { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden sechsunddreißig ist noch Zeit.', when: 'spaet rekord' },
+  { voice: 'weronika', text: 'Es ist spät. Bis zum Rekord von damals, vierzehn Stunden sechsunddreißig, ist noch Zeit.', when: 'spaet rekord' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet' },
   // … zum Moment: geblitzt, Rempler, nach einer Folge, Akku, nach dem Laden (Popcorn!), Laune, große Spende …
   { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Abends!', when: 'geblitzt' },
@@ -1622,7 +1622,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Psst, Mini Adam. Hast du noch Popcorn übrig? Ich frage für einen Freund.', when: 'geladen' },
   { voice: 'william', text: 'Akku voll, Popcorn alle! So muss ein Ladestopp aussehen!', when: 'geladen' },
   { voice: 'kevin', text: 'Der Chat feiert! Das ist mindestens ein Mittelalter an guter Laune!', when: 'party' },
-  { voice: 'karla', text: 'Kopf hoch, lieber Chat. Gleich kommt bestimmt eine neue Folge BrunnenTV.', when: 'mau' },
+  { voice: 'karla', text: 'Kopf hoch, lieber Chat. Die nächste Folge BrunnenTV kommt bestimmt.', when: 'mau' },
   { voice: 'kassandra', text: 'Mitteilung an den Chat: Hugo meldet, die Sendezeit ist noch lange nicht vorbei.', when: 'mau' },
   { voice: 'william', text: 'Danke an {spender}! Da sagt sogar das Sprachstudio: Alter!', when: 'spende' },
   { voice: 'kassandra', text: 'Achtung, Achtung. {spender} ist ab sofort Ehrenmensch des Tages.', when: 'spende' },
@@ -1875,10 +1875,10 @@ export const JOB_TEMPLATES = [
   { id: 'rain8', text: '8 km im Regen fahren', sag: 'Fahr acht Kilometer im Regen.', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen durchhältst' },
 ];
 
-// Reise: OMIs Akku-Warnungen nennen den nächsten Ladeplatz auf dem Weg mit Entfernung (trip.js nextRest: ein Ladepark
-// oder die Ladesäule eines Orts, „Ladesäule in …“); Taste L oder der Knopf „Ladestopp einplanen“ machen ihn zum
-// Zwischenziel. Dort parkt der Wagen an der freien Säule ein und lädt im Zeitraffer voll (Akku.start,
-// xxl/charge.js STOP). {pct} Prozent, {park} Name, {km} Weg.
+// Reise: OMIs Akku-Warnungen nennen einen Ladeplatz mit Entfernung (akku.js journeyBattery: ein Ladepark oder die
+// Ladesäule eines Orts, „Ladesäule in …“); Taste L oder der Knopf „Ladestopp einplanen“ machen ihn zum Zwischenziel.
+// Dort parkt der Wagen an der freien Säule ein und lädt im Zeitraffer voll (Akku.start, xxl/charge.js STOP). {pct}
+// Prozent, {park} Name, {km} Weg.
 /**
  * So schnell sinkt der Akku, gemessen am ursprünglichen Verbrauch (Player.update: Stream-Technik und Fahren; REISE_AKKU
  * perM rechnet damit): halb so schnell (Besitzer, 27.11.2026: „etwa 50 % langsamer sinken“).
@@ -1894,6 +1894,8 @@ export const REISE_AKKU = {
   past: 15,
   look: 8,
   reserve: 0.85, // so viel des Akkus gilt als sicher nutzbar
+  angebot: 20, // so viele Sekunden, nachdem OMI zu fragen begann („Einplanen?“), nimmt Taste L genau diesen Ladeplatz
+  satz: 8, // so viele Sekunden dauert OMIs Satz samt dem Griff zur Taste: Was bis dahin vorbei ist, nennt sie nicht
   // Prozent je Meter Straße, bis measure Meter davon seit dem Laden gemessen sind (Player.update vor AKKU_TEMPO: auf der
   // Autobahn bei 38 m/s rund 0,0052; echte Straße mischt Rampen und Zubringer um 0,006 mit Orten um 0,0086 – gemessen
   // 0,0053 bis 0,0061 samt dem Halt am Brunnen; mal AKKU_TEMPO)

@@ -286,6 +286,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Blaukraut bleibt Blaukraut! Und Bonn bleibt Bonn! Wer schafft das schneller?' },
     { voice: 'karla', text: 'Grüße nach Bonn! Wir schulden noch drei Eis. Eine leere Waffel zählt nicht.' },
     { voice: 'kassandra', text: 'Kurze Durchsage aus Bonn: An einem Haus hängen acht Briefkästen. Keiner weiß, warum.' },
+    { voice: 'weronika', text: 'Hier spricht das Paket aus Bonn. Wann werde ich endlich zugestellt?' },
   ],
   'Borken (Hessen)': [
     { voice: 'kassandra', text: 'Verbrauchertipp: In Borken gewinnt immer der Automat. Kleingeld bitte bereithalten.' },
@@ -304,6 +305,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Grüße nach Braunschweig vom Bundesverband für deutsche Buttermilchproduzenten!' },
     { voice: 'weronika', text: 'Küsst den Boden, wenn ihr vom Floß kommt. Schöne Grüße von der Oker in Braunschweig.' },
     { voice: 'kevin', text: 'Hier spricht Guide Nummer siebenundzwanzig aus Braunschweig! Ich kenne mich nicht aus!' },
+    { voice: 'kassandra', text: 'Toilettenauskunft Braunschweig: Ich weiß es nicht. Dabei bin ich jede Woche da.' },
   ],
   Bremen: [
     { voice: 'kassandra', text: 'Bekanntmachung: Das Bremer Loch nimmt weiterhin Kleingeld. Rückgabe ausgeschlossen.' },
@@ -409,6 +411,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Die S-Bahn nach Coburg fällt heute aus. Es gab auch nie eine.' },
     { voice: 'william', text: 'Nachts ist kälter als draußen! Das gilt in Coburg sogar am Tag!' },
     { voice: 'weronika', text: 'Hier spricht der Zitteraal von Coburg. Mir ist immer noch kalt.' },
+    { voice: 'william', text: 'Blaue Handschuhe! Sieben Leute auf einmal! Davon ein Kevin! Grüße nach Coburg!' },
   ],
   Cochem: [
     { voice: 'kassandra', text: 'Programmänderung: In Cochem wurden Nasenbären erwartet. Es kam aber ein Brunnen.' },
@@ -430,6 +433,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'william', text: 'Willkommen in Süüüd! Ach nein, Danzig! Das ist oben!' },
     { voice: 'karla', text: 'Cześć Danzig! Gondelfahrt von Danzig Fluss nach Danzig Fluss. Bitte einsteigen.' },
     { voice: 'kevin', text: 'In Danzig gibt es ein Spiel mit einem Klo! Das ist für Kinder, hat der Mann gesagt!' },
+    { voice: 'kassandra', text: 'Naturkunde aus Danzig: Die polnische Flugente gibt es nicht. Der Chat ist ein Quatschkopf.' },
   ],
   Darmstadt: [
     { voice: 'kassandra', text: 'Fundbüro: In Darmstadt liegt eine Eiswaffel im Pappkarton. Abholer gesucht.' },
@@ -552,6 +556,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Tschüss, du Betrüger! So sagt man in Erfurt Auf Wiedersehen!' },
     { voice: 'william', text: 'Erfurt! Das Ringtennis habe ich nicht vergessen! Macht euch keine Sorgen!' },
     { voice: 'weronika', text: 'Unter uns: Die Leute in Erfurt sind alle Komparsen. Adam hat sie bestellt.' },
+    { voice: 'kevin', text: 'Die Enten in Erfurt sitzen da wie aus Plastik! Ich sag denen jetzt Bescheid!' },
   ],
   Erkelenz: [
     { voice: 'kassandra', text: 'Verkehrsmeldung: Bei Erkelenz wurde ein großes Loch entdeckt. Die Umleitung ist beschildert.' },
@@ -707,6 +712,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Richtigstellung: Diese Durchsage ist nicht von der Polizei Gifhorn. Das gab schon mal Ärger.' },
     { voice: 'karla', text: 'Meister Pünktlich ist auf dem Weg nach Gifhorn. Momentan versteckt er sich in einer Erdbeere.' },
     { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin falsch abgebogen, Braunschweig. Soll ich noch kommen?', adam: 'braunschweig' },
+    { voice: 'kevin', text: 'Hat der Münzhubschrauber in Gifhorn überhaupt einen TÜV? Adam hat extra nachgeguckt!' },
   ],
   'Gmund am Tegernsee': [
     { voice: 'karla', text: 'Grüße nach Gmund am Tegernsee! Von dort kam mal ein ganzer Stream als Gruß. Hiermit zurück.' },
@@ -889,6 +895,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Bitte helfen Sie mir. Ich brauche Batterien. Schöne Grüße aus Ingolstadt.' },
     { voice: 'kassandra', text: 'Hier spricht Kassandra. Seit Ingolstadt wünsche ich mir einen SkylineTV-Hut. Ich warte.' },
     { voice: 'william', text: 'Palim, palim! Eine Flasche Pommes, bitte! Mit Grüßen aus Ingolstadt!', adam: 'pommes' },
+    { voice: 'weronika', text: 'Hier spricht das Taxi aus Ingolstadt. Ich wollte euch doch nur irgendwo hinfahren.' },
   ],
   Innsbruck: [
     { voice: 'kassandra', text: 'Der Börsenbericht: In Innsbruck kosten drei Fischbrötchen achtzehn Euro. Der Chat ruft Wucher.' },
@@ -1037,6 +1044,7 @@ export const ORT_DURCHSAGEN = {
   Kuopio: [
     { voice: 'kassandra', text: 'Sicherheitshinweis: Finnische Häuser haben angeblich Elch-Warnsirenen. Kuopio, bitte prüfen.' },
     { voice: 'kevin', text: 'Eine Warnsirene für Elche? Vor einem Elch hab ich doch keine Angst! Grüße nach Kuopio!' },
+    { voice: 'karla', text: 'Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.' },
   ],
   Laboe: [
     { voice: 'kassandra', text: 'Fundbüro: In Laboe liegt ein Strafzettel. Jemand hat darauf gewettet und gewonnen.' },
@@ -1931,6 +1939,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Verbrauchertipp für Weingarten: Bitte beim Kerzenkauf Maß halten. Adam konnte es nicht.' },
     { voice: 'karla', text: 'Hallo Konstanz! Nein, Moment. Hallo Weingarten! Das ist Adam auch passiert.' },
     { voice: 'kevin', text: 'In Weingarten war Feiertag und nebenan nicht! Keine Schule! Ich will da hin!' },
+    { voice: 'william', text: 'Taxi! Taxi! Taxi! Das wird eine Taxi-Polonaise! Grüße nach Weingarten!' },
   ],
   Werl: [
     { voice: 'kassandra', text: 'Kochtipp aus Werl: Der Brunnen erinnert an Salz. Bitte nicht nachwürzen.' },
@@ -1961,6 +1970,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'william', text: 'Bingo! Bingo! Doch nicht! Grüße nach Wiesbaden!' },
     { voice: 'weronika', text: 'Psst, Wiesbaden. Beim Entenrennen hat der Taucher geschoben. Ich habe nichts gesehen.' },
     { voice: 'karla', text: 'Der Kochbrunnen in Wiesbaden heißt nicht nur so. Bitte erst pusten.' },
+    { voice: 'kevin', text: 'Beim Entenrennen in Wiesbaden hatte bestimmt eine Ente einen Motor drin! Ich hab das gesehen!' },
   ],
   Wilhelmshaven: [
     { voice: 'kassandra', text: 'Fahrplanauskunft Wilhelmshaven: Der Bus hat zu. Bitte nehmen Sie einen anderen.' },

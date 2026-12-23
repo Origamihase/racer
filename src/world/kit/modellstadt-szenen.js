@@ -667,8 +667,8 @@ function bude(b, w, farbe, key, waren) {
     F.box(s * (w / 2 - 0.06), 1.0, -1.75, 0.12, H - 1.0, 1.6, holz, { skip: 'tb' });
     F.box(s * (w / 2 - 0.07), 1.0, -0.1, 0.14, H - 1.0, 0.14, CITY.woodDark, { skip: 'tb' });
   }
-  // Satteldach, Giebel zur Straße
-  b.gable(0, H, -1.3, w, 2.6, 0.95, farbe, { axis: 'z', oe: 0.3, og: 0.45, ridge: false });
+  // Satteldach aus Zeltstoff, Giebel zur Straße
+  b.gable(0, H, -1.3, w, 2.6, 0.95, farbe, { glatt: true, axis: 'z', oe: 0.3, og: 0.45, ridge: false });
   F.extrude([[-w / 2, H], [w / 2, H], [0, H + 0.95]], -2.6, -2.5, holz, { sides: false });
   b.awning(0, H + 0.04, w + 0.1, 0.95, 0.42, farbe);
   waren();

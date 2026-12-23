@@ -1,6 +1,7 @@
 // Stadt-Baukasten, Teil Häuser: die regionalen Spielarten (name@gegend) – Farben, Ortsbilder (DRESS), Hof, Vorbau
 // und das regionale Haus. Aus town.js gelöst; town.js trägt jede Haus-Variante damit in jeder Gegend ein.
 import { PAL } from './citycore.js';
+import { BACKSTEINE, REET } from './palette.js';
 import { house } from './haus-bau.js';
 
 // --- Regionale Spielarten ---------------------------------------------------------------------------------------
@@ -17,7 +18,6 @@ export const REGIONS = ['brick', 'dutch', 'alpine', 'med', 'nordic', 'british', 
 const R_FRAME = 0xf3ecdd; // cremeweiße Fensterrahmen (nie reinweiß)
 export const R_CREAM = 0xeadfcb;
 const R_PANTILE = 0xc8694a;
-const R_THATCH = 0xb2915e;
 const R_COPPER = 0x86ac9e;
 const R_SLATE = 0x5f656d;
 const R_TILE_DARK = 0x4a5058;
@@ -25,9 +25,9 @@ const R_TERRACOTTA = 0xc4673f;
 const R_SANDSTONE = 0xead2bc; // helle Gewände um rote Sandsteinfassaden
 const R_GERANIUM = [0xd8453a, 0xf06a8a, 0xd8453a];
 const R_TINTS = {
-  brick: [0xc0613f, 0xb65c42, 0xa95640, 0x9c4f3b, 0x8a4636],
+  brick: [...BACKSTEINE.backstein, BACKSTEINE.klinker[0]],
   bremen: [0xf2d98e, 0xb9cba3, 0xb9c9d2, 0xe6cdb5],
-  dutch: [0x8a4636, 0x7d4436, 0x9a5240, 0x74402f, 0xa45a44],
+  dutch: BACKSTEINE.gracht,
   zaan: [0x4f7a5a, 0x5e8a68, 0x46705a],
   wood: [0x9a6a44, 0x8a5c3b, 0xa8774d, 0x7e5536],
   alpTown: [0xf4e7c8, 0xf2d5c4, 0xe3ecd9, 0xf6efe0, 0xe9d7a8],
@@ -98,7 +98,7 @@ export const DRESS = {
     const d = p.d ?? 9;
     if (role === 'cottage') {
       // Hallenhaus mit Reetdach: dicker, steiler Strohhut, gekreuzte Giebelbretter
-      return { tints: R_TINTS.brick, p: { ...PLAIN, style: 'brick', band: R_CREAM, roof: 'front', rh: p.w * 0.66, roofCol: R_THATCH, roofT: 0.5, oe: 0.55, og: 0.5, horse: true, chimney: false, frame: R_FRAME, ground: 'door', flowers: [PAL.red, 0xf6b7c9] } };
+      return { tints: R_TINTS.brick, p: { ...PLAIN, style: 'brick', band: R_CREAM, roof: 'front', rh: p.w * 0.66, roofCol: REET, roofT: 0.5, oe: 0.55, og: 0.5, horse: true, chimney: false, frame: R_FRAME, ground: 'door', flowers: [PAL.red, 0xf6b7c9] } };
     }
     if (role === 'house') {
       return { tints: R_TINTS.brick, p: { ...PLAIN, style: 'timber', timberFrom: 0, roof: 'front', rh: p.w * 0.6, roofCol: R_PANTILE, frame: R_FRAME, gableWin: 'win', flowers: [PAL.red] } };
@@ -150,7 +150,7 @@ export const DRESS = {
     const d = p.d ?? 9;
     const door = pickN(h, GB_DOORS);
     if (role === 'cottage') {
-      return { tints: R_TINTS.gbCottage, p: { ...PLAIN, roof: 'side', rh: d * 0.55, roofCol: R_THATCH, roofT: 0.5, oe: 0.5, frame: R_FRAME, door, ground: 'door', dormers: 1, flowers: [PAL.red, 0xf6b7c9] } };
+      return { tints: R_TINTS.gbCottage, p: { ...PLAIN, roof: 'side', rh: d * 0.55, roofCol: REET, roofT: 0.5, oe: 0.5, frame: R_FRAME, door, ground: 'door', dormers: 1, flowers: [PAL.red, 0xf6b7c9] } };
     }
     if (role === 'house') {
       return { tints: R_TINTS.gbStone, p: { ...PLAIN, roof: 'side', rh: d * 0.48, roofCol: R_SLATE, frame: R_FRAME, door, bay: true, flowers: undefined } };
@@ -335,7 +335,7 @@ function yard(b, w, sb, kind, doorX, luecke) {
       const x0 = sgn > 0 ? doorX + 0.75 : -w / 2 + 0.1;
       const x1 = sgn > 0 ? w / 2 - 0.1 : doorX - 0.75;
       if (x1 - x0 < 0.4) continue;
-      F.rbox((x0 + x1) / 2, 0.12, -0.45, x1 - x0, 0.75, 0.6, 0.2, PAL.crown[2], { g: [0.8, 1.05] });
+      b.organisch(() => F.rbox((x0 + x1) / 2, 0.12, -0.45, x1 - x0, 0.75, 0.6, 0.2, PAL.crown[2], { g: [0.8, 1.05] }), true);
     }
     if (near) F.ball(w / 2 - 1.2, 0.7, -sb + 1.0, 0.7, PAL.crown[1], { ws: 7, hs: 5 });
   } else {

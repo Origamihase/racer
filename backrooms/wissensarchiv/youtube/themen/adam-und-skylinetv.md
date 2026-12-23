@@ -1101,15 +1101,16 @@ Adam kauft gern bei kleinen Händlern: „wenn eine Oma drei Stunden nichts eing
 - 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=1262 · kauft lieber bei Kleinhändlern, „Preise fairer“
 
 ### Sprachen: Polnisch, Türkisch, Englisch
-Adam spricht „ein bisschen Polnisch“ und führt 2025 sogar ein ganzes Interview auf Polnisch. Türkisch hat er angefangen („einfache Sprache“) und wieder aufgehört. Sein Englisch wird oft belächelt. Eine Lehrerin korrigierte sein „I'm visiting every Thursday another city“. Filme schaut er auf Englisch („Englischflex“). Zum Plattdeutschen sagt er Widersprüchliches: Im Juni 2017 spricht er es „eigentlich“, im April 2018 in Greifswald versteht er „kein Wort“, und drei Wochen später in Lübeck hat er zwei Harry-Potter-Bände auf Platt gelesen.
+Adam spricht „ein bisschen Polnisch“ und führt 2025 sogar ein ganzes Interview auf Polnisch. Türkisch hat er angefangen („einfache Sprache“) und wieder aufgehört. Sein Englisch wird oft belächelt. Eine Lehrerin korrigierte sein „I'm visiting every Thursday another city“. Filme schaut er auf Englisch („Englischflex“). Plattdeutsch kann er nach eigener Aussage „leider nicht“ (Coburg, Januar 2017). Wer in Greifswald „kein Wort“ versteht und wer in Lübeck zwei Harry-Potter-Bände auf Platt gelesen hat, sind offenbar die Guides.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=9323 · Coburg, die Frage nach dem Plattdeutschen: „ja, leider nicht. Ich wünsche, ich könnte es.“
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=11783 · versucht es im Lokal in Coburg offenbar auf Italienisch, das er nach eigener Aussage gelernt hat
-- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7361 · beim norddeutschen Wort „Schnack“: „Ich spreche es auch eigentlich platt.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7361 · Buxtehude, beim norddeutschen Wort „Schnack“: „Ich spreche es auch eigentlich platt.“ Ob das Adam sagt, ist unklar
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=5162 · schaut Serien erst auf Deutsch, dann auf Englisch, um sein Schulenglisch in Schuss zu halten, mit doppelter Geschwindigkeit
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=4489 · seine Mutter spricht fließend Russisch, hat es den Kindern aber nicht beigebracht: „ich verfluche bis zum heutigen Tage meine Mutter“ (im Scherz) **[kein Gag]**
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=10784 · „Ich hab ja ein bisschen Türkisch gelernt“, so bekommt er im Dönerladen mit, dass der Mitarbeiter dem Chef vom Filmen erzählt
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=13770 · Englischkurs am Wall Street Institute, Kaiserstraße
-- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=12461 · Plattdeutsch: „versteht kein Wort“
-- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1018 · Widerspruch: die ersten beiden Harry-Potter-Bücher auf Plattdeutsch gelesen
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=12461 · Greifswald, auf Familienfeiern gibt es plattdeutsche Sketche, „und ich verstehe kein Wort“. Das sagt offenbar der Guide, Adam ging es in einer hessischen Exklave genauso: „da habe ich kein Wort verstanden“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1018 · Lübeck, offenbar Guide Kai: „Ich habe schon die ersten beiden Harry Potter Bücher auf Platt gelesen.“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=7123 · Türkisch versucht, aufgehört
 - 2019-03-14 · https://youtu.be/TPQiP8jZ2Xo?t=102 · „I'm visiting every Thursday another city“ ist grammatisch falsch
 - 2023-09-16 · https://clips.twitch.tv/FreezingDistinctGiraffeCclamChamp-op-0Gj-4y-du8ACt · Krakau, eine Durchsage in seiner Stimme: „So spreche ich Polnisch ohne Akzent? Das ist ja geil.“

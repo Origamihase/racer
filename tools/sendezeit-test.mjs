@@ -38,7 +38,7 @@ const ok = (cond, msg) => {
   shown.set(k, (shown.get(k) || 0) + 1);
   if (shown.get(k) <= 4) console.log('  FEHLER: ' + msg);
 };
-// der Streckenrekord des echten Streams (06.02.2021): 14 Stunden 36 Minuten Sendezeit
+// der Rekord von damals (06.02.2021, „Tesla-Navi ferngesteuert“): 14 Stunden 36 Minuten Sendezeit
 const REKORD = (14 * 60 + 36) * 60;
 const START = 10 * 60; // die Uhr der Reise beginnt jeden Stream um 10 Uhr
 const uhr = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`;
@@ -76,8 +76,8 @@ const tagOf = new Map();
   };
   for (const mod of [DATA, MEMES, ORTE]) walk(Object.values(mod));
 }
-// eine Zeile, die den Rekord noch vor uns sieht („Heute knacken wir den Rekord von 14 Stunden 36“)
-const REKORD_SATZ = /Rekord von (14|vierzehn) Stunden|vierzehn Stunden und sechsunddreißig/;
+// eine Zeile, die den Rekord noch vor uns sieht („Heute knacken wir den Rekord von 2021: 14 Stunden 36“)
+const REKORD_SATZ = /\b14 Stunden 36\b|\bvierzehn Stunden (und )?sechsunddreißig\b/;
 
 // --- Der Stream --------------------------------------------------------------------------------------------------------
 const S = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });
@@ -118,7 +118,7 @@ const ends = [];
   };
 }
 
-const facts = { lange: [0, 0], rekord: [0, 0] };
+const facts = { lange: [0, 0], stunden: [0, 0], rekord: [0, 0] };
 let probe = -1;
 // bis die Uhr am zweiten Abend 20 Uhr vorbei ist (Sendezeit 34 h, der Rekord lange geknackt), und weiter, bis es fünf
 // Folgen gibt, eine davon nach Mitternacht: Meist sind es bis dahin 24 bis 32. Am 22.12.2026 fuhr ein Stream von New York
@@ -144,7 +144,7 @@ while ((g.clock < 24 * 60 + 20 * 60 + 5 || !genug()) && g.t < 8 * 3600 && !g.ove
   if (Math.floor(g.t / 10) !== probe) {
     probe = Math.floor(g.t / 10);
     const air = (g.clock - START) * 60;
-    for (const [k, soll] of [['lange', air > 3600], ['rekord', air < REKORD]]) {
+    for (const [k, soll] of [['lange', air > 3600], ['stunden', air > 3 * 3600], ['rekord', air < REKORD]]) {
       const ist = typeof FACTS[k] === 'function' ? FACTS[k](g) : undefined;
       facts[k][soll ? 1 : 0]++;
       ok(ist === soll, `Stichwort ${k} ist ${ist} bei Sendezeit ${std(air)} (Uhr ${uhr(g.clock)}, ${std(g.t)} Spielzeit) – soll ${soll}`);
@@ -173,6 +173,8 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
         said.rekord++;
         const rest = m[2] ? +m[2] : 1;
         ok(air(at) > 3600 && air(at) < REKORD && rest === Math.ceil((REKORD - air(at)) / 3600), `Hugo „${text}“ bei Sendezeit ${std(air(at))} (Uhr ${uhr(at.clock)}): bis zum Rekord fehlen ${std(REKORD - air(at))}`);
+        // (seit dem XXL-Stream von 2025, 24 Stunden 23 Minuten, ist es der Rekord von damals: Code-Audit 11 R70-A3)
+        ok(/Rekord von 2021\b/.test(text), `Hugo „${text}“ nennt den Rekord ohne sein Jahr`);
       }
       // (zu einer geraden Stunde ab 19 Uhr, nach einer Stunde Sendezeit und vor dem Rekord, nennt Hugo ihn)
       const h = stunde(at);
@@ -184,6 +186,7 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
         said.lange++;
         ok(air(at) > 3600, `„${text}“ [lange] bei Sendezeit ${std(air(at))}`);
       }
+      if (tags.includes('stunden')) ok(air(at) > 3 * 3600, `„${text}“ [stunden] bei Sendezeit ${std(air(at))}`);
       if (tags.includes('rekord')) ok(air(at) < REKORD, `„${text}“ [rekord] bei Sendezeit ${std(air(at))}`);
     }
   }
@@ -193,9 +196,20 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
 // --- 4. Die Wette aufs Navi-Ziel in der Uhr ----------------------------------------------------------------------------
 {
   const minuten = (text) => {
+    const h = /in unter (\d+) h (\d\d) min$/.exec(text);
+    if (h) return +h[1] * 60 + +h[2];
     const m = /in unter (\d*)(½?) Minuten?$/.exec(text);
     return m ? (+m[1] || 0) + (m[2] ? 0.5 : 0) : NaN;
   };
+  // Jede Frist steht so da, wie sie zählt, auch die langen: ab zwei Stunden in Stunden und Minuten, nie mehr als 119½
+  // Minuten am Stück. (Code-Audit 11 R70-A10, 23.12.2026: „Fort Worth in unter 515½ Minuten“)
+  for (let s = 5; s < 60000; s = Math.ceil(s * 1.07)) {
+    const w = WETTEN.ziel.make({ navi: { target: { name: 'X' }, clockSecs: () => s, driveSecs: () => 100 }, stats: { naviReached: 0 }, zwischen: null }, () => 0.5);
+    const text = DATA.fillTemplate(DATA.WETTEN_LINES.text.ziel, w);
+    const m = minuten(text);
+    ok(m * 60 === w.secs && w.secs >= s, `Wette aufs Navi-Ziel, ${s} s nach der Uhr: „${text}“ meint ${m} min, gezählt werden ${w.secs} s`);
+    ok(!(m >= 120) || / h \d\d min$/.test(text), `Wette aufs Navi-Ziel: „${text}“ – so rechnet niemand`);
+  }
   for (const o of offers) {
     const frist = minuten(o.text) * 60;
     ok(frist === o.secs && frist >= o.ankunft && frist <= o.ankunft * 1.2 + 30, `Wette „${o.text}“ um ${uhr(o.clock)} Uhr, das Navi nennt die Ankunft um ${uhr(o.clock + o.ankunft / 60)} (in ${(o.ankunft / 60).toFixed(1)} min der Uhr), Frist ${(o.secs / 60).toFixed(1)} min`);

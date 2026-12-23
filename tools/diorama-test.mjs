@@ -15,14 +15,14 @@ for (let i = 0; i < 512; i++) {
   assert.ok(Math.abs(f(i, i)) <= 1);
 }
 const tex = sunUniforms.uCloudTex.value;
-assert.equal(tex.format, THREE.RGFormat);
+assert.equal(tex.format, THREE.RGBAFormat);
 assert.equal(tex.minFilter, THREE.LinearMipmapLinearFilter);
 assert.equal(tex.generateMipmaps, true);
 const rot = cloudField();
-const rg = mitStruktur(rot, CLOUD.n);
-assert.deepEqual(rg, tex.image.data);
-assert.deepEqual(rg.filter((v, i) => i % 2 === 0), rot);
-const gruen = rg.filter((v, i) => i % 2 === 1);
+const karte = mitStruktur(rot, CLOUD.n); // Wolken, Korn, Blätter, Zweige
+assert.deepEqual(karte, tex.image.data);
+assert.deepEqual(karte.filter((v, i) => i % 4 === 0), rot);
+const gruen = karte.filter((v, i) => i % 4 === 1);
 const mittel = gruen.reduce((a, v) => a + v, 0) / gruen.length;
 assert.ok(mittel > 118 && mittel < 138 && gruen.some((v) => v > 200) && gruen.some((v) => v < 60));
 

@@ -454,14 +454,19 @@ export class StreamGags {
   }
 
   // --- 7. Schade Schokolade ------------------------------------------------------------------------------------------
-  /** Etwas ist schiefgegangen (kind: ausfahrt, fenster, rempler, blitzer): vielleicht tröstet der Chat. */
+  /**
+   * Etwas ist schiefgegangen (kind: ausfahrt, fenster, rempler, blitzer): vielleicht tröstet der Chat – nach einem leeren
+   * Bieterfenster nur, solange noch niemand bietet (Code-Audit 11 R70-A19: Der Trost kam in derselben Sekunde wie das Gebot).
+   */
   fail(kind) {
     const g = this.g;
     if (!this.on || g.t < this.schadeT || !this.chance(SCHADE.chance)) return;
     this.schadeT = g.t + SCHADE.gap;
     const text = this.pick(GAGS.schade);
     const name = this.name();
-    this.later(this.between(...SCHADE.delay), () => this.say(text, name));
+    this.later(this.between(...SCHADE.delay), () => {
+      if (kind !== 'fenster' || g.auction.phase === 'fenster') this.say(text, name);
+    });
   }
 
   // --- 8. Mitleidskauf -----------------------------------------------------------------------------------------------

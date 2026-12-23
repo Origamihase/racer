@@ -16,7 +16,8 @@
 // 6. Autos: vorn weiß, hinten rot, beim Bremsen heller; das Licht fährt mit und lässt keine Spur zurück. Der eigene
 //    Wagen wirft nur rotes (seine Scheinwerfer sind genauer: cwKegel).
 // 7. Spiegelbild: Schaut der gespiegelte Strahl zur Laterne, ist es hell, daneben nicht. An einer scharfen Kante, an der er
-//    sich je Bildpunkt um viele Grad dreht, bleibt es nah am Mittel über den Bildpunkt (sonst: eine Kette heller Punkte).
+//    sich je Bildpunkt um viele Grad dreht, bleibt es nah am Mittel über den Bildpunkt (sonst: eine Kette heller Punkte). Bei
+//    einer fernen Laterne genügen dafür anderthalb.
 //   node tools/lichtkarte-test.mjs
 import { makeWorld, THREE, G } from './lib/xxlwelt.mjs';
 import { rechner, bildVon } from './lib/glsl.mjs';
@@ -323,23 +324,26 @@ for (const [name, vor, markt = ''] of [['Hanau', 120], ['Cochem', 140], ['Ladepa
     // An einer scharfen Kante dreht sich der Strahl von einem Bildpunkt zum nächsten um viele Grad (grad: um so viel dreht sich
     // die Normale). Eine Leuchte steht dort in jedem Bildpunkt so hell, wie sie über ihn verteilt ist. Mit nur einer Stelle je
     // Bildpunkt (zur Gegenprobe) war die Kante eine Kette heller Punkte. Gemessen: mittlerer Fehler gegen das Mittel aus
-    // 80 Stellen. Die Kante liegt quer zur Leuchte, und jeder Bildpunkt trifft sie ein wenig höher oder tiefer
+    // 80 Stellen. Die Kante liegt quer zur Leuchte, und jeder Bildpunkt trifft sie ein wenig höher oder tiefer. Eine Leuchte
+    // 18 Meter voraus ist im Lack so klein, dass schon anderthalb Grad genügen (an den Türen, an der Kante des Kofferdeckels)
     const hin = new THREE.Vector3(P[0] - W.p.x - 3, P[1] - 3.2, P[2] - 7).normalize(); // (Blick der Drohne)
     const minus = (a, b) => a.map((x, i) => x - b[i]);
-    for (const grad of [6, 12, 25, 45]) {
+    for (const [grad, voraus] of [[1.5, 18], [3, 18], [6], [12], [25], [45]]) {
       const fehler = [0, 0];
       for (const l of nah) {
-        const halb = new THREE.Vector3().fromArray(strahl(l.p.x, l.p.z)).sub(hin).normalize();
-        const kante = new THREE.Vector3().crossVectors(halb, new THREE.Vector3(0, 1, 0)).normalize();
+        const p = voraus ? [P[0], P[1], l.p.z + voraus] : P;
+        const hinauf = new THREE.Vector3(l.p.x - p[0], 5.5 - p[1], l.p.z - p[2]).normalize();
+        const halb = hinauf.clone().sub(hin).normalize();
+        const kante = new THREE.Vector3().crossVectors(voraus ? hinauf : halb, new THREE.Vector3(0, 1, 0)).normalize();
         const r = (w) => hin.clone().reflect(halb.clone().applyAxisAngle(kante, (w * Math.PI) / 180)).toArray();
         for (let i = 0; i < 28; i++) {
           const w = ((i + 0.5) / 28 - 0.5) * grad;
-          const soll = Array.from({ length: 80 }, (_, k) => spiegelbild(P, r(w + ((k + 0.5) / 80 - 0.5) * grad))).reduce((s, v) => s + v, 0) / 80;
-          [[0, 0, 0], minus(r(w + grad), r(w))].forEach((dreht, k) => { fehler[k] += (spiegelbild(P, r(w), dreht) - soll) ** 2 / (28 * nah.length); });
+          const soll = Array.from({ length: 80 }, (_, k) => spiegelbild(p, r(w + ((k + 0.5) / 80 - 0.5) * grad))).reduce((s, v) => s + v, 0) / 80;
+          [[0, 0, 0], minus(r(w + grad), r(w))].forEach((dreht, k) => { fehler[k] += (spiegelbild(p, r(w), dreht) - soll) ** 2 / (28 * nah.length); });
         }
       }
       const [einmal, jetzt] = fehler.map(Math.sqrt);
-      ok(einmal > 0.1 && jetzt < 0.45 * einmal, `Hanau: Dreht sich die Normale je Bildpunkt um ${grad}°, ist das Spiegelbild einer Laterne um ${z2(jetzt)} falsch (mit nur einer Stelle je Bildpunkt um ${z2(einmal)}): An den Kanten des Tesla stehen helle Punkte`);
+      ok(einmal > 0.1 && jetzt < 0.45 * einmal, `Hanau: Dreht sich die Normale je Bildpunkt um ${grad}°, ist das Spiegelbild einer ${voraus ? 'fernen' : 'nahen'} Laterne um ${z2(jetzt)} falsch (mit nur einer Stelle je Bildpunkt um ${z2(einmal)}): An den Kanten des Tesla stehen helle Punkte`);
     }
   }
 }

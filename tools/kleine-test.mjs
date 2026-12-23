@@ -92,7 +92,7 @@ function buehne() {
       this.viewers += n;
     } },
     thank: (art, name) => (raids[raids.length - 1].name = name),
-    bot() {}, onMood() {}, chat() {}, chatLine: (topf) => topf[0], later: (s, f) => f(), ui: { toast() {} },
+    bot() {}, onMood() {}, chat() {}, chatLine: (topf) => topf[0], neuerName: (n) => n, later: (s, f) => f(), ui: { toast() {} },
   };
   return { g, raids };
 }

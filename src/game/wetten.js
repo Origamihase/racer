@@ -8,7 +8,7 @@
 // Eigener Zufall (mulberry32, je Stream neu gesät) und Namen aus einer festen Folge: Solange niemand annimmt, verläuft
 // der Stream genauso wie ohne Wetten.
 import { WETTEN_LINES, viewerNameAt, fillTemplate } from '../data.js';
-import { mulberry32, fmtEuro } from '../util.js';
+import { mulberry32, fmtEuro, fmtSpan } from '../util.js';
 import { folge } from '../zufall.js';
 import { scratchMarks } from './parts/ziel.js';
 
@@ -16,7 +16,7 @@ import { scratchMarks } from './parts/ziel.js';
  * first: so viele Sekunden nach dem Start kommt frühestens das erste Angebot, gap: so lange nach dem Ende einer Wette
  * (oder einem verfallenen Angebot) das nächste, offer: so lange steht ein Angebot, stamm: so oft wettet ein Stammgast,
  * retry: so lange wartet ein Angebot, zu dem gerade keine Wette passt, early: so viel früher darf die Wette auf das
- * feste Navi-Ziel kommen.
+ * feste Navi-Ziel kommen (einmal je Ziel, Wetten.aufsZiel).
  */
 export const WETTE = { first: [80, 140], gap: [150, 260], offer: 12, stamm: 0.35, retry: 15, early: 120 };
 
@@ -92,10 +92,14 @@ export const WETTEN = {
       // bis zum Ziel 1,4- bis 2,1-mal so schnell – „Hanau in unter 2 Minuten“, während das Navi um 18:01 „Ankunft
       // 18:04“ zeigte, und gewonnen um 18:04). Der Einsatz bleibt, wie er war: nach der Fahrzeit in echten Sekunden.
       const luft = 1.08 + 0.08 * rnd();
-      const halbe = Math.ceil((g.navi.clockSecs() * luft) / 30);
+      // (ab zwei Stunden in Stunden und ganzen Minuten: „Fort Worth in unter 515½ Minuten“ hieß es auf dem Weg durch die
+      // USA. Code-Audit 11 R70-A10, 23.12.2026)
+      let halbe = Math.ceil((g.navi.clockSecs() * luft) / 30);
+      const stunden = halbe >= 240;
+      if (stunden) halbe += halbe % 2;
       const echt = Math.ceil((g.navi.driveSecs() * luft) / 30);
       const min = Math.floor(halbe / 2);
-      const dauer = (halbe % 2 ? (min ? `${min}½` : '½') : `${min}`) + (halbe === 2 ? ' Minute' : ' Minuten');
+      const dauer = stunden ? fmtSpan(halbe * 30) : (halbe % 2 ? (min ? `${min}½` : '½') : `${min}`) + (halbe === 2 ? ' Minute' : ' Minuten');
       // (zw: Das Ziel ist der Brunnen eines Zwischenstopps, ziel.js zwischenWahl – dort zählt das Navi keine Ankunft)
       const z = g.zwischen && g.navi.target === g.zwischen.t ? g.zwischen : null;
       return { ort: g.navi.target.name, dauer, secs: halbe * 30, uhr: true, stake: Math.min(20, 5 + 5 * Math.floor(echt / 4)), reached: g.stats.naviReached, zw: z };
@@ -134,12 +138,24 @@ export class Wetten {
     this.rnd = folge(seed >>> 0);
     this.offer = null; // { kind, name, text, stake, until, note }
     this.zuletzt = null; // die Art des letzten Angebots
+    this.ziele = new Set(); // die Navi-Ziele, auf die schon jemand gewettet hat (aufsZiel)
     this.bet = null; // die laufende Wette
     // (die zuletzt gezeigte Zeile: Sonst stand nach einem Neustart die Wette des alten Streams noch da – stream-leck-test)
     this.shown = null;
     this.n = Math.floor(this.rnd() * 1000);
     this.next = this.between(WETTE.first[0], WETTE.first[1]);
     this.stats = { offered: 0, taken: 0, won: 0, lost: 0, void: 0 };
+  }
+
+  /**
+   * Das Navi-Ziel samt der Runde, zu der es gehört: Auf jedes wird nur einmal gewettet. (Code-Audit 11 R70-A2,
+   * 23.12.2026: early galt nach jedem Angebot wieder, und seit dem Ziel-Takt steht das Ziel oft minutenlang fest – auf
+   * Friedrichshafen wetteten sieben Zuschauer nacheinander, „in unter 88½“, „82½“, „80“, … „18½ Minuten“. Regel des
+   * Eigentümers, 19.12.2026: „so oft soll keine Ansage wiederholt werden“)
+   */
+  aufsZiel() {
+    const g = this.g;
+    return g.navi.target ? g.stats.naviReached + ' ' + g.navi.target.name : '';
   }
 
   /** Passt gerade ein Angebot (nichts anderes läuft, das die Hupe oder die Aufmerksamkeit braucht)? */
@@ -177,13 +193,14 @@ export class Wetten {
     } else if (b) this.watch();
     if (this.offer || this.bet) return;
     // steht das Navi-Ziel fest, darf die Wette darauf etwas früher kommen (das Fenster dafür ist kurz)
-    const ziel = g.t >= this.next - WETTE.early && this.quiet() && WETTEN.ziel.ok(g);
+    const passt = (k) => (k !== 'ziel' || !this.ziele.has(this.aufsZiel())) && WETTEN[k].ok(g);
+    const ziel = g.t >= this.next - WETTE.early && this.quiet() && passt('ziel');
     if (!ziel && g.t < this.next) return;
     if (!this.quiet()) {
       this.next = g.t + 2;
       return;
     }
-    const kinds = ziel ? ['ziel'] : Object.keys(WETTEN).filter((k) => WETTEN[k].ok(g));
+    const kinds = ziel ? ['ziel'] : Object.keys(WETTEN).filter(passt);
     if (!kinds.length) {
       this.next = g.t + WETTE.retry;
       return;
@@ -192,6 +209,7 @@ export class Wetten {
     const andere = kinds.filter((k) => k !== this.zuletzt);
     const kind = this.pick(andere.length ? andere : kinds);
     this.zuletzt = kind;
+    if (kind === 'ziel') this.ziele.add(this.aufsZiel());
     const w = WETTEN[kind].make(g, this.rnd);
     const here = g.stamm.here;
     const name = here.length && this.rnd() < WETTE.stamm ? this.pick(here).name : viewerNameAt(this.n++);

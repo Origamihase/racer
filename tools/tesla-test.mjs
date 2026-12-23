@@ -4,7 +4,8 @@
 // Die Außenhaut entsteht aus einer Formel (models/teslaForm.js), Bleche, Scheiben, Leuchten und Fugen sind Ausschnitte
 // davon (teslaAussen.js, teslaTeile.js). Geprüft wird das gebaute Modell ohne Grafikkarte:
 //  1. Aufwand: nicht mehr Ecken, Dreiecke, Zeichenaufrufe und Schatten als vor dem Umbau.
-//  2. Die Netze sind heil: keine ungültige Zahl, links und rechts gleich, in der Mitte kein Spalt.
+//  2. Die Netze sind heil: keine ungültige Zahl, links und rechts gleich, in der Mitte kein Spalt, und keine schmale Wand an
+//     der Kante des Blechs ist blank (dort stünden einzelne helle Punkte).
 //  3. Die Maße des Vorbilds (Model 3, Baujahr 2021).
 //  4. Keine Löcher: Von außen trifft der Blick überall zuerst eine Vorderseite (Rückseiten zeichnet das Spiel nicht, dort
 //     sähe man hindurch), und neben jeder Kante im Lack liegt gleich etwas darunter (beim Bau blitzten rund um die Leuchten
@@ -21,8 +22,8 @@
 //     den Ecken von Bug und Heck, an den Türen zieht es beim Fahren vorbei, nachts leuchten die Lampen darin, und es bleibt
 //     genug Himmel, dass man auch ohne Lampen seine Form sieht.
 //  8. Glattes Blech: In der Flanke ist kein Knick, über den Radläufen steht keine Beule, die Stoßfänger sind neben den Rädern
-//     nicht hohl, und zwischen den Ecken des Netzes weicht die Normale kaum von der Form ab. Schwarzer Lack zeigt jede Welle
-//     doppelt.
+//     nicht hohl, und zwischen den Ecken des Netzes weicht die Normale kaum von der Form ab, auch nicht an der Abrisskante.
+//     Schwarzer Lack zeigt jede Welle doppelt.
 //  9. Der Umbau verschiebt keine Zahl aus der Zufallsfolge des Spiels.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -144,6 +145,20 @@ const dreiecke = (m, f) => {
     ok(!schief.length, `${name}: ${schief.length} Ecken schauen mehr als 60° an ihrer Fläche vorbei, etwa bei ${schief.slice(0, 2).map(ort).join(' und ')}`);
   }
   ok(geprueft > 10000, `Normalen: nur ${geprueft} Ecken schauen nach außen`);
+  // Eine Wand, die am Blech beginnt, hat dort dessen Normale und dreht sie auf ein, zwei Zentimetern zu ihrer eigenen. Blank
+  // spiegelt so ein Streifen alles vom Boden bis zum Himmel: Rund um das hintere Kennzeichen standen einzelne helle Bildpunkte
+  // (gefunden am 23.12.2026)
+  const { position: P, normal: N, stoff: S } = teile.geometry.attributes;
+  const [waende, blank] = [[], []];
+  dreiecke(teile, ([a], I) => {
+    if (!I.some((i) => blech.has(stelle(P, i)))) return;
+    const [u, v, w] = I.map((i) => new V().fromBufferAttribute(N, i));
+    if (Math.min(u.dot(v), v.dot(w), w.dot(u)) > Math.SQRT1_2) return;
+    waende.push(a);
+    if (I.some((i) => S.getX(i) < 0.25)) blank.push(a.clone());
+  });
+  ok(!blank.length, `Teile: ${blank.length} schmale Wände an der Kante des Blechs sind blank, etwa bei ${blank.slice(0, 2).map(ort).join(' und ')}`);
+  ok(waende.length > 200, `Teile: nur ${waende.length} schmale Wände an der Kante des Blechs gefunden`);
 }
 
 // --- 3. Maße ------------------------------------------------------------------------------------------------------------
@@ -798,14 +813,17 @@ function kanten() {
   ok(haube.punkte > 500 && !haube.dunkel, `Spiegelung: An ${haube.dunkel} von ${haube.punkte} Stellen auf Haube und Deckel spiegeln sich Bäume`);
   const kronen = text.replace(/h = mix\(h, [\d.]+, lage\.x\);/, '');
   ok(kronen !== text && flecken(baue(kronen)).dunkel > 100, 'Spiegelung: Die Gegenprobe mit Bäumen auf der Haube fällt nicht auf');
-  // Die runden Ecken von Bug und Heck: Dort drängt sich auf ein paar Zentimetern Blech die halbe Straße. Einzelne Kronen standen
-  // darin als gezackter Rand, der beim Fahren um die Ecke lief. Glatt ist er, wenn sich dort beim Fahren nichts ändert
-  const zacken = (f) => {
-    const l = amBlech(f, (n) => Math.abs(n.z) > 0.5 && n.y < 0.8);
+  // Die runden Ecken von Bug und Heck, auch neben dem Rücklicht: Dort drängt sich auf ein paar Zentimetern Blech die halbe Straße.
+  // Einzelne Kronen standen darin als gezackter Rand, der beim Fahren um die Ecke lief. Glatt ist er, wenn sich dort beim Fahren
+  // nichts ändert. An den Türen ziehen die Kronen vorbei
+  const zacken = (f, wo = (z) => z > 0.2) => {
+    const l = amBlech(f, (n) => wo(Math.abs(n.z)) && n.y < 0.8);
     return { punkte: l.length, unruhig: l.filter(([a, b]) => b - a > 0.02).length };
   };
   const rund = zacken(bild);
-  ok(rund.punkte > 500 && !rund.unruhig, `Spiegelung: An ${rund.unruhig} von ${rund.punkte} Stellen an Bug und Heck läuft der Rand der Bäume in Zacken über den Lack`);
+  ok(rund.punkte > 900 && !rund.unruhig, `Spiegelung: An ${rund.unruhig} von ${rund.punkte} Stellen an Bug und Heck läuft der Rand der Bäume in Zacken über den Lack`);
+  const seite = zacken(bild, (z) => z < 0.05);
+  ok(seite.unruhig > 40, `Spiegelung: Nur an ${seite.unruhig} von ${seite.punkte} Stellen an den Türen ziehen Bäume vorbei`);
   const gezackt = text.replace('(1.0 - lage.y) * ', '');
   ok(gezackt !== text && zacken(baue(gezackt)).unruhig > 200, 'Spiegelung: Die Gegenprobe mit einzelnen Kronen an Bug und Heck fällt nicht auf');
   const s0 = uUmWeg.value;
@@ -928,6 +946,10 @@ function kanten() {
   const [p, n, e] = [new V(), new V(), new V()];
   let schief = [0];
   let punkte = 0;
+  // An der Abrisskante zwischen den Rückleuchten dreht sich das Blech auf drei Zentimetern vom Himmel zur Straße. Die Reihen des
+  // Netzes liefen dort quer zur Kante, bis zu 4,4° daneben: Der Horizont darin wellte sich (gefunden am 23.12.2026)
+  let kante = [0];
+  let anKante = 0;
   for (let i = 0; i < I.count; i += 3) {
     const ecken = [0, 1, 2].map((k) => I.getX(i + k));
     for (const teil of [[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) {
@@ -938,6 +960,11 @@ function kanten() {
         n.addScaledVector(e.fromBufferAttribute(M, k), teil[j]);
       });
       const u = p.z + L / 2;
+      if (u > 4.45 && p.x >= 0 && p.y > 0.96 && normale(form, u, p.x, p.y, e).y > 0.08 && e.y < 0.6) {
+        anKante++;
+        const w = Math.abs(grad(Math.asin(n.normalize().y) - Math.asin(e.y)));
+        if (w > kante[0]) kante = [w, p.clone()];
+      }
       if (p.x < 0 || p.y < 0.44 || p.y > kamm(u) - 0.1) continue;
       normale(form, u, p.x, p.y, e);
       if (e.y < 0 || e.y > 0.26 || n.normalize().dot(e) < 0.95) continue; // (auch der Rand der Kennzeichenmulde fällt heraus)
@@ -947,7 +974,8 @@ function kanten() {
     }
   }
   ok(punkte > 2000 && schief[0] < 1.5, `Blech: Zwischen den Ecken des Netzes ist das Spiegelbild ${schief[0].toFixed(1)} Grad neben der Form, ${schief[1] && ort(schief[1])} (${punkte} Punkte)`);
-  console.log(`8. Glattes Blech: größter Knick ${sprung.toFixed(2)} Grad, ${wulst} von 54 Strahlen über den Rädern gewellt, Stoßfänger um ${mulde.toFixed(2)} Grad hohl, das Netz höchstens ${schief[0].toFixed(2)} Grad neben der Form (${punkte} Punkte)`);
+  ok(anKante > 200 && kante[0] < 2, `Blech: An der Abrisskante ist das Spiegelbild ${kante[0].toFixed(1)} Grad neben der Form, ${kante[1] && ort(kante[1])} (${anKante} Punkte)`);
+  console.log(`8. Glattes Blech: größter Knick ${sprung.toFixed(2)} Grad, ${wulst} von 54 Strahlen über den Rädern gewellt, Stoßfänger um ${mulde.toFixed(2)} Grad hohl, das Netz höchstens ${schief[0].toFixed(2)} Grad neben der Form (${punkte} Punkte), an der Abrisskante ${kante[0].toFixed(2)} Grad (${anKante} Punkte)`);
 }
 
 // --- 9. Zufall ----------------------------------------------------------------------------------------------------------

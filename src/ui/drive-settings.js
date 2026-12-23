@@ -7,7 +7,7 @@ export const IS_TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer
 /** Voreinstellungen (die Tastatur ist das Hauptgerät: frei lenken, sanfte Hilfen, Tempomat aus). */
 export function driveDefaults(touch = IS_TOUCH) {
   return {
-    steerSens: 1, // Lenkempfindlichkeit 0 … 1 (1 = wie gemessen und abgestimmt)
+    steerSens: 0.5, // Lenkempfindlichkeit 0 … 1, in der Mitte beginnen
     laneAssist: 'sanft', // Spurhalteassistent: an | sanft | aus
     curveAssist: 'sanft', // Kurvenhilfe: aus | sanft | stark
     regen: 'standard', // Rekuperation beim Gas-Loslassen: standard | niedrig (game/player.js REGEN)
