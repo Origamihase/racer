@@ -17,14 +17,14 @@ import { m } from './context.js';
 // in Erlensee), beim Ausparken die Startszene (CHARGE_KEYS) zurück ins Cockpit bzw. hinter den Wagen wie die Drohne.
 // (über den Eimer hinweg auf Buchse, Stecker und Säule – der Eimer bleibt unter dem Bild –, dann von links auf die
 // Maschine oben auf der Säule und das offene Fahrerfenster, in das das Popcorn fliegt, zum Bananensaft schräg von vorn
-// aufs Fahrerfenster, zuletzt Erlensees erster Schlüssel fürs Ausstecken)
+// durchs offene Fahrerfenster an der vorderen Dachsäule vorbei, zuletzt Erlensees erster Schlüssel fürs Ausstecken)
 export const STOP_KEYS = [
   { t: 0, pos: [-1.7, 1.95, -1.3], look: [-0.95, 0.85, 1.95] },
   { t: STOP.plug[1] + 0.15, pos: [-1.5, 1.8, 1.0], look: [-1.25, 1.2, 1.88] },
   { t: STOP.pop[0] + 0.8, pos: [-3.4, 1.9, -0.3], look: [-1.1, 1.75, 1.15] },
   { t: STOP.juice - 1.0, pos: [-3.15, 1.8, -0.7], look: [-1.0, 1.6, 0.95] },
-  { t: STOP.juice - 0.2, pos: [-2.6, 1.45, -1.6], look: [-0.92, 0.95, 0.89] },
-  { t: STOP.unplug - 1.4, pos: [-2.5, 1.5, -1.45], look: [-0.9, 0.95, 0.9] },
+  { t: STOP.juice - 0.2, pos: [-2.15, 1.32, -0.94], look: [-0.67, 1.08, 0.23] },
+  { t: STOP.unplug - 1.4, pos: [-2.05, 1.3, -0.83], look: [-0.65, 1.08, 0.23] },
   { t: STOP.unplug, pos: CHARGE_KEYS[0].pos, look: CHARGE_KEYS[0].look },
 ];
 // Drohne beim Einparken (Ortskoordinaten, u ab der Wagenmitte in der Bucht): über der linken Straßenseite hinter der

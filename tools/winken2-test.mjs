@@ -207,6 +207,16 @@ console.log('3. Finger gespreizt:');
   const at = new THREE.Vector3();
   const nrm = new THREE.Vector3();
   for (const [who, to] of [['zur Kamera (Facecam, Intro, Chat, Rempler)', GAZE.camera], ['zum Menschen am Gehweg links', GAZE.window]]) {
+    // Beim Anheben zog sich der Ellbogen schlauchförmig zusammen. Eine Verdrehung um die Längsachse
+    // verkleinert beim Mischen der beiden Knochen die Armmitte, bei 180° bis auf einen Punkt.
+    const achse = new THREE.Vector3(0, -1, 0);
+    for (let i = 0; i <= 60; i++) {
+      handTarget(1, wheel, { wave: Math.min(1, i / 30), t: i / 60, to: new THREE.Vector3(...to) }, tg);
+      solveArm(arm, tg.pos, tg.pole, tg.palm);
+      const beugung = achse.angleTo(achse.clone().applyQuaternion(elbow.quaternion));
+      const drehung = elbow.quaternion.angleTo(new THREE.Quaternion());
+      ok(Math.abs(beugung - drehung) < 1e-5, `Ellbogen ${who}, Schritt ${i}: ${(drehung * 180 / Math.PI).toFixed(1)}° Drehung bei ${(beugung * 180 / Math.PI).toFixed(1)}° Beugung`);
+    }
     for (const t of [0, 0.2, 0.45]) {
       handTarget(1, wheel, { wave: 1, t, to: new THREE.Vector3(...to) }, tg);
       solveArm(arm, tg.pos, tg.pole, tg.palm);

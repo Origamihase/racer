@@ -619,6 +619,60 @@ function openHandSdf(x, y, z, side) {
   for (const { a, d: v, len, r } of FINGERS[side]) d = smin(d, cone(x, y, z, a[0], a[1], a[2], a[0] + v[0] * len, a[1] + v[1] * len, a[2] + v[2] * len, r, r * 0.9), 0.006);
   return d;
 }
+// Flasche und Finger verwenden denselben Bezugspunkt am Handgelenk. In Flaschenkoordinaten
+// laufen vier Finger außen um den Bauch (Radius 3,2 cm), der Daumen hält von innen dagegen.
+export const BOTTLE_BASE = new THREE.Vector3(0, 0.036, 0.075);
+export const BOTTLE_ROTATION = new THREE.Euler(0.13, 0, Math.PI - 0.08);
+function bottleGrip(sleeve, arm, skin, seam) {
+  const basis = new THREE.Matrix4().makeRotationFromEuler(BOTTLE_ROTATION).setPosition(BOTTLE_BASE.x, WRIST + BOTTLE_BASE.y, BOTTLE_BASE.z);
+  // Handballen und Daumenansatz umschließen die Rückseite. Die Innenseite folgt der Rundung.
+  const pad = (x, y, z) => {
+    let d = ell(x, y, z, 0, 0.048, -0.068, 0.046, 0.059, 0.028);
+    d = smin(d, ell(x, y, z, 0.026, 0.048, -0.041, 0.030, 0.050, 0.032), 0.018);
+    d = smin(d, ell(x, y, z, -0.026, 0.044, -0.044, 0.026, 0.037, 0.025), 0.018);
+    return smax(d, 0.032 - Math.hypot(x, z), 0.003);
+  };
+  const palm = rayBall(pad, [0, 0.048, -0.056], { thetas: spacing(0, Math.PI, 20), phis: spacing(-Math.PI, Math.PI, 32, [], true), rmax: 0.12 });
+  // Höhe über dem Boden, Bogen um die Flasche, Dicke und Steigung zur Kuppe
+  const fingers = [
+    [0.081, 2.82, 0.012, 0.007],
+    [0.060, 3.14, 0.012, -0.001],
+    [0.040, 2.91, 0.011, -0.005],
+    [0.022, 2.49, 0.010, -0.008],
+    [0.043, -2.72, 0.015, 0.041],
+  ];
+  const tubes = fingers.map(([height, angle, radius, slope]) => tubeMesh(
+    (u, o) => {
+      const a = angle * u;
+      const r = 0.031 + radius * (1.22 - 0.28 * u) + 0.017 * Math.max(0, 1 - u / 0.20) ** 2;
+      o[0] = r * Math.sin(a);
+      o[1] = height + slope * u;
+      o[2] = -r * Math.cos(a);
+    },
+    (u) => {
+      const tip = Math.max(0, (u - 0.87) / 0.13);
+      const k = radius * (1.22 - 0.28 * u) * Math.sqrt(Math.max(0, 1 - tip * tip));
+      return [k, k * 0.95];
+    },
+    { nu: 16, nv: 12 },
+  ));
+  // Weiche Schatten zwischen den Fingern und an der Flasche, wie beim Winken einmal ins Netz gerechnet.
+  const grip = (x, y, z) => {
+    const a = Math.atan2(x, -z);
+    const r = Math.hypot(x, z);
+    let d = Math.min(pad(x, y, z), r - 0.032);
+    for (const [h, angle, radius, slope] of fingers) {
+      const u = a / angle;
+      if (u > 0 && u < 1) d = Math.min(d, Math.hypot(y - h - slope * u, r - 0.032 - radius) - radius);
+    }
+    return d;
+  };
+  const parts = [palm, ...tubes];
+  for (const p of parts) p.flat(skin, 1).occlude(grip, 0.48, [0.005, 0.012, 0.02]).transform(basis).set('skin', armWeights);
+  palm.seams(seam);
+  return toGeometry([sleeve, arm, ...parts], { skinned: true });
+}
+
 function sleeveSdf(x, y, z) {
   let d = cone(x, y, z, 0, 0.02, 0, 0, -0.072, 0, 0.061, 0.064);
   // Saum als kleine Wulst
@@ -924,9 +978,10 @@ export function buildAdamGeometry() {
   const legGeo = toGeometry([leg, shoe]);
 
   // ---------------- Arme -----------------
-  // je Seite zwei Netze mit denselben Knochen: mit Fäustling (am Lenkrad, beim Jubeln) und mit offener Hand (Winken)
+  // Dieselben Knochen für Fäustling und offene Hand, an der Fensterseite auch für den Flaschengriff.
   const arms = [];
   const armsOpen = [];
+  let armBottle;
   for (const side of [-1, 1]) {
     const arm = rayMesh(armSdf, [0, WRIST + 0.03, 0], [0, -0.01, 0], { segs: 24, ts: spacing(0, 1, 10).reverse(), caps: 6, rmax: 0.15 }).flat(C.skin, 1);
     const mitten = rayBall((x, y, z) => mittenSdf(x, y, z, side), [0, WRIST, 0.005], { thetas: spacing(0, Math.PI, 18), phis: spacing(-Math.PI, Math.PI, 30, [], true), rmax: 0.15 }).flat(C.skin, 1);
@@ -952,6 +1007,7 @@ export function buildAdamGeometry() {
       o[2] = 0;
     });
     arms.push(toGeometry([sleeve, arm, mitten], { skinned: true }));
+    if (side > 0) armBottle = bottleGrip(sleeve, arm, C.skin, seamFn);
     // die offene Hand: Handteller (Strahlen vom Mittelpunkt) und Finger als runde Schläuche mit Kuppe
     const palm = rayBall((x, y, z) => ell(x, y, z, PALM[0], PALM[1], PALM[2], PALM[3], PALM[4], PALM[5]), [PALM[0], PALM[1], PALM[2]], { thetas: spacing(0, Math.PI, 14), phis: spacing(-Math.PI, Math.PI, 24, [], true), rmax: 0.1 }).flat(C.skin, 1);
     // (jeder Schlauch beginnt ein Stück im Handteller: Am Rand des Ovals säßen Zeige- und kleiner Finger sonst mit
@@ -1006,6 +1062,7 @@ export function buildAdamGeometry() {
     armR: arms[1],
     armOpenL: armsOpen[0],
     armOpenR: armsOpen[1],
+    armBottle,
     micFoam,
     micBody: mergeGeometries([micBody, micRing]),
   };
