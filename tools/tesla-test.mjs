@@ -20,7 +20,10 @@
 //     Kante in der Mitte des Wagens, keine einzelnen Baumkronen als braune Flecken auf der Haube und als gezackter Rand an
 //     den Ecken von Bug und Heck, an den Türen zieht es beim Fahren vorbei, nachts leuchten die Lampen darin, und es bleibt
 //     genug Himmel, dass man auch ohne Lampen seine Form sieht.
-//  8. Der Umbau verschiebt keine Zahl aus der Zufallsfolge des Spiels.
+//  8. Glattes Blech: In der Flanke ist kein Knick, über den Radläufen steht keine Beule, die Stoßfänger sind neben den Rädern
+//     nicht hohl, und zwischen den Ecken des Netzes weicht die Normale kaum von der Form ab. Schwarzer Lack zeigt jede Welle
+//     doppelt.
+//  9. Der Umbau verschiebt keine Zahl aus der Zufallsfolge des Spiels.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { installDom } from './lib/fakedom.mjs';
@@ -34,7 +37,7 @@ Math.random = () => {
   return wurf();
 };
 const { buildTesla, TESLA } = await import('../src/models/tesla.js');
-const { L, ACHSE_Y, LAUF_R, form, normale, uToZ } = await import('../src/models/teslaForm.js');
+const { L, ACHSE, ACHSE_Y, LAUF_R, form, kamm, normale, uToZ } = await import('../src/models/teslaForm.js');
 const { raender, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE, R_ACHSE, EINLASS } = await import('../src/models/teslaAussen.js');
 const { BLINK_HZ, STOFF } = await import('../src/models/teslaStoff.js');
 const { LIGHTS } = await import('../src/models/vehicles.js');
@@ -829,7 +832,125 @@ function kanten() {
   console.log(`7. Spiegelung: größter Sprung über die Mitte ${jetzt.toFixed(3)}; Haube und Deckel: ${haube.punkte} Stellen, davon ${haube.dunkel} mit Bäumen; Bug und Heck: ${rund.punkte} Stellen, davon ${rund.unruhig} mit Zacken; vom Himmel bleiben nachts ${mitternacht.map((x) => (100 * x).toFixed(0)).join(', ')} %`);
 }
 
-// --- 8. Zufall ----------------------------------------------------------------------------------------------------------
+// --- 8. Glattes Blech ---------------------------------------------------------------------------------------------------
+// Im Autobau prüft man das mit Zebrastreifen: Wo sich das Blech wellt, biegen sich im Spiegelbild die Streifen. Hier rechnet
+// der Prüfstand mit den Normalen selbst
+{
+  const grad = (x) => (x * 180) / Math.PI;
+  const flanke = (f, u, y) => {
+    let [a, b] = [0.3, 1.1];
+    if (f(u, a, y) > 0) return null;
+    for (let i = 0; i < 30; i++) {
+      const m = (a + b) / 2;
+      if (f(u, m, y) < 0) a = m;
+      else b = m;
+    }
+    return normale(f, u, a, y, new V());
+  };
+  // Ein Knick: Auf zwei Millimetern dreht sich das Blech viel weiter als gleich darüber und darunter
+  const knick = (f) => {
+    let max = [0];
+    for (let u = 0.1; u < 4.65; u += 0.1) {
+      let w = [];
+      let vor = null;
+      for (let y = 0.4; y < kamm(u) - 0.08; y += 0.002) {
+        const n = ACHSE.some((a) => Math.hypot(u - a, y - ACHSE_Y) < LAUF_R + 0.004) ? null : flanke(f, u, y);
+        if (n && vor) w.push(grad(n.angleTo(vor)));
+        else w = [];
+        vor = n;
+        const i = w.length - 4;
+        const mehr = i < 3 ? 0 : w[i] - (w[i - 3] + w[i + 3]) / 2;
+        if (mehr > max[0]) max = [mehr, u, y - 0.007];
+      }
+    }
+    return max;
+  };
+  const [sprung, ku, ky] = knick(form);
+  ok(sprung < 0.3, `Blech: In der Flanke knickt es um ${sprung.toFixed(1)} Grad (${ku?.toFixed(2)} m hinter dem Bug, ${ky?.toFixed(2)} m hoch), dort springt das Spiegelbild`);
+  ok(knick((u, x, y) => form(u, x + 0.03 * Math.max(0, y - 0.701), y))[0] > 0.8, 'Blech: Die Gegenprobe mit einem Knick fällt nicht auf');
+  // Über den Radläufen wölbt es sich nach außen. Auf jedem Strahl vom Rad weg darf die Neigung nur einmal umkehren, erst flacher
+  // und dann wieder steiler: Kehrt sie öfter um, schließt sich im Lack ein Ring, und es sieht nach einer Beule aus
+  const beulen = (f) => {
+    let zahl = 0;
+    for (const a of ACHSE) for (let g = 25; g <= 155; g += 5) {
+      const [c, s] = [Math.cos((g * Math.PI) / 180), Math.sin((g * Math.PI) / 180)];
+      let [kehrt, wohin, bis] = [0, 0, null];
+      for (let r = LAUF_R + 0.004; r < LAUF_R + 0.3; r += 0.004) {
+        const [u, y] = [a + c * r, ACHSE_Y + s * r];
+        const n = y < kamm(u) - 0.05 ? flanke(f, u, y) : null;
+        if (!n) break;
+        const w = grad(Math.asin(n.y * s + n.z * c));
+        bis ??= w;
+        if ((w - bis) * wohin >= 0) {
+          wohin ||= Math.sign(w - bis);
+          bis = w;
+        } else if (Math.abs(w - bis) > 0.2) {
+          kehrt++;
+          wohin = -wohin;
+          bis = w;
+        }
+      }
+      if (kehrt > 1) zahl++;
+    }
+    return zahl;
+  };
+  const wulst = beulen(form);
+  ok(!wulst, `Blech: Auf ${wulst} von 54 Strahlen über den Rädern wellt es sich, im Lack steht dort eine Beule`);
+  const kurz = (u, x, y) => {
+    for (const a of ACHSE) {
+      const r = Math.hypot(u - a, y - ACHSE_Y) - LAUF_R;
+      if (r > 0 && r < 0.3) x += 0.013 * ((1 - r / 0.3) ** 3 - (r < 0.16 ? 1 - THREE.MathUtils.smootherstep(r, -0.02, 0.16) : 0));
+    }
+    return form(u, x, y);
+  };
+  ok(beulen(kurz) > 20, 'Blech: Die Gegenprobe mit einem kurzen Wulst über den Rädern fällt nicht auf');
+  // Unter der Baumreihe neigen sich die Stoßfänger immer weiter zur Straße. (Sie waren unten hohl wie die Türen: Vor dem Vorderrad
+  // und hinter dem Hinterrad standen deshalb knapp über der Straße noch einmal Bäume im Lack, als dunkler Fleck)
+  const hohl = (f) => {
+    let max = 0;
+    for (const u of [0.2, 0.3, 0.4, 4.15, 4.25, 4.35, 4.45]) {
+      let bis = 90;
+      for (let y = 0.6; y > 0.4; y -= 0.01) {
+        const w = grad(Math.asin(flanke(f, u, y).y));
+        max = Math.max(max, w - bis);
+        bis = Math.min(bis, w);
+      }
+    }
+    return max;
+  };
+  const mulde = hohl(form);
+  ok(mulde < 0.2, `Blech: Die Stoßfänger sind neben den Rädern unten hohl (um ${mulde.toFixed(1)} Grad), dort stehen noch einmal Bäume im Lack`);
+  ok(hohl((u, x, y) => form(u, x + 0.015 * Math.exp(-(((y - 0.48) / 0.07) ** 2)), y)) > 3, 'Blech: Die Gegenprobe mit einem hohlen Stoßfänger fällt nicht auf');
+  // Zwischen den Ecken eines Dreiecks mischt die Grafikkarte die Normalen. Nahe der Senkrechten, wo sich Himmel, Bäume und Straße
+  // treffen, macht ein Grad daneben schon einen Zacken
+  const { position: Q, normal: M } = lack.geometry.attributes;
+  const I = lack.geometry.index;
+  const [p, n, e] = [new V(), new V(), new V()];
+  let schief = [0];
+  let punkte = 0;
+  for (let i = 0; i < I.count; i += 3) {
+    const ecken = [0, 1, 2].map((k) => I.getX(i + k));
+    for (const teil of [[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) {
+      p.set(0, 0, 0);
+      n.set(0, 0, 0);
+      ecken.forEach((k, j) => {
+        p.addScaledVector(e.fromBufferAttribute(Q, k), teil[j]);
+        n.addScaledVector(e.fromBufferAttribute(M, k), teil[j]);
+      });
+      const u = p.z + L / 2;
+      if (p.x < 0 || p.y < 0.44 || p.y > kamm(u) - 0.1) continue;
+      normale(form, u, p.x, p.y, e);
+      if (e.y < 0 || e.y > 0.26 || n.normalize().dot(e) < 0.95) continue; // (auch der Rand der Kennzeichenmulde fällt heraus)
+      punkte++;
+      const w = Math.abs(grad(Math.asin(n.y) - Math.asin(e.y)));
+      if (w > schief[0]) schief = [w, p.clone()];
+    }
+  }
+  ok(punkte > 2000 && schief[0] < 1.5, `Blech: Zwischen den Ecken des Netzes ist das Spiegelbild ${schief[0].toFixed(1)} Grad neben der Form, ${schief[1] && ort(schief[1])} (${punkte} Punkte)`);
+  console.log(`8. Glattes Blech: größter Knick ${sprung.toFixed(2)} Grad, ${wulst} von 54 Strahlen über den Rädern gewellt, Stoßfänger um ${mulde.toFixed(2)} Grad hohl, das Netz höchstens ${schief[0].toFixed(2)} Grad neben der Form (${punkte} Punkte)`);
+}
+
+// --- 9. Zufall ----------------------------------------------------------------------------------------------------------
 ok(gezogen === 1808, `Zufall: Der Aufbau zieht ${gezogen} Zahlen statt 1808. Alles, was danach würfelt, verschiebt sich (tesla.js WUERFE)`);
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
