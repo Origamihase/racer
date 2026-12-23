@@ -578,7 +578,8 @@ passt:
   hupte und erwartete, dass sie gilt. Mit der Verschiebung 28 kam gerade der Hausmeister vorbei (23.12.2026). `fivejobs`,
   `rubriken` und `zwischenstopp` hatten dieselbe Lücke. Alle vier rufen jetzt vorher `hupeFrei()` auf
   (`tools/lib/hupe.mjs`), dann wartet sonst niemand. Ebenso kann der Stream das Gebaute schon selbst geplant haben:
-  `zwischenstopp` ließ mitten in der Abstimmung einen Cent mehr bieten, und kurz davor kam einer aus dem Stream.
+  `zwischenstopp` ließ mitten in der Abstimmung einen Cent mehr bieten, und kurz davor kam einer aus dem Stream. Und in
+  `lafamila` kaufte einer aus dem Chat gerade die Hupe, bevor die Probe selbst hupte (6, 23.12.2026).
 - **Einen Satz vom Spiel füllen lassen, nicht selbst zusammensetzen.** Mit einem Ort lautet er nicht überall gleich: „in
   Köln“, aber „auf Sylt“ und „in der Vatikanstadt“ (`src/ortsform.js`). `streamgags` suchte nach „Paket ist in …“ und
   hielt die richtige Zeile für eine fremde, als das Paket auf Sylt lag (Verschiebung 21, 23.12.2026). `hymne` hatte
