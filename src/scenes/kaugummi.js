@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { ziehungJetzt } from '../game/kaugummi.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
 import { buildKarton, KARTON, TEIL } from '../models/kaugummiautomat.js';
+import { portrait } from '../ui/sicht.js';
 import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
@@ -127,7 +128,7 @@ function toBody(p, out) {
  */
 function shot(s, dx = 0, k = 1) {
   const sg = kgRun.sg;
-  const hoch = window.innerWidth < window.innerHeight ? (s.hoch ?? 0) : 0;
+  const hoch = portrait(window.innerWidth, window.innerHeight) ? (s.hoch ?? 0) : 0;
   kam.pos.lerp(P.set(s.pos[0] * sg + dx, s.pos[1], s.pos[2]), k);
   kam.look.lerp(L.set(s.look[0] * sg + dx, s.look[1] + hoch, s.look[2]), k);
   kam.fov += (s.fov - kam.fov) * k;
