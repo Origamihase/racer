@@ -565,6 +565,10 @@ passt:
   Fielen zwei auf einmal (19) oder kam gleich zu Beginn ein Scambetrug (62 und 64), sprach erst das Studio darüber, und die
   Hilfe kam 4,7 statt 3,5 s nach der ersten Münze. Wo Zeiten zählen, bringt jede Ziehung jetzt genau ein Stück. Und der
   Wagen steht dabei, wie im Spiel: Sonst kam er mitten in der Runde am nächsten Brunnen an (17, 23.12.2026).
+  Seit das Sprachstudio die fünf Jobs vorliest, wartet manches länger: `laden2` maß OMIs Satz ab dem Ende des Studios,
+  dabei stand vor ihr schon ihr eigenes „Nächste Ausfahrt“ an (11, 36 und 58). Jetzt zählt der Satz, der wirklich direkt
+  vor ihr kommt. `hymne` fand nach der Fähre 60 s lang keine Lücke (59) und nimmt dann die nächste Fähre. Und `radar`
+  hielt den vorgelesenen Job mit dem Blitzer für eine verbotene Vorwarnung (6).
 - **Auch einen Fehler findet ein Prüfstand manchmal nur mit Glück.** Nach einer Szene drängte sich eine Sprachdurchsage vor,
   bevor das Sprachstudio die fünf Jobs weiterlas. `fivejobs` sah es nur, wenn gerade eine gekauft war und weder eine
   Stimmungsansage noch ein Lob anstand: mit 0 bis 5 nie, mit 6 und 7 schon (23.12.2026). Nach einem echten Fund gehört
@@ -574,7 +578,8 @@ passt:
   hupte und erwartete, dass sie gilt. Mit der Verschiebung 28 kam gerade der Hausmeister vorbei (23.12.2026). `fivejobs`,
   `rubriken` und `zwischenstopp` hatten dieselbe Lücke. Alle vier rufen jetzt vorher `hupeFrei()` auf
   (`tools/lib/hupe.mjs`), dann wartet sonst niemand. Ebenso kann der Stream das Gebaute schon selbst geplant haben:
-  `zwischenstopp` ließ mitten in der Abstimmung einen Cent mehr bieten, und kurz davor kam einer aus dem Stream.
+  `zwischenstopp` ließ mitten in der Abstimmung einen Cent mehr bieten, und kurz davor kam einer aus dem Stream. Und in
+  `lafamila` kaufte einer aus dem Chat gerade die Hupe, bevor die Probe selbst hupte (6, 23.12.2026).
 - **Einen Satz vom Spiel füllen lassen, nicht selbst zusammensetzen.** Mit einem Ort lautet er nicht überall gleich: „in
   Köln“, aber „auf Sylt“ und „in der Vatikanstadt“ (`src/ortsform.js`). `streamgags` suchte nach „Paket ist in …“ und
   hielt die richtige Zeile für eine fremde, als das Paket auf Sylt lag (Verschiebung 21, 23.12.2026). `hymne` hatte

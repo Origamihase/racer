@@ -69,14 +69,16 @@ function witness(who, log, now, base = {}) {
 const textOf = (e) => JSON.stringify(e.args) || '';
 // Wörter, an denen eine Vorwarnung zu erkennen wäre
 const WARNING = /blitz|radar|tempolimit/i;
-// Keine Vorwarnung ist der Job des Abends „An einem Blitzer vorbei, ohne geblitzt zu werden“: Die Job-Liste nennt ihn,
-// und wer dafür eine Spende versprochen hat, schreibt es kurz nach dem Start in den Chat – wo auch immer ein Blitzer steht
+// Keine Vorwarnung ist der Job des Abends „An einem Blitzer vorbei, ohne geblitzt zu werden“: Die Job-Liste nennt ihn, das
+// Sprachstudio liest ihn vor (seit 23.12.2026; Rüttel-Probe, Verschiebung 6), und wer dafür eine Spende versprochen hat,
+// schreibt es kurz nach dem Start in den Chat – wo auch immer ein Blitzer steht
 const JOB_CALLS = new Set(['jobs', 'jobDone']);
 // Nach einem Foto darf eine Durchsage zum Stichwort „geblitzt“ darüber spotten, auch wenn sie erst kurz vor dem nächsten
 // Blitzer spricht (bis zu DS.moment Sekunden später): Sie meint das Foto, nicht den Blitzer, der kommt
 const NACH_FOTO = [...DURCHSAGEN, ...DURCHSAGEN_REGEN].filter((d) => d.when && d.when.split(' ').includes('geblitzt')).map((d) => d.text);
 const nachFoto = (r, e) => calls(r, 'fx', 'flash').some((f) => f.t < e.t) && NACH_FOTO.some((t) => textOf(e).includes(JSON.stringify(t).slice(1, -1)));
-const jobTalk = (game, e) => JOB_CALLS.has(e.call) || (e.call === 'chat' && game.jobs.some((j) => e.args[0].name === j.pledger && e.args[0].text.includes(j.wenn)));
+const jobTalk = (game, e) => JOB_CALLS.has(e.call) || (e.call === 'chat' && game.jobs.some((j) => e.args[0].name === j.pledger && e.args[0].text.includes(j.wenn)))
+  || ((e.call === 'say' || e.call === 'studio') && game.jobs.some((j) => textOf(e).includes(j.sag)));
 
 /**
  * Ein Stream bis hinter die Tempo-120-Zone des letzten Blitzers.
