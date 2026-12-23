@@ -271,7 +271,9 @@ warte(150);
   // kommt an (sparsam räumte in der CI nur noch auf und kam nicht zum Ende, 23.12.2026)
   klein("const halde = [];\n{\n  halde.push(Array.from({ length: 5e5 }, (_, i) => i + 0.5));\n  ok(true, 'drin');\n}\n");
   const eng = einzeln(60);
-  const speicher = spawnSync(process.execPath, ['--max-old-space-size=200', 'tools/karte-test.mjs'], { cwd: tief2, encoding: 'utf8', env: eng });
+  // (der Platz für junge Objekte zählt zur Grenze mit, bei Node 24 sind das 192 MB: Neben 200 MB läge sie sonst über dem,
+  // was hineinpasst; gefunden von Codex)
+  const speicher = spawnSync(process.execPath, ['--max-old-space-size=200', '--max-semi-space-size=8', 'tools/karte-test.mjs'], { cwd: tief2, encoding: 'utf8', env: eng });
   const satt = +(/^fertig \[\[10,(\d+),0\]\]$/m.exec(speicher.stdout)?.[1] ?? 0);
   ok(speicher.status === 0 && satt >= 5 && satt < 300, `ein Prüfstand, der den Speicher füllt: Exit ${speicher.status ?? speicher.signal}, ${satt} Läufe, zuletzt ${speicher.stdout.trim().split('\n').at(-1)}`);
   // und ohne Zeit bleibt es bei den ganzen Prüfständen

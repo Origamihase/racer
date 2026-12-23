@@ -37,6 +37,7 @@ const echteUhr = performance.now.bind(performance);
 /**
  * Wird der Speicher knapp, auch nachdem aufgeräumt ist? Mancher Prüfstand hält fest, was er bei jedem Lauf baut (sparsam:
  * nach 500 Wiederholungen zwei Gigabyte). Er räumte danach nur noch auf, kam nicht zum Ende, und sein Ergebnis fehlte.
+ * (heap_size_limit zählt den Platz für junge Objekte mit, je nach Node 48 bis 192 MB: Die Grenze gilt ab etwa 600 MB.)
  */
 function speicherVoll() {
   const voll = () => {
