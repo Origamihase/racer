@@ -546,17 +546,23 @@ function scheiben(R, net) {
     }));
   }
   net.gitter(T);
-  // Seitenscheiben: unten die Brüstung, oben der Dachrahmen
+  // Seitenscheiben: unten die Brüstung, oben der Dachrahmen. An der hinteren Spitze läuft das Blech weiter außen als die
+  // Scheibe, dort kommt sie bis an dessen Ecke heraus
   const O = R.fenster.slice(R.vorn);
   const nO = O.length - 1;
-  const Z = [];
-  for (let j = 0; j <= 3; j++) {
-    Z.push(O.map((o, i) => {
-      const u = lerp(R.fensterVorn, O[nO].u, i / nO);
-      const p = misch(seite(haus, u, kamm(u) - 0.004), o, j / 3);
-      return setze(j === 3 ? o : seite(haus, p.u, p.y), lerp(KLAR, HINTEN, stufe(2.58, 2.66, p.u)), p.u < 2.64 ? 1 : 0);
-    }));
-  }
-  net.gitter(Z);
+  const heraus = (i) => stufe(nO - 6, nO, i);
+  const blech = (u) => {
+    const k = R.ober.findIndex((p) => p.u >= u) - 1;
+    return misch(R.ober[k], R.ober[k + 1], (u - R.ober[k].u) / (R.ober[k + 1].u - R.ober[k].u));
+  };
+  const kante = O.map((_, i) => blech(lerp(R.fensterVorn, O[nO].u, i / nO)));
+  const fuss = kante.map((p, i) => misch(seite(haus, p.u, kamm(p.u) - 0.004), p, heraus(i)));
+  net.gitter([0, 1, 2, 3].map((j) => O.map((o, i) => {
+    const p = misch(fuss[i], o, j / 3);
+    return setze(j === 3 ? o : misch(seite(haus, p.u, p.y), p, heraus(i)), lerp(KLAR, HINTEN, stufe(2.58, 2.66, p.u)), p.u < 2.64 ? 1 : 0);
+  })));
+  // Die Brüstung zwischen dem Fuß der Scheibe und der Kante des Blechs: Die Leiste darüber (teslaTeile.js) deckt sie nur von
+  // außen, steil von der anderen Seite sähe man sonst neben dem Fenster in die Tür
+  net.gitter([kante.map((p) => net.ecke(P(p.u, p.x + 0.002, p.y - 0.003), N.set(0, 1, 0), [1, 1, 1, 1, 0])), fuss.map((p) => setze(p, 1))]);
 }
 export { bleche, scheiben, LAMPE_V, LAMPE_H, NEBEL, NEBEL_R, MULDE, DIFFUSOR, EINLASS, BLECH_UNTEN, R_OBEN, R_LAMPE, R_ACHSE, R_LIPPE, R_UNTEN, K_BUG, K_TUER, K_HINTEN, K_HECK, K_ENDE };

@@ -8,7 +8,7 @@ import {
 } from './teslaAussen.js';
 import { STOFF, LICHT } from './teslaStoff.js';
 
-const { min, max, abs, sin, cos, PI, sign } = Math;
+const { min, max, abs, sin, cos, PI, sign, hypot } = Math;
 const N = new THREE.Vector3();
 /** f(0) … f(n) als Liste. */
 const bis = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i));
@@ -303,15 +303,14 @@ function spiegel(M, S) {
     const r = v === 1 ? 0.001 : (1 - v ** 2.4) ** 0.52;
     return P(u - t * v, x + ex * r - 0.02 * v * v, y + ey * r - 0.004 * v * v);
   })), null, -1);
-  // Rahmen und Glas
-  M.flaeche([1, 0.93, 0.915].map((k, j) => bis(n, (i) => {
+  // Rahmen und darin, ein paar Millimeter tiefer, das Glas
+  const innen = (d, hinten) => (i) => {
     const [ex, ey] = umriss((i / n) * 2 * PI);
-    return P(u + [0, 0.004, -0.002][j], x + ex * k, y + ey * k);
-  })), null, -1);
-  S.platte(Array.from({ length: n }, (_, i) => {
-    const [ex, ey] = umriss((i / n) * 2 * PI);
-    return P(u + 0.001, x + ex * 0.925, y + ey * 0.925);
-  }), N.set(0, 0, 1), null);
+    const r = hypot(ex, ey);
+    return P(u + hinten, x + ex * (1 - d / r), y + ey * (1 - d / r));
+  };
+  M.flaeche([[0, 0], [0.003, 0.003], [0.008, 0.003], [0.011, -0.004]].map((w) => bis(n, innen(...w))), null, 1);
+  S.platte(Array.from({ length: n }, (_, i) => innen(0.0095, -0.001)(i)), N.set(0, 0, 1), null);
   // Fuß: flacher Arm aus der Tür zur Unterseite des Gehäuses, sein inneres Ende steckt im Wagen (im selben Netz: er hängt
   // mit, wenn der Spiegel nach einem Rempler hängt, damage-fx.js)
   M.flaeche(bis(12, (j) => {

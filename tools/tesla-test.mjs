@@ -1,4 +1,5 @@
-// Prüfstand für die Außenhaut des Tesla (Michael, 22.12.2026: „Der Tesla von Mini Adam sieht noch nicht optimal aus.“).
+// Prüfstand für die Außenhaut des Tesla (Wunsch des Eigentümers, 22.12.2026: „Der Tesla von Mini Adam sieht noch nicht
+// optimal aus.“).
 //   node tools/tesla-test.mjs
 // Die Außenhaut entsteht aus einer Formel (models/teslaForm.js), Bleche, Scheiben, Leuchten und Fugen sind Ausschnitte
 // davon (teslaAussen.js, teslaTeile.js). Geprüft wird das gebaute Modell ohne Grafikkarte:
@@ -174,13 +175,12 @@ const fenster = nur(glas, (_, i) => glas.geometry.attributes.color.getW(i) > 0.5
 
 // --- 4. Keine Löcher ----------------------------------------------------------------------------------------------------
 /**
- * Der Wagen aus der Richtung d als Bild mit einem Punkt je RASTER Meter: Wo steht vor der ersten Vorderseite, mehr als 5 cm
+ * Der Wagen aus der Richtung d als Bild mit einem Punkt je raster Meter: Wo steht vor der ersten Vorderseite, mehr als 5 cm
  * näher, eine Rückseite? Dort fehlt im Spiel ein Stück Wagen. Ein Loch sind drei mal drei solche Punkte beieinander: Am
  * Umriss schaut an dünnen Leisten sonst hier und da einer hervor. Gibt { punkte, wo } zurück.
  */
-const RASTER = 0.005;
-function loecher(netze, d) {
-  const [B, H] = [1040, 640];
+function loecher(netze, d, raster) {
+  const [B, H] = [Math.ceil(5.2 / raster), Math.ceil(3.2 / raster)];
   const vorn = new Float32Array(B * H).fill(Infinity);
   const alles = new Float32Array(B * H).fill(Infinity);
   const x = new V(d.z, 0, -d.x).normalize();
@@ -192,7 +192,7 @@ function loecher(netze, d) {
     const q = new Float32Array(3 * P.count);
     for (let i = 0; i < P.count; i++) {
       p.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).sub(mitte);
-      q.set([p.dot(x) / RASTER + B / 2, p.dot(y) / RASTER + H / 2, p.dot(d)], 3 * i);
+      q.set([p.dot(x) / raster + B / 2, p.dot(y) / raster + H / 2, p.dot(d)], 3 * i);
     }
     const I = m.geometry.index.array;
     for (let k = 0; k < I.length; k += 3) {
@@ -200,15 +200,25 @@ function loecher(netze, d) {
       const [ax, ay, bx, by, cx, cy] = [q[a], q[a + 1], q[b], q[b + 1], q[c], q[c + 1]];
       const F = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
       if (Math.abs(F) < 1e-9) continue;
+      const deckt = F > 0 || zu;
+      const [dv, dw] = [(cy - ay) / F, (ay - by) / F];
+      const [tb, tc] = [q[b + 2] - q[a + 2], q[c + 2] - q[a + 2]];
       for (let j = Math.max(0, Math.ceil(Math.min(ay, by, cy))); j <= Math.min(H - 1, Math.max(ay, by, cy)); j++) {
-        for (let i = Math.max(0, Math.ceil(Math.min(ax, bx, cx))); i <= Math.min(B - 1, Math.max(ax, bx, cx)); i++) {
-          const v = ((i - ax) * (cy - ay) - (cx - ax) * (j - ay)) / F;
-          const w = ((bx - ax) * (j - ay) - (i - ax) * (by - ay)) / F;
-          if (v < 0 || w < 0 || v + w > 1) continue;
-          const t = q[a + 2] * (1 - v - w) + q[b + 2] * v + q[c + 2] * w;
+        // in dieser Zeile sind die Anteile v (Ecke b) und w (Ecke c) linear in i: v, w >= 0 und v + w <= 1 geben Anfang und Ende
+        const v0 = (-ax * (cy - ay) - (cx - ax) * (j - ay)) / F;
+        const w0 = ((bx - ax) * (j - ay) + ax * (by - ay)) / F;
+        let von = 0;
+        let bis = B - 1;
+        for (const [n0, dn] of [[v0, dv], [w0, dw], [1 - v0 - w0, -dv - dw]]) {
+          if (dn > 0) von = Math.max(von, Math.ceil(-n0 / dn));
+          else if (dn < 0) bis = Math.min(bis, Math.floor(-n0 / dn));
+          else if (n0 < 0) bis = -1;
+        }
+        for (let i = von; i <= bis; i++) {
+          const t = q[a + 2] + (v0 + i * dv) * tb + (w0 + i * dw) * tc;
           const n = j * B + i;
           if (t < alles[n]) alles[n] = t;
-          if ((F > 0 || zu) && t < vorn[n]) vorn[n] = t;
+          if (deckt && t < vorn[n]) vorn[n] = t;
         }
       }
     }
@@ -220,30 +230,42 @@ function loecher(netze, d) {
   for (let n = B + 1; n < B * (H - 1) - 1; n++) {
     if (alles[n] === Infinity) continue;
     punkte++;
-    if (ringsum.every((k) => offen(n + k))) wo.push(mitte.clone().addScaledVector(x, ((n % B) - B / 2) * RASTER).addScaledVector(y, (Math.floor(n / B) - H / 2) * RASTER).addScaledVector(d, alles[n]));
+    if (ringsum.every((k) => offen(n + k))) wo.push(mitte.clone().addScaledVector(x, ((n % B) - B / 2) * raster).addScaledVector(y, (Math.floor(n / B) - H / 2) * raster).addScaledVector(d, alles[n]));
   }
   return { punkte, wo };
 }
 {
-  const netze = [...[lack, teile, licht, fenster, ...damageHooks.mirrors].map((m) => [m, false]), ...tesla.wheels.map((w) => [w.children[0], true])];
-  const rundum = (n) => {
-    const d = new V();
+  const netze = (glas) => [...[lack, teile, licht, glas, ...damageHooks.mirrors].map((m) => [m, false]), ...tesla.wheels.map((w) => [w.children[0], true])];
+  const blick = (k, hoch) => {
+    const w = ((k + 0.37) * Math.PI) / 4;
+    return new V(Math.sin(w) * Math.cos(hoch), -Math.sin(hoch), Math.cos(w) * Math.cos(hoch));
+  };
+  /** Aus 24 Richtungen: gesehene Punkte und die Löcher; wo höchstens rest Punkte offen sind, zählt es nicht. */
+  const rundum = (n, raster, rest = 0) => {
     const summe = { punkte: 0, wo: [] };
     for (const hoch of [0.06, 0.45, 1.1]) for (let k = 0; k < 8; k++) {
-      const w = ((k + 0.37) * Math.PI) / 4;
-      const e = loecher(n, d.set(Math.sin(w) * Math.cos(hoch), -Math.sin(hoch), Math.cos(w) * Math.cos(hoch)));
+      const e = loecher(n, blick(k, hoch), raster);
       summe.punkte += e.punkte;
-      summe.wo.push(...e.wo);
+      summe.wo.push(...e.wo.filter((p) => e.wo.filter((q) => q.distanceTo(p) < 0.05).length > rest));
     }
     return summe;
   };
-  const { punkte, wo } = rundum(netze);
-  ok(punkte > 3e6, `Löcher: Der Wagen ist nur ${punkte} Bildpunkte groß`);
-  ok(!wo.length, `Löcher: An ${wo.length} von ${punkte} Bildpunkten fehlt ein Stück, etwa bei ${orte(wo)}`);
+  const grob = rundum(netze(fenster), 0.005);
+  ok(grob.punkte > 3e6, `Löcher: Der Wagen ist nur ${grob.punkte} Bildpunkte groß`);
+  ok(!grob.wo.length, `Löcher: An ${grob.wo.length} von ${grob.punkte} Bildpunkten fehlt ein Stück, etwa bei ${orte(grob.wo)}`);
   // Gegenprobe: die Gehäuse der Scheinwerfer verkehrt herum
   const verkehrt = nur(teile, (v) => Math.abs(v.x) < 0.45 || v.y < 0.62 || v.y > 0.8 || v.z > uToZ(0.6), true);
-  ok(rundum(netze.map(([m, zu]) => [m === teile ? verkehrt : m, zu])).wo.length > 500, 'Löcher: Die Gegenprobe mit verkehrten Gehäusen fällt nicht auf');
-  console.log(`4. Löcher: ${punkte} Bildpunkte aus 24 Richtungen, davon ${wo.length} offen`);
+  ok(rundum(netze(fenster).map(([m, zu]) => [m === teile ? verkehrt : m, zu]), 0.005).wo.length > 500, 'Löcher: Die Gegenprobe mit verkehrten Gehäusen fällt nicht auf');
+  // Und fein, mit zwei Millimetern je Punkt und dem Glas der Leuchten: Beim Bau fehlte rund um das Glas der Außenspiegel ein
+  // Rahmen von 8 mm, und an der hinteren Spitze der Seitenfenster sah man durch den Wagen
+  const fein = rundum(netze(glas), 0.002, 5);
+  ok(!fein.wo.length, `Lücken: An ${fein.wo.length} von ${fein.punkte} Bildpunkten fehlt ein Stück, etwa bei ${orte(fein.wo)}`);
+  // Gegenprobe: genau dieser Rahmen verkehrt herum, von schräg hinten gesehen
+  const gehaeuse = damageHooks.mirrors[0];
+  const rahmenlos = nur(gehaeuse, (v, i) => v.y < 1 || gehaeuse.geometry.attributes.normal.getZ(i) < 0.5, true);
+  const ohne = loecher(netze(glas).map(([m, zu]) => [m === gehaeuse ? rahmenlos : m, zu]), blick(3, 0.06), 0.002).wo;
+  ok(ohne.length > 50 && ohne.every((p) => p.y > 0.98 && Math.abs(p.x) > 0.8), `Lücken: Die Gegenprobe mit verkehrtem Spiegelrahmen findet ${ohne.length} Punkte`);
+  console.log(`4. Löcher: ${grob.punkte} und ${fein.punkte} Bildpunkte aus 24 Richtungen, davon ${grob.wo.length} und ${fein.wo.length} offen`);
 }
 /** Offene Kanten des Lacks auf der Außenhaut als [Anfang, Ende, dritte Ecke], ohne den Rand der Radläufe (dahinter ist es hohl). */
 function kanten() {

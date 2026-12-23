@@ -103,9 +103,14 @@ Spielerauto, dem Cockpit und kleinen Akzenten.
 | glas | Fenster, Schaufenster (deckend, mit Verlauf) | 0,2 bis 0,35 | 0 |
 | leuchtend | Lampen, Rücklichter, Displays (unbeleuchtet, kein Stilfilter) | – | – |
 
-Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush()` mit Sheen), das Cockpit
+Eigene Materialien behalten: der Tesla (`src/models/teslaStoff.js`), der Plüsch (`plush()` mit Sheen), das Cockpit
 (`src/cockpit/cockpit.js`). Die Körnung im Cockpit bleibt bei 0,35; halbiert war sie im Bild nicht zu sehen
 (P9, 13.12., vom Besitzer ohne Änderung geschlossen).
+
+Der Tesla (Umbau vom 23.12.2026) ist ein schwarzes Model 3 mit schwarzen statt verchromten Leisten, ohne Markenzeichen.
+Schwarz heißt: Der Lack zeigt, was ringsum steht (Himmel, eine Reihe aus Bäumen und Häusern, den Boden), nicht nur Himmel.
+Alles Unlackierte teilt sich ein Netz und ein Material (Farbe, Rauheit und Metall je Ecke), alle Leuchten ein zweites. Ein
+neues Teil kommt dort dazu, nicht als eigenes Netz.
 
 ## 4 Licht, Schatten, Nebel
 
@@ -167,6 +172,9 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
   - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11); die Plüschform bleibt nur für Brunnen-Standbilder.
 - Spielzeugmaßstab: Proportionen von Häusern, Autos und Figuren bleiben spielzeughaft; geändert wurden Kanten,
   Gliederung und Schattierung.
+- Der Tesla ist davon ausgenommen, er hat die Maße des Vorbilds. Seine ganze Haut ist eine Form (`form` in
+  `src/models/teslaForm.js`); Bleche, Scheiben, Leuchten und Fugen sind Ausschnitte daraus. Was an den Lack stößt, nimmt
+  genau dessen Ecken, sonst blitzen in der Bewegung helle Punkte durch die Kante (`tesla-test`).
 - Prototypen kommen hinter einen Schalter unter `?debug`, werden auf dem Laptop gemessen und im Ausroll-Pull-Request
   samt Schalter und altem Weg restlos entfernt (E3).
 
