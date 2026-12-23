@@ -21,6 +21,8 @@
 // 6. Der Sync-Code nach einem Funkloch kommt nie in eine Szene und nicht, während der Wagen am Brunnen zum Halt bremst
 //    (Code-Audit 11 R21-D1): Dort wartet Mini Adam, beginnt die Folge, entfällt er.
 // 7. Ein Schauer aus dem Wunschbrunnen zählt zu den fünf je Stunde (Rüttel-Probe 22.12.2026).
+// 8. Bleibt die Laune lange dieselbe, sagt das Sprachstudio sie trotzdem jede Minute an und wiederholt dabei keinen Satz
+//    vor ANSAGE.sperre: Ist ein Topf erschöpft, nimmt es einen anderen zur selben Stufe (Rüttel-Probe 23.12.2026).
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SYNC_CODE, syncCode, trollCode } from '../src/game/synccode.js';
@@ -75,12 +77,21 @@ console.log('4. Zahlen des Sync-Codes:');
 // --- 1. bis 3. im Stream (und 5.: wann das Studio mangels Material schweigt) -------------------------------------------
 console.log('1.–3. und 5. Streams:');
 const rows = [];
+// (geschwiegen hat es erst, wenn nach einem erschöpften Topf gar kein Satz kam: Es nimmt dann einen anderen, Abschnitt 8)
 let still = 0;
+let leer = false;
 const freshOrig = Studio.prototype.fresh;
+const updateOrig = Studio.prototype.update;
 Studio.prototype.fresh = function (list, key) {
   const r = freshOrig.call(this, list, key);
-  if (r === null) still++;
+  if (r === null) leer = true;
   return r;
+};
+Studio.prototype.update = function () {
+  const zuletzt = this.last;
+  leer = false;
+  updateOrig.call(this);
+  if (leer && this.last === zuletzt) still++;
 };
 for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4], ['gemuetlich', 5], ['troedler', 6]]) {
   const S = makeStream({ driver: DRIVERS[drv], seed, endless: true, charge: true, live: true });
@@ -155,6 +166,7 @@ for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel
   rows.push(`${name}: ${fl.length} Funklöcher, ${rain} Schauer, ${verein.length} Vereins-Momente, Codes ${codes.join('/')}, häufigster Satz ${Math.max(0, ...n.values())}×, Studio schwieg ${still}×, Tempo ${tempo.length}× als Anlass`);
 }
 Studio.prototype.fresh = freshOrig;
+Studio.prototype.update = updateOrig;
 console.log('  ' + rows.join('\n  '));
 
 // --- 5. Mindestgrößen und Belege ----------------------------------------------------------------------------------------
@@ -326,6 +338,58 @@ console.log('7. Regen auf Wunsch:');
   ok(gefragt.frei >= 40 && angeboten.frei >= 5, `Regen angeboten, solange noch einer frei ist: ${angeboten.frei} von ${gefragt.frei} (der Fall prüft nichts)`);
   ok(gefragt.voll >= 200 && angeboten.voll === 0, `Regen angeboten, obwohl es schon ${REGEN.stunde}-mal geregnet hat: ${angeboten.voll} von ${gefragt.voll}`);
   console.log(`  ${wuensche.length} Wünsche nach „${WUENSCHE.regen.kurz}“ in ${(g.t / 60).toFixed(0)} min: ${ja.length} erfüllt, ${nein.length} nicht · Schauer um ${starts.map((t) => t.toFixed(0)).join(', ')} s · angeboten ${angeboten.frei}/${gefragt.frei}, danach ${angeboten.voll}/${gefragt.voll}`);
+}
+
+// --- 8. Lange dieselbe Laune (Rüttel-Probe, 23.12.2026) ----------------------------------------------------------------
+// Nach zwölf Minuten bester Laune ohne neuen Anlass waren alle elf langen Sätze dazu dran gewesen, und das Studio schwieg
+// zweimal hintereinander – die neun kurzen, die es sonst mit einem Anlass sagt, hatte es noch gar nicht gebraucht. Im
+// Stream kommt das selten vor (gemessen einmal in rund 150 Stunden), hier steht jede Stufe zwei Stunden lang fest: einmal
+// ohne Anlass, einmal mit einem, sooft er erlaubt ist.
+console.log('8. Lange dieselbe Laune:');
+{
+  const glatt = (l) => l.replace(/^\[[^\]]*\]\s*/, '').replace(/_/g, ' ');
+  const gebraucht = [];
+  for (const anlass of [false, true])
+    for (let lv = 0; lv < 5; lv++) {
+      const was = `Stufe ${lv}, ${anlass ? 'mit' : 'ohne'} Anlass`;
+      const gesagt = [];
+      const kind = lv > 2 ? 'tempo' : 'langsam';
+      const g = {
+        t: 0, money: 0, voiceUntil: 0, funkloch: 0, tv: null, charging: null, automat: null, halt: null, dsHold: 0, navi: { stopping: false }, folgeIn: () => Infinity,
+        eco: { level: lv, why: (dir, avoid, erlaubt) => (anlass && erlaubt(kind) ? kind : null) },
+        causeTrue: () => true,
+        // (ein Satz mit Stichwort stimmt nur manchmal: Hier fehlt er, es muss ohne ihn reichen)
+        fits: (l) => !l.startsWith('['),
+        speech: { busy: false, queue: [], say: (text) => (gesagt.push({ t: g.t, text }), 3) },
+        ui: { studio: () => ({}) },
+        audio: { tone: () => {} },
+      };
+      const st = new Studio(g);
+      st.greetIn = Infinity;
+      for (; g.t < 7200; g.t++) {
+        st.countdown(1);
+        st.update();
+      }
+      // Abstände: Die nächste Ansage ist 52 bis 72 s nach der letzten fällig
+      const luecke = Math.max(...gesagt.map((x, i) => x.t - (i ? gesagt[i - 1].t : 0)), g.t - (gesagt.at(-1)?.t ?? 0));
+      ok(gesagt.length >= 7200 / 74 - 1 && luecke <= 74, `${was}: ${gesagt.length} Ansagen in zwei Stunden, längste Pause ${luecke} s`);
+      // jeder Satz gehört zur Stufe, und keiner kommt vor ANSAGE.sperre wieder
+      const topf = { lang: STUDIO.levels[lv].map(glatt), kurz: STUDIO.short[lv].map(glatt) };
+      const zuletzt = new Map();
+      const n = { lang: 0, kurz: 0, blank: 0 };
+      for (const x of gesagt) {
+        const lang = topf.lang.includes(x.text);
+        const satz = lang ? x.text : topf.kurz.find((l) => x.text === l || x.text.startsWith(l + ' '));
+        ok(satz, `${was}: „${x.text}“ gehört nicht zu dieser Stufe`);
+        ok(!(x.t - (zuletzt.get(satz) ?? -Infinity) < ANSAGE.sperre), `${was}: „${satz}“ nach ${x.t - zuletzt.get(satz)} s schon wieder`);
+        zuletzt.set(satz, x.t);
+        n[lang ? 'lang' : 'kurz']++;
+        if (!lang && x.text === satz) n.blank++;
+      }
+      if (anlass && lv !== 2) ok(n.kurz - n.blank >= 5, `${was}: nur ${n.kurz - n.blank} Sätze mit Anlass (der Fall prüft nichts)`);
+      gebraucht.push(`${lv}${anlass ? ' mit' : ''}: ${n.lang} + ${n.kurz}`);
+    }
+  console.log(`  lange + kurze Sätze je Stufe in zwei Stunden, längste Pause höchstens 74 s: ${gebraucht.join(' · ')}`);
 }
 
 console.log(fails ? `taktgeber-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `taktgeber-test: alle ${checks} Prüfungen bestanden`);
