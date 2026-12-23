@@ -17,7 +17,7 @@
 //   5. Kosten: Dreiecke je Bild, Ecken je Wagen, Netze je Ort; kein Wurf aus der Zufallsfolge des Spiels, weder beim Bau noch
 //      beim Fahren. Das Muster für das Vorwärmen hat dieselben Materialien (sonst übersetzt die Grafikkarte sie im ersten Ort).
 //   6. Wer wo steht, in allen Orten: zwischen Bordstein und Gehweg, keiner in einem anderen oder in etwas drin (auch nicht in
-//      den Pollern vor dem Platz, das war in 35 Orten so), viele Typen und eine bunte Reihe: Keiner sieht einem der beiden
+//      den Pollern vor dem Platz, das war in gut 30 Orten so), viele Typen und eine bunte Reihe: Keiner sieht einem der beiden
 //      vor ihm ähnlich. Kein Lieferwagen vor einem Wahrzeichen, das Surfbrett nur an der Küste. Im Ort steht jeder Wagen des
 //      Plans, auch der eines Wahrzeichens.
 import { installDom } from './lib/fakedom.mjs';

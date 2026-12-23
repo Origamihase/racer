@@ -320,8 +320,8 @@ const innen = (e, m) => {
   // Sonnenblitz: nur wer genau im Spiegelbild der Sonne steht, nur aus besonntem Glas, nie aus dem Spiegelbild eines Hauses
   const blitz = (y, sonneY, sicht = [1, 1, 1]) => { const v = dir([-1, 0.25, 0.4]); const r = [v[0], sonneY, -v[2]]; const n = [-1, 0, 0]; const w = (s) => bild({ uCloudTex: () => [0, 0, 0, 1], fogColor: DUNST }, n, dir([v[0], -sonneY, v[2]]), dir(r), [10, y, -20], 4, [0, 0, 0], s, 1, 0, 0).slice(0, 3); return hell(w(sicht)) - hell(w([0, 0, 0])); };
   ok(blitz(12, 0.9) > 5 && blitz(2, 0.02) < 0.01 && blitz(12, 0.9, [0, 0, 0]) === 0, `die Sonne blitzt falsch im Glas (${blitz(12, 0.9).toFixed(2)}, hinter Häusern ${blitz(2, 0.02).toFixed(2)})`);
-  // Front- und Heckscheiben: schräg, also Himmel statt Häuser. In ihrer Wölbung verlaufen die Wolken, harte Kanten darin
-  // sahen aus wie Scherben
+  // Schräge, gewölbte Scheiben (Glaskuppeln, bis zum 23.12.2026 auch die geparkten Autos): Himmel statt Häuser. In ihrer
+  // Wölbung verlaufen die Wolken, harte Kanten darin sahen aus wie Scherben
   let haeuser = 0;
   for (let hoch = 0.65; hoch < 1.2; hoch += 0.05) {
     const n = [0, Math.sin(hoch), Math.cos(hoch)];
@@ -342,9 +342,9 @@ const innen = (e, m) => {
       vor = h;
     }
   }
-  ok(!haeuser, `in Front- und Heckscheiben spiegeln sich Häuser statt Himmel (${haeuser} Blicke)`);
-  // An den Ecken der Autoscheiben dreht sich das Glas auf wenigen Bildpunkten von der Seite nach vorn: Die ganze
-  // Häuserzeile schrumpft dort zusammen, und ihre Fenster standen als Streifen und Karos darin
+  ok(!haeuser, `in schrägen Scheiben spiegeln sich Häuser statt Himmel (${haeuser} Blicke)`);
+  // In engen Rundungen dreht sich das Glas auf wenigen Bildpunkten von der Seite nach vorn: Die ganze Häuserzeile schrumpft
+  // dort zusammen, und ihre Fenster standen als Streifen und Karos darin
   const streifen = (rund) => {
     let hin = 0;
     for (let auto = 0; auto < 30; auto++) {
@@ -360,8 +360,8 @@ const innen = (e, m) => {
     }
     return hin;
   };
-  ok(!streifen(1), `in den Ecken der Autoscheiben stehen Streifen (${streifen(1)})`);
-  ok(kante < 0.2, `in der gewölbten Frontscheibe stehen harte Kanten (bis ${(100 * kante).toFixed(0)} % Unterschied auf 0,2 Grad)`);
+  ok(!streifen(1), `in engen Rundungen stehen Streifen (${streifen(1)})`);
+  ok(kante < 0.2, `in der gewölbten Scheibe stehen harte Kanten (bis ${(100 * kante).toFixed(0)} % Unterschied auf 0,2 Grad)`);
 }
 
 // --- 4. Nachts -----------------------------------------------------------------------------------------------------------
