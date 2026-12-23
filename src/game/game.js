@@ -25,6 +25,7 @@ import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
 import { DiscordFans } from './discordfans.js';
 import { Grosse } from './grosse.js';
+import { KleineStreamer } from './kleine.js';
 import { Spendentexte } from './spendentexte.js';
 import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
@@ -179,6 +180,8 @@ export class Game {
     this.discord = new DiscordFans(this);
     // die großen Streamer (grosse.js): wer als Nächster raidet und wer als Nächster groß bietet
     this.grosse = new Grosse();
+    // … und die kleinen, die öfter mit ihren wenigen Leuten vorbeischauen (kleine.js): eigener Zufall
+    this.kleine = new KleineStreamer(this);
     // was Zuschauer zu ihrer Spende schreiben (spendentexte.js): eigener Zufall
     this.spendentexte = new Spendentexte();
     this.wetten = new Wetten(this);
@@ -288,8 +291,9 @@ export class Game {
     this.aussen = aussenTemp(this.streamT, salt);
     this.world.setZustand?.({ salt, aussen: this.aussen });
     this.memes.reset(this.stammSeed ?? this.streamT);
-    this.raidT = -1e9; // wann zuletzt jemand raidete (FACTS.raid; wer: grosse.raidVon)
+    this.raidT = -1e9; // wann zuletzt ein Großer raidete (FACTS.raid; wer: grosse.raidVon)
     this.grosse.reset(save.stats?.runs);
+    this.kleine.reset();
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
     // das Gedächtnis der Folgen gehört zum Stream wie tvLastRubrik: das Besondere der Folge davor (spezial.js) und die
