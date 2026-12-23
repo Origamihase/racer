@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Nach der Durchsicht der Aktionstaste
+
+- **PR / Commit & Datum** [#394](https://github.com/Origamihase/racer/pull/394) · `d73e615f` · 23.12.2026
+- **Kategorie** Steuerung und Parken
+- **Ausgangslage** Rechtslenken neben der offenen Marktbucht kostete Kratzer. Ohne Geld fehlte der Hinweis, weil er einen Druck auf den ausgeblendeten Knopf voraussetzte. Das leere Kaugummi-Heft nannte noch K.
+- **Änderung** Nur neben der offenen Bucht bleibt der Wagen ohne Schaden in der Spur. Im Stand nennt der Rand einmal den Grund für den ausbleibenden Einkauf. Sobald das Geld reicht, ist Einparken möglich. Das Heft liest Taste, Gamepadknopf und Handytext aus der Belegung.
+- **Verifikation** Build, Lint, sieben Prüfstände auf dem Branch und 15 in der getrennten Kopie, Zufallsverschiebungen 1 bis 3. Alle sieben absichtlich eingesetzten Fehler fielen auf. 144 Fahrten entlang der freien Lücke in Fulda ohne Kratzer in der Lücke. In Chromium mit Touch, −40 € und 32 % Akku ein Hinweis, nach Geldeingang genau ein Einkauf.
+- **Folgehinweise für Claude Code** Für den zweiten Satz des Sprachstudios bleiben `ansage()` und Abschnitt 7 von `marktkauf-test.mjs` unverändert. Die Ausgabe der Abschnittsproben wird in #393 korrigiert.
+
 ## Eine Aktionstaste und die freie Lücke am Weihnachtsmarkt
 
 - **PR / Commit & Datum** [#387](https://github.com/Origamihase/racer/pull/387) · `00d8d9f6` · 23.12.2026
