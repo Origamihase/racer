@@ -985,7 +985,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/\bwird [^.!?]{0,20}dunkel\b/i, 'dunkelt'],
     [/\bPrimetime\b/, 'primetime'],
     // (wie lange dieser Stream schon läuft: lange gilt nach einer Stunde Sendezeit, stunden nach drei, R70-A8)
-    [/^Stundenlang\b|\bseit (zwei|drei) Stunden\b|\bin den ersten beiden Stunden\b/, 'stunden'],
+    [/^Stundenlang\b|\bseit ((zwei|drei) )?Stunden\b|\bin den ersten beiden Stunden\b|\bvier Stunden an\?/, 'stunden'],
     // (was am Straßenrand steht, wie er fährt, was er isst, welcher Mond und welche Jahreszeit: Code-Audit 11 R67-A4,
     // 23.12.2026, beim Lesen aller Plauderzeilen – „Lass es dir schmecken“ stand auf der Autobahn im Chat, „Der Winter
     // nimmt kein Ende?“ im Juli, „Mond in Full HD“ im Regen)
@@ -1041,6 +1041,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
       if (name !== 'flott') ok(!/^Freie Bahn\b/.test(untag(line)), `${name}: „${line}“ kann auch im Stau kommen, sie gehört zu CHAT.flott`);
     }
   }
+  // Angekommen (CHAT.ortReached): Bieten kann da niemand mehr, der Zuschlag fiel fünf Kilometer davor, und es kann die
+  // erste Folge des Streams sein. (Code-Audit 11 R70-A11, 23.12.2026: „Schneller als der Chat bieten kann“ und „Gleich wieder
+  // die BrunnenTV-Stimme“ schrieb der Chat an jedem Ziel)
+  for (const line of CHAT.ortReached) ok(!/\bGebote?n?\b|\bbieten\b|\b([Gg]leich|[Ss]chon) wieder\b/.test(untag(line).replace(/„[^“]*“/g, '')), `ortReached: „${line}“ passt nicht zur Ankunft`);
   // Das Navi will wenden (CHAT.ortWende): in welche Himmelsrichtung er gerade fuhr, weiß keine feste Zeile. Wer eine nennt,
   // erzählt von früher und sagt das zuerst. (Code-Audit 11 R70-A8, 23.12.2026: „Stundenlang nach Norden, und jetzt zurück.
   // Wie Ostern 2024 😂“ stand auch auf dem Weg nach Süden im Chat)

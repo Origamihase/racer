@@ -196,9 +196,20 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
 // --- 4. Die Wette aufs Navi-Ziel in der Uhr ----------------------------------------------------------------------------
 {
   const minuten = (text) => {
+    const h = /in unter (\d+) h (\d\d) min$/.exec(text);
+    if (h) return +h[1] * 60 + +h[2];
     const m = /in unter (\d*)(½?) Minuten?$/.exec(text);
     return m ? (+m[1] || 0) + (m[2] ? 0.5 : 0) : NaN;
   };
+  // Jede Frist steht so da, wie sie zählt, auch die langen: ab zwei Stunden in Stunden und Minuten, nie mehr als 119½
+  // Minuten am Stück. (Code-Audit 11 R70-A10, 23.12.2026: „Fort Worth in unter 515½ Minuten“)
+  for (let s = 5; s < 60000; s = Math.ceil(s * 1.07)) {
+    const w = WETTEN.ziel.make({ navi: { target: { name: 'X' }, clockSecs: () => s, driveSecs: () => 100 }, stats: { naviReached: 0 }, zwischen: null }, () => 0.5);
+    const text = DATA.fillTemplate(DATA.WETTEN_LINES.text.ziel, w);
+    const m = minuten(text);
+    ok(m * 60 === w.secs && w.secs >= s, `Wette aufs Navi-Ziel, ${s} s nach der Uhr: „${text}“ meint ${m} min, gezählt werden ${w.secs} s`);
+    ok(!(m >= 120) || / h \d\d min$/.test(text), `Wette aufs Navi-Ziel: „${text}“ – so rechnet niemand`);
+  }
   for (const o of offers) {
     const frist = minuten(o.text) * 60;
     ok(frist === o.secs && frist >= o.ankunft && frist <= o.ankunft * 1.2 + 30, `Wette „${o.text}“ um ${uhr(o.clock)} Uhr, das Navi nennt die Ankunft um ${uhr(o.clock + o.ankunft / 60)} (in ${(o.ankunft / 60).toFixed(1)} min der Uhr), Frist ${(o.secs / 60).toFixed(1)} min`);

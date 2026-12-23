@@ -868,8 +868,8 @@ export const CHAT = {
     '„Ich muss kurz anhalten, um mich zu beruhigen“ 😂', 'Neuer Ort, neues Glück 🗺️'],
   ortWende: ['Wendemanöver incoming', 'Einmal umdrehen bitte 😂', 'Das liegt ja hinter uns!',
     'Nächste Ausfahrt raus und zurück', 'Wende wie Ostern 2024: erst stundenlang nach Norden, dann nach Sizilien 😂'],
-  ortReached: ['ANGEKOMMEN! 🎉', 'Geschafft!!!', 'Ziel erreicht 🏁', 'Vor dem nächsten Gebot da. Stark!', 'Wo ist der Guide?',
-    'Und da ist auch schon der Brunnen ⛲', 'Schneller als der Chat bieten kann 😎'],
+  // (bieten kann da schon seit Minuten niemand mehr: Der Zuschlag fällt fünf Kilometer vor dem Brunnen, ziel.js AUKTION)
+  ortReached: ['ANGEKOMMEN! 🎉', 'Geschafft!!!', 'Ziel erreicht 🏁', 'Wo ist der Guide?', 'Und da ist auch schon der Brunnen ⛲'],
   // ein Gebot kam, als der Wagen schon durch den Zielort fuhr: kein BrunnenTV, der Chat neckt liebevoll
   brunnenWeg: ['Der Brunnen war schon in Sicht 😭⛲', 'Kein BrunnenTV. So knapp!', 'Winkt dem Brunnen im Vorbeifahren 👋⛲',
     'Der Chat war schneller als der Brunnen 😇', 'Nächstes Mal, Brunnen. Versprochen ❤', 'BrunnenTV fällt heute hier aus 😂',

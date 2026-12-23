@@ -8,7 +8,7 @@
 // Eigener Zufall (mulberry32, je Stream neu gesät) und Namen aus einer festen Folge: Solange niemand annimmt, verläuft
 // der Stream genauso wie ohne Wetten.
 import { WETTEN_LINES, viewerNameAt, fillTemplate } from '../data.js';
-import { mulberry32, fmtEuro } from '../util.js';
+import { mulberry32, fmtEuro, fmtSpan } from '../util.js';
 import { folge } from '../zufall.js';
 import { scratchMarks } from './parts/ziel.js';
 
@@ -92,10 +92,14 @@ export const WETTEN = {
       // bis zum Ziel 1,4- bis 2,1-mal so schnell – „Hanau in unter 2 Minuten“, während das Navi um 18:01 „Ankunft
       // 18:04“ zeigte, und gewonnen um 18:04). Der Einsatz bleibt, wie er war: nach der Fahrzeit in echten Sekunden.
       const luft = 1.08 + 0.08 * rnd();
-      const halbe = Math.ceil((g.navi.clockSecs() * luft) / 30);
+      // (ab zwei Stunden in Stunden und ganzen Minuten: „Fort Worth in unter 515½ Minuten“ hieß es auf dem Weg durch die
+      // USA. Code-Audit 11 R70-A10, 23.12.2026)
+      let halbe = Math.ceil((g.navi.clockSecs() * luft) / 30);
+      const stunden = halbe >= 240;
+      if (stunden) halbe += halbe % 2;
       const echt = Math.ceil((g.navi.driveSecs() * luft) / 30);
       const min = Math.floor(halbe / 2);
-      const dauer = (halbe % 2 ? (min ? `${min}½` : '½') : `${min}`) + (halbe === 2 ? ' Minute' : ' Minuten');
+      const dauer = stunden ? fmtSpan(halbe * 30) : (halbe % 2 ? (min ? `${min}½` : '½') : `${min}`) + (halbe === 2 ? ' Minute' : ' Minuten');
       // (zw: Das Ziel ist der Brunnen eines Zwischenstopps, ziel.js zwischenWahl – dort zählt das Navi keine Ankunft)
       const z = g.zwischen && g.navi.target === g.zwischen.t ? g.zwischen : null;
       return { ort: g.navi.target.name, dauer, secs: halbe * 30, uhr: true, stake: Math.min(20, 5 + 5 * Math.floor(echt / 4)), reached: g.stats.naviReached, zw: z };
