@@ -106,7 +106,7 @@ function fahrerhaus(n, K, stufe) {
     const tw = G.vorn(1.14);
     glas([[-tw, 2.05], [tw, 2.05], [tw * 0.95, 3.12], [-tw * 0.95, 3.12]], 0.035, 0.09);
     glas([[s(0.56), 2.05], [s(1.78), 2.05], [s(1.78), 3.02], [s(0.76), 3.02]], 0.03, 0.08);
-    scheinwerfer(n, K, GESICHT.scheinwerfer);
+    scheinwerfer(n, K, GESICHT.scheinwerfer, GESICHT.nebel);
     vorn(n, K, GESICHT);
     // Trittstufen vor dem Radlauf
     for (const y of nah ? [0.56, 1.05] : [0.56]) {

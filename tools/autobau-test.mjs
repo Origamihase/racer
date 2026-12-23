@@ -21,6 +21,9 @@
 //   4. Geparkte Autos (Stadtbaukasten): dieselbe Karosserie ohne Index mit Ecken-Farben, Lack weiß für die Instanzfarbe,
 //      niemand am Steuer, Lichter aus.
 //   5. Aufgesetzte Flächen (Kennzeichen, Tafeln, Aufkleber, Schriften der Polizei, Blinker) liegen knapp vor dem Blech.
+//   6. In keiner Form liegen zwei Flächen verschiedener Farbe in derselben Ebene (sie flimmern: Beim Bau am 23.12.2026
+//      waren es Kinn und Jacke der Leute, Tank und Rahmen des Sattelzugs in der Ferne, Ladefläche und Holme des
+//      Schwertransports). Gegenprobe: ein Türgriff in der Ebene der Tür.
 import * as THREE from 'three';
 
 let fails = 0;
@@ -42,7 +45,7 @@ Math.random = () => {
   return zufall();
 };
 const { pkwNetz, lkwNetz, begleitNetz, parkNetze, netzZahlen } = await import('../src/models/autobau.js');
-const { TEIL, SPALTEN } = await import('../src/models/fernform.js');
+const { TEIL, SPALTEN, paletteLesen } = await import('../src/models/fernform.js');
 const { RAEDER, TRUCK_L } = await import('../src/models/sattelzug.js');
 const { ohneWurf } = await import('../src/util.js');
 const vehicles = await import('../src/models/vehicles.js');
@@ -485,15 +488,26 @@ ok(geparkt <= 1748 + 1712 + 1748, `alle drei zusammen ${geparkt} Dreiecke (vor d
 // darin.)
 console.log('5. Aufgesetzte Flächen');
 {
-  const strahl = new THREE.Raycaster();
+  const linie = new THREE.Ray();
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
   const n = new THREE.Vector3();
   const p = new THREE.Vector3();
   const dreieck = new THREE.Triangle();
-  // Abstände der Punkte eines Teils (je Dreieck ein Raster mit m Teilen je Seite) zu den Netzen ziele; schrift(u): nur
-  // dort, wo gedruckt ist
+  /** Alle Dreiecke der Netze ziele am Platz, je mit ihrem Rahmen (so bleiben für einen Strahl nur die in seiner Nähe). */
+  const platten = (ziele) => ziele.flatMap((o) => {
+    const { position: P } = o.geometry.attributes;
+    const I = o.geometry.index?.array ?? [...Array(P.count).keys()];
+    const ecke = (i) => new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+    return Array.from({ length: I.length / 3 }, (_, t) => {
+      const E = [0, 1, 2].map((k) => ecke(I[t * 3 + k]));
+      return { E, rahmen: new THREE.Box3().setFromPoints(E) };
+    });
+  });
+  // Abstände der Punkte eines Teils (je Dreieck ein Raster mit m Teilen je Seite) zu den Dreiecken ziele (platten);
+  // schrift(u): nur dort, wo gedruckt ist
+  const treffer = new THREE.Vector3();
   const abstaende = (teil, ziele, schrift, m = 8) => {
     const g = teil.geometry;
     const pos = g.attributes.position;
@@ -506,20 +520,22 @@ console.log('5. Aufgesetzte Flächen');
       c.fromBufferAttribute(pos, idx[f + 2]).applyMatrix4(teil.matrixWorld);
       dreieck.set(a, b, c).getNormal(n);
       if (n.length() < 0.5) continue; // (ein Dreieck ohne Fläche)
+      const nahebei = new THREE.Box3().setFromPoints([1, -1].flatMap((s) => [a, b, c].map((q) => q.clone().addScaledVector(n, s * 0.5)))).expandByScalar(1e-3);
+      const dort = ziele.filter((z) => z.rahmen.intersectsBox(nahebei));
       for (let i = 0; i <= m; i++) {
         for (let j = 0; j <= m - i; j++) {
           const [wa, wb] = [i / m, j / m];
           const wc = 1 - wa - wb;
           if (schrift && !schrift(uv.getX(idx[f]) * wa + uv.getX(idx[f + 1]) * wb + uv.getX(idx[f + 2]) * wc)) continue;
           p.set(0, 0, 0).addScaledVector(a, wa).addScaledVector(b, wb).addScaledVector(c, wc);
-          strahl.set(p.addScaledVector(n, 0.5), n.clone().negate());
-          strahl.far = 1;
-          const h = strahl.intersectObjects(ziele, false)[0];
+          linie.set(p.addScaledVector(n, 0.5), n.clone().negate());
+          let weit = Infinity;
+          for (const { E } of dort) if (linie.intersectTriangle(...E, true, treffer)) weit = Math.min(weit, treffer.distanceTo(linie.origin));
           r.n++;
-          if (!h) r.ohne++;
+          if (weit > 1) r.ohne++;
           else {
-            r.min = Math.min(r.min, h.distance - 0.5);
-            r.max = Math.max(r.max, h.distance - 0.5);
+            r.min = Math.min(r.min, weit - 0.5);
+            r.max = Math.max(r.max, weit - 0.5);
           }
         }
       }
@@ -532,7 +548,8 @@ console.log('5. Aufgesetzte Flächen');
     v.setFern(false);
     if (v.police) v.setPoliceText('POLIZEI GIFHORN');
     v.group.updateMatrixWorld(true);
-    const ziele = [v.koerper, v.trailer, v.cargo].filter(Boolean);
+    const ziele = () => platten([v.koerper, v.trailer, v.cargo].filter(Boolean));
+    const Z = ziele();
     const teile = [['Kennzeichen', v.plate, null]];
     // Tafeln der Transporter und Wohnmobile, Aufkleber der Pkw (seit dem 22.12.2026, models/aufschriften.js)
     if (v.tafel) teile.push(['Tafel', v.tafel, null]);
@@ -545,7 +562,7 @@ console.log('5. Aufgesetzte Flächen');
       if (folie.length) teile.push(['Folie', folie[0], (u) => u >= 0.22 && u <= 0.78]);
     }
     for (const [name, teil, schrift] of teile) {
-      const r = abstaende(teil, ziele, schrift);
+      const r = abstaende(teil, Z, schrift);
       ok(r.n > 0 && !r.ohne && r.min >= 0.001 && r.max <= 0.041 && r.max - r.min <= (name === 'Kennzeichen' ? 0.032 : 0.015),
         `${kind}: ${name} ${mm(r.min)} … ${mm(r.max)} mm vor der Karosserie (${r.ohne} von ${r.n} Punkten ohne Fläche dahinter)`);
     }
@@ -559,10 +576,11 @@ console.log('5. Aufgesetzte Flächen');
       else if (v.fern) v.setFern(true);
       else continue;
       const wagen = new THREE.Box3().setFromObject(form < 2 ? v.koerper : v.fern[0]);
+      const blech = form < 2 ? ziele() : null;
       const seiten = [v.blinkL, v.blinkR].map((teil, i) => {
         teil.geometry.computeBoundingBox();
         const { min, max } = teil.geometry.boundingBox;
-        const r = form < 2 ? abstaende(teil, ziele, null, 3) : { min: wagen.min.z - min.z, max: max.z - wagen.max.z, ohne: 0, n: 1 };
+        const r = form < 2 ? abstaende(teil, blech, null, 3) : { min: wagen.min.z - min.z, max: max.z - wagen.max.z, ohne: 0, n: 1 };
         const inSeiner = i ? min.x > 0 : max.x < 0;
         const gut = form < 2 ? !r.ohne && r.min >= 0.001 && r.max <= [0.041, 0.08][form] : r.min > 0 && r.max > 0 && Math.min(r.min, r.max) < 0.06 && max.x - min.x > 0.5;
         return { gut: gut && inSeiner && r.n > 0, r, breit: max.x - min.x };
@@ -571,6 +589,60 @@ console.log('5. Aufgesetzte Flächen');
       ok(seiten.every((q) => q.gut), `${kind}: Blinker ${FORM[form]} ${seiten.map(({ r }) => `${mm(r.min)} … ${mm(r.max)} mm`).join(' und ')} vor der Karosserie, jeder auf seiner Seite (${seiten.map(({ r }) => r.ohne).join(' + ')} Punkte ohne Fläche dahinter)`);
     }
     ok(new Set(groesse).size === groesse.length, `${kind}: je Form eigene Blinker (${groesse.length})`);
+  }
+}
+
+console.log('6. Zwei Farben in einer Ebene');
+{
+  // Alles, was eine Form zeichnet, als Dreiecke mit ihrer Farbe. Was in der Tiefe zum Auge rückt (Attribut lage,
+  // Tiefenversatz eines eigenen Netzes), trennt das Bild auch in derselben Ebene: Es zählt hier 0,7 mm weiter vorn
+  const farbig = (v, netze) => netze.flatMap((o) => {
+    const { position: P, uv: U, lage: LA, color: C } = o.geometry.attributes;
+    const I = o.geometry.index?.array ?? [...Array(P.count).keys()];
+    const m = [o.material].flat()[0];
+    const out = [];
+    for (let t = 0; t < I.length; t += 3) {
+      const p = [0, 1, 2].map((q) => new THREE.Vector3().fromBufferAttribute(P, I[t + q]));
+      const n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0]));
+      if (n.length() < 1e-9) continue;
+      n.normalize();
+      const vor = LA ? LA.getX(I[t]) : m.polygonOffset ? 1 : 0;
+      const f = LA ? paletteLesen(v.farbe, Math.round(U.getX(I[t]) * SPALTEN - 0.5)).f : C ? [0, 1, 2].map((k) => C.array[I[t] * C.itemSize + k]) : [0.6, 0.6, 0.6];
+      out.push({ p: p.map((q) => q.addScaledVector(n, vor * 0.0007).toArray()), n: n.toArray(), c: [...f, ...f, ...f], g: 0 });
+    }
+    return out;
+  });
+  const inEiner = (v, T) => {
+    const r = { flimmert: 0, wo: '' };
+    for (const grad of [0, 35, 90, 145, 180, 270]) for (const y of [0.6, 4]) {
+      const w = (grad * Math.PI) / 180;
+      const d = v.length * 0.9 + 3;
+      const b = blick(T, [Math.sin(w) * d, y, Math.cos(w) * d], [0, 1, 0], 50, 320);
+      if (b.flimmert > 0) r.wo = `${b.wo} aus ${grad}°`;
+      r.flimmert += b.flimmert;
+    }
+    return r;
+  };
+  for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'schwer']) {
+    const v = new Vehicle(kind, { color: 0x3f8fd0, plate: 'FD-BR 1', company: 0 });
+    const zahlen = FORM.slice(0, v.fern ? 3 : 2).map((_, stufe) => {
+      if (stufe < 2) v.setStufe(stufe);
+      return inEiner(v, farbig(v, stufe === 2 ? v.fern : v.group.children.filter((o) => o.visible && o !== v.ground && !o.material.transparent)));
+    });
+    ok(zahlen.every((r) => r.flimmert <= 8), `${kind}: keine zwei Farben in einer Ebene (${zahlen.map((r, i) => `${FORM[i]} ${r.flimmert.toFixed(0)}${r.flimmert ? ` bei ${r.wo}` : ''}`).join(', ')} Bildpunkte aus zwölf Blicken)`);
+    if (kind !== 'kompakt') continue;
+    // Gegenprobe: ein dunkles Feld, 12 × 5 cm, genau in der Ebene der Flanke
+    v.setStufe(0);
+    const [auge, zur] = [new THREE.Vector3(5, 0.62, 0.3), new THREE.Vector3(-1, 0, 0)];
+    const da = new THREE.Raycaster(auge, zur).intersectObject(new THREE.Mesh(v.koerper.geometry, new THREE.MeshBasicMaterial()))[0];
+    const [n, quer] = [da.face.normal, new THREE.Vector3(0, 0, 1)];
+    quer.addScaledVector(n, -quer.dot(n)).normalize();
+    const hoch = n.clone().cross(quer);
+    const ecke = (a, b) => da.point.clone().addScaledVector(quer, a * 0.06).addScaledVector(hoch, b * 0.025).toArray();
+    const feld = [[[-1, -1], [1, -1], [1, 1]], [[-1, -1], [1, 1], [-1, 1]]].map((E) => ({ p: E.map(([a, b]) => ecke(a, b)).reverse(), n: n.toArray(), c: Array(9).fill(0.02), g: 0 }));
+    const feld2 = feld.map((t) => ({ ...t, p: [...t.p].reverse() }));
+    const r = inEiner(v, [...farbig(v, [v.koerper]), ...feld, ...feld2]);
+    ok(r.flimmert > 40, `… Gegenprobe: Ein Feld von 12 × 5 cm in der Ebene der Tür fällt auf (${r.flimmert.toFixed(0)} Bildpunkte bei ${r.wo})`);
   }
 }
 

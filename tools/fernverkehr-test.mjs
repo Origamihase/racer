@@ -17,7 +17,8 @@
 //      mehr trennt, bleibt das Bild der Form, wie es ist: Aufgesetzte Flächen rücken im Material in der Tiefe zum
 //      Auge (Attribut lage). Gerechnet in beiden ungünstigen Fällen der groben Tiefe und in hellem wie in dunklem Lack.
 //      Ebenso die mittlere Form dort, wo sie am weitesten weg ist, und die Sonderfahrzeuge, die sie bis zuletzt zeigen.
-//   4. Lichter und Werte: Rück- und Bremslicht in allen Formen gleich hell, Rauheit und Metall, Tiefenversatz.
+//   4. Lichter und Werte: Scheinwerfer, Rück- und Bremslicht in allen Formen gleich hell, Rauheit und Metall,
+//      Tiefenversatz.
 //   5. Umschalten: Schwellen, Bänder, Zoom, frisch eingesetzte Fahrzeuge, Blinker, rollende Räder, Sonderfahrzeuge.
 //   6. Im Verkehr: Traffic.formen und Gegenverkehr.formen wählen je Bild für jedes Fahrzeug genau eine Form.
 import { readFileSync } from 'node:fs';
@@ -89,11 +90,11 @@ const WUERFE_GESAMT = 4934;
 
 // Dreiecke der Fernform je Typ (Sattelzug: dazu die Plane mit 10). Wer hier etwas ändert, ändert die Last
 // (tools/welt-probe.mjs) und das Bild ab der Schwelle. Bis zum 23.12.2026: 805 bis 973, Sattelzug 1.008
-const DREIECKE = { klein: 456, kompakt: 478, limo: 486, kombi: 490, suv: 510, sport: 470, transporter: 488, wohnmobil: 624, lkw: 1004 };
+const DREIECKE = { klein: 448, kompakt: 478, limo: 482, kombi: 490, suv: 510, sport: 466, transporter: 488, wohnmobil: 624, lkw: 1000 };
 // … davon mit eigener Lage in der Tiefe des Bilds (Attribut lage, fernform.js LAGE_STUFEN). Was aufgesetzt ist, scheint
 // in der Ferne durch alles, was dicht vor ihm liegt: Jede Fläche mehr will geprüft sein. Mehr als ein paar Lagen darf
 // keine haben, sonst schiene sie auch durch, was wirklich vor ihr steht
-const LAGEN = { klein: 246, kompakt: 252, limo: 274, kombi: 264, suv: 284, sport: 274, transporter: 248, wohnmobil: 244, lkw: 338 };
+const LAGEN = { klein: 238, kompakt: 252, limo: 270, kombi: 264, suv: 284, sport: 270, transporter: 248, wohnmobil: 244, lkw: 334 };
 const LAGE_MAX = 5;
 
 const dreiecke = (o) => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
@@ -178,7 +179,8 @@ const schattenAn = (G, P, i) => Math.max(G.getY(i), G.getW(i) > 0 ? 0.35 * Math.
  * eigenes Netz, ist dafür wie seine Textur geteilt (links das blaue Feld, schildGeteilt). Rück- oder Bremslicht nach
  * dem Stand des Fahrzeugs v; farbe: Wagenfarbe, in der die Palette gelesen wird. Mit farbe2 trägt die Geometrie dazu
  * die Grundfarben derselben Form in dieser zweiten Wagenfarbe (color2: formbild zeichnet dann beide Bilder in einem
- * Durchgang). Die Lage jeder Ecke (aufgesetzt oder Grund) kommt als Attribut lage mit.
+ * Durchgang). Die Lage jeder Ecke (aufgesetzt oder Grund) kommt als Attribut lage mit, und ob sie zu einem Scheinwerfer
+ * gehört, als Attribut vorn.
  */
 function alsBild(v, netze, farbe = farbeVon(v), farbe2 = null) {
   const schild = paletteLesen(farbe, TEIL.schild).f;
@@ -189,6 +191,7 @@ function alsBild(v, netze, farbe = farbeVon(v), farbe2 = null) {
   const col2 = [];
   const leu = [];
   const lag = [];
+  const weiss = [];
   const _p = new THREE.Vector3();
   const _n = new THREE.Vector3();
   const _c = new THREE.Color();
@@ -221,9 +224,11 @@ function alsBild(v, netze, farbe = farbeVon(v), farbe2 = null) {
             let f;
             let f2 = null;
             let l = [0, 0, 0];
+            let w = 0;
             if (palette) {
               const T = paletteLesen(farbe, Math.round(U.getX(i) * SPALTEN - 0.5), v.brake);
               f = T.f;
+              w = T.vorn;
               if (farbe2 !== null) f2 = paletteLesen(farbe2, Math.round(U.getX(i) * SPALTEN - 0.5), v.brake).f;
               l = [T.licht * m.emissive.r * m.emissiveIntensity, T.licht * m.emissive.g * m.emissiveIntensity, T.licht * m.emissive.b * m.emissiveIntensity];
             } else if (o === v.plate) f = g.attributes.feld.getX(i) ? schildFeld : schild;
@@ -239,6 +244,7 @@ function alsBild(v, netze, farbe = farbeVon(v), farbe2 = null) {
             col.push(f[0] * hell, f[1] * hell, f[2] * hell);
             if (farbe2 !== null) col2.push(...(f2 || f).map((w) => w * hell));
             leu.push(l[0], l[1], l[2]);
+            weiss.push(w);
             lag.push(palette ? G.getX(i) : versatz);
           }
         }
@@ -251,6 +257,7 @@ function alsBild(v, netze, farbe = farbeVon(v), farbe2 = null) {
   out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   if (farbe2 !== null) out.setAttribute('color2', new THREE.Float32BufferAttribute(col2, 3));
   out.setAttribute('leuchten', new THREE.Float32BufferAttribute(leu, 3));
+  out.setAttribute('vorn', new THREE.Float32BufferAttribute(weiss, 1));
   out.setAttribute('lage', new THREE.Float32BufferAttribute(lag, 1));
   out.setIndex(Array.from({ length: pos.length / 3 }, (_, i) => i));
   return out;
@@ -793,30 +800,33 @@ console.log('Lichter und Werte: Rück- und Bremslicht, Scheiben, Tiefenversatz')
   setVehicleLights(0, false);
   check(trueb[0] === LIGHTS.tail[1] && trueb[1] === trueb[0] && trueb[2] === LIGHTS.brake && ruck.emissiveIntensity === LIGHTS.tail[0],
     `… bei trübem Wetter leuchten die Rücklichter kräftiger (${trueb[0]} statt ${LIGHTS.tail[0]}), das Bremslicht bleibt`);
-  // Im Bild von hinten (1 cm je Bildpunkt): So viel Rot geben Rück- und Bremslicht in jeder Form (leuchtende Fläche mal
-  // Leuchtstärke, cm²).
-  // Ein Wechsel der Form darf sie weder heller noch dunkler machen, und sie bleiben groß genug für die Ferne. (Bis zum
-  // 23.12.2026 volle Rechtecke, Rücklicht 210 bis 430 und Bremslicht 660 bis 1.370; seitdem ein schmales Band in einem
-  // glimmenden Glas. Beim Bau gaben die Bänder allein nur 55 bis 125, und die Fernform war doppelt so hell)
-  const rot = (w, form, brems) => {
-    w.setBrake(brems);
+  // Im Bild von hinten und von vorn (1 cm je Bildpunkt): So viel Licht geben Rück- und Bremslicht und die Scheinwerfer
+  // in jeder Form (leuchtende Fläche mal Leuchtstärke, cm²). Ein Wechsel der Form darf sie weder heller noch dunkler
+  // machen, und sie bleiben groß genug für die Ferne. (Bis zum 23.12.2026 volle Rechtecke, Rücklicht 210 bis 430,
+  // Bremslicht 660 bis 1.370, Scheinwerfer 116 bis 850; seitdem ein schmales Band in einem glimmenden Glas und Linsen in
+  // einem Rand aus Chrom. Beim Bau gaben die Bänder allein nur 55 bis 125, und fern waren die Rückleuchten doppelt so
+  // hell; die Scheinwerfer sprangen auf 40 m bis zum 1,6-fachen)
+  const licht = (w, form, was) => {
+    w.setBrake(was === 'Bremslicht');
     const g = formAls(w, form);
     w.setBrake(false);
-    const E = g.attributes.leuchten;
-    const [mit, ohneLicht] = [E, new THREE.Float32BufferAttribute(new Float32Array(E.array.length), 3)].map((l) => {
+    const n = g.attributes.position.count;
+    const strahl = was === 'Scheinwerfer' ? new THREE.Float32BufferAttribute(Float32Array.from({ length: n * 3 }, (_, i) => g.attributes.vorn.array[Math.floor(i / 3)]), 3) : g.attributes.leuchten;
+    const [mit, ohneLicht] = [strahl, new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)].map((l) => {
       g.setAttribute('leuchten', l);
-      const b = formbild(g, { start: 0, count: g.index.count }, { blick: 0, hoch: 0, sonne: 45, box: [-1.4, 0, 1.4, w.height + 0.2], ppm: 100 });
+      const b = formbild(g, { start: 0, count: g.index.count }, { blick: was === 'Scheinwerfer' ? 180 : 0, hoch: 0, sonne: 45, box: [-1.4, 0, 1.4, w.height + 0.2], ppm: 100 });
       let summe = 0;
       for (let o = 0; o < b.tief.length; o++) if (b.tief[o] !== Infinity) summe += b.rgb[o * 3];
       return summe;
     });
     return mit - ohneLicht;
   };
-  const hell = Object.entries({ ...FAHRZEUG, ...SONDER }).map(([kind, w]) => ({ kind, w: [false, true].map((b) => (w.fern ? [0, 1, 2] : [0, 1]).map((form) => rot(w, form, b))) }));
+  const LICHTER = { Rücklicht: 120, Bremslicht: 550, Scheinwerfer: 130 };
+  const hell = Object.entries({ ...FAHRZEUG, ...SONDER }).map(([kind, w]) => ({ kind, w: Object.fromEntries(Object.keys(LICHTER).map((was) => [was, (w.fern ? [0, 1, 2] : [0, 1]).map((form) => licht(w, form, was))])) }));
   const ungleich = (L) => Math.max(...L) / Math.min(...L);
-  const krumm = hell.filter(({ w: [ruckL, stoppL] }) => ungleich(ruckL) > 1.2 || ungleich(stoppL) > 1.2 || Math.min(...ruckL) < 120 || Math.min(...stoppL) < 4 * Math.min(...ruckL) - 200 || Math.min(...stoppL) < 550);
-  const spanne = (k) => `${Math.round(Math.min(...hell.flatMap((h) => h.w[k])))} bis ${Math.round(Math.max(...hell.flatMap((h) => h.w[k])))}`;
-  check(krumm.length === 0, `Rück- und Bremslicht von hinten, in jeder Form gleich hell (höchstens das ${f2(Math.max(...hell.flatMap((h) => h.w.map(ungleich))))}-fache): Rücklicht ${spanne(0)}, Bremslicht ${spanne(1)} cm²${krumm.length ? ' – daneben: ' + krumm.map((h) => `${h.kind} ${h.w.map((L) => L.map(Math.round).join('/')).join(' und ')}`).join('; ') : ''}`);
+  const krumm = hell.flatMap(({ kind, w }) => Object.entries(LICHTER).filter(([was, mindestens]) => ungleich(w[was]) > 1.2 || Math.min(...w[was]) < mindestens || (was === 'Bremslicht' && Math.min(...w[was]) < 4 * Math.min(...w.Rücklicht) - 200)).map(([was]) => `${kind} ${was} ${w[was].map(Math.round).join('/')}`));
+  const spanne = (was) => `${was} ${Math.round(Math.min(...hell.flatMap((h) => h.w[was])))} bis ${Math.round(Math.max(...hell.flatMap((h) => h.w[was])))}`;
+  check(krumm.length === 0, `Leuchten von hinten und von vorn, in jeder Form gleich hell (höchstens das ${f2(Math.max(...hell.flatMap((h) => Object.values(h.w).map(ungleich))))}-fache): ${Object.keys(LICHTER).map(spanne).join(', ')} cm²${krumm.length ? ' – daneben: ' + krumm.join('; ') : ''}`);
   // Tiefenversatz (AUF in vehicles.js) für die eigenen Netze über dem Lack: Kennzeichen, Folie der Polizei und die Ladung
   // des Schwertransports, die Blinker mit mehr (sie liegen über Leuchten, die selbst bis zu fünf Lagen haben); die Netze
   // der Palette tragen in keiner Form einen, sie haben die Lage

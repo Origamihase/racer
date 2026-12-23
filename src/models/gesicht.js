@@ -7,7 +7,7 @@ import { lerp } from '../util.js';
 import { band, imFeld, Netz, oval, quader, ring, rundeck, stab, teilfeld } from './blech.js';
 import { SCHILD_FELD_ANTEIL } from './fernform.js';
 
-const { abs, acos, cos, hypot, max, min, PI, sin } = Math;
+const { abs, acos, cos, hypot, max, min, PI, sin, sqrt } = Math;
 
 /** Ort auf der Haut: ['v', x, y] vorn quer, ['s', u, y] an der Seite längs, ['h', x, y] hinten quer → [Weg t, Höhe y]. */
 const ort = (K, [wo, a, y]) => [wo === 'v' ? K.G.vorn(a) : wo === 's' ? K.G.seite(a) : K.G.hinten(a), y];
@@ -28,6 +28,12 @@ const mittig = (K, wo, [x0, y0], [x1, y1]) => {
 const TAG = [[0.05, 0.15], [0.4, 0.15], [0.86, 0.19], [0.925, 0.45], [0.9, 0.78]];
 /** Linsen im Scheinwerfer, wenn der Typ keine eigenen hat: Felder [a0, a1, b0, b1] in Anteilen. */
 const LINSEN = [[0.12, 0.4, 0.34, 0.86], [0.47, 0.72, 0.36, 0.86]];
+/** Was in so einem Feld leuchtet: Außen herum ist es ein Rand aus Chrom. */
+const IM_RAND = [0.13, 0.87, 0.16, 0.84];
+/** Halbmesser einer Nebelleuchte (nah ein Zwölfeck). */
+const NEBEL = 0.027;
+/** Fläche eines Ovals aus m Ecken. */
+const scheibe = (ra, rb, m) => (m / 2) * sin((2 * PI) / m) * ra * rb;
 
 /** Umriss u um den runden Scheinwerfer S drehen. */
 const augenDreh = (K, S, u) => {
@@ -42,24 +48,25 @@ const augenRing = (K, S, k, breit) => {
   return ring(a, b, ra * k, rb * k, min(ra, rb) * breit, 16).map((u) => augenDreh(K, S, u));
 };
 
-/** Runder Scheinwerfer: unter klarem Glas ein Ring aus Tagfahrlicht um die Linse. */
-function augen(n, K, S) {
+/** Runder Scheinwerfer: unter klarem Glas ein Ring aus Tagfahrlicht um die Linse. dazu: siehe scheinwerfer. */
+function augen(n, K, S, dazu) {
   const { haut } = K.auf;
   const [a, b] = ort(K, S.oval);
   const [ra, rb] = S.r;
   const o = (k, spalte, l, m = 16) => haut.auflegen(n, augenDreh(K, S, oval(a, b, ra * k, rb * k, m)), spalte, { ueber: 0.004 + 0.0015 * l, lage: 1 + l, glatt: K.glasig });
   if (!K.fein) {
+    const d = min(ra, rb) * 0.15;
     if (K.stufe === 1) {
       o(1.1, 'chrom', 0, 10);
       o(0.95, 'glas', 1, 8);
       o(0.86, 'tagfahr', 2, 8);
-      o(0.66, 'glas', 3, 8);
-      o(0.5, 'linse', 4, 6);
+      haut.auflegen(n, augenDreh(K, S, oval(a, b, ra * 0.86 - d * 1.09, rb * 0.86 - d * 1.09, 8)), 'glas', { ueber: 0.0085, lage: 4 });
+      o(0.478, 'linse', 4, 6);
       return;
     }
-    // (fern so hell wie Chromring, Tagfahrlicht und Linse zusammen)
     o(1.1, 'glas', 0, 8);
-    o(0.86, 'linse', 1, 8);
+    const licht = scheibe(ra * 0.86, rb * 0.86, 16) - scheibe(ra * 0.86 - d, rb * 0.86 - d, 16) + scheibe(ra * 0.44, rb * 0.44, 16);
+    o(sqrt((licht + dazu) / scheibe(ra, rb, 8)), 'linse', 1, 8);
     return;
   }
   o(1.1, 'chrom', 0);
@@ -69,9 +76,14 @@ function augen(n, K, S) {
   o(0.44, 'linse', 3);
 }
 
-export function scheinwerfer(n, K, S) {
+/**
+ * Scheinwerfer S. Mittel und fern sind sie einfacher, geben aber so viel Licht wie nah: Sonst würde der Gegenverkehr
+ * nachts bei jedem Wechsel der Form heller oder dunkler. nebel: die Nebelleuchten, die fern darin aufgehen.
+ */
+export function scheinwerfer(n, K, S, nebel = []) {
+  const dazu = nebel.length * scheibe(NEBEL, NEBEL, 12);
   if (S.oval) {
-    augen(n, K, S);
+    augen(n, K, S, dazu);
     return;
   }
   const { haut } = K.auf;
@@ -83,13 +95,18 @@ export function scheinwerfer(n, K, S) {
     const tag = (S.tag ?? TAG).map(am);
     haut.auflegen(n, e, 'glas', { ueber: 0.005 });
     if (K.stufe === 1) {
-      for (const q of l) haut.auflegen(n, teilfeld(e, ...q), 'linse', { ueber: 0.008, lage: 2 });
+      for (const q of l) {
+        const f = teilfeld(e, ...q);
+        haut.auflegen(n, f, 'chrom', { ueber: 0.007, lage: 2 });
+        haut.auflegen(n, teilfeld(f, ...IM_RAND), 'linse', { ueber: 0.008, lage: 3 });
+      }
       haut.alle(n, band(tag, breit), 'tagfahr', { ueber: 0.009, lage: 3 });
       return;
     }
-    // fern ein helles Feld, so groß wie Linsen und Tagfahrlicht zusammen (bei Nacht leuchtet es ebenso)
+    // fern ein helles Feld, so groß wie Linsen und Tagfahrlicht zusammen
     const ganz = abs(e.reduce((s, q, i) => s + q[0] * e[(i + 1) % 4][1] - e[(i + 1) % 4][0] * q[1], 0)) / 2;
-    const hell = l.reduce((s, q) => s + (q[1] - q[0]) * (q[3] - q[2]), 0) + (tag.reduce((s, q, i) => s + (i ? hypot(q[0] - tag[i - 1][0], q[1] - tag[i - 1][1]) : 0), 0) * breit) / ganz;
+    const feld = ([a, b, c, d]) => (b - a) * (d - c);
+    const hell = l.reduce((s, q) => s + feld(q), 0) * feld(IM_RAND) + (tag.reduce((s, q, i) => s + (i ? hypot(q[0] - tag[i - 1][0], q[1] - tag[i - 1][1]) : 0), 0) * breit + dazu) / ganz;
     const h = min(0.86, hell / 0.8) / 2;
     haut.auflegen(n, teilfeld(e, 0.1, 0.9, 0.5 - h, 0.5 + h), 'linse', { ueber: 0.008, lage: 2 });
     return;
@@ -98,7 +115,7 @@ export function scheinwerfer(n, K, S) {
   for (const q of S.linsen ?? LINSEN) {
     const f = teilfeld(e, ...q);
     haut.auflegen(n, ecken(K, f, 0.032), 'chrom', { ueber: 0.006, lage: 2, glatt: K.glasig });
-    haut.auflegen(n, ecken(K, teilfeld(f, 0.13, 0.87, 0.16, 0.84), 0.024, true), 'linse', { ueber: 0.0075, lage: 3, glatt: K.glasig });
+    haut.auflegen(n, ecken(K, teilfeld(f, ...IM_RAND), 0.024, true), 'linse', { ueber: 0.0075, lage: 3, glatt: K.glasig });
   }
   haut.alle(n, band((S.tag ?? TAG).map(am), S.tagBreit ?? 0.016), 'tagfahr', { ueber: 0.0075, lage: 3 });
 }
@@ -128,10 +145,11 @@ export function vorn(n, K, g) {
   for (const [orte, rund, spalte, l = 1] of g.vorn ?? []) haut.auflegen(n, ecken(K, orte.map((o) => ort(K, o)), rund), spalte ?? 'einlass', { ueber: 0.002 + 0.002 * l, lage: l });
   if (K.stufe === 2) return;
   const m = [4, 8, 12, 12][K.rund];
+  const r = NEBEL * sqrt(scheibe(1, 1, 12) / scheibe(1, 1, m));
   for (const o of g.nebel ?? []) {
     const [a, b] = ort(K, o);
     if (K.rund > 1) haut.auflegen(n, oval(a, b, 0.036, 0.036, m), 'chrom', { ueber: 0.006, lage: 2 });
-    haut.auflegen(n, oval(a, b, 0.027, 0.027, m), 'linse', { ueber: 0.0075, lage: 3 });
+    haut.auflegen(n, oval(a, b, r, r, m), 'linse', { ueber: 0.0075, lage: 3 });
   }
 }
 
@@ -560,7 +578,7 @@ export function einzelheiten(n, K, stufe) {
   if (!g) return;
   n.klein(() => {
     radlaufleisten(n, K);
-    scheinwerfer(n, K, g.scheinwerfer);
+    scheinwerfer(n, K, g.scheinwerfer, g.nebel);
     vorn(n, K, g);
     leuchteHinten(n, K, g.rueckleuchten);
     hinten(n, K, g);

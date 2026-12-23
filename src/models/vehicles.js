@@ -65,18 +65,19 @@ export const LIGHTS = { tail: [0.3, 0.55], brake: 0.95, blinkHz: 1.45 };
 
 /**
  * Fernform (models/karosserie.js, stufe 2; aus denselben Linien wie die Nahform): Weiter als ab Meter vom Auge zeichnet
- * sich ein Fahrzeug als ein grobes Netz (Sattelzug: dazu die Plane mit dem Heckportal). Die Schwelle wächst mit dem Zoom der Kamera wie die der Bäume (world/rowcull.js FORMEN). band:
- * Zwischen (1 − band) und (1 + band) mal der Schwelle bleibt die Form, wie sie ist – ein Wagen, der im gleichen Abstand
- * mitfährt, wechselt nicht hin und her. Polizei, Schwertransport und sein Begleitfahrzeug haben keine: Sie bleiben bei
- * der mittleren Form (selten, mit eigenen Lichtern und Schriften).
+ * sich ein Fahrzeug als ein grobes Netz (Sattelzug: dazu die Plane mit dem Heckportal). Die Schwelle wächst mit dem
+ * Zoom der Kamera wie die der Bäume (world/rowcull.js FORMEN). band: Zwischen (1 − band) und (1 + band) mal der Schwelle
+ * bleibt die Form, wie sie ist – ein Wagen, der im gleichen Abstand mitfährt, wechselt nicht hin und her. Polizei,
+ * Schwertransport und sein Begleitfahrzeug haben keine: Sie bleiben bei der mittleren Form (selten, mit eigenen
+ * Lichtern und Schriften).
  */
 export const FERN = { ab: 200, band: 0.05 };
 
 /**
  * Mittlere Form (models/karosserie.js, stufe 1): Ab so vielen Metern vom Auge (mit dem Zoom weiter, band wie bei FERN)
- * fallen die Einzelheiten weg, die man dort nicht mehr sieht: Fugen, Griffe, Wischer, Speichen, wer im Wagen sitzt.
- * Auf 40 m ist ein Pkw 45 Bildpunkte breit, eine Türfuge ein Viertel eines Bildpunkts. Das Netz hat dann weniger
- * Dreiecke als die Nahform vor dem 23.12.2026: Was die Wagen in der Nähe mehr kosten, sparen die übrigen wieder ein.
+ * fällt weg, was dort kleiner als ein Bildpunkt ist: Fugen, Griffe, Wischer, runde Ecken; die Räder stehen. Auf 40 m ist
+ * ein Pkw 45 Bildpunkte breit, eine Türfuge ein Viertel eines Bildpunkts. Das Netz hat dann weniger Dreiecke als die
+ * Nahform vor dem 23.12.2026: Was die Wagen in der Nähe mehr kosten, sparen die übrigen wieder ein.
  */
 export const MITTE = { ab: 40, band: 0.08 };
 
@@ -95,7 +96,7 @@ export const fernZoom = (camera) => Math.max(1, camera.projectionMatrix.elements
 // 1 cm), dann gewänne der Lack und es flimmerte. Deshalb ein fester Tiefenversatz wie bei Schildern und Markierungen:
 // ein paar Stufen der Tiefe nach vorn (AUF). Aus der Nähe sind das Tausendstel Millimeter.
 const AUF = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -4 };
-// (Blinker liegen über den Leuchten, die selbst schon drei Lagen haben: models/fernform.js LAGE_STUFEN)
+// (Blinker liegen über den Leuchten, die selbst schon bis zu fünf Lagen haben: models/fernform.js LAGE_STUFEN)
 const AUF_LEUCHTE = { ...AUF, polygonOffsetUnits: -24 };
 
 let M = null;

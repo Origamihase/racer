@@ -79,7 +79,7 @@ const RING_RAD = { reifen: 0.7, haus: 0.3 };
 /**
  * Spalten der Palette: f Farbe (fest oder aus der Zeile: Wagenfarbe lack, Bremslicht an?), r Rauheit, m Metall,
  * licht: Anteil, mit dem es rot leuchtet, [mit dem Rücklicht, beim Bremsen], vorn: leuchtet nachts (Scheinwerfer),
- * nachts: leuchtet nachts in der eigenen Farbe (Seitenleuchten, ein erhelltes Fenster).
+ * nachts: leuchtet nachts in der eigenen Farbe (Seitenleuchten).
  */
 const TEILE = [
   ['lack', { f: (z) => z.lack, ...LACK }],
@@ -208,13 +208,13 @@ function zeileVon(farbe) {
  * einen festen Tiefenversatz am Material; der Wagen selbst hat nur ein Material, also trägt jede Ecke ihre Lage
  * (Attribut lage: 0 Grund, 1 und mehr aufgesetzt: models/blech.js), und das Material rückt danach.
  *
- * Was die Lagen ausmachen (Fernform vom 11.12.2026, im wahren Bildmaßstab, Abweichung in Stufen von 255):
- * - Im Browser des Prüfrechners (tools/fernverkehr-mess.mjs --tiefe: das Bild mit der Tiefe des Spiels gegen dasselbe
- *   mit hundertmal feinerer) weicht die Fernform mit Lagen auf 300 / 400 / 600 / 800 m höchstens 7 / 6 / 7 / 9 ab,
+ * Was die Lagen ausmachen (im wahren Bildmaßstab, Abweichung in Stufen von 255):
+ * - Fernform vom 11.12.2026 im Browser des Prüfrechners (tools/fernverkehr-mess.mjs --tiefe: das Bild mit der Tiefe
+ *   des Spiels gegen dasselbe mit hundertmal feinerer): mit Lagen auf 300 / 400 / 600 / 800 m höchstens 7 / 6 / 7 / 9,
  *   ohne sie 18 / 26 / 30 / 41. Dieser Browser rechnet das Bild ohne Grafikkarte; dort hält offenbar schon die
  *   Reihenfolge im Netz (von innen nach außen) das meiste.
- * - tools/fernverkehr-test.mjs rechnet deshalb beide ungünstigen Fälle der Rundung: mit Lagen beim Sattelzug auf
- *   500 m höchstens 18, ohne sie 162 (seine Scheiben verschwinden in der Wand).
+ * - tools/fernverkehr-test.mjs rechnet deshalb beide ungünstigen Fälle der Rundung (Stand 23.12.2026): mit Lagen beim
+ *   Sattelzug auf 500 m höchstens 11, ohne sie 167 (seine Scheiben verschwinden in der Wand).
  */
 export const LAGE_STUFEN = 4;
 // (Tiefe im Bild: 0 … 1 in 2²⁴ Schritten; in den Koordinaten vor der Teilung durch w zählt sie von −1 bis 1)
@@ -226,8 +226,7 @@ const PROJEKTION = 'gl_Position = projectionMatrix * mvPosition;';
 // haben eigenes Material und bleiben dunkel (parkNetze).
 const LEUCHTEN = '#include <emissivemap_fragment>';
 const SCHEINWERFER = `${LEUCHTEN}
-float cwNacht = max(uLampe, ${REGENLICHT_GLSL});
-totalEmissiveRadiance += (vec3(1.6, 1.72, 1.9) * emissiveColor.g + diffuseColor.rgb * (1.7 * emissiveColor.b)) * cwNacht;`;
+totalEmissiveRadiance += (vec3(1.6, 1.72, 1.9) * emissiveColor.g + diffuseColor.rgb * (1.7 * emissiveColor.b)) * max(uLampe, ${REGENLICHT_GLSL});`;
 /**
  * Räder drehen sich im Shader: Jede Ecke eines Rads kennt seine Achse (Attribut lage, z und w), den Winkel (rad)
  * trägt das Netz in seiner Breite (Vehicle.rolle: scale.x = 1 + RAD_MASS · Winkel, ein halber Millimeter an der
@@ -341,7 +340,7 @@ export function paletteLesen(farbe, teil, brems = false) {
   const a = at(zeile + (brems ? 1 : 0));
   const f = [0, 1, 2].map((i) => linear(p.data[a + i] / 255));
   const leucht = at(brems ? MASKE_BREMS : MASKE);
-  return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: linear(p.data[leucht] / 255), vorn: p.data[leucht + 1] / 255, zeile, zeilen: p.zeilen.size };
+  return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: linear(p.data[leucht] / 255), vorn: p.data[leucht + 1] / 255, nachts: p.data[leucht + 2] / 255, zeile, zeilen: p.zeilen.size };
 }
 
 /**
