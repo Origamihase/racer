@@ -821,7 +821,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const eben = lage(80, null, false, 2);
     const nichtFlott = eben.ruft.filter((l) => /troedelt/.test(l));
     ok(!nichtFlott.length && lage(80).ruft.length > eben.ruft.length, `Eben vom Vordermann freigekommen (80 km/h): ${nichtFlott.join(' · ')}`);
-    // „Kein Trödel-Adam heute“ nur, solange ihn der Chat heute auch nicht so genannt hat, gleich aus welchem Anlass (R69-A11)
+    // „Kein Trödel-Adam heute“ nur, solange ihn der Chat heute auch nicht so genannt hat, gleich aus welchem Anlass
+    // (R69-A11), und nur, während er flott fährt (R70-A17)
+    ok(!lob.some((z) => g.fits(z.v)), '„Kein Trödel-Adam heute“ gilt auch mit 80 km/h auf freier Autobahn');
+    lage(196);
     const gerufen = g.troedel.gerufen;
     const heute = (text) => {
       g.troedel.gerufen = false;
