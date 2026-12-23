@@ -10,7 +10,8 @@
 //    wartet, und einer, der immer denselben Kanal nennt, fallen auf)
 // 5. Im Stream, auch nach dem letzten großen Raid: Ansage, Hinweis am Rand, Zuschauer, Gruß, Partypeople, Antwort des Chats und
 //    Mini Adams Lächeln passen zusammen. Zwischen zwei großen Raids liegen mindestens CREW.raid.every und viele kleine.
-// 6. Im Abspann stehen alle mit ihren Gästen. Den Pokal bekommen die großen und kleine mit 150 Gästen.
+// 6. Im Abspann stehen alle mit ihren Gästen. Den Pokal bekommen die großen und der kleine mit den meisten Gästen, wenn
+//    er mindestens CREW.klein.pokal mitbrachte. In den meisten Streams von einer Stunde ist einer dabei, in vielen nicht.
 // (Die großen selbst: tools/grosse-test.mjs)
 //   node tools/kleine-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
@@ -96,6 +97,7 @@ function takt(Klasse, streams) {
   const falsch = [];
   const groessen = [];
   let n = 0;
+  let pokale = 0;
   for (let k = 0; k < streams; k++) {
     zufallKeim(7001 + 7919 * k);
     const { g, raids } = buehne();
@@ -111,8 +113,9 @@ function takt(Klasse, streams) {
     });
     if (new Set(raids.map((x) => x.name.toLowerCase())).size !== raids.length) falsch.push('Ein Kanal kommt zweimal');
     groessen.push(...raids.map((x) => x.n));
+    if (raids.some((x) => x.t < 60 * 60 && x.n >= K.pokal)) pokale++;
   }
-  return { falsch, groessen: groessen.sort((a, b) => a - b), jeStunde: n / (streams * 1.5) };
+  return { falsch, groessen: groessen.sort((a, b) => a - b), jeStunde: n / (streams * 1.5), pokale: pokale / streams };
 }
 /** Bei welchen Gelegenheiten ein fälliger Raid trotzdem kommt oder danach ausbleibt. */
 function wartet(Klasse) {
@@ -182,6 +185,8 @@ function wartet(Klasse) {
   const viele = T.groessen.filter((n) => n > 100).length / T.groessen.length;
   ok(mitte >= 26 && mitte <= 38 && viele > 0.05 && viele < 0.25, `Die Hälfte bringt bis zu ${mitte} Leute mit, ${fmt(100 * viele)} % mehr als 100`);
   ok(T.jeStunde > 7 && T.jeStunde < 9.5, `${fmt(T.jeStunde)} kleine Raids je Stunde`);
+  // (Am 23.12.2026 hing der Pokal kurz an genau 150 Gästen: In 100 Streams bekam ihn ein kleiner einmal)
+  ok(T.pokale > 0.5 && T.pokale < 0.9, `In ${fmt(100 * T.pokale, 0)} % der Streams von einer Stunde bekommt ein kleiner den Pokal`);
   // --- 4. wann keiner kommt ---
   const W = wartet(KleineStreamer);
   ok(!W.length, W.join(' | '));
@@ -216,7 +221,7 @@ function wartet(Klasse) {
   }
   ok(wartet(Ungeduldig).length === 7, `Gegenprobe: Ein ungeduldiger Streamer fällt nur in ${wartet(Ungeduldig).length} von 7 Lagen auf`);
   ok(takt(Einfallslos, 3).falsch.length >= 3, 'Gegenprobe: Immer derselbe Kanal fällt nicht auf');
-  console.log(`  ohne Fahrt, 240 Streams zu 90 min: ${fmt(T.jeStunde)} kleine Raids je Stunde, die Hälfte mit bis zu ${mitte} Leuten, ${fmt(100 * viele, 0)} % mit mehr als 100`);
+  console.log(`  ohne Fahrt, 240 Streams zu 90 min: ${fmt(T.jeStunde)} kleine Raids je Stunde, die Hälfte mit bis zu ${mitte} Leuten, ${fmt(100 * viele, 0)} % mit mehr als 100. Nach einer Stunde hat in ${fmt(100 * T.pokale, 0)} % ein kleiner den Pokal`);
 }
 
 // Endet der Stream nach dem ersten Raid, gibt es genau diesen einen Eintrag im Abspann.
@@ -316,10 +321,11 @@ for (const [fahrer, seed, opts] of [['zuegig', 41, {}], ['mittel', 52, { charge:
   const { text } = renderAbspann(g.over);
   const danke = thanksGroups(g.over.fans).find((x) => x.id === 'raids');
   ok(g.over.fans.raids.every((x) => x.n === 1), `${V}, Abspann: Ein Kanal hat mehrfach geraidet`);
+  const [bester] = [...raider].filter(([, n]) => n >= K.pokal).sort((a, b) => b[1] - a[1])[0] ?? [];
   for (const [name, n] of raider) {
     const zeile = danke?.names.find((x) => x.name === name)?.what;
     ok(zeile === `1\u00a0Raid, ${n}\u00a0Gäste`, `${V}, Abspann: ${name} mit „${zeile}“ statt einem Raid mit ${n} Gästen`);
-    ok(text.includes(`${name}: für erfolgreichen und netten Auftritt`) === (n === K.n[1]), `${V}, Abspann: falsche Pokalvergabe für ${name} mit ${n} Gästen`);
+    ok(text.includes(`${name}: für erfolgreichen und netten Auftritt`) === (name === bester), `${V}, Abspann: falsche Pokalvergabe für ${name} mit ${n} Gästen`);
   }
   for (const { name } of RAIDER) ok(text.includes(`${name}: für erfolgreichen und netten Auftritt`), `${V}, Abspann: kein Pokal für ${name}`);
   ok(danke?.names.length === raider.size + RAIDER.length, `${V}, Abspann: ${danke?.names.length} Namen unter Raids statt ${raider.size + RAIDER.length}`);

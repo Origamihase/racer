@@ -7,7 +7,8 @@
 //   Beschleunigen und beim Bremsen: Wer schneller fährt, bekommt sie früher und kann sie noch lesen. Nichts zu dem, was
 //   schon vorbei ist, auch nicht, wenn der Wagen springt, während jemand schreibt.
 // - Wer schreibt: Ein Stammgast freut sich nur, wenn er zuschaut, und nur an seinem eigenen Schild; niemand grüßt sich
-//   selbst. Die Discord-Fans sind echte Leute: Von ihnen kommt hier nur ihr Herz, an ihrer Straße und nur, wenn sie da sind.
+//   selbst. Die Discord-Fans sind echte Leute: Von ihnen kommt hier nur, was sie wirklich geschickt haben, ihr Herz oder
+//   ihr Daumen, an ihrer Straße und nur, wenn sie da sind. Ein Mod trägt auch dabei sein Abzeichen.
 // - Maß: jede Zeile höchstens einmal je Stream, dazwischen Pausen, still in einer Folge und beim Laden, kein Wort in
 //   anderen Orten. Über viele Streams kommt jede Zeile vor.
 // - Eigener Zufall: Nichts davon zieht aus Math.random, dieselbe Saat gibt denselben Chat.
@@ -23,11 +24,12 @@ const { MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
 const { SZENEN, RIESE } = await import('../src/world/kit/modellstadt-plan.js');
 const { FANS, STRASSEN_ZIEL, zuschauerStrassen } = await import('../src/world/kit/modellstadt.js');
 const { MODELL_CHAT, MODELL_STRASSEN } = await import('../src/data-modellstadt.js');
-const { DISCORD_HERZEN } = await import('../src/data-discord.js');
-const { STAMM, viewerNameAt } = await import('../src/data.js');
+const { DISCORD_HERZEN, DISCORD_VIPS } = await import('../src/data-discord.js');
+const { CREW, STAMM, viewerNameAt } = await import('../src/data.js');
 const { VMAX_KMH } = await import('../src/game/player.js');
 const { ModellstadtChat, MODELLCHAT, strassenWorte } = await import('../src/game/modellstadtchat.js');
 const { StreamGags } = await import('../src/game/gags.js');
+const { StreamPart } = await import('../src/game/parts/stream.js');
 
 let fails = 0;
 let checks = 0;
@@ -68,9 +70,12 @@ const echt = Math.random;
 Math.random = () => {
   throw new Error('Math.random');
 };
+// welcher Discord-Fan welche Reaktion geschickt hat (die übrigen haben nur geantwortet)
+const REAKTION = new Map([...DISCORD_HERZEN.map((name) => [name, '❤']), ...DISCORD_VIPS.filter((f) => f.reaktion).map((f) => [f.name, f.reaktion])]);
+const ZEICHEN = new Set(REAKTION.values());
 /** Ein Spiel, gerade so viel davon, wie der Chat braucht; g.said: { t, u, v, name, text }. */
 function spiel({ stamm = [], discord = [], town = () => ({ plan }), place = ort.i } = {}) {
-  const g = { t: 0, tv: null, charging: null, player: { s: S0 - 400, speed: 0 }, queue: [], said: [], stamm: { here: stamm }, discord: { here: discord.map((name) => ({ name })) } };
+  const g = { t: 0, tv: null, charging: null, player: { s: S0 - 400, speed: 0 }, queue: [], said: [], stamm: { here: stamm }, discord: { here: discord.map((name) => ({ name, reaktion: REAKTION.get(name) })) }, crewBadge: StreamPart.prototype.crewBadge };
   g.sec = { ...sec, place };
   g.cur = { sections: [g.sec] };
   g.world = { trip: () => ({ cur: g.cur }), town };
@@ -114,6 +119,7 @@ const WEIT = { riese: 155, einfahrt: 65, schatten: 65 };
 const SCHILD_WEIT = 31;
 const weitBei = (m, v) => Math.max(m + Math.max(0, v - 50 / 3.6) * 0.6, v * 2.2);
 const vorlagen = [...MODELL_STRASSEN.gruss, ...MODELL_STRASSEN.zahl].map((l) => [l, new RegExp('^' + l.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, '(?<$1>.+?)') + '$', 'u')]);
+const reagiert = new Set(); // wer an seinem Schild sein Herz oder seinen Daumen geschickt hat
 /**
  * Steht die Zeile c im richtigen Moment und beim Richtigen im Chat? v: das höchste Tempo (m/s), seit jemand an ihr schrieb.
  * Gibt ihre Vorlage und den Weg (m) bis dorthin zurück.
@@ -125,9 +131,11 @@ function pruefeZeile(c, wo, stamm, discord, v = c.v) {
     ok(weg >= 8 && weg <= weitBei(SCHILD_WEIT, v), `${wo}: ${was} ${Math.round(weg)} m vor dem Straßenschild (${Math.round(c.v * 3.6)} km/h)`);
     return weg;
   };
-  if (c.text === '❤') {
-    ok(DISCORD_HERZEN.includes(c.name) && discord.includes(c.name), `${wo}: Herz von ${c.name}, der nicht da ist oder keins geschickt hat`);
-    return { l: null, weg: schild(schilder.find((q) => q.name === c.name), `Herz von ${c.name}`) };
+  ok((c.badge === 'MOD') === CREW.mods.includes(c.name), `${wo}: ${c.name} mit dem Abzeichen ${c.badge ?? 'keins'}`);
+  if (ZEICHEN.has(c.text)) {
+    ok(REAKTION.get(c.name) === c.text && discord.includes(c.name), `${wo}: ${c.text} von ${c.name}, der nicht da ist oder das nicht geschickt hat`);
+    reagiert.add(c.name);
+    return { l: null, weg: schild(schilder.find((q) => q.name === c.name), `${c.text} von ${c.name}`) };
   }
   ok(!FANS.includes(c.name), `${wo}: Dem Discord-Fan ${c.name} wird eine Zeile in den Mund gelegt („${c.text}“)`);
   const art = artVon.get(c.text);
@@ -159,7 +167,7 @@ const kommt = new Map(); // Zeile (Vorlage) → wie oft
 let zeilen = 0;
 let fahrten = 0;
 // jede Saat andere Gäste
-const gaeste = (saat) => ({ stamm: STAMM.filter((_, i) => (saat * 7 + i * 5) % 4 === 0), discord: FANS.filter((_, i) => (saat * 3 + i * 5) % 3 === 0) });
+const gaeste = (saat) => ({ stamm: STAMM.filter((_, i) => (saat * 7 + i * 5) % 4 === 0), discord: FANS.filter((_, i) => (saat + i * 5) % 3 === 0) });
 // bis zum schnellsten Wagen: voll ausgebaut und mit Bananensaft (player.js vmax)
 const TOP = VMAX_KMH.at(-1) * 1.08;
 const TEMPI = [30, 50, 50, 70, 100, 50, 140, 180, TOP];
@@ -199,6 +207,7 @@ for (let saat = 1; saat <= SAATEN || (saat <= 5 * SAATEN && alle.some((l) => !ko
   }
 }
 for (const l of alle) ok(kommt.has(l), `„${l}“ kam in ${fahrten} Durchfahrten nie`);
+for (const [name, was] of REAKTION) ok(reagiert.has(name), `${name} schickt in ${fahrten} Durchfahrten nie ${was} an seine Straße`);
 
 // Vollgas und Vollbremsung im Wechsel, und Sprünge (Prüfansicht) genau dann, wenn gerade jemand schreibt
 let gesprungen = 0;
@@ -292,7 +301,8 @@ ok(gesprungen >= 100, `nur ${gesprungen} Sprünge, während jemand schreibt`);
       ok(g.said.length === vorher, `${was}, der Chat schreibt trotzdem noch „${g.said.at(-1)?.text}“`);
     }
   }
-  // Sprung nach vorn (Prüfansicht, Fähre): keine Zeilen zu allem dazwischen
+  // Sprung nach vorn (Prüfansicht, Fähre): keine Zeilen zu allem dazwischen, nur eine zu dem, was jetzt kommt, und das
+  // Herz eines Fans, der eben sein Schild sieht
   const j = spiel({ stamm: STAMM, discord: FANS });
   j.chat.reset(9);
   j.player.s = S0 - 100;
@@ -300,7 +310,8 @@ ok(gesprungen >= 100, `nur ${gesprungen} Sprünge, während jemand schreibt`);
   j.player.s = S0 + 900;
   j.tick(50);
   for (let i = 0; i < 60; i++) j.tick(0);
-  ok(j.said.length <= 1, `nach einem Sprung kommen ${j.said.length} Zeilen auf einmal`);
+  for (const c of j.said) pruefeZeile(c, 'nach einem Sprung', STAMM, FANS);
+  ok(j.said.filter((c) => !ZEICHEN.has(c.text)).length <= 1 && j.said.length <= 2, `nach einem Sprung kommen ${j.said.length} Zeilen auf einmal`);
 }
 
 // --- 5. Im Spiel: Die Running Gags fahren ihn mit -------------------------------------------------------------------

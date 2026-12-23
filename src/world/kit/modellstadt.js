@@ -22,7 +22,7 @@
 // und Mini Adam, der dahinter sitzt und das nächste Haus setzt, dazu Szenen aus seinen Streams am Straßenrand. Lageplan
 // und Quellen dafür stehen in modellstadt-plan.js.
 import { STAMM } from '../../data.js';
-import { DISCORD_ANTWORTEN, DISCORD_HERZEN } from '../../data-discord.js';
+import { DISCORD_ANTWORTEN, DISCORD_HERZEN, DISCORD_VIPS } from '../../data-discord.js';
 import { nickZu } from '../../data-nicks.js';
 import { hashKey } from './ortsprofil.js';
 
@@ -74,15 +74,17 @@ const TAUGT = /^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß0-9]{3,17}$/;
 
 /**
  * Die Discord-Fans (data-discord.js), jeder einmal: Echte Leute mit einer eigenen Straße, wie Adam es sich ausgemalt hat.
+ * Wer neu dazukommt, steht hinten: So behalten die anderen ihre Straße.
  */
-export const FANS = [...new Set([...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap((a) => (a.antwort ? [a.name, a.antwort.name] : [a.name]))])];
+export const FANS = [...new Set([...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap((a) => (a.antwort ? [a.name, a.antwort.name] : [a.name])), ...DISCORD_VIPS.map((f) => f.name)])];
 
 /**
  * Ein Anzeigename, wie er auf einem Straßenschild steht: Dort gibt es keine Unterstriche und Lücken, mehrere Wörter
- * verbindet der Bindestrich („Der-miese-Friese-Damm“), und der Anfang ist groß.
+ * verbindet der Bindestrich („Der-miese-Friese-Damm“), der Anfang ist groß, und Zierbuchstaben (𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘) stehen in der
+ * Schrift aller Schilder: Nicht jedes Gerät hat sie, und dann stünden dort leere Kästchen.
  */
 export const schildName = (name) => {
-  const s = name.split(/[_\s]+/).filter(Boolean).join('-');
+  const s = name.normalize('NFKC').split(/[_\s]+/).filter(Boolean).join('-');
   return s[0].toUpperCase() + s.slice(1);
 };
 
