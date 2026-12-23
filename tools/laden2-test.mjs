@@ -436,6 +436,14 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       this.text = text;
     }
   };
+  // jede Stimme beginnt in der Stille: Alle Teile hier teilen sich Uhr und Gerät, und die Durchsage, die am Ende eines
+  // Streams noch sprach oder wartete, meldete sich sonst im nächsten Teil und brach dort einen Satz ab (Rüttel-Probe,
+  // 23.12.2026, Verschiebung 90)
+  const stille = () => {
+    clock.timers = [];
+    engine.speaking = null;
+    engine.lastCancel = -1;
+  };
   const cls = { toggle() {}, add() {}, remove() {} };
   const LONG = {
     durchsage: 'Hallo Mini Adam, hier spricht der Chat mit einer sehr langen Sprachdurchsage, die einfach nicht aufhören will, weil wir dich so gern haben!',
@@ -443,7 +451,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   };
   const runs = [];
   for (const what of ['durchsage', 'omi']) {
-    clock.timers = [];
+    stille();
     const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
     for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage', 'naviDurchsage']) sub[m] = UI.prototype[m];
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
@@ -536,6 +544,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   }
   // veraltet: was länger als STALE.sonst wartete, entfällt am Ende der Folge (onDrop), Frisches bleibt
   {
+    stille();
     const sp = new Speech();
     const dropped = [];
     sp.say('Erster Satz, der gerade spricht.', 'karla');
@@ -586,7 +595,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   // OMI fällt dem Sprachstudio nicht ins Wort (game.js say; Besitzer, 09.12.2026): Das Studio sagt seinen Satz ganz, mit
   // seinem Untertitel, und OMI kommt gleich danach, ganz, mit ihrem – auch wenn das Studio gerade eine Liste vorliest
   {
-    clock.timers = [];
+    stille();
     const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
     for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage', 'naviDurchsage']) sub[m] = UI.prototype[m];
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
