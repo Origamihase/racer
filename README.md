@@ -93,6 +93,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **Das Sprachstudio** (🎧) sagt Mini Adam etwa einmal pro Minute ins Ohr, wie der Chat gerade drauf ist,
   und bei einer richtig großen Spende ruft es „Alter!“. Eine Anzeige für die Chat-Stimmung gibt es mit
   Absicht nicht – man muss hinhören und den Chat lesen.
+  Kurz nach dem Start liest es die fünf Jobs des Streams vor, und am Kaugummiautomaten erklärt es, worum gewettet
+  wird, wie man die Wette annimmt, was ein Scambetrug ist und wie es ausging.
 - **Sync-Code:** Gleich nach „Partypeople!“ und nach jedem Funkloch (höchstens drei je Stunde) sagt Mini Adam
   „Gebt mir eine 3482.“ – mit dem Delay des Streams schreiben viele Zuschauer die Zahl zurück, ein paar Trolle eine
   andere. Damit ließ sich früher die Aufnahme mit dem Chat abgleichen.
