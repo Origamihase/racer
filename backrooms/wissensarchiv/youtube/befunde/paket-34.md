@@ -6,68 +6,68 @@ Kurzinhalt: Spontaner Test-/Bonusstream aus Krakau (Polen) mit Kameramann; Adam 
 - [Fakt] 0:08 – Bonusstream dient zum Testen ("ganz viel Datenvolumen verbraucht werden"); nächster Donnerstag-Stream übermorgen aus Lahnstein.
 - [Ort] 0:15 – Lahnstein (Gemeinde bei Koblenz, 37:30): Zuschauer wünschen sich einen Guide namens Alex und einen Lost Place; Adam hat schon einmal einen Lost Place besucht (damals vorher aufgezeichnet und eingespielt, 37:40).
 - [Gag] 1:09 – Heute beantwortet er auch nie gestellte Fragen: „heute ignoriere ich nur zehn Prozent der Chatfragen und nicht 99 Prozent“.
-- [Ort] 1:17 – Krakau: Betonklötze und Polizisten mit Sturmgewehren auf den Wegen am Weihnachtsmarkt.
-- [Mechanik] 1:43 – Wegen Spenden der letzten Woche "müssen wir das umsetzen", Stream ein, zwei Stündchen länger.
-- [Person] 2:06 – Im Chat/Sprachstudio moderiert heute jemand (Name im Transkript unverständlich); wer hinter der Kamera steht, wird geheim gehalten ("man weiß es nicht", nur vereinzelte Hinweise).
-- [Gag] 2:21 – Chatfrage, ob er das Chilipulver schon "aufgeführt" (aufgebraucht) hat; er bringt Zuschauern ein Gläschen vom Chilipulver mit.
+- [Ort] 1:17 – Der Chat fragt, wie es in Polen mit Betonklötzen und Polizisten mit Sturmgewehren auf dem Weihnachtsmarkt aussieht. Adam: „Das können wir im Prinzip herausfinden.“ Am Markt entdeckt er später nur Poller (11:42).
+- [Mechanik] 1:43 – Wegen Spenden der letzten Woche "müssen wir das umsetzen", und zwar mit einem Gang zum Weihnachtsmarkt. Der Bonusstream soll „Ein, zwei Stündchen“ dauern, „Nicht länger. Wirklich nicht.“
+- [Person] 2:06 – Adam stellt das Team vor und besetzt jeden Posten selbst: im Chat Adam, im Sprachstudio Adam, „Und moderieren tut das ganze Adam.“ Nur wer hinter der Kamera steht, wird geheim gehalten ("man weiß es nicht", nur vereinzelte Hinweise).
+- [Gag] 2:21 – Chatfrage, ob er das Chilipulver schon aufgefuttert hat. Adam: „gleich am nächsten Tag, war alles weg, weil ich so eine kleine Naschkatze bin“; er bringt Zuschauern ein Gläschen vom Chilipulver mit.
 - [Fakt] 3:01 – Erinnerung an eine "längere Durststrecke" bei den Automaten in Wüstenrot (früherer Stream).
-- [Gag] 3:24 – Warmer Atem trotz Mentos: „warum habe ich den warmen Atem, wenn ich ein Mentos gegessen habe“.
+- [Gag] 3:24 – Warmer Atem trotz Mentos: „warum habe ich dann warmen Atem, wenn ich einen kalten Mentos gegessen habe? In der Werbung bewerben die doch eiskalten Atem.“
 - [Gag] 3:48 – Hotel wirbt für Silvester in New York: "fahrt einfach nach New York".
 - [Fakt] 4:22 – Chatfrage zu Abtreibung beantwortet (Gewissensentscheidung, Frau entscheidet). [kein Gag]
 - [Fakt] 5:09 – In Polen wurde ihm noch nie etwas geklaut, obwohl er Sachen im Waggon lässt und in den Speisewagen geht; er wünscht sich insgeheim, dass mal was geklaut wird, damit er Neues kaufen kann.
 - [Fakt] 5:39 – Erzählung über Bettlergruppen in Frankfurt, die er dreimal beobachtet habe. [kein Gag]
 - [Fakt] 6:05 – Community: wenig Moderationseinsätze, "viel weniger als in so manch anderen Streams vergleichbarer Größe".
-- [Fakt] 7:15 – Leitungswasser in Krakau nicht trinkbar, aber Adam „liebe Leitungswasser“.
-- [Fakt] 7:46 – Chat fragt nach einem Lied (Musiktitel, nicht zitiert); er kennt es nicht.
+- [Fakt] 7:15 – Leitungswasser in Krakau nicht trinkbar, aber Adam trinkt es gern, mit Versprecher: „ich liebe Leitungswasser zu trinken in Krakau. Äh, in Deutschland. Sorry.“
+- [Fakt] 7:46 – Troll-Auftrag aus dem Chat: Adam soll Passanten nach einem Lied fragen (offenbar von einer rechtsextremen Band, Titel bewusst weggelassen). Der Angesprochene kennt es nicht. [kein Gag]
 - [Mechanik] 9:03 – Wahlkampf für "Südpolen" am 14. Dezember (Donnerstag); "Süd Süd Süd" wird zum Running Gag des Abends (Chat schreibt ständig "süd", z. B. "Aldi Süd", "Südpack", "Südpol").
-- [Gag] 10:19 – Missverständnis Südpolen/Südpol/Nordpol: „Südpol nicht, etwas sehr kalt“.
+- [Gag] 10:19 – Missverständnis Südpolen/Südpol/Nordpol: Zuschauer Nussstulle fragt: „ist Südpol nicht etwas sehr kalt?“ Adam: „Das ist so nicht gemeint.“
 - [Gag] 11:16 – Himmelsrichtungen erklärt: „Osten und Westen sind über Süd, genauso wie Norden“.
-- [Fakt] 10:42 – In Krakau verkauft eine Dame Plastikspielzeug, das man in die Luft schießt; Adam hat nur noch ca. 56 Zloty Bargeld, sonst Kreditkarte.
+- [Fakt] 10:42 – In Krakau verkauft eine Dame Plastikspielzeug, das man in die Luft schießt; Adam hat nur noch „so fünf, sechs“ Zloty Bargeld, sonst Kreditkarte.
 - [Ort] 11:41 – Poller am Krakauer Weihnachtsmarkt: polnische LKW kommen nicht drüber, Reifen sind auf Schlaglöcher ausgelegt.
 - [Gag] 12:12 – Chat: „kauft ihr vier Big Macs auf dem Weihnachtsmarkt“; "Mac Christmas".
 - [Mechanik] 12:27 – Spende "Meister Proper": 10 Euro für den Nürnberger Christkindlmarkt (länger im Chat empfohlen); er bedankt sich für 10 Euro "für Süddeutschland".
-- [Ort] 12:52 – Restaurant am Platz: "goldige Speisen", etwas teuer und dekadent ("Tussen mit Pelzmantel").
-- [Fakt] 13:19 – Billigste/teuerste Mahlzeit: etwas für 72 Cent "hat echt gut gemundet"; Lebensmittel in Polen günstig (3–5 Euro, Milchbar vs. edles Restaurant), Elektronik nicht.
-- [Fakt] 13:49 – Offizieller Krakau-Stream: dort erklärt eher sein Guide oder "meine Gattin", je nachdem wer dabei ist.
-- [Gag] 14:48 – Stühle draußen bei 2 Grad und Schneeregen: Adam spielt den Prozessablauf des Betreibers nach („hey, heute den ganzen Tag 2 Grad, holen Stühle raus“).
-- [Gag] 15:29 – Großbildleinwand am Platz zeigt Werbung: „hier ist das Panorama von SkylineTV, leider haben die Polen die Aufschaltung noch nicht gerafft“ – Ersatzprogramm; er gucke sich das manchmal mit dem Auto wie ein Autokino an.
+- [Ort] 12:52 – Restaurant am Platz, in dem Adam schon gegessen hat, offenbar im Scherz nach der Modekette benannt: „Meinst du in dem Restaurant Zara?“ – „Ja, das Restaurant Zara.“ Dort gebe es "goldige Speisen", etwas teuer und dekadent ("Tussen mit Pelzmantel").
+- [Fakt] 13:19 – Auf die Frage, ob in Polen schon 50 oder 70 Cent pro Mahlzeit teuer seien, sagt Adam: „die teuerste Mahlzeit, die ich neulich gegessen habe, für 72 Cent, hat echt gut gemundet“; Lebensmittel in Polen günstig (3–5 Euro, Milchbar vs. edles Restaurant), Elektronik nicht.
+- [Fakt] 13:49 – Offizieller Krakau-Stream: dafür hebt sich Adam den „Dolch unter der Überdachung“ auf, „weil ich dazu weniger sagen kann als mein Guide oder meine Guidin“.
+- [Gag] 14:48 – Stühle draußen bei 2 Grad und Schneeregen: Adam spielt den Prozessablauf des Betreibers nach („Wir haben heute den ganzen Tag 2 Grad. Hol mal alle Stühle raus.“).
+- [Gag] 15:29 – Großbildleinwand am Platz zeigt Werbung: „hier ist das Public Viewing von Skyline TV. Leider haben die Polen die Aufschaltung noch nicht gerafft.“ – Ersatzprogramm; er fahre (offenbar bei Dates) öfter mit dem Auto auf den Platz, „quasi ein Auto Kino“. Von draußen gebe es genervte Blicke, „aber mein Argument ist dann immer Süd“.
 - [Gag] 16:00 – Bühne: „die SkylineTV-Live-Event-Bühne, die wir vorbereitet haben für einen der nächsten Streams“.
 - [Person] 16:23 – Passant/Tourist Patrick aus Berlin (lebt seit ca. 10 Jahren auf der Nordseeinsel Föhr, Gastronomie, Saison Februar–November) mit polnischer Freundin Alexandra (aus der Nähe von Breslau); sprachen Adam an, weil er Deutsch sprach und laut "Süd" sagte. Privatpersonen: nur als Fakt.
-- [Fakt] 16:23 – Adam erklärt das Format: donnerstags 18–22 Uhr in einer anderen Stadt, normalerweise mit jemandem im Sprachstudio, der den Chat zusammenfasst.
+- [Fakt] 16:23 – Adam erklärt das Format: donnerstags 18–22 Uhr in einer anderen Stadt, normalerweise mit CF im Sprachstudio, der den Chat zusammenfasst.
 - [Ort] 18:18 – Weihnachtsmärkte Breslau und Krakau vs. deutsche: lokale Vielfalt, große Grills mit Schaschlik; Breslau sehr familienfreundlich und voller.
 - [Fakt] 20:21 – Adam lernt Polnisch, hat in Polen (Krakau) zeitweise eine Wohnung; Zuschauer schicken ihn trotzdem meist nach Deutschland.
-- [Fakt] 20:50 – Bei "Polen"-Abstimmung schickten sie ihn nach Danzig ("das Nördlichste") statt Süden; Danzig bei 10 Grad.
+- [Fakt] 20:50 – Bei "Polen"-Abstimmung schickten sie ihn nach Danzig ("das Nördlichste") statt Süden; im Ausland war er außerdem schon in Graz (38:13).
 - [Ort] 22:12 – Zakopane: Ausflugsziel der Touristen am nächsten Tag; Chat fragt nach Skispringern, Zakopane als Skisprung-Mekka (24:13).
 - [Fakt] 24:35 – Heute 114 Zuschauer, donnerstags meist das Doppelte; Adam bespricht eigene Probleme mit dem Chat ("mehr Manpower": Juristen, Postboten).
 - [Gag] 25:08 – Patricks Frage, ob sein Auto in der ADAC-Plus-Mitgliedschaft fürs Ausland drin ist, wird an den Chat weitergegeben: „das ist gutefrage.net-Niveau, wenn ihr sagt: ja, das müsste mit drin sein“.
-- [Gag] 26:45 – "Sandwich-Pädagogik" der Polen: man erwähnt etwas Gutes statt Schlechtes; Adam macht das im Chat auch so.
+- [Gag] 26:45 – Nach dem Spott über Patricks Alfa Romeo lobt der Chat offenbar wenigstens die Jacke: „Chillige Jacke aber immerhin.“ Adam erklärt: „Die machen Pädagogik.“ Statt etwas Schlechtes zu wiederholen, sage man etwas Gutes, „Das mache ich auch immer im Chat.“
 - [Gag] 27:55 – Namensrunde: Patrick, Alexandra (Kosename Ola); Patrick muss bei seinem Namen an den Seestern aus SpongeBob denken: „Patrick ist scheiße“ (28:39).
 - [Fakt] 29:16 – Unterkunft: 33 Euro pro Nacht für zwei, Apartment mit PIN-Zugang ohne Rezeption.
 - [Ort] 29:49 – Trompeter von Krakau (Turmbläser), der mittendrin aufhört – Geschichte soll am 14. Dezember erklärt werden, wenn Krakau gewählt wird.
-- [Fakt] 30:05 – Adam fragt, ob er in Nahaufnahme rauchen darf ("schlechtes Bild fürs Publikum") – es ist seine Sendung, er ist ok damit.
-- [Ort] 30:46 – "Bierhalle" in Krakau: deutsches Ambiente, aber Karte nur Englisch/Polnisch; Gäste bestellten einen "Kuchen", bekamen Pudding mit Soft-Cake-Teig.
-- [Fakt] 32:03 – Adam will im Ausland Regionales essen, nicht Döner/Chinesen/Italiener; Weihnachtsmarkt: Blutwurst mit Grieß, Haxe mit Sauerkraut; mitgebracht: Hirsch-Salami, Enten-Salami, Bierspezialitäten.
-- [Gag] 34:51 – Wenn irgendwo Filme gedreht werden, stellt Adam sich gern dazu „und tut so, als hätte er etwas damit zu tun“.
-- [Gag] 35:17 – Patrick hielt das für ein Hobby-Rapper-Video: „das hier ist alles ein riesiger Disstrack“.
-- [Mechanik] 35:39 – Spendensystem erklärt: auf der Homepage spenden, Spende = Stimmrecht für eine Stadt, Live-Balken sammeln sich; Spenden finanzieren unzählige LTE-Verträge für Full-HD; Abstimmung entscheidet sich Donnerstagabend; z. B. 10 Euro für Gemeinde Wüstenrot (früher), Spende "für zwei polnische" (gemeint: zwei polnische Städte), Roland für Weimar.
+- [Fakt] 30:05 – Patrick fragt Adam: „Darf ich in deiner Aufnahme rauchen oder ist das ein schlechtes Bild fürs Publikum?“ Adam hat nichts dagegen. Patricks Begründung: „ein Gastronom, der nicht raucht, ist kein Gastronom“.
+- [Ort] 30:46 – "Bierhalle" in Krakau: deutsches Ambiente, aber Karte nur Englisch/Polnisch; Patrick bestellte dort „Beer Cake“ und erwartete „einen Kuchen, wo Bier drin ist“, bekam aber „eher so eine Art Pudding“ auf Soft-Cake-Teig.
+- [Fakt] 32:03 – Patrick will im Ausland Regionales essen, nicht Döner/Chinesen/Italiener; Weihnachtsmarkt: Blutwurst mit Grieß, Haxe mit Sauerkraut; in Patricks Rucksack stecken Hirschsalami, Entensalami und Bierspezialitäten. Ob er die mit nach Deutschland nimmt? „Unwahrscheinlich.“ … „Im Laufe des Trips wird das vernichtet.“
+- [Gag] 34:51 – Wenn irgendwo Filme gedreht werden, gehört Adam gern dazu: „Da stelle ich mich dann auch immer ganz gerne dazu und tue so, als wenn ich irgendwas damit zu tun hätte.“ Zuletzt war das in Danzig bei einem Weihnachtsfilm.
+- [Gag] 35:17 – Patrick hielt das für ein Hobby-Rapper-Video. Dazu offenbar der Chat: „Endlich peilt mal jemand, dass das hier alles ein riesiger Diss-Track ist.“ Adam: „Irgendjemand muss nur ein Beat runterlegen und dann passt das schon.“
+- [Mechanik] 35:39 – Spendensystem erklärt: auf der Homepage spenden, Spende = Stimmrecht für eine Stadt, Live-Balken sammeln sich; Spenden finanzieren unzählige LTE-Verträge für Full-HD; Abstimmung entscheidet sich Donnerstagabend; z. B. 10 Euro für Gemeinde Wüstenrot (früher), Spende für den Scherz-Ort "zwei polnische" (laut Adam „ein sehr schlechtes Beispiel“), Roland für Weimar.
 - [Fakt] 36:29 – Leute bieten sich an, ihn als Guide herumzuführen.
-- [Fakt] 37:57 – War schon in Gemeinden mit nur 800 Einwohnern, in den meisten Landeshauptstädten, Stuttgart, Frankfurt, Hamburg (letzte Woche).
+- [Fakt] 37:57 – War schon in Gemeinden mit nur 800 Einwohnern, in den meisten Landeshauptstädten, Stuttgart, Frankfurt, Hamburg; letzte Woche war es Bochum, im Ausland zum Beispiel Graz.
 - [Fakt] 38:38 – Adam reist meist mit der Bahn, weil er unterwegs vorbereiten kann; Technik zusammenschrauben dauert ca. sechs Stunden; fährt gern Auto, aber nicht stundenlang.
 - [Fakt] 42:58 – Gemeinsames Problem Spontanität: nach 0 Uhr kann man auf Hotelportalen kein Zimmer mehr für die laufende Nacht buchen.
 - [Gag] 43:52 – Chat fragt, ob Patrick mal Guide sein will: „das ist ja wie, als wenn man am ersten Date fragt“.
 - [Fakt] 45:33 – Adam hat endlich Visitenkarten drucken lassen, nachdem Zuschauer das über drei Monate gefordert hatten; gibt Patrick eine.
 - [Mechanik] 47:56 – Spende "kalt kalt": 10 Euro für die Amundsen-Scott-Südpolstation; "zwei polnische" haben Gleichstand.
-- [Fakt] 48:10 – Größte deutsche Städte, wo Adam offiziell noch nicht war: z. B. Hannover; Köln vor zwei Wochen.
+- [Fakt] 48:10 – Laut Chat ist Düsseldorf „die größte Stadt, wo Adam noch nicht war“. Auch Hannover hat er noch nie offiziell besucht; Köln vor zwei Wochen.
 - [Fakt] 48:33 – YouTube/GEMA-Probleme: in jedem langen Video 20–120 Sekunden GEMA-Musik gefunden, er kann die vierstündigen Videos nicht einfach editieren, muss neu hochladen.
 - [Fakt] 48:56 – Trinken in der Öffentlichkeit ist in Polen verboten; Gespräch über Strafen, Papiertüten, Liste erlaubter Orte; Adam brauche für ein Bier "ewig lange".
 - [Idee] 51:02 – Chat-Deal: wenn Polizei im Hintergrund auftaucht, sagt der Chat Bescheid und alle legen für die Strafe zusammen (Chatzeile/Spielmechanik "Polizei-Warnung").
 - [Gag] 51:20 – Bierverkostungs-Stream "an einem Sonntag um 18 Uhr, dauert dann bis Dienstagmorgen, weil ich immer so lange brauche".
 - [Fakt] 57:22 – Polnische Polizei schwer bewaffnet vs. deutsche ("eine Ein-Mann-Armee").
 - [Ort] 1:00:18 – Kutschfahrt durch Krakau (Pferdekutsche, "zwei PS", "zusammen vier PS" 1:04:12); Kutscherin hatte eigentlich Feierabend, fuhr erst in die falsche Richtung.
-- [Gag] 1:02:46 – Patrick sagt, Adam sehe aus wie ein bekannter TV-Zauberer (Name verhört) – deswegen sei das auch sein eigener Spitzname.
+- [Gag] 1:02:46 – Patrick bekommt gesagt: „Ich finde, du siehst aus wie Farid. Kennst du den Zauberer von ProSieben?“ Kennt er nicht. Im Freundeskreis heißt es, er sehe aus wie Mr. Bean, deshalb ist sein Spitzname auch bei Steam „Bean“. Schon wird geworben, ihn „bei ICQ, SchülerVZ und Steam“ hinzuzufügen (1:03:20).
 - [Gag] 1:06:56 – Preisschock: Kutscherin verlangt 300 Zloty statt der verstandenen 30 – „das sind 75 Euro“, „verdammte Scheiße“, „eine falsche Kutsche mit extra Goldkette“ (1:08:58).
-- [Gag] 1:09:26 – „meine Schuld, ich die Zahlen einfach noch nicht beherrsche“ / „lost in translation“ (1:12:29) – Adam zahlt, Patrick gibt etwas dazu ("geteiltes Leid ist halbes Leid").
-- [Fakt] 1:12:45 – Adam zahlte mal 180 Euro für eine anderthalbstündige Flussfahrt (Paddeln) in Braunschweig, die Dame bekam mehr Trinkgeld.
+- [Gag] 1:09:26 – „meine Schuld, ich die Zahlen einfach noch nicht beherrsche“ / „lost in translation“ (1:12:29) – Patrick hat die 300 Zloty offenbar ausgelegt und will nur 100 zurück: „Gib mir 100 Slotty, alles ist gut.“ ("geteiltes Leid ist halbes Leid").
+- [Fakt] 1:12:45 – Adam zahlte mal 180 Euro für eine anderthalbstündige Floßfahrt in Braunschweig, und die Dame bekam mehr Trinkgeld, als an dem Abend an regulären Städtespenden für Adam zusammenkam.
 - [Fakt] 1:13:19 – Aufzeichnung muss wegen Unterbrechung zusammengefügt und neu hochgeladen werden; Verabschiedung: „macht es gut, bis Donnerstag dann aus Lahnstein … mit Lost Place und Alex“.
 - [Idee] – Durchsage "Kutschfahrt: 30 oder 300?" als Preisfalle/Ereignis in polnischen Städten; Chat-Spam "süd süd süd" als Chatzeile; Weltobjekt Trompeter-Turm Krakau.
 
@@ -186,7 +186,7 @@ Kurzinhalt: kein Transkript. Laut Titel: Stream aus Nürnberg am 1.2.2018 mit LE
 https://youtu.be/UpscqyLN138
 Kurzinhalt: Zweiter Südafrika-Bonusstream (Samstag, ab Nachmittag, vorher schon ab 12 Uhr deutscher Zeit mit Guide im Bo-Kaap): Adam fährt allein mit dem roten Hop-on-hop-off-Sightseeing-Bus durch Kapstadt (Innenstadt, Tafelberg-Seilbahnstation, Camps Bay, Clifton, Sea Point), steigt in Camps Bay im Sturm aus, läuft an der V&A Waterfront herum (Nobel Square, Riesenrad, Marimba-Musiker, Trinkbrunnen) und fährt zum Schluss mit Uber zur Canal-Walk-Mall in Century City. Beschreibung: Teile der Aufzeichnung wegen YouTube asynchron.
 - [Fakt] 0:20 – Bustour online gebucht, ca. 1 Stunde 20; rote Linie fährt am längsten.
-- [Person] 1:44 – Die Begleiterin vom Mittag (im Transkript "Sünche/Zünch/Sja", wohl Guide "Cynthia" aus Bonusstream 1) lässt grüßen, hat den Livechat „in ihr Herz geschossen“; lieh ihm Sonnencreme (LSF 50); fliegt bald auf die Philippinen.
+- [Person] 1:44 – Cynthia, die Begleiterin vom Mittag (Bonusstream 1), lässt grüßen und hat den Livechat „in ihr Herz geschlossen“; lieh ihm Sonnencreme (LSF 50); fliegt bald auf die Philippinen.
 - [Gag] 2:33 – Adam würde gern nach Südkorea, „witzigerweise mit Süd im Namen“ (Süd-Running-Gag aus Krakau); später: „Wie ist das TV-Angebot im Vergleich zu Südpolen?“ (46:53).
 - [Person] 3:22 – „Ehrenmann Malte heute wieder im Chat“; Malte ist Jurist – Wortspiel: Chat fragt nach dem Lieblings"gericht", „unser Jurist Malte kriegt sein Gericht heute“ (2:08:39).
 - [Gag] 4:38 – HDMI-Kabel für 35 Euro „mit Gold und allem“ ist vor Hitze durchgeschmort; Adam will es auf der Busfahrt wie bei einer Kaffeefahrt verkaufen (9:01).
@@ -207,7 +207,7 @@ Kurzinhalt: Zweiter Südafrika-Bonusstream (Samstag, ab Nachmittag, vorher schon
 - [Brunnen] 43:49 – Chat (Reiner): „Ein Brunnen ohne Wasser“.
 - [Ort] 36:38 – Innenstadt (Foreshore) lag bis 1947 unter Wasser; Strand Street war früher Strand (44:40).
 - [Ort] 38:22 – Kongresszentrum (2003 eröffnet); Denkmal eines portugiesischen Seefahrers (Kap der Guten Hoffnung, 40:12); Statuen von Jan van Riebeeck und Frau – seine Kleidung historisch falsch (42:29); Bahnhof mit Zügen nach Pretoria (43:11); Golden Acre Shopping Center mit alter Zisterne (44:01); Long Street (45:51).
-- [Gag] 39:35 – Ist Kapstadt so groß wie …? „was Kapstadt dringend braucht, ist ein Famila und diese Famila-Frau“ (Running Gag Famila).
+- [Gag] 39:35 – Chat: Ist Kapstadt eher eine kleine Stadt wie Gelbensande oder eher eine große wie Gifhorn? Adam: „Also Kapstadt ist ungefähr gleich groß wie Gifhorn, knapp.“ Es fehle nur „ein Famila und diese Famila-Frau. Dann wird es von der Einwohnerzahl her passen, weil dann ist es eine mehr.“ (Whisper; beide Abschriften verhören Gifhorn, „Kaffhorn“ und „Kforen“)
 - [Gag] 43:32 – „die Ampeln sehen sehr deutsch aus – ja, aber ich sehe auch sehr deutsch aus“.
 - [Fakt] 45:10 – Schilder "te huur" (zu vermieten) überall; Bus mit Aufschrift "Bus te huur".
 - [Mechanik] 48:26 – Adam speichert den Chat zwischen, damit die Aufzeichnung "mit Chat" auf skylinetv.live synchron läuft; sonst macht das CF (2:43:28, „der hat heute Abend ein Date“).
@@ -216,12 +216,12 @@ Kurzinhalt: Zweiter Südafrika-Bonusstream (Samstag, ab Nachmittag, vorher schon
 - [Fakt] 50:54 – Niklas meinte, Day Zero werde eine Woche vorverlegt.
 - [Fakt] 51:36 – Adam aß ein Krokodilsteak („ganz okay, nicht ganz durch“).
 - [Ort] 51:49 – Bo-Kaap (mittags besucht): bunte Häuser, früher Sklavenviertel, Farben als Protest.
-- [Fakt] 54:11 – Eine Zeitschrift nannte Afrikaans die hässlichste Sprache der Welt; Adam: „das ist nur eine lustige Sprache“.
-- [Mechanik] 55:34 – Spende "Fris" 3,33 Euro als Stadtspende für Afrika: „wenn das führen sollte, dann muss ich noch mal nach Afrika – aber ich habe noch gar kein Minimum angegeben“.
+- [Fakt] 54:11 – Adam erzählt, eine Zeitschrift habe Afrikaans als hässlichste Sprache der Welt bezeichnet, worauf ihr die Regierung die Lizenz entzogen habe. Er selbst: „Ich meine, das ist eine voll lustige Sprache.“ Kurz vorher hatte er beschlossen: „Ach, ich glaube als nächstes lerne ich Afrikaans.“ (53:44) (Whisper)
+- [Mechanik] 55:34 – Eine Spende von 3,33 Euro als Stadtspende für Afrika: „wenn das führen sollte, dann muss ich noch mal nach Afrika – aber ich habe noch gar kein Minimum angegeben“.
 - [Ort] 56:22 – Lion's Head (abends Stau beim Hochgehen); Bauverbot am Tafelberg ab einer Linie, Ausnahmebauten als "Schandfleck" (58:56); Seilbahn seit 1929, 800.000 Fahrgäste jährlich (1:00:01).
 - [Fakt] 1:02:05 – Stream-Technik adaptiv (Bild wird bei schlechtem Netz schlechter); neue LTE-Sticks für ca. 90 Euro (1:03:17); Vodacom einziger Anbieter mit Empfang auf dem Signal Hill (1:05:40).
 - [Fakt] 1:05:00 – Adam mag Höhen.
-- [Gag] 1:08:59 – Chat will Zoom auf Rauch – brennendes Waldgebiet: „Nein, ich will das brennende Waldgebiet … ich will die Feuerwehr rufen“, aber der Bus fährt los.
+- [Gag] 1:08:59 – Der Chat will einen Zoom auf eine Rauchsäule. Adam sieht ein brennendes Waldgebiet: „Vielleicht sollte jemand die Feuerwehr rufen.“ Aber der Bus fährt los: „Nein, ich will das brennende Waldgebiet orten“ (1:10:34). (Whisper) [kein Gag]
 - [Ort] 1:15:02 – Zwölf Apostel (eigentlich 17 Gipfel), Camps Bay (1:15:23), Strand "Bakoven" („Backofen“, 1:20:15), Clifton (1:50:30), Bantry Bay (1:51:46), Sea Point als erste Pendlergegend (1:58:40).
 - [Gag] 1:16:27 – Chat: „Mach dir bloß den Hut fest, junger Mann“ – Südostwind; Wasser im Sommer kälter als im Winter (1:16:54).
 - [Fakt] 1:19:26 – Gebäude in Camps Bay nicht höher als drei Stockwerke.
@@ -245,50 +245,50 @@ Kurzinhalt: Zweiter Südafrika-Bonusstream (Samstag, ab Nachmittag, vorher schon
 - [Ort] 2:10:38 – V&A Waterfront: Riesenrad „arschteuer“ (zuletzt Riesenrad in Danzig, 2:47:44), Time-Ball-Tower (13 Uhr Zeitsignal für Schiffe), Swing Bridge, Clock Tower, gelber Fotorahmen mit Tafelberg (2:40:46), Riesenschach (2:41:21), Nobel Square mit vier Nobelpreisträgern (eröffnet 16.12.2005, 2:35:22).
 - [Gag] 2:12:02 – Chat (Bruno): „so viel von einer Stadt haben wir noch nie in einem einzigen Stream gesehen“ – Adam will öfter Bustouren machen.
 - [Gag] 2:14:05 – Begrüßung „X, du geliebter Ehrenbruder“.
-- [Gag] 2:18:25 – „Alle Modems sind dabei, alle Modems sind dabei“ (Freuden-Singsang).
+- [Gag] 2:18:25 – Adam dichtet beim Blick auf die Geräte offenbar ein Kinderlied um: „Alle Modems sind dabei“, und zählt LTE, 3G und Edge auf (2:18:38). (YouTube-Untertitel, Whisper)
 - [Person] 2:24:07 – CF hat eine eigene Sendung (kürzer, "kompakteres, schöneres Programm") – Adam streamt parallel, CF hat nichts dagegen.
 - [Gag] 2:24:50 – Chat-Nick "Mickeys Maus": „Wie viele Leute sprechen das falsch aus und sagen Mickey Maus?“
 - [Fakt] 2:29:13 – Massage 30 Minuten 280 Rand (ca. 19–20 Euro).
 - [Gag] 2:34:03 – „Ob das in Ordnung ist, dass dieser Herr Wolke immer ungefragt gefilmt wird – hab eigentlich keine Genehmigung gegeben“.
-- [Fakt] 2:34:10 – Hat sich ein aufblasbares Nackenkissen für lange Flüge gekauft.
+- [Fakt] 2:34:10 – Vor einem Laden mit Nackenkissen fällt Adam ein, dass er selbst ein aufblasbares für lange Flüge gekauft hat: „Und ich frage mich, habe ich das mitgenommen?“ Hinein geht er nicht, „weil sonst denken die Leute sonst was“. (Whisper)
 - [Fakt] 2:35:14 – Zuschauer schaute Adams altes Video, in dem er 163 Abonnenten feiert – „ist so eine Zeitgeschichte“.
 - [Gag] 2:36:24 – Chat: „Auf der Tafel fehlt Howard Carpendale“ (gebürtiger Südafrikaner).
 - [Gag] 2:36:45 – Touristen wollen ins Foto: „Ach, geht weg, ich bin Adam Wolke, weg mit euch“.
 - [Gag] 2:37:38 – „Wenn hier was geleckt wird, dann ist es Eis“ (auf Chatfrage, warum der Stream "laggt").
 - [Gag] 2:40:09 – Touristen „machen Faxen wie jemand mit einem alten Faxgerät“.
-- [Gag] 2:42:53 – Chat ruft bei Livemusik „GEMA, GEMA“.
+- [Gag] 2:42:53 – Beim Hauptstream rief der Chat zur Livemusik „GEMA, GEMA“, und Adam findet das immer noch witzig: „Man weiß nie.“ Als es wieder jemand schreibt, versteht er offenbar „geh ma“: „Ja, okay. Wir gehen schon mal.“ (2:42:11) (Whisper)
 - [Gag] 2:44:40 – „Überall diese Raben – die klauen auch wie die Raben. Dieses Kriminalitätsproblem hier in Kapstadt, das ist nur wegen den Raben.“
 - [Mechanik] 2:45:54 – Nightbot im Chat in Grundkonfiguration („der kann nichts“).
-- [Gag] 2:46:34 – Adam spielt ein Ehepaar aus Prenzlauer Berg mit Burnout, das eine Galerie „Oink“ mit Schweinchenlogo eröffnet; „Oink-Bewacher“ (2:54:04).
-- [Gag] 2:48:33 – Rolle "Fitness-Bro": „Ich schwöre, hier McFit habe ich 48-Monats-Abo abgeschlossen – du kriegst jeden Monat 2 GB“.
-- [Gag] 2:49:25 – Alle Boote heißen entweder "Hermann" oder "Hermanns".
+- [Gag] 2:46:34 – Adam entdeckt eine Galerie namens Oink und spielt das Ehepaar aus Prenzlauer Berg dahinter: „sie hat nur ein einziges Bild. Ach komm Schatz, wir nennen sie Oink.“ Ob der Platz direkt gegenüber den essenden Touristen gut sei? „Ja, Touristen lieben Oink.“ Danach ruft er dort an: „Oink-Bude, hallo?“ (2:47:31) Den Sicherheitsmann nennt er den Oink-Bewacher (2:54:04). (Whisper) [kein Gag: Das Paar macht sich wegen Burnout selbständig, „und dann haben sie Burnout“]
+- [Gag] 2:48:33 – Vom Kamerahalten tut Adam der linke Arm weh, und er rutscht in die Rolle eines Muskelprotzes: „Ich sage, man muss natürlich trainieren.“ Im Fitnessstudio hat er ein Abo wie beim Handy: „48 Monats-Abo. Du kriegst jeden Monat 2 GB.“ (2:49:01) (Whisper) [kein Gag: Der beste Freund hat Anabolika geschluckt; echter Name des Studios]
+- [Gag] 2:49:25 – Adam an den Booten im Hafen: „Ja, hier in Südafrika hat man sich gedacht, wie nennen wir Boote? Es gibt verschiedene Namen zur Auswahl.“ Und zwar „entweder Hermann oder ein Boot nennt sich Hermanns. Eins von beiden.“ (Whisper)
 - [Fakt] 2:49:51 – Equipment im Wert von ca. 4000 Euro.
-- [Person] 2:50:05 – Rollen von Adam: "MC Adam" (Rapper, braucht eigentlich seine Kappe; Adam nennt ihn selbst frauenfeindlich und rassistisch, Reim [kein Gag]), "Bienchen Adam" (Stimme, 2:52:01), ein Kanal-Charakter mit „1000 Abonnenten“, Frage „Wo ist eigentlich Maximilian?“ (2:53:13) – „jetzt kommt eine Rolle hinter der anderen“.
-- [Brunnen] 2:54:12 – Über einen Wachmann: „Nee, das war nicht der Schönbrun, der war ein bisschen anders. Der Schönbrun ist nicht so grün“ – Herr Schönbrunn als bekannte Figur.
-- [Gag] 2:55:30 – „Ich habe einen VHS-Kurs bei Frau Meisel absolviert“, wie man ein "Ich will nicht gefilmt werden"-Gespräch umwandelt.
+- [Person] 2:50:05 – Rollen von Adam: "MC Adam" (Rapper, braucht eigentlich seine Kappe; Adam nennt ihn selbst frauenfeindlich und rassistisch, Reim [kein Gag]), "Bienchen Adam" (2:52:01, mit eigenem Kanal und „tausend Abonnenten“), Frage „Wo ist eigentlich Maximilian?“ (2:53:13) – „jetzt kommt eine Rolle hinter der anderen“.
+- [Brunnen] 2:54:12 – Adam probiert eine neue Stimme aus, bei der sich „der Bauch zusammen“ spannt (2:53:33), und der Chat hält sie offenbar für Herrn Schönnbrun. Adam: „Nein, das war nicht der Schönbrunn, der war ein bisschen anders. Der Schönbrunn ist nicht so Grönemeyer-mäßig.“ Die Figur war den Zuschauern im Januar 2018 also schon vertraut. (Whisper)
+- [Gag] 2:55:30 – Ein Mann möchte nicht gefilmt werden. Adam lenkt auf Englisch zum schönen Sonnenuntergang und zum Schnee in Deutschland um, am Ende wünscht man sich einen schönen Tag. Gelernt hat er das angeblich an der Volkshochschule: Frau Meisel habe ihm „innerhalb von 10 Kursstunden beigebracht, wie wir ein Gespräch von jemanden, der sagt, dass er nicht gefilmt werden möchten, verwandeln in ein anderes Gespräch.“ (YouTube-Untertitel, Szene nach Whisper)
 - [Gag] 2:57:19 – Haare: „irgendwie ist das Wasser hier anders, die Haare waschen sich hier anders“.
 - [Fakt] 2:58:44 – In Deutschland glauben Leute oft nicht, dass er live streamt, in Kapstadt kommen sie auf ihn zu.
-- [Gag] 3:00:08 – Gibt Straßenmusikern 50 Rand, erschrickt, rechnet nach: „ihr müsst durch 14 teilen“ – nur 3 Euro; beim Datenvolumen habe er sich so verrechnet und 280 Euro bezahlt.
+- [Gag] 3:00:08 – Eine Tanzgruppe sammelt für einen Wettbewerb in Port Elizabeth. Adam gibt 50 Rand, erschrickt, rechnet nach: „ihr müsst durch 14 teilen“ – nur 3 Euro; beim Datenvolumen habe er sich so verrechnet und 280 Euro bezahlt. Dann ahmt er den Chor der Sammler nach: „That's why we speak together at the same time.“ (3:00:38) (Whisper)
 - [Gag] 3:01:36 – Riesenmarimbas: „Boah, er hat so große Xylophone“.
 - [Gag] 3:02:53 – „Wo kann man in der Fußgängerzone sein Boot parken? … hier ist mein Boot, habe ich bei Rewe gekauft, und hier ist der Hubschrauber“.
 - [Fakt] 3:05:28 – „Manchmal schicken mich die Leute einfach in irgendein Dorf“; regulär nur donnerstags, heute Bonus.
 - [Person] 3:09:34 – Zuschauer seit dem Sinsheim-Stream dabei; Alco bald ein Jahr dabei; Anne vor einem Jahr in Berlin dazugekommen (3:12:00); "Cony" ist in Hamburg (3:13:12); Thomas, Party Bibi, Bimbam, Genie, Lucky, Fredy Flunder, Alfred, David, Jeff, Reiner, Rudi als Chatter.
-- [Gag] 3:12:24 – Hintergrundmusik klingt nach Talkshow: „wir machen einfach Sky Talk … mit völlig unwichtigen Leuten“.
+- [Gag] 3:12:24 – Hintergrundmusik klingt nach Talkshow: „wir machen einfach Sky Talk. Dann nehmen wir das als Musik und dann nehmen wir aber völlig uninteressante Leute, die nichts zu sagen haben.“ (YouTube-Untertitel, Whisper)
 - [Gag] 3:14:02 – „Zeit für unsere Hymne“: „Ich bin in Kapstadt und wir streamen Full HD“ (Adams eigener Singsang).
 - [Brunnen] 3:15:55 – Trinkbrunnen an der Waterfront: „Da ist er. Ein Brunnen. Cooler Brunnen“, „ich fühl mich wie eine Katze“, das meiste geht daneben; Chat: „Trinkbrunnen-TV“, „Brunnen-TV, aber mit Totmannschalter“ (3:17:21) – „wenn ich da jetzt kommentiere … läuft der Brunnen ja nicht“.
-- [Gag] 3:17:10 – TicTac im Hals: „Sollte ich an dem Hustenanfall sterben, dann wisst ihr, was es war: der zweite TicTac von links“; südafrikanische TicTacs größer.
-- [Gag] 3:20:33 – „Hier wird in zwei Wochen mein neuer Laden eröffnet, ich werde Piroggen verkaufen“.
+- [Gag] 3:17:10 – TicTac im Hals: „Sollte ich an dem Hustenanfall sterben, dann wisst ihr, was es war: der zweite TicTac von links“; südafrikanische TicTacs größer. [kein Gag]
+- [Gag] 3:20:33 – „hier wird in zwei Wochen mein neuer Laden eröffnet. Ich werde Pirogi verkaufen. Denn ich weiß, dass südafrikanische Touristen auf Pirogi stehen. Sie lieben Pirogi.“ (Whisper)
 - [Ort] 3:21:31 – Freizeitpark Ratanga Junction (1999 eröffnet, Flop, wird zurückgebaut; Chat vergleicht mit dem Heide-Park, 3:45:47); Century City mit Canal Walk (eine der größten Malls Afrikas, über 400 Geschäfte, Kuppeln nach viktorianischen Gewächshäusern, 3:39:29), dort hatte er die SIM-Karten gekauft.
-- [Brunnen] 3:23:22 – Spende Herbert G.: 10 Euro für "Schöner Brunnen" – „Ah, jetzt verstehe ich, warum ihr alle Schön Brunnen geschrieben habt. Hey, die Stimme habe ich doch gar nicht nachgemacht“ (Schönbrunn-Stimme ist eine Adam-Rolle); es gibt einen Ort Schönbrunn in Baden – zählt für die Abstimmung in zwei Wochen; „wenn das gewinnt, müssen wir vier Stunden im Whirlpool streamen“ (3:25:10).
+- [Brunnen] 3:23:22 – Spende Herbert G.: 10 Euro für die Stadt „Schönbrunnen, Baden“. Adam denkt zuerst an Herrn Schönnbrun („Hey, die Stimme habe ich doch gar nicht nachgemacht“), dann glaubt er an einen echten Ort in Baden und nimmt ihn in die Abstimmung für übernächsten Donnerstag auf. Erst anderthalb Minuten später versteht er das Wortspiel, schön im Brunnen baden: „Oh, jetzt habe ich es auch kapiert. Danke, Bimbam.“ (3:25:02) „Wenn das gewinnt, dann müssen wir vier Stunden im Whirlpool streamen.“ (3:25:10) (Whisper)
 - [Fakt] 3:25:19 – Für Düsseldorf ca. 230 Euro zusammengekommen; Adam will nicht in die Kälte zurück.
 - [Fakt] 3:26:49 – Uber zur Mall 112 Rand; Fahrer Steven (4,7 Sterne – „vielleicht gibt's mit dem Probleme, normalerweise haben alle 5,0“); Chat-Fake „Steven Fox sagt, bin gleich da, Adam“ (3:31:57).
 - [Person] 3:28:01 – Parallel streamen andere Streamer (Lars, eine interaktive Sendung): „Lars' Stream ist wesentlich spannender als ich hier“.
-- [Fakt] 3:32:05 – Verkehrsschild mit durchgestrichenem S = Halteverbot.
+- [Fakt] 3:32:05 – Rätsel um ein Verkehrsschild mit durchgestrichenem S. Chat: „In der Straße ist S verboten.“ Adam fragt den Fahrer (3:33:55), es heißt No stop, also Halteverbot: „ja das macht natürlich Sinn.“ (3:34:25) (Whisper)
 - [Fakt] 3:40:18 – LEGO: Chat erwähnt "Held der Steine"; Adam war im LEGO-Store im KaDeWe und filmte 2014 einen LEGO-Store in Leipzig.
-- [Gag] 3:41:12 – Spiegelbild-Verwirrung: „links sehen wir Hamburg … die Palmen in Hamburg sind Plastikpalmen“.
+- [Gag] 3:41:12 – Abends auf der Stadtautobahn sieht Kapstadt aus wie Norddeutschland: „links übrigens sehen wir Hamburg gerade auf der Autobahn durch Hamburg durch“. Und die Palmen? Dekoration, Plastikpalmen. Später sei man wohl schon in Schleswig-Holstein, dort gehe es nach Niedersachsen (3:43:48). Dass alle links fahren, hat dann auch einen Grund: „Ah, das Bild ist nur gespiegelt.“ (3:45:26) (Whisper)
 - [Gag] 3:45:39 – Chat (Genie): „Stern ist ein Cheat, damit kann man weitere Städte in Südafrika freischalten – der Livestream verlängert sich um 5 Minuten“.
 - [Fakt] 3:46:16 – Chat (Radio Rönken) will das Format für einen Webvideopreis nominieren: „das Innovativste, was diese Plattform lange gesehen hat“.
-- [Gag] 3:53:19 – Parkhausschranke mit Security: „Eine Mini-Eskalation zum Schluss“.
+- [Gag] 3:53:19 – Adam und sein Fahrer kommen vom Parkplatz der Mall nicht mehr herunter, das Terminal an der Schranke ist „out of service“ (3:50:21), und sie müssen mit der Security reden. „Eine Mini-Eskalation zum Schluss.“ (Whisper)
 - [Fakt] 3:54:17 – War in Las Vegas, Hongkong; in Dubai umgestiegen.
 - [Fakt] 3:57:32 – Seit 12 Uhr deutscher Zeit (mit Pause) in Full HD gestreamt; Abschied: in einer Stunde Tweet, ob noch was kommt; „ich sollte vielleicht was essen … Bis bald. Tschüss.“
 - [Idee] – Sightseeing-Bus als Spielmodus/Durchsage ("Ein Hoch auf den Busfahrer", Audioguide "Afrika Paprika"); Zoom-Counter als Chat-Mechanik; Cheat-Code "Stern" schaltet Städte frei; Brunnen-Rubrik "Trinkbrunnen-TV mit Totmannschalter"; Weltobjekt Raben, die klauen; Ort Schönbrunn (Baden) als Spezial-Ziel.

@@ -409,32 +409,32 @@ https://youtu.be/NvhLmC7ekZk
 Kurzinhalt: Adam ist erneut auf der Haus-Garten-Freizeit-Messe in Leipzig, probiert u. a. einen Döner zum Aufbacken, Käse, Tee, Sesam-Snacks, testet Whirlpool, Vibrationsplatte und Glücksrad und trifft TikTok-Verkäufer.
 - [Ort] 0:08 – Haus-Garten-Freizeit-Messe Leipzig („wo ich dieses Jahr wieder mit euch alles erkunden darf“), Halle 3 (14:34).
 - [Gag] 0:24 – Messer-Vorführung: Adam regt an, „nicht eure eigene Werbung zu zerschneiden, sondern die der Konkurrenz“.
-- [Person] 0:39 – Ramon, „krasser Fan“, will mit ins Video.
-- [Fakt] 1:05 – Sesam-Aussteller (Sumsum, Amsterdam/Österreich) kennt Adams Grüne-Woche-Video: „du bist auch nicht immer der Allernetteste“, dort bekam er Chili „von oben mit vier Chili“; Adam: „ich lass meistens eigentlich nur die Leute sich selbst vorführen“.
-- [Gag] 1:35 – Adams Idee: eine Spicy-Sorte machen und wie „50 % aller Waren auf der Venus behaupten, dass es die Liebe anregt“.
-- [Fakt] 2:16 – Adam trinkt „mittlerweile alles“ an Tee, „weil ich durch Holy alles quer mische“. [kein Gag: Werbung]
-- [Mechanik] 2:43 – Tee-Aussteller schlägt eine „Community Edition für Adam“ vor; Adam: „Da muss ich erst mein Management fragen – ach, ich frag die Community zuerst“.
-- [Gag] 3:06 – Whirlpool (Messepreis 8.000 €): „das kälteste Wasser, das ich jemals in einem Messe-Pool erlebt habe“.
-- [Fakt] 3:23 – Eine Ausstellerin erkennt Adam von der Grünen Woche wieder.
-- [Gag] 4:32 – „Pomelo klingt nach einem Pokémon“.
+- [Person] 0:39 – Ramon vom Halva-Stand kennt Adam und ist laut Kollege „ein krasser Fan“.
+- [Fakt] 1:05 – Der Halva-Aussteller (Sumsum, Herstellung in Amsterdam) kennt Adams Videos, auch das von der Grünen Woche: „Soll ich ihn ärgern? Ich gebe dir Chili.“ Die Begründung: „Du bist auch nicht immer der Allernetteste. Und jetzt probierst du mit Chili.“ Adam: „ich lass meistens eigentlich nur die Leute sich selbst vorführen“.
+- [Gag] 1:35 – Adams Idee für den Halva-Stand: „mach doch einfach so eine spicy Sorte“, danach „noch eine zweite, dritte Sorte und behauptet, so wie bei 50% aller Waren, die auf der Venus zu verkaufen sind, dass es die Libido anregt.“ [kein Gag]
+- [Fakt] 2:16 – Adam trinkt „mittlerweile alles“ an Tee, „weil ich durch Holy alles querbeet mische“. [kein Gag: Werbung]
+- [Mechanik] 2:43 – Tee-Aussteller schlägt eine „Community Edition für Adam“ vor; Adam: „Da muss ich erst mal mein Management fragen.“ – „Ah, frag mal die Community zuerst.“ – „Ach so, ich frag die Community zuerst. Alles dabei an Antworten, auf jeden Fall.“ Dann zum Chat: „Okay, Leute, wir brauchen Code-Wörter.“
+- [Gag] 3:06 – Whirlpool (Messepreis 8.000 €): „Das ist das kälteste Wasser, was ich jemals in der Messe in einem Pool erlebt habe. Hey, warum ist das kalt?“
+- [Fakt] 3:23 – Am Stand mit dem Schuhreiniger erkennt Adam jemanden wieder: „Oh, ich glaube, ich habe Sie schon mal irgendwo mal gesehen.“ – „Ja, auf der Grünen Woche kann das sein.“ Dass man sich auch dort an ihn erinnert, überrascht ihn offenbar: „Ja, erinnern Sie sich sogar auch daran.“
+- [Gag] 4:32 – Am Stand mit Trockenobst: „Was ist Pomelo? Das klingt nach einem Pokémon.“ Nach dem Probieren: „Pomelo, das ist ja geil. Das ist ja wie, keine Ahnung, wie Trolli.“
 - [Person] 4:49 – TikTok-Live-Verkäufer „Lappenprinz“ mit „Männertüchern“ (Fenster/Autoscheiben); Adam: „wenn 25 Leute bei dir zuschauen und einer hat mich erkannt, ist das eine gute Quote“; Hater im Chat – „ich bann dich doch, Alter“.
 - [Fakt] 7:06 – Adams Duschkabine: Abzieher hinterlässt Tropfen – „auf einmal schreit die Glasscheibe mich gefühlt an“.
 - [Gag] 8:16 – Running Gag Zweitkanal: „Mein Zweitkanal-Name ist Käsefan 3000, der Hauptkanal, da läuft das heute: SkylineTV Live“.
 - [Fakt] 8:24 – Döner zum Aufbacken (Backofen/Heißluftfritteuse, ca. 15 Minuten, gibt es in Supermärkten) – Adam lobt Kräuter und knuspriges Brot. [kein Gag: Marken]
-- [Gag] 9:44 – Adams Frage an die „Döner-Menschen aller Welt: Warum ist am Ende immer noch ein halbes Kilo trockenes Fleisch übrig?“
-- [Person] 10:09 – „Technosänger Klaus“ am Stand der „Techno GmbH“ – „das verwirrendste Standgespräch des Tages“.
-- [Gag] 11:07 – Schweizer Käseverkäufer mit Lebensweisheiten („wir müssen alle Macher sein, sonst geht die Welt unter“); Adam entschuldigt sich für seinen Käsegeruch.
-- [Gag] 12:03 – Aussteller: „Ich bin sozusagen mein eigenes Produkt, ich zahle mir am Ende des Tages selbst 10 € aus“.
-- [Fakt] 13:30 – Besucherin kritisiert Kleinkäfighaltung (Esel, Hasen, Vögel) auf der Messe.
-- [Person] 14:02 – Mini Adam soll neue Freunde (Sammelfiguren aus Peru, 150 €) kennenlernen – „ich will schon die ganze Zeit raus“.
-- [Gag] 14:43 – Augencreme mit Kollagen: „Sobald mir jemand erzählt, dass ich Falten habe, komme ich vorbei.“
+- [Gag] 9:44 – Der Verkäufer des Döners zum Aufbacken: „Meine Frau schimpft immer, zum Schluss immer noch Fleisch übrig.“ Adam: „Das habe ich noch nie verstanden. Döner-Menschen aller Welt, warum ist immer am Ende noch mal so ein halbes Kilogramm trockenes [Fleisch]?“ Der Verkäufer hat offenbar seinen Vorteil davon: Was seine Frau übrig lässt, kriegt er.
+- [Person] 10:09 – Am Stand der „Techno GmbH“, einer Gerätefabrik, sucht Adam Fans von Techno-Partys. Dort war in dieser Woche wirklich ein Sänger zu Gast. Adam: „Zufällig einen Techno-Sänger?“ Es war offenbar Klaus von Klaus & Klaus. Adams Fazit: „Das war das verwirrendste Standgespräch des Tages bisher, aber wir haben noch Potenzial, dass das getoppt wird.“
+- [Gag] 11:07 – Kurz nach dem Stand mit Schweizer Käse macht jemand Adam Mut (offenbar nicht der Käseverkäufer): „Wir müssen alle Macher sein. Ansonsten geht die Welt unter.“ Adam dankt „für die weisen Worte“ und geht mit dem Satz: „Entschuldige mein Käsegeruch. Ich habe gerade Schweizer Käse gegessen.“
+- [Gag] 12:03 – Am Suppenstand erklärt offenbar Adam, für wen er unterwegs ist: „Ich bin sozusagen mein eigenes Produkt. Ich kaufe mich selbst ein und zahle mir selbst das Geld aus.“ Und weiter: „Am Ende des Tages gebe ich mir selbst 10 Euro. Auch demonstrativ vorm Spiegel.“ Und was er macht: „Das ist mein Internet-TV. Ich mache so Handy, Radio, Fernsehen.“ – „Aha.“
+- [Fakt] 13:30 – Ein Besucher, nach eigenen Worten „kein militanter Veganer“, findet die Messe „auf jeden Fall sehr überteuert“ und kritisiert, dass dort Esel, Hasen und Vögel in kleinen Käfigen gehalten werden.
+- [Person] 14:02 – Mini Adam (offenbar von Adam gesprochen) meldet sich: „Ich will schon die ganze Zeit raus.“ Adam zeigt ihm Sammelfiguren aus Peru: „Guck doch mal, hier sind neue Freunde. Und was sagst du?“ – „Ernsthaft?“ – „Ja, die kosten nur 1,50. Deswegen.“ – „Deswegen stellst du sie mir vor.“
+- [Gag] 14:43 – Adam bekommt eine Augencreme mit Kollagen in die Hand: „Macht es mich wacher?“ – „Nein, aber in zehn Jahren mache ich alles Falten weg.“ Adam: „Okay, dann sobald irgendjemand mir erzählt, dass ich Falten habe, komme ich vorbei.“ [kein Gag]
 - [Mechanik] 14:59 – Vibrationsplatte „Power Board“ mit 99 Stufen: Adam hat Angst, sich zu verkrampfen, fühlt sich danach „reaktiviert“.
-- [Mechanik] 16:34 – Glücksrad: Adam lehnt Hilfe ab („ich schaff das“), dreht zweimal; „einer der besten Glücksradgewinne, die ich auf Messen bekommen habe“ (Hundesnacks); Verkäufer: „früher habe ich Frauen ausgezogen, jetzt zieh ich an“.
+- [Mechanik] 16:34 – Glücksrad an einem Stand für Hundefutter: Zuerst dreht offenbar Mini Adam und lehnt jede Hilfe ab: „Mensch, lass dir doch helfen.“ – „Ich schaff das.“ – „Okay, okay, er hat's raus“. Danach dreht Adam selbst („Okay, ich dreh dann.“); „einer der besten Glücksradgewinne, die ich auf Messen bekommen habe“ (Hundesnacks); Verkäufer: „früher habe ich Frauen ausgezogen, jetzt zieh ich an“.
 - [Fakt] 18:10 – Patentierte Tierhaar-Staubsaugerdüse (Erfinderin bewarb sich bei „Die Höhle der Löwen“) – Adam: „die überzeugendste Produktpräsentation heute“.
 - [Fakt] 21:21 – Spritzfreier Duschkopf (eckige Austrittslöcher); Adam: „bei mir ist immer alles nass, wenn ich mit der Dusche fertig bin“.
 - [Person] 22:49 – Hund „Amy“ leckt Adam; Besitzerin hat am selben Tag Adams Süßigkeitenmesse-Video geschaut – Adam: „Ich war überzuckert“.
-- [Person] 23:19 – MDR-Moderator am NWM-Stand (Fenster) als „Profimoderator“; Adam will seinen Vermieter mit neuen Fenstern überraschen („einfach machen und dem Vermieter danach Bescheid geben“).
-- [Ort] 24:41 – Tipp eines Besuchers: Spergauer Lichtmess (Sonntag im Februar, immaterielles UNESCO-Kulturerbe, seit über 500 Jahren, ganzes Dorf öffnet die Häuser).
+- [Person] 23:19 – MDR-Moderator am NWM-Stand (Fenster) als „Profimoderator“; Adam: „Ich würde gerne meinen Vermieter überraschen, dass ich da ein paar Fenster einbaue.“ Der Rat vom Stand: „Einfach machen. Das ist immer das Beste.“
+- [Ort] 24:41 – Tipp vom Fensterstand, „ist aus meinem Dorf“: Spergauer Lichtmess (erster Sonntag im Februar, immaterielles UNESCO-Kulturerbe, seit über 500 Jahren, ganzes Dorf öffnet die Häuser).
 - [Mechanik] 25:07 – Abschlussspiel „Finde den offenen Stand“ 40 Minuten vor Messeschluss: Preis „vollständigster Stand“, „ein Pokal wird euch bald zugestellt“.
 - [Idee] Chatzeile/Running Gag „Zweitkanal: Käsefan 3000“.
 - [Idee] Durchsage „Döner-Menschen aller Welt: Warum ist am Ende immer noch Fleisch übrig?“ an einer Döner-Raststätte.

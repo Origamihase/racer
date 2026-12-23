@@ -1,8 +1,9 @@
 # SkylineTV LIVE – Fakten über Adam und SkylineTV
 
-Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/fakten.txt`, 3.745 Zeilen, Kategorie „Fakt“), am 22.12.2026 ergänzt um 236 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos). Sie beginnt mit einer Zeitleiste nach Jahren. Darauf folgen Person und Lebenslauf, Kanal-Geschichte, Vorlieben und Abneigungen, Essen und Trinken, Gewohnheiten, Zahlen und Rekorde, Technik, Finanzierung und am Ende die Einzelstücke.
+Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/fakten.txt`, 3.745 Zeilen, Kategorie „Fakt“), am 22. und 23.12.2026 ergänzt um 332 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sie beginnt mit einer Zeitleiste nach Jahren. Darauf folgen Person und Lebenslauf, Kanal-Geschichte, Vorlieben und Abneigungen, Essen und Trinken, Gewohnheiten, Zahlen und Rekorde, Technik, Finanzierung und am Ende die Einzelstücke.
 
 Hinweise zur Lesart:
+- Belege kommen aus drei Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“.
 - Das Datum vor jedem Beleg ist der Tag des Streams (seit dem 23.12.2026; davor stand hier der Tag des Hochladens). Steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde.
 - Die Angaben stammen aus Adams eigenen Aussagen, aus Videobeschreibungen und aus Gesprächen. Vieles sagt Adam ironisch oder übertrieben („in meinen 58 Jahren Internet“). Wo die Quellen sich widersprechen, stehen beide Angaben da.
 - Markierungen nach Auftrag: **[kein Gag]** steht bei Gesundheit, Familie und privaten Details, Politik, Religion und echten Marken als Werbung. Nichts davon wurde weggelassen.
@@ -22,7 +23,9 @@ Vor SkylineTV macht Adam Telefonstreich-Videos. Die Reihe „Adams Handyflat“ 
 Adam wohnt im Frankfurter Bahnhofsviertel im fünften Stock mit Blick auf die Skyline. Unter dem Namen „Adam Wolke“ startet er die Show SkylineTV, und die erste Folge erscheint am 1.12.2014. Der Kanal hat 2014 gerade einmal 5 Abonnenten.
 - 2014-04-24 (Upload) · https://youtu.be/9jcXAYuVdzQ?t=104 · Wohnung 2014: Bahnhofsviertel, fünfter Stock, Blick auf die Skyline
 - 2014-11-25 (Upload) · https://youtu.be/EjWo2ABRBrI · erste SkylineTV-Folge am 1.12.14
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=0 · die ersten Worte der ersten Folge: „Die erste Folge Skyline TV. Ich kack mich ein.“
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=8 · Künstlername „Adam Wolke“: „Skyline, Himmel, Wolke … ein bisschen weit hergeholt“
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=123 · der Bürgermeister von New York habe es sich „über 250.000 Dollar vom Werbebudget kosten“ lassen, in der ersten Folge vorzukommen
 - 2015-05-03 (Upload) · https://youtu.be/bR_KNw2caaE?t=36 · 2014 startete der Kanal mit 5 Abonnenten
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=92 · 2014 floss alles Geld in SkylineTV, dazu ein Flugticket nach New York
 - 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=5951 · Waren die Ecken im SkylineTV-Trailer wirklich in Peking? Adam löst es nur halb auf: „da haben wir den teilweise auch einen kleinen scherz uns erlaubt“
@@ -137,6 +140,7 @@ Adam tritt seit 2014 als „Adam Wolke“ auf, passend zu „Skyline“. Später
 - 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=715 · ein Uber-Fahrer fragt, was der Name Adam bedeutet. Adam rät: „irgendwie der Weise oder sowas“. Die Auflösung: „Hauch des Lebens“ **[nicht fürs Spiel]**
 - 2024-02-08 · https://youtu.be/CpfthgEw4zY?t=1349 · Praktikums-Urkunde auf „Wolke“
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs · Adam „SkylineTV“ Wolke
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8224 · Podcast: „Ist Wolke wirklich der Nachname?“ – „Yes.“ Einen zweiten Vornamen gibt es auch, „aber den sage ich nicht“
 - 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=59 · „ich mach die Skyline von Frankfurt auf mein Logo“ – Ursprung des Namens
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=1753 · Nachname Wolke
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=1214 · „Mein Vorname besteht aus vier Buchstaben“, Adam ist hebräisch und arabisch
@@ -150,6 +154,8 @@ Die meisten Angaben passen zu Jahrgang 1988 mit Geburtstag am 3. November: 24 im
 - 2022-04-15 · https://youtu.be/3-VHUGBulVs?t=593 · April 2022: „ich bin persönlich anfang 30“
 - 2023-04-08 (Upload) · https://youtu.be/ilw0ITu5QWE?t=186 · Widerspruch: im April 2023 „Adam ist 36“
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1626 · September 2023: „wird bald 35“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=623 · Podcast, wie alt er ist, muss er „immer jedes Mal überlegen“: „Ich bin paarunddreißig, muss gleich noch mal rechnen, circa“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=1702 · Podcast, sein letzter Geburtstag, mitten im Stream: „es ist eigentlich niemandem aufgefallen, dass ich Geburtstag habe“
 - 2025-05-05 · https://youtu.be/AiUypYYfA60?t=647 · „feiert seinen Geburtstag nie“, ist „unter 42“
 - insgesamt 14 Erwähnungen
 
@@ -190,7 +196,10 @@ Adam ist ausgebildeter oder angehender Fachinformatiker für Anwendungsentwicklu
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10663 · arbeitet als Webentwickler, Xing-Profil abgemeldet
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9895 · 3 Tage die Woche am Projekt, schreibt PHP
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=4778 · SkylineTV nur in der Freizeit, arbeitet Vollzeit
-- 2024-02-08 · https://youtu.be/CpfthgEw4zY?t=968 · hat „mal eine Fachinformatiker-Ausbildung (Anwendungsentwicklung) begonnen“
+- 2024-02-08 · https://youtu.be/CpfthgEw4zY?t=968 · im Ausbildungszentrum: „ich bin vom Fach“, eine Fachinformatiker-Ausbildung in Anwendungsentwicklung; die Systemintegration „war zu interessant für mich in dem Alter“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=2130 · Podcast: Die Ausbildung machte er „vorsichtshalber“, weil er in der Firma sowieso schon arbeitete. Danach programmierte er für Start-ups: „ich konnte denen das nicht ausreden“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=2177 · Podcast, mit 15 auf dem Gewerbeamt: „Wie kann man eigentlich ein Gewerbe anmelden? Ich habe gehört, ich brauche das, wenn ich Sachen verkaufe.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5430 · Podcast: Kommunikationsdesign hat er auch gelernt und währenddessen mit dem Streamen angefangen. Sonst wäre er „wahrscheinlich Werbetexter“, heute würde er ein Handwerk wählen: „das wäre wahrscheinlich der Goldschmied gewesen“
 - 2025-03-20/26 · https://youtu.be/4qq7M2erKg0?t=1866 · „jahrelang“ Programmierer, auch deshalb am Stream
 - insgesamt 31 Zeilen mit „Programm…“
 
@@ -224,17 +233,23 @@ Adam ist „90er-Kind“. Er spielte Super Nintendo und Game Boy (Super Mario, S
 - 2024-03-16 · https://youtu.be/Prc_B7Q2AHw?t=258 · Game Boy: Super Mario, SimCity, „so viel Tetris“, kein Pokémon
 - 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=371 · RTL II nachmittags: Mila Superstar, Ninja Turtles
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1268 · sein Kindheitswort für den Kopf: „Bei mir war in der Kindheit Düdel immer Kopf. Nicht, dass das ihr denkt.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=488 · Podcast: Schon als kleiner Junge mochte er Live-Sendungen im Fernsehen, „ich fand alles cool, was irgendwie live produziert werden kann“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=928 · Podcast: Mit etwa elf schaltete er bei langen Versammlungen ab und lernte lieber die Kreiszahl Pi auswendig, „Ich war bei 250“ Nachkommastellen. Heute hat er ein Buch mit einer Million Stellen: „Es ist richtig, richtig praktisch.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=2537 · Podcast: In alten Umzugskartons liegen noch seine Kindertagebücher „mit dem kleinen Schloss, das garantiert nicht knackbar ist“
 - 2025-06-21 · https://youtu.be/N8Bt2GhCdHg?t=2093 · zu den Ansagern am Fahrgeschäft: „Ich habe immer große Bewunderung, weil ihr das live macht.“ Als kleines Kind dachte er, da werde nur auf Knöpfe gedrückt
 - insgesamt rund 25 Erwähnungen
 
 ### Schulzeit: Tadel, Lehrerin, Marzipan
 Adam erzählt öfter Anekdoten aus der Schule. Er bekam einen Tadel, weil er sagte, „Schule darf keinen Spaß machen“. Eine Lehrerin meckerte über Marzipan in der Pause und holte ihn aus einem Gespräch mit einem Mädchen. Als Schüler hatte er volles, zu langes Haar. Einmal trug er so viel Parfüm auf, dass die ganze Klasse es roch. Bei der praktischen Führerscheinprüfung fiel er durch.
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=7543 · offenbar Adam ließ den Computer mit eingescannten Buchstaben die Hausordnung abschreiben: „Ich habe mir irgendein Skript geschrieben, aber man sah, dass es vom Skript ist“, es wirkte wie ein „falscher Verbrecherbrief“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=1898 · Klassenfahrt nach Salzburg, im Fischrestaurant „haben wir Plattdeutsch gesprochen. Die haben uns auch nicht verstanden.“
 - 2018-03-29 · https://youtu.be/QuPqjF-hmGY?t=409 · Tadel: „störte den Unterricht durch Zwischenrufe“
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=954 · Lehrerin meckert über zwei Marzipanstücke in der Pause
 - 2018-05-24 · https://youtu.be/dETFBlka8cc?t=1090 · Lehrerin holt ihn aus dem Gespräch mit einem Mädchen
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=10957 · in der Schulzeit volles, zu langes Haar
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=761 · praktische Führerscheinprüfung nicht bestanden (Stoppschild übersehen)
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2113 · Epcot, Frankreich-Pavillon, der Papagei aus dem Französischbuch: „Wenn gleich noch Artur Le Perroquet vorbeikommt, dann ist alles komplett.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=1008 · Podcast: „ich war trotzdem so Klassenclown und habe immer irgendwelche Jokes gerissen“
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=275 · Parfüm-Ritual seit der Schule: „renne vor dem Sprühstoß weg“
 
 ### Größe, Gewicht, Schuhgröße – widersprüchliche Angaben
@@ -251,14 +266,18 @@ Bei den Körpermaßen widersprechen sich die Quellen. 2017 sagt Adam „1 Meter 
 Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht, weil er dann aussehe „wie ein Kinderclown“. Ab etwa 2023 trägt er fast immer eine Cap, die auch sein Erkennungszeichen ist. Den Bart lässt er mal stehen und mal nicht. Gern betont er seine „strahlend blauen Augen“.
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5006 · offenbar Adam über seinen Bartwuchs: „wenn ich mir ein Vollbart wachsen lassen würde wie Tino, da würde hier immer sowas fehlen“ (Tino ist der Kameramann in Erfurt)
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=8608 · verliert seit zwei Jahren Haare: „meine drei Haare“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=9979 · Kapstadt, Sturmfrisur: „ich werde so am montag in deutschland landen“, und als der Chat weiter lästert: „die Frisur ist doch in Ordnung, was willst du denn? Es ist halt Sturm“ (2:59:00)
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=13950 · keine Glatze: „ich sehe dann aus wie ein Kinderclown“
 - 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=876 · Zuschauerin schaut „zu 90 Prozent wegen Adams Augen“
 - 2022-11-06 · https://youtu.be/v5Zmh-mwekU?t=157 · „der Einzige mit blauen Augen im Umkreis von 3 Kilometern“
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1038 · Friseur wegen „dem Paar Haaren“, trägt Cap
 - 2024-01-25 · https://youtu.be/55LaX28PTu4?t=2526 · Vorteil, „mit der Cap“ herumzulaufen: Erkennungszeichen
 - 2024-08-22/25 · https://youtu.be/SVFe344yKxM?t=891 · „momentan bin ich noch in der Lage, die einzelnen grauen Stoppelchen einzeln wegzurasieren“
+- 2024-12-07 · https://clips.twitch.tv/TenderEncouragingJuiceOneHand-RQnRoPUtK_9xMao3 · Düsseldorf: Ein Besucher nimmt ihm die Cap ab, um nachzusehen, „du hast tatsächlich Haare“. Adam: „Wie übergriffig.“ … „Hey, wir machen Unterhaltung.“
+- 2024-12-07 · https://clips.twitch.tv/DignifiedFunSquirrelKappaClaus-p-JiR69bU9I7x0K7 · Düsseldorf, am selben Abend: „Wer bin ich?“ – „Du bist der mit der Kappe.“
 - 2025-05-05 · https://youtu.be/AiUypYYfA60?t=45 · Cap, weil er seine Haare kaschiert
 - 2025-08-02 · https://youtu.be/iEuybtca6M8?t=1459 · „ich lass mal wachsen“ – Bart 2025
+- 2026-01-18 · https://clips.twitch.tv/FaithfulCrepuscularPanRitzMitz-uwcYO1iht6haf47z · Berlin: Nach einem Foto am Messestand hat er noch die Leihkappe auf, niemand merkt es, und er bringt sie zurück, „Ich habe die 90s Cap noch auf, sorry.“
 - insgesamt 38 Erwähnungen
 
 ### Kleidung: weiße T-Shirts, Pandamütze, bunte Socken
@@ -271,7 +290,9 @@ Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=431 · ohne Jacke von Frankfurt nach Mainz: „Ich bin so, wie ich bin.“
 - 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=726 · „jeden Tag Twitch-Socken, schon sehr ausgeblichen“
 - 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=292 · Socken von der Anime-Convention: „eins der praktischsten Sachen“
+- 2023-09-20 · https://clips.twitch.tv/TenderPoisedTruffleSpicyBoy-mpxK2u4AWvG4gHHP · Köln, warum er zum Bühnenauftritt Wandersocken trug: „Naja, ich bin ja real.“ … „ich kann ja nicht da hin und auf einmal bin ich im Anzug“
 - 2025-02-02 · https://youtu.be/eeNhLNjw0gU?t=1592 · „wirklich nur noch bunte Socken“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8647 · Podcast, der Abschluss-Reim: „Ich trage den lässigen Stil, bunte Socken und den Pulli.“
 - 2025-06-07/08 · https://youtu.be/UTriIJ2nwDo?t=737 · „nur noch Werbemerchandise“, das Outfit ist ca. 30 € wert
 
 ### Gesundheit [kein Gag]
@@ -314,6 +335,7 @@ Von 2017 an war das Kernformat ein vierstündiger Livestream jeden Donnerstag vo
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=9793 · „Das Konzept ist wirklich jeden fucking Donnerstag.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=10152 · „Ich bin Adam, von 18 bis 22 Uhr in einer anderen Stadt, immer da, wo ihr mich hinschickt.“
 - 2018-03-29 · https://youtu.be/QuPqjF-hmGY?t=346 · Regel: Vor die Kamera darf nur, für wen gestimmt wurde. CF geht zurück ins Sprachstudio, „denn für mich wurde nicht gewotet“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=11644 · wie er auf die Idee kam: „ich wollte eigentlich nur ein Livestream machen und dachte mir, okay, zu Hause ist langweilig“
 - 2018-06-27 (Upload) · https://youtu.be/ynEnKRIm_c0?t=0 · „immer ohne Ausnahme bin ich dahin gefahren, wo ihr abgestimmt habt“
 - 2018-10-18 · https://youtu.be/DG3IfjUZakM?t=5 · kurz ab 18 Uhr live, „damit ich meinen Rekord weiterhin ausbauen kann“
 - 2019-03-14 · https://youtu.be/TPQiP8jZ2Xo · ab 2020 „Überall LIVE, wo ihr mich hinschickt“ (Beschreibung vom 28.1.2020)
@@ -328,6 +350,7 @@ SkylineTV LIVE lief zuerst auf YouTube, 2017/18 parallel auf Twitch, zeitweise a
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=13457 · eine Jahrmarkt-Aufzeichnung wurde wegen der Musik im Hintergrund gesperrt: „die musste ich vier oder fünf Mal neu bearbeiten, damit sie endlich durchgehen durfte“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=37 · auf YouNow derzeit nicht mehr
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=5488 · ab nächstem Donnerstag wieder auch auf Facebook
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13899 · 2018 über Twitch: „keine Ahnung, was man da macht, man folgt einfach nur, glaube ich“
 - 2020-07-10 (Upload) · https://youtu.be/zgxmrvG9Q5Q?t=0 · seit Juni 2020 Twitch statt YouTube
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=674 · Twitch-Partner mit Häkchen, deshalb exklusiv dort
 - 2023-09-30 · https://youtu.be/jTt2PVBPp4w · Zweitkanal @AdamsZweitkanal
@@ -350,11 +373,14 @@ Adam sagt schon 2017, er sei „der Erste“, der mit Kameramann live von der St
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=1497 · Januar 2017, zweite Station der Live-Tour: Man ist gespannt auf Nachahmer, „indem sie halt eben nicht ihr Handy mal vors Gesicht halten sondern tatsächlich auch mal mit einem entsprechenden Equipment auf die Straße gehen“
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=1438 · „da bin ich mal gespannt, weil das ein YouTuber nachmacht mit Kameramann und so weiter“, das sage er am Anfang jedes Streams (gemeint ist offenbar: wann)
 - 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=273 · „ich war übrigens der Erste, der damit angefangen hat, von den Straßen live mit Kameramann zu streamen“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10230 · 2018 ist er skeptisch, was unter IRL so läuft: „am Ende sind es immer so komische Streams, die aus dem Büro sind“
 - 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=4635 · Equipment 2016 getestet, früher als ein bekannter IRL-Streamer
 - 2021-12-30 · https://youtu.be/tzqvhAvMlH4 · „ich bezeichne mich als den erfinder von IRL[-streaming in] europa“
 - 2022-12-04 · https://youtu.be/Zjg-oUWHAnQ?t=504 · Adam fragt einen Fan ab: „Habe ich früher als Knossi schon angefangen draußen zu streamen oder hat er es früher gemacht?“ Die Antwort stimmt: „Du bist offiziell verifiziert.“
 - 2023-10-22 · https://youtu.be/GlUFEMIJ6Hs?t=867 · Lebkuchenherz mit Aufschrift „Erfinder von IRL“
 - 2023-11-26 · https://youtu.be/BM5ZgRnkHRg · Catchphrase „Adam, der Erfinder von IRL“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=455 · Podcast, Gastgeber Henke: „Man könnte fast sagen, du bist der Godfather, was IRL-Streaming auf Twitch angeht.“ Adam: „Erstmal vielen Dank für das Feedback natürlich.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=538 · Podcast: Die ersten Test-Streams auf YouTube machte er „zu einer Zeit, in der es noch nicht diesen Begriff überhaupt gab“, und zwar „in verschiedenen Rollen“. Sie sind heute nicht mehr gelistet
 - 2025-10-01 (Upload) · https://youtu.be/XB04RgY7yvU?t=36 · „Als Erfindender von IRL habe ich vor knapp 10 Jahren das erste Mal auf dem Oktoberfest gestreamt“
 - 2026-04-26 · https://youtu.be/320mLAHPJhc · „Erfinder von IRL“ als Selbstbezeichnung
 - insgesamt 9 Erwähnungen
@@ -385,6 +411,8 @@ Im ersten Gifhorn-Stream im September 2017 filmte Adam auf dem Famila-Parkplatz.
 - 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=207 · Entstehung des Hypes: „Eskalation am Famila-Parkplatz“
 - 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=839 · 2019: Die Polizei fährt an der Gruppe von 30 Leuten vorbei und grüßt nur
 - 2019-08-01 · https://youtu.be/aVsY4G8am8Q?t=491 · Strafanzeige nach Kunsturhebergesetz, Hausverbot bei Famila
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7648 · Podcast, was ein wütender Hausmeister rief (laut Wiki am 1.8.2019): „Sie löschen jetzt alle Frequenzen!“ Für Adam „als Informatiker erstmal“ eine „interessante Herausforderung“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7731 · Podcast, die Bilanz: beim ersten Mal der Polizeieinsatz, später „eine Live-Reportage“ in der Dienststelle, „jetzt aber mit offensiven Mitteln“. „Die waren auch super nett.“
 - insgesamt 25 Erwähnungen
 
 ### Regeln beim Filmen: Einverständnis, Kinder, Datenschutz
@@ -400,11 +428,14 @@ Seit 2017 gilt Adams Regel: Wer vor die Kamera tritt und mit ihm spricht, gibt �
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1599 · Kinder aus dem Bild halten
 - 2018-05-24 · https://youtu.be/R2Rw4PjGuB8?t=38 · „konkludentes Einverständnis“ (Adams Lieblings-Juristenwort)
 - 2018-05-24 · https://youtu.be/R2Rw4PjGuB8?t=222 · Malte: DSGVO gilt, aber Kunsturhebergesetz § 23 bleibt
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2514 · warum sich in Koblenz niemand beschwert: „Ihr müsst euch das jetzt so vorstellen, die Kamera sieht nicht mehr aus wie eine Kamera.“
 - 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=18114 · „Ich finde es ein bisschen eklig, die Leute von hinten zu überraschen. Die sehen dann nicht sofort, was los ist.“
 - 2018-06-14 · https://youtu.be/j_mqexUfTEM?t=24 · Filmregel: keine Gesichter von Unbeteiligten, „von hinten ist in Ordnung“
 - 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=52 · DSGVO gilt für Gewerbliches, er fragt seit Jahren vorher
 - 2022-11-19 · https://youtu.be/rJJsTw6PGz8?t=1089 · an den Chat: „Könnt ihr Leute in Ruhe lassen, die gerade nicht direkt im Stream involviert sind? Das ist super nett.“
 - 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=1622 · Appell: bei Unfällen keine Fotos oder Videos machen
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7770 · Podcast über die ersten Jahre: „du kannst dir gar nicht vorstellen, wie voll mein Mailfach im Gesendet-Ordner war mit Anfragen“, an Museen, Supermärkte und Outlet Stores, weil er „auf Krampf in diesem Ort streamen wollte, weil da abgestimmt wurde“
+- 2026-03-06 · https://clips.twitch.tv/SpinelessSpineyAmazonOneHand-HZS8gSh7LBIcAGih · München, zu einem Messebesucher, der nicht gefilmt werden will: „Was ist Twitch?“ – „Eine Internetseite, wo ich einen kleinen Kanal habe“; die Chance, dass man ihn da sehe, sei sehr gering
 
 ### Kassandra, „Sprachstudio“ und Durchsagen
 Die angebliche KI „Kassandra“ sprach ursprünglich Jasmin. Ab März 2017 ließ Adam sich den Chat über einen Knopf im Ohr vorlesen. Den Namen „Sprachstudio“ übernahm er aus einem Südkurier-Artikel vom 29.05.2017. Später kamen Lautsprecher-Durchsagen gegen Spende dazu, mit maximal 350 Zeichen und mehreren selbst programmierten Stimmen. Für eine davon sprach Adam nächtelang Referenzmaterial ein. Weil Trolle die Box für politische und NS-Inhalte missbrauchten, muss er dazusagen, dass Durchsagen nicht seine Meinung sind [kein Gag, Politik].
@@ -418,6 +449,7 @@ Die angebliche KI „Kassandra“ sprach ursprünglich Jasmin. Ab März 2017 lie
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1508 · [kein Gag] Box-Durchsagen sind nicht seine persönliche Meinung
 - 2018-09-13 (Upload) · https://youtu.be/ds_lgZJZjbI?t=82 · dreistellige Stundenzahl für Forschung, Lizenzierung, Programmierung und Einbindung der Stimmen
 - 2018-09-13 (Upload) · https://youtu.be/ds_lgZJZjbI?t=90 · eigene Computerstimme: nächtelang Referenzmaterial eingesprochen
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5783 · Podcast über seine eigene Computerstimme: „ich saß einfach 15 Stunden dann da und habe halt Referenzmaterial eingesprochen“. Heute reichen dafür „nur paar Sekunden Material“
 - insgesamt 28 Durchsage-Erwähnungen
 
 ### Großspender und „Ehrenmänner“
@@ -428,6 +460,7 @@ Einige Zuschauer prägten den Kanal mit großen Spenden. Bekannt sind „Meister
 - 2018-05-03 · https://youtu.be/AO8nO76RtXI?t=1449 · größte Einzelspende: 650 € von Chris, Meister Proper legt 651 € nach
 - 2018-05-10 · https://youtu.be/VeQXhWuy-so?t=65 · Meister Proper spendete über 600 € für Saarbrücken
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=5695 · Spender „Endgegner“ gegen „Geburtstagswunsch“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13474 · ein bezahlter Kameramann koste auf Malta „wahrscheinlich die Leutchen 200, 300 Euro“, das sei „manchmal nicht drin“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=7924 · Echtheitsprüfung „Meister Proper“ über seine Mailadresse
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=9217 · „Ich huldige jeden Monat im Durchschnitt einen Ehrenmann“
 - insgesamt 14 Erwähnungen von Meister Proper
@@ -443,6 +476,7 @@ Am Anfang war Adam oft allein unterwegs, mit Selfiestick („Safestick“). Spä
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=14049 · Dank an Kamera-Chris aus Hamburg, CF (fasst den Chat zusammen), Julia (Intro-Buchstaben) und Jana (Schnitt)
 - 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=1058 · früher allein, „80 Leute haben zugeschaut“, heute mit Team
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs · Schnitt Mathias Unrein, Producer Stephan Wendt
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=148 · Podcast, wie viele Leute er im Team hat: „Dann sind es Tausende! Nee, dann sind es so ungefähr, na ja, 15.“ Normale Streams kommen „mit zwei, drei Leuten aus und dann noch Remote-Regie“
 - 2025-10-11/12 · https://youtu.be/0SByy30PVz0?t=1879 · Zuschauer kennt die Kameramänner „Bauma und Thomas“ und Streams von 2016
 
 ### Knossi: „Sidekick“, „Ziehvater“, Auftraggeber
@@ -454,6 +488,8 @@ Seit 2022 ist Adam eng mit Knossi verbunden. Er produziert dessen Streams und re
 - 2023-07-21/23 · https://youtu.be/EoRhfCkj6-E · Knossi als „meines Königs und Ziehvaters zugleich“
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=990 · Knossi nennt Adam einen sympathischen Streamer, daher stand Adam in der Bravo
 - 2024-05-30 (Upload) · https://youtu.be/TDqd2fxMuJs?t=17 · setzt die Streams von Jens (Knossi) um
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=6957 · Podcast über den Spruch „Sidekick von Knossi“: „Ey, ich bin wirklich seit Jahren am Streamen so“, eine eigene Community und „teilweise vierstellige Zahlen“ hatte er schon vorher
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7118 · Podcast: Eigentlich ist der Spruch für ihn „sogar noch ein Kompliment“, denn „der macht ja auch unterhaltsamen Stuff“
 - 2025-08-02 (Upload) · https://youtu.be/YYuQcTV3YAU?t=38 · 13 % „Bist du nicht der Sidekick von Knossi?“, 7 % „Kameramann von Monte?“
 - insgesamt 50 Knossi-Erwähnungen
 
@@ -469,6 +505,9 @@ Seit etwa 2023 nennt Adam Produktion sein „zweites Standbein“. Er setzt Stre
 - 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=65 · Adams Team produziert die Streams des Events
 - 2024-05-30 (Upload) · https://youtu.be/TDqd2fxMuJs?t=17 · „zweites Standbein“: Streamproduzent
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=1066 · am Drohnenstand: „Ich habe auch eine Produktionsfirma“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3405 · Podcast über die VideoDays (laut Wiki am 27.9.2023), deren offizieller Stream hakte. Adam saß im Saal und rang mit sich: „schmeißt du aus Jux jetzt den Stream an oder nicht?“ Als ein anderer anfing: „jetzt mache ich auch an!“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3865 · Podcast: Für mobile Produktionen hat er alles „in der Regel doppelt, weil es kann immer irgendwas kaputt gehen“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=4051 · Podcast: Am Tag vor einem Hubschrauber-Stream flog er zur Probe mit, weil manche Scheiben das Signal abschirmen. „Dann teste ich mal eine Runde Helikopter fahren.“
 - 2025-02-25 · https://youtu.be/JKtuxcQRuME?t=0 · produziert Streams für Firmen und „die Großen der Twitch-Welt“
 
 ### Selbstbeschreibungen und Slogans
@@ -487,10 +526,13 @@ Seit etwa 2023 nennt Adam Produktion sein „zweites Standbein“. Er setzt Stre
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=8508 · Kurzfassung für einen Neuen: „es ist ein Mix“ aus Sightseeing und „völlig blödes Gelaber“, dazu „es ist immer eine andere Kulisse“
 - 2021-12-28 · https://youtu.be/5ByMA-cwhyk?t=964 · in Seattle: „Ich bin in Deutschland bekannt, aber nicht hier. Das ist cool.“
 - 2022-01-02 · https://youtu.be/pyNlLqulXNk · San Francisco: „diesen unseriösen Tourismus-Kanal“ (Beschreibung vom 12.4.2022)
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=1070 · Freiburg, Knossi wünscht sich mehr Emotionen: „Das ist meine nüchterne Art. Hat schon ihren Sinn.“
 - 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=405 · offenbar Adam über Bekanntheit: „dieser Vorgang, berühmt zu werden, ist ja irreparabel“
 - 2023-07-30 · https://youtu.be/Te9kVD0Xcw4 · „Hallo Partypeople, hier ist euer Party Adam“
 - 2023-10-25 · https://youtu.be/1uHHNU0EECM · „Du liebst SkylineTV? Dann liebe ich dich auch!“
 - 2024-05-11 · https://youtu.be/rLplHgzMCDk?t=482 · „gleichfalls“ als Klassiker
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=723 · Messe Leipzig: „Ich bin sozusagen mein eigenes Produkt.“ … „Am Ende des Tages gebe ich mir selbst 10 Euro. Auch demonstrativ vorm Spiegel.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=2537 · Podcast: „Man merkt es mir nicht an, aber ich bin gar nicht so aufbrausend.“
 - 2026-03-24 (Upload) · https://youtu.be/XsYNk9LTym4 · Begrüßung „Party People“ weiterhin Standard (2026)
 - 2026-08-08 · https://youtu.be/a385DXrIq7c?t=638 · „Ich stehe für seriöse bis unseriöse Unterhaltung.“
 - „Partypeople“ fällt in 237 der 623 Videos, zum ersten Mal am 21.1.2017 im ersten Livestream
@@ -498,12 +540,18 @@ Seit etwa 2023 nennt Adam Produktion sein „zweites Standbein“. Er setzt Stre
 ### Humor: trocken und unfreiwillig
 Adam beschreibt seinen Humor als trocken und als „Mix aus Stromberg und Jerks“: „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“ Nach eigener Aussage sind 98 % seiner Pointen zufällig. Sein neutraler Gesichtsausdruck gehört dazu. Knossi sagt, er „geht zum Lachen in den Keller“.
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11950 · offenbar Adam spielt nebenbei Improtheater: „ich mache Impro-Theater nebenbei und das ist mir dann auch häufig aufgefallen, je einfacher, desto schwieriger“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=4323 · Koblenz, er habe seit zwei Jahren einen Butler namens James: „Die heißen echt alle James. Das ist unfassbar.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=3985 · unter dem Trailer steht, er sei „der neue Oliver Pocher“. Seine Klarstellung: „dass mein Humor zum Beispiel nicht darauf aufbaut, andere Leute zu denunzieren“
 - 2021-11-14 (Upload) · https://youtu.be/Yvqz_c9Wwtg?t=62 · „adam hat eine ganz eigene art von humor“, „trockener humor“
 - 2022-12-17 · https://youtu.be/fw54o7C78Q4?t=827 · „98 % sind zufällig … wenn ich ernste Sachen sage, lachen die Leute“
 - 2023-02-20 · https://youtu.be/OuXA1ciZGTQ?t=586 · Gesichtsausdruck immer neutral, beim Friseur gefragt, ob er traurig sei
 - 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=1151 · „gerade wollte ich meinen eigenen Stream verlassen“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1956 · Epcot, erst strengste Taschenkontrolle, drinnen gibt es Schwerter zu kaufen: „Hier verkaufen sie Schwerter. Das ist mein Humor.“
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1265 · „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3005 · Podcast: Witze über die Eigenschaften anderer mag er schon „aus handwerklicher Sicht“ nicht, sie seien zu einfach, und die Leute hätten sie „schon tausendmal gehört“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3055 · Podcast: „Was findest du denn witzig?“ – „Boah, ich lache ja generell eigentlich nie.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3082 · Podcast, gleich danach: „Mein nach außen hin Lachen erfreut sich immer größerer Gesundheit“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8102 · Podcast, sein Lieblingswitz, den niemand versteht? „die sind immer so flach, dass die eigentlich alle verstehen“. Bei seinem eigenen Vortrag „würde ich wahrscheinlich manchmal selbst einschlafen“
 - 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=1590 · Knossi: „Er geht zum Lachen in den Keller“
 
 ### Telefonterror durch Zuschauer
@@ -535,6 +583,8 @@ Adam saß mit etwa 22 im Publikum von TV total und Schlag den Raab („das war d
 - 2023-11-30 (Upload) · https://youtu.be/txNHBIq-W1Q · drei Tage im Big-Brother-Haus mit Knossi und Fritz Meinecke
 - 2024-01-28 · https://youtu.be/dguJfcO6Ix0?t=2002 · hat gerade erst mit Harry Potter angefangen und fragt in Orlando, ob Bücher oder Filme
 - 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=1011 · schaut privat „Herr Anwalt“ auf TikTok: „was ändert sich eigentlich nächsten Monat? Dann bist du meine erste Anlaufquelle.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3226 · Podcast: Kaum volljährig, kaufte er sich eine BahnCard und fuhr „zu den ganzen Studioproduktionen“, auch zu TV total. Dass er heute selbst „vor der Kamera den sogenannten Hampelmann machen“ kann, findet er „super geil“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7947 · Podcast, seine heimliche Schwäche: „Schlag den Star. Ist das ein Guilty? Ich guck sonst nicht Fernsehen.“
 - 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=615 · erklärt am Rande eines Drehs, wie Fernsehen geht: „Da wird dann jetzt nochmal künstlich der Abgang extra gefilmt, damit sie es dann einschneiden können.“
 - 2026-04-26 · https://youtu.be/ilYym2LFz14?t=896 · mit ca. 22 im Publikum von TV total und Schlag den Raab
 - 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=37 · Kandidat bei einer großen TV-Quizshow
@@ -573,6 +623,7 @@ Das ist die durchgängigste Aussage über Adam: Er trinkt (fast) keinen Alkohol,
 - 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1055 · Nikotinbeutel: „noch nie etwas so sehr abgelehnt“
 - 2023-04-11 · https://youtu.be/7egdG4gxRYs?t=2341 · „ich muss wirklich nicht trinken oder kiffen, um in diese Stimmung reinzukommen“
 - 2023-10-07 · https://youtu.be/VxQD0s4hQmw?t=753 · mag süße Fertigcocktails, weil man den Alkohol nicht merkt: „Während ich trinke, habe ich keine Ahnung, wie viel Alkohol.“
+- 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=1254 · im deutschen Restaurant in Texas: „das ist sehr, sehr untypisch deutsch, aber ich bin kein Biertrinker“. Er nimmt Limonade
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c · [kein Gag] „schwere Kindheit, deswegen nehme ich keine Drogen“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=97 · kein Widerspruch: Ein Besucher vermisst Cola-Korn, Adam macht daraus eine „Marktanalyse“ und plant einen eigenen Stand
 - insgesamt mindestens 30 Erwähnungen
@@ -592,14 +643,14 @@ Adam trinkt keinen Kaffee. Er hat ihn einmal probiert und fand ihn „fürchterl
 ### Stilles Wasser, Leitungswasser – und keine Kohlensäure
 Wasser nennt Adam sein „Lieblingsthema“. Er liebt Leitungswasser, trinkt manchmal sogar im Restaurant aus dem Wasserhahn und sucht Trinkwasserquellen. Kohlensäure verträgt er nicht („Ich bin dann ein sogenannter empfindlicher Mensch“). Sein „Kick“ sei, richtig durstig zu sein und dann Wasser zu trinken.
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=4789 · beim Bier mit Tom kommt offenbar Adam nicht hinterher: „Aber so schnell kann ich nicht, allein wegen der Kohlensäure.“
-- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=435 · liebt Leitungswasser
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=435 · „ich liebe Leitungswasser zu trinken in Krakau. Äh, in Deutschland. Sorry.“
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1574 · Wasser als „Lieblingsthema“
 - 2018-05-24 · https://youtu.be/dETFBlka8cc?t=766 · „Deutschland hat ja sehr sauberes Trinkwasser.“
 - 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1254 · „Getränke ohne Kohlensäure – wie sich das rumgesprochen hat“
 - 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=1136 · trinkt im Restaurant manchmal aus dem Wasserhahn
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c · Kick: richtig durstig sein und Wasser trinken
 - 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=962 · „Ich bin kompliziert. Ich trinke nur ohne Kohlensäure“
-- 2025-08-22/24 · https://youtu.be/ku66H89XTEc?t=862 · „Stilles Wasser ist wirklich das Beste“
+- 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=862 · „Stilles Wasser ist wirklich das Beste“
 
 ### Keine Schärfe, kein Koriander
 Scharfes Essen verträgt Adam nicht. Schärfe wirke bei ihm „zehnfach“, und er weinte schon am Tisch. Fans geben ihm trotzdem gern Profi-Soßen. Koriander „gehört verboten“, weil er „nach Seife“ schmeckt.
@@ -610,6 +661,7 @@ Scharfes Essen verträgt Adam nicht. Schärfe wirke bei ihm „zehnfach“, und 
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c · versehentlich Scharfes gegessen und am Tisch geweint
 - 2025-01-25 · https://youtu.be/7EESxS1l9fA?t=947 · Chili-Shot, Fans geben ihm direkt Profi-Level-Soße
 - 2025-02-02 · https://youtu.be/eeNhLNjw0gU?t=615 · Candy-Chili-Roulette: „Ich nicht. Ich esse das jetzt nur wegen der 50-50 Chance.“
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=468 · Widerspruch, Messe Leipzig, Käsestand: „Knoblauch, Paprika, Jalapeño. Das sind ja direkt meine Sorten hier.“
 - 2025-09-13 · https://youtu.be/ZZD8PeUuVGM?t=924 · Schärfe „wirkt bei mir zehnfach“
 - insgesamt 21 Erwähnungen
 
@@ -622,9 +674,13 @@ Adam ist bekennender Bahnfan. Er reiste jahrelang mit BahnCard 100 (1. Klasse) u
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=484 · Bahnübergänge in der Kindheit
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8908 · „Ich lebe ja nirgendswo, außer in der Bahn“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=4768 · kennt den ersten Zug ab Hamburg-Altona, „die um vier Uhr morgens fährt, die nehme ich immer, wenn ich Freitagabend die letzte Bahn verpasst habe“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2462 · ohne Ziel losfahren? „Das mache ich immer, aber nur mit dem ICE.“
 - 2018-03-29 · https://youtu.be/QuPqjF-hmGY?t=1299 · „Ich bin ja ein großer Freund von Schattenbahnhöfen.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=313 · liebt die Bahnstrecke Frankfurt–Koblenz am Rhein
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3218 · Koblenz, Ankunft der Seilbahn mit Bahnansage: „Genau 19 Uhr, wir sind pünktlich wie die Eisenbahn.“
+- 2018-06-21 · https://youtu.be/wINjK2SQkEM?t=960 · Wolfsburg, am Bahnhof steht ein ICE: „Warum ist der ICE hier in Wolfsburg?“ … „Warum hält er denn da?“
 - 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=236 · „Adam ist Bahnfan“, will sich an einen Güterzug anhängen
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1678 · Epcot, die Modelleisenbahn im Deutschland-Pavillon steht still. Adam bietet sich als Fachmann an, er hatte ja mal eine BahnCard 100
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=861 · verteidigt die Deutsche Bahn: In New York erfährt man das Gleis erst Minuten vor der Abfahrt, in Deutschland passe die Angabe meistens
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=1075 · jahrelang Hunderte Kilometer mit der Deutschen Bahn
 
@@ -639,6 +695,7 @@ Adam ist bekennender Bahnfan. Er reiste jahrelang mit BahnCard 100 (1. Klasse) u
 
 ### Hunde und Tierschutz
 Adam liebt Hunde, vor allem große, und er streichelt gern „dicke Tiere“. Ein Erzähler-Gag lautet: „niemals würde Adam einen Hund elendig krepieren lassen“, in Erinnerung an einen Hund in einem Transporter in Dortmund. Aus Tierschutzgründen lehnt er Haikäfigtauchen, Kamelreiten und Zoobesuche ab (Idee „Anti-Zoo-Besuchstag“) und kauft keinen Hut aus Biberfell.
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=569 · New York 2014, im Central Park möchte er die Hunde interviewen, nicht die Besitzer. Er darf: „Wuff, wuff, wuff!“
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=541 · Haikäfigtauchen als Tierquälerei abgelehnt
 - 2018-11-15 · https://youtu.be/FrjCqmM3a7Y?t=0 · bellender Hund im Transporter in Dortmund
 - 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=931 · „ich mag doch große Hunde“
@@ -661,6 +718,7 @@ Im November 2017 gibt Adam vor dem Danziger Riesenrad „ein bisschen“ Angst z
 - 2023-10-22 · https://youtu.be/vu9g-V6aRtA · Widerspruch: Höhenangst und Angst vor Fahrgeschäften
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=350 · Korbschlitten ohne feste Bahn: „Die nächste Achterbahn, wo man einfach in einer Gondel sitzt, die sehr stark gehalten wird, die lobhudel ich dann in den Himmel“
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=1100 · bei Fahrgeschäften krampft immer ein Muskel
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2984 · Epcot, nach der Achterbahn enttäuscht über das Tempo: „97? Ah ja, das ist ja weit entfernt von 100.“
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=1139 · nach eigener Aussage „sehr gut schwindelfrei“, auf der gläsernen Platte über New York kribbelt es noch nicht
 - 2025-07-27 · https://youtu.be/pgo5rmDcsbI?t=850 · „nur für die ganz großen Angsthasen wie mich“
 - 2025-10-18 · https://youtu.be/wq3WGVfjJrQ · Adam hat Höhenangst
@@ -682,9 +740,12 @@ Adam sammelt Kühlschrankmagnete als Souvenir. Er nimmt nur schöne 3D-Relief-Ma
 
 ### Super Mario, Retro-Spiele, Pokémon
 Super Mario hat Adams Jugend geprägt. Bei Mario-Merch „werde ich natürlich auch wieder schwach“, und er springt auf die Schildkröte. Pikachu ist „das einzige Pokémon, das ich namentlich kenne“. Age of Empires 2 spielt er mit den Portugiesen. Manche Spiele beginnt er aus Angst vor Sucht gar nicht.
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=2125 · New York 2014, er will ein Mario-Maskottchen wachsen lassen, erst mit Trinkgeld, dann mit Pilzen: „Mushrooms? Ja, Pilze.“
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=2336 · New York 2014, der verkleidete Mario nimmt nur Scheine, „keine Coins“: „Ich weiß nicht, was mit ihm ist.“
 - 2017-07-06 · https://youtu.be/YKOWUZebxEw?t=12975 · offenbar Adam am Spieltisch: „Kennen Sie das digitale Tetris? Ich habe das verschlungen als Kind.“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=248 · „sowieso großer Fan“ der VR-Brille Oculus Rift
 - 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=211 · „sogar die Schildkröte, auf die ich immer raufspringe“ (Mario-Fan)
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=763 · Gamescom 2022: „das Einzige, was ich jetzt noch zocke, ist Age of Empires 2“. Ein Jahr ohne Computerspiele? „Da würde ich hammermäßig darauf verzichten.“
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=725 · Super Mario hat Adams Jugend geprägt
 - 2022-12-18 · https://youtu.be/j-thOAKXj7Y?t=202 · Pikachu, „das einzige Pokémon, das ich namentlich kenne“
 - 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1681 · manche Spiele aus Angst vor Sucht nie begonnen
@@ -708,6 +769,7 @@ Ab 2018 kündigt Adam einen „irgendwann geplanten Lego-Stream“ an und bekomm
 
 ### Musik: Deutschrap
 Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Rapmusik mit Beleidigungen“ wegen des festen Takts. Als Jugendlicher hörte er Sido „rauf und runter“. Später chillte er mit Sido auf einer Kreuzfahrt, und Sido sagte, er schaue Adams Streams. Musicals mag er nicht, „weil ich nicht will, dass sie singen“.
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1556 · New York 2014, auf Englisch: Deutschland habe auch einen Jay-Z, und zwar „Kollegah der Boss“ **[kein Gag]**
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=1800 · kennt von Rapper Kollegah schon „seine ersten Zuhältertapes“. Lars zieht ihn auf: „Das weißt du doch auch nur von Juliens Blog.“ **[kein Gag]**
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=12099 · was er von Braunschweig hält: „Viel! In Braunschweig hab ich das Tonstudio für MC Adam.“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=1144 · zu einem Schüler, der rappt: „Ich mach auch manchmal Rap, aber ich hab mir so eine eigene Rolle dafür gegeben.“ Gemeint ist offenbar MC Adam
@@ -717,6 +779,9 @@ Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Ra
 - 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=1820 · keine Musicals: „weil ich nicht will, dass sie singen“
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=93 · „Ich höre ja immer sehr asoziale Deutschrap-Musik.“
 - 2024-05-30 (Upload) · https://youtu.be/TDqd2fxMuJs?t=89 · Sido als Jugendlicher gehört, Sido schaut Adams Content
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8362 · Podcast: „Ich bin absolut unmusikalisch.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8391 · Podcast: „ich höre sehr gerne deutsche, aggressive Rapmusik“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8458 · Podcast: „seit zwei Jahren“ versucht er, ein Rap-Battle live zu streamen. Vom Rap-Treffen Tapefabrik in Wiesbaden hat er schon gesendet
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=701 · Kollegah hat er „in der Kindheit sehr, sehr viel gehört“ und bewundert die Ausdrucksweise: „Er benutzt keine Füllworte.“ **[kein Gag]**
 - 2025-04-13 · https://youtu.be/kAsOQGDuzSE?t=1894 · „Ich liebe deutsche aggressive Rapmusik mit Beleidigungen“
 - 2026-04-26 · https://youtu.be/ilYym2LFz14?t=940 · „Ich lag mal mit Sido live im Bett – auf einer Kreuzfahrt“
@@ -745,6 +810,7 @@ Adam „liebt Automaten“ (Cola-Automaten, Japan) und Glücksräder. Er liebt P
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=392 · Probieren und sagen, man komme später vorbei: Dann „habe ich so ein schlechtes Gewissen, dass ich einfach zurück gehe und einfach Käse kaufe“
 - 2018-04-12 · https://youtu.be/SEtlRc4L1Oo?t=638 · „Er liebt Automaten“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=2079 · „Einkaufswagenrennen fahren – ich liebe das.“
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=602 · Freiburg, er isst Automatensalat mit dem Löffel von einem Eis, denn: „eigentlich gibt es überall, wo es Eis gibt, auch einen Löffel.“
 - 2023-10-16 (Upload) · https://youtu.be/ML6TPNA8oWo · Adam liebt Probierstände
 - 2023-12-02 · https://youtu.be/Rk8wBt3yK2A · „meine Tombolasucht“
 - 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=2429 · Fazit zum Hafenfest: „Das Krasseste war tatsächlich gar nicht das Entenrennen, sondern dieser Uhrenautomat.“
@@ -771,6 +837,7 @@ Adam macht Umwege von bis zu 1,3 km, um über Fallschutzboden zu gehen. Er liebt
 Adam schreibt Gedichte als Hobby, und das Team nennt ihn „Gedichtgroßmeister“. Er liebt Stimmen-Imitation und Synchronsprechen und setzt in Streams und im BrunnenTV-Format verschiedene Stimmen ein.
 - 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=5980 · eine Parodie aus der Box erkennt er als seine eigene: „das ist eigentlich immer die Stimme“, die er aufsetze, „wenn ich irgendjemand nachmache“
 - 2023-02-16 · https://youtu.be/x4nocgAkve8 · liebt Synchronsprechen und Stimmen-Imitation
+- 2023-08-20 · https://clips.twitch.tv/BigAbstemiousRedpandaAsianGlow-CNG_5YtBMRA1vbQx · Hannover, Tierfilm-Kommentar zu einer Vorführung mit Musik: „Manchmal bedarf es nur wenige Klänge, um die Welt zu begreifen.“ Und nach langer Pause: „Das Pferd.“
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1183 · „in meinen Streams setze ich auch verschiedene Stimmen ein“
 - 2023-11-30 (Upload) · https://youtu.be/txNHBIq-W1Q?t=8 · „Auch ich habe damals Gedichte geschrieben“
 - 2023-12-13 (Upload) · https://youtu.be/qlnD2BQSGS0 · Adam schreibt Gedichte (wiederkehrend)
@@ -814,10 +881,12 @@ Adam isst seit Jahren weitgehend kein Fleisch. Er beschreibt es als „schleiche
 ### Süßigkeiten: „mein Laster“
 Süßes ist Adams größte Schwäche. Er nennt sich „zuckersüchtig“, sagt „300 Kilogramm Gummibärchen ist eigentlich meine Tagesdosis“ und nimmt sich jedes Jahr vor, weniger Süßes zu essen. Seine Ausreden sind legendär: Die Waffel zählt „noch unter Frühstück“, und alle drei Tage gibt es eine „Verabschiedung“ von Süßigkeiten. 2017 hieß es dagegen, er sei „kein großer Schokoladenfan“.
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2930 · nicht so der Schokofreund (2017)
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=141 · sogar Chilipulver: „gleich am nächsten Tag, war alles weg, weil ich so eine kleine Naschkatze bin“
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=490 · in Zürich: „Das ist, glaube ich, die teuerste Schokolade, die ich je gekauft habe.“ Er schätzt 7,50 bis 9 Franken
 - 2022-11-09 · https://youtu.be/qB0bojQho3Y?t=120 · kandiertes Obst in Japan: außen „wie bei diesen Jahrmarkt-Obst-Teilen“, innen „sehr, sehr glubschig“
 - 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=675 · Schokobananen mit Kokos in Vorarlberg: „Aber ich fände es ohne Kokos irgendwie geiler und klassischer.“
 - 2023-04-26 · https://youtu.be/XRwjv__9TuI?t=599 · „Ich bin zuckersüchtig“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2281 · Epcot, der Erdbeer-Drink ist nicht süß: „Das ist total sauer. Das mag ich nicht.“
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1165 · vegane Kaustreifen erkennt er sofort: „Das sind die Veganen, die kleben so übelst.“
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=55 · „Adams größtes Problem: Süßigkeiten“
 - 2024-08-22/25 · https://youtu.be/3tvfJlWPcZs?t=340 · sein Trick: „okay, ich esse jetzt was Süßes, aber ich übertreibe nicht“, es muss nicht mehr die ganze Tüte dran glauben
@@ -855,7 +924,7 @@ Adam fragt überall nach Döner- und Kebappreisen, auch in Vilnius, wo es keinen
 Statt eines Big-Mac-Index führt Adam einen „Crêpe-Index“ mit einem Durchschnitt von ca. 4,50 €. Den teuersten der Runde hat nicht er gegessen, sondern ein Begleiter in London: 28 € für zwei. Preise vergleicht er überall mit Frankfurt.
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=4579 · „Ich finde es auch andersrum etwas suspekt, wenn Schokolade zum Beispiel teurer ist als Fleisch im gleichen Supermarkt.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=10658 · Eispreise 2018: in Gifhorn kostet die Kugel einen Euro, in Frankfurt viel mehr. „Deswegen komme ich jetzt zukünftig immer hierher einfach.“
-- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3421 · Döner in Koblenz 3,50 € und mehr, „nicht Frankfurter Preise“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3421 · Döner in Koblenz „zwischen 3,50 und 4 Euro“: „kein Frankfurter Preis, da sind die deutlich teurer“
 - 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=98 · Miami: „Wir haben es hier mit der drittärmsten Stadt der USA zu tun und trotzdem haben sich die Preise gewaschen.“
 - 2024-06-14 · https://youtu.be/3H5WEmxqjsU?t=1027 · „Crêpe-Index“, Durchschnitt ca. 4,50 €, teuerster eines Begleiters: London, 28 € für zwei
 - 2024-06-14 · https://youtu.be/3H5WEmxqjsU?t=1163 · Zimt-Zucker-Crêpe auf der Fanmeile: 5,50 €
@@ -916,6 +985,7 @@ Adam übernachtet möglichst günstig und fährt lieber nachts zurück. Hotels n
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=8075 · „Ich achte halt immer darauf, dass ich die Zimmer sauber hinterlasse“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=7694 · fährt heim, weil das Ticket fünf Euro günstiger war als die Übernachtung
 - 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=120 · zeigt wie üblich sein Hotelzimmer
+- 2022-12-17 · https://clips.twitch.tv/SucculentCaringPorpoiseFailFish-a32cukV3yd5HGQ1e · Hannover: Bei einer LAN-Party schläft man in der Halle und nicht im Hotel, also verspricht er es für die nächste DreamHack, „Aber es kann sein, dass ich wichtige Termine habe“. Auch im Video: https://youtu.be/y5eaT0EBdb0?t=547
 - 2023-04-11 · https://youtu.be/7egdG4gxRYs?t=1006 · braucht keine beheizten Fußböden
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=1583 · schläft im Tourbus, prüft ständig, ob der Stream noch läuft
 
@@ -925,12 +995,14 @@ Adam hat „eine lange Tradition“, auf Dinge zu springen: Bücherstapel, Karto
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=551 · „Ich habe eine lange Tradition, dass ich auf irgendwelche Pappstapel drauf springe.“
 - 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=211 · die Schildkröte, „auf die ich immer raufspringe“
 - 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=59 · „Karton-Stapel, auf die bin ich mal gesprungen“
+- 2022-05-08 · https://clips.twitch.tv/SlickCooperativeIcecreamDatSheffy-hWcYUxgGpFe8ZXCh · Palma, auf der Bimmelbahn, die nichts kostet: „Das ist ja scheiße, ich wollte illegal mitfahren. Der Reiz ist jetzt weg.“ Auch im Video: https://youtu.be/umCEly-B8Qg?t=351
 - 2024-06-28 · https://youtu.be/j9L6xqmoIOM?t=111 · sprang „vor ein paar Jahren, als ich ein Niemand war“, in Kartonstapel
 
 ### Mitleidskäufe und Großzügigkeit
 Adam kauft gern bei kleinen Händlern: „wenn eine Oma drei Stunden nichts eingenommen hat, dann kaufe ich halt erstmal was“. Wer Essen statt Geld will, bekommt Essen (interne Regel) [kein Gag]. Er verschenkt Messe-Funde an Fans. Eine Spende von einem 11-Jährigen lehnt er ab.
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=8477 · auf der Rechnung in Augsburg fehlt das erste Getränk. Er weist selbst darauf hin, aus 30,40 werden 33,40 Euro
 - 2017-11-09 · https://youtu.be/BV_iYYq7ErE?t=350 · „ich kaufe immer gerne ein, damit die Leute auch ein bisschen Geld verdienen“
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=666 · Freiburg, Automat einer sozialen Werkstatt: „Aber komm, Mitleidskauf, hier die vier Euro.“ Der frühe Beleg für das Wort
 - 2022-11-24 · https://youtu.be/kfP-NFIRhgo?t=463 · [kein Gag] interne Regel: Essen statt Geld
 - 2022-12-01 · https://youtu.be/KFcfbK3_UnU?t=1236 · Mitleidskäufe auf Twitch
 - 2023-07-30 · https://youtu.be/jSAhkodse5Q?t=1572 · „ungewöhnlich hoher Fokus darauf, andere Leute zu beschenken“
@@ -949,11 +1021,14 @@ Adam spricht „ein bisschen Polnisch“ und führt 2025 sogar ein ganzes Interv
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1018 · Widerspruch: die ersten beiden Harry-Potter-Bücher auf Plattdeutsch gelesen
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=7123 · Türkisch versucht, aufgehört
 - 2019-03-14 · https://youtu.be/TPQiP8jZ2Xo?t=102 · „I'm visiting every Thursday another city“ ist grammatisch falsch
+- 2023-09-16 · https://clips.twitch.tv/FreezingDistinctGiraffeCclamChamp-op-0Gj-4y-du8ACt · Krakau, eine Durchsage in seiner Stimme: „So spreche ich Polnisch ohne Akzent? Das ist ja geil.“
 - 2024-01-21 · https://youtu.be/CEKhS2Jxkeg?t=1458 · zwei Monate Sprachschule in Miami für „10k“: „Das wollte ich als Jugendlicher immer machen, aber ich hatte immer keine Kohle.“
 - 2024-02-04 · https://youtu.be/7Gos6aPOktI?t=760 · über Leute, die wegen Mangas Japanisch lernen: „Und ich werde auch bald einer davon sein.“
+- 2024-03-24 · https://clips.twitch.tv/FlaccidUglyWalrusHoneyBadger-n4svpJwOb4eQy7WD · Leipziger Buchmesse: „Wollt ihr den ultimativen Polnisch Flex? Eine Minute reden, keiner versteht was.“
 - 2024-03-26 · https://youtu.be/4Fkmi5RofwM?t=794 · schaut alle Filme auf Englisch
 - 2024-08-27 · https://youtu.be/8NhQ1MFGqrM?t=1061 · unterhält sich auf Sylt mit der Händlerin Božena auf Polnisch, zu Hause lief polnisches Fernsehen: „Ja, ich hatte TVN und TVPolonia“
 - 2025-01-25 · https://youtu.be/7EESxS1l9fA?t=1520 · ein komplettes Interview auf Polnisch
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8039 · Podcast: „ich habe immer in der Schule gelernt, was ich nicht lernen sollte, und dann habe ich Polnisch gelernt statt Französisch“
 - 2025-10-11/12 · https://youtu.be/0SByy30PVz0?t=1336 · spricht kurz Polnisch
 - insgesamt 61 Polen- und Polnisch-Erwähnungen
 
@@ -966,6 +1041,8 @@ Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will e
 - 2024-08-03 · https://youtu.be/DEDUCnEXSjw?t=959 · Geschäftsidee Käsespätzle
 - 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=182 · auf der Spielemesse, Karten gibt es ab 100 Stück: „Aber so ein Streamer-Quartett wäre schon geil.“
 - 2025-01-25 · https://youtu.be/7EESxS1l9fA?t=103 · „SkylineTV-Live-Eisdiele“: Himbeere, Zimt
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=2649 · Podcast: Mit zwölf legte er sich eine gebührenpflichtige 0190-Nummer zu, 3 Mark 63 pro Minute. „Es hat nur leider keiner angerufen“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=2678 · Podcast, die Werbung dafür: eine Tombola, „Tolle Gewinne!“ stand mit Füller auf selbst geschriebenen Flyern. Omas hielten ihn im Regen für den Zeitungsausträger und schenkten ihm Kekse. Sein Urteil: „ist vielleicht doch ein bisschen Scam auch“
 - 2026-04-19 · https://youtu.be/HsdGNQONajg · Adam hat oft „Geschäftsideen“ (Running Gag)
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=97 · „CKS“, der eigene Cola-Korn-Stand für nächstes Jahr (Witz mit einem Besucher)
 
@@ -984,6 +1061,7 @@ Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „p
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=3762 · seine Masche an Buden, die gerade zumachen: „Ich hätte gerade was hier gekauft. Schade, dass Sie gerade zumachen“, „mache ich dann immer so“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=12906 · „erstmal generell hasse ich das, wenn andere Leute einem die Tür nicht aufhalten“ (offenbar Adam)
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=234 · desinfiziert die Hand „in zwei Sekunden“, „polnischer Trick von meiner Mutter“
+- 2022-10-15 · https://clips.twitch.tv/FrigidColorfulPorcupineKappaRoss-qMpoeKGGwTBwOezb · Bern: „Ich habe kein Gesichtsgedächtnis. Der Linke, ne?“ Auch im Video: https://youtu.be/7jWGNa7FQm0?t=1354
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1268 · SIM-Karten-Nadeln überall (Portemonnaie, Rucksack)
 - 2023-07-30 · https://youtu.be/lmAkhQf6urA?t=43 · „Ich guck dich sehr oft, tatsächlich.“ Er: „Das ist mir immer unangenehm, wenn das jemand sagt. Aber ich freu mich sehr darüber.“
 - 2023-10-12 (Upload) · https://youtu.be/oDTua74vYdk · Links-rechts-Verwechslung
@@ -991,6 +1069,7 @@ Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „p
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c?t=227 · „ich verliere immer ungefähr 10 % meines Geldes“
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=101 · wieder Selbstbedienungskassen: „ich habe immer dann keinen Bock, das Personal zu ersetzen“
 - 2025-05-31 · https://youtu.be/-aQL1RtnzYk?t=376 · kann sich Gesichter nicht merken, den „Fahrradmenschen“ erkennt er erst am Fahrrad
+- 2025-06-17 · https://clips.twitch.tv/BashfulHonestPieBrokeBack-TGZVuvams4WtZrQL · Berlin, zu einem Stammzuschauer: „Ich versuche, mein Gesichtsgedächtnis zu trainieren, dass ich dich erkenne.“
 - 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=284 · erkennt Gesichter schlecht
 
 ---
@@ -1029,9 +1108,11 @@ Die Live-Zuschauerzahlen steigen über die Jahre stark. Am 21. Januar 2017 gelte
 - 2019-02-07 · https://youtu.be/63Zlj_hJAIo?t=151 · Las Vegas, Rekord: 1400
 - 2019-02-21 · https://youtu.be/ebEfzu1IA5U?t=12 · etwa 5500 Zuschauer bei YouTube (Hörfehler möglich)
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=336 · nicht Adams Zahlen: Gespräch mit offenbar Tanzverbot über Hype-Wellen, „Ich will immer 15.000, 20.000 Zuschauer haben, weißt du?“ (6:26)
+- 2022-12-23 · https://clips.twitch.tv/AbstemiousBrightSalsifyTooSpicy-ohgRNX37LzSel7Vl · Köln: „Ich habe 6.500 Zuschauer gerade“, ein kleiner Streamer gewinnt dadurch in zwei Minuten mehr als 3.000 Follower
 - 2023-06-29 · https://youtu.be/Pqn6IuXgWUw?t=789 · beim Splash-Festival: „Krass, wie viele gucken zu?“ – „Gerade in der 3.732.“
 - 2023-07-15 · https://youtu.be/gfpDB6KsCCs?t=872 · nur ein kleiner Teil schreibt im Chat: „wenn man nur die zählen würde, dann wäre ich wahrscheinlich bei vielleicht so einem Fünftel oder Sechstel“
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE · bis zu 21.000 gleichzeitige Zuschauer im Gamescom-Stream
+- 2024-04-20 · https://clips.twitch.tv/LightPerfectAdminChocolateRain-iTG60Gozw7bs5z7M · Berlin, zwei Gäste entdecken die Zahl 6.000 auf seinem Bildschirm: „Vorher waren es nur 3.000. Wenn ihr gleich weg geht, sind es wieder nur 3.000.“
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=1445 · beim LAN-Stream „bei knapp 6000 Leuten“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=27 · 257 Zuschauer zu dem Zeitpunkt
 - insgesamt 140 Zeilen mit Zuschauerzahlen
@@ -1081,12 +1162,17 @@ Adams Technik-Markenzeichen ist das Bündeln vieler Mobilfunkverbindungen. 2017 
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=79 · gebündelt: Orange, Play, Plus, Vodafone, Telekom **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU · Hotspots „SkylineTV_1“ und „SkylineTV_2“, Rucksack „glüht“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=5976 · nach seinem LTE-Tarif gefragt: „Das sind Tausende.“ Darunter eine geliehene Karte seiner Schwester
-- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · „am Ende alle Anbieter gekauft und packe sie alle zusammen“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · „am Ende habe ich mir alle Anbieter gekauft und die packe ich alle zusammen“
 - 2018-11-16 · https://youtu.be/PhPI5puqP5Q?t=452 · 15 LTE-Verbindungen für den ersten 4K-Stream
+- 2021-09-18 (Upload) · https://www.twitch.tv/videos/1152171105?t=0m41s · Making-of zum Angelcamp 2, vor einem Koffer mit 14 Modems: „Wenn irgendjemand ein spontane Internet braucht, dann schmeißt man dem einfach ein Handy zu.“
+- 2023-06-02 (Upload) · https://www.twitch.tv/videos/1835536144?t=2m47s · Parookaville: Die deutschen Masten waren überlastet, also suchte er den niederländischen, „liebe Bundesnetzagentur, ich habe mich komplett legal verhalten“
 - 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=425 · SIM-Karten für Kanada am Flughafen: „235, glaube ich.“ Gerechnet hatte er mit „3 mal 70, sind 210“, dann kam die Steuer dazu
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=1177 · 13 Modems auf der Messe, obwohl ein Handy reicht: „Aber einfach nur weil wir es können“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5684 · Podcast, so einfach erklärt er das Bündeln: „wenn du zwölfmal schlechtes Netz hast oder 14, 15 Mal schlechtes Netz, dann hast du trotzdem einen geilen Stream, weil du einfach die Summe nimmst“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8142 · Podcast, der Titel seiner Biografie: „13 SIM-Karten waren nicht genug.“
 - 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=816 · „Ich träume auch immer nur von SIM-Karten.“
 - 2026-04-26 · https://youtu.be/ilYym2LFz14?t=506 · „Ich brauchte 15 SIM-Karten“
+- 2026-04-26 · https://www.twitch.tv/videos/2758671542?t=1m32s · Bröllin, live bei Joko und Klaas: „Aber ihr seid auch wieder in der Pampa, ich brauchte 15 SIM-Karten.“
 - insgesamt 29 SIM-Erwähnungen
 
 ### Rucksack mit Lüfter
@@ -1124,7 +1210,7 @@ Die Ausstattung ändert sich über die Jahre: 2017 eine Kamera für 400 € und 
 - 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=8 · erstmals Megafon, „ein sehr wichtiges werkzeug für eskalationen“
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=24 · nicht Adams Setup: Max Schradins selbst gebasteltes Gerät kostet offenbar 200 bis 300 €
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=695 · repariert seine Kamerahalterung mitten auf dem Weihnachtsmarkt: „ich hab teilweise auch einfach Scheren benutzt und hab mich jetzt gewundert, dass das irgendwie so völlig verdeichselt ist“
-- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2377 · die Startkamera ist nicht mehr funktionsfähig
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2377 · Scherz vor einer uralten Kamera in der Disney-Dekoration: „Guck mal Leute, mit der Kamera haben wir damals Skyline TV Live begonnen.“
 - 2024-08-22 · https://youtu.be/gnnqAqx1kZc?t=157 · Messe-Speedrun „heute ohne Kameramann“, er filmt selbst mit einer neuen Actionkamera
 
 ### Selbst programmiert: Server, Apps, Einblendungen
@@ -1133,10 +1219,16 @@ Adam programmiert vieles selbst: den Chat-Replay, die Durchsage-App für Android
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8804 · Chat-Replay selbst programmiert
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9869 · bewusst nicht programmiert: Spendernamen mit Durchsagen verknüpfen
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · Technik zu 60 % selbst gebaut oder programmiert
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12916 · Koblenz, er ändert unterwegs den Preis der Durchsagen und sieht den Mauszeiger nicht: „das sind auch so triste Probleme meines Alltags“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=7122 · laute Stimme in der selbst programmierten Android-App
 - 2019-04-01 (Upload) · https://youtu.be/C5ClUjzA9pI?t=267 · Server im Frankfurter Rechenzentrum für Einblendungen
-- 2024-02-16 (Upload) · https://youtu.be/6xkhYDLNkFk · programmiert eigene Stream-Anwendungen
+- 2023-08-20 · https://clips.twitch.tv/EnthusiasticWiseChamoisNononoCat-tVxI6S1Veh54qMhy · Hannover, sein eigener Chatbot sagt ständig „oder auch nicht“: „Ich habe dich programmiert und ich möchte nicht, dass es jetzt hier so in meinem Stream aussieht, als wenn du dumm bist.“
+- 2024-01-13 · https://clips.twitch.tv/EnthusiasticFlaccidMallardSSSsss-aGa_Bh0F-UbGMpc2 · Bad Salzschlirf, „IRL 2.0“: Er geht durch eine programmierte Tür in eine virtuelle Welt und muss durch dieselbe Tür zurück, „sonst hängt sich meine komplette Programmierung auf“. Auch im Video: https://youtu.be/6xkhYDLNkFk?t=0
+- 2024-01-13 · https://youtu.be/6xkhYDLNkFk · programmiert eigene Stream-Anwendungen
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5783 · Podcast: „dieses ganze Ökosystem“ für Einblendungen und Einspieler per Handy hat er programmiert, „als es sowas noch gar nicht kommerziell gab“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=6048 · Podcast: Die lustigsten Stellen sucht ihm ein Algorithmus heraus, er erkennt, wo im Chat viel „LUL“ stand. Das Archiv zu pflegen „ist für mich wie Meditieren: Ich male kein Mandala aus, sondern ich lade halt das neue Material hoch“
 - 2025-03-20/26 · https://youtu.be/4qq7M2erKg0?t=1625 · „ich programmiere lieber den ganzen Tag an solchen Abstimmungssystemen“
+- 2026-08-01 · https://clips.twitch.tv/SuspiciousHotTrayTBTacoRight-m04IgbIGdkWLp6z6 · Wacken: „Ich programmiere noch manuell. Ich bin noch vom alten Eisen.“
 
 ### Delay und Netz
 Die Stream-Verzögerung liegt 2017 bei etwa 8 Sekunden, 2018 bei etwa 10. Funklöcher wie in Elend oder auf Rügen überbrückt Adam mit mehreren Providern. Teils misst er nur 0,27 Mbit/s („das reicht für gar nichts“).
@@ -1149,6 +1241,7 @@ Die Stream-Verzögerung liegt 2017 bei etwa 8 Sekunden, 2018 bei etwa 10. Funkl�
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=744 · Stream-Delay rund 10 Sekunden
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=3929 · sechs Provider gekoppelt, um auf Rügen in Full HD zu streamen
 - 2018-08-15 (Upload) · https://youtu.be/Ekse_kKipRo?t=30 · durchschnittlich 0,27 Mbit/s – „das reicht für gar nichts“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=6425 · Podcast, sein Trick im ICE: die Verzögerung „auf so 20, 25 Sekunden“ erhöht. Fährt der Zug durch einen Tunnel, holt der Stream das nach, „und man hat es als Zuschauer nicht gemerkt“
 
 ---
 
@@ -1183,6 +1276,9 @@ Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte 
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=10247 · 10 Euro Spende: „Das haut die Ticketkosten der letzten zwei Wochen auch wieder raus.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1190 · Tipp aus dem Chat: Datenvolumen bei der Telekom „für 80 Euro im Monat“
 - 2023-08-20 (Upload) · https://youtu.be/szUfE6uucqg?t=96 · mit dem Stream evtl. Verlust gemacht („Berufsrisiko“)
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=1935 · Podcast: „Es ist auch dumm von mir“, denn zu jedem Stream gehören Hunderte Kilometer Anreise, ein Kameramann und ein Hotel. „Diese Streams sind bei mir auch nicht lukrativ“, bezahlt werden sie mit Aufträgen und Werbepartnern
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5664 · Podcast: „Ein Sprichwort bei mir sagt: Wohl dem, der jeden Monat ebenfalls hunderte Euro für Storage ausgibt“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5763 · Podcast, die festen Kosten im Monat: „vierstellig im niedrigen Bereich“
 
 ### Kreditkartenbetrug und Pannen
 2018 wurden in Trier mit gestohlenen Kreditkarten Spenden getätigt. Die Rückbuchungen summierten sich auf insgesamt 1200 €. Ein Zählfeature wurde abgeschafft, weil ein Zuschauer es ausnutzte. 2021 beschädigte jemand den Ladeanschluss des Tesla (Selbstbeteiligung 1000 €).
@@ -1198,7 +1294,7 @@ Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte 
 Ab 2020 gibt es Merch (Cap, Hoodie) im Shop auf skylinetv.live. Dazu kommen der VIP-Bereich und später Werbeverträge. Seine finanzielle Lage beschreibt Adam bescheiden: Er wohnt zur Miete, „spare jedes Jahr weiter“ und sei „nicht so reich, wie er gerade schreibt“. Für 500.000 € würde er nicht aufhören zu streamen.
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14821 · Visitenkarten mit abgerundeten Ecken: „das hat 3,80 Euro extra gekostet“
 - 2019-04-04 · https://youtu.be/Y5QNyLM1Gxg · Merch (Cap, Hoodie) unter skylinetv.live/shop (Beschreibung vom 24.5.2020)
-- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=1392 · „bald eine t-shirt-kooperation“
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=1390 · Gamescom 2022, er soll ein T-Shirt unterschreiben: „Ich glaube ja aus lizenzrechtlichen Gründen nicht, weil ich jetzt schon bald eine T-Shirt-Kooperation habe.“ Offenbar nur ein Scherz
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=1088 · für 500.000 € steuerfrei aufhören? Eher nein, Streaming sei seine große Leidenschaft
 - 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=1203 · der Hersteller der Mini-Adam-Figur druckt ab 50 Stück auch fremde Logos, das Team mag das Original: „Wir sind total happy mit dem Produkt, mit dir.“
 - 2025-10-12 · https://youtu.be/qprz8VpPekI?t=1159 · „Ich bin nicht so reich, wie er gerade schreibt.“
@@ -1246,6 +1342,8 @@ Ab 2020 gibt es Merch (Cap, Hoodie) im Shop auf skylinetv.live. Dazu kommen der 
 - 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=198 · „ich feier kein Weihnachten“
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=1462 · „ich wollte schon immer Kinderanimateur werden“
 - 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=1669 · „Zeitreisen? Ich habe auch schon zwei durchgeführt.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7984 · Podcast, am häufigsten benutzt er das Emoji mit den zwei hochgestreckten Händen, „das kannst du einfach überall benutzen“, sonst die Sternschnuppe: „Das macht die Texte irgendwie schön, finde ich, als Boomer.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5086 · Podcast, was er als Diktator als Erstes einführen würde: „die Verpflichtung“, „mobil lediglich in 4K zu streamen“, und danach „eine Entschuldigungspflicht“ für falsche Tweets
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=275 · Parfüm: „seitdem renne ich vor dem Sprühstoß weg“
 - 2025-05-05 · https://youtu.be/AiUypYYfA60?t=942 · wollte einen eigenen 0-€-Schein drucken lassen
 - 2025-10-11/12 · https://youtu.be/0SByy30PVz0?t=41 · [kein Gag] ein Fan aus Kropp: Sein Vater ist offenbar auf demselben kleinen Hof geboren, auf dem zeitweise Adams Onkel wohnte. „Wahnsinn, wie klein die Welt ist.“

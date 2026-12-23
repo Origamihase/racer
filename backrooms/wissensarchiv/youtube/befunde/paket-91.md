@@ -122,7 +122,7 @@ https://youtu.be/iEuybtca6M8
 - [Gag] 31:42 – Ein Mann chauffiert drei feiernde Frauen nach Wacken, eine Flasche Rhabarberschnaps ist schon leer. Adam: „Ich glaube, die Rückreise wird auf jeden Fall anders als die Hinreise.“ – „Ja, aber die Hinreise war auch schon nicht ohne.“ (Whisper)
 - [Gag] 36:03 – Adam bei den Bauernjungs: Die Leute zögen sich ihre Milch einfach aus dem Tetrapak und dächten, „wird schon jemand machen“. Darauf die Expertenmeinung: „Die beste Milch ist morgens um sechs mit dem Jägermeister. Schön frisch aus der Kuh“. (Whisper)
 
-## LURKGIRLY hinter HALLE 8 getroffen?! 😳 GAMESCOM 2025 🥳 (ku66H89XTEc, Stream 2025-08-22/24, hochgeladen 2025-08-25, video)
+## LURKGIRLY hinter HALLE 8 getroffen?! 😳 GAMESCOM 2025 🥳 (ku66H89XTEc, Stream 2025-08-20/24, hochgeladen 2025-08-25, video)
 https://youtu.be/ku66H89XTEc
 - [Gag] 0:17 – In der Runde um den geplanten Werwolf-Abend gesteht einer, dass er für das Lügenspiel nicht taugt: „Die gucken dir in die Augen und lügen einfach. Und das bricht mich jedes Mal.“ Zuletzt gespielt hat er es „bei Eli in diesem Summercamp“ (offenbar EliasN97). (Whisper)
 - [Gag] 1:11 – Adams Gesprächspartner auf der Gamescom erinnert sich ans Vorjahr: „Du hast mir genau die gleiche Frage gestellt.“ Adam macht daraus einen Suchauftrag: „Okay, Chat, wer ist jetzt so schnell und findet noch die restlichen Fragen, damit wir eins zu eins das gleiche Interview machen können?“ (Whisper)
@@ -205,7 +205,7 @@ https://youtu.be/0BlF0w639no
 - [Gag] 44:15 – Im Urteil des gespielten Prozesses steht, wie man einem Streamer richtig begegnet: Die Klägerin sei selbst schuld, sie „hätte natürlich auch von hinten an die Person herantreten können und wäre dann dementsprechend nicht im Bild gesehen gewesen“. Genau diesen Vorschlag hatte sie vorher (10:17) empört zurückgewiesen. (Whisper)
 - [Gag] 45:50 – Nach dem gewonnenen Spielprozess geht der Streit weiter: „Die Kamera wüst in die Gegend.“ – „Ich halte ja nicht wüst in die Gegend.“ Dann bedankt sich Adam wie nach einer Runde Zocken: „Dankeschön, Chat, für die ganzen Claps und so weiter und fürs GG.“ (Whisper)
 
-## 🌽 Bei Adams Event wird ein Becken voller Maiskörner getestet 😁 Sie waren beim Bauernladen Steinmetz. (4karUU6gOUI, hochgeladen 2025-10-02, short)
+## 🌽 Bei Adams Event wird ein Becken voller Maiskörner getestet 😁 Sie waren beim Bauernladen Steinmetz. (4karUU6gOUI, Stream 2025-09-25, hochgeladen 2025-10-02, short)
 https://youtu.be/4karUU6gOUI
 - [Gag] 0:29 – Nach der Arschbombe ins Maisbecken kommt die Warnung an Adam: „Du merkst vielleicht beim Aufstehen, wie alles irgendwo in irgendwelche Körperöffnungen geht.“ Als Möbelstück überzeugt der Mais trotzdem: „Das sollte man alternativ zu einer Sitzcouch machen.“ (Whisper)
 

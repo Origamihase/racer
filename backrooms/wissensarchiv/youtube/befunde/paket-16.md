@@ -282,15 +282,15 @@ Kurzinhalt: 25-minütige Zusammenfassung des Wolfsburg-Streams (siehe komplette 
 - [Mechanik] 0:18 – „auch in Wolfsburg können wieder live Texte durch verschiedene Computerstimmen vorgelesen werden“.
 - [Person] 1:42 – „Calling Kassandra“: Kassandra erklärt die Autostadt („ganz wichtig: eigene Security“).
 - [Ort] 6:51 – Zwangsarbeiter-Denkmal von Klaus Gottschick am Sara-Frenkel-Platz; Fräulein Kassandra liefert die Auskunft (auch in der kompletten Aufzeichnung ab 1:12:39). [kein Gag]
-- [Fakt] 6:54 – Spielhalle: Adam erzählt, er habe „100 Abonnenten verloren, nur weil ich eine Stunde Merkur auf zwei Euro gespielt habe an zwei Automaten gleichzeitig, während ich mir eine Pizza reingestellt habe“ (7:37). [kein Gag: Glücksspiel]
+- [Fakt] 6:54 – Spielhalle: Adam erzählt, er habe „100 Abonnenten verloren, nur weil ich eine Stunde Merkur auf zwei Euro gespielt habe an zwei Automaten gleichzeitig, während ich mir eine Pizza reingeschreddert habe“ (7:37), das war in Wüstenrot. [kein Gag: Glücksspiel]
 - [Fakt] 7:45 – Sucht Magnete, Wolfsburg-Souvenir.
 - [Gag] 9:36 – Werbeslogan-Wettbewerb „Mega-Datenvolumen für viele mobile Geräte“; verkehrt herum hängende Fernseher (10:02).
-- [Gag] 16:08 – Kaputte Fahrräder: „sogar der Lenker fehlt“.
+- [Gag] 16:08 – Kaputte Fahrräder: „Es fehlt sogar der Lenker an dem Fahrrad. Warum klaut jemand einen Lenker?“
 - [Gag] 16:16 – Anekdote über eine frühere Deutschlehrerin Adams. [kein Gag: Privatperson]
 - [Fakt] 18:32 – Einblendung: „jeden Monat im Durchschnitt einen Ehrenmann“, letzten Monat war es in Gifhorn Meister Proper, jetzt Chris: unzählige Spenden, Spielideen mit Material bis hin zum Kostüm-Ausleihen.
 - [Person] 18:56 – Vor der Sporthalle warten die Zuschauer Gugu und Peter, die schon beim letzten Gifhorn-Stream vorbeischauten.
 - [Gag] 20:38 – Einblendung: wegen Funkmikro ist Adams Atmung für jeden gut zu hören.
-- [Gag] 22:02 – Einblendung: „gegen den Rest inklusive der deutschen Kartoffel Adam“.
+- [Gag] 22:02 – Einblendung: „gegen den Rest inklusive der deutschen Kartoffel Adam“. [kein Gag: Die andere Mannschaft bekommt darin ein abwertendes Kürzel]
 - [Fakt] 23:40 – Ergebnis: „erfolgreicher 5:2-Verlust“ von Adam, Gugu und Peter.
 - [Gag] 25:09 – Outro: „abonnieren, um das volle Paket an Streams von Adam zu erhalten – einzeln und in der preisgekrönten Konferenzschaltung“.
 
