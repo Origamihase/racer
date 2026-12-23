@@ -1411,6 +1411,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
     for (const f of log.funk.filter((f) => f.on)) {
       sum.funk++;
       ok(!f.at.tv && !f.at.charging && !f.at.stopping, `${drv} ${seed}: Funkloch um ${f.t.toFixed(0)} s mitten in einer Szene`);
+      // „Beim Funkloch haben alle F geschrieben“, sagt das Sprachstudio danach (STUDIO.why.down.funkloch; Audit 11 R73-A2,
+      // 24.12.2026: In vier von fünf mitgelesenen Funklöchern schrieb es niemand). Fällt das Bild anders aus (La Famila hat
+      // seinen eigenen Text), gilt das nicht
+      const effs = log.chat.filter((c) => c.text === 'F' && c.t >= f.t && c.t <= f.t + 2).length;
+      ok(f.text || effs >= 3, `${drv} ${seed}: Im Funkloch um ${f.t.toFixed(0)} s schreiben nur ${effs} F`);
     }
     for (const x of log.speak.filter((s) => s.who === 'studio')) {
       const parts = [...nah].filter((l) => x.text.endsWith(l));

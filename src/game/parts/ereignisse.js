@@ -946,7 +946,11 @@ export class EreignissePart {
       if (!this.up.starlink) {
         this.bildWeg(rand(2.2, 3.2));
         this.eco.cheer('funkloch');
-        this.burst(CHAT.funkloch, 5, 1.6);
+        // Zuerst schreibt der Chat F, wie bei jedem Streamabbruch (Wiki). (Code-Audit 11 R73-A2, 24.12.2026: Neben rund
+        // sechzig anderen Sätzen kam das F aus dem Vorrat fast nie, das Sprachstudio sagte aber: „Beim Funkloch haben alle F
+        // geschrieben.“)
+        this.burst(() => 'F', 4, 1.2);
+        this.burst(CHAT.funkloch, 2, 1.6);
         const omi = BOARD.funkloch[this.funklochN++ % BOARD.funkloch.length];
         // (Code-Audit 11 R69-A12, 23.12.2026: Hinter einem langen Satz kam er bis zu acht Sekunden, nachdem das Bild
         // wieder da war)

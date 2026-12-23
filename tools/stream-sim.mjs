@@ -81,7 +81,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     durchsage: (voice, text, dur) => zeile({ t: game.t, who: 'durchsage', text, voice, at: state() }, dur),
     brunnenTV: (n, name, rubrik, logo) => log.tv.push({ t: game.t, n, name, rubrik: rubrik || '', logo: logo || '' }),
     brunnenAntwort: (text, dur, label) => zeile({ t: game.t, who: 'quelle', text, label, at: state() }, dur),
-    funkloch: (on) => log.funk.push({ t: game.t, on, at: state() }),
+    funkloch: (on, text) => log.funk.push({ t: game.t, on, text, at: state() }),
   });
   game = new Game({
     uhr: PRUEF_UHR,
