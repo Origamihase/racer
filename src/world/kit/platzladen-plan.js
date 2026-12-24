@@ -27,7 +27,7 @@ export const ladenBausteine = ({ laden, bau }) => [ladenBaustein(laden, bau), 'p
  * wie das des Weihnachtsmarkts; ohne Platz bleibt huetten leer.
  */
 export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
-  const { sq, rnd, add, sx, top, aabb, infoOf } = h;
+  const { sq, rnd, add, sx, top, infoOf } = h;
   const platz = platzPlan(plan, h);
   platz.raeume(bucht);
   const { istBaum, stelle } = platz;
@@ -66,5 +66,4 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
     laden, u0: sq.u0, u1: sq.u1, baum: null, huetten, schild: null, boegen: [],
     bucht: buchtPlan(plan, bucht, { platz, h, schild: 'platzParken', kleid, unten, gehalten: h.vorbau ? [] : null }),
   };
-  void aabb;
 }

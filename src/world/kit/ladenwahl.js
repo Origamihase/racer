@@ -6,19 +6,21 @@ import { places } from '../../map/graph.js';
 import { linksIn } from '../../map/linksverkehr.js';
 import { hashString, mulberry32 } from '../../util.js';
 import { profileOf } from './ortsprofil.js';
+import { BACKSTEINE } from './palette.js';
 import { nachbarschaft } from './schilder.js';
 import { weighted } from './steckbrief.js';
 
 /** Bauweise des Ladens (platzladen.js) je Ortsbild (steckbrief.js LOOK_KEYS); alle anderen: verputzt mit Walmdach. */
 const BAUWEISE = {
   fachwerk: 'fachwerk', altstadt: 'fachwerk', laube: 'fachwerk',
-  alpine: 'holz', schwarzwald: 'holz', nordic: 'holz',
+  alpine: 'holz', schwarzwald: 'holz', nordic: 'nordisch',
   brick: 'backstein', dutch: 'backstein', british: 'backstein',
   platte: 'flach', nachkrieg: 'flach', american: 'flach', japanese: 'flach',
 };
-export const BAUWEISEN = ['fachwerk', 'holz', 'backstein', 'flach', 'putz'];
-// Holz: natur, dunkel, honiggelb. Im Norden streicht man es (die Wandfarben des Orts)
+// Wandfarben: Holz natur, dunkel, honiggelb (im Norden streicht man es in den Farben des Orts), Backstein nur in Tönen, die
+// der Ort dafür hat, sonst rot; alles andere in den Wandfarben des Orts
 const HOLZ = [0xc89a66, 0x9a6b45, 0xb98a5a];
+const STEINE = new Set(Object.values(BACKSTEINE).flat());
 /** So viel zählt es, dass eine Art noch selten ist, neben den Nachbarn (der übernächste zählt 0,5, schilder.js). */
 const SELTEN = 0.4;
 
@@ -57,6 +59,8 @@ export function ladenWunsch(place) {
   const { looks, walls, roofs } = profileOf(place);
   const zufall = mulberry32(hashString('Laden ' + place.key));
   const bau = BAUWEISE[looks[0][0]] ?? 'putz';
-  const waende = bau === 'holz' && looks[0][0] !== 'nordic' ? HOLZ : walls;
+  let waende = bau === 'holz' ? HOLZ : walls;
+  if (bau === 'backstein') waende = walls.filter((c) => STEINE.has(c));
+  if (!waende.length) waende = BACKSTEINE.backstein;
   return { laden: ladenOf(place), bau, wand: waende[Math.floor(zufall() * waende.length)], dach: weighted(roofs, zufall()) };
 }
