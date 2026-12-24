@@ -758,8 +758,6 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
   const trocken = (z, list) => ZielPart.prototype.tvTrocken.call({ tv: { zustand: z } }, list);
   const jubel = [...CHAT.brunnenTV, ...SCHOENER_BRUNNEN.chat.slice(1), ...CHAT.brunnenJubel];
   let lagen = 0;
-  ok(jubel.filter((l) => TRINKT.test(l)).length > 1 && trocken('an', jubel).some((l) => TRINKT.test(l)), 'Der Jubel am Brunnen kennt weder Trinken noch Abkühlen: Die Prüfung am trockenen sieht nichts');
-  for (const z of ['aus', 'leer', 'gefroren', 'kaputt']) for (const l of trocken(z, jubel)) ok(!TRINKT.test(l), `Brunnen ${z}: „${l}“ – da ist nichts zu trinken und nichts zum Abkühlen`);
   for (const p of places) {
     const pass = allPasses().get(p.key);
     const T = folgeTexte(p);
@@ -771,6 +769,8 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
     }
   }
   ok(lagen > places.length * 2, `Zustände ohne Strahl: nur ${lagen} Lagen geprüft`);
+  ok(jubel.filter((l) => TRINKT.test(l)).length > 1 && trocken('an', jubel).some((l) => TRINKT.test(l)), 'Der Jubel am Brunnen kennt weder Trinken noch Abkühlen: Die Prüfung am trockenen sieht nichts');
+  for (const z of ['aus', 'leer', 'gefroren', 'kaputt']) for (const l of trocken(z, jubel)) ok(!TRINKT.test(l), `Brunnen ${z}: „${l}“ – da ist nichts zu trinken und nichts zum Abkühlen`);
 }
 {
   const ziel = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8');
