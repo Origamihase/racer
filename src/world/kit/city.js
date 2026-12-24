@@ -4,6 +4,8 @@
 // buildRest() eine ganze Rastanlage.
 import * as THREE from 'three';
 import { cityCore, compose, composeRaten, geoRaten, huelle, release, Bau, stumm, vorrechnen } from './citycore.js';
+import { heute } from '../../game/festzeit.js';
+import { isWinter } from '../../game/zustand.js';
 import { createTownKit } from './town.js';
 import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
@@ -30,6 +32,7 @@ const FEHLT = new Error('Baustein fehlt noch');
 
 // Ein Ort wird in Stücke von 100 m Straße verschmolzen: wenige Draw Calls, und was hinter der Kamera liegt, fällt weg
 const CHUNK = 100;
+const wintertag = () => heute() !== null && isWinter(heute());
 // Ab dieser Entfernung zeigt ein Stück die sparsamen Fernfassungen
 const FAR_AT = 260;
 // Bausteine, deren Schild bleibt, wie es ist: An der Zuckerwatte-Bude hängt das Schild eines Cafés, sie ist aber keines
@@ -173,10 +176,21 @@ export function createCityKit(F, { bend = null } = {}) {
   function* vorrat(name) {
     const k = kitOf(name);
     yield;
-    yield* vorrechnen(stumm(() => k.geo(name)));
+    const nah = stumm(() => k.geo(name));
+    yield* vorrechnen(nah);
     const fern = stumm(() => k.geo(name, true));
     yield;
     yield* vorrechnen(fern);
+    if (wintertag()) {
+      if (nah.bepflanzt) {
+        yield;
+        yield* vorrechnen(stumm(() => k.geo(name, false, true)));
+      }
+      if (fern !== nah && fern.bepflanzt) {
+        yield;
+        yield* vorrechnen(stumm(() => k.geo(name, true, true)));
+      }
+    }
   }
 
   /**
@@ -374,6 +388,7 @@ export function createCityKit(F, { bend = null } = {}) {
     /** Der Ort zu plan in root (buildTown), in Teilen. */
     *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17, uhr = 840 } = {}) {
       root.name = 'Ort ' + plan.place.name;
+      const winter = grad <= 5 && wintertag();
       // je Stück ein Auftrag; was in Teilen geht, gibt einen Generator zurück (root.stueck)
       const farJobs = [];
       const nearJobs = [];
@@ -406,7 +421,7 @@ export function createCityKit(F, { bend = null } = {}) {
       yield;
       // (was sie mitbringen, zieht keine Zahl aus der Zufallsfolge des Spiels: citycore.js stumm)
       const mitgebracht = new Set(dazu.dinge);
-      const form = (it, far) => (mitgebracht.has(it) ? stumm(() => kitOf(it.name).geo(it.name, far)) : kitOf(it.name).geo(it.name, far));
+      const form = (it, far) => (mitgebracht.has(it) ? stumm(() => kitOf(it.name).geo(it.name, far, winter)) : kitOf(it.name).geo(it.name, far, winter));
       const raus = new Set(menschen.filter((it) => !hunde.includes(it)));
       // die Fahrzeuge, die zu den Bausteinen gehören (info.wagen), im Rahmen des Orts; gezeichnet in standwagen.js
       const wagen = [];
@@ -507,7 +522,7 @@ export function createCityKit(F, { bend = null } = {}) {
         let tiefFleck = [];
         if (hinten.length) {
           farJobs.push(function* () {
-            tiefFleck = hinten.map((it) => setz(it, stumm(() => kitOf(it.name).geo(it.name, true))));
+            tiefFleck = hinten.map((it) => setz(it, stumm(() => kitOf(it.name).geo(it.name, true, winter))));
             yield;
             // (die vorab verschmolzenen Geometrien gibt es ohne Stadttiefe nicht: ihre Kennungen ohne Wurf)
             const v = yield* inHuelle(ohneWurf, geoRaten(tiefFleck));
