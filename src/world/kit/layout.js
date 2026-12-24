@@ -2028,11 +2028,14 @@ export function* planOrt(place, opts = {}) {
   };
   yield;
   if (opts.weihnachten && !modell && !opts.markt) {
-    for (const name of ['xmasTree', 'adventsStern']) {
+    for (const name of ['xmasTree', 'adventsStern', 'xmasBogen', 'xmasLichtmast']) {
       stumm(() => infoOf(name));
       yield;
     }
-    planSchmuck(plan, { add, infoOf: infoRest, frei: (it) => nachRegeln(it, infoRest), abstand: abstandGrundriss, footprint });
+    planSchmuck(plan, {
+      add, infoOf: infoRest, frei: (it) => nachRegeln(it, infoRest), abstand: abstandGrundriss, footprint,
+      strasse: marktStrasse(), sx, top, aabb, touches,
+    });
     yield;
   }
   plan.layout = townLayout(plan, infoRest);
