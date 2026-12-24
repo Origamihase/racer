@@ -568,6 +568,91 @@ Diese Häuser gibt es in vielen Gegenden:
   ein Wasserturm ([Fotos: Texas](https://commons.wikimedia.org/wiki/Category:Water_towers_in_Texas) ·
   [Fotos: Iowa](https://commons.wikimedia.org/wiki/Category:Water_towers_in_Iowa)).
 
+## Die Farbe des Bodens
+
+Auch die Wiese war bis zum 24.12.2026 überall dieselbe, von Lappland bis Jordanien, und in Arizona standen die Kakteen im
+Rasen. Jetzt hat jede Gegend die Farbe, die ihr Boden im Sommer wirklich hat, abgelesen aus Satellitenbildern:
+
+- **Bilder:** Sentinel-2, Rückstrahlung am Boden (Stufe L2A), aus Juli und August 2021, am Kap aus Januar und Februar. Je
+  Gegend ein bis drei Stellen an ihren Straßen, jede rund 37 km im Quadrat.
+- **Was zählt:** Weide, Brache, Busch, Moos und kahle Erde nach ESA WorldCover 2021. Äcker, Wälder, Häuser und Wasser zählen
+  nicht, sie haben im Spiel ihre eigenen Farben.
+- **Vom Bild zur Farbe:** Pflanzen strahlen im nahen Infrarot, Erde nicht. Daraus folgt, wie viel vom Boden bewachsen ist (NDVI:
+  der Unterschied zwischen nahem Infrarot und Rot, geteilt durch ihre Summe). Rot je Grün sagt, wie trocken das Gras ist, und
+  die Farbe der Erde dazwischen kommt aus Rot, Grün und Blau.
+- **Fürs Spiel gewählt:** wie satt und wie hell die Farben sind. Eine Wiese in der Mitte Deutschlands bleibt, wie sie war, und
+  Sand wird nie so hell, dass er blendet.
+
+| Boden im Sommer | NDVI | Rot je Grün | Gegenden |
+| --- | --- | --- | --- |
+| Sattes Grün | 0,66 bis 0,78 | 0,68 bis 0,80 | Nordseemarsch, Altes Land, Moor und Geest, Sauerland, Siegerland und Wittgenstein, Bergisches Land, Westerwald und Taunus, Pfälzerwald, Hunsrück und Saarland, Spessart und Odenwald, Kaiserstuhl und Markgräflerland, Schwarzwald, Bodensee, Oberschwaben und Allgäu, Rhön, Vogelsberg, Alpenvorland, Schweizer Mittelland, Elsass, Holländisches Polderland, Veluwe und Twente, Ardennen, Südschweden, Finnland, Lappland, Litauen, England, Schottland, Irland, Südstaaten, Appalachen und Neuengland |
+| Grün | 0,53 bis 0,71 | 0,80 bis 0,90 | Holsteinische Knicks, Ostseeküste und Rügen, Mecklenburgische Seenplatte, Spreewald, Oberlausitz, Brandenburg, Lüneburger Heide, Niederrhein, Münsterland, Ruhrgebiet, Bördelandschaft, Weserbergland, Wetterau, Moseltal, Mittelrhein und Rheinhessen, Deutsche Weinstraße, Eifel, Oberrheinebene, Württembergisches Unterland, Schwäbische Alb, Nordhessen, Thüringer Wald und Fichtelgebirge, Erzgebirge und Vogtland, Nürnberger Reichswald, Fränkische Schweiz und Altmühltal, Oberpfalz, Bayerischer Wald, Donau und Niederbayern, Alpen, Mitteldeutschland, Wiener Becken und Donauland, Steirisches Hügelland, Pariser Becken und Burgund, Apennin, Flandern und Brabant, Dänemark, Norwegen, Polnisches Tiefland, Schlesien und Kleinpolen, Böhmen, Slawonien, Kroatisches Bergland, Florida, Große Seen, Karibik, Japan |
+| Gelbgrün | 0,49 bis 0,69 | 0,91 bis 1,01 | Altmark und Wendland, Leipziger Tieflandsbucht, Harz, Mainfranken, Thüringer Becken und Hainich, Sächsisches Hügelland, Mittelfranken, Hallertau, Landes de Gascogne, Poebene, Atlantikküste Spaniens, Texas Hill Country |
+| Stroh | 0,44 bis 0,50 | 1,05 bis 1,14 | Provence und Languedoc, Toskana und Latium, Pazifischer Nordwesten, Nordmexiko |
+| Stroh und Erde | 0,28 bis 0,38 | 1,19 bis 1,35 | Süditalien und Sizilien, Kastilische Hochebene, Portugal, Prärie, Rocky Mountains, Armenien, Kap der Guten Hoffnung |
+| Fast nur Erde und Sand | 0,08 bis 0,24 | 1,20 bis 1,37 | Mittelmeerküste, Kanaren und Kapverden, Malta, Wüsten des Südwestens, Großes Becken, Kalifornien, Jordanien |
+
+Quellen: [Sentinel-2 L2A als Cloud-Optimized GeoTIFF](https://registry.opendata.aws/sentinel-2-l2a-cogs/) (Contains modified
+Copernicus Sentinel data 2021), [ESA WorldCover 2021](https://esa-worldcover.org/) (CC BY 4.0). Mehr dazu steht in
+`tools/map/README.md` und im Spiel unter „Über das Spiel“.
+
+Wo es im Code steht: `src/world/xxl/bodenfarbe-daten.js` sind die Messwerte, geschrieben von `tools/map/bodenfarbe.mjs`.
+`src/world/xxl/bodenfarbe.js` macht daraus Farben und mischt sie an der Grenze zweier Gegenden, 600 Meter davor bis 600 Meter
+dahinter. Der Boden (`ground.js`), Böschungen und Flussufer, die Grasbüschel, die Weiden und die Hügel am Horizont nehmen
+alle dieselbe Farbe an. `tools/bodenfarbe-test.mjs` prüft sie und auch die Listen hier.
+
+### Die Wiesenblumen
+
+Am Straßenrand blüht, was dort auch in echt an Straßen, auf Wiesen und auf Brachen blüht, und je kahler der Boden ist, desto
+weniger. Welche Arten zu welcher Gegend gehören, steht in `src/world/xxl/wiesenflor.js`, ihre vier Formen in
+`src/world/kit/wiesenblumen.js`: Körbchen wie die Margerite, Blüten mit dunkler Mitte wie der Klatschmohn, Kerzen wie die Lupine
+und Dolden wie die Wilde Möhre. Größe, Farbton und wie viele auf einem Meter stehen, sind fürs Spiel gewählt.
+
+| Blume | Im Spiel in | So ist es in echt | Quellen |
+| --- | --- | --- | --- |
+| Margerite | 68 Gegenden, darunter Nordseemarsch und Altes Land | Weiß mit gelber Mitte, Mai bis September. In ganz Europa auf Wiesen, in Nordamerika eingeschleppt und auch dort am Straßenrand | [Magerwiesen-Margerite](https://de.wikipedia.org/wiki/Magerwiesen-Margerite) · [Leucanthemum vulgare](https://en.wikipedia.org/wiki/Leucanthemum_vulgare) |
+| Strauchmargerite | Kanaren und Kapverden | Ein weiß blühender kleiner Strauch, wild nur auf den Kanarischen Inseln | [Argyranthemum frutescens](https://en.wikipedia.org/wiki/Argyranthemum_frutescens) |
+| Scharfer Hahnenfuß | 28 Gegenden, darunter Nordseemarsch und Altes Land | Gelb, Mai bis Oktober. In Mitteleuropa sehr häufig; in Europa fehlt er nur in Portugal und der Türkei | [Scharfer Hahnenfuß](https://de.wikipedia.org/wiki/Scharfer_Hahnenfu%C3%9F) |
+| Desert Marigold | Wüsten des Südwestens, Nordmexiko | Gelb, April bis Oktober, in den Wüsten Nordmexikos und des Südwestens der USA | [Baileya multiradiata](https://en.wikipedia.org/wiki/Baileya_multiradiata) |
+| Kuckucks-Lichtnelke | 15 Gegenden, darunter Nordseemarsch und Altes Land | Rosa, in fast allen Ländern Europas. Sie blüht im Mai und Juni, das Spiel zeigt sie den ganzen Sommer | [Kuckucks-Lichtnelke](https://de.wikipedia.org/wiki/Kuckucks-Lichtnelke) |
+| Wegwarte | 43 Gegenden, darunter Mecklenburgische Seenplatte und Spreewald | Himmelblau, Juni bis Oktober, an Wegen und Straßen in ganz Europa; in Amerika eingeführt | [Gemeine Wegwarte](https://de.wikipedia.org/wiki/Gemeine_Wegwarte) · [Chicory](https://en.wikipedia.org/wiki/Chicory) |
+| Arnika | Alpenvorland, Alpen | Goldgelb, Mai bis August, eher in den Gebirgen, auf Bergwiesen | [Arnika](https://de.wikipedia.org/wiki/Arnika) |
+| Neuengland-Aster | Appalachen und Neuengland, Große Seen | Violett bis rosa, ab August, im Osten und in der Mitte Nordamerikas zu Hause | [Symphyotrichum novae-angliae](https://en.wikipedia.org/wiki/Symphyotrichum_novae-angliae) |
+| Kalifornischer Mohn | Kalifornien | Leuchtend orange. Nördlich von Los Angeles bedeckt er zur Blüte sieben Quadratkilometer, und man sät ihn auch an Straßenrändern | [Kalifornischer Mohn](https://de.wikipedia.org/wiki/Kalifornischer_Mohn) · [Eschscholzia californica](https://en.wikipedia.org/wiki/Eschscholzia_californica) |
+| Cosmea | Nordmexiko, Japan | Rosa, weiß und magenta, aus Mexiko. In Japan sät man sie an Flussufern und auf Brachfeldern | [Cosmos bipinnatus](https://en.wikipedia.org/wiki/Cosmos_bipinnatus) · [コスモス](https://ja.wikipedia.org/wiki/%E3%82%B3%E3%82%B9%E3%83%A2%E3%82%B9) |
+| Ballonblume | Japan | Blau, Juli und August, wild unter anderem in Japan | [Ballonblume](https://de.wikipedia.org/wiki/Ballonblume) |
+| Mädchenauge | Florida, Südstaaten | Gelb, an Straßen und auf offenem Feld im ganzen Osten der USA, die Wildblume des Staates Florida | [Coreopsis](https://en.wikipedia.org/wiki/Coreopsis) |
+| Klatschmohn | 43 Gegenden, darunter Ostseeküste und Rügen und Mecklenburgische Seenplatte | Rot mit schwarzen Flecken in der Mitte, Mai bis Juli, in Mengen an offenen Straßenböschungen | [Klatschmohn](https://de.wikipedia.org/wiki/Klatschmohn) |
+| Kornblume | 15 Gegenden, darunter Ostseeküste und Rügen und Mecklenburgische Seenplatte | Blau, ab Juni, mit dem Klatschmohn das Zeichen sommerlicher Getreideäcker | [Kornblume](https://de.wikipedia.org/wiki/Kornblume) |
+| Wiesen-Flockenblume | 32 Gegenden, darunter Harz und Weserbergland | Purpurn, Juni bis Oktober, von der Iberischen Halbinsel bis Westsibirien, auch an Wegen | [Wiesen-Flockenblume](https://de.wikipedia.org/wiki/Wiesen-Flockenblume) |
+| Schwarzäugige Rudbeckie | 5 Gegenden, darunter Südstaaten und Texas Hill Country | Goldgelb mit dunklem Knopf, Juli bis September, in fast ganz Nordamerika | [Schwarzäugige Rudbeckie](https://de.wikipedia.org/wiki/Schwarz%C3%A4ugige_Rudbeckie) · [Rudbeckia hirta](https://en.wikipedia.org/wiki/Rudbeckia_hirta) |
+| Wilde Sonnenblume | 5 Gegenden, darunter Texas Hill Country und Prärie | Im Sommer in allen Staaten der USA und im Norden Mexikos | [Sonnenblume](https://de.wikipedia.org/wiki/Sonnenblume) · [Common sunflower](https://en.wikipedia.org/wiki/Common_sunflower) |
+| Purpur-Sonnenhut | Südstaaten, Prärie | Rosa um eine große braune Mitte, im Osten und in der Mitte der USA | [Purpur-Sonnenhut](https://de.wikipedia.org/wiki/Purpur-Sonnenhut) · [Echinacea purpurea](https://en.wikipedia.org/wiki/Echinacea_purpurea) |
+| Kokardenblume | Florida, Texas Hill Country | Rot mit gelbem Rand, von Arizona bis Florida und Nebraska, im Sommer kilometerweit an den Seiten der Highways | [Gaillardia pulchella](https://en.wikipedia.org/wiki/Gaillardia_pulchella) |
+| Kapringelblume | Kap der Guten Hoffnung | Orange, zu Hause am Westkap, in Namaqualand und in Namibia, auf Sandböden | [Buschige Kapringelblume](https://de.wikipedia.org/wiki/Buschige_Kapringelblume) |
+| Lupine | 17 Gegenden, darunter Weserbergland und Spessart und Odenwald | Blaue, violette und rosa Kerzen, Ende Mai bis Anfang August. Aus dem Westen Nordamerikas nach Europa gekommen: Sie wächst an Böschungen von Straßen und Bahnen, in Schweden, Norwegen und Finnland fast überall | [Vielblättrige Lupine](https://de.wikipedia.org/wiki/Vielbl%C3%A4ttrige_Lupine) · [Blomsterlupin](https://sv.wikipedia.org/wiki/Blomsterlupin) |
+| Roter Fingerhut | 17 Gegenden, darunter Harz und Sauerland | Hohe purpurne Kerzen, Juni bis August, in Westeuropa von Spanien bis Norwegen, in Deutschland bis zum Harz und zum Thüringer Wald; in Nordamerika verwildert | [Roter Fingerhut](https://de.wikipedia.org/wiki/Roter_Fingerhut) · [Digitalis purpurea](https://en.wikipedia.org/wiki/Digitalis_purpurea) |
+| Schmalblättriges Weidenröschen | 35 Gegenden, darunter Nordseemarsch und Altes Land | Magenta, Juni bis August, rund um die Nordhalbkugel, auch in Japan, auf Lichtungen, Ufern und Böschungen | [Schmalblättriges Weidenröschen](https://de.wikipedia.org/wiki/Schmalbl%C3%A4ttriges_Weidenr%C3%B6schen) |
+| Natternkopf | 22 Gegenden, darunter Mecklenburgische Seenplatte und Spreewald | Blau, Mai bis Juli, oft bis in den Oktober, auf trockenen, steinigen und sandigen Plätzen | [Gewöhnlicher Natternkopf](https://de.wikipedia.org/wiki/Gew%C3%B6hnlicher_Natternkopf) |
+| Tajinaste | Kanaren und Kapverden | Rote Kerzen bis drei Meter hoch, Mitte Mai bis Mitte Juli. Echt wächst sie nur in der Mitte Teneriffas, im Spiel steht sie auf allen Kanaren | [Wildprets Natternkopf](https://de.wikipedia.org/wiki/Wildprets_Natternkopf) |
+| Königskerze | 11 Gegenden, darunter Mecklenburgische Seenplatte und Spreewald | Gelbe Kerzen, Juni bis August, an Wegen von Europa bis zum Kaukasus | [Kleinblütige Königskerze](https://de.wikipedia.org/wiki/Kleinbl%C3%BCtige_K%C3%B6nigskerze) |
+| Gelber Enzian | Schwarzwald, Schwäbische Alb, Alpen | Gelb, Juni bis August, in den Alpen, auf dem Feldberg im Schwarzwald und besonders häufig auf der Schwäbischen Alb | [Gelber Enzian](https://de.wikipedia.org/wiki/Gelber_Enzian) |
+| Glockenblume | 22 Gegenden, darunter Weserbergland und Spessart und Odenwald | Blauviolett, Juni bis September, von Europa bis Sibirien | [Rundblättrige Glockenblume](https://de.wikipedia.org/wiki/Rundbl%C3%A4ttrige_Glockenblume) |
+| Lavendel | Provence und Languedoc, Kastilische Hochebene | Violett, Juni bis August, die Pflanze der Haute-Provence. Die meisten wilden Bestände gibt es im Osten Spaniens | [Echter Lavendel](https://de.wikipedia.org/wiki/Echter_Lavendel) |
+| Prachtscharte | Prärie, Große Seen | Violette Ähren, Juli bis September, in den feuchten Prärien des östlichen Nordamerikas | [Liatris spicata](https://en.wikipedia.org/wiki/Liatris_spicata) |
+| Indian Paintbrush | Rocky Mountains, Großes Becken | Rot, im Westen Amerikas von Alaska bis zu den Anden, die Staatsblume von Wyoming | [Castilleja](https://en.wikipedia.org/wiki/Castilleja) |
+| Montbretie | Landes de Gascogne, Portugal, Irland | Orange, Juli bis Oktober, eine Gartenblume, die in Irland, Großbritannien, Frankreich und Portugal verwildert ist | [Garten-Montbretie](https://de.wikipedia.org/wiki/Garten-Montbretie) |
+| Wilde Möhre | 44 Gegenden, darunter Nordseemarsch und Altes Land | Weiße Dolden, Mai bis September, auf Wiesen und an Straßen von Europa bis zum Kaukasus; in Nordamerika eingebürgert als Queen Anne’s lace | [Wilde Möhre](https://de.wikipedia.org/wiki/Wilde_M%C3%B6hre) · [Daucus carota](https://en.wikipedia.org/wiki/Daucus_carota) |
+| Wiesen-Kerbel | 6 Gegenden, darunter Bodensee und Oberschwaben und Allgäu | Weiße Dolden, April bis Juli, in Mitteleuropa häufig bis zur Waldgrenze der Alpen | [Wiesen-Kerbel](https://de.wikipedia.org/wiki/Wiesen-Kerbel) |
+| Schafgarbe | Lüneburger Heide, Veluwe und Twente, Südschweden, Finnland | Weiß, ab Mai, auf Weiden, trockenem Rasen und an Wegrändern | [Gemeine Schafgarbe](https://de.wikipedia.org/wiki/Gemeine_Schafgarbe) · [Achillea millefolium](https://en.wikipedia.org/wiki/Achillea_millefolium) |
+| Rainfarn | 17 Gegenden, darunter Mecklenburgische Seenplatte und Spreewald | Gelbe Knöpfe, Juni bis September, an Wegen, Dämmen und Ufern | [Rainfarn](https://de.wikipedia.org/wiki/Rainfarn) |
+| Jakobs-Greiskraut | 11 Gegenden, darunter Nordseemarsch und Altes Land | Gelb, im Juli, auf Weiden, an Wegrändern und Böschungen | [Jakobs-Greiskraut](https://de.wikipedia.org/wiki/Jakobs-Greiskraut) |
+| Goldrute | 5 Gegenden, darunter Ruhrgebiet und Oberrheinebene | Gelb, ab Juli. Aus Nordamerika, bei uns in großen Beständen auf Brachen und an Bahnstrecken | [Riesen-Goldrute](https://de.wikipedia.org/wiki/Riesen-Goldrute) · [Kanadische Goldrute](https://de.wikipedia.org/wiki/Kanadische_Goldrute) · [Solidago canadensis](https://en.wikipedia.org/wiki/Solidago_canadensis) |
+| Wilder Fenchel | 11 Gegenden, darunter Landes de Gascogne und Provence und Languedoc | Hohe gelbe Dolden, zu Hause an den Küsten des Mittelmeers und in vielen Ländern an Straßen verwildert | [Fenchel](https://de.wikipedia.org/wiki/Fenchel) · [Foeniculum vulgare](https://en.wikipedia.org/wiki/Foeniculum_vulgare) |
+| Italienische Strohblume | 6 Gegenden, darunter Provence und Languedoc und Mittelmeerküste | Gelb, Mai bis August, im Mittelmeerraum in den Garrigues und an Feldern | [Italienische Strohblume](https://de.wikipedia.org/wiki/Italienische_Strohblume) |
+| Sommer-Phlox | Florida, Südstaaten, Texas Hill Country | Rosa, rot und weiß, aus Texas, im Südosten der USA vor allem an den Highways | [Phlox drummondii](https://en.wikipedia.org/wiki/Phlox_drummondii) |
+| Wandelröschen | Florida, Karibik | Orange, rosa und gelb, wild in Mexiko und auf den Karibischen Inseln, in Florida eingeschleppt | [Wandelröschen](https://de.wikipedia.org/wiki/Wandelr%C3%B6schen) · [Lantana camara](https://en.wikipedia.org/wiki/Lantana_camara) |
+
 ## Windräder
 
 Wie viele Windräder an der Autobahn stehen, folgt der Leistung an Land je Quadratkilometer (`WIND` in `gegend.js`, kW je

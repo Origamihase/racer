@@ -2005,7 +2005,7 @@ export function* planOrt(place, opts = {}) {
   // --- 9e. Weihnachtsmarkt (opts.markt, data-weihnachtsmarkt.js) statt der Marktstände. Zuletzt und mit eigenem Zufall: Der
   // übrige Ort bleibt Stück für Stück derselbe
   if (opts.markt) {
-    planMarkt(plan, opts.markt, { sq, uc, centre, md, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei: (it) => nachRegeln(it, infoRest), fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, vorbau: stadt ? 1 : 0, strasse: marktStrasse(), ketten });
+    planMarkt(plan, opts.markt, { sq, uc, centre, md, auge: STREET.lane - 0.37, segHitsBox, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei: (it) => nachRegeln(it, infoRest), fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, vorbau: stadt ? 1 : 0, strasse: marktStrasse(), ketten });
   }
   yield;
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
@@ -2038,6 +2038,21 @@ export function* planOrt(place, opts = {}) {
       strasse: marktStrasse(), sx, top, aabb, touches,
     });
     yield;
+  }
+  // Rechts hinter dem Hauptplatz schaut die örtlich rechte Hauswand zum Platz.
+  // Erst nach allen Freihaltungen das erste Haus der Straßenzeile wählen. Hinterhäuser,
+  // freistehende Häuser und Großstadtecken haben keine eigene Platzfassung.
+  if (opts.has) {
+    let erstes;
+    for (const it of plan.items) {
+      if (it.tiefe || it.x !== sx(1, lineD) || it.ry !== toRoad(1) || -it.z <= sq.u1) continue;
+      if ((!erstes || it.z > erstes.z) && HOUSE_KINDS.has(infoRest(it.name).kind)) erstes = it;
+    }
+    if (erstes && opts.has(erstes.name + '-platz') && -erstes.z - infoRest(erstes.name).w / 2 - sq.u1 < 14) {
+      erstes.name += '-platz';
+      stumm(() => infoOf(erstes.name));
+      yield;
+    }
   }
   plan.layout = townLayout(plan, infoRest);
   return plan;

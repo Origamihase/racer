@@ -488,6 +488,8 @@ void main() {
   gl_FragColor = vec4(col, cover);
 }`;
 
+// Ferne Berge ohne Bewuchs: das Blau der Luft davor (kettenTon)
+const FERNBLAU = [0.3, 0.36, 0.52];
 // Hügel und Ferndetails: unbeleuchtet, Farbe im Vertex, aHaze = Anteil Dunst (1 = ganz in der Horizontfarbe),
 // vUp = Höhe über dem Fuß der Hügel
 const HILL_VERT = /* glsl */ `
@@ -943,9 +945,9 @@ export class Sky {
     this.horizon = null; // { cur: { near, mid, far, wood, topN, topM, topF } } je 360 Richtungen
     this.nearHeight = (a) => this.layerH(2, a);
     this.hillLayers = [
-      { R: 2350, n: 720, top: [0.12, 0.28, 0.55], haze: 0.26, key: 'far', kamm: 'topF', ex: 4, base: 76, max: 420 },
-      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], haze: 0.12, key: 'mid', kamm: 'topM', ex: 3.5, base: 40, max: 380 },
-      { R: HANG_R, n: 720, top: [0.15, 0.46, 0.1], haze: 0.07, woods: true, key: 'near', kamm: 'topN', ex: 3.5, base: 6, max: 330 },
+      { R: 2350, n: 720, top: [0.12, 0.28, 0.55], blau: 0.8, haze: 0.26, key: 'far', kamm: 'topF', ex: 4, base: 76, max: 420 },
+      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], blau: 0.4, haze: 0.12, key: 'mid', kamm: 'topM', ex: 3.5, base: 40, max: 380 },
+      { R: HANG_R, n: 720, top: [0.15, 0.46, 0.1], blau: 0, haze: 0.07, woods: true, key: 'near', kamm: 'topN', ex: 3.5, base: 6, max: 330 },
     ];
     const TAU = Math.PI * 2;
     // Aufbau je Kette (fest): Stützstellen rund um den Horizont, unter den Waldkronen der nahen Kette viermal so dicht
@@ -1121,6 +1123,20 @@ export class Sky {
     return this.horizon ? clamp((ringAt(this.horizon.cur.wood, a) - 0.22) / 0.3, 0, 1) : -1;
   }
 
+  /**
+   * Ton der Kette L: grüne Hügel (L.top) so satt oder trocken wie der Boden der Gegend (xxl/bodenfarbe.js), kahle in der
+   * Farbe ihrer Erde. Je ferner die Kette, desto mehr davon schluckt das Blau der Luft (L.blau).
+   */
+  kettenTon(L) {
+    const B = this.horizon && this.horizon.boden;
+    if (!B) return L.top;
+    return L.top.map((v, i) => {
+      const gras = v * lerp(B.farbe[i] / B.wiese[i], 1, L.blau);
+      const erde = lerp(B.farbe[i], FERNBLAU[i], L.blau);
+      return lerp(erde, gras, B.gruen);
+    });
+  }
+
   /** Lage, Farbe, Dunst und Bewuchs der drei Ketten (oder nur der Ketten li0 … li1 − 1) aus den Höhen von layerH. */
   fillRidges(li0 = 0, li1 = this.hillLayers.length) {
     const at = this.ridgeGeo.attributes;
@@ -1131,6 +1147,7 @@ export class Sky {
     // (ohne neue Arrays und Funktionen je Punkt, ridgePoint schreibt – Gemini-Prüfauftrag 29.11.2026)
     for (let li = li0; li < li1; li++) {
       const L = this.hillLayers[li];
+      const top = this.kettenTon(L);
       let ci = 0;
       let v = L.v0;
       for (let k = 0; k < L.angles.length; k++) {
@@ -1162,9 +1179,9 @@ export class Sky {
         }
         // leichte Farbwechsel entlang der Kette (Wiesen, Felder); rundum periodisch, sonst gäbe es voraus eine Naht
         const vv = 0.92 + 0.08 * (0.5 * Math.sin(3 * a + L.R) + 0.3 * Math.sin(7 * a + 0.4) + 0.2 * Math.sin(13 * a + 2.1));
-        const t0 = L.top[0] * vv;
-        const t1 = L.top[1] * vv;
-        const t2 = L.top[2] * vv;
+        const t0 = top[0] * vv;
+        const t1 = top[1] * vv;
+        const t2 = top[2] * vv;
         if (L.grob[k]) {
           v = ridgePoint(G, v, x, z, -70, t0, t1, t2, 1, wald, fels, schnee, 0);
           v = ridgePoint(G, v, x, z, 0, t0, t1, t2, L.haze, wald, fels, schnee, 0);
@@ -1200,9 +1217,10 @@ export class Sky {
 
   /**
    * Horizont der Gegend setzen (map/skyline.js skyline): die Ketten wachsen in einigen Sekunden in die neue Form.
-   * null: zurück zu den erfundenen Kuppen; snap: sofort (neue Fahrt).
+   * null: zurück zu den erfundenen Kuppen; snap: sofort (neue Fahrt). boden: Farbe des Bodens dort, { farbe, gruen, wiese }
+   * (xxl/bodenfarbe.js); ohne sie bleiben die Hügel grün.
    */
-  setSkyline(sk, snap = false) {
+  setSkyline(sk, snap = false, boden = null) {
     if (!sk) {
       if (this.horizon) {
         this.horizon = null;
@@ -1216,7 +1234,7 @@ export class Sky {
     // Fels setzt nicht mit einer Kante ein: über gut 10° laufen Wald und Wiesen zum Massiv hin aus
     for (const k of ['topN', 'topM', 'topF']) cur[k] = geglaettet(sk[k], Math.round(sk[k].length / 60));
     const first = !this.horizon || snap || this.horizon.cur.near.length !== sk.near.length;
-    this.horizon = { cur };
+    this.horizon = { cur, boden };
     this.refreshHills(!first);
   }
 

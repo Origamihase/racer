@@ -1,0 +1,33 @@
+// ERZEUGT von tools/map/bodenfarbe.mjs – nicht von Hand ändern. Farbe von Weide, Brache, Busch und kahler Erde im Sommer 2021 je
+// Gegend (gegend.js): Rückstrahlung in Zehntausendsteln für Rot, Grün, Blau und nahes Infrarot, gemittelt aus Szenen von
+// Sentinel-2 (Contains modified Copernicus Sentinel data 2021), ausgewählt mit ESA WorldCover 2021 (CC BY 4.0).
+export const SOMMER = {
+  marsch: [594, 777, 465, 3882], altesland: [742, 950, 749, 3732], knicks: [624, 767, 502, 3637], ostsee: [649, 764, 501, 3239],
+  seen: [855, 961, 737, 3488], spreewald: [720, 896, 708, 3545], oberlausitz: [730, 855, 573, 3539], brandenburg: [855, 954, 740, 3353],
+  heide: [743, 881, 644, 3527], altmark: [708, 766, 524, 2992], moor: [793, 1004, 764, 3881], niederrhein: [677, 800, 548, 3360],
+  muensterland: [641, 741, 483, 3389], ruhrgebiet: [624, 735, 487, 3272], boerde: [898, 1016, 782, 3472], leipzig: [868, 862, 602, 2957],
+  harz: [799, 814, 562, 3065], weserbergland: [751, 858, 575, 3591], sauerland: [559, 770, 480, 3852], siegerland: [488, 670, 374, 3645],
+  bergisch: [562, 723, 502, 3314], wetterau: [610, 731, 403, 3457], westerwald: [568, 717, 427, 3467], mosel: [615, 722, 475, 3327],
+  weinrhein: [660, 778, 443, 3377], weinstrasse: [646, 788, 476, 3434], pfaelzerwald: [530, 666, 355, 3473], eifel: [641, 756, 520, 3332],
+  hunsrueck: [528, 675, 385, 3486], spessart: [521, 690, 391, 3549], kaiserstuhl: [596, 751, 490, 3546], schwarzwald: [563, 724, 424, 3500],
+  rheinebene: [631, 773, 485, 3507], wuerttemberg: [689, 794, 487, 3453], alb: [633, 775, 462, 3624], bodensee: [494, 718, 384, 3808],
+  oberschwaben: [459, 677, 356, 3727], mainfranken: [823, 868, 563, 3387], rhoen: [510, 668, 363, 3549], vogelsberg: [538, 693, 370, 3563],
+  nordhessen: [582, 718, 403, 3468], thueringen: [680, 743, 460, 3130], thueringerwald: [597, 686, 419, 3061],
+  erzgebirge: [693, 776, 530, 3144], sachsen: [734, 772, 495, 3184], reichswald: [592, 668, 402, 3085],
+  fraenkischealb: [569, 643, 374, 3102], mittelfranken: [715, 789, 497, 3311], oberpfalz: [681, 802, 552, 3505],
+  bayerwald: [648, 791, 536, 3556], hallertau: [680, 738, 462, 3225], niederbayern: [693, 775, 475, 3373], oberland: [464, 652, 346, 3543],
+  alpen: [680, 838, 523, 3505], mitte: [748, 889, 649, 3491], wien: [637, 714, 490, 3069], steiermark: [547, 671, 454, 3225],
+  mittelland: [579, 800, 447, 3866], elsass: [602, 765, 476, 3570], nordfrankreich: [714, 795, 507, 3450], landes: [507, 537, 326, 2736],
+  provence: [1024, 912, 576, 2831], mittelmeer: [1842, 1525, 1132, 3024], toskana: [1042, 955, 668, 3137],
+  sueditalien: [1333, 1092, 775, 2937], poebene: [856, 853, 554, 3434], apennin: [671, 758, 455, 3620], meseta: [1642, 1258, 835, 2982],
+  atlantik: [743, 747, 511, 3062], portugal: [1294, 958, 642, 2711], kanaren: [1395, 1053, 694, 2121], polder: [652, 827, 548, 3636],
+  veluwe: [656, 855, 635, 3629], flandern: [617, 766, 531, 3365], ardennen: [557, 702, 413, 3599], daenemark: [621, 706, 427, 3368],
+  schweden: [443, 567, 362, 3024], norwegen: [516, 602, 376, 2974], finnland: [381, 498, 317, 2632], lappland: [367, 472, 222, 2655],
+  masowien: [603, 731, 499, 3353], schlesien: [632, 773, 541, 3240], litauen: [571, 732, 467, 3461], boehmen: [680, 832, 585, 3547],
+  slawonien: [640, 735, 478, 3347], kroatien: [631, 751, 522, 3296], england: [631, 810, 523, 3823], schottland: [472, 632, 336, 3529],
+  irland: [554, 787, 468, 4072], malta: [2007, 1542, 1080, 2805], florida: [937, 1049, 758, 3283], suedstaaten: [592, 765, 457, 3398],
+  texas: [976, 975, 696, 2844], praerie: [1346, 1113, 845, 2496], neuengland: [471, 657, 414, 3265], grosseseen: [565, 665, 425, 3047],
+  rockies: [1429, 1148, 842, 2554], suedwesten: [2201, 1817, 1453, 2907], grossesbecken: [2053, 1705, 1404, 2572],
+  kalifornien: [1735, 1278, 933, 2703], pazifik: [1112, 976, 734, 2997], mexiko: [1129, 1075, 747, 2928], karibik: [1160, 1356, 1022, 3796],
+  jordanien: [3640, 2662, 1820, 4266], armenien: [1349, 1103, 790, 2449], kap: [1229, 1029, 774, 2599], japan: [732, 912, 609, 3262],
+};

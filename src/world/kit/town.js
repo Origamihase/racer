@@ -25,8 +25,8 @@ function addHouse(name, kind, tints, p, extra) {
     kind,
     tints,
     far: true,
-    make: (b) => {
-      const info = house(b, { ...p, roofTint: true });
+    make: (b, lod, platz) => {
+      const info = house(b, { ...p, roofTint: true, platz });
       if (extra) extra(b, info);
       return info;
     },
@@ -583,7 +583,7 @@ defs.school = {
 
 defs.cinema = {
   kind: 'town', tints: tints(1, 4, 0, 2), far: true,
-  make(b) {
+  make(b, lod, platz) {
     const { T, F, G } = b;
     const near = b.lod === 0;
     const w = 12;
@@ -610,6 +610,18 @@ defs.cinema = {
       G.box(x, 0.95, 0.04, 1.3, 1.9, 0.08, CITY.ink, { skip: 'k' });
       G.sign(x, 1.02, 0.085, 1.18, k);
     }
+    // Am Platz wiederholen hohe Foyerfenster und goldene Streifen das Motiv des Eingangs.
+    if (platz) b.sides(w, d, () => {
+      for (const x of [-6, -2, 2, 6]) {
+        b.win(x, 2.1, 1.8, 4.2, { frame: CITY.ink, flat: true });
+        if (near) {
+          for (const dx of [-1.22, 1.22]) G.rect(x + dx, 1.8, 0.03, 0.1, 4.8, CITY.gold);
+          G.rect(x, 2.1, 0.03, 0.065, 4.2, CITY.gold);
+          for (const y of [2.9, 5.5]) G.rect(x, y, 0.035, 1.8, 0.065, CITY.gold);
+        }
+      }
+      for (const y of [1.45, 6.85]) G.rect(0, y, 0.02, d - 0.5, 0.2, CITY.ink);
+    }, 'r');
     // roter Teppich: Oberkante 1 cm über dem Gehweg (STREET.top 0,12). Genau auf Gehweghöhe zeichneten Teppich und
     // Gehweg um die Wette, er flimmerte (Michaels Testfahrt 16.12.2026)
     if (near) F.box(0, 0, 1.2, 5, 0.13, 2.4, PAL.red, { skip: 'b', k: 0.9 });
@@ -1101,14 +1113,21 @@ for (const [name, H0] of Object.entries(HOUSES)) {
       far: true,
       shop: defs[name].shop,
       region,
-      make: (b) => {
-        const info = regionalHouse(b, p);
+      make: (b, lod, platz) => {
+        const info = regionalHouse(b, platz ? { ...p, platz } : p);
         if (H0.extra && !p.setback) H0.extra(b, info);
         // Baustoff statt Anstrich (Backstein, Schiefer, Sandstein, Holz): der Ort färbt ihn nicht in seine Palette
         return MATERIAL.has(r.tints) ? { ...info, material: true } : info;
       },
     };
   }
+}
+
+// Erst wenn am Platz gebraucht, baut das Kit die Fassung mit freier rechter Wand.
+// „statt“ erhält die Zufallsfolge des ursprünglichen Hauses auch bei früherem Vorbau.
+for (const [name, def] of Object.entries(defs)) {
+  if (name !== 'cinema' && !HOUSES[name.split('@')[0]]?.p.terrace) continue;
+  defs[name + '-platz'] = { ...def, statt: name, make: (b, lod) => def.make(b, lod, def.region ?? 'default') };
 }
 
 // Großstadt: die Stadthäuser an der Straße (stadthaus.js)

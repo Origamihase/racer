@@ -194,8 +194,9 @@ export const GRASS_RGB = [(PAL.grass[1] >> 16) & 255, (PAL.grass[1] >> 8) & 255,
 const grasston = (k, a = 1) => `rgba(${GRASS_RGB.map((c) => Math.min(255, Math.round(c * k))).join(',')},${a})`;
 
 // Wiese am Fahrbahnrand (kachelbar, 6 m): zwei frische Grüntöne in Mähstreifen längs der Straße, weiche helle und
-// dunkle Tupfer und wenige Blumen. Ruhig (Stylized 3D, Paket P4): Die 2.600 Halme und 51 Blümchen flirrten aus der
-// Fahrt; die Abwechslung tragen jetzt die großen Bahnen und Tupfer.
+// dunkle Tupfer. Ruhig (Stylized 3D, Paket P4): Die 2.600 Halme und 51 Blümchen flirrten aus der Fahrt; die Abwechslung
+// tragen jetzt die großen Bahnen und Tupfer. Blumen malt sie keine mehr: Sie stehen in echt am Rand (xxl/saum.js), in
+// jeder Gegend andere, und im Sand von Nevada lagen die gemalten als rosa Flecken zwischen den Pfosten.
 export function grassTexture() {
   const S = 512;
   const c = canvas(S, S);
@@ -229,26 +230,6 @@ export function grassTexture() {
     }
   }
   ctx.putImageData(bild, 0, 0);
-  // Blumen (Gänseblümchen, Löwenzahn, Klee) als weiche Tupfer auf einem verwackelten Raster: gleichmäßig verteilt,
-  // damit die Kachel nicht auffällt
-  const rnd = mulberry32(8);
-  const N = 4;
-  for (let j = 0; j < N; j++) {
-    for (let i = 0; i < N; i++) {
-      if (rnd() < 0.3) continue;
-      const x = ((i + 0.2 + rnd() * 0.6) / N) * S;
-      const y = ((j + 0.2 + rnd() * 0.6) / N) * S;
-      const kind = rnd();
-      const r = 6 + rnd() * 3;
-      const col = kind < 0.55 ? '255,255,255' : kind < 0.88 ? '255,224,74' : '246,169,196';
-      const t = ctx.createRadialGradient(x, y, 0, x, y, r);
-      t.addColorStop(0, `rgba(${col},0.85)`);
-      t.addColorStop(0.55, `rgba(${col},0.7)`);
-      t.addColorStop(1, `rgba(${col},0)`);
-      ctx.fillStyle = t;
-      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-    }
-  }
   return tex(c, { repeat: true });
 }
 

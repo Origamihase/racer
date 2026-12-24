@@ -1,0 +1,132 @@
+// Blick vom Fahrer zur Parklücke. Gedrehte Grundrisse samt Höhe, in den Koordinaten
+// des Ortsplans. Die Messung kennt keine fahrenden Wagen und keine Kameraschwenks.
+export function treffer(von, bis, fp, unten, oben) {
+  const c = Math.cos(fp.ang), s = Math.sin(fp.ang);
+  const x = von[0] - fp.cx, z = von[2] - fp.cz;
+  const dx = bis[0] - von[0], dz = bis[2] - von[2];
+  let ein = 0, aus = 1;
+  function achse(a, d, min, max) {
+    if (Math.abs(d) < 1e-10) return a >= min && a <= max;
+    const t = (min - a) / d, u = (max - a) / d;
+    ein = Math.max(ein, Math.min(t, u));
+    aus = Math.min(aus, Math.max(t, u));
+    return ein <= aus;
+  }
+  if (!achse(von[1], bis[1] - von[1], unten, oben)) return Infinity;
+  if (!achse(x * c - z * s, dx * c - dz * s, -fp.hw, fp.hw)) return Infinity;
+  if (!achse(x * s + z * c, dx * s + dz * c, -fp.hd, fp.hd)) return Infinity;
+  return ein;
+}
+
+// Maße der Tafeln und der vier Dachzeichen in kit/weihnachtsmarkt.js.
+// Mitte und halbe Abstände für ein Raster von 3 × 3 Punkten innerhalb der Schauseite.
+const ZEICHEN = {
+  xmasGluehwein: [3.86, 0.3, 0.26, 0.34],
+  xmasMandeln: [4.1, 0.15, 0.2, 0.18],
+  xmasLebkuchen: [3.82, 0.35, 0.26, 1.65],
+  xmasSterne: [4.41, 0.26, 0.26, 1.6],
+};
+
+function raster(it, [y, dx, dy, z, mitte = 0]) {
+  const c = Math.cos(it.ry), s = Math.sin(it.ry);
+  const punkte = [];
+  for (const x of [mitte - dx, mitte, mitte + dx]) for (const h of [-dy, 0, dy]) {
+    punkte.push([it.x + x * c + z * s, it.y + y + h, it.z - x * s + z * c]);
+  }
+  return { it, punkte };
+}
+
+export function tafeln(plan) {
+  const { bucht, huetten, schild } = plan.markt;
+  function finde(p) {
+    return p && plan.items.find((it) => it.name === p.name && it.x === p.x && it.z === p.z);
+  }
+  const parken = finde({ ...bucht.schild, name: plan.markt.laden ? 'platzParken' : 'xmasParken' });
+  const p = parken ? raster(parken, [3.28, 0.32, 0.32, 0.05]) : null;
+  const dach = finde(huetten[0]);
+  if (plan.markt.laden) {
+    const masse = ladenTafeln.get(dach.name);
+    return {
+      parken: p,
+      tafel: raster(dach, masse.tafel),
+      dach: raster(dach, masse.dach),
+    };
+  }
+  const tafel = finde(schild);
+  const gifhorn = tafel?.name === 'xmasSchildGifhorn';
+  return {
+    parken: p,
+    tafel: tafel && raster(tafel, [gifhorn ? 5.97 : 5.85, tafel.fp.hw * 0.8, gifhorn ? 0.72 : 0.23, 0.068]),
+    dach: raster(dach, ZEICHEN[dach.name.replace(/Warm$/, '')]),
+  };
+}
+
+export function koerper(plan, info) {
+  return plan.items.map((it) => {
+    const { name, fp, y } = it;
+    const art = info(name).kind;
+    // Ein Lichterbogen ist kein Brett bis zum Asphalt. Seine beiden Masten stehen im Plan.
+    const boden = name === 'xmasBogen' ? 4.7 : name === 'xmasSchildGifhorn' ? 4.9 : name.startsWith('xmasSchild') ? 5.3 : 0;
+    return { it, fp: art === 'lamp' ? fp.thin ?? fp : fp, unten: y + boden, oben: y + fp.h };
+  });
+}
+
+// Nur den ersten Treffer je Strahl zählen. Damit bleibt jeder fehlende Punkt zuzuordnen.
+export function messe(auge, ziel, dinge) {
+  const davor = new Map();
+  let frei = 0;
+  for (const p of ziel.punkte) {
+    let vorn = 1, warum = null;
+    if (p[2] >= auge[2]) warum = 'schon vorbei';
+    else for (const ding of dinge) {
+      if (ding.it === ziel.it || ding.oben < auge[1] || ding.unten > p[1]) continue;
+      const t = treffer(auge, p, ding.fp, ding.unten, ding.oben);
+      if (t < vorn) {
+        vorn = t;
+        warum = ding.it.name;
+      }
+    }
+    if (!warum) frei++;
+    else davor.set(warum, (davor.get(warum) ?? 0) + 1);
+  }
+  return { frei, davor: [...davor].map(([n, zahl]) => n + ' × ' + zahl).join(', ') };
+}
+
+// Für jede Ladenart messen wir die echte Geometrie des Dachzeichens. Sie steht mal
+// am Giebel und mal auf dem Dach. Das Einkaufslogo und die Tafel haben eigene Maße.
+const ladenTafeln = new Map();
+export async function messeLaeden() {
+  const { Bau, atlasAspect } = await import('../../src/world/kit/citycore.js');
+  const { ARTEN, TAFEL } = await import('../../src/world/kit/platzladen-waren.js');
+  const { platzladen } = await import('../../src/world/kit/platzladen.js');
+  platzladen((name, typ, bauen, opt) => {
+    if (name === 'platzParken') return;
+    const art = ARTEN[name.slice(5, name.indexOf('@'))];
+    const b = new Bau();
+    const [w, h] = art.schild ? [art.schild[1], art.schild[1] / atlasAspect(art.schild[0])] : [TAFEL.w, 0.42];
+    const tafel = [2.54 + h / 2, w * 0.4, h * 0.35, opt.shift + 0.1];
+    // Nur die neuen Ecken des Zeichens messen, so gehört der Dachfirst nie dazu.
+    const teile = [b.T, b.F, b.G, b.L, b.R];
+    const zeichne = art.zeichen;
+    let von;
+    try {
+      art.zeichen = function (bau) {
+        von = teile.map((teil) => teil.ecken);
+        zeichne.call(this, bau);
+      };
+      b.at(0, 0, opt.shift, 0, () => bauen(b));
+    } finally {
+      art.zeichen = zeichne;
+    }
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const [j, teil] of teile.entries()) {
+      for (let i = von[j] * 3; i < teil.ecken * 3; i++) {
+        min[i % 3] = Math.min(min[i % 3], teil.roh.p[i]);
+        max[i % 3] = Math.max(max[i % 3], teil.roh.p[i]);
+      }
+    }
+    if (!(min[1] > 2.9 && max[1] > min[1] && max[0] > min[0])) throw Error(name + ' ohne Dachzeichen');
+    const dach = [(min[1] + max[1]) / 2, (max[0] - min[0]) * 0.35, (max[1] - min[1]) * 0.35, max[2], (min[0] + max[0]) / 2];
+    ladenTafeln.set(name, { tafel, dach });
+  });
+}

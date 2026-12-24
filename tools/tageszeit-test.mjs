@@ -1,8 +1,10 @@
 // Start vor dem ersten Kilometer, Reiseuhr über Mitternacht und Umschaltung bei Regen.
 import assert from 'node:assert/strict';
 import { makeStream } from './stream-sim.mjs';
-import { START_MINUTEN, istHell, istNacht, istPrimetime, tageslicht, dunklesDisplay, wirdDunkel } from '../src/game/tageszeit.js';
+import { START_MINUTEN, sonnenzeiten, stelleBreite, istSpaet, istHell, istNacht, istPrimetime, tageslicht, dunklesDisplay, wirdDunkel } from '../src/game/tageszeit.js';
 import { fmtClock } from '../src/util.js';
+import { stelleTag } from '../src/game/festzeit.js';
+import { lichtAus } from '../src/game/wertung.js';
 import { CHAT, SCHOENNBRUN } from '../src/data.js';
 import { ABBRUCH } from '../src/data-memes.js';
 import { folgeTexte } from '../src/game/brunnentexte.js';
@@ -102,3 +104,73 @@ for (let min = 0; min < 1440; min++) {
   console.log(`${alle.length} Zeilen passen zur Reiseuhr.`);
 }
 console.log('10-Uhr-Start, Sendezeit, Anzeige, Nacht, Mitternacht und alle 1440 Minuten geprüft.');
+
+// Am Heiligabend in Kassel ist es um 17 Uhr dunkel, aber noch viel zu früh für den Abschied.
+stelleBreite(51.3);
+stelleTag(+new Date(2026, 11, 24, 12));
+assert.ok(istNacht(17 * 60), 'Um 17 Uhr am 24. Dezember ist der Himmel in Hessen noch hell.');
+g.clock = 17 * 60;
+assert.ok(screen().dark && !g.fits('[spaet] x') && !g.fits('[hell] x') && !g.fits('[primetime] x'));
+assert.equal(lichtAus(null, g.clock).key, 'nacht');
+g.clock -= 30;
+assert.ok(g.fits('[dunkelt] x'));
+stelleBreite(-33.9);
+assert.ok(!screen().dark && g.fits('[hell] x'));
+assert.equal(lichtAus(null, g.clock).key, 'sonne');
+assert.ok(!istSpaet(1199) && istSpaet(1200) && istSpaet(1500) && !istSpaet(1740));
+
+// Vergleich mit den Zeiten aus #474, in Minuten. Oslo im Juni hat rechnerisch weniger als
+// drei Stunden Nacht. Erst im Spiel wird beidseits der Sonnenmitternacht verlängert.
+const tage = [[11, 24], [2, 20], [5, 21]].map(([m, d]) => +new Date(2026, m, d, 12));
+// Abschiede richten sich auch bei einem dunklen Winternachmittag oder einem hellen Sommerabend
+// nach der Reiseuhr. Sowohl Claudias Chatzeile als auch OMIs Abschied wirklich auslösen.
+for (const [tag, stunde, gruss, voll] of [
+  [tage[0], 17, 'Tschüss, Chat!', ABBRUCH.vollTag],
+  [tage[2], 21, 'Gute Nacht, Chat!', ABBRUCH.voll],
+]) {
+  const { game, log } = makeStream({ seed: 7 });
+  stelleTag(tag);
+  stelleBreite(51.3);
+  game.clock = stunde * 60;
+  assert.notEqual(istSpaet(game.clock), istNacht(game.clock));
+  game.finishSammel({ id: 'abbruch', name: ABBRUCH.name }, 500);
+  assert.ok(log.chat.some((c) => c.text === voll), `Streamabbruch um ${stunde} Uhr`);
+  game.end('stream');
+  assert.ok(log.say.some((s) => s.text === gruss), `Streamende um ${stunde} Uhr. OMI sagt „${log.say.at(-1)?.text}“`);
+}
+for (const [breite, zeiten] of [
+  [51.3, [[1016, 463], [1133, 346], [1345, 254]]],
+  [59.9, [[974, 505], [1141, 338], [1468, 131]]],
+  [25.8, [[1080, 399], [1124, 355], [1238, 361]]],
+  [-33.9, [[1201, 278], [1131, 348], [1124, 475]]],
+]) {
+  stelleBreite(breite);
+  for (const [i, [bis, ab]] of zeiten.entries()) {
+    stelleTag(tage[i]);
+    const { morgen, abend } = sonnenzeiten(tage[i], breite);
+    assert.ok(Math.abs(morgen - ab) <= 15 && Math.abs(abend - bis) <= 15, `${breite}°, Tag ${i}  ${morgen}–${abend}`);
+    const [frueh, spaet] = abend > 1440 ? [170, 1430] : [morgen, abend];
+    assert.ok(istNacht(frueh - 0.1) && !istNacht(frueh + 0.1));
+    assert.ok(!istNacht(spaet - 0.1) && istNacht(spaet + 0.1));
+  }
+}
+// Auch bei Polartag, Polarnacht und über Mitternacht fährt das Licht sanft über alle Zwischenwerte.
+for (const breite of [-33.9, 0, 51.3, 59.9, 78]) {
+  stelleBreite(breite);
+  for (let tag = 1; tag <= 365; tag++) {
+    stelleTag(+new Date(2026, 0, tag, 12));
+    let dunkel = 0;
+    const a = tageslicht(0), b = {};
+    for (let min = 1; min <= 1440; min++) {
+      tageslicht(min, b);
+      if (istNacht(min)) dunkel++;
+      if (!(Math.abs(a.nacht - b.nacht) < 0.034 && Math.abs(a.gold - b.gold) < 0.034 && Math.abs(a.lampen - b.lampen) < 0.034)) {
+        assert.fail(`Lichtsprung bei ${breite}°, Tag ${tag}, Minute ${min}`);
+      }
+      Object.assign(a, b);
+    }
+    assert.ok(dunkel >= 180 && dunkel <= 1080, `${dunkel} Minuten Nacht bei ${breite}°, Tag ${tag}`);
+  }
+}
+stelleTag(null);
+console.log('Sonnenzeiten und Übergänge an 365 Tagen für fünf Breiten geprüft.');

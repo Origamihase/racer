@@ -550,6 +550,7 @@ console.log('5. Ortsbilder:');
     const p = (byLook.get(look) || []).filter((q) => q.cc === 'DE' || look === 'alpine').sort((a, b) => a.pop - b.pop)[Math.floor(((byLook.get(look) || []).length - 1) / 2)] || (byLook.get(look) || [])[0];
     if (p) proben.add(p);
   }
+  const vorlagen = new Set(K.town.list());
   for (const p of proben) {
     const look = lookOf(p);
     const plan = K.planTown(p, { len: townLen(p.pop), mainKind: goalKind(p), pavement: false, signs: false });
@@ -558,7 +559,12 @@ console.log('5. Ortsbilder:');
     // eine Großstadt baut nach ihrem Stadtbild (grossstadt-bild.js): Häuser @bauweise-gross, dazu Bürohäuser, Hotels und das
     // Lichtspielhaus von heute (NEUBAU); ihre kleinen Altstadthäuser tragen wie überall die Bauweisen des Steckbriefs
     const bild = stadtbild(p.key);
-    const bauweise = (it) => it.name.split('@')[1]?.replace(/-gross.*/, '-gross');
+    // „-platz“ kennzeichnet die freie Seitenwand. Das Haus darunter muss es
+    // in genau dieser Bauweise geben und sie muss zum Steckbrief passen.
+    for (const it of houses) if (it.name.endsWith('-platz')) {
+      ok(vorlagen.has(it.name.slice(0, -6)), `${p.name}: Hausvorlage für ${it.name} fehlt`);
+    }
+    const bauweise = (it) => it.name.split('@')[1]?.replace(/-platz$/, '').replace(/-gross.*/, '-gross');
     const haupt = bild ? bild.bau[0][0] + '-gross' : look;
     const dressed = houses.filter((it) => bauweise(it) === haupt).length;
     // ein gekleidetes Haus trägt eine Bauweise seines Steckbriefs (Rathaus, Kirche, Gasthof bleiben, wie sie sind)

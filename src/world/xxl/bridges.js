@@ -17,7 +17,7 @@ import { BRIDGE } from '../../map/crossings.js';
 import { Bau, composeRaten, mix, textPanel, fitFont, vorrechnen } from '../kit/citycore.js';
 import { riverWater, mitUfer, uferlos } from '../kit/river.js';
 import { ONCOMING } from '../road.js';
-import { meadowTexture, GROUND_Y, HOLES } from './ground.js';
+import { meadowTexture, bodenTon, GROUND_Y, HOLES } from './ground.js';
 import { VIS, VERGE } from './roadkit.js';
 import { bridgesOf, DECK, terrainAt, profileOf, waterEnd, STATIONS, stationOf, uferVon } from './bridgeplan.js';
 import { NAH, Raten } from './raten.js';
@@ -547,8 +547,8 @@ export class Bridges {
     this.raten = raten;
     this.items = new Map(); // Schlüssel → { key, b, sec, frame, group, sides, reach: [links, rechts], bau }
     this.want = new Set();
-    this.bankMat = uferMaterial(W.lambert({ map: meadowTexture(undefined, 57), vertexColors: true }));
-    this.plugMat = uferMaterial(W.lambert({ map: this.bankMat.map, vertexColors: true }));
+    this.bankMat = uferMaterial(bodenTon(W.lambert({ map: meadowTexture(undefined, 57), vertexColors: true })));
+    this.plugMat = uferMaterial(bodenTon(W.lambert({ map: this.bankMat.map, vertexColors: true })));
     this.holes = [];
     const tiny = () => {
       const g = new THREE.BufferGeometry();

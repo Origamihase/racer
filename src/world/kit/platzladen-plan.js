@@ -5,7 +5,7 @@
 //
 // Der Platz bleibt, wie er ist: Marktstände, Café und Maibaum stehen weiter da. Weichen muss nur, was am Platz des Ladens
 // oder gleich vor seinem Tresen steht (dort kauft Mini Adam ein, scenes/marktkauf.js), nie ein Brunnen oder eine Laterne.
-import { BREIT, TIEF, BUCHT_AUTOS, buchtPlan, davor, kleidung, platzPlan } from './bucht-plan.js';
+import { BREIT, TIEF, BUCHT_AUTOS, buchtPlan, sichtAufLaden, davor, kleidung, platzPlan } from './bucht-plan.js';
 
 /** Baustein des Ladens (platzladen.js): seine Art und die Bauweise des Orts, etwa „platzBakery@holz“. */
 export const ladenBaustein = (laden, bau) => `platz${laden.replace(/^shop/, '').replace(/^./, (c) => c.toUpperCase())}@${bau}`;
@@ -67,4 +67,5 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
     laden, u0: sq.u0, u1: sq.u1, baum: null, huetten, schild: null, boegen: [],
     bucht: buchtPlan(plan, bucht, { platz, h, schild: 'platzParken', kleid, unten, gehalten: h.vorbau ? [] : null }),
   };
+  if (haus) sichtAufLaden(plan, haus, bucht, platz, h);
 }

@@ -8,6 +8,7 @@ import { CHARGE, chargeOf } from '../world/xxl/charge.js';
 import { UnsereStrasse } from '../world/xxl/mitverkehr.js';
 import { standSeen } from '../world/xxl/popstand.js';
 import { NavModel } from '../map/navroute.js';
+import { unproject } from '../map/mapview.js';
 import { skyline } from '../map/skyline.js';
 import { startNode, startPlace } from '../game/starts.js';
 import { chargeRun, chargePlug } from '../scenes/start.js';
@@ -20,7 +21,7 @@ import { gegenRempler } from '../game/game.js';
 import { marktzeit } from '../data-weihnachtsmarkt.js';
 import { stelleTag } from '../game/festzeit.js';
 import { aussenTemp } from '../game/zustand.js';
-import { START_MINUTEN } from '../game/tageszeit.js';
+import { START_MINUTEN, stelleBreite } from '../game/tageszeit.js';
 
 export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, slackR: 0, laneDrift: 0, closing: 0 };
 let xxlTrafficFrame = null;
@@ -91,15 +92,19 @@ export function xxlSignShear(sec, path) {
 export const HORIZON = { km: 2.5, n: 180 };
 const horizonAt = { x: NaN, y: NaN };
 export function xxlHorizon(snap = false) {
-  if (m.DEBUG && window.__MA && window.__MA.skyPsi != null) return;
   const P = xxlNav.pose;
-  const kpu = 111.32 * Math.cos(2 * Math.atan(Math.exp((-P.y * Math.PI) / 180)) - Math.PI / 2);
+  const { lat } = unproject(P.x, P.y);
+  // Auf dem Straßenband ist der Wagen sofort drüben. Auf der Karte folgt er noch der Überfahrt.
+  const sprung = xxlNav.hopPose();
+  stelleBreite(sprung ? unproject(sprung.x, sprung.y).lat : lat);
+  if (m.DEBUG && window.__MA && window.__MA.skyPsi != null) return;
+  const kpu = 111.32 * Math.cos(lat * Math.PI / 180);
   if (!snap && Math.hypot(P.x - horizonAt.x, P.y - horizonAt.y) * kpu < HORIZON.km) return;
   const sk = skyline(P.x, P.y, HORIZON.n);
   if (!sk) return;
   horizonAt.x = P.x;
   horizonAt.y = P.y;
-  m.sky.setSkyline(sk, snap);
+  m.sky.setSkyline(sk, snap, m.xxl.bodenfarbe.jetzt());
 }
 /**
  * Läuft gerade eine Szene, die Mini Adams Wagen von außen zeigt (Ladestopp, BrunnenTV, Kaugummiautomat, Marktstand)?

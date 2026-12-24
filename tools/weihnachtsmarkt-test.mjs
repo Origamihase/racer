@@ -27,9 +27,11 @@
 //      Hausmeister von La Famila), mit denen des Orts wenigstens drei gleich hinter dem Platz, keines vor einer Gasse oder
 //      Einfahrt, keines zu dicht am nächsten; vor dem ersten steht das Parkschild (Teil von 3 und 4).
 import { readFileSync } from 'node:fs';
+import { koerper, messe, tafeln } from './lib/platzsicht.mjs';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
+const { EYE } = await import('../src/cockpit/cockpit.js');
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
@@ -217,12 +219,34 @@ for (const key of orte) {
       ok(false, `${wo}: kein Markt im Plan`);
       continue;
     }
-    // alles andere bleibt, wo es war (nur eine Laterne, die in der Parklücke stünde, rückt hinter ihren Bordstein, und ein
-    // Alleebaum fehlt dort)
+    // Alles andere bleibt, wo es war. Laternen dürfen der Lücke oder der Sicht auf die Zeichen weichen.
+    // Anfangs stand auch ein Alleebaum in der Lücke.
     const neu = mit.items.filter((it) => !ohne.items.some((q) => gleich(it, q)));
     const weg = ohne.items.filter((it) => !mit.items.some((q) => gleich(it, q)));
     const sq = mit.squares[0];
     const B = M.bucht;
+    // Längs der Straße nur in halben Metern, nur bei verdecktem Zeichen. Jede Laterne
+    // braucht ihr eigenes Gegenstück. Die bisherige Querbewegung wird unten getrennt geprüft.
+    const laengs = [];
+    for (const it of [...neu]) {
+      if (!/^lamp/.test(it.name)) continue;
+      const vorher = weg.find((q) => {
+        const d = Math.abs(q.z - it.z);
+        return d > 0 && d <= 3 && Number.isInteger(2 * d) && gleich({ ...it, z: q.z }, q);
+      });
+      if (!vorher) continue;
+      const { parken, dach } = tafeln(mit);
+      const auge = [STREET.lane + EYE.x, EYE.y, 30 - B.u0 + EYE.z];
+      const frei = (mast) => {
+        const maste = koerper({ items: [mast] }, (n) => city.info(n));
+        return Math.min(messe(auge, parken, maste).frei, messe(auge, dach, maste).frei);
+      };
+      ok(frei(vorher) < 5 && frei(it) >= 5, `${wo}: Mast versetzt, ohne die Sicht auf die Zeichen zu klären`);
+      ok(it.fp.thin.cz === it.z && it.fp.thin.cx === it.x, `${wo}: Laterne und ihre Standfläche sind auseinandergerückt`);
+      laengs.push(it);
+      neu.splice(neu.indexOf(it), 1);
+      weg.splice(weg.indexOf(vorher), 1);
+    }
     const gerueckt = (it) => weg.some((q) => q.name === it.name && q.z === it.z && q.x < BUCHT_RAND && -q.z > B.u0 - 0.5 && -q.z < B.u1 + 0.5 && Math.abs(it.x - BUCHT_RAND - 0.45) < 0.01);
     const umgezogen = neu.filter((it) => /^lamp/.test(it.name) && gerueckt(it));
     const inDerLuecke = (it) => city.info(it.name).kind === 'tree' && it.x > STREET.curbR - 0.5 && it.x < BUCHT_RAND + 0.2 && -it.z > B.u0 - 0.5 && -it.z < B.u1 + 0.5;
@@ -320,7 +344,7 @@ for (const key of orte) {
     for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);
     ok(!fanSpot(ohne, city.fanExt()) || fanSpot(mit, city.fanExt()), `${wo}: kein Platz mehr für die Fangruppe`);
     // nichts steckt ineinander
-    const feste = [...neu.filter((it) => /^xmas/.test(it.name) || (MARKT_ORTE[key].extra ?? []).includes(it.name)), ...autos];
+    const feste = [...neu.filter((it) => /^xmas/.test(it.name) || (MARKT_ORTE[key].extra ?? []).includes(it.name)), ...autos, ...laengs];
     const rest = mit.items.filter((it) => !BODEN.test(it.name) && !it.fern);
     for (const [i, it] of feste.entries()) {
       const A = gestellt(city, it);
