@@ -13,7 +13,7 @@ import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, STAPEL, kern } from '../durchsagen.js';
 import { FRIST } from '../frist.js';
-import { isWinter } from '../zustand.js';
+import { isWinter, TROCKEN } from '../zustand.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
@@ -116,6 +116,8 @@ const SPUR_HALB = 1.875;
  * R69-A9, 23.12.2026: Der Wagen vor ihm machte Platz, und eine Sekunde später schrieb der Chat „Trödel-Adam 🐌“).
  */
 export const TROEDELT = { min: 30, kmh: 100, anteil: 0.8, dauer: 8 };
+/** So lange (s) zog niemand mehr an Mini Adam vorbei, und so weit hinter ihm (m) holt niemand auf (FACTS vorn). */
+const VORN = { ruhe: 40, weit: 150 };
 const elsaTmp = new Vector3();
 /**
  * Elefantenrennen (zwei Lkw nebeneinander): bestellt wird es frühestens first, dann alle every Meter Straße (bei Tempo
@@ -315,6 +317,10 @@ export const FACTS = {
   // Und erst, wenn er seit 20 s hinter niemandem mehr festhängt: Der Abstand kommt und geht. (R76-A3, 24.12.2026: „Heute
   // im Expresstempo 🚀“ stand fünf Sekunden hinter „Jetzt sind wir auch vollwertiges Mitglied dieser Schlange“)
   zuegig: (g) => FACTS.faehrt(g) && g.t - g.stauT > 20 && (g.player.kmh >= TROEDELT.kmh || g.haeltLimit()),
+  // vorn: Seit VORN.ruhe Sekunden ist niemand an ihm vorbeigezogen, und hinter ihm holt gerade niemand auf. (Code-Audit 11
+  // R77-A1, 24.12.2026: „Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.“ sagte das Sprachstudio ab 100 km/h. Bei
+  // 130 ziehen aber gut zwei Wagen in der Minute vorbei.)
+  vorn: (g) => g.t - g.vorbeiT > VORN.ruhe && (g.offAutobahn || !g.traffic.cars.some((c) => c.s <= g.player.s && c.s > g.player.s - VORN.weit && c.speed > g.player.speed + 1)),
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),
   folge: (g) => g.ds.just('folge'),
@@ -354,6 +360,14 @@ export const FACTS = {
   // an den der Chat sich erinnert · unterwegs der Ort ist erst das Navi-Ziel
   drin: (g) => !!g.ortCtx && g.ortCtx.drin,
   unterwegs: (g) => !!g.ortCtx && !g.ortCtx.drin,
+  // laeuft: Der Brunnen des Orts, durch den der Wagen gerade fährt oder aus dem er eben kommt (dsHier), hat Wasser.
+  // (Unterwegs weiß das noch niemand. Code-Audit 11 R77-A3, 24.12.2026: Der Brunnen in Genf war leer, Herr Schönnbrun rief
+  // „Hier ist kein Wasser drin!“, und 14 Sekunden nach der Folge warnte Brüll-William: „Hundertvierzig Meter Wasserstrahl
+  // in Genf! BrunnenTV bittet alle, einen Schritt zurückzugehen!“)
+  laeuft: (g) => {
+    const zustand = townHere(g) >= 0 ? g.world.zustand?.(g.world.trip().section) : g.t - g.ds.ortT < DS.moment ? g.ds.brunnen : 'an';
+    return !TROCKEN.has(zustand);
+  },
   // … und für alles, was auf einen Brunnen erst hofft: vorfolge – aus dem Ort, von dem die Rede ist (ortCtx, sonst der,
   // durch den der Wagen fährt), kam in diesem Stream noch keine Folge, und der Startort ist es nicht (dort hält er nicht) ·
   // durchfahrt – das gilt, und der Wagen fährt nur durch: Das Navi-Ziel ist ein anderer Ort, und er bremst auch nicht schon
@@ -643,6 +657,8 @@ export class EreignissePart {
     if (!this.charging && D.wasCharging) this.dsMoment('laden');
     if (!this.tv && D.wasTv) this.dsMoment('folge');
     if (ort && D.wasOrt !== null && ort !== D.wasOrt) this.dsMoment('schild');
+    // (der Zustand des Brunnens, einmal am Ortsschild: FACTS laeuft)
+    if (ort && ort !== D.wasOrt) D.brunnen = this.world.zustand?.(this.world.trip().section) || 'an';
     D.wasCharging = !!this.charging;
     D.wasTv = !!this.tv;
     D.wasOrt = ort;

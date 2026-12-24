@@ -214,12 +214,17 @@ export class StreamPart {
     for (const c of this.traffic.cars) {
       const ds = c.s - p.s;
       if (ds > 0) {
+        // eben war er noch hinter Mini Adam: Er ist vorbeigezogen
+        if (this.seenBehind.delete(c)) this.vorbeiT = this.t;
         ahead.add(c);
         // dicht hinter jemandem auf derselben Spur, ohne schneller zu sein
         if (ds < 34 + c.len / 2 && Math.abs(c.x - p.x) < 1.5 && p.speed < c.speed + 2.5) stuck = true;
-      } else if (ahead.delete(c) && p.speed > c.speed + 1) {
-        this.stats.overtakes++;
-        this.eco.cheer('overtake');
+      } else {
+        this.seenBehind.add(c);
+        if (ahead.delete(c) && p.speed > c.speed + 1) {
+          this.stats.overtakes++;
+          this.eco.cheer('overtake');
+        }
       }
     }
     this.stuck = stuck && p.kmh < 125;

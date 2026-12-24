@@ -1948,7 +1948,7 @@ export const ORT_CHAT = {
   'Lake Buena Vista': [
     'Lake Buena Vista 2024: Fesselballon! „Wir sind wieder einfach auf Ballon drauf“ 🎈',
     '[drin] Hier wurde 2024 Axolotl Axel gebaut. „Axel ist echt ein unattraktiver Vorname“ 😂',
-    'Wasserkrone in Lake Buena Vista: Herr Schönnbrun verneigt sich. Majestät spritzt 👑⛲',
+    '[laeuft] Wasserkrone in Lake Buena Vista: Herr Schönnbrun verneigt sich. Majestät spritzt 👑⛲',
     'Florida 2024: Adam kippt alle sauren Süßigkeiten zusammen. Die Zunge hat gekündigt 🍬',
     'Florida 2024, Adam zu einem Plüsch-Axolotl: „Ich wusste ja nicht, dass du Demo-Ware bist.“ 🧸😂',
     'Florida 2024, ein Axolotl: „Ich habe 230 verschiedene Namen, weil ich in 530 Staaten vertrieben werde.“ 🧸',

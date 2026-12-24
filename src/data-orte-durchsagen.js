@@ -11,7 +11,8 @@
 // Stichwort muss der Satz in beiden Fällen stimmen: Er sagt nicht „hier“ und behauptet nichts über Wetter, Tempo oder
 // Uhrzeit, nichts über den Weg, den das Navi gerade fährt, und nicht, dass der Brunnen des Orts läuft, aus oder leer
 // ist (das würfelt jede Durchfahrt neu, game/zustand.js) – was damals so war, steht in der Vergangenheit („Ab Bruchsal
-// ging es damals nach Hause“). Nennt er eine Runde von „Ihr steuert mein Navi“ mit ihrer Zahl, sagt er „damals“ dazu:
+// ging es damals nach Hause“). Lebt ein Satz davon, dass dort Wasser läuft, braucht er das
+// Stichwort laeuft. Nennt er eine Runde von „Ihr steuert mein Navi“ mit ihrer Zahl, sagt er „damals“ dazu:
 // Das Spiel zählt selbst Runden. Er wünscht auch kein Fest, denn gefahren wird das ganze Jahr. Es sprechen Zuschauer, also
 // grüßen sie und reden über Adam, nie als Adam.
 export const ORT_DURCHSAGEN = {
@@ -352,7 +353,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Grüezi Büsingen! Oder sagt man da Guten Tag? Das Navi ist auch verwirrt.' },
   ],
   Büsum: [
-    { voice: 'karla', text: 'Moin Büsum! Es sprudelt im Sonnenschein. Und wenn nicht, dann sprudelt es trotzdem.' },
+    { voice: 'karla', text: 'Moin Büsum! Es sprudelt im Sonnenschein. Und wenn nicht, dann sprudelt es trotzdem.', when: 'laeuft' },
     { voice: 'kassandra', text: 'Kurze Durchsage: Der kleine Adam wird in Büsum erwartet. Eimer und Schaufel mitbringen.' },
   ],
   Buxtehude: [
@@ -596,7 +597,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Feucht: [
     { voice: 'kassandra', text: 'Reisehinweis: Der Ort heißt Feucht. Bitte ein Handtuch bereithalten.' },
-    { voice: 'weronika', text: 'Der Brunnen in Feucht leuchtet vierfach. Und nass ist er auch.' },
+    { voice: 'weronika', text: 'Der Brunnen in Feucht leuchtet vierfach. Und nass ist er auch.', when: 'laeuft' },
     { voice: 'karla', text: 'Grüße nach Feucht! Euer Ort heißt so, wie der Brunnen aussieht.' },
   ],
   Flensburg: [
@@ -699,7 +700,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Zur Kenntnisnahme: In Genf spricht kaum jemand Deutsch. Diese Durchsage ist also fast umsonst.' },
     { voice: 'karla', text: 'Adams Französisch aus Genf: La Baguette, la Croix, la Boulangerie. Mehr war nicht nötig.' },
     { voice: 'karla', text: 'Achtung an der Haltestelle in Genf: Heute fährt die Achtzehn bis nach Istanbul.' },
-    { voice: 'william', text: 'Hundertvierzig Meter Wasserstrahl in Genf! BrunnenTV bittet alle, einen Schritt zurückzugehen!' },
+    { voice: 'william', text: 'Hundertvierzig Meter Wasserstrahl in Genf! BrunnenTV bittet alle, einen Schritt zurückzugehen!', when: 'laeuft' },
   ],
   Gera: [
     { voice: 'kassandra', text: 'Achtung, Achtung. Fahrprüfung in Gera. Wer den Chat nach dem Weg fragt, ist durchgefallen.' },
@@ -708,7 +709,7 @@ export const ORT_DURCHSAGEN = {
   Gersfeld: [
     { voice: 'kassandra', text: 'Der Wetterbericht: Bei Gersfeld bitte Konfetti, Bartstoppeln und Flugzeuge festhalten.' },
     { voice: 'william', text: 'Gersfeld! Auf der Wasserkuppe fliegt einfach alles! Nur das Modellflugzeug nicht!' },
-    { voice: 'karla', text: 'In Gersfeld steht ein Nasenbrunnen. Und ja, seine Nase läuft den ganzen Tag.' },
+    { voice: 'karla', text: 'In Gersfeld steht ein Nasenbrunnen. Und ja, seine Nase läuft den ganzen Tag.', when: 'laeuft' },
   ],
   Gifhorn: [
     { voice: 'weronika', text: 'Hier spricht das Finanzamt. Zum Glück hast du in Gifhorn für das Eis keinen Beleg bekommen.', adam: 'beleg' },
@@ -911,7 +912,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Ismaning: [
     { voice: 'kassandra', text: 'Verkehrsmeldung: In Ismaning fahren Autos von allein. Bei uns lenkt der Chat.' },
-    { voice: 'karla', text: 'Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.' },
+    { voice: 'karla', text: 'Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', when: 'laeuft' },
   ],
   Jakobsbad: [
     { voice: 'william', text: 'Jakobsbad! Sommerrodelbahn! Eine Hand am Hebel! Die andere filmt!' },
@@ -924,7 +925,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Kann man in Jämsä mit dem Skilift auch wieder runterfahren? Ich frage für Adam!' },
   ],
   Jerewan: [
-    { voice: 'william', text: 'Jerewan! Die Fontänen singen! Lauter als das ganze Sprachstudio!' },
+    { voice: 'william', text: 'Jerewan! Die Fontänen singen! Lauter als das ganze Sprachstudio!', when: 'laeuft' },
     { voice: 'weronika', text: 'In Jerewan guckt ein Kopf aus dem Brunnen. Er wollte wohl nur kurz baden.' },
     { voice: 'karla', text: 'Im Flieger nach Jerewan klatscht vorne keiner. Das Sprachstudio klatscht einfach mit.' },
   ],

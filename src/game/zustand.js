@@ -21,6 +21,8 @@ import { clamp, lerp, mulberry32, smoothstep } from '../util.js';
 
 /** Die Zustände der Suche (an: wie immer). */
 export const ZUSTAENDE = ['an', 'aus', 'leer', 'gefroren', 'kaputt', 'zaun'];
+/** … und die, in denen kein Wasser springt (hinter dem Bauzaun läuft er; FACTS laeuft). */
+export const TROCKEN = new Set(['aus', 'leer', 'gefroren', 'kaputt']);
 
 /**
  * Wie oft ein Brunnen der Reise so ist (der Rest: an). Gefroren nur bei Frost: im Winter (Dezember bis Februar, nach

@@ -1321,6 +1321,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // (der Chat bietet gerade – offen heißt nur, dass er darf: Code-Audit 11 R76-A6, 24.12.2026)
       [/\bbietet schon wieder\b|\bGebote laufen\b|^Neues Gebot\b|\bnicht retten vor Vorschlägen\b/, ['offen', 'geboten']],
       [/^Keine Ideen\?/, ['offen', 'ungeboten']],
+      // (niemand überholt ihn: Code-Audit 11 R77-A1, 24.12.2026)
+      [/\bzieht (keiner|niemand) mehr an uns vorbei\b|\buns überholt (keiner|niemand)\b|\b(keiner|niemand) überholt uns\b/i, ['vorn']],
       // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
       // Keller hat WLAN, alle bleiben dran“, sagte das Sprachstudio bei schlechtester Laune, und sie gingen)
       [/\bZuschauer(zahl)? (steht|hält|stabil)\b|^Zahl steht\b|\bwerden nicht weniger\b|\balle bleiben dran\b/i, ['stabil']],
@@ -1715,6 +1717,31 @@ function folgenMitschreiben(game, log, seed, episodes) {
   hin([]);
   const danach = [5, 15, 25].map((s) => ((g.t = 500 + s), flott()));
   ok(!g.stuck && danach.join() === 'false,false,true', `Stichwort zuegig: 5, 15 und 25 s nach dem Stau ${danach.join(', ')}`);
+}
+
+// --- Stichwort vorn: nur, solange wirklich niemand vorbeizieht -----------------------------------------------------------
+// (Code-Audit 11 R77-A1, 24.12.2026, beim Mitlesen einer Fahrt durch die Schweiz: „Jetzt zieht keiner mehr an uns vorbei.
+// Das feiern sie.“ sagte das Sprachstudio bei 130 km/h, und dort überholen ihn gut zwei Wagen in der Minute)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const p = g.player;
+  Object.assign(g, { offAutobahn: false, roadKind: () => 'ab', t: 500 });
+  p.speed = 36;
+  const satz = DATA.STUDIO.why.up.tempo.find((l) => /zieht keiner mehr/.test(l));
+  // ein Wagen auf der Spur neben ihm, ds Meter vor ihm (hinter ihm: negativ)
+  const wagen = { s: 0, x: p.x - 3.75, len: 5, speed: 45 };
+  g.traffic.cars = [wagen];
+  const bei = (ds, nach = 0.25) => ((wagen.s = p.s + ds), (g.t += nach), (g.trafficT = 0), g.watchTraffic(0.25), g.fits(satz));
+  const lage = [bei(-300), bei(-120), bei(-3), bei(3), bei(200), bei(700, 38), bei(900, 3)];
+  ok(lage.join() === 'true,false,false,false,false,false,true', `Stichwort vorn: ein Schnellerer 300 m hinter ihm, 120 m, neben ihm, vorbei, 200 m voraus, 38 und 41 s später: ${lage.join(', ')}`);
+  // … wer langsamer ist, holt nicht auf, und wen er selbst überholt, der zählt nicht
+  wagen.speed = 30;
+  const er = [bei(40, 60), bei(5), bei(-5), bei(-60)];
+  ok(er.join() === 'true,true,true,true', `Stichwort vorn: Mini Adam überholt einen Langsameren: ${er.join(', ')}`);
+  // … und auf der Landstraße fährt der Verkehr der Autobahn woanders weiter
+  wagen.speed = 45;
+  g.offAutobahn = true;
+  ok(bei(-60), 'Stichwort vorn: gilt auf der Landstraße nicht, obwohl dort niemand überholt');
 }
 
 // --- Stichwort geboten: nur in der Minute nach einem Gebot -------------------------------------------------------------

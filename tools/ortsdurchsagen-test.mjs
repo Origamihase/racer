@@ -76,6 +76,9 @@ const EIGENE = STAPEL.slice(ALL.length);
   const DAMALS = /\b(?:damals|war|waren|mal)\b/i;
   // (R71-A16, 23.12.2026: Gleich nach der Folge BrunnenTV in Salzburg kam „Jetzt fehlt nur der Brunnen“)
   const VORFREUDE = /\b(?:erst|fehlt nur) der Brunnen\b|\bsucht den Brunnen\b|\bDen will ich sehen\b|\bwarten (?:sicher )?auf BrunnenTV\b|\bWillkommen beim BrunnenTV\b|\bBrunnen kurz anhalten\b/;
+  // (Code-Audit 11 R77-A3, 24.12.2026: In Genf war der Brunnen leer, und 14 Sekunden nach der Folge hieß es
+  // „Hundertvierzig Meter Wasserstrahl in Genf! BrunnenTV bittet alle, einen Schritt zurückzugehen!“)
+  const LAEUFT = /\bWasserstrahl in\b|\b[Ee]s sprudelt\b|\bnass ist er\b|\bNase läuft\b|\bläuft wieder\b|\bFontänen singen\b|\bspritzt\b/;
   const behauptet = (d) => {
     const t = d.text;
     const w = tagsOf(d);
@@ -86,6 +89,7 @@ const EIGENE = STAPEL.slice(ALL.length);
     if (/\b(?:Heute ist|heute ist) \S+tag\b|(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), live\b/.test(t) && !w.includes('donnerstag')) return 'den Wochentag';
     if (/\b(?:Brunnen|Loch) (?:läuft|(?:ist|sind)(?: (?:auch|heute|gerade|leider|noch))* (?:aus|leer|kaputt|trocken|ausgelaufen|zugefroren|abgestellt|außer Betrieb))[.,!]/.test(t)) return 'den Zustand des Brunnens';
     if (/\b[Aa]ber aus!/.test(t) && !DAMALS.test(t)) return 'den Zustand des Brunnens';
+    if (LAEUFT.test(t) && !DAMALS.test(t) && !w.includes('laeuft')) return 'dass der Brunnen läuft';
     if (RUNDE.test(t) && !/\bdamals\b/i.test(t)) return 'die Runde';
     if (VORFREUDE.test(t) && !w.includes('vorfolge')) return 'dass die Folge dort erst noch kommt';
     return '';
@@ -93,13 +97,15 @@ const EIGENE = STAPEL.slice(ALL.length);
   for (const d of EIGENE) ok(!behauptet(d), `${d.ort}: die Durchsage behauptet ${behauptet(d)}, das kann in diesem Stream falsch sein: „${d.text}“`);
   for (const [ort, zeilen] of Object.entries(ORT_CHAT)) for (const t of zeilen) ok(!RUNDE.test(t) || NAVISTREAM.test(t), `${ort}: die Chatzeile nennt eine Runde ohne Jahr, das Spiel zählt selbst Runden: „${t}“`);
   for (const [ort, zeilen] of Object.entries(ORT_CHAT)) for (const t of zeilen) ok(!/\b(?:Heute|Diesmal) geht[’']s (?:zum|zur|nach)\b/.test(t) || /^\[[^\]]*\b(?:vorfolge|unterwegs)\b/.test(t), `${ort}: die Chatzeile kündigt den Brunnen auch nach der Folge dort noch an (ohne vorfolge): „${t}“`);
+  // (im Chat: außerhalb der Zitate und ohne Jahr, sonst ist es eine Erinnerung)
+  for (const [ort, zeilen] of Object.entries(ORT_CHAT)) for (const t of zeilen) ok(!LAEUFT.test(t.replace(/„[^“]*“/g, '')) || /\b20\d\d\b/.test(t) || /^\[[^\]]*\blaeuft\b/.test(t), `${ort}: die Chatzeile lebt davon, dass der Brunnen läuft (ohne laeuft): „${t}“`);
   for (const [text, was, when] of [['Zwischenstand: Friedrichsdorf war das Ziel der dritten Runde. Aussteigen gilt nicht.', 'die Runde'], ['Zur Erinnerung: Beverungen war damals die Endstation von Navi-Runde fünf.', ''],
     ['Kurze Durchsage: Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.', 'den Weg'], ['Zwischenstand: Ab Bruchsal geht es nach Hause.', 'den Weg'],
     ['Elmshorn! Sturm! Holt die Preisschilder rein! Sofort!', 'das Wetter'], ['Entschuldigung, Dortmund. Wo kann man um diese Zeit noch Margarine kaufen?', 'die Uhrzeit'],
     ['Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', 'die Jahreszeit'], ['Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', '', 'winter'],
     ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
     ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],
-    ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', ''], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''],
+    ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', 'dass der Brunnen läuft'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', '', 'laeuft'], ['Hundertvierzig Meter Wasserstrahl in Genf!', 'dass der Brunnen läuft'], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''],
     ['Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', 'dass die Folge dort erst noch kommt'], ['Servus Salzburg! Jetzt fehlt nur der Brunnen.', '', 'vorfolge'], ['Von Altdorf ging es mal nach Hause. Diesmal erst nach dem Brunnen.', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
   // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
   // links!“ hieße dort „rechts“
@@ -108,6 +114,31 @@ const EIGENE = STAPEL.slice(ALL.length);
   }
   const chat = Object.values(ORT_CHAT).flat().length;
   console.log(`  Vorrat: ${EIGENE.length} eigene Durchsagen und ${chat} Chatzeilen zu ${places.length} Orten`);
+}
+
+// --- Stichwort laeuft: im Ort und gleich hinter dem Ortsende nur, wenn sein Brunnen Wasser hat, unterwegs immer --------
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const satz = '[laeuft] Hundertvierzig Meter Wasserstrahl in Genf!';
+  const { ZUSTAENDE } = await import('../src/game/zustand.js');
+  const trip = g.world.trip();
+  const stadt = { kind: 'stadt', place: 7 };
+  const weg = { kind: 'ab' };
+  const gilt = { 'auf dem Weg dorthin': [], 'im Ort': [], 'gleich hinter dem Ortsende': [], danach: [] };
+  g.ds.ortT = -1e9;
+  for (const z of ZUSTAENDE) {
+    g.world.zustand = (s) => (s === stadt ? z : 'falscher Abschnitt');
+    for (const [wo, sec, warten] of [['auf dem Weg dorthin', weg, 0], ['im Ort', stadt, 0], ['gleich hinter dem Ortsende', weg, DS.moment - 1], ['danach', weg, 2]]) {
+      g.t += warten;
+      g.world.trip = () => Object.create(trip, { section: { value: sec } });
+      g.updateDurchsagen();
+      if (g.fits(satz)) gilt[wo].push(z);
+    }
+  }
+  for (const [wo, bei] of Object.entries(gilt)) {
+    const soll = wo === 'im Ort' || wo === 'gleich hinter dem Ortsende' ? 'an,zaun' : ZUSTAENDE.join();
+    ok(bei.join() === soll, `Stichwort laeuft (${wo}): gilt, wenn der Brunnen dort ${bei.join(', ') || 'gar nicht'} ist, es soll gelten bei ${soll}`);
+  }
 }
 
 // --- dieselbe Geschichte? (durchsagen.js kern, gleicheGeschichte) ----------------------------------------------------

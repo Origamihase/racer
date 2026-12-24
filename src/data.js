@@ -181,9 +181,11 @@ export const MUSTER_LINES = {
   platz: ['Souverän, lass ihn ziehen 👍', 'Platz gemacht. So geht das 🫡', 'Mini Adam bleibt entspannt 😎', 'Der ist weg, wir haben Zeit'],
   endlich: ['Na endlich ist der vorbei 😅', 'Tschüss, Drängler 👋', 'Und weg ist er'],
   omiSchwer: 'Achtung, Schwertransport voraus auf der rechten Spur. Da ist ein Brunnen drauf.',
-  schwer: ['Ein Brunnen auf Reisen! ⛲🚛', 'Zieht Herr Schönnbrun um? 😂', 'BrunnenTV unterwegs-Edition', 'Hupen! Der Brunnen will gegrüßt werden 📯',
+  schwer: ['Ein Brunnen auf Reisen! ⛲🚛', 'Zieht Herr Schönnbrun um? 😂', 'BrunnenTV unterwegs-Edition',
     'Wie viele Brunnen passen auf einen Lkw? Einer.', 'Das ist der schönste Lkw der Welt 😍',
     '„Sorry, ich habe Karton. Schwertransporter hier!“ 🚛😂'],
+  // … und sobald ihn die Hupe erreicht (muster.js ruf)
+  schwerNah: ['Hupen! Der Brunnen will gegrüßt werden 📯', 'Jetzt hupen, Mini Adam! Der Brunnen wartet 📯⛲', 'Einmal hupen für den Brunnen! 📯'],
   gruss: ['Der Brunnen grüßt zurück ⛲👋', 'Gruß angekommen! 📯', 'Schönster Gruß des Tages', 'Der Fahrer winkt! 😄'],
   tschuess: ['Tschüss, reisender Brunnen 👋⛲', 'Gute Reise, Brunnen!', 'Der Brunnen kommt hoffentlich gut an 🙏'],
 };
@@ -1435,7 +1437,7 @@ export const STUDIO = {
         // der ICE“ · okAdoKcjzRI (Stormchasing USA 2024) 1:02: Ein Tornado sei „gar nicht so schnell, der muss ja erst
         // die ganzen Kühe aufsaugen“ · fhzGip52w0A (Rennsimulator 2023) 5:45 „ich will meinen Autopiloten!“ ·
         // XuR-yL3Ily0 (Malta 07.06.2018) 59:23 „das dauert jetzt halt auch, das ist einfach so, Leute“
-        'Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.', 'Einer schlägt vor: Mit jeden zwei Euro einfach ein km/h schneller.',
+        '[vorn] Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.', 'Einer schlägt vor: Mit jeden zwei Euro einfach ein km/h schneller.',
         'Sie sagen, das klingt wie früher der ICE.', 'So entkommen wir sogar einem Tornado, schreiben sie. Der muss ja erst die ganzen Kühe aufsaugen.',
         'Heute will keiner den Autopiloten, schreiben sie.', 'Es geht richtig voran. Sonst heißt es ja immer: Das dauert jetzt halt.'],
       ziel: ['Die Ankunft wird noch gefeiert.', 'Ein erreichtes Ziel vergessen sie nicht so schnell.'],

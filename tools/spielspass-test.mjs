@@ -641,7 +641,16 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const started = g.muster.start('schwer');
     S.step(8);
     ok(started && S.log.speak.some((x) => x.text === MUSTER_LINES.omiSchwer), 'Schwertransport: keine Ansage');
+    // Der Chat ruft nach der Hupe, wenn sie den Brunnen erreicht, nicht vorher (Code-Audit 11 R77-A2, 24.12.2026: „Hupen!
+    // Der Brunnen will gegrüßt werden 📯“ kam sechs Sekunden nach der Ansage, da war er noch 500 m voraus)
+    const rufe = () => S.log.chat.filter((c) => /\b[Hh]upen\b/.test(c.text) && /Brunnen/.test(c.text) && !c.bot);
+    ok(!rufe().length && !g.muster.grussOffen(true), `Der Chat ruft „${rufe()[0]?.text}“, und der Brunnen ist noch ${Math.round(g.muster.schwer.car.s - g.player.s)} m voraus`);
+    g.muster.schwer.car.s = g.player.s + 120;
+    S.step(1);
+    ok(rufe().length === 1 && MUSTER_LINES.schwerNah.includes(rufe()[0].text), `Der reisende Brunnen ist in Hupweite, der Chat ruft ${rufe().length}-mal nach der Hupe`);
     g.muster.schwer.car.s = g.player.s + 60;
+    S.step(1);
+    ok(rufe().length === 1, 'Der Chat ruft bei jedem Bild nach der Hupe');
     g.honk();
     g.honk();
     ok(g.muster.stats.gruss === 1 && S.log.toast.some((x) => x.key === 'schwer'), `Gruß an den reisenden Brunnen: ${g.muster.stats.gruss}`);

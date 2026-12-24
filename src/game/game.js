@@ -177,6 +177,7 @@ export class Game {
     this.chatRnd = Math.random;
     this.ortReset();
     this.seenAhead = new WeakSet();
+    this.seenBehind = new WeakSet();
     this.running = false;
     this.over = null;
     // ein Stream ohne Ende: Bietet im Fenster nach einer Folge niemand, geht es trotzdem weiter (Prüfstände über Stunden)
@@ -435,6 +436,7 @@ export class Game {
     this.trafficT = 0;
     this.stuck = false;
     this.stauT = -99; // wann er das zuletzt tat (FACTS zuegig)
+    this.vorbeiT = -99; // wann zuletzt jemand an ihm vorbeizog (FACTS vorn)
     this.stuckChatT = 0;
     // Stimmen: bis wann OMI oder eine Durchsage zu hören ist (Spielzeit; das Sprachstudio: studio.until)
     this.voiceUntil = 0;
