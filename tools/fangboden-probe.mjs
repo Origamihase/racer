@@ -13,6 +13,7 @@
 //      den Himmel. Die Drohnensicht wird vor Magenta und vor Grün aufgenommen: Wo sich die Bilder unterscheiden, ist
 //      Himmel. Kein Bildpunkt darf das nur wegen des Lochs sein (ohne Loch deckt der Boden ihn zu). An der Mosel lief
 //      bis zum 22.12.2026 am fernen Ufer eine Reihe heller Striche durch die Wiese.
+//   5. Vor den Kehren bei Traben-Trarbach und Torfhaus: Der Rasen von hinter der Kurve darf sich nicht über die Fahrbahn spannen.
 //
 //   npm run fangboden                       (braucht docs/game.js: npm run build)
 //   npm run fangboden -- --bilder ORDNER    legt die Bilder ab (ohne | mit Fangboden; Ufer: mit | ohne Loch | Himmel im Loch)
@@ -372,6 +373,44 @@ try {
     return { same, neu: neu.length };
   });
   ok(progs.same.every(Boolean) && !progs.neu, `unterwegs neu übersetzt: Tafeln ${progs.same}, Netze ${progs.neu}`);
+
+  // 5. Auf dem geraden Stück vor der Kehre lagen die Ecken eines Dreiecks des Bodens weit genug
+  // auseinander, dass die Rückfaltung sie kaum senkte. Seine Mitte ging quer durch die Fahrbahn.
+  // Bei Torfhaus kam der Streifen von der breiten Wiese mehr als einen Kilometer neben der Straße.
+  // Derselbe Blick mit und ohne Boden muss über der eigenen Spur das gleiche Bild liefern.
+  for (const [start, ziel, meter] of [['Traben-Trarbach', 'Walldorf (Hessen)', 4446], ['Torfhaus', 'Clausthal-Zellerfeld', 1208]]) {
+    await s.ev(([start, ziel, meter]) => {
+      const { welt, xxl, orte, course, renderer } = __MA;
+      welt.reset(orte.find((p) => p.name === start).node);
+      // In Torfhaus kommt das Ziel erst nach dem Start. Die erste Kurve ist dann schon geplant.
+      if (start === 'Torfhaus') course.inst.fill(welt.trip, 0, null);
+      xxl.target(ziel);
+      const p = { s: 0, x: 9 };
+      welt.advance(p, meter, 5, (weg, ds) => course.inst.fill(welt.trip, weg, null, ds / 30));
+      course.inst.fill(welt.trip, p.s, course.table, 1 / 30);
+      course.table.commit(renderer);
+      // Nur Fahrbahn und Boden in diesem letzten Vergleich. Keine Schatten anderer Gegenstände.
+      __MA.scene.traverse((o) => {
+        if (o.isMesh && o.material !== welt.mats.asphalt && o !== welt.ground.mesh) o.visible = false;
+      });
+      welt.ground.mesh.visible = true;
+    }, [start, ziel, meter]);
+    const spur = { cam: [[9, 1.22, 0], [9, 1.22, -30], 58], fang: false };
+    const mit = await aufnahme(spur);
+    await s.ev(() => { __MA.welt.ground.mesh.visible = false; });
+    const ohne = await aufnahme(spur);
+    let anders = 0;
+    let strasse = 0;
+    const oben = start === 'Torfhaus' ? 217 : 190;
+    for (let y = oben; y < oben + 17; y++) for (let x = 309; x < 331; x++) {
+      const i = (y * ohne.width + x) * 4;
+      if (ohne.data[i + 1] > 15 && ohne.data[i + 1] >= 0.6 * ohne.data[i]) strasse++;
+      if (abstand(mit.data, ohne.data, i) > 3) anders++;
+    }
+    console.log(`${start}: Der Boden ändert ${anders} von ${strasse} Bildpunkten auf der Straße`);
+    ok(strasse >= 350, `${start}: In der Probe liegen nur ${strasse} Bildpunkte auf der Straße`);
+    ok(anders === 0, `${start}: Der Boden ändert ${anders} Bildpunkte auf der eigenen Spur`);
+  }
   ok(!s.fehler.length, `Fehler in der Seite: ${s.fehler.slice(0, 3).join(' · ')}`);
 } finally {
   await s.zu();

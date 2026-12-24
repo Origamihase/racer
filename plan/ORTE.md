@@ -59,6 +59,96 @@ Steine mit Fugen tragen nur Wände, die in echt aus Backstein sind. Bei Häusern
 
 Glatt bleiben Bauwerke ohne Beleg und solche aus rotem Sandstein wie der Dom in Speyer.
 
+## Naturstein
+
+Auch Mauern aus Bruchstein und Quadern sieht man nur, wo das Vorbild unverputzt ist. Am Modell steht dann `bruchstein` oder `quader`, wie beim Backstein. Am und um den Brunnenplatz sind es diese Bauwerke, wieder nach dem, was Codex auf den Fotos gesehen hat ([Beschreibungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8015253271)):
+
+| Ort | Bauwerk | Ansicht auf Wikimedia Commons | Mauerwerk |
+| --- | --- | --- | --- |
+| Altdorf bei Nürnberg | Unteres Tor | [Foto](https://commons.wikimedia.org/wiki/File:Altdorf_bei_N%C3%BCrnberg_-_Unterer_Torturm_von_Au%C3%9Fen_-_1.jpg) | Quader |
+| Arles | Arena | [Foto](https://commons.wikimedia.org/wiki/File:Arles-arenes.jpg) | Quader |
+| Aschaffenburg | Schloss Johannisburg | [Foto](https://commons.wikimedia.org/wiki/File:Schloss_Johannisburg_-_Fenster.jpg) | Quader |
+| Bad Godesberg | Godesburg | [Foto](https://commons.wikimedia.org/wiki/File:Godesburg_2_db.jpg) | Bruchstein |
+| Bad Hersfeld | Stiftsruine | [Foto](https://commons.wikimedia.org/wiki/File:Bad_Hersfeld_-_Stiftsruine_9678.jpg) | Quader |
+| Bad Vilbel | Wasserburg | [Foto](https://commons.wikimedia.org/wiki/File:Wasserburg_Bad_Vilbel_869-vd.jpg) | Turm Bruchstein, Mauer Quader |
+| Beverungen | Burg Beverungen | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Beverungen_02.jpg) | Bruchstein |
+| Bielefeld | Sparrenburg | [Foto](https://commons.wikimedia.org/wiki/File:Sparrenburg_Kiekstattrondell.jpg) | Bruchstein |
+| Bischofsheim in der Rhön | Zentturm | [Foto](https://commons.wikimedia.org/wiki/File:Bischofsheim_an_der_Rh%C3%B6n_-_Zentturm_-_2016.jpg) | Quader |
+| Braunschweig | Burg Dankwarderode | [Foto](https://commons.wikimedia.org/wiki/File:BurgDankwarderode2016.jpg) | Bruchstein |
+| Béziers | Pont Vieux und Kathedrale Saint-Nazaire | [Foto](https://commons.wikimedia.org/wiki/File:B%C3%A9ziers_St_Nazaire_Pont_Vieux.jpg), [Kathedrale](https://commons.wikimedia.org/wiki/File:Cath%C3%A9drale_de_B%C3%A9ziers%2Cmur_nord_de_la_nef.jpg) | Quader |
+| Chemnitz | Roter Turm | [Foto](https://commons.wikimedia.org/wiki/File:Roter_Turm_2022.jpg) | Quader |
+| Dettelbach | Stadtmauer | [Foto](https://commons.wikimedia.org/wiki/File:Dettelbach%2C_Stadtmauer%2C_Langgasse_4-002.jpg) | Bruchstein |
+| Dreieich | Burg Hayn | [Foto](https://commons.wikimedia.org/wiki/File:Dreieich_Dreieichenhain_Burg_20070823.JPG) | Bruchstein |
+| Edertal | Edertalsperre | [Foto](https://commons.wikimedia.org/wiki/File:Linker.Staumauerturm.Edertalsperre.vom.Uhrenkopf.jpg) | Bruchstein |
+| Erlensee | Tordurchgang der Wasserburg Rückingen | [Foto](https://commons.wikimedia.org/wiki/File:Wasserburg_Rueckingen_2017_01.jpg) | Bruchstein |
+| Halle an der Saale | Roter Turm | [Foto](https://commons.wikimedia.org/wiki/File:Roter_Turm_Halle_2009.jpg) | Quader |
+| Heidelberg | Schloss | [Foto](https://commons.wikimedia.org/wiki/File:Heidelberg-2726936.jpg) | Bruchstein |
+| Hilpoltstein | Bergfried | [Foto](https://commons.wikimedia.org/wiki/File:Hilpoltstein-Kirchturm-Blick-1.jpg) | Quader |
+| Idstein | Hexenturm | [Foto](https://commons.wikimedia.org/wiki/File:Hexenturm_Idstein_P1150158_0_1_2_3_4_5_6_fused.jpg) | Bruchstein |
+| Kajaanin seutukunta | Burg Kajaani | [Foto](https://commons.wikimedia.org/wiki/File:Kajaanin_linna.jpg) | Bruchstein |
+| Lahnstein | Burg Lahneck | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Lahneck_2010.jpg) | Bruchstein |
+| Luxemburg | Bockfelsen und Adolphe-Brücke | [Foto](https://commons.wikimedia.org/wiki/File:Luxembourg%2C_pont_Adolphe_et_Caisse_Epargne_%281%29.jpg), [Bock](https://commons.wikimedia.org/wiki/File:Luxembourg_City_Bock4_fromCorniche.jpg) | Mauer Bruchstein, Brücke Quader |
+| Lörrach | Burg Rötteln | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_View_-_Burg_R%C3%B6tteln3.jpg) | Bruchstein |
+| Mdina | Stadttor | [Foto](https://commons.wikimedia.org/wiki/File:Malta_Mdina_BW_2011-10-05_13-41-26.JPG) | Quader |
+| Mülheim an der Ruhr | Schloss Broich | [Foto](https://commons.wikimedia.org/wiki/File:Schloss-Broich-M%C3%BClheim-Stra%C3%9Fenansicht-Fr%C3%BChjahr-2026.jpg) | Bruchstein |
+| Narbonne | Erzbischofspalast | [Foto](https://commons.wikimedia.org/wiki/File:Palais_des_Archev%C3%AAques_de_Narbonne.jpg) | Quader |
+| Nürnberg | Kaiserburg | [Foto](https://commons.wikimedia.org/wiki/File:Nuremberg_Gotisches_Falltor_f_w_keichwa.jpg), [Foto 2](https://commons.wikimedia.org/wiki/File:N%C3%BCrnberg_Burg_ArM.jpg) | Quader |
+| Pfronten | Burg Falkenstein | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Falkenstein_%28Pfronten%29_11.jpg) | Bruchstein |
+| Regensburg | Steinerne Brücke | [Foto](https://commons.wikimedia.org/wiki/File:Regensburg_-_Steinerne_Bruecke_ohne_Dom.jpg) | Quader |
+| Schlitz | Hinterturm | [Foto](https://commons.wikimedia.org/wiki/File:Schlitz_Hinterturm.jpg) | Bruchstein |
+| Schriesheim | Strahlenburg | [Foto](https://commons.wikimedia.org/wiki/File:Strahlenburg2%28gwz%29.jpg) | Bruchstein |
+| Schwangau | Neuschwanstein | [Foto](https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle_2024-02.jpg) | Quader |
+| Sirmione | Scaligerburg | [Foto](https://commons.wikimedia.org/wiki/File:Corte_C_Castello_Scaligero_di_Sirmione.jpg) | Bruchstein |
+| St. Goar | Burg Rheinfels | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Rheinfels_Bild_1.jpg) | Bruchstein |
+| St. Goarshausen | Burg Katz | [Foto](https://commons.wikimedia.org/wiki/File:Castle_Katz_-_1.jpg) | Bruchstein |
+| Trier | Porta Nigra | [Foto](https://commons.wikimedia.org/wiki/File:Porta_Nigra_morgens_%28100MP%29.jpg) | Quader |
+| Ulrichstein | Burg Ulrichstein | [Foto](https://commons.wikimedia.org/wiki/File:Vogelsberg_-_Ulrichstein_-_Burg_Ulrichstein_-_WLMMH_3627.jpg) | Bruchstein |
+| Valletta | Bastionen | [Foto](https://commons.wikimedia.org/wiki/File:Malta_-_Valletta_-_St._Michael%27s_Bastion_%28Manoel_Island%29_01_ies.jpg) | Quader |
+| Volkmarsen | Kugelsburg | [Foto](https://commons.wikimedia.org/wiki/File:Volkmarsen_-_Kugelsburg_-_03.jpg) | Bruchstein |
+| Würzburg | Festung Marienberg | [Foto](https://commons.wikimedia.org/wiki/File:Marienberg_wuerzburg.jpg), [Foto 2](https://commons.wikimedia.org/wiki/File:Festung_Marienberg_-_W%C3%BCrzburg_-_2013.jpg) | Bruchstein |
+
+Glatt bleiben Bauwerke, die in echt verputzt sind: das Schloss in Nossen, der Schlossturm in Thun, der Mäuseturm in Bingen, das Bayertor in Landsberg, das Brückentor in Traben-Trarbach, der Katzenturm in Feldkirch und die Palastflügel der Prager Burg.
+
+## Burgen am Hang
+
+Hinter 31 Orten steht eine Burg am Hang ([burgen.js](../src/world/kit/burgen.js)). Die Form ist überall dieselbe: Ringmauer mit Rundtürmen, Palas und Bergfried. Mauerwerk, Farben und Dächer hat sie von der echten Burg über diesem Ort, und eine Ruine hat auch im Spiel kein Dach. Codex hat dafür die verlinkten Fotos angesehen und beschrieben ([Mauern](https://github.com/Origamihase/racer/issues/305#issuecomment-8015032157), [Dächer und Ruinen](https://github.com/Origamihase/racer/issues/305#issuecomment-8015737673)). `burgen-test` vergleicht die Modelle mit der Tabelle im Code.
+
+| Ort | Burg | Ansicht auf Wikimedia Commons | Im Spiel |
+| --- | --- | --- | --- |
+| Bacharach | Burg Stahleck | [Foto](https://commons.wikimedia.org/wiki/File:Stahleck_001.jpg) | Bruchstein ([Burg Stahleck](https://de.wikipedia.org/wiki/Burg_Stahleck)), Dach schiefergrau |
+| Bingen am Rhein | Burg Klopp | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Klopp.JPG) | Bruchstein, Dach schiefergrau |
+| Cochem | Reichsburg | [Foto](https://commons.wikimedia.org/wiki/File:Cochem%2C_Reichsburg%2C_2012-08_CN-01.jpg) | Bruchstein, Dach schiefergrau |
+| Coburg | Veste Coburg | [Foto](https://commons.wikimedia.org/wiki/File:Veste_Coburg%2C_Ansicht_von_S%C3%BCdosten_mit_dem_Hauptportal.jpg), [Foto 2](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Coburg_Fortress.jpg) | Quader, Dach ziegelrot |
+| Edertal | Schloss Waldeck | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_Schloss_Waldeck_%28view_from_the_south%29.jpg) | Bruchstein, Palas verputzt, Dach schiefergrau |
+| Eisenach | Wartburg | [Foto](https://commons.wikimedia.org/wiki/File:Thuringia_Eisenach_asv2020-07_img23_Wartburg_Castle.jpg) | Palas und Bergfried aus Bruchstein, Wehrmauer und Rundtürme verputzt, Dach ziegelrot |
+| Ellwangen | Schloss ob Ellwangen | [Foto](https://commons.wikimedia.org/wiki/File:Schloss_ob_Ellwangen.jpg) | gelb verputzt, Dach ziegelrot |
+| Feldkirch | Schattenburg | [Foto](https://commons.wikimedia.org/wiki/File:Feldkirch_Schattenburg.jpg) | Bruchstein, Palas verputzt, Dach braun |
+| Graz | Schlossberg mit Uhrturm | [Foto](https://commons.wikimedia.org/wiki/File:Graz_-_Schlo%C3%9Fberg_%28b%29.JPG) | Bastion aus Bruchstein, Palas und Turm weiß verputzt, Dach braun, Turmhelm dunkelgrau |
+| Hilpoltstein | Burg Hilpoltstein | [Foto](https://commons.wikimedia.org/wiki/File:Hilpoltstein-Kirchturm-Blick-1.jpg) | Quader, Ruine ohne Dach |
+| Koblenz | Festung Ehrenbreitstein | [Foto](https://commons.wikimedia.org/wiki/File:2017-02-28_Festung_Ehrenbreitstein_01.jpg), [Foto 2](https://commons.wikimedia.org/wiki/File:Festung_Ehrenbreitstein_Luftbild_080.jpg) | Bruchstein, Palas verputzt mit flachem graubraunem Dach, Türme offen |
+| Königstein im Taunus | Burg Königstein | [Foto](https://commons.wikimedia.org/wiki/File:Burg-Koenigstein-JR-E-106-2010-04-25.jpg) | Bruchstein, Ruine ohne Dach |
+| Lahnstein | Burg Lahneck | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Lahneck_2010.jpg) | Bruchstein, Dach schiefergrau |
+| Landshut | Burg Trausnitz | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Trausnitz_Landshut.jpg) | Ringmauer und Rundtürme aus Backstein ([Nahansicht](https://commons.wikimedia.org/wiki/File:Wittelsbacher_Turm_Burg_Trausnitz_02.jpg)), Palas und Wittelsbacher Turm weiß verputzt, Dach ziegelrot |
+| Luxemburg | Bockfelsen | [Foto](https://commons.wikimedia.org/wiki/File:Luxembourg_City_Bock4_fromCorniche.jpg) | Bruchstein, Ruine ohne Dach |
+| Lörrach | Burg Rötteln | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_View_-_Burg_R%C3%B6tteln3.jpg) | Bruchstein ([Burg Rötteln](https://de.wikipedia.org/wiki/Burg_R%C3%B6tteln)), Ruine ohne Dach |
+| Marburg | Landgrafenschloss | [Foto](https://commons.wikimedia.org/wiki/File:Marburg_asv2022-02_img19_Castle.jpg), [Foto 2](https://commons.wikimedia.org/wiki/File:Marburg_-_Landgraf-Philipp-Stra%C3%9Fe_01_ies.jpg) | Bruchstein, Dach schiefergrau |
+| Nürburg | Nürburg | [Foto](https://commons.wikimedia.org/wiki/File:2024-02-11-N%C3%BCrburg-DJI_20240211093701_0012_D.jpg) | dunkler Bruchstein, Palas und Bergfried ohne Dach, Rundtürme schiefergrau gedeckt |
+| Passau | Veste Oberhaus | [Foto](https://commons.wikimedia.org/wiki/File:2011_-_Veste_Oberhaus_in_Passau.jpg) | hell verputzt, Dach ziegelrot |
+| Rattenberg | Burg Rattenberg | [Foto](https://commons.wikimedia.org/wiki/File:Burgruine_Rattenberg_P1200150_1_2_tonemapped_v3.png) | Bruchstein, Ruine ohne Dach |
+| Reutte (Österreich) | Burg Ehrenberg | [Foto](https://commons.wikimedia.org/wiki/File:Reutte_-_Burgruine_Ehrenberg.JPG) | Bruchstein, Ruine ohne Dach |
+| Rüdesheim | Burg Ehrenfels | [Foto](https://commons.wikimedia.org/wiki/File:HE_Taunus_Ruedesheim_Ehrenfels_007.jpg) | Bruchstein, Ruine ohne Dach |
+| Salzburg | Festung Hohensalzburg | [Foto](https://commons.wikimedia.org/wiki/File:Salzburg_-_Festung_Hohensalzburg.JPG), [Foto 2](https://commons.wikimedia.org/wiki/File:Aerial_image_of_Hohensalzburg_Fortress_%28view_from_the_southwest%29.jpg) | hell verputzt, Dach schiefergrau |
+| Schriesheim | Strahlenburg | [Foto](https://commons.wikimedia.org/wiki/File:Strahlenburg2%28gwz%29.jpg) | Bruchstein ([Strahlenburg](https://de.wikipedia.org/wiki/Strahlenburg_(Schriesheim))), Türme offen ([Foto](https://commons.wikimedia.org/wiki/File:SchriesheimStrahlenburg2018-03-14-14-15-36.jpg)), Palas verputzt, Dach braun |
+| Siegen | Oberes Schloss | [Foto](https://commons.wikimedia.org/wiki/File:SI_Oberes_Schloss_Giersberg.jpg) | Bruchstein, Dach schiefergrau |
+| Singen (Hohentwiel) | Festung Hohentwiel | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Hohentwiel_Castle_%28view_from_the_south%29.jpg) | Bruchstein, Ruine ohne Dach |
+| St. Goar | Burg Rheinfels | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Rheinfels_Bild_1.jpg) | Bruchstein, Ruine ohne Dach |
+| St. Goarshausen | Burg Katz | [Foto](https://commons.wikimedia.org/wiki/File:Castle_Katz_-_1.jpg) | Bruchstein, Bergfried viel dunkler, Dach schiefergrau |
+| Staufen im Breisgau | Burg Staufen | [Foto](https://commons.wikimedia.org/wiki/File:20230427-DJI_0927.jpg) | Bruchstein, Ruine ohne Dach |
+| Traben-Trarbach | Grevenburg | [Foto](https://commons.wikimedia.org/wiki/File:Grevenburg_in_Traben-Trarbach.jpg) | Bruchstein, Ruine ohne Dach |
+| Vaduz | Schloss Vaduz | [Foto](https://commons.wikimedia.org/wiki/File:Liechtenstein_asv2022-10_img22_Vaduz_Schloss.jpg) | Bruchstein, Palas verputzt, Dach braun |
+
+Nicht gebaut ist, was nur an einer einzelnen Burg vorkommt, etwa der Fachwerkgiebel auf Stahleck oder die Felsschichten unter dem Bock in Luxemburg.
+
 ## Bildvorlagen
 
 Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten, Dachformen und Farben dienten. Zu jedem Foto stehen Urheber und Lizenz auf der verlinkten Dateiseite. Die Modelle bestehen aus eigener Geometrie. Das Spiel liefert keine Fotos mit und lädt keine nach.

@@ -3,7 +3,7 @@
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { CITY, mix } from './citycore.js';
-import { bewalde, gelaende, linien, rausch, reben, verkleinert } from './berge.js';
+import { bewalde, gelaende, linien, rausch, reben, schlossfelsen, verkleinert } from './berge.js';
 import { arch } from './town.js';
 import { TAU, chamfer, ngon, halfDisc, grow, loft, prism, spire } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
@@ -194,7 +194,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
 // =============================================================================================================
 // Nürnberg: Kaiserburg auf dem Sandsteinfelsen über der Altstadt (von Süden gesehen, Westen links)
 // =============================================================================================================
-export const NBG = { sand: 0xc98f74, sandLight: 0xdcae92, rock: 0xb87d63, rockDark: 0x9a6650, roof: 0xb8553c, roofDark: 0x95432f, pane: 0x4c4f5a, plaster: 0xeee3cf, beam: 0x6b4433 };
+export const NBG = { sand: 0xc98f74, sandLight: 0xdcae92, rock: 0xb58d72, rockDark: 0x9b7661, roof: 0xb8553c, roofDark: 0x95432f, pane: 0x4c4f5a, plaster: 0xeee3cf, beam: 0x6b4433 };
 
 /** Steildach-Haus auf der Burg: Kasten w × d um (x, z) ab y, Traufe eh, Satteldach rh längs x, Fenster nach vorn. */
 export function castleHouse(b, x, y, z, w, d, eh, rh, o = {}) {
@@ -226,16 +226,14 @@ export function merlons(b, x0, x1, y, z, t, col) {
   for (let x = x0 + 0.8; x < x1 - 0.4; x += 2.2) b.F.box(x, y, z, 1.1, 1.1, t, col);
 }
 
-landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, title: 'Kaiserburg', strahler: 13.7 }, (b) => {
+landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, title: 'Kaiserburg', strahler: 13.7, quader: [NBG.sand, NBG.sandLight] }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = NBG;
+  // Burgfelsen aus Sandstein, unten Büsche
+  yield* verkleinert(b, 0.72, schlossfelsen(b, { top: 19, x0: -98.5, x1: 97.5, z0: -12.4, z1: -46, halb: 108, tief: 64, wand: [0.62, 1], fels: [C.rock, C.rockDark], weite: 3.4, nadel: 0 }));
+  yield;
   b.xf([0, 0, 0], [0, 0, 0], 0.72, () => {
-    // Felsen: unregelmäßiger Sandsteinsockel, unten breiter, mit Absatz
-    const base = [[-108, -4], [-60, -2], [-20, -8], [30, -4], [80, -6], [108, -14], [104, -58], [40, -64], [-40, -60], [-104, -52]];
-    const mid = base.map(([x, z]) => [x * 0.96, -33 + (z + 33) * 0.86]);
-    const topR = base.map(([x, z]) => [x * 0.93, -33 + (z + 33) * 0.74]);
-    loft(F, [[base, 0], [mid, 9], [topR, 19]], [C.rockDark, C.rock], { g: [0.78, 1.04] });
     // Mauer an der Südkante mit Zinnen (nah)
     const wz = -33 + (-6 + 33) * 0.74;
     F.box(-10, 19, wz - 0.6, 180, 3.2, 1.2, C.sand, { g: [0.9, 1.02] });
@@ -527,7 +525,7 @@ landmark('erfurterDomberg', { places: ['Erfurt'], slot: 'skyline', title: 'Dom u
 // =============================================================================================================
 const WUE = { wall: 0xeee2c8, stone: 0xc9bb9e, roof: 0xb4553b, vine: 0x7aa54c, soil: 0x9a9560, forest: 0x47763f, copper: 0x7da48e, pane: 0x4f5866 };
 
-landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: true, title: 'Festung Marienberg', strahler: 35 }, function* (b) {
+landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: true, title: 'Festung Marienberg', strahler: 35, bruchstein: [WUE.stone] }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = WUE;
@@ -581,8 +579,9 @@ const HDB = { red: 0xb9644e, redDark: 0x94503f, redLight: 0xcd7c62, roof: 0x5554
 /** Turmruine: runder Turm ohne Dach (Mauerring mit Innenseite) von y bis y + h, Radius r, Wand t. */
 function ruinTower(b, x, y, z, r, h, t, col, a0 = 0, a1 = TAU) {
   const { F } = b;
-  const seg = b.lod ? 8 : 14;
   const part = a1 - a0 < TAU - 1e-6;
+  // (auch der halbe Turm hat eine Ecke genau rechts, dort kehren die Reihen seiner Steine um: lathe, citycore.js)
+  const seg = b.lod && !part ? 8 : Math.round((16 * (a1 - a0)) / TAU);
   F.lathe(x, y, z, [[r, 0], [r, h]], col, { seg, a0, a1, top: false, g: [0.84, 1.03] });
   F.lathe(x, y, z, [[r - t, h], [r - t, 0]], HDB.redDark, { seg, a0, a1, top: false });
   F.lathe(x, y + h, z, [[r, 0], [r - t, 0]], HDB.redLight, { seg, a0, a1, top: false });
@@ -595,7 +594,7 @@ function ruinTower(b, x, y, z, r, h, t, col, a0 = 0, a1 = TAU) {
   }
 }
 
-landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: true, title: 'Schloss', strahler: 25 }, function* (b) {
+landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: true, title: 'Schloss', strahler: 25, bruchstein: [HDB.red, HDB.redDark, HDB.redLight], nah: true }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = HDB;
@@ -637,7 +636,7 @@ landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: 
     prism(F, ngon(8, 5.4, Math.PI / 8, 0, 0, -56, -66), y0 + 30, y0 + 40, C.redLight);
     F.lathe(-56, y0 + 40, -66, [[5.6, 0], [4.0, 3], [1.4, 6], [1.0, 8], [0.2, 11]], C.roof, { seg: 8, a0: Math.PI / 8, bottom: true });
     // Gesprengter Turm: halber Rundturm, das abgesprengte Stück liegt im Graben
-    ruinTower(b, 48, y0 - 16, -60, 10, 34, 3.2, C.red, -0.4 * Math.PI, 0.9 * Math.PI);
+    ruinTower(b, 48, y0 - 16, -60, 10, 34, 3.2, C.red, -0.375 * Math.PI, 0.875 * Math.PI);
     b.xf([56, y0 - 18, -46], [0.5, 0.3, 0.9], 1, () => F.box(0, 0, 0, 9, 7, 5, C.redDark, { g: [0.8, 1] }));
     // Dicker Turm (ohne Dach) und Englischer Bau als Ruine
     ruinTower(b, -74, y0 - 4, -52, 9, 26, 3.4, C.red);

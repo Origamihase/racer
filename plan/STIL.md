@@ -50,6 +50,17 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   der Verband auf. Dafür muss vorn und hinten eine Ecke liegen. Ein Achteck bekommt ebene Seiten (`facet`), und wo ein
   schräger Fuß an eine Wand stößt, bleibt die Kante scharf (`crease: 2`), sonst sieht man dort keine Steine. Nur mit Beleg
   ([ORTE.md](ORTE.md)). `steine-test`, Punkt 6, prüft das.
+- Auch Mauern aus Naturstein meldet das Modell an: `bruchstein` oder `quader`, in der Anmeldung oder um ein Teil (24.12.2026).
+  Bruchsteine liegen in Reihen, sind aber verschieden breit und hoch, einzelne sind flach geteilt, und an den Ecken einer Mauer
+  wechseln lange und kurze Eckquader. Quader sind gerade behauen und fast gleich groß. In der Kulisse (`slot: 'skyline'`) sind
+  beide doppelt so groß, sonst sähe man sie von der Straße nicht. Steht das Bauwerk nah daran, sagt es `nah: true`. Die Wand darf
+  sich zurücklehnen wie an einer Bastion. Ein runder Turm braucht links und rechts eine Ecke, dafür rundet `lathe` seine Seiten
+  auf ein Vielfaches von vier. Eine Konsole, die sich nach unten zuspitzt, und eine dünne Säule bleiben glatt, ebenso alles, was
+  in echt verputzt ist. Nur mit Beleg ([ORTE.md](ORTE.md)). `steine-test`, Punkte 1, 6 und 7, prüft das.
+- Die Burg am Hang (`kit/burgen.js`) hat überall dieselbe Form, aber die Steine, Farben und Dächer ihres Vorbilds. Eine neue
+  bekommt eine Zeile in `BURGEN` und eine in [ORTE.md](ORTE.md), an einer Ruine nennt `offen` die Teile ohne Dach. Steht ein
+  Schloss auf einem Felsen, baut ihn `schlossfelsen` (`kit/berge.js`): oben eben, am Rand eine Felswand, darunter Wald.
+  `burgen-test` prüft das.
 - Rasen trägt Halme, dieselbe Struktur wie Reet (`RINDE`, 23.12.2026). Niemand meldet ihn an: Jede Fläche ab 4 m² je Dreieck,
   die in Grasgrün (`rasenton` in `kit/citycore.js`) flach gebaut ist und nach oben schaut, bekommt sie, vom Vorgarten bis zum
   Spielfeld. Berge mit ihren weichen Normalen bleiben, wie sie sind; eine Fläche mit eigenen Normalen sagt es selbst

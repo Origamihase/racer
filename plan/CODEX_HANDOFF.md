@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Durchflackernde Wiese auf dem Asphalt
+
+- **PR / Commit & Datum** [#453](https://github.com/Origamihase/racer/pull/453) · `06d978f9` · 24.12.2026
+- **Kategorie** Grafik, Straßen und Tiefenpuffer
+- **Ausgangslage** Vor einer engen Kehre bei Traben-Trarbach reichte die Wiese aus mehr als 450 m Entfernung quer über die Fahrbahn. Nur die Ecken der umgeklappten Fläche wurden abgesenkt. Aus flachem Winkel konnte die weiter entfernte Wiese durch eine Rampe flackern. Der von der Neigung abhängige Tiefenversatz rückte den Asphalt zu weit nach hinten.
+- **Änderung** Der Boden prüft den Abstand zur Straße auch zwischen den Ecken und verwirft zurückgefaltete Stücke. Der Rampenasphalt erhält zwei feste Tiefenstufen Abstand zur Hauptfahrbahn. Höhe und Form der Wiese bleiben gleich.
+- **Verifikation** Build, Lint, Fangboden mit Gegenprobe auf der Landstraße ab Traben-Trarbach (im Ausschnitt waren vorher 374 von 374 Straßenpixeln vom Boden verdeckt, danach keines), zweiter Vergleich bei Torfhaus nach der Zielwahl für Clausthal-Zellerfeld, Vorderseiten mit Gegenprobe am Messpunkt auf der Fahrt Kassel Richtung Würzburg, Brücken, Anschlüsse, Nässe, Gras und angrenzende Prüfstände. Vergleich über 411 Kamerapositionen in der Testkopie. Im WebGL-Vergleich auf vier Landstraßen mit 288 Positionen fiel die Zahl der vom Boden verdeckten Bildpunkte von 171.199 auf null. Außerdem 256 Bilder mit WebGL ab Kassel, Bad Salzschlirf und Erlensee. Vorher 47 vom weiter entfernten Boden überdeckte Straßenpixel, danach keines.
+- **Folgehinweise für Claude Code** Die Prüfung im Shader gilt für den Boden, der Tiefenversatz für Rampen, Wendeanlagen und Einmündungen. Bei weiteren Fundstellen bitte die genaue Position und Blickrichtung festhalten.
+
 ## Hintergrund auf der B254 vor Fulda
 
 - **PR / Commit & Datum** [#448](https://github.com/Origamihase/racer/pull/448) · `45c60606` · 24.12.2026

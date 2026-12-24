@@ -358,7 +358,8 @@ const bauWege = {};
 // Wohnmobile einer Kolonne, die Kolonne einen der beiden Elefanten. Hier steht in der Mitte jedes Platzes, den eines
 // räumt, auf jeder seiner Spuren ein Wagen jeder Rolle – er bleibt, und das Muster kommt nicht (null); ein gewöhnlicher
 // Wagen dort wird abgeräumt, und das Muster kommt (Gegenprobe). Dazu statisch: Abgeräumt wird nur in reset, update
-// und clearAt – ein neuer Weg, Wagen wegzunehmen, fällt auf. Am Stand davor: 31 Fehler.
+// und clearAt – ein neuer Weg, Wagen wegzunehmen, fällt auf. (Und in hinterFrei: nur auf unserer Straße hinter Mini
+// Adam, wo eine Szene läuft und ihre Kamera nicht hinsieht, tools/mitverkehr-test.mjs.) Am Stand davor: 31 Fehler.
 const raeumt = { lagen: 0 };
 {
   const { Traffic, KMH } = await import('../src/world/traffic.js');
@@ -393,7 +394,7 @@ const raeumt = { lagen: 0 };
     if (m) methode = m[1];
     if (/this\.releaseVehicle\(/.test(z)) nehmen.add(methode);
   }
-  const fremd = [...nehmen].filter((m) => !['reset', 'update', 'clearAt'].includes(m));
+  const fremd = [...nehmen].filter((m) => !['reset', 'update', 'clearAt', 'hinterFrei'].includes(m));
   ok(!fremd.length && nehmen.has('clearAt'), `Traffic nimmt Wagen weg, ohne über clearAt zu gehen: ${fremd.join(', ') || '(clearAt fehlt)'}`);
 }
 
@@ -447,16 +448,17 @@ const raeumt = { lagen: 0 };
 // --- Ende der Autobahn: Spieler und Verkehr teilen sich die Rampe (Audit 9, Befund FP3, 16.12.2026) ------------------
 // Am Ende einer Autobahn (erzwungene Ausfahrt) ordnet sich ihr ganzer Verkehr auf Spur 4 ein und fährt über dieselbe
 // einspurige Rampe hinaus wie der Spieler. Hinter der Gabelung ist die Autobahn passiv (kein Nachschub), den Spieler
-// sieht ihr Verkehr dort aber weiter (Traffic.rampe, gesetzt von main/fahrt.js über Trip.onEndRamp): Wer hinter ihm
-// fährt, bremst, und wer selbst auf einen Langsameren auffährt, rempelt. x des Spielers liegt hinter der Gabelung wie im
-// Spiel im Rahmen der Rampe (9,0), gemessen wird dort. Vorher war er für den Verkehr weg: Wagen von hinten fuhren
-// ungebremst durch ihn hindurch (4 von 16 Keimen bei 60 km/h auf der Rampe), er durch langsamere vor ihm. An jeder
-// anderen Stelle, an der die Autobahn ihn ausblendet (gewöhnliche Ausfahrt, M5 oben; die nächste Autobahn, bevor er
-// auffährt), fährt kein Fahrzeug von ihr auf seiner Fahrbahn.
+// sieht ihr Verkehr dort aber weiter (Traffic.rampe, gesetzt von main/fahrt.js über Trip.onEndRamp; seit dem 24.12.2026
+// sieht ihn, wer selbst hinter der Gabelung ist, auf unserer Straße überall: spielerFuer, tools/mitverkehr-test.mjs):
+// Wer hinter ihm fährt, bremst, und wer selbst auf einen Langsameren auffährt, rempelt. x des Spielers liegt hinter der
+// Gabelung wie im Spiel im Straßenprofil der Rampe (9,0) wie das des Verkehrs, gemessen wird dort. Vorher war er für
+// den Verkehr weg: Wagen von hinten fuhren ungebremst durch ihn hindurch (4 von 16 Keimen bei 60 km/h auf der Rampe),
+// er durch langsamere vor ihm. An jeder anderen Stelle, an der die Autobahn ihn ausblendet (gewöhnliche Ausfahrt, M5
+// oben; die nächste Autobahn, bevor er auffährt), fährt kein Fahrzeug von ihr auf seiner Fahrbahn.
 const ende = {};
 {
   const { Traffic } = await import('../src/world/traffic.js');
-  const { R, dR } = await import('../src/game/trip.js');
+  const { dR } = await import('../src/game/trip.js');
   const { closeLine } = await import('../src/world/xxl/junction.js');
   const { zufallKeim } = await import('../src/zufall.js');
   const { mulberry32 } = await import('../src/util.js');
@@ -499,11 +501,17 @@ const ende = {};
   // kamen beide aus dem Zufallsverkehr: Ein Wagen, der ihn bei Tempo 60 von hinten einholt, fand sich in 4 von 16
   // Keimen, der Langsame voraus war der Lkw mit 58 km/h aus Keim 4. Mit dem neuen Verkehr holt ihn in keinem der 16
   // Keime einer ein, und der Lkw ist fort – beide Prüfungen hingen an einem Verkehr, den es so nur dort gab.
-  const rampe = (seed, vRampe, { mitRampe = true, brav = true, hinten = false, vorn = false } = {}) => {
+  // blind: der alte Stand für die Gegenproben – hinter der Gabelung ist der Spieler für alle weg.
+  class Blind extends Traffic {
+    spielerFuer(R) {
+      return R.P;
+    }
+  }
+  const rampe = (seed, vRampe, { blind = false, brav = true, hinten = false, vorn = false } = {}) => {
     zufallKeim(seed);
-    const tr = new Traffic({ add() {} }, null);
+    const tr = new (blind ? Blind : Traffic)({ add() {} }, null);
     const fs = 4000;
-    tr.end = { fs, s1: fs + TRIP.endCap, openLeft: (s) => closeLine(fs, s), rampX: R, rampSlope: dR };
+    tr.end = { fs, s1: fs + TRIP.endCap, openLeft: (s) => closeLine(fs, s) };
     tr.begin = null;
     const gebaut = hinten || vorn;
     // (gebaute Lage: 100 m vor der Gabelung schon auf dem Ausfädelstreifen, und niemand sonst auf der Autobahn)
@@ -512,8 +520,8 @@ const ende = {};
     const DT = 1 / 60;
     let t = 0;
     const r = { ueber: 0, crash: 0, ki: 0, wagen: 0 };
-    // quer im Rahmen der Rampe: Spur 4 hinter der Gabelung ohne ihren Versatz, der Spieler liegt dort schon darin
-    const quer = (c) => c.x - (c.s > fs ? R(c.s - fs) : 0) - p.x;
+    // (hinter der Gabelung liegen beide im Straßenprofil der Rampe)
+    const quer = (c) => c.x - p.x;
     while (p.s < fs + TRIP.hide) {
       t += DT;
       const u0 = p.s - fs;
@@ -535,7 +543,7 @@ const ende = {};
       // wie main/fahrt.js: hinter der Gabelung ist die Autobahn ein Geist (passive), ihre Rampe die des Spielers
       // (die gebaute Lage ist es schon vorher: Passiv kommt kein Nachschub, die Autobahn bleibt leer)
       tr.passive = gebaut || u > 0;
-      tr.rampe = u > 0 && mitRampe;
+      tr.rampe = u > 0 && !blind;
       if (u > 0 && u0 <= 0) {
         if (hinten) tr.spawn(p.s - 60, 4, { kind: 'kombi', speed: 80 / 3.6, careless: false });
         if (vorn) tr.spawn(p.s + 70, 4, { kind: 'lkw', speed: 40 / 3.6, careless: false });
@@ -561,7 +569,7 @@ const ende = {};
   // Ausfädelstreifen an ihnen vorbei und hatte sie dann im Rücken (ohne rampe 4 von 16 Keimen rot, bei 60 wie bei
   // 50 km/h). Der neue Verkehr ordnet sich früher ein; nur in Keim 5 hat der Spieler an der Gabelung noch zwei Lkw
   // hinter sich (ohne rampe rot bei 50 km/h mit 4,7 s; bei 60 km/h holen sie ihn nicht ein, alle 16 Keime grün).
-  // Dass rampe wirkt, zeigen darum die zwei gebauten Lagen darunter, jede mit ihrer Gegenprobe.
+  // Dass sie ihn sehen, zeigen darum die zwei gebauten Lagen darunter, jede mit ihrer Gegenprobe.
   const KEIME = Array.from({ length: 16 }, (_, i) => i + 1);
   for (const v of [60, 50]) {
     const mit = KEIME.map((k) => rampe(k, v));
@@ -570,17 +578,17 @@ const ende = {};
     ende[v] = mit.filter((r) => r.ki).length;
   }
   // ein Wagen dicht hinter ihm, er selbst nur mit 30 km/h auf der Rampe: Der Hintermann bleibt hinter ihm. Gegenprobe:
-  // ohne rampe (der Spieler weg wie an einer gewöhnlichen Ausfahrt) fährt derselbe Wagen durch ihn hindurch
+  // Ist der Spieler weg wie an einer gewöhnlichen Ausfahrt (Blind), fährt derselbe Wagen durch ihn hindurch
   const KEIME4 = KEIME.slice(0, 4);
   const hinter = KEIME4.map((k) => rampe(k, 30, { hinten: true }));
   ok(hinter.every((r) => r.ueber === 0), `Ende der Autobahn, ein Wagen 60 m hinter dem Spieler, der 30 km/h fährt: Er fährt durch ihn (${hinter.map((r) => r.ueber.toFixed(2)).join(' / ')} s)`);
-  const ohne = KEIME4.map((k) => rampe(k, 30, { hinten: true, mitRampe: false }));
-  ok(ohne.every((r) => r.ueber > 0.5), `Gegenprobe: Ohne rampe fährt der Wagen hinter dem Spieler nicht durch ihn (${ohne.map((r) => r.ueber.toFixed(2)).join(' / ')} s) – die Lage oben prüft nichts`);
+  const ohne = KEIME4.map((k) => rampe(k, 30, { hinten: true, blind: true }));
+  ok(ohne.every((r) => r.ueber > 0.5), `Gegenprobe: Auch wer den Spieler nicht sieht, fährt hinter ihm nicht durch ihn (${ohne.map((r) => r.ueber.toFixed(2)).join(' / ')} s) – die Lage oben prüft nichts`);
   ende.ohne = ohne.filter((r) => r.ueber > 0).length;
   // wer auf der Rampe auf einen Langsameren auffährt (der Lkw mit 40 km/h voraus), rempelt ihn
   const auf = KEIME4.map((k) => rampe(k, 60, { brav: false, vorn: true }));
-  const aufOhne = KEIME4.map((k) => rampe(k, 60, { brav: false, vorn: true, mitRampe: false }));
-  ok(auf.every((r) => r.crash > 0) && aufOhne.every((r) => r.crash === 0), `Auffahren auf der Rampe: ${auf.map((r) => r.crash).join(' / ')} Rempler (ohne rampe ${aufOhne.map((r) => r.crash).join(' / ')})`);
+  const aufOhne = KEIME4.map((k) => rampe(k, 60, { brav: false, vorn: true, blind: true }));
+  ok(auf.every((r) => r.crash > 0) && aufOhne.every((r) => r.crash === 0), `Auffahren auf der Rampe: ${auf.map((r) => r.crash).join(' / ')} Rempler (ist er für den Verkehr weg: ${aufOhne.map((r) => r.crash).join(' / ')})`);
   ende.crash = auf.filter((r) => r.crash).length;
   // (die gebaute Lage ist, was sie sagt: genau der eine Wagen, den sie hinstellt)
   ok([...hinter, ...ohne, ...auf, ...aufOhne].every((r) => r.wagen === 1), `Ende der Autobahn, gebaute Lagen: nicht genau ein Wagen auf der Autobahn (${[...hinter, ...ohne, ...auf, ...aufOhne].map((r) => r.wagen).join(' ')})`);
@@ -601,6 +609,6 @@ const ende = {};
   }
 }
 
-console.log(`Verkehr: Rücklicht ${LIGHTS.tail.join(' … ')}, Bremslicht ${LIGHTS.brake}; Bremslicht in der Kolonne ${J.flips} Wechsel in 20 s (${(J.lit * 100).toFixed(0)} % an); Elefantenrennen nur echt (${ELEPHANTS.near}–${ELEPHANTS.far} m voraus, höchstens ${ELEPHANTS.side} m versetzt), alle ${ELEFANT.every.map((m) => m / 1000).join('–')} km bestellt, Ansage höchstens alle ${ELEFANT.cool} s, Ende nach Spielzeit (${real.mid} → ${real.end}), Polizei nie vor dem Beginn der Autobahn; kein Muster räumt ein anderes ab (${raeumt.lagen} Lagen); ${bauWege.wege} Wege, Fahrzeuge einzusetzen, keiner auf einer Spur, die eine Baustelle sperrt; Ende der Autobahn: in 16 Keimen mit Verkehr auf der Rampe (60 km/h: ${ende[60]}, 50 km/h: ${ende[50]}) fährt niemand durch den Spieler; ein Wagen dicht hinter ihm bleibt hinter ihm (ohne rampe fährt er in ${ende.ohne} von 4 Keimen durch ihn), Auffahren auf einen Lkw rempelt in ${ende.crash} von 4`);
+console.log(`Verkehr: Rücklicht ${LIGHTS.tail.join(' … ')}, Bremslicht ${LIGHTS.brake}; Bremslicht in der Kolonne ${J.flips} Wechsel in 20 s (${(J.lit * 100).toFixed(0)} % an); Elefantenrennen nur echt (${ELEPHANTS.near}–${ELEPHANTS.far} m voraus, höchstens ${ELEPHANTS.side} m versetzt), alle ${ELEFANT.every.map((m) => m / 1000).join('–')} km bestellt, Ansage höchstens alle ${ELEFANT.cool} s, Ende nach Spielzeit (${real.mid} → ${real.end}), Polizei nie vor dem Beginn der Autobahn; kein Muster räumt ein anderes ab (${raeumt.lagen} Lagen); ${bauWege.wege} Wege, Fahrzeuge einzusetzen, keiner auf einer Spur, die eine Baustelle sperrt; Ende der Autobahn: in 16 Keimen mit Verkehr auf der Rampe (60 km/h: ${ende[60]}, 50 km/h: ${ende[50]}) fährt niemand durch den Spieler; ein Wagen dicht hinter ihm bleibt hinter ihm (sieht er ihn nicht, fährt er in ${ende.ohne} von 4 Keimen durch ihn), Auffahren auf einen Lkw rempelt in ${ende.crash} von 4`);
 console.log(fails ? `${fails} FEHLER (${checks} Prüfungen)` : `verkehr-test: alles grün (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

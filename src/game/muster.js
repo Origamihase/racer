@@ -69,7 +69,8 @@ export class Verkehrsmuster {
     const g = this.g;
     const p = g.player;
     this.watchDraengler();
-    if (this.schwer && (!g.traffic.cars?.includes(this.schwer.car) || g.offAutobahn)) this.schwer = null;
+    // (endet die Autobahn, fährt er mit hinaus und bleibt vor Mini Adam: traffic.js weg)
+    if (this.schwer && (!g.traffic.cars?.includes(this.schwer.car) || (g.offAutobahn && !this.schwer.car.weg))) this.schwer = null;
     this.ruf();
     for (const k of ['draengler', 'kolonne', 'schwer']) {
       if (p.s < this.next[k]) continue;

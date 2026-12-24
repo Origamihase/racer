@@ -48,7 +48,7 @@ import { laneOverlap } from '../src/world/traffic.js';
 import { BAU_LEN } from '../src/world/baustelle-plan.js';
 import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
 import { curveTable, curveAt } from '../src/curve.js';
-import { Trip, PROFILES } from '../src/game/trip.js';
+import { Trip, PROFILES, R as rampR } from '../src/game/trip.js';
 import { Player, REVERSE } from '../src/game/player.js';
 import { findPlace } from '../src/map/graph.js';
 import { autoTarget } from '../src/world/xxl/plan.js';
@@ -464,8 +464,9 @@ function teil2() {
     ok(n <= GRENZEN.ineinander, `in unserer Richtung steckten ${n}-mal zwei Wagen ineinander (Grenze ${GRENZEN.ineinander}): ${alle.filter(([, r]) => r.roh.ineinander).map(([name, r]) => `${name} ${r.roh.ineinander}`).join(', ')}`);
   }
   // die Rampe am Ende der Autobahn, als gebaute Lage: ein Lkw mit 40 km/h kurz hinter der Gabelung, 100 m dahinter ein
-  // Pkw mit 80. Er bleibt hinter ihm (alt: rot – hinter der Gabelung trägt x den Versatz der Rampe, der mit jedem
-  // Meter wächst: Für den Blick voraus fuhren die beiden auf verschiedenen Spuren, und der Pkw fuhr durch den Lkw).
+  // Pkw mit 80. Er bleibt hinter ihm (alt: rot – hinter der Gabelung trug x den Versatz der Rampe, der mit jedem Meter
+  // wächst: Für den Blick voraus fuhren die beiden auf verschiedenen Spuren, und der Pkw fuhr durch den Lkw. Seit dem
+  // 24.12.2026 liegt x dort im Straßenprofil unserer Straße, traffic.js hinaus).
   {
     const rampe = (Verkehr) => {
       zufallKeim(1);
@@ -491,16 +492,15 @@ function teil2() {
     const r = rampe(LaborVerkehr);
     zeige(`Rampe am Ende: Der Pkw kommt dem Lkw auf ${f1(r.eng)} m nah und fährt am Ende ${f1(r.kmh, 0)} km/h (der Lkw ${f1(r.lkw, 0)})`);
     ok(r.eng > 0.5 && r.ineinander === 0 && r.kmh < r.lkw + 5, `Rampe am Ende der Autobahn: Der Pkw hinter dem Lkw kam ihm auf ${f1(r.eng)} m nah, fuhr am Ende ${f1(r.kmh, 0)} km/h (der Lkw ${f1(r.lkw, 0)}), ineinander ${r.ineinander}-mal`);
-    // Gegenprobe: ohne das Wissen um den Versatz (rx) fährt der Pkw durch den Lkw, und der Beobachter zählt es
+    // Gegenprobe: Steckt der Versatz der Rampe wie früher in x, fährt der Pkw durch den Lkw, und der Beobachter zählt es
     if (F) {
       class OhneRampe extends LaborVerkehr {
-        towardsEnd(R, c) {
-          super.towardsEnd(R, c);
-          c.rx = 0;
+        lenken(c) {
+          c.x = LANE(4) + rampR(c.s - this.end.fs);
         }
       }
       const g = rampe(OhneRampe);
-      ok(g.eng < 0 && g.ineinander > 0, `Gegenprobe (Rampe ohne ihren Versatz): Der Pkw blieb ${f1(g.eng)} m hinter dem Lkw, ineinander ${g.ineinander}-mal – die Prüfung oben sieht das Durchfahren nicht`);
+      ok(g.eng < 0 && g.ineinander > 0, `Gegenprobe (Versatz der Rampe in x): Der Pkw blieb ${f1(g.eng)} m hinter dem Lkw, ineinander ${g.ineinander}-mal – die Prüfung oben sieht das Durchfahren nicht`);
     }
   }
   // nichts fährt sich fest (für „quer“ gilt unten seine eigene Grenze)
