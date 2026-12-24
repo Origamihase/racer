@@ -629,7 +629,7 @@ function fakeGame(secs, { gate = true } = {}) {
     const items = [{ name: 'shopBakery@fachwerk', x: 16, z: -200 }, { name: 'shopBank@fachwerk', x: 16, z: -260 }, { name: 'shopKiosk', x: -9, z: -300 }, { name: 'shopBooks', x: 16, z: -500 }];
     Object.assign(g, { money: 100, breakdown: {}, halt: null, navi: { stopping: null }, eco: { n: 0, cheer: (k) => k === 'mitleid' && g.eco.n++ }, toasts: [], pops: [] });
     Object.assign(g.world, { town: (sec) => (sec === town ? { plan: { items } } : null), stopping: () => false, trip: () => ({ cur: { sections: [town] }, section: g.player.s >= town.s0 && g.player.s < town.s1 ? town : { kind: 'zub' } }) });
-    g.audio.coin = () => {};
+    g.audio.kasse = () => {};
     g.ui.money = (v, label) => g.pops.push({ v, label });
     g.ui.toast = (text) => g.toasts.push(text);
     return { g, town };

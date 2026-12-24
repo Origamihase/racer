@@ -104,7 +104,7 @@ function parken(ort, { start = false, Verkehr = Gegenverkehr } = {}) {
     for (const [c, a] of vor) {
       const d = a.s - p.s;
       if (!da.has(c)) {
-        if (d > 0 || backFog(-d) < DUNST) F.weg.push({ d, phase });
+        if (d > 0 || backFog(-d, g.platz) < DUNST) F.weg.push({ d, phase });
         continue;
       }
       const e = da.get(c);
@@ -142,7 +142,10 @@ function parken(ort, { start = false, Verkehr = Gegenverkehr } = {}) {
   };
   weg('Einparken', W.ein, W.rein);
   phase = 'in der Lücke';
+  // Nach dem Schnitt zum Einkauf sieht die Kamera bis fast 300 m hinter den Wagen.
+  g.platz = true;
   for (let i = 0; i < 14 / DT; i++) bild(0);
+  g.platz = false;
   weg('Ausparken', W.aus, W.raus);
   // kurz stehen, im Schritt vorrollen, dann weiter
   phase = 'Losfahren';
@@ -399,6 +402,7 @@ let orte;
   blick(9, 3, 60, 6, -60);
   tvRun.inside = false;
   bilder(1);
+  ok(gegen.platz, 'Am Platz reicht die Sicht nicht weiter als im Spiegel');
   ok(da(l) === '0000', `BrunnenTV aus dem Cockpit: Das Bild springt auf den Platz, und dort fahren noch welche (${da(l)})`);
   gegen.next = 0;
   bilder(8 / DT);
@@ -406,6 +410,7 @@ let orte;
   // danach fährt er weiter, und es kommen wieder welche, von weit vorn
   Object.assign(tvRun, { on: false, inside: false });
   bilder(1);
+  ok(!gegen.platz, 'Im Spiegel bleibt die Sichtweite der Außenkamera');
   ok(gegen.cars.length === 1 && gegen.cars[0].s - p.s >= GEGEN.spawn[0] - 1, `BrunnenTV: Nach der Folge kommt niemand mehr (${gegen.cars.length})`);
 
   // von der Drohne gleitet die Kamera: Wen sie sieht, der fährt weiter, wer aus dem Bild ist, ist fort

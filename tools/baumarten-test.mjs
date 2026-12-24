@@ -4,7 +4,8 @@
 //      ein Wald stehen darf, xxl/pflanzen.js luft), Ecken geteilt, dieselben Attribute wie die übrigen Pflanzen (sonst
 //      bräuchte die Grafikkarte ein eigenes Programm), keine Zahl aus Math.random.
 //   2. Stand: Jeder Fuß steckt im Boden, kein Büschel und kein Ast schwebt neben dem Baum, und der Kranz aus Gras um den
-//      Stamm (xxl/saum.js FUSS) liegt an seinem Fuß.
+//      Stamm (xxl/saum.js FUSS) liegt an seinem Fuß. Die Büschel einer Krone greifen ineinander: Einzeln sehen sie aus wie
+//      ausgeschnittene Scheiben.
 //   3. Erkennungszeichen: Jede Art unterscheidet sich im Umriss oder am Stamm von allen anderen.
 //   4. Gleichwertigkeit: Mittel- und Fernform sind so groß, hell und farbig wie die Nahform (wie tools/formen-test.mjs für
 //      Laubbaum, Fichte und Busch), sonst fiele der Wechsel bei 120 und 300 m auf; ebenso die feinste Form ganz nah.
@@ -20,7 +21,7 @@ Math.random = () => {
   return random();
 };
 Math.random();
-const { ARTEN, baumart } = await import('../src/world/kit/baumarten.js');
+const { ARTEN, KRONEN, baumart } = await import('../src/world/kit/baumarten.js');
 const { SACHEN, WIEGT, STEINFARBEN, waldsache } = await import('../src/world/kit/waldsachen.js');
 const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { windGeo } = await import('../src/world/wind.js');
@@ -191,6 +192,18 @@ for (const [name, g] of Object.entries(GEO)) {
   ok(!falsch.length, `Kranz aus Gras um ${Object.keys(GEO).length - OHNE.length} Füße, so weit wie das Holz (${falsch.join('; ') || 'alle'})`);
 }
 
+// Testfahrt 24.12.2026: „Ich glaube ich sehe hier flache 2D Bäume am Fahrbandrand.“ Es waren Birken und Kiefern: Ihre
+// Büschel schwebten einzeln, keins warf einen dunklen Zwickel auf das nächste. Gemessen wird der Abstand der Mitten zum
+// nächsten Büschel in Halbmessern beider zusammen: 1 heißt, sie berühren sich gerade
+{
+  const weg = (a, b) => Math.hypot((a.c[0] - b.c[0]) / (a.r[0] + b.r[0]), (a.c[1] + (a.h - a.u) / 2 - b.c[1] - (b.h - b.u) / 2) / ((a.h + a.u + b.h + b.u) / 2), (a.c[2] - b.c[2]) / (a.r[1] + b.r[1]));
+  const lose = (K) => Math.max(...K.map((a) => Math.min(...K.filter((b) => b !== a).map((b) => weg(a, b)))));
+  const W = Object.entries(KRONEN).map(([n, K]) => [n, lose(K)]);
+  // Gegenprobe: das unterste Büschel der Kiefer, wo es bis zum 24.12.2026 hing
+  const frueher = KRONEN.kiefer.map((e, i, L) => (i < L.length - 1 ? e : { c: [-1.3, 6.5, 0.2], r: [0.72, 0.68], h: 0.46, u: 0.36 }));
+  ok(W.length === 9 && W.every(([, w]) => w < 0.95) && lose(frueher) > 1.2, `die Büschel jeder Krone greifen ineinander (${W.map(([n, w]) => `${n} ${f2(w)}`).join(', ')}; Gegenprobe ${f2(lose(frueher))})`);
+}
+
 // --- 3. Erkennungszeichen ----------------------------------------------------------------------------------------------
 console.log('3. Erkennungszeichen');
 {
@@ -275,7 +288,6 @@ const GRENZE = [
 // Was mehr darf, mit Grund. (Die Fernform steht ab 300 m, dort ist ein Baum rund 25 und Heidekraut 2 Bildpunkte hoch.)
 const MEHR = {
   kiefer: [{}, { nur: 0.4, farbe: 0.03 }, 'die flachen, versetzten Schirme der Krone sind in der Ferne nur noch drei'],
-  birke: [{}, { nur: 0.34, heSonne: 0.13 }, 'durch die lockere Krone sieht man nah hindurch'],
   kopfweide: [{}, { nur: 0.29, lo: 0.73, hi: 1.4 }, 'nah stehen die Ruten einzeln ab'],
   saeule: [{}, { heSonne: 0.17 }, 'schmaler als zwei Bildpunkte'],
   pinie: [{}, { fl: 0.1, flEin: 0.19, nur: 0.36 }, 'unter dem Schirm sieht man nah zwischen den Ästen hindurch'],

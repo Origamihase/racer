@@ -382,7 +382,8 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
     sim.step(1200);
     // (ohne die Lava-Durchsage: Sie kauft jemand, sobald eine Brücke passt, auch ein zweites Mal im Stream, und sie
     // wartet keine Stille ab, damit der Countdown zur Brücke passt – game/lava.js LAVA, eigener Prüfstand lava-test)
-    const ds = sim.log.speak.filter((x) => x.who === 'durchsage' && x.text !== LAVA_TEXTE.durchsage);
+    // (ebenso ihre Auflösung „Ihr habt verloren!“: Sie gehört zu ihr)
+    const ds = sim.log.speak.filter((x) => x.who === 'durchsage' && x.text !== LAVA_TEXTE.durchsage && !LAVA_TEXTE.verloren.includes(x.text));
     const voices = new Set(ds.map((x) => x.voice));
     sum.push(`${drv} ${ds.length}`);
     takt.n += ds.length;

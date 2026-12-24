@@ -250,7 +250,7 @@ for (const { name, sh } of belaege.slice(1)) {
   const text = readFileSync(new URL('../src/main/bild.js', import.meta.url), 'utf8');
   const teil = text.slice(text.indexOf('function spiegelnDerStrasse'), text.indexOf('export function renderFrame'));
   for (const strom of ['m.traffic.cars', 'm.traffic.oncoming', 'm.gegen.cars']) ok(teil.includes(strom), `${strom} spiegelt sich nicht`);
-  ok(/if \(!cockpitOn && !tvRun\.lauf\) \{[\s\S]*carMatrix/.test(teil), 'der eigene Wagen spiegelt sich auch im Cockpit oder bei BrunnenTV Sport');
+  ok(/if \(!cockpitOn\) \{[\s\S]*carMatrix/.test(teil), 'Außen und beim Sport muss sich der eigene Wagen spiegeln, im Cockpit nicht');
 }
 
 // --- 6. Laternen --------------------------------------------------------------------------------------------------

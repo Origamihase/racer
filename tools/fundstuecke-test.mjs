@@ -97,7 +97,7 @@ function spiel(laden = null, place = 165) {
   const g = {
     t: 0, viewers: 1000, money: 100, breakdown: {}, tv: null, charging: null, automat: null, halt: null,
     chat: [], hinweise: [], navi: { target: null, stopping: null }, eco: { cheer() {} },
-    player: { s: 200, speed: 0, kmh: 0 }, audio: { coin() {}, pling() {} }, fits: () => true,
+    player: { s: 200, speed: 0, kmh: 0 }, audio: { kasse() {}, pling() {} }, fits: () => true,
     later: (s, f) => wartet.push({ t: g.t + s, f }),
     ui: {
       chat: (m) => g.chat.push({ ...m, t: g.t }),

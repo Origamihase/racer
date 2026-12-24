@@ -253,6 +253,40 @@ function jumpCheck(rnd, boxes, acc) {
     boxCheck(rnd, acc, 60 + rnd() * 340, 3 + rnd() * 20, 0.5 + rnd() * 8, (rnd() * 2 - 1) * (rnd() < 0.6 ? 140 : 900), -8 + rnd() * 50, d);
   }
 }
+/**
+ * Steife Körper (CURVE_STEIF: Häuser und Kirchen der Dörfer): Sie biegen sich nicht, reichen also in der Kurve weiter als
+ * das, was beim Biegen aus ihrem Quader wird. Fuß irgendwo im Quader, Punkte bis weit Meter waagrecht um ihn und noch im
+ * Quader: Liegt jeder in der Hülle, die von weit weiß (steif)? ohne zählt, wie viele der Quader es ohne diese Angabe täten.
+ */
+function steifCheck(rnd, boxes, acc) {
+  for (let i = 0; i < boxes; i++) {
+    const weit = 4 + rnd() * 18;
+    const [ex, ey, ez] = [weit * (1 + rnd() * 4), 4 + rnd() * 30, weit * (1 + rnd() * 1.5)];
+    const cx = (rnd() * 2 - 1) * (rnd() < 0.7 ? 60 : 400);
+    const cy = -8 + rnd() * 40;
+    const d = rnd() < 0.05 ? D0 + N * DS - 120 + rnd() * 200 : -420 + rnd() * 3900;
+    _s.center.set(cx, cy, -d);
+    const eng = curveBound(_s, ex, ey, ez).radius;
+    _s.center.set(cx, cy, -d);
+    const R = curveBound(_s, ex, ey, ez, weit).radius;
+    let far = 0;
+    for (let k = 0; k < 48; k++) {
+      const [x, z] = [rnd() * 2 - 1, rnd() * 2 - 1];
+      _f.set(cx + (k & 1 ? x : Math.sign(x)) * ex, cy - ey * rnd(), -d + (k & 2 ? z : Math.sign(z)) * ez);
+      const w = k & 4 ? rnd() * 2 * Math.PI : (Math.floor(rnd() * 4) * Math.PI) / 2;
+      _p.set(_f.x + Math.cos(w) * weit, cy + (rnd() * 2 - 1) * ey, _f.z + Math.sin(w) * weit);
+      if (Math.abs(_p.x - cx) > ex || Math.abs(_p.z + d) > ez) continue;
+      far = Math.max(far, curvePoint(_p, _f).distanceTo(_s.center));
+      acc.points++;
+    }
+    acc.n++;
+    if (far > R + 1e-6) miss(acc.out, () => `Quader x=${f1(cx)} d=${f1(d)}, halbe Kanten ${f1(ex)} × ${f1(ey)} × ${f1(ez)}, Körper bis ${f1(weit)} m um seinen Fuß: Punkt ${f1(far)} m vom Mittelpunkt, Radius ${f1(R)}`);
+    if (far > eng) acc.ohne++;
+    acc.slack = Math.min(acc.slack, R - far);
+    acc.ratio += R / Math.max(eng, 1e-9);
+  }
+}
+const _f = new THREE.Vector3();
 const newAcc = () => ({ n: 0, points: 0, out: tally(), slack: Infinity, ratio: 0 });
 const accText = (a) => `${a.n} Quader, ${a.points} Punkte: ${told(a.out)} (knappster Punkt ${a.slack.toFixed(2)} m innen, Hülle im Mittel ${(a.ratio / a.n).toFixed(2)}-mal so weit wie ihr fernster Punkt)`;
 
@@ -272,6 +306,15 @@ console.log('curveBound: Die Hülle enthält alles, was vor dem Biegen im Quader
     check(acc.out.n === 0 && acc.slack >= 0, `Bahnen „${name}“ (${tables}): ${accText(acc)}`);
   }
   check(jumps.n > 4000 && jumps.out.n === 0 && jumps.slack >= 0, `… und quer über den Wechseln der Bezugslinie: ${accText(jumps)}`);
+  const rndS = rng(53);
+  for (const [name, make] of Object.entries(BAHNEN)) {
+    const acc = { ...newAcc(), ohne: 0 };
+    for (let t = 0; t < (name === 'gerade' ? 1 : 40); t++) {
+      make(rndS);
+      steifCheck(rndS, 300, acc);
+    }
+    check(acc.out.n === 0 && acc.slack >= 0 && (acc.ohne > 0 || name === 'gerade' || name === 'wie im Spiel'), `steife Körper, Bahnen „${name}“: ${acc.n} Quader, ${acc.points} Punkte: ${told(acc.out)} (knappster ${acc.slack.toFixed(2)} m innen, Hülle im Mittel ${(acc.ratio / acc.n).toFixed(2)}-mal so weit wie ohne sie; ohne sie ragten ${acc.ohne} heraus)`);
+  }
   // (die Messung des Rests selbst: Was setTable hineindreht, findet tableTilt wieder)
   setTable(profile(rnd, 1 / 110), profile(rnd, 0.1), refLine(rnd), 0.0007);
   const found = Math.abs(tableTilt());
@@ -1488,6 +1531,7 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
     const total = mesh.userData.rowTotal;
     const F = mesh.geometry.userData.formen;
     const pos = mesh.geometry.attributes.position;
+    const steif = mesh.geometry.attributes.cwSteifA;
     const center = mesh.geometry.boundingSphere.center;
     const W = mesh.matrixWorld;
     const visible = new Uint8Array(cams.length);
@@ -1583,7 +1627,9 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
           }
           if ((k + i + phase) % stride) continue;
           acc.verts++;
-          curvePoint(_v.applyMatrix4(W));
+          // (Häuser und Kirchen der Dörfer biegen sich nicht: ihr Punkt folgt ihrem Fuß)
+          if (steif) acc.steif++;
+          curvePoint(_v.applyMatrix4(W), steif ? _f.set(_m.elements[12], _m.elements[13], _m.elements[14]).applyMatrix4(W) : null);
           const dist = Math.hypot(_v.x - hull[0], _v.y - hull[1], _v.z - hull[2]);
           if (dist > hull[3] + 1e-6) miss(acc.balls, () => `Instanz ${i} der Reihe ${row}: gebogener Eckpunkt ${f1(dist)} m vom Mittelpunkt der Hülle, Radius ${f1(hull[3])}`);
           for (let c = 0; c < cams.length; c++) {
@@ -1619,7 +1665,7 @@ const TOL = 1;
 const NAH = { Sicht: 0.3, Drohne: 0.3 };
 /** tol: so viele Meter darf eine Instanz in gröberer Form vor ihrer Schwelle stehen (siehe checkSet). */
 const coarseText = (a) => `die knappste steht ${f1(Math.abs(a.coarse))} m ${a.coarse < 0 ? 'davor' : 'dahinter'}, erlaubt wäre ${a.tol} m davor: so genau ist der Abstand der Reihen gerechnet`;
-const newSetAcc = (tol = 0) => ({ rows: tally(), boxes: tally(), balls: tally(), seen: tally(), hooks: tally(), forms: tally(), sizes: tally(), sun: tally(), sunPasses: 0, verts: 0, cams: {}, tol, coarse: Infinity, sized: 0, grown: 0, big: 1, gone: null, cleared: 0 });
+const newSetAcc = (tol = 0) => ({ rows: tally(), boxes: tally(), balls: tally(), seen: tally(), hooks: tally(), forms: tally(), sizes: tally(), sun: tally(), sunPasses: 0, verts: 0, cams: {}, tol, coarse: Infinity, sized: 0, grown: 0, big: 1, gone: null, cleared: 0, steif: 0 });
 const sizeText = (a) => `${a.sized} Reihen mit Pflanzen, davon ${pct(a.grown, a.sized)} mit einer über Normgröße, die größte im Maßstab ${a.big.toFixed(2)}: jede führt genau den Maßstab ihres größten Baums${a.gone ? ` (${a.cleared}-mal ist das eine, die später wieder weggeräumt wurde)` : ''} (${told(a.sizes)})`;
 /**
  * Kameras einer Stelle: die des Spiels am Wagen bei x und ein paar beliebige. Für die Formen der Ferne wie im Spiel:
@@ -1766,6 +1812,7 @@ console.log('PropSet.fill (Bewuchs der XXL-Welt): Reihen entlang der Straße');
   }
   acc.sunPasses += own.sunPasses;
   acc.verts += own.verts;
+  acc.steif += own.steif;
   acc.coarse = Math.min(acc.coarse, own.coarse);
   acc.sized += own.sized;
   acc.grown += own.grown;
@@ -1773,7 +1820,7 @@ console.log('PropSet.fill (Bewuchs der XXL-Welt): Reihen entlang der Straße');
   check(lost.n === 0 && order.n === 0, `${fills} Füllungen, ${instances} Instanzen in ${TYPES.length} Arten: jede genau einmal, in ihrer Reihe, in der Reihenfolge der Pläne (${told(lost.n ? lost : order)})`);
   check(acc.rows.n === 0, `Anfänge der Reihen aufsteigend, am Ende alle Instanzen (${told(acc.rows)})`);
   check(acc.boxes.n === 0, `jeder Eckpunkt liegt im Quader seiner Reihe (${told(acc.boxes)})`);
-  check(acc.balls.n === 0, `${acc.verts} gebogene Eckpunkte, auch in gescherten Rahmen: jeder in der Hüllkugel seines Quaders (${told(acc.balls)})`);
+  check(acc.balls.n === 0 && acc.steif > 10000, `${acc.verts} gebogene Eckpunkte, auch in gescherten Rahmen, davon ${acc.steif} von Häusern, die sich nicht biegen: jeder in der Hüllkugel seines Quaders (${told(acc.balls)})`);
   check(acc.seen.n === 0, `keine Kamera sieht etwas, das nicht gezeichnet würde (${told(acc.seen)})`);
   check(acc.hooks.n === 0, `die Haken zeichnen genau die Stücke der Regel (sichtbare Reihen, Form nach Abstand, kleine Stücke beim feineren Nachbarn), das Netz selbst nichts; danach gilt es wieder ganz (${told(acc.hooks)})`);
   check(acc.forms.n === 0 && acc.coarse < 50, `nachgezählt: jede Instanz der sichtbaren Reihen genau einmal (nur der Farn fehlt in der Ferne), keine in gröberer Form näher am Auge als ihre Schwelle, die großen mal ihrem Maßstab (${coarseText(acc)}) (${told(acc.forms)})`);

@@ -602,7 +602,7 @@ export class Scenery {
       def.sub[i] = row;
       v.copy(def.ball.center).applyMatrix4(m4);
       const big = Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z));
-      this.slotRows.add(slotIdx * SUB + row, v.x, v.y, v.z, def.ball.radius * big, wechsel(def.mesh.geometry, big));
+      this.slotRows.add(slotIdx * SUB + row, v.x, v.y, v.z, def.ball.radius * big, wechsel(def.mesh.geometry, big), (def.mesh.geometry.userData.steif ?? 0) * big);
       return true;
     };
 

@@ -176,6 +176,7 @@ export function xxlStep(p, w, dt) {
   if (game.policeCar && game.policeCar.weg) game.policeCar = null;
   // Gegenverkehr abseits der Autobahn: Ein Rempler zählt nur im Spiel (wer in die Gegenspur gerät, Game.onCrash), im
   // Abspann trennt er nur (gegenRempler – sonst rollte der Tesla durch den Entgegenkommenden, Audit 11, R9-V1)
+  m.gegen.platz = xxl.trip.section?.kind === 'stadt' && (tvRun.on || mkRun.on || kgRun.on);
   m.gegen.folge = platzFrei();
   const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, worldT);
   gegenRempler(game, p, gev, m.state === 'drive' && game.running);

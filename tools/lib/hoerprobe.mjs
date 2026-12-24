@@ -32,7 +32,7 @@ const STAND = ['Stand'];
  */
 export const GERAEUSCHE = [
   // Ereignisse der Fahrt, auf der Autobahn wie im Schauer
-  ...[['scrape'], ['radKlack'], ['sitcomLaugh'], ['bad'], ['clip', 1], ['pling'], ['coin'], ['chime'], ['naviAlert'], ['naviGong'], ['nomiChime'], ['jingle'], ['zuschlag'], ['record'], ['horn'], ['megafon'], ['confetti'], ['flash'], ['radar'], ['marktGong'], ['rauschen', 2.8]].map((tun) => ({ tun, lagen: FAHRT })),
+  ...[['scrape'], ['radKlack'], ['sitcomLaugh'], ['bad'], ['clip', 1], ['pling'], ['coin'], ['kasse'], ['chime'], ['naviAlert'], ['naviGong'], ['nomiChime'], ['jingle'], ['zuschlag'], ['record'], ['horn'], ['megafon'], ['confetti'], ['flash'], ['radar'], ['marktGong'], ['rauschen', 2.8]].map((tun) => ({ tun, lagen: FAHRT })),
   ...['front', 'rear', 'left'].map((zone) => ({ tun: ['crash', zone, 4], lagen: FAHRT, db: 10 })),
   { tun: ['wiperSqueak'], lagen: ['Tempo 130'] },
   // eine Fuge der Fahrbahn und der Übergang auf eine Brücke (game/fahrbahn.js FAHRBAHN)

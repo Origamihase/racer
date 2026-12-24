@@ -166,7 +166,7 @@ export const LADEN_SZENE = {
     ding: 'wuerfel', rede: [['adam', 'Sicherlich gibt’s bald auch Würfel mit 100 Seiten, oder?'], ['adam', 'Gekauft.']], dazu: 'Der kann natürlich richtig rollen, weil der ist wie ein Golfball oder so.', q: 'gZIZq9Ia09I?t=1140 gZIZq9Ia09I?t=1169',
   },
   // --- Gemüseladen
-  'drei Bananen': { ding: 'bananen', rede: [['adam', 'Drei Bananen und eine Tomate. Eine, und nur so eine ganz kleine.'], ['stand', 'Ich guck noch mal im Lager.']], dazu: 'Ich habe jetzt kein Kleingeld mehr.', q: 'IiaUppeq5as?t=582 IiaUppeq5as?t=605' },
+  'drei Bananen': { ding: 'bananen', rede: [['adam', 'Drei Bananen und eine Tomate. Eine, und nur so eine ganz kleine.'], ['stand', 'Ich guck noch mal im Lager.']], dazu: STAND, q: 'IiaUppeq5as?t=582 scseaZ5VoeQ?t=294' },
   'eine Pfeffergurke': { ding: 'gurke', rede: [['stand', 'Sehr gepfeffert, ja?'], ['adam', 'Aber was ist, wenn ich das nicht schaffe?']], dazu: 'Das ist ja voll ein geiler Snack für zwei Euro.', q: 'pgo5rmDcsbI?t=1776' },
   'einen Apfel': { ding: 'apfel', rede: [['adam', '… fällt der Apfel wirklich nicht weit weg vom Stamm?'], ['stand', 'Das weiß ich nicht.']], dazu: STAND, q: '7EESxS1l9fA?t=875 scseaZ5VoeQ?t=294' },
   'eine Berliner Birne': { ding: 'birne', rede: [['adam', 'Hey, ich brauch schnell eine Birne. Das ist dringend.']], dazu: 'Schöne Berliner Birne, die auch keiner angetatscht hat.', q: 'sczCF5oOubM?t=1180 sczCF5oOubM?t=1127' },

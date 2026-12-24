@@ -4,6 +4,7 @@
 // Daten. Rahmen und Maße: mitbringsel.js, Werkzeug: mitbringsel-bau.js.
 import * as THREE from 'three';
 import { folge } from '../zufall.js';
+import { PAL } from '../world/kit/palette.js';
 import { Bau, F, TAU, blatt, eck, fragezeichen, papiertuete, ringe, rund, schale, stern, ton, verforme } from './mitbringsel-bau.js';
 
 const LAUB = 0x4f9a3e;
@@ -501,22 +502,39 @@ export const LADEN_DINGE = {
   },
   // hundert Seiten, jede mit ihrer Zahl: rund wie ein Golfball
   wuerfel: (b) => {
-    const [r, n] = [0.084, 100];
-    const g = new Bau();
-    g.kugel(r * 0.985, 0xcdbf9c, { fein: 30 });
-    for (let i = 0; i < n; i++) {
-      const h = 1 - (2 * (i + 0.5)) / n;
-      const a = i * 2.39996;
-      const q = Math.sqrt(1 - h * h);
-      const rot = [Math.acos(h), 0, 0];
-      const seite = new Bau();
-      seite.rolle(r * 0.196, r * 0.176, 0.004, 0xfbf4e0, { fein: 12, art: 'glanz' });
-      // die Zahl: zwei, drei Striche, lesen kann man sie nie
-      for (let k = 0; k < 2; k++) seite.kasten(0.0021, 0.0014, 0.0085 - ((i + k) % 3) * 0.0018, i % 10 === 7 ? F.rot : 0x2c3a5c, { at: [(k - 0.5) * 0.0062, 0.0042, 0], rot: [0, ((i * (k + 1)) % 5) * 0.22 - 0.4, 0], rund: 0.0004 });
-      const dreh = new Bau().dazu(seite, { rot });
-      g.dazu(dreh, { at: [q * Math.sin(a) * (r - 0.0022), h * (r - 0.0022), q * Math.cos(a) * (r - 0.0022)], rot: [0, a, 0] });
+    const r = 0.084;
+    const mitte = new THREE.Vector3(0, 0.085, 0);
+    const achse = new THREE.Vector3(1, 0, 0);
+    b.kugel(r * 0.985, 0xcdbf9c, { fein: 30, at: mitte.toArray() });
+    b.teile.zahlen = [];
+    // Zehn Breitenkreise mit Platz für je eine Scheibe pro Zahl. Oben Adams Wurf aus Hannover,
+    // leicht zum Betrachter geneigt. Die Schrift folgt der Waagerechten im Bild.
+    let i = 0;
+    for (const [reihe, anzahl] of [1, 6, 11, 14, 18, 18, 14, 11, 6, 1].entries()) {
+      const polar = (reihe * Math.PI) / 9;
+      const q = Math.sin(polar);
+      for (let k = 0; k < anzahl; k++) {
+        const a = ((k + (reihe % 2) / 2) * TAU) / anzahl;
+        const n = new THREE.Vector3(q * Math.sin(a), Math.cos(polar), q * Math.cos(a)).applyAxisAngle(achse, 0.15);
+        const rechts = achse.clone().projectOnPlane(n).normalize();
+        const oben = new THREE.Vector3().crossVectors(n, rechts);
+        const lage = new THREE.Matrix4().makeBasis(rechts, oben, n).setPosition(mitte.clone().addScaledVector(n, r + 0.0018));
+        const rand = new THREE.CylinderGeometry(0.0136, 0.014, 0.006, 12, 1, true);
+        b.form(rand.rotateX(Math.PI / 2).translate(0, 0, -0.003).applyMatrix4(lage), PAL.marking, { art: 'glanz' });
+        // Das Zahlenblatt in mitbringsel.js hat zehn Spalten. Einen kleinen Rand für die Filterung lassen.
+        const feld = i === 0 ? 11 : i === 11 ? 0 : i;
+        i++;
+        const scheibe = new THREE.CircleGeometry(0.0136, 12);
+        const uv = scheibe.attributes.uv;
+        for (let j = 0; j < uv.count; j++) {
+          const u = (feld % 10) + 0.5 + 0.94 * (uv.getX(j) - 0.5);
+          const v = Math.floor(feld / 10) + 0.5 - 0.94 * (uv.getY(j) - 0.5);
+          uv.setXY(j, u / 10, 1 - v / 10);
+        }
+        b.teile.zahlen.push(scheibe.applyMatrix4(lage));
+      }
     }
-    return b.dazu(g, { at: [0, 0.085, 0], rot: [0.5, 0.4, 0] });
+    return b;
   },
 
   // --- Gemüseladen

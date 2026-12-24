@@ -755,9 +755,10 @@ export class EreignissePart {
    * spricht in der ersten ruhigen (dsQuiet; goal false: auch kurz vor dem Brunnen). still(): gilt sie noch (sonst
    * entfällt sie), ready(): ist ihr Moment da (sonst wartet sie), wait: so lange wartet sie höchstens, hold: so lange
    * hält sie sich die Lücke vor dem Sprachstudio frei (dsHold; der Stapel wartet ohnehin auf den Takt; gesprochen oder entfallen, gibt sie sie wieder her). Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
-   * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist.
+   * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist. dauer: so lange spricht sie,
+   * wenn die Schätzung nach ihrer Länge nicht stimmt (ein Countdown).
    */
-  extraDurchsage(text, voice, name, { goal = true, wait = 40, hold = DS.speak, still = () => true, ready = () => true, done = null, quiet = DS.quiet } = {}) {
+  extraDurchsage(text, voice, name, { goal = true, wait = 40, hold = DS.speak, still = () => true, ready = () => true, done = null, quiet = DS.quiet, dauer } = {}) {
     const D = this.ds;
     D.boughtT = this.t;
     const before = this.voiceUntil;
@@ -782,7 +783,7 @@ export class EreignissePart {
       if (this.t > until || this.tv || this.charging || this.automat || !still()) return void release();
       // (gleich beginnt eine Folge, und sie käme nicht mehr zu Ende: Sie wartet, statt hineinzusprechen; speech.js
       // FOLGE_HALTEN – in der Warteschlange verfiele sie bezahlt)
-      if (this.folgeIn() < estimateSpeech(text, VOICES[voice]?.rate) + FOLGE_HALTEN.vorlauf) return void this.later(0.5, go);
+      if (this.folgeIn() < (dauer ?? estimateSpeech(text, VOICES[voice]?.rate)) + FOLGE_HALTEN.vorlauf) return void this.later(0.5, go);
       // (hält eine andere die Lücke frei, etwa Lava für ihre Brücke, wartet sie dahinter)
       const fremd = this.t < (this.dsHold || 0) && this.dsHold !== held;
       if (fremd || !ready() || !this.dsQuiet(this.voiceUntil > H ? this.voiceUntil : before, goal, !held, quiet)) return void this.later(0.5, go);
@@ -796,6 +797,7 @@ export class EreignissePart {
       let started = false;
       const dur = this.speech.say(text, voice, {
         ds: true,
+        dauer,
         onStart: (d) => {
           item.line = this.ui.durchsage(VOICES[voice].label, text, d + 1, name);
           if (started) return;

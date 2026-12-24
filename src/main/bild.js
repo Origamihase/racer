@@ -13,10 +13,10 @@ import { stillShot, STILL } from '../world/xxl/brunnentv.js';
 import { storePicture, PIC_MAX } from '../save.js';
 import { laternenSpiegeln, Spiegelungen } from '../fx/spiegelung.js';
 import { nassUniforms } from '../world/road.js';
+import { platzDunst } from '../world/sky.js';
 import { ohneWurf } from '../util.js';
 import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { m } from '../scenes/context.js';
-import { tvRun } from '../scenes/tv.js';
 import { SPIEGEL } from '../world/spiegel.js';
 import { fernZoom } from '../models/vehicles.js';
 import { vorsSchild, mitBlitz, glanz, zeichenImFoto, kringel } from './beweisfoto.js';
@@ -152,23 +152,18 @@ const stelleWischer = () => m.tesla.setWipers(m.windshield.angles[0], m.windshie
 
 function renderWorld(cam, { cockpitOn, drops }) {
   const { renderer, tesla, U } = m;
-  tesla.root.visible = !cockpitOn && !tvRun.lauf;
+  tesla.root.visible = !cockpitOn;
   // (auch auf Fotos aus dem Cockpit heraus)
   if (!cockpitOn) stelleWischer();
   renderer.setRenderTarget(m.worldRT);
-  if (tvRun.lauf) {
-    // Kein Lichtkegel vom unsichtbaren Wagen. Nur seine Lichtrichtung für diesen Durchgang auf null
-    // setzen (curve.js cwKegel). Die gemeinsame Nachtbeleuchtung der Straßenlaternen bleibt an.
-    const licht = sunUniforms.uWagen.value;
-    const { z, w } = licht;
-    licht.z = licht.w = 0;
-    try {
-      renderer.render(m.scene, cam);
-    } finally {
-      licht.z = z;
-      licht.w = w;
-    }
-  } else renderer.render(m.scene, cam);
+  // Nur die Außenkamera des Platzes und das Album. Kein Umschalten im Spiegel oder bei der Weiterfahrt.
+  const platz = !cockpitOn && (m.gegen.platz || cam === albumCam);
+  if (platz) platzDunst(true, m.game.weather?.level);
+  try {
+    renderer.render(m.scene, cam);
+  } finally {
+    if (platz) platzDunst(false);
+  }
   renderer.setRenderTarget(null);
   U.uDrops.value = drops ? 1 : 0;
   // mit Cockpit kommen Blitz, Vignette & Co. erst danach über das ganze Bild (postPass)
@@ -220,7 +215,7 @@ function lichterDerAutos() {
   }
   strahlen(m.gegen.cars);
   const e = carMatrix.elements;
-  if (!tvRun.lauf) verkehrslicht.wagen(e[12], -e[14], Math.atan2(e[8], e[10]), BODY.L, m.tesla.bremst, 1, false);
+  verkehrslicht.wagen(e[12], -e[14], Math.atan2(e[8], e[10]), BODY.L, m.tesla.bremst, 1, false);
   verkehrslicht.fertig();
 }
 
@@ -254,7 +249,7 @@ function spiegelnDerStrasse(cockpitOn) {
     alle(m.traffic.oncoming);
   }
   alle(m.gegen.cars);
-  if (!cockpitOn && !tvRun.lauf) {
+  if (!cockpitOn) {
     const e = carMatrix.elements;
     spiegelungen.wagen(e[12], 0, e[14], Math.atan2(e[8], e[10]), BODY.L, TESLA.breit, TESLA.hoch, 0x0b0c0e, m.tesla.bremst);
   }

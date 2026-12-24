@@ -35,12 +35,20 @@ const GLAS_AB_V = glasV(0) - 1e-7;
 export const HELL = 0xffffff;
 
 /**
+ * So viel weiter (m) steht in der Mittel- und in der Fernform vor der Wand, was auf ihr liegt: Fenster, Türen, Fachwerk,
+ * Uhren. Der Tiefenpuffer trennt auf 300 m Flächen erst ab gut 2 cm, auf 600 m ab 9 cm: Mit den 1,5 cm der Nahform schlug
+ * dort die Wand durch, und das Haus flimmerte (Testfahrt 24.12.2026; tools/dorf-test.mjs).
+ */
+const LUFT = [0, 0.05, 0.12];
+
+/**
  * Bau für eine der Formen (stufe 0 nah, 1 mittel, 2 fern, −1 ganz nah: nur die Zäune), der sich die Scheiben merkt und wo es
  * hineingeht.
  */
 export class DorfBau extends Bau {
   constructor(stufe) {
     super({ lod: stufe > 0 ? 1 : 0 });
+    this.luft = LUFT[stufe] ?? 0;
     this.weit = stufe === 2;
     this.fein = stufe < 0;
     this.scheiben = [];
@@ -83,6 +91,17 @@ export class DorfBau extends Bau {
     const nr = 1 + (((Math.round(X * 2.3) * 73856093) ^ (Math.round(Y * 1.7) * 19349663) ^ (Math.round(Z * 2.9) * 83492791)) >>> 0) % 97;
     this.scheiben.push([von, this.G.ecken, immer ? -1 : nr]);
     return this;
+  }
+
+  /** Wie im Bau der Orte; was auf einer Wand liegt (gloss), rückt dabei um LUFT von ihr weg, Schicht für Schicht gleich. */
+  done(o) {
+    const g = super.done(o);
+    if (g.gloss && this.luft) {
+      const P = g.gloss.attributes.position.array;
+      const N = g.gloss.attributes.normal.array;
+      for (let i = 0; i < P.length; i++) P[i] += N[i] * this.luft;
+    }
+    return g;
   }
 }
 

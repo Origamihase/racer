@@ -109,7 +109,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     // Sekunden Spielzeit, weiter –, wie Game.say vor Code-Audit 11 R32-Antwort-s)
     speech: loose({
       say: (text, voice, o) => {
-        const d = Math.max(1.2, text.length / 14);
+        const d = o?.dauer ?? Math.max(1.2, text.length / 14);
         const sprich = () => (log.say.push({ t: game.t, text, voice, at: state() }), o && o.onStart && o.onStart(d));
         const g = o && o.gong;
         if (!g) sprich();

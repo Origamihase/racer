@@ -179,6 +179,8 @@ export class RowCull {
     this.state = new Uint8Array(0);
     // je Reihe: um so viel später wechselt sie die Form – der Maßstab ihrer größten Pflanze, mindestens 1 (siehe FORMEN)
     this.size = new Float32Array(0);
+    // je Quader: so weit reicht der größte steife Körper darin waagrecht um seinen Fuß (curve.js curveBound), 0: keiner
+    this.steif = new Float32Array(0);
     this.stamp = -1;
     this.mat = new Float64Array(16);
     this.passes = new WeakMap(); // Kamera → Stand ihres letzten Durchgangs (siehe plan)
@@ -195,10 +197,12 @@ export class RowCull {
       this.strip = new Float32Array(cap * STRIP);
       this.state = new Uint8Array(cap);
       this.size = new Float32Array(cap / BANDS);
+      this.steif = new Float32Array(cap);
     }
     this.n = n;
     this.state.fill(EMPTY, 0, n * BANDS);
     this.size.fill(1, 0, n);
+    this.steif.fill(0, 0, n * BANDS);
     this.stamp = -1;
     this.passes = new WeakMap();
   }
@@ -206,11 +210,13 @@ export class RowCull {
   /**
    * Eine Instanz in Reihe row: Kugel (x, y, z, r) im Raum des Netzes, in der sie ganz liegt. size: für eine Pflanze
    * mit Formen der Ferne ihr Maßstab gegenüber der Geometrie (das größte ihrer drei Maße); ihre Reihe wechselt die
-   * Form um so viel später (siehe FORMEN). Für alles andere 0.
+   * Form um so viel später (siehe FORMEN). Für alles andere 0. steif: So weit reicht sie waagrecht um ihren Fuß, wenn sie
+   * sich nicht mit der Straße biegt (Häuser und Kirchen der Dörfer, curve.js CURVE_STEIF); ihr Fuß liegt in der Kugel.
    */
-  add(row, x, y, z, r, size = 0) {
+  add(row, x, y, z, r, size = 0, steif = 0) {
     if (size > this.size[row]) this.size[row] = size;
     const i = rowBox(row, x);
+    if (steif > this.steif[i]) this.steif[i] = steif;
     const o = i * BOX;
     const B = this.box;
     if (this.state[i] === EMPTY) {
@@ -249,6 +255,7 @@ export class RowCull {
   /** Reihe row wieder leer. */
   clearRow(row) {
     this.state.fill(EMPTY, row * BANDS, (row + 1) * BANDS);
+    this.steif.fill(0, row * BANDS, (row + 1) * BANDS);
     this.size[row] = 1;
   }
 
@@ -260,6 +267,7 @@ export class RowCull {
       const j = fromRow * BANDS + band;
       if (from.state[j] === EMPTY) continue;
       this.state[i] = OPEN;
+      this.steif[i] = from.steif[j];
       for (let k = 0; k < BOX; k++) this.box[i * BOX + k] = from.box[j * BOX + k];
     }
   }
@@ -498,7 +506,10 @@ export class RowCull {
     const ez = Math.abs(M[2]) * hx + Math.abs(M[6]) * hy + Math.abs(M[10]) * hz;
     _sphere.center.set(M[0] * cx + M[4] * cy + M[8] * cz + M[12], M[1] * cx + M[5] * cy + M[9] * cz + M[13], M[2] * cx + M[6] * cy + M[10] * cz + M[14]);
     rowStats.bounds++;
-    curveBound(_sphere, ex, ey, ez);
+    // (ein gescherter Rahmen zieht auch einen steifen Körper in die Länge: höchstens um die Wurzel aus größter Spalten- mal
+    // größter Zeilensumme seiner waagrechten Achsen)
+    const steif = this.steif[i] && this.steif[i] * Math.sqrt(Math.max(Math.abs(M[0]) + Math.abs(M[2]), Math.abs(M[8]) + Math.abs(M[10])) * Math.max(Math.abs(M[0]) + Math.abs(M[8]), Math.abs(M[2]) + Math.abs(M[10])));
+    curveBound(_sphere, ex, ey, ez, steif);
     this.state[i] = BALL;
     const A = this.ball;
     A[i * 4] = _sphere.center.x;

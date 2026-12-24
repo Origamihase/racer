@@ -9,6 +9,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
+import { PAL } from '../world/kit/palette.js';
+import { css } from './piktogramme.js';
 import { folge } from '../zufall.js';
 import { Bau, F, TAU, gesicht, herz, ringe, schale, stern } from './mitbringsel-bau.js';
 import { LADEN_DINGE, LADEN_HALT } from './mitbringsel-laden.js';
@@ -363,9 +365,36 @@ export const MITBRINGSEL = Object.keys(DINGE);
 const HALT = { ...LADEN_HALT, ...SCAM_HALT, sonst: { halb: 0.07, tief: 0 }, punsch: { halb: 0.066, tief: 0.05 }, schokobanane: { halb: 0.03, tief: 0.06 }, schokobananen: { halb: 0.035, tief: 0 }, schild: { halb: 0.15, tief: 0.05 }, zimtsterne: { halb: 0.12, tief: 0.04 }, teekerze: { halb: 0.095, tief: 0.03 }, elch: { halb: 0.075, tief: 0.03 }, herz: { halb: 0.1, tief: 0.05 }, wende: { halb: 0.1, tief: 0.06 }, schaf: { halb: 0.07, tief: 0.02 }, kopfhoerer: { halb: 0.112, tief: 0.04 }, croissant: { halb: 0.12, tief: 0.03 }, haekel: { halb: 0.08, tief: 0.04 }, mandeln: { halb: 0.05, tief: 0.03 }, rettich: { halb: 0.05, tief: 0.03 }, lose: { halb: 0.035, tief: 0 }, wuerste: { halb: 0.12, tief: 0.04 }, postkarte: { halb: 0.125, tief: 0.05 }, schneekugel: { halb: 0.085, tief: 0.03 }, waffel: { halb: 0.105, tief: 0.04 }, crepe: { halb: 0.05, tief: 0.02 }, stern: { halb: 0.07, tief: 0.02 } };
 export const haltVon = (ding) => HALT[ding] ?? HALT.sonst;
 
+// Erst beim ersten Kauf des Würfels. Ein gemeinsames Blatt für alle hundert Seiten.
+function zahlenblatt() {
+  const blatt = document.createElement('canvas');
+  blatt.width = blatt.height = 640;
+  const c = blatt.getContext('2d');
+  c.fillStyle = css(PAL.marking);
+  c.fillRect(0, 0, 640, 640);
+  c.fillStyle = css(PAL.ink);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  for (let n = 1; n <= 100; n++) {
+    const x = ((n - 1) % 10) * 64 + 32;
+    const y = Math.floor((n - 1) / 10) * 64 + 32;
+    const strich = [6, 9, 16, 91, 18, 81, 19, 61, 66, 99, 68, 89, 86, 98].includes(n);
+    c.font = '900 ' + (n < 10 ? 43 : n < 100 ? 35 : 27) + 'px sans-serif';
+    c.fillText(String(n), x, y + (strich ? -1 : 2), 46);
+    if (strich) c.fillRect(x - 14, y + 15, 28, 3);
+  }
+  const karte = new THREE.CanvasTexture(blatt);
+  karte.colorSpace = THREE.SRGBColorSpace;
+  return karte;
+}
+
+let druck;
 let stoffe = null;
 /** Materialien der Dinge, einmal für alle: für die gebogene Welt, mit Eckfarben. */
 const stoff = () => (stoffe ??= {
+  get zahlen() {
+    return druck ??= W.std({ map: zahlenblatt(), roughness: 0.65 });
+  },
   matt: W.std({ vertexColors: true, roughness: 0.82 }),
   glanz: W.std({ vertexColors: true, roughness: 0.34 }),
   licht: W.basic({ vertexColors: true }),

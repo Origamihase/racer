@@ -22,6 +22,7 @@ const { stopRun } = await import('../src/scenes/stop.js');
 const { tvRun } = await import('../src/scenes/tv.js');
 const { kgRun } = await import('../src/scenes/kaugummi.js');
 const { mkRun } = await import('../src/scenes/marktkauf.js');
+const { kartenzahlung } = await import('../src/models/kartenzahlung.js');
 
 let fails = 0;
 let checks = 0;
@@ -51,7 +52,9 @@ const BLEIBT = {
   },
   mkRun: {
     rahmen: 'was die Szene an die Hütte stellt, beim ersten Einkauf gebaut (abgenommen: geprüft)',
-    adam: 'die Figur, hängt im Rahmen', karton: 'hängt im Rahmen', kiste: 'hängt im Rahmen', geld: 'das Geldstück in seiner Hand',
+    adam: 'die Figur, hängt im Rahmen', karton: 'hängt im Rahmen', kiste: 'hängt im Rahmen',
+    karte: 'die Karte an der Hand (versteckt: geprüft)', leser: 'hängt im Rahmen (abgenommen: geprüft)',
+    licht: 'am Lesegerät (wieder orange: geprüft)',
   },
 };
 
@@ -108,6 +111,10 @@ function mitten(name, alterOrt) {
   }
   if (name === 'mkRun') {
     r.rahmen = alterOrt.add(new THREE.Group()).children.at(-1);
+    Object.assign(r, kartenzahlung(new THREE.MeshBasicMaterial()));
+    r.rahmen.add(r.leser);
+    r.karte.visible = true;
+    r.licht.material.color.setHex(0x36ff86);
     r.fans = { visible: false };
     tesla.cabinLight.userData.woanders = tesla.cabinLight.target.userData.woanders = new THREE.Vector3();
   }
@@ -121,7 +128,7 @@ for (const title of [false, true]) {
     seen.megafonSitz = 0;
     tesla.adam.root.visible = name !== 'kgRun' && name !== 'mkRun';
     mitten(name, alterOrt);
-    const { fans } = mkRun;
+    const { fans, karte, leser, licht } = mkRun;
     xxlStart(title);
     const r = RUNS[name];
     for (const k of Object.keys(r)) {
@@ -134,6 +141,11 @@ for (const title of [false, true]) {
     if (name === 'stopRun') ok(JSON.stringify(seen.port.at(-1)) === '[0,0]', `${wo} mitten im Ladestopp: die Ladeklappe bleibt offen (${JSON.stringify(seen.port)})`);
     if (name === 'tvRun') ok(!tvRun.prop.visible && seen.megafonSitz > 0, `${wo} mitten in BrunnenTV: das Megafon bleibt in der Hand`);
     if (name === 'kgRun') ok(tesla.adam.root.visible, `${wo} am Kaugummiautomaten: Mini Adam fehlt im Auto`);
+    if (name === 'mkRun') {
+      ok(mkRun.karte === karte && !karte.visible, `${wo} beim Einkauf: Karte bleibt in der Hand sichtbar`);
+      ok(mkRun.leser === leser && leser.parent === mkRun.rahmen && !mkRun.rahmen.parent, `${wo} beim Einkauf: Lesegerät am alten Ort`);
+      ok(mkRun.licht === licht && licht.parent === leser && licht.material.color.getHex() === 0xffad37, `${wo} beim Einkauf: Lesegerät bestätigt noch die alte Zahlung`);
+    }
     if (name === 'mkRun') ok(tesla.adam.root.visible && fans.visible && !tesla.cabinLight.userData.woanders && !tesla.cabinLight.target.userData.woanders, `${wo} am Weihnachtsmarkt: Mini Adam fehlt im Auto, die Fangruppe am Brunnen, oder die Innenraumleuchte leuchtet noch an der Hütte`);
   }
 }
