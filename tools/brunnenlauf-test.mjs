@@ -10,12 +10,15 @@ const { W, sunUniforms } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { allPasses } = await import('../src/world/kit/brunnenpass.js');
 const { places } = await import('../src/map/graph.js');
-const { squareOf, brunnenRadius } = await import('../src/world/xxl/plan.js');
+const { linksIn } = await import('../src/map/linksverkehr.js');
+const { WAY } = await import('../src/game/parts/ziel.js');
+const { J, PROFILES } = await import('../src/game/trip.js');
+const { squareOf, squareXmin, ZIEL_FENSTER, brunnenRadius } = await import('../src/world/xxl/plan.js');
 const { ISLAND_H } = await import('../src/world/xxl/roadkit.js');
-const { TV } = await import('../src/world/xxl/brunnentv.js');
+const { TV, dollyFor, shotPose } = await import('../src/world/xxl/brunnentv.js');
 const { SPORT } = await import('../src/game/rubriken.js');
 const { setSceneContext } = await import('../src/scenes/context.js');
-const { laufBahn } = await import('../src/scenes/brunnenlauf.js');
+const { laufBahn, laufKamera } = await import('../src/scenes/brunnenlauf.js');
 const { tvBegin, tvKamera, tvPlace, tvRun, tvStop, tvTick } = await import('../src/scenes/tv.js');
 const { carMatrix, setFov, updateCarMatrix, tmpV, tmpV2 } = await import('../src/main/kameras.js');
 const { renderFrame } = await import('../src/main/bild.js');
@@ -35,7 +38,9 @@ const wagen = new Group();
 scene.add(wagen);
 const player = { s: 502, x: 9, yaw: 0.06 };
 const game = { player, running: true, tvVisT: () => t, finaleCam: () => null };
-// Bei Regen bleibt die Spiegelung des Gegenverkehrs. Nur die des geparkten Tesla verschwindet.
+// Im Sportbild sieht man Fahrer und Wagen getrennt. Auch im Regen steht der leere Tesla am Haltepunkt.
+const fahrer = new Group();
+wagen.add(fahrer);
 const anderer = new Group();
 anderer.position.z = -25;
 const verkehr = { formen: noop, group: new Group(), cars: [], oncoming: [{ v: { group: anderer, length: 4, width: 2, height: 1.5 } }] };
@@ -43,7 +48,7 @@ const m = {
   game, scene, speech: {}, xxl: { mats: {}, licht: { laternen: () => 0 } }, camera: kamera, carMatrix, updateCarMatrix, tmpV, tmpV2, setFov,
   cockpit: { root: new Group() }, drone: {}, fxState: {}, quality: {}, sky: { far: { render: noop } },
   U: { uPost: {}, uDrops: {} }, windshield: { angles: [0, 0] }, traffic: verkehr, gegen: verkehr,
-  tesla: { root: wagen, adam: { vest: { visible: false }, holdMegaphone: noop }, seatMegaphone: noop, setWindow: (k) => (fenster = k), setWipers: noop },
+  tesla: { root: wagen, adam: { root: fahrer, vest: { visible: false }, holdMegaphone: noop }, seatMegaphone: noop, setWindow: (k) => (fenster = k), setWipers: noop },
   facecam: { adam: { holdMegaphone: noop } }, adamDo: noop, ALBUM_PIC: { t: 6 }, takeAlbumShot: () => fotos++,
   renderer: {
     domElement: { addEventListener: noop }, shadowMap: {}, setRenderTarget: noop,
@@ -53,20 +58,85 @@ const m = {
       const sport = game.tv?.rubrik === SPORT;
       if (nassUniforms.uNass.value) {
         const { geometry } = scene.getObjectByName('Spiegelungen');
-        assert.equal(geometry.instanceCount, sport ? 1 : 2, 'Falsche Anzahl an Spiegelungen');
+        assert.equal(geometry.instanceCount, 2, 'Falsche Anzahl an Spiegelungen');
         assert.equal(geometry.getAttribute('aOrt').getZ(0), -25, 'Gegenverkehr verschwunden');
       }
-      assert.equal(wagen.visible, !sport, 'Tesla im Sportbild oder nachher verschwunden');
-      assert.equal(sunUniforms.uWagen.value.w, sport ? 0 : -1, 'Abblendlicht');
+      assert.ok(wagen.visible, 'Tesla im Außenbild verschwunden');
+      assert.equal(fahrer.visible, !sport, 'Mini Adam sitzt während des Laufs im Tesla oder fehlt danach');
+      assert.equal(sunUniforms.uWagen.value.w, -1, 'Abblendlicht');
     },
   },
 };
 setSceneContext(m);
+// Alle Orte mit ihrem eigenen Brunnen und den äußeren zulässigen Haltepunkten. Die Spiegelung
+// im Linksverkehr ändert weder die Abstände noch die Bahn in den Koordinaten der Straße.
+const messung = { kamera: Infinity, laeufer: Infinity, links: 0, bilder: 0 };
+function runde(p, sq, q, model) {
+  const links = linksIn(p.cc);
+  if (links) messung.links++;
+  wagen.scale.x = links ? -1 : 1;
+  const alt = q.world.z;
+  const punkt = new Vector3();
+  const vorher = new Vector3();
+  const pos = new Vector3();
+  const delta = new Vector3();
+  const blick = kamera.quaternion.clone();
+  const abstand = (x, z, halb, lang) => Math.hypot(Math.max(0, Math.abs(x) - halb), Math.max(0, Math.abs(z) - lang));
+  const quelle = { ...q, object: model };
+  for (const dz of [-WAY.before, 0, ZIEL_FENSTER.after]) {
+    const spur = dz < -ZIEL_FENSTER.before ? WAY.lane : ZIEL_FENSTER.lane;
+    const innen = Math.max(J.L0 - spur, squareXmin(sq, sq.stop + dz, PROFILES.stadt.xmin));
+    q.world.z = alt + dz;
+    for (const x of [innen, J.L0, Math.min(J.L0 + spur, PROFILES.stadt.xmax)]) {
+      player.x = x;
+      player.yaw = dz === 0 ? 0 : Math.sign(dz) * 0.06;
+      m.updateCarMatrix();
+      const invers = carMatrix.clone().invert();
+      const wo = p.key + ' bei ' + x + ' m, Halt ' + dz;
+      let folge = 0;
+      for (let i = 0; i <= 15 * TV.end; i++) {
+        const u = i / 15;
+        const { r, a } = laufBahn(quelle, u);
+        pos.set(sq.x + r * Math.sin(a), ISLAND_H, q.world.z + r * Math.cos(a));
+        punkt.copy(pos).applyMatrix4(invers);
+        const frei = abstand(punkt.x, punkt.z, 0.95, 2.4);
+        messung.laeufer = Math.min(messung.laeufer, frei);
+        assert.ok(frei > 0.14, wo + ': Läufer am Wagen bei ' + u);
+        // Während des Rufs ist die eigene Brunnenkamera dran (unten gesondert geprüft).
+        if (u >= TV.cams.mitte && u < TV.nomi) {
+          folge = 0;
+          continue;
+        }
+        laufKamera(q.world, pos, a, u);
+        const auge = kamera.position;
+        const k = v.copy(auge).applyMatrix4(invers);
+        const platz = abstand(k.x, k.z, 1.12, 2.45);
+        messung.bilder++;
+        messung.kamera = Math.min(messung.kamera, platz);
+        assert.ok(platz > 0.1, wo + ': Kamera am Wagen bei ' + u);
+        // Liegen beide Endpunkte auf derselben Seite, liegt auch der ganze Blickstrahl außerhalb.
+        assert.ok(Math.max(k.x, punkt.x) < -0.95 || Math.min(k.z, punkt.z) > 2.4 || Math.max(k.z, punkt.z) < -2.4, wo + ': Wagen im Blick bei ' + u);
+        assert.ok(Math.hypot(auge.x - sq.x, auge.z - q.world.z) > brunnenRadius(sq), wo + ': Kamera im Brunnen bei ' + u);
+        if (folge) {
+          assert.ok(v.subVectors(auge, vorher).length() < 0.4 && blick.angleTo(kamera.quaternion) < 0.08, wo + ': Kamerasprung bei ' + u);
+          if (folge > 1) assert.ok(v.distanceTo(delta) < 0.09, wo + ': Ruck bei ' + u);
+          delta.copy(v);
+        }
+        folge++;
+        vorher.copy(auge);
+        blick.copy(kamera.quaternion);
+      }
+    }
+  }
+  q.world.z = alt;
+  Object.assign(player, { x: 9, yaw: 0.06 });
+}
 for (const p of places) {
   const sq = squareOf({ kind: 'stadt', place: p.i, spotS: 500 });
   const q = { r: sq.r, world: { x: sq.x, y: ISLAND_H, z: sq.stop - sq.s, yaw: sq.heading } };
   const model = fountains.forPlace(paesse.get(p.key), p.key, brunnenRadius(sq));
   const { r } = laufBahn({ ...q, object: model }, 0);
+  runde(p, sq, q, model);
   let rand = 0;
   for (const mesh of model.children) {
     if (!mesh.visible || !mesh.geometry) continue;
@@ -86,6 +156,13 @@ for (const p of places) {
       window.innerHeight = hoehe;
       tvPlace(1 / 30);
       const shot = tvKamera(t);
+      // Die Fahrt während des Rufs ist im Wagenrahmen geplant, hochkant mit größerem Abstand.
+      for (let i = 0; i < (TV.nomi - TV.cams.mitte) * 30; i++) {
+        const u = TV.cams.mitte + i / 30;
+        const fahrt = tvRun.shots[tvKamera(u)];
+        const { pos: [x, , z] } = shotPose(fahrt, u, tvRun.pose, dollyFor(breite / hoehe, fahrt.dolly));
+        assert.ok(Math.abs(x) > 1.12 || Math.abs(z) > 2.45, p.key + ': Rufkamera im Wagen bei ' + u);
+      }
       assert.ok(kamera.position.y - q.world.y <= 2.5, p.key + ': Kamera beim Ruf zu hoch');
       assert.ok(walte ? shot === 'brunnen' : ['schwenk', 'gegenschwenk'].includes(shot), p.key + ': ' + shot);
       kamera.updateMatrixWorld();
@@ -99,6 +176,9 @@ for (const p of places) {
   if (!inseln.has(sq.r)) inseln.set(sq.r, { place: p.i, fountain: { ...q, object: model } });
 }
 
+assert.ok(messung.links > 0 && messung.bilder > 0);
+console.log('Sportkamera', messung);
+wagen.scale.x = 1;
 for (const [radius, ort] of inseln) {
   for (const view of ['cockpit', 'drone']) {
     m.view = view;
@@ -159,7 +239,7 @@ for (const [radius, ort] of inseln) {
     assert.equal(tvKamera(TV.nomi), 'lauf');
     game.tv = null;
     tvTick();
-    assert.ok(!figur.parent && !tvRun.lauf && !tvRun.on);
+    assert.ok(!figur.parent && !tvRun.lauf && !tvRun.on && fahrer.visible);
     renderFrame(false);
   }
 }
@@ -169,7 +249,9 @@ const ort = inseln.values().next().value;
 game.tv = { rubrik: SPORT };
 tvBegin({ ...ort, n: 3 });
 const alt = tvRun.lauf;
+assert.ok(!fahrer.visible);
 tvStop();
+assert.ok(fahrer.visible);
 game.tv = { rubrik: null };
 tvBegin({ ...ort, n: 4 });
 t = 2;

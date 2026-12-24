@@ -1,4 +1,5 @@
-// BrunnenTV Sport. Die Figur gehört zum Platz, der Fahrer und sein Wagen bleiben am Haltepunkt.
+// BrunnenTV Sport (Eigentümer, 24.12.2026). Bei der mitfahrenden Kamera bleibt der geparkte Tesla
+// sichtbar und der Fahrersitz leer. tv.js setzt Mini Adam am Ende und beim Abbruch zurück in den Wagen.
 // Alle Bewegungen folgen der sichtbaren Zeit der Folge. Auch nach einer Pause bleibt der Fuß am selben Fleck.
 import { Mesh, PlaneGeometry, Vector3 } from 'three';
 import { W } from '../curve.js';
@@ -103,11 +104,32 @@ export function laufBild(r, t) {
   schatten.position.set(0, 0.006 - hub, 0.04);
   schatten.material.opacity = 0.28 - 2 * hub;
   root.rotation.y = a + Math.PI / 2 - 0.82 * gruss;
+  laufKamera(q.world, root.position, a, t);
+}
+
+export function laufKamera(welt, pos, a, t) {
+  const sn = Math.sin(a);
+  const cs = Math.cos(a);
+  const gruss = smoothstep(ENDE - 0.28, ENDE + 0.36, t);
   const weit = smoothstep(3.2, 7.3, t) * (1 - smoothstep(8.2, 12.6, t));
   const ab = 1.72 + 2.6 * weit;
   const vor = 2.08 + 1.5 * weit - 0.53 * gruss;
-  m.camera.position.set(root.position.x + ab * sn + vor * cs, q.world.y + 1.2 + 0.8 * weit, root.position.z + ab * cs - vor * sn);
-  const innen = 0.54 + 1.4 * weit;
-  m.camera.lookAt(root.position.x - innen * sn, q.world.y + 0.68 + 0.5 * weit, root.position.z - innen * cs);
-  m.setFov(43, 62);
+  m.camera.position.set(pos.x + ab * sn + vor * cs, welt.y + 1.2 + 0.8 * weit, pos.z + ab * cs - vor * sn);
+  // Am Wagen verläuft die Bahn auf der Inselseite. Die halbe Breite samt Spiegeln und
+  // die halbe Länge auf die Querachse projizieren, auch wenn der Wagen leicht schräg steht.
+  const e = m.carMatrix.elements;
+  const grenze = e[12] - Math.abs(e[0]) * 1.12 - Math.abs(e[8]) * 2.45 - 0.14;
+  const p = m.camera.position;
+  const d = p.x - grenze;
+  // Weicher Übergang über zwei Meter, ohne Sprung bei der An- oder Abfahrt.
+  // Sind Läufer und Kamera gemeinsam vor der Haube oder hinter dem Heck, ist der Weg frei.
+  const vorbei = Math.max(Math.min(p.z, pos.z), -Math.max(p.z, pos.z));
+  const weg = (d < -1 ? 0 : d > 1 ? d : (d + 1) ** 2 / 4) * (1 - smoothstep(3, 10, vorbei));
+  const eng = smoothstep(0, 1.5, weg);
+  p.x -= weg;
+  p.z -= 0.84 * eng;
+  p.y += 0.52 * eng;
+  const innen = (0.54 + 1.4 * weit) * (1 - eng);
+  m.camera.lookAt(pos.x - innen * sn, welt.y + 0.68 + 0.5 * weit - 0.13 * eng, pos.z - innen * cs);
+  m.setFov(43 + 10 * eng, 62);
 }
