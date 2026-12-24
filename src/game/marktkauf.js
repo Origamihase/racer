@@ -1,25 +1,32 @@
-// Der Einkauf am Weihnachtsmarkt als Szene (der Besitzer am 22.12.2026: „Man könnte sich bei den Weihnachtsmärkten auf
-// einen Parkplatz stellen. Dann beginnt eine Szene, ähnlich wie beim Kaugummiautomaten. In dieser Szene steht Mini Adam
-// wieder auf einer Kiste und führt einen Mitleidskauf durch.“). Wo die Parklücke liegt, steht in world/xxl/marktbucht.js,
-// was es an den Hütten gibt, in data-funde.js (EINKAEUFE), was dabei gesprochen wird, in data-weihnachtsmarkt.js
-// (MARKT_SZENE). Hier läuft, was geschieht:
+// Der Mitleidskauf an der Parklücke hinter dem Brunnen als Szene. Angefangen hat es am Weihnachtsmarkt (der Besitzer am
+// 22.12.2026: „Man könnte sich bei den Weihnachtsmärkten auf einen Parkplatz stellen. Dann beginnt eine Szene, ähnlich wie
+// beim Kaugummiautomaten. In dieser Szene steht Mini Adam wieder auf einer Kiste und führt einen Mitleidskauf durch.“). Seit
+// dem 24.12.2026 gibt es sie in jedem Ort und das ganze Jahr („Zu Weihnachten für Weihnachtsmärkte, Das ganze Jahr über für
+// Geschäfte (aus dem Wissensarchiv)“, „An fast jedem Ort sollte ein Mitleidskauf möglich sein“): Hinter der Lücke stehen die
+// Hütten des Weihnachtsmarkts oder ein Laden (laden). Wo die Parklücke liegt, steht in world/xxl/marktbucht.js, was es dort
+// gibt, in data-funde.js (EINKAEUFE), was dabei gesprochen wird, in data-weihnachtsmarkt.js (MARKT_SZENE) und
+// data-platzladen.js (LADEN_SZENE). Hier läuft, was geschieht:
 //
-// 1. Das Sprachstudio kündigt den Markt und die freie Lücke an, wenn das Geld reicht (im Minus kauft
-//    Mini Adam nichts, Regel des Besitzers vom 25.11.), und im Ort des Navi-Ziels erst nach der Folge BrunnenTV.
+// 1. Das Sprachstudio kündigt an, was dort steht, und die freie Lücke, wenn das Geld reicht (im Minus kauft
+//    Mini Adam nichts, Regel des Besitzers vom 25.11.), und im Ort des Navi-Ziels erst nach der Folge BrunnenTV. Einen
+//    gewöhnlichen Laden sagt es nur ab und zu an (LAUT), es gibt ja in jedem Ort einen.
 //    Wird der Wagen vor der Lücke langsam, sagt es, wo er anhalten und was man drücken muss.
 // 2. Erst neben der freien Lücke anhalten und die Aktionstaste drücken. Der Wagen parkt wie an
-//    der Ladesäule rückwärts ein, dann steigt Mini Adam an der ersten Hütte aus.
+//    der Ladesäule rückwärts ein, dann steigt Mini Adam an der ersten Hütte oder am Laden aus.
 // 3. Er bezahlt aus der Kasse des Streams (gags.js kaufe: Abrechnung, Stimmung, Hinweis am Rand), hält das Mitbringsel in
-//    die Kamera und steigt wieder ein. Neun bis sechzehn Sekunden, je Durchfahrt einmal.
+//    die Kamera und steigt wieder ein. Neun bis sechzehn Sekunden, je Durchfahrt einmal. Nur die Scambetrugstüte dauert ein
+//    paar Sekunden länger, denn die packt er noch aus (AUSPACKEN).
 // 4. Der Chat ist dabei so begeistert wie bei BrunnenTV (der Eigentümer, 24.12.2026: „muss die Stimmung des Chats genauso
 //    hoch wie bei Brunnen TV“): Er drängt auf den Mitleidskauf (DRAENGELN) und feiert ihn dann (gags.js jubel).
 //
-// Bis dahin kaufte er still ein, wenn der Wagen neben dem Markt stehen blieb. Diese Käufe sind jetzt die Szene.
+// In den kleinen Läden am Straßenrand kauft er weiter still ein, wenn der Wagen davor stehen bleibt (gags.js updateMitleid).
 //
 // Eigener Zufall: Wer nie die Aktionstaste drückt, hat denselben Stream wie ohne sie. Reine Logik ohne Grafik (läuft unter Node,
 // tools/marktkauf-test.mjs), die Szene dazu baut scenes/marktkauf.js.
 import { places } from '../map/graph.js';
 import { fillTemplate, viewerNameAt, shopLocked, GAGS, VOICES } from '../data.js';
+import { LAEDEN, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR } from '../data-funde.js';
+import { LADEN_ARTEN, LADEN_ORTE, LADEN_STUDIO, LADEN_SZENE, ladenDinge } from '../data-platzladen.js';
 import { MARKT_KAUF, MARKT_ORTE, MARKT_STUDIO, MARKT_SZENE } from '../data-weihnachtsmarkt.js';
 import { clamp, kontoStand } from '../util.js';
 import { folge, stapel, wuerfel } from '../zufall.js';
@@ -28,6 +35,7 @@ import { buchtOf } from '../world/xxl/plan.js';
 import { parkfahrt } from '../world/xxl/parkfahrt.js';
 import { hinweisTaste, tasteGesprochen } from '../ui/controls.js';
 import { DOCK, STOP } from '../world/xxl/charge.js';
+import { istZeit } from './festzeit.js';
 import { FRIST } from './frist.js';
 import { MITLEID, MARKT } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
@@ -40,6 +48,22 @@ import { ANSAGE } from './studio.js';
  * Augenblick, in dem gebucht wird), zeigen – so lange hält er es nach seinem Satz noch hoch, ein – er steigt wieder ein.
  */
 export const KAUF = { aus: 1.3, schnitt: 0.42, pause: 0.3, stumm: 4, laenger: 2.5, gabe: 1.9, zahlt: 0.95, zeigen: 0.9, ein: 1.1 };
+
+/**
+ * Das Unboxing der Scambetrugstüte (der Besitzer am 24.12.2026: „Zu der Scambetrugstüte gehört aber auch das Unboxing“):
+ * Sie kommt gleich nach seinem Satz in die Kamera. wackelt – so viele Sekunden wackelt sie noch, dann springt sie auf, satz –
+ * so viel später sagt er etwas zu dem, was drin war, zeigen – so lange hält er es danach noch hoch. rufe – wann der Chat davor
+ * ruft, sie soll aufgehen (Sekunden, seit er sie in die Kamera hält), staunt – wann er danach etwas dazu schreibt (Sekunden,
+ * seit sie offen ist: erst zu dem Ding, dann SCAM_DANACH), jubel – so viel später als sonst kommt der Jubel über den Kauf.
+ */
+export const AUSPACKEN = { wackelt: 1.1, satz: 0.45, zeigen: 1.2, rufe: [0.8, 1.7, 2.6], staunt: [1.2, 2.3, 3.6], jubel: 3 };
+
+/**
+ * Am Weihnachtsmarkt und dort, wo Adam selbst etwas gekauft hat (data-platzladen.js LADEN_ORTE), spricht das Studio die
+ * Lücke immer an, und schon von weitem steht sie am Rand. Einen Laden gibt es aber in jedem Ort: Von den übrigen kommt
+ * höchstens alle pause Sekunden einer dran. Wer dort langsam wird, bekommt den Hinweis am Rand trotzdem.
+ */
+export const LAUT = { pause: 240 };
 
 /**
  * Steigt Mini Adam aus, drängt der Chat auf den Mitleidskauf (data.js GAGS.mitleid.vor), bis bezahlt ist: ab – so viele
@@ -73,14 +97,21 @@ export const STIMME = { sek: 16, ab: 200, bis: 400, reicht: 6, warten: 10 };
 export const LOTSE = { v: 10, sek: 3.5, nah: 6, worte: 2, brems: 4, steht: 1.5, frei: 10, warten: 3 };
 
 export const KAUF_TEXT = {
-  vorn: '🅿️ Weihnachtsmarkt in {m} m rechts · neben der Lücke anhalten',
-  hier: '🅿️ Weihnachtsmarkt · neben der freien Lücke anhalten',
-  minus: '🎄 Kein Kleingeld: Im Minus gibt es keinen Mitleidskauf',
-  kleingeld: '🎄 Kein Kleingeld für einen Mitleidskauf',
+  vorn: '🅿️ {wo} in {m} m rechts · neben der Lücke anhalten',
+  hier: '🅿️ {wo} · neben der freien Lücke anhalten',
+  taste: '🅿️ {wo} · {taste}',
+  minus: '🛍️ Kein Kleingeld: Im Minus gibt es keinen Mitleidskauf',
+  kleingeld: '🛍️ Kein Kleingeld für einen Mitleidskauf',
+  drin: '🛍️ Drin: {t}',
 };
 
-/** Wer am Stand spricht (MARKT_SZENE rede): sein Name im Untertitel; die Stimme heißt wie er (data.js VOICES). */
-const NAME = { adam: 'Mini Adam', stand: 'Am Stand' };
+const MINI_ADAM = 'Mini Adam';
+/** So heißt am Rand, was hinter der Lücke steht. */
+const nameVon = (laden) => (laden === MARKT ? 'Weihnachtsmarkt' : LADEN_ARTEN[laden].name);
+/** Wer dort verkauft (rede 'stand'): sein Name im Untertitel, „Am Stand“ oder „In der Bäckerei“. */
+const verkauft = (laden) => (laden === MARKT ? 'Am Stand' : LAEDEN[laden][0].replace(/^./, (c) => c.toUpperCase()));
+/** Die Szene zum Einkauf what aus diesem Laden. */
+const szeneVon = (laden, what) => (laden === MARKT ? MARKT_SZENE : LADEN_SZENE)[what.t];
 
 /** Steht das Zitat einer Chatzeile schon unter den gesprochenen Sätzen (saetze)? Dann käme es zweimal. */
 const nur = (t) => t.toLowerCase().replace(/[^a-zäöüß0-9 ]/g, '').replace(/ +/g, ' ').trim();
@@ -102,11 +133,16 @@ export class Marktkauf {
     this.rnd = folge((seed ^ 0x51c3) >>> 0);
     this.chatRnd = folge((seed ^ 0x7a19) >>> 0);
     this.vor = stapel(wuerfel(this.chatRnd), GAGS.mitleid.vor);
+    // was in den Scambetrugstüten steckt und was der Chat dazu ruft (eigener Zufall, wie oben)
+    const tuete = wuerfel(folge((seed ^ 0x2b6d) >>> 0));
+    this.tuete = { drin: stapel(tuete, SCAMTUETE), davor: stapel(tuete, SCAM_DAVOR), danach: stapel(tuete, SCAM_DANACH) };
     this.run = null;
     this.done = new WeakSet(); // Ortsdurchfahrten, in denen er schon eingekauft hat
-    this.tipped = new WeakSet(); // … deren Markt der Rand schon angesagt hat
+    this.tipped = new WeakSet(); // … deren Lücke der Rand schon angesagt hat
+    this.lautstark = new WeakMap(); // … ob sie das Studio ansagt (laut)
+    this.lautT = -Infinity; // wann es zuletzt eine war
     this.arm = new WeakSet(); // … in deren Bucht das Geld nicht reichte (einmal gesagt)
-    this.gesprochen = new WeakSet(); // … deren Markt das Studio schon angesagt hat
+    this.gesprochen = new WeakSet(); // … deren Lücke das Studio schon angesagt hat
     this.gelotst = new WeakSet(); // … in denen es schon gesagt hat, wie man einparkt
     this.ansageText = null;
     this.wartet = false; // Gerade wartet eine Ansage, bis die anderen ausgeredet haben
@@ -124,10 +160,30 @@ export class Marktkauf {
     return g.running && !g.over && !g.tv && !g.charging && !g.automat && !g.halt && !(g.funkloch > 0) && !g.navi.stopping && !g.world.stopping?.();
   }
 
-  /** Die Parklücke der Ortsdurchfahrt sec, wenn dort eine Hütte steht; null auch, solange der Ort noch nicht geplant ist. */
+  /**
+   * Was in der Ortsdurchfahrt sec hinter der Parklücke steht: MARKT (die Hütten des Weihnachtsmarkts) oder die Art des Ladens
+   * (data-platzladen.js LADEN_ARTEN); null, wenn dort nichts Platz hat oder der Ort noch nicht geplant ist.
+   */
+  laden(sec) {
+    const markt = this.g.world.town?.(sec)?.plan.markt;
+    return markt?.huetten.length ? markt.laden ?? MARKT : null;
+  }
+
+  /** Die Parklücke der Ortsdurchfahrt sec, wenn dahinter etwas steht, sonst null. */
   bucht(sec) {
     const b = buchtOf(sec);
-    return b && this.g.world.town?.(sec)?.plan.markt?.huetten.length ? b : null;
+    return b && this.laden(sec) ? b : null;
+  }
+
+  /** Ist die Lücke in sec eine, die das Studio ansagt (LAUT)? Entschieden wird es je Durchfahrt einmal. */
+  laut(sec) {
+    if (!this.lautstark.has(sec)) {
+      const { t } = this.g;
+      const ja = this.laden(sec) === MARKT || !!LADEN_ORTE[places[sec.place].key] || t - this.lautT >= LAUT.pause;
+      this.lautstark.set(sec, ja);
+      if (ja) this.lautT = t;
+    }
+    return this.lautstark.get(sec);
   }
 
   /** Nur die aktuelle Durchfahrt und am Ziel erst nach BrunnenTV. */
@@ -167,7 +223,9 @@ export class Marktkauf {
   /** Was sich Mini Adam dort leisten kann (data-funde.js EINKAEUFE; ohne Preis zählt der höchste des Ladens). */
   angebot(sec) {
     const { gags } = this.g;
-    return gags.angebot(MARKT, sec.place).filter((e) => gags.kannZahlen(gags.preisHoechstens(MARKT, e)));
+    const laden = this.laden(sec);
+    const dinge = laden === MARKT ? gags.angebot(MARKT, sec.place) : ladenDinge(laden, places[sec.place].key);
+    return dinge.filter((e) => gags.kannZahlen(gags.preisHoechstens(laden, e)));
   }
 
   /** Der Hinweis zur Taste gilt nur im Stand. Beim Weiterfahren verschwindet er wieder. */
@@ -185,7 +243,7 @@ export class Marktkauf {
       this.hintT = g.t;
       this.tipped.add(o.sec);
       const taste = g.touchUI ? '„Einparken“ antippen' : hinweisTaste('einparken', g.device);
-      g.ui.toast('🅿️ Weihnachtsmarkt · ' + taste, 'info', 'marktkauf', null, FRIST.jetzt);
+      g.ui.toast(fillTemplate(KAUF_TEXT.taste, { wo: nameVon(this.laden(o.sec)), taste }), 'info', 'marktkauf', null, FRIST.jetzt);
     } else if (!bereit && this.bereit) g.ui.dropKey('marktkauf');
     this.bereit = bereit;
     // Ohne Angebot gibt es keinen Knopf. Den Grund schon beim Anhalten nennen.
@@ -194,14 +252,14 @@ export class Marktkauf {
       g.ui.toast(shopLocked(kontoStand(g.save?.wallet, g.money)) ? KAUF_TEXT.minus : KAUF_TEXT.kleingeld, 'bad', 'marktkauf');
     }
     if (hier || !genug || this.tipped.has(o.sec)) return;
-    if (o.d >= PARK.nah || Math.abs(g.player.speed) < PARK.langsam) {
+    if (Math.abs(g.player.speed) < PARK.langsam || (o.d >= PARK.nah && this.laut(o.sec))) {
       this.tipped.add(o.sec);
       const m = Math.round(o.d / 10) * 10;
-      g.ui.toast(m >= 20 ? fillTemplate(KAUF_TEXT.vorn, { m }) : KAUF_TEXT.hier, 'info', 'marktkauf', null, FRIST.weg);
+      g.ui.toast(fillTemplate(m >= 20 ? KAUF_TEXT.vorn : KAUF_TEXT.hier, { wo: nameVon(this.laden(o.sec)), m }), 'info', 'marktkauf', null, FRIST.weg);
     }
   }
 
-  /** Die Ortsdurchfahrt, deren Markt das Studio jetzt ansagen kann (STIMME), sonst null. */
+  /** Die Ortsdurchfahrt, deren Lücke das Studio jetzt ansagen kann (STIMME, laut), sonst null. */
   anlass() {
     // Wer gleich beim Aufleuchten der Taste drückt, soll nicht den Anfang eines
     // verspäteten Satzes hören. Vorn auf der Strecke gilt weiter der volle Vorlauf.
@@ -209,7 +267,7 @@ export class Marktkauf {
     const { player } = this.g;
     const v = Math.abs(player.speed);
     const o = this.free() && player.x <= PARK.rechts ? this.ahead(clamp(v * STIMME.sek, STIMME.ab, STIMME.bis)) : null;
-    if (!o || this.gesprochen.has(o.sec) || !this.angebot(o.sec).length) return null;
+    if (!o || this.gesprochen.has(o.sec) || !this.angebot(o.sec).length || !this.laut(o.sec)) return null;
     return o.d >= v * STIMME.reicht || v * 3.6 < PARK.kmh ? o.sec : null;
   }
 
@@ -230,8 +288,8 @@ export class Marktkauf {
   }
 
   /**
-   * Das Sprachstudio sagt den Markt mit seiner freien Lücke an (der Besitzer am 23.12.2026: „Das Studio soll den
-   * Weihnachtsmarkt ansprechen und sagen, dass da noch eine Parklücke ist.“) und lotst dann hinein („Lenk in die Lücke
+   * Das Sprachstudio sagt den Markt oder den Laden mit seiner freien Lücke an (der Besitzer am 23.12.2026: „Das Studio soll
+   * den Weihnachtsmarkt ansprechen und sagen, dass da noch eine Parklücke ist.“) und lotst dann hinein („Lenk in die Lücke
    * oder sowas könnte nicht schaden“).
    */
   ansage() {
@@ -247,22 +305,38 @@ export class Marktkauf {
     if (l.was !== 'gleich') this.sprich(l.sec, l.was, LOTSE.warten, () => this.lotse()?.was === l.was);
   }
 
+  /** Die Sätze des Studios für die Lücke in sec: Wie man einparkt (was 'rein', 'steht'), gilt am Markt wie am Laden. */
+  saetze(sec, was) {
+    const { key } = places[sec.place];
+    if (was !== 'vorn') return (MARKT_ORTE[key]?.ruhig ? MARKT_STUDIO.ruhig : MARKT_STUDIO)[was];
+    if (this.laden(sec) === MARKT) return MARKT_STUDIO.vorn;
+    // (kamen die Sätze für die Orte mit Adams eigenem Einkauf gerade erst, tut es auch einer für alle)
+    const { hier, vorn } = LADEN_STUDIO;
+    return LADEN_ORTE[key] && !LADEN_ORTE[key].erdacht && hier.some((l) => this.frisch(l)) ? hier : vorn;
+  }
+
+  /** War dieser Satz des Studios eine Weile nicht dran (ANSAGE.sperre)? */
+  frisch(satz) {
+    return !(this.g.t - this.zuletzt.get(satz) < ANSAGE.sperre);
+  }
+
   /**
-   * Das Studio sagt einen Satz für den Markt in sec (was: MARKT_STUDIO). Spricht noch jemand, wartet er höchstens warten
+   * Das Studio sagt einen Satz für die Lücke in sec (was: saetze). Spricht noch jemand, wartet er höchstens warten
    * Sekunden. Ist er dran, muss er noch stimmen (gilt), und er nennt die Taste des Geräts, an dem der Spieler dann ist.
    * Keiner kommt wieder, der eben erst dran war (ANSAGE.sperre), dann lieber keiner.
    */
   sprich(sec, was, warten, gilt) {
     const g = this.g;
     const vorn = was === 'vorn';
-    const liste = (!vorn && MARKT_ORTE[places[sec.place].key].ruhig ? MARKT_STUDIO.ruhig : MARKT_STUDIO)[was];
-    const frisch = liste.filter((l) => !(g.t - this.zuletzt.get(l) < ANSAGE.sperre));
+    const frisch = this.saetze(sec, was).filter((l) => this.frisch(l));
     if (!vorn && !frisch.length) this.gelotst.add(sec);
     if (!frisch.length) return;
     const vorlage = this.pick(frisch);
+    const { ein } = LADEN_ARTEN[this.laden(sec)] ?? {};
+    const t = LADEN_ORTE[places[sec.place].key]?.t[0];
     const satz = () => {
       const druck = g.touchUI ? 'tipp auf Einparken' : 'drück ' + tasteGesprochen('einparken', g.device);
-      return fillTemplate(vorlage, { druck, Druck: druck[0].toUpperCase() + druck.slice(1) });
+      return fillTemplate(vorlage, { druck, Druck: druck[0].toUpperCase() + druck.slice(1), ein, t });
     };
     const weg = () => (this.wartet = false);
     const los = (text) => {
@@ -282,9 +356,11 @@ export class Marktkauf {
     const dinge = this.angebot(sec);
     if (!dinge.length) return null;
     this.done.add(sec);
-    const what = g.gags.fund.laden[MARKT]((e) => dinge.includes(e));
-    const szene = MARKT_SZENE[what.t];
-    this.run = { sec, b, what, szene, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: this.danach(szene, GAGS.mitleid.vor), zeilen: 0, zuschauer: 0 };
+    const laden = this.laden(sec);
+    const what = g.gags.fund.laden[laden]((e) => dinge.includes(e));
+    const szene = szeneVon(laden, what);
+    // (inhalt: was in der Scambetrugstüte ist, offen: seit wann sie offen ist)
+    this.run = { sec, b, laden, what, szene, inhalt: szene.auspacken ? this.tuete.drin((e) => istZeit(e.zeit)) : null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: this.danach(szene, GAGS.mitleid.vor), zeilen: 0, zuschauer: 0 };
     this.bereit = this.nebenLuecke = false;
     this.tipped.add(sec);
     const p = g.player;
@@ -311,19 +387,25 @@ export class Marktkauf {
     R.phaseT = this.g.t;
     R.satz = null;
     if (p === 'rede') this.sag(...R.szene.rede[(R.i = 0)]);
-    else if (p === 'zeigen') this.sag('adam', R.szene.dazu);
+    else if (p === 'zeigen') {
+      this.sag('adam', R.szene.dazu, 'chat');
+      if (R.inhalt) this.rufe(AUSPACKEN.rufe, () => this.tuete.davor().t);
+    }
   }
 
-  /** wer (NAME) sagt text, mit Untertitel. Reden noch andere aus, wartet der Satz auf sie (gesagt: höchstens KAUF.stumm). */
-  sag(wer, text) {
+  /**
+   * wer ('adam' oder 'stand', wer dort verkauft; auch die Stimme heißt so, data.js VOICES) sagt text, mit Untertitel, zu: den Leuten am Stand oder den Zuschauern ('chat'), danach richten sich Blick und
+   * Kamera. Reden noch andere aus, wartet der Satz auf sie (gesagt: höchstens KAUF.stumm).
+   */
+  sag(wer, text, zu = 'stand') {
     const g = this.g;
     const R = this.run;
-    const S = { wer, text, at: g.t, von: null, dur: 0 };
+    const S = { wer, text, zu, at: g.t, von: null, dur: 0 };
     S.los = (dur) => {
       if (S.von !== null) return;
       S.von = g.t;
       S.dur = dur;
-      g.ui.adam(text, dur + KAUF.pause, NAME[wer]);
+      g.ui.adam(text, dur + KAUF.pause, wer === 'adam' ? MINI_ADAM : verkauft(R.laden));
     };
     R.satz = S;
     g.speech?.say?.(text, wer, { scene: true, wortlaut: () => (this.run === R && R.satz === S && S.von === null ? text : null), onStart: S.los });
@@ -395,12 +477,38 @@ export class Marktkauf {
       else if (vorbei(t, KAUF.gabe)) this.phase('zeigen');
     } else if (R.phase === 'zeigen') {
       if (!this.gesagt()) R.stille = g.t;
+      else if (R.inhalt) this.phase('auspacken');
       else if (vorbei(g.t - R.stille, KAUF.zeigen)) this.phase('ein');
-    } else if (vorbei(t, KAUF.ein)) {
+    } else if (R.phase === 'auspacken') this.auspacken(R, t);
+    else if (vorbei(t, KAUF.ein)) {
       R.geparkt = false;
       this.phase('ausparken');
     }
     if (g.t >= R.chatT && !R.bezahlt) this.draengeln(R);
+  }
+
+  /** Die Scambetrugstüte (AUSPACKEN): Sie wackelt, springt auf, und Mini Adam sagt etwas zu dem, was drin war. */
+  auspacken(R, t) {
+    const g = this.g;
+    if (!R.offen) {
+      if (!vorbei(t, AUSPACKEN.wackelt)) return;
+      R.offen = g.t;
+      g.ui.toast(fillTemplate(KAUF_TEXT.drin, R.inhalt), 'good', 'mitleid', null, FRIST.jetzt);
+      g.audio.pling();
+      this.rufe(AUSPACKEN.staunt, (i) => (i ? this.tuete.danach().t : R.inhalt.c));
+    } else if (!R.satz) {
+      if (vorbei(g.t - R.offen, AUSPACKEN.satz)) this.sag('adam', R.inhalt.satz, 'chat');
+    } else if (!this.gesagt()) R.stille = g.t;
+    else if (vorbei(g.t - R.stille, AUSPACKEN.zeigen)) this.phase('ein');
+  }
+
+  /** Der Chat ruft zu diesen Zeiten (Sekunden ab jetzt) je eine Zeile, solange dieser Einkauf läuft. */
+  rufe(zeiten, zeile) {
+    const R = this.run;
+    for (const [i, t] of zeiten.entries()) {
+      const text = zeile(i);
+      this.g.later(t, () => this.run === R && this.say(text));
+    }
   }
 
   /** Noch ist nicht bezahlt: Der Chat will den Mitleidskauf sehen. In einer Szene kommt keine Zeile zweimal. */
@@ -417,14 +525,15 @@ export class Marktkauf {
     const g = this.g;
     const R = this.run;
     R.zuschauer = g.viewers;
-    R.bezahlt = g.gags.kaufe(MARKT, R.what, R.sec);
+    R.bezahlt = g.gags.kaufe(R.laden, R.what, R.sec);
     g.gags.mitleid.next = g.t + MITLEID.gap;
-    const hier = [...this.danach(R.szene), ...this.danach(R.szene, GAGS.mitleid.chat)];
-    g.gags.jubel(R.what, (l) => hier.includes(l));
+    const hier = [...this.danach(R.szene, R.laden === MARKT ? MARKT_KAUF : GAGS.mitleid.laden), ...this.danach(R.szene, GAGS.mitleid.chat)];
+    // (in den Läden sagt manche Szene schon, was sonst im Chat stünde: Dann hat sie dafür eine eigene Zeile)
+    g.gags.jubel({ ...R.what, c: R.szene.c ?? R.what.c }, (l) => hier.includes(l), R.inhalt ? AUSPACKEN.jubel : 0);
   }
 
   /** Was der Chat aus liste zu dem Einkauf schreiben kann, ohne einen Satz dieser Szene zu wiederholen. */
-  danach(szene, liste = MARKT_KAUF) {
+  danach(szene, liste) {
     const saetze = [...szene.rede.map(([, text]) => text), szene.dazu];
     return liste.filter((l) => !doppelt(l, saetze));
   }

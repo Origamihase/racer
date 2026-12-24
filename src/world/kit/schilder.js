@@ -410,13 +410,15 @@ export function schildGruppe(grundfeld, film = false) {
 // Auswahl je Ort
 
 const NACHBARN = 6;
+let naehe = null;
 /**
  * Wer wessen Schild nicht wiederholen soll: { nachbarn: je Ort (Nummer in places) Map Nachbar → Gewicht, folge: alle
  * Orte in der Reihenfolge, in der sie wählen – jeder nach seinem nächsten Nachbarn }. Es zählen die NACHBARN nächsten
  * in beiden Richtungen, der allernächste weit mehr als alle anderen zusammen. Die SkylineTV-LIVE-Stadt zählt nicht mit,
- * sie hat ihre eigenen Schilder.
+ * sie hat ihre eigenen Schilder. Ebenso wählen die Orte ihren Laden an der Parklücke (ladenwahl.js). Einmal gerechnet.
  */
-function nachbarschaft() {
+export function nachbarschaft() {
+  if (naehe) return naehe;
   const nachbarn = places.map(() => new Map());
   const naechster = places.map((_, i) => i);
   const zaehlt = places.map((p) => !isModellstadt(p));
@@ -449,7 +451,8 @@ function nachbarschaft() {
     folge.add(i);
   };
   places.forEach((_, i) => reiheEin(i));
-  return { nachbarn, folge };
+  naehe = { nachbarn, folge };
+  return naehe;
 }
 
 let vorne = null; // Gruppe → je Ort (Nummer in places) der Platz in GRUPPEN, der dort zuerst hängt

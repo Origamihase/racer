@@ -15,6 +15,7 @@ import { warmLiveCanvases } from '../cockpit/livecanvas.js';
 import { nebelMuster } from '../scenes/spezial-fx.js';
 import { stoffMuster } from '../world/kit/leben.js';
 import { cityKit } from '../world/xxl/towns.js';
+import { dorfMuster } from '../world/kit/dorfstoff.js';
 import { rehMuster } from '../world/xxl/forest.js';
 import { merkeKamera, placeScene } from './kameras.js';
 import { m } from '../scenes/context.js';
@@ -29,9 +30,9 @@ export function warmPrograms() {
   });
   tesla.setWindow(0.01);
   baueSpiegelungen();
-  // was nicht an jedem Ladepark des Titels liegt (die Karte entscheidet, ob dort Äcker oder ein Dorf mit Kirche sind):
-  // Äcker der Landstraße und der Autobahn, Schmuck der Dorfkirche, gelbe Markierung der Baustelle – je ein unsichtbar
-  // kleines Stück zum Übersetzen
+  // was nicht an jedem Ladepark des Titels liegt (die Karte entscheidet, ob dort Äcker sind): Äcker der Landstraße und der
+  // Autobahn, eingefärbte Stücke, die einzeln stehen, gelbe Markierung der Baustelle – je ein unsichtbar kleines Stück zum
+  // Übersetzen
   const fieldGeo = new THREE.BufferGeometry();
   fieldGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, -50, 0, 0.01, -50, 0, 0, -50, 0.01], 3));
   // mit Normalen wie die echten Äcker: three.js (ab 0.187) übersetzt sonst ein Programm ohne sie, und das Material
@@ -91,6 +92,20 @@ export function warmPrograms() {
   reh.frustumCulled = false;
   reh.position.set(0, -50, 0);
   warmGroup.add(reh);
+  // und der Häuser der Dörfer am Straßenrand (kit/dorfstoff.js)
+  const haus = ohneWurf(dorfMuster);
+  haus.frustumCulled = false;
+  haus.position.set(0, -50, 0);
+  warmGroup.add(haus);
+  // und dessen, was am Rand fest steht und liegt: Zäune, Steine, Heuballen (scenery.js, xxl/forest.js). Am Ladepark des
+  // Titels gibt es oft nichts davon, dann zeichnete erst der erste Weidezaun mit diesem Stoff (Welt-Probe, 24.12.2026)
+  const fest = new THREE.InstancedMesh(haus.geometry, scenery.stoffe.fest, 1);
+  fest.setMatrixAt(0, new THREE.Matrix4());
+  fest.setColorAt(0, new THREE.Color(1, 1, 1));
+  fest.receiveShadow = fest.castShadow = true;
+  fest.frustumCulled = false;
+  fest.position.set(0, -50, 0);
+  warmGroup.add(fest);
   // der Regenbogen einer Folge BrunnenTV (Audit 9, Befund LF3, 16.12.2026): Jede Folge baut ihn mit eigenem Material
   // und gibt es an ihrem Ende frei, three.js mit ihm sein Programm – es entstand in jeder Folge mit Regenbogen neu,
   // mitten in der Kamerafahrt. Das Material dieses Musters bleibt (wie das ausgestanzte der Schattenwerfer): So behält
@@ -167,6 +182,9 @@ export function warmPrograms() {
   bogen.geometry.dispose();
   stoff.geometry.dispose();
   reh.dispose();
+  haus.geometry.dispose();
+  haus.dispose();
+  fest.dispose();
   schatten.dispose();
   scenery.warmDone(warmScenery);
   pickups.warmDone(warmPickup);

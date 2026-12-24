@@ -9,11 +9,10 @@
 import { PAL, CITY, mix } from './citycore.js';
 import { aufKrone } from './parts.js';
 import { fichteKrone } from './baeume.js';
-import { frei } from './stil.js';
+import { LICHT, leuchtschrift, zeilenbreite } from './leuchtschrift.js';
+import { platzladen } from './platzladen.js';
 
 const TAU = Math.PI * 2;
-// Lichter behalten ihre Farbe (Stilfilter, stil.js)
-const LICHT = frei({ warm: 0xffe7a0, rot: 0xff5a46, stern: 0xffd257 });
 const SCHNEE = PAL.frame;
 const TANNE = PAL.fir;
 const EISEN = 0x2f4a3c; // grün gestrichen wie die Laternen (street.js)
@@ -200,11 +199,12 @@ const TRESEN = HUETTE.tresen;
 const REGAL = [1.34, 1.76];
 const REGAL_Z = 0.25 - HUETTE.t;
 
+// (Kessel und Tüten haben innen am Rand eine Wand: Beim Einkauf, scenes/marktkauf.js, sieht man von oben hinein)
 // Glühwein: Kupferkessel und Becher, im Regal Flaschen, auf dem First ein Becher so groß wie ein Fass
 const gluehwein = (b) => {
   const { F } = b;
   const seg = rund(b, 8, 16);
-  F.lathe(-0.95, TRESEN, 0.06, [[0.2, 0], [0.26, 0.05], [0.28, 0.3], [0.3, 0.33]], ROST, { seg, ks: [0.8, 1, 1.1, 1.2], top: false });
+  F.lathe(-0.95, TRESEN, 0.06, [[0.2, 0], [0.26, 0.05], [0.28, 0.3], [0.3, 0.33], [0.27, 0.29]], ROST, { seg, ks: [0.8, 1, 1.1, 1.2, 0.8], top: false });
   F.disc(-0.95, TRESEN + 0.3, 0.06, 0.28, GLUEHWEIN, { up: true, seg });
   F.rod([-0.8, TRESEN + 0.28, 0.1], [-0.58, TRESEN + 0.62, 0.16], 0.018, PAL.darkMetal, { seg: 4 });
   reihe(5, 1.8, (x, i) => becher(b, x + 0.5, TRESEN, 0.14 + (i % 2) * 0.16, [PAL.red, 0x3f7d55, 0x3f6fa8][i % 3]));
@@ -238,7 +238,8 @@ const lebkuchen = (b) => {
     const y = 1.78 + (i % 2) * 0.12;
     F.box(x, y + 0.12, -0.02, 0.02, HUETTE.sturz - y - 0.1, 0.01, PAL.red, { skip: 'tb' });
     b.at(x, y, -0.02, (i % 3) * 0.16 - 0.16, () => {
-      F.extrude(herz(0.36, 14), -0.02, 0.02, LEBKUCHEN, { caps: 'f', crease: 0.3 });
+      // (mit Rückseite: Beim Einkauf blickt man auch aus der Hütte hinaus, scenes/marktkauf.js gegen)
+      F.extrude(herz(0.36, 14), -0.02, 0.02, LEBKUCHEN, { crease: 0.3 });
       F.extrude(herz(0.2, 10), 0.02, 0.026, [PAL.red, SCHNEE, 0xf4a6c0][i % 3], { caps: 'f', sides: false });
     });
   });
@@ -297,12 +298,13 @@ function riesenstern(b, y) {
 // Gebrannte Mandeln: Kessel, spitze Tüten, eine davon riesig auf dem First
 const tuete = (b, x, y, z, r, h, seg = 7) => {
   const { F } = b;
-  F.lathe(x, y, z, [[0.01, 0], [r * 0.34, h * 0.33], [r * 0.67, h * 0.66], [r, h]], [PAL.red, SCHNEE, PAL.red], { seg, top: false, crease: -1 });
-  F.disc(x, y + h - 0.01, z, r * 0.96, LEBKUCHEN, { up: true, seg });
+  const innen = b.lod ? [] : [[r * 0.93, h - r * 0.15]];
+  F.lathe(x, y, z, [[0.01, 0], [r * 0.34, h * 0.33], [r * 0.67, h * 0.66], [r, h], ...innen], [PAL.red, SCHNEE, PAL.red, SCHNEE], { seg, top: false, crease: -1 });
+  F.disc(x, y + h - r * 0.1, z, r * 0.96, LEBKUCHEN, { up: true, seg });
 };
 const mandeln = (b) => {
   const { F } = b;
-  F.lathe(0.95, TRESEN, 0.06, [[0.16, 0], [0.32, 0.12], [0.36, 0.26]], ROST, { seg: rund(b, 10, 18), ks: [0.8, 1, 1.2], top: false });
+  F.lathe(0.95, TRESEN, 0.06, [[0.16, 0], [0.32, 0.12], [0.36, 0.26], [0.34, 0.26], [0.3, 0.14]], ROST, { seg: rund(b, 10, 18), ks: [0.8, 1, 1.2, 1.2, 0.7], top: false });
   F.ball(0.95, TRESEN + 0.16, 0.06, 0.32, LEBKUCHEN, { ws: rund(b, 9, 16), hs: rund(b, 4, 5), sy: 0.5, lat: [0.1, Math.PI / 2] });
   F.box(-0.4, TRESEN, 0.14, 1.7, 0.16, 0.34, CITY.woodDark, { skip: 'b' });
   reihe(5, 1.5, (x, i) => {
@@ -417,53 +419,7 @@ function stehtisch(b) {
   return { w: 0.8, d: 0.8, h: 1.28, r: 0.4, fleck: [1, 1] };
 }
 
-// --- Leuchtschrift ---------------------------------------------------------------------------------------------------
-// Buchstaben als Striche auf einem Raster, 6 Einheiten hoch: [Breite, Linienzüge]. Kein Bild und kein Platz im
-// Schilder-Atlas (der ist voll), nur ein paar Dreiecke im Eimer L.
-const GLYPHEN = {
-  A: [4, [[0, 0], [2, 6], [4, 0]], [[0.75, 2.1], [3.25, 2.1]]],
-  C: [4, [[4, 5], [3, 6], [1, 6], [0, 5], [0, 1], [1, 0], [3, 0], [4, 1]]],
-  D: [4, [[0, 0], [0, 6], [2.6, 6], [4, 4.6], [4, 1.4], [2.6, 0], [0, 0]]],
-  E: [3.6, [[3.6, 6], [0, 6], [0, 0], [3.6, 0]], [[0, 3], [3, 3]]],
-  H: [4, [[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 3], [4, 3]]],
-  I: [0, [[0, 0], [0, 6]]],
-  K: [3.8, [[0, 0], [0, 6]], [[3.7, 6], [0, 2.5]], [[1.3, 3.7], [3.8, 0]]],
-  L: [3.4, [[0, 6], [0, 0], [3.4, 0]]],
-  M: [4.6, [[0, 0], [0, 6], [2.3, 2.2], [4.6, 6], [4.6, 0]]],
-  N: [4, [[0, 0], [0, 6], [4, 0], [4, 6]]],
-  R: [3.9, [[0, 0], [0, 6], [2.9, 6], [3.9, 5.1], [3.9, 3.9], [2.9, 3], [0, 3]], [[1.9, 3], [3.9, 0]]],
-  S: [4, [[4, 5], [3, 6], [1, 6], [0, 5], [0, 4], [1, 3.2], [3, 2.8], [4, 2], [4, 1], [3, 0], [1, 0], [0, 1]]],
-  T: [4, [[0, 6], [4, 6]], [[2, 6], [2, 0]]],
-  U: [4, [[0, 6], [0, 1], [1, 0], [3, 0], [4, 1], [4, 6]]],
-  W: [5.4, [[0, 6], [1.35, 0], [2.7, 4.6], [4.05, 0], [5.4, 6]]],
-};
-const LUECKE = 1.7; // zwischen zwei Buchstaben
-/** Breite einer Zeile in Metern bei der Schrifthöhe h. */
-const zeilenbreite = (text, h) => ([...text].reduce((a, c) => a + GLYPHEN[c][0] + LUECKE, 0) - LUECKE) * (h / 6);
-/** Zeile text aus Leuchtröhren, mittig um x, Unterkante y, vor der Ebene z, h hoch; fern nur ein Balken je Buchstabe. */
-function leuchtschrift(b, text, x, y, z, h, col = LICHT.warm) {
-  const k = h / 6;
-  const d = h * 0.075; // halbe Strichbreite
-  let x0 = x - zeilenbreite(text, h) / 2;
-  for (const c of text) {
-    const [w, ...zuege] = GLYPHEN[c];
-    if (b.lod > 0) b.L.rect(x0 + (w * k) / 2, y + h * 0.2, z, Math.max(w * k * 0.7, d * 2), h * 0.6, col, { flat: true, k: 0.75 });
-    else {
-      for (const zug of zuege) {
-        for (let i = 0; i + 1 < zug.length; i++) {
-          const [ax, ay, bx, by] = [...zug[i], ...zug[i + 1]].map((v) => v * k);
-          const l = Math.hypot(bx - ax, by - ay);
-          // ein Stück über die Ecke hinaus, damit am Knick keine Lücke bleibt
-          const [ux, uy] = [((bx - ax) / l) * d, ((by - ay) / l) * d];
-          const P = [[ax - ux * 0.7, ay - uy * 0.7], [bx + ux * 0.7, by + uy * 0.7]];
-          b.L.quad([x0 + P[0][0] + uy, y + P[0][1] - ux, z], [x0 + P[1][0] + uy, y + P[1][1] - ux, z], [x0 + P[1][0] - uy, y + P[1][1] + ux, z], [x0 + P[0][0] - uy, y + P[0][1] + ux, z], col, { flat: true });
-        }
-      }
-    }
-    x0 += (w + LUECKE) * k;
-  }
-}
-
+// --- Schilder --------------------------------------------------------------------------------------------------------
 /**
  * Schild über den Hütten: dunkle Tafel mit Leuchtschrift, obenauf Tannengrün mit Lämpchen und ein Stern. Es hängt an zwei
  * Masten (xmasMast), die der Plan in die Lücken zwischen den Hütten stellt. zeilen: [Text, Schrifthöhe]; y: Unterkante der
@@ -550,4 +506,6 @@ export function weihnachtsmarkt(prop) {
   prop('xmasBogen', 'market', lichterbogen);
   prop('xmasLichtmast', 'market', lichtmast);
   prop('xmasParken', 'market', parkschild);
+  // außerhalb der Marktzeit und in allen anderen Orten: ein Laden am selben Platz
+  platzladen(prop);
 }

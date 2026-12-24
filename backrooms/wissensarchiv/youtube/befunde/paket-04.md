@@ -354,29 +354,29 @@ Kurzinhalt: Adam auf der Internationalen Funkausstellung in Berlin (Messe am Fun
 
 ## Gigantische Generatoren & Turbinen: Im Inneren eines WASSERKRAFTWERKS! (WCrGngpaXGk, Stream 2024-09-10, hochgeladen 2024-10-01, video)
 https://youtu.be/WCrGngpaXGk
-Kurzinhalt: Kooperation mit einem Energieversorger: Adam fährt nach Mittweida (Sachsen), Schnitzeljagd mit Koordinaten zum Wasserturm, Rap-Battle im Bus, Führung durchs Wasserkraftwerk mit Rätsel-Briefumschlägen und Memes, am Ende Escape Room mit Mitarbeitern („Stromausfall“).
+Kurzinhalt: Kooperation mit einem Energieversorger: Adam fährt nach Mittweida (Sachsen), Schnitzeljagd mit Koordinaten zum Wasserturm, Rap-Battle im Auto, Führung durchs Wasserkraftwerk mit Rätsel-Briefumschlägen und Memes, am Ende Escape Room mit Mitarbeitern („Stromausfall“).
 - [Fakt] 0:00 – Werbekooperation mit Energieversorger (schon öfter zusammengearbeitet) [kein Gag: Werbung]
 - [Ort] 0:07 – Mittweida (Sachsen): Wasserturm als Wahrzeichen, Hochschule (~6800 Studenten), Druckerei
 - [Gag] 0:24 – Fußgängerin „mitten in der Pampa – Zufall? Ich glaube nicht … da geht man nur spazieren, wenn man einen Auftrag hat“; Chat: normal, dass Menschen spazieren gehen
-- [Gag] 0:47 – „ein wildes [Mitarbeiter] ist erschienen“ (Pokémon-Spruch); „bist du ein NPC?“
-- [Fakt] 1:02 – Pfandflaschen im Auto vergessen (Running Gag Pfand)
-- [Gag] 1:36 – Video-Botschaft im Gaming-Stil „heute schalten wir den Schwierigkeitsgrad auf Hard Mode“
-- [Gag] 2:48 – Rap-Battle im Bus mit drei Begriffen („H2O, Schlaumeier, …“): Adam rappt „ich mische mir mein Getränk mit H2O … H2O ist Wasser“; Chat schreibt „KPP KPP“ (?)
-- [Person] 4:38 – „Matthias, unser YouTube-Cutter“ rappt: „Adam vor der Kamera denkt, er wär ein Star, doch ohne meinen Schnitt bleibt von ihm nichts“
+- [Gag] 0:47 – Adam biegt um die Ecke und entdeckt seinen Kameramann: „Ach, guck mal, ein wildes Yakuno ist erschienen“ (Pokémon-Spruch). (Whisper)
+- [Fakt] 1:02 – In Adams Auto liegen Pfandflaschen, der Mitarbeiter soll sie „einfach ignorieren“: „Das ist auch wahnsinnig schwierig, im Supermarkt dran zu denken, dass man die ganzen Pfandflaschen im Auto hat.“ (Running Gag Pfand) (Whisper)
+- [Gag] 1:36 – Offenbar der Brief, der ihm überreicht wurde, im Stil eines Computerspiels: „Heute schalten wir den Schwierigkeitsgrad auf Hard Mode. Ragequit gibt es nicht.“ (Whisper)
+- [Gag] 2:48 – Rap-Battle im Auto mit drei Begriffen („H2O, Schlaumeier und Finster“). Adam rappt offenbar als MC Adam: „H2O ist Wasser“. Das Urteil: „Chat ist mittelbegeistert.“ – „Nein, ich sehe hier nur Clap, Clap, Clap. Du führst mich in die Irre.“ (Whisper)
+- [Person] 4:38 – Adam liest einen Rap von „Matthias, unser YouTube-Cutter“ vor: „Adam vor der Kamera, denkt, er wäre ein Star, doch ohne meinen Schnitt bleibt von ihm nichts klar.“ – „Richtig.“ (Whisper)
 - [Mechanik] 5:26 – Briefumschläge mit Rätseln/Memes über Adam einsammeln, Lösungswort für Escape Room; Chat rät mit
 - [Gag] 5:51 – Memes auf Adams Kosten („POV: dein erstes To-do am ersten Arbeitstag“); Chat kritisiert falsches POV-Format: „Ja, gut, aber ihr seid aber auch wirklich Korinthen… na ja“ (7:17)
 - [Gag] 6:08 – Physik-Frage Watt/Volt/Ampere – „das ist ja basic Physik“
 - [Fakt] 8:22 – historischer Generator bringt 200 kW, „im Grunde wie ein Supercharger“, E-Auto locker voll
-- [Gag] 9:31 – „man beachte die erste KI-Pumpe“ (alte Anlage)
-- [Gag] 10:37 – „Party People, es ist wieder so weit, der nächste Festival-Stream, bei dem man seine eigene Stimme nicht hören kann“ – Wetterkorrespondent-Parodie „Peter, der Sturm legt weiter zu“
-- [Gag] 11:39 – „warum sind die Turbinen orange?“ – „weil wir das Orange haben wollten“
+- [Gag] 9:31 – An einer alten Anlage: „Aber es ist erstaunlich, wie damals schon auch darauf hingearbeitet wurde, das Ganze modern zu halten. Man beachte einfach hier die erste KI-Pumpe.“ (Whisper)
+- [Gag] 10:37 – „Partypeople, es ist wieder soweit. Der nächste Festival-Stream, bei dem man seine eigene Stimme nicht hören kann.“ Dann als Wetterkorrespondent: „Ja, Peter, der Sturm legt weiter hier zu. Windböen bis Stufe 5 sind auf jeden Fall erwartet worden.“ (Whisper)
+- [Gag] 11:39 – Über die Turbinen: „Ja, aber warum sind die orange?“ – „Weil wir das Orange haben wollten.“ (Whisper)
 - [Fakt] 12:51 – Anlage 1,1 MW, 30 m³ Wasser pro Sekunde („ungefähr 100 Badewannen“)
-- [Gag] 14:45 – Funde im Rechen: Fahrräder, E-Scooter, „ein komplettes Auto – da ist aber noch jemand drin“ (Mitarbeiter-Witz), „schickt eure Kinder ins Bett … nachträgliche Triggerwarnung“
-- [Fakt] 15:15 – Fischtreppe; Adam: „bei euch gibt's nicht jeden Tag Fisch zu essen?“, „grünen Strom erzeugen und im nächsten Moment Fischstäbchen machen, das beißt sich“
+- [Gag] 14:45 – Was am Rechen hängen bleibt: Fahrräder, E-Scooter, Fußbälle und laut dem Mitarbeiter einmal ein ganzes Auto, in dem noch jemand saß. Adam reicht für die jüngeren Zuschauer eine Triggerwarnung nach. (Whisper) [kein Gag: echter Unglücksfall]
+- [Fakt] 15:15 – Eine Lockströmung führt die Fische über eine eigene Anlage an den Turbinen vorbei. Adam: „Das heißt, bei euch gibt es nicht jeden Tag Fisch zu essen?“ Offenbar der Mitarbeiter: „Man kann nicht auf der einen Seite grünen Strom erzeugen und im nächsten Moment macht man Fischstäbchen. Das beißt sich dann ein bisschen.“ (Whisper)
 - [Gag] 17:05 – „endlich mal wieder was Handschriftliches“; „knack – habt ihr es gehört? … ich entschuldige mich für diese Performance“
-- [Person] 17:44 – Wildcard-Mitarbeiter im Escape Room (Jan, Jonas, Mafalda – Werkstudent Marktforschung, Azubi, Ingenieur für Transformatoren)
+- [Person] 17:44 – Drei Mitarbeiter mit Wildcards kommen mit in den Escape Room: ein Werkstudent aus der Marktforschung, eine Auszubildende und ein Ingenieur für Transformatoren. (Whisper)
 - [Gag] 19:33 – „hier arbeitet doch Homer Simpson“
-- [Mechanik] 19:48 – Escape-Room-Story „Stromausfall am Tag der offenen Tür“: Notfallplan, Sicherungen, Farb-Zahlencode, Schalterstellungen der Generatoren 4/6/7; Adam: „ich bin handwerklich nicht begabt“ (26:47); Chat: „macht Feierabend, soll sich die Nachtschicht drum kümmern“
+- [Mechanik] 19:48 – Escape-Room-Story „Stromausfall am Tag der offenen Tür“: Notfallplan, Sicherungen, Farb-Zahlencode, Schalterstellungen der Generatoren 4/6/7; offenbar Adam: „Ich bin handwerklich nicht begabt“ (26:47). (Whisper)
 - [Gag] 30:26 – Outro: Instagram mit „Memes mit unlizenziertem Gebrauch meines Gesichts“
 - [Idee] Durchsage im Stil Wetterkorrespondent: „Peter, der Sturm legt weiter zu – Windböen bis Stufe 5!“
 - [Idee] Ladesäulen-Gag „Wasserkraftwerk als Supercharger“ (200 kW)

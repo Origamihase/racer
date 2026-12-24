@@ -421,7 +421,7 @@ console.log('8. Ohne Berührung:');
     }
     for (let i = 0; i < 600 && !Z.done; i++) S.step(0.25);
     S.step(2);
-    const feier = S.log.toast.some((x) => x.t >= t0 && /Baustelle ohne Kratzer/.test(x.text));
+    const feier = S.log.toast.some((x) => x.t >= t0 && /Sauber durch die Baustelle/.test(x.text));
     return { done: Z.done, clean: g.bau.stats.clean, job: job.done, feier, t: t0 };
   };
   for (const seed of [11, 12]) {

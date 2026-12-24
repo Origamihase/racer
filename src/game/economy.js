@@ -110,7 +110,7 @@ const LANE = { use: 0.00012, ignore: 0.0001 };
 const LANE_CAUSE = 0.06;
 // So lange (Sekunden) bleibt ein Anlass im Gedächtnis, und so viel Stimmung muss er bewegt haben, um genannt zu werden
 const CAUSE_FADE = 45;
-const CAUSE_MIN = 0.02;
+export const CAUSE_MIN = 0.02;
 
 // Spendenbeträge in fünf Größen (die Alter-Skala lässt grüßen). Gewichte bei neutraler Stimmung und wie stark sie
 // sich mit der Stimmung verschieben (Gewicht · e^(tilt · (Stimmung − 0,5))): Bei guter Laune sitzt das Geld lockerer.

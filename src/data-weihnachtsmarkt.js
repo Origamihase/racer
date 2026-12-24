@@ -217,18 +217,19 @@ export const MARKT_KAUF = [
   'Die Hütte freut sich 😊🎄',
 ];
 
-// Zwei Sätze, die Adam zu Mitleidskäufen gesagt hat und die an jeden Stand passen
-const GESCHAEFT = 'Ich würde gerne diesen Mitleidskauf hier machen.'; // y5eaT0EBdb0 2:19
-const SCHLIMMER = 'Also es gab schon mal schlimmere Mitleidskäufe, finde ich.'; // 3-VHUGBulVs 2:45
+// Zwei Sätze, die Adam zu Mitleidskäufen gesagt hat und die an jeden Stand passen, auch an die Läden (data-platzladen.js)
+export const GESCHAEFT = 'Ich würde gerne diesen Mitleidskauf hier machen.'; // y5eaT0EBdb0 2:19
+export const SCHLIMMER = 'Also es gab schon mal schlimmere Mitleidskäufe, finde ich.'; // 3-VHUGBulVs 2:45
 /**
  * Der Einkauf als Szene (der Besitzer am 22.12.2026: „In dieser Szene steht Mini Adam wieder auf einer Kiste und führt
  * einen Mitleidskauf durch.“; game/marktkauf.js): was dabei gesprochen wird, je Einkauf in data-funde.js (EINKAEUFE, laden
  * 'weihnachtsmarkt', sein Text t). Jeder Satz ist wirklich so gefallen, meist an dem Stand, an dem Adam genau das gekauft
- * hat. rede: vor dem Kauf, je Satz wer ('adam' oder 'stand': die Leute dort) und was; dazu: Mini Adam, wenn er es in die
- * Kamera hält: Das gilt den Zuschauern, und die duzt er (der Eigentümer, 24.12.2026: „Adam duzt natürlich“). Am Stand
- * hat er oft gesiezt, solche Sätze gehören in rede. „…“ steht, wo der echte Satz weitergeht (eine Marke, ein halber
- * Satz). ding: was er in der Hand hat (models/mitbringsel.js). Was der Chat dazu schreibt (c in EINKAEUFE), wiederholt
- * keinen dieser Sätze.
+ * hat. rede: vor dem Kauf, je Satz wer ('adam' oder 'stand': die Leute dort) und was. Mini Adam redet dabei mit den Leuten am
+ * Stand und sieht sie an, die Kamera zeigt beide. Hat er den Satz im Video zu den Zuschauern gesagt, steht dahinter 'chat',
+ * dann schaut er in die Kamera (scenes/marktkauf.js). dazu: Mini Adam, wenn er es in die Kamera hält, das gilt immer den
+ * Zuschauern. Die duzt er (der Eigentümer, 24.12.2026: „Adam duzt natürlich“); am Stand hat er oft gesiezt, solche Sätze
+ * gehören in rede, ohne 'chat'. „…“ steht, wo der echte Satz weitergeht (eine Marke, ein halber Satz). ding: was er in der
+ * Hand hat (models/mitbringsel.js). Was der Chat dazu schreibt (c in EINKAEUFE), wiederholt keinen dieser Sätze.
  */
 export const MARKT_SZENE = {
   // rJJsTw6PGz8 4:21
@@ -240,14 +241,14 @@ export const MARKT_SZENE = {
   // rJJsTw6PGz8 10:30, 10:43
   'eine Schokobanane': { ding: 'schokobanane', rede: [['adam', 'Verfügen Sie über sogenannte Ladenhüter?'], ['adam', 'Haben Sie so eine Banane einfach mit Schokoüberzug?']], dazu: 'Ja, dann machen wir es so.' },
   // rJJsTw6PGz8 4:09 (damals noch mit „Leute“ am Ende, die Zuseher heißen im Spiel aber Partypeople), 12:20
-  'ein hässliches Schild': { ding: 'schild', rede: [['adam', 'Ein Stand für Mitleidskäufe.']], dazu: 'Das ist schon sehr primitiv, das gefällt mir schon sehr gut.' },
+  'ein hässliches Schild': { ding: 'schild', rede: [['adam', 'Ein Stand für Mitleidskäufe.', 'chat']], dazu: 'Das ist schon sehr primitiv, das gefällt mir schon sehr gut.' },
   // ynuKJTaPL-g 0:58, 1:00, 1:07
   'zehn Zimtsterne': {
     ding: 'zimtsterne', rede: [['adam', 'Was sind die leckersten Kekse, die Sie haben?'], ['stand', '… natürlich die Zimtsterne.']],
     dazu: 'Anscheinend ist das ein bisschen teurer, als ich dachte, ehrlich gesagt.',
   },
   // ynuKJTaPL-g 7:28 (auf dem Schild: 2,50 €), 7:43
-  'einen Teekerzenhalter': { ding: 'teekerze', rede: [['adam', 'Hier hab ich zum Beispiel einen schönen Teekerzenhalter für zwei fünfzig.']], dazu: 'Typisch weihnachtlicher Artikel auf jeden Fall.' },
+  'einen Teekerzenhalter': { ding: 'teekerze', rede: [['adam', 'Hier hab ich zum Beispiel einen schönen Teekerzenhalter für zwei fünfzig.', 'chat']], dazu: 'Typisch weihnachtlicher Artikel auf jeden Fall.' },
   // ynuKJTaPL-g 10:53, 7:25
   'drei Schokobananen': { ding: 'schokobananen', rede: [['adam', 'Drei Schokobananen hätte ich gerne.']], dazu: 'Wir fördern die Wirtschaft hier.' },
   // KFcfbK3_UnU 17:25, 14:48; der Pinguin: 14:44
@@ -261,29 +262,29 @@ export const MARKT_SZENE = {
   // KFcfbK3_UnU 17:25, 18:00
   'etwas zum Umklappen': { ding: 'wende', rede: [['adam', 'Bleiben Sie offen, bleiben Sie offen. Wir kommen mit Umsatz.']], dazu: 'Okay, dann nehmen wir den.' },
   // aW3LTbZewEs 8:35, 8:39
-  'ein schwarzes Schaf': { ding: 'schaf', rede: [['adam', 'Machen wir bei jedem Zehner voll?']], dazu: 'Hier, das schwarze Schaf der Familie.' },
+  'ein schwarzes Schaf': { ding: 'schaf', rede: [['adam', 'Machen wir bei jedem Zehner voll?', 'chat']], dazu: 'Hier, das schwarze Schaf der Familie.' },
   // aW3LTbZewEs 7:45, 8:20
   'Kopfhörer aus Wachs': {
-    ding: 'kopfhoerer', rede: [['adam', 'Was mir auffällt: total günstig.']], dazu: 'Nein, guck mal, wie geil.',
+    ding: 'kopfhoerer', rede: [['adam', 'Was mir auffällt: total günstig.', 'chat']], dazu: 'Nein, guck mal, wie geil.',
   },
   // aW3LTbZewEs 8:59, 9:01
   'Croissant-Ohrringe': {
     ding: 'croissant', rede: [['adam', 'Ich such ein progressives Geschenk.']], dazu: 'Ja komm, ich nehme die Croissant-Dinger.',
   },
   // aW3LTbZewEs 8:42, 9:17
-  'einen Weihnachtsmann': { ding: 'haekel', rede: [['adam', 'Noch mal ein bisschen Basteleien unterstützen, Chat.']], dazu: 'Das ist wirklich einer der schönsten Weihnachtsmänner, die ich jemals …' },
+  'einen Weihnachtsmann': { ding: 'haekel', rede: [['adam', 'Noch mal ein bisschen Basteleien unterstützen, Chat.', 'chat']], dazu: 'Das ist wirklich einer der schönsten Weihnachtsmänner, die ich jemals …' },
   // iuLY_5R3ZRc 1:37
   'gebrannte Mandeln': { ding: 'mandeln', rede: [['adam', GESCHAEFT]], dazu: 'Was ist denn das für eine geile Quittung hier?' },
   'eine Handvoll Lose': { ding: 'lose', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
   // rJJsTw6PGz8 4:09, QFg1HIviH9Q 5:55
-  'drei Würste': { ding: 'wuerste', rede: [['adam', 'Ein Stand für Mitleidskäufe.']], dazu: 'Ich würde diese drei Würste verschenken.' },
+  'drei Würste': { ding: 'wuerste', rede: [['adam', 'Ein Stand für Mitleidskäufe.', 'chat']], dazu: 'Ich würde diese drei Würste verschenken.' },
   // f5Xm8FcgHcM 10:24, 10:28 (am Fotoautomaten; „ich schenke Ihnen das einfach mal“, 11:04, galt den Leuten auf der Karte)
-  'eine Postkarte': { ding: 'postkarte', rede: [['adam', 'Guck mal da, wie schön, oder?']], dazu: 'Kein Grußtext, ist mir zu teuer.' },
+  'eine Postkarte': { ding: 'postkarte', rede: [['adam', 'Guck mal da, wie schön, oder?', 'chat']], dazu: 'Kein Grußtext, ist mir zu teuer.' },
   // Ku4PjFMt8CM 10:24, 10:26
   'eine Schneekugel': { ding: 'schneekugel', rede: [['adam', 'Da weiß ich gar nicht, wo ich mich entscheiden soll.'], ['stand', 'Kommt drauf an, Geschmäcker sind verschieden.']], dazu: SCHLIMMER },
   // nhZaoI9wXOE 12:12
   'Rettich-Mandeln': {
-    ding: 'rettich', rede: [['adam', 'Rettichgeschmack-Mandeln gibt es.']], dazu: 'Das würde mich ja mal interessieren.',
+    ding: 'rettich', rede: [['adam', 'Rettichgeschmack-Mandeln gibt es.', 'chat']], dazu: 'Das würde mich ja mal interessieren.',
   },
   // 5UPO34y5bkY 20:41, 20:44, 20:50, 21:07
   'eine Bananenwaffel': {

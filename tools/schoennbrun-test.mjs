@@ -351,7 +351,8 @@ function folgeUnterwegs(S, name) {
   let folgen = 0;
   for (const z of ['aus', 'leer', 'gefroren', 'kaputt']) {
     for (let i = 0; i < 10; i++) {
-      for (const name of ['Fulda', 'Kassel', 'Hanau', 'Würzburg']) {
+      // (Marburg und Hannover, weil Mini Adam dort oft fragt: Ohne sie waren es nur 4 von 160 Folgen)
+      for (const name of ['Fulda', 'Kassel', 'Hanau', 'Würzburg', 'Marburg', 'Hannover']) {
         const S = stream(60 + i, z, { upgrades: {}, best: {}, album: { n: 3 + i * 7, list: [], orte: {}, ziele: {}, z: {} } });
         const r = folge(S, name);
         folgen++;

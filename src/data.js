@@ -587,8 +587,9 @@ export const PARTYPEOPLE = {
     'Hallöchen aus dem Chat 👋', 'Endlich live! ❤', 'Haaallo Partypeople 🎊', 'Die Party kann beginnen 🎉'],
 };
 export const BRUNNEN_NOMI = [
-  'Folge {n} ist im Kasten. Ich finde, das Becken hat heute besonders geglänzt.',
-  'Ich habe den Brunnen geprüft: Das Wasser läuft, die Tauben sind zufrieden.',
+  // (nur, was an jedem laufenden Brunnen stimmt: Ein Becken hat nicht jeder, und Tauben sitzen nur an manchen)
+  'Folge {n} ist im Kasten. Ich finde, das Wasser hat heute besonders geglänzt.',
+  'Ich habe den Brunnen geprüft: Das Wasser läuft, die Kamera auch.',
   'BrunnenTV, Folge {n}: gesendet. Ich speichere diesen Brunnen unter Favoriten.',
   'Laut meinen Daten ist das ein ausgezeichneter Brunnen. Meine Daten irren sich nie.',
   'Das Plätschern liegt bei hervorragenden Werten. Ich bin beeindruckt.',
@@ -708,8 +709,8 @@ export const CHAT = {
   ],
   // im Regen ist der Chat besonders gesprächig
   rain: ['Morgen soll es regnen. Als Kind dachte ich, das ist eine Pflicht 🌧',
-    'Regenschirm festhalten, wie damals in Gifhorn ☂️', 'Regen in Full HD 🌧', '[wagen] Der Wischer hat Lampenfieber',
-    'Aquarium in Full HD 🐟', 'Bei dem Regen würde ich auch im Tesla übernachten, wie Adam ☔',
+    'Regenschirm festhalten, wie damals in Gifhorn ☂️', '[netz] Regen in Full HD 🌧', '[wagen] Der Wischer hat Lampenfieber',
+    '[netz] Aquarium in Full HD 🐟', 'Bei dem Regen würde ich auch im Tesla übernachten, wie Adam ☔',
     '[wagen] Wisch! … oder auch nicht 😂', 'Wischwasser noch voll? Sonst lernt Mini Adam gleich Wischwasser kennen 🧴'],
   // jemand ist zum ersten Mal da und stellt sich vor – das Sprachstudio begrüßt ihn dann mit Namen (studio.js update)
   newViewer: ['Hallo! Bin zum ersten Mal hier 👋', 'Hallo Chat, ich wurde geboren 👶',
@@ -802,8 +803,8 @@ export const CHAT = {
     'Hauptsache, Mini Adam ist gut angekommen ❤', 'Gut, dass der Chat zusammenlegt 😂',
     'Die Plüsch-Hände sind heil, das zählt 🧸',
     '„Ich vertusche seit drei Stunden, dass ich keine Ahnung von Autos habe“ 😂', 'Quittung? Betriebsausgabe! 🧾'],
-  heil: ['Keine Kratzer, keine Rechnung ✨', 'Sauber gefahren!', '[unfallfrei] Die Werkstatt hat heute frei 😎',
-    'Ohne eine Schramme 👏', 'Diesmal ganz ohne „Ich hab nichts gemacht!“ 😇'],
+  heil: ['Keine neuen Kratzer, keine Rechnung ✨', 'Sauber gefahren!', '[unfallfrei] Die Werkstatt hat heute frei 😎',
+    '[unfallfrei] Ohne eine Schramme 👏', 'Diesmal ganz ohne „Ich hab nichts gemacht!“ 😇'],
   // Trödeladam (game.js TROEDEL): wenn er lange steht, lange langsam ist, rechts auf der Autobahn trödelt oder eine
   // Runde vertrödelt hat – freundlich geneckt, je Anlass eigene Sätze, dazu manchmal ein Echo aus dem Chat. Der
   // Spitzname ist echt: Adam selbst, „Die Community nennt mich Trödeladam“ (https://youtu.be/CP-taJM775s?t=926), dazu
@@ -990,8 +991,8 @@ export const CHAT = {
     'Hauptsache voll 🔋', 'Preis recht fair bei dieser Station 😌', 'James rechnet schon 🤓',
     'Teuer, aber der Akku ist voll 😌', 'Ladestrom ✔️ Popcorn ✔️ weiter!', 'Ab sofort jede Fahrt nur 1 €. War Spaß 😂',
     'Volle Ladung für den Stream ⚡'],
-  // hart an der Leitplanke entlang
-  leitplanke: ['Leitplanke! 😬', 'Uff, die Leitplanke', 'Kratz kratz'],
+  // hart an der Leitplanke entlang – im Ort schrammt er am Bordstein, und neben der Landstraße steht auch keine
+  leitplanke: ['[ab] Leitplanke! 😬', '[ab] Uff, die Leitplanke', 'Kratz kratz'],
   shoulder: ['Standstreifen?! 😱', 'Polizei Gifhorn!!', 'Das ist keine Fahrspur!'],
   fiveJobs: ['Job erledigt ✅', 'Weiter so!', 'Noch ein Job weniger', 'Versprochen ist versprochen 🤝',
     'Jetzt wird gezahlt 😂', 'Challenge geschafft!'],
@@ -1154,7 +1155,8 @@ export const VOICES = {
   sprachstudioM: { label: 'Sprachstudio', pitch: 0.95, rate: 0.95 },
   // die Stadtpolizei im Gespräch nach der Verhaftung (STADTPOLIZEI): ruhig und amtlich
   stadtpolizei: { label: 'Stadtpolizei', pitch: 0.78, rate: 0.92 },
-  // die Leute an den Hütten der Weihnachtsmärkte (data-weihnachtsmarkt.js MARKT_SZENE)
+  // die Leute hinter dem Tresen: an den Hütten der Weihnachtsmärkte (data-weihnachtsmarkt.js MARKT_SZENE) und in den Läden an
+  // den Parklücken (data-platzladen.js LADEN_SZENE)
   stand: { label: 'Am Stand', pitch: 1.0, rate: 1.16 },
   // der Hausmeister von La Famila (data-lafamila.js): laut und in Fahrt
   hausmeister: { label: 'Der Hausmeister von La Famila', pitch: 0.7, rate: 1.2 },
@@ -1252,7 +1254,8 @@ export const STUDIO = {
       'Im Chat geht es gerade nur noch um die Farbe der Bank. Etwas Abwechslung täte gut.',
       'Der Chat ist noch dabei, schaut aber öfter auf die Uhr.',
       'Ich lese gerade öfter das Wort langweilig als das Wort Alter.',
-      'Der Chat hibbelt. Zwei wollen nach Siegen, einer will Pommes, und alle wollen Action.',
+      // (nichtsiegen: Mit Siegen im Navi wollten sie, was sie schon haben. 24.12.2026, wie die übrigen Sätze zu Siegen)
+      '[nichtsiegen] Der Chat hibbelt. Zwei wollen nach Siegen, einer will Pommes, und alle wollen Action.',
       'Die Stimmung im Chat ist verhalten. Da geht noch was.',
       'Im Chat läuft eine kleine Wasserfall-Diskussion. Du weißt ja, wie die enden.',
     ],
@@ -1274,7 +1277,8 @@ export const STUDIO = {
     [
       'Der Chat ist richtig gut drauf. Weiter so!',
       'Im Chat wird gelacht und fleißig geschrieben. Das gefällt den Partypeople.',
-      'Die Stimmung im Chat steigt. Es regnet Herzen.',
+      // (ohne „Die Stimmung steigt“: Hier landet sie auch, wenn sie eben noch besser war. 24.12.2026)
+      'Sehr viel Liebe im Chat. Es regnet Herzen.',
       'Der Chat hat Spaß. Mehrere wollen schon einen Clip.',
       'Gute Laune im Chat. Die Spendierhosen sitzen gerade locker.',
       'Der Chat feiert die Fahrt. Bimmel hurra, schreibt einer.',
@@ -1290,12 +1294,12 @@ export const STUDIO = {
       'Der Chat eskaliert komplett. Wenn das so weitergeht, brauchen wir ein zweites Sprachstudio.',
       'Die Stimmung im Chat ist auf dem Höhepunkt. Die tippen schneller, als ich vorlesen kann.',
       'Live-Eskalation! Der Chat tobt vor Freude.',
-      'Der Chat ist völlig aus dem Häuschen. So laut war es hier lange nicht.',
+      'Der Chat ist völlig aus dem Häuschen. Lauter geht es kaum.',
       'Im Chat herrscht Ausnahmezustand. Der schönste, den es gibt.',
       'Der Chat schreibt nur noch in Großbuchstaben. Das ist ein sehr gutes Zeichen.',
       '[rekord] Beste Stimmung! Der Chat will den Rekord von damals knacken, vierzehn Stunden sechsunddreißig.',
       'Der Chat feiert dich gerade. Sogar James kommt mit dem Zählen kaum hinterher.',
-      'So glücklich habe ich den Chat selten erlebt. Volle Fahrt voraus!',
+      'So glücklich sehe ich den Chat am liebsten. Volle Fahrt voraus!',
       'Kurzer Stimmungsbericht: lauter Herzen, lauter Ausrufezeichen, keine einzige Beschwerde.',
       'Ich habe sechzehn Fenster offen, und in jedem ist Party.',
     ],
@@ -1310,7 +1314,7 @@ export const STUDIO = {
       // belegt: EDj1s8gKIN8 (Ravensburg 25.05.2017) 41:33 „der Chat ist enttäuscht“ · iuLY_5R3ZRc (Bochum 23.11.2017)
       // 14:04 „der Chat ist entrüstet“ · UOBSMzpMcIM (Saarbrücken 31.01.2017) 3:47:10 „oh, der Chat ist sauer“
       'Der Chat ist enttäuscht.', 'Kurz zur Lage: Der Chat ist entrüstet.', 'Oh, der Chat ist sauer.'],
-    // (nur Sätze, die zu jedem Anlass passen: Hinter dem Einstieg steht der Grund, und vor „Die Rempler haben sie
+    // (nur Sätze, die zu jedem Anlass passen: Hinter dem Einstieg steht der Grund, und vor „Der Rempler hat sie
     // erschreckt.“ gähnte der Chat bis 16.12.2026 auch mal – Gähnen gehört zum Grund „langsam“, nicht hierher)
     ['Der Chat wird unruhig.', 'Der Chat ist etwas unruhig.', 'Im Chat wird gerade viel gemurrt.',
       // belegt: AMnB8bdbpdM (Hamburg 03.02.2017) 3:40:46 „Der Chat ist sich da nicht ganz einig.“ · R3Z_xuWR_9w
@@ -1324,7 +1328,8 @@ export const STUDIO = {
       // es.“ und 2:03:01 „Der Chat ist amüsiert gewesen.“ · b2M-VPNCCEk (Konstanz 18.05.2017) 2:46 „der Chat findet dich
       // auf jeden Fall sympathisch“ · EX5z_mABKS4 (Augsburg 04.05.2017) 29:50 „dann ist der Chat immer besonders gut
       // drauf“ · ul7OBS7nqoM (Dortmund 26.01.2017) 1:42:24 „der Chat und ich, wir sind ABF, allerbeste Freunde“
-      'Chat-Update: Der Chat feiert diese Aktion.', 'Der Chat feiert es.', 'Der Chat ist amüsiert.',
+      // (ohne „diese Aktion“ und „es“: Dahinter kommt auch „Das Ziel ist ganz nah“ oder gar kein Grund. 24.12.2026)
+      'Chat-Update: Der Chat feiert.', 'Der Chat kommt aus dem Feiern nicht heraus.', 'Der Chat ist amüsiert.',
       'Der Chat findet dich auf jeden Fall sympathisch.', 'Der Chat ist gerade besonders gut drauf.',
       'Du und der Chat, ihr seid gerade ABF. Allerbeste Freunde.'],
     ['Der Chat ist bester Laune.', 'Live-Eskalation im Chat!', 'Im Chat ist Party.',
@@ -1381,7 +1386,7 @@ export const STUDIO = {
       '{n} Mal haarscharf hintereinander. Der Chat steht Kopf.',
       '{n} Manöver am Stück. Im Chat fliegen die Mützen.',
       'Das war Nummer {n} in Folge. Ich komme mit dem Vorlesen nicht mehr hinterher.',
-      '{n} Mal knapp vorbei, und kein Kratzer. Der Chat ist begeistert.',
+      '[unfallfrei] {n} Mal knapp vorbei, und kein Kratzer. Der Chat ist begeistert.',
       'Eine Serie von {n}. Das wird der Clip des Streams.',
     ],
     tempo: [
@@ -1395,7 +1400,7 @@ export const STUDIO = {
       'Durch die Baustelle, und keine einzige Bake berührt. Der Chat applaudiert.',
       'Saubere Fahrt durch die Baustelle. So geht Präzision.',
       'Keine Bake hat gewackelt. Die Bauarbeiter würden winken.',
-      'Mit {kmh} im Schnitt durch die Gasse, und alles heil. Respekt.',
+      '[unfallfrei] Mit {kmh} im Schnitt durch die Gasse, und alles heil. Respekt.',
     ],
     // eine Spontan-Wette gewonnen (game/wetten.js; {name}: wer gewettet hat und nun zahlt)
     wette: [
@@ -1410,7 +1415,7 @@ export const STUDIO = {
   memory: {
     // zu Beginn eines Streams: ein Gruß ({nr}: der wievielte Stream) und ein, zwei Dinge, an die es sich erinnert
     hallo: ['Willkommen zu Stream Nummer {nr}.', 'Stream Nummer {nr}, schön, dass ihr alle wieder da seid.', 'Das ist unser {nr}. Stream zusammen.'],
-    erster: ['Unser allererster Stream. Ich bin gespannt, wohin es geht.'],
+    erster: ['Unser allererster Stream. Ich bin gespannt, wohin uns der Chat noch schickt.'],
     zuletzt: ['Beim letzten Mal gab es {folgen}, zuletzt in {ort}.', 'Letztes Mal gab es zum Schluss noch einen Brunnen in {ort}.',
       'Ich denke noch an {ort}, dort lief die Folge vom letzten Mal.'],
     // ({n}: Folgen im Album, {brunnenZahl}: verschiedene Brunnen darin – der Eigentümer, 19.12.2026, siehe STAMM_LINES.folge)
@@ -1419,7 +1424,7 @@ export const STUDIO = {
     geld: ['Der beste Stream brachte {geld}. Kein Druck.', 'Rekord-Einnahmen bisher: {geld}. Der Chat ist bereit.'],
     // nach einer Folge: wieder ({k}: der wievielte Besuch, {ort}) · rund ({n}: eine runde Zahl im Album) · neu ({n}: die
     // Folge, {brunnenZahl}: der wievielte Brunnen im Album)
-    wieder: ['Das war schon unser {k}. Besuch in {ort}. Der Brunnen hat uns wiedererkannt.', '{ort}, zum {k}. Mal. Wir sind hier schon Stammgäste.',
+    wieder: ['Das war schon unser {k}. Besuch in {ort}. Der Brunnen hat uns wiedererkannt.', '{ort}, zum {k}. Mal. Dort sind wir schon Stammgäste.',
       'In {ort} waren wir schon {vorher}. Der Chat erinnert sich auch.'],
     rund: ['Folge {n} im Album. Darauf einen Bananensaft.', 'Das war Folge Nummer {n}. Herr Schönnbrun ist stolz.',
       '{n} Folgen BrunnenTV. Wir schreiben Geschichte.'],
@@ -1433,7 +1438,7 @@ export const STUDIO = {
       // (knapp nur, wenn es eben haarscharf war: Ab 200 km/h trägt schon das gewöhnliche Überholen den Anlass. Code-Audit
       // 11 R78-A13, 24.12.2026)
       manoever: ['Die Überholmanöver kommen bestens an.', '[knapp] So knapp überholt, das lieben sie.', 'Jedes Überholen wird mitgezählt.'],
-      tempo: ['Das Tempo gefällt ihnen.', 'Sie mögen es, wenn der Tacho arbeitet.', 'So flott waren sie lange nicht unterwegs.',
+      tempo: ['Das Tempo gefällt ihnen.', 'Sie mögen es, wenn der Tacho arbeitet.', 'So flott darf es gern bleiben, schreiben sie.',
         // belegt (ab 160 km/h oder wenn es gut zum Ziel vorangeht): __8IG2GAO64 (Chiemsee 19.07.2018) 1:21 „die ziehen
         // schon an mir vorbei, ich muss Vollgas geben“ · nhZaoI9wXOE (Weihnachtsmarkt 2025) 11:05 „Mit jeden 2 € einfach
         // ein km/h schneller“ · Zjg-oUWHAnQ (Motorshow Essen 2022) 9:08: Der Tesla klingt beim Beschleunigen „wie früher
@@ -1446,13 +1451,16 @@ export const STUDIO = {
       ziel: ['Die Ankunft wird noch gefeiert.', 'Ein erreichtes Ziel vergessen sie nicht so schnell.'],
       nah: ['Das Ziel ist ganz nah, alle sind gespannt.', 'Gleich sind wir da, der Chat zählt schon mit.', 'Kurz vor dem Ziel, da fiebern alle mit.'],
       gruss: ['Der Gruß mit der Hupe kam gut an.', 'So ein Hupgruß geht ihnen ans Herz.'],
-      sauber: ['Sie loben die saubere Fahrt.', 'Kein Kratzer, das fällt ihnen auf.'],
+      // (kein Kratzer nur, wenn der Wagen in diesem Stream wirklich keinen hat. Der Eigentümer, 24.12.2026: „Das
+      // Sprachstudio meldet „kein Kratzer“, aber das Auto hat definitiv Kratzer abbekommen.“)
+      sauber: ['[unfallfrei] Sie loben die saubere Fahrt.', '[unfallfrei] Kein Kratzer, das fällt ihnen auf.',
+        '[wiedersauber] Seit der letzten Schramme fährst du richtig sauber, das loben sie.', '[wiedersauber] Schon eine ganze Weile kein neuer Kratzer. Das fällt ihnen auf.'],
       blitzer: ['Das Blitzerfoto macht gerade die Runde.', 'Das Blitzerfoto bekommt gerade viele Herzen.'],
       spur: ['Die linke Spur kam gut an.', 'Wer die linke Spur gespendet hat, ist sehr zufrieden.'],
       gebot: ['Das große Gebot ist Gesprächsthema.', 'So ein Gebot sieht man nicht alle Tage.'],
       spass: ['Die Aktionen sorgen für Stimmung.', 'Es wird viel gelacht.'],
       regen: ['[regen] Der Regen macht sie munter.', 'Der Wischer hat inzwischen einen Fanclub.'],
-      rekord: ['Der Zuschauerrekord beflügelt sie.', 'So viele waren lange nicht dabei.'],
+      rekord: ['Der Zuschauerrekord beflügelt sie.', 'So viele waren noch nie dabei.'],
       job: ['Die erledigte Challenge feiern sie noch.', 'Die eingelöste Challenge kam richtig gut an.'],
       brunnen: ['Die Folge BrunnenTV wirkt noch nach.', 'Alle schwärmen noch vom schönen Brunnen.', 'BrunnenTV hat sie glücklich gemacht.'],
       automat: ['Automaten-TV wirkt noch nach.', 'Alle schwärmen noch vom Kaugummiautomaten.', 'Automaten-TV hat sie glücklich gemacht.'],
@@ -1461,15 +1469,17 @@ export const STUDIO = {
     down: {
       // (den Anlass tragen auch die Leitplanke und die Baken: Von Remplern und den anderen spricht es nur nach einem Rempler.
       // Code-Audit 11 R78-A12, 24.12.2026)
-      blech: ['Die machen sich Sorgen um den Lack.', '[rempler] Die Rempler haben sie erschreckt.', '[rempler] Sie wünschen sich etwas mehr Abstand zu den anderen.'],
-      langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.',
+      blech: ['Die machen sich Sorgen um den Lack.', '[rempler] Der Rempler hat sie erschreckt.', '[rempler] Sie wünschen sich etwas mehr Abstand zu den anderen.'],
+      // (langsam: Der Chat murrt schon unter 125. Die Vergleiche mit Schnecke und Dampflok passen erst unter 90, wie im
+      // Chat. 24.12.2026)
+      langsam: ['Sie gähnen und wollen Tempo.', '[langsam] Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.',
         // belegt: wJGwctgE_lU (Social Eating 2017) 1:29:08: Der Chat schreibt alle 30 Sekunden „jetzt eskalier mal“ ·
         // GRBA3CXbrhk (Koblenz 31.05.2018) 2:12:50 „was machen Sie denn da mit dem Blaulicht, fahren damit … mit 20 km/h dann zum Einsatz?“ · coOu_iPZ6xQ (Sülze
         // 16.08.2018) 13:45 „der Stein soll an einem Schneckenrennen teilnehmen – der Stein wird gewinnen“ · yrzjiFv1ucU
         // (Elend 28.12.2017) 10:30: die Dampflok „mit ihren 2 km/h“ · XuR-yL3Ily0 (Malta) 4:02:09 „Vorhin hat jemand
         // geschrieben: langweiligster Stream ever“ und 59:18 „ich würde dir empfehlen, dass du die Zusammenfassung anguckst“
-        'Alle dreißig Sekunden schreibt einer: Jetzt eskalier mal.', 'Sie fragen, ob wir mit Blaulicht zwanzig fahren.',
-        'Ein Stein würde gegen uns das Schneckenrennen gewinnen, schreiben sie.', 'Die Dampflok im Harz wäre auch nicht langsamer, sagen sie.',
+        'Alle dreißig Sekunden schreibt einer: Jetzt eskalier mal.', '[langsam] Sie fragen, ob wir mit Blaulicht zwanzig fahren.',
+        '[langsam] Ein Stein würde gegen uns das Schneckenrennen gewinnen, schreiben sie.', '[langsam] Die Dampflok im Harz wäre auch nicht langsamer, sagen sie.',
         'Einer schreibt schon: langweiligster Stream ever.', 'Die Ersten empfehlen schon die Zusammenfassung.'],
       stau: ['Die wollen, dass du überholst.', 'Das Kennzeichen vor uns kennen sie inzwischen auswendig.', 'Der Vordermann hat im Chat schon einen Spitznamen.'],
       spur: ['[links] Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
@@ -1481,12 +1491,13 @@ export const STUDIO = {
         'Im Chat heißt er gerade Trödel Mini Adam.'],
     },
   },
-  // Kassensturz zwischendurch ({summe}) …
+  // Kassensturz zwischendurch ({summe}: was in der Kasse ist, also nach Bußgeldern und Schäden – so viel zeigt auch die
+  // Anzeige, zusammengekommen ist mehr) …
   total: [
-    'Kurzer Kassensturz: Bisher sind {summe} zusammengekommen. Danke an alle!',
+    'Kurzer Kassensturz: In der Stream-Kasse sind {summe}. Danke an alle!',
     'Das Sprachstudio meldet: {summe} in der Stream-Kasse. Vielen Dank, ihr Ehrenmenschen!',
-    'Zwischenstand: {summe} von euch für diese Fahrt. Der Chat ist heute großzügig.',
-    '{summe} sind bisher zusammengekommen. Das reicht für sehr viel Bananensaft.',
+    'Zwischenstand: {summe} in der Kasse. Der Chat ist heute großzügig.',
+    '{summe} liegen in der Stream-Kasse. Das reicht für sehr viel Bananensaft.',
   ],
   // … ein Gruß an jemanden, der neu im Chat ist ({name}) …
   greet: [
@@ -1551,7 +1562,7 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Mini Adam, erzähl doch mal die Raab-Story!' },
   // (when: nur, wenn es gerade stimmt – game.js FACTS)
   { voice: 'karla', text: 'Autobahn und Full HD! Kanzler Adam hätte lieber Vier K.', when: 'ab netz' },
-  { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab linkszu' },
+  { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab linkszu nichtrechts' },
   { voice: 'weronika', text: 'Mini Adam, wer am meisten bietet, steuert dein Navi. So ist das Gesetz.' },
   { voice: 'karla', text: 'Hallo Mini Adam! Schreib mal eine Zahl in den Chat. Aber bitte ohne Drei.' },
   { voice: 'william', text: 'Kappandramäßige Zusammenfassung bitte! Ich bin gerade erst reingekommen.', when: 'neuling' },
@@ -1606,7 +1617,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Werbepause: der Pizzaautomat im Ladepark. Heute garantiert nicht defekt. Vielleicht.' },
   // … Wetter und Verkehr …
   { voice: 'kassandra', text: 'Der Verkehrsbericht: Der Chat hat das Navi übernommen. Bitte mit allem rechnen.' },
-  { voice: 'karla', text: 'Das Wetter: heiter bis Alter, vereinzelt Mittelalter.' },
+  { voice: 'karla', text: 'Das Wetter: heiter bis Alter, vereinzelt Mittelalter.', when: 'trocken' },
   // (nur, wenn er wirklich rechts fährt und trödelt – der Eigentümer, 19.12.2026; ereignisse.js TROEDELT)
   { voice: 'kassandra', text: 'Verkehrsmeldung: Ein Mini Adam fährt rechts. Die linke Spur kostet eine Spende.', when: 'ab rechts troedelt linkszu' },
   // … Running Gags …
@@ -1621,7 +1632,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Ich verrate dir ein Geheimnis. Der Efeu grüßt den Dachs zurück.' },
   { voice: 'kevin', text: 'Hallo hallo hallo! Ich wollte nur sagen: Du bist der Beste. Tschüss du Betrüger!' },
   // … und zur Lage: Autobahn, Ort, Landstraße, später Abend …
-  { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab linkszu' },
+  { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab linkszu rechts' },
   { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
   { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
   // (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“ – spaet gilt von
@@ -1638,7 +1649,7 @@ export const DURCHSAGEN = [
   { voice: 'karla', text: 'Was für eine Folge BrunnenTV! Ich habe Gänsehaut bis in die Socken.', when: 'folge' },
   { voice: 'william', text: 'Schöner Brunnen! Den nehme ich in meine Sammlung auf!', when: 'folge' },
   { voice: 'weronika', text: 'Mini Adam, dein Akku ist müde. An der Ladesäule wartet schon das Popcorn.', when: 'akku' },
-  { voice: 'kevin', text: 'Akku leer, Laune voll! Und an der Säule bitte gleich Wischwasser nachfüllen!', when: 'akku' },
+  { voice: 'kevin', text: 'Akku leer, Laune voll! Und an der Säule bitte gleich Wischwasser nachfüllen!', when: 'akku heiter' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Popcorn mit Strom an der Ladesäule. Ein echter SkylineTV-Klassiker.', when: 'geladen' },
   { voice: 'weronika', text: 'Psst, Mini Adam. Hast du noch Popcorn übrig? Ich frage für einen Freund.', when: 'geladen' },
   { voice: 'william', text: 'Akku voll, Popcorn alle! So muss ein Ladestopp aussehen!', when: 'geladen' },
@@ -1650,11 +1661,11 @@ export const DURCHSAGEN = [
   // … Ziel und nächster Brunnen, die linke Spur (vor einem Blitzer warnt nie eine Durchsage: das tut nur OMI mit dem
   // Radarwarner) …
   { voice: 'weronika', text: 'Mini Adam, ich freue mich so auf den {brunnen}. Ist er wirklich so schön?', when: 'ziel' },
-  { voice: 'karla', text: 'Grüße an den {brunnen} in {ziel}! Wir kommen bald vorbei.', when: 'ziel' },
+  { voice: 'karla', text: 'Grüße an den {brunnen} in {ziel}! Wir kommen zu Besuch.', when: 'ziel' },
   { voice: 'kassandra', text: 'Das Navi meldet: Der {brunnen} ist ganz nah. Herr Schönnbrun bittet um Haltung.', when: 'nah' },
   { voice: 'weronika', text: 'Bis {ziel} ist es noch weit. Da kann noch jemand Siegen bieten.', when: 'weit offen nichtsiegen' },
-  { voice: 'william', text: 'Die linke Spur ist frei! Aber bitte trotzdem schön vorsichtig, Mini Adam!', when: 'links' },
-  { voice: 'kevin', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab faehrt' },
+  { voice: 'william', text: 'Die linke Spur ist frei! Aber bitte trotzdem schön vorsichtig, Mini Adam!', when: 'links ab' },
+  { voice: 'kevin', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab faehrt sauber' },
   // … und die Memes aus Wiki, Medien und Podcast (data-memes.js): Rollstuhl-Holger wartet in Hamburg (der Witz ist das
   // Warten, nie der Rollstuhl), Kanzler Adams erstes Gesetz und die Entschuldigungspflicht (Podcast, ohne Parteien),
   // lustige Namen über den Lautsprecher von La Famila in Gifhorn (Podcast; zwei weitere ruft der Markt selbst aus,
@@ -1696,7 +1707,7 @@ export const DURCHSAGEN = [
   { voice: 'karla', text: 'Popcorn reicht nicht. Der alte Mini Adam würde noch zweimal den Pizzaautomaten versuchen.', when: 'geladen' },
   { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt nachprüfen, ob das ein valider Brunnen war.', when: 'folge' },
   { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.', when: 'siegen offen' },
-  { voice: 'kassandra', text: 'Akku fast leer. An der Ladesäule gibt es gleich wieder Bananensaft.', when: 'akku' },
+  { voice: 'kassandra', text: 'Der Akku geht zur Neige. An der Ladesäule gibt es wieder Bananensaft.', when: 'akku' },
   // die Bürstenfrau (Grüne Woche, Januar 2026, und das Wiedersehen auf der Haus-Garten-Freizeit in Leipzig am
   // 07.02.2026): ihr Bürsten-Wunderland, die ausverkaufte Zahnbürste, die Bürstenbürste als Königin der Bürsten, der
   // Abschied „Bleiben Sie uns gebürstet“, die Hutbürste für den Opa eines Zuschauers. Sie bleibt ohne Namen, und
@@ -1716,7 +1727,7 @@ export const DURCHSAGEN = [
   { voice: 'karla', text: 'Abgestoppt und losgebürstet! Fröhliches Bürsten!' },
   // „Erfinder von IRL“ (Twitch-Clips: Zipline 12.10.2023, Wackelbrücke 31.03.2024, der Pokal für Joko und Klaas mit der
   // Aufschrift „… beim Erfinder von IRL, in Klammern Adam, damit das halt nicht unklar ist“, 26.04.2026)
-  { voice: 'william', text: 'Hier fährt der Erfinder von IRL. In Klammern Mini Adam, damit das nicht unklar ist.' },
+  { voice: 'william', text: 'Hier fährt der Erfinder von IRL. In Klammern Mini Adam, damit das nicht unklar ist.', when: 'faehrt' },
   // Wacken 01.08.2026 (Twitch-Clip „Adam gibt den Knossi-Mods etwas zurück“): Adam bot an, für die Mods zu
   // programmieren, „No KI, das heißt 100 % unqualifizierter Code, schlecht dokumentiert, viele Bugs … aber dafür
   // Handmade.“ Ein Zuschauer zitiert ihn
@@ -1845,7 +1856,7 @@ export const BOARD = {
   wiperSorry: [
     'Entschuldigung. Der automatische Scheibenwischer ist noch in der Beta.',
     'Der Scheibenwischer übt noch. Danke für die Geduld.',
-    'Die Scheibenwischer stehen. Das ist ein bekanntes Problem.',
+    'Der Scheibenwischer bleibt gern mal stehen. Das ist ein bekanntes Problem.',
     'Das war nicht ich. Das war die Beta-Software.',
   ],
   wiperPhantom: 'Regen erkannt. Ach nein. Doch nicht.',

@@ -1674,7 +1674,8 @@ console.log('PropSet.fill (Bewuchs der XXL-Welt): Reihen entlang der Straße');
     track.position.z = s;
     frame.updateMatrixWorld(true);
   };
-  /** Pläne wie planProps: Wald, Baumreihen, Höfe mit Giebel, Dach und Fenstern, Kleinigkeiten; über gut 3 km. */
+  /** Pläne wie planProps: Wald, Baumreihen, Dörfer (Häuser, Scheunen, Kirche, Zäune), Kleinigkeiten; über gut 3 km. */
+  const HOF = ['hallenhaus', 'siedlungshaus', 'fachwerkscheune', 'zwiebelturm', 'hecke', 'staketen'];
   const plan = (s0) => {
     const lists = [[], [], []];
     const n = 1500 + Math.floor(rnd() * 2500);
@@ -1686,12 +1687,8 @@ console.log('PropSet.fill (Bewuchs der XXL-Welt): Reihen entlang der Straße');
       const what = rnd();
       if (what < 0.7) addProp(L, [PROP.conifer, PROP.decid, PROP.bush, PROP.fern, PROP.kiefer, PROP.fels][Math.floor(rnd() * 6)], x, s, k, k * (0.9 + rnd() * 0.3), k, rnd() * 6.3, 0xffffff - Math.floor(rnd() * 0x202020));
       else if (what < 0.92) {
-        const [d, h, w, rh] = [6 + rnd() * 8, 3 + rnd() * 5, 6 + rnd() * 9, 2 + rnd() * 3];
-        const rot = rnd() * 6.3;
-        addProp(L, PROP.house, x, s, d, h, w, rot, 0xe8dcc8);
-        addProp(L, PROP.gable, x, s, d, rh, w, rot, 0xe8dcc8, h);
-        addProp(L, PROP.roof, x, s, d, rh, w, rot, 0x9a4a3a, h);
-        addProp(L, PROP['win' + Math.floor(rnd() * 4)], x, s, 1, 1, 1, rot, 0xffffff);
+        const name = HOF[Math.floor(rnd() * HOF.length)];
+        addProp(L, PROP[name], x, s, name === 'hecke' ? 0.8 + rnd() * 0.5 : 1, 1, 1, rnd() * 6.3, 0xe8dcc8);
       } else addProp(L, [PROP.deer, PROP.hide, PROP.bench][Math.floor(rnd() * 3)], x, s, 1, 1, 1, rnd() * 6.3, 0xffffff);
     }
     return lists;

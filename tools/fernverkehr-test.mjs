@@ -1052,12 +1052,12 @@ console.log('Im Verkehr: Traffic.formen und Gegenverkehr.formen');
   for (const d of abstaende) {
     const g = G.acquire(d % 2 ? 'kompakt' : 'transporter');
     g.group.position.set(-3.2, 0, -d);
-    G.cars.push({ v: g, s: 100 });
+    G.cars.push({ v: g, s: 100, rad: 100 }); // (rad: gefahrene Meter, danach rollen die Räder)
   }
   const neuG = G.cars.every((c) => c.v.formNeu === true);
   G.formen(0, 0, 1);
   const formenG = G.cars.map((c) => formVon(c.v));
-  G.cars[0].s += 0.04;
+  G.cars[0].rad -= 0.04;
   G.formen(0, 0, 1);
   check(neuG && G.cars.every((c) => richtig(c.v)) && G.cars.map((c) => c.v.radWinkel > 0).join() === abstaende.map((d) => d === 30).join(), `Gegenverkehr der Landstraße: Fahrzeuge auf ${abstaende.join(', ')} m zeigen nach formen die Form ihrer Seite der Schwellen (${formenG.join(', ')}), das nahe rollt`);
   // … und auch dort nimmt eins aus dem Vorrat sofort die Form seines neuen Platzes

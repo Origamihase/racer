@@ -162,6 +162,7 @@ Adam stellt sich gern als Promi vor und nimmt das sofort zurück: „ich bin ber
 - 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=837 · „famous in Germany“
 - 2023-05-03 · https://youtu.be/XRwjv__9TuI?t=5362 · Bergen: Er fragt einen Mann mit Stativ, ob der auch so ein berühmter Livestreamer sei
 - 2023-07-23 · https://clips.twitch.tv/TiredAthleticTildeHeyGirl-UAixDL1MqcTlbRM8 · Parookaville, die ganze Vorstellung: „Oh, Durchsage. Vielen Dank, hallo. Bin Promi. Tschüss.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1202 · Weeze, Adam hält jemandem ein Zeichen hin: „Hallo! Dieses Zeichen bedeutet, ich bin berühmt. Scannen Sie gerne.“
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=369 · Entschuldigung an die Schlange, „weil ich berühmt bin“: „Ich bin abgehoben. Deswegen habe ich jetzt eine Security-Crew.“
 - 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=1826 · Filmerlaubnis mit Bedingung: „Aber nur, wenn du im Hintergrund rufst, dass ich berühmt bin.“
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=319 · „rasender Reporter“
@@ -182,8 +183,9 @@ Rechtfertigung für alles, was schiefgeht, seit dem ersten Live-Abend im Januar 
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=1382 · Dortmund, zwei Livestreams filmen sich gegenseitig: „Wer ist denn jetzt nicht live?“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=3143 · „nicht live“ / „live ist live“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=7934 · warum man sich das anguckt: „Ja, aber es ist halt live.“ – „Live ist live.“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7109 · „Live is life“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7109 · Lüneburg, was er sagt, falls ihn die Dame von der Rezeption auf das bunte Zimmer anspricht: „Hey, sorry, du bist ja eine Nette und so, aber live ist live.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13337 · Bamberg, er stellt sich vor: „ich bin jetzt live auf youtube live is life“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=107 · Kapstadt, ein Vorwurf aus dem Chat: „Nachsynchronisiert.“ – „Nein, nein, das ist live. Live is live und so weiter und so fort.“
 - 2023-12-02 · https://youtu.be/Rk8wBt3yK2A?t=413 · „Manchmal wünschte ich mir, mein Format wäre nicht live.“
 - 2024-03-16 · https://youtu.be/Prc_B7Q2AHw?t=927 · „nie nicht live“
 - 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=1648 · „Aber das ist nicht live, oder?“ – „Wir sind live, ja, ja. Aber es guckt keiner.“
@@ -256,7 +258,8 @@ Spaßhafte Rechtevermerke und Herkunftsbehauptungen: Begrüßungen tragen 2017 e
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=14674 · Buxtehude: „Hey, Partypeople, Copyright Adam Wolke.“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=1033 · Heide Park, Wurfbude: „ich komme aus vermögendem Hause.“ Drei Bälle kosten 5 Euro, „da muss ich mal hinten wühlen“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7853 · Bad Kreuznach, an der Minigolfkasse: „Ich muss leider mit diesem Schein bezahlen, weil ich aus gutem Hause komme. Ist das ein Problem?“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4561 · „aus vermögendem Hause“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4561 · Lüneburg, nach den Farbbeuteln im Hotelzimmer: „Rezeptionistin, wir sammeln das alles auf, ich zahle gut, ich komme aus vermögendem Hause.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1040 · Lüneburg, an der Pralinentheke: „Komm, ich komme aus vermögendem Hause. Deswegen würde ich Brombeere zwei Stück nehmen, für Thomas und für mich.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2260 · Bamberg, Malte über seinen teuren blauen Schirm: „weil ich komme aus vermögendem Hause“. – „Du auch? Was für ein Zufall.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7550 · Bamberg, Malte prüft seine Kontoauszüge nicht, „weil ich habe es ja. Ich komme aus vermögendem Hause.“ – „Das kenne ich, das Problem.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=860 · Ludwigsburg, am 3D-Drucker der Stadtbücherei: „Jetzt ist es so, dass ich aus vermögendem Hause komme und mir eigentlich dann auch immer alles gleich kaufe. Wie viel würde ich für diese Maschine bezahlen“
@@ -280,6 +283,7 @@ Adam stellt eine Behauptung auf und nimmt sie sofort zurück. Die Formel zieht s
 - 2022-04-21 · https://youtu.be/Bo4WxVjRkkI?t=747 · Urteil nach dem ersten Gleitschirmflug: „Ja, ich habe es mir spektakulärer vorgestellt. Nein, Spaß.“
 - 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=754 · zu einer Kollegin am Bällebad: „Deswegen meine Frage, wie viel Eintritt möchtest du zahlen? Nein, Spaß.“
 - 2023-03-31 · https://clips.twitch.tv/EncouragingIronicCoffeeFUNgineer-Qx48iePLhXG_ScDM · Leuna, Eröffnung des Bällebads: Immer ein bisschen Steine von der Kulisse mitzunehmen, „ist immer eine gute Idee. Nein, Spaß.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1290 · Weeze, San Hejmo Festival, gerade aus Kanada zurück und zum Schweigen verpflichtet: „Was ich aber sagen kann, ist … Nein, Spaß. Keine Ahnung.“ … „Und selbst wenn ich Ahnung hätte, dann hätte ich gesagt, dass ich keine Ahnung habe.“
 - 2024-03-08 · https://youtu.be/oCXGwkaOkxw?t=303 · am Imbiss in Texas: „Ich frage sie, ob sie auch Salat haben. Nein, Spaß, um Gottes willen, was denkt ihr eigentlich? In Texas?“
 - 2024-03-16 · https://youtu.be/Prc_B7Q2AHw?t=23 · „Doppelspaß“
 - 2024-03-26 · https://youtu.be/4Fkmi5RofwM?t=129 · „78er Golem sagt, Frauen wollen nur große Männer.“ – „Ja, okay, dann sagt das mal meinen Frauen. Spaß, hallo, Spaß.“ … „Nein, Spaß, doppelt Spaß.“
@@ -320,12 +324,16 @@ Floskel, mit der Adam sich von allem Peinlichen distanziert, sogar von der einzi
 ### „Rezeption!“
 „Rezeption!“ ruft Adam, wenn gerade etwas eskaliert ist und er sich im selben Atemzug dafür entschuldigen möchte, auch wenn weit und breit niemand zuhört. Das Wort stammt vom 17. August 2017 aus Lüneburg: Auf dem Hotelbalkon probiert er bei Regen Farbbeutel aus, laut Fan-Wiki landet „eine nicht unwesentliche Menge der Farbe“ im Zimmer oder an der Tür, und er fürchtet, die Rezeption könnte den Stream sehen. Angerufen hatte sie vorher schon. Noch am selben Abend erklärt er den Ruf. Danach gilt er überall: in Hotels, aber auch gegenüber einem Versandhändler, einer Brunnentafel und einem Reißverschluss.
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1761 · Lüneburg, Adam erzählt den Anruf nach. Erst ging es um ein Verlängerungskabel, dann um die beiden Begleiter: „Sind jetzt andere mit Ihnen aufs Zimmer gegangen? Übernachten die auch bei Ihnen?“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3584 · Lüneburg, kurz vor den Farbbeuteln: „Hoffentlich ist die Dame, die unten in der Rezeption ist, morgen nicht diejenige“, die den Check-out macht, „ich traue mich wirklich nicht mehr, ins Gesicht zu gucken“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4114 · Lüneburg, nach den Farbbeuteln: „Es geht ja gar nicht darum, dass ich alles verwüste“ … „ich bin der Hoteltester“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3584 · Lüneburg, kurz vor den Farbbeuteln: „Hoffentlich ist die Dame, die unten in der Rezeption ist, morgen nicht diejenige“, die den Check-out macht, „ich traue mich wirklich nicht mehr, ihr ins Gesicht zu gucken“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4114 · Lüneburg, nach den Farbbeuteln: „Es geht ja gar nicht darum, dass ich hier alles verwüste. Ich will nur testen. Ich bin der Hoteltester.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4187 · Lüneburg, beim Test eines T-Shirts, an dem Flüssigkeit abperlen soll: „Ich kann da nichts dafür, und liebe Rezeption im Hotel, wir sehen uns bald wieder.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4561 · Lüneburg, nach den Farbbeuteln: „Rezeptionistin, wir sammeln das alles auf, ich zahle gut, ich komme aus vermögendem Hause.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6343 · Lüneburg, Adam erklärt das Wort: Wenn etwas eskaliert, „dass man dann einfach sagt“: Rezeption. Das heiße so viel wie „so war das nicht gemeint, ich konnte nichts dafür“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12532 · Lüneburg, am Ende des Abends fehlt ihm offenbar noch der WLAN-Schlüssel des Hotels: „da kann ich mich ja auch nicht mehr an die Rezeption trauen“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12532 · Lüneburg, gegen Mitternacht will er noch einmal auf Sendung gehen, hat aber den WLAN-Schlüssel des Hotels nicht: „da kann ich mich ja auch nicht mehr an die Rezeption trauen“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1722 · Lüneburg, das Zimmertelefon klingelt: „Rufen die Leute jetzt hier an, weil sie die Nummer rausgefunden haben? Cool, lass mal rangehen.“ … „Oder es ist die Rezeption.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4982 · Lüneburg, Bimbam rät im Chat, er solle sich an der Rezeption über das versiffte Zimmer beschweren: „Das ist schlimm, dass ich überlege, ob ich es wirklich mache.“ … „Aber ich glaube, sie hat die Lunte schon gerochen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5483 · Lüneburg, der Anruf von vorhin lässt ihm keine Ruhe: „Ich meine, ich komme aus gutem Hause. Ich habe doch nicht eskaliert, als ich heute eingecheckt habe.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7092 · Lüneburg, vor dem Gang zur Boulderhalle: „Rezeption. Wir können über alles reden. Also, ich habe ja auch meine Kreditkartendaten hier hinterlassen.“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=13106 · Braunschweig, am Tisch ging es gerade darum, wie viel Eis in den Gläsern der Strandbar steckt: „Okercabana, Rezeption. Nein, kleiner Spaß, super Laden.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7453 · Bamberg, zwei Wochen später läuft ein Nachbericht: wie er das Lüneburger Zimmer am Morgen danach geputzt hat. „Und dann kam der große Augenblick, der Gang zur Rezeption, um ein Zimmer abzugeben. Herzklopfen, Schweißausbrüche, schlaflose Nächte. Doch erst mal Schuhe putzen.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7010 · Bamberg, zwei Wochen nach Lüneburg mit laufender Kamera durchs nächste Hotel: „so tun, als wenn wir gar nicht in Full HD streamen“
@@ -336,6 +344,7 @@ Floskel, mit der Adam sich von allem Peinlichen distanziert, sogar von der einzi
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=9335 · Berchtesgaden, über das Hotelfrühstück: „Sorry, die Brötchen waren trocken. Rezeption. Jeder Tag ist ein neuer Anfang“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=9621 · Berchtesgaden, ein Lunchpaket bekommt er von der Rezeptionistin, „mit der ich mich noch nicht angelegt habe, weil ich dieses Zimmer noch nicht verwüstet habe“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=17291 · Berchtesgaden, im Hotelzimmer: „Womit kann ich denn rumwerfen? Ich brauche irgendwas zum Rumwerfen. Rezeption. Ne, ich esse das auf.“
+- 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=2526 · Berchtesgaden, zwei Monate später über eine andere Rezeptionistin: „Vielleicht ist sie ja so gechillt wie in Lüneburg, wo ich das Hotelzimmer verwüstet habe.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=10909 · Augsburg, zwei Rufe in einem Satz: „Polizei Gifhorn, Rezeption Lüneburg und so weiter.“
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=57 · Lahnstein, beim Einchecken: „Ich stand einfach bei der Rezeption und ich wollte schon“ … „ausholen und sagen, Rezeption. Und dann haben die mir gesagt, ja, sie bekommen ein Upgrade.“
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=473 · Lahnstein, der angeblich kaputte Reißverschluss funktioniert beim Vorführen erst und klemmt dann doch: „Ich wollte doch nur demonstrieren. Rezeption.“
@@ -467,7 +476,8 @@ Ausruf, wenn ein Spiel, eine Challenge oder ein Fahrgerät aus dem Ruder läuft.
 - 2023-10-12 · https://clips.twitch.tv/InnocentAwkwardBaguettePlanking-cYlPZu6LjS66X_et · Lauterbrunnen, an der Zipline ruft er es zehnmal hintereinander
 - 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=200 · New York, in einem Hochhaus sind zwei Etagen leer: „Warte mal ganz kurz, Spielstopp!“ … „Filmfehler!“
 - 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=1604 · „Spielstopp. Keiner benutzt irgendwelche Clips.“
-- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=272 · „Katastrophe. Stopp. Spiel, stopp.“
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=272 · Barcelona, die Kellnerin will gleich alles auf einmal bringen: „Nein, nein, nein, Katastrophe, stopp, Spielstopp.“ … „Gut, dass wir noch mal drüber reden.“
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=461 · Barcelona, es kommt immer mehr Essen auf den Tisch: „Was heißt Spielstopp auf Spanisch?“
 - 2025-09-13 · https://youtu.be/ZZD8PeUuVGM?t=1091 · Hotfoot Run: „Spielstopp! Spielstopp!“ … „Alle lachen, außer diejenige, bei dem sie da so reingefahren ist.“
 - 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=1729 · Laufband zu schnell: „Spielstopp! … Officer!“
 - 2026-08-08 · https://youtu.be/a385DXrIq7c?t=608 · eine Ladung sauberes Wasser gegen das Schmutzwasser: „Spielstopp!“ … „Hab vergessen, dass ich auch noch eine komplette Hose anhab“
@@ -511,6 +521,7 @@ Ab 2018 lesen eine Text-to-Speech-Stimme bzw. Bluetooth-Box Zuschauernachrichten
 - 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=279 · Wien: „Adam, der Gehweg ist Lava.“ – „Ja gut, dann fahr ich auf der Straße.“
 - 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=551 · Durchsage „Mein Name ist Adam, ich bin geboren, um Liebe zu geben“
 - 2019-01-31 · https://youtu.be/ah46fxqavtk?t=81 · auf der Flucht vor dem Wachdienst: „Hier ist Mama.“ – „Hallo Mama.“ … „Ist auch grad ein echt schlechter Zeitpunkt.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=2059 · Dettenheim, 2023, vor einem verlassenen Lokal: „Hallo Adam, bist du nun so fame und kaufst dir ein Restaurant? Wie cool ist das denn? Bietest du dann auch Coca-Lola an? Och, jetzt ist die Ampel wieder rot.“
 - 2023-09-16 · https://clips.twitch.tv/FreezingDistinctGiraffeCclamChamp-op-0Gj-4y-du8ACt · Krakau: Eine Durchsage verspricht auf Polnisch Autogramme deutscher Fernsehstars, und zwar mit Adams Stimme. „War das meine Stimme? So spreche ich Polnisch ohne Akzent? Das ist ja geil.“
 - 2024-06-16 · https://clips.twitch.tv/AbstruseTentativeTofuWoofer-IzPYZQuEjxJb9HmO · Hannover, nach dem Gespräch mit einer Taubenfreundin: „Tauben sind Drohnen!“ … „Die Pappetaube wird deine Frequenzbänder stören! Run!“ Auch im Video: https://youtu.be/fY5BlgRN4Mk?t=1228
 - 2024-12-31 · https://clips.twitch.tv/CulturedObliviousSowNerfRedBlaster-IW_OBO7rEQ1NiUPN · Köln, Silvester, eine gespendete Eilmeldung: „Die erste Käsemondlandung steht 2025 bevor.“ Adam: „Vielen Dank für diese Eilmeldung. Wir schauen noch, ob wir das journalistisch so aufwerten“
@@ -746,6 +757,7 @@ Frühes Fake-Format (ab 2015): Adam präsentiert Mülleimer wie Luxusprodukte, e
 Schon 2017 wird unterwegs nachgeschaut, ob auf einer Flasche noch Pfand ist, und Adam will einer Kundin den Euro für ihren Einkaufswagen geben, obwohl der gar keinen kostet. Im Ausland ist es jedes Mal ein Thema, dass es dort kein Pfand gibt: in Polen, England, der Schweiz und auf Malta, wo er sich später selbst berichtigt. 2024 und 2026 sieht er im Supermarkt, wie es hinter dem Automaten weitergeht.
 - 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=2224 · Hamburg, 3.2.2017, ein Begleiter erklärt die Regale an den Mülleimern: „Hamburg ist immer sehr sozial. Wir haben hier überall so Pfandregale aufgestellt.“ [kein Gag]
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5757 · Gelbensande, an der Wasserskianlage möchte Adam die Minigolfschläger über den Feierabend hinaus behalten: „Ich frage für einen Freund“ … „Und würde sogar einen üppigen Pfand zahlen, den ihr mir dann zurücküberweist.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6932 · Lüneburg, vor dem Losgehen noch schnell die Frage, ob da Pfand drauf ist: „Ja, ich glaube, ja. Nee, das kommt aus Österreich, deswegen nicht.“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=3526 · Gifhorn, vor dem Supermarkt: „man kriegt doch normalerweise, wenn man Einkaufswagen zurückbringt, 1 Euro zurück. Ich habe jetzt noch 1 Euro übrig.“ … „Wo ist der nächste Erwachsene?“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=8480 · Gifhorn, so fasst er es am selben Abend zusammen: Er habe einer Frau „einen Euro geben wollen, obwohl diese Einkaufswagen keinen Pfand haben“
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=1230 · Köln, mitten in einem Gespräch über volle Bahnhöfe: „Warte, ich guck kurz, ob hier noch Pfand drauf ist. Nee, ist nicht.“
@@ -763,6 +775,7 @@ Schon 2017 wird unterwegs nachgeschaut, ob auf einer Flasche noch Pfand ist, und
 - 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=2287 · Hannover, ein Zauberer macht eine verbogene Dose wieder voll: „Verstehst du das?“ – „Ich verstehe doch die ganze Sendung hier schon nicht.“ Lag die Dose schon vorher da? Dann „wäre es schon längst weg, weil da Pfand drauf ist“.
 - 2024-08-22 · https://youtu.be/gnnqAqx1kZc?t=107 · Gamescom 2024, ein Streamer sammelt auf der Messe Flaschen für den guten Zweck: „Ich habe noch drei Pfandflaschen in meinem Zimmer. Wenn ich die morgen mitnehme und wir uns wieder zufällig im Stream begegnen, dann kann ich sie dir exklusiv geben“
 - 2024-08-27 · https://youtu.be/8NhQ1MFGqrM?t=16 · Sylt, jemand stellt vor einem Laden eine Pfandflasche ab, der Betreiber kommt heraus: „geht ja nicht, wir haben eine Sondermüllverordnung“. Adam: „Also herzlich willkommen auf Sylt.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=65 · Mittweida, 2024, der Beifahrer soll die Flaschen im Auto „einfach ignorieren“: „Das ist auch wahnsinnig schwierig, im Supermarkt dran zu denken, dass man die ganzen Pfandflaschen im Auto hat.“
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=910 · Königsbrunn, 2024, hinter dem Pfandautomaten: „Wir haben hier eine volle Flasche. Wie kommt das?“ – „Das kommt tatsächlich mal vor“ … „Oh nein, denen geht es ja gar nicht gut.“
 - 2026-02-23 · https://youtu.be/1id6oxNrd5k?t=359 · Königsbrunn, 2026, Praktikum an der Kasse: „Der piept immer doppelt. Ich habe immer Angst, dass er extra berechnet.“ – „Genau, das ist wegen dem Pfand.“
 - 2026-02-23 · https://youtu.be/1id6oxNrd5k?t=688 · Königsbrunn, 2026, der Chat passt auf: „hat der Kunde einen Pfandbon in der Hand? Chat, ich guck heimlich kurz.“ – „Den kriegst du ganz zum Schluss.“
@@ -916,6 +929,48 @@ Kamera, Mikrofon, kleines Team: Passanten halten Adam immer wieder für einen Ma
 - 2026-04-26 · https://youtu.be/ilYym2LFz14?t=1229 · Bröllin, als er mit laufendem Livestream in einer Fernsehshow landet: „Ich war im Fernsehen, versehentlich.“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=404 · Deichbrand-Festival: „Wofür dreht ihr?“ – „Ich mach Twitch.“ … „Wie wär's mit NDR?“ – „Das ist geil.“ Die Lösung: „Dann blenden wir einfach bei YouTube bei der Zusammenfassung das NDR-Logo ein.“
 
+### „Strich für mich, okay“: Adam und die Restaurantsendung
+Zu Hause schaut Adam mit dem Chat gern „Rosins Restaurants“, eine Fernsehsendung, in der ein Koch Lokale retten soll. Wer sich danebenbenimmt, bekommt einen Strich, auch der Koch, der Sprecher und Adam selbst. Bilder, die das Fernsehteam durch Sträucher gefilmt hat, sammelt er im Ordner „Takes durch die Blätter“. Nach der Folge sucht er mit dem Chat, was aus dem Lokal geworden ist, und zweimal ist der Besuch in einem Video zu sehen: im Januar 2023 in Langgöns, wo die Wirtsleute vom Dreh erzählen, und im Juli 2023 in Dettenheim, wo das Lokal schon zugewachsen ist.
+- 2023-01-06 · https://youtu.be/c75Xdy4OaVI?t=31 · zu Hause, 2023, die Anreise in der Sendung kommt ihm komisch vor: „So, Bahnexperten, ist das Footage rückwärts abgespielt worden?“
+- 2023-01-06 · https://youtu.be/c75Xdy4OaVI?t=37 · zu Hause, 2023, in der Folge wird der Dreh abgebrochen: „Ich habe das Gefühl, er macht es auch ein bisschen für den Content.“
+- 2023-01-06 · https://youtu.be/c75Xdy4OaVI?t=40 · zu Hause, 2023, der Plan fürs Wochenende: „wir gucken gleich nach, nicht spoilern, ob der Laden noch existiert. Wenn ja, dann besuche ich den gerne am Sonntag.“
+- 2023-01-06 · https://skylinetv.live/wiki/index.php?title=06.01.2023_Cozy-Stream_mit_USA-Eskalation_von_Zuhause · zu Hause, 2023, laut Fan-Wiki läuft an diesem Freitag die Folge über das Gasthaus in Langgöns, und Adam weiß noch nicht, dass er die Wirtsleute zwei Tage später trifft. Der Stream dauert 7 Stunden und 17 Minuten
+- 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=61 · Langgöns, 2023, vor dem Lokal: „Vielleicht haben wir Glück, vielleicht haben wir Pech, nicht wahr? Es riecht nach Rosinen.“
+- 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=167 · Langgöns, 2023: „Ich bin drin. Ja, es sieht einfach eins zu eins aus wie im Fernsehen.“ … „wir haben uns wieder sechs oder sieben Stunden damit verquatscht.“
+- 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=1922 · Langgöns, 2023, nach dem Gespräch mit den Wirtsleuten: „ich werde jegliche weitere Fernsehsendungen noch ein bisschen kritischer betrachten.“
+- 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=1934 · Langgöns, 2023, Bilanz als Fernsehkritiker: „Wir haben sogar gemerkt, dass dieser Intercity rückwärts fährt. Nur, dass die Bahn nicht hier hält.“
+- 2023-01-08 · https://skylinetv.live/wiki/index.php?title=08.01.2023_Besuch_des_Gasthauses_Sch%C3%BCtz · Langgöns, 2023, laut Fan-Wiki hat die Zusammenfassung schon nach zwölf Stunden über 120.000 Aufrufe
+- 2023-02-05 · https://youtu.be/TRqT3vSdwxg?t=516 · Erfurt, 2023, auf einer Messe, Gespräch über gestellte Fernsehsendungen: „Ich hab zum Beispiel zwei Rosins-Restaurants besucht“. Beim einen war es ganz anders gewesen als gezeigt, die Wirtin im anderen war offenbar „recht zufrieden auch mit dem Dreh“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=27 · zu Hause, 2023, das Fernsehteam filmt durch Zweige: „Das ist so eine geile Compilation. Ich habe einen Ordner, Takes durch die Blätter.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=41 · zu Hause, 2023, vorbereitet wie selten: „Beim letzten Mal habe ich den Rechner nicht einfach runtergefahren, sondern habe das alles gespeichert.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=104 · zu Hause, 2023, die Liste ist noch fast leer: „Strich für mich, okay. Einer muss ja den Anfang machen.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=342 · zu Hause, 2023, den Satz des Sprechers „Eine alte, völlig verdreckte Unterhose.“ möchte Adam auf einem Knopf haben, für unterwegs: „super cool, wenn man den Kontext nicht kennt“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=455 · zu Hause, 2023, Adam spielt den Koch nach: „Leg ich da die Unterhose hin und sag, weißt du, was das Problem ist? Ich muss die ganze Zeit auf diese Unterhose gucken.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=497 · zu Hause, 2023, weggeworfen, und schon ist sie wieder da: „Wie Regen, der immer wieder in die Natur zurückfindet, findet die Unterhose immer zurück zur Natur.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=554 · zu Hause, 2023, das Lokal des Kochs würde er gern testen, live geht es wohl nicht: „Ich kann ja mein Essen fotografieren.“ … „Meine Meinung lasse ich mir nicht nehmen.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=630 · zu Hause, 2023, auch der Sprecher bekommt einen Strich: „Wir wissen nicht, wie der Sprecher aussieht. Wir müssen ihm ein Fantasie-Avatar bald geben.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=639 · zu Hause, 2023, das Malprogramm: „Da ich zu faul bin, das Werkzeug zu wechseln, mache ich jetzt einen Strich, indem ich ein I mache.“ … „Ja, dann mache ich eine Pipe. So. Ja, das war bequem.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=986 · zu Hause, 2023, der Koch streicht Sprüche an der Wand durch, die er für Floskeln hält: „Frank Rosin macht einen Strich durch die Sprüche und ich mache einen Strich bei Frank Rosin. Na ja, wer sitzt jetzt am längeren Hebel?“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=1026 · zu Hause, 2023, ob das neue Gericht gelungen ist? „Zumindest würde das sonst vom Plot keinen Sinn machen, wenn es jetzt nicht schmecken würde.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=1238 · zu Hause, 2023, seine Partnerin schaut herein, und der Chat fordert einen Strich für sie: „Du kannst mir nicht ohne Begründung einfach den Strich geben.“ – „Ich hab da nie nach Begründung gefragt bei irgendwelchen Strichen.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=1343 · zu Hause, 2023: „Ja, ich muss jetzt noch ein bisschen reagieren. Das ist harte Arbeit für Streamer.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=1403 · zu Hause, 2023, nach der Folge wird recherchiert: „Jetzt ist die spannende Frage. Wer hat das Restaurant übernommen? Wurde es übernommen?“ … „So, zeigt her eure Links.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=1446 · zu Hause, 2023: „Hey, lass doch mal hinfahren. Ich hätte schon Bock, das jetzt mal in einem der nächsten Streams mir anzuschauen.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1528 · Dettenheim, 2023, sechs Tage später am See: „Wo ist die Unterhose? Ja, die war ja damals an der Treppe platziert.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1679 · Dettenheim, 2023, am Kiosk: „Hallo, ich bin Tourist. Ich gucke immer, was aus diesen Rosins Restaurants geworden ist.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1699 · Dettenheim, 2023, ob er ein Fan des Kochs sei: „Mal so, mal so. Ein paar Sachen kritisiere ich dann auch mal ganz offen.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1786 · Dettenheim, 2023, die Treppe ist zugewachsen: „Selbst wenn ich jetzt hier irgend so eine Unterbuchse dabei gehabt hätte, wir hätten das gar nicht nachstellen können.“ – „Natur.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=2095 · Dettenheim, 2023, warum man den Garten in der Sendung nie sieht: „Wahrscheinlich, weil er zu schön ist. Also war, jetzt nicht mehr, aber passt nicht zur Storyline.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=2115 · Dettenheim, 2023, die beiden drehen ihre eigene Folge: „Marcel, in zwei Stunden kommen 20 Testesser. Da müssen wir uns ins Zeug legen.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=2132 · Dettenheim, 2023, eine Durchsage mit verstellter Stimme: „Schön, noch einmal in deinem Stream zu sehen, was für eine Glanzleistung ich auch hier wieder geleistet habe.“ – „Dankeschön, Parodie-Stimme.“
+- 2023-11-26 · https://youtu.be/BM5ZgRnkHRg?t=1111 · Düsseldorf, 2023, unterwegs zu den Eismaschinen spricht er sich selbst den Off-Text: „Adam, der Erfinder von IRL, macht sich auf den Weg zum Eisstand. Wird ihm das Eis zusagen oder muss der Sternekoch“ Rosin „nachhelfen? Sehen Sie gleich nach der Werbung.“
+- 2024-12-29 · https://skylinetv.live/wiki/index.php?title=29.12.2024_Cozy_Stream_Rosins_Restaurants · 2024, zwischen den Jahren, ein ganzer Sonntagnachmittag mit der Sendung: laut Fan-Wiki von 15:45 bis 20:30 Uhr, in der Spitze 2.803 Zuschauer
+- 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=606 · Hamburg, 2025, auf St. Pauli dreht gerade ein Fernsehteam: „Ach, das ist Rosin?“ – „Ah, witzig, den habe ich neulich wieder gesehen, weil ich produktionstechnisch mit eingebunden war.“
+- 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=615 · Hamburg, 2025, Adam erklärt dem Chat, was da passiert: „Da wird dann jetzt nochmal künstlich der Abgang extra gefilmt, damit sie es dann einschneiden können.“
+- 2025-03-08 · https://clips.twitch.tv/InquisitiveElatedLatteTebowing-dSYfSu5CLIlhYnny · Hamburg, 2025, aus demselben Stream: „Ich werfe mal ein Gruß rein, gucken ob er mich wieder erkennt.“ … „Vielleicht stehen wir gerade im Hintergrund.“ Auch im Video: https://youtu.be/zUaG_5Y-IbU?t=603
+- 2025-03-09 · https://youtu.be/t0DozIeITSU?t=524 · Hameln, 2025, sein kürzestes Interview dauerte zehn Sekunden. „Aber ich packe es auf meine Referenzkarte. Bei Twitch bin ich einfach Rosin Interview Experte 3000.“
+- 2025-09-03 · https://skylinetv.live/wiki/index.php?title=03.09.2025_Cozy_Rosin_Reaction · zu Hause, 2025, noch ein Abend mit der Sendung: laut Fan-Wiki viereinhalb Stunden, von 16:59 bis 21:30 Uhr
+
 ### „Ich bin nämlich Hundeflüsterer von Beruf“: Adams erfundene Berufe
 Wenn unterwegs jemand wissen will, was Adam beruflich macht, erfindet er gern etwas. Das Fan-Wiki sammelt diese erlogenen Berufe in einer eigenen, ausdrücklich unvollständigen Liste: 45 Einträge von März 2017 bis Juni 2023, gut die Hälfte davon aus dem Jahr 2020. Die Masche ist älter als der Donnerstagsstream: Schon beim Speeddating hat er nach eigener Erzählung „bei jeder was anderes gesagt“, um zu sehen, „was für einen Humor die haben“.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=8825 · Berlin, am Telefon mit einem Sprechtrainer: „Also ich bin eigentlich Rapper, mein Name ist MC Adam, also es ist mein Pseudonym“
@@ -1030,6 +1085,7 @@ Adam erfindet ständig Sender und Kanäle: früh „Skyline-Fernsehen“ und „
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=11562 · MückenTV wird abgelehnt: „soll jemand anderes machen, zu viel Arbeit“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=2973 · Unwetter-Ersatzstream in Osthessen: „Aber genug BahnTV. Kommen wir zum Spielplan.“
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1300 · dem Taxifahrer genannt: „Einfach ZuckerwattenTV eingeben.“ … „Ich gebe Ihnen die Karte, das ist asozial.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=579 · Weeze, ein Festivalbesucher fragt nach dem Kanal: „Normalerweise zeige ich immer Tiervideos, aber heute bin ich auf dem Festival. Deswegen nächste Woche die große Panda-Staffel. Erste Folge: Panda und sein Lebensumfeld.“
 - 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=571 · Warstein, aus dem Heißluftballon auf die Autobahn gezoomt, als amerikanischer Verfolgungsjagd-Sender: „Welcome to Chase Network. We chase cars“. Als Clip: https://clips.twitch.tv/LittleKindDootCeilingCat-VgzVMhWAaLO_AHfv
 - 2024-07-27 · https://clips.twitch.tv/IgnorantCalmDurianBatChest-q-CoRxSS1N4ylJ3e · Paris, alle halten das Team für Fernsehleute: „I'm from the German TV. The channel is DDR1. That's from East Germany, the TV station.“ Auch im Video: https://youtu.be/hA0KKxJvyhM?t=225
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=665 · „Zwischen-den-Beinen-TV“
@@ -1146,6 +1202,7 @@ Adam analysiert Werbung, Flyer und Schilder: Apostroph-Fehler, Comic Sans, sinnl
 - 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=667 · das bestellte Presseschild ist winzig: „Das ist vielleicht nicht in der Größe, wie wir dachten, aber es ist trotzdem okay, glaube ich.“
 - 2022-09-17 · https://youtu.be/WXz9liC7OtA?t=431 · Comic Con Freiburg, Brosche in Comic Sans: „ich habe die lustigste Brosche gefunden die ich jemals auf einer Messe gefunden habe“
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=1051 · „Mike's Mystery Box“ mit zu hohem Apostroph: „Ich weiß nicht, ob da jemand gesabbert hat“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=446 · Weeze, Adam bemalt ein Schild für den Schilderwald des Festivals, der Chat hat eine Idee: „Nein, wir schreiben nicht ‚Notausgang‘ auf das Schild drauf, Leute. Das ist jetzt gerade lustig, in einer Ernstsituation nicht.“ Am Ende steht offenbar „Schild“ darauf (7:33): „Ich finde ‚Schild‘ so primitiv. Ich finde das cool.“
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=612 · Epcot, nach der Bootsfahrt durch die Landwirtschaft: „überall sind Schilder, die keiner liest“
 - 2025-02-15 · https://youtu.be/iELgQN57kLc?t=540 · Internetadresse mit Tippfehler: „Da hat der kleine Sohn die Domain registriert.“
 - 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=484 · über Leerzeichen, wo keine hingehören: „das ist ideal für Hausstaubmilben“
@@ -1220,6 +1277,7 @@ Gags rund um den Kameramann: Er läuft rückwärts („gehört zum guten Ton“)
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=9826 · Hannover, ein Zuschauer zählt mit: „Der Kameramann fragt mich gerade, ob 37 Mal viel ist.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6956 · „Ehrenmann, weil du ein ehrenamtlicher Mann bist“
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1276 · Kapstadt, Einweisung für den südafrikanischen Kameramann: „dass die Zoom-Eskalation heute natürlich genauso gerne ausbleiben kann wie sonst“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=382 · Kapstadt, zwei Tage später filmt Cynthia: „Oh, das war ein ganz schlechter Zoom.“ – „War es irgendwie so auf mein Näschen oder so?“ – „Ja.“ Der Chat zählt mit und jubelt: „Endlich Adams Nase in Großaufnahme.“ (7:03)
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=8249 · Kapstadt, ohne Kameramann: Er stellt die Kamera ab, rennt weg und freut sich beim Zurückkommen über die Zuschauer, „Wow, ihr seid noch da. Cool.“ (2:17:51)
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=2365 · Bielefeld: „Können wir ein bisschen nach links gehen?“ – „Ja, damit Deus gleich gegen die Bank läuft, die hinter ihm ist. Obacht.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=4766 · „gehört zum guten Ton“
@@ -1227,11 +1285,56 @@ Gags rund um den Kameramann: Er läuft rückwärts („gehört zum guten Ton“)
 - 2019-06-15 · https://clips.twitch.tv/AttractiveDrabLEDJKanStyle · Enschede: „Ich zoome wie so ein Drittklässler!“
 - 2020-01-29 · https://youtu.be/JLiJ4u_J_-0?t=1259 · Wüstencamp: „Das ist unser 16K-Zoom.“
 - 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=375 · „Der Stream in Deutschland auf Twitch mit dem stärksten Zoom“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=555 · Weeze, wer springt Bungee? „Ganz kreativer Vorschlag jetzt gerade im Chat: Kameramann springt und ich halte die Kamera.“ Dreieinhalb Minuten später meldet sich Kameramann Flo wirklich
 - 2023-09-09 · https://clips.twitch.tv/LittleKindDootCeilingCat-VgzVMhWAaLO_AHfv · Warstein, vom Ballon auf die Autobahn: „Na, liebe Leute, welcher Stream hat den krassesten Zoom, ha?“ Auch im Video: https://youtu.be/vjdKsrctiBo?t=577
 - 2024-07-20 · https://clips.twitch.tv/BitterPeacefulHyenaOSsloth-WIfVFeitOuz_hSEl · Hamburg, der Chat gibt Anweisungen und das Bild fährt tatsächlich zurück: „Oh, sehr gut. Seit wann könnt ihr den Kameramann steuern?“
 - 2024-07-26 · https://youtu.be/JPueL2uHDsg?t=997 · Flaggenraten, der Chat korrigiert: „Okay, danke schön. Ihr habt besseren Zoom als ich.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=161 · Mittweida: „Da vorne ist ein weiterer Kameramann von mir. Ah ne, ist derselbe.“
 - 2025-06-07/08 · https://youtu.be/UTriIJ2nwDo?t=155 · „Ich stehe wie immer professionell außerhalb des Bildes.“
 - 2026-05-28 · https://youtu.be/ioMFRR0NN_8?t=1362 · „ich spreche mich hiermit für eine Lohnerhöhung aus“
+
+### „Erzähl mal einen Witz“: Adam, Guides und Passanten unter Zugzwang
+Kaum sagt man, dass man in der Unterhaltungsbranche arbeitet, heißt es „ja erzähl mal einen Witz“: Darüber macht sich Adam schon 2017 in Weingarten lustig. In den Streams kommt die Aufforderung aus dem Chat und 2023 von Gästen im Bällebad, und Adam reicht sie gern an Guides und Passanten weiter. In Lüneburg warnt er alle künftigen Guides davor. Heraus kommen meistens Flachwitze. Der Unterhosenwitz aus den Durchsagen hat einen eigenen Abschnitt.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=9940 · Coburg bei minus 9 Grad: Es wird der kürzeste Försterwitz erzählt. Rückfrage: „Wo kommt der Förster vor?“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=9379 · Hamburg, Wunsch eines Zuschauers: „bitte erzählt einen Witz und macht mich zu einem glücklichen Zuschauer“. Adam gibt ihn sofort weiter: „Tim, kennst du einen guten Witz?“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=11328 · Erfurt, eine Woche vor dem Stream in Dresden: „Kennt ihr schon den Witz über Dresden? Ja, ich auch nicht.“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=9593 · Weingarten: „Ich will ja auch gar nicht die ganze Zeit nur Witze reißen, aber wenn man zum Beispiel sagt, man arbeitet so in der Unterhaltungsbranche, ja erzähl mal einen Witz.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=9539 · Hamburg, zu einem Insider: Die Hälfte verstehe den Witz gar nicht mehr, „weil das inzwischen so selbstverständlich ist“ – „Welcher Witz?“ – „Ja, welcher Witz.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9586 · Bad Kreuznach, nach einer großen Spende verspricht Adam seinen Guides: „ich gebe euch das Mikro jetzt nicht und sage“, ihr sollt einen Witz erzählen
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11033 · Bad Kreuznach, die Guides sollen fünf Minuten nur Pfälzisch reden: „Viel Spaß. Erzähl doch mal einen Witz auf Pfälzisch.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4058 · Lüneburg, Guide Thomas: „Soll ich einen Witz erzählen? Ich könnte höchstens erzählen, was es noch für Lüne-Sachen gibt.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5739 · Lüneburg: „Thomas soll einen Witz erzählen, heißt es im Chat. Das ist sehr, sehr gut, weil ich mir dann eine frische Hose anziehe“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5816 · Lüneburg: „Ich erzähl keine Witze. Ich bin generell einfach unlustig.“ Adam warnt alle künftigen Guides: „stellt euch darauf ein, dass immer irgendwann kommt, ja, erzähl mal einen Witz.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8896 · Lüneburg, Thomas in der Boulderhalle allein vor der Kamera: „Ich kann keine Witze auf Kommando erzählen. Ich muss irgendwas anderes labern.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9442 · Bamberg, mit Blick auf Wilhelmshaven: „Ich bin auch ein bisschen froh, dass ich keinen einzigen Jadebusen-Witz gemacht habe.“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1386 · München 2017: Ein Passant soll zeigen, ob man das Bayerische bei ihm heraushört: „Erzähl doch mal einen Witz.“ … „War zwar nicht witzig“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=15201 · Augsburg: „Wer hat diesen wunderbaren Flachwitz gebracht?“ … „Das war echt so schlecht.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1323 · Malente: „Roman schreibt den Wortwitz Bahnhammer. Oh ja, ein sehr guter Wortwitz.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=2489 · Magdeburg, der Unterhosenwitz läuft vor Publikum: „Da sind jetzt halt ziemlich viele Leute im Hintergrund.“ … „Das ist natürlich ein witziger Witz.“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=5156 · Gifhorn 2018: „Gib mir ein schlechtes Wortspiel. Okay, da wurden ein paar Boxen getriggert.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3871 · Koblenz, eine Witz-Durchsage wird mittendrin abgewürgt: „das war tatsächlich ein sehr witziger Witz“. Der Lieblingswitz geht auch schief: „ich verkacke ihn jedes Mal“ … „einmal Rumkugeln bitte“, sagt der Kunde, darauf der Bäcker: „ist auch genug Platz“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=6256 · Malta: Die Sprachsuche auf einem fremden Handy wird getestet. „Okay Google, erzähl mir einen Witz.“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=375 · 2023: Leuna, im Bällebad: „So, schlechte Witze und Anti-Witze. Ich trag dir fünf vor und wenn du bei einem nicht lachst, kriegst du eine Cap.“ … „Da muss sogar ich lachen.“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=440 · 2023: Leuna: „Nee, ich bin verzweifelt gewesen.“ – „Du hast gelacht?“ – „Das ist eine akustische Laute, eine Verzweiflung.“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=448 · 2023: Leuna: „Treffen sich zwei Schnecken an der Straße.“ … „vorsichtig, in einer Stunde kommt der Bus.“ Danach wird erklärt: „Schnecken, die sind ja wirklich sehr langsam.“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=488 · 2023: Leuna, zu einem Zuschauer, der extra hergefahren ist: „Zwei Stunden lang am Ende einfach nur so ganze Zeit Witze erzählen.“ „Ist das so der Content“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=661 · 2023: Leuna, jemand „hat einen Witz gewonnen“: Wieso klaut Robin Hood Deodorant? „er klaut das und verteilt das unter den Armen“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=1032 · 2023: Leuna, „den ultimativen Witz“ gibt es als Preis. Wieso essen Leute Schnecken? „Weil sie kein Fastfood mögen.“ … „das war ein viel besserer Gewinn“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=1103 · 2023: Leuna: „Zwischen Laptop und einem guten Witz ist halt manchmal nicht viel Abstand.“ … „Kannst du kurz die Uhr aufheben? Ich habe nämlich, glaube ich, kein Uhrheberrecht.“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=1259 · 2023: Leuna: „Adam habe Nudeln fallen lassen. Penne jetzt auf den Boden.“ – „Die verstehe ich nicht.“ – „Warte kurz, ich möchte Ihnen den Witz erklären.“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=1721 · 2023: Leuna, ein Gewinner darf sich etwas anderes wünschen: „Ich hätte gern einen Witz.“ – „Shit!“ Seit wann wünschen sich Menschen Nieten? … „die teuerste Tomate, weißt du, was das ist?“ – „Die Geldautomate.“
+- 2023-08-20 · https://youtu.be/_XBW3Q8vrkQ?t=413 · 2023: Hannover, ein sprechender Bot auf der Messe: „Genieße die Messe, Adam. Bleib dran für mehr meiner beliebten Witze.“ – „Oder auch nicht.“
+- 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=230 · 2023: Köln, Gespräch mit einem Comedy-Macher darüber, dass man überall aufpassen müsse. „dasselbe sag ich auch“ … „ihr könnt euch gerne über mich lustig machen“
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=1607 · 2024: Leipzig, in einem Automaten steckt ein Witzebuch: „Die Witze, die waren halt mies unlustig, aber das macht es umso lustiger.“ Also wird gedreht, bis das Buch kommt
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=1714 · 2024: Leipzig, Vorlesen vor dem Chat: „Und wenn ihr es wirklich lustig fandet, dann nehme ich das Buch mit, okay?“ … „eins in den Chat, wenn ihr es lustig fandet, zwei, wenn nicht“
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=1858 · 2024: Leipzig, nach dem nächsten Witz: „ich find wirklich viel lustig, aber das bringt nicht mal den Clown zum Lachen“
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=1993 · 2024: Leipzig, Adam verschenkt das Buch: „Also ist es nicht so lustig?“ – „Das musst du für dich selbst herausfinden.“ … „Du sollst nicht mitlesen, du sollst zuhören.“
+- 2024-05-25 · https://youtu.be/t1fI5VnsV1s?t=485 · 2024: Hamburg: „Manchmal habe ich ein schlechtes Gewissen, wenn über Witze so sehr gelacht werden, dass es gar nicht angemessen ist im Verhältnis zu dem Witz selbst.“
+- 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=638 · 2024: Königsbrunn, Adam an der Kasse: „Kommt ein Pferd in einen Blumenladen und fragt, haben Sie Margeritten“ … „Das ist unser Unterhaltungsprogramm“
+- 2025-01-31/02-01 · https://youtu.be/G0QXAtFdkSM?t=1088 · 2025: Nürnberg, Spielwarenmesse, Karten mit Flachwitzen, „so flach, dass man sich wirklich denkt, okay, es geht so“ … „man muss lachen vor Fremdschämen“
+- 2025-08-02 · https://youtu.be/iEuybtca6M8?t=1044 · 2025: Wacken: „Wir haben den schlechtesten Wortwitz des Tages gehört.“ … „Ich schäme mich, dass du Teil dieser Gesellschaft bist.“
+- 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=1243 · 2025: Nürnberg: „Darf ich einen Witz erzählen?“ – „Nun, da ich überhaupt nicht weiß, in welche Richtung das geht, sehr gerne.“ … „das Problem ist, ich habe die alle schon mal gehört, aber sehr witzig“
+- 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=2465 · 2026: Köln, Gamescom: „Ich google jetzt den witzigsten Witz.“ … „Warum können Seeräuber keine Kreise fahren? Weil sie Pi raten.“
 
 ### „Das ist nur Satire“
 In einem kurzen Film macht sich Adam über die Mode lustig, jede Grenzüberschreitung hinterher zur Satire zu erklären. Danach benutzt er die Ausrede selbst: beim Schwarzfahren, ohne Drehgenehmigung, beim Plan mit dem alten Klinikum und wenn ihm etwas Unüberlegtes herausrutscht. Chat und Guides machen mit. Nach 2018 ist der Satz in den Videos kaum noch zu hören.
@@ -1247,7 +1350,7 @@ In einem kurzen Film macht sich Adam über die Mode lustig, jede Grenzüberschre
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=3974 · Augsburg, die Auflösung dazu: „so kreativ ist natürlich die Idee nicht, einfach mal einen Satireaccount auf die gesamte Instagram-Bewegung zu machen“
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=9435 · Buxtehude, ein Fernsehsatiriker hat über das Saarland gelästert, und Vivi kommt aus Saarbrücken: „Also da hört Satire auf.“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=6933 · Hannover, Elten entschuldigt sich für seine Sprüche im Chat: „ich meine das immer mit Augenzwinkern, das ist alles Satire“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5648 · Lüneburg, nach der Farbschlacht im Hotelzimmer legt er sich zurecht, was er sagt, falls das Hotel zugeschaut hat: Dass die Farbe nicht mehr abgeht, sei nur ein Stilmittel der Satire gewesen
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5648 · Lüneburg, im Stream hat er zehnmal gesagt, dass die Farbe nicht abgeht. Falls das Hotel zugeschaut hat, steht die Ausrede schon: „Nein, das war natürlich nur ein Spaß.“ … „Die Farbe geht natürlich ab. Das war ein Stilmittel.“ … „Satire.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7516 · Bamberg, zwei Wochen später der Nachbericht, fünfeinhalb Stunden Putzen inbegriffen: „deshalb werde ich zukünftig weitere Wohnobjekte mit Farbbeuteln beschmutzen“ … „alles nur Satire“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=7494 · Gifhorn, der Plan mit dem alten Klinikum: „Und alles, was ich euch jetzt erzähle von der Planung ist Satire. Das hätte ich nicht wirklich gemacht, okay?“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=7713 · Gifhorn: „Ich war heute auf dem Gelände, das ist nur Satire“ … „hätte ich betreten in meinen Träumen“
@@ -1275,6 +1378,8 @@ Seit 2017/18 behauptet der Chat, die Auslandsstreams seien vor dem Greenscreen g
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3755 · Krakau, der Chat zweifelt an der Kutschfahrt: „Die Fake-Kutsche. Ich sehe genau den Greenscreen, alles Fake.“
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=752 · Kapstadt, auf dem Signal Hill: „dass die Leute uns unterstellen könnten, wir sind vor dem Greenscreen“
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=9933 · Kapstadt, nach zwei Dreiviertelstunden: „Bist du wirklich in Afrika?“ – „Der Verdacht liegt nahe“, dass alle „einfach in Frankfurt neben einem afrikanischen Restaurant“ sitzen
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=63 · Kapstadt, zwei Tage später soll Cynthia auch selbst ins Bild, „weil ich glaube, sonst glauben die Leute nicht, dass du wirklich da bist“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=3320 · Kapstadt, Zuschauer Limmus: „Klar ist der Stream eine Aufnahme.“ – „Komisch, dass jetzt der Chat-Kommentar dann aber von dir vorgelesen wird. Seltsam, Limmus. Aber herzlich willkommen in unserem Livestream.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=1599 · „Malte sagt, das Videomaterial ist aufgenommen.“ … „Hallo, ich bewege meine Lippen zum Text.“
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=369 · Filmstudio Ludwigsburg: „der hat schon vermutet, dass hier unter anderem die Mondlandung gedreht wurde“ … „Aber die Mondlandung war schon das Größte, was wir hier so gedreht haben“
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=688 · „Chris fragt, warum wohnst du eigentlich in einem Greenscreen?“ – „Von jemandem, der als Avatar einen Blackscreen hat.“
@@ -1316,6 +1421,46 @@ Wiederkehrender Bezug auf „sein“ Finanzamt (Frankfurt IV), etwa als Rechtfer
 - 2026-05-28 · https://youtu.be/ioMFRR0NN_8?t=1285 · „ich mache immer Werbung für alles: Code Adam“
 - insgesamt 20 Erwähnungen Capri-Sonne (7 Videos), 9 Code/Holy
 
+### „Das ist lüne-chaotisch“: Lüneburg und die Wörter mit „Lüne“
+Guide Thomas sammelt monatelang Läden und Produkte, die „Lüne“ im Namen tragen. Am 17. August 2017 gehen er und Adam die Liste mit rund 17 Funden in Lüneburg durch, vom Lünebus bis zum Lüne-Gas. Bald erfinden Adam, Thomas und der Chat eigene Wörter dazu: Aus schlechtem Wetter wird Lüne-Pech, aus der kaputten Hose eine Lünehose und aus Adam der Lüneputzer. Nur der Pokal für den kreativsten Ladennamen kommt nicht zustande.
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=4676 · Stuttgart, drei Wochen vorher, Adam über Thomas: „Er stellt nämlich auch gerade eine Liste zusammen mit Dingen, die alle mit Lüne anfangen. Da sind nämlich einige.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6886 · Gelbensande, eine Woche vorher: „Thomas sucht schon seit Monaten leidenschaftlich Sachen und Läden, die alle den Namensbestandteil Lüne haben. Und ich finde, das ist schon allein ein ganzer Stream wert.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=115 · Lüneburg, das Thema des Abends: „das Phänomen, dass sehr, sehr viele Läden und Produkte mit dem Wort Zusatz Lüne ausgestattet sind“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=376 · Nach dem Gespräch mit einem frisch getrauten Brautpaar: „Eine Lüne-Hochzeit halt!“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=438 · Der nächste Fund ist ein „Lünebus“, „mit QR-Code immerhin, das macht es wieder gut“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=457 · Adam wollte einen Pokal für den kreativsten Ladennamen überreichen. Der Schlüsseldienst hatte fünf Stück im Schaufenster, konnte ihm aber keinen machen, „weil er nicht wusste, was die kosten“. – „Cool, das war hilfreich.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=494 · „Lüne Dent, der Zahnarzt seines Vertrauens.“ Adam hofft auf einen eigenen Fund: „Hattest du den auch auf deiner Liste?“ – „Ja, sicher habe ich den auf meiner Liste.“ – „Okay, schade“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=637 · Die Pflichtfrage nach der Sparkasse, passend zur Stadt: „Welche Farbe hat denn die Lüne-Kasse in Lüneburg?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1399 · In der Schokoladenmanufaktur gehört zur Praline ein Kärtchen: „Ah, eine Lünekarte?“ – „Ja, wir sagen lieber, das ist die Visitenkarte von der Pralüne.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1512 · „Thomas, was sollen wir machen? Es regnet ohne Ende.“ – „Ja, wir haben Lüne-Pech, ne?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1523 · Der Chat entdeckt auf dem Hotelbett die kaputte Hose: „Nein, nein, nein, nein, nein. Das ist eine Lünehose.“ – „Definitiv, das ist eine Lünehose, ja.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2032 · Fünf Euro für Braunschweig, obwohl heute nur Orte mit „Lü“ zählen: „Wo sind da so Lüne drin?“ – „Lünebraunschweig.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3139 · Die Stadt hat ein Rabattsystem namens Lünebon, das kaum jemand nutzt. Adam hat Mitleid mit dem Stadtmarketing: „Und dann nennen sie Lünebons, wenn du keinen Bock mehr hast.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3155 · „Ich dachte, Lüne Park ist da, wo sind Bäume oder so, weißt du?“ Es ist ein Parkplatz
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3180 · Wer hat mit den Lüne-Namen angefangen? Belegt ist dazu nichts, also wird die Stadtgeschichte frei erfunden: 1920 habe man nachgewiesen, „dass 1533, um einfach zwei verschiedene Jahreszahlen zu bringen“, die Händler schon solche Namen hatten
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3215 · „Da gibt es eine Autolackiererei. Also wenn du ein Auto lackieren möchtest, dann bitte bei Lüne Color.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3259 · Am Bahnhof gibt es 2017 den Bäcker „Lüneria“ und nahe beim Hotel ein Waffelgeschäft, die „Lüne-Waffel“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3285 · „Ja, ansonsten halt nichts Besonderes, eine Internetfirma namens Lünecom. Kennt ja jeder. Schade, dass sie nicht die Domain lüne.com genommen haben.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3304 · Der Chat erfindet inzwischen selbst Lüne-Wörter. Adam: „Wir können gerne auf diesem Niveau weitermachen.“ – Thomas: „Ich kann auch gerne weitermachen, weil die Dinge, die ich sage, gibt es wenigstens wirklich.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3339 · Ein Kosmetiksalon heißt „Lüne Beauty“: „Oh Gott, das ist wirklich das Unnötigste. Ist Lüne Beauty noch geöffnet? Ich würde die gerne anrufen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3569 · Die Akkus laden: „Mit Lünestrom ist ultra langsam.“ – „Nee, aber es gibt tatsächlich einen Stromanbieter namens Lünestrom.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3602 · „Wie viel Volt hat eine Lüne-Steckdose?“ – „Das ist 230 Volt. Das ist normiert, also da hat man keine Probleme.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3984 · Nach dem ersten Farbbeutel leuchtet das Hotelfenster: „Das sieht doch schön aus. Das ist Lüne Color.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4270 · Das T-Shirt nach dem Test: „Das ist wohl jetzt … Lüne dreckig.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4661 · Der Hotelbalkon nach den Farbbeuteln, kurz zusammengefasst: „Das ist lüne-chaotisch.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4939 · Thomas über den Zustand des Zimmers: „Lünechaos, würde ich das einfach nennen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5763 · Propangas aus der Nähe des Bahnhofs Lüneburg-Süd: „Das heißt natürlich Lüne-Gas. Logisch, ne? Weil es ist ja Gas aus Lüneburg.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5781 · Ausgerechnet ein Mineralwasser aus der Stadt passt nicht in die Sammlung: „Aber es ist kein Lüne-Wasser. Also den Begriff gibt es nicht.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5798 · Thomas ist mit der Liste durch: „Das ist fast alles. Ich hab mein ganzes Pulver verschossen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6604 · Adam putzt vor Publikum das Hotelfenster: „Er ist der Lüneputzer.“ – „Ich bin der Lüneputzer.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6843 · Vor lauter Lüne fällt ihm ein gewöhnliches Wort nicht mehr ein: „die Poline, wie heißt das?“ … „Polizei, genau. Danke, liebe Regie.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7900 · Müll kommt „ordnungsgemäß“ in den „Lüne-Eimer“: „Guck mal, wie der Dönermann guckt. Ob er das jetzt so cool findet, dass ich das hier rein schmeiße, man weiß es nicht.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8135 · Die Frage nach den Lieblingsspielen: „Thomas? Deine Liste ist wahrscheinlich länger, ne? Und beginnt zur Hälfte mit Lüne?“ – „Ja.“ – „Ich spiele Lüne Videospiele.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12035 · Nach über drei Stunden kommen immer noch neue Wörter aus dem Chat: „Lünentastisch.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=1530 · Braunschweig, eine Woche später: „Dann können wir nämlich nochmal nach Lüneburg. Wir haben es halt ein bisschen nicht hinbekommen, alle Läden wirklich aufzuzählen, die mit Lüne anfangen.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=2233 · Köln, vor den Liebesschlössern auf der Brücke soll Adam ein eigenes Schloss aufhängen: „Ich habe witzigerweise schon in Lüneburg versucht, einen Pokal gravieren zu lassen.“ … „Das hat schon nicht geklappt.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=5486 · Köln, über Spezialitäten mit Stadtnamen: „In Lüneburg gab es die Pralüne. Ich finde sowas immer so albern.“ Er selbst hat gerade eine aus Berchtesgaden dabei
+
 ### Siegen, Hering, Rettich und andere Chat-Insider
 Kleine Insider, die der Chat immer wieder einbringt: ein Siegen-Witz (seit Januar 2017), das „Hering“-Rätsel (2018), Rettich (seit Herbst 2017) und die „Helgoland-Karte“.
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=6042 · Coburg, die erste Siegen-Frage: „Siegen ist das Hessen? Nee, in Niedersachsen?“
@@ -1355,6 +1500,7 @@ Auf der Japanreise wiederholt Adam „Das schickt sich nicht“. Passanten und D
 - 2023-04-09 · https://youtu.be/wetqt_V8Um8?t=759 · „ich bin doch kein NPC, dein Vater ist ein NPC“
 - 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=817 · „Da steht er einfach im Wasser. Jetzt seht ihr den. Hier ist es ein NPC.“
 - 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=1371 · Lillimon spielt Adam und beschwert sich über den echten: „richtig NPC-mäßig unterwegs“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=73 · Mittweida, ein Mitarbeiter des Kraftwerks steigt zu Adam ins Auto: „Wie NPC bist du jetzt? Also ich meine, wir können reden miteinander, oder?“ – „Ja, wir reden miteinander. Ich bin kein einfacher NPC, der jetzt daneben sitzt.“
 - 2025-10-18 · https://youtu.be/jJMREOaqysk?t=978 · „So geiler NPC, aber der Dialog war zu Ende“
 
 ### Knossi und Monte
@@ -1389,6 +1535,7 @@ Beim Neujahrsempfang am 4. Januar 2018 bei Smash und Sissi in Saarbrücken stehe
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=11922 · eine Zuschauerin hat noch nie Maggi gekauft: „Komm uns besuchen, du bekommst so viel Maggi, bis es dir aus den Ohren wieder rauskommt.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=12189 · probieren will Adam es nicht: „ich will dem Chat nicht geben, was es verlangt“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15940 · kurz vor Schluss: „Hilft Maggi gegen Schluckauf?“ … „Ihr mit eurem scheiß Maggi.“ … „Für alle, die neu eingeschaltet haben, lecker Maggi.“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=856 · Kapstadt, gut zwei Wochen später reicht das Wort schon als Gruß: „Maggi, sagt Smash. Maggi, Smash.“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=6114 · Nürnberg, Adam ist im Laden, der Guide flüstert mit dem Chat: „Ich hab euch was mitgebracht. Schreibt es jetzt nicht in den Chat“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=10889 · Nürnberg, erwischt: „Was denn für Maggi?“ – „Du hast es doch da in der Tasche drin.“ … „ich muss mich hier nicht beleidigen lassen“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=12654 · Nürnberg, der erste Test: „Sind es die Nudeln oder das Maggi?“ – „Ja, beides. Aber ich schmecke nur eine … überwürzte defekte Suppe.“
@@ -1423,6 +1570,7 @@ Ein Eis geht in den Videos selten einfach so über die Theke: Die Eisdiele hat v
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=4143 · Hamburg, Wettessen nach Gewicht: „Wackelpudding ist der Retter. Eis und Wackelpudding werden das ganze Ding hier noch rausreißen.“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=11103 · Hamburg, auf der Waage die Ernüchterung: „Eis ist irgendwie ganz schön leicht.“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=11932 · Hamburg, die Schlagzeile zum Abend hat er auch schon: „du wirst nicht glauben, wie viel Eis er verdrückt hat“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=611 · Kapstadt bei 31 Grad: „Bestimmt gibt es irgendeine gemütliche Eiskneipe.“ Eine Dreiviertelstunde später im Café: „Okay, also es gibt kein Eis.“ (55:07)
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=9451 · Kapstadt, aus „laggt“ macht er „leckt“: „meiner leckt auf jeden Fall nicht. Wenn hier was geleckt wird, dann ist es Eis“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=10580 · Gifhorn, die Bestellung: „ich würde eine leckere Sorte nehmen und vielleicht haben Sie irgendwas voll Ekliges, also so Mayo-Eis oder so?“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=10730 · Gifhorn, vor dem ersten Bissen: „Eistücher ist das Komischste, was es gibt, oder? Saugt das auf oder was macht das?“
@@ -1615,6 +1763,8 @@ Pommes prüft Adam wie ein Gutachter: nach Breite, Salz, Preis und Verpackung, i
 - 2022-11-24 · https://youtu.be/kfP-NFIRhgo?t=197 · Rom, die deutsche Fassung am Bestellterminal: „Pommes frites regelmäßig.“ … „Ich möchte ein Abo haben. Jedes Mal Pommes.“
 - 2022-11-24 · https://youtu.be/kfP-NFIRhgo?t=728 · Rom, eine Bestellung, die sich nicht mehr stornieren lässt: „Wer jetzt einschaltet, der denkt wirklich, ich habe jetzt einfach unironisch Pommes gekauft in Rom und esse sie hier. Wollte ich das alles gar nicht.“
 - 2023-01-28 · https://youtu.be/uy5tdNgHiFw?t=153 · Neuwied, das Testurteil: „Je breiter die Pommes, desto leckerer ist sie. Das gilt als Faustregel.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=426 · zu Hause, 2023, ein Fernsehkoch hält so eine Karte am Badesee für veraltet. „Doch, also ich schon. Bei 39 Grad am Badesee freue ich mich über eine Pommes mit ein bisschen Ketchup obendrauf.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=670 · zu Hause, 2023, beim Vorlesen einer Speisekarte: „Oh, Pommes Fritz. Das ist ja auch nochmal schön oldschool, wenn es irgendwo noch Pommes Fritz gibt.“
 - 2023-07-21/23 · https://youtu.be/EoRhfCkj6-E?t=26 · Weeze, Parookaville, an einem Stand: „Soll ich ein bisschen Werbemaßnahmen einleiten?“, weil das Pommes-Geschäft „noch nicht so“ läuft
 - 2024-01-21 · https://youtu.be/CEKhS2Jxkeg?t=923 · Miami, eine Speisekarte mit Fotos: „Dann mehr Fleisch als Pommes. Dann mehr Fleisch als überhaupt irgendwas auf dem Tisch.“ … „Dann haben wir hier verpixeltes Brot.“
 - 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=476 · New York, das Gutachten: „Man sieht das hier in Abbildung 1. Die sind halt schon umgeknickt.“
@@ -1862,15 +2012,71 @@ Bei einer Döner-Eröffnung im April 2025 wird Adam von einem Reporter der Bild-
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=113 · Gelbensande: „auch extra für euch, habe ich wieder die Hose mit Loch angezogen“
 
 ### Heide Park „illegal/Yolo“ und der blaue Adam
-Sommer 2017: Der Heide Park sagt ab, Adam geht trotzdem hin („illegal, Yolo“). Kurz darauf färbt ihn eine Farbkanone blau („Meine Damen und Herren, dieser Mann ist blau geworden“), worauf Schlumpf-Vergleiche folgen.
+Sommer 2017: Der Heide Park sagt ab, Adam geht trotzdem hin („illegal, Yolo“). Kurz darauf färbt ihn eine Farbkanone blau („Meine Damen und Herren, dieser Mann ist blau geworden“), worauf Schlumpf-Vergleiche folgen. Wie es mit der Farbe weiterging, steht im nächsten Abschnitt.
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=2087 · Aufruf aus Erfurt, die Drehgenehmigung fehlt: „wenn irgendjemand zufällig ’n Heide-Park Soltau besitzt“
 - 2017-07-20 · https://youtu.be/7hCendUFLXc?t=50 · „So was von illegal, deswegen auch ohne Kameramann“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=78 · nach der Absage: „Also wahrscheinlich wollten Sie mithelfen und mir drei Kameramänner stellen, aber okay.“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=3541 · „Yolo“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=4261 · mitgebrachte Halteverbotsschilder: „Wollte ich in die Schlangen stellen, aber es war ja kein Schwein da.“
-- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=6748 · blau geworden, „Es geht alles nur einmal“
-- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7072 · Stuttgart, blau nach der Farbkanone: „Hinterher ist man immer blauer.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7023 · Stuttgart, die Farbkanone schießt kein zweites Mal: „Geht nur einmal. Es geht alles nur einmal im Leben.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7094 · Stuttgart, Master Chief im Chat über den blauen Adam: „Hinterher ist man immer blauer.“ – „Ja, Master Chief, das stimmt.“
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=5609 · Potsdam im Regen: „Yolo. Hauptsache, ich bleibe trocken.“
+
+### „Ich wollte eigentlich nur draußen streamen“: Farbkanonen, Farbbeutel und das Hotelzimmer von Lüneburg
+Im Mai 2017 bekommt Adam von Zuschauer Chris zwei Kanonen für Holi-Pulver geschickt. Aus der ersten kommt in Weingarten nichts heraus. Die zweite färbt ihn in Stuttgart blau, zur Feier von 2000 Abonnenten. Übrig bleiben zwei Farbbeutel, und weil es am 17. August in Lüneburg ununterbrochen regnet, platzen sie auf dem Balkon des Hotels. Am nächsten Morgen putzt er über fünfeinhalb Stunden. Wie es ausgegangen ist, zeigt er zwei Wochen später in Bamberg in einem eigenen Beitrag: Eine Rechnung ist nie gekommen.
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2382 · Bad Godesberg, ein Zuschauer hat eine Holi-Kanone empfohlen, „mit der man richtig geil die Farben in die Luft sprühen kann“. Es gibt sie nur in einem Schweizer Shop: „Und dann habe ich eh aus Versehen den Tab geschlossen.“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=620 · Weingarten, über 100 Zuschauer sind da, also wird die erste Kanone ausprobiert: „Nur ich weiß gar nicht, wie das funktionieren soll. Also es ist jetzt eine Kanone und die geht irgendwie 6 bis 8 Meter, angeblich.“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=741 · Weingarten, das Rohr ist offen, aber leer: „Ja, wo ist das Pulver? Das ist weg.“ … „Haben wir sie in die falsche Richtung geschossen vielleicht?“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=970 · Weingarten, Adams Fazit: „Ja, also ich glaube, das war das beste Pulvererlebnis des Lebens. Ich werde jahrelang brauchen, um zu versuchen nachzuvollziehen, warum …“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=1070 · Weingarten, an den Absender: „Ich danke dir sehr dafür, aber ich habe nicht herausbekommen“, wie sie funktioniert. Der Shop verrate nur, dass das Pulver „5 bis 7 Meter in die Höhe geschossen wird“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=4495 · Stuttgart, die zweite Kanone ist dran: „Ich hatte ja schon mal in der Nähe von Ravensburg eine gezündet.“ … „Denn es gibt ja einiges zu feiern.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=6238 · Stuttgart, die Warnung vorab: „Die Farbbeutel platzen im Rucksack auf und der Computer ist kaputt.“ – „Ist das jetzt kritisch? Weil ich habe ja den Laptop jetzt geliehen.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=6793 · Stuttgart, nach dem ersten Schuss: „Entschuldigung. Stuttgart, Entschuldigung.“ … „Und das war nur so wenig Pulver. Geht's nochmal?“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=6861 · Stuttgart, an den, der ihm das Mikrofon geliehen hat: „Es tut mir einfach leid, dass ich alle deine Sachen kaputt mache nacheinander.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=6909 · Stuttgart, jetzt liest er die Anleitung: „Hier steht nur, wie man das öffnet“ … „hier steht nicht, ob es mehrfach verwendbar ist“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7108 · Stuttgart: „Das ist ein bisschen idiotisch, wenn man der Einzige ist in der Stadt, der so aussieht, als wenn er von einer Holi-Party kommt. In einer Farbe.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7242 · Stuttgart, zu zwei Passanten: „Also erstmal nicht wundern, das gehört so.“ … „ja, das trage ich, das ist ein Used-Look.“ – „Jeden Tag?“ – „Jeden zweiten. So Montag, Donnerstag, Samstag.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7252 · Stuttgart, er sucht einen Laden mit Nachschub: „ich habe die Kanone schon verschossen, weil ich ein Idiot bin und nicht kapiert habe, dass man die Kanone nur einmal benutzen kann“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=1856 · Bad Kreuznach, eine Woche später sind die zwei übrigen Farbbeutel im Rucksack: „Ich habe sie aber dreimal noch umwickelt mit anderen Folien und so weiter, damit das nicht ausläuft.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14164 · Bad Kreuznach, eine Konfettikanone macht besseren Eindruck. Adam fragt seine Begleiterin: „Und keine komischen Farbbeutel von Farben, die man nicht abbekommt?“ – „Ja.“
+- 2017-08-17 · https://skylinetv.live/wiki/index.php?title=17.08.2017_L%C3%BCneburg · Lüneburg: Der Chat wollte die Farbbeutel sehen, erst den rosaroten, dann auch noch den grünen. Danach waren der Balkon, die Fensterscheibe, das T-Shirt und Adams Arme eingefärbt
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1934 · Lüneburg, eine halbe Stunde vorher noch anständig: „Aber die haben mir ein Verlängerungskabel gegeben, also die haben es nicht verdient, dass ich hier einen Farbbeutel zünde.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2081 · Lüneburg: „Ja, komm mal, wenn wir das jetzt hier auf den Balkon machen, das kann doch nicht schief gehen, oder?“ – „Das geht aber garantiert schief.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3579 · Lüneburg, die Vorbereitung: „Ich evakuiere mal gerade alles im Umkreis von 5 Metern.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3612 · Lüneburg, Rot oder Grün? „Oder besser gefragt, welches möchte das Putzpersonal von diesem Zimmer? Spaß, wir gehen ja raus.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3646 · Lüneburg, der Chat stimmt ab: „Ihr müsst euch entscheiden.“ – „Du hast ja schon Grün in der Hand. Du beeinflusst die Wahl.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3715 · Lüneburg, der Beutel platzt nicht an der Wand, sondern auf Adams Hose: „Das ist die mit den Genähten noch. Also die einzige, die ich habe.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3727 · Lüneburg, Bilanz nach dem ersten Beutel: „Ich hab's mir ein bisschen anders vorgestellt, ehrlich gesagt.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3945 · Lüneburg: „Ich brauche kurz Feedback, ist das jetzt weg oder nicht auf der Nase?“ … „Chat sagt, es ist weg. Na, dann glaube ich dem Chat.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3992 · Lüneburg: „Liebes Hotelzimmer, ich wollte eigentlich nur draußen streamen. Was soll ich machen?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4251 · Lüneburg, das neue Shirt lässt alles abperlen, nur kein Pulver. Bittersweet, der es geschickt hat: „Ich sagte ja, nur Flüssigkeiten. Pulver ist scheiße, das war es dann wohl mit dem Shirt.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4449 · Lüneburg: „Ich muss kurz rein, den anderen Farbbeutel holen.“ – „Oh nein!“ – „Ja, was soll ich denn, wenn Dave das schreibt?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4496 · Lüneburg, aus dem Chat: „Hat sich ja voll gelohnt, ins Hotel zu gehen, wenn es regnet.“ – „Ich habe mir das auch anders vorgestellt.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4593 · Lüneburg, aus dem Chat: „So wie ich Adam kenne, geht das auch garantiert schief.“ – „Wer hat das geschrieben?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4730 · Lüneburg, Blick auf den Balkon: „Ach so, das kann man als Kunst verkaufen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4970 · Lüneburg, eine Ausrede für das bunte Handtuch: „dann kann man halt wenigstens sagen, ja, wir haben eine Holi-Party auf dem Zimmer gemacht. Ach so, warte mal. Auch nicht so schlau.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5054 · Lüneburg, aus dem Chat: „Nachdem das Handtuch gewaschen wurde, sind alle Handtücher im Hotel grün.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5590 · Lüneburg, Post von Leuten, die in Stuttgart später eingeschaltet hatten: „Ja, du warst irgendwie die ganze Zeit blau.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5620 · Lüneburg, Farbenlehre: „Vielleicht hat das Grün auch das Rot überschrieben.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5879 · Lüneburg, für den grünen Arm hat er schon eine Ausrede, die Boulderhalle: „Guck mal, die haben auch grüne Griffe. Lass mal behaupten, die hätten abgefärbt.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6058 · Lüneburg, Putztipps aus dem Chat: „Wenn Zahnpasta nicht hilft, dann noch Mayonnaise.“ – „Mayonnaise?“ – „Ja, weil vielleicht hilft das Fett.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6426 · Lüneburg, Werbeparodie an der Balkontür: „Sie kennen das. Sie haben Farbflecken von irgendeiner Holi-Party. Dagegen gibt es Klopapier. Klopapier ist ergiebig und flexibel.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6448 · Lüneburg: „Also wenigstens alles außer die Ecken ist doch besser als alles.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6564 · Lüneburg: „Aber meinst du, wenn ich sage, ich bin Künstler und ich habe hier ein Kunstwerk hinterlassen, dann ist sie böse?“ – „Ich glaube, die verstehen moderne Kunst nicht.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6593 · Lüneburg: „250 Leute gucken jemanden beim Fensterputzen zu, sagt Patrick.“ – „Das ist auch der Höhepunkt meiner Karriere gerade“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6825 · Lüneburg, der Chat rät, auf der Feedbackkarte die ungeputzten Fenster zu bemängeln. Guide Thomas geht auf Abstand: „Ich kann nichts dafür. Ich kenne diesen Kerl nicht.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7361 · Lüneburg, in einem Lokal wundern sich die Gäste über die Farbe im Gesicht: „Das ist eine echt lange Geschichte. Aber ihr habt ja auch Farbe hier, das passt schon. Ich wünsche euch guten Appetit.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=272 · Braunschweig, eine Woche später: „Oh, ihr wollt wissen, wie das letzte Woche ausgegangen ist nach der Farbeskalation? Ja, ich muss noch abwarten.“ … „ich muss euch weiter auf die Folter spannen“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2422 · Bamberg, eine Frage an den Juristen Malte: „Also so ein Hotelzimmer, ne?“ … „Wenn man das ordnungsgemäß zu 95% wieder reinigt“ … Welches Rechtsgebiet das ist? „Ja, Hotelbeschädigungsrecht.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6380 · Bamberg, die Ankündigung: „Dafür werdet ihr belohnt mit einem 6,5-minütigen Beitrag, der brachiale Erkenntnisse über die Hotel-Eskalation wiedergibt.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7301 · Bamberg, im Beitrag, der Morgen danach: „Hat sich, glaube ich, schon gelohnt, um 7 Uhr morgens aufzustehen.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7353 · Bamberg, im Beitrag, nach einer Dreiviertelstunde allein für die Leisten: „Naja, aber ansonsten, glaube ich, kann man das schon noch vermieten.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7454 · Bamberg, im Beitrag: „Und dann kam der große Augenblick. Der Gang zur Rezeption, um mein Zimmer abzugeben. Herzklopfen, Schweißausbrüche, schlaflose Nächte. Doch, erst mal Schuhe putzen.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7475 · Bamberg, im Beitrag: Ein Handtuch meldet er als stark beschmutzt. „Zu allem anderen habe ich nichts gesagt. Die Frau in der Rezeption aber auch nicht.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7495 · Bamberg, im Beitrag: „Ich habe jetzt zwei Wochen abgewartet, um die Belastung meiner Kreditkarte zu kontrollieren, doch ist nichts passiert. Ein Glück.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=20085 · Augsburg, spät am Abend: „Wo sind die Farbbeutel, wenn man sie braucht?“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=2738 · Lahnstein, auf dem Balkon klatscht er nasse Teebeutel an die Wand: „Ich wandaliere hier nicht und ich habe auch keine Farbbombe dabei.“ … „Und ich rede mit mir selbst.“
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=394 · 2025: Bad Godesberg, beim Rathaussturm im Karneval stehen Kanonen bereit, und Adam kommt eine Idee: „Imagine, da ist eine Farbkanone drin und das Ganze geht gegen die Häuserfassade und bleibt dann jahrelang da dran.“
 
 ### MC Adam
 Adams Rap-Alter-Ego. Schon die Beschreibung der London-Folge vom Juni 2015 kündigt ihn an, zu hören ist er zuerst 2016 in Pisa. Aufgetreten ist er vor allem 2017, ab 2022 rappt er im Stream wieder regelmäßig aus dem Stegreif.
@@ -1897,6 +2103,8 @@ Adams Rap-Alter-Ego. Schon die Beschreibung der London-Folge vom Juni 2015 künd
 - 2023-06-18 · https://youtu.be/sBsZ82JRVfU?t=2252 · nach dem Abschieds-Rap: „aber ihr hört Sachen, die Schmerzen verursachen.“
 - 2023-08-27 · https://clips.twitch.tv/ViscousPowerfulFalconKippa-4KmNo0PXKDq1GbqL · Gamescom, über eine Tüte vom Messestand: zwei billige Bänder am Arm, „Ey, ich bin noch gar nicht arm.“
 - 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=515 · im Heißluftballon: „Ey, der eine zeigt ein Kind und der andere geformt nach einem Koch. Wie kriegt man das denn hin, Alter?“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=171 · Mittweida, Rap-Battle im Auto mit drei vorgegebenen Wörtern (H2O, Schlaumeier und finster): „Du kannst auch gut rappen, oder?“ – „Nee.“ – „Der Chat gegen dich.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=247 · Mittweida, seine Zeile zum Wort „finster“: „Was wären wir ohne Strom? Ey, da wäre es ganz schön finster.“ Das Urteil: „Chat ist mittelbegeistert.“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=60 · Podcast, Freestyle in der ersten Minute. Der Gastgeber findet, dass sich Reim 1 und 3 gar nicht reimen. Adam: „Ich mache es immer mit Beat, dann klingt das auch noch mal ein bisschen schlechter.“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8368 · Podcast: „zum großen Zuschauer-Erschrecken fange ich dann ab und zu mal auch noch an zu rappen“
 - 2025-03-20/26 · https://youtu.be/4qq7M2erKg0?t=1919 · Rap-Duell mit einem Bewerber: „Bei dem Superstream bauen wir dir eine Tribüne und dann bekommst du dir deine verdiente Bühne.“
@@ -2008,6 +2216,8 @@ In den ersten Jahren gehört der Regen fast so fest zum Donnerstagsstream wie di
 - 2017-06-22 · https://youtu.be/vJo3dHL70u8?t=227 · Hannover, der Versuch, hinauszugehen: „Also wir sind jetzt gerade 5 Meter rausgegangen. Noch nicht mal. Und wir sind klitschnass.“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=4081 · Soltau: „Was für eine Scheiße, oder? Ich ziehe das an wie die Mücken, dieses Wetter.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=26 · Lüneburg „zeigt sich heute wieder von der schönsten Seite“, also muss Thomas den Schirm halten
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=213 · Lüneburg, mitten im Regen: „zwischen 18 und 19 Uhr, laut wetter.de, sollte es zu 3 % regnen. Das sind 3 %.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=628 · Lüneburg, er sammelt Bildschirmfotos von Wetterseiten, „weil es so witzig ist, wenn die immer sagen, ja, leichter Regen, 25 Prozent Regenchance“
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=375 · Bamberg, eine Chatfrage zum Juristen Malte: „Wie lange der Schirmhalter schon als Anwalt arbeitet?“ – „Ich schätze mal so minus 5 Jahre.“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=2796 · Wilhelmshaven: „Wenn es in Frankfurt mal blitzt, weil irgendwie fünf Tage am Stück 35 Grad waren, dann verstehe ich es. Aber jetzt blitzt es hier, nachdem es heute 19 Grad sonnig war.“
 - 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=3997 · Graz: „Kachelmannwetter.com hat aber gesagt, es regnet erst ab 21 Uhr. Und ich verlasse mich drauf. Aber dieser Wind flüstert mir zu.“
@@ -2154,6 +2364,7 @@ Für Adam dauert die Weihnachtszeit vier Monate: Am 7. September 2017 läutet er
 
 ### „Reiß auf alle 24 Fenster“: der Adventskalender
 Am 30. November 2017 sitzt Adam in Lahnstein im Hotelzimmer vor einem Adventskalender mit Gimmicks, den er erst um Mitternacht öffnen darf. Nebenbei kündigt er seinen eigenen auf YouTube an: jeden Morgen ein Türchen, gefüllt mit Videos, die er den Zuschauern sowieso schuldig ist. Auf der Weihnachtsfeier drei Wochen später wird der Kalender mit den Gimmicks vollständig geöffnet.
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1377 · Lüneburg, im Laden wird es schon im August weihnachtlich: „Wenn du einen Adventskalender brauchst …“ – „Das habe ich schon mitgekriegt.“
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=10233 · Köln, beim Anstoßen mit zerbrochenen Schokoriegeln: „Wusstest du, dass es einen Kalender gibt, wo nur diese Schokolade drin ist? Nur zur Adventszeit?“ – „Nee.“
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=224 · Lahnstein, im Hotelzimmer: „Ja, ich habe meinen Adventskalender mitgenommen, weil morgen ist doch der erste.“ … „ich will dann unbedingt um 0 Uhr dann direkt Sachen auspacken“
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=319 · Lahnstein, im neunten Stock, offenbar aus dem Chat: „Reiß auf alle 24 Fenster.“ Adam: „Nein! Missverständnis! Das ist ein Adventskalender.“
@@ -2180,6 +2391,7 @@ In Weingarten sucht Adam am 25. Mai 2017 das neutralste Herz der Bude und nimmt 
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=2493 · Weingarten: „Wie bitte, der Chat ist enttäuscht wegen des falschen Herzes.“ … „ich glaube, es ist egal, was man kauft, die Leute interpretieren alles hinein“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=4350 · Ravensburg, offenbar aus dem Chat: „du sollst das Herz umhängen“. Aber alles macht man nicht mit: „auch wenn die mal sagen, spring da rein oder so, dann mache ich das nicht. Vielleicht nachher.“
 - 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=513 · Ravensburg, bei der Übergabe an Guide Cynthia: „Also ich hab geguckt nach dem neutralsten Spruch.“ … „ich bin eigentlich blond, weil damit kann keiner was anfangen“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1259 · Lüneburg, eine Praline ist fast zu schade zum Essen: „Ja, eigentlich muss man es aufheben, ne?“ … „Wie so ein Lebkuchenherz irgendwo aufhängen für fünf Jahre.“
 - 2017-09-21 · https://skylinetv.live/wiki/index.php?title=21.09.2017_Oktoberfest_M%C3%BCnchen · München: Adam und Malte schleichen sich ohne Kamera, aber mit Mikrofon aufs Gelände und kaufen zwei Herzen, „Meine kleine Kröte“ und „Extra scharf“. Adam tauscht seins später bei einer Passantin gegen „Gruß vom Oktoberfest“
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1566 · München, ein Besucher hat eins für seine Frau: „Das Ding hat 15 Euro gekostet hier, bitteschön.“ – „Oh, das kannst du doch im Internet bestellen für 5 Euro.“ – „Ist mir egal, meine Frau ist mir das wert.“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=11222 · Gifhorn, eine Woche später, für BimBam: „Chatkommentar des Tages. Ein Award, der belohnt wird mit diesem Herz, solange du es dir abholst in den nächsten 15 Sekunden.“
@@ -2253,6 +2465,7 @@ Monatelang kündigt Adam 2017 Visitenkarten an, die nie fertig werden („die Le
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=5195 · Landshut: Die Zuschauer stimmen über die Entwürfe ab
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=896 · Soltau: Abstimmung über drei Entwürfe, am selben Abend wird die neue Karte in die Kamera gehalten
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4117 · Gelbensande: Karten hinter die Scheibenwischer geparkter Autos, „das ist wirklich so Billo-Marketing, was niemanden irgendwas bringt“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8272 · Lüneburg, der Chat fragt, wann denn die „Webseiten-Bewertungsshow“ kommt: „Gute Frage. Gute Frage. Sage ich Bescheid? Hashtag Ankündigungsadam.“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=12000 · Wilhelmshaven: Die Karten fallen in den nassen Strandsand. „Das ist meine Lieblingskarte geworden hier.“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=16417 · Wilhelmshaven: „Das Problem ist, ich habe vorhin mit den Karten geduscht. Das ist eine lange Geschichte.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=13482 · Augsburg: „Die Leute haben mir mal 10.000 Mal gesagt, Adam, jetzt druck mal Visitenkarten aus.“
@@ -2332,6 +2545,7 @@ Fast jede Taxifahrt wird zur eigenen Nummer: Die Fahrer wollen nicht ins Bild od
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=12782 · Köln, das Handy mit der Leitung zur Regie ist weg: „Ich hab das Sprachstudio im Taxi liegen lassen.“
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=13752 · Köln, vier Taxifahrten werden es an diesem Abend: „Chat, das ist der reinste Taxi-Stream.“
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=14494 · Köln, das Taxi hält am Dom statt am Hotel: „Hol den Mann zurück. Was haben wir ihm gesagt?“ – „Hauptbahnhof.“ – „Haben wir Hauptbahnhof gesagt?“ – „Ja.“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=3730 · Kapstadt, eine Weisheit aus dem Chat: „Es liegt in der Natur des Taxis, zum Ziel zu fahren.“ – „Ah, okay, verstehe.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5186 · Malente, ein Taxi für 1,3 Kilometer? „Google Maps sagt, das wären sonst 23 Minuten zu Fuß.“ … „Das Taxi braucht auch länger als 23 Minuten.“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=7301 · London, die Quittung hat er dem Fahrer geschenkt: „Finanzamt Frankfurt 4, ich habe mal eine Frage.“ Ob es nicht reiche, den Bezahlvorgang auf Video festzuhalten
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1323 · Ingolstadt, für die leeren Batterien ist jeder gefragt: „Lieber Taxifahrer, haben Sie zufällig zwei AAA-Batterien, die Sie uns leihen könnten?“
@@ -2381,6 +2595,7 @@ Adam fährt mit, wenn der Chat es will. „Ich hätte privat das niemals gemacht
 - 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=432 · Magdeburger Weihnachtsmarkt, Katja im Chat: „Mach eine Runde Karussell, ich bezahle. Kein Scherz.“ Dazu soll Adam schreien, als säße er in der Achterbahn
 - 2022-01-01 · https://youtu.be/DveQdqttqB8?t=360 · San Francisco, in der Cable Car: „Das ist wie die wilde Maus, ja?“ … „Wirklich wie im Freizeitpark, wo die Gondeln sich jetzt alle so sammeln an der Endstation. Oh, oh, nicht crashen!“
 - 2023-06-18 · https://youtu.be/sBsZ82JRVfU?t=1097 · Gifhorn: „Können Sie mein Handy heile zaubern? Der Breakdance hat es auseinandergenommen.“ Adam nimmt mit: „Niemals mit Bauchtasche, selbst wenn sie geschlossen ist, in den Gifhorner Breakdancer. Ich wusste nicht, dass ich diesen Satz irgendwann mal sagen werde.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=493 · Weeze, im Riesenrad des San Hejmo Festivals ist Adam auf einmal Zugbegleiter: „über Bochum“, Kassel, „Hannover, Göttingen, Hamburg-Altona, Hamburg-Dammtor. Meine Damen und Herren, das Bordbistro hat heute hier auf San Hejmo geöffnet.“
 - 2023-08-20 · https://youtu.be/_XBW3Q8vrkQ?t=649 · Hannover, mit einer alten Fernsehkamera auf der Schulter: „Hi Leute, ihr kennt mich aus Produktionen wie Achterbahn-Stream mit Monte. Ich habe aufgerüstet, die nächste Achterbahn kann kommen. Stabil, zuverlässig, wasserfest.“
 - 2023-10-22 · https://youtu.be/GlUFEMIJ6Hs?t=28 · Bad Hersfeld, vor dem Freefall-Tower: „Also wenn ihr darauf gleich Bock habt, dann seid ihr die Einzigen, weil ich hab da jetzt gerade, wenn ich das so sehe, wie schnell sich das dreht, nur minimal Bock drauf.“
 - 2023-10-22 · https://youtu.be/GlUFEMIJ6Hs?t=577 · Bad Hersfeld, vor dem nächsten Gerät: „Einmal Spiegelkabinett und danach hierhin, okay? Komm, als kurze Entspannung.“ … „Ich hätte privat das niemals gemacht. Niemals.“
@@ -2432,7 +2647,8 @@ Am 3. August 2017 spielt Adam in Bad Kreuznach rund 50 Minuten lang Minigolf, mi
 - 2017-08-03 · https://youtu.be/gApC7YX2PwI?t=710 · Bad Kreuznach, das Urteil des Sprachstudios in der Kurzfassung: „Bei den unterschiedlichen Bahnen hat jeder mal Glück oder Erfolg durch Können, wie behauptet wird.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5772 · Gelbensande, an der Wasserskianlage gibt es auch Minigolf, und Adam möchte die Schläger über Nacht behalten: „Was wäre der Wert von so einem Schläger?“ – „Das legen wir dann fest.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7124 · Gelbensande, Meister Proper schreibt, er sei gerade beim Minigolf. Adam sucht alles ab: „Rechts ist ja noch der Mitarbeiter im roten T-Shirt. Aber der grinst nicht mal. Also er kann es nicht sein.“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11770 · Lüneburg, zwei Wochen nach Bad Kreuznach: „Ich finde immer noch schade, dass keiner beim Minigolf richtig mitgezählt hat.“ Gewonnen habe er, nur: „Ich habe keine Beweise.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11770 · Lüneburg, zwei Wochen nach Bad Kreuznach: „Übrigens, ich finde es immer noch schade, dass keiner beim Minigolf richtig mitgezählt hat. Ich habe da gewonnen, ich weiß das.“ Nur: „Ich habe keine Beweise.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11840 · Lüneburg, eine Minute später, wer damals nun gewonnen hat: „Also, keine Ahnung, ich hab's ja nicht gezählt und ihr ja auch nicht.“
 - 2017-09-07 · https://youtu.be/myxxHMXZPEg?t=710 · Wilhelmshaven, eine verrostete Minigolfanlage, davor ein Schild am Baum: „So richtig liebevoll ausgedruckt auf ein DIN A4 und dann in einer Klarsichtfolie an den Baum gekettet. Ich bin mir sicher, dass das Eindruck schindet, zumal ich die Buchstaben schon kaum entziffern konnte.“
 - 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=2157 · Graz, der Chat soll die Stufen am Berg zählen. Adams Erfahrung mit dem Livechat: Geht es darum, „Minigolf-Ergebnisse zusammenzuzählen, das klappt super“
 - 2022-04-17 · https://skylinetv.live/wiki/index.php?title=17.04.2022_Pit-Pat%2C_Minigolf_und_StreetFood-Markt · Seefeld und Innsbruck 2022, Pit-Pat und Minigolf in einem Stream
@@ -2443,6 +2659,107 @@ Am 3. August 2017 spielt Adam in Bad Kreuznach rund 50 Minuten lang Minigolf, mi
 - 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=138 · Miami 2024, im Rundfahrtbus: „Guck mal, der ist auch schon so eingedrückt. Wie beim Minigolf immer bei den Abschlagstellen.“
 - 2024-03-26 · https://youtu.be/4Fkmi5RofwM?t=1719 · Dassow 2024, auf dem Steg durch eine Star-Wars-Ausstellung: „In Amerika würden die jetzt noch hier so ein paar Löcher reinmachen, und dann wäre es ein Minigolf-Parcours.“
 - 2025-07-27 · https://skylinetv.live/wiki/index.php?title=27.07.2025_Hamburger_Dom_Backstage_und_Schwarzlicht-Minigolf · Hamburg 2025, nach dem Rundgang auf dem Dom noch Minigolf im Schwarzlicht
+
+### „Erst mal muss man ein Meter 90 groß sein“: Adam klettert
+Sobald irgendwo etwas steht, will der Chat Adam oben sehen, und meistens will er es selbst auch. 2017 sind es Kartonhaufen vom Sperrmüll, eine Kinderrutsche und in Köln immerhin ein Meter am Rheinufer, später ein Fahrradständer in Ingolstadt, eine Kletterwand in Paris und ein Stapel Klopapier in der Fabrik. Der Höhepunkt ist der 17. August 2017: In der Lüneburger Boulderhalle KraftWerk treten Adam und Guide Thomas gegeneinander an, und beide werden dabei vom Chat beraten.
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=6722 · Bad Godesberg, auf einem Berg aus Kartons: „man muss sich das stufenweise, glaube ich, aufbauen, wie dieser Livestream, den habe ich auch stufenweise aufgebaut“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=6766 · Bad Godesberg, für alle, die gerade erst dazugekommen sind: „ich mache das immer so“, Kartonstapel „müssen von mir begangen werden“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=5724 · Soltau, im Kinderparadies rückwärts die grüne Rutsche hinauf: „Ja, ich probiere das mal. So, falls man mich noch hört, das ist sehr hallig hier und sehr rutschig.“ … „Und ich rutsch jetzt schon wieder runter.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=2485 · Gelbensande: „Oh, ich habe Bock zu klettern.“ … „Aber dann kommt ihr wieder und sagt, nein, Adam, lass es. Es ist zu hoch. Was ja auch berechtigt ist.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2143 · Lüneburg, was Klettern von Bouldern unterscheidet: „wo man oben einfach von A nach B klettert. Was nicht nach oben geht, aber so allgemein.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5946 · Lüneburg, das fragt er seinen Guide erst kurz vor dem Aufbruch: „Bist du eigentlich so ein Klettertyp? Vielleicht habe ich dich jetzt damit ein bisschen überrumpelt.“ – „Werden wir sehen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8722 · Lüneburg, in der Boulderhalle: „die Sache ist, es sind zwei Etagen, einmal unten oder oben, macht ja Sinn“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=9415 · Lüneburg, Thomas klettert zuerst: „Ich motiviere dich. Ich stehe hier wie so ein … Männchen. Oh, gut machst du das.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=9486 · Lüneburg: „Thomas, wie hast du das geschafft?“ – „Ich bin hochgeklettert.“ – „Naja, du bist ja auch größer.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=9727 · Lüneburg: „Aber da sind keine gelben Griffe mehr.“ … „Ich werde mal nachgucken, ich regel das mal.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=9800 · Lüneburg, Thomas empfiehlt die einfache rosa Route: „Ich will nichts Einfaches. Ich nehme jetzt Orange.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=9974 · Lüneburg, Adam sucht Cheats wie in einem Videospiel, „weil man kann gar nicht, wenn man hier oben ist, dann kann man nur noch hängen. Wie soll man das denn machen?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=9997 · Lüneburg, Tipps für den Mann an der Wand: „Deine Füße benutzen.“ – „Du sollst keine Rolle machen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10088 · Lüneburg, es geht auch einfacher: „Darf ich hier hochlaufen? Hier ist halt so eine hölzerne Treppe.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10147 · Lüneburg: „Gibt es Bonuspunkte, wenn man einzelne gelbe Croissants ausgelassen hat?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10229 · Lüneburg, nach mehreren Versuchen: „ich bin chillig, ich hab sogar Chillertaschen“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10277 · Lüneburg: „Ach, come on, bei dir sieht das immer so einfach aus.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10391 · Lüneburg, angeblich hat er „grünes Level“ geschafft: „Ich kann so schlecht lügen, der Chat merkt es immer sofort.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10429 · Lüneburg, der Chat gibt falsche Tipps: „Aber ich vertraue euch halt blind. Das ist immer das Problem. Meine Mutter sagt auch immer, vertrau nicht den Chats.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10553 · Lüneburg: „noch mal von vorne, damit wir's sauber haben für die Highlights“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10666 · Lüneburg, ein Urteil über seinen Stil: „Das sieht aus wie ein Pudding, der versuchte, die Wand hochzuklettern.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10753 · Lüneburg, an der grünen Route: „Ich spiele Floorball, einmal die Woche, vier Stunden.“ … „Aber irgendwie bin ich damit noch nicht auf einen grünen Zweig gekommen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10851 · Lüneburg: „Kann man auch von oben nach unten gehen? Ist das einfacher?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=10993 · Lüneburg: „Nicht schlecht. Ich hab's nicht gesehen, ob er geschummelt hat, aber nicht schlecht.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11052 · Lüneburg, das Rezept: „Erst mal muss man ein Meter 90 groß sein, das wäre doch schon gut. Wenn man das dann geschafft hat, dann kann man ganz leicht sein.“ – „Genau, ein Fliegengewicht.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11232 · Lüneburg: „Ja, die ist so einfach, ich brauche eine andere. Ich beeindrucke ja niemanden, wenn ich da hochkletter jetzt.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11255 · Lüneburg: „Hey, ich bin Adam, ich bin ein professioneller Boulderer.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11768 · Lüneburg, hat jemand mitgezählt? Der Chat, gut acht Minuten später: offenbar neunmal Thomas, viermal Adam. „Das glaub ich gerne. Das kommt hin.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11892 · Lüneburg, vor der gelben Route: „Das ist der Start?“ – „Ja.“ – „Come on.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12060 · Lüneburg: „Komm, wenn die Leute so viel spenden, dann muss ich eigentlich nochmal klettern. Das geht nicht anders.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=2885 · Braunschweig, vor den schiefen Fenstern des Rizzi-Hauses, wo auch die Fensterputzer Spaß hätten: „Ja, das ist, glaube ich, mehr klettern als überhaupt putzen.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6391 · Bamberg, vor einem Baugerüst: „Da würde ich mal gerne hochklettern. Über das Gerüst rüber zur nächsten Seite. Bist du schwindelfrei?“ – „Ja, relativ.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=5886 · Wilhelmshaven, der Chat traut ihm seit Lüneburg auch den Tidebrunnen zu, er habe ja Erfahrung: „Naja, naja.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=12630 · Wilhelmshaven, auf der Suche nach einer Abkürzung: „Oh, Adam, ich geb mir selbst 5 Euro, wenn ich da rüberklettere.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=2823 · Gifhorn, die Halle hatte nichts verlangt: „also wenn ihr bouldern möchtet, dann geht nach Lüneburg, weil es euch dort ausgelegt wird, hatte ich jetzt so mir abgeleitet“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=2600 · Augsburg, jemand im Chat will ihn auf einem Baukran sehen: „Auf diesen schönen Kran. Schöner Kran aber, ne? Hoch.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=2630 · Köln, am Rheinufer nach oben, erst einmal nur einen Meter: „Das ist super gefährlich hier. Also wegen der Fahrradfahrer.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=3335 · Nürnberg, am Gitter des Schönen Brunnens hinauf zum goldenen Ring: „Geschmeidig wie eine Baumnatter.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=6944 · Ingolstadt, ein Fahrradständer wird zur Wettkampfstrecke gegen Malte: „Man muss einfach von der einen Seite zur anderen. Der Boden ist Lava.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=7114 · Ingolstadt, Malte sucht noch eine Handyeinstellung: „Aber kannst du das nicht machen, wenn ich gleich über das Gerät drüber kletter?“ – „Ja, aber dann gucke ich dir ja nicht zu und dann feuer ich dich nicht an und dann messe ich die Zeit gar nicht.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=7562 · Ingolstadt, Adam bittet den Chat, Malte per Durchsage zu stören: „Das sage ich deswegen, weil es dann zwei Euro gibt.“ Malte braucht trotzdem nur 6,98 Sekunden und gewinnt
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=7200 · Magdeburg: „Das ist wirklich ein schöner Brunnen. Ich würde da gerne raufklettern, aber das kann man natürlich nicht.“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=12192 · Gifhorn, spät am Abend: „es geht mir nur darum, kurz wieder was zu besteigen“ … „Und im Stream kann ich immer noch sagen, ja, ich mache es wegen der Kamera“
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=79 · 2022: Freiburg, die blaue Brücke am Bahnhof, offenbar zu Leuten von der DB-Sicherheit: „Aber seid ihr nicht dafür zuständig, mich dann wieder runterzuholen, wenn ich da hochkletter?“ – „Ja.“ – „Das heißt, wir sehen uns gleich.“
+- 2024-03-05 · https://youtu.be/d4tPwPF9q9k?t=158 · 2024: Houston, vor einer riesigen Rakete: „Darf man da hochklettern?“ Von der englischen Führung hat er sonst nicht viel verstanden, das aber schon: „Climbing ist prohibited.“
+- 2024-03-26 · https://youtu.be/4Fkmi5RofwM?t=1291 · 2024: Dassow, vor einem Raumschiff in Originalgröße: „Ach so, kann man sich sogar hier raufsetzen?“ – „Ja, Adam, da kannst du rauf.“ … „Hä, wie geil ist das denn eigentlich?“
+- 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=1042 · 2024: Paris, Kletterwand in der Fanzone: „Das ist doch gar nicht schwer. Wieso hängen die alle hier und brauchen so?“ … „Ach, immer nur eine Farbe.“ … „Ich dachte, ich kann alle Farben nehmen.“
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=1495 · 2025: Bad Godesberg, mit Kameramann Flo auf den Karnevalswagen: „Alter, wir sind oben!“
+- 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=729 · 2025: Bern: „Wir müssen einfach nur gleich dann da so nach oben klettern, schneller sein als das Band. Und oben an die Glöckli läuten.“
+- 2026-02-23 · https://youtu.be/1id6oxNrd5k?t=1350 · 2026: Königsbrunn, ein Stapel Klopapier: „Yippie, manuell nach oben zu kommen macht so viel Spaß.“ … „Ich hab's geschafft, hier nach oben zu klettern. Und ich muss sagen, das ist äußerst stabil“
+
+### „Frohes Neues euch allen“: Silvester, Neujahr und gute Vorsätze
+In den Jahren der Donnerstags-Shows fällt auch nach Neujahr nichts aus: Der erste Donnerstag des Jahres kommt 2018 aus Saarbrücken (Neujahrsempfang), 2019 aus Gifhorn (Usertreffen) und 2020 aus Cuxhaven. Über Mitternacht sendet Adam laut Wiki zum ersten Mal in der Silvesternacht 2020, später noch 2022 von der Burg Staufen und 2024 aus Köln. Gute Vorsätze gehören dazu, am liebsten solche, die sofort wieder fallen: 2018 erklärt die Runde in Saarbrücken den Abend zum „Anti-Vorsatz-Stream“ und fährt ans Buffet, seit Silvester 2024 möchte Adam weniger Süßes essen.
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=8011 · Dortmund, Ende Januar: „Irgendwas Besonderes hast du an Silvester gemacht.“ – „Schloss war ich, ja. Hab ich das im Stream erzählt?“ … „Das war sehr nett. Aber auch ältere Leute da.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=3616 · Saarbrücken, eine Fernsehfamilie von dort kennt man „meistens Silvester oder Weihnachten“. Ein Zuschauer klärt auf: „Silvesterpunsch, Adam. Das gehört dazu wie Dinner for One.“ – „Ganz genau.“
+- 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=198 · Trailer, jemand hat an Silvester Geburtstag: „Dann gibt's jedes Mal ein schönes Feuerwerk zu deinem Geburtstag.“
+- 2017-03-30 · https://youtu.be/3NLWznkppoM?t=647 · München im März, der Böller zu 100 Zuschauern. Adam hat an Silvester vorgesorgt, er habe gewusst, „dass ich irgendwann solche Dinger noch mal benötigen würde. Und ich habe mich jedes Silvester davor geärgert, dass ich das nicht gekauft habe“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=228 · Krakau, ein Hotel wirbt für eine Party namens „New York Silvester“: „Also wenn ihr irgendwie Silvester verbringen wollt, dann tut es nicht hier in Krakau, sondern fahrt einfach nach New York.“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=9793 · Elend, 28. Dezember 2017: „Ich hoffe, ihr rutscht auf jeden Fall gut rein.“ Eine kleine Pause hat er überlegt, „aber dann sage ich: Nein, das Konzept ist wirklich jeden fucking Donnerstag“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=0 · Saarbrücken, 4. Januar 2018: „Hey Partypeople, willkommen zum offiziellen Neujahrsempfang“ … „Denn ihr habt für diese Personen abgestimmt.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=297 · Saarbrücken 2018, der Plan für den Abend: „Wir haben uns einfach gedacht, wir fressen heute einfach nur und sitzen faul in der Ecke herum“ … „Und deswegen ist es quasi ein Anti-Vorsatz-Stream.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=465 · Saarbrücken 2018, Frage aus dem Chat: Hätte er gestreamt, „wenn Silvester an einem Donnerstag gewesen wäre“? – „Oh ja, Baby. Also ich habe mich schon fast geärgert, dass Donnerstag nicht auf Silvester fällt.“ Er habe noch „anrufen bei der Stadt“ wollen
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=885 · Saarbrücken 2018, die Gastgeber haben es mit Wachsgießen probiert, „die umweltfreundliche Alternative zu Bleigießen. Nur leider funktioniert das überhaupt nicht“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=1088 · Saarbrücken 2018: „Hast du denn irgendwelche Vorsätze für das neue Jahr?“ … „Stream in 4K mit 120 FPS.“ … „8K, 8K, Entschuldigung.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=5921 · Saarbrücken 2018, am Buffet wird der Vorsatz, wenig zu essen, „gleich direkt beim Essen“ gebrochen: „Und vor allem nicht viel auf einmal essen. Das ist mir persönlich ganz wichtig. Das ist mein Vorsatz. Und deswegen machen wir eine Challenge, wer am meisten isst.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=11477 · Saarbrücken 2018, der Chat erinnert Sissi daran, dass sie im neuen Jahr weniger essen wollte: „Ja, das ist doch der Anti-Vorsatz-Stream.“ – „Die Diät beginnt morgen.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=13000 · Saarbrücken 2018, von der Bahn gibt es einen Glückskeks zum neuen Jahr. Adam will ihn nicht selbst öffnen, „weil nachher ist ja eine Verspätung drin“. Drin steht nur: „Gute Fahrt durch 2018. Gerne wieder mit uns.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=16786 · Malta, 7. Juni 2018, vor dem Feuerwerk am Hafen hält Adam eine Silvesterrede: „auf diesem Wege möchte ich mich ganz, ganz herzlich bedanken für ein sehr, sehr erfolgreiches 2018“ … „Frohes Neues euch allen.“
+- 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=19 · Gifhorn, 3. Januar 2019, zum ersten Usertreffen hat Adam einen Konferenzraum angemietet und Süßigkeiten gekauft: „Von den Partypeople fehlt jedoch zunächst jede Spur.“ Sie stehen draußen und singen
+- 2020-01-02 · https://skylinetv.live/wiki/index.php?title=02.01.2020_Cuxhaven · 2020: Cuxhaven, laut Wiki „der erste Stream des Jahrzehnts“
+- 2020-01-02 · https://youtu.be/ZV_U3jVrPsA?t=8 · 2020: Cuxhaven, nach der Silvesternacht sammelt Adam mit Freiwilligen am Strand die Reste ein, bei der „Silvester Cleanup Aktion“
+- 2020-12-30 · https://skylinetv.live/wiki/index.php?title=30.12.2020_Jahresr%C3%BCckblick-Stream_LIVE%21 · 2020: Jahresrückblick von zu Hause, 7 Stunden und 18 Minuten lang, bis kurz nach drei Uhr nachts
+- 2020-12-31 · https://skylinetv.live/wiki/index.php?title=31.12.2020_Silvester-Stream_-_Wir_schauen_vergangene_Feuerwerke · 2020: der erste „Jahreswechsel-Stream“, von 23:50 bis 1:34 Uhr. Gezeigt wurden vergangene Feuerwerke, das Video dazu „hat nie den Weg in die Mediathek“ geschafft
+- 2021-12-29 · https://youtu.be/HbYc0dIOaOU?t=408 · 2021: Seattle, zwei Tage vor Silvester bauen Techniker das Licht für die Neujahrsshow auf. Adam fragt, ob sie Instagram haben: „Ich wusste nicht, dass er mit Ja antwortet.“
+- 2021-12-31 · https://skylinetv.live/wiki/index.php?title=31.12.2021_Mit_dem_Flixbus_von_Seattle_nach_Portland · 2021: Silvester im Fernbus, von Seattle nach Portland
+- 2022-01-01 · https://skylinetv.live/wiki/index.php?title=01.01.2022_San_Francisco_-_CableCar%2C_Massage_%26_Pier_39 · 2022: San Francisco, das Jahr beginnt mit einem Verlust, Adams Kopfhörer „suchte sich in einem Gulli ein neues Zuhause“
+- 2022-12-31 · https://skylinetv.live/wiki/index.php?title=31.12.2022_Silvester_auf_der_Burg_Staufen · 2022: Burg Staufen, Jahreswechsel live von 23 bis 1 Uhr. Hingekommen ist er am selben Tag mit dem Tesla, das Navi war ferngesteuert
+- 2023-01-01 · https://skylinetv.live/wiki/index.php?title=01.01.2023_Navi_ferngesteuert_-_Europa-Edition · 2023: Neujahr ohne Ausschlafen, um 10:44 Uhr geht es weiter, fast neun Stunden lang mit ferngesteuertem Navi durch Frankreich
+- 2023-06-30 · https://youtu.be/zjr7m1sXgDo?t=1071 · 2023: Gräfenhainichen, auf einem Festival Ende Juni heißt es plötzlich „Frohes Neues.“ – „Was ist die Geschichte dahinter?“ – „Keine Ahnung.“ Am Ende sind sie bei „Alles Gute zum Geburtstag“ und „frohe Ostern“
+- 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=1352 · 2023: Weeze, die Flughafenfeuerwehr ist auch an Silvester rund um die Uhr da: „Welche armen Kollegen machen denn hier Nachtschicht, wo dann noch nicht mal was fliegt?“ – „Och, da haben die gar kein Problem mit.“
+- 2023-12-31 · https://skylinetv.live/wiki/index.php?title=31.12.2023_Korbschlitten_fahren_auf_Madeira · 2023: Funchal, an Silvester mit dem Korbschlitten die Straße hinunter und auf einen Weihnachtsmarkt bei gefühlt 30 Grad
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=48 · 2024: Köln, Mini Adam muss im Rucksack bleiben: „es tut mir leid, aber Silvester ist noch nichts für dich, chill weiter im Rucksack“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=70 · 2024: Köln, am Silvesterabend hat ein Süßwarenladen noch offen: „Was denken die denn, was mit mir passiert? Mein neuer Vorsatz, nicht so viel Süßes zu essen, gilt doch ab 1.1.“
+- 2024-12-31 · https://youtu.be/KcQ63jS5jAs?t=4 · 2024: Köln, der erste laute Knall: „Ich wollte Krisengebiet, ich hab Krisengebiet bekommen.“ … „Leute, es wird ein entspanntes Silvester heute.“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=283 · 2024: Köln: „Wann werdet ihr die Raketen zünden heute Abend?“ – „Um 12.01 Uhr erst, weil wir müssen Trauben essen.“ Zwölf Stück, unterm Tisch, „und dann findest du im nächsten Jahr Liebe“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=463 · 2024: Köln: „Ganz ehrlich, Chat, es hat ungefähr drei Jahre gedauert, bis ich kapiert habe, dass man diese Knaller von der Hand aus startet.“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=513 · 2024: Köln: „Habt ihr Vorsätze fürs nächste Jahr?“ – „Auf jeden Fall Fitness. Durchziehen. Wir haben gerade noch drei Burger gegessen, aber nächstes Jahr nicht mehr.“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=806 · 2024: Köln, jemand will im neuen Jahr mehr Muskeln. Adam hat Rat: „Meine Erfahrung als wirklich jahrelanger Kraftaufbau-Trainer ist, dass wenn du dich immer nur auf die Zahlen konzentrierst, dann wird irgendwann der Bewegungsablauf unsauber“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1215 · 2024: Köln, wenige Minuten vor Mitternacht: „Wir dürfen es nicht verpassen. Es geht doch gleich los hier.“ … „Ich habe fast immer das Gefühl, ich verpasse es gleich.“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1291 · 2024: Köln, zwei Minuten vor Mitternacht will er noch höher hinauf: „Das ist jetzt so ein typischer Adam-Move, zu probieren, eine bessere Position zu bekommen, um dann gleich gar nichts zu sehen.“ Nach dem Countdown: „Okay, so viel kriegt man jetzt hier auch nicht vom Feuerwerk mit“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1313 · 2024: Köln, die letzten 20 Sekunden: „Macht es euch jetzt nochmal doppelt gemütlich. Packt euch nochmal weiter in die Decke ein. Feiert, dass ihr gerade zu Hause seid.“ … „Ihr braucht gar nicht raus.“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1328 · 2024: Köln, Mitternacht: „Happy New Year, liebe SkylineTV LIVE Community!“ … „viel, viel schöne weitere Erlebnisse wünsche ich euch, wünsche ich uns zusammen“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1469 · 2024: Köln, ein Gast schmettert Neujahrswünsche auf Spanisch: „Geredet wie ein Löwe.“ … „Jetzt fehlt nicht mehr viel, dann singst du noch Billie Eilish.“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1541 · 2024: Köln, der Vorsatz gilt erst seit ein paar Minuten: „1. Januar ist Feiertag. Ich kann doch jetzt vielleicht am Feiertag nur eine kleine Ausnahme machen.“ Rettung von nebenan: „Naja, offiziell hast du noch nicht geschlafen.“ – „Sehr geil! Wir haben eine Sonderregelung gefunden.“
+- 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=0 · 2025: Speyer, 5. Januar, Adam verteilt Glückskekse mit eigenen Sprüchen: „Das Jahr 2025 ist da und ich bin mir noch nicht ganz sicher, wer wie viel Glück haben wird in diesem Jahr.“
+- 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=1321 · 2025: Speyer, am Waffelstand: „Wir haben ja erst Anfang Januar. Also für neue Vorsätze haben wir noch ein paar Tage“, auf irgendeinem Kontinent gebe es bestimmt ein Kalendersystem, „wo man sagen kann, das Jahr fängt von vorne an“
+- 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=1543 · Gamescom LAN: „Ich mache mal Vorsätze. Aber ich mache auch alle drei Tage eine Verabschiedung. Das heißt, ich esse ganz viele Süßigkeiten, weil ich danach ja keine mehr esse.“
+- 2026-01-02 · https://skylinetv.live/wiki/index.php?title=02.01.2026_Feuer_machen_in_der_lappl%C3%A4ndischen_H%C3%BCtte · 2026: Lappland, am 2. Januar macht Adam Feuer in einer Hütte
 
 ### „Feuerwerk der Klasse Adam“: Böller, Raketen und Wunderkerzen
 Im ersten Live-Jahr hat Adam oft Feuerwerk im Rucksack. Gezündet wird es als Belohnung, sobald 100 Leute zusehen (Regel und Schwellen stehen unter „Feuerwerk bei 100 Zuschauern“). Mal ist es nach zehn Sekunden vorbei, mal steckt der Böller in einer Eiswaffel, mal fehlt das Feuerzeug, und mal liegt das Feuerwerk zu Hause. Mit den Guides Katrin und Patrick gab es laut Wiki in jedem Livestream eines. Später filmt er lieber die Feuerwerke anderer Leute.
@@ -2510,6 +2827,47 @@ Im ersten Live-Jahr hat Adam oft Feuerwerk im Rucksack. Gezündet wird es als Be
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=952 · 2023: Funchal, an Silvester zieht der Rauch zu den Kreuzfahrtschiffen: „Ach, die geilen Snobs haben sich gedacht, wir genießen schön dekadent vom Kreuzfahrtschiff das Feuerwerk“
 - 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=31 · 2024: Hannover, Elten, „jahrelanger Zuschauer“, weiß noch, wie es angefangen hat: „Ja, mit Feuerwerk, BrunnenTV. Feuerwerk bei 100 Zuschauern.“
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=180 · 2024: Köln, Silvester: „Wir befinden uns jetzt tatsächlich endlich mal in einem Gebiet, in dem man auch nicht zu schüchtern ist, den einen oder anderen Knaller loszulassen. Und das war's auch schon.“
+
+### „Allein das Konfetti, das müssen wir alles wieder aufheben“: Konfetti und Konfettikanonen
+Los geht es am 3. Februar 2017 in Hamburg, als ein Guide zur Begrüßung mit Konfetti wirft. In Bad Kreuznach und Braunschweig werden damit Zuschauerzahlen gefeiert, in Potsdam braucht es Hilfe aus einem Laden, bis endlich etwas herauskommt. 2021 streamt Adam aus Köln, um Konfettikanonen abzufeuern, 2022 zündet er eine im Tesla. Die Fragen bleiben dabei fast immer dieselben: Ist das abbaubar, wie herum hält man das Ding, und wer macht das wieder weg?
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=5515 · Hamburg, Guide Thomas kommt dazu und bringt „ein bisschen Konfetti“ mit. „Konfetti, ist das eigentlich Umweltverschmutzung?“ … „Das ist ein organisches Papier, oder? Aus Baum?“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=8275 · Hamburg, im Fernsehstudio sind gerade 104 Leute live dabei, und Thomas hat noch etwas in der Tasche: „Ich hab ein bisschen Konfetti.“ Ob er werfen darf? „Nein.“ – „Gut.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=13423 · Hamburg, der Rest fliegt später auf der Straße: „Irgendwann muss ich es ja loswerden.“ Haltbar war es angeblich „bis 2004“, dabei sei es „frisch gekauft“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=5233 · Landshut, Adam schaut in die Kiste mit den mitgebrachten Spielsachen: „Allein das Konfetti, das müssen wir … alles wieder aufheben“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8481 · Landshut, Begleiter Martin will es trotzdem werfen: „Aber du warst doch vorhin derjenige, der gesagt hat: Umwelt, Umwelt.“ – „Ja, ja, ja, stimmt genau.“ Adam legt sich fest: „Ich habe dann damit nichts zu tun.“
+- 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=784 · Landshut, Martin wirft: „Guck mal, wie die jubeln. Oh, er genießt es aber. Die Leute, guck mal, die bringen schon ihre Sachen in Sicherheit.“
+- 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=807 · Landshut, danach: „Die haben jetzt wirklich alle Konfetti.“ – „Ja, in den Haaren und im Getränk.“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8692 · Landshut, der Chat beruhigt: „Adam, das ist Papier, das ist umweltfreundlich.“ Schon ändert sich die Lage: „Ach so, ja, dann habe ich doch was mit der Sache zu tun.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13972 · Bad Kreuznach, vor dem Schuss mit der Kanone: „Das ist gefährlich, weil dann wird man im Chat immer beleidigt, weil man keine Ahnung hätte von diesen ganzen Spielsachen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14145 · Bad Kreuznach, nach dem Konfettiregen: „Katrin, wenn ich jetzt jedes Mal so eine Kanone mitnehme …, meinst du, das kann guten Eindruck schinden?“ – „Ja, sieht doch gut aus.“ – „Okay, dann mache ich das in Zukunft öfters.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14205 · Bad Kreuznach, die Straße ist voller Schnipsel, die Autofahrer zögern: „Die gucken sich das dreimal an, bevor sie hier vorbeifahren.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14259 · Bad Kreuznach, das Aufräumen: „Vielleicht hat die Frau einen Besen. Ich frage gleich mal.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=2545 · Braunschweig, Guide Tim kommt mit einem Knall dazu: „Da hat man jetzt leider gar nicht so viel von gesehen, weil das völlig unvorbereitet war.“ – „Ja, ich wollte dich auch überraschen.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=4828 · Braunschweig, bei der Frage, wo die nächste Kanone gezündet wird, verrät Adam aus Versehen die geheime Floßfahrt: „Ach so, du meinst auf dem Fluss?“ – „Ja, ja.“ – „Oh. Nicht zurückspulen.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=4892 · Braunschweig, der Anlass: „Weil wir sind nämlich jetzt gerade 224 Zuschauer, und das müssen wir natürlich auch feiern.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=4913 · Braunschweig, eine Nachfrage vor dem Zünden: „Ist das irgendwie biologisch abbaubar und so?“ – „Ja natürlich. Ich gucke mal kurz nach, ob sie abbaubar sind.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=9868 · Braunschweig, auf dem Floß wird verhandelt. Die Flößerin bekommt Trinkgeld, „und dafür dürfen wir noch eine Konfetti-Kanone hier zünden“ – „Das ist ein bisschen Arbeit für mich dann gleich.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=9953 · Braunschweig: „Der Chat meint, das meiste von Konfetti landet sowieso im Wasser.“ … „Und irgendjemand hat ja das Gerücht gestreut, dass es biologisch abbaubar ist.“ – „Ist es auch.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10207 · Braunschweig, die letzten zwei Kanonen: Der Chat soll entscheiden, „ob beide gleichzeitig“ losgehen, und dafür das Kürzel „D324“ schreiben
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10731 · Braunschweig, Zuschauer Internet Rambo findet, Adam soll einen Schnipsel essen. „Wenn der dafür nicht spendet, würde ich sagen, nö.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6302 · Potsdam, Adam lädt die Leute aus einem Laden ein: „Wir zünden jetzt eine große Kanone hier. Falls du willst, sag den Leuten Bescheid.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6416 · Potsdam, Vorbereitung ist alles: „Ich packe mir jetzt schon irgendwelche Oropax rein, die ich nicht habe.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6523 · Potsdam, Adam liest die Anleitung: „Party-Popper, ich glaube, das ist eine Abkürzung für Meister Proper.“ Beim Auslösen von Gesicht und Körper fernhalten? „Ja, wie denn? Ich muss das doch aufziehen.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6627 · Potsdam: „Die Krux an der ganzen Geschichte fängt damit an, dass man gar nicht weiß, wo das rauskommt.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6689 · Potsdam, ein Mann aus dem Laden hilft: „Auf wem soll es gehen?“ – „Über uns alle.“ – „Über Potsdam.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6730 · Potsdam, der Helfer kennt sich aus: „Ich habe da bei meiner Hochzeit welche gekauft gehabt, da waren die besser gewesen.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6787 · Potsdam, nach dem Konfettiregen lobt Adam den Helfer, weil er „die Röhre mitgenommen hat. Damit habe ich schon mal deutlich weniger aufzuräumen“ … „Hast du einen Besen dabei?“ – „Vergessen!“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6860 · Potsdam, der Haufen bekommt eine Visitenkarte: „Wenn du es vielleicht richtig garnierst und so hinstellst, dann ist es ja kein Wegschmeißen. Ein Aufsteller ist es.“
+- 2019-03-07 · https://youtu.be/7Eh9VfC5Y2c?t=371 · 2019: Mailand, überall liegen Konfetti und Luftschlangen. Adam fragt nach einer Party, die Auskunft endet bei „Super Mario Spaghetti“ und „Mozzarella“
+- 2021-11-01 · https://skylinetv.live/wiki/index.php?title=01.11.2021_Konfetti_vor_dem_K%C3%B6lner_Dom · 2021: Köln, die Folge heißt „Konfetti vor dem Kölner Dom“, und genau darum geht es: Adam streamt, um Konfettikanonen abzufeuern
+- 2022-02-05 · https://skylinetv.live/wiki/index.php?title=05.02.2022_Tesla-Navi_ferngesteuert · 2022: An einer Ladesäule zündet er eine Konfettikanone und warnt vorher noch einen anderen Fahrer vor dem Knall. Der bleibt fast aus, dafür ist der Tesla voller Schnipsel. Später sucht Adam per Megafon einen Staubsauger, und die Wette, das Armaturenbrett in 30 Sekunden leer zu saugen, verliert er
+- 2022-02-17 · https://skylinetv.live/wiki/index.php?title=17.02.2022_Windstream_auf_der_Wasserkuppe · 2022: Wasserkuppe, bei Wind: Das biologisch abbaubare Konfetti war laut Adam dreimal so teuer wie normales und ist im Stream ungefähr eine Sekunde lang zu sehen
+- 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=50 · 2025: Hanau, Fasching. Ein halbes Kilogramm steckt hinten in seinen Sachen, und Adam sieht das Gute: „Ey, ich bin so froh, dass es trockenes Konfetti ist, ey.“
+- 2025-03-02 · https://skylinetv.live/wiki/index.php?title=02.03.2025_Karneval_mit_Blick_hinter_die_Kulissen · 2025: Bad Godesberg, am Tag danach fällt immer noch Konfetti aus Hanau aus den Taschen, wie aus einer „endlosen Quelle“
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=1184 · 2025: Bad Godesberg, mit Kennerblick: „Oh, aber wie feinporig das ist. Noch nie so kleines Konfetti gesehen.“
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=1196 · 2025: Bad Godesberg: „Ich bewahre dieses Konfetti für einen besonderen Moment auf, aber irgendwann verkrampft die Hand.“ Der besondere Moment? „Er ist jetzt gekommen.“
+- 2025-07-26 · https://clips.twitch.tv/BombasticGlamorousMarjoramDatBoi-WFifNq7UUr0SChZd · 2025: Hamburg, auf der Straße: „Konfetti für die Welt.“ – „Ist das veganes Konfetti?“
+- 2025-10-11/12 · https://youtu.be/0SByy30PVz0?t=1923 · 2025: Hamburg, zweiter Tag auf einer Messe. Adam vergleicht: „Gestern war mehr Konfetti und mehr Lametta.“
 
 ### „Nicht berühren!“: Adam im Autoscooter
 Zweimal fährt Adam auf einer fast leeren Bahn, und zweimal wird es erst danach voll: 2017 in Erfurt und 2022 in Essen. 2025 darf er auf der Kieler Woche selbst an der Kasse die Ansagen machen.
@@ -2676,7 +3034,10 @@ Adam will keine Tätowierung, spricht aber ständig darüber: Er lässt sich ber
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=415 · Münster, aus dem Chat: „Wichtige Frage. Könnte Adam einen Meister Propper auf die Brust tätowieren? Würde für die Kosten aufkommen.“ Das Studio schätzt 400 bis 500 Euro
 - 2019-06-27 · https://skylinetv.live/wiki/index.php?title=27.06.2019_Kieler_Woche · Kieler Woche: zwei Airbrush-Tattoos, eines auf dem linken Unterarm, eines im Gesicht
 - 2022-08-06 · https://youtu.be/_kStNUwezjY?t=759 · Hamburg, ein Abzieh-Tattoo mit Lippen: „weil es dann so aussieht, als hätte mir jemand einen Knutscher gegeben“ … „Ich frage für einen Business-Termin übermorgen.“
-- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1119 · Berlin, am Airbrush-Stand: „hi, ich bin Adam, ich hätte gerne ein Tattoo“. Es wird ein grüner Totenschädel
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1102 · Berlin, vor dem Airbrush-Stand bekommt er Beistand: „Nee, ich werd dir zugucken und deine Hand halten, weil es bestimmt weh tut.“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1121 · Berlin, am Airbrush-Stand: „Hi, ich bin Adam. Ich hätte gern ein Tattoo.“ Es wird ein grüner Totenschädel
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1346 · Berlin, auch der Oberarm wäre noch frei: „Boah, das ist mir, glaube ich, ein bisschen zu groß. So groß ist mein Bizeps nicht.“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1415 · Berlin, das Ende der Sitzung ist wie eine Massage: „Zu dem Zeitpunkt bereute ich es, dass ich mir nicht ein Tattoo auf den Nacken gewählt habe.“
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=360 · Paris, auf der TwitchCon stechen Streamer einem Kollegen ein Motiv: „Kann es sein, dass man das Equipment irgendwo gefunden hat und jetzt tätowiert sich jeder gegenseitig“ … „Ja gut, die Bank war improvisiert.“
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=408 · Paris: „Wer tätowiert hier eigentlich wen?“ – „Wir tätowieren alle ihn. Er ist unser Opfer.“ … „Die gehen doch nicht weg, was macht ihr denn eigentlich?“
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=450 · Paris, das Spendenziel dafür: „Für mich ist 420 Euro sehr viel Geld. Aber halt nicht für eine Tätowierung.“
@@ -2685,6 +3046,9 @@ Adam will keine Tätowierung, spricht aber ständig darüber: Er lässt sich ber
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=903 · Paris, später ist die Bank leer: „Moment mal, Twitch Deutschland wurde abgebaut.“ … „Wurde das von der Security systematisch aufgelöst?“ – „Alle gebannt jetzt.“
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=158 · Weeze, auf dem Festival: „Bei dir weiß man gar nicht, wann das Hemd aufhört und wann das Tattoo beginnt?“
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=572 · Weeze, das Tattoo-Zelt des Festivals: „dann unterschreiben die Leute, dass sie es wirklich wollen und dass sie es nicht bereuen und so“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=153 · Weeze, so beginnt die Wette um 100 Euro: „Ich darf kein Tattoo von meiner Mama.“ – „Bist du eine sogenannte Minderjährige?“ – „Nein, aber meine Mama schmeißt mich sonst raus.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=199 · Weeze, aus „Mama“ wird „Mom“: „Und das Allerlustigste ist, wenn du dich dann auf den Kopf stellst, dann steht da ‚Wow‘.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=315 · Weeze, kurz vor dem Stechen: „Magst du jetzt lieber Ablenkung oder magst du, dass du einfach in Ruhe gelassen wirst bei sowas?“ … „Okay, dann lenke ich dich nicht ab, sonst hätte ich über Urlaube geredet.“
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=694 · Köln, Gamescom: „Ich bin leider nicht so ein Tattoo-Mensch. Ich mache das dann so, dass ich andere tätowieren lasse und mich an deren Content sozusagen bereichere.“
 - 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=785 · Berlin, wohin mit dem Flash-Tattoo? „bei mir sind die meisten Körperstellen behaart“ … „ich habe ja gar keinen Platz auf meinem Körper“
 - 2023-09-10 · https://clips.twitch.tv/HandsomeApatheticGalagoKlappa-2_7Tn-BFNvPIG6Y3 · Berlin, am selben Tag: „Der Tattoo-Mann von eben hat auch schon den Stream gefunden.“
@@ -2712,6 +3076,66 @@ Schon in Coburg will Adam im Januar 2017 eine Liste mit Friseurnamen führen, un
 - 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=1347 · Bern, der Haken an der Kopfmassage bei seinem Friseur: „Das geht viel länger, als man für den Haarschnitt selbst braucht.“
 - 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=1509 · Bern, vor dem Star-Friseur: „Jetzt wäre die Challenge, kriegen wir was noch langweiligeres hin?“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=1073 · Köln 2026: Die Friseure am Messestand machen Pause. „Die kommen in so 20 Stunden wieder.“
+
+### „Haben die Kühe bei euch eigentlich unterschiedlich lange Beine?“: Kühe auf schrägen Wiesen
+Adam ist in Schleswig-Holstein aufgewachsen, also im Flachland. Als er im September 2017 nach Graz fuhr, sah er Kühe auf steilen Weiden stehen und wunderte sich noch Jahre später: Warum kippen die nicht um? Daraus entstanden die Norm „DIN Q5“, die Frage nach den unterschiedlich langen Beinen und ein Tauschgeschäft mit der Schweiz. 2018 fiel ihm das Rätsel im Miniatur Wunderland wieder ein, 2022 fragte er in der Schweiz und in Vorarlberg nach. Im September 2026 sah er sich in Pfronten an, wie 600 Rinder von den Alpen ins Tal kamen.
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=8465 · München: Eine Gesprächspartnerin aus dem Allgäu berichtet von „ganz, ganz viel Kühe, Bauernhöfe, schöne Berge“. Adam fragt, ob sie auch eine eigene Kuh hatte. Ja klar, die Gerlinde mit ihrer pinken Glocke, „und an der haben wir sie dann immer wieder erkannt, wenn sie mit den anderen Kühen zum Spielen gegangen ist“
+- 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=904 · Darmstadt: Für 35 Euro soll der nächste Stream nach Kuhschnappel gehen, laut Adam bei Chemnitz. „Ach du liebe Güte, ja, also ich prüfe im Vorweg mal, ob es da LTE gibt“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=9024 · Reihen bei Sinsheim: Adam trifft im Gasthaus einen Verkäufer von Wasseraufbereitungsanlagen für Kühe und lernt: „Eine Kuh kann Wasser auf 3 bis 400 Meter riechen.“ – „Wahnsinn.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=9363 · Kurz darauf verschwindet Adams Brot vom Tisch, „während ich mit dem Typ über die Wasseraufbereitungsanlagen für Kühe rede“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=301 · Augsburg, vegetarisches Café: Adam liest auf der Karte offenbar „Kühe“ statt „Küche“ und stutzt. „Sorry, ich habe es falsch rum. Ich dachte, ja, ist ja vegan, vegetarisch.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10119 · Bad Kreuznach, beim Minigolf: „Stellst du dir manchmal Kühe vor?“ … „Ich bin in der Landwirtschaft aufgewachsen, für ein halbes Jahr.“ – „Echt?“ – „Ja, ich war zu Ferien da, und die Ferien gingen ein bisschen länger.“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=2522 · Graz, auf dem Schloßberg: „Ihr habt Berge, da stehen die Kühe drauf. Also das sind Weiden, das ist so Gefälle. Und die Kühe stehen einfach auf diesem Gefälle drauf.“ … „In Deutschland dürfte man das gar nicht nach DIN Q5.“ Eine Kuh dürfe nämlich nur „auf wirklich flachen Wiesen“ stehen
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=7300 · Graz, der Chat will Tiergeräusche hören: „Ach, das war eine österreichische Kuh. Aber jetzt mal im Ernst. Diese Berge, die es hier gibt, wenn da jetzt die Kühe auf der Wiese stehen …“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=11937 · Graz: „Das ist kein Kuhdorf.“ – „Ja gut, ich meine, eure Kühe stehen auf schrägen Weiden. Das habe ich noch nie in meinem Leben gesehen.“
+- 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=13252 · Schönau, Oktober 2017, diesmal sind es Schafe: „Die Schafe sind hier ernsthaft auf einer schiefen Wiese. Und die fallen nicht runter.“ Das habe er schon bei den Kühen in Österreich nicht verstanden
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=1620 · Ingolstadt, eine Chatfrage: Was unterscheidet Landmilch und Weidemilch? „Weidemilch wäre dann, wenn man die Kühe auch mal rauslassen würde aus der Fabrik.“ – „Ist das jetzt ernst? Weil sonst frage ich den Typen hinter uns.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=2626 · Ingolstadt, die Auflösung mitten in der Suche nach etwas ganz anderem: Milchkühe müssen dafür „mindestens 120 Tage für 6 Stunden auf der Weide sein“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=6151 · Ingolstadt, die Milchfrage geht an Passanten: „Beim einen ist die Kuh auf der Weide. Beim anderen …“ … „Wir wissen es selbst nicht, wir wollen es ja rausfinden.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=9329 · Hamburg, Miniatur Wunderland: „Auch wie die Kühe da hinten stehen. Guck mal, die stehen da so gerade in der Parkbucht.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=9536 · Hamburg, Miniatur Wunderland: „Da oben sind übrigens auch lustige Knopfdrücker, da bewegen sich die Köpfe der Kühe.“ … „So, und jetzt habe ich drauf gedrückt und die Kühe müssen ihre Köpfe bewegen.“ … „Die hintere Kuh. Jetzt die vordere auch.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=9560 · Gleich danach erzählt Adam von seiner Fahrt nach Graz: Dass Kühe am Berg gerade stehen, „kapiere ich immer noch nicht“, irgendwann müssten sie doch aus Versehen umkippen. „Da spricht nur der primitive Flachlandeinwohner aus mir“
+- 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=692 · 2022: Rheinfall, eine Holzkuh für Fotos: „Oh nein, wir müssen die Kuh reiten. Ich bereue das sonst.“ Darf er da rauf? „Eigentlich nicht, aber die anderen machen es auch.“ – „Hier in der Schweiz ist es pragmatisch.“
+- 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=773 · 2022: Nach dem Ritt spielt Adam seinen eigenen Arztbesuch nach: „Was haben Sie denn?“ – „Ja, ich habe eine Kuh bestiegen.“ … „Nein, nein, die Tourismuskuh aus Holz. Und seitdem tut mir das Gelenk weh.“
+- 2022-04-15 · https://youtu.be/3-VHUGBulVs?t=396 · 2022: Schweiz, Gespräch mit Jugendlichen: „Haben die Kühe bei euch eigentlich unterschiedlich lange Beine, weil sie immer auf diesen Abhängen stehen?“ – „Ich glaube, alle sind gleich lang.“
+- 2022-04-15 · https://youtu.be/3-VHUGBulVs?t=538 · 2022: Schweiz: „Kühe melken. Macht ihr in der Schweiz die ganze Zeit, ne?“ – „Ja, jeder Tag.“ – „Nee, wirklich? Macht ihr das?“
+- 2022-04-15 · https://youtu.be/3-VHUGBulVs?t=570 · 2022: Schweiz, Adam schlägt ein Tauschgeschäft vor: eine norddeutsche Kuh, „die nur Flachland gewohnt ist“, gegen eine aus den Bergen. Dann könne man sehen, ob die eine gerade stehen kann und die andere im Flachland zurechtkommt
+- 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=1002 · 2022: Vorarlberg, ein Dorf „wirklich mit so Kühen und so“. Adam hakt sofort nach: „Habt ihr auch so schräge Wiesen, wo die Kühe trotzdem gerade stehen müssen, weil sie sonst umkippen?“
+- 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=1256 · 2023: Leuna, Adam liest einen Witz vor: „Treffen sich zwei Kühe, sagt die eine. Sagt die andere, das wollte ich auch grad sagen.“
+- 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=853 · 2023: Skandinavien-Tour, vor einem Souvenirladen: „Das scheint auch eine gute Tradition, wir haben es gestern schon gesehen, von den Läden zu sein, einfach eine überdimensionale Kuh zu platzieren“
+- 2024-07-15 · https://youtu.be/okAdoKcjzRI?t=73 · 2024: USA, Adam plant die Flucht vor dem Tornado. Der sei am Boden gar nicht so schnell, „weil der muss ja auch die ganzen Sachen aufsaugen“, erst mal die ganzen Kühe zum Beispiel
+- 2024-07-15 · https://youtu.be/okAdoKcjzRI?t=566 · 2024: USA, mitten im Unwetter: „Fliegende Kühe haben wir noch nicht gesichtet, aber es fehlt nicht mehr viel bis dahin.“
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=842 · 2025: Leipzig, Messe Haus-Garten-Freizeit, bunte Sammlerstücke aus Peru, offenbar Fingerpuppen: „Das ist vielleicht der falsche Finger, um euch das zu zeigen. Sorry. Wieder falsch. Jetzt kann ich auch nicht mit der Kuh reden.“
+- 2025-03-20/26 · https://youtu.be/4qq7M2erKg0?t=1767 · 2025: Superstream, eine Bewerbung im Märchenton: „Er lebte in einem Kaff, das mehr Kühe als Einwohner hat.“
+- 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=1701 · 2025: Basel, ein Gast aus dem Emmental: „Und weißt du, was es dort gibt?“ – „Viele Kühe?“ – „Nein, dort gibt’s zwei Weltklasse-Firmen.“
+- 2025-08-02 · https://youtu.be/iEuybtca6M8?t=2121 · 2025: Wacken, junge Landwirte mit 150 Milchkühen: „Wie fällt auf, wenn eine Kuh fehlt?“ … „Eine Kuh hat einen Pass?“ – „Ja, natürlich.“ … „Man darf keine Kuh transportieren ohne Pass?“ – „Oh, dann habe ich vielleicht gegen Gesetze verstoßen.“
+- 2026-07-18 · https://youtu.be/CP-taJM775s?t=1280 · 2026: Festival auf dem Deich, Rechtschreibquiz, wie viele H die Kuh hat: „Na eins. Kuh wird mit Q-U-H geschrieben.“ – „Richtig.“
+- 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=3575 · 2026: Gamescom, ein ferngesteuertes Auto mit einer Kuh an Bord: „Einige Leute wollen auch die Kuh haben. Deswegen haben wir sie auch mittlerweile angeschnallt.“
+- 2026-09-12 · https://skylinetv.live/wiki/index.php?title=12.09.2026_600_Rinder_kommen_aus_den_Alpen_ins_Tal · 2026: Pfronten im Allgäu, Stream vom Almabtrieb mit dem Titel „600 Rinder kommen aus den Alpen ins Tal“
+- 2026-09-12 · https://clips.twitch.tv/StrongSpoopyStrawberryKevinTurtle-EdyaLcGMzqVmd_Kb · 2026: Pfronten, Adam zwischen den Glocken: „Diese sind jetzt also alle in den Alpen gewesen, kommen dann zurück zu ihren Besitzern. Die müssen dann so ein bisschen sortiert werden. Das ist wirklich laut.“
+
+### „Plus Steuer, plus Trinkgeld“: Adam und die Preise in Amerika
+In den USA steht der Preis ohne Steuer am Regal, und im Lokal kommt das Trinkgeld noch dazu. Auf der Tour von Januar bis März 2024 hängt Adam deshalb immer wieder denselben Zusatz an die Preise, sogar bei Knete, Regenschirm und Schokokugeln. Manchmal wird die Liste noch länger.
+- 2021-12-28 · https://youtu.be/5ByMA-cwhyk?t=264 · Seattle, 2021, der Kassenzettel für ein paar Nüsse: „Wie viel haben wir dafür bezahlt? Das wird mir jetzt erst klar. Und dann gebe ich auch noch Trinkgeld? Wofür eigentlich?“
+- 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=434 · Vancouver, 2023, Adam erklärt, wie man es nicht macht: „Und mit 5% beleidigst du sie. Auch mit 10% eher.“ … „bist ein Dulli-Tourist, so wie ich. Und denkst dir, ja, 10%, ich hab mal heute einen großzügigen Tag.“
+- 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=821 · Miami, 2024, das Zahlgerät schlägt 25, 22 oder 20 Prozent vor: „Aber trotzdem, wenn man jetzt nicht gönnen möchte, dann musst du wirklich auf Buttonsuche gehen.“ Für die eigene Zahl müsse man „ein Mikroskop rausholen“
+- 2024-01-21 · https://youtu.be/CEKhS2Jxkeg?t=156 · Miami, 2024, die Getränkekarte als Auktion: „11,9$ sind geboten. 13,9$ sind geboten. Plus Tax und plus Trinkgeld natürlich.“
+- 2024-01-21 · https://youtu.be/CEKhS2Jxkeg?t=470 · Miami, 2024, dieselbe Karte bis zum Kleingedruckten: „Eine 20%ige Service Charge wird noch hinzugefügt, 7% Steuern und 2% Miami Beach Resort Tax.“ So werden aus 26 Dollar „knapp 35 Dollar“
+- 2024-01-21 · https://youtu.be/CEKhS2Jxkeg?t=1237 · Miami, 2024, ein Supermarkt im Flüsterton, die Flasche Wasser kostet „15,99 plus Steuern plus Trinkgeld plus“ eine Gebühr für die Kasse, plus eine Steuer für Florida, plus eine für die Touristen
+- 2024-01-25 · https://youtu.be/55LaX28PTu4?t=1533 · Orlando, 2024, 20 Prozent gibt Adam hier freiwillig, weil er mit der Kamera ins Geschäft gerannt ist. Seine Regel: „der Preis, der an den Regalen steht, ist ja nicht der finale“
+- 2024-01-26 · https://youtu.be/3xxKHPAClqY?t=533 · Lake Buena Vista, 2024, Fruchtgummi, „aber die sind halt in der“ Micky-Maus-„Tüte und deswegen kosten die“ 6,99 „plus Steuern plus“ Trinkgeld
+- 2024-01-26 · https://youtu.be/3xxKHPAClqY?t=654 · Lake Buena Vista, 2024, ein großes Modell aus Klemmbausteinen: „Aber 650, ne? Plus Steuern, plus“ Trinkgeld
+- 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=279 · New York, 2024, Pizza für 99 Cent: „Jetzt, wo ihr wisst, dass es schmeckt, trotzdem kein Trinkgeld?“ … „75% sagen ja. Ach, jetzt auf einmal, ja?“ Also zurück an den Stand: „Sorry, I forgot the tip.“
+- 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=391 · New York, 2024, Döner in der Geschenkbox und die Merkregel dazu: „Und, denk immer dran, plus Steuer, plus Trinkgeld.“
+- 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=474 · New York, 2024, erst um 99 Cent gefeilscht, dann 20 Dollar gegeben: „Guck mal, er hat so viel Trinkgeld bekommen, wie das hier kostet.“
+- 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=707 · New York, 2024, Schokolinsen mit eigenem Aufdruck: „Das kostet 20 Dollar. Plus Steuern plus Trinkgeld.“
+- 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=945 · New York, 2024, im Süßigkeitenladen steht deutsche Schokolade als Spezialität: „4 Dollar. Plus Steuern, plus Trinkgeld.“
+- 2024-02-29 · https://youtu.be/kXXd296H_pE?t=1077 · New York, 2024, bei der Touristeninformation: „Guck mal, es gibt hier so Pins für 10 Dollar plus Steuer plus Trinkgeld.“
+- 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=576 · New York, 2024: „Ey, geil, es gibt hier diese Schokokugeln als Riesentüte. Aber 18 Dollar plus Steuern plus Trinkgeld.“
+- 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=380 · New York, 2024, eine Lektion für Kinder, „dass man nicht alles bekommen kann“. Der Regenschirm „kostet einfach“ 2 Dollar „plus Steuern plus“ Trinkgeld
+- 2024-03-06 · https://youtu.be/72rvW29AtHM?t=129 · Texas, 2024, im Supermarkt: „Guck mal, 2 Kilogramm Knete für 11,50 Dollar. Plus Steuern, plus Trinkgeld.“
+- 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=608 · Volente, 2024, die Trinkgeldkiste an der Seilrutsche: „Aber auch Amerika-Style“. Angeblich darf man auch seine Kreditkarte hineinstecken, Adam glaubt es im ersten Moment
+- 2024-07-17 · https://youtu.be/MZrSvK8ITH8?t=133 · Chicago, 2024, im Restaurant mit dem absichtlich unfreundlichen Personal: „Gebe ich eigentlich mehr Trinkgeld, wenn Sie unfreundlich sind oder wenn Sie freundlich sind?“ – „Unfreundlich.“ – „Okay, je unfreundlicher, desto besser.“
 
 ### „Ich brauche ganz dringend eine Ente“: Enten, Tauben und Möwen
 In Erfurt soll Adam die Enten im Park interviewen, in Bamberg ruft er wegen einer Badeente eine Notfallnummer an, und danach wird „Ente, Ente, Ente“ sogar als nächstes Reiseziel vorgeschlagen. In Wiesbaden setzt er beim Entenrennen auf zehn Enten gleichzeitig. Mit Möwen und Tauben versucht er es ebenfalls. Der Spruch „Tauben sind Drohnen!“ steht im Abschnitt über Drohnen auf der Seite „Mechaniken“.
@@ -2799,6 +3223,7 @@ Adam kommt aus Schleswig-Holstein und hat sich nach eigenen Worten „Hochdeutsc
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=536 · Gamescom 2022: „Darf ich an deinem Dialekt raten, wo du herkommst?“ Er liegt daneben: „ich spiele dieses Spiel nicht wieder“
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=693 · Bern: „Was bedeutet das in der Schweiz, wenn man sagt einfach bedienen?“ – „Ich schenke es dir.“
 - 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=796 · Vorarlberg: „Sag nochmal Hochdeutsch.“ … „Krass, du sprichst einfach wirklich dann fließend Hochdeutsch, wenn du switchst.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=86 · zu Hause, 2023, er hat gerade jemanden aus dem Fernsehen nachgesprochen: „Wir machen uns auch nicht über Dialekte lustig. Also ich schon die ganze Zeit jetzt bisher, aber jetzt nicht mehr. Also ich gelobe Besserung.“
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=628 · Gamescom LAN: „Das nächste Mal wird Crêpe auf Plattdeutsch bestellt.“
 - 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=88 · Basel: „Wir versuchen uns anzupassen, aber das Problem ist immer, dass ich sonst so klinge, als wenn ich euch nachmache“
 
@@ -2818,6 +3243,7 @@ Viele Komplimente im Stream muss man zweimal hören. Adam lobt eine Stadt dafür
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=539 · TwitchCon Paris, über ein frisches Tattoo: „wenn ich sage, irgendwas sieht aus an einem Menschen wie auf einer Data-Becker-CD von früher, ist das immer ein Kompliment“
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=749 · TwitchCon Paris: Er sehe seit 100 Jahren gleich aus, schreibt jemand. „Du hast jetzt gedacht, du beleidigst mich.“ … „Ich find das voll geil.“
 - 2023-07-30 · https://youtu.be/jSAhkodse5Q?t=81 · Mainz, neue helle Haarfarbe: „du hast jetzt ein bisschen so Schneewittchen-Look. Ja, Schneewittchen hat eigentlich schwarz, aber …“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=596 · Weeze: „Eine Fußmatte hat mich an deine Frisur erinnert. Nein, Spaß, das war nur wegen dem Spruch.“ – „War aber auch kreativer Spruch.“
 - 2023-09-30 · https://youtu.be/Bzil1ecri0A?t=276 · Rust, als zerlumpter Bauer geschminkt: Der Chat schreibt „Adam wie immer“, und er freut sich: „im Grunde ist jetzt jede Beleidigung auch ein schönes Kompliment“
 - 2023-12-02 · https://youtu.be/h1DHYb1xhMU?t=12 · German Comic Con Dortmund: „auf mich wirkst du wirklich von Kopf bis Fuß wie so eine komische Trulla“. Die Antwort: „danke“.
 - 2024-05-25 · https://youtu.be/t1fI5VnsV1s?t=131 · Hamburg, Schlagermove, zu einer Single-Frau, die gleich hinter dem Deich wohnt: „wenn es ein Mann verdient hat, dich zu bekommen, dann muss er alle Deiche absuchen“
@@ -2855,7 +3281,7 @@ Im Livestream sind Kennzeichen ein Problem, weil sie den Ort und die Leute verra
 - Eiswaffel-Böller („im Krieg unter der Eiswaffel verstecken“) · 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=12104 · 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=790
 - Visitenkarten verteilen · 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=4570 · 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=352 · 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=173
 - Erklärvideo zum Equipment „jeden 1. April“ · 2019-04-01 (Upload) · https://youtu.be/C5ClUjzA9pI?t=316 · 2024-03-05 · https://youtu.be/d4tPwPF9q9k?t=227 · 2024-03-26 · https://youtu.be/4Fkmi5RofwM?t=704
-- Takes durch die Blätter · 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=25
+- Takes durch die Blätter (mehr im Abschnitt über die Restaurantsendung) · 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=27
 - „Vielen Dank erstmal fürs Feedback“ · 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=248 · 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1729
 - Hotelklo verstopft (USA) · 2021-12-30 · https://youtu.be/AeJpgWJwzJk?t=167 · 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=205
 - Steak Gate („Beweissicherung“) · 2023-04-11 · https://youtu.be/7egdG4gxRYs?t=0 · 2023-04-11 · https://youtu.be/7egdG4gxRYs?t=512
@@ -2875,7 +3301,6 @@ Im Livestream sind Kennzeichen ein Problem, weil sie den Ort und die Leute verra
 - Umsteigen „in Ulm und um Ulm herum“ · 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=6410 · 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=6942 · 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=9952
 - Quersumme bilden („Allein die Quersumme der Hausnummer, die 200, ergibt ja 2“) · 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4219 · 2017-05-18 · https://youtu.be/b2M-VPNCCEk?t=403 · 2017-05-18 · https://youtu.be/b2M-VPNCCEk?t=541 · 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=8128 · 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=11696 · 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=704
 - Guide Julius sagt nichts („der Chat sagt, man hört Julius gar nicht“) · 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=11185 · 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=12245
-- „plus Steuer, plus Trinkgeld“ (USA) · 2024-01-21 · https://youtu.be/CEKhS2Jxkeg?t=160 · 2024-01-26 · https://youtu.be/3xxKHPAClqY?t=533 · 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=391
 - Bezahlen mit der falschen Karte in den USA, später verkauft er die Vielfliegerkarte „im Original“ · 2024-02-29 · https://youtu.be/kXXd296H_pE?t=275 · 2025-10-12 · https://youtu.be/qprz8VpPekI?t=828
 - „Schneeballschlacht!“ (Norwegen) · 2023-04-30 · https://youtu.be/XRwjv__9TuI?t=3389 · 2023-04-30 · https://youtu.be/XRwjv__9TuI?t=3419 · 2023-05-02 · https://youtu.be/XRwjv__9TuI?t=4674
 - Was hat der Schal gekostet? („Das wird immer nach den Schalpreisen gefragt, den ganzen Abend schon“) · 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=4929 · 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=8786
@@ -3016,7 +3441,7 @@ Seit Zuschauer 2018 Durchsagen über die Box schicken können, melden sie sich g
 - 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=443 · Stade: „Adam, hier ist Mama.“ Sie zweifelt, ob „diese Frau ein guter Umgang für dich ist“. – „Ja, eigentlich schon.“
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=55 · Essen, Glückwünsche für einen Zuschauer: „Hier ist Adams Mama. Alles Gute zum Geburtstag.“
 - 2019-01-31 · https://youtu.be/ah46fxqavtk?t=80 · Genf, mitten auf der Flucht vor der Security: „Hier ist Mama.“ – „Hallo Mama.“ … „Ist auch gerade ein echt schlechter Zeitpunkt.“
-- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1389 · Berlin, fünf Jahre später: „hier ist deine Mama, ich habe dir keine Erlaubnis gegeben, dich tätowieren zu lassen, bitte höre sofort damit auf“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1391 · Berlin, fünf Jahre später, er sitzt gerade beim Airbrush: „Adam, hier ist deine Mama. Ich habe dir keine Erlaubnis gegeben, dich tätowieren zu lassen. Bitte höre sofort damit auf.“ – „Oh shit, wir gehen ganz kurz in die“ Mixclips. „Nein, Spaß.“
 
 ### „Hallo Mama“ ins Internet
 Gruß an die Mutter oder Verwandte in die Kamera, auch von Passanten.
@@ -3131,7 +3556,7 @@ Gruß an die Mutter oder Verwandte in die Kamera, auch von Passanten.
 - **LAN-Party ohne Computer**: Osijek, am Tisch wird gespielt: „Meint ihr, es gibt LAN-Partys nur für Schere, Stein, Papier?“ · 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1380
 - **Wünsche-Kette**: „dass dein Kopfkissen immer eine kalte Seite hat …“ – Antwort „immer festen Stuhlgang“ · 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=604
 - **Videobotschaft ans zukünftige Kind**: „Es tut mir leid, dass ich dich erst mit 42 bekommen habe.“ · 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=688
-- **Heiratsantrag im Stream**, Geschenk ein Prozessor, „dass die Ehe reibungslos läuft, ohne Lags“ · 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=730
+- **Heiratsantrag in der E-Sport-Halle**, Geschenk ein Prozessor, „dass die Ehe auch reibungslos läuft“, ohne Lags · 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=730
 - **„So 400.000 momentan“**: die Antwort bei Rock am Ring auf die Frage, wie viele gerade zuschauen; „Echt?“ – „Ja, krass.“ · 2023-06-02 · https://clips.twitch.tv/TallInterestingLampSpicyBoy-M8canBb8zwcJ74n6
 - **„Adamskostüm“-OnlyFans-Wortwitz** · 2023-06-03 · https://youtu.be/o_pLSOYcsAE?t=35
 - **Schere, Stein, Papier, Brunnen und Trompete**: Wer seinen Instagram-Namen nennen will, muss dieses Spiel gewinnen; „Das ist mir zu kompliziert. Lass einfach normal spielen, ja?“ · 2023-08-05 · https://clips.twitch.tv/SpeedyCovertMoonPartyTime-3OqoICgmv4vS-qd0

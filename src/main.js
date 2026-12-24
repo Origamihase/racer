@@ -1252,7 +1252,7 @@ function step(dt, { render = true, t } = {}) {
           cockpitOn = tvRun.inside;
           break;
         }
-        // am Kaugummiautomaten und am Weihnachtsmarkt ebenso
+        // am Kaugummiautomaten und beim Einkauf an der Parklücke ebenso
         if (kgRun.on || mkRun.on) {
           updateCarMatrix();
           cockpitOn = kgRun.inside || mkRun.inside;
@@ -1323,8 +1323,8 @@ function step(dt, { render = true, t } = {}) {
       // fragte nur game.automat – Mini Adam blieb im Abspann am Automaten stehen, der Wagen rollte ohne ihn davon)
       if (game.automat || kgRun.on || mkRun.on) {
         // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; die Aktionstaste und
-        // die Hupe starten das Spiel und ziehen. Kamera und Figur stellt kgPlace nach der Welt. Ebenso der Einkauf am
-        // Weihnachtsmarkt (game/marktkauf.js, scenes/marktkauf.js), dort gibt es nichts zu drücken
+        // die Hupe starten das Spiel und ziehen. Kamera und Figur stellt kgPlace nach der Welt. Ebenso der Einkauf an
+        // der Parklücke (game/marktkauf.js, scenes/marktkauf.js), dort gibt es nichts zu drücken
         if (!kgRun.on && !mkRun.on && game.automat) {
           // (ein Tipp zum Fahren räumt seine Karte: In der Szene liefe seine Zeit nicht ab, er stünde bis zum Ende da – auf
           // dem Handy auf dem Chat, und die Wette rutschte darunter auf Mini Adams Augen)
@@ -1508,7 +1508,7 @@ function step(dt, { render = true, t } = {}) {
     }
     // Kaugummiautomat: Kamera, Figur, Griff und Klappe der Ziehung
     if (kgRun.on) cockpitOn = kgPlace(dt).inside;
-    // Weihnachtsmarkt: Kamera, Figur und Mitbringsel des Einkaufs
+    // Einkauf an der Parklücke, am Weihnachtsmarkt oder im Laden: Kamera, Figur und Mitbringsel
     if (mkRun.on) cockpitOn = mkPlace(dt).inside;
     // Verlauf der Straße in die Tabelle des Shaders; Prüfstand (?debug): flache Welt, damit Bausteine unverzerrt
     // begutachtet werden können
@@ -1575,7 +1575,7 @@ function step(dt, { render = true, t } = {}) {
     cabinDamage.update(dt, worldT, p.damage, p.speed, cockpitOn);
     // (am Supercharger, im Titel und in der Startszene, steht der Wagen beim Laden in P: ohne Bremslicht; beim Ladestopp
     // leuchtet es, solange er in R wartet und wenn er vor der Bucht anhält. In P steht er auch in der Folge, am
-    // Kaugummiautomaten und geparkt am Weihnachtsmarkt. Code-Audit 11 R78-A21, 24.12.2026: Dort leuchtete es, obwohl Mini
+    // Kaugummiautomaten und geparkt beim Einkauf. Code-Audit 11 R78-A21, 24.12.2026: Dort leuchtete es, obwohl Mini
     // Adam draußen auf seiner Kiste stand)
     const inP = tvRun.on || kgRun.on || !!game.markt.run?.geparkt;
     tesla.setBrake(stopRun.on ? stopRun.brake : !inP && state !== 'charge' && !(state === 'title' && chargeRun.parked) && (p.braking > 0.1 || p.speed < 1));
@@ -1592,7 +1592,7 @@ function step(dt, { render = true, t } = {}) {
     facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || (mkRun.on && !mkRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     // (nachts gedimmt: Dann ist sie das einzige Licht im Wagen, und Mini Adams Nase war weiß)
-    // (am Weihnachtsmarkt leuchtet sie Mini Adam an, scenes/marktkauf.js)
+    // (beim Einkauf leuchtet sie Mini Adam an, scenes/marktkauf.js)
     tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? MK_LICHT.nacht * phase.nacht : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
     sky.cloudShade = showcase ? 0 : 1;
     // Der weiche Schatten unter den Autos ist kräftiger, wo die Sonne keinen wirft: unter Wolken, bei Regen, nachts und auf der

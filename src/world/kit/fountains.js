@@ -206,11 +206,11 @@ export function createFountainKit(F) {
     };
     return def;
   };
-  kit.onIsland = (kind, r, def = kind) => {
-    const g = kit.geo(def);
+  kit.onIsland = (kind, r, def = kind, winter = false) => {
+    const g = kit.geo(def, false, winter);
     const gg = garten(kind, r, g);
-    if (!gg) return kit.build(def);
-    const group = compose(kit.core, [{ g }, { g: kit.geo(gg) }]);
+    if (!gg) return kit.build(def, { winter });
+    const group = compose(kit.core, [{ g }, { g: kit.geo(gg, false, winter) }]);
     for (const m of kit.extras(def)) group.add(m);
     group.name = def;
     group.userData.info = { name: kind, kind: 'fountain', ...g.info };
@@ -237,11 +237,11 @@ export function createFountainKit(F) {
    * Der Hauptbrunnen eines Orts nach seinem Pass (brunnenpass.js) auf einer Insel vom Radius r: eigener Stein, eigene
    * Figur, Wappen. Er bleibt im Cache, solange ein Stück von ihm in der Welt steht (release gibt ihn wieder frei).
    */
-  kit.forPlace = (pass, key, r) => {
+  kit.forPlace = (pass, key, r, winter = false) => {
     const def = kit.ortsbrunnen(pass, key);
-    if (!def) return kit.onIsland(pass.kind, r);
+    if (!def) return kit.onIsland(pass.kind, r, pass.kind, winter);
     kit.hold(def);
-    const group = kit.onIsland(pass.kind, r, def);
+    const group = kit.onIsland(pass.kind, r, def, winter);
     group.userData.info = { ...group.userData.info, name: pass.kind, def, pass };
     group.userData.unref = () => kit.unref(def);
     return group;
@@ -251,13 +251,13 @@ export function createFountainKit(F) {
    * Spiels: Danach stellt es den Brunnen nur noch hin. Einen Ortsbrunnen (def 'Ort:…') hält so lange, wer ihn vorab baut
    * (hold, unref).
    */
-  kit.vorab = function* (kind, r, def = kind) {
-    const g = stumm(() => kit.geo(def));
+  kit.vorab = function* (kind, r, def = kind, winter = false) {
+    const g = stumm(() => kit.geo(def, false, winter));
     yield;
     yield* vorrechnen(g);
     const gg = garten(kind, r, g);
     if (!gg) return;
-    const gras = stumm(() => kit.geo(gg));
+    const gras = stumm(() => kit.geo(gg, false, winter));
     yield;
     yield* vorrechnen(gras);
   };

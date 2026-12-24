@@ -7,7 +7,7 @@
 import { W, curvePoint, LICHTKARTE, sunUniforms } from '../../curve.js';
 import { JE_BILD, quellenImOrt } from './lichtkarte.js';
 import { places, nodes, deRoad } from '../../map/graph.js';
-import { createCityKit } from '../kit/city.js';
+import { createCityKit, winterbeet } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
@@ -28,7 +28,9 @@ import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
+import { istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
+import { ladenWunsch } from '../kit/ladenwahl.js';
 import { vorstadtWunsch } from './vorstadt.js';
 import { inHuelle, ohneWurf } from '../../util.js';
 import { Raten } from './raten.js';
@@ -92,7 +94,8 @@ export function islandOf(sec) {
  * Plan des Orts einer Ortsdurchfahrt: für denselben Ort immer derselbe (der Zufall hängt am Ort), mit dem Namen der
  * Karte, wie ihn die Ortstafel zeigt (die stellt der Schilderplan, signplan.js), und seinem Hauptbrunnen (goalKind)
  * auf der Insel des Straßenbaus bzw., wo die Fahrt beginnt, auf dem Platz rechts kurz vor dem Wagen.
- * markt: Weihnachtsmarktzeit (Towns.marktzeit), dann steht auf den Plätzen von data-weihnachtsmarkt.js einer; '': keiner.
+ * markt: Weihnachtsmarktzeit (Towns.marktzeit), dann steht auf den Plätzen von data-weihnachtsmarkt.js einer; sonst ('')
+ * steht dort wie überall ein Laden. null: keins von beiden, auch keine Parklücke (für Vergleiche der Prüfstände).
  */
 export function townPlan(K, sec, markt = '') {
   return K.planTown(places[sec.place], ortsWunsch(sec, markt));
@@ -117,7 +120,9 @@ function ortsWunsch(sec, markt) {
   if (kg) for (const pol of automatFrei(kg)) poles.push(pol);
   // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
   const river = riverOfSec(sec, places);
-  const bucht = buchtOf(sec, 'winter');
+  const wunsch = markt === null ? null : marktWunsch(sec, markt);
+  // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
+  const imAdvent = marktOf(p) && buchtOf(sec);
   return {
     len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
@@ -131,20 +136,22 @@ function ortsWunsch(sec, markt) {
     // Platz im Streifen bleibt frei
     ...(poles.length ? { poles } : {}),
     ...(river ? { river } : {}),
-    ...(markt ? { markt: marktWunsch(sec, markt) } : {}),
-    // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
-    ...(bucht ? { marktBucht: bucht.s1 - sec.s0 } : {}),
+    ...(wunsch ? { markt: wunsch } : {}),
+    // Die Marktorte und Sosberg haben ihren eigenen Schmuck. Amman und Petra bleiben unverändert.
+    weihnachten: istZeit('advent') && !marktOf(p) && !['Sosberg', 'Amman', 'Petra'].includes(p.key),
+    ...(imAdvent ? { marktBucht: imAdvent.s1 - sec.s0 } : {}),
   };
 }
 /**
- * Der Weihnachtsmarkt des Orts von sec für den Ortsplaner (marktOf), dazu seine Parklücke (plan.js buchtOf) in
- * Ortskoordinaten. sicht: Vor ihr parkt kein Auto, es verdeckte den Hausmeister von La Famila.
+ * Was am Brunnenplatz des Orts von sec an der Parklücke steht, für den Ortsplaner: zur Weihnachtsmarktzeit zeit der Markt
+ * (marktOf), sonst ein Laden (ladenWunsch), dazu die Parklücke (plan.js buchtOf) in Ortskoordinaten. sicht: Vor ihr parkt
+ * kein Auto, es verdeckte den Hausmeister von La Famila.
  */
 function marktWunsch(sec, zeit) {
-  const markt = marktOf(places[sec.place], zeit);
-  const b = buchtOf(sec, zeit);
-  if (markt && b) markt.bucht = { u0: b.s0 - sec.s0, u1: b.s1 - sec.s0, rand: BUCHT_RAND, sicht: !!laFamilaOf(sec) };
-  return markt;
+  const b = buchtOf(sec);
+  if (!b) return null;
+  const bucht = { u0: b.s0 - sec.s0, u1: b.s1 - sec.s0, rand: BUCHT_RAND, sicht: !!laFamilaOf(sec) };
+  return { ...(marktOf(places[sec.place], zeit) ?? ladenWunsch(places[sec.place])), bucht };
 }
 
 /**
@@ -291,7 +298,8 @@ export class Towns {
     const K = this.kit;
     const { kind, pass, key } = this.fountainPass(r, place);
     // (ein kleinerer Brunnen bekommt auf seiner Insel einen Garten, fountains.js GARDEN)
-    const obj = pass ? K.fountains.forPlace(pass, key, r) : K.fountains.onIsland(kind, r);
+    const winter = winterbeet(this.gradAn(places[place]));
+    const obj = pass ? K.fountains.forPlace(pass, key, r, winter) : K.fountains.onIsland(kind, r, kind, winter);
     obj.userData.dispose = () => K.release(obj);
     // Herrn Schönnbruns Suche (game/zustand.js): aus, leer, gefroren, kaputt oder hinter einem Bauzaun – je Durchfahrt
     applyZustand(obj, this.zustandAt(r, place, seed, zcfg), K.fountains.core, r);
@@ -324,7 +332,7 @@ export class Towns {
       F.hold(def);
       it.brunnen = def; // (bis der Ort geht: drop)
     }
-    yield* F.vorab(kind, r, def ?? kind);
+    yield* F.vorab(kind, r, def ?? kind, winterbeet(this.gradAn(places[it.sec.place])));
   }
 
   /** Art des Hauptbrunnens eines Orts auf einer Insel vom Radius r (wie fountain sie baut). */

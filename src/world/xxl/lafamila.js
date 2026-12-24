@@ -1,11 +1,9 @@
 // Vor La Famila in Gifhorn (kit/lafamila.js): der Pylon an der Straße und der Hausmeister (Wunsch des Eigentümers,
 // 22.12.2026). Beide stehen hier und nicht im Ortsplan, weil sie zum Fahrer gehören: Der Markt liegt rechts hinter dem
 // Brunnenplatz, und genau dort sitzen im Cockpit der Innenspiegel und das Tablet. Vom Fahrersitz ausgemessen (1280 × 720):
-// Den Pylon am Anfang des Platzes liest man von 60 bis 25 m Entfernung über dem Tablet. Der Hausmeister steht dicht am
-// Bordstein: 0,7 m weiter hinten deckten ihn von 35 bis 20 m die Laternen zu, danach der Innenspiegel; hier sieht man ihn
-// von 45 bis 13 m ganz, auch wenn der Wagen am Zielbrunnen hält. Zur Zeit der Weihnachtsmärkte liegt dort die Parkbucht
-// (marktbucht.js). Dann steht er hinter ihrem Bordstein, rechts neben dem Parkschild: Von 40 bis 19 m und vom Zielbrunnen
-// aus sieht man ihn ganz, einen halben Meter weiter vorn deckte ihn dort der Pfosten des Schilds zu.
+// Den Pylon am Anfang des Platzes liest man von 60 bis 25 m Entfernung über dem Tablet. Der Hausmeister steht hinter dem
+// Bordstein der Parkbucht (marktbucht.js), rechts neben dem Parkschild: Von 40 bis 19 m und vom Zielbrunnen aus sieht man
+// ihn ganz, einen halben Meter weiter vorn deckte ihn dort der Pfosten des Schilds zu.
 //
 // Der Hausmeister ist seit dem 01.08.2019 ein Insider: „Ja, sofort die Kamera aus und sofort alles löschen! Sie löschen
 // jetzt alle Frequenzen!“ (Podcast Henke’s Corner 72, youtu.be/ptA5QyqOMfQ, 2:07:28). Eine freundliche Parodie: Danach
@@ -21,35 +19,34 @@ import { LAFAMILA_ORT, leuchtet } from '../kit/lafamila.js';
 import { FARBEN, nameszug, parkplatzZeile } from '../../models/lafamila.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
 import { amStueck, ohneWurf } from '../../util.js';
-import { squareOf, startPlatz, buchtOf } from './plan.js';
+import { squareOf, startPlatz } from './plan.js';
 import { BUCHT_RAND } from './marktbucht.js';
 
 const { H } = HA;
 
 /**
- * Lagen in Metern: hinter bzw. vor der Mitte des Brunnenplatzes, x quer zur Straße. mann: der Hausmeister auf dem
- * Streifen dicht am Bordstein, zwei Laternen neben ihm, ein paar Meter vor dem Wagen, der am Brunnen hält; bucht: so weit
- * hinter dem Bordstein der Parkbucht, wenn dort eine ist · schild: sein Verbotsschild daneben · pylon: am Anfang des Platzes
- * neben dem Gehweg.
+ * Lagen in Metern: hinter bzw. vor der Mitte des Brunnenplatzes, x quer zur Straße. mann: der Hausmeister am Bordstein der
+ * Parkbucht, ein paar Meter vor dem Wagen, der am Brunnen hält · schild: sein Verbotsschild daneben · pylon: am Anfang des
+ * Platzes neben dem Gehweg.
  */
 export const LAFAMILA = {
-  mann: { nach: 12, x: STREET.curbR + 0.8, bucht: 1.15 },
+  mann: { nach: 12, x: BUCHT_RAND + 1.15 },
   schild: { nach: 13.4, x: STREET.curbR + 3.1 },
   pylon: { vor: 23, x: 17.3 },
 };
 
 /**
  * Wo der Hausmeister in der Ortsdurchfahrt sec steht, oder null: { x (quer zur Straße), u (Meter ab Ortsbeginn), s (Meter
- * der Fahrt), mitte (u der Mitte des Platzes) }. In der Parkbucht am Weihnachtsmarkt stünde er mitten in der Einfahrt.
+ * der Fahrt), mitte (u der Mitte des Platzes) }.
  */
 export function laFamilaOf(sec) {
   if (!sec || sec.kind !== 'stadt' || places[sec.place]?.key !== LAFAMILA_ORT) return null;
   const sq = sec.start ? null : squareOf(sec);
   if (!sec.start && !sq) return null;
   const mitte = sq ? sq.s - sec.s0 : startPlatz(sec.place) - sec.s0;
-  const { nach, x, bucht } = LAFAMILA.mann;
+  const { nach, x } = LAFAMILA.mann;
   const u = mitte + nach;
-  return { x: buchtOf(sec) ? BUCHT_RAND + bucht : x, u, s: sec.s0 + u, mitte };
+  return { x, u, s: sec.s0 + u, mitte };
 }
 
 // --- Pylon und Verbotsschild -----------------------------------------------------------------------------------------

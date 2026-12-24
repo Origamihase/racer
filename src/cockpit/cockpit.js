@@ -1036,7 +1036,7 @@ export function parkBlade(x, wp = WIPERS[0]) {
 
 /**
  * Das Knöllchen: ein Zettel (A5, 14 × 20 cm) außen auf der Scheibe, links vor dem Fahrer, unten vom geparkten
- * Wischblatt gehalten (siehe TICKET). Zum Fahrer hin lesbar: Kopf „VERWARNUNG“, ein paar Zeilen, der Betrag.
+ * Wischblatt gehalten (siehe TICKET). Zum Fahrer hin lesbar: Kopf „VERWARNUNG“, „ohne Parkschein“, der Betrag.
  */
 export function buildTicket() {
   const W = WINDSHIELD;
@@ -1055,8 +1055,10 @@ export function buildTicket() {
   x.fillStyle = '#2a2a2a';
   x.font = '12px sans-serif';
   x.fillText('Ordnungsamt', 64, 48);
-  x.fillStyle = '#9a9a9a';
-  for (let i = 0; i < 4; i++) x.fillRect(14, 60 + i * 12, i % 2 ? 72 : 100, 3);
+  // der Grund (Besitzer, 24.12.2026: „Das wird nicht wirklich erklärt“)
+  x.font = 'bold 20px sans-serif';
+  x.fillText('ohne', 64, 78);
+  x.fillText('Parkschein', 64, 100);
   // der Betrag über dem Streifen, den das Wischblatt und die Leiste darunter verdecken
   x.fillStyle = '#2a2a2a';
   x.font = 'bold 22px sans-serif';

@@ -1,7 +1,6 @@
 // Bewuchs der XXL-Welt: Wald an den Waldstücken (trip.curtains) und im Keil hinter einer Ausfahrt, sonst Baumreihen,
-// Büsche und Wiesen, im Ort einfache Häuser als Platzhalter für den Stadtbaukasten. Alles sind Instanzen der Bäume
-// aus scenery.js (so werden sie mit der Kunst dort automatisch schöner) und ein paar eigener Kleinigkeiten:
-// Farn, ein Reh, ein Hochsitz, eine Bank.
+// Büsche, Felder und Wiesen, wo die Karte Siedlung zeigt die Dörfer der Gegend (dorf.js). Alles sind Instanzen, die sich
+// Landstraße und Autobahn teilen (pflanzen.js), und ein paar eigene Kleinigkeiten: ein Reh, ein Hochsitz, eine Bank.
 //
 // Ein Straßenstück plant seine Pflanzen einmal (planProps, deterministisch aus seinem Samen), die Rahmenansicht
 // sammelt die Pläne aller ihrer Stücke in je einem InstancedMesh pro Art (PropSet): wenige Zeichenaufrufe.
@@ -11,22 +10,20 @@ import { windMaterials } from '../wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../../curve.js';
 import { colorize } from '../../models/loft.js';
-import { hausMaterial } from '../scenery.js';
+import { dorfStoff } from '../kit/dorfstoff.js';
 import { ARTEN } from '../kit/baumarten.js';
 import { SACHEN } from '../kit/waldsachen.js';
-import { PAL } from '../kit/palette.js';
 import { REH, tierGeometrie } from '../kit/tiere.js';
-import { GeoBuf, boxInto } from './roadkit.js';
 import { auswahl, garten, pflanze, straeucher } from './bestand.js';
-import { GEGENDEN } from './gegend.js';
+import { mass } from './dorf.js';
 import { bestandVon, bestelle } from './flur.js';
-import { FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
-import { mulberry32, ohneWurf } from '../../util.js';
+import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
+import { ohneWurf } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
 
-// (hinten die Baumarten der Gegenden und was zwischen ihnen liegt: Welche wo steht, sagen gegend.js und bestand.js; und was
-// auf den Äckern und Weiden steht: flur.js, weide.js)
-export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'house', 'roof', 'deer', 'hide', 'bench', 'win0', 'win1', 'win2', 'win3', 'gable', ...ARTEN, ...SACHEN, ...FLUR];
+// (hinten die Baumarten der Gegenden und was zwischen ihnen liegt: Welche wo steht, sagen gegend.js und bestand.js; was auf
+// den Äckern und Weiden steht: flur.js, weide.js; und die Häuser und Kirchen der Dörfer: dorf.js)
+export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'deer', 'hide', 'bench', ...ARTEN, ...SACHEN, ...FLUR, ...DORF];
 const T = Object.fromEntries(TYPES.map((t, i) => [t, i]));
 export { T as PROP };
 
@@ -103,217 +100,25 @@ function benchGeo() {
   return mergeGeometries(parts);
 }
 
-// --- Häuser im Ort (Platzhalter für den Stadtbaukasten) ------------------------------------------------------------
-// Vier Hausformen mit festen Maßen: Körper (Einheitswürfel, Wandfarbe je Haus) und Dach (Einheitsdach, Dachfarbe)
-// sind skaliert, Fenster, Türen, Sockel und Fensterbänke je Form eine eigene Geometrie (ungefärbt). Die Schauseite
-// liegt bei +x (zur Straße), die Länge entlang der Straße bei z.
-export const HOUSES = [
-  { w: 8.0, d: 8.0, h: 5.8, floors: 2, cols: 3, door: 1, shop: false },
-  { w: 10.5, d: 9.0, h: 6.0, floors: 2, cols: 4, door: 1, shop: false },
-  { w: 7.0, d: 8.5, h: 8.6, floors: 3, cols: 2, door: 0, shop: false },
-  { w: 12.5, d: 10.0, h: 6.2, floors: 2, cols: 5, door: 4, shop: true },
-];
-// Der Körper ist ein schlichter Würfel (Fuß bei y = 0) und nicht das Dorfhaus aus scenery.js: das bringt eigene
-// Fenster, Tür, Giebel und Schornstein mit, die sich mit denen hier doppelten und gestreckt aus dem Dach ragten.
-function wallGeo() {
-  const g = new THREE.BoxGeometry(1, 1, 1);
-  g.translate(0, 0.5, 0);
-  return colorize(g, 0xffffff);
-}
-const C3 = (hex) => new THREE.Color(hex);
-const HC = {
-  frame: C3(0xf4f1ea), glass: C3(0x34495c), glass2: C3(0x4d6479), sill: C3(0xbdb5a6), door: C3(0x7c4a2c),
-  plinth: C3(0x9a9388), awning: C3(0xb84a3c), awning2: C3(0xf2e6cf), step: C3(0xa8a196),
-};
-/**
- * Markise über dem Schaufenster (Wand bei x = x0, Mitte zc, Länge len): schräges Tuch in roten und cremefarbenen
- * Bahnen von der Wand (2,95 m) 1,1 m hinaus und hinab auf 2,5 m, vorn ein Volant mit runden Zungen, seitlich
- * geschlossen. Von der Seite ein Keil, nicht ein schwebender Strich.
- */
-function awningInto(buf, x0, zc, len) {
-  const out = 1.1;
-  const yTop = 2.95;
-  const yLow = 2.5;
-  const th = 0.03;
-  const n = Math.max(4, Math.round(len / 0.45));
-  const L = Math.hypot(out, yTop - yLow);
-  const up = [(yTop - yLow) / L, out / L, 0]; // Normale der Tuchoberseite (nach oben und außen)
-  const shade = (c, k) => [c.r * k, c.g * k, c.b * k];
-  const face = (pts, nrm, col) => {
-    const ids = pts.map(([x, y, z]) => {
-      const i = buf.vert(x, y, z, nrm[0], nrm[1], nrm[2]);
-      buf.color(col[0], col[1], col[2]);
-      return i;
-    });
-    for (let i = 1; i < ids.length - 1; i++) upTri3(buf, ids[0], ids[i], ids[i + 1], nrm);
-  };
-  const z0 = zc - len / 2;
-  const xf = x0 + out;
-  for (let i = 0; i < n; i++) {
-    const a = z0 + (i * len) / n;
-    const b = z0 + ((i + 1) * len) / n;
-    const c = i % 2 ? HC.awning2 : HC.awning;
-    const top = shade(c, 1);
-    face([[x0, yTop, a], [x0, yTop, b], [xf, yLow, b], [xf, yLow, a]], up, top);
-    face([[x0, yTop - th, a], [x0, yTop - th, b], [xf, yLow - th, b], [xf, yLow - th, a]], [-up[0], -up[1], 0], shade(c, 0.82));
-    // Volant: Zunge mit rundem Ende, vorn und hinten
-    const m = (a + b) / 2;
-    const w = (b - a) / 2;
-    const tongue = [[xf, yLow, a], [xf, yLow, b], [xf, yLow - 0.15, b], [xf, yLow - 0.215, m + w * 0.55], [xf, yLow - 0.235, m], [xf, yLow - 0.215, m - w * 0.55], [xf, yLow - 0.15, a]];
-    face(tongue.map(([x, y, z]) => [x + 0.012, y, z]), [1, 0, 0], top);
-    face(tongue.map(([x, y, z]) => [x - 0.012, y, z]), [-1, 0, 0], shade(c, 0.82));
-  }
-  // Seitenteile (Dreiecke von der Wand bis zur Vorderkante), beidseitig sichtbar
-  for (const [z, sz] of [[z0, -1], [z0 + len, 1]]) {
-    const tri = [[x0, yTop, z], [xf, yLow, z], [x0, yLow - 0.15, z]];
-    face(tri.map(([x, y, zz]) => [x, y, zz + sz * 0.006]), [0, 0, sz], shade(HC.awning, 0.95));
-    face(tri.map(([x, y, zz]) => [x, y, zz - sz * 0.006]), [0, 0, -sz], shade(HC.awning, 0.8));
-  }
-}
-function windowsGeo(v) {
-  const buf = new GeoBuf({ color: true, uv: false });
-  const rnd = mulberry32(Math.round(v.w * 130 + v.h * 10));
-  const fh = v.h / v.floors;
-  // Nachts brennt in manchen Fenstern Licht (scenery.js hausMaterial): Ecken und Nummer jeder Scheibe
-  const scheiben = [];
-  // Fenster in der Fläche mit Normale n (±1) quer zu x (Schauseite und Rückseite) bzw. z (Giebelseiten); laden: das
-  // Schaufenster, ohne Fensterbank und nachts immer hell
-  const win = (face, n, u, y, ww, hh, laden = false) => {
-    // face 'x': Fläche bei x = n·d/2, u entlang z · face 'z': Fläche bei z = n·w/2, u entlang x
-    const box = (du, dy, dn, hu, hy, hn, col) => {
-      if (face === 'x') boxInto(buf, n * (v.d / 2 + dn), y + dy, u + du, hn, hy, hu, col);
-      else boxInto(buf, u + du, y + dy, n * (v.w / 2 + dn), hu, hy, hn, col);
-    };
-    const g = rnd() < 0.3 ? HC.glass2 : HC.glass;
-    const von = buf.count;
-    box(0, 0, 0.012, ww / 2, hh / 2, 0.012, g);
-    scheiben.push({ von, bis: buf.count, nr: laden ? -1 : scheiben.length + 1 });
-    const t = 0.07; // Rahmenbreite
-    box(0, hh / 2 + t / 2, 0.04, ww / 2 + t, t / 2, 0.04, HC.frame);
-    box(0, -hh / 2 - t / 2, 0.04, ww / 2 + t, t / 2, 0.04, HC.frame);
-    box(-ww / 2 - t / 2, 0, 0.04, t / 2, hh / 2, 0.04, HC.frame);
-    box(ww / 2 + t / 2, 0, 0.04, t / 2, hh / 2, 0.04, HC.frame);
-    box(0, 0.1, 0.035, 0.025, hh / 2, 0.035, HC.frame); // Mittelpfosten
-    if (!laden) box(0, -hh / 2 - t - 0.04, 0.09, ww / 2 + 0.12, 0.04, 0.09, HC.sill);
-  };
-  // Schauseite (+x): Fenster je Geschoss, unten Tür bzw. Schaufenster; Rückseite (−x) ohne Tür
-  for (const n of [1, -1]) {
-    for (let f = 0; f < v.floors; f++) {
-      for (let i = 0; i < v.cols; i++) {
-        const z = -v.w / 2 + ((i + 0.5) * v.w) / v.cols;
-        const y = f * fh + fh * 0.52 + (f === 0 ? 0.2 : 0);
-        if (n > 0 && f === 0 && i === v.door) {
-          // Haustür mit Rahmen, Oberlicht und Stufe
-          const dz = z;
-          boxInto(buf, v.d / 2 + 0.015, 1.1, dz, 0.015, 1.1, 0.55, HC.door);
-          for (const [yy, hy, hz, zz] of [[2.27, 0.07, 0.69, 0], [1.1, 1.1, 0.07, -0.62], [1.1, 1.1, 0.07, 0.62]]) boxInto(buf, v.d / 2 + 0.04, yy, dz + zz, 0.04, hy, hz, HC.frame);
-          boxInto(buf, v.d / 2 + 0.35, 0.09, dz, 0.35, 0.09, 0.85, HC.step);
-          continue;
-        }
-        if (n > 0 && f === 0 && v.shop && i < 2) {
-          if (i === 1) continue;
-          // Schaufenster über zwei Achsen mit Markise
-          const zc = -v.w / 2 + (1 * v.w) / v.cols;
-          win('x', 1, zc, 1.45, (2 * v.w) / v.cols - 0.8, 1.9, true);
-          awningInto(buf, v.d / 2, zc, (2 * v.w) / v.cols - 0.4);
-          continue;
-        }
-        win('x', n, z, y, 1.15, 1.35);
-      }
-    }
-  }
-  // Giebelseiten: je Geschoss ein Fenster in der Mitte
-  for (const n of [1, -1]) for (let f = 0; f < v.floors; f++) win('z', n, 0, f * fh + fh * 0.52 + (f === 0 ? 0.2 : 0), 1.0, 1.3);
-  // Sockel ringsum
-  boxInto(buf, 0, 0.22, 0, v.d / 2 + 0.035, 0.22, v.w / 2 + 0.035, HC.plinth);
-  const g = buf.build();
-  g.deleteAttribute('uv');
-  const fenster = new Float32Array(buf.count);
-  for (const { von, bis, nr } of scheiben) fenster.fill(nr, von, bis);
-  g.setAttribute('fenster', new THREE.BufferAttribute(fenster, 1));
-  return g;
-}
-
-// Satteldach der Ortshäuser als Einheit (skaliert mit Haustiefe × Dachhöhe × Hauslänge, Fuß auf der Traufhöhe y = 0,
-// First bei y = 1): zwei Dachplatten mit Dicke, die über Traufe und Giebel hinausragen, mit Stirnbrett und Ortgang.
-// Die Unterseite der Platten geht genau durch Traufkante und Giebelspitze, die Oberseite liegt um die Dicke darüber:
-// keine Wandkante berührt die Dachfläche (sonst blitzt sie dort als helle Punktlinie durch). Untersicht und
-// Giebeldreieck (bündig mit der Wand) gehören zur Wand (gableGeo, Wandfarbe): von keiner Seite schwebt ein Dachteil
-// frei, und die Untersicht ist hell gestrichen statt ein schwarzer Keil im Schatten.
-const ROOF = { ex: 0.07, ez: 0.035, t: 0.05 }; // Überstand an der Traufe (× Tiefe) und am Giebel (× Länge), Dicke (× Höhe)
-const roofXe = 0.5 + ROOF.ex;
-const roofYe = -2 * ROOF.ex; // die Dachfläche y = 1 − 2|x| über die Traufe hinaus verlängert
-const roofZ = 0.5 + ROOF.ez;
-const roofL = Math.hypot(2, 1);
-function quadFace(buf, pts, n, k) {
-  const ids = pts.map(([x, y, z]) => {
-    const i = buf.vert(x, y, z, n[0], n[1], n[2]);
-    buf.color(k, k, k);
-    return i;
-  });
-  for (let i = 1; i < ids.length - 1; i++) upTri3(buf, ids[0], ids[i], ids[i + 1], n);
-}
-function townRoofGeo() {
-  const buf = new GeoBuf({ color: true, uv: false });
-  const { t } = ROOF;
-  const [xe, ye, Z] = [roofXe, roofYe, roofZ];
-  for (const sx of [1, -1]) {
-    // Oberseite und Stirnbrett an der Traufe
-    quadFace(buf, [[0, 1 + t, -Z], [0, 1 + t, Z], [sx * xe, ye + t, Z], [sx * xe, ye + t, -Z]], [(sx * 2) / roofL, 1 / roofL, 0], 1);
-    quadFace(buf, [[sx * xe, ye + t, -Z], [sx * xe, ye + t, Z], [sx * xe, ye, Z], [sx * xe, ye, -Z]], [sx, 0, 0], 0.8);
-    // Ortgang: Stirnseiten der Platten an den Giebeln
-    for (const sz of [1, -1]) quadFace(buf, [[0, 1 + t, sz * Z], [sx * xe, ye + t, sz * Z], [sx * xe, ye, sz * Z], [0, 1, sz * Z]], [0, 0, sz], 0.8);
-  }
-  return buf.build();
-}
-function gableGeo() {
-  const buf = new GeoBuf({ color: true, uv: false });
-  for (const sz of [1, -1]) {
-    const ids = [[-0.5, 0], [0.5, 0], [0, 1]].map(([x, y]) => {
-      const i = buf.vert(x, y, sz * 0.5, 0, 0, sz);
-      buf.color(1, 1, 1);
-      return i;
-    });
-    upTri3(buf, ids[0], ids[1], ids[2], [0, 0, sz]);
-  }
-  // Untersicht der Dachplatten
-  for (const sx of [1, -1]) quadFace(buf, [[0, 1, -roofZ], [0, 1, roofZ], [sx * roofXe, roofYe, roofZ], [sx * roofXe, roofYe, -roofZ]], [(-sx * 2) / roofL, -1 / roofL, 0], 0.9);
-  return buf.build();
-}
-/** Dreieck mit der Vorderseite in Richtung n (Umlaufsinn nach Bedarf getauscht). */
-function upTri3(buf, a, b, c, n) {
-  const P = buf.pos;
-  const ux = P[b * 3] - P[a * 3];
-  const uy = P[b * 3 + 1] - P[a * 3 + 1];
-  const uz = P[b * 3 + 2] - P[a * 3 + 2];
-  const vx = P[c * 3] - P[a * 3];
-  const vy = P[c * 3 + 1] - P[a * 3 + 1];
-  const vz = P[c * 3 + 2] - P[a * 3 + 2];
-  const d = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-  if (d >= 0) buf.tri(a, b, c);
-  else buf.tri(a, c, b);
-}
-
 const PLANTS = new Set(PFLANZEN);
 const PLUESCH = new Set(['deer', ...TIERE]);
+const HAUS = new Set(DORF);
+const SPAETER = new Set([...TIERE, ...DORF]);
 let shared = null;
 function sharedGeo() {
   if (shared) return shared;
   const mat = W.lambert({ vertexColors: true });
-  const walls = W.lambert({ vertexColors: true });
-  // (Alle Instanzen einer Form sind gleich groß: Den Unterschied macht, wie weit das Haus von der Straße steht)
-  const fenster = hausMaterial([0, 0, 7.31]);
   // Bäume, Büsche und Farn wiegen sich im Wind (wind.js), Häuser, Tiere, Hochsitze und Bänke nicht
   const plant = windMaterials();
   // (was hier eigens gebaut wird; Bäume, Sträucher, Steine teilt es sich mit der Autobahn, pflanzen.js)
-  const eigen = { house: wallGeo(), roof: townRoofGeo(), deer: deerGeo(), hide: hideGeo(), bench: benchGeo(), ...Object.fromEntries(HOUSES.map((v, i) => ['win' + i, windowsGeo(v)])), gable: gableGeo() };
+  const eigen = { deer: deerGeo(), hide: hideGeo(), bench: benchGeo() };
   shared = {
-    // (die Herden der Weiden erst, wenn die erste ihrer Art zu sehen ist: gestalt)
-    geo: TYPES.map((t) => (TIERE.includes(t) ? null : WALD.includes(t) ? pflanzGeo(t) : eigen[t])),
-    // (Reh und Weidetiere aus dem Stoff der Menschen, kit/pluesch.js)
-    mat: TYPES.map((t) => (PLUESCH.has(t) ? tierStoff() : t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : t.startsWith('win') ? fenster : mat)),
+    // (die Herden der Weiden und die Häuser der Dörfer erst, wenn das erste ihrer Art zu sehen ist: gestalt)
+    geo: TYPES.map((t) => (SPAETER.has(t) ? null : WALD.includes(t) ? pflanzGeo(t) : eigen[t])),
+    // (Reh und Weidetiere aus dem Stoff der Menschen, kit/pluesch.js, die Dörfer aus dem ihrer Wände, kit/dorfstoff.js)
+    mat: TYPES.map((t) => (PLUESCH.has(t) ? tierStoff() : HAUS.has(t) ? dorfStoff() : PLANTS.has(t) ? plant.mat : mat)),
     depth: TYPES.map((t) => (PLANTS.has(t) ? plant.depth : undefined)),
-    shadow: TYPES.map((t) => !OHNE_SCHATTEN.has(t) && !t.startsWith('win')),
+    shadow: TYPES.map((t) => !OHNE_SCHATTEN.has(t)),
   };
   // Hüllkugel jeder Form (für die Reihen, siehe PropSet.fill)
   for (const g of shared.geo) if (g) g.computeBoundingSphere();
@@ -441,7 +246,6 @@ const _m = new THREE.Matrix4();
 const _c = new THREE.Color();
 
 // --- Planung ---------------------------------------------------------------------------------------------------
-const pickOf = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
 
 /**
  * Freier Streifen neben der Straße bei s: Seite side (−1 links, +1 rechts), von near (Abstand zur Fahrbahnkante) bis
@@ -571,87 +375,25 @@ function fieldSide(out, rnd, ctx, s0, s1, side, g) {
   }
 }
 
-/** Häuser als Platzhalter für den Stadtbaukasten: eine Reihe je Seite hinter den Vorgärten, Schauseite zur Straße. */
-function houseSide(out, rnd, ctx, s0, s1, side, g) {
-  let s = s0 + 4 + rnd() * 6;
-  while (s < s1 - 6) {
-    const k = Math.floor(rnd() * HOUSES.length);
-    const { w, d, h } = HOUSES[k]; // w entlang der Straße, d quer
-    const sc = s + w / 2;
-    if (sc + w / 2 > s1) break;
-    const x = spotSpan(ctx, sc, w, side, 0.6 + d / 2);
-    if (x !== null && !ctx.blocked(x, sc, Math.max(w, d) / 2 + 0.5)) {
-      const wall = pickOf(rnd, PAL.wall);
-      const roof = pickOf(rnd, PAL.roof);
-      const rh = 0.32 * d + rnd() * 0.12 * d;
-      const rot = side < 0 ? 0 : Math.PI;
-      // Traufe zur Straße: Breite (x) = Tiefe des Hauses, Tiefe (z) = Länge entlang der Straße, First längs.
-      // Dach und Giebelwand stehen auf der Traufhöhe h (siehe townRoofGeo).
-      addProp(out, T.house, x, sc, d, h, w, rot, wall);
-      addProp(out, T.gable, x, sc, d, rh, w, rot, wall, h);
-      addProp(out, T.roof, x, sc, d, rh, w, rot, roof, h);
-      addProp(out, T['win' + k], x, sc, 1, 1, 1, rot, 0xffffff);
-      // ein Baum oder Busch im Garten
-      if (rnd() < 0.6) {
-        const gx = ctx.edge(sc, side) + side * 0.4;
-        if (!ctx.blocked(gx, s + 1.5, 1)) {
-          if (rnd() < 0.5) strauch(out, rnd, g, gx, s + 1.5, 0.55 + rnd() * 0.3);
-          else baum(out, rnd, g, gx, s + 1.5, 0.55, 0.85, garten(g));
-        }
-      }
-    }
-    s += w + 2.5 + rnd() * 5;
-  }
-}
-
 /**
- * Dorf am Rand einer Landstraße (wo die Karte Siedlung zeigt, landcover.js): Gruppen aus zwei bis vier Häusern, mal
- * näher, mal weiter von der Straße, Schauseite zur Straße, Gärten mit Bäumen dahinter, zwischen den Gruppen Wiese
- * mit Obstbäumen. Dieselben Häuser wie houseSide, nur lockerer (dort steht eine geschlossene Reihe).
+ * Dorf am Rand einer Landstraße (wo die Karte Siedlung zeigt; dorfplan.js, in Metern ab s0) zwischen den Stellen a und b: Häuser,
+ * Zäune und Bäume. Gehweg und Wege baut roadkit.js.
  */
-function hamletSide(out, rnd, ctx, s0, s1, side, g = GEGENDEN.mitte) {
-  let s = s0 + 6 + rnd() * 14;
-  while (s < s1 - 10) {
-    const n = 2 + Math.floor(rnd() * 3);
-    const back = 2.5 + rnd() * 9; // Vorgarten
-    for (let i = 0; i < n && s < s1 - 8; i++) {
-      const k = rnd() < 0.12 ? 3 : Math.floor(rnd() * 3);
-      const { w, d, h } = HOUSES[k];
-      const sc = s + w / 2;
-      if (sc + w / 2 > s1) break;
-      const x = spotSpan(ctx, sc, w, side, back + (rnd() - 0.5) * 2 + d / 2);
-      if (x !== null && !ctx.blocked(x, sc, Math.max(w, d) / 2 + 0.5)) {
-        const wall = pickOf(rnd, PAL.wall);
-        const roof = pickOf(rnd, PAL.roof);
-        const rh = 0.32 * d + rnd() * 0.14 * d;
-        const rot = side < 0 ? 0 : Math.PI;
-        addProp(out, T.house, x, sc, d, h, w, rot, wall);
-        addProp(out, T.gable, x, sc, d, rh, w, rot, wall, h);
-        addProp(out, T.roof, x, sc, d, rh, w, rot, roof, h);
-        addProp(out, T['win' + k], x, sc, 1, 1, 1, rot, 0xffffff);
-        // Garten hinter dem Haus: ein, zwei Bäume, vorn mal ein Busch
-        for (let t = 0; t < 1 + Math.floor(rnd() * 2); t++) {
-          const gx = x + side * (d / 2 + 3 + rnd() * 6);
-          const gs = sc + (rnd() - 0.5) * w;
-          if (ctx.blocked(gx, gs, 2)) continue;
-          baum(out, rnd, g, gx, gs, 0.8, 1.25, garten(g));
-        }
-        if (rnd() < 0.5) {
-          const bx = x - side * (d / 2 + 1.2);
-          const bs = sc + (rnd() - 0.5) * w * 0.8;
-          if (!ctx.blocked(bx, bs, 1)) strauch(out, rnd, g, bx, bs, 0.55 + rnd() * 0.3);
-        }
-      }
-      s += w + 3 + rnd() * 6;
-    }
-    // Lücke mit Obstwiese
-    const gap = 18 + rnd() * 40;
-    for (let t = s + 4; t < Math.min(s + gap - 4, s1); t += 7 + rnd() * 5) {
-      const x = spot(ctx, t, side, 5 + rnd() * 16);
-      if (x === null || ctx.blocked(x, t, 3)) continue;
-      baum(out, rnd, g, x, t, 0.85, 1.15, garten(g));
-    }
-    s += gap;
+function dorfSeite(out, rnd, ctx, { bauten, vorn, baeume }, s0, side, a, b, g) {
+  const hier = (s) => s0 + s >= a && s0 + s < b;
+  // (die Front, im Modell +z, zeigt bei dreh = 0 zur Straße)
+  const stelle = (name, { d, s }, dreh, farbe, lang, laengs = 1) => {
+    const x = spotSpan(ctx, s0 + s, lang, side, d);
+    if (x !== null) addProp(out, T[name], x, s0 + s, laengs, 1, 1, side < 0 ? Math.PI / 2 - dreh : dreh - Math.PI / 2, farbe);
+  };
+  for (const [name, o, dreh, farbe] of bauten) if (hier(o.s)) stelle(name, o, dreh, farbe, mass(name)[0]);
+  for (const [name, o, farbe, laengs, dreh] of vorn) if (hier(o.s)) stelle(name, o, dreh, farbe, 0, laengs);
+  for (const [d, s, k, art] of baeume) {
+    if (!hier(s)) continue;
+    const x = spot(ctx, s0 + s, side, d);
+    if (x === null) continue;
+    if (k < 0.72) strauch(out, rnd, g, x, s0 + s, k * 1.1);
+    else baum(out, rnd, g, x, s0 + s, k * 0.95, k * 1.05, art ? { [art]: 1 } : garten(g));
   }
 }
 
@@ -674,4 +416,4 @@ function meadowSide(out, rnd, ctx, s0, s1, side, g) {
   }
 }
 
-export { baum, strauch, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide, spot };
+export { baum, strauch, forestSide, openSide, fieldSide, dorfSeite, meadowSide, spot };

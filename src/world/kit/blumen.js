@@ -7,7 +7,8 @@
 // Alles steckt in den Eimern des Bausteins, ohne eigenes Material und ohne eigenen Zeichenaufruf; ein Kübel hat danach
 // nicht mehr Dreiecke als mit seinen Kugeln. Laub ist organisch (curve.js WEICH: weiches Licht und die Blattstruktur der
 // Baumkronen). Streuung kommt aus dem Ort (wurfAn), nie aus der Zufallsfolge des Spiels.
-import { CITY, mix, wurfAn, einheit } from './citycore.js';
+import { PAL, CITY, mix, wurfAn, einheit } from './citycore.js';
+import { pflanze } from './winterblumen.js';
 import { RINDE, WIESE } from '../../curve.js';
 
 const TAU = Math.PI * 2;
@@ -75,7 +76,7 @@ export function seerose(b, x, y, z, r, col) {
  * letzte), jede ein wenig anders geneigt und groß. Fuß bei y, Radius r, Höhe h, o: siehe kissen.
  */
 export function strauss(b, x, y, z, r, h, cols, n, rb, o) {
-  const wo = kissen(b, x, y, z, r, h, CITY.leaf, o);
+  const wo = kissen(b, x, y, z, r, h, b.winter ? PAL.fir : CITY.leaf, o);
   const dreh = wurfAn(x, z, 2) * TAU;
   for (let i = 0; i < n; i++) {
     const t = Math.min(0.94, Math.sqrt((i + 0.4) / n));
@@ -89,7 +90,7 @@ export function strauss(b, x, y, z, r, h, cols, n, rb, o) {
     const y0 = y + h * kuppe(t) + rr * 0.12;
     const farbe = cols[Math.min(cols.length - 1, Math.floor(((n - 1 - i) / n) * cols.length))];
     const d = r * wo(a, t);
-    b.F.bluete([x + s * d, y0, z + c * d], achse, rr, farbe, wurfAn(x, z, 70 + i) * TAU);
+    pflanze(b.F, [x + s * d, y0, z + c * d], achse, rr, farbe, wurfAn(x, z, 70 + i) * TAU, i);
   }
 }
 

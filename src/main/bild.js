@@ -16,6 +16,7 @@ import { nassUniforms } from '../world/road.js';
 import { ohneWurf } from '../util.js';
 import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { m } from '../scenes/context.js';
+import { tvRun } from '../scenes/tv.js';
 import { SPIEGEL } from '../world/spiegel.js';
 import { fernZoom } from '../models/vehicles.js';
 import { vorsSchild, mitBlitz, glanz, zeichenImFoto, kringel } from './beweisfoto.js';
@@ -151,11 +152,23 @@ const stelleWischer = () => m.tesla.setWipers(m.windshield.angles[0], m.windshie
 
 function renderWorld(cam, { cockpitOn, drops }) {
   const { renderer, tesla, U } = m;
-  tesla.root.visible = !cockpitOn;
+  tesla.root.visible = !cockpitOn && !tvRun.lauf;
   // (auch auf Fotos aus dem Cockpit heraus)
   if (!cockpitOn) stelleWischer();
   renderer.setRenderTarget(m.worldRT);
-  renderer.render(m.scene, cam);
+  if (tvRun.lauf) {
+    // Kein Lichtkegel vom unsichtbaren Wagen. Nur seine Lichtrichtung für diesen Durchgang auf null
+    // setzen (curve.js cwKegel). Die gemeinsame Nachtbeleuchtung der Straßenlaternen bleibt an.
+    const licht = sunUniforms.uWagen.value;
+    const { z, w } = licht;
+    licht.z = licht.w = 0;
+    try {
+      renderer.render(m.scene, cam);
+    } finally {
+      licht.z = z;
+      licht.w = w;
+    }
+  } else renderer.render(m.scene, cam);
   renderer.setRenderTarget(null);
   U.uDrops.value = drops ? 1 : 0;
   // mit Cockpit kommen Blitz, Vignette & Co. erst danach über das ganze Bild (postPass)
@@ -207,7 +220,7 @@ function lichterDerAutos() {
   }
   strahlen(m.gegen.cars);
   const e = carMatrix.elements;
-  verkehrslicht.wagen(e[12], -e[14], Math.atan2(e[8], e[10]), BODY.L, m.tesla.bremst, 1, false);
+  if (!tvRun.lauf) verkehrslicht.wagen(e[12], -e[14], Math.atan2(e[8], e[10]), BODY.L, m.tesla.bremst, 1, false);
   verkehrslicht.fertig();
 }
 
@@ -241,7 +254,7 @@ function spiegelnDerStrasse(cockpitOn) {
     alle(m.traffic.oncoming);
   }
   alle(m.gegen.cars);
-  if (!cockpitOn) {
+  if (!cockpitOn && !tvRun.lauf) {
     const e = carMatrix.elements;
     spiegelungen.wagen(e[12], 0, e[14], Math.atan2(e[8], e[10]), BODY.L, TESLA.breit, TESLA.hoch, 0x0b0c0e, m.tesla.bremst);
   }
@@ -509,8 +522,8 @@ function encodeNow(canvas, type, q) {
 }
 
 /**
- * Standbild einer BrunnenTV-Folge fürs Album: reihum nach der Nummer der Folge von vorn, dreiviertel (die Brunnen-Kamera
- * der Folge mit Wagen und Mini Adam am Fenster), tief oder vom Auto aus (brunnentv.js stillShot) zur Sekunde
+ * Standbild einer BrunnenTV-Folge fürs Album: reihum nach der Nummer der Folge von vorn, dreiviertel, tief
+ * oder von oben (brunnentv.js stillShot) zur Sekunde
  * ALBUM_PIC.t, immer 16:9 (wie beim Blitzerfoto verzerrt gerendert und beim Verkleinern entzerrt), ohne
  * Abblenden; als WebP (sonst JPEG) unter eigenem Schlüssel gespeichert (save.js storePicture). Passt es nicht, zeigt
  * das Album für diese Folge eine gezeichnete Karte.
@@ -538,8 +551,14 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
   const fade = U.uFade.value;
   U.uFade.value = 0;
   renderer.shadowMap.needsUpdate = m.quality.shadows;
-  renderWorld(albumCam, { cockpitOn: false, drops: false });
-  U.uFade.value = fade;
+  // Auch mitten im Lauf bleibt das Standbild dem Brunnen vorbehalten.
+  if (r.lauf) r.lauf.visible = false;
+  try {
+    renderWorld(albumCam, { cockpitOn: false, drops: false });
+  } finally {
+    if (r.lauf) r.lauf.visible = true;
+    U.uFade.value = fade;
+  }
   const ctx = albumCanvas.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, P.w, P.h);

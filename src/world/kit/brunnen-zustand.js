@@ -157,6 +157,26 @@ function steinBei(T, x, z, lo, hi) {
 }
 
 /**
+ * Der Platz für den Schuh bei p (topNearAxis). Ist p nur der Rand von etwas, das weiter hinten oder daneben steht (die
+ * Säule in Gersfeld, eine Wand), dann die Mitte davon: Sonst hinge er halb in der Luft.
+ */
+function mittenDrauf(T, p) {
+  if (!p || Math.hypot(p[0], p[2]) < 0.5) return p;
+  const m = [0, 0];
+  let n = 0;
+  for (let i = 0; i < T.length; i += 3) {
+    if (T[i + 1] < p[1] - 0.25 || Math.hypot(T[i] - p[0], T[i + 2] - p[2]) > 0.6) continue;
+    m[0] += T[i];
+    m[1] += T[i + 2];
+    n++;
+  }
+  // (eine Spur daneben: Genau in der Mitte stoßen die Dreiecke eines Deckels aneinander, dort trifft steinBei keins)
+  const [x, z] = m.map((v) => v / n + 0.003);
+  const y = steinBei(T, x, z, p[1] - 0.25, p[1] + 0.8);
+  return y === null ? p : [x, y, z];
+}
+
+/**
  * Platz auf dem Beckenrand in Richtung a (0 = vorn): gleich außerhalb der Wasserfläche der höchste Stein, oder null.
  * Gemessen an der Kante des Wassers in dieser Richtung, nicht am Umkreis: Der ließ den Schuh an langen Trögen in der
  * Luft hängen (Audit 11 R58-B1).
@@ -458,13 +478,12 @@ export function rinnsal(geo0, wy, stone = null) {
       dz = 1;
       d = 1;
     }
-    if (d < 1e-3) {
-      // auf der Achse: nur ein Strahl, der nach unten fällt (Wallace-Brunnen), tropft gerade hinunter
-      if (dy > -0.5) continue;
+    // Ein Strahl, der nach unten fällt (auf der Achse der Wallace-Brunnen, unter der Nase in Gersfeld), tropft gerade hinunter
+    if (dy < (d < 1e-3 ? -0.5 : -0.9)) {
       const r = { p: [q[0], q[1], q[2]], v: [0, 0, 0], yEnd: landung(pool, q, [0, 0, 0], wy) };
       if (!stone || frei(stone, r)) return r;
-      continue;
     }
+    if (d < 1e-3) continue;
     dx /= d;
     dz /= d;
     // (2 cm vor der Mündung: aus dem Rohr heraus, nicht durch seine Lippe; wo der Rand im Weg ist, etwas kräftiger)
@@ -655,7 +674,7 @@ export function applyZustand(obj, z, core, isl) {
     // oben auf Säule oder Figur; auf hohen Säulen und in hohen Schalen sähe man ihn nicht: dann liegt er auf dem
     // Beckenrand, möglichst vorn
     stein ??= steinDreiecke(obj);
-    const top = topNearAxis(obj, wy);
+    const top = mittenDrauf(stein, topNearAxis(obj, wy));
     const pool = geo ? trisOf(geo, POOL) : [];
     const oben = top && top[1] < wy + 3.4 ? [top[0], top[1] - 0.01, top[2], 0.7] : null;
     let platz = null;

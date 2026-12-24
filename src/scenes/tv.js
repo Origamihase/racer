@@ -9,6 +9,8 @@ import { clamp, smoothstep } from '../util.js';
 import { standSeen } from '../world/xxl/popstand.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { m } from './context.js';
+import { SPORT } from '../game/rubriken.js';
+import { laufStart, laufBild } from './brunnenlauf.js';
 import { spezialFx, spezialFxStop } from './spezial-fx.js';
 import { ERZAEHLUNG } from '../game/finale.js';
 import { zierPlan } from '../world/kit/brunnen-zier.js';
@@ -31,7 +33,7 @@ const FINALE_CAMS = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 // inside: Kamera im Cockpit, from / fromLook: Kamera beim Halt, seite: durch welches Fenster (1 Fahrer, −1 Beifahrer:
 // der Brunnen liegt auf dessen Seite, im Linksverkehr – brunnenSeite)
 export const tvRun = {
-  on: false, tv: null, plan: null, f: new THREE.Vector3(), dreh: 0, shots: null, prop: null, inside: false, seite: 1,
+  on: false, tv: null, lauf: null, plan: null, f: new THREE.Vector3(), dreh: 0, shots: null, prop: null, inside: false, seite: 1,
   from: new THREE.Vector3(), fromLook: new THREE.Vector3(), pose: { pos: [0, 0, 0], look: [0, 0, 0] },
 };
 export const tvM = new THREE.Matrix4();
@@ -80,9 +82,14 @@ export function tvBegin(e) {
   const bau = fi && fi.r > 0 ? { r: fi.r, h: fi.h, spitzen: brunnenSpitzen(q.object, fi.r) } : {};
   r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, { ...bau, dreh: r.dreh, oneSided, posts, seite: r.seite }, r.plan, fin ? FINALE_CAMS : []);
   Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi: { ...fi, spitzen: bau.spitzen } });
+  // Sport beginnt direkt auf dem Platz, unabhängig von der vorherigen Kamera.
+  if (m.game.tv?.rubrik === SPORT) {
+    r.lauf = laufStart();
+    r.inside = false;
+  }
   r.from.copy(m.camera.position);
   m.camera.getWorldDirection(r.fromLook).multiplyScalar(20).add(m.camera.position);
-  if (!r.prop) {
+  if (!r.prop && !r.lauf) {
     r.prop = buildHandMegaphone();
     m.tesla.adam.holdMegaphone(r.prop);
     // die Figur der Facecam hält ihr eigenes (gerades) Megafon: Beide zeigen dasselbe
@@ -96,7 +103,7 @@ export function tvBegin(e) {
   // Megafon aus der Beifahrerseite raus.“ – R51 F1: der Brunnenplatz bleibt, wo er ist.)
   // Mini Adam schaut zum Brunnen (Körperkoordinaten: +x zum Fahrerfenster, +z nach vorn; im Rahmen seines Wagens)
   const fx = r.f.x * Math.sign(m.tesla.root.scale.x);
-  m.adamDo((a) => a.lookAt([-fx, 0.85, -r.f.z], TV.look.off[0]));
+  if (!r.lauf) m.adamDo((a) => a.lookAt([-fx, 0.85, -r.f.z], TV.look.off[0]));
   // Wo ist Walte? (memes.js folgeStart): Heute steht er halb hinter dem Brunnen (city.js group.walte), an einem Platz, an
   // dem ihn die Kamera auch zeigt (die Plätze stehen im Ortsplan, gemessen wird im Rahmen des Brunnens)
   r.walte = (e.walte && e.town && e.town.group && e.town.group.walte) || null;
@@ -152,7 +159,8 @@ export function tvHorn() {
 export function tvStop() {
   // (die Folge, ihre Kameras und die Kamera im Cockpit auch – wie nach dem Laden; der Plan bleibt: die nächste Folge
   // wählt andere Fahrten als diese, tvPlan. Audit 9, Befund ZS2, 16.12.2026)
-  Object.assign(tvRun, { on: false, tv: null, dreh: 0, shots: null, inside: false, seite: 1 });
+  tvRun.lauf?.removeFromParent();
+  Object.assign(tvRun, { on: false, tv: null, lauf: null, dreh: 0, shots: null, inside: false, seite: 1 });
   spezialFxStop();
   bogenWeg();
   if (tvRun.walte) tvRun.walte.visible = false;
@@ -163,6 +171,28 @@ export function tvStop() {
   if (tvRun.prop) tvRun.prop.visible = false;
 }
 
+// Beim Ruf sieht man den ganzen Brunnen in der vorgesehenen Einstellung, auch mit Walte. Die Runde läuft weiter.
+export function tvKamera(t) {
+  if (tvRun.lauf && (t < TV.cams.mitte || t >= TV.nomi)) return 'lauf';
+  return shotAt(t, tvRun.shots);
+}
+
+// Der Schwenk hält die Spitze im Bild. Bei hohen Fontänen (Halle, Hamburg) verschwand dadurch
+// das Becken beim Ruf. Den unteren Bildrand bis zum Boden öffnen, der obere bleibt wo er ist.
+// shotPose schreibt für jedes Bild eine neue Blickrichtung, der Plan der Folge bleibt unverändert.
+function sportWinkel({ pos, look }, fov) {
+  const d = Math.hypot(pos[0] - look[0], pos[2] - look[2]);
+  const mitte = Math.atan2(look[1] - pos[1], d);
+  const halb = THREE.MathUtils.degToRad(fov / 2);
+  const unten = Math.atan2(-pos[1], d);
+  if (mitte - halb > unten) {
+    const oben = mitte + halb;
+    look[1] = pos[1] + d * Math.tan((oben + unten) / 2);
+    return THREE.MathUtils.radToDeg(oben - unten);
+  }
+  return fov;
+}
+
 /** Nach der Welt: Fenster, Megafon und Kamera dieses Bilds. Ergebnis: { inside, look, megafon } für Mini Adam. */
 export function tvPlace(dt) {
   const r = tvRun;
@@ -170,7 +200,7 @@ export function tvPlace(dt) {
   const t = m.game.tvVisT();
   const fc = m.game.finaleCam();
   m.updateCarMatrix();
-  m.tesla.setWindow(windowAt(t), r.seite);
+  if (!r.lauf) m.tesla.setWindow(windowAt(t), r.seite);
   const mk = megaphoneAt(t);
   const ck = m.view === 'cockpit';
   let fade = 0;
@@ -179,13 +209,25 @@ export function tvPlace(dt) {
   // die Kamera gehört nur auf den Brunnen: Nach der Eröffnung (oder mitten in der Regel) schneidet sie vom Fenster weg
   // (game/eroeffnung.js KAMERA; auch im Staffelfinale)
   schnittFolgen(S, m.game.tv);
-  const shot = shotAt(t, S);
+  const shot = tvKamera(t);
   // die erste Einstellung der Folge (dorthin gleitet die Drohne, aus dem Cockpit wird abgeblendet) und die letzte
   const first = S.seq[0][2];
   const lastS = S[S.seq[S.seq.length - 1][2]];
   // hochkant fährt jede Kamera etwas zurück, damit Wagen und Brunnen ins schmale Bild passen (dollyFor)
   const aspect = window.innerWidth / window.innerHeight;
-  if (shot === first && ck && t < TV.fade) {
+  if (r.lauf) {
+    laufBild(r, t);
+    if (shot !== 'lauf') {
+      const s = S[shot];
+      shotPose(s, t, r.pose, dollyFor(aspect, s.dolly));
+      const fov = sportWinkel(r.pose, s.fov);
+      m.camera.position.fromArray(r.pose.pos).applyMatrix4(m.carMatrix);
+      m.camera.lookAt(m.tmpV2.fromArray(r.pose.look).applyMatrix4(m.carMatrix));
+      m.setFov(fov);
+    }
+    fade = 1 - smoothstep(0, TV.fade, t) + smoothstep(TV.end - TV.fade, TV.end, t);
+    m.drone.init = false;
+  } else if (shot === first && ck && t < TV.fade) {
     // aus dem Cockpit: erst abblenden, dann steht die Totale da
     m.cockpit.placeCamera(m.camera, m.carMatrix, m.simT, 0, 0, dt);
     m.setFov(58);
@@ -247,11 +289,12 @@ export function tvPlace(dt) {
   spezialFx(r, t);
   // das Megafon vom Beifahrersitz ist in seiner Hand
   m.tesla.seatMegaphone(!m.tesla.adam.megaphoneShown);
-  // das Standbild fürs Album: in der Brunnen-Kamera mit dem Megafon am Fenster
+  // das Standbild fürs Album mit eigener Kamera
   if (!r.picDone && t >= m.ALBUM_PIC.t) {
     r.picDone = true;
     m.takeAlbumShot(r);
   }
   // (Kopf zum offenen Fenster: zum des Beifahrers andersherum, das Megafon in der Hand zu dieser Seite)
+  if (r.lauf) return { inside: false, look: 0, megafon: 0, megaSeite: r.seite };
   return { inside, look: tvLookAt(t) * r.seite, megafon: mk, megaSeite: r.seite };
 }
