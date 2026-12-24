@@ -1,6 +1,6 @@
 // Der Einkauf an der Parklücke (game/marktkauf.js): Mini Adam steht auf Karton und Bananensaft-Kiste am Tresen, an der ersten
-// Hütte des Weihnachtsmarkts oder an dem Laden, der dort steht, wenn kein Markt ist. Er redet mit den Leuten dort, legt das
-// Geld hin und hält, was er bekommen hat, in die Kamera. Was die Szene vom Spiel braucht, holt sie über den Szenen-Kontext m
+// Hütte des Weihnachtsmarkts oder an dem Laden, der dort steht, wenn kein Markt ist. Er redet mit den Leuten dort, bezahlt
+// mit Karte und hält, was er bekommen hat, in die Kamera. Was die Szene vom Spiel braucht, holt sie über den Szenen-Kontext m
 // (scenes/context.js); Hütte und Laden, wer darin steht und die Gäste gehören zum Ort (world/kit/weihnachtsmarkt-plan.js,
 // platzladen-plan.js), Figur, Kisten und Mitbringsel (models/mitbringsel.js) bringt sie mit.
 //
@@ -18,7 +18,8 @@ import { MARKT } from '../game/gags.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
 import { buildKarton, KARTON } from '../models/kaugummiautomat.js';
 import { buildKiste, buildMitbringsel, haltVon, KISTE } from '../models/mitbringsel.js';
-import { W, curvePoint } from '../curve.js';
+import { kartenzahlung } from '../models/kartenzahlung.js';
+import { curvePoint } from '../curve.js';
 import { STREET, segHitsBox } from '../world/kit/layout.js';
 import { SPIEGEL } from '../map/linksverkehr.js';
 import { clamp, smoothstep } from '../util.js';
@@ -42,6 +43,7 @@ export const MK_SHOTS = {
   laden: { pos: [1.75, 1.5, 8.4], look: [-0.7, 2.5, 0.6], fov: 48, quer: 42, hin: [-0.3, 0.05, -0.6] },
   seite: { pos: [-2.4, 1.7, 5.6], look: [0.35, 1.45, 0.6], fov: 48, quer: 42, hin: [0.25, 0, -0.45] },
   adam: { pos: [0.12, 1.66, 0.38], look: [0, 1.38, 1.62], fov: 44, quer: 42, hin: [-0.05, 0, 0.12] },
+  kasse: { pos: [0.105, 1.86, 0.56], look: [0, 1.275, 1.42], fov: 51, quer: 42, hin: [-0.025, 0, 0.035] },
   stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
   gegen: { pos: [0.8, 1.62, -0.7], look: [0, 1.45, 0], fov: 44, quer: 44, hin: [0, 0, 0.05] },
   ding: { pos: [0.18, 1.5, 3.05], look: [0, 1.28, 1.7], fov: 42, quer: 42, hin: [-0.08, -0.06, -0.16], hochkant: 0.5 },
@@ -52,7 +54,7 @@ export const MK_SHOTS = {
  * so weit vorn (z) steht hinter dem Tresen, wer verkauft.
  */
 export const MK_STAND = {
-  x: { xmasGluehwein: -0.42, xmasLebkuchen: 0.26, xmasSterne: 0, xmasMandeln: 0.4 },
+  x: { xmasGluehwein: -0.42, xmasLebkuchen: 0.26, xmasSterne: 0, xmasMandeln: 0.52 },
   z: 1.62,
   tresen: 1.06,
   kante: 1.43,
@@ -74,10 +76,10 @@ export const MK_WAGEN = { grad: 16, rand: 9 };
 
 // on: Szene läuft, run: game.automat, inside: Kamera im Cockpit, tuer: Tür auf/zu geklungen, shot/shotT: Einstellung und
 // seit wann, wirt: wo hinter dem Tresen jemand steht (x), mensch: wer das ist (kit/leben.js), miene: für welchen Augenblick die
-// Miene schon gesetzt ist, erste: ihre erste Einstellung, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, geld: bei der
+// Miene schon gesetzt ist, erste: ihre erste Einstellung, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, karte, leser, licht: bei der
 // ersten Szene gebaut, ding: das Mitbringsel dieser Szene, inhalt: was in ihm steckt (Scambetrugstüte), sp: −1, wenn Mini Adam
 // zurückgespiegelt ist (Linksverkehr)
-export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, geld: null };
+export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
 const L = new THREE.Vector3();
 const P = new THREE.Vector3();
 const INV = new THREE.Matrix4();
@@ -100,12 +102,11 @@ function bauen(r) {
   r.adam.mic.visible = false;
   r.kiste = buildKiste();
   r.karton = buildKarton();
-  // ein Geldstück, etwas größer als in echt: Es liegt auf der flachen Hand (sie zeigt mit −y vom Arm weg, mit +z nach oben)
-  r.geld = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.007, 24).rotateX(Math.PI / 2), W.std({ color: 0xe8b93a, roughness: 0.3, metalness: 0.3 }));
-  r.adam.armR.userData.hand.add(r.geld);
+  Object.assign(r, kartenzahlung());
+  r.adam.armR.userData.hand.add(r.karte);
   r.rahmen = new THREE.Group();
   r.rahmen.name = 'Mitleidskauf';
-  r.rahmen.add(r.kiste, r.karton, r.adam.root);
+  r.rahmen.add(r.kiste, r.karton, r.adam.root, r.leser);
 }
 
 /** Wer hinter dem Tresen der Hütte h steht (aus dem Plan): der Verkäufer, der höchstens einen Meter neben ihrer Mitte ist. */
@@ -132,7 +133,11 @@ export function mkBegin(run) {
   Object.assign(r, { on: true, run, inside: m.view === 'cockpit', tuer: {}, shot: '', shotT: 0, miene: '', fans: null });
   if (!r.adam) bauen(r);
   const h = run.huette;
-  const x = MK_STAND.x[h.name.replace('Warm', '')] ?? 0;
+  r.sp = SPIEGEL.on ? -1 : 1;
+  // Das Gerät passt genau zwischen die Auslagen. Die rechte Hand reicht von der Kiste leicht zur Mitte.
+  const mitte = MK_STAND.x[h.name.replace('Warm', '')] ?? 0;
+  const x = mitte + 0.045 * r.sp;
+  r.leser.position.set(mitte, MK_STAND.tresen, 1.266);
   const wirt = wirtAn(ort.plan, h);
   r.wirt = wirtX(ort.plan, h);
   r.erste = run.laden === MARKT ? 'totale' : (['laden', 'totale'].find((name) => freierBlick(name, ort.plan, h, x)) ?? 'seite');
@@ -150,14 +155,13 @@ export function mkBegin(run) {
   r.inhalt = run.inhalt && buildMitbringsel(run.inhalt.ding);
   // Im Linksverkehr zeigt das Bild die Welt seitenverkehrt (world/spiegel.js): Mini Adam und seine Kisten kommen
   // zurückgespiegelt hinein, sonst stünde das „LIVE“ auf seinem T-Shirt verkehrt herum da. Was er hält, hängt an ihm
-  r.sp = SPIEGEL.on ? -1 : 1;
   for (const o of [r.adam.root, r.kiste, r.karton]) o.scale.x = r.sp;
   for (const ding of [r.ding, r.inhalt]) {
     if (!ding) continue;
     ding.visible = false;
     r.adam.body.add(ding);
   }
-  r.geld.visible = r.rahmen.visible = false;
+  r.karte.visible = r.rahmen.visible = false;
   ort.group.add(r.rahmen);
   for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = new THREE.Vector3();
   // die Fangruppe des Brunnens steht an manchen Plätzen genau vor der Hütte
@@ -317,7 +321,7 @@ export function mkPlace(dt) {
   }
   r.inside = false;
   m.drone.init = false;
-  const { adam, ding, geld } = r;
+  const { adam, ding, karte } = r;
   const S = R.satz;
   const spricht = !!S && S.von !== null && g.t < S.von + S.dur;
   const zeigt = R.phase === 'zeigen' || R.phase === 'auspacken' || R.phase === 'ein';
@@ -326,13 +330,15 @@ export function mkPlace(dt) {
   const raus = smoothstep(0.1, 0.45, offen);
   const halt = { ...haltVon(R.szene.ding) };
   const drin = r.inhalt && haltVon(R.inhalt.ding);
-  // Hände: Am Tresen liegt die eine, die andere redet mit und hält das Geld hin; danach hält er das Ding mit beiden vor
+  // Hände: Am Tresen liegt die eine, die andere redet mit und hält die Karte ans Gerät; danach hält er das Ding mit beiden vor
   // der Brust
   const tisch = MK_STAND.tresen + 0.045 - MK_STAND.hoch;
   const vorn = MK_STAND.z - MK_STAND.kante + 0.02;
-  const [y, z] = [0.42, 0.225];
-  const nimmt = R.phase === 'gabe' ? smoothstep(KAUF.zahlt + 0.15, KAUF.zahlt + 0.55, tp) : zeigt ? 1 : 0;
-  const gibt = R.phase === 'gabe' ? smoothstep(0, 0.4, tp) : zeigt ? 1 : 0;
+  // Die Ware über das Lesegerät heben. Erst nach der Drehung zum Wagen sinken beide Hände auf Brusthöhe.
+  const [y, z] = [R.phase === 'gabe' ? 0.535 : 0.42, 0.225];
+  const gibt = R.phase === 'gabe';
+  const nach = tp - KAUF.zahlt;
+  const nimmt = gibt ? smoothstep(0.35, 0.76, nach) : zeigt ? 1 : 0;
   const rede = spricht ? smoothstep(0, 0.35, g.t - S.von) * smoothstep(0, 0.35, S.von + S.dur - g.t) : 0;
   const redet = rede && S.wer === 'adam' ? rede : 0;
   kunde.laut = rede - redet;
@@ -345,19 +351,20 @@ export function mkPlace(dt) {
   const packt = mix(halt.halb * breite, drin?.halb ?? 0, raus);
   // links: erst auf dem Tresen, dann am Ding
   greift(links, mix(-0.13, -packt, nimmt), mix(tisch, y, nimmt), mix(vorn, z, nimmt), 1, nimmt, nimmt - 1 + 0.25 * nimmt, 0.3 - 0.2 * nimmt);
-  // rechts: auf dem Tresen (sie redet mit), hält das Geld hin, dann am Ding
-  const [rx, ry, rz] = [mix(0.12 + 0.03 * redet, 0.07, gibt), mix(tisch + redet * (0.1 + 0.03 * Math.sin(w)), 0.47, gibt), mix(vorn + redet * 0.02 * Math.cos(w * 0.7), 0.29, gibt)];
-  greift(rechts, mix(rx, packt, nimmt), mix(ry, y, nimmt), mix(rz, z, nimmt), 1, -nimmt - redet * 0.5, mix(-1 + redet * 0.9, 1, gibt) * (1 - nimmt) + 0.25 * nimmt, 0.3 - 0.2 * nimmt);
-  // Das Geld liegt auf der Hand, bis es jemand nimmt (dort steht gerade die Kamera)
-  geld.visible = R.phase === 'gabe' && tp < KAUF.zahlt + 0.12;
-  if (geld.visible) {
-    const weg = smoothstep(KAUF.zahlt - 0.06, KAUF.zahlt + 0.12, tp);
-    geld.position.set(0, -0.045 - 0.14 * weg, 0.038 + 0.12 * weg);
-  }
+  // Erst hochnehmen, dann über dem Lesefeld senken. Nach dem Piepen nimmt er die Karte zurück,
+  // bevor die Ware kommt. Die Karte bleibt bis zum Verstauen an der Hand, auch im Linksverkehr.
+  const hebt = gibt ? smoothstep(0, 0.32, tp) * (1 - smoothstep(0.28, 0.56, nach)) : 0;
+  const tippt = gibt ? smoothstep(0.29, 0.77, tp) * (1 - smoothstep(0.1, 0.35, nach)) : 0;
+  const rx = mix(0.12 + 0.03 * redet, 0.082, tippt);
+  const ry = mix(mix(tisch + redet * (0.1 + 0.03 * Math.sin(w)), 0.535, hebt), 0.464, tippt);
+  const rz = mix(vorn + redet * 0.02 * Math.cos(w * 0.7) - 0.035 * hebt, 0.258, tippt);
+  greift(rechts, mix(rx, packt, nimmt), mix(ry, y, nimmt), mix(rz, z, nimmt), 1, -nimmt - redet * 0.5, (-1 + redet * 0.9) * (1 - nimmt) + 0.25 * nimmt, 0.3 - 0.25 * tippt - 0.2 * nimmt);
+  karte.visible = gibt && tp > 0.18 && nach < 0.35;
+  r.licht.material.color.setHex(R.bezahlt ? 0x36ff86 : 0xffad37);
   // Das Mitbringsel reicht ihm jemand von der anderen Seite des Tresens (dort steht gerade die Kamera)
-  ding.visible = zeigt || (R.phase === 'gabe' && tp > KAUF.zahlt - 0.15);
+  ding.visible = zeigt || (gibt && nach >= 0.35);
   if (ding.visible) {
-    const da = zeigt ? 1 : smoothstep(KAUF.zahlt - 0.15, KAUF.zahlt + 0.55, tp);
+    const da = zeigt ? 1 : smoothstep(0.35, 0.8, nach);
     ding.position.set((1 - da) * 0.05, y - halt.tief + (1 - da) * 0.12, z + 0.015 + (1 - da) * 0.62);
     ding.rotation.set(0, zeigt ? 0 : Math.PI * (1 - da) * 0.5, 0);
     if (R.szene.ding === 'stern') ding.scale.set(breite, 1 / Math.sqrt(breite), 1 / Math.sqrt(breite));
@@ -368,7 +375,7 @@ export function mkPlace(dt) {
   // Einmal im Dunkeln mitzeichnen, gleich nach dem Schnitt: Sonst ruckelt das Bild, wenn die Grafikkarte sie zum ersten Mal
   // sieht – mitten im Bezahlen
   if (R.phase === 'aus' && m.fxState.fade > 0.8) {
-    ding.visible = geld.visible = true;
+    ding.visible = karte.visible = true;
     if (r.inhalt) r.inhalt.visible = true;
   }
   // Blick und Miene: zu dem, mit dem er redet, beim Zeigen erst aufs Ding, dann in die Kamera
@@ -381,7 +388,7 @@ export function mkPlace(dt) {
       schau(S?.zu === 'chat' ? KAMERA : [adam.root.position.x - r.wirt, KAMERA[1], MK_STAND.z - MK_STAND.wirt], 14);
     } else if (R.phase === 'gabe') {
       adam.setMood('nod');
-      schau(KAMERA, 9);
+      schau([0.045, 0.39, 0.36], KAUF.gabe);
     } else if (R.phase === 'zeigen') {
       adam.setMood('joy', 3.5);
       schau(VORN, 12);
@@ -398,7 +405,7 @@ export function mkPlace(dt) {
   adam.animate(m.worldT, { reach: links, reach2: rechts, talk: spricht && S.wer === 'adam' ? 1 : 0 });
   // Kamera: Die Totale bleibt bis in den ersten Satz hinein stehen
   if (zeigt) kamera('ding', 3.5);
-  else if (R.phase === 'gabe') kamera('adam', 3);
+  else if (R.phase === 'gabe') kamera('kasse', KAUF.gabe);
   else if (R.phase === 'aus' || (R.i === 0 && g.t - R.t0 < KAUF.aus + 0.7)) kamera(r.erste, 3);
   else kamera(S.wer === 'stand' ? 'stand' : S.zu === 'chat' ? 'adam' : 'gegen', 3);
   return { inside: false };
