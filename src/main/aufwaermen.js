@@ -149,6 +149,7 @@ export function warmPrograms() {
     renderer.compile(postScene, compCam);
     windshield.warm(renderer);
     vorabBild();
+    cockpit.screen.vorwaermen();
   } catch (e) {
     renderer.setRenderTarget(null);
   }

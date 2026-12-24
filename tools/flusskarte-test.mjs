@@ -363,7 +363,7 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
   globalThis.OffscreenCanvas = Leinwand;
   globalThis.Path2D = class {};
   for (const k of ['moveTo', 'lineTo', 'closePath', 'quadraticCurveTo', 'bezierCurveTo', 'arc', 'arcTo', 'ellipse', 'rect', 'addPath']) globalThis.Path2D.prototype[k] = tick;
-  Warp.create = () => ({ ready: true, resize() {}, upload: () => true, draw: () => ({ width: 1, height: 1 }) });
+  Warp.create = () => ({ ready: true, resize() {}, stueck() {}, fertig() {}, draw: () => ({ width: 1, height: 1 }) });
   globalThis.document = { createElement: () => new Leinwand(300, 150) };
   const offen = () => canvases.filter((c) => c.ctx.depth !== 0).length;
   // zeichnet einmal ohne Wurf (zählt die Aufrufe), dann mit einem Wurf an n Stellen; jedes Mal muss die Ausnahme

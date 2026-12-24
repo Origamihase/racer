@@ -1,6 +1,7 @@
 // Prüft die Landschaft (src/map/landscape.js und was daraus folgt) ohne Grafik: node tools/landschaft-test.mjs
 // 1. Die Daten packen sich aus und stimmen mit der Erde überein: die Alpen hoch, die Norddeutsche Tiefebene flach, der
-//    Schwarzwald bewaldet, Frankfurt bebaut, die Magdeburger Börde Acker.
+//    Schwarzwald bewaldet, Frankfurt bebaut, die Magdeburger Börde Acker. Ein ganzes Gitter von Stellen auf einmal, wie es
+//    die Karte braucht, liefert dieselben Zahlen wie jede Stelle für sich.
 // 2. Die Karte malt so viel Wald, wie WorldCover hat (FOREST_T in landpaint.js), und Siedlungsfläche nicht mehr als dort.
 //    Zwei Kacheln nebeneinander ergeben dasselbe Bild wie eine große, auch in einem Browser wie Firefox, der beim
 //    Hochziehen nur Bildpunkte aus dem Ausschnitt nimmt, den drawImage nennt.
@@ -12,8 +13,8 @@
 // 4. Der Horizont (map/skyline.js): vor München die Alpen im Süden, im Breisgau der Schwarzwald im Osten, in Hamburg
 //    flach; Schnee nur, wo die Gipfel hoch genug sind.
 const G = await import('../src/map/graph.js');
-const { loadLandscape, heightAt, coverAt, landscapeReady } = await import('../src/map/landscape.js');
-const { coverMask, paintLandscape } = await import('../src/map/landpaint.js');
+const { loadLandscape, heightAt, heightCell, heightGrid, coverAt, coverGrid, landscapeReady } = await import('../src/map/landscape.js');
+const { coverMask, edgeNoise, noiseGrid, paintLandscape } = await import('../src/map/landpaint.js');
 const { sectionCover, COVER, KINDS } = await import('../src/world/xxl/landcover.js');
 const { fieldsOf, CROPS, FIELD } = await import('../src/world/xxl/fieldplan.js');
 const { bridgesOf } = await import('../src/world/xxl/bridgeplan.js');
@@ -52,6 +53,42 @@ ok(cov(50.11, 8.68).urban > 0.5, `Frankfurt kaum bebaut (${cov(50.11, 8.68).urba
 ok(cov(52.0, 11.4).crop > 0.5, 'Magdeburger Börde kein Acker');
 ok(cov(46.5, 8.0).rock > 0.2, 'Berner Alpen ohne Fels und Eis');
 ok(cov(52.0, 11.4).forest < 0.3, 'Magdeburger Börde bewaldet');
+
+// Ein ganzes Gitter auf einmal (heightGrid, coverGrid, noiseGrid: so malt die Karte seit dem 24.12.2026) liefert auf das Bit
+// dieselben Zahlen wie Stelle für Stelle gefragt: im feinen Raster, über seinen Rand hinweg ins grobe, über den Rand aller
+// Daten hinaus, mit Schritten kleiner und größer als eine Zelle.
+{
+  const N = 61;
+  const feld = () => new Float64Array(N * N).fill(NaN);
+  const zellen = new Set();
+  let anders = 0;
+  let mitDaten = 0;
+  for (const [lat, lon, schritt] of [[47.3, 11.2, 0.004], [50.9, 10.4, 0.03], [51, 10, 0.9], [46, 5, 0.13], [55, 15.2, 0.2], [36, -8, 0.4], [70, 60, 1.7]]) {
+    const m = at(lat, lon);
+    const X = Float64Array.from({ length: N }, (_, i) => m.x + (i - 30) * schritt);
+    const Y = Float64Array.from({ length: N }, (_, j) => m.y + (j - 30) * schritt);
+    const [hoehe, zelle, wald, ort, fels, rauh] = [feld(), feld(), feld(), feld(), feld(), feld()];
+    const da = new Set(heightGrid(X, Y, hoehe, zelle));
+    coverGrid(X, Y, wald, ort, fels);
+    noiseGrid(X, Y, rauh);
+    const kommt = new Set();
+    for (let o = 0; o < N * N; o++) {
+      const x = X[o % N];
+      const y = Y[Math.floor(o / N)];
+      const c = coverAt(x, y);
+      const soll = [heightAt(x, y), heightCell(x, y), c.forest, c.urban, c.rock, edgeNoise(x, y)];
+      if ([hoehe[o], zelle[o], wald[o], ort[o], fels[o], rauh[o]].some((v, k) => v !== soll[k])) anders++;
+      if (zelle[o]) kommt.add(zelle[o]);
+      if (c.forest > 0 && soll[0] > 0) mitDaten++;
+    }
+    if (da.size !== kommt.size || [...kommt].some((z) => !da.has(z))) anders++;
+    for (const z of kommt) zellen.add(z);
+    if (kommt.size > 1) zellen.add('Rand des feinen Rasters');
+    if (zelle.includes(0) && kommt.size) zellen.add('Rand aller Daten');
+  }
+  ok(anders === 0, `Gitter der Landschaft: ${anders} Stellen anders als einzeln gefragt`);
+  ok(zellen.size === 4 && mitDaten > 3000, `Gitter der Landschaft: zu wenig geprüft (${[...zellen].join(', ')}, ${mitDaten} Stellen mit Wald)`);
+}
 
 // --- 2. Karte: Wald und Siedlung wie in WorldCover -------------------------------------------------------------
 let raw = 0;

@@ -69,13 +69,21 @@ export class CenterScreen {
     return this.acc + dt >= 1 / 15 && (live || this.hudOut);
   }
 
+  /** Beim Laden (main/aufwaermen.js): das Navi anlegen und seine Karte vorbereiten. */
+  vorwaermen() {
+    (this.navi || (this.navi = new NaviScreen())).vorwaermen(this.ctx);
+  }
+
   /** st: Zustand des Spiels (game.screenState) oder null, wenn in diesem Bild nicht gezeichnet wird (due). */
   update(dt, st) {
     this.acc += dt;
     this.spin += dt;
     // zeichnen und hochladen nur, solange das Cockpit zu sehen ist (live: dann zeigt das HUD die Zahl des Tachos hier,
     // this.kmh, damit beide in jedem Bild dieselbe Geschwindigkeit nennen); in der Drohnenansicht nur zeichnen (hudOut)
-    if (!st) return;
+    if (!st) {
+      if (this.navi && (this.live || this.hudOut)) this.navi.voraus();
+      return;
+    }
     this.live = st.nav.visible !== false;
     if (this.acc < 1 / 15) return;
     if (!this.live && !this.hudOut) return;
