@@ -26,39 +26,38 @@ function rechteck(b, { w, d, nx, n, h, vorbau }, rnd) {
   }
   return [0.53, h + 0.73];
 }
-function trink(b, { dach, sockel: fuss, nase, gold, ball, sprudel, pavillon }) {
+function trink(b, { dach, sockel: fuss, nase, ball, sprudel, pavillon }) {
   const { F } = b;
   const c = nase ? PAL.petrol : PAL.steel;
   const y = 0.48;
   const h = dach ? 1.33 : 1.67;
-  if (fuss) F.box(0, 0.1, -0.59, 1.21, 0.79, 1.07, STONE);
+  // Die Säule steht hinter dem Becken (sein Rand reicht bis z = -0,64) und nicht darin
+  const z = fuss ? -1.19 : dach ? -0.91 : -0.98;
+  if (fuss) F.box(0, 0.1, -1.18, 1.21, 0.79, 1.07, STONE);
   if (dach) {
-    F.rbox(0, 0.13, -0.61, 0.51, h - 0.13, 0.52, 0.021, PAL.steel);
-    F.extrude([[-0.26, h], [0.26, h], [-0.26, h + 0.23]], -0.88, -0.34, PAL.steel);
-    F.ball(0, 1.1, -0.91, 0.071, 0x289ac9);
+    F.rbox(0, 0.13, z, 0.51, h - 0.13, 0.52, 0.021, PAL.steel);
+    F.extrude([[-0.26, h], [0.26, h], [-0.26, h + 0.23]], z - 0.27, z + 0.27, PAL.steel);
+    F.ball(0, 1.1, z - 0.3, 0.071, 0x289ac9);
   } else {
-    F.cyl(0, 0.12, -0.51, 0.35, 0.25, h, sprudel ? STONE : c);
-    for (const t of [0.25, 1.46, 1.59]) F.torus(0, t, -0.51, t < 1 ? 0.35 : 0.28, 0.039, gold ? CITY.gold : c);
+    F.cyl(0, 0.12, z, 0.35, 0.25, h, sprudel ? STONE : c);
+    for (const t of [0.25, 1.46, 1.59]) F.torus(0, t, z, t < 1 ? 0.35 : 0.28, 0.039, c);
   }
   if (pavillon) {
-    kreis(8, 2.26, (x, z) => F.cyl(x, 0.13, z, 0.081, 0.081, 2.44, CITY.wood), PI / 8);
+    kreis(8, 2.26, (x, dz) => F.cyl(x, 0.13, dz, 0.081, 0.081, 2.44, CITY.wood), PI / 8);
     F.cyl(0, 2.54, 0, 2.71, 0.07, 0.86, PAL.conifer[0], { seg: 8, a0: PI / 8, bottom: true });
     F.torus(0, 2.52, 0, 2.51, 0.081, CITY.wood, { seg: 8, a0: PI / 8 });
   }
-  if (gold) {
-    F.cyl(0, 1.79, -0.51, 0.42, 0.05, 0.23, c, { seg: 8, bottom: true });
-    F.ball(0, 2.07, -0.51, 0.091, CITY.gold, { sy: 1.34 });
-    kreis(12, 0.29, (x, z) => F.rod([x, 0.37, z - 0.51], [x, 1.24, z - 0.51], 0.025, IRON));
-  }
-  if (ball) figureAt(b, 0, 1.78, -0.51, 0, 0.61);
-  if (sprudel) for (let i = 0; i < 9; i++) F.ball(0.27 * Math.sin(i), 0.94 + i * 0.14, -0.31, 0.1 + (i % 3) * 0.04, 0x48a8d7);
+  if (ball) figureAt(b, 0, 1.78, z, 0, 0.61);
+  if (sprudel) for (let i = 0; i < 9; i++) F.ball(0.27 * Math.sin(i), 0.94 + i * 0.14, z + 0.2, 0.1 + (i % 3) * 0.04, 0x48a8d7);
   b.at(0, 0, 0.34, 0, () => becken(b, 0.91, y));
   if (nase) {
-    F.rod([0, 1.36, -0.37], [0, 1.31, 0.12], 0.077, gold ? CITY.gold : c);
-    F.rod([0, 1.31, 0.12], [0, 1.03, 0.19], 0.077, gold ? CITY.gold : c);
-    bogen(b, [0, 1.03, 0.19], [0, -0.11, 0.37], y);
-  } else b.at(0, 0, -0.34, 0, () => spout(b, 0, 0, 1.11, y, { len: 0.51, v: 0.64, col: c }));
-  return [y, pavillon ? 3.44 : ball ? 2.43 : sprudel || gold ? 2.21 : h + 0.21, true];
+    // Die Nase ist ein Rohr aus einem Stück: gerade heraus und vorn im Bogen nach unten
+    const p = (i) => [0, 1.16 + 0.2 * Math.cos((i * PI) / 16), z + 0.65 + 0.2 * Math.sin((i * PI) / 16)];
+    F.rod([0, 1.36, z + 0.2], p(0), 0.077, c, { seg: 10 });
+    for (let i = 0; i < 8; i++) F.rod(p(i), p(i + 1), 0.077, c, { seg: 10 });
+    bogen(b, p(8), [0, -0.3, 0.09], y);
+  } else b.at(0, 0, z + 0.17, 0, () => spout(b, 0, 0, 1.11, y, { len: -0.32 - z, v: 0.64, col: c }));
+  return [y, pavillon ? 3.44 : ball ? 2.43 : sprudel ? 2.21 : h + 0.21, true];
 }
 function labyrinth(b, o, rnd) {
   const { F } = b;

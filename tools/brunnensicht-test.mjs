@@ -302,6 +302,30 @@ function flimmern(tris) {
 /** Bildpunkte des letzten Blicks (auf tris) mit einem Dreieck vorn, für das sicht stimmt. */
 const zeigt = (tris, sicht) => wer.reduce((m, nr) => m + (nr >= 0 && sicht(tris[nr]) ? 1 : 0), 0);
 
+/**
+ * Wie der Schuh (seine Dreiecke) auf dem Stein (tris) steht, alle 5 cm unter der Sohle abgetastet: der Anteil der Sohle mit
+ * Stein gleich darunter (auf), der Anteil, der im Stein steckt oder unter ihm klemmt (drin), und ob die Mitte aufliegt.
+ */
+function schuhLage(schuh, tris) {
+  const y = Math.min(...schuh.flatMap((t) => [t[0][1], t[1][1], t[2][1]]));
+  const sohle = schuh.filter((t) => Math.max(t[0][1], t[1][1], t[2][1]) < y + 1e-3);
+  const [x0, x1, z0, z1] = [0, 2].flatMap((k) => [Math.min, Math.max].map((f) => f(...sohle.flatMap((t) => [t[0][k], t[1][k], t[2][k]]))));
+  const nah = tris.filter((t) => [[0, x0, x1], [2, z0, z1]].every(([k, lo, hi]) => Math.max(t[0][k], t[1][k], t[2][k]) > lo && Math.min(t[0][k], t[1][k], t[2][k]) < hi));
+  const mittig = (x, z) => Math.hypot(x - (x0 + x1) / 2, z - (z0 + z1) / 2) < 0.1;
+  let [n, auf, drin] = [0, 0, 0];
+  // (eine Lanzenspitze liegt zwischen den Punkten des Rasters, ihre Ecke zählt mit)
+  let mitte = nah.some((t) => t.slice(0, 3).some((q) => mittig(q[0], q[2]) && Math.abs(q[1] - y + 0.02) < 0.08));
+  for (let x = x0 + 0.012; x < x1; x += 0.05) for (let z = z0 + 0.012; z < z1; z += 0.05) {
+    if (!sohle.some((t) => trifft([x, y - 0.01, z], [0, 0.02, 0], t))) continue;
+    n++;
+    const darunter = nah.some((t) => trifft([x, y + 0.06, z], [0, -0.16, 0], t));
+    if (darunter) auf++;
+    if (darunter && mittig(x, z)) mitte = true;
+    if (nah.some((t) => trifft([x, y + 0.06, z], [0, 0.29, 0], t))) drin++;
+  }
+  return { n, auf: auf / n, drin: drin / n, mitte };
+}
+
 // Was an jedem Ort geprüft wird: f(p, pass, obj, tris) mit seinem Brunnen (kit.forPlace) und dessen Dreiecken. Alle
 // laufen unten in einem Durchgang („Jeder Ort“), solange der Brunnen im Cache des Baukastens liegt.
 const JE_ORT = [];
@@ -550,6 +574,14 @@ for (const k of KINDS) {
         const schuh = Math.min(...alle.filter(rot).flatMap((t) => [t[0][1], t[1][1], t[2][1]]));
         if (schuh > (vorbild.userData.info.water ?? 0.5) + 0.6) schuhOben++;
         else schuhRand++;
+        // Er steht auf dem Stein und steckt nicht darin (24.12.2026: auf Helgoland und in Dautphetal steckte er zur Hälfte
+        // drin, in Gersfeld hing er halb neben der Säule). Zwischen Palmblättern darf ein Teil von ihm verschwinden.
+        const lage = schuhLage(dreiecke(obj, true, false), tris);
+        if (process.env.LOCH) console.log('Schuh', p.key, lage.n, lage.auf.toFixed(2), lage.drin.toFixed(2), lage.mitte);
+        ok(lage.n > 15 && lage.mitte, `${p.name} kaputt: Der Schuh hängt neben dem Stein in der Luft`);
+        ok(lage.drin <= 0.45, `${p.name} kaputt: Der Schuh steckt zu ${Math.round(100 * lage.drin)} % im Stein`);
+        // (die Säulen dieser Trinkbrunnen sind oben breit genug für ihn)
+        if (['Gersfeld', 'Sankt Tönis'].includes(p.key)) ok(lage.auf > 0.9, `${p.name} kaputt: Nur ${Math.round(100 * lage.auf)} % der Schuhsohle liegen auf der Säule`);
       }
       obj.userData.unref?.();
     }
