@@ -18,6 +18,7 @@ import { schriftTextur, sammleFelder } from '../../schrift.js';
 import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
+import { pflanze } from './winterblumen.js';
 import { pluesch } from './pluesch.js';
 import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
 
@@ -2483,14 +2484,14 @@ export class Bau {
       if (h > h0) idx.push(oben, H[h], H[h0]);
       [u0, o0, h0] = [unten, oben, h];
     }
-    this.organisch(() => P.mesh(O, N, idx, KASTENLAUB, null, null, K), true);
+    this.organisch(() => P.mesh(O, N, idx, this.winter ? PAL.fir : KASTENLAUB, null, null, K), true);
     for (let i = 0; i < n; i++) {
       const v = (j) => wurfAn(x0 + i * 0.7 + seed, y + z, 10 + j);
       const x = x0 + 0.12 + ((i + 0.5 + (v(1) - 0.5) * 0.5) / n) * (w - 0.24); // (an den Enden ist das Laub flach)
       const auf = i % 2 === 0;
       // (man sieht sie von der Straße, also schräg von der Seite und oft von unten)
       const quer = (Math.floor(i / 2) % 2 ? 1 : -1) * (0.35 + 0.4 * v(2));
-      P.bluete(auf ? [x, y + 0.14 + 0.05 * v(3), z + t * 0.25] : [x, y + 0.02 + 0.05 * v(3), z + t * 0.6], einheit(quer, auf ? 0.45 : 0.1, 0.9), rb * (0.86 + 0.28 * v(4)), cols[Math.floor(i / 2) % cols.length], v(5) * TAU, this.lod > 0 ? 0 : 1);
+      pflanze(P, auf ? [x, y + 0.14 + 0.05 * v(3), z + t * 0.25] : [x, y + 0.02 + 0.05 * v(3), z + t * 0.6], einheit(quer, auf ? 0.45 : 0.1, 0.9), rb * (0.86 + 0.28 * v(4)), cols[Math.floor(i / 2) % cols.length], v(5) * TAU, i, this.lod > 0 ? 0 : 1);
     }
     return this;
   }
@@ -3195,9 +3196,10 @@ export function makeKit(F, defs) {
   const schuld = new Map(); // stumm gebaute Fassung → Zahl der Würfe, die ihr Bau aus der Zufallsfolge gezogen hätte
   const halb = new Map(); // Fassung → { b, info }, in Teilen gebaut und noch nicht abgeholt (vorbauen)
   /** Einen Baustein bauen; ist make ein Generator (kit/berge.js), in Teilen. */
-  function* bauen(def, lod) {
+  function* bauen(def, lod, winter = false) {
     // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
     const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: (def.zu ?? def.kind === 'fountain') && !lod });
+    b.winter = winter;
     const info = def.make(b, lod) || {};
     return { b, info: typeof info.next === 'function' ? yield* info : info };
   }
@@ -3212,7 +3214,7 @@ export function makeKit(F, defs) {
      * Instanz-Geometrien { tint, fixed, gloss, water, light, info } (jede darf null sein); far = true liefert die sparsame
      * Fernfassung, wenn es eine gibt. tint und fixed zeichnet kit.matte, gloss kit.glossy, water kit.water, light kit.glow.
      */
-    geo(name, far = false) {
+    geo(name, far = false, winter = false) {
       const def = defs[name];
       if (!def) throw new Error('Baustein fehlt: ' + name);
       if (!def.make) return null;
@@ -3224,7 +3226,9 @@ export function makeKit(F, defs) {
         const bau = () => {
           const { b, info } = halb.get(key) ?? amStueck(bauen(def, lod));
           halb.delete(key);
-          return b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
+          const form = b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
+          if (b.bepflanzt) form.bepflanzt = true;
+          return form;
         };
         if (STUMM) {
           // (stumm: ohne Wurf gebaut; wie viele Zahlen der Bau gezogen hätte, zieht der erste gewöhnliche Abruf nach)
@@ -3244,6 +3248,12 @@ export function makeKit(F, defs) {
       } else if (!STUMM && !STUNDUNG && schuld.has(key)) {
         for (let i = schuld.get(key); i > 0; i--) Math.random();
         schuld.delete(key);
+      }
+      // Nur bei betroffenen Bausteinen eine zweite Form. Normaler Bau und Würfe bleiben auch im
+      // Winter gleich. So kann dieselbe Fahrt erst durch einen kalten, dann einen warmen Ort führen.
+      if (winter && g.bepflanzt) {
+        g.winter ??= ohneWurf(() => amStueck(bauen(def, lod, true)).b.done(g.info));
+        return g.winter;
       }
       return g;
     },
@@ -3281,7 +3291,7 @@ export function makeKit(F, defs) {
       let group;
       if (def.build) group = def.build(kit, opts);
       else {
-        const g = kit.geo(name, !!opts.far);
+        const g = kit.geo(name, !!opts.far, opts.winter);
         group = compose(core, [{ g, tint: opts.tint, roof: opts.roof }]);
         group.userData.info = g.info;
         for (const m of kit.extras(name, opts)) group.add(m);

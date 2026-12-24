@@ -9,6 +9,7 @@ import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bi
 import { strauss, rasen } from './blumen.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
+import { weihnachtsschmuck } from './weihnachtsschmuck.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES, COLORS } from '../../models/vehicles.js';
 import { NADEL, RINDE } from '../../curve.js';
@@ -1011,7 +1012,8 @@ prop('treeObst', 'tree', (b) => {
   }, RINDE);
   const krone = polster(b, near ? [[0, 2.9, 0, 1.55, 0.85], [0.7, 2.7, 0.4, 0.95], [-0.7, 2.75, -0.35, 0.95], [0, 3.6, 0, 0.95]] : [[0, 3.0, 0, 1.6, 0.9]], TREE_COL.obst);
   // Äpfel zur Hälfte im Laub: ihre Mitte 0,04 m hinter der Oberfläche der Polster
-  if (near) for (let i = 0; i < 10; i++) {
+  if (near) b.bepflanzt = true;
+  if (near && !b.winter) for (let i = 0; i < 10; i++) {
     const a = i * 2.39;
     const y = 2.4 + (i % 4) * 0.35;
     const p = aufKrone(krone, a, y, 0.04);
@@ -1179,6 +1181,7 @@ prop('cafeSet', 'market', (b) => {
 
 // --- Weihnachtsmarkt (weihnachtsmarkt.js) ----------------------------------------------------------------------------
 weihnachtsmarkt(prop);
+weihnachtsschmuck(prop);
 
 // --- Rummel --------------------------------------------------------------------------------------------------------
 prop('snackBooth', 'fair', (b) => {

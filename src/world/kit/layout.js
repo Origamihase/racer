@@ -9,6 +9,9 @@
 // (Bäume, Autos, Buden, Menschen), wird nach dem Planen aus den Sichtlinien geräumt; sightBlockers() prüft das
 // und wird vom Planer und vom Node-Test (tools/citykit-test.mjs) gleichermaßen benutzt.
 
+import { istZeit } from '../../game/festzeit.js';
+import { planSchmuck } from './weihnachtsschmuck-plan.js';
+import { platzbaum } from './platzzeit.js';
 import { weighted } from './steckbrief.js';
 import { sizeOf, regionOf, profileOf, MAIN, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, slotKind, ownKind, hashKey, isModellstadt } from './ortsprofil.js';
 import { MODELL_BRUNNEN, MODELL_PLAETZE, MODELL_ROWS, MODELL_TIEFE, strassenNamen } from './modellstadt.js';
@@ -843,7 +846,15 @@ export function* planOrt(place, opts = {}) {
   const mainInfo = infoOf(mainKind);
   yield;
   // Steht der Hauptbrunnen auf der Insel der Straße, bekommt der Platz rechts eine Mitte ohne Wasser: Maibaum oder Linde
-  const centre = isl ? (size === 'dorf' ? 'maypole' : 'streetTreeTall') : null;
+  // Der Markt ersetzt den Maibaum durch seinen eigenen Weihnachtsbaum (planMarkt).
+  const platzart = size !== 'dorf' ? 'streetTreeTall' : opts.markt ? 'maypole' : platzbaum(place, prof, istZeit('mai'));
+  const centre = isl ? platzart : null;
+  const baumAmPlatz = (d, u) => {
+    // Der Maibaum zieht als 'village' eine Fassadenfarbe. Ohne diesen Wurf wechseln mit
+    // der Jahreszeit auch die Häuser, die nach ihm gebaut werden.
+    if (size === 'dorf' && platzart !== 'maypole' && prof.walls.length) srnd();
+    add(platzart, sx(1, d), top, -u, 0);
+  };
   const mr = centre ? CENTRE_R : mainInfo.r ?? mainInfo.w / 2;
   // Der Platz wächst mit seinem Brunnen (der Endgegner braucht auch im Dorf Raum) und mit einem Wahrzeichen als Rückwand
   const S = Math.max(SQUARE[size][0], Math.ceil((2 * mr + 10) / 8) * 8, squareMark ? Math.ceil((infoOf(squareMark.name).w + 4) / 8) * 8 : 0);
@@ -883,7 +894,7 @@ export function* planOrt(place, opts = {}) {
   const main = isl
     ? fountainAt(mainKind, isl.x, isl.y, isl.u, isl.ry, { goal: true, external: true })
     : placeFountain(mainKind, 1, md, uc, 0, { goal: opts.goal != null });
-  if (centre) add(centre, sx(1, md), top, -uc, 0);
+  if (centre) baumAmPlatz(md, uc);
   yield;
   // Pflaster des Platzes
   for (let u = sq.u0 + 4; u < sq.u1; u += 8) for (let d = lineD + 4; d < sq.d1; d += 8) add(plazaKind, sx(1, d), 0, -u, 0);
@@ -943,13 +954,18 @@ export function* planOrt(place, opts = {}) {
   add('benchPark', fx, top, -(uc + mr + 1.6) + 0.0, Math.PI);
   add('flowerTub', fx + mr + 1.0, top, -(uc - mr - 1.2), 0);
   add('flowerTub', fx - mr - 0.4, top, -(uc + mr + 1.4), 0);
-  for (const du of [-S / 2 + 3, S / 2 - 3]) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), sx(1, sq.d1 - 3), top, -(uc + du), rnd() * 6);
+  for (const du of [-S / 2 + 3, S / 2 - 3]) {
+    // In Ismaning steht der mehrjährige Maibaum an einer Ecke. Auch dann beide Bäume auswürfeln.
+    const art = tree(pick(rnd, ['streetTree', 'streetTree2']));
+    const mast = prof.maibaum && size !== 'dorf' && du < 0;
+    add(mast ? 'maypole' : art, sx(1, sq.d1 - 3), top, -(uc + du), rnd() * 6, mast ? { tint: 0xffffff } : {});
+  }
   for (let i = 0; i < 3; i++) add(i % 2 ? 'pigeonPeck' : 'pigeon', fx - mr - 0.8 - rnd() * 0.8, top, -(uc + (rnd() - 0.5) * mr), rnd() * 6.28);
   yield;
-  // Dorf: Maibaum hinten; Kleinstadt und größer: Marktstände hinter dem Brunnen, Café nach dem Brunnen. Die Stände beginnen am
+  // Dorf: Platzbaum hinten; Kleinstadt und größer: Marktstände hinter dem Brunnen, Café nach dem Brunnen. Die Stände beginnen am
   // Anfang des Platzes, vor einem bekannten Bauwerk (ortsbild-bau.js bauwerk) am Ende: Sie verdeckten sonst seinen Fuß
   if (size === 'dorf') {
-    if (centre !== 'maypole') add('maypole', sx(1, sq.d1 - 3), top, -(uc + S / 2 - 7), 0);
+    if (!centre) baumAmPlatz(sq.d1 - 3, uc + S / 2 - 7);
   } else {
     const stalls = ['stallFruit', 'stallFlowers', 'stallBakery'];
     const ab = squareMark?.frei ? 1 : -1;
@@ -2011,6 +2027,14 @@ export function* planOrt(place, opts = {}) {
     sperren: [...keep, ...szenen.filter((q) => q.frei)].map(({ side, u0, u1 }) => ({ side, u0, u1 })),
   };
   yield;
+  if (opts.weihnachten && !modell && !opts.markt) {
+    for (const name of ['xmasTree', 'adventsStern']) {
+      stumm(() => infoOf(name));
+      yield;
+    }
+    planSchmuck(plan, { add, infoOf: infoRest, frei: (it) => nachRegeln(it, infoRest), abstand: abstandGrundriss, footprint });
+    yield;
+  }
   plan.layout = townLayout(plan, infoRest);
   return plan;
 }
