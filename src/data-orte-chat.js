@@ -76,7 +76,7 @@ export const ORT_CHAT = {
   Amman: [
     'Amman 🚕 „30 Euro für fünf Meter“ – und zum Basar ging\'s trotzdem nicht',
     'Amman? Da verschwand 2020 Adams Tee spurlos. Fall bis heute ungelöst 🍵',
-    'Amman ist nicht barrierefrei, hat Adam festgestellt: ständig Stufen 😅',
+    'Amman 2020: Adam fragt den Taxifahrer, ob das Auto TÜV hat. In Jordanien 🚕😂',
     'Amman 🌇 „Ich habe für euch 120 € ausgegeben“ – für genau diese Aussicht',
     'Amman 2020: Palis! Palis! Und schon war die Sprachbox weg 🔊',
     'Tauschhandel in Amman: „Du kannst den Tee haben.“ Aber die Sprachbox bleibt 🍵',
@@ -343,7 +343,7 @@ export const ORT_CHAT = {
     'Berchtesgaden kannte Adam schon von der Klassenfahrt. 14 Stunden Bus 🚌',
     'Berchtesgaden: Den Funkmast hat man laut Adam direkt vor sein Hotel gepackt 📶',
     'Neustart in Berchtesgaden: „fünf Sekunden“, angekündigt. Es wurden etwas mehr 😅',
-    'Berchtesgaden: „Sieben Minuten live und schon die ganze Familie beleidigt“ 😂',
+    'Berchtesgaden: „Die Schafe sind hier ernsthaft auf einer schiefen Wiese. Und die fallen nicht runter.“ 🐑😂',
     'In Berchtesgaden fand Adam dreimal denselben Weg. „Warum verlaufe ich mich mit euch?“ 🧭',
   ],
   Bergen: [
@@ -627,13 +627,13 @@ export const ORT_CHAT = {
   ],
   'Béziers': [
     'Béziers: Tag 4 von 8, Halbzeit der Liegeradtour. Nächster Halt Narbonne 🗺️',
-    'Béziers: Sechs Meter Platz, eine Laterne, ein Liegerad. Die Laterne hat gewonnen 🚲',
-    'Béziers, Überraschungsgast mit falschem Bart. Aufgeflogen ist er an der Nase 👃',
+    'Béziers: Die Liegeradtour lief 2026 live, 138 Stunden am Stück. Da braucht man ein Rad zum Liegen 🚲😴',
+    'Béziers, Überraschungsgast mit falschem Bart. Urteil vor Ort: „Der Bart ist sehr fake.“ 🧔😂',
   ],
   'Bühl': [
     'Bühl: „Wir waren schon überall“ – also Spanien, Tschechien und Kanada 🌍',
     'Bühl 2023: Alle rufen „Adam!“, und dann dreht sich ein ganz anderer um 😂',
-    'Bühl: Adam vertippt sich beim Anrufen und hat plötzlich einen Fußballprofi dran 📞😅',
+    'Bühl 2023: einfach eine Nummer gewählt, und dran ist ein Fußballprofi. „Ich hab mich verwählt.“ 📞😅',
     'König Knolli und Adam auf Hausbesuch in Bühl. Ordentlich war\'s danach bestimmt nicht 👑',
   ],
   'Büsingen am Hochrhein': [
@@ -1043,7 +1043,7 @@ export const ORT_CHAT = {
   ],
   'Frankenmuth Township': [
     'Frankenmuth! Das bayrische Dorf bei Detroit, 2026 entdeckt 🥨',
-    'Frankenmuth: Adam fliegt aus dem Laden. Grund laut ihm: „Datenschutzpapier“ 📄',
+    'Frankenmuth 2026: „Du kannst hier nicht filmen.“ Datenschutzpapier! Und bitte 200 Subs für die Gemeinde 📄😂',
     'Adam fliegt acht Stunden nach Amerika und landet in einem bayrischen Dorf. Servus! 🥨',
   ],
   'Frankfurt (Oder)': [
@@ -1459,7 +1459,7 @@ export const ORT_CHAT = {
     'Hannover 2024: Zaubertricks, bis Adam „gar nichts mehr“ verstand 🪄',
     'In Hannover lief 2023 die allererste Folge „You had 5 Jobs“ 🛠️',
     '„Aber Hand aufs Herz, wie autonom bist du wirklich?“ Adam verhört in Hannover Roboter 🤖',
-    'Hannover 2022: Wette verloren. Adam sollte bei der nächsten LAN in der Halle schlafen 🛏️',
+    'Hannover 2022: Adam verspricht, bei der nächsten LAN in der Schlafhalle zu schlafen statt im Hotel 🛏️',
     'Adam in Hannover: Ein Trabi braucht keinen Parkschein. Ganz alte historische Regelung 🚗',
     'Durch Hannover zieht sich ein roter Strich und hört einfach auf. Wie manche Navi-Route 🧭',
     'Hannover 2017: Adam wollte zur Kieler Woche. Die Bahn wollte nicht mehr 🌪️',
@@ -1716,7 +1716,7 @@ export const ORT_CHAT = {
     'Kassel 2022: Das ganze Auto voll Konfetti. 30 Sekunden Saugen, Wette verloren 🎉',
     'Pommes bestellt, null Rückfragen: Auf der Fahrt nach Kassel war das eine Wette wert 🍟🏆',
     'Anderswo ruft man Freibier. Adam ruft bei Kassel per Megafon nach einem Staubsauger 📢',
-    'Zisselfest 2025, Mitmachspiel mit den Zähnen: „Das müssen wir nicht mehr machen.“ 😬',
+    'Ortsspende 2019: „Zissel-Bodybuilding mit Elsa aus Kassel“, 15 €. Elsa trainiert bis heute 🐟💪',
   ],
   Katowice: [
     'In Katowice hat Adam 2024 ein großes E-Sport-Turnier „aufgemischt“ 🎮',
@@ -1818,7 +1818,7 @@ export const ORT_CHAT = {
     'Tüte gerissen in Kopenhagen, Adam ganz gefasst: „Oh nein, und die neue Hose.“ 👖',
     'Einmal durch ganz Dänemark, und dann: „Moment, hat sie Deutsch gesprochen?“ 🚗😂',
     'Vier Ochsen zogen laut Sage in Kopenhagen eine ganze Insel. Ohne Ladestopp! 🐂⛲',
-    'Kopenhagen 2023: Adam zahlt in Euro. Dann fällt ihm ein, dass man dort Kronen hat 💶😅',
+    'Kopenhagen 2023, Adam am Steuer: „Viel zu schnell gegen die Bande!“ Und gleich noch mal 🏎️😂',
   ],
   'Stor-Elvdal': [
     'Stor-Elvdal! Vom Riesen-Elch ging\'s 2023 hoch nach Trondheim, nördlichster Stream ever 🧭',
@@ -2082,7 +2082,7 @@ export const ORT_CHAT = {
     'Ludwigsburg! 2018 mit 129 € ins Ziel geboten, Siegen knapp geschlagen 🗳️',
     'Adam 2018 in Ludwigsburg: „Ich bin als Stuntman aktiv an der Filmakademie“ 🎬',
     'Ludwigsburg 2018: „Ich akzeptiere die AGB“ … und gelesen hat er sie angeblich auch 😇',
-    'In Ludwigsburg liest Adam „Sternanis“ falsch vor. Urteil: „Ab sofort heißt du Kaninchen“ 🐰',
+    'In Ludwigsburg liest Adam einen Namen als „Kaninchen“ vor. Urteil: „Okay, ab sofort heißt du Kaninchen.“ 🐰',
     'Ludwigsburg 2018, Notleuchte am Robbenkostüm? „Nee, das ist nur so ein Stein.“ 🦭🔦',
     'Mikrofonschutz in Ludwigsburg: „dadurch denken die Leute jetzt, wir sind investigative Journalisten“ 🎤😎',
   ],
@@ -2185,7 +2185,7 @@ export const ORT_CHAT = {
     '[drin] Malente! Hier hatte Fräulein Kassandra 2018 ihren allerersten Auftritt 🎙️',
     '250 € für Malente – und die Bielefeld-Guide jodelte, wie versprochen 🏔️',
     '„Ich möchte euch mitnehmen auf eine Reise voller … Malente.“ 🚂',
-    'Später selbstkritisch: „Ich habe Malente schlecht dargestellt“ 🙈',
+    'Malente 2018: „Luxushotel der ersten Klasse im Plattenbaustil“, befand Adam. Ein Paar-Sterne-Hotel ⭐😂',
     'Malente laut Adam: „Zahlreiche Wegweiser weisen den Weg zum nächsten Wegweiser“ 🪧',
     'Malente 2018: „Auf dem Bahnhofsvorplatz ist Platz für genau zwei Taxen“ 🚕🚕',
     'Erdkunde mit dem Chat, 2018: Die Stockente ist ein Nachbarort von Malente 🦆',
@@ -2760,7 +2760,7 @@ export const ORT_CHAT = {
   'VVG der Stadt Riedlingen': [
     'Riedlingen 2026: Festival ohne Bands. Klingt nach dem leisesten Festival des Jahres 🎪',
     'Riedlingen! 2026 gab\'s da das „Festival ohne Bands“ 🎸',
-    'Treffpunkt Fundbüro in Riedlingen: Beide stehen direkt davor, keiner sieht den anderen 📞',
+    'Riedlingen 2026: Adam telefoniert mit dem Besitzer eines gefundenen Handys. Der steht längst neben ihm 📞😂',
     'Festival ohne Bands in Riedlingen: vier Stunden live und keine einzige Zugabe 🎪',
     'Riedlingen, Festival ohne Bands: „Auf welche Band freust du dich am meisten?“ – „Auf jede.“ 🎸😂',
     'Festival ohne Bands, Gegendarstellung: „Es gibt eine Band, die hier ohne Anmeldung spielt.“ 🎸😂',
@@ -3764,7 +3764,7 @@ export const LAND_CHAT = {
   ],
   DK: [
     'Dänemark heißt Storebælt-Brücke: 17 km lang, und innen kann man durchlaufen 🌉',
-    'Dänemark hat eigene Münzen. Hatte Adam 2023 glatt vergessen 🪙😂',
+    'Kieler Woche 2022, Adam: „Ich dachte, ihr seid Dänen.“ Sie kamen aus Seattle 🇩🇰😂',
   ],
   ES: [
     'Spanien! Adam in Bilbao: „Mein Spanisch ist scheiße. Es tut mir leid.“ 🇪🇸😂',

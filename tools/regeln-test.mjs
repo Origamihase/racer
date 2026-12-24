@@ -61,8 +61,8 @@ const REGELN = [
   },
   {
     name: 'Kein berichtigter Hörfehler kommt zurück',
-    warum: 'Zweites Lesen der Transkripte, 22.12.: So stand es in Archiv und Spiel, gesagt wurde in beiden Abschriften etwas anderes („weltweit der Flauschigkeit“, „Nee, Deutsche Autobahn“, „dass hier eskaliert wird“, „falsche Bude“ …), oder es sprach nicht Adam. Am 24.12. kam dazu, was das Archiv seitdem berichtigt hat (Code-Audit 11 R75-A4): „nicht in Elend“ (das Dorf), „falsche Hose“, 2,14 € statt 14 €',
-    muster: /weltweit der Flüssigkeit|Autobahn ist ein Gott|aber 2\.?000 Autos|dass deeskaliert wird|Limousine Zwetschgen|Gummiband Country|Betrug, falscher Brunnen|Hallo hundert Leute|ich bin ein Unbekannter|Ein Kilo Gummibärchen|vernünftig auf Schienen|der tackert sich ein|Uhr auch einen Wecker|von dem Song Kiss“|Das ist Berg\.|wie ein Kinderclown|Adams erster Urlaub|Splash war Adam|Kinder schätzen Adam auf|Mate-Tee\? „ich liebe|Klopf, klopf und tschüss|Freistück sogar|„Hater-Schaf“|zwei Abos, vier Abos|Familienparkplatz|allein aus Cuxhaven|Adam mag grüne Äpfel|VIP für die Leute|Schirm-Qualität|wir fahren nach Amsterdam|Stufe 7 als Strafe|Folge sollte in Hannover|50 Aromen gleichzeitig|Seilbahn niemals“|der millionste Kunde|Mitleidskauf der letzten Tage“|\b22 Bahnüberg|nicht im Elend“|Adam falsche Route|Krimi-Stimme|Schwarze-Brunnen-Straße|Bad Kreuznach 3\b|Hochgondel|ganz knapp mit 8 Cent“ gewonnen|(?<![\d,])14 € waren in der Schweiz|20 \$ plus Steuern|Sprachstudio, Alarm an|Alten Zehner sogar|alles sehr einfach, aber es ist wunderschön|Eigentlich bin ich zwölf|was ich mich selbst frage|15er-Nuss, Lufthaken|jetzt 300 Zuschauer – Rekord|holen Stühle raus/i,
+    warum: 'Zweites Lesen der Transkripte, 22.12.: So stand es in Archiv und Spiel, gesagt wurde in beiden Abschriften etwas anderes („weltweit der Flauschigkeit“, „Nee, Deutsche Autobahn“, „dass hier eskaliert wird“, „falsche Bude“ …), oder es sprach nicht Adam. Am 24.12. kam dazu, was das Archiv seitdem berichtigt hat (Code-Audit 11 R75-A4): „nicht in Elend“ (das Dorf), „falsche Hose“, 2,14 € statt 14 €; und mit R76-A8 sieben Behauptungen, die es nach dem zweiten Lesen der Clips nicht mehr gibt: In Hannover war es ein Versprechen und keine Wette, die 745 km stammen aus einem Ortsratespiel',
+    muster: /weltweit der Flüssigkeit|Autobahn ist ein Gott|aber 2\.?000 Autos|dass deeskaliert wird|Limousine Zwetschgen|Gummiband Country|Betrug, falscher Brunnen|Hallo hundert Leute|ich bin ein Unbekannter|Ein Kilo Gummibärchen|vernünftig auf Schienen|der tackert sich ein|Uhr auch einen Wecker|von dem Song Kiss“|Das ist Berg\.|wie ein Kinderclown|Adams erster Urlaub|Splash war Adam|Kinder schätzen Adam auf|Mate-Tee\? „ich liebe|Klopf, klopf und tschüss|Freistück sogar|„Hater-Schaf“|zwei Abos, vier Abos|Familienparkplatz|allein aus Cuxhaven|Adam mag grüne Äpfel|VIP für die Leute|Schirm-Qualität|wir fahren nach Amsterdam|Stufe 7 als Strafe|Folge sollte in Hannover|50 Aromen gleichzeitig|Seilbahn niemals“|der millionste Kunde|Mitleidskauf der letzten Tage“|\b22 Bahnüberg|nicht im Elend“|Adam falsche Route|Krimi-Stimme|Schwarze-Brunnen-Straße|Bad Kreuznach 3\b|Hochgondel|ganz knapp mit 8 Cent“ gewonnen|(?<![\d,])14 € waren in der Schweiz|20 \$ plus Steuern|Sprachstudio, Alarm an|Alten Zehner sogar|alles sehr einfach, aber es ist wunderschön|Eigentlich bin ich zwölf|was ich mich selbst frage|15er-Nuss, Lufthaken|jetzt 300 Zuschauer – Rekord|holen Stühle raus|Wette verloren\. Adam sollte|km in die falsche Richtung wie bei Paris|„Sternanis“|vertippt sich beim Anrufen|Frankenmuth: Adam fliegt aus dem Laden|keiner sieht den anderen|Auf der Burg Staufen ist ein Handy/i,
   },
   {
     name: 'Kein Zitat ohne das Wort, von dem es lebt',
@@ -211,6 +211,13 @@ const HOERFEHLER = [
   'Werkstatt! Schnell kompetent wirken: „15er-Nuss, Lufthaken, Hunderter-Muffe“ 🔧',
   '„Wir sind jetzt 300 Zuschauer – Rekord“, und heute? 🚀',
   'Schneeregen in Krakau, Adam als Wirt: „Heute den ganzen Tag 2 Grad, holen Stühle raus“ 🪑🥶',
+  'Hannover 2022: Wette verloren. Adam sollte bei der nächsten LAN in der Halle schlafen 🛏️',
+  'Immerhin keine 745 km in die falsche Richtung wie bei Paris statt Hamburg 😅',
+  'In Ludwigsburg liest Adam „Sternanis“ falsch vor. Urteil: „Ab sofort heißt du Kaninchen“ 🐰',
+  'Bühl: Adam vertippt sich beim Anrufen und hat plötzlich einen Fußballprofi dran 📞😅',
+  'Frankenmuth: Adam fliegt aus dem Laden. Grund laut ihm: „Datenschutzpapier“ 📄',
+  'Treffpunkt Fundbüro in Riedlingen: Beide stehen direkt davor, keiner sieht den anderen 📞',
+  'Fundbüro: Auf der Burg Staufen ist ein Handy gefallen. Wessen Handy war das?',
 ];
 const DOPPELSINN = [
   'Der kleine Adam möchte im Spieleparadies von Bocholt abgeholt werden.',

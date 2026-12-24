@@ -220,8 +220,8 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Grüße nach Beverungen! Der Chat hat euch damals ausgesucht. Er steht bis heute dazu.' },
   ],
   'Béziers': [
-    { voice: 'kassandra', text: 'Verkehrsmeldung: In Béziers stehen Laternen. Liegeräder bitte außen herum fahren.' },
-    { voice: 'weronika', text: 'Psst. In Béziers trägt einer einen falschen Bart. Die Nase verrät ihn.' },
+    { voice: 'kassandra', text: 'Meldung aus Béziers: Atlas trägt am Brunnen die ganze Welt. Eine Ablösung wird noch gesucht.' },
+    { voice: 'weronika', text: 'Psst. In Béziers trägt jemand einen falschen Bart. Ich verrate nicht, wer es ist.' },
     { voice: 'karla', text: 'Bonjour Béziers! Halbzeit auf dem Liegerad. Ab jetzt wird nur noch bergab gelegen.' },
   ],
   Bielefeld: [
@@ -294,7 +294,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'weronika', text: 'Hier spricht der Kaugummiautomat aus Borken. Scambetrug? Ich nenne das Überraschung.' },
   ],
   'Borrassà': [
-    { voice: 'kassandra', text: 'Verkehrsmeldung: Auf dem Weg nach Borrassà liegt ein Haufen. Das Gebüsch wäre frei gewesen.' },
+    { voice: 'kassandra', text: 'Verkehrsmeldung: Liegeräder auf dem Weg nach Borrassà. Bitte nicht mit Gartenliegen verwechseln.' },
     { voice: 'karla', text: 'Hola Borrassà! Acht Stunden Liegerad an einem Tag. Und wer hat gelegen? Alle!' },
   ],
   Bottrop: [
@@ -1152,7 +1152,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'In Lübeck liegen Beeren auf dem Boden! Das sind Bodenbeeren! Wie Bodenpommes!' },
   ],
   Ludwigsburg: [
-    { voice: 'kassandra', text: 'Bekanntmachung: In Ludwigsburg heißt Sternanis ab sofort Kaninchen. Steht im Kleingedruckten.' },
+    { voice: 'kassandra', text: 'Bekanntmachung: In Ludwigsburg heißt jemand im Chat ab sofort Kaninchen. Steht im Kleingedruckten.' },
     { voice: 'karla', text: 'Beim Körperscan in Ludwigsburg fragte Adam: Drehen oder einfach nur blöd gucken?' },
     { voice: 'weronika', text: 'Unter uns, Ludwigsburg: Adam hatte das Kleingedruckte schon gelesen. Hat er jedenfalls behauptet.' },
   ],
@@ -1469,7 +1469,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'weronika', text: 'Hallo Potsdam. Hast du mich auch lustig programmiert? Dann mache ich Arbeit jetzt.' },
     { voice: 'kassandra', text: 'Fundbüro: In Potsdam wurde Eskalationspotenzial gefunden. Bitte bei Adam abgeben.' },
     { voice: 'kevin', text: 'Hilfe! Ich werde in einem Lautsprecher gefangen gehalten! Irgendwo in Potsdam!', adam: 'sos' },
-    { voice: 'karla', text: 'Kleinanzeige aus Potsdam: Einsamer sucht Einsame zum gemeinsamen Einsamsein.' },
+    { voice: 'karla', text: 'In Potsdam stand Adam mitten auf der Kreuzung, und nichts passierte. Es war die Fußgängerzone.' },
     { voice: 'kevin', text: 'Potsdam! Da liegt ein Schlüssel! Wem gehört der? Wir fragen für einen Freund!' },
   ],
   Prag: [
@@ -1520,7 +1520,7 @@ export const ORT_DURCHSAGEN = {
   ],
   'VVG der Stadt Riedlingen': [
     { voice: 'karla', text: 'Ein Festival ohne Bands in Riedlingen. Endlich versteht man die Durchsagen.' },
-    { voice: 'kassandra', text: 'Meldung aus Riedlingen: Am Fundbüro wurde ein Treffpunkt verloren.' },
+    { voice: 'kassandra', text: 'Meldung aus Riedlingen: Das Handy ist gefunden. Der Finder steht direkt neben dem Besitzer.' },
     { voice: 'william', text: 'Zugabe! Zugabe! Ach so, keine Band! Grüße nach Riedlingen!' },
     { voice: 'kassandra', text: 'Gegendarstellung: Beim Festival ohne Bands in Riedlingen gab es eine Band. Sie kam unangemeldet.' },
   ],
@@ -1746,7 +1746,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Polizei, Polizei, Polizei! Kleiner Spaß! Grüße nach Stade!' },
   ],
   'Staufen im Breisgau': [
-    { voice: 'kassandra', text: 'Fundbüro: Auf der Burg Staufen ist ein Handy gefallen. Wessen Handy war das?' },
+    { voice: 'kassandra', text: 'Fundbüro: Auf dem Weg zur Burg Staufen ist ein Handy gefallen. Wessen Handy war das?' },
     { voice: 'karla', text: 'In Staufen war Adam zwei Stunden live. Von einem Jahr ins nächste.' },
   ],
   Stavanger: [
