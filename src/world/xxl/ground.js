@@ -164,15 +164,15 @@ const HOLE_AT = 'vec4 cwPos = modelMatrix * mvPosition;';
 // nicht wieder über die nahe Straße reichen. Beide Lagen im Weltrahmen, unabhängig von der Kamera.
 const BODEN_AT = 'mvPosition = viewMatrix * cwPos;';
 const BODEN_VARYINGS = 'varying vec2 vRiverXZ;\nvarying vec2 vBodenXZ;\n';
-const HOLE_FRAG = /* glsl */ `vec2 cwPx = dFdx( vRiverXZ );
+const loecher = (rest) => /* glsl */ `vec2 cwPx = dFdx( vRiverXZ );
 vec2 cwPy = dFdy( vRiverXZ );
 if (-vRiverXZ.y > ${CURVE_FOLD.d.toFixed(1)}) {
   // An den breiten äußeren Dreiecken auch den seitlichen Abstand einbeziehen. Von dort
   // zurückgefaltete Kanten erscheinen bei Lahnstein sonst als einzelne Punkte auf der Spur.
   float nah = ${CURVE_FOLD.hi.toFixed(4)} * vRiverXZ.y;
   float grenze = abs(vRiverXZ.x) > ${CURVE_FOLD.d.toFixed(1)} ? 0.25 * dot(vRiverXZ, vRiverXZ) : nah * nah;
-  if (dot(vBodenXZ, vBodenXZ) < grenze) discard;
-}
+  if (dot(vBodenXZ, vBodenXZ) ${rest ? '>=' : '<'} grenze) discard;
+} ${rest ? 'else discard;' : ''}
 for (int i = 0; i < ${HOLES}; i++) {
   vec4 ha = uHoleA[i];
   vec4 hb = uHoleB[i];
@@ -193,21 +193,10 @@ export class Ground {
     this.mat = W.lambert({ map: this.tex, ...LAYER.ground });
     BLEND_U.uGroundMap.value = this.tex;
     BLEND_U.uGroundTint.value = this.mat.color;
-    // Flussbänder im Raum vor der Krümmung (siehe HOLE_FRAG); Breite 0 = kein Loch
+    // Flussbänder im Raum vor der Krümmung (siehe loecher); Breite 0 = kein Loch
     this.uHoleA = { value: Array.from({ length: HOLES }, () => new THREE.Vector4(0, 0, 1, 0)) };
     this.uHoleB = { value: Array.from({ length: HOLES }, () => new THREE.Vector4(0, 0, 0, 0)) };
-    const curved = this.mat.onBeforeCompile;
-    this.mat.onBeforeCompile = (shader, renderer) => {
-      curved(shader, renderer);
-      shader.uniforms.uHoleA = this.uHoleA;
-      shader.uniforms.uHoleB = this.uHoleB;
-      shader.vertexShader = BODEN_VARYINGS + shader.vertexShader
-        .replace(HOLE_AT, HOLE_AT + '\nvRiverXZ = cwPos.xz;')
-        .replace(BODEN_AT, 'vBodenXZ = cwPos.xz;\n' + BODEN_AT);
-      shader.fragmentShader = BODEN_VARYINGS + `uniform vec4 uHoleA[${HOLES}];\nuniform vec4 uHoleB[${HOLES}];\n`
-        + shader.fragmentShader.replace('#include <clipping_planes_fragment>', HOLE_FRAG);
-    };
-    this.mat.customProgramCacheKey = () => 'curved-world|flussloch';
+    this.bodenShader(this.mat, false);
     const uv = (x, y, z) => [x / TILE, -z / TILE];
     const xs = groundCols();
     const strips = [{ a: [-EDGE[0], EDGE[1]], b: [-FLAT, GROUND_Y], uv }];
@@ -221,6 +210,40 @@ export class Ground {
     this.mesh.receiveShadow = true;
     this.mesh.renderOrder = -2;
     parent.add(this.mesh);
+  }
+
+  bodenShader(mat, rest) {
+    const curved = mat.onBeforeCompile;
+    mat.onBeforeCompile = (shader, renderer) => {
+      curved(shader, renderer);
+      shader.uniforms.uHoleA = this.uHoleA;
+      shader.uniforms.uHoleB = this.uHoleB;
+      shader.vertexShader = BODEN_VARYINGS + shader.vertexShader
+        .replace(HOLE_AT, HOLE_AT + '\nvRiverXZ = cwPos.xz;')
+        .replace(BODEN_AT, 'vBodenXZ = cwPos.xz;\n' + BODEN_AT);
+      shader.fragmentShader = BODEN_VARYINGS + `uniform vec4 uHoleA[${HOLES}];\nuniform vec4 uHoleB[${HOLES}];\n`
+        + shader.fragmentShader.replace('#include <clipping_planes_fragment>', loecher(rest));
+      if (rest) shader.vertexShader = shader.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_Position.z = gl_Position.w;\n#include <logdepthbuf_vertex>');
+    };
+    mat.customProgramCacheKey = () => rest ? 'curved-world|flussloch|rest' : 'curved-world|flussloch';
+  }
+
+  // Hinter der Kurve kann die zurückgefaltete Wiese der einzige Boden am Waldrand sein. Ihr zweiter
+  // Durchgang füllt nur Lücken der Welt. Löcher der Flüsse, Regenfarbe und die Textur gehören beiden.
+  restWiese() {
+    const mat = W.lambert({
+      map: this.tex, transparent: true, depthWrite: false,
+      stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: STENCIL_BACK, stencilWriteMask: 0,
+    });
+    mat.color = this.mat.color;
+    this.bodenShader(mat, true);
+    const rest = new THREE.Mesh(this.mesh.geometry, mat);
+    rest.name = 'Fangboden Wiesenrand';
+    rest.frustumCulled = false;
+    rest.receiveShadow = true;
+    rest.visible = false;
+    rest.renderOrder = -101;
+    return rest;
   }
 
   update(s, wet) {

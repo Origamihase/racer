@@ -25,7 +25,7 @@ const { Bridges, bridgesOf } = await import('../src/world/xxl/bridges.js');
 const { RiverBands, bandsOf } = await import('../src/world/xxl/riverbands.js');
 const { terrainAt, stationOf } = await import('../src/world/xxl/bridgeplan.js');
 const { Fangboden } = await import('../src/world/xxl/fangboden.js');
-const { HOLES } = await import('../src/world/xxl/ground.js');
+const { Ground } = await import('../src/world/xxl/ground.js');
 const { KIES_GLSL, NAH, FERN, FORMEN, Bewuchs, uferPlan, uferTeile } = await import('../src/world/xxl/ufer.js');
 
 let checks = 0;
@@ -218,7 +218,7 @@ const uferVon = (netz) => {
   // Hafen und Fangboden: kein Ufer
   const hafen = teile(kit.buildTown(kit.planTerminal({ art: 'faehre', label: 'Fähre', to: 'Prüfstadt', arrival: false, len: 220, seed: 5 })));
   ok(hafen.wasser.length === 1 && String(uferVon(hafen.wasser[0])) === String(uferlos), `Hafen: ${hafen.wasser.length} Netze Wasser, Ufer ${hafen.wasser[0] && uferVon(hafen.wasser[0])}: Mitten auf dem Meer spiegelte sich eine Böschung`);
-  const boden = { uHoleA: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) }, uHoleB: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) }, tex: new THREE.Texture(), mat: { color: new THREE.Color() } };
+  const boden = new Ground(new THREE.Group());
   const fang = new Fangboden(new THREE.Group(), boden, core);
   const nass = [...new Set(fang.slots.flatMap((S) => S.meshes.map((m) => m.material)))].filter((m) => m.customProgramCacheKey().includes('|fluss'));
   ok(nass.length > 0, 'Fangboden: kein Wasser gefunden');

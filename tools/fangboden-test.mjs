@@ -21,7 +21,7 @@
 import * as THREE from 'three';
 import { curveTable, curvePoint, curveAt, curveShrink, W, CURVE_N, CURVE_D0, CURVE_DS } from '../src/curve.js';
 import { Fangboden, fangFind, fangBake, FANG } from '../src/world/xxl/fangboden.js';
-import { HOLES } from '../src/world/xxl/ground.js';
+import { Ground, HOLES } from '../src/world/xxl/ground.js';
 
 let fails = 0;
 const ok = (cond, msg) => {
@@ -337,14 +337,10 @@ for (const C of CASES) {
   console.log(`${C.name.padEnd(28)} Fangböden ${bends.length} · ${n} Punkte · Abstand zur Welt mindestens ${Number.isFinite(worst) ? worst.toFixed(2) : '–'} m · Rückweg höchstens ${back.toFixed(3)} m · Falte ${foldOn}/${folds} Stichproben, ${viewsOn}/${views} Blicke · oberstes Urbild ${tops - wrongTop}/${tops} · fern der Falten ${calmOn}/${calm} gezeichnet, ${calmKept} Felder stehen`);
 }
 
-// 6. Neu rechnen: ein echter Fangboden (ohne Grafikkarte) mit Attrappen von Boden, Baukasten und Renderer
+// 6. Neu rechnen: ein echter Fangboden (ohne Grafikkarte) mit Attrappen von Baukasten und Renderer
 {
-  const ground = {
-    uHoleA: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) },
-    uHoleB: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) },
-    tex: new THREE.Texture(),
-    mat: { color: new THREE.Color() },
-  };
+  await import('./lib/xxlwelt.mjs'); // Zeichenfläche der Wiesentextur
+  const ground = new Ground(new THREE.Group());
   const core = { F: { lambert: (o) => W.lambert(o) } };
   const parent = new THREE.Group();
   // zieht der Bau Zufall, verschiebt er die Welt (Prüfstände mit festem Keim, Gegenverkehr)
@@ -361,6 +357,11 @@ for (const C of CASES) {
     Math.random = random;
   }
   ok(draws === 0, `der Fangboden zieht beim Bauen ${draws} Zufallszahlen der Welt`);
+  const rand = F.rest;
+  ok(!rand.visible && rand.geometry === ground.mesh.geometry, 'der Wiesenrand braucht das Netz des Bodens und bleibt zunächst aus');
+  ground.update(168, 1);
+  ok(rand.material.color === ground.mat.color && rand.material.map === ground.tex, 'die Regenfarbe oder Textur des Wiesenrands folgt dem Boden nicht');
+  ok(!rand.material.depthWrite && rand.material.stencilWriteMask === 0 && rand.material.stencilFunc === THREE.NotEqualStencilFunc, 'der Wiesenrand überschreibt den Boden');
   let restore = null;
   let renders = 0;
   const gpu = { getRenderTarget: () => null, setRenderTarget() {}, render: () => renders++, domElement: { addEventListener: (n, f) => n === 'webglcontextrestored' && (restore = f) } };
@@ -386,6 +387,7 @@ for (const C of CASES) {
     const before = F.slots.map((S) => S.sign);
     const n0 = F.baked;
     F.update(gpu, S0 + u, holes);
+    ok(rand.visible === F.slots.some((slot) => slot.holder.visible), 'der Wiesenrand fehlt oder zeichnet auch ohne Kurve');
     return { n: F.baked - n0, slots: F.slots.map((S, i) => S.sign !== before[i]) };
   };
   let u = 0;
