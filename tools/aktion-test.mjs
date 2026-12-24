@@ -7,7 +7,6 @@ import { places, townLen, spotIn } from '../src/map/graph.js';
 import { postAt, PARK_STOP_AFTER } from '../src/map/parks.js';
 import { POST_ZONE, buchtOf, squareOf, limitsFor } from '../src/world/xxl/plan.js';
 import { AUTOMAT, automatOf } from '../src/world/xxl/kaugummi.js';
-import { MARKT } from '../src/world/xxl/marktbucht.js';
 import { PROFILES } from '../src/game/trip.js';
 import { Player } from '../src/game/player.js';
 import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
@@ -19,8 +18,7 @@ assert.equal(ACTIONS.KeyX, 'wiper');
 assert.equal(PAD_BUTTONS[5], 'aktion');
 assert.deepEqual(TOUCH_BUTTONS.filter((t) => t.action in AKTIONEN || t.action === 'aktion').map((t) => t.action), ['aktion']);
 
-MARKT.zeit = 'winter';
-let maerkte = 0;
+let buchten = 0;
 let automaten = 0;
 for (const p of places) {
   const len = townLen(p.pop);
@@ -35,7 +33,7 @@ for (const p of places) {
     [q.stop - WAY.before, q.stop + WAY.after, 'brunnen'],
   ];
   if (b) {
-    maerkte++;
+    buchten++;
     bereiche.push([b.s0, b.s1, 'einparken']);
     const trip = { x: 9, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
     // Auch ein Wisch vor der Lücke darf dort nie eine zweite Spur finden.
@@ -73,7 +71,8 @@ for (const p of places) {
     assert(vor[1] < jetzt[0], p.name + ' ' + vor[2] + ' und ' + jetzt[2] + ' überschneiden sich');
   }
 }
-assert(maerkte >= 33 && automaten >= 98);
+assert.equal(buchten, places.length, 'Eine Parkbucht pro Ort');
+assert(automaten >= 98);
 
 const log = [];
 const g = {
@@ -127,4 +126,4 @@ assert.equal(aktion(g), 'kaugummi');
 ausfuehren(g, { aktion: 'kaugummi', kaugummi: true });
 assert.deepEqual(log.splice(0), ['kaugummi']);
 g.kaugummi.on = false;
-console.log(`${places.length} Orte, ${maerkte} Weihnachtsmärkte, ${automaten} Automaten, keine doppelten Aktionen`);
+console.log(`${places.length} Orte, ${buchten} Parklücken, ${automaten} Automaten, keine doppelten Aktionen`);
