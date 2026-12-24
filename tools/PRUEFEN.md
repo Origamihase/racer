@@ -583,6 +583,9 @@ passt:
   verbraucht (Verschiebung 5). Jetzt bleibt eine frei. Und eine gebaute Zahl braucht Abstand zu allem, was der Stream
   dazutut: `minus` stellte die Kasse beim Laden auf −1.000 €, ein Bieterduell hob sie ins Plus, und James schrieb zu
   Recht einen anderen Satz (102, 23.12.2026). Jetzt sind es −100.000 €.
+- **Dasselbe kommt auf mehr als einem Weg.** `ansagen` stellte für das Stichwort `netz` Frosch und Funkloch ab. Mit den
+  Verschiebungen 15, 40 und 44 sammelte der Chat von selbst für den „Frosch-Alarm“, und das Bild flackerte einmal mehr
+  (24.12.2026). Wer etwas abstellt, sucht vorher im Spiel jede Stelle, die es auslöst (hier `flackern`).
 - **Wer auf eine Lage wartet, wartet manchmal Stunden, und dann bleibt sie nicht lange.** `wiederholung` fuhr bis zu einer
   Viertelstunde, bis die Auktion offen stand, und ließ dann zwei Bieter um Siegen streiten. Meist war es nach einer halben
   Minute so weit, mit jeder zwanzigsten Verschiebung aber erst nach Stunden, weil gleich ein Fernziel den Zuschlag bekam

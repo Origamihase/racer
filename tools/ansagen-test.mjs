@@ -1555,8 +1555,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
 {
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
   const { game: g, log } = sim;
-  // (von selbst stört hier nichts)
-  Object.assign(g.T, { frog: Infinity, funkloch: Infinity });
+  // (von selbst stört hier nichts: kein Frosch, kein Funkloch, und der Chat sammelt nicht für den Frosch-Alarm)
+  Object.assign(g.T, { frog: Infinity, funkloch: Infinity, sammel: Infinity });
   const stabil = () => g.fits('[netz] Bild stabil!');
   const stoert = {
     'ein Funkloch': () => g.bildWeg(2),
