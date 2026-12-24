@@ -1065,7 +1065,7 @@ export const ECHT = {
   },
   'Bad Vilbel': {
     mega: ['Grüße in den Kurpark!', 'Was für ein Dach!'],
-    chat: ['Die roten Blüten unter den Säulen 🌺'],
+    chat: ['Die Blüten unter den Säulen 🌺'],
     omi: ['Unter dem flachen grünen Dach hat die Figur den besten Platz im Kurpark.'],
     fakt: 'Der Friedrich-Karl-Sprudel steht im Kurpark von Bad Vilbel.',
   },
