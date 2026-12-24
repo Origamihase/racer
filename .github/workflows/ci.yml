@@ -577,7 +577,6 @@ jobs:
           if-no-files-found: error
 
   basis:
-    needs: vorab
     if: github.event_name == 'pull_request' && github.event.pull_request.draft != true
     name: Rundfahrt Basis
     runs-on: ubuntu-latest

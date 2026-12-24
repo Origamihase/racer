@@ -255,6 +255,12 @@ function pruefe(dateien) {
   }
   // Pages: veröffentlicht nur, wenn jeder Pflicht-Job von ci.yml grün ist
   const ci = jobsJe['ci.yml'] || [];
+  // Ohne Statusfunktion ergänzt GitHub still success(). Ein übersprungener Vorgänger
+  // (z. B. vorab im PR) würde dann auch einen ausdrücklich verlangten Job auslassen.
+  for (const j of ci) {
+    const bedingt = j.needs.filter((n) => ci.find((x) => x.name === n)?.if);
+    if (bedingt.length && !j.if.includes('!cancelled()')) fehler.push(`ci.yml: Job ${j.name} braucht !cancelled() wegen bedingter Vorgänger ${bedingt.join(', ')}`);
+  }
   const pages = ci.filter((j) => j.steps.some((s) => /^actions\/deploy-pages@/.test(s.uses)));
   if (pages.length !== 1) fehler.push(`ci.yml: ${pages.length} Jobs veröffentlichen auf Pages (erwartet genau einer)`);
   for (const p of pages) {
@@ -374,6 +380,7 @@ ok(alle.some((s) => s.run === 'npm test') && alle.some((s) => /set -o pipefail/.
 const GEGEN = [
   ['fehlender dritter Rechner', (t) => t.replace('zwei, drei, facecam', 'zwei, facecam'), /Teilprüfung fehlt/],
   ['übersprungener Teil akzeptiert', (t) => t.replace('needs.eins.result }}" = success', 'needs.eins.result }}" = skipped'), /Teilprüfung fehlt/],
+  ['Basis nach übersprungenem vorab', (t) => t.replace('  basis:\n', '  basis:\n    needs: vorab\n'), /Job basis braucht !cancelled/],
   ['zweimal dieselbe Gruppe', (t) => t.replace('PRUEF_TEIL: 2/3', 'PRUEF_TEIL: 1/3'), /Aufteilung fehlerhaft/],
   ['Ready läuft nicht', (t) => t.replace('ready_for_review, ', ''), /Freigeben eines Entwurfs/],
   ['abgekürzte Rundfahrt', (t) => t.replace('welt -- --bilder', 'welt -- --halte 8 --bilder'), /alle Halte/],
