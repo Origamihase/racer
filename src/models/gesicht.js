@@ -459,6 +459,45 @@ function wischer(n, K, g) {
 }
 
 /**
+ * Genähte Gesichter für die Nahform. Maße in Millimetern um die Kopfmitte, auch für das höhere Fahrerhaus.
+ * Im Profil sieht man nur ein Auge und die runde Nase vor der Wange. Die Lichtpunkte liegen über den Knopfaugen.
+ */
+export function pluesch(x, y, k, zeichne, profil = false) {
+  const teil = (u, farbe, lage = 6) => zeichne(u.map(([a, b]) => [x + a * k / 1000, y + b * k / 1000]), farbe, lage);
+  if (!profil) {
+    // Eine hellere Stoffbahn im Gesicht, über den Rand fällt der Pony aus Wollsträhnen.
+    teil(oval(0, -30, 91, 60, 12), 'stoff', 5);
+    for (const a of [-55, -10, 40]) teil(oval(a, 52, 34, 26, 6), 'haare');
+  }
+  for (const seite of profil ? [-1] : [-1, 1]) {
+    const a = seite * (profil ? 56 : 43);
+    if (!profil) teil(oval(seite * 100, -8, 21, 25, 6), 'gesicht', 4);
+    teil(oval(a, 0, 25, 27, 8), 'augenrand');
+    teil(oval(a, 0, 19, 23, 10), 'garn', 7);
+    teil(oval(a - 5, 8, 8, 8, 6), 'lichtpunkt', 8);
+    teil(oval(seite * (profil ? 28 : 64), -34, 19, 11, 6), 'wange', 7);
+  }
+  if (profil) {
+    teil(oval(-89, -24, 21, 17, 6), 'wange');
+    teil(oval(22, -9, 21, 25, 6), 'stoff');
+    return;
+  }
+  teil(oval(0, -23, 19, 14, 6), 'wange');
+  for (const u of ring(0, -34, 33, 28, 9, 4, 0.59, 0.91)) teil(u, 'garn');
+  // Heftstiche am Kragen
+  for (const [i, u] of ring(0, -87, 90, 55, 9, 7, 0.56, 0.94).entries()) if (i % 2 === 0) teil(u, 'naht');
+}
+
+/** Die beiden Fäustlinge liegen über dem Lenkrad, die Daumen innen am Kranz. */
+export function lenkrad(x, y, k, zeichne) {
+  for (const u of ring(x, y, 0.17 * k, 0.13 * k, 0.022 * k, 9, 0.05, 0.45)) zeichne(u, 'sitz', 5);
+  for (const r of [-1, 1]) {
+    zeichne(oval(x + r * 0.127 * k, y + 0.077 * k, 0.042 * k, 0.045 * k, 8), 'gesicht', 6);
+    zeichne(oval(x + r * 0.098 * k, y + 0.091 * k, 0.022 * k, 0.024 * k, 6), 'stoff', 7);
+  }
+}
+
+/**
  * Hinter den Scheiben: Sitze mit Kopfstützen, am Steuer (links) ein Mensch (in der mittleren Form ist alles eckig, ein Kopf
  * ist dort fünf Bildpunkte hoch, und fern bleiben Jacke und Gesicht).
  * Gezeichnet auf dem Glas, dort, wo man sie aus einiger Entfernung in Augenhöhe durch die Scheibe sähe.
@@ -495,14 +534,21 @@ function insassen(n, K) {
   // zum Gesicht)
   const mensch = [
     [kasten(sitz, yS - 0.01, 0.2 * k, 0.13 * k, fern ? min(0.17 * k, 0.21 * k - 0.04) : 0.17 * k, 0.06), 'jacke', 1],
-    [fern ? kasten(sitz, yK - 0.088 * k, 0.066 * k, 0.066 * k, 0.118 * k, 0) : kopf(sitz, yK, 0.075 * k, 0.1 * k), 'gesicht', 3],
-    ...(fern ? [] : [[kasten(sitz, yK + 0.03 * k, 0.083 * k, 0.062 * k, 0.085 * k, 0.04), 'haare', 2]]),
+    [fern ? kasten(sitz, yK - 0.088 * k, 0.066 * k, 0.066 * k, 0.118 * k, 0) : kopf(sitz, yK, (eckig ? 0.075 : 0.105) * k, 0.1 * k), 'gesicht', 3],
+    ...(fern ? [] : [[kasten(sitz, yK + 0.03 * k, (eckig ? 0.083 : 0.108) * k, (eckig ? 0.062 : 0.077) * k, 0.085 * k, 0.04), 'haare', 2]]),
   ];
   for (const [u, farbe, l] of mensch) {
     auf.front.auflegen(n, V(u), farbe, { ...lagen[l], links: true });
     rechts(() => auf.front.auflegen(n, V(u), farbe + '2', lagen[l]));
   }
-  if (!eckig) for (const u of ring(sitz, gurt + 0.02, 0.17, 0.13, 0.022, 7, 0.05, 0.45)) auf.front.auflegen(n, V(u), 'sitz', { ...lagen[2], links: true });
+  const stickerei = (lage) => ({ ueber: lagen[2].ueber + (lage - 5) * 0.0008, lage });
+  if (!eckig) {
+    pluesch(sitz, yK, k, (u, farbe, lage) => {
+      auf.front.auflegen(n, V(u), farbe, { ...stickerei(lage), links: true });
+      rechts(() => auf.front.auflegen(n, V(u), farbe + '2', stickerei(lage)));
+    });
+    lenkrad(sitz, gurt + 0.02, k, (u, farbe, lage) => auf.front.auflegen(n, V(u), farbe, { ...stickerei(lage), links: true }));
+  }
   // durch die Heckscheibe: vorn die Kopfstütze und der Kopf am Steuer, davor die Rückbank
   if (p.rear !== 'box' && !fern) {
     rechts(() => auf.heck.auflegen(n, H(kasten(0.33, gurt + 0.23 * k, 0.085, 0.075, 0.11 * k, 0.03)), 'sitz', lagen[0]));
@@ -528,6 +574,7 @@ function insassen(n, K) {
     [kopf(...mitteK, 0.09 * k, 0.105 * k), 'gesicht', 3],
     [rundeck(s([[0.05, 0.62], [0.16, 0.5], [0.15, 0.93], ...(eckig ? [[-0.03, 0.9]] : [[-0.02, 0.95], [-0.03, 0.8]])]), 0.04, K.rund), 'haare', 2],
   ]) auf.seite.auflegen(n, u, farbe, { ...lagen[l], links: true });
+  if (!eckig) pluesch(...mitteK, k, (u, farbe, lage) => auf.seite.auflegen(n, u, farbe, { ...stickerei(lage), links: true }), true);
 }
 
 /** Radlaufleisten aus dunklem Kunststoff (SUV): von Schweller zu Schweller, der ist aus demselben. */

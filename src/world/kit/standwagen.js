@@ -20,7 +20,7 @@ import { CAR_TYPES } from '../../models/autotypen.js';
 import { lkwNetz, pkwNetz } from '../../models/autobau.js';
 import { folien } from '../../models/aufschriften.js';
 import { aufkleberNetz, tafelNetz } from '../../models/schriftflaechen.js';
-import { SPALTEN, TEIL, fernMuster, standMaterial, standV } from '../../models/fernform.js';
+import { SPALTEN, INSASSEN_SPALTEN, fernMuster, standMaterial, standV } from '../../models/fernform.js';
 import { AUF, KLEBER, fernZoom, kleberPasst } from '../../models/vehicles.js';
 import { AUFKLEBER, KENNZEICHEN, TRANSPORTER, WOHNMOBILE } from '../../data-aufschriften.js';
 import { ohneWurf, shuffle } from '../../util.js';
@@ -52,8 +52,6 @@ const netzVon = (typ) => ohneWurf(() => (typ === 'lkw' ? lkwNetz() : pkwNetz(typ
 // ---------------------------------------------------------------------------
 // Die Formen, einmal je Typ
 
-const LEUTE = new Set(['jacke', 'gesicht', 'haare', 'jacke2', 'gesicht2', 'haare2'].map((n) => TEIL[n]));
-
 /**
  * Index des Netzes geo ohne die Leute im Wagen (sie sind auf die Scheiben gesetzt, models/gesicht.js insassen; Sitze und
  * Lenkrad bleiben), zuerst die Hülle: { I, huelle }.
@@ -65,7 +63,7 @@ function ohneLeute(geo) {
   let huelle = null;
   for (let t = 0; t < alle.length; t += 3) {
     if (t === geo.userData.huelle) huelle = I.length;
-    if (LEUTE.has(Math.floor(uv.getX(alle[t]) * SPALTEN))) continue;
+    if (INSASSEN_SPALTEN.has(Math.floor(uv.getX(alle[t]) * SPALTEN))) continue;
     I.push(alle[t], alle[t + 1], alle[t + 2]);
   }
   return { I, huelle: huelle ?? I.length };

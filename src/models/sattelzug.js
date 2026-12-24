@@ -8,7 +8,7 @@
 import { lerp } from '../util.js';
 import { band, Flaeche, Grund, kurve, Netz, oval, profilkasten, quader, rundeck, rundkasten, stab } from './blech.js';
 import { baueHaut, grundriss } from './karosserie.js';
-import { blinkerVorn, blinkerWeit, leuchteHinten, scheinwerfer, tafeln, vorn, zeichen } from './gesicht.js';
+import { blinkerVorn, blinkerWeit, lenkrad, leuchteHinten, pluesch, scheinwerfer, tafeln, vorn, zeichen } from './gesicht.js';
 import { rad } from './raeder.js';
 
 const { cos, max, min, sin } = Math;
@@ -151,16 +151,19 @@ function leute(n, K, s) {
   const sitz = K.fein ? [kasten(x, y0, 0.24, 0.21, 0.5, 0.07), kasten(x, y0 + 0.53, 0.12, 0.1, 0.14, 0.04)] : [kasten(x, y0, 0.25, 0.15, 0.64, 0)];
   for (const u of fern ? [] : sitz) beide(u, ['sitz', 'sitz'], l[0]);
   const seite = (P) => P.map(([u, y]) => [s(u), y]);
-  beide(kasten(x, y0, 0.23, 0.15, 0.3, 0.08), ['jacke2', 'jacke'], l[1]);
+  beide(kasten(x, y0, 0.23, 0.15, K.fein ? 0.34 : 0.3, 0.08), ['jacke2', 'jacke'], l[1]);
   // (fern ohne Haare, die sind so dunkel wie das Glas: Das Gesicht reicht dann nur bis zu ihnen)
-  beide(fern ? kasten(x, y0 + 0.334, 0.08, 0.08, 0.151, 0) : kopf(x, y0 + 0.44, 0.09, 0.12), ['gesicht2', 'gesicht'], l[3]);
+  beide(fern ? kasten(x, y0 + 0.334, 0.08, 0.08, 0.151, 0) : kopf(x, y0 + 0.44, K.fein ? 0.12 : 0.09, 0.12), ['gesicht2', 'gesicht'], l[3]);
   if (fern) {
     haut.auflegen(n, seite([[1.2, 2.09], [1.58, 2.09], [1.58, 2.36], [1.4, 2.4]]), 'jacke', { ...l[1], links: true });
     haut.auflegen(n, seite([[1.36, 2.41], [1.5, 2.41], [1.46, 2.6], [1.36, 2.6]]), 'gesicht', { ...l[3], links: true });
     return;
   }
-  beide(kasten(x, y0 + 0.485, 0.098, 0.074, 0.1, 0.045), ['haare2', 'haare'], l[2]);
+  beide(kasten(x, y0 + 0.485, K.fein ? 0.126 : 0.098, 0.074, 0.1, 0.045), ['haare2', 'haare'], l[2]);
+  const stickerei = (lage) => ({ ueber: l[2].ueber + (lage - 5) * 0.0008, lage });
   if (K.fein) {
+    pluesch(x, y0 + 0.44, 1.15, (u, farbe, lage) => beide(u, [farbe + '2', farbe], stickerei(lage)));
+    lenkrad(x, y0 + 0.1, 1.15, (u, farbe, lage) => haut.auflegen(n, u, farbe, { ...stickerei(lage), links: true }));
     n.beide(() => haut.auflegen(n, rundeck([[0.08, y0 - 0.005], [1.0, y0 - 0.005], [0.96, y0 + 0.07], [0.08, y0 + 0.07]], 0.03, 2), 'sitz', l[0]));
     haut.auflegen(n, rundeck([[0.0, y0 - 0.005], [1.0, y0 - 0.005], [0.96, y0 + 0.07], [0.0, y0 + 0.07]], 0.03, 2), 'sitz', { ...l[0], links: true });
   }
@@ -171,6 +174,7 @@ function leute(n, K, s) {
     [kopf(s(1.44), 2.52, 0.1, 0.12), 'gesicht', 3],
     [rundeck(seite([[1.45, 2.48], [1.57, 2.42], [1.56, 2.66], [1.38, 2.68], [1.36, 2.6]]), 0.04, rund), 'haare', 2],
   ]) haut.auflegen(n, P, farbe, { ...l[k], links: true });
+  if (K.fein) pluesch(s(1.44), 2.52, 1.1, (u, farbe, lage) => haut.auflegen(n, u, farbe, { ...stickerei(lage), links: true }), true);
 }
 
 function wischer(n, K) {
