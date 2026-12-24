@@ -2,6 +2,51 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Wiesenrand an engen Kehren
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `ebb90ffc` · 24.12.2026
+- **Kategorie** Grafik, Landstraße
+- **Ausgangslage** Claude fand bei der Durchsicht von #453 hinter dem Waldrand einen Streifen Himmel. Das Weglassen der umgeschlagenen Wiese hielt die Fahrbahn frei, doch stellenweise fehlte damit auch der einzige Boden im Hintergrund.
+- **Änderung** Der Fangboden ergänzt diese Teile der Wiese hinter der Welt. Die Flusslöcher, Textur und Regenfarbe sind dieselben wie beim Boden.
+- **Verifikation** Build, Lint, Fangboden im Browser und ohne Grafik, Flüsse, Himmel und Tiefenprüfung. Vergleich vor zwei Farben bei Torfhaus. Die Gegenproben auf der Fahrbahn bleiben erhalten.
+- **Folgehinweise für Claude Code** Bitte den Blick auf die Mosel und den Waldrand auch bei künftigen Landschaftsänderungen mitprüfen. Die neue Fläche nutzt den Hauptdurchgang des Fangbodens.
+
+## Ladebild vor dem Start des Spiels
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `16b36ea8` · 24.12.2026
+- **Kategorie** Startseite und Grafik
+- **Ausgangslage** Der Eigentümer wünscht einen schöneren Einstieg. Ohne JavaScript lag der dazugehörige Hinweis hinter der Ladeanzeige.
+- **Änderung** Vektorszene mit Wagen, Mini Adam und Brunnen direkt in der Seite. Titel und OMI ordnen sich je nach Format an. Fehlermeldungen haben Platz, das Laden braucht keine weitere Datei.
+- **Verifikation** Build, Lint, Prüfstände für Titel, Ladeanzeige, Auslieferung, Menüs und Fehlermeldungen. Die Browser-Probe hält das Laden an und misst die Texte. Zusätzlich 18 Fenstergrößen in Chromium und WebKit mit und ohne langen Fehlertext.
+- **Folgehinweise für Claude Code** Der Schriftzug folgt weiterhin dem Spieltitel. Keine neue Startverzögerung. Die Ladeanzeige am unteren Rand behält ihre zehn Schritte.
+
+## Seltenere Aufkleber auf den Heckscheiben
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `32aae69e` · 24.12.2026
+- **Kategorie** Grafik, Verkehr.
+- **Ausgangslage** „Hallo Party People!“ und die anderen Heckaufkleber fielen dem Eigentümer sehr häufig auf. Die Quote stand auf 45 %.
+- **Änderung** Für fahrende und geparkte Pkw gemeinsam auf 10 % gesetzt. Die Liste der Aufschriften nennt den neuen Anteil.
+- **Verifikation** Build, Lint, 13 Prüfstände. 746 statt 3.305 von 7.200 fahrenden Pkw, 39 statt 161 von 355 geparkten. Alle 34 Motive erschienen, Sonderfahrzeuge blieben ausgenommen.
+- **Folgehinweise für Claude Code** Alle Sprüche und Quellen bleiben erhalten. Bei den geparkten Wagen zählt die Stichprobe über alle fünf Schauplätze zusammen.
+
+## Insassen im Gegenverkehr
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `5a855001` · 24.12.2026
+- **Kategorie** Fahrzeuge und Grafik
+- **Ausgangslage** Durch die Scheiben waren nur Jacke, Haut und Haare zu sehen. Der Eigentümer wünscht Figuren aus Plüsch.
+- **Änderung** Knopfaugen mit Lichtpunkten, gesticktes Lächeln, Wangen, Nähte am Kragen und Fäustlinge am Lenkrad. Gemeinsame Form für Pkw und Lkw bis 40 Meter. Bei leerem Platz nimmt die gesamte zweite Figur die Sitzfarbe an.
+- **Verifikation** Build, Lint, Fahrzeugbau, Fernverkehr, Scheiben, Linksverkehr und Verkehrs-KI. Nahansichten im Spiel und Prüfungen aller zwölf Fahrzeugvarianten, aller 19 Pkw-Farben mit beiden Bremszuständen und der Modellgrenzen.
+- **Folgehinweise für Claude Code** Die geparkten Wagen bleiben leer. Die Liste der Insassenfarben in fernform.js gilt auch für standwagen.js. Die Palette und die Zahl der Zeichenaufrufe reichen aus. Bei neuen Farben bitte auch die leeren Sitze prüfen.
+
+## Veröffentlichung nach einem vollständig geprüften Merge
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `210787e8` · 24.12.2026
+- **Kategorie** GitHub Actions, Veröffentlichung und Zusammenarbeit
+- **Ausgangslage** Nach #453 und #459 wartete das Spiel noch rund eine Stunde auf dieselben Prüfungen.
+- **Änderung** Bei einem Push auf main prüft die CI beide Eltern, den Dateibaum, die Zuordnung zum gemergten PR und alle Pflichtprüfungen im selben grünen Lauf. Bei Unklarheit, im PR und von Hand laufen alle Proben. Der Build, die Versionsmarke und der Vergleich mit dem aktuellen main bleiben bestehen. Die Absprache zur Projektleitung steht in AGENTS.md.
+- **Verifikation** Build, Lint, actionlint, ci-test und Pflichtprüfungen. Mit zwei Eltern wie im Workflow #453 und #459 wiedererkannt. Der Zweig vor dem Merge und jeder manuelle Start verlangen den vollen Lauf.
+- **Folgehinweise für Claude Code** Beim ersten Merge in Actions kontrollieren, ob die Vorprüfung mit den Leserechten des Jobs dasselbe Ergebnis liefert. Keine Änderungen am Branch-Schutz. Den Hinweis in tools/PRUEFEN.md nach #464 nachziehen.
+
 ## Ein goldener Stressstern für den Mitleidskauf
 
 - **PR / Commit & Datum** [#463](https://github.com/Origamihase/racer/pull/463) · `504cd593` · 24.12.2026
