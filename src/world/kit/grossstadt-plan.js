@@ -59,6 +59,11 @@ const BLOCK = { lang: [84, 100], streu: 11, quer: 12, tuerme: 2, kurz: 24 };
 const RAND = { vorn: 18, hinten: 14 };
 /** Altstadt vor der Lücke zu einem Wahrzeichen: so viele Meter niedrige Häuser davor und dahinter. */
 const ALTSTADT = { davor: 40, dahinter: 30 };
+/**
+ * Kleine Brunnenplätze: haupt Meter Häuser bis zum Hauptplatz, mitte von Brunnen zu Brunnen, ende bis zum Ortsende. Davor
+ * liegt bis zu davor Meter Pflaster, über das man den Brunnen kommen sieht (layout.js vorplatz). So oft wird gewürfelt.
+ */
+const NEBENPLATZ = { haupt: 40, mitte: 44, ende: 60, davor: 32, wuerfe: 400 };
 // Hier gibt es keine Altstadt aus kleinen Häusern
 const OHNE_ALTSTADT = new Set(['american', 'kolonial', 'haussmann']);
 // Von den elf Häusern einer Bauweise prägen in jeder Stadt andere das Bild: so oft kommen sie vor, reihum ab einer Stelle, die
@@ -68,16 +73,17 @@ const LIEBLINGE = [2.4, 0.5, 1, 2.4, 0.5, 1, 1, 2.4, 0.5, 1, 1];
 const VIERERLEI = new Set(['american', 'japanese']);
 /**
  * Alleebäume stehen so weit vom Bordstein wie die Straßenbäume überall (layout.js), ihr Stamm braucht stamm Meter nach jeder
- * Seite, eine Laterne lampe, eine Querstraße ecke; vor dem Blick auf ein Wahrzeichen bleiben blick Meter frei.
+ * Seite, eine Laterne lampe, eine Querstraße ecke; vor dem Blick auf ein Wahrzeichen bleiben blick Meter frei, unter einer
+ * Lichterkette des Weihnachtsmarkts kette Meter nach jeder Seite (die Krone, 2 m, und die Luft um die Girlande).
  */
-const ALLEE = { d: 2.05, stamm: 0.42, lampe: 2.5, ecke: 1.5, blick: 46 };
+const ALLEE = { d: 2.05, stamm: 0.42, lampe: 2.5, ecke: 1.5, blick: 46, kette: 2.6 };
 
 /**
  * Meter ohne ihre Rundungsfehler: Die Länge des Orts und die Insel des Zielbrunnens kommen aus den Metern der Fahrt und
  * weichen je nach Weg in der zwölften Stelle ab. Passte ein Haus genau, standen in Paris andere Häuser, je nachdem, von wo
  * man kam.
  */
-const glatt = (v) => Math.round(v * 1e6) / 1e6;
+export const glatt = (v) => Math.round(v * 1e6) / 1e6;
 /** Was von der Strecke s bleibt, wo keine aus list liegt. */
 const ohne = (s, list) => list.reduce((l, b) => l.flatMap((q) => (
   b.u1 <= q.u0 || b.u0 >= q.u1 ? [q] : [{ ...q, u1: b.u0 }, { ...q, u0: b.u1 }].filter((t) => t.u1 - t.u0 > 0.01)
@@ -87,8 +93,9 @@ const ohne = (s, list) => list.reduce((l, b) => l.flatMap((q) => (
 export const bauweisen = (looks) => looks.map(([look, anteil]) => [BREITE[look] ? look : STATT[look] ?? 'gruenderzeit', anteil]);
 
 /**
- * Häuserzeilen einer Großstadt. k: { place, prof, len, uc (Mitte des Hauptplatzes), has, infoOf, zufall (rng), add, sx,
- * toRoad, lineD, touches, kasten(side, d0, d1, u0, u1) } aus layout.js planOrt. Ergebnis:
+ * Häuserzeilen einer Großstadt. k: { place, prof, len, uc (Mitte des Hauptplatzes), has, infoOf, rng, zufall (einer davon), add,
+ * sx, toRoad, lineD, touches, kasten(side, d0, d1, u0, u1) } aus layout.js planOrt. Ergebnis:
+ * - plaetze({ breiten, platz, busy }): wo die kleinen Brunnenplätze liegen;
  * - *zeile({ side, x, u0, u1, niedrig }): füllt eine Strecke mit Häusern, die Front bei x (Platzwände, Brunneninsel); niedrig:
  *   mit Altstadthäusern, die Funktion nennt sie;
  * - *zeilen({ busy, gaps, views, skyBoxes, imBlick, altstadt(), hafen }): beide Straßenseiten; legt die Querstraßen in gaps;
@@ -188,6 +195,10 @@ export function grossstadt(k) {
     return best;
   }
 
+  /** Füllen Häuser dieser Stadt L Meter bis auf einen Rest, der nicht auffällt, davon n an einer Ecke? Lange Stücke immer. */
+  const [anEcken, alle] = [ecken, auswahl].map((list) => [...new Set(list.map((h) => h.w))]);
+  const gehtAuf = (L, n) => L >= 0 && (L < 1.2 || L > 48 || (n ? anEcken : alle).some((w) => gehtAuf(L - w, Math.max(0, n - 1))));
+
   // Farben wie überall (layout.js add): Putz in den Farben des Orts, Baustoffe in ihren Tönen; nie zwei gleiche nebeneinander
   const farbe = (name, info, vor) => {
     const putz = bild?.farben ?? prof.walls;
@@ -254,10 +265,42 @@ export function grossstadt(k) {
     return { reihe, rest };
   }
 
+  // --- Kleine Brunnenplätze -------------------------------------------------------------------------------------------
+  /**
+   * Wo sie liegen, links oder rechts, in jeder Stadt woanders (Eigentümer, 24.12.2026: „Ich genieße es richtig, wenn jede Stadt
+   * anders aussieht“; bis dahin in 69 von 73 Großstädten der erste 312 m hinter dem Ortsanfang links). Sie liegen dort, wo man
+   * fährt: vor dem Hauptplatz, in jeder zweiten Stadt einer dahinter; beginnt die Fahrt in der Stadt, alle dahinter (der
+   * Hauptplatz ist dann vorn). breiten: Breite jedes Platzes, platz: die des Hauptplatzes, busy: was schon vergeben ist.
+   * Ergebnis je Platz { side, u (Mitte) }, null, wo keiner mehr hinpasst. Jeder würfelt für sich und nimmt die erste freie
+   * Stelle: Ist eine vergeben, bleiben die anderen, wo sie sind.
+   */
+  function plaetze({ breiten, platz, busy }) {
+    const N = NEBENPLATZ;
+    const belegt = busy.map((b) => ({ side: b.side, u0: glatt(b.u0), u1: glatt(b.u1) }));
+    const start = uc < len / 2;
+    const hinten = hashKey('Platz hinten ' + key) % (2 * breiten.length);
+    return breiten.map((w, i) => {
+      const wurf = k.rng(hashKey(`Platz ${i} ${key}`));
+      const haupt = platz / 2 + N.haupt + w / 2;
+      const [von, bis] = start || i === hinten ? [uc + haupt, len - N.ende - w / 2] : [RAND.vorn + BLOCK.kurz + N.davor + w / 2, uc - haupt];
+      for (let v = 0; v < N.wuerfe; v++) {
+        const side = wurf() < 0.5 ? -1 : 1;
+        const u = Math.round(von + wurf() * (bis - von));
+        // (davor das Pflaster, und auf beiden Seiten wenigstens ein kurzer Block bis zum nächsten)
+        const [u0, u1] = [u - w / 2 - N.davor, u + w / 2];
+        const eng = (b) => b.side === side && b.u1 > u0 - BLOCK.kurz && b.u0 < u1 + BLOCK.kurz;
+        if (belegt.some((b) => eng(b) || Math.abs(b.brunnen - u) < N.mitte)) continue;
+        belegt.push({ side, u0, u1, brunnen: u });
+        return { side, u };
+      }
+      return null;
+    });
+  }
+
   // --- Beide Straßenseiten ------------------------------------------------------------------------------------------
   function* zeilen({ busy, gaps, views, skyBoxes, imBlick, altstadt, hafen }) {
     const alt = OHNE_ALTSTADT.has(looks[0][0]) ? [] : views.filter((v) => v.blick && !v.blick.skyline).flatMap((v) => [
-      { side: v.side, u0: v.u0 - ALTSTADT.davor, u1: v.u0, alt: true }, { side: v.side, u0: v.u1, u1: v.u1 + ALTSTADT.dahinter, alt: true },
+      { side: v.side, u0: v.u0 - ALTSTADT.davor, u1: v.u0, alt: 'davor' }, { side: v.side, u0: v.u1, u1: v.u1 + ALTSTADT.dahinter, alt: 'dahinter' },
     ]);
     const bloecke = [];
     for (const side of [1, -1]) {
@@ -277,15 +320,15 @@ export function grossstadt(k) {
         else if (kurz && anAlt) vorige.u1 = bis;
         else if (bis - u > 1) strecken.push({ u0: u, u1: bis, vorn: !vorige ? 'anfang' : anAlt ? 'alt' : 'frei', hinten: b.ende ? 'ende' : b.alt ? 'alt' : 'frei' });
         if (b.u1 <= u) continue;
-        if (b.alt) strecken.push({ u0: Math.max(b.u0, u), u1: Math.min(b.u1, len - RAND.hinten), alt: true });
+        if (b.alt) strecken.push({ u0: Math.max(b.u0, u), u1: Math.min(b.u1, len - RAND.hinten), alt: b.alt });
         u = b.u1;
       }
-      for (const [nr, s] of strecken.entries()) {
+      for (const s of strecken) {
         if (s.alt) {
           const { reihe, rest } = reiheAlt(s.u1 - s.u0, altstadt);
           const fuge = fugeVon(reihe, rest);
-          // (was übrig bleibt, macht die Sichtlücke breiter: Schließt sich dahinter ein Block an, stehen die Häuser an ihm)
-          const luft = strecken[nr + 1]?.u0 === s.u1 ? rest - fuge * (reihe.length - 1) : 0;
+          // (was übrig bleibt, macht die Sichtlücke breiter: Dahinter stehen die Häuser an dem, was folgt, Block oder Platz)
+          const luft = s.alt === 'dahinter' ? rest - fuge * (reihe.length - 1) : 0;
           if (reihe.length) yield* baue(reihe, fuge, { side, u: s.u0 + luft });
           continue;
         }
@@ -307,6 +350,9 @@ export function grossstadt(k) {
     }
     const mitte = (b) => (b.u0 + b.u1) / 2;
     const lang = (b) => b.u1 - b.u0 - b.pflicht.reduce((s, h) => s + h.w, 0);
+    // Passt ein Haus der Breite w noch in den Block, und gehen daneben Häuser auf? (an einer Querstraße rückt sie an das letzte
+    // heran, vor einem Platz bliebe der Rest ein Loch)
+    const passt = (b, w) => (b.quer && lang(b) - w > 11) || gehtAuf(lang(b) - w, b.eckA + b.eckE);
 
     // Hochhäuser: von der Mitte der Stadt nach außen, je Block erst eins, dann ein zweites; wo sie laut Liste vor der Stadt
     // stehen, nur an den beiden Enden des Orts
@@ -337,9 +383,7 @@ export function grossstadt(k) {
         if (i < 0) i = tuerme.findIndex((t) => setzbar(b, t));
         if (i < 0) continue;
         const w = HOCHHAUS_MASSE[tuerme[i]][0];
-        // neben dem Turm muss noch Platz für Häuser sein, oder er füllt den Block fast ganz
-        if (lang(b) - w < 11 && lang(b) - w > 2.5) continue;
-        if (lang(b) < w) continue;
+        if (!passt(b, w)) continue;
         b.pflicht.push({ name: tuerme.splice(i, 1)[0], w, turm: true });
       }
     }
@@ -348,7 +392,7 @@ export function grossstadt(k) {
     const besonders = [zieh(['hotel@modern-gross', 'hotel@neubau-gross']), 'cinema@kino-gross', zieh(['deptStore@modern-gross', 'deptStore@neubau-gross']), zieh(['hotel@modern-gross', 'hotel@neubau-gross'])].map(haus);
     for (const b of [...bloecke].sort((p, q) => wert.get(p) - wert.get(q))) {
       if (!besonders.length) break;
-      if (lang(b) > besonders[0].w + 36) b.pflicht.push(besonders.shift());
+      if (lang(b) > besonders[0].w + 36 && passt(b, besonders[0].w)) b.pflicht.push(besonders.shift());
     }
     // Jeden der elf Läden gibt es in jeder Stadt mindestens einmal, wie selten ihr Haus dort auch ist (der Mitleidskauf und die
     // Insider an den Schildern brauchen sie): reihum je Block einer
@@ -357,14 +401,14 @@ export function grossstadt(k) {
       if (!laeden.length) break;
       const look = weighted(looks, zufall());
       const w = BREITE[look][NAMEN.indexOf(laeden.at(-1))];
-      if (lang(b) > w + 14) b.pflicht.push({ name: `${laeden.pop()}@${look}-gross`, w });
+      if (lang(b) > w + 14 && passt(b, w)) b.pflicht.push({ name: `${laeden.pop()}@${look}-gross`, w });
     }
     // Hafenstädte: Speicher in den Blöcken am Ortsrand
     if (hafen) for (const b of [...bloecke].sort((p, q) => Math.abs(mitte(q) - uc) - Math.abs(mitte(p) - uc)).slice(0, 6)) {
       yield;
       const name = zieh(hafen);
       const { w } = infoOf(name);
-      if (lang(b) > w + 30) b.pflicht.push({ name, w });
+      if (lang(b) > w + 30 && passt(b, w)) b.pflicht.push({ name, w });
     }
 
     for (const [nr, b] of bloecke.entries()) {
@@ -417,9 +461,10 @@ export function grossstadt(k) {
   // --- Alleebäume ---------------------------------------------------------------------------------------------------
   /**
    * Die Allee der Stadt (grossstadt-bild.js baum): auf beiden Seiten am Bordstein in ihrem Abstand ein Baum, zwischen den
-   * parkenden Wagen und Laternen. items: was schon steht; leer(side, u): dort steht keiner; views: die Blicke auf Wahrzeichen.
+   * parkenden Wagen und Laternen. items: was schon steht; leer(side, u): dort steht keiner; views: die Blicke auf Wahrzeichen;
+   * ketten: [u], hier hängen im Advent Lichterketten (weihnachtsmarkt-plan.js kettenStellen).
    */
-  function* allee({ items, aabb, leer, views, gaps, top }) {
+  function* allee({ items, aabb, leer, views, gaps, top, ketten = [] }) {
     if (!bild?.baum) return;
     const { arten, abstand } = bild.baum;
     for (const side of [1, -1]) {
@@ -439,6 +484,7 @@ export function grossstadt(k) {
       }
       for (const g of gaps) if (g.side === side) steht.push([g.u - ALLEE.ecke, g.u + g.breit + ALLEE.ecke]);
       for (const v of views) if (v.side === side) steht.push([v.u0 - ALLEE.blick, v.u1 + 3]);
+      for (const u of ketten) steht.push([u - ALLEE.kette, u + ALLEE.kette]);
       yield;
       for (let u = 20 + zufall() * abstand; u < len - 14; u += abstand) {
         // der nächste freie Platz um die Stelle, die in der Reihe an der Reihe ist
@@ -454,5 +500,5 @@ export function grossstadt(k) {
     }
   }
 
-  return { zeile, zeilen, allee, mitAllee: !!bild?.baum };
+  return { zeile, zeilen, plaetze, allee, mitAllee: !!bild?.baum };
 }

@@ -112,6 +112,7 @@ function ortsWunsch(sec, markt) {
   if (kg) for (const pol of automatFrei(kg)) poles.push(pol);
   // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
   const river = riverOfSec(sec, places);
+  const bucht = buchtOf(sec, 'winter');
   return {
     len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
@@ -126,6 +127,8 @@ function ortsWunsch(sec, markt) {
     ...(poles.length ? { poles } : {}),
     ...(river ? { river } : {}),
     ...(markt ? { markt: marktWunsch(sec, markt) } : {}),
+    // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
+    ...(bucht ? { marktBucht: bucht.s1 - sec.s0 } : {}),
   };
 }
 /**

@@ -13,7 +13,8 @@
 //      der Nähe, auch gegen das überstehende Dach des Nachbarhauses (dort steckte das Schild in Helgoland, als es noch am
 //      Rand des Platzes stand).
 //   5. Lichterketten über der Straße: vor und hinter jedem Platz, hoch genug für jeden Laster und die Kamera, die Masten
-//      am Bordstein und in keiner Einfahrt; sie hängen in keiner Krone und an keiner Laterne (Teil von 3 und 4).
+//      am Bordstein und in keiner Einfahrt; sie hängen in keiner Krone und an keiner Laterne (Teil von 3 und 4). In den
+//      Großstädten lässt ihnen die Allee das ganze Jahr Platz, dort sind es immer wenigstens zwei davor und zwei dahinter.
 //   6. Das Spiel stellt die Marktzeit vor jeder Fahrt ein, und der Ort baut danach.
 //   7. Der Chat: Was er dort schreibt, kommt nur am Markt und nur zur Marktzeit, die erste Zeile sofort.
 //   8. Mitleidskauf: Vom Halt einer Folge BrunnenTV aus erreicht Mini Adam in jedem der 33 Orte die Hütten, außerhalb der
@@ -41,6 +42,7 @@ const { MITLEID, StreamGags } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_STUDIO, MARKT_SZENE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
+const { KETTE } = await import('../src/world/kit/weihnachtsmarkt-plan.js');
 const { GELENK } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { ARTEN, stelle, flaechenVon } = await import('./lib/figuren.mjs');
@@ -86,6 +88,7 @@ ok(marktOf(places.find((p) => p.key === 'Fulda'), '') === null && marktOf(places
 // --- 2. Bausteine ----------------------------------------------------------------------------------------------------
 const xmas = city.street.list('market').filter((n) => n.startsWith('xmas'));
 ok(xmas.filter((n) => HUETTE.test(n)).length === 8, `${xmas.filter((n) => HUETTE.test(n)).length} Hütten statt 4 mit und 4 ohne Schnee`);
+for (const [n, [w, d]] of [['xmasLichtmast', KETTE.mast], ['xmasBogen', KETTE.bogen]]) ok(Math.abs(city.info(n).w - w) < 0.001 && Math.abs(city.info(n).d - d) < 0.001, `${n}: ${city.info(n).w} × ${city.info(n).d} m, der Plan rechnet mit ${w} × ${d}`);
 for (const n of xmas) {
   const nah = city.street.geo(n);
   const fern = city.street.geo(n, true);
@@ -270,6 +273,9 @@ for (const key of orte) {
     const voraus = M.boegen.some((u) => u > u1);
     ok(M.boegen.every((u) => u < u0 || u > u1) && (start || (voraus && M.boegen.filter((u) => u < u0).length >= 2)), `${wo}: Lichterketten bei ${M.boegen}, Platz ${u0.toFixed(0)} bis ${u1.toFixed(0)}`);
     if (start && !voraus) ohneKette.push(key);
+    // (in der Allee einer Großstadt hält der Ortsplan ihnen Stellen frei: In Köln hing sonst nur eine davor, in Frankfurt hinter
+    // dem Platz keine, zwischen den Kronen war kein Platz)
+    if (mit.size === 'gross') ok(M.boegen.filter((u) => u < u0).length >= 2 && M.boegen.filter((u) => u > u1).length === 2, `${wo}: Lichterketten bei ${M.boegen.map((u) => u.toFixed(0))}, Platz ${u0.toFixed(0)} bis ${u1.toFixed(0)}`);
     const einfahrt = chargeOf(sec).drive;
     for (const k of ketten) {
       const hier = masten.filter((m) => m.z === k.z).sort((a, b) => a.x - b.x);

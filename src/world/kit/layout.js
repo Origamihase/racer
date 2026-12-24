@@ -16,8 +16,8 @@ import { BAHN, NIEDRIG_BIS, SCHILD, WEGWEISER, modellBauten, modellBelegt, model
 import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map/rivers.js';
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
-import { planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
-import { grossstadt } from './grossstadt-plan.js';
+import { KETTE, kettenImWeg, kettenStellen, planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
+import { glatt, grossstadt } from './grossstadt-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { amStueck, inHuelle } from '../../util.js';
 
@@ -649,7 +649,8 @@ export function sightDistance(plan, f, max = 120) {
  * landmarks ([{ name, slot }] aus landmarkFor), signName (Name auf dem Ortsschild, Standard signName(place.name)),
  * nextName (nächster Ort, klein unter dem Ortsende-Schild), charge ({ u, kind, stop }: ein Ladepark rechts, Abschnitt 1c;
  * dann plan.charge = { u, x, kind, park }), markt (Weihnachtsmarkt auf dem Hauptplatz: marktOf in data-weihnachtsmarkt.js;
- * dann plan.markt, siehe weihnachtsmarkt-plan.js) }. Für den Straßenbau, der Fahrbahn, Bordstein und Gehweg
+ * dann plan.markt, siehe weihnachtsmarkt-plan.js), marktBucht (das ganze Jahr: der Meter, an dem dort im Advent die Parklücke
+ * endet, damit die Allee einer Großstadt den Lichterketten Platz lässt) }. Für den Straßenbau, der Fahrbahn, Bordstein und Gehweg
  * selbst baut: mainKind (Art des Hauptbrunnens, z. B. goalKind(place)), pavement: false (keine Gehwegkacheln),
  * signs: false (keine Ortsschilder) und island = { u, x, y, r, ry, u0, u1, kerb(u) }: der Hauptbrunnen steht auf einer
  * Insel mitten in der Straße (Mitte (x, −u), Höhe y, Drehung ry), die sich dafür von u0 bis u1 nach links weitet
@@ -842,7 +843,7 @@ export function* planOrt(place, opts = {}) {
   // Großstadt (grossstadt-plan.js): Häuserblöcke von fünf bis dreizehn Geschossen und Hochhäuser statt der Reihenhäuser und
   // Läden der kleineren Orte, gepflasterte Plätze statt Rasen
   const stadt = size === 'gross' && !modell && opts.has?.('shopBakery@gruenderzeit-gross')
-    ? grossstadt({ place, prof, len, uc, infoOf, zufall: rng(hashKey('Großstadt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, lineD, touches, kasten: aabbOf })
+    ? grossstadt({ place, prof, len, uc, infoOf, rng, zufall: rng(hashKey('Großstadt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, lineD, touches, kasten: aabbOf })
     : null;
   // vor dem Platz stehen drei Poller auf dem Streifen (unten gesetzt), dort parkt niemand: von wo bis wo (m), mit Abstand
   const poller = { u: sq.u0 - 2, von: sq.u0 - 2 - 1.35 - 1.2, bis: sq.u0 - 2 + 1.35 + 1.2 };
@@ -1077,42 +1078,8 @@ export function* planOrt(place, opts = {}) {
     yield* planModellBrunnen();
   }
 
-  // --- 2. Weitere Brunnen in größeren Orten: auf eigenen kleinen Plätzen links ------------------------------------
-  const extras = modell ? [] : special && size === 'gross' ? EXTRA.gross.slice(1) : EXTRA[size];
-  // am Fluss liegt der erste 100 m vor dem Ufer; einer, der ins Band fiele, rückt hinter den Fluss
-  const bandL = band[-1];
-  let side2u = bandL ? Math.min(len * 0.25, bandL.u0 - 100) : len * 0.25;
-  for (const kind of extras) {
-    yield;
-    const info = infoOf(kind);
-    const r = info.r ?? info.w / 2;
-    const w2 = Math.ceil((2 * r + 6) / 8) * 8;
-    const d2 = Math.ceil((2 * r + 4) / 8) * 8;
-    let u2 = Math.round(side2u + w2 / 2);
-    if (bandL && u2 + w2 / 2 > bandL.u0 - 8 && u2 - w2 / 2 < bandL.u1 + 8) u2 = Math.ceil(bandL.u1 + 8 + w2 / 2);
-    if (u2 + w2 / 2 > len - 40) break;
-    if (Math.abs(u2 - uc) < S / 2 + w2 / 2 + 20) {
-      side2u = uc + S / 2 + 30;
-      continue;
-    }
-    const sq2 = { kind: 'extra', side: -1, u0: u2 - w2 / 2, u1: u2 + w2 / 2, d0: lineD, d1: lineD + d2 };
-    plan.squares.push(sq2);
-    busy.push({ side: -1, u0: sq2.u0, u1: sq2.u1 });
-    for (let u = sq2.u0 + 4; u < sq2.u1; u += 8) for (let d = lineD + 4; d < sq2.d1; d += 8) add(plazaKind, sx(-1, d), 0, -u, 0);
-    yield;
-    // jeder Ort seine eigene Spielart (Trinkbrunnen in Farbe mit Figürchen, Schwanenteich, Kugel-Wasserspiel …)
-    placeFountain(kind, -1, lineD + d2 / 2, u2, 0, { def: extraVariant(place.key ?? place.name, kind, profileOf(place).looks.map(([l]) => l), hashKey) });
-    add(lamp, sx(-1, lineD + d2 / 2 + r + 1.3), top, -(u2 - r * 0.5), 0);
-    add('bench', sx(-1, lineD + d2 - 1.0), top, -(u2 + r * 0.4), Math.PI / 2);
-    // Baum in der hinteren Ecke, wenn seine Krone den Brunnen nicht berührt; sonst ein Blumenkübel
-    const td = lineD + d2 - 2.1;
-    const tu = u2 + w2 / 2 - 2.1;
-    const roomy = Math.max(Math.abs(td - (lineD + d2 / 2)), Math.abs(tu - u2)) >= r + 2.1;
-    add(roomy ? pick(rnd, ['streetTree', 'streetTreeTall']) : 'flowerTub', sx(-1, td), top, -tu, rnd() * 6);
-    yield;
-    if (people) add(pick(rnd, ['mann_stand', 'frau_stand', 'opa_stand']), sx(-1, lineD + 1), top, -(u2 + r + 1), Math.PI);
-    side2u = u2 + w2 / 2 + 60 + rnd() * 60;
-  }
+  // --- 2. Weitere Brunnen in größeren Orten: auf eigenen kleinen Plätzen (in der Großstadt nach den Wahrzeichen) ----
+  if (!stadt) yield* planNebenbrunnen();
 
   // was planTiefe zuletzt aufräumt, sobald feststeht, welche Häuser bleiben (Abschnitt 9b unten)
   let tiefeAufraeumen = null;
@@ -1385,6 +1352,54 @@ export function* planOrt(place, opts = {}) {
   }
 
   /**
+   * Weitere Brunnen in größeren Orten, jeder auf seinem eigenen kleinen Platz (2): links, der erste nach einem Viertel des
+   * Orts. In der Großstadt liegen sie in jeder woanders, auch rechts (grossstadt-plan.js plaetze), und sie weichen den
+   * Lücken vor den Wahrzeichen aus: Dort sind sie erst nach Abschnitt 3 an der Reihe.
+   */
+  function* planNebenbrunnen() {
+    const extras = modell ? [] : special && size === 'gross' ? EXTRA.gross.slice(1) : EXTRA[size];
+    const weite = (kind) => {
+      const info = infoOf(kind);
+      const r = info.r ?? info.w / 2;
+      return { r, w2: Math.ceil((2 * r + 6) / 8) * 8, d2: Math.ceil((2 * r + 4) / 8) * 8 };
+    };
+    // am Fluss liegt der erste 100 m vor dem Ufer; einer, der ins Band fiele, rückt hinter den Fluss
+    const bandL = band[-1];
+    let side2u = bandL ? Math.min(len * 0.25, bandL.u0 - 100) : len * 0.25;
+    const wo = stadt?.plaetze({ breiten: extras.map((kind) => weite(kind).w2), busy, platz: S });
+    for (const [i, kind] of extras.entries()) {
+      yield;
+      if (wo && !wo[i]) continue;
+      const { r, w2, d2 } = weite(kind);
+      const side = wo ? wo[i].side : -1;
+      let u2 = wo ? wo[i].u : Math.round(side2u + w2 / 2);
+      if (bandL && u2 + w2 / 2 > bandL.u0 - 8 && u2 - w2 / 2 < bandL.u1 + 8) u2 = Math.ceil(bandL.u1 + 8 + w2 / 2);
+      if (u2 + w2 / 2 > len - 40) break;
+      if (Math.abs(u2 - uc) < S / 2 + w2 / 2 + 20) {
+        side2u = uc + S / 2 + 30;
+        continue;
+      }
+      const sq2 = { kind: 'extra', side, u0: u2 - w2 / 2, u1: u2 + w2 / 2, d0: lineD, d1: lineD + d2 };
+      plan.squares.push(sq2);
+      busy.push({ side, u0: sq2.u0, u1: sq2.u1 });
+      for (let u = sq2.u0 + 4; u < sq2.u1; u += 8) for (let d = lineD + 4; d < sq2.d1; d += 8) add(plazaKind, sx(side, d), 0, -u, 0);
+      yield;
+      // jeder Ort seine eigene Spielart (Trinkbrunnen in Farbe mit Figürchen, Schwanenteich, Kugel-Wasserspiel …)
+      placeFountain(kind, side, lineD + d2 / 2, u2, 0, { def: extraVariant(place.key ?? place.name, kind, profileOf(place).looks.map(([l]) => l), hashKey) });
+      add(lamp, sx(side, lineD + d2 / 2 + r + 1.3), top, -(u2 - r * 0.5), 0);
+      add('bench', sx(side, lineD + d2 - 1.0), top, -(u2 + r * 0.4), toRoad(side));
+      // Baum in der hinteren Ecke, wenn seine Krone den Brunnen nicht berührt; sonst ein Blumenkübel
+      const td = lineD + d2 - 2.1;
+      const tu = u2 + w2 / 2 - 2.1;
+      const roomy = Math.max(Math.abs(td - (lineD + d2 / 2)), Math.abs(tu - u2)) >= r + 2.1;
+      add(roomy ? pick(rnd, ['streetTree', 'streetTreeTall']) : 'flowerTub', sx(side, td), top, -tu, rnd() * 6);
+      yield;
+      if (people) add(pick(rnd, ['mann_stand', 'frau_stand', 'opa_stand']), sx(side, lineD + 1), top, -(u2 + r + 1), Math.PI);
+      side2u = u2 + w2 / 2 + 60 + rnd() * 60;
+    }
+  }
+
+  /**
    * Die Brunnenplätze der SkylineTV-LIVE-Stadt (2m): beide Seiten zugleich, immer auf der, die gerade weiter hinten
    * ist, damit sich rechts und links abwechseln. Jeder Platz bekommt den nächsten Brunnen der Liste (erst die Arten,
    * dann die Spielarten der Nebenbrunnen), wo ein Platz nicht hinpasst (Hauptplatz, Ladepark, Fluss), rückt er dahinter.
@@ -1569,6 +1584,8 @@ export function* planOrt(place, opts = {}) {
     for (const du of [-half + 3, half - 3]) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), sx(-1, lineD + 3), top, -(gu + du), rnd() * 6);
   }
 
+  if (stadt) yield* planNebenbrunnen();
+
   // --- 4. Häuserzeilen auf beiden Seiten --------------------------------------------------------------------------
   // Vor einem Wahrzeichen (linke Seite) stehen in Stadt und Großstadt niedrige Altstadthäuser: über eine Zeile der Höhe
   // Hr sieht man ein Stück im seitlichen Abstand X erst ab 1,2 + (Hr − 1,2) · X / 11 m, also hält die Altstadt die
@@ -1595,31 +1612,32 @@ export function* planOrt(place, opts = {}) {
     // Die kleinen Brunnenplätze: Davor bleibt frei, was die Sicht auf den Brunnen kreuzte (Abschnitt 6 räumte dort sonst das
     // Haus ab, auch ein Hochhaus), gepflastert wie der Platz, und hinten schließen Stadthäuser ihn ab
     for (const q of plan.squares.filter((p) => p.kind === 'extra')) {
-      const f = fountains.find((o) => o.x < STREET.curbL && o.u > q.u0 && o.u < q.u1);
-      const voll = (b) => busy.some((o) => o.side < 0 && o.u1 > b.u0 && o.u0 < b.u1);
-      const vor = { side: -1, u0: q.u0, u1: q.u0 };
-      for (const bis = f.u - vorplatz(f, sx(-1, lineD)); vor.u0 > bis && !voll({ u0: vor.u0 - 8, u1: vor.u0 });) {
+      const { side } = q;
+      const f = fountains.find((o) => o.x < STREET.curbL === side < 0 && o.u > q.u0 && o.u < q.u1);
+      const voll = (b) => busy.some((o) => o.side === side && o.u1 > b.u0 && o.u0 < b.u1);
+      const vor = { side, u0: q.u0, u1: q.u0 };
+      for (const bis = f.u - vorplatz(f, sx(side, lineD)); vor.u0 > bis && !voll({ u0: vor.u0 - 8, u1: vor.u0 });) {
         vor.u0 -= 8;
-        for (let d = lineD + 4; d < q.d1; d += 8) add(plazaKind, sx(-1, d), 0, -(vor.u0 + 4), 0);
+        for (let d = lineD + 4; d < q.d1; d += 8) add(plazaKind, sx(side, d), 0, -(vor.u0 + 4), 0);
       }
       busy.push(vor);
       vorplaetze.push({ ...vor, d1: q.d1 });
       yield;
       // (tiefer als die Häuser daneben: Die Wand reicht dann hinter sie, sonst sähe man an den Ecken hindurch)
       const mehr = q.d1 - lineD >= 16 ? 6 : 0;
-      const wand = { side: -1, x: sx(-1, q.d1 + 0.4), u0: vor.u0 - mehr, u1: q.u1 + mehr };
-      const b = aabbOf(-1, q.d1, q.d1 + 16, wand.u0, wand.u1);
+      const wand = { side, x: sx(side, q.d1 + 0.4), u0: vor.u0 - mehr, u1: q.u1 + mehr };
+      const b = aabbOf(side, q.d1, q.d1 + 16, wand.u0, wand.u1);
       // (nicht im Fluss, in einem Wahrzeichen oder im Blick darauf)
       const marken = plan.items.filter((it) => infoOf(it.name).kind === 'landmark').map((it) => aabb(it.fp));
-      if (marken.some((o) => touches(o, b)) || imBlick(-1, b) || (river && riverHits(river, b[0], b[1], wand.u0, wand.u1, river.bank + 2))) continue;
+      if (marken.some((o) => touches(o, b)) || imBlick(side, b) || (river && riverHits(river, b[0], b[1], wand.u0, wand.u1, river.bank + 2))) continue;
       yield* inHuelle(stumm, stadt.zeile(wand));
     }
     yield* inHuelle(stumm, stadt.zeilen({ busy, gaps, views, skyBoxes, imBlick, altstadt, hafen: harbour ? ['speicher1', 'speicher2'] : null }));
     // (was zwischen dem letzten Haus und dem Vorplatz übrig bleibt, wird mitgepflastert)
-    const flucht = plan.items.filter((it) => Math.abs(it.x - sx(-1, lineD)) < 0.1 && HOUSE_KINDS.has(infoOf(it.name).kind)).map((it) => -aabb(it.fp)[2]);
+    const flucht = (side) => plan.items.filter((it) => Math.abs(it.x - sx(side, lineD)) < 0.1 && HOUSE_KINDS.has(infoOf(it.name).kind)).map((it) => -aabb(it.fp)[2]);
     for (const v of vorplaetze) {
-      const ende = Math.max(0, ...flucht.filter((u) => u < v.u0 + 0.1));
-      if (v.u0 - ende > 0.4 && v.u0 - ende < 8) for (let d = lineD + 4; d < v.d1; d += 8) add(plazaKind, sx(-1, d), 0, -(v.u0 - 4), 0);
+      const ende = Math.max(0, ...flucht(v.side).filter((u) => u < v.u0 + 0.1));
+      if (v.u0 - ende > 0.4 && v.u0 - ende < 8) for (let d = lineD + 4; d < v.d1; d += 8) add(plazaKind, sx(v.side, d), 0, -(v.u0 - 4), 0);
     }
   } else for (const side of [1, -1]) {
     let u = 18 + rnd() * 6;
@@ -1769,9 +1787,29 @@ export function* planOrt(place, opts = {}) {
       u += 28 + rnd() * 4;
     }
   }
-  // Großstadt: die Allee am Bordstein (grossstadt-plan.js); was davon einen Brunnen verdeckte, räumt Abschnitt 6
+  // Der Weihnachtsmarkt (Abschnitt 9e) und seine Lichterketten: Am Bordstein bleibt frei, was auch die Laternen freilassen,
+  // Einfahrt des Ladeparks und Ufer, dazu die Querstraßen; und auch ihm gelten die Regeln der Abschnitte 6 bis 9 (Brunnen,
+  // Fluss, Stele, Masten) und der Platz von Walte
+  const marktStrasse = () => ({ u0: Math.min(sq.u0, isl?.u0 ?? sq.u0), u1: Math.max(sq.u1, isl?.u1 ?? sq.u1), len, leer: [...keep, ...gaps.map((g) => ({ side: g.side, u0: g.u, u1: g.u + g.breit }))] });
+  const nachRegeln = (it, info) => !fountains.some((f) => sightBlockers({ items: [it] }, f).length) &&
+    !(river && inRiver(it, RIVER_CLEAR)) && !(opts.charge?.stele && steleBlockers({ items: [it] }, opts.charge.stele, info).length) &&
+    !(opts.poles || []).some((cm) => poleBlockers({ items: [it] }, cm, info).length) &&
+    !touches(aabb(it.fp), [walteAt[0] - 0.6, walteAt[0] + 0.6, walteAt[2] - 0.6, walteAt[2] + 0.6]);
+  // Großstadt: die Allee am Bordstein (grossstadt-plan.js); was davon einen Brunnen verdeckte, räumt Abschnitt 6. Wo im Advent
+  // ein Weihnachtsmarkt steht, bleiben die Stellen für seine Lichterketten das ganze Jahr ohne Baum
+  let ketten;
+  if (stadt?.mitAllee && opts.marktBucht) {
+    const { u0, u1, leer } = marktStrasse();
+    const [hw, hd] = KETTE.mast.map((m) => m / 2);
+    ketten = kettenStellen({
+      strasse: { u0: glatt(u0), u1: glatt(u1), len: glatt(len), leer: leer.map((q) => ({ u0: glatt(q.u0), u1: glatt(q.u1) })) }, bucht: glatt(opts.marktBucht),
+      sx, touches, stoert: kettenImWeg(plan.items, { infoOf, aabb, touches, top, sx, len }),
+      frei: (u) => [1, -1].every((side) => nachRegeln({ name: lamp, fp: { cx: sx(side, KETTE.d), cz: -u, hw, hd, ang: 0, h: 6.4 } }, infoOf)),
+    });
+    yield;
+  }
   if (stadt) yield* inHuelle(stumm, stadt.allee({
-    items: plan.items, aabb, views, gaps, top,
+    items: plan.items, aabb, views, gaps, top, ketten,
     leer: (side, u) => [...plan.squares, ...keep].some((q) => q.side === side && u > q.u0 - 1 && u < q.u1 + 1),
   }));
   // Kleinkram, der in einer Türstufe, Treppe, einem Erker oder einer Auslage stünde, rückt zur Seite (vorbauRaeumen)
@@ -1908,15 +1946,9 @@ export function* planOrt(place, opts = {}) {
   }
   yield;
   // --- 9e. Weihnachtsmarkt (opts.markt, data-weihnachtsmarkt.js) statt der Marktstände. Zuletzt und mit eigenem Zufall: Der
-  // übrige Ort bleibt Stück für Stück derselbe. Auch ihm gelten die Regeln von oben (Brunnen, Fluss, Stele, Masten, Walte)
+  // übrige Ort bleibt Stück für Stück derselbe
   if (opts.markt) {
-    const frei = (it) => !fountains.some((f) => sightBlockers({ items: [it] }, f).length) &&
-      !(river && inRiver(it, RIVER_CLEAR)) && !(st && steleBlockers({ items: [it] }, st, infoRest).length) &&
-      !(opts.poles || []).some((cm) => poleBlockers({ items: [it] }, cm, infoRest).length) &&
-      !touches(aabb(it.fp), [walteAt[0] - 0.6, walteAt[0] + 0.6, walteAt[2] - 0.6, walteAt[2] + 0.6]);
-    // (am Bordstein bleibt frei, was auch die Laternen freilassen: Einfahrt des Ladeparks und Ufer; dazu die Querstraßen)
-    const strasse = { u0: Math.min(sq.u0, isl?.u0 ?? sq.u0), u1: Math.max(sq.u1, isl?.u1 ?? sq.u1), len, leer: [...keep, ...gaps.map((g) => ({ side: g.side, u0: g.u, u1: g.u + g.breit }))] };
-    planMarkt(plan, opts.markt, { sq, uc, centre, md, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei, fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, vorbau: stadt ? 1 : 0, strasse });
+    planMarkt(plan, opts.markt, { sq, uc, centre, md, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei: (it) => nachRegeln(it, infoRest), fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, vorbau: stadt ? 1 : 0, strasse: marktStrasse(), ketten });
   }
   yield;
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
