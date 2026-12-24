@@ -622,6 +622,28 @@ export class NaviScreen {
     return act && ins.dist < 1200 ? clamp(fitQ(ins.dist), 0.5, 1.6) : 0.6;
   }
 
+  /**
+   * Beim Laden: Was das erste Navi-Ziel sonst mitten in der Fahrt aufbaut, das erste Stück Karte (mapview.js vorwaermen) und
+   * die Schriften. Ansage und Zielzeile probieren ihren Text von groß nach klein, und jede Größe, die der Browser noch nicht
+   * kennt, kostet eine Suche nach ihren Zeichen (24.12.2026, auf dem Laptop des Besitzers zusammen 34 ms in einem Bild).
+   */
+  vorwaermen(ctx) {
+    this.painter.vorwaermen();
+    ctx.save();
+    for (const [weight, von, bis, text] of SCHRIFTEN) {
+      for (let px = von; px <= bis; px++) {
+        ctx.font = `${weight} ${px}px ${FONT}`;
+        ctx.measureText(text);
+      }
+    }
+    ctx.restore();
+  }
+
+  /** Ein Bild, in dem der Bildschirm nicht neu zeichnet: Die Karte arbeitet an ihren nächsten Ausschnitten weiter. */
+  voraus() {
+    if (this.tilt) this.painter.tiltVoraus(this.budget);
+  }
+
   draw(ctx, x0, y0, w, h, st, step = 1 / 15) {
     const t0 = performance.now();
     const nav = st.nav;
@@ -779,9 +801,10 @@ export class NaviScreen {
     }
     if (cw < 1) this.drawMapGround(ctx, m, T, theme, hop, mapOpt);
     else if (this.tilt) {
-      // die Karte für ihre Rückkehr vorbereiten (ein neues Ziel kann jederzeit kommen): die Reserve für den Überblick und
-      // den vorderen Ausschnitt im Maßstab hier, mit dem das Hinauszoomen beginnt
-      this.painter.drawTilted(null, this.tv, mapOpt);
+      // die Karte für ihre Rückkehr vorbereiten (ein neues Ziel kann jederzeit kommen): nur die Reserve für den Überblick.
+      // Der vordere Ausschnitt entsteht, wenn er zu sehen ist: Bis zum 24.12.2026 zog er unter der Nahansicht mit und
+      // machte zwei Drittel aller Stücke aus, nur um in den ersten Zehnteln eines Überblicks durchzuschimmern
+      this.painter.drawTilted(null, this.tv, { ...mapOpt, front: false });
     }
     if (cw > 0) {
       ctx.globalAlpha = cw;
@@ -2645,6 +2668,10 @@ function naviLineSim(ins, hop) {
   }
   return { lead: '', forms: [[N(head || 'Der Straße folgen')]] };
 }
+
+// Die Schriften der Ansage (29 und 34 px, bis 70 % davon) und der Zielzeile (21 bis 15 px): Stärke, von, bis, Zeichen
+const ZEICHEN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜabcdefghijklmnopqrstuvwxyzäöüß0123456789 .,-·';
+const SCHRIFTEN = [[600, 20, 29, ZEICHEN], [700, 24, 34, ZEICHEN], [700, 15, 21, '⛲' + ZEICHEN]];
 
 /** Text in die Breite: erst die Schrift von px bis minPx verkleinern, dann kürzen (setzt ctx.font). */
 function shrink(ctx, text, maxW, weight, px, minPx) {

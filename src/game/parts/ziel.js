@@ -271,6 +271,7 @@ export class ZielPart {
     const p = this.player;
     const nv = this.navi;
     const A = this.auction;
+    if (nv.opening && !nv.changes) nv.vorrechnen();
     // (ein Zwischenstopp, zwischenstopp.js: Solange abgestimmt wird, ruhen die Gebote)
     this.zwischenTick();
     // 5 km vor dem Brunnen oder an der Ausfahrt zum Ziel fällt der Zuschlag: Ab da steht das Ziel fest, und bis zur

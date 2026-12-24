@@ -261,6 +261,7 @@ export class WorldNavi {
     this.listKey = '';
     // die erste Runde des Streams läuft noch (siehe OPENING): bis zum ersten Halt am Brunnen oder Vorbeirollen
     this.opening = true;
+    this.vorab = null; // Orte, deren Routen vorrechnen() noch sucht
     // so viele Sekunden bleiben der Runde noch (TAKT round; Game.bidTargets setzt es vor jeder Wahl)
     this.budget = TAKT.round;
   }
@@ -460,18 +461,35 @@ export class WorldNavi {
     return ETAPPEN.vorliebe[t.special] ?? 1;
   }
 
+  /** Die Orte, zu denen eine Straße führt, nach Fahrzeit laut Karte (D, ahead wie in nearby). */
+  pool(trip, D, ahead) {
+    const pool = [];
+    for (const t of this.targets) {
+      const secs = D.toPlace(t.place).secs;
+      if (isFinite(secs) && t.place !== trip.home && !ahead.includes(t.place)) pool.push({ place: t.place, secs });
+    }
+    return pool.sort((a, b) => a.secs - b.secs);
+  }
+
+  /**
+   * Vor dem ersten Gebot, je Bild ein Ort (Game.updateNavi): Die Route zu jedem der nächsten Orte ist eine Suche über die
+   * ganze Karte, und trip.whatIf merkt sie sich. Sonst suchte das Bild des ersten Gebots alle auf einmal (24.12.2026,
+   * auf dem Laptop des Besitzers 42 bis 67 ms); an der Wahl ändert es nichts.
+   */
+  vorrechnen() {
+    const trip = this.trip;
+    if (!this.vorab) this.vorab = this.pool(trip, trip.distances(true), []).slice(0, OPENING.pool);
+    const next = this.vorab.shift();
+    if (next) trip.whatIf(next.place, true);
+  }
+
   /**
    * Die Orte, die in der ersten Runde zur Wahl stehen (siehe OPENING): Ortsindex → Sekunden Fahrt im Tempo des Navis.
    * D: Entfernungen laut Karte von hier (für die Vorauswahl), ahead: Orte, durch die der Wagen ohnehin gleich fährt.
    */
   nearby(trip, D, ahead) {
     const O = OPENING;
-    const pool = [];
-    for (const t of this.targets) {
-      const secs = D.toPlace(t.place).secs;
-      if (isFinite(secs) && t.place !== trip.home && !ahead.includes(t.place)) pool.push({ place: t.place, secs });
-    }
-    pool.sort((a, b) => a.secs - b.secs);
+    const pool = this.pool(trip, D, ahead);
     const rows = [];
     // (liegen zu viele der nächsten hinter dem Wagen, geht die Suche weiter, bis min Orte gefunden sind – außer mit
     // eingeplantem Ladestopp: führt der Weg zu ihm über ein Wenden, wendet er zu jedem Ort, und die Suche liefe für
