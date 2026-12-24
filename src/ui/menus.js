@@ -19,7 +19,7 @@ import { places } from '../map/graph.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
 import { drawQuote } from './quotechart.js';
 import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
-import { LIBRARIES, MEDIA } from './nachweise.js';
+import { LIBRARIES, MEDIA, SPIEL_LIZENZ } from './nachweise.js';
 import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken, FULLSCREEN_KEY } from './fullscreen.js';
 import { AKTIONEN } from './touch.js';
 import { controlRows, keysOf, padOf, keyName } from './controls.js';
@@ -1485,6 +1485,10 @@ export class Menus {
     // welche, sagt die Liste MEDIA unter „Musik und Töne“, die tools/auslieferung-test.mjs gegen docs/ prüft)
     p('OMI ist der Boardcomputer auf dem Armaturenbrett. Alle Grafiken, die Stimmen und die meisten Geräusche entstehen direkt im Browser, ohne Bilddateien; welche Tondateien dazukommen, steht unten unter „Musik und Töne“.');
     ext(card, 'SkylineTV LIVE Wiki öffnen', 'https://skylinetv.live/wiki/index.php?title=Hauptseite');
+    // die Lizenz des Spiels selbst (src/ui/nachweise.js, LICENSE.md)
+    const lizenz = el('div', 'credits', card);
+    el('h3', '', lizenz, 'Lizenz');
+    ext(el('p', '', lizenz, SPIEL_LIZENZ.text), SPIEL_LIZENZ.name, SPIEL_LIZENZ.url);
     // Kartendaten: Quelle, Lizenz und was angepasst wurde (src/map/credits.js); die Hinweise der Höhenquellen stehen
     // im Wortlaut dahinter – aufgeklappt mit einem Knopf, damit die Karte kurz bleibt
     const credits = el('div', 'credits', card);
