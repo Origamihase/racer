@@ -578,6 +578,7 @@ export function pkwBau(typ, stufe, { polizei = false } = {}) {
   const n = new Netz();
   // (Feinheiten des Gesichts und wie rund ihre Ecken sind: models/gesicht.js)
   K.stufe = stufe;
+  K.polizei = polizei;
   K.fein = stufe === 0;
   K.rund = K.fein ? 3 : 0;
   if (polizei) K.fuge = 'rahmen'; // (auf Blau wäre der dunkle Lack der Fugen heller als das Band)

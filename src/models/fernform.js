@@ -14,7 +14,7 @@
 // Sattelzugs für die Ferne (planeFern). Geprüft in tools/fernverkehr-test.mjs und tools/autobau-test.mjs.
 import * as THREE from 'three';
 import { W, METALL_MAX, REGENLICHT_GLSL } from '../curve.js';
-import { PAL } from '../world/kit/palette.js';
+import { LACK as FARBE, PAL } from '../world/kit/palette.js';
 
 /** Spalten der Palette (eine je Teil); eine Textur-Koordinate u gehört zur Spalte u · SPALTEN − 0,5. */
 export const SPALTEN = 64;
@@ -76,7 +76,7 @@ export const POLIZEI_LACK = 0xd9dde2;
 /** Aus einer Liste nach der Lackfarbe wählen (n: der wievielte Griff). */
 const nachLack = (z, liste, n) => liste[(Math.imul((z.farbe ?? 0) ^ (n * 0x9e3779b9), 0x85ebca6b) >>> 11) % liste.length];
 const jemand = (z) => z.farbe === POLIZEI_LACK || nachLack(z, [true, false, true, false, false], 7);
-// (zur Uniform gehört eine dunkle Mütze: Sie sitzt, wo sonst die Haare sind)
+// Haaransatz unter der Dienstmütze und ihr Schirm.
 const haar = (z, n) => (z.farbe === POLIZEI_LACK ? PAL.ink : nachLack(z, HAAR, n));
 const kleidung = (z, n) => (z.farbe === POLIZEI_LACK ? PAL.marine : nachLack(z, KLEIDUNG, n));
 // Fahrer und Beifahrer teilen sich das Netz. Auch die Lichtpunkte der Augen verschwinden mit dem Beifahrer.
@@ -146,6 +146,11 @@ const TEILE = [
   // Wohnmobil: die beiden Zierstreifen
   ['zierA', { f: () => lin(PAL.door[0]), ...LACK }],
   ['zierB', { f: () => lin(PAL.roof[2]), ...LACK }],
+  // Beide im Streifenwagen tragen dieselbe Uniform. Diese vier Spalten benutzt nur das Polizeinetz.
+  ['dienst', { insasse: true, f: () => hinterGlas(PAL.marine, 0.1), ...GLANZ }],
+  ['band', { insasse: true, f: () => hinterGlas(PAL.frame, 0.19), ...GLANZ }],
+  ['knopf', { insasse: true, f: () => hinterGlas(PAL.gold, 0.1), ...GLANZ }],
+  ['uniform', { insasse: true, f: () => hinterGlas(FARBE.kornblume, 0.14), ...GLANZ }],
 ];
 if (TEILE.length > SPALTEN) throw new Error('fernform.js: mehr Spalten, als die Palette hat');
 /** Nummer der Spalte je Teil. */

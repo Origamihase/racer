@@ -462,12 +462,12 @@ function wischer(n, K, g) {
  * Genähte Gesichter für die Nahform. Maße in Millimetern um die Kopfmitte, auch für das höhere Fahrerhaus.
  * Im Profil sieht man nur ein Auge und die runde Nase vor der Wange. Die Lichtpunkte liegen über den Knopfaugen.
  */
-export function pluesch(x, y, k, zeichne, profil = false) {
+export function pluesch(x, y, k, zeichne, profil = false, dienst = false) {
   const teil = (u, farbe, lage = 6) => zeichne(u.map(([a, b]) => [x + a * k / 1000, y + b * k / 1000]), farbe, lage);
   if (!profil) {
     // Eine hellere Stoffbahn im Gesicht, über den Rand fällt der Pony aus Wollsträhnen.
     teil(oval(0, -30, 91, 60, 12), 'stoff', 5);
-    for (const a of [-55, -10, 40]) teil(oval(a, 52, 34, 26, 6), 'haare');
+    if (!dienst) for (const a of [-55, -10, 40]) teil(oval(a, 52, 34, 26, 6), 'haare');
   }
   for (const seite of profil ? [-1] : [-1, 1]) {
     const a = seite * (profil ? 56 : 43);
@@ -484,6 +484,7 @@ export function pluesch(x, y, k, zeichne, profil = false) {
   }
   teil(oval(0, -23, 19, 14, 6), 'wange');
   for (const u of ring(0, -34, 33, 28, 9, 4, 0.59, 0.91)) teil(u, 'garn');
+  if (dienst) return;
   // Heftstiche am Kragen
   for (const [i, u] of ring(0, -87, 90, 55, 9, 7, 0.56, 0.94).entries()) if (i % 2 === 0) teil(u, 'naht');
 }
@@ -502,8 +503,25 @@ export function lenkrad(x, y, k, zeichne) {
  * ist dort fünf Bildpunkte hoch, und fern bleiben Jacke und Gesicht).
  * Gezeichnet auf dem Glas, dort, wo man sie aus einiger Entfernung in Augenhöhe durch die Scheibe sähe.
  */
+// Dienstmütze wie bei der Fußstreife (figur.js). Der Umriss liegt auf dem jeweiligen Glas.
+// Die zweite Person trägt die gleiche Uniform. Darum dürfen sich beide die gespiegelten Flächen teilen.
+function dienstmuetze(glas, n, abbilden, profil, nah) {
+  const teil = (u, farbe, lage) => glas.auflegen(n, abbilden(u), farbe, { lage, ueber: 0.0092 + 0.0008 * (lage - 6) });
+  const heckblick = profil === 'heck';
+  const seite = profil === 'seite';
+  const b = heckblick ? 90 : 135;
+  teil([[-b + 22, 59], [b - 22, 59], [b, 108], ...(nah ? [[0, 123]] : []), [-b, 108]], 'dienst', 7);
+  teil([[-b + 24, 39], [b - 24, 39], [b - 16, 68], [-b + 16, 68]], 'band', 8);
+  if (heckblick) return;
+  if (nah) {
+    teil(seite ? [[-160, 22], [-74, 25], [-38, 48], [-105, 48]] : [[-111, 44], [-70, 29], [70, 29], [111, 44]], 'haare', 9);
+  }
+  if (!seite) teil(nah ? oval(0, 91, 19, 19, 6) : [[-22, 76], [22, 76], [0, 112]], 'knopf', 9);
+}
+
 function insassen(n, K) {
   const { auf, front, heck, saeule, rand, p, kante, langV, langH } = K;
+  const { polizei } = K;
   const eckig = !K.rund;
   const fern = K.stufe === 2;
   const sitz = 0.37; // Mitte eines Sitzes quer
@@ -526,7 +544,7 @@ function insassen(n, K) {
   const yK = gurt + 0.3 * k; // Mitte des Kopfs
   const rechts = (fn) => n.beide(fn);
   // durch die Frontscheibe
-  for (const u of fern ? [] : lehne(yS)) {
+  for (const u of fern || polizei ? [] : lehne(yS)) {
     rechts(() => auf.front.auflegen(n, V(u), 'sitz', lagen[0]));
     auf.front.auflegen(n, V(u), 'sitz', { ...lagen[0], links: true });
   }
@@ -535,24 +553,42 @@ function insassen(n, K) {
   const mensch = [
     [kasten(sitz, yS - 0.01, 0.2 * k, 0.13 * k, fern ? min(0.17 * k, 0.21 * k - 0.04) : 0.17 * k, 0.06), 'jacke', 1],
     [fern ? kasten(sitz, yK - 0.088 * k, 0.066 * k, 0.066 * k, 0.118 * k, 0) : kopf(sitz, yK, (eckig ? 0.075 : 0.105) * k, 0.1 * k), 'gesicht', 3],
-    ...(fern ? [] : [[kasten(sitz, yK + 0.03 * k, (eckig ? 0.083 : 0.108) * k, (eckig ? 0.062 : 0.077) * k, 0.085 * k, 0.04), 'haare', 2]]),
+    ...(fern || polizei ? [] : [[kasten(sitz, yK + 0.03 * k, (eckig ? 0.083 : 0.108) * k, (eckig ? 0.062 : 0.077) * k, 0.085 * k, 0.04), 'haare', 2]]),
   ];
   for (const [u, farbe, l] of mensch) {
+    if (polizei && farbe === 'jacke') {
+      auf.front.auflegen(n, V(u), 'uniform', lagen[l]);
+      continue;
+    }
     auf.front.auflegen(n, V(u), farbe, { ...lagen[l], links: true });
     rechts(() => auf.front.auflegen(n, V(u), farbe + '2', lagen[l]));
+  }
+  if (polizei) {
+    const bild = (u) => V(u.map(([x, y]) => [sitz + x * k / 1000, yK + y * k / 1000]));
+    dienstmuetze(auf.front, n, bild, 'front', !eckig);
+    // Heller Hemdkragen, dunkle Krawatte und kurze Schulterklappen.
+    auf.front.auflegen(n, bild([[-78, -107], [0, -180], [78, -107]]), 'band', { ueber: 0.0071, lage: 5 });
+    if (!eckig) auf.front.auflegen(n, bild([[-20, -114], [0, -203], [20, -114]]), 'dienst', { ueber: 0.008, lage: 6 });
+    for (const s of [-1, 1]) auf.front.auflegen(n, bild([[88 * s, -120], [146 * s, -138], ...(eckig ? [] : [[146 * s, -120]]), [88 * s, -102]]), 'band', lagen[2]);
   }
   const stickerei = (lage) => ({ ueber: lagen[2].ueber + (lage - 5) * 0.0008, lage });
   if (!eckig) {
     pluesch(sitz, yK, k, (u, farbe, lage) => {
       auf.front.auflegen(n, V(u), farbe, { ...stickerei(lage), links: true });
       rechts(() => auf.front.auflegen(n, V(u), farbe + '2', stickerei(lage)));
-    });
-    lenkrad(sitz, gurt + 0.02, k, (u, farbe, lage) => auf.front.auflegen(n, V(u), farbe, { ...stickerei(lage), links: true }));
+    }, false, polizei);
+    lenkrad(sitz, gurt + 0.02, k, (u, farbe, lage) => auf.front.auflegen(n, V(u), farbe, { ...stickerei(polizei ? lage + 3 : lage), links: true }));
   }
   // durch die Heckscheibe: vorn die Kopfstütze und der Kopf am Steuer, davor die Rückbank
   if (p.rear !== 'box' && !fern) {
-    rechts(() => auf.heck.auflegen(n, H(kasten(0.33, gurt + 0.23 * k, 0.085, 0.075, 0.11 * k, 0.03)), 'sitz', lagen[0]));
-    auf.heck.auflegen(n, H(kopf(0.33, gurt + 0.3 * k, 0.07 * k, 0.09 * k)), 'haare', { ...lagen[0], links: true });
+    if (!polizei) rechts(() => auf.heck.auflegen(n, H(kasten(0.33, gurt + 0.23 * k, 0.085, 0.075, 0.11 * k, 0.03)), 'sitz', lagen[0]));
+    if (polizei) {
+      // Die Laufschrift reicht zu beiden Seiten bis 45 cm. Im schmalen Streifen daneben
+      // bleiben Kopf und Mützenband der jeweiligen Seite auch von hinten erkennbar.
+      const bild = (u) => H(u.map(([x, y]) => [0.517 + x * k / 1000, gurt + (0.242 + y / 1000) * k]));
+      auf.heck.auflegen(n, bild([[-65, -55], [65, -55], [74, 52], [-74, 52]]), 'haare', lagen[1]);
+      dienstmuetze(auf.heck, n, bild, 'heck', !eckig);
+    } else auf.heck.auflegen(n, H(kopf(0.33, gurt + 0.3 * k, 0.07 * k, 0.09 * k)), 'haare', { ...lagen[0], links: true });
     if (p.rear !== 'coupe') auf.heck.auflegen(n, H(kasten(0.36, K.hinten + 0.05, 0.13, 0.11, 0.13 * k, 0.04)), 'sitz', lagen[1]);
   }
   // durch die vordere Seitenscheibe: Lehne und Kopfstütze, auf der linken Seite der Mensch am Steuer
@@ -560,13 +596,25 @@ function insassen(n, K) {
   const s = (liste) => liste.map(([u, t]) => [uS + u, lerp(rand(uS) + 0.04, kante(uS) - 0.03, t)]);
   const stuhl = eckig ? [s([[-0.01, 0], [0.17, 0], [0.27, 0.8], [0.14, 0.8]])]
     : [ecken(K, s([[-0.01, 0], [0.17, 0], [0.24, 0.5], [0.1, 0.5]]), 0.04), ecken(K, s([[0.13, 0.56], [0.24, 0.56], [0.27, 0.84], [0.17, 0.84]]), 0.03)];
-  for (const u of fern ? [] : stuhl) auf.seite.auflegen(n, u, 'sitz', lagen[0]);
-  const [mitteK] = s([[0.05, 0.68]]);
+  for (const u of fern || polizei ? [] : stuhl) auf.seite.auflegen(n, u, 'sitz', lagen[0]);
+  const [mitteK] = s([polizei ? [0.115, 0.655] : [0.05, 0.68]]);
   if (fern) {
     // (die Seitenscheibe liegt hier eine Lage tiefer: baueSeitenscheiben)
     const o = { ueber: 0.006, lage: 2, links: true };
     auf.seite.auflegen(n, s([[-0.17, 0], [0.12, 0], [0.16, 0.42], [-0.02, 0.44]]), 'jacke', o);
     auf.seite.auflegen(n, s([[-0.03, 0.46], [0.09, 0.46], [0.07, 0.8], [-0.04, 0.8]]), 'gesicht', o);
+    return;
+  }
+  if (polizei) {
+    const bild = (u) => u.map(([x, y]) => [mitteK[0] + x * k / 1000, mitteK[1] + y * k / 1000]);
+    auf.seite.auflegen(n, s([[-0.095, 0], [0.225, 0], [0.218, 0.42], [0.034, 0.44]]), 'uniform', lagen[1]);
+    auf.seite.auflegen(n, kopf(...mitteK, 0.09 * k, 0.105 * k), 'gesicht', lagen[3]);
+    dienstmuetze(auf.seite, n, bild, 'seite', !eckig);
+    auf.seite.auflegen(n, bild([[-68, -139], [60, -161], ...(eckig ? [] : [[60, -137]]), [-68, -115]]), 'band', lagen[2]);
+    if (!eckig) {
+      auf.seite.auflegen(n, bild([[36, 44], [45, -32], [97, -55], [94, 44]]), 'haare', lagen[2]);
+      pluesch(...mitteK, k, (u, farbe, lage) => auf.seite.auflegen(n, u, farbe, stickerei(lage)), true, true);
+    }
     return;
   }
   for (const [u, farbe, l] of [
