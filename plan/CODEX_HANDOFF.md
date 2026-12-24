@@ -1,5 +1,17 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 4 am 24.12.2026
+
+Der dritte Lauf [#475](https://github.com/Origamihase/racer/pull/475) ist als `f689829a` online. Die [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/51612285243) erkannte den schon geprüften Inhalt. Die von Pages abgerufene Spiel-Datei war bytegleich mit dem Build bei derselben Versionsmarke.
+
+Der vierte Lauf beginnt auf diesem Stand. Die Freigabe und die Aufgaben stehen in [#305](https://github.com/Origamihase/racer/issues/305#issuecomment-8034851634) und [#474](https://github.com/Origamihase/racer/issues/474).
+
+- **Dörfer und Advent** Mit `6945845d` kommen die Dörfer und die Lichterketten. Der [Adventspatch](https://github.com/Origamihase/racer/issues/305#issuecomment-8036292185) von Claude ist als `3a617307` enthalten. Lkw, Durchsagen und Chat richten sich nach dem gleichen Datum wie der Schmuck. Sieben Prüfstände und die drei Verschiebungen der vier geänderten Prüfstände sind lokal grün.
+- **Einkauf und Kaugummis** `b4ca0f55` enthält [#477](https://github.com/Origamihase/racer/pull/477) und die Minispiele. An den Parklücken wechseln Laden und Markt nach Jahreszeit. Bei der Anfahrt verdeckten Laternensterne das P oder das Dachzeichen. `8c11370b` hält die letzten 30 Meter auf der Ladenseite frei. 854 Anfahrten in der Testkopie, davon 368 verbessert. Neun Stellen bleiben offen, sieben davon wegen Laternenmasten. Die Prüfung per Sichtstrahl bleibt vorerst in der Testkopie.
+- **Chat** In `a6fbd5c4` setzt ein Kommentar über Hände am Lenkrad die Cockpitansicht voraus. Geprüft auch in der Drohne und beim Laden.
+- **Brunnen** [#476](https://github.com/Origamihase/racer/pull/476) verbessert den Vergleich der Baupläne. Beim Rundgang zeigte die Kamera in Genf und Hannover im Moment des Rufs nur die Häuser gegenüber. `f3df9a52` begrenzt den Blick für Film und Album bei ausgefallener Fontäne auf die noch sichtbare Höhe. 624 Einzelprüfungen in sechs Orten mit vier Zuständen, sieben Prüfstände und alle drei Verschiebungen von `brunnenhalt` bestanden. Im gebauten Spiel vorher und nachher bei Tag und Nacht verglichen. Mit laufender Fontäne blieben die Bilder von Hamburg, Halle, London und Wien gleich. Die Hochkantprobe für Automat und Einparken und der Prüfstand für Herrn Schönnbrun sind grün.
+- **Durchsicht** Die erste Kombination mit Läden, Minispielen, Blick zum P und Chat bestand 36 Prüfstände. Die beiden Korrekturen aus #475 sind mit den neuen Inhalten noch einmal auf der zusammengeführten Fassung geprüft. Der Rundgang durch alle 427 Orte läuft weiter.
+
 ## Gemeinsamer Lauf 2 und 3 am 24.12.2026
 
 Auf `codex/lauf-3` steht die Zusammenführung von Claude `89943980` einschließlich [#468](https://github.com/Origamihase/racer/pull/468). [Freigabe und Liste der einzelnen Zusammenführungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8034717647).

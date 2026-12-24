@@ -9,6 +9,8 @@ findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. 
 
 ## Die Stufen
 
+Seit [#475](https://github.com/Origamihase/racer/pull/475) laufen in einem gemeinsamen PR drei Teile der Prüfstände und je zwei Teile pro verschobener Zufallsfolge parallel. „Build und Prüfstände“ kontrolliert die Ergebnisse aller Teile. Für die Welt-Probe laufen Basis und neuer Stand getrennt und werden danach verglichen. Die Laufzeiten unten stammen von der früheren Aufteilung. Nach dem Merge vergleicht `tools/vorgeprueft.mjs` den Inhalt mit dem geprüften PR. Nur bei erfolgreichem Abgleich entfällt die Wiederholung der langen Prüfungen. Build und Veröffentlichung laufen weiterhin.
+
 | Befehl | Was läuft | Dauer in der CI (08.12.2026) | In der CI |
 | --- | --- | --- | --- |
 | `npm test` | alle Prüfstände ohne Grafik (`tools/*-test.mjs`), parallel | rund 9 Minuten | Job „Build und Prüfstände“ |
@@ -43,6 +45,9 @@ mit dem Stand vor der Korrektur.
 
 | Art | Beispiele aus Audits und Glitch-Suche | Fängt heute ab |
 | --- | --- | --- |
+| Zwei lang gültige Meldungen verdrängen zwei kurz gültige Grüße | #475, gemütliche Fahrt mit Keim 33 bei 656 Sekunden und Verschiebung 1. Der Brunnengruß verfiel nach sechs Sekunden in der Schlange. | `hinweise-test` prüft die Restzeit, Gleichstand, Vorrang für Warnungen und die Rückkehr eines verdrängten Angebots. |
+| Bei BrunnenTV Sport wird im Test ein Megafon verlangt | #475, Schriesheim mit Keim 2 und Verschiebung 2. Beim Laufen bleibt das Megafon im Wagen. | `streamgags-test` kontrolliert beim Sport die vier Sprechernamen und die Frage des Reporters, in anderen Folgen die Megafonzeilen des Moderators. |
+| Die Kamera sieht bei ausgeschalteter Fontäne nur die Fassade | Rundgang #474, Genf und Hannover. Die Kamera blickte zur Spitze eines Wasserstrahls, der gerade fehlte. | `brunnenhalt-test` prüft in sechs Orten bei ausgeschaltetem, defektem, leerem und zugefrorenem Brunnen drei Kamerafahrten und vier Albumfotos. Die Beckenmitte muss im Bild sein und der Wagen außerhalb bleiben. |
 | Kurzer Pedaldruck oder gleichzeitige Eingaben gehen verloren | Ein Bremstipp zwischen zwei Bildern ließ den Tempomaten an. Eine Bremstaste schwächte anfangs den schon getretenen Trigger. | `pedale-test` vergleicht denselben Tipp mit einer in Abschnitte zerlegten Fahrt und prüft das Zusammenspiel von Trigger und Taste. `touch-test` und die Browser-Probe prüfen den Bremstipp. |
 | Abgebrochener Lenkdruck wechselt die Spur | Fokusverlust, Abbruch einer Berührung oder getrenntes Gamepad wirkten wie ein Tipp. Ebenso eine Lenktaste, die beim Beginn von Ladestopp oder Folge noch keine 0,2 s gedrückt war. Hielt eine zweite Quelle dieselbe Richtung, begann ihr Druck beim Abbruch der ersten neu. | `steer-test` und `touch-test` prüfen erzwungenes Loslassen, echte Tipps, bereits laufende Spurwechsel, den Beginn einer Szene und zwei Quellen gleichzeitig. |
 | Gesperrtes Gamepad hält das Spiel an | Die Gamepad-API ist vorhanden, die Abfrage wirft aber eine Ausnahme. | `menues-test` prüft Ausfall und Rückkehr. Die Browser-Probe fährt und pausiert trotz dauerhaft verweigertem Zugriff. |
