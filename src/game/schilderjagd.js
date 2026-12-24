@@ -12,6 +12,7 @@ import { APOSTROPH, FEHLER, SCHILDER } from '../data-apostroph.js';
 import { places } from '../map/graph.js';
 import { fmtCent } from '../util.js';
 import { folge } from '../zufall.js';
+import { FRIST } from './frist.js';
 
 /** Die Schilder mit falschem Apostroph (Namen in LAEDEN): so viele gibt es in einem Stream zu finden. */
 export const DEPPEN = Object.keys(SCHILDER).filter((n) => SCHILDER[n].fund === 'Deppenapostroph');
@@ -168,7 +169,7 @@ export class Schilderjagd {
     const st = this.fahrt.gerufen ?? this.naechstes();
     if (!st?.fund || this.bis(st) < g.player.speed * JAGD.rest || g.ui.noticeBusy?.()) return;
     this.tippAb = Infinity;
-    g.ui.toast(fillTemplate(APOSTROPH.tipp, { taste: g.hornKey?.() ?? 'Hupe' }), 'info', 'apostroph');
+    g.ui.toast(fillTemplate(APOSTROPH.tipp, { taste: g.hornKey?.() ?? 'Hupe' }), 'info', 'apostroph', null, FRIST.jetzt);
   }
 
   /** Jemand ruft das Schild st aus, manchmal stimmt einer ein, dann nehmen sie es auseinander. */

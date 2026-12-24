@@ -1679,12 +1679,14 @@ body:has(.screens.active) .speicher-hinweis { display: none; }
 .shop-item.sammel { padding-top: 10px; }
 .sammel-bild { width: 100%; max-width: 280px; aspect-ratio: 280 / 170; height: auto; border-radius: 10px; align-self: center; display: block; }
 
-/* F8, Messwerte der Probefahrt */
+/* F8, Messwerte der Probefahrt: im Rand über dem Info-Feld. Alle Teile des HUD beginnen 14 px unter der Oberkante, darum
+   liegt die Anzeige dort in jedem Fenster frei und verschiebt nichts – auch die Facecam behält ihren Platz, gemessen wird
+   also das Bild, das man ohne sie sieht. (Unten in der Mitte lag sie in Auto und Drohne auf jedem Untertitel; Code-Audit
+   11 R72-A3) */
 #bildrate {
-  position: absolute; z-index: 110; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%;
-  transform: translateX(-50%); pointer-events: none; white-space: nowrap;
-  padding: 5px 10px; border-radius: 6px; background: var(--panel-strong);
-  font: 600 13px/1.35 var(--font); font-variant-numeric: tabular-nums; color: var(--text);
+  position: absolute; z-index: 110; top: 0; left: 14px; pointer-events: none; white-space: nowrap;
+  padding: 0 8px; border-radius: 0 0 6px 6px; background: var(--panel-strong);
+  font: 600 11px/13px var(--font); font-variant-numeric: tabular-nums; color: var(--text);
 }
 
 /* --- Kontrastdesigns von Windows (forced-colors) ------------------------------

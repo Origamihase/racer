@@ -1453,7 +1453,7 @@ export class Trip {
    * „Frankfurter Kreuz“, „Autobahnende“), no (Nummer der Anschlussstelle im Kästchen der Tafeln, am Ende 0), name (ohne
    * „Ausfahrt “), kind ('ausfahrt' | 'kreuz' | 'ende'), plan
    * (planFor: 'exit', 'stay', ohne Ziel null), exit (der Plan fährt dort ab), road (die Autobahn geradeaus, am
-   * Autobahnende '')} oder null.
+   * Autobahnende ''), wechsel (geradeaus geht eine andere Autobahn weiter als die, auf der der Wagen fährt)} oder null.
    */
   nextExit() {
     if (!this.section || this.section.kind !== 'ab') return null;
@@ -1465,10 +1465,11 @@ export class Trip {
         const title = f.forced ? 'Autobahnende' : nodeTitle(f.node);
         const kind = f.forced ? 'ende' : title.startsWith('Ausfahrt ') ? 'ausfahrt' : 'kreuz';
         t = { title, kind, no: f.forced ? 0 : exitNumber(deRoad(f.de), f.node), name: kind === 'ausfahrt' ? title.slice(9) : title, road: f.stay >= 0 ? deRoad(f.stay).label : '' };
+        t.wechsel = f.stay >= 0 && t.road !== deRoad(f.de).label;
         EXIT_TITLE.set(f, t);
       }
       const plan = this.planFor(f);
-      return { fork: f, dist: f.s - this.s, title: t.title, no: t.no, name: t.name, kind: t.kind, plan, exit: plan === 'exit', road: t.road };
+      return { fork: f, dist: f.s - this.s, title: t.title, no: t.no, name: t.name, kind: t.kind, plan, exit: plan === 'exit', road: t.road, wechsel: t.wechsel };
     }
     return null;
   }

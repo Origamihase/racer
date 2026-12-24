@@ -11,6 +11,7 @@ import { BOTS, BUSSGELD, viewerNameAt, fillTemplate } from '../data.js';
 import { fmtCent, fmtEuro } from '../util.js';
 import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
+import { FRIST } from './frist.js';
 import { TAKT, taktFenster, bidSecs } from './navi.js';
 import { RAD, RAD_ZEIT, RAD_STEHT, jeGeboten, radLauf, radWinkel, radStifte } from './gluecksrad.js';
 
@@ -250,7 +251,7 @@ export class Memes {
         this.wagen = null;
       } else if (!w.seen && w.s - p.s < WAGEN_RULE.see && !this.scene()) {
         w.seen = true;
-        g.ui.toast(fillTemplate(UEWAGEN.gesehen, { taste: g.hornKey ? g.hornKey() : 'Hupe' }), 'info', 'uewagen');
+        g.ui.toast(fillTemplate(UEWAGEN.gesehen, { taste: g.hornKey ? g.hornKey() : 'Hupe' }), 'info', 'uewagen', null, FRIST.jetzt);
       } else if (p.s > w.s + 40) this.passWagen();
       return;
     }
@@ -456,7 +457,7 @@ export class Memes {
     if (!this.active || !this.chance(WALTE_RULE.chance)) return false;
     this.walte = { found: false };
     this.g.later(WALTE_RULE.ask, () => this.walte && this.say(this.pick(WALTE.frage)));
-    this.g.later(WALTE_RULE.ask + 1.5, () => this.walte && !this.walte.found && this.g.ui.toast(fillTemplate(WALTE.tipp, { taste: this.g.hornKey ? this.g.hornKey() : 'Hupe' }), 'info', 'walte'));
+    this.g.later(WALTE_RULE.ask + 1.5, () => this.walte && !this.walte.found && this.g.ui.toast(fillTemplate(WALTE.tipp, { taste: this.g.hornKey ? this.g.hornKey() : 'Hupe' }), 'info', 'walte', null, FRIST.jetzt));
     return true;
   }
 

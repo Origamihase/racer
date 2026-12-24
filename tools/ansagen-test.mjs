@@ -2003,7 +2003,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const { SATZ_PAUSE, GONG } = await import('../src/speech.js');
   ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
   const T = DATA.BOARD.exit;
-  const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
+  const planIn = (text) => (text.includes(T.take) ? 'exit' : [T.stay, T.weiter].some((t) => text.includes(t.split('{')[0])) ? 'stay' : null);
   const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
   // gesagt: Gabelungen mit einem Satz OMIs, gedreht: davon drehte die Route dort einmal gegen ihn, korrigiert: und sie
   // sagte es; spaet: die Route drehte sich zuletzt so spät, dass nach dem Gong keine Richtigstellung mehr vor

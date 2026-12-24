@@ -4,7 +4,7 @@
 //
 // Jede Zeile hat eine Quelle in Adams Streams. „Hamburg“ ist der Stream vom 29.03.2018 aus dem Miniatur Wunderland
 // (https://youtu.be/s-PawEX72hw); was wörtlich ist, steht in „…“. Es schreiben erfundene Zuschauer. Die Discord-Fans
-// (data-discord.js) sagen auch hier nur, was sie wirklich geschickt haben: ihr Herz.
+// (data-discord.js) sagen auch hier nur, was sie wirklich geschickt haben: ihr Herz oder ihren Daumen.
 
 export const MODELL_CHAT = {
   // kurz vor der Brücke am Ortseingang. Hamburg 2:50:52 „Ihr seid jetzt 1 zu 87“, 4:38:55 „so eine SkylineTV-LIVE-Stadt bauen

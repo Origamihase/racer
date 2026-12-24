@@ -12,6 +12,7 @@ import { curvePoint } from '../../curve.js';
 import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, STAPEL, kern } from '../durchsagen.js';
+import { FRIST } from '../frist.js';
 import { isWinter } from '../zustand.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
@@ -835,7 +836,7 @@ export class EreignissePart {
       // (die Hupe ist Mini Adams eigene, ferngesteuert aus dem Chat: Der Rand sagt, wer gehupt hat – Testfahrt
       // 11.12.2026: „Es hupt – aber wer hupt?“)
       this.later(0.9, () => {
-        this.ui.toast(`📯 ${name} hupt per Fernsteuerung`, 'info', 'hupe');
+        this.ui.toast(`📯 ${name} hupt per Fernsteuerung`, 'info', 'hupe', null, FRIST.jetzt);
         this.honk(true);
       });
       this.later(1.4, () => this.chat('Bimmel hurra! 📯'));
@@ -964,7 +965,7 @@ export class EreignissePart {
       T.frog = rand(300, 480);
       this.eco.cheer('funny');
       this.fx.green(1.6);
-      if (!this.frogSeen) this.ui.toast('🐸 Frosch! Grünes Flackern = das HDMI-Kabel wackelt', 'info', 'frosch');
+      if (!this.frogSeen) this.ui.toast('🐸 Frosch! Grünes Flackern = das HDMI-Kabel wackelt', 'info', 'frosch', null, FRIST.jetzt);
       this.frogSeen = true;
       this.burst(CHAT.frog, 4, 1.5);
     }
@@ -1082,8 +1083,13 @@ export class EreignissePart {
         lm.seenT = this.t;
         this.burst(lm.type === 'brunnen' ? CHAT.brunnen : CHAT.elsa, 3, 2);
         const key = this.hornKey();
-        const t = this.ui.toast(lm.type === 'brunnen' ? `⛲ Ein Brunnen! Hupen für BrunnenTV (${key})` : `👑 Elsa! Hupen zum Grüßen (${key})`, 'info');
+        const t = this.ui.toast(lm.type === 'brunnen' ? `⛲ Ein Brunnen! Hupen für BrunnenTV (${key})` : `👑 Elsa! Hupen zum Grüßen (${key})`, 'info', 'amRand', null, FRIST.jetzt);
         if (elsa) this.elsaToast(lm, t);
+      }
+      // (am Brunnen vorbei gilt die Hupe ihm nicht mehr: Der Hinweis geht mit)
+      if (!elsa && d <= -40 && !lm.greeted && !lm.vorbei) {
+        lm.vorbei = true;
+        this.ui.dropKey('amRand');
       }
       // Elsas Hinweise stehen nur, solange sie zu sehen ist (mindestens kurz, damit sie nicht nur aufblitzen)
       if (lm.toast && !view.visible && this.t - lm.toastT > 1.2) this.elsaToast(lm, null);
@@ -1100,13 +1106,14 @@ export class EreignissePart {
             let line = null;
             this.speech.say(text, 'schoennbrun', { onStart: (dur) => (line = this.ui.adam(text, dur + 0.8, SCHOENNBRUN.name)), onDrop: () => line && (line.t = 0) });
           });
-          this.ui.toast('⛲ Neue Folge BrunnenTV! Der Chat freut sich', 'good');
+          // (Antwort statt Hinweis: derselbe Schlüssel)
+          this.ui.toast('⛲ Neue Folge BrunnenTV! Der Chat freut sich', 'good', 'amRand', null, FRIST.antwort);
         } else {
           this.cockpit.nomi.setMood('love', 2.5);
           this.scenery.waveBack(lm.id);
           // Antwort statt Hinweis; ist sie schon hinter dem Spiegel oder vorbei, winkt sie hinterher
           this.elsaToast(lm, null);
-          const reply = this.ui.toast(view.visible ? '👑 Elsa winkt zurück!' : '👑 Elsa winkt dir hinterher!', 'good');
+          const reply = this.ui.toast(view.visible ? '👑 Elsa winkt zurück!' : '👑 Elsa winkt dir hinterher!', 'good', 'amRand', null, FRIST.antwort);
           if (view.visible) this.elsaToast(lm, reply);
         }
         this.thrill('greet', lm.type === 'brunnen' ? 'BrunnenTV' : 'einen Gruß an Elsa');

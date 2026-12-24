@@ -32,6 +32,7 @@ export const HOMES = {
   rahmen: 'Rand unten rechts: wer den Rahmen gekauft hat',
   tacho: 'nur Drohnenansicht, rechte Spalte unter dem Chat (hochkant: über dem Chat): Tacho des Mittelbildschirms',
   karte: 'nur Drohnenansicht, neben oder unter dem Tacho: Navi-Karte des Mittelbildschirms (Route, Ausfahrt, Ziel)',
+  bildrate: 'F8, Messwerte der Probefahrt: im Rand über dem Info-Feld, wo kein Teil des HUD beginnt',
 };
 
 // Maße des HUD, wie style.css sie setzt (ändert sich dort eines, ändert es sich hier – die Browser-Prüfung merkt es)
