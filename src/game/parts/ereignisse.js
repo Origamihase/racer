@@ -246,6 +246,10 @@ export const FACTS = {
   // gehen.““ (gefunden beim Schreiben, 22.12.2026)
   rechtsverkehr: (g) => !FACTS.linksverkehr(g),
   glotz: (g) => g.viewers > 0 && g.funkloch <= 0,
+  // … stabil: die Zuschauerzahl steht und bewegt sich seit einer halben Minute kaum (Game.zuschauerStabil). (Code-Audit 11
+  // R74-A1, 24.12.2026, beim Mitlesen: „Zuschauerzahl steht“ und „Alle bleiben dran!“ trugen nur glotz und kamen auch,
+  // während sie um ein Fünftel stieg oder um ein Achtel fiel)
+  stabil: (g) => FACTS.glotz(g) && g.zuschauerStabil(),
   faehrt: (g) => g.player.kmh >= 3 && !g.tv && !g.charging,
   // … und für die Sprachdurchsagen (game/durchsagen.js): land auf der Landstraße · spaet ab acht Uhr abends (die Uhr des
   // Streams) · mau schlechte Laune im Chat · nichtrechts nicht auf der rechten Spur · links die linke Spur ist frei (kein Stichwort für den Radarwarner: mit und
@@ -366,7 +370,11 @@ export const FACTS = {
   // „Heute mehr!“ als 6.500 nur darüber, „Knacken wir das?“ (16.174, Gamescom) und „Da geht noch was“ (30.995, Rastatt)
   // nur darunter. (Code-Audit 11 R41-D1, 20.12.2026: Der erste Rekord kommt bei 600 bis 1.000 Zuschauern, jeder spätere
   // erst über der Spitze eines Raids, rund 50.000 – beide Male stimmte eine der Zeilen nicht)
+  // Ebenso im Geplauder: „Da geht noch was“ zu den 7.000 von Ostern 2024 nur darunter, „sind es wieder nur 3.000“ nur
+  // darüber (R74-A1)
   ueber6500: (g) => g.viewers > 6500,
+  ueber3000: (g) => g.viewers > 3000,
+  unter7000: (g) => g.viewers < 7000,
   // … und für den Chat zum Zuschlag (CHAT.zuschlag): wieder – am Ziel der Runde (auch hinter einem Zwischenstopp, haupt)
   // steht schon eine Folge im Album, Mini Adam war also schon dort. (Code-Audit 11 R46-G1, 20.12.2026: „Schon wieder
   // derselbe Ort?“ und „Da war Adam doch schon!“ kamen bei etwa jedem zwölften Zuschlag, auch an Orten, an denen er nie war;

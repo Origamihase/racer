@@ -1083,11 +1083,25 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // … und wie viele gerade zuschauen, nennt nur das Glotzometer ({n}): Jede andere Zahl ist mit ihrem Jahr, „früher“ oder
   // „ab“ von damals
   let glotz = 0;
-  for (const line of Object.values(CHAT).filter(Array.isArray).flat().filter((l) => tags(l).includes('glotz') && /\d/.test(eigen(l)))) {
+  const zeilenAlle = Object.values(CHAT).filter(Array.isArray).flat();
+  for (const line of zeilenAlle.filter((l) => tags(l).some((k) => k === 'glotz' || k === 'stabil') && /\d/.test(eigen(l)))) {
     glotz++;
     ok(/\b20\d\d\b|\bFrüher\b|\bAb \d+ Zuschauern\b/.test(eigen(line)), `„${line}“ nennt eine Zuschauerzahl, die nicht stimmt`);
   }
   ok(glotz >= 5, `Nur ${glotz} Zeilen zur Zuschauerzahl nennen eine Zahl – sucht der Prüfstand noch?`);
+  // … und misst eine Zeile heute an einer Zahl von damals, trägt sie das Stichwort mit genau dieser Zahl. (R74-A1: „Ostern
+  // 2024 haben über 7000 zugeguckt. Da geht noch was“ konnte auch bei 30.000 Zuschauern kommen, „sind es wieder nur 3.000“
+  // kam bei 2.486)
+  const MISST = [[/\bgeht noch was\b|\bknacken wir\b/i, 'unter'], [/\bheute mehr\b|\bwieder nur\b/i, 'ueber']];
+  const gemessen = zeilenAlle.flatMap((line) => {
+    const damals = (untag(line).match(/\b\d{1,3}(?:\.\d{3})+\b|\b\d{4,}\b/g) || []).map((z) => Number(z.replace(/\./g, ''))).find((z) => !(z > 1900 && z < 2100));
+    return damals ? MISST.filter(([re]) => re.test(line)).map(([, wie]) => ({ line, wie, damals })) : [];
+  });
+  for (const { line, wie, damals } of gemessen) {
+    ok(tags(line).includes(wie + damals), `„${line}“ misst heute an ${damals} Zuschauern, ohne Stichwort ${wie}${damals}`);
+    for (const d of [-1, 1]) ok(FACTS[wie + damals]?.({ viewers: damals + d }) === (wie === 'ueber') === (d > 0), `Stichwort ${wie}${damals} stimmt bei ${damals + d} Zuschauern nicht`);
+  }
+  ok(gemessen.length >= 5, `Nur ${gemessen.length} Zeilen messen heute an damals – sucht der Prüfstand noch?`);
   // … und wer vom Wischer redet oder Mini Adam in den Wagen setzt, braucht das Stichwort wagen: Der Chat plaudert auch in
   // den Szenen, in denen das Bild etwas anderes zeigt. (Code-Audit 11 R73-A8, 24.12.2026: „Gut, dass Mini Adam im Auto
   // sitzt 😎“ konnte kommen, während er am Kaugummiautomaten draußen im Regen auf der Kiste stand)
@@ -1299,6 +1313,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
       // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)
       [/\bSelbst aus der Pampa\b/, ['land']],
+      // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
+      // Keller hat WLAN, alle bleiben dran“, sagte das Sprachstudio bei schlechtester Laune, und sie gingen)
+      [/\bZuschauer(zahl)? (steht|hält|stabil)\b|^Zahl steht\b|\bwerden nicht weniger\b|\balle bleiben dran\b/i, ['stabil']],
       [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
@@ -1554,6 +1571,53 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(lage.join() === 'true,false,false,true', `Stichwort netz: ${was}. Davor, gleich danach, nach 55 und nach 65 Sekunden gilt es so: ${lage.join(', ')}`);
   }
   ok(log.gruen.length === 2 && log.funk.filter((f) => f.on).length === 1, `Stichwort netz: ${log.gruen.length}-mal Grün und ${log.funk.filter((f) => f.on).length} Funklöcher statt zwei und einem`);
+}
+
+// --- Stichwort stabil: „Zuschauerzahl steht“ nur, wenn sie seit einer halben Minute steht --------------------------------
+// (Code-Audit 11 R74-A1, 24.12.2026, beim Mitlesen: So etwas schrieb der Chat auch, während sie um ein Fünftel stieg)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  const { game: g } = sim;
+  Object.assign(g.T, { frog: Infinity, funkloch: Infinity });
+  // die Zuschauerzahl nach Plan: je Sekunde um den Anteil steigt mehr oder weniger
+  let n = 3500;
+  let steigt = 0;
+  const rechne = g.eco.update;
+  g.eco.update = (dt, d) => {
+    const r = rechne.call(g.eco, dt, d);
+    n *= 1 + steigt * dt;
+    g.eco.viewers = n;
+    return r;
+  };
+  const STEHT = new Set(Object.values(DATA.CHAT).filter(Array.isArray).flat().filter((l) => /^\[[^\]]*\bstabil\b/.test(l)).map(untag));
+  const { ambient, cheerful, meme } = DATA.CHAT;
+  const probe = (was, soll) => {
+    ok(g.fits('[stabil] Zuschauerzahl steht.') === soll, `Stichwort stabil: ${was} gilt es ${soll ? 'nicht' : 'trotzdem'} (${g.quote.v.slice(-6).join(' ')} · ${Math.round(g.viewers)})`);
+    // (und so zieht es der Chat: Was er dabei über die Zahl sagt, stimmt)
+    const sagt = [ambient, cheerful, meme].flatMap((pool) => pool.filter((l) => STEHT.has(untag(l)) && g.fits(l)));
+    ok(soll ? sagt.length >= 8 : !sagt.length, `Stichwort stabil: ${was} passen ${sagt.length} von ${STEHT.size} Zeilen (${sagt.slice(0, 2).join(' · ')})`);
+  };
+  sim.step(20);
+  probe('zwanzig Sekunden nach dem Start', false);
+  sim.step(20);
+  probe('bei 3.500 ohne Bewegung', true);
+  steigt = 0.004;
+  sim.step(35);
+  probe('bei einem Achtel mehr je halbe Minute', false);
+  steigt = -0.004;
+  sim.step(35);
+  probe('bei einem Achtel weniger je halbe Minute', false);
+  steigt = 0;
+  sim.step(35);
+  probe('eine halbe Minute danach', true);
+  n *= 1.2;
+  sim.step(1);
+  probe('gleich nach einem Schub', false);
+  sim.step(35);
+  probe('eine halbe Minute nach dem Schub', true);
+  g.bildWeg(3);
+  probe('im Funkloch', false);
+  ok(STEHT.size >= 11, `Stichwort stabil: nur ${STEHT.size} Zeilen – sucht der Prüfstand noch?`);
 }
 
 // --- Stichwort wagen: nur, wenn das Bild den Wagen zeigt und Mini Adam darin sitzt ------------------------------------

@@ -33,6 +33,10 @@ const CHAT_PACE = [1.3, 1.12, 1, 0.92, 0.85];
 // Still ist es im Chat (chatStill), wenn die Zuschauer in den letzten sekunden Sekunden höchstens zeilen Zeilen geschrieben
 // haben. (Im Mittel sind es sechs, wenn die Stimmung im Keller ist, und acht bei bester Laune)
 export const STILL = { zeilen: 5, sekunden: 10 };
+// Die Zuschauerzahl steht (zuschauerStabil), wenn ihre letzten schritte Schritte der Einschaltquote (Game.quote, zusammen
+// eine halbe Minute) höchstens um den Anteil spanne auseinanderliegen. (Gemessen in vier Streams zu 40 Minuten: So ist es
+// knapp die Hälfte der Zeit)
+export const STABIL = { schritte: 6, spanne: 0.05 };
 // so lange leuchtet die Zuschauerzahl nach dem Höhepunkt einer Szene (hoehepunkt): Der Schub wächst gut sechs Sekunden lang
 const LEUCHTET = 8.6;
 // Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die höchste Zuschauerzahl seither,
@@ -494,6 +498,14 @@ export class StreamPart {
   chatStill() {
     const z = this.zeilen;
     return z.length <= STILL.zeilen || this.t - z[0] > STILL.sekunden;
+  }
+
+  /** Steht die Zuschauerzahl gerade (STABIL)? Am Anfang des Streams, solange sie erst zusammenkommt, noch nicht. */
+  zuschauerStabil() {
+    const v = this.quote.v.slice(-STABIL.schritte);
+    if (v.length < STABIL.schritte) return false;
+    const tief = Math.min(this.viewers, ...v);
+    return Math.max(this.viewers, ...v) - tief <= STABIL.spanne * tief;
   }
 
   updateChat(dt, kappa = 0) {

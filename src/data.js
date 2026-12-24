@@ -1227,7 +1227,9 @@ export const STUDIO = {
   keineGebote: 'Keine Gebote mehr. Niemand bietet für ein neues Navi-Ziel. Der Stream ist zu Ende.',
   levels: [
     [
-      'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN, alle bleiben dran.',
+      // (ohne „alle bleiben dran“: So schlecht gelaunt, verliert der Stream je halbe Minute rund 6 % seiner Zuschauer,
+      // Code-Audit 11 R74-A2, 24.12.2026)
+      'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN.',
       'Im Chat ist die Luft raus. Ein schöner Moment, und alle sind wieder da.',
       'Der Chat schmollt ein bisschen. Er meint es aber nicht böse.',
       'Gerade jubelt kaum jemand. Die meisten holen sich wohl Bananensaft.',
