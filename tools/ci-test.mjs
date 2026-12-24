@@ -40,6 +40,7 @@ import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fehlendePflicht } from './pflicht-checks.mjs';
+import { uebernehmen } from './vorgeprueft.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,14 +58,17 @@ const ORDNER = join(TOOLS_DIR, '..', '.github', 'workflows');
 
 // continue-on-error mit Grund: [Datei, Job, id oder Name des Schritts (null: der Job selbst), Grund]
 const WEITER = [
+  ['ci.yml', 'vorab', 'eltern', 'ohne beide Eltern kein Vergleich, dann laufen alle Prüfungen mit ihrem eigenen Checkout'],
   ['ci.yml', 'pages', 'deploy', 'erster Versuch der Veröffentlichung; schlägt er fehl, folgt nach einer Minute ein zweiter ohne continue-on-error, der den Job rot macht (Code-Audit 6, Befund 8)'],
 ];
 // Jobs mit always()/failure()/cancelled() in der Bedingung: [Datei, Job, Grund]
+const PAGES_IF = "github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled() && !failure() && needs.pruefen.result == 'success' && !contains(needs.*.result, 'cancelled') && (needs.pruefen.outputs.geprueft == 'ja' || !contains(needs.*.result, 'skipped'))";
 const NACH_ROT = [
   ['ruettel.yml', 'melden', 'meldet das Ergebnis der Nacht im Issue, gerade wenn die Prüfstände rot waren; prüft selbst nichts'],
 ];
 // Jobs von ci.yml, an denen Pages nicht hängt: [Job, Grund]
 const FREIWILLIG = [
+  ['vorab', 'entscheidet nur über eine Wiederholung der Proben, der Build hängt davon ab'],
   ['safari', 'Safari-Probe, kein Pflicht-Check, bis sie eine Weile verlässlich grün war (Kopf von ci.yml)'],
   ['ruetteln', 'Rüttel-Probe der geänderten Prüfstände: läuft nur in Pull Requests, also nie, wenn Pages veröffentlicht'],
 ];
@@ -230,7 +234,7 @@ function pruefe(dateien) {
         if (!j.steps.some((s) => aufruf.test(s.run)) || j.grenze === soll) continue;
         fehler.push(`${datei}, Job ${j.name}: \`timeout-minutes: ${j.grenze}\`, in tools/pruefstaende.mjs steht ${name} = ${soll} – beide gleich halten, sonst warnt der Lauf zu spät vor der Zeitgrenze`);
       }
-      if (/\b(always|failure|cancelled)\(\)/.test(j.if) && !NACH_ROT.some(([d, n]) => d === datei && n === j.name)) {
+      if (/\b(always|failure|cancelled)\(\)/.test(j.if) && !(datei === 'ci.yml' && j.name === 'pages' && j.if === PAGES_IF) && !NACH_ROT.some(([d, n]) => d === datei && n === j.name)) {
         fehler.push(`${datei}, Job ${j.name}: \`if: ${j.if}\` – der Job läuft auch nach roten Jobs, von denen er abhängt (Ausnahmen mit Grund in NACH_ROT)`);
       }
     }
@@ -240,8 +244,25 @@ function pruefe(dateien) {
   const pages = ci.filter((j) => j.steps.some((s) => /^actions\/deploy-pages@/.test(s.uses)));
   if (pages.length !== 1) fehler.push(`ci.yml: ${pages.length} Jobs veröffentlichen auf Pages (erwartet genau einer)`);
   for (const p of pages) {
+    if (p.if !== PAGES_IF) fehler.push('ci.yml: Pages muss rote, abgebrochene und unbestätigt ausgelassene Prüfungen ausschließen');
     const fehlt = ci.filter((j) => j !== p && !FREIWILLIG.some(([n]) => n === j.name) && !p.needs.includes(j.name)).map((j) => j.name);
     if (fehlt.length) fehler.push(`ci.yml, Job ${p.name}: veröffentlicht, ohne auf ${fehlt.join(', ')} zu warten (needs: [${p.needs.join(', ')}]) – Pages ginge auch mit roter Prüfung live`);
+  }
+  const vorab = ci.find((j) => j.name === 'vorab');
+  const vergleich = vorab?.steps.find((s) => s.id === 'vergleich');
+  const nurPush = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
+  if (!vergleich || vergleich.if !== nurPush + " && steps.eltern.outcome == 'success'" || !vergleich.run.includes('node tools/vorgeprueft.mjs')
+    || !vorab.steps.some((s) => s.id === 'eltern' && s.if === nurPush && s.mit.includes('fetch-depth: 2') && /^actions\/checkout@/.test(s.uses))) {
+    fehler.push('ci.yml: vorab braucht den Vergleich beider Eltern nur beim Push auf main');
+  }
+  const voll = "needs.vorab.outputs.geprueft != 'ja'";
+  for (const j of ci.filter((x) => ['pruefen', 'browser', 'dauerfahrt', 'klick', 'welt', 'szenen', 'safari'].includes(x.name))) {
+    if (!j.needs.includes('vorab') || j.if !== (j.name === 'pruefen' ? '' : voll)) fehler.push(`ci.yml: Wiederholung von ${j.name} falsch bedingt`);
+    if (j.name !== 'pruefen') continue;
+    for (const s of j.steps) {
+      if (/^npm (test|run (map|lint))\b/m.test(s.run) && s.if !== voll) fehler.push(`ci.yml: Wiederholung von ${s.name} falsch bedingt`);
+      if (s.run === 'npm run build' && s.if) fehler.push('ci.yml: Spiel immer bauen');
+    }
   }
   // (Code-Audit 11, Befund D4) nur der Kopf von main geht live: Vor der ersten Veröffentlichung vergleicht ein Schritt
   // GITHUB_SHA mit dem Kopf von main, und jede Veröffentlichung hängt an seinem Ergebnis – sonst ersetzte ein neu
@@ -268,7 +289,9 @@ function pruefe(dateien) {
   for (const [d, j, w] of WEITER) {
     const job = (jobsJe[d] || []).find((x) => x.name === j);
     const i = job ? job.steps.findIndex((s) => s.id === w || s.name === w) : -1;
-    const zweiter = i >= 0 ? job.steps.slice(i + 1).find((s) => s.uses && s.uses === job.steps[i].uses) : null;
+    // Nach dem optionalen Checkout holt der Build das Spiel selbst noch einmal, auch beim kurzen Lauf.
+    const danach = j === 'vorab' ? ci.find((x) => x.name === 'pruefen')?.steps : job?.steps.slice(i + 1);
+    const zweiter = i >= 0 ? danach?.find((s) => s.uses && s.uses === job.steps[i].uses) : null;
     if (!zweiter || zweiter.weiter) fehler.push(`${d}, Job ${j}: die Ausnahme „${w}“ in WEITER braucht danach einen zweiten Versuch ohne continue-on-error`);
   }
   return { fehler, alle, jobsJe };
@@ -293,6 +316,12 @@ ok(alle.some((s) => s.run === 'npm test') && alle.some((s) => /set -o pipefail/.
 
 // --- Gegenproben: dieselbe Änderung am echten ci.yml (im Speicher) muss anschlagen --------------------------------------
 const GEGEN = [
+  ['Pages trotz roter Probe', (t) => t.replace(' && !failure()', ''), /Pages muss rote/],
+  ['Pages ohne das Ja zum PR', (t) => t.replace("needs.pruefen.outputs.geprueft == 'ja'", 'true'), /Pages muss rote/],
+  ['Vorprüfung ohne Eltern', (t) => t.replace('fetch-depth: 2', 'fetch-depth: 1'), /vorab braucht/],
+  ['Vergleich nach gescheitertem Checkout', (t) => t.replace(" && steps.eltern.outcome == 'success'", ''), /vorab braucht/],
+  ['kein Build auf main', (t) => t.replace('        run: npm run build', "        if: needs.vorab.outputs.geprueft != 'ja'\n        run: npm run build"), /immer bauen/],
+  ['ausgelassene Klick-Probe im PR', (t) => t.replace(/(  klick:\n    needs: vorab\n    if: ).*/, '$1false'), /Wiederholung von klick/],
   ['`npm test || true`', (t) => t.replace(/^(\s*run: npm test)\s*$/m, '$1 || true'), /schluckt den Fehler/],
   ['`continue-on-error: true` am Schritt mit npm test', (t) => t.replace(/^(\s*)(run: npm test)\s*$/m, '$1continue-on-error: true\n$1$2'), /continue-on-error: true` – ein roter Schritt/],
   ['Pages ohne den letzten Job in needs', (t) => t.replace(/^(\s*needs: \[[^\]]*?),\s*[\w-]+\]/m, '$1]'), /ohne auf [\w, -]+ zu warten/],
@@ -306,7 +335,7 @@ const GEGEN = [
   ['Zeitgrenze der Prüfstände wieder auf 30 Minuten', (t) => t.replace(/^(    timeout-minutes: )\d+\n(?=    steps:\n(?:.*\n)*?.*npm test)/m, (_, a) => `${a}30\n`), /Job pruefen: `timeout-minutes: 30`/],
   ['geänderte Prüfstände nicht mehr gerüttelt', (t) => t.replace(/^\s*run: npm run ruettel -- --geaendert HEAD\^1\n/m, '\n'), /0 Jobs rütteln die Prüfstände/],
   ['geänderte Prüfstände nur auf main gerüttelt', (t) => t.replace(/^(  ruetteln:\n    name: .*\n    if: github\.event_name )==( 'pull_request'\n)/m, '$1!=$2'), /er gehört in jeden Pull Request/],
-  ['Checkout zum Rütteln ohne die Eltern des Merge-Commits', (t) => t.replace(/^\s*fetch-depth: 2\n/m, '\n'), /checkout ohne `fetch-depth: 2`/],
+  ['Checkout zum Rütteln ohne die Eltern des Merge-Commits', (t) => t.replace(/^(  ruetteln:\n[\s\S]*?)^ +fetch-depth: 2\n/m, '$1'), /checkout ohne `fetch-depth: 2`/],
   ['Bilderbogen gegen main von jetzt', (t) => t.replace(/^(\s*)git fetch --depth=1 origin "\$basis"\s*$/m, '$1git fetch --depth=1 origin "${{ github.base_ref }}"'), /holt einen Zweig/],
 ];
 for (const [was, aendern, erwartet] of GEGEN) {
@@ -371,6 +400,69 @@ if (marke) {
   const push = lauf('push', SCHUTZ_1812);
   ok(push.status === 0 && /::warning::/.test(push.stdout), `pflicht-checks auf main ohne Szenen-Probe: Exit ${push.status} (erwartet 0 mit Hinweis), ${push.stdout.trim().slice(0, 120)}`);
   ok(lauf('pull_request', [...SCHUTZ_1812, 'Szenen-Probe']).status === 0, 'pflicht-checks im Pull Request mit allen Pflicht-Checks: nicht Exit 0');
+}
+
+// --- Nach dem Merge auf main: nur den vollständig geprüften Inhalt übernehmen --------------------------------------------
+{
+  const repo = 'Beispiel/Spiel';
+  const vorher = '1'.repeat(40);
+  const pr = '2'.repeat(40);
+  const kopf = '3'.repeat(40);
+  const namen = ['Build und Prüfstände', 'Browser-Probe', 'Dauerfahrt', 'Klick-Probe', 'Welt-Probe', 'Szenen-Probe'];
+  const gut = { status: 'completed', conclusion: 'success', head_sha: pr };
+  const git = { 'log -1 --format=%P': vorher + ' ' + pr, 'rev-parse HEAD': kopf, 'rev-parse HEAD^{tree}': '4'.repeat(40), 'rev-parse HEAD^2^{tree}': '4'.repeat(40) };
+  const bindung = { merged_at: '2026-12-24T00:00:00Z', merge_commit_sha: kopf, base: { ref: 'main', sha: vorher, repo: { full_name: repo } }, head: { ref: 'zweig', sha: pr, repo: { full_name: repo } } };
+  const schutz = { contexts: namen, checks: namen.map((context) => ({ context, app_id: 7 })) };
+  const lauf = { ...gut, event: 'pull_request', path: '.github/workflows/ci.yml', repository: { full_name: repo }, head_repository: { full_name: repo }, head_branch: 'zweig', check_suite_id: 123 };
+  const liste = namen.map((name) => ({ ...gut, name, app: { slug: 'github-actions', id: 7 }, check_suite: { id: 123 } }));
+  function test(daten) {
+    const { eltern = git, pflicht = schutz, prDaten = [bindung], laeufe = [lauf], checks = liste, anzahl = checks.length, fehler } = daten;
+    const api = (pfad) => {
+      if (fehler) throw new Error('Zugriff fehlt');
+      return {
+        ['commits/' + kopf + '/pulls']: prDaten,
+        'branches/main': { protection: { required_status_checks: pflicht } },
+        ['actions/workflows/ci.yml/runs?event=pull_request&head_sha=' + pr + '&per_page=2']: { total_count: laeufe.length, workflow_runs: laeufe },
+        ['commits/' + pr + '/check-runs?per_page=100']: { total_count: anzahl, check_runs: checks },
+      }[pfad];
+    };
+    return uebernehmen({
+      repo, kopf, vorher, ereignis: 'push', ref: 'refs/heads/main', ci: echt['ci.yml'],
+      git: (...args) => eltern[args.join(' ')], api, ...daten,
+    });
+  }
+  ok(test({}), 'vorab: der grüne, unveränderte PR wird nicht wiedererkannt');
+  for (const [was, abweichung] of [
+    ['Start von Hand', { ereignis: 'workflow_dispatch' }],
+    ['Pull Request', { ereignis: 'pull_request' }],
+    ['anderer Branch', { ref: 'refs/heads/anderer' }],
+    ['kein Merge', { eltern: { ...git, 'log -1 --format=%P': vorher } }],
+    ['drei Eltern', { eltern: { ...git, 'log -1 --format=%P': vorher + ' ' + pr + ' ' + kopf } }],
+    ['andere Basis', { vorher: kopf }],
+    ['anderer Inhalt', { eltern: { ...git, 'rev-parse HEAD^{tree}': vorher } }],
+    ['kein Baum lesbar', { eltern: { ...git, 'rev-parse HEAD^{tree}': '', 'rev-parse HEAD^2^{tree}': '' } }],
+    ['kein passender PR', { prDaten: [] }],
+    ['PR nicht gemergt', { prDaten: [{ ...bindung, merged_at: null }] }],
+    ['PR mit anderer Basis', { prDaten: [{ ...bindung, base: { ...bindung.base, sha: kopf } }] }],
+    ['PR mit anderem Kopf', { prDaten: [{ ...bindung, head: { ...bindung.head, sha: vorher } }] }],
+    ['anderer Kopf', { prDaten: [{ ...bindung, merge_commit_sha: vorher }] }],
+    ['API unlesbar', { fehler: true }],
+    ['kein Schutz', { pflicht: null }],
+    ['Szenen-Probe fehlt im Schutz', { pflicht: { contexts: namen.slice(0, -1), checks: schutz.checks.slice(0, -1) } }],
+    ['anderer Workflow', { laeufe: [{ ...lauf, path: 'sonst.yml' }] }],
+    ['anderer Quellzweig', { laeufe: [{ ...lauf, head_branch: 'zweit' }] }],
+    ['anderes Repo', { laeufe: [{ ...lauf, head_repository: { full_name: 'Beispiel/Fork' } }] }],
+    ['kein grüner Lauf', { laeufe: [{ ...lauf, conclusion: 'failure' }] }],
+    ['mehrere Läufe', { laeufe: [lauf, lauf] }],
+    ['Prüfung fehlt', { checks: liste.slice(1) }],
+    ['unvollständige Antwort', { anzahl: 80 }],
+    ['doppelte Prüfung', { checks: [...liste, liste[0]] }],
+  ]) ok(!test(abweichung), `vorab: ${was} – es muss der volle Lauf sein`);
+  for (const c of liste) {
+    for (const anders of [{ conclusion: 'failure' }, { conclusion: 'skipped' }, { status: 'queued' }, { head_sha: vorher }, { check_suite: { id: 456 } }, { app: { ...c.app, id: 9 } }]) {
+      ok(!test({ checks: liste.map((a) => a === c ? { ...a, ...anders } : a) }), `vorab: ${c.name} mit ${JSON.stringify(anders)} akzeptiert`);
+    }
+  }
 }
 
 // (Gegenproben an anderen Workflows: [Datei, was, Änderung, erwartete Meldung])
