@@ -56,7 +56,7 @@ const t0 = Date.now();
 const zeit = () => ((Date.now() - t0) / 1000).toFixed(1) + ' s';
 
 const TYPEN = [...Object.keys(CAR_TYPES), 'lkw'];
-const LEUTE = ['jacke', 'gesicht', 'haare', 'jacke2', 'gesicht2', 'haare2'];
+const LEUTE = ['jacke', 'gesicht', 'haare', 'garn', 'lichtpunkt', 'stoff', 'augenrand', 'wange', 'naht'].flatMap((f) => [f, f + '2']);
 const city = createCityKit(W);
 const netzVon = (typ) => (typ === 'lkw' ? lkwNetz() : pkwNetz(typ, CAR_TYPES[typ]));
 

@@ -66,7 +66,7 @@ const GLANZ = { r: 0.12, m: METALL_MAX };
 /** Was man durch getöntes Glas sieht: die Farbe f, zum Anteil k aus dem Glas davor. */
 const hinterGlas = (f, k = 0.5) => misch([[GLAS, k], [lin(f), 1 - k]]);
 // Wer im Wagen sitzt, hängt an der Lackfarbe (Zeile der Palette): Kleidung, Haut und Haare am Steuer, und ob jemand
-// daneben sitzt. Ist der Platz leer, haben die drei Spalten die Farbe des Sitzes.
+// daneben sitzt. Ist der Platz leer, haben alle Teile der zweiten Figur die Farbe des Sitzes.
 const KLEIDUNG = [PAL.roof[4], PAL.door[0], PAL.gold, PAL.grass[2], PAL.wall[6], PAL.door[2], PAL.door[1], PAL.marine];
 const HAUT = [0xe8b898, 0xd9a583, 0xb97f5a, 0xefc6a6, 0x8a5a3e];
 const HAAR = [PAL.walnut, PAL.ink, PAL.wood, PAL.granite, PAL.trunk, PAL.timber];
@@ -79,6 +79,11 @@ const jemand = (z) => z.farbe === POLIZEI_LACK || nachLack(z, [true, false, true
 // (zur Uniform gehört eine dunkle Mütze: Sie sitzt, wo sonst die Haare sind)
 const haar = (z, n) => (z.farbe === POLIZEI_LACK ? PAL.ink : nachLack(z, HAAR, n));
 const kleidung = (z, n) => (z.farbe === POLIZEI_LACK ? PAL.marine : nachLack(z, KLEIDUNG, n));
+// Fahrer und Beifahrer teilen sich das Netz. Auch die Lichtpunkte der Augen verschwinden mit dem Beifahrer.
+const insassen = (name, f) => [
+  [name, { insasse: true, f: (z) => f(z, 0), ...GLANZ }],
+  [name + '2', { insasse: true, f: (z) => (jemand(z) ? f(z, 3) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
+];
 // Radhaus und Unterboden: fast schwarz, zwischen der Farbe der Reifen und der eines Radhauses im Schatten
 const RING_RAD = { reifen: 0.7, haus: 0.3 };
 
@@ -122,12 +127,15 @@ const TEILE = [
   ['tagfahr', { f: () => lin(0xf6fafe), r: 0.3, m: 0, vorn: true }],
   ['felgeTief', { f: () => lin(PAL.ink), ...KLEIN }],
   ['sitz', { f: () => hinterGlas(SITZ, 0.35), ...GLANZ }],
-  ['gesicht', { f: (z) => hinterGlas(nachLack(z, HAUT, 1), 0.42), ...GLANZ }],
-  ['haare', { f: (z) => hinterGlas(haar(z, 2), 0.35), ...GLANZ }],
-  ['jacke', { f: (z) => hinterGlas(kleidung(z, 3), 0.45), ...GLANZ }],
-  ['gesicht2', { f: (z) => (jemand(z) ? hinterGlas(nachLack(z, HAUT, 4), 0.42) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
-  ['haare2', { f: (z) => (jemand(z) ? hinterGlas(haar(z, 5), 0.35) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
-  ['jacke2', { f: (z) => (jemand(z) ? hinterGlas(kleidung(z, 6), 0.45) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
+  ...insassen('gesicht', (z, i) => hinterGlas(nachLack(z, HAUT, 1 + i), 0.42)),
+  ...insassen('haare', (z, i) => hinterGlas(haar(z, 2 + i), 0.35)),
+  ...insassen('jacke', (z, i) => hinterGlas(kleidung(z, 3 + i), 0.45)),
+  ...insassen('garn', () => hinterGlas(0x190f1c, 0.1)),
+  ...insassen('lichtpunkt', () => hinterGlas(0xfff9ea, 0.22)),
+  ...insassen('stoff', (z, i) => hinterGlas(nachLack(z, HAUT, 1 + i), 0.14)),
+  ...insassen('augenrand', () => hinterGlas(0xfff4e3, 0.43)),
+  ...insassen('wange', (z, i) => misch([[hinterGlas(nachLack(z, HAUT, 1 + i), 0.3), 0.55], [lin(0xbd4d49), 0.45]])),
+  ...insassen('naht', (z, i) => hinterGlas(lin(kleidung(z, 3 + i))[1] > 0.4 ? 0x7f5251 : 0xffe6bc, 0.4)),
   ['seitenlicht', { f: () => lin(PAL.orange), r: 0.3, m: 0, nachts: true }],
   ['klarglas', { f: () => lin(PAL.steel), r: 0.14, m: 0.2 }],
   // ein Grill mit hellen Streben oder einem Rahmen aus Chrom, als eine Fläche (fern sind sie schmaler als ein Bildpunkt)
@@ -141,6 +149,8 @@ const TEILE = [
 ];
 if (TEILE.length > SPALTEN) throw new Error('fernform.js: mehr Spalten, als die Palette hat');
 /** Nummer der Spalte je Teil. */
+// Stehende Wagen nutzen dieselben Netze. Auch kleinste Details der Figuren bleiben auf dem Parkplatz weg.
+export const INSASSEN_SPALTEN = new Set(TEILE.flatMap(([, teil], i) => teil.insasse ? [i] : []));
 export const TEIL = Object.fromEntries(TEILE.map(([name], i) => [name, i]));
 /** Textur-Koordinate, mit der eine Fläche die Spalte teil der Palette liest (die Zeile wählt das Material). */
 export const paletteUv = (teil) => [(teil + 0.5) / SPALTEN, 0.5 / ZEILEN];
