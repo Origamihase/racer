@@ -859,8 +859,14 @@ function ok(cond, msg) {
     }
   };
   const gefahren = [];
-  // Reisekilometer bis zu dem Ladeplatz, den ein Satz nennt, wie die Fahrt sie in diesem Moment zählt
-  const bisPlatz = (g, text) => g.world.trip().restsAhead(8, undefined, 0, true).find((q) => text.includes(q.name))?.km;
+  // Reisekilometer bis zu dem Ladeplatz, den ein Satz nennt, wie die Fahrt sie in diesem Moment zählt. In einer Warnung
+  // unter 25 oder 10 % („… Einplanen?“, „… Bitte dort laden.“) gelten sie erst nach OMIs Satz (akku.js genannt): Kurz vor
+  // einem Knoten steht bis dahin fest, wie es weitergeht. (Code-Audit 11 R78-A33; Rüttel-Probe zu PR 468, 24.12.2026,
+  // Verschiebung 1: OMI nannte Hanau „in 6,1 Kilometern“, der Prüfstand rechnete noch 4,4)
+  const bisPlatz = (g, text) => {
+    const warnung = /Einplanen\?$|Bitte dort laden\.$/.test(text) ? [g.akku.genannt(), ...g.akku.plaetze(REISE_AKKU.satz)] : [];
+    return [...warnung, ...g.world.trip().restsAhead(8, undefined, 0, true)].find((q) => q && text.includes(q.name))?.km;
+  };
   // Ein Stream bis zur freien Fahrt auf der Autobahn, echte Sprachausgabe; jeder Satz mit seinen Beginnen (gesprochener
   // Wortlaut, Akku und Kilometer von dann) und ob er entfiel
   // (auch: was die Lage außerdem braucht)
