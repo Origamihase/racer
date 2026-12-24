@@ -811,10 +811,12 @@ export const ORT_CHAT = {
   ],
   Dettenheim: [
     'Dettenheim 2023: Lost Place, das ehemalige Landgasthaus am See 🏚️',
-    'Dettenheim: Am Kiosk 1 € für Kaffeesahne leihen. „Hallo, ich bin Tourist“ ☕',
-    'Dettenheim: Im Staub steht ein Hallo von 2022, Adam schreibt eine 23 dazu ✍️',
-    'Lost Place in Dettenheim: Adam findet eine Unterhose im Gästebereich. Der Gast war weg 🩲😂',
+    'Dettenheim 2023 am Kiosk: „Hallo, ich bin Tourist.“ Das Trinkpäckchen gab es nur noch warm 🥵😂',
+    'Dettenheim 2023: Im Staub steht noch ein Hallo von 2022. Adam schreibt das Datum des Tages dazu ✍️',
+    'Lost Place in Dettenheim, 2023: „Wo ist die Unterhose?“ Im Fernsehen lag da mal eine an der Treppe 🩲😂',
     'Landgasthaus in Dettenheim: sehr ruhige Lage, Service ausbaufähig, seit Jahren zu 🏚️⭐',
+    'Dettenheim 2023: „… dieser Brunnen ist nicht aktiv, da stimmst du mir zu, ne?“ Er fragt nur für den Chat ⛲😂',
+    'Dettenheim 2023, alte Schaukeln: „Da haben Kinder ihre Kindheit verbracht. Also nicht ihre komplette …“ 😂',
   ],
   Diemelsee: [
     'Diemelsee 2020: Der Stream hieß „Kurzer Plausch“. Kurz? Bei Adam? Na klar 💬',
@@ -2287,7 +2289,7 @@ export const ORT_CHAT = {
     'Miami 2024: „Ich finde es auch cool, wenn man auch was erkennt bei Kunst.“ 🎨😂',
   ],
   Mittweida: [
-    'Mittweida 2024, Rap-Battle im Bus: „H2O ist Wasser“ – Bars ohne Ende 🎤💧',
+    'Mittweida 2024, Rap-Battle im Auto: „H2O ist Wasser“ – Bars ohne Ende 🎤💧',
     'Historischer Generator in Mittweida: 200 kW, „im Grunde wie ein Supercharger“ ⚡',
     'Wasserkraftwerk Mittweida: „Man beachte die erste KI-Pumpe“ 🤖',
     'Wasserkraftwerk Mittweida: 100 Badewannen pro Sekunde. Quietscheente nicht im Bild 🛁🦆',
