@@ -23,7 +23,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
-const { composeGeo } = await import('../src/world/kit/citycore.js');
+const { composeGeo, FENSTER_U } = await import('../src/world/kit/citycore.js');
 const { SIEDLUNG } = await import('../src/world/kit/siedlung.js');
 const { SIEDLUNGSHAEUSER } = await import('../src/world/kit/siedlung-haus.js');
 const { UFERHAEUSER } = await import('../src/world/kit/uferhaus.js');
@@ -107,9 +107,13 @@ const city = createCityKit(W);
 // also zählen sie nicht ins Budget gegen VORHER (ihr eigenes prüft stadttiefe-test); kaputte Lagen und der Index werden
 // auch bei ihnen geprüft. Ebenso die Häuser und Türme der Großstädte (24.12.2026, stadthaus.js und hochhaus.js; Budget in
 // grossstadt-test), die ihrer Vorstädte (siedlung.js und siedlung-haus.js; Budget in vorstadt-test) und die am Flussufer
-// (uferhaus.js, nah und fern dieselbe Form; Budget in stadtufer-test)
-const nachB8 = (name) => /^(hinter|hoch)/.test(name) || /-gross(-eck[rl])?$/.test(name) || name in SIEDLUNG || name in SIEDLUNGSHAEUSER || name in UFERHAEUSER;
+// (uferhaus.js, nah und fern dieselbe Form; Budget in stadtufer-test). Für jede freie Platzwand gilt unten
+// ein eigenes Budget gegenüber genau demselben Haus in der geschlossenen Zeile.
+const nachB8 = (name) => name.endsWith('-platz') || /^(hinter|hoch)/.test(name) || /-gross(-eck[rl])?$/.test(name) || name in SIEDLUNG || name in SIEDLUNGSHAEUSER || name in UFERHAEUSER;
 const je = {};
+let varianten = 0;
+let maxNah = 0;
+let maxFern = 0;
 for (const name of city.town.list()) {
   const kind = city.info(name).kind;
   if (!VORHER[kind]) continue;
@@ -119,6 +123,22 @@ for (const name of city.town.list()) {
   const kante = Math.max(ueberDieKante(nah, city.info(name).w), ueberDieKante(fern, city.info(name).w));
   // (am Wartehäuschen gehört der Mast mit dem Haltestellenschild daneben, am Eckhaus einer Großstadt der Eckturm)
   ok(kante < (/-eck[rl]$/.test(name) ? 0.9 : 0.02) || name === 'busShelter', `${name}: ein Fassadenteil (Fensterladen?) steht ${(kante * 100).toFixed(0)} cm über die Hauskante`);
+  if (name.endsWith('-platz')) {
+    const basis = name.slice(0, -6);
+    const alt = city.town.geo(basis);
+    const mehr = tris(nah) - tris(alt);
+    const altFern = city.town.geo(basis, true);
+    const weit = tris(fern) - tris(altFern);
+    varianten++;
+    maxNah = Math.max(maxNah, mehr);
+    maxFern = Math.max(maxFern, weit);
+    for (const k of TEILE) ok((!nah[k] || alt[k]) && (!fern[k] || altFern[k]), `${name}: zusätzliches Netz ${k}`);
+    const a = platzfenster(nah);
+    const b = platzfenster(fern);
+    ok(a.glas >= 4 && b.glas >= 4 && a.an === b.an, `${name}: Fenster oder Licht fehlen an der Platzwand`);
+    ok(mehr <= 600 && weit <= 60, `${name}: Platzwand kostet ${mehr} nah und ${weit} fern`);
+    for (const mass of ['w', 'd', 'h', 'eaves']) ok(alt.info[mass] === nah.info[mass], `${name}: ${mass} hat sich geändert`);
+  }
   const p = nachB8(name) ? { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 } : (je[kind] ??= { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 });
   p.n++;
   p.nah += tris(nah);
@@ -133,7 +153,7 @@ for (const name of city.town.list()) {
     }
   }
 }
-const zeilen = [];
+const zeilen = [`${varianten} Platzwände mit höchstens +${maxNah} Dreiecken nah und +${maxFern} fern`];
 for (const [kind, v] of Object.entries(VORHER)) {
   const p = je[kind];
   ok(p && p.n > 0, `keine Häuser der Art ${kind}`);
@@ -156,6 +176,55 @@ const stueck = namen.slice(0, 60).map((name, i) => ({ g: city.town.geo(name, fal
 const r = gleich(stueck);
 ok(!r.fehler, `Ortsstück aus 60 Bausteinen: mit Index nicht dasselbe Bild (${r.fehler})`);
 if (r.ecken) zeilen.push(`Ortsstück aus 60 Bausteinen ${r.ecken[0]} → ${r.ecken[1]} Ecken`);
+
+// Vom Hauptplatz aus sieht man die rechte Hausseite des nächsten Hauses der Zeile.
+// Aus den Dreiecken der tatsächlich gewählten Fassung lesen, ob es dort große Scheiben gibt
+// und ob dieselben Fenster auch nach dem Wechsel zur Fernform leuchten.
+function platzfenster(g) {
+  const x = g.info.w / 2;
+  const P = g.gloss?.attributes.position;
+  const U = g.gloss?.attributes.uv;
+  const an = [];
+  let glas = 0;
+  for (let i = 0; i < (P?.count ?? 0); i += 3) {
+    const dx = P.getX(i) - x;
+    if (dx < 0.005 || dx > 0.15 || Math.abs(P.getX(i + 1) - P.getX(i)) > 1e-4 || Math.abs(P.getX(i + 2) - P.getX(i)) > 1e-4) continue;
+    const z = [0, 1, 2].map((j) => P.getZ(i + j));
+    const y = [0, 1, 2].map((j) => P.getY(i + j));
+    if (Math.max(...z) > -0.3 || Math.max(...z) - Math.min(...z) < 0.65 || Math.max(...y) - Math.min(...y) < 0.86) continue;
+    glas++;
+    if (Math.abs(U.getX(i) - FENSTER_U) < 1e-4) an.push([Math.min(...z), Math.min(...y)].join('/'));
+  }
+  return { glas, an: an.sort().join(',') };
+}
+
+{
+  const { townPlan } = await import('../src/world/xxl/towns.js');
+  const { places, townLen } = await import('../src/map/graph.js');
+  const { STREET } = await import('../src/world/kit/layout.js');
+  const kahl = [];
+  let waende = 0;
+  for (const p of places) {
+    const len = townLen(p.pop);
+    const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(0.6 * len) });
+    const platz = plan.squares.find((q) => q.kind === 'main');
+    const zeile = plan.items.filter((it) => Math.abs(it.x - STREET.curbR - STREET.pave) < 0.1 && it.ry === -Math.PI / 2
+      && ['village', 'shop', 'town', 'city'].includes(city.info(it.name).kind) && -it.z > platz.u1).sort((a, b) => b.z - a.z);
+    const haus = zeile[0];
+    ok(haus, p.name + ' ohne erstes Haus nach dem Platz');
+    if (!haus) continue;
+    for (const it of plan.items) if (it.name.endsWith('-platz')) ok(it === haus, p.name + ': Platzwand in der geschlossenen Zeile');
+    // Auch bei freistehenden Häusern und Großstadtecken die tatsächliche Seitenwand prüfen.
+    waende++;
+    const nah = platzfenster(city.town.geo(haus.name));
+    const fern = platzfenster(city.town.geo(haus.name, true));
+    if (nah.glas < 4 || fern.glas < 4) kahl.push(p.name);
+    ok(nah.an === fern.an, p.name + ': Lichtwechsel an der Platzwand');
+  }
+  ok(waende === places.length, `${waende} von ${places.length} Hauptplätzen geprüft`);
+  ok(!kahl.length, `${kahl.length} von ${waende} freien Seitenwänden ohne Fenster am Hauptplatz, darunter ${kahl.slice(0, 8).join(', ')}`);
+  zeilen.push(`${places.length} Hauptplätze, ${waende} freie Wände`);
+}
 
 if (fehler) {
   console.error(`haeuser-test: ${fehler} Fehler`);

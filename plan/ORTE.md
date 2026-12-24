@@ -355,3 +355,25 @@ Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten
 | Zernez | [Foto](https://commons.wikimedia.org/wiki/File:Zernez-Dorf.jpg) | Engadiner Tal mit Kirchturm |
 | Zgorzelec | [Foto](https://commons.wikimedia.org/wiki/File:Nei%C3%9Fevorstadt_Zgorzelec.JPG) | Häuserzeile am Wasser |
 | Zilshausen | [Foto](https://commons.wikimedia.org/wiki/File:Zilshausen03.jpg) | Schieferdächer |
+
+## Freie Wände am Brunnenplatz
+
+Am Ende einer geschlossenen Zeile zeigt die rechte Seite des ersten Hauses hinter dem Platz zum Brunnen. Dort laufen die Fenster und einzelne Merkmale der Straßenfassade um die Ecke. In der Zeile selbst bleiben die gemeinsamen Wände geschlossen. Am Kino gehören hohe Fenster zum Foyer. Das Spalier bleibt im Winter stehen, der Wein verliert seine Blätter.
+
+Die Fotos zeigen Beispiele für die Gestaltung in der Gegend. Welches Haus neben dem Brunnen steht, bestimmt weiterhin der Ortsplan des Spiels. So kann in Solingen auch ein Nachkriegsbau stehen. Es werden keine Fotos ins Spiel übernommen.
+
+| Ort | Ansicht auf Wikimedia Commons | Beobachtung |
+| --- | --- | --- |
+| Erlensee | [Langendiebach](https://commons.wikimedia.org/wiki/File:Erlensee_Langendiebach_Fachwerkh%C3%A4user_20101021.jpg) | Dunkle Streben und helle Gefache über dem Erdgeschoss |
+| Weingarten | [Amtshaus](https://commons.wikimedia.org/wiki/File:Weingarten_Amtshaus_1.jpg) | Heller Putz, regelmäßige Fensterachsen und abgesetzte Fensterstürze |
+| Alsfeld | [Marktplatz](https://commons.wikimedia.org/wiki/File:Alsfeld,_Marktplatz_bei_Tag_%281%29.jpg) | Geschossweise Gliederung mit Fachwerk |
+| Solingen | [Haus Kirschheide](https://commons.wikimedia.org/wiki/File:Solingen_Haus_Kirschheide_frontal_IMGP4361_wp.jpg) | Helle Fassade und farbige Fensterläden im Bergischen Land |
+| Bludenz | [Werdenbergerstraße](https://commons.wikimedia.org/wiki/File:Bludenz_Werdenbergerstrasse.JPG) | Warme Wandfarben und gereihte Fenster der Obergeschosse |
+| Ahlen | [Altes Rathaus](https://commons.wikimedia.org/wiki/File:Old_town_hall_ahlen.jpg) | Backstein mit hellen Einfassungen |
+| Bergen | [Bryggen](https://commons.wikimedia.org/wiki/File:Bryggen,_Hansest%C3%BCtzpunkt_in_Bergen._03.jpg) | Farbige Holzhäuser mit hellen Brettern an den Ecken |
+| Aschaffenburg | [Rathaus](https://commons.wikimedia.org/wiki/File:AB_Rathaus.JPG) | Rötliche Steinflächen und regelmäßige Fensterachsen |
+| Leuna | [Kulturhaus](https://commons.wikimedia.org/wiki/File:Leuna_Kulturhaus.jpg) | Senkrechte Gliederung größerer Putzflächen |
+| Celle | [Hugenottenstraße](https://commons.wikimedia.org/wiki/File:CelleHugenottenstra%C3%9Fe.jpg) | Dunkle Balken, helle Felder und schmale Sprossenfenster |
+| Bremerhaven | [Havenwelten](https://commons.wikimedia.org/wiki/File:Havenwelten_%C3%9Cberblick_Bremerhaven_2013.jpg) | Breite Fenster und helle horizontale Bänder |
+| Montpellier | [Place de la Comédie](https://commons.wikimedia.org/wiki/File:Place_de_la_Com%C3%A9die_%282377437375%29.jpg) | Helle Gesimse und hohe, schmale Fenster |
+| Magdeburg | [Alter Markt](https://commons.wikimedia.org/wiki/File:MD-Altstadt_Alter_Markt_6_Rathaus-01_Cropped.jpg) | Gleichmäßiger Abstand der Fensterachsen |
