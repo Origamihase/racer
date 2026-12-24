@@ -61,7 +61,7 @@ export function installPruefstand() {
     // rowCull = false zeichnet in jedem Durchgang alle, in derselben Reihenfolge (für Vergleichsbilder und Messungen)
     get rows() {
       const r = { ...rowStats, forms: [...rowStats.forms] };
-      rowStats.drawn = rowStats.total = rowStats.bounds = rowStats.calls = 0;
+      rowStats.drawn = rowStats.total = rowStats.bounds = rowStats.calls = rowStats.fein = 0;
       rowStats.forms.fill(0);
       return r;
     },
