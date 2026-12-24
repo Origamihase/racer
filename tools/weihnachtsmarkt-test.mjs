@@ -377,7 +377,7 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
 // --- 7. Der Chat am Markt --------------------------------------------------------------------------------------------
 {
   const { makeStream } = await import('./stream-sim.mjs');
-  const { CHAT } = await import('../src/data.js');
+  const { CHAT, GAGS } = await import('../src/data.js');
   const { ORT_CHAT, LAND_CHAT } = await import('../src/data-orte-chat.js');
   const { FACTS, MARKT_NAH, ORTSGEDAECHTNIS } = await import('../src/game/parts/ereignisse.js');
   const { untag } = await import('../src/game/parts/stream.js');
@@ -393,7 +393,7 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
   const einkauf = [...EINKAEUFE.filter((e) => e.laden === 'weihnachtsmarkt').map((e) => e.c), ...Object.values(MARKT_SZENE).flatMap((s) => [...s.rede.map(([, satz]) => satz), s.dazu])];
   ok(einkauf.length > 60, `nur ${einkauf.length} Sätze zu den Einkäufen`);
   const ruhig = Object.values(MARKT_STUDIO.ruhig).flat();
-  for (const l of [...MARKT_CHAT_ALLE, ...MARKT_KAUF, ...MARKT_STUDIO.vorn, ...ruhig, ...einkauf]) ok(!FAHREN.test(l), `Vom Fahren auf jedem Weihnachtsmarkt: ${l}`);
+  for (const l of [...MARKT_CHAT_ALLE, ...MARKT_KAUF, ...MARKT_STUDIO.vorn, ...ruhig, ...einkauf, ...['vor', 'ruf', 'chat'].flatMap((k) => GAGS.mitleid[k])]) ok(!FAHREN.test(l), `Vom Fahren auf jedem Weihnachtsmarkt: ${l}`);
   // Auch „Ab in die Lücke!“ ruft das Sprachstudio dort nicht. Es sagt nur, wo man anhält
   ok(orte.filter((key) => MARKT_ORTE[key].ruhig).sort().join() === [...LEISE].sort().join(), `ruhig ist es in ${orte.filter((key) => MARKT_ORTE[key].ruhig)}`);
   for (const l of ruhig) ok(!/\b(lenk|rein|hinein|ab in|los|mut)\b|!/i.test(l), `zu laut für ${LEISE}: ${l}`);

@@ -8,8 +8,9 @@
 // Was in der Mysterybox, im Paket und im Laden steckt (data-funde.js), zieht ein Stapel aus dem eigenen Bereich
 // 'fundstuecke' (zufall.js): Jedes Fundstück kommt einmal dran, bevor sich eines wiederholt.
 import { BOTS, SCHOENNBRUN, GAGS, viewerNameAt, fillTemplate, canBuy } from '../data.js';
+import { MARKT_KAUF } from '../data-weihnachtsmarkt.js';
 import { fmtCent, fmtNum, kontoStand } from '../util.js';
-import { folge, stapel, zufall } from '../zufall.js';
+import { folge, stapel, verteilt, zufall } from '../zufall.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
 import { places } from '../map/graph.js';
 import { STREET, isModellstadt } from '../world/kit/layout.js';
@@ -65,9 +66,10 @@ export const SCHADE = { chance: 0.6, gap: 25, delay: [1.4, 2.8] };
  * Mitleidskauf (GAGS.mitleid): Steht der Wagen in einem Ort ohne Szene stand Sekunden lang (unter kmh), und liegt rechts
  * ein kleiner Laden (GAGS.mitleid.laeden) höchstens reach Meter vor oder hinter ihm, kauft Mini Adam dort ein – in
  * jedem Ort einmal, höchstens alle gap Sekunden, nur mit genug Geld in der Kasse. Rechts: hinter side (x der Straße).
- * Neben einem Weihnachtsmarkt kauft er nicht von selbst: Dort gibt es den Einkauf als Szene (marktkauf.js).
+ * Neben einem Weihnachtsmarkt kauft er nicht von selbst: Dort gibt es den Einkauf als Szene (marktkauf.js). bilanz: So
+ * lange nach dem Kauf steht am Rand, wie viele Zuschauer er gebracht hat (wie nach dem Ruf bei BrunnenTV).
  */
-export const MITLEID = { stand: 1.5, kmh: 1, reach: 9, gap: 45, side: STREET.curbR + STREET.pave - 0.5 };
+export const MITLEID = { stand: 1.5, kmh: 1, reach: 9, gap: 45, bilanz: 4.6, side: STREET.curbR + STREET.pave - 0.5 };
 
 /**
  * Mysterybox (GAGS.mystery): erstmals nach first, dann alle every Sekunden schenkt jemand eine (in einer Szene wait
@@ -102,6 +104,8 @@ export class StreamGags {
       danach: stapel(FUNDE, GAGS.mystery.danach),
       paket: stapel(FUNDE, GAGS.paket.inhalt),
       laden: Object.fromEntries(Object.entries(GAGS.mitleid.laeden).map(([laden, [, dinge]]) => [laden, stapel(FUNDE, dinge)])),
+      ruf: stapel(FUNDE, GAGS.mitleid.ruf),
+      jubel: stapel(FUNDE, [...GAGS.mitleid.chat, ...GAGS.mitleid.laden, ...MARKT_KAUF]),
     };
     this.reset(1);
   }
@@ -526,20 +530,35 @@ export class StreamGags {
     // hat. Der Ort zählt erst, wenn er gekauft hat
     if (!this.kannZahlen(Math.max(...dinge.map((e) => this.preisHoechstens(shop, e))))) return;
     const what = this.fund.laden[shop]((e) => dinge.includes(e));
+    const vorher = g.viewers;
     this.kaufe(shop, what, sec);
-    const lines = GAGS.mitleid.chat.slice();
-    for (let i = 0, n = this.chance(0.5) ? 2 : 1; i < n; i++) {
-      // zuerst etwas zu genau diesem Kauf
-      const text = (!i && what.c) || lines.splice(Math.floor(this.rnd() * lines.length), 1)[0];
+    this.jubel(what, (l) => !MARKT_KAUF.includes(l));
+    // (läuft dann schon eine Szene, gehört der Rand ihr)
+    this.later(MITLEID.bilanz, () => {
+      if (!g.tv && !g.charging && !g.automat) g.zuwachs?.('Mitleidskauf', vorher);
+    });
+  }
+
+  /**
+   * Der Chat feiert den Kauf von what wie den Ruf „Schöner Brunnen!“ (Game.brunnenCall): Zuerst sagt jemand etwas zu genau
+   * diesem Ding, dann rufen es zwei aus, und fünf jubeln. passt(zeile): Stimmt sie hier (im Laden nichts vom
+   * Weihnachtsmarkt und umgekehrt)?
+   */
+  jubel(what, passt) {
+    const { ruf, jubel } = this.fund;
+    const zeilen = [what.c || ruf(), ruf(), ruf()];
+    while (zeilen.length < 8) zeilen.push(jubel((l) => passt(l) && !zeilen.includes(l)));
+    const zeiten = [this.between(1.1, 1.5), ...verteilt(this.rnd, 2, 1.7, 3.2), ...verteilt(this.rnd, 5, 3.4, 6.6)];
+    for (const [i, text] of zeilen.entries()) {
       const name = this.name();
-      this.later(this.between(0.8, 1.6) + i * this.between(0.8, 1.4), () => this.say(text, name));
+      this.later(zeiten[i], () => this.say(text, name));
     }
   }
 
   /**
    * Mini Adam bezahlt what im Laden shop der Ortsdurchfahrt sec aus der Kasse des Streams (eine Zeile der Abrechnung, bei
-   * den Abzügen), die Stimmung steigt, der Rand nennt Ding und Preis. Gibt den Preis zurück: was es damals gekostet hat,
-   * sonst gewürfelt.
+   * den Abzügen), Stimmung und Zuschauer steigen wie bei einer Folge BrunnenTV, der Rand nennt Ding und Preis. Gibt den
+   * Preis zurück: was es damals gekostet hat, sonst gewürfelt.
    */
   kaufe(shop, what, sec) {
     const g = this.g;
@@ -555,6 +574,7 @@ export class StreamGags {
     g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what.t} · −${fmtCent(amount)}`, 'good', 'mitleid');
     g.audio.coin();
     g.eco.cheer('mitleid');
+    g.hoehepunkt?.();
     return amount;
   }
 

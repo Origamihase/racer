@@ -11,16 +11,18 @@
 //    der Ladesäule rückwärts ein, dann steigt Mini Adam an der ersten Hütte aus.
 // 3. Er bezahlt aus der Kasse des Streams (gags.js kaufe: Abrechnung, Stimmung, Hinweis am Rand), hält das Mitbringsel in
 //    die Kamera und steigt wieder ein. Neun bis sechzehn Sekunden, je Durchfahrt einmal.
+// 4. Der Chat ist dabei so begeistert wie bei BrunnenTV (der Eigentümer, 24.12.2026: „muss die Stimmung des Chats genauso
+//    hoch wie bei Brunnen TV“): Er drängt auf den Mitleidskauf (DRAENGELN) und feiert ihn dann (gags.js jubel).
 //
 // Bis dahin kaufte er still ein, wenn der Wagen neben dem Markt stehen blieb. Diese Käufe sind jetzt die Szene.
 //
 // Eigener Zufall: Wer nie die Aktionstaste drückt, hat denselben Stream wie ohne sie. Reine Logik ohne Grafik (läuft unter Node,
 // tools/marktkauf-test.mjs), die Szene dazu baut scenes/marktkauf.js.
 import { places } from '../map/graph.js';
-import { fillTemplate, viewerNameAt, shopLocked, VOICES } from '../data.js';
+import { fillTemplate, viewerNameAt, shopLocked, GAGS, VOICES } from '../data.js';
 import { MARKT_KAUF, MARKT_ORTE, MARKT_STUDIO, MARKT_SZENE } from '../data-weihnachtsmarkt.js';
 import { clamp, kontoStand } from '../util.js';
-import { folge } from '../zufall.js';
+import { folge, stapel, wuerfel } from '../zufall.js';
 import { estimateSpeech } from '../speech.js';
 import { buchtOf } from '../world/xxl/plan.js';
 import { parkfahrt } from '../world/xxl/parkfahrt.js';
@@ -38,6 +40,13 @@ import { ANSAGE } from './studio.js';
  * Augenblick, in dem gebucht wird), zeigen – so lange hält er es nach seinem Satz noch hoch, ein – er steigt wieder ein.
  */
 export const KAUF = { aus: 1.3, schnitt: 0.42, pause: 0.3, stumm: 4, laenger: 2.5, gabe: 1.9, zahlt: 0.95, zeigen: 0.9, ein: 1.1 };
+
+/**
+ * Steigt Mini Adam aus, drängt der Chat auf den Mitleidskauf (data.js GAGS.mitleid.vor), bis bezahlt ist: ab – so viele
+ * Sekunden nach dem Einparken die erste Zeile, auftakt – so viele Zeilen kommen dicht hintereinander (dicht), dann eine
+ * alle … Sekunden.
+ */
+export const DRAENGELN = { ab: 0.4, auftakt: 4, dicht: [0.6, 1.2], alle: [2.4, 3.4] };
 
 /**
  * Nur im Stand neben der Lücke auf der eigenen Spur. Der Wagen muss mit dem Heck noch auf
@@ -91,6 +100,8 @@ export class Marktkauf {
   /** Neuer Stream: kein Einkauf, nichts angesagt. */
   reset(seed) {
     this.rnd = folge((seed ^ 0x51c3) >>> 0);
+    this.chatRnd = folge((seed ^ 0x7a19) >>> 0);
+    this.vor = stapel(wuerfel(this.chatRnd), GAGS.mitleid.vor);
     this.run = null;
     this.done = new WeakSet(); // Ortsdurchfahrten, in denen er schon eingekauft hat
     this.tipped = new WeakSet(); // … deren Markt der Rand schon angesagt hat
@@ -273,7 +284,7 @@ export class Marktkauf {
     this.done.add(sec);
     const what = g.gags.fund.laden[MARKT]((e) => dinge.includes(e));
     const szene = MARKT_SZENE[what.t];
-    this.run = { sec, b, what, szene, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0 };
+    this.run = { sec, b, what, szene, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: this.danach(szene, GAGS.mitleid.vor), zeilen: 0, zuschauer: 0 };
     this.bereit = this.nebenLuecke = false;
     this.tipped.add(sec);
     const p = g.player;
@@ -351,6 +362,7 @@ export class Marktkauf {
     p.braking = (rein && t > f.vor - 0.5 && t < f.vor + STOP.shift) || t > (rein ? f.ein : f.aus) - DOCK.down ? 1 : 0;
     if (rein && t >= f.ein) {
       R.geparkt = true;
+      R.chatT = g.t + DRAENGELN.ab;
       this.phase('aus');
       // Einmal je Stream fällt dem Chat der Karton auf, am Kaugummiautomaten oder hier.
       if (g.kaugummi && !g.kaugummi.kartonSaid) {
@@ -388,27 +400,39 @@ export class Marktkauf {
       R.geparkt = false;
       this.phase('ausparken');
     }
+    if (g.t >= R.chatT && !R.bezahlt) this.draengeln(R);
   }
 
-  /** Das Geld ist auf dem Tresen: buchen, und der Chat sagt etwas zu genau diesem Kauf, dann vielleicht etwas zum Markt. */
+  /** Noch ist nicht bezahlt: Der Chat will den Mitleidskauf sehen. In einer Szene kommt keine Zeile zweimal. */
+  draengeln(R) {
+    const [von, bis] = ++R.zeilen < DRAENGELN.auftakt ? DRAENGELN.dicht : DRAENGELN.alle;
+    R.chatT = this.g.t + von + (bis - von) * this.chatRnd();
+    const text = this.vor((l) => R.vor.includes(l));
+    R.vor = R.vor.filter((l) => l !== text);
+    if (text) this.say(text);
+  }
+
+  /** Das Geld ist auf dem Tresen: buchen, und der Chat feiert den Mitleidskauf. */
   zahlen() {
     const g = this.g;
-    const { what, szene, sec } = this.run;
-    this.run.bezahlt = g.gags.kaufe(MARKT, what, sec);
+    const R = this.run;
+    R.zuschauer = g.viewers;
+    R.bezahlt = g.gags.kaufe(MARKT, R.what, R.sec);
     g.gags.mitleid.next = g.t + MITLEID.gap;
-    g.later(1.3 + this.rnd() * 0.5, () => this.say(what.c));
-    if (this.rnd() < 0.6) g.later(3 + this.rnd() * 1.2, () => this.say(this.pick(this.danach(szene))));
+    const hier = [...this.danach(R.szene), ...this.danach(R.szene, GAGS.mitleid.chat)];
+    g.gags.jubel(R.what, (l) => hier.includes(l));
   }
 
-  /** Was der Chat zu jedem Einkauf hier sagen kann, ohne einen Satz dieser Szene zu wiederholen. */
-  danach(szene) {
+  /** Was der Chat aus liste zu dem Einkauf schreiben kann, ohne einen Satz dieser Szene zu wiederholen. */
+  danach(szene, liste = MARKT_KAUF) {
     const saetze = [...szene.rede.map(([, text]) => text), szene.dazu];
-    return MARKT_KAUF.filter((l) => !doppelt(l, saetze));
+    return liste.filter((l) => !doppelt(l, saetze));
   }
 
   /** Mini Adam ist wieder eingestiegen: Der Wagen darf weiter. */
   finish() {
     const g = this.g;
+    g.zuwachs?.('Mitleidskauf', this.run.zuschauer);
     this.run = null;
     g.world.release();
     g.szeneTon?.();

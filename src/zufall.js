@@ -125,6 +125,12 @@ export function stapel(q, liste) {
   };
 }
 
+/** Eine eigene Folge rnd (folge) als Quelle für stapel: für alles, was sich je Stream selbst sät. */
+export const wuerfel = (rnd) => ({ saat: 0, randInt: (a, b) => Math.floor(a + rnd() * (b + 1 - a)) });
+
+/** n Zeitpunkte zwischen von und bis (Sekunden), gewürfelt mit rnd: in jedem der n gleich langen Abschnitte einer. */
+export const verteilt = (rnd, n, von, bis) => Array.from({ length: n }, (_, i) => von + ((bis - von) * (i + rnd())) / n);
+
 /** f() mit der Folge eines Bereichs als Math.random (für Code, der Math.random selbst aufruft, etwa der Bau eines Fahrzeugs). */
 export function mitZufall(q, f) {
   const alt = Math.random;

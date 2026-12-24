@@ -5,7 +5,7 @@ import { setzeEin } from './ortsform.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 import { nickZu, NICK_TEILE } from './data-nicks.js';
 import { CHAT_MEHR } from './data-chat.js';
-import { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, MEGAFON } from './data-funde.js';
+import { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, MITLEID_CHAT, MEGAFON } from './data-funde.js';
 
 // Der Name des Spiels ist „Mini Adam – Navi ferngesteuert BrunnenTV XXL“ (GAME_NAME: Über das Spiel, Seitentitel und
 // README sagen es so). Auf dem Titelbildschirm steht er unter dem großen „Mini Adam“: GAME_SUBTITLE, dahinter GAME_XXL
@@ -536,12 +536,20 @@ export const GAGS = {
   // „Mitleidskauf“: Hält Mini Adam im Ort vor einem kleinen Laden, kauft er dort eine Kleinigkeit. laeden: je Laden
   // des Baukastens (und der Weihnachtsmarkt) [wo, was (data-funde.js EINKAEUFE, eines davon), Preis von … bis (Euro), wenn
   // dort keiner steht] – kurz, der Hinweis am Rand nennt beides (streamgags-test: nie länger als der längste Hinweis, den
-  // die Prüfung der freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, chat freut sich (auf dem
-  // Weihnachtsmarkt data-weihnachtsmarkt.js MARKT_KAUF)
+  // die Prüfung der freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, dann feiert ihn der Chat wie den Ruf
+  // „Schöner Brunnen!“ (gags.js jubel; der Eigentümer, 24.12.2026: „muss die Stimmung des Chats genauso hoch wie bei
+  // Brunnen TV“): Er ruft ihn aus (ruf) und jubelt (chat, dazu im Laden laden und auf dem Weihnachtsmarkt
+  // data-weihnachtsmarkt.js MARKT_KAUF). Dort drängt er schon vor dem Bezahlen (vor). Dass der Chat „Mitleidskauf“ ruft,
+  // hat Adam in Texas erzählt (data-funde.js MITLEID_CHAT, dort auch die Quellen der Zitate)
   mitleid: {
     laeden: Object.fromEntries(Object.entries(LAEDEN).map(([laden, [wo, preis]]) => [laden, [wo, EINKAEUFE.filter((e) => e.laden === laden), preis]])),
-    chat: ['Mitleidskauf! 🛍️', 'Adam unterstützt die kleinen Läden ❤', 'Der Laden freut sich 😊', 'Ehrenmann, kauft im Ort ein 🛍️',
-      'Mitleidskauf, wie im Stream 😂', 'Lokal einkaufen, Herr Adam 👏'],
+    vor: [...MITLEID_CHAT.filter((e) => e.wann === 'vor').map((e) => e.t), 'Mitleidskauf, Mitleidskauf, Mitleidskauf! 🛍️', 'Bitte ein Mitleidskauf! 🛍️🙏',
+      'Kauf was! Kauf was! 🛍️😂', 'Ich rieche einen Mitleidskauf 👀🛍️', 'Da kann man doch nicht einfach vorbeigehen 🥺🛍️', 'Nimm was mit, Mini Adam! ❤🛍️'],
+    ruf: ['Mitleidskauf! 🛍️', 'MITLEIDSKAUF! 🛍️❤', 'MITLEIDSKAUF!!! 🥳🛍️', 'Mitleidskauf! Mitleidskauf! 🛍️', 'mitleidskauuuuf 🛍️🥳', 'MITLEIDSKAUF 👏👏👏'],
+    chat: [...MITLEID_CHAT.filter((e) => !e.wann).map((e) => e.t), 'Mitleidskauf, wie im Stream 😂', 'Bester Mitleidskauf! 🛍️❤', 'Mitleidskauf des Jahres 🏆🛍️',
+      'Mehr Mitleidskäufe!!! 🛍️🥳', 'Ich bin nur wegen der Mitleidskäufe hier 🛍️😂', 'Gänsehaut beim Mitleidskauf 😍🛍️', 'Clip it! 🎬🛍️',
+      'Applaus für Mini Adam! 👏👏👏🛍️', 'So viel Herz für so wenig Geld ❤', 'Da geht einem das Herz auf ❤🛍️', '🛍️❤🛍️'],
+    laden: ['Adam unterstützt die kleinen Läden ❤', 'Der Laden freut sich 😊', 'Ehrenmann, kauft im Ort ein 🛍️', 'Lokal einkaufen, Herr Adam 👏'],
   },
   // „Mysteryboxen“: Ein Zuschauer schenkt eine (James nennt ihn im Chat); am Rand oben wackelt sie, dann springt sie
   // auf (inhalt: Fundstücke aus data-funde.js, kurz wie jeder Hinweis am Rand; art sound bimmelt (Konfetti nicht mehr:
@@ -1440,6 +1448,8 @@ export const STUDIO = {
       rekord: ['Der Zuschauerrekord beflügelt sie.', 'So viele waren lange nicht dabei.'],
       job: ['Die erledigte Challenge feiern sie noch.', 'Die eingelöste Challenge kam richtig gut an.'],
       brunnen: ['Die Folge BrunnenTV wirkt noch nach.', 'Alle schwärmen noch vom schönen Brunnen.', 'BrunnenTV hat sie glücklich gemacht.'],
+      automat: ['Automaten-TV wirkt noch nach.', 'Alle schwärmen noch vom Kaugummiautomaten.', 'Automaten-TV hat sie glücklich gemacht.'],
+      einkauf: ['Der Mitleidskauf wirkt noch nach.', 'Alle schwärmen noch vom Mitleidskauf.', 'So ein Mitleidskauf geht ihnen ans Herz.'],
     },
     down: {
       blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],

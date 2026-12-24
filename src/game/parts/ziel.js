@@ -1809,11 +1809,9 @@ export class ZielPart {
     });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
     this.onMood('megafon', Math.min(dur, TV.lift.down[0] - TV.call));
-    // die Zuschauer sind begeistert (CHEER.brunnenTV: Stimmung und ein Schub Zuschauer, ZUFRIEDEN.tv), oben links
-    // leuchtet die Zuschauerzahl, solange sie steigt (viewersUpT), und der Chat feiert die Folge
+    // die Zuschauer sind begeistert (CHEER.brunnenTV: Stimmung und ein Schub Zuschauer), und der Chat feiert die Folge
     this.eco.cheer('brunnenTV');
-    this.zufrieden.brunnenTV();
-    this.viewersUpT = this.t + TV.end - TV.call + 4;
+    this.hoehepunkt();
     if (this.tv) this.tv.viewers = this.viewers;
     this.later(0.6, () => {
       this.chat(S.chat[0]);
@@ -1827,9 +1825,7 @@ export class ZielPart {
   /** Die Folge ist vorbei: Bauchbinde weg, der Wagen darf weiter – durch den Ort zur nächsten Straße. */
   endBrunnenTV() {
     const way = this.tv && this.tv.way;
-    // was die Folge gebracht hat, steht kurz am Rand
-    const gain = this.tv && this.tv.viewers !== undefined ? Math.round(this.viewers - this.tv.viewers) : 0;
-    if (gain >= 20) this.ui.toast(`📈 BrunnenTV: +${fmtNum(gain)} Zuschauer`, 'good', 'zuschauer');
+    this.zuwachs('BrunnenTV', this.tv?.viewers);
     // ein Wunsch aus dem Wunschbrunnen: In der nächsten Runde zeigt sich, ob er sich erfüllt (wunschTick)
     const wunsch = this.tv && this.tv.wunsch;
     if (wunsch) {

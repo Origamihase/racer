@@ -1,5 +1,5 @@
 // Fundstücke aus dem SkylineTV-Wissensarchiv: was in den Mysteryboxen steckt, was im Paket liegt, was Mini Adam aus
-// Mitleid kauft und was er durchs Megafon ruft.
+// Mitleid kauft, was der Chat dazu zitiert und was Mini Adam durchs Megafon ruft.
 //
 // Michael, 22.12.2026: „Bitte sorge für mehr Content aus dem Wissensarchiv.“ Auf zwei Messen (2024 und 2025) verkaufte
 // Adam „Scambetrugstüten“: lauter Sachen aus seinen Streams, und zu jeder die Geschichte. „Adam ist wie eine alte Oma“,
@@ -280,6 +280,42 @@ export const EINKAEUFE = [
   { laden: 'weihnachtsmarkt', ort: 'Essen', t: 'Rettich-Mandeln', c: 'Mandeln mit Rettichgeschmack, die gab es 2025 wirklich in Essen 🥜😂', q: 'nhZaoI9wXOE?t=732' },
   { laden: 'weihnachtsmarkt', ort: 'Speyer', t: 'eine Bananenwaffel', c: 'Die ausverkaufte Sorte hätte er gleich selbst von der Preisliste gestrichen 🧇😂', q: '5UPO34y5bkY?t=1241' },
   { laden: 'weihnachtsmarkt', ort: 'Kiel', t: 'einen Waffel-Crêpe', c: '„Waffel in den Crêpe rein“, so hieß 2025 der Stream in Kiel 🧇🥞', q: 'wiki:21.11.2025_Waffel_in_den_Crêpe_rein_-_Weihnachtsmarkt_Kiel' },
+];
+
+/**
+ * Was Adam zu Mitleidskäufen gesagt hat, so zitiert es der Chat: vor dem Bezahlen (wann: 'vor', auf dem Weihnachtsmarkt,
+ * solange Mini Adam noch aussucht) oder danach, in jedem Laden und an jeder Hütte. Was der Chat sonst noch ruft und
+ * jubelt, steht in data.js GAGS.mitleid.
+ */
+export const MITLEID_CHAT = [
+  // vor einer Tombola auf einer Messe in Düsseldorf: drei Lose für fünf Euro
+  { wann: 'vor', t: '„Chat, da können wir nicht Nein sagen, oder?“ 😂', q: 'c5ParSIlrFY?t=149' },
+  // in einem riesigen Kaufhaus in Japan, vor lauter Automaten
+  { wann: 'vor', t: '„Hier schreien einige Sachen wirklich nach ein paar Mitleidskäufen.“ 🛍️', q: 'qB0bojQho3Y?t=631' },
+  // an einem Stand auf der TwitchCon in Rotterdam
+  { wann: 'vor', t: '„Ja komm, einen kleinen Mitleidskauf können wir noch machen.“ 🛍️', q: 'QtIUi7hYbXo?t=455' },
+  // In der Schweiz sollte er etwas für 30 Franken kaufen. „Ich war da bisher immer ganz durchsetzungsstark“
+  { wann: 'vor', t: '„Aber jetzt gerade fange ich auch an zu zweifeln an meinem Nein.“ 😂', q: 'lbItN-BYlKE?t=336' },
+  // in einem Ein-Dollar-Laden in Vancouver. Und zwar „diese hässliche Matte“
+  { wann: 'vor', t: '„Mitleidskauf? Okay, da hätte ich schon etwas in Aussicht.“ 👀🛍️', q: '01MnQ0igURQ?t=516' },
+  // bei einem Künstler auf einer Einkaufsmesse in Hannover. „Und dann fiel mir ein, dass es dann vielleicht auch außerhalb meines Preissegments ist“
+  { wann: 'vor', t: '„Ja, ich habe auch gerade überlegt, ob wir einen Mitleidskauf machen.“ 🤔🛍️', q: 'hhPOoKabqu0?t=1494' },
+  // in Texas fragte er den Chat. In dem Laden war „glaube ich schon ein paar Tage lang keiner gewesen“
+  { wann: 'vor', t: '„… was sagt ihr? Mitleidskauf?“ 👀🛍️', q: '72rvW29AtHM?t=581' },
+  // in Bergen, in „Europas kuriosestem Laden“, vor einem alten Bild der Stadt: „leicht Kaffeefleck, aber gut“
+  { t: '„Ich glaube, ich habe so einen Mitleidskauf noch nie so sehr gefühlt.“ 😂❤', q: 'XRwjv__9TuI?t=4953' },
+  // an einem Automaten mit Sachen aus der Werkstatt eines sozialen Projekts. Danach sah er, was es wirklich kostet: 3,80 €
+  { t: 'Freiburg 2022: „Aber komm, Mitleidskauf, hier die vier Euro.“ 😂', q: 'tuHA0o8rMTY?t=666' },
+  { t: 'Mitleidskauf, „damit die denken, dass das Erfolg hat“ 😂', q: 'tuHA0o8rMTY?t=673' },
+  // auf einem Markt in Armenien: Bezahlt hatte er schon, nur eingesteckt noch nicht
+  { t: '„Man darf beim Mitleidskauf nicht vergessen, das wieder mitzunehmen.“ 😂', q: 'scseaZ5VoeQ?t=446' },
+  // an einem Kiosk in Köln, nach einer langen Wunschliste aus dem Chat
+  { t: '„Ich kaufe immer gerne ein, damit die Leute auch ein bisschen Geld verdienen.“ ❤', q: 'BV_iYYq7ErE?t=352' },
+  // auf der Leipziger Buchmesse, an einem kleinen Stand
+  { t: '„Ja, ich kaufe immer lieber bei kleinen Händlern.“ ❤🛍️', q: 'm6b4QakM_kM?t=1482' },
+  { t: 'Warum beim kleinen Händler? „Individuelle Betreuung, kommt sofort dran, keine Schlange.“ 😄', q: 'm6b4QakM_kM?t=1484' },
+  // Texas, März 2024: „Das ist jetzt der Grund, warum ich nicht mehr drauf hören werde, wenn ihr Mitleidskauf in den Chat schreibt.“ Ein Jahr später hieß ein Video „ALLES auf ARMENISCHEM MARKT GEKAUFT“
+  { t: 'Adam wollte nicht mehr drauf hören, wenn wir „Mitleidskauf“ schreiben. Hat super geklappt 😂', q: '72rvW29AtHM?t=1096' },
 ];
 
 /** Was Mini Adam auf Wunsch eines Zuschauers durchs Megafon ruft (gekaufte Aktion). */

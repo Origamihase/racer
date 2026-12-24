@@ -20,12 +20,17 @@
 //    Münze kein Automateninhalt gezogen werden kann“). In Alsfeld kommt aus der rechten Säule nie etwas.
 // 4. Steht der Ausgang der Wette fest, endet die Runde: Abrechnung am Rand, alles Gezogene ins Kaugummi-Heft des Albums
 //    (über alle Streams, save.kaugummi), Mini Adam steigt wieder ein.
+// 5. Der Chat ist dabei so begeistert wie bei BrunnenTV (der Eigentümer, 24.12.2026: „Bei Kaugummi-Automaten-TV oder beim
+//    Mitleidskauf muss die Stimmung des Chats genauso hoch wie bei Brunnen TV“): Er ruft die Sendung aus, fiebert mit
+//    (MITFIEBERN) und feiert den Ausgang mit „Schöner Automat!“ und Jubel. Stimmung, Zufriedenheit und Zuschauer steigen
+//    genauso (economy.js HOEHEPUNKT, Game.hoehepunkt; Prüfstand: tools/chatstimmung-test.mjs).
 //
 // Eigener Zufall (mulberry32, je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn.
+// Was der Chat schreibt, zieht eine zweite Folge: Neue Zeilen ändern an den Wetten nichts.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
 import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES } from '../data.js';
 import { mulberry32, fmtEuro, fmtCent, kontoStand } from '../util.js';
-import { folge } from '../zufall.js';
+import { folge, stapel, verteilt, wuerfel } from '../zufall.js';
 import { places } from '../map/graph.js';
 import { FRIST } from './frist.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
@@ -50,11 +55,17 @@ export const KG = {
 };
 
 /**
+ * So fiebert der Chat in der Runde mit (Sekunden): ab – nach dem Auftakt die erste Zeile, alle – so oft kommt eine bis zum
+ * Ausgang, weiter – so oft eine aus KG_TEXT.weiter, wenn um mehr als eine Ziehung gewettet wird.
+ */
+export const MITFIEBERN = { ab: 4.5, alle: [2, 3.4], weiter: 0.35 };
+
+/**
  * Automaten-TV (der Besitzer, 08.12.2026, Idee 14 aus dem Wissensarchiv): In Graz am 14.09.2017 steht Adam vor einem
  * Automaten und sagt „Schöner Automat. Automaten-TV?“ (https://youtu.be/8L9Rw61VUUk?t=5108), später „Wollt ihr
  * Automaten-TV? Dann suche ich euch nächstes Mal ganz viele Automaten raus.“ (https://youtu.be/8L9Rw61VUUk?t=7900). Keine
  * Folge von BrunnenTV: Bei der ersten Runde eines Streams sagt Mini Adam es manchmal (chance) in Herrn Schönnbruns
- * Stimme, am Rand mit seinem Namen; der Chat antwortet.
+ * Stimme, am Rand mit seinem Namen; der Chat antwortet. Sonst ruft der Chat die Sendung selbst aus (KG_TEXT.ruf).
  */
 export const AUTOMATEN_TV = {
   text: 'Schöner Automat. Automaten-TV?',
@@ -128,20 +139,72 @@ export const KG_TEXT = {
     dillich: 'Gleich rechts: DER Siebenfach-Automat aus Dillich! 🤩',
   },
   studio: ['Tipp aus dem Chat von {name}: Da vorne rechts hängt ein Kaugummiautomat.', '{name} schreibt: Gleich rechts kommt ein Kaugummiautomat.'],
-  // Mini Adam steigt aus (Chat)
-  los: ['Kaugummiautomat! Kanalpunkte bereit 🍬', 'Endlich wieder ein Kaugummi-Stream 🍬', 'Wie damals in Dillich 😄', 'Kanalpunktewetten am Automaten, mein Lieblingsformat'],
+  // Mini Adam steigt aus (Chat): Jemand ruft die Sendung aus, und bis gezogen wird, freuen sich alle auf den Automaten.
+  // (Zitate hier und weiter unten: YouTube-Kennung und Zeitpunkt, in den Mitschriften nachgelesen; ein Jahr ist das des
+  // Streams)
+  ruf: ['AUTOMATEN-TV! 📺🍬', 'AUTOMATEN-TV!!! 🥳🍬', 'Automaten-TV! Automaten-TV! 📺🍬'],
+  los: [
+    'Kaugummiautomat! Kanalpunkte bereit 🍬', 'Endlich wieder ein Kaugummi-Stream 🍬', 'Wie damals in Dillich 😄', 'Kanalpunktewetten am Automaten, mein Lieblingsformat',
+    'Automaten-TV ist auf Sendung! 📺🍬',
+    '„Juhu, ein Automat!“ 🥳🍬', // yVze3D9XdtA 3:12
+    '„Warte mal, sind da Automaten? Da sind Automaten!“ 👀🍬', // ms02yf1GnKk 8:22
+    '„Ganz schnell Automatenrunde!“ 😄🍬', // ms02yf1GnKk 8:32
+    '„Endlich wieder Scam-Automaten!“ 😂', // dguJfcO6Ix0 2:44
+    '„Glaubt mir, der Automat gönnt.“ 🍀', // 0SByy30PVz0 26:53
+    // in Saarbrücken, mitten in einem Satz über die Alte Brücke: UOBSMzpMcIM 41:43
+    'Kaugummiautomat! Adam 2017: „Ja, sorry, ich bin ein bisschen abgelenkt.“ 😍🍬',
+  ],
   karton: ['Ist das der Karton aus Alsfeld? 📦', 'Der Karton aus Alsfeld kommt wieder zum Einsatz 📦'],
   echt: {
     gifhorn: ['Gifhorn, La Famila, Kaugummiautomat: genau wie am 06.02.2022 😄', 'So endete der Tesla-Stream nach Gifhorn auch 🍬'],
     alsfeld: ['Vorsicht, die rechte Säule ist kaputt! Wie 2022 😅', 'Der Automat aus Alsfeld! Rechts kommt nichts raus'],
     dillich: ['DER Siebenfach-Automat! 🤩', 'Sieben Kammern, wie in Dillich 😍'],
   },
+  // Es wird gezogen: So fiebert der Chat mit …
+  zieht: [
+    '„Er dreht sich, er dreht sich!“ 🤞🍬', // qiWidVrKN8c 5:55
+    '„100 % Skill-abhängig“ 😂', // 55LaX28PTu4 1:16
+    '„Ich bin mir sicher, bei mir will der Automat geben.“ 🍀', // 0SByy30PVz0 26:59
+    '„Es gibt so viele Überraschungen in diesem Automaten.“ 😍', // hA0KKxJvyhM 7:34
+    '„Krass, dass es noch Kaugummiautomaten gibt, die so eine Kette für 50 Cent ausspucken.“ 😂', // MxbZsz6V8Lo 3:58
+    'Adam 2017: „Ich hab mich nämlich immer gefragt, ob das Beschiss ist oder nicht.“ 🤔🍬', // UOBSMzpMcIM 42:08
+    'Saarbrücken 2017, frisch gezogen: „Was ist es jetzt genau? Ein schönes Auge.“ 👁️', // UOBSMzpMcIM 42:18
+    '„Was soll ein Kind eigentlich jetzt mit einem Dollar-Emoji?“ Gezogen in Gifhorn 2018 🤑', // hwIbo9D8WAI 55:02
+    // „… weil dann kommt das nächste Kind, und vielleicht geht dann der Automat nicht mehr“: hwIbo9D8WAI 54:17
+    'Kieselstein rein? Adam: „Vielleicht geht dann der Automat nicht mehr“, fürs nächste Kind ❤',
+    'Zwei Stunden lang hat Adam 2022 am Kaugummiautomaten in Dillich gestreamt ❤🍬', // Wiki 24.03.2022
+  ],
+  // … und so nur, wenn noch mehr als eine Ziehung kommt
+  weiter: [
+    '„Dreh weiter, dreh weiter, mein Engel!“ 🍀', // DEDUCnEXSjw 12:08
+    '„Eine Runde noch, eine Runde noch, eine Runde noch!“ 😂🍬', // DEDUCnEXSjw 12:04
+    '„… oder spielt man weiter, weil jetzt ist der Automat heiß?“ 🔥', // dguJfcO6Ix0 4:12
+    '„Ich kann jederzeit aufhören, weißt du?“ 😂', // qB0bojQho3Y 10:37
+  ],
+  // Der Ausgang steht fest: So hallt er nach, wie „Schöner Brunnen!“ bei BrunnenTV („Schöner Automat.“, Graz am
+  // 14.09.2017: 8L9Rw61VUUk 1:25:08), und dann der Jubel, der zu jedem Ausgang passt
+  schoen: ['SCHÖÖÖNER AUTOMAT! 🍬', 'Schöner Automat! 😍', 'SCHÖÖÖÖNER AUTOMAT!!! 📺', 'schöööööner automat', 'SCHÖNER AUTOMAT! 👏', 'SCHÖÖÖNER AUTOMAT 🍬🍬'],
+  jubel: [
+    '„Ich bin nie im Leben drauf gekommen, dass ihr darauf steht.“ Und wie! 🍬❤', // 8L9Rw61VUUk 2:11:38
+    '„Very nice Automat!“ 😍', // 1tZqXlMKwHE 11:42
+    '„Was muss das für eine Spannung gewesen sein?“ 😂🍬', // qiWidVrKN8c 6:00
+    '„Kann jemand zurückspulen?“ Das will ich noch mal sehen! 😍', // hwIbo9D8WAI 59:28
+    '„Aber gute Qualität, guck mal!“ 😍🍬', // hwIbo9D8WAI 54:57
+    'Beste Folge Automaten-TV! ❤🍬', 'Mehr Automaten-TV!!! 📺🍬', 'Automaten-TV, Folge des Jahres 🏆', 'Gänsehaut am Kaugummiautomaten 😍', 'Clip it! 🎬🍬',
+    'So schön wie damals in Dillich 😍🍬', 'Ich bin nur wegen Automaten-TV hier 🍬', 'Nächster Automat, bitte! 🍬', 'Ganz großes Kino am Kaugummiautomaten 🍿',
+    'Stundenlang könnte ich da zuschauen 😍🍬', 'Eskalation am Kaugummiautomaten! 🥳', 'Hallo Mama, guck mal, Automaten-TV! 👋', 'Automat des Tages 🍬🏆',
+    'Applaus für Mini Adam am Griff! 👏👏👏', '🍬🍬🍬',
+  ],
   angebot: ['Wette! {frage} Ich sage Nein und setze {betrag} 🎲', '{betrag} auf Nein: {frage} 😏', 'Kanalpunkte reichen mir nicht. {frage} {betrag} auf Nein 🤝'],
-  scam: ['SCAMBETRUG! 😂', 'Münze weg, nichts da: Scambetrug!', 'Scambetrug liegt vor! 🚨', 'Klassischer Scambetrug 😂'],
+  scam: [
+    'SCAMBETRUG! 😂', 'Münze weg, nichts da: Scambetrug!', 'Scambetrug liegt vor! 🚨', 'Klassischer Scambetrug 😂',
+    '„… wir haben einen Scambetrug aufgedeckt.“ 🕵️😂', // QtIUi7hYbXo 8:52
+    '„Dieses Format geht ja auch ein bisschen darum, dass wir solche Sachen aufdecken.“ 🕵️', // AeJpgWJwzJk 8:49
+  ],
   scamDefekt: ['Die rechte Säule, wie 2022 in Alsfeld 😂', 'Wir haben es doch gesagt: rechts ist kaputt'],
   doppelt: ['Zwei auf einmal! Wie gleich zu Beginn in Dillich 😮', 'Zwei für den Preis von einem 🍬'],
   ja: ['Kanalpunkte auf Ja ausgezahlt 🎉', 'Ja! Wer hätte das gedacht 😮'],
-  nein: ['Nein, wie alle sechs Wetten in Dillich 😄', 'Kanalpunkte auf Nein ausgezahlt 😎'],
+  nein: ['Nein, wie alle sechs Wetten in Dillich 😄', 'Kanalpunkte auf Nein ausgezahlt 😎', '„Nicht verzagen, nochmal wagen.“ 🍀'], // c5ParSIlrFY 2:33
   passant: '🍬 Ein Passant fragt nach der Kameratechnik. Mini Adam schenkt ihm ein paar Kaugummis.',
   reutlingen: ['Und wenn jemand fragt: Wir kommen aus Reutlingen 😄'],
 };
@@ -231,6 +294,8 @@ export class Kaugummi {
   /** Neuer Stream: keine Runde, nichts gezogen. */
   reset(seed) {
     this.rnd = folge((seed ^ 0x6b61) >>> 0);
+    this.chatRnd = folge((seed ^ 0x2f1d) >>> 0);
+    this.stapel = new Map(); // je Vorrat an Zeilen (pick)
     this.run = null;
     this.rede.reset();
     this.done = new WeakSet(); // Ortsdurchfahrten, deren Automat in diesem Stream schon dran war
@@ -376,15 +441,14 @@ export class Kaugummi {
     this.run = {
       a, sec, w, col, p, t0: g.t, phase: 'aus', phaseT: g.t, stake, jaPct, name: viewerNameAt(this.n++),
       accepted: false, z: { n: 0, scam: 0, farben: {}, t: 0 }, items: [], cur: null, first: null, fastUntil: -1,
-      ergebnis: null, kosten: 0, pulls: 0,
+      ergebnis: null, kosten: 0, pulls: 0, chatT: g.t + MITFIEBERN.ab, zuschauer: 0,
     };
     this.stats.runden++;
     const R = this.run;
     // (ab jetzt beginnt in der Sprachausgabe nur, was zur Runde gehört: Game.szeneTon)
     g.szeneTon?.();
     g.onMood?.('happy', 0.4);
-    // der Chat freut sich; an einem der echten Automaten weiß er, wo er ist; einmal je Stream fällt ihm der Karton auf
-    g.later(0.6, () => this.say(this.pick(KG_TEXT.los)));
+    // an einem der echten Automaten weiß der Chat, wo er ist; einmal je Stream fällt ihm der Karton auf
     if (a.echt) g.later(1.6, () => this.say(this.pick(KG_TEXT.echt[a.echt])));
     if (!this.kartonSaid) {
       this.kartonSaid = true;
@@ -399,11 +463,14 @@ export class Kaugummi {
       if (this.rnd() < AUTOMATEN_TV.chance) {
         const dann = (dur) => {
           this.stats.automatenTV = (this.stats.automatenTV || 0) + 1;
-          g.later(dur + 0.6, () => this.say(this.pick(AUTOMATEN_TV.chat)));
+          this.jubel(AUTOMATEN_TV.chat, 3, dur + 0.4, dur + 2.8);
         };
         tv = { text: AUTOMATEN_TV.text, dann };
       }
     }
+    // Fragt Mini Adam nicht nach Automaten-TV, ruft der Chat es gleich selbst; dann freut er sich
+    if (!tv) this.jubel(KG_TEXT.ruf, 1, 0.4, 0.7);
+    this.jubel(KG_TEXT.los, tv ? 3 : 4, 0.8, 3.8);
     this.rede.beginnt(R, tv);
     g.ui.wette(this.row());
     return R;
@@ -569,7 +636,10 @@ export class Kaugummi {
     const what = R.z.scam ? ` · ${R.z.scam} Scambetrug` : '';
     const parts = R.z.n === 1 ? '1 Ziehung' : `${R.z.n} Ziehungen`;
     g.ui.toast(`🍬 ${parts}${what} · −${fmtCent(R.kosten)}`, 'info', 'kaugummi');
+    // der Höhepunkt der Runde: Der Chat ist so begeistert wie beim Ruf „Schöner Brunnen!“ (Game.brunnenCall)
+    R.zuschauer = g.viewers;
     g.eco.cheer('kaugummi');
+    g.hoehepunkt?.();
     if (R.accepted && r === 'ja') {
       h.w++;
       this.stats.gewonnen++;
@@ -581,10 +651,11 @@ export class Kaugummi {
     } else if (R.accepted) {
       g.ui.toast(`🎲 Wette verloren: ${R.w.kurz || R.w.frage}`, 'info', 'kaugummiWette');
       this.say(this.pick(WETTEN_LINES.gewonnen), R.name);
-      g.eco.cheer('wetteVerloren');
     } else {
       this.say(this.pick(r === 'ja' ? KG_TEXT.ja : KG_TEXT.nein));
     }
+    this.jubel(KG_TEXT.schoen, 3, 0.6, 3.1);
+    this.jubel(KG_TEXT.jubel, 4, 3.4, 6.4);
     // wie in Dillich: ein Passant fragt nach der Technik und bekommt Kaugummis geschenkt; selten die Ausrede mit Reutlingen
     const roll = this.rnd();
     if (roll < 0.18) g.later(1.4, () => g.ui.toast(KG_TEXT.passant, 'info', 'kaugummiPassant'));
@@ -624,11 +695,35 @@ export class Kaugummi {
       R.phase = 'ein';
       R.phaseT = g.t;
     } else if (R.phase === 'ein' && t >= KG.ein) this.finish();
+    // (zuletzt: Steht der Ausgang jetzt fest, ruft niemand mehr „Dreh weiter“)
+    this.mitfiebern();
+  }
+
+  /** Bis zum Ausgang schreibt der Chat immer wieder etwas zum Automaten (MITFIEBERN): vor der ersten Ziehung und dabei. */
+  mitfiebern() {
+    const R = this.run;
+    const g = this.g;
+    if (!R || g.t < R.chatT || (R.phase !== 'angebot' && R.phase !== 'ziehen')) return;
+    const [von, bis] = MITFIEBERN.alle;
+    R.chatT = g.t + von + (bis - von) * this.chatRnd();
+    const weiter = R.w.n > 1 && this.chatRnd() < MITFIEBERN.weiter;
+    this.say(this.pick(R.phase === 'angebot' ? KG_TEXT.los : weiter ? KG_TEXT.weiter : KG_TEXT.zieht));
+  }
+
+  /** n verschiedene Zeilen aus liste, verteilt auf die Zeit von … bis (Sekunden ab jetzt), jede von jemand anderem. */
+  jubel(liste, n, von, bis) {
+    const zeilen = [];
+    for (const t of verteilt(this.chatRnd, n, von, bis)) {
+      const text = this.pick(liste, (l) => !zeilen.includes(l));
+      zeilen.push(text);
+      this.g.later(t, () => this.say(text));
+    }
   }
 
   /** Mini Adam ist wieder eingestiegen: Der Wagen darf weiter. */
   finish() {
     const g = this.g;
+    g.zuwachs?.('Automaten-TV', this.run.zuschauer);
     this.run = null;
     this.rede.endet();
     g.world.release();
@@ -679,8 +774,10 @@ export class Kaugummi {
     this.g.chat(text, name || viewerNameAt(this.n++));
   }
 
-  pick(list) {
-    return list[Math.floor(this.rnd() * list.length)];
+  /** Der nächste Satz aus list, für den passt gilt: Jeder kommt einmal dran, bevor sich einer wiederholt. */
+  pick(list, passt) {
+    if (!this.stapel.has(list)) this.stapel.set(list, stapel(wuerfel(this.chatRnd), list));
+    return this.stapel.get(list)(passt);
   }
 }
 

@@ -625,6 +625,16 @@ function fakeGame(secs, { gate = true } = {}) {
     g.player.kmh = 0;
     for (let i = 0; i < Math.round(secs * 10); i++) g.step(0.1);
   };
+  // Der Chat feiert jeden Kauf wie eine Folge BrunnenTV (der Eigentümer, 24.12.2026): Zuerst sagt jemand etwas zu genau
+  // diesem Ding, dann rufen es zwei aus, und fünf jubeln. Keine Zeile kommt zweimal, vom Weihnachtsmarkt ist keine
+  const M = GAGS.mitleid;
+  const gefeiert = (g, kauf) => {
+    const zeilen = g.chat.filter((x) => x.text === kauf?.c || [M.vor, M.ruf, M.chat, M.laden, MARKT_KAUF].some((l) => l.includes(x.text)));
+    const [erste, ...weitere] = zeilen.map((x) => x.text);
+    const [rufe, jubel] = [weitere.slice(0, 2), weitere.slice(2)];
+    const gut = (kauf?.c ? erste === kauf.c : M.ruf.includes(erste)) && rufe.every((t) => M.ruf.includes(t)) && jubel.every((t) => M.chat.includes(t) || M.laden.includes(t));
+    return { gut: gut && zeilen.length === 8 && new Set(zeilen.map((x) => x.text)).size === 8 && zeilen.every((x) => x.gag), text: [erste, ...weitere].join(' | ') };
+  };
   {
     const { g, town } = mk();
     g.t = 100;
@@ -638,9 +648,9 @@ function fakeGame(secs, { gate = true } = {}) {
     const kauf = things.find((w) => new RegExp(`^🛍️ Mitleidskauf ${where}: ${w.t} · −\\d+,\\d0\\s€$`).test(toast));
     ok(where === 'in der Bäckerei' && kauf, `Mitleidskauf: ${toast}`);
     ok(m.sum >= 2 && m.sum <= 5 && Math.abs(g.money - (100 - m.sum)) < 1e-9 && Math.abs(g.breakdown['Mitleidskäufe'] + m.sum) < 1e-9 && g.pops[0].v === -m.sum && g.eco.n === 1, `Mitleidskauf: ${m.sum} €, Kasse ${g.money}, Abrechnung ${g.breakdown['Mitleidskäufe']}`);
-    standAt(g, town.s0 + 207, 3);
-    const chat = g.chat.filter((x) => GAGS.mitleid.chat.includes(x.text) || x.text === kauf?.c);
-    ok(chat.length >= 1 && chat.length <= 2 && chat.every((x) => x.gag), `Mitleidskauf: ${chat.length} Zeilen im Chat`);
+    standAt(g, town.s0 + 207, 7);
+    const feier = gefeiert(g, kauf);
+    ok(feier.gut, `Mitleidskauf: Der Chat schreibt ${feier.text}`);
     // einmal je Ort: auch vor dem Buchladen weiter hinten nicht noch einmal
     g.t += MITLEID.gap;
     standAt(g, town.s0 + 500, 3);
@@ -682,13 +692,12 @@ function fakeGame(secs, { gate = true } = {}) {
     const plan = { items: [{ name: 'shopBakery', x: 16, z: -u }], ...(wann === 'zur Marktzeit' && { markt: { u0: 190, u1: 240, huetten: [{ name: 'xmasSterne', x: 24, z: -238 }] } }) };
     g.world.town = () => ({ plan });
     g.t = 100;
-    standAt(g, town.s0 + u, 4);
+    standAt(g, town.s0 + u, 9);
     const toast = g.toasts[0] ?? '';
     ok(soll ? toast.startsWith(`🛍️ Mitleidskauf ${soll}: `) : !g.toasts.length, `Mitleidskauf ${wann} bei ${u}: „${toast}“ statt ${soll ? `„… ${soll}“` : 'keinem'}`);
-    // zuerst sagt jemand etwas zu genau diesem Kauf, danach vielleicht jemand etwas über Mitleidskäufe, vom Markt niemand
     const kauf = Object.values(GAGS.mitleid.laeden).find(([wo]) => wo === soll)?.[1].find((e) => toast.includes(`: ${e.t} ·`));
-    const [erste, ...weitere] = g.chat.map((x) => x.text).filter((t) => t === kauf?.c || MARKT_KAUF.includes(t) || GAGS.mitleid.chat.includes(t));
-    ok(erste === kauf?.c && weitere.every((t) => GAGS.mitleid.chat.includes(t)), `Mitleidskauf ${soll}: Der Chat sagt „${erste}“, dann „${weitere}“`);
+    const feier = gefeiert(g, kauf);
+    ok(soll ? feier.gut : !feier.text, `Mitleidskauf ${soll}: Der Chat schreibt ${feier.text}`);
   }
   // trägt die Kasse dieses Streams die Schulden ab, kauft er wieder (data.js canBuy: Guthaben samt Kasse)
   {
