@@ -33,6 +33,8 @@ const FEHLT = new Error('Baustein fehlt noch');
 // Ein Ort wird in Stücke von 100 m Straße verschmolzen: wenige Draw Calls, und was hinter der Kamera liegt, fällt weg
 const CHUNK = 100;
 const wintertag = () => heute() !== null && isWinter(heute());
+// Auch für die eigene Verkehrsinsel des Brunnens (xxl/towns.js).
+export const winterbeet = (grad) => grad <= 5 && wintertag();
 // Ab dieser Entfernung zeigt ein Stück die sparsamen Fernfassungen
 const FAR_AT = 260;
 // Bausteine, deren Schild bleibt, wie es ist: An der Zuckerwatte-Bude hängt das Schild eines Cafés, sie ist aber keines
@@ -388,7 +390,7 @@ export function createCityKit(F, { bend = null } = {}) {
     /** Der Ort zu plan in root (buildTown), in Teilen. */
     *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17, uhr = 840 } = {}) {
       root.name = 'Ort ' + plan.place.name;
-      const winter = grad <= 5 && wintertag();
+      const winter = winterbeet(grad);
       // je Stück ein Auftrag; was in Teilen geht, gibt einen Generator zurück (root.stueck)
       const farJobs = [];
       const nearJobs = [];

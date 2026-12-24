@@ -3291,7 +3291,7 @@ export function makeKit(F, defs) {
       let group;
       if (def.build) group = def.build(kit, opts);
       else {
-        const g = kit.geo(name, !!opts.far);
+        const g = kit.geo(name, !!opts.far, opts.winter);
         group = compose(core, [{ g, tint: opts.tint, roof: opts.roof }]);
         group.userData.info = g.info;
         for (const m of kit.extras(name, opts)) group.add(m);

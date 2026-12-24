@@ -7,7 +7,7 @@
 import { W, curvePoint, LICHTKARTE, sunUniforms } from '../../curve.js';
 import { JE_BILD, quellenImOrt } from './lichtkarte.js';
 import { places, nodes, deRoad } from '../../map/graph.js';
-import { createCityKit } from '../kit/city.js';
+import { createCityKit, winterbeet } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
@@ -294,7 +294,8 @@ export class Towns {
     const K = this.kit;
     const { kind, pass, key } = this.fountainPass(r, place);
     // (ein kleinerer Brunnen bekommt auf seiner Insel einen Garten, fountains.js GARDEN)
-    const obj = pass ? K.fountains.forPlace(pass, key, r) : K.fountains.onIsland(kind, r);
+    const winter = winterbeet(this.gradAn(places[place]));
+    const obj = pass ? K.fountains.forPlace(pass, key, r, winter) : K.fountains.onIsland(kind, r, kind, winter);
     obj.userData.dispose = () => K.release(obj);
     // Herrn Schönnbruns Suche (game/zustand.js): aus, leer, gefroren, kaputt oder hinter einem Bauzaun – je Durchfahrt
     applyZustand(obj, this.zustandAt(r, place, seed, zcfg), K.fountains.core, r);
@@ -327,7 +328,7 @@ export class Towns {
       F.hold(def);
       it.brunnen = def; // (bis der Ort geht: drop)
     }
-    yield* F.vorab(kind, r, def ?? kind);
+    yield* F.vorab(kind, r, def ?? kind, winterbeet(this.gradAn(places[it.sec.place])));
   }
 
   /** Art des Hauptbrunnens eines Orts auf einer Insel vom Radius r (wie fountain sie baut). */

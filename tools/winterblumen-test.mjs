@@ -89,3 +89,35 @@ for (const [monat, grad, kalt] of [[11, -2, true], [11, 12, false], [6, 2, false
 }
 tubKit.geo = geo;
 stelleTag(null);
+
+// Der Garten auf der Verkehrsinsel wird getrennt vom Ort gebaut. Vorab und beim
+// Aufstellen müssen dieselben Beete entstehen, auch wenn derselbe Ort wiederkommt.
+const { Towns } = await import('../src/world/xxl/towns.js');
+const { squareOf, brunnenRadius } = await import('../src/world/xxl/plan.js');
+const ort = new Towns(null);
+const F = ort.kit.fountains;
+const alt = F.geo;
+let gaerten = [];
+F.geo = function (name, fern, winter) {
+  const g = alt.call(this, name, fern, winter);
+  if (name.startsWith('Garten:') && winter !== undefined) gaerten.push([g, winter]);
+  return g;
+};
+for (const [monat, temperatur, kalt] of [[11, -2, true], [11, 12, false], [6, -2, false], [0, 5, true]]) {
+  stelleTag(+new Date(2027, monat, 10, 12));
+  ort.aussen = temperatur;
+  const place = places.find((p) => p.key === 'Aldenhoven').i;
+  const sec = { kind: 'stadt', place, s0: 1000, s1: 1500, spotS: 1300 };
+  const it = { sec };
+  gaerten = [];
+  for (const _ of ort.brunnenVorab(it)) { /* alle Raten */ }
+  const r = brunnenRadius(squareOf(sec));
+  const obj = ort.fountain({ r, place });
+  assert.deepEqual(gaerten.map((a) => a[1]), [kalt, kalt]);
+  assert.equal(gaerten[0][0], gaerten[1][0]);
+  assert.equal(!!gaerten[0][0].bepflanzt, !kalt);
+  obj.userData.dispose();
+  if (it.brunnen) F.unref(it.brunnen);
+}
+F.geo = alt;
+stelleTag(null);
