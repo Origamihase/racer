@@ -4,8 +4,8 @@
 // und das Schadensmodell. Alles reines Node, ohne Browser.
 //
 //   node tools/steer-test.mjs [--verbose]
-import { Player, KMH, BRAKES } from '../src/game/player.js';
-import { STEER, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams, calmSteer, agileSteer, speedSteer } from '../src/game/steering.js';
+import { Player, KMH, BRAKES, REVERSE } from '../src/game/player.js';
+import { STEER, RANGIEREN, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams, calmSteer, agileSteer, speedSteer } from '../src/game/steering.js';
 import { SteerKeys, Input, PAD_DRIVE, stickCurve, stepTimes } from '../src/input.js';
 import { readFileSync } from 'node:fs';
 import { dragToAnalog, swipeDir, TOUCH_DEAD } from '../src/ui/touch-model.js';
@@ -1084,6 +1084,30 @@ section('Lenkempfindlichkeit und ruhiger Blick (16.12.2026)');
     const ang = (Math.max(...r.map((o) => Math.abs(o.psi))) * 180) / Math.PI;
     check(`${kmh} km/h ganz links: Nase höchstens 6,5°, Schwenk < 40 °/s, Ruck < 500 °/s²`, ang <= 6.5 && y.rate < 40 && y.acc < 500, `${ang.toFixed(1)}°, ${y.rate.toFixed(0)} °/s, ${y.acc.toFixed(0)} °/s²`);
   }
+  // Beim Rangieren schlägt der Wagen bei jeder Stellung mindestens so weit ein wie in der Mitte (RANGIEREN, Testfahrt
+  // 24.12.2026: Ganz links brauchte er 34 m, um rückwärts eine Spur weiter zu kommen), und der Blick bleibt dabei ruhig
+  const zurueck = (sens) => {
+    const p = new Player();
+    p.configure({ laneAssist: 'aus', curveAssist: 'aus', tip: false, sens });
+    p.reset({});
+    p.setLimits(WIDE);
+    p.speed = 0;
+    p.x = 0;
+    p.s = p.sFar = 1000;
+    for (let f = 0; f < 60 * 30 && p.x < 3.5; f++) p.update(1 / 60, { steer: 1, steerKey: 1, steerLog: [], analog: 0, throttle: 0, brake: 1, brakeKey: true }, { reverse: true });
+    return 1000 - p.s;
+  };
+  const wege = [0, 0.25, 0.5, 1].map(zurueck);
+  check('rückwärts eine Spur weiter (3,5 m) nach höchstens 11,5 m, bei jeder Lenkempfindlichkeit', wege.every((w) => w > 3 && w < 11.5), wege.map((w) => w.toFixed(1) + ' m').join(', '));
+  check('… der ganze Rückwärtsgang zählt als Rangieren', RANGIEREN.bis >= REVERSE.vmax, `${(RANGIEREN.bis * 3.6).toFixed(0)} km/h`);
+  for (const kmh of [6, 10, 15, 20, 25]) {
+    const y = yawOf(kmh, 0);
+    check(`${kmh} km/h ganz links: Schwenk < 55 °/s, Ruck < 600 °/s²`, y.rate < 55 && y.acc < 600, `${y.rate.toFixed(0)} °/s, ${y.acc.toFixed(0)} °/s²`);
+  }
+  const vq = (kmh, sens) => steerParams({}, { v: kmh * KMH, wet: 0, latMul: 1, sens, wetGrip: 0.66 }).vq;
+  let sprung = 0;
+  for (let k = 0; k < 60; k += 0.5) for (const sens of [0, 0.2, 0.4]) sprung = Math.max(sprung, Math.abs(vq(k + 0.5, sens) - vq(k, sens)));
+  check('der Übergang vom Rangieren zur Fahrt ist stetig (je 0,5 km/h höchstens 0,08 m/s)', sprung < 0.08, `${sprung.toFixed(3)} m/s`);
   const s1 = { vq: 0 };
   check('ganz rechts bleibt die Querfahrt unverändert (auch langsam, mit Sportreifen)', [5, 8, 11, 14, 30].every((v) => {
     steerParams(s1, { v, wet: 0, latMul: 1.36, sens: 1, wetGrip: 0.66 });
