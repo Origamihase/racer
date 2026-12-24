@@ -441,9 +441,11 @@ REGELN.forEach((r, i) => {
 // folgten 15,7 % der Werte 0xRRGGBB der Palette. Die Zeichnungen auf Canvas nachgezogen am 22.12.2026 (SkylineTV-LIVE-Stadt).
 // Die Werte 0xRRGGBB angehoben am 23.12.2026 mit den neuen Menschen (kit/garderobe.js): Außerhalb liegen sieben weniger als
 // vorher, dazu stehen 21 Werte der Palette nicht mehr als Zahl da, sondern als PAL.…: Die zählen hier nicht mehr mit.
+// Beide nachgezogen am 24.12.2026 mit den Dörfern am Straßenrand: Putz, Holz, Stein, Dächer und Blumen stehen als Tafeln in
+// palette.js.
 export const STAND = {
-  '0x': { ausserhalb: 3260, von: 3773 }, // 86,4 % außerhalb
-  '#': { ausserhalb: 379, von: 566 }, // 67,0 % außerhalb (Zeichnungen auf Canvas)
+  '0x': { ausserhalb: 3807, von: 4545 }, // 83,8 % außerhalb
+  '#': { ausserhalb: 371, von: 571 }, // 65,0 % außerhalb (Zeichnungen auf Canvas)
 };
 const farben = inventur();
 const pa = palettenAnteil(farben);

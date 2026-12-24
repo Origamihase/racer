@@ -19,6 +19,7 @@ import { flachTrifft, gestellt, huelleVon, schnitte } from './lib/schnitte.mjs';
 const { places } = await import('../src/map/graph.js');
 const { linksIn } = await import('../src/map/linksverkehr.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
+const { stelleTag } = await import('../src/game/festzeit.js');
 const { STOP_AFTER_SPOT, ZIEL_FENSTER, buchtOf } = await import('../src/world/xxl/plan.js');
 const { chargeOf } = await import('../src/world/xxl/charge.js');
 const { BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
@@ -69,6 +70,8 @@ for (const [i, p] of places.entries()) for (const start of i % 4 ? [false] : [fa
   if (TEIL && (i >> 2) % 4 !== TEIL - 1) continue;
   const wo = `${p.key}${start ? ' (Startort)' : ''}`;
   const sec = abschnitt(p, start);
+  // (jeder zweite Ort im Advent: Dann steht dort auch der Weihnachtsschmuck, weihnachtsschmuck-plan.js)
+  stelleTag(Date.UTC(2026, i % 2 ? 8 : 11, 10, 12));
   const plan = townPlan(city, sec);
   plaene++;
   const M = plan.markt;

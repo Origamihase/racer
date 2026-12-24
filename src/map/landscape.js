@@ -1,6 +1,7 @@
 // Die Landschaft der Karte (Daten: landscape-data.js, gebaut von tools/map/landschaft.mjs): Landbedeckung aus ESA
 // WorldCover (Wald, Siedlung, Acker, Fels und Eis) und Höhen aus den Terrain Tiles, je auf einem feinen Raster über
-// Mitteleuropa und einem groben über ganz Europa, in Kartenkoordinaten (project() aus graph.js).
+// Mitteleuropa, einem groben über ganz Europa und mehreren in Übersee, wo das Spiel Straßen oder Orte hat, in
+// Kartenkoordinaten (project() aus graph.js).
 //
 // Eine Wahrheit für alles, was Landschaft zeigt: die große Karte und das Navi (Relief, Wald, Siedlungsflächen in
 // mapview.js), die Welt (Wald, Felder und Dörfer neben der Straße, landcover.js; der Horizont mit den Bergen der
@@ -13,7 +14,7 @@ import { rufe } from '../ui/errorbox.js';
 
 let ready = false;
 let loading = null;
-const G = {}; // Name → {x0, y0, cell, w, h, a (Uint8Array)}
+const G = { cover: [], dem: [] }; // je Art die Raster {x0, y0, cell, w, h, a (Uint8Array)}, das feinste zuerst
 let version = 0;
 
 function b64bytes(s) {
@@ -46,7 +47,7 @@ export function loadLandscape() {
           }
         }
       }
-      G[m.name] = { x0: m.x0, y0: m.y0, cell: m.cell, w: m.w, h: m.h, a };
+      G[m.name.slice(0, -1)].push({ x0: m.x0, y0: m.y0, cell: m.cell, w: m.w, h: m.h, a });
     }
     ready = true;
     version++;
@@ -65,19 +66,16 @@ export const landscapeReady = () => ready;
 export const landscapeVersion = () => version;
 export { HMAX };
 
-/** Raster für (x, y): das feine, wo es reicht (mit einer Zelle Rand für die Interpolation), sonst das grobe. */
+/** Raster für (x, y): das feine, wo es reicht (mit einer Zelle Rand für die Interpolation), sonst das erste, das dort liegt. */
 function gridAt(kind, x, y) {
-  const A = G[kind + 'A'];
-  if (A) {
-    const fx = (x - A.x0) / A.cell;
-    const fy = (y - A.y0) / A.cell;
-    if (fx >= 1 && fy >= 1 && fx < A.w - 1 && fy < A.h - 1) return A;
-  }
-  const B = G[kind + 'B'];
-  if (B) {
-    const fx = (x - B.x0) / B.cell;
-    const fy = (y - B.y0) / B.cell;
-    if (fx >= 0 && fy >= 0 && fx < B.w && fy < B.h) return B;
+  const S = G[kind];
+  for (let i = 0; i < S.length; i++) {
+    const g = S[i];
+    const rand = i ? 0 : 1;
+    const fx = (x - g.x0) / g.cell;
+    if (!(fx >= rand && fx < g.w - rand)) continue;
+    const fy = (y - g.y0) / g.cell;
+    if (fy >= rand && fy < g.h - rand) return g;
   }
   return null;
 }
@@ -178,25 +176,27 @@ function achse(V, v0, cell, n, rand) {
 
 /**
  * Die Raster einer Art an den Stellen (X[i], Y[j]), bilinear zwischen den Zellmitten: outs[k][j * X.length + i] aus den
- * Werten der Tafel tafeln[k] (Byte der Zelle → Zahl), 0 ohne Daten. Das feine Raster, wo es reicht, sonst das grobe
- * (wie gridAt). zelle (wenn gegeben): die Zellgröße dort. Liefert die Zellgrößen, die vorkommen (leer: nirgends Daten).
+ * Werten der Tafel tafeln[k] (Byte der Zelle → Zahl), 0 ohne Daten. Das feine Raster, wo es reicht, sonst das erste, das dort
+ * liegt (wie gridAt). zelle (wenn gegeben): die Zellgröße dort. Liefert die Zellgrößen, die vorkommen (leer: nirgends Daten).
  */
 function gitter(kind, X, Y, tafeln, outs, zelle = null) {
   const nx = X.length;
   const da = [];
   for (const o of outs) o.fill(0);
   if (zelle) zelle.fill(0);
-  let vorX = null; // hier gilt schon das feine Raster (Spalten, Zeilen)
-  let vorY = null;
-  for (const [q, rand] of [
-    ['A', 1],
-    ['B', 0],
-  ]) {
-    const g = ready ? G[kind + q] : null;
-    if (!g) continue;
+  const vor = []; // [Spalten, Zeilen] der Raster, die schon gelten
+  for (const [nr, g] of ready ? G[kind].entries() : []) {
+    const rand = nr ? 0 : 1;
     const x = achse(X, g.x0, g.cell, g.w, rand);
     const y = achse(Y, g.y0, g.cell, g.h, rand);
-    const rest = vorX && x.drin.map((d, i) => (d && !vorX[i] ? 1 : 0));
+    if (!x.drin.includes(1) || !y.drin.includes(1)) continue; // (liegt woanders)
+    // die Spalten, in denen noch keines gilt, je nachdem, welche der Raster davor (Bits) die Zeile haben
+    const spalten = new Map([[0, x.drin]]);
+    const freie = (bits) => {
+      let s = spalten.get(bits);
+      if (!s) spalten.set(bits, (s = x.drin.map((d, i) => (d && !vor.some(([vx], k) => bits & (1 << k) && vx[i]) ? 1 : 0))));
+      return s;
+    };
     // je Tafel die beiden Zeilen des Rasters um die Stelle, waagerecht gemischt
     const Z = tafeln.map(() => [new Float64Array(nx), new Float64Array(nx)]);
     const zeile = (T, r, out) => {
@@ -209,7 +209,7 @@ function gitter(kind, X, Y, tafeln, outs, zelle = null) {
     let n = 0;
     for (let j = 0; j < Y.length; j++) {
       if (!y.drin[j]) continue;
-      const frei = vorY && vorY[j] ? rest : x.drin;
+      const frei = freie(vor.reduce((bits, [, vy], k) => bits | (vy[j] << k), 0));
       if (!frei.includes(1)) continue;
       n++;
       if (y.i0[j] !== y0 || y.i1[j] !== y1) {
@@ -230,9 +230,8 @@ function gitter(kind, X, Y, tafeln, outs, zelle = null) {
       }
       if (zelle) for (let i = 0, o = j * nx; i < nx; i++, o++) if (frei[i]) zelle[o] = g.cell;
     }
-    if (n) da.push(g.cell);
-    vorX = x.drin;
-    vorY = y.drin;
+    if (n && !da.includes(g.cell)) da.push(g.cell);
+    vor.push([x.drin, y.drin]);
   }
   return da;
 }

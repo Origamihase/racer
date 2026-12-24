@@ -395,6 +395,179 @@ Die Spalte „Im Spiel vor allem in“ nennt bis zu drei Gegenden, in denen die 
   ([Weißstorch](https://de.wikipedia.org/wiki/Wei%C3%9Fstorch),
   [Rühstädt](https://de.wikipedia.org/wiki/R%C3%BChst%C3%A4dt)).
 
+## Die Dörfer
+
+Wo die Karte Siedlung zeigt, standen bis zum vierten Teil von Norwegen bis Malta dieselben vier Häuser in zufälligen Farben. Jetzt
+hat jede Gegend ihr eigenes Dorf. Der Besitzer dazu: „Wenn du Städte oder Dörfer optimierst, sieh dir bitte vorher das Original an.“
+Deshalb kamen zuerst Fotos und Artikel aus rund 45 Gegenden an die Reihe und danach die Modelle.
+
+- `src/world/xxl/dorf.js`: welche Häuser, Scheunen und Kirchen in welcher Gegend stehen (`DOERFER`), wie das Dorf angelegt ist
+  (`FORMEN`) und in welchen Farben es verputzt ist. In 18 Gebieten baut ein Teil der Gegend anders als der Rest, zum Beispiel in der
+  Normandie, in Kent und im Engadin (`UNTER`).
+- `src/world/xxl/dorfplan.js`: der Plan eines Dorfs an der Landstraße. Hin wie zurück steht dort derselbe Ort mit derselben Kirche.
+  Er beginnt hinter der Vorstadt einer Großstadt (`vorstadt.js`) und lässt Flüsse, Felder und Burgberge frei (`ortsrand.js`).
+- `src/world/xxl/vorgarten.js`: Zäune, Hecken, Mauern, Beete, Wege zur Haustür und Einfahrten.
+- `src/world/kit/dorfhaeuser.js`, `dorfhaeuser-sued.js`, `dorfhaeuser-fern.js`: 110 Häuser und Scheunen, `dorfkirchen.js`: 31 Kirchen,
+  `dorfgarten.js`: Zäune und was sonst vor dem Haus steht. `dorfbau.js` hat die Bauteile dafür, `dorfstoff.js` den Stoff mit den
+  Fenstern, von denen nachts drei von sieben leuchten.
+- **Welche Häuser in einer Gegend stehen, folgt Artikeln und Fotos. Wie oft jedes vorkommt, ist geschätzt, Maße und Farben sind für
+  das Spiel gewählt.** Kein Haus steht am Platz eines bestimmten echten Hauses.
+
+Die Spalte „Im Spiel vor allem in“ nennt bis zu drei Gegenden, in denen das Haus den größten Anteil hat. `tools/dorf-test.mjs`
+vergleicht sie mit dem Code. Die Links auf Fotos führen zu Sammlungen bei Wikimedia Commons, im Spiel selbst ist kein Foto.
+
+| Haus | Im Spiel vor allem in | So ist es in echt | Quellen |
+| --- | --- | --- | --- |
+| Hallenhaus | Lüneburger Heide, Altmark und Wendland, Münsterland | Mensch und Vieh unter einem Dach: das Einhaus der norddeutschen Tiefebene, Fachwerk, weit heruntergezogenes, ursprünglich reetgedecktes Dach und im Giebel das große Tor, die Grote Dör | [Hallenhaus](https://de.wikipedia.org/wiki/Hallenhaus) |
+| Gulfhaus | Nordseemarsch, Moor und Geest | Im Nordwesten Deutschlands und in den Niederlanden seit dem 16. und 17. Jahrhundert. Der Giebel der Scheune ist meist abgewalmt, auf dem Dach liegen rote Pfannen, oben oft Reet | [Gulfhaus](https://de.wikipedia.org/wiki/Gulfhaus) |
+| Haubarg | Nordseemarsch | Typisch für Eiderstedt, das Reetdach ist oft um 1.000 Quadratmeter groß | [Haubarg](https://de.wikipedia.org/wiki/Haubarg) |
+| Friesenhaus | Nordseemarsch | In Nordfriesland: Reet und über der Haustür ein spitzer Giebel | [Geesthardenhaus](https://de.wikipedia.org/wiki/Geesthardenhaus) |
+| Altländer Hof | Altes Land | Reich verziertes Fachwerk zwischen den Obstbäumen, vor manchen Höfen steht eine Prunkpforte | [Altes Land](https://de.wikipedia.org/wiki/Altes_Land) |
+| Backsteinhaus | Altes Land, Holsteinische Knicks, Lüneburger Heide | Roter Backstein, weiße Fenster, steiles Dach, gezeichnet nach Fotos von Höfen in Niedersachsen, Schleswig-Holstein und Nordrhein-Westfalen | [Fotos: Niedersachsen](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Lower_Saxony) · [Fotos: Schleswig-Holstein](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Schleswig-Holstein) · [Fotos: Nordrhein-Westfalen](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_North_Rhine-Westphalia) |
+| Kossätenhaus | Brandenburg, Mecklenburgische Seenplatte, Ostseeküste und Rügen | Kossäten hießen in Preußen und Mecklenburg die Kleinbauern. Ein Geschoss, verputzt, die Tür in der Mitte: nach Fotos aus Brandenburg | [Kötter](https://de.wikipedia.org/wiki/K%C3%B6tter) · [Fotos: Brandenburg](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Brandenburg) |
+| Feldsteinscheune | Ostseeküste und Rügen, Mecklenburgische Seenplatte, Altmark und Wendland | Vor der Besiedlung im 12. und 13. Jahrhundert waren viele Gegenden Brandenburgs, Mecklenburg-Vorpommerns und Sachsen-Anhalts übersät mit Feldsteinen, aus denen man dann baute | [Feldstein (Baumaterial)](https://de.wikipedia.org/wiki/Feldstein_%28Baumaterial%29) |
+| Spreewaldhaus | Spreewald | Blockhäuser baute man in der Lausitz auch aus Erle und Pappel. Das Freilandmuseum Lehde zeigt das Leben im Spreewald des 19. Jahrhunderts, auch das Decken mit Rohr | [Blockhaus](https://de.wikipedia.org/wiki/Blockhaus) · [Freilandmuseum Lehde](https://de.wikipedia.org/wiki/Freilandmuseum_Lehde) |
+| Umgebindehaus | Oberlausitz | In der Oberlausitz und in Nordböhmen: Blockbau, Fachwerk und Massivbau in einem Haus, vor der Blockstube hölzerne Bögen | [Umgebindehaus](https://de.wikipedia.org/wiki/Umgebindehaus) · [Lausitz](https://de.wikipedia.org/wiki/Lausitz) |
+| Erzgebirgshaus | Erzgebirge und Vogtland, Harz, Sächsisches Hügelland | Unten geweißt, oben und im Giebel Bretter, steiles Dach: nach Fotos aus Sachsen. Im Harz und in der Rhön steht es für verbretterte Häuser | [Fotos: Sachsen](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Saxony) |
+| Dreiseithof | Thüringer Becken und Hainich, Sächsisches Hügelland, Oberpfalz | Drei Gebäude um einen Hof, zwei davon mit dem Giebel zur Straße, dazwischen das Tor | [Dreiseithof](https://de.wikipedia.org/wiki/Dreiseithof) · [Fotos: Thüringen](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Thuringia) |
+| Hofreite | Deutsche Weinstraße, Wetterau, Mainfranken | So heißt in Hessen ein Dreiseithof, der im Ort Wand an Wand mit den Nachbarn steht. Das Wohnhaus ist ein Ernhaus, auch fränkisches Haus genannt: Der Eingang liegt an der langen Seite | [Hofreite](https://de.wikipedia.org/wiki/Hofreite) · [Ernhaus](https://de.wikipedia.org/wiki/Ernhaus) |
+| Fachwerkhaus | Weserbergland, Sauerland, Siegerland und Wittgenstein | Fränkisches Fachwerk steht in Franken, Thüringen, Hessen, Nordrhein-Westfalen und Rheinland-Pfalz, alemannisches bis ins Elsass | [Fachwerkhaus](https://de.wikipedia.org/wiki/Fachwerkhaus) · [Fotos: Hessen](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Hesse) |
+| Bergisches Haus | Siegerland und Wittgenstein, Sauerland, Bergisches Land | Weiße Gefache, dunkler Schiefer, grüne Läden: der Bergische Dreiklang | [Bergisches Haus](https://de.wikipedia.org/wiki/Bergisches_Haus) · [Bergischer Dreiklang](https://de.wikipedia.org/wiki/Bergischer_Dreiklang) |
+| Schieferhaus | Thüringer Wald und Fichtelgebirge | Fachwerk oder Stein, gegen das Wetter mit Platten aus Schiefer verkleidet. Im Spiel steht es im Thüringer Schiefergebirge und im Fichtelgebirge | [Schieferhaus](https://de.wikipedia.org/wiki/Schieferhaus) · [Thüringer Schiefergebirge](https://de.wikipedia.org/wiki/Th%C3%BCringer_Schiefergebirge) |
+| Trierer Einhaus | Eifel, Hunsrück und Saarland, Pfälzerwald | Wohnung, Stall und Scheune unter einem First: in Teilen der Eifel und des Hunsrücks, in Luxemburg, Wallonien und Ostfrankreich | [Bauernhof](https://de.wikipedia.org/wiki/Bauernhof) |
+| Winzerhaus | Moseltal, Mittelrhein und Rheinhessen | Oben wohnt der Winzer, im Haus steht oft die Weinpresse, im Keller liegen die Fässer. Schmal und hoch, mit Schieferdach: nach Fotos von der Mosel | [Winzerhaus](https://de.wikipedia.org/wiki/Winzerhaus) · [Fotos: Rheinland-Pfalz](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Rhineland-Palatinate) |
+| Zechenhaus | Ruhrgebiet, Schlesien und Kleinpolen | Reihen gleicher Häuser für die Arbeiter der Zechen und Fabriken | [Arbeitersiedlung](https://de.wikipedia.org/wiki/Arbeitersiedlung) |
+| Böhmischer Hof | Böhmen | Südböhmischer Bauernbarock wie im Dorf Holašovice, das zum Welterbe gehört: geschwungene Giebel, dazwischen das Hoftor | [Holašovice](https://de.wikipedia.org/wiki/Hola%C5%A1ovice) · [Fotos: Holašovice](https://commons.wikimedia.org/wiki/Category:Hola%C5%A1ovice) |
+| Jurahaus | Fränkische Schweiz und Altmühltal | Im Altmühltal: ein flaches Dach aus Kalkplatten | [Jurahaus](https://de.wikipedia.org/wiki/Jurahaus) |
+| Waldlerhaus | Bayerischer Wald, Oberpfalz | Im Bayerischen und im Oberpfälzer Wald, oft verbrettert. Der Balkon am Giebel heißt Schrot | [Waldlerhaus](https://de.wikipedia.org/wiki/Waldlerhaus) |
+| Einfirsthof | Alpen, Savoyen und Aostatal, Alpenvorland | Wohnen, Vieh und Vorräte unter einer Firstlinie. Breiter, flacher Giebel, Balkone mit Blumen: nach Fotos aus Oberbayern und Österreich | [Bauernhof](https://de.wikipedia.org/wiki/Bauernhof) · [Fotos: Bayern](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Bavaria) · [Fotos: Österreich](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Austria) |
+| Allgäuer Hof | Oberschwaben und Allgäu, Bodensee, Alpen | Vom Allgäuerhaus stammt auch der Einhof im vorderen Bregenzerwald ab | [Bregenzerwälderhaus](https://de.wikipedia.org/wiki/Bregenzerw%C3%A4lderhaus) |
+| Schwarzwaldhaus | Schwarzwald | Ein Walm- oder Krüppelwalmdach, das weit herabreicht, früher mit Schindeln oder Stroh gedeckt | [Schwarzwaldhaus](https://de.wikipedia.org/wiki/Schwarzwaldhaus) |
+| Oberschwäbischer Hof | Schwäbische Alb, Bodensee, Oberschwaben und Allgäu | Wohnhaus und Scheune unter einem steilen Dach, dazwischen das Tor der Tenne: nach Fotos aus Baden-Württemberg | [Fotos: Baden-Württemberg](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Baden-W%C3%BCrttemberg) |
+| Stadel | Spreewald, Oberlausitz, Harz | So heißt die Scheune in Süddeutschland und Österreich | [Scheune](https://de.wikipedia.org/wiki/Scheune) · [Fotos: Bayern](https://commons.wikimedia.org/wiki/Category:Barns_in_Bavaria) |
+| Vierkanthof | Oberösterreich, Alpenvorland | Vor allem zwischen Linz, Wels, Steyr und Amstetten: vier Flügel um den Hof, der First überall gleich hoch | [Vierkanthof](https://de.wikipedia.org/wiki/Vierkanthof) |
+| Streckhof | Wiener Becken und Donauland, Steirisches Hügelland | Wohnung, Stall und Scheune hintereinander, an der Dorfstraße steht nur der Giebel | [Streckhof](https://de.wikipedia.org/wiki/Streckhof) |
+| Presshaus | Wiener Becken und Donauland | Hier steht die Weinpresse, dahinter liegt der Keller. In den Kellergassen Österreichs reiht sich eines ans andere | [Presshaus](https://de.wikipedia.org/wiki/Presshaus) · [Kellergasse](https://de.wikipedia.org/wiki/Kellergasse) |
+| Berner Bauernhaus | Berner Oberland, Schweizer Mittelland | Ein riesiges Dach, unter dem Giebel ein geschwungener Bogen, darunter Reihen kleiner Fenster: nach Fotos aus dem Kanton Bern | [Fotos: Kanton Bern](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_the_canton_of_Bern) |
+| Engadinerhaus | Graubünden und Liechtenstein | Wuchtige Steinmauern, oft mit Sgraffito verziert, tiefe Fenster und ein Erker, im Engadin, im Vinschgau und im Tiroler Oberinntal | [Engadinerhaus](https://de.wikipedia.org/wiki/Engadinerhaus) |
+| Stolpboerderij | Holländisches Polderland | In Noord-Holland: ein quadratischer Hof unter einem Dach wie eine Pyramide | [Stolpboerderij](https://nl.wikipedia.org/wiki/Stolpboerderij) |
+| Rijtjeshuis | Holländisches Polderland, Veluwe und Twente, Niederländisch Limburg | Gleiche Häuser in einer Reihe, oft vier oder mehr | [Rijtjeshuis](https://nl.wikipedia.org/wiki/Rijtjeshuis) |
+| Langgevelboerderij | Flandern und Brabant | In den Kempen: Haus, Stall und Scheune aneinander, alle Türen liegen in der langen Seite | [Langgevelboerderij](https://nl.wikipedia.org/wiki/Langgevelboerderij) |
+| Vierkantshoeve | Flandern und Brabant | Im Haspengau, in Brabant und im Hennegau: vier Flügel um den Hof, gebaut aus Naturstein oder Backstein | [Vierkantshoeve](https://nl.wikipedia.org/wiki/Vierkantshoeve) |
+| Longère | Bretagne, Landes de Gascogne, Atlantikküste Spaniens | Schmal und lang, das Haus der kleinen Bauern und Handwerker, in der Bretagne aus Granit | [Longère](https://fr.wikipedia.org/wiki/Long%C3%A8re) |
+| Chaumière | Normandie | Mit Reet oder Stroh gedeckt, vor allem in der Normandie. Auf dem First wachsen Iris | [Chaumière](https://fr.wikipedia.org/wiki/Chaumi%C3%A8re) |
+| Mas | Provence und Languedoc | Bauernhaus in Südfrankreich, nach Süden gebaut und vom Mistral abgewandt, mit römischen Ziegeln gedeckt | [Mas (construction)](https://fr.wikipedia.org/wiki/Mas_%28construction%29) |
+| Masia | Mittelmeerküste | Landhaus in Katalonien aus Naturstein, zwei bis drei Geschosse hoch | [Masia](https://de.wikipedia.org/wiki/Masia) · [Fotos: Katalonien](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Catalonia) |
+| Cortijo | Andalusien, Kastilische Hochebene | Der Hof der südlichen Hälfte Spaniens | [Cortijo](https://en.wikipedia.org/wiki/Cortijo) · [Fotos: Andalusien](https://commons.wikimedia.org/wiki/Category:Cortijos_in_Andalusia) |
+| Haus mit Galerie | Atlantikküste Spaniens | Verglaste Balkone, die Galerías, sind das Kennzeichen von A Coruña in Galicien | [A Coruña](https://en.wikipedia.org/wiki/A_Coru%C3%B1a) |
+| Casa colonica | Toskana und Latium, Apennin | Das Haus der Pächter auf dem Land; im Spiel mit Taubenturm, nach Fotos aus der Toskana | [Casa colonica](https://it.wikipedia.org/wiki/Casa_colonica) · [Fotos: Toskana](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Tuscany) |
+| Cascina | Poebene | Der große Hof der Poebene, vor allem in der Lombardei | [Cascina a corte](https://it.wikipedia.org/wiki/Cascina_a_corte) · [Fotos: Lombardei](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Lombardy) |
+| Masseria | Apulien, Süditalien und Sizilien | Gutshof in Apulien, manche befestigt wie eine kleine Burg | [Masseria](https://it.wikipedia.org/wiki/Masseria) · [Fotos: Apulien](https://commons.wikimedia.org/wiki/Category:Masserie_in_Apulia) |
+| Trullo | Apulien | Rundhäuser in Apulien, der Kegel ohne Mörtel aus Stein geschichtet, oben ein Schlussstein | [Trullo](https://de.wikipedia.org/wiki/Trullo) · [Fotos: Trulli](https://commons.wikimedia.org/wiki/Category:Trulli) |
+| Maltesisches Haus | Malta | Honiggelber Kalkstein, flaches Dach, bunte Erker aus Holz: nach Fotos aus Malta | [Fotos: Malta](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Malta) |
+| Häuser in Kroatien | Slawonien, Dalmatien, Kroatisches Bergland | Am Meer und im Karst heller Stein, in den Bergen oben Holz, in Slawonien lange Höfe mit dem Giebel zur Straße: nach Fotos aus Kroatien und Slowenien. In Savoyen steht das Steinhaus für die Häuser im Aostatal | [Fotos: Kroatien](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Croatia) · [Fotos: Slowenien](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Slovenia) |
+| Cottage | Kent, Cotswolds, England | Unter Reet und Stroh, mit Rosen an der Wand: nach Fotos | [Fotos: England](https://commons.wikimedia.org/wiki/Category:Thatched_cottages_in_England) |
+| Doppelhaus und Reihenhaus | Nordengland, England, Kent | Zwei Häuser mit einer gemeinsamen Wand oder eine ganze Zeile, jedes mit eigener Tür | [Semi-detached](https://en.wikipedia.org/wiki/Semi-detached) · [Terraced house](https://en.wikipedia.org/wiki/Terraced_house) |
+| Cotswold-Haus | Cotswolds, England | Aus dem goldgelben Kalkstein der Cotswolds | [Cotswolds](https://en.wikipedia.org/wiki/Cotswolds) |
+| Oast House | Kent | Darre für Hopfen in Kent und Sussex. Die weiße Haube auf dem runden Turm dreht sich mit dem Wind | [Oast house](https://en.wikipedia.org/wiki/Oast_house) |
+| Croft | Irland, Schottland | Croft heißt in Schottland das kleine Stück Land, auf dem der Pächter wohnt. Weiß, niedrig, die Kamine auf den Giebeln: nach Fotos aus Schottland und Irland | [Croft (land)](https://en.wikipedia.org/wiki/Croft_%28land%29) · [Fotos: Schottland](https://commons.wikimedia.org/wiki/Category:Croft_houses_in_Scotland) · [Fotos: Irland](https://commons.wikimedia.org/wiki/Category:Thatched_cottages_in_Ireland) |
+| Falunrotes Haus | Südschweden, Finnland, Lappland | Die rote Farbe hat ihren Namen von Falun. Ein Torp, das kleine Haus auf dem Land, ist rot mit weißen Kanten | [Falunrot](https://de.wikipedia.org/wiki/Falunrot) · [Torp (architecture)](https://en.wikipedia.org/wiki/Torp_%28architecture%29) |
+| Norwegisches Holzhaus | Norwegen, Südschweden | Weiße Bretter und dunkles Dach: nach Fotos aus Norwegen | [Fotos: Norwegen](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Norway) |
+| Stabbur | Norwegen | Speicher der norwegischen Höfe, er steht auf Pfosten | [Stabbur](https://de.wikipedia.org/wiki/Stabbur) · [Fotos: Stabbur](https://commons.wikimedia.org/wiki/Category:Stabbur) |
+| Rintamamiestalo | Finnland, Lappland | Haus nach einem von wenigen Typen, wie es in Finnland ab 1940 überall entstand | [Tyyppitalo](https://fi.wikipedia.org/wiki/Tyyppitalo) · [Fotos: Finnland](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Finland) |
+| Dänischer Hof | Dänemark, Schonen | Gelb oder weiß gekalkt, Fachwerk unter Reet oder rote Pfannen: nach Fotos aus Dänemark | [Fotos: Dänemark](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Denmark) |
+| Holzhaus in Podlachien | Litauen, Polnisches Tiefland | Der Giebel zur Straße, geschnitzte Rahmen um die Fenster: nach Fotos aus dem Osten Polens | [Fotos: Podlachien](https://commons.wikimedia.org/wiki/Category:Wooden_houses_in_Podlaskie_Voivodeship) |
+| Litauisches Holzhaus | Litauen | Bunte Bretter, in der Mitte eine verglaste Veranda: nach Fotos aus Litauen | [Fotos: Litauen](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Lithuania) |
+| Farmhouse | Prärie, Große Seen, Appalachen und Neuengland | Weiße Bretter und eine breite Veranda: nach Fotos aus Iowa | [Fotos: Iowa](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Iowa) |
+| Rote Scheune | Appalachen und Neuengland, Große Seen, Prärie | Die großen Milchscheunen im Norden der USA haben ein geknicktes Dach, darunter ist Platz für das Heu | [Barn](https://en.wikipedia.org/wiki/Barn) · [Fotos: rote Scheunen](https://commons.wikimedia.org/wiki/Category:Red_barns) · [Fotos: Wisconsin](https://commons.wikimedia.org/wiki/Category:Barns_in_Wisconsin) |
+| Getreidesilos | Texas Hill Country, Prärie | Zylinder aus Wellblech mit einem Kegel als Dach, für Weizen, Mais und Soja | [Grain bin](https://en.wikipedia.org/wiki/Grain_bin) |
+| Ranch House | Texas Hill Country, Großes Becken, Südstaaten | Lang gestreckt und nah am Boden | [Ranch-style house](https://en.wikipedia.org/wiki/Ranch-style_house) · [Fotos: Ranch Houses](https://commons.wikimedia.org/wiki/Category:Ranch-style_houses) |
+| Haus in Florida und Kalifornien | Florida, Kalifornien, Wüsten des Südwestens | Pastell und weiße Dächer in Florida, heller Putz und Ziegel in Kalifornien, wo man seit den Zwanzigern gern baut wie am Mittelmeer | [Fotos: Florida](https://commons.wikimedia.org/wiki/Category:Houses_in_Florida) · [Mediterranean Revival architecture](https://en.wikipedia.org/wiki/Mediterranean_Revival_architecture) |
+| Colonial | Appalachen und Neuengland | Gebaut wie zur Zeit der Kolonien: gleichmäßige Reihen von Fenstern, die Tür in der Mitte | [Colonial Revival architecture](https://en.wikipedia.org/wiki/Colonial_Revival_architecture) |
+| Craftsman-Haus | Pazifischer Nordwesten, Große Seen, Rocky Mountains | Ein tief gezogenes Dach über einer breiten Veranda | [American Craftsman](https://en.wikipedia.org/wiki/American_Craftsman) |
+| Adobe-Haus | Wüsten des Südwestens, Großes Becken, Nordmexiko | Aus Lehm und Stroh, vor allem in New Mexico | [Adobe](https://en.wikipedia.org/wiki/Adobe) · [Fotos: New Mexico](https://commons.wikimedia.org/wiki/Category:Adobe_buildings_in_New_Mexico) |
+| Südstaatenhaus | Südstaaten, Louisiana | Säulen über zwei Geschosse, der Stil der Zeit vor dem Bürgerkrieg | [Antebellum architecture](https://en.wikipedia.org/wiki/Antebellum_architecture) |
+| Shotgun House | Louisiana, Südstaaten | Höchstens etwa 3,5 Meter breit, die Zimmer liegen hintereinander | [Shotgun house](https://en.wikipedia.org/wiki/Shotgun_house) · [Fotos: Shotgun Houses](https://commons.wikimedia.org/wiki/Category:Shotgun_houses) |
+| Log Cabin | Rocky Mountains, Pazifischer Nordwesten | Das Blockhaus der Siedler, nach Fotos aus Montana | [Log cabin](https://en.wikipedia.org/wiki/Log_cabin) · [Fotos: Montana](https://commons.wikimedia.org/wiki/Category:Log_cabins_in_Montana) |
+| Haus in Mexiko | Nordmexiko, Kanaren und Kapverden, Karibik | Bunte Würfel mit flachem Dach: nach Fotos aus Mexiko. Auf den Kanaren und den Kapverden stehen sie für die Häuser dort | [Fotos: Mexiko](https://commons.wikimedia.org/wiki/Category:Houses_in_Mexico) |
+| Holzhaus der Karibik | Karibik | Klein und bunt. Auf Barbados heißt es Chattel House, weil man es beim Umzug mitnehmen konnte | [Chattel house](https://en.wikipedia.org/wiki/Chattel_house) · [Fotos: Barbados](https://commons.wikimedia.org/wiki/Category:Houses_in_Barbados) |
+| Jordanisches Haus | Jordanien | Würfel aus hellem Stein mit flachem Dach: nach Fotos aus Jordanien | [Fotos: Jordanien](https://commons.wikimedia.org/wiki/Category:Houses_in_Jordan) |
+| Haus aus Tuff | Armenien | Tuff ist in Jerewan und Gjumri der wichtigste Baustein, viel davon ist rosa | [Tuff](https://en.wikipedia.org/wiki/Tuff) · [Fotos: Armenien](https://commons.wikimedia.org/wiki/Category:Houses_in_Armenia) |
+| Kapholländisches Haus | Kap der Guten Hoffnung | Weiß gekalkt, mit Reet gedeckt, über der Tür ein geschwungener Giebel | [Cape Dutch architecture](https://en.wikipedia.org/wiki/Cape_Dutch_architecture) |
+| Minka | Japan | Das alte Haus der Bauern, Handwerker und Kaufleute in Japan, viele unter hohem Reetdach | [Minka](https://en.wikipedia.org/wiki/Minka) |
+
+Diese Häuser gibt es in vielen Gegenden:
+
+| Haus | Im Spiel vor allem in | So ist es in echt | Quellen |
+| --- | --- | --- | --- |
+| Siedlungshaus | Donau und Niederbayern, Oberpfalz, Hallertau | Klein, eineinhalb Geschosse, mit großem Garten, vor allem zwischen den Zwanzigern und den Fünfzigern gebaut | [Siedlungshaus](https://de.wikipedia.org/wiki/Siedlungshaus) |
+| Einfamilienhaus von heute | Japan, Landes de Gascogne, Veluwe und Twente | Deutschland, Polen, Japan, die Niederlande und Frankreich bauen verschieden, jedes Land hat hier sein eigenes Modell | [Einfamilienhaus](https://de.wikipedia.org/wiki/Einfamilienhaus) · [Fotos: Polen](https://commons.wikimedia.org/wiki/Category:Houses_in_Poland) · [Fotos: Japan](https://commons.wikimedia.org/wiki/Category:Houses_in_Japan) · [Fotos: Frankreich](https://commons.wikimedia.org/wiki/Category:Houses_in_France) |
+| Mietshaus und Würfelhaus | Schlesien und Kleinpolen, Polnisches Tiefland, Pommern | Drei Geschosse am Rand der Städte, in Polen der Würfel mit fast flachem Dach | [Mietshaus](https://de.wikipedia.org/wiki/Mietshaus) · [Fotos: Polen](https://commons.wikimedia.org/wiki/Category:Houses_in_Poland) |
+| Haus an der Dorfstraße | Picardie, Flandern und Brabant, Pariser Becken und Burgund | Heller Stein in Burgund und um Paris, schmale Backsteinhäuser und Höfe in Flandern und der Picardie | [Fotos: Frankreich](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_France) · [Fotos: Belgien](https://commons.wikimedia.org/wiki/Category:Row_houses_in_Belgium) |
+| Villa und Palazzina | Süditalien und Sizilien, Poebene, Mittelmeerküste | Ocker und Weiß, flaches Ziegeldach, farbige Läden | [Palazzina](https://it.wikipedia.org/wiki/Palazzina) · [Fotos: Italien](https://commons.wikimedia.org/wiki/Category:Houses_in_Italy) · [Fotos: Frankreich](https://commons.wikimedia.org/wiki/Category:Houses_in_France) |
+| Haus der Meseta und Monte | Portugal, Kastilische Hochebene, Andalusien | Ziegel und Lehm in Kastilien, weißer Kalk mit blauen Bändern im Alentejo | [Fotos: Andalusien](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Andalusia) · [Fotos: Alentejo](https://commons.wikimedia.org/wiki/Category:Alentejo) |
+| Steinhaus mit Erkern | Schottland, Irland, Nordengland | Grauer Stein, runde Erker und Schiefer in Schottland und im Norden Englands | [Fotos: Schottland](https://commons.wikimedia.org/wiki/Category:Farmhouses_in_Scotland) |
+
+### Kirchen
+
+| Kirche | Im Spiel vor allem in | So ist es in echt | Quellen |
+| --- | --- | --- | --- |
+| Zwiebelturm | Bodensee, Oberschwaben und Allgäu, Bayerischer Wald | Weiß verputzt, auf dem Turm die Zwiebel, wie in Bayern, Schwaben, Österreich und Böhmen | [Zwiebelturm](https://de.wikipedia.org/wiki/Zwiebelturm) |
+| Spitzer Helm über vier Giebeln | Nürnberger Reichswald, Fränkische Schweiz und Altmühltal, Mittelfranken | Schlank und spitz, nach Fotos von Dorfkirchen in der Hallertau | [Helm (Architektur)](https://de.wikipedia.org/wiki/Helm_%28Architektur%29) · [Fotos: Landkreis Freising](https://commons.wikimedia.org/wiki/Category:Churches_in_Landkreis_Freising) |
+| Feldsteinkirche | Mecklenburgische Seenplatte, Spreewald, Brandenburg | Dorfkirche aus den Findlingen der Eiszeit, im Nordosten Deutschlands | [Feldsteinkirche](https://de.wikipedia.org/wiki/Feldsteinkirche) · [Fotos: Brandenburg](https://commons.wikimedia.org/wiki/Category:Village_churches_in_Brandenburg) |
+| Backsteinkirche | Altes Land, Holsteinische Knicks, Ostseeküste und Rügen | Gotik aus Backstein in Norddeutschland, im Ostseeraum und in den Niederlanden | [Backsteingotik](https://de.wikipedia.org/wiki/Backsteingotik) |
+| Kirche der Marsch | Nordseemarsch, Holländisches Polderland | Backstein, der Turm unter einem Satteldach: nach Fotos aus Groningen | [Fotos: Groningen](https://commons.wikimedia.org/wiki/Category:Churches_in_Groningen_%28province%29) |
+| Vierkantiger Turm mit Schieferspitze | Bördelandschaft, Harz, Weserbergland | Mauerwerk mit spitzem Helm: nach Fotos aus Hessen und Unterfranken. Oft steht der Turm über dem Chor | [Helm (Architektur)](https://de.wikipedia.org/wiki/Helm_%28Architektur%29) · [Chorturm](https://de.wikipedia.org/wiki/Chorturm) · [Fotos: Hessen](https://commons.wikimedia.org/wiki/Category:Churches_in_Hesse) · [Fotos: Unterfranken](https://commons.wikimedia.org/wiki/Category:Churches_in_Lower_Franconia) |
+| Fachwerkkirche | Vogelsberg, Nordhessen | Tragende Balken wie bei einem Fachwerkhaus, auf dem First ein Dachreiter: nach Fotos aus Hessen | [Fachwerkkirche](https://de.wikipedia.org/wiki/Fachwerkkirche) · [Fotos: Hessen](https://commons.wikimedia.org/wiki/Category:Timber_framed_churches_in_Hesse) |
+| Weiße Kirche mit Schieferdach | Sauerland, Siegerland und Wittgenstein, Bergisches Land | Weiß gekalkt, der Helm geknickt und mit Schiefer gedeckt: nach Fotos aus dem Hunsrück | [Fotos: Hunsrück](https://commons.wikimedia.org/wiki/Category:Churches_in_Rhein-Hunsr%C3%BCck-Kreis) |
+| Turm mit Haube | Oberlausitz, Leipziger Tieflandsbucht, Rhön | Eine geschweifte Haube wie eine Glocke, oben die Laterne: nach Fotos aus Sachsen und Thüringen | [Haube (Architektur)](https://de.wikipedia.org/wiki/Haube_%28Architektur%29) · [Fotos: Sachsen](https://commons.wikimedia.org/wiki/Category:Churches_in_Saxony) · [Fotos: Thüringen](https://commons.wikimedia.org/wiki/Category:Churches_in_Thuringia) |
+| Turm mit Satteldach | Kaiserstuhl und Markgräflerland, Schwarzwald, Württembergisches Unterland | Der Turm trägt ein Satteldach: nach Fotos aus dem Schwarzwald und der Baar | [Saddleback roof](https://en.wikipedia.org/wiki/Saddleback_roof) · [Fotos: Schwarzwald und Baar](https://commons.wikimedia.org/wiki/Category:Churches_in_Schwarzwald-Baar-Kreis) |
+| Dänische Dorfkirche | Dänemark, Schonen | Weiß gekalkt, rote Pfannen, an Turm und Schiff ein Giebel wie eine Treppe | [Staffelgiebel](https://de.wikipedia.org/wiki/Staffelgiebel) · [Fotos: Dänemark](https://commons.wikimedia.org/wiki/Category:White_churches_in_Denmark) |
+| Kirche mit Campanile | Poebene, Dalmatien | In Italien steht der Glockenturm oft frei neben der Kirche | [Campanile](https://de.wikipedia.org/wiki/Campanile) |
+| Pieve | Toskana und Latium, Apennin, Kroatisches Bergland | Romanische Landkirche in Mittelitalien, die Glocken hängen in einem Giebel | [Pieve](https://de.wikipedia.org/wiki/Pieve) · [Glockengiebel](https://de.wikipedia.org/wiki/Glockengiebel) · [Fotos: Toskana](https://commons.wikimedia.org/wiki/Category:Churches_in_Tuscany) |
+| Kirche der Provence | Provence und Languedoc, Mittelmeerküste | Bruchstein, der Turm mit einer Pyramide aus Stein: nach Fotos aus dem Département Vaucluse | [Fotos: Vaucluse](https://commons.wikimedia.org/wiki/Category:Churches_in_Vaucluse) |
+| Kirche Kastiliens | Kastilische Hochebene, Atlantikküste Spaniens | Quader, ein wuchtiger Turm und offene Glocken: nach Fotos aus Kastilien und Galicien | [Glockengiebel](https://de.wikipedia.org/wiki/Glockengiebel) |
+| Weiße Kirche des Südens | Portugal, Kanaren und Kapverden, Andalusien | Weißer Kalk mit farbigen Bändern: nach Fotos aus dem Alentejo | [Fotos: Alentejo](https://commons.wikimedia.org/wiki/Category:Alentejo) |
+| Kuppelkirche | Süditalien und Sizilien, Malta, Apulien | Kalkstein, zwei Türme und eine große Kuppel: nach Fotos aus Malta und dem Salento | [Fotos: Malta](https://commons.wikimedia.org/wiki/Category:Churches_in_Malta) · [Fotos: Provinz Lecce](https://commons.wikimedia.org/wiki/Category:Churches_in_the_province_of_Lecce) |
+| Kirche mit Nadelturm | Pariser Becken und Burgund, Landes de Gascogne, Normandie | Stein, Schiefer und eine nadelspitze Turmspitze: nach Fotos aus der Picardie | [Fotos: Département Oise](https://commons.wikimedia.org/wiki/Category:Churches_in_Oise) |
+| Englische Dorfkirche | England, Cotswolds, Kent | Feuerstein und Kalkstein, der Turm im Westen mit Zinnen: nach Fotos aus dem Süden Englands | [Fotos: Hampshire](https://commons.wikimedia.org/wiki/Category:Churches_in_Hampshire) |
+| Kirche aus Bruchstein | Schottland, Irland | Grau, das Dach steil, die Glocke in einem Giebel: nach Fotos aus Irland und Schottland | [Glockengiebel](https://de.wikipedia.org/wiki/Glockengiebel) |
+| Schwedische Kirche | Südschweden | Weiß verputzt, dunkles Dach, auf dem Turm eine Haube mit Laterne: nach Fotos aus Småland | [Fotos: Småland](https://commons.wikimedia.org/wiki/Category:Churches_in_Kronoberg_County) |
+| Norwegische Holzkirche | Norwegen | Weiße Bretter, der Turm sitzt auf dem First | [Holzkirche](https://de.wikipedia.org/wiki/Holzkirche) · [Fotos: Norwegen](https://commons.wikimedia.org/wiki/Category:Wooden_churches_in_Norway) |
+| Finnische Holzkirche | Finnland, Lappland | Rotes Holz, der Glockenturm steht daneben: nach Fotos aus Finnland | [Holzkirche](https://de.wikipedia.org/wiki/Holzkirche) · [Fotos: Finnland](https://commons.wikimedia.org/wiki/Category:Wooden_churches_in_Finland) |
+| Holzkirche im Baltikum | Litauen | Bunt gestrichen, zwei kleine Türme: nach Fotos aus Litauen und dem Osten Polens | [Holzkirche](https://de.wikipedia.org/wiki/Holzkirche) · [Fotos: Litauen](https://commons.wikimedia.org/wiki/Category:Wooden_churches_in_Lithuania) |
+| Meeting House | Appalachen und Neuengland | Das weiße Versammlungshaus der Orte Neuenglands, oft mit schlanker Turmspitze | [Meeting house](https://en.wikipedia.org/wiki/Meeting_house) |
+| Landkirche der USA | Florida, Südstaaten, Texas Hill Country | Kleine Kirche aus Holz, über der Tür ein Türmchen: nach Fotos aus Iowa | [Fotos: Iowa](https://commons.wikimedia.org/wiki/Category:Churches_in_Iowa) |
+| Missionskirche | Wüsten des Südwestens, Großes Becken, Kalifornien | Die 21 Missionen Kaliforniens entstanden zwischen 1769 und 1833 | [Spanish missions in California](https://en.wikipedia.org/wiki/Spanish_missions_in_California) |
+| Kreuzkuppelkirche | Armenien | Armenische Kirchen sind fast ganz aus Stein, meist Tuff oder Basalt; über dem Kreuz sitzt die Trommel mit einem Kegel als Dach | [Kreuzkuppelkirche](https://de.wikipedia.org/wiki/Kreuzkuppelkirche) · [Armenian church architecture](https://en.wikipedia.org/wiki/Armenian_church_architecture) · [Fotos: Armenien](https://commons.wikimedia.org/wiki/Category:Armenian_churches_in_Armenia) |
+| Kirche am Kap | Kap der Guten Hoffnung | Weiß, mit spitzem Turm: nach Fotos der reformierten Kirchen Südafrikas | [Fotos: Südafrika](https://commons.wikimedia.org/wiki/Category:Dutch_Reformed_churches_in_South_Africa) |
+| Moschee | Jordanien | Heller Stein, Kuppel und Minarett: nach Fotos aus Jordanien | [Moschee](https://de.wikipedia.org/wiki/Moschee) · [Fotos: Jordanien](https://commons.wikimedia.org/wiki/Category:Mosques_in_Jordan) |
+| Schrein | Japan | Davor steht das Torii, das Tor zum Schrein | [Shintō-Schrein](https://de.wikipedia.org/wiki/Shint%C5%8D-Schrein) · [Fotos: Japan](https://commons.wikimedia.org/wiki/Category:Shinto_shrines_in_Japan) |
+
+### Dorfform, Gärten und Straße
+
+- Hufendörfer in der Marsch, im Alten Land, im Spreewald und im Erzgebirge: ein Hof neben dem anderen, hinter jedem sein Land
+  ([Marschhufendorf](https://de.wikipedia.org/wiki/Marschhufendorf) · [Waldhufendorf](https://de.wikipedia.org/wiki/Waldhufendorf) ·
+  [Reihendorf](https://de.wikipedia.org/wiki/Reihendorf)).
+- Straßendörfer in Brandenburg, an der Weinstraße, im Elsass und in Polen: Haus an Haus an der Dorfstraße
+  ([Straßendorf](https://de.wikipedia.org/wiki/Stra%C3%9Fendorf) · [Angerdorf](https://de.wikipedia.org/wiki/Angerdorf)).
+- Einzelne Höfe im Münsterland und im Schwarzwald ([Streusiedlung](https://de.wikipedia.org/wiki/Streusiedlung)), enge Gassen an
+  der Mosel und am Mittelmeer, gerade Zeilen im Ruhrgebiet und in den Vororten der USA. Sonst liegt meist ein Haufendorf.
+- Hecken im Norden, in den Niederlanden und in England, Staketen und Jägerzäune in der Mitte, Mauern am Wein und im Süden
+  ([Jägerzaun](https://de.wikipedia.org/wiki/J%C3%A4gerzaun) · [Bauerngarten](https://de.wikipedia.org/wiki/Bauerngarten) ·
+  [Fotos: Staketenzäune](https://commons.wikimedia.org/wiki/Category:Picket_fences) ·
+  [Fotos: Hecken in England](https://commons.wikimedia.org/wiki/Category:Hedges_in_England)).
+- In Franken, Bayern, Österreich, Böhmen und Polen steht manchmal ein Bildstock am Weg
+  ([Bildstock](https://de.wikipedia.org/wiki/Bildstock)), in Süddeutschland und Österreich eine Dorflinde mit runder Bank
+  ([Sommerlinde](https://de.wikipedia.org/wiki/Sommerlinde)). Ein Maibaum steht hier nicht: Festschmuck gibt es nur in seiner Zeit
+  (Entscheidung des Besitzers, 24.12.2026).
+- In Dänemark, Schweden, Norwegen und Finnland steht in manchem Garten ein Fahnenmast mit Wimpel
+  ([Flagge Dänemarks](https://de.wikipedia.org/wiki/Flagge_D%C3%A4nemarks) ·
+  [Flag of Sweden](https://en.wikipedia.org/wiki/Flag_of_Sweden)).
+- In den USA steht der Briefkasten am Straßenrand ([Letter box](https://en.wikipedia.org/wiki/Letter_box)) und über manchem Ort
+  ein Wasserturm ([Fotos: Texas](https://commons.wikimedia.org/wiki/Category:Water_towers_in_Texas) ·
+  [Fotos: Iowa](https://commons.wikimedia.org/wiki/Category:Water_towers_in_Iowa)).
+
 ## Windräder
 
 Wie viele Windräder an der Autobahn stehen, folgt der Leistung an Land je Quadratkilometer (`WIND` in `gegend.js`, kW je

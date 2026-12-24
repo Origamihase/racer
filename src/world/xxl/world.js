@@ -26,14 +26,17 @@ import { Lichtkarte } from './lichtkarte.js';
 import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
 import { Fangboden } from './fangboden.js';
-import { PropSet, PROP, addProp, fieldCrops, baum, strauch, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
+import { PropSet, PROP, addProp, fieldCrops, baum, strauch, forestSide, openSide, fieldSide, dorfSeite, meadowSide } from './forest.js';
 import { BESTAENDE, vorhang } from './bestand.js';
 import { GEGENDEN, alleeVon, bestaende, bestandBei, gegendBei } from './gegend.js';
 import { Saum } from './saum.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
 import { WIESEN, herdenVon } from './weide.js';
+import { dorfKey, dorfVon, dorflauf } from './dorf.js';
+import { dorfplan, doerferAn, imDorf } from './dorfplan.js';
 import { herdeRaten } from '../kit/weidetiere.js';
+import { bautenRaten } from '../kit/dorfbauten.js';
 import { Junctions, SPERRE, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
 import { Raten } from './raten.js';
@@ -49,8 +52,8 @@ const SYNC_STEP = 25; // spätestens nach so vielen Metern wird die Liste der St
 // Bezugspunkt des Bewuchses eines Rahmens rückt erst nach, wenn der Spieler so weit von ihm weg ist (Instanzen bis
 // rund 4 km davon: float32 genau auf 0,5 mm)
 const PROP_REANCHOR = 2048;
-// So viele Meter vor dem Sichtbereich beginnt die Arbeit an den Weidetieren der nächsten Gegend (bei Tempo 200 elf Sekunden)
-const HERDEN_VOR = 600;
+// So viele Meter vor dem Sichtbereich beginnt die Arbeit an den Tieren und Häusern der nächsten Gegend (bei Tempo 200 elf Sekunden)
+const VORAUS = 600;
 // So weit hinter einer Gabelung bzw. vor einem Einfädelpunkt reicht das Gebiet des abzweigenden Wegs (rechts der
 // Winkelhalbierenden): weiter, als die Szenerie der Autobahn je gebaut wird, solange sie zu sehen ist (bis J.hide
 // hinter der Gabelung plus 1800 m voraus).
@@ -80,6 +83,7 @@ export class XxlWorld {
     scenery.noCross = (s0, s1) => this.sceneryNoCross(s0, s1);
     scenery.coverKind = (s, side) => this.sceneryCover(s, side);
     scenery.bestand = (s, side) => this.sceneryBestand(s, side);
+    scenery.dorf = (s, side) => this.sceneryDorf(s, side);
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt
     scenery.gantryTexts = (s) => this.gantryTexts(s);
     this.ground = new Ground(this.root);
@@ -95,7 +99,9 @@ export class XxlWorld {
     this.mats = new RoadMaterials();
     // was weit vor dem Wagen entsteht, baut in Raten (Anschlussstellen, Flussbrücken, Flüsse neben der Straße, Orte)
     this.raten = new Raten();
-    this.herdenGegend = null; // die Gegend, deren Weidetiere zuletzt genäht wurden (naeheHerden)
+    // Gegend und Dorf, deren Tiere und Häuser zuletzt gebaut wurden (baueVoraus)
+    this.vorausGegend = null;
+    this.vorausDorf = null;
     this.junctions = new Junctions(this);
     // Anlagen der Anschlussstellen: Querstraße mit Brücke, Rampen der Gegenrichtung (anschlussplan.js)
     this.anschluesse = new Anschluesse(this);
@@ -356,7 +362,7 @@ export class XxlWorld {
     }
     const lo = s - XXL_BEHIND;
     const hi = s + AHEAD;
-    this.naeheHerden(hi + HERDEN_VOR);
+    this.baueVoraus(hi + VORAUS);
     const want = this.wantKeys;
     want.clear();
     const signGroups = view ? [[view.secs, view.secs]] : [];
@@ -499,26 +505,31 @@ export class XxlWorld {
   }
 
   /**
-   * Die Weidetiere der Gegend, in die der Weg bei s kommt, in Raten nähen (kit/weidetiere.js herdeRaten), bevor das erste
-   * Stück mit ihnen entsteht: Am Stück stockte es an der ersten Weide. Was schon am Start zu sehen ist, entsteht dort.
+   * Die Weidetiere, Häuser und Kirchen der Gegend, in die der Weg bei s kommt, in Raten bauen (kit/weidetiere.js herdeRaten,
+   * kit/dorfbauten.js bautenRaten), bevor das erste Stück mit ihnen entsteht: Am Stück stockte es an der ersten Weide und
+   * am ersten Dorf. Was schon am Start zu sehen ist, entsteht dort.
    */
-  naeheHerden(s) {
+  baueVoraus(s) {
     const c = this.trip.cur.sections.find((q) => s >= q.s0 && s < q.s1);
     if (!c) return;
     const base = c.orig || c;
-    const { key } = gegendBei(base, s - base.s0);
-    if (key === this.herdenGegend) return;
-    this.herdenGegend = key;
-    for (const name of herdenVon(key)) this.raten.neu(herdeRaten(name), false);
+    const ort = gegendBei(base, s - base.s0);
+    const dorf = dorfKey(ort);
+    if (ort.key === this.vorausGegend && dorf === this.vorausDorf) return;
+    this.vorausGegend = ort.key;
+    this.vorausDorf = dorf;
+    for (const name of herdenVon(ort.key)) this.raten.neu(herdeRaten(name), false);
+    for (const name of dorfVon(dorf).arten) this.raten.neu(bautenRaten(name), false);
   }
 
   // --- Stücke ---------------------------------------------------------------------------------------------------
   buildPiece(key, path, sec, prev, next, ch, forest) {
-    const group = buildPiece(this.mats, sec, prev, next, ch.a, ch.b, ch.curve);
+    const doerfer = doerferAn(sec, stubOf(sec, prev, next), [...forest, ...vorstaedteVon(sec, prev, next)], prev);
+    const group = buildPiece(this.mats, sec, prev, next, ch.a, ch.b, ch.curve, doerfer);
     group.name = 'XXL-Stück ' + sec.kind;
     const props = [];
     const seed = hashString(secSeedKey(sec)) ^ Math.imul(Math.round(ch.a - sec.s0) + 1, 2654435761);
-    const rand = this.randVon(path, sec, prev, next, ch);
+    const rand = this.randVon(path, sec, prev, next, ch, doerfer);
     this.planProps(props, mulberry32(seed), rand, sec, prev, next, ch, forest);
     // der Brunnen steht im Stück, das die Mitte der Insel enthält
     const sq = squareOf(sec);
@@ -545,7 +556,7 @@ export class XxlWorld {
   }
 
   /** Rand eines Stücks (Rahmenkoordinaten des Abschnitts): Kanten, Grenzen und wo etwas wachsen darf (planProps, saum.js). */
-  randVon(path, sec, prev, next, ch) {
+  randVon(path, sec, prev, next, ch, doerfer) {
     const X = {};
     const link = sec.link;
     const uOf = (s) => (link.type === 'exit' ? s - link.s : link.s - s);
@@ -606,6 +617,9 @@ export class XxlWorld {
         if (s > st.s - st.w / 2 - 3 - r && s < st.s + st.w / 2 + 3 + r && x > st.x1 - 9) return true;
         return s > st.a - 2 - r && s < st.b + 2 + r && x > Math.min(st.near, st.far) - st.R - 3 - r;
       },
+      // Gehwege, Wege, Vorgärten und Häuser (dorfplan.js): Dort steht kein hohes Gras (saum.js)
+      gepflegt: (x, s, side) => doerfer.length > 0 && imDorf(doerfer, side, side * (x - ctx.edge(s, side)), s - (sec.orig || sec).s0),
+      doerfer,
     };
     const vororte = vorstaedteVon(sec, prev, next);
     const st = stubOf(sec, prev, next);
@@ -683,7 +697,7 @@ export class XxlWorld {
     for (const [a, b, wood] of kit ? [] : segs) {
       for (const side of [-1, 1]) {
         if (wood) wald(a, b, side, true);
-        else if (town) houseSide(out, rnd, ctx, a, b, side, gegend((a + b) / 2));
+        else if (town) dorfSeite(out, rnd, ctx, dorfplan(base, side, 0, base.len ?? base.s1 - base.s0), base.s0, side, a, b, gegend((a + b) / 2));
         else if (sec.kind === 'ramp' || sec.kind === 'auf') openSide(out, rnd, ctx, a, b, side, null, gegend((a + b) / 2));
         else if (cover) {
           for (const [r0, r1, kind] of side < 0 ? cover.left : cover.right) {
@@ -692,7 +706,10 @@ export class XxlWorld {
             if (rb - ra < 1) continue;
             const g = gegend((ra + rb) / 2);
             if (kind === 'wald') wald(ra, rb, side, false);
-            else if (kind === 'dorf') hamletSide(out, rnd, ctx, ra, rb, side, g);
+            else if (kind === 'dorf') {
+              const { plan } = ctx.doerfer.find((q) => q.side === side && q.r0 === r0) ?? {};
+              if (plan) dorfSeite(out, rnd, ctx, plan, base.s0, side, ra, rb, g);
+            }
             else {
               openSide(out, rnd, ctx, ra, rb, side, allee, g);
               if (kind === 'feld') fieldSide(out, rnd, ctx, ra, rb, side, g);
@@ -772,6 +789,18 @@ export class XxlWorld {
       return { wald: BESTAENDE[wald], gegend: GEGENDEN[gegend], key: gegend };
     }
     return null;
+  }
+
+  /** Das Dorf neben der gezeichneten Autobahn bei s (dorf.js): { key, form, wand, kirchen: Stellen der Fahrt } oder null. */
+  sceneryDorf(s, side) {
+    const c = this.view && this.view.secs.find((q) => s >= q.s0 && s < q.s1);
+    if (!c) return null;
+    const base = c.orig || c;
+    const cover = sectionCover(base);
+    const lauf = cover && (side < 0 ? cover.left : cover.right).find(([r0, r1]) => s - base.s0 >= r0 && s - base.s0 < r1);
+    if (!lauf) return null;
+    const { key, form, wand, kirchen } = dorflauf(base, side, lauf[0], lauf[1]);
+    return { key, form, wand, kirchen: kirchen.map((q) => base.s0 + q) };
   }
 
   /** true, wenn im Stück [s0, s1] keine Brücken, Schilderbrücken oder Wände stehen dürfen. */

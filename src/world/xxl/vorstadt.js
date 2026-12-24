@@ -10,6 +10,7 @@
 import { places } from '../../map/graph.js';
 import { J } from '../../game/trip.js';
 import { vorstadtbild } from '../kit/vorstadt-bild.js';
+import { WAHRZEICHEN_AB, ueberhang } from './ortsrand.js';
 import { VIS } from './querschnitt.js';
 import { bridgesOf } from './bridgeplan.js';
 import { bandsOf } from './bandplan.js';
@@ -21,13 +22,6 @@ import { bandsOf } from './bandplan.js';
  * Autobahn der Rasen (bis unter den Wald hinter den Häusern).
  */
 export const VORSTADT = { lang: 400, tief: 64, auslauf: 70, halt: 6, vorhang: 22, schmal: 30, rasen: 78 };
-/**
- * Wahrzeichen, die links über das Ende ihrer Stadt hinausragen, und wie weit (m). Davor hat nur die vordere Häuserzeile Platz
- * (WAHRZEICHEN_AB: so tief beginnt das Wahrzeichen), in ihm wächst auch kein Wald. Was der Ortsplan wirklich hinstellt, rechnet
- * tools/vorstadt-test.mjs nach.
- */
-export const RAGT = { 'San Francisco': 186, 'Los Angeles': 67, Jerewan: 26 };
-export const WAHRZEICHEN_AB = 29;
 /** Äußere Kanten des Straßenbands (Asphalt und Grünstreifen) einer Landstraße, je Seite. */
 export const RAND = { 1: VIS.land.aR + VIS.land.verge, [-1]: VIS.land.aL - VIS.land.verge };
 // So weit sind Rampe und Autobahn u Meter hinter der Gabelung auseinander, gemessen vom linken Rand unseres Straßenbands
@@ -42,10 +36,12 @@ const auslauf = (t, lang) => Math.min(1, Math.max(0, (lang - t) / VORSTADT.ausla
 
 /**
  * Die Vorstadt am Abschnitt sec: seite 'vor' (die Stadt place folgt auf sec) oder 'nach' (sie liegt davor). links(t): so viel
- * Platz ist links der Straße, t Meter von der Stadt weg. Als Abschnitt im Sinn von towns.js: kind, place, s0, s1, frame.
+ * Platz ist links der Straße, t Meter von der Stadt weg. ragt: so weit (m) ragt links ein Wahrzeichen der Stadt herein
+ * (ortsrand.js); davor hat nur die vordere Häuserzeile Platz, in ihm wächst auch kein Wald. Als Abschnitt im Sinn von towns.js:
+ * kind, place, s0, s1, frame.
  */
 class Vorstadt {
-  constructor(sec, seite, place, lang, links = null) {
+  constructor(sec, seite, place, lang, links = null, ragt = 0) {
     this.kind = 'vorstadt';
     this.sec = sec;
     this.seite = seite;
@@ -54,7 +50,7 @@ class Vorstadt {
     this.s0 = seite === 'vor' ? sec.s1 - lang : sec.s0;
     this.s1 = this.s0 + lang;
     this.links = links;
-    this.ragt = seite === 'nach' ? (RAGT[places[place].key] ?? 0) : 0;
+    this.ragt = ragt && ragt + 1; // (ein Schritt Abstand)
     // Wo eine Einfahrt oder der Fußweg über den Grünstreifen führt ([{ sg, u0, u1 }], u ab s0): Dort wächst kein Gras (belegt).
     // Steht im Plan (kit/vorstadt-plan.js), Towns trägt es ein.
     this.zufahrten = KEINE;
@@ -114,7 +110,7 @@ class Vorstadt {
     return Math.max(0, Math.min(VORSTADT.rasen, this.links(t) + (this.seite === 'vor' ? VORSTADT.vorhang : VORSTADT.halt)));
   }
 
-  /** Steht bei (x, s) etwas von ihr oder ein Wahrzeichen (RAGT), oder führt dort etwas über den Grünstreifen? Im Umkreis r wächst dann nichts. */
+  /** Steht bei (x, s) etwas von ihr oder ein Wahrzeichen (ragt), oder führt dort etwas über den Grünstreifen? Im Umkreis r wächst dann nichts. */
   belegt(x, s, r) {
     if (s < this.s0 || s > this.s1) return false;
     const sg = x * 2 > RAND[1] + RAND[-1] ? 1 : -1;
@@ -153,7 +149,7 @@ export function vorstaedteVon(sec, prev, next) {
   // (zwischen zwei Städten an einer kurzen Straße hat jede die Hälfte)
   const lang = Math.min(VORSTADT.lang, vor >= 0 && nach >= 0 ? len / 2 : len);
   const list = [];
-  if (nach >= 0) list.push(new Vorstadt(sec, 'nach', nach, lang, auf ? (t) => ZWICKEL(len - t + J.auf) - VORSTADT.halt : null));
+  if (nach >= 0) list.push(new Vorstadt(sec, 'nach', nach, lang, auf ? (t) => ZWICKEL(len - t + J.auf) - VORSTADT.halt : null, ueberhang(prev)));
   if (vor >= 0) list.push(new Vorstadt(sec, 'vor', vor, lang, rampe ? (t) => ZWICKEL(len - t + J.ramp) - VORSTADT.vorhang : null));
   cache.set(sec, { vor, nach, rampe, auf, list });
   return list;

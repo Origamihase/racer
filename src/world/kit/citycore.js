@@ -820,7 +820,7 @@ function atlasTexture() {
 const FRONT = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 };
 
 /** Hängt einen weiteren Shader-Eingriff an ein Material der Fabrik (deren eigener Eingriff, die Weltkrümmung, bleibt). */
-function patch(mat, key, fn) {
+export function patch(mat, key, fn) {
   const before = mat.onBeforeCompile;
   const cacheKey = mat.customProgramCacheKey;
   mat.onBeforeCompile = (shader, renderer) => {
@@ -851,7 +851,7 @@ const SOFT_GLSL = /* glsl */ `#include <lights_fragment_end>
 }
 #endif
 `;
-function soften(mat) {
+export function soften(mat) {
   return patch(mat, 'soft', (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', SOFT_GLSL);
   });
