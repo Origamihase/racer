@@ -19,6 +19,9 @@ const MAST_Z = 0.16; // so weit steht ein Mast hinter der Mitte des Schilds
 // Lichterketten über der Straße: so viele vor und hinter dem Platz, so weit auseinander und so weit vom Bordstein die
 // Masten (wie die Laternen); suche: so weit rückt eine, bis beide Masten Platz haben, rand: so nah am Ortsende keine mehr
 const BOGEN = { davor: 3, dahinter: 2, abstand: 22, d: 0.45, suche: 14, rand: 16 };
+// d: ihre Masten hinter dem Bordstein; Grundfläche eines Masts und einer Kette (weihnachtsmarkt.js, der Prüfstand vergleicht);
+// luft: so viel bleibt rundum frei
+export const KETTE = { d: BOGEN.d, mast: [0.32, 0.32], bogen: [8.3, 0.42], luft: 0.25 };
 // Parkschild: so weit vor dem ersten Auto und vom Bordstein (hinter der Reihe der Laternen, vor dem Gehweg)
 const PARKEN = { vor: 0.5, d: 1.35, suche: 1.6 };
 // Geparkte Autos auf dem Streifen am Bordstein. aussen: So weit hinter ihm ist ihre rechte Seite – weiter rechts geht, wer
@@ -46,13 +49,65 @@ export const marktBausteine = (markt) => [
 ];
 
 /**
+ * Was Lichterketten im Weg ist, als Hüllen: unten den Masten alles am Bordstein (eine Laterne nur mit ihrem Mast, ein Baum mit
+ * seiner Krone), oben der Kette darüber alles, was höher als 4 m ist (Kronen, Laternenarme).
+ */
+export function kettenImWeg(items, { infoOf, aabb, touches, top, sx, len }) {
+  const raum = [sx(-1, BOGEN.d) - 1, sx(1, BOGEN.d) + 1, -len, 0];
+  const fest = items.filter((it) => it.fp.h > top + 0.3 && !BODEN.test(it.name));
+  const nah = (huellen) => huellen.filter((b) => touches(b, raum));
+  return {
+    unten: nah(fest.map((it) => aabb(infoOf(it.name).kind === 'tree' ? it.fp : (it.fp.thin ?? it.fp)))),
+    oben: nah(fest.filter((it) => it.fp.h > 4).map((it) => aabb(it.fp))),
+  };
+}
+const huelleBei = ([w, d], x, u) => [x - w / 2 - KETTE.luft, x + w / 2 + KETTE.luft, -u - d / 2 - KETTE.luft, -u + d / 2 + KETTE.luft];
+
+/**
+ * Wo Lichterketten über der Straße hängen können, vor und hinter dem Platz und von ihm weg: [u]. strasse, sx, touches: wie in
+ * planMarkt; bucht: Hier endet die Parklücke (null: keine); stoert: kettenImWeg; frei(u): die Regeln des Orts für beide Masten.
+ * Der Markt sucht sie so, wenn er kommt. In einer Großstadt mit Allee (grossstadt-plan.js) fände er oft keine, die Kronen
+ * lassen kaum Lücken: Dort sucht sie schon der Ortsplan, bevor er die Bäume setzt, und lässt sie das ganze Jahr frei.
+ */
+export function kettenStellen({ strasse, bucht, sx, touches, stoert, frei }) {
+  const stellen = [];
+  const mx = [1, -1].map((side) => sx(side, BOGEN.d));
+  /** Hat bei u eine Lichterkette Platz? Beide Masten frei, und oben hängt sie in keiner Krone und keinem Laternenarm. */
+  const geht = (u) => {
+    if (u < BOGEN.rand || u > strasse.len - BOGEN.rand || stellen.some((v) => Math.abs(v - u) < BOGEN.abstand * 0.6)) return false;
+    if (strasse.leer.some((q) => u > q.u0 - 1 && u < q.u1 + 1)) return false;
+    const masten = mx.map((x) => huelleBei(KETTE.mast, x, u));
+    const darueber = huelleBei(KETTE.bogen, (mx[0] + mx[1]) / 2, u);
+    return !stoert.unten.some((q) => masten.some((b) => touches(q, b))) && !stoert.oben.some((q) => touches(q, darueber)) && frei(u);
+  };
+  // (hinter der Bucht darf die erste weiter suchen: So hängt auch am Startort eine voraus)
+  for (const [anfang, dir, n, suche] of [[strasse.u0 - 2, -1, BOGEN.davor, BOGEN.suche], [Math.max(strasse.u1 + 2, bucht === null ? 0 : bucht + 1.5), 1, BOGEN.dahinter, BOGEN.suche + (bucht === null ? 0 : 8)]]) {
+    // (die nächste zählt von der vorigen weiter; findet eine keinen Platz, bleibt ihre Stelle leer)
+    let u = anfang;
+    for (let i = 0; i < n; i++, u += dir * BOGEN.abstand) {
+      // (erst vom Platz weg; stehen dort überall Autos, dann ein Stück zurück zur vorigen hin)
+      const zurueck = i ? BOGEN.abstand * 0.4 : 0;
+      for (let k = 0; k <= suche + zurueck; k += 0.5) {
+        const v = u + dir * (k <= suche ? k : suche - k);
+        if (!geht(v)) continue;
+        stellen.push(v);
+        u = v;
+        break;
+      }
+    }
+  }
+  return stellen;
+}
+
+/**
  * Stellt den Markt auf den Hauptplatz sq des Plans plan. markt: { schild (Baustein der Leuchtschrift), huetten (höchstens so
  * viele), warm (Gäste ohne Mütze und Schal), schnee (auf den Dächern), extra ([Baustein]: was dort noch liegt), bucht ({ u0, u1,
  * rand, sicht }: Parklücke am Bordstein rechts bis rand, world/xxl/marktbucht.js, sicht: davor parkt kein Auto; oder nichts) }.
  * h: was der Ortsplan weiß und kann: { sq, uc, centre (Baustein der Platzmitte oder null: Hauptbrunnen), md (Abstand der Mitte vom Bordstein), rnd, add, sx,
  *   toRoad, top, aabb, touches, frei(it) (Regeln des Orts: Brunnen, Fluss, Stele, Masten), fans() (hat die Fangruppe am
  *   Brunnen Platz?), infoOf, vorbau (m, so weit ragen Markisen von der Rückwand auf den Platz; ohne: gar nicht), strasse: { u0, u1 (dort weitet sich die Straße zur Insel oder beginnt der Platz), len,
- *   leer ([{ side, u0, u1 }]: dort steht nichts am Bordstein, Einfahrten und Querstraßen) } }.
+ *   leer ([{ side, u0, u1 }]: dort steht nichts am Bordstein, Einfahrten und Querstraßen) }, ketten ([u]: Stellen für
+ *   Lichterketten, die der Ortsplan in der Allee einer Großstadt schon freihält, kettenStellen; fehlt: der Markt sucht sie) }.
  * Ergebnis: plan.markt = { u0, u1 (Platz, längs der Straße), baum, huetten: [{ name, x, z, ry }], schild, boegen: [u],
  *   bucht: { u0, u1, schild, autos: [{ name, u0, u1 }] } oder null }. An der ersten Hütte kauft Mini Adam ein (game/marktkauf.js): Ihre Gäste stehen
  *   an den Seiten, vor dem Tresen ist Platz für ihn und seine Kiste.
@@ -205,40 +260,20 @@ export function planMarkt(plan, markt, h) {
   while (mitFans && lose.length && !h.fans()) weg(lose.pop());
 
   // Lichterketten quer über die Straße: Vom Fahrersitz verdecken Spiegel und geparkte Autos den Platz bis kurz davor, an
-  // ihnen sieht man den Markt schon beim Heranfahren. Sie hängen hoch über Wagen und Kamera (weihnachtsmarkt.js BOGEN)
+  // ihnen sieht man den Markt schon beim Heranfahren. Sie hängen hoch über Wagen und Kamera (weihnachtsmarkt.js BOGEN).
+  // Hält der Ortsplan ihnen Stellen frei (h.ketten, Großstadt), dann kommt dorthin auch kein Auto des Markts
   const strasse = h.strasse;
-  const boegen = [];
   const mx = [1, -1].map((side) => sx(side, BOGEN.d));
-  // im Weg sind den Masten alle Hüllen am Bordstein, der Kette darüber die Kronen, Laternenarme und Dächer über 4 m
-  const luft = 0.25;
-  const raum = [mx[1] - 1, mx[0] + 1, -strasse.len, 0];
-  const unten = plan.items.filter(fest).map(huelle).filter((b) => touches(b, raum));
-  const oben = plan.items.filter((it) => fest(it) && it.fp.h > 4).map((it) => aabb(it.fp)).filter((b) => touches(b, raum));
-  const um = (name, x, u) => {
-    const { w, d } = infoOf(name);
-    return [x - w / 2 - luft, x + w / 2 + luft, -u - d / 2 - luft, -u + d / 2 + luft];
-  };
-  /** Hat bei u eine Lichterkette Platz? Beide Masten frei, und oben hängt sie in keiner Krone und keinem Laternenarm. */
-  const bogenBei = (u) => {
-    if (u < BOGEN.rand || u > strasse.len - BOGEN.rand || boegen.some((v) => Math.abs(v - u) < BOGEN.abstand * 0.6)) return false;
-    if (strasse.leer.some((q) => u > q.u0 - 1 && u < q.u1 + 1)) return false;
-    const amBoden = mx.map((x) => um('xmasLichtmast', x, u));
-    const darueber = um('xmasBogen', (mx[0] + mx[1]) / 2, u);
-    if (unten.some((q) => amBoden.some((b) => touches(q, b))) || oben.some((q) => touches(q, darueber))) return false;
-    const masten = mx.map((x) => add('xmasLichtmast', x, top, -u, 0));
-    if (!masten.every((it) => h.frei(it))) {
-      masten.forEach(weg);
-      return false;
-    }
-    // (in Augenhöhe stehen nur die Masten: Darunter fahren Wagen durch, und der Fahrer sieht den Brunnen)
-    add('xmasBogen', (mx[0] + mx[1]) / 2, top, -u, 0).fp.thin = masten[0].fp;
-    boegen.push(u);
-    return true;
-  };
+  const stoert = kettenImWeg(plan.items, { infoOf, aabb, touches, top, sx, len: strasse.len });
+  const { unten } = stoert;
+  const freigehalten = (h.ketten ?? []).flatMap((u) => mx.map((x) => huelleBei(KETTE.mast, x, u)));
+  unten.push(...freigehalten);
   // Geparkte Autos vor und hinter der Parklücke (der Besitzer am 22.12.2026: „Bei den Weihnachtsmärkten sollen einige Autos
   // parken. Für Mini Adam ist aber immer eine Lücke frei“). Vor einer Einfahrt oder Querstraße steht keines
   const autos = [];
-  const amRand = bucht ? plan.items.filter(fest).map(huelle).filter((b) => touches(b, [sx(1, 0), bucht.rand, -strasse.len, 0])) : [];
+  // (in der Allee der Großstadt parken sie unter den Kronen, zwischen den Stämmen)
+  const stehtAmRand = h.ketten ? (it) => aabb(it.fp.thin ?? it.fp) : huelle;
+  const amRand = bucht ? [...plan.items.filter(fest).map(stehtAmRand), ...freigehalten].filter((b) => touches(b, [sx(1, 0), bucht.rand, -strasse.len, 0])) : [];
   /** Auto name mit dem Heck bei u, seine rechte Seite aussen Meter hinter dem Bordstein; null: Dort ist kein Platz. */
   const parke = (name, u, aussen = AUTOS.aussen) => {
     const { w, d } = infoOf(name);
@@ -246,7 +281,7 @@ export function planMarkt(plan, markt, h) {
     if (strasse.leer.some((q) => q.side > 0 && u < q.u1 + AUTOS.tor && u1 > q.u0 - AUTOS.tor)) return null;
     const it = add(name, sx(1, aussen - w / 2), top, -(u + u1) / 2, Math.PI, kleid(name));
     const b = aabb(it.fp);
-    const rundum = [b[0], b[1], b[2] - luft, b[3] + luft];
+    const rundum = [b[0], b[1], b[2] - KETTE.luft, b[3] + KETTE.luft];
     if (amRand.some((q) => touches(q, rundum)) || !h.frei(it)) {
       weg(it);
       return null;
@@ -284,20 +319,20 @@ export function planMarkt(plan, markt, h) {
       unten.push(b);
     }
   }
-  // (hinter der Bucht darf die erste weiter suchen: So hängt auch am Startort eine voraus)
-  for (const [anfang, dir, n, suche] of [[strasse.u0 - 2, -1, BOGEN.davor, BOGEN.suche], [Math.max(strasse.u1 + 2, bucht ? bucht.u1 + 1.5 : 0), 1, BOGEN.dahinter, BOGEN.suche + (bucht ? 8 : 0)]]) {
-    // (die nächste zählt von der vorigen weiter; findet eine keinen Platz, bleibt ihre Stelle leer)
-    let u = anfang;
-    for (let i = 0; i < n; i++, u += dir * BOGEN.abstand) {
-      // (erst vom Platz weg; stehen dort überall Autos, dann ein Stück zurück zur vorigen hin)
-      const zurueck = i ? BOGEN.abstand * 0.4 : 0;
-      for (let k = 0; k <= suche + zurueck; k += 0.5) {
-        const v = u + dir * (k <= suche ? k : suche - k);
-        if (!bogenBei(v)) continue;
-        u = v;
-        break;
-      }
-    }
+  /** Die beiden Masten einer Kette bei u. */
+  const masten = (u) => mx.map((x) => add('xmasLichtmast', x, top, -u, 0));
+  const boegen = h.ketten ?? kettenStellen({
+    strasse, bucht: bucht ? bucht.u1 : null, sx, touches, stoert,
+    frei: (u) => {
+      const zwei = masten(u);
+      zwei.forEach(weg);
+      return zwei.every((it) => h.frei(it));
+    },
+  });
+  for (const u of boegen) {
+    // (in Augenhöhe stehen nur die Masten: Darunter fahren Wagen durch, und der Fahrer sieht den Brunnen)
+    const [mast] = masten(u);
+    add('xmasBogen', (mx[0] + mx[1]) / 2, top, -u, 0).fp.thin = mast.fp;
   }
 
   plan.markt = { u0: sq.u0, u1: sq.u1, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen, bucht: bucht ? { u0: bucht.u0, u1: bucht.u1, schild: parkschild ? { x: parkschild.x, z: parkschild.z } : null, autos } : null };
