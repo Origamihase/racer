@@ -6,7 +6,7 @@
 // name (so heißt der Brunnen in Navi und Album), extra (Besonderheit wie der Hochstrahl in Genf und Wien), real
 // (Modell mit Vorbild oder Teilvorlage, siehe plan/BRUNNEN.md), form (Bauform innerhalb der Art: achteckig, Säulenhöhe, Röhren) }.
 // Sechs Brunnen haben dazu ein Festkleid (Osterkrone, Rosen, Lichterbögen; fest, siehe brunnen-katalog.js): In dieser Zeit
-// gilt dessen Pass, mit fest: 'ostern' oder 'advent' (stelleFestzeit).
+// gilt dessen Pass, mit fest: 'ostern' oder 'advent' (game/festzeit.js).
 //
 // Gewählt wird nach dem Steckbrief (steckbrief.js): Art nach der Bauweise (ortsprofil.js fountainChoices), Figur nach dem,
 // was der Ort ist (Zeche → Bergmann, Wein → Winzer, Hanse → Kogge, Kloster → Mönch, Residenz → Kaiser …), Stein nach
@@ -15,6 +15,7 @@
 // meiden dieselbe Figur. Wo ein Ort einen berühmten Brunnen hat, steht der (REAL).
 import { ORTSBRUNNEN } from './brunnen-katalog.js';
 import { ENTWUERFE } from './brunnen-namen.js';
+import { istZeit } from '../../game/festzeit.js';
 import { places } from '../../map/graph.js';
 import { WALLS } from './steckbrief.js';
 import { profileOf, fountainChoices, sizeOf, hashKey, ownKind, FOUNTAIN_R, slotKind, SPECIAL, isModellstadt } from './ortsprofil.js';
@@ -491,17 +492,9 @@ function zierOf(place, kind, real) {
 
 // --- die Verteilung über alle Orte --------------------------------------------------------------------------------
 let TABLE = null;
-let FEST = '';
 
-/**
- * Welcher Festschmuck gerade an den Brunnen hängt: 'ostern', 'advent' oder '' (game/festzeit.js festzeit). main/fahrt.js
- * stellt es vor jeder Fahrt und im Titel; passOf und allPasses geben dann den Pass, wie der Brunnen jetzt dasteht.
- */
-export function stelleFestzeit(zeit) {
-  FEST = zeit;
-}
-/** Der Pass, der jetzt gilt: in seiner Zeit das Festkleid. */
-const jetzt = (pass) => (pass.festkleid?.fest === FEST ? pass.festkleid : pass);
+/** Der Pass, der jetzt gilt: in seiner Zeit (game/festzeit.js) das Festkleid. */
+const jetzt = (pass) => (pass.festkleid && istZeit(pass.festkleid.fest) ? pass.festkleid : pass);
 /** Kennung eines Brunnens samt Kleid, für alles, was je Kleid anders ist: 'Birx', geschmückt 'Birx:ostern'. */
 export const kleidKey = (key, pass) => (pass?.fest ? `${key}:${pass.fest}` : key);
 

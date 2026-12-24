@@ -26,6 +26,7 @@ const { wertungFor } = await import('../src/game/wertung.js');
 const { MEME_CHAT } = await import('../src/data-memes.js');
 const { EXTRA_VARIANTS } = await import('../src/world/kit/nebenbrunnen.js');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
+const { stelleFest } = await import('./lib/festkleider.mjs');
 
 let fails = 0;
 const ok = (c, msg) => {
@@ -155,10 +156,23 @@ for (let saat = 1; saat <= 200; saat++) {
   for (const f of d.here) fans.add(f.name);
 }
 const zahl = { plaene: 0, szenen: 0, schilder: 0 };
-for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) {
+// Weihnachtsbäume stehen nur im Advent zum Verkauf, sonst ist der Platz anders belegt („Weihnachtsdeko zu Weihnachten“,
+// der Besitzer am 24.12.2026). Alles andere in der Stadt bleibt das ganze Jahr, wie es ist: Erst rückten dabei 302 von 790
+// Stücken, weil hinter der fehlenden Szene jeder Wurf ein anderer war.
+const WECHSEL = MP.SZENEN.filter((s) => s.zeit || s.ohne);
+ok(WECHSEL.length === 2 && WECHSEL[0].name === 'msTannen' && WECHSEL[0].zeit === 'advent' && WECHSEL[1].ohne === 'advent', `Szenen nur zu ihrer Zeit: ${WECHSEL.map((s) => s.name).join(', ')}`);
+const amPlatz = (x, z) => WECHSEL.some((s) => Math.sign(x) === s.side && Math.abs(x) > 7 && Math.abs(-z - s.u) < s.w / 2);
+const stadtOhne = (plan) => JSON.stringify([plan.items.filter((it) => !amPlatz(it.x, it.z)).map(({ name, x, y, z, ry, tint }) => [name, x, y, z, ry, tint]), plan.texts.map((t) => [t.name, t.text, t.x, t.z]), plan.fountains.map((f) => [f.kind, f.u, f.side]), plan.squares.map((q) => [q.side, q.u0, q.u1])]);
+let sonst = '';
+for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) for (const zeit of ['', 'advent']) {
+  stelleFest(zeit);
   const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 5000, s1: 5000 + len, spotS: 5000 + u, ...(saeule ? { postAt: postAt(p.i, len, u) } : {}) });
-  const where = `Plan, Ziel bei ${u} m${saeule ? '' : ' ohne Ladesäule'}`;
+  const where = `Plan, Ziel bei ${u} m${saeule ? '' : ' ohne Ladesäule'}${zeit && ' im Advent'}`;
   zahl.plaene++;
+  const soll = MP.szenenJetzt();
+  ok(soll.length === MP.SZENEN.length - 1 && !soll.some((s) => (zeit ? s.ohne : s.zeit)), `${where}: falsche Szenen da`);
+  if (zeit) ok(stadtOhne(plan) === sonst, `${where}: Mit den Weihnachtsbäumen ändert sich auch der Rest der Stadt`);
+  else sonst = stadtOhne(plan);
   // Auch bei unterschiedlich langen Sichtachsen am Wahrzeichen muss die Insel frei bleiben. Bei 720 m stand einmal ein
   // Trinkbrunnen nur 34 m vom Ziel
   const ziel = plan.fountains.find((f) => f.goal);
@@ -174,8 +188,8 @@ for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) {
   const haeuser = plan.items.filter((it) => HAUS.has(info(it).kind));
   const szenen = plan.items.filter((it) => MP.SZENEN.some((s) => s.name === it.name));
   zahl.szenen += szenen.length;
-  ok(new Set(szenen.map((it) => it.name)).size === szenen.length && szenen.length >= MP.SZENEN.length - 2, `${where}: nur ${szenen.length} von ${MP.SZENEN.length} Szenen, oder eine zweimal`);
-  if (u === 720 && saeule) ok(szenen.length === MP.SZENEN.length, `${where} (so steht sie im Spiel): es fehlt ${MP.SZENEN.filter((s) => !szenen.some((it) => it.name === s.name)).map((s) => s.name).join(', ')}`);
+  ok(new Set(szenen.map((it) => it.name)).size === szenen.length && szenen.length >= soll.length - 2 && szenen.every((it) => soll.some((s) => s.name === it.name)), `${where}: nur ${szenen.length} von ${soll.length} Szenen, eine zweimal oder eine zur falschen Zeit`);
+  if (u === 720 && saeule) ok(szenen.length === soll.length, `${where} (so steht sie im Spiel): es fehlt ${soll.filter((s) => !szenen.some((it) => it.name === s.name)).map((s) => s.name).join(', ')}`);
   for (const it of szenen) {
     const s = MP.SZENEN.find((q) => q.name === it.name);
     ok(Math.sign(it.x - 7) === s.side && Math.abs(-it.z - s.u) < 0.01, `${where}: ${it.name} steht nicht an seinem Platz`);

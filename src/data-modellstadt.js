@@ -140,6 +140,12 @@ export const MODELL_CHAT = {
     'Der allerletzte Weihnachtsbaum! Moment, da stehen ja zwei 🎄🎄😂',
     'Noch ein Weihnachtsbaum, also bitte eine neue Abmoderation 🎄😂',
   ],
+  // Am selben Platz, wenn gerade nicht Advent ist, der Zettel aus einem selbst bedruckten Glückskeks: „Dies ist ein
+  // Platzhalter. Bitte nicht vorlesen. Ja, okay, das ist blöd gelaufen.“ (https://youtu.be/5UPO34y5bkY?t=150)
+  msPlatzhalter: [
+    '„Dies ist ein Platzhalter, bitte nicht vorlesen.“ Ups, jetzt hab ich es vorgelesen 🥠😂',
+    'Der größte Glückskeks der Welt, und dann ist es ein Platzhalter. „Blöd gelaufen“ 🥠😂',
+  ],
   // „Meine Geschäftsidee wäre Toiletten mit Fenstern.“ (https://youtu.be/HsdGNQONajg)
   msToiletten: [
     'Toiletten mit Fenstern! Seine Geschäftsidee gibt es hier wirklich 🚽😂',

@@ -13,6 +13,7 @@
 // - Mini Adam im echten Maßstab 1:87 als Modellbauer hinter der Bahn, daneben das Sammelheft mit Bauplan und Einzelteilen
 //   (4:51:32 bis 4:52:18: „Folge zu Folge bauen wir ein Haus“, nicht 8,90 €, sondern 7,90 €);
 // - Szenen am Straßenrand wie im Miniatur Wunderland, jede ein Insider (SZENEN).
+import { istZeit } from '../../game/festzeit.js';
 
 /**
  * Die Hochbahn: y Schienenoberkante, halb halbe Breite des Viadukts, x die lange Gerade hinter der linken Zeile, r
@@ -75,6 +76,8 @@ export const WERKSTATT = [-104, -31, 192, 330];
  * (modellstadt-bauten.js), side 1 rechts, −1 links, u Mitte längs der Straße, w so viel Straße gehört ihr. frei: davor
  * stehen auf Streifen und Gehweg weder Laternen noch Bäume und Autos (man soll die Szene aus dem Wagen sehen). teile:
  * Eine lange Szene hat im Chat mehrere Stellen, jede mit eigenen Zeilen (data-modellstadt.js), so weit (m) ab ihrer Mitte.
+ * zeit: steht nur in dieser Zeit da (game/festzeit.js), ohne: nur außerhalb. Zwei, die sich so einen Platz teilen, sind
+ * gleich breit und tief und haben gleich viele Leute: Dann bleibt der Rest der Stadt das ganze Jahr derselbe.
  */
 export const SZENEN = [
   { name: 'msStudio', side: 1, u: 97, w: 16, frei: true },
@@ -90,10 +93,14 @@ export const SZENEN = [
   { name: 'msAlien', side: -1, u: 530, w: 30, frei: true },
   { name: 'msPoller', side: 1, u: 548, w: 13, frei: true },
   { name: 'msServerfarm', side: -1, u: 630, w: 58, frei: true, teile: { msServerfarm: -14, farmHof: 11 } },
-  { name: 'msTannen', side: 1, u: 812, w: 13, frei: true },
+  { name: 'msTannen', side: 1, u: 812, w: 13, frei: true, zeit: 'advent' },
+  { name: 'msPlatzhalter', side: 1, u: 812, w: 13, frei: true, ohne: 'advent' },
   { name: 'msToiletten', side: -1, u: 846, w: 11, frei: true },
   { name: 'msAnbau', side: -1, u: 1136, w: 40, frei: true },
 ];
+
+/** Die Szenen, die am gestellten Tag (game/festzeit.js stelleTag) da sind. */
+export const szenenJetzt = () => SZENEN.filter((s) => istZeit(s.zeit) && !(s.ohne && istZeit(s.ohne)));
 
 /** Links hinter der Straße schaut der Modellbauer über die Dächer: bis hierhin stehen dort nur niedrige Häuser. */
 export const NIEDRIG_BIS = 250;
@@ -127,7 +134,7 @@ export function modellBelegt(len, busy) {
     { side: -1, u0: len - BAHN.u - 8, u1: len },
   ];
   const szenen = [];
-  for (const s of SZENEN) {
+  for (const s of szenenJetzt()) {
     const q = { side: s.side, u0: s.u - s.w / 2, u1: s.u + s.w / 2, nach: SICHT[s.side], frei: !!s.frei, szene: s };
     if (q.u1 > len || [...busy, ...out].some((b) => b.side === q.side && deckt(q.u0, q.u1, b.u0, b.u1))) continue;
     szenen.push(q);

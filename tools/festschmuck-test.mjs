@@ -2,7 +2,7 @@
 // Ostern“ und „Osterdeko soll es zu Ostern geben. Weihnachtsdeko zu Weihnachten.“ Vier Brunnen trugen das ganze Jahr ihre
 // Osterkrone, im Zürcher Brunnen schwammen immer die Rosen der Osterwoche, in Sosberg leuchteten im Juli die Lichterbögen
 // vom Advent. Der Pass eines solchen Brunnens hat deshalb ein Festkleid (world/kit/brunnenpass.js fest), das nur in seiner
-// Zeit gilt (game/festzeit.js festzeit).
+// Zeit gilt (game/festzeit.js).
 //
 //   1. Kalender: zwei Wochen vor bis zwei Wochen nach Ostern, erster Advent bis 6. Januar, sonst nichts. Die Tage, an denen
 //      die Vorlagen fotografiert wurden, liegen darin.
@@ -20,10 +20,10 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { places } = await import('../src/map/graph.js');
 const { fountainName } = await import('../src/world/kit/layout.js');
 const { ORTSBRUNNEN } = await import('../src/world/kit/brunnen-katalog.js');
-const { REAL, allPasses, kleidKey, passOf, stelleFestzeit } = await import('../src/world/kit/brunnenpass.js');
-const { ersterAdvent, festzeit, ostersonntag } = await import('../src/game/festzeit.js');
+const { REAL, allPasses, kleidKey, passOf } = await import('../src/world/kit/brunnenpass.js');
+const { ersterAdvent, heute, istZeit, ostersonntag, stelleTag } = await import('../src/game/festzeit.js');
 const { folgeTexte } = await import('../src/game/brunnentexte.js');
-const { FESTE, jedesKleid } = await import('./lib/festkleider.mjs');
+const { FESTE, jedesKleid, stelleFest } = await import('./lib/festkleider.mjs');
 
 let checks = 0;
 let fails = 0;
@@ -38,24 +38,37 @@ const ort = (key) => places.find((p) => p.key === key);
 
 // --- 1. Kalender ------------------------------------------------------------------------------------------------------
 const TAG = 24 * 3600 * 1000;
+/** Was zur Zeit t (ms) gilt: '', 'ostern', 'advent', 'mai' oder 'ostern mai'. */
+const zeitAm = (t) => {
+  stelleTag(t);
+  return ['ostern', 'advent', 'mai'].filter((zeit) => istZeit(zeit)).join(' ');
+};
 for (let jahr = 2020; jahr <= 2045; jahr++) {
-  const am = (d, tage = 0) => festzeit(new Date(d.getFullYear(), d.getMonth(), d.getDate() + tage, 7).getTime());
+  const am = (d, tage = 0) => zeitAm(new Date(d.getFullYear(), d.getMonth(), d.getDate() + tage, 7).getTime());
+  const soll = (d, zeit, was) => ok(am(d) === zeit, `${d.getDate()}.${d.getMonth() + 1}.${jahr}: ${was}, Zeit „${am(d)}“ statt „${zeit}“`);
   const ostern = ostersonntag(jahr);
-  ok(am(ostern) === 'ostern' && am(ostern, -14) === 'ostern' && am(ostern, 14) === 'ostern', `${jahr}: rund um Ostern hängt kein Osterschmuck`);
-  ok(am(ostern, -15) === '' && am(ostern, 15) === '', `${jahr}: Osterschmuck mehr als zwei Wochen vor oder nach Ostern`);
+  for (let tage = -20; tage <= 20; tage++) ok(am(ostern, tage).includes('ostern') === Math.abs(tage) <= 14, `${jahr}: ${tage} Tage nach Ostern ${Math.abs(tage) <= 14 ? 'hängt kein' : 'hängt noch'} Osterschmuck`);
   const advent = ersterAdvent(jahr);
   ok(am(advent) === 'advent' && am(advent, -1) === '', `${jahr}: Der Adventsschmuck beginnt nicht am ersten Advent`);
-  for (const [m, t, soll] of [[0, 1, 'advent'], [0, 6, 'advent'], [0, 7, ''], [1, 14, ''], [6, 1, ''], [9, 31, ''], [11, 24, 'advent'], [11, 31, 'advent']]) {
-    ok(am(new Date(jahr, m, t)) === soll, `${t}.${m + 1}.${jahr}: Festzeit „${am(new Date(jahr, m, t))}“ statt „${soll}“`);
-  }
+  for (const [m, t] of [[0, 1], [0, 6], [11, 24], [11, 31]]) soll(new Date(jahr, m, t), 'advent', 'Weihnachtszeit');
+  for (const [m, t] of [[0, 7], [1, 14], [5, 1], [6, 1], [9, 31]]) soll(new Date(jahr, m, t), '', 'kein Fest');
+  // (der Maibaum vom 30. April bis zum 31. Mai; Ostern kann bis in den Mai reichen)
+  for (const [m, t, da] of [[3, 29, false], [3, 30, true], [4, 1, true], [4, 31, true], [5, 1, false]]) ok(am(new Date(jahr, m, t)).includes('mai') === da, `${t}.${m + 1}.${jahr}: Maizeit falsch`);
   // (zu jeder Uhrzeit desselben Tags dasselbe)
-  for (let t = new Date(jahr, 0, 1, 0, 1).getTime(); t < new Date(jahr, 11, 31).getTime(); t += TAG) ok(festzeit(t) === festzeit(t + 0.95 * TAG) || new Date(t).getDate() !== new Date(t + 0.95 * TAG).getDate(), `${new Date(t)}: Festzeit wechselt am selben Tag`);
+  for (let t = new Date(jahr, 0, 1, 0, 1).getTime(); t < new Date(jahr, 11, 31).getTime(); t += TAG) ok(zeitAm(t) === zeitAm(t + 0.95 * TAG) || new Date(t).getDate() !== new Date(t + 0.95 * TAG).getDate(), `${new Date(t).toDateString()}: Die Festzeit wechselt mitten am Tag`);
 }
+ok(zeitAm(new Date(2038, 4, 1, 11).getTime()) === 'ostern mai', 'Am 1. Mai 2038 ist Osterzeit und Maizeit zugleich');
+ok(heute() === new Date(2038, 4, 1, 11).getTime() && istZeit(undefined), 'heute() gibt nicht den gestellten Tag, oder was das ganze Jahr steht, fehlt');
+ok(zeitAm(null) === '' && heute() === null && istZeit(undefined), 'Ohne Tag ist etwas Festliches da');
 // (woher die Tage sind, steht in plan/BRUNNEN.md)
 const VORLAGEN = { Hilpoltstein: ['2011-04-16'], Birx: ['2022-04-15', '2022-04-16'], Auerswalde: ['2025-04-07'], Zürich: ['2026-03-31', '2026-04-07'], Sosberg: ['2021-11-29'] };
 for (const [key, tage] of Object.entries(VORLAGEN)) {
-  for (const d of tage) ok(festzeit(new Date(`${d}T12:00`).getTime()) === passOf(ort(key)).festkleid?.fest, `${key}: Am ${d}, als die Vorlage geschmückt war, hängt im Spiel kein Schmuck`);
+  for (const d of tage) {
+    stelleTag(new Date(`${d}T12:00`).getTime());
+    ok(passOf(ort(key)).fest === REAL[key].fest.zeit, `${key}: Am ${d}, als die Vorlage geschmückt war, hängt im Spiel kein Schmuck`);
+  }
 }
+stelleFest('');
 
 // --- 2. Pass ----------------------------------------------------------------------------------------------------------
 // Figuren und Baupläne, die selbst Festschmuck sind
@@ -71,13 +84,13 @@ for (const key of mitFest) {
   ok(!bau || (fest.bau.typ === bau.typ && ['eier', 'krone', 'lichter'].some((k) => fest.bau[k] && !bau[k])), `${key}: Der Bauplan für das ganze Jahr ist nicht der ohne den Schmuck`);
 }
 for (const zeit of ['', ...FESTE]) {
-  stelleFestzeit(zeit);
+  stelleFest(zeit);
   const da = places.filter((p) => passOf(p).fest).map((p) => p.key).sort();
   const soll = mitFest.filter((key) => REAL[key].fest.zeit === zeit).sort();
   ok(da.join() === soll.join(), `Festzeit „${zeit}“: geschmückt sind ${da.join(', ') || 'keine'} statt ${soll.join(', ') || 'keine'}`);
   ok(places.every((p) => allPasses().get(p.key) === passOf(p)), `Festzeit „${zeit}“: allPasses und passOf nennen verschiedene Kleider`);
 }
-stelleFestzeit('');
+stelleFest('');
 
 // --- 3. Modell --------------------------------------------------------------------------------------------------------
 const kit = createCityKit(W).fountains;
@@ -93,7 +106,7 @@ const BECKEN = 0.6; // so hoch reicht bei allen sechs das Becken, der Trog oder 
 for (const p of jedesKleid(places, 'fest')) {
   const fest = passOf(p);
   const id = kleidKey(p.name, fest);
-  stelleFestzeit('');
+  stelleFest('');
   const pass = passOf(p);
   ok(fest.kind === pass.kind && fest.stone === pass.stone && fest.extra === pass.extra, `${id}: andere Art, anderer Stein oder Aufbau als ohne Schmuck`);
   ok(fest.name !== pass.name, `${id}: heißt mit und ohne Schmuck gleich`);
@@ -117,7 +130,7 @@ const saetze = (p) => {
 };
 const falsch = (p, zeit) => saetze(p).filter((l) => FESTE.some((f) => f !== zeit && WORT[f].test(l)));
 for (const zeit of ['', ...FESTE]) {
-  stelleFestzeit(zeit);
+  stelleFest(zeit);
   for (const p of places) {
     const l = falsch(p, zeit);
     ok(!l.length, `${p.name}, Festzeit „${zeit}“: „${l[0]}“ gehört in eine andere Zeit`);
@@ -126,30 +139,30 @@ for (const zeit of ['', ...FESTE]) {
 for (const p of jedesKleid(places, 'fest')) {
   const fest = passOf(p).fest;
   const dann = saetze(p);
-  stelleFestzeit('');
+  stelleFest('');
   const sonst = saetze(p);
   const name = REAL[p.key].fest.name;
   ok(dann.includes(name) && !sonst.some((l) => l.includes(name)), `${p.name}: „${name}“ heißt der Brunnen nicht nur in seiner Zeit`);
   ok(!dann.some((l) => l.includes(REAL[p.key].name)), `${p.name}: Im Festschmuck heißt der Brunnen „${REAL[p.key].name}“`);
   // (Gegenprobe: Mit dem Schmuck zur falschen Zeit fände die Prüfung oben etwas; Rosen haben kein Wort)
-  stelleFestzeit(fest);
+  stelleFest(fest);
   if (p.key !== 'Zürich') ok(falsch(p, '').length > 0, `${p.name}: Die Prüfung erkennt die Sätze zum Schmuck nicht`);
 }
-stelleFestzeit('');
+stelleFest('');
 
 // --- 5. Das Spiel -----------------------------------------------------------------------------------------------------
 {
   const fahrt = readFileSync(new URL('../src/main/fahrt.js', import.meta.url), 'utf8');
   const start = fahrt.slice(fahrt.indexOf('export function xxlStart'));
-  const stelle = start.indexOf('stelleFestzeit(festzeit(title ? Date.now() : game.streamT))');
+  const stelle = start.indexOf('stelleTag(title ? Date.now() : game.streamT);');
   ok(stelle > 0 && stelle < start.indexOf('xxl.reset('), 'xxlStart (main/fahrt.js) stellt die Festzeit nicht vor dem Bau der Orte ein');
   const heisst = (key, ...d) => {
-    stelleFestzeit(festzeit(new Date(...d).getTime()));
+    stelleTag(new Date(...d).getTime());
     return fountainName(ort(key));
   };
   ok(heisst('Hilpoltstein', 2026, 11, 24, 11) === 'Brunnenmännlein' && heisst('Hilpoltstein', 2027, 2, 28, 11) === 'Osterkrone' && heisst('Hilpoltstein', 2027, 6, 1) === 'Brunnenmännlein', 'Hilpoltstein: Osterkrone nicht nur zu Ostern');
   ok(heisst('Sosberg', 2026, 11, 24, 11) === 'Sosberger Adventsbrunnen' && heisst('Sosberg', 2027, 2, 28, 11) === 'Sosberger Dorfbrunnen' && heisst('Sosberg', 2027, 6, 1) === 'Sosberger Dorfbrunnen', 'Sosberg: Lichterbögen nicht nur im Advent');
-  stelleFestzeit('');
+  stelleFest('');
 }
 
 console.log(`Festschmuck: ${mitFest.length} Brunnen mit Festkleid (${mitFest.map((key) => `${key} ${REAL[key].fest.zeit}`).join(', ')}), ${places.length} Orte in ${FESTE.length + 1} Zeiten`);

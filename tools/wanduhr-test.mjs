@@ -37,7 +37,7 @@ const WANDUHR = {
   'main/tabs.js': [[/now = \(\) => Date\.now\(\)/, 'Zeitstempel, die ein anderer Tab liest (Beginn des Streams, Lebenszeichen)']],
   'main/fahrt.js': [
     [/marktzeit\(title \? Date\.now\(\) : game\.streamT\)/, 'Kalender: ob im Titel Weihnachtsmärkte stehen (ein Stream hat noch nicht begonnen)'],
-    [/festzeit\(title \? Date\.now\(\) : game\.streamT\)/, 'Kalender: welcher Festschmuck im Titel an den Brunnen hängt (ein Stream hat noch nicht begonnen)'],
+    [/stelleTag\(title \? Date\.now\(\) : game\.streamT\)/, 'Kalender: was im Titel Festliches in den Orten steht (ein Stream hat noch nicht begonnen)'],
     [/title \? aussenTemp\(Date\.now\(\), 0\) : game\.aussen;/, 'Kalender: wie warm die Leute im Titel angezogen sind (ein Stream hat noch nicht begonnen)'],
   ],
   'game/game.js': [[/this\.streamT = this\.uhr \? this\.uhr\(\) : Date\.now\(\);/, 'Datum des Streams: Kalender (Winter, Album, Donnerstag)']],
