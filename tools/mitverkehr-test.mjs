@@ -18,6 +18,8 @@ const { zufallKeim } = await import('../src/zufall.js');
 const { setSceneContext } = await import('../src/scenes/context.js');
 const { xxlStart, xxlStep } = await import('../src/main/fahrt.js');
 const { stopRun } = await import('../src/scenes/stop.js');
+const { Verkehrsmuster } = await import('../src/game/muster.js');
+const { CenterScreen } = await import('../src/cockpit/screen.js');
 const { Traffic, WEG } = await import('../src/world/traffic.js');
 const { UNSERE } = await import('../src/world/xxl/mitverkehr.js');
 const { autoTarget } = await import('../src/world/xxl/world.js');
@@ -373,6 +375,65 @@ const dauer = (name, t0) => bericht.push(`${name} ${f1((performance.now() - t0) 
   ok(laut && ruf && !ruf.horn, `Polizei: Das Martinshorn ist vor der Ausfahrt ${laut ? 'an' : 'aus'}, dahinter ${ruf && ruf.horn ? 'immer noch an' : 'aus'}`);
   ok(ruf && ruf.n === ruf.vor.length && ruf.n >= 2 && ruf.vor.every((q) => q.langsam < 10 * KMH && q.x > ROAD.laneCenter(4) + 0.1), `Rampe: Nach dem Megafon rücken nicht alle nach rechts, ohne zu bremsen (${ruf && ruf.vor.map((q) => `${q.c.kind} ${f1((80 * KMH - q.langsam) / KMH, 0)} km/h, x ${f1(q.x, 2)}`).join('; ')}, gemeldet ${ruf && ruf.n})`);
   dauer('Rampe', t0);
+}
+
+// --- 5. Was sonst noch annahm, abseits der Autobahn sei niemand von ihr -------------------------------------------------
+// Die Spuransicht im Mittelbildschirm zeigt die Wagen auch hier, den Verkehr einer Autobahn, die er verlassen hat, weiter
+// nicht. Den Brunnen auf dem Tieflader kann er hier noch grüßen (muster.js). Überholt er die Polizei ohne Blaulicht,
+// schreibt der Chat nichts über „den Wagen mit Blaulicht“ (passPolice); rammt er sie, hält sie mit Blaulicht (game.js arrest).
+{
+  const t0 = performance.now();
+  const F = fahre({ ziel: 'Schwangau', wagen: [[-40, 'limo', 130], [35, 'polizei', 200, 'polizei'], [70, 'kombi', 130], [105, 'schwer', 60, 'schwer']], tempo: () => 78, bis: J.hide + 40 });
+  regeln('hinter dem Schwertransport', F, 40);
+  const { tr, p, T } = F;
+  const [pol, schwer] = ['polizei', 'schwer'].map((art) => tr.cars.find((c) => c.kind === art));
+  const daneben = (c, q) => tr.update(DT, F.t, { ...p, s: c.s + q, x: J.L0 - 3.5 }, { difficulty: 0.2, leftOpen: false, rain: 0 }).map((e) => e.type);
+
+  /** So viele andere Wagen malt die Spuransicht (screen.js: grau, die Polizei blau). */
+  const gemalt = (cars, sec) => {
+    let n = 0;
+    let farbe = '';
+    const ctx = new Proxy({}, {
+      get: (o, k) => (k === 'fill' ? () => void (n += ['#9aa0a8', '#5c7ed6'].includes(farbe) ? 1 : 0) : k === 'measureText' ? (text) => ({ width: String(text).length * 10 }) : k === 'createLinearGradient' ? () => ({ addColorStop: nichts }) : k in o ? o[k] : nichts),
+      set: (o, k, v) => ((k === 'fillStyle' ? (farbe = v) : (o[k] = v)), true),
+    });
+    const scr = Object.assign(Object.create(CenterScreen.prototype), { ctx, live: true, hudOut: false, spin: 0, step: 1 / 15, edges: [], navi: { draw: nichts } });
+    const { lanes } = PROFILES[sec.profile];
+    scr.draw({ dark: false, battery: 64, gear: 'D', speedKmh: 78, limit: 0, playerX: p.x, leftLane: 0, cars, s: p.s, clock: '12:00', temp: 17, funkloch: 0, wiperOn: false, navi: {}, road: { lanes, extraLane: null, autobahn: sec.kind === 'ab' } });
+    return n;
+  };
+  const voraus = tr.cars.filter((c) => c.weg && c.s - p.s > -18 && c.s - p.s < 120);
+  const sieht = gemalt(tr.nearby(p, 125), T.section);
+  ok(tr.passive && voraus.length >= 3 && sieht === voraus.length, `Spuransicht: ${voraus.length} Wagen fahren hier um ihn, sie zeigt ${sieht}`);
+  // (eine gewöhnliche Ausfahrt: dieselben Wagen, aber sie blieben auf ihrer Autobahn)
+  for (const c of tr.cars) c.weg = false;
+  const nebenan = gemalt(tr.nearby(p, 125), T.section);
+  for (const c of tr.cars) c.weg = true;
+  ok(nebenan === 0, `Spuransicht: Sie zeigt ${nebenan} Wagen einer Autobahn, die er verlassen hat`);
+
+  const muster = new Verkehrsmuster({ player: p, traffic: tr, offAutobahn: true, world: { trip: () => T } });
+  const gruss = (weg) => {
+    muster.schwer = { car: schwer, greeted: false };
+    schwer.weg = weg;
+    muster.update();
+    schwer.weg = true;
+    return muster.grussOffen(true);
+  };
+  ok(gruss(true) && !gruss(false), 'Schwertransport: Vor ihm auf der Landstraße lässt sich der Brunnen nicht grüßen (oder noch von der Autobahn nebenan)');
+
+  let blau = null;
+  pol.v.updateLights = (t, an) => void (blau = an);
+  daneben(pol, -20);
+  const still = !blau && !daneben(pol, 20).includes('passPolice');
+  pol.sirens = true;
+  daneben(pol, -20);
+  const laut = blau && daneben(pol, 20).includes('passPolice');
+  pol.sirens = false;
+  pol.halt = true;
+  daneben(pol, -20);
+  ok(still && laut, `Polizei überholt: ohne Blaulicht ${still ? 'kein' : 'trotzdem ein'} Satz über ihr Blaulicht, mit Blaulicht ${laut ? 'einer' : 'keiner'}`);
+  ok(blau === true, 'Polizei gerammt: Sie hält ohne Blaulicht an');
+  dauer('Rand', t0);
 }
 
 console.log(`Mitverkehr: ${bericht.join(', ')}`);

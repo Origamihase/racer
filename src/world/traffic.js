@@ -782,7 +782,8 @@ export class Traffic {
         const rel = player.speed - c.speed;
         const touched = t - (c.contactT ?? -1e9) < 2;
         if (clearance < 0.85 && clearance > -0.05 && rel > 6 && !touched) this.events.push({ type: 'nearMiss', car: c, clearance, rel });
-        if (c.behavior === 'polizei') this.events.push({ type: 'passPolice', car: c });
+        // (ohne Blaulicht, hinter dem Ende der Autobahn, ist sie ein Wagen wie jeder: hinaus)
+        if (c.behavior === 'polizei' && c.sirens) this.events.push({ type: 'passPolice', car: c });
         if (c.behavior === 'schwer') this.events.push({ type: 'passSchwer', car: c });
       }
       if (ds > 0) c.passed = false;
@@ -807,7 +808,8 @@ export class Traffic {
       keep.push(c);
       this.blinker(c);
       this.place(c, player.s);
-      c.v.updateLights(t, c.sirens);
+      // (hat Mini Adam die Polizei gerammt, hält sie an, auch auf unserer Straße mit Blaulicht: game.js arrest)
+      c.v.updateLights(t, c.sirens || !!c.halt);
       if (rainy && rel > -10 && rel < 140 && c.v.group.visible) {
         const z = -(rel) + c.len / 2;
         // (auf unserer Straße dort, wo er steht: Er fährt womöglich noch auf der Rampe, während Mini Adam sie vor sich hat)
@@ -2639,12 +2641,16 @@ export class Traffic {
     return car;
   }
 
-  /** Infos für den Bildschirm / Spiegel */
+  /**
+   * Wer auf der Straße von Mini Adam fährt, bis range Meter voraus: für die Spuransicht des Mittelbildschirms. An einer
+   * gewöhnlichen Ausfahrt niemand (deren Autobahn liegt woanders), hinter dem Ende einer Autobahn, wer mit ihm hinausfuhr.
+   */
   nearby(player, range = 130) {
     const out = [];
     for (const c of this.cars) {
       const ds = c.s - player.s;
-      if (ds > -25 && ds < range) out.push({ dx: c.x + this.shiftAt(c.s), ds, len: c.len, w: c.w, kind: c.kind, brake: c.brake });
+      if (!(ds > -25 && ds < range) || !(c.weg || this.dabei())) continue;
+      out.push({ dx: c.x + (c.weg ? 0 : this.shiftAt(c.s)), ds, len: c.len, w: c.w, kind: c.kind, brake: c.brake });
     }
     return out;
   }
