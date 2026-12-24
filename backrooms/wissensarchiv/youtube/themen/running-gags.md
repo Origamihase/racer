@@ -36,6 +36,7 @@ Die Formel der wöchentlichen Donnerstagsstreams (ab 2017): Er sei „pünktlich
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=15109 · Hamburg: „Deswegen hatten wir gesagt, dass wir pünktlich um 22 Uhr Schluss machen.“ – „Stimmt, das wird gleich viertel nach.“ – „Die Deutsche Bahn sozusagen.“
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=1377 · Bimbam soll zum Dank alle Spenden bekommen, die „Zwischen 18 Uhr 26 und 18 Uhr 26 und eine Sekunde“ eingehen
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=469 · Elend, um 19.12 Uhr: Der Stream beginnt „jedes mal um 18 uhr“, läuft angeblich erst „ein paar minuten“, „na ja komisch“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=465 · Saarbrücken 2018, vier Tage nach Neujahr: „2020 ist es, glaube ich, soweit. Da fällt das zusammen. Und dann ist Heiligabend auch an einem Donnerstag.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=17406 · kurz vor Schluss kommt noch jemand dazu; Trost: „auf der Welt ist bestimmt jetzt auch gerade 18 Uhr“
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=6901 · Hamburg: Auf dem Ticket stehen „257 Minuten“, „Wir sind nächstes Mal pünktlicher.“ … „das kriege ich sonst immer noch aus meinen Nachtzügen“
 - 2018-03-29 · https://youtu.be/QuPqjF-hmGY?t=1638 · „pünktlicher als die Deutsche Bahn“
@@ -254,6 +255,7 @@ Spaßhafte Rechtevermerke und Herkunftsbehauptungen: Begrüßungen tragen 2017 e
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5844 · Konstanz, ein Designerstuhl kostet um die 300 Euro: „Na ja, ich bin aus vermögendem Hause.“
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=14674 · Buxtehude: „Hey, Partypeople, Copyright Adam Wolke.“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=1033 · Heide Park, Wurfbude: „ich komme aus vermögendem Hause.“ Drei Bälle kosten 5 Euro, „da muss ich mal hinten wühlen“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7853 · Bad Kreuznach, an der Minigolfkasse: „Ich muss leider mit diesem Schein bezahlen, weil ich aus gutem Hause komme. Ist das ein Problem?“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4561 · „aus vermögendem Hause“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2260 · Bamberg, Malte über seinen teuren blauen Schirm: „weil ich komme aus vermögendem Hause“. – „Du auch? Was für ein Zufall.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7550 · Bamberg, Malte prüft seine Kontoauszüge nicht, „weil ich habe es ja. Ich komme aus vermögendem Hause.“ – „Das kenne ich, das Problem.“
@@ -406,16 +408,33 @@ Die Outros wechseln mit den Phasen. 2017 gibt es förmliche Briefgrüße und Dan
 - 2023-08-20 (Upload) · https://youtu.be/szUfE6uucqg?t=184 · „lasst doch bitte ein Abo da, Grundgütiger“ (insgesamt 5 Streams 2023)
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=1974 · „Kuss geht raus, ich küsse eure Eingeweide“
 
-### Abo-Selbstironie in den Outros
-Adam bettelt um Abos auf bewusst unpassende Weise: „falls du das Live-Format interessant oder sogar sexuell erregend findest“, „Bist du auch klein und niedlich, dann abonniere“.
+### „Abonniere unverzüglich“: die Abo-Sprüche im Abspann
+Am Ende der Zusammenfassungen von 2017 bis 2019 bittet der Off-Sprecher um ein Abo, und fast jedes Mal hat er einen neuen Grund, der zum Abend passt: „falls du das Live-Format interessant oder sogar sexuell erregend findest“ oder „Bist du auch klein und niedlich, dann abonniere“. Adam selbst macht aus dem Thema auch lieber einen Scherz.
 - 2015-05-03 (Upload) · https://youtu.be/bR_KNw2caaE?t=76 · „Mit seinen 163 Abonnenten steht Adam Wolkes YouTube-Kanal auf Platz 7.520.617 der meistabonnierten Kanäle weltweit. Noch vor Erikas Testkanal.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=5207 · Berlin: „denn normalerweise ist keiner, der mich abonniert hat, Abonnent von dir“ – „Das hat Gründe.“
+- 2017-03-23 · https://youtu.be/RvZyrBBn4tc?t=108 · Berlin, nach dem Unfall mit dem Einkaufswagen übernimmt der Sprecher Adams Standardsatz: „Abonniere, wenn auch du eigentlich nie wolltest, dass es eskaliert“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=12664 · „Nee, ich hab ein paar Inaktive, die bleiben dann.“ – „Außer die paar Bots, die du gekauft hast noch.“
 - 2017-07-20 · https://youtu.be/7hCendUFLXc?t=1377 · „… oder sogar sexuell erregend findest“
+- 2017-08-03 · https://youtu.be/gApC7YX2PwI?t=1248 · Bad Kreuznach, ein Abo für alle, die Feuerwerk „vor 22 Uhr nervös macht“
+- 2017-09-14 · https://youtu.be/0HELCCdt_1w?t=1001 · Graz: „Ein nasser Abend geht ungesund zu Ende.“ Deshalb drückt man die „Mac-Glocke neben dem Abo-Button“ und bekommt „das leckere Komplettmenü“
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1665 · „Abonniere zünftig diesen Kanal“ … „der Live-Eskalatoren“
+- 2017-11-09 · https://youtu.be/98W60YgYYrU?t=1079 · Köln, man kann live dabei sein, „während du dein Matschbrötchen isst“
+- 2017-12-07 · https://youtu.be/noKPMVtPuT0?t=995 · Torfhaus, kurz und streng: „abonniere unverzüglich“
+- 2018-01-25 · https://youtu.be/VGmb0X0oHEE?t=1065 · Düsseldorf: „abonniere, um mitzubekommen, wenn er wieder Stress“ bekommt
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=5661 · Nürnberg, ein Zuschauer stellt Bedingungen: „wenn du die Mütze zurücknimmst, dann abonniere ich auch wieder“
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=1092 · Ludwigsburg, nach einem ganzen Abend im Robbenkostüm: „Garantiert ohne Amanda.“
+- 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=1101 · Bielefeld: „Abonniere, um Adam in anderen Orten zu sehen, die es wirklich gibt.“
+- 2018-03-01 · https://youtu.be/29e_0NeISOI?t=900 · Malente: „abonniere, um ihn wieder frieren und schwitzen zu sehen“
+- 2018-04-26 · https://youtu.be/3Bz2WAeyeXI?t=1302 · aus dem verregneten Greifswald: „um noch mehr völlig weltbewegende Stadtbesuche live mitzuerleben“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=13557 · Gifhorn: „Blablabla. Ihr wisst, wie ihr sollt.“
+- 2018-05-31 · https://youtu.be/SrPchdojOIc?t=1175 · Koblenz, Adam spielt einen Agenten, der auffliegt: „Ich muss weg.“ Der Sprecher: „wenn du noch nicht weg musst, abonniere und drücke die Alarmglocke neben dem Abo-Button“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=1130 · Chiemsee: „um mit Adam live Gewässer und Festland zu bereisen“
+- 2018-11-15 · https://youtu.be/FrjCqmM3a7Y?t=335 · Dortmund, wo sich der Chat den ganzen Abend um einen Hund in einem Transporter sorgt: „um dabei zu sein und alle Hunde zu retten“
+- 2018-11-15 · https://youtu.be/ko7PZuIGHMo?t=422 · Dortmund, mitten im Abo-Aufruf klingelt schon wieder das Telefon: „was ist das jetzt“ … „das ist jetzt nicht euer Ernst“
 - 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=1018 · „klein und niedlich“
+- 2019-01-31 · https://youtu.be/DJvHJpLwkvs?t=771 · Genf: „um nichts zu verpassen, wenn Adam seine Französischkenntnisse wieder unter Beweis stellt“
+- 2023-10-22 · https://youtu.be/GlUFEMIJ6Hs?t=996 · Bad Hersfeld 2023, Adam über jemanden mit Maske: „Leute, die sich so vermummt zeigen und zu einem Abo auffordern, sind wahnsinnig unseriös“
+- 2023-12-02 · https://youtu.be/Rk8wBt3yK2A?t=1414 · Dortmund 2023, Adam nach der Messe: „ganz viele Leute schauen zu, aber haben gar kein Abo da. Na, wie kann denn das sein?“
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=18 · Supermarkt: „Unser Tipp, entspannt einschalten und direkt abonnieren.“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=2154 · Besucher parodiert: „Ohne Abo seid ihr kein Vollpol“
 
@@ -892,7 +911,7 @@ Kamera, Mikrofon, kleines Team: Passanten halten Adam immer wieder für einen Ma
 - 2024-07-26 · https://youtu.be/JPueL2uHDsg?t=386 · Paris, bei der Eröffnung der Olympischen Spiele: „So was sieht man bei der ARD nicht.“
 - 2024-10-06 · https://youtu.be/--P9hE3NgmM?t=108 · Essen, auf der Spielemesse: „Nee, nur Twitch. So weniger Reichweite, mehr Werbung.“
 - 2024-10-31 · https://youtu.be/dcHRftNgLNA?t=565 · Alsdorf: „Moin, seid ihr vom Fernsehen?“ – „Nee, ich bin nur aus dem Internet.“
-- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=693 · auf einem Weihnachtsmarkt, der WDR ist auch da: „Denn wir sind mehrere Kamerateams. Wir sind eines davon. Aber du hast dich entschieden“ für SkylineTV, „zu dem Original zu kommen“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=693 · Essen-Steele, auf dem Weihnachtsmarkt ist auch der WDR: „Denn wir sind mehrere Kamerateams. Wir sind eines davon. Aber du hast dich entschieden“ für SkylineTV, „zu dem Original zu kommen“
 - 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=469 · Leipzig, Messe: „Seid ihr vom Fernsehen?“ – „Ja.“ … „Wir sind begeistert.“ – „Von mir oder von der ganzen Messe?“
 - 2026-04-26 · https://youtu.be/ilYym2LFz14?t=1229 · Bröllin, als er mit laufendem Livestream in einer Fernsehshow landet: „Ich war im Fernsehen, versehentlich.“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=404 · Deichbrand-Festival: „Wofür dreht ihr?“ – „Ich mach Twitch.“ … „Wie wär's mit NDR?“ – „Das ist geil.“ Die Lösung: „Dann blenden wir einfach bei YouTube bei der Zusammenfassung das NDR-Logo ein.“
@@ -940,6 +959,7 @@ Wer jede Woche woanders live streamt, muss ständig fragen, ob er da filmen darf
 - 2017-07-20 · https://youtu.be/7hCendUFLXc?t=437 · Soltau, vor dem Tor des Heide Parks: „Das habt ihr davon, wer mir eine Drehgenehmigung verweigert, mit einer ganz netten Antwort“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=4957 · Stuttgart, eine Woche später hat der Kanal 2000 Abonnenten: „Aber hey, 2000, und das ist alles, was zählt, zumindest wenn es beim Heidepark um eine Drehgenehmigung geht.“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7048 · Stuttgart, nach der Farbkanone von Kopf bis Fuß blau: „Wisst ihr, das Tolle ist, ich habe auch eine Drehgenehmigung bekommen auf dem Fernsehturm.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=1752 · Bad Kreuznach, nach der Bootsfahrt verrät Adam, dass er vorher den falschen Verleih angefragt hatte. Am Steg habe er gesagt: „Ja, ist alles abgesprochen. Und der Typ sagte: Nee.“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=5433 · Wilhelmshaven, ein Lob für einen Laden, dessen Küche bis nachts offen hat, soll keine Masche sein: „Ich schleim mich häufig ein, weil ich dann Drehgenehmigungen bekomme“
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=84 · München, vor dem Oktoberfest, die Behörde ruft nicht zurück: „Ich rufe jetzt noch zum vierten Mal an. Ist ja auch nur heute Abend.“ Auf seiner Startseite hat er vorsichtshalber den Zusatz „Sicherheitsbehörden schrecken auf“ weggenommen
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1514 · München, ein Passant hört, dass die Drehgenehmigung 400 Euro kostet, und will aushelfen: „Ich gebe dir sogar 1000 Euro.“ … „Wollt ihr das haben?“ – „Sehr gerne, ja.“ – „Aber ich brauche es selber.“
@@ -1147,6 +1167,27 @@ Klopapier taucht immer wieder auf: Klorollen-Aktionen 2017, später bedrucktes T
 - 2026-02-23 · https://youtu.be/1id6oxNrd5k?t=1338 · Klopapier-Stapel erklommen: „äußerst stabil“
 - insgesamt in 20 Videos zu hören
 
+### „Kann ich mir einen Song kaufen?“: Straßenmusiker und Straßenkünstler
+Wo in der Stadt jemand Musik macht, bleibt Adam gern stehen, gibt ein paar Euro und bringt gleich einen Liedwunsch mit, am liebsten den aus dem Chat. Im Hinterkopf hat er dabei YouTube, das „auch an solchen Cover-Songs schon Dinge auszusetzen hat“. Das längste Wunschkonzert gibt es 2017 am Hafen von Konstanz, wo er selbst zum Mikrofon greift.
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3956 · Folge 8, Bremen: Adam wirbt für seine Crowdfunding-Kampagne, und ein Straßenmusiker spendet ihm etwas. Für die gute Musik bekommt er gleich eine Spende zurück
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=6884 · Dortmund, 26.1.2017, vor einem Akkordeonspieler: „Kann der auch urheberfreie Musik?“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=7005 · Dortmund, 26.1.2017: „Was hat denn Herbert Grönemeyer noch so gesungen?“ Der Versuch, dazu mitzusingen, endet bald: „Das passt gerade nicht zum Beat.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=7046 · Dortmund, 26.1.2017, über den Stundenlohn: „innerhalb von 3 Minuten hat er von mir 6 Euro bekommen“ … „Da sollte man seine Berufswahl nochmal überdenken.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=313 · Hamburg, 3.2.2017, wie man sich auf der Mönckebergstraße etwas dazuverdient: „dann schreibst du einfach auf das Schild hin, brauche ganz dringend Gitarrenunterricht“. – „Und wenn man schreibt, brauche dringend funktionierenden Livestream?“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=6728 · Hamburg, 3.2.2017, kann man eine Verwarnung bekommen, wenn man genauso klingt wie der Sänger? „Du musst aufpassen, dass man nicht genau so klingt.“ – „Also extra schief singen.“
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=5477 · München, 30.3.2017: „das ist halt München, hier spielt man klassische Musik, ist ganz andere Straßenmusiker als in Frankfurt“
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10759 · Dresden, 13.4.2017: Adam holt „2 € sogar“ heraus und fragt nach dem Kinderlied aus dem Chat. Der Musiker spielt etwas anderes: „ich glaube, er lernt noch die Noten dafür“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6142 · Konstanz, 18.5.2017: Der Chat hat einen „Typ mit der grünen Jacke“ im Blick. Ist das der Musiker? „Ja, der hat sich jetzt nur umgezogen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6169 · Konstanz, 18.5.2017: „Kann ich mir einen Song kaufen?“ … „Was gibt es denn so? Gibt es einen Katalog?“ – „Ich spiele mehr Blues.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6605 · Konstanz, 18.5.2017, Adam schreibt den Liedwunsch auf einen Zettel: „Ich mache quasi eine Einblendung hier live im Livestream. Das ist halt moderne Technik dann auch, ne?“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6685 · Konstanz, 18.5.2017: „Das finde ich cool, dass ihr noch einen Alternativwunsch habt. Für den ich dann bezahlen darf.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6741 · Konstanz, 18.5.2017, erst einmal zuhören: „Ich glaube, das ist höflicher, ne? Und wir sind natürlich eine höfliche Familien-Sendung.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6956 · Konstanz, 18.5.2017, am Ende singt Adam eigene Zeilen über die Stadt: „Konstanz hat geiles Wetter.“ … „Ich habe gegen sein Mikrofon gesungen.“
+- 2018-08-30 · https://youtu.be/yHwhxv_Gzxk?t=274 · Palma, 30.8.2018, für den großen Panda auf der Straße gibt es Geld und eine Bewertung: „Geben wir ihm noch was in die Spardose. Gute Transaktion, fünf Sterne. Dankeschön.“
+- 2019-03-28 · https://skylinetv.live/wiki/index.php?title=28.03.2019_M%C3%BCnchen · In der Münchner Fußgängerzone interviewt Adam laut Wiki einen Straßenkünstler, der auf mehreren Rollen balanciert
+- 2022-01-01 · https://youtu.be/DveQdqttqB8?t=936 · San Francisco, 1.1.2022, ein Künstler am Pier 39 jongliert mit Feuer und verbittet sich den Applaus: „No, no, don't clap. I do it for me. Because it feels good.“
+- 2022-11-24 · https://youtu.be/b2Pq4dgkSMg?t=625 · Rom, 24.11.2022, der Euro liegt schon bereit: „Achso, warte mal, das ist keine Straßenmusikerin, ne?“ Dann sieht er ihr neues Telefon: „Gut, aber gerade als Apple-Kunde brauchst du ja auch jede Menge wieder Geld.“
+
 ### „Ist keine Kamera da, singt er wie ein Pavarotti“: Karaoke
 In Stuttgart sucht Adam am 27. Juli 2017 den Wilhelmsplatz und landet in einem italienischen Lokal, das im Titel der Aufzeichnung „Karaokebistro“ heißt. Der Chef hält sich für den bekanntesten DJ der Stadt, sein Kellner singt nur ohne Kamera. Auf Karaoke kommt Adam danach immer wieder zurück, meistens mit der Sorge um die Musikrechte.
 - 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=7800 · Hamburg, ein Begleiter schwärmt von einem Karaoke-Schuppen an der Großen Freiheit: „Kennst du die Thai-Oase?“ – „Jetzt wo du sagst, nein.“
@@ -1157,6 +1198,7 @@ In Stuttgart sucht Adam am 27. Juli 2017 den Wilhelmsplatz und landet in einem i
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=12682 · Stuttgart, wieder auf der Straße: „Das passiert, wenn man den Wilhelmsplatz sucht und nicht findet.“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=12818 · Stuttgart, zu spät fällt ihm ein, dass „Wir streamen in HD“ ein Lied ist: „das hätte ich doch als Karaoke singen können“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=13582 · Stuttgart, zum Abschied: „Bei dem ganzen Karaoke-Kram bin ich mir sicher, ihr werdet die Aufzeichnung in voller Länge sehen, denn die YouTube wird garantiert nichts striken“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13750 · Bad Kreuznach, über seinen eigenen Gesang: „Aber ich meine, der Gesang war jetzt nicht der Beste.“ – „Hast dir Mühe gegeben.“ – „Immer wenn ich mich in Deutschland befinde, ist mein Englisch auch nicht das Beste.“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=8961 · Osthessen, Mareike plant per Skype eine Kneipentour durch Erlangen, Karaoke inklusive: „Oh, GEMA, GEMA.“ … „Apropos GEMA, eine Sekunde.“ … „jetzt habe ich es echt angemacht“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=7684 · Augsburg, Adam hat in Krakau in einer Karaoke-Bar gefilmt: „Ich möchte gerne mal in eine deutsche Karaoke-Bar gehen und vergleichen, ob dort tatsächlich auch so viele Leute so abgehen.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=9021 · Ingolstadt, ein Tipp von Passanten: „Geht mal um die Ecke“, da ist gerade Karaoke. Adam: „Oh, das ist bestimmt gut für die Strikes.“
@@ -1815,6 +1857,8 @@ Bei einer Döner-Eröffnung im April 2025 wird Adam von einem Reporter der Bild-
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=8695 · Saarbrücken: „wir haben jedes Mal das Phänomen dass wir immer jemanden finden entweder in kurzer Hose oder mit T-Shirt bei maximal 2°“
 - 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=213 · Trailer: „Kurze Hose, was zum Teufel ist hier los? Wie ertragen Sie das denn?“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=619 · Bad Kreuznach: Vor der Bootstour ist ihm die Hose kaputtgegangen, beim Paddeln muss er das „kaschieren“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=1885 · Bad Kreuznach, aus dem Chat: „Hat Adam nur noch defekte Hosen?“ Zwei seien es, reiner Zufall. – „Bei zwei von zwei?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=6037 · Bad Kreuznach, in der geliehenen Ersatzhose steht innen „Pitbull“: „Ich mag gerne Klamotten tragen, wo Pitbull draufsteht, damit die Leute wissen, was sie erwartet.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=113 · Gelbensande: „auch extra für euch, habe ich wieder die Hose mit Loch angezogen“
 
 ### Heide Park „illegal/Yolo“ und der blaue Adam
@@ -2056,6 +2100,101 @@ In den ersten Jahren gehört der Regen fast so fest zum Donnerstagsstream wie di
 - 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=128 · Nürnberg, Pfadfinder erzählen von ihren Winteraktionen: „da zelten wir da draußen im Schnee.“ – „Ach krass, aber dann muss man sich richtig fest einpacken.“
 - https://skylinetv.live/wiki/index.php?title=Adam_Wolke · Bispingen, Montes Snow-Dome-Event 2023, 2024 und 2025: Adam moderiert mit, und seine Firma macht die komplette Livestream-Produktion, unter anderem mit Drohnen und Schneemobilen
 
+### „Weihnachtsmann, darf ich zwei Worte mit Ihnen wechseln?“: Weihnachten bei SkylineTV
+Für Adam dauert die Weihnachtszeit vier Monate: Am 7. September 2017 läutet er sie mit gekauftem Lebkuchen ein, und an einem 5. Januar verabschiedet er in Speyer gleich mehrmals den allerletzten Weihnachtsbaum der Saison. Er befragt Weihnachtsmänner, sucht an einer Tanne den Schlitz für zwei Euro und rechnet aus, wann Heiligabend auf einen Donnerstag fällt. 2020 ist es so weit, und er streamt wirklich.
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1028 · New York, Folge 1: Wie feiert wohl der Mann vom Flughafen, der so streng nach dem Gepäck fragt? „Schatz, wer hat dieses Geschenk gepackt?“ … „Enthält dieses Geschenk elektronische Geräte?“
+- 2015-12-24 (Upload) · https://youtu.be/3n14fD85WqY?t=0 · Gruß vom Toten Meer: „es ist Weihnachtszeit in Deutschland, sieht man doch. Ich chill hier am Toten Meer“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=5969 · Berlin am 21. Januar, auf dem Weg zur S-Bahn: „Wer jetzt noch nicht seinen Weihnachtsbaum draußen hat, dem kann ich auch nicht mehr helfen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9959 · Konstanz im Mai 2017: „ich hab sogar jetzt gecheckt, ob wir Heiligabend auch Donnerstag haben, weil ich will das wirklich durchziehen“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=3087 · Bad Kreuznach, Quizfrage am 3. August: Wie viele Tage sind es noch bis Weihnachten? Adam zählt vom Dezember aus rückwärts und kommt auf 143, „das ist richtig“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11853 · Bad Kreuznach am 3. August, jemand spendet als „Santa's Little Helper“: „Ja, es ist schon Weihnachten.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=12928 · Bad Kreuznach am 3. August, voller Luftschlangen aus den Partyknallern: „I bims, ein Weihnachtsbaum.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=2963 · Wilhelmshaven am 7. September: „Ich habe mir Spekulatius und Weihnachtsgebäck mitgenommen“, um Passanten bei Regen und Blitz zu fragen: „Hey, fühlen Sie auch schon die Weihnachtszeit?“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=8600 · Wilhelmshaven: „Achso, oder kann ich euch noch so Lebkuchendings anbieten oder so? Es ist ja Weihnachtszeit.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=11160 · Wilhelmshaven, zu einem Koch auf dem Heimweg: „Und ich läute jetzt die Weihnachtszeit ein. Ich habe nämlich im Laden gesehen, dass jetzt Weihnachtszeit ist.“
+- 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=195 · Bochum: Der fliegende Weihnachtsmann kommt fast eine Viertelstunde zu spät, und offenbar leiht Adam ihm seine Stimme: „denn ich bin 20 Meter über dem Erdboden. Das Ding wackelt“
+- 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=519 · Bochum, beim Schmied, der Off-Sprecher: „Adam erhält sein erstes Weihnachtsgeschenk von Zuschauern in diesem Jahr: ein großes Messer.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=629 · Lahnstein, die Tastatur des Laptops ist hin. Offenbar aus dem Chat: „Adam, es ist doch bald Weihnachten. Schreib das doch alles auf deine Wunschliste.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=465 · Saarbrücken am 4. Januar 2018: „Also ich habe mich schon fast geärgert, dass Donnerstag nicht auf Silvester fällt.“ 2020 passe es, „und dann ist Heiligabend auch an einem Donnerstag“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=1688 · Saarbrücken, über die Pralinen auf dem Tisch: „manchmal bekommt man sogar so eine Packung zu Weihnachten geschenkt, und dann stellt man sie auf den Tisch, wenn man Gäste bekommt“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=10355 · Saarbrücken, an Sissi: „Wie ist denn das so Weihnachten, wenn den ganzen Tag im Fernsehen Sissi läuft?“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=3233 · Bielefeld im Februar, auf einem Dach steht noch der Schlitten: „Weihnachtsmann-Schlitten sind gerade zu dieser Jahreszeit super out. Ich weiß gar nicht, woran das liegt.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=3244 · Bielefeld, ein Zuschauer erkennt den Schlitten aus Bochum wieder. Das leuchtet Adam ein, „weil so wie der losgefahren ist, ist er hier gelandet auf dem Dach“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=15192 · Bielefeld, nach 250 Euro auf einen Schlag: „Gleich zwei Weihnachtsgeschenke auf einmal. Das ist das größte Weihnachten, was ich jemals hatte.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6800 · Potsdam, nach dem Schuss aus der Konfettikanone: „Also erstmal Kompliment, du siehst aus wie ein Weihnachtsbaum.“ – „Ist das bei mir auch so?“ – „Nö, gar nicht.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=8730 · Hamburg, Miniatur Wunderland, was kosten die Figuren? Ab einem Euro. „Der Weihnachtsmann kostet dann vielleicht 8,50 Euro.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=3884 · Magdeburg: Jemand will per Durchsage im Löwengehege abgeholt werden und soll lieber auf einem Löwen herreiten, „weil wir haben ja auch unsere Route. Wie ein artiger Weihnachtsmann.“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=160 · Magdeburg, 13.12.2018: „Weihnachtsmann, darf ich zwei Worte mit Ihnen wechseln?“ – „Zwei. Frohes Fest.“ – „Hoho, das ist noch kürzer gewesen.“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=180 · Magdeburg, der Weihnachtsmann hat Papiere: „Ich bin richtig angestellt hier. Ich habe richtig so einen Arbeitsvertrag für die Zeit.“ Ob Adam noch auf seinen Schoß passt? „ein bisschen schwer wahrscheinlich“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=261 · Magdeburg, Kinder klopfen an die Scheibe seines Hauses: „Wenn ich offizielle Sprechstunde habe, dann winke ich immer.“ Er macht es vor, und prompt kommt jemand herein: „jetzt hat er es missverstanden“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=1135 · Magdeburg: „Ich suche Leute, die mit mir ein bisschen singen, aber nur ganz kurz.“ Bei einem Weihnachtslied bleibt er am Text hängen: „Was ist ein Knilch?“
+- 2020-12-24 · https://skylinetv.live/wiki/index.php?title=24.12.2020_Hund_wird_beschert · Heiligabend 2020 fällt auf einen Donnerstag, und Adam ist auf Sendung, mit einem VIP-Stream aus Frankfurt. Laut Wiki war es damals der einzige Stream an Heiligabend
+- 2022-04-15 · https://youtu.be/3-VHUGBulVs?t=333 · Schweiz, jemand sagt einen Satz auf Schweizerdeutsch, Adam übersetzt: „Ich habe nur verstanden, dass der Weihnachtsmann und das Christkind beide zusammen Kekse essen vom Kuchen zum Pausenbrot.“
+- 2022-12-01 · https://youtu.be/KFcfbK3_UnU?t=1371 · Rüdesheim: „Weihnachtsmann, danke auch dir fürs Folgen.“ – „Ich folge gar nicht.“
+- 2023-01-28 · https://skylinetv.live/wiki/index.php?title=28.01.2023_Weihnachtsbaumwerfen · Waldbreitbach: Ende Januar fliegen die Bäume, sogar mit Ergebnisliste im Netz
+- 2023-01-28 · https://youtu.be/uy5tdNgHiFw?t=173 · Neuwied, am selben Tag: „Ja genau, ich war im VIP-Stream. Damit die VIPs auch mal wieder auf ihre Kosten kommen, haben wir Weihnachtsbäume geworfen.“
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=1102 · Weeze, ein Weihnachtsmann im Juli: „Wie viele Kinder zweifeln heute noch an den Weihnachtsmann?“ – „Einige, einige, einige. Die sind zu kritisch.“
+- 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=928 · Vancouver im August, Begleiterin Marie sucht etwas für ihren Vater: „Und in jedem Land, in dem wir sind, kauft man tatsächlich eine Weihnachtskugel.“
+- 2023-12-26 · https://skylinetv.live/wiki/index.php?title=26.12.2023_Warme_Weihnachten%21_Malle_von_einer_anderen_Seite · Mallorca am zweiten Feiertag, der Titel des Streams: „Warme Weihnachten!“
+- 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=17 · Funchal an Silvester: „was gibt's Schöneres als einen Weihnachtsbaum bestehend aus Tierfutter, Kunst und Kultur?“
+- 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=557 · Funchal, an einem Bastelstand: „Oh, das ist wirklich eines der schönsten Weihnachtsmänner, die ich jemals“ … „Ich glaub, da ist man auch zufrieden, wenn das wegkommt, ne?“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1304 · Disney World in Florida, zwischen deutschen Süßigkeiten: „Das ist typisch deutsch. Gurken am Weihnachtsbaum. Wer kennt das nicht? Familie besucht, üblicher Familienstreit. Gurken am Weihnachtsbaum.“
+- 2024-12-28 · https://skylinetv.live/wiki/index.php?title=28.12.2024_Weihnachtsbaumwerfen_Celle_2024 · Celle: Diesmal wird schon vier Tage nach Heiligabend geworfen
+- 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=78 · Speyer, „der allerletzte Weihnachtsbaum in der Saison 24-25. Wir haben ihn gefunden und verabschieden uns damit offiziell von Weihnachten.“ Dann steht da noch einer: „Ja, wir wussten ja nicht, dass hier zwei stehen.“
+- 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=492 · Speyer, zu den Händlern am 5. Januar: „Moin, bald ist wieder Weihnachten.“
+- 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=1408 · Speyer, der nächste Baum: „Das bedeutet, wir haben wieder eine Moderation.“
+- 2025-02-02 · https://youtu.be/eeNhLNjw0gU?t=252 · Köln im Februar, auf der Süßwarenmesse liegen goldene Lebkuchenkekse: „Also sobald immer zu Weihnachtszeit dann Lebkuchen wieder in die Läden kommt, sprich in drei Monaten.“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=140 · Essen-Steele, vor einem Weihnachtsbaum, der sich drehen soll: „Also wo kann ich die zwei Euro einwerfen? Moment einmal, warum ist der Schlitz blockiert?“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=336 · Essen-Steele: „Dieser Weihnachtsbaum ist ein Schatten seiner selbst?“ – „Ja, komplett.“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=443 · Essen-Steele, um 15:20 Uhr dreht er sich doch: „Ist das die finale Drehgeschwindigkeit?“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=499 · Essen-Steele, Adams Plan: zwei Euro einwerfen „und dann dem Weihnachtsbaum in der Geschwindigkeit von 0,02 km/h dabei zugucken, wie er sich selbst dreht“
+- 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=1316 · Nürnberg, jemand aus der Runde über den Nikolaus im Kindergarten: „das war mein Papa“. Der habe auch noch mitgesungen: „Junge, Papa, chill mal. Wie peinlich.“
+- 2025-12-24 · https://skylinetv.live/wiki/index.php?title=24.12.2025_Cozy_Heiligabend_2025 · Stream Nr. 1001, fast zwölf Stunden von zu Hause, von 14:10 Uhr bis 2 Uhr nachts
+- 2025-12-24 · https://clips.twitch.tv/SquareGoodEchidnaDatBoi-loCwvHpKMN9eMaoC · Heiligabend 2025, eine vorgelesene Zuschauernachricht: „Weihnachten ist die jährliche Massenveranstaltung, bei der Menschen beschließen, ihr gesamtes Einkommen in Geschenkpapier zu investieren.“
+
+### „Reiß auf alle 24 Fenster“: der Adventskalender
+Am 30. November 2017 sitzt Adam in Lahnstein im Hotelzimmer vor einem Adventskalender mit Gimmicks, den er erst um Mitternacht öffnen darf. Nebenbei kündigt er seinen eigenen auf YouTube an: jeden Morgen ein Türchen, gefüllt mit Videos, die er den Zuschauern sowieso schuldig ist. Auf der Weihnachtsfeier drei Wochen später wird der Kalender mit den Gimmicks vollständig geöffnet.
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=10233 · Köln, beim Anstoßen mit zerbrochenen Schokoriegeln: „Wusstest du, dass es einen Kalender gibt, wo nur diese Schokolade drin ist? Nur zur Adventszeit?“ – „Nee.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=224 · Lahnstein, im Hotelzimmer: „Ja, ich habe meinen Adventskalender mitgenommen, weil morgen ist doch der erste.“ … „ich will dann unbedingt um 0 Uhr dann direkt Sachen auspacken“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=319 · Lahnstein, im neunten Stock, offenbar aus dem Chat: „Reiß auf alle 24 Fenster.“ Adam: „Nein! Missverständnis! Das ist ein Adventskalender.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=1539 · Lahnstein: „Meint ihr, ich kann das denn jetzt schon öffnen?“ … „Was ich auch so pervers finde, auf der Rückseite steht schon alles, was da drin ist.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=1652 · Lahnstein, auf YouTube macht er selbst einen: „jeden Tag, wenn ihr aufsteht, 7 oder 8 Uhr, steht dann ein neues Türchen bereit. Allerdings ist es, glaube ich, der primitivste Adventskalender, den es gibt, denn ich mache nur Resteverwertung.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=1781 · Lahnstein, Spoilerwarnung vor dem ersten Türchen: „alle, die jetzt morgen nicht gespoilert werden sollen, die hören jetzt ganz kurz weg“. Es ist der Bonusstream aus Krakau. „Hallo an alle, die jetzt nicht mehr gespoilert wurden.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=1800 · Lahnstein: „Was ich euch eh schuldig bin, ja. Aber so eine Sau bin ich. Ich verpacke das dann einfach so als Geschenk, als Adventskalender. Und was könnt ihr dabei gewinnen? Nichts.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=1866 · Lahnstein, der Tipp, einfach die Uhrzeit am Laptop umzustellen, hat einen Haken: „brauche ich dann dafür die Taste C, R oder D, die nicht funktionieren“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=2131 · Lahnstein, offenbar aus dem Chat: Am 24.12. hat Adam die Polizei Gifhorn im Adventskalender. „Ja, kann gut sein.“
+- 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=304 · Torfhaus am 7. Dezember, auch der Ersatz-Laptop rendert keine Videos. Offenbar aus dem Chat: „Hashtag Adventskalender.“
+- 2017-12-07 · https://youtu.be/qZpPanLJ5TY?t=12040 · Torfhaus, Süßigkeiten für den Rückweg, „die letzten fünf Türchen von diesem Adventskalender“. Dabei ist erst der 7. Dezember: „Irgendwie habe ich mich verrechnet mit den Tagen.“ Julius nimmt die 17
+- 2017-12-21 · https://skylinetv.live/wiki/index.php?title=21.12.2017_Weihnachtsfeier · Torfhaus, Weihnachtsfeier: Der Kalender aus Lahnstein wird nach dem Essen vollständig geöffnet
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=3565 · Saarbrücken am 4. Januar, Adam lädt weiter jeden Tag etwas hoch, „quasi jetzt nachträglicher Adventskalender“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=9603 · Saarbrücken: seit dem 1. Januar jeden Tag um 18 Uhr ein Video, wie ein Adventskalender, „der ewig geht“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=6343 · Gifhorn, in der Sammlung aller „Polizei Gifhorn“-Rufe ist der Satz aus Lahnstein auch dabei: „Am 24.12. hat Adam Polizei Gifhorn im Adventskalender.“ – „Ja, kann gut sein.“
+- 2023-06-03 · https://youtu.be/o_pLSOYcsAE?t=1170 · Nürburg im Juni: Ein Camp hat Weihnachtsbaum und Adventskalender dabei. Adam stellt sich vor, wie das im Hochsommer gepackt wurde
+- 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=879 · Düsseldorf, bei einem Verpackungsspezialisten, ein Kalender für SkylineTV LIVE: „Könnte man hinter einigen Türen gar nichts machen?“ – „Ja, also das heißt, die 24 dann nichts einfach.“ – „Das ist eigentlich sogar der Top-Troll dann, ja.“
+
+### „Ich bin eigentlich blond“: die Lebkuchenherzen
+In Weingarten sucht Adam am 25. Mai 2017 das neutralste Herz der Bude und nimmt „Ich bin eigentlich blond“. Vom Oktoberfest bringt er eins mit, das in Gifhorn zum Preis für den besten Chatkommentar wird und zwei Wochen später ziemlich mitgenommen aussieht. In Danzig verteilt er welche vom Discounter, aber nur an Leute, die ihm etwas vorsingen.
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=2297 · Weingarten: „Ich brauche irgendwas Neutrales, wo zum Beispiel drinsteht mit freundlichen Grüßen oder so. Oder viele Grüße, Komma, …“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=2317 · Weingarten: „Ansonsten kann ich irgendein anderes Herz nehmen und da die Buchstaben abkratzen.“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=2327 · Weingarten: „Ich bin eigentlich blond. Das ist einfach ein Statement, wo man noch lange drüber nachdenken kann.“ … „Das könnte auch auf dem Kalender meiner Mutter stehen.“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=2493 · Weingarten: „Wie bitte, der Chat ist enttäuscht wegen des falschen Herzes.“ … „ich glaube, es ist egal, was man kauft, die Leute interpretieren alles hinein“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=4350 · Ravensburg, offenbar aus dem Chat: „du sollst das Herz umhängen“. Aber alles macht man nicht mit: „auch wenn die mal sagen, spring da rein oder so, dann mache ich das nicht. Vielleicht nachher.“
+- 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=513 · Ravensburg, bei der Übergabe an Guide Cynthia: „Also ich hab geguckt nach dem neutralsten Spruch.“ … „ich bin eigentlich blond, weil damit kann keiner was anfangen“
+- 2017-09-21 · https://skylinetv.live/wiki/index.php?title=21.09.2017_Oktoberfest_M%C3%BCnchen · München: Adam und Malte schleichen sich ohne Kamera, aber mit Mikrofon aufs Gelände und kaufen zwei Herzen, „Meine kleine Kröte“ und „Extra scharf“. Adam tauscht seins später bei einer Passantin gegen „Gruß vom Oktoberfest“
+- 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1566 · München, ein Besucher hat eins für seine Frau: „Das Ding hat 15 Euro gekostet hier, bitteschön.“ – „Oh, das kannst du doch im Internet bestellen für 5 Euro.“ – „Ist mir egal, meine Frau ist mir das wert.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=11222 · Gifhorn, eine Woche später, für BimBam: „Chatkommentar des Tages. Ein Award, der belohnt wird mit diesem Herz, solange du es dir abholst in den nächsten 15 Sekunden.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=4976 · Osthessen, noch eine Woche später, BimBam: „ich habe bis heute nicht das Lebkuchenherz bekommen. Nur mal so gesagt.“ Adam hält es vor die Kamera: „Hier, nimm, nimm. Oder soll ich es für dich essen?“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=5008 · Osthessen: „Wie abgeranzt das schon ist, oder? Nur weil ich da mit 2000 Kilometer durch die Gegend fahre und das im Koffer zusammen mit Equipment ist“ … „Schlechte Qualität.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=87 · Danzig, die Herzen zum Verteilen sind vom Discounter, 99 Cent das Stück: „Nach dem Motto, ja, ich komme vom Oktoberfest. Also das ist unser kleines Geheimnis“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=768 · Danzig, ein Herz muss man sich „erst mal verdienen, ich lasse dafür die Polen singen oder sowas“ … „ich verschenke immer zu viele Sachen“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=2110 · Danzig, ob das Herz aus München sei? Adam sagt ja, und günstig sei es auch noch gewesen
+- 2017-11-16 · https://skylinetv.live/wiki/index.php?title=16.11.2017_Danzig · Danzig: Wer eine Stelle aus einem polnischen Lied singt, bekommt eins. Ein Pärchen und zwei Besucherinnen aus Stettin möchten nicht singen und gehen leer aus
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=8723 · Danzig: Wer das Lied nur vom Handy abspielt, bekommt keins. Das Herz sei sehr teuer, seine Mutter habe es gemacht
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=12668 · Danzig, spät am Abend: Vier oder fünf Herzen waren es, Adam muss nach dem letzten suchen
+- 2022-12-01 · https://youtu.be/KFcfbK3_UnU?t=996 · Rüdesheim, der Gewinn beim Quiz: „Ein kleines Lebkuchenherz reicht mir auch.“ … „Kleine Menschen brauchen kleine Lebkuchenherzen?“ – „Ja.“ – „Ich dachte, das wäre genau andersrum.“
+- 2023-04-09 · https://youtu.be/wetqt_V8Um8?t=291 · Lügde: „Was ist die Geschichte dahinter, dass du ein Lebkuchenherz hast mit der Inschrift Honey?“ – „Ich dachte, da steht Money drauf.“
+- 2023-10-22 · https://youtu.be/GlUFEMIJ6Hs?t=861 · Bad Hersfeld: „Wir beschriften nach Wunsch.“ Auf dem 1000-Gramm-Herz für 35 Euro steht am Ende „Erfinder von IRL“
+
 ### „Adam, die Technik nennt sich Pizza“: die erste Skistunde
 Am 8. Dezember 2025 steht Adam in Finnland zum ersten Mal vernünftig auf Skiern, im ersten IRL-Stream, in dem er Ski fährt. Sein Lehrer ist Aditotoro, der wirklich eine Ausbildung zum Skilehrer hat. Der Chat feuert ihn an, seine Begleiter helfen mit Zurufen, und am Ende holt ihn ein Schneemobil ab.
 - 2025-12-08 · https://youtu.be/fdNcPGvbTWA?t=183 · „Ich werde das erste Mal vernünftig auf“ Skiern „stehen. Das erwartet mich jetzt.“ Angst? „Na ja, man muss ja dann schon mit den“ Skiern „mitfahren“, und wenn er da schief halte, sei er schon raus
@@ -2135,6 +2274,7 @@ In Buxtehude erfindet Adam am 15. Juni 2017 mit Guide Vivi Joy eine Sportart: Ma
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=10834 · Buxtehude: Für den Seitenwechsel geht es außen herum über die Brücke, „jetzt muss man einmal erst mal zehn Jahre hier rumlaufen“
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=12249 · Buxtehude, warum hier nichts anderes geht: „Das ist halt eher so Fletballstadt, ne?“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=7407 · Hamburg, drei Tage später: „Oh, ich hätte voll Bock mal Flethball mit dir zu spielen. Aber ohne Fleth.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5331 · Bad Kreuznach, am Bäderhaus riecht es ein bisschen nach Meer: „Oh, wir müssen hier Fletball spielen eigentlich.“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10047 · Braunschweig: Auf dem Floß heißt es „Floßball“, und der Ball kostet angeblich 85 Euro
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=11258 · Braunschweig, „Unser Spiel aus Buxtehude“ an einer Strandbar ohne Fleth: „Das ist eine abgerundete Variante.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4378 · Bamberg, auf der Spendenliste steht ein „Beach-Fleetball-Turnier mit Adam und Vivi“: „Ich glaube, das könnte man umsetzen. Wir müssen nur gucken wegen des Wetters.“
@@ -2261,6 +2401,115 @@ Adam fährt mit, wenn der Chat es will. „Ich hätte privat das niemals gemacht
 - 2025-07-27 · https://youtu.be/pgo5rmDcsbI?t=1469 · Hamburger Dom, in der Geisterbahn: „Wie kann eine Musik so fröhlich und gleichzeitig so zerstörend sein?“ … „Das war jetzt der Part, wo wir die Cap absetzen sollten, oder?“
 - 2025-10-18 · https://youtu.be/jJMREOaqysk?t=224 · Movie Park, Nici Stemmler verwechselt das Schild für die Schnellspur mit dem Namen der Bahn: „Die Achterbahn heißt nicht Speedy Pass. Was ist das für ein Name für eine Achterbahn? Geschwindigkeitspass.“ … „Mama, fahren wir Geschwindigkeitspass?“
 - 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=478 · Nürnberger Christkindlesmarkt, am Telefon eines Schaustellers: „Ich muss dir mal meine Achterbahn zeigen.“ – „Wen willst du anzeigen?“ – „Die Achterbahn will er mal sehen.“
+
+### „Der Ball hat manchmal sein Eigenleben“: Adam beim Minigolf
+Am 3. August 2017 spielt Adam in Bad Kreuznach rund 50 Minuten lang Minigolf, mit zwei Guides, vielen Getränken und knapp 300 Zuschauern, die mitzählen und mitreden. Nach der Zählung im Chat hat Katrin gewonnen, zwei Wochen später in Lüneburg erinnert sich Adam anders. 2022 tritt er auf Mallorca gegen Knossi und Lia an, und die beiden Streamer kommentieren sich gegenseitig wie im Sportfernsehen.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=7133 · Coburg, der Chat fragt nach einer Minigolfanlage, gleich danach nach einem Kino: „Ist das nicht ein Bot vielleicht, der einfach aus den Gelben Seiten alle Branchenkategorien ausgelesen hat und dann einfach immer fragt, hat Coburg einen Friseur oder sonst was?“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=769 · Saarbrücken, dieselbe Frage: „Hat Saarbrücken eine Minigolfanlage?“ – „Mehrere.“ – „Mehrere? Aha, na Mensch.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=4038 · Bad Kreuznach, auf dem Weg zum Platz: „Lass uns den Laden richtig so umsatzmäßig vollsteigern.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7558 · Bad Kreuznach, der Platzrekord für Freizeitspieler liegt bei 34 Schlägen. Und wenn Adam nach der Runde einfach 32 meldet? „Werde ich dann irgendwo eingetragen, oder glauben Sie mir nicht?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8273 · Bad Kreuznach, die Regeln werden länger besprochen als gespielt. Aus dem Chat: „Diskutiert doch noch mal eine halbe Stunde vorher.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8285 · Bad Kreuznach, auf seine Schlägerhaltung angesprochen: „Das ist kalkuliert. Ihr unterschätzt mich.“ Beim Zählen gilt: „Der Chat ist Beweis.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8328 · Bad Kreuznach, der Ball liegt mitten auf der Bahn, betreten verboten: „Wir müssen eine Brücke bauen.“ … „Ich warte einfach, bis sie nicht mehr guckt. Okay, hat keiner gesehen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8376 · Bad Kreuznach: „Es macht echt Spaß, mit 300 Leuten gleichzeitig Minigolf zu spielen, weil immer neue Ideen kommen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8618 · Bad Kreuznach, über eine runde Bahn: „Was ist das hier eigentlich, ein Helikopterlandeplatz oder was?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8801 · Bad Kreuznach, ein schwacher Schlag war nicht im Bild: „Man könnte ihn Revue passieren lassen, aber lasst ihn uns einfach als Stoß in die Geschichte eintragen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8893 · Bad Kreuznach, an den Chat: „Ihr könnt auch wetten, wer hat Anstoß, jeweils Quote 1,85.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8992 · Bad Kreuznach, der Ball verschwindet und kommt erst nach einer Weile wieder zum Vorschein: „Wie lang war denn dann der Tunnel?“ Beim nächsten Mal: „Wir werden das in zehn Minuten erfahren, wenn der Ball endlich mal durch ist.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9231 · Bad Kreuznach, der Ball bleibt stecken: „Dann müsstest du besser konstruieren.“ – „Ja, du hast recht, ich sag gleich Bescheid.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9238 · Bad Kreuznach, Adam steht im Weg: „Meinst du, das gehört zu meiner Taktik, dass ich ständig so vorbeikomme und rede? Oder meinst du, das ist einfach, weil Sympathie und so?“ – „Sympathie.“ – „Okay. Schlag Nummer 5.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9284 · Bad Kreuznach, vor jeder Bahn ziehen alle Getränke mit um: „War das jetzt deins oder meins oder meins oder deins?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9747 · Bad Kreuznach: „Bist du Linkshänder, Adam?“ – „Nein, du?“ – „Nein, aber du schlägst wie ein Linkshänder.“ – „Wie bitte? Echt jetzt? Wie frech!“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10079 · Bad Kreuznach: „Also wie viele Bahnen machen wir noch insgesamt?“ – „In dem Tempo drei.“ – „Okay, abgemacht.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10157 · Bad Kreuznach, auf Adams Punkteblatt sind Lücken: „Konnte sich da jemand nicht erinnern?“ – „Nein, wir haben noch eine Bahn übersprungen.“ – „Ah, ich Idiot.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10228 · Bad Kreuznach, Katrins Ball ist in den Sträuchern verschwunden: „Christine sagt, das ist doch kein Golfplatz, Katrin.“ Später: „Okay, ich bezahle den Ball.“ – „Wir sagen einfach, wir haben nur zwei gekriegt.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10908 · Bad Kreuznach, Schlaganalyse: „Von der Schlagkräftigkeit her, Patrick, würde ich sagen, war es schon ganz in Ordnung, aber leicht daneben. Also das Ziel war hier nicht.“ – „Nee, es liegt einfach an der Bahn.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10993 · Bad Kreuznach, Interview mit der Favoritin: „Was nimmst du dir für die nächste Bahn vor?“ – „Das Gleiche.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11064 · Bad Kreuznach, Adam trifft mit dem ersten Schlag: „Ja, cool, das war ein Einser, ne? Wie damals in der Schule bei mir.“ Eintragen kann er ihn sich nicht: „Aber hier ist kein Kugelschreiber.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11097 · Bad Kreuznach, Patricks Schlag beweise, „dass es nicht ganz so einfach ist, Adam zu schlagen“. – „Nein.“ – „Denn der Ball hat manchmal sein Eigenleben, oder?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11210 · Bad Kreuznach, die letzte Bahn: „Wer hat gewonnen?“ – „Ich.“ – „Du? Der Chat hat doch mitgezählt. … Wie kommst du zu dieser Vermutung?“ – „Ich hab überall Einsen gehabt.“ Eine Minute später steht nach der Zählung im Chat Katrin als Siegerin fest: „Krass, hätte ich nicht gedacht.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11348 · Bad Kreuznach, Rat aus dem Chat: „Kauf dir einen Minigolfplatz.“ – „Was meinst du, was es kostet?“ – „50.000?“
+- 2017-08-03 · https://youtu.be/gApC7YX2PwI?t=710 · Bad Kreuznach, das Urteil des Sprachstudios in der Kurzfassung: „Bei den unterschiedlichen Bahnen hat jeder mal Glück oder Erfolg durch Können, wie behauptet wird.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5772 · Gelbensande, an der Wasserskianlage gibt es auch Minigolf, und Adam möchte die Schläger über Nacht behalten: „Was wäre der Wert von so einem Schläger?“ – „Das legen wir dann fest.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7124 · Gelbensande, Meister Proper schreibt, er sei gerade beim Minigolf. Adam sucht alles ab: „Rechts ist ja noch der Mitarbeiter im roten T-Shirt. Aber der grinst nicht mal. Also er kann es nicht sein.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=11770 · Lüneburg, zwei Wochen nach Bad Kreuznach: „Ich finde immer noch schade, dass keiner beim Minigolf richtig mitgezählt hat.“ Gewonnen habe er, nur: „Ich habe keine Beweise.“
+- 2017-09-07 · https://youtu.be/myxxHMXZPEg?t=710 · Wilhelmshaven, eine verrostete Minigolfanlage, davor ein Schild am Baum: „So richtig liebevoll ausgedruckt auf ein DIN A4 und dann in einer Klarsichtfolie an den Baum gekettet. Ich bin mir sicher, dass das Eindruck schindet, zumal ich die Buchstaben schon kaum entziffern konnte.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=2157 · Graz, der Chat soll die Stufen am Berg zählen. Adams Erfahrung mit dem Livechat: Geht es darum, „Minigolf-Ergebnisse zusammenzuzählen, das klappt super“
+- 2022-04-17 · https://skylinetv.live/wiki/index.php?title=17.04.2022_Pit-Pat%2C_Minigolf_und_StreetFood-Markt · Seefeld und Innsbruck 2022, Pit-Pat und Minigolf in einem Stream
+- 2022-05-09 · https://youtu.be/bGovAwsaO2g?t=523 · Palma 2022, ein Schlag nach dem anderen geht daneben: „Das Problem ist, die Leute denken irgendwann, ich mach das mit Absicht.“ – „Der kann es einfach nicht.“
+- 2022-05-09 · https://youtu.be/bGovAwsaO2g?t=580 · Palma 2022, es muss am Ball liegen: „Darf ich einen Ball von dir haben?“ – „Natürlich, Adam. Aber wenn ich jetzt schlecht werde, dann bin ich sauer.“
+- 2022-05-09 · https://youtu.be/bGovAwsaO2g?t=631 · Palma 2022, Knossi kommentiert: „Das ist der große Comeback-Versuch für Adam SkylineTV. Er baut sich auf, erster Schlag sehr stabil, geht aber die hintere Abfahrt runter.“
+- 2022-05-09 · https://youtu.be/bGovAwsaO2g?t=690 · Palma 2022, Adam nervt „mit einer Kommentatorstimme“ zurück: „Man sieht direkt, dass er sich da zu viel zugetraut hat, generell mit dem ganzen Urlaub, aber jetzt hier auch am Loch.“
+- 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=138 · Miami 2024, im Rundfahrtbus: „Guck mal, der ist auch schon so eingedrückt. Wie beim Minigolf immer bei den Abschlagstellen.“
+- 2024-03-26 · https://youtu.be/4Fkmi5RofwM?t=1719 · Dassow 2024, auf dem Steg durch eine Star-Wars-Ausstellung: „In Amerika würden die jetzt noch hier so ein paar Löcher reinmachen, und dann wäre es ein Minigolf-Parcours.“
+- 2025-07-27 · https://skylinetv.live/wiki/index.php?title=27.07.2025_Hamburger_Dom_Backstage_und_Schwarzlicht-Minigolf · Hamburg 2025, nach dem Rundgang auf dem Dom noch Minigolf im Schwarzlicht
+
+### „Feuerwerk der Klasse Adam“: Böller, Raketen und Wunderkerzen
+Im ersten Live-Jahr hat Adam oft Feuerwerk im Rucksack. Gezündet wird es als Belohnung, sobald 100 Leute zusehen (Regel und Schwellen stehen unter „Feuerwerk bei 100 Zuschauern“). Mal ist es nach zehn Sekunden vorbei, mal steckt der Böller in einer Eiswaffel, mal fehlt das Feuerzeug, und mal liegt das Feuerwerk zu Hause. Mit den Guides Katrin und Patrick gab es laut Wiki in jedem Livestream eines. Später filmt er lieber die Feuerwerke anderer Leute.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9667 · Saarbrücken, so lädt Adam Passanten ein: „Hey, habt ihr Bock auf Feuerwerk? Wir haben 100 Zuschauer. Einfach ein bisschen Feuerwerk hier.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9551 · Saarbrücken: „Naja, auf dem Ding steht mindestens sechs Meter entfernt. Ich bin mir nicht so ganz so sicher, ob man das da auf den Tisch stellen soll.“ – „Ich dachte, es wäre ein Tischfeuerwerk.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9718 · Saarbrücken, das Feuerwerk ist vorbei: „Ja wie, das war's schon oder was?“ – „Das waren doch bestimmt 10 Sekunden. Dafür hat es sich doch wohl gelohnt.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9757 · Saarbrücken: „Wenn wir auf dem Rückweg dann einen brennenden Mülleimer sehen, wissen wir ja, dass wir damit nichts zu tun haben.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=2119 · Hamburg, drei Tage später: „Halten die denn diesmal länger als 10 Sekunden?“ – „Ich glaub, das eine sind nur Knallerbsen, aber das andere sind Sachen, die sogar aufsteigen. Also ganz leicht, ich glaub einen halben Meter oder so.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=5430 · Hamburg: „Das Feuerwerk dürfen wir auch nicht vergessen. Das habe ich nämlich schon mal vergessen.“ – „Sind wir denn schon bei 100?“ – „Ne, wir sind bei 81.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=6049 · Hamburg, eine Aufgabe für den Chat: „Ich würde gerne mal wissen, ob vielleicht in drei Minuten ein Feuerwerk anfängt über der Alster.“ Der Chat will aber nur, dass alle ins warme Studio gehen
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=8391 · Hamburg, 104 Zuschauer: „Raketen im Büro zünden, natürlich, machen wir sofort.“ Gezündet wird dann doch draußen im Regen
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=8430 · Hamburg, nach dem ersten Knall im Regen: „Nee, finde ich, wäre gegangen, oder?“ – „Ja, das wäre absolut gegangen.“ – „Ich habe noch einen zweiten.“ – „Den zünden wir jetzt auf Holgers Kopf.“ Holger ist gar nicht mitgekommen
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=8468 · Hamburg am 3. Februar: „Das neue Jahr mit euch zu feiern ist schon was ganz Besonderes.“ … „Adam, das Teil sollte eigentlich nach oben fliegen.“ – „Ja, das stimmt auch. Das stand da eigentlich drauf.“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=5048 · Berlin, 100 Zuschauer: „Ich habe die Silvesterknaller vergessen. … Ich habe heute noch überlegt, Mist, ich habe noch ein paar Knallfrösche zu Hause. Die hätte ich mal mitnehmen sollen.“
+- 2017-03-30 · https://youtu.be/3NLWznkppoM?t=620 · München, der Off-Sprecher: Bei 100 Zuschauern „zünden die vier in einer gefundenen Eiswaffel feierlich zu diesem Zweck gespendete Böller“. Laut Wiki steckt die Szene auch im Intro
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=12441 · München, eine Geschäftsidee für den verrückten Eismacher: „Böllereis“, auch „Pyroeis“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=6630 · Erfurt: „Ich hab die Böller vergessen. So ein Mist, ich hab die Böller vergessen.“ … „normalerweise zünde ich immer einen Eiswaffel-Böller. Müsst ihr jetzt nicht verstehen, aber wenn ihr das länger guckt, dann versteht ihr das.“
+- 2017-04-20 · https://youtu.be/-6Vceruwfqc?t=87 · Darmstadt, auf dem Anrufbeantworter des Herstellers: Auf der Packung steht „circa 50 Teile“, es sind aber genau 50. „Also wenn sie das einfach ändern könnten, dass da steht 50 Teile, das wäre ganz gut.“
+- 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=13108 · Darmstadt, sie suchen einen Platz für die Rakete und landen vor der Volkshochschule: „In der Volkshochschule gibt's schließlich Kurse wie zum Beispiel Pyrotechnik“. Nebenan steht die Stadtbibliothek: „Was könnte da schon abbrennen?“
+- 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=13440 · Darmstadt, nach dem Start geht es zügig weiter: „Ist es eigentlich erlaubt, wenn wir nicht mit Schrittgeschwindigkeit hier durchgehen, sondern schneller?“ … „Ich bin schon mal beruhigt, dass es nach oben gegangen ist.“
+- 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=13465 · Darmstadt, das Feuerwerk für 2000 Abonnenten ist schon in Arbeit: „Im Prinzip habe ich ungefähr 2000 deutsche Städte angefragt, weil ich ja nicht wusste, wo ich dann bin, wenn wir 2000 Abonnenten bekommen.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=5175 · Reihen bei Sinsheim, ohne Feuerwerk vor der Feuerwehr: „das ärgert mich, aber da muss ich nächstes Mal wirklich ein bisschen Feuerwerk mitnehmen“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=1438 · Augsburg, 100 Zuschauer in einer Bar: „Feuerwerk. Ich frage gleich mal nach veganem Feuerwerk.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=7875 · Augsburg, ob es noch ein Feuerwerk gibt: „Ja, ein emotionales gibt es am Ende.“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2294 · Bad Godesberg: „Normalerweise habe ich immer große Raketen. Aber seitdem dem einen das Ohr abgeflogen ist, habe ich die nicht mehr.“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2475 · Bad Godesberg: „Also, 100 Zuschauer. Das heutige Feuerwerk wird euch präsentiert von riesen Wunderkerzen.“ Eine geht aus und von selbst wieder an, Diagnose: „Wackelkontakt“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2556 · Bad Godesberg: „Oh, hältst du mal kurz meine eigene Wunderkerze?“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8187 · Konstanz: „Ja, Patrick, das Feuerwerk ist heute leider nicht dabei.“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=3597 · Landshut: „dieses Feuerwerk wurde präsentiert von spendablen Paketversendern“
+- 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=104 · Landshut, zu einem Passanten: „Willst du auch mal knallen? Ich habe noch mehr dabei.“ – „Nein, danke.“ – „Wie höflich.“
+- 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=1136 · Landshut, Wunderkerzen für alle auf der Tribüne: „Vielleicht hätten Max und Adam aber die Kerzen erst austeilen und sie dann anzünden lassen sollen.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=5430 · Stuttgart, Elten über Adam mit der Farbkanone: „Adam nur noch Wunderkerzen geben, alles andere überfordert ihn.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=12765 · Bad Kreuznach, der Silberwirbel ist sehr schnell fertig: „Ja, das Feuerwerk hatte ein Leck gerade, genau. So kann man das auch nennen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=12836 · Bad Kreuznach, mit dem Partyknaller in der Hand: „Adam, soll ich dich vorwarnen, bevor du dich blamierst? Man zündet das nicht an.“ – „Was? Doch, zünde an.“ … „Ich weiß schon, wie das geht. Ich hab euch nur verarscht.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=12902 · Bad Kreuznach, alle sollen gleichzeitig ziehen: „Drei, zwei, also rückwärts oder vorwärts?“ – „Vorwärts.“ – „Okay, vorwärts. Eins, das ist jetzt vorwärts. Zwei. Auf drei, oder was?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13016 · Bad Kreuznach, Zuschauer Rudi kennt die Vorschrift: „Feuerwerk der Klasse Adam darf nur jeden Donnerstag zwischen 18 und 22 Uhr gezündet werden.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13134 · Bad Kreuznach, alle sind in Deckung: „Guck mal, wie weit wir weggegangen sind. Nur wegen diesem einen kleinen Knaller.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13558 · Bad Kreuznach, wer mit dem Feuerwerk näher kommt, treibt die anderen vor sich her: „Kann ich dich in eine bestimmte Richtung dann auch leiten dadurch?“ … „Ich will doch nur Romantik.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13924 · Bad Kreuznach, Countdown am Straßenrand: „Drei. Auto, Auto, Auto. Okay, er biegt ab. Okay. Und los.“
+- 2017-08-03 · https://youtu.be/gApC7YX2PwI?t=1251 · Bad Kreuznach, der Abspann: Abonnieren soll, wen „ebenfalls Feuerwerk der Klasse A vor 22 Uhr nervös macht“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10306 · Braunschweig, die Konfettikanone: „Okay, machst du einen Countdown?“ – „Peng.“ – „Ne, drei.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13517 · Bamberg: „Warum hast du kein Feuer dabei eigentlich?“ – „Weil ich nicht Raucher bin.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13753 · Bamberg am 31. August: „Wow, Feuerwerk.“ … „Oh, es riecht gleich wie Silvester. Ich muss das öfters machen.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=15547 · Wilhelmshaven: „Es muss doch irgendwo noch ein Land geben, wo wir hinfahren können gemeinsam, wo man das Feuerwerk einfach so aufzünden kann.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=1919 · Osthessen, im Talk-Stream: „hier hinten habe ich übrigens Feuerwerk, wenn wir wieder 300 Zuschauer werden“
+- 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=60 · Bochum: Adam und Nussstulle werden von einem verspäteten Eröffnungsfeuerwerk überrascht
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3836 · Krakau, in der Pferdekutsche gibt es bei 100 Zuschauern nur das Wort: „Feuerwerk, Feuerwerk, Feuerwerk“
+- 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=115 · Elend, was Marc mitgebracht hat: „China-Böller.“ – „Soweit das Auge reicht.“
+- 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=507 · Elend, Feuerwerk an der Straße: „Was machen Sie da?“ … „Wir drehen einen Spielfilm!“ – „Ja, Rosamunde Pilcher!“
+- 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=700 · Elend, wohin mit dem Feuertopf auf dem Balkon? „Da hoch, zu den Nachbarn.“ … „Und dann beschweren wir uns, dass die da unten hier hochgeschossen haben.“
+- 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=737 · Elend, eine Stimme an der Tür: „Sollte hier irgendwo ein Böller hochgehen, dann sind Sie innerhalb von 10 Minuten draußen.“ … „Aber woher weiß er vom Böller?“
+- 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=870 · Elend, beim Stühlestapeln: „Oh, Rudi meint, der Verlierer soll den Böller zünden.“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3550 · Elend, der China-Feuertopf bekommt einen neuen Namen: „Meister Proper Feuertopf“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=210 · Saarbrücken 2018, aus dem Chat: „wann wird der erste Böller auf dem Balkon gezündet?“ Es gibt keinen Balkon. „Wir hätten gerne auf dem Vermieter auf den Balkon geböllert, aber es ist ein bisschen schwierig.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=278 · Saarbrücken 2018, Nachbarn sehen zu: „Das heißt, wenn wir jetzt böllern, dann können sie es petzen?“ – „Könnten, ja.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15698 · Saarbrücken 2018, am Brunnen: „Ach, ich hätte echt die Böller mitnehmen sollen.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=16569 · Malta, Feuerwerk am Hafen: „Hättest du jetzt noch Feuerwerkskörper mitgebracht? Von den alten Streams hätten wir hier ein bisschen mehr Action.“ – „Ja, habe ich überlegt, aber die darf man nicht in ein Flugzeug packen.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=16630 · Malta: „Hey Adam, kennst du diese Leute, die dann immer Feuerwerke filmen und die sich dann nie wieder angucken?“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=17255 · Malta: „anscheinend muss man leise sein, wenn man ein lautes Feuerwerk genießen möchte.“
+- 2018-06-07 · https://youtu.be/Kw387jcei5E?t=1485 · Malta: Das Feuerwerk war für 23 Uhr angekündigt und hat schon um 22 Uhr angefangen. Eine Urlauberin hatte dieselbe falsche Uhrzeit, also steht für Adam fest: „Es ist nicht meine Schuld.“ (im Original auf Englisch)
+- 2018-10-11 · https://youtu.be/IiaUppeq5as?t=1184 · Essen, Silberfontäne zu Nussstulles Geburtstag: „Wir ballern doch gar nicht.“ … „das sprüht nur ganz zärtlich.“ Danach: „Ich hab jetzt das Feuerwerk gar nicht genossen.“
+- 2020-12-31 · https://skylinetv.live/wiki/index.php?title=31.12.2020_Silvester-Stream_-_Wir_schauen_vergangene_Feuerwerke · 2020: „Wir schauen vergangene Feuerwerke“, laut Wiki der erste Stream, der in zwei Jahren stattfand
+- 2022-06-26 · https://youtu.be/K77rctUePKQ?t=25 · 2022: Kieler Woche: „Eigentlich dachte ich, dass wir das Thema Feuerwerk dieses Jahr schon durchhaben, aber hier ist heute um 23 Uhr pünktlich nicht nur Feuerwerk, sondern gleichzeitig auch Lasershow und gleichzeitig Drohnenshow.“
+- 2023-04-09 · https://youtu.be/wetqt_V8Um8?t=152 · 2023: Lügde: „Da bin ich halt der Erste, der Feuerwerk streamt mit direktem Baum davor. Ist halt so bequem wegen einer Mauer.“
+- 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=952 · 2023: Funchal, an Silvester zieht der Rauch zu den Kreuzfahrtschiffen: „Ach, die geilen Snobs haben sich gedacht, wir genießen schön dekadent vom Kreuzfahrtschiff das Feuerwerk“
+- 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=31 · 2024: Hannover, Elten, „jahrelanger Zuschauer“, weiß noch, wie es angefangen hat: „Ja, mit Feuerwerk, BrunnenTV. Feuerwerk bei 100 Zuschauern.“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=180 · 2024: Köln, Silvester: „Wir befinden uns jetzt tatsächlich endlich mal in einem Gebiet, in dem man auch nicht zu schüchtern ist, den einen oder anderen Knaller loszulassen. Und das war's auch schon.“
 
 ### „Nicht berühren!“: Adam im Autoscooter
 Zweimal fährt Adam auf einer fast leeren Bahn, und zweimal wird es erst danach voll: 2017 in Erfurt und 2022 in Essen. 2025 darf er auf der Kieler Woche selbst an der Kasse die Ansagen machen.
@@ -2469,6 +2718,7 @@ In Erfurt soll Adam die Enten im Park interviewen, in Bamberg ruft er wegen eine
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=3823 · Erfurt, der Chat will ein todernstes Interview mit den Enten, gespielt wird ums Mikrofon: „5 Euro, wenn du nicht in das Mikrofon sprichst. Ja, verloren.“ … „Ich dachte, die Tiere kapieren das wenigstens.“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=3881 · Erfurt, ein Besucher über die Enten: „sie sitzen doch da wie Plastiken.“ – „Ist das ein Vorwurf? Ich sag dem Bescheid, dass sie sich bewegen sollen.“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5608 · Erfurt, das quietschende Schweinchen soll Enten anlocken, es kommen Menschen: „Ich wollte eigentlich die Enten anlocken, nicht euch.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=1078 · Bad Kreuznach, im Boot rätseln alle über Störgeräusche: „Enten. Die ganzen Enten mit ihren Smartphones. Nehmen uns das Internet weg.“
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=305 · Bamberg, der Laden hat zu, an der Tür steht eine Nummer für Notfälle: „Ich würde hier so eine Bamberg-Kitsch-Ente kaufen und dann würde ich damit baden.“ … „Der Chat sagt auch, das ist ein Notfall. Ohne Ente geht's nicht weiter.“
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=313 · Bamberg, der Anruf: „Ich brauche ganz dringend eine Ente.“ – „Eine Ente? Aber die kann ich Ihnen leider nicht geben, weil der Laden ist seit 19 Uhr geschlossen.“ … „Ach, dann bin ich eine halbe Stunde zu spät.“
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=330 · Bamberg, die Verhandlung: „Okay, ich gebe Ihnen 20 Euro für eine Ente.“ … „Das geht nicht? 30?“ – „Nein, das geht nicht.“
@@ -2680,6 +2930,7 @@ Die Zuschauerin Kappandra (die Abschriften hören „Kapandra“) verpasst donne
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=11869 · Augsburg, 4.5.2017, nach gut drei Stunden: „Folgendes habt ihr verpasst: Ich habe gegessen. So, das war die Zusammenfassung“. Die lange Fassung: „ich war in einem veganen Café. Es hat zweieinhalb oder drei Stunden geregnet.“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=3100 · Hannover, 22.6.2017, „kurze Zusammenfassung bitte“, warum es heute nicht die Kieler Woche ist. Mitten in der schnellen Erklärung: „Und dann ist das so der Punkt, wo dann meine Mutter sagt, mach nicht so schnell, ich komme überhaupt nicht mit.“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=7325 · Soltau, 20.7.2017: „Chris ist da, der kann immer nicht so früh. Deswegen gibt es jetzt eine exklusive Kappandra-Zusammenfassung für Chris.“ Im Park habe er vorgelesen, warum er dort abgelehnt wurde: „Das sorgte für Gelächter, aber nicht bei den Passanten“, es „war nämlich keiner da“.
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7407 · Bad Kreuznach, 3.8.2017, für Chris, der gerade von der Arbeit kommt: eine „ganz kleine Zusammenfassung, was bisher passiert ist“. – „Was ist denn überhaupt passiert?“ – „Wir sind Boot gefahren und sind ständig gegen die Wand geknallt.“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=13172 · Graz, 14.9.2017, im Regen zu Chris: „bevor ich dir eine schöne Zusammenfassung gebe“ … „genieß doch einmal hier diese schöne Aussicht. Es ist kalt, es ist regnerisch und alles, was wir jetzt wollen, ist einfach nur ins Trockene.“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=13304 · Graz, 14.9.2017, im Auto dann die Zusammenfassung: zwei Guides, mehrere Kameras „wie bei Sky“, die Murinsel und ein Fleischautomat. Bei der Kirche weiß er nicht mehr, dass sie schon dort waren: „Mein Gehirn ist gefrostet.“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=11976 · Gifhorn, 28.9.2017, zum dritten Mal an diesem Abend. Adam überlegt, wie er es so erzählt, „dass sich die Leute nicht langweilen, weil ich es schon zweimal zusammengefasst habe“.
@@ -2691,7 +2942,7 @@ Die Zuschauerin Kappandra (die Abschriften hören „Kapandra“) verpasst donne
 Spenden (Trinkgeld, Bits) kommen 2017 mit Aufträgen: Adam soll Kindern etwas kaufen oder Capri-Sonne verschenken. Bei einer Spende fährt er rechts ran.
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=708 · Dresden: „Oh, der Chat liebt Kinderspenden.“ … „Wem spendest du denn das Kind?“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=4752 · Landshut: „das Schweinchen das muss ich an Kinder wegschenken“ … „wir sind auf kindersuche kann man sagen“
-- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11775 · Capri-Sonnen an Kinder verschenken
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11775 · Bad Kreuznach, ein Wunsch aus der Runde: Adam soll die gekauften Trinkpäckchen an Kinder verteilen. „An sich gerne. Wo finden wir noch Kinder?“ Um halb zehn abends findet sich keins mehr
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=10705 · Greifswald: „728 euro gespendet links abbiegen“ … „aber ich muss rechts ranfahren“
 
 ### Kanalpunkte-Wetten

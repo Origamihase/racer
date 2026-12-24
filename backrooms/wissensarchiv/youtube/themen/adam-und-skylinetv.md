@@ -438,6 +438,7 @@ Seit 2017 gilt Adams Regel: Wer vor die Kamera tritt und mit ihm spricht, gibt �
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8395 · Kreuzlingen, die Lösung: „Also im Prinzip müssen wir eigentlich jeden Schweizer, den wir interviewen wollen, einfach nur mit nach Deutschland nehmen und dann können wir ihn fragen“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8633 · an der Grenze, so stellt er sich ein Interview vor: „Wenn der dann jetzt über die Grenze geht, dann kriegt er ein Emotikon aufs Gesicht für die Zensur und wenn er wieder zurückgeht, dann wieder nicht.“
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=370 · so bittet er in einem Laden um Erlaubnis: „ist auch eine sehr überschaubare Zuschauerschaft. Ich würde aber auf jeden Fall was kaufen“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13372 · Bad Kreuznach: „Zwei, drei Mal haben die Leute im laufenden Stream gesagt, könnt ihr mal die Kamera ausmachen. Und ich sagte spontan, nee, geht nicht.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4211 · Dialoge von Betrunkenen vor dem Start sendet er bewusst nicht: „Das war fast schon Gold, aber das Problem ist natürlich, da einfach so etwas zu senden wäre eine Niveaustufe“, auf die er sich nicht begeben will
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5985 · Bamberg, er ist stolz auf ein Gespräch: „Cool fand ich, dass ich völlig ignoriert habe, dass er gefragt hat: Werden wir gefilmt?“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6592 · Bamberg, wie im Stadion: „Ich teile vorher die Karten aus, dass die Leute wissen. Und wem es nicht gefällt, der braucht ja nicht herkommen, hier in die Innenstadt von Bamberg zum Beispiel.“
@@ -869,6 +870,56 @@ Ein Aufzug unterbricht den Stream, eine Rolltreppe nicht. Material liefert sie a
 - 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=32 · Köln, Gamescom 2024: „Hier ist wieder die legendäre Rolltreppe. Hallo Gamescom! Krass, was los. Einer winkt zurück, sehr gut.“
 - 2025-03-16 · https://youtu.be/yVze3D9XdtA?t=23 · Hamburg, Gastronomiemesse: „Also ich weiß nicht genau, ob es stimmt, aber man kann es einfach mal behaupten: Wir sind hier bei der kleinsten Rolltreppe Hamburgs.“
 - 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=381 · Köln, Gamescom 2025: „Es ist mein kleiner Monte-Moment. Ich fahre die Rolltreppe, und im Hintergrund ruft einer.“
+
+### „Seitdem habe ich ein kleines Trauma“: Adam auf Booten, Fähren und Flößen
+Als Kind wurde Adam auf einer Schifffahrt nach Helgoland oder zurück übel, und seitdem sind ihm Schiffe nicht geheuer. Aufs Wasser geht er für den Stream trotzdem immer wieder: Das Wiki führt 20 Streams in der Kategorie Boot, Schiff und Fähre, vom Paddelboot auf der Nahe 2017 bis zum Ausflugsboot auf der Seine 2024. Mal vergisst er, das Seil zu lösen, mal sitzt er verkehrt herum, und vor Teneriffa wird er 2020 wirklich seekrank.
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=9342 · Augsburg, ein Kreuzfahrtschiff im Schaufenster: „Und ganz cool finde ich, die Rettungsboote, die kommen von der Deutschen Bahn, hier in der Mitte. Das ist ein ICE-Rettungsboot.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11274 · Konstanz, zwei Gäste müssen los zur Fähre nach Meersburg, 4 Euro hat die Hinfahrt gekostet: „4 Euro ist das Doppelte von dem, was gerade für Passau einging. Vielen Dank.“ … „Dann versuche ich immer eine Brücke zu schlagen“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=177 · Bad Kreuznach, zu dritt im Paddelboot: „Es könnte der kürzeste Stream in der Geschichte von SkylineTV werden.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=244 · Bad Kreuznach, nach vier Minuten: „Ach so, das ist die Vorderseite. Wir sitzen hier verkehrt rum.“ Der Chat fragt: „Was kann Adam eigentlich?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=682 · Bad Kreuznach, warum Boote nichts für ihn sind: „ich übergebe mich oder sowas. Aber heute geht's. Für den Stream macht man halt alles.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=766 · Bad Kreuznach: „Ich muss paddeln? Wieso? Guck mal, ich kann nicht mehr paddeln, weil da die Wand ist.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=883 · Bad Kreuznach, es geht nicht voran, der Chat rät: „Feuerwerk als Antrieb nutzen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=1098 · Bad Kreuznach: „Ihr paddelt, und wir stehen auf der Stelle.“ – „Ja, ich mache so Pseudopaddeln.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=1217 · Bad Kreuznach: „Also drehen wir oder nicht?“ – „Also ja, wir drehen für den Livestream, aber ich meine, drehen wir mit dem Boot?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=1548 · Bad Kreuznach, zurück am Steg: „Okay, sag mir einfach, wann ich paddeln soll.“ – „Ja, am besten gar nicht.“ – „Automatik?“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=5261 · Braunschweig, zu spät dran für die Floßfahrt: „Ah, ich kenne eine gute Abkürzung.“ – „Äh, nein.“ … „Wir müssen doch rennen.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=5788 · Braunschweig, an der Floßstation: „Glaubst du, die lassen uns jetzt einfach los, weil hier wirklich jetzt gerade keiner ist?“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=6596 · Braunschweig, lenkt hier überhaupt jemand? „Ich komme mir nämlich so vor wie im Heide-Park“ … „dass die Dinger einfach so eine Bahn fahren“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=7110 · Braunschweig, ein Floß hat keinen Kiel: „ich komme aus Schleswig-Holstein, einfach keinen Kiel zu haben. Das ist ganz ungewöhnlich.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=8422 · Braunschweig: „Ich glaube, ich mache jetzt öfters mit fünf Leuten mindestens Floßfahrt, weil man dann auch mal Feedback hat. Weil dieses Lachen aus dem Chat ist mal sehr zeitversetzt.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=9446 · Braunschweig: „Wie viele Meter sind das in Knoten?“ – „Wie viele Meter sind was in Knoten?“ – „Die neuen oder was?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2107 · Bamberg im Regen, vor einem Umleitungsschild: Wer „hier vielleicht noch mal irgendwo ein bisschen mit dem Boot“ fahren will, soll an die Umleitung denken
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=2103 · Gifhorn, der Chat bietet auf Helgoland. Als Kind war ihm auf der Überfahrt sehr übel, „und seitdem habe ich ein kleines Trauma. Überhaupt über Schiffe.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=3795 · Köln, am Anleger hängen Abendfahrten und Adventsfahrten aus: „Das ganze Jahr über Adventsfahrten mit dem Boot.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14252 · Ingolstadt, ein Werksgelände mit Kino, Restaurant und Museum: „Ist das wie eine eigene Stadt hier? Bin ich auf dem Kreuzfahrtschiff gelandet?“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=4337 · Koblenz, am Ufer: „Kann man eine spontane Bootstour machen? Ich frage einfach jedes Boot an.“ Eine halbe Minute später: „Ich kann mir auch nicht vorstellen, dass so eine Bootstour relativ interessant sein kann.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=615 · Malta, auf der Fähre von Gozo: „Ich hätte meine Rettungsschwimmweste mitnehmen sollen.“ Ob auf dem Wasser auch Linksverkehr gilt? „Ich glaube sogar ja.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=868 · Malta, an Deck: „guckt euch mal an, wie die Haare flattern bei den Leuten, ja toll, jetzt windstill“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=1160 · Malta, aus dem Chat: „Hast du deine Pillen gegen die Seekrankheit genommen?“ – „Ja, leider nicht.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=1211 · Malta, die Zuschauer funken mit der Box dazwischen: „Ja, da haben sich zwei Durchsagen überlappt. Aber die zweite Durchsage ist nicht von mir.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=1575 · Malta, ein Zuschauer fragt, „ob der Schiff überhaupt TÜV hat“: „Oh, jetzt, wo du es sagst.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=1712 · Malta, vor dem Aussteigen rät jemand, den Boden zu küssen, das sei Brauch: „Wenn das ein Brauch ist, dann sollte ich das tun.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=74 · Chiemsee, die Zuschauer schicken eine Durchsage wie aus einem Freizeitpark-Spiel: „Ich möchte etwas Aufregenderes als Bootsverleih 1 erleben.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=98 · Chiemsee, Adam am Steuer: „Ich glaube, das ist genau der Modus für die Leute, die noch parallel zu dieser Fahrt, zum Lenken, noch eine Kamera in der Hand halten.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=108 · Chiemsee, eine Umfrage: Zehn Leute sagen, dass er ins Wasser fällt. „13 sagen, nee, nicht Adam, aber die Kamera fällt ins Wasser.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=151 · Chiemsee: „Adam, wieso verfährst du dich auf einem See?“ – „Weil hier links und rechts Bäume sind, deswegen.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=248 · Chiemsee: „Braucht man dafür nicht einen Bootsführerschein?“ – „Ich glaube, die sind davon ausgegangen, dass ich einen habe.“ … „Wir fahren jetzt gerade 7, 8, 9. Illegal, ich fahr gleich illegal. 12,8.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=267 · Chiemsee, beim Aussteigen: „Jetzt ist der Stick auf dem Steg. Aber ich bin noch nicht da. Ich bin jetzt ein bisschen da.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=616 · Chiemsee, beim Ablegen: „ich hab das Seil doch gar nicht gelöst.“ … „Festhalten, festhalten. Ich ramme.“ … „Schön romantisch hier, oder?“
+- 2020-03-12 · https://skylinetv.live/wiki/index.php?title=12.03.2020_Teneriffa · Teneriffa 2020, auf einer zwölf Meter langen Yacht wird Adam immer seekranker, klammert sich an den Mast und schaut auf den Horizont. Den Chat beschäftigt das mehr als der Sonnenuntergang
+- 2021-06-19 · https://skylinetv.live/wiki/index.php?title=19.06.2021_Inselspaziergang_Helgoland_%26_D%C3%BCne_/_Museum_Helgoland_/_R%C3%BCckfahrt_%C3%BCber_die_Nordsee · 2021, die Fähre von Helgoland nach Cuxhaven, live übertragen
+- 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=115 · am Rheinfall 2022, vor dem Einsteigen: „Leute, bitte betet, dass ich nicht kotze. Ich muss immer kotzen bei sowas.“
+- 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=162 · am Rheinfall 2022, im Boot: „Warum setzen die sich alle nach links? Bin ich jetzt ein Trottel, wenn ich mich nach rechts setze, Leute?“ Der Chat warnt, rechts wird man nass
+- 2023-04-25 · https://youtu.be/XRwjv__9TuI?t=149 · Kopenhagen 2023, Rundfahrt unter niedrigen Brücken: „Okay, oh shit, man darf ja wirklich nicht aufstehen.“
+- 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=1635 · 2023, auf dem Schiff von Stockholm nach Finnland, es läuft leise Loungemusik, „die eigentlich dafür da ist, die Leute an die Bar zu ziehen, aber so richtig geklappt hat das nicht“
+- 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=1720 · 2023, auf demselben Schiff wird auch gesungen: „Leute, ich muss hier raus, weil das ist mir zu etepetete.“
+- 2023-05-03 · https://youtu.be/XRwjv__9TuI?t=5825 · Norwegen 2023, eine Aufnahme mit einem fremden Boot ist besonders gut geworden: „Stell dir mal vor, das ist dein Boot und du hast eine Aufnahme davon. Kann jemand den Besitzer dieses Bootes kontaktieren? Wir haben ein wichtiges Anliegen. Klingt wie so eine Spam-Mail.“
+- 2023-05-04 · https://youtu.be/XRwjv__9TuI?t=7129 · Norwegen 2023, aus dem Chat meldet sich jemand von einem Schiff im Hafen, alle an Deck winken mit: „Hallo, ich hole euch da raus.“ … „Nein, die winken alle. Nein, nein, ihr sollt nicht winken. Das ist nicht für euch.“
+- 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=944 · Funchal 2023, über Leute, die das Silvesterfeuerwerk vom Schiff aus ansehen wollen: „wir genießen schön dekadent vom Kreuzfahrtschiff das Feuerwerk und kriegen dann voll einfach nur so eine Nebelfahne ins Gesicht“
+- 2024-03-13 · https://skylinetv.live/wiki/index.php?title=13.03.2024_Bootsfahrt_auf_dem_Chiemsee · 2024, noch einmal auf dem Chiemsee
+- 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=423 · Paris 2024, vom Ausflugsboot auf der Seine zu Annika und Yakuno am Ufer: „Hallo, ich bin hier oben.“
+- 2025-01-23 · https://skylinetv.live/wiki/index.php?title=23.01.2025_Bootsfahrt_auf_dem_Tegernsee_/_Parcours_und_Nachtwandern · 2025, eine Bootsfahrt auf dem Tegernsee
 
 ### Höhe und Fahrgeschäfte – widersprüchlich
 Im November 2017 gibt Adam vor dem Danziger Riesenrad „ein bisschen“ Angst zu, im Januar 2018 in Kapstadt sagt er, er möge Höhe, und 2022 bei einem Flug: „keine Höhenangst“. Ab 2023 spricht er wieder von Höhenangst und Angst vor Fahrgeschäften, auf der Glasplatte über New York nennt er sich 2024 aber „sehr gut schwindelfrei“. Er nennt sich „Angsthase“, lehnt Bungee „für kein Geld der Welt“ ab und bekommt in Achterbahnen einen Muskelkrampf. Trotzdem machte er 2022 nach eigener Aussage den ersten Looping-Achterbahn-Stream Europas.
@@ -1322,7 +1373,7 @@ Die Live-Zuschauerzahlen steigen über die Jahre stark. Am 21. Januar 2017 gelte
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=9987 · nach gut zweidreiviertel Stunden in Ravensburg und Weingarten sind es noch 136
 - 2017-07-06 · https://youtu.be/YKOWUZebxEw?t=4443 · [kein Gag] Emskirchen, 6.7.2017: „345, das ist doch eine lockere Sache.“
 - 2017-07-27 · https://youtu.be/z7IzBZJT8Yg?t=476 · Stuttgart, 27.7.2017: 222 schauen live zu (die Untertitel der Zusammenfassung hören „423“, die komplette Aufzeichnung hat 222, später sagt Adam „220 oder so“)
-- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13694 · Bad Kreuznach, 3.8.2017: „wir sind jetzt 300 zuschauer rekord“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13694 · Bad Kreuznach, 3.8.2017: „Wir sind jetzt ja 300 Live-Zuschauer. Rekord.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=2449 · Gelbensande: 254 im Wald vor dem Schloss, rund 280 an der Wasserskianlage, nach 22 Uhr noch knapp 230
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=9872 · „Wie viele Leute sind wir eigentlich so?“ „260.“ „Ja, ist noch nicht so gut, ne?“ Ziel des Abends waren 300
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=902 · Amanda stichelt: „Als Adam vorhin noch da war, da waren es nur 170 Zuschauer live. Jetzt sind es 195.“
@@ -1572,7 +1623,7 @@ Adams Technik-Markenzeichen ist das Bündeln vieler Mobilfunkverbindungen. 2017 
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=15 · Huawei Mate 9, vorher Samsung S3
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=2853 · hat Anfang 2017 offenbar kein WhatsApp. Die Telekom ruft ständig an, sein Vertrag müsse verlängert werden, „obwohl ich das Handy für 20 Euro gekauft habe“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5922 · „habe ich nämlich Datenvolumen auch im Ausland“, deshalb kann er bei Grenzstädten versprechen, auch hinüberzugehen
-- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9772 · 13 Karten (LTE-Bündelung)
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9772 · Bad Kreuznach: „momentan drei SIM-Karten, eigentlich mit zwei stabilen Netzen“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=3540 · telefonieren kann er im Stream nicht: Im Handy steckt nur ein Datentarif, die Telefon-SIM-Karten „sind eingebaut“ in „den ganzen gerätschaften hier“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=79 · gebündelt: Orange, Play, Plus, Vodafone, Telekom **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU · Hotspots „SkylineTV_1“ und „SkylineTV_2“, Rucksack „glüht“

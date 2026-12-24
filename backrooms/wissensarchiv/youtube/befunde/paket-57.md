@@ -39,7 +39,7 @@ Kurzinhalt: SkylineTV LIVE aus Lahnstein bei Koblenz bei Schneeregen und ca. 0 G
 - [Fakt] 0:28:31 – Adam trinkt keinen Kaffee.
 - [Gag] 0:30:17 – „Ich bin ja nur Teekochervertreiber“; „dass ich mit Teekochern in einem Full-HD-Stream doch sehr verantwortungsvoll umgehe“ (Anspielung auf frühere Teekocher-Vorfälle).
 - [Gag] 0:32:35 – Chat schlägt vor, Unterwäsche im Wasserkocher zu waschen; Adam kocht eine Socke/Unterhose im Wasserkocher, der überläuft und nicht ausgeht – „Wieso geht das Ding nicht aus?“; dampfende Wäsche auf dem Balkon. Nebenbei: „meine Waschmaschine ist kaputt … die habe ich geschrottet“ (0:34:29).
-- [Gag] 0:35:31 – Chat: „Am 24.12. hat Adam Polizei hinter dem Adventskalender.“
+- [Gag] 0:35:31 – Offenbar aus dem Chat: „Am 24.12. hat Adam Polizei Gifhorn im Adventskalender.“ Adam: „Ja, kann gut sein.“ Der Satz taucht am 10.5.2018 in der Sammlung aller „Polizei Gifhorn“-Rufe wieder auf (Gifhorn, 1:45:43).
 - [Fakt] 0:35:54 – Adam hört angeblich „Vengaboys“ (auf Frage nach Musik im Kopfhörer).
 - [Fakt] 0:37:05 – „Dafür würde mich meine Mutter lieben. Wenn sie es nicht schon täte.“ Nebenbei Andeutung zur Religion der Mutter (Familie, nur als Fakt) [kein Gag]
 - [Gag] 0:38:26 – Mathe-Logik: „schon vorher zur Hälfte nicht ging … dann ist immer noch nur ein Viertel nicht beschädigt“ (die Hälfte der Zimmerbeleuchtung geht nicht).

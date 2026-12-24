@@ -163,6 +163,19 @@ Stream am 3.8.17 mit geliehenem Fahrrad, Bootstour auf der Nahe, Minigolf und Ku
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5505 · Brückenhäuser
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7268 · BrunnenTV-Erklärung, Kanal mit „knapp 100“ Abonnenten
 - 2017-08-03 · https://youtu.be/gApC7YX2PwI?t=587 · Minigolf mit den Guides
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=80 · der Stream beginnt gleich auf dem Wasser, „damit die Leute, die jetzt später einschalten, es dann einfach bereuen, dass sie dann später dran sind“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=939 · vom Boot aus sind schicke Uferwohnungen zu sehen. Der Chat freue sich immer, „wenn in Wohnungen gefilmt wird“. – „Ja, aber da muss immer eine Oma stehen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=3928 · Ortskunde: „In die Richtung?“ – „Kommt drauf an, wohin du willst.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=3964 · Adams eigene Karte mit allen Zielen, „weil ich mir schon dachte, dass meine Guides keine Ahnung haben“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5220 · der örtliche Stil: „Einfach so auf der Straße laufen, ist das Bad-Kreuznach-Style?“ … „Sind die Löcher hier auch Bad-Kreuznach-Style?“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5295 · am Wasser: „Was ist das hier, ein Fluss oder eine Autobahn?“ – „Das Meer.“ – „Was für ein Meer ist das?“ – „Hier ein bisschen brauner als halt sonst immer.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5952 · auf dem Weg zum Minigolf: „Ah, gerade abgefangen.“ – „Genau. Ich halte mich immer selbst auf.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5993 · „Warum ist hier so viel Wind, habe ich mich gefragt.“ – „Ich glaube, es ist einfach nur windig.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11029 · Auftrag aus dem Chat: „Katrin und Patrick sollen in den nächsten fünf Minuten nur pfälzisch reden.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=12283 · am Fluss, kurz bevor es dunkel wird: „Ach, wie schön dieser Fluss. Lass es uns kurz wirken lassen.“ … „Auch schöne Immobilien drüben.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=12693 · Feuerwerk am Fluss: „Wir haben vier Stück gehabt, aber es sind nur zweieinhalb.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13016 · Zuschauer Rudi kennt die Vorschrift: „Feuerwerk der Klasse Adam darf nur jeden Donnerstag zwischen 18 und 22 Uhr gezündet werden.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13144 · „Oh, ich hab gar nicht gesehen, dass hier sogar eine Straßenlaterne ist in Bad Kreuznach.“
 - insgesamt 16 Erwähnungen
 
 ### Bad Malente-Gremsmühlen (Schleswig-Holstein)
@@ -373,13 +386,16 @@ Erst 2017 ein Stream mit Altstadt-Frühlingsfest und Schießbude, ab 2023 regelm
 - insgesamt rund 12 Erwähnungen
 
 ### Essen (NRW)
-Stream am 11.10.18: Krupp-Gelände, kleine Skyline, Lichtburg. Danach wird Essen zur Messestadt (Motor Show 2022 und 2024, Spiel 2024).
+Stream am 11.10.18: Krupp-Gelände, kleine Skyline, Lichtburg. Danach wird Essen zur Messestadt (Motor Show 2022 und 2024, Spiel 2024). 2025 kommt ein sehr früher Weihnachtsmarkt in Steele dazu.
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=12 · Krupp-Park, RWE-Tower, eigener kleiner Flughafen
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=166 · „fürs Ruhrgebiet hat Essen schon eine ganz schöne Skyline“
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=420 · Lichtburg, 1928 größtes Kino Deutschlands
 - 2022-12-04 · https://youtu.be/kwp76Ua5Ajw?t=85 · 2022: Essen Motor Show
 - 2024-10-06 · https://youtu.be/--P9hE3NgmM?t=65 · 2024: Spiel Essen, „zechenmäßig“
 - 2024-12-08 · https://youtu.be/g8GhTv369OU?t=0 · 2024: Essen Motor Show
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=408 · 2025: Essen-Steele am 2. November, ob das mit dem Weihnachtsmarkt eine gute Idee sei? „Das ist immerhin eines der ersten in Deutschland.“ – „Ja, ist sogar der erste, glaube ich.“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=888 · 2025: Essen-Steele, Adam schleicht „auf dezente Tour“ durch eine Live-Schalte am Weihnachtsbaum: „Das hier ist nämlich kein Fernsehen. Wir waren im echten Fernsehen.“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=1006 · 2025: Essen-Steele, ein Besucher lobt den Markt: „Du sagst das so, als wenn du der offizielle Pressesprecher bist.“ – „Ja, ich bin mit ganzem Herzen Steeler.“
 - insgesamt 15 Erwähnungen
 
 ### Frankfurt am Main (Hessen)
@@ -1558,6 +1574,45 @@ Laut Wiki war er schon am 7. Juli 2018 auf dem Splash, seit 2021 gibt es jeden S
 - 2026-08-08 · https://youtu.be/a385DXrIq7c?t=40 · 2026: DIY-Festival, „Wasserski auf dem Acker“
 - insgesamt 35 Erwähnungen
 
+### „Kleinster Weihnachtsmarkt Deutschlands“: Adam und die Weihnachtsmärkte
+Schon im August 2017 sieht Adam voraus, dass im Winter hinter jeder Stadt „in Klammern Weihnachtsmarkt“ stehen wird. In Gifhorn macht er 2018 kurzerhand seinen eigenen auf, aus Fulda fliegt er 2021 hinaus und wird zwei Wochen später von der Stadt eingeladen. Von 2023 an besucht er jedes Jahr einen der ersten Märkte, 2026 schon am 17. September. Der späteste in der Streamliste ist der in Katowice am 10. Februar 2024.
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=4619 · Hamburg, der Guide über den Markt am Rathaus: „und das glaube ich auch der beliebteste, obwohl ich das nicht verstehen kann“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8916 · Bamberg im August: „Hamburg in Klammern Weihnachtsmarkt. Saarbrücken in Klammern Weihnachtsmarkt ohne Smash und Sissi. Saarbrücken in Klammern Weihnachtsmarkt mit Sissi, aber ohne Smash“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=3407 · Augsburg am 2. November: „War das schon der Weihnachtsmarkt? Hat der Chat recht?“ – „Ja, das ist der Christkindlmarkt. Hat noch nicht geöffnet.“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=1144 · Krakau, warum ist es hier so leer? „Ich glaube, die haben von dem Dreh mitbekommen und dann haben sie es geräumt. Das machen die meisten so.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=12034 · Lahnstein: „gibt es überhaupt einen Weihnachtsmarkt in Lahnstein?“ – „Ich glaube, hier war mal früher einer.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6023 · Ludwigsburg: „Wusstest du, dass Ludwigsburg den fünftgemütlichsten Weihnachtsmarkt hat? Laut einem Weihnachtsmarkt-Ranking.“ – „Aufgestellt von der Stadt Ludwigsburg?“ – „Das habe ich nicht rausgefunden.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6400 · Ludwigsburg, Guide Sabrina: „Bist du eine Weihnachtsmarktgängerin?“ – „Zwangsläufig, wenn ich nach Hause gehen will, dann muss ich immer da durch. Das dauert dann dreimal so lange wie sonst.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=13077 · Hamburg, Miniatur Wunderland, eine Platte zum Auswechseln, „je nachdem, was für Saison da gerade ist. Wir können auch einen Weihnachtsmarkt hinsetzen.“
+- 2018-11-29 · https://skylinetv.live/wiki/index.php?title=29.11.2018_Gifhorn · Gifhorn: Für seinen eigenen Markt vor dem famila-Parkplatz lässt Adam extra „ein großes Banner“ anfertigen. Es gibt kalten Glühwein, und er kann „sogar ein kleines Tauschgeschäft abwickeln“
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=535 · Gifhorn, vor dem Aufbau, zum Begleiter: „Sag einfach Bescheid, wenn ich dir peinlich bin oder so.“
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=560 · Gifhorn, auf dem Banner steht „Kleinster Weihnachtsmarkt Deutschlands und einziger mit Full-HD-Livestream“
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=605 · Gifhorn, offenbar aus dem Chat: „Der Stand ist seriös, ich würde alle meine Versicherungen abkaufen.“
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=994 · Gifhorn, nach dem Essen steht der Stand offenbar ein Stück weiter: „Was ist nur los in Deutschland? Wieso hat man das denn weitergetragen?“ – „Man hat es gut gemeint.“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=102 · Magdeburg, die Aufgabe heißt: Glühwein für 1,50 Euro finden. Was hat der Nachbar bezahlt? „Wenn man das Komma versetzt, 1,10 Euro.“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=304 · Magdeburg, letztes Jahr 1,50 Euro, jetzt zwei. Das bekommt der Zuschauer ab, der die Aufgabe gestellt hat: „Tim, was denkst du eigentlich, wer du bist?“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=342 · Magdeburg, ein Besucher trumpft auf, die Magdeburger Jungfrau habe ihm einen ausgegeben: „Nicht mal 1,10 Euro, 0 Euro da oben.“
+- 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=475 · Gifhorn, Usertreffen im Januar 2019, an der alten Stelle: „Da stand der Weihnachtsmarkt!“
+- 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=0 · Fulda, 2.12.2021: „ich wurde vom Weihnachtsmarkt Fulda geschmissen, weil ich in einem Twitch-Stream mich selbst dabei gefilmt habe, wie ich einen Punsch trinke“
+- 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=219 · Fulda, sein Fazit nach dem Rauswurf: „wirklich der schönste Weihnachtsmarkt EU-West“
+- 2021-12-16 · https://youtu.be/YarNwfndf4Y?t=24 · Fulda, 16.12.2021: Die Stadt „hat sich bei mir entschuldigt und mich zu einem Glühwein eingeladen“
+- 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=37 · Bludenz, an einem Stand mit Fanartikeln einer Automarke: Ob das offizielle sind? „Ich schaue gerade wegen Piraterie.“
+- 2022-12-01 · https://youtu.be/KFcfbK3_UnU?t=43 · Rüdesheim, an einem Popcornstand: „ich glaube, Sie sind der erste Weihnachtsmarkt mit Popcorn auf dem Weihnachtsmarkt“ … „Ich danke Ihnen für das konstruktive Gespräch.“
+- 2022-12-23 · https://skylinetv.live/wiki/index.php?title=23.12.2022_Weihnachtsmarkt_K%C3%B6ln · Köln: Adam startet am Dom und muss den Weihnachtsmarkt „erstmal“ suchen. Er steht um die Ecke
+- 2023-01-28 · https://youtu.be/uy5tdNgHiFw?t=327 · Neuwied Ende Januar, vor einer Wurstbude: „Und auch hier werde ich die Vermutung nicht los, dass dieser Stand noch gerade frisch vom Weihnachtsmarkt hergerollt gekommen ist.“
+- 2023-11-12 · https://skylinetv.live/wiki/index.php?title=12.11.2023_Der_erste_Weihnachtsmarkt_Deutschlands · Frankfurt am 12. November: Der DJ des Marktes spielt sogar Adams Musikwünsche
+- 2023-12-23 · https://skylinetv.live/wiki/index.php?title=23.12.2023_Der_nasseste_Weihnachtsmarkt-Besuch · Fulda, zwei Jahre nach dem Rauswurf: Der Titel des Streams sagt alles
+- 2024-02-10 · https://skylinetv.live/wiki/index.php?title=10.02.2024_Weihnachtsmarkt_Katowice · Katowice am 10. Februar: Weihnachtsmarkt sieben Wochen nach Heiligabend
+- 2024-11-16 · https://skylinetv.live/wiki/index.php?title=16.11.2024_Der_fr%C3%BChste_Weihnachtsmarkt · Frankfurt am 16. November: „Der frühste Weihnachtsmarkt“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=0 · Braunschweig, eine Woche später: „bevor der Weihnachtsmarkt-Marathon beginnt, und er wird schon bald früher beginnen, als euch eigentlich lieb ist“
+- 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=51 · Speyer am 5. Januar: „Hier ist auch noch Weihnachtsmarkt. Es ist ein Anwärter auf den spätesten Weihnachtsmarkt, den es noch gibt.“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=0 · Essen-Steele am 2. November 2025: „es ist eigentlich noch Sommer, aber ich habe mir den Spaß gemacht und bin auf einem der ersten Weihnachtsmärkte Deutschlands“
+- 2025-11-21 · https://skylinetv.live/wiki/index.php?title=21.11.2025_Waffel_in_den_Cr%C3%AApe_rein_-_Weihnachtsmarkt_Kiel · Kiel: Diesmal steckt die Idee im Titel, eine Waffel im Crêpe
+- 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=9 · Nürnberg, auf dem Christkindlesmarkt: „Sekunde einmal, wurde etwa dieser Markt kommerzialisiert?“
+- 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=314 · Nürnberg, was kostet so ein Stand? Der Junior-Chef verrät nur: „Ich sage zu viel.“
+- 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=935 · Nürnberg, am fränkischen Glühweinstand: „Ah, na endlich bin ich da.“ – „Ich habe schon so lange gewartet auf euch.“ – „Ja, ich habe mich verirrt, denn ich verirre mich ständig.“
+- 2026-09-17 · https://skylinetv.live/wiki/index.php?title=17.09.2026_Erster_Weihnachtsmarkt_und_andere_%C3%9Cberraschungen_mit_Ronny_Berger · Hamburg am 17. September: der früheste von allen in der Streamliste
+
 ### Volksfeste, Weihnachtsmärkte und Karneval
 Vom Landshuter Tribünenfest 2017 über Oktoberfest und Hamburger Dom bis zu Karneval in Köln, Mainz, Fulda, Hanau und Bad Godesberg. Weihnachtsmärkte gibt es in fast jedem Winter (Bochum, Krakau, Magdeburg, Fulda, Berlin, Feldkirch, Madeira, Nürnberg, Kiel).
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1394 · Landshut: Tribünenfest mit mitgebrachter Brotzeit
@@ -1637,7 +1692,8 @@ Der Kanal wurde von Zuschauern geführt. Genannt wird vor allem Bimbam bzw. „B
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11238 · „Brunnen TV sagt übrigens, der Ausschnitt ist angekommen“
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=8527 · Buxtehude: Vivi hält BrunnenTV für einen Scherz, Adam bietet ihr mitten auf dem Platz den Gegenbeweis samt Hotspot an
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=13078 · „unser Trollkanal“, geplanter BrunnenTV-Bonusstream
-- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7268 · „knapp 100“ Abonnenten, „alles mögliche, Wasserfälle“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7268 · Bad Kreuznach, was BrunnenTV ist: Zuschauer schneiden Adams Brunnenkommentare aus, „richtig säuberlich beschriftet, mit dieser komischen, creepy Stimme“, der Kanal hat „noch so knapp 100“ Abonnenten. Und zählt das hier? „Ich würde es nicht Wasserfall nennen.“ – „Das ist Geplätscher da.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7326 · Bad Kreuznach, die Folge selbst: „Ja, willkommen bei BrunnenTV. Heute habe ich einen Brunnen gefunden. Breit. So breit wie ich. Ich habe Hunger.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5979 · Adam habe mit den Clips nichts zu tun
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=11038 · Ersatzstream in Osthessen: Adam vertont live einen Brunnenclip von BimBam, den er nie gesehen hat; „ich kann mich da jetzt überhaupt gar nicht vorbereiten“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=13865 · danach will er Brunnen lieber wieder selbst besuchen, „damit das nicht zur Gewohnheit wird, dass ich irgendwelche Pseudo-Brunnenaufnahmen synchronisieren muss“
@@ -1769,7 +1825,7 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=5583 · Bad Godesberg (2017): zweites BrunnenTV-Video
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=7297 · Bad Godesberg (2017): im Chat meldet sich jemand namens BrunnenTV
 - 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=522 · Bad Godesberg (2025): der „kaputte Brunnen“ am Bahnhof
-- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5145 · Bad Kreuznach: „Du bist noch an einem Brunnen vorbei“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5145 · Bad Kreuznach: „Wir müssen noch an einem Brunnen vorbeikommen.“ – „Auch das noch.“ – „Ja, damit wir alle typischen Stream-Insider abgefrühstückt haben.“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7268 · Bad Kreuznach: BrunnenTV-Erklärung vor 283 Zuschauern
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7342 · Bad Kreuznach: Brunnenkommentar „mit dieser Stimme“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7693 · Bamberg: noch kein Brunnen gesehen
@@ -1868,7 +1924,7 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5473 · Konstanz: „BrunnenTV, Take Nummer 4“, „Wer hat den Kanal jetzt eigentlich angemeldet?“ und „eine richtig geile Fontäne“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11746 · Konstanz: PayPal-Spende fürs Trinken
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2890 · Krakau: der Chat wünscht sich offenbar Patricks Freundin als Brunnen-Kommentatorin. Adam: „Der muss man das erst mal erklären.“
-- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=484 · Weihnachtsmarkt (2025, „erster des Jahres“): „eigentlich so ein Trinkbrunnen, oder?“
+- 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=484 · Essen-Steele, Weihnachtsmarkt (2025, „erster des Jahres“): „eigentlich so ein Trinkbrunnen, oder?“
 - 2017-11-30 · https://youtu.be/WfpILV84dy0?t=1009 · Lahnstein: Münzbrunnen aus
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=14307 · Lahnstein: herrenlose Inlineskates am Brunnen, „dann freut er sich, dass in Lahnstein nichts wegkommt.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1142 · Landshut: BrunnenTV-Take an der Mühleninsel
