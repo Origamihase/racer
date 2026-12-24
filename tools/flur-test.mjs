@@ -30,6 +30,7 @@ const { ARTEN } = await import('../src/world/kit/baumarten.js');
 const { pflanzGeo, stueckKosten } = await import('../src/world/xxl/pflanzen.js');
 const { BESTAENDE } = await import('../src/world/xxl/bestand.js');
 const { SEG, Scenery, onBridgeLand } = await import('../src/world/scenery.js');
+const { buildPiece } = await import('../src/world/xxl/roadkit.js');
 
 let fails = 0;
 const ok = (c, t) => {
@@ -197,6 +198,26 @@ console.log('3. Strecken');
   const drin = davor.flatMap(({ sec, anfang, ende }) => fieldsOf(sec).filter((f) => (anfang && f.s0 < VORSTADT.lang) || (ende && f.s1 > sec.s1 - VORSTADT.lang)).map((f) => `${sec.kind} ${places[sec.place]?.name ?? sec.de} bei ${Math.round(f.s0)}`));
   const danach = davor.reduce((a, { sec }) => a + fieldsOf(sec).length, 0);
   ok(!drin.length && davor.length > 146 && danach > 20, `an ${davor.length} Wegen in eine Großstadt bleiben die ${VORSTADT.lang} m vor dem Ort frei, davor liegen ${danach} Felder und Weiden (drin: ${kurz(drin)})`);
+  // Endet ein Stück der Landstraße gerade 10 cm hinter dem Anfang eines hohen Felds oder beginnt es 10 cm vor dessen Ende, steht
+  // darin trotzdem die Wand, mit der das Feld abschließt (24.12.2026: was schmaler war als 25 cm, blieb weg)
+  const stoffe = new Proxy({ pave: () => ({}) }, { get: (t, k) => (t[k] ??= { name: String(k), isMaterial: true }) });
+  const ohneWand = [];
+  let enden = 0;
+  for (const sec of strecken) {
+    const f = fieldsOf(sec).find((q) => !q.wiese && CROPS[q.crop].h > 0.4 && blockAb(q, CROPS[q.crop], 1) < q.d1 - 0.5);
+    if (!f || enden >= 60) continue;
+    for (const [a, b, s] of [[f.s0 - 8, f.s0 + 0.1, f.s0], [f.s1 - 0.1, f.s1 + 8, f.s1]]) {
+      enden++;
+      let wand = false;
+      buildPiece(stoffe, { ...sec, profile: 'land', link: {} }, null, null, a, b, false).traverse((o) => {
+        if (!o.isMesh || o.material !== stoffe.field) return;
+        const { position: P, normal: N } = o.geometry.attributes;
+        for (let i = 0; i < P.count; i++) wand ||= Math.abs(N.getZ(i)) > 0.5 && P.getY(i) > 0.3 && Math.abs(P.getZ(i) + s - a) < 0.01;
+      });
+      if (!wand) ohneWand.push(`${CROPS[f.crop].name} bei ${Math.round(s)} m`);
+    }
+  }
+  ok(!ohneWand.length && enden > 30, `an ${enden} Enden hoher Felder steht die Wand auch dann, wenn nur 10 cm davon im Stück der Straße liegen (offen: ${kurz(ohneWand)})`);
   ok(folge.gleich / folge.n < 0.36, `nur ${pct(folge.gleich / folge.n)} der Felder haben daneben noch einmal dieselbe Frucht (höchstens 36 %; an der Mosel steht wirklich Rebe neben Rebe)`);
 }
 
@@ -471,6 +492,30 @@ console.log('7. Autobahn');
   ok(drin === 0 && hochDrin === 0 && daneben > 100 && hochDaneben > 1000, `wo eine Rampe durch den Acker führt, bleibt er flach (${drin} Stück Mais und ${hochDrin} Ecken des Blocks darauf, ${daneben} und ${hochDaneben} daneben)`);
   ok(!naht.length, `an der Grenze zweier Abschnitte ist der Bestand nirgends offen (offen: ${kurz(naht)})`);
   sc.keepOut = null;
+  // Auch wo nur ein paar Zentimeter eines Felds im Abschnitt davor liegen, gehören sie dazu (24.12.2026, Codex: 304 ließ die
+  // letzten 49 cm des Weizens weg, 305 baute ab der Grenze ohne Stirnseite; die Weide verlor so ihren Querzaun). Trocken und
+  // mit Streifen Wasser, über 5.000 Abschnitte
+  for (const [art, was] of [['feld', 'Äcker'], ['wiese', 'Weiden']]) {
+    sc.kinds = () => [art, art];
+    key = 'mitte';
+    for (const wet of [null, (x, s) => (s + Math.abs(x) * 0.03) % 253 < 10]) {
+      sc.wet = wet;
+      const felder = new Map();
+      let winzig = 0;
+      for (let k = 4; k < 5000; k++) {
+        for (const [x0, , a, b, f] of sc.planFields(k)) {
+          const id = `${x0.toFixed(3)} ${f.s0.toFixed(3)} ${f.s1.toFixed(3)}`;
+          felder.set(id, (felder.get(id) ?? 0) + b - a);
+          if (b - a < 0.5) winzig++;
+        }
+      }
+      // (die Ränder der Probe: was vor ihr beginnt oder nach ihr endet)
+      const offen = [...felder].map(([id, lang]) => [...id.split(' ').map(Number), lang]).filter(([, a, b, lang]) => a > 4 * SEG && b < 5000 * SEG && Math.abs(lang - (b - a)) > 0.01);
+      ok(!offen.length && winzig > 5, `${felder.size} ${was}${wet ? ' zwischen Bächen' : ''}: Die Stücke der Abschnitte ergeben zusammen das ganze Feld, auch wo eins davon keinen halben Meter lang ist (${winzig}; offen: ${kurz(offen.map(([, a, b]) => `${f2(a)} bis ${f2(b)}`), 3)})`);
+    }
+  }
+  sc.kinds = () => ['feld', 'feld'];
+  sc.wet = null;
   let bruecken = 0;
   let auf = 0;
   for (const k of [15, 38, 61, 84]) {

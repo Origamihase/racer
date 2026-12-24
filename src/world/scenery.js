@@ -922,7 +922,7 @@ export class Scenery {
         // die ganze Zelle, so weit das Ackerland oder das Grünland reicht
         let a = fcEdge(i) + FC.rain / 2;
         let b = fcEdge(i + 1) - FC.rain / 2;
-        if (Math.min(b, s1) - Math.max(a, s0) < 0.5) continue;
+        if (b <= s0 || a >= s1) continue;
         for (let q = k; q * SEG > a; q--) if (this.flurArt(q - 1, side) !== art) a = q * SEG;
         for (let q = k + 1; q * SEG < b; q++) if (this.flurArt(q, side) !== art) b = q * SEG;
         const { key } = this.umgebung((a + b) / 2, side);
@@ -931,7 +931,8 @@ export class Scenery {
           const xa = Math.min(side * feld.d0, side * feld.d1);
           const xb = Math.max(side * feld.d0, side * feld.d1);
           for (const [p, q] of this.dry(xa, xb, a, b)) {
-            if (Math.min(q, s1) - Math.max(p, s0) >= 0.5) out.push([xa, xb, Math.max(p, s0), Math.min(q, s1), { side, ...feld, s0: p, s1: q }]);
+            // (auch den schmalsten Rest: In ihm liegen die Wand am Ende des Felds und der Querzaun der Weide)
+            if (p < s1 && q > s0) out.push([xa, xb, Math.max(p, s0), Math.min(q, s1), { side, ...feld, s0: p, s1: q }]);
           }
         }
       }

@@ -1061,7 +1061,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
     for (const f of fieldsOf(sec)) {
       const a = Math.max(f.s0, sa);
       const b = Math.min(f.s1, sb);
-      if (b - a < 0.25) continue;
+      if (b <= a) continue; // (auch ein schmaler Rest gehört dazu: In ihm liegt die Wand am Ende des Felds)
       feldFlaechen(f, bestandVon(f), a, b, { bezug: sRef, schritt: inCurve ? 3 : 8 }, (ecken, farben, us, v, nn) => {
         const e = ecken.map(([d, s, y], i) => {
           const k = fieldBuf.vert(rand(s, f.side) + f.side * d, y, -(s - sRef), ...nn, us[i], v);
