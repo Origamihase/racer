@@ -193,7 +193,11 @@ export class AutomatenRede {
     if (this.erklaert.has(e.id) || this.warten.some((z) => z.id === e.id)) return;
     const text = () => (R.z.n < R.w.n / 2 && e.wenn(R) ? e.text(R) : null);
     const vorher = () => (R.uhrT ?? g.t) + R.w.secs - REDE.letzte - g.t;
-    this.warten.push({ wer: 'studio', id: e.id, text, passt: () => !R.w.secs || estimateSpeech(text() || '', VOICES.sprachstudio.rate) + REDE.pause <= vorher() });
+    // Bei der Wette ab dem ersten Druck kann schon die erste Münze entscheiden. Erst wenn etwas
+    // in der Klappe liegt, ist Zeit für Hintergrundwissen. Sonst übergeht das Studio die Reaktion.
+    const passt = () => (!R.w.abDruck || (R.z.n > 0 && !R.fest))
+      && (!R.w.secs || estimateSpeech(text() || '', VOICES.sprachstudio.rate) + REDE.pause <= vorher());
+    this.warten.push({ wer: 'studio', id: e.id, text, passt });
   }
 
   /**
@@ -211,7 +215,12 @@ export class AutomatenRede {
       this.prompt('studio', 'hilfe', this.regel(), REDE.rat);
       return;
     }
-    if (c.gut || !w.rad.ziel) this.zu = null;
+    // Wie die Tafel: Bei einem leeren Fach kommentiert Mini Adam die leere Ausgabe.
+    // Auch wenn das Zielfach nahe war, ist das kein zweiter zu früher oder zu später Druck.
+    if (c.gut || c.scam || !w.rad.ziel) {
+      this.zu = null;
+      return;
+    }
     const u = c.urteil;
     if (u !== 'frueh' && u !== 'spaet') return;
     // (wer inzwischen getroffen hat oder andersherum danebenlag, braucht den Tipp nicht mehr)

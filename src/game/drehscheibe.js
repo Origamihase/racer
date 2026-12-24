@@ -77,7 +77,7 @@ class Lauf {
  * rnd: ihr Zufall · t: ab wann sie läuft.
  */
 export class Drehscheibe {
-  constructor(rad, rnd, t) {
+  constructor(rad, rnd, t, anlauf = SCHEIBE.anlauf) {
     this.rad = rad;
     this.rnd = rnd;
     this.stand = 0; // Fortschritt der Runde 0 … 1 (Tempo)
@@ -92,7 +92,7 @@ export class Drehscheibe {
     this.bisZiel = rad.ziel ? N / 2 - 1 : Infinity;
     this.bisLuecke = rad.luecke ? N / 2 + this.zwischen(rad.luecke) : Infinity;
     this.kamZiel = false;
-    this.anlauf = SCHEIBE.anlauf;
+    this.anlauf = anlauf;
     const p = 0.5;
     this.lauf = new Lauf(t, p, this.tempo);
     this.oben = Math.floor(p + N / 2);
@@ -283,7 +283,9 @@ export class Drehscheibe {
     const ab = Math.max(t, this.frei);
     const { p, v } = this.lauf.bei(ab);
     const x = p + this.rutsch;
-    for (let j = Math.max(Math.ceil(x), this.genommen + 1); j < p + N / 2; j++) if (this.gut(j)) return ab + (j - x) / v + SCHEIBE.vorlauf;
+    // ab kann in der Zukunft liegen. Was erst noch oben nachrutscht, hat dann eine
+    // andere Farbe als jetzt. Nur ein schon gefülltes Fach darf die Vorführung einplanen.
+    for (let j = Math.max(Math.ceil(x), this.genommen + 1); j <= this.oben && j < p + N / 2; j++) if (this.gut(j)) return ab + (j - x) / v + SCHEIBE.vorlauf;
     return null;
   }
 }

@@ -355,6 +355,7 @@ stream({ seed: 6 }, ({ runde }) => {
       pruefeRunde(E, wo);
       const T = texte(E);
       ok(E.R.z.scam === E.R.z.n && E.R.z.n >= 2, `${wo}: ${E.R.z.scam} Scambetrug in ${E.R.z.n} Ziehungen`);
+      ok(!T.some((x) => [KG_REDE.frueh, KG_REDE.spaet, KG_REDE.beides].includes(x)), `${wo}: Bei leeren Fächern kommt ein Tipp zum Zeitpunkt des Drückens`);
       ok(T.includes(KG_REDE.scamErste) && T.some((x) => KG_REDE.scam.slice(1).includes(x)), `${wo}: Mini Adam sagt dazu „${T.join(' | ')}“`);
     });
     // verloren, ohne dass ein Scambetrug schuld war: jedes Mal eine andere Zeile, eine nennt, was es gekostet hat

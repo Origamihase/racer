@@ -337,7 +337,10 @@ const STILL = { tafel: 1.5, vormachen: 2, start: 11.5, luecke: 4.2, steht: 2.3, 
         if (T && tafel === null) tafel = t - t0;
         if (R.phase === 'angebot' && R.druckT !== druck) {
           druck = R.druckT;
-          if (druck > 0) vor++;
+          if (druck > 0) {
+            vor++;
+            if (!w.kaputt) ok(R.S.treffer === vor, `${wo}, Saat ${seed}: Die Tafel verfehlt das Ziel bei Druck ${vor}`);
+          }
         }
         if (R.phase === 'ziehen' && R.letzte && R.letzte.t0 !== letzte) {
           if (letzte === null) L.start = Math.max(L.start, t - t0);

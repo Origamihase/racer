@@ -102,7 +102,12 @@ const wo = (w) => `Wette ${w.nr}${w.kaputt ? ' in Alsfeld' : ''}`;
 {
   const arten = new Set();
   for (const w of ALLE) {
-    const { R, out } = hoer(w, { art: 'gelegentlich', seed: 5 });
+    // Bei den Wetten ohne Fehlversuch kann die erste Münze schon die Runde beenden.
+    // Für die fortlaufende Ratsche alle vollen Fächer treffen, auch unter den Deckeln.
+    const ohneFehler = w.rad.fest || w.rad.deckel || w.abDruck;
+    const voll = (t, { S }) => S.bereit(t) && S.gut(Math.round(S.lage(t - SCHEIBE.vorlauf)));
+    const { R, out } = hoer(w, ohneFehler ? { taste: voll, seed: 5 } : { art: 'gelegentlich', seed: 5 });
+    if (ohneFehler) ok(R.z.n === w.n && !R.z.scam, `${wo(w)}: Nur ${R.z.n} Ziehungen für die Ratsche, davon ${R.z.scam} leer`);
     const raste = out.filter((e) => e.name === 'raste');
     // jeder Zahn klingt nach dem Fach, das gerade am Loch liegt (bei der klebrigen Scheibe: am Pfeil)
     for (const e of raste) {

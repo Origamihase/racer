@@ -461,7 +461,9 @@ export class Kaugummi {
     R.phaseT = g.t;
     if (p === 'angebot') {
       // die Tafel macht es vor: dieselbe Scheibe, und die Taste drückt im richtigen Moment (vormachen)
-      R.S = new Drehscheibe(w.rad, this.vorRnd, g.t);
+      // Am klebrigen Rad kostet das Nachrutschen Zeit. Nur in der Vorführung kommt das erste Ziel
+      // zwei Fächer früher, damit auch ohne Ton zwei richtige Drücke vor dem Start zu sehen sind.
+      R.S = new Drehscheibe(w.rad, this.vorRnd, g.t, w.rad.rutsch ? 1 : undefined);
       R.vorT = null;
       this.say(fillTemplate(this.pick(KG_TEXT.angebot), { frage: w.frage, gegen: w.seite === 'ja' ? 'Nein' : 'Ja', betrag: fmtEuro(R.stake) }), R.name);
     } else if (p === 'ziehen') {
