@@ -80,6 +80,9 @@ const EIGENE = STAPEL.slice(ALL.length);
   // (Code-Audit 11 R77-A3, 24.12.2026: In Genf war der Brunnen leer, und 14 Sekunden nach der Folge hieß es
   // „Hundertvierzig Meter Wasserstrahl in Genf! BrunnenTV bittet alle, einen Schritt zurückzugehen!“)
   const LAEUFT = /\bWasserstrahl in\b|\b[Ee]s sprudelt\b|\bnass ist er\b|\bNase läuft\b|\bläuft wieder\b|\bFontänen singen\b|\bspritzt\b/;
+  // (24.12.2026, beim Mitlesen ganzer Streams: „Willkommen in Süüüd! Ach nein, Danzig!“ kam schon, wenn Danzig nur im Navi
+  // stand. An der Lage selbst gemessen: ansagelage-test)
+  const SCHON_DA = /\bWillkommen in \p{Lu}|\bDa sind wir\b|\bbegegnen uns gleich\b/u;
   const behauptet = (d) => {
     const t = d.text;
     const w = tagsOf(d);
@@ -93,6 +96,7 @@ const EIGENE = STAPEL.slice(ALL.length);
     if (LAEUFT.test(t) && !DAMALS.test(t) && !w.includes('laeuft')) return 'dass der Brunnen läuft';
     if (RUNDE.test(t) && !/\bdamals\b/i.test(t)) return 'die Runde';
     if (VORFREUDE.test(t) && !w.includes('vorfolge')) return 'dass die Folge dort erst noch kommt';
+    if (SCHON_DA.test(t) && !w.includes('drin')) return 'dass er schon dort ist';
     return '';
   };
   for (const d of EIGENE) ok(!behauptet(d), `${d.ort}: die Durchsage behauptet ${behauptet(d)}, das kann in diesem Stream falsch sein: „${d.text}“`);
@@ -107,7 +111,7 @@ const EIGENE = STAPEL.slice(ALL.length);
     ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
     ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],
     ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', 'dass der Brunnen läuft'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', '', 'laeuft'], ['Hundertvierzig Meter Wasserstrahl in Genf!', 'dass der Brunnen läuft'], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''],
-    ['Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', 'dass die Folge dort erst noch kommt'], ['Servus Salzburg! Jetzt fehlt nur der Brunnen.', '', 'vorfolge'], ['Für Aschaffenburg liegen vier Euro Ortsspende bereit.', 'dass die Folge dort erst noch kommt'], ['Von Altdorf ging es mal nach Hause. Diesmal erst nach dem Brunnen.', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
+    ['Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', 'dass die Folge dort erst noch kommt'], ['Servus Salzburg! Jetzt fehlt nur der Brunnen.', '', 'vorfolge'], ['Willkommen in Süüüd! Ach nein, Danzig! Das ist oben!', 'dass er schon dort ist'], ['Ey Party People! Da sind wir Wieda!', '', 'drin'], ['Für Aschaffenburg liegen vier Euro Ortsspende bereit.', 'dass die Folge dort erst noch kommt'], ['Von Altdorf ging es mal nach Hause. Diesmal erst nach dem Brunnen.', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
   // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
   // links!“ hieße dort „rechts“
   for (const p of places.filter((q) => LINKS.has(q.cc))) {

@@ -58,9 +58,10 @@ const keysOf = (d) => (d.when ? d.when.split(' ') : []);
 /**
  * Stichworte, die nur ausschließen, wann eine Durchsage falsch wäre. Sie gelten fast immer und sagen nichts über die Lage
  * (DS.lage). (Code-Audit 11 R78-A6, 24.12.2026: Seit „meine erste Spende!“ und „Nächstes Ziel ist bitte Siegen.“ so ein
- * Stichwort hatten, kamen beide in 27 von 28 mitgelesenen Streams, eine ohne Stichwort höchstens in zehn)
+ * Stichwort hatten, kamen beide in 27 von 28 mitgelesenen Streams, eine ohne Stichwort höchstens in zehn. trocken und
+ * faehrt ebenso: „Das Wetter: heiter bis Alter“ nicht bei Regen, „Hier fährt der Erfinder von IRL“ nicht im Stand)
  */
-const NUR_OHNE = new Set(['nichtsiegen', 'neuling']);
+const NUR_OHNE = new Set(['nichtsiegen', 'neuling', 'trocken', 'faehrt']);
 /** Handelt die Durchsage von der Lage: Autobahn, Ort, Regen, Akku, Laune, Ziel … (ein Stichwort außer NUR_OHNE)? */
 export const zurLage = (d) => keysOf(d).some((k) => !NUR_OHNE.has(k));
 

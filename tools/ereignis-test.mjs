@@ -84,7 +84,9 @@ const NENNT = {
 
 // --- 3. andere Ereignisse -----------------------------------------------------------------------------------------
 // was nur ohne jeden Rempler und Kratzer stimmt, und was nur, wenn das Gebot ein anderes Ziel ablöste
-const HEIL = /wie neu|unfallfrei|\bheute\b|hält wort|wort gehalten/i;
+// (kein Kratzer … auch am Ziel: Die Runde hat nichts gekostet, der Wagen kann aber von vorher Kratzer haben. Der
+// Eigentümer, 24.12.2026: „Das Sprachstudio meldet „kein Kratzer“, aber das Auto hat definitiv Kratzer abbekommen.“)
+const HEIL = /wie neu|unfallfrei|\bheute\b|hält wort|wort gehalten|\b(kein(e|en)?|ohne( eine| einen)?) (kratzer|schrammen?|beulen?|rempler)\b/i;
 const ABGELOEST = /überboten|schon wieder|getauscht|umgeplant|woandershin|grätscht rein|ziel weg|gewöhnt man sich/i;
 // Je Topf: was das Ereignis nicht hergibt – oder nur unter einer Bedingung (nur: das Stichwort, das dann davor stehen muss)
 const ZU_VIEL = [
@@ -128,7 +130,7 @@ const ZU_VIEL = [
   // nach dem hundertsten Zucken zählt der Chat weiter
   { topf: 'wiperCount', re: /\bbei 100\b/i },
   // eine Runde ohne Rechnung: Davor kann es heute gekracht haben (R67-A7), und er steht vielleicht zum ersten Mal
-  { topf: 'heil', re: /\bheute\b|felgen sind heil/i, nur: 'unfallfrei' },
+  { topf: 'heil', re: new RegExp(`${HEIL.source}|felgen sind heil`, 'i'), nur: 'unfallfrei' },
   { topf: 'troedel.steht', re: /schon wieder/i },
 ];
 for (const { topf, re, nur } of ZU_VIEL) {

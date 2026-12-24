@@ -67,6 +67,25 @@ ok(d.repairs === 1 && d.patches.length === 1, `Reparatur nicht gezählt (${d.rep
 ok(d.patches.length === 1 && badge.plaster[d.patches[0].zone].style.display === '', 'nach der Reparatur kein Pflaster');
 ok(row.classList.contains('dmg-heal') && !row.classList.contains('dmg-pop'), 'nach der Reparatur kein grünes Leuchten');
 
+// Die Beschriftung sagt „alles heil“ nur zu einem Wagen, an dem das Symbol weder Kratzer noch Pflaster zeigt. (Der
+// Eigentümer, 24.12.2026: „Das Sprachstudio meldet „kein Kratzer“, aber das Auto hat definitiv Kratzer abbekommen.“
+// Beim Nachsehen gefunden: Hier stand mit Kratzern der Leitplanke dasselbe)
+{
+  const titel = (tun) => {
+    const w = new Damage(3);
+    tun(w);
+    badge.update(w);
+    return row.title;
+  };
+  const kratzer = titel((w) => w.scrape('left'));
+  const pflaster = titel((w) => (w.hit('front'), w.repair(1)));
+  const beides = titel((w) => (w.hit('front'), w.repair(1), w.scrape('right')));
+  const heil = titel(() => {});
+  ok(kratzer === 'Karosserie: nur Kratzer' && beides === kratzer, `mit Kratzern: Beschriftung „${kratzer}“, repariert und mit Kratzern „${beides}“`);
+  ok(pflaster === 'Karosserie: repariert, mit Pflaster', `repariert: Beschriftung „${pflaster}“`);
+  ok(heil === 'Karosserie: alles heil', `wieder ein heiler Wagen: Beschriftung „${heil}“`);
+}
+
 // letztes Herz
 const d2 = new Damage(3);
 d2.hit('front');

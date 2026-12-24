@@ -1791,7 +1791,7 @@ export const CHAT_MEHR = {
     '„Also doch kein Brunnen, ich bin verwirrt.“ ⛲😵',
   ],
   clean: [
-    'Lange sauber. „Ich genieße nach innen.“ 😌',
+    'Eine Minute sauber gefahren. „Ich genieße nach innen.“ 😌',
     '[unfallfrei] Top-10-Fails heute? „Punkt 10 gibt\'s schon nicht, weil alles geklappt hat“ 😎',
     'Sauber! „Sicherheit geht manchmal vor gefährlicher Eskalation“ 🦺',
     'Sauber durch! „Wenn er gut geht, dann bin ich verantwortlich“ 😎',
@@ -2215,11 +2215,11 @@ export const CHAT_MEHR = {
     'Alles heil? „Aus Beweisgründen einmal komplett abfilmen“ 📹',
     '[unfallfrei] Die Felgen sind heil! Heute muss Tesla nicht schuld sein 😂',
     'Heil angekommen. Die Polizei Gifhorn hat nichts zu meckern 😇',
-    '„Unglaublich peinlich, aber es hat geklappt.“ Und kein Kratzer! 😎',
+    '[unfallfrei] „Unglaublich peinlich, aber es hat geklappt.“ Und kein Kratzer! 😎',
     'Noch 50 cm … „wir haben es geschafft“ 🎈',
     'Ohne Schaden angekommen. „Ich hinterfrage gerade die Welt.“ 🤔',
-    'Ohne Kratzer da! „Dann haben wir etwas geschafft, was … noch nie jemand geschafft hat“ 🏆',
-    'Ohne Kratzer am Ziel! „Es ist nichts passiert. Guck, das Licht geht genauso viel wie vorher auch.“ 💡😂',
+    '[unfallfrei] Ohne Kratzer da! „Dann haben wir etwas geschafft, was … noch nie jemand geschafft hat“ 🏆',
+    '[unfallfrei] Ohne Kratzer am Ziel! „Es ist nichts passiert. Guck, das Licht geht genauso viel wie vorher auch.“ 💡😂',
     'Heil angekommen: „Zweimal gedreht, trotzdem noch sauber mit den Füßen aufgesprungen.“',
   ],
   heyOmi: [
@@ -2395,7 +2395,7 @@ export const CHAT_MEHR = {
     '„… hier ist halt so eine Delle. Also, das habe ich bei den Proben halt nicht gehabt.“ 😂',
     '„… angekratzt. Naja, aber ansonsten, glaube ich, kann man das schon noch vermieten.“ 😂',
     '„… gehst du einmal hier drüber, hast du keine Kratzer mehr.“ ✨😂',
-    '„… mein Lack kann nicht mehr angegriffen werden.“ Leitplanke: doch 😬',
+    '[ab] „… mein Lack kann nicht mehr angegriffen werden.“ Leitplanke: doch 😬',
     '„Ich will das ja auch nicht zerkratzen oder so. Es geht noch momentan.“ 😬',
   ],
   megafon: [

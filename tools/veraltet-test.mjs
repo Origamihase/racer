@@ -143,6 +143,11 @@ function ok(cond, msg) {
   ok(g.causeTrue('langsam') && g.causeTrue('troedel'), `Mit ${PACE.slowBelow - 5} km/h stimmt „langsam“ nicht`);
   kmh(TEMPO_GRUND.tempo - 20);
   ok(!g.causeTrue('tempo'), `Mit ${TEMPO_GRUND.tempo - 20} km/h stimmt „Tempo“`);
+  // … und bei keinem Tempo beides (24.12.2026: Zwischen 100 und 125 km/h lobte das Studio das Tempo und klagte darüber)
+  for (let v = 5; v <= 230; v += 5) {
+    kmh(v);
+    ok(!(g.causeTrue('langsam') && g.causeTrue('tempo')), `Mit ${v} km/h stimmt „langsam“ und zugleich „Tempo“`);
+  }
 
   // folgeIn: in der Folge 0, am Zielpunkt gleich, sonst nach dem Navi
   const halt0 = g.halt;
@@ -155,7 +160,7 @@ function ok(cond, msg) {
   g.tv = tv0;
 
   // das Studio: Der Grund „langsam“ wird nicht genannt, wenn er schon nicht mehr stimmt …
-  const langsam = new Set(STUDIO.why.down.langsam);
+  const langsam = new Set(STUDIO.why.down.langsam.map(untag));
   const grundIn = (text) => [...langsam].some((s) => text.includes(s));
   const studioSatz = (setup, dir = 'down', why = 'langsam', wurf = 0.01) => {
     const sp = new Speech();
@@ -228,7 +233,7 @@ function ok(cond, msg) {
     ['Regen', 'up', 'regen', [STUDIO.why.up.regen[0]], () => (g.weather.level = 0.8), () => (g.weather.level = 0)],
     ['saubere Fahrt', 'up', 'sauber', STUDIO.why.up.sauber, () => {}, () => g.eco.cheer('scrape')],
     // … und Gründe, die nur zu einem der Ereignisse passen, die denselben Anlass tragen (Code-Audit 11 R78-A12 und
-    // R78-A13, 24.12.2026: „Die Rempler haben sie erschreckt.“ kam auch, wenn nur die Leitplanke gestreift war, „So knapp
+    // R78-A13, 24.12.2026: „Der Rempler hat sie erschreckt.“ kam auch, wenn nur die Leitplanke gestreift war, „So knapp
     // überholt, das lieben sie.“ nach dem Vorbeifahren mit zwei Spuren Abstand). Der letzte Wert: der Wurf, der sie zieht
     ['Rempler', 'down', 'blech', STUDIO.why.down.blech.slice(1), () => g.dsMoment('rempler'), () => (g.ds.moments = {}), 0.5],
     ['haarscharf überholt', 'up', 'manoever', [STUDIO.why.up.manoever[1]], () => g.onNearMiss({}), () => (g.manoeuvres = g.manoeuvres.map((t) => t - DS.moment)), 0.5],
@@ -264,6 +269,75 @@ function ok(cond, msg) {
   }
   g.weather.level = wetter;
   g.left.open = offen;
+
+  // … und wer die saubere Fahrt lobt, sieht den Wagen an. (Der Eigentümer, 24.12.2026: „Das Sprachstudio meldet „kein
+  // Kratzer“, aber das Auto hat definitiv Kratzer abbekommen.“ Der Anlass sauber zählt nur, was die Laune zuletzt hob:
+  // Nach dem dritten Rempler reichten zwei saubere Minuten, und der Satz kam trotz Beule.) Mit Kratzer, Beule oder Pflaster
+  // lobt das Studio erst nach drei sauberen Minuten, und dann das Fahren, nicht den Lack
+  const wagen = g.player.damage;
+  const minuten = g.eco.cleanN;
+  const roh = STUDIO.why.up.sauber;
+  const lob = (stichwort) => roh.filter((l) => l.startsWith(`[${stichwort}]`)).map(untag);
+  ok(lob('unfallfrei').length >= 2 && lob('wiedersauber').length >= 2 && lob('unfallfrei').length + lob('wiedersauber').length === roh.length, `Anlass sauber: Jeder Satz braucht [unfallfrei] oder [wiedersauber]: ${roh.join(' | ')}`);
+  const ZUSTAENDE = [
+    ['heil', () => {}, [[0, 'unfallfrei'], [5, 'unfallfrei']]],
+    ['Kratzer von der Leitplanke', () => wagen.scrape('left'), [[0, null], [2, null], [3, 'wiedersauber'], [9, 'wiedersauber']]],
+    ['Beule', () => wagen.hit('front'), [[0, null], [2, null], [3, 'wiedersauber']]],
+    ['Pflaster nach der Reparatur', () => (wagen.hit('rear'), wagen.repair(1)), [[1, null], [3, 'wiedersauber']]],
+  ];
+  for (const [name, tun, faelle] of ZUSTAENDE) {
+    wagen.reset();
+    tun();
+    for (const [n, stichwort] of faelle) {
+      g.eco.cleanN = n;
+      const gelobt = new Set();
+      for (const wurf of [0.01, 0.2, 0.4, 0.6, 0.74]) {
+        g.studio.gesagt.clear();
+        sp = studioSatz(null, 'up', 'sauber', wurf);
+        for (const z of roh.map(untag)) if ((sp.current?.text || '').endsWith(z)) gelobt.add(z);
+        sp.stopAll();
+      }
+      const soll = stichwort ? lob(stichwort) : [];
+      ok([...gelobt].every((z) => soll.includes(z)) && gelobt.size === soll.length, `${name}, ${n} saubere Minuten: Das Studio lobt „${[...gelobt].join('“, „') || 'nichts'}“, erwartet ${stichwort ?? 'nichts'}`);
+    }
+  }
+  // (… und bis dahin nennt es den nächsten Grund statt gar keinen: Hier hat auch das Tempo die Laune gehoben)
+  wagen.reset();
+  wagen.scrape('left');
+  g.eco.cleanN = 1;
+  kmh(200);
+  g.studio.gesagt.clear();
+  sp = studioSatz(() => ((g.eco.causes.up.tempo = 0.5), (g.studio.why = null)), 'up', 'sauber');
+  ok(STUDIO.why.up.tempo.some((l) => (sp.current?.text || '').endsWith(untag(l))), `Mit frischem Kratzer nennt das Studio nicht das Tempo, sondern „${sp.current?.text}“`);
+  sp.stopAll();
+  wagen.reset();
+  g.eco.cleanN = minuten;
+
+  // Der Kassensturz kommt, weil die Kasse eine runde Summe erreicht hat. Zieht ein Rempler sie wieder darunter, bevor das
+  // Studio dazu kommt, entfällt er. (Beim Mitlesen, 24.12.2026: „Zwischenstand: 52 € in der Kasse. Der Chat ist heute
+  // großzügig.“)
+  const geld = g.money;
+  const kasse = (danach) => {
+    const st = g.studio;
+    sp = g.speech = new Speech();
+    st.gesagt.clear();
+    Object.assign(st, { due: 40, last: -100, until: 0, cheer: null, greet: null, greetIn: 99, liste: null, extra: null, extraT: -99, mark: 1000 });
+    g.dsHold = 0;
+    // (die runde Summe ist erreicht, während noch jemand spricht)
+    g.voiceUntil = g.t + 5;
+    g.money = 1010;
+    st.update();
+    g.voiceUntil = 0;
+    g.money = danach;
+    st.update();
+  };
+  for (const [danach, soll] of [[1010, true], [1240, true], [1000, true], [990, false], [52, false], [-300, false]]) {
+    kasse(danach);
+    const satz = (sp.current?.text || '').replace(/\u00a0/g, ' ');
+    ok(soll ? satz.includes(`${danach.toLocaleString('de-DE')} €`) : !satz, `Kassensturz bei 1.010 €, dann ${danach} €: Das Studio sagt „${satz || 'nichts'}“`);
+    sp.stopAll();
+  }
+  g.money = geld;
 }
 
 // --- OMIs beiläufige Sätze zur Lage (Code-Audit 11 R69-A12, 23.12.2026) -------------------------------------------------

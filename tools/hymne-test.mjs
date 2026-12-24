@@ -72,19 +72,31 @@ console.log(`  ${sung} Hymnen bei ${targets} erreichten Zielen in ${streams} Str
 // eine Minute auf die Hymne. Dass sie auf 5 von 15 echten Fähren erst drüben am Kai oder an Land kam, sah er nicht. Jetzt
 // fährt er wirklich hinüber und schaut, wo der Wagen steht, wenn sie beginnt.)
 const ortNr = (name) => places.findIndex((p) => p.name === name);
+/** Ein Stream, der im Ort von beginnt, mit dem Ziel nach. Ein Funkloch gibt es nur, wenn der Prüfstand eins macht. */
+function unterwegs(von, nach, driver, seed) {
+  const sim = makeStream({ driver, seed, endless: true, start: places[ortNr(von)].node, place: ortNr(von) });
+  const g = sim.game;
+  const nv = g.navi;
+  nv.opening = false;
+  nv.overbid(sim.trip.s, 'Prüfstand', 10, nv.targets[ortNr(nach)]);
+  g.T.funkloch = Infinity;
+  return sim;
+}
+/** Das Ziel bleibt: kein Gebot, kein Zuschlag. In jedem Schritt. */
+function zielBleibt(g) {
+  g.T.bid = Math.max(g.T.bid, 99);
+  g.auction.abFor = null;
+  g.eco.sinceArrival = 0;
+  if (g.auction.phase === 'fest') g.auction.phase = 'offen';
+}
 /**
  * Fährt vom Ort von aus bis eine Minute hinter die Überfahrt auf dem Weg nach nach. anBord(game): in jedem Schritt zwischen
  * Heck und Bug. Ergebnis: art der Überfahrt, die Hymnen und die bezahlten Sprachdurchsagen (kasse), je mit Zeit t und
  * wo: Meter hinter dem Übergang.
  */
 function hinueber(von, nach, seed, anBord = () => {}) {
-  const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, start: places[ortNr(von)].node, place: ortNr(von) });
+  const sim = unterwegs(von, nach, DRIVERS.zuegig, seed);
   const g = sim.game;
-  const nv = g.navi;
-  nv.opening = false;
-  nv.overbid(sim.trip.s, 'Prüfstand', 10, nv.targets[ortNr(nach)]);
-  // (ein Funkloch bringt nur, wer eins will: anBord)
-  g.T.funkloch = Infinity;
   let term = null;
   const stelle = () => (term ? sim.trip.s - term.s1 : -Infinity);
   const kasse = [];
@@ -95,11 +107,7 @@ function hinueber(von, nach, seed, anBord = () => {}) {
   };
   const hymnen = [];
   for (let k = 0, ende = Infinity; k < 9000 && g.t < ende; k++) {
-    // das Ziel bleibt: kein Gebot, kein Zuschlag
-    g.T.bid = Math.max(g.T.bid, 99);
-    g.auction.abFor = null;
-    g.eco.sinceArrival = 0;
-    if (g.auction.phase === 'fest') g.auction.phase = 'offen';
+    zielBleibt(g);
     if (!term && sim.trip.section.kind === 'term') term = sim.trip.section;
     if (Math.abs(stelle()) < TERM.ship.len) anBord(g);
     // (so lange wartete die Hymne früher)
@@ -130,8 +138,13 @@ function hinueber(von, nach, seed, anBord = () => {}) {
   // (alle zusammen, nicht jede: Hat eben eine andere Durchsage gesprochen, etwa »Hey OMI«, kommt auf dieser Fähre keine; gemessen
   // 43 von 45)
   ok(gehoert >= faehren * 0.7, `nur auf ${gehoert} von ${faehren} Fähren die Hymne „auf offenem Meer“`);
-  // Funkloch an Bord: Sie ist nicht zu hören, auch nicht danach an Land, und niemand bezahlt sie
-  const still = hinueber('Bremerhaven', 'Helgoland', 1, (g) => (g.funkloch = 2));
+  // Funkloch an Bord: Sie ist nicht zu hören, auch nicht danach an Land, und niemand bezahlt sie (die gewöhnlichen
+  // Durchsagen des Stapels warten hier so lange: Eine, die jemand auf der Fähre kauft und die drüben spricht, ist keine
+  // Hymne, 24.12.2026)
+  const still = hinueber('Bremerhaven', 'Helgoland', 1, (g) => {
+    g.funkloch = 2;
+    g.T.durchsage = Math.max(g.T.durchsage, 5);
+  });
   ok(still.art === 'faehre' && !still.hymnen.length, `Funkloch auf der ganzen Fähre, und „auf offenem Meer“ kommt ${still.hymnen.map((h) => Math.round(h.wo))} m hinter dem Übergang`);
   ok(!still.kasse.some((x) => Math.abs(x.wo) <= TERM.ship.len), 'Funkloch auf der ganzen Fähre, und jemand bezahlt die Hymne, die niemand hört');
   // nicht auf dem Autozug und nicht im Flugzeug
@@ -140,6 +153,47 @@ function hinueber(von, nach, seed, anBord = () => {}) {
     ok(x.art === art && !x.hymnen.length, `${von} → ${nach} (${x.art}): „auf offenem Meer“`);
   }
   console.log(`  „auf offenem Meer“ auf ${gehoert} von ${faehren} Fähren, jedes Mal an Bord`);
+}
+
+// --- Gleich nach einem Funkloch -------------------------------------------------------------------------------------
+// Jede Fassung lobt das Bild: „… und wir streamen in Full HD!“ (Beim Mitlesen, 24.12.2026: Sie kam auch, wenn das Bild
+// eben noch weg war. Und bezahlt war sie schon, bevor sie sprach, also auch, wenn sie entfiel.)
+{
+  /** Mitten in Köln: tun(game) vor dem Kauf, danach(game) gleich nach ihm. Wie oft die Hymne kam und wie oft sie bezahlt wurde. */
+  const inKoeln = (tun, danach = () => {}) => {
+    const sim = unterwegs('Köln', 'Hamburg', DRIVERS.mittel, 1);
+    const g = sim.game;
+    const fahr = (sek) => {
+      for (let t = 0; t < sek; t += 0.5) {
+        zielBleibt(g);
+        // (keine andere Durchsage dazwischen)
+        g.T.durchsage = 99;
+        sim.step(0.5);
+      }
+    };
+    fahr(5);
+    let bezahlt = 0;
+    const donate = g.donate.bind(g);
+    g.donate = (name, betrag, was, ...rest) => {
+      if (was === 'Sprachdurchsage') bezahlt++;
+      return donate(name, betrag, was, ...rest);
+    };
+    tun(g);
+    // (noch spricht jemand: Zwischen Kauf und Hymne vergehen ein paar Sekunden)
+    g.voiceUntil = g.t + 3;
+    const n = sim.log.say.length;
+    g.hymne('Köln');
+    danach(g);
+    fahr(20);
+    ok(g.roadKind() === 'stadt', `Köln: Der Wagen ist nach 25 Sekunden nicht mehr im Ort (${g.roadKind()})`);
+    return [sim.log.say.slice(n).filter((x) => HYMNEN.has(x.text)).length, bezahlt].join();
+  };
+  const stabil = inKoeln((g) => (g.funklochT = g.t - 90));
+  ok(stabil === '1,1', `Hymne bei stabilem Bild (gekommen, bezahlt): ${stabil}`);
+  const eben = inKoeln((g) => (g.funklochT = g.t - 20));
+  ok(eben === '0,0', `Hymne 20 Sekunden nach einem Funkloch (gekommen, bezahlt): ${eben}`);
+  const mitten = inKoeln((g) => (g.funklochT = g.t - 90), (g) => ((g.funkloch = 2), (g.funklochT = g.t)));
+  ok(mitten === '0,0', `Funkloch zwischen Kauf und Hymne (gekommen, bezahlt): ${mitten}`);
 }
 
 console.log(`hymne-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);

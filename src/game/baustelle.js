@@ -275,7 +275,8 @@ export class Baustelle {
     const rempler = g.stats.crashes !== Z.hits;
     if (!Z.touches && !rempler) {
       this.stats.clean++;
-      g.ui.toast(`🚧 Baustelle ohne Kratzer! (${kmh} km/h im Schnitt)`, 'good', 'baustelle');
+      // („ohne Kratzer“ stand hier auch, wenn der Wagen von vorher welche hatte. Der Eigentümer, 24.12.2026)
+      g.ui.toast(`🚧 Sauber durch die Baustelle! (${kmh} km/h im Schnitt)`, 'good', 'baustelle');
       g.burst(kmh >= 100 ? BAUSTELLE_LINES.cleanFast : BAUSTELLE_LINES.clean, 3, 2.5);
       g.thrill('baustelle', 'die saubere Baustelle');
       g.onMood('proud', 1);
