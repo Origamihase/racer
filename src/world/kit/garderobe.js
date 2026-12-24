@@ -248,10 +248,12 @@ export function kleide(art, seed, grad = 17, o = {}) {
     f.ballon = aus([C[0], C[0], C[1], C[3], C[2], C[7]]);
   }
   look.farben = f;
+  // (nie Schürze und Oberteil in derselben Farbe)
+  if (look.schuerze && nahe(f.schuerze, f.oben, 90)) f.schuerze = nahe(HELL, f.oben, 90) ? mix(PAL.fir, HELL, 0.2) : HELL;
   return look;
 }
-/** Sind sich zwei Farben zu ähnlich (Hose und Oberteil)? */
-const nahe = (a, b) => Math.abs((a >> 16) - (b >> 16)) + Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) + Math.abs((a & 255) - (b & 255)) < 60;
+/** Sind sich zwei Farben zu ähnlich (Hose oder Schürze und Oberteil)? */
+const nahe = (a, b, um = 60) => Math.abs((a >> 16) - (b >> 16)) + Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) + Math.abs((a & 255) - (b & 255)) < um;
 
 // Farben, die niemand wählt, und die aus Haut und Haar abgeleiteten
 const FEST = {

@@ -20,7 +20,8 @@
 //     neben einer Naht, und an jedem Saum gibt es welche.
 // 10. Schürzen: Was darunter getragen wird, schaut nirgends durch. Ihr Band läuft ohne Lücke um die Taille, die beiden vom Latz
 //     verschwinden einmal unter dem Kragen und blitzen darüber nicht wieder auf (23.12.2026: grüne Splitter auf Jacken). Trägt
-//     jemand einen Schal, laufen sie bis unter ihn (24.12.2026: Sie endeten ausgefranst mitten auf dem Mantel).
+//     jemand einen Schal, laufen sie bis unter ihn (24.12.2026: Sie endeten ausgefranst mitten auf dem Mantel). Und sie hebt
+//     sich in der Farbe vom Oberteil ab.
 // 11. Gürtel, Riemen und Kragen liegen auf dem Stoff, auch auf der dicken Winterjacke: Der Gürtel läuft rundherum, der Riemen
 //     einer Tasche bis zu ihr, die Gurte eines Rucksacks bis unter die Arme und nach hinten. Ein Kragen ist gesäumt, durch den
 //     Schal schaut er nicht, und Mantel und Kleid sind ein Stück: Wer sich dreht, dessen Knopfleiste hat an der Taille keine Stufe
@@ -544,7 +545,11 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
   for (const [art, grade] of [['markt', [-3, 8, 17, 25]], ['adventwirt', [-3, 2, 8]]]) for (const grad of grade) for (let seed = 1; seed <= 60; seed++) {
     const figur = stelle(art, seed % 2 ? 'steht' : 'winkt', { grad, seed });
     const { look } = figur.w;
-    if (look.schuerze) leute.set([look.art, look.statur, look.bauch, look.oben, look.schal, seed % 2].join(), figur);
+    if (!look.schuerze) continue;
+    leute.set([look.art, look.statur, look.bauch, look.oben, look.schal, seed % 2].join(), figur);
+    // (und sie hebt sich vom Oberteil ab)
+    const [a, b] = [look.farben.schuerze, look.farben.oben].map((c) => [c >> 16, (c >> 8) & 255, c & 255]);
+    ok(vek(a, b).reduce((u, v) => u + Math.abs(v), 0) >= 90, `${art} (${grad} °C, ${seed}): Schürze (${a}) und Oberteil (${b}) haben fast dieselbe Farbe`);
   }
   {
     // … und der Hausmeister von La Famila
