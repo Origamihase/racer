@@ -1,5 +1,14 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 2 und 3 am 24.12.2026
+
+Auf `codex/lauf-3` steht die Zusammenführung von Claude `89943980` einschließlich [#468](https://github.com/Origamihase/racer/pull/468). [Freigabe und Liste der einzelnen Zusammenführungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8034717647).
+
+- **Torfhaus** Die Felder verdeckten so viel vom Bodenloch, dass die Gegenprobe in #468 nur noch 184 statt mindestens 300 Bildpunkte fand. `7f85e614` behält den Blick im Spiel und misst zusätzlich ohne Bewuchs unterhalb des echten Horizonts. Lokal waren es an der rechten Seite 185 und 980 offene Bildpunkte, mit dem Wiesenrand beide Male null. Links davon ist bei x 456 bis 480 noch ein kleines Dreieck offen. Es gehört in eine eigene Untersuchung.
+- **Jahreszeiten** `0196410f` umfasst Platzbaum, Winterbepflanzung der Kübel und Inseln, fünf neu gemessene Brunnen und den ersten Teil von [#474](https://github.com/Origamihase/racer/issues/474). 390 Orte bekommen im Advent Tanne und Laternensterne. Die 33 Marktorte behalten ihren Schmuck. Der Test vergleicht alle 427 Orte im Dezember, Januar und Juli, dazu beide Anfahrten. Die Lichterketten folgen getrennt.
+- **BrunnenTV Sport** `d3878d83` führt die Kamera höher und hält das Becken beim Ruf im Bild. Mini Adam läuft, der Wagen bleibt unsichtbar am Stellplatz. Alle 427 Orte mit und ohne Walte im Hoch- und Querformat geprüft, zusätzlich Spielbilder aus Waldbreitbach, Halle und Darmstadt.
+- **Prüfzeit** `62ded8c7` teilt die Prüfstände und die drei verschobenen Zufallsfolgen auf. Beide Rundfahrten beginnen unabhängig. Die Sammelprüfung erkennt fehlende und übersprungene Teilprüfungen. 195 lokale Prüfungen einschließlich Gegenproben. Vor dem Merge den vollständigen GitHub-Lauf prüfen, anschließend Vorvergleich auf main und Veröffentlichung auf Pages kontrollieren.
+
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
 ## Versionsvergleich im Titel
