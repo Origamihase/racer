@@ -1361,7 +1361,7 @@ export class Menus {
       'Das Sprachstudio (🎧) sagt dir ab und zu ins Ohr, wie der Chat gerade drauf ist.',
       `Halte neben einem Brunnen auf dem Weg und drücke ${aktion('brunnen')}. Am Brunnen des Navi-Ziels beginnt die Folge von selbst.`,
       `Neben einer Ladesäule oder Bucht startest du mit ${aktion('laden')} den Ladevorgang. Bei niedrigem Akku bietet dieselbe Taste unterwegs „${AKTIONEN.ladestopp.label}“ an. Mit „${keysOf('ladestopp')[0]}“ oder ${padOf('ladestopp')[0]} geht das auch bei vollem Akku. Koriander liegt trotzdem auf der Straße.`,
-      `Halte am Weihnachtsmarkt neben der freien Lücke. Drücke ${aktion('einparken')}. Nach dem Besuch parkt der Wagen selbst aus.`,
+      `Hinter dem Brunnenplatz im Ort ist eine Parklücke frei. Halte daneben und drücke ${aktion('einparken')}: Mini Adam macht dort einen Mitleidskauf. Danach parkt der Wagen selbst aus.`,
       `Am Kaugummiautomaten startest du mit ${aktion('kaugummi')} die Runde und ziehst mit derselben Taste schneller.`,
       'Wer gut fährt, bekommt Regen – dann wird der Chat erst richtig wach. Der automatische Wischer ist allerdings noch in der Beta.',
       `In den ersten Minuten erklären kurze Tipps am Bildrand, was gerade dran ist – jeder kommt nur einmal. ${keysOf('confirm')[0]} (am Gamepad ${padOf('confirm')[0]}) oder ✕ schaltet sie ab.`,

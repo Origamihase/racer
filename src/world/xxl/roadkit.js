@@ -741,7 +741,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   // Einfahrt des Ladeparks (charge.js): der Bordstein rechts ist dort abgesenkt, mit Übergängen davor und dahinter
   const dw = chargeOf(sec)?.drive ?? null;
   if (dw) extra.push(dw.s0 - dw.ramp, dw.s0, dw.s1, dw.s1 + dw.ramp);
-  // Parklücke am Weihnachtsmarkt (marktbucht.js): Der Bordstein rechts weicht dort zurück
+  // Parklücke hinter dem Brunnenplatz (marktbucht.js): Der Bordstein rechts weicht dort zurück
   const bucht = buchtOf(sec);
   if (bucht) extra.push(bucht.s0, bucht.s0 + BUCHT.rein, bucht.s1 - BUCHT.raus, bucht.s1);
   // gerundete Gehwegenden (Ortsenden, siehe paveW)
