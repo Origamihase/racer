@@ -236,7 +236,12 @@ export function mkPlace(dt) {
   const R = r.run;
   const g = m.game;
   const tp = g.t - R.phaseT;
-  const outside = R.phase !== 'einparken' && R.phase !== 'ausparken' && aussteigen(R.phase, tp, r.tuer);
+  if (R.phase === 'einparken' || R.phase === 'ausparken') {
+    r.rahmen.visible = false;
+    r.inside = playerCam(dt);
+    return { inside: r.inside };
+  }
+  const outside = aussteigen(R.phase, tp, r.tuer);
   r.rahmen.visible = outside;
   if (r.mensch) r.mensch.kunde = outside ? kunde : null;
   if (!outside) {
@@ -297,7 +302,7 @@ export function mkPlace(dt) {
     r.miene = miene;
     if (R.phase === 'rede') {
       adam.setMood('happy', 2.4, S?.wer === 'stand' ? 0.4 : 1);
-      adam.lookAt(S?.zu === 'chat' ? KAMERA : [adam.root.position.x - r.wirt, KAMERA[1], MK_STAND.z - MK_STAND.wirt], 9);
+      adam.lookAt(S?.zu === 'chat' ? KAMERA : [adam.root.position.x - r.wirt, KAMERA[1], MK_STAND.z - MK_STAND.wirt], 14);
     } else if (R.phase === 'gabe') {
       adam.setMood('nod');
       adam.lookAt(KAMERA, 9);
