@@ -35,6 +35,7 @@ import { buchtOf } from '../world/xxl/plan.js';
 import { parkfahrt } from '../world/xxl/parkfahrt.js';
 import { hinweisTaste, tasteGesprochen } from '../ui/controls.js';
 import { DOCK, STOP } from '../world/xxl/charge.js';
+import { istZeit } from './festzeit.js';
 import { FRIST } from './frist.js';
 import { MITLEID, MARKT } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
@@ -352,7 +353,7 @@ export class Marktkauf {
     const what = g.gags.fund.laden[laden]((e) => dinge.includes(e));
     const szene = szeneVon(laden, what);
     // (inhalt: was in der Scambetrugstüte ist, offen: seit wann sie offen ist)
-    this.run = { sec, b, laden, what, szene, inhalt: szene.auspacken ? this.tuete.drin() : null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: this.danach(szene, GAGS.mitleid.vor), zeilen: 0, zuschauer: 0 };
+    this.run = { sec, b, laden, what, szene, inhalt: szene.auspacken ? this.tuete.drin((e) => istZeit(e.zeit)) : null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: this.danach(szene, GAGS.mitleid.vor), zeilen: 0, zuschauer: 0 };
     this.bereit = this.nebenLuecke = false;
     this.tipped.add(sec);
     const p = g.player;

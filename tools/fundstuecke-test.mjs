@@ -1,24 +1,26 @@
-// Fundstücke aus dem Wissensarchiv: was in der Mysterybox und im Paket steckt, was Mini Adam aus Mitleid kauft und was
-// er durchs Megafon ruft (src/data-funde.js, src/game/gags.js): node tools/fundstuecke-test.mjs
+// Fundstücke aus dem Wissensarchiv: was in der Mysterybox, im Paket und in der Scambetrugstüte steckt, was Mini Adam aus
+// Mitleid kauft und was er durchs Megafon ruft (src/data-funde.js, src/game/gags.js): node tools/fundstuecke-test.mjs
 //   1. Belege: Jedes Fundstück hat eine Quelle, und sie steht im Archiv (lib/quellen.mjs). plan/FUNDSTUECKE.md passt dazu.
 //   2. Texte: nichts doppelt, kurz genug für den Chat, im richtigen Fall („einen Kakao“ kauft er, „ein Kaktus“ liegt in
 //      der Box), Anführungszeichen paarweise, der Preis von damals passt zum Laden.
 //   3. Im Spiel: Jedes kommt einmal dran, bevor sich eines wiederholt, nie zweimal hintereinander, in jedem Laden für
 //      sich. Danach sagt jemand etwas zu genau diesem Ding, nie zu einem anderen. Bezahlt wird der Preis von damals.
-//      Auf dem Weihnachtsmarkt kauft Mini Adam dort, wo Adam wirklich etwas gekauft hat, genau das, sonst irgendeines.
+//      Auf dem Weihnachtsmarkt und in den Läden kauft Mini Adam dort, wo Adam wirklich etwas gekauft hat, genau das. Auf
+//      den anderen Märkten kauft er irgendeines, in den anderen Läden nichts, was es nur in einem bestimmten Ort gab.
 //   4. Zufall: Derselbe Keim, dieselbe Reihenfolge, und keine Zahl aus Math.random.
 import { readFileSync } from 'node:fs';
 import { anlaesse, quellenFehler } from './lib/quellen.mjs';
 import { DATEI, LISTEN, tabelle } from './lib/fundstuecke-liste.mjs';
 import { BRUNNEN_MEGAFON, GAGS, MEGAFON_WUENSCHE } from '../src/data.js';
 import * as daten from '../src/data-funde.js';
-import { MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_ORTE } from '../src/data-weihnachtsmarkt.js';
+import { LADEN_ARTEN, LADEN_ORTE, LADEN_SZENE, ladenDinge } from '../src/data-platzladen.js';
+import { MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_ORTE, MARKT_SZENE } from '../src/data-weihnachtsmarkt.js';
 import { MITLEID, MYSTERY, PAKET, StreamGags } from '../src/game/gags.js';
 import { places } from '../src/map/graph.js';
 import { fmtCent } from '../src/util.js';
 import { zufallKeim } from '../src/zufall.js';
 
-const { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, MEGAFON } = daten;
+const { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, SCAMTUETE, SCAM_DAVOR, SCAM_DANACH, MEGAFON } = daten;
 
 let fails = 0;
 let checks = 0;
@@ -30,6 +32,8 @@ const ok = (c, text) => {
   }
 };
 const zeichen = (t) => [...t].length;
+/** Die kleinen Läden, die auch als Haus an der Straße stehen (die anderen gibt es nur an der Parklücke). */
+const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
 
 // --- 1. Belege ----------------------------------------------------------------------------------------------------
 {
@@ -53,8 +57,9 @@ const zeichen = (t) => [...t].length;
     ok(!doppelt(texte).length, `${name}: doppelt ${doppelt(texte)}`);
   }
   // was der Chat dazu sagt, gehört zu einem einzigen Fundstück
-  const dazu = [...MYSTERYBOX, ...PAKET_INHALT, ...EINKAEUFE].filter((e) => e.c).map((e) => e.c);
-  const allgemein = [...GAGS.mystery.danach, ...GAGS.mystery.chat, ...GAGS.paket.jubel, ...['vor', 'ruf', 'chat', 'laden'].flatMap((k) => GAGS.mitleid[k]), ...MARKT_KAUF, ...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE];
+  const szenen = [...Object.values(MARKT_SZENE), ...Object.values(LADEN_SZENE)];
+  const dazu = [...MYSTERYBOX, ...PAKET_INHALT, ...EINKAEUFE, ...SCAMTUETE, ...szenen].filter((e) => e.c).map((e) => e.c);
+  const allgemein = [...GAGS.mystery.danach, ...GAGS.mystery.chat, ...GAGS.paket.jubel, ...['vor', 'ruf', 'chat', 'laden'].flatMap((k) => GAGS.mitleid[k]), ...MARKT_KAUF, ...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE, ...SCAM_DAVOR.map((e) => e.t), ...SCAM_DANACH.map((e) => e.t)];
   ok(dazu.length > 80 && !doppelt([...dazu, ...allgemein]).length, `eine Zeile steht zweimal: ${doppelt([...dazu, ...allgemein])}`);
   for (const t of [...LISTEN.flatMap(([n]) => daten[n].map((e) => e.t)), ...dazu]) {
     ok(t === t.trim() && !/ {2}|"/.test(t) && (t.match(/„/g) ?? []).length === (t.match(/“/g) ?? []).length && (t.match(/»/g) ?? []).length === (t.match(/«/g) ?? []).length, `„${t}“: Leerzeichen oder Anführungszeichen`);
@@ -62,18 +67,23 @@ const zeichen = (t) => [...t].length;
     ok(zeichen(t) <= 105, `„${t}“ ist mit ${zeichen(t)} Zeichen zu lang für den Chat`);
   }
   // „Drin: ein Kaktus“, aber „Mitleidskauf im Café: einen Kakao“
-  for (const e of [...MYSTERYBOX, ...PAKET_INHALT]) ok(!/^(einen|den) /.test(e.t), `„Drin: ${e.t}“`);
+  for (const e of [...MYSTERYBOX, ...PAKET_INHALT, ...SCAMTUETE]) ok(!/^(einen|den) /.test(e.t), `„Drin: ${e.t}“`);
   for (const e of EINKAEUFE) {
     ok(!/^(ein|der) (\S+ )?\S*(kuchen|boden|topf|kaktus|hund|flummi|kakao|apfel|stern|punsch|halter|elch|mann|crêpe)$/i.test(e.t), `„Mitleidskauf …: ${e.t}“`);
     ok(LAEDEN[e.laden], `„${e.t}“: Den Laden ${e.laden} gibt es nicht`);
     // (auf dem Weihnachtsmarkt ist belegt, was es kostete, bis zum Elch für 15 €)
     ok(e.preis === undefined || (e.preis > 0 && e.preis <= (e.ort ? 15 : LAEDEN[e.laden][1][1]) && Number.isInteger(e.preis * 100)), `„${e.t}“ kostet ${e.preis} €`);
-    ok(e.laden === 'weihnachtsmarkt' ? MARKT_ORTE[e.ort] : e.ort === undefined, `„${e.t}“: In ${e.ort} war Adam auf keinem Weihnachtsmarkt`);
+    if (e.laden === 'weihnachtsmarkt') ok(MARKT_ORTE[e.ort], `„${e.t}“: In ${e.ort} war Adam auf keinem Weihnachtsmarkt`);
+    // (sonst heißt ort: nur dort. Dann steht dieser Laden auch dort an der Parklücke, und es ist genau das, was er dort kauft)
+    else ok(!e.ort || (LADEN_ORTE[e.ort]?.laden === e.laden && LADEN_ORTE[e.ort].t.includes(e.t)), `„${e.t}“: An der Parklücke in ${e.ort} gibt es das nicht`);
   }
   for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
-    const n = EINKAEUFE.filter((e) => e.laden === laden).length;
-    ok(n >= 3 && lo > 0 && hi > lo && /^(im|in|am|an|beim|bei) /.test(wo), `${laden}: ${n} Dinge ${wo} für ${lo} bis ${hi} €`);
+    // (die beiden Stände, die es nur an der Parklücke gibt, haben fast überall dasselbe: einen Magneten und die Tüte, in der
+    // jedes Mal etwas anderes ist)
+    const n = EINKAEUFE.filter((e) => e.laden === laden && (laden === 'weihnachtsmarkt' || !e.ort)).length;
+    ok(n >= (BAUKASTEN.includes(laden) ? 3 : 1) && lo > 0 && hi > lo && /^(im|in|am|an|beim|bei) /.test(wo), `${laden}: ${n} Dinge ${wo} für ${lo} bis ${hi} €`);
   }
+  ok(SCAMTUETE.length >= 12, `in den Scambetrugstüten sind nur ${SCAMTUETE.length} verschiedene Dinge`);
   ok(MYSTERYBOX.filter((e) => e.art === 'witz').length === 1 && WITZE.length >= 5, 'in der Mysterybox liegt kein Flachwitz (oder es gibt keine)');
   ok(MEGAFON_WUENSCHE.length === MEGAFON.length && BRUNNEN_MEGAFON.some((t) => t === 'Wir sind erfolgreich in {ort} angekommen!'), 'das Megafon ruft etwas anderes');
 }
@@ -200,7 +210,7 @@ try {
   // die Läden: jeder mit seinem eigenen Stapel. Auf dem Weihnachtsmarkt einmal in Köln, wo Adam nichts gekauft hat (dort
   // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das). Dort kauft Mini Adam nicht nebenbei,
   // sondern in einer Szene (game/marktkauf.js; was der Chat dazu sagt, prüft tools/marktkauf-test.mjs)
-  const vonDort = [...new Set(EINKAEUFE.filter((e) => e.ort).map((e) => e.ort))];
+  const vonDort = [...new Set(EINKAEUFE.filter((e) => e.laden === 'weihnachtsmarkt').map((e) => e.ort))];
   ok(vonDort.length === 13 && !vonDort.includes('Köln'), `Einkäufe von ${vonDort.length} Weihnachtsmärkten: ${vonDort}`);
   for (const ort of ['Köln', ...vonDort]) {
     const laden = 'weihnachtsmarkt';
@@ -221,8 +231,23 @@ try {
     }
     runden(`${laden} in ${ort}`, dinge, kam);
   }
-  for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN).filter(([l]) => l !== 'weihnachtsmarkt')) {
-    const dinge = EINKAEUFE.filter((e) => e.laden === laden);
+  // die Läden an der Parklücke, wieder in einer Szene: Wo Adam etwas gekauft hat, gibt es genau das, sonst alles, was nicht
+  // an einen anderen Ort gehört
+  for (const [key, { laden, t }] of Object.entries(LADEN_ORTE)) {
+    ok(places.some((p) => p.key === key) && LADEN_ARTEN[laden] && t.length > 0 && t.every((x) => EINKAEUFE.some((e) => e.laden === laden && e.t === x && (!e.ort || e.ort === key)) && LADEN_SZENE[x]), `${key}: ${t} (${laden})`);
+    ok(ladenDinge(laden, key).map((e) => e.t).join() === t.join(), `${key}: Im Laden gibt es ${ladenDinge(laden, key).map((e) => e.t)} statt ${t}`);
+  }
+  for (const laden of Object.keys(LADEN_ARTEN)) {
+    const dinge = ladenDinge(laden, 'Hanau');
+    ok(dinge.length > 0 && dinge.every((e) => e.laden === laden && !e.ort), `${laden}: In Hanau gibt es ${dinge.map((e) => e.t).join(', ') || 'nichts'}`);
+  }
+  // die Läden am Straßenrand, im Vorbeigehen. Was es nur in Berlin gab, gibt es in Hanau nicht, und in Berlin nur das
+  for (const [laden, key] of EINKAEUFE.filter((e) => e.ort && BAUKASTEN.includes(e.laden)).map((e) => [e.laden, e.ort])) {
+    const da = spiel(laden).gags.angebot(laden, places.findIndex((p) => p.key === key));
+    ok(da.length > 0 && da.every((e) => e.ort === key), `${laden} in ${key}: ${da.map((e) => e.t)}`);
+  }
+  for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN).filter(([l]) => BAUKASTEN.includes(l))) {
+    const dinge = EINKAEUFE.filter((e) => e.laden === laden && !e.ort);
     const g = spiel(laden);
     const kam = [];
     for (let i = 0; i < 3 * dinge.length; i++) {

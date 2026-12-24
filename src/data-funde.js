@@ -310,7 +310,7 @@ export const EINKAEUFE = [
  * und „Zu der Scambetrugstüte gehört aber auch das Unboxing“): nur Dinge, die in Adams Tüten von 2024 und 2025 und in den
  * Retourentüten von 2026 wirklich drin waren. Mini Adam packt am Stand aus (game/marktkauf.js), am Rand steht t.
  * satz: was Adam beim Auspacken genau zu diesem Ding gesagt hat („…“: Der Satz ging dort weiter) · ding: das Modell
- * (models/mitbringsel.js) · c: was danach jemand im Chat schreibt.
+ * (models/mitbringsel.js) · c: was danach jemand im Chat schreibt · zeit: nur in dieser Zeit ist es drin (game/festzeit.js).
  */
 export const SCAMTUETE = [
   // aus einer Retourentüte, das erste Ding daraus: „So, das ist 25 Euro Artikel“
@@ -320,7 +320,8 @@ export const SCAMTUETE = [
   { t: 'ein Hochglanzreiniger', ding: 'reiniger', satz: '… damit können wir die Kamera sauber machen.', c: 'Endlich, die Kamera hat es nötig 📷✨😂', q: 'H8FS-SJu4rQ?t=123' },
   // online teurer gekauft, als die ganze Tüte kostete
   { t: 'ein Zauberstab', ding: 'zauberstab', satz: 'Also der Stab an sich ist schon der übelste Scambetrug.', c: 'Ein Zauberstab! Simsalabim, 20 € verschwunden 🪄😂', q: 'jKAoJwmRK3o?t=165' },
-  { t: 'eine Weihnachtskugel', ding: 'weihnachtskugel', satz: 'Also ich feiere irgendwie kein Weihnachten.', c: 'Eine Kugel ohne Baum. Und ohne Weihnachten 🎄😂', q: 'jKAoJwmRK3o?t=215' },
+  // (die Tüten verkaufte er im April. Im Spiel kommt sie nur im Advent, wie aller Weihnachtsschmuck)
+  { t: 'eine Weihnachtskugel', ding: 'weihnachtskugel', zeit: 'advent', satz: 'Also ich feiere irgendwie kein Weihnachten.', c: 'Eine Kugel ohne Baum. Und ohne Weihnachten 🎄😂', q: 'jKAoJwmRK3o?t=215' },
   { t: 'eine Pappkrone', ding: 'krone', satz: 'Ich bin da auf der TwitchCon noch irgendwie eine Stunde damit rumgerannt.', c: 'Alle verbeugen, König Mini Adam hat eine Krone 👑😂', q: 'qprz8VpPekI?t=80' },
   { t: 'ein LED-Streifen', ding: 'ledstreifen', satz: 'Das war im Retourenautomat und das spricht dann damit für sich.', c: 'Den hat schon mal jemand zurückgeschickt 💡😂', q: 'qprz8VpPekI?t=325' },
   // „Sozusagen ein Verpackungsscam“

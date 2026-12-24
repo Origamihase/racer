@@ -1,6 +1,6 @@
 // Die Listen zum Nachlesen neu schreiben, jeder Text mit Anlass und Fundstelle: node tools/aufschriften-liste.mjs
 //   plan/AUFSCHRIFTEN.md (Fahrzeuge, Gebäude, Banner) · plan/SPENDENTEXTE.md (Spendentexte und Berufe) ·
-//   plan/FUNDSTUECKE.md (Mysterybox, Paket, Mitleidskäufe, Megafon)
+//   plan/FUNDSTUECKE.md (Mysterybox, Paket, Mitleidskäufe, Scambetrugstüte, Megafon)
 import { writeFileSync } from 'node:fs';
 import { tabelle as aufschriften } from './lib/aufschriften-liste.mjs';
 import { tabelle as fundstuecke } from './lib/fundstuecke-liste.mjs';

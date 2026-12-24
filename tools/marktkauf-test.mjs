@@ -80,7 +80,7 @@ for (const e of einkaeufe) {
   // der Chat wiederholt nicht, was eben gesprochen wurde, und es bleibt genug, was er dazu sagen kann
   const worte = saetze.map(([, text]) => text);
   ok(!doppelt(e.c, worte), `„${e.t}“: Der Chat wiederholt „${e.c}“`);
-  const danach = Marktkauf.prototype.danach(szene);
+  const danach = Marktkauf.prototype.danach(szene, MARKT_KAUF);
   ok(danach.length >= 4 && danach.every((l) => MARKT_KAUF.includes(l) && !doppelt(l, worte)), `„${e.t}“: Danach schreibt der Chat ${danach}`);
   const secs = dauer(szene);
   ok(secs >= 8.5 && secs <= 16.5, `„${e.t}“: Die Szene dauert ${secs.toFixed(1)} s`);
@@ -192,17 +192,12 @@ for (const key of orte) {
       T.step(3);
       ok(!druck(T) && !T.g.markt.run && !T.g.gags.mitleid.n, `${wo}: Angebot oder Kauf ${name}`);
     }
-    // … und weder außerhalb der Marktzeit noch, solange der Ort nicht geplant ist
+    // … und nicht, solange der Ort nicht geplant ist
     const O = spiel([sec], () => null);
     O.trip.s = mitte;
     O.g.player.x = 9;
     O.step(1);
     ok(!druck(O) && !O.g.markt.run && !O.log.toast.length, `${wo}: Szene ohne gebauten Ort`);
-    MARKTZEIT.zeit = '';
-    const A = an(mitte, 9);
-    A.step(1);
-    ok(!druck(A) && !A.g.markt.run && !A.log.toast.length, `${wo}: Szene außerhalb der Marktzeit`);
-    MARKTZEIT.zeit = 'winter';
     // Die ganze Karosserie, auch die beim Rückwärtsfahren ausschwenkenden Ecken.
     const autos = parkend(sec, plan);
     for (const [s, x] of [[b.s0, PARK.links], [b.s0, PARK.rechts], [mitte, 9], [b.s1, PARK.links], [b.s1, PARK.rechts]]) {
