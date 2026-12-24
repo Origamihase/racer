@@ -149,6 +149,21 @@ Hinter 31 Orten steht eine Burg am Hang ([burgen.js](../src/world/kit/burgen.js)
 
 Nicht gebaut ist, was nur an einer einzelnen Burg vorkommt, etwa der Fachwerkgiebel auf Stahleck oder die Felsschichten unter dem Bock in Luxemburg.
 
+## Türme am Flussufer
+
+Zwei Kirchtürme stehen als Kulisse hinter den Häusern am Ufer (`src/world/kit/uferhaus.js`). Sie sind keine Wahrzeichen mit
+Halt. Die Maße stehen in der deutschen Wikipedia, angesehen am 24.12.2026. First und Traufe der Schiffe des Kaiserdoms sind
+nach Fotos geschätzt.
+
+| Ort | Turm | Quelle | Maße |
+| --- | --- | --- | --- |
+| Frankfurt am Main | Westturm des Kaiserdoms | [Kaiserdom St. Bartholomäus](https://de.wikipedia.org/wiki/Kaiserdom_St._Bartholomäus) | 94,75 m hoch; zwei quadratische Geschosse bis 24 und bis 42 m, darüber das Achteck, die Plattform bei 66 m, Kuppel und Laterne; roter Mainsandstein; Querhaus 64 m lang |
+| Köln | Vierungsturm von Groß St. Martin | [Groß St. Martin](https://de.wikipedia.org/wiki/Groß_St._Martin) | 75,20 m hoch, First 29,30 m, Traufe 21,10 m, die Kirche 55,50 m lang; vier achteckige Ecktürme, drei Konchen |
+
+Die Häuser davor sind erfunden, nach dem Bild der Ufer auf Fotos (Wikimedia Commons, nur angesehen): der Frankfurter Mainkai mit
+hellen Putzhäusern unter Schiefer und rotem Sandstein, der Kölner Rheingarten mit bunten Giebelhäusern, der Hamburger Hafenrand
+mit Speichern aus Backstein und Kontorhäusern.
+
 ## Bildvorlagen
 
 Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten, Dachformen und Farben dienten. Zu jedem Foto stehen Urheber und Lizenz auf der verlinkten Dateiseite. Die Modelle bestehen aus eigener Geometrie. Das Spiel liefert keine Fotos mit und lädt keine nach.

@@ -204,7 +204,8 @@ for (const { p, len, rv } of towns) {
       // Uferblock: vom Gehweg der Straße bis hinter das Stück
       if (box[3] > rv.half + rv.bank) {
         for (const sg of [-1, 1]) {
-          const court = plan.riverside.aprons.filter((a) => a.lx < 0 && a.X < box[0] && Math.min(a.D0 * sg, a.D1 * sg) <= rv.half + rv.bank + 1e-9 && Math.max(a.D0 * sg, a.D1 * sg) > box[3]);
+          // (was erst weiter draußen beginnt, a.X0, gehört zur Front am Ufer: ufer-plan.js)
+          const court = plan.riverside.aprons.filter((a) => a.lx < 0 && a.X < box[0] && !(a.X0 < box[0]) && Math.min(a.D0 * sg, a.D1 * sg) <= rv.half + rv.bank + 1e-9 && Math.max(a.D0 * sg, a.D1 * sg) > box[3]);
           ok(court.length === 1, `${what}: sein Ufer liegt ${sg < 0 ? 'diesseits' : 'jenseits'} unter einem gepflasterten Vorplatz`);
         }
       }
@@ -225,8 +226,9 @@ for (const { p, len, rv } of towns) {
     for (const o of others) {
       const oX = riverAlong(rv, o.fp.cx, -o.fp.cz);
       const oD = riverCross(rv, o.fp.cx, -o.fp.cz);
-      const r = Math.hypot(o.fp.hw, o.fp.hd);
-      const inside = oX + r > box[0] && oX - r < box[1] && oD + r > box[2] && oD - r < box[3] && Math.abs(oD) > rv.half;
+      // (Häuser am Ufer stehen gedreht wie der Fluss: Breite und Tiefe genau)
+      const [rX, rD] = o.ufer ? [o.fp.hw, o.fp.hd] : [Math.hypot(o.fp.hw, o.fp.hd), Math.hypot(o.fp.hw, o.fp.hd)];
+      const inside = oX + rX > box[0] && oX - rX < box[1] && oD + rD > box[2] && oD - rD < box[3] && Math.abs(oD) > rv.half;
       // (Laternen der Straße und Bäume des Uferwegs stehen neben dem Stück, nie darin)
       ok(!inside, `${what}: ${o.name} bei u ${(-o.z).toFixed(0)}, x ${o.x.toFixed(1)} steht in seinem Kasten`);
     }

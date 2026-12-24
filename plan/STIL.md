@@ -299,6 +299,24 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     keine Fernform. Geparkte Wagen wechseln früher: Die volle Form haben höchstens acht zugleich bis 28 m vor dem Auge,
     die mittlere reicht bis 100 m, im Rückspiegel bis 40 m (`STAND` in `src/world/kit/standwagen.js`).
   - Häuser: Fernform ab 260 m; Hinterhäuser der 2. und 3. Reihe in eigener schlichter Form (B9b).
+  - Großstädte (ab 300.000 Einwohnern, 24.12.2026): geschlossene Zeilen aus Stadthäusern mit fünf bis dreizehn Geschossen
+    (`stadthaus.js`), dazwischen Querstraßen, gepflasterte Plätze und höchstens so viele Hochhäuser, wie die Stadt wirklich hat
+    (`hochhaus-liste.js`, mit Quelle). Wie eine Stadt aussieht, steht in ihrer Zeile in `grossstadt-bild.js`, nach Fotos ihrer
+    echten Hauptstraße: Bauweisen, Wandfarben, Allee, Anteil der Neubauten, Länge der Blöcke. Wer eine Stadt ändert, sieht sich
+    vorher das Original an. Keine zwei sehen gleich aus, und die kleinen Brunnenplätze liegen in jeder woanders
+    (`grossstadt-plan.js` `plaetze`, geprüft in `grossstadt-test`).
+    Ein Dach endet im Gesims oder liegt sichtbar auf Sparren, keine Kante schwebt davor, und die Wand hat unter dem Dach einen
+    Deckel (`kasten(…, deckel)`): Durch einen Spalt von einem Zentimeter scheint die Sonne und malt Punkte in den Schatten.
+  - Vorstädte (24.12.2026): An der Zufahrt jeder Großstadt stehen auf den letzten 400 m die Häuser ihrer Vorstadt, hinter ihr
+    die ersten dahinter, erst dann beginnt der Wald. Was wo steht, sagt die Zeile der Stadt in `vorstadt-bild.js`, nach Fotos
+    ihrer echten Vorstädte. Die Häuser baut `siedlung.js` (Scheiben, Türme, Zeilen) und `siedlung-haus.js` (Reihen- und
+    Einzelhäuser), den Plan rechnet `vorstadt-plan.js`: Fußweg, Laternen, Wege zu den Haustüren, Parkplätze mit Einfahrt.
+    Auf den Fußwegen gehen Leute, vor großen Wohnhäusern mehr als vor Bungalows (`vorstadt-leben.js`).
+  - Flussufer in Frankfurt, Köln und Hamburg (24.12.2026): an beiden Ufern Haus an Haus (`uferhaus.js`, `ufer-plan.js`), nah und
+    fern in derselben Form, denn man sieht sie aus 20 bis 400 m. Die Uferstraße davor mündet in die Hauptstraße, deren
+    Häuserzeile erst hinter ihr beginnt. Über den Dächern ragen der Westturm des Kaiserdoms und der Vierungsturm von Groß
+    St. Martin auf, nachts angestrahlt. Die Fenster spiegeln sich im Wasser, so weit Häuser stehen.
+  - Dieselben Fenster leuchten nah und fern: Was die Fernform weglässt, bleibt auch in der Nahform dunkel (`licht: false`).
   - Menschen: ein Grundkörper im Maß 1 : 4 (bis zum 23.12.2026 1 : 4,5, B11) mit Gelenken, Gesicht, Händen und eigener
     Kleidung (`src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in
     `src/world/kit/leben.js`). Prall gestopft wie Stoffpuppen: runder Kopf direkt auf dem Kragen, Knopfaugen, Stupsnase,

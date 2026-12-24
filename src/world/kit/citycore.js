@@ -2962,7 +2962,8 @@ export function* geoRaten(items, { teilen = true } = {}) {
     const dach = it.roof ?? info.roofCol ?? 0xffffff;
     put(M, it.g.tint, it, lin(stil(wand, BAUTEN.has(info.kind))), gemauert(info, wand) ? BACKSTEIN : 0);
     put(M, it.g.fixed, it, ONE);
-    put(M, it.g.roof, it, lin(stil(dach)), dachart(dach));
+    // (info.glatt: kein Dach, sondern die bunten Balkone eines flachen Hauses, siedlung.js)
+    put(M, it.g.roof, it, lin(stil(dach)), info.glatt ? 0 : dachart(dach));
     put(G, it.g.gloss, it, ONE);
     put(Wt, it.g.water, it, ONE);
     put(L, it.g.light, it, ONE);

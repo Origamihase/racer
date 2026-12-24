@@ -27,6 +27,7 @@ import { bridgeCuts } from './bridgeplan.js';
 import { fieldsOf, CROPS } from './fieldplan.js';
 import { fieldTexture, FIELD_V } from './fieldtex.js';
 import { VERGE, VIS } from './querschnitt.js';
+import { vorstaedteVon } from './vorstadt.js';
 
 // die sichtbaren Querschnitte stehen in querschnitt.js (darauf baut auch bandplan.js); hier weitergereicht
 export { VERGE, VIS };
@@ -767,6 +768,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   }
   const n = ss.length;
   const X = ss.map((s) => crossSection(sec, prev, next, s, {}));
+  const vororte = vorstaedteVon(sec, prev, next);
   const O = ss.map(off);
   const Z = ss.map((s) => -(s - sRef));
   const asph = new GeoBuf();
@@ -929,6 +931,21 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
     seitenStreifen(1, (i) => X[i].aR + O[i] - 0.02, (i) => X[i].aR + O[i] + X[i].verge, (i) => !onBridge(ss[i]));
     // links (im Bogen nur bis zur Winkelhalbierenden des Keils)
     seitenStreifen(-1, (i) => X[i].aL + O[i] + 0.02, (i) => (inCurve ? Math.max(X[i].aL + O[i] - X[i].verge, wedge(ss[i])) : X[i].aL - X[i].verge), (i) => X[i].vergeL && !onBridge(ss[i]));
+    // In einer Vorstadt neben der Autobahn geht der Rasen bis hinter die Häuser weiter, genau wie der Boden (vorstadt.js rasen)
+    for (const v of vororte) for (const side of [1, -1]) {
+      let vorher = null;
+      for (let i = 0; i < n; i++) {
+        const breit = v.rasen(ss[i], side);
+        if (!breit) {
+          vorher = null;
+          continue;
+        }
+        const xi = side > 0 ? X[i].aR + X[i].verge : X[i].aL - X[i].verge;
+        const reihe = [xi, xi + side * breit].map((x) => grass.vert(x, 0, Z[i], 0, 1, 0, x / 7, (ss[i] - gBase) / 7, 1));
+        if (vorher) upQuad(grass, vorher[0], vorher[1], reihe[1], reihe[0]);
+        vorher = reihe;
+      }
+    }
   }
 
   // --- Gehweg und Bordstein (Ortsdurchfahrt) ---------------------------------------------------------------------
@@ -1030,6 +1047,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   }
 
   // --- Leitpfosten alle 50 m ---------------------------------------------------------------------------------------
+  // (in einer Vorstadt stehen Laternen statt ihrer, kit/vorstadt-plan.js)
   if (!X[0].kerb) {
     const k0 = Math.ceil(sa / 50);
     for (let k = k0; k * 50 < sb; k++) {
@@ -1042,6 +1060,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
       for (const side of [-1, 1]) {
         if (side < 0 && inCurve && x.aL + o - 1.0 < wedge(s) + 0.3) continue;
         if (side < 0 && inMouth) continue;
+        if (vororte.some((v) => v.tiefeBei(s, side) > 0)) continue;
         const xp = side < 0 ? x.aL - (x.rails ? 1.0 : 0.75) : x.aR + (x.rails ? 1.0 : 0.75);
         delineator(solid, xp + o, z, side);
       }

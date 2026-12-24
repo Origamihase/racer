@@ -18,6 +18,7 @@ import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 import { KETTE, kettenImWeg, kettenStellen, planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
 import { glatt, grossstadt } from './grossstadt-plan.js';
+import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { amStueck, inHuelle } from '../../util.js';
 
@@ -309,7 +310,8 @@ function* planWalkers(plan, infoOf, wet, seed) {
   // (das Pflaster einer Querstraße ist Boden wie der Gehweg selbst: Es beginnt an der Hausflucht, 9 cm neben der Spur mit Hund)
   const solid = plan.items.filter((it) => !it.walker && !/^(pavement|plaza|lawn|gasse)/.test(it.name) && it.fp && it.fp.h > 0.1);
   const boxes = solid.map((it) => ({ it, b: aabb(it.fp.thin ?? it.fp) }));
-  const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
+  // (nicht die hinteren Reihen und die Fronten am Fluss: Deren Flucht kreuzt den Gehweg, vor ihrer Wand geht hier niemand)
+  const haeuser = plan.items.filter((it) => !it.tiefe && infoOf(it.name).vor);
   // (die Angaben der Häuser einmal je Art: Der Weg jedes Gehenden fragt sie alle 0,25 m ab, Code-Audit 11 R4-X2)
   const infoHaus = ((m) => (n) => m.get(n) ?? m.set(n, infoOf(n)).get(n))(new Map());
   for (const it of plan.items) {
@@ -752,6 +754,7 @@ export function* planOrt(place, opts = {}) {
   const wet = [];
   const band = {}; // sein Band je Seite (1 rechts, −1 links): Wahrzeichen am Ufer weiten es
   const taken = []; // Uferstücke { sg (Ufer, 0 = beide), X0, X1 }, die ein Wahrzeichen belegt: dort kein Baum, keine Bank
+  const muendungen = []; // wo eine Uferstraße in die Straße mündet (wie gaps, unten)
   if (river) {
     plan.river = river;
     // was der Flussbau für die Wahrzeichen am Ufer braucht (river.js buildRiver): Kaiflächen und offene Uferstücke
@@ -762,6 +765,14 @@ export function* planOrt(place, opts = {}) {
       busy.push(band[side]);
       const [w0, w1] = riverSpan(river, sx(side, 0), sx(side, lineD), river.bank);
       wet.push({ side, u0: w0, u1: w1 });
+      // Uferstraßen (ufer-plan.js) reichen bis an den Gehweg: Die Häuserzeile beginnt erst dahinter
+      for (const { sg, von, bis, hinter } of uferstrassen(place.key, side)) {
+        const [a, b] = riverSpan(river, sx(side, lineD), sx(side, lineD + 15), hinter);
+        if (sg < 0) band[side].u0 = Math.min(u0, a);
+        else band[side].u1 = Math.max(u1, b);
+        const us = [0, lineD].flatMap((d) => [von, bis].map((t) => river.u + ((sx(side, d) - river.x) * river.sin + sg * (river.half + t)) / river.cos));
+        muendungen.push({ side, u: Math.min(...us), breit: Math.max(...us) - Math.min(...us), stummel: false });
+      }
     }
     // Wahrzeichen am Wasser, in Flusskoordinaten gesetzt und wie der Fluss gedreht. hw: halbe Breite der Straße samt
     // Gehwegen; stX: wo die Straßenmitte die Lage D quer zum Fluss kreuzt (sie läuft schräg über die Ufer – der
@@ -1120,6 +1131,17 @@ export function* planOrt(place, opts = {}) {
       const Q = riverCross(river, it.x, -it.z);
       return info.river ? [X - info.d, X, -info.w / 2, info.w / 2] : [X - info.w / 2, X + info.w / 2, Q - info.d, Q];
     }) : [];
+    // … und was der Flussbau pflastert (Uferstraßen und Vorplätze: ufer-plan.js): Darüber liegen kein Hof und keine Gasse
+    const pflaster = river ? plan.riverside.aprons.map((a) => {
+      const an = [a.D0, a.D1].map((q) => a.X0 ?? (a.lx + q * river.sin) / river.cos);
+      return [Math.min(...an, a.X), Math.max(...an, a.X), Math.min(a.D0, a.D1), Math.max(a.D0, a.D1)];
+    }) : [];
+    const aufPflaster = (b) => {
+      if (!pflaster.length) return false;
+      const e = [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].map(([x, z]) => [riverAlong(river, x, -z), riverCross(river, x, -z)]);
+      const [laengs, quer] = [0, 1].map((i) => e.map((q) => q[i]));
+      return pflaster.some((k) => Math.max(...laengs) > k[0] && Math.min(...laengs) < k[1] && Math.max(...quer) > k[2] && Math.min(...quer) < k[3]);
+    };
     // Brunnen am Gehweg (Trinkbrunnen): auch an sie stößt nichts
     for (const it of plan.items) if (it.fountain !== undefined) hoch.push(aabb(it.fp));
     const neu = [];
@@ -1193,7 +1215,7 @@ export function* planOrt(place, opts = {}) {
       yield;
       if (!g.stummel || gesperrt(g.side, g.u, g.u + g.breit)) continue;
       const lane = aabbOf(g.side, lineD, lineD + QUER.lang, g.u, g.u + g.breit);
-      if (hoch.some((q) => touches(q, lane)) || (river && riverHits(river, lane[0], lane[1], -lane[3], -lane[2], river.bank + 2))) continue;
+      if (hoch.some((q) => touches(q, lane)) || aufPflaster(lane) || (river && riverHits(river, lane[0], lane[1], -lane[3], -lane[2], river.bank + 2))) continue;
       // (nicht durch das Pflaster eines Brunnenplatzes: Gasse und Platz lägen auf einer Höhe und flimmerten)
       if (plan.squares.some((q) => touches(aabbOf(q.side, q.d0, q.d1, q.u0, q.u1), lane))) continue;
       // (und nicht dort, wo das Giebelhaus an ihrem Ende ein Wahrzeichen verstellte: Ohne es endete die Gasse im Leeren)
@@ -1280,6 +1302,7 @@ export function* planOrt(place, opts = {}) {
           if (bodenAlt.some((q) => touches(q, b))) continue;
           if (neu.some((q) => touches(q, b)) || stummel.some((q) => touches(q, b)) || skyBoxes.some((q) => touches(q, b))) break;
           if (river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank)) break;
+          if (aufPflaster(b)) continue;
           if (T.boden !== false) hof.push(tiefe(add(sp > 0 ? 'lawn' : T.garten && trnd() < 0.35 ? plazaKind : boden, sx(side, d), 0, -(u + 4), 0)));
           if (sp > 0) {
             if (d - 3 >= sp && trnd() < 0.5) pflanze(add(baum(), sx(side, d - 1 + trnd() * 2), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
@@ -1597,7 +1620,7 @@ export function* planOrt(place, opts = {}) {
     const r = Math.min(infoOf(l.name).w, 160) / 2 + 70;
     return [l.u - r, l.u + r];
   }) : [];
-  const gaps = []; // Querstraßen { side, u: wo die Lücke beginnt, breit, stummel: führt ein Stummel hinein }
+  const gaps = muendungen; // Querstraßen { side, u: wo die Lücke beginnt, breit, stummel: führt ein Stummel hinein }
   const stummelRnd = rng(hashKey('Stummel ' + (place.key ?? place.name ?? 'Ort')));
   if (stadt) {
     const altstadt = () => reg(pick(srnd, OLD_TOWN));
@@ -1766,7 +1789,9 @@ export function* planOrt(place, opts = {}) {
         if (rnd() < 0.7) {
           const nm = small[k++ % small.length];
           const si = infoOf(nm);
-          if (!onSquare(u + 9)) add(nm, sx(side, lineD - Math.max(si.d, si.w) / 2 - 0.15), top, -(u + 9), toRoad(side) + (nm === 'bikeStand' ? Math.PI / 2 : 0));
+          // (in der Großstadt nicht mitten in der Einmündung einer Querstraße)
+          const halb = Math.max(si.d, si.w) / 2;
+          if (!onSquare(u + 9) && !inQuerstrasse(u + 9 - halb, u + 9 + halb)) add(nm, sx(side, lineD - Math.max(si.d, si.w) / 2 - 0.15), top, -(u + 9), toRoad(side) + (nm === 'bikeStand' ? Math.PI / 2 : 0));
         }
         yield;
         // Fußgänger auf dem Gehweg
@@ -1813,7 +1838,9 @@ export function* planOrt(place, opts = {}) {
     leer: (side, u) => [...plan.squares, ...keep].some((q) => q.side === side && u > q.u0 - 1 && u < q.u1 + 1),
   }));
   // Kleinkram, der in einer Türstufe, Treppe, einem Erker oder einer Auslage stünde, rückt zur Seite (vorbauRaeumen)
-  if (opts.vorbau !== false) yield* vorbauRaeumen(plan, infoOf);
+  // (in der Großstadt nicht in die Einmündung einer Querstraße)
+  const muendung = (b) => !!stadt && gaps.some((g) => b[0] + b[1] > STREET.curbL + STREET.curbR === g.side > 0 && -b[2] > g.u && -b[3] < g.u + g.breit);
+  if (opts.vorbau !== false) yield* vorbauRaeumen(plan, infoOf, muendung);
   // SkylineTV-LIVE-Stadt: Straßenschilder mit den Namen der Zuschauer (modellstadt.js strassenNamen) an jeder Querstraße
   // und an der Ecke jedes Brunnenplatzes, die Tafel quer über den Gehweg: Man liest sie beim Heranfahren. Sie stehen mit
   // der Hochbahn in plan.modell.bauten (city.js setzt sie in die Ortsstücke); in plan.texts nur für Navi und Prüfstände
@@ -1870,6 +1897,20 @@ export function* planOrt(place, opts = {}) {
         }
       }
     }
+  }
+
+  // --- 5a. Die Ufer von Main, Rhein und Elbe: an beiden eine Front aus Häusern links und rechts der Brücke (ufer-plan.js)
+  if (stadt && river && opts.tiefe !== false) {
+    const hw = (STREET.curbR - STREET.curbL) / 2 + STREET.pave;
+    const hoehe = (it) => (it.fp ? it.fp.h : 0);
+    yield* inHuelle(stumm, planUfer({
+      river, key: place.key, hw, infoOf, rng, touches, kasten: (it) => aabb(it.fp), setze: add, baum: (r) => tree(pick(r, ['streetTree', 'streetTree2'])),
+      weg: () => plan.items.pop(), ab: hw + 7 + RIVERSIDE.trees * RIVERSIDE.step, riverside: plan.riverside,
+      steht: plan.items.filter((it) => hoehe(it) > 2 && !it.river).map((it) => aabb(it.fp)),
+      zeile: plan.items.filter((it) => HOUSE_KINDS.has(infoOf(it.name).kind) && !it.river).map((it) => aabb(it.fp)).filter((b) => Math.min(Math.abs(b[0] - sx(1, lineD)), Math.abs(b[1] - sx(-1, lineD))) < 4),
+      frei: (it, b) => !imBlick(it.x > STREET.curbL ? 1 : -1, b) && !skyBoxes.some((q) => touches(q, b)) &&
+        !plan.squares.some((q) => touches(aabbOf(q.side, q.d0, q.d1, q.u0, q.u1), b)),
+    }));
   }
 
   // --- 5b. Stadttiefe (Stylized 3D, Paket B9b): zweite und stellenweise dritte Häuserreihe, Lücken hinter Parks und
@@ -2108,7 +2149,7 @@ export function vorbauHaus(haeuser, infoOf, it) {
   }
   return null;
 }
-function* vorbauRaeumen(plan, infoOf) {
+function* vorbauRaeumen(plan, infoOf, muendung) {
   const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
   const fest = plan.items.filter((it) => !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > STREET.top + 0.05);
   const imVorbau = (it) => vorbauHaus(haeuser, infoOf, infoOf(it.name).kind === 'person' ? amBoden(it) : it) ?? vorSchild(haeuser, infoOf, it);
@@ -2140,6 +2181,7 @@ function* vorbauRaeumen(plan, infoOf) {
       return [it, ...auf].every((t) => {
         if (imVorbau(t)) return false;
         const b = aabb(t.fp);
+        if (fig.kind !== 'person' && muendung(b)) return false;
         return fest.every((o) => o === it || auf.includes(o) || weg.has(o) || !touches(aabb(o.fp.thin ?? o.fp), b));
       });
     };

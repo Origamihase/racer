@@ -22,6 +22,7 @@
 //   6. In den Orten darunter und in der SkylineTV-LIVE-Stadt steht nichts davon.
 // node tools/grossstadt-test.mjs [Ort,Ort]      ZEIGE=1 nennt die Zahlen jeder Stadt
 import { installDom } from './lib/fakedom.mjs';
+import { TEILE, durchschein, tris } from './lib/durchschein.mjs';
 
 installDom();
 const { W } = await import('../src/curve.js');
@@ -92,8 +93,6 @@ for (const [name, [w, d]] of Object.entries(HOCHHAUS_MASSE)) {
 }
 
 // --- 3. Häuser und Türme: Höhe und Dreiecke -------------------------------------------------------------------------
-const TEILE = ['tint', 'fixed', 'gloss', 'water', 'light', 'roof'];
-const tris = (g) => TEILE.reduce((n, k) => n + (g?.[k] ? g[k].attributes.position.count / 3 : 0), 0);
 // Art → [Mittel nah, höchstens nah, Mittel fern, höchstens fern, Höhe ab]
 const BUDGET = {
   Stadthaus: [2050, 3100, 660, 1300, 20],
@@ -101,58 +100,6 @@ const BUDGET = {
   Hochhaus: [2000, 4200, 780, 1100, 60],
 };
 const artVon = (name) => (HOCHHAUS_MASSE[name] ? 'Hochhaus' : /-gross-eck[rl]$/.test(name) ? 'Eckhaus' : /-gross$/.test(name) ? 'Stadthaus' : null);
-/**
- * Wie viele Quadratmeter Licht durch ein Haus fallen, wenn die Sonne in Richtung [x, y, z] scheint, in Feldern von su × sv Metern
- * gezählt: { licht, innen }. licht: Strahlen, die auf keine Fläche von vorn treffen, aber innen auf eine Wand (ein dichtes Haus
- * hat nur die dünnen Kanten von Balkonen und Schildern); innen: die davon, die durch den Körper gehen, info: seine Maße.
- */
-function durchschein(g, [x, y, z], [su, sv], { w, d, eaves }) {
-  const l = Math.hypot(x, z);
-  const lang = Math.hypot(x, y, z);
-  const [u, v] = [[z / l, 0, -x / l], [(-y * x) / l, l, (-y * z) / l].map((q) => q / lang)];
-  const ecken = []; // je Dreieck sechs Zahlen, in Feldern
-  for (const k of ['tint', 'fixed', 'roof']) {
-    const p = g[k]?.attributes.position.array ?? [];
-    for (let i = 0; i < p.length; i += 3) ecken.push((u[0] * p[i] + u[2] * p[i + 2]) / su, (v[0] * p[i] + v[1] * p[i + 1] + v[2] * p[i + 2]) / sv);
-  }
-  const rand = [[Infinity, -Infinity], [Infinity, -Infinity]];
-  ecken.forEach((e, i) => {
-    const r = rand[i % 2];
-    if (e < r[0]) r[0] = e;
-    if (e > r[1]) r[1] = e;
-  });
-  const [s0, t0] = rand.map(([a]) => Math.floor(a));
-  const breit = Math.ceil(rand[0][1]) - s0 + 1;
-  const raster = new Uint8Array(breit * (Math.ceil(rand[1][1]) - t0 + 1)); // 1 von vorn getroffen, 2 von hinten, 3 beides
-  for (let i = 0; i < ecken.length; i += 6) {
-    const [ax, ay, bx, by, cx, cy] = [ecken[i] - s0, ecken[i + 1] - t0, ecken[i + 2] - s0, ecken[i + 3] - t0, ecken[i + 4] - s0, ecken[i + 5] - t0];
-    const f = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-    if (Math.abs(f) < 1e-6) continue;
-    const seite = f > 0 ? 2 : 1;
-    const [sBis, tBis] = [Math.floor(Math.max(ax, bx, cx)), Math.floor(Math.max(ay, by, cy))];
-    for (let t = Math.ceil(Math.min(ay, by, cy)); t <= tBis; t++) for (let s = Math.ceil(Math.min(ax, bx, cx)); s <= sBis; s++) {
-      if (((bx - ax) * (t - ay) - (by - ay) * (s - ax)) * f < -1e-9 || ((cx - bx) * (t - by) - (cy - by) * (s - bx)) * f < -1e-9 || ((ax - cx) * (t - cy) - (ay - cy) * (s - cx)) * f < -1e-9) continue;
-      raster[t * breit + s] |= seite;
-    }
-  }
-  // (ohne die gerundeten Hausecken)
-  const koerper = [[-w / 2 + 0.16, w / 2 - 0.16, x], [0.2, eaves - 0.03, y], [-d + 0.16, -0.16, z]];
-  let licht = 0;
-  let innen = 0;
-  for (let i = 0; i < raster.length; i++) {
-    if (raster[i] !== 2) continue;
-    licht++;
-    const [p, q] = [((i % breit) + s0) * su, (Math.floor(i / breit) + t0) * sv]; // ein Punkt des Strahls: p · u + q · v
-    let [von, bis] = [-Infinity, Infinity];
-    koerper.forEach(([lo, hi, r], a) => {
-      const o = p * u[a] + q * v[a];
-      von = Math.max(von, Math.min((lo - o) / r, (hi - o) / r));
-      bis = Math.min(bis, Math.max((lo - o) / r, (hi - o) / r));
-    });
-    if (bis > von) innen++;
-  }
-  return { licht: licht * su * sv, innen: innen * su * sv };
-}
 const SCHIRM = 2.5; // so hoch reicht die Spitze eines offenen Schirms
 /** Wie weit etwas tiefer als SCHIRM vor die Wand ragt, ohne dass das Profil des Hauses es kennt (Meter). */
 function ueberSchirmen(g, vor) {
@@ -256,7 +203,7 @@ for (const p of gross) {
   ok(fremd < 0 && anders.length === plan.items.length, `${p.name}: Kommt man anderswoher, steht statt ${plan.items[fremd]?.name} dort ${anders[fremd]?.name}`);
   // Hochhäuser und Läden
   const soll = hochhaeuserIn(p.key).zahl;
-  const tuerme = namen.filter((n) => HOCHHAUS_MASSE[n]).length;
+  const tuerme = plan.items.filter((it) => HOCHHAUS_MASSE[it.name] && !it.ufer).length; // (weiter weg am Fluss: stadtufer-test)
   ok(tuerme === soll, `${p.name}: ${tuerme} Hochhäuser statt ${soll}`);
   const laeden = new Set(namen.map((n) => n.split('@')[0]));
   for (const n of LAEDEN) ok(laeden.has(n), `${p.name}: kein ${n}`);
@@ -288,6 +235,8 @@ for (const p of gross) {
         ...plan.tiefe.sicht.filter((v) => v.side === side).map((v) => [v.u0 - ALT, v.u1 + ALT]),
         ...(plan.charge && side > 0 ? [[plan.charge.park[2], plan.charge.park[3]].map((z) => -z).sort((a, b) => a - b)] : []).map(([a, b]) => [a - 4, b + 2]),
         ...(plan.river ? [UFER(plan.river, side)] : []),
+        // (Hamburg: neben dem Hafen steht am Gehweg der erste Speicher der Uferfront, dahinter ist 5 m Pflaster: ufer-plan.js)
+        ...plan.items.filter((it) => it.ufer).map((it) => aabb(it.fp)).filter((b) => (side > 0 ? b[0] - STREET.curbR : STREET.curbL - b[1]) < FLUCHT + 3).map((b) => [-b[3] - 5, -b[2] + 5]),
       ].sort((a, b) => a[0] - b[0]);
       let [bis, loch] = [h.u1, 0];
       for (const [a, b] of [...frei, [n.u0, n.u0]]) {
@@ -301,7 +250,8 @@ for (const p of gross) {
   ok(doppelt <= 2, `${p.name}: ${doppelt}-mal stehen zwei gleiche Häuser nebeneinander`);
   ok(quer >= 5, `${p.name}: nur ${quer} Querstraßen`);
   // Die Allee: am Bordstein, im Abstand ihrer Stadt (Haltestellen, parkende Wagen, Laternen und Plätze lassen Lücken), nie vor
-  // einer Querstraße; in den Städten ohne Allee steht dort kein Baum. In der Einmündung parkt auch niemand
+  // einer Querstraße; in den Städten ohne Allee steht dort kein Baum. In der Einmündung parkt auch niemand, und es stehen
+  // weder Briefkasten noch Fahrradständer darin (vor dem 24.12.2026 war das in 144 von 858 so)
   const { baum } = stadtbild(p.key);
   const amBordstein = plan.items.filter((it) => !it.tiefe && city.info(it.name).kind === 'tree' && Math.abs((it.x > 7 ? it.x - STREET.curbR : STREET.curbL - it.x) - 2.05) < 0.3);
   const voll = baum ? (amBordstein.length * baum.abstand) / (2 * len) : 0;
@@ -314,6 +264,8 @@ for (const p of gross) {
     ok(!t, `${p.name}: Ein Baum steht in der Querstraße bei u ${q.u}`);
     const wagen = plan.items.find((it) => city.info(it.name).kind === 'car' && (it.x > 7) === (q.side > 0) && Math.abs(-it.z - q.u) < 6 && Math.abs(it.x - 7.45) < 7);
     ok(!wagen, `${p.name}: ${wagen?.name} parkt in der Querstraße bei u ${q.u}`);
+    const klein = plan.items.find((it) => city.info(it.name).kind === 'small' && !it.walker && (it.x > 7) === (q.side > 0) && Math.abs(-it.z - q.u) < 4.5 && Math.abs(it.x - 7.45) < 8.6);
+    ok(!klein, `${p.name}: ${klein?.name} steht mitten in der Einmündung bei u ${q.u}`);
   }
   // vor keinem Ladenschild steht etwas so Hohes (was weiter weg ist, Bäume und die Laternen am Rand eines Platzes, zeichnet das
   // Beweisfoto nicht)

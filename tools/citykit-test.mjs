@@ -15,6 +15,7 @@
 // Prüfstand prüft alles andere. CITYKIT_TEIL=alle node tools/citykit-test.mjs prüft alles in einem Lauf.
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { ineinander } from './lib/grundriss.mjs';
 
 // Minimaler DOM-Ersatz: die Baukästen malen ihre Schilder auf Canvas (hier ohne Bild)
 const ctx = new Proxy({}, {
@@ -182,7 +183,7 @@ for (const [key, name, lat, lon, cc, n, pop] of ORTE) {
         if (isHouse(it.name)) houses.push([it, box(it.fp)]);
       }
       for (let i = 0; i < houses.length; i++) {
-        for (let j = i + 1; j < houses.length; j++) ok(!overlap(houses[i][1], houses[j][1], 0.05), `${where}: ${houses[i][0].name} und ${houses[j][0].name} überlappen`);
+        for (let j = i + 1; j < houses.length; j++) ok(!(overlap(houses[i][1], houses[j][1], 0.05) && ineinander(houses[i][0].fp, houses[j][0].fp)), `${where}: ${houses[i][0].name} und ${houses[j][0].name} überlappen`);
         for (const q of plan.squares) {
           const side = q.side;
           const qb = side > 0 ? [L.STREET.curbR + q.d0, L.STREET.curbR + q.d1, -q.u1, -q.u0] : [L.STREET.curbL - q.d1, L.STREET.curbL - q.d0, -q.u1, -q.u0];
@@ -497,7 +498,7 @@ for (const p of places) {
   xxl.houses += houses.length;
   ok(houses.some(([it]) => it.x < L.STREET.curbL - L.STREET.pave - 0.5 && -it.z > isl.u0 && -it.z < isl.u1 && near(it.x, isl.kerb(isl.u) - L.STREET.pave)), `${where}: keine Häuser an der zurückgesetzten Flucht`);
   for (let i = 0; i < houses.length; i++) {
-    for (let j = i + 1; j < houses.length; j++) ok(!overlap(houses[i][1], houses[j][1], 0.05), `${where}: ${houses[i][0].name} und ${houses[j][0].name} überlappen`);
+    for (let j = i + 1; j < houses.length; j++) ok(!(overlap(houses[i][1], houses[j][1], 0.05) && ineinander(houses[i][0].fp, houses[j][0].fp)), `${where}: ${houses[i][0].name} und ${houses[j][0].name} überlappen`);
     for (const q of plan.squares) {
       const qb = q.side > 0 ? [L.STREET.curbR + q.d0, L.STREET.curbR + q.d1, -q.u1, -q.u0] : [L.STREET.curbL - q.d1, L.STREET.curbL - q.d0, -q.u1, -q.u0];
       ok(!overlap(houses[i][1], qb, 0.05), `${where}: ${houses[i][0].name} steht auf dem Platz`);

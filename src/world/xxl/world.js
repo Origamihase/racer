@@ -21,6 +21,7 @@ import { Ground, LAYER, HOLES, blendGround } from './ground.js';
 import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H, crossSection, curveShift, linShift, stubOf } from './roadkit.js';
 import { sunUniforms } from '../../curve.js';
 import { Towns } from './towns.js';
+import { VORSTADT, vorstaedteVon } from './vorstadt.js';
 import { Lichtkarte } from './lichtkarte.js';
 import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
@@ -363,6 +364,7 @@ export class XxlWorld {
       (key, path, sec, prev, next, ch, forest) => {
         want.add(key);
         if (kitTown(sec)) this.towns.need(sec, path);
+        for (const z of vorstaedteVon(sec, prev, next)) if (z.s0 < ch.b && z.s1 > ch.a) this.towns.need(z, path);
         drawnSecs.add(sec);
         const p = this.pieces.get(key);
         if (!p) this.pieces.set(key, this.buildPiece(key, path, sec, prev, next, ch, forest));
@@ -561,9 +563,16 @@ export class XxlWorld {
         const left = X.aL + off(s);
         return (e + left) / 2 + 1.5;
       },
+      // so tief stehen an der Seite side Häuser einer Vorstadt (vorstadt.js), gemessen von edge: Wald, Hecken und Baumgruppen
+      // beginnen erst dahinter (forest.js spot)
+      vorstadt: (s, side) => {
+        for (const z of vororte) if (s >= z.s0 && s <= z.s1) return z.tiefeBei(s, side);
+        return 0;
+      },
       // im Stummel und seinen Ecken wächst nichts (sein Ende verschwindet unten zwischen eigens gesetzten Bäumen), im
       // Wasser und an den Ufern unter einer Brücke auch nicht
       blocked: (x, s, r) => {
+        for (const z of vororte) if (z.belegt(x, s, r)) return true;
         if (wet.length && inWater(wet, x, s, r + 3)) return true;
         // auf den Äckern wächst nichts (nur an ihren Rainen, siehe unten)
         if (fields.length) {
@@ -578,6 +587,7 @@ export class XxlWorld {
         return s > st.a - 2 - r && s < st.b + 2 + r && x > Math.min(st.near, st.far) - st.R - 3 - r;
       },
     };
+    const vororte = vorstaedteVon(sec, prev, next);
     const st = stubOf(sec, prev, next);
     const fields = fieldsOf(sec);
     const wet = bridgesOf(sec);
@@ -643,7 +653,10 @@ export class XxlWorld {
         // (der erste und der letzte gelten auch über die Enden des Abschnitts hinaus: Ein Vorhang hat keine Lücke)
         const ra = i ? Math.max(a, base.s0 + r0) : a;
         const rb = i < R.length - 1 ? Math.min(b, base.s0 + r1) : b;
-        if (rb > ra) forestSide(out, rnd, ctx, ra, rb, side, 22, dicht ? vorhang(name) : BESTAENDE[name], GEGENDEN[key]);
+        if (rb <= ra) return;
+        // (hinter den Häusern einer Vorstadt sieht man nur die vorderen Reihen; links verdeckt der Vorhang auch dort die Autobahn)
+        const tief = ctx.vorstadt((ra + rb) / 2, side) > VORSTADT.schmal && !(dicht && side < 0) ? 10 : 22;
+        forestSide(out, rnd, ctx, ra, rb, side, tief, dicht ? vorhang(name) : BESTAENDE[name], GEGENDEN[key]);
       });
     };
     for (const [a, b, wood] of kit ? [] : segs) {
@@ -679,7 +692,8 @@ export class XxlWorld {
         const side = rnd() < 0.5 ? -1 : 1;
         const pick = rnd();
         const x = ctx.edge(s1, side) + side * 0.9;
-        // (das Reh tritt aus der Hecke am Waldrand: Kopf, Hals und Vorderbeine stehen davor)
+        // (in einer Vorstadt nicht; das Reh tritt aus der Hecke am Waldrand: Kopf, Hals und Vorderbeine stehen davor)
+        if (ctx.vorstadt(s1, side) > 0) continue;
         if (pick < 0.4) addProp(out, PROP.deer, x - side * 1.1, s1, 1, 1, 1, side < 0 ? 0 : Math.PI, 0xffffff);
         else if (pick < 0.7) addProp(out, PROP.hide, x + side * 2.2, s1, 1, 1, 1, side < 0 ? 0 : Math.PI, 0xffffff);
         else addProp(out, PROP.bench, x + side * 0.2, s1, 1, 1, 1, side < 0 ? -Math.PI / 2 : Math.PI / 2, 0xffffff);
