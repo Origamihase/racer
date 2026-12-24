@@ -1,7 +1,10 @@
-// Festtagswünsche nur in ihrer Zeit („Ansagen müssen zur aktuellen Situation passen“, der Besitzer): Manche Brunnen
-// stehen das ganze Jahr im Festschmuck da – die Osterkrone in Hilpoltstein, die Lichterbögen in Sosberg –, „Frohe
-// Ostern!“ ruft Mini Adam dort aber nur an Ostern (Code-Audit 11, R61-I). Der Tag ist der des Streams (game.streamT),
-// nach dem Kalender des Rechners. Ebenso, was nur an manchen Wochentagen stimmt.
+// Feste nur in ihrer Zeit („Ansagen müssen zur aktuellen Situation passen“, der Besitzer). Der Tag ist der des Streams
+// (game.streamT), nach dem Kalender des Rechners:
+// – Festschmuck (festzeit): Die Osterkrone in Hilpoltstein und die Lichterbögen in Sosberg hingen das ganze Jahr. „Zu
+//   Weihnachten seh ich viele Sachen für Ostern“, „Die Oster-Sachen können gerne für die Osterzeit verwendet werden“
+//   (der Besitzer, 24.12.2026). Außerhalb ihrer Zeit steht dort derselbe Brunnen ohne Schmuck (world/kit/brunnenpass.js).
+// – Festtagswünsche (passtZumTag): „Frohe Ostern!“ ruft Mini Adam nur an Ostern (Code-Audit 11, R61-I). Ebenso, was nur
+//   an manchen Wochentagen stimmt.
 
 const TAG = 24 * 3600 * 1000;
 
@@ -21,6 +24,24 @@ export function ostersonntag(jahr) {
 export function ersterAdvent(jahr) {
   const heiligabend = new Date(jahr, 11, 24, 12);
   return new Date(jahr, 11, 24 - heiligabend.getDay() - 21, 12);
+}
+
+// So viele Tage vor und nach dem Ostersonntag hängt der Osterschmuck. Üblich ist er von Palmsonntag bis zwei Wochen nach
+// Ostern, manche Orte sind früher dran: Die Vorlage aus Auerswalde ist von dreizehn Tagen vor Ostern 2025, die aus
+// Hilpoltstein von acht Tagen vor Ostern 2011 (Quellen in plan/BRUNNEN.md).
+const OSTERSCHMUCK = 14.5;
+
+/**
+ * Welcher Festschmuck am Tag t (ms) an den Brunnen hängt: 'ostern' zwei Wochen vor bis zwei Wochen nach dem Ostersonntag,
+ * 'advent' vom ersten Advent bis zum 6. Januar (so lange wie die Weihnachtsmärkte, data-weihnachtsmarkt.js), sonst ''.
+ */
+export function festzeit(t) {
+  const d = new Date(t);
+  d.setHours(12, 0, 0, 0);
+  const jahr = d.getFullYear();
+  if (Math.abs(d - ostersonntag(jahr)) < OSTERSCHMUCK * TAG) return 'ostern';
+  if (d >= ersterAdvent(jahr) || (d.getMonth() === 0 && d.getDate() <= 6)) return 'advent';
+  return '';
 }
 
 const OSTERN = /frohe\w* ostern/i;

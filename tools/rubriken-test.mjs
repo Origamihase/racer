@@ -16,6 +16,7 @@ import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { hupeFrei } from './lib/hupe.mjs';
+import { jedesKleid } from './lib/festkleider.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -31,7 +32,7 @@ const ok = (c, msg) => {
 const room = (TV.gruss - TV.line - 0.3) / 1.35;
 const fits = (l) => estimateSpeech(l, VOICES.adam.rate) <= room;
 let minFragen = Infinity;
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const T = folgeTexte(p);
   const fragen = INTERVIEW.fragen.filter((f) => fits(fuelle(f.q, T, 1)));
   minFragen = Math.min(minFragen, fragen.length);

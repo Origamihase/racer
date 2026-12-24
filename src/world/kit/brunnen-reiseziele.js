@@ -47,13 +47,15 @@ function ruten(b) {
   return [wy, 3.42];
 }
 
-// Zürich. Die Ausläufe des hohen Bogens treffen die große und die kleine Schale am Münsterhof.
-function rosen(b) {
+// Zürich. Die Ausläufe des hohen Bogens treffen die große und die kleine Schale am Münsterhof. Zu Ostern schwimmen in
+// beiden Rosen
+function muensterhof(b, pass) {
   const { F } = b;
   const rot = [PAL.red, PAL.blossom[0], PAL.chalk, CITY.cloth[5]];
-  function beet(x, z, r, h, ringe) {
+  function schale(x, z, r, h, ringe) {
     F.lathe(x, 0, z, [[r * 0.43, 0.09], [r * 0.48, h * 0.61], [r, h], [r, h + 0.066], [r * 0.85, h + 0.066], [r * 0.76, Math.max(h - 0.16, 0.86 * h)]], PAL.granite, { seg: b.lod ? 20 : 48 });
     b.W.pool(x, h, z, r * 0.83, SURF);
+    if (!pass.fest) return;
     const d = 0.81 * r / ringe;
     for (let j = 0; j < ringe; j++) kreis(4 + j * 6, d * (j + 0.49), (u, v, a, i) => {
       const col = rot[(i * 3 + j * j + (i % 3)) % rot.length];
@@ -61,8 +63,8 @@ function rosen(b) {
       if (!b.lod) kreis(4, d * 0.31, (dx, dz) => F.ball(x + u + dx, h + 0.059, z + v + dz, d * 0.23, col, { ws: 5, hs: 3 }), a);
     }, j * 0.36);
   }
-  beet(0.47, 0, 2.45, 0.67, 7);
-  beet(-2.44, 1.19, 0.72, 0.92, 3);
+  schale(0.47, 0, 2.45, 0.67, 7);
+  schale(-2.44, 1.19, 0.72, 0.92, 3);
   const kupfer = CITY.redStone;
   let p = [-2.49, 0.1, 0];
   for (let i = 1; i <= 19; i++) {
@@ -138,4 +140,4 @@ function castello(b, pass, rnd) {
   return [wy, 5.25];
 }
 
-export const REISEZIELE = { pier, ruten, rosen, musikinsel, tanz, castello };
+export const REISEZIELE = { pier, ruten, muensterhof, musikinsel, tanz, castello };

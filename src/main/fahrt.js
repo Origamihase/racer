@@ -18,6 +18,8 @@ import { mkRun, mkStop } from '../scenes/marktkauf.js';
 import { m } from '../scenes/context.js';
 import { gegenRempler } from '../game/game.js';
 import { marktzeit } from '../data-weihnachtsmarkt.js';
+import { festzeit } from '../game/festzeit.js';
+import { stelleFestzeit } from '../world/kit/brunnenpass.js';
 import { aussenTemp } from '../game/zustand.js';
 import { START_MINUTEN } from '../game/tageszeit.js';
 
@@ -37,6 +39,8 @@ export function xxlStart(title) {
   const p = game.player;
   // Weihnachtsmärkte auf den Brunnenplätzen: im Titel nach der Uhr, in der Fahrt nach dem Beginn des Streams
   xxl.towns.marktzeit = marktzeit(title ? Date.now() : game.streamT);
+  // ebenso, welcher Festschmuck an den Brunnen hängt: Osterkronen nur um Ostern, Lichterbögen nur im Advent
+  stelleFestzeit(festzeit(title ? Date.now() : game.streamT));
   // und wie kalt es ist, davon hängt ab, was die Menschen in den Orten anhaben; nachts sind wenige unterwegs
   xxl.towns.aussen = title ? aussenTemp(Date.now(), 0) : game.aussen;
   xxl.towns.uhr = title ? START_MINUTEN : game.clock;

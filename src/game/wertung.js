@@ -16,7 +16,7 @@
 // Reine Daten und Logik ohne Grafik (läuft unter Node).
 import { START_MINUTEN, istNacht, tageslicht } from './tageszeit.js';
 import { MASSE } from './brunnenmasse.js';
-import { passOf } from '../world/kit/brunnenpass.js';
+import { passOf, kleidKey } from '../world/kit/brunnenpass.js';
 
 /** Die Stufen der Skala (Gesamtwertung bis … von 10), mit Adams Worten und wo er sie sagte. */
 export const STUFEN = [
@@ -92,14 +92,14 @@ export function stufeZu(gesamt) {
  */
 export function wertungFor(place, { R = Math.random, weather = null, clock = START_MINUTEN, zustand = 'an', nachRegen = false, force = null, bogen = null } = {}) {
   const key = place?.key ?? place?.name;
-  const m = MASSE[key] ?? [0, 0, 4, 4, 2, 0.8, 0.6, 4];
+  const pass = place ? passOf(place) : null;
+  const m = MASSE[kleidKey(key, pass)] ?? [0, 0, 4, 4, 2, 0.8, 0.6, 4];
   const [top0, n0, w, d, h, spiegel, rund, , spiegelAus = spiegel, rundAus = rund] = m;
   const Z = ZUSTAND[zustand] ?? null;
   // ein Brunnen, der aus ist, spritzt nicht (so zeigt ihn die Folge)
   const an = !Z || Z.strahlen;
   const top = an ? top0 : 0;
   const n = an ? n0 : 0;
-  const pass = place ? passOf(place) : null;
   const licht = lichtAus(weather, clock);
   // Regenbogen: nur in der Sonne, nur mit Sprühnebel (ein Strahl ab 1,5 m) – nach einem Schauer öfter
   // (bogen: true/false erzwingt ihn für Prüfbilder – nur wo Wasser spritzt)

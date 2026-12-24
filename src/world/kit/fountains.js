@@ -13,7 +13,7 @@ import { pigeon, bench, flowerBed, BLOOM } from './parts.js';
 import { buchs, wiese } from './blumen.js';
 import { STILL_LOW } from './layout.js';
 import { shieldPts } from './brunnenfiguren.js';
-import { STONES } from './brunnenpass.js';
+import { STONES, kleidKey } from './brunnenpass.js';
 import { STONE, TAU, figureAt, segs, statueRecol, stoneRecol, setDeco } from './brunnen-formen.js';
 import { BRUNNEN_1 } from './brunnen-familie1.js';
 import { BRUNNEN_2 } from './brunnen-familie2.js';
@@ -216,11 +216,11 @@ export function createFountainKit(F) {
     group.userData.info = { name: kind, kind: 'fountain', ...g.info };
     return group;
   };
-  /** Eigener Baustein des Ortsbrunnens nach seinem Pass (brunnenpass.js), 'Ort:…'; null: der schlichte Brunnen seiner Art. */
+  /** Eigener Baustein des Ortsbrunnens nach seinem Pass (brunnenpass.js), 'Ort:…', im Festschmuck 'Ort:…:ostern'; null: der schlichte Brunnen seiner Art. */
   kit.ortsbrunnen = (pass, key) => {
     const plain = !pass.name && !pass.fig && !pass.extra && !STONES[pass.stone]?.hex && !CREST[pass.kind] && !pass.zier?.length;
     if (plain) return null;
-    const def = 'Ort:' + key;
+    const def = 'Ort:' + kleidKey(key, pass);
     if (!defs[def]) {
       const base = defs[pass.kind];
       defs[def] = { kind: 'fountain', far: base.far, fade: base.fade, low: base.low, make: (b, lod) => makeTownFountain(b, lod, pass) };

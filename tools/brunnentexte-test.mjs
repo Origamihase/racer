@@ -3,7 +3,7 @@
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
 import { FIGUR, ECHT, FAKT, ART, STOFF, STOFF_EXTRA, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, passOf, regelText } from '../src/world/kit/brunnenpass.js';
+import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, kleidKey, passOf, regelText } from '../src/world/kit/brunnenpass.js';
 import * as BRUNNENTEXTE from '../src/game/brunnentexte.js';
 import * as RUBRIKEN from '../src/game/rubriken.js';
 import * as SPEZIALFOLGEN from '../src/game/spezialfolgen.js';
@@ -15,6 +15,7 @@ import { ZielPart } from '../src/game/parts/ziel.js';
 import { ostersonntag, ersterAdvent, passtZumTag } from '../src/game/festzeit.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
 import { mulberry32 } from '../src/util.js';
+import { jedesKleid } from './lib/festkleider.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -52,7 +53,7 @@ let minOwn = Infinity;
 let minAt = '';
 let withFakt = 0;
 const kinds = new Map();
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const T = folgeTexte(p);
   const mega = T.mega.map((l) => fuelle(l, T, 7)).filter((l) => estimateSpeech(l, VOICES.adam.rate) <= room);
   if (mega.length < minOwn) (minOwn = mega.length), (minAt = p.name);
@@ -63,10 +64,11 @@ for (const p of places) {
   ok(T.stoff, `${p.name}: weiß nicht, woraus der Brunnen ist`);
   const pass = passOf(p);
   ok(T.blick.length > 0 && T.blick.every((l) => T.chat.includes(l)), `${p.name}: kein passender Kommentar zum Brunnen`);
-  if (pass.real) ok(T.blick.every((l) => ECHT[p.key].chat.includes(l)), `${p.name}: fremde Beschreibung des Vorbilds`);
+  const echt = ECHT[kleidKey(p.key, pass)];
+  if (pass.real) ok(T.blick.every((l) => echt.chat.includes(l)), `${p.name}: fremde Beschreibung des Vorbilds`);
   if (pass.extra === 'ortsmodell') {
     ok(T.stoff === (pass.stoff ?? STONES[pass.stone].name), `${p.name}: Baustoff passt nicht zum Modell`);
-    ok(T.omi.includes(ECHT[p.key].omi[0]) && T.fakt === ECHT[p.key].fakt, `${p.name}: Beschreibung oder Fakt zum Vorbild fehlt`);
+    ok(T.omi.includes(echt.omi[0]) && T.fakt === echt.fakt, `${p.name}: Beschreibung oder Fakt zum Vorbild fehlt`);
   }
   if (pass.form?.boegen) ok(T.omi.some((l) => l.includes(pass.form.boegen + ' Bögen')), `${p.name}: falsche Zahl von Bögen`);
   if (pass.form?.faeden) ok(T.omi.some((l) => l.includes(pass.form.faeden + ' Wasserfäden')), `${p.name}: falsche Zahl von Wasserfäden`);
@@ -198,7 +200,7 @@ for (const p of places) {
     return gesagt;
   };
   let wuensche = 0;
-  for (const p of places) {
+  for (const p of jedesKleid(places)) {
     const T = folgeTexte(p);
     const mega = T.mega.filter((l) => WUNSCH.test(l));
     for (const l of [...T.chat, ...T.omi]) ok(!WUNSCH.test(l), `${p.name}: Der Chat oder OMI wünscht ein Fest, das hat keine Zeit: „${l}“`);

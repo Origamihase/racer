@@ -20,10 +20,12 @@ function mauer(b, r, h, farbe, n = 14) {
   }), PI * j / n);
 }
 
-function auerswalde(b) {
+// krone: zu Ostern die bunte Krone auf dem weißen Ring
+function auerswalde(b, { krone: geschmueckt }) {
   const { F } = b;
   mauer(b, 1.16, 1.43, CITY.ivory, 12);
   b.W.pool(0, 0.45, 0, 0.91, SURF);
+  if (!geschmueckt) return [0.45, 1.43];
   figureAt(b, 0, 1.51, 0, 0, 1.77);
   kreis(36, 1.12, (x, z, a, i) => {
     F.ball(x, 1.48, z, 0.172, PAL.fir, { sy: 0.83, ws: 7, hs: 4 });

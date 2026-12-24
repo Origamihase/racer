@@ -45,12 +45,14 @@ function monolith(b) {
   }));
   return [1.06, 2.06, true];
 }
-function osterbogen(b) {
+// krone: zu Ostern der grüne Aufbau mit bunten Eiern über dem langen Trog
+function birx(b, { krone }) {
   const { F } = b;
   trog(b, 0, 0, 4.12, 1.22, 0.83);
   F.box(-2.2, 0.1, 0, 0.31, 1.64, 0.33, STONE);
   F.box(-2.2, 1.74, 0, 0.37, 0.11, 0.39, PAL.steel);
   b.at(-2.21, 0, 0, 0, () => spout(b, PI / 2, 0.09, 1.42, 0.83, { len: 0.63, v: 0.73 }));
+  if (!krone) return [0.83, 1.85, true];
   b.organisch(() => paar.forEach((k) => F.box(0, 0.93, k * 0.53, 4.16, 0.048, 0.18, CITY.leaf)), true);
   // Sechs Rippen über einem länglichen Trog.
   b.xf([0, 0.99, 0], [0, 0, 0], [1.23, 0.76, 0.31], () => figureAt(b, 0, 0, 0, 0, 2));
@@ -60,14 +62,16 @@ function osterbogen(b) {
   }
   return [0.83, 2.69, true];
 }
-function advent(b) {
+// lichter: im Advent Lichterbögen am Stock und der Weihnachtsbaum daneben
+function sosberg(b, { lichter }) {
   const { F } = b;
   trog(b, -0.71, 0.15, 2.91, 1.48, 0.63);
   b.at(-0.71, 0, 0.15, 0, () => {
     F.cyl(0, 0.41, 0, 0.16, 0.14, 1.36, STONE);
     for (const k of paar) spout(b, k * PI / 2, 0.11, 1.34, 0.63, { len: 0.38, v: 0.72 });
-    figureAt(b, 0, 0.75, 0, 0, 1.64);
+    if (lichter) figureAt(b, 0, 0.75, 0, 0, 1.64);
   });
+  if (!lichter) return [0.63, 1.77, true];
   F.cyl(1.47, 0.1, -0.41, 0.17, 0.12, 1.06, CITY.wood);
   for (let i = 0; i < 4; i++) {
     const r = 0.95 - i * 0.16;
@@ -232,4 +236,4 @@ function pavillondach(b) {
   figureAt(b, 0, 3.98, 0, 0, 0.52);
   return [0.58, 4.52, true];
 }
-export const DORFBRUNNEN = { radpumpe, monolith, osterbogen, advent, strick, stauden, hoerner, jagdhaus, hintergasse, lueftung, burgplatz, eichel, pavillondach };
+export const DORFBRUNNEN = { radpumpe, monolith, birx, sosberg, strick, stauden, hoerner, jagdhaus, hintergasse, lueftung, burgplatz, eichel, pavillondach };

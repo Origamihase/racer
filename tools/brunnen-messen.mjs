@@ -1,5 +1,6 @@
 // Misst den Hauptbrunnen jedes Orts der Karte, so wie er in der Welt steht (Ortsbrunnen nach dem Brunnenpass, Art,
-// Figur, Wappen, Hochstrahl), und schreibt die Maße für die Wertung von BrunnenTV nach src/game/brunnenmasse.js:
+// Figur, Wappen, Hochstrahl), wo er ein Festkleid hat, auch in dem (lib/festkleider.mjs), und schreibt die Maße für die
+// Wertung von BrunnenTV nach src/game/brunnenmasse.js:
 //   node tools/brunnen-messen.mjs          – neu messen und schreiben
 //   node tools/brunnen-messen.mjs --pruefen – nur vergleichen (tools/wertung-test.mjs ruft das auf)
 // Gemessen wird an der Geometrie, die das Spiel zeichnet (citycore.js Bau): die Strahlen (Part.jet: Zahl und der
@@ -16,7 +17,8 @@ globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContex
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places } = await import('../src/map/graph.js');
-const { passOf } = await import('../src/world/kit/brunnenpass.js');
+const { passOf, kleidKey } = await import('../src/world/kit/brunnenpass.js');
+const { jedesKleid } = await import('./lib/festkleider.mjs');
 
 const ZIEL = new URL('../src/game/brunnenmasse.js', import.meta.url);
 const city = createCityKit(W);
@@ -111,7 +113,7 @@ function symmetry(P, { cx, cz }) {
 const r2 = (x) => Math.round(x * 100) / 100;
 const rows = [];
 const kinds = new Set();
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const pass = passOf(p);
   const group = kit.forPlace(pass, p.key, 0);
   const def = group.userData.info.def ?? pass.kind;
@@ -123,14 +125,14 @@ for (const p of places) {
   const mitte = measure(kern);
   const aus = symmetry(kern, mitte);
   const an = strahlen.length ? symmetry(kern.concat(strahlen), mitte) : aus;
-  rows.push([p.key, [r2(info.jets?.top ?? 0), info.jets?.n ?? 0, r2(m.w), r2(m.d), r2(m.h), r2(an.spiegel), r2(an.rund), an.k, r2(aus.spiegel), r2(aus.rund)]]);
+  rows.push([kleidKey(p.key, pass), [r2(info.jets?.top ?? 0), info.jets?.n ?? 0, r2(m.w), r2(m.d), r2(m.h), r2(an.spiegel), r2(an.rund), an.k, r2(aus.spiegel), r2(aus.rund)]]);
   kinds.add(pass.kind);
   group.userData.unref?.();
 }
 
 const text = `// Maße des Hauptbrunnens jedes Orts, wie er in der Welt steht – gemessen von tools/brunnen-messen.mjs an der
 // Geometrie des Spiels (nicht von Hand: bei einer Änderung an Brunnen oder Brunnenpass neu messen; tools/wertung-test.mjs
-// prüft, dass die Tabelle stimmt). Je Ort (Kennung der Karte):
+// prüft, dass die Tabelle stimmt). Je Ort (Kennung der Karte), am Ende die Brunnen im Festschmuck ('Birx:ostern'):
 // [Spritzhöhe in m über dem Boden, Zahl der Strahlen, Breite, Tiefe und Höhe der Anlage über dem Pflaster in m,
 //  Anteil spiegelgleich, Anteil drehgleich, Ordnung der besten Drehung, die beiden Anteile ohne Strahlen]
 // Reine Daten (läuft unter Node).
@@ -145,8 +147,8 @@ if (process.argv.includes('--pruefen')) {
     console.error('src/game/brunnenmasse.js stimmt nicht mit den Brunnen überein: node tools/brunnen-messen.mjs');
     process.exit(1);
   }
-  console.log(`Maße stimmen: ${rows.length} Orte, ${kinds.size} Arten`);
+  console.log(`Maße stimmen: ${rows.length} Brunnen, ${kinds.size} Arten`);
 } else {
   writeFileSync(ZIEL, text);
-  console.log(`${rows.length} Orte gemessen (${kinds.size} Arten) → src/game/brunnenmasse.js`);
+  console.log(`${rows.length} Brunnen gemessen (${kinds.size} Arten) → src/game/brunnenmasse.js`);
 }

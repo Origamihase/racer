@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { places } from '../src/map/graph.js';
-import { passOf } from '../src/world/kit/brunnenpass.js';
+import { kleidKey, passOf } from '../src/world/kit/brunnenpass.js';
 import { ZielPart } from '../src/game/parts/ziel.js';
 import { MASSE } from '../src/game/brunnenmasse.js';
 import { STUFEN, ZUSTAND, WERTUNG_CHAT, wertungFor, lichtAus, spritzPunkte, stufeZu, symmetrie, meter } from '../src/game/wertung.js';
@@ -14,6 +14,7 @@ import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
+import { jedesKleid } from './lib/festkleider.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -34,7 +35,6 @@ try {
 } catch (e) {
   ok(false, 'brunnenmasse.js passt nicht mehr zu den Brunnen (node tools/brunnen-messen.mjs neu laufen lassen): ' + String(e.stdout || e.stderr).slice(0, 400));
 }
-ok(places.every((p) => MASSE[p.key ?? p.name]), 'ein Ort ohne Brunnenmaße');
 
 // Wo Namen oder Kommentare eine Zahl nennen, müssen auch genau so viele Strahlen im Modell ankommen.
 // In Bergen steht eine Mittelfontäne im Kranz aus zwanzig Düsen. Ein Ziehbrunnen kommt ganz ohne aus.
@@ -86,9 +86,13 @@ for (const [stunde, licht, bogen] of [
 }
 const zaehl = {};
 let bogenSonne = 0;
-for (const [i, p] of places.entries()) {
-  const [top, n, breite, tiefe] = MASSE[p.key];
+for (const p of jedesKleid(places)) {
+  const i = places.indexOf(p);
   const pass = passOf(p);
+  const masse = MASSE[kleidKey(p.key, pass)];
+  ok(masse, `${kleidKey(p.key, pass)}: ein Brunnen ohne Maße`);
+  if (!masse) continue;
+  const [top, n, breite, tiefe] = masse;
   const an = wertungFor(p, { R: mulberry32(i) });
   ok(an.spritz === top && an.strahlen === n, `${p.name}: falsches Wasserbild`);
   ok(an.zeilen.some((z) => z.wert === `${meter(breite)} × ${meter(tiefe)}`), `${p.name}: Maße der Anlage fehlen`);

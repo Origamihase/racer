@@ -5,6 +5,8 @@
 // STONES), mat (wie die Figur gefasst ist: Bronze, Gold, Stein, bunt bemalt), crest ([Farbe, Farbe] des Wappenschilds),
 // name (so heißt der Brunnen in Navi und Album), extra (Besonderheit wie der Hochstrahl in Genf und Wien), real
 // (Modell mit Vorbild oder Teilvorlage, siehe plan/BRUNNEN.md), form (Bauform innerhalb der Art: achteckig, Säulenhöhe, Röhren) }.
+// Sechs Brunnen haben dazu ein Festkleid (Osterkrone, Rosen, Lichterbögen; fest, siehe brunnen-katalog.js): In dieser Zeit
+// gilt dessen Pass, mit fest: 'ostern' oder 'advent' (stelleFestzeit).
 //
 // Gewählt wird nach dem Steckbrief (steckbrief.js): Art nach der Bauweise (ortsprofil.js fountainChoices), Figur nach dem,
 // was der Ort ist (Zeche → Bergmann, Wein → Winzer, Hanse → Kogge, Kloster → Mönch, Residenz → Kaiser …), Stein nach
@@ -188,7 +190,8 @@ export const REAL = {
   'Ravensburg': { name: 'Rutenbrunnen', kinds: ['fountainTrough'], fig: 'rutenkind', stone: 'grau', mat: 'dunkel', extra: 'ruten', stoff: 'Stein und Metall' },
   'Santa Monica': { name: 'Trinkbrunnen am Pier', kinds: ['fountainPump'], fig: null, stone: 'sand', extra: 'pier' },
   'Wilhelmshaven': { name: 'Wasserspiel am Theaterplatz', kinds: ['fountainRing'], fig: 'ablaufrost', stone: 'grau', mat: 'dunkel', extra: 'theaterplatz', stoff: 'Pflaster und Metall' },
-  'Zürich': { name: 'Rosenbrunnen', kinds: ['fountainMarket'], fig: null, stone: 'gelb', extra: 'rosen', stoff: 'Stein und Metall' },
+  'Zürich': { name: 'Münsterhofbrunnen', kinds: ['fountainMarket'], fig: null, stone: 'gelb', extra: 'muensterhof', stoff: 'Stein und Metall',
+    fest: { zeit: 'ostern', name: 'Rosenbrunnen', fig: null } },
   'Arona': { name: 'Wassermusik von Las Américas', kinds: ['fountainRing'], fig: null, stone: 'weiss', extra: 'musikinsel', stoff: 'Stein und Metall' },
   'Rostock': { name: 'Brunnen der Lebensfreude', kinds: ['fountainRing'], fig: 'familie', stone: 'grau', mat: 'dunkel', extra: 'freude' },
   'Detroit': { name: 'James Scott Memorial Fountain', kinds: ['fountainBowls'], fig: 'loewe', stone: 'weiss', mat: 'stein', extra: 'scott' },
@@ -488,6 +491,19 @@ function zierOf(place, kind, real) {
 
 // --- die Verteilung über alle Orte --------------------------------------------------------------------------------
 let TABLE = null;
+let FEST = '';
+
+/**
+ * Welcher Festschmuck gerade an den Brunnen hängt: 'ostern', 'advent' oder '' (game/festzeit.js festzeit). main/fahrt.js
+ * stellt es vor jeder Fahrt und im Titel; passOf und allPasses geben dann den Pass, wie der Brunnen jetzt dasteht.
+ */
+export function stelleFestzeit(zeit) {
+  FEST = zeit;
+}
+/** Der Pass, der jetzt gilt: in seiner Zeit das Festkleid. */
+const jetzt = (pass) => (pass.festkleid?.fest === FEST ? pass.festkleid : pass);
+/** Kennung eines Brunnens samt Kleid, für alles, was je Kleid anders ist: 'Birx', geschmückt 'Birx:ostern'. */
+export const kleidKey = (key, pass) => (pass?.fest ? `${key}:${pass.fest}` : key);
 
 // Die SkylineTV-LIVE-Stadt (ortsprofil.js MODELLSTADT) kam am 07.12.2026 als zusätzlicher Ort dazu: Sie nimmt an der
 // Verteilung nicht teil (weder als Ort noch als Nachbar), damit kein Brunnen eines anderen Orts sich ändert; ihren
@@ -546,6 +562,11 @@ function choose(place, used = null, near = null, table = null) {
     if (real.stoff) pass.stoff = real.stoff;
     if (real.figOpt) pass.figOpt = real.figOpt;
     if (used) used.add(`${kind}|${real.fig}|${stone}`);
+    // dieselbe Art, derselbe Stein: nur Name, Figur und Aufbau (bau, brunnen-ortsmodelle.js) sind im Festkleid anders
+    if (real.fest) {
+      const { zeit, name, fig, mat = pass.mat, stoff = pass.stoff } = real.fest;
+      pass.festkleid = { ...pass, fest: zeit, name, fig, mat, stoff };
+    }
     return pass;
   }
   const figs = figureWeights(place);
@@ -583,14 +604,14 @@ function choose(place, used = null, near = null, table = null) {
   return { kind, fig, stone, mat: matOf(place, fig), crest, name, mosaik, statur, extra: null, real: false, form: kind === 'fountainTrough' ? { rund: stone === 'rot' } : formOf(key, kind), zier: zierOf(place, kind, false) };
 }
 
-/** Pass des Hauptbrunnens eines Orts (für Orte der Karte aus der gemeinsamen Verteilung, sonst für sich gewählt). */
+/** Pass des Hauptbrunnens eines Orts (für Orte der Karte aus der gemeinsamen Verteilung, sonst für sich gewählt), wie er jetzt dasteht. */
 export function passOf(place) {
   if (!TABLE) TABLE = build();
-  return TABLE.get(place.key) ?? choose(place);
+  return jetzt(TABLE.get(place.key) ?? choose(place));
 }
 
-/** Alle Pässe (Ortskennung → Pass), für Tests und das Album. */
+/** Alle Pässe, wie sie jetzt gelten (Ortskennung → Pass), für Tests und das Album. */
 export function allPasses() {
   if (!TABLE) TABLE = build();
-  return TABLE;
+  return new Map([...TABLE].map(([key, pass]) => [key, jetzt(pass)]));
 }

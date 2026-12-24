@@ -7,6 +7,7 @@ import { CHAT, SCHOENNBRUN } from '../src/data.js';
 import { ABBRUCH } from '../src/data-memes.js';
 import { folgeTexte } from '../src/game/brunnentexte.js';
 import { places } from '../src/map/graph.js';
+import { jedesKleid } from './lib/festkleider.mjs';
 
 const { game: g } = makeStream({ seed: 7 });
 const screen = () => g.screenState();
@@ -76,7 +77,7 @@ for (let min = 0; min < 1440; min++) {
   sammle(CHAT, 'CHAT');
   sammle(SCHOENNBRUN, 'SCHOENNBRUN');
   sammle(ABBRUCH, 'ABBRUCH');
-  for (const p of places) {
+  for (const p of jedesKleid(places)) {
     const { mega, chat, omi } = folgeTexte(p);
     sammle({ mega, chat, omi }, p.name);
   }
