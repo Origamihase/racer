@@ -214,6 +214,21 @@ const halbmesser = (art) => {
   const raten = TIERE.map((n) => [n, [...herdeRaten(n)].length, HERDEN[n].tiere.length]);
   ok(raten.every(([, r]) => r <= 1), `… und jede wird nur einmal genäht (noch einmal: ${kurz(raten.filter(([, r]) => r > 1).map(([n]) => n))})`);
   const lahm = [];
+  // Die Stämme unter dem Heuschober ragen auf beiden Seiten heraus. Jeder
+  // Querschnitt braucht eine Stirnfläche, sonst schaut man in ein hohles Rohr.
+  const schober = pflanzGeo('schober');
+  for (const [form, staemme] of [[nahForm(schober), 3], [schober.userData.fein, 4]]) {
+    const enden = new Set();
+    const { position: p, normal: n } = schober.attributes;
+    for (let i = form.start; i < form.start + form.count; i++) {
+      const v = schober.index ? schober.index.getX(i) : i;
+      const z = p.getZ(v);
+      if (Math.abs(p.getY(v) - 0.3) < 1e-4 && Math.abs(z) > 0.9 && n.getZ(v) * Math.sign(z) > 0.999) {
+        enden.add(p.getX(v).toFixed(3) + '/' + Math.sign(z));
+      }
+    }
+    ok(enden.size === 2 * staemme, `Heuschober mit ${staemme} Stämmen, ${enden.size} von ${2 * staemme} Stirnflächen geschlossen`);
+  }
   for (const n of WEIDESACHEN) {
     const g = pflanzGeo(n);
     const D = g.userData.formen.map((f) => (f ? f.count / 3 : 0));
