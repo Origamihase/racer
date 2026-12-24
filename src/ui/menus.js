@@ -833,9 +833,12 @@ export class Menus {
     this.updateAb = ab;
     const b = s.querySelector('[data-action="laden"]');
     const info = s.querySelector('.update-stand');
+    const zu = s.querySelector('[data-action="back"]');
+    zu.classList.add('primary');
+    b.classList.remove('primary');
     b.disabled = true;
     info.textContent = 'Online-Version wird geprüft …';
-    if (bestaetigt) s.querySelector('[data-action="back"]').focus({ preventScroll: true });
+    if (bestaetigt) zu.focus({ preventScroll: true });
     const { status, online, stand } = await pruefeUpdate(ab, BUILD);
     // Nach „Schließen“ kann Mini Adam schon wieder auf der Straße sein.
     if (this.updateAb !== ab || this.current !== 'update') return;
@@ -847,7 +850,16 @@ export class Menus {
     else if (status === 'fehler') info.textContent = 'Die Spielseite ist gerade nicht erreichbar. Mit „Update ziehen“ versuchst du es erneut.';
     else if (speicherFehlt()) info.textContent = 'Dein Spielstand ist nicht gesichert. Das Spiel bleibt geöffnet.';
     else if (bestaetigt) location.reload();
-    else info.textContent = 'Auf die neueste Version aktualisieren? Dein Spielstand und deine Einstellungen bleiben erhalten.';
+    else {
+      info.textContent = 'Auf die neueste Version aktualisieren? Dein Spielstand und deine Einstellungen bleiben erhalten.';
+      // Nur ein nachgewiesener Unterschied macht das Update zur Vorauswahl. Ein unbekannter Stand
+      // bietet es ebenfalls an, die Wahl bleibt dann auf „Schließen“.
+      if (online && BUILD && BUILD !== 'dev') {
+        zu.classList.remove('primary');
+        b.classList.add('primary');
+        if (document.activeElement === zu) b.focus({ preventScroll: true });
+      }
+    }
   }
 
   render_pause(s, g) {
