@@ -10,7 +10,8 @@ const { stelleTag } = await import('../src/game/festzeit.js');
 const { marktOf } = await import('../src/data-weihnachtsmarkt.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
-const { aabb, isModellstadt, sightBlockers, fanSpot, FAN_RAUM, STREET } = await import('../src/world/kit/layout.js');
+const { EYE } = await import('../src/cockpit/cockpit.js');
+const { aabb, segHitsBox, isModellstadt, sightBlockers, fanSpot, FAN_RAUM, STREET } = await import('../src/world/kit/layout.js');
 const { chargeOf } = await import('../src/world/xxl/charge.js');
 
 const kit = createCityKit(W);
@@ -94,6 +95,12 @@ for (const p of places) {
     assert.ok(fanSpot(mit, FAN_RAUM), wo + ' Fans');
     for (const f of mit.fountains) assert.ok(!sightBlockers(mit, f).some((i) => neu(mit.items[i])), wo + ' Sicht zum Brunnen');
     for (const s of sterne) {
+      // Das P ist 84 cm breit und hängt auf Höhe der Sterne. 30 m vor der Lücke
+      // müssen Mitte und beide Seiten der Tafel frei von Sternen sein.
+      const bucht = mit.markt?.bucht;
+      if (bucht?.schild) for (const dx of [-0.32, 0, 0.32]) {
+        assert.ok(!segHitsBox(STREET.lane + EYE.x, 30 - bucht.u0 + EYE.z, bucht.schild.x + dx, bucht.schild.z + 0.05, s.fp), wo + ' Stern vor dem Parkschild');
+      }
       const amMast = mit.items.filter((it) => it.z === s.z && Math.abs(it.x - s.x - 0.6 * Math.sin(s.ry)) < 0.001);
       assert.equal(amMast.length, 1, wo + ' Mast mit Fahne oder ohne Laterne');
       assert.match(amMast[0].name, /^lamp(Old|Gas|Ddr|Modern)$/, wo);

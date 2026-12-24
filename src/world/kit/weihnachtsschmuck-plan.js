@@ -85,8 +85,12 @@ export function planSchmuck(plan, h) {
   const fahnen = plan.items.filter((it) => it.name === 'lampBanner');
   const lampen = plan.items.filter((it) => LATERNE.has(it.name) && Math.abs(it.ry) === Math.PI / 2);
   lampen.sort((a, b) => Math.abs(a.z + u) - Math.abs(b.z + u));
+  const bucht = plan.markt?.bucht;
   let n = 0;
   for (const mast of lampen) {
+    // Auf der Ladenseite den Blick auf das blaue P und das Dachzeichen freilassen.
+    // In den letzten 30 m vor der Lücke wandert der Stern zur nächsten freien Laterne.
+    if (bucht && mast.x >= h.sx(1, 0) && -mast.z >= bucht.u0 - 30 && -mast.z <= bucht.u1) continue;
     if (fahnen.some((f) => f.x === mast.x && f.z === mast.z)) continue;
     const seitlich = mast.x - 0.6 * Math.sin(mast.ry);
     const y = mast.y + 2.37;
