@@ -271,6 +271,25 @@ function durchschein(wurzel, wiese = []) {
 // --- Die Fahrten ---------------------------------------------------------------------------------------------------------
 const welt = makeWorld();
 const { xxl } = welt;
+
+// Kassel Richtung Würzburg, s = 3658 m, Blick über die Rampe. Fast von der Seite gesehen werden die Dreiecke
+// schmal. Der Tiefenunterschied je Bildpunkt kann dann den Asphalt hinter die Wiese schieben. Zwei Messungen
+// am selben Bildpunkt (1080 Zeilen): Entfernung und größte Änderung von 1/z je Bildpunkt auf dem Dreieck.
+// Perspektivische Tiefe bei einer Nahgrenze von 25 cm und 24 Bit, größere Werte sind weiter weg.
+{
+  const tiefe = (m, z, gefaelle) => {
+    const nah = 0.25;
+    const f = nah * 3200 / (3200 - nah);
+    const versatz = m.polygonOffset ? m.polygonOffsetFactor * f * gefaelle + m.polygonOffsetUnits / 2 ** 24 : 0;
+    return f * (1 / nah - 1 / z) + versatz;
+  };
+  const rampe = (m) => tiefe(m, 92.794, 0.011627);
+  const rasen = tiefe(xxl.ground.mat, 107.163, 0.000733);
+  const unten = rampe(xxl.mats.asphaltUnder);
+  ok(unten < rasen, 'Der Rampenasphalt bleibt vor dem weiter entfernten Rasen, auch bei streifendem Blick');
+  ok(unten > rampe(welt.road.roadMat) && unten > rampe(xxl.mats.asphalt), 'Am Keil liegt der Rampenasphalt hinter dem der Hauptfahrbahn');
+  ok(rampe({ polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 1 }) > rasen, 'Gegenprobe: Die Wiese scheint mit dem alten Versatz durch');
+}
 const gesehen = new WeakSet();
 const zahl = { netze: 0, dreiecke: 0, tafeln: 0 };
 const tafeln = new Set();
