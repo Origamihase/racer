@@ -4,7 +4,7 @@
 //
 //   import { makeWorld, ziele } from './lib/xxlwelt.mjs';
 //   const W = makeWorld();        // W.scene, W.road, W.scenery, W.xxl, W.traffic, W.gegen
-//   W.start();                    // neue Fahrt am Start
+//   W.start();                    // neue Fahrt am Start (oder in einem Ort: W.start(ort))
 //   W.xxl.advance(W.p, 50e3, 20); // ohne Bild weiter (die Welt baut am Ende einmal neu)
 //   W.step(10, 30);               // 10 m mit 30 m/s, die Szenerie baut mit
 import { installDom } from './fakedom.mjs';
@@ -60,8 +60,9 @@ export function makeWorld({ traffic: mitVerkehr = true, gegen: mitGegen = true }
   if (traffic) traffic.strasse = new UnsereStrasse(xxl);
   const gegen = mitGegen ? new Gegenverkehr(scene, {}) : null;
   const W = { scene, road, scenery, xxl, traffic, gegen, p: null, t: 0, frame: null };
-  W.start = () => {
-    xxl.reset();
+  /** Neue Fahrt; ort: Start in diesem Ort (aus G.places), sonst am ersten Startpunkt des Spiels. */
+  W.start = (ort) => {
+    xxl.reset(ort?.node, ort?.i);
     W.p = { s: xxl.trip.s, x: xxl.trip.x, speed: 30, v: 30, len: 4.8, w: 1.9, kmh: 108 };
     if (traffic) traffic.reset();
     if (gegen) gegen.reset();

@@ -32,6 +32,10 @@ wachsen Grasbüschel und Wiesenblumen, die sich im Wind bewegen. In den Orten
 kommen Pastellfassaden, Fensterläden mit Lamellen, Sonnenkacheln und farbige Schaufenster hinzu.
 Jede der 107 Gegenden hat [ihre eigenen Wälder](plan/GEGENDEN.md): Kiefern und Birken in Brandenburg, tote Fichten
 und Weidenröschen im Harz, Wacholder in der Heide, Zypressen in der Toskana.
+Auch [auf den Feldern](plan/GEGENDEN.md#was-auf-den-äckern-wächst) wächst, was dort zu Hause ist: Kohl in Dithmarschen,
+Hopfen am hohen Draht in der Hallertau, Lavendel in der Provence. Der Mais steht über Kopf, das Korn hüfthoch.
+[Auf den Weiden](plan/GEGENDEN.md#was-auf-den-weiden-steht) stehen die Tiere der Gegend, alle aus Plüsch: Schwarzbunte
+in der Marsch, Heidschnucken in der Heide, Hochlandrinder in Schottland, und in Polen nisten Störche.
 Die Tasten <kbd>V</kbd> und <kbd>F</kbd> wechseln die Perspektive und schalten das Vollbild um.
 Mit <kbd>F8</kbd> erscheinen oben links die gerenderten Bilder pro Sekunde und die interne Auflösung.
 Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerenderten Pixeln verwenden.

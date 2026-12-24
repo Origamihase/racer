@@ -8,19 +8,21 @@
 // 3. Die Welt neben der Straße (world/xxl/landcover.js, fieldplan.js) folgt der Karte: auf Fahrten durch Deutschland
 //    sind die Läufe lückenlos, lang genug und für denselben Abschnitt dieselben; Felder liegen nur an Landstraßen und
 //    Zubringern, nur in Ackerläufen, nie auf Brücken oder an den Enden des Abschnitts, und überlappen sich nicht. Ihre
-//    Flächen (world/xxl/roadkit.js) zeigen mit der Vorderseite nach oben, auf beiden Seiten der Straße, und kein
-//    Dreieck eines Ackers ist breiter als FIELD_QUER oder länger als eine Stützweite (sonst bleibt es in der Kurve gerade).
+//    Flächen (world/xxl/feldbau.js über roadkit.js) zeigen mit der Vorderseite dorthin, wo ihr Licht herkommt, auf beiden
+//    Seiten der Straße, und kein Dreieck eines Ackers ist breiter als FELD_QUER oder länger als eine Stützweite (sonst
+//    bleibt es in der Kurve gerade). Was auf den Äckern wächst, prüft flur-test.
 // 4. Der Horizont (map/skyline.js): vor München die Alpen im Süden, im Breisgau der Schwarzwald im Osten, in Hamburg
 //    flach; Schnee nur, wo die Gipfel hoch genug sind.
 const G = await import('../src/map/graph.js');
 const { loadLandscape, heightAt, heightCell, heightGrid, coverAt, coverGrid, landscapeReady } = await import('../src/map/landscape.js');
 const { coverMask, edgeNoise, noiseGrid, paintLandscape } = await import('../src/map/landpaint.js');
 const { sectionCover, COVER, KINDS } = await import('../src/world/xxl/landcover.js');
-const { fieldsOf, CROPS, FIELD } = await import('../src/world/xxl/fieldplan.js');
+const { fieldsOf, CROPS, FIELD, WIESE } = await import('../src/world/xxl/fieldplan.js');
 const { bridgesOf } = await import('../src/world/xxl/bridgeplan.js');
 const { skyline, ringAt } = await import('../src/map/skyline.js');
 const { Trip, J } = await import('../src/game/trip.js');
-const { buildPiece, FIELD_QUER } = await import('../src/world/xxl/roadkit.js');
+const { buildPiece } = await import('../src/world/xxl/roadkit.js');
+const { FELD_QUER } = await import('../src/world/xxl/feldbau.js');
 
 let fails = 0;
 let checks = 0;
@@ -220,7 +222,7 @@ const byName = (name) => {
   if (i < 0) throw new Error('Ort fehlt: ' + name);
   return i;
 };
-const stat = { trips: 0, secs: 0, km: 0, kinds: { wiese: 0, feld: 0, wald: 0, dorf: 0 }, fields: 0, fieldKm: 0, crops: new Set(), fieldSides: [0, 0] };
+const stat = { trips: 0, secs: 0, km: 0, kinds: { wiese: 0, feld: 0, wald: 0, dorf: 0 }, fields: 0, fieldKm: 0, crops: new Set(), meadows: 0, meadowKm: 0, wiesen: new Set(), fieldSides: [0, 0] };
 const seen = new WeakSet();
 function checkSection(sec) {
   const len = sec.s1 - sec.s0;
@@ -254,17 +256,19 @@ function checkSection(sec) {
   feldOben(sec, F);
   const B = bridgesOf(sec);
   for (const f of F) {
-    stat.fields++;
-    stat.fieldKm += (f.s1 - f.s0) / 1000;
-    stat.crops.add(CROPS[f.crop].name);
+    // (ein Acker oder ein Stück Weide oder Heuwiese, xxl/weide.js)
+    if (f.wiese) stat.wiesen.add(f.wiese);
+    else stat.crops.add(CROPS[f.crop].name);
+    stat[f.wiese ? 'meadows' : 'fields']++;
+    stat[f.wiese ? 'meadowKm' : 'fieldKm'] += (f.s1 - f.s0) / 1000;
     ok(f.s0 >= sec.s0 + FIELD.ends - 1e-6 && f.s1 <= sec.s1 - FIELD.ends + 1e-6, `${sec.kind} ${sec.de}: Feld am Ende des Abschnitts (${(f.s0 - sec.s0).toFixed(0)} m)`);
-    ok(f.d0 >= FIELD.near[0] && f.d1 > f.d0 + 10 && f.s1 > f.s0 + 19, `${sec.kind} ${sec.de}: Feld verkehrt (${f.d0.toFixed(1)}–${f.d1.toFixed(1)} m)`);
+    ok(f.d0 >= (f.wiese ? WIESE.near[0][0] : FIELD.near[0]) && f.d1 > f.d0 + 10 && f.s1 > f.s0 + 19, `${sec.kind} ${sec.de}: Feld verkehrt (${f.d0.toFixed(1)}–${f.d1.toFixed(1)} m)`);
     for (const b of B) ok(f.s1 <= b.e0 - FIELD.bridge + 1e-6 || f.s0 >= b.e1 + FIELD.bridge - 1e-6, `${sec.kind} ${sec.de}: Feld an der Brücke ${b.name || ''}`);
-    // im Ackerlauf der Seite
+    // im Ackerlauf der Seite, die Weide im Wiesenlauf
     const R = f.side < 0 ? sectionCover(sec).left : sectionCover(sec).right;
     const s0 = f.s0 - sec.s0;
     const s1 = f.s1 - sec.s0;
-    ok(R.some(([a, b, k]) => k === 'feld' && a <= s0 + 1e-6 && b >= s1 - 1e-6), `${sec.kind} ${sec.de}: Feld außerhalb eines Ackerlaufs`);
+    ok(R.some(([a, b, k]) => k === (f.wiese ? 'wiese' : 'feld') && a <= s0 + 1e-6 && b >= s1 - 1e-6), `${sec.kind} ${sec.de}: ${f.wiese ? 'Weide außerhalb eines Wiesenlaufs' : 'Feld außerhalb eines Ackerlaufs'}`);
     for (const g of F) {
       if (g === f || g.side !== f.side) continue;
       const over = Math.min(f.s1, g.s1) - Math.max(f.s0, g.s0) > 0.01 && Math.min(f.d1, g.d1) - Math.max(f.d0, g.d0) > 0.01;
@@ -273,7 +277,9 @@ function checkSection(sec) {
   }
 }
 // Äcker als Fläche: Das Material ist doppelseitig, three.js kehrt auf der Rückseite die Normale um. Lag ein Acker mit
-// der Rückseite oben, bekam er keine Sonne und blieb fast schwarz (so links der Straße bis 08.12.2026).
+// der Rückseite oben, bekam er keine Sonne und blieb fast schwarz (so links der Straße bis 08.12.2026). Seit dem
+// 24.12.2026 stehen Korn, Mais und Hopfen in die Höhe: Auch ihre Seiten zeigen mit der Vorderseite in Richtung ihrer
+// Normale, und keine Normale zeigt nach unten.
 const PAVE = { name: 'pave', isMaterial: true };
 const MATS = new Proxy({}, { get: (t, k) => (k === 'pave' ? () => PAVE : (t[k] ??= { name: String(k), isMaterial: true })) });
 function feldOben(sec, F) {
@@ -281,31 +287,34 @@ function feldOben(sec, F) {
     const { side } = f;
     stat.fieldSides[side > 0 ? 1 : 0]++;
     const g = buildPiece(MATS, sec, null, null, f.s0, Math.min(f.s1, f.s0 + 40), false);
-    let up = 0;
-    let down = 0;
+    let gut = 0;
+    let verkehrt = 0;
     let breit = 0;
     let lang = 0;
     g.traverse((o) => {
       if (!o.isMesh || o.material !== MATS.field) return;
       const P = o.geometry.attributes.position.array;
+      const N = o.geometry.attributes.normal.array;
       const I = o.geometry.index.array;
       for (let t = 0; t < I.length; t += 3) {
         const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
-        // y-Anteil von (b − a) × (c − a)
-        const ny = (P[b + 2] - P[a + 2]) * (P[c] - P[a]) - (P[b] - P[a]) * (P[c + 2] - P[a + 2]);
-        if (ny > 0) up++;
-        else down++;
+        // (b − a) × (c − a) gegen die Normale der Ecken
+        const [ux, uy, uz] = [0, 1, 2].map((q) => P[b + q] - P[a + q]);
+        const [vx, vy, vz] = [0, 1, 2].map((q) => P[c + q] - P[a + q]);
+        const vorn = (uy * vz - uz * vy) * N[a] + (uz * vx - ux * vz) * N[a + 1] + (ux * vy - uy * vx) * N[a + 2];
+        if (vorn > 0 && N[a + 1] > 0.3) gut++;
+        else verkehrt++;
         breit = Math.max(breit, Math.max(P[a], P[b], P[c]) - Math.min(P[a], P[b], P[c]));
         lang = Math.max(lang, Math.max(P[a + 2], P[b + 2], P[c + 2]) - Math.min(P[a + 2], P[b + 2], P[c + 2]));
       }
     });
-    ok(up > 0 && down === 0, `${sec.kind} ${sec.de}: Acker ${side < 0 ? 'links' : 'rechts'} bei ${(f.s0 - sec.s0).toFixed(0)} m liegt mit ${down} von ${up + down} Dreiecken auf dem Rücken`);
+    ok(gut > 0 && verkehrt === 0, `${sec.kind} ${sec.de}: Acker ${side < 0 ? 'links' : 'rechts'} bei ${(f.s0 - sec.s0).toFixed(0)} m liegt mit ${verkehrt} von ${gut + verkehrt} Dreiecken auf dem Rücken`);
     // Die Welt wird Ecke für Ecke gebogen: Ein Dreieck quer über den ganzen Acker (bis 110 m) blieb in einer
     // Landstraßenkurve gerade und lag 0,9 m neben der Fläche (Code-Audit 8, Welt-Probe). Quer darf zur Bandbreite
     // noch die Änderung des Straßenrands innerhalb einer Stützweite kommen (unter einem Meter), längs die Rundung der
     // Lage in float32.
     stat.fieldBreit = Math.max(stat.fieldBreit ?? 0, breit);
-    ok(breit <= FIELD_QUER + 1 && lang <= 8 + 1e-3, `${sec.kind} ${sec.de}: Acker ${side < 0 ? 'links' : 'rechts'} bei ${(f.s0 - sec.s0).toFixed(0)} m (${(f.d1 - f.d0).toFixed(0)} m tief): ein Dreieck ist ${breit.toFixed(1)} m breit und ${lang.toFixed(1)} m lang (höchstens ${FIELD_QUER} m und eine Stützweite von 8 m) – in einer Kurve bliebe es gerade`);
+    ok(breit <= FELD_QUER + 1 && lang <= 8 + 1e-3, `${sec.kind} ${sec.de}: Acker ${side < 0 ? 'links' : 'rechts'} bei ${(f.s0 - sec.s0).toFixed(0)} m (${(f.d1 - f.d0).toFixed(0)} m tief): ein Dreieck ist ${breit.toFixed(1)} m breit und ${lang.toFixed(1)} m lang (höchstens ${FELD_QUER} m und eine Stützweite von 8 m) – in einer Kurve bliebe es gerade`);
   }
 }
 function drive(from, to) {
@@ -345,6 +354,7 @@ const tWorld = Date.now() - t1;
 ok(stat.secs > 8, `nur ${stat.secs} Abschnitte mit Landschaft`);
 for (const k of KINDS) ok(stat.kinds[k] > 0, `nirgends ${k} neben der Straße`);
 ok(stat.fields > 10 && stat.crops.size >= 4, `nur ${stat.fields} Felder (${stat.crops.size} Feldfrüchte)`);
+ok(stat.meadows >= 8 && stat.wiesen.size >= 3, `nur ${stat.meadows} Weiden und Wiesen (${stat.wiesen.size} Sorten)`);
 ok(stat.fieldSides[0] >= 5 && stat.fieldSides[1] >= 5, `Äcker als Fläche nur ${stat.fieldSides} mal links/rechts geprüft`);
 
 // --- 4. Horizont -----------------------------------------------------------------------------------------------
@@ -386,7 +396,7 @@ console.log(
 console.log(
   `Welt: ${stat.trips} Fahrten, ${stat.secs} Abschnitte, ${stat.km.toFixed(1)} km je Seite: ` +
     KINDS.map((k) => `${k} ${((stat.kinds[k] / (2 * stat.km)) * 100).toFixed(0)} %`).join(', ') +
-    `; ${stat.fields} Felder (${stat.fieldKm.toFixed(1)} km, ${[...stat.crops].join(', ')}; Dreiecke quer bis ${(stat.fieldBreit ?? 0).toFixed(1)} m) in ${tWorld} ms`,
+    `; ${stat.fields} Felder (${stat.fieldKm.toFixed(1)} km, ${[...stat.crops].join(', ')}; Dreiecke quer bis ${(stat.fieldBreit ?? 0).toFixed(1)} m), ${stat.meadows} Weiden und Wiesen (${stat.meadowKm.toFixed(1)} km, ${[...stat.wiesen].join(', ')}) in ${tWorld} ms`,
 );
 console.log(
   `Horizont (${tSky.toFixed(1)} ms): München Süden ${(maxIn(mu.far, 150, 210) * DEG).toFixed(2)}°, Freiburg Osten ${(maxIn(fr.near, 60, 120) * DEG).toFixed(2)}°, Hamburg ${(all(hh, 'near') * DEG).toFixed(2)}°, Innsbruck ${(all(ib, 'near') * DEG).toFixed(1)}°`,
