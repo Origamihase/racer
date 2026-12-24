@@ -55,8 +55,8 @@ export const ABBRUCH_RULE = { after: 7200, check: 600, chance: 0.05, level: 0, g
  */
 export const CENT_RULE = { chance: 0.35, after: 600, calm: 30, drive: 120, delay: [9, 13] };
 
-/** Knöllchen am Ladepark (KNOELLCHEN): nach so vielen Ladestopps je mit chance, höchstens einmal je Stream. */
-export const KNOELLCHEN_RULE = { chance: 0.3 };
+/** Knöllchen am Ladepark (KNOELLCHEN): nach so vielen Ladestopps je mit chance, höchstens einmal je Stream; der Zettel klemmt klemmt Sekunden. */
+export const KNOELLCHEN_RULE = { chance: 0.3, klemmt: 30 };
 
 /**
  * Wischwasser (WISCHWASSER): voll sind tank Wische; jeder Wisch des Wischers kostet einen. Leer, schmiert der
@@ -509,10 +509,16 @@ export class Memes {
       g.later(2, () => {
         g.ui.toast(fillTemplate(KNOELLCHEN.toast, { betrag: fmtEuro(BUSSGELD.verwarn) }), 'warn', 'knoellchen');
         g.fine(BUSSGELD.verwarn, 'Verwarngeld');
+        // Mini Adam sagt, wofür der Zettel ist: sobald niemand spricht. Kommt er nicht dazu (Funkloch, Szene), versucht er
+        // es wieder, solange der Zettel klemmt.
+        const satz = fillTemplate(KNOELLCHEN.adam, { euro: BUSSGELD.verwarn });
+        const bis = g.t + KNOELLCHEN_RULE.klemmt - 2;
+        const ruf = () => g.adamRuf(satz, null, 0, () => g.t < bis && g.later(1, ruf));
+        ruf();
         this.say(this.pick(KNOELLCHEN.chat));
       });
       // (nach einer Weile weht es weg)
-      g.later(30, () => g.cockpit?.setTicket?.(false));
+      g.later(KNOELLCHEN_RULE.klemmt, () => g.cockpit?.setTicket?.(false));
     };
     if (g.cockpit?.setTicket?.(true, liegt) !== true) liegt();
   }

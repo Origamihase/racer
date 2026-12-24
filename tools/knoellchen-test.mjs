@@ -161,8 +161,8 @@ ok(!ck.ticket.visible && !ck.ticketState, 'Abnehmen wirkt nicht');
 }
 
 // --- Gesagt wird, was man sieht (Memes.chargeEnd mit dem Zustand des echten Cockpits) -----------------------------
-// Toast, Verwarngeld und Chat kommen erst, wenn der Zettel unter dem geparkten Wischer liegt, und dann genau einmal,
-// mit dem Text aus KNOELLCHEN. Gegenprobe: am Stand vor W3 kamen sie bei stehendem Wischer, ohne Zettel.
+// Toast, Verwarngeld, Mini Adams Satz und Chat kommen erst, wenn der Zettel unter dem geparkten Wischer liegt, und dann
+// genau einmal, mit dem Text aus KNOELLCHEN. Gegenprobe: am Stand vor W3 kamen sie bei stehendem Wischer, ohne Zettel.
 {
   const { Memes } = await import('../src/game/memes.js');
   const { KNOELLCHEN } = await import('../src/data-memes.js');
@@ -173,11 +173,17 @@ ok(!ck.ticket.visible && !ck.ticketState, 'Abnehmen wirkt nicht');
     ck.setTicket = Cockpit.prototype.setTicket;
     const log = [];
     let t = 0;
+    let versuche = 0;
     const queue = [];
     const g = {
       gags: { on: true },
       cockpit: ck,
       later: (dt, fn) => queue.push({ at: t + dt, fn }),
+      get t() {
+        return t;
+      },
+      // (beim ersten Versuch ist Funkloch: Er versucht es wieder)
+      adamRuf: (text, dann, warten, weg) => (versuche++ < 1 ? weg() : log.push({ t, was: 'adam', text, zettel: ck.ticket.visible })),
       ui: { toast: (text, kind, key) => log.push({ t, was: 'toast', text, key, zettel: ck.ticket.visible }) },
       fine: (betrag) => log.push({ t, was: 'fine', betrag, zettel: ck.ticket.visible }),
     };
@@ -208,7 +214,11 @@ ok(!ck.ticket.visible && !ck.ticketState, 'Abnehmen wirkt nicht');
     const fine = log.filter((e) => e.was === 'fine');
     ok(toast.length === 1 && toast[0].text === fillTemplate(KNOELLCHEN.toast, { betrag: fmtEuro(BUSSGELD.verwarn) }) && toast[0].key === 'knoellchen', `Wischer ${wischer}: Toast fehlt oder ist falsch (${JSON.stringify(toast)})`);
     ok(fine.length === 1 && fine[0].betrag === BUSSGELD.verwarn, `Wischer ${wischer}: Verwarngeld nicht genau einmal gebucht`);
-    ok(log.length === 3 && log.every((e) => e.zettel && e.t > t0), `Wischer ${wischer}: Ansage oder Buchung ohne sichtbaren Zettel`);
+    // Mini Adam sagt, warum der Zettel da ist (Besitzer, 24.12.2026: „Das wird nicht wirklich erklärt“, „Mini Adam sollte
+    // das sagen“), mit dem Betrag, der gebucht wird
+    const adam = log.filter((e) => e.was === 'adam');
+    ok(adam.length === 1 && /Parkschein vergessen/.test(adam[0].text) && adam[0].text.includes(`${BUSSGELD.verwarn} Euro`), `Wischer ${wischer}: Mini Adam erklärt den Zettel nicht (${JSON.stringify(adam)})`);
+    ok(log.length === 4 && log.every((e) => e.zettel && e.t > t0), `Wischer ${wischer}: Ansage oder Buchung ohne sichtbaren Zettel`);
   }
 }
 
