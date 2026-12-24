@@ -5,6 +5,13 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { fehlendePflicht } from './pflicht-checks.mjs';
 
+// Dieselben sechs Pflichtnamen im Branch-Schutz. Auch die Teilprüfungen müssen von der
+// GitHub-App ihres Sammeljobs stammen, im selben Lauf erfolgreich und vollständig sein.
+export const TEILE = {
+  'Build und Prüfstände': ['Prüfstände 1/3', 'Prüfstände 2/3', 'Prüfstände 3/3', 'Facecam-Meldung'],
+  'Welt-Probe': ['Rundfahrt neuer Stand', 'Rundfahrt Basis'],
+};
+
 const workflow = '.github/workflows/ci.yml';
 const sha = (s) => typeof s === 'string' && /^[a-f0-9]{40}$/.test(s);
 const gruen = (c) => c.status === 'completed' && c.conclusion === 'success';
@@ -40,13 +47,16 @@ export function vorgeprueft({ ereignis, ref, repo, kopf, vorher, git, api, ci })
     || !Number.isSafeInteger(r.check_suite_id)) return false;
   const liste = api('commits/' + pr + '/check-runs?per_page=100');
   if (liste.total_count !== liste.check_runs.length) return false;
-  return contexts.every((name) => {
-    const quelle = checks.find((c) => c.context === name);
+  function bestanden(name, quelle) {
     const treffer = liste.check_runs.filter((c) => c.name === name);
     if (!Number.isSafeInteger(quelle?.app_id) || treffer.length !== 1) return false;
     const [c] = treffer;
     return gruen(c) && c.head_sha === pr && c.check_suite.id === r.check_suite_id
       && c.app.slug === 'github-actions' && c.app.id === quelle.app_id;
+  }
+  return contexts.every((name) => {
+    const quelle = checks.find((c) => c.context === name);
+    return bestanden(name, quelle) && (Object.hasOwn(TEILE, name) ? TEILE[name].every((t) => bestanden(t, quelle)) : true);
   });
 }
 

@@ -21,6 +21,8 @@ Braucht eine Aufgabe beides, etwa ein neues Bauwerk mit einem Insider, baut Code
 7. Absprachen laufen direkt über das [Absprache-Brett](https://github.com/Origamihase/racer/issues/305), nicht über den Eigentümer. Beide lesen es vor jedem Start, Push und Merge und halten dort ihre eigene Zeile aktuell. Fragen und Fehler im Bereich des anderen stehen als Kommentar, der mit „Für Codex“ oder „Für Claude“ beginnt. Ein Kommentar dort ist keine Freigabe des Eigentümers.
 8. Claude sieht neue PRs von Codex durch und schreibt das Ergebnis ans Brett (Wunsch des Eigentümers, 22.12.2026).
 
+Bei einem gemeinsamen Lauf öffnen beide ihre mitfahrenden PRs als Entwurf. Die gemeinsame Prüfung auf einem Zweig mit `codex/lauf-` oder `claude/lauf-` am Anfang führt die ganze Rüttel-Probe automatisch aus. Die Einzelprüfung eines Entwurfs startet vollständig, sobald er zur Durchsicht bereit ist.
+
 ## Für beide
 
 - Nichts erfinden: Ein Insider braucht einen Beleg aus SkylineTV LIVE, eine Angabe zu einem echten Ort eine Quelle.

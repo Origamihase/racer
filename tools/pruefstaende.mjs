@@ -55,7 +55,13 @@ if (fehlt.length) {
   process.exit(1);
 }
 const filter = process.argv.slice(2).filter((a) => a !== '--liste');
-const liste = filter.length ? ALLE.filter((n) => filter.some((f) => (f.startsWith('=') ? n === f.slice(1) : n.includes(f)))) : ALLE;
+let liste = filter.length ? ALLE.filter((n) => filter.some((f) => (f.startsWith('=') ? n === f.slice(1) : n.includes(f)))) : ALLE;
+if (process.env.PRUEF_TEIL) {
+  const { aufteilen } = await import('./lib/aufteilung.mjs');
+  liste = aufteilen(liste, process.env.PRUEF_TEIL);
+  // Ein Prüfstand darf selbst Prüfstände starten. Die Auswahl gilt nur hier.
+  delete process.env.PRUEF_TEIL;
+}
 if (!liste.length) {
   console.error(`Kein Prüfstand passt zu: ${filter.join(' ')}`);
   process.exit(1);
