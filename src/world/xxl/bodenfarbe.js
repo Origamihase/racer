@@ -38,10 +38,10 @@ export function grasBeiQ(q) {
   }
   return T[T.length - 1][1];
 }
-/** Farbe der Erde: der Farbton der Messung, satter wie alles im Spiel; helle Erde bleibt heller als dunkle. */
+/** Farbe der Erde: der Farbton der Messung, satter wie alles im Spiel; helle Erde bleibt heller als dunkle, aber keine blendet. */
 export function erdeAus([r, g, b]) {
   const roh = [(r / g) ** 1.5, 1, (b / g) ** 1.5];
-  const h = (0.36 + 0.2 * Math.min(1, Math.max(0, (g - 1000) / 1700))) / hell(roh);
+  const h = Math.min(0.5, 0.36 + 0.2 * Math.max(0, (g - 1000) / 1700)) / hell(roh);
   return roh.map((v) => v * h);
 }
 /** Wie viel vom Boden bewachsen ist (0 … 1): Pflanzen strahlen im nahen Infrarot, Erde nicht. */

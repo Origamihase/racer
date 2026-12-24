@@ -286,6 +286,9 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
 - Flüsse in Europa: OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), über Overture Maps; `src/map/water-data.js`
   ist eine daraus abgeleitete Datenbank und steht damit unter der Open Database License
   (https://opendatacommons.org/licenses/odbl/). Seen und die Flüsse außerhalb Europas: Natural Earth (gemeinfrei)
+- Farbe des Bodens: Sentinel-2 L2A (Copernicus, als Cloud-Optimized GeoTIFF von Element 84 auf AWS Open Data):
+  Contains modified Copernicus Sentinel data 2021, Copernicus Sentinel data licence
+  (https://ads.atmosphere.copernicus.eu/licences/ec-sentinel); ausgewählt mit ESA WorldCover 2021
 - Sterne am Nachthimmel: d3-celestial (Copyright (c) 2015, Olaf Frohn, BSD-3-Clause), der Wortlaut der Lizenz steht in
   `src/map/credits.js` und im Spiel unter „Über das Spiel“
 
@@ -347,6 +350,22 @@ mit den Bergen der Gegend (`src/map/skyline.js`). COMMON.md §9: das Navi zeigt 
   Alles gepackt (deflate-raw, base64, rund 665 KB), im Spiel einmal beim Start ausgepackt (`src/map/landscape.js`).
 - Die Schwellen der Karte (`src/map/landpaint.js` FOREST_T, URBAN_T) sind so gewählt, dass die gemalte Waldfläche
   dem Waldanteil von WorldCover entspricht; `tools/landschaft-test.mjs` prüft das.
+
+## Farbe des Bodens (`bodenfarbe.mjs` → `src/world/xxl/bodenfarbe-daten.js`)
+
+Welche Farbe Weide, Brache, Busch und kahle Erde im Sommer haben, je Gegend des Spiels (`src/world/xxl/gegend.js`):
+
+    node tools/map/bodenfarbe.mjs --arbeit <Zwischenspeicher>
+
+- **Bilder**: Sentinel-2 L2A, Rückstrahlung am Boden, als Cloud-Optimized GeoTIFF auf AWS Open Data (Element 84), gelesen
+  über HTTP-Range aus den groben Übersichtsstufen (rund 160 m je Bildpunkt). Je Stelle nimmt das Werkzeug die Szene mit den
+  wenigsten Wolken aus Juli und August 2021, am Kap aus Januar und Februar.
+- **Auswahl**: nur Bildpunkte, die nach ESA WorldCover 2021 Busch, Gras, kahle Erde oder Moos sind und in denen die Szene
+  selbst Pflanzen oder Erde sieht, keine Wolken und keinen Schatten.
+- **Ausgabe**: je Gegend das Mittel für Rot, Grün, Blau und nahes Infrarot. Was das Spiel daraus macht, steht in
+  `src/world/xxl/bodenfarbe.js`, die Listen und Quellen in `plan/GEGENDEN.md` („Die Farbe des Bodens“).
+- Ein Lauf dauert rund zwei Minuten, mit gefülltem Zwischenspeicher Sekunden, und schreibt immer dieselben Zahlen. Kommt eine
+  Gegend dazu, braucht sie Stellen in `STELLEN`; `tools/bodenfarbe-test.mjs` meldet sich, wenn ihre Messung fehlt.
 
 ## Nachthimmel (`sterne.mjs` → `src/world/sterne-daten.js`)
 

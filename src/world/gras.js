@@ -1,11 +1,11 @@
 // Grasbüschel und Wiesenblumen neben den Straßen (22.12.2026). Vorher lag die Wiese als glatte Fläche bis an den Asphalt,
 // aus der Nähe unscharf und an ihrer Kante wie ausgeschnitten; Bäume und Leitpfosten steckten in ihr wie in einem Brett.
 //
-// Hier stehen die Form des Grases, das Material und die Regel, wo sie wachsen; die Formen der Blumen stehen in
-// kit/wiesenblumen.js. Geplant und gelegt werden sie nur rund um den Wagen (xxl/saum.js). Damit sie aus der Wiese wachsen und nicht darauf liegen, nimmt jeder Halm die Farbe des Bodens an seinem
-// Fuß (dieselbe Kachel an derselben Stelle, xxl/ground.js) und wird zur Spitze heller; beleuchtet ist er wie der Boden
-// (Normale nach oben). Schatten wirft er nicht. In der Ferne schrumpfen die Büschel, bis sie zwischen NAH und FERN
-// verschwinden: Dort sind sie nur noch ein paar Bildpunkte hoch und flimmerten sonst.
+// Hier stehen die Form des Grases, das Material und die Regel, wo sie wachsen, die Formen der Blumen in kit/wiesenblumen.js.
+// Geplant und gelegt werden sie nur rund um den Wagen (xxl/saum.js). Damit sie aus der Wiese wachsen und nicht darauf
+// liegen, nimmt jeder Halm die Farbe des Bodens an seinem Fuß (dieselbe Kachel an derselben Stelle, xxl/ground.js) und wird
+// zur Spitze heller; beleuchtet ist er wie der Boden (Normale nach oben). Schatten wirft er nicht. In der Ferne schrumpfen
+// die Büschel, bis sie zwischen NAH und FERN verschwinden: Dort sind sie nur noch ein paar Bildpunkte hoch und flimmerten sonst.
 import * as THREE from 'three';
 import { W } from '../curve.js';
 import { addWind, windGeo } from './wind.js';
