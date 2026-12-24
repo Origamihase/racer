@@ -98,7 +98,8 @@ const BAUWEISE = {
     rumpf(b, innen, { holz: CITY.woodDark });
     pfosten(b, holz, 0.18);
     b.at(0, 0, -t / 2, 0, () => T.extrude([[-X, h], [X, h], [0, h + rh]], -t / 2, t / 2, 0xffffff, { sides: false }));
-    b.gable(0, h, -t / 2, w, t, rh, 0xffffff, { ...DACHTEIL, axis: 'z', oe: 0.3, og: 0.3, part: b.R });
+    // (hinten steht es nur 10 cm über: Dort ragt das Fachwerkhaus nebenan mit seinem Obergeschoss bis auf den Platz)
+    b.gable(0, h, 0.1 - t / 2, w, t, rh, 0xffffff, { ...DACHTEIL, axis: 'z', oe: 0.3, og: 0.2, part: b.R });
     // Balken mit zwei Enden in der Ebene der Front, d vor der Wand
     const balken = (x0, y0, x1, y1, br = 0.13, d = 0.03) => {
       const l = Math.hypot(x1 - x0, y1 - y0);

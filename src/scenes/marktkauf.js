@@ -19,7 +19,7 @@ import { buildMiniAdam } from '../models/miniAdam.js';
 import { buildKarton, KARTON } from '../models/kaugummiautomat.js';
 import { buildKiste, buildMitbringsel, haltVon, KISTE } from '../models/mitbringsel.js';
 import { W, curvePoint } from '../curve.js';
-import { STREET } from '../world/kit/layout.js';
+import { STREET, segHitsBox } from '../world/kit/layout.js';
 import { SPIEGEL } from '../map/linksverkehr.js';
 import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
@@ -36,8 +36,11 @@ import { aussteigen, playerCam } from './aussteigen.js';
  */
 export const MK_SHOTS = {
   totale: { pos: [1.5, 1.75, 6.4], look: [-0.75, 1.2, 0.6], fov: 46, quer: 40, hin: [-0.25, 0, -0.5] },
-  // (der Laden trägt sein Zeichen auf dem Dach, im Norden bis fast 6 m hoch: Dafür steht sie weiter weg und schaut höher)
+  // (der Laden trägt sein Zeichen auf dem Dach, im Norden bis fast 6 m hoch: Dafür steht sie weiter weg und schaut höher. Steht
+  // da ein Brunnen dazwischen, wie am Start in Schwangau, kommt sie so nah wie die Totale heran, und in Rex bei Fulda schaut
+  // sie links an ihm vorbei)
   laden: { pos: [1.75, 1.5, 8.4], look: [-0.7, 2.5, 0.6], fov: 48, quer: 42, hin: [-0.3, 0.05, -0.6] },
+  seite: { pos: [-2.4, 1.7, 5.6], look: [0.35, 1.45, 0.6], fov: 48, quer: 42, hin: [0.25, 0, -0.45] },
   adam: { pos: [0.12, 1.66, 0.38], look: [0, 1.38, 1.62], fov: 44, quer: 42, hin: [-0.05, 0, 0.12] },
   stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
   gegen: { pos: [0.8, 1.62, -0.7], look: [0, 1.45, 0], fov: 44, quer: 44, hin: [0, 0, 0.05] },
@@ -71,7 +74,7 @@ export const MK_WAGEN = { grad: 16, rand: 9 };
 
 // on: Szene läuft, run: game.automat, inside: Kamera im Cockpit, tuer: Tür auf/zu geklungen, shot/shotT: Einstellung und
 // seit wann, wirt: wo hinter dem Tresen jemand steht (x), mensch: wer das ist (kit/leben.js), miene: für welchen Augenblick die
-// Miene schon gesetzt ist, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, geld: bei der
+// Miene schon gesetzt ist, erste: ihre erste Einstellung, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, geld: bei der
 // ersten Szene gebaut, ding: das Mitbringsel dieser Szene, inhalt: was in ihm steckt (Scambetrugstüte), sp: −1, wenn Mini Adam
 // zurückgespiegelt ist (Linksverkehr)
 export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, geld: null };
@@ -113,6 +116,14 @@ export function wirtX(plan, h) {
   return wirt ? (wirt.x - h.x) * Math.cos(h.ry) - (wirt.z - h.z) * Math.sin(h.ry) : 0;
 }
 
+/** Sieht die Kamera der Einstellung name den Laden h (Mini Adam steht bei x), oder steht im Ort etwas dazwischen, das höher ist als eine Bank oder ein Kind? */
+function freierBlick(name, plan, h, x) {
+  const { pos, hin } = MK_SHOTS[name];
+  const [cx, cz] = [h.x + x + pos[0] + hin[0] / 2, h.z + pos[2]];
+  return !plan.items.some((it) => it.fp.h > STREET.top + 1.3 && Math.abs(it.x - cx) < 12 && Math.abs(it.z - h.z) < 14 && !(it.x === h.x && it.z === h.z)
+    && !/^(pavement|plaza|lawn)/.test(it.name) && segHitsBox(cx, cz, h.x + x, h.z + MK_STAND.z + 0.3, it.fp.thin ?? it.fp, 0.35));
+}
+
 /** Steht der Ort? Dann kommen Mini Adam und seine Kisten an die erste Hütte. */
 export function mkBegin(run) {
   const ort = m.xxl.town(run.sec);
@@ -124,6 +135,7 @@ export function mkBegin(run) {
   const x = MK_STAND.x[h.name.replace('Warm', '')] ?? 0;
   const wirt = wirtAn(ort.plan, h);
   r.wirt = wirtX(ort.plan, h);
+  r.erste = run.laden === MARKT ? 'totale' : (['laden', 'totale'].find((name) => freierBlick(name, ort.plan, h, x)) ?? 'seite');
   r.mensch = (wirt && ort.group.leben?.userData.leute.find((w) => Math.hypot(w.x - wirt.x, w.u + wirt.z) < 0.05)) ?? null;
   kunde.blick = Math.atan2(x - r.wirt, MK_STAND.z - MK_STAND.wirt);
   r.rahmen.position.set(h.x, STREET.top, h.z);
@@ -387,7 +399,7 @@ export function mkPlace(dt) {
   // Kamera: Die Totale bleibt bis in den ersten Satz hinein stehen
   if (zeigt) kamera('ding', 3.5);
   else if (R.phase === 'gabe') kamera('adam', 3);
-  else if (R.phase === 'aus' || (R.i === 0 && g.t - R.t0 < KAUF.aus + 0.7)) kamera(R.laden === MARKT ? 'totale' : 'laden', 3);
+  else if (R.phase === 'aus' || (R.i === 0 && g.t - R.t0 < KAUF.aus + 0.7)) kamera(r.erste, 3);
   else kamera(S.wer === 'stand' ? 'stand' : S.zu === 'chat' ? 'adam' : 'gegen', 3);
   return { inside: false };
 }

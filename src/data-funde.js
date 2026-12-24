@@ -170,7 +170,7 @@ export const LAEDEN = {
   shopPizza: ['in der Pizzeria', [3, 6]],
   shopElectro: ['im Elektroladen', [4, 7]],
   andenken: ['am Andenkenstand', [3, 7]],
-  scambetrug: ['am Scambetrugsstand', [15, 20]],
+  scambetrug: ['am Stand', [15, 20]],
   weihnachtsmarkt: ['an der Hütte', [2, 7]],
 };
 
@@ -191,7 +191,7 @@ export const EINKAEUFE = [
   { laden: 'shopIce', t: 'ein Marzipaneis', c: 'Schnell, bevor an der Eisbude eine Durchsage kommt 😂', q: 'SrPchdojOIc?t=378' },
   { laden: 'shopIce', t: 'eine Zuckerwatte', c: 'Adam: „Ich brauche dringend eine kleine Zuckerwatte“ 😋', q: 'EX5z_mABKS4?t=14066' },
   // „Vielleicht haben Sie irgendwas voll Ekliges.“ Es wurden Karottenkuchen und Kaffee, und Kaffee mag er nicht mal als Getränk
-  { laden: 'shopIce', t: 'zwei Kugeln, eine eklig', c: 'Gefragt hat er eigentlich nach „so Mayo-Eis oder so“ 😂🍨', q: 'RfkZOFol_3Q?t=1108' },
+  { laden: 'shopIce', t: 'zwei Kugeln Eis', c: 'Gefragt hat er eigentlich nach „so Mayo-Eis oder so“ 😂🍨', q: 'RfkZOFol_3Q?t=1108' },
   { laden: 'shopCafe', t: 'eine Menge Bananensaft', c: '„Haben Sie Bananensaft?“ – „Eine Menge.“ – „Dann würde ich gerne eine Menge bekommen.“ 🍌', q: 'xiTq20NvYaM?t=11045' },
   { laden: 'shopCafe', t: 'einen Kakao', c: 'Adam: „Kaffee trinke ich halt nicht“ ☕', q: '8JEVx0MEb7U?t=2' },
   // auf einer Stadtrundfahrt in Amerika: „Baumstöcke“, durch eine Art Schredder gedreht. Wie es wirklich heißt, wusste niemand
@@ -227,7 +227,7 @@ export const EINKAEUFE = [
   { laden: 'shopToys', t: 'Seifenblasen', preis: 1, c: 'Adam: „Rot und Gelb. Das sind super Farben“ 🫧', q: 'xiTq20NvYaM?t=1159 xiTq20NvYaM?t=1336' },
   { laden: 'shopToys', t: 'zwei Sammelkarten', c: 'Adam: „Ich habe jetzt zwei Karten und fühle mich wie der King“ 👑', q: 'kGGewwvJBLs?t=745' },
   // in einer Messehalle in Hannover: „Der kann natürlich richtig rollen, weil der ist wie ein Golfball oder so“
-  { laden: 'shopToys', t: 'einen Würfel mit 100 Seiten', c: '„Hi, ich bin Adam, und wir würfeln jetzt mit einem hundertseitigen Würfel“ 🎲😂', q: 'gZIZq9Ia09I?t=1140' },
+  { laden: 'shopToys', t: 'den 100er-Würfel', c: '„Hi, ich bin Adam, und wir würfeln jetzt mit einem hundertseitigen Würfel“ 🎲😂', q: 'gZIZq9Ia09I?t=1140' },
   // ein Geburtstagsgeschenk, nach einer Liste der Zuschauer
   { laden: 'shopVeg', t: 'drei Bananen', c: 'Und die Tomate? Auf der Liste standen drei Bananen und eine Tomate! 🍅', q: 'IiaUppeq5as?t=573' },
   { laden: 'shopVeg', t: 'eine Pfeffergurke', preis: 2, c: 'Adam: „Das ist mal eine Gurke“ 🥒', q: 'pgo5rmDcsbI?t=1767' },
@@ -258,7 +258,7 @@ export const EINKAEUFE = [
   { laden: 'shopElectro', t: 'Internet auf CD-ROM', preis: 1, c: 'Adam: „Irgendjemand muss den Müll ja kaufen!“ 💿', q: 'wiki:13.03.2022_Auf_dem_Flohmarkt' },
   // --- am Andenkenstand ---
   // In Basel erzählte er einer Dame von seiner Sammlung, in Timmendorfer Strand kostete ihn 2018 einer 4,95 €
-  { laden: 'andenken', t: 'einen Kühlschrankmagneten', c: 'Sein Problem: „… die haben zu viel Platz benötigt. Dann habe ich sie in eine Kiste gepackt.“ 🧲📦😂', q: 'lbItN-BYlKE?t=231 wiki:20.12.2018_Timmendorfer_Strand' },
+  { laden: 'andenken', t: 'einen Magneten', c: 'Sein Problem: „… die haben zu viel Platz benötigt. Dann habe ich sie in eine Kiste gepackt.“ 🧲📦😂', q: 'lbItN-BYlKE?t=231 wiki:20.12.2018_Timmendorfer_Strand' },
   // eine Überraschung von seinem Mitreisenden: „Aber da kann ja niemand Nein sagen“
   { laden: 'andenken', ort: 'Funchal', t: 'eine Madeira-Mütze', preis: 7, c: '„Und ich gebe jetzt 7 Euro unnötig aus.“ So kam Adam zu seiner Mütze 🧢😂', q: 'Sj7YzOXpNjc?t=470' },
   // im Touristenladen, als Deko für eine Sendung. Einpacken wollte die Verkäuferin ihn auf jeden Fall

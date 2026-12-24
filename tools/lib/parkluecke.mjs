@@ -15,13 +15,14 @@ const { Marktkauf, AUSPACKEN, KAUF, PARK, doppelt } = await import('../../src/ga
 const { Studio } = await import('../../src/game/studio.js');
 const { StreamGags, MARKT } = await import('../../src/game/gags.js');
 const { LAEDEN, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR } = await import('../../src/data-funde.js');
+const { VOICES } = await import('../../src/data.js');
 const { estimateSpeech, Speech } = await import('../../src/speech.js');
 const { ausfuehren, aktion } = await import('../../src/game/aktion.js');
 const { PROFILES } = await import('../../src/game/trip.js');
-const { PerspectiveCamera, Group, Vector3, Matrix4 } = await import('three');
+const { PerspectiveCamera, Group, Vector3, Matrix4, Box3 } = await import('three');
 const { setSceneContext } = await import('../../src/scenes/context.js');
 const { setFov } = await import('../../src/main/kameras.js');
-const { mkRun, mkBegin, mkPlace, mkTick } = await import('../../src/scenes/marktkauf.js');
+const { MK_STAND, mkRun, mkBegin, mkPlace, mkTick } = await import('../../src/scenes/marktkauf.js');
 const { haltVon } = await import('../../src/models/mitbringsel.js');
 const { EYE_C, EYE_R, HEAD_C, STACHE_C } = await import('../../src/models/adamSculpt.js');
 const { flaechen } = await import('./ebenen.mjs');
@@ -135,7 +136,8 @@ export function rangiert(ok, wo, sec, plan, lagen, enge) {
     const gang = new Set();
     const lenkrad = { hinein: [0, 0], hinaus: [0, 0] };
     let steht = false;
-    T.step(50, (g) => {
+    // (das Auspacken der Scambetrugstüte dauert mit)
+    T.step(75, (g) => {
       const r = g.markt.run;
       if (!r) return;
       if (r.geparkt) {
@@ -200,6 +202,19 @@ export function mitUhr(f) {
   } finally {
     performance.now = alt.now;
     Object.assign(globalThis, { setTimeout: alt.setTimeout, clearTimeout: alt.clearTimeout, window: alt.window, SpeechSynthesisUtterance: alt.utt });
+  }
+}
+/** Lässt sich der gesprochene Satz text vorlesen (Buchstaben und kleine Zahlen), und passt er in zwei Zeilen Untertitel? */
+export const vorlesbar = (text) => text.length >= 3 && text.length <= 80 && !/["€%&/()„“»«]|\p{Extended_Pictographic}/u.test(text) && /[.?!…]$/.test(text);
+/** Die gesprochenen Sätze einer Szene (rede, dann dazu) zum Einkauf e: wer sie sagt, zu wem, und ob man sie vorlesen kann. */
+export function saetzeTaugen(ok, e, szene) {
+  for (const [wer, text, zu] of [...szene.rede, ['adam', szene.dazu, 'chat']]) {
+    ok(['adam', 'stand'].includes(wer) && VOICES[wer], `„${text}“ spricht ${wer}`);
+    // in die Kamera spricht nur er, das gilt den Zuschauern, und die duzt er; gesiezt wird nur, wer am Stand steht
+    ok(zu === undefined || (zu === 'chat' && wer === 'adam'), `„${text}“ sagt ${wer} zu ${zu}`);
+    ok(!zu || !/\b(Sie|Ihnen|Ihre[mnrs]?)\b/.test(text), `„${e.t}“: Mini Adam siezt die Zuschauer: „${text}“`);
+    ok(zu || !/\b(Chat|Partypeople)\b/.test(text), `„${e.t}“: „${text}“ gilt den Zuschauern, er sagt es aber zu den Leuten am Stand`);
+    ok(vorlesbar(text), `„${text}“ lässt sich schlecht vorlesen`);
   }
 }
 /** Das sagt jemand anders, zehn Sekunden lang. */
@@ -296,7 +311,7 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
       const satz = log.adam.at(-1);
       ok(drin.length === 1 && drin[0].text === `🛍️ Drin: ${inhalt.t}` && Math.abs(drin[0].t - offen) < 0.06 && offen >= beginn.auspacken + AUSPACKEN.wackelt - 0.06 && satz.t > offen && satz.t < offen + KAUF.stumm + 1, `${wo}: Am Rand steht ${drin.map((x) => x.text)}, offen ist sie nach ${(offen - beginn.auspacken).toFixed(1)} s`);
       ok(ruft.length === AUSPACKEN.rufe.length && ruft.every((t) => t > beginn.zeigen && t < offen), `${wo}: Vor dem Auspacken ruft der Chat ${ruft.map((t) => (t - offen).toFixed(1))} s danach`);
-      ok(staunt.length === AUSPACKEN.staunt.length && staunt.every((t) => t > offen + 0.8 && t < ende) && log.chat.find((x) => x.t === staunt[0]).text === inhalt.c, `${wo}: Nach dem Auspacken schreibt der Chat ${log.chat.filter((x) => staunt.includes(x.t)).map((x) => `${(x.t - offen).toFixed(1)} s ${x.text}`)}`);
+      ok(staunt.length === AUSPACKEN.staunt.length && staunt.every((t) => t > offen + 0.8 && t < ende) && log.chat.some((x) => x.t === staunt[0] && x.text === inhalt.c), `${wo}: Nach dem Auspacken schreibt der Chat ${log.chat.filter((x) => staunt.includes(x.t)).map((x) => `${(x.t - offen).toFixed(1)} s ${x.text}`)}`);
     } else ok(!drin.length && !ruft.length && !staunt.length, `${wo}: Es wird etwas ausgepackt`);
     ok(new Set(log.chat.map((x) => x.text)).size === log.chat.length && !log.chat.some((x) => doppelt(x.text, soll.map(([, t]) => t))), `${wo}: Der Chat wiederholt etwas: ${log.chat.map((x) => x.text)}`);
     // der Wagen: eingeparkt, gehalten, wieder frei; und er kauft hier nicht noch einmal
@@ -366,6 +381,18 @@ export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = n
 const imBild = (p) => {
   v.copy(p).project(camera);
   return v.z < 1 ? [v.x, v.y] : null;
+};
+/** Die acht Ecken der Hülle von o (Welt), um seine eigenen Achsen gelegt. */
+const eckenVon = (o) => {
+  const box = new Box3();
+  o.updateWorldMatrix(true, true);
+  const heim = new Matrix4().copy(o.matrixWorld).invert();
+  o.traverse((q) => {
+    if (!q.geometry) return;
+    q.geometry.computeBoundingBox();
+    box.union(q.geometry.boundingBox.clone().applyMatrix4(new Matrix4().multiplyMatrices(heim, q.matrixWorld)));
+  });
+  return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(o.matrixWorld));
 };
 /** Die Mitte seines Kopfs (Welt), h Meter über dem Hals. */
 export const kopf = (h = 0.1) => mkRun.adam.head.localToWorld(new Vector3(0, h, 0));
@@ -500,9 +527,11 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
 
 /**
  * Die ganze Szene, Bild für Bild: Das Mitbringsel ding zum Einkauf was kommt nach dem Geld, und Mini Adam hält es in beiden
- * Händen.
+ * Händen. inhalt (SCAMTUETE): Dann ist es die Scambetrugstüte. Bis sie aufspringt, ist nichts davon zu sehen, danach hält er
+ * es in beiden Händen und mitten im Bild, und die leere Tüte liegt auf dem Boden.
  */
 export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
+  const wo = `„${was.t}“${inhalt ? ` mit „${inhalt.t}“` : ''}`;
   const { S, M, bild } = beginne(ok, sec, plan, buchtOf(sec).s0 + 12, { was, inhalt });
   const stern = was.t === 'einen kleinen Stern';
   const griff = [];
@@ -519,6 +548,12 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
   ton.length = 0;
   const gesehen = { geld: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
   let weg = 0;
+  /** So weit ist die Hand, die am weitesten weg ist, von der Mitte des Dings, das er zeigt. */
+  const handWeg = (o) => {
+    const mitte = o.getWorldPosition(new Vector3());
+    return Math.max(...[mkRun.adam.armL, mkRun.adam.armR].map((arm) => arm.userData.hand.getWorldPosition(new Vector3()).distanceTo(mitte)));
+  };
+  let ausgepackt = 0;
   for (let i = 0; i < 1200 && M.run; i++) {
     S.step(0.05);
     mkTick();
@@ -529,13 +564,36 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     if (inside) continue;
     // (gleich nach dem Schnitt, im Dunkeln, zeichnet die Grafikkarte beides einmal mit, damit es später nicht ruckelt)
     if (M.run.phase === 'aus') {
-      ok(mkRun.ding.visible === kontext.fxState.fade > 0.8 && mkRun.geld.visible === mkRun.ding.visible, `„${was.t}“: beim Aussteigen ist es bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.ding.visible ? 'da' : 'nicht da'}`);
+      ok(mkRun.ding.visible === kontext.fxState.fade > 0.8 && mkRun.geld.visible === mkRun.ding.visible && (!inhalt || mkRun.inhalt.visible === mkRun.ding.visible), `${wo}: beim Aussteigen ist es bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.ding.visible ? 'da' : 'nicht da'}`);
       gesehen.dunkel = gesehen.dunkel || mkRun.ding.visible;
       continue;
     }
     gesehen.geld += mkRun.geld.visible ? 1 : 0;
     gesehen.ding += mkRun.ding.visible ? 1 : 0;
-    ok(!mkRun.ding.visible || (gesehen.geld && ['gabe', 'zeigen', 'ein'].includes(M.run.phase)), `„${was.t}“: Das Mitbringsel ist vor dem Bezahlen da`);
+    ok(!mkRun.ding.visible || (gesehen.geld && ['gabe', 'zeigen', 'auspacken', 'ein'].includes(M.run.phase)), `${wo}: Das Mitbringsel ist vor dem Bezahlen da`);
+    if (inhalt) {
+      const offen = M.run.offen ? S.g.t - M.run.offen : 0;
+      ok(mkRun.inhalt.visible === offen > 0, `${wo}: ${offen.toFixed(2)} s nach dem Aufspringen ist es ${mkRun.inhalt.visible ? 'da' : 'nicht da'}`);
+      if (offen > 1) {
+        ausgepackt++;
+        const { halb, tief } = haltVon(inhalt.ding);
+        const am = handWeg(mkRun.inhalt);
+        ok(am < Math.hypot(halb, tief) + 0.05, `${wo}: Eine Hand ist ${(am * 100).toFixed(0)} cm davon weg`);
+        const tuete = mkRun.ding.getWorldPosition(new Vector3()).y - mkRun.adam.root.getWorldPosition(new Vector3()).y;
+        ok(mkRun.ding.visible && Math.abs(tuete + MK_STAND.hoch) < 0.05, `${wo}: Die leere Tüte liegt nicht auf dem Boden, sondern ${(tuete * 100).toFixed(0)} cm neben seinen Füßen`);
+        // einmal in jedem Fenster: Es ist ganz im Bild
+        if (ausgepackt === 6) {
+          const ecken = eckenVon(mkRun.inhalt);
+          for (const [fenster, B, H] of FENSTER) {
+            globalThis.window = { innerWidth: B, innerHeight: H };
+            bild();
+            const xy = ecken.map(imBild);
+            ok(xy.every((q) => q && Math.abs(q[0]) < 1 && Math.abs(q[1]) < 0.9), `${wo}, ${fenster}: nicht ganz im Bild (${xy.map((q) => q?.map((k) => k.toFixed(2))).join(' | ')})`);
+          }
+          globalThis.window = { innerWidth: 1920, innerHeight: 1080 };
+        }
+      }
+    }
     if (M.run.phase !== 'zeigen') continue;
     const { x, y, z } = mkRun.ding.scale;
     if (stern) {
@@ -543,8 +601,7 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
       griff.push({ x, abstand: hand(mkRun.adam.armL).distanceTo(hand(mkRun.adam.armR)) });
       ok(Math.abs(x * y * z - 1) < 1e-6, 'Der Stressstern ändert beim Drücken sein Volumen');
     } else ok(x === 1 && y === 1 && z === 1, `„${was.t}“: Nur den Stressstern drücken`);
-    const mitte = mkRun.ding.getWorldPosition(new Vector3());
-    for (const arm of [mkRun.adam.armL, mkRun.adam.armR]) weg = Math.max(weg, arm.userData.hand.getWorldPosition(new Vector3()).distanceTo(mitte));
+    weg = Math.max(weg, handWeg(mkRun.ding));
   }
   const { halb, tief } = haltVon(ding);
   if (stern) {
@@ -552,7 +609,7 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     ok(griff[0]?.x === 1 && eng && griff.at(-1).x === 1, 'Stressstern erst zeigen, drücken und wieder loslassen');
     ok(eng && eng.abstand < griff[0].abstand - 0.01 && eng.abstand < griff.at(-1).abstand - 0.01, 'Beim Drücken müssen beide Hände mitgehen');
   }
-  ok(!M.run && !mkRun.on && gesehen.dunkel && gesehen.geld > 8 && gesehen.ding > 20 && gesehen.innen > 8, `„${was.t}“: ${JSON.stringify(gesehen)}`);
+  ok(!M.run && !mkRun.on && gesehen.dunkel && gesehen.geld > 8 && gesehen.ding > 20 && gesehen.innen > 8 && (!inhalt || ausgepackt > 20), `${wo}: ${JSON.stringify(gesehen)}, ausgepackt ${ausgepackt}`);
   ok(weg < Math.hypot(halb, tief) + 0.05, `„${was.t}“: Eine Hand ist ${(weg * 100).toFixed(0)} cm vom Mitbringsel weg`);
   ok(ton.join() === 'aus,ein', `„${was.t}“: Türen ${ton}`);
 }

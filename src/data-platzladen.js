@@ -28,7 +28,7 @@ export const LADEN_ARTEN = {
   shopPizza: { ein: 'eine Pizzeria', name: 'Pizzeria', teil: 2 },
   shopElectro: { ein: 'ein Elektroladen', name: 'Elektroladen', teil: 2 },
   andenken: { ein: 'ein Andenkenstand', name: 'Andenken', teil: 3, kueste: true, lettern: true },
-  scambetrug: { ein: 'ein Stand mit Scambetrugstüten', name: 'Scambetrugstüten', teil: 3, lettern: true },
+  scambetrug: { ein: 'ein Scambetrugsstand', name: 'Scambetrugstüten', teil: 3, lettern: true },
 };
 
 /**
@@ -42,7 +42,7 @@ export const LADEN_ORTE = {
   Bludenz: { laden: 'shopBakery', t: ['eine Tüte Kekse'] },
   Weingarten: { laden: 'shopBakery', t: ['ein Lebkuchenherz'] },
   Darmstadt: { laden: 'shopIce', t: ['einmal Himmelblau'] },
-  Gifhorn: { laden: 'shopIce', t: ['zwei Kugeln, eine eklig'] },
+  Gifhorn: { laden: 'shopIce', t: ['zwei Kugeln Eis'] },
   Augsburg: { laden: 'shopIce', t: ['eine Zuckerwatte'] },
   // (dort kaufte er auch Verkehrsschilder, Seifenblasen und ein Pizza-Eis, aber Bananensaft ist Bananensaft)
   Buxtehude: { laden: 'shopCafe', t: ['eine Menge Bananensaft'] },
@@ -54,7 +54,7 @@ export const LADEN_ORTE = {
   'Frankfurt am Main': { laden: 'shopBooks', t: ['einen lustigen Krimi'] },
   Ravensburg: { laden: 'shopFlowers', t: ['eine Blume ohne Topf'] },
   Bern: { laden: 'shopToys', t: ['zwei Sammelkarten'] },
-  Hannover: { laden: 'shopToys', t: ['einen Würfel mit 100 Seiten'] },
+  Hannover: { laden: 'shopToys', t: ['den 100er-Würfel'] },
   Essen: { laden: 'shopVeg', t: ['drei Bananen'] },
   Berlin: { laden: 'shopVeg', t: ['eine Berliner Birne'] },
   'Köln': { laden: 'shopDoner', t: ['zwei leere Dönerfladen'] },
@@ -66,8 +66,8 @@ export const LADEN_ORTE = {
   Ingolstadt: { laden: 'shopElectro', t: ['eine Fernbedienung'] },
   London: { laden: 'shopElectro', t: ['HDMI-Kabel Nummer 6'] },
   'VVG der Stadt Riedlingen': { laden: 'shopElectro', t: ['Megafon-Batterien'] },
-  Basel: { laden: 'andenken', t: ['einen Kühlschrankmagneten'] },
-  'Timmendorfer Strand': { laden: 'andenken', t: ['einen Kühlschrankmagneten'] },
+  Basel: { laden: 'andenken', t: ['einen Magneten'] },
+  'Timmendorfer Strand': { laden: 'andenken', t: ['einen Magneten'] },
   Funchal: { laden: 'andenken', t: ['eine Madeira-Mütze'] },
   Bremen: { laden: 'andenken', t: ['einen Roland'] },
   // seine eigenen Stände: CAGGTUS 2024 in Leipzig, Polaris 2025 in Hamburg; die Retourentüten gab es 2026 in Leipzig
@@ -113,7 +113,7 @@ export const LADEN_SZENE = {
     ding: 'zuckerwatte', rede: [['adam', 'Ich brauche dringend eine kleine Zuckerwatte.'], ['stand', 'Die wird frisch gemacht.']], dazu: SCHLIMMER,
     c: 'Seine Zuckerwatte in der Schweiz hat 4 Franken gekostet, „das entspricht 3,96 Euro“ 😋😂', q: 'EX5z_mABKS4?t=14071 3-VHUGBulVs?t=165',
   },
-  'zwei Kugeln, eine eklig': {
+  'zwei Kugeln Eis': {
     ding: 'zweikugeln', rede: [['adam', '… und vielleicht haben Sie irgendwas voll Ekliges.'], ['stand', 'Ich mag keinen Kaffee als Eis.']], dazu: '… das ist gut, weil ich mag selbst keinen Kaffee.', q: 'RfkZOFol_3Q?t=1108',
   },
   // --- Café
@@ -161,7 +161,7 @@ export const LADEN_SZENE = {
   },
   'zwei Sammelkarten': { ding: 'sammelkarten', rede: [['adam', 'Ich nehme einfach die beiden.'], ['stand', 'Kein Problem.']], dazu: 'Ich verstehe jetzt ein bisschen den Hype hinter diesem Sammeln.', q: 'kGGewwvJBLs?t=736' },
   'den Riesenflummi': { ding: 'flummi', rede: [['adam', SCHREIEN, 'chat']], dazu: 'Ich stelle mir vor, das bleibt oben kleben, dann verzeihe ich mir das nie.', q: 'qprz8VpPekI?t=472 qB0bojQho3Y?t=631' },
-  'einen Würfel mit 100 Seiten': {
+  'den 100er-Würfel': {
     ding: 'wuerfel', rede: [['adam', 'Sicherlich gibt’s bald auch Würfel mit 100 Seiten, oder?'], ['adam', 'Gekauft.']], dazu: 'Der kann natürlich richtig rollen, weil der ist wie ein Golfball oder so.', q: 'gZIZq9Ia09I?t=1140 gZIZq9Ia09I?t=1169',
   },
   // --- Gemüseladen
@@ -197,7 +197,7 @@ export const LADEN_SZENE = {
   'HDMI-Kabel Nummer 6': { ding: 'hdmi', rede: [['adam', SCHREIEN, 'chat']], dazu: 'Weil das sechste Kabel, das ich gekauft habe, ein richtig gutes ist.', c: 'Das Kabel davor hat grün geflackert. Das hieß dann „Frosch“ 🐸📺😂', q: 'u8sHNWmPoNY?t=3647 qB0bojQho3Y?t=631' },
   'Megafon-Batterien': { ding: 'batterien', rede: [['adam', GEWISSEN, 'chat']], dazu: '… ich habe genau das gleiche Megafon im Auto, aber ohne Batterien.', c: 'Endlich hört man das Megafon auch wieder 📣😂', q: 'ioMFRR0NN_8?t=430 scseaZ5VoeQ?t=305' },
   // --- Andenken
-  'einen Kühlschrankmagneten': {
+  'einen Magneten': {
     ding: 'magnet', rede: [['adam', 'Ich habe sehr lange Magnete gesammelt.'], ['stand', 'Kühlschrankmagnete?'], ['adam', 'Genau.']], dazu: 'Das Problem bei mir ist, die haben zu viel Platz benötigt.',
     c: 'Und jetzt? „Dann habe ich sie in eine Kiste gepackt.“ Da passt noch einer rein 🧲📦😂', q: 'lbItN-BYlKE?t=231 lbItN-BYlKE?t=249',
   },

@@ -229,7 +229,7 @@ const buchten = new WeakMap();
  * Die Parklücke hinter dem Brunnenplatz einer Ortsdurchfahrt (marktbucht.js) oder null: { s0, s1 }, Meter der Fahrt. Jeder
  * Ort hat sie, das ganze Jahr: im Advent für den Weihnachtsmarkt, sonst für einen Laden (kit/ladenwahl.js). Sie hängt an der
  * Mitte des Brunnenplatzes, wie der Ortsplan sie rechnet (kit/layout.js planTown uc: ganze Meter ab Ortsbeginn;
- * tools/marktkauf-test.mjs vergleicht beide in jedem Ort).
+ * tools/weihnachtsmarkt-test.mjs und tools/platzladen-orte-test.mjs vergleichen beide in jedem Ort).
  */
 export function buchtOf(sec) {
   if (sec?.kind !== 'stadt') return null;

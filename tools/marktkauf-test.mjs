@@ -20,7 +20,7 @@
 //      auch wenn noch jemand spricht. Wer dort langsam wird, hört danach noch einmal, wo er anhalten und welche Taste er
 //      drücken soll. Kein Satz beginnt, der nicht mehr stimmt, und keiner kommt zu oft.
 //   (Dasselbe für die Läden, die sonst dort stehen: tools/platzladen-test.mjs. Womit beide prüfen: tools/lib/parkluecke.mjs.)
-import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, kopf, mitUhr, neben, rangiert, spiel } from './lib/parkluecke.mjs';
+import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, kopf, mitUhr, neben, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
 
 const { places } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
@@ -64,15 +64,7 @@ for (const e of einkaeufe) {
   }
   const saetze = [...szene.rede, ['adam', szene.dazu, 'chat']];
   ok(szene.rede.length >= 1 && szene.rede.length <= 3 && szene.rede[0][0] === 'adam', `„${e.t}“: ${szene.rede.length} Sätze vor dem Kauf, der erste von ${szene.rede[0]?.[0]}`);
-  for (const [wer, text, zu] of saetze) {
-    ok(['adam', 'stand'].includes(wer) && VOICES[wer], `„${text}“ spricht ${wer}`);
-    // in die Kamera spricht nur er, das gilt den Zuschauern, und die duzt er; gesiezt wird nur, wer am Stand steht
-    ok(zu === undefined || (zu === 'chat' && wer === 'adam'), `„${text}“ sagt ${wer} zu ${zu}`);
-    ok(!zu || !/\b(Sie|Ihnen|Ihre[mnrs]?)\b/.test(text), `„${e.t}“: Mini Adam siezt die Zuschauer: „${text}“`);
-    ok(zu || !/\b(Chat|Partypeople)\b/.test(text), `„${e.t}“: „${text}“ gilt den Zuschauern, er sagt es aber zu den Leuten am Stand`);
-    // vorlesen kann man nur Buchstaben und kleine Zahlen; im Untertitel stehen höchstens zwei Zeilen
-    ok(text.length >= 3 && text.length <= 80 && !/["€%&/()„“»«]|\p{Extended_Pictographic}/u.test(text) && /[.?!…]$/.test(text), `„${text}“ lässt sich schlecht vorlesen`);
-  }
+  saetzeTaugen(ok, e, szene);
   // der Chat wiederholt nicht, was eben gesprochen wurde, und es bleibt genug, was er dazu sagen kann
   const worte = saetze.map(([, text]) => text);
   ok(!doppelt(e.c, worte), `„${e.t}“: Der Chat wiederholt „${e.c}“`);

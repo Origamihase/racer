@@ -1,6 +1,7 @@
-// Was Mini Adam auf dem Weihnachtsmarkt kauft (scenes/marktkauf.js): zu jedem Einkauf aus MARKT_SZENE
-// (data-weihnachtsmarkt.js, ding) ein kleines Modell für seine Hände, dazu die Bananensaft-Kiste, auf der sein Karton
-// steht. Gebaut wird erst, was er in die Hand nimmt.
+// Was Mini Adam auf dem Weihnachtsmarkt und in den Läden an der Parklücke kauft (scenes/marktkauf.js): zu jedem Einkauf aus
+// MARKT_SZENE (data-weihnachtsmarkt.js), LADEN_SZENE (data-platzladen.js) und zu jedem Ding aus der Scambetrugstüte
+// (data-funde.js SCAMTUETE; jeweils ding) ein kleines Modell für seine Hände, dazu die Bananensaft-Kiste, auf der sein
+// Karton steht. Gebaut wird erst, was er in die Hand nimmt.
 //
 // Rahmen: Der Ursprung liegt zwischen seinen Händen, +z zeigt von ihm weg zur Kamera, +y nach oben. GRIFF sagt, wie weit
 // die Hände auseinander sind und wie hoch der Boden des Dings über ihnen liegt. Es ist etwas größer als in echt: Man soll
@@ -352,7 +353,7 @@ const DINGE = {
   },
 };
 
-/** Alle Mitbringsel (MARKT_SZENE nennt sie unter ding; tools/marktkauf-test.mjs vergleicht beide Listen). */
+/** Alle Mitbringsel (tools/platzladen-test.mjs: Jedes gehört zu einem Einkauf, und zu jedem Einkauf ist eines da). */
 export const MITBRINGSEL = Object.keys(DINGE);
 
 /**

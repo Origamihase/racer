@@ -48,6 +48,7 @@ const { GELENK, FACH } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { ARTEN, stelle, flaechenVon } = await import('./lib/figuren.mjs');
 const { dreieckeVon } = await import('./lib/durchsicht.mjs');
+const { gestellt, huelleVon, flachTrifft, schnitte } = await import('./lib/schnitte.mjs');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
 const { MK_SHOTS, MK_STAND, gegenschuss } = await import('../src/scenes/marktkauf.js');
 
@@ -185,51 +186,6 @@ for (const [art, tuts] of Object.entries(ARTEN).filter(([a]) => a.startsWith('ad
 }
 
 // --- 3. und 4. Jeder Platz -------------------------------------------------------------------------------------------
-const eigene = new Map();
-/** Dreiecke eines Bausteins, wie er im Plan steht, mit Hülle [x0, x1, y0, y1, z0, z1] je Dreieck. */
-function gestellt(it) {
-  if (!eigene.has(it.name)) eigene.set(it.name, dreieckeVon(city.kitOf(it.name).build(it.name)).map((t) => t.slice(0, 3)));
-  const c = Math.cos(it.ry ?? 0);
-  const s = Math.sin(it.ry ?? 0);
-  const m = it.s ?? 1;
-  return eigene.get(it.name).map((t) => {
-    const e = t.map(([x, y, z]) => [it.x + m * (x * c + z * s), it.y + m * y, it.z + m * (z * c - x * s)]);
-    return { e, b: [0, 1, 2].flatMap((k) => [Math.min(e[0][k], e[1][k], e[2][k]), Math.max(e[0][k], e[1][k], e[2][k])]) };
-  });
-}
-const huelleVon = (T) => [0, 1, 2].flatMap((k) => [T.reduce((a, t) => Math.min(a, t.b[2 * k]), Infinity), T.reduce((a, t) => Math.max(a, t.b[2 * k + 1]), -Infinity)]);
-const trifft = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3] && a[4] < b[5] && b[4] < a[5];
-/** Berühren sich zwei Grundflächen [x0, x1, z0, z1]? */
-const flachTrifft = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
-const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-/** Geht die Strecke p–q durch das Dreieck t? (Möller–Trumbore; was nur berührt, zählt nicht) */
-function durch(p, q, t) {
-  const d = minus(q, p);
-  const e1 = minus(t[1], t[0]);
-  const e2 = minus(t[2], t[0]);
-  const h = kreuz(d, e2);
-  const a = mal(e1, h);
-  if (Math.abs(a) < 1e-9) return false;
-  const s = minus(p, t[0]);
-  const u = mal(s, h) / a;
-  if (u < 0.001 || u > 0.999) return false;
-  const r = kreuz(s, e1);
-  const v = mal(d, r) / a;
-  if (v < 0.001 || u + v > 0.999) return false;
-  const k = mal(e2, r) / a;
-  return k > 0.001 && k < 0.999;
-}
-const kanten = (e) => [[e[0], e[1]], [e[1], e[2]], [e[2], e[0]]];
-/** Zahl der Dreiecke von A, die sich mit einem von B schneiden (A und B: gestellt()). */
-function schnitte(A, B) {
-  const ha = huelleVon(A);
-  const nah = B.filter((t) => trifft(t.b, ha));
-  if (!nah.length) return 0;
-  const hb = huelleVon(nah);
-  return A.filter((a) => trifft(a.b, hb) && nah.some((b) => trifft(a.b, b.b) && (kanten(a.e).some(([p, q]) => durch(p, q, b.e)) || kanten(b.e).some(([p, q]) => durch(p, q, a.e))))).length;
-}
 /** Was aus dem Ort dem Markt gewichen ist (nur das darf fehlen). */
 const WEICHT = /^(stallFruit|stallFlowers|stallBakery|cafeSet|maypole)$/;
 const gleich = (a, b) => a.name === b.name && a.x === b.x && a.y === b.y && a.z === b.z && a.ry === b.ry && a.tint === b.tint;
@@ -261,17 +217,18 @@ for (const key of orte) {
       ok(false, `${wo}: kein Markt im Plan`);
       continue;
     }
-    // alles andere bleibt, wo es war (nur eine Laterne oder ein Alleebaum, die in der Parklücke stünden, rücken hinter ihren
-    // Bordstein)
+    // alles andere bleibt, wo es war (nur eine Laterne, die in der Parklücke stünde, rückt hinter ihren Bordstein, und ein
+    // Alleebaum fehlt dort)
     const neu = mit.items.filter((it) => !ohne.items.some((q) => gleich(it, q)));
     const weg = ohne.items.filter((it) => !mit.items.some((q) => gleich(it, q)));
     const sq = mit.squares[0];
     const B = M.bucht;
     const gerueckt = (it) => weg.some((q) => q.name === it.name && q.z === it.z && q.x < BUCHT_RAND && -q.z > B.u0 - 0.5 && -q.z < B.u1 + 0.5 && Math.abs(it.x - BUCHT_RAND - 0.45) < 0.01);
-    const umgezogen = neu.filter((it) => (/^lamp/.test(it.name) || city.info(it.name).kind === 'tree') && gerueckt(it));
+    const umgezogen = neu.filter((it) => /^lamp/.test(it.name) && gerueckt(it));
+    const inDerLuecke = (it) => city.info(it.name).kind === 'tree' && it.x > STREET.curbR - 0.5 && it.x < BUCHT_RAND + 0.2 && -it.z > B.u0 - 0.5 && -it.z < B.u1 + 0.5;
     const autos = neu.filter((it) => city.info(it.name).kind === 'car').sort((a, q) => q.z - a.z);
     for (const it of [...umgezogen, ...autos]) neu.splice(neu.indexOf(it), 1);
-    for (const it of weg) ok(WEICHT.test(it.name) || umgezogen.some((q) => q.name === it.name && q.z === it.z) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
+    for (const it of weg) ok(WEICHT.test(it.name) || umgezogen.some((q) => q.name === it.name && q.z === it.z) || inDerLuecke(it) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
     ok(neu.every((it) => /^(xmas|advent)/.test(it.name) || (MARKT_ORTE[key].warm && city.info(it.name).kind === 'person') || (MARKT_ORTE[key].extra ?? []).includes(it.name)), `${wo}: fremde Bausteine ${neu.map((it) => it.name)}`);
     ok(JSON.stringify(ohne.walkers) === JSON.stringify(mit.walkers), `${wo}: die Gehenden gehen andere Wege`);
     // was dazugehört
@@ -311,7 +268,7 @@ for (const key of orte) {
     for (const k of ketten) {
       const hier = masten.filter((m) => m.z === k.z).sort((a, b) => a.x - b.x);
       ok(hier.length === 2 && Math.abs(hier[0].x - STREET.curbL + 0.45) < 0.01 && Math.abs(hier[1].x - STREET.curbR - 0.45) < 0.01, `${wo}: die Lichterkette bei ${(-k.z).toFixed(1)} hängt nicht an zwei Masten am Bordstein`);
-      const h = huelleVon(gestellt(k));
+      const h = huelleVon(gestellt(city, k));
       ok(h[2] >= FREI && Math.abs(h[0] - hier[0].x) < 0.25 && Math.abs(h[1] - hier[1].x) < 0.25, `${wo}: Lichterkette bei ${(-k.z).toFixed(1)}: ${h[2].toFixed(2)} m über der Straße, von ${h[0].toFixed(1)} bis ${h[1].toFixed(1)}`);
       ok(sec.s0 - k.z < einfahrt.s0 - 0.3 || sec.s0 - k.z > einfahrt.s1 + 0.3, `${wo}: ein Lichtmast steht in der Einfahrt des Ladeparks`);
       lichter++;
@@ -366,7 +323,7 @@ for (const key of orte) {
     const feste = [...neu.filter((it) => /^xmas/.test(it.name) || (MARKT_ORTE[key].extra ?? []).includes(it.name)), ...autos];
     const rest = mit.items.filter((it) => !BODEN.test(it.name) && !it.fern);
     for (const [i, it] of feste.entries()) {
-      const A = gestellt(it);
+      const A = gestellt(city, it);
       const h = huelleVon(A);
       for (const q of rest) {
         const j = feste.indexOf(q);
@@ -374,7 +331,7 @@ for (const key of orte) {
         if (STRASSE.test(it.name) && STRASSE.test(q.name) && it.z === q.z) continue; // (die Kette hängt an ihren Masten)
         const r = Math.hypot(q.fp.hw, q.fp.hd) + 2.5;
         if (q.fp.cx + r < h[0] || q.fp.cx - r > h[1] || q.fp.cz + r < h[4] || q.fp.cz - r > h[5]) continue;
-        const n = schnitte(A, gestellt(q));
+        const n = schnitte(A, gestellt(city, q));
         geprueft++;
         ok(n === 0, `${wo}: ${it.name} (${(it.x - STREET.curbR).toFixed(1)}, ${(-it.z).toFixed(1)}) steckt in ${q.name} (${(q.x - STREET.curbR).toFixed(1)}, ${(-q.z).toFixed(1)}), ${n} Dreiecke`);
       }

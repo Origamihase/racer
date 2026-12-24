@@ -63,14 +63,16 @@ export function platzPlan(plan, { sq, add, sx, top, aabb, touches, infoOf, frei:
     for (const [it, q] of [...imWeg]) if (touches(q, b) && amPlatz(it) && gut(it)) weg(it);
   };
   /**
-   * Was in der Parklücke stünde (in Bad Hersfeld eine Laterne, in Köln ein Alleebaum), rückt auf den Gehweg gleich dahinter
-   * (ein Baum zählt hier mit seinem Stamm: Unter der Krone parken Autos). Ein geparktes Auto des Orts fährt weg.
+   * Was in der Parklücke stünde: Eine Laterne (in Bad Hersfeld) rückt auf den Gehweg gleich dahinter. Alles andere kommt weg:
+   * ein geparktes Auto des Orts, ein Blumenkübel (in Mdina), ein Alleebaum (in Köln) – hinter der Lücke ragte seine Krone in
+   * die Häuser (kronen-test, Frankfurt), und er verdeckte, was dort steht. Er zählt mit seinem Stamm: Unter der Krone parken
+   * Autos.
    */
   const raeume = (bucht) => {
     const flaeche = [sx(1, 0), bucht.rand, -bucht.u1, -bucht.u0];
-    for (const it of plan.items.filter((q) => fest(q) && touches(aabb(q.fp.thin ?? q.fp), flaeche))) {
+    for (const it of plan.items.filter((q) => q.fp.h > top + 0.05 && !BODEN.test(q.name) && touches(aabb(q.fp.thin ?? q.fp), flaeche))) {
       weg(it);
-      if (infoOf(it.name).kind === 'car') continue;
+      if (infoOf(it.name).kind !== 'lamp') continue;
       const { name, y, z, ry, tint } = it;
       merke(add(name, bucht.rand + LATERNEN, y, z, ry, { tint }));
     }

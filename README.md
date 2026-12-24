@@ -69,16 +69,19 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   schreiben, stand so in den echten Streams ([plan/SPENDENTEXTE.md](plan/SPENDENTEXTE.md)). Fürs Fahren selbst zahlt
   niemand. Aber wer flott, knapp und sauber fährt, hat einen gut gelaunten Chat, und der gibt gern.
 - **Fundstücke:** Zuschauer schenken Mini Adam Mysteryboxen, in der Packstation wartet ein Paket, und wer in einem Ort
-  vor einem kleinen Laden hält oder am Weihnachtsmarkt einparkt, macht einen Mitleidskauf. Alles davon kam in
+  vor einem kleinen Laden hält oder hinter dem Brunnen einparkt, macht einen Mitleidskauf. Alles davon kam in
   Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)). Der Chat feiert jeden Mitleidskauf und jede
   Runde Automaten-TV am Kaugummiautomaten so begeistert wie eine Folge BrunnenTV, und neue Zuschauer kommen dazu.
+- **Mitleidskauf in jedem Ort:** Rechts hinter dem Brunnen ist eine Parklücke mit einem weißen P frei, das ganze Jahr.
+  Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy „Einparken“. Der Wagen setzt
+  rückwärts in die Lücke. Erst dann steigt Mini Adam aus und kauft etwas, mit Sätzen, die in Adams Streams wirklich fielen.
+  Danach parkt der Wagen selbst aus, und du kannst weiterfahren. An der Lücke steht einer von 13 Läden, von der Bäckerei
+  bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, gibt es genau das. Am Scambetrugsstand packt Mini
+  Adam seine Scambetrugstüte gleich aus.
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
-  Rechts hinter dem Brunnen parken Autos. Das Sprachstudio kündigt die freie Lücke mit dem weißen P an und sagt kurz
-  davor, was zu tun ist: Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy
-  „Einparken“.
-  Der Wagen setzt rückwärts in die Lücke. Erst dann steigt Mini Adam aus und macht an der ersten Hütte einen
-  Mitleidskauf mit Sätzen, die in Adams Streams wirklich fielen. Danach parkt der Wagen selbst aus und du kannst weiterfahren.
+  Den Mitleidskauf macht Mini Adam dort an der ersten Hütte statt im Laden. Das Sprachstudio kündigt die freie Lücke an und
+  sagt kurz davor, was zu tun ist.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
   eine Minute lang ganz links fahren. Geld bringt das keins – aber wer die Spur nutzt, macht den Chat
@@ -160,7 +163,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Hupen (Brunnen und Elsa grüßen) | Leertaste | A | 📯 |
 | Scheibenwischer von Hand | X | X | 🌧️ |
 | Megafon | H | Y | 📢 |
-| Aktion am Weihnachtsmarkt | E | RB | 🅿️ Einparken |
+| Mitleidskauf (neben der freien Parklücke im Ort anhalten) | E | RB | 🅿️ Einparken |
 | Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen |
 | BrunnenTV unterwegs (neben einem Brunnen anhalten) | E oder B | RB | ⛲ BrunnenTV hier |
 | Kaugummiautomat | E oder K | RB | 🍬 Kaugummi ziehen |
