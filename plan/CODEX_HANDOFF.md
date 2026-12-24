@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Wiesenrand für Lauf 8 am 24.12.2026
+
+[Meldung am Brett](https://github.com/Origamihase/racer/issues/305#issuecomment-8045920658). Der Zweig baut auf [Lauf 7](https://github.com/Origamihase/racer/pull/486) auf. Von Torfhaus nach Clausthal-Zellerfeld bei 72 km/h mit Keim 23 reichte kurz vor der Kehre ein Dreieck des Wiesenrands quer durch die Kamera. Bei 1212 m verdeckte es in der Gegenprobe 51.192 Bildpunkte am Himmel. Seine Eckpunkte lagen auf verschiedenen Seiten der Falte, daher erfasste die Prüfung an den Ecken allein das Dreieck nicht.
+
+`f5170fcc` prüft auch die Fläche dazwischen und schneidet den Wiesenrand vor dem Auge ab. Nur dieser zusätzliche Boden schreibt anschließend die hinterste Tiefe. So bleibt die Lücke unter den Bäumen geschlossen. `npm run build` und `npm run fangboden` prüfen im Browser bei 1212 m den freien Himmel, bei 1360 m den Waldrand mit und ohne Bewuchs sowie vor den Kehren in Torfhaus und Traben-Trarbach die Fahrbahn. Die erste Gegenprobe mit der Korrektur ergab 0 von 65.554 Himmelspixeln mit Wiese und keine Änderung auf beiden Fahrbahnen. Die Prüfung in Chromium mit SwiftShader ersetzt keine Fahrt auf dem Windows-Notebook des Eigentümers.
+
 ## Gemeinsamer Lauf 7 am 24.12.2026
 
 Ausgangspunkt ist [#483](https://github.com/Origamihase/racer/pull/483) bei `512d72fd`. Die [Auslieferung](https://github.com/Origamihase/racer/actions/runs/51663356504) und die abgerufene Spieldatei stimmen mit dem lokalen Build überein.

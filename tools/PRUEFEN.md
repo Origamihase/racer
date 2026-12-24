@@ -45,6 +45,7 @@ mit dem Stand vor der Korrektur.
 
 | Art | Beispiele aus Audits und Glitch-Suche | Fängt heute ab |
 | --- | --- | --- |
+| Wiese verdeckt beim Fahren für wenige Bilder den Himmel | Torfhaus Richtung Clausthal-Zellerfeld, Keim 23, 72 km/h bei 1212 m. Ein Dreieck des Wiesenrands reicht quer durch das Cockpit. | `npm run fangboden` vergleicht den freien Himmel mit und ohne Wiesenrand. Bei 1360 m muss der Rand weiterhin die Lücke unter den Bäumen schließen. Die Fahrbahn vor den Kehren in Torfhaus und Traben-Trarbach muss frei bleiben. |
 | Zwei lang gültige Meldungen verdrängen zwei kurz gültige Grüße | #475, gemütliche Fahrt mit Keim 33 bei 656 Sekunden und Verschiebung 1. Der Brunnengruß verfiel nach sechs Sekunden in der Schlange. | `hinweise-test` prüft die Restzeit, Gleichstand, Vorrang für Warnungen und die Rückkehr eines verdrängten Angebots. |
 | Bei BrunnenTV Sport wird im Test ein Megafon verlangt | #475, Schriesheim mit Keim 2 und Verschiebung 2. Beim Laufen bleibt das Megafon im Wagen. | `streamgags-test` kontrolliert beim Sport die vier Sprechernamen und die Frage des Reporters, in anderen Folgen die Megafonzeilen des Moderators. |
 | Die Kamera sieht bei ausgeschalteter Fontäne nur die Fassade | Rundgang #474, Genf und Hannover. Die Kamera blickte zur Spitze eines Wasserstrahls, der gerade fehlte. | `brunnenhalt-test` prüft in sechs Orten bei ausgeschaltetem, defektem, leerem und zugefrorenem Brunnen drei Kamerafahrten und vier Albumfotos. Die Beckenmitte muss im Bild sein und der Wagen außerhalb bleiben. |
