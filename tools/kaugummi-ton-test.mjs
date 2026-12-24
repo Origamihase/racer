@@ -105,7 +105,10 @@ const wo = (w) => `Wette ${w.nr}${w.kaputt ? ' in Alsfeld' : ''}`;
     // Bei den Wetten ohne Fehlversuch kann die erste Münze schon die Runde beenden.
     // Für die fortlaufende Ratsche alle vollen Fächer treffen, auch unter den Deckeln.
     const ohneFehler = w.rad.fest || w.rad.deckel || w.abDruck;
-    const voll = (t, { S }) => S.bereit(t) && S.gut(Math.round(S.lage(t - SCHEIBE.vorlauf)));
+    // Bei 15 sofortigen Treffern unter Deckeln kann die Runde schon nach genau 15 Zähnen
+    // vorbei sein. Vor jedem Griff ein Fach weiterlaufen lassen, um die Ratsche dazwischen zu prüfen.
+    const abstand = w.rad.deckel ? w.rad.takt : 0;
+    const voll = (t, { S }) => S.bereit(t - abstand) && S.gut(Math.round(S.lage(t - SCHEIBE.vorlauf)));
     const { R, out } = hoer(w, ohneFehler ? { taste: voll, seed: 5 } : { art: 'gelegentlich', seed: 5 });
     if (ohneFehler) ok(R.z.n === w.n && !R.z.scam, `${wo(w)}: Nur ${R.z.n} Ziehungen für die Ratsche, davon ${R.z.scam} leer`);
     const raste = out.filter((e) => e.name === 'raste');

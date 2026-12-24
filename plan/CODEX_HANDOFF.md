@@ -16,6 +16,8 @@ Der vierte Lauf beginnt auf diesem Stand. Die Freigabe und die Aufgaben stehen i
 - **Kaugummiautomat** Bei leerem Fach kam gelegentlich ein Tipp zum Zeitpunkt des Drückens. Außerdem konnte die Erklärung des Studios die Reaktion auf die erste leere Ausgabe verdrängen. Jetzt hat diese Reaktion Platz. Die Vorführung plant nur schon befüllte Fächer ein. Nur bei der Vorführung am klebrigen Rad kommt das erste Ziel zwei Fächer früher. Der Tontest zieht für die fortlaufende Ratsche auch unter den Deckeln volle Fächer, damit die Runde nicht nach einer Münze endet. Die Grenzen für die Dauer und die hörbaren Zähne bleiben gleich.
 - **Nachprüfung** Die drei Fehler aus der CI sind lokal mit denselben Zufallsfolgen behoben. Die Tafel muss jetzt bei jedem vorgemachten Griff treffen. Bei 15.000 Vorführungen in sechs Wetten kein Fehldruck und kein fehlender zweiter Griff. Build, ESLint, `automatenrede`, `kaugummi`, `kaugummi-ton` und `drehscheibe` einschließlich der drei Verschiebungen sind lokal grün. Vor dem Merge den vollständigen gemeinsamen Lauf abwarten.
 
+- **Grenzfall in der Tonprobe** Mit Verschiebung 14 endete Wette 3 nach 15 sofortigen Treffern mit genau 15 hörbaren Zähnen. Die Probe auf mehr als 15 Zähne lässt die Scheibe unter den Deckeln vor jedem Griff ein Fach weiterlaufen. Der alte Fall ist nachgestellt, die normale Folge und alle 32 Verschiebungen sind lokal grün. Spiel und Prüfgrenze bleiben gleich.
+
 ## Gemeinsamer Lauf 2 und 3 am 24.12.2026
 
 Auf `codex/lauf-3` steht die Zusammenführung von Claude `89943980` einschließlich [#468](https://github.com/Origamihase/racer/pull/468). [Freigabe und Liste der einzelnen Zusammenführungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8034717647).
