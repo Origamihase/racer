@@ -603,6 +603,10 @@ function ok(cond, msg) {
 {
   const saetze = [
     ['Das Naviziel wurde von biber_bernd umgestellt für 80 €.', 'Das Naviziel wurde von biber bernd umgestellt für 80 €.'],
+    ['Danke an Earthworm Yoe ॐ 🐛 und 🎄 ⭐zinnia⭐ 🎄!', 'Danke an Earthworm Yoe und zinnia!'],
+    ['Hallo TwisterDX/ Jens!', 'Hallo Twister De Iks Jens!'],
+    ['pn68_depot und xxmanu64xxl', 'pn68 depot und xxmanu64xxl'],
+    ['pn68_de, xxmanu64xx und Crystal_Soulvoice', 'Pe Enn achtundsechzig De E, Iks Iks Manu vierundsechzig Iks Iks und Kristel Sohl-Voice'],
     ['Danke an 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 für 50,00 €.', 'Danke an Nocthoris für 50,00 €.'],
     ...['Die Wette gilt: Trier in unter 62½ Minuten.', 'Willkommen in Süüüd! Ach nein, Mińsk Mazowiecki … −5 °C.', '„Schöner Brunnen“ – 1.503 € · 7,5 km/h'].map((s) => [s, s]),
   ];

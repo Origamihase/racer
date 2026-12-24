@@ -84,7 +84,7 @@ export const FANS = [...new Set([...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap
  * Schrift aller Schilder: Nicht jedes Gerät hat sie, und dann stünden dort leere Kästchen.
  */
 export const schildName = (name) => {
-  const s = name.normalize('NFKC').split(/[_\s]+/).filter(Boolean).join('-');
+  const s = name.normalize('NFKC').split(/[^A-Za-zÄÖÜäöüß0-9]+/).filter(Boolean).join('-');
   return s[0].toUpperCase() + s.slice(1);
 };
 

@@ -192,6 +192,7 @@ for (let saat = 1; saat <= SAATEN || (saat <= 5 * SAATEN && alle.some((l) => !ko
   // zwei Durchfahrten in einem Stream
   g.fahrt(kmh);
   const erste = g.said.length;
+  ok(g.said.filter((c) => ZEICHEN.has(c.text)).length <= 6, 'Zu viele Reaktionen auf Straßenschilder in einer Durchfahrt');
   g.fahrt(kmh);
   fahrten += 2;
   zeilen += g.said.length;
