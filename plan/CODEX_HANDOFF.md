@@ -9,6 +9,7 @@ Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 - **Ausgangslage** Claude fand bei der Durchsicht von #453 hinter dem Waldrand einen Streifen Himmel. Das Weglassen der umgeschlagenen Wiese hielt die Fahrbahn frei, doch stellenweise fehlte damit auch der einzige Boden im Hintergrund.
 - **Änderung** Der Fangboden ergänzt diese Teile der Wiese hinter der Welt. Die Flusslöcher, Textur und Regenfarbe sind dieselben wie beim Boden.
 - **Verifikation** Build, Lint, Fangboden im Browser und ohne Grafik, Flüsse, Himmel und Tiefenprüfung. Vergleich vor zwei Farben bei Torfhaus. Die Gegenproben auf der Fahrbahn bleiben erhalten.
+- **Nachprüfung der Rundfahrt** Bei Borken und an der Eder (Halt 26 und 29) zählte der zweite Durchgang als separates Bauteil. Die Stützpunktprüfung erkannte den Boden am Namen. Sie prüft nun das Bodenobjekt und für den Wiesenrand die Identität des Netzes und seiner Weltmatrix. Die Messwerte beider Durchgänge bleiben erhalten. Ein eigenes Netz und eine um 25 cm verschobene Kopie fallen in der Gegenprobe auf.
 - **Folgehinweise für Claude Code** Bitte den Blick auf die Mosel und den Waldrand auch bei künftigen Landschaftsänderungen mitprüfen. Die neue Fläche nutzt den Hauptdurchgang des Fangbodens.
 
 ## Ladebild vor dem Start des Spiels

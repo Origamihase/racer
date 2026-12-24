@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { curveTable, curvePoint, curveAt, curveShrink, W, CURVE_N, CURVE_D0, CURVE_DS } from '../src/curve.js';
 import { Fangboden, fangFind, fangBake, FANG } from '../src/world/xxl/fangboden.js';
 import { Ground, HOLES } from '../src/world/xxl/ground.js';
+import { stuetzFehler } from './lib/stuetzpunkte.mjs';
 
 let fails = 0;
 const ok = (cond, msg) => {
@@ -362,6 +363,30 @@ for (const C of CASES) {
   ground.update(168, 1);
   ok(rand.material.color === ground.mat.color && rand.material.map === ground.tex, 'die Regenfarbe oder Textur des Wiesenrands folgt dem Boden nicht');
   ok(!rand.material.depthWrite && rand.material.stencilWriteMask === 0 && rand.material.stencilFunc === THREE.NotEqualStencilFunc, 'der Wiesenrand überschreibt den Boden');
+  // Rundfahrt, Halt 26 und 29: Beide Bodendurchgänge liefern dieselbe lange Kante. Die Welt-Probe
+  // muss ein verschobenes oder fremdes Netz mit demselben Namen weiter als Bauteil prüfen.
+  const scene = new THREE.Scene();
+  scene.add(ground.mesh.parent, parent);
+  const vorher = globalThis.__MA;
+  try {
+    fill(CASES[0].k, CASES[0].y);
+    globalThis.__MA = { THREE, scene, camera: new THREE.PerspectiveCamera(), course: { at: curveAt }, welt: { ground, fang: F } };
+    rand.visible = true;
+    const messe = () => stuetzFehler([100, 300, null, 450]);
+    const beide = messe();
+    ok(beide.length === 2 && beide.every((x) => x.boden && x.fehler === beide[0].fehler && x.winkel === beide[0].winkel), 'Welt-Probe: Boden und Wiesenrand unterscheiden sich');
+    const fremd = () => messe().filter((x) => !x.boden && x.fehler > 0.4 && x.winkel > 0.006);
+    parent.position.x = 0.25;
+    ok(fremd().length === 1, 'Welt-Probe: ein versetzter Wiesenrand gilt als Boden');
+    parent.position.x = 0;
+    rand.geometry = ground.mesh.geometry.clone();
+    ok(fremd().length === 1, 'Welt-Probe: ein eigenes Netz gilt als Boden');
+    rand.geometry = ground.mesh.geometry;
+    rand.visible = false;
+  } finally {
+    if (vorher === undefined) delete globalThis.__MA;
+    else globalThis.__MA = vorher;
+  }
   let restore = null;
   let renders = 0;
   const gpu = { getRenderTarget: () => null, setRenderTarget() {}, render: () => renders++, domElement: { addEventListener: (n, f) => n === 'webglcontextrestored' && (restore = f) } };
