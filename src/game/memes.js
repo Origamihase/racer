@@ -504,6 +504,7 @@ export class Memes {
     // Angesagt und gebucht wird erst, wenn der Zettel unter dem Wischer liegt (Audit 10 W3: Läuft der Wischer, wartet
     // er, bis der parkt – vorher kamen Toast und Verwarngeld, und man sah keinen Zettel). Ohne Cockpit (Attrappen der
     // Prüfstände: setTicket sagt nicht true, „ich rufe zurück“) gleich.
+    let ohneZettel = false;
     const liegt = () => {
       if (!this.active) return;
       const bis = g.t + KNOELLCHEN_RULE.klemmt;
@@ -514,7 +515,7 @@ export class Memes {
         // es wieder. Beginnen darf er nur, solange der Zettel klemmt (Durchsicht von Codex, 24.12.2026: Mit Funkloch und
         // besetzter Leitung kam der Satz 15 s, nachdem der Zettel weg war, und auch, wenn ihn der Wischer schon weghatte).
         const satz = fillTemplate(KNOELLCHEN.adam, { euro: BUSSGELD.verwarn });
-        const gilt = () => g.t < bis && (!g.cockpit?.ticket || g.cockpit.ticketState === 'liegt');
+        const gilt = () => g.t < bis && (ohneZettel || g.cockpit.ticketState === 'liegt');
         const ruf = () => g.adamRuf(satz, null, 0, () => gilt() && g.later(1, ruf), undefined, gilt);
         ruf();
         this.say(this.pick(KNOELLCHEN.chat));
@@ -522,7 +523,10 @@ export class Memes {
       // (nach einer Weile weht es weg)
       g.later(KNOELLCHEN_RULE.klemmt, () => g.cockpit?.setTicket?.(false));
     };
-    if (g.cockpit?.setTicket?.(true, liegt) !== true) liegt();
+    if (g.cockpit?.setTicket?.(true, liegt) !== true) {
+      ohneZettel = true;
+      liegt();
+    }
   }
 
   /** Der Wischer hat gewischt (Game.onWiper): kostet Wischwasser; leer, schmiert er nur noch. */
