@@ -648,8 +648,8 @@ export const CHAT = {
     'Kanalpunkte gespart. Wann kommt die nächste Wette? 🎲', '[offen] Das Ziel stabilisiert sich … oder auch nicht',
     'Cap mit live drauf, also ist es live ✅', '[ab] Nächste Raststätte: ist der Pizzaautomat wieder defekt? 🍕',
     'erster stream für mich. wie bietet man aufs navi? unten im panel?',
-    '[offen] Überbotenes Geld ist weg. Sind ja Spenden 😂', 'Das Lenkrad ist größer als Mini Adam', 'OMI guckt so lieb',
-    'Wann wieder Drohne?', '[faehrt] Supercharger wann?', '15 SIM-Karten an Bord und mein Handy hat 4 % 😅',
+    '[offen] Überbotenes Geld ist weg. Sind ja Spenden 😂', 'Das Lenkrad ist größer als Mini Adam', '[cockpit] OMI guckt so lieb',
+    '[cockpit] Wann wieder Drohne?', '[faehrt] Supercharger wann?', '15 SIM-Karten an Bord und mein Handy hat 4 % 😅',
     'Chat, benehmt euch, Gifhorn liest mit', '[spaet] Ich sollte schlafen. Gibt es nicht samstags den Schlaf-Stream? 😴',
     '[netz] Nur zehn Sekunden Delay, Profi-Technik 👌', 'Bin kurz stilles Wasser holen. Ohne Kohlensäure, wie Adam 💧',
     '[ort] Frag mal jemanden, ob er gerne Äpfel mag 🍎', 'Danke fürs Vorlesen, Sprachstudio! 🎧',
@@ -961,7 +961,7 @@ export const CHAT = {
   elefant: ['Elefantenrennen 🐘🐘', 'Das dauert…', 'Überholverbot wann?', 'Die stehen ja fast'],
   // Mini Adam legt auf der Autobahn den Rückwärtsgang ein
   rueckwaerts: ['Retourgang! Endlich 🎉', 'Rückwärts?! 😂', 'Moonwalk im Tesla 🕺', 'Einmal zurückspulen bitte ⏪',
-    'Hast du was vergessen? 😅', 'Rückfahrkamera an, Chat schaut mit 📹', 'Adam parkt auf der Autobahn ein 🅿️',
+    'Hast du was vergessen? 😅', '[cockpit] Rückfahrkamera an, Chat schaut mit 📹', 'Adam parkt auf der Autobahn ein 🅿️',
     'Rückwärts ist auch eine Richtung 😄'],
   // nach dem Wololo (Aktion): die Mönchsplage von der Gamescom LAN (siehe AKTIONEN)
   // nach „Hey OMI“ (Aktion, HEY_OMI): „Wer trollt, der fliegt!“ ist der Titel des Clips vom 02.08.2024

@@ -181,6 +181,9 @@ export const FACTS = {
   // Kaugummiautomaten und am Weihnachtsmarkt steht er selbst draußen auf der Kiste. (Code-Audit 11 R73-A8, 24.12.2026:
   // „Gut, dass Mini Adam im Auto sitzt 😎“ schrieb der Chat auch, während er dort im Regen stand)
   wagen: (g) => g.scheibeImBild(),
+  // cockpit: Das Bild zeigt das Cockpit, also auch OMI und den Mittelbildschirm – nicht den Wagen von der Drohne aus oder
+  // an der Ladesäule. (Code-Audit 11 R74-A3, 24.12.2026: „Wann wieder Drohne?“ schrieb der Chat auch, während sie flog)
+  cockpit: (g) => FACTS.wagen(g) && !g.charging && !g.drohne,
   // amziel: die Folge läuft am erreichten Navi-Ziel – nicht unterwegs (Taste B) und nicht am Brunnen des Zwischenstopps
   // (beide way: Die Runde läuft weiter, das Ziel steht noch im Navi). (Code-Audit 11 R38-D1, 20.12.2026: „Brunnen
   // gesichtet, Ziel erreicht, alles richtig gemacht“ kam in rund jeder fünften Folge unterwegs.)

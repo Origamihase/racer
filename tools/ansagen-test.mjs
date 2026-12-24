@@ -1313,6 +1313,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
       // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)
       [/\bSelbst aus der Pampa\b/, ['land']],
+      // (OMI, der Mittelbildschirm und der Wunsch nach der Drohne: nur, solange das Bild das Cockpit zeigt. Code-Audit 11
+      // R74-A3, 24.12.2026)
+      [/\bWann wieder Drohne\b|\bOMI guckt\b|\bRückfahrkamera an\b/, ['cockpit']],
       // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
       // Keller hat WLAN, alle bleiben dran“, sagte das Sprachstudio bei schlechtester Laune, und sie gingen)
       [/\bZuschauer(zahl)? (steht|hält|stabil)\b|^Zahl steht\b|\bwerden nicht weniger\b|\balle bleiben dran\b/i, ['stabil']],
@@ -1622,29 +1625,37 @@ function folgenMitschreiben(game, log, seed, episodes) {
 
 // --- Stichwort wagen: nur, wenn das Bild den Wagen zeigt und Mini Adam darin sitzt ------------------------------------
 // (Code-Audit 11 R73-A8, 24.12.2026. An der Ladesäule bleibt er sitzen, das Popcorn fliegt durchs offene Fenster)
+// Stichwort cockpit: nur, wenn das Bild das Cockpit zeigt. (R74-A3, 24.12.2026: „Wann wieder Drohne?“ schrieb der Chat
+// auch, während der Spieler von der Drohne aus fuhr)
 {
   const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
   const szenen = {
-    'auf der Fahrt': [true, () => {}],
-    'an der Ladesäule': [true, () => { g.akku.charging = { plan: {} }; }],
-    'in einer Folge BrunnenTV': [false, () => { g.tv = { n: 1 }; }],
-    'am Kaugummiautomaten': [false, () => { g.kaugummi.run = { phase: 'aus' }; }],
-    'am Weihnachtsmarkt': [false, () => { g.markt.run = { phase: 'aus' }; }],
+    'auf der Fahrt': [true, true, () => {}],
+    'von der Drohne aus': [true, false, () => { g.drohne = true; }],
+    'an der Ladesäule': [true, false, () => { g.akku.charging = { plan: {} }; }],
+    'in einer Folge BrunnenTV': [false, false, () => { g.tv = { n: 1 }; }],
+    'am Kaugummiautomaten': [false, false, () => { g.kaugummi.run = { phase: 'aus' }; }],
+    'am Weihnachtsmarkt': [false, false, () => { g.markt.run = { phase: 'aus' }; }],
   };
   // (was der Chat in jeder Lage über den Regen sagt: 600 Züge aus den drei Vorräten)
   const { rain, rainStart, rainEnd } = DATA.CHAT;
   const markiert = new Set([...rain, ...rainStart, ...rainEnd].filter((l) => /^\[[^\]]*\bwagen\b/.test(l)).map(untag));
   g.weather.level = 0.8;
-  for (const [wo, [gilt, los]] of Object.entries(szenen)) {
-    Object.assign(g, { tv: null });
+  ok(g.drohne === false, 'Stichwort cockpit: Ein neuer Stream beginnt nicht im Cockpit');
+  for (const [wo, [gilt, innen, los]] of Object.entries(szenen)) {
+    Object.assign(g, { tv: null, drohne: false });
     g.akku.charging = null;
     g.kaugummi.run = g.markt.run = null;
     los();
     ok(g.fits('[wagen] Der Wischer zuckt') === gilt, `Stichwort wagen: gilt ${wo} ${gilt ? 'nicht' : 'trotzdem'}`);
+    ok(g.fits('[cockpit] Wann wieder Drohne?') === innen, `Stichwort cockpit: gilt ${wo} ${innen ? 'nicht' : 'trotzdem'}`);
     const zeilen = new Set([rain, rainStart, rainEnd].flatMap((pool) => Array.from({ length: 200 }, () => g.chatLine(pool))));
     const vomWagen = [...zeilen].filter((l) => markiert.has(l));
     ok(gilt ? vomWagen.length >= 5 : !vomWagen.length, `Regen ${wo}: ${vomWagen.length} Zeilen reden vom Wagen (${vomWagen.slice(0, 2).join(' · ')})`);
   }
+  // … und main.js wechselt die Ansicht nur in zeigeAnsicht, wo das Spiel davon erfährt
+  const wechsel = read('src/main.js').match(/(?<![.\w])view = [^\n]*?;/g) || [];
+  ok(wechsel.join(' ') === "view = 'cockpit'; view = v;", `Ansicht: main.js wechselt sie am Spiel vorbei (${wechsel.join(' ')})`);
 }
 
 // --- Stichwort still: nur, wenn im Chat wirklich kaum jemand schreibt ------------------------------------------------

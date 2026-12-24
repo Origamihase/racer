@@ -587,10 +587,16 @@ game.onFeel = (k, ms) => input.rumble(k, ms);
 
 // --- Zustände ------------------------------------------------------------------
 let state = 'loading';
-let view = 'cockpit'; // oder 'drone'
+let view = 'cockpit'; // oder 'drone', gewechselt nur mit zeigeAnsicht
 let stateT = 0;
 let paused = false;
 let lastOver = null;
+
+/** Die Ansicht der Fahrt wechseln. Das Spiel erfährt es: Der Chat redet nur über das, was im Bild ist (FACTS cockpit). */
+function zeigeAnsicht(v) {
+  view = v;
+  game.drohne = v === 'drone';
+}
 
 // Vollbild mit F, überall (Knöpfe in Titel und Pause: menus.js)
 bindFullscreenKey();
@@ -778,7 +784,7 @@ function toTitle() {
   paused = false;
   liveOff();
   cockpit.shake = 0;
-  view = 'cockpit';
+  zeigeAnsicht('cockpit');
   ui.show(false);
   speech.stopAll();
   game.startTitle();
@@ -837,7 +843,7 @@ function startRun() {
   xxlStart(false);
   applyCosmetics();
   stateT = 0;
-  view = 'cockpit';
+  zeigeAnsicht('cockpit');
   ui.show(false);
   // die Bildeffekte des alten Streams sind vorbei: Funkloch-Störung, Frosch, Blitz und Kofferraum-Kamera (in der Pause
   // stehen sie still). (Code-Audit 11 R52-K1, 20.12.2026: Nach „Neustart“ aus der Pause mitten in einem Funkloch zeigte
@@ -1018,7 +1024,7 @@ setSceneContext({
     return view;
   },
   set view(v) {
-    view = v;
+    zeigeAnsicht(v);
   },
   get course() {
     return course;
@@ -1339,7 +1345,7 @@ function step(dt, { render = true, t } = {}) {
       }
       const camKey = input.take('camera');
       if (camKey) {
-        view = view === 'cockpit' ? 'drone' : 'cockpit';
+        zeigeAnsicht(view === 'cockpit' ? 'drone' : 'cockpit');
         drone.init = false;
         ui.cameraLabel(view === 'cockpit' ? '🎥 Cockpit' : '🎥 Drohne');
         // der Chat zählt die Zooms mit (Memes: der Zoom-Zähler)

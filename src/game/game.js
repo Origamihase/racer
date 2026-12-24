@@ -231,6 +231,8 @@ export class Game {
     this.onRouteMark = () => {};
     // ein kurzer Impuls am Gamepad oder Handy (main.js: input.rumble) – Stärke 0 … 1, Dauer in ms
     this.onFeel = () => {};
+    // die Fahrt ist von der Drohne aus zu sehen (main.js zeigeAnsicht), nicht aus dem Cockpit
+    this.drohne = false;
   }
 
   /** Der laufende Ladestopp (akku.js start) oder null: Szenen, Ereignisse und Gags ruhen, solange er läuft. */
