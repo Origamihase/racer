@@ -19,7 +19,9 @@
 #   iPhone, und bedient es dort (bis 08.12.2026 lief jede Prüfung nur in Chromium).
 # - und nur in Pull Requests, auch kein Pflicht-Check: die Prüfstände, die er ändert, noch einmal mit verschobenem Zufall
 #   (`npm run ruettel -- --geaendert`, eigener Job). Alle Prüfstände rüttelt ruettel.yml jede Nacht.
-# Nur wenn auf main alle Jobs außer der Safari-Probe grün sind – Build und Prüfstände, Browser-Probe, Dauerfahrt (mit der
+# Bei einem Push auf main prüft vorab, ob der Inhalt des Merges mit dem grünen PR übereinstimmt. Dann entfallen
+# die doppelten Proben. Build, Versionsmarke, Artefakt und die Kontrolle des aktuellen Stands bleiben in jedem Fall.
+# Im vollständigen Lauf gilt: Nur wenn auf main alle Jobs außer der Safari-Probe grün sind – Build und Prüfstände, Browser-Probe, Dauerfahrt (mit der
 # Pedal-Probe), Klick-Probe, Welt-Probe und Szenen-Probe (mit der Flimmer-Probe) –, geht genau dieses gebaute docs/ live
 # (Job Pages, `needs`), und nur, wenn sein Commit noch der Kopf von main ist (ein neu gestarteter alter Lauf ersetzt
 # keinen neueren Stand).
@@ -41,7 +43,48 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  vorab:
+    name: Bereits im PR geprüft?
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+    outputs:
+      geprueft: ${{ steps.vergleich.outputs.geprueft }}
+    steps:
+      - name: Vollständiger Prüflauf im PR und von Hand
+        if: github.event_name != 'push'
+        run: echo "Alle Prüfungen laufen."
+
+      - uses: actions/checkout@v6
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: eltern
+        continue-on-error: true
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Inhalt, Branch-Schutz und Prüfungen vergleichen
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.eltern.outcome == 'success'
+        id: vergleich
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VORHER: ${{ github.event.before }}
+        run: |
+          if [ "$(node tools/vorgeprueft.mjs)" = ja ]; then
+            echo "Die Pflichtprüfungen dieses Inhalts waren im PR grün."
+            echo "geprueft=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "Vollständiger Prüflauf."
+          fi
+
   pruefen:
+    needs: vorab
+    outputs:
+      geprueft: ${{ needs.vorab.outputs.geprueft }}
     name: Build und Prüfstände
     runs-on: ubuntu-latest
     # Je nach Rechner brauchen die Prüfstände 16 bis 37 Minuten: Der Lauf zu aae602d war am 22.12.2026 zwei Sekunden vor
@@ -61,6 +104,7 @@ jobs:
         run: npm ci
 
       - name: Kartendaten passen zu netz.json
+        if: needs.vorab.outputs.geprueft != 'ja'
         run: |
           npm run map
           if ! git diff --quiet -- src/map/data.js src/map/shapes.js; then
@@ -70,12 +114,14 @@ jobs:
           fi
 
       - name: ESLint (unbenutzte Namen, Tippfehler in Namen)
+        if: needs.vorab.outputs.geprueft != 'ja'
         run: npm run lint
 
       - name: Spiel bauen (docs/game.js)
         run: npm run build
 
       - name: Prüfstände
+        if: needs.vorab.outputs.geprueft != 'ja'
         run: npm test
 
       # (Audit 3, Befund 12: game.js und style.css tragen den Commit, damit kein Browser nach einem Update alt und neu mischt)
@@ -110,6 +156,8 @@ jobs:
           path: docs
 
   browser:
+    needs: vorab
+    if: needs.vorab.outputs.geprueft != 'ja'
     name: Browser-Probe
     runs-on: ubuntu-latest
     # Mit Softwaregrafik brauchten Fahrt und Fangboden schon 22 Minuten. Die 34 Halte der Facecam-Runde
@@ -164,6 +212,8 @@ jobs:
   # Eigener Job neben der Welt-Probe: Der Rechner der CI braucht dafür rund eine Viertelstunde.
   # (Code-Audit 7, Befund 4) dazu die Pedal-Probe: Strom und Bremse kommen nur vom Spieler (plan/COMMON.md §10).
   dauerfahrt:
+    needs: vorab
+    if: needs.vorab.outputs.geprueft != 'ja'
     name: Dauerfahrt
     runs-on: ubuntu-latest
     # (Dauerfahrt auf CI rund 14 Minuten; die Pedal-Probe zeichnet nicht und fährt ihre sieben Teile zu viert
@@ -202,6 +252,8 @@ jobs:
   # Fahrt-Probes sahen keinen Brunnen näher als 28 m, nie Winter, nie BrunnenTV, Ladestopp oder Kaugummiautomat.
   # (Befund 7) dazu die Flimmer-Probe: Bild für Bild in Schritttempo, flimmert etwas, das ruhig stehen soll?
   szenen:
+    needs: vorab
+    if: needs.vorab.outputs.geprueft != 'ja'
     name: Szenen-Probe
     runs-on: ubuntu-latest
     # lokal rund 3 + 2 Minuten; der Rechner der CI zeichnet rund fünfmal langsamer. (22.12.2026: in 12 grünen Läufen 21 bis
@@ -244,6 +296,8 @@ jobs:
   # (Audit 5, Befund 1) das Spiel wie ein Mensch bedienen: jeder Knopf, jedes Menü, die Karte antippen, jede Taste,
   # Touch im Handyformat. Keine andere Prüfung klickt; so blieb am 07.12.2026 das Antippen der Titelkarte kaputt.
   klick:
+    needs: vorab
+    if: needs.vorab.outputs.geprueft != 'ja'
     name: Klick-Probe
     runs-on: ubuntu-latest
     # braucht je nach Rechner 7 bis 13 Minuten (22./23.12.2026), mit den Wetten am Automaten in vier Fenstern noch zwei
@@ -316,6 +370,8 @@ jobs:
   # Hält Pages nicht auf und ist kein Pflicht-Check, bis sie eine Weile verlässlich grün war (WebKit unter Linux ist
   # nicht genau Safari).
   safari:
+    needs: vorab
+    if: needs.vorab.outputs.geprueft != 'ja'
     name: Safari-Probe
     runs-on: ubuntu-latest
     # braucht rund 4 Minuten; ohne Cache lädt apt für WebKit bis zu 9 Minuten Pakete
@@ -351,6 +407,8 @@ jobs:
           if-no-files-found: ignore
 
   welt:
+    needs: vorab
+    if: needs.vorab.outputs.geprueft != 'ja'
     name: Welt-Probe
     runs-on: ubuntu-latest
     # zwei Rundfahrten gleichzeitig (dieser Stand und main), je nach Rechner 12 bis 36 Minuten (22./23.12.2026)
@@ -420,9 +478,10 @@ jobs:
           if-no-files-found: ignore
 
   pages:
+    # Bei ausgelassenen Proben verlangt Pages den bestätigten PR. Ein roter oder abgebrochener Job sperrt immer.
     name: Pages
     needs: [pruefen, browser, dauerfahrt, klick, welt, szenen]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled() && !failure() && needs.pruefen.result == 'success' && !contains(needs.*.result, 'cancelled') && (needs.pruefen.outputs.geprueft == 'ja' || !contains(needs.*.result, 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
