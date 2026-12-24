@@ -355,7 +355,9 @@ let gripPulse = 0;
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
 sideCam.userData.rowLod = 'seite'; // (Formen der Ferne, world/rowcull.js)
-const sideRT = bildZiel(SIDE.w, SIDE.h, { stencilBuffer: true });
+// (4 Proben wie Hauptbild, Rückspiegel und Rückfahrkamera: Für jede andere Zahl baut die Grafikkarte die Programme der
+// Welt noch einmal, tools/bildziele-test.mjs)
+const sideRT = bildZiel(SIDE.w, SIDE.h, { samples: 4, stencilBuffer: true });
 facecam.setSideView(sideRT.texture);
 // Qualität „Auto“: Sparstufe und Schärfe, je ein Stand für Bilder mit und ohne Cockpit (autoquality.js, dort steht die
 // Regel; adaptResolution setzt sie um)

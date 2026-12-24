@@ -16,7 +16,7 @@ import { mulberry32, fbm1, ohneWurf, smoothstep } from '../util.js';
 import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
 import { dropInGeo } from './kit/nature.js';
 import { neuePflanze } from './kit/baeume.js';
-import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend } from './kit/shapes.js';
+import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend, leereForm } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
 import { zeichneBanner } from './kit/schilder.js';
 import { frei } from './kit/stil.js';
@@ -2208,10 +2208,10 @@ export class Scenery {
       this.wallPostGeo.translate(0, 2.225, 0);
     }
     const g = new THREE.Group();
-    const wall = new THREE.Mesh(new THREE.BufferGeometry(), this.mats.noiseWall);
+    const wall = new THREE.Mesh(leereForm(true), this.mats.noiseWall);
     wall.castShadow = true;
     wall.receiveShadow = true;
-    const posts = new THREE.Mesh(new THREE.BufferGeometry(), this.mats.wallPost);
+    const posts = new THREE.Mesh(leereForm(true), this.mats.wallPost);
     posts.castShadow = true;
     g.add(wall, posts);
     // parts: [s0, s1, Anfang offen, Ende offen] in Strecken-Metern, mid: Segmentmitte (dort steht die Gruppe)
@@ -2239,7 +2239,7 @@ export class Scenery {
       wall.geometry.dispose();
       wall.geometry = mergeGeometries(walls);
       posts.geometry.dispose();
-      posts.geometry = ends.length ? mergeGeometries(ends) : new THREE.BufferGeometry();
+      posts.geometry = ends.length ? mergeGeometries(ends) : leereForm(true);
       posts.visible = ends.length > 0;
       for (const x of [...walls, ...ends]) x.dispose();
     };
