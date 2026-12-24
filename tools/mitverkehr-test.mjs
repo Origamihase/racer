@@ -20,6 +20,7 @@ const { xxlStart, xxlStep } = await import('../src/main/fahrt.js');
 const { stopRun } = await import('../src/scenes/stop.js');
 const { Verkehrsmuster } = await import('../src/game/muster.js');
 const { CenterScreen } = await import('../src/cockpit/screen.js');
+const { StreamPart } = await import('../src/game/parts/stream.js');
 const { Traffic, WEG } = await import('../src/world/traffic.js');
 const { UNSERE } = await import('../src/world/xxl/mitverkehr.js');
 const { autoTarget } = await import('../src/world/xxl/world.js');
@@ -410,6 +411,29 @@ const dauer = (name, t0) => bericht.push(`${name} ${f1((performance.now() - t0) 
   const nebenan = gemalt(tr.nearby(p, 125), T.section);
   for (const c of tr.cars) c.weg = true;
   ok(nebenan === 0, `Spuransicht: Sie zeigt ${nebenan} Wagen einer Autobahn, die er verlassen hat`);
+
+  // Der Chat freut sich auch hier über jedes Überholen, und wer hinter einem Langsamen festhängt, trödelt nicht – fährt er,
+  // was man hier darf, hängt er nicht fest. Den Verkehr der Autobahn nebenan gibt es für ihn nicht (stream.js watchTraffic)
+  const chat = (weg, darf) => {
+    const vorn = voraus.filter((c) => c.s > p.s).sort((a, b) => a.s - b.s)[0];
+    const g = Object.assign(Object.create(StreamPart.prototype), {
+      offAutobahn: true, traffic: tr, seenAhead: new WeakSet(), seenBehind: new WeakSet(), stats: { overtakes: 0 }, stuck: false, haeltLimit: () => darf,
+      eco: { stuckT: 0, cheer: () => void froh++ }, player: { ...p, s: vorn.s - 20, speed: vorn.speed, kmh: vorn.speed / KMH },
+    });
+    let froh = 0;
+    for (const c of tr.cars) c.weg = weg;
+    g.trafficT = 0;
+    g.watchTraffic(0);
+    const haengt = g.stuck;
+    Object.assign(g.player, { s: vorn.s + 1, speed: vorn.speed + 5 });
+    g.trafficT = 0;
+    g.watchTraffic(0);
+    for (const c of tr.cars) c.weg = true;
+    return { haengt, froh, zahl: g.stats.overtakes };
+  };
+  const [langsam, flott, vorbei] = [chat(true, false), chat(true, true), chat(false, false)];
+  ok(langsam.haengt && !flott.haengt && !vorbei.haengt, `Hinter einem Langsamen: festgehangen ${langsam.haengt}, mit dem erlaubten Tempo ${flott.haengt}, hinter einem der Autobahn nebenan ${vorbei.haengt}`);
+  ok(langsam.froh === 1 && langsam.zahl === 1 && vorbei.froh === 0, `Überholt: Der Chat freut sich ${langsam.froh}-mal, über einen auf der Autobahn nebenan ${vorbei.froh}-mal`);
 
   let rufe = 0; // „Hupen! Der Brunnen will gegrüßt werden“ (muster.js ruf)
   const muster = new Verkehrsmuster({ player: p, traffic: tr, offAutobahn: true, world: { trip: () => T }, chatLine: (zeilen) => zeilen[0], chat: () => void rufe++ });

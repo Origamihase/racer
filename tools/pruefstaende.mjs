@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 // Lauf 51133897131 (22.12.2026): ortsbau (169 s) und geld (70 s) nach vorn.
 const ZUERST = [
   'zielwahl', 'startorte', 'gehende', 'journey', 'verkehrski', 'ortsbau', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'memeslive', 'zwischenstopp',
-  'map', 'vorbau', 'ansagen', 'gluecksrad', 'auftakt', 'dauerlauf', 'kronen', 'baustellenschilder', 'geld', 'stopp', 'xxl', 'citykit',
+  'map', 'vorbau', 'ansagen', 'gluecksrad', 'auftakt', 'dauerlauf', 'kronen', 'baustellenschilder', 'geld', 'stopp', 'mitverkehr', 'xxl', 'citykit',
   'nahansicht', 'brunnen', 'streamgags', 'brunnenhalt', 'raten', 'sprache', 'prost', 'brunnensicht', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
   'leine', 'heyomi', 'spielspass', 'flusskarte', 'lava', 'testlauf5', 'rubriken', 'taktgeber', 'wiper', 'bausteine', 'tafelplatz',
   'abspannzahlen', 'durchsicht', 'schilder', 'ortsbilder', 'koplanar', 'ortschat', 'fassaden', 'wertung', 'course', 'testlauf3', 'fangboden', 'hymne',
