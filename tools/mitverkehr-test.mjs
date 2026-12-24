@@ -411,15 +411,17 @@ const dauer = (name, t0) => bericht.push(`${name} ${f1((performance.now() - t0) 
   for (const c of tr.cars) c.weg = true;
   ok(nebenan === 0, `Spuransicht: Sie zeigt ${nebenan} Wagen einer Autobahn, die er verlassen hat`);
 
-  const muster = new Verkehrsmuster({ player: p, traffic: tr, offAutobahn: true, world: { trip: () => T } });
+  let rufe = 0; // „Hupen! Der Brunnen will gegrüßt werden“ (muster.js ruf)
+  const muster = new Verkehrsmuster({ player: p, traffic: tr, offAutobahn: true, world: { trip: () => T }, chatLine: (zeilen) => zeilen[0], chat: () => void rufe++ });
   const gruss = (weg) => {
-    muster.schwer = { car: schwer, greeted: false };
+    muster.schwer = { car: schwer, greeted: false, ruf: false };
+    rufe = 0;
     schwer.weg = weg;
     muster.update();
     schwer.weg = true;
-    return muster.grussOffen(true);
+    return muster.grussOffen(true) && rufe === 1 ? 'offen' : muster.grussOffen(true) || rufe ? 'halb' : '';
   };
-  ok(gruss(true) && !gruss(false), 'Schwertransport: Vor ihm auf der Landstraße lässt sich der Brunnen nicht grüßen (oder noch von der Autobahn nebenan)');
+  ok(gruss(true) === 'offen' && gruss(false) === '', 'Schwertransport: Vor ihm auf der Landstraße lässt sich der Brunnen nicht grüßen, der Chat ruft nicht dazu auf (oder beides noch von der Autobahn nebenan)');
 
   let blau = null;
   pol.v.updateLights = (t, an) => void (blau = an);
