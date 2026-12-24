@@ -142,9 +142,9 @@ const KIEFER = {
   punkte: [[0, -FOOT, 0], [0.12, 2.8, 0.05], [-0.05, 5.6, 0.12], [0.14, 8.6, 0.02]],
   farben: [[0.4, PAL.rindeKiefer[0]], [2.6, PAL.rindeKiefer[0]], [4.8, PAL.rindeKiefer[1]]],
   krone: [
-    B(0.2, 9.3, 0.05, 1.38, 1.28, 1.05, 0.8, 3), B(1.18, 8.35, 0.5, 1.26, 1.16, 0.92, 0.66, 5), B(-1.1, 8.45, -0.35, 1.3, 1.2, 0.94, 0.68, 7),
-    B(0.3, 8.2, -1.2, 1.2, 1.12, 0.88, 0.64, 11), B(-0.5, 7.85, 1.12, 1.18, 1.1, 0.84, 0.6, 13), B(1.32, 7.1, -0.75, 0.86, 0.8, 0.56, 0.42, 17),
-    B(-1.3, 6.5, 0.2, 0.72, 0.68, 0.46, 0.36, 19),
+    B(0.2, 9.2, 0.05, 1.38, 1.28, 1.15, 1.0, 3), B(1.14, 8.3, 0.48, 1.26, 1.16, 1.02, 0.82, 5), B(-1.06, 8.4, -0.33, 1.3, 1.2, 1.04, 0.84, 7),
+    B(0.3, 8.15, -1.14, 1.2, 1.12, 0.98, 0.8, 11), B(-0.48, 7.8, 1.06, 1.18, 1.1, 0.96, 0.76, 13), B(1.14, 7.2, -0.62, 0.92, 0.86, 0.74, 0.56, 17),
+    B(-1.08, 6.75, 0.2, 0.8, 0.76, 0.64, 0.48, 19),
   ],
   c: [0.05, 8.3, 0], R: [2.5, 2.3, 2.4],
 };
@@ -159,14 +159,16 @@ const BUCHE = {
   ],
   c: [0, 7.4, 0], R: [3.3, 3.2, 3.2],
 };
-// Birke: schlanker weißer Stamm mit dunklen Querstrichen, lichte, hängende Krone in Gelbgrün
+// Birke: schlanker weißer Stamm mit dunklen Querstrichen, darüber eine schmale, eiförmige Krone in Gelbgrün, deren Zweige
+// hängen. Die Büschel greifen ineinander: Einzeln schwebend, jedes ringsum gleich hell, sahen sie aus wie ausgeschnittene
+// Scheiben (Testfahrt 24.12.2026: „Ich glaube ich sehe hier flache 2D Bäume am Fahrbandrand.“)
 const BIRKE = {
   punkte: [[0, -FOOT, 0], [0.13, 2.2, 0.05], [-0.03, 4.8, 0.15], [0.16, 8.1, 0.02]],
   farben: [[0.05, tone(PAL.rindeStrich, 1.5)], [0.7, tone(PAL.birch, 0.93)], [1.4, PAL.birch], [6, tone(PAL.birch, 0.97)]],
   krone: [
-    B(-0.98, 4.55, 0.42, 0.72, 0.68, 0.8, 1.3, 3), B(1.02, 4.75, -0.35, 0.76, 0.7, 0.85, 1.35, 5), B(0.3, 4.85, 1.02, 0.7, 0.68, 0.8, 1.3, 7),
-    B(-0.4, 5.35, -0.92, 0.76, 0.72, 0.9, 1.3, 11), B(0.82, 6.2, 0.42, 0.76, 0.74, 0.9, 1.15, 13), B(-0.68, 6.45, 0.36, 0.78, 0.74, 0.95, 1.15, 17),
-    B(0.2, 6.75, -0.62, 0.74, 0.7, 0.95, 1.1, 19), B(0.05, 7.75, 0.12, 0.7, 0.66, 0.95, 1.05, 23),
+    B(-0.52, 4.5, 0.34, 0.84, 0.8, 0.85, 1.3, 3), B(0.56, 4.75, -0.3, 0.88, 0.84, 0.9, 1.35, 5), B(0.74, 5.75, 0.44, 1.0, 0.94, 1.05, 1.45, 7),
+    B(-0.86, 5.95, -0.2, 1.02, 0.96, 1.1, 1.4, 11), B(0.1, 5.85, -0.82, 0.98, 0.94, 1.05, 1.4, 13), B(-0.22, 6.35, 0.72, 0.96, 0.92, 1.05, 1.3, 17),
+    B(0.42, 7.2, -0.12, 0.94, 0.9, 1.0, 1.2, 19), B(-0.12, 7.95, 0.12, 0.76, 0.72, 0.95, 1.05, 23),
   ],
   c: [0, 6.1, 0.1], R: [1.8, 2.9, 1.8],
 };
@@ -233,11 +235,14 @@ const OBST = {
   c: [0, 2.75, 0], R: [2.0, 1.45, 1.95],
 };
 
+/** Büschel der Kronen je Art (für den Prüfstand). */
+export const KRONEN = Object.fromEntries(Object.entries({ kiefer: KIEFER, buche: BUCHE, birke: BIRKE, weide: WEIDE, kopfweide: KOPFWEIDE, saeule: SAEULE, pinie: PINIE, olive: OLIVE, obst: OBST }).map(([k, A]) => [k, A.krone]));
+
 /** Laubfarben [unten, oben] je Art (für den Prüfstand). */
 export const FARBEN = {
   kiefer: [tone(PAL.conifer[1], 1.3), tone(PAL.conifer[0], 1.75, 0.8)],
   buche: [tone(PAL.crown[1], 0.98), tone(PAL.crown[3], 1.22)],
-  birke: [PAL.birkenlaub[0], PAL.birkenlaub[1]],
+  birke: [tone(PAL.birkenlaub[0], 0.82), PAL.birkenlaub[1]],
   laerche: [PAL.laerche[0], PAL.laerche[1]],
   weide: [PAL.weide[0], PAL.weide[1]],
   kopfweide: [PAL.weide[0], PAL.weide[1]],
@@ -424,7 +429,7 @@ function aepfel(A) {
 const BAU = {
   kiefer: baum('kiefer', KIEFER, 0.26, 0.12, [[1, 7.1, 0.07], [2, 7.0, 0.07], [3, 6.9, 0.06], [4, 6.5, 0.06], [5, 6.2, 0.05], [6, 5.8, 0.045]], { nadel: true, dazu: () => aststummel }),
   buche: baum('buche', BUCHE, 0.34, 0.18, [[0, 4.1, 0.12], [1, 4.4, 0.13], [2, 4.2, 0.12], [3, 4.7, 0.11]], { rinde: false }),
-  birke: baum('birke', BIRKE, 0.18, 0.05, [[0, 3.2, 0.045], [1, 3.5, 0.05], [2, 3.8, 0.045], [3, 4.3, 0.04]], { rinde: false, flecken: 9, seg: 5, laub: { innen: 0.34, dunkel: 0.72 } }),
+  birke: baum('birke', BIRKE, 0.18, 0.05, [[0, 3.2, 0.045], [1, 3.5, 0.05], [2, 3.8, 0.045], [3, 4.3, 0.04]], { rinde: false, flecken: 9, seg: 5, laub: { innen: 0.62, dunkel: 0.44, hell: 1.14 } }),
   weide: baum('weide', WEIDE, 0.46, 0.3, [[0, 2.2, 0.16], [1, 2.4, 0.17], [2, 2.5, 0.15], [3, 2.3, 0.15]], { anlauf: 1.45, steps: 3, kopf: 0.6 }),
   kopfweide: baum('kopfweide', KOPFWEIDE, 0.46, 0.4, [], { anlauf: 1.3, steps: 3, kopf: 0.45, fern: 4, dazu: () => [faerbe(paint(new THREE.IcosahedronGeometry(0.62, 1).scale(1, 0.72, 1).translate(0, 2.2, 0), 0xffffff, { ao: 0, weich: RINDE }), KOPFWEIDE.farben)] }),
   saeule: baum('saeule', SAEULE, 0.2, 0.12, [], { steps: 2, seg: 5 }),
@@ -443,16 +448,16 @@ export const ARTEN = Object.keys(BAU);
 // Sonne, gleich farbig. Gesucht mit denselben Bildern, die der Prüfstand vergleicht (tools/baumarten-test.mjs)
 export const ANGLEICH = {
   kiefer: {
-    mitte: { s: 1.071, sy: 1.003, t: 0.36, zyl: 0.3, k: [1.113, 1.144, 1.139] },
-    fern: { s: 1.292, sy: 1.024, t: 0.1, zyl: 0.42, w: 0.16, k: [1.154, 1.237, 1.173] },
+    mitte: { s: 1.06, sy: 1.003, t: 0.42, zyl: 0.3, k: [1.118, 1.152, 1.152] },
+    fern: { s: 1.241, t: 0.42, zyl: 0.1, w: 0, k: [1.168, 1.23, 1.17] },
   },
   buche: {
     mitte: { s: 1.077, sy: 1.007, t: 0.38, zyl: 0.3, k: [1.19, 1.168, 1.2] },
     fern: { s: 1.253, sy: 1.007, zyl: 0.22, w: 0.01, k: [1.261, 1.24, 1.138] },
   },
   birke: {
-    mitte: { s: 1.083, zyl: 0.2, w: 0.31, k: [1.323, 1.253, 1.289] },
-    fern: { s: 1.303, sy: 1.007, zyl: 0.12, w: 0, k: [1.26, 1.214, 1.247] },
+    mitte: { s: 1.077, t: 0.02, zyl: 0.46, w: 0.94, k: [1.299, 1.261, 1.348] },
+    fern: { s: 1.224, sy: 1.017, zyl: 0.18, w: 0.01, k: [1.267, 1.212, 1.226] },
   },
   weide: {
     mitte: { s: 1.066, sy: 1.003, t: 0.2, zyl: 0.44, k: [1.169, 1.151, 1.142] },

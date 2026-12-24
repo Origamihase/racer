@@ -26,14 +26,14 @@ const LAMELLE = mix(CITY.ink, PAL.timber, 0.5);
 const GLAS = mix(PAL.glass, PAL.glassDark, 0.45);
 
 // --- Teile -----------------------------------------------------------------------------------------------------------------
-/** Kirchenfenster in der Wandebene z = 0, unten bei y. */
-function fenster(b, x, y, w, h, { spitz = false, rahmen = PAL.stone } = {}) {
+/** Kirchenfenster in der Wandebene z = 0, unten bei y; tief: so weit reicht der Rahmen nach hinten, wo die Wand sich wegkrümmt. */
+function fenster(b, x, y, w, h, { spitz = false, rahmen = PAL.stone, tief = 0 } = {}) {
   const von = b.G.ecken;
   if (b.weit) b.G.rect(x, y, 0.05, w + 0.1, h - w * 0.12, mix(GLAS, rahmen, 0.25), { glas: 0 });
   else {
     const n = b.lod ? 5 : 9;
     const innen = arch(x, w, y, h, n, spitz);
-    b.G.extrude(arch(x, w + 0.32, y - 0.16, h + 0.32, n, spitz), 0, b.lod ? 0.03 : 0.07, rahmen, { caps: 'f', holes: [innen], sides: !b.lod });
+    b.G.extrude(arch(x, w + 0.32, y - 0.16, h + 0.32, n, spitz), -tief, b.lod ? 0.03 : 0.07, rahmen, { caps: 'f', holes: [innen], sides: !b.lod });
     b.G.extrude(innen, 0.014, 0.015, GLAS, { caps: 'f', sides: false, g: [1.15, 0.75], glas: 0 });
     if (!b.lod) {
       b.G.rect(x, y, 0.03, 0.08, h - 0.08, rahmen);
@@ -98,13 +98,21 @@ function schiff(b, x, z, { lang, breit, hoch, rh, wand = {}, n = 4, fen = {}, fo
     }
   });
 }
-/** Runder (oder mit seg eckiger) Chor am Ende x, zeigt nach +x. */
+/**
+ * Chor am Ende x, zeigt nach +x: rund, mit facet aus seg ebenen Wänden. Drei Fenster: im eckigen Chor jedes mitten auf seiner
+ * Wand, im runden so weit außen wie die Ecken des Vielecks, aus dem er besteht (sonst sticht eine durch die Scheibe).
+ */
 function chor(b, x, z, r, hoch, rh, { wand = {}, seg = 10, fen, facet = false } = {}) {
   const [P, c] = eimer(b, wand.col);
   const n = b.weit ? Math.min(seg, 5) : b.lod ? Math.min(seg, 7) : seg;
   gemauert(b, wand.art, c, () => P.lathe(x, 0, z, [[r, 0], [r, hoch]], c, { seg: n, a0: 0, a1: PI, top: false, g: [0.88, 1.02], facet }));
   b.R.lathe(x, hoch - 0.12, z, [[r + 0.35, 0], [0, rh]], HELL, { seg: n, a0: 0, a1: PI, top: false, g: [0.85, 1.05], facet });
-  if (fen) for (const a of [PI * 0.22, PI * 0.5, PI * 0.78]) b.at(x + Math.sin(a) * r * 0.985, 0, z + Math.cos(a) * r * 0.985, a, () => fenster(b, 0, fen.y ?? hoch * 0.3, fen.w ?? 1, fen.h ?? hoch * 0.5, fen));
+  if (!fen) return;
+  const q = facet ? r * Math.cos(PI / seg / 2) : r;
+  for (const k of [-1, 0, 1]) {
+    const a = PI * (0.5 + k * (facet ? 1 / seg : 0.28));
+    b.at(x + Math.sin(a) * q, 0, z + Math.cos(a) * q, a, () => fenster(b, 0, fen.y ?? hoch * 0.3, fen.w ?? 1, fen.h ?? hoch * 0.5, { ...fen, tief: facet ? 0 : 0.1 }));
+  }
 }
 /**
  * Turm w × w, Mitte bei (x, z), Mauer bis h, darüber helm(b, w, h). p: wand, uhr (Höhe der Uhr), luke { y, w, h, spitz,
@@ -577,10 +585,12 @@ export const KIRCHEN = {
       hof(b, { w: 15, d: 7, h: [7.4], sockel: 0.4, wand, dach: { ...dach, first: 'x' } });
       hof(b, { w: 7, d: 12.4, h: [7.4], sockel: 0.4, wand, dach: { ...dach, first: 'z' } });
       hof(b, { w: 12, d: 10.4, h: [4.6], sockel: 0.4, wand, dach: { first: 'x', form: 'walm', rh: 2.2, oe: 0.2, t: 0.18 } });
+      // (die vier Fenster der Trommel mitten auf einer ihrer zwölf Wände)
       const n = b.weit ? 8 : 12;
-      gemauert(b, 'quader', TUFF, () => b.F.lathe(0, 8.6, 0, [[2.9, 0], [2.9, 5.4]], TUFF, { seg: n, facet: true, top: false, g: [0.9, 1.03] }));
-      if (!b.weit) for (let i = 0; i < 4; i++) b.at(0, 0, 0, (i * PI) / 2, () => b.at(0, 0, 2.86, 0, () => fenster(b, 0, 10.6, 0.5, 2.2, { rahmen: STEIN.tufflicht })));
-      b.F.lathe(0, 14, 0, [[3.2, 0], [0.06, 5.2]], DECKE.tuffplatte, { seg: n, facet: true, g: [0.82, 1.06] });
+      const ecke = { seg: n, a0: PI / n, facet: true };
+      gemauert(b, 'quader', TUFF, () => b.F.lathe(0, 8.6, 0, [[2.9, 0], [2.9, 5.4]], TUFF, { ...ecke, top: false, g: [0.9, 1.03] }));
+      if (!b.weit) for (let i = 0; i < 4; i++) b.at(0, 0, 0, (i * PI) / 2, () => b.at(0, 0, 2.9 * Math.cos(PI / n), 0, () => fenster(b, 0, 10.6, 0.5, 2.2, { rahmen: STEIN.tufflicht })));
+      b.F.lathe(0, 14, 0, [[3.2, 0], [0.06, 5.2]], DECKE.tuffplatte, { ...ecke, g: [0.82, 1.06] });
       kreuz(b, 0, 19, 0);
       for (const s of [0, PI]) b.at(0, 0, 0, s, () => b.at(0, 0, 6.21, 0, () => fenster(b, 0, 4, 0.6, 2.4, { rahmen: STEIN.tufflicht })));
       b.at(-7.52, 0, 0, -PI / 2, () => { portal(b, 0, 1.7, 3.1, { rahmen: STEIN.tufflicht }); fenster(b, 0, 4.8, 0.6, 1.8, { rahmen: STEIN.tufflicht }); });

@@ -53,7 +53,7 @@ export const HAEUSER_SUED = {
         fen: { w: 2, h: 1.5, rahmen: HOLZ.weiss, kreuz: 1 }, tuer: { col: HOLZ.blau, rahmen: HOLZ.weiss, licht: true }, schorn: [[-0.33, 0, GRACHT[0]], [0.33, 0, GRACHT[0]]],
       });
       // weiße Brüstungsplatten zwischen den Geschossen
-      for (const x of [-4.65, 1.55, 7.75]) b.F.box(x, 2.85, 4.75, 2.6, 0.95, 0.09, WEISS, { skip: 'bk' });
+      for (const x of [-4.65, 1.55, 7.75]) b.F.box(x, 2.85, 4.75, 2.6, 0.88, 0.09, WEISS, { skip: 'bk' });
     },
   },
   // Langgevelboerderij (Brabant): Wohnung, Stall und Scheune in einer langen, niedrigen Reihe

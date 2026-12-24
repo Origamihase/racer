@@ -47,6 +47,17 @@ export const CURVE_KOERPER = KOERPER;
 // ein fehlendes Attribut nie wie ein Fuß aussieht); 32 Bit lassen dort gut 2 mm Rundung
 const FUSS = 20000;
 export const CURVE_FUSS = FUSS;
+// Steife Körper (Testfahrt 24.12.2026: „Die Fenster dieser Kirchen auf der linken Seite flimmern - auch bei Stillstand“):
+// Quer und längs behält oben jeder Eckpunkt seine eigene Lage, ein Haus biegt sich also mit der Straße. Eine lange Wand
+// hat aber nur an ihren Enden Ecken und bleibt dazwischen gerade, während die Fenster davor dem Bogen folgen: Am 20 m
+// langen Kirchenschiff steckten sie neben einer Kurve von 300 m Radius bis 17 cm tief in der Wand, und wo beide sich
+// schneiden, flimmerte es. Häuser und Kirchen der Dörfer (Attribut cwSteifA = CURVE_STEIF, kit/dorfbauten.js) stehen
+// deshalb ganz so, wie die Straße an ihrem Fuß läuft, mit ihrer Steigung geschert, und biegen sich nicht. Zäune und Hecken
+// biegen sich weiter: Dort schließt ein Stück ans nächste an. Innen in einer Kurve rückt die Welt längs zusammen, steife
+// Häuser nicht: Damit eine Zeile dort nicht ineinander steht, schrumpfen sie im Ganzen, sobald ihr Platz unter den Anteil
+// ENG fällt (bis dahin halten die Dörfer Abstand, xxl/dorf.js KURVE).
+export const CURVE_STEIF = 2;
+const ENG = 0.4;
 
 // Zeile 0: Qx, Qz, Kurs theta (links positiv), Höhe Y · Zeile 1: Krümmung kappa (1/m, links positiv), Bezugslinie
 // xref (dort ist die Abbildung längentreu), Steigung, frei; nur die erste Stützstelle trägt dort d0 (D0_AT)
@@ -266,6 +277,7 @@ const DEFS = `#define CW_N ${CURVE_N}
 #define CW_SINK ${FOLD.sink.toFixed(1)}
 #define CW_KOERPER ${KOERPER.toFixed(1)}
 #define CW_FUSS ${FUSS.toFixed(1)}
+#define CW_ENG ${ENG.toFixed(4)}
 `;
 
 /**
@@ -289,6 +301,9 @@ const DEFS = `#define CW_N ${CURVE_N}
  * inverse Transponierte der Jacobi-Matrix in den Achsen quer (N), hoch und längs (T). Tief innen (ab etwa 1,5 Radien)
  * ist alles zu einem winzigen Fleck zusammengedrückt: dort bleibt die Stauchung für das Licht begrenzt, sonst liefen
  * die Normalen über.
+ *
+ * Für einen steifen Körper (cwSteif) fragen beide die Bahn an seinem Fuß statt am Punkt ab; cwGanz setzt den Punkt dann
+ * dorthin: p, Kurs th, Höhe Y und Steigung g der Bahn dort, la: so viel Platz längs ist an dieser Stelle.
  */
 export const CURVE_GLSL = DEFS + /* glsl */ `
 uniform sampler2D uCurve;
@@ -368,23 +383,41 @@ void cwKoerper(vec4 w, vec2 p, float k, float xr, inout float fx, inout float sk
   float f = cwOffset(cwFuss.x, ka, xra, fx, fk, hx, hk);
   sk = cwSink(-cwFuss.z, vec2(Q.x + f * cos(th), Q.y - f * sin(th)));
 }
+// Steife Körper (Häuser und Kirchen der Dörfer, siehe CURVE_STEIF)
+bool cwSteif = false;
+vec4 cwGanz(vec4 w, vec2 p, float th, float Y, float g, float fx, float la) {
+  vec3 e = (w.xyz - cwFuss.xyz) * min(fx, la / CW_ENG);
+  float c = cos(th);
+  float s = sin(th);
+  return vec4(p.x + e.x * c + e.z * s, cwFuss.y * fx + e.y + Y - g * e.z, p.y - e.x * s + e.z * c, w.w);
+}
 vec4 curveWorld(vec4 w) {
+  vec4 a = cwSteif ? cwFuss : w;
   vec2 Q; float th; float Y; float k; float dk; float xr; float g; float fx; float fk; float hx; float hk;
-  cwSample(-w.z, Q, th, Y, k, dk, xr, g);
-  float f = cwOffset(w.x, k, xr, fx, fk, hx, hk);
+  cwSample(-a.z, Q, th, Y, k, dk, xr, g);
+  float f = cwOffset(a.x, k, xr, fx, fk, hx, hk);
   vec2 p = vec2(Q.x + f * cos(th), Q.y - f * sin(th));
-  float sk = cwSink(-w.z, p);
+  float sk = cwSink(-a.z, p);
+  if (cwSteif) return cwGanz(w, p, th, Y - sk, g, fx, 1.0 + (f - xr) * k);
   if (cwStarr) cwKoerper(w, p, k, xr, fx, sk);
   return vec4(p.x, w.y * fx + Y - sk, p.y, w.w);
 }
 vec4 curveWorldN(vec4 w, inout vec3 n) {
+  vec4 a = cwSteif ? cwFuss : w;
   vec2 Q; float th; float Y; float k; float dk; float xr; float g; float fx; float fk; float hx; float hk;
-  cwSample(-w.z, Q, th, Y, k, dk, xr, g);
-  float f = cwOffset(w.x, k, xr, fx, fk, hx, hk);
+  cwSample(-a.z, Q, th, Y, k, dk, xr, g);
+  float f = cwOffset(a.x, k, xr, fx, fk, hx, hk);
   float c = cos(th);
   float s = sin(th);
   vec2 p = vec2(Q.x + f * c, Q.y - f * s);
-  float sk = cwSink(-w.z, p);
+  float sk = cwSink(-a.z, p);
+  mat3 vr = mat3(viewMatrix);
+  vec3 nw = transpose(vr) * n;
+  if (cwSteif) {
+    // nur gedreht und mit der Steigung geschert
+    n = vr * (nw.x * vec3(c, 0.0, -s) + vec3(0.0, nw.y, 0.0) + (nw.z + g * nw.y) * vec3(s, 0.0, c));
+    return cwGanz(w, p, th, Y - sk, g, fx, 1.0 + (f - xr) * k);
+  }
   if (cwStarr) {
     // ein ganzer Körper schrumpft gleichmäßig um seinen Fuß: Seine Höhe hängt nicht mehr von der Querlage ab
     float fx0 = fx;
@@ -394,8 +427,6 @@ vec4 curveWorldN(vec4 w, inout vec3 n) {
       hk = 0.0;
     }
   }
-  mat3 vr = mat3(viewMatrix);
-  vec3 nw = transpose(vr) * n;
   float nU = nw.y / max(fx, 0.02);
   float nN = (nw.x - w.y * hx * nU) / max(fx, 0.02);
   float nT = (-nw.z - fk * dk * nN - (w.y * hk * dk + g) * nU) / max(1.0 + (f - xr) * k, 0.02);
@@ -416,6 +447,8 @@ vec4 mvPosition = vec4( transformed, 1.0 );
   // eine Instanz ist ein ganzer Körper (Baum, Haus, Pfosten …): Sie sinkt und schrumpft um ihren Fuß (KOERPER)
   cwFuss = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
   cwStarr = true;
+  // Häuser und Kirchen der Dörfer biegen sich gar nicht (CURVE_STEIF; ohne das Attribut liest der Shader 0 oder 1)
+  cwSteif = cwSteifA > 1.5;
 #else
   // verschmolzene Körper (Ortsstücke, kit/citycore.js composeGeo) tragen ihren Fuß je Punkt, x um CW_FUSS versetzt:
   // Ohne das Attribut liest der Shader 0 oder einen Rest anderer Programme (0 oder 1), nie einen Fuß
@@ -467,7 +500,7 @@ const WORLDPOS = /* glsl */ `
 function patchVertex(src) {
   // Normalen gibt es nur, wo three.js sie auch für das Licht braucht
   const normals = src.includes('#include <normal_vertex>') ? '#define CW_NORMALS\n' : '';
-  return normals + CURVE_GLSL + '#ifndef USE_INSTANCING\nattribute vec2 cwFussA;\n#endif\n' + src.replace('#include <project_vertex>', PROJECT).replace('#include <worldpos_vertex>', WORLDPOS);
+  return normals + CURVE_GLSL + '#ifdef USE_INSTANCING\nattribute float cwSteifA;\n#else\nattribute vec2 cwFussA;\n#endif\n' + src.replace('#include <project_vertex>', PROJECT).replace('#include <worldpos_vertex>', WORLDPOS);
 }
 
 // Schattenwerfer werden genauso gebogen wie das, was man sieht: three.js zeichnet die Schattenkarte mit eigenen
@@ -1296,16 +1329,27 @@ function curveSink(d, x, z) {
   return FOLD.sink * (1 - t * t * (3 - 2 * t));
 }
 
-/** Biegt einen Punkt auf der CPU genauso wie der Shader (z. B. für Schilder-Raycasts). */
-export function curvePoint(v) {
-  const d = -v.z;
+/**
+ * Biegt einen Punkt auf der CPU genauso wie der Shader (z. B. für Schilder-Raycasts). fuss: der Punkt gehört zu einem
+ * steifen Körper (CURVE_STEIF), der dort in der geraden Welt steht.
+ */
+export function curvePoint(v, fuss = null) {
+  const a = fuss || v;
+  const d = -a.z;
   const c = curveAt(d);
-  const f = curveOffset(v.x, c.k, c.xr);
-  const x = c.x + f * Math.cos(c.th);
-  const z = c.z - f * Math.sin(c.th);
-  v.y = v.y * curveShrink(v.x, c.k, c.xr) + c.y - curveSink(d, x, z);
-  v.x = x;
-  v.z = z;
+  const f = curveOffset(a.x, c.k, c.xr);
+  const cos = Math.cos(c.th);
+  const sin = Math.sin(c.th);
+  const x = c.x + f * cos;
+  const z = c.z - f * sin;
+  const fx = curveShrink(a.x, c.k, c.xr);
+  // (ein steifer Körper: um den Fuß gedreht, geschert und, wo es eng wird, im Ganzen kleiner; sonst ist der Punkt sein Fuß)
+  const m = fuss ? Math.min(fx, (1 + (f - c.xr) * c.k) / ENG) : fx;
+  const ex = (v.x - a.x) * m;
+  const ez = (v.z - a.z) * m;
+  v.y = a.y * fx + (v.y - a.y) * m + c.y - curveSink(d, x, z) - c.g * ez;
+  v.x = x + ex * cos + ez * sin;
+  v.z = z - ex * sin + ez * cos;
   return v;
 }
 
@@ -1386,8 +1430,14 @@ function squeezed(t, k) {
  * Krümmung sich biegt (Anfang und Ende eines Übergangs), bleibt ein e von bis zu 0,13 mrad je Meter.
  *
  * Kann im Quader die Rückfaltung greifen (cwSink: bis FOLD.sink Meter hinab), reicht die Kugel entsprechend tiefer.
+ *
+ * steif: So weit reicht ein steifer Körper im Quader (CURVE_STEIF) höchstens waagrecht um seinen Fuß. Er folgt der Bahn
+ * nicht, sondern der Tangente an seinem Fuß. Von dem, was beim Biegen aus dem Quader wird, liegt er deshalb höchstens so
+ * weit weg: innen in der Kurve steif · u (u = größtes (xr − x) · kappa: Um so viel rückt die Welt dort längs zusammen, er
+ * nicht; wo sie auch quer gestaucht wird, Wurzel 2 statt u), dazu die Pfeilhöhe seines Bogens, längs und quer zusammen
+ * höchstens 0,81 · steif² · max|kappa|, und in der Höhe steif · Unterschied der Steigungen.
  */
-export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex) {
+export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex, steif = 0) {
   const p = sphere.center;
   const d = -p.z;
   const u0 = (d - ez - DATA[D0_AT]) / CURVE_DS;
@@ -1400,7 +1450,8 @@ export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex) {
   let kmax = beyond ? 0 : -Infinity;
   let xmin = Infinity; // Bezugslinie xr
   let xmax = -Infinity;
-  let g = 0;
+  let g0 = beyond ? 0 : Infinity; // Steigung
+  let g1 = beyond ? 0 : -Infinity;
   let y0 = Infinity;
   let y1 = -Infinity;
   let dxr = 0; // größte Änderung von xr zwischen zwei Stützstellen
@@ -1424,8 +1475,9 @@ export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex) {
     if (xr > xmax) xmax = xr;
     if (Math.abs(xr - xr0) > dxr) dxr = Math.abs(xr - xr0);
     xr0 = xr;
-    const s = Math.abs(DATA[b + 2]);
-    if (s > g) g = s;
+    const s = DATA[b + 2];
+    if (s < g0) g0 = s;
+    if (s > g1) g1 = s;
     const y = DATA[a];
     if (y < y0) y0 = y;
     if (y > y1) y1 = y;
@@ -1453,11 +1505,13 @@ export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex) {
   // Höhe: gestaucht wird, wo (xr − x) · kappa über U0 liegt (am größten an einer Ecke der Bereiche)
   let lo = p.y - ey;
   let hi = p.y + ey;
-  if (Math.max(-tmin * kmax, -tmin * kmin, -tmax * kmax, -tmax * kmin) > U0) {
+  const u = Math.max(-tmin * kmax, -tmin * kmin, -tmax * kmax, -tmax * kmin);
+  if (u > U0) {
     lo = Math.min(lo, 0);
     hi = Math.max(hi, 0);
   }
   // (zwischen den Stützstellen ist Y ein kubischer Bogen: Er schwingt höchstens 8/27 · DS · g über sie hinaus)
+  const g = Math.max(g1, -g0);
   lo += y0 - 0.3 * CURVE_DS * g;
   hi += y1 + 0.3 * CURVE_DS * g;
   const c = curveAt(d, _fr);
@@ -1473,6 +1527,7 @@ export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex) {
   // jedem Bild
   const half = (hi - lo) / 2;
   sphere.radius = Math.sqrt(across * across + half * half) * 1.02 + 0.25;
+  if (steif > 0) sphere.radius += steif * ((u > U0 ? Math.SQRT2 : Math.max(u, 0)) + 0.81 * steif * (Math.max(kmax, -kmin) + turn) + g1 - g0);
   if (d + ez >= FOLD.d && Math.sqrt(p.x * p.x + p.z * p.z) - sphere.radius < FOLD.hi * (d + ez)) {
     p.y -= FOLD.sink / 2;
     sphere.radius += FOLD.sink / 2;

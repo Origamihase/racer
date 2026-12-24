@@ -336,7 +336,7 @@ export const HAEUSER_FERN = {
     dach: FASSADE.kiesel, mass: [18.5, 12.5],
     baue(b) {
       teil(b, 0, -1, 0, () => hof(b, { w: 18, d: 9.4, h: [2.8], sockel: 0.2, wand: [{}], dach: { first: 'x', form: 'walm', rh: 2.4, oe: 0.7, t: 0.24 }, v: ['...TFF.F'], s: ['F.F'], k: ['F.F.F.F'], fen: { w: 1.7, h: 1.4, rahmen: HOLZ.weiss, kreuz: 1 }, tuer: { w: 1.2, col: 0x3f8f96, rahmen: HOLZ.weiss, licht: true } }));
-      teil(b, -5.4, 2, 0, () => hof(b, { w: 6.4, d: 8, h: [2.8], sockel: 0.05, wand: [{}], dach: { first: 'z', form: 'walm', rh: 1.8, oe: 0.6, t: 0.24 }, v: ['G'], s: [''], l: ['F'], fen: { w: 1.2, h: 1.2, rahmen: HOLZ.weiss }, tore: { w: 4.6, h: 2.3, col: HOLZ.weiss, rahmen: HOLZ.weiss, y: 0.02 } }));
+      teil(b, -5.4, 2, 0, () => hof(b, { w: 6.4, d: 8, h: [2.8], sockel: 0.05, wand: [{}], dach: { first: 'z', form: 'walm', rh: 1.8, oe: 0.6, t: 0.24 }, v: ['G'], s: [''], l: ['...F'], fen: { w: 1.2, h: 1.2, rahmen: HOLZ.weiss }, tore: { w: 4.6, h: 2.3, col: HOLZ.weiss, rahmen: HOLZ.weiss, y: 0.02 } }));
       if (!b.weit) b.at(1.2, 0, 3.7, 0, () => { for (const x of [-2.6, 0.4]) b.F.box(x, 0.1, 0.5, 0.32, 2.7, 0.32, HOLZ.weiss, { skip: 'tb' }); });
     },
   },

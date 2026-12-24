@@ -4,7 +4,8 @@
 //      mit Quelle, welche Bauweise wohin gehört.
 //   2. Vorbild: Wofür eine Gegend bekannt ist, das steht dort und nirgends sonst (Schwarzwaldhof, Trullo, rote Scheune).
 //   3. Modelle: So groß wie angegeben, mit dem Fuß im Boden, jede Scheibe mit Nummer, in jeder Entfernung sparsam genug, und
-//      die Haustür ist da, wo der Weg hinführt.
+//      die Haustür ist da, wo der Weg hinführt. Kein Fenster steckt in der Wand, und je weiter weg eine Form gezeichnet wird,
+//      desto weiter liegt es davor; Häuser und Kirchen biegen sich nicht mit der Straße (sonst flimmern die Fenster).
 //   4. Dörfer: Kein Haus steht im anderen, auch nicht in der engsten Kurve, kein Baum im Haus, die Kirche steht, und alles
 //      bleibt auf seinem Stück. Dieselbe Stelle sieht jedes Mal gleich aus, und jede Gegend sieht anders aus.
 //   5. Vorgärten: Zu jeder Haustür führt ein Weg, davor stehen weder Zaun noch Hecke noch Beet, und kein Zaun steht im Haus.
@@ -39,7 +40,7 @@ const { BAUTEN, dorfbaute } = await import('../src/world/kit/dorfbauten.js');
 const { EINGANG } = await import('../src/world/kit/dorfeingang.js');
 const { GARTEN, ZAEUNE } = await import('../src/world/kit/dorfgarten.js');
 const { KIRCHEN } = await import('../src/world/kit/dorfkirchen.js');
-const { WAND, DACHTON, eingangVon } = await import('../src/world/kit/dorfbau.js');
+const { WAND, DACHTON, DorfBau, eingangVon } = await import('../src/world/kit/dorfbau.js');
 const { DORF, FLUR, WALD, stueckKosten } = await import('../src/world/xxl/pflanzen.js');
 const { Scenery, onBridgeLand } = await import('../src/world/scenery.js');
 
@@ -49,6 +50,61 @@ const ok = (c, t) => {
   console.log((c ? '  ✓ ' : '  ✗ ') + t);
 };
 const pct = (v) => `${(100 * v).toFixed(0)} %`;
+/**
+ * Wie die Fenster eines Baus in der Form stufe vor seiner Wand liegen: { zahl, zu, eng }. zu: so viele stecken in der Wand
+ * (gleichauf mit ihnen liegt bis 8 cm davor etwas) oder hinter etwas anderem (bis 30 cm davor; Sims und Pfeiler decken nur
+ * einen Rand ab, ein tiefes Reetdach hängt weiter vorn). eng: So dicht liegt das knappste vor der Fläche hinter ihm (m); was
+ * schräg durch die Ebene geht, wie der Rand eines Reetdachs, schneidet nur eine Linie hinein.
+ */
+function fensterVon(m, stufe) {
+  const b = new DorfBau(stufe);
+  m.baue(b);
+  const G = b.done({ kind: 'dorf' });
+  const dreiecke = (geo) => {
+    if (!geo) return [];
+    const P = geo.attributes.position;
+    const I = geo.index;
+    return Array.from({ length: (I ? I.count : P.count) / 3 }, (_, i) => {
+      const v = [0, 1, 2].map((k) => (I ? I.getX(i * 3 + k) : i * 3 + k));
+      const [a, c, d] = v.map((q) => new THREE.Vector3().fromBufferAttribute(P, q));
+      const n = c.clone().sub(a).cross(d.clone().sub(a));
+      const f = n.length() / 2;
+      return { a, c, d, n: n.normalize(), f, w: n.dot(a), ecke: v[0], box: new THREE.Box3().setFromPoints([a, c, d]).expandByScalar(0.4) };
+    }).filter((T) => T.f > 1e-6);
+  };
+  const wand = [G.tint, G.roof, G.fixed].flatMap(dreiecke);
+  const glanz = dreiecke(G.gloss);
+  const [p, q, u, w] = [0, 1, 2, 3].map(() => new THREE.Vector3());
+  const seite = (e, g, n) => u.subVectors(g, e).cross(w.subVectors(q, e)).dot(n) >= -1e-6;
+  let [zu, eng] = [0, Infinity];
+  for (const [von, bis] of b.scheiben) {
+    const glas = glanz.filter((T) => T.ecke >= von && T.ecke < bis);
+    const box = new THREE.Box3();
+    for (const T of glas) box.union(T.box);
+    const nah = wand.filter((D) => D.box.intersectsBox(box));
+    let [punkte, dicht, davor] = [0, 0, 0];
+    for (const T of glas) {
+      for (const [i, k] of [[1 / 3, 1 / 3], [0.06, 0.06], [0.88, 0.06], [0.06, 0.88], [0.47, 0.06], [0.06, 0.47], [0.47, 0.47]]) {
+        p.copy(T.a).multiplyScalar(1 - i - k).addScaledVector(T.c, i).addScaledVector(T.d, k);
+        punkte++;
+        let vorn = Infinity;
+        for (const D of nah) {
+          const nn = T.n.dot(D.n);
+          if (nn < 0.9 || !D.box.containsPoint(p)) continue;
+          const t = (D.w - D.n.dot(p)) / nn;
+          q.copy(p).addScaledVector(T.n, t);
+          if (Math.abs(t) > 0.4 || !seite(D.a, D.c, D.n) || !seite(D.c, D.d, D.n) || !seite(D.d, D.a, D.n)) continue;
+          if (t > 1e-6) vorn = D.f > 0.4 ? Math.min(vorn, t) : vorn;
+          else if (nn > 0.985) eng = Math.min(eng, -t);
+        }
+        if (vorn < 0.08) dicht++;
+        if (vorn < 0.3) davor++;
+      }
+    }
+    if (dicht > punkte * 0.04 || davor > punkte * 0.6) zu++;
+  }
+  return { zahl: b.scheiben.length, zu, eng };
+}
 const kurz = (L, n = 6) => (L.length > n ? `${L.slice(0, n).join('; ')} … (${L.length})` : L.join('; ')) || 'keine';
 await loadLandscape();
 const SCHLUESSEL = Object.keys(D.DOERFER);
@@ -233,6 +289,26 @@ const netze = new Map(DORF.map((n) => [n, dorfbaute(n)]));
   ok(!dunkel.length, `kein Fenster geht an, nur weil man näher kommt (${kurz(dunkel)})`);
   const tueren = Object.keys(BAUTEN).filter((n) => !GARTEN[n]).filter((n) => JSON.stringify(eingangVon(BAUTEN[n])) !== JSON.stringify(EINGANG[n] ?? null));
   ok(!tueren.length, `kit/dorfeingang.js nennt die Türen und Tore, die gebaut sind (veraltet: ${kurz(tueren)})`);
+  // Testfahrt 24.12.2026: „Die Fenster dieser Kirchen auf der linken Seite flimmern - auch bei Stillstand“. Nah genügen ein
+  // paar Millimeter vor der Wand; ab 120 m und erst recht ab 300 m trennt der Tiefenpuffer so wenig nicht mehr
+  const LUFT = [0.0035, 0.06, 0.16];
+  const [stecken, knapp, biegt] = [[], [], []];
+  const eng = [Infinity, Infinity, Infinity];
+  let glas = 0;
+  for (const [name, g] of netze) {
+    if (GARTEN[name] ? g.attributes.cwSteifA : !g.attributes.cwSteifA || !(g.userData.steif > 1)) biegt.push(name);
+    if (GARTEN[name]) continue;
+    for (const i of [0, 1, 2]) {
+      const r = fensterVon(BAUTEN[name], i);
+      glas += r.zahl;
+      eng[i] = Math.min(eng[i], r.eng);
+      if (r.zu) stecken.push(`${name} Form ${i}: ${r.zu} von ${r.zahl}`);
+      if (r.eng < LUFT[i]) knapp.push(`${name} Form ${i}: ${(r.eng * 1000).toFixed(0)} mm`);
+    }
+  }
+  ok(!stecken.length && glas > 6000, `von ${glas} Fenstern in drei Formen steckt keins in der Wand oder hinter ihr (falsch: ${kurz(stecken)})`);
+  ok(!knapp.length, `sie liegen mindestens ${eng.map((v) => (v * 1000).toFixed(0)).join(', ')} mm vor der Wand (nah, ab 120 m, ab 300 m; zu knapp: ${kurz(knapp)})`);
+  ok(!biegt.length, `jedes Haus und jede Kirche bleibt in der Kurve steif, Zäune und Hecken folgen ihr (falsch: ${kurz(biegt)})`);
 }
 
 // --- 4. Dörfer ---------------------------------------------------------------------------------------------------------

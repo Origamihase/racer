@@ -227,7 +227,7 @@ export class PropSet {
         const ball = S.geo[t].boundingSphere;
         const big = Math.max(Math.abs(L[i + 4]), Math.abs(L[i + 5]), Math.abs(L[i + 6]));
         _v.copy(ball.center).applyMatrix4(_m);
-        this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * big, wechsel(S.geo[t], big));
+        this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * big, wechsel(S.geo[t], big), (S.geo[t].userData.steif ?? 0) * big);
       }
     }
     for (const m of this.meshes) {
