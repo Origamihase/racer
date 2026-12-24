@@ -203,7 +203,7 @@ for (const p of gross) {
   ok(fremd < 0 && anders.length === plan.items.length, `${p.name}: Kommt man anderswoher, steht statt ${plan.items[fremd]?.name} dort ${anders[fremd]?.name}`);
   // Hochhäuser und Läden
   const soll = hochhaeuserIn(p.key).zahl;
-  const tuerme = namen.filter((n) => HOCHHAUS_MASSE[n]).length;
+  const tuerme = plan.items.filter((it) => HOCHHAUS_MASSE[it.name] && !it.ufer).length; // (weiter weg am Fluss: stadtufer-test)
   ok(tuerme === soll, `${p.name}: ${tuerme} Hochhäuser statt ${soll}`);
   const laeden = new Set(namen.map((n) => n.split('@')[0]));
   for (const n of LAEDEN) ok(laeden.has(n), `${p.name}: kein ${n}`);
@@ -235,6 +235,8 @@ for (const p of gross) {
         ...plan.tiefe.sicht.filter((v) => v.side === side).map((v) => [v.u0 - ALT, v.u1 + ALT]),
         ...(plan.charge && side > 0 ? [[plan.charge.park[2], plan.charge.park[3]].map((z) => -z).sort((a, b) => a - b)] : []).map(([a, b]) => [a - 4, b + 2]),
         ...(plan.river ? [UFER(plan.river, side)] : []),
+        // (Hamburg: neben dem Hafen steht am Gehweg der erste Speicher der Uferfront, dahinter ist 5 m Pflaster: ufer-plan.js)
+        ...plan.items.filter((it) => it.ufer).map((it) => aabb(it.fp)).filter((b) => (side > 0 ? b[0] - STREET.curbR : STREET.curbL - b[1]) < FLUCHT + 3).map((b) => [-b[3] - 5, -b[2] + 5]),
       ].sort((a, b) => a[0] - b[0]);
       let [bis, loch] = [h.u1, 0];
       for (const [a, b] of [...frei, [n.u0, n.u0]]) {
@@ -248,7 +250,8 @@ for (const p of gross) {
   ok(doppelt <= 2, `${p.name}: ${doppelt}-mal stehen zwei gleiche Häuser nebeneinander`);
   ok(quer >= 5, `${p.name}: nur ${quer} Querstraßen`);
   // Die Allee: am Bordstein, im Abstand ihrer Stadt (Haltestellen, parkende Wagen, Laternen und Plätze lassen Lücken), nie vor
-  // einer Querstraße; in den Städten ohne Allee steht dort kein Baum. In der Einmündung parkt auch niemand
+  // einer Querstraße; in den Städten ohne Allee steht dort kein Baum. In der Einmündung parkt auch niemand, und es stehen
+  // weder Briefkasten noch Fahrradständer darin (vor dem 24.12.2026 war das in 144 von 858 so)
   const { baum } = stadtbild(p.key);
   const amBordstein = plan.items.filter((it) => !it.tiefe && city.info(it.name).kind === 'tree' && Math.abs((it.x > 7 ? it.x - STREET.curbR : STREET.curbL - it.x) - 2.05) < 0.3);
   const voll = baum ? (amBordstein.length * baum.abstand) / (2 * len) : 0;
@@ -261,6 +264,8 @@ for (const p of gross) {
     ok(!t, `${p.name}: Ein Baum steht in der Querstraße bei u ${q.u}`);
     const wagen = plan.items.find((it) => city.info(it.name).kind === 'car' && (it.x > 7) === (q.side > 0) && Math.abs(-it.z - q.u) < 6 && Math.abs(it.x - 7.45) < 7);
     ok(!wagen, `${p.name}: ${wagen?.name} parkt in der Querstraße bei u ${q.u}`);
+    const klein = plan.items.find((it) => city.info(it.name).kind === 'small' && !it.walker && (it.x > 7) === (q.side > 0) && Math.abs(-it.z - q.u) < 4.5 && Math.abs(it.x - 7.45) < 8.6);
+    ok(!klein, `${p.name}: ${klein?.name} steht mitten in der Einmündung bei u ${q.u}`);
   }
   // vor keinem Ladenschild steht etwas so Hohes (was weiter weg ist, Bäume und die Laternen am Rand eines Platzes, zeichnet das
   // Beweisfoto nicht)

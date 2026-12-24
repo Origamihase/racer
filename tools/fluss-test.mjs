@@ -265,16 +265,16 @@ const KAI = [112, 4.2, 0];
   }
   ok(m.Tag.blau > 2.5 && m.Regen.blau < m.Tag.blau * 0.6, `Blau gegen Rot: am Tag ${f2(m.Tag.blau)}, im Regen ${f2(m.Regen.blau)}: Der Himmel spiegelt sich nicht, wie er ist`);
   ok(m.Tag.hell > 3 * m.Abend.hell && m.Abend.hell > 1.5 * m.Nacht.hell, `Das Wasser ist abends ${m.Abend.hell.toFixed(3)} und nachts ${m.Nacht.hell.toFixed(3)} hell, am Tag ${m.Tag.hell.toFixed(3)}`);
-  // Fenster der Stadt: warme Streifen, nur nachts, nur an der Straße, nur hinter einer Kaimauer
+  // Fenster der Stadt: warme Streifen, nur nachts, nur so weit am Ufer Häuser stehen (ufer-plan.js), nur hinter einer Kaimauer
   const streifen = ({ ufer, uhr }) => {
     const r = [0, 40, -40, 65, -65].flatMap((kurs) => kamera({ ufer, uhr, kurs }).raster(24));
     const warm = (l) => l.filter((q) => q[0] > q[2] * 1.2);
-    const [an, fern] = [r.filter((q) => Math.abs(q.X) < 45), r.filter((q) => Math.abs(q.X) > 140)];
+    const [an, fern] = [r.filter((q) => Math.abs(q.X) < 300), r.filter((q) => Math.abs(q.X) > 350)];
     return { an: warm(an).length / an.length, fern: warm(fern).length / fern.length, hell: Math.max(...r.map(hell)) / r.map(hell).sort((a, b) => a - b)[r.length >> 1] };
   };
   const [nacht, tag, land] = [{ ufer: KAI, uhr: 1320 }, { ufer: KAI, uhr: 780 }, { ufer: RHEIN, uhr: 1320 }].map(streifen);
   ok(nacht.an > 0.004 && nacht.hell > 8, `Stadt, nachts: ${pct(nacht.an)} des Wassers warm, das hellste ${f2(nacht.hell)} mal so hell wie der Rest: Die Fenster spiegeln sich nicht`);
-  ok(nacht.fern === 0 && tag.an === 0 && land.an === 0, `Lichtstreifen, wo keine hingehören: fern der Straße ${pct(nacht.fern)}, am Tag ${pct(tag.an)}, auf dem Land ${pct(land.an)}`);
+  ok(nacht.fern === 0 && tag.an === 0 && land.an === 0, `Lichtstreifen, wo keine hingehören: neben den Häusern ${pct(nacht.fern)}, am Tag ${pct(tag.an)}, auf dem Land ${pct(land.an)}`);
   console.log(`3. Wasser am Tag ${f2(m.Tag.blau)} mal so blau wie rot und ${f2(m.Tag.dunst)} mal so hell wie der Dunst, im Regen ${f2(m.Regen.blau)} mal; nachts in der Stadt ${pct(nacht.an)} Lichtstreifen an der Straße`);
 }
 

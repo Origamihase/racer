@@ -312,6 +312,10 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     ihrer echten Vorstädte. Die Häuser baut `siedlung.js` (Scheiben, Türme, Zeilen) und `siedlung-haus.js` (Reihen- und
     Einzelhäuser), den Plan rechnet `vorstadt-plan.js`: Fußweg, Laternen, Wege zu den Haustüren, Parkplätze mit Einfahrt.
     Auf den Fußwegen gehen Leute, vor großen Wohnhäusern mehr als vor Bungalows (`vorstadt-leben.js`).
+  - Flussufer in Frankfurt, Köln und Hamburg (24.12.2026): an beiden Ufern Haus an Haus (`uferhaus.js`, `ufer-plan.js`), nah und
+    fern in derselben Form, denn man sieht sie aus 20 bis 400 m. Die Uferstraße davor mündet in die Hauptstraße, deren
+    Häuserzeile erst hinter ihr beginnt. Über den Dächern ragen der Westturm des Kaiserdoms und der Vierungsturm von Groß
+    St. Martin auf, nachts angestrahlt. Die Fenster spiegeln sich im Wasser, so weit Häuser stehen.
   - Dieselben Fenster leuchten nah und fern: Was die Fernform weglässt, bleibt auch in der Nahform dunkel (`licht: false`).
   - Menschen: ein Grundkörper im Maß 1 : 4 (bis zum 23.12.2026 1 : 4,5, B11) mit Gelenken, Gesicht, Händen und eigener
     Kleidung (`src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in

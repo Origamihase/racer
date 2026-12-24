@@ -13,6 +13,7 @@ import { STADTHAEUSER } from './stadthaus.js';
 import { HOCHHAUS_DEFS } from './hochhaus.js';
 import { SIEDLUNG } from './siedlung.js';
 import { SIEDLUNGSHAEUSER } from './siedlung-haus.js';
+import { UFERHAEUSER } from './uferhaus.js';
 
 const WALLS = PAL.wall;
 const defs = {};
@@ -1111,7 +1112,7 @@ for (const [name, H0] of Object.entries(HOUSES)) {
 }
 
 // Großstadt: die Stadthäuser an der Straße (stadthaus.js)
-Object.assign(defs, STADTHAEUSER, HOCHHAUS_DEFS, SIEDLUNG, SIEDLUNGSHAEUSER);
+Object.assign(defs, STADTHAEUSER, HOCHHAUS_DEFS, SIEDLUNG, SIEDLUNGSHAEUSER, UFERHAEUSER);
 
 export function createTownKit(F) {
   return makeKit(F, defs);
