@@ -224,11 +224,11 @@ dlHhuuqDtjI|2017-08-10|1:56:23|Person|Wuppertal mit Jasmin und Julian im Rennen 
 dlHhuuqDtjI|2017-08-10|2:37:16|Person|Spender Rainer Winkel (mehrfach 100 Euro für Emskirchen, 3:04:15); ein Zuschauer kam, weil ihm die Stuttgart-Aufzeichnung auf der YouTube-Startseite vorgeschlagen wurde.
 dlHhuuqDtjI|2017-08-10|3:02:45|Person|Der Name „Fräulein Kassandra“ fällt: Adam steht nachts vor einem Wohnwagen, in dem es blinkt, hält ihn im Scherz für ein Bordell („Aber warum ist da kein Rotlicht?“) und spielt einen Kunden: „Fräulein Kassandra, na, wir haben doch einen Termin.“ [kein Gag] (Sexuelles)
 dlHhuuqDtjI|2017-08-10|3:13:20|Person|Kameramann ist Chris. Gebucht ist er nur „bis zehn“ (3:11:11), also fragt Adam: „Kameramann Chris, ich überziehe hier gnadenlos. Wie geht es dir eigentlich so?“ – „Ganz gut.“
--o6f2Zr1xNM|2017-08-17|0:33|Person|Thomas hält den Schirm (und filmt später); an der Kamera „Chris aus Hamburg“; Sprachstudio dabei; Chat-Moderation Christine; außerdem genannt Johannes, Michael.
--o6f2Zr1xNM|2017-08-17|4:49|Person|Ein Hochzeitspaar, frisch getraut am 17.8.17, im Regen; Chat bei YouTube gratuliert, Flitterwochen evtl. Asien.
+-o6f2Zr1xNM|2017-08-17|0:33|Person|Das Team des Abends: Guide Thomas, der auch den Schirm hält, an der Kamera „heute wieder Chris aus Hamburg“, CF im Sprachstudio, Christine moderiert den Chat, Off-Sprecher ist Johannes Michael Lemmen. (Whisper)
+-o6f2Zr1xNM|2017-08-17|4:49|Person|Ein Hochzeitspaar, an diesem Tag getraut (17.8.17), gibt mitten im Regen ein Interview. Freunde haben ihnen den ganzen Weg bis zum Hotel Herzen aufs Pflaster gemalt. Adam hat noch Straßenkreide aus Buxtehude: „dann werde ich nämlich das fortsetzen heute“. Der Chat bei YouTube gratuliert, die Reise geht nächstes Jahr vielleicht nach Asien. (Whisper)
 -o6f2Zr1xNM|2017-08-17|32:25|Person|User „Meister Proper“: wollte bei Gelbensande dabei sein, musste wegen eines medizinischen Notfalls absagen [kein Gag zur Gesundheit]; Adam nennt ihn einen Running Gag (2:10:09), witzig, weil Meister Proper auch Reinigungsmittel ist (1:46:08).
--o6f2Zr1xNM|2017-08-17|44:26|Person|Kameramann Christian bekommt Chips („Christians Chips-Erlebnis“).
--o6f2Zr1xNM|2017-08-17|2:01:12|Person|Zuschauer aus Buxtehude/Hamburg kommt live vorbei und begleitet zur Boulderhalle; schenkt Pikachu und Visitenkarte (2:23:32).
+-o6f2Zr1xNM|2017-08-17|44:26|Person|Kameramann Chris bekommt einen Becher Chips mit Chicken-Nuggets-Geschmack. (Whisper)
+-o6f2Zr1xNM|2017-08-17|2:01:12|Person|Zuschauer Let's Wachtel ist aus Buxtehude gekommen, wartet mit einem rosa Regenschirm vor dem Hotel und läuft bis zur Boulderhalle mit. Im Gepäck: Pikachu, ein Spielkreisel und Trinkpäckchen, dafür gibt es eine Visitenkarte von Adam (2:23:32). In Stade gab es am 5.7.2018 ein Wiedersehen. (Whisper)
 k_t2WNsJzYc|2017-08-24|0:12|Person|Zuschauer-Guide Jakob (aus der Innenstadt) beantwortet Fragen von Adam und Chat; später kommen weitere Guides dazu: Tim (2:30), Julius (3:28), Luca als „Guide Nummer 17“ (7:39) – die Guides werden durchnummeriert.
 k_t2WNsJzYc|2017-08-24|1:12|Person|Running Gag Meister Proper: Adam gibt sich bei einer Passantin als „Meister Proper TV“ aus und schenkt ihr einen neuen Allzweckreiniger („wir stellen sicher, dass die Leute die neue Produkteinführung kennen“); im Tausch hätte er auch ihre Mütze genommen. Sie wirbt dafür für ihre eigene Tattoo-Messe.
 CwcATwClfWg|2017-08-31|5:50|Person|Spender-Nick „Hans Meiser Notruf“ spendet mehrfach für den Jadebusen; Adam will sich zu dessen Ehren am Wochenende Folgen von „Notruf“ ansehen (3:38:32).
@@ -303,9 +303,8 @@ fssRLdvwYOA|2018-01-11|3:37:10|Person|"Der Schmusekater" (Chat) fordert 16 Stund
 Z-eX-SwT8Is|2018-01-18/20|2:10|Person|Sitznachbar "Manfred" verwickelt Adam in Smalltalk: „Machen Sie auch Urlaub?“ – „Nein, ich mach was viel Geileres als Urlaub.“ / „Dann sind Sie ja Journalist, ge?“ – „Nein. Halt die Fresse.“ (Gespräch driftet in Politik ab: [kein Gag]; Spott über Mitreisende: [kein Gag])
 Z-eX-SwT8Is|2018-01-18/20|7:17|Person|Cynthia und Niklas begleiten den Hauptstream am Signal Hill.
 KgxbC_v_Z24|2018-01-18/20|0:45|Person|Begleiterin, die in Kapstadt wohnt (laut Beschreibung Cynthia) – "meine bezaubernde …"; 1:08 Niklas, Deutscher, schon länger in Kapstadt.
-Qz9DnFgWqE4|2018-01-20||Person|Titel/0:59 – Cynthia ("sind ja" im Transkript): Begleiterin, die die Kamera übernimmt, "große Beschützerin", wohnt dort; Chat lobt "Kamerafrau macht einen sehr guten Job".
 Qz9DnFgWqE4|2018-01-20|1:39|Person|Chat fragt nach "erster Kamerafrau"; Adam: nein, Julia war schon z. B. in Hennigsdorf Kamerafrau.
-Qz9DnFgWqE4|2018-01-20|6:54|Person|"Kameramann der Herzen" im Chat erwähnt, der in Süddeutschland ehrenamtlich die Kamera macht.
+Qz9DnFgWqE4|2018-01-20|6:54|Person|Lob vom „Ehrenkameramann der Herzen“: Ice Dragon schreibt, Cynthia „macht das ganz gut“. Adam erklärt: „Der ist der, der immer in Süddeutschland ehrenamtlich die Kamera macht.“ (Whisper)
 UpscqyLN138|2018-01-20|1:44|Person|Cynthia, die Begleiterin vom Mittag (Bonusstream 1), lässt grüßen und hat den Livechat „in ihr Herz geschlossen“; lieh ihm Sonnencreme (LSF 50); fliegt bald auf die Philippinen.
 UpscqyLN138|2018-01-20|3:22|Person|„Ehrenmann Malte heute wieder im Chat“; Malte ist Jurist – Wortspiel: Chat fragt nach dem Lieblings"gericht", „unser Jurist Malte kriegt sein Gericht heute“ (2:08:39).
 UpscqyLN138|2018-01-20|2:24:07|Person|CF hat eine eigene Sendung (kürzer, "kompakteres, schöneres Programm") – Adam streamt parallel, CF hat nichts dagegen.
@@ -619,7 +618,7 @@ XRwjv__9TuI|2023-04-29|45:52|Person|Maria in Oslo gewinnt das 5-€-Spiel; verla
 XRwjv__9TuI|2023-05-04|1:39:16|Person|Stavanger-Guide „TechMission“ (Zuschauer, Deutscher, lebt seit 12 Jahren dort mit Frau).
 XRwjv__9TuI|2023-05-04|1:48:12|Person|AIDA-Mitarbeiter, der Adam kennt und AIDA-TV macht. [kein Gag – Marke]
 XRwjv__9TuI|2023-05-04|1:52:00|Person|Legendärer Fensterputzer von Stavanger (selbstständig); Adam: „ich habe mich schon als unseriöse Person gewundert, dass ich in Deutschland beauftragt werde“.
-Ogd5pVtmQRU|2023-05-06|1:14|Person|Kevin vom Sponsor: „hier haben wir uns damals kennengelernt, hier wurde Geschichte gemacht“.
+Ogd5pVtmQRU|2023-05-06|1:14|Person|Kevin vom Sponsor. Am selben Ort haben Adam und er sich kennengelernt: „Hier wurde Geschichte gemacht damals.“ Damals stand dort noch ein Bällebad im Raum. (Whisper)
 M-_37PrxBAQ|2023-05-10|5:09|Person|Jens (Kollege aus dem Vortag) schickte eine Sprachnachricht; nach Adams Recherche „du hast wahrscheinlich recht“ – Adam: „ich habe eine Stunde daran gesessen“.
 bpzrwyqJ38g|2023-06-02||Person|Beschreibung – Begleitung: Hallo Alexa (Twitch hallo_alexa_) und Caspar90 (Kameramann).
 bpzrwyqJ38g|2023-06-02|4:29|Person|Junge, dessen Vater Gitarrist der Band „Die Kassierer“ ist.
@@ -630,12 +629,11 @@ zjr7m1sXgDo|2023-06-30|8:05|Person|Otto Waalkes: Adam fragt, wie es sich auf der
 zjr7m1sXgDo|2023-06-30|11:03|Person|Rettungssanitäter: „ihr seid die Helden“.
 zjr7m1sXgDo|2023-06-30|17:02|Person|Dennis aus Büchenbach (Franken).
 zjr7m1sXgDo|2023-06-30|21:00|Person|Kamera: Yakuno; Assistenz: Bauma.
+JSuTsiSuUBg|2023-07-04|8:07|Person|Chatter „blaue Milch“ liefert eine Idee: Adam setzt ein Standbild von sich ins Fernsehbild, „skeptischer Blick“. „Oh mein Gott. Was für eine Innovation, sich hier einzubinden.“ (7:42) (Whisper)
 QhYdlDH7rKw|2023-07-08|5:19|Person|Fotograf (Simon, laut Beschreibung Thumbnail-Foto), beruflich Physiklehrer; Hochzeitsfotos bringen viel Geld.
 QhYdlDH7rKw|2023-07-08|10:35|Person|Mitarbeiter einer Boulevardzeitung filmt; Chat darf aussuchen, was er geschenkt bekommt; Adam: „und das aus dem Munde der Bild – da möchte ich in Zukunft nicht mehr so bezeichnet werden“ [Medienmarke, kein Werbegag].
 rlFmgzPZrJs|2023-07-09||Person|Beschreibung/7:16 – Streamer mystery__blue lässt sich von Tanzverbot, Ronny Berger und Knirpz für 420 € tätowieren; Adam: „Twitch Deutschland, was ist eigentlich mit euch los?“ (6:58) – wird Titel-Catchphrase.
 rlFmgzPZrJs|2023-07-09|20:41|Person|Twitch-CEO streamt selbst IRL, „Undercover-Boss“-artig; Adam fragt ihn ahnungslos aus (woher er kommt, ob er etwas hier gekauft hat) und merkt es erst spät: „oh scheiße, das wollte ich nicht“; fiktive Vorstellung: „Hallo, ich bin Adam, ich mache auch hier in deiner Firma“.
-JSuTsiSuUBg|2023-07-10|8:06|Person|Chatter „blaue Milch“ liefert Idee für Bild.
-JSuTsiSuUBg|2023-07-10|33:50|Person|Begleiter Marcel; Anekdote: in einem frühen YouTube-Stream musste ein Jurist im Chat klarstellen, dass „eine offene Tür“ kein Betretungsrecht bedeutet.
 l80IyDfGOuA|2023-07-14|10:37|Person|Crew-Mitglied: 20. Ausgabe des Festivals, begann als „Airbase One“ an einer Wasserskianlage; Veranstalter hat auch Indian Spirit, Snowbeat (Skihalle).
 l80IyDfGOuA|2023-07-14|12:00|Person|Chef von „Dosenmatrosen“ (kleines Getränke-Unternehmen), war letztes Jahr auf Wacken; Unterschiede Metalheads vs. junge Techno-Besucher.
 EoRhfCkj6-E|2023-07-21/23|6:07|Person|Adam lädt einen Jungen spontan zum „Battle of the Socials“ im Stadion Mainz ein, VIP („ich habe Connections, Knossi, Jens“); Monte „ruft an“ (Fake).
@@ -662,7 +660,7 @@ yjPIF2jN_ds|2023-07-30||Person|Kapitänin Lena, Team-Trainerin Ana Maria Markovi
 01MnQ0igURQ|2023-08-11|9:44|Person|Souvenir mit Bär für Lia „als Warnung“; Jens (16:43).
 elqhzjupvdU|2023-08-19|0:07|Person|Daniel (Veranstalter-Vertreter) erklärt: über 50 Künstler, vier Bühnen, Doppelbühne für kurze Umbauzeit; Line-up u. a. Apache 207, Sido, Tom Gregory, Sportfreunde Stiller, Money Boy.
 elqhzjupvdU|2023-08-19|12:49|Person|Kameramann Flo springt Bungee, obwohl erstmals; Adam: „ich piss mich weg“ (14:45, oben auf der Plattform), „was für dicke Eier“ (15:58); Kameramann Yakuno ebenfalls oben.
-elqhzjupvdU|2023-08-19|17:43|Person|Begegnung mit „Apache“ (verkleidet mit Sonnenbrille: „die Augen sind das Tor zu meiner Seele“) – evtl. Doppelgänger („ich habe meine Haare nur gefärbt“, „ich rauche eigentlich nicht, das mache ich nur für die Show“).
+elqhzjupvdU|2023-08-19|17:43|Person|Gag-Interview mit einem Besucher, der sich als der Rapper Apache ausgibt: „die Augen sind das Tor zu meiner Seele“. Beim Foto wird Adam misstrauisch: „Du siehst gar nicht wie Apache aus.“ – „Ja doch.“ … „Ich habe meine Haare nur gefärbt.“ (Whisper)
 UOjlylsAds0|2023-08-20|0:56|Person|Modellbauer (eigentlich Bankangestellter) mit 2.500 Lichtleitern; Adam: „Ja, von dir würde ich einen Kredit nehmen.“ – „Ja, würdest du auch bekommen.“ Adam sehe glaubwürdig aus. – „Das ist aber an sich eine sehr sympathische Bank, wenn die Bonität der potenziellen Kunden einfach am Aussehen gemessen wird.“ (2:55).
 UOjlylsAds0|2023-08-20|8:19|Person|R2-D2-Bauer-Club: seit 2019 im Bau, E-Scooter-Motoren in den Füßen, Holz, 3D-Druck, Arduino.
 _XBW3Q8vrkQ|2023-08-20|7:11|Person|Cosplayer als verrückter Hutmacher (Tim-Burton-Version).
@@ -888,8 +886,8 @@ dxQ0-CeHdpg|2024-08-22/25|25:56|Person|Fan (Freund Dominik, „Traveler Guy“) 
 rAtP2r3faq8|2024-08-27||Person|Skeptischer Senior: „Was für eine Rumpelkammer bin ich denn hier … ist ja völlig irre.“
 gK0q0L6rGmc|2024-09-08|7:02|Person|Familienunternehmen-Stand (Lautsprecher-Tisch „Helsinki“), Anja, Hund im Team
 gK0q0L6rGmc|2024-09-08|12:16|Person|Streamer-Kollege „Ronny (Berger)“ bekam Gratis-Drohne gegen 500 Follower für den Hersteller – Running Gag des Videos: Adam hält improvisierte Präsentation „warum es sich lohnt, SkylineTV live fünf professionelle Drohnen mitzugeben“ (12:40, Punkt 3: „Schenken macht Spaß“), „wir machen seit 30 Minuten Werbung“ (22:49), „ich bin zwar kein Ronny“ (36:11)
-WCrGngpaXGk|2024-09-10|4:38|Person|„Matthias, unser YouTube-Cutter“ rappt: „Adam vor der Kamera denkt, er wär ein Star, doch ohne meinen Schnitt bleibt von ihm nichts“
-WCrGngpaXGk|2024-09-10|17:44|Person|Wildcard-Mitarbeiter im Escape Room (Jan, Jonas, Mafalda – Werkstudent Marktforschung, Azubi, Ingenieur für Transformatoren)
+WCrGngpaXGk|2024-09-10|4:38|Person|Adam liest einen Rap von „Matthias, unser YouTube-Cutter“ vor: „Adam vor der Kamera, denkt, er wäre ein Star, doch ohne meinen Schnitt bleibt von ihm nichts klar.“ – „Richtig.“ (Whisper)
+WCrGngpaXGk|2024-09-10|17:44|Person|Drei Mitarbeiter mit Wildcards kommen mit in den Escape Room: ein Werkstudent aus der Marktforschung, eine Auszubildende und ein Ingenieur für Transformatoren. (Whisper)
 N4d7yfX75P8|2024-09-25 (Upload)||Person|Knossi, MontanaBlack – Adam als Technik/Produzent im Hintergrund.
 --P9hE3NgmM|2024-10-06|11:35|Person|Fan dankt für die USA-Videos: „wie so ein großes RP-Gebiet“
 --P9hE3NgmM|2024-10-06|14:28|Person|Tabletop-Verein (Mech-Spiel, nicht kommerziell); Adam: „frisch zusammengezogen und dein Partner findet dich an sowas vor – viel krasser flexen kann man gar nicht“
@@ -1094,9 +1092,9 @@ pT_nBZpnquU|2025-08-22/24|11:41|Person|Cosplayerin mit Leuchtkugel aus 15-€-Te
 pT_nBZpnquU|2025-08-22/24|12:33|Person|„Party Kanunchi Kitty“ (Streamerin, streamt sehr lange): Gag, ob sie gerade ein VOD sei.
 pT_nBZpnquU|2025-08-22/24|18:37|Person|Paar, dessen Managerin ebenfalls „Annika“ heißt (Adams Managerin heißt Annika); Mystery-Tüten-Challenge: Fan muss bei jedem Teil sagen „Oh, das ist auch viel cooler in dieser Tüte“.
 dH6v56sj8t4|2025-08-22/24||Person|Erik, „der größte Alienfan auf der Welt“.
-zWC9g-Ydcto|2025-08-29/30|5:04|Person|Schweizer Zuschauerin, allein sechs Wochen unterwegs, isst am Tisch mit; Knossi ruft ihre Mutter an [Privatperson, nur als Fakt].
-zWC9g-Ydcto|2025-08-29/30|7:33|Person|Kellnerin Elena („Elena, escalated quickly“), „wie die Mutti“, „Die Rechnung wird knallen“.
-zWC9g-Ydcto|2025-08-29/30|10:07|Person|Holländer Luke setzt sich neben sie; „New Kids“-Film-Talk (Flodders kommen zurück).
+zWC9g-Ydcto|2025-08-29/30|5:04|Person|Eine Zuschauerin aus der Schweiz, allein sechs Wochen auf Reisen, isst am Tisch mit und zeigt ihrer Mutter am Telefon, „mit wem wir da sitzen“ (8:57). Einer der beiden Streamer beruhigt die Mutter: „Heute ist sie bei uns. Keine Sorge.“ (Whisper) [Privatperson, nur als Fakt]
+zWC9g-Ydcto|2025-08-29/30|7:33|Person|Die Kellnerin bringt immer mehr Essen („escalated quickly“) und achtet darauf, dass alle aufessen: „wirklich so wie die Mutti, die kommt und sagt, du isst.“ (12:53) (Whisper)
+zWC9g-Ydcto|2025-08-29/30|10:07|Person|Der Fremde am Nebentisch ist Holländer: „Ich liebe Holland.“ Sofort geht es um Filme, die Flodders kommen angeblich zurück, der Gast wartet lieber auf „New Kids“. (Whisper)
 Ef0bfbEtKus|2025-09-05 (Upload)||Person|Sido, Knossi.
 ZZD8PeUuVGM|2025-09-13|1:16|Person|„Bruder Schradin“ / Max Schradin (Streamer-Kollege), Chat rätselt „Vater oder Bruder?“; Nickname „Großes B, großes X.“ (offenbar „BX“); macht Shooter-Content.
 ZZD8PeUuVGM|2025-09-13|3:20|Person|Jens: bereitet sich auf Iron Man vor, hat seit 1.9. „aufgehört zu rauchen“, aber „eine halbe geraucht“; Zigaretten-Streich mit Schradin (4:33 „Max Schradin hat die Zigarette abgelehnt“).

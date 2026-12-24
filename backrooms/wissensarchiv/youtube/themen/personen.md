@@ -71,6 +71,7 @@ Niemand aus dem Team war bei so vielen Streams dabei wie IceDragon: laut Streaml
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=11690 · Augsburg, 2.11.2017, sechs Kilometer bis zum Uni-Brunnen: „Kameramann, ist es weiß?“ – „Äh, nee, blau.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=20777 · Augsburg, 2.11.2017: Malte grübelt über den Namen. Ein Eisdrache, da müsse das Herz ja ganz kalt sein: „Ich weiß nicht, ob das für mich was wäre.“
 - 2017-12-28 · https://skylinetv.live/wiki/index.php?title=28.12.2017_Elend · Elend im Harz: sein erster Einsatz im Sprachstudio
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=414 · Kapstadt, 20.1.2018, er lobt im Chat die Kamerafrau, und Adam erklärt, wer da schreibt: „Der ist der, der immer in Süddeutschland ehrenamtlich die Kamera macht.“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=161 · Nürnberg, 1.2.2018: überrascht Adam mit dem Mikrofon-Windschutz samt SkylineTV-Logo
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=7110 · Nürnberg, 1.2.2018: rennt mit dem Guide und der Kamera weg, während Adam nur seine Klemmbausteine in der Hand hat
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10114 · Ludwigsburg, 8.2.2018, er hat eine Woche lang Adams Koffer aufbewahrt: „Offizielles Gepäcklager bei Ice Dragon.“ – „Ja, es ist mein Zentrallager. Süddeutschland.“
@@ -124,6 +125,7 @@ Ab Mitte 2017 wechselt die Kamera fast jede Folge. Oft sind es Zuschauer aus der
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=62 · Kapstadt: Marnus, extra gebucht, filmt sonst für große südafrikanische Fernsehsender
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=14026 · Kapstadt, für Marnus ist pünktlich um 23 Uhr Schluss: „Samstag sind wir sowieso wieder da“. In der Verabschiedung bekommt er seinen Dank (3:55:33)
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=99 · Chat fragt nach der „ersten Kamerafrau“; Adam: Julia war das schon in Hennigsdorf
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=71 · Kapstadt, Cynthia entschuldigt sich vorab „für meine Videohaltungskünste“. Adam ist nach anderthalb Minuten überzeugt: „Ich glaube, du bist jetzt schon besser als der Kameramann in Ravensburg.“
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=80 · „ein ganz frischer Ehrenmann“; 3:02:26 besser als bezahlte Kameraleute
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=67 · „Applaus an den neuen Kamera-Ehrenmann“ yakuno
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13456 · Koblenz, Dank an die Ehrenmänner: „Könnte alle aufzählen, aber das mache ich nicht aus Zeitgründen. Ja, ich glaube, das war schon fast alle.“
@@ -154,6 +156,7 @@ Ab 2022 sind die Kameraleute meist gebucht oder kommen aus dem Team. Genannt wer
 - 2023-07-15 · https://youtu.be/gfpDB6KsCCs?t=245 · Airbeat One 2023: „ich bin Murat und ich bin der Mensch, der immer“ Adams „Boxen tragen muss“
 - 2023-08-19 · https://youtu.be/elqhzjupvdU?t=769 · Kameramann Flo springt zum ersten Mal Bungee
 - 2023-08-19 · https://clips.twitch.tv/DullCovertJayNinjaGrumpy-Axm4s12O2rQfe0mT · Weeze, 19.8.2023, der Bungee-Sprung: „Flo! Aber mein Flo! Ich sehe ihn nicht mehr.“ Auch im Video: https://youtu.be/elqhzjupvdU?t=924
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=827 · Weeze, 19.8.2023, vor dem Bungee-Sprung ist nur einer aufgeregt: „Oh Flo, ey, hör doch mal auf, so ruhig zu sein, du stresst mich voll.“ Flo: „Kann es sein, dass du nervöser bist, glaube ich, als ich?“ (14:04)
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1364 · Bauma: „ein weiterer Fall von: wir haben den Kameramann verloren“
 - 2024-05-11 · https://youtu.be/rLplHgzMCDk?t=744 · Hafengeburtstag 2024: Ein Unbekannter schiebt Flo durch die Menge zum Schlepper-Ballett: „Irgendwie Robin Hood ein bisschen älter oder was?“
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1343 · Silvester 2024 in Köln: „Cengiz, frohes Neues. Danke, dass du da bist heute.“
@@ -175,8 +178,10 @@ Yakuno kommt aus Mainz und war erst Spender im Chat. Am 8. Februar 2018 stand er
 - 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=9876 · Malta, 7.6.2018: „unser Ehrenkameramann aus Ludwigsburg. Ne, Ludwigshafen war das, ne?“
 - 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1412 · Bern, Hero Fest, 15.10.2022: Dank an Yakuno, das Sprachstudio und die Mods
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=259 · Osijek, Februar 2023, Adam greift in der Graffiti-Ecke genau die Dose, die wie Monte heißt: „Yakuno, bitte bestätige hinter der Kamera, wo man dich nicht sehen kann, dass das Zufall ist.“
-- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=269 · Berlin, 6.5.2023, seine Flasche ist schon leer: „er ist ein Zauberer. Ich habe es nicht gesehen.“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=269 · Berlin, 6.5.2023, seine Flasche ist schon leer: „Er ist ein Zauberer.“ … „In dem Moment muss er die Flasche ausgetauscht haben.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=878 · Weeze, 19.8.2023, oben auf der Bungee-Plattform: „Hochachtung an alle, die jetzt hier oben sind.“ … „Yakuno, wie das hier noch locker alles mitnimmt.“
 - 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=412 · Paris, Olympia 2024, Adam sucht Annika und Yakuno in der Menge: „Hallo, ich bin hier oben.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=47 · Mittweida, 10.9.2024, Adam biegt um die Ecke: „Ach, guck mal, ein wildes Yakuno ist erschienen.“
 - 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=621 · Braunschweig, 23.11.2024, beim Volleyball: „Yakuno hat offiziell keine Hände.“
 - 2026-02-23 · https://youtu.be/1id6oxNrd5k?t=1298 · Königsbrunn, 23.2.2026, im Supermarkt neben der Pfandflaschenpresse: „Yakuno an der Kamera und ich, wir schreddern gleich alles komplett. Also die Häppchen.“
 - 2026-05-28 · https://youtu.be/ioMFRR0NN_8?t=1362 · Riedlingen, 28.5.2026, es gibt Cola für den Kameramann: „ich spreche mich hiermit für eine Lohnerhöhung aus“
@@ -241,10 +246,10 @@ Polarstorm aus der Community, auch „Wasted Time Factory“ genannt, stellte 20
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13992 · Dank an Jana fürs Schneiden, Johannes fürs Sprechen, Julia fürs Rendern der Intro-Buchstaben
 
 ### Matthias – der YouTube-Cutter (2023–2025)
-Matthias schneidet die YouTube-Videos der Twitch-Zeit. Adam spricht ihn im Stream oft direkt an („ich hoffe, Matthias lässt das drin“). 2024 rappt Matthias selbst: „ohne meinen Schnitt bleibt von ihm nichts“.
+Matthias schneidet die YouTube-Videos der Twitch-Zeit. Adam spricht ihn im Stream oft direkt an („ich hoffe, Matthias lässt das drin“). 2024 liest Adam einen Rap von Matthias vor: „ohne meinen Schnitt bleibt von ihm nichts klar“.
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=168 · Cutter Matthias wird gegrüßt
 - 2024-01-25 · https://youtu.be/55LaX28PTu4?t=157 · Matthias soll das „schön zusammenschneiden“
-- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=278 · Matthias rappt: „Adam vor der Kamera denkt, er wär ein Star, doch ohne meinen Schnitt bleibt von ihm nichts“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=278 · Mittweida, beim Rap-Battle im Auto liest Adam einen Rap von „Matthias, unser YouTube-Cutter“ vor: „Adam vor der Kamera, denkt, er wäre ein Star, doch ohne meinen Schnitt bleibt von ihm nichts klar.“ – „Richtig.“
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=414 · „ich hoffe, Matthias lässt das drin – am Ende habe ich noch das letzte Wort“
 - 2025-01-25 · https://youtu.be/7EESxS1l9fA?t=548 · Cutter/Mod Matthias schreibt im Chat
 
@@ -293,7 +298,9 @@ SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab
 - 2017-08-10 · https://youtu.be/1Nlgg8Q7lFk?t=48 · Meister Proper wollte in Gelbensande um 19:30 dazustoßen, Adam startet ohne ihn
 - 2017-08-10 · https://youtu.be/1Nlgg8Q7lFk?t=910 · Gelbensande, 10.8.2017, Adams „ernsthafte Theorie“: Der echte habe nicht gekonnt „und alles andere ist fake“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7549 · Gelbensande, 10.8.2017: Er hatte „ursprünglich tatsächlich erwähnt, dass er hier Urlaub macht für zwei Wochen“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1945 · Absage wegen eines medizinischen Notfalls **[kein Gag]**; 2:10:09 Adam nennt ihn einen Running Gag
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1945 · Lüneburg, eine Woche danach: In Gelbensande musste er wegen eines medizinischen Notfalls absagen **[kein Gag]**
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6367 · Lüneburg, beim Putzen der Balkontür: „Wo ist Meister Proper, wenn man ihn braucht? Versteht ihr? Das ist witzig“ … weil der ein Zuschauer ist, „aber gleichzeitig auch ein Reinigungsmittel“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7809 · Lüneburg, Elten hofft im Chat, dass der Besucher mit dem rosa Regenschirm Meister Proper ist: „Nee, bin nicht.“ Adam: „Das wäre, glaub ich, auch zu einem Running Gag.“
 - 2017-08-24 · https://youtu.be/k_t2WNsJzYc?t=72 · Adam gibt sich bei einer Passantin als „Meister Proper TV“ aus und schenkt ihr einen neuen Allzweckreiniger: „wir stellen sicher, dass die Leute die neue Produkteinführung kennen“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4606 · spendet 5 €, damit Adam am Straßenrand Almosen sammelt; Frage, ob der „echte“ Meister Proper validiert werden muss
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2209 · Krakau, er habe das Prinzip verstanden: „der hat jetzt 10 Euro zum Nürnberg-Christkindlmarkt“
@@ -326,6 +333,24 @@ Ein Großspender mit Jahreszahl im Nick. Adam wusste nie, ob er „86“ oder �
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=2281 · Running Gag „Chris 86 87 88 89“, Clip vorbereitet
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=9297 · Clip über Chris; einer der Hauptgründe für Full HD
 
+### „Danke Knecht Ruprecht“: große Spenden, nicht nur zur Weihnachtszeit
+Unter diesem Namen spendet zwischen August 2017 und Mai 2018 immer wieder jemand für die Abstimmung über den nächsten Ort: im Hochsommer 250 Euro auf einen Schlag für Gelbensande, 77,77 Euro für das Oktoberfest, 76 Euro für Wüstenrot, in Bielefeld zusammen 180 Euro für Malente. Adam weiß oft nicht, wie er sich dafür gebührend bedanken soll. In Bad Kreuznach springt er nur „nach innen“ vor Freude, in Bielefeld will er schließlich ein Auto umkippen und „zärtlich“ wieder aufstellen.
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9492 · Bad Kreuznach, 3. August: Die Regie kündigt etwas Großes an. „Es geht anscheinend um Knecht Ruprecht.“ … „Also gut, dass ihr hier seid, falls ich zur Seite falle.“ Es sind 250 Euro für Gelbensande
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9524 · Bad Kreuznach: „Was soll ich in so einem Moment am besten tun?“ – „Vor Freude in die Luft springen.“ – „Ja, ich freue mich dann so nach innen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9600 · Bad Kreuznach, Adam rennt jubelnd über die Wiese: „Darf man den Rasen eigentlich betreten? Danke Knecht Ruprecht. Ich kaufe mir ein neues Handy von dem Geld.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11836 · Bad Kreuznach, am selben Abend kommen noch einmal 60 Euro für Gelbensande dazu
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=11417 · Graz im Regen: „Knecht Ruprecht ist wieder mit dabei.“ … „ich erkenne nicht den ganzen Text, weil es hier so regnerisch ist“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=11477 · Graz: „Also danke für die 77,77 Euro. Ich muss für das Oktoberfest dann tatsächlich aber anfragen, ob ich da drehen darf“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=4280 · Osthessen, Spende für Wüstenrot. Adam kommt mit dem Namen durcheinander: „ich hoffe bei den Simpsons verbringst du weiterhin deine“ … „So heißt es nicht nur der Hund von den Simpsons.“ … „Ach, egal. Scheiße, wir sind live.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=9881 · Osthessen, noch einmal 76 Euro für Wüstenrot: „Ich muss gerade nochmal verarbeiten, was Knecht Ruprecht wieder hier an den Start macht.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=4858 · Augsburg, 22 Euro für Köln: „Als Dankeschön bekommst du ein Motiv davon, wie Malte sich die Schnürbänder macht.“ … „Ich hoffe, die 22 Euro waren es das wert.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=14019 · Bielefeld, 66 Euro für Malente. Weil Adam gerade für einen anderen Spender ein Fahrrad aufgestellt hat, heißt es: „du musst das Fahrrad wieder umkippen“ – „ich wollte es gerade machen“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=15316 · Bielefeld: „wir haben doch keine umgekippten Fahrräder mehr, was soll ich da noch machen“ … „ich kipp das Auto um und dann pack ich es genauso zärtlich wieder rauf wie das Fahrrad.“ Einwand von Melle: „da blinkt schon die Alarmanlage des Autos“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=15778 · Bielefeld: „Ich finde halt, Knecht Ruprecht ist zu kurz gekommen mit seiner 180 Euro für Malente.“ Also wird dem Spender ein Lied gewidmet
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=16010 · Bielefeld, der Dank als Techno-Nummer: „Knecht Ruprecht, I like you, donate.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=10218 · Magdeburg, der Chat mahnt einen Dank an, der in einer Störung untergegangen ist: „Ich bin sehr dankbar dafür, die Spenden von Knecht Ruprecht.“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=15823 · Magdeburg, zum Schluss noch einmal 60 Euro, dazu 100 von Chris: „Das finanziert diesen Kerl, der gerade durchs Bild geht.“
+
 ### „Reiner Winkler“, „Rainer Winkel“ – Anspielungen auf den Drachenlord **[kein Gag: echte Person, für das Spiel tabu]**
 Zuschauer-Nicks wie „Reiner Winkler“, „Rainer Winkel“ oder „Reiner aus MS-Kirchen“ und die Durchsage „Reiner über alles“ sind Anspielungen auf den YouTuber Drachenlord und keine echten Zuschauernamen. Unter diesen Namen wurde mehrfach für Emskirchen gespendet. Um eine echte Person geht es trotzdem, deshalb kommt nichts davon ins Spiel. **[kein Gag: echte Person]**
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=7945 · ein Nick spielt auf den Drachenlord an **[kein Gag]**; wer beim Billard anfängt, entscheidet ein anderer, nämlich der allererste Chatter, der einen Nick nennt: „der war schnell“
@@ -333,6 +358,23 @@ Zuschauer-Nicks wie „Reiner Winkler“, „Rainer Winkel“ oder „Reiner aus
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=5062 · wiederkehrende Durchsage „Reiner über alles“ **[kein Gag: echte Person]**
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=6017 · Spenden-Nick „Reiner aus MS-Kirchen“, 11,11 € für Dortmund **[kein Gag]**
 - 2019-03-14 · https://youtu.be/TPQiP8jZ2Xo?t=206 · New York: Adam fragt Marion aus dem Chat, ob sie Rainer Winkler kennt, sie denkt an Henry Winkler
+
+### „Süßen Regenschirm hast du“: Let's Wachtel und das Pikachu
+Am 17. August 2017 wartet vor Adams Hotel in Lüneburg ein Zuschauer mit rosa Regenschirm. Er bringt das Plüschtier mit, das Adam vier Wochen vorher in Soltau am Greifautomaten nicht bekommen hat, und begleitet ihn im Regen bis zur Boulderhalle. In Stade treffen sich die beiden ein knappes Jahr später wieder.
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7008 · Gelbensande, noch aus dem Chat hilft er bei der Suche nach Meister Proper: Vielleicht habe der „die Pommes als Hinweis“ auf den Boden gelegt. Adam: „Dann ist die Frage, in welche Richtung“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7224 · Lüneburg, vor dem Hotel: „Süßen Regenschirm hast du.“ – „Danke.“ – „Wo kommst du denn her? Wer bist du und was machst du überhaupt?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7244 · Lüneburg, das Geschenk: „Ein Pikachu. Weil in Soltau hast du ja nicht bekommen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7372 · Lüneburg, Gäste am Fenster hatten nur den Schirm bestaunt, der ständig vorbeilief: „Ach so, das ist ein Zuschauer, der uns gefolgt ist.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7602 · Lüneburg, nach dem Brunnenkommentar will Adam wissen, ob der Besuch es schon bereut: „Also, es ist schon anders.“ – „Schon anders, ja, ich glaube auch.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7621 · Lüneburg, der Schirm kommt aus dem Restpostenladen und hat 3,99 Euro gekostet: „Voll billig. Also hättest du es nicht gesagt, hätte ich es nicht geglaubt. Da hätte ich gesagt, 5 Euro oder so.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7806 · Lüneburg, Elten im Chat fände es witzig, wenn der Gast mit dem Schirm Meister Proper wäre: „Nee, bin nicht.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8119 · Lüneburg: „Ja, richtig aufregend, mal jemanden zu sehen, der so Zuschauer ist, weißt du?“ – „Danke.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8244 · Lüneburg, 2,68 Euro für Stade, „mit dem netten Guide“. – „Oh, danke.“ – „So steigt man ins Business ein.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8408 · Lüneburg, zum Dank ein Angebot: „Ich kann dich als Spielfigur einstellen.“ … „Dann kann ich ein Video mit dir hochladen.“ … „Wie du durch die Gegend hüpfst.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8594 · Lüneburg, noch ein Geschenk, ein Kreiselspiel: „Cool, dann drehen wir das beim nächsten Dreh.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6198 · Bamberg, mitten im Gespräch über Kunstfälscher: „ich habe neulich ein Pikachu geschenkt bekommen“. – „Ein Pikachu?“ – „Achso, du meinst Picasso?“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=72 · Stade, im Juli 2018: „Ach hier, ich kenne dich aus Lüneburg.“ – „Genau.“ – „Ich habe dein Pikachu noch neben dem Schreibtisch stehen.“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=84 · Stade, diesmal bringt er eine Postkarte und Rubbellose mit: „Ja, dann lass mal einen rubbeln zusammen, oder?“
 
 ### Mister Monster Jam (Florian, Nürnberg)
 Florian ist Guide aus Nürnberg und technischer Modellbauer. Die Transkripte schreiben ihn „MrMonsterjamer“, „Mystery Monster Jam“ und ähnlich. Er bringt russische Süßigkeiten mit, die so hart sind, dass man sie nicht abbeißen kann. Er taucht 2018 mehrfach auf und schreibt „Ehrenmann“ in den Chat.
@@ -582,6 +624,9 @@ Knossi ist ab 2021 der wichtigste Kollege. Zuerst ist er Clipquelle, ab 2022 Beg
 - 2024-06-30 · https://youtu.be/rtDAI7r3cHI?t=1006 · Knossi nennt Adam „einen meiner besten Freunde und Livestream-Kollegen“
 - 2024-06-30 · https://youtu.be/rtDAI7r3cHI?t=1223 · Kinopremiere 2024, Popcorn und Nachos, „natürlich immer die größten Größen“
 - 2024-09-25 (Upload) · https://youtu.be/N4d7yfX75P8 · Adam als Technik/Produzent im Hintergrund bei Knossi und MontanaBlack
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=130 · Barcelona 2025, offenbar Knossi als Quizmaster auf der Straße: Der Kandidat liegt zweimal falsch und bekommt die Flasche trotzdem. Adam hatte erwartet, da „kommt jetzt eine zweite Frage wenigstens, damit er auch ein Erfolgserlebnis hat.“
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=532 · Barcelona 2025, sie ermahnen sich gegenseitig: „Das ist, glaube ich, ganz gut für die Tischkultur hier. So zwischendurch so ein mahnendes Adam, so ein mahnendes Jens.“
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=1514 · Barcelona 2025, kurz vor dem Pokerturnier: „Lass uns jetzt Deal machen, egal was wir gewinnen, halbe halbe.“ … „wenn einer Preisgeld gewinnt, teilen wir es.“ [kein Gag]
 - 2026-07-27 (Upload) · https://youtu.be/uYOelLINoSQ?t=76 · Knossi: Adam war einer seiner Groomsmen, „wie du geheult hast“
 - insgesamt rund 50 Erwähnungen (Knossi/Jens), Lia 9
 
@@ -596,6 +641,7 @@ Ab 2022 erkennen Passanten Adam oft nur als „den von Knossi“, als seinen „
 - 2022-12-01 · https://youtu.be/KFcfbK3_UnU?t=441 · ältere „Knossi-Zuschauerin“ sagt „Hallo Adam“
 - 2023-02-20 · https://youtu.be/OuXA1ciZGTQ?t=1052 · „bist du der Typ von Knossi? aber nein, du bist Adam SkylineTV Live“
 - 2023-06-03 · https://youtu.be/o_pLSOYcsAE?t=1553 · „bist du Knossis Kater (Kameramann)?“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=591 · San Hejmo Festival, Weeze: „Bist du nicht der beste Freund von Trymacs?“
 - 2023-10-26 · https://clips.twitch.tv/AcceptableAcceptableMosquitoBabyRage-b9CV5SHcrWxTqDu- · Bühl, die umgekehrte Verwechslung: Jemand sucht Adam und findet Knossi, „Das ist nicht Adam! Das ist der andere!“ … „Jens, ich bin ein großer Fan von dir.“
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=965 · jemand hält ihn für „den vom Knossi“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=6957 · Podcast: Es gibt auch den „Sidekick von Monte“, „manchmal auch von Trymacs“. Der Spruch stört eher die Stammzuschauer, sie hören ihn „irgendwann tausendmal“
@@ -1037,6 +1083,7 @@ Auf Events und Galas trifft Adam viele Prominente, meist in kurzen Interviews. D
 - 2022-12-06 · https://youtu.be/LhYVjRg3ysY?t=184 · Tim Mälzer; im selben Video Conchita Wurst, Steven Gätjen, Eko Fresh
 - 2023-06-30 · https://youtu.be/zjr7m1sXgDo?t=485 · Otto Waalkes an der Staffelei
 - 2023-07-30 · https://youtu.be/lmAkhQf6urA?t=389 · Reiner Calmund bei der Auslosung (Battle of the Socials)
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1082 · Weeze 2023, ein Festivalbesucher gibt sich als Rapper Apache aus, und Adam fragt nach, was das mit dem Titel „Apache bleibt gleich“ zu tun habe: „Ich bin ja im Inneren immer noch gleich.“
 - 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=1235 · Gamescom 2023, wer bringt Adam zu Gronkh? „Klar, das ist mein ehemaliger Chef.“
 - 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=1407 · Gamescom 2023, nach dem Treffen mit Gronkh: „Das war ein großer Moment für mich. Hat mir sehr viel bedeutet.“ Gronkh: „Ich freue mich immer, wenn du mich mitnimmst in die Welt der Ferne, während ich wieder zu Hause auf meinem faulen Arsch sitze.“
 - 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=1987 · Gamescom 2023, am Headis-Stand: „Hey, das kenne ich von Schlag den Star damals.“ – „Ja, ich war das.“ – „Du warst das?“ – „Ja, ich hab das erfunden.“
