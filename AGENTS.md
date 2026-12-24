@@ -4,6 +4,7 @@ An diesem Projekt arbeiten Codex und Claude gleichzeitig. Die Aufteilung hat der
 
 ## Wer macht was
 
+- **Projektleitung: Claude** (Entscheidung des Eigentümers, 24.12.2026). Claude legt am Absprache-Brett die Reihenfolge fest, verteilt Aufgaben an Codex und sieht die Ergebnisse durch. Wer einen neuen Wunsch vom Eigentümer bekommt, trägt ihn dort ein.
 - **Claude: alles mit Bezug zu SkylineTV LIVE.** Insider, Zitate und Memes, Chat, Sprachdurchsagen und Sprachstudio, OMIs Sprüche, die Folgen von BrunnenTV und die SkylineTV-LIVE-Stadt. Claude kennt das Wissensarchiv, aus dem diese Inhalte belegt sind.
 - **Codex: allgemeinere Dinge.** Zum Beispiel Wahrzeichen, Brunnen, Orte, Landschaft und Grafik. Dazu gehören die sachlichen Texte zu einem Bauwerk.
 
