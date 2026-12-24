@@ -70,6 +70,7 @@ import { openHandGeometry, mittenGeometry } from '../src/cockpit/hands.js';
 import { LAMPE_AUS, TEIL, paletteLesen, standMaterial } from '../src/models/fernform.js';
 import { PAL } from '../src/world/kit/palette.js';
 import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
+import { backFog } from '../src/world/sky.js';
 import { APPEAR } from '../src/world/traffic.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
 import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
@@ -771,7 +772,8 @@ console.log('8. Gegenverkehr:');
   trip.setTarget(goals[gi]);
   const G = new Gegenverkehr(null, { rnd: mulberry32(5), make });
   const P = { s: trip.s, x: trip.x, speed: 0, len: 4.7, w: 1.92 };
-  const st = { steps: 0, wrong: 0, fast: 0, lane: 0, crash: 0, max: 0, km: { stadt: 0, land: 0 }, seen: { stadt: new Set(), land: new Set() }, kinds: {}, ab: 0, island: 0, born: [], grown: [] };
+  const st = { steps: 0, wrong: 0, fast: 0, lane: 0, crash: 0, max: 0, km: { stadt: 0, land: 0 }, seen: { stadt: new Set(), land: new Set() }, kinds: {}, ab: 0, island: 0, born: [], grown: [], weg: [] };
+  const vorbei = new Map(); // wer schon vorbei ist → so weit ist er hinter dem Wagen (m)
   let t = 0;
   // (45 min: so viele Entgegenkommende, dass auch Transporter und Wohnmobile dabei sind)
   for (let i = 0; i < (45 * 60) / DT; i++) {
@@ -806,9 +808,18 @@ console.log('8. Gegenverkehr:');
       if (c.v.group.visible && c.age <= DT + 1e-9) st.born.push(c.v.group.scale.x);
       if (c.v.group.visible && c.age >= APPEAR) st.grown.push(c.v.group.scale.x);
     }
+    // wer vorbei ist, fährt im Innenspiegel davon, bis ihn der Dunst verschluckt (Audit 11, R73-A10)
+    for (const [c, d] of vorbei) {
+      if (G.cars.includes(c)) continue;
+      st.weg.push(d);
+      vorbei.delete(c);
+    }
+    for (const c of G.cars) if (c.s < P.s) vorbei.set(c, P.s - c.s);
   }
   ok(st.born.length >= 5 && st.born.every((k) => k < 0.05), `Gegenverkehr erscheint gleich in voller Größe (${st.born.length} Fälle, größter ${Math.max(...st.born).toFixed(2)})`);
   ok(st.grown.length && st.grown.every((k) => k === 1), 'Gegenverkehr wird nicht voll groß');
+  const sichtbar = st.weg.filter((d) => backFog(d) < 0.9);
+  ok(st.weg.length >= 20 && !sichtbar.length, `Gegenverkehr verschwindet im Innenspiegel vor aller Augen: ${sichtbar.length} von ${st.weg.length}, der nächste schon ${Math.min(...st.weg).toFixed(0)} m hinter dem Wagen`);
   const nS = st.seen.stadt.size;
   const nL = st.seen.land.size;
   ok(nS >= 5 && nL >= 5, `zu wenig Gegenverkehr: ${nS} im Ort, ${nL} draußen`);

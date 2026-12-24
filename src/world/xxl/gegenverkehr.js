@@ -35,6 +35,7 @@ import { planenZeichnen, Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
 import { squareOf } from './plan.js';
 import { appearScale, augenAbstand, brakeLight } from '../traffic.js';
+import { VIEW_BEHIND } from '../road.js';
 import { fahrerFuer, beschleunigung, freieFahrt } from '../fahrer.js';
 import { curveAt } from '../../curve.js';
 import { zufall, mitZufall } from '../../zufall.js';
@@ -59,7 +60,9 @@ export const GEGEN = {
   gap: { stadt: [120, 260], land: [260, 560] }, // Abstand zum vorigen Entgegenkommenden (m)
   spawn: { stadt: [190, 280], land: [360, 520] }, // so weit voraus tauchen sie auf (m)
   max: 4,
-  behind: 45, // so weit hinter dem Wagen verschwinden sie
+  // So weit hinter dem Wagen verschwinden sie: dort ist der Dunst dicht (sky.js backFog). Bis 24.12.2026 waren es 45 m,
+  // wo er erst einsetzt – im Innenspiegel war jeder, der eben vorbeigefahren war, mit einem Schlag weg.
+  behind: VIEW_BEHIND,
   island: 28, // so weit vor und hinter der Brunneninsel (Mitte ± Radius) fährt keiner
   brake: 6, // m/s², wenn der Spieler in ihrer Spur ist
   ease: 3, // m/s²: so sanft gehen sie vor dem Ortseingang auf das Tempo im Ort herunter
