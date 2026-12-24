@@ -201,7 +201,8 @@ const CHAOS = ['🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'inf
     jetzt += r.jetzt;
     for (const o of r.ohne) ok(false, `${f.slice(SRC.length)}:${o} nennt eine Taste oder eine Entfernung, aber keine Frist (frist.js FRIST)`);
   }
-  ok(alle > 70 && jetzt > 15, `nur ${alle} Hinweise gefunden, ${jetzt} mit Taste oder Entfernung. Sucht das Muster noch richtig?`);
+  // (Untergrenzen mit Luft: Zwei Zweige nahmen je einen Hinweis heraus, jeder war für sich grün, zusammen fehlte einer)
+  ok(alle > 60 && jetzt > 10, `nur ${alle} Hinweise gefunden, ${jetzt} mit Taste oder Entfernung. Sucht das Muster noch richtig?`);
   // (Gegenprobe: der alte Aufruf am Automaten fällt auf, einer mit Frist, ein dringender und ein Gebot nicht)
   const probe = ohneFrist("g.ui.toast(`Annehmen: Hupen (${key})`, 'info', 'wette');\ng.ui.toast(`Annehmen: Hupen (${key})`, 'info', 'wette', null, FRIST.jetzt);\ng.ui.toast(`in ${m} m: Taste`, 'warn');\ng.ui.toast(`${x} bietet`, 'info');");
   ok(probe.alle === 4 && probe.jetzt === 3 && probe.ohne.length === 1, `Gegenprobe: ${JSON.stringify(probe)}`);

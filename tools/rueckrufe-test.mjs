@@ -53,6 +53,7 @@ const ERLAUBT = [
   ['src/map/navview.js', 'for (const [sg, shut] of [[1, (i) =>', 'die zwei Seiten einer Baustelle im Navi (eigene Funktionen, gleich in der Liste geschrieben) – keine Rückrufe anderer'],
   ['src/world/scenery.js', 'for (const o of orte) if (o(x, -s)) return false;', 'freie Flächen um angefragte Orte (plantFree, reine Funktionen derselben Klasse) – keine Rückrufe anderer'],
   ['src/world/scenery.js', 'orte.some((o) => o(x, -s))', 'dieselben freien Flächen, gefragt für die Äcker – keine Rückrufe anderer'],
+  ['src/world/xxl/dorf.js', 'UNTER[ort.key]?.find(([, da]) => da(ort))', 'Grenzen der Gebiete aus einer festen Tabelle (reine Funktionen) – keine Rückrufe anderer'],
 ];
 /** So heißen Rückrufe an einem Element (q.fn, opts.onStart …). */
 const RUECKRUF = /^(fn|cb|callback|handler|listener|on[A-Z]\w*)$/;

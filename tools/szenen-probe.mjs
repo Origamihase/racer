@@ -434,7 +434,7 @@ async function kaugummi(s) {
   await s.ev(() => {
     const a = __MA.ton;
     window.__kgTon = [];
-    for (const fn of ['kgAussteigen', 'kgEinsteigen', 'kgMuenze', 'kgGriff', 'kgFall', 'kgLeer', 'kgKlappe', 'kgKlappeZu', 'kgScam', 'kgJa']) {
+    for (const fn of ['kgAussteigen', 'kgEinsteigen', 'kgMuenze', 'kgRaste', 'kgFall', 'kgLeer', 'kgScam', 'kgJa', 'kgNein']) {
       const f = a[fn];
       a[fn] = function (...x) {
         window.__kgTon.push(fn);
@@ -448,6 +448,8 @@ async function kaugummi(s) {
   if (!ok(da !== null, 'Kaugummiautomat: Die Szene beginnt nicht (10 s)')) return;
   const bilder = [];
   const phasen = new Set();
+  // (die Tafel steht da, solange Mini Adam draußen ist, und ihre Scheibe ist gemalt)
+  const tafel = new Set();
   // in Vierteln einer Sekunde: Beim Einsteigen (ein, 1,1 s) blendet das Bild über Schwarz ins Cockpit; ein Bild mitten in
   // der Blende ist kein leeres Bild, dann zählt das nächste derselben Phase
   const blende = new Set(['fertig', 'ein']);
@@ -460,6 +462,10 @@ async function kaugummi(s) {
         phasen.add(ph);
         bilder.push(b);
         ok(farben(b) > 20, `Kaugummiautomat, ${ph}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+        if (await s.ev(() => {
+          const c = document.querySelector('.kg-tafel:not(.hidden) canvas');
+          return !!c && c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3] > 0;
+        })) tafel.add(ph);
       } else leer = { ph, n: farben(b) };
     }
     await s.schritt(0.25);
@@ -467,13 +473,14 @@ async function kaugummi(s) {
   if (leer && !phasen.has(leer.ph)) ok(false, `Kaugummiautomat, ${leer.ph}: Das Bild wirkt leer (${leer.n} Farbtöne)`);
   ok(!(await s.ev(() => __MA.kaugummi.on)), 'Kaugummiautomat: Die Runde endet nicht (40 s)');
   ok(phasen.size >= 3, `Kaugummiautomat: nur die Abschnitte ${[...phasen].join(', ')}`);
+  ok([...tafel].sort().join() === 'angebot,fertig,ziehen', `Kaugummiautomat: Die Tafel mit der Scheibe steht nur in ${[...tafel].join(', ') || 'keinem Abschnitt'}`);
   // zu hören (der Besitzer, 16.12.2026: „Es ist sehr still.“): Tür und Karton, je Ziehung Münze, Ratsche, Ding oder
-  // Scambetrug, Klappe; Tür zu beim Einsteigen
+  // Scambetrug, der Ausgang; Tür zu beim Einsteigen
   const ton = await s.ev(() => window.__kgTon);
   const n = (fn) => ton.filter((x) => x === fn).length;
   ok(n('kgAussteigen') === 1 && n('kgEinsteigen') === 1, `Kaugummiautomat: Tür beim Aus-/Einsteigen ${n('kgAussteigen')}/${n('kgEinsteigen')}× statt je 1×`);
   ok(n('kgMuenze') >= 1 && n('kgMuenze') === n('kgFall') + n('kgLeer'), `Kaugummiautomat: ${n('kgMuenze')} Münzen, aber ${n('kgFall')} Dinge und ${n('kgLeer')} Scambetrug`);
-  ok(n('kgGriff') >= 1 && n('kgKlappe') >= 1, 'Kaugummiautomat: Drehgriff oder Klappe stumm');
+  ok(n('kgRaste') >= 5 && n('kgJa') + n('kgNein') === 1, `Kaugummiautomat: Der Griff rastet ${n('kgRaste')}-mal ein, der Ausgang klingt ${n('kgJa') + n('kgNein')}-mal`);
   ablegen('kaugummi', bilder);
   console.log(`✓ Kaugummiautomat: ${[...phasen].join(' → ')}, Ton: ${n('kgMuenze')} Ziehungen, ${n('kgLeer')} Scambetrug (${sek(t0)})`);
 }

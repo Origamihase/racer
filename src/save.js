@@ -62,8 +62,8 @@ export const DEFAULT_SAVE = {
   startsUsed: [],
   // Stammzuschauer (game/stamm.js): je Name Streams, Abo-Monate, gemeinsame Folgen, Orte und Brunnen
   stamm: {},
-  // das Kaugummi-Heft (game/kaugummiheft.js): Ziehungen, Scambetrüge, Runden, Farben je Kammer, Automaten je Ort
-  kaugummi: { z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {} },
+  // das Kaugummi-Heft (game/kaugummiheft.js): Ziehungen, Scambetrüge, Runden, Farben je Kammer, Automaten je Ort, Wetten
+  kaugummi: { z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {}, v: {}, g: {} },
   // der 1. FC Brunnen-Fanclub (game/spezialfolgen.js): m Mitglieder, seit Folge (0: noch nicht gegründet), die letzten
   // Namen (sie tragen im Chat ihr Abzeichen)
   fanclub: { m: 0, seit: 0, namen: [] },

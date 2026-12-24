@@ -582,7 +582,7 @@ export function pflanzeMit(name, a = ANGLEICH[name]) {
 
 /**
  * Die neue Pflanze name ('decid', 'conifer', 'bush') als eine Geometrie mit drei Bereichen (kit/shapes.js formen,
- * userData.formen): nah, mittel, fern wie nature.js dropInGeo, der Laubbaum dazu ganz nah (userData.fein). Noch ohne
+ * userData.formen): nah, mittel, fern, der Laubbaum dazu ganz nah (userData.fein). Noch ohne
  * Wind (wind.js windGeo). Einmal gebaut, ohne Zahlen aus der Zufallsfolge des Spiels.
  */
 export function neuePflanze(name) {

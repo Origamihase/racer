@@ -277,30 +277,64 @@ export class Audio {
     this.tone(2400, 0.02, 'square', 0.025, w + 0.01, 1800);
   }
 
-  /** Münze in den Schlitz: ein heller Blechklang, dann klimpert sie innen hinunter. */
-  kgMuenze() {
-    this.tone(3520, 0.16, 'sine', 0.14);
-    this.tone(5280, 0.09, 'sine', 0.072);
-    for (let i = 0; i < 4; i++) this.tone(2400 - i * 260, 0.035, 'triangle', 0.088 * (1 - i * 0.18), 0.1 + i * 0.055 - i * i * 0.006);
+  /**
+   * Münze in den Schlitz: ein heller Blechklang, dann klimpert sie innen hinunter. fluss: Es geht Schlag auf Schlag, dann
+   * nur der Blechklang, leiser.
+   */
+  kgMuenze(fluss = false) {
+    const v = fluss ? 0.45 : 1;
+    this.tone(3520, 0.16, 'sine', 0.14 * v);
+    this.tone(5280, 0.09, 'sine', 0.072 * v);
+    if (!fluss) for (let i = 0; i < 4; i++) this.tone(2400 - i * 260, 0.035, 'triangle', 0.088 * (1 - i * 0.18), 0.1 + i * 0.055 - i * i * 0.006);
   }
 
   /**
    * Mini Adam dreht den Griff (der Besitzer, 17.12.2026: „mir wäre lieber, wenn man Mini Adam hört, wie er beim Automaten
-   * dreht“): über die ganze Drehung (secs) das Schaben des Drehwerks und eine kräftige Ratsche, die Zahn um Zahn einrastet,
-   * gegen Ende schwerer; zum Schluss fällt das Rad mit einem satten Klack-Klonk in die Raste.
+   * dreht“): ein Zahn der Ratsche, mit dem das nächste Fach über das Loch rückt. was: 'voll', 'ziel' – ein gesuchtes, heller
+   * und mit einem kleinen „Ding“ –, 'leer' – dumpf.
    */
-  kgGriff(secs = 0.45) {
-    this.noiseBurst(secs, 0.07, { type: 'bandpass', freq: 520, q: 1.6, slideTo: 760 });
-    const n = Math.max(4, Math.min(12, Math.round(secs / 0.045)));
-    for (let i = 0; i < n; i++) {
-      const w = (i * secs) / n;
-      const schwer = 1 + (0.5 * i) / n;
-      this.noiseBurst(0.022, 0.2 * schwer, { type: 'bandpass', freq: 1900 - i * 40 + (i % 2) * 300, q: 3, when: w });
-      this.tone(760 - i * 15, 0.03, 'square', 0.022 * schwer, w, 560);
+  kgRaste(was = 'voll') {
+    const ziel = was === 'ziel';
+    const leer = was === 'leer';
+    this.noiseBurst(0.024, leer ? 0.16 : 0.24, { type: 'bandpass', freq: ziel ? 2500 : leer ? 900 : 1800, q: 3 });
+    this.tone(ziel ? 980 : leer ? 300 : 720, 0.03, 'square', 0.026, 0, ziel ? 860 : leer ? 240 : 540);
+    if (ziel) this.tone(1568, 0.09, 'sine', 0.05);
+  }
+
+  /** … und hält ihn an: Die Scheibe fällt mit einem satten Klack-Klonk in die Raste. */
+  kgHalt() {
+    this.noiseBurst(0.09, 0.4, { type: 'lowpass', freq: 520, q: 2 });
+    this.tone(150, 0.14, 'sine', 0.14, 0, 95);
+    this.tone(1250, 0.04, 'square', 0.03, 0.005, 900);
+  }
+
+  /** Ein Treffer, q (0 … 1) des Ziels ist geschafft: Jeder klingt etwas höher als der davor. */
+  kgTreffer(q = 0) {
+    const f = 523.25 * 2 ** Math.min(1, Math.max(0, +q || 0));
+    this.tone(f, 0.12, 'triangle', 0.075);
+    this.tone(f * 1.5, 0.22, 'sine', 0.05, 0.06);
+  }
+
+  /** Zu früh, zu spät oder daneben: ein kurzes dumpfes „Bup“, gleich mit dem Druck. */
+  kgDaneben() {
+    this.tone(208, 0.15, 'triangle', 0.1, 0, 156);
+    this.noiseBurst(0.04, 0.06, { type: 'lowpass', freq: 420 });
+  }
+
+  /** Die Deckel über den Fächern gehen auf oder zu: ein Blechgeklapper rundherum, zu mit einem Schlag am Ende. */
+  kgDeckel(auf = false) {
+    for (let i = 0; i < 6; i++) {
+      const f = auf ? 1500 + i * 170 : 2350 - i * 170;
+      this.noiseBurst(0.028, 0.14, { type: 'bandpass', freq: f, q: 4, when: i * 0.038 });
+      this.tone(f * 0.42, 0.03, 'square', 0.014, i * 0.038);
     }
-    this.noiseBurst(0.09, 0.4, { type: 'lowpass', freq: 520, q: 2, when: secs });
-    this.tone(150, 0.14, 'sine', 0.14, secs, 95);
-    this.tone(1250, 0.04, 'square', 0.03, secs + 0.005, 900);
+    if (!auf) this.noiseBurst(0.08, 0.26, { type: 'lowpass', freq: 640, q: 1.6, when: 0.24 });
+  }
+
+  /** Die Uhr tickt in den letzten Sekunden, vor der allerletzten höher. */
+  kgUhr(letzte = false) {
+    this.tone(letzte ? 1760 : 1319, 0.06, 'square', 0.03);
+    this.noiseBurst(0.015, 0.05, { type: 'highpass', freq: 3000 });
   }
 
   /**
@@ -353,10 +387,16 @@ export class Audio {
     }
   }
 
-  /** Die Wette ging auf „Ja“: ein kleiner Tusch. */
+  /** Wette gewonnen: ein kleiner Tusch. */
   kgJa() {
     [659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.06, i * 0.09));
     this.tone(1318.5, 0.45, 'sine', 0.04, 0.27);
+  }
+
+  /** Wette verloren: zwei Töne hinunter, nicht weiter schlimm. */
+  kgNein() {
+    this.tone(392, 0.2, 'triangle', 0.06);
+    this.tone(311.13, 0.42, 'triangle', 0.055, 0.2);
   }
 
   /** Ein Rad über eine Fuge (game/fahrbahn.js): ein dumpfes Klack, power 0 … 1. */

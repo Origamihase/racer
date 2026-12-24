@@ -24,6 +24,7 @@ export const HOMES = {
   untertitel: 'Streifen unten: wer spricht (OMI, Sprachstudio, Sprachdurchsage, Megafon-Wunsch), einer nach dem anderen',
   brunnentv: 'Streifen unten: Bauchbinde der Sendung, in der Folge über dem Untertitel (hochkant darunter)',
   wertung: 'nur in der Folge: rechter Rand unter dem Chat; niedrige und schmale Fenster quer: Ecke unten rechts, der Streifen unten links daneben; hochkant: im Streifen unten über dem Untertitel',
+  automatentafel: 'nur am Kaugummiautomaten, wo der Wagen steht: rechter Rand unter dem Chat; niedrige und schmale Fenster quer: Ecke unten rechts, der Streifen unten links daneben; hochkant: am unteren Rand, der Streifen darüber',
   kamera: 'Streifen unten: Schildchen der Kamera, solange dort niemand spricht',
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
   gluecksrad: 'linker Rand zwischen Info-Feld und Facecam; ist dort kein Platz, im Chat-Feld, und der Chat ist so lange weg',
@@ -146,6 +147,47 @@ const wertungH = (W) => (W < 815 ? 750 : W < 1173 ? 660 : 570);
 export function wertungPlatz(W, H, narrow = isNarrow(W, H)) {
   if (portrait(W, H)) return narrow ? 'streifen' : 'chat';
   return narrow || H <= wertungH(W) ? 'ecke' : 'chat';
+}
+
+/**
+ * Wo die Tafel am Kaugummiautomaten steht (ui/automatentafel.js; ui.js layout, style.css .kg-tafel), in derselben Ordnung
+ * wie die Wertung: 'chat' rechts unter dem Chat, alles untereinander: So wird die Scheibe am größten · 'ecke' unten rechts,
+ * flach, die Scheibe links und der Text rechts: quer, wo unter dem Chat dafür kein Platz ist · 'streifen' hochkant, am
+ * unteren Rand über die ganze Breite.
+ */
+export function tafelPlatz(W, H, narrow = isNarrow(W, H)) {
+  if (portrait(W, H)) return narrow ? 'streifen' : 'chat';
+  return narrow || H < 600 || W < 820 ? 'ecke' : 'chat';
+}
+
+/**
+ * Maße der Tafel am Kaugummiautomaten (CSS-Pixel): { platz, left, top, width, height }. ui.js layout stellt sie danach. Unter
+ * dem Chat so breit wie er, in großen Fenstern breiter; in der Ecke knapp die halbe Breite; hochkant gut ein Drittel der Höhe.
+ */
+export function tafelMasse(W, H, narrow = isNarrow(W, H)) {
+  const platz = tafelPlatz(W, H, narrow);
+  const zwischen = (x, a, b) => Math.round(Math.min(b, Math.max(a, x)));
+  const rand = platz === 'chat' ? PAD : 8;
+  const oben = Math.ceil(chatBottom(H) + 10);
+  const width = platz === 'streifen' ? W - 2 * rand : platz === 'ecke' ? zwischen(0.45 * W, 292, 440) : zwischen(0.21 * W, 310, 400);
+  const height = platz === 'streifen' ? zwischen(0.38 * H, 216, 380) : Math.min(platz === 'ecke' ? 300 : 620, H - oben - rand);
+  return { platz, left: W - rand - width, top: platz === 'chat' ? oben : H - rand - height, width, height };
+}
+
+/**
+ * Was vom Bild neben der Tafel frei bleibt, zwischen ihr, Info-Feld, Hinweis oben und Untertitel (eine Zeile oben, zwei
+ * unten): Dorthin rückt die Kamera der Szene Mini Adam (scenes/kaugummi.js), so liegt nichts auf seinen Augen. Hochkant ist
+ * das der Streifen über ihr, quer die Säule rechts vom Info-Feld – auf den kleinsten Handys die Fläche unter ihm, sie ist
+ * dort größer.
+ */
+export function tafelFrei(W, H, narrow = isNarrow(W, H)) {
+  const T = tafelMasse(W, H, narrow);
+  const unter = Math.max(chatBottom(H), infoBottom(W, H)) + 36;
+  if (T.platz === 'streifen') return { left: 0, right: W, top: unter, bottom: T.top - 54 };
+  const saeule = { left: 2 * PAD + infoWidth(W, H), right: T.left - PAD, top: 44, bottom: H - 56 };
+  const flaeche = { left: 0, right: T.left, top: unter, bottom: H - 56 };
+  const eng = (F) => Math.min(F.right - F.left, F.bottom - F.top);
+  return narrow && eng(flaeche) > eng(saeule) ? flaeche : saeule;
 }
 
 /** Höhe der Touch-Knöpfe über dem unteren Rand samt Abstand (style.css --touch-top). */

@@ -6,14 +6,14 @@
 // das Kaugummi-Heft: was Mini Adam an den Kaugummiautomaten gezogen hat (game/kaugummi.js, save.kaugummi).
 import { cleanFanclub, FANCLUB, VALLETTA } from '../game/spezialfolgen.js';
 import { albumOf, albumCounts, missingPlaces, missingLine, episodeTitle, fmtStreamDate, placeOf, episodesByPlace, suche } from '../game/album.js';
-import { BRUNNEN_DEBATTE, SCHOENNBRUN } from '../data.js';
+import { BRUNNEN_DEBATTE, SCHOENNBRUN, fillTemplate } from '../data.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { FountainCards } from './fountaincard.js';
 import { fmtNum, fmtClock } from '../util.js';
 import { addBadges, countryName } from '../map/mapview.js';
 import { places } from '../map/graph.js';
-import { heftOf, heftCounts, dingName } from '../game/kaugummi.js';
-import { KAMMER, FARBE, BALL, ECHT } from '../world/xxl/kaugummi.js';
+import { heftOf, heftCounts, dingName, KG_WETTEN, HEFT_KAMMERN } from '../game/kaugummi.js';
+import { FARBE, BALL, ECHT } from '../world/xxl/kaugummi.js';
 import { hinweisTaste } from './controls.js';
 import { AKTIONEN } from './touch.js';
 import { fmtOdo } from '../map/navroute.js';
@@ -207,9 +207,9 @@ function missingList(card, album) {
 const ziehungen = (n) => (n === 1 ? '1 Ziehung' : `${fmtNum(n)} Ziehungen`);
 
 /**
- * Das Kaugummi-Heft: Zähler (Ziehungen, Scambetrug, gewonnene Wetten, benutzte Automaten), je Kammer die Farben und
- * Dinge, die schon gezogen wurden (noch nicht gezogene als leerer Kreis), die drei echten Automaten des Wikis und die
- * Orte, an deren Automaten gezogen wurde.
+ * Das Kaugummi-Heft: Zähler (Ziehungen, Scambetrug, gewonnene Wetten, benutzte Automaten), die sechs Wetten mit ihrer
+ * Regel und wie oft sie geschafft sind, je Kammer die Farben und Dinge, die schon gezogen wurden (noch nicht gezogene als
+ * leerer Kreis), die drei echten Automaten des Wikis und die Orte, an deren Automaten gezogen wurde.
  */
 export function kaugummiHeft(card, save) {
   const h = heftOf(save);
@@ -228,9 +228,22 @@ export function kaugummiHeft(card, save) {
   chip('🏪', `${fmtNum(c.benutzt)} von ${fmtNum(c.automaten)} Automaten`);
   chip('🎨', `${fmtNum(c.sorten)} von ${fmtNum(c.alle)} Sorten`);
   if (!c.z) el('p', 'album-empty', box, `Noch leer. In jedem dritten deutschen Ort steht ein Kaugummiautomat rechts am Straßenrand, im Navi und auf der Karte mit 🍬 markiert. Kurz vorher gibt der Chat einen Tipp. Daneben anhalten und ${hinweisTaste('kaugummi', 'keyboard')} oder am Gamepad ${hinweisTaste('kaugummi', 'gamepad')} drücken. Auf dem Handy „${AKTIONEN.kaugummi.label}“ antippen.`);
+  // die sechs Wetten: worum es geht, wie es geht, und welche schon geschafft sind
+  const wetten = el('section', 'kg-wetten', box);
+  el('h3', '', wetten, `Die sechs Wetten aus Dillich · ${KG_WETTEN.filter((w) => h.g[w.nr]).length} von 6 geschafft`);
+  const wl = el('ul', 'kg-wett-list', wetten);
+  for (const w of KG_WETTEN) {
+    const [v, g] = [h.v[w.nr] || 0, h.g[w.nr] || 0];
+    const li = el('li', g ? 'da' : '', wl);
+    el('i', '', li, String(w.nr));
+    const text = el('span', '', li);
+    el('b', '', text, w.ziel);
+    text.append(` ${fillTemplate(w.regel, { druck: 'Drück' })} ${w.kniff}`);
+    if (v) el('span', 'kg-stand', text, ` ${fmtNum(g)} von ${fmtNum(v)} geschafft`);
+  }
   // je Kammer: was schon gezogen wurde
   const grid = el('div', 'kg-sorten', box);
-  for (const [k, K] of Object.entries(KAMMER)) {
+  for (const [k, K] of HEFT_KAMMERN) {
     const sec = el('section', 'kg-sorte', grid);
     el('h3', '', sec, `${K.name} · ${K.preis === 0.1 ? '10' : '20'} Cent`);
     const row = el('div', 'kg-dinge', sec);

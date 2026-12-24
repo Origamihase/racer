@@ -55,6 +55,16 @@ ok(cov(50.11, 8.68).urban > 0.5, `Frankfurt kaum bebaut (${cov(50.11, 8.68).urba
 ok(cov(52.0, 11.4).crop > 0.5, 'Magdeburger Börde kein Acker');
 ok(cov(46.5, 8.0).rock > 0.2, 'Berner Alpen ohne Fels und Eis');
 ok(cov(52.0, 11.4).forest < 0.3, 'Magdeburger Börde bewaldet');
+// Übersee (seit dem 24.12.2026): Berge, Städte, Wälder und Äcker, wo sie wirklich liegen; vorher war dort überall leere Wiese
+for (const [name, lat, lon, ab] of [
+  ['Mount Whitney', 36.578, -118.292, 2800], ['Mount Rainier', 46.853, -121.76, 1800], ['Pikes Peak', 38.84, -105.044, 2800], ['Fuji', 35.361, 138.727, 2000],
+  ['Teide', 28.272, -16.642, 2300], ['Ararat', 39.702, 44.298, 3000], ['Pico Duarte', 19.03, -70.99, 1900], ['Tafelberg', -33.963, 18.403, 300], ['Petra', 30.33, 35.44, 700],
+]) ok(h(lat, lon) > ab, `${name} nur ${h(lat, lon).toFixed(0)} m`);
+ok(h(27, -91) === 0, 'Golf von Mexiko hat eine Höhe');
+for (const [name, lat, lon] of [['Dallas', 32.78, -96.8], ['Miami', 25.8, -80.22], ['Osaka', 34.68, 135.51], ['Amman', 31.95, 35.93], ['Santo Domingo', 18.48, -69.9], ['Kapstadt', -33.93, 18.46], ['Jerewan', 40.18, 44.51]]) ok(cov(lat, lon).urban > 0.5, `${name} kaum bebaut (${cov(lat, lon).urban.toFixed(2)})`);
+for (const [name, lat, lon] of [['Olympic National Forest', 47.6, -123.6], ['Green Mountains in Vermont', 44, -72.8], ['Kii-Halbinsel', 34.05, 135.8]]) ok(cov(lat, lon).forest > 0.5, `${name}: kaum Wald (${cov(lat, lon).forest.toFixed(2)})`);
+ok(cov(42.1, -93.9).crop > 0.5, 'Iowa kein Acker');
+ok(cov(36.4, -116.9).rock > 0.5 && cov(36.4, -116.9).forest < 0.1, 'Death Valley ist keine Wüste');
 
 // Ein ganzes Gitter auf einmal (heightGrid, coverGrid, noiseGrid: so malt die Karte seit dem 24.12.2026) liefert auf das Bit
 // dieselben Zahlen wie Stelle für Stelle gefragt: im feinen Raster, über seinen Rand hinweg ins grobe, über den Rand aller
@@ -65,7 +75,7 @@ ok(cov(52.0, 11.4).forest < 0.3, 'Magdeburger Börde bewaldet');
   const zellen = new Set();
   let anders = 0;
   let mitDaten = 0;
-  for (const [lat, lon, schritt] of [[47.3, 11.2, 0.004], [50.9, 10.4, 0.03], [51, 10, 0.9], [46, 5, 0.13], [55, 15.2, 0.2], [36, -8, 0.4], [70, 60, 1.7]]) {
+  for (const [lat, lon, schritt] of [[47.3, 11.2, 0.004], [50.9, 10.4, 0.03], [51, 10, 0.9], [46, 5, 0.13], [55, 15.2, 0.2], [36, -8, 0.4], [70, 60, 1.7], [39.9, 44.4, 0.06], [29.9, -97.9, 0.3], [45, -45, 2.3]]) {
     const m = at(lat, lon);
     const X = Float64Array.from({ length: N }, (_, i) => m.x + (i - 30) * schritt);
     const Y = Float64Array.from({ length: N }, (_, j) => m.y + (j - 30) * schritt);
@@ -89,7 +99,7 @@ ok(cov(52.0, 11.4).forest < 0.3, 'Magdeburger Börde bewaldet');
     if (zelle.includes(0) && kommt.size) zellen.add('Rand aller Daten');
   }
   ok(anders === 0, `Gitter der Landschaft: ${anders} Stellen anders als einzeln gefragt`);
-  ok(zellen.size === 4 && mitDaten > 3000, `Gitter der Landschaft: zu wenig geprüft (${[...zellen].join(', ')}, ${mitDaten} Stellen mit Wald)`);
+  ok(zellen.size === 5 && mitDaten > 3000, `Gitter der Landschaft: zu wenig geprüft (${[...zellen].join(', ')}, ${mitDaten} Stellen mit Wald)`);
 }
 
 // --- 2. Karte: Wald und Siedlung wie in WorldCover -------------------------------------------------------------

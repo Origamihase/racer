@@ -401,6 +401,64 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
   .hud.wertung-streifen .wertung { padding: 4px 8px; font-size: 11px; }
   .hud.wertung-streifen .wertung-bar { display: none; }
 }
+/* Die Tafel am Kaugummiautomaten (src/ui/automatentafel.js; der Eigentümer, 24.12.2026, zu den Minispielen dort: „Sie sollten
+   aber noch überarbeitet und besser erklärt werden.“): was zu tun ist, die Drehscheibe von vorn, der Stand und wie es
+   ausging. Der Wagen steht dabei, und Mini Adam bleibt neben ihr zu sehen. Rot und Gold wie der Automat. Wo sie steht und wie
+   groß sie ist, sagt sicht.js tafelMasse (ui.js layout setzt --kg-… und die Klasse): rechts unter dem Chat, alles
+   untereinander – in niedrigen und schmalen Fenstern quer in der Ecke unten rechts (.tafel-ecke) und hochkant am unteren Rand
+   (.tafel-streifen), links die Scheibe, rechts der Text. */
+.kg-tafel { position: absolute; z-index: 4; left: var(--kg-x); top: var(--kg-y); width: var(--kg-b); height: var(--kg-h); display: grid; gap: 6px 12px; padding: 9px 13px 12px;
+  grid-template: "kopf" auto "ziel" auto "bild" minmax(0, 1fr) "text" auto "los" auto / minmax(0, 1fr);
+  color: #fff6ea; background: linear-gradient(170deg, rgba(122, 20, 30, 0.96), rgba(52, 10, 20, 0.97)); border: 2px solid rgba(255, 205, 130, 0.85); border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12); pointer-events: auto; cursor: pointer; touch-action: none; animation: subin 0.3s ease-out; }
+.kg-kopf { grid-area: kopf; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kg-was { font-size: 12.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+/* die sechs Wetten: grün, was schon geschafft ist, golden umrandet, welche gerade dran ist */
+.kg-alle { display: flex; gap: 4px; }
+.kg-alle > i { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font: 800 11px/1 var(--font); font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.62); background: rgba(0, 0, 0, 0.32); }
+.kg-alle > .da { color: #06240f; background: #58e08a; }
+.kg-alle > .jetzt { box-shadow: 0 0 0 2px var(--gold); color: #fff; }
+.kg-alle > .da.jetzt { color: #06240f; }
+.kg-ziel { grid-area: ziel; font-size: calc(var(--kg-b) * 0.058); font-weight: 900; line-height: 1.16; letter-spacing: -0.005em; text-wrap: balance; text-shadow: 0 1px 0 rgba(60, 0, 8, 0.7); }
+.kg-bild { grid-area: bild; position: relative; min-height: 0; }
+.kg-bild > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.kg-text { grid-area: text; display: flex; flex-direction: column; gap: 3px; font-size: clamp(15.5px, var(--kg-b) * 0.044, 17.5px); line-height: 1.28; overflow-wrap: anywhere; }
+.kg-regel { font-weight: 750; text-wrap: pretty; }
+.kg-tafel .hint-key { min-width: 1.5em; height: 1.45em; padding: 0 0.4em; border-radius: 0.38em; font-size: 0.92em; vertical-align: 0.02em; text-shadow: none; }
+.kg-kniff { font-size: 0.9em; font-weight: 600; color: #ffe0a6; text-wrap: pretty; }
+.kg-wette { font-size: 0.8em; font-weight: 600; color: rgba(255, 246, 234, 0.72); }
+/* (vorher und am Ende ist die Scheibe gleich groß. Ist man dran, wird sie größer: Dann braucht man nur noch die Regel) */
+.kg-tafel:not(.ziehen) > .kg-text { min-height: 6.5em; }
+.kg-tafel:is(.ziehen, .eng1) .kg-wette { display: none; }
+/* unten: in der Vorführung, wie lange sie noch läuft (und womit es gleich losgeht), danach, die wievielte Ziehung es ist */
+.kg-los { grid-area: los; position: relative; overflow: hidden; display: grid; place-items: center; min-height: 32px; border-radius: 10px; font-size: 15px; font-weight: 800; text-align: center; background: rgba(0, 0, 0, 0.3); }
+.kg-los > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #f0a81c, #c97c06); }
+.kg-los > span { position: relative; padding: 0 6px; white-space: nowrap; text-shadow: 0 1px 3px rgba(60, 0, 8, 0.9); }
+.kg-tafel.angebot > .kg-los { box-shadow: inset 0 0 0 1.5px rgba(255, 215, 106, 0.8); }
+.kg-tafel:is(.ziehen, .fertig) > .kg-los { font-weight: 700; font-size: 13.5px; color: rgba(255, 246, 234, 0.85); }
+.kg-tafel.gut { border-color: rgba(110, 236, 160, 0.95); }
+.kg-tafel.gut > .kg-ziel { color: #8df5b2; }
+.kg-tafel.schlecht > .kg-ziel { color: #ffb3a8; }
+.hud:is(.tafel-ecke, .tafel-streifen) > .kg-tafel { grid-template: "kopf kopf" auto "bild ziel" auto "bild text" minmax(0, 1fr) "bild los" auto / minmax(0, 1.12fr) minmax(0, 1fr); gap: 4px 10px; padding: 7px 10px 9px; border-radius: 14px; }
+.hud.tafel-streifen > .kg-tafel { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-text { min-height: 0; overflow: hidden; font-size: clamp(13.5px, var(--kg-b) * 0.035, 19px); }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-ziel { font-size: clamp(16px, var(--kg-b) * 0.042, 24px); }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-was { font-size: 11px; }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-alle > i { width: 16px; height: 16px; font-size: 10px; }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-los { min-height: 27px; font-size: clamp(13px, var(--kg-b) * 0.032, 17px); }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel:is(.ziehen, .fertig) > .kg-los { font-size: clamp(11.5px, var(--kg-b) * 0.0385, 15px); }
+/* (passt der Text nicht, wird er kleiner: automatentafel.js passe) */
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng2 > .kg-ziel { font-size: 14.5px; }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng2 > .kg-text { font-size: 11.5px; line-height: 1.2; }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng2 > .kg-los { min-height: 24px; }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng3 > .kg-ziel { font-size: 13px; }
+.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng3 > .kg-text { font-size: 10.5px; gap: 2px; }
+/* der Streifen der Untertitel steht so lange links neben ihr, hochkant über ihr, und der Hinweis eines Rahmens wartet */
+.hud.kg-an .bottom-strip { left: var(--kg-links, 14px); right: calc(var(--kg-rechts) + 10px); max-width: none; }
+.hud.kg-an.tafel-streifen .bottom-strip { right: 12px; bottom: calc(var(--kg-unten) + 8px); }
+.hud.kg-an .rahmen-caption { visibility: hidden; }
+/* (steht der Streifen oben unter den Feldern, endet er quer vor der Tafel) */
+.hud.kg-an.hud-narrow.tafel-ecke .top-strip { width: auto; right: calc(var(--kg-rechts) + 8px); }
 /* Startszene der Reise (ui.show(false, true)): vom HUD nur der Untertitel */
 .hud.subs > :not(.bottom-strip), .hud.subs .bottom-strip > :not(.sub-bar) { display: none !important; }
 @media (min-width: 1240px) and (min-height: 561px) {
@@ -839,16 +897,20 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
    src/ui/touch.js szene setzt die Klasse am body, stehen bleiben:
    folge          BrunnenTV: Pause und Hupe (wer Walte entdeckt, hupt), unten in den Ecken; hochkant steht die Bauchbinde
                   zwischen ihnen, quer der Streifen daneben
-   szene-automat  Kaugummiautomat: Pause, Hupe (nimmt die Wette an) und sein Knopf, alle, wo sie waren: Wer dort eben
-                  getippt hat, tippt weiter
+   szene-automat  Kaugummiautomat: Das ganze Bild ist die Taste (.tc-tipp), dazu die Pause unten in der Ecke, hochkant über
+                  der Tafel neben dem Untertitel
    szene-halt     Ladestopp und Weihnachtsmarkt: die Pause, unten in der Ecke */
 body.folge .touch > :not(.t-pause, .t-horn),
-body.szene-automat .touch > :not(.t-pause, .t-horn, .t-aktion),
+body.szene-automat .touch > :not(.t-pause, .tc-tipp),
 body.szene-halt .touch > :not(.t-pause) { display: none; }
-:is(body.folge, body.szene-halt) .touch .t-small { bottom: 14px; }
-:is(body.folge, body.szene-halt) .touch .t-pause { left: 18px; }
+.touch .tc-tipp { display: none; position: fixed; inset: 0; pointer-events: auto; touch-action: none; -webkit-touch-callout: none; }
+body.szene-automat .touch .tc-tipp { display: block; }
+:is(body.folge, body.szene-automat, body.szene-halt) .touch .t-small { bottom: 14px; }
+:is(body.folge, body.szene-automat, body.szene-halt) .touch .t-pause { left: 18px; }
 @media (pointer: coarse) {
-  :is(body.folge, body.szene-halt) { --touch-top: 78px; }
+  :is(body.folge, body.szene-automat, body.szene-halt) { --touch-top: 78px; }
+  .hud.kg-an { --kg-links: 84px; }
+  body.szene-automat .hud.tafel-streifen ~ .touch .t-pause { bottom: calc(var(--kg-unten) + 8px); }
 }
 @media (pointer: coarse) and (orientation: portrait) {
   /* (der Untertitel steht neben der Pause: Darüber hält Mini Adam in kurzen Fenstern, was er gekauft hat) */
@@ -857,9 +919,10 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
   .hud.wertung-streifen .bottom-strip.tv > .brunnentv { max-width: calc(100vw - 2 * 80px); }
 }
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 480px) {
-  :is(body.folge, body.szene-halt) { --touch-top: 68px; }
-  :is(body.folge, body.szene-halt) .touch .t-small { width: 44px; height: 44px; }
-  :is(body.folge, body.szene-halt) .touch .t-pause { left: 12px; }
+  :is(body.folge, body.szene-automat, body.szene-halt) { --touch-top: 68px; }
+  :is(body.folge, body.szene-automat, body.szene-halt) .touch .t-small { width: 44px; height: 44px; }
+  :is(body.folge, body.szene-automat, body.szene-halt) .touch .t-pause { left: 12px; }
+  .hud.kg-an { --kg-links: 64px; }
   body.szene-halt .bottom-strip { max-width: calc(100vw - 2 * 62px); }
   .hud.wertung-streifen .bottom-strip.tv > .brunnentv { max-width: calc(100vw - 2 * 60px); min-height: 44px; }
 }
@@ -1639,9 +1702,15 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .miss-name { white-space: nowrap; }
 /* Reiter „Kaugummi-Heft“: Zähler, je Kammer die gezogenen Farben und Dinge, die echten Automaten, die Orte */
 .kg-sub { max-width: 760px; font-size: 14px; }
+.kg-wett-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 9px 18px; font-size: 14px; line-height: 1.35; color: #dfe2e8; }
+.kg-wett-list li { display: flex; gap: 10px; align-items: flex-start; }
+.kg-wett-list i { flex: none; width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; font: 800 12.5px/1 var(--font); color: #dfe2e8; background: rgba(255, 255, 255, 0.14); }
+.kg-wett-list .da i { color: #06240f; background: #58e08a; }
+.kg-wett-list b { color: #fff; }
+.kg-stand { color: #8df5b2; font-weight: 700; white-space: nowrap; }
 .kg-sorten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; margin: 8px 0 4px; }
 .kg-sorte { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 8px 10px; }
-.kg-sorte h3, .kg-echt h3, .kg-orte h3 { margin: 4px 0 6px; font-size: 15px; }
+.kg-sorte h3, .kg-echt h3, .kg-orte h3, .kg-wetten h3 { margin: 4px 0 6px; font-size: 15px; }
 .kg-dinge { display: flex; flex-wrap: wrap; gap: 6px 10px; }
 .kg-ding { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #e3e8f0; white-space: nowrap; }
 .kg-ding.leer { color: var(--sub); }

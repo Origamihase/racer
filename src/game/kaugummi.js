@@ -5,17 +5,17 @@
 // 1. Neben einem Automaten anhalten: Der Rand oben bietet ihn an (Taste K, auf dem Handy ein Knopf, am Gamepad der Knopf
 //    für BrunnenTV, wo kein Brunnen ist). Wie am echten Automaten kostet jede Ziehung 10 oder 20 Cent aus der Kasse des
 //    Streams; im Minus bleibt der Automat zu (Regel des Besitzers vom 25.11.: im Minus kein Geld ausgeben).
-// 2. Mini Adam steigt aus (auf den Karton aus Alsfeld, sonst käme er nicht an den Griff), und jemand im Chat bietet eine
-//    der sechs Kaugummi-Wetten an, die am 24.03.2022 in Dillich liefen – im Wortlaut des Wikis. Wer hupt, nimmt sie an
-//    (wie die Spontan-Wetten in wetten.js: Mini Adam setzt auf „Ja“, der Wettende auf „Nein“; gewinnt Mini Adam, zahlt
-//    der Wettende seinen Einsatz als Spende, sonst lacht der Chat – eigenes Geld steht nie auf dem Spiel). Ohne Hupen
-//    wetten die Zuschauer mit Kanalpunkten unter sich, wie im echten Stream. Worum es geht, wie es geht und wie es
-//    ausgeht, erklären das Sprachstudio und Mini Adam (automatenrede.js, der Eigentümer am 23.12.2026).
-// 3. Dann wird gezogen: von selbst in flottem Takt (nach den ersten Ziehungen noch flotter: Mini Adam hat den Dreh raus),
-//    mit K schneller. Die Wette „30 Kaugummis“ ist ein Geschicklichkeitsspiel: Ohne K zieht Mini Adam gemächlich und
-//    schafft es nie, jedes K bringt eine schnelle Ziehung; die Frist ist kürzer als die drei Minuten von damals.
-//    (Der Besitzer, 17.12.2026: „Automaten TV läuft ziemlich lange, ohne, dass etwas passiert“ – bis dahin stand das
-//    Angebot 7 s still, jede Ziehung dauerte 1,35 s, und das Geschicklichkeitsspiel wartete ohne K für immer.)
+// 2. Mini Adam steigt aus (auf den Karton aus Alsfeld, sonst käme er nicht an den Griff), und jemand im Chat hält gegen ihn
+//    eine der sechs Kaugummi-Wetten, die am 24.03.2022 in Dillich liefen (kaugummiwetten.js). Die Tafel am Rand sagt, was
+//    zu tun ist, und macht es vor; das Sprachstudio liest es dazu vor (automatenrede.js, der Eigentümer am 23.12.2026).
+//    Gewinnt Mini Adam, zahlt der Wettende seinen Einsatz als Spende, sonst lacht der Chat: Eigenes Geld steht nie auf dem
+//    Spiel, die Wette gilt darum immer. Mit Kanalpunkten wetten die Zuschauer mit, wie im echten Stream.
+// 3. Dann wird gezogen, und der Spieler entscheidet: Im Automaten dreht sich eine Scheibe (drehscheibe.js), bei jedem Druck
+//    fällt heraus, was gerade über dem Loch liegt. Jede Wette verlangt etwas anderes, und eine Uhr läuft mit. Drückt
+//    niemand, zieht Mini Adam selbst, blind und gemächlich: So geht die Runde immer zu Ende.
+//    (Der Eigentümer, 24.12.2026: „Die Minigames bei AutomatenTV (Kaugummis) sind generell eine sehr gute Idees. Sie sollten
+//    aber noch überarbeitet und besser erklärt werden.“ Bis dahin würfelte der Automat fünf der sechs Wetten aus, die Taste
+//    machte ihn nur schneller, und die Hupe hieß „Ja“.)
 //    Ab und zu verschwindet die Münze, ohne dass etwas kommt – ein Scambetrug (Wiki: „liegt vor, wenn trotz eingeworfener
 //    Münze kein Automateninhalt gezogen werden kann“). In Alsfeld kommt aus der rechten Säule nie etwas.
 // 4. Steht der Ausgang der Wette fest, endet die Runde: Abrechnung am Rand, alles Gezogene ins Kaugummi-Heft des Albums
@@ -25,33 +25,37 @@
 //    (MITFIEBERN) und feiert den Ausgang mit „Schöner Automat!“ und Jubel. Stimmung, Zufriedenheit und Zuschauer steigen
 //    genauso (economy.js HOEHEPUNKT, Game.hoehepunkt; Prüfstand: tools/chatstimmung-test.mjs).
 //
-// Eigener Zufall (mulberry32, je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn.
-// Was der Chat schreibt, zieht eine zweite Folge: Neue Zeilen ändern an den Wetten nichts.
+// Eigener Zufall (je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn. Was der Chat
+// schreibt und was die Tafel vormacht, zieht aus eigenen Folgen: Neue Zeilen ändern an den Wetten nichts.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
 import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES } from '../data.js';
-import { mulberry32, fmtEuro, fmtCent, kontoStand } from '../util.js';
+import { fmtEuro, kontoStand } from '../util.js';
 import { folge, stapel, verteilt, wuerfel } from '../zufall.js';
 import { places } from '../map/graph.js';
 import { FRIST } from './frist.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
-import { AutomatenRede } from './automatenrede.js';
+import { AutomatenRede, bilanz } from './automatenrede.js';
+import { Drehscheibe } from './drehscheibe.js';
+import { KG_WETTEN, KG_KAPUTT, KG_FOLGE } from './kaugummiwetten.js';
 import { hinweisTaste } from '../ui/controls.js';
 import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '../world/xxl/kaugummi.js';
 
 /**
- * Takt der Runde (Sekunden): aus – Mini Adam steigt aus (Abblenden, Schnitt, Aufblenden), angebot – so lange steht die
- * Wette am Rand, ruhig/schnell – Dauer einer Ziehung ohne bzw. mit K, routine – ohne K ab der Ziehung eingespielt,
- * mash – im Geschicklichkeitsspiel mit K, nach – die Abrechnung, ein – Mini Adam steigt ein (Abblenden, Schnitt zurück).
- * hurry: so lange nach dem letzten K bleibt es schnell (im Geschicklichkeitsspiel mashHurry).
- * remind: Steht der Wagen länger daneben, kommt der Hinweis am Rand so oft wieder. einzeln: die einzige Ziehung der ersten
- * Wette (sonst wäre die Runde vorbei, bevor man den Kaugummi gesehen hat).
- * Hört man die Stimmen, wartet die Runde auf drei Sätze (automatenrede.js), aber nie länger als …Max: das Angebot, bis die
- * Wette vorgelesen ist und danach antwort Sekunden zum Hupen blieben, die einzige Ziehung, bis man die Frage kennt, die
- * Abrechnung, bis man hört, wie es ausging.
+ * Takt der Runde (Sekunden): aus – Mini Adam steigt aus (Abblenden, Schnitt, Aufblenden) · angebot – so lange steht die
+ * Erklärung auf der Tafel, bekannt – … wenn man die Wette schon einmal gespielt hat; ein Druck startet sofort · los – so
+ * lange nach dem Start zählt noch kein Druck (der Finger ist noch vom Start auf der Taste) · selbst – hat bis dahin niemand
+ * gedrückt und drückt so lange weiter niemand, zieht Mini Adam selbst, alle takt Sekunden einmal · geduld – so lange wartet
+ * er auf die erste Ziehung, wenn erst mit ihr die Uhr beginnt · nach – der Ausgang steht auf der Tafel · ein – Mini Adam
+ * steigt ein (Abblenden, Schnitt zurück) · remind – steht der Wagen länger daneben, kommt der Hinweis am Rand so oft wieder ·
+ * doppelt – so oft kommen beim ersten Mal zwei auf einmal, wie in Dillich · anzeige – so lange braucht ein gemaltes Bild
+ * bis auf den Schirm, altesBild – älter wird es auch auf einem langsamen Gerät nicht gerechnet (sonst zählte nach einem
+ * Hänger, was längst vorbei ist).
+ * Hört man die Stimmen, wartet die Runde auf zwei Sätze (automatenrede.js), aber nie länger als …Max: die Erklärung, bis
+ * sie vorgelesen und gelesen Sekunden her ist, und den Ausgang, bis man hört, wie es ausging.
  */
 export const KG = {
-  aus: 1.3, angebot: 4, ruhig: 1.05, routine: [3, 0.85], schnell: 0.6, mash: 0.42, hurry: 1.6, mashHurry: 0.3, nach: 2.6, ein: 1.1, remind: 8, doppelt: 0.03,
-  einzeln: 2, antwort: 1.4, angebotMax: 16, frageMax: 8, nachMax: 7,
+  aus: 1.3, angebot: 4.2, bekannt: 2.8, gelesen: 0.4, angebotMax: 14, los: 0.6, selbst: 3.6, takt: 0.95, geduld: 8, nach: 2.6, nachMax: 7, ein: 1.1, remind: 8, doppelt: 0.03,
+  anzeige: 0.015, altesBild: 0.15,
 };
 
 /**
@@ -83,38 +87,8 @@ export const AUTOMATEN_TV = {
  */
 export const TIPP = { at: 150 };
 
-/**
- * Die sechs Wetten vom 24.03.2022 (Wiki, „Übersicht der Wetten“), in ihrem Wortlaut – „Adam“ heißt hier Mini Adam,
- * die Kammern beschreibend statt mit Sortennamen. n: Ziehungen, kammer: aus welcher, ja(z): steht „Ja“ fest, nein(z):
- * steht „Nein“ fest (z: { n Ziehungen, scam, farben: Zähler je Farbe, t: Sekunden seit der ersten Ziehung }). Die
- * dritte Minute der fünften Wette ist hier eine Frist von secs Sekunden (das habe ich dem Besitzer so vorgeschlagen).
- * sag: Am Rand und im Chat steht der Wortlaut, vorgelesen wird die Frage kürzer (automatenrede.js).
- */
-export const KG_WETTEN = [
-  { nr: 1, kammer: 'bunt', n: 1, frage: 'Ist der nächste gezogene Kaugummi ein roter?', sag: 'Ist der nächste Kaugummi ein roter?', ja: (z) => (z.farben.rot || 0) > 0, nein: (z) => z.n >= 1 },
-  { nr: 2, kammer: 'glibber', n: 10, frage: 'Ist unter zehn Ziehungen mindestens ein Scambetrug dabei?', sag: 'Zehn Ziehungen, ist ein Scambetrug dabei?', ja: (z) => z.scam > 0 },
-  { nr: 3, kammer: 'bunt', n: 15, frage: 'Ist unter fünfzehn Ziehungen mindestens ein Scambetrug dabei?', sag: 'Fünfzehn Ziehungen, ist ein Scambetrug dabei?', ja: (z) => z.scam > 0 },
-  {
-    nr: 4, kammer: 'bunt', n: 20, frage: 'Sind unter zwanzig Ziehungen mindestens fünf weiße Kaugummis dabei?',
-    sag: 'Zwanzig Ziehungen, sind fünf weiße Kaugummis dabei?',
-    ja: (z) => (z.farben.weiss || 0) >= 5, nein: (z) => (z.farben.weiss || 0) + (20 - z.n) < 5,
-  },
-  {
-    nr: 5, kammer: 'cola', n: 30, secs: 20, mash: true,
-    frage: 'Schafft Mini Adam es innerhalb von 20 Sekunden 30 Kaugummis zu ziehen? Es darf keine Scambetrug-Ziehung dabei sein.',
-    kurz: '30 Kaugummis in 20 Sekunden, ohne Scambetrug',
-    sag: '30 Kaugummis in 20 Sekunden, ohne Scambetrug?',
-    ja: (z) => z.n - z.scam >= 30 && z.scam === 0, nein: (z) => z.scam > 0 || z.t > 20,
-  },
-  {
-    nr: 6, kammer: 'glibber', n: 12, frage: 'Sind mindestens vier Glibber-Spielzeuge aus 12 Ziehungen gelb?',
-    sag: 'Zwölf Glibber-Spielzeuge, sind vier gelbe dabei?',
-    ja: (z) => (z.farben.gelb || 0) >= 4, nein: (z) => (z.farben.gelb || 0) + (12 - z.n) < 4,
-  },
-];
-
-/** Einsatz des Wettenden nach seiner Chance (p: wie wahrscheinlich „Ja“ ist): je unwahrscheinlicher, desto mehr. */
-export const EINSATZ = [[0.3, 15], [0.5, 10], [1.01, 5]];
+/** Was die Tafel gleich nach dem Druck ruft (drehscheibe.js urteil); ein leeres Fach heißt immer Scambetrug. */
+export const KG_RUF = { genau: 'Genau richtig!', treffer: 'Treffer!', frueh: 'Zu früh!', spaet: 'Zu spät!', daneben: 'Daneben!', leer: 'Scambetrug!' };
 
 /** Was Chat, Sprachstudio und Rand dazu sagen – jede Zeile mit Bezug zu einem echten Kaugummi-Stream des Wikis. */
 export const KG_TEXT = {
@@ -195,7 +169,8 @@ export const KG_TEXT = {
     'Stundenlang könnte ich da zuschauen 😍🍬', 'Eskalation am Kaugummiautomaten! 🥳', 'Hallo Mama, guck mal, Automaten-TV! 👋', 'Automat des Tages 🍬🏆',
     'Applaus für Mini Adam am Griff! 👏👏👏', '🍬🍬🍬',
   ],
-  angebot: ['Wette! {frage} Ich sage Nein und setze {betrag} 🎲', '{betrag} auf Nein: {frage} 😏', 'Kanalpunkte reichen mir nicht. {frage} {betrag} auf Nein 🤝'],
+  // ({gegen}: die Antwort, auf die der Wettende setzt)
+  angebot: ['Wette! {frage} Ich sage {gegen} und setze {betrag} 🎲', '{betrag} auf {gegen}: {frage} 😏', 'Kanalpunkte reichen mir nicht. {frage} {betrag} auf {gegen} 🤝'],
   scam: [
     'SCAMBETRUG! 😂', 'Münze weg, nichts da: Scambetrug!', 'Scambetrug liegt vor! 🚨', 'Klassischer Scambetrug 😂',
     '„… wir haben einen Scambetrug aufgedeckt.“ 🕵️😂', // QtIUi7hYbXo 8:52
@@ -205,20 +180,23 @@ export const KG_TEXT = {
   doppelt: ['Zwei auf einmal! Wie gleich zu Beginn in Dillich 😮', 'Zwei für den Preis von einem 🍬'],
   ja: ['Kanalpunkte auf Ja ausgezahlt 🎉', 'Ja! Wer hätte das gedacht 😮'],
   nein: ['Nein, wie alle sechs Wetten in Dillich 😄', 'Kanalpunkte auf Nein ausgezahlt 😎', '„Nicht verzagen, nochmal wagen.“ 🍀'], // c5ParSIlrFY 2:33
-  passant: '🍬 Ein Passant fragt nach der Kameratechnik. Mini Adam schenkt ihm ein paar Kaugummis.',
+  passant: '🍬 Ein Passant fragt nach der Kameratechnik und bekommt Kaugummis.',
   reutlingen: ['Und wenn jemand fragt: Wir kommen aus Reutlingen 😄'],
 };
+
+/**
+ * Die Kammern, die das Heft zählt: aus denen eine Wette zieht. (Bis 24.12.2026 stand dort auch das Kleinspielzeug. Um das ging
+ * in Dillich keine Wette, die vier Sorten fehlten darum für immer.)
+ */
+export const HEFT_KAMMERN = Object.entries(KAMMER).filter(([k]) => KG_WETTEN.some((w) => w.kammer === k));
 
 /** Zahlen des Hefts: Automaten der Karte, davon benutzt, Sorten und Farben gesammelt. */
 export function heftCounts(h) {
   const orte = automatenOrte();
   const keys = new Set(orte.map((p) => p.key));
   const used = Object.keys(h.o).filter((k) => keys.has(k)).length;
-  let sorten = 0;
-  for (const [k, K] of Object.entries(KAMMER)) for (const f of Object.keys(K.farben)) sorten += h.f[k + ':' + f] ? 1 : 0;
-  let alle = 0;
-  for (const K of Object.values(KAMMER)) alle += Object.keys(K.farben).length;
-  return { automaten: orte.length, benutzt: used, sorten, alle, z: h.z, s: h.s, r: h.r, w: h.w, d: h.d };
+  const sorten = HEFT_KAMMERN.flatMap(([k, K]) => Object.keys(K.farben).map((f) => h.f[k + ':' + f] || 0));
+  return { automaten: orte.length, benutzt: used, sorten: sorten.filter((n) => n > 0).length, alle: sorten.length, z: h.z, s: h.s, r: h.r, w: h.w, d: h.d };
 }
 
 /** Name eines gezogenen Dings: „roter Kaugummi“, „gelbes Glibber-Spielzeug“, „Cola-Kugel“, „Flummi“. */
@@ -234,54 +212,23 @@ export function dingName(kammer, f) {
   return kammer === 'glibber' ? `${adj}${end}s ${K.ding}` : `${adj}${end}r ${K.ding}`;
 }
 
-/** Farbe nach Gewichten (r: Zufallszahl 0 … 1). */
-function farbe(farben, r) {
-  let acc = 0;
-  const keys = Object.keys(farben);
-  for (const k of keys) {
-    acc += farben[k];
-    if (r < acc) return k;
-  }
-  return keys[keys.length - 1];
-}
+export { heftOf, cleanHeft, KG_WETTEN };
 
-/**
- * Wie wahrscheinlich „Ja“ bei einer Wette w an einer Kammer ist, ohne Wissen um eine kaputte Säule (so schätzt es der
- * Wettende): gerechnet mit festem Zufall, immer gleich. Die fünfte zählt als halb und halb (Geschick).
- */
-export function chanceJa(w) {
-  if (w.mash) return 0.5;
-  const K = KAMMER[w.kammer];
-  const rnd = mulberry32(4242 + w.nr);
-  let ja = 0;
-  const N = 600;
-  for (let i = 0; i < N; i++) {
-    const z = { n: 0, scam: 0, farben: {}, t: 0 };
-    for (let k = 0; k < w.n; k++) {
-      z.n++;
-      if (rnd() < K.scam) z.scam++;
-      else {
-        const f = farbe(K.farben, rnd());
-        z.farben[f] = (z.farben[f] || 0) + 1;
-      }
-      if (w.ja(z)) {
-        ja++;
-        break;
-      }
-      if (w.nein && w.nein(z)) break;
-    }
-  }
-  return ja / N;
-}
-export { heftOf, cleanHeft };
-const CHANCE = new Map(KG_WETTEN.map((w) => [w.nr, chanceJa(w)]));
-
-/** Eine Ziehung c im Stand z der Runde zählen (pulled, und offenGeld an einer Kopie): Zahl, Scambetrug, Farben. */
+/** Eine Ziehung c im Stand z der Runde zählen (und nachher an einer Kopie): Zahl, Scambetrug, Farben. */
 function zaehle(z, c) {
   z.n++;
   if (c.scam) z.scam++;
   else z.farben[c.f] = (z.farben[c.f] || 0) + (c.doppelt ? 2 : 1);
 }
+
+/** Steht die Antwort auf die Wette w beim Stand z fest ('ja' | 'nein'), oder ist sie noch offen (null)? */
+export function antwort(w, z) {
+  if (w.ja(z)) return 'ja';
+  return (w.nein && w.nein(z)) || z.n >= w.n ? 'nein' : null;
+}
+
+/** Unter welchem Schlüssel das Heft die Wette w zählt: ihre Nummer, die an der kaputten Säule in Alsfeld für sich. */
+const imHeft = (w) => (w.kaputt ? 'alsfeld' : w.nr);
 
 export class Kaugummi {
   /** g: das Spiel (Game). */
@@ -295,6 +242,7 @@ export class Kaugummi {
   reset(seed) {
     this.rnd = folge((seed ^ 0x6b61) >>> 0);
     this.chatRnd = folge((seed ^ 0x2f1d) >>> 0);
+    this.vorRnd = folge((seed ^ 0x51d3) >>> 0); // die Scheibe, mit der die Tafel vormacht, wie es geht
     this.stapel = new Map(); // je Vorrat an Zeilen (pick)
     this.run = null;
     this.rede.reset();
@@ -306,8 +254,8 @@ export class Kaugummi {
     this.atv = false; // Automaten-TV war in diesem Stream schon dran (oder ist entfallen)
     this.n = Math.floor(this.rnd() * 1000) + 500;
     this.stats = { runden: 0, ziehungen: 0, scam: 0, ausgaben: 0, gewonnen: 0 };
-    // die zuletzt gefragte Wette je Automat: nie zweimal dieselbe hintereinander
-    this.lastNr = 0;
+    // die zuletzt gespielte Wette: nie zweimal dieselbe hintereinander
+    this.last = null;
   }
 
   /** Läuft gerade eine Runde (Mini Adam ist ausgestiegen)? */
@@ -333,27 +281,50 @@ export class Kaugummi {
     return Math.round(w.n * KAMMER[w.kammer].preis * 100) / 100;
   }
 
-  /** Die Wetten, die an diesem Automaten gehen (ihre Kammer hat er). In Alsfeld die über die rechte Säule. */
+  /**
+   * Die Wetten, die an diesem Automaten gehen (ihre Kammer hat er). In Alsfeld geht es zuerst um die kaputte rechte Säule;
+   * die übrigen Wetten um ihre Kammer entfallen dort, aus ihr kommt ja nie etwas.
+   */
   wettenFor(a) {
-    const has = (k) => a.kammern.includes(k);
-    let list = KG_WETTEN.filter((w) => has(w.kammer) && w.nr !== this.lastNr);
-    if (a.defekt >= 0) {
-      const kaputt = a.kammern[a.defekt];
-      const dort = list.filter((w) => w.kammer === kaputt);
-      if (dort.length) list = dort;
-    }
-    return list.length ? list : KG_WETTEN.filter((w) => has(w.kammer));
+    const kaputt = a.defekt >= 0 ? a.kammern[a.defekt] : null;
+    if (kaputt === KG_KAPUTT.kammer && this.last !== KG_KAPUTT) return [KG_KAPUTT];
+    const alle = KG_WETTEN.filter((w) => a.kammern.includes(w.kammer) && w.kammer !== kaputt);
+    const andere = alle.filter((w) => w !== this.last);
+    return andere.length ? andere : alle;
   }
 
   /**
-   * Taste K (Knopf, Gamepad): neben einem Automaten beginnt die Runde, in einer Runde wird schneller gezogen (bzw. im
-   * Geschicklichkeitsspiel einmal gezogen), im Angebot geht es ohne Wette los. Vor dem Automaten tut K nichts: Anhalten
-   * muss der Spieler selbst (TIPP). Gibt true zurück, wenn K etwas tat.
+   * Welche Wette aus list als Nächstes dran ist: erst jede einmal, die leichteste zuerst (KG_FOLGE), danach gewürfelt, und
+   * dabei öfter eine, die noch nicht geschafft ist.
+   */
+  naechsteWette(list) {
+    const h = heftOf(this.g.save || {});
+    const neu = KG_FOLGE.map((nr) => list.find((w) => w.nr === nr)).find((w) => w && !h.v[imHeft(w)]);
+    if (neu) return neu;
+    const offen = list.filter((w) => !h.g[imHeft(w)]);
+    const aus = offen.length && this.rnd() < 2 / 3 ? offen : list;
+    return aus[Math.floor(this.rnd() * aus.length)];
+  }
+
+  /**
+   * Taste K (Knopf, Gamepad): neben einem Automaten beginnt die Runde, steht die Erklärung da, geht es los, und beim Ziehen
+   * fällt heraus, was über dem Loch liegt. Vor dem Automaten tut K nichts: Anhalten muss der Spieler selbst (TIPP). Gibt
+   * true zurück, wenn K etwas tat.
    */
   press() {
-    if (this.run) return this.pressInRun();
+    const R = this.run;
+    if (R) {
+      if (R.phase === 'angebot') this.phase('ziehen', true);
+      else if (R.phase === 'ziehen') this.zieh(true);
+      return true;
+    }
     const o = this.offer();
     return o ? this.start(o) : false;
+  }
+
+  /** Die Hupe in der Runde: Mini Adam steht draußen, sie ist darum dieselbe Taste wie K. true: Sie ist verbraucht. */
+  horn() {
+    return !!this.run && this.press();
   }
 
   /**
@@ -414,11 +385,10 @@ export class Kaugummi {
     // aber bis 22.12.2026 fiel das Los auch auf eine zu teure – „Kein Kleingeld“, und der Automat war für diese Durchfahrt
     // erledigt (Rüttel-Probe, Verschiebung 5: 4 € in der Kasse, die Wette um 30 Kaugummis kostet 6 €)
     const list = this.wettenFor(a).filter((x) => canBuy(konto, Kaugummi.kosten(x)));
-    const w = list[Math.floor(this.rnd() * list.length)];
+    const w = list.length ? this.naechsteWette(list) : null;
     // der Hinweis „🍬 Kaugummiautomat: Taste K“ ist hier erledigt (beide Zweige nehmen ihn weg): offerHint darf im
     // nächsten Bild nicht noch einmal alles mit dem Schlüssel 'kaugummi' wegnehmen. (Code-Audit 11 R50-K3, 20.12.2026:
-    // So verschwand „🍬 Kein Kleingeld“ im Bild nach K, der Spieler sah den Hinweis nur gehen; nach der Runde ebenso die
-    // Abrechnung am Rand, wenn sie noch stand.)
+    // So verschwand „🍬 Kein Kleingeld“ im Bild nach K, der Spieler sah den Hinweis nur gehen.)
     this.hint = false;
     if (!w) {
       this.done.add(sec);
@@ -426,22 +396,25 @@ export class Kaugummi {
       g.ui.toast(shopLocked(konto) ? KG_TEXT.zu : KG_TEXT.kleingeld, 'bad', 'kaugummi');
       return true;
     }
-    this.lastNr = w.nr;
+    this.last = w;
     this.done.add(sec);
     g.ui.dropKey('kaugummi');
     g.world.hold(sec);
     const p = places[a.place];
     // die Spalte: vor der Kammer der Wette (die erste von links, die sie hat; in Alsfeld die kaputte)
-    let col = a.defekt >= 0 && a.kammern[a.defekt] === w.kammer ? a.defekt : a.kammern.indexOf(w.kammer);
-    if (col < 0) col = 0;
-    const p0 = CHANCE.get(w.nr);
-    // Kanalpunkte des Chats: mehr auf Nein, wenn Ja unwahrscheinlich ist (mit etwas Laune)
-    const jaPct = Math.round(Math.min(85, Math.max(12, 100 * p0 + (this.rnd() - 0.5) * 24)));
-    const stake = EINSATZ.find(([q]) => p0 < q)[1];
+    const col = w.kaputt ? a.defekt : Math.max(0, a.kammern.indexOf(w.kammer));
     this.run = {
-      a, sec, w, col, p, t0: g.t, phase: 'aus', phaseT: g.t, stake, jaPct, name: viewerNameAt(this.n++),
-      accepted: false, z: { n: 0, scam: 0, farben: {}, t: 0 }, items: [], cur: null, first: null, fastUntil: -1,
-      ergebnis: null, kosten: 0, pulls: 0, chatT: g.t + MITFIEBERN.ab, zuschauer: 0,
+      a, sec, w, col, p, t0: g.t, phase: 'aus', phaseT: g.t, name: viewerNameAt(this.n++),
+      // der Einsatz des Wettenden, und wie viele Prozent im Chat an Mini Adam glauben (Kanalpunkte)
+      stake: w.einsatz, glaubt: Math.round(w.glaubt + (this.rnd() - 0.5) * 16),
+      // hat man sie schon einmal gespielt (dann steht die Erklärung kürzer da)?
+      bekannt: heftOf(g.save || {}).v[imHeft(w)] > 0,
+      z: { n: 0, scam: 0, farben: {}, t: 0 }, items: [], ergebnis: null, geschafft: false, bilanz: '', kosten: 0, pulls: 0,
+      // die Scheibe (drehscheibe.js), was gerade fällt, der letzte Druck, der Zuruf auf der Tafel, ab wann die Uhr läuft, so
+      // viel Zeit hat diese Ziehung, dann (selbst) zieht Mini Adam, und ob ein Spieler mitmacht
+      S: null, faellt: [], letzte: null, druckT: -Infinity, ruf: null, uhrT: null, zeit: 0, selbst: Infinity, spielt: false, fest: false,
+      gezeigt: null, // von wann das zuletzt gezeigte Bild der Tafel ist (tafel)
+      chatT: g.t + MITFIEBERN.ab, zuschauer: 0,
     };
     this.stats.runden++;
     const R = this.run;
@@ -474,101 +447,145 @@ export class Kaugummi {
     if (!tv) this.jubel(KG_TEXT.ruf, 1, 0.4, 0.7, offen);
     this.jubel(KG_TEXT.los, tv ? 3 : 4, 0.8, 3.8, offen);
     this.rede.beginnt(R, tv);
-    g.ui.wette(this.row());
+    // (die Tafel sagt, wie die Wette steht; eine Spontan-Wette in der Jobliste ruht so lange)
+    g.ui.wette(null);
     return R;
   }
 
-  /** K in der Runde. */
-  pressInRun() {
+  /** Die Runde kommt in die Phase p. spieler: Jemand hat gedrückt, er ist also da. */
+  phase(p, spieler = false) {
     const R = this.run;
     const g = this.g;
-    if (R.phase === 'angebot') {
-      this.phase('ziehen');
-      return true;
-    }
-    if (R.phase !== 'ziehen') return true;
-    // die laufende Ziehung wird schneller fertig, die nächsten auch (im Geschicklichkeitsspiel: nur die nächste)
-    const kurz = R.w.mash ? KG.mash : KG.schnell;
-    R.fastUntil = g.t + (R.w.mash ? KG.mashHurry : KG.hurry);
-    if (R.cur) R.cur.dur = Math.min(R.cur.dur, Math.max(g.t - R.cur.t0 + 0.08, kurz));
-    else this.pull();
-    return true;
-  }
-
-  /** Die Hupe in der Runde: Steht das Angebot, gilt die Wette. Gibt true zurück, wenn die Hupe dafür verbraucht ist. */
-  horn() {
-    const R = this.run;
-    if (!R) return false;
-    if (R.phase === 'angebot') {
-      R.accepted = true;
-      const g = this.g;
-      g.ui.dropKey('kaugummiWette');
-      g.ui.toast(`🤝 Wette gilt: ${R.w.kurz || R.w.frage}`, 'good', 'kaugummiWette', null, FRIST.antwort);
-      this.say(this.pick(WETTEN_LINES.top), R.name);
-      g.audio?.chime?.();
-      this.phase('ziehen');
-      return true;
-    }
-    // in der Runde ist die Hupe still (Mini Adam steht draußen)
-    return true;
-  }
-
-  phase(p) {
-    const R = this.run;
-    const g = this.g;
+    const { w } = R;
     R.phase = p;
     R.phaseT = g.t;
     if (p === 'angebot') {
-      const w = R.w;
-      const key = g.hornKey();
-      // (auf dem Handy kurz und mit der Frage, wie das Sprachstudio sie vorliest: Der ganze Satz stand dort in bis zu acht
-      // Zeilen auf Mini Adams Augen. Wer wettet, steht im Chat und im Untertitel)
-      const text = g.touchUI ? `🎲 Wette um ${fmtEuro(R.stake)}: ${w.sag} Ja: Hupen (${key})` : `🎲 ${R.name} wettet ${fmtEuro(R.stake)} auf Nein: ${w.frage} Annehmen (Ja): Hupen (${key})`;
-      // (es steht, bis gezogen wird: Mit dem Ziehen geht es weg. Ohne Stimmen sind das nur KG.angebot Sekunden, darum sofort)
-      g.ui.toast(text, 'info', 'kaugummiWette', null, { ...FRIST.angebot(KG.angebotMax), sofort: true });
-      this.rede.angebot();
-      this.say(fillTemplate(this.pick(KG_TEXT.angebot), { frage: w.frage, betrag: fmtEuro(R.stake) }), R.name);
+      // die Tafel macht es vor: dieselbe Scheibe, und die Taste drückt im richtigen Moment (vormachen)
+      R.S = new Drehscheibe(w.rad, this.vorRnd, g.t);
+      R.vorT = null;
+      this.say(fillTemplate(this.pick(KG_TEXT.angebot), { frage: w.frage, gegen: w.seite === 'ja' ? 'Nein' : 'Ja', betrag: fmtEuro(R.stake) }), R.name);
     } else if (p === 'ziehen') {
-      // (das Angebot geht weg; hat die Hupe es angenommen, hat horn es schon durch „🤝 Wette gilt“ ersetzt – das bleibt
-      // stehen. Code-Audit 11 R50-K2, 20.12.2026: Hier ging auch die Bestätigung weg, sie stand kein einziges Bild.)
-      if (!R.accepted) g.ui.dropKey('kaugummiWette');
-      // im Geschicklichkeitsspiel: sagen, was zu tun ist (ohne K zieht Mini Adam zu gemächlich)
-      if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : hinweisTaste('kaugummi', g.device, true)} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette', null, { ...FRIST.jetzt, sofort: true });
+      const los = g.t + KG.los;
+      R.S = new Drehscheibe(w.rad, this.rnd, g.t);
+      R.S.frei = Math.max(R.S.frei, los);
+      Object.assign(R, { faellt: [], letzte: null, ruf: null, druckT: -Infinity, spielt: spieler });
+      // (die Uhr läuft ab dem Start, bei der fünften ab der ersten Ziehung)
+      if (w.secs && !w.abDruck) R.uhrT = los;
+      this.frist(KG.selbst);
       this.rede.zieht();
-      g.ui.wette(this.row());
     }
   }
 
-  /** Eine Ziehung beginnen: Münze rein (aus der Kasse), Griff drehen; was herauskommt, steht jetzt schon fest. */
-  pull() {
+  // --- vormachen und ziehen -----------------------------------------------------------------------------------------
+
+  /** So geht’s (nur auf der Tafel): Die Scheibe dreht sich, und jemand drückt immer im richtigen Moment. */
+  vormachen() {
+    const R = this.run;
+    const { S } = R;
+    const { t } = this.g;
+    S.tick(t);
+    R.faellt = R.faellt.filter((c) => t < c.t0 + c.dur);
+    if (R.vorT !== null && t >= R.vorT) {
+      const c = S.druck(R.vorT) || S.druck(t);
+      R.vorT = null;
+      if (c) {
+        R.druckT = t;
+        R.faellt.push({ ...c, fach: c.i, t0: t, dur: c.fall, scam: c.f === null });
+        S.durchgang(t + c.fall);
+      }
+    }
+    // (an der kaputten Säule ist kein Fach das richtige: Da drückt sie irgendwann)
+    if (R.vorT === null) R.vorT = S.naechstes(t + 0.3) ?? (R.w.kaputt ? Math.max(t, S.frei) + 1 : null);
+  }
+
+  /**
+   * Bis wann die nächste Ziehung Zeit hat, ab dem Moment, in dem man wieder drücken kann: ohne Uhr die Frist der Wette, mit
+   * Uhr so lange, wie sie läuft (vor der ersten Ziehung der fünften KG.geduld). Lässt sie jemand verstreichen, zieht Mini
+   * Adam – und danach allein weiter, in seinem Takt, bis wieder jemand drückt. sonst: so lange wartet er, wenn niemand
+   * mitspielt.
+   */
+  frist(sonst = KG.takt) {
+    const R = this.run;
+    const { w } = R;
+    const ab = Math.max(this.g.t, R.S.frei);
+    R.zeit = R.spielt ? (w.frist ?? (R.uhrT === null ? KG.geduld : Infinity)) : sonst;
+    R.selbst = ab + R.zeit;
+  }
+
+  /** Der Stand der Runde, wenn alles gelandet ist, was gerade fällt. */
+  nachher() {
+    const R = this.run;
+    const z = { ...R.z, farben: { ...R.z.farben } };
+    for (const c of R.faellt) zaehle(z, c);
+    return z;
+  }
+
+  /**
+   * Eine Ziehung: Münze rein (aus der Kasse), und heraus fällt, was über dem Loch liegt. spieler: Jemand hat gedrückt; sonst
+   * zieht Mini Adam selbst.
+   */
+  zieh(spieler) {
     const R = this.run;
     const g = this.g;
-    const K = KAMMER[R.w.kammer];
-    if (R.first === null) R.first = g.t;
-    const kaputt = R.a.defekt >= 0 && R.col === R.a.defekt;
-    const scam = kaputt || this.rnd() < K.scam;
-    const f = scam ? null : farbe(K.farben, this.rnd());
-    // gleich die erste kann zwei auf einmal bringen (wie in Dillich: zwei Kaugummis für 10 Cent)
-    const doppelt = !scam && R.pulls === 0 && this.rnd() < KG.doppelt;
-    // bezahlt: still in die Kasse (die Abrechnung am Rand kommt am Ende der Runde)
+    const { w, S } = R;
+    const { t } = g;
+    // (steht der Ausgang mit dem fest, was gerade fällt, oder ist die Uhr abgelaufen, zählt kein Druck mehr)
+    if (R.fest || (R.uhrT !== null && t - R.uhrT > w.secs)) return;
+    if (spieler) R.druckT = t;
+    // (gedrückt hat man auf das Bild, das zuletzt zu sehen war)
+    const c = spieler ? S.druck(t, R.gezeigt === null ? undefined : Math.max(t - KG.altesBild, R.gezeigt - KG.anzeige)) : S.druck(t, t, 0);
+    if (!c) return;
+    const K = KAMMER[w.kammer];
+    if (R.uhrT === null && w.secs) R.uhrT = t;
+    // bezahlt: still in die Kasse (was die Runde gekostet hat, steht am Ende auf der Tafel)
     g.money -= K.preis;
     g.breakdown.Kaugummiautomat = Math.round(((g.breakdown.Kaugummiautomat || 0) - K.preis) * 100) / 100;
     R.kosten = Math.round((R.kosten + K.preis) * 100) / 100;
     R.pulls++;
-    const fast = g.t < R.fastUntil;
-    const takt = R.w.n === 1 ? KG.einzeln : R.w.mash || R.pulls <= KG.routine[0] ? KG.ruhig : KG.routine[1];
-    R.cur = { i: R.pulls, t0: g.t, dur: fast ? (R.w.mash ? KG.mash : KG.schnell) : takt, scam, f, doppelt, kammer: R.w.kammer, kaputt };
     this.stats.ziehungen++;
     this.stats.ausgaben = Math.round((this.stats.ausgaben + K.preis) * 100) / 100;
+    const scam = c.f === null;
+    // gleich die erste kann zwei auf einmal bringen (wie in Dillich: zwei Kaugummis für 10 Cent)
+    const doppelt = !scam && R.pulls === 1 && this.rnd() < KG.doppelt;
+    R.letzte = { i: R.pulls, fach: c.i, t0: t, dur: c.fall, f: c.f, gut: c.gut, urteil: c.urteil, scam, doppelt, kammer: w.kammer, kaputt: !!w.kaputt };
+    R.faellt.push(R.letzte);
+    // der Zuruf kommt mit dem Druck: So lernt man, ob es zu früh oder zu spät war (wo jedes volle Fach recht ist, zählt die
+    // Tafel nur mit)
+    if (scam || w.rad.ziel) R.ruf = { text: KG_RUF[scam ? 'leer' : c.urteil], gut: scam ? !!w.kaputt : c.gut, t };
+    const z = this.nachher();
+    // (so weit ist die Wette mit dieser Ziehung, 0 … 1: Jeder Treffer klingt höher als der davor, scenes/kaugummi-ton.js)
+    R.letzte.q = Math.min(1, w.hat(z) / w.soll);
+    R.fest = antwort(w, z) !== null;
+    if (!R.fest) this.rede.gedrueckt(R.letzte, spieler);
+    R.spielt = spieler;
+    this.frist();
   }
 
-  /** Die Ziehung ist fertig: was herauskam, zählt (Wette, Heft, Chat). */
-  pulled() {
+  /** Je Bild beim Ziehen: Was fällt, landet, die Uhr läuft, und drückt niemand, zieht Mini Adam. */
+  tickZiehen() {
+    const R = this.run;
+    const { w, z, S } = R;
+    const { t } = this.g;
+    S.tick(t);
+    while (R.faellt.length && t >= R.faellt[0].t0 + R.faellt[0].dur) {
+      this.gelandet(R.faellt.shift());
+      if (R.phase !== 'ziehen') return;
+    }
+    if (R.uhrT !== null) {
+      z.t = Math.max(0, t - R.uhrT);
+      if (!R.faellt.length && antwort(w, z)) return void this.result(antwort(w, z));
+    }
+    if (t < R.selbst || !S.bereit(t)) return;
+    // (im Takt der fünften Wette greift er nicht ins Leere: Er ist nur zu gemächlich)
+    if (w.rad.fluss && !w.rad.ziel && !w.rad.deckel && !S.gut(Math.round(S.lage(t)))) return;
+    this.zieh(false);
+  }
+
+  /** Eine Ziehung liegt in der Klappe: Sie zählt (Wette, Heft, Chat). */
+  gelandet(c) {
     const R = this.run;
     const g = this.g;
-    const c = R.cur;
-    R.cur = null;
-    const z = R.z;
+    const { z, w, S } = R;
     zaehle(z, c);
     const h = heftOf(g.save || {});
     h.z++;
@@ -578,7 +595,7 @@ export class Kaugummi {
       h.s++;
       this.stats.scam++;
       g.eco.cheer('scambetrug');
-      this.say(this.pick(c.kaputt && R.a.echt === 'alsfeld' && z.scam === 1 ? KG_TEXT.scamDefekt : KG_TEXT.scam));
+      this.say(this.pick(c.kaputt && z.scam === 1 ? KG_TEXT.scamDefekt : KG_TEXT.scam));
     } else {
       const n = c.doppelt ? 2 : 1;
       R.items.push({ kammer: c.kammer, f: c.f, n });
@@ -589,73 +606,56 @@ export class Kaugummi {
         this.say(this.pick(KG_TEXT.doppelt));
       }
     }
-    if (R.first !== null) z.t = g.t - R.first;
     this.rede.gezogen(c);
-    g.ui.wette(this.row());
-    this.decide();
+    const r = antwort(w, z);
+    if (r) return this.result(r);
+    S.setzeStand(w.stand(z), g.t);
+    // (mit Deckeln: Nach fünf Ziehungen gehen sie auf, und andere Fächer sind leer)
+    if (!R.faellt.length && S.durchgang(g.t)) this.frist();
   }
 
   /**
-   * Was cutShort noch an Geld bucht (Euro; Game.interim): den Einsatz einer angenommenen Wette, die mit der Ziehung
-   * entschieden wird, die gerade läuft – sonst 0. (Code-Audit 11 R57-A2, 20.12.2026: „Neustart“ und der Zwischenstand
-   * buchten ohne ihn, „Stream beenden“ im selben Moment mit – 10 € Unterschied, Simulator Keim 9 in Alsfeld.)
+   * Was cutShort noch an Geld bucht (Euro; Game.interim): den Einsatz des Wettenden, wenn das, was gerade fällt, die Wette
+   * gewinnt – sonst 0. (Code-Audit 11 R57-A2, 20.12.2026: „Neustart“ und der Zwischenstand buchten ohne ihn, „Stream
+   * beenden“ im selben Moment mit – 10 € Unterschied, Simulator Keim 9 in Alsfeld.)
    */
   offenGeld() {
     const R = this.run;
-    const c = R && R.cur;
-    if (!c || !R.accepted) return 0;
-    const z = { ...R.z, farben: { ...R.z.farben } };
-    zaehle(z, c);
-    if (R.first !== null) z.t = this.g.t - R.first;
-    return R.w.ja(z) ? R.stake : 0;
+    if (!R || R.phase !== 'ziehen' || !R.faellt.length) return 0;
+    return antwort(R.w, this.nachher()) === R.w.seite ? R.stake : 0;
   }
 
-  /** Steht der Ausgang fest (oder sind alle Ziehungen durch), endet das Ziehen. */
-  decide() {
-    const R = this.run;
-    const w = R.w;
-    const z = R.z;
-    let r = null;
-    if (w.ja(z)) r = 'ja';
-    else if ((w.nein && w.nein(z)) || z.n >= w.n) r = 'nein';
-    if (r) this.result(r);
-  }
-
-  /** Ausgang der Runde: Wette, Abrechnung am Rand, Chat, Heft. */
+  /** Ausgang der Runde ('ja' | 'nein', die Antwort auf die Wette): Tafel, Geld, Chat, Heft. */
   result(r) {
     const R = this.run;
     const g = this.g;
+    const { w } = R;
     R.ergebnis = r;
+    R.geschafft = r === w.seite;
     R.phase = 'fertig';
     R.phaseT = g.t;
     const zuletzt = R.items.at(-1);
-    this.rede.ausgang(r, zuletzt ? dingName(zuletzt.kammer, zuletzt.f) : '');
+    R.bilanz = bilanz(w, R.z, zuletzt ? dingName(zuletzt.kammer, zuletzt.f) : '', R.letzte?.urteil);
+    this.rede.ausgang(R.bilanz);
     const h = heftOf(g.save || {});
     h.r++;
-    g.ui.wette(null);
+    const nr = imHeft(w);
+    h.v[nr] = (h.v[nr] || 0) + 1;
     if (R.kosten > 0) g.ui.money(-R.kosten, 'Kaugummiautomat');
     g.audio?.coin?.();
-    const what = R.z.scam ? ` · ${R.z.scam} Scambetrug` : '';
-    const parts = R.z.n === 1 ? '1 Ziehung' : `${R.z.n} Ziehungen`;
-    g.ui.toast(`🍬 ${parts}${what} · −${fmtCent(R.kosten)}`, 'info', 'kaugummi');
     // der Höhepunkt der Runde: Der Chat ist so begeistert wie beim Ruf „Schöner Brunnen!“ (Game.brunnenCall)
     R.zuschauer = g.viewers;
     g.eco.cheer('kaugummi');
     g.hoehepunkt?.();
-    if (R.accepted && r === 'ja') {
+    if (R.geschafft) {
       h.w++;
+      h.g[nr] = (h.g[nr] || 0) + 1;
       this.stats.gewonnen++;
-      g.ui.toast(`🎲 Wette gewonnen! ${R.name} zahlt ${fmtEuro(R.stake)}`, 'good', 'kaugummiWette');
       this.say(this.pick(WETTEN_LINES.verloren), R.name);
       g.eco.cheer('wetteGewonnen');
-      const text = R.w.kurz || R.w.frage;
-      g.laterGeld(1.2, R.stake, () => g.donate(R.name, R.stake, '', { label: 'Wetten', line: fillTemplate(this.pick(WETTEN_LINES.zahlt), { name: R.name, betrag: fmtEuro(R.stake), text }) }));
-    } else if (R.accepted) {
-      g.ui.toast(`🎲 Wette verloren: ${R.w.kurz || R.w.frage}`, 'info', 'kaugummiWette');
-      this.say(this.pick(WETTEN_LINES.gewonnen), R.name);
-    } else {
-      this.say(this.pick(r === 'ja' ? KG_TEXT.ja : KG_TEXT.nein));
-    }
+      g.laterGeld(1.2, R.stake, () => g.donate(R.name, R.stake, '', { label: 'Wetten', line: fillTemplate(this.pick(WETTEN_LINES.zahlt), { name: R.name, betrag: fmtEuro(R.stake), text: w.kurz }) }));
+    } else this.say(this.pick(WETTEN_LINES.gewonnen), R.name);
+    g.later(1.6, () => this.say(this.pick(r === 'ja' ? KG_TEXT.ja : KG_TEXT.nein)));
     this.jubel(KG_TEXT.schoen, 3, 0.6, 3.1);
     this.jubel(KG_TEXT.jubel, 4, 3.4, 6.4);
     // wie in Dillich: ein Passant fragt nach der Technik und bekommt Kaugummis geschenkt; selten die Ausrede mit Reutlingen
@@ -676,24 +676,11 @@ export class Kaugummi {
     this.rede.tick();
     const t = g.t - R.phaseT;
     if (R.phase === 'aus' && t >= KG.aus) this.phase('angebot');
-    else if (R.phase === 'angebot' && t >= KG.angebot && (this.rede.angebotDurch(KG.antwort) || t >= KG.angebotMax)) this.phase('ziehen');
-    else if (R.phase === 'ziehen') {
-      // das Geschicklichkeitsspiel endet mit seiner Frist
-      if (R.w.mash && R.first !== null && !R.cur) {
-        R.z.t = g.t - R.first;
-        if (R.z.t > R.w.secs) return this.result('nein');
-      }
-      if (R.cur && g.t >= R.cur.t0 + R.cur.dur) this.pulled();
-      // (bei einer einzigen Ziehung käme der Ausgang sonst vor der Frage)
-      if (this.run && R.phase === 'ziehen' && !R.cur && (R.w.n > 1 || this.rede.wetteGesagt() || t >= KG.frageMax)) this.pull();
-      if (R.w.mash && R.first !== null && R.phase === 'ziehen') {
-        const left = Math.max(0, Math.ceil(R.w.secs - (g.t - R.first)));
-        if (left !== R.left) {
-          R.left = left;
-          g.ui.wette(this.row());
-        }
-      }
-    } else if (R.phase === 'fertig' && t >= KG.nach && (this.rede.ausgangGesagt() || t >= KG.nachMax)) {
+    else if (R.phase === 'angebot') {
+      if (t >= (R.bekannt ? KG.bekannt : KG.angebot) && (this.rede.angebotDurch(KG.gelesen) || t >= KG.angebotMax)) this.phase('ziehen');
+      else this.vormachen();
+    } else if (R.phase === 'ziehen') this.tickZiehen();
+    else if (R.phase === 'fertig' && t >= KG.nach && (this.rede.ausgangGesagt() || t >= KG.nachMax)) {
       R.phase = 'ein';
       R.phaseT = g.t;
     } else if (R.phase === 'ein' && t >= KG.ein) this.finish();
@@ -739,11 +726,11 @@ export class Kaugummi {
     if (g.wetten?.bet) g.ui.wette(g.wetten.row());
   }
 
-  /** Endet der Stream mitten in der Runde: Gezogen und bezahlt ist, was gezogen ist; der Rand wird leer. */
+  /** Endet der Stream mitten in der Runde: Gezogen und bezahlt ist, was gezogen ist. */
   cutShort() {
     const R = this.run;
     if (!R) return;
-    if (R.cur) this.pulled();
+    if (R.phase === 'ziehen') while (R.phase === 'ziehen' && R.faellt.length) this.gelandet(R.faellt.shift());
     this.run = null;
     this.rede.endet();
   }
@@ -759,15 +746,45 @@ export class Kaugummi {
     this.hint = o;
   }
 
-  /** Die Zeile in der Jobliste: Wette, Stand der Ziehungen, Kanalpunkte bzw. Einsatz; im Geschicklichkeitsspiel die Frist. */
-  row() {
+  /**
+   * Was die Tafel in diesem Bild zeigt (ui/automatentafel.js), oder null, wenn Mini Adam noch im Wagen sitzt:
+   * phase · w die Wette · regel, kniff mit der Taste des Geräts · S die Scheibe, t die Spielzeit · hat von soll ·
+   * uhr – so viel ist übrig (0 … 1, null: läuft nicht), sek – … in Sekunden · los – so weit ist die Zeit bis zum Start um
+   * (0 … 1) · faellt, letzte, ruf, druckT (siehe run) · name, stake, glaubt die Wette des Chats · geschafft, kosten, alle –
+   * die Nummern der Wetten, die man schon einmal geschafft hat.
+   */
+  tafel() {
     const R = this.run;
-    if (!R || R.phase === 'fertig' || R.phase === 'ein') return null;
-    const w = R.w;
-    const what = R.accepted ? `${fmtEuro(R.stake)} von ${R.name}` : `Kanalpunkte: ${R.jaPct} % Ja`;
-    const left = w.mash && R.first !== null ? Math.max(0, Math.ceil(w.secs - (this.g.t - R.first))) : null;
-    const done = w.mash ? R.z.n - R.z.scam : R.z.n;
-    return { text: `🍬 ${w.kurz || w.frage} (${what})`, progress: Math.min(1, done / w.n), left };
+    if (!R || R.phase === 'aus' || R.phase === 'ein') return null;
+    const g = this.g;
+    const { w, z } = R;
+    const { t } = g;
+    R.gezeigt = t;
+    const druck = g.touchUI ? 'Tippe' : `Drück ${hinweisTaste('kaugummi', g.device, true)}`;
+    const zieht = R.phase === 'ziehen';
+    let [uhr, sek] = [null, null];
+    if (zieht && w.secs) {
+      sek = R.uhrT === null ? w.secs : Math.max(0, w.secs - Math.max(0, t - R.uhrT));
+      uhr = sek / w.secs;
+    } else if (zieht && R.zeit > KG.takt) uhr = Math.min(1, Math.max(0, (R.selbst - t) / R.zeit));
+    const H = heftOf(g.save || {});
+    return {
+      phase: R.phase, phaseT: R.phaseT, w, t, taste: g.touchUI ? null : hinweisTaste('kaugummi', g.device, true),
+      regel: fillTemplate(w.regel, { druck }), kniff: fillTemplate(w.kniff, { druck }),
+      S: R.S, hat: Math.min(w.soll, w.hat(z)), n: z.n, uhr, sek, los: R.phase === 'angebot' ? this.bisLos() : null,
+      faellt: R.faellt, letzte: R.letzte, ruf: R.ruf, druckT: R.druckT, spielt: R.spielt,
+      name: R.name, stake: R.stake, glaubt: R.glaubt, geschafft: R.geschafft, bilanz: R.bilanz, kosten: R.kosten,
+      alle: KG_WETTEN.filter((x) => H.g[imHeft(x)]).map((x) => x.nr),
+    };
+  }
+
+  /** Wie weit die Zeit bis zum Start von selbst um ist (0 … 1): die Erklärung, bis sie gelesen oder vorgelesen ist. */
+  bisLos() {
+    const R = this.run;
+    const t = this.g.t - R.phaseT;
+    const min = R.bekannt ? KG.bekannt : KG.angebot;
+    // (dauert ein Satz länger als geschätzt, bleibt der Balken stehen, er läuft nie zurück)
+    return (R.los = Math.max(R.los || 0, Math.min(1, t / Math.max(min, t + this.rede.angebotNoch()))));
   }
 
   /** Für den Abspann: was die Automaten in diesem Stream gebracht und gekostet haben. */
@@ -784,10 +801,4 @@ export class Kaugummi {
     if (!this.stapel.has(list)) this.stapel.set(list, stapel(wuerfel(this.chatRnd), list));
     return this.stapel.get(list)(passt);
   }
-}
-
-/** Die Ziehung gerade (für die Szene): Anteil 0 … 1 der laufenden, oder null. */
-export function ziehungJetzt(run, t) {
-  const c = run && run.cur;
-  return c ? { ...c, k: Math.min(1, Math.max(0, (t - c.t0) / c.dur)) } : null;
 }

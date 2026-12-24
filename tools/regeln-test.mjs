@@ -361,7 +361,10 @@ REGELN.forEach((r, i) => {
     return zitate.find((z) => z.w.filter((w) => da.has(w)).length >= 0.8 * z.w.length) || null;
   };
   ok(zitate.length > 300, `nur ${zitate.length} Zitate in „…“ gefunden: liest die Prüfung noch richtig?`);
-  const treffer = sprech.filter((t) => !ICH_DARF[t.text]).map((t) => [t, ungequotet(t.text)]).filter(([, z]) => z);
+  // (was in der Szene an der Parklücke gesprochen wird: mit seiner Stimme und als Untertitel, nicht im Chat)
+  const [{ LADEN_SZENE }, { MARKT_SZENE }, { SCAMTUETE }] = await Promise.all(['../src/data-platzladen.js', '../src/data-weihnachtsmarkt.js', '../src/data-funde.js'].map((d) => import(d)));
+  const gesprochen = new Set([...Object.values(LADEN_SZENE), ...Object.values(MARKT_SZENE)].flatMap((s) => [...s.rede.map(([, text]) => text), s.dazu]).concat(SCAMTUETE.map((e) => e.satz)));
+  const treffer = sprech.filter((t) => !ICH_DARF[t.text] && !gesprochen.has(t.text)).map((t) => [t, ungequotet(t.text)]).filter(([, z]) => z);
   ok(!treffer.length, `Mini Adam schreibt nie im Chat – seine Sätze nur in „…“ (Eigentümer 08.12.):\n${treffer.slice(0, 12).map(([t, z]) => `    ${t.datei}:${t.zeile}  „${t.text.slice(0, 100)}“  ← Zitat ${z.wo} „${z.q.slice(0, 60)}“`).join('\n')}`);
   for (const x of Object.keys(ICH_DARF)) ok(sprech.some((t) => t.text === x), `ICH_DARF: „${x}“ gibt es nicht mehr – Ausnahme streichen`);
   // Gegenprobe: die Zeile aus R4 schlägt an, dasselbe als Zitat nicht
@@ -438,9 +441,11 @@ REGELN.forEach((r, i) => {
 // folgten 15,7 % der Werte 0xRRGGBB der Palette. Die Zeichnungen auf Canvas nachgezogen am 22.12.2026 (SkylineTV-LIVE-Stadt).
 // Die Werte 0xRRGGBB angehoben am 23.12.2026 mit den neuen Menschen (kit/garderobe.js): Außerhalb liegen sieben weniger als
 // vorher, dazu stehen 21 Werte der Palette nicht mehr als Zahl da, sondern als PAL.…: Die zählen hier nicht mehr mit.
+// Beide nachgezogen am 24.12.2026 mit den Dörfern am Straßenrand: Putz, Holz, Stein, Dächer und Blumen stehen als Tafeln in
+// palette.js.
 export const STAND = {
-  '0x': { ausserhalb: 3260, von: 3773 }, // 86,4 % außerhalb
-  '#': { ausserhalb: 379, von: 566 }, // 67,0 % außerhalb (Zeichnungen auf Canvas)
+  '0x': { ausserhalb: 3807, von: 4545 }, // 83,8 % außerhalb
+  '#': { ausserhalb: 371, von: 571 }, // 65,0 % außerhalb (Zeichnungen auf Canvas)
 };
 const farben = inventur();
 const pa = palettenAnteil(farben);

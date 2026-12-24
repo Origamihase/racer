@@ -100,7 +100,7 @@ export function installPruefstand() {
     get kaugummi() {
       return kgRun;
     },
-    /** Der Einkauf am Weihnachtsmarkt, wie die Szene ihn hält (scenes/marktkauf.js mkRun): on, run, Figur, Mitbringsel. */
+    /** Der Einkauf an der Parklücke, wie die Szene ihn hält (scenes/marktkauf.js mkRun): on, run, Figur, Mitbringsel. */
     get markt() {
       return mkRun;
     },

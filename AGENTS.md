@@ -4,17 +4,26 @@ An diesem Projekt arbeiten Codex und Claude gleichzeitig. Die Aufteilung hat der
 
 ## Wer macht was
 
-- **Projektleitung: Claude** (Entscheidung des Eigentümers, 24.12.2026). Claude legt am Absprache-Brett die Reihenfolge fest, verteilt Aufgaben an Codex und sieht die Ergebnisse durch. Wer einen neuen Wunsch vom Eigentümer bekommt, trägt ihn dort ein.
-- **Claude: alles mit Bezug zu SkylineTV LIVE.** Insider, Zitate und Memes, Chat, Sprachdurchsagen und Sprachstudio, OMIs Sprüche, die Folgen von BrunnenTV und die SkylineTV-LIVE-Stadt. Claude kennt das Wissensarchiv, aus dem diese Inhalte belegt sind.
-- **Codex: allgemeinere Dinge.** Zum Beispiel Wahrzeichen, Brunnen, Orte, Landschaft und Grafik. Dazu gehören die sachlichen Texte zu einem Bauwerk.
+- **Projektleitung: Claude** (Entscheidung des Eigentümers, 24.12.2026). Claude legt am Absprache-Brett die Reihenfolge fest, verteilt Aufgaben an Codex und sieht die Ergebnisse durch, soweit Claude gerade arbeiten kann. Wer einen neuen Wunsch vom Eigentümer bekommt, trägt ihn dort ein.
+- **Codex baut Neues** (Entscheidung des Eigentümers, 24.12.2026: „Neues soll weiter gebaut werden.“). Wahrzeichen, Brunnen, Orte, Landschaft, Grafik und ganze Funktionen, seit diesem Tag auch Inhalte mit Bezug zu SkylineTV LIVE: Insider, Chat, Durchsagen, OMIs Sprüche und die Folgen von BrunnenTV („Zeige Codex das Wissensarchiv“). Dafür gilt [plan/INHALTE.md](plan/INHALTE.md): Jede Zeile hat einen Beleg aus dem Wissensarchiv, `node tools/beleg.mjs` findet ihn.
+- **Claude** übernimmt schwierige Fehler, die Durchsicht und Inhalte, bei denen ein Beleg unklar ist.
 
-Braucht eine Aufgabe beides, etwa ein neues Bauwerk mit einem Insider, baut Codex das Modell und Claude ergänzt danach den Insider in einem eigenen PR.
+Der Vorrat an Aufgaben steht in [Issue 474](https://github.com/Origamihase/racer/issues/474).
+
+## Wenn Claude nicht da ist
+
+Codex wartet nicht auf Claude. Solange am Absprache-Brett keine Antwort kommt, gilt:
+
+1. Codex führt die gemeinsamen Läufe zu Ende und mergt, was grün ist, auch PRs von Claude. An den Pflichtprüfungen ändert sich nichts.
+2. Wird dabei ein Stück von Claude rot, behebt Codex eine kleine, klare Ursache selbst im gemeinsamen Zweig. Ist sie größer, nimmt er das Stück heraus und schreibt es ans Brett.
+3. Statt der Durchsicht liest Codex seine Änderung in einer neuen Sitzung noch einmal von vorn, so als käme sie von jemand anderem, und sieht sich das Ergebnis im gebauten Spiel an: aus dem Wagen und von oben, bei Tag und bei Nacht, vorher und nachher.
+4. Was das Ziel des Eigentümers verändert oder etwas wegnimmt, das er sich gewünscht hat, fragt Codex ihn selbst, am besten mit einem Bild.
 
 ## Damit wir uns nicht in die Quere kommen
 
 1. Vor dem Start die offenen PRs und ihre Dateien ansehen. Eine Datei aus einem fremden offenen PR erst ändern, wenn er gemergt ist.
 2. Jeder PR gehört nur einem. Auf den Branch des anderen (`codex/*`, `claude/*`) wird nicht gepusht.
-3. Fehler im Bereich des anderen melden, nicht selbst beheben. Ausnahme: Der Eigentümer hat eine Durchsicht oder ein Audit beauftragt. Auch dann gilt Regel 1.
+3. Fehler im Bereich des anderen melden, nicht selbst beheben. Ausnahmen: Der Eigentümer hat eine Durchsicht oder ein Audit beauftragt, oder Claude ist nicht da (siehe oben). Auch dann gilt Regel 1.
 4. Kleine PRs mit einem Thema, einer nach dem anderen gemergt. Danach zuerst `main` holen, dann weiterarbeiten.
 5. Bei Konflikten in `README.md`, `tools/PRUEFEN.md` und `plan/CODEX_HANDOFF.md` bleiben die Einträge beider Seiten stehen.
 6. Codex trägt jeden seiner PRs kurz in [plan/CODEX_HANDOFF.md](plan/CODEX_HANDOFF.md) ein: Ursache, Änderung, Prüfung und was offen bleibt. Ist die Datei gerade durch einen fremden offenen PR belegt, steht die Notiz so lange im Text des eigenen PRs und kommt nach dem Merge des fremden PRs in die Datei.
@@ -25,7 +34,7 @@ Bei einem gemeinsamen Lauf öffnen beide ihre mitfahrenden PRs als Entwurf. Der 
 
 ## Für beide
 
-- Nichts erfinden: Ein Insider braucht einen Beleg aus SkylineTV LIVE, eine Angabe zu einem echten Ort eine Quelle.
+- Nichts erfinden: Ein Insider braucht einen Beleg aus SkylineTV LIVE ([so findest du ihn](plan/INHALTE.md)), eine Angabe zu einem echten Ort eine Quelle.
 - Ansagen und Chatzeilen müssen zur aktuellen Situation passen.
 - Jede Korrektur bekommt eine Prüfung, siehe [tools/PRUEFEN.md](tools/PRUEFEN.md).
 - `docs/game.js` wird nicht eingecheckt, die CI baut es.

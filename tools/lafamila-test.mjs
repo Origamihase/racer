@@ -119,12 +119,14 @@ const plan = townPlan(K, S0);
   ok(plan.items.some((it) => it.name === 'laFamila'), 'in Gifhorn steht kein La Famila');
   for (const p of places) if (p !== GIFHORN) ok(laFamilaOf(sektion(p, 0)) === null, `${p.name}: ein zweiter Hausmeister`);
   ok(laFamilaOf(null) === null && laFamilaOf({ kind: 'land' }) === null, 'La Famila auf der Landstraße');
-  // Hausmeister, Verbotsschild und Pylon stehen frei von allem, was dort steht, auch vom kleinsten Weihnachtsmarkt
-  // Deutschlands (data-weihnachtsmarkt.js), auf der Durchfahrt und dort, wo die Fahrt in Gifhorn beginnt
+  // Hausmeister, Verbotsschild und Pylon stehen frei von allem, was dort steht, auch vom Laden an der Parkbucht
+  // (data-platzladen.js) und vom kleinsten Weihnachtsmarkt Deutschlands (data-weihnachtsmarkt.js), auf der Durchfahrt und
+  // dort, wo die Fahrt in Gifhorn beginnt
   for (const [wo, sec] of [['Durchfahrt', S0], ['Startort', START]]) {
     const { mitte } = laFamilaOf(sec);
     const [sonst, advent] = ['', 'winter'].map((markt) => townPlan(K, sec, markt));
     ok(advent.items.some((it) => it.name === 'xmasSchildGifhorn'), `${wo}: Im Advent steht in Gifhorn kein Weihnachtsmarkt, die Prüfung sieht ihn nicht`);
+    ok(sonst.items.some((it) => /^platz/.test(it.name)), `${wo}: An der Parkbucht in Gifhorn steht kein Laden, die Prüfung sieht ihn nicht`);
     const q = sonst.squares.find((sq) => sq.kind === 'main');
     ok(Math.abs(mitte - (q.u0 + q.u1) / 2) < 1 && sonst.items.some((it) => it.name === 'laFamila' && Math.abs(-it.z - mitte) < 10), `${wo}: Der Platz liegt bei u ${(q.u0 + q.u1) / 2}, der Hausmeister rechnet mit ${mitte}`);
     for (const [zeit, ort] of [['', sonst], ['winter', advent]]) {
@@ -139,10 +141,9 @@ const plan = townPlan(K, S0);
           ok(Math.abs(f.cx - x) >= hw + bx || Math.abs(-f.cz - u) >= hd + bz, `${wo}${zeit && ' im Advent'}: ${wer} steckt in ${it.name} (x ${f.cx.toFixed(1)}, u ${(-f.cz).toFixed(1)})`);
         }
       }
-      // … und von Mini Adams Wagen, wo immer er dort hinkommt (plan.js limitsFor), auch in der Parkbucht am Weihnachtsmarkt
+      // … und von Mini Adams Wagen, wo immer er dort hinkommt (plan.js limitsFor), auch in der Parkbucht
       // (Codex, 22.12.2026: Der Hausmeister stand mitten in ihrer Einfahrt). Gebaut steht er, wo laFamilaOf es sagt.
-      const bucht = buchtOf(sec);
-      ok(!!bucht === !!zeit, `${wo}${zeit && ' im Advent'}: ${bucht ? 'eine' : 'keine'} Parkbucht, die Prüfung sieht nicht richtig hin`);
+      ok(buchtOf(sec), `${wo}${zeit && ' im Advent'}: keine Parkbucht, die Prüfung sieht nicht richtig hin`);
       const da = buildLaFamila(K, laFamilaOf(sec)).group.children.find((o) => o.name.startsWith('Hausmeister')).position;
       ok(Math.abs(da.x - xm) < 1e-6 && Math.abs(da.z + um) < 1e-6, `${wo}: Gebaut steht der Hausmeister bei x ${da.x}, u ${-da.z}`);
       const trip = { s: 0, x: 9, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
