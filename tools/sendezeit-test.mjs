@@ -1,12 +1,13 @@
 // Prüfstand der Sendezeit (Audit 9, Befunde ZA1, ZA2/ZT5, ZA4, ZT6, 16.12.2026). Das Spiel zählt zwei Zeiten: die
 // Spielsekunden (Game.t) und die Uhr der Reise (Game.clock in Minuten ab 0 Uhr des Starttags; die Sendezeit
-// Game.airtime zählt ab 10 Uhr). Die Uhr läuft auf der Autobahn rund sechsmal so schnell. Was der Spieler als Zeit liest
+// Game.airtime zählt ab 10 Uhr). Die Uhr läuft auf der Autobahn rund zehnmal so schnell. Was der Spieler als Zeit liest
 // – die Uhr im HUD, „Sendezeit“ in Pause und Abspann, „Ankunft“ im Navi –, ist die Uhr der Reise; jede Zeitangabe, die
 // er daneben liest, muss zu ihr passen:
 //   1. Quelltext: keine Stunden oder Minuten der Sendezeit aus Spielsekunden (this.t / 3600, g.t > 3600 …),
 //   2. die Stichworte lange (nach einer Stunde Sendezeit) und rekord (vor 14 Stunden 36 Minuten) gelten genau dann,
-//   3. Hugo nennt die Stunde der Uhr und mit „fehlen nur noch N Stunden“ die Sendezeit bis zum Rekord; jede Zeile über
-//      den Rekord kommt nur, solange er vor uns liegt – und am ersten Abend um 20 Uhr nennt Hugo ihn,
+//   3. Hugo meldet sich zu jeder vollen Stunde, von der ersten nach dem Start an, nennt die Stunde der Uhr und zu jeder
+//      geraden mit „fehlen nur noch N Stunden“ die Sendezeit bis zum Rekord; jede Zeile über den Rekord kommt nur, solange
+//      er vor uns liegt,
 //   4. die Wette aufs Navi-Ziel: Ihre Frist liegt nicht vor der Ankunft, die das Navi in der Uhr nennt, und entschieden
 //      wird sie nach der Uhr (gewonnen nur, wenn die Uhr nicht mehr Minuten lief, als die Wette erlaubte),
 //   5. Abspann: Die Achse der Einschaltquote endet bei der Sendezeit der Abrechnung, jede Folge steht bei ihrer Uhrzeit,
@@ -120,6 +121,9 @@ const ends = [];
 
 const facts = { lange: [0, 0], stunden: [0, 0], rekord: [0, 0] };
 let probe = -1;
+// jede Stunde der Uhr, die im Stream beginnt (ab 0 Uhr des Starttags; eine Fähre überspringt welche)
+const stunden = [];
+let stunde = Math.floor(g.clock / 60);
 // bis die Uhr am zweiten Abend 20 Uhr vorbei ist (Sendezeit 34 h, der Rekord lange geknackt), und weiter, bis es fünf
 // Folgen gibt, eine davon nach Mitternacht: Meist sind es bis dahin 24 bis 32. Am 22.12.2026 fuhr ein Stream von New York
 // über Chicago nach Seattle, kam auf acht und war zwischen 21:43 Uhr und 17:08 Uhr am nächsten Tag an keinem Brunnen.
@@ -140,6 +144,7 @@ while ((g.clock < 24 * 60 + 20 * 60 + 5 || !genug()) && g.t < 8 * 3600 && !g.ove
   // die Wette aufs Navi-Ziel kommt, sobald sie passt, und wird angenommen; andere Angebote verfallen
   if (!g.wetten.offer && !g.wetten.bet && WETTEN.ziel.ok(g)) g.wetten.next = Math.min(g.wetten.next, g.t);
   if (g.wetten.offer && g.wetten.offer.kind === 'ziel' && !g.wetten.bet) g.honk();
+  if (Math.floor(g.clock / 60) !== stunde) stunden.push((stunde = Math.floor(g.clock / 60)));
   // --- 2. die Stichworte der Sendezeit, alle 10 s ---
   if (Math.floor(g.t / 10) !== probe) {
     probe = Math.floor(g.t / 10);
@@ -176,9 +181,9 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
         // (seit dem XXL-Stream von 2025, 24 Stunden 23 Minuten, ist es der Rekord von damals: Code-Audit 11 R70-A3)
         ok(/Rekord von 2021\b/.test(text), `Hugo „${text}“ nennt den Rekord ohne sein Jahr`);
       }
-      // (zu einer geraden Stunde ab 19 Uhr, nach einer Stunde Sendezeit und vor dem Rekord, nennt Hugo ihn)
+      // (zu einer geraden Stunde, nach einer Stunde Sendezeit und vor dem Rekord, nennt Hugo ihn; um 22 Uhr ist Sendeschluss)
       const h = stunde(at);
-      if (h >= 19 && h % 2 === 0 && h !== 22 && air(at) > 3600 && air(at) < REKORD) ok(!!m, `Hugo um ${uhr(at.clock)} Uhr bei Sendezeit ${std(air(at))} ohne den Rekord: „${text}“`);
+      if (h % 2 === 0 && h !== 22 && h !== 0 && air(at) > 3600 && air(at) < REKORD) ok(!!m, `Hugo um ${uhr(at.clock)} Uhr bei Sendezeit ${std(air(at))} ohne den Rekord: „${text}“`);
     }
     if (REKORD_SATZ.test(text)) ok(air(at) < REKORD, `„${text}“ bei Sendezeit ${std(air(at))} – der Rekord ist längst geknackt`);
     for (const tags of tagOf.get(text) || []) {
@@ -190,7 +195,11 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
       if (tags.includes('rekord')) ok(air(at) < REKORD, `„${text}“ [rekord] bei Sendezeit ${std(air(at))}`);
     }
   }
-  ok(said.hugo >= 10 && said.rekord >= 1 && said.lange >= 1, `Zu wenig gesehen: ${JSON.stringify(said)} (Hugo zur vollen Stunde, seine Rekord-Zeile am ersten Abend, Sätze nach einer Stunde Sendezeit)`);
+  // (keine volle Stunde ohne ihn und keine doppelt. Code-Audit 11 R79-A1, 24.12.2026: Von 10 bis 19 Uhr schwieg er)
+  const gemeldet = S.log.chat.filter((x) => x.bot === 'hugo' && x.at.t > 5).map((x) => Math.floor(x.at.clock / 60));
+  for (const h of stunden) ok(gemeldet.filter((x) => x === h).length === 1, `Hugo um ${h % 24} Uhr am ${h >= 24 ? 'zweiten' : 'ersten'} Tag: ${gemeldet.filter((x) => x === h).length}× statt einmal`);
+  ok(stunden.length >= 25 && stunden[0] === START / 60 + 1 && gemeldet[0] === stunden[0], `Hugo: zuerst um ${gemeldet[0]} Uhr, die erste volle Stunde war ${stunden[0]} Uhr, ${stunden.length} volle Stunden`);
+  ok(said.hugo >= 25 && said.rekord >= 4 && said.lange >= 1, `Zu wenig gesehen: ${JSON.stringify(said)} (Hugo zur vollen Stunde, seine Rekord-Zeile, Sätze nach einer Stunde Sendezeit)`);
 }
 
 // --- 4. Die Wette aufs Navi-Ziel in der Uhr ----------------------------------------------------------------------------

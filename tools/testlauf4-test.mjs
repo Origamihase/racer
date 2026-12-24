@@ -7,8 +7,9 @@
 //    index.html, style.css, build.mjs und main.js.
 // 8. „Gegenverkehr außerhalb der Autobahn“: Auf Orts- und Landstraßen kommen in der Gegenspur Autos entgegen
 //    (world/xxl/gegenverkehr.js), im Ort 40–50 km/h, draußen 70–95 km/h, ab und zu ein Transporter; nie auf der
-//    Autobahn, nie an einer Brunneninsel, höchstens GEGEN.max zugleich. Wer in seiner Spur bleibt, wird nie berührt;
-//    wer in der Gegenspur steht, vor dem halten sie an, und wer hineinfährt, rempelt (ein Ereignis 'crash').
+//    Autobahn, an einer Brunneninsel links um sie herum (genauer: gegenverkehr-test), höchstens GEGEN.max zugleich. Wer
+//    in seiner Spur bleibt, wird nie berührt; wer in der Gegenspur steht, vor dem halten sie an, und wer hineinfährt,
+//    rempelt (ein Ereignis 'crash').
 // 7. „Parkende Autos sollten kein aktives Rücklicht haben“: Die geparkten Autos am Straßenrand und in den Parks
 //    (kit/street.js parkAuto, seit Paket B7 im Bauplan des Verkehrs) haben dunkle Rücklichter und graue Scheinwerfer,
 //    nah wie fern; es leuchtet nur der fahrende Verkehr.
@@ -73,7 +74,7 @@ import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenve
 import { backFog } from '../src/world/sky.js';
 import { APPEAR } from '../src/world/traffic.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
-import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
+import { autoTarget, squareOf, SQUARE } from '../src/world/xxl/plan.js';
 import { Group, Color } from 'three';
 import { wagenFlaechen } from './lib/stehwagen.mjs';
 import { CHEER } from '../src/game/economy.js';
@@ -773,7 +774,7 @@ console.log('8. Gegenverkehr:');
   trip.setTarget(goals[gi]);
   const G = new Gegenverkehr(null, { rnd: mulberry32(5), make });
   const P = { s: trip.s, x: trip.x, speed: 0, len: 4.7, w: 1.92 };
-  const st = { steps: 0, wrong: 0, fast: 0, lane: 0, crash: 0, max: 0, km: { stadt: 0, land: 0 }, seen: { stadt: new Set(), land: new Set() }, kinds: {}, ab: 0, island: 0, born: [], grown: [], weg: [] };
+  const st = { steps: 0, wrong: 0, fast: 0, lane: 0, crash: 0, max: 0, km: { stadt: 0, land: 0 }, seen: { stadt: new Set(), land: new Set() }, kinds: {}, ab: 0, insel: 0, platz: new Set(), born: [], grown: [], weg: [] };
   const vorbei = new Map(); // wer schon vorbei ist → so weit ist er hinter dem Wagen (m)
   let t = 0;
   // (45 min: so viele Entgegenkommende, dass auch Transporter und Wohnmobile dabei sind)
@@ -798,11 +799,14 @@ console.log('8. Gegenverkehr:');
       if (ahead && !at) st.wrong++;
       const csec = c.sec;
       if (!twoWay(csec)) st.ab++;
-      const q = csec.kind === 'stadt' ? squareOf(csec) : null;
-      if (q && ahead && Math.abs(c.s - q.s) < q.r + 4) st.island++;
+      // am Brunnenplatz links um die Insel herum, sonst in der Mitte seiner Spur
+      const q = squareOf(csec);
+      const amPlatz = q && Math.abs(c.s - q.s) < q.r + SQUARE.run;
+      if (amPlatz) st.platz.add(c);
+      if (amPlatz && Math.hypot(c.x - q.x, c.s - q.s) < q.r + c.w / 2) st.insel++;
       const lim = twoWay(csec) === 'stadt' ? 50 : 95;
       if (c.speed > lim / 3.6 + 0.01) st.fast++;
-      if (Math.abs(c.x - oncomingX(csec)) > 0.45) st.lane++;
+      if (!amPlatz && Math.abs(c.x - oncomingX(csec)) > 0.45) st.lane++;
       st.seen[twoWay(csec) || 'stadt'].add(c);
       st.kinds[c.kind] = (st.kinds[c.kind] || 0) + 1;
       // er wächst aus der Straße (traffic.js APPEAR), statt im Ort vor dem Nebel aus dem Nichts aufzutauchen
@@ -824,7 +828,8 @@ console.log('8. Gegenverkehr:');
   const nS = st.seen.stadt.size;
   const nL = st.seen.land.size;
   ok(nS >= 5 && nL >= 5, `zu wenig Gegenverkehr: ${nS} im Ort, ${nL} draußen`);
-  ok(st.wrong === 0 && st.ab === 0 && st.island === 0, `Gegenverkehr am falschen Ort: ${st.wrong}× außerhalb, ${st.ab}× ohne Gegenspur, ${st.island}× an der Brunneninsel`);
+  ok(st.wrong === 0 && st.ab === 0 && st.insel === 0, `Gegenverkehr am falschen Ort: ${st.wrong}× außerhalb, ${st.ab}× ohne Gegenspur, ${st.insel}× auf der Brunneninsel`);
+  ok(st.platz.size >= 3, `Am Brunnenplatz kommen ihm nur ${st.platz.size} entgegen`);
   ok(st.fast === 0 && st.lane === 0, `Gegenverkehr zu schnell ${st.fast}×, neben der Spur ${st.lane}×`);
   ok(st.crash === 0, `${st.crash} Rempler, obwohl der Wagen in seiner Spur blieb`);
   ok(st.max <= GEGEN.max, `${st.max} Fahrzeuge zugleich (höchstens ${GEGEN.max})`);

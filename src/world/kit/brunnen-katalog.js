@@ -154,7 +154,7 @@ export const ORTSBRUNNEN = {
   'Osaka': { name: 'Utsubo-Kaskade', kinds: ['fountainBamboo'], fig: 'feldstein', stone: 'basalt', mat: 'bunt', extra: 'ortsmodell', bau: { typ: 'wasserhang' } },
   'Osijek': { name: 'Wasserplatz von Osijek', kinds: ['fountainRing'], fig: 'rosette', stone: 'basalt', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'feld', nx: 5, nz: 3, h: 3.7 } },
   'Palma': { name: 'Font de les Tortugues', kinds: ['fountainObelisk'], fig: 'schildkroete', stone: 'muschel', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'palma' } },
-  'Perth (Schottland)': { name: 'Trinkbrunnen', kinds: ['fountainWallace'], fig: 'rohr', stone: 'basalt', mat: 'bronze', extra: 'ortsmodell', stoff: 'Gusseisen', bau: { typ: 'trink', nase: true, gold: true } },
+  'Perth (Schottland)': { name: 'Weavers Well', kinds: ['fountainMarket'], fig: 'feldstein', stone: 'grau', mat: 'stein', extra: 'ortsmodell', stoff: 'Naturstein', bau: { typ: 'weber' } },
   'Petersberg': { name: 'Petrus im Kreis', kinds: ['fountainMarket'], fig: 'petrusbaum', stone: 'rot', mat: 'dunkel', extra: 'ortsmodell', stoff: 'Stein und Bronze', bau: { typ: 'petrusplatz' } },
   'Petra': { name: 'Nymphäum von Petra', kinds: ['fountainTrough'], fig: 'esche', stone: 'rot', mat: 'bunt', extra: 'ortsmodell', bau: { typ: 'ruine' } },
   'Pfungstadt': { name: 'Wasserzeile', kinds: ['fountainMarket'], fig: 'rosette', stone: 'sand', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'rechteck', w: 5.56, d: 1.23, nx: 6, n: 1, h: 1.17 } },

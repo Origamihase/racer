@@ -201,7 +201,7 @@ function ok(cond, msg) {
       weiter(SATZ_PAUSE * 1000 - 1);
       ok(saetze.length === 1, 'Das Studio beginnt ohne Satzpause');
       weiter(2);
-      ok(saetze.length === 2 && saetze[1]?.text === begruessung, 'Streambegrüßung fehlt nach der Ansage');
+      ok(saetze.length === 2 && saetze[1]?.text === aussprache(begruessung), 'Streambegrüßung fehlt nach der Ansage');
       saetze[1]?.onend();
       weiter(300);
       // Nach BrunnenTV wartet OMIs Akku-Hinweis auf ihren eigenen letzten Satz der Folge. Auch eine

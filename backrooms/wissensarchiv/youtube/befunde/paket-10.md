@@ -475,11 +475,11 @@ Kurzinhalt: DreamHack Hannover, Teil 3: Adams Meet & Greet mit 0-€-Scheinen, G
 - [Fakt] 19:17 – Stand zur Stammzellspende-Typisierung (Speichelprobe) – Adam wirbt: „Leute sollen sich gefälligst typisieren lassen, es kann Leben retten“. [kein Gag – Gesundheit]
 - [Person] 19:57 – Knochen (Event-Moderator, „Legende“), hat nach 20 Jahren das Mikro an den Nagel gehängt, organisiert jetzt hinter den Kulissen; erstes Event mit 70.000 Besuchern.
 
-## Rosin bricht Sendung vorzeitig ab! Betreiber erzählen wie es wirklich war (c75Xdy4OaVI, Stream 2023-01-08, hochgeladen 2023-01-17, video)
+## Rosin bricht Sendung vorzeitig ab! Betreiber erzählen wie es wirklich war (c75Xdy4OaVI, Stream 2023-01-06/08, hochgeladen 2023-01-17, video)
 https://youtu.be/c75Xdy4OaVI
 Kurzinhalt: Adam reagiert auf eine abgebrochene „Rosins Restaurants“-Folge und besucht am Sonntag das Gasthaus Schütz in Oberkleen (Hessen). Die Wirte Hartmut und Verena erzählen ausführlich, wie Dreh und Darstellung abliefen; Adam isst Pizza und hausgemachte Nudeln.
-- [Fakt] 0:00 – Format: Adam schaut TV-Sendungen und besucht danach den gezeigten Ort („wir gucken gleich, ob der Laden noch existiert, wenn ja, besuche ich ihn am Sonntag“).
-- [Gag] 0:42 – Begrüßung: „Verehrte Damen und Herren, herzlich willkommen, hier ist SkylineTV LIVE, der kleine Livestream am Sonntagnachmittag, ganz kleines Dörfchen für zwischendurch“.
+- [Fakt] 0:40 – Zwei Streams in einem Video: Am Freitag schaut Adam zu Hause mit dem Chat eine Folge der Restaurantsendung, am Sonntag fährt er hin: „wir gucken gleich nach, nicht spoilern, ob der Laden noch existiert. Wenn ja, dann besuche ich den gerne am Sonntag.“ (Whisper)
+- [Gag] 0:48 – Begrüßung in Oberkleen: „Verehrte Damen und Herren, herzlich willkommen, hier ist SkylineTV Live. Es ist der kleine Livestream am Sonntagnachmittag, ein ganz kleiner Dorfstream für zwischendurch.“ (Whisper)
 - [Ort] 0:50 – Oberkleen (Langgöns, Hessen), Gasthaus Schütz mit Original-Zigarettenautomat; kein Bahnhof – „25 Minuten Bus“, obwohl die Sendung Bahnanreise suggerierte.
 - [Gag] 1:06 – Wortspiel mit dem Namen des Fernsehkochs: „Es riecht nach Rosinen. Ich kann es nicht mehr riechen gerade.“ – „Ich rieche auch nichts von dem Bahnhof.“ (Die Sendung hatte eine Anreise mit der Bahn gezeigt, im Ort gibt es keinen Bahnhof.)
 - [Person] 3:07 – Wirt Hartmut und Verena (Privatpersonen) berichten: Drehbuch/Script, Renovierung (Decke, Polster, Gardinen, Teller), Abbruch „war vorprogrammiert“. [kein Gag – Privatpersonen]

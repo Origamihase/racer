@@ -1,19 +1,30 @@
 // BrunnenTV-Spezialfolgen, Sprachversionen und der 1. FC Brunnen-Fanclub (src/game/spezialfolgen.js,
 // src/game/parts/spezial.js): An jedem Ort der Karte passt ein Gruß jeder besonderen Folge vor den Ruf, OMIs Sätze
-// bleiben kurz, kein Platzhalter bleibt stehen. Die Wahl stimmt (Jubiläum = Wasserspiel, Braunschweig = Oker,
-// Stickstoff nur an Brunnen ohne Wasser, Sprachversion nach Land, Flensburg dänisch, Bilbao Fanclub, nichts im
-// Staffelfinale). Im simulierten Stream ruft Mini Adam in jeder besonderen Folge „Schöner Brunnen!“ (der Besitzer,
-// 27.11.2026: „sonst ist es kein BrunnenTV“), die Bauchbinde nennt die Folge, und der Fanclub wächst im Spielstand.
-import { RUF_FRUEH } from '../src/game/eroeffnung.js';
+// bleiben kurz, kein Platzhalter bleibt stehen. Die Wahl stimmt (Jubiläum = Wasserspiel, Rückblick auf die Oker nur in
+// Braunschweig, Stickstoff nur an Brunnen ohne Wasser, Sprachversion nach Land, Flensburg dänisch, Bilbao Fanclub,
+// nichts im Staffelfinale). Im simulierten Stream ruft Mini Adam in jeder besonderen Folge „Schöner Brunnen!“ (der
+// Besitzer, 27.11.2026: „sonst ist es kein BrunnenTV“), die Bauchbinde nennt die Folge, und der Fanclub wächst im
+// Spielstand. Und an jedem Ort der Karte sprechen Herr Schönnbrun und OMI nur über den Brunnen im Bild: Kein Satz einer
+// Folge nennt einen anderen Ort, einen anderen Brunnen oder einen Fluss (der Eigentümer, 24.12.2026: „OMI sagt einen
+// falschen Brunnen bei BrunnenTV an“, „Bei Kassel sagt sie Fulda“, „Prüfe bitte auch die anderen Orte“).
+import { EROEFFNUNG, FRAGE, KAMERA, RUF_FRUEH } from '../src/game/eroeffnung.js';
 import { places } from '../src/map/graph.js';
+import { WNAMES } from '../src/map/water-data.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
-import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
+import { fountainName } from '../src/world/kit/layout.js';
+import { VOICES, SCHOENER_BRUNNEN, BRUNNEN_MEGAFON, BRUNNEN_NOMI } from '../src/data.js';
+import { MEGAFON_AUSLAND } from '../src/data-memes.js';
+import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
+import { ZUSTAENDE, ZUSTAND_TEXTE } from '../src/game/zustand.js';
+import { INTERVIEW, WUNSCHBRUNNEN, SPORT } from '../src/game/rubriken.js';
+import { STUFEN, ZUSTAND } from '../src/game/wertung.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
 import {
-  SPEZIALE, SPRACHEN, FANCLUB, WASSERSPIEL, FLUSS, STICKSTOFF, VALLETTA, OMI_MAX, besonderesFor, spracheFor, flussAm, mitArtikel, fuelleSpezial, isJubilaeum, cleanFanclub, beitreten, flagge,
+  SPEZIALE, SPRACHEN, FANCLUB, WASSERSPIEL, OKER, STICKSTOFF, VALLETTA, OMI_MAX, besonderesFor, spracheFor, spracheOmi, zurNummer, fuelleSpezial, isJubilaeum, cleanFanclub, beitreten, flagge,
 } from '../src/game/spezialfolgen.js';
 import { SpezialPart } from '../src/game/parts/spezial.js';
+import { jedesKleid } from './lib/festkleider.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { storeSave, loadSave } from '../src/save.js';
 
@@ -32,18 +43,15 @@ const byKey = (k) => places.find((p) => p.key === k);
 const room = (TV.gruss - TV.line - 0.3) / 1.35;
 const fits = (l) => estimateSpeech(l, VOICES.adam.rate) <= room;
 const ruf = SCHOENER_BRUNNEN.say;
-let flussOrte = 0;
 for (const p of places) {
-  const fluss = flussAm(p) || 'Oker';
-  if (flussAm(p)) flussOrte++;
-  const w = { ort: p.name, n: '1.000', fluss, m: '12.345' };
+  const w = { ort: p.name, n: '1.000', m: '12.345' };
   const lists = [
     ['Wasserspiel', WASSERSPIEL.gruss, WASSERSPIEL.omi],
-    ...(FLUSS.laender.includes(p.cc) ? [['Fluss', FLUSS.gruss, FLUSS.omi.slice(-1)]] : []),
+    ...(OKER.orte.includes(p.key) ? [['Oker', OKER.gruss, OKER.omi]] : []),
     ['Stickstoff', STICKSTOFF.gruss, STICKSTOFF.omi],
     ...(VALLETTA.orte.includes(p.key) ? [['Valletta', VALLETTA.gruss, VALLETTA.omi]] : []),
     ['Fanclub', FANCLUB.aufruf, [...FANCLUB.omi, ...FANCLUB.omiGruendung]],
-    ...SPRACHEN.map((s) => [s.key, s.gruss, s.omi]),
+    ...SPRACHEN.map((s) => [s.key, s.gruss, [...new Set([...s.omi, ...spracheOmi(s, p)])]]),
   ];
   for (const [k, gruss, omi] of lists) {
     const g = gruss.map((l) => fuelleSpezial(l, w));
@@ -57,21 +65,92 @@ for (const p of places) {
 }
 for (const s of [...SPEZIALE, ...SPRACHEN]) ok(s.chat.length >= 3 && s.chat.every((l) => l.length <= 52), `${s.key}: zu wenige oder zu lange Chatzeilen`);
 for (const k of ['beitritt', 'chor', 'beitrittNebenbei']) ok(FANCLUB[k].length >= 2 && FANCLUB[k].every((l) => l.length <= 52), `Fanclub ${k}: zu wenige oder zu lange Zeilen`);
-ok(flussOrte > 60, `nur ${flussOrte} Orte mit Fluss`);
-console.log(`  Texte: an allen ${places.length} Orten passen Grüße vor den Ruf, OMI ≤ ${OMI_MAX} Zeichen; ${flussOrte} Orte mit Fluss in der Nähe`);
-
-// --- Artikel und Flüsse ---------------------------------------------------------------------------------------------
-ok(mitArtikel('Oker') === 'die Oker' && mitArtikel('Main') === 'der Main' && mitArtikel('Roter Main') === 'der Rote Main' && mitArtikel('Rhein') === 'der Rhein' && mitArtikel('Speyerbach') === 'der Speyerbach', 'Artikel der Flüsse');
-ok(flussAm(byKey('Braunschweig')) === 'Oker', `Braunschweig: ${flussAm(byKey('Braunschweig'))}`);
-ok(fuelleSpezial(FLUSS.gruss[0], { fluss: 'Oker' }) === 'Der größte Brunnen hier: die Oker!', 'Gruß Fluss-Spezial');
-ok(fuelleSpezial(FLUSS.name, { fluss: 'Main' }) === 'BrunnenTV Spezial: Der Main', 'Bauchbinde Fluss-Spezial');
+console.log(`  Texte: an allen ${places.length} Orten passen Grüße vor den Ruf, OMI ≤ ${OMI_MAX} Zeichen`);
 ok(flagge('US') === '🇺🇸' && flagge('') === '', 'Flagge');
+
+// --- Kein Satz nennt einen anderen Ort, Brunnen oder Fluss als den im Bild ------------------------------------------
+// (Der Eigentümer, 24.12.2026, vor den Kaskaden am Herkules: „Bei Kassel sagt sie Fulda“. Folge 78 war dort ein
+// Fluss-Spezial, und OMI sagte vor dem Brunnen „Die Fulda: 200 Meter breit, 300 Meter lang. Heute außer Betrieb,
+// trotzdem ein Brunnen.“ Das konnte an 144 Orten passieren.)
+const wort = (namen) => {
+  const alle = [...new Set(namen)].filter((n) => n.length > 2).sort((a, b) => b.length - a.length);
+  return new RegExp(`(?<![\\p{L}\\d])(${alle.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?:er|s)?(?![\\p{L}\\d])`, 'gu');
+};
+/** Der Ortsname ohne Zusatz: „Frankfurt am Main“ → „Frankfurt“, „Rex (bei Fulda)“ → „Rex“. */
+const kurz = (name) => name.replace(/\s*\(.*\)$/, '').replace(/ (am|an der|im|in der|bei|ob der|unter|auf|vor der) .*$/, '');
+const ORTE = wort(places.flatMap((p) => [p.name, p.key, kurz(p.name)]));
+const BRUNNEN = wort(places.map((p) => fountainName(p)));
+// (Flüsse, die auch gewöhnliche Wörter sind: „Regen. Dann bin ich nicht der Einzige, der nass ist.“)
+const FLUESSE = wort(WNAMES.filter((n) => !['Alle', 'Este', 'Hase', 'Liebe', 'Mulde', 'Regen', 'Schilde', 'Seine'].includes(n)));
+// Was zum Brunnen im Bild gehört, obwohl ein Ort oder Fluss so heißt
+const GEHOERT_DAZU = {
+  Braunschweig: ['Oker'], // der Rückblick auf die Folge von 2017
+  Danzig: ['Langen'], // „Grüße vom Langen Markt!“: der Platz des Brunnens
+  Rex: ['Petersberg'], // OMIs Pointe über den Nachbarn: „Der steht doch sonst in Petersberg!“
+  'SkylineTV-LIVE-Stadt': ['Frankfurt'], // OMI vor dem Frankfurter Römer der Modellstadt
+};
+/** Was ein Satz am Ort p aus namen (ORTE, BRUNNEN, FLUESSE) nennt, das dort nicht hingehört: weder sein Name noch der seines Brunnens. */
+const fremd = (l, p, namen) => {
+  const rest = [fountainName(p), p.name, p.key, kurz(p.name)].reduce((s, x) => s.replaceAll(x, '…'), l);
+  return [...rest.matchAll(namen)].map((m) => m[1]).filter((n) => !GEHOERT_DAZU[p.key]?.includes(n));
+};
+{
+  const kassel = byKey('Kassel');
+  const gemeldet = 'Die Fulda: 200 Meter breit, 300 Meter lang. Heute außer Betrieb, trotzdem ein Brunnen.';
+  ok(fremd(gemeldet, kassel, ORTE)[0] === 'Fulda' && fremd(gemeldet, kassel, FLUESSE)[0] === 'Fulda', 'Gegenprobe: Der gemeldete Satz in Kassel fällt nicht auf');
+  ok(!fremd('Danke, Brunnen in Kassel!', kassel, ORTE).length && fremd('Grüße aus dem Frankfurter Bahnhof!', kassel, ORTE)[0] === 'Frankfurt', 'Gegenprobe: eigener und fremder Ort im Satz');
+  // Die Vorräte, die an jedem Ort dran sein können: kein Ort, kein Brunnenname, kein Fluss
+  const ALLGEMEIN = {
+    Eröffnung: [...EROEFFNUNG, ...SPEZIALE.map((s) => s.eroeffnung), ...SPRACHEN.map((s) => s.eroeffnung)].filter(Boolean),
+    Gruß: [...BRUNNEN_MEGAFON, ...Object.values(MEGAFON_AUSLAND).flat(), ...FRAGE, ...KAMERA.mega],
+    Zustand: Object.values(ZUSTAND_TEXTE).flatMap((z) => [...z.mega, ...z.omi]),
+    Interview: INTERVIEW.fragen.flatMap((f) => [f.q, ...f.a]),
+    Wunschbrunnen: [...WUNSCHBRUNNEN.aufruf, ...WUNSCHBRUNNEN.omi],
+    Sport: [...SPORT.fragen, ...SPORT.antwort, ...SPORT.omi],
+    Fazit: [...STUFEN, ...Object.values(ZUSTAND)].flatMap((s) => s.fazit),
+    OMI: BRUNNEN_NOMI,
+    Fanclub: [...FANCLUB.aufruf, ...FANCLUB.gruss, ...FANCLUB.omi, ...FANCLUB.omiGruendung],
+    Spezial: SPEZIALE.filter((s) => !s.orte).flatMap((s) => [s.name, ...s.gruss, ...s.omi]),
+    Sprachversion: SPRACHEN.flatMap((s) => [...s.gruss, ...s.omi]),
+  };
+  let n = 0;
+  for (const [k, list] of Object.entries(ALLGEMEIN)) for (const l of list) {
+    n++;
+    for (const [was, re] of [['Ort', ORTE], ['Brunnen', BRUNNEN], ['Fluss', FLUESSE]]) {
+      const da = [...l.matchAll(re)].map((m) => m[1]);
+      ok(!da.length, `${k}: Der Satz passt an jeden Ort und nennt ${was} ${da.join(', ')}: „${l}“`);
+    }
+  }
+  // Was nur an bestimmten Orten kommt, nennt den Brunnen, der dort steht
+  ok(OKER.omi.every((l) => l.includes(fountainName(byKey('Braunschweig')))), `Rückblick auf die Oker: OMI nennt den ${fountainName(byKey('Braunschweig'))} nicht`);
+  for (const s of SPEZIALE.filter((x) => x.orte)) for (const o of s.orte) for (const l of [s.name, ...s.gruss, ...s.omi]) ok(![...fremd(l, byKey(o), ORTE), ...fremd(l, byKey(o), FLUESSE)].length, `${s.key} in ${o}: „${l}“ nennt einen anderen Ort oder Fluss`);
+  for (const s of SPRACHEN) for (const [o, list] of Object.entries(s.omiOrt ?? {})) {
+    ok(spracheFor(byKey(o)) === s && spracheOmi(s, byKey(o)) === list, `Sprachversion ${s.key}: ${o} bekommt seinen eigenen Satz nicht`);
+    for (const l of list) ok(!fremd(l, byKey(o), ORTE).length && / hier /.test(l) && (!/Neptunbrunnen/.test(l) || /^Neptun/.test(fountainName(byKey(o)))), `Sprachversion ${s.key} in ${o} (${fountainName(byKey(o))}): „${l}“`);
+  }
+  // Die eigenen Sätze jedes Brunnens, auch mit Festschmuck
+  let m = 0;
+  for (const p of jedesKleid(places)) {
+    const T = folgeTexte(p);
+    for (const l of [...new Set([...T.mega, ...T.omi])]) {
+      m++;
+      const da = fremd(fuelle(l, T, 5), p, ORTE);
+      ok(!da.length, `${p.name} (${T.brunnen}): „${fuelle(l, T, 5)}“ nennt ${da.join(', ')}`);
+    }
+  }
+  console.log(`  Gesprochen wird nur über den Brunnen im Bild: ${n} allgemeine Sätze ohne Ort, Brunnennamen und Fluss, ${m} eigene Sätze ohne fremden Ort`);
+}
 
 // --- Was eine Folge besonders macht -------------------------------------------------------------------------------
 {
   const R = () => 0.99;
   const za = () => 0;
   ok(isJubilaeum(10) && isJubilaeum(25) && isJubilaeum(150) && !isJubilaeum(11) && !isJubilaeum(120), 'Jubiläen');
+  // (ein nachgeholtes Wasserspiel ist kein Jubiläum: OMI sagte „Folge 11, ein Jubiläum“, der Chat „Folge 11! 🎉“)
+  for (const list of [WASSERSPIEL.omi, WASSERSPIEL.chat]) {
+    const elf = zurNummer(WASSERSPIEL, list, 11);
+    ok(zurNummer(WASSERSPIEL, list, 10) === list && elf.length >= 2 && !elf.some((l) => /\{n\}|jubiläum/i.test(l)), `Nachgeholtes Wasserspiel in Folge 11: ${elf.join(' | ')}`);
+  }
   const hof = byKey('Fulda');
   ok(besonderesFor(10, hof, R).spezial === WASSERSPIEL, 'Folge 10 ohne Wasserspiel');
   const ri = { key: 'interview' };
@@ -90,8 +169,14 @@ ok(flagge('US') === '🇺🇸' && flagge('') === '', 'Flagge');
   let st = 0;
   for (let i = 0; i < 2000; i++) if (besonderesFor(7, hof, mulberry32(i)).spezial === STICKSTOFF) st++;
   ok(st === 0, 'Stickstoff an einem laufenden Brunnen');
-  const bs = besonderesFor(4, byKey('Braunschweig'), R);
-  ok(bs.spezial === FLUSS && bs.fluss === 'Oker', 'Braunschweig ohne Oker-Spezial');
+  // Der Rückblick auf die Oker: nur in Braunschweig, nur wenn der Eulenspiegelbrunnen an ist – sonst nirgends ein Fluss
+  const bs = byKey('Braunschweig');
+  ok(besonderesFor(4, bs, R).spezial === OKER, 'Braunschweig ohne Rückblick auf die Oker');
+  for (const zustand of ZUSTAENDE.filter((z) => z !== 'an')) ok(besonderesFor(4, bs, R, { zustand }).spezial !== OKER, `Rückblick auf die Oker am Brunnen, der ${zustand} ist`);
+  for (const p of places) for (let i = 0; i < 40; i++) {
+    const b = besonderesFor(1 + i * 7, p, mulberry32(i * 1009 + 17), { erste: i === 0 });
+    ok(!b.spezial || !b.spezial.orte || b.spezial.orte.includes(p.key), `${p.name}: Spezialfolge ${b.spezial?.key} gehört nach ${b.spezial?.orte}`);
+  }
   ok(besonderesFor(10, byKey('Nürnberg'), R, { finale: true }).spezial === null && besonderesFor(10, byKey('Nürnberg'), R, { finale: true }).jubelOffen, 'Spezial im Staffelfinale');
   ok(spracheFor(byKey('Los Angeles')).logo === 'FountainTV' && spracheFor(byKey('London')).key === 'fountain', 'FountainTV fehlt');
   ok(spracheFor(byKey('Flensburg')).key === 'danske' && spracheFor(byKey('Kopenhagen')).key === 'danske', 'Danske version fehlt');
@@ -110,23 +195,23 @@ ok(flagge('US') === '🇺🇸' && flagge('') === '', 'Flagge');
   ok(VALLETTA.erklaerung.includes('creepy Stimme') && VALLETTA.chat.some((l) => l.startsWith('BrunnenTV, Chance für ein Comeback')), 'Valletta: Erklärung oder Chat aus dem Stream fehlt');
   ok(besonderesFor(2, hof, za).fanclub === null, 'Fanclub vor Folge 3');
   ok(besonderesFor(5, hof, za, { rubrik: ri }).fanclub === null, 'Fanclub neben einer Rubrik');
-  // Anteile über viele Folgen (deutsche Orte mit Fluss)
+  // Anteile über viele Folgen (deutsche Orte)
   const R2 = mulberry32(5);
-  const n = { fluss: 0, fanclub: 0 };
+  const n = { spezial: 0, fanclub: 0 };
   let last = null;
   let twice = 0;
-  const orte = places.filter((p) => p.cc === 'DE' && flussAm(p) && p.key !== 'Braunschweig');
+  const orte = places.filter((p) => p.cc === 'DE' && p.key !== 'Braunschweig');
   for (let i = 0; i < 4000; i++) {
     const nr = 200 + i * 3 + 1;
     const b = besonderesFor(isJubilaeum(nr) ? nr + 1 : nr, orte[i % orte.length], R2, { last, gegruendet: true });
-    if (b.spezial === FLUSS) n.fluss++;
+    if (b.spezial) n.spezial++;
     if (b.fanclub) n.fanclub++;
     if (last && ((b.spezial && last.spezial === b.spezial) || (b.fanclub && last.fanclub))) twice++;
     last = b;
   }
   ok(twice === 0, `${twice}× dieselbe besondere Folge hintereinander`);
-  ok(n.fluss > 250 && n.fluss < 700 && n.fanclub > 200 && n.fanclub < 600, `Anteile: ${JSON.stringify(n)} von 4000`);
-  console.log(`  Anteil an Orten mit Fluss: Fluss-Spezial ${(n.fluss / 40).toFixed(0)} %, Fanclub-Folge ${(n.fanclub / 40).toFixed(0)} %`);
+  ok(n.spezial === 0 && n.fanclub > 200 && n.fanclub < 600, `Anteile: ${JSON.stringify(n)} von 4000`);
+  console.log(`  Anteil an laufenden Brunnen ohne Jubiläum: Spezialfolge ${(n.spezial / 40).toFixed(0)} %, Fanclub-Folge ${(n.fanclub / 40).toFixed(0)} %`);
 }
 
 // --- Fanclub im Spielstand -----------------------------------------------------------------------------------------
@@ -192,7 +277,7 @@ for (const [seed, force, album] of [[3, { spezial: 'wasserspiel' }, 0], [5, { sp
     if (e.spezial) {
       ok(row && row.rubrik.startsWith(e.spezial.icon), `Seed ${seed}, Folge ${e.n}: Bauchbinde ohne Spezial ${JSON.stringify(row)}`);
       const omi = log.speak.filter((x) => inside(x.t) && x.who === 'nomi').map((x) => x.text);
-      ok(omi.some((l) => e.spezial.omi.some((o) => fuelleSpezial(o, { n: String(e.n), ort: '', fluss: e.fluss, m: '' }).slice(0, 12) === l.slice(0, 12) || l.includes('Brunnen'))), `Seed ${seed}: OMI ohne Spezial-Satz ${omi}`);
+      ok(omi.some((l) => e.spezial.omi.some((o) => fuelleSpezial(o, { n: String(e.n), ort: '', m: '' }).slice(0, 12) === l.slice(0, 12) || l.includes('Brunnen'))), `Seed ${seed}: OMI ohne Spezial-Satz ${omi}`);
     }
     if (e.fanclub) ok(row && row.rubrik.includes(FANCLUB.name), `Seed ${seed}: Bauchbinde ohne Fanclub ${JSON.stringify(row)}`);
   }
@@ -205,6 +290,44 @@ for (const [seed, force, album] of [[3, { spezial: 'wasserspiel' }, 0], [5, { sp
     ok(log.chat.filter((x) => x.badge === FANCLUB.badge).every((x) => fc.namen.includes(x.name)), 'Abzeichen bei einem, der nicht im Fanclub ist');
     console.log(`  Fanclub: ${fc.m} Mitglieder nach zwei Fanclub-Folgen, ${chor.length} Chor-Zeilen mit Abzeichen`);
   }
+}
+
+// --- An jedem Ort der Karte eine Folge: Was gesprochen und eingeblendet wird, gilt dem Brunnen im Bild ----------------
+// (Oben stehen die Vorräte, hier läuft die Folge selbst, mit den Rubriken, Spezialfolgen und Sprachversionen, die der
+// Zufall bringt. Die erste ist die gemeldete: Folge 78 in Kassel, an den Kaskaden am Herkules)
+{
+  const album = Array.from({ length: 77 }, (_, i) => ({ n: i + 1, p: 'Fulda', k: 'x', t: 0, u: 0 }));
+  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 4, endless: true, album });
+  const { game, log } = sim;
+  sim.step(5);
+  let gesagt = [];
+  const say = game.speech.say;
+  game.speech.say = (text, voice, o) => (o?.episode && gesagt.push(text), say(text, voice, o));
+  const kassel = places.indexOf(byKey('Kassel'));
+  const besondere = new Map();
+  let saetze = 0;
+  for (const i of [kassel, ...places.keys()]) {
+    const p = places[i];
+    gesagt = [];
+    const vorher = log.tv.length;
+    game.startBrunnenTV({ place: i, name: p.name, goal: p.name }, null, { way: true });
+    const { n, spezial, sprache, fanclub, rubrik, texte } = game.tv;
+    if (!saetze) ok(p.key === 'Kassel' && n === 78, `Die erste Folge ist Nr. ${n} in ${p.name}, nicht die gemeldete`);
+    for (const x of [spezial, sprache, fanclub, rubrik]) if (x) besondere.set(x.name, (besondere.get(x.name) ?? 0) + 1);
+    // (das Staffelfinale in Nürnberg dauert länger: die Erzählung)
+    for (let t = 0; t < 150 && game.tv; t += 0.5) sim.step(0.5);
+    const karte = log.tv.slice(vorher).filter((x) => x.n);
+    ok(karte.length === 1 && karte[0].n === n && karte[0].name === p.name, `${p.name}, Folge ${n}: Bauchbinde ${JSON.stringify(karte)}`);
+    ok(gesagt.length >= 4 && gesagt.includes(ruf), `${p.name}, Folge ${n}: Ruf fehlt oder zu wenig gesagt (${gesagt.join(' | ')})`);
+    saetze += gesagt.length;
+    // (die eigenen Sätze eines Brunnens dürfen seinen Fluss nennen: „Säulenpumpe am Rhein“ in Rüdesheim)
+    const eigene = new Set([...texte.mega, ...texte.omi].map((l) => fuelle(l, texte, n)));
+    for (const l of [...gesagt, ...karte.map((x) => x.rubrik)]) {
+      const da = [...fremd(l, p, ORTE), ...(eigene.has(l) ? [] : fremd(l, p, FLUESSE))];
+      ok(!da.length, `${p.name} (${fountainName(p)}), Folge ${n}: „${l}“ nennt ${da.join(', ')}`);
+    }
+  }
+  console.log(`  Je eine Folge an allen ${places.length} Orten, ${saetze} gesprochene Sätze gelten dem Brunnen im Bild; dabei ${[...besondere].map(([k, v]) => `${v}× ${k}`).join(', ')}`);
 }
 
 // --- Ein ausgefallenes Jubiläum kommt in der nächsten Folge – auch nach dem Neuladen der Seite ----------------------
@@ -231,6 +354,8 @@ for (const [seed, force, album] of [[3, { spezial: 'wasserspiel' }, 0], [5, { sp
   const [elf] = episodes(b, 1);
   ok(elf && elf.n === 11 && elf.spezial === WASSERSPIEL, `Nach dem Neuladen: Folge ${elf && elf.n} feiert das Jubiläum nicht nach (${elf && elf.spezial && elf.spezial.key})`);
   ok(b.game.save.jubelOffen === false, 'Das nachgefeierte Jubiläum bleibt offen');
+  const zuElf = [...b.log.speak, ...b.log.chat].filter((x) => elf && x.t >= elf.t0 && x.t <= elf.t1 && /jubiläum|folge 11!/i.test(x.text));
+  ok(!zuElf.length, `Folge 11 ist kein Jubiläum: ${zuElf.map((x) => x.text).join(' | ')}`);
   console.log(`  Jubiläum: Folge 10 am Brunnen ohne Wasser fällt aus, Folge 11 nach dem Neuladen ist ${elf && elf.spezial ? elf.spezial.key : '–'}`);
 }
 

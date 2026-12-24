@@ -1,10 +1,11 @@
 // Quellen am Hang, Wand- und Laufbrunnen. Das Rohr sitzt jeweils vor der Wand.
-import { CITY, PAL } from './citycore.js';
+import { CITY, PAL, mix } from './citycore.js';
 import { STONE, IRON, spout, figureAt } from './brunnen-formen.js';
 import { becken, kreis, figur, sockel, bogen } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
-import { tub } from './parts.js';
-import { krone } from './blumen.js';
+import { tub, moss } from './parts.js';
+import { krone, wiese } from './blumen.js';
+import { RINDE } from '../../curve.js';
 
 const { PI } = Math;
 const { leaf, wood, gold } = CITY;
@@ -130,6 +131,75 @@ function wand(b, { motiv: m }) {
   b.at(0, 0, z, 0, () => spout(b, 0, 0, lauf, y, { len: 0.46, v: m === 'wemb' ? 0.7 : 1.07 }));
   return [y, h, true];
 }
+// Perth: der Weavers Well, eine Quelle in der Wiese mit einer niedrigen Mauer rundum, hinten offen. Auf der hellen Platte
+// über dem Rohr kreuzen sich gebogene Linien wie Weberschiffchen. (Die waagrechte unten auf dem Foto fehlt: Mit ihr sah das
+// Zeichen von weitem aus wie ein Stern.) Die Mauer ist niedriger als dort, damit man vom Wagen hineinsieht. Auf dem Foto
+// verdeckt sie den Fuß der Quelle, der Trog ist deshalb ergänzt.
+function weber(b) {
+  const { F } = b;
+  const y = 0.45;
+  const [w, t] = [2.76, 2.22]; // halbe Breite und Tiefe, Mitte der Mauer
+  const gras = mix(PAL.grass[1], PAL.grass[2], 0.6);
+  const flechte = 0xdde3d2;
+  b.organisch(() => F.lathe(0, 0, 0, [[3.85, 0.08], [3.83, 0.1], [0, 0.1]], gras, { seg: 40, top: false, ks: [0.8, 0.92, 0.92] }), RINDE);
+  // Eine Flechte liegt flach auf: Ihre Kugeln stecken bis auf einen Zentimeter im Stein. dx, dz: die Richtung der Mauer
+  const fleck = (x, z, dx, dz, nr) => b.beiwerk(() => b.organisch(() => {
+    for (const [d, a, lang] of [[0, 0.9 * Math.sin(nr * 2.4), 2.2], [0.13, 0.9 * Math.sin(nr * 2.4) + 0.5, 1.5]]) {
+      const [quer, hoch] = [0.05 * Math.sin(a), 0.05 * Math.cos(a)];
+      F.ball(x + dx * d + dz * quer, 0.28 + hoch, z + dz * d + dx * quer, 0.13, flechte, { sx: dx ? lang : 1, sz: dz ? lang : 1, ws: 12, hs: 6 });
+    }
+  }, RINDE));
+  // Mauer und runde Decksteine, von der Lücke hinten einmal herum, darauf Flechten und ein Polster Moos
+  const ecken = [[-0.42, -t], [-w, -t], [-w, t], [w, t], [w, -t], [0.42, -t]];
+  let nr = 0;
+  for (let i = 1; i < 6; i++) {
+    const [[x0, z0], [x1, z1]] = [ecken[i - 1], ecken[i]];
+    const lang = Math.hypot(x1 - x0, z1 - z0);
+    const [dx, dz] = [(x1 - x0) / lang, (z1 - z0) / lang];
+    const n = Math.round(lang / 1.05);
+    // An den Ecken gehen vorn und hinten die Steine durch. Neben der Lücke steht die Mauer eine Spur weiter vor als ihr Deckstein
+    const [von, bis] = dz ? [0.16, lang - 0.16] : [i === 1 ? -0.02 : -0.16, i === 5 ? lang + 0.02 : lang + 0.16];
+    const wo = (d, h = 0) => [x0 + dx * d, h, z0 + dz * d];
+    for (let k = 0; k < n; k++, nr++) {
+      const [c, d] = [k ? (lang * k) / n : von, k < n - 1 ? (lang * (k + 1)) / n : bis];
+      b.at(...wo((c + d) / 2), dz ? PI / 2 : 0, () => F.rbox(0, 0.08, 0, d - c - 0.012, 0.21, 0.32, 0.03, STONE, { k: 0.7 + ((nr * 5) % 4) * 0.045 }));
+      F.rod(wo((lang * k) / n, 0.28), wo((lang * (k + 1)) / n, 0.28), 0.17, STONE, { seg: 12, k: 0.95 + ((nr * 7) % 4) * 0.07 });
+      const [mx, , mz] = wo((lang * (k + 0.3 + ((nr * 3) % 5) * 0.1)) / n);
+      if (nr === 13) moss(b, mx, 0.42, mz, 0.15);
+      else if (nr % 3) fleck(mx, mz, Math.abs(dx), Math.abs(dz), nr);
+    }
+  }
+  // Bank an der Rückwand
+  F.rbox(-1.7, 0.36, -1.72, 1.24, 0.1, 0.42, 0.02, STONE, { k: 1.05 });
+  for (const k of [-1, 1]) F.rbox(-1.7 + k * 0.42, 0.09, -1.72, 0.24, 0.27, 0.36, 0.03, STONE, { k: 0.8 });
+  // Quelle: Sockel, zwei Schichten, die nach oben zurücktreten, obenauf der abgeschrägte Deckstein
+  F.rbox(0, 0.09, -0.3, 3.9, 0.22, 0.9, 0.02, STONE, { k: 0.88 });
+  for (const k of [-1, 1]) {
+    F.rbox(k * 1.08, 0.31, -0.3, 1.34, 0.42, 0.68, 0.02, STONE, { k: 0.8 });
+    F.rbox(k * 1.0, 0.73, -0.3, 1.18, 0.42, 0.62, 0.1, STONE, { k: 0.9 });
+  }
+  F.box(0, 0.31, -0.35, 0.9, 0.85, 0.5, STONE, { k: 0.76 });
+  F.extrude([[-1.4, 1.15], [0.82, 1.15], [0.82, 1.57], [-1.11, 1.57], [-1.4, 1.28]], -0.6, 0.02, STONE, { k: 1.1 });
+  F.extrude([[0.835, 1.15], [1.4, 1.15], [1.4, 1.28], [1.11, 1.57], [0.835, 1.57]], -0.6, 0.02, STONE, { k: 0.98 });
+  b.beiwerk(() => b.organisch(() => {
+    for (const [x, z, r] of [[-0.72, -0.2, 0.2], [-0.5, -0.31, 0.13], [0.42, -0.4, 0.17], [0.97, -0.24, 0.12]]) F.ball(x, 1.565, z, r, flechte, { sy: 0.09, ws: 10, hs: 4 });
+  }, RINDE));
+  F.box(0.03, 0.31, -0.09, 0.76, 0.84, 0.05, mix(PAL.stone, 0xffffff, 0.75));
+  const linie = (p, q, r) => {
+    const an = (u) => [0, 1].map((i) => (1 - u) ** 2 * p[i] + 2 * u * (1 - u) * q[i] + u * u * r[i]);
+    for (let i = 0; i < 6; i++) F.rod([...an(i / 6), -0.063], [...an((i + 1) / 6), -0.063], 0.011, STONE, { k: 0.68 });
+  };
+  for (const k of [-1, 1]) {
+    linie([0.03 + k * 0.15, 1.16], [0.03 + k * 0.11, 0.98], [0.03 + k * 0.01, 0.8]);
+    linie([0.03 + k * 0.02, 1.13], [0.03 + k * 0.13, 0.97], [0.03 + k * 0.3, 0.86]);
+  }
+  trog(b, 0, 0.68, 1.95, 0.92, y);
+  spout(b, 0, 0, 0.74, y, { len: 0.3, v: 0.85, pipe: 0.05 });
+  // Zwischen den Mauern ist das Gras länger, wo kein Stein steht
+  const steine = [[0, -0.3, 1.95, 0.45], [0, 0.68, 0.98, 0.46], [-1.7, -1.72, 0.62, 0.21]];
+  wiese(b, 0.1, 3.4, 0.1, gras, (x, z, r) => Math.abs(x) < w - 0.16 - r && Math.abs(z) < t - 0.16 - r && steine.every(([mx, mz, hx, hz]) => Math.abs(x - mx) > hx + r || Math.abs(z - mz) > hz + r), 354);
+  return [y, 1.57, true];
+}
 function dreieck(b) {
   const { F } = b;
   trog(b, 0, 0.07, 4.14, 2.97, 0.51);
@@ -157,7 +227,7 @@ function moench(b) {
   F.box(0, 1.78, -0.48, 1.39, 1.87, 0.34, STONE);
   for (const k of [-1, 1]) {
     F.box(k * 0.65, 1.76, 0, 0.27, 1.78, 1.24, STONE);
-    F.rod([k * 0.64, 3.48, 0.53], [0, 4.08, 0.53], 0.14, STONE, { seg: 6 });
+    F.rod([k * 0.64, 3.48, 0.42], [0, 4.08, 0.42], 0.14, STONE, { seg: 6 });
   }
   F.cyl(0, 3.53, 0, 1.17, 0.046, 1.81, STONE, { seg: 4, a0: PI / 4, bottom: true });
   F.ball(0, 5.37, 0, 0.115, STONE);
@@ -205,4 +275,4 @@ function badehalle(b) {
   bogen(b, [0, 2.18, -0.166], [0, -0.16, 0.96], 1.06);
   return [1.06, 4, true];
 }
-export const WÄNDE = { wand, guss, dreieck, moench, salz, badehalle };
+export const WÄNDE = { wand, weber, guss, dreieck, moench, salz, badehalle };

@@ -4,11 +4,11 @@
 //
 // - Spezialfolgen: „BrunnenTV Spezial: Die Oker in Braunschweig“ (JWG3BIkmZS8, 2017: ein Fluss ist der größte
 //   Brunnen der Stadt, „200 Meter breit, 300 Meter lang. Heute leider außer Betrieb, aber trotzdem ist es ein
-//   Brunnen“), „Fountains of Bellagio | BrunnenTV-Spezial“ (7W0WPWAvPNs, 2019: Wassershow mit Musik, „Willkommen Leute
-//   zu diesem BrunnenTV Special“), „Stickstoff-Brunnen | BrunnenTV-Spezial“ (PAZt2AIKsKw, 2020: „Ein Brunnen ohne
-//   Wasser und das sieht trotzdem so aus“, „Oh, vorbei.“). Zum Wasserspiel gehören das „Farbenspiel mit dieser schönen
-//   Musik“ auf Teneriffa (nVVQcC42Puw) und der Lichterbrunnen in Magdeburg (shbl96VNo1U: „so muss ein Brunnen
-//   aussehen“).
+//   Brunnen“; im Spiel nur in Braunschweig, als Rückblick, OKER), „Fountains of Bellagio | BrunnenTV-Spezial“
+//   (7W0WPWAvPNs, 2019: Wassershow mit Musik, „Willkommen Leute zu diesem BrunnenTV Special“), „Stickstoff-Brunnen |
+//   BrunnenTV-Spezial“ (PAZt2AIKsKw, 2020: „Ein Brunnen ohne Wasser und das sieht trotzdem so aus“, „Oh, vorbei.“). Zum
+//   Wasserspiel gehören das „Farbenspiel mit dieser schönen Musik“ auf Teneriffa (nVVQcC42Puw) und der Lichterbrunnen
+//   in Magdeburg (shbl96VNo1U: „so muss ein Brunnen aussehen“).
 // - Sprachversionen: „Willkommen auf FountainTV! … die englische Version von BrunnenTV“ (O7rL1U_QoIY, Los Angeles
 //   2022), „Danske version! Danske!“ (4qD9e5UTpTw, Flensburg 2021), der Luxemburgisch-Versuch mit „Ich weiß nichts,
 //   keine Sprache“ (hgZQ7AFc92k, 2021), das „niederländische Brünnchen“ (v7l7faMz158, Dinxperlo 2018).
@@ -19,11 +19,12 @@
 // BrunnenTV“): Eine Spezialfolge, Sprachversion oder Fanclub-Folge ersetzt nur den Gruß davor (gruss), die Eröffnung
 // (eroeffnung, liest der Gruß der Folge, falls es eine gibt) und OMIs Satz danach (omi). Die Texte sagen nichts über
 // den Brunnen, was er nicht zeigt: Das Wasserspiel und der Stickstoffnebel sind wirklich zu sehen (scenes/tv.js).
-// Platzhalter: {ort}, {n} (Folge), {fluss}, {dieFluss} (mit Artikel: „die Oker“, „der Main“), {Fluss} (dasselbe am
-// Satzanfang: „Die Oker“), {m} (Mitglieder).
+// Und kein Gruß und kein Satz von OMI nennt einen anderen Brunnen, Fluss oder Ort als den, vor dem der Wagen steht (der
+// Eigentümer, 24.12.2026: „OMI sagt einen falschen Brunnen bei BrunnenTV an“, „Bei Kassel sagt sie Fulda“): Wo das
+// Vorbild an einem bestimmten Brunnen spielte, erzählt OMI das nur dort (omiOrt), der Rückblick auf die Oker nennt
+// dazu den Brunnen im Bild. tools/spezialfolgen-test.mjs prüft es an jedem Ort der Karte.
+// Platzhalter: {ort}, {n} (Folge), {m} (Mitglieder).
 // Reine Daten und Logik ohne Grafik (läuft unter Node, tools/spezialfolgen-test.mjs).
-import { waterData } from '../map/water.js';
-import { project } from '../map/graph.js';
 import { setzeEin } from '../ortsform.js';
 
 // --- Spezialfolgen ------------------------------------------------------------------------------------------------
@@ -39,30 +40,36 @@ export const WASSERSPIEL = {
   // (Adam sagte „Leute“; die Zuseher heißen im Spiel Partypeople: der Eigentümer, 22.12.2026)
   eroeffnung: 'Willkommen Partypeople zu diesem BrunnenTV Spezial!',
   gruss: ['Ein Farbenspiel mit dieser schönen Musik!', 'Guckt euch das Licht an!', 'Wie das Licht nach oben geht!'],
+  // (Sätze und Zeilen mit {n} nur, wenn die Folge wirklich ein Jubiläum ist: Fiel es am trockenen Brunnen aus, kommt das
+  // Wasserspiel eine Folge später, und OMI sagte „Folge 11, ein Jubiläum“. 24.12.2026, zurNummer)
   omi: [
-    'Folge {n}, ein Jubiläum: Wasserspiel mit Musik, wie am Bellagio in Las Vegas.',
+    'Folge {n}, ein Jubiläum: Das Wasser spielt in {ort} zur Musik.',
     'Ein Farbenspiel mit dieser schönen Musik. So muss ein Brunnen aussehen.',
     'Jubiläumsfolge {n}! Licht nach oben, Musik dazu. Das ist BrunnenTV Spezial.',
+    'Licht nach oben, Musik dazu: So klingt das Wasserspiel in {ort}.',
   ],
   chat: ['Zauberei! ✨', 'Wie am Bellagio 😱', 'Farbenspiel 🌈🎶', 'Das ist pure Natur 😂', 'Folge {n}! 🎉', 'So muss ein Brunnen aussehen 😍'],
 };
 
-export const FLUSS = {
-  key: 'fluss',
-  name: 'BrunnenTV Spezial: {Fluss}',
+/**
+ * Rückblick auf „BrunnenTV Spezial: Die Oker in Braunschweig“ (24.08.2017, https://youtu.be/JWG3BIkmZS8 und
+ * https://youtu.be/puFlEtgZFv4?t=9616): Adam erklärte den Fluss zum größten Brunnen der Stadt. Nur in Braunschweig, nur,
+ * wenn der Brunnen im Bild an ist, und OMI sagt, was der Fluss war und was der Brunnen ist.
+ * (Der Eigentümer, 24.12.2026, vor den Kaskaden am Herkules: „Bei Kassel sagt sie Fulda“. Bis dahin lief diese Folge an
+ * jedem Ort mit einem Fluss, 144 in fünf Ländern, und OMI sagte vor dem Brunnen „Die Fulda: 200 Meter breit, 300 Meter
+ * lang. Heute außer Betrieb, trotzdem ein Brunnen.“)
+ */
+export const OKER = {
+  key: 'oker',
+  name: 'BrunnenTV Spezial: Rückblick auf die Oker',
   icon: '🌊',
-  gruss: ['Der größte Brunnen hier: {dieFluss}!', 'Ist das ein Brunnen? Ja: {dieFluss}!', '{Fluss}: ein Brunnen!'],
-  // (OMI nimmt den ersten, der unter OMI_MAX Zeichen bleibt)
+  orte: ['Braunschweig'],
+  gruss: ['Heute nicht der Fluss, ein Brunnen!', 'Diesmal ist es kein Fluss!', 'Heute kein Fluss, ein echter Brunnen!'],
   omi: [
-    '{Fluss}: 200 Meter breit, 300 Meter lang. Heute außer Betrieb, trotzdem ein Brunnen.',
-    '200 Meter breit, 300 Meter lang. Außer Betrieb, aber trotzdem ein Brunnen.',
+    'Der Fluss Oker war hier 2017 auch ein Brunnen. Heute ist es der Eulenspiegelbrunnen.',
+    'Folge {n}: der Eulenspiegelbrunnen. 2017 zählte hier sogar der Fluss Oker als Brunnen.',
   ],
-  chat: ['Ist ein Brunnen, ist ein Brunnen, ist ein Brunnen 😂', 'Der Fluss zählt?! 😂', '200 Meter breit 😂', 'Wie die Oker in Braunschweig!', 'BrunnenTV Spezial 🌊'],
-  // so nah muss ein Fluss am Ortspunkt fließen (km), so oft kommt die Folge, wenn einer da ist (ab Folge ab)
-  km: 1.2,
-  chance: 0.12,
-  ab: 3,
-  laender: ['DE', 'AT', 'CH', 'LU', 'LI'],
+  chat: ['Ist ein Brunnen, ist ein Brunnen, ist ein Brunnen 😂', '2017 war es noch die Oker, 200 Meter breit 😂', 'Damals zählte sogar der Fluss 😂', 'BrunnenTV Spezial 🌊'],
 };
 
 export const STICKSTOFF = {
@@ -99,58 +106,18 @@ export const VALLETTA = {
   gruss: ['Hier auf Malta: der definitive Brunnen!', 'Das ist wirklich ein guter Brunnen!', 'Da kann man echt nichts sagen!'],
   omi: [
     'Malta, 2018: das BrunnenTV-Comeback. Hier fand Herr Schönnbrun den definitiven Brunnen.',
-    'Nach dem Schönen Brunnen in Nürnberg nun der definitive Brunnen. Da kann man nichts sagen.',
+    'Der Tritonenbrunnen ist der definitive Brunnen. Da kann man nichts sagen.',
   ],
   chat: ['BrunnenTV, Chance für ein Comeback! 🔥', 'Der ist ja schöner als der Schöne Brunnen! 😱', 'Schöner Brunnen, let’s go!', 'Das ist mal ein Brunnen! 😍'],
   erklaerung:
     '„BrunnenTV ist eine kleine Miniserie, die ich mal gemacht habe. Immer wenn wir einen Brunnen gesehen haben, habe ich in einer creepy Stimme über diesen Brunnen geredet, und das haben dann findige Zuschauer ausgeschnitten.“ (Adam, Valletta 2018)',
 };
 
-export const SPEZIALE = [WASSERSPIEL, FLUSS, STICKSTOFF, VALLETTA];
-
-// Wie ein Fluss mit Artikel heißt: die meisten deutschen Flüsse sind weiblich (die Oker, die Fulda, die Donau)
-const MAENNLICH = new Set(['Rhein', 'Main', 'Neckar', 'Lech', 'Inn', 'Roter Main', 'Weißer Main', 'Regen', 'Kocher', 'Hochrhein', 'Oberrhein', 'Niederrhein', 'Alpenrhein']);
-/** „die Oker“, „der Main“, „der Rote Main“. */
-export function mitArtikel(name) {
-  if (MAENNLICH.has(name) || /bach$/.test(name)) return 'der ' + name.replace(/^(\S+)er /, '$1e ');
-  return 'die ' + name;
-}
-
-const flussCache = new Map();
-/** Der Fluss am Ort (places[i]) oder null: der nächste mit Namen, höchstens FLUSS.km vom Ortspunkt. */
-export function flussAm(p) {
-  if (!p) return null;
-  if (flussCache.has(p.key)) return flussCache.get(p.key);
-  const q = project(p.lat, p.lon);
-  const k = 111.32 * Math.cos((p.lat * Math.PI) / 180);
-  const pad = FLUSS.km / k;
-  let best = FLUSS.km / k;
-  let name = null;
-  for (const r of waterData().rivers) {
-    const b = r.box;
-    if (!r.name || /kanal/i.test(r.name) || q.x < b[0] - pad || q.x > b[2] + pad || q.y < b[1] - pad || q.y > b[3] + pad) continue;
-    const P = r.pts;
-    for (let i = 2; i < P.length; i += 2) {
-      const d = segDist(q.x, q.y, P[i - 2], P[i - 1], P[i], P[i + 1]);
-      if (d < best) {
-        best = d;
-        name = r.name;
-      }
-    }
-  }
-  flussCache.set(p.key, name);
-  return name;
-}
-function segDist(px, py, ax, ay, bx, by) {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const l = dx * dx + dy * dy;
-  const t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
-  return Math.hypot(ax + t * dx - px, ay + t * dy - py);
-}
+export const SPEZIALE = [WASSERSPIEL, OKER, STICKSTOFF, VALLETTA];
 
 // --- Sprachversionen ----------------------------------------------------------------------------------------------
 
+// (omi: für jeden Ort des Landes · omiOrt: stattdessen dort, wo Adam die Version wirklich gemacht hat)
 export const SPRACHEN = [
   {
     key: 'fountain',
@@ -169,7 +136,8 @@ export const SPRACHEN = [
     orte: ['Flensburg'],
     name: 'Danske version',
     gruss: ['Danske version! Danske!'],
-    omi: ['Danske version, wie 2021 am Neptunbrunnen in Flensburg.', 'Das war die Danske version von BrunnenTV. Der Ruf bleibt deutsch.'],
+    omi: ['Danske version aus {ort}. Den Ruf gibt es trotzdem auf Deutsch.', 'Das war die Danske version von BrunnenTV. Der Ruf bleibt deutsch.'],
+    omiOrt: { Flensburg: ['Danske version, wie 2021 hier am Neptunbrunnen. Der Ruf bleibt deutsch.'] },
     chat: ['DANSKE! 🇩🇰', 'Danske version 😂', 'Hej hej! 🇩🇰', 'Danske! Danske!'],
   },
   {
@@ -181,7 +149,8 @@ export const SPRACHEN = [
     name: 'BrunnenTV Polska',
     kamera: true,
     gruss: ['Kamera tylko na … Brunnen! Brunnen!', 'Proszę, kamera tylko na Brunnen!'],
-    omi: ['BrunnenTV Polska, wie 2017 am Neptunbrunnen in Danzig. Die Kamera blieb auf dem Brunnen.', 'BrunnenTV Polska aus {ort}. Die Kamera gehört nur auf den Brunnen.'],
+    omi: ['BrunnenTV Polska: Kamera nur auf den Brunnen. Das hat geklappt.', 'BrunnenTV Polska aus {ort}. Die Kamera gehört nur auf den Brunnen.'],
+    omiOrt: { Danzig: ['BrunnenTV Polska, wie 2017 hier am Neptunbrunnen. Die Kamera blieb auf dem Brunnen.'] },
     chat: ['BRUNNENTV POLSKA 🇵🇱', 'Ich liebe BrunnenTV Polska ❤', 'Kamera auf den Brunnen! 📷', 'Polnisch-Deutsch-Mischmasch 😂'],
   },
   {
@@ -197,7 +166,8 @@ export const SPRACHEN = [
     cc: ['NL'],
     name: 'Niederländische Version',
     gruss: ['Das ist ein niederländisches Brünnchen!', 'Ja, ich bin ein Niederländer!'],
-    omi: ['Ein niederländisches Brünnchen, wie 2018 in Dinxperlo. Ein schönes Brünnchen.'],
+    omi: ['Ein niederländisches Brünnchen aus {ort}. Ein schönes Brünnchen.', 'BrunnenTV, die niederländische Version. Ein schönes Brünnchen.'],
+    omiOrt: { Dinxperlo: ['Ein niederländisches Brünnchen, wie 2018 hier in Dinxperlo. Ein schönes Brünnchen.'] },
     chat: ['Brünnchen 😍', 'Hoi! 🇳🇱', 'Ein schönes Brünnchen!', 'Niederländische Version 🇳🇱'],
   },
 ];
@@ -207,6 +177,9 @@ export function spracheFor(p) {
   if (!p) return null;
   return SPRACHEN.find((s) => (s.orte && s.orte.includes(p.key)) || s.cc.includes(p.cc)) ?? null;
 }
+
+/** OMIs Sätze einer Sprachversion s am Ort p (omiOrt, sonst omi). */
+export const spracheOmi = (s, p) => s.omiOrt?.[p?.key] ?? s.omi;
 
 /** Flagge eines Landes als Emoji („US“ → 🇺🇸). */
 export const flagge = (cc) => (cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : '');
@@ -296,11 +269,9 @@ export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = '
   else if (jubel && zustand === 'an') out.spezial = WASSERSPIEL;
   else if (jubel) out.jubelOffen = true;
   else if (!rubrik) {
-    const fluss = p && FLUSS.laender.includes(p.cc) ? flussAm(p) : null;
     const roll = R();
     if (STICKSTOFF.zustaende.includes(zustand) && roll < STICKSTOFF.chance && lastKey !== 'stickstoff') out.spezial = STICKSTOFF;
-    else if (fluss && p.key === 'Braunschweig') out.spezial = FLUSS;
-    else if (fluss && n >= FLUSS.ab && lastKey !== 'fluss' && R() < FLUSS.chance) out.spezial = FLUSS;
+    else if (p && OKER.orte.includes(p.key) && zustand === 'an') out.spezial = OKER;
   }
   // (eine Sprachversion grüßt mit ihrem eigenen zweiten Satz, wo die Rubrik ihre Frage oder ihren Aufruf hätte: Sie hat
   // keine Rubrik. Bis 08.12.2026 blieb die Rubrik stehen, halb: Im Wunschbrunnen rief niemand zur Münze und keiner
@@ -310,7 +281,6 @@ export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = '
   if (out.spezial) {
     // eine Spezialfolge ohne Rubrik (nur das Jubiläum verdrängt eine)
     out.rubrik = null;
-    if (out.spezial === FLUSS) out.fluss = flussAm(p) || 'Oker';
     return out;
   }
   if (f.fanclub) Object.assign(out, { fanclub: FANCLUB, rubrik: null });
@@ -318,10 +288,12 @@ export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = '
   return out;
 }
 
-/** Platzhalter füllen: {ort}, {n}, {fluss}, {dieFluss}, {Fluss}, {m}. */
-export function fuelleSpezial(l, { ort = '', n = '', fluss = '', m = '' } = {}) {
-  const art = fluss ? mitArtikel(fluss) : '';
-  const vars = { Fluss: art ? art[0].toUpperCase() + art.slice(1) : '', dieFluss: art, fluss, ort, n, m };
+/** Von den Texten einer Spezialfolge die, die zur Nummer n passen: {n} nennt im Wasserspiel nur ein echtes Jubiläum. */
+export const zurNummer = (spezial, list, n) => (spezial === WASSERSPIEL && !isJubilaeum(n) ? list.filter((l) => !l.includes('{n}')) : list);
+
+/** Platzhalter füllen: {ort}, {n}, {m}. */
+export function fuelleSpezial(l, { ort = '', n = '', m = '' } = {}) {
+  const vars = { ort, n, m };
   return setzeEin(l, (k) => vars[k] ?? `{${k}}`);
 }
 

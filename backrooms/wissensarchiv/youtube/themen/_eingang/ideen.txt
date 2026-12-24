@@ -492,7 +492,7 @@ Zjg-oUWHAnQ|2022-12-04|13:16|Idee|Autoscooter-Minispiel „Keine Berührung“ /
 LhYVjRg3ysY|2022-12-06||Idee|Durchsage „Moin kann man den ganzen Tag sagen – Moinsen heißt Bock auf einen Schnack“ (Norddeutschland-Rubrik).
 y5eaT0EBdb0|2022-12-17|16:25|Idee|Harry-Potter-Quiz kaufen, Leuten Fragen stellen, wer richtig antwortet bekommt die Schneekugel.
 j-thOAKXj7Y|2022-12-18|0:58|Idee|0-€-Schein mit Adam-Unterschrift als Sammelobjekt/Spielwährung.
-c75Xdy4OaVI|2023-01-08||Idee|„Adam besucht den TV-Ort“ als Spielrubrik (Ort aus Fernsehen anfahren).
+c75Xdy4OaVI|2023-01-06/08||Idee|„Adam besucht den TV-Ort“ als Spielrubrik (Ort aus Fernsehen anfahren).
 x4nocgAkve8|2023-01-14||Idee|Durchsage im übertriebenen US-Synchronstimmen-Stil („Jo Mann Alter!“).
 NB2QUngc59o|2023-02-03/04||Idee|Weltobjekt: Wechselstube/Verkäuferin, die 10-€-Schein mit der Familie prüft; Sammelobjekt „kroatische Euromünze 2023“.
 NB2QUngc59o|2023-02-03/04||Idee|Durchsage: „Ich bin viele hunderte Kilometer gefahren, damit mir das nicht passiert!“
@@ -515,7 +515,7 @@ wetqt_V8Um8|2023-04-09||Idee|Weltobjekt: brennendes Osterrad, das den Berg herun
 qh-Zzls5w5k|2023-04-15||Idee|Megafon-Durchsagen als Sprachdurchsage: „Heute 80 % Rabatt!“, „Gleich in 10 Minuten Süßigkeiten für alle“, „Danach der Wetterbericht und die Tagesschau“.
 qh-Zzls5w5k|2023-04-15||Idee|Figur, die vor Adams Kamera flieht („Lisa ist ein Hologramm“) als Such-Minispiel (mit Parodienamen).
 XRwjv__9TuI|2023-04-25/05-05||Idee|Mechanik „5-€-Spiel“ als Minispiel in jedem Land: Mini Adam ruft „Wer mich versteht, bekommt 5 €!“, Passanten reagieren je nach Land; Durchsage „Maximal 30 km pro Tim – zwei Tims im Auto, 60!“; BrunnenTV-Episoden in Göteborg und Bergen; Reisebus-Rentner als bewegliches Hindernis; Ziege, die das Mikrokabel frisst; Elsa-Einblendung per Spende; Fake-Sportreportage „Kranbewegung im Gewerbegebiet“ als Durchsage; Chatzeile „Wo ist die Jacke?“.
-Ogd5pVtmQRU|2023-05-06||Idee|Sprachdurchsage im Zugbegleiter-Stil: „Wir kommen unterwegs nicht mehr zum Halten … im Bistro heute fruchtige Kartoffeln von Bio-Spitzenkoch Johann“.
+Ogd5pVtmQRU|2023-05-06||Idee|Sprachdurchsage im Zugbegleiter-Stil: „das ist ein Sprinterfahrzeug, das heißt wir kommen unterwegs nicht mehr zum Halten.“ Oder: „im Bordbistro haben wir heute fruchtige Kartoffeln von unserem Bio-Spitzenkoch Johann Detlefsen.“
 M-_37PrxBAQ|2023-05-10||Idee|Weltobjekt: Roboter-Stand („Versprecher sind eingebaut, um menschlicher zu wirken“); Sprachdurchsage „aus datenschutzrechtlichen Gründen werden vorherige Aufzeichnungen regelmäßig gelöscht“.
 fhzGip52w0A|2023-05-22||Idee|Durchsage „Mir hat niemand gesagt, dass ich das Rennen nicht mit dem Tesla fahren darf – ich will meinen Autopiloten!“; „Jetzt nicht verkacken, Adam!“
 bpzrwyqJ38g|2023-06-02||Idee|Chatzeile „Dreh mal die Gondel“; Durchsage „Auf geht's ins Gewusel – auf geht's, normale Menschen!“; Weltobjekt Festival-Supermarkt mit lauter Musik.
@@ -528,9 +528,9 @@ sBsZ82JRVfU|2023-06-18||Idee|Spielfigur „Straßenzauberer“, der den PIN-Code
 Pqn6IuXgWUw|2023-06-29||Idee|Weltobjekt: mobiles Fußbad in der Innenstadt „wenn der Livestream beginnt“; Durchsage „Ihr seid alle unglaublich wunderschön, glaubt an euch!“
 zjr7m1sXgDo|2023-06-30||Idee|Anmachspruch-Durchsage „Magst du gerne Äpfel?“; Chatzeile „Frohes Neues!“ zu jeder Jahreszeit.
 c5ParSIlrFY|2023-07-01||Idee|Tombola-Durchsage „Der Weg zum Glück ist der nächste Versuch!“; Weltobjekt Surprise-Pack-Automat mit kuriosem Inhalt; Ladestopp „33 Cent am Supercharger“.
+JSuTsiSuUBg|2023-07-04/10||Idee|Soundboard-Durchsage „eine alte, völlig verdreckte Unterhose“ als Fund-Event; Weltobjekt „verlassenes Landgasthaus am See“ als Lost-Place-Station; Mechanik „Strichliste“ für Fehler des Spielers.
 QhYdlDH7rKw|2023-07-08||Idee|Wiederkehrende Figur „Security-Mann vom letzten Mal“ als Begegnung im Spiel; Durchsage „Dies ist ein Mustertext, ich rede gerade nur, damit es so aussieht, als ob ich streame“.
 rlFmgzPZrJs|2023-07-09||Idee|Chatzeile/Durchsage „Twitch Deutschland – was ist los mit euch?!“; Weltobjekt „sehr schöner Pilz“; Surprise-Bag als Zufallsbelohnung mit „vorne geil, hinten na ja“-Item.
-JSuTsiSuUBg|2023-07-10||Idee|Soundboard-Durchsage „eine alte, völlig verdreckte Unterhose“ als Fund-Event; Weltobjekt „verlassenes Landgasthaus am See“ als Lost-Place-Station; Mechanik „Strichliste“ für Fehler des Spielers.
 l80IyDfGOuA|2023-07-14||Idee|Durchsage „Hallo, hier ist echt gut!“ als Ortsansage an jedem Rastplatz; Weltobjekt Funk-Fahnenmast; Chatzeile „Hallo Mama, ich bin im Internet“.
 gfpDB6KsCCs|2023-07-15||Idee|Durchsage „Hier aus dem Krisengebiet …“ bei Regen im Spiel; Weltobjekt „Brandenburger-Tor-Bühne“; Chatzeile „Schönster Hut des Tages“.
 EoRhfCkj6-E|2023-07-21/23||Idee|Durchsage „Knossi ruft an“ (Parodiename nutzen); Mechanik: Gutscheine verteilen, aber nie genug für alle.
@@ -540,7 +540,7 @@ Te9kVD0Xcw4|2023-07-30||Idee|Weltobjekt "Ü-Wagen" am Stadion mit Drohne; Minisp
 lmAkhQf6urA|2023-07-30||Idee|Durchsage „Abbruch, Abbruch – falsche Tür!“ (Spiel: Navigationsfehler); Weltobjekt „Adamkurve“ (jubelnder Fanblock am Streckenrand); Mechanik „Flitzer-Wette 5 €“.
 jSAhkodse5Q|2023-07-30||Idee|Spieltext „Ich bin wirklich verfügbar!“ als Wartebildschirm-Spruch; Weltobjekt Burger-Krone / Regiestuhl als Sammelobjekt; Chatzeile „Scambetrug!“
 01MnQ0igURQ|2023-08-11||Idee|Weltobjekt „Dampfuhr“ und „Einsitzer-Bank“; Durchsage „Bitte 10 Dollar neben das Klo legen“ (eher nicht); Souvenir-Challenge als Sammelmechanik.
-elqhzjupvdU|2023-08-19|22:46|Idee|Plan: nächstes Jahr zelten mit 72- bzw. 90-Stunden-Dauerstream, „der Erste mit Zelt, der Letzte, der geht“.
+elqhzjupvdU|2023-08-19|22:46|Idee|Nächstes Jahr hier campen? „Und dann 72-Stunden-Stream?“ – „Ach, lass einfach 90 sagen.“ – „Was spannend wäre, wäre ja, wenn du der Erste bist, der hier mit einem Zelt steht. Und der Letzte ist, der mit dem Zelt geht.“ – „Oh, das klingt nach einer Challenge.“ (Whisper)
 elqhzjupvdU|2023-08-19||Idee|Durchsage im Bahn-Stil „Das Bordbistro hat geöffnet“ an Raststätten; Mechanik „goldene Kugel suchen“; Chatzeile „Getränk ohne Kohlensäure bitte!“.
 szUfE6uucqg|2023-08-20 (Upload)||Idee|Spielmechanik „Wasserschaden“: bei Wasserrutsche/Brunnen-Spritzer droht das Stream-Equipment auszufallen (Signal-Balken); Durchsage „Liebes Tagebuch …“ als Level-Intro.
 UOjlylsAds0|2023-08-20||Idee|Weltobjekt „Roboterarena mit Loch“; Chatzeile „Hand aufs Herz, wie autonom bist du wirklich?“; Durchsage „Ich bin ein Mensch, ich bringe viele Geschenke“ (z. B. für Begegnung mit Robotern/Fremden).

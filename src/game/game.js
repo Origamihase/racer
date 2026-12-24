@@ -79,10 +79,12 @@ const KURVE_STALE = 5;
 /** So viele Sekunden nach dem Start erinnert das Sprachstudio an frühere Streams (nach Gruß und ersten Geboten). */
 const MEMORY_AT = 40;
 /**
- * Ab welchem Tempo (km/h) ein Grund der Stimmung noch stimmt (causeTrue): „langsam“ und „Trödeladam“ nur darunter (wie
- * economy.js PACE.slowBelow, ab dort gilt Fahren nicht mehr als langsam), „Tempo“ nur ab dem zweiten Wert.
+ * Bei welchem Tempo (km/h) ein Grund der Stimmung noch stimmt (causeTrue): „langsam“ und „Trödeladam“ nur unter dem ersten
+ * Wert (economy.js PACE.slowBelow, ab dort gilt Fahren nicht mehr als langsam), „Tempo“ nur ab dem zweiten. Beide sind
+ * gleich: Was dem Chat zu langsam ist, lobt er nicht als Tempo. (Beim Mitlesen, 24.12.2026: Bei 109 km/h auf der Autobahn
+ * hieß es „Sie mögen es, wenn der Tacho arbeitet.“ und drei Minuten später, immer noch bei 109: „Sie gähnen und wollen Tempo.“)
  */
-export const TEMPO_GRUND = { langsam: PACE.slowBelow, tempo: 100 };
+export const TEMPO_GRUND = { langsam: PACE.slowBelow, tempo: PACE.slowBelow };
 /** So viele Sekunden braucht der Wagen vom Zielpunkt bis zum Stehen am Brunnen und dem Beginn der Folge (folgeIn). */
 export const FOLGE_ANHALTEN = 3;
 /**
@@ -852,8 +854,10 @@ export class Game {
     if (k === 'tempo') return Math.abs(this.player.kmh) >= TEMPO_GRUND.tempo;
     if (k === 'stau') return !!this.stuck;
     if (k === 'funkloch') return this.t - this.funklochT < 90;
-    // (ein Kratzer, während der Satz wartet: economy.js cheer)
-    if (k === 'sauber') return this.eco.causes.up.sauber > 0;
+    // (sauber: nicht gleich nach einem Kratzer, economy.js cheer, auch wenn der Satz noch wartet. Und mit einem Wagen, der
+    // schon etwas abbekommen hat, erst nach drei sauberen Minuten, FACTS wiedersauber: Vorher nennt das Studio lieber
+    // einen anderen Grund)
+    if (k === 'sauber') return this.eco.causes.up.sauber > 0 && (FACTS.unfallfrei(this) || FACTS.wiedersauber(this));
     return true;
   }
 
@@ -1011,8 +1015,11 @@ export class Game {
    * schon verschrammt war.)
    */
   schadenSatz(kind, zone, schweigen = false) {
-    // (zone ist die Seite der Simulation, der Schaden sitzt an der Seite des Wagens: Player.wagenSeite)
-    const stufe = this.player.damage.zones[this.player.wagenSeite(zone)];
+    // (zone ist die Seite der Simulation, der Schaden sitzt an der Seite des Wagens: Player.wagenSeite. Pflaster und
+    // Kratzer zählen mit: Auf eine Stelle, die schon ein Pflaster trägt, passt kein „jetzt auch“)
+    const D = this.player.damage;
+    const z = this.player.wagenSeite(zone);
+    const stufe = (D.zones[z] || 0) + D.patches.filter((x) => x.zone === z).length + (D.scratches[z] > 0 ? 1 : 0);
     return damageLine(kind, zone, Math.random, { gesagt: this.omiGesagt, t: this.t, sperre: ANSAGE.sperre, schweigen }, stufe);
   }
 

@@ -6,9 +6,9 @@ Ein liebevolles, leicht verrücktes 3D-Fahrspiel für den Browser und ein Fan-Sp
 [SkylineTV LIVE](https://skylinetv.live/wiki/index.php?title=Hauptseite).
 Mini Adam (Plüsch, schwarze Cap, LIVE-Shirt, Mikrofon) sitzt am Steuer eines schwarzen
 **Tesla Model 3 Long Range AWD mit 75-kWh-Akku**. Vom Supercharger in Erlensee aus (jeder weitere Stream beginnt
-in einem anderen Ort, etwa Gelnhausen, Bad Vilbel oder Idstein) fährst du über die echte Karte – Autobahnen,
-Ausfahrten, Landstraßen und Ortsdurchfahrten –, und der Chat steuert das Navi fern: Jedes Ziel ist der Hauptbrunnen
-eines echten Orts.
+in einem Ort, den du schon erreicht hast, zufällig oder auf der Karte im Titel gewählt) fährst du über die echte
+Karte – Autobahnen, Ausfahrten, Landstraßen und Ortsdurchfahrten –, und der Chat steuert das Navi fern: Jedes Ziel
+ist der Hauptbrunnen eines echten Orts.
 
 ## Spielen
 
@@ -86,7 +86,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
   eine Minute lang ganz links fahren. Geld bringt das keins – aber wer die Spur nutzt, macht den Chat
   froh, und die nächste Freischaltung kommt etwas schneller. Sonst gilt das Rechtsfahrgebot.
-- **„Das Navi-Ziel wurde geändert.“** Die Zuschauer überbieten sich in Zehnern, bis in die Hunderte (und selten
+- **„Das neue Ziel lautet …“** Die Zuschauer überbieten sich in Zehnern, bis in die Hunderte (und selten
   treibt BontanaBack oder Scarbex eine Runde in die Tausender), das Navi plant die Route über echte Straßen neu – Ausfahrt,
   Landstraße, Ortsdurchfahrt. Jedes Gebot landet in der Stream-Kasse, zurück gibt es nichts. Geboten wird nur auf Orte,
   die in die Zeit der Runde passen: Das erste Ziel liegt ein paar Minuten entfernt, jedes weitere 10 bis 20 Minuten.
@@ -142,7 +142,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Ergebnis im Abspann), und jeder Rempler bringt eine schriftliche Missbilligung.
 - **Shop:** Mit den Stream-Einnahmen rüstest du den Tesla auf: Beschleunigung, Tempo-Freischaltung,
   Akku-Puffer, Stream-Technik, Sportreifen, Sportfahrwerk, Sportbremsen, Plüsch-Polster, Wischer-Firmware (Beta),
-  Radarwarner, Satelliten-Schüssel, Linke-Spur-Sammelaktion, Wackel-Elsa, Warnweste und Konfetti-Kanone. Blitzer
+  Radarwarner, Satelliten-Schüssel, Linke-Spur-Sammelaktion, Plüschbrause-Kiste, Wackel-Elsa, Warnweste und
+  Konfetti-Kanone. Dazu gibt es die Sammlung mit Andenken aus den Streams, etwa der Bürstenbürste. Blitzer
   kommen unangekündigt – nur wer den Radarwarner an Bord hat, hört es vorher piepen und OMI warnen. Das Megafon
   gehört zur Ausstattung (wer es früher gekauft hat, bekommt die 450 € einmal zurück). Schäden, Bußgelder (100 € je
   Blitzerfoto, 50 € Verwarngeld für Standstreifen und Rechtsfahrgebot) und Ladestrom werden immer ganz gebucht und
@@ -213,17 +214,19 @@ baut `npm run build` es, für GitHub Pages baut es die CI.
 Die CI (`.github/workflows/ci.yml`) prüft jeden Pull Request und jeden Stand von `main`: Sie baut `docs/game.js` aus
 `src/`, `src/map/data.js` und `shapes.js` müssen genau der Ausgabe von `npm run map` entsprechen, `npm run lint`
 findet nichts, und `npm test` (alle Prüfstände) muss durchlaufen. Parallel dazu lädt die Browser-Probe (`npm run smoke`) das gebaute
-Spiel in Chromium, startet eine Fahrt, pausiert sie und simuliert einen Grafikverlust. Fällt einer der Schritte durch, nennt die CI den Befehl, der fehlt.
+Spiel in Chromium, startet eine Fahrt, pausiert sie und simuliert einen Grafikverlust. Weitere Proben fahren lange am
+Stück, klicken sich durch die Menüs, spielen die Szenen durch und öffnen das Spiel in der Engine von Safari
+([`tools/PRUEFEN.md`](tools/PRUEFEN.md)). Fällt einer der Schritte durch, nennt die CI den Befehl, der fehlt.
 Auf `main` veröffentlicht der Job „Pages“ danach genau dieses gebaute `docs/` – nur, wenn alles grün ist. Dafür steht
 unter *Settings → Pages → Build and deployment* die Source auf „GitHub Actions“.
 
-Als dritter Job fährt die Welt-Probe (`npm run welt`) die feste Rundfahrt über alle Straßenarten, Brücken und Orte; in
+Die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und Orte; in
 Pull Requests zeigt der Bilderbogen dazu, welche Halte anders aussehen als auf `main`.
 
 | Ordner | Inhalt |
 | --- | --- |
 | `src/main.js` | Renderer, Kameras, Zustände (Titel, Startszene, Fahrt, Halt am Brunnen, Abspann), Hauptschleife |
-| `src/scenes/` | Szenen-Regie: Startszene am Supercharger, Ladestopp im Park, BrunnenTV am Ziel (Kontext aus `main.js`) |
+| `src/scenes/` | Szenen-Regie: Startszene am Supercharger, Ladestopp im Park, BrunnenTV am Ziel, Kaugummiautomat, Weihnachtsmarkt (Kontext aus `main.js`) |
 | `src/camera/` | Orbit-Kamera der Drohne (Abspann), ohne Browser prüfbar |
 | `src/game/` | Spiellogik: Fahrt über die Karte (`trip.js`), Fahrphysik, Navi-Auktion, Stream-Kasse und Chat-Stimmung (`economy.js`), Ereignisse, Album; `game.js` mit seinen Teilen in `parts/` (Spur und Wetter, Ziel, Ereignisse, Stream); eigene Klassen für Akku und Ladestopps (`akku.js`) und das Sprachstudio (`studio.js`), die vom Spiel nur ihre Liste (`AKKU_HOST`, `STUDIO_HOST`) lesen |
 | `src/map/` | Karte (Knoten, Straßen, Orte), Routen, Navi-Bildschirm, große Karte, Kartendaten |
@@ -232,13 +235,14 @@ Pull Requests zeigt der Bilderbogen dazu, welche Halte anders aussehen als auf `
 | `src/cockpit/` | Cockpit, OMI, Mittelbildschirm mit Navi |
 | `src/fx/` | Regen, Tropfen auf der Scheibe, zuckender Wischer, Spiegelbilder auf nasser Straße, Bild-Effekte |
 | `src/ui/` | HUD, Chat, Menüs, Shop, Abspann |
-| `src/data.js` | Alle Texte, Insider-Orte, Rahmen, Durchsagen und Shop-Artikel (die Sammlung in `data-sammlung.js`) |
+| `src/data.js`, `src/data-….js` | Die Texte: Chat, Durchsagen, Sprachstudio, Insider-Orte, Rahmen, Shop-Artikel, Fundstücke, Aufschriften … (die Sammlung in `data-sammlung.js`) |
 | `plan/` | Die bindenden Regeln, auf die Kommentare verweisen (z. B. „COMMON.md §9“: Navi und Welt passen zusammen) |
 
 Mit `?debug` in der Adresse gibt es `window.__MA` für automatisierte Tests.
 
 ## Fan-Projekt
 
-Ein inoffizielles Fan-Spiel ohne Verbindung zu SkylineTV. Alle Insider stammen aus dem
-SkylineTV LIVE Wiki, eine Übersicht mit Quellen steht in [INSIDER.md](INSIDER.md).
+Ein inoffizielles Fan-Spiel ohne Verbindung zu SkylineTV. Die Insider stammen aus dem
+SkylineTV LIVE Wiki, den Videos des Kanals, Twitch-Clips und dem Podcast, eine Übersicht mit Quellen steht in
+[INSIDER.md](INSIDER.md).
 In Erinnerung an Adam Wolke – danke für die Live-Eskalationen.

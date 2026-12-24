@@ -5,9 +5,13 @@
 // Rücklichter, models/vehicles.js).
 //
 // - Sie tauchen weit voraus auf (GEGEN.spawn) und verschwinden hinter dem Wagen; ihre ganze Strecke bis zum Wagen
-//   liegt auf Straßen mit Gegenspur – nie auf der Autobahn, einer Rampe, im Ladepark – und nie an einer Brunneninsel
-//   (dort ist die Gegenspur gesperrt, plan.js squareXmin): Vor dem Brunnenplatz kommen sie nur zwischen Wagen und
-//   Platz, dahinter erst, wenn er passiert ist.
+//   liegt auf Straßen mit Gegenspur – nie auf der Autobahn, einer Rampe, im Ladepark.
+// - Über einen Brunnenplatz fahren sie links um die Insel herum, wie die Straße dort gebaut ist (plan.js SQUARE,
+//   inselBahn). Bis zum 24.12.2026 fuhr dort keiner: Wer der Insel auf 28 m nahe kam, war in einem Bild weg. Die Parklücke
+//   am Markt liegt mitten in diesem Stück (marktbucht.js); wer dort ausparkte, dem verschwand der nächste Entgegenkommende
+//   10 m vor der Haube und der übernächste im Spiegel (der Eigentümer nach einer Testfahrt: „In der Stadt ist beim
+//   Ausparken vom Weihnachtsmarkt einfach der Gegenverkehr verschwunden.“). Läuft am Brunnen eine Folge BrunnenTV, bleibt
+//   der Platz leer (folge).
 // - Sie fahren mit dem Fahrermodell des Verkehrs (world/fahrer.js; der Eigentümer, 16.12.2026: „Überarbeite die KI der
 //   NPCs“): Jeder hat einen Fahrer mit eigenem Abstand und eigener Beschleunigung, fährt auf sein Tempo zu, wie ein
 //   Auto anfährt (bis dahin: stets 2 m/s² bis zum Anschlag), hält hinter dem Vordermann Abstand nach Sekunden statt
@@ -33,7 +37,7 @@
 import * as THREE from 'three';
 import { planenZeichnen, Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
-import { squareOf } from './plan.js';
+import { SQUARE, squareOf } from './plan.js';
 import { appearScale, augenAbstand, brakeLight } from '../traffic.js';
 import { VIEW_BEHIND } from '../road.js';
 import { fahrerFuer, beschleunigung, freieFahrt } from '../fahrer.js';
@@ -58,12 +62,13 @@ export const GEGEN = {
   },
   speed: { stadt: [40, 50], land: [70, 95] }, // km/h
   gap: { stadt: [120, 260], land: [260, 560] }, // Abstand zum vorigen Entgegenkommenden (m)
-  spawn: { stadt: [190, 280], land: [360, 520] }, // so weit voraus tauchen sie auf (m)
-  max: 4,
+  // So weit voraus tauchen sie auf (m): Dort ist ein Wagen im Vollbild drei bis fünf Punkte breit. Bis zum 24.12.2026
+  // kamen sie im Ort 190 bis 280 m voraus dazu, sechs bis zwölf Punkte breit und mitten auf der geraden Straße.
+  spawn: [440, 580],
+  max: 5,
   // So weit hinter dem Wagen verschwinden sie: dort ist der Dunst dicht (sky.js backFog). Bis 24.12.2026 waren es 45 m,
   // wo er erst einsetzt – im Innenspiegel war jeder, der eben vorbeigefahren war, mit einem Schlag weg.
   behind: VIEW_BEHIND,
-  island: 28, // so weit vor und hinter der Brunneninsel (Mitte ± Radius) fährt keiner
   brake: 6, // m/s², wenn der Spieler in ihrer Spur ist
   ease: 3, // m/s²: so sanft gehen sie vor dem Ortseingang auf das Tempo im Ort herunter
   // Kurven: höchstens lat m/s² zur Seite, dafür schon look Meter davor mit dec m/s² herunter (geschaut wird alle step
@@ -98,6 +103,7 @@ export function oncomingX(sec) {
   return l ? l.x : null;
 }
 
+const _bahn = { x: 0, m: 0 };
 const _kf = { x: 0, z: 0, th: 0, y: 0, k: 0, dk: 0, xr: 0, g: 0 };
 /**
  * Höchsttempo d Meter vor dem Spieler für einen, der ihm entgegenkommt (voraus liegt für ihn, was näher am Spieler
@@ -113,6 +119,37 @@ export function kurvenTempo(d) {
     v = Math.min(v, Math.sqrt(K.lat / k + 2 * K.dec * u));
   }
   return v;
+}
+
+/**
+ * Links um die Brunneninsel q (plan.js squareOf): Über den ganzen Platz, von seinem einen Ende bis zum anderen, schwenkt
+ * die Gegenspur (Mitte x) in einem weichen Bogen aus, neben der Insel liegt sie mitten in der Fahrbahn links von ihr.
+ * out: x – Mitte der Spur bei s, m – ihre Neigung dort (dx/ds). Die engsten Stellen sind neben der Insel und an den Enden
+ * des Platzes, dort hat der Bogen die Krümmung inselKruemmung (Radius 12 m an der größten Insel, 21 m an der kleinsten).
+ */
+export function inselBahn(q, s, x, out) {
+  const L = q.r + SQUARE.run;
+  const ds = s - q.s;
+  const t = Math.abs(ds) / L;
+  out.x = x;
+  out.m = 0;
+  if (t >= 1) return out;
+  const weit = x - (q.aL + SQUARE.loop / 2);
+  out.x = x - weit * (1 - t * t * (3 - 2 * t));
+  out.m = (Math.sign(ds) * weit * 6 * t * (1 - t)) / L;
+  return out;
+}
+export const inselKruemmung = (q, x) => (6 * (x - (q.aL + SQUARE.loop / 2))) / (q.r + SQUARE.run) ** 2;
+
+/**
+ * Höchsttempo bei s vor und auf dem Bogen um die Insel q (Mitte der Gegenspur x): Bis der Platz beginnt, ist er so langsam,
+ * dass sich der ganze Bogen gemütlich fährt (GEGEN.kurve, 21 bis 28 km/h), und bleibt es bis an sein Ende.
+ */
+export function inselTempo(q, s, x) {
+  const K = GEGEN.kurve;
+  const L = q.r + SQUARE.run;
+  const ds = s - q.s;
+  return ds < -L ? Infinity : Math.sqrt(K.lat / inselKruemmung(q, x) + 2 * K.dec * Math.max(0, ds - L));
 }
 
 const pickW = (list, rnd) => {
@@ -140,6 +177,9 @@ export class Gegenverkehr {
     this.cars = [];
     this.events = [];
     this.next = 0; // nächster Abstand (m), ab dem einer nachkommt
+    // Solange eine Folge BrunnenTV läuft (main/fahrt.js platzFrei): (c) => kann der Wagen c jetzt verschwinden, ohne dass
+    // es jemand sieht? Sonst null
+    this.folge = null;
     this.pPrev = null; // wo der Spieler ein Bild zuvor war (von vorn oder von der Seite?)
     this.stats = { spawned: 0, crashes: 0, headOn: 0, max: 0 };
   }
@@ -175,22 +215,16 @@ export class Gegenverkehr {
     this.pPrev = null;
   }
 
-  /**
-   * Darf bei s auf diesem Weg Gegenverkehr fahren? Abschnitt mit Gegenspur, nicht an einer Brunneninsel.
-   * Gibt den Abschnitt zurück oder null.
-   */
+  /** Der Abschnitt mit Gegenspur bei s auf diesem Weg oder null (dort fährt kein Gegenverkehr). */
   allowed(path, s) {
     const L = path.sections;
     let i = L.length - 1;
     while (i > 0 && s < L[i].s0) i--;
     const sec = L[i];
-    if (!sec || s < sec.s0 || s > sec.s1 || !twoWay(sec)) return null;
-    const q = squareOf(sec);
-    if (q && Math.abs(s - q.s) < q.r + GEGEN.island) return null;
-    return sec;
+    return sec && s >= sec.s0 && s <= sec.s1 && twoWay(sec) ? sec : null;
   }
 
-  /** Ist die ganze Strecke von a bis b (a < b) frei für Gegenverkehr? */
+  /** Kann auf der ganzen Strecke von a bis b (a < b) Gegenverkehr fahren? */
   clearPath(path, a, b) {
     for (let s = a; s < b; s += 8) if (!this.allowed(path, s)) return false;
     return !!this.allowed(path, b);
@@ -211,6 +245,22 @@ export class Gegenverkehr {
     return x + (y - x) * Math.min(0.5, Math.max(0, k));
   }
 
+  /** Bahn bei s: Spurmitte x (laneX, an einer Brunneninsel links um sie herum) und Neigung m (dx/ds, nur dort). */
+  bahn(path, sec, s, out) {
+    const x = this.laneX(path, sec, s);
+    const q = squareOf(sec);
+    if (q) return inselBahn(q, s, x, out);
+    out.x = x;
+    out.m = 0;
+    return out;
+  }
+
+  /** So schnell fährt sich gemütlich, was vor ihm liegt: die Kurven der Straße und der Bogen um die Insel (Infinity: gerade). */
+  bogenTempo(sec, s, sP) {
+    const q = squareOf(sec);
+    return Math.min(kurvenTempo(s - sP), q ? inselTempo(q, s, oncomingX(sec)) : Infinity);
+  }
+
   spawn(path, s, sec) {
     const kind = twoWay(sec);
     const rnd = this.rnd;
@@ -218,11 +268,12 @@ export class Gegenverkehr {
     const v = this.acquire(k);
     const [a, b] = GEGEN.speed[kind];
     const pace = rnd();
+    // m: Neigung seiner Bahn (bahn), rad: gefahrene Meter für die Räder (wie s, im Bogen um eine Insel mehr)
     // f: sein Fahrer (fahrer.js: Abstand, Beschleunigung), acc: Beschleunigung im letzten Bild (der Hintermann liest sie)
     // warte: −1, solange er fährt; sonst wartet er wegen des Spielers (GEGEN.warten) und zählt die Sekunden, seit seine
     // Spur frei ist. unfall: Er wartet nach einem Rempler (Warnblinker).
     const car = {
-      v, kind: k, s, sec, x: oncomingX(sec), len: v.length, w: v.width, pace, f: fahrerFuer(k, rnd),
+      v, kind: k, s, sec, x: oncomingX(sec), m: 0, rad: s, len: v.length, w: v.width, pace, f: fahrerFuer(k, rnd),
       speed: (a + (b - a) * pace) * KMH, acc: 0, brakeT: 0, stop: 0, back: 0, hit: false, frame: sec.frame, age: 0, sPrev: s,
       warte: -1, unfall: false,
     };
@@ -244,14 +295,15 @@ export class Gegenverkehr {
     this.pPrev = sP;
     // Nachschub: der nächste weit voraus, wenn der vorige weit genug herangekommen ist
     const here = twoWay(trip.section);
-    if (here && this.cars.length < GEGEN.max) {
+    if (here && !this.folge && this.cars.length < GEGEN.max) {
       const far = this.cars.reduce((m, c) => Math.max(m, c.s), -Infinity);
-      const [lo, hi] = GEGEN.spawn[here];
+      const [lo, hi] = GEGEN.spawn;
       const want = sP + lo + (hi - lo) * this.rnd();
       if (far === -Infinity || want - far > this.next) {
         const sec = this.allowed(path, want);
         if (sec && this.clearPath(path, sP + 5, want)) {
-          this.spawn(path, want, sec);
+          const c = this.spawn(path, want, sec);
+          c.speed = Math.min(c.speed, this.bogenTempo(sec, want, sP));
           const [g0, g1] = GEGEN.gap[twoWay(sec)];
           this.next = g0 + (g1 - g0) * this.rnd();
         }
@@ -259,6 +311,7 @@ export class Gegenverkehr {
     }
     // fahren: dem Vordermann (zum Spieler hin) folgen, vor dem Spieler in der eigenen Spur bremsen
     const W = GEGEN.warten;
+    const secP = this.allowed(path, sP); // (seine Gegenspur neben dem Spieler, null: Dort ist keine)
     this.cars.sort((a, b) => a.s - b.s);
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i];
@@ -276,8 +329,8 @@ export class Gegenverkehr {
         const vS = (p + (q - p) * c.pace) * KMH;
         vmax = Math.min(vmax, Math.sqrt(vS * vS + 2 * GEGEN.ease * Math.max(0, c.s - sec.s0 - 2)));
       }
-      // vor Kurven gemütlich: so schnell, wie die Kurve es hergibt
-      const vk = kurvenTempo(c.s - sP);
+      // vor Kurven und Brunneninseln gemütlich: so schnell, wie der Bogen es hergibt
+      const vk = this.bogenTempo(sec, c.s, sP);
       const ziel = Math.min(vmax, vk);
       // Abstandsregler (fahrer.js): frei auf dieses Tempo zu, hinter dem Vordermann – dem nächsten näher am Spieler –
       // mit seinem Abstand
@@ -290,12 +343,15 @@ export class Gegenverkehr {
       let v = c.speed + Math.max(-GEGEN.brake, Math.min(c.f.a, acc)) * dt;
       // der Spieler in der Gegenspur voraus: anhalten, bis er weg ist
       const ds = c.s - sP;
-      // (luft: so viel Platz ist quer zwischen seinem rechten Rand und dem linken des Spielers; negativ: Der Spieler
-      // ragt in seine Spur)
-      const luft = player.x - player.w / 2 - (c.x + c.w / 2);
+      // (luft: so viel Platz ist quer zwischen seinem rechten Rand und dem linken des Spielers, solange beide nebeneinander
+      // sind; negativ: Der Spieler ragt in seine Spur. Wer um eine Insel kommt, ist noch weit links von ihm: Es zählt,
+      // wie weit rechts seine Bahn dort läuft)
+      const halb = (c.len + player.len) / 2;
+      const spur = secP ? Math.max(this.bahn(path, secP, sP - halb, _bahn).x, this.bahn(path, secP, sP + halb, _bahn).x) : c.x;
+      const luft = player.x - player.w / 2 - (spur + c.w / 2);
       const inLane = luft < GEGEN.clear;
       if (inLane && ds > 0 && ds < GEGEN.look) {
-        const room = ds - (c.len + player.len) / 2 - 3;
+        const room = ds - halb - 3;
         vmax = Math.min(vmax, Math.sqrt(2 * GEGEN.brake * Math.max(0, room)));
         // dicht vor ihm und schon langsam: Er hält an und wartet – sonst rollte er dem Spieler nach, sobald der
         // zurücksetzt, und stünde gleich wieder vor seiner Stoßstange
@@ -320,22 +376,25 @@ export class Gegenverkehr {
       c.acc = dt > 0 ? (v - c.speed) / dt : 0;
       c.speed = v;
       c.sPrev = c.s;
-      c.s -= c.speed * dt;
-      // nach einem Frontal-Rempler federt er ein Stück zurück
-      if (c.back > 0) {
-        c.s += c.back * dt;
-        c.back = Math.max(0, c.back - GEGEN.crash.decel * dt);
-      }
+      // (weg: gefahrene Meter; schräg über den Brunnenplatz kommt er längs der Straße um weniger voran. Nach einem
+      // Frontal-Rempler federt er ein Stück zurück)
+      const weg = (c.speed - c.back) * dt;
+      c.rad -= weg;
+      c.s -= weg / Math.hypot(1, c.m);
+      if (c.back > 0) c.back = Math.max(0, c.back - GEGEN.crash.decel * dt);
       // das Netz unter dem Seil (wie Traffic.netz): nie in den Vordermann hinein
       if (lead) this.netz(c, lead);
-      c.x = this.laneX(path, sec, c.s);
+      this.bahn(path, sec, c.s, _bahn);
+      c.x = _bahn.x;
+      c.m = _bahn.m;
       c.v.setBrake?.(brakeLight(c, c.acc, dt));
       c.v.updateLights?.(t);
     }
-    // vorbei oder aus dem erlaubten Stück gefahren (hinter dem Wagen etwa auf die Brunneninsel zu): weg
+    // hinter dem Wagen außer Sicht oder am Ende der Straße mit Gegenspur (vor einer Rampe): weg. Ebenso, wen die Kamera
+    // einer Folge BrunnenTV nicht sieht (folge): Niemand fährt über den Brunnenplatz, während sie dort filmt
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i];
-      if (c.s < sP - GEGEN.behind || (Math.abs(c.s - sP) > 6 && !this.allowed(path, c.s))) {
+      if (c.s < sP - GEGEN.behind || (Math.abs(c.s - sP) > 6 && !this.allowed(path, c.s)) || this.folge?.(c)) {
         this.release(c);
         this.cars.splice(i, 1);
       }
@@ -391,9 +450,23 @@ export class Gegenverkehr {
     }
   }
 
+  /**
+   * Die Entgegenkommenden, wie die Kamera des Abspanns sie braucht (camera/orbit.js): Ihr speed zählt längs unserer Straße,
+   * also rückwärts, und querIn(tau) sagt, wo einer in tau Sekunden quer steht, am Brunnenplatz also links um die Insel.
+   */
+  fuerKamera(path) {
+    return this.cars.map((c) => ({
+      v: c.v, s: c.s, x: c.x, len: c.len, w: c.w, speed: -c.speed,
+      querIn: (tau) => {
+        const s = c.s - c.speed * tau;
+        return this.bahn(path, this.allowed(path, s) || c.sec, s, _bahn).x;
+      },
+    }));
+  }
+
   /** Form nach dem Abstand zum Auge und Räder nach der Stelle, wie der Verkehr der Autobahn (traffic.js formen). */
   formen(ex, ez, zoom) {
-    for (const c of this.cars) c.v.formNach?.(augenAbstand(c.v, ex, ez), zoom, c.s);
+    for (const c of this.cars) c.v.formNach?.(augenAbstand(c.v, ex, ez), zoom, c.rad);
   }
 
   /** Setzen wie der Verkehr: Rahmen des Abschnitts (im Bogen eines Knotens der der Autobahn), dazu dessen Scherung. */
@@ -406,9 +479,9 @@ export class Gegenverkehr {
       c.v.group.visible = vis;
       if (!vis) continue;
       c.v.group.position.set(loc.x + sh.a + sh.b * d, 0, -d);
-      c.v.group.rotation.y = Math.PI - Math.atan(sh.b + (loc.slope || 0));
-      // im Ort taucht er 190–280 m voraus auf, vor dem Nebel (der beginnt bei klarem Wetter erst bei 300 m): er wächst
-      // aus der Straße, statt sichtbar aus dem Nichts zu erscheinen
+      c.v.group.rotation.y = Math.PI - Math.atan(sh.b + (loc.slope || 0) + c.m);
+      // er taucht weit voraus auf (GEGEN.spawn), bei klarem Wetter aber noch vor dem dichten Nebel: Er wächst aus der
+      // Straße, statt aus dem Nichts zu erscheinen
       c.v.group.scale.setScalar(appearScale(c.age));
     }
   }

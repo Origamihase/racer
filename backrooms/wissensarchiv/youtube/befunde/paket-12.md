@@ -64,37 +64,37 @@ Kurzinhalt: Fortsetzung des Backstage-Streams beim Battle of the Socials in Main
 - [Fakt] 27:18 – Feedback eines Gesprächspartners ans Event: Ultras oder Fans des gastgebenden Vereins einladen, damit im Stadion mehr Stimmung aufkommt. Adam hatte selbst an „irgendeinen Warm-Upper“ gedacht: „Die müssen ein bisschen aktiviert werden noch.“
 - [Idee] Spieltext „Ich bin wirklich verfügbar!“ als Wartebildschirm-Spruch; Weltobjekt Burger-Krone / Regiestuhl als Sammelobjekt; Chatzeile „Scambetrug!“
 
-## Eine Unterhose im Gästebereich?! Restaurant Lost Place Besuch & Rosin Reaction! (JSuTsiSuUBg, Stream 2023-07-10, hochgeladen 2023-08-08, video)
+## Eine Unterhose im Gästebereich?! Restaurant Lost Place Besuch & Rosin Reaction! (JSuTsiSuUBg, Stream 2023-07-04/10, hochgeladen 2023-08-08, video)
 https://youtu.be/JSuTsiSuUBg
-Kurzinhalt: Adam reagiert im Stream auf eine Rosins-Restaurants-Folge („Landgasthaus am See“) und vergibt „Striche“ für Fehlverhalten; eingeschoben ein gespielter Beziehungs-Sketch mit Partnerin (Koffer/Rasieren). Danach fährt er zum verlassenen Gelände des Lokals, das inzwischen zugewachsen ist, und erkundet es als Lost Place.
-- [Mechanik] 0:17 – Rosin-Reaction-Format: Adam vergibt „Striche“ (Strichliste) an Personen auf einem Bild für jedes Fehlverhalten, auch an Frank Rosin selbst; Chat schlägt Striche vor.
-- [Gag] 0:25 – Running Gag „Takes durch die Blätter“: Adam sammelt Screenshots, in denen die Kamera durch Pflanzen filmt (Compilation-Ordner).
-- [Gag] 2:12 – Langer WLAN-Code auf der Speisekarte (zehn Ziffern) – „kein Wunder, dass die Leute da wieder rausgehen“.
-- [Fakt] 3:20 – Adam erwähnt eigene frühere Schulden („10.000, 10k Anfänger“) [kein Gag].
-- [Gag] 5:37 – Rosin-Sprecher: „eine alte, völlig verdreckte Unterhose“ – Adam will das als „Knopf“ (Soundboard-Button): mitten auf der Straße abspielen (5:45).
-- [Gag] 8:14 – „Unterhosenkreislauf: wie Regen, der immer wieder in die Natur zurückfindet“.
-- [Person] 8:06 – Chatter „blaue Milch“ liefert Idee für Bild.
-- [Gag] 10:37 – „da ich zu faul bin, das Werkzeug zu wechseln, mache ich jetzt einen Strich“.
-- [Fakt] 11:38 – Chat erklärt „Vesper“ (Brotzeit); Adam kannte das Wort nicht.
-- [Gag] 15:03 – Kioskschild „Cool“ mit K geschrieben.
-- [Gag] 16:36 – „Frank Rosin macht einen Strich durch die Sprüche und ich mache einen Strich bei Frank Rosin – wer sitzt jetzt am längeren Hebel?“
-- [Fakt] 16:45 – Anrede „liebe Party People“.
-- [Gag] 17:48–22:07 – Gespielter Sketch mit Partnerin: sie stößt sich an seinem Equipment-Koffer; Streit ums Rasieren: Adam rasiert sich zu Hause nicht wegen der Stoppeln, lässt im Hotel „jedes Mal 5 € Trinkgeld da, damit sie meine Stoppeln aufsaugen“ (19:44).
-- [Fakt] 21:39 – Bart: Chat und Instagram-Zuschauerinnen wollen, dass er den Bart wachsen lässt.
-- [Fakt] 22:29 – In der Folge stellen sich 180.000 € Schulden heraus statt geschätzter 10k.
-- [Ort] 24:16 – Fahrt zum ehemaligen „Landgasthaus am See“ (Strandbad-Kiosk); unterwegs ein Fischrestaurant mit „50 Mitarbeitern“; das Original-Schild „Landgasthaus am See“ steht noch (24:46).
-- [Ort] 9:35 – Erwähnung Dorsten/NRW, Duisburg/Essen, DoKomi.
-- [Fakt] 26:01 – Besuch an einem Werktag um 14:23, Hochsommer über 30 Grad; wenig Besucher, schlechte ÖPNV-Anbindung.
-- [Gag] 27:25 – Fragt am Kiosk: „würdest du mir 1 € leihen für eine Kaffeesahne?“; „Hallo, ich bin Tourist, ich gucke immer, was aus diesen Rosins-Restaurants geworden ist“ (27:52).
-- [Fakt] 28:01 – Rubrik: Adam besucht regelmäßig ehemalige Rosins-Restaurants; manchmal redet er mit Betreibern.
-- [Fakt] 29:06 – Adam war bei Peter Fox beim Splash.
-- [Gag] 29:15 – „Scan-Betrug“ wieder aufgegriffen; Strohhalm ins Trinkpäckchen „piepsen“: „wo landet jetzt das, was man hier so einsticht … geht das ins Grundwasser?“
-- [Gag] 29:46 – „selbst wenn ich jetzt hier so eine Unterbuchse dabei gehabt hätte, wir hätten das gar nicht nachstellen können“.
-- [Ort] 30:04 – Zugewachsene Treppe und Terrasse, Graffiti, Müll, Pizzakarton, Plastikstühle, Schaukeln, alte Garage.
-- [Gag] 31:36 – Im Staub steht ein „Hallo“ mit Datum 27. August 2022; Adam schreibt „23“ dazu – „mein grüner Zeigefinger“ (Schimmelstaub).
-- [Person] 33:50 – Begleiter Marcel; Anekdote: in einem frühen YouTube-Stream musste ein Jurist im Chat klarstellen, dass „eine offene Tür“ kein Betretungsrecht bedeutet.
-- [Gag] 34:17 – „bietest du dann auch Koka Lola an?“
-- [Gag] 35:33 – Parodie-Stimme: „schön, noch einmal in deinem Stream zu sehen, was für eine Glanzleistung ich hier wieder geleistet habe, hoffe du und Knossi rufen mich bald mal wieder an“.
+Kurzinhalt: Zwei Streams in einem Video. Am 4.7.2023 reagiert Adam zu Hause auf eine Folge von „Rosins Restaurants“ („Landgasthaus am See“) und verteilt Striche für Fehltritte. Zwischendurch diskutiert er mit seiner Partnerin über einen Technikkoffer und Bartstoppeln. Am 10.7.2023 fährt er mit Marcel nach Dettenheim und schaut sich das inzwischen zugewachsene Lokal als Lost Place an.
+- [Mechanik] 0:22 – „Wer die letzten Streams gesehen hat, wo wir auf Rosin reagiert haben, der weiß Bescheid.“ Für jeden Fehltritt in der Sendung gibt es einen Strich unter dem Bild der Person, auch für Frank Rosin, den Sprecher (10:28) und Adam selbst (1:44). Der Chat schlägt Striche vor. (Whisper)
+- [Gag] 0:27 – „Takes durch die Blätter“: Adam sammelt Standbilder, für die das Fernsehteam durch Pflanzen gefilmt hat. „Das ist so eine geile Compilation. Ich habe einen Ordner, Takes durch die Blätter.“ (Whisper)
+- [Gag] 2:12 – Im Lokal hängt ein WLAN-Zugang aus zehn Ziffern: „Und hier ist auch die Frage, ist mit Leerzeichen oder nicht.“ Kein Wunder, dass die Leute da wieder rausgehen, findet Adam. (Whisper)
+- [Fakt] 3:17 – „Schuldner wissen eigentlich nie, wie viel Schulden sie haben“: Adam verweist auf seine eigene Erfahrung von früher. Auf die erste genannte Summe müsse man „30, 40, 50 Prozent draufschlagen“. Die 10.000 Euro, die dann fallen, nennt die Wirtin in der Sendung. (Whisper) [kein Gag]
+- [Gag] 5:42 – Der Sprecher der Sendung sagt den Satz des Tages: „Eine alte, völlig verdreckte Unterhose.“ Adam will ihn auf einem Knopf haben: „Wenn wir einfach durch die Straßen gehen“ und das ertönt, sei das „super cool, wenn man den Kontext nicht kennt“. (Whisper)
+- [Gag] 8:17 – Die Unterhose wird im Fernsehen weggeworfen und taucht wieder auf. Adam nennt das den „Unterhosenkreislauf“: „Wie Regen, der immer wieder in die Natur zurückfindet, findet die Unterhose immer zurück zur Natur.“ (Whisper)
+- [Person] 8:07 – Chatter „blaue Milch“ liefert eine Idee: Adam setzt ein Standbild von sich ins Fernsehbild, „skeptischer Blick“. „Oh mein Gott. Was für eine Innovation, sich hier einzubinden.“ (7:42) (Whisper)
+- [Gag] 10:39 – „Da ich zu faul bin, das Werkzeug zu wechseln, mache ich jetzt einen Strich, indem ich ein I mache. Oh nein, dieses I hat oben und unten solche Dings. Ja, dann mache ich eine Pipe. So. Ja, das war bequem.“ (Whisper)
+- [Fakt] 11:26 – Auf der Karte steht „Vesper“: „Kenne ich nicht, das Wort. Was bedeutet das?“ Der Chat erklärt: „Kleines Essen. So Brot mit Wurst und so.“ (Whisper)
+- [Gag] 15:00 – Dass es am Strandkiosk wenig Auswahl gibt, findet Adam normal: „Das Angebot ist da eingeschränkt, ja. Aber warum ist hier ein Schild, wo Kool draufsteht?“ … „Also warum ist das mit K geschrieben?“ (Whisper)
+- [Gag] 16:26 – „Floskeln, sagt Frank Rosin, der eben unter Rittermusikbegleitung sehr, sehr viele aneinandergereihte Floskeln zur Motivation aufgerufen hat.“ … „Frank Rosin macht einen Strich durch die Sprüche und ich mache einen Strich bei Frank Rosin. Na ja, wer sitzt jetzt am längeren Hebel?“ (16:36) (Whisper)
+- [Fakt] 16:43 – Zwischenstand für alle, die später eingeschaltet haben: „Ja, liebe Party People, wir sind hier gerade bei Rosin. Status, um euch da auch abzuholen.“ (Whisper)
+- [Gag] 17:48 – Mitten in der Reaction stößt sich seine Partnerin im Schlafzimmer an Adams Technikkoffer. Sein Trost: „Hättest du dich morgen Abend lieber gestoßen, dann wäre das Ganze gar nicht passiert, weil ich den Koffer morgen wegräumen wollte, morgen früh.“ Danach wird bis 22:07 im Stream weiterdiskutiert, bald auch über Bartstoppeln. (Whisper)
+- [Fakt] 21:37 – Warum er unrasiert ist: „Schuld ist Chat eigentlich, weil viele aus dem Chat haben geschrieben, ja, mit Bart sieht das cool aus und so ein bisschen Bart ist schön, die motivieren mich.“ Auf Instagram heiße es genauso: „lass den Bart wachsen“. (Whisper)
+- [Fakt] 22:30 – In der Sendung stellt sich heraus, dass die Schulden viel höher sind als die geschätzten 10.000 Euro: 180.000 Euro. Adam: „Eine ganz leichte Abweichung“. (Whisper) [kein Gag]
+- [Ort] 24:16 – Dettenheim, der Weg zum ehemaligen „Landgasthaus am See“: „Gemütliche Spazierfahrt, würde ich sagen.“ Am Badesee dann die Überraschung: „Oha, wir haben das Originalschild noch. Oh, das wird ja crazy. Hey, das ist wirklich das legendäre Schild.“ (24:47) (Whisper)
+- [Ort] 9:34 – Das eigene Restaurant des Fernsehkochs steht in Dorsten: „Da hätte ich eigentlich jetzt nach der DoKomi nochmal gediegen hinfahren können, aber es wurde dann wieder zu spät.“ (Whisper)
+- [Fakt] 26:03 – Montag, 14:23 Uhr, Hochsommer, über 30 Grad, und am See ist kaum jemand: „Ich meine, Rosin meint, das wäre irgendwie so eine Goldgrube, aber wenn ich jetzt sehe, wie wenig Leute da sind, dann ist die Frage, hat er überhaupt so eine kleine Analyse gemacht von Besuchern.“ Die Erklärung: „wahrscheinlich ist es dann die ÖPNV-Anbindung“. (Whisper)
+- [Gag] 27:31 – Am Kiosk leiht sich Adam einen Euro für ein Trinkpäckchen, offenbar eine Capri-Sonne (die YouTube-Untertitel verstehen „Kaffeesahne“). Kalte gibt es nicht mehr: „Also wenn Sie die warme loswerden wollen, nehme ich die auch. Das wäre okay für mich.“ – „Nein, nein, das ist so warm, das kocht“ schon. – „Ich koche ja innerlich sowieso.“ (Whisper)
+- [Fakt] 27:59 – So stellt er sich am Kiosk vor: „Hallo, ich bin Tourist. Ich gucke immer, was aus diesen Rosins Restaurants geworden ist. Manchmal reden wir mit den Betreibern, die fühlen sich manchmal schlecht dargestellt.“ (Whisper)
+- [Fakt] 29:08 – Das Gasthaus am See liegt am Ende der Straße, das erinnert Adam an ein Lied von Peter Fox: „Ich war bei Peter Fox beim Splash. Ich hätte das wissen müssen.“ (Whisper)
+- [Gag] 29:22 – Die ewige Frage beim Trinkpäckchen: „Wenn du nur kurz hältst, kann ich den Strohhalm in das dafür vorgesehene Loch“ stechen. „Und jedes Mal immer die gleiche Frage, die ich mir stelle.“ Was wird aus dem ausgestanzten Stück: „Knickt das einfach nur rein oder geht das ins Grundwasser? Ich würde es nie erfahren.“ Kurz davor fällt in den YouTube-Untertiteln wieder das Wort „Scambetrug“ (29:15). (Whisper)
+- [Gag] 29:46 – Die berühmteste Szene der Folge lässt sich an der zugewachsenen Treppe nicht nachspielen: „Selbst wenn ich jetzt hier irgend so eine Unterbuchse dabei gehabt hätte, wir hätten das gar nicht nachstellen können.“ – „Natur.“ (Whisper)
+- [Ort] 30:07 – Die Terrasse von früher: „Hier ging das hoch und hier war die geile Aussicht. Wenn man das einmal schön frisiert, also dann könnte man schon ein geiles Restaurant von unten sehen.“ Heute liegen dort Müll, ein Schild und ein Pizzakarton, dazu Graffiti, Plastikstühle, Schaukeln und eine alte Garage. (Whisper)
+- [Gag] 31:37 – Im Staub auf einer Scheibe steht „Hallo“ mit dem Datum 27. August 2022: „Das ist mal ne geile Idee und mal kein Vandalismus.“ Adam schreibt mit dem Finger „Rosins Ultras“ und das Datum des Tages daneben. „Das ist cool, weil es tut niemandem weh. Man hat sich trotzdem verewigt.“ (32:19) Danach ist der Finger grün: „mein grüner Zeigefinger“. (Whisper)
+- [Person] 33:33 – Eine Tür steht offen, und Adam räumt mit „Halbwissen oder Falschwissen“ auf, „dass eine offene Tür bedeutet, dass du da einfach einmarschieren kannst“: Bei einem der ersten Lost-Place-Streams hatte das ein Jurist im Chat klargestellt. Zum Begleiter: „Hey Marcel, hast du Bock auf eine kleine Straftat?“ (33:54) (Whisper)
+- [Gag] 34:19 – Durchsage eines Zuschauers: „Hallo Adam, bist du nun so fame und kaufst dir ein Restaurant? Wie cool ist das denn? Bietest du dann auch Coca-Lola an? Och, jetzt ist die Ampel wieder rot.“ – „danke für diese Durchsage.“ (Whisper)
+- [Gag] 35:32 – Durchsage eines Zuschauers als Parodie auf den Fernsehkoch: „Schön, noch einmal in deinem Stream zu sehen, was für eine Glanzleistung ich auch hier wieder geleistet habe. Hoffe, du und Knossi rufen mich bald mal wieder an.“ – „Ja, okay. Dankeschön, Parodie-Stimme.“ (Whisper)
 - [Idee] Soundboard-Durchsage „eine alte, völlig verdreckte Unterhose“ als Fund-Event; Weltobjekt „verlassenes Landgasthaus am See“ als Lost-Place-Station; Mechanik „Strichliste“ für Fehler des Spielers.
 
 ## Twitch Deutschland - Was ist los mit euch?! | CEO von Twitch getroffen! TwitchCon Paris Tag 2 (rlFmgzPZrJs, Stream 2023-07-09, hochgeladen 2023-08-13, video)
@@ -197,34 +197,34 @@ Kurzinhalt: Kurzes „Tagebuch“-Format (Adam schneidet selbst): Adam erzählt,
 
 ## Flunkyball, Bungee springen & das Festival erkunden! San Hejmo Festival 2023 (elqhzjupvdU, Stream 2023-08-19, hochgeladen 2023-08-22, video)
 https://youtu.be/elqhzjupvdU
-Kurzinhalt: Adam besucht das San Hejmo Festival auf dem Flughafengelände Weeze (wie Parookaville): Stromspiel, Tattoo-Wette, Schilderwald, goldene Kugeln suchen, Kameramann Flo macht Bungee-Jump, Treffen mit Apache 207 (Doppelgänger?), Green Camping und erstes Flunkyball seines Lebens.
+Kurzinhalt: Adam besucht das San Hejmo Festival auf dem Flughafengelände Weeze (wie Parookaville): Stromspiel, Tattoo-Wette, Schilderwald, Bahndurchsage im Riesenrad, goldene Kugeln suchen, Kameramann Flo macht Bungee-Jump, Interview mit einem falschen „Apache“, Green Camping und erstes Flunkyball seines Lebens.
 - [Ort] 0:00 – San Hejmo Festival 2023, Flughafen Weeze (Gelände von Parookaville), Doppelbühne, über 50 Food-Trucks, Blick auf startende Linienflüge über der Bühne (8:33).
 - [Person] 0:07 – Daniel (Veranstalter-Vertreter) erklärt: über 50 Künstler, vier Bühnen, Doppelbühne für kurze Umbauzeit; Line-up u. a. Apache 207, Sido, Tom Gregory, Sportfreunde Stiller, Money Boy.
-- [Gag] 1:03 – Strom-Spiel: Adam „steht mächtig unter Strom“ – „was ist deine höchste Stufe?“.
-- [Mechanik] 2:47 – Tattoo-Wette: Adam bietet einer Frau 100 €, wenn sie sich „Mama“ an die Rippe tätowieren lässt; sie macht es. „ich bin hier mittlerweile so viel wert, dass man da sofort ja sagen muss“ (2:53); Fazit: „sie ist einfach eine Löwin“ (5:46).
+- [Gag] 1:03 – Das Stromspiel: „Was ist deine höchste Stufe, die du da geschafft hast?“ – „Ich war bei 90, 100, aber dann wird es irgendwann sehr kritisch.“ (Whisper)
+- [Mechanik] 2:47 – Tattoo-Wette: „Ich gebe dir 100 Euro, wenn du dir ‚Mama‘ als Tattoo tätowieren lässt, um dann ihr Gesicht zu sehen.“ Es wird „Mom“, klein an der Rippe. „Bin ich hier mittlerweile abgehoben? Ist 100 Euro so viel wert, dass man da sofort Ja sagen muss?“ – „Ja, aber das sind 100 Euro.“ Adams Fazit: „Sie ist einfach eine Löwin.“ (5:46) (Whisper)
 - [Fakt] 4:47 – „da holt man einmal bei der Sparkasse 250 € und gibt's innerhalb von 24 Stunden fast komplett wieder aus“.
-- [Mechanik] 7:02 – Schilderwald: Adam bemalt mit der Community ein eigenes Schild; „ich war Meister drin, Buchstaben am Zeilenende draufzuquetschen“ (7:49).
-- [Fakt] 7:56 – „das ist so das, was ich als Humor sehe bei mir auf dem Kanal“.
-- [Gag] 8:18 – Food-Truck im ICE-Design: Durchsage-Parodie „Hannover, Göttingen, Hamburg-Altona, Hamburg-Dammtor – das Bordbistro hat heute hier auf San Hejmo geöffnet“.
-- [Fakt] 8:49 – Adam traut sich nicht Bungee zu springen („für kein Geld der Welt“).
-- [Gag] 9:39 – Gesprächspartner macht sonst Tiervideos: „nächste Woche die große Panda-Staffel“.
-- [Gag] 9:56 – „eine Fußmatte hat mich an deine Frisur erinnert“.
-- [Mechanik] 10:03 – Goldene Kugeln im Bällebad/Stroh suchen; Adam verliert das Mikrofon (11:12), eine andere findet die Kugel: „das war wie halbe Stunde Sport“.
+- [Mechanik] 7:02 – Schilderwald: Adam bemalt mit der Community ein eigenes Schild. „Habt ihr früher in der Schule auch immer am Zeilenende dann versucht, die Buchstaben so rauf zu quetschen? Ich war da ein Meister drin.“ (7:48) (Whisper)
+- [Fakt] 7:56 – Über Wegweiser, die keine sind, und ein Schild, auf dem offenbar „Schild“ steht: „Aber genau das ist so das, was ich irgendwie als Humor sehe bei mir auf dem Kanal. Da, wo ich hin möchte.“ (Whisper)
+- [Gag] 8:18 – Im Riesenrad spielt Adam Zugbegleiter: Die Fahrt geht „über Bochum“, Kassel, „Hannover, Göttingen, Hamburg-Altona, Hamburg-Dammtor. Meine Damen und Herren, das Bordbistro hat heute hier auf San Hejmo geöffnet.“ (Whisper)
+- [Fakt] 8:49 – Bungee? „Ich traue mich das auch nicht.“ Auf die Gegenfrage fällt der Satz „ich würde es für kein Geld der Welt tun“; ob ihn Adam oder sein Begleiter Daniel sagt, ist nicht eindeutig. (Whisper)
+- [Gag] 9:39 – Ein Besucher fragt nach dem Kanal. Adam: „Normalerweise zeige ich immer Tiervideos, aber heute bin ich auf dem Festival. Deswegen nächste Woche die große Panda-Staffel. Erste Folge: Panda und sein Lebensumfeld.“ (Whisper)
+- [Gag] 9:56 – „Eine Fußmatte hat mich an deine Frisur erinnert. Nein, Spaß, das war nur wegen dem Spruch.“ – „War aber auch kreativer Spruch.“ (Whisper)
+- [Mechanik] 10:03 – Goldene Kugeln suchen, zu gewinnen gibt es ein Handy; Adam verliert dabei das Mikrofon (11:12), eine andere findet die Kugel: „Oh, das war wie eine halbe Stunde Dauersport gefühlt.“ (11:31) (Whisper)
 - [Person] 12:49 – Kameramann Flo springt Bungee, obwohl erstmals; Adam: „ich piss mich weg“ (14:45, oben auf der Plattform), „was für dicke Eier“ (15:58); Kameramann Yakuno ebenfalls oben.
-- [Fakt] 16:53 – Adams Kindheit: Umzüge etwa alle dreiviertel Jahr zwischen Dithmarschen und Kiel.
-- [Person] 17:43 – Begegnung mit „Apache“ (verkleidet mit Sonnenbrille: „die Augen sind das Tor zu meiner Seele“) – evtl. Doppelgänger („ich habe meine Haare nur gefärbt“, „ich rauche eigentlich nicht, das mache ich nur für die Show“).
+- [Fakt] 16:53 – Halb im Scherz nach der Fahrt auf die Bungee-Plattform: „Erst dann ist mir wieder eingefallen, wie oft wir auch in der Kindheit umgezogen sind. Wirklich so alle dreiviertel Jahr. Dithmarschen, Kiel, wieder Dithmarschen. Was soll das eigentlich?“ (Whisper)
+- [Person] 17:43 – Gag-Interview mit einem Besucher, der sich als der Rapper Apache ausgibt: „die Augen sind das Tor zu meiner Seele“. Beim Foto wird Adam misstrauisch: „Du siehst gar nicht wie Apache aus.“ – „Ja doch.“ … „Ich habe meine Haare nur gefärbt.“ (Whisper)
 - [Fakt] 18:53 – Geplant: USA-Tour November/Dezember mit Weihnachtsdeko; nächste Woche Gamescom.
 - [Gag] 19:59 – „Dieses Zeichen bedeutet: ich bin berühmt, scannen Sie gerne“.
 - [Ort] 20:08 – Green Camping (Nachtruhe, sauber, kein Müll); Penny-Markt aus drei aneinandergereihten Läden (20:39).
 - [Fakt] 20:54 – „Getränke ohne Kohlensäure – wie sich das rumgesprochen hat“: Adams Abneigung gegen Kohlensäure ist bekannt; „ich habe Kohlensäure in der Nase“ (28:36).
-- [Fakt] 21:15 – Über 7 vs Wild: höchste Verschwiegenheit; Tour durch den Stanley Park (Vancouver).
-- [Fakt] 22:31 – Adam überlegt, die Augenbrauen zu trimmen („auf dem Kosmetik-Trip“).
-- [Idee] 22:46 – Plan: nächstes Jahr zelten mit 72- bzw. 90-Stunden-Dauerstream, „der Erste mit Zelt, der Letzte, der geht“.
-- [Mechanik] 23:44 – Flunkyball (erstes Mal): Regeln erklärt (Flasche treffen, Gegner rennen, eigene Leute dürfen trinken); Adam trinkt Limo statt Bier, schummelt beim letzten Schluck: „die werden den Betrug erst später bemerken“ (27:36).
-- [Gag] 26:13 – Zungenbrecher „Klapperschlangen, bis ihre Klapper schlapper klangen“.
+- [Fakt] 21:15 – Über 7 vs Wild: „ich muss jetzt ein bisschen aufpassen, weil ich kann ja nichts leaken, was nicht geeignet ist zu leaken“; Tour durch den Stanley Park (Vancouver). (Whisper)
+- [Fakt] 22:31 – Aus dem Chat kommt offenbar der Vorschlag, die Augenbrauen zu trimmen, „weil mir kommen die ein bisschen dick vor“. Adam ist „jetzt ein bisschen auf dem Kosmetik-Trip unterwegs“. (Whisper)
+- [Idee] 22:46 – Nächstes Jahr hier campen? „Und dann 72-Stunden-Stream?“ – „Ach, lass einfach 90 sagen.“ – „Was spannend wäre, wäre ja, wenn du der Erste bist, der hier mit einem Zelt steht. Und der Letzte ist, der mit dem Zelt geht.“ – „Oh, das klingt nach einer Challenge.“ (Whisper)
+- [Mechanik] 23:44 – Flunkyball (erstes Mal): Regeln erklärt (Flasche treffen, Gegner rennen, eigene Leute dürfen trinken); Adam trinkt etwas Fruchtiges, kämpft vor allem mit der Kohlensäure und schummelt beim letzten Schluck: „Die werden den Betrug erst später bemerken, okay?“ (27:43) (Whisper) [kein Gag: Alkohol]
+- [Gag] 26:13 – Zungenbrecher „Klapperschlangen, bis ihre Klappern schlapper klangen“. (Whisper)
 - [Gag] 28:52 – Zelt im Zelt „Matroschka-Style“; Panorama-Zelt mit Blick in die Sterne.
-- [Gag] 29:26 – „wenn ihr streamt bei paar tausend Leuten und dann einpennt – das ist momentan die halbe Twitch-Landschaft“.
-- [Gag] 30:02 – Camper verschenken Token an ihn: „Adam, wenn dir jemand wirklich so Durstlöscher schenkt …“.
+- [Gag] 29:26 – „Chat, kennt ihr das, wenn ihr streamt bei paar tausend Leuten? Und dann ist es irgendwann so gemütlich, dass ihr einfach einpennt. Das ist momentan die halbe Twitch-Landschaft.“ (Whisper)
+- [Gag] 30:02 – Nach dem geschenkten Eistee will Adam sich revanchieren und verschenkt Token vom Festival, die nur für „eine wirklich gute“ Gelegenheit gedacht sind: „Wenn dir jetzt jemand wirklich so einen Durstlöscher schenkt, so, ne? Also so zwei Leute, die mega sympathisch sind, Adam. Dann.“ (Whisper)
 - [Fakt] 31:14 – Verabschiedung: „ich hoffe, ich konnte euch ein bisschen ablenken vom Alltag, von der Hitze, von was auch immer“.
 - [Idee] Durchsage im Bahn-Stil „Das Bordbistro hat geöffnet“ an Raststätten; Mechanik „goldene Kugel suchen“; Chatzeile „Getränk ohne Kohlensäure bitte!“.
 

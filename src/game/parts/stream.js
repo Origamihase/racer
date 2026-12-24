@@ -692,7 +692,7 @@ export class StreamPart {
     // gerade angekommen: nach Jubel und Ortsspenden, solange noch niemand fürs nächste Ziel bietet
     const since = this.t - this.cent5.arrivedT;
     if (since > 0.6 && since < 20 && this.roundNew) return 'ziel';
-    // Wahrzeichen am Rand und Laster voraus gibt es nur auf der Autobahn (abseits ist ihr Verkehr woanders)
+    // Wahrzeichen am Rand gibt es nur auf der Autobahn
     const lm = this.offAutobahn ? null : this.landmark;
     // Brunnen und Elsa erst, wenn der Jubel über die Sichtung durch ist – sonst rutscht das Angebot gleich wieder weg
     if (lm && lm.seen && this.t - lm.seenT > 2.5) {
@@ -701,11 +701,10 @@ export class StreamPart {
       // Elsa nur, solange sie frei in der Scheibe steht (dann steht auch ihr Hinweis da, siehe elsaView)
       if (lm.type === 'elsa' && lm.toast && d > 40) return 'elsa';
     }
-    if (!this.offAutobahn) {
-      for (const c of this.traffic.cars) {
-        const d = c.s - p.s;
-        if (c.truck && d > 25 && d < 110 && Math.abs(c.x - p.x) < 2) return 'laster';
-      }
+    // (abseits ist der Verkehr der Autobahn woanders, bis auf die Wagen, die mit abgefahren sind: xxl/mitverkehr.js)
+    for (const c of this.traffic.cars) {
+      const d = c.s - p.s;
+      if (c.truck && (!this.offAutobahn || c.weg) && d > 25 && d < 110 && Math.abs(c.x - p.x) < 2) return 'laster';
     }
     if (this.weather.level > 0.4) return 'regen';
     if (this.cent5.straightS > STRAIGHT_RUN) return 'gerade';
@@ -920,13 +919,14 @@ export class StreamPart {
    * Sekunden gewartet (wie der Sync-Code, Game.syncRuf). In einer Szene (Folge, Ladestopp, Automat) entfällt der Satz.
    * dann(d): wenn er zu sprechen beginnt (d: Dauer). weg(): wenn er nicht zu sprechen beginnt – Szene, Funkloch, zu
    * lange gewartet, Stream vorbei (fiveRuf ruft ihn dann nach, R27-G-Antwort-d). ruhe: so viele Sekunden danach spricht
-   * niemand (voiceUntil).
+   * niemand (voiceUntil). gilt(): ob der Satz noch stimmt, gefragt vor jedem Versuch und bis er zu sprechen beginnt; false:
+   * Er entfällt wie in einer Szene. Ein begonnener Satz läuft zu Ende.
    */
-  adamRuf(text, dann = null, warten = 0, weg = null, ruhe = DS.quiet) {
-    if (this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return void (weg && weg());
+  adamRuf(text, dann = null, warten = 0, weg = null, ruhe = DS.quiet, gilt = null) {
+    if ((gilt && !gilt()) || this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return void (weg && weg());
     const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
     if (laut && warten < SYNC_CODE.warten) {
-      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg, ruhe));
+      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg, ruhe, gilt));
       return;
     }
     let line = null;
@@ -935,7 +935,7 @@ export class StreamPart {
     this.studio.hush();
     // (beginnt eine Szene, während der Satz in der Sprachausgabe wartet, entfällt er dort: wortlaut null – wie
     // Game.syncRuf, Code-Audit 11 R25-M1)
-    const frei = () => !this.tv && !this.charging && !this.automat;
+    const frei = () => !this.tv && !this.charging && !this.automat && (!gilt || gilt());
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,

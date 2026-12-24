@@ -15,7 +15,9 @@ import { ZielPart } from '../src/game/parts/ziel.js';
 import { ostersonntag, ersterAdvent, passtZumTag } from '../src/game/festzeit.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
 import { mulberry32 } from '../src/util.js';
+import { existsSync } from 'node:fs';
 import { jedesKleid } from './lib/festkleider.mjs';
+import { installDom } from './lib/fakedom.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -243,6 +245,33 @@ for (const p of places) {
   ok(ruhetage >= 1, 'Kein Brunnen mit Ruhetag gefunden – sucht der Prüfstand noch?');
   // (eine Sprachdurchsage kommt das ganze Jahr: Sie wünscht kein Fest – über eines reden darf sie)
   for (const [ort, list] of Object.entries(ORT_DURCHSAGEN)) for (const d of list) ok(!/(?:froh|fröhlich)\w* (?:ostern|advent|weihnachten)[.!,]/i.test(d.text), `Durchsage aus ${ort} wünscht ein Fest: „${d.text}“`);
+}
+// Im Winter blühen in kalten Orten weiße Christrosen statt der Sommerblumen (world/kit/winterblumen.js). Wer die Farbe der Blüten
+// nennt, hat dann unrecht (Audit 11 R79-A5, 24.12.2026: „Die roten Blüten unter den Säulen“ in Bad Vilbel). Monaco mit seinem
+// Kranz und Schneverdingen mit seiner Heide formen ihre Blumen selbst, die bleiben das ganze Jahr.
+{
+  const FARBE = '(?:rot|gelb|rosa|violett|lila|blau|orange|pink)';
+  const BLUME = '(?:blüte|blume|rose|geranie|strauß)';
+  const nennt = (l) => l.split(/[.!?:]/).some((s) => new RegExp(`${FARBE}\\w* \\w*${BLUME}|${BLUME}.* ${FARBE}`, 'i').test(s));
+  ok(nennt('Die roten Blüten unter den Säulen 🌺') && nennt('Die kleinen Blüten am Rand leuchten violett.') && !nennt('So viel Farbe über dem roten Stein. Sogar der Pfeiler trägt Blumen.'), 'Gegenprobe: Farbe der Blüten');
+  installDom();
+  const { createCityKit } = await import('../src/world/kit/city.js');
+  const { W } = await import('../src/curve.js');
+  const bau = createCityKit(W).fountains;
+  let winterlich = 0;
+  for (const p of places) {
+    const pass = passOf(p);
+    const def = bau.ortsbrunnen(pass, p.key) ?? pass.kind;
+    bau.hold(def);
+    if (bau.geo(def, false, true) !== bau.geo(def)) {
+      winterlich++;
+      const T = folgeTexte(p);
+      for (const l of [...T.mega, ...T.chat, ...T.omi]) ok(!nennt(l), `${p.name}: „${l}“ stimmt im Winter nicht, dann blühen dort Christrosen`);
+    }
+    bau.unref(def);
+  }
+  // (der Winterschmuck kommt mit einem anderen PR)
+  if (existsSync(new URL('../src/world/kit/winterblumen.js', import.meta.url))) ok(winterlich >= 20, `Nur ${winterlich} Brunnen mit Winterblumen gefunden`);
 }
 console.log(`Brunnentexte: ${Object.keys(FIGUR).length} Figuren, ${Object.keys(ECHT).length} berühmte Brunnen; an jedem der ${places.length} Orte mindestens ${minOwn} eigene Grüße (${minAt}), ${kinds.size} verschiedene Grüße insgesamt, ${withFakt} Orte mit Wissen für den Chat`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);

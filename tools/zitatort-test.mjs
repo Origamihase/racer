@@ -29,7 +29,6 @@ const ok = (c, msg) => {
 // Zeilen, die einen Ort nennen und einen Satz von woanders zitieren, mit Absicht: Anfang der Zeile (ohne Stichwort) → Grund
 const VERGLEICH = {
   '„Kultur im Stream aus Genf: Fehlanzeige“': 'der Satz fiel in Genf, Zgorzelec hat das Kulturhaus',
-  'So flott wie beim Essen': 'das Essen auf dem Teller, nicht die Stadt',
   'Polizei Gifhorn! „Wir tun erstmal so': 'Polizei Gifhorn heißt der Gag, nicht der Ort des Satzes',
   '„Das ist sogar Originalpolizei von Monaco.“': 'der Satz fiel in Monaco, Gifhorn ist der Vergleich',
   'Nur Hamburg geht': 'Adam sprach in Saarbrücken über Hamburg',

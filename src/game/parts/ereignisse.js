@@ -3,7 +3,7 @@ import { istHell, istNacht, istPrimetime, wirdDunkel } from '../tageszeit.js';
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, HEY_OMI, HYMNE, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, SCHOENNBRUN, viewerName, fillTemplate } from '../../data.js';
-import { clamp, rand, chance, pick, fmtEuro, fmtClock, fmtNum } from '../../util.js';
+import { clamp, rand, chance, pick, fmtEuro, fmtClock } from '../../util.js';
 import { Vector3 } from 'three';
 import { elephantPair } from '../../world/traffic.js';
 import { EYE } from '../../cockpit/cockpit.js';
@@ -23,6 +23,7 @@ import { BAUWERK_CHAT } from '../../data-bauwerke-chat.js';
 import { untag } from './stream.js';
 import { SYNC_CODE } from '../synccode.js';
 import { estimateSpeech, FOLGE_HALTEN } from '../../speech.js';
+import { PACE } from '../economy.js';
 
 /**
  * Beginnt in weniger als so vielen Sekunden eine Folge BrunnenTV (Game.folgeIn), kauft niemand die Hymne: Bis sie nach
@@ -182,10 +183,11 @@ export const FACTS = {
   // an der Säule · tv in der Folge · folge2 ab der zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku
   // unter 25 % · party beste Laune · studio das Sprachstudio sprach eben · durchsage eine Durchsage lief eben
   // (kassandra, karla, weronika, william: ihre) · donnerstag Streamtag · winter Dezember bis Februar · trocken kein Regen ·
-  // unfallfrei in diesem Stream kein Rempler und kein Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
+  // unfallfrei in diesem Stream kein Rempler und kein Kratzer · wiedersauber mit Kratzern, aber seit drei Minuten Fahrt
+  // ohne neue · sauber seit einer Minute Fahrt weder Rempler noch Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
   start: (g) => g.t < 150,
   // (Audit 9, Befund ZA1, 16.12.2026: lange zählte Spielsekunden; die Sendezeit, die Pause und Abspann nennen, ist die
-  // Reiseuhr – airtime –, auf der Autobahn rund sechsmal so schnell. rekord: der Rekord von 2021, 14 Stunden 36
+  // Reiseuhr – airtime –, auf der Autobahn rund zehnmal so schnell. rekord: der Rekord von 2021, 14 Stunden 36
   // Minuten Sendezeit ist noch nicht erreicht – was „heute knacken wir ihn“ sagt, stimmt nur so lange.)
   lange: (g) => g.airtime > 3600,
   // stunden: nach mehr als drei Stunden Sendezeit – für „stundenlang“ und „seit drei Stunden“. (Code-Audit 11 R70-A8,
@@ -258,6 +260,13 @@ export const FACTS = {
   // (unfallfrei: Der Chat lobt jede volle Minute ohne Rempler, CHAT.clean – „Lack wie neu ✨“ und „Heute geht alles
   // reibungslos“ schrieb er auch mit Beule. Nach der Reparatur klebt ein Pflaster. Code-Audit 11 R67-A7, 23.12.2026)
   unfallfrei: (g) => g.player.damage.pristine,
+  // (wiedersauber: Der Wagen hat etwas abbekommen, seitdem fährt er aber schon drei volle Minuten sauber. Dann loben sie
+  // das Fahren, nicht den Lack. Der Eigentümer, 24.12.2026: „Das Sprachstudio meldet „kein Kratzer“, aber das Auto hat
+  // definitiv Kratzer abbekommen.“ Der Anlass sauber zählt nur, was die Laune zuletzt hob, nicht, wie der Wagen aussieht)
+  wiedersauber: (g) => !g.player.damage.pristine && g.eco.cleanN >= 3,
+  // (sauber: Wer ihn fürs Fahren lobt, tut es nicht gleich nach einem Rempler. Beim Mitlesen, 24.12.2026: „Mini Adam
+  // fährt wie ein Profi!“ kam als Durchsage auch wenige Sekunden danach)
+  sauber: (g) => g.eco.cleanN >= 1,
   // (umgestellt: Das erste Gebot einer Runde überbietet niemanden. Code-Audit 11 R67-A9, 23.12.2026: „Überboten! 🤑“ und
   // „Ziel getauscht?“ schrieb der Chat auch, wenn das Navi vorher gar kein Ziel hatte)
   umgestellt: (g) => g.navi.umgestellt,
@@ -323,12 +332,13 @@ export const FACTS = {
   rechts: (g) => Math.abs(g.player.x - rechteSpur(g.player)) <= SPUR_HALB,
   troedelt: (g) => g.rolltLangsam() && g.troedel.seit >= TROEDELT.dauer,
   flink: (g) => !g.troedel?.gerufen,
-  // zuegig: Er fährt gerade so flott, wie es hier geht (Autobahn ab 100 km/h, sonst fast das Limit) – für alles, was vom
+  // zuegig: Er fährt gerade so flott, wie es hier geht (Autobahn ab PACE.slowBelow, sonst fast das Limit: Unter 125 murrt
+  // der Chat schon über das Tempo, bei 109 schwärmte er trotzdem davon, 24.12.2026) – für alles, was vom
   // Tempo schwärmt. (Code-Audit 11 R70-A17, 23.12.2026: Die Laune einer schnellen Runde hält noch gut zwei Minuten vor.
   // „Flott! Höchsttempo!“ stand darum auch bei 73 km/h auf der Autobahn im Chat, einmal gleich hinter „Trödel-Adam 🐌“)
   // Und erst, wenn er seit 20 s hinter niemandem mehr festhängt: Der Abstand kommt und geht. (R76-A3, 24.12.2026: „Heute
   // im Expresstempo 🚀“ stand fünf Sekunden hinter „Jetzt sind wir auch vollwertiges Mitglied dieser Schlange“)
-  zuegig: (g) => FACTS.faehrt(g) && g.t - g.stauT > 20 && (g.player.kmh >= TROEDELT.kmh || g.haeltLimit()),
+  zuegig: (g) => FACTS.faehrt(g) && g.t - g.stauT > 20 && (g.player.kmh >= PACE.slowBelow || g.haeltLimit()),
   // vorn: Seit VORN.ruhe Sekunden ist niemand an ihm vorbeigezogen, und hinter ihm holt gerade niemand auf. (Code-Audit 11
   // R77-A1, 24.12.2026: „Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.“ sagte das Sprachstudio ab 100 km/h. Bei
   // 130 ziehen aber gut zwei Wagen in der Minute vorbei.) Abseits der Autobahn zählt nur, wer an ihrem Ende mit ihm
@@ -875,7 +885,9 @@ export class EreignissePart {
   /**
    * Die SkylineTV-Hymne als Sprachdurchsage (data.js HYMNE.ort) gleich nach dem Ortsschild des Navi-Ziels (ort: sein
    * Name). Ein Zuschauer kauft sie, und sie spricht als Durchsage außer der Reihe (extraDurchsage) – auch kurz vor dem
-   * Brunnen: Der Zielort ist oft nur eine halbe Minute lang –, solange der Wagen dort und das Ziel dasselbe ist.
+   * Brunnen: Der Zielort ist oft nur eine halbe Minute lang –, solange der Wagen dort und das Ziel dasselbe ist und das
+   * letzte Funkloch eine Minute her (Stichwort netz, wie für jeden Satz über Full HD). Bezahlt wird sie wie die auf der
+   * Fähre erst, wenn sie spricht.
    */
   hymne(ort) {
     if (!this.hymneKaufbar()) return;
@@ -883,9 +895,12 @@ export class EreignissePart {
     const d = HYMNE.ort[Math.floor(D.rnd() * HYMNE.ort.length)];
     const name = D.buyer();
     const target = this.navi.target;
-    this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
-    const still = () => this.roadKind() === 'stadt' && this.navi.target === target;
-    this.extraDurchsage(fillTemplate(d.text, { ort }), d.voice, name, { goal: false, wait: 40, still });
+    this.extraDurchsage(fillTemplate(d.text, { ort }), d.voice, name, {
+      goal: false,
+      wait: 40,
+      still: () => this.roadKind() === 'stadt' && this.navi.target === target && FACTS.netz(this),
+      done: () => this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' }),
+    });
   }
 
   /**
@@ -907,7 +922,7 @@ export class EreignissePart {
       ...AN_BORD,
       goal: false,
       ready: () => lage().s >= term.s1 - TERM.ship.len,
-      still: () => lage().s < term.s1 + TERM.ship.len,
+      still: () => lage().s < term.s1 + TERM.ship.len && FACTS.netz(this),
       done: () => this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' }),
     });
   }
@@ -1243,12 +1258,16 @@ export class EreignissePart {
       this.lastHugo = hour;
       if (hour === 21) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
       else if (hour === 22) this.bot('hugo', 'Eigentlich wäre jetzt Sendeschluss. Wir fahren einfach weiter!');
-      // (nach einer Stunde Sendezeit: der Rekord von 2021, REKORD_AIR)
-      else if (hour >= 19 && air > 3600 && air < REKORD_AIR && hour % 2 === 0) {
-        this.bot('hugo', `Es ist ${hour} Uhr. Bis zum Rekord von 2021 (14 Stunden 36 Minuten) fehlen nur noch ${((h) => (h === 1 ? 'eine Stunde' : fmtNum(h) + ' Stunden'))(Math.ceil((REKORD_AIR - air) / 3600))} 🙂`);
-      } else if (hour >= 19) this.bot('hugo', `Es ist ${hour} Uhr. Sendezeit läuft.`);
       else if (hour === 0) this.bot('hugo', 'Mitternacht! Der Stream läuft einfach weiter. 🌙');
       else if (hour < 6) this.bot('hugo', `Es ist ${hour} Uhr nachts. Sendezeit läuft immer noch.`);
+      // (sonst zu jeder vollen Stunde, sobald eine Stunde gesendet ist, zu jeder zweiten mit dem Rekord von 2021, REKORD_AIR.
+      // Code-Audit 11 R79-A1, 24.12.2026: Hier stand noch „ab 19 Uhr“, aus der Zeit, als jeder Stream um 18 Uhr begann. Seit
+      // dem Start um 10 Uhr, 21.12.2026, schwieg Hugo damit neun Stunden lang, rund eine Stunde Spielzeit)
+      else if (air >= 3600) {
+        const h = Math.ceil((REKORD_AIR - air) / 3600);
+        const rekord = h > 0 && hour % 2 === 0;
+        this.bot('hugo', `Es ist ${hour} Uhr. ` + (rekord ? `Bis zum Rekord von 2021 (14 Stunden 36 Minuten) fehlen nur noch ${h === 1 ? 'eine Stunde' : h + ' Stunden'} 🙂` : 'Sendezeit läuft.'));
+      }
     }
   }
 

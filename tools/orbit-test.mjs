@@ -12,14 +12,22 @@
 // Abschnitts an ihrer eigenen Stelle der Straße (roadkit.js crossSection; Autobahn wie bisher), nie über einer
 // Brunneninsel, nie dichter als 4 m neben dem Wagen (gequetscht), und wo Platz für einen Bogen ist, bleibt sie nicht
 // stehen.
+// Dort kommt auch jemand entgegen (xxl/gegenverkehr.js), seit dem 24.12.2026 auch am Brunnenplatz, wo die meisten Streams
+// enden: In 22 Orten steht der Wagen je 2 Minuten am Brunnen, auf der Straße dahinter und auf dem Land davor, und niemand
+// fährt durch die Kamera (die echte, main/kameras.js placeDrone).
 // node tools/orbit-test.mjs
+import { Group, PerspectiveCamera } from 'three';
 import { ROAD } from '../src/textures.js';
 import { mulberry32 } from '../src/util.js';
+import { zufallKeim } from '../src/zufall.js';
 import { ORBIT, createOrbitCam } from '../src/camera/orbit.js';
-import { orbitBounds } from '../src/main/kameras.js';
-import { findPlace } from '../src/map/graph.js';
+import { carMatrix, createOrbit, drone, orbitBounds, placeDrone } from '../src/main/kameras.js';
+import { setSceneContext } from '../src/scenes/context.js';
+import { findPlace, places } from '../src/map/graph.js';
 import { Trip } from '../src/game/trip.js';
+import { CAR_TYPES } from '../src/models/vehicles.js';
 import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
+import { Gegenverkehr, twoWay } from '../src/world/xxl/gegenverkehr.js';
 import { crossSection } from '../src/world/xxl/roadkit.js';
 
 let fails = 0;
@@ -211,6 +219,83 @@ for (const [name, at, x, kind, bogen] of ABSEITS) {
   abseits.push(`${name}: x ${xlo.toFixed(1)} … ${xhi.toFixed(1)}, ≥ ${near.toFixed(1)} m`);
 }
 console.log(`  abseits der Autobahn (Wagen steht): ${abseits.join('; ')}`);
+
+// --- Gegenverkehr: Wer entgegenkommt, fährt nicht durch die Kamera -----------------------------------------------------
+{
+  globalThis.window ??= { innerWidth: 1920, innerHeight: 1080 }; // (kameras.js setFov)
+  const szene = { game: { player: null }, camera: new PerspectiveCamera(), cockpit: { shake: 0 }, stateT: 0, gegen: null, xxl: { trip: null } };
+  setSceneContext(szene);
+  createOrbit({ cars: [], querIn: (c) => c.x });
+  const make = (kind) => ({ group: new Group(), length: CAR_TYPES[kind].L, width: CAR_TYPES[kind].half * 2 + 0.12, height: CAR_TYPES[kind].H });
+  const STELLEN = {
+    'am Brunnen, 6 m vor dem Haltepunkt': (sec, q) => q.stop - 6,
+    'am Brunnen': (sec, q) => q.stop,
+    'auf der Straße im Ort': (sec, q) => q.s + q.r + 60,
+    'auf dem Land davor': (sec) => sec.s0 - 150,
+  };
+  /** Zwei Minuten Abspann in einem Ort. sieht: Kennt die Kamera den Gegenverkehr? (sonst wie vor dem 24.12.2026) */
+  const abspann = (ort, stelle, sieht = true) => {
+    zufallKeim(3 + ort);
+    const trip = new Trip();
+    trip.setTarget(ort);
+    let s = trip.s;
+    let sec = null;
+    for (; !(sec && sec.s0 - s < 600); s += 20) {
+      trip.update(s, autoTarget(trip, null));
+      sec = trip.cur.sections.find((c) => c.kind === 'stadt' && c.place === ort && !c.start);
+    }
+    const ziel = STELLEN[stelle](sec, squareOf(sec));
+    for (; s < ziel; s += Math.min(5, ziel - s)) trip.update(s, autoTarget(trip, null));
+    trip.update(s, autoTarget(trip, null));
+    if (!twoWay(trip.section)) return null; // (hier ist noch die Rampe oder die Autobahn)
+    const p = { s, x: autoTarget(trip, null), vx: 0, yaw: 0, speed: 0, len: 4.69, w: 1.85 };
+    const gegen = new Gegenverkehr(null, { make });
+    Object.assign(szene, { stateT: 0, gegen: sieht ? gegen : null });
+    szene.game.player = p;
+    szene.xxl.trip = trip;
+    carMatrix.makeTranslation(p.x, 0, 0);
+    drone.init = false;
+    const E = { drin: null, vorbei: new Set() };
+    // (die ersten 25 Sekunden ohne Bild: Bis dahin ist der Erste da. 15 Bilder je Sekunde genügen, er kommt je Bild
+    // höchstens 1,8 m weiter)
+    const dt = 1 / 15;
+    for (let t = -25; t < 120; t += dt) {
+      gegen.update(dt, trip, p, trip.shears(), t);
+      if (t < 0) continue;
+      szene.stateT = t;
+      placeDrone(dt, 'orbit');
+      const { x, y, z } = szene.camera.position;
+      for (const c of gegen.cars) {
+        if (Math.abs(c.s - s) < 2) E.vorbei.add(c);
+        // im Rahmen des Wagens, der am Brunnenplatz schräg steht (m: seine Neigung)
+        const dx = x - c.x;
+        const dz = z - (s - c.s);
+        const n = Math.hypot(1, c.m);
+        const laengs = Math.abs(dz - dx * c.m) / n - c.len / 2;
+        const quer = Math.abs(dx + dz * c.m) / n - c.w / 2;
+        if (Math.max(laengs, quer, y - c.v.height) < 0.2) E.drin ||= `${places[ort].name} ${stelle}, nach ${t.toFixed(0)} s: ${c.kind} bei x ${x.toFixed(1)}, y ${y.toFixed(1)}, z ${z.toFixed(1)}`;
+      }
+    }
+    return E;
+  };
+  const jeder = (n) => places.map((_, i) => i).filter((i) => i % n === 0);
+  const orte = jeder(20);
+  const zahl = [];
+  for (const stelle of Object.keys(STELLEN)) {
+    const E = orte.map((i) => abspann(i, stelle)).filter(Boolean);
+    const drin = E.filter((e) => e.drin);
+    const vorbei = E.reduce((a, e) => a + e.vorbei.size, 0);
+    ok(drin.length === 0, `Gegenverkehr ${stelle}: In ${drin.length} von ${E.length} Orten fährt einer durch die Kamera (${drin.slice(0, 3).map((e) => e.drin).join('; ')})`);
+    // (sonst prüfte das alles eine leere Straße)
+    ok(E.length > orte.length / 2 && vorbei > E.length * 2, `Gegenverkehr ${stelle}: nur ${vorbei} Begegnungen in ${E.length} Orten`);
+    zahl.push(`${stelle} ${vorbei}`);
+  }
+  // Gegenprobe: Kennt die Kamera ihn nicht, fahren welche durch sie hindurch
+  const probe = jeder(10);
+  const blind = probe.map((i) => abspann(i, 'auf der Straße im Ort', false)).filter((e) => e && e.drin).length;
+  ok(blind >= 3, `Gegenprobe: Ohne den Gegenverkehr zu kennen, trifft es die Kamera nur in ${blind} von ${probe.length} Orten – die Prüfung oben sieht den Fehler nicht`);
+  console.log(`  Gegenverkehr, Begegnungen in 2 Minuten in ${orte.length} Orten: ${zahl.join(', ')}; ohne Ausweichen führe in ${blind} von ${probe.length} Orten einer durch die Kamera`);
+}
 if (fails) {
   console.error(`${fails} Fehler`);
   process.exit(1);

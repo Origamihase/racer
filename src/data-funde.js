@@ -200,7 +200,8 @@ export const EINKAEUFE = [
   // „Ich sehe den sogenannten Mitleidskauf bei uns: Lose ohne Nieten“
   { laden: 'shopKiosk', t: 'ein Los ohne Nieten', preis: 1.5, c: '„Postkarte, Postkarte, Postkarte, Poster, Sticker, Sticker, Poster“ 🎟️', q: 'wRWwTjtKUaw?t=34' },
   { laden: 'shopKiosk', t: 'indische Kekse', c: 'Er wollte halt nicht rausgehen, ohne etwas zu kaufen 🍪', q: 'tsrvTDiWvLI?t=2810' },
-  { laden: 'shopKiosk', t: 'eine Kaffeesahne', preis: 1, c: 'Adam: „Würdest du mir 1 € leihen für eine Kaffeesahne?“ 😂', q: 'JSuTsiSuUBg?t=1645' },
+  // Den Euro dafür wollte er sich leihen, und kalt gab es keins mehr. „Also wenn Sie die warme loswerden wollen, nehme ich die auch“
+  { laden: 'shopKiosk', t: 'ein warmes Trinkpäckchen', c: 'Adam: „Ich koche ja innerlich sowieso“ 🥵', q: 'JSuTsiSuUBg?t=1651' },
   // Der Chat rief zu, was hinein soll: zwei Frösche, eine Schlange, „fünf mal die 18“
   { laden: 'shopKiosk', t: 'eine gemischte Tüte', c: 'Adam: „Wer hat jetzt mitgerechnet?“ 🍬', q: 'ul7OBS7nqoM?t=7311' },
   { laden: 'shopBooks', t: 'eine Frosch-Postkarte', c: '„Etwas, was ich nicht vermutet hätte als Einkauf bei der Leipziger Buchmesse“ 🐸', q: 'm6b4QakM_kM?t=795' },

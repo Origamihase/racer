@@ -2330,9 +2330,26 @@
   "letzter_zeitstempel_s": 2180,
   "fehler": null,
   "warnung": null,
-  "stream": "2023-07-10",
+  "stream": "2023-07-04/10",
   "stream_quelle": "Stream-Seite im Wiki",
-  "ort": "Dettenheim"
+  "ort": "Frankfurt am Main, Dettenheim",
+  "stream_teile": [
+   [
+    0,
+    "2023-07-10",
+    "Dettenheim"
+   ],
+   [
+    6,
+    "2023-07-04",
+    "Frankfurt am Main"
+   ],
+   [
+    1456,
+    "2023-07-10",
+    "Dettenheim"
+   ]
+  ]
  },
  "K77rctUePKQ": {
   "id": "K77rctUePKQ",
@@ -2927,9 +2944,21 @@
   "letzter_zeitstempel_s": 2040,
   "fehler": null,
   "warnung": null,
-  "stream": "2023-01-08",
+  "stream": "2023-01-06/08",
   "stream_quelle": "Stream-Seite im Wiki",
-  "ort": "Langgöns"
+  "ort": "Frankfurt am Main, Langgöns",
+  "stream_teile": [
+   [
+    0,
+    "2023-01-06",
+    "Frankfurt am Main"
+   ],
+   [
+    47,
+    "2023-01-08",
+    "Langgöns"
+   ]
+  ]
  },
  "elpaet-AfqA": {
   "id": "elpaet-AfqA",

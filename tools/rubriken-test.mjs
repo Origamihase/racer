@@ -11,7 +11,7 @@ import { RAIDER } from '../src/game/grosse.js';
 import { WETTEN } from '../src/game/wetten.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { REGEN } from '../src/game/parts/spur-wetter.js';
-import { VOICES, SCHOENER_BRUNNEN, fillTemplate } from '../src/data.js';
+import { VOICES, SCHOENER_BRUNNEN, SCHOENNBRUN, fillTemplate } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
@@ -138,6 +138,17 @@ function episodes(sim, n, force = null, secs = 4800) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
     const { game, log } = sim;
     game.forceRubrik = force;
+    // (was ohne Megafon gesprochen wird, das Knacken des Megafons und woraus der Chat jubelt, steht nicht im Protokoll)
+    const ohne = [];
+    const knackt = [];
+    const jubel = [];
+    const mit = (ziel, name, liste, was) => {
+      const f = ziel[name].bind(ziel);
+      ziel[name] = (...a) => (liste.push({ t: game.t, ...was(...a) }), f(...a));
+    };
+    mit(game.ui, 'adam', ohne, (text, dur, name) => ({ text, name }));
+    mit(game.audio, 'megafon', knackt, () => ({}));
+    mit(game, 'burst', jubel, (pool) => ({ pool }));
     const eps = episodes(sim, force ? 2 : 4, force);
     ok(eps.length >= 2, `Seed ${seed}: nur ${eps.length} Folgen`);
     for (const e of eps) {
@@ -156,6 +167,15 @@ function episodes(sim, n, force = null, secs = 4800) {
       const tvRow = log.tv.find((x) => x.n && Math.abs(x.t - e.t0 - TV.card) < 0.6);
       // (ohne Rubrik steht dort nichts oder eine Spezialfolge, Fanclub-Folge, Sprachversion: spezialfolgen-test)
       ok(tvRow && (e.rubrik ? tvRow.rubrik === `${e.rubrik.icon} ${e.rubrik.name}` : !RUBRIKEN.some((r) => tvRow.rubrik.includes(r.name))), `Seed ${seed}: Bauchbinde ohne Rubrik ${JSON.stringify(tvRow)}`);
+      // Bei BrunnenTV Sport läuft er um den Brunnen, das Megafon bleibt im Wagen (scenes/brunnenlauf.js; Code-Audit 11
+      // R79-A3): Der Untertitel nennt nur, wer spricht, nichts knackt, und der Chat ruft nicht „Fenster runter, Megafon raus“
+      const mega = log.speak.filter((x) => inside(x.t) && x.who === 'megafon').length;
+      const klick = knackt.filter((x) => inside(x.t)).length;
+      const namen = ohne.filter((x) => inside(x.t)).map((x) => x.name);
+      // (gleich beim Halt feiert der Chat noch die Ankunft)
+      const ruftMegafon = jubel.some((x) => inside(x.t) && at(x) > 1 && Array.isArray(x.pool) && x.pool.some((l) => l.includes('📢')));
+      if (e.rubrik === SPORT) ok(!mega && !klick && !ruftMegafon && String(namen) === String([SCHOENNBRUN.name, SPORT.reporter, SCHOENNBRUN.name, SCHOENNBRUN.name]), `Seed ${seed}: BrunnenTV Sport mit Megafon (${mega} Sätze, ${klick}× Knacken, Chat ${ruftMegafon}) oder falschen Namen: ${namen}`);
+      else ok(mega >= 2 && klick >= 2 && ruftMegafon, `Seed ${seed}: Folge ohne Megafon (${mega} Sätze, ${klick}× Knacken, Chat ${ruftMegafon})`);
       if (e.rubrik === WUNSCHBRUNNEN) continue;
       if (e.rubrik === SPORT) {
         // der Reporter fragt (mit seiner Stimme), Herr Schönnbrun antwortet, dann kommt der Ruf (am Schluss), dann OMI

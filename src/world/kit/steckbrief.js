@@ -11,7 +11,8 @@
 //   f: Fassadenfarben (Paletten, mit Leerzeichen getrennt), d: Dachfarben (ebenso, die erste überwiegt), b: Straßenbaum,
 //   la: Laterne, p: Gehwegpflaster, fa: Stadtfarben für Fahnen an den Laternen ('rot weiss'), c: Anteil der
 //   Laternenfelder mit parkenden Autos (sonst nach der Bauweise), x: Zusätze ('tram' Straßenbahn auch unter 300 000
-//   Einwohnern, 'keinetram', 'blumen' mehr Blumenkübel, 'kueste' Ort direkt an der Meeresküste: Surfbrett auf manchem Dachträger, kit/street.js), t: was der Ort ist (eine Zeile nach Wikipedia, für Album und Prüfung) }.
+//   Einwohnern, 'keinetram', 'blumen' mehr Blumenkübel, 'maibaum' mehrjähriger Maibaum am Platz,
+//   'kueste' Ort direkt an der Meeresküste: Surfbrett auf manchem Dachträger, kit/street.js), t: was der Ort ist (eine Zeile nach Wikipedia, für Album und Prüfung) }.
 
 import { BACKSTEINE, REET } from './palette.js';
 
@@ -103,7 +104,7 @@ export const FLAG_COLORS = {
 };
 /** Bundesländer (Kürzel wie im Kfz-Wesen üblich). */
 export const LANDS = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'];
-const EXTRAS = new Set(['tram', 'keinetram', 'blumen', 'kueste']);
+const EXTRAS = new Set(['tram', 'keinetram', 'blumen', 'kueste', 'maibaum']);
 
 const words = (s) => (s ? String(s).trim().split(/\s+/) : []);
 const hash = (s) => {
@@ -173,7 +174,7 @@ const SHARES = [[1], [0.7, 0.3], [0.6, 0.25, 0.15]];
 /**
  * Steckbrief eines Orts, aufgelöst zu Farben und Bausteinen: { looks: [[look, Anteil], …], walls: [sRGB, …] (drei bis
  * fünf Töne, je Ort aus seinen Paletten gezogen), roofs: [[sRGB, Anteil], …], trees: [Baustein, …], lamp, pave
- * ({ slab, cobble }), flag: [sRGB, sRGB] | null, cars (Anteil oder null), tram (true/false/null = nach Größe), flowers, kueste,
+ * ({ slab, cobble }), flag: [sRGB, sRGB] | null, cars (Anteil oder null), tram (true/false/null = nach Größe), flowers, kueste, maibaum,
  * note, own (hat einen eigenen Eintrag) }. entries: die Einträge (steckbriefe-de.js und steckbriefe-ausland.js), region: Gegend nach
  * layout.js regionOf, fallbackLook: Bauweise, wenn ein deutscher Ort keinen Eintrag hat.
  */
@@ -211,6 +212,7 @@ export function resolveProfile(place, entries, region, fallbackLook = 'default')
     tram: x.has('tram') ? true : x.has('keinetram') ? false : null,
     flowers: x.has('blumen'),
     kueste: x.has('kueste'),
+    maibaum: x.has('maibaum'),
     note: e.t ?? '',
   };
 }

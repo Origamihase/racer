@@ -2,7 +2,7 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Für 313 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 113 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
+Für 314 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 112 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
 
 Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und Titel zusammen. Für künftige Ziele ohne Vorlage gibt es weiterhin freie Entwürfe mit den beiden Farben aus dem Spielwappen.
 
@@ -27,6 +27,13 @@ Osterschmuck hängt von zwei Wochen vor bis zwei Wochen nach Ostern, Adventsschm
 | Sosberg | Sosberger Adventsbrunnen | [29. November 2021](https://sosberg.de/advent-advent): „Der Platz am Brunnen leuchtet wieder weihnachtlich“ | der Trog. Säule und Rohre sind frei ergänzt, auf dem Foto verdeckt sie die Leuchtkrone † |
 | Zürich | Rosenbrunnen | [31. März bis 7. April 2026](https://swissfamilyfun.com/zurich-rose-fountains/), die Woche um Ostern | derselbe Brunnen ohne Rosen, [sechs Meter im Durchmesser und fast vier Meter hoch](https://en.wikipedia.org/wiki/M%C3%BCnsterhof) |
 
+## Sechste Recherche
+
+„jeder Ort sollte seinen eigenen Brunnen haben“ (der Eigentümer, 24.12.2026). Wo zwei Orte denselben Bauplan in anderen Farben zeigen, bekommt einer ein eigenes Vorbild. Welche Paare noch offen sind, steht in der [Liste der Doppelgänger](../tools/lib/doppelgaenger-liste.mjs), `node tools/brunnengleich-test.mjs --liste` zeigt dazu, wie ähnlich sie sich sehen. Die Belege stehen in den Ortszeilen weiter unten.
+
+- Perth hatte denselben Trinkbrunnen wie Gersfeld, nur mit Hut und goldenen Ringen. Jetzt steht dort der Weavers Well, eine Quelle am Rand der Stadt mit einer niedrigen Mauer rundum. Das Foto zeigt die runden Decksteine mit weißen Flechten, den Durchgang hinten, die Steinbank und die helle Platte mit den gekreuzten Linien über dem Auslauf. Sie erinnern an das Zeichen der Weberzunft von Perth mit seinen [drei Weberschiffchen](https://www.psns.org.uk/wp-content/uploads/2024/04/Fothergill-Whats-in-a-name_.pdf). Die schwache waagrechte Linie unten fehlt im Spiel, mit ihr sah das Zeichen von weitem aus wie ein Stern. Die Mauer ist im Spiel niedriger, damit man vom Wagen hineinsieht. Auf dem Foto verdeckt sie den Fuß der Quelle, der Trog ist deshalb ergänzt.
+- In Gersfeld hat der Nasenbrunnen ein glatt gebogenes Rohr wie die [Nasoni in Rom](https://www.turismoroma.it/en/page/nasoni-fountains-rome), nach denen er heißt. Vorher bestand es aus zwei Stücken mit einem klaffenden Knick („Bei diesem Brunnen ist das Rohr kaputt.“, der Eigentümer am selben Tag).
+
 ## Fünfte Recherche
 
 16 Modelle, die bisher vor allem auf einzelnen Motiven oder Erinnerungen an BrunnenTV beruhten, sind durch Miniaturen nach Ortsfotos ersetzt. Für Röttle und Warder ersetzen eine genutzte Quelle und eine ausgeführte Bohrung zwei bloße Planungen. Beide bleiben Teilvorlagen. Die Belege stehen in den jeweiligen Ortszeilen weiter unten. Die BrunnenTV-Folgen aus dem Archiv können andere Brunnen im selben Ort zeigen.
@@ -39,7 +46,7 @@ Osterschmuck hängt von zwei Wochen vor bis zwei Wochen nach Ostern, Adventsschm
 
 ## Vierte Recherche
 
-Diese Runde ersetzt 220 freie Entwürfe. Bei 148 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 72 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
+Diese Runde ersetzt 220 freie Entwürfe. Bei 149 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 71 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
 
 Die [Erinnerungen aus Zilshausen](https://www.zilshausen.de/seite/469627/erinnerungen.html) nennen zwei oder drei steinerne Tröge am alten Backhaus. Die Miniatur zeigt die beiden mit überlieferter Funktion. Eimer und Rübenkorb ergänzen die Szene.
 
@@ -213,7 +220,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Osaka | Utsubo-Kaskade | [Foto](https://commons.wikimedia.org/wiki/File:Fountain_Utsubo-Park1.jpg) |
 | Osijek | Wasserplatz von Osijek | [Foto](https://commons.wikimedia.org/wiki/File:Osjecka_fontana.jpg) |
 | Palma | Font de les Tortugues | [mapquest.com](https://www.mapquest.com/es/la-fuente-de-las-tortugas-525339729) |
-| Perth (Schottland) | Trinkbrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/13001884247) |
+| Perth (Schottland) | Weavers Well | [Foto](https://commons.wikimedia.org/wiki/File:Spring_at_Woodlands_-_geograph.org.uk_-_1228503.jpg) vom 30. März 2009 · [OpenStreetMap](https://www.openstreetmap.org/node/698800112) |
 | Petersberg | Petrus im Kreis | [OpenStreetMap](https://www.openstreetmap.org/node/13955923887) · [Luftbild HVBG](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.71159816%2C50.55794248%2C9.71209404%2C50.55825752&WIDTH=530&HEIGHT=530&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
 | Petra | Nymphäum von Petra † | [madainproject.com](https://madainproject.com/nymphaeum_%28petra%29) · [Foto](https://commons.wikimedia.org/wiki/File:Nymphaeum_Petra_Jordan1275.jpg) |
 | Pfungstadt | Wasserzeile † | [OpenStreetMap](https://www.openstreetmap.org/way/1479813876) |

@@ -1383,7 +1383,7 @@ export class ZielPart {
       [TV.chat, () => {
         // (am trockenen Brunnen ohne Spritzer: Code-Audit 11 R77-A4)
         this.chat(this.tvTrocken(['BRUNNENTV! 💦', 'BRUNNENTV! 📢'])[0]);
-        this.burst(this.tvTrocken(CHAT.brunnenTV), 4, 3);
+        this.burst(tv.rubrik === SPORT ? CHAT.brunnenTV.filter((l) => !l.includes('📢')) : this.tvTrocken(CHAT.brunnenTV), 4, 3);
         this.gags.tvGreet();
         // eine Spezialfolge, Sprachversion oder Fanclub-Folge hat ihren eigenen Chat (parts/spezial.js)
         if (this.spezialChat(tv)) {
@@ -1560,11 +1560,11 @@ export class ZielPart {
     // PR 241 schon bei TV.cams.fenster, 3,4 s; die Regel beginnt erst nach der Eröffnung, ab 3,6 s – das Bild war schon
     // beim Brunnen und sprang für den Schnitt mitten in der Regel zurück auf Mini Adam.)
     if (tv.kamera) tv.schnitt = SCHNITT[1];
-    this.audio.megafon();
+    if (tv.rubrik !== SPORT) this.audio.megafon();
     // Sätze der Folge (episode): Was sonst noch reden wollte, wartet dahinter; der zweite kommt nach dem ersten, jeder
     // mit seinem Untertitel. Die Kamera am Fenster schneidet auf den Brunnen (tv.schnitt, scenes/tv.js): nach der
     // Eröffnung, oder mitten in der Regel, wenn sie zu lange geblieben ist
-    const sag = (line, onStart, voice = 'adam', label = SCHOENNBRUN.label) => this.speech.say(line, voice, { episode: true, onStart: (d) => (this.ui.megafon(line, d + 1, '', label), onStart?.(d)) });
+    const sag = (line, onStart, voice = 'adam', name = SCHOENNBRUN.name) => this.speech.say(line, voice, { episode: true, onStart: (d) => (this.folgeZeile(tv, line, d + 1, name), onStart?.(d)) });
     let dur = sag(eroeffnung, (d) => {
       // (nur kurz – der Besitzer am 17.12.2026: „Zeige Mini Adam mit dem Megafon nur kurz.“: am Ende der Eröffnung,
       // spätestens nach KAMERA.kurz Sekunden davon)
@@ -1679,12 +1679,21 @@ export class ZielPart {
     this.later(0.5, () => this.chat(c, viewerNameAt(Math.floor(R() * 9973))));
   }
 
+  /**
+   * Der Untertitel eines Satzes der Folge tv: Herr Schönnbrun spricht durchs Megafon. Bei BrunnenTV Sport läuft er um den
+   * Brunnen (scenes/brunnenlauf.js), und das Megafon bleibt im Wagen: Dann steht dort nur, wer spricht (name).
+   * (Code-Audit 11 R79-A3, 24.12.2026)
+   */
+  folgeZeile(tv, text, dur, name = SCHOENNBRUN.name) {
+    if (tv?.rubrik === SPORT) return this.ui.adam(text, Math.max(3, dur), name);
+    return this.ui.megafon(text, dur, '', SCHOENNBRUN.label);
+  }
+
   /** BrunnenTV Sport (rubriken.js): Herr Schönnbrun antwortet dem Reporter an der Stelle seines Fazits, vor dem Ruf. */
   sportAntwort(tv) {
     if (!tv.reporter) return;
     const line = this.tvFresh(SPORT.antwort, tv.rng);
-    this.audio.megafon();
-    const dur = this.speech.say(line, 'adam', { episode: true, onStart: (d) => this.ui.megafon(line, d + 1, '', SCHOENNBRUN.label) });
+    const dur = this.speech.say(line, 'adam', { episode: true, onStart: (d) => this.folgeZeile(tv, line, d + 1) });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
   }
 
@@ -1830,15 +1839,16 @@ export class ZielPart {
    */
   brunnenCall() {
     const S = SCHOENER_BRUNNEN;
-    if (this.tv) this.tv.called = true;
-    this.audio.megafon();
+    const tv = this.tv;
+    if (tv) tv.called = true;
+    if (tv?.rubrik !== SPORT) this.audio.megafon();
     // ein Satz der Folge (episode): vor allem, was sonst wartet; der Gruß davor redet aus (die Folge
     // wird nie unterbrochen – brunnenMegafon wählt ihn so kurz, dass er vorher endet). Sein Untertitel kommt mit ihm
     // und bleibt oben, bis er abläuft (top), auch wenn derweil ein anderer Satz kommt
     const dur = this.speech.say(S.say, 'brunnen', {
       episode: true,
       onStart: (d) => {
-        const line = this.ui.megafon(S.text, d + 1.2, '', SCHOENNBRUN.label);
+        const line = this.folgeZeile(tv, S.text, d + 1.2);
         if (line && typeof line === 'object') line.top = true;
       },
     });

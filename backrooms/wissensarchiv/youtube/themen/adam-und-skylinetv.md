@@ -277,6 +277,7 @@ Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht
 - 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=876 · Zuschauerin schaut „zu 90 Prozent wegen Adams Augen“
 - 2022-11-06 · https://youtu.be/v5Zmh-mwekU?t=157 · „der Einzige mit blauen Augen im Umkreis von 3 Kilometern“
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1038 · Friseur wegen „dem Paar Haaren“, trägt Cap
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=1297 · zu Hause, 2023, warum er unrasiert ist: „Schuld ist Chat eigentlich, weil viele aus dem Chat haben geschrieben, ja, mit Bart sieht das cool aus“
 - 2024-01-25 · https://youtu.be/55LaX28PTu4?t=2526 · Vorteil, „mit der Cap“ herumzulaufen: Erkennungszeichen
 - 2024-08-22/25 · https://youtu.be/SVFe344yKxM?t=891 · „momentan bin ich noch in der Lage, die einzelnen grauen Stoppelchen einzeln wegzurasieren“
 - 2024-12-07 · https://clips.twitch.tv/TenderEncouragingJuiceOneHand-RQnRoPUtK_9xMao3 · Düsseldorf: Ein Besucher nimmt ihm die Cap ab, um nachzusehen, „du hast tatsächlich Haare“. Adam: „Wie übergriffig.“ … „Hey, wir machen Unterhaltung.“
@@ -596,7 +597,7 @@ Adam beschreibt seinen Humor als trocken und als „Mix aus Stromberg und Jerks�
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3055 · Podcast: „Was findest du denn witzig?“ – „Boah, ich lache ja generell eigentlich nie.“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3082 · Podcast, gleich danach: „Mein nach außen hin Lachen erfreut sich immer größerer Gesundheit“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8102 · Podcast, sein Lieblingswitz, den niemand versteht? „die sind immer so flach, dass die eigentlich alle verstehen“. Bei seinem eigenen Vortrag „würde ich wahrscheinlich manchmal selbst einschlafen“
-- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=1590 · Knossi: „Er geht zum Lachen in den Keller“
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=1590 · Barcelona, am Rand des Pokerturniers, offenbar Knossi über Adam: „Er sagt ja selber, manchmal geht er zum Lachen in den Keller.“ Und es sei „schwer, ihn zum Lachen zu bringen“
 
 ### Telefonterror durch Zuschauer
 Schon seit Juli 2017 rufen Zuschauer in Lokalen und Läden an, in denen Adam gerade sitzt. Zuerst lassen sie ihm Getränke an den Tisch bringen, er bezahlt sie und gibt in Augsburg zu, dass er es selbst lustig findet. Ab November 2018 wird es so viel, dass das Video aus Dortmund „Ärger wegen Telefon-Terror in Bars durch Zuschauer“ heißt. Adam bittet die Läden deshalb vorher, solche Anrufe zu ignorieren, und bedankt sich für ihre Geduld.
@@ -769,8 +770,11 @@ Wasser nennt Adam sein „Lieblingsthema“. Er liebt Leitungswasser, trinkt man
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=4789 · beim Bier mit Tom kommt offenbar Adam nicht hinterher: „Aber so schnell kann ich nicht, allein wegen der Kohlensäure.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=435 · „ich liebe Leitungswasser zu trinken in Krakau. Äh, in Deutschland. Sorry.“
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1574 · Wasser als „Lieblingsthema“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=2805 · Kapstadt bei 31 Grad, Cola oder Wasser? „Nee, Wasser wäre super, stilles Wasser.“
 - 2018-05-24 · https://youtu.be/dETFBlka8cc?t=766 · „Deutschland hat ja sehr sauberes Trinkwasser.“
 - 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1254 · „Getränke ohne Kohlensäure – wie sich das rumgesprochen hat“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1719 · Weeze, nach einem Becher mit Sprudel: „Ich habe Kohlensäure in meiner Nase.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1787 · Weeze, zwei Besucher haben vorgesorgt: „Ein kohlensäureloses Getränk, wenn du möchtest.“ Es ist ein Eistee, „wenn es dir danach beliebt“
 - 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=1136 · trinkt im Restaurant manchmal aus dem Wasserhahn
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c · Kick: richtig durstig sein und Wasser trinken
 - 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=962 · „Ich bin kompliziert. Ich trinke nur ohne Kohlensäure“
@@ -806,6 +810,7 @@ Adam ist bekennender Bahnfan. Er reiste jahrelang mit BahnCard 100 (1. Klasse) u
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3218 · Koblenz, Ankunft der Seilbahn mit Bahnansage: „Genau 19 Uhr, wir sind pünktlich wie die Eisenbahn.“
 - 2018-06-21 · https://youtu.be/wINjK2SQkEM?t=960 · Wolfsburg, am Bahnhof steht ein ICE: „Warum ist der ICE hier in Wolfsburg?“ … „Warum hält er denn da?“
 - 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=236 · „Adam ist Bahnfan“, will sich an einen Güterzug anhängen
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=493 · Weeze, sogar im Riesenrad gibt es eine Zugdurchsage: „Hannover, Göttingen, Hamburg-Altona, Hamburg-Dammtor. Meine Damen und Herren, das Bordbistro hat heute hier auf San Hejmo geöffnet.“
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1678 · Epcot, die Modelleisenbahn im Deutschland-Pavillon steht still. Adam bietet sich als Fachmann an, er hatte ja mal eine BahnCard 100
 - 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=861 · verteidigt die Deutsche Bahn: In New York erfährt man das Gleis erst Minuten vor der Abfahrt, in Deutschland passe die Angabe meistens
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=1075 · jahrelang Hunderte Kilometer mit der Deutschen Bahn
@@ -820,9 +825,9 @@ Adam ist bekennender Bahnfan. Er reiste jahrelang mit BahnCard 100 (1. Klasse) u
 - insgesamt 17 Erwähnungen
 
 ### Hunde und Tierschutz
-Adam liebt Hunde, vor allem große, und er streichelt gern „dicke Tiere“. Ein Erzähler-Gag lautet: „niemals würde Adam einen Hund elendig krepieren lassen“, in Erinnerung an einen Hund in einem Transporter in Dortmund. Aus Tierschutzgründen lehnt er Haikäfigtauchen, Kamelreiten und Zoobesuche ab (Idee „Anti-Zoo-Besuchstag“) und kauft keinen Hut aus Biberfell.
+Adam liebt Hunde, vor allem große, und er streichelt gern „dicke Tiere“. Ein Erzähler-Gag lautet: „niemals würde Adam einen Hund elendig krepieren lassen“, in Erinnerung an einen Hund in einem Transporter in Dortmund. Aus Tierschutzgründen lehnt er Kamelreiten und Zoobesuche ab (Idee „Anti-Zoo-Besuchstag“) und kauft keinen Hut aus Biberfell.
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=569 · New York 2014, im Central Park möchte er die Hunde interviewen, nicht die Besitzer. Er darf: „Wuff, wuff, wuff!“
-- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=541 · Haikäfigtauchen als Tierquälerei abgelehnt
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=541 · Kapstadt, der Chat schlägt vor, mit weißen Haien zu tauchen. Offenbar Cynthia rät ab: „für mich ist das einfach Tierquälerei“
 - 2018-11-15 · https://youtu.be/FrjCqmM3a7Y?t=0 · bellender Hund im Transporter in Dortmund
 - 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=931 · „ich mag doch große Hunde“
 - 2019-02-21 · https://youtu.be/yHwSwYOpksg?t=0 · „niemals würde Adam einen Hund elendig krepieren lassen“
@@ -927,7 +932,8 @@ Im November 2017 gibt Adam vor dem Danziger Riesenrad „ein bisschen“ Angst z
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=3900 · mag Höhe
 - 2018-04-05 · https://youtu.be/DpMPMoUFoVY?t=868 · nach einer Achterbahn im Dunkeln: „Das Ding hat sich 10.000 Mal gedreht.“
 - 2022-04-21 · https://youtu.be/Bo4WxVjRkkI?t=500 · keine Höhenangst, in der Luft fehlt der Bezug
-- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=529 · Bungee „für kein Geld der Welt“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=768 · Weeze, zu einem Besucher, der auch nicht Bungee springen will: „Verstehe dich total, ich drück mich auch, deswegen suche ich andere Leute dafür.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=531 · Weeze, warum er nicht Bungee springt, offenbar Adam: „nach dem Sprung nach unten geht man ja wieder hoch“, erst dieses Gefühl sei das Schlimme. „Nach dem Absprung, damit ist es ja nicht getan.“
 - 2023-08-20 (Upload) · https://youtu.be/szUfE6uucqg?t=30 · erster Looping-Achterbahn-Stream Europas im Europa-Park
 - 2023-10-22 · https://youtu.be/vu9g-V6aRtA · Widerspruch: Höhenangst und Angst vor Fahrgeschäften
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=350 · Korbschlitten ohne feste Bahn: „Die nächste Achterbahn, wo man einfach in einer Gondel sitzt, die sehr stark gehalten wird, die lobhudel ich dann in den Himmel“
@@ -963,7 +969,9 @@ Super Mario hat Adams Jugend geprägt. Bei Mario-Merch „werde ich natürlich a
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=763 · Gamescom 2022: „das Einzige, was ich jetzt noch zocke, ist Age of Empires 2“. Ein Jahr ohne Computerspiele? „Da würde ich hammermäßig darauf verzichten.“
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=725 · Super Mario hat Adams Jugend geprägt
 - 2022-12-18 · https://youtu.be/j-thOAKXj7Y?t=202 · Pikachu, „das einzige Pokémon, das ich namentlich kenne“
-- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1681 · manche Spiele aus Angst vor Sucht nie begonnen
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=41 · Berlin, 2023, am Fortnite-Rechner: „Fettes Minecraft-Turnier heute hier, ne?“ … „Willst du mal spielen?“ – „Ja, sehr gerne. Ich wollte gerade fragen.“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=933 · Berlin, 2023, er spielte auf LAN-Partys Counter-Strike, und zwar als Camper: „Die haben sich immer aufgeregt. Aber ich hab halt diskutiert und hab versucht zu argumentieren, dass das ja ein legitimes Mittel ist.“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=1687 · Berlin, 2023, beim Dota-Turnier: „Es gibt Spiele, die habe ich nicht begonnen, weil ich Angst hatte, davon süchtig zu werden. Jetzt muss ich nochmal überlegen, wo ich mit Dota anfange.“
 - 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=1661 · staunt bei den C64-Fans über Disketten mit 720 KB: „Keine Webseite, die man heute erlebt hat, hat so wenig.“
 - 2023-10-13/15 · https://youtu.be/x76mW1qgVns?t=250 · Super Mario: „da werde ich natürlich auch wieder schwach“
 - 2023-10-13/15 · https://youtu.be/x76mW1qgVns?t=620 · statt eines Sportwagens lieber ein Bus voller Zockerplätze: „und hältst mit dem Bus vor dem Haus und dann sagst du, ihr braucht einfach nur einsteigen.“
@@ -1025,14 +1033,17 @@ Adam interessiert sich kaum für Fußball. In der WM 2018 machte er den Stream z
 - 2025-04-18 (Upload) · https://youtu.be/w5qF78JDmc0?t=789 · kennt sich nicht mit Fußball aus
 
 ### Keine Discos, keine Raucherlokale, lieber allein eskalieren
-Adam mag Kneipen und Discos nicht: „zu laut, zu voll, zu teuer, zu verraucht“. Raucherlokale hasst er. Er geht lieber in eine Bar zum Sitzen, und sein Wunschlokal ist draußen, aber überdacht. Mit Leuten durch die Straßen ziehen und Bier trinken mag er nicht: „ich mag eher einmal alleine eskalieren“. Ohne Kamera beschreibt er sich als introvertiert.
+Adam mag Kneipen und Discos nicht: „zu laut, zu voll, zu teuer, zu verraucht“. Raucherlokale hasst er. Sein Wunschlokal ist draußen, aber überdacht. Mit Leuten durch die Straßen ziehen und Bier trinken mag er nicht: „ich mag eher einmal alleine eskalieren“. Ohne Kamera beschreibt er sich als introvertiert.
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=3081 · Dortmund, Adam und sein Begleiter sind sich einig: „Absolut nicht Disco.“ – „Ich auch nicht.“ Humor komme dort nicht zur Geltung, „man kann halt nur so ein bisschen die Muckis zeigen und das ist mir dann irgendwie zu einfach“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=2068 · Buxtehude, ein älterer Herr war einmal mit seiner Tochter in der Disco und hat es eine Stunde ausgehalten. Adam: „also ich finde selbst sehr laut“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=15047 · Wilhelmshaven, ein Zuschauer rät ihm per Nachricht: „Und dann geh mal in die Clubs oder Festivals.“ Adam: „okay, mache ich, mache ich, mache ich. Vor allen Dingen Clubs, mache ich.“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=7614 · hasst Raucherlokale **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=7391 · Kneipen und Discos zu laut, zu voll, zu teuer, zu verraucht
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=7719 · Wunschlokal: draußen, überdacht, freundliche Kellnerinnen
 - 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=4555 · „ich mag eher einmal alleine eskalieren“
 - 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=1682 · „Ruheräume für Introvertierte“, „wenn der soziale Akku leer ist“
 - 2024-01-15 · https://youtu.be/RVVr1epsBI4?t=24 · „ich bin vor allem introvertiert, wenn die Kamera aus ist“
-- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=468 · keine Clubs, lieber eine Bar mit Musik zum Sitzen
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=482 · Barcelona, offenbar Adam über früher: „Ich habe immer gedacht, bin ich normal, weil ich die ganzen Clubs nicht geil fand damals.“
 
 ### Flohmärkte
 Mit neun bis elf Jahren hatte Adam seine „Flohmarktphase“, mit 14 betrieb er dort eine eigene Tombola. 2022 gibt es drei eigene Flohmarkt-Streams. In Gründau muss das gesamte gesammelte Geld an den Ständen ausgegeben werden, und ein sprechender Papagei soll sich mit dem sprechenden Kaktus vom vorigen Mal unterhalten.
@@ -1110,7 +1121,7 @@ Adam schreibt Gedichte als Hobby, und das Team nennt ihn „Gedichtgroßmeister�
 ## 5. Essen und Trinken
 
 ### „hungry_adam“: viel essen, vorher fasten
-Das Instagram-Konto „hungry_adam_ffm“ (2017) macht Essen zum Markenzeichen. Vor Ess-Streams fastet Adam tagelang („Ich esse sehr lange und ich esse sehr viel, weil ich dann meistens drei Tage vorher nichts gegessen habe“). Der dokumentierte Sushi-Rekord liegt bei 68 Tellern. Ob er schnell oder langsam isst, sagt er widersprüchlich: einmal isst er „extrem langsam“ und macht deshalb keine XXL-Challenges, einmal kennt ihn die Community „als schnellen Esser“. 2022 sagt er sogar, er möge nicht vor der Kamera essen.
+Das Instagram-Konto „hungry_adam_ffm“ (2017) macht Essen zum Markenzeichen. Vor Ess-Streams fastet Adam tagelang („Ich esse sehr lange und ich esse sehr viel, weil ich dann meistens drei Tage vorher nichts gegessen habe“). Der dokumentierte Sushi-Rekord liegt bei 68 Tellern. Er isst „extrem langsam“ und macht deshalb keine XXL-Challenges. Dass ihn die Community „als schnellen Esser“ kennt, ist offenbar ironisch gemeint. 2022 sagt er sogar, er möge nicht vor der Kamera essen.
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=9990 · Hungerflash nachts
 - 2017-05-04 · https://youtu.be/g9CFsU0o6gQ?t=313 · Instagram „hungry_adam_ffm“ für Essensbilder
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=9965 · „Ich esse sehr lange und ich esse sehr viel“
@@ -1118,7 +1129,7 @@ Das Instagram-Konto „hungry_adam_ffm“ (2017) macht Essen zum Markenzeichen. 
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8788 · Sushi-Rekord: 68 Teller, „unser dokumentierter Rekord“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=12300 · Widerspruch: isst „extrem langsam“, deshalb keine XXL-Challenges
 - 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=1564 · „ich mag das nicht, vor der kamera essen“
-- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=261 · „die Community kennt mich als schnellen Esser und schnellen Trinker“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=261 · Berlin, 2023, er möchte sein Getränk mitnehmen und begründet das offenbar ironisch: „Ich konsumiere Nahrungsmittel immer sehr schnell. Die Community kennt mich als schnellen Esser und schnellen Trinker.“
 - 2024-01-25 · https://youtu.be/55LaX28PTu4?t=1584 · „innerhalb von 3 Minuten“ drei Schokoriegel gegessen
 - insgesamt rund 20 Erwähnungen
 
@@ -1140,9 +1151,8 @@ Adam isst seit Jahren weitgehend kein Fleisch. Er beschreibt es als „schleiche
 - insgesamt 29 Erwähnungen
 
 ### Süßigkeiten: „mein Laster“
-Süßes ist Adams größte Schwäche. Er nennt sich „zuckersüchtig“, sagt „300 Kilogramm Gummibärchen ist eigentlich meine Tagesdosis“ und nimmt sich jedes Jahr vor, weniger Süßes zu essen. Seine Ausreden sind legendär: Die Waffel zählt „noch unter Frühstück“, und alle drei Tage gibt es eine „Verabschiedung“ von Süßigkeiten. 2017 hieß es dagegen, er sei „kein großer Schokoladenfan“.
+Süßes ist Adams größte Schwäche. Er nennt sich „zuckersüchtig“, sagt „300 Kilogramm Gummibärchen ist eigentlich meine Tagesdosis“ und nimmt sich jedes Jahr vor, weniger Süßes zu essen. Seine Ausreden sind legendär: Die Waffel zählt „noch unter Frühstück“, und alle drei Tage gibt es eine „Verabschiedung“ von Süßigkeiten.
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=3827 · Konstanz, aus der Schweiz darf man inzwischen genug Tafeln mitbringen: „Nee, das ist gut. Ich bin nämlich großer Schokoladenfreund.“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2930 · nicht so der Schokofreund (2017)
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=141 · sogar Chilipulver: „gleich am nächsten Tag, war alles weg, weil ich so eine kleine Naschkatze bin“
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=490 · in Zürich: „Das ist, glaube ich, die teuerste Schokolade, die ich je gekauft habe.“ Er schätzt 7,50 bis 9 Franken
 - 2022-11-09 · https://youtu.be/qB0bojQho3Y?t=120 · kandiertes Obst in Japan: außen „wie bei diesen Jahrmarkt-Obst-Teilen“, innen „sehr, sehr glubschig“
@@ -1253,6 +1263,7 @@ Adam übernachtet möglichst günstig und fährt lieber nachts zurück. Hotels n
 - 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=120 · zeigt wie üblich sein Hotelzimmer
 - 2022-12-17 · https://clips.twitch.tv/SucculentCaringPorpoiseFailFish-a32cukV3yd5HGQ1e · Hannover: Bei einer LAN-Party schläft man in der Halle und nicht im Hotel, also verspricht er es für die nächste DreamHack, „Aber es kann sein, dass ich wichtige Termine habe“. Auch im Video: https://youtu.be/y5eaT0EBdb0?t=547
 - 2023-04-11 · https://youtu.be/7egdG4gxRYs?t=1006 · braucht keine beheizten Fußböden
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1235 · San Hejmo Festival: „Ich bin schon ganz kurz davor, zu campen, irgendwann mal bei einem Festival.“ Beim Abschied verspricht er es für das nächste Jahr: „Dann machen wir einfach Dauer-Stream.“ (31:09)
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=1583 · schläft im Tourbus, prüft ständig, ob der Stream noch läuft
 
 ### Auf Dinge draufspringen
@@ -1272,8 +1283,63 @@ Adam kauft gern bei kleinen Händlern: „wenn eine Oma drei Stunden nichts eing
 - 2022-11-24 · https://youtu.be/kfP-NFIRhgo?t=463 · [kein Gag] interne Regel: Essen statt Geld
 - 2022-12-01 · https://youtu.be/KFcfbK3_UnU?t=1236 · Mitleidskäufe auf Twitch
 - 2023-07-30 · https://youtu.be/jSAhkodse5Q?t=1572 · „ungewöhnlich hoher Fokus darauf, andere Leute zu beschenken“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1802 · San Hejmo Festival, für einen geschenkten Eistee gibt Adam seine Festival-Token her. Verschenken darf er sie nur bei „eine wirklich gute“ Gelegenheit, und das ist für ihn eine: „Also so zwei Leute, die mega sympathisch sind, Adam. Dann.“
 - 2024-02-04 · https://youtu.be/7Gos6aPOktI?t=288 · lehnt Real-Life-Donation eines 11-Jährigen ab
 - 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=1262 · kauft lieber bei Kleinhändlern, „Preise fairer“
+
+### „Ich möchte gerne 100% Trinkgeld geben“: Adam rundet auf
+Adam rundet gern auf, besonders wenn er in einem Lokal drehen durfte. Er denkt dabei auch an Köche und Reinigungskräfte. In Regensburg werden es 2019 aus Versehen 28 Euro (so das Fan-Wiki), in Großpösna 2025 mit Absicht 100 Prozent. Chat und Begleiter rechnen mit: Je nach Abend ist es ihnen zu viel oder zu wenig. Das Trinkgeld, das Zuschauer 2017 geschickt haben, hat auf der Seite über die Stream-Mechaniken einen eigenen Abschnitt, die Preise in Amerika einen bei den Running Gags.
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=7424 · Dortmund, am Süßigkeitenstand: „Ich habe ihn aufrunden wollen, aber er hat das umgewandelt in Bananen.“ … „So, mit der Banane können wir interviewen.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=13853 · Dortmund, ein Zuschauer findet es daneben, dass Adam über die misstrauischen Blicke in der Kneipe spottet: „Ich gebe da gleich ein schönes Trinkgeld. So zeige ich dann quasi meine Form der Dankbarkeit.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=578 · Reihen bei Sinsheim, ein Snack für 1,90 Euro, Adam gibt zwei: „es sind ja auch nur 10 Cent, also ich hätte mir gewünscht, das hätte“ 1,40 „gekostet“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=13343 · Reihen bei Sinsheim, bezahlt wird erst nach der Sendung, dann bekommt „der Chat nicht mit, was für ein“ stattliches „Trinkgeld ich gebe, aber das werde ich dann twittern“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=13315 · Hamburg, der Lieferbote ist kaum weg: „5 Euro Trinkgeld hab ich ihm mal gegeben“ … „Er hat's aber nicht mit der Wimper gezuckt.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=9902 · Hannover, laute Musik in der Bar, der Chat fragt nach dem Preis der Stille: „ich gebe dir jetzt 20 Euro Trinkgeld, wenn du die komplette Musik aber ausmachst. Aber die 20 Euro muss ich bei Karte bezahlen.“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=12689 · Stuttgart, nach dem Auftritt im Karaoke-Lokal: „Ja, Trinkgeld wäre schon nett gewesen, das stimmt eigentlich. Aber ich gehe nochmal hin die Tage.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=8562 · Gelbensande: „Jetzt mal etwas, was ich schon immer einen Kellner fragen wollte.“ … „wenn der Betrag 40,90 Euro ist, kann man doch auch sagen 50,50 Euro, oder?“ – „Ja, 50,50 Euro kannst du auch machen.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=8975 · Gelbensande, Adam möchte selbst einmal kellnern: „ich bin einer, der es versteht, Ironie dann so zu benutzen, dass ich sie nur selbst merke“. So wolle er „echt mal gucken, was da für Trinkgeld kommt“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7413 · Bamberg, im Nachbericht aus dem Hotel von Lüneburg: „Ich lasse einfach jetzt mal dem Putzpersonal ein kleines Trinkgeld da. Es geht nicht anders. Sorry für dieses ganze Rumgeramsche“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12289 · Bamberg, die Bedienung meldet dem Stream offenbar persönlich: „Adam hat gesagt, 9,10 Euro stimmt so.“ Es waren 9 Euro
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=11094 · Wilhelmshaven, Gespräch mit einem Koch auf dem Heimweg: „die Kellner kassieren ja das Trinkgeld, aber die Köche nicht.“ – „Aber bei uns teilen wir miteinander.“ Adam denkt sofort weiter: „wenn da eine unfreundliche Kellnerin dabei ist, dann kriegt sie ja trotzdem den gleichen Teil.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=9845 · Augsburg, Zuschauer hollaender liest die Rechnung: „20% Trinkgeld für Drehgenehmigung und Steckdose“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=13399 · Augsburg, eine Stunde später nennen Einheimische das Lokal gewöhnlich, und der Chat stöhnt: „so viel Trinkgeld für ein Mainstream-Lokal“. Adam: „ich hab auf den Zehner aufgerundet, weil wir durften da halt mit der Kamera rein“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=14205 · Augsburg, Malte will die „Falsche Bude“ in Dortmund wiederfinden, zur selben Bedienung gehen „und sagen, hier guck mal, 20 Euro als Trinkgeld.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=16538 · Augsburg, beim Bezahlen heißt es, er gebe offenbar wieder nur 10 Cent, „so wie damals in“ Bamberg: „Stimmt doch gar nicht, ich gebe immer 45%.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=8472 · Köln, Taxi für 19 Euro: „Du haust aber auch mit meinem Geld rum ohne Ende.“ … „er kriegt sogar 20,50 Euro“. Ein Trinkpäckchen gibt es auch noch: „Aber dann habe ich nur noch eine. Ich bin geizig.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=512 · Danzig, wochenlang hat er alles mit Karte bezahlt: „Nur hier habe ich mir was geholt, damit ich ein bisschen Trinkgeld geben kann, wenn irgendjemand vor der Kamera sagt, Hallo und bis bald.“
+- 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=373 · Elend, das Lokal schließt früher, als Adam im Internet gelesen hat, und der Wirt hat ihn nicht gewarnt: „Und ich hab ihm so ein großes Trinkgeld gegeben. Oh nein!“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=8594 · Elend, ein früherer Zuschauer gibt Paketboten Trinkgeld, bei Pizzaboten mache man es ja auch. Adam fragt einen vom Fach, „ist es bei dir schon mal passiert?“ – „Noch kein einziges Mal.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=12087 · Kapstadt, für die Musik zahlt man im Restaurant ohnehin schon: „stimmt, aber wie soll ich sonst meine 200er loswerden“ … „der Chat wird gleich ausrasten“
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=2410 · London: „Wir haben gefragt, wie viel Prozent Trinkgeld man so gibt hier.“ Die Antwort: rund 10 Prozent, und aufpassen, ob nicht schon eine Gebühr auf der Rechnung steht
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=1543 · Ingolstadt, über eine Stunde war er der einzige Gast im Café: „und ich habe mit Trinkgeld 7 Euro für einen kleinen Salat bezahlt und für einen natürlich veganen Drink.“ – „Bist du sicher, dass das Café nicht damals schon geschlossen war?“
+- 2018-08-30 · https://skylinetv.live/wiki/index.php?title=30.08.2018_Mallorca · Palma, in der Kostentabelle des Fan-Wikis: 5 Euro „Trinkgelder Kostümträger und Co“
+- 2018-09-20 · https://skylinetv.live/wiki/index.php?title=20.09.2018_M%C3%BCnster · Münster, in der Kostentabelle des Fan-Wikis: 3,50 Euro „Trinkgeld Putzfrau, die bestimmt schon viel putzen durfte, aber nicht so viel Zucker“. An diesem Abend war eine Zuckerwattemaschine dabei
+- 2018-10-11 · https://youtu.be/IiaUppeq5as?t=581 · Essen, kurz vor Ladenschluss braucht er drei Bananen und eine Tomate: „Ich mach Trinkgeld drauf, damit es“ sich „auch für euch finanziell lohnt.“ Beim Wechselgeld (10:19): „Dann krieg ich 1 Euro bitte mit Trinkgeld.“ – „Alles klar. Mach 2 draus.“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=751 · Magdeburg, am Kartoffelstand: „kann ich so eine Probierversion machen für ein Viertel des Preises in einer Achtel der Größe“ … „dann steht mir trotzdem noch frei, ein Trinkgeld hinzugeben“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=1213 · Magdeburg, zwischen zwei Weihnachtsliedern holt er etwas nach: „Ich wollte mal Trinkgeld da lassen wegen vorhin, das war sehr nett.“
+- 2019-03-14 · https://youtu.be/CwlIG7rhTSs?t=49 · New York, 2019, der Sprecher aus dem Off über den Handel mit einem Straßenrapper: „Bei 3 Dollar Trinkgeld wird Adam eine der beiden CDs wieder abgenommen.“
+- 2019-04-04 · https://youtu.be/ugOxsSvxKhU?t=238 · Regensburg, 2019, die Rechnung hatte seine Begleiterin offenbar schon bezahlt, dann zahlt Adam noch einmal. Hinterher klingt es nach Absicht: „ich gebe gerne 100 Prozent Trinkgeld“
+- 2019-04-04 · https://skylinetv.live/wiki/index.php?title=04.04.2019_Regensburg · Regensburg, 2019, laut Fan-Wiki bekommt der Barkeeper „aus versehen 28 € Trinkgeld“
+- 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=270 · Bad Homburg, 2022: „ich lasse Ihnen Trinkgeld im Aschenbecher da“. Dort liegen kurz auch eine SkylineTV-Münze und die Helgoland-Karte. Am Ende sind es 2 Euro (5:40): „Also ich sage es jetzt nicht, weil ich mit meinem Trinkgeld“ prahlen „möchte.“
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=915 · Freiburg, 2022, Salat aus dem Automaten, aber kein Besteck: Im nächsten Salatlokal lässt er Trinkgeld da, damit er „Holzgeschirr mitnehmen“ darf
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=1534 · Madeira, 2022, offenbar im Taxi, im Portemonnaie steckt nur noch eine Münze: „Das war mir dann zu schäbig, ihm 20 Cent zu geben. Lieber gar nichts als 20 Cent.“
+- 2022-11-19 · https://youtu.be/rJJsTw6PGz8?t=1182 · Berlin, 2022, in der Nudelbar will niemand sein Trinkgeld haben: „du bist wirklich nicht gefeuert, es ist ein Geschenk“. Schuld ist natürlich der Chat: „Wir müssen mal ganz kurz unter vier Augen mit meiner Community reden.“
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=1183 · zu Hause, 2023, rasieren will er sich lieber im Hotel, „weil dann überall die Stoppeln durch ganz Lampukistan fliegen“. Fünf Euro Trinkgeld gibt er dort jedes Mal dafür
+- 2023-07-04 · https://youtu.be/JSuTsiSuUBg?t=1316 · zu Hause, 2023, und wer macht daheim das Bad sauber? „Nee, das lasse ich. Ich lege da einfach Trinkgeld hin.“
+- 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=213 · Vancouver, 2023, kein Bargeld fürs Hotelzimmer, dabei hätte die Reinigungskraft es verdient. Sein Plan: „zehn kanadische Dollar direkt neben dem Klo platzieren und dann so ein kleines Schild“
+- 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=781 · Funchal, 2023: „Die sind alle so glücklich und so froh. Und sie sammeln Trinkgeld. Aber ich weiß nicht, worum es hier geht.“
+- 2024-06-07 · https://youtu.be/qiWidVrKN8c?t=544 · Monterrey, 2024, die letzten Pesos wandern in die Kasse am Stand, „weil ich morgen fliege“
+- 2024-06-07 · https://youtu.be/qiWidVrKN8c?t=1421 · Monterrey, 2024: „Wir haben jetzt einfach nur 1,70 Euro oder so was bezahlt.“ … „Wir können aber trotzdem gerne 3-4 Euro Trinkgeld geben.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2906 · in der Show „Lieblingsstück“ besteht das Trinkgeld aus einem Spielchip mit Schokolade: „du hast heute einen guten Job gemacht.“ – „Oh, vielen Dank. Einen Zehner sogar.“ Beim Auszählen (51:22) wird er ordentlich verrechnet
+- 2025-03-09 · https://youtu.be/t0DozIeITSU?t=439 · Hameln, 2025, die Trinkgeldkasse am Stand scheppert: „Also bei so einem lauten Geräusch, wenn man Trinkgeld gibt, möchte man ja doch fast kein Trinkgeld mehr geben.“
+- 2025-07-26 · https://clips.twitch.tv/BombasticGlamorousMarjoramDatBoi-WFifNq7UUr0SChZd · Hamburg, 2025, nach einem Ballspiel mit einem Fremden: „Chat, ich glaube, unser Ball ist jetzt aber auch weg.“ … „Chat, ich hatte vorhin Trinkgeld in der Tasche, ist auch weg.“
+- 2025-08-15 · https://clips.twitch.tv/BlatantDullSpaghettiFutureMan-vAUS7rVTPuWZJrXT · Großpösna, 2025, Eis mit Trockeneis: „ich möchte gerne 100% Trinkgeld geben.“ – „100%?“ – „Ja, ich möchte gerne 7 Euro Trinkgeld geben.“
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=1022 · Barcelona, 2025, mit Knossi im Restaurant: „Holländer entscheidet, wie viel Trinkgeld.“ Der Tischnachbar findet erst 5.000 Euro angemessen, dann 250
+- 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=1272 · Barcelona, 2025, die Entscheidung: „Pass auf, ich mache Trinkgeld, zahle du Rechnung. Wir geben 200.“ – „Okay.“ – „Was?“
+- 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=536 · Bern, 2025, die erste eigene Okarina ist gekauft: „Dann kann ich 3 Franken Trinkgeld geben und du spielst noch“ ein Lied vor
+- 2026-02-23 · https://youtu.be/1id6oxNrd5k?t=342 · Königsbrunn, 2026, Adam sitzt selbst an der Kasse, es kostet 2,68 Euro: „Mach mal 3 einfach.“ … „Die Kunden geben Trinkgeld hier an Kasse 2. Ist das immer so? Das ist ja nett.“
+- 2026-07-18 · https://youtu.be/CP-taJM775s?t=724 · Wurster Nordseeküste, 2026, eine alte Geschichte aus Cuxhaven, eingesperrt im Parkhaus, der Betreiber muss aus Bremen zurückkommen. Er bekommt viel Trinkgeld „und er war trotzdem“ sauer. „Aber er hat es trotzdem gemacht.“
+- 2026-07-18 · https://youtu.be/CP-taJM775s?t=963 · Wurster Nordseeküste, 2026, am Telefon klingelt es an der Tür: „Wenn es ein Paketbote ist, die haben es schon schwer genug. Gib ihnen ein Fuffi Trinkgeld, ich schicke den Hunderter. Ich doppel dein Trinkgeld. Das neue Spiel.“
 
 ### Sprachen: Polnisch, Türkisch, Englisch
 Adam spricht „ein bisschen Polnisch“ und führt 2025 sogar ein ganzes Interview auf Polnisch. Türkisch hat er angefangen („einfache Sprache“) und wieder aufgehört. Sein Englisch wird oft belächelt. Eine Lehrerin korrigierte sein „I'm visiting every Thursday another city“. Filme schaut er auf Englisch („Englischflex“). Plattdeutsch kann er nach eigener Aussage „leider nicht“ (Coburg, Januar 2017). Wer in Greifswald „kein Wort“ versteht und wer in Lübeck zwei Harry-Potter-Bände auf Platt gelesen hat, sind offenbar die Guides.
@@ -1309,6 +1375,7 @@ Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will e
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=1965 · verlorene Figuren fürs Brettspiel aus dem 3D-Drucker: „Weil ich glaube, es gibt viele Leute, die sich darüber ärgern“
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=157 · „immer viele Geschäftskonzepte“, Döner-Laden-Idee
 - 2023-02-12 · https://youtu.be/11-kviu62hQ?t=8 · mögliche Fläche für das Bällebad-Projekt
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1340 · gegen einen Fleck auf der Linse: „Dann bräuchte ich jetzt so eine Oma-Spucke. Ey, das wär mal geiles Marketing, wenn es so von irgendeinem namhaften Hersteller Oma-Spucke einfach abgefüllt gibt.“
 - 2024-08-03 · https://youtu.be/DEDUCnEXSjw?t=959 · Geschäftsidee Käsespätzle
 - 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=182 · auf der Spielemesse, Karten gibt es ab 100 Stück: „Aber so ein Streamer-Quartett wäre schon geil.“
 - 2025-01-25 · https://youtu.be/7EESxS1l9fA?t=103 · „SkylineTV-Live-Eisdiele“: Himbeere, Zimt
@@ -1341,6 +1408,7 @@ Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „p
 - 2023-08-20 · https://youtu.be/oDTua74vYdk · Links-rechts-Verwechslung
 - 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=449 · auf TikTok „so ein bisschen in der Organisations-Bubble stehen geblieben“, bei Leuten, die ihr ganzes Leben durchorganisieren
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c?t=227 · „ich verliere immer ungefähr 10 % meines Geldes“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=1076 · Namen merkt er sich schlecht: „Ich bin von mir selbst überrascht, dass ich den Namen gemerkt habe.“
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=101 · wieder Selbstbedienungskassen: „ich habe immer dann keinen Bock, das Personal zu ersetzen“
 - 2025-05-31 · https://youtu.be/-aQL1RtnzYk?t=376 · kann sich Gesichter nicht merken, den „Fahrradmenschen“ erkennt er erst am Fahrrad
 - 2025-06-17 · https://clips.twitch.tv/BashfulHonestPieBrokeBack-TGZVuvams4WtZrQL · Berlin, zu einem Stammzuschauer: „Ich versuche, mein Gesichtsgedächtnis zu trainieren, dass ich dich erkenne.“
@@ -1646,7 +1714,8 @@ Das Equipment steckt im Rucksack. 2017 wiegt er 12 kg, später mit „10.000 Pow
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=6000 · der Tour-Rucksack von 2017 ist „sowieso schon halb verrottet“ und hat ein großes Loch
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10206 · Blick in den Koffer: Ersatzkabel, Regenschirm und der Selfiestick. „Gibt nichts zu sehen, bitte gehen Sie weiter.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15473 · lässt den Rucksack absichtlich offen, „weil das alles so warm läuft“, das ist sein „Südafrika-Test“
-- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4 · 12 kg Equipment im Rucksack
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=625 · Kapstadt, im Rucksack sind zwölf Kilogramm Technik, darunter „zwei riesen Laptop-Powerbanks“, und Cynthia trägt ihn zusätzlich zu ihrem eigenen: „wärst du ein Tier, hätte ich jetzt auch wieder gesagt Tierquälerei, so ist es Menschenquälerei“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=1369 · Kapstadt bei 31 Grad, ein Teil der Technik muss an die frische Luft: „Die Gerätschaften sind so heiß.“ Am Ende des Streams schmort ein Kabel durch
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8652 · Schokolade verträgt sich nicht damit, „dass bei mir der Rucksack immer so warm wird aufgrund des ganzen Equipments“
 - 2018-06-07 · https://youtu.be/Kw387jcei5E?t=736 · Rucksack mit Lüfter gegen Überhitzung
 - 2018-08-23 · https://youtu.be/7VBnmUqrSF8?t=456 · der Ventilator-Rucksack wird von anderen erkannt
@@ -1686,6 +1755,7 @@ Die Bildqualität entwickelt sich stark. 2017 streamt Adam in 720p oder 25 fps, 
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=1459 · 25 fps
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=284 · 720p
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=13156 · Stream passt sich an, Artefakte als „violette Quadrate“ **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=2929 · Kapstadt, ein Zuschauer möchte den Stream in 4K HDR: „Kommt drauf an, ich brauche 25.000 Euro, dann geht es los.“
 - 2018-04-05 · https://youtu.be/DpMPMoUFoVY?t=1486 · „selbst aus der Pampa in Full HD“
 - 2018-11-15 · https://youtu.be/DIw13cxysSs?t=625 · flüssig aus einem ICE zwischen Kassel und Frankfurt
 - 2018-11-16 · https://youtu.be/PhPI5puqP5Q?t=452 · erster mobiler Stream in 4K
@@ -1703,6 +1773,7 @@ Die Ausstattung ändert sich über die Jahre: 2017 eine Kamera für 400 € und 
 - 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=14 · erstmals eine Schulterkamera
 - 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=8 · erstmals Megafon, „ein sehr wichtiges werkzeug für eskalationen“
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=24 · nicht Adams Setup: Max Schradins selbst gebasteltes Gerät kostet offenbar 200 bis 300 €
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1333 · „Ja, einmal intern: Der Fleck, das war ich, weil ich bin auf die Idee gekommen, mit dem Taschentuch darüber zu wischen. Seitdem ist die Linse nachhaltig zerstört.“
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=695 · repariert seine Kamerahalterung mitten auf dem Weihnachtsmarkt: „ich hab teilweise auch einfach Scheren benutzt und hab mich jetzt gewundert, dass das irgendwie so völlig verdeichselt ist“
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2377 · Scherz vor einer uralten Kamera in der Disney-Dekoration: „Guck mal Leute, mit der Kamera haben wir damals Skyline TV Live begonnen.“
 - 2024-08-22 · https://youtu.be/gnnqAqx1kZc?t=157 · Messe-Speedrun „heute ohne Kameramann“, er filmt selbst mit einer neuen Actionkamera
@@ -1712,7 +1783,8 @@ Adam programmiert vieles selbst: den Chat-Replay, die Durchsage-App für Android
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=11208 · eigener Server geplant: „Kostet dann halt auch wieder 80 Euro im Monat“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12893 · Konstanz, er zeigt den Zuschauern „den serverseitigen Quellcode, den man so normalerweise nicht zu Gesicht bekommt“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12980 · Konstanz, womit der Städtewettkampf programmiert ist: „PHP war das. Ganz einfaches PHP-Skript.“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8804 · Chat-Replay selbst programmiert
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8804 · Lüneburg: Wegen der vielen Spenden kann er sich für den Stream den ganzen Tag freinehmen und programmiert gerade am Chat-Replay
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12512 · Lüneburg: „Komplizierter, als es eigentlich ist. Also, nee, es ist kompliziert. Egal. Es ist so kompliziert, wie es ist.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3086 · nach einem Funkloch: „Skype verbindet einfach nicht neu. Aber Discord verbindet noch weniger neu. Also was soll ich tun? Selbst was bauen. Eine Sprachstudio-App baue ich.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9869 · bewusst nicht programmiert: Spendernamen mit Durchsagen verknüpfen
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · Technik zu 60 % selbst gebaut oder programmiert
@@ -1752,6 +1824,8 @@ SkylineTV LIVE finanziert sich von Anfang an über Spenden: Streamtip, später P
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=9016 · 1 € = 15 Minuten, ca. 200 € Datenkosten pro Stream
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=3657 · Umsatzsteuer
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5355 · Rechnungen und Umsatzsteuer
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3494 · Lüneburg: Wohin mit dem Geld als Nächstes? Er will die großen Spender fragen, „entweder so Richtung Spielentwicklung“ oder erst ein verlässlicheres System
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8078 · Lüneburg: „muss ja nicht jedes Mal eine Spendeneskalation sein“ … „die Zuschauerschaft an sich zählt“
 - 2018-01-04 · https://youtu.be/NCXEO4sbsfk · Spenden finanzieren den „Kampf gegen die Datenvolumenkosten“
 - 2018-06-17 (Upload) · https://youtu.be/HOW1rdb3EsQ · Spenden „für mobile Daten, Reise, Arbeitsausfall und Batterien“
 - 2018-09-13 (Upload) · https://youtu.be/ds_lgZJZjbI · PayPal-Direktlink paypal.me/skylinetvlive
@@ -1772,6 +1846,7 @@ Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte 
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=5539 · warum er sich eine ganze Spielhalle leisten konnte: „Das war im Budget noch drin, weißt du, weil so viel zusammen kamen letzte Woche.“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=10182 · wofür Spenden gut sind: dass man „sich einfach mal zum Beispiel so eine Spielhalle bucht und da drum rum brüllt“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=1860 · in seiner Rechnung fehlt die Ausrüstung, dafür müsste er „eigentlich jetzt pauschal 4.500 Euro abziehen“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6159 · Lüneburg, zum Hotelzimmer nach den Farbbeuteln: „alles, was hier passiert, bezahle ich aus eigener Tasche. Es ist nicht so, dass ich jetzt irgendwie verschwenderisch damit umgehe oder so.“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=13085 · manche Tage nur 50–80 €
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=11470 · Kapstadt: 100 € draufgelegt, Kassenzettel offen
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=4610 · Pause zur Zeitumstellung erwogen, im Schnitt ca. 500 € für Hardware

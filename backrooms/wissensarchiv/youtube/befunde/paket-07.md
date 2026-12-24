@@ -425,25 +425,25 @@ Kurzinhalt: Gamescom-Tag 2: Cosplayer, Retro-Bereich (Tetris-Turnier, Bomberman 
 
 ## GEGEN PROFIS ins PREISGELD GEPOKERT! EPT BARCELONA mit KNOSSI (zWC9g-Ydcto, Stream 2025-08-29/30, hochgeladen 2025-09-01, video)
 https://youtu.be/zWC9g-Ydcto
-Kurzinhalt: Adam mit Knossi (und „grindingitup“/Jens) in Barcelona: Champagner vom Hotel wird per Quizfrage an Fremde verschenkt, langes Restaurant-Frühstück mit Kellnerin Elena, einer Schweizer Zuschauerin und einem Holländer, Trinkgeld-„Show“, dann Turnier bei der EPT (2200-€-Turnier), Adam wird 11. [Glücksspiel – nur als Fakt].
-- [Gag] 0:02 – Begrüßung: „Herzlich willkommen. Willkommen back aus Barcelona.“
-- [Fakt] 0:12 – Champagner-Geschenk „Sehr geehrte Herren Knossala, Wolk und Kameramann“ – „Wir trinken keinen Alkohol“ (Adam trinkt keinen Alkohol); Flasche wird verschenkt.
-- [Mechanik] 1:09 – Quiz-Challenge an Passanten: richtige Antwort gewinnt die Flasche (Hauptstadt Italiens: Rom; Hauptstadt des Bundesstaats New York: Albany).
-- [Gag] 4:32 – „Katastrophe. Stopp. Spiel, stopp.“ (Adams Ritualspruch „Spielstopp“).
-- [Person] 5:04 – Schweizer Zuschauerin, allein sechs Wochen unterwegs, isst am Tisch mit; Knossi ruft ihre Mutter an [Privatperson, nur als Fakt].
-- [Fakt] 6:32 – Adam: Die Gamescom war für ihn „inmitten von so 12-Jährigen … wirklich moderat“; Knossi erzählt über sein US-TikTok-Feed (UFOs, „Segel-Eddie“ im Florida-Sturm).
-- [Fakt] 7:48 – Adam geht nicht gern in Clubs, lieber Bar mit Musik zum Sitzen.
-- [Person] 7:33 – Kellnerin Elena („Elena, escalated quickly“), „wie die Mutti“, „Die Rechnung wird knallen“.
-- [Person] 10:07 – Holländer Luke setzt sich neben sie; „New Kids“-Film-Talk (Flodders kommen zurück).
-- [Fakt] 11:03 – Am Vortag im Casino „5 € plus gemacht“; Rat „Besser nicht spielen“ [kein Gag].
-- [Gag] 12:58 – Knossis Plan, die Kellnerin solle fragen „Machst du kacken?“, Adam spielt mit („Ich war Hände waschen, kurz telefonieren“), „Pipi-Kaka-Humor“; Adam: „Selbst wenn ich nur pinkel, ich brauche so lange … wie eine Wellnessoase ist das für mich.“
-- [Gag] 14:41 – „Frankenstein“-Automat am Vortag: Horror-Sound mit Gewinnen verknüpft – „Jedes Mal, wenn es mich gegruselt hat, haben meine Synapsen gesagt: Oh, du bist ein Gewinnertyp“; später „der Asozialautomat“ [Glücksspiel, kein Gag].
-- [Mechanik] 17:00 – Trinkgeld-„Show“: „Welcome to our show tonight … how much tip do we have to give“, der Holländer soll entscheiden („5000“ → „250“); „Linda de Mol“-Anspielung; Rechnung 225 €; „Der frisst unsere Früchte, Bruder!“ (20:11).
-- [Gag] 21:48 – Holländer: „I'm here on student payment“; „raucht nur von anderen“.
+Kurzinhalt: Adam mit Knossi (und „grindingitup“/Felix) in Barcelona: Champagner vom Hotel wird per Quizfrage an Fremde verschenkt, langes Restaurant-Frühstück mit einer mütterlichen Kellnerin, einer Schweizer Zuschauerin und einem Holländer, Trinkgeld-„Show“, dann Turnier bei der EPT (2200-€-Turnier), Adam wird 11. [Glücksspiel – nur als Fakt].
+- [Gag] 0:02 – Begrüßung: „Herzlich willkommen, schön, dass ihr da seid. Willkommen back aus Barcelona. Heute lassen wir es natürlich langsam angehen.“ (Whisper)
+- [Fakt] 0:12 – Im Hotelzimmer lag offenbar eine Karte zum Champagner: „Sehr geehrte Herren“ Knossalla, Wolke „und Kameramann“. – „Wir trinken kein Alkohol. Selten.“ Die Flasche wird verschenkt, hinterher kommt die Sorge: „Nicht, dass sie mir Schrott geschenkt haben“ (3:54). (Whisper) [kein Gag]
+- [Mechanik] 1:09 – Quiz-Challenge mit Fremden: „ich stelle eine Frage und die richtige Antwort gewinnt“. Gefragt wird nach den Hauptstädten von Italien (Rom) und des Bundesstaats New York (Albany). Die ersten Antworten sind falsch (Mailand, Turin, Los Angeles), die Flasche gibt es trotzdem. (Whisper)
+- [Gag] 4:32 – Die Kellnerin soll das Menü selbst zusammenstellen („Was Mutter kocht, wird gegessen“) und will offenbar gleich alles bringen: „Die macht einfach alles.“ … „Nein, nein, nein, Katastrophe, stopp, Spielstopp.“ … „Gut, dass wir noch mal drüber reden.“ (vgl. Adams Ritualspruch „Spielstopp“) (Whisper)
+- [Person] 5:04 – Eine Zuschauerin aus der Schweiz, allein sechs Wochen auf Reisen, isst am Tisch mit und zeigt ihrer Mutter am Telefon, „mit wem wir da sitzen“ (8:57). Einer der beiden Streamer beruhigt die Mutter: „Heute ist sie bei uns. Keine Sorge.“ (Whisper) [Privatperson, nur als Fakt]
+- [Fakt] 6:32 – Einer der beiden Streamer, offenbar Adam, über die Gamescom: Er sei „inmitten von so 12-, 8-, 10-Jährigen“ gewesen, „und es war wirklich moderat“, denn er mache zu wenig TikTok. Danach geht es um einen TikTok-Feed voller US-Videos (UFOs, der „Segel-Eddy“ auf seinem Hausboot im Florida-Sturm). (Whisper)
+- [Fakt] 7:48 – Am Tisch geht es um Clubs: „Ich gehe lieber irgendwo, wo man sitzen kann“, in eine Bar, „wo trotzdem Musik ist.“ Wer das sagt, ist nicht eindeutig, offenbar die Zuschauerin aus der Schweiz, denn Knossi antwortet mit „in deinem Alter“. (Whisper)
+- [Person] 7:33 – Die Kellnerin bringt immer mehr Essen („escalated quickly“) und achtet darauf, dass alle aufessen: „wirklich so wie die Mutti, die kommt und sagt, du isst.“ (12:53) (Whisper)
+- [Person] 10:07 – Der Fremde am Nebentisch ist Holländer: „Ich liebe Holland.“ Sofort geht es um Filme, die Flodders kommen angeblich zurück, der Gast wartet lieber auf „New Kids“. (Whisper)
+- [Fakt] 11:03 – Zuschauer am Tisch wollen in Barcelona Poker spielen und waren am Vortag im Casino. „Habt ihr alles verzockt?“ – „5 Euro Plus gemacht.“ Der Rat dazu: „Besser nicht spielen“. (Whisper) [kein Gag]
+- [Gag] 12:58 – Während Adam kurz weg ist, überredet Knossi die Zuschauerin aus der Schweiz, ihn bei der Rückkehr zu fragen: „Sag mal, warst du kacken?“ Sie traut sich nicht, Adam merkt etwas: „Ja, das ist ein Pipi-Kacka-Humor.“ Offenbar Adam klärt auf: „Ich brauche immer irrsinnig lange, selbst wenn ich nur pinkele.“ … „Wie so eine Wellness-Oase ist das für mich.“ (Whisper)
+- [Gag] 14:41 – „Frankenstein“-Automat am Vortag, ein Geheimtipp von Jens (Knossi). Adam erzählt, er habe den Horror-Sound mit Gewinnen verknüpft: „Jedes Mal, wenn es mich gegruselt hat, haben zeitgleich meine Synapsen dann gesagt, oh, du bist ein Gewinnertyp.“ Der Bildschirm: „1.120 mal 18.000 Pixel.“ Später „Der asoziale Automat“ [Glücksspiel, kein Gag]. (Whisper)
+- [Mechanik] 17:00 – Trinkgeld-„Show“ live aus dem Restaurant, moderiert auf Englisch: „Welcome to our show tonight … how much tip do we have to give“. Der Holländer entscheidet, wie viel Trinkgeld die Kellnerin bekommt („5000“, dann „250“). Dabei arbeitet er selbst in einem Restaurant: „Oh scheiße!“ (17:51) (Whisper)
+- [Gag] 21:48 – Der Holländer hat eben noch 5.000 Euro Trinkgeld vorgeschlagen, jetzt wird der „Finanzexperte“ nach seinem eigenen gefragt: „I'm here on student payment“. Es bleibt bei fünf Euro. (Whisper)
 - [Mechanik] 22:28 – EPT-Turnier 2200 €: Adam eliminiert Gegner mit Flush, lässt sich am Tisch massieren und holt danach einen 88k-Pot; Deal mit Knossi „Halbe-halbe“ bei Preisgeld; landet mit Knossi am selben Tisch.
-- [Fakt] 26:30 – Knossi über Adam: „Er geht zum Lachen in den Keller“, verrät mit seiner Mimik nichts.
-- [Fakt] 27:45 – Adam kommt ins Geld (1780 € Mindestgewinn, geteilt mit Knossi „850“); Ausscheiden darf nicht gefilmt werden (Casino-Regel); Ergebnis: Platz 11 (Preisgeld „220“ laut Transkript, unklar).
-- [Fakt] 31:10 – Adam dankt dem Chat, Lerneffekt seit Monaco (EPT Monte Carlo); Knossi: „nächstes Jahr EPT-Win 100 %“.
+- [Fakt] 26:30 – Am Rand des Pokerturniers über Adam: „Er sagt ja selber, manchmal geht er zum Lachen in den Keller.“ Es sei schwer, ihn zum Lachen zu bringen, „und dann hat man diese Optik, diese Mimik, er verrät halt auch nichts“. (Whisper)
+- [Fakt] 27:45 – Adam kommt ins Geld (1780 € Mindestgewinn, nach dem Vertrag mit Knossi geteilt: „Adam 850!“). Ergebnis: „Adam wurde Elfter für 2220 Euro.“ (30:17; YouTube versteht 220 €) (Whisper)
+- [Fakt] 31:10 – Adam dankt dem Chat für „dem durchgehenden Support immer“. Gelernt hat er seit Monaco: „diese Lerneffekte machen ja so Spaß.“ Offenbar Knossi: „du warst eindeutig der beste Mann da am Tisch.“ (Whisper) [kein Gag]
 - [Mechanik] 31:52 – VIP-Outro.
 - [Idee] – Quiz-Challenge „Wer die richtige Antwort weiß, gewinnt“ als Rubrik; Chatzeile „Spiel, Stopp!“.
 
