@@ -579,10 +579,15 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
     const q = p.clone().project(camera);
     return { x: ((q.x + 1) / 2) * window.innerWidth, y: ((1 - q.y) / 2) * window.innerHeight, da: q.z < 1 };
   };
-  const augen = () => bild(new THREE.Box3().setFromObject(kgRun.adam.root.getObjectByName('eyes')).getCenter(new THREE.Vector3()));
+  /** Oberkante, Mitte und Unterkante seiner Augen im Fenster. */
+  const augen = () => {
+    const B = new THREE.Box3().setFromObject(kgRun.adam.root.getObjectByName('eyes'));
+    const c = B.getCenter(new THREE.Vector3());
+    return [B.max.y, c.y, B.min.y].map((y) => bild(c.clone().setY(y)));
+  };
 
   // Jede Kammer jeder Bauart, um die gewettet wird, in Fenstern vom kleinen Handy bis zum großen Bildschirm: Mini Adams Augen
-  // liegen nie hinter der Tafel, dem Info-Feld oder dem Untertitel (sicht.js tafelFrei), vor dem Ziehen sieht man auch das
+  // liegen ganz frei neben Tafel, Info-Feld, Hinweis und Untertitel (sicht.js tafelFrei), vor dem Ziehen sieht man auch das
   // Fenster der Kammer, um die es geht, und nie steckt die Kamera in seinem Kopf (so war es beim Bau: der Kopf
   // aufgeschnitten, die Kammer dahinter).
   const bauart = new Map();
@@ -614,7 +619,7 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
       kgRun.adam.root.traverse((o) => o.isMesh && o.visible && KOERPER.has(o.name) && teile.push(o));
       return { ...bild(p), frei: !ray.intersectObjects(teile, false).length };
     }));
-    for (const [w, h] of [[1920, 1080], [1600, 900], [1280, 720], [1024, 768], [844, 390], [667, 375], [768, 1024], [390, 844], [390, 664]]) {
+    for (const [w, h] of [[1920, 1080], [1600, 900], [1280, 720], [1024, 768], [844, 390], [667, 375], [768, 1024], [390, 844], [390, 664], [375, 553], [360, 560], [667, 325]]) {
       const wo = `${name}, ${w} × ${h}`;
       fenster(w, h);
       const F = tafelFrei(w, h);
@@ -645,13 +650,17 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
       for (const [wann, liest] of [['beim Reden', false], ['beim Vorlesen der Wette', true], ['danach', false]]) {
         lauf(2.5, 'angebot', liest);
         const E = ecken();
-        ok(E.every((e) => drin(e, 0.06 * Math.min(w, h))), `${wo}: ${wann} ist das Fenster der Kammer verdeckt: ${E.map(px).join(' · ')}`);
+        // (auf den kleinsten Handys ist es höher als der freie Streifen: Dort liegt wenigstens seine Mitte darin)
+        const mitte = { da: true, x: E.reduce((x, e) => x + e.x / 4, 0), y: E.reduce((y, e) => y + e.y / 4, 0) };
+        ok(F.bottom - F.top < 100 ? drin(mitte) : E.every((e) => drin(e, 0.06 * Math.min(w, h))), `${wo}: ${wann} ist das Fenster der Kammer verdeckt: ${E.map(px).join(' · ')}`);
         ok(E.every((e) => e.frei), `${wo}: ${wann} steht Mini Adam vor dem Fenster der Kammer`);
-        ok(drin(augen()), `${wo}: ${wann} liegt etwas auf Mini Adams Augen: ${px(augen())}`);
+        ok(augen().every((p) => drin(p, 8)), `${wo}: ${wann} liegt etwas auf Mini Adams Augen: ${augen().map(px).join(' · ')}`);
       }
       for (const phase of ['ziehen', 'fertig']) {
-        lauf(3, phase);
-        ok(drin(augen()), `${wo}, ${phase}: Auf Mini Adams Augen liegt etwas: ${px(augen())}`);
+        for (const sek of [0.5, 2.5]) {
+          lauf(sek, phase);
+          ok(augen().every((p) => drin(p)), `${wo}, ${phase}: Auf Mini Adams Augen liegt etwas: ${augen().map(px).join(' · ')}`);
+        }
       }
       ok(nah > 0.6, `${wo}: Die Kamera kommt Mini Adams Kopf bis auf ${nah.toFixed(2)} m nahe`);
       ok(sprung < 0.12, `${wo}: Die Kamera springt mitten in einer Einstellung um ${sprung.toFixed(2)} m`);
@@ -715,7 +724,7 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
   }
   adam.animate = animate;
   ok(bilder > 1500, `nur ${bilder} Bilder der Szene geprüft`);
-  console.log(`  9. ${bauart.size} Kammern verschiedener Bauart in neun Fenstern; ${bilder} Bilder in drei Runden`);
+  console.log(`  9. ${bauart.size} Kammern verschiedener Bauart in zwölf Fenstern; ${bilder} Bilder in drei Runden`);
 }
 
 console.log(fails ? `automatenrede-test: ${fails} von ${checks} fehlgeschlagen` : `automatenrede-test: alles gut (${checks} Prüfungen)`);

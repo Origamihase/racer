@@ -180,7 +180,7 @@ export const KG_TEXT = {
   doppelt: ['Zwei auf einmal! Wie gleich zu Beginn in Dillich 😮', 'Zwei für den Preis von einem 🍬'],
   ja: ['Kanalpunkte auf Ja ausgezahlt 🎉', 'Ja! Wer hätte das gedacht 😮'],
   nein: ['Nein, wie alle sechs Wetten in Dillich 😄', 'Kanalpunkte auf Nein ausgezahlt 😎', '„Nicht verzagen, nochmal wagen.“ 🍀'], // c5ParSIlrFY 2:33
-  passant: '🍬 Ein Passant fragt nach der Kameratechnik. Mini Adam schenkt ihm ein paar Kaugummis.',
+  passant: '🍬 Ein Passant fragt nach der Kameratechnik und bekommt Kaugummis.',
   reutlingen: ['Und wenn jemand fragt: Wir kommen aus Reutlingen 😄'],
 };
 

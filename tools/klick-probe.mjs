@@ -289,12 +289,15 @@ const AUTOMAT_SCHAU = () => {
     const kasten = tafel.querySelector('.kg-text').getBoundingClientRect();
     for (const e of tafel.querySelectorAll('.kg-was, .kg-ziel, .kg-text > *, .kg-los > span')) {
       if (!zuSehen(e)) continue;
-      const b = e.getBoundingClientRect();
+      const text = document.createRange();
+      text.selectNodeContents(e);
+      const b = text.getBoundingClientRect();
       const in_ = e.closest('.kg-text') ? kasten : e.closest('.kg-los')?.getBoundingClientRect() ?? T;
       if (b.left < in_.left - 1 || b.right > in_.right + 1 || b.top < in_.top - 1 || b.bottom > in_.bottom + 1) aus.push(`„${e.textContent}“ ist abgeschnitten`);
     }
-    const S = tafel.querySelector('canvas').getBoundingClientRect();
-    if (Math.min(S.width, S.height) < 150) aus.push(`die Scheibe hat nur ${Math.round(S.width)} × ${Math.round(S.height)} Bildpunkte`);
+    // (ein Fach ist dann gut 20 Bildpunkte breit)
+    const { R } = __MA.ui.automatentafel.M;
+    if (R < 62) aus.push(`die Scheibe hat nur ${Math.round(2 * R)} Bildpunkte Durchmesser`);
     const felder = [...document.querySelectorAll(FELDER)].filter(zuSehen).map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()]);
     for (const [k, b] of felder) if (b.left < T.right - 2 && b.right > T.left + 2 && b.top < T.bottom - 2 && b.bottom > T.top + 2) aus.push(`.${k} (${wo(b)}) liegt auf der Tafel (${wo(T)})`);
     // Mini Adams Augen
@@ -411,10 +414,10 @@ async function szenenAmHandy() {
     g.player.maxHits = 1e6;
     // (Kleingeld für die Ziehungen: im Minus bleibt der Automat zu)
     g.money = Math.max(g.money, 50);
-    // (welche Wette drankommt, sagt die Probe: kg.probe ist ihre Nummer)
+    // (welche Wette drankommt, sagt die Probe: kg.probe ist ihre Nummer. Erst die vierte: Daneben zu tippen beendet sie nicht)
     const kg = g.kaugummi;
     const { wettenFor } = kg;
-    kg.probe = 5;
+    kg.probe = 4;
     kg.wettenFor = (a) => {
       kg.last = null;
       return wettenFor.call(kg, a).filter((w) => w.nr === kg.probe);
@@ -494,7 +497,9 @@ async function szenenAmHandy() {
   pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur der Pause`);
   // jede der sechs Wetten auf jedem kleinen Handy, auch quer im Browser mit seiner Leiste: in der Erklärung, beim Ziehen und
   // wenn der Ausgang dasteht. (Am 23.12.2026 nahm die Probe je Format nur eine, und welche, hing am ersten Automaten auf dem
-  // Weg: Zwei der sechs lagen in 667 × 325 mit der breiten Schrift der CI noch auf den Augen, und das fiel erst auf main auf)
+  // Weg: Zwei der sechs lagen in 667 × 325 mit der breiten Schrift der CI noch auf den Augen, und das fiel erst auf main auf.
+  // Jetzt steht hier überall diese Schrift)
+  await page.evaluate(() => document.documentElement.style.setProperty('--font', '"DejaVu Sans", sans-serif'));
   const schlecht = [];
   for (const [width, height] of [[375, 553], [360, 560], [667, 325], [844, 340]]) {
     await page.setViewportSize({ width, height });
@@ -532,6 +537,7 @@ async function szenenAmHandy() {
     }
   }
   pruefe(!schlecht.length, `Handy: Am Kaugummiautomaten passt nicht alles ins Bild (${schlecht.join(' · ')})`);
+  await page.evaluate(() => document.documentElement.style.removeProperty('--font'));
   await page.setViewportSize({ width: 375, height: 553 });
 
   schritt = 'Handy hochkant: Weihnachtsmarkt';
