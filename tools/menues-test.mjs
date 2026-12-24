@@ -503,7 +503,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
     globalThis.location = new URL(url);
     globalThis.fetch = async () => ({ status: 200, text: async () => marke(alt).replace('<html ', '<html data-stand="' + stand + '" ') });
     const bekannt = await pruefeUpdate(new AbortController(), alt);
-    ok(bekannt.stand === stand && versionsText(alt, bekannt.stand).endsWith(' Uhr'), 'Online-Zeitpunkt fehlt im Vergleich');
+    ok(bekannt.stand === stand && versionsText(alt, bekannt.stand).endsWith('\u00a0Uhr'), 'Online-Zeitpunkt fehlt im Vergleich');
     ok((await pruefeUpdate(new AbortController(), 'dev')).status === 'neu', 'Unbekannte lokale Version: Update fehlt');
     for (const [fall, inhalt, status, soll] of [
       ['neu', marke(neu), 200, 'neu'], ['gleich', marke(alt), 200, 'gleich'], ['ohne Marke', seite, 200, 'neu'],

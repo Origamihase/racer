@@ -5,7 +5,7 @@ export function versionsText(kennung, stand) {
   const [version, iso] = (stand || '').split(' ');
   const datum = new Date(iso);
   if (kennung !== version || !Number.isFinite(datum.getTime())) return kennung;
-  return datum.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  return datum.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '\u00a0Uhr';
 }
 
 // Erst die Einstiegsseite verrät dem Browser die neuen Adressen von Spiel und Stil (ci.yml,
