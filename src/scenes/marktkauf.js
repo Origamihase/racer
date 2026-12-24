@@ -46,6 +46,7 @@ export const MK_SHOTS = {
   kasse: { pos: [0.105, 1.86, 0.56], look: [0, 1.275, 1.42], fov: 51, quer: 42, hin: [-0.025, 0, 0.035] },
   stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
   gegen: { pos: [0.8, 1.62, -0.7], look: [0, 1.45, 0], fov: 44, quer: 44, hin: [0, 0, 0.05] },
+  wuerfel: { pos: [0.075, 1.59, 2.63], look: [0, 1.275, 1.86], fov: 39, quer: 42, hin: [-0.025, -0.03, -0.055], neigung: 0.24 },
   ding: { pos: [0.18, 1.5, 3.05], look: [0, 1.28, 1.7], fov: 42, quer: 42, hin: [-0.08, -0.06, -0.16], hochkant: 0.5 },
 };
 /**
@@ -232,7 +233,7 @@ function kamera(name, dauer) {
     r.shot = name;
     r.shotT = m.game.t;
   }
-  const s = MK_SHOTS[name];
+  const s = MK_SHOTS[name === 'ding' && r.run.szene.ding === 'wuerfel' ? 'wuerfel' : name];
   const k = smoothstep(0, dauer, m.game.t - r.shotT);
   const x = r.adam.root.position.x;
   r.rahmen.updateWorldMatrix(true, false);
@@ -251,7 +252,7 @@ function kamera(name, dauer) {
     ort(m.camera.position, s.pos[0] + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] - (stand ? standNah(x, r.wirt) : 0) + heran);
     m.camera.lookAt(ort(L, stand ? r.wirt - x : s.look[0] * quer, s.look[1], s.look[2]));
   }
-  m.camera.rotateX((1 - quer) * 0.13);
+  m.camera.rotateX((1 - quer) * (s.neigung ?? 0.13));
   // nachts leuchtet die Lampe aus dem Wagen (main.js cabinLight): vom Tresen her, beim Zeigen von vorn
   const l = MK_LICHT[name] || MK_LICHT.tresen;
   ort(m.tesla.cabinLight.userData.woanders, ...l.von);
