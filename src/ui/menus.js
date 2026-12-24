@@ -850,7 +850,8 @@ export class Menus {
       // die Rückfrage vor dem Ende oder Neustart des Streams (frage): statt der Knöpfe, in derselben Knopfzeile (R12-D1)
       const { was, armed } = this.rueckfrage;
       el('p', 'pause-frage', menu, RUECKFRAGE[was].frage).setAttribute('role', 'status');
-      button(menu, '✖ Nein', was + 'nein', 'primary');
+      // (grün mit ▶: Nein heißt, der Stream läuft weiter; Eigentümer, 24.12.2026)
+      button(menu, '▶ Nein', was + 'nein', 'primary weiter');
       button(menu, RUECKFRAGE[was].ja, was + 'ja', 'danger').dataset.armed = String(armed);
       return;
     }
