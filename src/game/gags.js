@@ -66,7 +66,8 @@ export const SCHADE = { chance: 0.6, gap: 25, delay: [1.4, 2.8] };
  * Mitleidskauf (GAGS.mitleid): Steht der Wagen in einem Ort ohne Szene stand Sekunden lang (unter kmh), und liegt rechts
  * ein kleiner Laden (GAGS.mitleid.laeden) höchstens reach Meter vor oder hinter ihm, kauft Mini Adam dort ein – in
  * jedem Ort einmal, höchstens alle gap Sekunden, nur mit genug Geld in der Kasse. Rechts: hinter side (x der Straße).
- * Neben einem Weihnachtsmarkt kauft er nicht von selbst: Dort gibt es den Einkauf als Szene (marktkauf.js). Auch neben
+ * Neben dem Weihnachtsmarkt oder dem Laden an der Parklücke kauft er nicht von selbst: Dort gibt es den Einkauf als Szene
+ * (marktkauf.js). Auch neben
  * einem Kaugummiautomaten nicht: Dort wartet Automaten-TV (kaugummi.js). szene: So viele Meter hinter der Parklücke und
  * vor dem Automaten auch noch nicht, denn mancher hält zu früh oder rollt vorbei und will dann noch dorthin. bilanz: So
  * lange nach dem Kauf steht am Rand, wie viele Zuschauer er gebracht hat (wie nach dem Ruf bei BrunnenTV).
@@ -486,7 +487,8 @@ export class StreamGags {
    * Der nächste kleine Laden rechts neben dem Wagen in der Ortsdurchfahrt sec (Plan des Orts, x wie die Straße, z = −u),
    * sein Schlüssel in GAGS.mitleid.laeden, oder null. Ein Haus heißt im Plan nach Laden und Bauweise des Orts, etwa
    * „shopBakery@fachwerk“ (kit/layout.js reg). (Bis zum 24.12.2026 zählte nur der bloße Name: In 303 von 427 Orten gab es
-   * deshalb keinen einzigen Mitleidskauf.) Am Weihnachtsmarkt (plan.markt) keiner: Dort wartet die Szene.
+   * deshalb keinen einzigen Mitleidskauf.) An der Parklücke hinter dem Brunnen (plan.markt: Weihnachtsmarkt oder Laden)
+   * keiner: Dort wartet die Szene (marktkauf.js).
    */
   shopAt(sec, u) {
     const plan = this.g.world.town(sec)?.plan;
@@ -503,11 +505,15 @@ export class StreamGags {
     return shop;
   }
 
-  /** Was es im Laden shop des Orts place für Mini Adam gibt: Hat Adam selbst dort etwas gefunden (e.ort), dann nur das. */
+  /**
+   * Was es im Laden shop des Orts place für Mini Adam gibt: Hat Adam selbst dort etwas gefunden (e.ort), dann nur das. Sonst
+   * nichts, was es nur anderswo gab; nur am Weihnachtsmarkt, wo jedes Ding von einem anderen Markt stammt, gibt es alle.
+   */
   angebot(shop, place) {
     const dinge = GAGS.mitleid.laeden[shop][1];
     const vonHier = dinge.filter((e) => e.ort === places[place]?.key);
-    return vonHier.length ? vonHier : dinge;
+    const ueberall = dinge.filter((e) => !e.ort);
+    return vonHier.length ? vonHier : ueberall.length ? ueberall : dinge;
   }
 
   /** Was es dort höchstens kostet: so viel wie damals, sonst der höchste Preis des Ladens. */
@@ -557,13 +563,14 @@ export class StreamGags {
   /**
    * Der Chat feiert den Kauf von what wie den Ruf „Schöner Brunnen!“ (Game.brunnenCall): Zuerst sagt jemand etwas zu genau
    * diesem Ding, dann rufen es zwei aus, und fünf jubeln. passt(zeile): Stimmt sie hier (im Laden nichts vom
-   * Weihnachtsmarkt und umgekehrt)?
+   * Weihnachtsmarkt und umgekehrt)? spaeter: um so viele Sekunden kommt der Jubel später (dazwischen packt Mini Adam noch
+   * aus, marktkauf.js).
    */
-  jubel(what, passt) {
+  jubel(what, passt, spaeter = 0) {
     const { ruf, jubel } = this.fund;
     const zeilen = [what.c || ruf(), ruf(), ruf()];
     while (zeilen.length < 8) zeilen.push(jubel((l) => passt(l) && !zeilen.includes(l)));
-    const zeiten = [this.between(1.1, 1.5), ...verteilt(this.rnd, 2, 1.7, 3.2), ...verteilt(this.rnd, 5, 3.4, 6.6)];
+    const zeiten = [this.between(1.1, 1.5), ...verteilt(this.rnd, 2, 1.7, 3.2), ...verteilt(this.rnd, 5, 3.4 + spaeter, 6.6 + spaeter)];
     for (const [i, text] of zeilen.entries()) {
       const name = this.name();
       this.later(zeiten[i], () => this.say(text, name));

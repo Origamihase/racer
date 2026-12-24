@@ -1,5 +1,25 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 4 am 24.12.2026
+
+Der dritte Lauf [#475](https://github.com/Origamihase/racer/pull/475) ist als `f689829a` online. Die [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/51612285243) erkannte den schon geprüften Inhalt. Die von Pages abgerufene Spiel-Datei war bytegleich mit dem Build bei derselben Versionsmarke.
+
+Der vierte Lauf beginnt auf diesem Stand. Die Freigabe und die Aufgaben stehen in [#305](https://github.com/Origamihase/racer/issues/305#issuecomment-8034851634) und [#474](https://github.com/Origamihase/racer/issues/474).
+
+- **Dörfer und Advent** Mit `6945845d` kommen die Dörfer und die Lichterketten. Der [Adventspatch](https://github.com/Origamihase/racer/issues/305#issuecomment-8036292185) von Claude ist als `3a617307` enthalten. Lkw, Durchsagen und Chat richten sich nach dem gleichen Datum wie der Schmuck. Sieben Prüfstände und die drei Verschiebungen der vier geänderten Prüfstände sind lokal grün.
+- **Einkauf und Kaugummis** `b4ca0f55` enthält [#477](https://github.com/Origamihase/racer/pull/477) und die Minispiele. An den Parklücken wechseln Laden und Markt nach Jahreszeit. Bei der Anfahrt verdeckten Laternensterne das P oder das Dachzeichen. `8c11370b` hält die letzten 30 Meter auf der Ladenseite frei. 854 Anfahrten in der Testkopie, davon 368 verbessert. Neun Stellen bleiben offen, sieben davon wegen Laternenmasten. Die Prüfung per Sichtstrahl bleibt vorerst in der Testkopie.
+- **Chat** In `a6fbd5c4` setzt ein Kommentar über Hände am Lenkrad die Cockpitansicht voraus. Geprüft auch in der Drohne und beim Laden.
+- **Brunnen** [#476](https://github.com/Origamihase/racer/pull/476) verbessert den Vergleich der Baupläne. Beim Rundgang zeigte die Kamera in Genf und Hannover im Moment des Rufs nur die Häuser gegenüber. `f3df9a52` begrenzt den Blick für Film und Album bei ausgefallener Fontäne auf die noch sichtbare Höhe. 624 Einzelprüfungen in sechs Orten mit vier Zuständen, sieben Prüfstände und alle drei Verschiebungen von `brunnenhalt` bestanden. Im gebauten Spiel vorher und nachher bei Tag und Nacht verglichen. Mit laufender Fontäne blieben die Bilder von Hamburg, Halle, London und Wien gleich. Die Hochkantprobe für Automat und Einparken und der Prüfstand für Herrn Schönnbrun sind grün.
+- **Durchsicht** Die erste Kombination mit Läden, Minispielen, Blick zum P und Chat bestand 36 Prüfstände. Die beiden Korrekturen aus #475 sind mit den neuen Inhalten noch einmal auf der zusammengeführten Fassung geprüft. Der Rundgang durch alle 427 Orte läuft weiter.
+
+- **Anleitung** `c368b931` stellt die Aktionstaste im README und die beiden belegten Orlando-Zitate in INSIDER richtig. Der unveränderte Prüfstand `insider` bestand alle 464 Prüfungen auch mit den drei verschobenen Zufallsfolgen.
+- **Kaugummiautomat** Bei leerem Fach kam gelegentlich ein Tipp zum Zeitpunkt des Drückens. Außerdem konnte die Erklärung des Studios die Reaktion auf die erste leere Ausgabe verdrängen. Jetzt hat diese Reaktion Platz. Die Vorführung plant nur schon befüllte Fächer ein. Nur bei der Vorführung am klebrigen Rad kommt das erste Ziel zwei Fächer früher. Der Tontest zieht für die fortlaufende Ratsche auch unter den Deckeln volle Fächer, damit die Runde nicht nach einer Münze endet. Die Grenzen für die Dauer und die hörbaren Zähne bleiben gleich.
+- **Nachprüfung** Die drei Fehler aus der CI sind lokal mit denselben Zufallsfolgen behoben. Die Tafel muss jetzt bei jedem vorgemachten Griff treffen. Bei 15.000 Vorführungen in sechs Wetten kein Fehldruck und kein fehlender zweiter Griff. Build, ESLint, `automatenrede`, `kaugummi`, `kaugummi-ton` und `drehscheibe` einschließlich der drei Verschiebungen sind lokal grün. Vor dem Merge den vollständigen gemeinsamen Lauf abwarten.
+
+- **Grenzfall in der Tonprobe** Mit Verschiebung 14 endete Wette 3 nach 15 sofortigen Treffern mit genau 15 hörbaren Zähnen. Die Probe auf mehr als 15 Zähne lässt die Scheibe unter den Deckeln vor jedem Griff ein Fach weiterlaufen. Der alte Fall ist nachgestellt, die normale Folge und alle 32 Verschiebungen sind lokal grün. Spiel und Prüfgrenze bleiben gleich.
+
+- **Automat hochkant** Eine Meldung mit drei Zeilen lag in 360 × 560 beim Ergebnis auf Mini Adams Augen. Die Klick-Probe stellt diese Länge bei jeder der sechs Wetten zusätzlich zur tatsächlich angezeigten Meldung her. Zuvor 14 Überschneidungen in 375 × 553 und 360 × 560. Die schmale Hochkantansicht nutzt jetzt einen Teil des bisherigen Abstands zum Chat und setzt die Zeilen enger. Kamera, Schriftgröße, Texte und Warteschlange bleiben gleich. Build, ESLint, neun betroffene Prüfstände und die Klick-Probe für beide Handyszenen vor Ort grün.
+
 ## Gemeinsamer Lauf 2 und 3 am 24.12.2026
 
 Auf `codex/lauf-3` steht die Zusammenführung von Claude `89943980` einschließlich [#468](https://github.com/Origamihase/racer/pull/468). [Freigabe und Liste der einzelnen Zusammenführungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8034717647).

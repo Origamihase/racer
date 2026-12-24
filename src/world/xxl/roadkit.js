@@ -25,9 +25,10 @@ import { chargeOf, kerbAt } from './charge.js';
 import { BUCHT, buchtTiefe } from './marktbucht.js';
 import { bridgeCuts } from './bridgeplan.js';
 import { fieldsOf } from './fieldplan.js';
-import { bestandVon } from './flur.js';
-import { fieldTexture } from './fieldtex.js';
+import { bestandVon, ton } from './flur.js';
+import { fieldTexture, streifen } from './fieldtex.js';
 import { feldFlaechen } from './feldbau.js';
+import { BELAG } from './vorgarten.js';
 import { VERGE, VIS } from './querschnitt.js';
 import { vorstaedteVon } from './vorstadt.js';
 
@@ -705,11 +706,17 @@ const COL = {
 
 const KURVIG = new Set(['land', 'zub', 'conn']);
 
+/** Wege und Einfahrten im Dorf liegen einen Fingerbreit über Bankett und Wiese (dazu der Polygon-Versatz ihres Materials). */
+const WEG_Y = 0.012;
+/** Der Gehweg im Dorf: so hoch, mit einer so breiten Bordkante zur Straße, und so tief reichen seine Seiten in den Boden. */
+const DORFWEG = { h: 0.07, kante: 0.12, fuss: 0.04 };
+
 /**
  * Baut ein Stück [sa, sb] von Abschnitt sec (Nachbarn prev, next) als Gruppe mit wenigen Meshes im Rahmen von sec.
  * inCurve: das Stück ist der Bogen eines Knotenpunkts (Versatz curveShift, Grenzen zur Autobahn). Es steht bei z = −sa.
+ * doerfer: die Dörfer am Rand der Landstraße (dorfplan.js doerferAn), deren Gehwege, Wege und Einfahrten dazugehören.
  */
-export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
+export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = []) {
   const sRef = sa;
   const link = sec.link;
   const uOf = (s) => (link.type === 'exit' ? s - link.s : link.s - s);
@@ -741,7 +748,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   // Einfahrt des Ladeparks (charge.js): der Bordstein rechts ist dort abgesenkt, mit Übergängen davor und dahinter
   const dw = chargeOf(sec)?.drive ?? null;
   if (dw) extra.push(dw.s0 - dw.ramp, dw.s0, dw.s1, dw.s1 + dw.ramp);
-  // Parklücke am Weihnachtsmarkt (marktbucht.js): Der Bordstein rechts weicht dort zurück
+  // Parklücke hinter dem Brunnenplatz (marktbucht.js): Der Bordstein rechts weicht dort zurück
   const bucht = buchtOf(sec);
   if (bucht) extra.push(bucht.s0, bucht.s0 + BUCHT.rein, bucht.s1 - BUCHT.raus, bucht.s1);
   // gerundete Gehwegenden (Ortsenden, siehe paveW)
@@ -755,6 +762,20 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   const cuts = sec.kind === 'stadt' ? [] : bridgeCuts(sec);
   for (const [c0, c1] of cuts) extra.push(c0, c0 + 0.01, c1 - 0.01, c1);
   const onBridge = (s) => cuts.some(([c0, c1]) => s > c0 + 0.005 && s < c1 - 0.005);
+  // Gehwege im Dorf, vor und hinter einer Brücke zu Ende: [Seite, s0, s1, d0, d1, Pflasterstreifen]
+  const s00 = (sec.orig || sec).s0;
+  const gehwege = [];
+  for (const { side, plan } of doerfer) {
+    for (const [g0, g1] of plan.quer && plan.pflaster ? plan.gehwege : []) {
+      let von = s00 + g0;
+      for (const [c0, c1] of [...cuts, [Infinity, Infinity]]) {
+        const bis = Math.min(s00 + g1, c0 - 2);
+        if (bis - von > 3 && von < sb && bis > sa) gehwege.push([side, von, bis, ...plan.quer, plan.streifen]);
+        von = Math.max(von, c1 + 2);
+      }
+    }
+  }
+  for (const [, g0, g1] of gehwege) extra.push(g0, g1);
   if (extra.length) {
     for (const e of extra) if (e > sa + 0.005 && e < sb - 0.005 && !ss.some((q) => Math.abs(q - e) < 0.005)) ss.push(e);
     ss.sort((a, b) => a - b);
@@ -1054,6 +1075,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         if (side < 0 && inCurve && x.aL + o - 1.0 < wedge(s) + 0.3) continue;
         if (side < 0 && inMouth) continue;
         if (vororte.some((v) => v.tiefeBei(s, side) > 0)) continue;
+        if (gehwege.some(([sg, g0, g1]) => sg === side && s > g0 && s < g1)) continue; // (im Ort stehen keine)
         const xp = side < 0 ? x.aL - (x.rails ? 1.0 : 0.75) : x.aR + (x.rails ? 1.0 : 0.75);
         delineator(solid, xp + o, z, side);
       }
@@ -1091,6 +1113,66 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         fieldBuf.quad(...e);
       });
     }
+
+    // --- Wege, Einfahrten und Gehwege im Dorf (dorfplan.js) --------------------------------------------------------------
+    for (const { side, plan } of doerfer) {
+      for (const w of plan.wege) {
+        const [a, b] = [s00 + w.s0, s00 + w.s1];
+        const m = (a + b) / 2;
+        if (m < sa || m >= sb) continue;
+        const { stein, rgb, muster, je } = BELAG[w.belag];
+        // (Steine wie auf dem Gehweg, mit einer Fuge am Rand des Wegs; alles andere im Netz der Äcker)
+        const [buf, ku, kv] = stein === 'platte' ? [walk, WALK_SLAB * WALK_NU, WALK_TILE] : stein ? [strip, KERB_STRIP_W, STRIP_TILE] : [fieldBuf, je, 0];
+        if (!stein) farbe.setRGB(...ton({ rgb }, w.s0, 0), THREE.SRGBColorSpace);
+        const teile = Math.ceil((w.d1 - w.d0) / 8);
+        let vorher = null;
+        for (let i = 0; i <= teile; i++) {
+          const d = w.d0 + ((w.d1 - w.d0) * i) / teile;
+          const paar = [a, b].map((s) => {
+            const k = buf.vert(rand(s, side) + side * d, WEG_Y, -(s - sRef), 0, 1, 0, (d - w.d0) / ku, stein ? (s - a) / kv : streifen(muster));
+            if (!stein) buf.color(farbe.r, farbe.g, farbe.b);
+            return k;
+          });
+          if (vorher) upQuad(buf, vorher[0], vorher[1], paar[1], paar[0]);
+          vorher = paar;
+        }
+      }
+    }
+    for (const [side, g0, g1, d0, d1, pf] of gehwege) {
+      const { h, kante, fuss } = DORFWEG;
+      let vorher = null;
+      for (let i = 0; i < n; i++) {
+        const s = ss[i];
+        if (s < g0 - 0.004 || s > g1 + 0.004) continue;
+        const [x0, xk, xs, x1] = [d0, d0 + kante, d0 + kante + pf, d1].map((d) => rand(s, side) + side * d);
+        const v = (s - wBase) / WALK_TILE;
+        const reihe = {
+          f0: solid.vert(x0, -fuss, Z[i], -side, 0, 0), f1: solid.vert(x0, h, Z[i], -side, 0, 0),
+          k0: solid.vert(x0, h, Z[i], 0, 1, 0), k1: solid.vert(xk, h, Z[i], 0, 1, 0),
+          r0: solid.vert(x1, h, Z[i], side, 0, 0), r1: solid.vert(x1, -fuss, Z[i], side, 0, 0),
+          w0: walk.vert(xs, h, Z[i], 0, 1, 0, 0, v), w1: walk.vert(x1, h, Z[i], 0, 1, 0, (d1 - d0 - kante - pf) / (WALK_SLAB * WALK_NU), v),
+        };
+        if (pf) for (const [k, x, u] of [['s0', xk, 0], ['s1', xs, pf / KERB_STRIP_W]]) reihe[k] = strip.vert(x, h, Z[i], 0, 1, 0, u, (s - stBase) / STRIP_TILE);
+        for (let k = 0; k < 6; k++) solid.color(COL.kerb.r, COL.kerb.g, COL.kerb.b);
+        // die Stirnen an seinen Enden
+        for (const [ende, nz] of [[g0, 1], [g1, -1]]) {
+          if (Math.abs(s - ende) > 0.004) continue;
+          const e = [[x0, -fuss], [x1, -fuss], [x1, h], [x0, h]].map(([x, y]) => solid.vert(x, y, Z[i], 0, 0, nz));
+          for (let k = 0; k < 4; k++) solid.color(COL.kerb.r, COL.kerb.g, COL.kerb.b);
+          solid.quad(...(side * nz > 0 ? e : e.reverse()));
+        }
+        if (vorher) {
+          const [A, B] = [vorher, reihe];
+          const q = (buf, a, b, c, d) => (side > 0 ? buf.quad(a, d, c, b) : buf.quad(a, b, c, d));
+          q(solid, A.f0, B.f0, B.f1, A.f1);
+          q(solid, A.k0, B.k0, B.k1, A.k1);
+          q(solid, A.r0, B.r0, B.r1, A.r1);
+          q(walk, A.w0, B.w0, B.w1, A.w1);
+          if (pf) q(strip, A.s0, B.s0, B.s1, A.s1);
+        }
+        vorher = reihe;
+      }
+    }
   }
 
   const g = new THREE.Group();
@@ -1107,8 +1189,8 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   add(asph, mats.asphalt);
   add(under, mats.asphaltUnder);
   add(grass, mats.grass);
-  // Gehweg im Pflaster des Orts (Steckbrief), sonst den Platten des Stadtbaukastens
-  const pm = sec.kind === 'stadt' && sec.place >= 0 && places[sec.place] ? mats.pave(profileOf(places[sec.place]).paveKey) : mats.pave('platten');
+  // Gehweg im Pflaster des Orts (Steckbrief) oder des Dorfs, sonst den Platten des Stadtbaukastens
+  const pm = mats.pave(sec.kind === 'stadt' && sec.place >= 0 && places[sec.place] ? profileOf(places[sec.place]).paveKey : doerfer.find((q) => q.plan.pflaster)?.plan.pflaster ?? 'platten');
   add(strip, pm.strip);
   add(walk, pm.walk);
   add(cobble, mats.cobble);

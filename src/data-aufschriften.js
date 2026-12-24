@@ -17,8 +17,8 @@
 /**
  * Planen der Sattelzüge (models/vehicles.js): n Firma, s Spruch, bg Plane, fg Akzent, bild Piktogramm
  * (models/piktogramme.js), art Aufmachung (models/aufschriften.js PLANEN_ARTEN; ohne: „klassisch“, wie bis zum
- * 22.12.2026). Die ersten zwölf in dieser Reihenfolge lassen (tools/fernverkehr-test.mjs und autobau-test.mjs nehmen die
- * erste).
+ * 22.12.2026), zeit nur dann unterwegs (game/festzeit.js). Die ersten zwölf in dieser Reihenfolge lassen und ohne zeit
+ * (sie stehen von Anfang an auf den Planen; tools/fernverkehr-test.mjs und autobau-test.mjs nehmen die erste).
  */
 export const SPEDITIONEN = [
   { n: 'Plüsch-Logistik', s: 'Wir liefern Mini Adams in ganz Deutschland', bg: '#ffffff', fg: '#c8102e', q: 'spiel' },
@@ -44,7 +44,7 @@ export const SPEDITIONEN = [
   // Straße fahren, „wo jeder dann sagt: Nee, Adam, das war jetzt zu viel.“
   { n: 'Ein ganzer Lkw Süßigkeiten', s: 'Nee, Adam, das war jetzt zu viel!', bg: '#ffd9e6', fg: '#c2185b', bild: 'bonbon', art: 'bild', q: '5WrMvEulhHk?t=490' },
   // „Der allerletzte Weihnachtsbaum in der Saison 24/25 …“, dann stehen da zwei: „Wir wussten ja nicht, dass hier zwei stehen.“
-  { n: 'Der allerletzte Weihnachtsbaum', s: 'Wir wussten ja nicht, dass hier zwei stehen', bg: '#e7f3e6', fg: '#1f6b35', bild: 'tanne', art: 'zwei', q: '5UPO34y5bkY?t=56' },
+  { n: 'Der allerletzte Weihnachtsbaum', s: 'Wir wussten ja nicht, dass hier zwei stehen', bg: '#e7f3e6', fg: '#1f6b35', bild: 'tanne', art: 'zwei', zeit: 'advent', q: '5UPO34y5bkY?t=56' },
   // Wette im Chat, was auf dem Zettel im Glückskeks steht
   { n: 'Glückskekse', s: 'Hilfe, ich werde in einer Keksfabrik gefangen gehalten!', bg: '#fff2d8', fg: '#a8641c', bild: 'keks', art: 'bild', q: 'f1jqNVUH5Co?t=10554' },
   // aus Adams selbst bedruckten Glückskeksen: „Dies ist ein Platzhalter, bitte nicht vorlesen“

@@ -79,15 +79,15 @@ const durchfahrt = (p, l = townLen(p.pop)) => ({ kind: 'stadt', place: p.i, s0: 
 const ortsplan = (sec) => townPlan(city, sec, 'winter');
 
 const wette = (nr, dazu) => ({ ...KG_WETTEN.find((w) => w.nr === nr), ...dazu });
-// (hupt: nimmt die Wette an; eilig: drückt die Aktionstaste vom ersten Bild an fünfmal in der Sekunde)
-const kaugummi = (w, { hupt = false, eilig = false } = {}) => ({
+// (drueckt: startet und zieht jede halbe Sekunde einmal; eilig: … vom ersten Bild an fünfmal in der Sekunde)
+const kaugummi = (w, { drueckt = false, eilig = false } = {}) => ({
   start: (g) => {
     g.money = 100;
     g.kaugummi.wettenFor = () => [w];
     return g.kaugummi.start(automat);
   },
   tick: (g, i) => {
-    if (hupt && g.kaugummi.run?.phase === 'angebot' && !g.kaugummi.run.accepted) g.honk();
+    if (drueckt && i % 15 === 0 && ['angebot', 'ziehen'].includes(g.kaugummi.run?.phase)) g.kaugummi.press();
     if (eilig && i % 6 === 0 && g.kaugummi.run) g.kaugummi.press();
   },
   laeuft: (g) => g.kaugummi.run,
@@ -101,13 +101,14 @@ const SZENEN = {
     laeuft: (g) => g.tv,
     anlass: 'brunnenTV', rand: 'BrunnenTV', jubel: JUBEL.brunnen,
   },
-  'Automaten-TV, Wette gewonnen': kaugummi(wette(4, { ja: (z) => z.n >= 9, nein: () => false }), { hupt: true }),
-  'Automaten-TV, Wette verloren': kaugummi(wette(4, { ja: () => false, nein: (z) => z.n >= 9 }), { hupt: true }),
-  'Automaten-TV, niemand hupt': kaugummi(wette(4)),
+  // (neun Ziehungen, ohne die Uhr der vierten Wette, damit der Ausgang feststeht)
+  'Automaten-TV, Wette gewonnen': kaugummi(wette(4, { secs: undefined, frist: 4, ja: (z) => z.n >= 9, nein: () => false }), { drueckt: true }),
+  'Automaten-TV, Wette verloren': kaugummi(wette(4, { secs: undefined, frist: 4, ja: () => false, nein: (z) => z.n >= 9 }), { drueckt: true }),
+  'Automaten-TV, niemand drückt': kaugummi(wette(4)),
   'Automaten-TV, eine einzige Ziehung': kaugummi(wette(1)),
   // (Codex, 24.12.2026: Nach gut zwei Sekunden war alles entschieden, und danach kam noch „Ganz schnell Automatenrunde!“)
   'Automaten-TV, eine Ziehung, so schnell es geht': kaugummi(wette(1), { eilig: true }),
-  'Automaten-TV, zwanzig Ziehungen, so schnell es geht': kaugummi(wette(4), { hupt: true, eilig: true }),
+  'Automaten-TV, zwanzig Ziehungen, so schnell es geht': kaugummi(wette(4), { eilig: true }),
   'Mitleidskauf auf dem Weihnachtsmarkt': {
     start: (g) => {
       const sec = durchfahrt(places[findPlace('Berlin')]);

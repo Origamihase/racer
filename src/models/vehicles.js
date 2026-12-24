@@ -8,6 +8,7 @@ import { W } from '../curve.js';
 import { plateTexture, contactShadowTexture, leinwandTextur } from '../textures.js';
 import { schriftTextur, schriftNeu } from '../schrift.js';
 import { zufall, stapel } from '../zufall.js';
+import { istZeit } from '../game/festzeit.js';
 import { SPEDITIONEN, HECKZEILEN, TRANSPORTER, WOHNMOBILE, AUFKLEBER, KENNZEICHEN } from '../data-aufschriften.js';
 import { PLANE_PX, HECK_PX, zeichnePlane, zeichneHeck, folien, folie } from './aufschriften.js';
 import { anzeigeNetz, aufkleberNetz, polizeiNetz, tafelNetz } from './schriftflaechen.js';
@@ -653,9 +654,9 @@ export class Vehicle {
       this.trailer.material = p.mats;
       this.fern[1].material = p.fern;
     }
-    // (nie eine Firma, die gerade auf einem anderen Lkw unterwegs ist)
+    // (nie eine Firma, die gerade auf einem anderen Lkw unterwegs ist, und der allerletzte Weihnachtsbaum nur im Advent)
     const unterwegs = new Set([...mats().planen.values()].filter((q) => q !== p && [...q.nutzer].some((v) => v.inUse)).map((q) => q.firma));
-    p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f));
+    p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f) && istZeit(f.zeit));
     p.zeile = NAECHSTE.heckzeile().t;
     this.company = p.firma.n;
     if (!wartend.includes(p)) wartend.push(p);

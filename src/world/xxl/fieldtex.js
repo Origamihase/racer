@@ -3,7 +3,8 @@
 // eines Kornfelds, Furchen, Kartoffelreihen auf brauner Erde, Folie auf Sand (seit 24.12.2026, vorher gab es eine einzige
 // Reihe für alles). Welcher Streifen auf eine Fläche kommt, wählt streifen(name): Alle ihre Ecken bekommen dieses v.
 // Graue Muster nehmen die Farbe der Feldfrucht aus der Eckenfarbe an, bunte (mit nackter Erde zwischen den Reihen)
-// bringen ihre eigene mit und werden nur ein wenig getönt. Die letzten gehören zu den Weiden und Wiesen (weide.js).
+// bringen ihre eigene mit und werden nur ein wenig getönt. Die letzten gehören zu den Weiden und Wiesen (weide.js) und zu den
+// Wegen in den Dörfern (vorgarten.js).
 import * as THREE from 'three';
 import { mulberry32 } from '../../util.js';
 
@@ -44,7 +45,7 @@ const SAND = [0.84, 0.74, 0.57];
 const GRAS = [0.52, 0.71, 0.35];
 
 /** Die Muster, u in Reihen, sRGB 0 bis 1. Neue hängt man hinten an: Die Nummer ist der Platz in der Textur. */
-const MUSTER = {
+export const MUSTER = {
   // grau, die Farbe gibt die Ecke
   weich: (u) => grau(0.86 + 0.14 * Math.cos(u * TAU) ** 1 * 0.5 + 0.07),
   saat: (u) => grau(0.9 + 0.055 * Math.cos(u * TAU) + 0.045 * Math.cos(u * TAU * 5)),
@@ -86,6 +87,9 @@ const MUSTER = {
     const ufer = misch([0.34, 0.5, 0.26], [0.53, 0.72, 0.36], weich(0.3, 0.47, d));
     return misch(misch([0.6, 0.77, 0.86], [0.42, 0.6, 0.7], weich(0.06, 0.25, d)), ufer, weich(0.25, 0.28, d));
   },
+  // Wege und Einfahrten im Dorf (vorgarten.js): Betonplatten, je Reihe eine Fuge quer zum Weg, schmal und blass (breit und dunkel
+  // sieht sie aus wie der Schatten eines Pfostens)
+  platten: (u) => grau(1 - 0.17 * weich(0.455, 0.49, ab(u))),
 };
 const NAMEN = Object.keys(MUSTER);
 if (NAMEN.length > ZEILEN) throw new Error('fieldtex: mehr Muster als Streifen');

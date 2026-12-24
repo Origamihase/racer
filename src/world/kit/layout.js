@@ -2027,12 +2027,16 @@ export function* planOrt(place, opts = {}) {
     sperren: [...keep, ...szenen.filter((q) => q.frei)].map(({ side, u0, u1 }) => ({ side, u0, u1 })),
   };
   yield;
-  if (opts.weihnachten && !modell && !opts.markt) {
-    for (const name of ['xmasTree', 'adventsStern']) {
+  // (am Weihnachtsmarkt nicht: Der hat seinen eigenen Schmuck. Ein Laden an der Parklücke stört ihn nicht)
+  if (opts.weihnachten && !modell && !opts.markt?.huetten) {
+    for (const name of ['xmasTree', 'adventsStern', 'xmasBogen', 'xmasLichtmast']) {
       stumm(() => infoOf(name));
       yield;
     }
-    planSchmuck(plan, { add, infoOf: infoRest, frei: (it) => nachRegeln(it, infoRest), abstand: abstandGrundriss, footprint });
+    planSchmuck(plan, {
+      add, infoOf: infoRest, frei: (it) => nachRegeln(it, infoRest), abstand: abstandGrundriss, footprint,
+      strasse: marktStrasse(), sx, top, aabb, touches,
+    });
     yield;
   }
   plan.layout = townLayout(plan, infoRest);

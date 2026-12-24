@@ -1,7 +1,6 @@
 // Natur-Baukasten der Miniaturwelt: Bäume, Büsche, Blumen, Felder, Hof und Tiere – rund, weich, wie Spielzeug.
 // createNatureKit(F) liefert (siehe ARTSTYLE): geo(name) → { tint, fixed, info } für Instanzen, build(name) für
-// Einzelstücke (mit beweglichen Teilen wie dem Rotor des Windrads als eigene Knoten), list(kind) und die fünf
-// Instanz-Klötze der Autobahn-Landschaft (dropInGeo, für scenery.js: Haus und Dach).
+// Einzelstücke (mit beweglichen Teilen wie dem Rotor des Windrads als eigene Knoten) und list(kind).
 // Maße in Metern. Ursprung am Boden: bei Gebäuden in der Mitte der Vorderkante (Front schaut nach +z, der Körper
 // reicht nach −z), sonst in der Mitte der Grundfläche; Tiere schauen nach +x. Stämme, Sockel und Pfosten reichen
 // FOOT unter den Ursprung: auf ebenem Boden bei y = 0 schwebt nichts, und unter der heutigen, leicht erhöhten
@@ -476,19 +475,6 @@ function opening(c, n, r, w, h, f, p, scheibe, frame) {
     parts.push(face([o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]], [n[0] + d[0], d[1], n[2] + d[2]], { col: frame, ao: 0 }));
   }
   return parts;
-}
-/**
- * Sparfenster für die Häuser im Instanz-Pool, wo jedes Dreieck ×680 je Durchgang zählt: heller Rahmen als Fläche
- * knapp vor der Wand, davor die etwas kleinere Scheibe – vier statt zehn Dreiecke. Aus Fahrdistanz (ab gut 40 m)
- * sieht man denselben hellen Rand um die Scheibe. Parameter wie bei opening(); die Rahmenfläche steht p/2 vor.
- */
-function pane(c, n, r, w, h, f, p, glass, frame) {
-  const P = (a, b, k) => [c[0] + r[0] * a + n[0] * k, c[1] + b, c[2] + r[2] * a + n[2] * k];
-  const quad = (hw, hh, k) => [P(-hw, -hh, k), P(hw, -hh, k), P(hw, hh, k), P(-hw, hh, k)];
-  return [
-    face(quad(w / 2, h / 2, p / 2), n, { col: frame, ao: 0 }),
-    face(quad(w / 2 - f[0], h / 2 - f[1], p), n, { col: glass, ao: 0 }),
-  ];
 }
 /**
  * Blumenkasten unter einem Fenster: Holzkasten, darüber ein Polster aus Blüten, das vorn über den Rand hängt
@@ -1157,135 +1143,6 @@ def('enten', 'animal', () => ({
   info: { w: 1.3, d: 0.8, h: 0.5, weight: 1 },
 }));
 
-// --- Drop-ins für die Autobahn-Landschaft --------------------------------------------------------
-// Dorfhaus als Einheitsklotz (x, z ∈ ±0,5; Wand 0 … 1; First entlang z): scenery.js skaliert jede Instanz auf
-// Breite × Höhe × Tiefe und färbt Wände und Dach über die Instanzfarbe.
-const RIDGE = 0.62; // Firsthöhe über der Traufe
-const OVER = 0.06; // Dachüberstand ringsum (wie der alte Klotz, darauf baut die Dorfplanung)
-const SLAB = 0.058; // Dicke der Dachplatte: lieber pummelig als ein Blatt Papier
-const roofTop = (x) => 1 + RIDGE - (RIDGE * Math.abs(x)) / (0.5 + OVER);
-
-function houseDrop() {
-  const parts = [];
-  const yw = roofTop(0.5) - SLAB + 0.015; // Wandkrone: steckt in der Dachplatte
-  const yg = roofTop(0) - 0.02; // Giebelspitze: ebenso
-  const sock = 0.065;
-  const base = -0.05; // der Sockel reicht unter den Boden (0,25–0,4 m)
-  const stone = tone(PAL.stone, 0.92);
-  const wall = { col: WHITE, ao: 0.16, y0: 0, y1: 1.1 };
-  for (const s of [1, -1]) {
-    // Traufseiten (x = ±0,5) und Giebelseiten (z = ±0,5), jeweils mit Sockelband
-    parts.push(face([[s * 0.5, base, -0.5], [s * 0.5, base, 0.5], [s * 0.5, sock, 0.5], [s * 0.5, sock, -0.5]], [s, 0, 0], { col: stone, ao: 0.25 }));
-    parts.push(face([[s * 0.5, sock, -0.5], [s * 0.5, sock, 0.5], [s * 0.5, yw, 0.5], [s * 0.5, yw, -0.5]], [s, 0, 0], wall));
-    parts.push(face([[-0.5, base, s * 0.5], [0.5, base, s * 0.5], [0.5, sock, s * 0.5], [-0.5, sock, s * 0.5]], [0, 0, s], { col: stone, ao: 0.25 }));
-    parts.push(face([[-0.5, sock, s * 0.5], [0.5, sock, s * 0.5], [0.5, yw, s * 0.5], [0, yg, s * 0.5], [-0.5, yw, s * 0.5]], [0, 0, s], wall));
-  }
-  const fx = [0.013, 0.02];
-  // Jede Scheibe trägt ihre Nummer (Attribut fenster, 1, 2, …; alles andere 0): Nachts brennt in manchen Licht (scenery.js)
-  let nr = 0;
-  const nummer = (g, n) => g.setAttribute('fenster', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(n), 1));
-  const win = (c, n, r, w = 0.13, h = 0.2) => {
-    const [rahmen, scheibe] = pane(c, n, r, w, h, fx, 0.012, GLASS, PAL.frame);
-    parts.push(rahmen, nummer(scheibe, ++nr));
-  };
-  // Straßenseite (−x): Tür mit zwei Fenstern, drei Fenster im Obergeschoss, Blumenkästen
-  const front = [-1, 0, 0];
-  const along = [0, 0, 1];
-  parts.push(pane([-0.5, 0.19, 0], front, along, 0.12, 0.38, [0.014, 0.022], 0.012, [tone(PAL.door[0], 0.8), PAL.door[0]], PAL.frame));
-  for (const z of [-0.27, 0.27]) {
-    win([-0.5, 0.31, z], front, along);
-    parts.push(flowerBox([-0.5, 0.182, z], front, along, 0.15, 0.045, 0.03, [tone(PAL.timber, 1.25), z < 0 ? PAL.red : 0xf48fb1]));
-  }
-  for (const z of [-0.27, 0, 0.27]) win([-0.5, 0.74, z], front, along);
-  // Gartenseite (+x)
-  for (const z of [-0.22, 0.22]) for (const y of [0.31, 0.74]) win([0.5, y, z], [1, 0, 0], [0, 0, -1]);
-  // Giebel: je vier Fenster und ein kleines unterm First
-  for (const s of [1, -1]) {
-    for (const x of [-0.21, 0.21]) for (const y of [0.31, 0.74]) win([x, y, s * 0.5], [0, 0, s], [s, 0, 0], 0.15, 0.2);
-    win([0, 1.22, s * 0.5], [0, 0, s], [s, 0, 0], 0.11, 0.14);
-  }
-  // Schornstein (ragt durchs Dach) und zwei Gauben (ihre Dächlein gehören zur Dach-Geometrie)
-  parts.push(box(0.085, 0.36, 0.07, { at: [0.15, 1.36, 0.2], col: [tone(PAL.brick, 0.85), PAL.brick], ao: 0.1 }));
-  for (const s of [1, -1]) {
-    const gaube = dormerFront(s);
-    nummer(gaube[1], ++nr);
-    parts.push(gaube);
-  }
-  for (const g of parts.flat(Infinity)) if (!g.attributes.fenster) nummer(g, 0);
-  return fuse(parts);
-}
-
-// Gaube an der Traufseite s: Front bei x = ±0,34 (Scheibe, Brüstung, Giebeldreieck) und zwei Wangen
-const DORMER = { x: 0.34, hw: 0.095, eave: 1.395, peak: 1.465 };
-function dormerFront(s) {
-  const { x, hw, eave, peak } = DORMER;
-  const X = s * x;
-  const y0 = roofTop(x) - 0.012;
-  const sill = y0 + 0.03;
-  const back = ((1 + RIDGE - eave) * (0.5 + OVER)) / RIDGE; // dort trifft die Gaubentraufe das Hauptdach
-  const out = [s, 0, 0];
-  return [
-    face([[X, y0, -hw], [X, y0, hw], [X, sill, hw], [X, sill, -hw]], out, { col: WHITE, ao: 0 }),
-    face([[X, sill, -hw], [X, sill, hw], [X, eave, hw], [X, eave, -hw]], out, { col: GLASS, ao: 0 }),
-    face([[X, eave, -hw], [X, eave, hw], [X, peak, 0]], out, { col: WHITE, ao: 0 }),
-    face([[X, y0, hw], [X, eave, hw], [s * (back - 0.02), eave, hw]], [0, 0, 1], { col: tone(WHITE, 0.9), ao: 0 }),
-    face([[X, y0, -hw], [X, eave, -hw], [s * (back - 0.02), eave, -hw]], [0, 0, -1], { col: tone(WHITE, 0.9), ao: 0 }),
-  ];
-}
-
-function roofDrop() {
-  const e = 0.5 + OVER;
-  const parts = [];
-  // Oberseite in drei Ziegelbändern (abwechselnd eine Spur heller), darunter Traufkante, Untersicht, Ortgänge
-  const BANDS = 3;
-  const top = (t) => [e * t, 1 + RIDGE - RIDGE * t];
-  for (const s of [1, -1]) {
-    for (let i = 0; i < BANDS; i++) {
-      const [x0, y0] = top(i / BANDS);
-      const [x1, y1] = top((i + 1) / BANDS);
-      const k = (i % 2 ? 0.9 : 1) * (1 - 0.04 * i);
-      parts.push(face([[s * x0, y0, -e], [s * x0, y0, e], [s * x1, y1, e], [s * x1, y1, -e]], [s, 1, 0], { col: tone(WHITE, k), ao: 0 }));
-    }
-    parts.push(face([[s * e, 1, -e], [s * e, 1, e], [s * e, 1 - SLAB, e], [s * e, 1 - SLAB, -e]], [s, 0, 0], { col: tone(WHITE, 0.74), ao: 0 }));
-    // die Untersicht bekommt kaum Licht: heller eingefärbt, damit sie nicht schwarz absäuft
-    const under = face([[s * e, 1 - SLAB, -e], [s * e, 1 - SLAB, e], [0, 1 + RIDGE - SLAB, e], [0, 1 + RIDGE - SLAB, -e]], [-s, -1, 0], { ao: 0 });
-    under.attributes.color.array.fill(1.45);
-    parts.push(under);
-    // Ortgang: Fächer durch die Ecken der Ziegelbänder, sonst blitzt an den T-Stößen der Himmel durch
-    for (const sz of [1, -1]) {
-      const edge = [[0, 1 + RIDGE - SLAB, sz * e]];
-      for (let i = 0; i <= BANDS; i++) edge.push([s * top(i / BANDS)[0], top(i / BANDS)[1], sz * e]);
-      edge.push([s * e, 1 - SLAB, sz * e]);
-      parts.push(face(edge, [0, 0, sz], { col: tone(WHITE, 0.82), ao: 0 }));
-    }
-    // Gaubendach: zwei Flächen, die hinten im Hauptdach verschwinden
-    const { x, hw, eave, peak } = DORMER;
-    const backEave = ((1 + RIDGE - eave) * e) / RIDGE - 0.02;
-    const backPeak = ((1 + RIDGE - peak) * e) / RIDGE - 0.02;
-    for (const sz of [1, -1]) {
-      parts.push(face([[s * x, eave, sz * hw], [s * x, peak, 0], [s * backPeak, peak, 0], [s * backEave, eave, sz * hw]], [0, 1, sz], { col: tone(WHITE, 0.92), ao: 0 }));
-    }
-  }
-  return fuse(parts);
-}
-
-
-/**
- * Drop-in-Geometrien für scenery.js ('house', 'roof'): ein Stück je Name, gleicher Ursprung und gleiche Maße wie die
- * alten Klötze; fast weiß, die Farbe kommt von der Instanz. Die Pflanzen der Landschaft (Laubbaum, Nadelbaum, Busch)
- * baut seit Paket B5 der Ausbaustufe kit/baeume.js (neuePflanze).
- */
-export function dropInGeo(name) {
-  const key = 'drop:' + name;
-  if (!GEO.has(key)) {
-    let g = null;
-    if (name === 'house') g = houseDrop();
-    else if (name === 'roof') g = roofDrop();
-    GEO.set(key, g);
-  }
-  return GEO.get(key);
-}
-
 /** Geometrien eines Bausteins (zwischengespeichert): tint, fixed, bewegliche Knoten, info. */
 function geoOf(name) {
   if (!GEO.has(name)) {
@@ -1343,7 +1200,6 @@ export function createNatureKit(F) {
       group.userData.info = g.info;
       return group;
     },
-    dropIn: dropInGeo,
     /** Namen aller Bausteine (einer Art: 'tree', 'bush', 'flower', 'field', 'farm', 'animal'). */
     list: (kind) => Object.keys(DEFS).filter((n) => !kind || DEFS[n].kind === kind),
   };

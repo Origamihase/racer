@@ -152,9 +152,10 @@ export const PAKET_INHALT = [
 ];
 
 /**
- * Die kleinen Läden des Baukastens: wo, und was dort etwas kostet, von … bis (Euro). Dazu der Weihnachtsmarkt: kein
- * Baustein, sondern der ganze Brunnenplatz (game/gags.js shopAt), also nur dort und nur zur Marktzeit
- * (data-weihnachtsmarkt.js).
+ * Die kleinen Läden des Baukastens: wo, und was dort etwas kostet, von … bis (Euro). Dieselben stehen auch an den
+ * Parklücken (data-platzladen.js), dazu zwei Stände, die es nur dort gibt: Andenken und Scambetrugstüten. Und der
+ * Weihnachtsmarkt: kein Baustein, sondern der ganze Brunnenplatz (game/gags.js shopAt), also nur dort und nur zur
+ * Marktzeit (data-weihnachtsmarkt.js).
  */
 export const LAEDEN = {
   shopBakery: ['in der Bäckerei', [2, 5]],
@@ -168,13 +169,15 @@ export const LAEDEN = {
   shopDoner: ['beim Imbiss', [3, 7]],
   shopPizza: ['in der Pizzeria', [3, 6]],
   shopElectro: ['im Elektroladen', [4, 7]],
+  andenken: ['am Andenkenstand', [3, 7]],
+  scambetrug: ['am Stand', [15, 20]],
   weihnachtsmarkt: ['an der Hütte', [2, 7]],
 };
 
 /**
  * Was er dort kauft: „Mitleidskauf in der Bäckerei: einen Erdbeerkuchen“. ort (places[].key): Auf dem Weihnachtsmarkt
  * dort hat Adam es wirklich gekauft (Schneekugel und Rettich-Mandeln nur bewundert, der Waffel-Crêpe ist der Titel des
- * Streams), und dort kauft Mini Adam nichts anderes.
+ * Streams), und dort kauft Mini Adam nichts anderes. In einem Laden mit ort gibt es das Ding nur in diesem Ort.
  */
 export const EINKAEUFE = [
   // Er wollte nur wissen, welche die leckersten sind. Dann kam der Preis: „Ich dachte, wir sind nicht in der Schweiz oder so“
@@ -187,6 +190,8 @@ export const EINKAEUFE = [
   { laden: 'shopIce', t: 'einmal Himmelblau', c: '„Habe ich Himmelblau bestellt?“ – „Du kannst es ja reklamieren.“ 😂', q: 'Sjnbu_zuts4?t=2148' },
   { laden: 'shopIce', t: 'ein Marzipaneis', c: 'Schnell, bevor an der Eisbude eine Durchsage kommt 😂', q: 'SrPchdojOIc?t=378' },
   { laden: 'shopIce', t: 'eine Zuckerwatte', c: 'Adam: „Ich brauche dringend eine kleine Zuckerwatte“ 😋', q: 'EX5z_mABKS4?t=14066' },
+  // „Vielleicht haben Sie irgendwas voll Ekliges.“ Es wurden Karottenkuchen und Kaffee, und Kaffee mag er nicht mal als Getränk
+  { laden: 'shopIce', t: 'zwei Kugeln Eis', c: 'Gefragt hat er eigentlich nach „so Mayo-Eis oder so“ 😂🍨', q: 'RfkZOFol_3Q?t=1108' },
   { laden: 'shopCafe', t: 'eine Menge Bananensaft', c: '„Haben Sie Bananensaft?“ – „Eine Menge.“ – „Dann würde ich gerne eine Menge bekommen.“ 🍌', q: 'xiTq20NvYaM?t=11045' },
   { laden: 'shopCafe', t: 'einen Kakao', c: 'Adam: „Kaffee trinke ich halt nicht“ ☕', q: '8JEVx0MEb7U?t=2' },
   // auf einer Stadtrundfahrt in Amerika: „Baumstöcke“, durch eine Art Schredder gedreht. Wie es wirklich heißt, wusste niemand
@@ -202,13 +207,15 @@ export const EINKAEUFE = [
   { laden: 'shopBooks', t: 'eine Frosch-Postkarte', c: '„Etwas, was ich nicht vermutet hätte als Einkauf bei der Leipziger Buchmesse“ 🐸', q: 'm6b4QakM_kM?t=795' },
   // eine Geschäftsidee von der Buchmesse, weil ein Freund seine Bücher nur für den Schrank kauft
   { laden: 'shopBooks', t: 'ein Buch, innen leer', c: '„Bücher, die innen leer sind, aber einfach eine schöne, schöne Bücherwand haben“ 📚', q: 'm6b4QakM_kM?t=604' },
+  // auf der Buchmesse in Frankfurt, nach den ersten Seiten: „Weil wenn das so weitergeht, dann ist ja irre lustig“
+  { laden: 'shopBooks', t: 'einen lustigen Krimi', c: '„Guckt doch her, ich lese, ich lese“ 📚😂', q: 'er_-avMUSic?t=923' },
   // 3,76 € sollte es kosten, Adam rundete auf. Am Ende des Streams las er ein Gedicht daraus vor
   { laden: 'shopBooks', t: 'ein altes Gedichtbuch', preis: 4, c: 'Adam über Adam: „großer Poetist“ 📖', q: 'wiki:13.03.2022_Auf_dem_Flohmarkt' },
   { laden: 'shopFlowers', t: 'eine Blume ohne Topf', preis: 5, c: 'Adam: „Super, vielen Dank, ich empfehle euch weiter“ 🌼', q: '-G9wmvZePkU?t=786' },
   // Er bot einen 0-Euro-Schein an. „Es ist nichts wert. Also, es ist zum Sammeln.“ Dann gab er zwei Euro
   { laden: 'shopFlowers', t: 'eine Rose', preis: 2, c: 'Adam: „Ich habe null Euro, ist das okay?“ 🌹', q: '_kStNUwezjY?t=368' },
-  // aus Heide, damals wirklich ein Mitleidskauf
-  { laden: 'shopFlowers', t: 'einen Blumentopf', c: 'Adam: „Ist das ein Blumentopf oder ist das ein Aschenbecher?“ 😂', q: 'jKAoJwmRK3o?t=434' },
+  // aus Heide, damals wirklich ein Mitleidskauf. An seinem eigenen Stand fragte ihn später jemand, was es ist
+  { laden: 'shopFlowers', t: 'einen Blumentopf', c: '„Ist das ein Blumentopf oder ist das ein Aschenbecher?“ – „Ja, das weiß ich gar nicht.“ 😂', q: 'jKAoJwmRK3o?t=434' },
   // Er spricht alles nach. Diesen Satz sollte er dem Verkäufer sagen, aber da weigerte er sich
   { laden: 'shopFlowers', t: 'einen Plapperkaktus', c: '„Mach mich billiger, ich koste acht Euro!“ 🌵', q: 'wiki:20.02.2022_Auf_dem_Flohmarkt' },
   { laden: 'shopToys', t: 'ein Rutschauto', preis: 4, c: 'Hupe kaputt, TÜV abgelaufen, dafür einen Euro runtergehandelt 😂', q: 'wiki:13.03.2022_Auf_dem_Flohmarkt' },
@@ -220,11 +227,15 @@ export const EINKAEUFE = [
   // am selben Tag. Am Ende standen 95,22 € auf der Quittung: „Ich weiß auch nicht, wie ich jetzt auf einmal auf so viel Geld komme“
   { laden: 'shopToys', t: 'Seifenblasen', preis: 1, c: 'Adam: „Rot und Gelb. Das sind super Farben“ 🫧', q: 'xiTq20NvYaM?t=1159 xiTq20NvYaM?t=1336' },
   { laden: 'shopToys', t: 'zwei Sammelkarten', c: 'Adam: „Ich habe jetzt zwei Karten und fühle mich wie der King“ 👑', q: 'kGGewwvJBLs?t=745' },
+  // in einer Messehalle in Hannover: „Der kann natürlich richtig rollen, weil der ist wie ein Golfball oder so“
+  { laden: 'shopToys', t: 'den 100er-Würfel', c: '„Hi, ich bin Adam, und wir würfeln jetzt mit einem hundertseitigen Würfel“ 🎲😂', q: 'gZIZq9Ia09I?t=1140' },
   // ein Geburtstagsgeschenk, nach einer Liste der Zuschauer
   { laden: 'shopVeg', t: 'drei Bananen', c: 'Und die Tomate? Auf der Liste standen drei Bananen und eine Tomate! 🍅', q: 'IiaUppeq5as?t=573' },
   { laden: 'shopVeg', t: 'eine Pfeffergurke', preis: 2, c: 'Adam: „Das ist mal eine Gurke“ 🥒', q: 'pgo5rmDcsbI?t=1767' },
   // So heißen Apfelsorten wirklich, gelernt an einem Messestand
   { laden: 'shopVeg', t: 'einen Apfel', c: 'Geflammter Kardinal oder Graue Herbstrenette? 🍎', q: '7EESxS1l9fA?t=882' },
+  // „Kann man eine Birne mit Schale essen? Kann man.“ Die Quittung brauchte er für die Steuer
+  { laden: 'shopVeg', ort: 'Berlin', t: 'eine Berliner Birne', c: 'Da sind 7 % Umsatzsteuer drauf. Adam nimmt die Quittung mit 🍐🧾', q: 'sczCF5oOubM?t=1138' },
   // Die Wette: bestellen, ohne dass jemand etwas nachfragt. Es klappte mit einer kleinen Portion mit Ketchup
   { laden: 'shopDoner', t: 'Pommes ohne Rückfragen', c: 'Kleine Portion mit Ketchup, null Rückfragen! 🍟', q: 'wiki:05.02.2022_Tesla-Navi_ferngesteuert' },
   // 15 Stück waren es, in einem Freizeitpark in Japan
@@ -233,9 +244,11 @@ export const EINKAEUFE = [
   { laden: 'shopDoner', t: 'zwei leere Dönerfladen', c: 'Für das Matschbrötchen 2.0! 😂', q: 'JntdW7LG-h4?t=8738 JntdW7LG-h4?t=10721' },
   // Der Vorschlag war, Stufe 2 zu essen und dem Chat Stufe 4 zu erzählen
   { laden: 'shopDoner', t: 'Currywurst, Stufe 2', c: '„Ich finde nicht, dass man bei SkylineTV falsche Schärfe bei Currywurst angeben soll“ 🌶️', q: 'raFqj8-ygZ0?t=3874' },
+  // zur Karnevalszeit, für zwei Leute, die ihn darum gebeten hatten. Danach wollte er schon weiter: „Ach ja, die Currywurst. Sorry.“
+  { laden: 'shopDoner', ort: 'Fulda', t: 'eine Currywurst', c: 'Adam: „Mit Fleisch gebe ich immer gerne auch aus“ 🌭', q: 'SCftwqZKT1U?t=825' },
   // „Das ist gemacht wie Eis, aber es ist aus Eis“
   { laden: 'shopPizza', t: 'ein Pizza-Eis', c: 'Adam: „Eis ist ja auch ein interessantes Abendessen“ 😂', q: 'xiTq20NvYaM?t=11989' },
-  { laden: 'shopPizza', t: 'eine 99-Cent-Pizza', c: 'Adam: „Jetzt steht hier nichts mehr von 99 Cent“ 😂', q: 'kXc8jkQ2MP0?t=179' },
+  { laden: 'shopPizza', t: 'eine 99-Cent-Pizza', preis: 1.5, c: 'Adam: „Jetzt steht hier nichts mehr von 99 Cent“ 😂', q: 'kXc8jkQ2MP0?t=179' },
   { laden: 'shopPizza', t: 'eine Pizza Funghi', c: 'Adam: „Auf der Funghi ist ein bisschen Salami, oder?“ 🍕', q: '3B4N3bsBl7s?t=1000' },
   // „Zum Glück haben wir das ja gar nicht mehr“: Vorher flackerte das Bild grün
   { laden: 'shopElectro', t: 'HDMI-Kabel Nummer 6', c: 'Adam: „… weil das sechste Kabel, das ich gekauft habe, ein richtig gutes ist“ 😂', q: 'u8sHNWmPoNY?t=3637' },
@@ -244,6 +257,16 @@ export const EINKAEUFE = [
   { laden: 'shopElectro', t: 'Megafon-Batterien', c: 'Adam: „Ich habe genau das gleiche Megafon im Auto, aber ohne Batterien“ 📣', q: 'ioMFRR0NN_8?t=430' },
   // die Zugangssoftware für Modems, 2022 auf dem Flohmarkt
   { laden: 'shopElectro', t: 'Internet auf CD-ROM', preis: 1, c: 'Adam: „Irgendjemand muss den Müll ja kaufen!“ 💿', q: 'wiki:13.03.2022_Auf_dem_Flohmarkt' },
+  // --- am Andenkenstand ---
+  // In Basel erzählte er einer Dame von seiner Sammlung, in Timmendorfer Strand kostete ihn 2018 einer 4,95 €
+  { laden: 'andenken', t: 'einen Magneten', c: 'Sein Problem: „… die haben zu viel Platz benötigt. Dann habe ich sie in eine Kiste gepackt.“ 🧲📦😂', q: 'lbItN-BYlKE?t=231 wiki:20.12.2018_Timmendorfer_Strand' },
+  // eine Überraschung von seinem Mitreisenden: „Aber da kann ja niemand Nein sagen“
+  { laden: 'andenken', ort: 'Funchal', t: 'eine Madeira-Mütze', preis: 7, c: '„Und ich gebe jetzt 7 Euro unnötig aus.“ So kam Adam zu seiner Mütze 🧢😂', q: 'Sj7YzOXpNjc?t=470' },
+  // im Touristenladen, als Deko für eine Sendung. Einpacken wollte die Verkäuferin ihn auf jeden Fall
+  { laden: 'andenken', ort: 'Bremen', t: 'einen Roland', c: 'Adam: „… ein richtig großer, schöner Roland“ 😂', q: 'ooln78a8Hw0?t=1894' },
+  // --- am Scambetrugsstand: was in der Tüte ist, steht unten (SCAMTUETE) ---
+  // An seinem eigenen Stand sagte er: „Kostet aber 20 Euro trotzdem“
+  { laden: 'scambetrug', t: 'eine Scambetrugstüte', preis: 20, c: '„Die 20er-Tüte geht eigentlich über 30 los“ 🛍️😂', q: 'qprz8VpPekI?t=1364 H8FS-SJu4rQ?t=20' },
   // --- auf dem Weihnachtsmarkt ---
   // „Ein Stand für Mitleidskäufe“, und er brauchte „dringend für meinen Chat einen Stern“. Die kleinen gab es für 3 €
   { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen kleinen Stern', preis: 3, c: 'Adam: „Habt ihr den Stern von Bethlehem zufällig?“ ⭐', q: 'rJJsTw6PGz8?t=257' },
@@ -281,6 +304,66 @@ export const EINKAEUFE = [
   { laden: 'weihnachtsmarkt', ort: 'Essen', t: 'Rettich-Mandeln', c: 'Mandeln mit Rettichgeschmack, die gab es 2025 wirklich in Essen 🥜😂', q: 'nhZaoI9wXOE?t=732' },
   { laden: 'weihnachtsmarkt', ort: 'Speyer', t: 'eine Bananenwaffel', c: 'Die ausverkaufte Sorte hätte er gleich selbst von der Preisliste gestrichen 🧇😂', q: '5UPO34y5bkY?t=1241' },
   { laden: 'weihnachtsmarkt', ort: 'Kiel', t: 'einen Waffel-Crêpe', c: '„Waffel in den Crêpe rein“, so hieß 2025 der Stream in Kiel 🧇🥞', q: 'wiki:21.11.2025_Waffel_in_den_Crêpe_rein_-_Weihnachtsmarkt_Kiel' },
+];
+
+/**
+ * Was in einer Scambetrugstüte steckt (der Besitzer am 24.12.2026: „Scambetrugstüten passen auch zu einem Mitleidskauf“
+ * und „Zu der Scambetrugstüte gehört aber auch das Unboxing“): nur Dinge, die in Adams Tüten von 2024 und 2025 und in den
+ * Retourentüten von 2026 wirklich drin waren. Mini Adam packt am Stand aus (game/marktkauf.js), am Rand steht t.
+ * satz: was Adam beim Auspacken genau zu diesem Ding gesagt hat („…“: Der Satz ging dort weiter) · ding: das Modell
+ * (models/mitbringsel.js) · c: was danach jemand im Chat schreibt · zeit: nur in dieser Zeit ist es drin (game/festzeit.js).
+ */
+export const SCAMTUETE = [
+  // aus einer Retourentüte, das erste Ding daraus: „So, das ist 25 Euro Artikel“
+  { t: 'ein Headset', ding: 'headset', satz: '… ein komplettes Headset, das geht doch.', c: '25 € wert, 20 € bezahlt. Das ist ja gar kein Scam 🎧😂', q: 'H8FS-SJu4rQ?t=33' },
+  // aus derselben Tüte: „das Gegenteil von einem iPhone“
+  { t: 'eine Tischdecke', ding: 'tischdecke', satz: '… es ist eine Tischdecke.', c: '„Ja, und wie immer können wir jetzt sagen, damit haben wir nicht gerechnet“ 😂', q: 'H8FS-SJu4rQ?t=144' },
+  { t: 'ein Hochglanzreiniger', ding: 'reiniger', satz: '… damit können wir die Kamera sauber machen.', c: 'Endlich, die Kamera hat es nötig 📷✨😂', q: 'H8FS-SJu4rQ?t=123' },
+  // online teurer gekauft, als die ganze Tüte kostete
+  { t: 'ein Zauberstab', ding: 'zauberstab', satz: 'Also der Stab an sich ist schon der übelste Scambetrug.', c: 'Ein Zauberstab! Simsalabim, 20 € verschwunden 🪄😂', q: 'jKAoJwmRK3o?t=165' },
+  // (die Tüten verkaufte er im April. Im Spiel kommt sie nur im Advent, wie aller Weihnachtsschmuck)
+  { t: 'eine Weihnachtskugel', ding: 'weihnachtskugel', zeit: 'advent', satz: 'Also ich feiere irgendwie kein Weihnachten.', c: 'Eine Kugel ohne Baum. Und ohne Weihnachten 🎄😂', q: 'jKAoJwmRK3o?t=215' },
+  { t: 'eine Pappkrone', ding: 'krone', satz: 'Ich bin da auf der TwitchCon noch irgendwie eine Stunde damit rumgerannt.', c: 'Alle verbeugen, König Mini Adam hat eine Krone 👑😂', q: 'qprz8VpPekI?t=80' },
+  { t: 'ein LED-Streifen', ding: 'ledstreifen', satz: 'Das war im Retourenautomat und das spricht dann damit für sich.', c: 'Den hat schon mal jemand zurückgeschickt 💡😂', q: 'qprz8VpPekI?t=325' },
+  // „Sozusagen ein Verpackungsscam“
+  { t: 'eine Riesenbox mit Minifigur', ding: 'riesenbox', satz: 'Es ist eine große Box …', c: '… und drin steht eine winzige Figur 📦🤏😂', q: 'qprz8VpPekI?t=329' },
+  // „Das ist eines der ganz wenigen Sachen, wo ich nicht wusste, was das überhaupt zu bedeuten hat“
+  { t: 'irgendwas', ding: 'irgendwas', satz: 'Warum ist es da? Was will es hier?', c: 'Es ist … ja, was ist es denn? 🤔😂', q: 'qprz8VpPekI?t=71' },
+  // Adam empfahl sie zum Keksebacken
+  { t: 'eine Eiswürfelform', ding: 'eiswuerfelform', satz: 'Oh, der Chat korrigiert, das ist für Eiswürfel.', c: 'Kekse backen kann man damit nur im Tiefkühlfach 🧊😂', q: 'qprz8VpPekI?t=415' },
+  { t: 'ein Bumerang', ding: 'bumerang', satz: 'Ich wollte den im ganzen Stream ausprobieren …', c: '„… und habe das dann komplett vergessen, dass ich den eingesteckt habe“ 🪃😂', q: 'qprz8VpPekI?t=550' },
+  { t: 'eine Tüte in der Tüte', ding: 'tuetentuete', satz: 'Eine Bag in the Bag. Allerdings ist da gar nicht so viel drin.', c: 'Zwei Tüten zum Preis von zwanzig Euro 🛍️🛍️😂', q: 'qprz8VpPekI?t=1035' },
+  // aus dem Greifautomaten
+  { t: 'ein unbekannter Bär', ding: 'baer', satz: 'Ein unbekannter Bär.', c: 'Jetzt kennen wir ihn. Hallo, Bär! 🧸❤️', q: 'qprz8VpPekI?t=1164' },
+  // das Geschenk von einer Stadtführung in Chemnitz
+  { t: 'ein Spülmittel aus Chemnitz', ding: 'spuelmittel', satz: 'Und da ich zu viel Spülmittel eh zu Hause habe …', c: 'Jetzt hat Mini Adam auch zu viel Spülmittel 🧼😂', q: 'qprz8VpPekI?t=1175' },
+  // von der CAGGTUS in Leipzig, auf der Adam im Jahr davor schon Tüten verkauft hatte
+  { t: 'ein fröhlicher Kaktus', ding: 'kaktus', satz: '… einen fröhlichen Kaktus von der Kaktus.', c: 'Der lacht, weil er weiß, was die Tüte gekostet hat 🌵😂', q: 'qprz8VpPekI?t=849' },
+  // „Boah, geil, Alter“, sagte der Käufer
+  { t: 'ein einziges Bonbon', ding: 'bonscher', satz: 'Aber Scambetrug muss Scambetrug sein. Deswegen ist hier einmal ein Bonscher.', c: 'Ein Bonscher, das ist ein Bonbon. Also genau eins, für 20 € 🍬😂', q: 'qprz8VpPekI?t=1369' },
+];
+
+/** Was der Chat ruft, bevor die Scambetrugstüte aufgeht. */
+export const SCAM_DAVOR = [
+  // „Edel verpackt“, hieß es dann
+  { t: '„Wollen wir mal aufmachen?“ Jaaa! 🛍️👀', q: 'jKAoJwmRK3o?t=170' },
+  { t: '„… aber es kann auch sein, dass da nicht viel drin ist und so.“ 😂', q: 'jKAoJwmRK3o?t=239' },
+  // auf der Tüte steht ja „Scam“
+  { t: '„Richtig, genau. Steht ja drauf, was drin ist.“ 😂🛍️', q: 'jKAoJwmRK3o?t=246' },
+  // am Stand mit den Retourentüten
+  { t: '„Ja, also wir wissen selber nicht, was drin ist.“ 🤷😂', q: 'H8FS-SJu4rQ?t=86' },
+  { t: 'Unboxing! Unboxing! 🛍️👀', q: 'spiel' },
+  { t: 'Aufmachen! Aufmachen! 🛍️🥳', q: 'spiel' },
+];
+
+/** Was der Chat nach dem Auspacken einer Scambetrugstüte ruft, gleich was drin war. Alles von Adams Ständen. */
+export const SCAM_DANACH = [
+  { t: '„Viel Spaß mit dem Scam!“ 😂', q: 'jKAoJwmRK3o?t=1055' },
+  { t: '„Lasst euch bald wieder scammen!“ 😂🛍️', q: 'jKAoJwmRK3o?t=1058' },
+  // eine Käuferin und Adam
+  { t: '„Also ich fühle mich nicht betrogen und nicht gescammt.“ – „Das ist schade.“ 😂', q: 'jKAoJwmRK3o?t=582' },
+  { t: '„Viel Spaß mit deiner Scambetrugstüte!“ 🛍️', q: 'qprz8VpPekI?t=594' },
+  { t: '„Kostet aber 20 Euro trotzdem“ 💶😂', q: 'qprz8VpPekI?t=1364' },
 ];
 
 /**

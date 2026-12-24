@@ -5,8 +5,7 @@ import { J, PROFILES } from '../../game/trip.js';
 import { places } from '../../map/graph.js';
 import { islandRadius } from '../kit/layout.js';
 import { PARKS, PARK, PARK_STOP_AFTER, POST, postName } from '../../map/parks.js';
-import { MARKT_ORTE } from '../../data-weihnachtsmarkt.js';
-import { BUCHT, MARKT } from './marktbucht.js';
+import { BUCHT, BUCHT_FRUEHER } from './marktbucht.js';
 
 /** So weit hinter dem Spieler gibt es Welt (Boden, Straßen, Autobahn); dahinter beginnt der Himmel wie bisher. */
 export const XXL_BEHIND = 300;
@@ -227,17 +226,18 @@ export function squareOf(sec) {
 
 const buchten = new WeakMap();
 /**
- * Die Parklücke am Weihnachtsmarkt einer Ortsdurchfahrt (marktbucht.js) oder null: { s0, s1 }, Meter der Fahrt. Nur zur
- * Marktzeit zeit, nur in den Orten mit Markt. Sie hängt an der Mitte des Brunnenplatzes, wie der Ortsplan sie rechnet
- * (kit/layout.js planTown uc: ganze Meter ab Ortsbeginn; tools/marktkauf-test.mjs vergleicht beide in jedem Ort).
+ * Die Parklücke hinter dem Brunnenplatz einer Ortsdurchfahrt (marktbucht.js) oder null: { s0, s1 }, Meter der Fahrt. Jeder
+ * Ort hat sie, das ganze Jahr: im Advent für den Weihnachtsmarkt, sonst für einen Laden (kit/ladenwahl.js). Sie hängt an der
+ * Mitte des Brunnenplatzes, wie der Ortsplan sie rechnet (kit/layout.js planTown uc: ganze Meter ab Ortsbeginn;
+ * tools/weihnachtsmarkt-test.mjs und tools/platzladen-orte-test.mjs vergleichen beide in jedem Ort).
  */
-export function buchtOf(sec, zeit = MARKT.zeit) {
-  if (!zeit || !sec || sec.kind !== 'stadt') return null;
+export function buchtOf(sec) {
+  if (sec?.kind !== 'stadt') return null;
   let b = buchten.get(sec);
   if (b === undefined) {
-    const sq = MARKT_ORTE[places[sec.place]?.key] ? squareOf(sec) : null;
-    const mitte = sq ? sq.s : sec.start && MARKT_ORTE[places[sec.place]?.key] ? startPlatz(sec.place) : NaN;
-    const s0 = sec.s0 + Math.round(mitte - sec.s0) + BUCHT.ab;
+    const sq = squareOf(sec);
+    const mitte = sq ? sq.s : sec.start ? startPlatz(sec.place) : NaN;
+    const s0 = sec.s0 + Math.round(mitte - sec.s0) + (BUCHT_FRUEHER[places[sec.place]?.key] ?? BUCHT.ab);
     b = Number.isFinite(s0) ? { s0, s1: s0 + BUCHT.lang } : null;
     buchten.set(sec, b);
   }

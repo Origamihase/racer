@@ -383,7 +383,9 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
   };
   const fest = [...hindernisse(plan, infoOf), ...platz];
   const markt = plan.markt ?? null;
-  // die freie Parklücke am Weihnachtsmarkt gehört Mini Adam
+  // Weihnachtsmarkt, oder nur ein Laden an der Parklücke (platzladen-plan.js)?
+  const advent = !!markt && !markt.laden;
+  // die freie Parklücke gehört Mini Adam
   if (markt?.bucht) fest.push([STREET.curbR, STREET.curbR + STREET.strip, -markt.bucht.u1, -markt.bucht.u0]);
   // Kleidung für den Weihnachtsmarkt (Mütze, Schal), wo es kalt genug ist
   const winter = !!markt && plan.items.some((it) => /^adventwirt/.test(it.name)) && !markt.huetten.some((q) => /Warm$/.test(q.name));
@@ -508,7 +510,8 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     const [u0, u1] = [haupt.u0 + 0.6, haupt.u1 - 0.6];
     const innen = (x, u, q = 0) => x > x0 + q && x < x1 - q && u > u0 + q && u < u1 - q;
     if (markt) {
-      // Vor der ersten Hütte steigt Mini Adam auf seine Kiste und kauft ein (scenes/marktkauf.js): Dort bleibt es frei
+      // Vor der ersten Hütte (oder dem Laden) steigt Mini Adam auf seine Kiste und kauft ein (scenes/marktkauf.js): Dort
+      // bleibt es frei
       const [erste] = markt.huetten;
       if (erste) {
         const ecken = [[-3.2, 1], [3.2, 1], [-3.2, 8], [3.2, 8]].map(([x, z]) => vorm({ x: erste.x, z: erste.z, ry: erste.ry }, x, z));
@@ -544,7 +547,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       const weit = runde(mitte, mitte.r + 3.4, 0.62, (x, u) => innen(x, u, 0.1) && luft(x, u, 1.4));
       if (weit) {
         const b = bahn(weit, 0.72 + r() * 0.12);
-        const n = Math.max(1, Math.round((b.L / 7) * (markt ? 1 : 0.6) * teil));
+        const n = Math.max(1, Math.round((b.L / 7) * (advent ? 1 : 0.6) * teil));
         belege(b, n, r, () => gemeinsam(r, { spaet, gross: false }).map((p) => ({ ...p, art: winter ? ADVENT[p.art] ?? p.art : p.art })), dazu);
         for (let k = 0; k < weit.length; k += 2) kreise.push([weit[k][0], weit[k][1], 0.62]);
       }
@@ -583,12 +586,12 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       }
     }
     // Gespräche, auf dem Weihnachtsmarkt mit dem Becher in der Hand
-    const viele = Math.round(los.reden * (markt ? 1.8 : 1) * (spaet ? 0.4 : 1));
+    const viele = Math.round(los.reden * (advent ? 1.8 : 1) * (spaet ? 0.4 : 1));
     for (let k = 0; k < viele; k++) {
       const n = 2 + Math.floor(r() * r() * 3);
       const p = stelle(0.75 + n * 0.12, 30);
       if (!p) break;
-      kreis(p.x, p.u, n, r() < 0.3 && !spaet ? [...lose, kinder] : lose, markt && r() < 0.7 ? (i) => (i % 2 ? 'steht' : 'trinkt') : 'steht');
+      kreis(p.x, p.u, n, r() < 0.3 && !spaet ? [...lose, kinder] : lose, advent && r() < 0.7 ? (i) => (i % 2 ? 'steht' : 'trinkt') : 'steht');
     }
   }
   yield;

@@ -62,6 +62,10 @@ export class TouchControls {
     this.base = el('div', 'tc-base', this.zone);
     this.knob = el('div', 'tc-knob', this.zone);
     this.hint = el('div', 'tc-hint', this.zone, TOUCH_LABELS.drag);
+    // Am Kaugummiautomaten ist das ganze Bild die Taste (szene): Wer im richtigen Moment tippen soll, sucht keinen Knopf
+    this.tipp = el('div', 'tc-tipp');
+    root.insertBefore(this.tipp, root.firstChild);
+    input.bindTouch(this.tipp, 'kaugummi');
     // Lenkknöpfe (Bedienung „Tasten“)
     this.left = el('button', 't-left tc-key', root, TOUCH_LABELS.left);
     this.right = el('button', 't-right tc-key', root, TOUCH_LABELS.right);

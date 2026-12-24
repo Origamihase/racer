@@ -643,7 +643,7 @@ export const CHAT = {
     '[ab] Autopilot an? Den lässt Adam doch oft fahren 😄',
     '[laden] Laden wie beim ersten Navi-Stream 2021 in Erlensee ⚡',
     '[ort] Nils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
-    '[wagen] Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
+    '[cockpit] Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
     '[ort] Falsche Bude? 😂', '[ziel] Wer hat das Navi so eingestellt', 'Adam, schreib mal eine Zahl in den Chat',
     '[radio] Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
     'Bin grad rein. Ist das live? … steht ja auf der Kappe 😅',
@@ -1155,7 +1155,8 @@ export const VOICES = {
   sprachstudioM: { label: 'Sprachstudio', pitch: 0.95, rate: 0.95 },
   // die Stadtpolizei im Gespräch nach der Verhaftung (STADTPOLIZEI): ruhig und amtlich
   stadtpolizei: { label: 'Stadtpolizei', pitch: 0.78, rate: 0.92 },
-  // die Leute an den Hütten der Weihnachtsmärkte (data-weihnachtsmarkt.js MARKT_SZENE)
+  // die Leute hinter dem Tresen: an den Hütten der Weihnachtsmärkte (data-weihnachtsmarkt.js MARKT_SZENE) und in den Läden an
+  // den Parklücken (data-platzladen.js LADEN_SZENE)
   stand: { label: 'Am Stand', pitch: 1.0, rate: 1.16 },
   // der Hausmeister von La Famila (data-lafamila.js): laut und in Fahrt
   hausmeister: { label: 'Der Hausmeister von La Famila', pitch: 0.7, rate: 1.2 },
@@ -1680,7 +1681,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Durchsage bei La Famila: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
   // (die hier gab es wirklich, zu hören am 10.05.2018 in Gifhorn: hwIbo9D8WAI, 1:45:34)
   { voice: 'kassandra', text: 'Hier spricht die Polizei Gifhorn. Meiden Sie bitte den Parkplatz von La Famila.', when: 'gifhorn' },
-  { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda winter' },
+  { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda advent' },
   { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier offen' },
   // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
   // (Sprachdurchsagen: Adams Mama in Siegen, der Bahnchef, der Hodenkobold, der Geheimdienst ohne den echten Namen; Brüll-William sagt

@@ -6,7 +6,8 @@
 //
 //   node tools/map/landschaft.mjs --arbeit <Ordner für Zwischenspeicher>
 //
-// Zwei Stufen: fein über Mitteleuropa (Deutschland und Nachbarn, wo fast alle Fahrten liegen), grob über ganz Europa.
+// Fein über Mitteleuropa (Deutschland und Nachbarn, wo fast alle Fahrten liegen), grob über ganz Europa, dazu Übersee
+// (seit 24.12.2026: Vorher standen in Texas, Japan und Jordanien weder Wald noch Feld noch Berge).
 // Die Rohdaten bleiben im Arbeitsordner (WorldCover: nur die Übersichtsstufen der Cloud-optimierten GeoTIFFs, gelesen
 // per HTTP-Range; Höhen: Terrarium-PNG). Wiederholbar: gleiche Kacheln, byte-gleiche Ausgabe.
 //
@@ -42,6 +43,15 @@ const STUFEN = [
   { name: 'A', lon: [2, 20], lat: [44.5, 56], cover: 1 / 40, dem: 1 / 24, wcLevel: 1125, demZ: 6 },
   // grob: ganz Europa
   { name: 'B', lon: [-11, 31], lat: [35, 70], cover: 1 / 12, dem: 1 / 8, wcLevel: 562, demZ: 5 },
+  // Übersee, so weit dort Straßen und Orte des Spiels liegen: Nordamerika so grob wie Europa, der Rest in kleinen Kästen
+  { name: 'C', lon: [-126, -66], lat: [23, 52], cover: 1 / 12, dem: 1 / 8, wcLevel: 562, demZ: 5 },
+  { name: 'D', lon: [134, 141], lat: [33.5, 37.5], cover: 1 / 24, dem: 1 / 16, wcLevel: 562, demZ: 6 }, // Osaka bis Tokio
+  { name: 'E', lon: [34, 38], lat: [29, 33], cover: 1 / 24, dem: 1 / 16, wcLevel: 562, demZ: 6 }, // Jordanien
+  { name: 'F', lon: [-18.5, -13], lat: [27, 33.5], cover: 1 / 24, dem: 1 / 24, wcLevel: 562, demZ: 7 }, // Kanaren und Madeira
+  { name: 'G', lon: [18, 20], lat: [-35, -33], cover: 1 / 24, dem: 1 / 24, wcLevel: 562, demZ: 7 }, // Kap der Guten Hoffnung
+  { name: 'H', lon: [43, 47], lat: [39, 41.5], cover: 1 / 24, dem: 1 / 16, wcLevel: 562, demZ: 6 }, // Armenien mit dem Ararat
+  { name: 'I', lon: [-72.5, -68], lat: [17.5, 20], cover: 1 / 24, dem: 1 / 16, wcLevel: 562, demZ: 6 }, // Hispaniola
+  { name: 'J', lon: [-25.6, -24.5], lat: [16.5, 17.5], cover: 1 / 24, dem: 1 / 24, wcLevel: 562, demZ: 7 }, // São Vicente
 ];
 
 const WC_URL = (n) => `https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_${n}_Map.tif`;

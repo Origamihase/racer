@@ -41,7 +41,7 @@ export const GERAEUSCHE = [
   // der Wischer: immer im Regen
   ...[['wiperStrain'], ['wiperStutter', 3], ['wiperTwitch'], ['wiperSweep'], ['wiperGiveUp'], ['wiperClack'], ['whoosh']].map((tun) => ({ tun, lagen: REGEN })),
   // im Stand: Wagen, Ladesäule, Kaugummiautomat, Brunnen, Menüs
-  ...[['gear', 'D'], ['gear', 'R'], ['unplug'], ['tuer'], ['click'], ['kgAussteigen'], ['kgEinsteigen'], ['kgMuenze'], ['kgGriff'], ['kgFall'], ['kgLeer'], ['kgKlappe'], ['kgKlappeZu'], ['kgScam'], ['kgJa'], ['brunnenBlubb'], ['brunnenJingle'], ['schoennbrunHymne'], ['wasserspiel', 3, 0.2]].map((tun) => ({ tun, lagen: STAND })),
+  ...[['gear', 'D'], ['gear', 'R'], ['unplug'], ['tuer'], ['click'], ['kgAussteigen'], ['kgEinsteigen'], ['kgMuenze'], ['kgMuenze', true], ['kgRaste', 'voll'], ['kgRaste', 'ziel'], ['kgRaste', 'leer'], ['kgHalt'], ['kgTreffer'], ['kgDaneben'], ['kgDeckel', true], ['kgDeckel'], ['kgUhr'], ['kgUhr', true], ['kgFall'], ['kgFall', true], ['kgLeer'], ['kgKlappe'], ['kgKlappeZu'], ['kgScam'], ['kgJa'], ['kgNein'], ['brunnenBlubb'], ['brunnenJingle'], ['schoennbrunHymne'], ['wasserspiel', 3, 0.2]].map((tun) => ({ tun, lagen: STAND })),
   // was mitläuft
   { name: 'Klappern, leicht beschädigt', fahrt: { rattle: 1 }, lagen: ['Tempo 50'], db: 0, von: ['rattle'] },
   { name: 'Klappern, schwer beschädigt', fahrt: { rattle: 3 }, lagen: ['Tempo 100'], db: 1, von: ['rattle'] },

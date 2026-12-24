@@ -94,8 +94,9 @@ const innen = (e, m) => {
           d.licht = Math.abs(u - FENSTER_U) < 1e-4;
           if (d.glas) menge[+fern] += d.a;
           else if (d.uv.some(([a, b]) => glas(a, b))) quer.push(wo);
-          // (Lampen leuchten warm, Fenster sind am Tag grau oder blau. Türme und Kirchen haben eigene Farben: fern im Dunst)
-          if (d.licht && art !== 'Wahrzeichen' && !d.glas && d.c[0] < 1.2 * d.c[2]) stumm.push(wo);
+          // (Lampen leuchten warm, Fenster sind am Tag grau oder blau. Türme und Kirchen haben eigene Farben: fern im Dunst.
+          // Der Laden an der Parklücke, platzladen.js, ist über dem Tresen offen: Dort leuchtet die Rückwand, keine Scheibe)
+          if (d.licht && art !== 'Wahrzeichen' && !/^platz[A-Z]/.test(name) && !d.glas && d.c[0] < 1.2 * d.c[2]) stumm.push(wo);
         }
         if (art === 'Wahrzeichen') continue;
         // je Wandebene alle stehenden Dreiecke: t vor der Wand, s0 … s1 und y0 … y1 ihr Kasten, m ihre Mitte

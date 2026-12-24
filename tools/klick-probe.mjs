@@ -270,30 +270,53 @@ async function bisFahrt(was) {
 const touchKnoepfe = () => page.evaluate(() => [...document.querySelectorAll('.touch button, .touch .tc-hint')].filter((b) => b.getClientRects().length).map((b) => b.className.match(/(?:t|tc)-(?!small|pedal)\w+/)[0]).sort().join(' '));
 
 /**
- * Steht am Kaugummiautomaten gerade die Wette am Rand (sonst null)? Dann, was mehr als ein Drittel von Mini Adams Augen
- * zudeckt: „.toast 233 bis 299“ (Bildpunkte von oben), '' für nichts.
+ * Was am Kaugummiautomaten gerade nicht stimmt (Sätze, leer: alles gut; null: Die Tafel steht nicht da). Hier zählt, was man
+ * nur im Browser sieht: Die Tafel liegt ganz im Bild, jeder Text passt hinein, die Scheibe ist groß genug zum Zielen, kein Feld
+ * liegt auf ihr, und nichts deckt mehr als ein Drittel von Mini Adams Augen zu.
  */
-const vorDenAugen = () => page.evaluate(() => {
-  const { on, adam } = __MA.kaugummi;
-  if (!on || __MA.game.automat?.phase !== 'angebot' || !document.querySelector('.toast')?.textContent.includes('Hupen (')) return null;
-  const augen = adam.root.getObjectByName('eyes');
-  augen.geometry.computeBoundingBox();
-  const { min, max } = augen.geometry.boundingBox;
-  adam.root.updateWorldMatrix(true, true);
-  __MA.camera.updateMatrixWorld(true);
-  const ecken = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => augen.localToWorld(__MA.camera.position.clone().set(x, y, z)).project(__MA.camera))));
-  const x = ecken.map((q) => ((1 + q.x) / 2) * innerWidth);
-  const y = ecken.map((q) => ((1 - q.y) / 2) * innerHeight);
-  const [links, rechts, oben, unten] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
-  // (gemessen in Ruhe: Hinweise fliegen in echter Zeit ein, das Spiel läuft hier schneller)
-  for (const e of document.querySelectorAll('.toast, .sub-bar')) for (const a of e.getAnimations()) a.finish();
-  return [...document.querySelectorAll('.hud-info, .chat, .navi-line, .top-row > *, .toast, .hint-card, .sub-bar, .touch button')]
-    .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
-    .map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()])
-    .filter(([, b]) => b.left < rechts && b.right > links && Math.min(b.bottom, unten) - Math.max(b.top, oben) > (unten - oben) / 3)
-    .map(([k, b]) => `.${k} ${Math.round(b.top)} bis ${Math.round(b.bottom)}, die Augen ${Math.round(oben)} bis ${Math.round(unten)}`)
-    .join(' und ');
-});
+const AUTOMAT_SCHAU = () => {
+  const FELDER = '.hud-info, .chat, .navi-line, .top-row > *, .toast, .hint-card, .sub-bar, .touch button';
+  const zuSehen = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const wo = (b) => `${Math.round(b.left)}/${Math.round(b.top)} bis ${Math.round(b.right)}/${Math.round(b.bottom)}`;
+  window.__kpAutomat = () => {
+    const tafel = document.querySelector('.kg-tafel:not(.hidden)');
+    if (!tafel || !__MA.kaugummi.on) return null;
+    // (gemessen in Ruhe: Hinweise fliegen in echter Zeit ein, das Spiel läuft hier schneller)
+    for (const e of document.querySelectorAll('.toast, .sub-bar, .kg-tafel')) for (const a of e.getAnimations()) a.finish();
+    const aus = [];
+    const T = tafel.getBoundingClientRect();
+    if (T.left < 0 || T.top < 0 || T.right > innerWidth || T.bottom > innerHeight) aus.push(`die Tafel ragt aus dem Bild (${wo(T)})`);
+    const kasten = tafel.querySelector('.kg-text').getBoundingClientRect();
+    for (const e of tafel.querySelectorAll('.kg-was, .kg-ziel, .kg-text > *, .kg-los > span')) {
+      if (!zuSehen(e)) continue;
+      const text = document.createRange();
+      text.selectNodeContents(e);
+      const b = text.getBoundingClientRect();
+      const in_ = e.closest('.kg-text') ? kasten : e.closest('.kg-los')?.getBoundingClientRect() ?? T;
+      if (b.left < in_.left - 1 || b.right > in_.right + 1 || b.top < in_.top - 1 || b.bottom > in_.bottom + 1) aus.push(`„${e.textContent}“ ist abgeschnitten`);
+    }
+    // (ein Fach ist dann gut 20 Bildpunkte breit)
+    const { R } = __MA.ui.automatentafel.M;
+    if (R < 62) aus.push(`die Scheibe hat nur ${Math.round(2 * R)} Bildpunkte Durchmesser`);
+    const felder = [...document.querySelectorAll(FELDER)].filter(zuSehen).map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()]);
+    for (const [k, b] of felder) if (b.left < T.right - 2 && b.right > T.left + 2 && b.top < T.bottom - 2 && b.bottom > T.top + 2) aus.push(`.${k} (${wo(b)}) liegt auf der Tafel (${wo(T)})`);
+    // Mini Adams Augen
+    const { adam } = __MA.kaugummi;
+    const augen = adam.root.getObjectByName('eyes');
+    augen.geometry.computeBoundingBox();
+    const { min, max } = augen.geometry.boundingBox;
+    adam.root.updateWorldMatrix(true, true);
+    __MA.camera.updateMatrixWorld(true);
+    const ecken = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => augen.localToWorld(__MA.camera.position.clone().set(x, y, z)).project(__MA.camera))));
+    const x = ecken.map((q) => ((1 + q.x) / 2) * innerWidth);
+    const y = ecken.map((q) => ((1 - q.y) / 2) * innerHeight);
+    const [links, rechts, oben, unten] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
+    for (const [k, b] of [...felder, ['kg-tafel', T]]) {
+      if (b.left < rechts && b.right > links && Math.min(b.bottom, unten) - Math.max(b.top, oben) > (unten - oben) / 3) aus.push(`.${k} (${wo(b)}) liegt auf Mini Adams Augen (${Math.round(oben)} bis ${Math.round(unten)})`);
+    }
+    return aus;
+  };
+};
 
 /**
  * Jedes Mitbringsel vom Weihnachtsmarkt auf jedem kleinen Handy, wenn die Kamera am nächsten ist: Mini Adams Satz dazu steht
@@ -370,14 +393,16 @@ async function mitbringselAmHandy() {
 /**
  * Kaugummiautomat und Weihnachtsmarkt auf einem kleinen Handy, hochkant (Code-Audit 11 R64-A15, 23.12.2026): In der Szene
  * stehen nur die Touch-Knöpfe da, die dort etwas tun. Vorher lagen „Bremse“ und Megafon auf dem Mitbringsel, das Mini Adam
- * in die Kamera hält. Und die Wette am Rand liegt auf keinem kleinen Handy auf Mini Adams Augen, auch nicht, wenn „So
- * steuerst du“ noch stand (Fund von Codex zu #378, 23.12.2026). Lädt ihre Seite selbst; bis zu den Szenen läuft das Spiel
- * ohne Bild.
+ * in die Kamera hält. Am Automaten ist das ganze Bild die Taste, und seine Tafel passt mit jeder der sechs Wetten auf jedes
+ * kleine Handy, ohne dass etwas auf Mini Adams Augen liegt (AUTOMAT_SCHAU; Fund von Codex zu #378, 23.12.2026: Dort lag die
+ * Wette am Rand auf ihnen, auch wenn „So steuerst du“ noch stand). Lädt ihre Seite selbst; bis zu den Szenen läuft das
+ * Spiel ohne Bild.
  */
 async function szenenAmHandy() {
   schritt = 'Handy hochkant: Losfahren (Szenen)';
   await oeffne({ viewport: { width: 375, height: 553 }, hasTouch: true, isMobile: true });
   await page.evaluate(() => (__MA.xxl.world.towns.marktzeit = 'winter'));
+  await page.evaluate(AUTOMAT_SCHAU);
   await page.tap('.screen-title [data-action="start"]');
   klicks++;
   await bisFahrt('die Fahrt beginnt nicht (Handy hochkant)');
@@ -389,12 +414,12 @@ async function szenenAmHandy() {
     g.player.maxHits = 1e6;
     // (Kleingeld für die Ziehungen: im Minus bleibt der Automat zu)
     g.money = Math.max(g.money, 50);
-    // (welche Wette drankommt, sagt die Probe: kg.probe ist ihre Nummer)
+    // (welche Wette drankommt, sagt die Probe: kg.probe ist ihre Nummer. Erst die vierte: Daneben zu tippen beendet sie nicht)
     const kg = g.kaugummi;
     const { wettenFor } = kg;
-    kg.probe = 5;
+    kg.probe = 4;
     kg.wettenFor = (a) => {
-      kg.lastNr = 0;
+      kg.last = null;
       return wettenFor.call(kg, a).filter((w) => w.nr === kg.probe);
     };
     Object.defineProperty(g.navi, 'stopping', { value: false, configurable: true });
@@ -432,11 +457,10 @@ async function szenenAmHandy() {
   await page.touchscreen.tap(kg.x, kg.y);
   klicks++;
   // (so lange eine Szene läuft, in Schritten ohne Bild; gemerkt, welche Knöpfe in jeder Phase zu sehen waren)
-  const inDerSzene = async (wer, bis = () => false) => {
+  const inDerSzene = async (wer) => {
     const da = new Set();
-    const augen = new Set();
     let phasen = 0;
-    for (let i = 0; i < 80 && !(await page.evaluate(bis)); i++) {
+    for (let i = 0; i < 80; i++) {
       await page.evaluate(() => __MA.step(0.5, 1 / 30, false));
       if (!(await page.evaluate((wer) => __MA[wer].on, wer))) {
         if (phasen) break;
@@ -444,39 +468,88 @@ async function szenenAmHandy() {
       }
       phasen++;
       da.add(await touchKnoepfe());
-      augen.add(await vorDenAugen());
     }
-    return { dauer: phasen / 2, da: [...da].join(' | '), wette: [...augen].some((x) => x !== null), davor: [...augen].filter(Boolean).join(' | ') };
+    return { dauer: phasen / 2, da: [...da].join(' | ') };
   };
+  // ein Tipp irgendwo ins Bild startet, und danach zieht jeder, auch einer auf die Tafel selbst
+  const stand = () => page.evaluate(() => {
+    const R = __MA.game.automat;
+    return { phase: R?.phase, zuege: R?.pulls };
+  });
+  for (let i = 0; i < 12 && (await stand()).phase !== 'angebot'; i++) await fahre(6);
+  pruefe((await stand()).phase === 'angebot' && (await touchKnoepfe()) === 't-pause', `Handy: Am Kaugummiautomaten sieht man „${await touchKnoepfe()}“ statt nur der Pause (${JSON.stringify(await stand())})`);
+  await page.touchscreen.tap(190, 210);
+  await fahre(2);
+  pruefe((await stand()).phase === 'ziehen', `Handy: Ein Tipp ins Bild startet die Runde am Kaugummiautomaten nicht (${JSON.stringify(await stand())})`);
+  await fahre(24);
+  const mitte = await page.$eval('.kg-tafel canvas', (c) => {
+    const r = c.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  for (const [i, [x, y]] of [[mitte.x, mitte.y], [60, 230]].entries()) {
+    await page.touchscreen.tap(x, y);
+    klicks++;
+    await fahre(1);
+    pruefe((await stand()).zuege === i + 1, `Handy: Tipp ${i + 1} am Kaugummiautomaten zieht nicht (${JSON.stringify(await stand())})`);
+    await fahre(24);
+  }
   const kaugummi = await inDerSzene('kaugummi');
-  pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-aktion t-horn t-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur Pause, Hupe und sein Knopf`);
-  pruefe(kaugummi.wette && !kaugummi.davor, `Handy: Die Wette am Automaten ${kaugummi.wette ? `verdeckt Mini Adams Augen (${kaugummi.davor})` : 'steht nie am Rand'}`);
-  // jede der sechs Wetten auf jedem kleinen Handy, auch quer im Browser mit seiner Leiste, bis gezogen wird. (Am 23.12.2026
-  // nahm die Probe je Format nur eine, und welche, hing am ersten Automaten auf dem Weg: Zwei der sechs lagen in 667 × 325
-  // mit der breiten Schrift der CI noch auf den Augen, und das fiel erst auf main auf)
+  pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur der Pause`);
+  // jede der sechs Wetten auf jedem kleinen Handy, auch quer im Browser mit seiner Leiste: in der Erklärung, beim Ziehen und
+  // wenn der Ausgang dasteht. (Am 23.12.2026 nahm die Probe je Format nur eine, und welche, hing am ersten Automaten auf dem
+  // Weg: Zwei der sechs lagen in 667 × 325 mit der breiten Schrift der CI noch auf den Augen, und das fiel erst auf main auf.
+  // Jetzt steht hier überall diese Schrift)
+  await page.evaluate(() => document.documentElement.style.setProperty('--font', '"DejaVu Sans", sans-serif'));
   const schlecht = [];
   for (const [width, height] of [[375, 553], [360, 560], [667, 325], [844, 340]]) {
     await page.setViewportSize({ width, height });
+    await ruhe();
     for (let nr = 1; nr <= 6; nr++) {
-      const los = await page.evaluate((nr) => {
-        const { game: g, ui } = __MA;
+      const aus = await page.evaluate((nr) => {
+        const g = __MA.game;
         const kg = g.kaugummi;
         g.money = Math.max(g.money, 50);
         kg.done = new kg.done.constructor();
         kg.probe = nr;
-        // (was am Rand noch wartet, kommt weg: Sonst stünde die Wette vielleicht nie da)
-        while (ui.notice) ui.dropNotice(ui.notice);
-        return kg.press();
-      }, nr);
-      const { wette, davor } = await inDerSzene('kaugummi', () => __MA.game.automat?.phase === 'ziehen');
-      if (!los || !wette || davor) schlecht.push(`${width} × ${height}, Wette ${nr}: ${!los ? 'die Runde beginnt nicht' : davor || 'sie steht nie am Rand'}`);
-      await page.evaluate(() => {
-        __MA.game.kaugummi.cutShort();
+        if (!kg.press()) return ['die Runde beginnt nicht'];
+        const gesehen = { angebot: 0, ziehen: 0, fertig: 0 };
+        const befunde = new Set();
+        for (let i = 0; i < 60 && kg.run && kg.run.phase !== 'ein'; i++) {
+          __MA.step(0.5, 1 / 30, false);
+          const phase = kg.run?.phase;
+          const schau = window.__kpAutomat();
+          if (!schau || !(phase in gesehen)) continue;
+          gesehen[phase]++;
+          for (const x of schau) befunde.add(`${phase}: ${x}`);
+          // Ein Hinweis mit drei Zeilen kam in #478 zufällig beim Ergebnis von Wette 2.
+          // In jeder Hochkant-Runde auch diesen Platz prüfen, ohne die Warteschlange zu verändern.
+          if (phase === 'fertig' && innerHeight > innerWidth) {
+            const notice = __MA.ui.noticeEl;
+            const vorher = Array.from(notice.childNodes);
+            const hinweis = document.createElement('div');
+            hinweis.className = 'toast toast-info';
+            hinweis.append('Ein Passant fragt', document.createElement('br'), 'nach der Kameratechnik', document.createElement('br'), 'und bekommt Kaugummis.');
+            notice.replaceChildren(hinweis);
+            for (const x of window.__kpAutomat()) befunde.add(`Ergebnis mit drei Zeilen: ${x}`);
+            notice.replaceChildren(...vorher);
+          }
+          // (die Erklärung sechs Bilder lang, dann vier Ziehungen, und der Ausgang, wie er auch kommt)
+          if (phase === 'angebot' && gesehen.angebot >= 6) kg.press();
+          else if (phase === 'ziehen' && gesehen.ziehen <= 8) kg.press();
+          else if (phase === 'ziehen') kg.result(nr % 2 ? 'ja' : 'nein');
+          else if (phase === 'fertig' && gesehen.fertig >= 4) break;
+        }
+        kg.cutShort();
+        g.world.release();
         __MA.step(0.5, 1 / 30, false);
-      });
+        if (Math.min(...Object.values(gesehen)) < 1) befunde.add(`nicht jeder Abschnitt war zu sehen (${JSON.stringify(gesehen)})`);
+        return [...befunde];
+      }, nr);
+      if (aus.length) schlecht.push(`${width} × ${height}, Wette ${nr}: ${aus.join(', ')}`);
     }
   }
-  pruefe(!schlecht.length, `Handy: Die Wette am Automaten verdeckt Mini Adams Augen (${schlecht.join(' · ')})`);
+  pruefe(!schlecht.length, `Handy: Am Kaugummiautomaten passt nicht alles ins Bild (${schlecht.join(' · ')})`);
+  await page.evaluate(() => document.documentElement.style.removeProperty('--font'));
   await page.setViewportSize({ width: 375, height: 553 });
 
   schritt = 'Handy hochkant: Weihnachtsmarkt';

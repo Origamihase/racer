@@ -286,14 +286,18 @@ export class Saum {
     const beet = new Beet(this.ref);
     const s0 = Math.max(p.a, r * BEET);
     const s1 = Math.min(p.b, (r + 1) * BEET);
-    const { asphalt, edge, limit, blocked } = p.rand;
+    const { asphalt, edge, limit, blocked, gepflegt } = p.rand;
     const rnd = mulberry32(hashString(`saum${p.sec.s0}|${r}`));
     const setze = (side) => (blume, x, s, k, hoch, rot, farbe) => {
       const lim = limit(s, side);
       if ((side < 0 ? x < lim : x > lim) || blocked(x, s, 0.3)) return;
       beet.setze(blume, x, s, k, hoch, rot, farbe);
     };
-    for (const side of [-1, 1]) grasRand(rnd, s0, s1, side, asphalt, edge, setze(side));
+    // (nicht auf Gehwegen, in Vorgärten und in Häusern)
+    for (const side of [-1, 1]) {
+      const pflanze = setze(side);
+      grasRand(rnd, s0, s1, side, asphalt, edge, (blume, x, s, ...o) => gepflegt(x, s, side) || pflanze(blume, x, s, ...o));
+    }
     // um die Füße der Bäume und Büsche am Rand
     const L = p.props;
     for (let i = 0; i < L.length; i += STRIDE) {

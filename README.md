@@ -36,6 +36,9 @@ Auch [auf den Feldern](plan/GEGENDEN.md#was-auf-den-äckern-wächst) wächst, wa
 Hopfen am hohen Draht in der Hallertau, Lavendel in der Provence. Der Mais steht über Kopf, das Korn hüfthoch.
 [Auf den Weiden](plan/GEGENDEN.md#was-auf-den-weiden-steht) stehen die Tiere der Gegend, alle aus Plüsch: Schwarzbunte
 in der Marsch, Heidschnucken in der Heide, Hochlandrinder in Schottland, und in Polen nisten Störche.
+Und [die Dörfer am Straßenrand](plan/GEGENDEN.md#die-dörfer) sind gebaut wie dort: Reetdächer in der Marsch, Fachwerk in Hessen,
+Falunrot in Schweden, Trulli in Apulien und rote Scheunen in Wisconsin. Berge, Wälder und Felder folgen auch in Übersee
+echten Höhen- und Satellitendaten.
 Die Tasten <kbd>V</kbd> und <kbd>F</kbd> wechseln die Perspektive und schalten das Vollbild um.
 Mit <kbd>F8</kbd> erscheinen oben links die gerenderten Bilder pro Sekunde und die interne Auflösung.
 Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerenderten Pixeln verwenden.
@@ -69,16 +72,25 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   schreiben, stand so in den echten Streams ([plan/SPENDENTEXTE.md](plan/SPENDENTEXTE.md)). Fürs Fahren selbst zahlt
   niemand. Aber wer flott, knapp und sauber fährt, hat einen gut gelaunten Chat, und der gibt gern.
 - **Fundstücke:** Zuschauer schenken Mini Adam Mysteryboxen, in der Packstation wartet ein Paket, und wer in einem Ort
-  vor einem kleinen Laden hält oder am Weihnachtsmarkt einparkt, macht einen Mitleidskauf. Alles davon kam in
+  vor einem kleinen Laden hält oder hinter dem Brunnen einparkt, macht einen Mitleidskauf. Alles davon kam in
   Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)). Der Chat feiert jeden Mitleidskauf und jede
   Runde Automaten-TV am Kaugummiautomaten so begeistert wie eine Folge BrunnenTV, und neue Zuschauer kommen dazu.
+- **Mitleidskauf in jedem Ort:** Rechts hinter dem Brunnen ist eine Parklücke mit einem weißen P frei, das ganze Jahr.
+  Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy „Einparken“. Der Wagen setzt
+  rückwärts in die Lücke. Erst dann steigt Mini Adam aus und kauft etwas, mit Sätzen, die in Adams Streams wirklich fielen.
+  Danach parkt der Wagen selbst aus, und du kannst weiterfahren. An der Lücke steht einer von 13 Läden, von der Bäckerei
+  bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, gibt es genau das. Am Scambetrugsstand packt Mini
+  Adam seine Scambetrugstüte gleich aus.
+- **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
+  <kbd>E</kbd>, dann hält der Chat eine der sechs Wetten dagegen, die am 24.03.2022 in Dillich liefen. Im Automaten dreht
+  sich eine Scheibe, und bei jedem Druck fällt heraus, was gerade über dem Loch liegt. Jede Wette hat ihren eigenen
+  Kniff: den richtigen Moment treffen, leere Fächer auslassen oder sie sich merken, immer schneller werden, im Takt
+  bleiben, vorausdenken. Eine Tafel daneben macht es vor und zeigt, wie es steht. Was schon geschafft ist, steht im
+  Kaugummi-Heft bei den BrunnenTV-Folgen.
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
-  Rechts hinter dem Brunnen parken Autos. Das Sprachstudio kündigt die freie Lücke mit dem weißen P an und sagt kurz
-  davor, was zu tun ist: Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy
-  „Einparken“.
-  Der Wagen setzt rückwärts in die Lücke. Erst dann steigt Mini Adam aus und macht an der ersten Hütte einen
-  Mitleidskauf mit Sätzen, die in Adams Streams wirklich fielen. Danach parkt der Wagen selbst aus und du kannst weiterfahren.
+  Den Mitleidskauf macht Mini Adam dort an der ersten Hütte statt im Laden. Das Sprachstudio kündigt die freie Lücke an und
+  sagt kurz davor, was zu tun ist.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
   eine Minute lang ganz links fahren. Geld bringt das keins – aber wer die Spur nutzt, macht den Chat
@@ -107,8 +119,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **Das Sprachstudio** (🎧) sagt Mini Adam etwa einmal pro Minute ins Ohr, wie der Chat gerade drauf ist,
   und bei einer richtig großen Spende ruft es „Alter!“. Eine Anzeige für die Chat-Stimmung gibt es mit
   Absicht nicht – man muss hinhören und den Chat lesen.
-  Kurz nach dem Start liest es die fünf Jobs des Streams vor, und am Kaugummiautomaten erklärt es, worum gewettet
-  wird, wie man die Wette annimmt, was ein Scambetrug ist und wie es ausging.
+  Kurz nach dem Start liest es die fünf Jobs des Streams vor. Am Kaugummiautomaten erklärt es, was zu tun ist und wann
+  man drückt, gibt Tipps und sagt den Ausgang an.
 - **Sync-Code:** Gleich nach „Partypeople!“ und nach jedem Funkloch (höchstens drei je Stunde) sagt Mini Adam
   „Gebt mir eine 3482.“ – mit dem Delay des Streams schreiben viele Zuschauer die Zahl zurück, ein paar Trolle eine
   andere. Damit ließ sich früher die Aufnahme mit dem Chat abgleichen.
@@ -161,7 +173,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Hupen (Brunnen und Elsa grüßen) | Leertaste | A | 📯 |
 | Scheibenwischer von Hand | X | X | 🌧️ |
 | Megafon | H | Y | 📢 |
-| Aktion am Weihnachtsmarkt | E | RB | 🅿️ Einparken |
+| Aktion (für den Mitleidskauf neben der freien Parklücke anhalten) | E | RB | 🅿️ Einparken |
 | Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen |
 | BrunnenTV unterwegs (neben einem Brunnen anhalten) | E oder B | RB | ⛲ BrunnenTV hier |
 | Kaugummiautomat | E oder K | RB | 🍬 Kaugummi ziehen |

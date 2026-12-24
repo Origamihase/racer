@@ -1117,7 +1117,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
   {
     const WAGEN = /\bWischer\b|^Wisch!|\bHände am Lenkrad\b|\bam Steuer!|\bMini Adam (im Auto|im Trockenen)\b|\bschon im Tesla\b|^Fenster zu!/;
     const sagt = ['ambient', 'cheerful', 'restless', 'meme', 'rain', 'rainStart', 'rainEnd'].flatMap((name) => CHAT[name].filter((l) => WAGEN.test(eigen(l))).map((l) => [name, l]));
-    for (const [name, line] of sagt) ok(tags(line).includes('wagen'), `${name}: „${line}“ kommt auch, wenn das Bild den Wagen nicht zeigt (Stichwort [wagen] fehlt)`);
+    // cockpit setzt wagen voraus und schließt zusätzlich die Drohne und den Ladestopp aus.
+    for (const [name, line] of sagt) ok(tags(line).some((k) => k === 'wagen' || k === 'cockpit'), `${name}: „${line}“ kommt auch, wenn das Bild den Wagen nicht zeigt (Stichwort [wagen] oder [cockpit] fehlt)`);
     ok(sagt.length >= 11, `Nur ${sagt.length} Zeilen reden vom Wischer oder von Mini Adam im Wagen – sucht der Prüfstand noch?`);
   }
   // Welche Tageszeit gerade ist, weiß keine Zeile ohne ihr Stichwort: Feierabend und heute Abend gibt es sonst nur am Ende
@@ -1344,14 +1345,14 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/(?<!würde jetzt )\b(schön|bitte) rechts (bleiben|fahren)\b/i, ['ab', 'linkszu']],
       [/\bgleich (die|eine) Rechnung\b/, ['nah']],
       [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
-      [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
+      [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['advent']],
       // (das durchgestrichene Ortsschild steht am Ende des Orts, nicht mittendrin: Code-Audit 11 R78-A15, 24.12.2026)
       [/\bOrtsschild durchgestrichen\b/, ['ortsende']],
       // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)
       [/\bSelbst aus der Pampa\b/, ['land']],
-      // (OMI, der Mittelbildschirm und der Wunsch nach der Drohne: nur, solange das Bild das Cockpit zeigt. Code-Audit 11
+      // (OMI, der Mittelbildschirm, die Hände am Lenkrad und der Wunsch nach der Drohne: nur, solange das Bild das Cockpit zeigt. Code-Audit 11
       // R74-A3, 24.12.2026)
-      [/\bWann wieder Drohne\b|\bOMI guckt\b|\bRückfahrkamera an\b/, ['cockpit']],
+      [/\bWann wieder Drohne\b|\bOMI guckt\b|\bRückfahrkamera an\b|\bHände am Lenkrad\b/, ['cockpit']],
       // (nach dem Lied fragt nur, wer eins hört: Code-Audit 11 R76-A2, 24.12.2026)
       [/\b(läuft|spielt)\b.*\bRadio\?/, ['radio']],
       // (der Chat bietet gerade – offen heißt nur, dass er darf: Code-Audit 11 R76-A6, 24.12.2026)

@@ -3,11 +3,13 @@
 //   1. Plan der Welt: nur deutsche Orte, rund ein Drittel, fest je Ort; die drei echten (Gifhorn, Alsfeld mit der
 //      kaputten rechten Säule, Borken (Hessen) mit dem Siebenfachen aus Dillich); Abstand zu Platz, Ladepark & Co.
 //   2. Runde: anhalten, K, Ziehungen aus der Kasse (Rechnung „Kaugummiautomat“), Ausgang der Wiki-Wetten
-//   3. Wette mit der Hupe: Gewinn als Spende, Verlust ohne eigenes Geld; ohne Hupe Kanalpunkte
-//   4. Geschicklichkeitsspiel „30 Kaugummis“: jede Ziehung ein K, Frist
+//   3. Die Wette gilt immer: geschafft als Spende, sonst ohne eigenes Geld; die Hupe ist dieselbe Taste wie K
+//   4. Start, Uhr und Fristen; drückt niemand, zieht Mini Adam selbst, und nie steht etwas still
 //   5. Im Minus bleibt der Automat zu; Alsfeld: aus der rechten Säule kommt nie etwas
-//   6. Kaugummi-Heft im Spielstand (cleanHeft), Zufall je Stream (gleiche Saat, gleiche Runde)
-//   7. Im Spiel: Taste, Knopf, Rechnung, Abspann, Szenen ruhen
+//   6. Kaugummi-Heft im Spielstand (cleanHeft), welche Wette dran ist, Zufall je Stream (gleiche Saat, gleiche Runde)
+//   7. Im Spiel: Taste, Knopf, Rechnung, Abspann, Szenen ruhen; Automaten-TV; der Tipp vorweg
+//   8. Das Heft im Album   9. Was der Rand sagt, steht dort auch, und was die Tafel zeigt
+// Die Drehscheibe und wie schwer die Wetten sind: tools/drehscheibe-test.mjs.
 import { readFileSync } from 'node:fs';
 import { Trip, PROFILES } from '../src/game/trip.js';
 import { findPlace, places, townLen, spotIn } from '../src/map/graph.js';
@@ -16,7 +18,8 @@ import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
 import { chargeOf } from '../src/world/xxl/charge.js';
 import { camerasOf } from '../src/world/xxl/blitzer.js';
 import { AUTOMAT, ECHT, KAMMER, automatOf, automatenOrte, hatAutomat, nebenAutomat, automatFrei } from '../src/world/xxl/kaugummi.js';
-import { Kaugummi, KG, KG_WETTEN, KG_TEXT, AUTOMATEN_TV, EINSATZ, TIPP, chanceJa, heftCounts, dingName } from '../src/game/kaugummi.js';
+import { Kaugummi, KG, KG_WETTEN, KG_TEXT, KG_RUF, AUTOMATEN_TV, TIPP, HEFT_KAMMERN, heftCounts, dingName } from '../src/game/kaugummi.js';
+import { KG_KAPUTT, KG_FOLGE } from '../src/game/kaugummiwetten.js';
 import { REDE } from '../src/game/automatenrede.js';
 import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
@@ -30,6 +33,7 @@ import { AKTIONEN, TOUCH_BUTTONS } from '../src/ui/touch.js';
 import { mulberry32, makeStream } from './stream-sim.mjs';
 import { Speech } from '../src/speech.js';
 import { installDom, node, all } from './lib/fakedom.mjs';
+import { automatIn, host, runde, spieler } from './lib/kaugummirunde.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -51,33 +55,16 @@ for (const k of Object.keys(ECHT)) ok(hatAutomat(places.find((p) => p.key === k)
 ok(ECHT['Borken (Hessen)'].kammern.length === 7, 'Borken (Hessen): der Siebenfach-Automat aus Dillich');
 ok(ECHT.Alsfeld.defekt === ECHT.Alsfeld.kammern.length - 1, 'Alsfeld: die rechte Säule ist kaputt');
 
-/** Fährt eine Reise (Saat 5) bis in den Ort target und gibt die Ortsdurchfahrt samt allen unterwegs gesehenen zurück. */
-function fahrt(target) {
-  Math.random = mulberry32(5);
-  const trip = new Trip({ rng: Math.random });
-  const want = findPlace(target);
-  trip.setTarget(want);
-  let sAt = trip.s;
-  let sec = null;
-  const seen = new Set();
-  for (let i = 0; i < 200000 && !sec; i++) {
-    sAt += 5;
-    trip.update(sAt, autoTarget(trip));
-    for (const c of trip.cur.sections) if (c.kind === 'stadt' && !c.start) seen.add(c);
-    sec = trip.cur.sections.find((c) => c.kind === 'stadt' && c.place === want && !c.start) || null;
-  }
-  return { sec, seen: [...seen] };
-}
 const echt = {};
 const alleSecs = [];
 for (const name of ['Gifhorn', 'Alsfeld', 'Borken (Hessen)']) {
-  const { sec, seen } = fahrt(name);
+  const { sec, a, seen } = automatIn(name);
   alleSecs.push(...seen);
-  const a = automatOf(sec);
   echt[name] = { sec, a };
   ok(a && a.echt === ECHT[name].echt, `${name}: der echte Automat steht im Ort`);
   ok(a === automatOf(sec), `${name}: derselbe Abschnitt bekommt denselben Automaten`);
 }
+Math.random = mulberry32(5);
 {
   // Gifhorn: nah am Platz des Ziels (Supermarkt-Parkplatz am 06.02.2022)
   const { sec, a } = echt.Gifhorn;
@@ -138,52 +125,12 @@ for (const name of ['Gifhorn', 'Alsfeld', 'Borken (Hessen)']) {
   ok(!nebenAutomat(a, a.s + AUTOMAT.stop.at, 5.5, 0), 'auf der Gegenspur: kein Automat');
 }
 
-// --- 2. Ein Spiel ohne Grafik für die Runde -----------------------------------------------------------------------------
-/** Ein kleiner Gastgeber: nur, was Kaugummi braucht; alles, was am Rand und im Chat ankommt, steht in log. */
-function host({ name = 'Borken (Hessen)', wallet = 0, money = 10, seed = 7, device } = {}) {
-  const { sec, a } = echt[name];
-  const log = { toast: [], chat: [], money: [], donate: [], cheer: [], wette: [], hold: 0, release: 0 };
-  const timers = [];
-  const g = {
-    running: true, over: null, tv: null, charging: null, halt: null, funkloch: 0, navi: { stopping: false }, touchUI: false, device,
-    t: 0, money, breakdown: {}, save: { wallet }, player: { x: 9, speed: 0 },
-    world: {
-      trip: () => ({ section: sec, s: a.s + AUTOMAT.stop.at }), stopping: () => false,
-      hold: () => log.hold++, release: () => log.release++,
-    },
-    ui: {
-      toast: (text, kind, key) => (log.toast.push({ text, kind, key }), { t: 3 }),
-      dropKey: () => {}, money: (v, label) => log.money.push({ v, label }), wette: (r) => log.wette.push(r), adam: () => {},
-    },
-    chat: (text, who) => log.chat.push({ text, who }),
-    later: (d, fn) => timers.push([g.t + d, fn]),
-    laterGeld: (d, euro, fn) => timers.push([g.t + d, fn]),
-    donate: (who, v, what, o) => log.donate.push({ who, v, o }),
-    eco: { cheer: (k) => log.cheer.push(k) },
-    hornKey: () => 'Leertaste',
-    audio: {},
-    sayHeld: () => {},
-    wetten: {},
-  };
-  const kg = new Kaugummi(g);
-  kg.reset(seed);
-  const step = (secs, keys = () => false) => {
-    for (let i = 0; i < secs * 30; i++) {
-      g.t += 1 / 30;
-      for (let k = timers.length - 1; k >= 0; k--) if (timers[k][0] <= g.t) timers.splice(k, 1)[0][1]();
-      if (keys(g.t)) kg.press();
-      kg.update();
-    }
-  };
-  return { g, kg, log, step, a, sec };
-}
-/** Startet die Runde an einem Automaten mit einer bestimmten Wette. */
-function runde(nr, opts = {}) {
-  const H = host(opts);
-  H.kg.wettenFor = () => KG_WETTEN.filter((w) => w.nr === nr);
-  return H;
-}
-
+// --- 2. Eine Runde (der Gastgeber dafür: lib/kaugummirunde.mjs) ----------------------------------------------------------
+const nah = (a, b) => Math.abs(a - b) < 1e-9;
+/** Spielt die Runde H ohne Taste zu Ende, höchstens secs Sekunden lang. */
+const zuEnde = (H, secs = 90) => {
+  for (let i = 0; i < secs * 30 && H.kg.on; i++) H.step(1 / 30);
+};
 {
   const H = host();
   H.step(0.2);
@@ -196,8 +143,7 @@ function runde(nr, opts = {}) {
   H.g.tv = null;
   ok(H.kg.press(), 'K startet die Runde');
   ok(H.kg.on && H.log.hold === 1, 'in der Runde steht der Wagen (world.hold)');
-  // (in der Runde bietet der Automat keine zweite an, und K gehört der laufenden: press() nimmt die Taste, pressInRun.
-  // Hier stand `!H.kg.press() === false` – dasselbe, nur verdreht; Audit 9, JM1)
+  // (in der Runde bietet der Automat keine zweite an, und K gehört der laufenden)
   ok(!H.kg.offer() && H.kg.press() === true, 'in der Runde: kein zweites Angebot, K gehört der laufenden Runde');
   H.step(60);
   ok(!H.kg.on && H.log.release === 1, 'nach der Runde darf der Wagen weiter');
@@ -207,177 +153,221 @@ function runde(nr, opts = {}) {
   ok(Math.abs(H.g.money - 10 + R.ausgaben) < 1e-9 && Math.abs(H.g.breakdown.Kaugummiautomat + R.ausgaben) < 1e-9, `jede Ziehung kostet aus der Kasse: ${H.g.money} · ${JSON.stringify(H.g.breakdown)}`);
   ok(H.log.cheer.includes('kaugummi'), 'der Chat freut sich über die Runde');
   // dieselbe Wette nie zweimal hintereinander
-  const first = H.kg.lastNr;
+  const erste = H.kg.last;
   H.kg.done = new WeakSet();
-  ok(H.kg.press() && H.kg.run.w.nr !== first, 'nächste Runde: eine andere Wette');
+  ok(H.kg.press() && H.kg.run.w !== erste, 'nächste Runde: eine andere Wette');
 }
 {
-  // jede Wette: Ausgang steht fest, Kosten passen zur Zahl der Ziehungen
+  // jede Wette, ohne dass jemand drückt: Sie endet, und die Kosten passen zur Zahl der Ziehungen
   for (const w of KG_WETTEN) {
-    if (w.mash) continue;
     const H = runde(w.nr);
     H.kg.press();
-    H.step(90);
-    const pulls = H.kg.stats.ziehungen;
+    zuEnde(H);
+    const { ziehungen, ausgaben, gewonnen } = H.kg.stats;
     ok(!H.kg.on, `Wette ${w.nr}: Runde endet`);
-    ok(pulls >= 1 && pulls <= w.n, `Wette ${w.nr}: ${pulls} Ziehungen (höchstens ${w.n})`);
-    ok(Math.abs(H.kg.stats.ausgaben - pulls * KAMMER[w.kammer].preis) < 1e-9, `Wette ${w.nr}: ${pulls} × ${KAMMER[w.kammer].preis} € = ${H.kg.stats.ausgaben}`);
-    ok(H.log.donate.length === 0, `Wette ${w.nr}: ohne Hupe keine Spende`);
+    ok(ziehungen >= 1 && ziehungen <= w.n, `Wette ${w.nr}: ${ziehungen} Ziehungen (höchstens ${w.n})`);
+    ok(nah(ausgaben, ziehungen * KAMMER[w.kammer].preis), `Wette ${w.nr}: ${ziehungen} × ${KAMMER[w.kammer].preis} € = ${ausgaben}`);
+    ok(H.log.donate.length === gewonnen, `Wette ${w.nr}: ${gewonnen ? 'geschafft' : 'nicht geschafft'}, ${H.log.donate.length} Spenden`);
   }
   // Wette 1 ist nach einer Ziehung entschieden
   const H = runde(1);
   H.kg.press();
-  H.step(20);
+  zuEnde(H);
   ok(H.kg.stats.ziehungen === 1, `Wette 1: genau eine Ziehung (${H.kg.stats.ziehungen})`);
 }
-{
-  // K macht schneller
-  const slow = runde(4);
-  slow.kg.press();
-  slow.step(KG.aus + KG.angebot + 8);
-  const fast = runde(4);
-  fast.kg.press();
-  fast.step(KG.aus + KG.angebot + 8, (t) => Math.round(t * 30) % 9 === 0);
-  ok(fast.kg.run === null || fast.kg.run.z.n > (slow.kg.run ? slow.kg.run.z.n : 99), `mit K schneller: ${fast.kg.run?.z.n} gegen ${slow.kg.run?.z.n}`);
-}
 
-// --- 3. Wette mit der Hupe ------------------------------------------------------------------------------------------------
+// --- 3. Die Wette gilt immer ----------------------------------------------------------------------------------------------
 {
-  // Alsfeld, Wette 2 an der kaputten rechten Säule: Der Scambetrug kommt sicher – Mini Adam gewinnt
-  const H = runde(2, { name: 'Alsfeld' });
+  // Alsfeld, die kaputte rechte Säule: Der Scambetrug kommt sicher, und um ihn wird gewettet – Mini Adam gewinnt
+  const H = host({ name: 'Alsfeld' });
   H.kg.press();
   H.step(KG.aus + 0.2);
-  ok(H.kg.run.phase === 'angebot', 'nach dem Aussteigen steht das Angebot am Rand');
-  ok(H.log.toast.some((x) => x.key === 'kaugummiWette' && /Hupen \(Leertaste\)/.test(x.text) && x.text.includes(KG_WETTEN[1].frage)), 'Angebot nennt die Wiki-Frage und die Hupe');
-  ok(H.kg.horn(), 'Hupe nimmt die Wette an');
-  ok(H.kg.run.accepted && H.kg.run.phase === 'ziehen', 'Wette gilt, es wird gezogen');
+  ok(H.kg.run.phase === 'angebot' && H.kg.run.w === KG_KAPUTT, 'nach dem Aussteigen steht die Wette da, in Alsfeld die um die kaputte Säule');
+  const T = H.kg.tafel();
+  ok(T.w.frage === KG_WETTEN[1].frage && /^Drück E\. /.test(T.regel) && T.stake === KG_KAPUTT.einsatz, `die Tafel nennt Taste und Einsatz: ${JSON.stringify([T.regel, T.stake])}`);
+  ok(!H.log.toast.some((x) => /Wette/i.test(x.text)), 'neben der Tafel steht die Wette nicht noch einmal am Rand');
+  ok(H.kg.horn(), 'die Hupe ist in der Runde dieselbe Taste');
+  ok(H.kg.run.phase === 'ziehen' && H.kg.run.spielt, 'ein Druck beendet die Erklärung, es wird gezogen');
   ok(H.kg.run.col === ECHT.Alsfeld.defekt, 'Alsfeld: gezogen wird an der kaputten Säule');
-  H.step(20);
-  ok(H.kg.stats.scam >= 1 && H.kg.stats.ziehungen === 1, `Alsfeld: die rechte Säule gibt nichts (${H.kg.stats.scam} Scambetrug)`);
-  ok(H.log.donate.length === 1 && H.log.donate[0].v === H.log.donate[0].v && H.log.donate[0].o.label === 'Wetten', `gewonnen: der Wettende zahlt als Spende ${JSON.stringify(H.log.donate)}`);
+  H.step(KG.los + 0.1);
+  H.kg.press();
+  zuEnde(H);
+  ok(H.kg.stats.scam === 1 && H.kg.stats.ziehungen === 1, `Alsfeld: die rechte Säule gibt nichts (${H.kg.stats.scam} Scambetrug)`);
+  ok(H.log.donate.length === 1 && H.log.donate[0].v === KG_KAPUTT.einsatz && H.log.donate[0].o.label === 'Wetten', `gewonnen: der Wettende zahlt als Spende ${JSON.stringify(H.log.donate)}`);
   ok(H.log.chat.some((c) => KG_TEXT.scamDefekt.includes(c.text)), 'der Chat kennt die kaputte Säule aus Alsfeld');
   ok(H.log.chat.some((c) => KG_TEXT.echt.alsfeld.includes(c.text)), 'der Chat erkennt den echten Automaten');
   ok(H.log.cheer.includes('scambetrug') && H.log.cheer.includes('wetteGewonnen'), 'Scambetrug und Gewinn bewegen den Chat');
-}
-{
-  // auf dem Handy steht die Wette kurz da: Betrag, die Frage wie vorgelesen, die Hupe, ohne den Namen. Der ganze Satz lag
-  // in 667 × 325 auf Mini Adams Augen (23.12.2026; am Bild misst es die Klick-Probe, vorDenAugen)
-  for (const w of KG_WETTEN) {
-    const H = runde(w.nr);
-    H.g.touchUI = true;
-    H.kg.press();
-    H.step(KG.aus + 0.2);
-    const text = H.log.toast.find((x) => x.key === 'kaugummiWette')?.text || '';
-    ok(text.includes(` ${fmtEuro(H.kg.run.stake)}: ${w.sag} `) && text.includes('Hupen (Leertaste)') && !text.includes(H.kg.run.name), `Wette ${w.nr} auf dem Handy: „${text}“`);
-  }
-}
-{
-  // verloren: kein eigenes Geld außer den Ziehungen
-  const H = runde(6, { name: 'Alsfeld' }); // gelbe Glibber aus der kaputten Säule: unmöglich
+  // die Runde danach geht dort um eine andere Kammer
+  H.kg.done = new WeakSet();
   H.kg.press();
-  H.step(KG.aus + 0.2);
-  H.kg.horn();
-  H.step(60);
-  // (der Eigentümer, 24.12.2026: Bei Automaten-TV ist die Stimmung so hoch wie bei BrunnenTV, auch wenn die Wette verloren ist)
-  ok(H.log.donate.length === 0 && H.log.cheer.filter((k) => k === 'kaugummi').length === 1 && !H.log.cheer.includes('wetteVerloren'), `verloren: keine Spende, der Chat freut sich trotzdem (${H.log.cheer})`);
-  ok(Math.abs(H.g.money - 10 + H.kg.stats.ausgaben) < 1e-9, 'verloren: nur die Ziehungen kosten');
-  ok(H.kg.stats.ziehungen === 9, `Wette 6 steht nach 9 Ziehungen ohne Gelb fest (${H.kg.stats.ziehungen})`);
+  ok(H.kg.run.w !== KG_KAPUTT && H.kg.run.w.kammer !== KG_KAPUTT.kammer && H.kg.run.col !== ECHT.Alsfeld.defekt, `Alsfeld, zweite Runde: Wette ${H.kg.run.w.nr} an Säule ${H.kg.run.col}`);
 }
 {
-  // Einsatz nach Chance; „Ja“-Chancen der Wetten wie im echten Stream klein (alle sechs gingen auf „Nein“ aus)
+  // verloren: kein eigenes Geld außer den Ziehungen (wer in der fünften Wette nur hämmert, erwischt ein leeres Fach)
+  const H = runde(5);
+  H.kg.press();
+  H.step(40, spieler(H.kg, 'haemmern'));
+  zuEnde(H);
+  // (der Eigentümer, 24.12.2026: Bei Automaten-TV ist die Stimmung so hoch wie bei BrunnenTV, auch wenn die Wette verloren ist)
+  ok(H.kg.stats.gewonnen === 0 && H.log.donate.length === 0 && H.log.cheer.filter((k) => k === 'kaugummi').length === 1 && !H.log.cheer.includes('wetteVerloren'), `verloren: keine Spende, der Chat freut sich trotzdem (${H.log.cheer})`);
+  ok(nah(H.g.money, 10 - H.kg.stats.ausgaben), 'verloren: nur die Ziehungen kosten');
+}
+{
+  // jede Wette lässt sich schaffen, und dann kommt genau ihr Einsatz als Spende, mit der Wette in Worten
   for (const w of KG_WETTEN) {
-    const p = chanceJa(w);
-    ok(p >= 0 && p <= 1, `Chance Wette ${w.nr}: ${p}`);
+    let H = null;
+    for (let seed = 1; seed <= 12 && !H?.kg.stats.gewonnen; seed++) {
+      H = runde(w.nr, { seed });
+      H.kg.press();
+      H.step(60, spieler(H.kg, 'geuebt', seed), 1 / 60);
+      zuEnde(H);
+    }
+    const D = H.log.donate;
+    ok(H.kg.stats.gewonnen === 1 && D.length === 1 && D[0].v === w.einsatz && D[0].o.label === 'Wetten' && !/\{/.test(D[0].o.line), `Wette ${w.nr} geschafft: Spende ${JSON.stringify(D)}`);
+    const { angebot } = KG_TEXT;
+    const mitFrage = H.log.chat.filter((c) => c.text.includes(w.frage));
+    ok(angebot.length > 2 && mitFrage.length === 1 && mitFrage[0].text.includes(w.seite === 'ja' ? 'Nein' : 'Ja'), `Wette ${w.nr}: Im Chat steht die Frage aus dem Wiki mit der Gegenseite: ${JSON.stringify(mitFrage)}`);
   }
-  ok(chanceJa(KG_WETTEN[0]) > 0.15 && chanceJa(KG_WETTEN[0]) < 0.35, `Wette 1 (rot): ${chanceJa(KG_WETTEN[0])}`);
-  ok(EINSATZ.every(([q, e], i) => i === 0 || (q > EINSATZ[i - 1][0] && e < EINSATZ[i - 1][1])), 'je unwahrscheinlicher, desto höher der Einsatz');
 }
 
-// --- 4. Geschicklichkeitsspiel ----------------------------------------------------------------------------------------------
+// --- 4. Start, Uhr und Fristen --------------------------------------------------------------------------------------------
 {
-  const w5 = KG_WETTEN.find((w) => w.mash);
-  ok(w5.nr === 5 && w5.secs < 180 && w5.n === 30, 'Wette 5: 30 Kaugummis, kürzere Frist als die drei Minuten');
-  // ohne K zieht Mini Adam selbst, aber gemächlich: Die Frist läuft ab, ohne dass er es schafft (17.12.2026: vorher
-  // wartete die Runde ohne K für immer)
-  // (über zwölf Saaten: Ein Scambetrug beendet auch diese Runde vorher, in 58 von 400 Runden schon vor der zehnten
-  // Ziehung; mit einer Saat hing es am Zufall des Automaten, 22.12.2026)
-  let ohneK = 0;
-  for (let seed = 1; seed <= 12; seed++) {
-    const O = runde(5, { name: 'Gifhorn', money: 50, seed });
-    O.kg.press();
-    O.step(KG.aus + 0.2);
-    O.kg.horn();
-    O.step(w5.secs + 4);
-    const { ziehungen, scam } = O.kg.stats;
-    if (!scam) ohneK++;
-    ok((scam || ziehungen >= 10) && ziehungen < 30 && O.kg.run?.ergebnis !== 'ja', `ohne K, Saat ${seed}: ${ziehungen} Ziehungen, ${scam} Scambetrug, nicht geschafft`);
-    ok(O.log.toast.some((x) => /Schnell! Jedes E/.test(x.text)), 'Geschicklichkeitsspiel: der Rand sagt nicht, dass E zu drücken ist');
-  }
-  ok(ohneK >= 1, 'ohne K: jede Runde endet mit einem Scambetrug (der Fall prüft die Frist nicht)');
-  // K in schnellem Takt: Mini Adam schafft alle 30 in der Frist – außer ein Scambetrug beendet die Runde vorher (einer von
-  // 25, also trifft es rund zwei von fünf Runden). Bis 22.12.2026 prüfte das eine einzige Runde auf 20 Ziehungen; mit der
-  // Verschiebung 5 kam der Scambetrug nach 18 (Rüttel-Probe).
-  let ohneScam = 0;
-  let mitScam = 0;
-  for (let seed = 1; seed <= 24; seed++) {
-    const H = runde(5, { name: 'Gifhorn', seed });
+  // der Druck, mit dem es losgeht, zieht noch nichts, auch nicht, wer gleich noch einmal drückt
+  const H = runde(4);
+  H.kg.press();
+  H.step(KG.aus + 0.1);
+  H.kg.press();
+  H.step(KG.los - 0.1, () => true);
+  ok(H.kg.run.phase === 'ziehen' && H.kg.run.pulls === 0, `in den ersten ${KG.los} s zählt kein Druck (${H.kg.run.pulls} Ziehungen)`);
+  H.step(0.3, () => true);
+  ok(H.kg.run.pulls >= 1, 'danach zählt er');
+}
+{
+  // wer die Erklärung wegdrückt, kann bald ziehen: höchstens zwei Sekunden nach K
+  const H = runde(1);
+  H.kg.press();
+  H.step(1.9, () => true);
+  ok(H.kg.run.phase === 'ziehen' && H.g.t >= H.kg.run.S.frei - 0.05, `nach 1,9 s: Phase ${H.kg.run.phase}`);
+}
+{
+  // die Uhr: Sie läuft ab dem Start, in der fünften Wette erst ab der ersten Ziehung, und wenn sie um ist, zählt nichts mehr
+  for (const w of KG_WETTEN.filter((x) => x.secs)) {
+    const H = runde(w.nr, { money: 50 });
     H.kg.press();
-    H.step(KG.aus + 0.2);
-    H.kg.horn();
-    H.step(w5.secs + 4, (t) => Math.round(t * 30) % 5 === 0);
-    const { ziehungen, scam, gewonnen } = H.kg.stats;
-    if (scam) mitScam++;
-    else ohneScam++;
-    ok(scam ? ziehungen <= 30 && !gewonnen : ziehungen === 30 && gewonnen === 1, `geschickt gedrückt, Saat ${seed}: ${ziehungen} Ziehungen, ${scam} Scambetrug, ${gewonnen ? 'gewonnen' : 'verloren'}`);
-    ok(!H.kg.run || H.kg.run.phase !== 'ziehen', `Saat ${seed}: Die Frist beendet das Ziehen nicht`);
+    H.step(KG.aus + 0.1);
+    H.kg.press();
+    H.step(2);
+    const T = H.kg.tafel();
+    ok(w.abDruck ? T.sek === w.secs : T.sek < w.secs - 1 && T.sek > w.secs - 2, `Wette ${w.nr}: Nach 2 s stehen ${T.sek} von ${w.secs} s auf der Uhr`);
+    if (w.abDruck) {
+      while (!H.kg.run.S.gut(Math.round(H.kg.run.S.lage(H.g.t - 0.04)))) H.step(1 / 30);
+      H.kg.press();
+    }
+    const ab = H.kg.run.uhrT;
+    for (let i = 0; i < 60 * 30 && H.kg.run?.ergebnis === null; i++) H.step(1 / 30);
+    const R = H.kg.run;
+    ok(R.ergebnis === 'nein' && Math.abs(H.g.t - ab - w.secs) < 0.5, `Wette ${w.nr}: Ausgang ${R.ergebnis} nach ${(H.g.t - ab).toFixed(1)} s (Uhr ${w.secs} s)`);
+    const n = R.pulls;
+    H.kg.press();
+    ok(R.pulls === n && R.phase === 'fertig', `Wette ${w.nr}: Nach dem Ausgang wird noch gezogen`);
   }
-  ok(ohneScam >= 4 && mitScam >= 2, `geschickt gedrückt: ${ohneScam} Runden ohne Scambetrug, ${mitScam} mit (der Fall prüft nichts)`);
-  // langsam gedrückt: zu wenige
-  for (let seed = 1; seed <= 12; seed++) {
-    const L = runde(5, { name: 'Gifhorn', seed });
-    L.kg.press();
-    L.step(KG.aus + KG.angebot + 0.2);
-    L.step(w5.secs + 3, (t) => Math.round(t * 30) % 45 === 0);
-    ok(L.kg.stats.ziehungen < 30 && L.log.toast.some((x) => /\d Ziehung/.test(x.text)), `langsam, Saat ${seed}: ${L.kg.stats.ziehungen} Ziehungen, Abrechnung am Rand`);
+  ok(KG_WETTEN[4].abDruck && KG_WETTEN[4].secs < 180 && KG_WETTEN[4].n === 30, 'Wette 5: 30 Kaugummis, kürzere Frist als die drei Minuten');
+}
+{
+  // Drückt niemand, zieht Mini Adam selbst (bis 17.12.2026 wartete die fünfte Wette ohne K für immer), und drückt einer
+  // nicht weiter, übernimmt er nach der Frist der Wette
+  for (const w of KG_WETTEN) {
+    const H = runde(w.nr, { money: 50 });
+    H.kg.press();
+    H.step(KG.aus + KG.angebot + 0.1);
+    ok(H.kg.run.phase === 'ziehen' && !H.kg.run.spielt, `Wette ${w.nr}: Ohne Druck beginnt es nach ${KG.angebot} s von selbst`);
+    for (let i = 0; i < 12 * 30 && !H.kg.run.pulls; i++) H.step(1 / 30);
+    const R = H.kg.run;
+    ok(R.pulls === 1 && !R.spielt, `Wette ${w.nr}: Mini Adam zieht nicht selbst`);
+    if (w.n === 1 || w.secs) continue;
+    const S = runde(w.nr, { money: 50 });
+    S.kg.press();
+    S.step(KG.aus + 0.1);
+    S.kg.press();
+    const frei = S.kg.run.S.frei;
+    S.step(frei - S.g.t + w.frist - 0.3);
+    ok(S.kg.run.pulls === 0 && S.kg.tafel().uhr < 0.15, `Wette ${w.nr}: ${w.frist} s Zeit für die Ziehung, die Uhr der Tafel steht bei ${S.kg.tafel().uhr}`);
+    S.step(0.6);
+    ok(S.kg.run.pulls === 1, `Wette ${w.nr}: Nach der Frist zieht Mini Adam (${S.kg.run.pulls} Ziehungen)`);
   }
+}
+{
+  // Was gerade fällt, zählt schon: Steht damit der Ausgang fest, zieht kein Druck mehr eine Münze ein
+  let n = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const H = runde(5, { seed });
+    H.kg.press();
+    H.step(60, spieler(H.kg, 'haemmern'), 1 / 60);
+    zuEnde(H);
+    const { ziehungen, scam } = H.kg.stats;
+    ok(scam === 1, `Wette 5, Saat ${seed}: ${scam} leere Fächer in ${ziehungen} Ziehungen, nach dem ersten ist Schluss`);
+    n++;
+  }
+  ok(n === 20, 'geprüft');
 }
 
 // --- 4b. Es passiert immer etwas (der Besitzer, 17.12.2026: „Automaten TV läuft ziemlich lange, ohne, dass etwas
 // passiert“) ------------------------------------------------------------------------------------------------------------
-// Ohne jede Taste (kein K, keine Hupe), über viele Saaten und jede Wette: Die Runde endet, das Warten bis zur ersten
-// Münze bleibt kurz, zwischen zwei Ziehungen steht nichts still, und auch die längste Wette ist bald durch.
-const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
+// Ohne jede Taste (kein K, keine Hupe), über viele Saaten und jede Wette: Sobald Mini Adam draußen ist, steht die Tafel da
+// und macht mehrmals vor, wie es geht. Die Scheibe dreht sich dabei weiter, zwischen zwei Ziehungen bleibt es kurz, und auch
+// die längste Runde ist bald durch.
+const STILL = { tafel: 1.5, vormachen: 2, start: 11.5, luecke: 4.2, steht: 2.3, runde: 32 };
 {
-  for (const w of KG_WETTEN) {
-    let langste = 0;
-    let erste = 0;
-    let gap = 0;
+  for (const w of [...KG_WETTEN, KG_KAPUTT]) {
+    const wo = `Wette ${w.nr}${w.kaputt ? ' in Alsfeld' : ''}`;
+    const L = { tafel: 0, vormachen: Infinity, start: 0, luecke: 0, steht: 0, runde: 0 };
     let offen = 0;
     for (let seed = 1; seed <= 25; seed++) {
-      const H = runde(w.nr, { seed, money: 50 });
+      const H = runde(w.nr, { wette: w, name: w.kaputt ? 'Alsfeld' : undefined, seed, money: 50 });
       H.kg.press();
-      let t = 0;
-      let last = null;
-      let ende = null;
+      const t0 = H.g.t;
+      let [tafel, vor, druck, letzte, ende] = [null, 0, -Infinity, null, null];
+      let [lage, seit] = [NaN, H.g.t];
       for (let i = 0; i < 120 * 30 && H.kg.on; i++) {
         H.step(1 / 30);
-        t += 1 / 30;
+        const { t } = H.g;
         const R = H.kg.run;
         if (!R) break;
-        if (R.cur && last === null) erste = Math.max(erste, t);
-        if (R.phase === 'ziehen') {
-          if (R.cur) last = t;
-          else if (last !== null) gap = Math.max(gap, t - last);
+        const T = H.kg.tafel();
+        if (T && tafel === null) tafel = t - t0;
+        if (R.phase === 'angebot' && R.druckT !== druck) {
+          druck = R.druckT;
+          if (druck > 0) {
+            vor++;
+            if (!w.kaputt) ok(R.S.treffer === vor, `${wo}, Saat ${seed}: Die Tafel verfehlt das Ziel bei Druck ${vor}`);
+          }
         }
-        if (R.phase === 'fertig' && ende === null) ende = t;
+        if (R.phase === 'ziehen' && R.letzte && R.letzte.t0 !== letzte) {
+          if (letzte === null) L.start = Math.max(L.start, t - t0);
+          else L.luecke = Math.max(L.luecke, R.letzte.t0 - letzte);
+          letzte = R.letzte.t0;
+        }
+        // (dreht sie sich, oder fällt gerade etwas?)
+        if (T && R.phase !== 'fertig') {
+          const l = R.S.lage(t);
+          if (l !== lage || R.faellt.length) seit = t;
+          lage = l;
+          L.steht = Math.max(L.steht, t - seit);
+        } else seit = t;
+        if (R.phase === 'fertig' && ende === null) ende = t - t0;
       }
       if (H.kg.on) offen++;
-      langste = Math.max(langste, ende ?? Infinity);
+      L.tafel = Math.max(L.tafel, tafel ?? Infinity);
+      L.vormachen = Math.min(L.vormachen, vor);
+      L.runde = Math.max(L.runde, ende ?? Infinity);
     }
-    ok(offen === 0, `Wette ${w.nr} ohne Taste: ${offen} von 25 Runden enden nie`);
-    ok(erste <= STILL.bisMuenze, `Wette ${w.nr}: erst nach ${erste.toFixed(1)} s die erste Münze (höchstens ${STILL.bisMuenze} s)`);
-    ok(gap <= STILL.luecke, `Wette ${w.nr}: ${gap.toFixed(2)} s Stillstand zwischen zwei Ziehungen`);
-    ok(langste <= STILL.runde, `Wette ${w.nr}: Runde dauert bis ${langste.toFixed(1)} s bis zum Ausgang (höchstens ${STILL.runde} s)`);
+    ok(offen === 0, `${wo} ohne Taste: ${offen} von 25 Runden enden nie`);
+    ok(L.tafel <= STILL.tafel, `${wo}: Die Tafel steht erst nach ${L.tafel.toFixed(1)} s da (höchstens ${STILL.tafel} s)`);
+    ok(L.vormachen >= STILL.vormachen, `${wo}: Die Tafel macht es nur ${L.vormachen}-mal vor (mindestens ${STILL.vormachen}-mal)`);
+    ok(L.start <= STILL.start, `${wo}: erst nach ${L.start.toFixed(1)} s die erste Münze (höchstens ${STILL.start} s)`);
+    ok(L.luecke <= STILL.luecke, `${wo}: ${L.luecke.toFixed(2)} s zwischen zwei Ziehungen (höchstens ${STILL.luecke} s)`);
+    ok(L.steht <= STILL.steht, `${wo}: Die Scheibe steht ${L.steht.toFixed(2)} s lang (höchstens ${STILL.steht} s)`);
+    ok(L.runde <= STILL.runde, `${wo}: Runde dauert bis ${L.runde.toFixed(1)} s bis zum Ausgang (höchstens ${STILL.runde} s)`);
   }
 }
 
@@ -394,19 +384,26 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   // Reicht das Geld für irgendeine Wette hier, geht die Runde los, und zwar mit einer, die es bezahlen kann: Der Tipp
   // vorweg kommt ja schon, wenn es für die billigste reicht. (Bis 22.12.2026 fiel das Los auch auf eine zu teure –
   // „Kein Kleingeld“, der Automat war erledigt. Rüttel-Probe, Verschiebung 5: 4 € und die Wette für 6 €.)
+  // (in Alsfeld geht es zuerst um die kaputte Säule, eine einzige Wette für 20 Cent; hier zählen die danach)
+  const danach = (name, o = {}) => {
+    const H = host({ name, ...o });
+    if (name === 'Alsfeld') H.kg.last = KG_KAPUTT;
+    return H;
+  };
+  ok(host({ name: 'Alsfeld' }).kg.wettenFor(echt.Alsfeld.a).join() === [KG_KAPUTT].join(), 'in Alsfeld geht es zuerst um die kaputte Säule');
   for (const name of Object.keys(echt)) {
-    const preise = host({ name }).kg.wettenFor(echt[name].a).map((w) => Kaugummi.kosten(w)).sort((x, y) => x - y);
+    const preise = danach(name).kg.wettenFor(echt[name].a).map((w) => Kaugummi.kosten(w)).sort((x, y) => x - y);
     let zuTeuer = 0;
     for (const money of [...new Set([...preise, preise.at(-1) + 5])]) {
       for (let seed = 1; seed <= 20; seed++) {
-        const H = host({ name, money, seed });
+        const H = danach(name, { money, seed });
         H.kg.press();
         ok(H.kg.on && Kaugummi.kosten(H.kg.run.w) <= money, `${name}, ${money} € in der Kasse (Wetten ab ${preise[0]} €), Saat ${seed}: ${H.kg.on ? `Wette für ${Kaugummi.kosten(H.kg.run.w)} €` : JSON.stringify(H.log.toast.at(-1)?.text)}`);
         if (preise.at(-1) > money) zuTeuer++;
       }
     }
     ok(zuTeuer >= 20, `${name}: keine Wette je zu teuer (der Fall prüft nichts)`);
-    const L = host({ name, money: Math.round((preise[0] - 0.05) * 100) / 100 });
+    const L = danach(name, { money: Math.round((preise[0] - 0.05) * 100) / 100 });
     ok(L.kg.press() === true && !L.kg.on && L.log.toast.at(-1)?.text === KG_TEXT.kleingeld, `${name}, zu wenig für jede Wette: ${JSON.stringify(L.log.toast.at(-1)?.text)}`);
   }
   // Der Satz am Rand passt zum Konto (Audit 11 R8-C1, M3 aus Runde 7): „Im Minus …“ nur, wenn Guthaben samt Kasse im
@@ -439,14 +436,25 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   H.step(90);
   const h = heftOf(H.g.save);
   ok(h.z === H.kg.stats.ziehungen && h.r === 1 && h.s === H.kg.stats.scam, `Heft zählt: ${JSON.stringify(h)}`);
+  ok(h.v[4] === 1 && (h.g[4] || 0) === H.kg.stats.gewonnen && h.w === H.kg.stats.gewonnen, `Heft zählt die Wette 4: gespielt ${h.v[4]}, geschafft ${h.g[4] || 0}`);
   ok(h.o['Borken (Hessen)'] === h.z, 'Heft: Ziehungen je Ort');
   const back = cleanHeft(JSON.parse(JSON.stringify(h)));
   ok(JSON.stringify(back) === JSON.stringify(h), 'Heft übersteht Speichern und Laden');
   const c = heftCounts(back);
   ok(c.automaten === orte.length && c.benutzt === 1 && c.sorten > 0 && c.sorten <= c.alle, `Heft-Zahlen: ${JSON.stringify(c)}`);
-  const bad = cleanHeft({ z: 'x', s: -2, f: { 'bunt:rot': 3, x: 'y' }, o: [1, 2] });
-  ok(bad.z === 0 && bad.s === 0 && bad.f['bunt:rot'] === 3 && !('x' in bad.f) && Object.keys(bad.o).length === 0, `Heft: Unsinn fällt weg ${JSON.stringify(bad)}`);
-  ok(JSON.stringify(cleanHeft(null)) === JSON.stringify({ z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {} }), 'leeres Heft');
+  // das Heft lässt sich füllen: Zu jeder Sorte, die es zählt, gibt es eine Wette, in der sie kommt
+  for (const [k, K] of HEFT_KAMMERN) for (const f of Object.keys(K.farben)) ok(KG_WETTEN.some((w) => w.kammer === k && w.rad.farben[f] > 0), `Heft: ${dingName(k, f)} kommt in keiner Wette vor`);
+  ok(c.alle === HEFT_KAMMERN.reduce((n, [, K]) => n + Object.keys(K.farben).length, 0) && HEFT_KAMMERN.length === 3, `Heft: ${c.alle} Sorten aus ${HEFT_KAMMERN.length} Kammern`);
+  const bad = cleanHeft({ z: 'x', s: -2, f: { 'bunt:rot': 3, x: 'y' }, o: [1, 2], v: { 1: 2, 2: -1 }, g: 'x' });
+  ok(bad.z === 0 && bad.s === 0 && bad.f['bunt:rot'] === 3 && !('x' in bad.f) && Object.keys(bad.o).length === 0 && JSON.stringify([bad.v, bad.g]) === '[{"1":2},{}]', `Heft: Unsinn fällt weg ${JSON.stringify(bad)}`);
+  ok(JSON.stringify(cleanHeft(null)) === JSON.stringify({ z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {}, v: {}, g: {} }), 'leeres Heft');
+  // ein Heft von vor dem 24.12.2026 kennt die Zähler je Wette noch nicht: Alles andere bleibt, und die Runde läuft
+  const alt = { wallet: 0, kaugummi: { z: 12, s: 2, r: 2, w: 1, d: 0, f: { 'bunt:rot': 4 }, o: { Alsfeld: 12 } } };
+  const A0 = runde(1);
+  A0.g.save = alt;
+  A0.kg.press();
+  zuEnde(A0);
+  ok(alt.kaugummi.z === 13 && alt.kaugummi.r === 3 && alt.kaugummi.v[1] === 1 && alt.kaugummi.o.Alsfeld === 12, `altes Heft: ${JSON.stringify(alt.kaugummi)}`);
   ok(dingName('bunt', 'rot') === 'roter Kaugummi' && dingName('glibber', 'gelb') === 'gelbes Glibber-Spielzeug' && dingName('spielzeug', 'flummi') === 'Flummi', 'Namen der Dinge');
   // jedes Ding jeder Kammer, wie es im Heft beim Darüberfahren heißt (Code-Audit 11 R50-K1, 20.12.2026: „orangeer
   // Kaugummi“, „rosaer Kaugummi“, „lilaes Glibber-Spielzeug“ – die Endung hing auch an Farben auf -e und an den
@@ -463,14 +471,47 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
       ok(!/(?:e|a)e[rs]? /.test(name) && (!DINGE[k + ':' + f] || DINGE[k + ':' + f] === name), `Name im Heft: ${k}:${f} heißt „${name}“${DINGE[k + ':' + f] ? ` statt „${DINGE[k + ':' + f]}“` : ''}`);
     }
   }
-  // gleiche Saat, gleiche Runde
-  const A = runde(4, { seed: 11 });
-  const B = runde(4, { seed: 11 });
-  A.kg.press();
-  B.kg.press();
-  A.step(60);
-  B.step(60);
-  ok(JSON.stringify(A.kg.stats) === JSON.stringify(B.kg.stats) && A.log.chat.map((c) => c.text).join() === B.log.chat.map((c) => c.text).join(), 'gleiche Saat: gleiche Runde');
+  // gleiche Saat, gleiche Runde (wenn auch zur gleichen Zeit gedrückt wird)
+  for (const art of [null, 'gelegentlich']) {
+    const [A, B] = [0, 0].map(() => {
+      const G = runde(4, { seed: 11 });
+      G.kg.press();
+      G.step(60, art ? spieler(G.kg, art, 3) : undefined);
+      return G;
+    });
+    ok(A.kg.stats.ziehungen > 0 && JSON.stringify(A.kg.stats) === JSON.stringify(B.kg.stats) && A.log.chat.map((c) => c.text).join() === B.log.chat.map((c) => c.text).join(), 'gleiche Saat: gleiche Runde');
+  }
+}
+{
+  // Welche Wette dran ist: Erst lernt man alle kennen, die leichteste zuerst; danach kommen öfter die, die noch fehlen, und
+  // nie zweimal hintereinander dieselbe
+  ok([...KG_FOLGE].sort().join() === '1,2,3,4,5,6', `Reihenfolge ${KG_FOLGE}`);
+  for (let seed = 1; seed <= 5; seed++) {
+    const H = host({ seed, money: 1e4 });
+    const war = [];
+    const spiel = () => {
+      H.kg.done = new WeakSet();
+      H.kg.press();
+      const { w } = H.kg.run;
+      war.push(w.nr);
+      zuEnde(H);
+      return w.nr;
+    };
+    for (let i = 0; i < 6; i++) spiel();
+    // (Borken (Hessen) hat alle Kammern: der Siebenfache aus Dillich)
+    ok(war.join() === KG_FOLGE.join(), `Saat ${seed}: Die ersten sechs Wetten sind ${war}, gewollt ${KG_FOLGE}`);
+    // geschafft sind alle außer der zweiten
+    const h = heftOf(H.g.save);
+    h.g = { 1: 1, 3: 1, 4: 1, 5: 1, 6: 1 };
+    let n = 0;
+    for (let i = 0; i < 60; i++) {
+      if (spiel() === 2) n++;
+      delete h.g[2];
+    }
+    ok(war.every((nr, i) => nr !== war[i - 1]), `Saat ${seed}: zweimal hintereinander dieselbe Wette`);
+    // (jede sechste Runde wäre Zufall; öfter als jede zweite geht nicht, weil sich keine wiederholt)
+    ok(n >= 16 && new Set(war.slice(6)).size === 6, `Saat ${seed}: Die eine offene Wette kam in ${n} von 60 Runden`);
+  }
 }
 
 // --- 7. Im Spiel ------------------------------------------------------------------------------------------------------------
@@ -505,14 +546,16 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   g.ui.dropKey = drop;
   ok(g.automat && g.automat.a === a, 'Game.automat: die laufende Runde');
   ok(!g.wetten.quiet() && !g.akku.chargeOffer(), 'in der Runde: keine Spontan-Wette, kein Ladeangebot');
+  S.step(KG.aus + 0.3);
+  const erklaert = g.automat.phase;
   g.honk();
-  ok(g.automat.accepted || g.automat.phase === 'aus', 'die Hupe gehört in der Runde dem Automaten');
+  ok(erklaert === 'angebot' && g.automat.phase === 'ziehen', `die Hupe gehört in der Runde dem Automaten (${erklaert}, nach dem Hupen ${g.automat.phase})`);
   g.end('quit');
   ok(g.over.kaugummi && g.over.kaugummi.runden === 1, `Abspann: ${JSON.stringify(g.over.kaugummi)}`);
   ok(/kaugummi: input\.take\('kaugummi'\)/.test(src('main.js')), 'main.js reicht Taste K ans Spiel');
 }
 // --- 7c. Die Hinweise am Rand nennen die Taste des Geräts (Code-Audit 11 R40-E1, 20.12.2026: „🍬 Kaugummiautomat:
-// Taste K“, „daneben anhalten, dann K“ und „Jedes K eine Ziehung“ standen fest da – auch am Gamepad, das kein K hat
+// Taste K“, „daneben anhalten, dann K“ und im Minispiel „Jedes K eine Ziehung“ standen fest da – auch am Gamepad, das kein K hat
 // (dort zieht RB, der Knopf für BrunnenTV, game.js update), und auf Dvorak, wo die Taste K „T“ heißt).
 // Jeder Hinweis, der eine Taste nennt, nennt eine, die am Gerät des Spielers die Runde startet bzw. zieht.
 {
@@ -537,14 +580,14 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
       A.fahr(8.5);
       const vorn = A.log.toast.find((x) => x.key === 'kaugummi' && /daneben anhalten/.test(x.text));
       ok(vorn && namen.some((k) => vorn.text.endsWith(`daneben anhalten, dann ${k}`)), `${wo}: Tipp vorweg „${vorn && vorn.text}“ (erwartet … dann ${namen.join('/')})`);
-      // das Geschicklichkeitsspiel
-      const O = runde(5, { name: 'Gifhorn', money: 50, device });
-      O.kg.press();
-      O.step(KG.aus + 0.2);
-      O.kg.horn();
-      O.step(1);
-      const mash = O.log.toast.find((x) => /Schnell! Jedes /.test(x.text));
-      ok(mash && namen.some((k) => mash.text.includes(`Jedes ${k} eine Ziehung`)), `${wo}: Geschicklichkeitsspiel „${mash && mash.text}“ (erwartet Jedes ${namen.join('/')})`);
+      // die Tafel: Regel und Start
+      for (const w of [...KG_WETTEN, KG_KAPUTT]) {
+        const O = runde(w.nr, { wette: w, money: 50, device });
+        O.kg.press();
+        O.step(KG.aus + 0.2);
+        const T = O.kg.tafel();
+        ok(namen.includes(T.taste) && T.regel === w.regel.replace('{druck}', `Drück ${T.taste}`), `${wo}, Wette ${w.nr}: Tafel „${T.regel}“ mit der Taste ${T.taste} (erwartet ${namen.join('/')})`);
+      }
     }
   }
   setKeyLayout(null);
@@ -776,29 +819,32 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
   renderAlbum(page, { save, tab: 'kaugummi' });
   const text = page.textContent;
   ok(all(page).some((n) => n.dataset.value === 'kaugummi' && n.attrs['aria-pressed'] === 'true'), 'Album: Reiter „Kaugummi-Heft“ gewählt');
+  // (dieses Heft kennt die Zähler je Wette noch nicht)
+  ok(text.includes('Die sechs Wetten aus Dillich · 0 von 6 geschafft') && KG_WETTEN.every((w) => text.includes(w.ziel)), 'Heft: die sechs Wetten');
   ok(text.includes('12 Ziehungen') && text.includes('2 Scambetrüge') && text.includes('1 Wette gewonnen'), 'Heft: Zähler');
   ok(text.includes('rot ×4') && text.includes('Cola-Kugel ×6'), 'Heft: gezogene Sorten');
   ok(text.includes('Borken (Hessen) (7)') && /Alsfeld, 12\.02\.2022/.test(text), 'Heft: Orte und echte Automaten');
   ok(text.includes('Scambetrug liegt vor, wenn trotz eingeworfener Münze kein Automateninhalt gezogen werden kann'), 'Heft: die Definition aus dem Wiki');
+  const zwei = node('section');
+  renderAlbum(zwei, { save: { kaugummi: cleanHeft({ ...save.kaugummi, v: { 1: 3, 4: 1 }, g: { 1: 2 } }) }, tab: 'kaugummi' });
+  ok(zwei.textContent.includes('1 von 6 geschafft') && zwei.textContent.includes('2 von 3 geschafft') && zwei.textContent.includes('0 von 1 geschafft'), 'Heft: geschaffte Runden je Wette');
   const leer = node('section');
   renderAlbum(leer, { save: {}, tab: 'kaugummi' });
   ok(leer.textContent.includes('Noch leer'), 'leeres Heft: Hinweis, wo es Automaten gibt');
 }
-// --- 9. Was die Runde am Rand oben sagt, steht dort auch (Code-Audit 11 R50-K2, 20.12.2026: Nahm die Hupe die Wette an,
-// stellte `horn` „🤝 Wette gilt: …“ an den Rand, und gleich danach nahm `phase('ziehen')` alles mit dem Schlüssel
-// 'kaugummiWette' weg – auch diese Bestätigung; sie stand kein einziges Bild). Mit dem echten HUD (ui.js toast, dropKey,
-// tickNotices), jede Wette, mit und ohne Hupe, ohne K: Jeder Hinweis der Runde steht mindestens eine Sekunde, außer ein
-// neuerer der Runde mit demselben Schlüssel löst ihn ab (im Geschicklichkeitsspiel „Schnell! …“) oder er wartete aufs
-// Angebot (das Angebot selbst endet mit dem Ziehen). Ebenso, wenn der Automat zu bleibt (im Minus, im Plus unter den
-// Kosten): R50-K3 – stand der Wagen schon mit „🍬 Kaugummiautomat: Taste E“ daneben, nahm offerHint im nächsten Bild
-// alles mit dem Schlüssel 'kaugummi' weg, auch „🍬 Kein Kleingeld“, das start eben hingestellt hatte. Der Wagen steht
-// darum in jedem Fall erst 1,5 s mit dem Hinweis daneben, dann kommt K.
+// --- 9. Was die Runde am Rand oben sagt, steht dort auch (Code-Audit 11 R50-K2, 20.12.2026: Eine Bestätigung wurde im
+// selben Bild wieder weggenommen und stand kein einziges Bild). Mit dem echten HUD (ui.js toast, dropKey, tickNotices),
+// jede Wette, mit und ohne Druck: Jeder Hinweis der Runde steht mindestens eine Sekunde, außer ein neuerer der Runde mit
+// demselben Schlüssel löst ihn ab. Ebenso, wenn der Automat zu bleibt (im Minus, im Plus unter den Kosten): R50-K3 –
+// stand der Wagen schon mit „🍬 Kaugummiautomat: Taste E“ daneben, nahm offerHint im nächsten Bild alles mit dem
+// Schlüssel 'kaugummi' weg, auch „🍬 Kein Kleingeld“, das start eben hingestellt hatte. Der Wagen steht darum in jedem
+// Fall erst 1,5 s mit dem Hinweis daneben, dann kommt K.
 {
   const { installHud } = await import('./lib/fakedom.mjs');
   installHud();
   const { UI } = await import('../src/ui/ui.js');
   for (const w of KG_WETTEN) {
-    for (const [hupe, wallet, money] of [[false, 0, 50], [true, 0, 50], [false, 0, 0.05], [false, -5, 0]]) {
+    for (const [druck, wallet, money] of [[false, 0, 50], [true, 0, 50], [false, 0, 0.05], [false, -5, 0]]) {
       const H = runde(w.nr, { wallet, money });
       const hud = new UI(document.createElement('div'));
       const posted = [];
@@ -821,50 +867,89 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
       }
       H.kg.press();
       for (let i = 0; i < 90 * 30 && (H.kg.on || posted.some((p) => p.gone === null)); i++) {
-        if (hupe && H.kg.run && H.kg.run.phase === 'angebot' && H.g.t - H.kg.run.phaseT > 1) H.kg.horn();
+        if (druck && H.kg.run && H.kg.run.phase === 'angebot' && H.g.t - H.kg.run.phaseT > 1) H.kg.press();
         H.step(1 / 30);
         tick();
       }
       for (const p of posted) {
         const abgeloest = posted.some((q, j) => j > posted.indexOf(p) && q.key === p.key && q.at <= (p.gone ?? Infinity));
-        const angebot = p.text.startsWith('🎲 ') && p.text.includes('Annehmen');
         const stand = p.shown === null ? 0 : (p.gone ?? H.g.t) - p.shown;
-        ok(stand >= 1 - 1e-6 || abgeloest || angebot, `Wette ${w.nr}${hupe ? ' mit Hupe' : ''}, Konto ${wallet + money}: „${p.text.slice(0, 60)}“ stand ${stand.toFixed(2)} s am Rand`);
+        ok(stand >= 1 - 1e-6 || abgeloest, `Wette ${w.nr}${druck ? ' mit Druck' : ''}, Konto ${wallet + money}: „${p.text.slice(0, 60)}“ stand ${stand.toFixed(2)} s am Rand`);
       }
       if (wallet + money < Kaugummi.kosten(w)) ok(posted.some((p) => p.text.startsWith('🍬 Kein Kleingeld')), `Wette ${w.nr}, Konto ${wallet + money}: „Kein Kleingeld“ gesagt`);
     }
   }
 }
-// Bietet der Chat gerade, wenn das Angebot beginnt, steht die Wette trotzdem am Rand, bis gezogen wird. (Code-Audit 11
-// R72-A1, 23.12.2026, gefunden vom Grafik-Thread an einer roten Klick-Probe und von Codex genauso nachgestellt: Kamen ein
-// Gebot und ein Bieter-Chaos kurz davor, war sie bei allen sechs Wetten in keinem Bild des Angebots zu sehen.) Ohne Stimmen
-// dauert es am kürzesten: KG.angebot Sekunden.
+// Was zu tun ist, steht auf der Tafel (ui/automatentafel.js), solange Mini Adam draußen ist: in jedem Bild, und nichts am
+// Rand nimmt ihr den Platz. (Bis 24.12.2026 stand die Wette unter den Hinweisen oben. Code-Audit 11 R72-A1, 23.12.2026:
+// Kamen ein Gebot und ein Bieter-Chaos kurz davor, war sie bei allen sechs Wetten in keinem Bild zu sehen.) Mit dem echten
+// HUD: Die Texte stehen da, die Taste darin als Kappe, die sechs Wetten mit der, die dran ist.
 {
   const { UI } = await import('../src/ui/ui.js');
-  for (const w of KG_WETTEN) {
+  const kappe = (e) => all(e).filter((n) => n.className === 'hint-key').map((n) => n.textContent);
+  for (const w of [...KG_WETTEN, KG_KAPUTT]) {
     for (const touchUI of [false, true]) {
-      const H = runde(w.nr, { money: 50 });
-      H.g.touchUI = touchUI;
+      const wo = `Wette ${w.nr}${w.kaputt ? ' in Alsfeld' : ''}${touchUI ? ', Handy' : ''}`;
+      const H = runde(w.nr, { wette: w, name: w.kaputt ? 'Alsfeld' : undefined, money: 50, touchUI });
       const hud = new UI(document.createElement('div'));
+      const tafel = hud.automatentafel;
+      const an = () => !tafel.el.classList.contains('hidden');
       H.g.ui.toast = (...a) => hud.toast(...a);
       H.g.ui.dropKey = (key) => hud.dropKey(key);
+      hud.toast('🔨 kröte_mampft bietet 10 € → Fulda', 'info', 'auktion');
+      hud.toast('🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'info');
+      ok(!an(), `${wo}: Tafel ohne Runde`);
       H.kg.press();
-      let [angebot, zuSehen, danach] = [0, 0, 0];
-      for (let i = 1; H.kg.run && H.kg.run.phase !== 'ziehen' && i < 30 * 30; i++) {
-        if (i === 34) {
-          hud.toast('🔨 kröte_mampft bietet 10 € → Fulda', 'info', 'auktion');
-          hud.toast('🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'info');
-        }
+      const falsch = { angebot: 0, ziehen: 0, fertig: 0, sonst: 0 };
+      const gesehen = new Set();
+      for (let i = 0; i < 90 * 30 && H.kg.on; i++) {
         H.step(1 / 30);
         hud.tickNotices(1 / 30);
-        if (H.kg.run?.phase !== 'angebot') continue;
-        angebot++;
-        if (hud.notice?.text.startsWith('🎲 ')) zuSehen++;
-        else if (zuSehen) danach++;
+        const T = H.kg.tafel();
+        tafel.update(T);
+        const R = H.kg.run;
+        if (!T || !R) {
+          if (an()) falsch.sonst++;
+          continue;
+        }
+        const text = tafel.el.textContent;
+        const taste = touchUI ? 'Tippe' : 'Drück E';
+        const da = {
+          angebot: () => text.includes(w.ziel) && text.includes(w.regel.replace('{druck}', taste)) && text.includes(w.kniff) && text.includes(R.name) && text.includes(fmtEuro(R.stake)) && text.includes('Los!'),
+          ziehen: () => text.includes(w.ziel) && text.includes(w.regel.replace('{druck}', taste)) && text.includes(`von ${w.n}`),
+          fertig: () => text.includes(R.bilanz) && text.includes(R.geschafft ? 'Geschafft!' : 'Nicht geschafft') && text.includes(`Ziehung`),
+        }[T.phase]();
+        const tasten = T.phase === 'fertig' || touchUI ? [] : T.phase === 'angebot' ? ['E', 'E'] : ['E'];
+        if (!an() || !da || /[{}]|undefined|null|NaN/.test(text) || kappe(tafel.el).join() !== tasten.join()) falsch[T.phase]++;
+        gesehen.add(T.phase);
       }
-      ok(angebot >= KG.angebot * 30 - 2 && zuSehen >= (KG.angebot - 1.4) * 30 && !danach, `Wette ${w.nr}${touchUI ? ', Handy' : ''}: Der Chat bietet, sie steht in ${zuSehen} von ${angebot} Bildern des Angebots am Rand (danach ${danach} Bilder weg)`);
+      ok(gesehen.size === 3 && Object.values(falsch).every((n) => n === 0), `${wo}: Bilder, in denen auf der Tafel etwas fehlt: ${JSON.stringify(falsch)}, gesehen ${[...gesehen]}`);
+      const punkte = tafel.alle.map((e) => e.className.trim());
+      ok(punkte.filter((c) => /jetzt/.test(c)).length === 1 && /jetzt/.test(punkte[w.nr - 1]), `${wo}: Die Tafel zeigt als Nächste ${punkte}`);
+      ok(!an(), `${wo}: Die Tafel bleibt nach der Runde stehen`);
     }
   }
+}
+// Der Zuruf nach dem Druck stimmt: ein leeres Fach heißt Scambetrug, zu früh, zu spät und Treffer heißen so, und wo jedes
+// volle Fach recht ist, zählt die Tafel nur mit
+{
+  const rufe = new Map();
+  for (const w of KG_WETTEN) {
+    for (let seed = 1; seed <= 12; seed++) {
+      const H = runde(w.nr, { seed, money: 50, bild: (R) => {
+        const c = R?.phase === 'ziehen' && R.letzte;
+        if (!c || c === R.gesehen) return;
+        R.gesehen = c;
+        const soll = c.scam ? KG_RUF.leer : w.rad.ziel ? KG_RUF[c.urteil] : null;
+        const ist = R.ruf && R.ruf.t === c.t0 ? R.ruf : null;
+        ok((ist?.text ?? null) === soll && (!ist || ist.gut === c.gut), `Wette ${w.nr}: Nach „${c.urteil}“ ruft die Tafel ${JSON.stringify(ist)}`);
+        rufe.set(soll, (rufe.get(soll) || 0) + 1);
+      } });
+      H.kg.press();
+      H.step(40, spieler(H.kg, 'schwach', seed));
+    }
+  }
+  for (const text of Object.values(KG_RUF)) ok(rufe.get(text) > 0, `„${text}“ kam nie vor (der Fall prüft ihn nicht)`);
 }
 // alle Texte haben Bezug: Datum oder Ort der echten Streams stehen dabei
 ok(KG_TEXT.echt.gifhorn.some((t) => t.includes('06.02.2022')) && KG_TEXT.echt.dillich.some((t) => /Sieben/.test(t)), 'Chat kennt die echten Automaten');
