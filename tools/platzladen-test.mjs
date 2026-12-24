@@ -100,10 +100,10 @@ const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
     const danach = Marktkauf.prototype.danach(szene, GAGS.mitleid.laden);
     ok(danach.length >= 4 && danach.every((l) => !doppelt(l, saetze)), `„${e.t}“: Danach schreibt der Chat ${danach}`);
   }
-  // Wo Adam selbst etwas gekauft hat, gibt es genau das, in dem Laden dazu
+  // Was Adam selbst gekauft hat, steht immer zur Wahl. Ortsgebundene Dinge bleiben dort.
   for (const [key, { laden, t }] of Object.entries(LADEN_ORTE)) {
     const dinge = ladenDinge(laden, key);
-    ok(places.some((p) => p.key === key) && t.length && dinge.length === t.length && dinge.every((e) => t.includes(e.t) && e.laden === laden), `${key}: ${dinge.map((e) => e.t)} statt ${t}`);
+    ok(places.some((p) => p.key === key) && t.length && t.every((name) => dinge.some((e) => e.t === name)) && dinge.every((e) => (!e.ort || e.ort === key) && e.laden === laden && LADEN_SZENE[e.t]), `${key}: ${dinge.map((e) => e.t)} statt ${t}`);
   }
   // Was in der Scambetrugstüte sein kann
   for (const e of SCAMTUETE) ok(vorlesbar(e.satz) && !/\b(Sie|Ihnen|Ihre[mnrs]?)\b/.test(e.satz) && e.c && !doppelt(e.c, [e.satz]) && e.q, `In der Tüte „${e.t}“: „${e.satz}“`);

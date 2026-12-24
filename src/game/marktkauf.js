@@ -36,6 +36,7 @@ import { parkfahrt } from '../world/xxl/parkfahrt.js';
 import { hinweisTaste, tasteGesprochen } from '../ui/controls.js';
 import { DOCK, STOP } from '../world/xxl/charge.js';
 import { istZeit } from './festzeit.js';
+import { Kaufwahl } from './kaufwahl.js';
 import { FRIST } from './frist.js';
 import { MITLEID, MARKT } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
@@ -131,6 +132,7 @@ export class Marktkauf {
   /** Neuer Stream: kein Einkauf, nichts angesagt. */
   reset(seed) {
     this.rnd = folge((seed ^ 0x51c3) >>> 0);
+    this.wahl = new Kaufwahl(seed);
     this.chatRnd = folge((seed ^ 0x7a19) >>> 0);
     this.vor = stapel(wuerfel(this.chatRnd), GAGS.mitleid.vor);
     // was in den Scambetrugstüten steckt und was der Chat dazu ruft (eigener Zufall, wie oben)
@@ -357,10 +359,13 @@ export class Marktkauf {
     if (!dinge.length) return null;
     this.done.add(sec);
     const laden = this.laden(sec);
-    const what = g.gags.fund.laden[laden]((e) => dinge.includes(e));
+    const ziehe = g.gags.fund.laden[laden];
+    const damals = LADEN_ORTE[places[sec.place].key];
+    const wahl = dinge.length > 1 ? this.wahl.plane(dinge, damals?.laden === laden ? damals.t : null, ziehe) : null;
+    const what = wahl ? wahl.what : ziehe((e) => e === dinge[0]);
     const szene = szeneVon(laden, what);
     // (inhalt: was in der Scambetrugstüte ist, offen: seit wann sie offen ist)
-    this.run = { sec, b, laden, what, szene, inhalt: szene.auspacken ? this.tuete.drin((e) => istZeit(e.zeit)) : null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: this.danach(szene, GAGS.mitleid.vor), zeilen: 0, zuschauer: 0 };
+    this.run = { sec, b, laden, what, wahl, szene, inhalt: szene.auspacken ? this.tuete.drin((e) => istZeit(e.zeit)) : null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: this.danach(szene, GAGS.mitleid.vor), zeilen: 0, zuschauer: 0 };
     this.bereit = this.nebenLuecke = false;
     this.tipped.add(sec);
     const p = g.player;
@@ -378,6 +383,12 @@ export class Marktkauf {
     // Nur diesen Satz samt Untertitel zurücknehmen, alle anderen reden aus.
     if (this.ansageText) g.speech?.withdraw?.(this.ansageText);
     g.onMood?.('happy', 0.4);
+    if (wahl) {
+      const frage = wahl.auswahl.map((e, i) => (i + 1) + ') ' + e.t).join(' · ');
+      g.ui.toast('🗳️ Was soll es werden? ' + frage, 'info', 'kaufwahl', null, { ...FRIST.angebot(this.run.fahrt.ein), sofort: true });
+      // Nur in einer freien Lücke fragen. Die Stimmen im Chat warten nicht auf eine Ansage.
+      if (wahl.frage && g.speech && !g.speech.busy && !g.speech.queue?.length) this.sag('adam', wahl.frage, 'chat');
+    }
     return this.run;
   }
 
@@ -426,11 +437,28 @@ export class Marktkauf {
     return rest <= -KAUF.laenger || (rest <= 0 && !g.speech?.pending?.(S.text));
   }
 
+  // Die drei oder vier Stimmen ersetzen ebenso viele der ersten Drängler. Die letzte Stimme
+  // fällt vor dem Stillstand. Das Ergebnis ist schon zu sehen, bevor das Gespräch am Tresen beginnt.
+  abstimmen(R, t) {
+    const w = R.wahl;
+    const n = w.stimmen.length;
+    while (w.i < n && t >= (w.i + 1) * (R.fahrt.ein - 2) / n) {
+      this.say(w.stimmen[w.i++]);
+      R.zeilen++;
+    }
+    if (!w.fertig && t >= R.fahrt.ein - 1) {
+      w.fertig = true;
+      const text = '🗳️ Nr. ' + w.nummer + ' gewinnt · ' + R.what.t + ' · 2 von ' + n + ' Stimmen';
+      this.g.ui.toast(text, 'good', 'kaufwahl', null, { ...FRIST.jetzt, sofort: true });
+    }
+  }
+
   /** Wie an der Säule folgen Tacho, Räder, Rückfahrlicht und Kamera dem Wagen der Szene. */
   rangieren(R, t) {
     const g = this.g;
     const p = g.player;
     const rein = R.phase === 'einparken';
+    if (rein && R.wahl) this.abstimmen(R, t);
     const f = R.fahrt;
     const q = rein ? f.rein(t, R.pose) : f.raus(t, R.pose);
     const gear = rein && t >= f.vor && t < f.ein ? 'R' : 'D';
@@ -444,7 +472,7 @@ export class Marktkauf {
     p.braking = (rein && t > f.vor - 0.5 && t < f.vor + STOP.shift) || t > (rein ? f.ein : f.aus) - DOCK.down ? 1 : 0;
     if (rein && t >= f.ein) {
       R.geparkt = true;
-      R.chatT = g.t + DRAENGELN.ab;
+      R.chatT = g.t + (R.zeilen < DRAENGELN.auftakt ? DRAENGELN.ab : DRAENGELN.alle[0]);
       this.phase('aus');
       // Einmal je Stream fällt dem Chat der Karton auf, am Kaugummiautomaten oder hier.
       if (g.kaugummi && !g.kaugummi.kartonSaid) {
@@ -552,6 +580,7 @@ export class Marktkauf {
   /** Der Stream endet mitten im Einkauf: Bezahlt ist, was bezahlt ist. */
   cutShort() {
     if (this.run) {
+      if (this.run.wahl) this.g.ui.dropKey('kaufwahl');
       // Vor dem Abspann steht er wieder in der Fahrspur, ohne Sprung über den Bordstein.
       const p = this.g.player;
       p.x = 9;

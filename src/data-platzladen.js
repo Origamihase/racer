@@ -32,8 +32,8 @@ export const LADEN_ARTEN = {
 };
 
 /**
- * Wo Adam selbst etwas gekauft oder bestellt hat (Schlüssel: places[].key): laden – der Laden dazu, t – daraus kauft Mini
- * Adam dort etwas (EINKAEUFE). Überall sonst wählt world/kit/ladenwahl.js den Laden so, dass Nachbarorte
+ * Wo Adam selbst etwas gekauft oder bestellt hat (Schlüssel: places[].key): laden – der Laden dazu, t – diese Erinnerungen stehen
+ * dort zur Wahl (EINKAEUFE). Überall sonst wählt world/kit/ladenwahl.js den Laden so, dass Nachbarorte
  * verschiedene haben. Belege: data-funde.js und die Quellen in LADEN_SZENE.
  */
 export const LADEN_ORTE = {
@@ -210,10 +210,15 @@ export const LADEN_SZENE = {
   },
 };
 
-/** Was es im Laden dieser Art im Ort key zu kaufen gibt (EINKAEUFE): was Adam dort gekauft hat, sonst alles mit einer Szene. */
+/** Was es im Laden dieser Art im Ort key zu kaufen gibt (EINKAEUFE): örtliche Stücke und allgemeine mit einer Szene. */
 export function ladenDinge(laden, key) {
-  const nur = LADEN_ORTE[key]?.laden === laden ? LADEN_ORTE[key].t : null;
-  return EINKAEUFE.filter((e) => e.laden === laden && LADEN_SZENE[e.t] && (nur ? nur.includes(e.t) : !e.ort));
+  const hier = LADEN_ORTE[key]?.laden === laden ? LADEN_ORTE[key].t : null;
+  // Am Andenkenstand gibt es nur das Andenken des Orts, sonst einen Magneten.
+  return EINKAEUFE.filter((e) => {
+    if (e.laden !== laden || !LADEN_SZENE[e.t]) return false;
+    if (e.ort || (hier && laden === 'andenken')) return hier?.includes(e.t);
+    return true;
+  });
 }
 
 /**
