@@ -1221,11 +1221,15 @@ export class Trip {
     // angelegte Weiterfahrt, wie sie war, und sah zwischen 1,5 km vor einem Terminal und dem Horizont eine Überfahrt,
     // die ein Gebot dort noch aufhob)
     let neu = !!this.asIf;
+    // (weit: Ein Schatten von restsAhead rechnet mit den Metern, die der Wagen bis zum Einplanen noch fährt. Was dann
+    // feststeht, bleibt beim Plan von jetzt: die Weiterfahrt an einem Knoten näher als J.lockNode, der Zweig einer
+    // Gabelung näher als J.lock)
+    const weit = this.weit || 0;
     for (let guard = 0; guard < 4000; guard++) {
       if (i < path.sections.length) {
         const c = path.sections[i];
         const lv = neu && !own && i > 0 ? c.leave : null;
-        if (lv && c.s0 - this.s >= J.lockNode && dry.pickLeave(lv.n, lv.via).key !== lv.key) {
+        if (lv && c.s0 - this.s >= J.lockNode + weit && dry.pickLeave(lv.n, lv.via).key !== lv.key) {
           const next = new Path(c.s0, lv.frame);
           next.sections.push(path.sections[i - 1]); // leave() schaut auf den Abschnitt davor
           next.frontier = { t: 'node', n: lv.n, via: lv.via };
@@ -1245,11 +1249,13 @@ export class Trip {
           // (whatIf: Einen angelegten Zweig, der nicht zum gedachten Ziel passt, ersetzt setTarget außerhalb der
           // Sperrzone – also zählt dort der, den die Fahrt dann anlegt)
           legs[legs.length - 1].fork = f;
-          const br = f.branch && !(this.asIf && f.s - this.s >= J.lock && f.branch.sig !== dry.planExit(f).sig) ? f.branch : null;
+          // (an der Gabelung, an der es beim Plan von jetzt bleibt (fest), auch der Zweig)
+          const frei = !!this.asIf && f.s - this.s >= J.lock + weit && !(this.fest && this.fest.fork === f);
+          const br = f.branch && !(frei && f.branch.sig !== dry.planExit(f).sig) ? f.branch : null;
           own = !br;
           path = br || dry.buildBranch({ ...f });
           i = 0;
-          neu = !!this.asIf && f.s - this.s >= J.lock;
+          neu = frei;
         }
         continue;
       }
@@ -1266,7 +1272,12 @@ export class Trip {
         own = true;
       }
       if (fr.t === 'fork') dry.addAb(path, fr.fork.stay);
-      else dry.leave(path, fr.n, fr.via);
+      else if (weit && path.s1 - this.s < J.lockNode + weit) {
+        const alt = dry.policy;
+        dry.policy = this.jetzt;
+        dry.leave(path, fr.n, fr.via);
+        dry.policy = alt;
+      } else dry.leave(path, fr.n, fr.via);
     }
     return P;
   }
@@ -1519,10 +1530,17 @@ export class Trip {
    * ersten nicht (fits), oder mit alle immer, dazu der nächste Park und die nächste Ladesäule über Straßen von der
    * nächsten Gabelung aus, auch abseits des Wegs (ein Abstecher: km, m und realM wie nach setStop dorthin, siehe
    * detour). Mit geplantem Stopp nur dieser. near: eine Säule am Weg, die näher als so viele Meter voraus steht, wird
-   * nicht mehr angeboten (davor halten geht nicht mehr); aus: ebenso kein Platz hinter einer Ausfahrt, die der Weg nicht
-   * nimmt und die näher als so viele Meter voraus liegt (dort noch abfahren geht nicht mehr).
+   * nicht mehr angeboten (davor halten geht nicht mehr); aus: An einer Gabelung, die näher als so viele Meter voraus
+   * liegt, bleibt es beim Plan von jetzt – kein Platz hinter einer Ausfahrt, die der Weg nicht nimmt (dort noch abfahren
+   * geht nicht mehr), und fährt er dort ab, führt jeder Abstecher erst hinaus. weit: So viele Meter fährt der Wagen noch,
+   * ehe er den Stopp plant (OMIs Satz, akku.js genannt); wie es an einem Knoten weitergeht, steht dann womöglich schon
+   * fest (J.lockNode), und jeder Abstecher beginnt dahinter. (Code-Audit 11 R78-A33, 24.12.2026, aus der Rüttel-Probe
+   * des Prüfstands stopp: Auf der Verbindungsfahrbahn am Kreuz bot OMI den Ladepark Ismaning in 13 Kilometern an, nach
+   * ihrem Satz stand die Weiterfahrt fest, Ismaning war 41 km weit und außer Reichweite, und L plante die Ladesäule in
+   * Freising. Auf 180 zufälligen Fahrten ließen sich 1.838 von 161.160 Plätzen acht Sekunden später nicht mehr so
+   * einplanen, wie genannt – einer in Los Angeles, 2,3 km weit, nur noch über 21.402 km)
    */
-  restsAhead(n = 2, fits = ALL, near = POST.near, alle = false, aus = 0) {
+  restsAhead(n = 2, fits = ALL, near = POST.near, alle = false, aus = 0, weit = 0) {
     const found = [];
     const s = this.s;
     const ex = parkExcursion();
@@ -1540,13 +1558,18 @@ export class Trip {
       found.push({ park: -1, post: c.place, name: postName(c.place), node: c.node, m: c.postS - s, realM: r.realM, km: r.km, hop: r.hop, planned, fork: null });
       return found.length >= n;
     };
-    const vorbei = (f) => !f.forced && (f.s - s < aus || (!!this.fest && this.fest.fork === f)) && this.planFor(f) !== 'exit';
+    // (die Gabelung f mit dem Plan, bei dem es dort bleibt, wenn sie so nah ist; sonst null)
+    const knapp = (f) => (!f.forced && (f.s - s < aus || (!!this.fest && this.fest.fork === f)) ? { fork: f, plan: this.planFor(f) === 'exit' ? 'exit' : 'stay' } : null);
     const P = this.plan();
     const onRoute = () => {
       for (const L of P.legs) {
         const c = L.sec;
         if (L.s1 <= s && c.kind !== 'park') continue;
         if (c.kind === 'park' && !c.spotDone && c.spotS > s) {
+          // (an einem Rasthof der Landstraße rollt der Wagen ohne Plan vorbei: Mit geplantem Stopp zählt er nicht, und
+          // zu nah, um noch davor zu halten, auch nicht – wie die Säule eines Orts, addPost. Code-Audit 11 R78-A34: Lag
+          // der geplante Ladepark Rena hinter dem Rasthof Råholt, bot OMI Råholt an, und L strich darauf Rena)
+          if (c.inline && c.park !== this.stop && (this.stop >= 0 || this.post >= 0 || c.spotS - s < near)) continue;
           const r = this.reach(c.spotS);
           if (add(c.park, c.spotS - s, r.realM, r.km, r.hop)) return;
           continue;
@@ -1558,8 +1581,8 @@ export class Trip {
         if (pk < 0 || (this.stop >= 0 && pk !== this.stop) || this.post >= 0) continue;
         // in der Sperrzone führt der angelegte Zweig schon woandershin (etwa in einen Ort, dessen Ladesäule dann folgt):
         // der Park liegt nicht mehr am Weg
-        if (f.branch && f.s - s < J.lock && !f.branch.sections.some((q) => q.kind === 'park' && q.park === pk)) continue;
-        if (vorbei(f)) continue;
+        if (f.branch && f.s - s < J.lock + weit && !f.branch.sections.some((q) => q.kind === 'park' && q.park === pk)) continue;
+        if (knapp(f)?.plan === 'stay') continue;
         // abfahren und hinein: Rampe und Abstecher sind echte Straße
         const r = this.reach(f.s);
         if (add(pk, f.s - s + J.ramp + ex.m, r.realM + J.ramp + ex.m, r.km + J.ramp / 1000 + ex.km, r.hop, f)) return;
@@ -1592,22 +1615,15 @@ export class Trip {
       // der nächste über Straßen von der nächsten Gabelung (bzw. dem Ende des Angelegten) aus
       const N = nearestParks();
       // (kommt der Wagen an ihr nicht mehr hinaus, von der übernächsten: Audit 11, R70-A1 – 100 m vor der Ausfahrt Bad Orb
-      // bot OMI die Säule dort an, der Satz war länger als der Weg)
-      let st = -1;
-      let ohne = null;
-      for (const { fork: f } of this.cur.sections) {
-        if (f && !f.taken && f.s > s) {
-          if (vorbei(f)) ohne = f;
-          st = ohne ? f.stay : f.de;
-          break;
-        }
-      }
-      const fr = this.cur.frontier;
-      if (st < 0 && fr) st = fr.t === 'fork' ? fr.fork.de : stateOfNode(fr.n);
+      // bot OMI die Säule dort an, der Satz war länger als der Weg; fährt er dort gleich ab, vom Ende ihres Zweigs)
+      const f = this.cur.sections.find((c) => c.fork && !c.fork.taken && c.fork.s > s)?.fork;
+      const nah = f ? knapp(f) : null;
+      const st = nah && nah.plan === 'stay' ? f.stay : this.anschluss((nah && f.branch) || this.cur, weit);
       const pk = st >= 0 && isFinite(N.km[st]) ? N.park[st] : -1;
       if (pk >= 0 && !found.some((r) => r.park === pk)) {
-        const r = this.detour(pk, ohne);
-        if (isFinite(r.km)) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: null });
+        const r = this.detour(pk, nah, weit);
+        // (ein Rasthof an der Landstraße, der eben zu nah war, wird es als Abstecher nicht)
+        if (isFinite(r.km) && r.m >= near) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: null });
       }
       // ebenso die Ladesäule des nächsten Orts über Straßen (jeder Ort hat eine): Ein Gebot änderte bei knappem Akku das
       // Ziel, die Säule im Ort lag nicht mehr am Weg, und bis 08.12.2026 kannte der Abstecher nur Ladeparks – der nächste
@@ -1620,22 +1636,38 @@ export class Trip {
       // er wieder: Den Weg zurück rechnet detourPost so, wie setPost ihn plant – Arona, Rüttel-1 und R16-D1)
       const here = this.section && this.section.kind === 'stadt' ? this.section.place : -1;
       if (pi >= 0 && pi !== here && !found.some((r) => r.post === pi)) {
-        const r = this.detourPost(pi, ohne);
-        if (isFinite(r.km)) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: null, abstecher: true });
+        const r = this.detourPost(pi, nah, weit);
+        if (isFinite(r.km) && r.m >= near) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: null, abstecher: true });
       }
     }
     found.sort((a, b) => a.km - b.km);
     return found.slice(0, n);
   }
   /**
+   * Der Zustand der Karte, von dem aus ein neuer Plan auf path gälte: vor der nächsten Gabelung, sonst am Ende des
+   * Angelegten – steht die Weiterfahrt dort in weit Metern schon fest (J.lockNode), hinter ihr.
+   */
+  anschluss(path, weit) {
+    const c = path.sections.find((q) => q.fork && !q.fork.taken && q.fork.s > this.s);
+    if (c) return c.fork.de;
+    const fr = path.frontier;
+    if (!fr) return -1;
+    if (fr.t === 'fork') return fr.fork.de;
+    const pick = weit && path.s1 - this.s < J.lockNode + weit ? this.pickNext(path) : null;
+    return pick && pick.t ? pick.t.to : stateOfNode(fr.n);
+  }
+  /**
    * Der Weg zum Ladepark pk, als wäre er jetzt der geplante Stopp (setStop, gerechnet auf einem Schatten wie whatIf: an
    * der Fahrt ändert sich nichts): reach bis zu seinem Halt – Reisekilometer, Meter Straße und echte Straße darunter.
-   * vorbei: an dieser Gabelung fährt der Wagen nicht mehr ab (fest).
+   * nah: an dieser Gabelung bleibt es beim Plan von jetzt (fest), weit: wie weit der Wagen bis zum Einplanen noch fährt
+   * (beides wie in restsAhead).
    */
-  detour(pk, vorbei = null) {
+  detour(pk, nah = null, weit = 0) {
     const t = this.shadow();
     t.asIf = true;
-    t.fest = vorbei && { fork: vorbei, plan: 'stay' };
+    t.fest = nah;
+    t.weit = weit;
+    t.jetzt = this.policy;
     t.target = -1;
     t.post = -1;
     t.postRoute = null;
@@ -1655,10 +1687,12 @@ export class Trip {
    * wo der Weg zurück kurz ist, nicht mehr die nächste Säule (Code-Audit 11 R16-D1: Osnabrück 17,5 km, stattdessen
    * Ladepark Münster 49 km).
    */
-  detourPost(place, vorbei = null) {
+  detourPost(place, nah = null, weit = 0) {
     const t = this.shadow();
     t.asIf = true;
-    t.fest = vorbei && { fork: vorbei, plan: 'stay' };
+    t.fest = nah;
+    t.weit = weit;
+    t.jetzt = this.policy;
     t.target = -1;
     t.stop = -1;
     t.post = place;
