@@ -311,14 +311,17 @@ export class Marktkauf {
     R.phaseT = this.g.t;
     R.satz = null;
     if (p === 'rede') this.sag(...R.szene.rede[(R.i = 0)]);
-    else if (p === 'zeigen') this.sag('adam', R.szene.dazu);
+    else if (p === 'zeigen') this.sag('adam', R.szene.dazu, 'chat');
   }
 
-  /** wer (NAME) sagt text, mit Untertitel. Reden noch andere aus, wartet der Satz auf sie (gesagt: höchstens KAUF.stumm). */
-  sag(wer, text) {
+  /**
+   * wer (NAME) sagt text, mit Untertitel, zu: den Leuten am Stand oder den Zuschauern ('chat'), danach richten sich Blick und
+   * Kamera. Reden noch andere aus, wartet der Satz auf sie (gesagt: höchstens KAUF.stumm).
+   */
+  sag(wer, text, zu = 'stand') {
     const g = this.g;
     const R = this.run;
-    const S = { wer, text, at: g.t, von: null, dur: 0 };
+    const S = { wer, text, zu, at: g.t, von: null, dur: 0 };
     S.los = (dur) => {
       if (S.von !== null) return;
       S.von = g.t;
