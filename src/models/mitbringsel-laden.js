@@ -290,21 +290,22 @@ export const LADEN_DINGE = {
     for (const s of [-1, 1]) f.kugel(0.0078, 0x5fae3f, { at: [s * 0.0125, 0.0175, 0.008], fein: 10, art: 'glanz' }).kugel(0.0046, 0xffffff, { at: [s * 0.0125, 0.0188, 0.0125], fein: 8 }).kugel(0.0024, F.schwarz, { at: [s * 0.0122, 0.019, 0.0162], fein: 6 });
     return b.dazu(f, { at: [0.004, 0.104, 0.04], rot: [-0.2, 0.05, 0] });
   },
-  // das kleine Töpfchen, der Deckel ist schon auf, es dampft
-  kaffeesahne: (halter) => {
-    const b = new Bau();
-    const topf = new THREE.LatheGeometry([[0, 0], [0.042, 0], [0.046, 0.006], [0.06, 0.066], [0.071, 0.068], [0.071, 0.073], [0.057, 0.0725], [0.055, 0.058], [0, 0.058]].map(([x, y]) => new THREE.Vector2(x, y)), 64);
-    verforme(topf, (v) => {
-      const r = Math.hypot(v.x, v.z);
-      if (v.y > 0.004 && v.y < 0.066 && r > 0.045) v.multiply(new THREE.Vector3(1, 0, 1).multiplyScalar(1 + 0.022 * Math.sin(Math.atan2(v.z, v.x) * 16)).setY(1));
+  // ein Beutel mit Strohhalm und einem Apfel vorn drauf, so warm, dass es dampft
+  trinkpaeckchen: (b) => {
+    const beutel = new THREE.BoxGeometry(0.11, 0.17, 0.052, 12, 16, 6);
+    verforme(beutel, (v) => {
+      const t = v.y / 0.17 + 0.5;
+      // unten steht er breit, oben laufen Vorder- und Rückseite in der Naht zusammen
+      v.z *= (0.25 + 0.75 * Math.sqrt(Math.max(0, 1 - (v.x / 0.0565) ** 2))) * (1 - 0.93 * THREE.MathUtils.smoothstep(t, 0.12, 0.9));
+      v.x *= 1 - 0.08 * Math.sin(Math.PI * t);
     });
-    b.form(topf, (x, y, z) => (y > 0.0575 && y < 0.0585 && Math.hypot(x, z) < 0.054 ? 0xf7e2b0 : y > 0.062 ? F.papier : 0xb07a4c), { at: [0, 0.01, 0], art: 'glanz' });
-    // Deckel aus Alu, hinten noch fest
-    const deckel = new THREE.CylinderGeometry(0.071, 0.071, 0.0016, 36, 1);
-    b.form(deckel, (x, y, z) => (y > 0.0006 && Math.hypot(x, z) < 0.045 ? 0x9a6238 : 0xe6c26a), { at: [0, 0.141, -0.062], rot: [Math.PI / 2 - 0.32, 0, 0], art: 'glanz' });
-    b.platte([[-0.012, 0], [0.012, 0], [0.008, 0.022], [-0.008, 0.022]], 0.0016, 0xe6c26a, { at: [0, 0.204, -0.0835], rot: [-0.3, 0, 0], fase: 0, art: 'glanz' });
-    for (const [x, h] of [[-0.022, 0.05], [0.004, 0.066], [0.028, 0.046]]) b.schnur([0, 0.25, 0.5, 0.75, 1].map((t) => [x + Math.sin(t * 6 + x * 60) * 0.0085, 0.088 + t * h, 0.016]), 0.0034, 0xffffff, { stuecke: 16, art: 'glas' });
-    return halter.dazu(b, { at: [0, 0.012, 0], rot: [0.42, 0, 0] });
+    b.form(beutel, (x, y) => (Math.abs(x) > 0.0415 || y > 0.062 || y < -0.0735 ? 0xd3dae0 : y > -0.02 ? 0xa9d65a : 0x5fae3f), { at: [0, 0.086, 0], art: 'glanz' });
+    b.kugel(0.026, 0xe0402f, { at: [0, 0.072, 0.0125], s: [1, 0.94, 0.42], fein: 22, art: 'glanz' });
+    b.schnur([[0, 0.092, 0.0215], [0.003, 0.104, 0.019]], 0.0018, 0x6b4a2a, { stuecke: 3 });
+    blatt(b, 0.02, 0.011, LAUB, { at: [0.005, 0.099, 0.0205], rot: [0.1, 0, -1] });
+    b.schnur([[0.02, 0.13, 0.0075], [0.024, 0.176, 0.009], [0.027, 0.2, 0.01], [0.046, 0.219, 0.012]], 0.0044, F.weiss, { stuecke: 14 });
+    for (const [x, h] of [[-0.036, 0.046], [-0.014, 0.064]]) b.schnur([0, 0.25, 0.5, 0.75, 1].map((t) => [x + Math.sin(t * 6 + x * 60) * 0.0085, 0.178 + t * h, 0.004]), 0.0034, 0xffffff, { stuecke: 16, art: 'glas' });
+    return b;
   },
   // Schachtel in Orange und Grün, davor zwei Stück
   indischekekse: (b) => {
@@ -802,7 +803,7 @@ export const LADEN_HALT = {
   tortenboden: { halb: 0.135, tief: 0.02 }, brezel: { halb: 0.12, tief: 0.04 }, kekse: { halb: 0.08, tief: 0.04 },
   himmelblau: { halb: 0.035, tief: 0.02 }, zuckerwatte: { halb: 0.03, tief: 0.02 }, zweikugeln: { halb: 0.066, tief: 0.04 },
   bananensaft: { halb: 0.064, tief: 0.06 }, kakao: { halb: 0.066, tief: 0.045 }, baumgetraenk: { halb: 0.058, tief: 0.05 },
-  gummipilze: { halb: 0.11, tief: 0.035 }, gemischtetuete: { halb: 0.05, tief: 0.02 }, kaffeesahne: { halb: 0.07, tief: 0.03 },
+  gummipilze: { halb: 0.11, tief: 0.035 }, gemischtetuete: { halb: 0.05, tief: 0.02 }, trinkpaeckchen: { halb: 0.06, tief: 0.045 },
   indischekekse: { halb: 0.105, tief: 0.04 }, los: { halb: 0.06, tief: 0.03 },
   leeresbuch: { halb: 0.13, tief: 0.05 }, froschkarte: { halb: 0.118, tief: 0.05 }, krimi: { halb: 0.085, tief: 0.05 },
   rose: { halb: 0.028, tief: 0.01 }, blume: { halb: 0.055, tief: 0.0 }, blumentopf: { halb: 0.095, tief: 0.03 },

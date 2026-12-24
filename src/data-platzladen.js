@@ -49,7 +49,7 @@ export const LADEN_ORTE = {
   'Newport Beach': { laden: 'shopCafe', t: ['einen Kakao'] },
   Miami: { laden: 'shopCafe', t: ['ein Baumgetränk'] },
   Dortmund: { laden: 'shopKiosk', t: ['eine gemischte Tüte'] },
-  Dettenheim: { laden: 'shopKiosk', t: ['eine Kaffeesahne'] },
+  Dettenheim: { laden: 'shopKiosk', t: ['ein warmes Trinkpäckchen'] },
   'München': { laden: 'shopKiosk', t: ['indische Kekse'] },
   'Frankfurt am Main': { laden: 'shopBooks', t: ['einen lustigen Krimi'] },
   Ravensburg: { laden: 'shopFlowers', t: ['eine Blume ohne Topf'] },
@@ -130,9 +130,10 @@ export const LADEN_SZENE = {
   'eine gemischte Tüte': {
     ding: 'gemischtetuete', rede: [['adam', '… ich brauche zwei weiße Mäuse, ein Pfirsich und ein Frosch.'], ['stand', 'Zwei Mäuse?']], dazu: 'Und ich finde, der Chat muss jetzt echt auch reagieren …', q: 'ul7OBS7nqoM?t=7330',
   },
-  'eine Kaffeesahne': {
-    ding: 'kaffeesahne', rede: [['adam', 'Würdest du mir einen Euro leihen für eine Kaffeesahne?'], ['stand', 'Oh, da habe ich leider keine mehr da.'], ['adam', 'Also wenn Sie die warme loswerden wollen, nehme ich die auch.']],
-    dazu: 'Ich koche ja innerlich sowieso.', c: 'Warme Kaffeesahne! „Nein, nein, das ist so warm, das kocht da schon“ 🥵😂', q: 'JSuTsiSuUBg?t=1645',
+  // (die zweite Lesung am 24.12.2026: Gemeint war ein Trinkpäckchen, der Markenname fehlt hier)
+  'ein warmes Trinkpäckchen': {
+    ding: 'trinkpaeckchen', rede: [['adam', 'Würdest du mir einen Euro leihen …?'], ['stand', 'Oh, da habe ich leider keine mehr da.'], ['adam', 'Also wenn Sie die warme loswerden wollen, nehme ich die auch.']],
+    dazu: 'Ich koche ja innerlich sowieso.', c: 'Kalt war keins mehr da: „Nein, nein, das ist so warm, das kocht da schon“ 🥵😂', q: 'JSuTsiSuUBg?t=1645',
   },
   'indische Kekse': {
     ding: 'indischekekse', rede: [['adam', 'Ich wollte nicht rausgehen, ohne etwas zu kaufen.']], dazu: '… indische Kekse, teils aus Britannien, keine Ahnung.', c: '„Falscher Kiosk.“ Eigentlich wollte er einen mit Lotto 😂🍪', q: 'tsrvTDiWvLI?t=2801',
@@ -152,7 +153,7 @@ export const LADEN_SZENE = {
   'eine Blume ohne Topf': { ding: 'blume', rede: [['adam', 'Kann ich die Blume haben? Die hier?'], ['stand', 'Ja, fünf Euro für die eine Blume hier.'], ['stand', 'Aber ohne Topf.']], dazu: 'Ohne Topf, okay.', q: '-G9wmvZePkU?t=785' },
   'einen Blumentopf': {
     ding: 'blumentopf', rede: [['adam', GESCHAEFT], ['stand', 'Ist das ein Blumentopf oder ist das ein Aschenbecher?']], dazu: 'Ja, das weiß ich gar nicht, ehrlich gesagt.',
-    c: 'Das Original kommt aus Heide: „Das war ein Mitleidskauf“ 🪴❤️', q: 'jKAoJwmRK3o?t=433 y5eaT0EBdb0?t=139',
+    c: 'Das Original kommt aus Heide: „Das war ein Mitleidskauf“ 🌱❤️', q: 'jKAoJwmRK3o?t=433 y5eaT0EBdb0?t=139',
   },
   // --- Spielzeugladen
   Verkehrsschilder: { ding: 'verkehrsschilder', rede: [['adam', 'Ja, ich nehme die Verkehrsschilder aus Holz. Die finde ich gut.']], dazu: 'Und diese Verkehrsschilder lasse ich nicht mehr los.', q: 'xiTq20NvYaM?t=1035 xiTq20NvYaM?t=935' },
