@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Versionsvergleich im Titel
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `23c5bc2c`, `fad2fc6e` · 24.12.2026
+- **Kategorie** Bedienung und Veröffentlichung
+- **Ausgangslage** Der Eigentümer möchte über „Beta“ ein Update anstoßen und vor dem Neuladen selbst entscheiden. Auch bei einer unbekannten Version soll die Wahl bleiben.
+- **Änderung** Der Titel zeigt beide Stände in Ortszeit. Verglichen werden die Kennungen. Nur bei sicherem Gleichstand verschwindet „Update ziehen“. Nur bei zwei erkennbar unterschiedlichen Versionen ist es vorausgewählt. Beim Öffnen und bei der Bestätigung holt das Spiel die eigene Startseite frisch. Bei Abbruch, Speicherfehler, Netzausfall, Zeitüberschreitung und inzwischen gleichem Stand bleibt die Seite offen.
+- **Verifikation** Bau, Lint, Menüs und CI mit drei Zufallsfolgen, 292 Klicks in zehn Menüs, 2.530 Handyformate, acht Kombinationen für die Vorauswahl. Ein HTTP-Test mit zehn Minuten Cache und simuliertem Versionswechsel prüft auch den Abbruch während der Anfrage. Nach genau einem bestätigten Neuladen blieben Guthaben und Lenkempfindlichkeit erhalten.
+- **Folgehinweise für Claude Code** Beim Öffnen als lokale Datei lädt die Bestätigung nur die Datei wieder. Bei Änderungen am Startskript oder am Stil bitte Versionsmarken und Erkennung in `src/ui/update.js` gemeinsam prüfen. Die Anzeige des Datums beginnt mit der ersten Veröffentlichung mit Zeitstempel.
+
 ## Wiesenrand an engen Kehren
 
 - **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `ebb90ffc` · 24.12.2026
