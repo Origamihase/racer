@@ -37,7 +37,7 @@ const { fanSpot, FAN_RAUM, sightBlockers, STREET, aabb } = await import('../src/
 const { chargeOf } = await import('../src/world/xxl/charge.js');
 const { STOP_AFTER_SPOT, ZIEL_FENSTER, buchtOf } = await import('../src/world/xxl/plan.js');
 const { BUCHT, BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
-const { StreamGags } = await import('../src/game/gags.js');
+const { MITLEID, StreamGags } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_STUDIO, MARKT_SZENE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
@@ -315,8 +315,11 @@ for (const key of orte) {
     for (const u of [halt - ZIEL_FENSTER.before, halt, halt + ZIEL_FENSTER.after]) {
       ok(laden(mit, u) === null, `${wo}: beim Halt ${u.toFixed(0)} liegt ${laden(mit, u)} neben dem Wagen`);
     }
+    // … auch nicht kurz hinter der Lücke: Mancher rollt vorbei und will dann doch noch hinein (MITLEID.szene)
+    for (const u of [B.u1 + 1, B.u1 + MITLEID.szene]) ok(laden(mit, u) === null, `${wo}: ${(u - B.u1).toFixed(0)} m hinter der Lücke kauft er nebenbei ein`);
     // (davor und dahinter wie außerhalb der Zeit)
-    ok([sq.u0 - 1, sq.u1 + 1].every((u) => laden(mit, u) === laden(ohne, u)) && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
+    const dahinter = Math.max(sq.u1, B.u1 + MITLEID.szene) + 1;
+    ok([sq.u0 - 1, dahinter].every((u) => laden(mit, u) === laden(ohne, u)) && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
     // die Brunnen und die Fangruppe
     ok(JSON.stringify(ohne.fountains) === JSON.stringify(mit.fountains), `${wo}: andere Brunnen`);
     for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);
@@ -377,7 +380,7 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
 // --- 7. Der Chat am Markt --------------------------------------------------------------------------------------------
 {
   const { makeStream } = await import('./stream-sim.mjs');
-  const { CHAT } = await import('../src/data.js');
+  const { CHAT, GAGS } = await import('../src/data.js');
   const { ORT_CHAT, LAND_CHAT } = await import('../src/data-orte-chat.js');
   const { FACTS, MARKT_NAH, ORTSGEDAECHTNIS } = await import('../src/game/parts/ereignisse.js');
   const { untag } = await import('../src/game/parts/stream.js');
@@ -393,7 +396,7 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
   const einkauf = [...EINKAEUFE.filter((e) => e.laden === 'weihnachtsmarkt').map((e) => e.c), ...Object.values(MARKT_SZENE).flatMap((s) => [...s.rede.map(([, satz]) => satz), s.dazu])];
   ok(einkauf.length > 60, `nur ${einkauf.length} Sätze zu den Einkäufen`);
   const ruhig = Object.values(MARKT_STUDIO.ruhig).flat();
-  for (const l of [...MARKT_CHAT_ALLE, ...MARKT_KAUF, ...MARKT_STUDIO.vorn, ...ruhig, ...einkauf]) ok(!FAHREN.test(l), `Vom Fahren auf jedem Weihnachtsmarkt: ${l}`);
+  for (const l of [...MARKT_CHAT_ALLE, ...MARKT_KAUF, ...MARKT_STUDIO.vorn, ...ruhig, ...einkauf, ...['vor', 'ruf', 'chat'].flatMap((k) => GAGS.mitleid[k])]) ok(!FAHREN.test(l), `Vom Fahren auf jedem Weihnachtsmarkt: ${l}`);
   // Auch „Ab in die Lücke!“ ruft das Sprachstudio dort nicht. Es sagt nur, wo man anhält
   ok(orte.filter((key) => MARKT_ORTE[key].ruhig).sort().join() === [...LEISE].sort().join(), `ruhig ist es in ${orte.filter((key) => MARKT_ORTE[key].ruhig)}`);
   for (const l of ruhig) ok(!/\b(lenk|rein|hinein|ab in|los|mut)\b|!/i.test(l), `zu laut für ${LEISE}: ${l}`);

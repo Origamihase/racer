@@ -33,6 +33,8 @@ const CHAT_PACE = [1.3, 1.12, 1, 0.92, 0.85];
 // Still ist es im Chat (chatStill), wenn die Zuschauer in den letzten sekunden Sekunden höchstens zeilen Zeilen geschrieben
 // haben. (Im Mittel sind es sechs, wenn die Stimmung im Keller ist, und acht bei bester Laune)
 export const STILL = { zeilen: 5, sekunden: 10 };
+// so lange leuchtet die Zuschauerzahl nach dem Höhepunkt einer Szene (hoehepunkt): Der Schub wächst gut sechs Sekunden lang
+const LEUCHTET = 8.6;
 // Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die höchste Zuschauerzahl seither,
 // mit der Sendezeit dazu (Reiseuhr, Game.airtime – die Achse der Kurve)
 export const QUOTE_DT = 5;
@@ -130,6 +132,22 @@ export class StreamPart {
     // der Fortschritt zum Ziel bewegt auch die heimliche Stimmung (economy.js PROGRESS) – solange gezählt wird
     d.pace = counted && Number.isFinite(secs) ? Z.pace : undefined;
     d.near = secs;
+  }
+
+  /**
+   * Der Höhepunkt einer Szene (der Ruf „Schöner Brunnen!“, der Ausgang am Kaugummiautomaten, ein Mitleidskauf): Der Chat
+   * ist zufriedener (ZUFRIEDEN.tv), und oben links leuchtet die Zuschauerzahl, solange sie steigt. Stimmung und Zuschauer
+   * hebt eco.cheer (economy.js HOEHEPUNKT).
+   */
+  hoehepunkt() {
+    this.zufrieden.hoehepunkt();
+    this.viewersUpT = this.t + LEUCHTET;
+  }
+
+  /** Was der Höhepunkt gebracht hat, steht danach kurz am Rand (was: die Szene, seit: die Zuschauer davor). */
+  zuwachs(was, seit) {
+    const plus = Math.round(this.viewers - seit);
+    if (plus >= 20) this.ui.toast(`📈 ${was}: +${fmtNum(plus)} Zuschauer`, 'good', 'zuschauer');
   }
 
   /**

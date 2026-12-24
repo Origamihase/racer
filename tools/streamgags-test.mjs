@@ -607,11 +607,14 @@ function fakeGame(secs, { gate = true } = {}) {
 
 // --- 8. Mitleidskauf: im Ort vor einem kleinen Laden stehen bleiben ---------------------------------------------
 {
-  // ein Ort mit Plan: rechts eine Bäckerei bei u 200, eine Bank bei u 260 (kein Mitleidskauf), links ein Kiosk bei u 300
+  // ein Ort mit Plan: rechts eine Bäckerei bei u 200, eine Bank bei u 260 (kein Mitleidskauf), links ein Kiosk bei u 300.
+  // Die Bäckerei ist ein Fachwerkhaus: Ein Haus heißt im Plan nach Laden und Bauweise (24.12.2026: In 303 von 427 Orten
+  // erkannte das Spiel deshalb keinen Laden, und der Prüfstand kannte nur den bloßen Namen. Mit den echten Plänen zählt
+  // tools/chatstimmung-test.mjs nach)
   const mk = () => {
     const town = { kind: 'stadt', place: 165, s0: 1000, s1: 1800 };
     const g = fakeGame([town]);
-    const items = [{ name: 'shopBakery', x: 16, z: -200 }, { name: 'shopBank', x: 16, z: -260 }, { name: 'shopKiosk', x: -9, z: -300 }, { name: 'shopBooks', x: 16, z: -500 }];
+    const items = [{ name: 'shopBakery@fachwerk', x: 16, z: -200 }, { name: 'shopBank@fachwerk', x: 16, z: -260 }, { name: 'shopKiosk', x: -9, z: -300 }, { name: 'shopBooks', x: 16, z: -500 }];
     Object.assign(g, { money: 100, breakdown: {}, halt: null, navi: { stopping: null }, eco: { n: 0, cheer: (k) => k === 'mitleid' && g.eco.n++ }, toasts: [], pops: [] });
     Object.assign(g.world, { town: (sec) => (sec === town ? { plan: { items } } : null), stopping: () => false, trip: () => ({ cur: { sections: [town] }, section: g.player.s >= town.s0 && g.player.s < town.s1 ? town : { kind: 'zub' } }) });
     g.audio.coin = () => {};
@@ -624,6 +627,16 @@ function fakeGame(secs, { gate = true } = {}) {
     g.player.speed = 0;
     g.player.kmh = 0;
     for (let i = 0; i < Math.round(secs * 10); i++) g.step(0.1);
+  };
+  // Der Chat feiert jeden Kauf wie eine Folge BrunnenTV (der Eigentümer, 24.12.2026): Zuerst sagt jemand etwas zu genau
+  // diesem Ding, dann rufen es zwei aus, und fünf jubeln. Keine Zeile kommt zweimal, vom Weihnachtsmarkt ist keine
+  const M = GAGS.mitleid;
+  const gefeiert = (g, kauf) => {
+    const zeilen = g.chat.filter((x) => x.text === kauf?.c || [M.vor, M.ruf, M.chat, M.laden, MARKT_KAUF].some((l) => l.includes(x.text)));
+    const [erste, ...weitere] = zeilen.map((x) => x.text);
+    const [rufe, jubel] = [weitere.slice(0, 2), weitere.slice(2)];
+    const gut = (kauf?.c ? erste === kauf.c : M.ruf.includes(erste)) && rufe.every((t) => M.ruf.includes(t)) && jubel.every((t) => M.chat.includes(t) || M.laden.includes(t));
+    return { gut: gut && zeilen.length === 8 && new Set(zeilen.map((x) => x.text)).size === 8 && zeilen.every((x) => x.gag), text: [erste, ...weitere].join(' | ') };
   };
   {
     const { g, town } = mk();
@@ -638,9 +651,9 @@ function fakeGame(secs, { gate = true } = {}) {
     const kauf = things.find((w) => new RegExp(`^🛍️ Mitleidskauf ${where}: ${w.t} · −\\d+,\\d0\\s€$`).test(toast));
     ok(where === 'in der Bäckerei' && kauf, `Mitleidskauf: ${toast}`);
     ok(m.sum >= 2 && m.sum <= 5 && Math.abs(g.money - (100 - m.sum)) < 1e-9 && Math.abs(g.breakdown['Mitleidskäufe'] + m.sum) < 1e-9 && g.pops[0].v === -m.sum && g.eco.n === 1, `Mitleidskauf: ${m.sum} €, Kasse ${g.money}, Abrechnung ${g.breakdown['Mitleidskäufe']}`);
-    standAt(g, town.s0 + 207, 3);
-    const chat = g.chat.filter((x) => GAGS.mitleid.chat.includes(x.text) || x.text === kauf?.c);
-    ok(chat.length >= 1 && chat.length <= 2 && chat.every((x) => x.gag), `Mitleidskauf: ${chat.length} Zeilen im Chat`);
+    standAt(g, town.s0 + 207, 7);
+    const feier = gefeiert(g, kauf);
+    ok(feier.gut, `Mitleidskauf: Der Chat schreibt ${feier.text}`);
     // einmal je Ort: auch vor dem Buchladen weiter hinten nicht noch einmal
     g.t += MITLEID.gap;
     standAt(g, town.s0 + 500, 3);
@@ -660,6 +673,34 @@ function fakeGame(secs, { gate = true } = {}) {
     set(g);
     for (let i = 0; i < 40; i++) g.step(0.1);
     ok(g.gags.mitleid.n === 0, `Mitleidskauf ${what}`);
+  }
+  // Stehen zwei Läden nebeneinander, kauft er im näheren
+  for (const [u, soll] of [[204, 'in der Bäckerei'], [208, 'am Kiosk']]) {
+    const { g, town } = mk();
+    const plan = { items: [{ name: 'shopBakery@barock', x: 16, z: -200 }, { name: 'shopKiosk@barock', x: 16, z: -212 }] };
+    g.world.town = () => ({ plan });
+    g.t = 100;
+    standAt(g, town.s0 + u, 2);
+    ok(g.toasts[0]?.startsWith(`🛍️ Mitleidskauf ${soll}: `), `Mitleidskauf bei ${u} zwischen Bäckerei (200) und Kiosk (212): „${g.toasts[0]}“`);
+  }
+  // Bei einem Kaugummiautomaten, an dem er noch nicht war, wartet Automaten-TV: kein Kauf nebenbei (an 36 von 98 Automaten
+  // ist ein Laden in Reichweite). War er dort, kauft er wieder, aber erst, wenn der Chat Automaten-TV gefeiert hat
+  {
+    const { g, town } = mk();
+    let da = true;
+    const gefragt = new Set();
+    g.t = 100;
+    g.kaugummi = { ahead: (max) => (gefragt.add(max), da ? {} : null) };
+    standAt(g, town.s0 + 207, 5);
+    ok(g.gags.mitleid.n === 0 && [...gefragt].join() === `${MITLEID.szene}`, `Mitleidskauf neben einem Kaugummiautomaten, an dem er noch nicht war (gesucht bis ${[...gefragt]} m)`);
+    g.automat = true;
+    standAt(g, town.s0 + 207, 5);
+    g.automat = false;
+    da = false;
+    standAt(g, town.s0 + 207, MITLEID.gap - 1);
+    ok(g.gags.mitleid.n === 0, 'Mitleidskauf gleich nach Automaten-TV');
+    standAt(g, town.s0 + 207, 3);
+    ok(g.gags.mitleid.n === 1, 'nach Automaten-TV in diesem Ort gar kein Mitleidskauf mehr');
   }
   // Erst ist die Kasse leer, dann nicht mehr: Der Ort ist noch nicht abgehakt. (Beim Bau des Mitleidskaufs am
   // Weihnachtsmarkt, 22.12.2026: In Krakau beginnt die Fahrt schon am Rand des Markts, und wer später dort anhielt, bekam
@@ -682,13 +723,21 @@ function fakeGame(secs, { gate = true } = {}) {
     const plan = { items: [{ name: 'shopBakery', x: 16, z: -u }], ...(wann === 'zur Marktzeit' && { markt: { u0: 190, u1: 240, huetten: [{ name: 'xmasSterne', x: 24, z: -238 }] } }) };
     g.world.town = () => ({ plan });
     g.t = 100;
-    standAt(g, town.s0 + u, 4);
+    standAt(g, town.s0 + u, 9);
     const toast = g.toasts[0] ?? '';
     ok(soll ? toast.startsWith(`🛍️ Mitleidskauf ${soll}: `) : !g.toasts.length, `Mitleidskauf ${wann} bei ${u}: „${toast}“ statt ${soll ? `„… ${soll}“` : 'keinem'}`);
-    // zuerst sagt jemand etwas zu genau diesem Kauf, danach vielleicht jemand etwas über Mitleidskäufe, vom Markt niemand
     const kauf = Object.values(GAGS.mitleid.laeden).find(([wo]) => wo === soll)?.[1].find((e) => toast.includes(`: ${e.t} ·`));
-    const [erste, ...weitere] = g.chat.map((x) => x.text).filter((t) => t === kauf?.c || MARKT_KAUF.includes(t) || GAGS.mitleid.chat.includes(t));
-    ok(erste === kauf?.c && weitere.every((t) => GAGS.mitleid.chat.includes(t)), `Mitleidskauf ${soll}: Der Chat sagt „${erste}“, dann „${weitere}“`);
+    const feier = gefeiert(g, kauf);
+    ok(soll ? feier.gut : !feier.text, `Mitleidskauf ${soll}: Der Chat schreibt ${feier.text}`);
+  }
+  // Am Ende des Platzes liegt die Parklücke. Wer ein Stück zu weit gerollt ist, kauft nicht gleich im Laden daneben
+  for (const [u, soll] of [[241, 0], [250, 0], [249 + MITLEID.szene - 1, 0], [249 + MITLEID.szene + 1, 1]]) {
+    const { g, town } = mk();
+    const plan = { items: [{ name: 'shopBakery@fachwerk', x: 16, z: -u }], markt: { u0: 190, u1: 240, huetten: [{ name: 'xmasSterne', x: 24, z: -238 }], bucht: { u0: 229.6, u1: 249 } } };
+    g.world.town = () => ({ plan });
+    g.t = 100;
+    standAt(g, town.s0 + u, 3);
+    ok(g.gags.mitleid.n === soll, `Mitleidskauf ${u - 249} m hinter der Parklücke am Weihnachtsmarkt: ${g.gags.mitleid.n} statt ${soll}`);
   }
   // trägt die Kasse dieses Streams die Schulden ab, kauft er wieder (data.js canBuy: Guthaben samt Kasse)
   {

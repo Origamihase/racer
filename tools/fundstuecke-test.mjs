@@ -54,7 +54,7 @@ const zeichen = (t) => [...t].length;
   }
   // was der Chat dazu sagt, gehört zu einem einzigen Fundstück
   const dazu = [...MYSTERYBOX, ...PAKET_INHALT, ...EINKAEUFE].filter((e) => e.c).map((e) => e.c);
-  const allgemein = [...GAGS.mystery.danach, ...GAGS.mystery.chat, ...GAGS.paket.jubel, ...GAGS.mitleid.chat, ...MARKT_KAUF, ...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE];
+  const allgemein = [...GAGS.mystery.danach, ...GAGS.mystery.chat, ...GAGS.paket.jubel, ...['vor', 'ruf', 'chat', 'laden'].flatMap((k) => GAGS.mitleid[k]), ...MARKT_KAUF, ...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE];
   ok(dazu.length > 80 && !doppelt([...dazu, ...allgemein]).length, `eine Zeile steht zweimal: ${doppelt([...dazu, ...allgemein])}`);
   for (const t of [...LISTEN.flatMap(([n]) => daten[n].map((e) => e.t)), ...dazu]) {
     ok(t === t.trim() && !/ {2}|"/.test(t) && (t.match(/„/g) ?? []).length === (t.match(/“/g) ?? []).length && (t.match(/»/g) ?? []).length === (t.match(/«/g) ?? []).length, `„${t}“: Leerzeichen oder Anführungszeichen`);
@@ -120,12 +120,12 @@ function runden(was, liste, kam) {
   ok(kam.length === 3 * liste.length && (liste.length === 1 || kam.every((t, i) => t !== kam[i - 1])), `${was}: zweimal dasselbe hintereinander`);
 }
 
-/** Was der Chat nach dem Fundstück e sagte (zeilen, in ihrer Reihenfolge): zuerst etwas dazu, nie etwas zu einem anderen. */
-function passt(was, e, zeilen, liste, allgemein) {
+/** Was der Chat nach dem Fundstück e sagte (zeilen, in ihrer Reihenfolge, soll Stück): zuerst etwas dazu, nie etwas zu einem anderen. */
+function passt(was, e, zeilen, liste, allgemein, soll = [1, 2]) {
   const fremd = zeilen.filter((t) => t !== e.c && liste.some((x) => x.c === t));
   ok(!fremd.length, `${was} „${e.t}“: Der Chat sagt „${fremd[0]}“`);
   const rest = zeilen.filter((t) => t !== e.c);
-  ok(zeilen.length >= 1 && zeilen.length <= 2 && rest.every((t) => allgemein.includes(t)), `${was} „${e.t}“: danach ${zeilen.join(' | ') || 'nichts'}`);
+  ok(soll.includes(zeilen.length) && rest.every((t) => allgemein.includes(t)), `${was} „${e.t}“: danach ${zeilen.join(' | ') || 'nichts'}`);
   return !e.c || zeilen.includes(e.c);
 }
 
@@ -238,7 +238,7 @@ try {
         g.gags.mitleid.next = 0;
         g.money = 100;
       }
-      for (let k = 0; k < 55; k++) g.step(0.1);
+      for (let k = 0; k < 95; k++) g.step(0.1);
       const text = g.hinweise[h0]?.text ?? '';
       const bezahlt = Math.round((100 - g.money) * 100) / 100;
       const e = dinge.find((x) => text === `🛍️ Mitleidskauf ${wo}: ${x.t} · −${fmtCent(bezahlt)}`);
@@ -247,7 +247,8 @@ try {
       kam.push(e.t);
       ok(e.preis ? bezahlt === e.preis : bezahlt >= lo && bezahlt <= hi, `„${e.t}“ kostet ${bezahlt} € statt ${e.preis ?? `${lo} bis ${hi}`} €`);
       const danach = g.chat.slice(c0).map((m) => m.text);
-      ok(passt(laden, e, danach, EINKAEUFE, GAGS.mitleid.chat) && (!e.c || danach.includes(e.c)), `${laden} „${e.t}“: danach ${danach.join(' | ')}`);
+      // (der Chat feiert ihn so begeistert wie eine Folge BrunnenTV: gags.js jubel)
+      ok(passt(laden, e, danach, EINKAEUFE, [...GAGS.mitleid.ruf, ...GAGS.mitleid.chat, ...GAGS.mitleid.laden], [8]) && (!e.c || danach[0] === e.c), `${laden} „${e.t}“: danach ${danach.join(' | ')}`);
     }
     runden(laden, dinge, kam);
   }
