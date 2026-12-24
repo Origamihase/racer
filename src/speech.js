@@ -93,6 +93,15 @@ const GONG_NETZ = 1;
 /** Tonhöhe der Studio-Stimmen, wenn das Gerät für eine von beiden keine passende Stimme hat: deutlich höher und tiefer. */
 export const STUDIO_PITCH = { f: 1.0, m: 0.7 };
 
+/**
+ * So liest die Stimme einen Satz vor. Namen aus dem Chat haben Unterstriche, einer steht in Zierschrift da
+ * (data-discord.js DISCORD_VIPS): Der Untertitel zeigt sie so, gesprochen wird der Name. Sonst heißt es „biber
+ * Unterstrich bernd“, und aus jedem Zierbuchstaben wird seine Nummer oder gar nichts. (Code-Audit 11 R73-A6, 24.12.2026:
+ * Nur das Sprachstudio und der Kaugummiautomat nahmen den Unterstrich heraus, OMIs „Das Naviziel wurde von biber_bernd
+ * umgestellt“ und die Sprachdurchsagen nicht)
+ */
+export const aussprache = (text) => text.replace(/[\u{1D400}-\u{1D7FF}]/gu, (zier) => zier.normalize('NFKC')).replace(/_/g, ' ');
+
 export class Speech {
   constructor() {
     this.supported = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -127,6 +136,9 @@ export class Speech {
     // Fahrspur ist freigeschaltet.“ unter dem Untertitel „Die rechte …“, und OMIs übrige Untertitel tauschten doppelt:
     // „Leitplanke links gestreift.“ unter der Stimme „… rechts …“.)
     this.wort = null;
+    // zuSatz(zeigen, spricht) oder null: Was mit einem Satz erscheint (zeigen, sein onStart), bleibt, bis er wirklich zu
+    // Ende ist (spricht). main.js setzt hier ui.js zuSatz ein, für die Untertitel
+    this.zuSatz = null;
     // freigegeben (unlock, iPhone): true, oder seit wann (jetzt) der leere Satz unterwegs ist, oder null
     this.frei = null;
     this.freiU = null;
@@ -618,7 +630,9 @@ export class Speech {
     // Warteschlange läuft weiter (Audit 9, Befund LF1, 16.12.2026: Ein Fehler in onStart flog aus pump, bevor der Satz
     // seine Uhr hatte – busy blieb stehen, und niemand sprach mehr bis zum nächsten Stream; einer in onDrop oder onEnd
     // ließ die übrigen Rückrufe und den nächsten Satz aus)
-    rufe(item.opts.onStart, 'Sprache', item.dur, item.text);
+    const zeigen = () => rufe(item.opts.onStart, 'Sprache', item.dur, item.text);
+    if (this.zuSatz) this.zuSatz(zeigen, () => this.current === item);
+    else zeigen();
     const done = () => {
       if (this.current !== item) return;
       if (item.timer) clearTimeout(item.timer);
@@ -636,6 +650,7 @@ export class Speech {
     if (this.supported && this.enabled && this.voices.length) {
       // (so klingt er: im Linksverkehr mit getauschten Seiten, wort)
       let gesagt = (this.wort && rufe(this.wort, 'Sprache', item.text)) || item.text;
+      gesagt = aussprache(gesagt);
       if (item.opts.ziffernEinzeln) gesagt = gesagt.replace(/\d+/g, (zahl) => [...zahl].map((z) => ZIFFERN[z]).join(' '));
       try {
         const u = new SpeechSynthesisUtterance(gesagt);

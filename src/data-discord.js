@@ -1,7 +1,7 @@
 // Die Discord-Fans (der Eigentümer, 19.12.2026: „Bau diese User in den Chat ein“). Echte Leute aus dem
 // SkylineTV-Discord, Kanal #gaming. Am 16.12.2026 bat der Eigentümer dort um Feedback zum Spiel. Die ersten
 // Bildschirmfotos zeigen elf Herzen und fünf Antworten, die neuen ein weiteres rotes Herz, zwei Daumen hoch und vier grüne Herzen.
-// Am 23.12. kam die Antwort von 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 dazu.
+// Am 23.12. kam die Antwort von 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 dazu, am 24.12. die von Beathlin.
 // Bewusste Ausnahme von „keine echten Zuschauernamen“: Sie stehen mit ihrem Anzeigenamen aus dem Discord im Chat und
 // senden ihre Antwort oder ihre Reaktion, wenn es zur Lage passt (game/discordfans.js).
 
@@ -54,6 +54,7 @@ export const DISCORD_ANTWORTEN = [
   { name: 'Jonny', wann: 'folge', text: 'ich liebe es 😄 so geil gemacht' },
   { name: 'marionm-g', wann: 'durchsage', text: 'Wie genial! Richtig witzig 😄' },
   { name: 'Selinach1999_', wann: 'zuschlag', text: 'des spiel istgut', antwort: { name: 'moonshiner1949', text: 'und macht süchtig xd' } },
+  { name: 'Beathlin', wann: 'folge', text: 'Ich bin begeistert von der Liebe zum Detail ❤️' },
 ];
 
 /**

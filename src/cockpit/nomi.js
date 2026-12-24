@@ -67,6 +67,8 @@ export class Nomi {
     this.moodTimer = 0;
     this.talk = 0;
     this.talkTimer = 0;
+    // spricht(): Liest ihre Stimme gerade vor? (main.js; talkTimer ist nur geschätzt)
+    this.spricht = null;
     this.yaw = 0;
     this.targetYaw = 0;
     this.lookX = 0;
@@ -119,7 +121,8 @@ export class Nomi {
       this.glanceTimer -= dt;
       if (this.glanceTimer <= 0) this.lookTarget = 0;
     }
-    this.talkTimer = Math.max(0, this.talkTimer - dt);
+    // (sie redet, bis ihre Stimme fertig ist: ui.js zuSatz)
+    this.talkTimer = Math.max(this.spricht?.() ? 0.1 : 0, this.talkTimer - dt);
     this.talk = damp(this.talk, this.talkTimer > 0 ? 1 : 0, 8, dt);
     this.targetYaw = this.talkTimer > 0 ? driverYaw : this.idleYaw + this.lookTarget * 0.7 + Math.sin(t * 0.37) * 0.06;
     this.yaw = damp(this.yaw, this.targetYaw, 5, dt);

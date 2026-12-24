@@ -476,6 +476,7 @@ async function szenenAmHandy() {
  * Zustände (Code-Audit 8, 16.12.2026): je Befund ein kurzer Schritt in einer frischen Seite. Jeder läuft, auch wenn ein
  * früherer nicht hält; am Ende nennt die Probe jeden, der nicht hält.
  *   UT-2  Das Autoradio gehört zum Wagen: im Titel mit R eingeschaltet, läuft es nach „Losfahren“ weiter (Besitzer, 17.12.2026).
+ *         Der Knopf „📻 Radio“ im Titel schaltet weiter und nennt den Sender, auch nach R (Besitzer, 24.12.2026).
  *   UT-6  Neustart aus der Pause in den ersten Sekunden einer Folge BrunnenTV: Das Album bekommt ihr Standbild.
  *   B4    (Code-Audit 11) Die Seite wird in den ersten Sekunden einer Folge verborgen, eingefroren oder verlassen (F5,
  *         Tab zu): Das Standbild ist gleich gespeichert (vorher stand die Folge danach für immer ohne Bild im Album).
@@ -532,11 +533,19 @@ async function zustaende() {
   schritt = 'Zustände: Laden';
   await oeffne(undefined, GESTE_SPION);
 
-  // UT-2: Radio im Titel an, nach „Losfahren“ läuft es weiter (Besitzer, 17.12.2026: im neuen Stream nicht stoppen)
+  // UT-2: Radio im Titel an, nach „Losfahren“ läuft es weiter (Besitzer, 17.12.2026: im neuen Stream nicht stoppen).
+  // Unter „📻 Radio“ in der Liste steht der Sender, ob Taste R oder ein Klick auf den Knopf geschaltet hat (Besitzer,
+  // 24.12.2026: ein Knopf fürs Radio im Hauptmenü)
+  const titelSender = () => page.$eval('.screen-title .radio-stand', (z) => z.textContent);
   schritt = 'Zustände (UT-2): Taste R im Titel';
   await taste('KeyR');
   const titelRadio = await page.evaluate(() => document.querySelector('.notice')?.textContent || '');
   pruefe(/📻/.test(titelRadio) && !/Radio aus/.test(titelRadio), `Taste R schaltet das Radio im Titel nicht ein („${titelRadio}“)`);
+  befund(/^JAM FM/.test(await titelSender()), `UT-2: Nach Taste R steht im Titel unter „Radio“ „${await titelSender()}“ statt JAM FM`);
+  for (const sender of ['Bayern 1', 'Bananensaft Boost', 'Push Don’t Blush', 'aus', 'JAM FM']) {
+    await klick('.screen-title [data-action="radio"]', `Zustände (UT-2): Klick auf „Radio“ im Titel, ${sender}`);
+    befund((await titelSender()).startsWith(sender), `UT-2: Nach dem Klick steht im Titel unter „Radio“ „${await titelSender()}“ statt ${sender}`);
+  }
   await klick('.screen-title [data-action="start"]', 'Zustände (UT-2): Losfahren');
   await bisFahrt('Zustände: die Fahrt beginnt nicht');
   await pause('Zustände (UT-2): Esc');

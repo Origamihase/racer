@@ -182,8 +182,19 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
 // (Am 22.12.2026 entschied ein Würfel des Chats auch darüber, ob jemand etwas zu einem Betrag sagt, nebenbei in game.js.
 // Drei Keime, weil bei einem allein die Zahl der Zeilen auch zufällig stimmen kann. Wen das Sprachstudio als neu begrüßt,
 // hängt aber davon ab, wer schon geschrieben hat – R70-A4, stream.js neuerName –, und ein anderer Name dauert auch anders
-// lang: Hier behält jeder den gewürfelten)
-const gewuerfelt = (g) => (g.neuerName = (name = viewerName()) => name);
+// lang: Hier behält jeder den gewürfelten.
+// Wie lange sich der Gruß an einen Neuen Zeit lässt, würfelt der Chat, 3,5 bis 7 Sekunden – studio.js GRUSS_ZURUECK. Kam
+// der Neue kurz vor Schluss, stand sein Gruß im einen Stream schon da und stand im anderen noch aus: 1544 statt 1543
+// Zeilen in der Rüttel-Probe mit 3 (23.12.2026). Die Grüße zählen deshalb für sich, und nur der letzte darf fehlen)
+const gewuerfelt = (g) => {
+  g.neuerName = (name = viewerName()) => name;
+  g.gruesse = 0;
+  const echt = g.chatLine;
+  g.chatLine = function (topf, ...rest) {
+    if (topf === CHAT.willkommen) this.gruesse++;
+    return echt.call(this, topf, ...rest);
+  };
+};
 for (const keim of [5, 6, 7]) {
   const spur = (sim) => JSON.stringify([sim.log.speak.map((s) => [s.t.toFixed(2), s.who, s.text]), sim.log.tv.map((x) => [x.t.toFixed(2), x.name]), sim.game.money]);
   const a = lauf(keim, 20, -1, false, gewuerfelt);
@@ -193,8 +204,10 @@ for (const keim of [5, 6, 7]) {
   sb.step(20 * 60);
   ok(a.rec.length > 0, `Keim ${keim}: im Vergleichslauf kam keine Ortszeile`);
   ok(spur(a.sim) === spur(sb), `Keim ${keim}: das Ortsgedächtnis verschiebt den übrigen Stream (Ziele, Durchsagen, Folgen, Geld)`);
-  const [mit, ohne] = [a.sim, sb].map((x) => x.log.chat.length);
+  const [gm, go] = [a.sim, sb].map((x) => x.game.gruesse);
+  const [mit, ohne] = [a.sim.log.chat.length - gm, sb.log.chat.length - go];
   ok(mit === ohne, `Keim ${keim}: mit Ortsgedächtnis schreibt der Chat mehr oder weniger Zeilen (${mit} statt ${ohne})`);
+  ok(go >= 3 && Math.abs(gm - go) <= 1, `Keim ${keim}: mit Ortsgedächtnis begrüßt der Chat ${gm} Neue statt ${go}`);
 }
 
 console.log(`  Ortsgedächtnis: ${gezeigt} Zeilen in zwei Streams à 45 min (${drinN} im Ort selbst; ${orteGesehen.size} Orte und Länder), jede zur rechten Zeit und einmal · ab Bocholt (Keim ${land.keime.join(', ')}, je 15 min, Ziele im Ausland) ${land.zeilen} Zeilen, aus dem Land ${land.hier}× dort und ${land.weg}× auf dem Weg dorthin`);

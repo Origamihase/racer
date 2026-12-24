@@ -15,10 +15,11 @@ import { stripGeometry } from '../road.js';
 export const GROUND_Y = -0.02;
 const TILE = 7; // Meter je Texturkachel
 // Was mit Versatz nach hinten liegt, rückt flach von der Seite gesehen so weit, dass seine Tiefe an der fernen Ebene
-// klemmt (1, wie nach dem Löschen). Es markiert deshalb seine Bildpunkte in der Schablone (stencil): Der Fangboden
-// (fangboden.js) zeichnet nur, wo Tiefe und Schablone leer sind – sonst deckte er an solchen Kanten die Wiese zu.
+// klemmt (1, wie nach dem Löschen). Es markiert deshalb seine Bildpunkte in der Schablone (stencil): Der Himmel (sky.js)
+// und der Fangboden (fangboden.js) zeichnen nur, wo Tiefe und Schablone leer sind – sonst deckten sie an solchen Kanten
+// die Wiese zu. Jedes deckende Material mit Versatz nach hinten braucht darum BACK (tools/himmel-test.mjs).
 export const STENCIL_BACK = 1;
-const BACK = { stencilWrite: true, stencilRef: STENCIL_BACK, stencilZPass: THREE.ReplaceStencilOp };
+export const BACK = { stencilWrite: true, stencilRef: STENCIL_BACK, stencilZPass: THREE.ReplaceStencilOp };
 // Schichten (Polygon-Offset): Boden ganz unten, darüber Bankette, Flicken, Asphalt, Markierungen (siehe roadkit.js)
 // feld: die Äcker der Autobahn (scenery.js), auf Höhe des Bodens. Sie laufen unter den Rampen der Ausfahrten durch und
 // liegen deshalb hinter deren Banketten: Mit dem Versatz der Flicken schienen sie ab gut 20 m Entfernung durch den

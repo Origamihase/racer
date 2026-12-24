@@ -197,16 +197,43 @@ export const FOG = { near: 450, far: 1550, rainNear: 18, rainFar: 430 };
 // (0,2/0,24/0,15, Stylized 3D, Paket P6). Das Grün lag als Olivstich auf den Flanken des schwarzen Teslas. Im Regen
 // wie bisher ein kühles Grau.
 export const ENV_GROUND = { fair: [0.235, 0.224, 0.205], rain: [0.12, 0.13, 0.13] };
-// Alles am Himmel (Wolken, Hügel, Ferndetails) wird im Vertex-Shader auf ein Fünftel an die Kamera herangeholt:
-// das Bild bleibt dasselbe, aber auch die Spiegel-Kamera (Sichtweite 700 m) schneidet nichts ab. Die Kuppel
-// kommt zuletzt und löscht danach die Tiefe, so liegt der ganze Himmel sicher hinter der Welt.
-const SKY_SCALE = 0.2;
+// Der Himmel kommt nach der deckenden Welt und nur dorthin, wo sie nichts hat. Alle seine Teile liegen auf der fernen
+// Ebene (z = w, skyProject): So bestehen sie die Tiefenprüfung (LessEqual) nur, wo die Tiefe noch leer ist, und keine
+// Kamera schneidet sie ab (der Rückspiegel sieht nur 700 m weit). Wo die Wiese mit ihrem Versatz nach hinten selbst an
+// der fernen Ebene klemmt, sagt es die Schablone (xxl/ground.js STENCIL_BACK). Untereinander kommen sie von vorn nach
+// hinten (SKY_ORDER), und jeder belegt seine Bildpunkte in der Schablone (SKY_BIT): So verdeckt die nahe Kette die ferne
+// und die Hügel die Wolken. Tiefe schreibt der Himmel keine, sie bleibt dort leer für alles Durchsichtige davor und für
+// den Fangboden (xxl/fangboden.js).
+// Bis zum 23.12.2026 kam er zuerst, auf ein Fünftel herangeholt und mit eigener Tiefe, und leerte sie danach wieder,
+// damit ferne Windräder und Türme der Welt nicht hinter Hügeln und Wolken verschwanden. Die Grafikkarte im Laptop des
+// Eigentümers (Adreno X1-85) zeichnet in Kacheln: Mitten im Bild die Tiefe zu leeren kostet dort 0,5 bis 0,7 ms, und den
+// Himmel hinter Häusern und Bäumen rechnete sie umsonst.
+const SKY_ORDER = { rotors: 90, details: 91, ridges: 92, clouds: 93, dome: 94 };
+const SKY_BIT = 2;
+/** Zustand der Materialien am Himmel: nur auf freien Bildpunkten, und wer einen nimmt, belegt ihn. */
+const SKY_STATE = {
+  depthWrite: false,
+  stencilWrite: true,
+  stencilRef: 0,
+  stencilFunc: THREE.EqualStencilFunc,
+  stencilZPass: THREE.InvertStencilOp, // aus 0 wird SKY_BIT
+  stencilWriteMask: SKY_BIT,
+};
 const SKY_VERT_LIB = /* glsl */ `
 vec4 skyProject(vec4 world) {
-  vec4 mv = viewMatrix * world;
-  mv.xyz *= ${SKY_SCALE.toFixed(2)};
-  return projectionMatrix * mv;
+  return (projectionMatrix * (viewMatrix * world)).xyww;
 }`;
+
+/** Dreiecke einer Geometrie von vorn nach hinten ordnen (SKY_ORDER). weit(x, y, z): Abstand eines Punkts vom Auge. */
+function nearFirst(geo, weit) {
+  const P = geo.attributes.position;
+  const I = geo.index.array;
+  const d = Float64Array.from({ length: P.count }, (_, i) => weit(P.getX(i), P.getY(i), P.getZ(i)));
+  const mitte = (t) => d[I[t]] + d[I[t + 1]] + d[I[t + 2]];
+  const folge = Array.from({ length: I.length / 3 }, (_, t) => t * 3).sort((a, b) => mitte(a) - mitte(b));
+  geo.setIndex(folge.flatMap((t) => [I[t], I[t + 1], I[t + 2]]));
+  return geo;
+}
 
 const SKY_VERT = /* glsl */ `
 varying vec3 vDir;
@@ -269,9 +296,8 @@ void main() {
 // im Dunst. Die Ballen sind keine Dreiecksnetze: je Wolke wird nur ihr Hüllquader gezeichnet (12 Dreiecke), und der
 // Fragment-Shader schneidet den Sehstrahl mit den Ballen der Form (Kugeln, unten an der Bodenebene abgeschnitten).
 // So bleibt jeder Umriss bei jeder Auflösung kreisrund, die Normalen gehen an den Kehlen weich ineinander über (keine
-// Nähte zwischen den Ballen), die Unterseite ist eine ruhige Fläche statt gestapelter Teller, und die Tiefe stimmt
-// pro Pixel (Wolken vor und hinter einander). Die Kante wird über die Pixelabdeckung geglättet (alphaToCoverage, bei
-// MSAA); ohne MSAA wird sie bei halber Abdeckung abgeschnitten.
+// Nähte zwischen den Ballen), und die Unterseite ist eine ruhige Fläche statt gestapelter Teller. Die Kante wird über
+// die Pixelabdeckung geglättet (alphaToCoverage, bei MSAA); ohne MSAA wird sie bei halber Abdeckung abgeschnitten.
 // CLOUD_SHAPES: base = Höhe des Bodens, balls = Ballen [x, y, z, r, sy] (sy streckt den Ballen in der Höhe).
 const CLOUD_SHAPES = [
   // große Haufenwolke
@@ -332,7 +358,6 @@ const CLOUD_FRAG = /* glsl */ `
 uniform vec2 uTimeSky;
 uniform vec3 uMondDir;
 uniform sampler2D uFlocke;
-uniform mat4 projectionMatrix;
 uniform vec3 uSunDir;
 uniform float uOvercast;
 uniform vec3 uFog;
@@ -461,12 +486,6 @@ void main() {
   col += uTimeSky.x * (1.0 - uOvercast) * (duenn * schein + vec3(0.02, 0.035, 0.06) * max(dot(nn, uMondDir), 0.0));
   col = mix(uFog, col, smoothstep(0.0, 0.16, v.y) * (1.0 - 0.25 * uOvercast));
   gl_FragColor = vec4(col, cover);
-  // Tiefe des Wolkenpunkts (wie alles am Himmel auf SKY_SCALE herangeholt), immer hinter den Hügeln (die fernste Kette
-  // steht auf 2350 m): Davor schnitt der flache Wolkenboden mit einer gestrichelten Kante durch den Hang. Die Wolken
-  // untereinander behalten ihre Reihenfolge
-  float weit = 2450.0 + 0.1 * distance(world, cameraPosition);
-  vec4 clip = projectionMatrix * vec4(mat3(viewMatrix) * v * weit * ${SKY_SCALE.toFixed(2)}, 1.0);
-  gl_FragDepth = 0.5 + 0.5 * clip.z / clip.w;
 }`;
 
 // Hügel und Ferndetails: unbeleuchtet, Farbe im Vertex, aHaze = Anteil Dunst (1 = ganz in der Horizontfarbe),
@@ -679,21 +698,14 @@ export class Sky {
       vertexShader: SKY_VERT,
       fragmentShader: SKY_FRAG,
       side: THREE.BackSide,
-      depthWrite: false,
-      depthTest: true,
+      ...SKY_STATE,
+      stencilZPass: THREE.KeepStencilOp, // nach ihr kommt nichts mehr
       fog: false,
     });
-    // Reihenfolge am Himmel: Wolken, Hügel, Ferndetails – zuletzt die Kuppel (füllt nur, was frei blieb) und
-    // danach ist die Tiefe wieder leer für die Welt davor. Die Kuppel schreibt selbst keine Tiefe; zum Löschen
-    // muss das Schreiben wieder an sein, sonst bliebe die Tiefe des herangeholten Himmels stehen und ferne
-    // Windräder, Türme und Dörfer verschwänden hinter Hügeln und Wolken.
+    // Die Kuppel kommt als Letztes und füllt, was frei blieb (SKY_ORDER)
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(3000, 40, 20), mat);
     this.dome.frustumCulled = false;
-    this.dome.renderOrder = -10;
-    this.dome.onAfterRender = (r) => {
-      r.state.buffers.depth.setMask(true);
-      r.clearDepth();
-    };
+    this.dome.renderOrder = SKY_ORDER.dome;
     // Kuppel, Wolken und Hügel (mit allen Ferndetails) hängen an einer Gruppe, die mit der Kamera mitwandert: der
     // ganze Himmel lässt sich so als Ganzes um die Hochachse drehen (Fahrtrichtung in Kurven) – sunDir dann um
     // denselben Winkel mitdrehen, die Schattierung der Hügel ist relativ zu ihr eingebacken.
@@ -764,6 +776,7 @@ export class Sky {
     // für Spiegelungen ein blasserer Himmel (wie mit Wolken darin): sonst wirken Lack und Glas zu blau
     const pale = (farbe, k) => new THREE.Vector3(...farbe).lerp(_v.set(1.25, 1.3, 1.4), k);
     const envMat = mat.clone();
+    envMat.stencilWrite = false; // dort gibt es nur Kuppel und Boden, und kein Ziel mit Schablone
     envMat.uniforms = { ...this.uniforms, uSunDir: { value: this.sunDirMap }, uZenith: { value: pale(SKY.zenith, 0.3) }, uMid: { value: pale(SKY.mid, 0.38) }, uLow: { value: pale(SKY.low, 0.3) } };
     // Nur das Wetter löst ein neues Umgebungsbild aus. Die Tageszeit skaliert dessen
     // Intensität stufenlos. Ein Wetterschritt nachts darf kein dunkles Bild bis mittags hinterlassen.
@@ -845,6 +858,7 @@ export class Sky {
       vertexShader: CLOUD_VERT,
       fragmentShader: CLOUD_FRAG,
       alphaToCoverage: true,
+      ...SKY_STATE,
       fog: false,
     });
     const rnd = mulberry32(2017);
@@ -858,11 +872,12 @@ export class Sky {
     for (let i = 0; i < 14; i++) add(i % 3 === 2 ? 3 : 1, ((i + rnd() * 0.7) / 14) * 6.283, 2300 + rnd() * 500, (4 + rnd() * 4.5) * deg, (0.11 + rnd() * 0.07), 0);
     for (let i = 0; i < 12; i++) add(i % 4 === 1 ? 2 : 0, ((i + rnd() * 0.7) / 12) * 6.283, 1300 + rnd() * 500, (10.5 + rnd() * 9) * deg, (0.2 + rnd() * 0.14), 0);
     for (let i = 0; i < 6; i++) add([0, 1, 2][i % 3], ((i + rnd() * 0.7) / 6) * 6.283, 900 + rnd() * 300, (30 + rnd() * 28) * deg, (0.3 + rnd() * 0.2), 0);
-    // Regenwolken (am Ende der Liste): füllen die Lücken, sobald es zuzieht – je eine zwischen zwei Schönwetterwolken
-    // derselben Schicht, nicht auf ihnen (zwei Wolkenböden übereinander läsen sich als Stapel)
-    this.fairClouds = spots.length;
+    // Regenwolken (bei klarem Himmel fallen sie im Vertex-Shader weg): füllen die Lücken, sobald es zuzieht – je eine
+    // zwischen zwei Schönwetterwolken derselben Schicht, nicht auf ihnen (zwei Wolkenböden übereinander läsen sich als
+    // Stapel)
     for (let i = 0; i < 12; i++) add(i % 2 ? 2 : 0, ((i + 0.6 + rnd() * 0.5) / 12) * 6.283, 1100 + rnd() * 700, (7 + rnd() * 16) * deg, (0.28 + rnd() * 0.16), 0.35 + rnd() * 0.55);
     for (let i = 0; i < 6; i++) add(1, ((i + 0.6 + rnd() * 0.5) / 6) * 6.283, 1900 + rnd() * 600, (4 + rnd() * 6) * deg, (0.18 + rnd() * 0.1), 0.35 + rnd() * 0.55);
+    spots.sort((a, b) => a.dist - b.dist); // die nächsten zuerst (SKY_ORDER)
     // Einheitswürfel 0…1, Flächen nach außen
     const cube = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5);
     cube.deleteAttribute('normal');
@@ -880,7 +895,7 @@ export class Sky {
     cube.setAttribute('aRain', new THREE.InstancedBufferAttribute(rain, 1));
     cube.setAttribute('aShape', new THREE.InstancedBufferAttribute(shape, 1));
     mesh.frustumCulled = false;
-    mesh.renderOrder = -14;
+    mesh.renderOrder = SKY_ORDER.clouds;
     // Kantenglättung über die Abdeckung geht nur mit MSAA; sonst die Kante bei halber Abdeckung ziehen
     mesh.onBeforeRender = (renderer) => {
       const rt = renderer.getRenderTarget();
@@ -898,6 +913,7 @@ export class Sky {
       vertexShader: HILL_VERT,
       fragmentShader: HILL_FRAG,
       vertexColors: true,
+      ...SKY_STATE,
       fog: false,
     });
     // Ketten und Ferndetails: dasselbe, dazu das Überblenden zwischen alter und neuer Form auf der Grafikkarte
@@ -909,6 +925,7 @@ export class Sky {
       vertexShader: HILL_VERT,
       fragmentShader: HILL_FRAG,
       vertexColors: true,
+      ...SKY_STATE,
       fog: false,
       defines: { HILL_BLEND: '' },
     });
@@ -994,7 +1011,7 @@ export class Sky {
     geo.setAttribute('aLand0', new THREE.BufferAttribute(new Float32Array(verts * 4), 4).setUsage(THREE.DynamicDrawUsage));
     const hang = new Float32Array(verts * 4);
     const idx = [];
-    // von nah nach fern: Was die nahe Kette verdeckt, rechnet die Grafikkarte dann gar nicht erst
+    // von nah nach fern (SKY_ORDER), je Kette erst die Flanke, dann der Kronensaum: Er reicht ein Stück hinter ihre Kante
     for (const L of [...this.hillLayers].reverse()) {
       const { mal, gruen } = HANG_KETTE[L.key];
       L.angles.forEach((a, k) => {
@@ -1007,11 +1024,11 @@ export class Sky {
         idx.push(p, q, p + 1, p + 1, q, q + 1);
       };
       for (let k = 1, k0 = 0; k < L.angles.length; k++) {
-        for (let r = 2; r < L.rows - 1; r++) feld(k - 1, k, r);
         if (!L.grob[k]) continue;
         for (let r = 0; r < 2; r++) feld(k0, k, r);
         k0 = k;
       }
+      for (let k = 1; k < L.angles.length; k++) for (let r = 2; r < L.rows - 1; r++) feld(k - 1, k, r);
     }
     geo.setIndex(idx);
     geo.setAttribute('aHang', new THREE.BufferAttribute(hang, 4));
@@ -1019,7 +1036,7 @@ export class Sky {
     this.fillRidges();
     const mesh = new THREE.Mesh(geo, this.hillBlendMat);
     mesh.frustumCulled = false;
-    mesh.renderOrder = -12;
+    mesh.renderOrder = SKY_ORDER.ridges;
     group.add(mesh);
     // Ferndetails (Dörfer, Turm, Windräder) als eigenes Netz: sie stehen auf der nahen Kette und rücken mit ihr
     const det = this.buildFarDetails(group, 1800);
@@ -1046,7 +1063,7 @@ export class Sky {
     det.setAttribute('aHaze0', det.attributes.aHaze);
     const dm = new THREE.Mesh(det, this.hillBlendMat);
     dm.frustumCulled = false;
-    dm.renderOrder = -12;
+    dm.renderOrder = SKY_ORDER.details;
     group.add(dm);
     this.detGeo = det;
     return group;
@@ -1378,7 +1395,7 @@ export class Sky {
     const mills = [-0.25, -0.215, -0.185, 0.47, 0.5, 2.2, 2.24, 2.275, -2.1, -2.06];
     const hub = 88;
     for (const a of mills) put([rod(3.2, 1.7, hub, { seg: 8, col: 0xf4f5f7, ao: 0.12 }), ball(4, { at: [0, hub, 2], s: [1, 1, 1.9], d: 1, col: 0xf4f5f7, ao: 0 })], a, -2, R - 14);
-    const details = hazed(fuse(parts), 0.1, this.sunDir);
+    const details = nearFirst(hazed(fuse(parts), 0.1, this.sunDir), (x, y, z) => Math.hypot(x, z));
     details.deleteAttribute('normal');
 
     // Rotor: Nabe und drei schlanke Blätter (in der x-y-Ebene, dreht um z)
@@ -1387,9 +1404,10 @@ export class Sky {
       blade.push(move([prism([[-2.4, 3], [2.4, 3], [0.7, 44], [-0.7, 44]], 0.9, { col: 0xf7f8fa, ao: 0 })], { rot: [0, 0, (i / 3) * Math.PI * 2] }));
     }
     blade.push(ball(3.4, { d: 1, s: [1, 1, 1.3], col: 0xf7f8fa, ao: 0 }));
-    this.rotors = new THREE.InstancedMesh(hazed(fuse(blade), 0.1, this.sunDir), this.hillMat, mills.length);
+    // (+z zeigt zum Auge)
+    this.rotors = new THREE.InstancedMesh(nearFirst(hazed(fuse(blade), 0.1, this.sunDir), (x, y, z) => -z), this.hillMat, mills.length);
     this.rotors.frustumCulled = false;
-    this.rotors.renderOrder = -11;
+    this.rotors.renderOrder = SKY_ORDER.rotors;
     this.rotorSpots = mills.map((a, i) => ({
       a,
       hub,
@@ -1632,8 +1650,6 @@ export class Sky {
     // die Wolken ziehen ganz langsam um den Horizont
     this.drift += dt * 0.0035;
     this.clouds.rotation.y = this.drift;
-    // bei klarem Himmel die (unsichtbar kleinen) Regenwolken gar nicht erst zeichnen
-    this.cloudMesh.count = o > 0.04 ? this.cloudMesh.instanceMatrix.count : this.fairClouds;
     this.hills.position.y = view && view.hillY ? view.hillY : 0;
     if (this.hills.visible) {
       this.stepHorizon(dt);

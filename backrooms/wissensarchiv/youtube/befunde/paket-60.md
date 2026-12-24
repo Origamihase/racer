@@ -145,7 +145,7 @@ Kurzinhalt: „Offizieller Neujahrsempfang“ bei den Zuschauern Pichu(ko)/Sissi
 - [Fakt] 2:10:41 – Aus dem Saarland wegziehen? Smash: Frankfurt mit TGV/Auto ca. zwei Stunden; Sissi war in New York und einen Monat beruflich in Malaysia (brachte von dort eine Maggi-Flasche mit).
 - [Mechanik] 2:12:28 – Chat will, dass Ramazzotti getrunken wird; „10 Euro Ramazzotti auf Ex – ich schaff das nicht“ (Adam hat ihn sich „abgewöhnt“).
 - [Person] 2:14:00 – Chat-„Holländer“ gibt regelmäßig die Grammzahlen durch.
-- [Gag] 2:14:29 – Chat-Zitat „der letzte Saarländer …“ – „Das war bestimmt Kapandras Tochter“ (Kapandra = Stammzuschauerin mit kleiner Tochter).
+- [Gag] 2:14:29 – Chat-Zitat „der letzte Saarländer …“ – „Das war bestimmt Kapandras Tochter“ (Kappandra = Stammzuschauerin mit kleiner Tochter).
 - [Ort] 2:15:16 – Vorschlag Texel – Adam: „Ich kenne Texel nur aus dem Bereich der Grafikkarten.“
 - [Gag] 2:15:38 – „normalerweise bin ich draußen. Aber diesmal machen wir eine kleine Fresskalation.“
 - [Fakt] 2:16:56 – Ernährung: Spiegel-Artikel („momentan ist wieder das Essen von Eiern erlaubt“); Studie: ein paar Stunden fasten ist gesünder – Adam: „Donnerstags bis zum Streamen esse ich eigentlich nie was. Und dann haue ich rein … Das bedeutet, ich esse jetzt gesund.“

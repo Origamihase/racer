@@ -7,7 +7,7 @@
 //
 // Längen der Beine und des Beckens in Metern eines Erwachsenen (ein Kind bekommt sie im Verhältnis seiner Beine), Ziele
 // der Hände in Armlängen ab der Schulter. Achsen: x nach links (von der Figur aus), y nach oben, z nach vorn.
-import { GELENK as J, GELENKE, SCHOSS, SCHIRM, dreh, hundStand } from './figur.js';
+import { GELENK as J, GELENKE, GITARRE, SCHOSS, SCHIRM, dreh, hundStand } from './figur.js';
 
 const TAU = Math.PI * 2;
 
@@ -760,12 +760,12 @@ export function winken(h, t, sx, w, seed = 1) {
   return h;
 }
 
-/** Jubeln: beide Arme hoch, federn in den Knien. */
-export function jubeln(h, t, w, seed = 1) {
+/** Jubeln: beide Arme hoch (beide = false: nur der rechte), federn in den Knien. */
+export function jubeln(h, t, w, seed = 1, beide = true) {
   if (w <= 0) return h;
   const s = Math.sin(t * 7.4 + seed);
   const c = Math.sin(t * 7.4 + seed + 0.8);
-  hand(h, 1, 0.34 + 0.09 * s, 0.86 + 0.05 * c, 0.1, 1, -0.5, 0.1, w);
+  if (beide) hand(h, 1, 0.34 + 0.09 * s, 0.86 + 0.05 * c, 0.1, 1, -0.5, 0.1, w);
   hand(h, -1, 0.34 - 0.09 * s, 0.86 + 0.05 * c, 0.1, 1, -0.5, 0.1, w);
   h[H.py] -= (0.02 + 0.02 * c) * w;
   h[H.kx] -= 0.1 * w;
@@ -783,23 +783,24 @@ export function klatschen(h, t, w, seed = 1) {
   return h;
 }
 
-/** Reden: laut (0 … 1) sagt, wer gerade spricht. Hände erzählen mit, der andere nickt. */
-export function reden(h, t, laut, seed = 1) {
+/** Reden: laut (0 … 1) sagt, wer gerade spricht. Die Hände erzählen mit (beide = false: nur die rechte), der andere nickt. */
+export function reden(h, t, laut, seed = 1, beide = true) {
   const a = 0.5 + 0.5 * Math.sin(t * 3.1 + seed);
   const b = 0.5 + 0.5 * Math.sin(t * 2.3 + seed * 2.1 + 1);
   const gr = laut * (0.45 + 0.55 * wechsel(t, 2.6, 0.5, seed + 21));
-  hand(h, seed % 2 ? 1 : -1, 0.12 + 0.2 * a, -0.42 + 0.2 * b, 0.52 + 0.12 * a, 0.7, -0.7, -0.4, gr);
-  hand(h, seed % 2 ? -1 : 1, 0.05 + 0.12 * b, -0.5 + 0.1 * a, 0.46, 0.6, -0.7, -0.5, gr * wechsel(t, 4.4, 0.7, seed + 23));
+  const sx = beide && seed % 2 ? 1 : -1;
+  hand(h, sx, 0.12 + 0.2 * a, -0.42 + 0.2 * b, 0.52 + 0.12 * a, 0.7, -0.7, -0.4, gr);
+  if (beide) hand(h, -sx, 0.05 + 0.12 * b, -0.5 + 0.1 * a, 0.46, 0.6, -0.7, -0.5, gr * wechsel(t, 4.4, 0.7, seed + 23));
   h[H.kx] += 0.05 * laut * Math.sin(t * 5.2 + seed) + (1 - laut) * 0.07 * Math.max(0, Math.sin(t * 6.1 + seed)) * (wechsel(t, 2.9, 0.4, seed + 25) > 0.5 ? 1 : 0);
   h[H.rx] += 0.03 * laut;
   return h;
 }
 
-/** Filmen: das Telefon vor dem Gesicht. */
-export function filmen(h, t, w, seed = 1) {
+/** Filmen: das Telefon vor dem Gesicht, mit beiden Händen (beide = false: nur mit der rechten). */
+export function filmen(h, t, w, seed = 1, beide = true) {
   const s = 0.012 * Math.sin(t * 1.3 + seed);
   hand(h, -1, -0.2, 0.2 + s, 0.62, 0.8, -0.8, 0, w);
-  hand(h, 1, -0.22, 0.13 + s, 0.6, 0.8, -0.8, 0, w);
+  if (beide) hand(h, 1, -0.22, 0.13 + s, 0.6, 0.8, -0.8, 0, w);
   h[H.telefon] = 0;
   return h;
 }
@@ -843,11 +844,18 @@ export function trinken(h, t, seed = 1) {
   return h;
 }
 
-/** Gitarre spielen: rechts schlagen, links greifen, der Kopf geht mit. */
-export function spielen(h, t, seed = 1) {
+/** Hand sx an die Gitarre (figur.js GITARRE): l m zum Hals hin, q m quer zu den Saiten, vor m vor ihrer Mitte. ex, ey, ez: der Ellbogen. */
+function anGitarre(h, K, sx, l, q, vor, ex, ey, ez) {
+  const { x, y, z, dx, dy } = GITARRE;
+  const { s, arm } = K;
+  hand(h, sx, (sx * (x + dx * l - dy * q) * s - K.schulterX) / arm, ((y + dy * l + dx * q) * s - K.yS + K.yTaille) / arm, (K.R.taille[1] + (z + vor) * s) / arm, ex, ey, ez);
+}
+/** Gitarre spielen: rechts über dem Schallloch schlagen, links um den Hals greifen, der Kopf geht mit. */
+export function spielen(h, K, t, seed = 1) {
   const s = Math.sin(t * 7.2 + seed);
-  hand(h, -1, -0.1, -0.56 + 0.045 * s, 0.5, 0.9, -0.3, -0.5);
-  hand(h, 1, 0.3, -0.34 + 0.02 * Math.sin(t * 1.9), 0.5 + 0.04 * Math.sin(t * 1.3 + 1), 0.7, -0.8, -0.2);
+  anGitarre(h, K, -1, 0.05, 0.04 * s, 0.11, 0.9, 0.1, -0.3);
+  // (die linke rückt immer wieder ein paar Bünde weiter)
+  anGitarre(h, K, 1, 0.46 + 0.09 * wechsel(t, 2.4, 0.3, seed + 91), -0.01, 0.03, 0.7, -0.8, -0.2);
   h[H.kx] += 0.1 + 0.07 * Math.sin(t * 3.6 + seed);
   h[H.kz] += 0.05 * Math.sin(t * 1.8 + seed);
   h[H.px] += 0.012 * Math.sin(t * 1.8);
@@ -881,9 +889,10 @@ export function sitzen(h, K, sitz, t, seed = 1) {
     h[i + 2] = vorn / q + setzt * (1 - baumelt) + (0.075 * K.s * schwingt) / q;
     h[i + 3] = baumelt * (0.22 - 0.3 * schwingt);
   }
-  // die Hände liegen auf den Oberschenkeln
-  const auf = (K.oberschenkel * 1.05 + 0.03 * K.s - tief * 0.52 - (K.yS - K.hipY)) / K.arm;
-  const weit = (vorn * 0.56) / K.arm + 0.06;
+  // Die Hände liegen vorn auf den Oberschenkeln, vor dem Stoff (weiter hinten steckten sie im Saum), so tief die Arme reichen
+  const weit = (vorn * 0.56) / K.arm + 0.06 + K.vorStoff;
+  const oben = K.oberschenkel * 1.05 + 0.03 * K.s - tief * Math.min(1, (weit * K.arm - 0.04 * K.s) / vorn);
+  const auf = Math.max((oben - (K.yS - K.hipY)) / K.arm, -Math.sqrt(Math.max(0.1, 0.95 - weit * weit)));
   hand(h, 1, -0.08, auf, weit, 0.8, -0.5, -0.6);
   hand(h, -1, -0.08, auf, weit, 0.8, -0.5, -0.6);
   h[H.abgestellt] = 1;

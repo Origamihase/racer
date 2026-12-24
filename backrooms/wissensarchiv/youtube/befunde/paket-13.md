@@ -26,7 +26,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams in Trier (Überlänge): Guide
 - [Ort] 6:47 – Platz/Statue in Trier mit Legende zu „gespreizten Beinen“ (Hörfehler, sinngemäß Sage).
 - [Gag] 7:05 – „Klaus-Dieter Wein, Erfinder des Weins“ (erfundene Figur).
 - [Gag] 7:05 – „Ich liebe Wäschereien, weil die haben immer eine Kamera. Dann können wir gucken, wie schnell es geht, dass sie uns ausfindig machen.“
-- [Mechanik] 7:18 – Telefonate: Adam ruft Verkäufer von Kleinanzeigen an (z. B. Gerät für 8–10 Euro VB), fragt nach Lieferung „bis zum Vogelsberg“, „Ali, ein Bekannter, macht Import/Export und repariert auch“; Google Maps sagt 22 … Ort Emskirchen erwähnt.
+- [Mechanik] 7:18 – Im Waschsalon ruft Adam wegen einer Kleinanzeige an. Hinter dem Preis steht „VB“ (Verhandlungsbasis), er liest es als Vogelsberg und will das Gerät dorthin geliefert haben: „Ich verstehe es nicht, warum Sie dann VB dahin geschrieben haben, wenn Sie nicht zum Vogelsberg liefern.“ Kaputt dürfe es ruhig sein, ein Bekannter „macht halt nicht nur Import-Export, sondern der repariert auch“.
 - [Gag] 7:43 – Running-Gag-Figur „Ali, macht Import Export“.
 - [Gag] 9:38 – Suche nach dem Theater in Trier: „Das Theater wurde nie gefunden“ (11:02).
 - [Mechanik] 11:02 – Spiel: Adam fragt Einwohner, ob sie seiner Begleiterin etwas über Trier erzählen können (Begleiterin kennt sich nicht aus).
@@ -233,7 +233,7 @@ Kurzinhalt: Stream in Essen mit Zuschauer „Nussstulle“ (Nussi), der am Vorta
 - [Gag] 13:12 – „Wenn das mal kein Thumbnail ist“; Buch wird ausgepackt und vorgelesen, Adam kommentiert die Thesen sarkastisch („Der ist ja dümmer geworden, als ich dachte“) [echte Person].
 - [Fakt] 14:34 – Adam fand den Rapper früher gut („so gute Reime“).
 - [Fakt] 15:32 – Adam erklärt Kants kategorischen Imperativ.
-- [Person] 16:33 – Zuschauerin „Kapandra“ kommt spontan dazu.
+- [Person] 16:33 – Zuschauerin „Kappandra“ kommt spontan dazu.
 - [Gag] 17:35 – Adam bestellt Cocktail, „als würde ich irgendwas Fruchtiges, Capri-Sonne-mäßiges trinken“.
 - [Fakt] 17:55 – Brennender hochprozentiger Rum (ca. 70 %).
 - [Mechanik] 18:10 – Feuerwerk zu Nussis Geburtstag: Silberfontäne, „Victory Fontäne“, Sound-Fontäne; Taschen als Pfand in der Bar; Zuruf beim Anzünden, frei nach dem verschenkten Buch: „Brenn weiter, brenn weiter, du Lauch! Sei Alpha!“ (18:52).
@@ -346,7 +346,7 @@ Kurzinhalt: Stream in Siegen: Pappkarton-Container, Zuschauerfragen an Siegener,
 - [Gag] 1:42 – Fragen-Spruch: „Was ist schlimmer als verlieren? Siegen!“
 - [Fakt] 2:16 – „Ich mache Streams auf YouTube und Twitch in 4K.“
 - [Gag] 2:40 – Adam muss „Geld abheben … Geschäfte machen … auch so Import Export“ (Running Gag Import/Export).
-- [Person] 3:26 – Passant ist Synchronsprecher (Arztserie; Lippensynchronität, „nach zwei Stunden fertig statt nach acht“).
+- [Person] 3:26 – Adam erzählt ein paar jungen Frauen, er sei Synchronsprecher, zuletzt in einer Arztserie. Weil dort offenbar alle Masken tragen, müsse man nicht auf die Lippen achten: „das heißt, wir sind nach zwei Stunden fertig statt nach acht“. Erfunden, das Fan-Wiki führt den Synchronsprecher in der Liste seiner erlogenen Berufe.
 - [Fakt] 4:00 – Gute Döner in Siegen, mit „komischer Orangensauce“.
 - [Mechanik] 4:24 – Schere-Stein-Papier: Gewinner bekommt eine Visitenkarte.
 - [Ort] 4:41 – Taxi nach Siegen-Geisweid, kleinstes Beatles-Museum der Welt (Guinness-Buch, seit 1999), Privatsammlung, ca. 2000 Besucher.
@@ -386,7 +386,7 @@ Kurzinhalt: Zweiter Besuch in Gifhorn, wo Adam früher Ärger mit der Polizei ha
 - [Person] 12:06 – Gründer eines neuen digitalen Radiosenders mit gläsernem Studio an der Celler Straße, 700–800 Hörer täglich.
 - [Mechanik] 12:45 – Stand bleibt stehen, Begleiter Bastian hilft bei der Entscheidung.
 - [Fakt] 13:01 – Entenrennen: Quietscheenten für 5 Euro, 2000–4000 Stück in die Aller geworfen, erste im Ziel gewinnt, Erlös für gute Zwecke, „keine Ente ist zu Schaden gekommen“.
-- [Person] 13:48 – Zuschauer arbeitet halb in Frankreich in Museumslogistik (Security-Schichten im Louvre, Mona Lisa).
+- [Person] 13:48 – Abends im Restaurant erzählt Adam, er lebe die Hälfte der Zeit in Frankreich und mache dort „Museumslogistik“: Er teile im Louvre die Schichten der Security ein, zum Beispiel bei der Mona Lisa. Erfunden, das Fan-Wiki führt den „Sicherheitsschicht-Einteiler im Louvre“ in der Liste seiner erlogenen Berufe.
 - [Fakt] 14:36 – Zuschauerin schaut die Videos „zu 90 Prozent wegen Adams Augen“ – „so abgrundtief blau“; Adam: „ich muss mal diese Augenbrauen korrigieren“.
 - [Ort] 15:12 – Neu eröffnetes Lokal „Alte Ziege“ (seit vier Wochen, Bio-Essen, Cocktail), Google-Bewertung top.
 - [Fakt] 16:07 – Polizeiauto an fast derselben Stelle, wo Adam damals angehalten wurde.

@@ -37,6 +37,17 @@ const MOOD_GAIN = 2.6;
 const GRACE = 20;
 
 /**
+ * Der Höhepunkt einer Szene, Stimmung und Hype wie in CHEER: der Ruf „Schöner Brunnen!“, der Ausgang am
+ * Kaugummiautomaten und jeder Mitleidskauf. Der Chat ist begeistert, und es spricht sich herum, ein deutlicher Schub
+ * Zuschauer (der Eigentümer, 21.11.: „BrunnenTV macht die Zuschauer sehr glücklich“). Alle drei zählen gleich viel, seit
+ * dem 24.12.2026: „Bei Kaugummi-Automaten-TV oder beim Mitleidskauf muss die Stimmung des Chats genauso hoch wie bei
+ * Brunnen TV“. Bis dahin bewegte der Automat ein Viertel und der Mitleidskauf ein Drittel davon, und Zuschauer kamen
+ * kaum welche dazu. (Zufriedenheit, leuchtende Zahl und die Zeile am Rand: parts/stream.js hoehepunkt und zuwachs;
+ * was der Chat dazu schreibt: kaugummi.js und gags.js jubel; Prüfstand: tools/chatstimmung-test.mjs)
+ */
+const HOEHEPUNKT = [0.12, 450];
+
+/**
  * Was den Chat bewegt: [Stimmung, Hype, Anlass]. Hype sind Zuschauer, die für eine Weile dazukommen (klingt mit 4 %
  * pro Sekunde ab). Die Stimmung wird nahe den Enden zäh: Schönes wirkt bei bester Laune kaum noch, Ärgerliches bei
  * ohnehin mieser Stimmung auch nicht (siehe sway). Der Anlass ist das Stichwort, unter dem sich das Sprachstudio
@@ -48,9 +59,9 @@ export const CHEER = {
   nearMissSerie: [0.05, 30, 'manoever'], // mehrere haarscharfe Manöver kurz hintereinander (Game.onNearMiss)
   topSpeed: [0.03, 25, 'tempo'], // neue Höchstgeschwindigkeit dieser Fahrt (ab 200 km/h, in 10er-Schritten)
   arrive: [0.08, 120, 'ziel'], // Navi-Ziel erreicht
-  // eine Folge BrunnenTV, beim Ruf „Schöner Brunnen!“ (am Ziel und unterwegs): Der Chat ist begeistert, und es spricht
-  // sich herum – ein deutlicher Schub Zuschauer (der Eigentümer, 21.11.: „BrunnenTV macht die Zuschauer sehr glücklich“)
-  brunnenTV: [0.12, 450, 'brunnen'],
+  brunnenTV: [...HOEHEPUNKT, 'brunnen'], // eine Folge BrunnenTV, beim Ruf „Schöner Brunnen!“ (am Ziel und unterwegs)
+  kaugummi: [...HOEHEPUNKT, 'automat'], // eine Runde Automaten-TV, wenn sie entschieden ist (game/kaugummi.js)
+  mitleid: [...HOEHEPUNKT, 'einkauf'], // ein Mitleidskauf, im kleinen Laden wie auf dem Weihnachtsmarkt (gags.js kaufe)
   greet: [0.05, 60, 'gruss'], // Brunnen oder Elsa angehupt
   banana: [0.012, 8], // Bananensaft
   blitzerClean: [0.015, 10, 'sauber'], // brav am Blitzer vorbei
@@ -68,15 +79,13 @@ export const CHEER = {
   kleinerRaid: [0.012, 0], // ein kleiner Streamer bringt seine Leute mit (game/kleine.js)
   challenge: [0.015, 20, 'job'], // Job erledigt
   megafon: [0.008, 10, 'spass'],
-  mitleid: [0.04, 15, 'spass'], // Mitleidskauf in einem kleinen Laden (game/gags.js)
   // durch die Baustelle, ohne eine Bake zu streifen (game/baustelle.js). (Audit 11 R13-C2, 19.12.2026: Der Anlass war
   // 'manoever' – danach sagte das Sprachstudio „So knapp überholt, das lieben sie.“, obwohl niemand überholt wurde. Ohne
   // Kratzer durch die Gasse ist eine saubere Fahrt.)
   baustelle: [0.05, 40, 'sauber'],
-  wetteGewonnen: [0.04, 40, 'spass'], // eine Spontan-Wette gewonnen (game/wetten.js)
-  kaugummi: [0.03, 25, 'spass'], // eine Runde am Kaugummiautomaten (game/kaugummi.js)
+  wetteGewonnen: [0.04, 40, 'spass'], // eine Wette gewonnen, spontan (game/wetten.js) oder am Kaugummiautomaten
   scambetrug: [0.01, 10, 'spass'], // Münze weg, nichts kam: Der Chat liebt den Scambetrug
-  wetteVerloren: [-0.015, 10], // … verloren: Der Chat lacht, ein bisschen enttäuscht ist er doch
+  wetteVerloren: [-0.015, 10], // eine Spontan-Wette verloren: Der Chat lacht, ein bisschen enttäuscht ist er doch
   // und was ihn verstimmt
   scrape: [-0.03, 0, 'blech'], // Leitplanke gestreift
   scrapeHard: [-0.05, 5, 'blech'],
@@ -293,6 +302,8 @@ export class Economy {
     if (kind === 'crash' || kind === 'scrape' || kind === 'scrapeHard') {
       this.cleanT = 0;
       this.cleanN = 0;
+      // (und niemand lobt die saubere Fahrt von eben: „Kein Kratzer, das fällt ihnen auf.“, Game.causeTrue)
+      this.causes.up.sauber = 0;
     }
   }
 
@@ -470,8 +481,8 @@ export class Economy {
   /**
    * Woran liegt die Laune gerade? Das Stichwort eines Anlasses, der die Stimmung zuletzt spürbar gehoben ('up') oder
    * gedrückt ('down') hat – gewürfelt nach Gewicht, damit bei mehreren Anlässen nicht immer derselbe genannt wird.
-   * Stichworte nach oben: manoever, tempo, ziel, nah, gruss, sauber, blitzer, spur, gebot, spass, regen, rekord, job ·
-   * nach unten: blech, langsam, stau, spur, funkloch, verpasst, strafe.
+   * Stichworte nach oben: manoever, tempo, ziel, nah, gruss, sauber, blitzer, spur, gebot, spass, regen, rekord, job,
+   * brunnen, automat, einkauf · nach unten: blech, langsam, stau, spur, funkloch, verpasst, strafe, troedel.
    * @param {'up'|'down'} dir
    * @param {string} [avoid] zuletzt genanntes Stichwort (kommt nur dran, wenn es das einzige ist)
    * @param {(k:string)=>boolean} [ok] stimmt der Anlass noch? (Game.causeTrue: „gleich sind wir da“ nur kurz davor)

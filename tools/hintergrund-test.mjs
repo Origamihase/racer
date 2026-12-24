@@ -192,6 +192,79 @@ function fahrt(art, n = 12) {
   return res;
 }
 
+// B254 Bad Salzschlirf → Fulda. Erst auf der Geraden nennt der Chat Alsfeld als Ziel.
+// Dadurch geht es nach Fulda in der Gegenrichtung weiter. Der Ort liegt schon im Bild.
+// Zwei Ebenen im Bild: derselbe Punkt am Ortsrand und die Richtung der Hügel und Windräder
+// (Sky.turn erhält den Kurs psi). Auch wenn der Ort schon ruhig steht, darf das Gebot die
+// Gerade darunter nicht nachträglich in eine enge Kurve verwandeln.
+function ortsrand(zuschlag) {
+  const start = G.places[G.findPlace('Bad Salzschlirf')].node;
+  const trip = new Trip({ start, rng: rng(2) });
+  const course = new C.Course({ planner: new C.MapPlanner({ graph: G, shapes, water: sectionWater }) });
+  const ziel = G.findPlace('Alsfeld');
+  const ort = G.findPlace('Fulda');
+  const punkt = new Vector3();
+  const bild = [];
+  const dt = 1 / 30;
+  let fulda = null;
+  for (let s = 0; s < 6000; s += (100 / 3.6) * dt) {
+    if (s >= zuschlag && trip.target < 0) trip.setTarget(ziel);
+    trip.update(s, J.L0);
+    const { psi } = course.fill(trip, s, CV.curveTable, dt);
+    if (s >= 820 && s < 1100) {
+      fulda ??= trip.cur.sections.find((a) => a.kind === 'stadt' && a.place === ort);
+      punkt.set(0, 0, s - (fulda.s0 + fulda.len * 0.6));
+      CV.curvePoint(punkt);
+      bild.push({ ort: PXR * Math.atan2(punkt.x - J.L0, -punkt.z), himmel: PXR * psi });
+    }
+    if (s >= 1100 && zuschlag === Infinity) break;
+    if (trip.section.kind === 'stadt' && trip.section.place === ziel) break;
+  }
+  if (zuschlag !== Infinity) ok(trip.section.place === ziel, 'B254: Das spätere Ziel Alsfeld wurde nicht erreicht');
+  return bild;
+}
+const gerade = ortsrand(Infinity);
+for (const bei of [640, 820]) {
+  const neu = ortsrand(bei);
+  ok(neu.length === gerade.length && neu.length > 200, `B254: unvollständige Fahrt bei ${bei} m`);
+  for (const was of ['ort', 'himmel']) {
+    const versatz = Math.max(...neu.map((x, i) => Math.abs(x[was] - gerade[i][was])));
+    ok(versatz < 1, `B254: Gebot bei ${bei} m verschiebt ${was === 'ort' ? 'Fulda' : 'den Horizont'} um ${fix(versatz)} Pixel`);
+  }
+}
+
+// Gegenprobe für dieselbe Änderung an einer Auffahrt. Hielte der Planer hier den alten Bogen
+// fest, käme der Wagen auf der A49 um 174° bzw. 107° gegen die neue Kartenrichtung gedreht an.
+for (const [von, nach, neu, art] of [
+  ['Alsfeld', 'Fulda', 'Seesen', 'conn'],
+  ['Fulda', 'Alsfeld', 'Edertal', 'stadt'],
+]) {
+  const place = G.findPlace(von);
+  const trip = new Trip({ start: G.places[place].node, place, rng: rng(1000) });
+  const planner = new C.MapPlanner({ graph: G, shapes, water: sectionWater });
+  const course = new C.Course({ planner });
+  const ziel = G.findPlace(nach);
+  trip.setTarget(ziel);
+  let wechsel = false;
+  let winkel = Infinity;
+  for (let s = 0; s < 12000; s += 2) {
+    const a = trip.section;
+    if (!wechsel && a.kind === art && (art === 'stadt' ? a.place === ziel && s >= a.s0 + 300 : s >= a.s0 + 30)) {
+      trip.setTarget(G.findPlace(neu));
+      wechsel = true;
+    }
+    const f = a.fork;
+    trip.update(s, f && trip.planFor(f) === 'exit' && f.s - s < 230 ? J.L0 : RECHTS);
+    const { psi } = course.fill(trip, s, null, 2 / 30);
+    if (!wechsel || trip.section.kind !== 'ab') continue;
+    const ab = psi - planner.headStart(trip.section.de);
+    winkel = (Math.abs(Math.atan2(Math.sin(ab), Math.cos(ab))) * 180) / Math.PI;
+    ok(trip.target === G.findPlace(neu) && G.deRoad(trip.section.de).label === 'A49', `Falsche Auffahrt oder falsches Ziel nach Gebot für ${neu}`);
+    break;
+  }
+  ok(winkel < 1, `A49 Richtung ${neu}: Winkel zur Karte an der Auffahrt ${fix(winkel)}°`);
+}
+
 // Pixel je Bild: wer dem Navi folgt, sieht nur ein sanftes Ziehen; wer eine Ausfahrt auslässt, deren Weg sich an der
 // Gabelung ändert, ein schnelleres (die Überblendung muss fertig sein, bevor er der Änderung nahekommt)
 const GRENZE = { spät: 6, Zielwechsel: 6, auslassen: 25 };

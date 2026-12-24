@@ -118,7 +118,7 @@ https://youtu.be/iFPh4Q1aXaY
 - [Gag] 2:16:39 – Missverständnis auf Bayerisch: „Ihr habt ja keinen Kugel dabei.“ – „Was für eine Kugel?“ – „Ein Kugel.“ Gemeint ist Google. – „Ach so, ich habe kein Datenvolumen mehr.“ Hinterher die erste Vermutung: „Ich dachte, das wäre vielleicht ein komischer Dialekt für Kugelschreiber“. (Whisper)
 - [Gag] 2:17:16 – Passanten haben Adam eine komplette Sightseeing-Route diktiert: „Jetzt denken die, wir nehmen das nicht ernst. Aber es ist jetzt genau die Route, die ich gehen möchte.“ Der nächste Satz: „Oh, hier gibt es Donuts.“ (Whisper)
 - [Gag] 2:20:31 – Adam fragt Studenten: „Wollt ihr mal für Audi arbeiten?“ – „Definitiv nicht.“ – „Was wollt ihr dann?“ – „Mauern.“ – „Eigentlich 50 Euro gewonnen, wenn ich 50 Euro hätte. Zu dumm.“ Er hat aber 50 südafrikanische Rand. – „Nehme ich auch.“ (Whisper)
-- [Person] 2:21:02 – Über Stammzuschauerin Kapandra: „die hat auch Asienwissenschaften studiert. Oder irgendwie sowas in die Richtung.“ (Whisper)
+- [Person] 2:21:02 – Über Stammzuschauerin Kappandra: „die hat auch Asienwissenschaften studiert. Oder irgendwie sowas in die Richtung.“ (Whisper)
 - [Gag] 2:21:52 – Nach „Ein afrikanischer Rand sind 37 Euro.“ kommt Einspruch: „du hast so maßlos übertrieben. Hast du nicht eben das Doppelte gesagt?“ Die Szene noch einmal neu drehen? – „Für nochmal 50.“ – „Ja, das ist es mir wert.“ (Whisper)
 - [Gag] 2:22:59 – Adam über seine Wirkung aufs Publikum: „Ich stoße alle ab.“ Der Passant tröstet: „Ach so abstoßend bist du gar nicht.“ (Whisper)
 - [Gag] 2:23:14 – Eine Gruppe gebürtiger Ingolstädter, und Malte durfte nicht raten. Adam reicht die Faustregel nach: Wer nicht beim Autowerk arbeitet, muss einheimisch sein, denn „Die Zugezogenen arbeiten immer für Audi.“ (Whisper)

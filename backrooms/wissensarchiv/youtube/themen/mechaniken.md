@@ -58,6 +58,10 @@ Belege:
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=5052 · Überbieten mit 1 Cent mehr
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=3221 · Überbotenes Geld ist weg („sind ja Spenden“)
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=7253 · Gleichstand: Adam glaubt, das ältere Gebot gewinne, der Chat berichtigt ihn (2:02:12), es ist das jüngere: „ach so, da kennt jemand die Programmierung“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6005 · Konstanz, eine Zuschauerin will nicht rechnen müssen: Man gibt vier Ziffern ein, am besten „ohne Komma, ohne Punkt, weil das wertet das System nicht“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9906 · Konstanz, warum kleine Beträge reichen: „Du musst ja nicht absolut mehr bieten als 50 Euro“, ein Euro kann eine Stadt nach vorn bringen, die knapp dahinter liegt
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11772 · Konstanz, warum jeder einen beliebigen Nicknamen eintragen darf: „damit die Spendenden geschützt werden“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12176 · Konstanz, ob man dieselbe Stadt noch einmal ersteigern darf: „Aber es gibt auch Scherzkekse, die bieten auf das Gleiche nochmal.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2209 · auch Stadtteil oder Aufgabe darf man festlegen, Vorbild Meister Proper: „der hat das System verstanden, der hat jetzt 10 Euro zum Nürnberg-Christkindlmarkt“
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=104 · Neu: Zusätze „in Klammern“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5877 · Neu: Wird das Minimum verfehlt, gewinnt der Zweite oder Dritte
@@ -72,7 +76,7 @@ Ein deutscher Ort kostet nichts außer den Gebühren: ab 0 €, in der Praxis ab
 |---|---|
 | März 2017 | Polen ca. 400 €, New York 3000 € |
 | Ende März 2017 | ca. 500 € |
-| Mai 2017 | Nachbarländer ca. 300 €, Kapstadt 700–900 €, Hawaii ca. 3900 € |
+| Mai 2017 | Nachbarländer ca. 300 €, Hawaii ca. 3900 € |
 | Juli 2017 | polnische Grenze auf ca. 240 € gesenkt |
 | August 2017 | Österreich 500 €, Schweiz ähnlich; ISS 75.000 € und Nordkorea achtstellig als Witz |
 | Januar 2018 | Südafrika ca. 1000 €, nach Recherche gesenkt |
@@ -85,6 +89,9 @@ Belege:
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=3542 · Deutschland ab 0 €, andere Länder mit festen Mindestbeträgen
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4146 · Ausland ab ca. 500 € (Polen)
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10447 · Nachbarländer ca. 300 €, Hawaii ca. 3900 €
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10475 · Konstanz, für Hawaii hofft er auf einen reichen Zuschauer: „Aber ich warte auf irgendeinen komischen Scheich oder so, der sich dann denkt, okay, was soll’s, meine Frau war heute Schuhe kaufen, dann packe ich das da rein.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13116 · Konstanz, ob er wirklich ins Ausland fährt? „Ja, na klar“, aber nur zu Zielen auf der Liste: „Also Pjöngjang geht nicht.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13190 · Konstanz, zurückgezahlt wird nichts, wenn die Mindestsumme verfehlt ist: „da müsste ich bei PayPal ja jede einzelne Transaktion zurückbuchen“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=7976 · jemand bietet „zwei Euro für Kapstadt“, offenbar der früheste Vorbote der späteren Kapstadt-Streams
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=646 · Polnische Grenze auf ca. 240 € gesenkt (FAQ)
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8638 · San Francisco könnte er sich ab einer Gesamtspende von etwa 3.000 Euro vorstellen
@@ -100,7 +107,7 @@ Die Gebote liegen meist zwischen 90 Cent und rund 150 €. Bekannt sind „krumm
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10133 · „Sonnenritter“ 33,33 €
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=9287 · 66,66 € für Reihen bei Sinsheim
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=9410 · 99,99 € unter dem Nick „Boris Becker“ für Warschau [kein Gag: echte Person nur als Nickname]
-- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13575 · Bamberg gewinnt mit 8 Cent Vorsprung
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13575 · Bamberg, das nächste Ziel wird „ganz knapp“, zwischendurch trennen die Orte 8 Cent. Laut Wiki gewinnt der Jadebusen mit 335,12 € vor Lübeck mit 333,00 €
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=5107 · Rekordspende: Chris, 350 € für Kapstadt **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-03-01 · https://youtu.be/29e_0NeISOI?t=620 · Malente, 1.3.2018: „500 euro in einer einzelspende“ von Tim „Wawambo“ (die Untertitel hören „tim wu hongbo“) „ermöglichen den nächsten stream in london“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=9397 · Rückblick auf Magdeburg, 3.5.2018: „Die größte Einzelspende in der Geschichte von SkylineTV von Chris in Höhe von 650 Euro“, zwei Minuten später überbietet Meister Proper „um einen Euro“
@@ -178,16 +185,17 @@ Mobilfunk-Datenvolumen über mehrere Provider ist der größte laufende Kostenpu
 | 10 € | 40 Minuten |
 | 25 € | 4,5–5 GB |
 | 1 GB | 27 Minuten Full HD (5 Mbit) |
-| 14 € | 2 Sekunden in der Schweiz |
+| 2,14 € | 2 Sekunden in der Schweiz |
 | 50 € | eine halbe Stunde Licht |
 
 Anfang 2018 nennt er etwa 280 € pro Monat für vier Provider; die Verträge liegen bei 42 GB (Vodafone) und 12 GB (T-Mobile).
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2343 · Spenden finanzieren das Datenvolumen (Vodafone/T-Mobile)
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=5575 · 3 € = 35 Minuten Datenvolumen
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=13394 · 1,23 € = 13 Sekunden
-- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9592 · 14 € = 2 Sekunden in der Schweiz
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9526 · 2,14 €: „Das ist 2 Sekunden Datenvolumen in der Schweiz.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8819 · 25 € für 4,5–5 GB
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=4828 · 10 € = 40 Minuten Stream **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=602 · Kapstadt, rund 250 Euro für SIM-Karten: „Ich habe die Kontrolle verloren. Weil ich dachte halt, der Mann, der will geben.“
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=985 · Vier Provider, ca. 280 €
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=370 · 1 GB = 27 Minuten Full HD bei 5 Mbit
 - insgesamt 12 Erwähnungen (dazu 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=9132 50 € = halbe Stunde Licht, 2017-10-05 · https://youtu.be/9gUbPeF9DaI „Kampf gegen Datenvolumenkosten“ in der Beschreibung vom 8.11.2017)
@@ -302,8 +310,8 @@ Auf die erste Computerstimme folgen schnell weitere:
 - insgesamt 14 Erwähnungen (dazu 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=419 österreichische Stimme, 2023-06-02 · https://youtu.be/bpzrwyqJ38g?t=634 KI-Alexa-TTS [Marke], 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1494 kleine Box mit KI-Stimmen)
 
 ### Twitch-Sounds: Bits, Spendengeräusch, Soundalerts, Hypetrain
-In der Twitch-Ära lösen Bits Text-to-Speech aus, eingehende Spenden machen ein Geräusch, und über Soundalerts spielt der Chat für Kanalpunkte Sounds ab (Air-Horn, „Kasse“). Schon 2018 gab es einen Alarm-Sound bei größeren Spenden.
-- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1408 · Alarm-Sound bei größeren Spenden (2018)
+In der Twitch-Ära lösen Bits Text-to-Speech aus, eingehende Spenden machen ein Geräusch, und über Soundalerts spielt der Chat für Kanalpunkte Sounds ab (Air-Horn, „Kasse“). Schon 2018 meldete das Sprachstudio größere Spenden mit einem lauten „Alter!“.
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1408 · Kapstadt: Aus dem Sprachstudio kommt ein „Alter!“, und zwar „immer dann, wenn irgendjemand so eskaliert“ und eine größere Spende schickt
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9242 · Malente: Große Spenden meldet die Stimme offenbar mit „Alter, Alter, Alter“. Adam geht sofort nachsehen, „weil Alter-Spenden sind in der Regel immer hoch“. Diesmal sind es 500 Euro
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=230 · Spendengeräusch
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=125 · TTS-Spende mit Bits
@@ -324,12 +332,18 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=118 · Full HD und Regie im Ohr
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10765 · Die Regie bannt einen Troll
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=7162 · auf dem Rummel stellt er die Regie lauter: „Ich muss dich höher pegeln, sonst höre ich dich gar nicht mehr hier auf dem Rummel.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=309 · Konstanz, warum CF heute fehlt: „Der hat sich gedacht, komm, ist so schönes Wetter. Da sitze ich doch nicht vorm Bildschirm und gebe irgendwelche Chatkommentare wieder.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10154 · Konstanz, die Stimme im Ohr redet ihm ins Tischgespräch: „Vor allen Dingen sind es voll die Beträge, die da reinkommen. Und ich würdige sie keines Blickes.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=186 · Wirre Anweisungen über den Knopf im Ohr
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=6632 · „Sprachstudio“ = Sprachausgabe am PC
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9492 · „Sprachstudio hat mir gesagt, es gibt wieder“ einen „Alter-Moment“. Er verschiebt ihn: „Aber dafür muss ich, glaube ich, erst mal ins Helle gehen.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=50 · Knopf im Ohr, Sprachstudio in Hamburg
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3042 · Ludwigsburg, geheime Codes wie beim Fernsehen: „CF, Code 4B34, wir müssen das tun.“ Es bleibt still: „Achso, ich bin ja aus dem WLAN rausgegangen.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5689 · Ludwigsburg, die Uhrzeit: „Ich kann gucken, aber ich warte, bis es mir durchgesagt wird.“ … „160 höre ich gerade.“ – „160 Leute sind wir. 19:38 ist es.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10660 · Ludwigsburg, der Kopfhörer ist kurz draußen: „Oh, das ist ganz ungewohnt, wenn man keine Stimme im Kopf hat. Ah, jetzt ist es wieder gewohnt.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=8866 · Making-of: Sprachstudio seit dem 23. März 2017
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=40 · Regie-Setup: API, Tabelle (2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=66), Admin-Chat (2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=114)
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2026 · in der Lieblingsstück-Show: „Wirklich, Regie? Ich höre gerade, ich habe das oft genug erklärt.“ … „Ich bin da auch nur die ausführende Instanz. Andere Leute meinen, das wäre meine Show.“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=352 · Podcast, warum er die Regie braucht: „mir geht oft nicht in den Kopf rein, was da geschrieben wird“. Seine Idee: Schreiben viele „LUL“, spielt ihm eine Automatik „Sitcom-Lacher“ in den Kopfhörer
 - insgesamt 12 Erwähnungen
 
@@ -377,12 +391,15 @@ Der Chat steuert Adams Weg. Auf der Live-Tour 2017 bestimmt er die Richtung („
 Ab Mai 2017 zeigt skylinetv.live Adams Live-Position per GPS (Glympse), damit Zuschauer vor Ort dazukommen können. Adam nennt das „Live-Stalking“, später gibt es eine „Stalking-Karte“.
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=5412 · GPS-Live-Position auf skylinetv.live
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11989 · GPS-Tracking läuft weiter
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11990 · Konstanz, wozu die Live-Karte gut ist: „Also für jeden, der dann versuchen möchte, mich, keine Ahnung, zu überrumpeln“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10791 · Glympse
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10823 · nach einem „Blue Screen vom Anbieter“ läuft es wieder: „dann könnt ihr mich wieder GPS tracken“, sofort sind fünf Betrachter da
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7510 · „Live stalken“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=901 · Stalking-Karte
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3082 · GPS
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=6729 · Livestalking
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6297 · Ludwigsburg: „Dann könnt ihr bei GPS sehen, wo wir sind, denn das hat nur Vorteile.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12366 · Ludwigsburg, im Robbenkostüm: „Wo in dieser Apparatur soll ich das anmachen?“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=107 · Glympse hält nie durch: „Ich stelle mal drei Stunden ein, nach zwei Stunden schmiert die eh immer ab“. Er will sich etwas Eigenes programmieren
 
 ### Universalfernbedienung
@@ -400,6 +417,28 @@ Mit einer Universalfernbedienung schaltet Adam fremde Fernseher in Schaufenstern
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=698 · Stream läuft auf dem Schaufenster-TV
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=564 · Bad Homburg, Auskunft an einen Passanten: „Ich manipulier die Fernseher in Bad Homburg.“
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=772 · Bad Homburg: Knossi schaut offenbar zu und entdeckt sich im Schaufenster. „In was für einem Geschäft bin ich da gerade?“
+
+### „Jede Woche ein Kabel“: HDMI, grünes Flimmern und der Frosch 🐸
+Ein kleines HDMI-Kabel macht 2017 und 2018 immer wieder Ärger: Es sitzt locker, schmort durch oder lässt das Bild grün flimmern. Adam kauft eins nach dem anderen und nimmt aus Vorsicht gleich mehrere mit. Der Chat hat für die Pannen eigene Zeichen: „f“ für den Abbruch, „Ton f“ für fehlenden Ton und den Frosch 🐸 für das grüne Flackern.
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=7047 · Erfurt, 6.4.2017, nach einem langen Akkuwechsel ist der Stecker schuld, „das ist echt locker und dann habe ich mit einem großen Aufwand, ich habe hier fünf Techniker angeholt, klären können, was es ist“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=10083 · Stuttgart, 27.7.2017, vor einem Bildschirm mit Fehlermeldung: „Das Signalkabel muss überprüft werden.“ … „Ich glaube, es liegt wieder an diesem verschissenen HDMI-Kabel.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=3968 · Danzig, 16.11.2017: „Kurzes blaues Bild. Ja, Leute, ich weiß, woran es liegt. Ich habe das falsche HDMI-Kabel.“ Ein weiteres steckt schon in der Tasche.
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=258 · Lahnstein, 30.11.2017, vier Minuten nach dem Start: „das Kabel ist wieder wackelig, aber dafür habe ich ja 10.000 Sachen hier“. Es wird mit Klebeband festgemacht, Ersatz liegt im Koffer.
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=280 · Kapstadt, 20.1.2018: „Da brannte dann mein Kabel durch, witzigerweise. Es war zu heiß für das Kabel.“ Es hatte 35 Euro gekostet: „Das ist so mit Gold und allem.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=543 · Kapstadt, 20.1.2018, vor der Fahrt im Bus: „Ich werde versuchen, euch während dieser gleich stattfindenden Busfahrt verschiedene Dinge zu verkaufen.“ Das erste Angebot ist das zu heiß gewordene HDMI-Kabel.
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=4004 · Kapstadt, 20.1.2018: Für das goldene Kabel springt „das billige Kabel von früher“ ein. Seitdem gilt: „Ich nehme einfach mal verschiedene mit“.
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=14810 · Nürnberg, 1.2.2018, die Zwischenbilanz: „wir kommen so auf sechs oder sieben“ Micro-HDMI-Kabel. Das neue ist „dreifach abgeschirmt“ und flimmert nicht mehr grün. Der Zuschauer Haiderschaf will die Quittung sehen: „ich bin skeptisch“.
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=14897 · Nürnberg, 1.2.2018, Florian prüft die Quittung wie ein Nachrichtensprecher: „Du hast ein HDMC-Kabel gekauft, kein HDMI.“ – „Nein, es ist wirklich das Kabel.“ Dann beruhigt Adam alle: „Leute, eure Gebühren sind gut aufgehoben. Jede Woche ein Kabel.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=4529 · Nürnberg, 1.2.2018, bei der Abstimmung über den Spielzeugladen soll der Chat irgendeine Taste drücken, nur nicht F: „F wird immer dann geschrieben, wenn die Verbindung weg ist. Aber haben wir seit Monaten nicht mehr benutzt, weil die Verbindung immer da ist.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=10190 · Bielefeld, 15.2.2018, perfektes Timing: „stets habe ich das Gesetz im Auge und beachte alle Grundregeln des Livestreams, wie zum Beispiel“, da rutscht offenbar das Kabel heraus. Mit dem neuen passiere das „immer noch einmal pro acht Wochen“.
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=16712 · Bielefeld, 15.2.2018, kurz vor Schluss: „Wir haben jetzt endlich ein Kabel, welches nicht mehr grünes Flimmern im Stream verursacht.“
+- 2018-03-01 · https://skylinetv.live/wiki/index.php?title=01.03.2018_Malente · Malente, zwei Wochen später: Laut Wiki kommt „erneut das sogenannte Flimmerkabel“ zum Einsatz.
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=3641 · London, 8.3.2018, das neue Zeichen für den Chat: „einfach Frosch, wenn es anfängt, grün zu flackern. Zum Glück haben wir das ja gar nicht mehr.“ In der Woche davor hatte Adam „in der Hektik“ das falsche Kabel eingepackt, jetzt ist es das sechste, „ein richtig gutes“.
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=4925 · Ingolstadt, 15.3.2018, beim Selfie mit Kameramann IceDragon wird die Kamera gedreht: „Ich schwöre dir, das Kabel geht gleich wahrscheinlich so raus, weil wir kriegen gleich so grünes Flimmern durch das Kabel.“
+- 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=11359 · Mainz, 19.4.2018: „ich habe HDMI-Kabel neues besorgt. Waren wir heute flimmerfrei in Grün?“ … „Das liegt daran, dass ich schon wieder fünf neue Kabel ausprobiert habe“. Gewonnen hat eins für 9 Euro.
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=2907 · Malta, 7.6.2018, vor der Fahrt im Leihwagen: „Falls ich während der Fahrt sage, Ton ist scheiße oder Ton F, dann wird es dieser Akku sein, der hier ausgewechselt werden muss“
+- https://skylinetv.live/wiki/index.php?title=Frosch · Wiki: „Frosch“ oder 🐸 steht im Chat, wenn das Bild des Streams grün flackert. Vermutet wird der HDMI-Anschluss, „Kabel oder Buchse“.
+- https://skylinetv.live/wiki/index.php?title=F · Wiki: „f“ steht für Bildausfall oder Abbruch, „Ton f“ für fehlenden Ton, ein dicker Haken ✔️ dafür, dass alles wieder läuft. Die Idee kam Adam im Bonusstream aus Kassel-Wilhelmshöhe.
 
 ### Drohnen und Hubschrauber: „der fliegende Kameramann“
 2017 überlegt Adam, für 200 bis 300 Euro eine Drohne zu buchen. 2018 kostet der „Hubschrauberflug“ in Gifhorn einen Euro, und einen echten Hubschrauber über Ingolstadt hält der Chat für eine Drohne. Im Februar 2021 erreicht eine Spendenaktion ihr Ziel, danach fliegt eine eigene Streaming-Drohne mit. Das Wiki führt bis Dezember 2024 achtzehn Drohnen-Streams. Im März 2024 sitzt Adam zum ersten Mal selbst in einem Helikopter und streamt daraus.
@@ -486,7 +525,7 @@ Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; �
 |---|---|
 | Jan./Feb. 2017 | Live-Tour mit wechselnden Zielen |
 | ab 23.03.2017 | Fester Termin, zwei Tage vorher angekündigt: jeden Donnerstag 18–22 Uhr; Freitag 22 Uhr Aufzeichnung plus 10-Minuten-Best-of |
-| Mai 2017 | Zeitweise „18 bis 21 Uhr“ genannt |
+| Mai 2017 | „Die machen wir jeden Donnerstag“, ab 18 Uhr; über die nächste Stadt wird bis 21 Uhr abgestimmt |
 | 2017–2018 | Bonusstreams (z. B. Samstag 22:30, Social Eating) |
 | Mai 2018 | Vier Stunden auf Twitch und YouTube, 20-minütige Zusammenfassung |
 | Juli 2020 | Zusätzlich Schlaf-Streams samstags um 23 Uhr |
@@ -496,7 +535,7 @@ Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; �
 Belege:
 - 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=0 · Fester Termin Donnerstag 18–22 Uhr
 - 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=258 · Aufzeichnung plus 10-Minuten-Best-of am Freitag um 22 Uhr
-- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9330 · „jeden Donnerstag 18 bis 21 Uhr“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9330 · „die machen wir jeden Donnerstag“, ab 18 Uhr. Über die nächste Stadt kann man bis 21 Uhr abstimmen
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=12532 · Bonusstream am Samstag um 22:30
 - 2018-04-12 · https://youtu.be/SEtlRc4L1Oo?t=542 · Trailer: „seit über einem Jahr jeden Donnerstag“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=31 · Vier Stunden Twitch und YouTube, 20-minütige Zusammenfassung
@@ -609,6 +648,7 @@ In der Twitch-Ära nennt Adam 5000–6600 Live-Zuschauer („Zuschauerflex“).
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9531 · Feuerwerk gezündet bei 105 Zuschauern
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=2444 · 1000 Abonnenten erreicht
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2290 · Bei 100 Zuschauern Wunderkerzen statt Raketen („Ohr abgeflogen“)
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10545 · Konstanz, 150 Zuschauer: „Da zünde ich normalerweise mal Feuerwerk. Also ich habe auch schon Silvesterkracher gezündet und so. Aber die habe ich heute nicht mit.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=453 · Böller bei 100, dann 135/140 (2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1770), 150 (2017-07-13 · https://youtu.be/XPobwL75B_Q?t=3119)
 - 2017-07-27 · https://youtu.be/z7IzBZJT8Yg?t=291 · Holi zu 2000 Abos
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13694 · Rekord mit 300 Zuschauern
@@ -630,6 +670,7 @@ Ab 2023 kommen die „Umfragefrage des Tages“ und die Frage nach der Toiletten
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=7034 · 37 € für Siegen, die „Ringtennis-Welthauptstadt“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=853 · Standardfragen an eine Bäckerin, Sparkassenfarbe
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=2344 · Sparkassenfarben als Running Gag
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5851 · Konstanz, was der Chat immer wissen will: „wie alt seid ihr? … Oder welche Farbe die Busse haben und so weiter.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=977 · Busse, Ringtennis, „Ist das Licht dabei?“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=11163 · Tennisverein, Straßenbahn
 - 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=249 · Siegen, Frage aus dem Chat: „Werden die Einwohner von Siegen Sieger genannt?“
@@ -662,6 +703,7 @@ Die Hymne besteht aus einer Zeile, in die Adam den Ort des Abends einsetzt („W
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11642 · Kapstadt, 20.1.2018, vor einer Bühne am Hafen: Es werde Zeit für „unsere Hymne“, „Ich bin in Kapstadt und wir streamen“ Full HD, „Ihr müsst mitsingen.“ Das passt zu seiner Rechnung vom 15.2.2018, er habe sie „vor drei, vier Wochen angefangen zu singen“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=1209 · Nürnberg, 1.2.2018: Die „offizielle“ Hymne „würde ich gerne jetzt immer am Anfang singen“, alle sollen aufstehen: „Einmal Hand aufs Herz.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13934 · Ludwigsburg, 8.2.2018: Wegen der „großen hintergrundmusik“ fällt die Hymne aus, „nächstes mal wieder“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5834 · Ludwigsburg, 8.2.2018: „Adam, du hast heute deine Hymne vergessen, sagt Bimbam.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=4169 · Bielefeld, 15.2.2018: „die habe ich jetzt vor drei, vier Wochen angefangen zu singen“
 - 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=287 · Bielefeld, zweimal hintereinander: „Wir sind in Bielefeld und streamen Full HD“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1354 · Malente, 1.3.2018: „die muss ich tatsächlich kurz singen“
@@ -674,9 +716,11 @@ Die Hymne besteht aus einer Zeile, in die Adam den Ort des Abends einsetzt („W
 Das Kinderspiel taucht ab 2017 immer wieder auf: Adam darf den Boden nicht berühren, 2022 gibt es sogar die Variante „Das Boot ist Lava“.
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=847 · „Der Boden ist Lava“
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=940 · „das bestimmt der Chat. Jetzt währenddessen ist der Floor Lava“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6835 · Bamberg im Regen: „Aber es regnet doch, wie kann denn das sein? … So, ich stehe jetzt hier drauf. Das zählt.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=1937 · Lava
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=92 · Lava
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3510 · Koblenz, für beide zugleich: „Gilt für beide. Der Boden ist Lava und steigt über 30 cm.“ Der Countdown ist „auch schon längst vorbei“, bevor sie loslaufen
+- 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=607 · Zürich: „Das Riesenrad ist Lava!“ Der Countdown läuft von zehn herunter, dann merkt Adam: „Wenn irgendwas Lava ist, dann muss ich normalerweise irgendwie wegspringen.“
 - 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=565 · „Das Boot ist Lava“
 
 ### Souvenirs: Magnet, Münzpresse, Stromkasten der Woche
@@ -752,6 +796,11 @@ Schon zur YouTube-Zeit stimmen die Zuschauer ab, welche Rolle Adam bei versteckt
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=2419 · Wissensquiz [kein Gag: Politikfragen]
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=202 · Fakten-Challenge 15/15
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=21 · Fakten-Datenbank
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1280 · Bamberg, der erste Trick: nach dem Weg zum Dom fragen und die Antwort als Fakt anmelden. „Neuer Fakt, oder? Zählt das nicht? … Ihr seid Schiedsrichter.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1575 · Bamberg, die Abkürzung: „Zähle ich eigentlich selbst auch als Person, wenn ich mich selbst frage?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2505 · Bamberg, Hilfe für Befragte: „Ja, Bamberg, das gehört zum Bundesland Punkt, Punkt, Punkt. Das wäre schon ein Fakt.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8255 · Bamberg, der „Faktentausch“: „Ich sage einen Fakt über SkylineTV, den noch keiner wusste. … Und im Gegenzug bekomme ich einen Fakt über Bamberg.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=13302 · Bamberg, die Frage nach dem letzten Fakt: „Hallo, haben Sie einen Fakt über Augsburg? Ne, warte mal, wie heißt das hier?“ – „Bamberg.“
 - 2017-10-26 · https://youtu.be/7eHTOjdFKI0?t=36 · 20 Fakten über Berchtesgaden
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=8065 · Malente, Fletball in der Sporthalle: „Wir stellen uns vor, es ist ein Fleet.“ Gespielt wird über eine Linie bis 21
 
@@ -824,6 +873,7 @@ In Twitch-Streams wettet der Chat mit Kanalpunkten auf Adams Erfolg, etwa beim G
 Der Chat entscheidet laufend mit: Umfragen in Prozent (z. B. 64 % Linksverkehr, 53 % Dinopark) und Abstimmungen per „1 in den Chat“ oder „eins für ja, zwei für nein“. So wird über Mützen, Getränke, Bubble Tea, Ziele und Bewerbungen bei „Dein Super Stream“ abgestimmt. Schon 2017 bestimmt der Chat Einkäufe (Birne, Pizza).
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=1024 · Der Chat bestimmt einen Kauf (Birne, 2017)
 - 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=11973 · „Sollen wir hier stehen bleiben oder sollen wir noch ein bisschen Action draußen haben?“ Antwort: „Action, Holger soll mit“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5620 · Konstanz, die Frage ist Schweiz oder Innenstadt: „Also alle jetzt eine Eins in den Chat schreiben oder …“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=4563 · in den Lego-Laden oder nicht? Eine Gegenstimme mit Bedingung: „einer hat Nein gesagt, nur wenn Adam da eskaliert“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=272 · Mützen-Abstimmung „Panda“
 - 2018-06-07 · https://youtu.be/Kw387jcei5E?t=77 · Umfrage: 64 % Linksverkehr
@@ -914,6 +964,15 @@ Im September 2025 läuft das Finale im Freizeitpark mit Rauschbrille, Free Fall 
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1596 · Preisgeld 500/350/150 €
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2171 · „Deal Collector“
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2882 · „Venom Nom Time“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=473 · Lieblingsstück: Adam reicht dem Gast das vergessene Wasser. „Es wirkt für mich sehr sauber.“ … „Oh, das freut mich sehr. Das ist immer der Eindruck, den ich erzeugen wollte.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=566 · Lieblingsstück: Eine Cosplayerin kommt im Kostüm: „Man könnte vielleicht sogar so sagen, dass ich heute mein Lieblingsstück bin.“ – „Oh, du präsentierst dich selbst.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=673 · Lieblingsstück: Die Leute im Studio heißen bei Adam „Offline-Chat“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1407 · Lieblingsstück, über den Kameramann: Er „lässt sich … in diese Richtung nicht beeinflussen. Das stellt unser Notar im Hintergrund sicher.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1611 · Lieblingsstück: „Wann wird man disqualifiziert?“ – „Wenn man regelmäßig die falsche Einheit schreibt.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2207 · Lieblingsstück: 8.500 Euro Spielgeld pro Kopf sind einem Gast zu wenig. „Auch fiktives Guthaben sind Produktionskosten.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2491 · Lieblingsstück: „Dann kannst du sagen, du hast mit fiktivem Geld den fiktiven Skin ersteigert.“ – „Ja, das ist doch super.“ – „Bei einer fiktiven Show.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=3311 · Lieblingsstück, die Entscheidung: „nach dem Stechen, einem Stechen vom Stechen, jetzt in der letzten Runde einem Stechen und dem aktuellen Stechen, jetzt das große Show-Stechen“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=3490 · Lieblingsstück, Siegerehrung: „Ich sehe euch alle bei mir virtuell auf Platz 1, aber nur einer konnte natürlich gewinnen in dieser Show.“
 - 2025-04-02 · https://youtu.be/IVH_07Yz3CE?t=0 · „Quiztaxi“
 - 2025-09-17 (Upload) · https://youtu.be/XfaO0-Ur9kQ?t=0 · Werwolfabend am 25.09.2025
 

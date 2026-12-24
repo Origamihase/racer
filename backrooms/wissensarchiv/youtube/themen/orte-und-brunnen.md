@@ -51,13 +51,32 @@ Verlassene Gebäude sind ein eigenes Genre. Wegen der Gefahr streamt Adam sie me
 ### Riesenräder, Aussichtspunkte und „in Full HD“
 Wo es eine Aussicht gibt, fährt Adam hin: Riesenräder, Fernsehtürme, Burgen, Aussichtsplattformen. Den Blick verkauft er gern mit dem Zusatz „in Full HD“. Riesenräder tauchen in fast jedem Land auf, von Danzig über Kapstadt und Seattle bis Osaka. Oft dauert die Frage nach einer Drehgenehmigung länger als die Fahrt.
 - 2017-06-22 · https://youtu.be/vJo3dHL70u8?t=29 · Hannover: Start „vom höchsten Punkt Hannovers“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=9106 · Danzig: 230 Zuschauer sollen mit, in eine Gondel passen „nur vier bis sechs Personen. Oh Gott, oh Gott, wie lange hängen wir dann am Riesenrad?“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=9281 · Danzig: Die VIP-Gondel mit Frühstück und Glasboden lässt Adam aus. „Vielleicht nächstes Mal, lieber Chat. Also nächstes Mal, wenn ich ein bisschen noch mehr mit euch flirten möchte.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=10339 · Danzig, in der Gondel: „Das ist witzig, weil die Scheiben beschlagen und wir dadurch nichts sehen können.“ Dann stimmt er die Full-HD-Hymne an
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=10533 · Danzig, nach der Fahrt: Sie war so kurz, weil außer ihm niemand mitfuhr. „Das ist der Betrug da dran. Ich hätte für die anderen Gondeln noch ein bisschen bezahlen sollen, damit das Ding öfter anhält.“
 - 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=822 · Bochum: City Skyliner (72 m), Chat entrüstet über sieben Euro pro Person
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=7838 · Kapstadt: Riesenrad an der Waterfront „arschteuer“, zuletzt Riesenrad in Danzig
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=4576 · London: Das Riesenrad fällt aus, es sei „sau teuer und weit weg“, und „außerdem fährst du dann nur eine halbe Stunde einmal im Kreis“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=5447 · Greifswald: Live-Sonnenuntergang vom Turm des Technischen Rathauses „in Full HD“
 - 2018-10-04 · https://youtu.be/AaeHMPQrLnA?t=306 · Oktoberfest: Anfrage mit Kamera „dauert länger als die Fahrt selbst“
+- 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=899 · Magdeburger Weihnachtsmarkt, das Rad dreht sich schneller als gedacht und hört nicht auf: „Diese Bonusrunde kann dann auch mal ruhig vorbei sein.“ … „Dankeschön, ich habe jede Runde genossen.“
 - 2019-02-07 · https://youtu.be/arrJ95BIPWs?t=340 · Las Vegas: High Roller, ca. 170 m, eine halbe Stunde Fahrzeit
 - 2021-12-29 · https://youtu.be/HbYc0dIOaOU?t=268 · Seattle: Space Needle mit Glasboden, Adam mag „spielchen mit den höhen“
+- 2023-04-28 · https://youtu.be/XRwjv__9TuI?t=2029 · Helsinki, Adam spielt in der Gondel die Durchsage: „In Finnland gehört es zur breiten Tradition, blaue Fenster zu benutzen.“ … „Viel Freude auf unserem Riesenrad. Wenn Sie die Musik nicht mehr mögen, drücken Sie einfach den Emergency-Knopf.“ – „Okay, mache ich.“
+- 2023-06-02 · https://youtu.be/bpzrwyqJ38g?t=52 · Rock am Ring: „Mich beunruhigt gerade nur ein bisschen, wie schief diese Gondel ist, weil das hier ein bisschen rostet. Na ja, gut, das gehört halt dazu.“
+- 2023-06-02 · https://youtu.be/bpzrwyqJ38g?t=295 · Rock am Ring, oben: „Alter, was für eine geile Aussicht! Unfassbar hier oben, ey. Und sie putten wirklich alle ihre Hand in den Sky.“
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=1328 · Parookaville: „Bonusrunde, Partybibel!“ Danach die Rückwand mit Toskana-Bildern: „Das Problem ist, es hinterfragt auch keiner, weil alle froh sind, dass das ein Riesenrad ist.“ … „Jedes Riesenrad bekommt die Wand, die es verdient.“
+- 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=2036 · Miami, in der VIP-Gondel steht ein Sprachassistent, dem man Timer mit Text geben kann: „Wenn jemand danach in der VIP-Gondel ist, bekommt er die Nachricht abgespielt.“ Adam lässt ihn auf Englisch ankündigen, dass man gleich zwei Stunden stehen bleibt und dass jeden Tag um vier Pizza und Pasta serviert werden
+- 2024-03-08 · https://youtu.be/oCXGwkaOkxw?t=1125 · Texas, ein Riesenrad mitten im Sportgeschäft: „Eigentlich wäre das jetzt am sinnvollsten, wenn wir mit dem Riesenrad anfangen, weil dadurch haben wir eine Übersicht über den ganzen Laden.“
+- 2024-03-08 · https://youtu.be/oCXGwkaOkxw?t=1190 · Texas, auf dem Rad im Geschäft: „Das Ding sah so klein aus, ne, aber das ist schon jetzt eine sogenannte Heftigkeit.“
+- 2024-03-08 · https://youtu.be/oCXGwkaOkxw?t=1892 · Texas, das nächste Rad am selben Tag: „Die allerschnellste Riesenrad-Eintrittssequenz, die es jemals gab.“ Oben weht es kräftig: „Junge, wir sind im Sturm auf’m Riesenrad, ich weiß ja nicht, ich weiß ja nicht.“
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=857 · Leipzig, das Erinnerungsfoto davon wandert in eine Scam-Tüte: „Man sieht mich mit diesen ganzen Popcorntüten, die ich da probiert habe, mit der Ausrüstung und dem Cowboyhut.“
+- 2025-02-15 · https://youtu.be/iELgQN57kLc?t=436 · Erfurter Modellbaumesse: „Guck mal, aus Klemmbausteinen, das Riesenrad! Übrigens auch die erste Kirmes, die ich so realistisch sehe, ohne laute, schlechte Musik.“
+- 2025-06-21 · https://youtu.be/N8Bt2GhCdHg?t=3152 · Kieler Woche, Gruß in die Nachbargondel: „Ich mach so Filmaufnahmen, wollte ich nur Bescheid sagen. Stell alles ins Internet.“ … „Tschüss.“ Dann fällt ihm auf: „Peinlich ist ja auch, die sind jetzt die ganze Zeit da, ne? Ich dachte, die fahren ja weiter, aber wir fahren ja mit.“
 - 2025-07-27 · https://youtu.be/pgo5rmDcsbI?t=418 · 2025: Riesenrad „60 m über Hamburg“ mit Hotelgondeln
+- 2025-07-27 · https://youtu.be/pgo5rmDcsbI?t=525 · Hamburger Dom, eine Gondel als Escape-Room, wer es nicht schafft, sieht eine halbe Stunde nichts: „Oh, aber sicher, dass ihr nicht übertrieben habt?“ Dieselbe Frage stellt er zur Hotelgondel mit Bett und Nasszelle
+- 2025-07-27 · https://youtu.be/pgo5rmDcsbI?t=693 · Hamburger Dom, Adam darf selbst ans Pult, die Gondeln wackeln: „Oh, falls doch jemand drin sitzt, sorry!“ … „Das ist das erste Mal in meinem Leben, dass ich ein Riesenrad in Gang gesetzt habe.“
 - insgesamt rund 35 Erwähnungen
 
 ### Stadt-Superlative und „Fakten“ vom Schild
@@ -168,6 +187,14 @@ Stream am 31.8.17 mit Malte als „Juristen“-Begleiter. Adam sucht lange einen
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8627 · BrunnenTV am unbeleuchteten Brunnen
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=10878 · Kneipenmeile Sandstraße, „alle Brücken führen zur Sandstraße“
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=199 · Geyerswörthsteg, Gespräch über das beste Bier
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=575 · verregneter Start: „Guck mal, wie schön voll das hier ist. Hier ist auch wirklich gar keiner, oder?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1460 · „Hallo, kommen Sie von hier?“ – „Bitte nicht.“ – „Okay, alles klar.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2325 · Stadtmodell zum Tasten, „Bamberg zum Fühlen und Sehen“: „ein bisschen was vom Werkunterricht der 6. Klasse“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2835 · Adam wirbt einen kundigen Passanten an: „Sie sollten vielleicht auch Stadtführer werden“ … „Ich mache die Internetseite und dann trommel ich die Leute zusammen.“ – „Nee, nee, mach mal nicht.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=3215 · viele Baustellen: „Baustellen heißt für mich immer neue Wohnorte.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=3545 · die Suche nach dem Eingang des Doms als Spielshow: „Nehmen wir Tor 1 oder Tor 2? … Oder nehmen wir den Umschlag?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5625 · „Wir kommen jetzt übrigens gleich wieder beim Laden vorbei, also irgendwie sind wir im Kreis gelaufen.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=11925 · Schild in der vollen Sandstraße, man möge die Nachtruhe respektieren: „Das klappt ja gut, ne?“
 - insgesamt 10 Erwähnungen
 
 ### Berlin
@@ -207,6 +234,7 @@ Stream am 24.5.18. Die Innenstadt ist leer, deshalb fährt Adam mit dem Taxi üb
 
 ### Bochum (NRW)
 Stream am 23.11.17 auf dem Weihnachtsmarkt: fliegender Weihnachtsmann mit Verspätung, Schmied auf dem Mittelaltermarkt, City Skyliner, Bermuda-Dreieck. Lkw-Sperren sind als Geschenkpakete verpackt.
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10849 · Konstanz, der Rückblick auf den ersten Besuch im Februar 2017: „Einer hat mal Pommes weggeworfen mitten im Stream. Das war in Bochum. Und das ist noch ein ganz großes Thema.“
 - 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=187 · fliegender Weihnachtsmann, 15 Minuten zu spät
 - 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=465 · Adam darf selbst schmieden, „Hammerführung ist das A und O“
 - 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=790 · Terrorsperren als Geschenkpakete **[kein Gag]**
@@ -532,6 +560,25 @@ Stream am 18.5.17: Spieleladen in der Altstadt, Imperia am Hafen, Peter-Lenk-Kun
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5556 · Imperia: „vor fünf Stunden stand ich hier drauf“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7560 · Kreuzlingen: „Bitte Vodafone nicht zu viel berechnen, ich bin noch nicht da“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8639 · Tafel zum Grenzzaun zwischen Baden und Thurgau
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=813 · der Ladeninhaber hilft bei der örtlichen Aussprache: „Kannst du mir gerade nochmal die richtige Aussprache von Konstanz trainieren?“ – „Du hast es schon gut gesagt.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=1530 · „Ich glaube, es gilt als Regel, dass alles hier maximal 4,5 Minuten entfernt ist.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=1570 · vor dem Triumphbogen: „Erwartet nicht zu viel.“ … „Da sieht es natürlich mager aus. Aber es ist Konstanz.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=3677 · die Vorfreude: „Ich will zwischen den Landesgrenzen hin und her springen. Und dann sage ich Schweiz und dann sage ich Deutschland.“ – „Ja, für uns ist das ganz normal.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4790 · „Der König in Konstanz ist man übrigens, wenn man hier einen Parkplatz bekommt, dann ist man der King.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5138 · an der geschlossenen Schranke: „Ich habe nämlich so einen Pieper aus Amerika, der öffnet die Schranken. … Kostet 35 Euro.“ Sie geht auf: „Funktioniert, genau, ich habe gerade drauf gedrückt.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5192 · am See: „Da können wir schön jetzt mal an den Steg gehen. Und ich rede nicht von einem Fleischgericht.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6039 · am Hafen, eine Frage aus dem Chat: „Frag mal, wo die Gleise für die Schiffe sind.“ – „Ja, gute Frage. Frage ich gleich mal.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6493 · Öffnungszeiten des Schweizer Zollbüros laut einem Schweizer: „dann von halb eins bis halb zwei haben sie kurz auf. Weil nachher ist schon wieder Kaffeepause.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7321 · auf dem Weg nach Süden: „Je näher wir der Schweiz kommen, desto wärmer wird es.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7567 · Kreuzlingen, der erste Eindruck: „Habt ihr euch ja hier was Schönes ausgesucht. Ja, das ist jetzt das Wohnviertel hier.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7785 · Kreuzlingen, die Sehenswürdigkeit: „die Tankstelle zum Beispiel habe ich mir auch größer vorgestellt“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8312 · Kreuzlingen: „Ich habe noch nie so einen langen Bahnübergang gesehen. Das ist ein Bahnübergang, bei dem es bestimmt erlaubt ist, zwischendurch auf der Insel zu stehen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8659 · an der Grenze: „Ach, die Polizei darf mir folgen, 40 Kilometer.“ … „Ja, aber wenn wir jetzt 40 Kilometer laufen, wie ist denn das mit dem Empfang?“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8954 · zurück in Konstanz: „Ja, wir kommen nämlich grad aus der Schweiz und das war voll der Reinfall. Ich hab mich voll darauf gefreut, in die Schweiz zu gehen, aber da war keiner.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9137 · „Ein Schweizer will durchfahren. Aber er sucht noch die Hupe. Schweizer hupen auch sehr langsam.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10798 · „Ich dachte, Stuttgart ist das Südlichste, was man überhaupt irgendwie befahren kann. Und jetzt sitze ich hier im Sonnenschein und esse Eis.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12724 · Mücken in der Fußgängerzone: „Die kommen aus der Schweiz, die Viecher.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13625 · sein Fazit zu Kreuzlingen: „Ich fand es mal so einfach interessant, mal dort gewesen zu sein. Sagen wir es mal so.“
 - insgesamt 17 Erwähnungen
 
 ### Landshut (Bayern)
@@ -582,14 +629,28 @@ Stream am 17.5.18 mit Kai: Holstentor, Puppenbrücke mit dem „blanken Po“ de
 - insgesamt 14 Erwähnungen
 
 ### Ludwigsburg (Baden-Württemberg)
-Stream am 8.2.18 im Kostüm: Stadtbücherei mit 3D-Drucker, Filmakademie, weltgrößtes Sparschwein und Freigetränk im Flint. Am Marktplatzbrunnen erklärt Adam BrunnenTV als abgeschlossene Reihe mit „Staffelfinale“.
+Stream am 8.2.18: Stadtbücherei mit 3D-Drucker, Filmstudio der Filmakademie, weltgrößtes Sparschwein und zum Schluss im Robbenkostüm die Bar Flint (Abschnitt „Ich bin Amanda“ auf der Seite „Running Gags“). Am Marktplatzbrunnen erklärt Adam BrunnenTV als abgeschlossene Reihe mit „Staffelfinale“.
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=33 · 3D-Drucker-Vorführung
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=266 · Filmakademie, Taucherglocke vor Greenscreen
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=432 · im Filmstudio der Filmakademie stehen mehrere Szenenbilder nebeneinander, eine Gruppe baut gerade ein Hotelzimmer für einen fünfminütigen Kurzfilm
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=534 · zwei Kirchen: „wenn man unentschlossen ist, wechselt man zwischendurch“
-- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=1065 · Freigetränk im Flint wegen der Verkleidung
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=1065 · der Off-Sprecher verspricht für die Verkleidung ein Freigetränk in der Bar Flint
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6504 · BrunnenTV-Erklärung mit „großem Staffelfinale“
-- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7597 · weltgrößtes Sparschwein, Adam hat noch Rand dabei
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7597 · weltgrößtes Sparschwein, Adam hat noch Rand aus Südafrika dabei
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=589 · Stadtbücherei: „Chris sagt, wir sollen einen 3D-Drucker drucken.“ – „Der ist dann wahrscheinlich ein bisschen kleiner und der druckt dann wieder einen kleineren Drucker.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=801 · Stadtbücherei, die gedruckte Figur: „Ist das ein Eichhörnchen?“ – „Nein, das ist unser Lesepeter, das ist das Logo von der Stadtbibliothek.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=2186 · Stadtbücherei, der 3D-Scan von Adams Kopf: „Es sieht besser aus als in echt.“ … „Das wäre so eine Büste auf dem Klavier.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=2482 · Stadtbücherei, er schickt sich den Scan selbst: „Hi Adam. Achso, das bin ich ja selbst.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=4416 · Filmakademie, mitten im Studio steht ein Käfig: „Es ist halt günstiger als ein Hotelzimmer gewesen. Was soll man machen?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5098 · Meister Proper weiß im Chat, dass hier der Hauptsitz von Wüstenrot ist: „Ja, und ich wurde nämlich zuvor nach Wüstenrot geschickt, weil jemand dachte, das wäre witzig.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5763 · nach lauter Kulissen: „Das ist ein natürliches Treppenhaus hier, ne?“ – „Das ist ein natürliches Treppenhaus.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6021 · Marktplatz: „Wusstest du, dass Ludwigsburg den fünftgemütlichsten Weihnachtsmarkt hat? Laut einem Weihnachtsmarkt-Ranking.“ – „Aufgestellt von der Stadt Ludwigsburg?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7247 · Wilhelmgalerie, Schuhgrößen auf dem Boden: „40, 41, 39. Oder ist das ein Etappenziel?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7546 · „Wusstest du, dass der junge Schiller einige Jahre hier weilte?“ – „Was machte der?“ – „Weilen.“ – „Wie lang?“ – „Eine Weile?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7632 · das Sparschwein: „mindestens so groß wie Adams Nase“, schreibt Heri. „Allein die Nasenlöcher sind so groß wie mein Sparschwein und noch größer.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7730 · das Sparschwein heißt Luise: „Ist der Schwein männlich oder weiblich?“ – „Ja, Luise.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7806 · beide sehen zu, wie ein Euro Aufzug fährt: „Ich glaube, das ist recht schwäbisch, dass man sich so lange an einem Euro erfreut.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13780 · Bar Flint: „Kommt überhaupt mal jemand hierher oder muss man sich selbst bedienen?“ … „Kein Wunder, dass keiner kommt.“
 - insgesamt 17 Erwähnungen
 
 ### Lüneburg (Niedersachsen)
@@ -700,6 +761,9 @@ Stream am 22.3.2018 als Ersatz für Hamburg, weil der gewünschte Gast keine Zei
 
 ### Ravensburg und Weingarten (Baden-Württemberg)
 Stream am 25.5.17 zum Blutritt. Adam sagt „Basilikum basilica“, besteigt die Veitsburg („Hat sich gelohnt, Adam!“) und findet statt des Marienplatzbrunnens nur einen „ganz subtilen“ Wasserlauf.
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10329 · eine Woche vorher in Konstanz, zur künftigen Begleiterin: „Ist viel Stau in Ravensburg?“ – „Ähm, nee. Aber können wir auch machen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10614 · Konstanz, Vorbereitung auf die nächste Stadt: „Ist Ravensburg benannt nach Ravensburg?“ – „Ravensburg ist die Stadt der Türme. Es gibt aber keine Ravensburg.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12507 · Konstanz, was für Ravensburg spricht: „In Ravensburg gibt es jede Menge Puzzles.“ – „Oh, stimmt.“
 - 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=10 · Blutritt, „die größte Reiterprozession der Welt“
 - 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=519 · Veitsburg mit Aussicht
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=2155 · „Basilikum basilica“
@@ -717,6 +781,8 @@ Stream am 27.4.17 im Dorf, für das ein Zuschauer bei jeder Abstimmung bietet. D
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=14037 · Adam überlegt, irgendwo zu klingeln und Grüße von Zuschauer Bittersweet auszurichten, der früher hier wohnte: Er „hat ein Telegramm geschickt: I love you“ **[kein Gag: private Details]**
 - 2017-04-27 · https://youtu.be/woN87naqlSU?t=5 · „da ist jemand, egal für welchen Ort abgestimmt wird“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=0 · Bad Godesberg wird gleich mit Reihen verglichen
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9605 · drei Wochen später in Konstanz kommen wieder zwei Euro für Reihen: „Irgendjemand erlaubt sich einen fiesen Scherz, der mich nochmal dahin schickt.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11078 · Konstanz, die Folge aus Reihen hat 5.000 Aufrufe: „Ich glaube, irgendjemand hat da Views bei Ebay gekauft, weil das macht für mich keinen logischen Sinn.“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=5970 · Podcast: Er will die Strecke von 2017 zum dritten Mal ablaufen und schauen, was sich verändert hat. „Das ist so spannend, das ist wie eine Zeitreise.“
 - insgesamt 18 Erwähnungen
 
@@ -1252,6 +1318,7 @@ Valencia am 14.6.18 mit Ausflug in die Quellen von Montanejos. Bilbao am 9.5.19 
 
 ### Kapstadt
 Drei Streams im Januar 2018 (18.–20.1.) plus Making-Of. Gezeigt werden Signal Hill, Tafelberg, Bo-Kaap, V&A Waterfront und Robben Island. In die Townships geht Adam bewusst nicht. Wegen der Dürre gibt es kaum Brunnen. Am Trinkbrunnen fühlt er sich „wie eine Katze“, und eine Spende für „Schönbrunnen, Baden“ bringt Herrn Schönbrunn ins Spiel: ein Wortspiel mit dem Baden im Brunnen, das Adam erst anderthalb Minuten später versteht.
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11851 · acht Monate vorher in Konstanz: Eine der Gäste zieht bald nach Kapstadt, und er warnt den Chat: „Also bevor jetzt jemand auf die Idee kommt, für Kapstadt zu bieten“
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=16 · Signal Hill, „weil man da ein wunderbares Signal hat“
 - 2018-01-18/20 · https://youtu.be/Z-eX-SwT8Is?t=227 · Townships, „Eskalationsreserven lieber auf Deutschland verschieben“ **[kein Gag]**
 - 2018-01-18/20 · https://youtu.be/KgxbC_v_Z24?t=1045 · im Restaurant: „Jetzt stellt euch das 1,4-fach besser vor, das ist das Niveau des Fleisches.“
@@ -1552,13 +1619,15 @@ Erste Vorläufer gibt es schon 2015 in Montpellier und im Mai 2017 in Augsburg (
 - 2017-05-04 · https://youtu.be/g9CFsU0o6gQ?t=484 · Augsburg 4.5.17: „Schöner Brunnen, spritzt hoch, spritzt hoch.“ (offenbar die allererste BrunnenTV-Ansage)
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=5583 · Bad Godesberg: „Willkommen im zweiten Video zu BrunnenTV“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=5612 · Bad Godesberg: die ganze zweite Folge dauert eine Viertelminute, Schluss mit „Schöner Brunnen.“
-- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=1939 · Konstanz: „Wir sammeln die tragikomischsten Brunnen“, „3, 2, 1, willkommen zu BrunnenTV“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=1939 · Konstanz: „Und wir sammeln fleißig. Ich glaube, wir sind jetzt schon beim dritten Brunnen“, „3, 2, 1, ja, willkommen bei BrunnenTV“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=1990 · Konstanz, der Kameramann erinnert ihn an die Regel, Adam geht aus dem Bild: „Ach stimmt, ich bin nie im Bild.“ … „Genau, das heißt, ich spreche wieder aus dem Off.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10632 · Ravensburg: „keiner weiß, wer dahinter steckt“, Adam nie im Bild
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1142 · Landshut: „BrunnenTV, mein Lieblings-YouTube-Kanal noch vor SkylineTV“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=13381 · Stuttgart: „Jeder, der einfach auf BrunnenTV stößt, denkt sich: What the fuck?“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=3011 · Berchtesgaden: Adam verrät den Trick, „und dadurch dass man mich nicht sieht kann man nicht zuordnen dass es von mir ist“; Einwand: „wie kannst du ein Insider sein, wenn du es erklärst“
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=11607 · Danzig: noch eine Erklärung „für alle, die jetzt zum ersten Mal einschalten, weil sie sonst immer ProSieben gucken und mich dort vermisst haben“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=5484 · Oświęcim: „das gäbe es längst nicht mehr, wenn es nicht den Rückhalt der Live-Community gäbe“ **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6503 · Ludwigsburg: „Kennst du BrunnenTV?“ – „Nee.“ – „Das ist auch gut so.“ Dann erklärt er es doch und wird gefragt, warum es vorbei ist: „Ich möchte nicht, dass du dich schämst für mich.“
 - insgesamt rund 50 Erklärungen und Takes
 
 ### Der Kanal „BrunnenTV“ und die Zuschauer, die ihn führen
@@ -1626,6 +1695,7 @@ Der Chat bietet Geld dafür, dass Adam in einen Brunnen springt, daraus trinkt o
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=13733 · Dresden: Kopf unter Wasser für 5/10 €, Adam zögert wegen Erkältung
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=4961 · Darmstadt: 10 € für 0,3 l Brunnenwasser, abgelehnt, „dann gibt's nächste Woche keinen Stream“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11746 · Konstanz: 5 € „dafür, dass du jetzt aus dem Brunnen trinkst“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=2133 · Konstanz, der Chat wünscht sich einen Schluck aus dem Brunnen: „Aber da steht doch, es ist kein Trinkwasser. Nee, aus dem nicht.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1206 · Landshut: 6 €, wenn Adam in den Brunnen steigt
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=5814 · Wilhelmshaven: 100 Euro fürs Hochklettern am Tidebrunnen? Adams Regel: „erstmal schicken und dann wird da sowieso nichts geschickt.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=5849 · Mainz: „Alles außer Wasser ist Lava“, barfuß in den Brunnen
@@ -1646,6 +1716,7 @@ Münzwürfe sind ein eigener Strang. Bremens Gast spottet über Leute, die Gelds
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1166 · Bremer Loch: „wer schmeißt Geld in einen Gulli?“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8833 · Bamberg: „Stein in den Brunnen werfen“ als SkylineTV-Klassiker
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7911 · „Bestimmt zweimal in meinem Leben, zum Beispiel in London, manchmal sogar ganze Scheine.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7931 · Ludwigsburg, Scheine oder Schweine: „Ganze Schweine?“ – „Genau.“ – „Das ist aber Tierquälerei, oder?“
 - 2022-11-24 · https://youtu.be/b2Pq4dgkSMg?t=1038 · Rom: „Ich schmeiße nie Münzen in Gewässer, weil sonst der Meeresspiegel steigt“
 - 2022-11-24 · https://youtu.be/b2Pq4dgkSMg?t=1064 · Rom: Adam zeigt vor dem Münzwurf seine SkylineTV-LIVE-Münze herum: „Das ist eine 0-Cent-Münze, oder?“
 - 2024-06-15 · https://youtu.be/WKf7t7L58ug?t=689 · Berlin 2024: „das gehört jetzt der Stadt Berlin“ – „ich bin die Stadt Berlin“
@@ -1654,6 +1725,7 @@ Münzwürfe sind ein eigener Strang. Bremens Gast spottet über Leute, die Gelds
 ### Der Brunnen ist aus
 Oft ist der Brunnen abgeschaltet, abgesperrt oder ohne Wasser. Das wird selbst zum Gag: Im Winter werden Brunnen abgestellt, in Kapstadt fehlt Wasser, in Bern sagt Adam „BrunnenTV ist ein seriöses Format, die brauchen echte Brunnen“.
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8701 · Bamberg: Sprachstudio, im Winter werden die Brunnen abgeschaltet, BrunnenTV soll trotzdem weitergehen
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8760 · Bamberg, so geht BrunnenTV auch im Winter: „Was ist das für ein Brunnen? Der ist ja gar nicht an.“
 - 2017-11-02 · https://youtu.be/H-UyQWIEqDo?t=589 · Augsburg: auch Maltes zweiter Brunnen ist aus
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=11864 · Augsburg: „Wir können durchaus zum Univiertel fahren, zu dem Brunnen, der auch aus ist“ – „Aber die Frage ist, was machen wir dann?“
 - 2017-11-30 · https://youtu.be/WfpILV84dy0?t=1009 · Lahnstein: Münzbrunnen ausgeschaltet, Zuschauer verlangen trotzdem ihren Ausschnitt
@@ -1792,8 +1864,8 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10852 · Koblenz: Wasserspiel in der Innenstadt: „ach guck mal, was es hier Schönes gibt. Wasser.“ … „ich bin jetzt abgehärtet“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13180 · Koblenz: „Oh, was ist hier für ein Gedenkstein?“ … „Das ist ein Brunnen.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=1939 · Konstanz: dritte BrunnenTV-Folge
-- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=2077 · Konstanz: Brunnen mit Pinguinfigur
-- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5473 · Konstanz: „richtig geile Fontäne“, „sie hat den Kanal nicht angemeldet“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=2077 · Konstanz, ein Wunsch aus dem Chat am Brunnen in der Altstadt: „Ich soll in den Brunnen pinkeln. Really, Partypeople?“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5473 · Konstanz: „BrunnenTV, Take Nummer 4“, „Wer hat den Kanal jetzt eigentlich angemeldet?“ und „eine richtig geile Fontäne“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11746 · Konstanz: PayPal-Spende fürs Trinken
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2890 · Krakau: der Chat wünscht sich offenbar Patricks Freundin als Brunnen-Kommentatorin. Adam: „Der muss man das erst mal erklären.“
 - 2025-11-02 · https://youtu.be/nhZaoI9wXOE?t=484 · Weihnachtsmarkt (2025, „erster des Jahres“): „eigentlich so ein Trinkbrunnen, oder?“
@@ -1808,7 +1880,7 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6365 · Ludwigsburg: „Ich liebe Brunnen“, Kameramann zu schnell
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6504 · Ludwigsburg: BrunnenTV mit Staffelfinale
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7911 · Ludwigsburg: Geld in Brunnen geworfen, „zum Beispiel in London“
-- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8896 · Ludwigsburg: Chat nennt die Gemeinde Brunnen in Neuburg-Schrobenhausen
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8896 · Ludwigsburg: Zuschauer Schete spendet 3 Euro „für die Gemeinde Brunnen in Neuburg-Schrobenhausen“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7443 · Lüneburg: Brunnen mit Regenschirm, „hartnäckige User“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5979 · Lüneburg: „Typ vom Brunnen“
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=607 · Madeira: „ich liebe auch so Wasserspielchen“

@@ -23,7 +23,7 @@ import { frei } from './kit/stil.js';
 import { bakenBetween, gelbRand, gelbLeit, gelbDecke, bauStil, BAU_FARBE } from './baustelle-plan.js';
 import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
-import { LAYER } from './xxl/ground.js';
+import { BACK, LAYER } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
 import { schriftNeu, schriftTextur } from '../schrift.js';
 
@@ -314,7 +314,7 @@ export class Scenery {
       // Stahl steht oft hinter Schildtafeln (Pfosten, Mast). Schräg gesehene Pfostenflanken stachen aus 50–100 m
       // als feine helle Linie durch die Tafel davor; der Versatz wächst mit der Schräge und hält sie dahinter.
       // Frontal gesehene Flächen verschiebt er praktisch nicht. Lackiert statt blank (Materialklassen, curve.js KLASSE).
-      steel: W.lack({ color: 0x9aa1a8, metalness: 0.3, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 0 }),
+      steel: W.lack({ color: 0x9aa1a8, metalness: 0.3, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 0, ...BACK }),
       dark: W.std({ color: 0x2a2b2e, roughness: 0.7 }),
       white: W.std({ color: 0xf2f2ef, roughness: 0.6 }),
       orange: W.std({ color: 0xe86b12, roughness: 0.6 }), // Notrufsäule: Signalfarbe, ohne Stilfilter
@@ -1395,7 +1395,7 @@ export class Scenery {
       // Rahmen, Füße und Rückwand als ein Stück mit Eckfarben; der Versatz wie beim Stahl (siehe mats.steel) hält
       // die Pfosten hinter den Tafeln. Die Tafeln: fünf Seiten im Rahmenton, die Bildseite (+z) zuletzt, so ist
       // jede Tafel zwei Draw-Calls statt sechs.
-      this.mats.gantry = W.std({ vertexColors: true, metalness: 0.3, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 0 });
+      this.mats.gantry = W.std({ vertexColors: true, metalness: 0.3, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 0, ...BACK });
       this.mats.panelEdge = W.std({ color: PAL.darkMetal, roughness: 0.6 });
       this.panelGeo = new THREE.BoxGeometry(7.2, 2.7, 0.16);
       const idx = Array.from(this.panelGeo.index.array);

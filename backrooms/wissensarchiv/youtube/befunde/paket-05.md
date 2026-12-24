@@ -8,10 +8,10 @@ Kurzinhalt: Adam (mit Kamerafrau/Begleitung) zeigt Hotelzimmer, Vorbereitung und
 - [Fakt] 0:31 – Adams Cap: Der Chat hatte zuvor abgestimmt, ob er die Cap aufsetzen soll; Ergebnis Ja, er trägt sie.
 - [Fakt] 0:49 – Adam bemerkt den „Abiball-Flair“: Streamer plötzlich schick angezogen und unter Menschen.
 - [Person] 1:20 – Interview mit einem 2,10 m großen Streamer, dessen Krawatte zu kurz ist; Lösung mit Tapeband.
-- [Fakt] 2:15 – Adam darf zum zweiten Mal bei den Stream Awards einen Teil moderieren („letztes Jahr durfte ich schon einmal“); er ist sehr nervös (15:31 „es ist so schlimm Leute ich bin so aufgeregt“), sein Part ist ca. 8 Minuten lang.
-- [Fakt] 2:32 – Geheimhaltung: In Kategorien, in denen Adam nominiert ist oder Bekannte, darf er die Gewinner nicht kennen; „dieses Mal war es wirklich top secret“.
+- [Fakt] 2:15 – Adam moderiert zum zweiten Mal bei den Stream Awards: „Für mich ist das ja so ein einzigartiges Erlebnis praktisch, hier mal zu moderieren. Letztes Jahr durfte ich schon einmal, jetzt nochmal.“ Vor der Kamera gibt er zu: „eine gewisse Grundspannung ist immer mit am Start“ (15:24).
+- [Fakt] 2:32 – Geheimhaltung bei den Stream Awards: Wer selbst nominiert ist oder jemanden aus der Kategorie kennt, darf auch als Moderator die Gewinner nicht wissen; „dieses Mal war es wirklich top secret“.
 - [Person] 3:01 – Ein Streamer (Clip „Bester Rage Moment“, Chat beleidigt, „dann verpiss dich doch Chabo“) gewinnt live während des Interviews den Preis und entschuldigt sich („Grüße gehen raus an Toni“). [kein Gag: Spott über Dritte vermeiden]
-- [Gag] 5:06 – Nominierter Clip: Jemand (vermutlich Adam selbst, „ich bin auch nicht stolz, dass ich mich mit einem Rasierer …“) hat in einem Harry-Potter-Café mit Butterbier auf der Lippe einen Rasierer ausgepackt und einer Amerikanerin erzählt, das sei „German Tradition“; Werbe-Witz: Rasierer „kann man auch mit Butterbier benutzen“ (5:55).
+- [Gag] 5:06 – Adams nominierter Clip: Im Harry-Potter-Café hat er mit Butterbier auf der Lippe einen Rasierer ausgepackt und einer Amerikanerin erzählt, das sei eine „German Tradition“. „Meine Idee ist halt jetzt, dass man es auch mit Butterbier benutzt, aber ist halt auch nur so eine Idee“ (5:59). Gewinnen will er damit nicht: „das ist der Albtraum, wenn ich gewinne“.
 - [Ort] 5:30 – Harry-Potter-Café (Ort des Rasierer-Clips).
 - [Gag] 6:34 – Streamer zeigt frisch gekaufte Schuhe mit rotem Streifen; viele männliche Streamer kaufen ihr Outfit erst kurz vorher (26:15).
 - [Fakt] 7:38 – Location weihnachtlich geschmückt, roter Teppich, Bändchen und Tischkärtchen.
@@ -21,15 +21,15 @@ Kurzinhalt: Adam (mit Kamerafrau/Begleitung) zeigt Hotelzimmer, Vorbereitung und
 - [Person] 10:30 – „Frau Sonja“ mit Glitzer-Outfit: „wenn ich mich schüttel, kommt kein Schweiß, sondern Glitzer“; nominiert für einen Kuscheltier-Clip.
 - [Person] 13:11 – Streamer im Ritterkostüm („für die Horde!“).
 - [Gag] 13:41 – RTL ist vor Ort; Adams Ziel: bei RTL „in den Hintergrund reinlaufen“.
-- [Person] 14:03 – Max (Schradin) „jedes Jahr nur für den gratis Alkohol hier“, Fliege sitzt nicht.
+- [Person] 14:03 – Ein Gast namens Max (wohl nicht Max Schradin, der wird erst um 20:50 begrüßt): „Ja, ich bin einfach nur jedes Jahr für den Gratis-Alkohol hier.“ Seine Fliege ist noch „die vom letzten Jahr“. [kein Gag]
 - [Person] 15:07 – „Frau Milchbaum“; Antwort auf „wie aufgeregt?“ – „ich habe Durchfall“ (Scherz).
-- [Gag] 17:14 – Jemand hat „noch ein bisschen Zwiebelmett in der Tasche“; Adam probiert blind etwas (Kürbissuppe) und „hat den Mund aufgemacht wie ein Säugling“ (17:44).
+- [Gag] 17:14 – Der Streamer Noah steckt Adam mitten im Gespräch offenbar etwas in den Mund und behauptet: „Ich hatte noch ein bisschen Zwiebelmett in der Tasche.“ In Wahrheit ist es Kürbiscreme vom Buffet: „jetzt hast du versehentlich auch die Suppe beleidigt“. Noah: „Ja, aber du hast doch einfach den Mund aufgemacht wie so ein Baby, wie so ein Säugling“ (17:45).
 - [Fakt] 18:08 – Umfrage: Würde Adam für 500.000 € steuerfrei aufhören zu streamen? Eher nein, Geld macht nur bis zu einem Rahmen glücklich, Streaming ist seine große Leidenschaft; bei 5 Millionen: „wir machen große Abschlussfeier offline“ (18:46).
 - [Person] 18:54 – Papaplatte / „Papaplatte-Awards“ letztes Jahr (viele Preise gestapelt auf dem Tisch), Kevin (27:30) wünscht sich den Award „Bestes Duo mit Basti“ und gewinnt ihn (28:13).
-- [Gag] 19:32 – Adams eigener nominierter Clip: Er geht immer wieder aus dem Foto, wenn eine Frau ein Foto machen will („Skyline TV jetzt blind, der falsche Moment“ 22:47); Adam erklärt, im Clip fehle, dass er sie minutenlang immer wieder getrollt habe (23:14). Er „hätte niemals gedacht“, dass der Clip gewinnt (20:41) – offenbar hat er gewonnen.
+- [Gag] 19:32 – Nominierter Clip von Reeze und Papaplatte, ein Missverständnis um ein Foto: „Das war mega unangenehm für die hier gerade.“ Adam würde gern die Dankesrede dazu hören, Reeze nicht: „Nein, das soll nicht gewinnen.“ Der Clip gewinnt doch, „unverdient“ (20:43). Adams eigener Foto-Clip kommt erst um 22:46.
 - [Gag] 21:05 – Adam frotzelt Max Schradin: Plätze für Rollatoren vor der Location; Max kontert, er komme aus dem Altersheim Frankfurt und warte auf Zarbex als Zimmernachbar.
-- [Gag] 22:09 – Faxgerät-Troll: Trimax hat Adam im Urlaub weisgemacht, er brauche für ein Quiz ein Faxgerät; Adam besorgte/baute tatsächlich eins auf („weil du so alt bist“), Clip nominiert („Faxgerät fürs Quiz“). Adam: „Dummheit ist nicht zwingend immer alt“ (23:46).
-- [Fakt] 23:38 – Adam: „ich bin immer der Mann für Live“.
+- [Gag] 22:09 – Faxgerät-Troll: Trymacs hat Max Schradin im Urlaub weisgemacht, für ein Quiz brauche man ein Faxgerät, und Schradin hat wirklich eins aufgebaut. „Du brauchst kein Faxgerät. Das war einfach nur ein Gag, weil du so alt bist.“ Der Clip „Faxgerät fürs Quiz“ ist als Troll-Moment nominiert. Schradin: „Dummheit ist nicht zwingend immer alt“ (23:47).
+- [Fakt] 23:38 – „Ich bin immer der Mann für live“, sagt offenbar Max Schradin, als er erfährt, dass Adams Stream gerade läuft.
 - [Person] 24:19 – Jemand im gleichen Anzug wie letztes Jahr, nominiert mit „Isa“ und für „Bester Versprecher“ („welcher Planet ist der Erde am nächsten – Anus“).
 - [Person] 25:18 – Emy, nominiert für Versprecher „so ein Teil von dir in mir“.
 - [Person] 26:23 – Streamer kommt direkt aus Gelsenkirchen von einem Dreh mit „Gamer Brother“.
@@ -44,11 +44,11 @@ Kurzinhalt: Folge 1 von Adams Studio-Format „Lieblingsstück“ (Produktion my
 - [Fakt] Beschreibung – Adams voller Name laut Beschreibung: Adam „SkylineTV“ Wolke; Schnitt Mathias Unrein, Producer Stephan Wendt.
 - [Mechanik] 0:32 – Formatbegrüßung: „Party People, herzlich willkommen zu Lieblingsstück, neue Show, Folge 1“ – Sammelleidenschaft, Nerds, Challenges.
 - [Person] 0:47 – Gast Christian (Comic Planet, US-Import): Venom-Statue (Hot Toys, „Let There Be Carnage“), ca. 550 €, Kopf mit Magnetverschluss abnehmbar.
-- [Gag] 1:02 – Adam serviert den Gästen „Couchwasser“ und vergisst ständig, ihnen Wasser zu geben (7:44, 16:21 „Moderator und Barkeeper“).
+- [Gag] 1:02 – Adam hat das Wasser für den ersten Gast offenbar neben der Couch stehen: „Ich habe hier direkt auch einfach an einem seriösen Ort was zu trinken für dich vorbereitet.“ – „Couchwasser. Lecker.“ Dem zweiten Gast reicht er es erst nach: „Weißt du, was auch kostenfrei ist?“ – „Was?“ – „Das Wasser, was ich vergessen habe“ (7:44). Später nennt ein Gast ihn „Moderator und Barkeeper“ (16:40).
 - [Fakt] 4:37 – Adam hat Venom 3 im Kino gesehen, hatte „zwischendurch eine Niesattacke“.
 - [Fakt] 5:01 – Adam: „bei mir läuft dann immer so was schief“, wenn er Dinge anfasst.
 - [Person] 5:15 – Gast Paul (Powlster): besitzt den echten Porsche aus den „Känguru-Chroniken“ (ein Porsche spielte drei Porsche, wurde zerschlagen, in den Pool gefahren), für 0 € bekommen, Aufbereitung vierstellig; außerdem Kickertisch aus „Absolute Giganten“; Glassplitter kamen noch wochenlang aus der Lüftung.
-- [Gag] 8:24 – „Nicht öffentlich ist, dass das Känguru jetzt in der Nähe von uns eingezogen ist.“
+- [Gag] 8:24 – Gast Paul, dessen Familie bei der Filmproduktion arbeitet: „Ich glaube, nicht öffentlich ist, dass das Känguru jetzt in der Nähe von uns eingezogen ist.“
 - [Ort] 8:39 – Studio Babelsberg, Requisitenlager „Babylon Berlin“ (Requisitenverkauf).
 - [Person] 9:19 – Gast Lucia (Lvcia/hyrula): Killjoy-Cosplay aus Valorant, cosplayt seit ca. 2017 (erstes Cosplay Yoshino aus „Date A Live“, Leipziger Buchmesse); Adam kennt sie von der Dokomi; Make-up 1–2 Stunden; Killjoy wohnt laut Spiel in Berlin.
 - [Gag] 13:03 – Adam hat selbst einmal Cosplay probiert, „sehr stupide“, kurz auf der Bühne – peinlich; Clip mit Mario-und-Luigi-Cosplayern („Fans seit Tag 1“), Adam: „muss ich sie wieder von der Bühne schmeißen?“.
@@ -56,22 +56,22 @@ Kurzinhalt: Folge 1 von Adams Studio-Format „Lieblingsstück“ (Produktion my
 - [Fakt] 17:57 – Schätzantworten: One Piece Manga 1997; Hagrid 3,51 m; längster Herr-der-Ringe-Film (Extended) 263 Min.; Knossi ersteigerte Original-Hoverboard aus „Zurück in die Zukunft“ für 143.000 €; Lichtschwertklinge 100 cm; LoL Worlds 2024 Preisgeld 2,25 Mio. $; größte Hobbits (Falbhäute) 120 cm; Minecraft-Welt-Angabe; Venom 3: 328.000 Tickets am ersten Wochenende in Deutschland; Dagobert Ducks Geldspeicher: ein Fenster.
 - [Gag] 18:06 – Paul nennt sich „der Schätzmeister“ – Adam: „ich werde dich jedes Mal drauf ansprechen, wenn du gleich falsch liegst“.
 - [Gag] 23:43 – Lucia schreibt „1 Meter“ statt Zentimeter – Adam: Punkt gibt’s nicht wegen falscher Einheit (Spaß), später wiederholt sich das Einheitenproblem (33:34 „174 was? Kartoffeln, Knöpfe?“).
-- [Fakt] 25:57 – Adams Lieblingsspruch bei solchen Spielen: „Alles noch offen!“
-- [Fakt] 26:04 – Adam: „Meine Community hat mich gezwungen, die ganzen (Herr-der-Ringe-)Filme zu gucken, aber trotzdem ist nichts hängen geblieben.“
+- [Fakt] 25:57 – Adam zum Zwischenstand (vier Punkte zu je einem): „Das kann noch werden. Ist alles noch offen. Das ist auch immer mein Lieblingsspruch bei solchen Spielen: alles noch offen.“
+- [Fakt] 26:04 – Einer der Gäste (nicht Adam) zur Frage nach den Hobbits: „Meine Community hat mich gezwungen, die ganzen Filme zu gucken, aber trotzdem ist nichts hängen geblieben.“
 - [Mechanik] 26:36 – Preisgeld der Show: 1. Platz 500 €, 2. Platz 350 €, 3. Platz 150 €.
-- [Gag] 28:27 – Minecraft-Welt nicht komplett erschließbar – Adam: „watch me … ist jetzt meine Lebensaufgabe.“
-- [Fakt] 29:40 – Adam (im Trailer-Gag) „werde jetzt in der Villa auf Teneriffa sitzen und mir den Film gönnen“ (Werbe-Einbindung). [kein Gag: Werbung]
+- [Gag] 28:27 – Eine Minecraft-Welt ganz zu erschließen sei nicht möglich, liest Adam vor. Ein Gast: „Watch me.“ … „Das ist jetzt meine Lebensaufgabe gerade geworden.“
+- [Fakt] 29:40 – Einer der Gäste (nicht Adam, der den Film schon im Kino gesehen hat) will den Film „in der Villa auf Teneriffa“ schauen (Werbe-Einbindung). [kein Gag: Werbung]
 - [Fakt] 32:37 – Stechfrage „Wie groß ist Adam?“ – Antwort 1,74 m (Adam bestätigt 33:58). Leute, die ihn zum ersten Mal sehen: mal „gar nicht so klein wie gedacht“, mal „wirklich klein“.
 - [Fakt] 35:30 – Tom Hardy 1,75 m, „minimal größer als ich“ (Adam).
 - [Mechanik] 36:11 – Challenge 2 „Deal Collector“: 8.500 € fiktives Spielgeld, sechs Sammelobjekte, verdeckte Einzelgebote, höchste Gesamtsumme der ersteigerten Werte gewinnt; Zuschlag gibt einen von Adam gebastelten Taler/Token.
 - [Fakt] 36:59 – Objekte und Werte: Cyberpunk-Display „Tiger Claw“ (300 Stück, 2.000 €), Original-Game-Boy 1989 (169 DM = 86,41 €, geliehen von Sebastian), Ahri-Skin aus dem Faker-Bundle (Meme „500-€-Ahri-Skin“), Garados First Edition Holo PSA 9 (299 €), Omega Seamaster Aqua Terra Damenuhr mit Diamanten (3.600 €), signiertes Messi-Barça-Trikot (1.500 €).
-- [Gag] 43:50 – „Du hast Karpador, der kann nichts außer Platscher auf dem Boden liegen, und daraus wird das größte, schönste Seemonster“ – Garados-Karte ist trotzdem nur 299 € wert.
-- [Gag] 47:55 – Adam kommentiert hörbare Schnitte: „hier ist schon wieder ein Schnitt gewesen“.
+- [Gag] 43:50 – Ein Gast hat 3.400 Euro Spielgeld für eine Garados-Karte geboten, sie ist nur 299 Euro wert: „Du hast Karpador, der kann nichts außer Platscher, auf dem Boden liegen, und daraus wird das größte, fantastischste und schönste Seemonster.“ – „Nur weil du das in die eBay-Beschreibung schreibst, heißt das nicht, dass die Leute mehr für die Karte bezahlen.“
+- [Gag] 47:55 – Nach einem hörbaren Sprung im Bild: „Man könnte fast meinen, hier ist schon wieder ein Schnitt gewesen. Aber wenn jetzt ein Schnitt war, warum hat man das jetzt nicht mit rausgenommen?“
 - [Mechanik] 48:02 – Challenge 3 „Venom Nom Time“: in 90 Sekunden möglichst viele Schokoladen-Pokerchips essen (je 25 Taler), nur Geschlucktes zählt, Mundrest wird gewogen/abgezogen; Gleichstand 10:10 → Stechen „Münze ins Glas schnipsen“ (Sudden Death), dann großes Show-Stechen per Schätzfrage (Laufzeit Venom-Trilogie 319 Min.; Paul 315 gewinnt).
-- [Gag] 48:26 – Ein Gast gibt Adam einen „alten Zehner“ Trinkgeld als „großzügiger Samariter“.
+- [Gag] 48:26 – Ein Gast gibt Adam einen der Pokerchips aus Schokolade als Trinkgeld: „Du hast heute einen guten Job gemacht.“ – „Oh, vielen Dank. Einen Zehner sogar.“ Beim Auszählen kommt er darauf zurück: „Jetzt müssen wir aber natürlich bedenken, dass du mir Trinkgeld gegeben hast, und diesen einen berücksichtigen wir natürlich auch.“ (51:22)
 - [Gag] 49:05 – Adam: Ein Arzt „um die Ecke“ prüfe mit Leuchtstab, ob alles geschluckt ist.
-- [Gag] 55:11 – „Stechen vom Stechen vom Stechen“ – Adam verliert fast den Überblick.
-- [Fakt] 56:10 – Gast lobt: Adam hat „immer so eine beruhigende Aura“.
+- [Gag] 55:11 – Zweimal Gleichstand, und Adam zählt auf: „Deswegen gibt es nach dem Stechen, einem Stechen vom Stechen, jetzt in der letzten Runde einem Stechen und dem aktuellen Stechen, jetzt das große Show-Stechen.“ – „Okay, es kommt doch noch mal zum Stechen-Stechen.“
+- [Fakt] 56:10 – Ein Gast vor der letzten Frage: „Wisst ihr, was einfach schön ist an Adam? Der hat immer so eine beruhigende Aura“ … „und beruhigt dich dabei.“ Der nächste Satz: „Hier könnt ihr jetzt viel Geld verlieren.“
 - [Ort] 58:21 – Ankündigung: Am 12.12. (Release des Videos) mittags Live-Stream bei Christian im Comic-Planet-Laden („wie kleines Kind im Bonbonladen“).
 - [Idee] Durchsage „Alles noch offen!“ bei knappem Rennstand.
 - [Idee] Minispiel „Schätzmeister“: Chat schätzt (z. B. Adams Größe 1,74 m) – Brunnen-Rubrik „Schätzfrage des Tages“.

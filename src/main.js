@@ -387,7 +387,7 @@ initBild(U);
 
 // --- Ton, Sprache, Eingabe, Oberfläche ---------------------------------------------
 const audio = new Audio();
-// das Autoradio (src/radio.js): beim Laden aus, Taste R oder der Knopf in der Pause schaltet weiter
+// das Autoradio (src/radio.js): beim Laden aus, Taste R oder der Knopf im Titel und in der Pause schaltet weiter
 const radio = new Radio();
 audio.enabled = settings.sound;
 audio.volume = settings.volume;
@@ -403,6 +403,9 @@ const input = new Input();
 const ui = new UI(app);
 // jedes neue Bild des Mittelbildschirms auch ins Kärtchen der Drohnenansicht (solange es zu sehen ist)
 cockpit.screen.onDraw = (c, navi) => ui.droneHud.copy(c, navi);
+// Untertitel und OMIs Gesicht, bis die Stimme wirklich fertig ist (ui.js zuSatz)
+speech.zuSatz = (zeigen, spricht) => ui.zuSatz(zeigen, spricht);
+cockpit.nomi.spricht = () => speech.current?.voiceKey === 'board' && !speech.current.imGong;
 ui.setChat(settings.chat);
 ui.setFacecam(settings.facecam !== false);
 
@@ -623,6 +626,7 @@ const menus = new Menus(app, {
   },
   back: () => {},
   radioLabel: () => radioButtonLabel(),
+  radioStand: () => ({ text: radio.label ?? 'aus', an: !!radio.station && radio.status !== 'kein Empfang' }),
   // ohne Grafik-Kontext: 'warten' (eben verloren), 'neu' (kommt seit GRAFIK_WARTEN nicht wieder), sonst null
   grafikWeg: () => (ctxLost ? (ctxAlt ? 'neu' : 'warten') : null),
   dataFor: (name, data) => {
@@ -1889,7 +1893,7 @@ loadLandscape()
   });
 
 // --- Autoradio (src/radio.js) ------------------------------------------------------------------
-/** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
+/** Weiterschalten (Taste R, Knopf im Titel und in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
 function radioCycle() {
   audio.init();
   // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach
@@ -1960,6 +1964,8 @@ radio.onChange = (r) => {
   // Lieds geschaltet hat (Code-Audit 11 R29-E1, 19.12.2026: Mit R in der Pause blieb „📻 Radio aus“ stehen, während
   // JAM FM lief; nur der Klick auf den Knopf und das Ende eines Lieds schrieben ihn neu)
   for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
+  // (ebenso die Zeile unter „📻 Radio“ im Titel)
+  menus.radioZeile();
   if (r.status === 'kein Empfang') ui.toast(`📻 ${r.station.name}: kein Empfang`, 'warn', 'radio');
   // ein Lied ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es (oben), und der Chat hört mit
   // – oder das nächste Lied ist dran (nach Bananensaft Boost Push Don’t Blush): erst die Abschlussansage, dann seine

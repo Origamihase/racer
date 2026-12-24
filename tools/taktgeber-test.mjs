@@ -348,7 +348,7 @@ console.log('7. Regen auf Wunsch:');
 // gewesen, und der lange, der einspringt, steht allein: Er braucht keinen Anlass dahinter.
 console.log('8. Lange dieselbe Laune:');
 {
-  const glatt = (l) => l.replace(/^\[[^\]]*\]\s*/, '').replace(/_/g, ' ');
+  const glatt = (l) => l.replace(/^\[[^\]]*\]\s*/, '');
   const gebraucht = [];
   for (const anlass of ['', 'einer', 'viele'])
     for (let lv = 0; lv < 5; lv++) {

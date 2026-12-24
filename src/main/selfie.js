@@ -15,7 +15,7 @@ import { ohneWurf } from '../util.js';
  */
 export const SELFIE = {
   kamera: [15, 1.7, -7], blick: [32, 4, -5], fov: 48,
-  mann: [18.7, -8.1],
+  mann: [18.7, -7.75],
   adam: { vor: 1.12, seite: -0.4, hoch: -0.11, dreh: 0.06, hand: [0.24, 0.66, 0.6], seiteHand: 1 },
 };
 

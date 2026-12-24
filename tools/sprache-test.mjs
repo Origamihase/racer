@@ -12,7 +12,7 @@
 // - Die aktuelle Navi-Durchsage kommt immer, gekaufte Durchsagen verfallen nie und werden nie abgebrochen.
 // - Vorrang nach Frist: Wer zu einem Ereignis gehört, steht vor den anderen, wer am wenigsten Zeit hat, zuerst.
 import { messen } from './sprache-probe.mjs';
-import { Speech, STALE, GONG, SATZ_PAUSE } from '../src/speech.js';
+import { Speech, STALE, GONG, SATZ_PAUSE, aussprache } from '../src/speech.js';
 import { EXIT_CALL } from '../src/game/parts/ziel.js';
 import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
@@ -20,7 +20,8 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { startMemory } from '../src/game/gedaechtnis.js';
 import { ZUSTAND_TEXTE } from '../src/game/zustand.js';
-import { REISE_AKKU, STUDIO, AKTIONEN, MEGAFON_WUENSCHE } from '../src/data.js';
+import { REISE_AKKU, STUDIO, AKTIONEN, MEGAFON_WUENSCHE, STAMM, VOICES, viewerName, viewerNameAt } from '../src/data.js';
+import { DISCORD_ANTWORTEN, DISCORD_HERZEN, DISCORD_VIPS } from '../src/data-discord.js';
 
 let fails = 0;
 let checks = 0;
@@ -594,6 +595,46 @@ function ok(cond, msg) {
   ok(lagen === 4, `Frist in Szenen: nur ${lagen} von 4 Lagen gefahren`);
 }
 
+// --- Namen aus dem Chat, wie man sie sagt (Code-Audit 11 R73-A6) ---------------------------------------------------
+// „Das Naviziel wurde von biber Unterstrich bernd umgestellt“: Den Unterstrich nahmen nur das Sprachstudio und der
+// Kaugummiautomat heraus, OMI und die Sprachdurchsagen nicht. Und zu einem Fan aus dem Discord, der sich in Zierschrift
+// schreibt, liest manche Stimme die Nummer jedes Buchstabens vor. Jetzt gilt für jede Stimme dasselbe (speech.js
+// aussprache), im Untertitel steht der Name, wie er ist, und alles andere bleibt, wie es ist.
+{
+  const saetze = [
+    ['Das Naviziel wurde von biber_bernd umgestellt für 80 €.', 'Das Naviziel wurde von biber bernd umgestellt für 80 €.'],
+    ['Danke an 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 für 50,00 €.', 'Danke an Nocthoris für 50,00 €.'],
+    ...['Die Wette gilt: Trier in unter 62½ Minuten.', 'Willkommen in Süüüd! Ach nein, Mińsk Mazowiecki … −5 °C.', '„Schöner Brunnen“ – 1.503 € · 7,5 km/h'].map((s) => [s, s]),
+  ];
+  const alt = { window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
+  const stimme = [];
+  globalThis.window = { speechSynthesis: { getVoices: () => [{ name: 'Google Deutsch', lang: 'de-DE' }], speak: (u) => stimme.push(u.text), cancel() {} } };
+  globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+    }
+  };
+  try {
+    for (const voice of Object.keys(VOICES))
+      for (const [satz, soll] of saetze) {
+        const sp = new Speech();
+        let rand = null;
+        sp.say(satz, voice, { onStart: (d, text) => (rand = text) });
+        sp.stopAll();
+        ok(stimme.at(-1) === soll && rand === satz, `Stimme ${voice}: „${stimme.at(-1)}“ statt „${soll}“, Untertitel „${rand}“`);
+      }
+  } finally {
+    Object.assign(globalThis, { window: alt.window, SpeechSynthesisUtterance: alt.utt });
+    if (alt.window === undefined) delete globalThis.window;
+    if (alt.utt === undefined) delete globalThis.SpeechSynthesisUtterance;
+  }
+  // jeder Name, der im Stream vorkommt, ist dann für eine Stimme lesbar (fest hundert gewürfelte dazu)
+  const namen = [...Array(997).keys()].map(viewerNameAt).concat(Array.from({ length: 100 }, viewerName), STAMM.map((s) => s.name), DISCORD_HERZEN, DISCORD_VIPS.map((v) => v.name));
+  for (const a of DISCORD_ANTWORTEN) namen.push(a.name, ...(a.antwort ? [a.antwort.name] : []));
+  const stumm = [...new Set(namen)].filter((n) => !/^[\p{Script=Latin}\d .'-]+$/u.test(aussprache(n)));
+  ok(namen.length > 1100 && !stumm.length, `Namen, die eine Stimme nicht lesen kann: ${stumm.join(', ')}`);
+}
+
 // --- Untertitel mit dem Satz (Code-Audit 11 R28-S2) ----------------------------------------------------------------
 // Wer spricht, zeigt seinen Untertitel, wenn der Satz wirklich beginnt (onStart), nicht beim Einreihen: Wartet er hinter
 // einem anderen, stünde die Zeile sonst vor ihm und wäre weg, wenn er spricht (Herr Schönnbrun am Automaten: „Schöner
@@ -742,7 +783,6 @@ function ok(cond, msg) {
     ['VERHAFTET.durchsage', 'Streamende'],
     ['ABBRUCH.omi', 'Streamabbruch: Ende'],
     ['v.omi', 'Hey OMI: die Heizung ist an, bleibt wahr'],
-    ['text.replace(/_/g', 'Studio'],
     ['CHARGE_LINES.live', 'Startszene'],
     ['CHARGE_LINES.greet', 'Startszene: Gruß vor dem Stream'],
     ['q.antwort', 'Abspann: Antwort der Stadtpolizei'],

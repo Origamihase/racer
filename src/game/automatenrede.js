@@ -324,11 +324,7 @@ export class AutomatenRede {
     }
     const S = { wer: z.wer, id: z.id, text: '', von: null, dur: 0, ende: false, weg: false, line: null };
     this.satz = S;
-    // (ein Unterstrich in einem Namen steht im Untertitel, gesprochen wird er nicht)
-    const wort = () => {
-      zeile = this.satz === S ? z.text() : null;
-      return zeile && zeile.replace(/_/g, ' ');
-    };
+    const wort = () => (zeile = this.satz === S ? z.text() : null);
     const opts = {
       scene: true,
       stale: z.bis === undefined ? Infinity : z.bis - g.t,

@@ -66,6 +66,8 @@ const FUNKLOCH = 'Verbindung verloren – alle Handynetze werden neu gebündelt 
 const NEWS = 3.6;
 // Bis zu dieser Länge ist ein Satz ohne Kopfzeile „kurz“: Neben ihm bleibt die Bauchbinde von BrunnenTV stehen
 const SHORT_LINE = 32;
+// So viele Sekunden steht ein Untertitel noch, wenn die Stimme fertig ist (zuSatz)
+export const NACHKLANG = 0.8;
 /** Navi-Zeile auf dem Weg zum Brunnen eines Zwischenstopps: statt des Gebots (Entscheidung des Eigentümers 20.12.2026). */
 export const ZWISCHEN_ZEILE = 'Zwischenstopp';
 
@@ -278,6 +280,7 @@ export class UI {
     this.notice = null;
     this.notices = [];
     this.lines = [];
+    this.spricht = null;
     this.newsT = 0;
     this.photoT = 0;
     // Gutschrift neben dem Guthaben und Name der Kamera: Restzeit in Spielzeit (update zählt herunter, in der Pause nicht)
@@ -910,10 +913,33 @@ export class UI {
    */
   /** Ein Untertitel für dur Sekunden; gibt die Zeile zurück (t = 0 nimmt sie wieder weg). */
   speak(who, text, dur, label = '') {
-    const l = { who, text, label, t: dur };
+    const l = { who, text, label, t: dur, spricht: this.spricht };
     this.lines.push(l);
     this.showLine();
     return l;
+  }
+
+  /**
+   * zeigen ruft speak für einen Satz der Sprachausgabe (speech.js beginne): Sein Untertitel steht mindestens, solange
+   * spricht() gilt, und danach noch NACHKLANG Sekunden. Seine Dauer ist nur geschätzt. Netzstimmen beginnen bis zu fünf
+   * Sekunden später und lesen mitunter langsamer. (Code-Audit 11 R73-A1, 24.12.2026: Der Untertitel „… Das neue Ziel lautet
+   * Leuna.“ verschwand, bevor OMI den Ort gesagt hatte.)
+   */
+  zuSatz(zeigen, spricht) {
+    this.spricht = spricht;
+    try {
+      zeigen();
+    } finally {
+      this.spricht = null;
+    }
+  }
+
+  /** Die Restzeit der Untertitel (update). Solange eine Stimme spricht, bleibt ihrer stehen (zuSatz); t = 0 nimmt jeden weg. */
+  tickLines(dt) {
+    if (!this.lines.length) return;
+    for (const l of this.lines) l.t = l.t > 0 && l.spricht?.() ? Math.max(l.t - dt, NACHKLANG) : l.t - dt;
+    this.lines = this.lines.filter((l) => l.t > 0);
+    this.showLine();
   }
 
   showLine() {
@@ -1319,11 +1345,7 @@ export class UI {
   update(dt, g, tacho = null) {
     // Zeitgesteuerte Elemente
     this.tickNotices(dt);
-    if (this.lines.length) {
-      for (const l of this.lines) l.t -= dt;
-      this.lines = this.lines.filter((l) => l.t > 0);
-      this.showLine();
-    }
+    this.tickLines(dt);
     if (this.newsT > 0) this.newsT -= dt;
     if (this.jobFresh && (this.jobFresh.t -= dt) <= 0) {
       this.jobFresh = null;
@@ -1363,7 +1385,7 @@ export class UI {
     this.lastHud = 0.1;
     const p = g.player;
     this.viewersEl.textContent = '👁 ' + fmtNum(Math.round(g.viewers));
-    // nach dem Ruf einer Folge BrunnenTV leuchtet die Zahl, solange sie steigt (Game.viewersUpT)
+    // nach dem Höhepunkt einer Szene (Game.hoehepunkt) leuchtet die Zahl, solange sie steigt
     this.viewersEl.classList.toggle('up', g.viewersUpT > g.t);
     // der Kilometerzähler der Fahrt in Reisekilometern, mit dem Rekord (Game.odometer)
     const odo = g.odometer;

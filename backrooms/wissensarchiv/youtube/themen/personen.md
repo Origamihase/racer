@@ -17,6 +17,12 @@ Hinweise zur Lesart:
 Malte war zuerst Zuschauer, wurde Guide, dann ehrenamtlicher Chat-Mod und ist die am längsten wiederkehrende Person aus der Community. Er stellte sich am 31. August 2017 in Bamberg vor: 25 Jahre alt, wissenschaftlicher Mitarbeiter in Strafrecht, hatte vorher über 100 € für Greifswald gespendet. Seitdem heißt er „der Jurist“. Er wird per Skype zu Rechtsfragen dazugeholt (Persönlichkeitsrecht, Kunsturhebergesetz) führte im November 2017 durch Augsburg und im April 2018 durch Greifswald, wo er studiert hatte. Er war später Gegner in „Besieg Adam“ und ist 2025 als „Ehrenzuschauer und Twitch-Mod“ dabei. Die Transkripte schreiben ihn auch „Walter“ oder „Walte“. Laut Wiki-Beschreibung ist „Walte“ = Malte.
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1689 · Bamberg, 31.8.2017: erste Vorstellung als Guide, „der Jurist“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12170 · „Willkommen bei Deutschlandtour 2017 mit Malte, live in HD“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1745 · Bamberg, 31.8.2017, das Vorstellungsgespräch: „Wie sehr kennst du dich denn hier aus?“ – „Gar nicht.“ – „Das ist sehr gut.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2395 · Bamberg, 31.8.2017, er will bei der Fakten-Wette Schiedsrichter sein. Adam: „Bist du so ein Möchtegern-Jurist wie 50 % im Chat?“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6135 · Bamberg, 31.8.2017, er rechnet seine Berufsjahre ab „minus fünf“: „Dann arbeitest du quasi erst in fünf Jahren als Anwalt.“ – „Richtig dekodiert.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7585 · Bamberg, 31.8.2017, er vertritt Adam vor der Kamera: „Also Chat, ich weiß auch nicht, was ich tun soll. Ich bin halt kein Adam Wolke.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=11832 · Bamberg, 31.8.2017: „Ich verstehe keinen Humor, ich bin Jurist, das ist eine Berufskrankheit.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12092 · Bamberg, 31.8.2017, der Chat nennt ihn „eine gute Adam-Kopie“: „Ja, ich bin doch so, wie SkylineTV auch früher war, als es noch gut war.“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=61 · „unser bekannter Jurist“ soll sagen, was rechtlich erlaubt ist, fühlt sich später „auf diese Rolle degradiert“
 - 2017-09-28 · https://youtu.be/hsQVikM5sw8?t=898 · per Skype: Wenn der Ort gefilmt wird, gilt kein Persönlichkeitsrecht; Idee einer Live-Verpixelung
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=11482 · [kein Gag] Gifhorn, 28.9.2017: Rät er vom Lost Place ab? Adam übersetzt den Vortrag über Hausfriedensbruch: „Okay, das deute ich als Nein, als mein Jurist.“
@@ -55,6 +61,9 @@ CF kommt aus Hamburg, macht bei Massengeschmack TV mit und hat einen eigenen Twi
 ### IceDragon („Eisdragon“, „Icy“) – vom Ehrenkameramann zur Stimme im Ohr
 Niemand aus dem Team war bei so vielen Streams dabei wie IceDragon: laut Streamliste des Wikis 433-mal im Sprachstudio (28.12.2017 bis 30.8.2026) und 38-mal an der Kamera. Im echten Leben heißt er Chris, deshalb unterscheidet Adam zeitweise zwischen MG-Chris, Ravensburg-Chris und Ice-Dragon-Chris. Angefangen hat er am 31.8.2017 in Bamberg als „Ehrenmann, weil du ein ehrenamtlicher Mann bist“. Von ihm stammt auch der Windschutz mit dem SkylineTV-Logo am Mikrofon, und laut Wiki war er der erste 4K-Kameramann. Die Abschriften hören „Eicy“, „IC“, „Eisi“ oder „Eisdrecken“.
 - 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=418 · Bamberg, 31.8.2017, der erste Einsatz: „Du bist ein Ehrenmann, weil du ein ehrenamtlicher Mann bist“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7700 · Bamberg, 31.8.2017, am ersten Brunnen des Abends: „Kennst du dich eigentlich hier aus, Ice Dragon?“ – „Überhaupt gar nicht.“ – „Das ist sehr gut. Aber du weißt, dass es ein Brunnen ist.“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=11165 · Bamberg, 31.8.2017, er hat offenbar das gesuchte Ladekabel dabei: „Er rettet einfach alle fünf Minuten den kompletten Abend.“ Dann passt der Stecker nicht
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=12875 · Bamberg, 31.8.2017, Adam und Malte sitzen, er filmt im Stehen: „Er weiß halt, dass der Kameramann eigentlich besser steht.“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=3206 · Talk-Stream, 5.10.2017, der Lohn: „Ich werde ihm wieder eine völlig magere Aufmerksamkeit zu Entschädigung zukommen lassen.“
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=14553 · Talk-Stream, 19.10.2017, er ruft selbst an: „Ich bin es ja gewohnt, dass ich eigentlich nur hinter der Kamera stehe und nichts zu sagen habe.“ – „Dann ist heute ein großer Tag.“
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=15310 · Einblendungen sieht Adam unterwegs nicht. Sein Vorschlag: „Du müsstest ja im Prinzip nur dem Kameramann noch einen kleinen Monitor um den Hals hängen.“
@@ -64,10 +73,13 @@ Niemand aus dem Team war bei so vielen Streams dabei wie IceDragon: laut Streaml
 - 2017-12-28 · https://skylinetv.live/wiki/index.php?title=28.12.2017_Elend · Elend im Harz: sein erster Einsatz im Sprachstudio
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=161 · Nürnberg, 1.2.2018: überrascht Adam mit dem Mikrofon-Windschutz samt SkylineTV-Logo
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=7110 · Nürnberg, 1.2.2018: rennt mit dem Guide und der Kamera weg, während Adam nur seine Klemmbausteine in der Hand hat
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10114 · Ludwigsburg, 8.2.2018, er hat eine Woche lang Adams Koffer aufbewahrt: „Offizielles Gepäcklager bei Ice Dragon.“ – „Ja, es ist mein Zentrallager. Süddeutschland.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11666 · Ludwigsburg, 8.2.2018, er sieht im Chat Adam im Robbenkostüm: „Okay, wie erkläre ich jetzt irgendwelchen Leuten“, dass er dafür ehrenamtlich an der Kamera steht?
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=5023 · Ingolstadt, 15.3.2018, Adam bekommt ihm beim Filmen die Jacke nicht zu: „Soll ich mich selber anziehen?“ – „Aber wer hält dann die Kamera?“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8763 · Ingolstadt, 15.3.2018, die Beförderung: „Du bist Moderator geworden.“ – „Es ist ein Upgrade, also wahrscheinlich noch Praktikant, unbezahlt, wir wissen es nicht.“
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=10910 · Potsdam, 22.3.2018, auf der Fahrt zum Filmpark spielt offenbar er das Kind auf dem Rücksitz: „wie weit ist das noch? Mir ist langweilig.“
 - https://skylinetv.live/wiki/index.php?title=IceDragon · Wiki-Seite: moderiert jeden Montag eine Sendung in seinem eigenen Webradio und „mag keine Kinderstimmen“
+- https://skylinetv.live/wiki/index.php?title=Dampfcola · Nürnberg, Blaue Nacht am 5.5.2018: IceDragons Cola „dampft“ sichtbar im Gegenlicht eines Scheinwerfers, und er filmt das. Adam und die Guides sind verwirrt, der Insider heißt seitdem Dampfcola. Korrekt wäre laut Wiki „Nebelcola“, „da (Wasser-)Dampf farblos ist“.
 
 ### Nachfolger im Sprachstudio: Nils, Eisi und die „Sprachbox“
 Ab 2022 heißt das Sprachstudio auch „Sprachbox“. Genannt werden offenbar Ice Dragon (die Untertitel hören „Assi“, Whisper hört „IC“) für Sprachstudio und Technik und „anonym“ für die Weiterentwicklung. Nils sitzt seit Februar 2021 im Sprachstudio und moderiert den Chat (siehe seinen eigenen Abschnitt). 2025 verabschiedet sich Adam mit „Danke schön Eisi bei mir im Sprachstudio“.
@@ -98,15 +110,19 @@ Tom kommt aus Berlin, war laut Adam lange bei RTL und war 2017 der feste Kameram
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=15 · Dominik ersetzt Tom, der sonst „um den halben Erdball“ fahren müsste
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=213 · Tom extra aus Berlin, muss um 22 Uhr den Zug nehmen
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=299 · Kamera Tom, Regie Julian (Vertretung für CF)
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9497 · Konstanz, Adam zum Berliner Kameramann: „Das Kostengünstigste ist, wenn wir bei dir drehen.“ … „Dann müsstest du dich gar nicht bewegen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12470 · Konstanz, eine Begleiterin ist am nächsten Donnerstag auf einem Geburtstag, Tom weiß Rat: „An einem anderen Tag hat sie jetzt einfach mal Geburtstag.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13740 · Konstanz, vor einem Restaurant mit „Knolle“ im Namen: „Ich dachte, der Laden heißt Tom Knoll, als ich das gesehen habe, wirklich.“
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=304 · Tom kommt verspätet, „wir spielen seit Jahren Verstecken“
 - insgesamt rund 20 Erwähnungen
 
 ### Die ehrenamtlichen Kameraleute („Ehrenmänner“)
-Ab Mitte 2017 wechselt die Kamera fast jede Folge. Oft sind es Zuschauer aus der Gegend, die Adam „Ehrenmann“ nennt. Daraus wird ein feststehender Ausdruck („Ehrenamtsfrauen, Ehrenamtsmänner“, „Ehrenkameramannfraumann“). Manche sind Profis von Fernsehsendern, die extra gebucht wurden. Adam lobt den neuen Ehrenmann 2018 als besser als bezahlte Kameraleute. Die erste Kamerafrau war Julia (Hennigsdorf 2017), in Kapstadt filmte Cynthia.
+Ab Mitte 2017 wechselt die Kamera fast jede Folge. Oft sind es Zuschauer aus der Gegend, die Adam „Ehrenmann“ nennt. Daraus wird ein feststehender Ausdruck („Ehrenamtsfrauen, Ehrenamtsmänner“, „Ehrenkameramannfraumann“). Manche sind Profis von Fernsehsendern, die extra gebucht wurden. Adam lobt den neuen Ehrenmann 2018 als besser als bezahlte Kameraleute. Die erste Kamerafrau war Julia (Hennigsdorf 2017), beim Bonusstream in Kapstadt wechselte sich Cynthia mit Adam ab.
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=4370 · Chris aus Ravensburg; seine Freundin fuhr mehrmals, um ein Ersatz-HDMI-Kabel zu bringen
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8607 · Kameramann Peter, über 2 m groß, 20 Jahre San Francisco
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=62 · Jurek, polnischer TV-Kameramann, fährt auch das Auto **[nicht fürs Spiel: Stream aus Oświęcim]**
-- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=62 · Kapstadt: extra gebuchter Kameramann eines südafrikanischen Senders
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=62 · Kapstadt: Marnus, extra gebucht, filmt sonst für große südafrikanische Fernsehsender
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=14026 · Kapstadt, für Marnus ist pünktlich um 23 Uhr Schluss: „Samstag sind wir sowieso wieder da“. In der Verabschiedung bekommt er seinen Dank (3:55:33)
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=99 · Chat fragt nach der „ersten Kamerafrau“; Adam: Julia war das schon in Hennigsdorf
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=80 · „ein ganz frischer Ehrenmann“; 3:02:26 besser als bezahlte Kameraleute
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=67 · „Applaus an den neuen Kamera-Ehrenmann“ yakuno
@@ -278,7 +294,9 @@ SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4606 · spendet 5 €, damit Adam am Straßenrand Almosen sammelt; Frage, ob der „echte“ Meister Proper validiert werden muss
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2209 · Krakau, er habe das Prinzip verstanden: „der hat jetzt 10 Euro zum Nürnberg-Christkindlmarkt“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3495 · Treffen scheiterte bisher an einer „tragischen Kette an Umständen“ (Torfhaus)
-- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=284 · „nach Jahren noch vorbeikommt – aber heute kommt er wirklich“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1540 · Kapstadt, 100 Euro für Düsseldorf: „Ich habe gehört, Meister Proper kommt vorbei heute. Das sage ich jede Folge, und irgendwann kommt er tatsächlich vorbei.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=284 · Ludwigsburg, 8.2.2018, die Ankündigung am Anfang: „der übrigens nachher auch noch vorbeikommt. Das ist ein Running Gag, aber heute kommt er wirklich.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13370 · Ludwigsburg, 8.2.2018, in der Bar Flint kommt wirklich ein Zuschauer dazu: „Hallo, bist du Adam?“ – „Ich bin Adam, wer bist du?“ … „Du bist der, der gesagt hat, der kommt dazu.“ Ob es Meister Proper ist, sagt keiner
 - 2018-05-10 · https://youtu.be/VeQXhWuy-so?t=0 · „einer der Gründe, warum SkylineTV LIVE läuft“, unterstützt die Kosten massiv
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9781 · Gifhorn, 10.5.2018, warum er der beste Troll ist: „Weil ich jedes Mal auch kurz davor war, dem Jungen wieder Glauben zu schenken.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=8152 · Koblenz, er gibt im Chat Rätsel auf: „ich kann nur so viel sagen, ich war bereits einmal an einem Stream von SkylineTV“. Adam: „weil dann hätte ich ihm die Füße küssen wollen“. – „Vielleicht will er das ja nicht.“
@@ -294,6 +312,7 @@ Bittersweet ist ein Chat-Name. Er war 2017 Guide in Dresden und ersteigerte „e
 - 2017-04-13 · https://youtu.be/-1asxZvU3zA?t=30 · „der im Chat als Bittersweet bekannte Guide“ (Off-Sprecher)
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=79 · Dorf ersteigert von „bittersweet“
 - 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=259 · magischer Sand gesponsert von Bittersweet, „treuer Zuschauer“
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=180 · Bamberg, 31.8.2017, sein Wunschort: „wo CF wohnt, nur ohne CF und ohne Sprachstudio“
 
 ### Chris 86/87 und Spenden-Chris
 Ein Großspender mit Jahreszahl im Nick. Adam wusste nie, ob er „86“ oder „87“ heißt, und ging deshalb immer mehr Jahreszahlen durch (bis 1995). Adam machte einen Clip über ihn und nennt ihn einen der Hauptgründe für Full HD. Er packte versiegelte Quiz-Umschläge mit Geld. Ob „Spenden-Chris“ und „User Chris“ mit 140 € dieselbe Person sind, bleibt offen.
@@ -322,22 +341,27 @@ Florian ist Guide aus Nürnberg und technischer Modellbauer. Die Transkripte sch
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7049 · Koblenz, er warnt vor dem Spuckbrunnen, da werde nachts „häufig reingepinkelt“. Adam: „Außerdem YOLO, weißt du?“
 - 2018-06-07 · https://youtu.be/Kw387jcei5E?t=30 · erwartet Adam an der Anlegestelle, begleitet den ganzen Stream
 - 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=814 · schreibt „Ehrenmann“ im Chat
+- https://skylinetv.live/wiki/index.php?title=Dampfcola · Regensburg, 4.4.2019: Adam wünscht sich eine Website, die ihn an die Bestellung einer Dampfcola für IceDragon erinnert. Florian baut sie, die Adresse lautet dampfcola.de.
 
-### Kapandra, Elten, Herbert G., Kuriso, Bimbam – Chat-Stammgäste der ersten Jahre
-2017–2018 werden viele Chatter mit Namen gegrüßt. Typisch sind: Herbert G., der „aus Spaß“ für Orte bietet, in denen er nicht wohnt, und „immer ein bisschen Pech“ hat. Kuriso. Bimbam („immer mit dabei“, stellt Ortsfragen). Kapandra, die den Anfang wegen des Schwimmunterrichts ihrer Tochter verpasst und später selbst vorbeikommt. Elten aus der Region Hannover (die Abschriften hören auch „Elton“ und „Elon“), laut Adam „der allererste Zuschauer“. Er bleibt über Jahre und kommt 2024 mit Fanmütze und dem T-Shirt „Erfinder von Scambetrug“, für Adam ist er da eine feste Institution der Streams in dieser Stadt. Nussstulle (unten eigener Eintrag).
+### Kappandra, Elten, Herbert G., Kuriso, Bimbam – Chat-Stammgäste der ersten Jahre
+2017–2018 werden viele Chatter mit Namen gegrüßt. Typisch sind: Herbert G., der „aus Spaß“ für Orte bietet, in denen er nicht wohnt, und „immer ein bisschen Pech“ hat. Kuriso. Bimbam („immer mit dabei“, stellt Ortsfragen). Kappandra, die den Anfang wegen des Schwimmunterrichts ihrer Tochter verpasst und später selbst vorbeikommt. Elten aus der Region Hannover (die Abschriften hören auch „Elton“ und „Elon“), laut Adam „der allererste Zuschauer“. Er bleibt über Jahre und kommt 2024 mit Fanmütze und dem T-Shirt „Erfinder von Scambetrug“, für Adam ist er da eine feste Institution der Streams in dieser Stadt. Nussstulle (unten eigener Eintrag).
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=3704 · Kuriso, Chat-Stammgast
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=4518 · Herbert G. bietet wieder für Bochum (6 €), „hat immer so ein bisschen Pech“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7887 · Bimbam („immer mit dabei“), stellt den ganzen Abend Saarbrücken-Fragen
-- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=881 · Kapandra verpasst den Anfang wegen des Schwimmunterrichts der Tochter; Adam macht eine Zusammenfassung
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=881 · Kappandra verpasst den Anfang wegen des Schwimmunterrichts der Tochter; Adam macht eine Zusammenfassung
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=681 · Elten im Chat, jetzt werde „erstmal das Ostergeld“ rausgehauen
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8444 · Kreuzlingen, mit langem Rohr und Sendetechnik: „Bimbam sagt, ich sehe aus wie einer von den Ghostbusters.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11130 · Konstanz, über Herbert G.: „Das ist ein sehr netter Mensch, einfach, kann man sagen.“ … „Aber ich habe ihn auch noch nie kennengelernt.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13360 · Konstanz, die Wertung für den Sprung in den Papphaufen: eine 9,6, aber „übergetreten“, sagt Kappandra
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7566 · Hannover, 22.6.2017, Elten hat vorgesorgt: „Du brauchst ja mal Batterien, ne? Hab ich natürlich auch für dich mit.“
-- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=12088 · Gifhorn, 28.9.2017: Adam fasst den Abend für Chris zusammen, der immer erst später kommt, wie sonst auch für Kapandra; er „muss ja auch das ganze geld verdienen“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=12088 · Gifhorn, 28.9.2017: Adam fasst den Abend für Chris zusammen, der immer erst später kommt, wie sonst auch für Kappandra; er „muss ja auch das ganze geld verdienen“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3902 · Krakau, eine Berlinerin im Chat (offenbar Kietzi) fragt zum sechsten Mal dasselbe: „wir necken uns freundschaftlich. Sie ist eine der wenigen Menschen, die ich Fräulein nenne.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=7054 · Kapstadt: Bimbam bittet um eine Pause, er müsse auch mal warm essen. Nach einer Weile sagt Adam: „Das ist jetzt für Bim Bam, damit er was essen kann.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11374 · Liste langjähriger Chatter (Alco, Anne, Party Bibi, Bimbam, Fredy Flunder u. a.)
-- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8462 · Ingolstadt, 15.3.2018, über Kapandra: „die hat auch Asienwissenschaften studiert. Oder irgendwie sowas in die Richtung.“
-- 2018-10-11 · https://youtu.be/IiaUppeq5as?t=993 · Kapandra kommt spontan dazu
-- 2018-10-11 · https://youtu.be/IiaUppeq5as?t=1033 · Essen, 11.10.2018: Kapandra darf trotz der Ein-Guide-Regel bleiben: „Dass ich nicht rausgeprügelt werde?“ – „Genau, von mir, der diese Ein-Guide-Regel eingeführt hat.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9980 · Ludwigsburg, 8.2.2018, Bimbam zählt die Pizza im Ofen herunter: „Pizza T minus 7 Minuten“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8462 · Ingolstadt, 15.3.2018, über Kappandra: „die hat auch Asienwissenschaften studiert. Oder irgendwie sowas in die Richtung.“
+- 2018-10-11 · https://youtu.be/IiaUppeq5as?t=993 · Kappandra kommt spontan dazu
+- 2018-10-11 · https://youtu.be/IiaUppeq5as?t=1033 · Essen, 11.10.2018: Kappandra darf trotz der Ein-Guide-Regel bleiben: „Dass ich nicht rausgeprügelt werde?“ – „Genau, von mir, der diese Ein-Guide-Regel eingeführt hat.“
 - 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=16 · Stammzuschauer Elten mit Fanmütze und T-Shirt „Erfinder von Scambetrug“, laut Adam eine feste Institution der Streams in dieser Stadt
 
 ### Nussstulle („Nussi“)
@@ -345,6 +369,7 @@ Nussstulle ist Chatter seit 2017 („wenn Nussstulle das sagt …“). Er führt
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=9656 · Dortmund, 26.1.2017: Nussstulle ist offenbar selbst in der Stadt, Adam denkt nur ans Essen: „So eine Nussstulle, das wäre es jetzt.“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=6811 · „denke, es reicht“ – „wenn Nussstulle das sagt …“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8447 · in der Spenderliste (Nusstulle)
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=1445 · Bamberg, 31.8.2017, Adam versteht eine Regel nicht, die Nussstulle offenbar gerade aufstellt: „Kann mir jemand Nussstulle neu starten? Weil ich verstehe ihn irgendwie gerade nicht.“
 - 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=4 · zeigt Bochum, Start am Rathaus
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=517 · Lob vier Tage nach Bochum: „Nussi, nochmal Props vom letzten Stream. Ich fand, du hattest dich wirklich super vorbereitet.“
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=8 · Guide „Nussi“, Geburtstag am Vortag
@@ -357,6 +382,7 @@ In den Ortsfolgen 2017–2019 führen meist Zuschauer aus der Gegend herum. Sie 
 - 2017-08-24 · https://youtu.be/k_t2WNsJzYc?t=459 · Luca als „Guide Nummer 17“, die Guides werden durchnummeriert
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=7128 · Lahnstein, 30.11.2017, Guide Alex über Graffiti am Lost Place: „Ich sage Sprayer verschlimmern den Ort.“
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=11445 · Lahnstein, 30.11.2017, Alex zieht sonst mit Tarnkleidung und Walkie-Talkies los: „Ich bin jetzt null equipped, habe nichts dabei, keine Maglite, gar nichts.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=126 · Ludwigsburg, 8.2.2018, zu Guide Sabrina: „Wollen wir so Best Friends tun?“ – „Nein.“ – „Das mache ich immer so mit Guides. Dann denken die Leute immer so: Hey.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=124 · der „sanfte Riese“ (2,02 m), „du bist das Gewissen der Zuschauer“
 - 2018-04-12 · https://youtu.be/SEtlRc4L1Oo?t=669 · Prora, 12.4.2018, Zuschauer Guanin nimmt Adam nach Stralsund mit. Vorher fragte einer im Chat: „Ich frage für einen Adam.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1793 · Standardfrage „Und wie hast du den Stream gefunden?“
@@ -387,6 +413,8 @@ Smash kam aus dem Massengeschmack-Forum und führte mit Sissi (im Wiki „Pichuc
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2939 · Saarbrücken, 31.1.2017, Stadtführung: „Na ja, wenn man drüber geht, ist es halt auch einfach nur eine Brücke.“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=4204 · Saarbrücken, 31.1.2017: „da gibt es eine große, breite Uferpromenade. Die gibt es hier zwar auch, nur die ist weder groß noch breit.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=5411 · Berlin, 23.3.2017, Smash im Chat: „wenn hier die Demo ist, wo ist dann die Vollversion?“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8890 · Konstanz, 18.5.2017, beim Bieten führt „Saarbrücken mit Smash“: „Smash fragt, ob er für Saarbrücken ohne Smash bieten kann.“ – „Ja, in der Tat, das kannst du machen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9922 · Konstanz, 18.5.2017, soll Smash nach Ravensburg kommen? „Ja, aber wer zahlt die Reisekosten?“ – „Smash.“ – „Smash, ne? Das wollte ich hören.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11923 · Ravensburg, 25.5.2017, das Satz-Spiel im Chat: „Sissi und Smash versuchen die Tür eines geschlossenen Zuges zu öffnen.“
 - 2018-01-04 · https://skylinetv.live/wiki/index.php?title=04.01.2018_Saarbr%C3%BCcken_%28Neujahrsempfang%29 · Neujahrsempfang bei Smash und Sissi, danach das gewogene Wettessen am Buffet
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=2820 · Neujahrsempfang, 4.1.2018, der Chat fragt: „wie kommen die bitte auf die Flagge von Nauru?“ – „Na, ich habe sie mir bestellt.“
@@ -418,6 +446,8 @@ Julian macht den Gesprächspodcast „Sprechplanet“ und ist bekennender Fan vo
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=2756 · Dortmund, 26.1.2017, Adam mit der Panda-Mütze: „Eigentlich ist das süß, wie du inzwischen eins geworden bist mit dieser Mütze.“
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=3531 · Dortmund, 26.1.2017, sie haben an der falschen Bude bestellt: „Jetzt weiß ich endlich, was man machen muss, wenn man sich vertan hat. Einfach weglaufen.“
 - 2017-05-11 · https://youtu.be/pfyyqdbrRSM?t=879 · Bad Godesberg, 11.5.2017, als Sprecher der Highlights: „Achja, abonnieren und so, ihr wisst schon.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7810 · Kreuzlingen, 18.5.2017, die Verbindung ist weg, die Regie nur in der Aufzeichnung zu hören: „Fällt ihm auch nicht auf, dass ich plötzlich still bin?“ … „Endlich merkt er’s.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13679 · Konstanz, 18.5.2017, Dank an die Regie: „Er ersetzte CF und das war auch gut so. Der CF hatte keine Zeit.“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=3374 · Hannover, 22.6.2017: „Julian, geht es eigentlich gut im Sprachstudio? Ach so, Julian ist ja gar nicht verbunden.“
 - 2018-11-22 · https://skylinetv.live/wiki/index.php?title=22.11.2018_Winter-Kampf_Folge_1 · Leipzig, 22.11.2018: verliert den ersten Winter-Kampf gegen Adam
 - 2023-11-25 · https://skylinetv.live/wiki/index.php?title=25.11.2023_VIP-Riesenradgondel_mit_Julian_Schlichting_und_Malte · Düsseldorf, 25.11.2023: VIP-Gondel im Riesenrad, mit Malte
@@ -583,7 +613,7 @@ Monte ist ab 2022 ständig als Bezugspunkt da: Passanten erkennen Fans von ihm, 
 ### Max Schradin
 Max Schradin ist Streamer und bei Events, Awards und der Laufband-Radtour 2025 dabei. Er ist nicht Tanzverbot (eigener Eintrag unten), frühere Fassungen dieser Seite haben beide verwechselt. Im Dezember 2022 wundert sich offenbar Adam auf der DreamHack über Schradins „provisorisches Etwas“, ein selbst gebasteltes Streaming-Gerät.
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=16 · Schradin zu Adam (offenbar): „Der Unterschied ist, du hast Millionen. Du kannst dir Streaming-Apparatur 25.000 Euro leisten.“ Er selbst habe nur „2-300 Euro. Ich muss mir das zusammenbasteln irgendwie.“
-- 2024-12-05 · https://youtu.be/DHseJozWKew?t=843 · „jedes Jahr nur für den gratis Alkohol hier“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=1325 · Köln, Stream Awards: nominiert mit dem Troll-Moment „Faxgerät fürs Quiz“. Trymacs hatte ihm weisgemacht, ohne Faxgerät gehe es nicht: „klar, kein Problem, dann organisiere ich das irgendwie“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7286 · Podcast, ein erlaubter Seitenhieb: Adam reitet auf Schradin herum, „weil er halt fünf Minuten Werbung pro Stunde geschaltet hat“
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=939 · „ich bin privat hier“, Gespräch über Humor auf Kosten anderer
 - 2025-09-13 · https://youtu.be/ZZD8PeUuVGM?t=76 · Max Schradin und sein Bruder beim Hotfoot Run, der Chat rätselt: „Vater oder Bruder?“
@@ -616,6 +646,7 @@ Ronny Berger ist Streamer-Kollege ab 2023. Ein Running Gag: Er bekam eine Gratis
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2567 · Berlin, der Chat stichelt am selben Tag weiter: „Rollertour mit Ronny und einer“ Drohne. Adam: „Halt doch einfach.“
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2589 · Berlin, in einer schalldichten Kabine erzählt jemand, so eine Box stehe bei ihm schon zu Hause: „die wurde mir gesponsert. Grüße von Ronny.“ – „Alter, also die anderen Creator versuchen mich niederzumachen. Ich muss raus.“
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=606 · Streamer Awards: blaue Brille, Anzug wiederverwendet
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=769 · Köln, Stream Awards 2024, Adam über den Anzug: „recycelt aus vielleicht einem Fünftklässler-Treffen, wo man sich dann auch nochmal richtig schick gemacht hat für den großen Ausflug in den Tierpark?“ – „Es ist Nachhaltigkeit.“
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=189 · Wichtel-Geschichten: Banane, dann vier Stunden gebastelt
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=483 · Ronny und Thailand-Reise
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=1684 · „Ciao Ron“
@@ -728,21 +759,36 @@ MC Adam ist Adams Rap-Alter-Ego (angekündigt im Juni 2015 in der London-Folge, 
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=10205 · Kapstadt, eine Rolle nach der anderen: MC Adam, Bienchen Adam (2:52:01) und die Frage „Wo ist eigentlich Maximilian?“ (2:53:13)
 - 2023-01-02 · https://clips.twitch.tv/HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF · MC Adam in Marseille: „Überall. Ego Touris, die den Blick genießen.“
 
+### Professor Eduard Eduard
+Der „Professor“ hat nur einen Auftritt, am 15. Februar 2018 an der Universität Bielefeld. Adam und seine Stadtführerin Melle spielen eine Verschwörungssendung nach, passend zu der Stadt, die es angeblich gar nicht gibt. Im Fan-Wiki hat die Figur trotzdem eine eigene Seite.
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=11512 · der Plan: „Lass uns das professionell machen. Wir stellen eine Verschwörungstheorie auf und irgendjemand schneidet sie dann wieder aus und lädt sie bei YouTube separat hoch.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=11534 · die Vorbereitung: „Eigentlich musst du Aluhut aufsetzen.“ Dann meldet der Chat einen Tonaussetzer: „Das stimmt, wir klangen wie Aliens. Und genau da beginnt unsere Theorie.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=11558 · „Mein Name ist Professor Eduard Eduard. Und ich beobachte seit vielen Jahren Leute. Man kann sagen, ich habe Leute studieren gelernt.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=11583 · „Heute sind wir in einer Stadt, die es eigentlich gar nicht geben darf. Wir sind in Biele zu dem Feld.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=11689 · der Beweis am Universitätsgebäude: „sechs einzelnen Satzfragmenten mit jeweils sechs Stockwerken, in denen sechs Zimmer sind“. Aus der Quersumme folgt „Die große Bielefeld-Verschwörung“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=11782 · die Kritik aus dem Chat: „dass es die Mütze doch recht seriös macht“ und dass die beiden „gruselig authentisch“ klingen
+- https://skylinetv.live/wiki/index.php?title=Professor_Eduard_Eduard · „ein Verschwörungstheoretiker, der einen kurzen Auftritt im Bielefeld-Stream am 15.02.2018 hatte“
+
 ### Kassandra und Veronika – die Sprachassistentinnen
 2018 baut Adam Text-zu-Sprache-Stimmen ein, die Zuschauerzahlen und Infos ansagen. „Fräulein Kassandra“ ist „meine automatische Assistentin“ („ich habe ja keinen freien Willen“) und spricht auch Off-Texte. „Veronika“ (im Wiki Weronika) ist laut Sprecher ebenfalls „seine selbstprogrammierte Assistentin“. Der Nachname „Voss“ aus den Untertiteln war ein Hörfehler, gemeint ist „Veronika, wo ist …“. Eine Zuschauerin heißt ebenfalls Cassandra. Die Befunde vermerken das nur als Hinweis.
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=355 · die angebliche KI im Straßentest: „Ein Geschenk für mich?“ – „Nein, für seine Eltern.“
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=235 · sie findet Schuhgröße 44 „eine große Schuhgröße“. – „Ja, mag sein. Ich finde sie normal, aber gut.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10965 · erste „Fräulein Kassandra“-Figur am Wohnmobil (Kontext unklar)
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12164 · Ankündigung: nächste Woche statt Kassandra „der Typ“, „so ein Macho“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=1039 · Potsdam, 22.3.2018, die Stimmen in der App bekommen Verstärkung: „das Personal von Horst Hüttler und Fräulein Kassandra“ wird „spontan erweitert“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=4407 · Hamburg, 29.3.2018, im Chat wundert man sich über die Stimme von Horst Hüttler: „Ja, diese Stimme gibt es tatsächlich nirgendwo. Ich habe sie manipuliert.“ Stundenlang habe er sich dafür mit der Sprachausgabe beschäftigt.
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=688 · Assistentin „Veronika“ für Zuschauerzahlen: „Hallo Adam, bin ich Veronika?“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=7447 · „Kassandra, du bist meine Assistentin – wie hoch ist die Zuschauerzahl?“
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=518 · Lübeck, gespendet wurde für einen Ort im Ruhrgebiet: „Veronika, wo ist Wetter?“ – „Das Wetter in Wetter ist genauso kalt wie in Lübeck.“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=452 · Lübeck, 17.5.2018, die Bitte an alle: „Wenn ihr mir Sprachnachrichten schickt, dann bitte mit Horst Hüttler, weil Horst Hüttler hat den stärksten Bass“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7635 · Koblenz, sie stichelt bei der Zuschauerzahl: „268 Koblenzer feiern deine Aktionen auf YouTube. Willst du nicht den Leuten mal was bieten?“ – „Ja, okay, bin dabei.“
 - 2018-06-14 · https://youtu.be/8aEVevIBkFo?t=245 · „Kassandra übernimmt wieder“ als Off-Erzählerin
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=441 · „na klar, ich habe ja keinen freien Willen, somit bin ich immer willig“
 - 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=29 · „der Wohnplatz ist leider zu klein, damit meine Intelligenz was Brauchbares filtern kann“
 - 2024-08-13 · https://clips.twitch.tv/SillyOilyLionKappaRoss-7dT9JErKhp1y11F3 · unterwegs in Hessen, ein Zuschauer befiehlt per Durchsage: „Hey Nomi, bitte Sitzheizung auf die höchste Stufe bis zum Ende des Tages“. Nomi: „Kein Problem.“ Geheizt wird zum Glück der Beifahrersitz, weil sie hört, woher der Schall kommt
 - 2024-11-12 · https://clips.twitch.tv/SpineyAstuteTurtleJebaited-JqHRXwa7NUZf-fiD · zu Hause, Adam zu einer KI-Stimme: „ich bezeichne dich ab sofort als Simulantin. Das ist doch fair, oder?“ – „Ich nehme den Titel gerne an.“
+- https://skylinetv.live/wiki/index.php?title=Sprachassistenz · Wiki: Die Assistenz versteht Adam immer und wird meist nach der Zuschauerzahl gefragt. Auf Kassandra (Malente) folgen im März 2018 Horst Hüttler (London) und Weronika (Potsdam), vier Jahre später Karla (Monaco und Nizza).
+- https://skylinetv.live/wiki/index.php?title=Rekorde · Wiki, die häufigsten Stimmen vom 8. März bis 27. September 2018: Horst Hüttler 679-mal, Fräulein Kassandra 441-mal, Adam selbst 149-mal, Brüll-William 93-mal.
 - insgesamt 13 Erwähnungen
 
 ### Mini Adam – die Plüschfigur
@@ -918,7 +964,7 @@ Ab 2022 sind Messen ein Hauptformat, und die meisten Gesprächspartner dort sind
 
 ### Synchronsprecher
 Synchronsprecher sind auf Messen ein festes Muster. Adam fragt nach ihren Rollen, und manchmal behauptet er, „auch ich bin ein Synchronsprecher“.
-- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=206 · Passant ist Synchronsprecher (Arztserie, Lippensynchronität)
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=206 · Siegen, einer seiner erfundenen Berufe: Er sei Synchronsprecher einer Arztserie, auf die Lippen müsse man da nicht achten, „das heißt, wir sind nach zwei Stunden fertig statt nach acht“
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1018 · VideoDays 2023, Sprecher Manu nannte im Interview Adam als Lieblings-Streamer, „aber der ist nicht da“, und lief ihm zwei Minuten später über den Weg
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1039 · Manu (Bran in Game of Thrones u. a.)
 - 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1266 · VideoDays 2023: „Ach krass, ich glaube, ich hab noch nie mit einem Synchronsprecher geredet.“
@@ -977,6 +1023,7 @@ Auf Events und Galas trifft Adam viele Prominente, meist in kurzen Interviews. D
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=174 · Markus Rühl: Adam hat Angst vor seinem Händedruck
 - 2024-06-14 · https://youtu.be/3H5WEmxqjsU?t=174 · EM 2024, IamTabak hat sich doppelt abgesichert: „Selbst wenn Kroatien ausscheidet, habe ich halt Deutschland. Wenn Deutschland ausscheidet, habe ich auch Kroatien.“
 - 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=735 · Olympia 2024, Mountainbikerin Nina Benz nach ihrem Rennen: „Also ich bin gestern Abend noch auf den Eiffelturm hochgelaufen.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=1139 · LupoLeo Awards 2024, Sebastian Vettel hat eigentlich keine Zeit mehr, da schenkt der Moderator Adam die letzte Minute: „Ich opfer Sebastian Vettel für dich.“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=169 · Gamescom 2026, Chris Hülsbeck (Turrican-Musik) am Retro-Stand: „ich mache die Musik dafür. Oder habe die damals gemacht.“ Adam: „Du hast etwas geschaffen, was in Millionen Haushalten Einzug gefunden hat.“
 - insgesamt über 30 Promi-Begegnungen
 
