@@ -51,7 +51,7 @@ export const marktBausteine = (markt) => [
  * rand, sicht }: Parklücke am Bordstein rechts bis rand, world/xxl/marktbucht.js, sicht: davor parkt kein Auto; oder nichts) }.
  * h: was der Ortsplan weiß und kann: { sq, uc, centre (Baustein der Platzmitte oder null: Hauptbrunnen), md (Abstand der Mitte vom Bordstein), rnd, add, sx,
  *   toRoad, top, aabb, touches, frei(it) (Regeln des Orts: Brunnen, Fluss, Stele, Masten), fans() (hat die Fangruppe am
- *   Brunnen Platz?), infoOf, strasse: { u0, u1 (dort weitet sich die Straße zur Insel oder beginnt der Platz), len,
+ *   Brunnen Platz?), infoOf, vorbau (m, so weit ragen Markisen von der Rückwand auf den Platz; ohne: gar nicht), strasse: { u0, u1 (dort weitet sich die Straße zur Insel oder beginnt der Platz), len,
  *   leer ([{ side, u0, u1 }]: dort steht nichts am Bordstein, Einfahrten und Querstraßen) } }.
  * Ergebnis: plan.markt = { u0, u1 (Platz, längs der Straße), baum, huetten: [{ name, x, z, ry }], schild, boegen: [u],
  *   bucht: { u0, u1, schild, autos: [{ name, u0, u1 }] } oder null }. An der ersten Hütte kauft Mini Adam ein (game/marktkauf.js): Ihre Gäste stehen
@@ -91,11 +91,12 @@ export function planMarkt(plan, markt, h) {
     weg(it);
     return null;
   };
-  // Die Parklücke am Bordstein: Was in ihr stünde (in Bad Hersfeld eine Laterne), rückt auf den Gehweg gleich dahinter
+  // Die Parklücke am Bordstein: Was in ihr stünde (in Bad Hersfeld eine Laterne, in Köln ein Alleebaum), rückt auf den Gehweg
+  // gleich dahinter (ein Baum zählt hier mit seinem Stamm: Unter der Krone parken Autos)
   const bucht = markt.bucht ?? null;
   if (bucht) {
     const flaeche = [sx(1, 0), bucht.rand, -bucht.u1, -bucht.u0];
-    for (const it of [...plan.items].filter((q) => fest(q) && touches(huelle(q), flaeche))) {
+    for (const it of [...plan.items].filter((q) => fest(q) && touches(aabb(q.fp.thin ?? q.fp), flaeche))) {
       weg(it);
       const { name, y, z, ry, tint } = it;
       merke(add(name, bucht.rand + BOGEN.d, y, z, ry, { tint }));
@@ -120,7 +121,8 @@ export function planMarkt(plan, markt, h) {
   // (steht nur eine da, rückt sie ein Stück vom Gehweg weg: Ihr Schild ist breiter als sie)
   const dErste = sq.d0 + 0.9 + BREIT / 2 + (markt.huetten === 1 ? 1.2 : 0);
   for (let d = dErste; d + BREIT / 2 <= sq.d1 - 0.2; d += RASTER) plaetze.push([sx(1, d), -uEnde, 0]);
-  const dHinten = sq.d1 - TIEF / 2 - 0.35;
+  // (hinter ihnen stehen in der Großstadt Läden: vorbau, so weit rücken sie vor deren Markisen)
+  const dHinten = sq.d1 - TIEF / 2 - 0.35 - (h.vorbau ?? 0);
   for (let u = uc + 4.3; u + BREIT / 2 < uEnde - TIEF / 2 - 0.6; u += RASTER) plaetze.push([sx(1, dHinten), -u, toRoad(1)]);
   for (let u = uc - 4.3; u - BREIT / 2 > sq.u0 + 0.6; u -= RASTER) plaetze.push([sx(1, dHinten), -u, toRoad(1)]);
   const huetten = [];

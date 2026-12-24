@@ -477,8 +477,9 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     });
     return r;
   };
+  const { HOCHHAUS_DEFS } = await import('../src/world/kit/hochhaus.js');
   const LEUCHTET = {
-    town: ['station', 'messe', 'cinema', 'glassTower1', 'glassTower2', 'glassTower3', ...town.list().filter((n) => n.startsWith('hinter') && !['hinterSchuppen', 'hinterScheune'].includes(n))],
+    town: ['station', 'messe', 'cinema', 'glassTower1', 'glassTower2', 'glassTower3', ...town.list().filter((n) => (n.startsWith('hinter') && !['hinterSchuppen', 'hinterScheune'].includes(n)) || HOCHHAUS_DEFS[n])],
     rest: ['rasthof_pavilion'],
     terminal: ['faehre_heck', 'faehre_bug', 'terminalhaus', 'checkin_kabine'],
     landmarks: ['ffmSkyline', 'nycSkyline', 'chicagoSkyline', 'elbphilharmonie', 'dortmunderU', 'kielFaehre', 'neuesRathaus', 'operaOslo', 'pragerBurg', 'schloss', 'bremerRathaus', 'kurhaus',

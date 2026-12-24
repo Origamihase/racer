@@ -37,7 +37,8 @@ const ok = (cond, msg) => {
   }
 };
 const city = createCityKit(W);
-const ground = /^(pavement|plaza|lawn)/;
+// (gasse: das Pflaster einer Querstraße, so hoch wie der Gehweg daneben)
+const ground = /^(pavement|plaza|lawn|gasse)/;
 const MITTE = (STREET.curbL + STREET.curbR) / 2;
 
 // --- 1. Die Gehenden des Plans ---------------------------------------------------------------------------------------

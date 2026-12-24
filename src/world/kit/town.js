@@ -9,6 +9,8 @@ import { PAL, CITY, mix, makeKit } from './citycore.js';
 import { strauss } from './blumen.js';
 import { DOORS, FLAG, R, WHITE, arch, archWin, clock, flag, hangIcon, hinterhaus, house, icon3d, onion, slab, weathercock } from './haus-bau.js';
 import { DRESS, MATERIAL, REGIONS, R_CREAM, hashName, regionalHouse, roleOf } from './haus-regionen.js';
+import { STADTHAEUSER } from './stadthaus.js';
+import { HOCHHAUS_DEFS } from './hochhaus.js';
 
 const WALLS = PAL.wall;
 const defs = {};
@@ -368,6 +370,9 @@ addHinter('hinterAlt', 'town', tints(5, 0, 6, 4), { w: 6, d: 10, floors: 3, fh: 
 addHinter('hinterGiebel', 'town', tints(0, 5, 3, 6), { w: 14, d: 10, floors: 3, roof: 'front', rh: 6.2, cols: 5, roofCol: ROOF[0], chimney: true });
 addHinter('hinterBlock', 'city', tints(5, 0, 2, 3, 4), { w: 16, d: 12, floors: 5, fh: 2.8, roof: 'flat', cols: 6 });
 addHinter('hinterBuero', 'city', tints(2, 5, 8, 3), { w: 18, d: 14, floors: 6, fh: 3.4, roof: 'flat', band: true, winH: 2.0 });
+// hinter den Stadthäusern der Großstadt (stadthaus.js): so hoch wie die Zeile davor
+addHinter('hinterHoch1', 'city', tints(5, 0, 2, 3, 4), { w: 18, d: 13, floors: 7, fh: 3.3, roof: 'flat', cols: 5, winW: 1.8, winH: 1.7, seiten: 2 });
+addHinter('hinterHoch2', 'city', tints(0, 5, 3, 6, 1), { w: 17, d: 12, floors: 6, fh: 3.4, roof: 'hip', rh: 4.2, cols: 5, winW: 1.5, winH: 1.8, seiten: 2, roofCol: ROOF[3] });
 
 // Altstadt: schmale Giebelhäuser, einzeln und als fertige Zeile
 const OLD = [
@@ -1102,6 +1107,9 @@ for (const [name, H0] of Object.entries(HOUSES)) {
     };
   }
 }
+
+// Großstadt: die Stadthäuser an der Straße (stadthaus.js)
+Object.assign(defs, STADTHAEUSER, HOCHHAUS_DEFS);
 
 export function createTownKit(F) {
   return makeKit(F, defs);

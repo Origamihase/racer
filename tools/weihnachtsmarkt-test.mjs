@@ -227,13 +227,14 @@ for (const key of orte) {
       ok(false, `${wo}: kein Markt im Plan`);
       continue;
     }
-    // alles andere bleibt, wo es war (nur eine Laterne, die in der Parklücke stünde, rückt hinter ihren Bordstein)
+    // alles andere bleibt, wo es war (nur eine Laterne oder ein Alleebaum, die in der Parklücke stünden, rücken hinter ihren
+    // Bordstein)
     const neu = mit.items.filter((it) => !ohne.items.some((q) => gleich(it, q)));
     const weg = ohne.items.filter((it) => !mit.items.some((q) => gleich(it, q)));
     const sq = mit.squares[0];
     const B = M.bucht;
-    const gerueckt = (it) => weg.some((q) => q.name === it.name && q.z === it.z && q.x < BUCHT_RAND && -q.z > B.u0 && -q.z < B.u1 && Math.abs(it.x - BUCHT_RAND - 0.45) < 0.01);
-    const umgezogen = neu.filter((it) => /^lamp/.test(it.name) && gerueckt(it));
+    const gerueckt = (it) => weg.some((q) => q.name === it.name && q.z === it.z && q.x < BUCHT_RAND && -q.z > B.u0 - 0.5 && -q.z < B.u1 + 0.5 && Math.abs(it.x - BUCHT_RAND - 0.45) < 0.01);
+    const umgezogen = neu.filter((it) => (/^lamp/.test(it.name) || city.info(it.name).kind === 'tree') && gerueckt(it));
     const autos = neu.filter((it) => city.info(it.name).kind === 'car').sort((a, q) => q.z - a.z);
     for (const it of [...umgezogen, ...autos]) neu.splice(neu.indexOf(it), 1);
     for (const it of weg) ok(WEICHT.test(it.name) || umgezogen.some((q) => q.name === it.name && q.z === it.z) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
