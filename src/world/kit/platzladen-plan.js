@@ -46,7 +46,8 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
   if (haus) {
     huetten.push({ name, x: haus.x, z: haus.z, ry: haus.ry });
     const [vx, vz] = davor(haus, 0, (DAVOR.von + DAVOR.bis) / 2);
-    platz.weicht(vx, vz, DAVOR.halb * 2, DAVOR.bis - DAVOR.von, lose);
+    // (sein eigener Tresen ragt in diese Fläche)
+    platz.weicht(vx, vz, DAVOR.halb * 2, DAVOR.bis - DAVOR.von, (it) => it !== haus && lose(it));
     // (er steht im Laden: darum ohne Prüfung)
     const [wx, wz] = davor(haus, -0.15 + rnd() * 0.5, -0.05);
     const wirt = WIRTE[Math.floor(rnd() * WIRTE.length)];
