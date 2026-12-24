@@ -1035,6 +1035,14 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
 @media (max-width: 640px) and (max-height: 575px) {
   .btn.title-beta { position: absolute; top: 98px; bottom: auto; margin: 0; }
 }
+/* Auf dem iPhone ohne Vollbildknopf beginnt der Titel 15 px weiter oben. „Beta“ rückt mit,
+   sonst reicht der 44 px hohe Knopf auf „Live-Eskalationen immer woanders!“. */
+@media (orientation: portrait) and (max-width: 359px), (max-width: 480px) and (max-height: 575px) {
+  .screen-title:not(:has(> .fs-corner)) .btn.title-beta { top: 83px; }
+}
+@media (orientation: portrait) and (max-width: 359px) and (min-height: 761px) {
+  .screen-title:not(:has(> .fs-corner)) .btn.title-beta { top: 103px; }
+}
 /* Quer liegt der 44 px hohe Knopf sonst schon auf „Losfahren“ oder am unteren Rand auf „Feedback“. */
 @media (orientation: landscape) and (min-width: 481px) and (max-width: 710px) and (max-height: 640px) {
   .btn.title-beta { top: max(68px, calc(env(safe-area-inset-top) + 52px)); bottom: auto; }
