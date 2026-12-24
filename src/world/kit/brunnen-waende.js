@@ -132,8 +132,9 @@ function wand(b, { motiv: m }) {
   return [y, h, true];
 }
 // Perth: der Weavers Well, eine Quelle in der Wiese mit einer niedrigen Mauer rundum, hinten offen. Auf der hellen Platte
-// über dem Rohr kreuzen sich Linien wie drei Weberschiffchen. Die Mauer ist niedriger als auf dem Foto, damit man vom Wagen
-// hineinsieht. Dort verdeckt sie den Fuß der Quelle, der Trog ist deshalb ergänzt.
+// über dem Rohr kreuzen sich gebogene Linien wie Weberschiffchen. (Die waagrechte unten auf dem Foto fehlt: Mit ihr sah das
+// Zeichen von weitem aus wie ein Stern.) Die Mauer ist niedriger als dort, damit man vom Wagen hineinsieht. Auf dem Foto
+// verdeckt sie den Fuß der Quelle, der Trog ist deshalb ergänzt.
 function weber(b) {
   const { F } = b;
   const y = 0.45;
@@ -174,12 +175,14 @@ function weber(b) {
   F.extrude([[0.835, 1.15], [1.4, 1.15], [1.4, 1.28], [1.11, 1.57], [0.835, 1.57]], -0.6, 0.02, STONE, { k: 0.98 });
   for (const [x, z, r] of [[-0.72, -0.2, 0.2], [0.42, -0.4, 0.17], [0.97, -0.24, 0.12]]) moss(b, x, 1.545, z, r, flechte);
   F.box(0.03, 0.31, -0.09, 0.76, 0.84, 0.05, mix(PAL.stone, 0xffffff, 0.75));
-  const strich = (x0, y0, x1, y1) => b.xf([0.03 + (x0 + x1) / 2, (y0 + y1) / 2, -0.04], [0, 0, Math.atan2(y1 - y0, x1 - x0)], 1, () => F.box(0, -0.013, 0, Math.hypot(x1 - x0, y1 - y0), 0.026, 0.014, STONE, { k: 0.45 }));
+  const linie = (p, q, r) => {
+    const an = (u) => [0, 1].map((i) => (1 - u) ** 2 * p[i] + 2 * u * (1 - u) * q[i] + u * u * r[i]);
+    for (let i = 0; i < 6; i++) F.rod([...an(i / 6), -0.063], [...an((i + 1) / 6), -0.063], 0.011, STONE, { k: 0.68 });
+  };
   for (const k of [-1, 1]) {
-    strich(k * 0.18, 1.14, 0, 0.82);
-    strich(0, 1.1, k * 0.3, 0.88);
+    linie([0.03 + k * 0.15, 1.16], [0.03 + k * 0.11, 0.98], [0.03 + k * 0.01, 0.8]);
+    linie([0.03 + k * 0.02, 1.13], [0.03 + k * 0.13, 0.97], [0.03 + k * 0.3, 0.86]);
   }
-  strich(-0.32, 0.88, 0.32, 0.88);
   trog(b, 0, 0.68, 1.95, 0.92, y);
   spout(b, 0, 0, 0.74, y, { len: 0.3, v: 0.85, pipe: 0.05 });
   // Zwischen den Mauern ist das Gras länger, wo kein Stein steht
