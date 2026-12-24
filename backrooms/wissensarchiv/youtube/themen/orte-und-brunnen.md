@@ -629,14 +629,28 @@ Stream am 17.5.18 mit Kai: Holstentor, Puppenbrücke mit dem „blanken Po“ de
 - insgesamt 14 Erwähnungen
 
 ### Ludwigsburg (Baden-Württemberg)
-Stream am 8.2.18 im Kostüm: Stadtbücherei mit 3D-Drucker, Filmakademie, weltgrößtes Sparschwein und Freigetränk im Flint. Am Marktplatzbrunnen erklärt Adam BrunnenTV als abgeschlossene Reihe mit „Staffelfinale“.
+Stream am 8.2.18: Stadtbücherei mit 3D-Drucker, Filmstudio der Filmakademie, weltgrößtes Sparschwein und zum Schluss im Robbenkostüm die Bar Flint (Abschnitt „Ich bin Amanda“ auf der Seite „Running Gags“). Am Marktplatzbrunnen erklärt Adam BrunnenTV als abgeschlossene Reihe mit „Staffelfinale“.
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=33 · 3D-Drucker-Vorführung
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=266 · Filmakademie, Taucherglocke vor Greenscreen
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=432 · im Filmstudio der Filmakademie stehen mehrere Szenenbilder nebeneinander, eine Gruppe baut gerade ein Hotelzimmer für einen fünfminütigen Kurzfilm
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=534 · zwei Kirchen: „wenn man unentschlossen ist, wechselt man zwischendurch“
-- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=1065 · Freigetränk im Flint wegen der Verkleidung
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=1065 · der Off-Sprecher verspricht für die Verkleidung ein Freigetränk in der Bar Flint
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6504 · BrunnenTV-Erklärung mit „großem Staffelfinale“
-- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7597 · weltgrößtes Sparschwein, Adam hat noch Rand dabei
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7597 · weltgrößtes Sparschwein, Adam hat noch Rand aus Südafrika dabei
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=589 · Stadtbücherei: „Chris sagt, wir sollen einen 3D-Drucker drucken.“ – „Der ist dann wahrscheinlich ein bisschen kleiner und der druckt dann wieder einen kleineren Drucker.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=801 · Stadtbücherei, die gedruckte Figur: „Ist das ein Eichhörnchen?“ – „Nein, das ist unser Lesepeter, das ist das Logo von der Stadtbibliothek.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=2186 · Stadtbücherei, der 3D-Scan von Adams Kopf: „Es sieht besser aus als in echt.“ … „Das wäre so eine Büste auf dem Klavier.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=2482 · Stadtbücherei, er schickt sich den Scan selbst: „Hi Adam. Achso, das bin ich ja selbst.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=4416 · Filmakademie, mitten im Studio steht ein Käfig: „Es ist halt günstiger als ein Hotelzimmer gewesen. Was soll man machen?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5098 · Meister Proper weiß im Chat, dass hier der Hauptsitz von Wüstenrot ist: „Ja, und ich wurde nämlich zuvor nach Wüstenrot geschickt, weil jemand dachte, das wäre witzig.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5763 · nach lauter Kulissen: „Das ist ein natürliches Treppenhaus hier, ne?“ – „Das ist ein natürliches Treppenhaus.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6021 · Marktplatz: „Wusstest du, dass Ludwigsburg den fünftgemütlichsten Weihnachtsmarkt hat? Laut einem Weihnachtsmarkt-Ranking.“ – „Aufgestellt von der Stadt Ludwigsburg?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7247 · Wilhelmgalerie, Schuhgrößen auf dem Boden: „40, 41, 39. Oder ist das ein Etappenziel?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7546 · „Wusstest du, dass der junge Schiller einige Jahre hier weilte?“ – „Was machte der?“ – „Weilen.“ – „Wie lang?“ – „Eine Weile?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7632 · das Sparschwein: „mindestens so groß wie Adams Nase“, schreibt Heri. „Allein die Nasenlöcher sind so groß wie mein Sparschwein und noch größer.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7730 · das Sparschwein heißt Luise: „Ist der Schwein männlich oder weiblich?“ – „Ja, Luise.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7806 · beide sehen zu, wie ein Euro Aufzug fährt: „Ich glaube, das ist recht schwäbisch, dass man sich so lange an einem Euro erfreut.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13780 · Bar Flint: „Kommt überhaupt mal jemand hierher oder muss man sich selbst bedienen?“ … „Kein Wunder, dass keiner kommt.“
 - insgesamt 17 Erwähnungen
 
 ### Lüneburg (Niedersachsen)
@@ -1613,6 +1627,7 @@ Erste Vorläufer gibt es schon 2015 in Montpellier und im Mai 2017 in Augsburg (
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=3011 · Berchtesgaden: Adam verrät den Trick, „und dadurch dass man mich nicht sieht kann man nicht zuordnen dass es von mir ist“; Einwand: „wie kannst du ein Insider sein, wenn du es erklärst“
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=11607 · Danzig: noch eine Erklärung „für alle, die jetzt zum ersten Mal einschalten, weil sie sonst immer ProSieben gucken und mich dort vermisst haben“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=5484 · Oświęcim: „das gäbe es längst nicht mehr, wenn es nicht den Rückhalt der Live-Community gäbe“ **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6503 · Ludwigsburg: „Kennst du BrunnenTV?“ – „Nee.“ – „Das ist auch gut so.“ Dann erklärt er es doch und wird gefragt, warum es vorbei ist: „Ich möchte nicht, dass du dich schämst für mich.“
 - insgesamt rund 50 Erklärungen und Takes
 
 ### Der Kanal „BrunnenTV“ und die Zuschauer, die ihn führen
@@ -1701,6 +1716,7 @@ Münzwürfe sind ein eigener Strang. Bremens Gast spottet über Leute, die Gelds
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1166 · Bremer Loch: „wer schmeißt Geld in einen Gulli?“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=8833 · Bamberg: „Stein in den Brunnen werfen“ als SkylineTV-Klassiker
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7911 · „Bestimmt zweimal in meinem Leben, zum Beispiel in London, manchmal sogar ganze Scheine.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7931 · Ludwigsburg, Scheine oder Schweine: „Ganze Schweine?“ – „Genau.“ – „Das ist aber Tierquälerei, oder?“
 - 2022-11-24 · https://youtu.be/b2Pq4dgkSMg?t=1038 · Rom: „Ich schmeiße nie Münzen in Gewässer, weil sonst der Meeresspiegel steigt“
 - 2022-11-24 · https://youtu.be/b2Pq4dgkSMg?t=1064 · Rom: Adam zeigt vor dem Münzwurf seine SkylineTV-LIVE-Münze herum: „Das ist eine 0-Cent-Münze, oder?“
 - 2024-06-15 · https://youtu.be/WKf7t7L58ug?t=689 · Berlin 2024: „das gehört jetzt der Stadt Berlin“ – „ich bin die Stadt Berlin“
@@ -1864,7 +1880,7 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6365 · Ludwigsburg: „Ich liebe Brunnen“, Kameramann zu schnell
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6504 · Ludwigsburg: BrunnenTV mit Staffelfinale
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7911 · Ludwigsburg: Geld in Brunnen geworfen, „zum Beispiel in London“
-- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8896 · Ludwigsburg: Chat nennt die Gemeinde Brunnen in Neuburg-Schrobenhausen
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8896 · Ludwigsburg: Zuschauer Schete spendet 3 Euro „für die Gemeinde Brunnen in Neuburg-Schrobenhausen“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7443 · Lüneburg: Brunnen mit Regenschirm, „hartnäckige User“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5979 · Lüneburg: „Typ vom Brunnen“
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=607 · Madeira: „ich liebe auch so Wasserspielchen“

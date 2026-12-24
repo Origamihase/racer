@@ -132,6 +132,7 @@ Adams Standard-Verlegenheitsfrage an Passanten, schon im April 2017 eine der Pfl
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=6376 · Darmstadt, zwischen anderen Standardfragen: „und magst du gerne Äpfel?“ – „Ja.“
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=10691 · Buxtehude: „Magst du gerne Äpfel?“ – „Ich liebe Äpfel.“ … „Ich fische auch oft Äpfel raus.“ – „Sind die da noch gut?“
 - 2018-01-04 · https://youtu.be/NCXEO4sbsfk?t=285 · an der Bushaltestelle: „Fährst du auch auf den Bus? Magst du gerne Äpfel?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=140 · Ludwigsburg, das Wunschprogramm für den Abend: „Ich wollte Äpfel fangen in der Wilhelmgalerie.“
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=729 · Standardfrage „Mögt ihr gerne Äpfel?“
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=354 · „Klassiker“ an Julia: „nur die roten“
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=5405 · mitten in den Komplimenten zweier Zuschauerinnen: „Magst du gerne Äpfel?“ – „In letzter Zeit nicht so sehr.“
@@ -195,6 +196,7 @@ Die klassische Floskel bei peinlichen Fragen, seit März 2017 über viele Jahre.
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5756 · dieselbe Stelle in der Vollaufzeichnung
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=15158 · Ein Zuschauer will ein Steak spendieren: „was kostet eigentlich das Steak, ich frage für einen Freund“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=7003 · Elend, Preisunterschied bei der Ferienwohnung: „dass man einfach sagt okay wir sind quitt“ … „ich frage für ein freund“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8530 · Ludwigsburg, zu Besuch bei Guide Sabrina: „Hast du zufällig WLAN hier? Nur für mein Handy?“ … „Ich frag für einen Freund.“
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=13046 · „Habt ihr Hunger? Ich frage für einen Freund.“ … „Das sind so komische Freunde, die immer so viel wissen wollen.“
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=689 · Fundstück: „Ich frage für einen Freund, wessen Schlüssel ist das hier?“
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=14572 · Hamburg, Höchsttempo der Modellschiffe: „ich würde das selbst jetzt auch nicht machen“
@@ -232,6 +234,7 @@ Spaßhafte Rechtevermerke und Herkunftsbehauptungen: Begrüßungen tragen 2017 e
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4561 · „aus vermögendem Hause“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=2260 · Bamberg, Malte über seinen teuren blauen Schirm: „weil ich komme aus vermögendem Hause“. – „Du auch? Was für ein Zufall.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7550 · Bamberg, Malte prüft seine Kontoauszüge nicht, „weil ich habe es ja. Ich komme aus vermögendem Hause.“ – „Das kenne ich, das Problem.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=860 · Ludwigsburg, am 3D-Drucker der Stadtbücherei: „Jetzt ist es so, dass ich aus vermögendem Hause komme und mir eigentlich dann auch immer alles gleich kaufe. Wie viel würde ich für diese Maschine bezahlen“
 - 2018-05-10 · https://youtu.be/fiau61aDQOI?t=1 · Münz-Hubschrauber für 50 Cent: „ich komme eigentlich aus“ vermögendem Hause „und deswegen kann man sich das hart gönnen“
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=963 · Freiburg, 12,50 Euro am Automaten: „Ich habe heute genug Subs eingenommen. Ich komme aus vermögendem Hause.“
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=747 · Hero Fest, Kartenstand: „Was ist das Teuerste, was ihr im Angebot habt?“ Er komme aus vermögendem Hause
@@ -326,6 +329,7 @@ Floskel, mit der Adam sich von allem Peinlichen distanziert, sogar von der einzi
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=545 · Elend, über ein Haus, das verkauft werden soll: „Das werden sie aber auch nicht los, sorry, Rezeption in Elend“
 - 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=802 · Elend, in der Ferienwohnung ist offenbar Farbpulver danebengegangen: „Rezeption. Es ist nur meine Hose.“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=2697 · Nürnberg, auf der Tafel am Schönen Brunnen drängen sich die Wörter: „Habt ihr mal ein paar Leerzeichen übrig?“ … „Entschuldigung. Stadt Nürnberg. Rezeption“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6825 · Ludwigsburg, vor einem Sprung auf Pappe nennt er sich Stuntman an der Filmakademie und nimmt es gleich zurück: „sonst ruft Rezeption von der Filmakademie an und sagt, kommen Sie bitte morgen zur Prüfung.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=13563 · Bielefeld, auf dem Campus steht ein kaputtes Schild: „das war ich nicht“ … „Rezeption von dieser Universität. Haben die überhaupt eine?“ … „Das war schon vorher da.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=15066 · Bielefeld, größere Festplatten als acht Terabyte hat er nicht gefunden: „Rezeption von Festplattenhersteller. Ich frage nur so für einen Freund.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=2534 · Ingolstadt, bei der ersten Apotheke Bayerns war die Jahreszahl um 300 Jahre daneben: „Rezeption. Erste Apotheke in Bayern. Was labert der Typ? Der hat ja keine Ahnung.“
@@ -348,6 +352,8 @@ Die Abschiedsformel 2017. Sie wird so bekannt, dass ein Chatter sich danach bene
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4616 · rechtzeitig gebremst: „kann ich doch nicht zu einem Kind sagen. Tschüss, du Kind, wollte ich sagen“
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1318 · München, vor dem Oktoberfest, diesmal trifft es Adam selbst: Malte will mal den Rucksack tragen, „Danke, dass du es trägst.“ Dann rennt er los und ruft: „Tschüss, du Betrüger!“ – „Scheiße, er ist wirklich weg.“
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=1686 · am Telefon: „Ja, dann sage ich mal Tschüss, du Betrüger.“ … „Achso, da hat er schon aufgelegt.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=4566 · Ludwigsburg, alle warten auf einen Musiker: „Witzig wäre es, wenn Andi gleich reinkommt und wir sagen: Tschüss, du Betrüger.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13906 · Ludwigsburg, am selben Abend kommt der Spruch im Chat noch einmal auf: „Ja, das ist ja schon seit ein paar Monaten nicht mehr aktiv.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8833 · Ingolstadt, zu Passanten: „wenn die euch nicht feiern würden, dann wäre ich schon längst weg und würde sagen, tschüss, ihr Betrüger“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=4267 · Abschied von der Mainzer Innenstadt: „Jetzt habt ihr Ruhe“ … „Tschüss, du Betrüger.“
 - 2020-01-30 · https://youtu.be/OMe3tAuuczs?t=521 · zum Taxifahrer in Amman: „Tschüss, Betrüger.“
@@ -487,6 +493,9 @@ Adams Gewohnheit, in Pappkartonhaufen zu springen. Die Urszene ist Darmstadt im 
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13255 · Konstanz, aus dem Haufen heraus: „Falls ihr euch gerade fragt, wo ich bin, ich fand, so von der Gesamtnote fand ich es eigentlich schon ganz gut.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13268 · Konstanz: „Die Kunst ist jetzt, so auszusteigen, dass es so aussieht, als wenn niemals jemand hier gewesen ist.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13375 · Konstanz, Mahnung nach der Landung: „Liebe Pappkartonstapelbesitzer, bitte gut verpacken immer.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6712 · Ludwigsburg, Guide Sabrina hat einen Sprung auf einen Fernsehkarton in Köln gesehen: „Dann hättest du dir wehgetan und die Sendung wäre vorbei gewesen.“ – „Wobei, die Sendung war ja eh zu lang.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6880 · Ludwigsburg, der erste Versuch: „Das war ein Fehlstart. Ich war zu schnell für den Stream.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6930 · Ludwigsburg, 6,5 Punkte von Kappandra und eine Bitte aus dem Chat: „Bitte nicht auf meinen Yakuno fallen“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=7491 · Bielefeld, das Papphaus: dreimal „Nein, das hält.“, dann: „Oh nein, jetzt kommt ein Wind. Verdammt.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=2630 · Malente: „Oh, Kartons. Sehr cool. Auf diese Kartons kann ich ja später vielleicht springen.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=6335 · Malente, warum der Sprung in den Haufen ausfällt: „Plastikmüll darf ich aus versicherungstechnischen Gründen nicht reinspringen.“
@@ -882,6 +891,9 @@ Schon in Folge 2 wird Adam als der Mann vorgestellt, der „in der kompletten St
 - 2017-11-09 · https://skylinetv.live/wiki/index.php?title=09.11.2017_K%C3%B6ln · Köln, vor einem Fernsehstudio, wo Adam im Taxi nach seinem Smartphone sucht: Security schickt ihn und Julian vom Grundstück
 - 2017-12-28 · https://youtu.be/jlebPSIgQMI?t=737 · Elend, das Team steht in der Unterkunft mit Böllern in der Hand, da ruft jemand herein: „Sollte hier irgendwo ein Böller hochgehen, dann sind Sie innerhalb von 10 Minuten draußen.“ Ratlosigkeit: „Aber woher weiß er vom Böller?“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=6030 · Kapstadt, der Bus zum Sonnenuntergang muss nicht sein, „weil den haben wir gestern im Prinzip gemacht. Da hat uns der Typ rausgeschmissen oder weggeschmissen oder so.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=341 · Ludwigsburg, Vorschlag aus dem Chat: „geht in die Wilhelm-Galerie und schaut, ob sie euch rauswerfen.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7413 · Ludwigsburg, zwei Stunden später auf dem Weg hinaus: „Ich wusste gar nicht, dass Hunde hier erlaubt sind, habe ich mich gefragt, während wir illegal mit der Kamera hier eingedrungen sind.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7476 · Ludwigsburg, ein Wachmann schaut ihnen nach: „Man ist ja sehr tolerant, hätte ich ihm dann gesagt.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14299 · Ingolstadt: „Lass uns nicht zur Bar gehen.“ … „Hast du ein Hausverbot?“ – „Nee.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=8684 · Wolfsburg: „Das ist Privatgelände“ – „Ach, das ist Privatgelände, weil so viele Leute öffentlich durchgehen.“ Das Team weicht über den Kantstein auf die Straße aus
 - 2019-01-31 · https://youtu.be/ah46fxqavtk?t=62 · Genf, auf einer geschlossenen Eisbahn, ein Sicherheitsauto hält: „Vielleicht sollte ich einfach verschwinden. Das wäre, glaube ich, die beste Idee.“ Dann rennt er: „Alter, die laufen nicht ernsthaft hinterher.“
@@ -987,6 +999,8 @@ Die bekannte Verschwörung zieht sich von 2017 bis 2025. 2018 gibt es eine eigen
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=957 · „Wir haben einen Euro für Bielefeld.“ … „Gibt es doch eh gar nicht.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=8923 · Chat: „nur nach Bielefeld kommt er nicht. Da hat die Bahncard 100 keine Gültigkeit.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6192 · Ludwigsburg, 50 Euro von Meister Proper: „für bielefeld gibt es zwar nicht aber auch vielen lieben dank das können wir dann tatsächlich aus einem greenscreen machen“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8681 · Ludwigsburg, die nächste Spende für Bielefeld: „Wie soll man dann mit einer Stadt umgehen, die es nicht gibt? Wo die Einwohner völlig abgenervt sind.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12052 · Ludwigsburg, Bielefeld hat gewonnen: Es werde „ein bisschen zu einfach sein, wenn ich die Einwohner befragen werde, warum es deren Stadt nicht gibt“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=791 · Bielefeld-Stream: Ein Mann kommt mit dem Kalender „Bielefeld gibt es doch“ vorbei; Melle: „das war jetzt ein Satz mehr als geplant“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=10482 · nach fast drei Stunden gesteht die Stadtführerin: „Ja, ich komme ja aus Frankfurt.“
 - 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=52 · in Bielefeld: Verbindungsbrücke „erst ab dem ersten Stock“
@@ -1133,6 +1147,8 @@ Seit 2017/18 behauptet der Chat, die Auslandsstreams seien vor dem Greenscreen g
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=369 · Filmstudio Ludwigsburg: „der hat schon vermutet, dass hier unter anderem die Mondlandung gedreht wurde“ … „Aber die Mondlandung war schon das Größte, was wir hier so gedreht haben“
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=688 · „Chris fragt, warum wohnst du eigentlich in einem Greenscreen?“ – „Von jemandem, der als Avatar einen Blackscreen hat.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3588 · dieselbe Stelle in der Vollaufzeichnung
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3870 · Filmstudio Ludwigsburg, der Chat fragt nach den bunten Klebebändern: „Solange es nicht grün ist, hat es keine Bedeutung.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10150 · Ludwigsburg, die Wand in Sabrinas Wohnung ist wirklich grün: „Da war irgendwas mit Greenscreen. Ich dachte, das wäre ein Scherz.“
 - 2023-04-28 · https://youtu.be/XRwjv__9TuI?t=2293 · Abfahrt aus Helsinki: „Das ist alles aus Pappenmaché.“
 - 2024-02-04 · https://clips.twitch.tv/InterestingAntsyBillNerfRedBlaster-k3Mg-Tr9fFerkHZv · Erfurt: Erst will er mit der Straßenbahn fahren, dann sagt er „Ich würde niemals irgendwas faken.“ und läuft durch die Halle zurück
 
@@ -1173,7 +1189,7 @@ Kleine Insider, die der Chat immer wieder einbringt: ein Siegen-Witz (seit Janua
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=6042 · Coburg, die erste Siegen-Frage: „Siegen ist das Hessen? Nee, in Niedersachsen?“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9387 · Graz, Frage nach Rettich oder Gurke: „Oh, die Frage hab ich noch nie gehört im Chat.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=7722 · Sushi-Wettessen: „Aber lustig, dass es der Hering schrieb.“
-- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9672 · Ludwigsburg: „wann glaubst du wirst du mal nach siegen geschickt“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9672 · Ludwigsburg, beim Schminken: „Wann glaubst du, wirst du mal nach Siegen geschickt?“ … „Was gibt's denn da?“ – „Ein Guide zum Beispiel.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5899 · Malente, offenbar fällt der Name „Siegen“: „Ob wir siegen heute?“ – „Mal gucken, wer siegt.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=9450 · Ortsabstimmung: „Frage, welche Stadt führt?“ – „Führt?“ … „Und welche Stadt siegt?“ – „Siegt?“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14090 · „Hering fragt, ob man bei diesen Autos auch gut die Beifahrerscheiben einschlagen kann.“ – „Müsste man ausprobieren. Ich habe da keine Erfahrung damit.“
@@ -1250,6 +1266,7 @@ Beim Neujahrsempfang am 4. Januar 2018 bei Smash und Sissi in Saarbrücken stehe
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=13182 · Nürnberg, jetzt ein russischer Schokoriegel: „Das ist halt nicht so verschwenderisch, weil das alles, was tropft, landet in meiner Nudelbox. Willkommen bei Glasieren24.“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=13240 · Nürnberg, das Urteil: „zwischendurch hat man … so ein bisschen das Gefühl, okay, da ist noch Normalität, da ist noch Menschheit. Aber dann überwiegt natürlich das Maggi.“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=13560 · Nürnberg: „beim nächsten Mal kommt nie wieder Maggi.“ … „Genau das wollte ich erreichen.“ … „Ich weiß doch, wie ich meine Schäfchen lenke.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8325 · Ludwigsburg, eine Woche nach Nürnberg, Themensuche fürs Rap-Battle: Der Chat ist „gerade auf dem Maggi-Trip“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=10833 · Ingolstadt, sechs Wochen nach Nürnberg schreibt das Publikum live am Wiki-Artikel mit: „jetzt hat jemand ganz oft Maggi geschrieben unter Trivia“
 - 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=191 · Norderstedt, beim Friseur: „Maggi auf unschuldige Nahrungsmittel zu kippen, hat in Adams Livestreams Tradition.“ Diesmal trifft es Popcorn: „die Leute sollen genug von Maggi haben.“ – „Ich weiß, bei mir hast du's schon geschafft.“
 - 2025-08-02 · https://youtu.be/iEuybtca6M8?t=367 · Wacken, siebeneinhalb Jahre nach Saarbrücken hat eine Taverne Absinth mit Maggi auf der Karte: „Das wird ja immer schlimmer.“
@@ -1394,6 +1411,12 @@ Schon auf der LIVE-Tour 2017 will Adam eine Pizza an die Straße liefern lassen 
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=8400 · Augsburg: „Schmeckt’s?“ – „Ich hab’s noch gar nicht probiert, weil ich nur Kabel verlegt hab, aber jetzt probier ich.“ Ein Zuschauer hofft, dass die Pizza heute nicht liegen bleibt: „Ich habe das immer in einem Nachtzug dann gegessen.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=10072 · Augsburg, gerade aus der Bar mit der eigenen Pizza heraus: „Oh, die haben Pizza. Ich will auch Pizza.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15517 · Saarbrücken, Angebot eines Zuschauers: „ich bestell euch eine Pizza, wenn ihr mir sagt, wo ihr seid.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8616 · Ludwigsburg, zur Wahl steht auch Schokolade: „Du hast eine Schokopizza? Oh, das wird zu kontroversen Debatten führen.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8872 · Ludwigsburg, eine Glaubensfrage: „Glaubst du an den Vorheizen des Ofens?“ – „Schon, aber immer nur, wenn Gelegenheit ist.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8906 · Ludwigsburg, der Preis der Schokopizza: „Sie wird vielleicht günstiger, weil sie weniger Leute mögen.“ – „Und alles muss raus.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8979 · Ludwigsburg, der erste Blick darauf: „Ist das eine Torte, die man heiß macht?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10496 · Ludwigsburg, der Chat sorgt sich um den Ofen: „die Pizza ist bestimmt schon schwarz.“ – „Das ist sie doch eh.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11398 · Ludwigsburg, eine Empfehlung mit Schminke im Gesicht: „Das heißt nicht, dass ihr euch diese Pizza kaufen sollt, weil da müsstet ihr euch vorher genauso schminken wie ich. Ist ja logisch.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=9894 · Bielefeld, eine Spende kommt per Käuferschutz zurück: „jetzt hatte ich zuletzt Pizza, fünf Euro wieder zurück, weil wir keine Pizza gegessen haben, obwohl wir gar keine Pizza essen wollen.“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14711 · Ingolstadt, vor dem Autowerk: „die Pizzalieferanten, die versuchen es oft von der anderen Seite. Und dann rufen sie immer an, ja, sie finden es nicht.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=3706 · Gifhorn, Tipp eines Zuschauers namens Terminator: „in der Innenstadt ist eine Pizzabude.“ – „Aha! Und in der Pizzabude ist vielleicht ein Terminator. Wir wissen es nicht.“
@@ -1497,7 +1520,7 @@ Adams Rucksack (früher die Federtasche) ist ein unerforschter „Marianengraben
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=891 · Rucksack „eine Art Marianengraben“
 
 ### „Ich bin Kuh“: Perücken, Kostüme und Karneval
-Wer verkleidet ist, wird angesprochen, und oft rät Adam daneben. Er selbst verkleidet sich selten: In Ludwigsburg (8.2.2018) wird er im Robbenkostüm zu „Amanda“, in Köln (24.2.2022) geht er zu Weiberfastnacht als „Twitch-Streamer“, in Finnland (8.12.2025) als Weihnachtself. Figuren aus Filmen, Spielen und Serien stehen im Abschnitt „Cosplayer auf Messen“ auf der Seite „Personen“.
+Wer verkleidet ist, wird angesprochen, und oft rät Adam daneben. Er selbst verkleidet sich selten: In Ludwigsburg (8.2.2018) wird er im Robbenkostüm zu „Amanda“ (eigener Abschnitt), in Köln (24.2.2022) geht er zu Weiberfastnacht als „Twitch-Streamer“, in Finnland (8.12.2025) als Weihnachtself. Figuren aus Filmen, Spielen und Serien stehen im Abschnitt „Cosplayer auf Messen“ auf der Seite „Personen“.
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7535 · Hannover, Elten packt Partyperücken aus: „ich finde das immer super, wenn man gleich durch eine Perücke auch signalisiert, wie man so drauf ist“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7871 · Hannover, auf der Verpackung stört etwas: „da steht einfach eine Perücke, Leerzeichen, Locken“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=8003 · Hannover, mit Perücken auf der Straße: „ja, wir sind aus Hannover. Wen findest du schöner?“ … „hat er nicht mehr gehört“
@@ -1535,6 +1558,34 @@ Wer verkleidet ist, wird angesprochen, und oft rät Adam daneben. Er selbst verk
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=189 · Wurster Nordseeküste, Dino-Reiter erzählen von der Ausbildung ihrer Tiere: „das sollen mal Therapiedinos werden“ … „Gerade Friedolin hier, der macht noch ein bisschen Sorge“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=229 · Wurster Nordseeküste, nachgehakt: „Jetzt gab es natürlich schon kritische Diskussionen zum Thema Dinoschutz während der Nacht.“ … „Die können kaum schlafen. Wie regelt ihr das?“ – „Das kommt halt immer auf das einzelne Individuum an.“
 
+### „Ich bin Amanda“: Adam in Schminke und Robbenkostüm
+In Ludwigsburg (8. Februar 2018) will der Chat, dass Filmstudentin Sabrina Adam schminkt. Dazu kommt ein Kegelrobben-Kostüm aus einem ihrer Filme, und Zuschauer Heiko findet einen Namen für die neue Figur: Amanda. Sie hat eine Modekollektion in Avocado, eine Meinung über Adam und eine Gegnerin im Rap-Battle. Am Ende des Abends steht sie in der Bar Flint, und Adam verspricht Sabrina: „Nächstes Mal schminke ich dich.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8722 · die Frage an den Chat, „auf einer Skala von albern bis muss sein“. Antwort: „Albern muss sein, muss sein, muss sein.“ – „Okay, muss albern sein.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9088 · vor dem Schminken: „Soll ich meine langen Haare beiseite machen?“ – „15 Haare?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9370 · „Hätte ich auch gewusst, dass jetzt mein Gesicht so im Fokus steht, hätte ich noch ganz andere Sachen mit meinem Gesicht gemacht.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9592 · Zuschauer Heiko: „man kann aus Adam schwer eine Eva machen“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9622 · „Stimmt eigentlich, du schminkst dich nicht so doll. Warum schminkst du mich dann doll?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9688 · Zuschauer Moviebox: „Perücke auf, dann geht er als Olivia Jones auf dem Karneval durch.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9864 · der Lippenstift muss am Taschentuch abgeknabbert werden: „Ja, ich wollte das Taschentuch nicht kaputt machen. Ich hab halt Gefühle.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10320 · über die falschen Wimpern: „Wieso hast du sowas zufällig da gehabt? Das ist doch die viel spannendere Frage.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10633 · im Kostüm: „Das Geile ist, ich komme nicht mehr an mein Handy.“ – „Hier ist ein Täschchen.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10858 · vor ihm trug es ein Schauspieler in Sabrinas Film: „wie erzählst du dem seriösen Schauspieler, dass er das jetzt machen soll?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10930 · am Kostüm ist etwas verrutscht, Sabrina ist kurz weg: „Ich muss es schnell wieder zurückbauen, bis sie wieder da ist.“ Sie kommt zurück: „Hey, alles ist so wie bisher.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11242 · Blick in den Spiegel: „Das liegt A am Make-up und B an den Bartstoppeln. Und C an meiner unpräzisen Schminkart.“ – „Ich sehe aus wie zutapeziert.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11437 · „Chat, wie macht eine Kegelrobbe?“ Die Antworten reichen von „brrbrr“ bis „shift, shift, shift“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11909 · der Chat: „Ab jetzt sehen wir Adam mit anderen Augen.“ – „Nein, nein, nein. Ab jetzt sehe ich euch mit anderen Augen.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11940 · im Dunkeln vor der Haustür: „Haben Sie mir den Strom abgestellt? Was für Männer haben da gearbeitet? Ich bin Amanda.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12305 · Amandas neue Kollektion „ist komplett Avocado“, aber sie „besteht ja nicht aus Avocado, sondern nur die Farbe“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12662 · im Rap-Battle über flauschige Raupen: „Was reimt sich eigentlich auf“ flauschig? „Ich weiß es nicht, aber ich brauche es nicht, denn ich bin Amanda.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12836 · „In welche meiner 15 Kängurutaschen packe ich denn hier jetzt das Handy rein?“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12888 · Adam fällt aus der Rolle und läuft doppelt so schnell: „Oh nein, falsche Geschwindigkeit. Ich bin Amanda.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12912 · Amanda über ihn: „Ich glaube, Adam freut sich schon auf die Sommerfolgen. Aber er will nur flirten. Natürlich ohne Erfolg.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13006 · der Stream heißt inzwischen „unterwegs mit Amanda Cloud“, Wolke auf Englisch: „Das ist immer witzig, weil das keiner kapiert.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13336 · in der Bar: „Also normalerweise mache ich das ja nicht. Ich hab nur zu der Kellnerin geredet, weil sie mich so komisch angeguckt hat.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13592 · Trost aus dem Chat: „in Berlin würde ich total untergehen. Das ist noch viel zu unauffällig.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13764 · die Revanche: „Herzlich willkommen zu Adam schminkt Sabrina.“ … „Ihr packt einfach die Robbe verkehrt herum auf den Kopf drauf, sagt fertig.“ – „Ich bin nicht überzeugt.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13993 · der Abschied: „Nächstes Mal schminke ich dich.“ – „Okay.“ – „Das kann ja nur besser werden.“
+
 ### „Das tausendste Maskottchen-Interview“
 Maskottchen dürfen meistens nicht sprechen, und Adam interviewt sie trotzdem. Er bietet ihnen Geld fürs Reden, lobt ihre Zurückhaltung und schlüpft auf der Funkausstellung selbst in ein Kostüm. Elsa, der Hering vom Kasseler Zisselfest, hat auf der Seite „Personen“ einen eigenen Abschnitt.
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=2138 · New York, ein Super-Mario-Maskottchen soll nach einem Trinkgeld größer werden, und weil die Verständigung schwierig ist, versucht er es mit Pilzen: „Mushrooms? Ja, Pilze.“
@@ -1559,6 +1610,7 @@ Maskottchen dürfen meistens nicht sprechen, und Adam interviewt sie trotzdem. E
 
 ### Fasching ist nicht Karneval
 Hanau 2025: „Fünf goldene Regeln“, deren wichtigste lautet, nicht „Karneval“ zu sagen. Adam verspricht sich trotzdem sofort. Am Folgetag fragt er sich, „ob ich jetzt endlich weiß, was Karneval bedeutet“.
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=4806 · Ludwigsburg, schon 2018: „Ich blick nie durch. Ständig heißt es ja, die Fastenzeit ist eröffnet, die endet oder sonst was. Ich bin Norddeutscher, ich weiß das nicht.“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=0 · Hanau: „Fasching, aber Karnevalsumzug? Hab ich schon wieder eine Scheißanmoderation gemacht“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=66 · „Fünf goldene Regeln“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=87 · „Was sagen Sie zu meinem Kostüm?“ – „Wunderlich.“ – „Du fällst kaum auf.“
@@ -1679,6 +1731,10 @@ Adams Rap-Alter-Ego. Schon die Beschreibung der London-Folge vom Juni 2015 künd
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=12099 · „In Braunschweig hab ich das Tonstudio für MC Adam.“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=1144 · zu einem rappenden Schüler: „Ich mach auch manchmal Rap, aber ich hab mir so eine eigene Rolle dafür gegeben.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2111 · Krakau, der Chat ruft nach MC Adam: „Ich habe die Mütze von MC Adam leider nicht.“ … „Heute ist die Hood hier zu kalt dafür.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8221 · Ludwigsburg, ein Rap-Battle steht an: „Ich habe die MC-Adam-Kappe im Koffer. Scheiße, das erste Mal seit Wochen, dass ich sie gebraucht hätte.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8312 · Ludwigsburg, Themenwünsche aus dem Chat: „Wir haben gesagt, liefert uns Themen für einen Battle Rap und du schreibst Battle Rap Digger.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12810 · Ludwigsburg, Smash lobt: „das war der beste MC Adam Freestyle, den ich bis jetzt gehört habe“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13320 · Ludwigsburg, der Beat kommt aus einem Lautsprecher: „Andi schreibt, der Beat war schrott.“ – „Oh. Vielleicht war aber auch dein Lautsprecher schrott.“
 - 2019-02-07 · https://youtu.be/63Zlj_hJAIo?t=240 · Freestyle: „Rap auf Deutsch, oh, wie ich mich jetzt schäme.“
 - 2022-04-21 · https://youtu.be/Bo4WxVjRkkI?t=600 · am Gleitschirm: „Der erste Streamer hier, schön frei in der Luft.“
 - 2022-08-21 · https://clips.twitch.tv/MuddyBillowingYakKreygasm-kGn4lUtuJeV-bvCk · Draisinenfahrt zwischen Kleve und Kranenburg, das Lied vom Schrankenmann: „… der die Schranken zuverlässig auf der anderen Seite an die geeignete“ DIN-normierte „Position platzieren kann. Manchmal muss man Zeilen auffüllen.“
@@ -1954,6 +2010,7 @@ Monatelang kündigt Adam 2017 Visitenkarten an, die nie fertig werden („die Le
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=12000 · Wilhelmshaven: Die Karten fallen in den nassen Strandsand. „Das ist meine Lieblingskarte geworden hier.“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=16417 · Wilhelmshaven: „Das Problem ist, ich habe vorhin mit den Karten geduscht. Das ist eine lange Geschichte.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=13482 · Augsburg: „Die Leute haben mir mal 10.000 Mal gesagt, Adam, jetzt druck mal Visitenkarten aus.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8066 · Ludwigsburg: „Willkürlich einfach irgendwelche Visitenkarten hier ausgeben.“ Es nimmt keiner eine: „Die sind alle an ihrem Handy.“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=8865 · London: „ich hab noch 23.480 von diesen Visitenkarten – wegen Mengenrabatt“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14821 · Ingolstadt: Die Karten haben abgerundete Ecken, „das hat 3,80 Euro extra gekostet“
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=3471 · Potsdam: Er steckt seine Karten in den Kartenhalter einer Goldschmiede: „diesen Kartenhalter haben wir ja extra gekauft … damit wir unsere Karten dahin stellen“
@@ -2375,6 +2432,7 @@ Adam kommt aus Schleswig-Holstein und hat sich nach eigenen Worten „Hochdeutsc
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=19301 · Augsburg, der Chat wünscht sich Kölsch und bekommt etwas anderes: „Das ist doch kein Kölsch, das ist doch norddeutsch.“ – „Ich habe gerade gesagt, dass ich da mal anfange.“
 - 2017-11-02 · https://youtu.be/H-UyQWIEqDo?t=890 · Augsburg, die Frage nach einem unbekannten Dialekt: „Das soll berlinerisch sein.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=1903 · Krakau, die Erinnerung an ein Fischrestaurant in Salzburg: „da haben wir Plattdeutsch gesprochen. Die haben uns auch nicht verstanden.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5818 · Ludwigsburg, der Chat staunt über das Schwäbische: „Wir sind hier im Süden. Ihr schickt mich hier unten hin und wundert euch, dass hier ein Dialekt gesprochen wird.“
 - 2018-04-26 · https://youtu.be/3Bz2WAeyeXI?t=1069 · Greifswald, ein Anruf in einem leer stehenden Amt landet bei einer Bandansage: „Ist sie Plattdeutsch oder was?“ … „Das ist Dänisch.“
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1018 · Lübeck: Die ersten beiden Harry-Potter-Bände gab es auch „auf Plattdeutsch“, es folgt eine Kostprobe aus dem Gedächtnis
 - 2018-05-24 · https://youtu.be/dETFBlka8cc?t=1181 · Dinxperlo, warum an der Grenze jeder jeden versteht: „Weil Plattdeutsch ist das gleiche wie Plattholländisch.“
@@ -2559,6 +2617,7 @@ Wiederkehrende „Deine Mutter“-Konter zwischen Adam, Chat und Passanten, spä
 Adam überlässt dem Chat Entscheidungen: was er trinkt, welches Gewicht, welcher Text aufs Schild kommt. Er führt seinen Erfolg darauf zurück.
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7523 · ein Zuschauer ist für Pizza: „Ja gut, dann hol ich halt Pizza.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9012 · Konstanz, so erklärt er es Fremden: „Also die können dann sagen, ja, geh in die Schweiz. Wenn ich dann in der Schweiz bin, können die sagen, ja, geh zurück.“ – „Ah, ganz cooles Konzept.“ – „Ja, an sich schon.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7983 · Ludwigsburg, eine sichere Sache: „Eine Umfrage mit den Optionen schminken. Das kann nie schief gehen.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13716 · Koblenz, so waren die Durchsagen eigentlich gedacht: „Ich dachte, dann kommen halt so Anweisungen wie zum Beispiel Adam, bieg links ab oder sowas.“
 - 2018-06-28 · https://youtu.be/Ma_ArBYCDu8?t=338 · Marburg, er gibt eine Zuschauerfrage weiter: „ich verstehe die Frage ehrlich gesagt selbst nicht“
 - 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=715 · „das hat mich generell erfolgreich gemacht: alles zu machen, was die anderen sagen“

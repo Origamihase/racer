@@ -272,8 +272,8 @@ xXCycYGhyCU|2018-02-01||Idee|Weltobjekt: Passant baut Lego-Modell mitten in der 
 9LlhMHVoA3c|2018-02-08||Idee|Amanda als Zweitfigur/Verkleidungs-Event: Adam-Figur bekommt Kegelrobben-Kostüm und Schminke, Durchsage „Garantiert ohne Amanda!“ (Sprachdurchsage/Kostüm-Skin).
 9LlhMHVoA3c|2018-02-08||Idee|Weltobjekt „weltgrößtes Sparschwein“: Münze einwerfen, Münze fährt per Aufzug hoch (Bonus-Station).
 lO2fVi53ztY|2018-02-08||Idee|Chatvorleser im Sprachstudio als Spielelement: Chat-Zeilen erreichen Adam nur über „Knopf im Ohr“ – bei WLAN-Verlust Durchsage „Sprachstudio verloren!“.
-lO2fVi53ztY|2018-02-08||Idee|Mechanik „Kamera zeigt Boden“: Beim Betreten von Privatbereichen wird der Bildschirm zum Bodenbild mit Geheimmusik (Brunnen-Rubrik-Parodie „nur Boden sichtbar“).
-lO2fVi53ztY|2018-02-08||Idee|BrunnenTV-Ursprung als Spielrubrik: Kommentar aus dem Off, nur Boden im Bild, „Staffelfinale“ als Bonuslevel.
+lO2fVi53ztY|2018-02-08||Idee|Mechanik „Kamera zeigt Boden“: Beim Betreten von Privatbereichen wird der Bildschirm zum Bodenbild mit Geheimmusik.
+lO2fVi53ztY|2018-02-08||Idee|BrunnenTV-Ursprung als Spielrubrik: Kommentar aus dem Off, nur der Brunnen im Bild, „Staffelfinale“ als Bonuslevel.
 lO2fVi53ztY|2018-02-08||Idee|Chatzeile „Wann wirst du mal nach Siegen geschickt?“ und „Bielefeld gibt es nicht“ als wiederkehrende Chat-Gags.
 Lj-wsEu6bNQ|2018-02-15||Idee|Level „Bielefeld“: Stadt existiert nur aus Kulissen und Komparsen mit Nummern („Komparse 23“, „Gruppe 2“); Chatzeile „Bielefeld gibt's doch gar nicht“.
 Lj-wsEu6bNQ|2018-02-15||Idee|Brunnen-Rubrik „Brunnenstraße ohne Brunnen“ und „Brunnen ist aus“ als Enttäuschungs-Kategorie bei BrunnenTV.

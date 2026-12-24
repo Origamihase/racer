@@ -1262,7 +1262,7 @@ xXCycYGhyCU|2018-02-01|12:08|Fakt|Wert der Modelle steigt „mehr als Gold“, i
 9LlhMHVoA3c|2018-02-08|9:11|Fakt|Adam erklärt seine Kartonsprünge: „Ich habe eine lange Tradition, dass ich auf irgendwelche Pappstapel drauf springe.“ Gleich danach schaut er sich Bücher an.
 9LlhMHVoA3c|2018-02-08|15:02|Fakt|Amanda stichelt gegen Adam: „Als Adam vorhin noch da war, da waren es nur 170 Zuschauer live. Jetzt sind es 195.“ Und dann spitz: „Na, was sagt uns das denn?“
 lO2fVi53ztY|2018-02-08|1:41|Fakt|Mit Kameramann muss Adam nicht selbst mit Selfie-Ausrüstung rennen.
-lO2fVi53ztY|2018-02-08|3:20|Fakt|Neuer Mikrofon-Popschutz: Leute halten sie jetzt für „investigative Journalisten“. Früher hat Adam bei eBay Popschutze von RTL und Sat.1 gekauft und damit Streams gemacht, „sieht ja nur professionell aus“.
+lO2fVi53ztY|2018-02-08|3:20|Fakt|Neuer Mikrofon-Popschutz: Leute halten sie jetzt für „investigative Journalisten“. Früher hat Adam bei eBay Popschutze von RTL und Sat.1 gekauft „und damit Scherze betrieben“: Wer mit einer kleinen Digitalkamera herumläuft, sieht mit Senderlogo am Mikrofon gleich professionell aus.
 lO2fVi53ztY|2018-02-08|13:23|Fakt|Gedruckt wird der „Lese-Peter“ (Logo/Maskottchen der Bücherei); Adam bekommt ihn als Andenken (32:08).
 lO2fVi53ztY|2018-02-08|14:20|Fakt|Ultimaker 2 ca. 2200 Euro, Ultimaker 3 ca. 3500 Euro; Material 30 Cent pro Gramm, Druck ca. 90 Cent; Wartung alle 500 Druckstunden, Rolle ca. 30 Euro.
 lO2fVi53ztY|2018-02-08|25:04|Fakt|Adam überlegt, die 3D-Daten der Frankfurter Wolkenkratzer (aus Google Earth) auszudrucken – „ich muss nur das Geld haben“.
@@ -1271,9 +1271,9 @@ lO2fVi53ztY|2018-02-08|45:28|Fakt|Adam sieht sich als Erfinder: Er will ein Best
 lO2fVi53ztY|2018-02-08|49:11|Fakt|Adam wollte einmal einen RTL-Beitrag (17:30 Uhr, Konstablerwache Frankfurt) crashen, hat aber den falschen Moment erwischt – „irgendwann schlage ich zurück“.
 lO2fVi53ztY|2018-02-08|49:47|Fakt|Adam war früher bei einer TV-Produktion im Studio und hat Oliver Pocher nach der Sendung angesprochen (Foto).
 lO2fVi53ztY|2018-02-08|51:35|Fakt|„Ich habe Hunger“: heute nur ein Brötchen gegessen, morgen auch nichts, weil am nächsten Abend ein Ess-Livestream in Hamburg ansteht.
-lO2fVi53ztY|2018-02-08|1:02:42|Fakt|Stream-Latenz: Die Verzögerung wurde „von sechs Sekunden auf 60 Minuten“ (sinngemäß: stark gestiegen) – Feedback aus dem Chat kommt verspätet.
+lO2fVi53ztY|2018-02-08|1:02:42|Fakt|Die normale Verzögerung des Streams liegt Anfang 2018 offenbar bei rund sechs Sekunden. Die „60 Minuten“, die Adam hier nennt, sind nur eine Ausrede, damit der Chat nicht über den Kuss abstimmt. (Whisper)
 lO2fVi53ztY|2018-02-08|1:14:15|Fakt|Adam erkennt Dreharbeiten in Frankfurt an Sandsäcken und großen Kisten.
-lO2fVi53ztY|2018-02-08|1:34:21|Fakt|Adam hat in Frankfurt die Wohnung gewechselt und selbst gestrichen.
+lO2fVi53ztY|2018-02-08|1:34:21|Fakt|Adam hat in Frankfurt die Wohnung gewechselt und selbst gestrichen: „Ich dachte, wenn es trocken ist, ergibt sich das.“ (Whisper)
 lO2fVi53ztY|2018-02-08|1:38:13|Fakt|Sabrina ging früher von einer Theaterpremiere nach Hause, um SkylineTV zu schauen; fand die Folge „ein bisschen zu lang“. Adam: Es gibt Zusammenfassungen, aber die Homepage ist nicht aktuell.
 lO2fVi53ztY|2018-02-08|1:43:27|Fakt|Die Spenden helfen, „anderthalb Monate zu finanzieren“; es geht darum, „Gigabyte zu ballern“.
 lO2fVi53ztY|2018-02-08|1:52:47|Fakt|Adam versucht „seit einem Jahr“, ein Sofa zu verkaufen.

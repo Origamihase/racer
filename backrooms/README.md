@@ -4,10 +4,10 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 24.12.2026 umfasst sieben Quellen mit zusammen 43.676 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 24.12.2026 umfasst sieben Quellen mit zusammen 43.853 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Alle 623 sind vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 31 lange Aufzeichnungen von 2017/18 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
-  Vom 22. bis 24.12.2026 kam die zweite Lesung dazu: 579 Videos noch einmal von der ersten bis zur letzten Minute, 308 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 10.857 neue Einträge (`paket-70.md` bis `paket-140.md`) und 4.531 Berichtigungen. Die übrigen 44 Videos folgen, sobald Whisper mit ihnen fertig ist.
+  Vom 22. bis 24.12.2026 kam die zweite Lesung dazu: 580 Videos noch einmal von der ersten bis zur letzten Minute, 309 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 11.034 neue Einträge (`paket-70.md` bis `paket-141.md`) und 4.558 Berichtigungen. Die übrigen 43 Videos folgen, sobald Whisper mit ihnen fertig ist.
 - **Twitch:** Alle 1.018 Clips und 7 VODs von skylinetvlive (2019 bis 2026), abgetippt mit Whisper, 2.374 Einträge (`twitch/befunde/paket-01.md` bis `paket-05.md`, nach Datum geordnet). Am 23.12.2026 ein zweites Mal gelesen: 707 Notizen berichtigt, alle Zitate mit den Abschriften verglichen. Bei 975 Clips steht jetzt der Stream, aus dem sie stammen, bei 304 dieselbe Stelle im YouTube-Video. Ein VOD (1134958247) ist nur für Abonnenten und fehlt.
 - **BrunnenTV-Kanal:** Alle 94 Videos des Kanals @BrunnenTV (2017 bis 2022), abgetippt mit Whisper, 365 Einträge (`brunnentv/befunde.md`), mit einer Auswertung des Formats am Ende.
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt, zusammen 6.062 Einträge. Alle 1.111 Streams der Streamliste haben einen Eintrag, auch die, zu denen das Wiki nur Tag, Ort, Gäste und Zahlen kennt (`wiki/befunde/paket-09.md`). Die Auswertung der Liste steht als Kapitel „SkylineTV LIVE in Zahlen“ in `youtube/themen/adam-und-skylinetv.md`.

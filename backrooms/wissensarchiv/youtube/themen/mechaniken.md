@@ -337,6 +337,9 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=6632 · „Sprachstudio“ = Sprachausgabe am PC
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9492 · „Sprachstudio hat mir gesagt, es gibt wieder“ einen „Alter-Moment“. Er verschiebt ihn: „Aber dafür muss ich, glaube ich, erst mal ins Helle gehen.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=50 · Knopf im Ohr, Sprachstudio in Hamburg
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3042 · Ludwigsburg, geheime Codes wie beim Fernsehen: „CF, Code 4B34, wir müssen das tun.“ Es bleibt still: „Achso, ich bin ja aus dem WLAN rausgegangen.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5689 · Ludwigsburg, die Uhrzeit: „Ich kann gucken, aber ich warte, bis es mir durchgesagt wird.“ … „160 höre ich gerade.“ – „160 Leute sind wir. 19:38 ist es.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10660 · Ludwigsburg, der Kopfhörer ist kurz draußen: „Oh, das ist ganz ungewohnt, wenn man keine Stimme im Kopf hat. Ah, jetzt ist es wieder gewohnt.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=8866 · Making-of: Sprachstudio seit dem 23. März 2017
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=40 · Regie-Setup: API, Tabelle (2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=66), Admin-Chat (2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=114)
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=352 · Podcast, warum er die Regie braucht: „mir geht oft nicht in den Kopf rein, was da geschrieben wird“. Seine Idee: Schreiben viele „LUL“, spielt ihm eine Automatik „Sitcom-Lacher“ in den Kopfhörer
@@ -393,6 +396,8 @@ Ab Mai 2017 zeigt skylinetv.live Adams Live-Position per GPS (Glympse), damit Zu
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=901 · Stalking-Karte
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3082 · GPS
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=6729 · Livestalking
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6297 · Ludwigsburg: „Dann könnt ihr bei GPS sehen, wo wir sind, denn das hat nur Vorteile.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12366 · Ludwigsburg, im Robbenkostüm: „Wo in dieser Apparatur soll ich das anmachen?“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=107 · Glympse hält nie durch: „Ich stelle mal drei Stunden ein, nach zwei Stunden schmiert die eh immer ab“. Er will sich etwas Eigenes programmieren
 
 ### Universalfernbedienung
@@ -674,6 +679,7 @@ Die Hymne besteht aus einer Zeile, in die Adam den Ort des Abends einsetzt („W
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11642 · Kapstadt, 20.1.2018, vor einer Bühne am Hafen: Es werde Zeit für „unsere Hymne“, „Ich bin in Kapstadt und wir streamen“ Full HD, „Ihr müsst mitsingen.“ Das passt zu seiner Rechnung vom 15.2.2018, er habe sie „vor drei, vier Wochen angefangen zu singen“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=1209 · Nürnberg, 1.2.2018: Die „offizielle“ Hymne „würde ich gerne jetzt immer am Anfang singen“, alle sollen aufstehen: „Einmal Hand aufs Herz.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13934 · Ludwigsburg, 8.2.2018: Wegen der „großen hintergrundmusik“ fällt die Hymne aus, „nächstes mal wieder“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5834 · Ludwigsburg, 8.2.2018: „Adam, du hast heute deine Hymne vergessen, sagt Bimbam.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=4169 · Bielefeld, 15.2.2018: „die habe ich jetzt vor drei, vier Wochen angefangen zu singen“
 - 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=287 · Bielefeld, zweimal hintereinander: „Wir sind in Bielefeld und streamen Full HD“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1354 · Malente, 1.3.2018: „die muss ich tatsächlich kurz singen“

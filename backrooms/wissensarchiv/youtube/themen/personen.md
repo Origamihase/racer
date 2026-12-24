@@ -73,6 +73,8 @@ Niemand aus dem Team war bei so vielen Streams dabei wie IceDragon: laut Streaml
 - 2017-12-28 · https://skylinetv.live/wiki/index.php?title=28.12.2017_Elend · Elend im Harz: sein erster Einsatz im Sprachstudio
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=161 · Nürnberg, 1.2.2018: überrascht Adam mit dem Mikrofon-Windschutz samt SkylineTV-Logo
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=7110 · Nürnberg, 1.2.2018: rennt mit dem Guide und der Kamera weg, während Adam nur seine Klemmbausteine in der Hand hat
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10114 · Ludwigsburg, 8.2.2018, er hat eine Woche lang Adams Koffer aufbewahrt: „Offizielles Gepäcklager bei Ice Dragon.“ – „Ja, es ist mein Zentrallager. Süddeutschland.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11666 · Ludwigsburg, 8.2.2018, er sieht im Chat Adam im Robbenkostüm: „Okay, wie erkläre ich jetzt irgendwelchen Leuten“, dass er dafür ehrenamtlich an der Kamera steht?
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=5023 · Ingolstadt, 15.3.2018, Adam bekommt ihm beim Filmen die Jacke nicht zu: „Soll ich mich selber anziehen?“ – „Aber wer hält dann die Kamera?“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8763 · Ingolstadt, 15.3.2018, die Beförderung: „Du bist Moderator geworden.“ – „Es ist ein Upgrade, also wahrscheinlich noch Praktikant, unbezahlt, wir wissen es nicht.“
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=10910 · Potsdam, 22.3.2018, auf der Fahrt zum Filmpark spielt offenbar er das Kind auf dem Rücksitz: „wie weit ist das noch? Mir ist langweilig.“
@@ -290,7 +292,8 @@ SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4606 · spendet 5 €, damit Adam am Straßenrand Almosen sammelt; Frage, ob der „echte“ Meister Proper validiert werden muss
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2209 · Krakau, er habe das Prinzip verstanden: „der hat jetzt 10 Euro zum Nürnberg-Christkindlmarkt“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3495 · Treffen scheiterte bisher an einer „tragischen Kette an Umständen“ (Torfhaus)
-- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=284 · „nach Jahren noch vorbeikommt – aber heute kommt er wirklich“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=284 · Ludwigsburg, 8.2.2018, die Ankündigung am Anfang: „der übrigens nachher auch noch vorbeikommt. Das ist ein Running Gag, aber heute kommt er wirklich.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13370 · Ludwigsburg, 8.2.2018, in der Bar Flint kommt wirklich ein Zuschauer dazu: „Hallo, bist du Adam?“ – „Ich bin Adam, wer bist du?“ … „Du bist der, der gesagt hat, der kommt dazu.“ Ob es Meister Proper ist, sagt keiner
 - 2018-05-10 · https://youtu.be/VeQXhWuy-so?t=0 · „einer der Gründe, warum SkylineTV LIVE läuft“, unterstützt die Kosten massiv
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9781 · Gifhorn, 10.5.2018, warum er der beste Troll ist: „Weil ich jedes Mal auch kurz davor war, dem Jungen wieder Glauben zu schenken.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=8152 · Koblenz, er gibt im Chat Rätsel auf: „ich kann nur so viel sagen, ich war bereits einmal an einem Stream von SkylineTV“. Adam: „weil dann hätte ich ihm die Füße küssen wollen“. – „Vielleicht will er das ja nicht.“
@@ -351,6 +354,7 @@ Florian ist Guide aus Nürnberg und technischer Modellbauer. Die Transkripte sch
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3902 · Krakau, eine Berlinerin im Chat (offenbar Kietzi) fragt zum sechsten Mal dasselbe: „wir necken uns freundschaftlich. Sie ist eine der wenigen Menschen, die ich Fräulein nenne.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=7054 · Kapstadt: Bimbam bittet um eine Pause, er müsse auch mal warm essen. Nach einer Weile sagt Adam: „Das ist jetzt für Bim Bam, damit er was essen kann.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11374 · Liste langjähriger Chatter (Alco, Anne, Party Bibi, Bimbam, Fredy Flunder u. a.)
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9980 · Ludwigsburg, 8.2.2018, Bimbam zählt die Pizza im Ofen herunter: „Pizza T minus 7 Minuten“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8462 · Ingolstadt, 15.3.2018, über Kapandra: „die hat auch Asienwissenschaften studiert. Oder irgendwie sowas in die Richtung.“
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=993 · Kapandra kommt spontan dazu
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=1033 · Essen, 11.10.2018: Kapandra darf trotz der Ein-Guide-Regel bleiben: „Dass ich nicht rausgeprügelt werde?“ – „Genau, von mir, der diese Ein-Guide-Regel eingeführt hat.“
@@ -374,6 +378,7 @@ In den Ortsfolgen 2017–2019 führen meist Zuschauer aus der Gegend herum. Sie 
 - 2017-08-24 · https://youtu.be/k_t2WNsJzYc?t=459 · Luca als „Guide Nummer 17“, die Guides werden durchnummeriert
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=7128 · Lahnstein, 30.11.2017, Guide Alex über Graffiti am Lost Place: „Ich sage Sprayer verschlimmern den Ort.“
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=11445 · Lahnstein, 30.11.2017, Alex zieht sonst mit Tarnkleidung und Walkie-Talkies los: „Ich bin jetzt null equipped, habe nichts dabei, keine Maglite, gar nichts.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=126 · Ludwigsburg, 8.2.2018, zu Guide Sabrina: „Wollen wir so Best Friends tun?“ – „Nein.“ – „Das mache ich immer so mit Guides. Dann denken die Leute immer so: Hey.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=124 · der „sanfte Riese“ (2,02 m), „du bist das Gewissen der Zuschauer“
 - 2018-04-12 · https://youtu.be/SEtlRc4L1Oo?t=669 · Prora, 12.4.2018, Zuschauer Guanin nimmt Adam nach Stralsund mit. Vorher fragte einer im Chat: „Ich frage für einen Adam.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1793 · Standardfrage „Und wie hast du den Stream gefunden?“

@@ -196,6 +196,7 @@ Adam ist ausgebildeter oder angehender Fachinformatiker für Anwendungsentwicklu
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=8842 · der Livestream als Ausgleich: „So wie ich nach fünf Tagen oder vier Tagen programmieren, der sich dann denkt, jetzt muss ich erstmal ein Livestream machen.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10663 · arbeitet als Webentwickler, Xing-Profil abgemeldet
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9895 · 3 Tage die Woche am Projekt, schreibt PHP
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10234 · jemand meldet Störungen, bei ihm klingt alles gut. „Bei mir läuft's“ sei die „Informatiker-Antwort Nummer eins“
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=4778 · SkylineTV nur in der Freizeit, arbeitet Vollzeit
 - 2024-02-08 · https://youtu.be/CpfthgEw4zY?t=968 · im Ausbildungszentrum: „ich bin vom Fach“, eine Fachinformatiker-Ausbildung in Anwendungsentwicklung; die Systemintegration „war zu interessant für mich in dem Alter“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=2130 · Podcast: Die Ausbildung machte er „vorsichtshalber“, weil er in der Firma sowieso schon arbeitete. Danach programmierte er für Start-ups: „ich konnte denen das nicht ausreden“
@@ -366,6 +367,7 @@ SkylineTV LIVE lief zuerst auf YouTube, 2017/18 parallel auf Twitch, zeitweise a
 ### Homepage, Wiki und VIP-Bereich
 Auf skylinetv.live zeigte die Homepage Adams GPS-Position live und lief die Ortsabstimmung. Ab 2018 kam das SkylineTV-Wiki mit einem Artikel zu jedem Stream dazu, gepflegt von Malte und anderen Ehrenamtlichen. Seit Juli 2019 gibt es einen VIP-Bereich mit exklusiven Streams, Making-ofs und allen alten Aufzeichnungen. Er ist ein fester Bestandteil des Outros. Die Mailadresse in der Beschreibung war jahrelang die „für exe-Dateien, Feedback und Co“.
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU · Wiki auf skylinetv.live mit eigenem Artikel zu jedem Stream (Beschreibung vom 20.2.2018)
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11676 · geschminkt und im Robbenkostüm: „Und ihr wundert euch, dass ich auf der Homepage es noch nicht geschafft habe, alle Streams zu aktualisieren?“
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1138 · Wiki, gepflegt u. a. von Malte
 - 2018-04-19 · https://youtu.be/bXdRRSHD65k · Mailadresse „für exe-Dateien, Feedback und Co“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=6005 · „ihr habt mehr Überblick über meine Position als ich selbst“
@@ -557,6 +559,7 @@ Dreimal ist SkylineTV LIVE in dieser Zeit tagelang am Stück unterwegs: im April
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=2645 · SkylineTV „ist komplett selbst gemacht“, er sei kein YouTuber, der sein Format „von Funk oder von der GEZ … in den Nacken gestopft bekommt“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=4669 · doch Comedian: „aber ansonsten bin ich eigentlich dann vor der Kamera Comedian.“ (anders als im Mai 2017)
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=10563 · über Leute, die 2 Euro für einen Gruß schicken: „Das ist so unnötig herrlich, dass es mir sehr viel Freude macht, diesen Stream zu machen.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=4860 · seine Arbeitsweise: „Ich gehe immer irgendwo rein und dann gucke ich blöd und dann gehe ich wieder raus.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=8508 · Kurzfassung für einen Neuen: „es ist ein Mix“ aus Sightseeing und „völlig blödes Gelaber“, dazu „es ist immer eine andere Kulisse“
 - 2021-12-28 · https://youtu.be/5ByMA-cwhyk?t=964 · in Seattle: „Ich bin in Deutschland bekannt, aber nicht hier. Das ist cool.“
 - 2022-01-02 · https://youtu.be/pyNlLqulXNk · San Francisco: „diesen unseriösen Tourismus-Kanal“ (Beschreibung vom 12.4.2022)
@@ -575,6 +578,8 @@ Dreimal ist SkylineTV LIVE in dieser Zeit tagelang am Stück unterwegs: im April
 Adam beschreibt seinen Humor als trocken und als „Mix aus Stromberg und Jerks“: „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“ Nach eigener Aussage sind 98 % seiner Pointen zufällig. Sein neutraler Gesichtsausdruck gehört dazu. Knossi sagt, er „geht zum Lachen in den Keller“.
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=310 · „Ich kann dir ein Tutorial geben in Nicht-Grinsen. Das übe ich den ganzen Tag.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11950 · offenbar Adam spielt nebenbei Improtheater: „ich mache Impro-Theater nebenbei und das ist mir dann auch häufig aufgefallen, je einfacher, desto schwieriger“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=4027 · über Filmabspänne: „versuche ich immer bei kleineren Filmen mir einen Namen einzukaufen, damit die Leute dann auch von mir Respekt haben.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6345 · „Wenn ich mir sicher bin, dass ich etwas nicht weiß, dann überlege ich auch immer länger. Weil vielleicht fällt mir doch was ein.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=4323 · Koblenz, er habe seit zwei Jahren einen Butler namens James: „Die heißen echt alle James. Das ist unfassbar.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=3985 · unter dem Trailer steht, er sei „der neue Oliver Pocher“. Seine Klarstellung: „dass mein Humor zum Beispiel nicht darauf aufbaut, andere Leute zu denunzieren“
 - 2018-10-18 · https://youtu.be/DG3IfjUZakM?t=350 · Köln, über einen Interviewpartner: „Ich habe das Gefühl gehabt, er versucht zu flüchten, kann aber nicht, weil seine Beine eingeschlafen sind.“
@@ -1247,6 +1252,7 @@ Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will e
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4981 · Konstanz, zu einer Musikerin mit großem Instrument: ein „Transportdienstleister für große Instrumente in Konstanz“. Ihre Antwort: „Ja, würde ich gerne machen, aber ich muss jetzt los.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10285 · Konstanz, das Sendungskonzept: „Ja, danke, habe ich erfunden. In meinem Bastlerkeller.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=2728 · Besteck aus Gabel, Messer und Löffel in einem
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=1965 · verlorene Figuren fürs Brettspiel aus dem 3D-Drucker: „Weil ich glaube, es gibt viele Leute, die sich darüber ärgern“
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=157 · „immer viele Geschäftskonzepte“, Döner-Laden-Idee
 - 2023-02-12 · https://youtu.be/11-kviu62hQ?t=8 · mögliche Fläche für das Bällebad-Projekt
 - 2024-08-03 · https://youtu.be/DEDUCnEXSjw?t=959 · Geschäftsidee Käsespätzle
@@ -1587,6 +1593,7 @@ Das Equipment steckt im Rucksack. 2017 wiegt er 12 kg, später mit „10.000 Pow
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10206 · Blick in den Koffer: Ersatzkabel, Regenschirm und der Selfiestick. „Gibt nichts zu sehen, bitte gehen Sie weiter.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15473 · lässt den Rucksack absichtlich offen, „weil das alles so warm läuft“, das ist sein „Südafrika-Test“
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4 · 12 kg Equipment im Rucksack
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8652 · Schokolade verträgt sich nicht damit, „dass bei mir der Rucksack immer so warm wird aufgrund des ganzen Equipments“
 - 2018-06-07 · https://youtu.be/Kw387jcei5E?t=736 · Rucksack mit Lüfter gegen Überhitzung
 - 2018-08-23 · https://youtu.be/7VBnmUqrSF8?t=456 · der Ventilator-Rucksack wird von anderen erkannt
 - 2019-04-01 (Upload) · https://youtu.be/C5ClUjzA9pI?t=84 · LED-Ventilator, 4 × 26.000-mAh-Akkus, ein ganzer Tag Streaming in New York
@@ -1652,6 +1659,7 @@ Adam programmiert vieles selbst: den Chat-Replay, die Durchsage-App für Android
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12893 · Konstanz, er zeigt den Zuschauern „den serverseitigen Quellcode, den man so normalerweise nicht zu Gesicht bekommt“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12980 · Konstanz, womit der Städtewettkampf programmiert ist: „PHP war das. Ganz einfaches PHP-Skript.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8804 · Chat-Replay selbst programmiert
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3086 · nach einem Funkloch: „Skype verbindet einfach nicht neu. Aber Discord verbindet noch weniger neu. Also was soll ich tun? Selbst was bauen. Eine Sprachstudio-App baue ich.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9869 · bewusst nicht programmiert: Spendernamen mit Durchsagen verknüpfen
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · Technik zu 60 % selbst gebaut oder programmiert
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12916 · Koblenz, er ändert unterwegs den Preis der Durchsagen und sieht den Mauszeiger nicht: „das sind auch so triste Probleme meines Alltags“
@@ -1749,7 +1757,7 @@ Ab 2020 gibt es Merch (Cap, Hoodie) im Shop auf skylinetv.live. Dazu kommen der 
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=4145 · Bilanz nach dem Thema Hater: „dass 99, Periode 9% aller Zuschauer doch sehr, sehr nett sind“
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=590 · „deswegen renne ich wie ein Gestörter durch Frankfurt“ – kleine Menschen leben lange, wenn sie schnell rennen
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=4142 · Adam hat Krav Maga gelernt
-- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=200 · früher Mikrofon-Popschutze von RTL und Sat.1 bei eBay gekauft, „sieht ja nur professionell aus“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=200 · früher Mikrofon-Popschutze von RTL und Sat.1 bei eBay gekauft „und damit Scherze betrieben“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=2621 · „auf jedem Foto die Augen zu“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6767 · versucht „seit einem Jahr“, ein Sofa zu verkaufen
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=9180 · „Ich habe sehr lange Wimpern.“
