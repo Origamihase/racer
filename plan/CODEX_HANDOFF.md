@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## BrunnenTV im Album ohne Spielerwagen
+
+- **PR / Commit & Datum** [#458](https://github.com/Origamihase/racer/pull/458) · `46b6428d` · 24.12.2026
+- **Kategorie** Grafik, Standbilder fürs Album und den Abspann
+- **Ausgangslage** Der Eigentümer zeigte Waldbreitbach und Darmstadt. Das zweite und das vierte Bild der Reihe bezogen das Auto ausdrücklich ein.
+- **Änderung** Die Dreiviertelansicht blickt schräg auf den Brunnen. Der vierte Blick kommt von oben. Vorn und tief bleiben erhalten.
+- **Verifikation** Build, Lint, Brunnen, Brunnenhalt, freie Sicht und Album. 20.496 Kameraeinstellungen an 427 Orten, auch neben dem Haltepunkt. Auch der geneigte Sichtkegel wird mit dem ganzen Wagen samt Spiegeln verglichen.
+- **Folgehinweise für Claude Code** Vorhandene Fotos werden nicht verändert. Beim Eröffnen der Folge spricht Mini Adam weiterhin kurz durchs Fenster. Danach gelten wie bisher nur die Brunnenkameras.
+
 ## Durchflackernde Wiese auf dem Asphalt
 
 - **PR / Commit & Datum** [#453](https://github.com/Origamihase/racer/pull/453) · `06d978f9` · 24.12.2026
