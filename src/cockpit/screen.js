@@ -511,7 +511,7 @@ export class CenterScreen {
     ctx.clip();
     // Fahrbahnränder und Leitlinien: ohne Angabe die vier Spuren der Autobahn. Die Welt meldet den Querschnitt, auf
     // dem der Wagen gerade fährt (st.road): Rampe, Landstraße und Ortsstraße haben andere Spuren, und die gesperrte
-    // linke Spur, das Rechtsfahrgebot und der Verkehr der Autobahn gehören nur auf die Autobahn
+    // linke Spur und das Rechtsfahrgebot gehören nur auf die Autobahn
     const road = st.road && st.road.lanes ? st.road : null;
     const onAb = !road || road.autobahn;
     const laneEdges = road ? roadEdges(road, this.edges) : AB_EDGES;
@@ -550,8 +550,9 @@ export class CenterScreen {
       ctx.textAlign = 'center';
       ctx.fillText('🔒', p[0], p[1]);
     }
-    // andere Fahrzeuge (hinten zuerst … vorne zuletzt, damit nahe oben liegen)
-    const cars = ((onAb && st.cars) || []).filter((c) => c.ds > -18 && c.ds < 120).sort((a, b) => b.ds - a.ds);
+    // andere Fahrzeuge (hinten zuerst … vorne zuletzt, damit nahe oben liegen), auf jeder Straße: Wer am Ende der
+    // Autobahn mit hinausfuhr, fährt dort vor ihm weiter (traffic.js nearby)
+    const cars = (st.cars || []).filter((c) => c.ds > -18 && c.ds < 120).sort((a, b) => b.ds - a.ds);
     for (const c of cars) {
       const p0 = proj(c.dx - px, c.ds - c.len / 2);
       const p1 = proj(c.dx - px, c.ds + c.len / 2);

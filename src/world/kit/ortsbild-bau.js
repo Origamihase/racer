@@ -5,13 +5,19 @@ import { PAL as P } from './palette.js';
 import { arch, archWin, clock, dome, onion } from './haus-bau.js';
 import { spruce } from './parts.js';
 import { landmark } from './wahrzeichen-liste.js';
-import { NADEL, RINDE } from '../../curve.js';
+import { NADEL, RINDE, BACKSTEIN, BRUCHSTEIN, QUADER } from '../../curve.js';
 
 export function teil(w, d, h, bau, wand) {
   return { w, d, h, bau, wand };
 }
-/** Dieses Teil ist aus Backstein gemauert: seine Wände (Teil.wand) und was sonst in einer der farben steht. */
-export const klinker = (t, ...farben) => ({ ...t, bau: b => b.mauerwerk([t.wand, ...farben], () => t.bau(b)) });
+// Dieses Teil ist gemauert: seine Wände (Teil.wand) und was sonst in einer der farben steht.
+const gemauert = art => (t, ...farben) => ({ ...t, bau: b => b.mauerwerk([t.wand ?? [], farben].flat(), () => t.bau(b), art) });
+/** Aus Backstein. */
+export const klinker = gemauert(BACKSTEIN);
+/** Aus Naturstein, unregelmäßig wie an einer alten Burg. */
+export const bruchstein = gemauert(BRUCHSTEIN);
+/** Aus gerade behauenen Steinen in Lagen. */
+export const quader = gemauert(QUADER);
 /** Teil, für das der Ort bekannt ist. Es steht rechts am Platz (rechts, weil der Wagen von dort kommt), und davor bleibt es frei. */
 export const bauwerk = (w, d, h, bau) => ({ ...teil(w, d, h, bau), bekannt: true });
 

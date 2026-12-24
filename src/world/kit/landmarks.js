@@ -25,7 +25,8 @@ import { defs, META, BY_PLACE, landmark } from './wahrzeichen-liste.js';
 import { containers, crane, dial, lancet, pinnacle, river, truss } from './wahrzeichen-frankfurt-koeln-hamburg.js';
 import { antenna, baroqueHelm, flatArch, galleryMill, goldDial, millSails } from './wahrzeichen-berlin-bis-hannover.js';
 import { castleHouse, gothicSpire, merlons, voluteGable } from './wahrzeichen-kassel-bis-wiesbaden.js';
-import { cargoPlane, robedFigure, roundTower, strandkorb, wheelRotor, wheelStand } from './wahrzeichen-kueste-alpen-sammel.js';
+import { cargoPlane, robedFigure, strandkorb, wheelRotor, wheelStand } from './wahrzeichen-kueste-alpen-sammel.js';
+import { roundTower } from './burgen.js';
 import './lafamila.js';
 export { landmarkDims } from './wahrzeichen-liste.js';
 export { terrainEdges } from './wahrzeichen-formen.js';
@@ -49,10 +50,6 @@ BY_PLACE.set('Schwangau', ['neuschwanstein', 'alpenGipfel']);
 // Ergänzungen zum Hauptplatz, etwa Berge hinter der Häuserzeile oder die
 // Containerbrücke am Hafen. Ein Platz hat immer nur eine Rückwand.
 const HINTERGRUND = {
-  burgBerg: ['Salzburg', 'Graz', 'Vaduz', 'Feldkirch', 'Reutte (Österreich)', 'Rattenberg', 'Luxemburg', 'Marburg',
-    'Passau', 'Landshut', 'Koblenz', 'Siegen', 'Bacharach', 'St. Goar', 'St. Goarshausen', 'Bingen am Rhein', 'Lahnstein',
-    'Traben-Trarbach', 'Rüdesheim', 'Eisenach', 'Coburg', 'Königstein im Taunus', 'Singen (Hohentwiel)', 'Staufen im Breisgau',
-    'Lörrach', 'Edertal', 'Schriesheim', 'Hilpoltstein', 'Ellwangen'],
   schloss: ['Potsdam', 'Ludwigsburg', 'Karlsruhe', 'Celle', 'Braunschweig', 'Bayreuth', 'Wolfsburg', 'Erlangen',
     'Saarbrücken', 'Münster', 'Bonn', 'Weimar', 'Osnabrück', 'Schwetzingen', 'Prien am Chiemsee'],
   alpenGipfel: ['Bad Hindelang', 'Berchtesgaden', 'Bludenz', 'Davos', 'Genf', 'Gmund am Tegernsee', 'Grindelwald',

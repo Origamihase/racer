@@ -13,7 +13,7 @@
 // Jeder Zufall hängt an stabilen Schlüsseln der Abschnitte (Art, Knoten, Kante, Ort …), nie an IDs: ein neu
 // geplanter Zweig sieht genauso aus wie vorher.
 import * as THREE from 'three';
-import { Trip, J, R as rampR, dR as rampSlope } from '../../game/trip.js';
+import { Trip, J, R as rampR } from '../../game/trip.js';
 import { hashString, mulberry32 } from '../../util.js';
 import { rufe } from '../../ui/errorbox.js';
 import { FramePool } from './frames.js';
@@ -415,7 +415,7 @@ export class XxlWorld {
     let fs = null;
     if (view && isFinite(view.s1)) for (const c of view.secs) if (c.fork && c.fork.forced) fs = c.fork.s;
     if (fs === null) this.abEnd = null;
-    else if (!this.abEnd || this.abEnd.fs !== fs) this.abEnd = { fs, s1: view.s1, openLeft: (sv) => closeLine(fs, sv), rampX: rampR, rampSlope };
+    else if (!this.abEnd || this.abEnd.fs !== fs) this.abEnd = { fs, s1: view.s1, openLeft: (sv) => closeLine(fs, sv) };
     // Anlagen der Anschlussstellen vor der Szenerie (sie hält Abstand von ihnen)
     this.anschluesse.sync(view, T);
     const zsig = (view ? view.frame + ':' + view.s0 + ':' + view.s1 + ':' : '') + this.zones.map((z) => z.type + '@' + Math.round(z.s)).join(',') + '|' + this.boards.map(Math.round).join(',') + '|' + this.anschluesse.list.map((a) => a.key + '@' + Math.round(a.sc)).join(',');
