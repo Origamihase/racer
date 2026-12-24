@@ -22,6 +22,7 @@
 //   (Dasselbe für die Läden, die sonst dort stehen: tools/platzladen-test.mjs. Womit beide prüfen: tools/lib/parkluecke.mjs.)
 import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, kopf, mitUhr, neben, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
 
+const { LADEN_SZENE } = await import('../src/data-platzladen.js');
 const { places } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { buchtOf, squareOf, ZIEL_FENSTER } = await import('../src/world/xxl/plan.js');
@@ -76,6 +77,7 @@ for (const e of einkaeufe) {
 ok(doppelt('Adam: „Ein Stand für Mitleidskäufe“ 🛍️', ['Ein Stand für Mitleidskäufe, Leute.']) && !doppelt('Mitleidskauf auf dem Weihnachtsmarkt! 🛍️🎄', ['Ein Stand für Mitleidskäufe, Leute.']), 'doppelt erkennt ein Zitat nicht');
 
 // --- 2. Parklücke: jeder Ort ------------------------------------------------------------------------------------------
+ok(!/kleingeld/i.test(JSON.stringify([KAUF_TEXT, MARKT_SZENE, LADEN_SZENE])), 'Bei Kartenzahlung ist noch von Kleingeld die Rede');
 const orte = Object.keys(MARKT_ORTE);
 const plaene = new Map();
 const enge = { hinein: Infinity, hinaus: Infinity }; // so nah kommt er den parkenden Autos dabei höchstens
@@ -243,12 +245,12 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     S.g.player.x = 9;
     return S;
   };
-  for (const [name, o, text] of [['im Minus', { money: 5, wallet: -40 }, KAUF_TEXT.minus], ['ohne Kasse', { money: 0.5, wallet: 80 }, KAUF_TEXT.kleingeld]]) {
+  for (const [name, o, text] of [['im Minus', { money: 5, wallet: -40 }, KAUF_TEXT.minus], ['ohne Kasse', { money: 0.5, wallet: 80 }, KAUF_TEXT.kasse]]) {
     const S = geparkt(o);
     S.g.akku.stopOffer = () => true;
     S.step(30);
     ok(!aktion(S.g), name + ': neben der Lücke keine Ersatzaktion anbieten');
-    ok(!S.g.markt.run && S.g.money === o.money && S.log.toast.length === 1 && S.log.toast[0].text === text, `${name}: ${S.log.toast.map((x) => x.text)}${S.g.markt.run ? ', Szene' : ''}`);
+    ok(!S.g.markt.run && !S.log.zahlungen && !S.log.muenzen && S.g.money === o.money && S.log.toast.length === 1 && S.log.toast[0].text === text, `${name}: ${S.log.toast.map((x) => x.text)}${S.g.markt.run ? ', Szene' : ''}`);
     // kommt Geld, steigt er doch noch aus
     S.g.money = 90;
     S.step(1);

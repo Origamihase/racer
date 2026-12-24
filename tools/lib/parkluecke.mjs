@@ -40,11 +40,11 @@ export const abschnitt = (p, start) => {
  */
 export function spiel(secs, plan, { money = 100, wallet = 0, target = -1, speech = null, seed = 7 } = {}) {
   const wartet = [];
-  const log = { toast: [], chat: [], adam: [], welt: [], geld: [], muenzen: 0, weg: [], studio: [] };
+  const log = { toast: [], chat: [], adam: [], welt: [], geld: [], muenzen: 0, zahlungen: 0, weg: [], studio: [] };
   const trip = { s: secs[0].s0, target, cur: { sections: secs }, get section() { return secs.find((c) => trip.s >= c.s0 && trip.s < c.s1) ?? secs[secs.length - 1]; } };
   const g = {
     t: 0, running: true, over: null, money, save: { wallet }, breakdown: {}, tv: null, charging: null, halt: null, funkloch: 0, viewers: 1000, voiceUntil: 0,
-    navi: { target: null, stopping: null }, eco: { cheer: (k) => log.weg.push(k) }, audio: { coin: () => log.muenzen++, pling() {} }, fits: () => true, speech,
+    navi: { target: null, stopping: null }, eco: { cheer: (k) => log.weg.push(k) }, audio: { coin: () => log.muenzen++, kasse: () => log.zahlungen++, pling() {} }, fits: () => true, speech,
     player: { x: 9, speed: 0, get s() { return trip.s; }, set s(s) { trip.s = s; }, get kmh() { return g.player.speed * 3.6; } },
     later: (s, f) => wartet.push({ t: g.t + s, f }),
     chat: (text, name) => log.chat.push({ t: g.t, text, name }),
@@ -299,7 +299,7 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     // gebucht: einmal, der Preis von damals, in dem Augenblick, in dem das Geld auf dem Tresen liegt
     const [kaeufe, drin] = [/Mitleidskauf /, /Drin: /].map((was) => log.toast.filter((x) => x.key === 'mitleid' && was.test(x.text)));
     const preis = 100 - g.money;
-    ok(kaeufe.length === 1 && log.muenzen === 1 && g.gags.mitleid.n === 1 && Math.abs(g.breakdown['Mitleidskäufe'] + preis) < 1e-9 && (e.preis ? preis === e.preis : preis >= billig && preis <= teuer), `${wo}: ${kaeufe.length} Käufe, ${preis} € (${e.preis ?? `${billig}–${teuer}`})`);
+    ok(kaeufe.length === 1 && log.muenzen === 0 && log.zahlungen === 1 && g.gags.mitleid.n === 1 && Math.abs(g.breakdown['Mitleidskäufe'] + preis) < 1e-9 && (e.preis ? preis === e.preis : preis >= billig && preis <= teuer), `${wo}: ${kaeufe.length} Käufe, ${preis} € (${e.preis ?? `${billig}–${teuer}`})`);
     ok(kauf > log.adam[szene.rede.length - 1].t + 0.5 && kauf < log.adam[szene.rede.length].t, `${wo}: gebucht bei ${kauf?.toFixed(1)} s`);
     const zeile = log.chat.find((x) => x.text === (szene.c ?? e.c));
     ok(zeile && zeile.t > kauf + 1 && zeile.t < ende + 2 && log.chat.every((x) => x.t < ende + 3), `${wo}: Der Chat schreibt ${zeile ? `${(zeile.t - kauf).toFixed(1)} s nach dem Kauf` : 'nichts zum Kauf'}`);
@@ -509,6 +509,17 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
       const w = imBild(zumWirt);
       ok(w && Math.max(...w.map(Math.abs)) < 0.5 && luft(0.2, 0.12) > 5 && !davor(auge, zumWirt).length, `${ort}, am Stand spricht jemand ${wo}: bei ${w}, ${luft(0.2, 0.12).toFixed(1)}° neben Mini Adams Kopf, davor ${davor(auge, zumWirt)}`);
     });
+    // Karte, Statuslicht und Gesicht müssen beim Abbuchen auch hochkant im Bild bleiben.
+    M.phase('gabe');
+    S.step(KAUF.zahlt);
+    zeige('Kartenzahlung', (wo) => {
+      for (const o of [mkRun.karte, mkRun.licht]) {
+        const pos = imBild(o.getWorldPosition(new Vector3()));
+        ok(o.visible && pos && Math.max(...pos.map(Math.abs)) < 0.9, `${ort}, ${wo}: ${o === mkRun.licht ? 'Licht' : 'Karte'} bei ${pos}`);
+      }
+      const a = imBild(kopf());
+      ok(a && Math.abs(a[0]) < 0.4 && Math.abs(a[1]) < 0.8, `${ort}, ${wo}: Kopf beim Zahlen bei ${a}`);
+    });
     M.phase('zeigen');
     S.step(0.6);
     zeige('Er zeigt es', (wo, auge, hoch) => {
@@ -546,7 +557,7 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     ok(druck && druck.boundingBox.min.z > 0.035 && druck.boundingBox.min.x < -0.04 && druck.boundingBox.max.x > 0.04, 'Stressstern: das Lächeln gehört auf die Vorderseite');
   }
   ton.length = 0;
-  const gesehen = { geld: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
+  const gesehen = { karte: 0, bezahlt: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
   let weg = 0;
   /** So weit ist die Hand, die am weitesten weg ist, von der Mitte des Dings, das er zeigt. */
   const handWeg = (o) => {
@@ -564,13 +575,32 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     if (inside) continue;
     // (gleich nach dem Schnitt, im Dunkeln, zeichnet die Grafikkarte beides einmal mit, damit es später nicht ruckelt)
     if (M.run.phase === 'aus') {
-      ok(mkRun.ding.visible === kontext.fxState.fade > 0.8 && mkRun.geld.visible === mkRun.ding.visible && (!inhalt || mkRun.inhalt.visible === mkRun.ding.visible), `${wo}: beim Aussteigen ist es bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.ding.visible ? 'da' : 'nicht da'}`);
+      ok(mkRun.ding.visible === kontext.fxState.fade > 0.8 && mkRun.karte?.visible === mkRun.ding.visible && (!inhalt || mkRun.inhalt.visible === mkRun.ding.visible), `${wo}: beim Aussteigen ist es bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.ding.visible ? 'da' : 'nicht da'}`);
       gesehen.dunkel = gesehen.dunkel || mkRun.ding.visible;
       continue;
     }
-    gesehen.geld += mkRun.geld.visible ? 1 : 0;
+    gesehen.karte += mkRun.karte?.visible ? 1 : 0;
+    if (M.run.phase === 'gabe') {
+      const { karte, leser, licht, rahmen, adam } = mkRun;
+      ok(leser?.visible && leser.parent === rahmen && karte?.parent === adam.armR.userData.hand && !mkRun.geld, `${wo}: Karte oder Gerät fehlt oder er gibt die Karte ab`);
+      if (mkRun.ding.visible) {
+        const unten = Math.min(...eckenVon(mkRun.ding).map((v) => leser.worldToLocal(v).y));
+        ok(unten > 0.052 && !karte.visible, `${wo}: Ware am Lesegerät bei ${unten.toFixed(3)} m oder Karte noch draußen`);
+      }
+      if (karte?.visible && leser) {
+        const lokal = (o) => rahmen.worldToLocal(o.getWorldPosition(new Vector3()));
+        const a = lokal(karte);
+        const b = lokal(leser);
+        ok(Math.abs(b.y - MK_STAND.tresen) < 1e-5 && a.y > b.y + 0.05, `${wo}: Gerät oder Karte im Tresen`);
+        ok((licht.material.color.g > licht.material.color.r) === !!M.run.bezahlt, `${wo}: Licht und Buchung passen nicht zusammen`);
+        if (M.run.bezahlt) {
+          if (!gesehen.bezahlt) ok(Math.hypot(a.x - b.x, a.z - b.z) < 0.055 && a.y < b.y + 0.1, `${wo}: Karte bei Zahlung zu weit vom Leser`);
+          gesehen.bezahlt++;
+        }
+      }
+    } else ok(!mkRun.karte?.visible, `${wo}: Er hält die Karte noch beim Zeigen`);
     gesehen.ding += mkRun.ding.visible ? 1 : 0;
-    ok(!mkRun.ding.visible || (gesehen.geld && ['gabe', 'zeigen', 'auspacken', 'ein'].includes(M.run.phase)), `${wo}: Das Mitbringsel ist vor dem Bezahlen da`);
+    ok(!mkRun.ding.visible || (gesehen.karte && ['gabe', 'zeigen', 'auspacken', 'ein'].includes(M.run.phase)), `${wo}: Das Mitbringsel ist vor dem Bezahlen da`);
     if (inhalt) {
       const offen = M.run.offen ? S.g.t - M.run.offen : 0;
       ok(mkRun.inhalt.visible === offen > 0, `${wo}: ${offen.toFixed(2)} s nach dem Aufspringen ist es ${mkRun.inhalt.visible ? 'da' : 'nicht da'}`);
@@ -609,7 +639,7 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     ok(griff[0]?.x === 1 && eng && griff.at(-1).x === 1, 'Stressstern erst zeigen, drücken und wieder loslassen');
     ok(eng && eng.abstand < griff[0].abstand - 0.01 && eng.abstand < griff.at(-1).abstand - 0.01, 'Beim Drücken müssen beide Hände mitgehen');
   }
-  ok(!M.run && !mkRun.on && gesehen.dunkel && gesehen.geld > 8 && gesehen.ding > 20 && gesehen.innen > 8 && (!inhalt || ausgepackt > 20), `${wo}: ${JSON.stringify(gesehen)}, ausgepackt ${ausgepackt}`);
+  ok(!M.run && !mkRun.on && gesehen.dunkel && gesehen.karte > 8 && gesehen.bezahlt > 3 && gesehen.ding > 20 && gesehen.innen > 8 && (!inhalt || ausgepackt > 20), `${wo}: ${JSON.stringify(gesehen)}, ausgepackt ${ausgepackt}`);
   ok(weg < Math.hypot(halb, tief) + 0.05, `„${was.t}“: Eine Hand ist ${(weg * 100).toFixed(0)} cm vom Mitbringsel weg`);
   ok(ton.join() === 'aus,ein', `„${was.t}“: Türen ${ton}`);
 }

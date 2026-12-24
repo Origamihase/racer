@@ -594,7 +594,7 @@ export class StreamGags {
     M.sum += amount;
     g.ui.money(-amount, 'Mitleidskauf');
     g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what.t} · −${fmtCent(amount)}`, 'good', 'mitleid');
-    g.audio.coin();
+    g.audio.kasse();
     g.eco.cheer('mitleid');
     g.hoehepunkt?.();
     return amount;

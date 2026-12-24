@@ -28,7 +28,7 @@ const { LADEN_ARTEN, LADEN_ORTE, LADEN_STUDIO, LADEN_SZENE, ladenDinge } = await
 const { MARKT_ORTE, MARKT_SZENE } = await import('../src/data-weihnachtsmarkt.js');
 const { ARTEN, TAFEL } = await import('../src/world/kit/platzladen-waren.js');
 const { zeilenbreite } = await import('../src/world/kit/leuchtschrift.js');
-const { MITBRINGSEL } = await import('../src/models/mitbringsel.js');
+const { buildMitbringsel, MITBRINGSEL } = await import('../src/models/mitbringsel.js');
 const { MK_SHOTS, mkRun, mkTick } = await import('../src/scenes/marktkauf.js');
 const { estimateSpeech, Speech } = await import('../src/speech.js');
 const { SPIEGEL } = await import('../src/world/spiegel.js');
@@ -47,6 +47,33 @@ const ok = (c, msg) => {
     console.log('FEHLER: ' + msg);
   }
 };
+
+// Der 100er aus Hannover. Die Mitte jeder Scheibe trifft genau eine der 100 Zahlen auf dem Blatt.
+// Die 12 liegt oben und zeigt beim Hochhalten zur Kamera.
+{
+  const w = buildMitbringsel('wuerfel');
+  const druck = w.getObjectByName('zahlen');
+  ok(druck?.material.map?.isTexture, '100er-Würfel ohne den Aufdruck der Zahlen');
+  if (druck) {
+    const { uv, normal } = druck.geometry.attributes;
+    const werte = new Set();
+    let oben = -1, zahl;
+    for (let i = 0; i < uv.count; i++) {
+      const x = uv.getX(i) * 10, y = (1 - uv.getY(i)) * 10;
+      if (Math.abs(x % 1 - 0.5) + Math.abs(y % 1 - 0.5) > 0.001) continue;
+      const n = Math.floor(y) * 10 + Math.floor(x) + 1;
+      ok(n >= 1 && n <= 100 && !werte.has(n), '100er-Würfel, doppelte oder falsche Zahl ' + n);
+      werte.add(n);
+      if (normal.getY(i) > oben) {
+        oben = normal.getY(i);
+        zahl = n;
+      }
+      if (n === 12) ok(normal.getZ(i) > 0.1, '12 vom Auge weggedreht');
+    }
+    ok(werte.size === 100 && zahl === 12 && oben > 0.96, `100er-Würfel mit ${werte.size} Zahlen und ${zahl} oben`);
+  }
+  w.traverse((q) => q.geometry?.dispose());
+}
 
 /** Eine Durchfahrt durch den Ort key, mit dem Laden an der Parklücke. */
 const ORT = new Map();

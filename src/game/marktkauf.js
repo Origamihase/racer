@@ -44,7 +44,7 @@ import { ANSAGE } from './studio.js';
 /**
  * Takt der Szene (Sekunden): aus – Mini Adam steigt aus (schnitt: so lange blendet das Bild ab), pause – zwischen zwei
  * Sätzen, stumm – redet da noch jemand anders, kommt ein Satz spätestens dann als Untertitel ohne Stimme, laenger – so viel
- * langsamer als geschätzt darf eine echte Stimme sein, gabe – Geld und Ware wechseln über den Tresen (zahlt: der
+ * langsamer als geschätzt darf eine echte Stimme sein, gabe – mit Karte zahlen, dann die Ware nehmen (zahlt: der
  * Augenblick, in dem gebucht wird), zeigen – so lange hält er es nach seinem Satz noch hoch, ein – er steigt wieder ein.
  */
 export const KAUF = { aus: 1.3, schnitt: 0.42, pause: 0.3, stumm: 4, laenger: 2.5, gabe: 1.9, zahlt: 0.95, zeigen: 0.9, ein: 1.1 };
@@ -100,8 +100,8 @@ export const KAUF_TEXT = {
   vorn: '🅿️ {wo} in {m} m rechts · neben der Lücke anhalten',
   hier: '🅿️ {wo} · neben der freien Lücke anhalten',
   taste: '🅿️ {wo} · {taste}',
-  minus: '🛍️ Kein Kleingeld: Im Minus gibt es keinen Mitleidskauf',
-  kleingeld: '🛍️ Kein Kleingeld für einen Mitleidskauf',
+  minus: '🛍️ Zahlung fehlgeschlagen – das Konto ist im Minus',
+  kasse: '🛍️ Zahlung fehlgeschlagen – die Streamkasse reicht nicht',
   drin: '🛍️ Drin: {t}',
 };
 
@@ -249,7 +249,7 @@ export class Marktkauf {
     // Ohne Angebot gibt es keinen Knopf. Den Grund schon beim Anhalten nennen.
     if (hier && !genug && !this.arm.has(hier.sec)) {
       this.arm.add(hier.sec);
-      g.ui.toast(shopLocked(kontoStand(g.save?.wallet, g.money)) ? KAUF_TEXT.minus : KAUF_TEXT.kleingeld, 'bad', 'marktkauf');
+      g.ui.toast(shopLocked(kontoStand(g.save?.wallet, g.money)) ? KAUF_TEXT.minus : KAUF_TEXT.kasse, 'bad', 'marktkauf');
     }
     if (hier || !genug || this.tipped.has(o.sec)) return;
     if (Math.abs(g.player.speed) < PARK.langsam || (o.d >= PARK.nah && this.laut(o.sec))) {
