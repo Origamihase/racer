@@ -36,6 +36,9 @@ Auch [auf den Feldern](plan/GEGENDEN.md#was-auf-den-äckern-wächst) wächst, wa
 Hopfen am hohen Draht in der Hallertau, Lavendel in der Provence. Der Mais steht über Kopf, das Korn hüfthoch.
 [Auf den Weiden](plan/GEGENDEN.md#was-auf-den-weiden-steht) stehen die Tiere der Gegend, alle aus Plüsch: Schwarzbunte
 in der Marsch, Heidschnucken in der Heide, Hochlandrinder in Schottland, und in Polen nisten Störche.
+Und [die Dörfer am Straßenrand](plan/GEGENDEN.md#die-dörfer) sind gebaut wie dort: Reetdächer in der Marsch, Fachwerk in Hessen,
+Falunrot in Schweden, Trulli in Apulien und rote Scheunen in Wisconsin. Berge, Wälder und Felder folgen auch in Übersee
+echten Höhen- und Satellitendaten.
 Die Tasten <kbd>V</kbd> und <kbd>F</kbd> wechseln die Perspektive und schalten das Vollbild um.
 Mit <kbd>F8</kbd> erscheinen oben links die gerenderten Bilder pro Sekunde und die interne Auflösung.
 Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerenderten Pixeln verwenden.
