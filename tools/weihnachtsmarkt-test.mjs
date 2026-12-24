@@ -18,8 +18,8 @@
 //      Großstädten lässt ihnen die Allee das ganze Jahr Platz, dort sind es immer wenigstens zwei davor und zwei dahinter.
 //   6. Das Spiel stellt die Marktzeit vor jeder Fahrt ein, und der Ort baut danach.
 //   7. Der Chat: Was er dort schreibt, kommt nur am Markt und nur zur Marktzeit, die erste Zeile sofort.
-//   8. Mitleidskauf: Vom Halt einer Folge BrunnenTV aus erreicht Mini Adam in jedem der 33 Orte die Hütten, außerhalb der
-//      Marktzeit nicht (Teil von 3; was er kauft, prüfen fundstuecke-test und streamgags-test).
+//   8. Mitleidskauf: Neben dem Markt kauft Mini Adam nicht nebenbei ein, davor und dahinter wie sonst auch (Teil von 3; was
+//      er kauft, prüfen fundstuecke-test und streamgags-test, die Szene marktkauf-test).
 //   9. Die Parklücke am Bordstein ist immer frei; an der ersten Hütte bleibt vor dem Tresen Platz für Mini Adam und seine
 //      Kiste (Teil von 3; die Szene selbst und das Ein- und Ausparken prüft marktkauf-test).
 //  10. Davor und dahinter parken Autos wie überall im Ort (der Besitzer: „Bei den Weihnachtsmärkten sollen einige Autos
@@ -252,9 +252,10 @@ for (const key of orte) {
   for (const start of [false, true]) {
     const wo = `${key}${start ? ' (Startort)' : ''}`;
     const sec = abschnitt(p, start);
-    const ohne = townPlan(city, sec);
+    // (ohne: weder Markt noch Laden; was außerhalb der Zeit dort steht, prüft platzladen-orte-test)
+    const ohne = townPlan(city, sec, null);
     const mit = townPlan(city, sec, 'winter');
-    ok(!ohne.markt && !ohne.items.some((it) => /^(xmas|advent)/.test(it.name)), `${wo}: Weihnachtsmarkt außerhalb der Zeit`);
+    ok(!ohne.markt && !ohne.items.some((it) => /^(xmas|advent|platz[A-Z])/.test(it.name)), `${wo}: ohne Markt steht dort trotzdem etwas`);
     const M = mit.markt;
     if (!M) {
       ok(false, `${wo}: kein Markt im Plan`);
@@ -316,8 +317,8 @@ for (const key of orte) {
       lichter++;
     }
     // die Parklücke: dort, wo Straße und Wagen sie auch erwarten (plan.js buchtOf), und immer frei
-    const b = buchtOf(sec, 'winter');
-    ok(B && b && Math.abs(B.u0 + sec.s0 - b.s0) < 1e-9 && Math.abs(B.u1 + sec.s0 - b.s1) < 1e-9 && Math.abs(B.u0 - (sq.u0 + sq.u1) / 2 - BUCHT.ab) < 1e-9 && !buchtOf(sec, ''), `${wo}: Parklücke ${JSON.stringify(B)} im Ort, ${JSON.stringify(b)} auf der Straße`);
+    const b = buchtOf(sec);
+    ok(B && b && Math.abs(B.u0 + sec.s0 - b.s0) < 1e-9 && Math.abs(B.u1 + sec.s0 - b.s1) < 1e-9 && Math.abs(B.u0 - (sq.u0 + sq.u1) / 2 - BUCHT.ab) < 1e-9, `${wo}: Parklücke ${JSON.stringify(B)} im Ort, ${JSON.stringify(b)} auf der Straße`);
     const drin = mit.items.filter((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.05 && flachTrifft(aabb(it.fp.thin ?? it.fp), [STREET.curbR - 0.4, BUCHT_RAND, -B.u1, -B.u0]));
     ok(!drin.length, `${wo}: in der Parklücke steht ${drin.map((it) => it.name)}`);
     // die geparkten Autos davor und dahinter: gerade, mit der Nase voraus, auf dem Streifen hinter dem Bordstein. Hinter dem
@@ -406,7 +407,9 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
     } catch {
       // (was nach dem Bau des Orts kommt, braucht die ganze Welt; hier zählt nur sein Plan)
     }
-    ok(gebaut.length === 1 && !!gebaut[0].markt === !!an && (!an || gebaut[0].markt.huetten.every((h) => h.name.endsWith('Warm') === (an === 'herbst'))), `Towns.marktzeit „${an}“: Plan ${gebaut.length ? (gebaut[0].markt ? 'mit' : 'ohne') : 'fehlt'} Markt`);
+    // (außerhalb der Zeit steht dort ein Laden, platzladen-orte-test)
+    const da = gebaut[0]?.markt;
+    ok(gebaut.length === 1 && da && !!da.laden === !an && (!an || da.huetten.every((h) => h.name.endsWith('Warm') === (an === 'herbst'))), `Towns.marktzeit „${an}“: Plan ${gebaut.length ? (da ? (da.laden ?? 'mit Markt') : 'ohne beides') : 'fehlt'}`);
   }
   const fahrt = readFileSync(new URL('../src/main/fahrt.js', import.meta.url), 'utf8');
   const start = fahrt.slice(fahrt.indexOf('export function xxlStart'));

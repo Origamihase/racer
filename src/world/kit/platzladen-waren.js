@@ -185,7 +185,7 @@ const glas = (b, x, y, z, inhalt, r = 0.1, h = 0.24) => {
   b.F.lathe(x, y + h * 0.88, z, [[r * 0.84, 0], [r * 0.84, h * 0.1], [r * 0.2, h * 0.16], [r * 0.2, h * 0.24]], PAL.red, { seg: 10 });
 };
 const tasse = (b, x, y, z, col, r = 0.055) => {
-  b.F.lathe(x, y, z, [[r * 1.7, 0], [r * 1.8, 0.014], [r * 0.6, 0.016], [r * 0.9, 0.05], [r, 0.1]], [WEISS, WEISS, col, col], { seg: 10, top: false, bottom: true });
+  b.F.lathe(x, y, z, [[r * 1.7, 0], [r * 1.8, 0.014], [r * 0.6, 0.016], [r * 0.9, 0.05], [r, 0.1], [r * 0.88, 0.1], [r * 0.86, 0.088]], [WEISS, WEISS, col, col, col, col], { seg: 10, top: false, bottom: true });
   b.F.disc(x, y + 0.09, z, r * 0.94, 0x6b3f24, { up: true, seg: 10 });
 };
 const schachtel = (b, x, y, z, w, h, d, col, band) => {
@@ -273,7 +273,8 @@ export const ARTEN = {
         F.rod([-1.0 + s * 0.15, TRESEN + 0.22, 0.25], [-1.0 + s * 0.15, TRESEN + 0.2, 0.41], 0.016, 0x5a4030, { seg: 5, caps: true });
         tasse(b, -1.0 + s * 0.15, TRESEN + 0.05, 0.26, WEISS, 0.045);
       }
-      reihe(4, 0.54, (x) => F.lathe(x, TRESEN + 0.43, 0.02, [[0.035, 0], [0.05, 0.08]], WEISS, { seg: 7, top: false }), -1.0);
+      // (die Tassen obendrauf stehen auf dem Kopf)
+      reihe(4, 0.54, (x) => F.lathe(x, TRESEN + 0.43, 0.02, [[0.05, 0], [0.035, 0.08]], WEISS, { seg: 7 }), -1.0);
       F.lathe(0.96, TRESEN, 0.1, [[0.13, 0], [0.03, 0.03], [0.03, 0.09], [0.25, 0.11], [0.25, 0.125]], WEISS, { seg: 14 });
       F.lathe(0.96, TRESEN + 0.125, 0.1, [[0.19, 0], [0.19, 0.06], [0.19, 0.08], [0.19, 0.15], [0.17, 0.17]], [0x7a4a2a, 0xf6e3b8, 0x7a4a2a, 0x5a3420], { seg: 14 });
       for (let i = 0; i < 6; i++) F.ball(0.96 + Math.sin(i * 1.047) * 0.13, TRESEN + 0.315, 0.1 + Math.cos(i * 1.047) * 0.13, 0.028, PAL.red, { ws: 6, hs: 3 });
@@ -291,8 +292,8 @@ export const ARTEN = {
       F.rod([-0.18, 0.4, -0.02], [0.02, 1.36, 0.04], 0.035, PAL.red, { seg: rund(b, 4, 8), caps: 'end' });
       b.xf([0.36, 0.42, 0.18], [0.1, 0.15, 1.2], 1, () => banane(b, 0.92, b.lod ? { je: 1, ecken: 4 } : { je: 5, ecken: 8 }));
       if (b.lod) return;
-      for (const h of [0.5, 0.74, 0.98, 1.2]) F.rod([-0.18 + (h - 0.4) * 0.208, h, -0.02 + (h - 0.4) * 0.0625], [-0.18 + (h - 0.34) * 0.208, h + 0.07, -0.02 + (h - 0.34) * 0.0625], 0.037, WEISS, { seg: 8 });
-      F.rbox(-0.08, -0.06, 0, 0.74, 0.07, 0.6, 0.1, CITY.wood, { seg: 2, bottom: true });
+      for (const h of [0.5, 0.74, 0.98, 1.2]) F.rod([-0.18 + (h - 0.4) * 0.208, h, -0.02 + (h - 0.4) * 0.0625], [-0.18 + (h - 0.34) * 0.208, h + 0.07, -0.02 + (h - 0.34) * 0.0625], 0.042, WEISS, { seg: 8, caps: true });
+      F.rbox(-0.08, -0.06, 0, 0.74, 0.08, 0.6, 0.1, CITY.wood, { seg: 2, bottom: true });
     },
   },
   Kiosk: {
@@ -318,7 +319,7 @@ export const ARTEN = {
       [-1.26, -1.0, -0.74, 0.74, 1.0, 1.26].forEach((x, i) => {
         const c = [PAL.red, 0xf2b632, 0x3f8fd0, 0x4fae6a, PAL.orange, 0xb07cc6][i];
         F.box(x, LADEN.sturz - 0.36, -0.12, 0.2, 0.3, 0.07, c);
-        for (const s of [-1, 1]) F.box(x, LADEN.sturz - (s > 0 ? 0.075 : 0.38), -0.12, 0.2, 0.022, 0.018, WEISS);
+        for (const s of [-1, 1]) F.box(x, LADEN.sturz - (s > 0 ? 0.075 : 0.38), -0.12, 0.206, 0.022, 0.018, WEISS);
         for (const s of [1, -1]) b.at(x, LADEN.sturz - 0.2, -0.12, s > 0 ? 0 : Math.PI, () => F.disc(0, 0, 0.038, 0.06, 0xf6e3b8, { seg: 8 }));
       });
       reihe(12, 2.6, (x, i) => dose(b, x, REGAL[1], REGAL_Z + 0.03, [PAL.red, 0x3f8fd0, 0xf2b632, 0x4fae6a][i % 4], 0.17, 0.052));
@@ -383,7 +384,7 @@ export const ARTEN = {
       for (const s of [-1, 1]) {
         F.box(s * 1.06, 0.14, 0.33, 0.9, 0.42, 0.42, CITY.wood, { skip: 'tb' });
         F.quad([s * 1.06 - 0.45, 0.5, 0.54], [s * 1.06 + 0.45, 0.5, 0.54], [s * 1.06 + 0.45, 0.5, 0.12], [s * 1.06 - 0.45, 0.5, 0.12], 0x5a4030);
-        F.box(s * 1.06, 0.3, 0.545, 0.9, 0.03, 0.012, CITY.woodDark, { skip: 'k' });
+        F.box(s * 1.06, 0.3, 0.545, 0.91, 0.03, 0.012, CITY.woodDark, { skip: 'k' });
         for (let i = 0; i < 9; i++) {
           const c = [0x3f6fa8, 0xe8d9b8, 0xb5443a, 0x4f8a8b, 0xe9b84a, 0x7a4a6e][(i * 5 + (s > 0 ? 2 : 0)) % 6];
           b.xf([s * 1.06 - 0.36 + i * 0.09, 0.5, 0.34], [-0.12, 0, 0], 1, () => {
@@ -522,7 +523,7 @@ export const ARTEN = {
     farben: [0x4fae6a, WEISS], innen: 0xe9efc8, schild: ['veg', 2.66],
     waren(b) {
       const { F } = b;
-      // Stiegen vor der Brüstung, jede auf ihrem Bock
+      // Stiegen vor der Brüstung, jede auf ihrem schrägen Bock
       const ware = [
         () => fruechte(b, 0.44, 0.4, 0.085, [OBST.tomate]),
         () => fruechte(b, 0.44, 0.4, 0.088, [OBST.orange]),
@@ -532,7 +533,7 @@ export const ARTEN = {
         () => fruechte(b, 0.44, 0.4, 0.086, [OBST.apfel, OBST.tomate]),
       ];
       [-1.31, -0.82, 0.82, 1.31].forEach((x, i) => {
-        F.box(x, 0.14, 0.24, 0.42, 0.34, 0.24, CITY.woodDark, { skip: 'tb' });
+        b.at(x, 0, 0, -Math.PI / 2, () => F.extrude([[0.13, 0.14], [0.42, 0.14], [0.42, 0.516], [0.13, 0.656]], -0.21, 0.21, CITY.woodDark));
         stiege(b, x, 0.68, 0.36, 0.46, 0.42, 0.45, ware[i]);
       });
       // links Bananen und Salat, rechts die Waage
@@ -566,7 +567,8 @@ export const ARTEN = {
     farben: [PAL.red, WEISS], innen: 0xfbe6c4, schild: ['doner', 3.0],
     waren(b) {
       const { F } = b;
-      // der Spieß drinnen, auf dem Tresen Pommes, Soßen und ein Stapel Fladen
+      // der Spieß drinnen auf seinem Schrank, auf dem Tresen Pommes, Soßen und ein Stapel Fladen
+      F.box(1.02, 0.14, -1.2, 0.5, 0.77, 0.5, PAL.steel, { skip: 'b' });
       F.cyl(1.02, 0.9, -1.2, 0.22, 0.22, 0.06, PAL.steel, { seg: 12 });
       const lagen = Array.from({ length: 13 }, (_, i) => [(0.13 + 0.011 * i) * (i % 2 ? 1.06 : 0.97), i * 0.065]);
       F.lathe(1.02, 0.96, -1.2, [...lagen, [0.16, 0.84]], lagen.map((_, i) => [0xb07040, 0x8f5230, 0xc08a56][i % 3]), { seg: 11, crease: -1 });
@@ -761,10 +763,13 @@ export const ARTEN = {
       b.xf([0, 0.02, 0], [0, 0, -0.12], 1, () => {
         const [ra, ri, y] = [0.54, 0.27, 0.66];
         F.extrude([...bogen(ra, 0, Math.PI, y), [-ra, 0.3], [-ri, 0.3], ...bogen(ri, Math.PI, 0, y), [ri, 0.3], [ra, 0.3]], -0.15, 0.15, PAL.red, { crease: 0.6 });
-        for (const s of [-1, 1]) F.box((s * (ra + ri)) / 2, 0.02, 0, ra - ri, 0.281, 0.3, 0xd6dde2);
+        for (const s of [-1, 1]) F.box((s * (ra + ri)) / 2, 0.02, 0, ra - ri + 0.012, 0.29, 0.312, 0xd6dde2);
         if (b.lod) return;
         // Funken an den Polen
-        for (const [x, y0, r] of [[-0.62, 0.02, 0.09], [0.66, 0.12, 0.08], [0, 0.16, 0.1]]) b.at(x, y0 + 0.06, 0.1, 0, () => F.extrude(Array.from({ length: 8 }, (_, i) => [Math.sin((i / 8) * TAU) * (i % 2 ? r * 0.3 : r), Math.cos((i / 8) * TAU) * (i % 2 ? r * 0.3 : r)]), -0.015, 0.015, PAL.signYellow));
+        for (const [x, y0, r] of [[-0.5, 0.13, 0.13], [0.49, 0.2, 0.11]]) {
+          const stern = Array.from({ length: 10 }, (_, i) => [Math.sin((i / 10) * TAU) * (i % 2 ? r * 0.42 : r), Math.cos((i / 10) * TAU) * (i % 2 ? r * 0.42 : r)]);
+          b.at(x, y0, 0.15, 0, () => F.extrude(stern.reverse(), 0, 0.03, PAL.signYellow));
+        }
       });
     },
   },

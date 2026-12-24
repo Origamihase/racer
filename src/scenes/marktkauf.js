@@ -36,8 +36,8 @@ import { aussteigen, playerCam } from './aussteigen.js';
  */
 export const MK_SHOTS = {
   totale: { pos: [1.5, 1.75, 6.4], look: [-0.75, 1.2, 0.6], fov: 46, quer: 40, hin: [-0.25, 0, -0.5] },
-  // (der Laden trägt sein Zeichen auf dem Dach: Dafür steht sie weiter weg und schaut höher)
-  laden: { pos: [1.75, 1.6, 7.9], look: [-0.7, 1.72, 0.6], fov: 46, quer: 42, hin: [-0.3, 0.05, -0.8] },
+  // (der Laden trägt sein Zeichen auf dem Dach, im Norden bis fast 6 m hoch: Dafür steht sie weiter weg und schaut höher)
+  laden: { pos: [1.75, 1.5, 8.4], look: [-0.7, 2.5, 0.6], fov: 48, quer: 42, hin: [-0.3, 0.05, -0.6] },
   adam: { pos: [0.12, 1.66, 0.38], look: [0, 1.38, 1.62], fov: 44, quer: 42, hin: [-0.05, 0, 0.12] },
   stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
   gegen: { pos: [0.8, 1.62, -0.7], look: [0, 1.45, 0], fov: 44, quer: 44, hin: [0, 0, 0.05] },

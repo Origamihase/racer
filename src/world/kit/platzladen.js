@@ -212,7 +212,7 @@ const BAUWEISE = {
       }
       seiten(b, (br) => {
         b.win(0, 1.3, br - 0.7, 0.8, { cross: 1, frame: WEISS });
-        F.box(0, 0.14, 0.012, br, 0.22, 0.04, akzent, { skip: 'kb' });
+        F.box(0, 0.14, 0.012, br + 0.02, 0.22, 0.04, akzent, { skip: 'kb' });
       });
     }
     hintertuer(b, akzent, WEISS);
