@@ -584,6 +584,8 @@ const adams = [tesla.adam, facecam.adam];
 game.onMood = adamMood;
 // haarscharf überholt (Game.onNearMiss): ein kurzer Impuls am Gamepad oder Handy
 game.onFeel = (k, ms) => input.rumble(k, ms);
+// Läuft im Autoradio gerade etwas? (FACTS radio: Der Chat fragt nur dann, was es ist)
+game.radioSpielt = () => radio.status === 'an';
 
 // --- Zustände ------------------------------------------------------------------
 let state = 'loading';

@@ -440,7 +440,11 @@ export class Memes {
       this.inselradio = true;
       g.later(this.between(8, 11), () => {
         g.ui.toast(`📻 ${INSELRADIO.name}: ${INSELRADIO.gruss}`, 'info', 'radio');
-        for (let i = 0; i < 2; i++) g.later(1.5 + i * this.between(1, 2), () => this.say(this.pick(INSELRADIO.chat)));
+        const lines = INSELRADIO.chat.slice();
+        for (let i = 0; i < 2; i++) {
+          const text = lines.splice(Math.floor(this.rnd() * lines.length), 1)[0];
+          g.later(1.5 + i * this.between(1, 2), () => this.say(text));
+        }
       });
     }
   }

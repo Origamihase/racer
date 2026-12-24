@@ -432,6 +432,7 @@ export class Game {
     // Verkehr aus Sicht des Chats: hängt Mini Adam hinter jemandem fest? (siehe watchTraffic)
     this.trafficT = 0;
     this.stuck = false;
+    this.stauT = -99; // wann er das zuletzt tat (FACTS zuegig)
     this.stuckChatT = 0;
     // Stimmen: bis wann OMI oder eine Durchsage zu hören ist (Spielzeit; das Sprachstudio: studio.until)
     this.voiceUntil = 0;

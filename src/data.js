@@ -641,7 +641,7 @@ export const CHAT = {
     '[ort] Nils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
     '[wagen] Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
     '[ort] Falsche Bude? 😂', '[ziel] Wer hat das Navi so eingestellt', 'Adam, schreib mal eine Zahl in den Chat',
-    'Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
+    '[radio] Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
     'Bin grad rein. Ist das live? … steht ja auf der Kappe 😅',
     'Läuft bei mir auf dem Fernseher. Ganz ohne Universalfernbedienung 📺', 'Hallo Mama! 👋 Sie guckt mit',
     'Hugo, wie lange geht der Stream heute?', 'James hat heute viel zu tun',

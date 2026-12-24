@@ -223,6 +223,7 @@ export class StreamPart {
       }
     }
     this.stuck = stuck && p.kmh < 125;
+    if (this.stuck) this.stauT = this.t;
     if (this.stuck && this.eco.stuckT > 9 && this.t > this.stuckChatT) {
       this.stuckChatT = this.t + 25;
       this.chat(this.chatLine(CHAT.stuck));
@@ -452,10 +453,12 @@ export class StreamPart {
    * Math.random – der übrige Stream bleibt, wie er war). (Code-Audit 11 R47-E2, 20.12.2026: Die Discord-Fans gaben das
    * seit R20-D2 nur einmal, ein gewürfelter Name konnte es zweimal – Keim 1037, 40 min: „Neuer VIP im Live-Bereich:
    * Erdbeerkuchen“ nach 495 und 1637 s, und der Abspann nannte „neue VIPs 40“ in der Statistik, „Neue VIPs · 39 VIPs“
-   * unter „Danke an“.)
+   * unter „Danke an“.) Groß- und Kleinschreibung zählt nicht, wie auf Twitch. (R76-A1, 24.12.2026: Kakao_mit_Sahne
+   * spendete 75 €, zwei Minuten später hieß es „Willkommen, kakao mit sahne“.)
    */
   einmalig(name, schon) {
-    for (let k = 0; schon.includes(name) && k < 100; k++) name = viewerNameAt(schon.length * 7919 + k);
+    const da = new Set(schon.map((n) => n.toLowerCase()));
+    for (let k = 0; da.has(name.toLowerCase()) && k < 100; k++) name = viewerNameAt(schon.length * 7919 + k);
     return name;
   }
 

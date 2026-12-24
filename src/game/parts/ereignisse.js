@@ -184,6 +184,9 @@ export const FACTS = {
   // cockpit: Das Bild zeigt das Cockpit, also auch OMI und den Mittelbildschirm – nicht den Wagen von der Drohne aus oder
   // an der Ladesäule. (Code-Audit 11 R74-A3, 24.12.2026: „Wann wieder Drohne?“ schrieb der Chat auch, während sie flog)
   cockpit: (g) => FACTS.wagen(g) && !g.charging && !g.drohne,
+  // radio: Im Tesla läuft gerade ein Sender oder ein Lied (main.js radioSpielt). (Code-Audit 11 R76-A2, 24.12.2026: „Was
+  // läuft da im Radio?“ fragte der Chat auch, wenn es aus war – und jede Fahrt beginnt mit ihm aus)
+  radio: (g) => !!g.radioSpielt?.() && !g.radioStumm,
   // amziel: die Folge läuft am erreichten Navi-Ziel – nicht unterwegs (Taste B) und nicht am Brunnen des Zwischenstopps
   // (beide way: Die Runde läuft weiter, das Ziel steht noch im Navi). (Code-Audit 11 R38-D1, 20.12.2026: „Brunnen
   // gesichtet, Ziel erreicht, alles richtig gemacht“ kam in rund jeder fünften Folge unterwegs.)
@@ -303,7 +306,9 @@ export const FACTS = {
   // zuegig: Er fährt gerade so flott, wie es hier geht (Autobahn ab 100 km/h, sonst fast das Limit) – für alles, was vom
   // Tempo schwärmt. (Code-Audit 11 R70-A17, 23.12.2026: Die Laune einer schnellen Runde hält noch gut zwei Minuten vor.
   // „Flott! Höchsttempo!“ stand darum auch bei 73 km/h auf der Autobahn im Chat, einmal gleich hinter „Trödel-Adam 🐌“)
-  zuegig: (g) => FACTS.faehrt(g) && (g.player.kmh >= TROEDELT.kmh || g.haeltLimit()),
+  // Und erst, wenn er seit 20 s hinter niemandem mehr festhängt: Der Abstand kommt und geht. (R76-A3, 24.12.2026: „Heute
+  // im Expresstempo 🚀“ stand fünf Sekunden hinter „Jetzt sind wir auch vollwertiges Mitglied dieser Schlange“)
+  zuegig: (g) => FACTS.faehrt(g) && g.t - g.stauT > 20 && (g.player.kmh >= TROEDELT.kmh || g.haeltLimit()),
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),
   folge: (g) => g.ds.just('folge'),

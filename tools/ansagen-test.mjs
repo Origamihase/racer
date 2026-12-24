@@ -1316,6 +1316,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // (OMI, der Mittelbildschirm und der Wunsch nach der Drohne: nur, solange das Bild das Cockpit zeigt. Code-Audit 11
       // R74-A3, 24.12.2026)
       [/\bWann wieder Drohne\b|\bOMI guckt\b|\bRückfahrkamera an\b/, ['cockpit']],
+      // (nach dem Lied fragt nur, wer eins hört: Code-Audit 11 R76-A2, 24.12.2026)
+      [/\b(läuft|spielt)\b.*\bRadio\?/, ['radio']],
       // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
       // Keller hat WLAN, alle bleiben dran“, sagte das Sprachstudio bei schlechtester Laune, und sie gingen)
       [/\bZuschauer(zahl)? (steht|hält|stabil)\b|^Zahl steht\b|\bwerden nicht weniger\b|\balle bleiben dran\b/i, ['stabil']],
@@ -1684,6 +1686,56 @@ function folgenMitschreiben(game, log, seed, episodes) {
   ok(wechsel.join(' ') === "view = 'cockpit'; view = v;", `Ansicht: main.js wechselt sie am Spiel vorbei (${wechsel.join(' ')})`);
 }
 
+// --- Stichwort radio: nur, solange im Tesla etwas läuft · zuegig: nicht gleich hinter dem Stau -------------------------
+// (Code-Audit 11 R76-A2 und A3, 24.12.2026, beim Mitlesen einer Fahrt nach Mainz: „Was läuft da im Radio?“ bei
+// ausgeschaltetem Radio, und „Heute im Expresstempo 🚀“ fünf Sekunden hinter „vollwertiges Mitglied dieser Schlange“)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const frage = '[radio] Was läuft da im Radio?';
+  ok(!g.fits(frage), 'Stichwort radio: gilt, obwohl das Radio nie an war');
+  for (const [an, stumm] of [[true, false], [true, true], [false, false]]) {
+    g.radioSpielt = () => an;
+    Object.assign(g, { funkloch: stumm ? 3 : 0, funklochStumm: stumm });
+    ok(g.fits(frage) === (an && !stumm), `Stichwort radio: Radio ${an ? 'an' : 'aus'}${stumm ? ', aber stumm' : ''}, und es gilt ${an && !stumm ? 'nicht' : 'trotzdem'}`);
+  }
+  ok(/\bgame\.radioSpielt = \(\) => radio\.status === 'an';/.test(read('src/main.js')), 'main.js sagt dem Spiel nicht, ob im Autoradio etwas läuft');
+  // (ein Wagen 20 m vor ihm, gleich schnell: Er hängt fest. Dann ist die Bahn frei)
+  const p = g.player;
+  Object.assign(g, { offAutobahn: false, roadKind: () => 'ab', funkloch: 0, t: 500 });
+  p.speed = 30;
+  const hin = (cars) => ((g.traffic.cars = cars), (g.trafficT = 0), g.watchTraffic(0.25));
+  const flott = () => g.fits('[zuegig] Heute im Expresstempo 🚀');
+  hin([]);
+  ok(!g.stuck && flott(), 'Stichwort zuegig: gilt bei 108 km/h auf freier Bahn nicht');
+  hin([{ s: p.s + 20, x: p.x, len: 5, speed: 30 }]);
+  ok(g.stuck && !flott(), 'Stichwort zuegig: gilt, während er hinter jemandem festhängt');
+  hin([]);
+  const danach = [5, 15, 25].map((s) => ((g.t = 500 + s), flott()));
+  ok(!g.stuck && danach.join() === 'false,false,true', `Stichwort zuegig: 5, 15 und 25 s nach dem Stau ${danach.join(', ')}`);
+}
+
+// --- Linke Spur: frei nur, solange er sie auch nutzen kann -------------------------------------------------------------
+// (Code-Audit 11 R76-A4, 24.12.2026: Eine Spende schaltete sie 46 m vor seiner Ausfahrt frei, 2 s später war sie wieder zu.
+// Der Chat rief „LINKS IST FREI!!!“, während das Navi ihn nach rechts schickte, und urteilte danach „Schade um die schöne
+// Spur 😅“. Wie weit es bis zur Ausfahrt ist, sagt Trip.bisAbfahrt: tools/trip-test.mjs)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const L = g.left;
+  g.offAutobahn = false;
+  g.player.speed = 35; // 126 km/h
+  const bei = (m, lage) => {
+    g.world.trip().bisAbfahrt = () => m;
+    Object.assign(L, { open: false, next: 0, timer: 40, warned: false, idle: 15, teased: 0 }, lage);
+    g.updateLeftLane(0.1);
+  };
+  const auf = (m) => (bei(m, {}), L.open);
+  const bitte = (m) => (bei(m, { open: true }), L.teased > 0);
+  ok(![46, 1000, 1900].some(auf) && L.next > 0, `Linke Spur: geht ${[46, 1000, 1900].filter(auf).join(' und ')} m vor der Ausfahrt noch auf`);
+  ok([2200, Infinity].every(auf), 'Linke Spur: geht nicht auf, obwohl er sie noch eine halbe Minute nutzen könnte');
+  ok(![13, 990].some(bitte), `Linke Spur: Der Chat bittet ihn ${[13, 990].filter(bitte).join(' und ')} m vor der Ausfahrt noch nach links`);
+  ok([1100, Infinity].every(bitte), 'Linke Spur: Der Chat bittet ihn auch weit vor der Ausfahrt nicht nach links');
+}
+
 // --- Stichwort still: nur, wenn im Chat wirklich kaum jemand schreibt ------------------------------------------------
 // (Code-Audit 11 R70-A12, 23.12.2026, beim Mitlesen: „Im Chat ist es so still, dass man den Akku summen hört“ sagte das
 // Sprachstudio, als in zehn Sekunden zwanzig Zeilen durchliefen, und der Chat nannte sich dabei „wie leergefegt“)
@@ -1835,15 +1887,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // … und wer sich vorstellt oder mit einem Raid dazukommt, war in diesem Stream noch nicht da: kein Wort im Chat (auch nicht
   // in einem Gag, der am Spiel vorbei schreibt), keine Spende, kein Gebot, kein Abo. Umgekehrt verlängert er kein Abo, „schon
   // 7 Monate dabei“ – auch kein Stammgast in seinem ersten Stream, der eben „Zum ersten Mal hier“ schrieb. (Code-Audit 11
-  // R70-A4, 23.12.2026, beim Mitlesen: „heimlich im buero ist zum ersten Mal dabei“, sechs Minuten nach seiner Spende)
+  // R70-A4, 23.12.2026, beim Mitlesen: „heimlich im buero ist zum ersten Mal dabei“, sechs Minuten nach seiner Spende. Und
+  // R76-A1, 24.12.2026: „Willkommen, kakao mit sahne“, zwei Minuten nach der Spende von Kakao_mit_Sahne – auf Twitch ist das
+  // dieselbe Person, also zählt hier Groß- und Kleinschreibung nicht)
   {
+    const klein = (n) => n.toLowerCase();
     const S = makeStream({ seed: 3, driver: DRIVERS.mittel, endless: true });
     const { game: g, log } = S;
     S.step(40 * 60);
     const F = g.fans;
-    const da = () => new Set([...log.chat.map((c) => c.name), ...F.vips, ...F.abos, ...[F.donors, F.bids, F.gifts].flatMap((m) => Object.keys(m))]);
+    const da = () => new Set([...log.chat.map((c) => c.name), ...F.vips, ...F.abos, ...[F.donors, F.bids, F.gifts].flatMap((m) => Object.keys(m))].map(klein));
     const vorher = da();
-    const dabei = (liste) => liste.filter((n) => vorher.has(n));
+    const dabei = (liste) => liste.filter((n) => vorher.has(klein(n)));
     const neue = [];
     for (let i = 0; i < 300; i++) {
       Object.assign(g.studio, { greetIn: 0, greet: null });
@@ -1852,7 +1907,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const c = log.chat.slice(n).find((x) => passt(neu, x.text));
       if (c) neue.push(c.name);
     }
-    ok(neue.length === 300 && new Set(neue).size === 300, `Neue im Chat: ${neue.length} von 300 stellten sich vor, ${new Set(neue).size} verschiedene`);
+    ok(neue.length === 300 && new Set(neue.map(klein)).size === 300, `Neue im Chat: ${neue.length} von 300 stellten sich vor, ${new Set(neue.map(klein)).size} verschiedene`);
+    ok(klein(g.einmalig('kakao_mit_sahne', ['Kakao_mit_Sahne'])) !== 'kakao_mit_sahne', 'einmalig: kakao_mit_sahne gilt neben Kakao_mit_Sahne als neu');
     ok(vorher.size > 500 && !dabei(neue).length, `Neue im Chat: ${dabei(neue).length} von 300 waren nach 40 Minuten längst da (${dabei(neue).slice(0, 4).join(', ')})`);
     // (die Raids: Ihre Leute kommen aus dem Chat eines anderen)
     const leute = [...DATA.CREW_LINES.kleinLeute, ...RAIDER.flatMap((r) => r.leute)].map(muster);
@@ -1866,7 +1922,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const k = log.chat.length;
     for (let i = 0; i < 300; i++) g.onStream({ type: 'sub', kind: 'resub', months: 7, tier: 1, amount: 4.99 });
     const treu = log.chat.slice(k).filter((c) => c.bot === 'james').map((c) => /^(\S+) verlängert das Abo/.exec(c.text)?.[1]).filter(Boolean);
-    const beides = treu.filter((x) => neue.includes(x) || mit.includes(x));
+    const eben = new Set([...neue, ...mit].map(klein));
+    const beides = treu.filter((x) => eben.has(klein(x)));
     ok(treu.length > 250 && !beides.length, `Abos: ${beides.length} von ${treu.length} Verlängerungen kommen von jemandem, der eben erst dazukam (${beides.slice(0, 4).join(', ')})`);
     const zieht = () => Array.from({ length: 60 }, () => g.stamm.resub()).filter(Boolean).length;
     const erst = zieht();

@@ -28,6 +28,7 @@
 //      Und das Gedächtnis dahinter (Game.tvFresh, auch für Grüße und OMI-Sätze der Folgen): Sind alle Sätze eines kleinen
 //      Vorrats schon gefallen, kommt immer der, der am längsten her ist, nicht wieder der erste (R65-A5).
 //  11. Sammelaktionen (R66-A12): Es gibt vier, und nie ist die nächste dieselbe wie die letzte.
+//  12. Radio Nordfriesland (R76-A5): Auf seinen Gruß antworten zwei, und zwar verschieden.
 //   node tools/wiederholung-test.mjs
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
@@ -36,10 +37,11 @@ import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
 import { TAKT } from '../src/game/navi.js';
 import { AKTIONEN, CHAT, MEGAFON_WUENSCHE, SAMMELAKTIONEN, STAMM, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
-import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
+import { FLEETBALL, GLUECKSRAD, INSELRADIO } from '../src/data-memes.js';
 import { DAMAGE_LINES, ZONES, damageLine } from '../src/game/damage.js';
 import { FACTS, untag } from '../src/game/game.js';
 import { ANSAGE } from '../src/game/studio.js';
+import { places } from '../src/map/graph.js';
 import { mulberry32 } from '../src/util.js';
 import { vielfahrer } from './lib/gluecksrad.mjs';
 import { alleTexte, dateien } from './lib/quelltexte.mjs';
@@ -669,6 +671,32 @@ const ok = (cond, msg) => {
     ok(new Set(ids).size === SAMMELAKTIONEN.length, `Sammelaktionen, Keim ${seed}: ${new Set(ids).size} von ${SAMMELAKTIONEN.length} kamen vor`);
   }
   console.log(`Sammelaktionen: ${SAMMELAKTIONEN.length}, nie dieselbe zweimal hintereinander`);
+}
+
+// --- 12. Radio Nordfriesland ----------------------------------------------------------------------------------------
+// (Code-Audit 11 R76-A5, 24.12.2026: Beide zogen aus vier Sätzen, jedes vierte Mal schrieben sie binnen zwei Sekunden
+// dasselbe. In den simulierten Streams oben fällt das nicht auf, dort kommt kaum je eine Fahrt an der Küste an)
+{
+  const S = makeStream({ seed: 1, endless: true, driver: DRIVERS.mittel });
+  const g = S.game;
+  const sylt = places.findIndex((p) => p.name === 'Sylt');
+  const antworten = [];
+  const chat = g.ui.chat.bind(g.ui);
+  g.ui.chat = (m) => {
+    if (INSELRADIO.chat.includes(m.text)) antworten.push(m.text);
+    return chat(m);
+  };
+  let gleich = 0;
+  for (let i = 0; i < 24; i++) {
+    antworten.length = 0;
+    g.memes.inselradio = false;
+    g.memes.arrive({ place: sylt }, 'Sylt');
+    S.step(16);
+    ok(antworten.length === 2, `Radio Nordfriesland: ${antworten.length} Antworten auf den Gruß, sonst zwei`);
+    if (antworten[0] === antworten[1]) gleich++;
+  }
+  ok(!gleich, `Radio Nordfriesland: ${gleich}-mal von 24 schrieben beide dasselbe`);
+  console.log('Radio Nordfriesland: zwei Antworten, nie dieselbe');
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

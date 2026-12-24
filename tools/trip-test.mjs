@@ -225,6 +225,40 @@ function drive(trip, metres, decide, opts = {}) {
   console.log('Erlensee → Hanau:', log.filter((e) => e.type !== 'pass').map((e) => (e.type === 'enter' ? e.sec.kind : e.type === 'fork' ? `Gabelung(${e.taken})` : e.type)).join(' '), `| ${trip.km.toFixed(1)} Karten-km auf ${trip.s.toFixed(0)} m`);
 }
 
+// --- Meter bis zur Abfahrt (bisAbfahrt): Dort fährt er dann wirklich ab ---------------------
+// (Code-Audit 11 R76-A4, 24.12.2026: Danach richtet sich, ob sich die linke Spur noch lohnt, game/parts/spur-wetter.js)
+{
+  const plan = (f, t) => t.planFor(f) === 'exit';
+  let stellen = 0;
+  let vorbei = 0; // davon mit Ausfahrten dazwischen, an denen er vorbeifährt
+  for (const ziel of ['Hanau', 'Würzburg', 'Fulda']) {
+    const trip = new Trip({ rng: rng(1) });
+    trip.setTarget(G.findPlace(ziel));
+    let gesagt = [];
+    let da = false;
+    const onEvent = (e) => {
+      da ||= e.type === 'arrive';
+      if (e.type !== 'fork' || e.taken !== 'exit') return;
+      stellen += gesagt.length;
+      const falsch = gesagt.filter((s) => Math.abs(s - e.fork.s) > 1);
+      ok(!falsch.length, `bisAbfahrt nach ${ziel}: ${falsch.length} von ${gesagt.length} Mal daneben, bis ${Math.max(0, ...falsch.map((s) => Math.abs(s - e.fork.s))).toFixed(0)} m`);
+      gesagt = [];
+    };
+    for (let k = 0; k < 800 && !da; k++) {
+      if (trip.section.kind === 'ab') {
+        gesagt.push(trip.s + trip.bisAbfahrt());
+        if (trip.nextExit()?.plan === 'stay') vorbei++;
+      }
+      drive(trip, 50, plan, { onEvent });
+    }
+    ok(da, `bisAbfahrt: Die Fahrt nach ${ziel} kam nicht an`);
+  }
+  ok(stellen > 100 && vorbei > 30, `bisAbfahrt: nur ${stellen} Stellen geprüft, ${vorbei} mit Ausfahrten dazwischen`);
+  // ohne Ziel bleibt er auf der Autobahn, bis sie endet
+  const ohne = (kind) => Trip.prototype.bisAbfahrt.call({ guidance: () => ({ type: 'none' }), nextExit: () => ({ kind, dist: 700 }) });
+  ok(ohne('ende') === 700 && ohne('ausfahrt') === Infinity, `bisAbfahrt ohne Ziel: am Autobahnende ${ohne('ende')} m, vor einer Ausfahrt ${ohne('ausfahrt')} m`);
+}
+
 // --- Fahrt 1b: Ladestopp nach Würzburg – geplant, ohne Plan genommen, vorbeigefahren -------
 {
   const wz = G.findPlace('Würzburg');
