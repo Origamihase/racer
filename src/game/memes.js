@@ -66,10 +66,10 @@ export const WISCH = { tank: 90 };
 
 /**
  * Übertragungswagen (UEWAGEN): nur im Spiel selbst, auf der Autobahn, frühestens first Sekunden nach Streambeginn,
- * danach alle every; er steht ahead Meter voraus. Ab see Metern meldet ihn der Hinweis, hupen zählt bis near Meter.
+ * danach alle every; er steht ahead Meter voraus. Ab see Metern meldet ihn der Hinweis, und von da an zählt die Hupe.
  * Countdown-Ampel und Tombola-Zettel (layout.js plan.ampel): ab ampel Metern vor ihr kommentiert der Chat sie.
  */
-export const WAGEN_RULE = { first: 540, every: [900, 1500], ahead: 1500, see: 260, near: 120, ampel: 70 };
+export const WAGEN_RULE = { first: 540, every: [900, 1500], ahead: 1500, see: 260, ampel: 70 };
 
 export class Memes {
   /** game: das Spiel; reset(seed) sät den Zufall neu. on = false schaltet alle ab (Prüfstände). */
@@ -539,16 +539,18 @@ export class Memes {
   }
 
   /**
-   * Wartet ein Übertragungswagen auf die Hupe – eingeplant und noch nicht angehupt (nah: in Sicht und nah genug, die
+   * Wartet ein Übertragungswagen auf die Hupe – eingeplant und noch nicht angehupt (nah: Sein Hinweis steht schon, die
    * Hupe gälte ihm)? Wie ein Brunnen am Rand geht er einem Wettangebot vor (wetten.js quiet, horn; Code-Audit 11 R47-D1).
+   * (Code-Audit 11 R76-A9, 24.12.2026: „Hupen bringt Adam ins Fernsehen“ stand ab 260 m da, die Hupe galt erst ab 120.
+   * Wer gleich hupte, kam nicht ins Fernsehen, und beim Vorbeifahren schrieb der Chat „Nicht gehupt? Kein Fernsehen“)
    */
   wagenOffen(nah = false) {
     const w = this.wagen;
     if (!this.active || !w || w.honked) return false;
-    return !nah || (w.seen && Math.abs(w.s - this.g.player.s) <= WAGEN_RULE.near);
+    return !nah || w.seen;
   }
 
-  /** Gehupt (Game.honk): Steht ein Übertragungswagen nah genug, ist Mini Adam kurz im Fernsehen. */
+  /** Gehupt (Game.honk): Ist ein Übertragungswagen in Sicht, ist Mini Adam kurz im Fernsehen. */
   honk() {
     const w = this.wagen;
     const g = this.g;

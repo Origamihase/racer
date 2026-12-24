@@ -1131,7 +1131,9 @@ export class EreignissePart {
       }
       // Elsas Hinweise stehen nur, solange sie zu sehen ist (mindestens kurz, damit sie nicht nur aufblitzen)
       if (lm.toast && !view.visible && this.t - lm.toastT > 1.2) this.elsaToast(lm, null);
-      if (!lm.greeted && (elsa ? lm.seen : d < 220) && d > -40 && this.t - this.lastHorn < 0.3) {
+      // (die Hupe zählt, sobald der Hinweis dazu steht. Code-Audit 11 R76-A9, 24.12.2026: Am Brunnen stand er ab 260 m, die
+      // Hupe galt erst ab 220 – wer bei Tempo 94 binnen einer Sekunde hupte, bekam keine Antwort)
+      if (!lm.greeted && lm.seen && d > -40 && this.t - this.lastHorn < 0.3) {
         lm.greeted = true;
         if (lm.type === 'brunnen') {
           this.audio.brunnenJingle();
