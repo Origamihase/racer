@@ -7,9 +7,8 @@
 // Mini Adams Megafon) stellt sich vor den Rest, und jeder Satz, der zu lange warten musste, verfällt (STALE).
 // Ohne Sprachausgabe läuft alles mit geschätzter Dauer weiter.
 import { VOICES } from './data.js';
+import { lautschrift, zahlAmSatzende, ziffern } from './lautschrift.js';
 import { rufe } from './ui/errorbox.js';
-
-const ZIFFERN = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
 
 /** Geschätzte Sprechdauer in Sekunden (rate: Tempo der Stimme, VOICES) – auch ohne Sprachausgabe und in Node. */
 export function estimateSpeech(text, rate = 1) {
@@ -99,8 +98,10 @@ export const STUDIO_PITCH = { f: 1.0, m: 0.7 };
  * Unterstrich bernd“, und aus jedem Zierbuchstaben wird seine Nummer oder gar nichts. (Code-Audit 11 R73-A6, 24.12.2026:
  * Nur das Sprachstudio und der Kaugummiautomat nahmen den Unterstrich heraus, OMIs „Das Naviziel wurde von biber_bernd
  * umgestellt“ und die Sprachdurchsagen nicht)
+ * Dazu die Lautschrift für Wörter, die sie falsch liest, und die Zahl am Ende eines Satzes als Wort (lautschrift.js).
  */
-export const aussprache = (text) => text.replace(/[\u{1D400}-\u{1D7FF}]/gu, (zier) => zier.normalize('NFKC')).replace(/_/g, ' ');
+export const aussprache = (text) =>
+  lautschrift(zahlAmSatzende(text.replace(/[\u{1D400}-\u{1D7FF}]/gu, (zier) => zier.normalize('NFKC'))).replace(/_/g, ' '));
 
 export class Speech {
   constructor() {
@@ -650,8 +651,9 @@ export class Speech {
     if (this.supported && this.enabled && this.voices.length) {
       // (so klingt er: im Linksverkehr mit getauschten Seiten, wort)
       let gesagt = (this.wort && rufe(this.wort, 'Sprache', item.text)) || item.text;
+      // (der Sync-Code zuerst: „Gebt mir eine 1050.“ ist keine Zahl am Ende eines Satzes, sondern vier Ziffern)
+      if (item.opts.ziffernEinzeln) gesagt = gesagt.replace(/\d+/g, ziffern);
       gesagt = aussprache(gesagt);
-      if (item.opts.ziffernEinzeln) gesagt = gesagt.replace(/\d+/g, (zahl) => [...zahl].map((z) => ZIFFERN[z]).join(' '));
       try {
         const u = new SpeechSynthesisUtterance(gesagt);
         u.lang = 'de-DE';
