@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Hintergrund auf der B254 vor Fulda
+
+- **PR / Commit & Datum** [#448](https://github.com/Origamihase/racer/pull/448) · `45c60606` · 24.12.2026
+- **Kategorie** Streckenplanung und Landschaft
+- **Ausgangslage** Bei Geradeausfahrt zog der Ort zur Seite. Ein Gebot konnte den Verlauf der schon sichtbaren Landstraße vor dem nächsten Abzweig ändern.
+- **Änderung** Die Sichtweite für die Überblendung bestimmt jetzt auch, bis wann der Planer Landstraßen neu zeichnen darf. Die anschließende Route kann sich weiter ändern.
+- **Verifikation** Build, Lint, Hintergrund, Kurs, Weiterfahrt, Reise und angrenzende Prüfstände. Auf der B254 zwei Gebote für Alsfeld mit je 302 Vergleichsbildern. Die Lage des Ortsrands von Fulda und die Richtung des Horizonts stimmen mit der Fahrt ohne Gebot überein, beide Fahrten erreichen Alsfeld.
+- **Folgehinweise für Claude Code** Die Gegenprobe für die A49 prüft die Richtung beim Einfädeln nach zwei Zielwechseln. Zubringer und Verbindungsfahrbahnen dürfen bei einer geänderten Route weiter überblenden. Bei Änderungen der Sichtweite bitte auch die Testfahrt im Hintergrund-Prüfstand beachten.
+
 ## Schatten beim Anfahren in der Stadt und auf der Landstraße
 
 - **PR / Commit & Datum** [#441](https://github.com/Origamihase/racer/pull/441) · `67f5995c` · 24.12.2026
