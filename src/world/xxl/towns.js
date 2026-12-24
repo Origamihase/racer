@@ -28,6 +28,7 @@ import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
+import { istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
 import { vorstadtWunsch } from './vorstadt.js';
 import { inHuelle, ohneWurf } from '../../util.js';
@@ -132,6 +133,8 @@ function ortsWunsch(sec, markt) {
     ...(poles.length ? { poles } : {}),
     ...(river ? { river } : {}),
     ...(markt ? { markt: marktWunsch(sec, markt) } : {}),
+    // Die Marktorte und Sosberg haben ihren eigenen Schmuck. Amman und Petra bleiben unverändert.
+    weihnachten: istZeit('advent') && !marktOf(p) && !['Sosberg', 'Amman', 'Petra'].includes(p.key),
     // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
     ...(bucht ? { marktBucht: bucht.s1 - sec.s0 } : {}),
   };

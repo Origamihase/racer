@@ -9,6 +9,7 @@ import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bi
 import { strauss, rasen } from './blumen.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
+import { weihnachtsschmuck } from './weihnachtsschmuck.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES, COLORS } from '../../models/vehicles.js';
 import { NADEL, RINDE } from '../../curve.js';
@@ -1180,6 +1181,7 @@ prop('cafeSet', 'market', (b) => {
 
 // --- Weihnachtsmarkt (weihnachtsmarkt.js) ----------------------------------------------------------------------------
 weihnachtsmarkt(prop);
+weihnachtsschmuck(prop);
 
 // --- Rummel --------------------------------------------------------------------------------------------------------
 prop('snackBooth', 'fair', (b) => {

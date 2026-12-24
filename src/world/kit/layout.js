@@ -10,6 +10,7 @@
 // und wird vom Planer und vom Node-Test (tools/citykit-test.mjs) gleichermaßen benutzt.
 
 import { istZeit } from '../../game/festzeit.js';
+import { planSchmuck } from './weihnachtsschmuck-plan.js';
 import { platzbaum } from './platzzeit.js';
 import { weighted } from './steckbrief.js';
 import { sizeOf, regionOf, profileOf, MAIN, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, slotKind, ownKind, hashKey, isModellstadt } from './ortsprofil.js';
@@ -846,7 +847,7 @@ export function* planOrt(place, opts = {}) {
   yield;
   // Steht der Hauptbrunnen auf der Insel der Straße, bekommt der Platz rechts eine Mitte ohne Wasser: Maibaum oder Linde
   // Der Markt ersetzt den Maibaum durch seinen eigenen Weihnachtsbaum (planMarkt).
-  const platzart = size !== 'dorf' ? 'streetTreeTall' : opts.markt ? 'maypole' : platzbaum(place, prof, istZeit('mai'), istZeit('advent'));
+  const platzart = size !== 'dorf' ? 'streetTreeTall' : opts.markt ? 'maypole' : platzbaum(place, prof, istZeit('mai'));
   const centre = isl ? platzart : null;
   const baumAmPlatz = (d, u) => {
     // Der Maibaum zieht als 'village' eine Fassadenfarbe. Ohne diesen Wurf wechseln mit
@@ -2026,6 +2027,14 @@ export function* planOrt(place, opts = {}) {
     sperren: [...keep, ...szenen.filter((q) => q.frei)].map(({ side, u0, u1 }) => ({ side, u0, u1 })),
   };
   yield;
+  if (opts.weihnachten && !modell && !opts.markt) {
+    for (const name of ['xmasTree', 'adventsStern']) {
+      stumm(() => infoOf(name));
+      yield;
+    }
+    planSchmuck(plan, { add, infoOf: infoRest, frei: (it) => nachRegeln(it, infoRest), abstand: abstandGrundriss, footprint });
+    yield;
+  }
   plan.layout = townLayout(plan, infoRest);
   return plan;
 }

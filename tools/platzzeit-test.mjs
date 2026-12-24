@@ -10,23 +10,20 @@ assert.deepEqual(dauer.map((p) => p.key).sort(), ['Ismaning', 'Schwangau']);
 const doerfer = places.filter((p) => sizeOf(p.pop) === 'dorf');
 for (const p of new Set([...doerfer, ...dauer])) {
   const prof = profileOf(p);
-  const baum = (mai, advent) => platzbaum(p, prof, mai, advent);
+  const baum = (mai) => platzbaum(p, prof, mai);
   if (dauer.includes(p)) {
-    for (const zeit of [[false, false], [true, false], [false, true]]) assert.equal(baum(...zeit), 'maypole', p.key);
+    for (const mai of [false, true]) assert.equal(baum(mai), 'maypole', p.key);
     continue;
   }
-  const ersatz = baum(false, false);
+  const ersatz = baum(false);
   assert.match(ersatz, /^(streetTree|tree)/, p.key);
-  const mai = baum(true, false);
-  const advent = baum(false, true);
+  const mai = baum(true);
   if (['DE', 'AT', 'CZ'].includes(p.cc) && p.key !== 'Helgoland') {
     assert.equal(mai, 'maypole', p.key);
-    assert.equal(advent, 'xmasTree', p.key);
   } else {
     assert.equal(mai, ersatz, p.key);
-    assert.equal(advent, ersatz, p.key);
   }
-  assert.equal(baum(false, false), ersatz);
+  assert.equal(baum(false), ersatz);
 }
 console.log(doerfer.length + ' Dorfplätze, ganzjährig nur ' + dauer.map((p) => p.name).join(' und '));
 
@@ -44,7 +41,7 @@ for (const p of new Set([...doerfer, ...dauer])) {
   for (const monat of [7, 5, 12]) {
     stelleTag(+new Date(2027, monat - 1, 12, 12));
     const { items } = kit.planTown(p);
-    const soll = platzbaum(p, prof, monat === 5, monat === 12);
+    const soll = platzbaum(p, prof, monat === 5);
     for (const name of ['maypole', 'xmasTree']) {
       assert.equal(items.filter((it) => it.name === name).length, Number(name === soll), p.key + ', Monat ' + monat + ', ' + name);
     }
