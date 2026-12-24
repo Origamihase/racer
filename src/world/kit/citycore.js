@@ -15,7 +15,7 @@ import { PAL, BACKSTEINE, REET } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, weichheit, rundmauer, STANDBILD, DACH, BACKSTEIN, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { pluesch } from './pluesch.js';
@@ -1174,7 +1174,7 @@ class Part {
     // Glas (o.glas: welche Scheibe; false: keins; sonst sagt es die Farbe)
     const glas = L.uv && !L.fl && !UV && o?.glas !== false && (o?.glas !== undefined || GLAS.has(col)) ? glasV(o?.glas ?? Math.round((P[0] + e[12]) * 3.7) + Math.round((P[1] + e[13]) * 2.3)) : WHITE_V;
     const noShade = !!(o && o.flat);
-    const mauer = L.f && !B.weich && B.backstein?.has(c);
+    const mauer = L.f && !B.weich && B.steine?.get(c);
     const rasen = L.f && !N && !B.weich && typeof c === 'number' && rasenton(c);
     let r = 0;
     let ecke = this.ecken;
@@ -1203,11 +1203,15 @@ class Part {
         ic = sw;
       }
       let art = B.weich;
-      // Backstein (Bau.backstein), wo die Wand steht. Ist sie rund, zählt für alle ihre Flächen derselbe Halbmesser
-      if (mauer && Math.abs(einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1]) < 0.1) {
+      // Mauerwerk (Bau.steine), wo die Wand steht; Bruchstein und Quader auch, wo sie sich zurücklehnt wie an einer Bastion. Ist
+      // sie rund, zählt für alle ihre Flächen derselbe Halbmesser, und eine Säule, dünner als vier halbe Steine, bleibt glatt
+      let eck = null;
+      if (mauer && Math.abs(einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1]) < (mauer > BACKSTEIN ? 0.45 : 0.1)) {
         const rund = N ? rundung(P, N, e, q, ia, ib) || rundung(P, N, e, q, ia, ic) : 0;
         r ||= rund;
-        art = rund ? rundmauer(r) : BACKSTEIN;
+        if (!rund) art = mauer;
+        else if (r > verband(mauer).breit / Math.PI) art = rundmauer(r, mauer);
+        eck = o?.eck;
       }
       // Rasen: jede größere Fläche in Grasgrün, die nach oben schaut (Vorgarten, Park, Spielfeld), trägt Halme wie Reet
       if (rasen && fl > 8 && einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1] > 0.7) art = RINDE;
@@ -1225,7 +1229,7 @@ class Part {
         const NZ = q[2] * nx + q[5] * ny + q[8] * nz;
         const nl = laenge(NX, NY, NZ) || 1;
         let k = noShade ? k0 : k0 * B.shade(Y);
-        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : (Y - (B.licht ?? 0)) / B.band, art, B.licht !== null);
+        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : (Y - (B.licht ?? 0)) / B.band, eck?.[i / 3] ? art + ECKE : art, B.licht !== null);
         // Flächen, die nach unten schauen, bekommen nur Bodenlicht (Himmelslicht von unten und das Licht vom
         // sonnigen Pflaster, siehe SOFT_GLSL): etwas aufhellen, damit Balkone, Markisen und Traufen nicht absaufen
         // (Laub nicht, o.laub: Unter einem Busch und in einer Krone soll es dunkel sein, wie bei den Bäumen, geometrie)
@@ -1401,6 +1405,8 @@ class Part {
       x - c, Y, z - e, x + c, Y, z - e, x + c, Y, z + e, x - c, Y, z + e,
     ];
     const skip = (o && o.skip) || '';
+    const breit = this.eckquader(col);
+    if (breit && Math.max(Math.min(w0, w1), Math.min(d0, d1)) > 2 * breit) return this._mauerkasten(P, breit, skip, col, o);
     const idx = [];
     const face = (ch, i, j, k, l) => {
       if (!skip.includes(ch)) idx.push(i, j, k, i, k, l);
@@ -1414,6 +1420,70 @@ class Part {
     return this._tris(P, null, idx, col, o);
   }
 
+  /** Woraus eine Mauer in dieser Farbe besteht (Bau.steine: BACKSTEIN, BRUCHSTEIN …, curve.js), 0: Sie ist glatt. */
+  mauerart(col) {
+    const B = this.bau;
+    if (!this.roh.f || B.weich || !B.steine) return 0;
+    return B.steine.get(B.recol && typeof col === 'number' ? B.recol(col) : col) ?? 0;
+  }
+
+  /**
+   * So breit ist der Streifen mit den Eckquadern an einer Mauer in dieser Farbe (curve.js ECKE), 0: Sie hat keine. In den
+   * Maßen des Bauteils: Steine sind auch an einem verkleinerten Bau (berge.js verkleinert) so groß wie überall.
+   */
+  eckquader(col) {
+    const art = this.mauerart(col);
+    const { elements: e } = this.bau.m;
+    return art === BRUCHSTEIN || art === BRUCHSTEIN + GROSS ? (STEINE.ecke.saum * verband(art).breit) / laenge(e[0], e[1], e[2]) : 0;
+  }
+
+  /**
+   * Kasten aus Bruchstein (frust, P seine acht Ecken): Jede Seite, die breit genug ist, hat links und rechts einen Streifen
+   * für die Eckquader. Deckel und Boden haben dieselben Ecken wie die Seiten, sonst sähe man in der gebogenen Welt durch
+   * feine Spalte.
+   */
+  _mauerkasten(P, breit, skip, col, o) {
+    const Q = [];
+    const idx = [];
+    const eck = [];
+    const punkt = (i, j, m) => {
+      // m Meter von der Ecke i auf dem Weg zur Ecke j
+      const [a, b] = [i * 3, j * 3];
+      const t = m ? m / laenge(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]) : 0;
+      return [0, 1, 2].map((k) => P[a + k] + (P[b + k] - P[a + k]) * t);
+    };
+    // unten und oben rundum, von oben gesehen gegen den Uhrzeigersinn
+    const ringe = [[], []];
+    for (const [ch, i, j] of [['f', 3, 2], ['r', 2, 1], ['k', 1, 0], ['l', 0, 3]]) {
+      const lang = Math.min(...[0, 4].map((h) => laenge(P[(j + h) * 3] - P[(i + h) * 3], 0, P[(j + h) * 3 + 2] - P[(i + h) * 3 + 2])));
+      const reihen = [0, 4].map((h) => (lang > 2 * breit ? [punkt(i + h, j + h, 0), punkt(i + h, j + h, breit), punkt(j + h, i + h, breit), punkt(j + h, i + h, 0)] : [punkt(i + h, j + h, 0), punkt(j + h, i + h, 0)]));
+      reihen.forEach((r, h) => ringe[h].push(...r.slice(0, -1)));
+      if (skip.includes(ch)) continue;
+      const n = reihen[0].length;
+      const von = Q.length / 3;
+      reihen.forEach((r) => r.forEach((p, k) => {
+        Q.push(...p);
+        eck.push(n === 4 && (k === 0 || k === 3) ? 1 : 0);
+      }));
+      for (let k = 0; k < n - 1; k++) idx.push(von + k, von + k + 1, von + n + k + 1, von + k, von + n + k + 1, von + n + k);
+    }
+    ringe.forEach((ring, h) => {
+      if (skip.includes(h ? 't' : 'b')) return;
+      const von = Q.length / 3;
+      Q.push(...[0, 1, 2].map((k) => (P[h * 12 + k] + P[h * 12 + 6 + k]) / 2));
+      eck.push(0);
+      for (const p of ring) {
+        Q.push(...p);
+        eck.push(0);
+      }
+      ring.forEach((_, k) => {
+        const [a, b] = [von + 1 + k, von + 1 + ((k + 1) % ring.length)];
+        idx.push(von, ...(h ? [a, b] : [b, a]));
+      });
+    });
+    return this._tris(Q, null, idx, col, { ...o, eck });
+  }
+
   /** Quader: Mitte (x, z), Fuß bei y. */
   box(x, y, z, w, h, d, col, o) {
     return this.frust(x, y, z, w, d, w, d, h, col, o);
@@ -1424,14 +1494,16 @@ class Part {
    * o.seg Teilung, o.sx / o.sz elliptisch, o.a0 / o.a1 Teilbogen (0 = vorne, wächst nach rechts; nur a0: voller
    * Umlauf ab a0), o.ks Helligkeit
    * je Profilpunkt, o.top / o.bottom Deckel (oben standardmäßig zu, unten offen). col darf je Band eine Farbe sein.
-   * o.facet: ebene Flächen statt runder Schattierung (Achtecke).
+   * o.facet: ebene Flächen statt runder Schattierung (Achtecke). Türme aus Naturstein haben immer eine Ecke genau links und
+   * rechts, denn dort kehren die Reihen ihrer Steine um (curve.js WEICH_BEGIN).
    */
   lathe(x, y, z, prof, col, o = {}) {
     // je Profilpunkt eine Helligkeit, je Band eine Farbe: Fehlt eine, wird die Ecke NaN (Audit 8, Befund BK-1,
     // 16.12.2026: der Eimer des Ziehbrunnens, ks mit 7 statt 8 Werten, 84 Ecken mit Farbe NaN in 22 Ortsbrunnen)
     if (o.ks && o.ks.length < prof.length) throw new Error(`lathe: ${o.ks.length} Werte in ks für ${prof.length} Profilpunkte`);
     if (Array.isArray(col) && col.length < prof.length - 1) throw new Error(`lathe: ${col.length} Farben für ${prof.length - 1} Bänder`);
-    const seg = o.seg ?? 10;
+    const natur = !o.facet && o.a1 === undefined && (Array.isArray(col) ? col : [col]).some((c) => this.mauerart(c) > BACKSTEIN);
+    const seg = natur ? 4 * Math.ceil((o.seg ?? 10) / 4) : o.seg ?? 10;
     const a0 = o.a0 ?? 0;
     // ohne a1 ein voller Umlauf ab a0 (gedrehte Achtecke, Pyramiden): früher endete er bei 2π, dann fehlte ein Keil
     // der Breite a0 und die Seiten wurden ungleich – an Mühlen und Türmen sah man durch den Spalt (Code-Audit 6)
@@ -2085,9 +2157,9 @@ const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
  * fuss: Bandbreite (m) des schmalen, kräftigen Kontakt-AO darüber (curve.js WEICH), Vorgabe ein Zehntel von fade;
  * 0 (und Vorgabe bei low = 1, ohne Bodenschatten) heißt ohne. weich (Eigenschaft, beim Bauen umzuschalten):
  * organische Form (Kronen, Büsche, Figuren) mit weichem Lichtübergang und Kantenlicht. licht (ebenso): Höhe der Strahler,
- * die das Gebaute nachts von unten anleuchten (curve.js STRAHLER), null: keine. backstein (ebenso): die Farben, in denen
- * stehende Wände aus Backstein sind (Set), null: keine. Nur für Wahrzeichen, die Häuser der Orte bekommen ihre Farbe erst
- * beim Verschmelzen (geoRaten).
+ * die das Gebaute nachts von unten anleuchten (curve.js STRAHLER), null: keine. steine (ebenso): welche Farben gemauert
+ * sind, wo die Wand steht, und woraus (Map: Farbe → BACKSTEIN, BRUCHSTEIN, QUADER … aus curve.js), null: keine. Nur für
+ * Wahrzeichen, die Häuser der Orte bekommen ihre Farbe erst beim Verschmelzen (geoRaten).
  * zu: Stäbe, Zylinder, Kugelkappen und runde Kästen haben ohne weitere Angabe auch unten und an den Enden eine Fläche
  * (Brunnen aus der Nähe: Mini Adam und die Kameras der Folge schauen von unten zu ihnen hinauf).
  */
@@ -2099,7 +2171,7 @@ export class Bau {
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
     this.licht = null;
-    this.backstein = null;
+    this.steine = null;
     this.m = new THREE.Matrix4();
     this.nm = new THREE.Matrix3();
     this.flip = false;
@@ -2131,12 +2203,12 @@ export class Bau {
     return this;
   }
 
-  /** fn baut Wände, die in diesen Farben aus Backstein sind. */
-  mauerwerk(farben, fn) {
-    const b = this.backstein;
-    this.backstein = new Set(farben);
+  /** fn baut Wände, die in diesen Farben gemauert sind, art: woraus (BACKSTEIN, BRUCHSTEIN, QUADER … aus curve.js). */
+  mauerwerk(farben, fn, art = BACKSTEIN) {
+    const alt = this.steine;
+    this.steine = new Map([...(alt ?? []), ...farben.map((f) => [f, art])]);
     fn();
-    this.backstein = b;
+    this.steine = alt;
     return this;
   }
 

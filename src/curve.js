@@ -754,7 +754,7 @@ export const WEICH = {
  * Es haftet am Ort und liefe über die Kleidung, wenn jemand geht, und auf Grün wird es zu Laub (ein grüner Pullover sah
  * aus wie eine Hecke). Im Shader die Weichheit 1,01, das ist im Bild dasselbe wie 1.
  */
-export const FIGUR = 2;
+export const FIGUR = 9;
 /**
  * Weichheit von Standbildern und allem anderen, was rund, aber keine Pflanze ist: so weich wie Laub und mit dem Korn der
  * Oberflächen, aber ohne Blätter. An diesem Wert erkennt der Shader, dass Grün hier Farbe oder Patina ist (Standbilder aus
@@ -779,32 +779,64 @@ export const RINDE = 0.02;
 export const DACH = 0.01;
 export const BACKSTEIN = 0.03;
 /**
+ * Ebenso Mauern aus Naturstein: Bruchstein, in Reihen verschieden breiter und hoher Steine, und Quader, gerade behauen. An der
+ * Ecke einer Mauer aus Bruchstein sitzen Eckquader: Dort zählt ihre Weichheit von BRUCHSTEIN bis BRUCHSTEIN + ECKE an der Kante
+ * hinauf, daran misst der Shader den Abstand von ihr (Bau, kit/citycore.js). GROSS dazu: Die Steine sind doppelt so groß, für
+ * Burgen, die man nur von weitem sieht.
+ */
+export const BRUCHSTEIN = 0.04;
+export const ECKE = 0.01;
+export const QUADER = 0.06;
+export const GROSS = 0.03;
+// Alle Arten von Mauern, die auch rund sein können (rundmauer). Was weicher ist als HART, ist eine organische Form
+const MAUERN = [BACKSTEIN, BRUCHSTEIN, QUADER, BRUCHSTEIN + GROSS, QUADER + GROSS];
+const HART = 0.095;
+/**
  * Dachziegel und Backsteine, in Metern: breit, hoch (die sichtbare Höhe einer Reihe), jede zweite Reihe um einen halben
  * Stein versetzt. Größer als in Wirklichkeit, wie an einem Modellhaus, sonst sähe man sie nur aus nächster Nähe.
  * Ziegel sind unten rund: rund ist, wie weit die Kante bis zur Fuge steigt (Anteil der Reihe), schatten liegt unter der
  * Kante, licht auf ihr, beides läuft auf tief (Anteil der Reihe) aus. Backsteine haben eine Fuge aus Mörtel: so dick (m),
  * so deutlich, in dieser Farbe. bunt: so verschieden hell sind die Steine. Im Mittel bleibt die Fläche so hell, wie sie
  * gefärbt ist (steine-test).
+ * Naturstein: Die Fugen liegen tiefer als die Steine, dort ist die Farbe der Wand um fuge dunkler. streu verschiebt sie quer
+ * und in der Höhe (Anteil eines Steins, im Ganzen), spalt ist der Anteil der Steine, die flach geteilt sind, rund (m) macht die
+ * Ecken um rundung (Anteil einer Reihe) runder. warm: so verschieden gelblich oder bläulich sind die Steine. Oben auf jedem
+ * liegt licht, unten schatten, beides läuft auf tief (Anteil der Reihe) aus. ecke: Eckquader sind lang oder kurz (Anteile der
+ * Breite eines Steins, von Reihe zu Reihe im Wechsel, über Eck umgekehrt) und um hell heller. So weit wie saum misst der Shader
+ * den Abstand von der Ecke, das ist etwas mehr als der längste: Sonst fehlte ihm die äußere Hälfte seiner Fuge.
  */
 export const STEINE = {
   dach: { breit: 0.44, hoch: 0.4, rund: 0.44, schatten: 0.42, licht: 0.18, tief: 0.32, bunt: 0.1 },
   wand: { breit: 0.5, hoch: 0.2, dick: 0.024, fuge: 0.5, moertel: [0.55, 0.5, 0.44], bunt: 0.13 },
+  bruch: { breit: 0.95, hoch: 0.5, dick: 0.05, fuge: 0.42, streu: [0.5, 0.36], spalt: 0.24, rund: 0.17, rundung: 0.13, bunt: 0.17, warm: 0.07, licht: 0.12, schatten: 0.2, tief: 0.3 },
+  quader: { breit: 1.15, hoch: 0.55, dick: 0.035, fuge: 0.36, streu: [0.12, 0], spalt: 0, rund: 0.06, rundung: 0.04, bunt: 0.09, warm: 0.04, licht: 0.07, schatten: 0.1, tief: 0.16 },
+  gross: 2,
+  ecke: { lang: 1.2, kurz: 0.7, saum: 1.4, hell: 0.1 },
   // Kleiner als nah Bildpunkte je Stein läuft das Muster aus, bei weg ist es verschwunden (sonst flimmert es)
   nah: 5, weg: 2.2,
 };
-// Darüber (in Hundertsteln) steht bei einer runden Wand aus Backstein, wie viele Steine ein Viertel ihres Umfangs hat
+// Darüber (in Hundertsteln) steht bei einer runden Mauer, welche (MAUERN, je VIERTEL Werte) und wie viele Steine ein Viertel
+// ihres Umfangs hat
 const RUND = 1.05;
+const VIERTEL = 44;
+/** So groß (m) sind die Steine einer Mauer: breit und hoch, art aus MAUERN. */
+export const verband = (art) => {
+  const { breit, hoch } = art === BACKSTEIN ? STEINE.wand : MAUERN.indexOf(art) % 2 ? STEINE.bruch : STEINE.quader;
+  const mal = art > QUADER ? STEINE.gross : 1;
+  return { breit: breit * mal, hoch: hoch * mal };
+};
 /**
- * Weichheit einer runden Wand aus Backstein mit dem Halbmesser r (m, höchstens 14), etwa an den Türmen des Holstentors: hart
- * wie BACKSTEIN. Den Ort quer misst der Shader dort am Winkel (WEICH_BEGIN) und braucht dafür den Umfang. Ein Viertel hat
- * ganze Steine, so geht der Verband rundum auf.
+ * Weichheit einer runden Mauer mit dem Halbmesser r (m), etwa an den Türmen des Holstentors: hart wie art, die gerade Mauer
+ * derselben Art. Den Ort quer misst der Shader dort am Winkel (WEICH_BEGIN) und braucht dafür den Umfang. Ein Viertel hat
+ * ganze Steine (höchstens 44, Backstein bis 14 m Halbmesser), so geht der Verband rundum auf.
  */
-export const rundmauer = (r) => RUND + Math.min(Math.max(Math.round((Math.PI * r) / 2 / STEINE.wand.breit), 1), 44) / 100;
+export const rundmauer = (r, art = BACKSTEIN) =>
+  RUND + (VIERTEL * MAUERN.indexOf(art) + Math.min(Math.max(Math.round((Math.PI * r) / 2 / verband(art).breit), 1), VIERTEL)) / 100;
 // Zuschlag auf die Tausender von cwForm: Diese Fläche wird nachts angestrahlt (STRAHLER)
-const ANGESTRAHLT = 200;
+const ANGESTRAHLT = 400;
 /**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
- * (true: 1, organische Form; false: hart), in Hundertsteln, sonst FIGUR oder rundmauer(r); strahler: nachts angestrahlt.
+ * (true: 1, organische Form; false: hart), in Hundertsteln, sonst FIGUR oder rundmauer(r, art); strahler: nachts angestrahlt.
  */
 export function formWert(h, grad, strahler = false) {
   const n = grad === FIGUR ? 101 : Math.round((grad > RUND ? grad : Math.min(Math.max(Number(grad) || 0, 0), 1)) * 100);
@@ -813,13 +845,20 @@ export function formWert(h, grad, strahler = false) {
 const tausender = (v) => Math.floor((v + 500) / 1000);
 /** Wird diese Fläche nachts angestrahlt? (v = ihr Wert cwForm) */
 export const istAngestrahlt = (v) => tausender(v) > ANGESTRAHLT - 50;
-/** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. Eine runde Wand aus Backstein ist BACKSTEIN wie jede andere. */
+// (Hundertstel: erst die Weichheit, über RUND die runden Mauern)
+const hundertstel = (v) => (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v));
+/** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. Eine runde Mauer hat die ihrer Art (MAUERN), wie eine gerade. */
 export const weichheit = (v) => {
-  const n = (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v)) / 100;
-  return n > RUND ? BACKSTEIN : n;
+  const n = hundertstel(v);
+  return n > 100 * RUND ? MAUERN[Math.floor((n - 100 * RUND - 0.5) / VIERTEL)] : n / 100;
 };
-/** Ist cwForm v eine organische (weiche) Form? (Dach, Rinde und Backstein sind es nicht) */
-export const istWeich = (v) => weichheit(v) > BACKSTEIN;
+/** Wie viele Steine ein Viertel des Umfangs hat, wenn cwForm v eine runde Mauer ist (rundmauer), sonst 0. */
+export const steineImViertel = (v) => {
+  const n = Math.round(hundertstel(v) - 100 * RUND);
+  return n > 0 ? ((n - 1) % VIERTEL) + 1 : 0;
+};
+/** Ist cwForm v eine organische (weiche) Form? (Dach, Rinde und Mauern sind es nicht) */
+export const istWeich = (v) => weichheit(v) > HART;
 /**
  * Burgen, Dome, Rathäuser und Türme stehen nachts im Licht von Strahlern (landmark in world/kit/wahrzeichen-liste.js): warm
  * (farbe), unten am hellsten (stark), nach je halb Bandbreiten Höhe um die Hälfte dunkler, aber nie unter oben, und was
@@ -862,7 +901,7 @@ varying vec4 vCw;
 const W_BEGIN = '#include <begin_vertex>';
 const KORN = 0.215; // Körnung der Struktur auf Laub, Stein und Putz: vCwOrt ist der Ort im Modell (m) mal diese Zahl
 // vCw.x: Weichheit 0 … 1; vCw.y: Höhe über dem Fuß (Bandbreiten); vCw.z: wie senkrecht die Fläche steht (1 Wand …
-// 0 Boden); vCw.w: Ort quer über Dach oder Backsteinwand (m); cwWeich: dieselbe Weichheit für die Schattenabfrage im
+// 0 Boden); vCw.w: Ort quer über Dach oder Mauer (m); cwWeich: dieselbe Weichheit für die Schattenabfrage im
 // Vertex-Shader (world/sky.js)
 // (ab 1000: dieselbe Höhe einer Fläche, die nachts angestrahlt wird, formWert)
 const WEICH_BEGIN = `
@@ -872,26 +911,33 @@ if ( cwN > ${(ANGESTRAHLT - 50).toFixed(1)} ) {
   cwN -= ${ANGESTRAHLT.toFixed(1)};
   cwHoch += 1000.0;
 }
-// Runde Wand aus Backstein (rundmauer): so viele Steine auf ein Viertel ihres Umfangs
+// Runde Mauer (rundmauer): Ein Viertel ihres Umfangs ist so lang (m, ganze Steine)
 float cwViertel = 0.0;
 if ( cwN > ${(RUND * 100).toFixed(1)} ) {
-  cwViertel = cwN - ${(RUND * 100).toFixed(1)};
-  cwN = ${(BACKSTEIN * 100).toFixed(1)};
+  cwN -= ${(RUND * 100).toFixed(1)};
+  float cwMauer = floor( ( cwN - 0.5 ) / ${VIERTEL.toFixed(1)} );
+  cwViertel = cwN - ${VIERTEL.toFixed(1)} * cwMauer;
+  ${MAUERN.map((art, i) => `if ( cwMauer == ${i.toFixed(1)} ) { cwViertel *= ${verband(art).breit.toFixed(7)}; cwN = ${(art * 100).toFixed(1)}; }`).join('\n  else ')}
 }
-cwWeich = cwN * 0.01;
+bool cwHart = cwN < ${(HART * 100).toFixed(1)};
+cwWeich = cwHart ? 0.0 : cwN * 0.01;
 #ifdef CW_SUN
   // Ort der Struktur im Modellraum, vor Biegung und Wind: Das Muster haftet am Baum. Menschen und Tiere (FIGUR) haben
   // keinen, damit auch keine Richtung (cwS = 0) und keine Struktur.
   vCwOrt = cwN > 100.0 ? vec3( 0.0 ) : position * ${KORN.toFixed(3)};
 #endif
-vCw = vec4( cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );
-// Dach und Backstein: der Ort quer über die Fläche in Metern. Aus der Normalen der Ecke ist er genau; aus Ableitungen
+vCw = vec4( cwN * 0.01, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );
+// Dach und Mauer: der Ort quer über die Fläche in Metern. Aus der Normalen der Ecke ist er genau; aus Ableitungen
 // zitterte er mitten im Ort um Meter, denn dort liegen die Häuser einige hundert Meter vom Ursprung.
-if ( cwN == ${(DACH * 100).toFixed(1)} || cwN == ${(BACKSTEIN * 100).toFixed(1)} )
+if ( cwHart && cwN > 0.0 && cwN != ${(RINDE * 100).toFixed(1)} )
   vCw.w = dot( position.xz, vec2( objectNormal.z, - objectNormal.x ) ) / max( length( objectNormal.xz ), 1e-4 );
 // Um einen runden Turm herum steht dieser Ort still, dort zählt der Winkel. Er läuft auf beiden Seiten gleich nach vorn: So
-// gibt es keine Stelle, an der er von einem Umlauf in den nächsten springt.
-if ( cwViertel > 0.0 ) vCw.w = cwViertel * ${(STEINE.wand.breit / (Math.PI / 2)).toFixed(7)} * atan( objectNormal.z, max( abs( objectNormal.x ), 1e-5 ) );
+// gibt es keine Stelle, an der er von einem Umlauf in den nächsten springt. Mauern aus Naturstein sind nirgends gleich, sie
+// laufen vorn durch und kehren an den Seiten um: Dort fiele es auf, wenn sich die Steine spiegeln.
+if ( cwViertel > 0.0 ) {
+  vec2 cwUm = cwN > ${(BACKSTEIN * 100 + 0.5).toFixed(1)} ? objectNormal.xz : objectNormal.zx;
+  vCw.w = cwViertel * ${(2 / Math.PI).toFixed(7)} * atan( cwUm.x, max( abs( cwUm.y ), 1e-5 ) );
+}
 // Halme und Blümchen im Rasen: In der Ferne versinken sie
 if ( cwN == ${(WIESE * 100).toFixed(1)} )
   transformed.y -= 0.4 * smoothstep( ${WIESE_NAH.toFixed(1)}, ${WIESE_FERN.toFixed(1)}, distance( cameraPosition, ( modelMatrix * vec4( transformed, 1.0 ) ).xyz ) );
@@ -900,7 +946,19 @@ const W_PARS = '#include <lights_lambert_pars_fragment>';
 // Lambert wie three.js (RE_Direct_Lambert), mit weichem Übergang und Kantenlicht, wo vCw.x = 1 ist
 const f3 = (v) => v.toFixed(3);
 const f7 = (v) => v.toFixed(7);
-const { dach: ZIEGEL, wand: MAUER } = STEINE;
+const { dach: ZIEGEL, wand: MAUER, bruch: BRUCH, quader: BLOCK, ecke: ECKSTEIN } = STEINE;
+// (Angaben beider Natursteine: im Shader wählt cwBlock)
+const beide = (wert) => `mix( ${wert(BRUCH)}, ${wert(BLOCK)}, cwBlock )`;
+const beideV = (a, b) => beide((S) => `vec2( ${f7(a(S))}, ${f7(b(S))} )`);
+const beideF = (a) => beide((S) => f3(a(S)));
+/**
+ * So viel dunkler machen Fugen und Schatten eine Mauer aus Naturstein im Mittel: ein fester Teil, einer für den Anteil der
+ * waagerechten Fugen (halb so groß bei GROSS), und dasselbe noch einmal für die senkrechten, die früher auslaufen.
+ */
+const mittelNatur = ({ breit, hoch, dick, fuge, spalt, rund, rundung, licht, schatten, tief }) => {
+  const [quer, auf, ecken] = [dick / breit, (dick / hoch) * (1 + spalt), ((4 / 3) * rundung * rund) / breit];
+  return `vec4( ${[((schatten - licht) * tief) / 8, fuge * auf, fuge * ecken, fuge * (quer - auf * (quer + ecken))].map(f7).join(', ')} )`;
+};
 /**
  * Dachziegel und Backsteine (STEINE), nur auf Flächen mit ihrem Kennzeichen. ort: quer über die Fläche und auf ihr nach
  * oben (m), schritt: so weit geht es in beidem von einem Bildpunkt zum nächsten. Wo sich die Fläche rundet (Hausecke,
@@ -925,7 +983,82 @@ float cwBunt( vec2 p, float rand ) {
   q += dot( q, q.yzx + 33.33 );
   return ( fract( ( q.x + q.y ) * q.z ) - 0.5 ) * clamp( rand, 0.0, 1.0 );
 }
-vec3 cwSteine( vec3 farbe, vec2 ort, vec2 schritt ) {
+// Drei Zahlen 0 … 1 zu einer Stelle p, immer dieselben
+vec3 cwWurf( vec2 p ) {
+  vec3 q = fract( p.xyx * vec3( 0.1031, 0.1030, 0.0973 ) );
+  q += dot( q, q.yxz + 33.33 );
+  return fract( ( q.xxy + q.yzz ) * q.zyx );
+}
+// Bruchstein und Quader. seite: 1 auf einer Wand, die längs z steht, 0 auf einer längs x (die Eckquader sind auf der einen
+// lang, wo sie auf der anderen kurz sind)
+vec3 cwNatur( vec3 farbe, vec2 ort, vec2 schritt, float seite ) {
+  if ( vCw.z < 0.5 ) return farbe;
+  float art = vCw.x > ${f3(BRUCHSTEIN + GROSS - 0.005)} ? vCw.x - ${f3(GROSS)} : vCw.x;
+  float cwBlock = art > ${f3(QUADER - 0.005)} ? 1.0 : 0.0;
+  float klein = art < vCw.x ? ${f3(1 / STEINE.gross)} : 1.0;
+  vec2 mass = klein * ${beideV((S) => 1 / S.breit, (S) => 1 / S.hoch)};
+  // (alles Weitere in Steinen) so viele deckt ein Bildpunkt
+  vec2 px = max( schritt * mass, 0.001 );
+  vec2 da = 1.0 - smoothstep( vec2( ${f3(1 / STEINE.nah)} ), vec2( ${f3(1 / STEINE.weg)} ), px );
+  if ( da.y <= 0.0 ) return farbe;
+  ort *= mass;
+  // Die nächste Fuge zwischen zwei Reihen, auf: so weit ist es von ihr hinauf
+  vec2 streu = ${beideV((S) => S.streu[0], (S) => S.streu[1])};
+  float reihe = floor( ort.y + 0.5 );
+  float auf = ort.y - reihe - streu.y * ( fract( reihe * 0.6180340 ) - 0.5 );
+  if ( auf < 0.0 ) reihe -= 1.0;
+  // Die nächste Fuge zwischen zwei Steinen dieser Reihe, quer: so weit ist es von ihr nach rechts
+  float x = ort.x + 0.5 * mod( reihe, 2.0 );
+  float spalte = floor( x + 0.5 );
+  float quer = x - spalte - streu.x * ( cwWurf( vec2( spalte, reihe ) ).z - 0.5 );
+  if ( quer < 0.0 ) spalte -= 1.0;
+  quer = abs( quer );
+  vec3 wurf = cwWurf( vec2( spalte, reihe ) );
+  // Eckquader: so viele Steine weit ist es bis zur Ecke der Wand
+  float eck = 0.0;
+  if ( art > ${f3(BRUCHSTEIN)} + 1e-4 && cwBlock < 0.5 ) {
+    float weg = ( ${f3(BRUCHSTEIN + ECKE)} - art ) * ${f3(ECKSTEIN.saum / ECKE)};
+    float bis = weg - ( mod( reihe + seite, 2.0 ) < 0.5 ? ${f3(ECKSTEIN.lang)} : ${f3(ECKSTEIN.kurz)} );
+    if ( bis < 0.0 ) {
+      quer = - bis;
+      eck = 1.0;
+      wurf = vec3( cwWurf( vec2( 71.0, reihe ) ).xy, 0.0 );
+    } else quer = min( quer, bis );
+  }
+  // Flach geteilt: Dort liegt noch eine Fuge in der Mitte der Reihe. Zur nächsten senkrechten läuft sie aus, denn ist die schmaler
+  // als ein Bildpunkt und blass, endete die Linie sonst mitten in der Wand
+  float da2 = 1.0;
+  if ( wurf.z > ${beideF((S) => 1 - S.spalt)} ) {
+    float mitte = ort.y - reihe - 0.5;
+    if ( abs( mitte ) < abs( auf ) ) {
+      auf = mitte;
+      da2 = clamp( quer / px.x, 0.0, 1.0 );
+    }
+    if ( mitte > 0.0 ) wurf = wurf.yxz;
+  }
+  vec2 zur = vec2( quer, abs( auf ) );
+  float rand = clamp( min( zur.x / px.x, zur.y / px.y ), 0.0, 1.0 );
+  // Fuge mit weichem Rand, wenigstens einen Bildpunkt breit und dann entsprechend blasser. Neben einer senkrechten wird die
+  // waagerechte breiter, das macht die Ecken der Steine rund
+  vec2 dick = ${beideF((S) => S.dick)} * mass;
+  float rund = max( 1.0 - zur.x * ${beideF((S) => S.breit / S.rund)}, 0.0 );
+  zur.y -= da.x * ${beideF((S) => S.rundung)} * rund * rund;
+  vec2 weit = max( px, dick );
+  vec2 fuge = clamp( ( 0.5 * dick - zur ) / weit + 0.5, 0.0, 1.0 ) * 4.0 * dick * weit / ( ( dick + weit ) * ( dick + weit ) );
+  fuge *= vec2( da.x, da2 );
+  // Oben auf dem Stein liegt Licht, unten Schatten
+  float hoch = clamp( auf / max( px.y, dick.y ), -1.0, 1.0 );
+  float saum = max( 1.0 - abs( auf ) * ${beideF((S) => 1 / S.tief)}, 0.0 );
+  float hell = da2 * saum * saum * ( hoch > 0.0 ? - ${beideF((S) => S.schatten)} * hoch : - ${beideF((S) => S.licht)} * hoch );
+  hell += ${beideF((S) => 2 * S.bunt)} * da.x * rand * ( wurf.x - 0.5 ) * ( 1.0 - 0.5 * eck ) + ${f3(ECKSTEIN.hell)} * eck;
+  float gelb = ${beideF((S) => 2 * S.warm)} * da.x * rand * ( wurf.y - 0.5 );
+  hell -= ${beideF((S) => S.fuge)} * ( fuge.x + fuge.y - fuge.x * fuge.y );
+  // (abzüglich des Mittels über die Wand: So hell, wie sie von weitem ist, ist sie auch aus der Nähe)
+  hell += dot( ${beide(mittelNatur)}, vec4( 1.0, klein, da.x, da.x * klein ) );
+  return farbe * ( 1.0 + da.y * ( hell + gelb * vec3( 1.0, 0.1, -1.0 ) ) );
+}
+vec3 cwSteine( vec3 farbe, vec2 ort, vec2 schritt, float seite ) {
+  if ( vCw.x > ${f3(BACKSTEIN + 0.005)} ) return cwNatur( farbe, ort, schritt, seite );
   bool dach = vCw.x < ${f3((DACH + BACKSTEIN) / 2)};
   // (Traufkante, Ortgang und Untersicht stehen senkrecht oder schauen nach unten, ein flaches Dach trägt keine Ziegel.
   // Eine Mauer darf sich etwas zurücklehnen wie der Fuß eines Turms)
@@ -974,7 +1107,7 @@ const WEICH_DIRECT = STEINE_GLSL + /* glsl */ `
 void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
 	float cwD = dot( geometryNormal, directLight.direction );
 	vec3 irradiance;
-	if ( vCw.x > ${BACKSTEIN + 0.005} ) {
+	if ( vCw.x > ${HART} ) {
 		float cwW = uWeich.x * vCw.x;
 		float dotNL = saturate( ( cwD + cwW ) / ( 1.0 + cwW ) );
 		irradiance = dotNL * directLight.color;
@@ -1004,7 +1137,7 @@ const WEICH_FUSS = /* glsl */ `
   cwA *= cwA;
   // (an einer Kante genau längs zum Blick ist die Summe 0; 0/0 gab dort schwarze Punkte)
   float cwS = cwA.x + cwA.y + cwA.z;
-  float blatt = cwS > 0.0 && vCw.x > ${BACKSTEIN + 0.005} ? vCw.x * step(0.0075, abs(vCw.x - ${((STANDBILD + WIESE) / 2).toFixed(4)})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
+  float blatt = cwS > 0.0 && vCw.x > ${HART} ? vCw.x * step(0.0075, abs(vCw.x - ${((STANDBILD + WIESE) / 2).toFixed(4)})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
   // An Stämmen ist sie in die Höhe gezogen, das sind die Furchen der Rinde
   bool cwRinde = abs( vCw.x - ${RINDE} ) < 0.005;
   vec3 cwOrt = cwRinde ? vCwOrt * vec3( 1.4, 0.2, 1.4 ) : vCwOrt;
@@ -1029,7 +1162,7 @@ const WEICH_FUSS = /* glsl */ `
   vec2 cwPlatz = vec2( vCw.w, vCwOrt.y * ${f3(1 / KORN)} / sqrt( max( vCw.z * ( 2.0 - vCw.z ), 1e-4 ) ) );
   vec2 cwPlatzX = dFdx( cwPlatz );
   vec2 cwPlatzY = dFdy( cwPlatz );
-  if ( vCw.x > 0.0 && vCw.x < ${BACKSTEIN + 0.005} && ! cwRinde ) diffuseColor.rgb = cwSteine( diffuseColor.rgb, cwPlatz, sqrt( cwPlatzX * cwPlatzX + cwPlatzY * cwPlatzY ) );
+  if ( vCw.x > 0.0 && vCw.x < ${HART} && ! cwRinde ) diffuseColor.rgb = cwSteine( diffuseColor.rgb, cwPlatz, sqrt( cwPlatzX * cwPlatzX + cwPlatzY * cwPlatzY ), step( cwA.z, cwA.x ) );
 #endif
 float cwFuss = vCw.y > 500.0 ? vCw.y - 1000.0 : vCw.y;
 if ( cwFuss < 1.0 ) {

@@ -5,6 +5,7 @@
 // Stück, jedes mit Fernfassung (b.lod). Maße nach Wikipedia und Fotos, meist im Maßstab 0,85 wie die übrigen Stücke.
 // Kirchen und Denkmäler erscheinen neutral und respektvoll als Architektur; keine Marken, keine Logos.
 // landmarks.js reicht seine Werkzeuge herein (registerHeimat), damit alle Dateien dieselben Bausteine teilen.
+import { schlossfelsen } from './berge.js';
 import { mix } from './citycore.js';
 import { arch, onion, dome } from './town.js';
 
@@ -895,7 +896,7 @@ export function registerHeimat(T) {
     b.F.extrude([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z - t, z, col, { holes, g: [0.84, 1.03] });
   }
 
-  landmark('stiftsruine', { places: ['Bad Hersfeld'], slot: 'skyline', title: 'Stiftsruine', strahler: 0 }, (b) => {
+  landmark('stiftsruine', { places: ['Bad Hersfeld'], slot: 'skyline', title: 'Stiftsruine', strahler: 0, quader: [HF.stone, HF.stoneLight, HF.stoneDark], nah: true }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = HF;
@@ -1210,22 +1211,16 @@ export function registerHeimat(T) {
   // Wald, dahinter die Gipfel.
   const NS = { wall: 0xeee9df, shade: 0xd9d2c4, slate: 0x56627a, slateDark: 0x46506a, brick: 0xc89470, pane: 0x4a5464, rock: 0x9a958b, rockDark: 0x7d786f, forest: 0x4f7f4a, forest2: 0x5f8f50, mount: 0x8e98a6, snow: 0xf4f6f8, gold: 0xe2b84e };
 
-  landmark('neuschwanstein', { places: ['Schwangau'], slot: 'skyline', far: true, title: 'Neuschwanstein', strahler: 26 }, (b) => {
+  landmark('neuschwanstein', { places: ['Schwangau'], slot: 'skyline', far: true, title: 'Neuschwanstein', strahler: 26, quader: [NS.wall, NS.shade], nah: true }, function* (b) {
     const { F, G } = b;
     const near = !b.lod;
     const C = NS;
     const H = 26; // Fels unter dem Schloss
-    // Fels: unregelmäßiger Sockel, unten bewaldet; das Schloss steht obenauf (die Berge dahinter bringt alpenGipfel)
-    loft(F, [[chamfer(120, 70, 22, 4, -50), 0], [chamfer(96, 52, 14, 2, -52), H * 0.5], [chamfer(80, 40, 8, 0, -54), H]], [C.forest, C.rock], { g: [0.8, 1.04], capCol: C.rockDark });
-    if (near) for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * TAU;
-      const x = 4 + Math.cos(a) * 54;
-      const z = -50 + Math.sin(a) * 31;
-      const r = 5 + (i % 4);
-      F.ball(x, r * 1.2 + (i % 3) * 1.5, z, r, i % 2 ? C.forest : C.forest2, { ws: 6, hs: 4, sy: 1.2 });
-    }
+    // Fels mit Bergwald, das Schloss steht obenauf (die Berge dahinter bringt alpenGipfel)
+    yield* schlossfelsen(b, { top: H, x0: -51, x1: 47, z0: -29, z1: -82, halb: 74, tief: 96 });
+    yield;
     b.xf([-7, 0, -55], [0, 0, 0], 1.45, () => {
-    const hoehe = 26 / 1.45;
+    const hoehe = H / 1.45;
     const y0 = hoehe;
     const z0 = 0;
     // Palas: hoher Block mit Giebel nach vorn, Fensterreihen
@@ -1259,7 +1254,7 @@ export function registerHeimat(T) {
     // Mauern auf dem Fels
     F.box(8, y0 - 3, z0 + 14, 50, 3.5, 1.6, C.shade);
     });
-    return { w: 128, d: 89, h: 101.4 };
+    return { w: 148, d: 96, h: 101.4 };
   });
 
   // ===========================================================================================================

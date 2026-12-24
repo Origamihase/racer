@@ -1,13 +1,13 @@
 // Stadt-Baukasten, Teil Wahrzeichen: Konstanz (Hafen), Kiel (Fähre), Sylt (Leuchtturm), Wacken (Bühne), Helgoland (Lange Anna), die
-// Alpen (Gipfelkreuz) und die Sammelsätze (Kirmes, Zeche, Flughafen, Burg auf dem Berg).
+// Alpen (Gipfelkreuz) und die Sammelsätze (Kirmes, Zeche, Flughafen; die Burgen auf dem Berg stehen in burgen.js).
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { CITY, mix } from './citycore.js';
 import { arch } from './town.js';
 import { TAU, ngon, grow, scaleP, loft } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
-import { alpenberg, burghuegel, gelaende, linien, rausch } from './berge.js';
-import { NBG, castleHouse, merlons } from './wahrzeichen-kassel-bis-wiesbaden.js';
+import { alpenberg, gelaende, linien, rausch } from './berge.js';
+import { burgen } from './burgen.js';
 
 // =============================================================================================================
 // Konstanz: Hafen am Bodensee – Konzilgebäude, Mole mit Leuchtturm und, angedeutet, die drehende Figur
@@ -570,48 +570,4 @@ landmark('flughafen', { places: ['Weeze', 'Hahn', 'Memmingen', 'Lahr'], slot: 's
   return { w: 170, d: 90, h: 43 };
 });
 
-// --- Burg auf dem Berg: bewaldeter Kegel, Ringmauer mit Rundtürmen, Bergfried, Palas (Cochem, Salzburg, Nürburg …)
-const BU = { wall: 0xe4d9c4, wallShade: 0xc9bca4, roof: 0x6a7480, roofRed: 0xb5503c };
-
-/** Rundturm mit Kegeldach: Mitte (x, z), Fuß y, Radius r, Höhe h. */
-export function roundTower(b, x, y, z, r, h, wall, roof) {
-  const { F } = b;
-  F.cyl(x, y, z, r, r * 0.96, h, wall, { seg: b.lod ? 8 : 12, top: false, g: [0.86, 1.04] });
-  F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12, bottom: true });
-}
-
-landmark('burgBerg', { places: ['Cochem', 'Nürburg', 'Eltz', 'Burghausen'], slot: 'skyline', far: true, title: 'Burg', strahler: 45.5 }, function* (b) {
-  const { F, G } = b;
-  const near = !b.lod;
-  const C = BU;
-  const cz = -80;
-  yield* burghuegel(b, { top: 46, cz });
-  yield;
-  const y0 = 45.5;
-  // Ringmauer mit Zinnen, Rundtürme an den Ecken
-  const wx = 20;
-  const wz = 14;
-  for (const s of [-1, 1]) {
-    F.box(0, y0 - 1, cz + s * wz, 2 * wx, 7, 1.4, C.wall, { g: [0.86, 1.03] });
-    F.box(s * wx, y0 - 1, cz, 1.4, 7, 2 * wz, C.wall, { g: [0.86, 1.03] });
-    if (near) {
-      merlons(b, -wx, wx, y0 + 6, cz + s * wz, 1.4, C.wall);
-      b.at(s * wx, 0, cz, Math.PI / 2, () => merlons(b, -wz, wz, y0 + 6, 0, 1.4, C.wall));
-    }
-  }
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) roundTower(b, sx * wx, y0 - 1, cz + sz * wz, 3.4, 11, C.wall, C.roof);
-  // Palas mit Gauben, Bergfried mit spitzem Helm und Erkertürmchen
-  castleHouse(b, -4, y0, cz - 4, 26, 12, 12, 8, { wall: C.wall, roof: C.roof, dormers: 3, rows: 2 });
-  F.box(12, y0, cz + 2, 9, 30, 9, C.wall, { g: [0.86, 1.04] });
-  b.at(12, 0, cz + 6.5, 0, () => {
-    for (const y of [y0 + 8, y0 + 16, y0 + 24]) G.rect(0, y, 0.03, 1.2, 2.0, NBG.pane);
-  });
-  F.lathe(12, y0 + 30, cz + 2, [[6.8, 0], [0.2, 12]], C.roof, { seg: 4, a0: Math.PI / 4 });
-  for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
-    if (!near && sz < 0) continue;
-    F.cyl(12 + sx * 4.5, y0 + 27, cz + 2 + sz * 4.5, 1.1, 1.1, 4, C.wall, { seg: 8, top: false });
-    F.lathe(12 + sx * 4.5, y0 + 31, cz + 2 + sz * 4.5, [[1.4, 0], [0.1, 3.4]], C.roof, { seg: 8 });
-  }
-  F.ball(12, y0 + 42.4, cz + 2, 0.4, CITY.gold, { ws: 6, hs: 3 });
-  return { w: 200, d: 170, h: 88 };
-});
+burgen();

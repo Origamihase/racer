@@ -5,6 +5,7 @@ import { LANDMARK_DIMS } from './landmark-dims.js';
 import * as THREE from 'three';
 import { inHuelle } from '../../util.js';
 import { compose } from './citycore.js';
+import { BACKSTEIN, BRUCHSTEIN, QUADER, GROSS } from '../../curve.js';
 
 export const defs = {};
 /** Ortsschlüssel → Namen der Wahrzeichen, die zu ihm gehören (in der Reihenfolge der Anmeldung). */
@@ -26,7 +27,9 @@ let building = null;
 /**
  * Wahrzeichen anmelden: make(b, lod) baut und gibt die Maße zurück; meta = { places, slot, far, title, spins, extras }; extras(kit) liefert Texttafeln (eigene Meshes).
  * strahler: nachts leuchten es Strahler von unten an, die so hoch über dem Boden stehen (0, bei einer Burg der Fuß ihrer
- * Mauer; was darunter liegt, bekommt noch einen Schimmer). backstein: die Farben, in denen seine Wände aus Backstein sind.
+ * Mauer; was darunter liegt, bekommt noch einen Schimmer). backstein, bruchstein, quader: die Farben, in denen seine Wände
+ * daraus gemauert sind. In der Kulisse (slot skyline) sieht man sie nur von weitem, dort sind Bruchsteine und Quader doppelt so
+ * groß; nah: true, wenn sie dafür zu dicht an der Straße stehen.
  * spins: Teile, die sich drehen (Mühlenflügel, Riesenrad): [{ at: [x, y, z], ry, speed, axis, make(b, lod) }] – make
  * baut um die eigene Nabe (Drehachse axis, sonst z mit Blick nach +z), at und ry setzen die Nabe ins Stück, speed in
  * rad/s. Dann liefert build eine Gruppe mit userData.update(t), die der Ort jedes Bild aufruft.
@@ -39,6 +42,8 @@ export function landmark(name, meta, make) {
     BY_PLACE.get(p).push(name);
   }
   const dazu = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins, ...(meta.wagen && { wagen: meta.wagen }) };
+  const gross = meta.slot === 'skyline' && !meta.nah ? GROSS : 0;
+  const steine = Object.entries({ backstein: BACKSTEIN, bruchstein: BRUCHSTEIN + gross, quader: QUADER + gross }).flatMap(([wort, art]) => (meta[wort] ?? []).map((farbe) => [farbe, art]));
   defs[name] = {
     kind: 'landmark',
     far: true,
@@ -54,7 +59,7 @@ export function landmark(name, meta, make) {
         }
       };
       if (meta.strahler !== undefined) b.licht = meta.strahler;
-      if (meta.backstein) b.backstein = new Set(meta.backstein);
+      if (steine.length) b.steine = new Map(steine);
       const mit = (info) => ({ ...info, ...dazu });
       const r = benannt(() => make(b, lod));
       // (ein Berg entsteht in Teilen, kit/berge.js)
