@@ -6,7 +6,7 @@
 // (riverbands.js, drei Löcher je Fluss), hat er ein Loch: ein Band, das der Shader ausspart (setHoles, bis zu HOLES
 // zugleich, verteilt von world.js mergeHoles) – Wasser, Ufer und Kaimauern liegen tiefer als er.
 import * as THREE from 'three';
-import { W } from '../../curve.js';
+import { CURVE_FOLD, W } from '../../curve.js';
 import { farbfeld } from '../oberflaeche.js';
 import { GRASS_RGB } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
@@ -30,7 +30,9 @@ export const LAYER = {
   feld: { polygonOffset: true, polygonOffsetFactor: 2.5, polygonOffsetUnits: 5, ...BACK },
   verge: { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, ...BACK },
   patch: { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, ...BACK },
-  under: { polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 1, ...BACK },
+  // Rampenasphalt unter dem Asphalt der Hauptfahrbahn. Bei streifendem Blick auf schmale Dreiecke schob
+  // der neigungsabhängige Versatz die Rampe bis hinter die Wiese. Zwei feste Tiefenstufen trennen die Beläge.
+  under: { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 2, ...BACK },
   mark: { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 },
   mark2: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 },
 };
@@ -157,8 +159,20 @@ function groundCols() {
 // Unbenutzte Löcher stehen hinten (setHoles): Beim ersten endet die Suche.
 export const HOLES = 12;
 const HOLE_AT = 'vec4 cwPos = modelMatrix * mvPosition;';
+// Hinter engen Landstraßenkurven können zwei ferne Ecken auf gegenüberliegenden Seiten des Wagens
+// landen (Traben-Trarbach). cwSink senkt nur die Ecken. Auch dazwischen darf die umgeschlagene Wiese
+// nicht wieder über die nahe Straße reichen. Beide Lagen im Weltrahmen, unabhängig von der Kamera.
+const BODEN_AT = 'mvPosition = viewMatrix * cwPos;';
+const BODEN_VARYINGS = 'varying vec2 vRiverXZ;\nvarying vec2 vBodenXZ;\n';
 const HOLE_FRAG = /* glsl */ `vec2 cwPx = dFdx( vRiverXZ );
 vec2 cwPy = dFdy( vRiverXZ );
+if (-vRiverXZ.y > ${CURVE_FOLD.d.toFixed(1)}) {
+  // An den breiten äußeren Dreiecken auch den seitlichen Abstand einbeziehen. Von dort
+  // zurückgefaltete Kanten erscheinen bei Lahnstein sonst als einzelne Punkte auf der Spur.
+  float nah = ${CURVE_FOLD.hi.toFixed(4)} * vRiverXZ.y;
+  float grenze = abs(vRiverXZ.x) > ${CURVE_FOLD.d.toFixed(1)} ? 0.25 * dot(vRiverXZ, vRiverXZ) : nah * nah;
+  if (dot(vBodenXZ, vBodenXZ) < grenze) discard;
+}
 for (int i = 0; i < ${HOLES}; i++) {
   vec4 ha = uHoleA[i];
   vec4 hb = uHoleB[i];
@@ -187,8 +201,11 @@ export class Ground {
       curved(shader, renderer);
       shader.uniforms.uHoleA = this.uHoleA;
       shader.uniforms.uHoleB = this.uHoleB;
-      shader.vertexShader = 'varying vec2 vRiverXZ;\n' + shader.vertexShader.replace(HOLE_AT, HOLE_AT + '\nvRiverXZ = cwPos.xz;');
-      shader.fragmentShader = `uniform vec4 uHoleA[${HOLES}];\nuniform vec4 uHoleB[${HOLES}];\nvarying vec2 vRiverXZ;\n` + shader.fragmentShader.replace('#include <clipping_planes_fragment>', HOLE_FRAG);
+      shader.vertexShader = BODEN_VARYINGS + shader.vertexShader
+        .replace(HOLE_AT, HOLE_AT + '\nvRiverXZ = cwPos.xz;')
+        .replace(BODEN_AT, 'vBodenXZ = cwPos.xz;\n' + BODEN_AT);
+      shader.fragmentShader = BODEN_VARYINGS + `uniform vec4 uHoleA[${HOLES}];\nuniform vec4 uHoleB[${HOLES}];\n`
+        + shader.fragmentShader.replace('#include <clipping_planes_fragment>', HOLE_FRAG);
     };
     this.mat.customProgramCacheKey = () => 'curved-world|flussloch';
     const uv = (x, y, z) => [x / TILE, -z / TILE];

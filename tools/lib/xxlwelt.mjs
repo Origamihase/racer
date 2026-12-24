@@ -41,6 +41,7 @@ const { Scenery } = await import('../../src/world/scenery.js');
 const { XxlWorld, ROAD_OPTS, autoTarget } = await import('../../src/world/xxl/world.js');
 const { Traffic } = await import('../../src/world/traffic.js');
 const { Gegenverkehr } = await import('../../src/world/xxl/gegenverkehr.js');
+const { UnsereStrasse } = await import('../../src/world/xxl/mitverkehr.js');
 export const G = await import('../../src/map/graph.js');
 
 // Landschaft der Karte (Wald, Dorf, Acker neben der Autobahn): ohne sie keine Äcker
@@ -56,6 +57,7 @@ export function makeWorld({ traffic: mitVerkehr = true, gegen: mitGegen = true }
   // was in der Ferne in Raten entsteht (raten.js), steht hier im selben Bild: Sonst hinge vom Rechner ab, was schon da ist
   xxl.raten.ms = Infinity;
   const traffic = mitVerkehr ? new Traffic(scene, null) : null;
+  if (traffic) traffic.strasse = new UnsereStrasse(xxl);
   const gegen = mitGegen ? new Gegenverkehr(scene, {}) : null;
   const W = { scene, road, scenery, xxl, traffic, gegen, p: null, t: 0, frame: null };
   W.start = () => {
@@ -84,7 +86,7 @@ export function makeWorld({ traffic: mitVerkehr = true, gegen: mitGegen = true }
     }
     if (frame !== W.frame) {
       W.frame = frame;
-      if (traffic) traffic.reset();
+      if (traffic) traffic.wechsel();
       scenery.reset();
       if (traffic && view && view.role === 'ahead') traffic.populate(p.s, v);
     } else if (xxl.zonesChanged) scenery.invalidate(p.s + 1300);
@@ -92,7 +94,9 @@ export function makeWorld({ traffic: mitVerkehr = true, gegen: mitGegen = true }
     if (traffic) {
       const sh = view ? xxl.shear.get(view.frame) : null;
       traffic.shear = sh || null;
+      traffic.verdeckt = !sh;
       traffic.passive = !view || view.role !== 'cur';
+      traffic.rampe = xxl.trip.onEndRamp(view);
       traffic.update(dt, W.t, p, { difficulty: 0.2, leftOpen: false, rain: 0 });
       traffic.placeAll(p.s);
     }

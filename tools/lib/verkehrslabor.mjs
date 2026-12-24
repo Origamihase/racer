@@ -24,7 +24,7 @@
 import { Traffic, KMH, elephantPair } from '../../src/world/traffic.js';
 import { CAR_TYPES, SCHWER_W, setVehicleLights } from '../../src/models/vehicles.js';
 import { ROAD } from '../../src/textures.js';
-import { J, R as rampR, dR as rampSlope } from '../../src/game/trip.js';
+import { J } from '../../src/game/trip.js';
 import { closeLine } from '../../src/world/xxl/junction.js';
 import { zufallKeim, zufall, mitZufall } from '../../src/zufall.js';
 import { TESLA } from '../../src/models/tesla.js';
@@ -88,7 +88,7 @@ export class LaborVerkehr extends Traffic {
 }
 
 /** Ende einer Autobahn bei fs, wie world.js es dem Verkehr gibt (erzwungene Ausfahrt, Verengung nach rechts). */
-export const autobahnEnde = (fs) => ({ fs, s1: fs + J.endCap, openLeft: (sv) => closeLine(fs, sv), rampX: rampR, rampSlope });
+export const autobahnEnde = (fs) => ({ fs, s1: fs + J.endCap, openLeft: (sv) => closeLine(fs, sv) });
 
 // --- der Spieler nach Drehbuch ---------------------------------------------------------------------------------------
 const P_LEN = TESLA.length;
