@@ -44,7 +44,7 @@ const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_STUDIO, MARKT
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
 const { KETTE } = await import('../src/world/kit/weihnachtsmarkt-plan.js');
-const { GELENK } = await import('../src/world/kit/figur.js');
+const { GELENK, FACH } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { ARTEN, stelle, flaechenVon } = await import('./lib/figuren.mjs');
 const { dreieckeVon } = await import('./lib/durchsicht.mjs');
@@ -149,13 +149,26 @@ for (const n of xmas.filter((q) => HUETTE.test(q))) {
   }
 }
 // (so nah zeichnet das Spiel die runde Form, leben.js NETZE; der Kopf ohne die Drehung, mit der er sich umsieht)
+let ohren = 0;
 for (let seed = 1; seed < 9; seed++) {
   const { w } = stelle('adventwirt', 'steht', { grad: 2, seed: seed * 7919 });
   const B = HA.gelenke(w.K, HA.ruhe(HA.neueHaltung()), HA.neueGelenke());
   const nr = GELENK.kopf * 12;
-  const kopf = knick(flaechenVon({ w, B: HA.anhang(w.K, HA.ruhe(HA.neueHaltung()), B) }, 2).map((t) => t.p), [B[nr + 9], B[nr + 10] + w.K.kopfY, B[nr + 11]], w.K.hr);
+  const T = flaechenVon({ w, B: HA.anhang(w.K, HA.ruhe(HA.neueHaltung()), B) }, 2);
+  const mitte = [B[nr + 9], B[nr + 10] + w.K.kopfY, B[nr + 11]];
+  const kopf = knick(T.map((t) => t.p), mitte, w.K.hr);
   ok(kopf <= 26, `Verkäufer (Wurf ${w.seed}): Sein Kopf hat alle ${kopf.toFixed(0)}° eine Ecke`);
+  // (am Ohr sieht die Kamera in der Hütte vorbei, eine Armlänge entfernt: von der Seite ringsum Ecken, wenn das Haar es nicht
+  // verdeckt)
+  const haut = T.filter((t) => t.fach === FACH.haut && t.gelenk === nr / 12).flatMap((t) => t.p.map((p) => p.map((v, k) => (v - mitte[k]) / w.K.hr))).filter((p) => p[0] > 1.03);
+  if (!haut.length) continue;
+  ohren++;
+  const [y, z] = [1, 2].map((k) => (Math.max(...haut.map((p) => p[k])) + Math.min(...haut.map((p) => p[k]))) / 2);
+  const grad = haut.map((p) => (Math.atan2(p[1] - y, p[2] - z) * 180) / Math.PI).sort((a, b) => a - b);
+  const ohr = Math.max(grad[0] + 360 - grad.at(-1), ...grad.slice(1).map((a, i) => a - grad[i]));
+  ok(ohr <= 45, `Verkäufer (Wurf ${w.seed}): Sein Ohr hat alle ${ohr.toFixed(0)}° eine Ecke`);
 }
+ok(ohren > 2, `Nur ${ohren} von 8 Verkäufern haben ein Ohr, das man sieht`);
 
 // Gäste und Verkäufer aus 3,5 m rundum: Durch Schal, Mütze und Becher sieht man nicht hindurch. (Am Umschlag der Mütze und
 // hinter dem Schal waren es bis zu 2,6 % der Figur. menschen-test prüft alle Arten, hier dazu jede Kleidung für den Markt.)
