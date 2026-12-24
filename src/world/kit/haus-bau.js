@@ -473,6 +473,78 @@ function wein(b, x, h, seite) {
   b.organisch(() => b.F.mesh(P, N, idx, CITY.leaf), true);
 }
 
+/** Nur die freie Stirnwand am Hauptplatz. Alle Teile landen in den vorhandenen Netzen des Hauses.
+ * Zwei Fensterachsen lassen die Mitte für das Spalier und an manchen Läden die Keramiksonne frei.
+ * Die ferne Wand braucht je Stockwerk zwei Scheiben, zwei Fensterbänke und ein Gesims (10 Dreiecke). */
+function platzwand(b, p, base, gh, fh, floors, H) {
+  const { G, T } = b;
+  const { w, d, style, platz } = p;
+  const nah = !b.lod;
+  const fachwerk = style === 'timber';
+  const platte = style === 'panel' || platz === 'nachkrieg';
+  const holz = style === 'siding' || platz === 'alpine' || platz === 'schwarzwald';
+  const stein = platz === 'sandstein' ? CITY.redStone : platz === 'barock' ? CITY.sandDark : p.band ?? p.cornice ?? PAL.frame;
+  const leiste = fachwerk ? PAL.timber : holz ? p.corners || CITY.woodDark : stein;
+  const frame = p.frame ?? PAL.frame;
+  const laden = fachwerk || platte ? undefined : p.shutter ?? (platz === 'med' || platz === 'schiefer' ? DOORS[0] : undefined);
+  const breite = platte ? 1.94 : platz === 'haussmann' ? 1.36 : 1.16;
+  const achsen = [-d * 0.255, d * 0.255];
+  const sonne = p.ground === 'shop' && H > 6 && p.doorLeft && p.roof !== 'flat' && !p.arcade;
+  b.sides(w, d, () => {
+    for (let f = 0; f < floors; f++) {
+      const unten = f ? base + gh + (f - 1) * fh : base;
+      const oben = unten + (f ? fh : gh);
+      const h = Math.min(p.winH ?? 1.35, oben - unten - 1.04);
+      // Den Fenstersturz unter der Traufe halten. Die Vorderkante eines Giebeldachs
+      // am Reihenhaus liegt genau 3 cm vor der Wand.
+      const y = unten + (oben - unten - h) / 2 + (f === floors - 1 ? -0.07 : 0.1);
+      const balken = fachwerk && f >= (p.timberFrom ?? 1);
+      if (nah && balken) timber(b, d, unten, oben, achsen.map((x) => [x, breite]));
+      else G.rect(0, oben - 0.23, 0.013, d - 2 * R, 0.12, leiste);
+      if (nah && holz && (f || p.lowerCol === undefined)) {
+        // Schattenfugen der Bretter. In den Alpen und im Schiefer kleinere, versetzte Schindeln.
+        const klein = platz === 'alpine' || platz === 'schiefer' || platz === 'schwarzwald';
+        for (let k = 1; k * 0.34 < oben - unten - 0.25; k++) {
+          const u = unten + k * 0.34;
+          T.rect(0, u, 0.007, d - 2 * R, 0.032, p.wall ?? WHITE, { k: 0.73 });
+          // Zwei versetzte Reihen als Fries genügen auch an vier Stockwerken.
+          if (klein && f > 0 && k >= 5 && k <= 6) {
+            for (let x = -d / 2 + 0.42 + (k % 2) * 0.34; x < d / 2 - R; x += 0.68) {
+              T.rect(x, u - 0.31, 0.007, 0.025, 0.31, p.wall ?? WHITE, { k: 0.78 });
+            }
+          }
+        }
+      }
+      for (const x of achsen) {
+        if (nah) {
+          b.win(x, y, breite, h, { flat: true, frame, shutter: laden });
+          G.rect(x, y, 0.025, 0.055, h, frame);
+          if (!platte) G.rect(x, y + h * 0.63, 0.027, breite, 0.05, frame);
+          if (style === 'brick' || platz === 'barock' || platz === 'gruenderzeit' || platz === 'haussmann') {
+            G.rect(x, y + h + 0.09, 0.04, breite + 0.48, 0.13, stein, { g: [0.65, 1.1] });
+            G.rect(x, y + h + 0.06, 0.045, 0.24, 0.24, stein);
+          }
+        } else {
+          G.rect(x, y, 0.015, breite, h, FENSTER.glas, { g: [1.12, 0.7], licht: b.brennt(x, y), glas: b.fensterWahl(x, y) });
+        }
+        G.rect(x, y - 0.16, 0.028, breite + 0.38, 0.1, balken ? frame : leiste, { g: [0.7, 1.1] });
+      }
+    }
+    if (!nah) return;
+    if (!fachwerk) {
+      for (const s of [-1, 1]) G.rect(s * (d / 2 - 0.3), base, 0.019, 0.23, H - base - 0.15, leiste);
+      if (platte) G.rect(0, base, 0.018, 0.54, H - base - 0.26, p.loggia?.[0] ?? CITY.slate);
+    }
+    if (sonne) G.sign(0, 3.65, 0.045, 1.85, 'sonne');
+    if (!platte && !p.arcade && (sonne || laden || holz)) {
+      b.bepflanzt = true;
+      for (const q of [-0.6, 0.6]) G.rect(q, base + 0.6, 0.02, 0.04, 1.9, CITY.woodDark);
+      for (let j = 0; j < 4; j++) G.rect(0, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, CITY.woodDark);
+      if (!b.winter) wein(b, 0, base + 2.6, 1);
+    }
+  }, 'r');
+}
+
 /**
  * Das Haus. p: w, d, floors, gh/fh (Geschosshöhen), base (Sockel), roof ('side' First längs der Straße, 'front'
  * Giebel zur Straße, 'hip', 'flat'), rh (Firsthöhe), roofCol, style ('plaster', 'timber', 'brick', 'siding'),
@@ -588,9 +660,10 @@ export function house(b, p) {
         for (const q of [-0.6, 0.6]) G.rect(tx + q, base + 0.6, 0.02, 0.04, 1.9, holz);
         for (let j = 0; j < 4; j++) G.rect(tx, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, holz);
         wein(b, tx, base + 2.6, side === 'r' ? 1 : -1);
-      }, 'rl');
+      }, p.platz ? 'l' : 'rl');
     }
   }
+  if (p.platz) platzwand(b, p, base, gh, fh, floors, H);
 
   // Giebeldreiecke und Dach
   if (roof === 'side') {
