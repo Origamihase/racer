@@ -25,7 +25,9 @@ import { Lichtkarte } from './lichtkarte.js';
 import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
 import { Fangboden } from './fangboden.js';
-import { PropSet, PROP, addProp, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
+import { PropSet, PROP, addProp, baum, strauch, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
+import { BESTAENDE, vorhang } from './bestand.js';
+import { GEGENDEN, alleeVon, bestaende, bestandBei, gegendBei } from './gegend.js';
 import { Saum } from './saum.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
@@ -72,6 +74,7 @@ export class XxlWorld {
     scenery.wet = (x, s) => (this.viewBridges.length > 0 && inWater(this.viewBridges, x, s, 3)) || (this.viewBands.length > 0 && inBand(this.viewBands, x, s, 2));
     scenery.noCross = (s0, s1) => this.sceneryNoCross(s0, s1);
     scenery.coverKind = (s, side) => this.sceneryCover(s, side);
+    scenery.bestand = (s, side) => this.sceneryBestand(s, side);
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt
     scenery.gantryTexts = (s) => this.gantryTexts(s);
     this.ground = new Ground(this.root);
@@ -597,20 +600,22 @@ export class XxlWorld {
     const town = sec.profile === 'stadt';
     // Orte der Karte bebaut der Stadtbaukasten (towns.js): dort bleibt der Rand der Straße frei
     const kit = kitTown(sec);
+    // Gegend an der Stelle s (gegend.js): welche Bäume auf der Flur stehen; im Wald sagt es der Bestand
+    const base = sec.orig || sec;
+    const gegend = (s) => GEGENDEN[gegendBei(base, s - base.s0).key];
     // Stummel: Bäume an seinen Rändern, an seinem Ende ein dichter Busch- und Baumtupfen, hinter dem er verschwindet
     if (st && st.s >= ch.a && st.s < ch.b) {
       const { x1, s: sc, w } = st;
+      const g = gegend(sc);
       for (const [dx, ds, k] of [[2.6, -1.9, 1.75], [1.4, 1.7, 1.9], [4.2, 0.2, 1.5], [0.2, -0.3, 1.8], [3.0, 3.4, 1.3]]) {
         addProp(out, PROP.bush, x1 + dx, sc + ds, k, k * 1.05, k, rnd() * 6.3, 0xffffff);
       }
       for (const [dx, ds] of [[-1.5, -3.6], [-2.5, 3.3], [-5, 0], [-3.5, -7.5], [-4, 7.5], [-8, -3], [-8.5, 4]]) {
-        const k = 1.3 + rnd() * 0.4;
-        addProp(out, rnd() < 0.5 ? PROP.conifer : PROP.decid, x1 + dx, sc + ds, k, k, k, rnd() * 6.3, 0xffffff);
+        baum(out, rnd, g, x1 + dx, sc + ds, 1.3, 1.7, DICHT);
       }
       for (let x = Math.min(st.near, st.far) - st.R - 4; x > x1 + 5; x -= 4.5 + rnd() * 2) {
         for (const sg of [-1, 1]) {
-          const k = 1.1 + rnd() * 0.35;
-          addProp(out, rnd() < 0.4 ? PROP.conifer : PROP.decid, x + rnd() - 0.5, sc + sg * (w / 2 + 3.4 + rnd() * 1.2), k, k, k, rnd() * 6.3, 0xffffff);
+          baum(out, rnd, g, x + rnd() - 0.5, sc + sg * (w / 2 + 3.4 + rnd() * 1.2), 1.1, 1.45);
         }
       }
     }
@@ -628,36 +633,46 @@ export class XxlWorld {
       }
     }
     // Landschaft der Karte neben der Straße (landcover.js): Wald, Dorf, Acker, Wiese je Seite, wie das Navi sie zeigt
-    const base = sec.orig || sec;
     const cover = !town && sec.kind !== 'ramp' && sec.kind !== 'auf' ? sectionCover(base) : null;
-    const alley = sec.kind === 'land' && rnd() < 0.4;
+    const allee = sec.kind === 'land' ? alleeVon(base) : null;
+    const waelder = bestaende(base);
+    // der Wald zwischen a und b, je Bestand ein Stück; dicht: der Vorhang vor der Autobahn
+    const wald = (a, b, side, dicht) => {
+      const R = side < 0 ? waelder.left : waelder.right;
+      R.forEach(([r0, r1, name, key], i) => {
+        // (der erste und der letzte gelten auch über die Enden des Abschnitts hinaus: Ein Vorhang hat keine Lücke)
+        const ra = i ? Math.max(a, base.s0 + r0) : a;
+        const rb = i < R.length - 1 ? Math.min(b, base.s0 + r1) : b;
+        if (rb > ra) forestSide(out, rnd, ctx, ra, rb, side, 22, dicht ? vorhang(name) : BESTAENDE[name], GEGENDEN[key]);
+      });
+    };
     for (const [a, b, wood] of kit ? [] : segs) {
       for (const side of [-1, 1]) {
-        if (wood) forestSide(out, rnd, ctx, a, b, side, 22);
-        else if (town) houseSide(out, rnd, ctx, a, b, side);
-        else if (sec.kind === 'ramp' || sec.kind === 'auf') openSide(out, rnd, ctx, a, b, side, false);
+        if (wood) wald(a, b, side, true);
+        else if (town) houseSide(out, rnd, ctx, a, b, side, gegend((a + b) / 2));
+        else if (sec.kind === 'ramp' || sec.kind === 'auf') openSide(out, rnd, ctx, a, b, side, null, gegend((a + b) / 2));
         else if (cover) {
           for (const [r0, r1, kind] of side < 0 ? cover.left : cover.right) {
             const ra = Math.max(a, base.s0 + r0);
             const rb = Math.min(b, base.s0 + r1);
             if (rb - ra < 1) continue;
-            if (kind === 'wald') forestSide(out, rnd, ctx, ra, rb, side, 22);
-            else if (kind === 'dorf') hamletSide(out, rnd, ctx, ra, rb, side);
-            else if (kind === 'feld') {
-              openSide(out, rnd, ctx, ra, rb, side, alley);
-              fieldSide(out, rnd, ctx, ra, rb, side);
-            } else {
-              openSide(out, rnd, ctx, ra, rb, side, alley);
-              meadowSide(out, rnd, ctx, ra, rb, side);
+            const g = gegend((ra + rb) / 2);
+            if (kind === 'wald') wald(ra, rb, side, false);
+            else if (kind === 'dorf') hamletSide(out, rnd, ctx, ra, rb, side, g);
+            else {
+              openSide(out, rnd, ctx, ra, rb, side, allee, g);
+              if (kind === 'feld') fieldSide(out, rnd, ctx, ra, rb, side, g);
+              else meadowSide(out, rnd, ctx, ra, rb, side, g);
             }
           }
         } else {
-          openSide(out, rnd, ctx, a, b, side, alley);
-          fieldSide(out, rnd, ctx, a, b, side);
+          const g = gegend((a + b) / 2);
+          openSide(out, rnd, ctx, a, b, side, allee, g);
+          fieldSide(out, rnd, ctx, a, b, side, g);
         }
       }
       // Hecken und Bäume an den Rainen zwischen den Äckern, eine Baumreihe dahinter
-      if (!wood && fields.length) fieldHedges(out, rnd, ctx, fields, a, b);
+      if (!wood && fields.length) fieldHedges(out, rnd, ctx, fields, a, b, gegend((a + b) / 2));
       // Lichtungen mit kleinen Freuden im Wald: ein Reh, ein Hochsitz, eine Bank
       if (wood && b - a > 120) {
         const s1 = a + 40 + rnd() * (b - a - 80);
@@ -711,6 +726,19 @@ export class XxlWorld {
     }
     return undefined;
   }
+  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend } (bestand.js, gegend.js), null: noch nicht geplant. */
+  sceneryBestand(s, side) {
+    const v = this.view;
+    if (!v) return null;
+    for (const c of v.secs) {
+      if (s < c.s0 || s >= c.s1) continue;
+      const base = c.orig || c;
+      const [, , wald, gegend] = bestandBei(base, s - base.s0, side);
+      return { wald: BESTAENDE[wald], gegend: GEGENDEN[gegend] };
+    }
+    return null;
+  }
+
   /** true, wenn im Stück [s0, s1] keine Brücken, Schilderbrücken oder Wände stehen dürfen. */
   sceneryNoCross(s0, s1) {
     const v = this.view;
@@ -819,27 +847,29 @@ export class XxlWorld {
   }
 }
 
+// Bäume, die das Ende eines Stummels verdecken: Ihre Krone beginnt tief, in jeder Gegend dieselben
+const DICHT = { laub: 1, fichte: 1 };
+
 /**
  * Hecken an den Rainen der Äcker (fieldplan.js) im Stück [a, b]: quer an jedem zweiten Ende eines Felds, dazu hinter
- * tiefen Feldern eine lockere Baumreihe. Nur Büsche und Bäume aus forest.js; ctx.blocked hält sie von den Flächen fern.
+ * tiefen Feldern eine lockere Baumreihe, beides aus den Pflanzen der Gegend g; ctx.blocked hält sie von den Flächen fern.
  */
-function fieldHedges(out, rnd, ctx, fields, a, b) {
+function fieldHedges(out, rnd, ctx, fields, a, b, g) {
   for (const f of fields) {
     const sh = f.s1 + 1.4;
     if (sh >= a && sh < b && rnd() < 0.55) {
       for (let d = f.d0 + 1; d < f.d1 - 1; d += 2.2 + rnd() * 0.8) {
         const x = ctx.edge(sh, f.side) + f.side * d;
         const k = 0.75 + rnd() * 0.45;
-        if (rnd() < 0.12) addProp(out, PROP.decid, x, sh + (rnd() - 0.5) * 0.6, k * 1.3, k * 1.35, k * 1.3, rnd() * 6.3, 0xffffff);
-        else addProp(out, PROP.bush, x, sh + (rnd() - 0.5) * 0.6, k * 1.1, k * (0.85 + rnd() * 0.3), k * 1.1, rnd() * 6.3, 0xffffff);
+        if (rnd() < 0.12) baum(out, rnd, g, x, sh + (rnd() - 0.5) * 0.6, k * 1.3, k * 1.35);
+        else strauch(out, rnd, g, x, sh + (rnd() - 0.5) * 0.6, k * 1.1, 0.8 + rnd() * 0.25);
       }
     }
     // Baumreihe hinter dem Feld
     if (rnd() < 0.4) {
       for (let s = Math.max(a, f.s0); s < Math.min(b, f.s1); s += 7 + rnd() * 6) {
         const x = ctx.edge(s, f.side) + f.side * (f.d1 + 3 + rnd() * 2);
-        const k = 1.1 + rnd() * 0.4;
-        addProp(out, rnd() < 0.75 ? PROP.decid : PROP.conifer, x, s, k, k * (0.9 + rnd() * 0.2), k, rnd() * 6.3, 0xffffff);
+        baum(out, rnd, g, x, s, 1.1, 1.5);
       }
     }
   }

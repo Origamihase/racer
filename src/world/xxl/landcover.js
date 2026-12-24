@@ -23,7 +23,7 @@ export const COVER = { step: 20, near: [[0.15, 0.45], [0.35, 0.35], [0.7, 0.2]],
 export const KINDS = ['wiese', 'feld', 'wald', 'dorf'];
 
 /** Linie eines Abschnitts auf der Karte: {P (x, y, …), A (Bogenlängen), len} in Richtung der Fahrt, oder null. */
-function sectionLine(sec) {
+export function sectionLine(sec) {
   if ((sec.kind === 'ab' || sec.kind === 'land') && sec.de >= 0) {
     const e = deEdge(sec.de);
     let P = edgeLine(e.i);
@@ -50,7 +50,7 @@ function withArc(P) {
   return len > 0 ? { P, A, len } : null;
 }
 /** Punkt und Richtung bei Bogenlänge a. */
-function pointAt(L, a, out) {
+export function pointAt(L, a, out) {
   const { P, A } = L;
   let lo = 0;
   let hi = A.length - 1;

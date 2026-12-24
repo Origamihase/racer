@@ -622,7 +622,7 @@ export function* fuseRaten(stuecke) {
  * (ohne Index: in den Ecken): Gezeichnet wird je Instanz genau eine davon (world/rowcull.js wählt sie nach der
  * Entfernung). Die erste Form steht am Anfang, ihre Ecken und ihr Index bleiben, wie sie allein wären. Dieselbe
  * Geometrie zweimal genannt ist ein Bereich für beide Formen (formen(g, g, null): bis zur Mittelform dieselbe, in der
- * Ferne nichts).
+ * Ferne nichts). Als vierte darf eine noch feinere für ganz nah kommen: Ihr Bereich steht in geo.userData.fein.
  */
 export function formen(...geos) {
   const list = [...new Set(geos.filter(Boolean))];
@@ -635,7 +635,8 @@ export function formen(...geos) {
     spans.set(f, { start: at, count });
     at += count;
   }
-  g.userData.formen = geos.map((f) => (f ? spans.get(f) : null));
+  g.userData.formen = geos.slice(0, 3).map((f) => (f ? spans.get(f) : null));
+  if (geos[3]) g.userData.fein = spans.get(geos[3]);
   g.computeBoundingBox();
   g.computeBoundingSphere();
   return g;

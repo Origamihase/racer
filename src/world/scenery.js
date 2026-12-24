@@ -4,7 +4,7 @@
 // Die Welt ist in 100-m-Segmente geteilt, die vor dem Spieler neu gebaut werden.
 import * as THREE from 'three';
 import { FAR_LAYER } from './farshadow.js';
-import { windGeo, windMaterials, WIND_TAKT_Z } from './wind.js';
+import { windMaterials, WIND_TAKT_Z } from './wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
 import { BANNER } from '../data-aufschriften.js';
@@ -23,6 +23,9 @@ import { frei } from './kit/stil.js';
 import { bakenBetween, gelbRand, gelbLeit, gelbDecke, bauStil, BAU_FARBE } from './baustelle-plan.js';
 import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
+import { BESTAENDE, auswahl, dahinter, garten, pflanze, straeucher } from './xxl/bestand.js';
+import { GEGENDEN, waehle } from './xxl/gegend.js';
+import { OHNE_SCHATTEN, PFLANZEN, luft, pflanzGeo, schwer, wechsel } from './xxl/pflanzen.js';
 import { BACK, LAYER } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
 import { schriftNeu, schriftTextur } from '../schrift.js';
@@ -43,6 +46,17 @@ const BEHIND = 2;
 const NSLOTS = AHEAD + BEHIND + 1;
 // Reihen der Instanzen je Abschnitt (rowcull.js)
 const SUB = Math.round(SEG / ROW);
+// So viele Pflanzen einer Art haben in einem Abschnitt Platz, beide Seiten zusammen; was darüber hinausginge, wächst nicht
+// (tools/gegenden-test.mjs zählt über alle Autobahnen der Karte nach)
+const PLAETZE = {
+  conifer: 400, kiefer: 260, buche: 260, birke: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 40, obst: 40, kopfweide: 40,
+  bush: 180, fern: 160, heide: 160, schilf: 120, roeschen: 130, stumpf: 90, fels: 80, felsturm: 14, polter: 12, house: 34, roof: 34,
+};
+// Der Wald reicht so weit (m) neben die Autobahn; die ersten TIEFE Meter wachsen Reihe für Reihe wie an der Landstraße
+const WALD = 120;
+const TIEFE = 22;
+// An der Autobahn sind die Bäume wie bisher etwas kleiner als an der Landstraße (dort 13 bis 17 m hoch, hier 10 bis 14)
+const WUCHS = 0.82;
 // leerer Platz im Vorrat der Bäume und Häuser (Größe 0)
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 // Bezugspunkt der Instanzen (Audit 8, Befund TW1, 16.12.2026): Bäume, Büsche, Häuser und Dächer liegen in ihren Netzen
@@ -290,7 +304,7 @@ function wayStrip(st) {
   return g.toNonIndexed();
 }
 
-const TREE_TINTS = [0xffffff, 0xe0f0e0, 0xc8e0c8, 0xf0ffe0, 0xd0e8d8, 0xfff4dc];
+const OHNE_KARTE = { wald: BESTAENDE.mischwald, gegend: GEGENDEN.mitte };
 const HOUSE_COLORS = PAL.wall;
 const ROOF_COLORS = PAL.roof;
 
@@ -342,6 +356,9 @@ export class Scenery {
     // 'feld' | 'wiese' oder null (keine Daten: dann Zufall wie früher), undefined (dort ist noch keine Strecke geplant). Wald und Dörfer stehen so, wie das Navi sie zeigt.
     this.coverKind = null;
     this.kindCache = new Map();
+    // XXL: Gegend und Waldbestand neben der Autobahn (world/xxl/gegend.js, bestand.js): bestand(s, side) → { wald, gegend }
+    // (Einträge aus BESTAENDE und GEGENDEN). Ohne die Welt steht überall der Mischwald aus der Mitte.
+    this.bestand = null;
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
     this.gantryTexts = () => null;
@@ -358,16 +375,8 @@ export class Scenery {
   }
 
   makeInstanced() {
-    const mat = W.lambert({ vertexColors: true });
-    // Bäume und Büsche wiegen sich im Wind (wind.js), Häuser und Dächer nicht
-    const plant = windMaterials();
-    const defs = {
-      conifer: [windGeo(coniferGeo()), 150],
-      decid: [windGeo(decidGeo()), 110],
-      bush: [windGeo(bushGeo()), 50],
-      house: [houseGeo(), 34],
-      roof: [roofGeo(), 34],
-    };
+    // Bäume, Sträucher und Heide wiegen sich im Wind (wind.js), Häuser, Dächer und Steine nicht
+    this.stoffe = { plant: windMaterials(), fest: W.lambert({ vertexColors: true }) };
     this.inst = {};
     // Jeder Abschnitt hat feste Plätze (cap je Art) in einem Vorrat (mat, col); gezeichnet werden davon nur die besetzten
     // der gebauten Abschnitte, dicht hintereinander (pack). Früher liefen alle Plätze durch die Grafikkarte, die leeren
@@ -385,25 +394,48 @@ export class Scenery {
     this.slotRows = new RowCull();
     this.slotRows.reset(NSLOTS * SUB);
     this.cull = new RowCull();
-    for (const [name, [geo, cap]] of Object.entries(defs)) {
-      const m = name === 'house' ? hausMaterial() : name === 'roof' ? mat : plant.mat;
-      const mesh = cullByRows(new THREE.InstancedMesh(geo, m, cap * NSLOTS), this.cull);
-      if (m === plant.mat) mesh.customDepthMaterial = plant.depth;
-      mesh.frustumCulled = false;
-      mesh.castShadow = true;
-      mesh.layers.enable(FAR_LAYER);
-      mesh.receiveShadow = name === 'house' || name === 'roof';
-      mesh.setColorAt(0, new THREE.Color(1, 1, 1));
-      mesh.count = 0;
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      this.track.add(mesh);
-      // (sub: Reihe des Platzes in seinem Abschnitt, ball: Hüllkugel der Form, formen: trägt Formen der Ferne)
-      const store = { mat: new Float32Array(cap * NSLOTS * 16), col: new Float32Array(cap * NSLOTS * 3).fill(1), sub: new Uint8Array(cap * NSLOTS) };
-      for (let i = 0; i < cap * NSLOTS; i++) ZERO.toArray(store.mat, i * 16);
-      geo.computeBoundingSphere();
-      this.inst[name] = { mesh, cap, ball: geo.boundingSphere, formen: !!geo.userData.formen, ...store };
-    }
+    for (const name of ['conifer', 'decid', 'bush']) this.artAnlegen(name, pflanzGeo(name));
+    this.artAnlegen('house', houseGeo(), hausMaterial());
+    this.artAnlegen('roof', roofGeo());
     this.instDirty = false;
+  }
+
+  /** Netz und Vorrat einer Art (PLAETZE je Abschnitt). mat: eigenes Material, sonst Wind oder festes je nach Art. */
+  artAnlegen(name, geo, mat = null) {
+    const { plant, fest } = this.stoffe;
+    const wiegt = PFLANZEN.includes(name);
+    const cap = PLAETZE[name];
+    const mesh = cullByRows(new THREE.InstancedMesh(geo, mat || (wiegt ? plant.mat : fest), cap * NSLOTS), this.cull);
+    if (wiegt) mesh.customDepthMaterial = plant.depth;
+    mesh.name = 'Rand:' + name;
+    mesh.frustumCulled = false;
+    mesh.castShadow = !OHNE_SCHATTEN.has(name);
+    if (mesh.castShadow) mesh.layers.enable(FAR_LAYER);
+    mesh.receiveShadow = !wiegt;
+    mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+    mesh.count = 0;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.position.z = -this.ref;
+    this.track.add(mesh);
+    // (sub: Reihe des Platzes in seinem Abschnitt, ball: Hüllkugel der Form)
+    const store = { mat: new Float32Array(cap * NSLOTS * 16), col: new Float32Array(cap * NSLOTS * 3).fill(1), sub: new Uint8Array(cap * NSLOTS) };
+    for (let i = 0; i < cap * NSLOTS; i++) ZERO.toArray(store.mat, i * 16);
+    if (!geo.boundingSphere) geo.computeBoundingSphere();
+    return (this.inst[name] = { mesh, cap, ball: geo.boundingSphere, ...store });
+  }
+
+  /**
+   * Netz einer Art: Die Bäume der Gegenden (xxl/bestand.js) bekommen ihres, wenn der erste von ihnen gepflanzt wird. Ein
+   * neues Programm für die Grafikkarte braucht keines davon (dasselbe Material, dieselben Attribute), und die
+   * Zufallsfolge des Spiels läuft weiter wie ohne sie.
+   */
+  art(name) {
+    return this.inst[name] || ohneWurf(() => this.artAnlegen(name, pflanzGeo(name)));
+  }
+
+  /** Alles, was am Rand wächst oder liegt, ohne Häuser und Dächer. */
+  gewachsen() {
+    return Object.keys(this.inst).filter((n) => n !== 'house' && n !== 'roof');
   }
 
   /** Die besetzten Plätze der gebauten Abschnitte dicht in die Netze legen (nach jeder Änderung, vor dem nächsten Bild). */
@@ -441,6 +473,8 @@ export class Scenery {
       start[rows] = n;
       mesh.userData.rowStart = start;
       mesh.count = mesh.userData.rowTotal = n;
+      // (Arten einer anderen Gegend stehen leer da: Sie kosten keinen Zeichenaufruf)
+      mesh.visible = n > 0;
       // hochgeladen wird nur, was gezeichnet wird
       M.clearUpdateRanges();
       M.addUpdateRange(0, Math.max(1, n) * 16);
@@ -585,7 +619,7 @@ export class Scenery {
     const rnd = mulberry32(k * 7919 + 17);
     const s0 = k * SEG;
     const z0 = -s0;
-    const counts = { conifer: 0, decid: 0, bush: 0, house: 0, roof: 0 };
+    const counts = {};
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const v = new THREE.Vector3();
@@ -600,12 +634,12 @@ export class Scenery {
       return false;
     };
     const put = (name, x, y, z, scale, rotY, color, sx, sy, sz) => {
-      const def = this.inst[name];
-      const n = counts[name];
+      const def = this.art(name);
+      const n = counts[name] ?? 0;
       if (n >= def.cap) return false;
       if (this.keepOut && this.keepOut(x, -z)) return false;
       if (fields.length && name !== 'house' && name !== 'roof' && inFields(x, z, 2.5)) return false;
-      counts[name]++;
+      counts[name] = n + 1;
       q.setFromAxisAngle(up, rotY);
       sc.set(sx ?? scale, sy ?? scale, sz ?? scale);
       // im Netz relativ zum Bezugspunkt (REANCHOR); keepOut, Äcker und Reihe oben und unten rechnen mit der Lage z
@@ -613,13 +647,13 @@ export class Scenery {
       const i = slotIdx * def.cap + n;
       m4.toArray(def.mat, i * 16);
       col.setHex(color).toArray(def.col, i * 3);
-      // Reihe im Abschnitt nach dem Fußpunkt; ihre Hülle wächst um die Kugel der Form an dieser Stelle. Bäume und
-      // Büsche melden dazu ihren Maßstab: Die Reihe wechselt die Formen der Ferne um so viel später (rowcull.js FORMEN)
+      // Reihe im Abschnitt nach dem Fußpunkt; ihre Hülle wächst um die Kugel der Form an dieser Stelle. Bäume melden
+      // dazu ihren Maßstab: Die Reihe wechselt die Formen der Ferne um so viel später (xxl/pflanzen.js wechsel)
       const row = Math.min(SUB - 1, Math.max(0, Math.floor((-z - s0) / ROW)));
       def.sub[i] = row;
       v.copy(def.ball.center).applyMatrix4(m4);
       const big = Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z));
-      this.slotRows.add(slotIdx * SUB + row, v.x, v.y, v.z, def.ball.radius * big, def.formen ? big : 0);
+      this.slotRows.add(slotIdx * SUB + row, v.x, v.y, v.z, def.ball.radius * big, wechsel(def.mesh.geometry, big));
       return true;
     };
 
@@ -630,6 +664,16 @@ export class Scenery {
     const zb = z0 - 50;
     const bridge = furn === 'bridge' && cross && this.bridgeFits(-zb);
 
+    // Ein Baum oder Strauch der Gegend bei (x, z), Maßstab k0 … k1; arten: { Art: Gewicht } (bestand.js ART). wiegt: was
+    // so gepflanzt ist, in Bäumen des alten Mischwalds (pflanzen.js schwer)
+    let wiegt = 0;
+    const setze = (g, arten, x, z, k0, k1, hoch = 1) => {
+      const [art, farbe] = auswahl(arten, rnd, g.stein);
+      wiegt += schwer(art.t);
+      const kk = Math.min(k0 + rnd() * (k1 - k0), art.max);
+      return put(art.t, x, 0, z, 1, rnd() * 6.3, farbe, kk * art.b, kk * art.h * hoch * (0.92 + rnd() * 0.2), kk * art.b);
+    };
+
     // Charakter des Abschnitts
     const village = this.villageSide(k);
     for (const side of [1, -1]) {
@@ -639,36 +683,49 @@ export class Scenery {
       const forest = kind ? (kind === 'wald' ? 1 : kind === 'wiese' ? 0.22 : 0.08) : smoothstep(0.05, 0.38, fbm1(k / 9, seed));
       const xMin = side > 0 ? 17 : 34;
       if (village === side) continue;
-      // Wald: wo die Karte Wald zeigt ein dichter Bestand bis an den Rand, sonst Baumgruppen in der Flur
+      const { wald, gegend: g } = this.umgebung(s0 + SEG / 2, side);
       const wood = kind === 'wald';
-      const nForest = Math.floor(forest * (wood ? 120 : 46));
-      for (let i = 0; i < nForest; i++) {
-        const x = side * (xMin + (wood ? 1.5 : 4) + Math.pow(rnd(), wood ? 0.85 : 0.7) * 120);
-        const z = z0 - rnd() * SEG;
-        const s = 0.75 + rnd() * 0.65;
-        if (rnd() < 0.62) put('conifer', x, 0, z, s, rnd() * 6, TREE_TINTS[Math.floor(rnd() * TREE_TINTS.length)]);
-        else put('decid', x, 0, z, s, rnd() * 6, TREE_TINTS[Math.floor(rnd() * TREE_TINTS.length)]);
+      if (wood) {
+        // Wald, wo die Karte Wald zeigt: Rand und erste Reihen genau wie an der Landstraße (bestand.js), dahinter lockerer
+        pflanze(wald, g, rnd, s0, s0 + SEG, TIEFE, (form, d, s, breite, hoehe, rot, farbe) => {
+          put(form, side * (xMin - 1 + d), 0, -s, 1, rot ?? (side < 0 ? 0 : Math.PI), farbe, breite * WUCHS, hoehe * WUCHS, breite * WUCHS);
+        }, luft(wald, 'autobahn'));
+        const h = dahinter(wald);
+        for (let i = 0; i < h.n; i++) setze(g, h.arten, side * (xMin + TIEFE + Math.pow(rnd(), 0.8) * (WALD - TIEFE)), z0 - rnd() * SEG, h.k[0] * WUCHS, h.k[1] * WUCHS);
+      } else {
+        // Flur: Baumgruppen und Feldgehölze, jede aus ein, zwei Arten, ein paar Sträucher dabei
+        for (const voll = wiegt + Math.floor(forest * 46) - 1; wiegt < voll; ) {
+          const m = 2 + Math.floor(rnd() * 5);
+          const weit = 4 + m * 1.6;
+          // (die ganze Gruppe steht in ihrem Abschnitt)
+          const x = xMin + 8 + Math.pow(rnd(), 0.7) * 108;
+          const z = z0 - weit - rnd() * (SEG - 2 * weit);
+          const arten = {};
+          for (let i = 0; i < 2; i++) arten[waehle(g.frei, rnd())] = 1 + i;
+          for (let i = 0; i < m; i++) {
+            const a = rnd() * 6.3;
+            const r = Math.sqrt(rnd()) * weit;
+            if (rnd() < 0.72) setze(g, arten, side * (x + Math.cos(a) * r), z + Math.sin(a) * r, 0.8, 1.45);
+            else setze(g, straeucher(g), side * (x + Math.cos(a) * r), z + Math.sin(a) * r, 0.8, 1.4);
+          }
+        }
       }
       // Straßenbegleitgrün
       const nNear = 3 + Math.floor(rnd() * 6);
       for (let i = 0; i < nNear; i++) {
         const x = side * (xMin - 1 + rnd() * 10);
         const z = z0 - rnd() * SEG;
-        // Ein Teil der blühenden Büsche steht flacher am Saum. Dieselbe Zahl von
-        // Pflanzen und Würfen. put berücksichtigt weiterhin Rampen, Felder und Brücken.
-        if (rnd() < 0.55) {
-          const s = 0.7 + rnd() * 0.9;
+        // Ein Teil der blühenden Büsche steht flacher am Saum. put berücksichtigt weiterhin Rampen, Felder und Brücken.
+        if (wood || rnd() < 0.55) {
           const saum = i % 2 === 0;
-          put('bush', saum ? side * (xMin - 3 + i * 0.23) : x, 0, z, s, rnd() * 6, 0xffffff, s, saum ? s * 0.52 : s, s);
-        } else put('decid', x, 0, z, 0.55 + rnd() * 0.5, rnd() * 6, 0xffffff);
+          setze(g, straeucher(g), saum ? side * (xMin - 3 + i * 0.23) : x, z, 0.7, 1.6, saum ? 0.52 : 1);
+        } else setze(g, g.frei, x, z, 0.55, 1.05);
       }
       // einzelne Bäume in den Feldern
       if (forest < 0.3) {
         const nF = Math.floor(rnd() * 5);
-        for (let i = 0; i < nF; i++) {
-          put('decid', side * (60 + rnd() * 380), 0, z0 - rnd() * SEG, 0.9 + rnd() * 0.8, rnd() * 6, 0xffffff);
-        }
-        if (rnd() < 0.22) {
+        for (let i = 0; i < nF; i++) setze(g, g.frei, side * (60 + rnd() * 380), z0 - rnd() * SEG, 0.9, 1.7);
+        if (rnd() < g.wind) {
           const tb = this.acquire('turbine', () => this.makeTurbine());
           tb.position.set(side * (180 + rnd() * 520), 0, z0 - rnd() * SEG);
           tb.rotation.y = (rnd() - 0.5) * 0.6;
@@ -735,15 +792,15 @@ export class Scenery {
           break;
         }
       }
+      const { gegend: g } = this.umgebung(s0 + SEG / 2, side);
       for (let i = 0; i < 8; i++) {
         const s = 0.7 + rnd() * 0.5;
-        const rotY = rnd() * 6;
         const R = DECID_CROWN * s + 0.3;
         for (let t = 0; t < 6; t++) {
           const x = side * (40 + rnd() * 160);
           const z = z0 - R - rnd() * (SEG - 2 * R);
           if (!lots.every((p) => lotDist(p, x, z) >= R)) continue;
-          put('decid', x, 0, z, s, rotY, 0xffffff);
+          setze(g, garten(g), x, z, s * 0.9, s);
           break;
         }
       }
@@ -810,7 +867,7 @@ export class Scenery {
 
     for (const name of Object.keys(this.inst)) {
       const def = this.inst[name];
-      for (let n = counts[name]; n < def.cap; n++) ZERO.toArray(def.mat, (slotIdx * def.cap + n) * 16);
+      for (let n = counts[name] ?? 0; n < def.cap; n++) ZERO.toArray(def.mat, (slotIdx * def.cap + n) * 16);
     }
     this.instDirty = true;
   }
@@ -954,6 +1011,11 @@ export class Scenery {
       if (this.kindCache.size > 400) this.kindCache.delete(this.kindCache.keys().next().value);
     }
     return v;
+  }
+
+  /** Gegend und Waldbestand neben der Autobahn bei s (bestand); ohne Karte der Mischwald der Mitte. */
+  umgebung(s, side) {
+    return (this.bestand && this.bestand(s, side)) || OHNE_KARTE;
   }
 
   villageSide(k) {
@@ -1148,7 +1210,7 @@ export class Scenery {
   }
 
   /** Bäume und Büsche (oder names) entfernen, deren Fußpunkt (x, z) test erfüllt – nur in Segment slotIdx oder überall. */
-  clearPlants(test, slotIdx = -1, names = ['conifer', 'decid', 'bush']) {
+  clearPlants(test, slotIdx = -1, names = this.gewachsen()) {
     for (const name of names) {
       const { mat, cap } = this.inst[name];
       const i0 = slotIdx < 0 ? 0 : slotIdx * cap;
@@ -1201,11 +1263,11 @@ export class Scenery {
     };
   }
 
-  /** Bäume und Büsche des Abschnitts k: fn(x, s, Maßstab der Breite, Art). */
+  /** Bäume, Sträucher und was sonst am Rand steht, im Abschnitt k: fn(x, s, Maßstab der Breite, Art). */
   pflanzen(k, fn) {
     const slotIdx = ((k % NSLOTS) + NSLOTS) % NSLOTS;
     if (this.slots[slotIdx].k !== k) return;
-    for (const name of ['conifer', 'decid', 'bush']) {
+    for (const name of this.gewachsen()) {
       const { mat, cap } = this.inst[name];
       for (let i = slotIdx * cap; i < (slotIdx + 1) * cap; i++) {
         const o = i * 16;

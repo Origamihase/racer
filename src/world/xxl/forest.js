@@ -7,20 +7,25 @@
 // sammelt die Pläne aller ihrer Stücke in je einem InstancedMesh pro Art (PropSet): wenige Zeichenaufrufe.
 import * as THREE from 'three';
 import { FAR_LAYER } from '../farshadow.js';
-import { windGeo, windMaterials } from '../wind.js';
+import { windMaterials } from '../wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../../curve.js';
 import { colorize } from '../../models/loft.js';
-import { coniferGeo, decidGeo, bushGeo, hausMaterial } from '../scenery.js';
+import { hausMaterial } from '../scenery.js';
 import { plueschStoff } from '../kit/citycore.js';
+import { ARTEN } from '../kit/baumarten.js';
+import { SACHEN } from '../kit/waldsachen.js';
 import { PAL } from '../kit/palette.js';
-import { formen } from '../kit/shapes.js';
 import { REH, tierGeometrie } from '../kit/tiere.js';
 import { GeoBuf, boxInto } from './roadkit.js';
+import { auswahl, garten, pflanze, straeucher } from './bestand.js';
+import { GEGENDEN } from './gegend.js';
+import { OHNE_SCHATTEN, PFLANZEN, WALD, luft, pflanzGeo, wechsel } from './pflanzen.js';
 import { mulberry32, ohneWurf } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
 
-export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'house', 'roof', 'deer', 'hide', 'bench', 'win0', 'win1', 'win2', 'win3', 'gable'];
+// (hinten die Baumarten der Gegenden und was zwischen ihnen liegt: Welche wo steht, sagen gegend.js und bestand.js)
+export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'house', 'roof', 'deer', 'hide', 'bench', 'win0', 'win1', 'win2', 'win3', 'gable', ...ARTEN, ...SACHEN];
 const T = Object.fromEntries(TYPES.map((t, i) => [t, i]));
 export { T as PROP };
 
@@ -33,29 +38,6 @@ function part(geo, hex, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   g.translate(x, y, z);
   g.deleteAttribute('uv');
   return colorize(g, hex);
-}
-function fernGeo() {
-  // Wedel aus flachen, gebogenen Blättern rund um die Mitte
-  const parts = [];
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2;
-    const leaf = new THREE.ConeGeometry(0.16, 1.05, 4, 1);
-    leaf.scale(1, 1, 0.35);
-    parts.push(part(leaf, i % 2 ? 0x4f8f3a : 0x5fa046, Math.sin(a) * 0.38, 0.38, Math.cos(a) * 0.38, 0, a, 0));
-  }
-  const g = mergeGeometries(parts);
-  // die Blätter neigen sich nach außen
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    const r = Math.hypot(x, z);
-    p.setY(i, Math.max(0, p.getY(i) - r * r * 0.35));
-  }
-  g.computeVertexNormals();
-  // Formen der Ferne (rowcull.js): bis zur Mittelform derselbe Farn, in der Ferne (im Hauptbild ab 300 m, dort keine
-  // zwei Bildpunkte groß; in einer Reihe mit größeren Pflanzen um deren Maßstab später) keiner
-  return formen(g, g, null);
 }
 /** Ein Plüschreh (kit/tiere.js), rundlich und freundlich; es schaut zur Straße (Kopf nach +x). */
 function deerGeo() {
@@ -314,7 +296,7 @@ function upTri3(buf, a, b, c, n) {
   else buf.tri(a, c, b);
 }
 
-const PLANTS = new Set(['conifer', 'decid', 'bush', 'fern']);
+const PLANTS = new Set(PFLANZEN);
 let shared = null;
 function sharedGeo() {
   if (shared) return shared;
@@ -324,12 +306,14 @@ function sharedGeo() {
   const fenster = hausMaterial([0, 0, 7.31]);
   // Bäume, Büsche und Farn wiegen sich im Wind (wind.js), Häuser, Tiere, Hochsitze und Bänke nicht
   const plant = windMaterials();
+  // (was hier eigens gebaut wird; Bäume, Sträucher, Steine teilt es sich mit der Autobahn, pflanzen.js)
+  const eigen = { house: wallGeo(), roof: townRoofGeo(), deer: deerGeo(), hide: hideGeo(), bench: benchGeo(), ...Object.fromEntries(HOUSES.map((v, i) => ['win' + i, windowsGeo(v)])), gable: gableGeo() };
   shared = {
-    geo: [windGeo(coniferGeo()), windGeo(decidGeo()), windGeo(bushGeo()), windGeo(fernGeo(), { weich: true }), wallGeo(), townRoofGeo(), deerGeo(), hideGeo(), benchGeo(), ...HOUSES.map(windowsGeo), gableGeo()],
+    geo: TYPES.map((t) => (WALD.includes(t) ? pflanzGeo(t) : eigen[t])),
     // (das Reh aus dem Stoff der Menschen, kit/pluesch.js)
     mat: TYPES.map((t) => (t === 'deer' ? rehStoff() : t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : t.startsWith('win') ? fenster : mat)),
     depth: TYPES.map((t) => (PLANTS.has(t) ? plant.depth : undefined)),
-    shadow: TYPES.map((t) => t !== 'fern' && !t.startsWith('win')),
+    shadow: TYPES.map((t) => !OHNE_SCHATTEN.has(t) && !t.startsWith('win')),
   };
   // Hüllkugel jeder Form (für die Reihen, siehe PropSet.fill)
   shared.ball = shared.geo.map((g) => {
@@ -385,7 +369,8 @@ export class PropSet {
       if (!m && counts[t] > 0) {
         let cap = 64;
         while (cap < counts[t]) cap *= 2;
-        m = this.meshes[t] = cullByRows(new THREE.InstancedMesh(S.geo[t], S.mat[t], cap), this.cull);
+        // (ohneWurf: Welche Art zuerst auftaucht, hängt an der Strecke, die Zufallsfolge des Spiels darf das nicht)
+        m = this.meshes[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(S.geo[t], S.mat[t], cap), this.cull));
         m.frustumCulled = false;
         m.castShadow = S.shadow[t];
         if (S.depth[t]) m.customDepthMaterial = S.depth[t];
@@ -396,6 +381,8 @@ export class PropSet {
         this.group.add(m);
       }
       if (!m) continue;
+      // (Arten einer anderen Gegend stehen auf null: Sie sollen auch keinen leeren Zeichenaufruf kosten)
+      m.visible = counts[t] > 0;
       m.count = m.userData.rowTotal = counts[t];
       // erste Instanz jeder Reihe: zuerst zählen (um eins versetzt), dann aufsummieren
       m.userData.rowStart = new Uint32Array(rows + 1);
@@ -421,12 +408,11 @@ export class PropSet {
         m.setMatrixAt(at, _m);
         m.setColorAt(at, _c.setHex(L[i + 8]));
         // Hülle der Reihe: die Kugel der Form, mit der Instanz gedreht, verschoben und um ihr größtes Maß gestreckt.
-        // Bäume, Büsche und Farn melden dieses Maß dazu: Die Reihe wechselt die Formen der Ferne um so viel später
-        // (rowcull.js FORMEN)
+        // Bäume melden dieses Maß dazu: Die Reihe wechselt die Formen der Ferne um so viel später (pflanzen.js wechsel)
         const ball = S.ball[t];
         const big = Math.max(Math.abs(L[i + 4]), Math.abs(L[i + 5]), Math.abs(L[i + 6]));
         _v.copy(ball.center).applyMatrix4(_m);
-        this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * big, S.geo[t].userData.formen ? big : 0);
+        this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * big, wechsel(S.geo[t], big));
       }
     }
     for (const m of this.meshes) {
@@ -445,8 +431,6 @@ const _m = new THREE.Matrix4();
 const _c = new THREE.Color();
 
 // --- Planung ---------------------------------------------------------------------------------------------------
-const TINT = [0xffffff, 0xe6f4dc, 0xd2e8c8, 0xf4ffe2, 0xdcefe0, 0xfff6dc];
-const tint = (rnd) => TINT[Math.floor(rnd() * TINT.length)];
 const pickOf = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
 
 /**
@@ -474,70 +458,51 @@ function spotSpan(ctx, s, len, side, dist) {
   return x;
 }
 
-/** Waldrand und Wald auf einer Seite (dicht: Hecke, drei versetzte Baumreihen, Farn dazwischen). */
-function forestSide(out, rnd, ctx, s0, s1, side, depth) {
-  // Hecke am Waldrand
-  for (let s = s0 + rnd() * 1.5; s < s1; s += 1.5 + rnd() * 0.6) {
-    const x = spot(ctx, s, side, 1.4 + rnd() * 0.5);
-    if (x === null || ctx.blocked(x, s, 1.5)) continue;
-    const k = 1.15 + rnd() * 0.45;
-    addProp(out, T.bush, x, s, k, k * (0.95 + rnd() * 0.3), k, rnd() * 6.3, tint(rnd));
-  }
-  // Baumreihen (Nadel- und Laubbäume gemischt, die äußeren Reihen dunkler und höher)
-  const rows = depth > 16 ? [4.2, 8.6, 13.4, 18.5] : depth > 10 ? [4.2, 8.6] : [4.2];
-  rows.forEach((d, r) => {
-    const step = 4.6;
-    for (let s = s0 + ((r % 2) * step) / 2 + rnd() * 1.5; s < s1; s += step * (0.8 + rnd() * 0.4)) {
-      const x = spot(ctx, s, side, d + (rnd() - 0.5) * 1.6);
-      if (x === null || ctx.blocked(x, s, 3)) continue;
-      const conifer = rnd() < 0.45 + r * 0.12;
-      const k = conifer ? 1.35 + rnd() * 0.45 : 1.25 + rnd() * 0.4;
-      addProp(out, conifer ? T.conifer : T.decid, x, s, k, k * (0.92 + rnd() * 0.2), k, rnd() * 6.3, tint(rnd));
-    }
-  });
-  // Unterholz: Farn und kleine Büsche zwischen den Reihen
-  for (let s = s0 + rnd() * 3; s < s1; s += 2.2 + rnd() * 2.5) {
-    const x = spot(ctx, s, side, 2.6 + rnd() * Math.min(depth, 12));
-    if (x === null || ctx.blocked(x, s, 1)) continue;
-    if (rnd() < 0.6) addProp(out, T.fern, x, s, 0.9 + rnd() * 0.6, 0.9 + rnd() * 0.5, 0.9 + rnd() * 0.6, rnd() * 6.3, 0xffffff);
-    else {
-      const k = 0.6 + rnd() * 0.4;
-      addProp(out, T.bush, x, s, k, k, k, rnd() * 6.3, tint(rnd));
-    }
-  }
+/** Ein Baum der Flur an (x, s), Maßstab zwischen k0 und k1; arten: { Art: Gewicht } (bestand.js ART), sonst die der Gegend g. */
+function baum(out, rnd, g, x, s, k0, k1, arten = g.frei) {
+  const [art, farbe] = auswahl(arten, rnd, g.stein);
+  const k = Math.min(k0 + rnd() * (k1 - k0), art.max);
+  addProp(out, T[art.t], x, s, k * art.b, k * art.h * (0.92 + rnd() * 0.2), k * art.b, rnd() * 6.3, farbe);
+}
+/** Ein Strauch der Flur an (x, s), breit k, um hoch gestreckt. */
+function strauch(out, rnd, g, x, s, k, hoch = 1) {
+  const [art, farbe] = auswahl(straeucher(g), rnd, g.stein);
+  addProp(out, T[art.t], x, s, k * art.b, k * art.h * hoch, k * art.b, rnd() * 6.3, farbe);
 }
 
-/** Lockerer Straßenrand: Baumgruppen, Büsche, mal eine Allee. */
-function openSide(out, rnd, ctx, s0, s1, side, alley) {
-  if (alley) {
-    // Allee: Laubbäume in gleichem Abstand am Bankett
-    const step = 16;
+/** Wald auf einer Seite: der Bestand b (bestand.js BESTAENDE oder vorhang) der Gegend g, depth Meter tief. */
+function forestSide(out, rnd, ctx, s0, s1, side, depth, b, g) {
+  pflanze(b, g, rnd, s0, s1, depth, (form, d, s, breite, hoehe, rot, farbe, platz) => {
+    const x = spot(ctx, s, side, d);
+    if (x === null || ctx.blocked(x, s, platz)) return;
+    // (ohne Drehung: die Schauseite, +x, zeigt zur Straße)
+    addProp(out, T[form], x, s, breite, hoehe, breite, rot ?? (side < 0 ? 0 : Math.PI), farbe);
+  }, luft(b, 'land'));
+}
+
+/** Lockerer Straßenrand: Baumgruppen, Büsche, wo sie steht, die Allee ([Art, Abstand, Größe], gegend.js alleeVon). */
+function openSide(out, rnd, ctx, s0, s1, side, allee, g) {
+  if (allee) {
+    // Allee: Bäume einer Art in gleichem Abstand am Bankett, die großen ein Stück weiter draußen
+    const [art, step, groesse] = allee;
     for (let s = Math.ceil(s0 / step) * step; s < s1; s += step) {
-      const x = spot(ctx, s, side, 1.6);
+      const x = spot(ctx, s, side, 1.5 + Math.max(0, groesse - 1) * 2.4);
       if (x === null || ctx.blocked(x, s, 3)) continue;
-      const k = 1.05 + rnd() * 0.2;
-      addProp(out, T.decid, x, s, k, k, k, rnd() * 6.3, tint(rnd));
+      baum(out, rnd, g, x, s, groesse * 0.94, groesse * 1.1, { [art]: 1 });
     }
   }
   let s = s0 + rnd() * 30;
   while (s < s1) {
     // eine Gruppe aus Bäumen und Büschen
     const n = 2 + Math.floor(rnd() * 5);
-    const d0 = 4 + rnd() * 16;
+    const d0 = (allee ? 9 : 4) + rnd() * 16;
     for (let i = 0; i < n; i++) {
       const ss = s + (rnd() - 0.5) * 14;
       if (ss < s0 || ss >= s1) continue;
       const x = spot(ctx, ss, side, d0 + rnd() * 9);
       if (x === null || ctx.blocked(x, ss, 3)) continue;
-      const r = rnd();
-      if (r < 0.35) {
-        const k = 0.8 + rnd() * 0.5;
-        addProp(out, T.bush, x, ss, k, k, k, rnd() * 6.3, tint(rnd));
-      } else {
-        const conifer = r > 0.75;
-        const k = 0.9 + rnd() * 0.45;
-        addProp(out, conifer ? T.conifer : T.decid, x, ss, k, k, k, rnd() * 6.3, tint(rnd));
-      }
+      if (rnd() < 0.35) strauch(out, rnd, g, x, ss, 0.8 + rnd() * 0.5);
+      else baum(out, rnd, g, x, ss, 0.9, 1.35);
     }
     s += 25 + rnd() * 60;
   }
@@ -545,13 +510,14 @@ function openSide(out, rnd, ctx, s0, s1, side, alley) {
 
 /**
  * Flur hinter dem lockeren Rand (Landstraße, Zubringer, Verbindung), damit die Wiese nicht kahl bis zum Dunst reicht:
- * Feldhecken quer zur Straße teilen sie in Felder, weiter hinten stehen Baumreihen und Feldgehölze in Abschnitten,
- * dazwischen mal ein einzelner großer Baum. Nichts davon steht näher als 7 m an der Straße. Platzhalter, bis Stufe B
- * Felder, Alleen und Höfe aufnäht (ENGINE.md 4.4); alles Instanzen der vorhandenen Bäume und Büsche.
+ * Feldhecken quer zur Straße teilen sie in Felder (in Holstein und England alle paar Dutzend Meter, in der Börde kaum
+ * eine, gegend.js hecken), weiter hinten stehen Baumreihen und Feldgehölze in Abschnitten, dazwischen mal ein einzelner
+ * großer Baum. Nichts davon steht näher als 7 m an der Straße.
  */
-function fieldSide(out, rnd, ctx, s0, s1, side) {
+function fieldSide(out, rnd, ctx, s0, s1, side, g) {
   // Feldhecken: Büsche dicht an dicht, leicht schräg (Felder sind selten rechtwinklig), manche mit Bäumen darin
-  for (let s = s0 + 30 + rnd() * 150; s < s1; s += 170 + rnd() * 230) {
+  const takt = 1 / g.hecken;
+  for (let s = s0 + (30 + rnd() * 150) * takt; s < s1; s += (170 + rnd() * 230) * takt) {
     const d0 = 7 + rnd() * 6;
     const len = 18 + rnd() * 30;
     const lean = (rnd() - 0.5) * 0.5;
@@ -564,12 +530,8 @@ function fieldSide(out, rnd, ctx, s0, s1, side) {
       if (x === null || ctx.blocked(x, ss, 2)) break;
       if (trees && d - d0 > next) {
         next += 9 + rnd() * 8;
-        const k = 1.05 + rnd() * 0.35;
-        addProp(out, rnd() < 0.8 ? T.decid : T.conifer, x, ss, k, k * (0.92 + rnd() * 0.2), k, rnd() * 6.3, tint(rnd));
-      } else {
-        const k = 0.85 + rnd() * 0.4;
-        addProp(out, T.bush, x, ss, k * 1.15, k * (0.9 + rnd() * 0.25), k * 1.15, rnd() * 6.3, tint(rnd));
-      }
+        baum(out, rnd, g, x, ss, 1.05, 1.4);
+      } else strauch(out, rnd, g, x, ss, (0.85 + rnd() * 0.4) * 1.15, 0.8 + rnd() * 0.2);
     }
   }
   // Baumreihen und Feldgehölze weiter hinten: Abschnitte von 40 bis 180 m, dazwischen Blick in die Weite
@@ -584,9 +546,7 @@ function fieldSide(out, rnd, ctx, s0, s1, side) {
         if (ss < s0 || ss >= s1) continue;
         const x = spot(ctx, ss, side, d + r * 6 + (rnd() - 0.5) * 4);
         if (x === null || ctx.blocked(x, ss, 3)) continue;
-        const conifer = rnd() < (copse ? 0.5 : 0.3);
-        const k = 1.25 + rnd() * 0.5;
-        addProp(out, conifer ? T.conifer : T.decid, x, ss, k, k * (0.9 + rnd() * 0.25), k, rnd() * 6.3, tint(rnd));
+        baum(out, rnd, g, x, ss, 1.25, 1.75);
       }
     }
     s += len + 50 + rnd() * 190;
@@ -595,13 +555,12 @@ function fieldSide(out, rnd, ctx, s0, s1, side) {
   for (let s = s0 + rnd() * 250; s < s1; s += 200 + rnd() * 320) {
     const x = spot(ctx, s, side, 14 + rnd() * 24);
     if (x === null || ctx.blocked(x, s, 4)) continue;
-    const k = 1.55 + rnd() * 0.4;
-    addProp(out, T.decid, x, s, k, k * (0.95 + rnd() * 0.15), k, rnd() * 6.3, tint(rnd));
+    baum(out, rnd, g, x, s, 1.55, 1.95);
   }
 }
 
 /** Häuser als Platzhalter für den Stadtbaukasten: eine Reihe je Seite hinter den Vorgärten, Schauseite zur Straße. */
-function houseSide(out, rnd, ctx, s0, s1, side) {
+function houseSide(out, rnd, ctx, s0, s1, side, g) {
   let s = s0 + 4 + rnd() * 6;
   while (s < s1 - 6) {
     const k = Math.floor(rnd() * HOUSES.length);
@@ -623,8 +582,10 @@ function houseSide(out, rnd, ctx, s0, s1, side) {
       // ein Baum oder Busch im Garten
       if (rnd() < 0.6) {
         const gx = ctx.edge(sc, side) + side * 0.4;
-        const kk = 0.55 + rnd() * 0.3;
-        if (!ctx.blocked(gx, s + 1.5, 1)) addProp(out, rnd() < 0.5 ? T.bush : T.decid, gx, s + 1.5, kk, kk, kk, rnd() * 6.3, tint(rnd));
+        if (!ctx.blocked(gx, s + 1.5, 1)) {
+          if (rnd() < 0.5) strauch(out, rnd, g, gx, s + 1.5, 0.55 + rnd() * 0.3);
+          else baum(out, rnd, g, gx, s + 1.5, 0.55, 0.85, garten(g));
+        }
       }
     }
     s += w + 2.5 + rnd() * 5;
@@ -636,7 +597,7 @@ function houseSide(out, rnd, ctx, s0, s1, side) {
  * näher, mal weiter von der Straße, Schauseite zur Straße, Gärten mit Bäumen dahinter, zwischen den Gruppen Wiese
  * mit Obstbäumen. Dieselben Häuser wie houseSide, nur lockerer (dort steht eine geschlossene Reihe).
  */
-function hamletSide(out, rnd, ctx, s0, s1, side) {
+function hamletSide(out, rnd, ctx, s0, s1, side, g = GEGENDEN.mitte) {
   let s = s0 + 6 + rnd() * 14;
   while (s < s1 - 10) {
     const n = 2 + Math.floor(rnd() * 3);
@@ -661,14 +622,12 @@ function hamletSide(out, rnd, ctx, s0, s1, side) {
           const gx = x + side * (d / 2 + 3 + rnd() * 6);
           const gs = sc + (rnd() - 0.5) * w;
           if (ctx.blocked(gx, gs, 2)) continue;
-          const kk = 0.8 + rnd() * 0.45;
-          addProp(out, rnd() < 0.75 ? T.decid : T.conifer, gx, gs, kk, kk, kk, rnd() * 6.3, tint(rnd));
+          baum(out, rnd, g, gx, gs, 0.8, 1.25, garten(g));
         }
         if (rnd() < 0.5) {
           const bx = x - side * (d / 2 + 1.2);
           const bs = sc + (rnd() - 0.5) * w * 0.8;
-          const kk = 0.55 + rnd() * 0.3;
-          if (!ctx.blocked(bx, bs, 1)) addProp(out, T.bush, bx, bs, kk, kk, kk, rnd() * 6.3, tint(rnd));
+          if (!ctx.blocked(bx, bs, 1)) strauch(out, rnd, g, bx, bs, 0.55 + rnd() * 0.3);
         }
       }
       s += w + 3 + rnd() * 6;
@@ -678,8 +637,7 @@ function hamletSide(out, rnd, ctx, s0, s1, side) {
     for (let t = s + 4; t < Math.min(s + gap - 4, s1); t += 7 + rnd() * 5) {
       const x = spot(ctx, t, side, 5 + rnd() * 16);
       if (x === null || ctx.blocked(x, t, 3)) continue;
-      const kk = 0.75 + rnd() * 0.3;
-      addProp(out, T.decid, x, t, kk, kk * 0.9, kk, rnd() * 6.3, tint(rnd));
+      baum(out, rnd, g, x, t, 0.85, 1.15, garten(g));
     }
     s += gap;
   }
@@ -689,21 +647,19 @@ function hamletSide(out, rnd, ctx, s0, s1, side) {
  * Offene Wiese (wo die Karte weder Wald noch Acker noch Dorf zeigt): Weideland mit einzelnen Bäumen, Buschgruppen und
  * ab und zu einer Baumreihe am Bach, ohne die Feldhecken der Äcker.
  */
-function meadowSide(out, rnd, ctx, s0, s1, side) {
+function meadowSide(out, rnd, ctx, s0, s1, side, g) {
   for (let s = s0 + rnd() * 60; s < s1; s += 45 + rnd() * 110) {
     const x = spot(ctx, s, side, 12 + rnd() * 40);
     if (x === null || ctx.blocked(x, s, 4)) continue;
-    const k = 1.2 + rnd() * 0.6;
-    addProp(out, T.decid, x, s, k, k * (0.9 + rnd() * 0.2), k, rnd() * 6.3, tint(rnd));
+    baum(out, rnd, g, x, s, 1.2, 1.8);
     // ein paar Büsche um den Baum
     for (let b = 0; b < Math.floor(rnd() * 4); b++) {
       const bs = s + (rnd() - 0.5) * 10;
       const bx = x + (rnd() - 0.5) * 8;
       if (bs < s0 || bs >= s1 || ctx.blocked(bx, bs, 1.5)) continue;
-      const kk = 0.6 + rnd() * 0.5;
-      addProp(out, T.bush, bx, bs, kk, kk, kk, rnd() * 6.3, tint(rnd));
+      strauch(out, rnd, g, bx, bs, 0.6 + rnd() * 0.5);
     }
   }
 }
 
-export { forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide, spot };
+export { baum, strauch, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide, spot };
