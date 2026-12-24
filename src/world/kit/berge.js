@@ -516,6 +516,40 @@ export function* burghuegel(b, { top = 46, cz = -80, wx = 24, wz = 18 } = {}) {
 }
 
 /**
+ * Felsen unter einem Schloss: oben die Fläche von x0 bis x1 und z0 (vorn) bis z1 eben in der Höhe top, an ihrem Rand fällt eine
+ * Felswand ab, darunter steht Wald bis hinunter in die Wiese. Das Ganze ist 2 · halb breit und tief tief. wand = so hoch ist die
+ * Felswand (kleinster und größter Anteil von top), fels = ihre beiden Farben, weite und nadel wie bei bewalde.
+ */
+export function* schlossfelsen(b, { top, x0, x1, z0, z1, halb, tief, wand: [klein, gross] = [0.38, 0.74], fels = [ALP.fels, ALP.fels2], weite = 5.2, nadel = 0.3 }) {
+  const [mx, mz] = [(x0 + x1) / 2, (z0 + z1) / 2];
+  const daneben = (x, z) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z - z0, z1 - z, 0));
+  // die Wand: hier höher, dort niedriger
+  const wand = (x, z) => top * (klein + (gross - klein) * rausch(Math.atan2(z - mz, x - mx) * 2.6 + 5, 1.5));
+  const hf = (x, z) => {
+    const d = daneben(x, z);
+    if (d <= 0) return 0.05 + top;
+    // Vorsprünge und Rinnen
+    const vor = d + 3.6 * (rausch(x / 6.5, z / 6.5 + 3) - 0.5) * weich(d / 3);
+    // Der Hang darunter läuft bis an den Rand des Geländes auf null
+    const rest = Math.min((halb - Math.abs(x)) / (halb - Math.max(-x0, x1) - 3), -z / (-z0 - 5), (tief + z) / 5, 1);
+    return 0.05 + Math.max(0, top - wand(x, z) * weich(vor / 6.2)) * weich(rest * 1.04);
+  };
+  const cf = (x, z, y) => {
+    if (daneben(x, z) < 0.4) return ALP.wiese;
+    if (y > top - wand(x, z) + 1.5 + 4 * (rausch(x / 7, z / 7 + 9) - 0.5)) return Math.sin(y / 1.6 + x * 0.14) > 0.1 ? fels[1] : fels[0];
+    return y > 1.5 + 5 * rausch(x / 16 + 9, z / 16) ? ALP.wald : ALP.wiese;
+  };
+  const kf = (x, z) => 0.95 + 0.14 * rausch(x / 14, z / 14 + 4);
+  // (am Rand der Fläche liegen die Linien dicht, dort stehen die Wände)
+  const xs = linien([-halb, x0 - 7, 5], [x0 - 7, x0, 1.75], [x0, x1, 4], [x1, x1 + 7, 1.75], [x1 + 7, halb, 5]);
+  const zs = linien([0, z0 + 7, 5], [z0 + 7, z0, 1.75], [z0, z1, 5], [z1, z1 - 7, 1.75], [z1 - 7, -tief, 4]);
+  const netz = yield* gelaende(b, xs, zs, hf, cf, kf, { kantig: new Set(fels) });
+  yield;
+  yield* bewalde(b, netz, [-halb + 0.5, halb - 0.5, -tief + 0.5, -0.5], weite, ALP.wald, { nadel });
+  return netz;
+}
+
+/**
  * Weinberg auf dem Hang: Zeilen quer zum Gefälle von x0 bis x1, die erste bei z0, dann alle weite Meter bis z1; jede eine
  * grüne Hecke, die dem Boden folgt.
  */

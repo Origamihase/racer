@@ -266,7 +266,7 @@ export function registerNordenOsten(T) {
   // Valletta (Bastionen am Hafen), Dublin (bunte Türen), Krakau, Prag, Brüssel (Atomium)
   // ===========================================================================================================
   const MAL = { stone: 0xe2c992, stoneDark: 0xc9ac72, stoneLight: 0xf0deb2, dome: 0xa7b0b3, water: 0x5fa8c8, bed: 0x3f88a8, quay: 0xd9c49a, pane: 0x5a5f66, dark: 0x6a5a48, balcony: [0x3f7a5a, 0x2f5f8a, 0xb5443a, 0x4c8f8a, 0xe2a63a], luzzu: [0x3f6fa8, 0xf2c94a, 0xd2453a, 0x5f9a5a] };
-  landmark('valletta', { places: ['Valletta'], slot: 'skyline', far: true, title: 'Bastionen am Hafen', strahler: 0 }, (b) => {
+  landmark('valletta', { places: ['Valletta'], slot: 'skyline', far: true, title: 'Bastionen am Hafen', strahler: 0, quader: [MAL.stone, MAL.stoneDark, MAL.stoneLight], nah: true }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = MAL;

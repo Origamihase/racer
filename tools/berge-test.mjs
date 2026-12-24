@@ -208,7 +208,7 @@ const dicht = (b, art) => {
 }
 
 // --- 4. Alle Berge der Orte -----------------------------------------------------------------------------------------
-const BERGE = ['alpenGipfel', 'burgBerg', 'innsbruck', 'pragerBurg', 'herkules', 'festungMarienberg', 'heidelbergerSchloss', 'zitadelle', 'ararat', 'teide', 'tafelberg', 'mittelmeerDorf', 'goldenGate', 'skylineLetters', 'syltLeuchtturm'];
+const BERGE = ['alpenGipfel', 'burgBerg', 'burg-St. Goar', 'burg-Koblenz', 'neuschwanstein', 'kaiserburg', 'innsbruck', 'pragerBurg', 'herkules', 'festungMarienberg', 'heidelbergerSchloss', 'zitadelle', 'ararat', 'teide', 'tafelberg', 'mittelmeerDorf', 'goldenGate', 'skylineLetters', 'syltLeuchtturm'];
 const FERN = 16000;
 let meiste = [0, ''];
 for (const name of BERGE) {

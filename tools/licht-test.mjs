@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, FIGUR, STANDBILD, NADEL, RINDE, BACKSTEIN, rundmauer, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, FIGUR, STANDBILD, NADEL, RINDE, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, rundmauer, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
 import { rechner } from './lib/glsl.mjs';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
@@ -412,12 +412,12 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     && curveSrc.includes('float cwS = saturate( cwD * 2.0 + 0.3 );') && curveSrc.includes('irradiance += ( uWeich.y * vCw.x * cwV * cwV * cwS ) * directLight.color * uWeichFarbe;')
     && curveSrc.includes('diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;') && curveSrc.includes('float cwF = 1.0 - smoothstep( 0.0, 1.0, cwFuss );'),
   'Shader und diese Rechnung stimmen überein (Übergang, Kantenlicht an der Sonne, Kontakt-AO)');
-  ok(curveSrc.includes('\tif ( vCw.x > ${BACKSTEIN + 0.005} ) {') && curveSrc.includes('\t\tirradiance = saturate( cwD ) * directLight.color;') && curveSrc.includes('if ( cwFuss < 1.0 ) {')
+  ok(curveSrc.includes('\tif ( vCw.x > ${HART} ) {') && curveSrc.includes('const HART = 0.095;') && curveSrc.includes('\t\tirradiance = saturate( cwD ) * directLight.color;') && curveSrc.includes('if ( cwFuss < 1.0 ) {')
     && curveSrc.includes('\t\tif ( cwS > 0.0 ) {') && hart === 0 && fuss(1, 0) === 1 && fuss(1, 1) === 1 && rand(-0.15, 0, 1) === 0,
-  'abgekürzt nur, wo die volle Rechnung (fast) dasselbe ergibt: Weichheit 0 (Dach, Rinde und Backstein bis 0,03) = Lambert, abgewandt kein Kantenlicht, ab einer Bandbreite Faktor 1');
+  'abgekürzt nur, wo die volle Rechnung (fast) dasselbe ergibt: Weichheit 0 (Dach, Rinde und Mauern bis 0,09) = Lambert, abgewandt kein Kantenlicht, ab einer Bandbreite Faktor 1');
   // … und er liest cwForm wie formWert und weichheit (Weichheit aus den Tausendern, Höhe aus dem Rest)
-  ok(curveSrc.includes('float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );') && curveSrc.includes('cwWeich = cwN * 0.01;')
-    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec4( cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );'),
+  ok(curveSrc.includes('float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );') && curveSrc.includes('cwWeich = cwHart ? 0.0 : cwN * 0.01;')
+    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec4( cwN * 0.01, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );'),
   'Shader liest cwForm wie formWert (Weichheit, Höhe über dem Fuß, senkrechte Flächen)');
   const probe = (m) => {
     const sh = { uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.lambert.uniforms), vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
@@ -464,13 +464,14 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     const V = b.vertexShader;
     const lies = rechner(`vec3 k() { float cwWeich = 0.0; ${V.slice(V.indexOf('float cwN = '), V.indexOf('#ifdef CW_SUN', V.indexOf('float cwN = ')))} return vec3( cwN, cwHoch, cwWeich ); }`, 'k');
     let daneben = 0;
-    // (eine runde Wand aus Backstein, rundmauer, ist im Licht eine Wand wie jede andere)
-    const rund = [0.1, 6.6, 40].map(rundmauer);
-    for (const art of [0, 0.01, RINDE, BACKSTEIN, ...rund, 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
+    // (eine runde Mauer, rundmauer, ist im Licht eine Wand wie jede andere)
+    const mauern = [BACKSTEIN, BRUCHSTEIN, QUADER, BRUCHSTEIN + GROSS, QUADER + GROSS];
+    const rund = new Map(mauern.flatMap((m) => [0.1, 6.6, 40].map((r) => [rundmauer(r, m), m])));
+    for (const art of [0, 0.01, RINDE, ...mauern, BRUCHSTEIN + ECKE, ...rund.keys(), 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
       const v = Math.fround(formWert(h, art, an));
       const [n, hoch] = lies({ cwForm: v });
-      const soll = art === FIGUR ? 101 : Math.round(Number(rund.includes(art) ? BACKSTEIN : art) * 100);
-      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 100 * BACKSTEIN) daneben++;
+      const soll = art === FIGUR ? 101 : Math.round(Number(rund.get(art) ?? art) * 100);
+      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 100 * (QUADER + GROSS)) daneben++;
     }
     ok(!daneben, `Strahler: ${daneben} Kennzeichen kommen im Shader anders an, als formWert sie schreibt`);
     const F = b.fragmentShader;
