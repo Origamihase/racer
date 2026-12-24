@@ -238,7 +238,8 @@ const lebkuchen = (b) => {
     const y = 1.78 + (i % 2) * 0.12;
     F.box(x, y + 0.12, -0.02, 0.02, HUETTE.sturz - y - 0.1, 0.01, PAL.red, { skip: 'tb' });
     b.at(x, y, -0.02, (i % 3) * 0.16 - 0.16, () => {
-      F.extrude(herz(0.36, 14), -0.02, 0.02, LEBKUCHEN, { caps: 'f', crease: 0.3 });
+      // (mit Rückseite: Beim Einkauf blickt man auch aus der Hütte hinaus, scenes/marktkauf.js gegen)
+      F.extrude(herz(0.36, 14), -0.02, 0.02, LEBKUCHEN, { crease: 0.3 });
       F.extrude(herz(0.2, 10), 0.02, 0.026, [PAL.red, SCHNEE, 0xf4a6c0][i % 3], { caps: 'f', sides: false });
     });
   });

@@ -4,8 +4,12 @@
 // gehören zum Ort (world/kit/weihnachtsmarkt-plan.js), Figur, Kisten und Mitbringsel (models/mitbringsel.js) bringt sie mit.
 //
 // Kameras: erst die Totale vom Platz (Hütte, Mini Adam auf seinen Kisten, der Wagen in der Bucht), dann im Wechsel, wer
-// gerade spricht – Mini Adam mit den Augen der Leute hinter dem Tresen, die Leute über seine Schulter –, beim Bezahlen wieder
-// über den Tresen, und zum Schluss von vorn, was er gekauft hat. Der Wagen steht so lange (world.hold).
+// gerade spricht – die Leute hinter dem Tresen über Mini Adams Schulter, Mini Adam über ihre –, beim Bezahlen über den Tresen,
+// und zum Schluss von vorn, was er gekauft hat. Der Wagen steht so lange (world.hold).
+//
+// In die Kamera schaut er nur, wenn er mit den Zuschauern redet (data-weihnachtsmarkt.js 'chat'). Redet er mit den Leuten am
+// Stand, sind sie mit im Bild, und er sieht sie an (der Eigentümer, 24.12.2026, zu einem „Ihnen“ in die Kamera: „Wenn ein
+// Passant gemeint war, fehlte der Passant“).
 import * as THREE from 'three';
 import { KAUF } from '../game/marktkauf.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
@@ -13,7 +17,7 @@ import { buildKarton, KARTON } from '../models/kaugummiautomat.js';
 import { buildKiste, buildMitbringsel, haltVon, KISTE } from '../models/mitbringsel.js';
 import { W, curvePoint } from '../curve.js';
 import { STREET } from '../world/kit/layout.js';
-import { smoothstep } from '../util.js';
+import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
 
@@ -22,17 +26,21 @@ import { aussteigen, playerCam } from './aussteigen.js';
  * steht bei −x): pos, look, fov (Grad hoch) und quer (so viele Grad mindestens breit, fürs Hochformat). x zählt ab Mini
  * Adam. hin: Dorthin gleitet die Kamera, solange die Einstellung steht, im Hochformat nur diesen Teil so nah heran (hochkant).
  * Die Einstellung stand schaut auf den, der dort steht (look x zählt ab ihm), und rückt näher heran, wenn er sonst hinter
- * Mini Adams Kopf stünde (standNah). ding bleibt so weit weg, dass Mini Adams Satz bis zum Ende unter dem Mitbringsel steht.
+ * Mini Adams Kopf stünde (standNah). gegen ist ihr Gegenschuss, aus der Hütte über die Schulter dessen, der dort steht: Wie weit
+ * daneben und wohin sie schaut, rechnet gegenschuss aus. ding bleibt so weit weg, dass Mini Adams Satz bis zum Ende unter dem
+ * Mitbringsel steht.
  */
 export const MK_SHOTS = {
   totale: { pos: [1.5, 1.75, 6.4], look: [-0.75, 1.2, 0.6], fov: 46, quer: 40, hin: [-0.25, 0, -0.5] },
   adam: { pos: [0.12, 1.66, 0.38], look: [0, 1.38, 1.62], fov: 44, quer: 42, hin: [-0.05, 0, 0.12] },
   stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
+  gegen: { pos: [0.8, 1.62, -0.7], look: [0, 1.45, 0], fov: 44, quer: 44, hin: [0, 0, 0.05] },
   ding: { pos: [0.18, 1.5, 3.05], look: [0, 1.28, 1.7], fov: 42, quer: 42, hin: [-0.08, -0.06, -0.16], hochkant: 0.5 },
 };
 /**
  * Wo Mini Adam steht: x je Hütte, dort, wo auf dem Tresen eine Lücke in der Ware ist (world/kit/weihnachtsmarkt.js), z: mit
- * dem Bauch am Tresen; tresen: seine Oberkante, kante: bis dorthin reicht er. hoch: So hoch steht er auf seinen Kisten.
+ * dem Bauch am Tresen; tresen: seine Oberkante, kante: bis dorthin reicht er. hoch: So hoch steht er auf seinen Kisten. wirt:
+ * so weit vorn (z) steht hinter dem Tresen, wer verkauft.
  */
 export const MK_STAND = {
   x: { xmasGluehwein: -0.42, xmasLebkuchen: 0.26, xmasSterne: 0, xmasMandeln: 0.4 },
@@ -40,6 +48,7 @@ export const MK_STAND = {
   tresen: 1.06,
   kante: 1.43,
   hoch: KISTE.h + KARTON.h,
+  wirt: -0.05,
 };
 /**
  * Licht auf Mini Adam, wenn es dunkel ist (Stärke bei Nacht; Orte wie bei den Kameras): Dafür kommt die Innenraumleuchte des
@@ -50,16 +59,20 @@ export const MK_LICHT = { nacht: 3, tresen: { von: [0.4, 1.98, 0.5], zu: [0, 1.1
 export const MK_WAGEN = { grad: 16, rand: 9 };
 
 // on: Szene läuft, run: game.automat, inside: Kamera im Cockpit, tuer: Tür auf/zu geklungen, shot/shotT: Einstellung und
-// seit wann, wirt: wo hinter dem Tresen jemand steht (x), miene: für welchen Augenblick die Miene schon gesetzt ist, fans:
-// die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, geld: bei der ersten Szene gebaut, ding: das
-// Mitbringsel dieser Szene
-export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, miene: '', fans: null, ding: null, rahmen: null, adam: null, karton: null, kiste: null, geld: null };
+// seit wann, wirt: wo hinter dem Tresen jemand steht (x), mensch: wer das ist (kit/leben.js), miene: für welchen Augenblick die
+// Miene schon gesetzt ist, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, geld: bei der
+// ersten Szene gebaut, ding: das Mitbringsel dieser Szene
+export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, rahmen: null, adam: null, karton: null, kiste: null, geld: null };
 const L = new THREE.Vector3();
 const P = new THREE.Vector3();
 const INV = new THREE.Matrix4();
 const hand = (side) => ({ side, pos: new THREE.Vector3(), k: 0, palm: new THREE.Vector3() });
 const links = hand(-1);
 const rechts = hand(1);
+/** Mini Adam als Kunde (kit/leben.js): So weit zur Seite sieht ihn, wer dort verkauft, und so laut redet der gerade. */
+const kunde = { blick: 0, laut: 0 };
+/** Wohin er schaut (in seinem Körper), wenn er die Zuschauer meint: in die Kamera der Einstellung adam. */
+const KAMERA = [0.02, 0.88, 1.5];
 
 function bauen(r) {
   r.adam = buildMiniAdam({ curved: true, seed: 11 });
@@ -76,9 +89,11 @@ function bauen(r) {
   r.rahmen.add(r.kiste, r.karton, r.adam.root);
 }
 
-/** Wo hinter dem Tresen der Hütte h jemand steht (x in ihrem Rahmen). */
+/** Wer hinter dem Tresen der Hütte h steht (aus dem Plan): der Verkäufer, der höchstens einen Meter neben ihrer Mitte ist. */
+const wirtAn = (plan, h) => plan.items.find((it) => /^(adventwirt|markt)_/.test(it.name) && Math.hypot(it.x - h.x, it.z - h.z) < 1);
+/** … und wo (x in ihrem Rahmen). */
 export function wirtX(plan, h) {
-  const wirt = plan.items.find((it) => it.name.startsWith('adventwirt') && Math.hypot(it.x - h.x, it.z - h.z) < 1);
+  const wirt = wirtAn(plan, h);
   return wirt ? (wirt.x - h.x) * Math.cos(h.ry) - (wirt.z - h.z) * Math.sin(h.ry) : 0;
 }
 
@@ -91,7 +106,10 @@ export function mkBegin(run) {
   if (!r.adam) bauen(r);
   const h = run.huette;
   const x = MK_STAND.x[h.name.replace('Warm', '')] ?? 0;
+  const wirt = wirtAn(ort.plan, h);
   r.wirt = wirtX(ort.plan, h);
+  r.mensch = (wirt && ort.group.leben?.userData.leute.find((w) => Math.hypot(w.x - wirt.x, w.u + wirt.z) < 0.05)) ?? null;
+  kunde.blick = Math.atan2(x - r.wirt, MK_STAND.z - MK_STAND.wirt);
   r.rahmen.position.set(h.x, STREET.top, h.z);
   r.rahmen.rotation.y = h.ry;
   r.kiste.position.set(x, 0, MK_STAND.z + 0.02);
@@ -122,13 +140,14 @@ export function mkTick() {
 export function mkStop() {
   const r = mkRun;
   if (r.fans) r.fans.visible = true;
+  if (r.mensch) r.mensch.kunde = null;
   if (r.ding) {
     r.ding.removeFromParent();
     r.ding.traverse((o) => o.geometry?.dispose());
   }
   r.rahmen?.removeFromParent();
   for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = null;
-  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, miene: '', fans: null, ding: null });
+  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null });
   m.tesla.adam.root.visible = true;
 }
 
@@ -144,6 +163,26 @@ export function wagenSchwenk(x, z, lx, lz, halb, wx, wz) {
 
 /** So viel näher steht die Kamera an Mini Adams Schulter (er bei x), wenn der am Stand (bei wirt) links von ihm steht. */
 export const standNah = (x, wirt) => Math.max(0, x - wirt) * 0.55;
+
+/**
+ * Der Gegenschuss (MK_SHOTS.gegen): Wo die Kamera steht (x) und wohin sie schaut (blick: rad, 0 geradeaus nach vorn), wenn Mini
+ * Adam bei 0 steht und der am Stand bei wirt. Sie steht auf der Seite von ihm, auf der auch Mini Adam steht: So liegen beide im
+ * Bild am weitesten auseinander, und Mini Adams Blick geht am weitesten an ihr vorbei. Stehen sie sich genau gegenüber, ist es
+ * die Seite, auf der nicht der Chat vor dem am Stand liegt. halb: So viele rad sieht sie zur Seite. Ist das Bild schmal, rückt
+ * sie dichter hinter ihn, um so mehr, je weiter Mini Adam zur Seite steht.
+ */
+export function gegenschuss(wirt, halb) {
+  const { pos } = MK_SHOTS.gegen;
+  const breit = smoothstep(0.38, 0.62, halb);
+  const seite = wirt < -0.08 ? 1 : -1;
+  const x = wirt + seite * mix(clamp(0.55 + 0.5 * wirt * seite, 0.15, 0.6), pos[0], breit);
+  const adam = Math.atan2(-x, MK_STAND.z - pos[2]);
+  const mensch = Math.atan2(wirt - x, MK_STAND.wirt - pos[2]);
+  return { x, blick: mix(adam, mensch, 0.4) };
+}
+
+/** So weit (rad) sieht die Kamera zur Seite. */
+const halbeBreite = () => Math.atan(Math.tan((m.camera.fov * Math.PI) / 360) * m.camera.aspect);
 
 /** Stellt die Kamera auf die Einstellung name; nach dem Schnitt gleitet sie noch ein Stück (hin). */
 function kamera(name, dauer) {
@@ -163,8 +202,14 @@ function kamera(name, dauer) {
   // (im Hochformat ist neben Mini Adam kein Platz, er steht in der Mitte – und tiefer: Oben liegen die Hinweise)
   const quer = smoothstep(0.7, 1.4, m.camera.aspect);
   const heran = s.hin[2] * k * mix(s.hochkant ?? 1, 1, quer);
-  ort(m.camera.position, s.pos[0] + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] - (stand ? standNah(x, r.wirt) : 0) + heran);
-  m.camera.lookAt(ort(L, stand ? r.wirt - x : s.look[0] * quer, s.look[1], s.look[2]));
+  if (name === 'gegen') {
+    const g = gegenschuss(r.wirt - x, halbeBreite());
+    ort(m.camera.position, g.x, s.pos[1], s.pos[2] + heran);
+    m.camera.lookAt(ort(L, g.x + 2 * Math.sin(g.blick), s.look[1], s.pos[2] + heran + 2 * Math.cos(g.blick)));
+  } else {
+    ort(m.camera.position, s.pos[0] + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] - (stand ? standNah(x, r.wirt) : 0) + heran);
+    m.camera.lookAt(ort(L, stand ? r.wirt - x : s.look[0] * quer, s.look[1], s.look[2]));
+  }
   m.camera.rotateX((1 - quer) * 0.13);
   // nachts leuchtet die Lampe aus dem Wagen (main.js cabinLight): vom Tresen her, beim Zeigen von vorn
   const l = MK_LICHT[name] || MK_LICHT.tresen;
@@ -173,8 +218,7 @@ function kamera(name, dauer) {
   if (name !== 'totale') return;
   m.updateCarMatrix();
   P.setFromMatrixPosition(m.carMatrix).applyMatrix4(INV.copy(r.rahmen.matrixWorld).invert());
-  const halb = Math.atan(Math.tan((m.camera.fov * Math.PI) / 360) * m.camera.aspect);
-  m.camera.rotateOnWorldAxis(m.UP_AXIS, wagenSchwenk(x + s.pos[0], s.pos[2], x + s.look[0], s.look[2], halb, P.x, P.z));
+  m.camera.rotateOnWorldAxis(m.UP_AXIS, wagenSchwenk(x + s.pos[0], s.pos[2], x + s.look[0], s.look[2], halbeBreite(), P.x, P.z));
 }
 
 const mix = THREE.MathUtils.lerp;
@@ -192,13 +236,9 @@ export function mkPlace(dt) {
   const R = r.run;
   const g = m.game;
   const tp = g.t - R.phaseT;
-  if (R.phase === 'einparken' || R.phase === 'ausparken') {
-    r.rahmen.visible = false;
-    r.inside = playerCam(dt);
-    return { inside: r.inside };
-  }
-  const outside = aussteigen(R.phase, tp, r.tuer);
+  const outside = R.phase !== 'einparken' && R.phase !== 'ausparken' && aussteigen(R.phase, tp, r.tuer);
   r.rahmen.visible = outside;
+  if (r.mensch) r.mensch.kunde = outside ? kunde : null;
   if (!outside) {
     r.inside = playerCam(dt);
     return { inside: r.inside };
@@ -217,7 +257,9 @@ export function mkPlace(dt) {
   const [y, z] = [0.42, 0.225];
   const nimmt = R.phase === 'gabe' ? smoothstep(KAUF.zahlt + 0.15, KAUF.zahlt + 0.55, tp) : zeigt ? 1 : 0;
   const gibt = R.phase === 'gabe' ? smoothstep(0, 0.4, tp) : zeigt ? 1 : 0;
-  const redet = spricht && S.wer === 'adam' ? smoothstep(0, 0.35, g.t - S.von) * smoothstep(0, 0.35, S.von + S.dur - g.t) : 0;
+  const rede = spricht ? smoothstep(0, 0.35, g.t - S.von) * smoothstep(0, 0.35, S.von + S.dur - g.t) : 0;
+  const redet = rede && S.wer === 'adam' ? rede : 0;
+  kunde.laut = rede - redet;
   const w = m.worldT * 4.6;
   // Den Stressball beim Zeigen einmal drücken und loslassen. Die Hände gehen mit,
   // der weiche Stern weicht zur Seite der Kamera und nach oben aus.
@@ -248,16 +290,18 @@ export function mkPlace(dt) {
   // Einmal im Dunkeln mitzeichnen, gleich nach dem Schnitt: Sonst ruckelt das Bild, wenn die Grafikkarte sie zum ersten Mal
   // sieht – mitten im Bezahlen
   if (R.phase === 'aus' && m.fxState.fade > 0.8) ding.visible = geld.visible = true;
-  // Blick und Miene: zu den Leuten am Stand, beim Zeigen erst aufs Ding, dann in die Kamera
+  // Blick und Miene: zu dem, mit dem er redet, beim Zeigen erst aufs Ding, dann in die Kamera
   adam.root.rotation.y = zeigt ? 0.1 : Math.PI;
   const miene = R.phase === 'rede' ? `${R.i}` : R.phase;
   if (r.miene !== miene) {
     r.miene = miene;
     if (R.phase === 'rede') {
-      adam.setMood(S?.wer === 'stand' ? 'curious' : 'happy', 2.4, S?.wer === 'stand' ? 0.7 : 1);
-      adam.lookAt([0.02, 0.88, 1.5], 9);
-    } else if (R.phase === 'gabe') adam.setMood('nod');
-    else if (R.phase === 'zeigen') {
+      adam.setMood('happy', 2.4, S?.wer === 'stand' ? 0.4 : 1);
+      adam.lookAt(S?.zu === 'chat' ? KAMERA : [adam.root.position.x - r.wirt, KAMERA[1], MK_STAND.z - MK_STAND.wirt], 9);
+    } else if (R.phase === 'gabe') {
+      adam.setMood('nod');
+      adam.lookAt(KAMERA, 9);
+    } else if (R.phase === 'zeigen') {
       adam.setMood('joy', 3.5);
       adam.lookAt([0.05, 0.8, 1.6], 12);
     }
@@ -269,6 +313,6 @@ export function mkPlace(dt) {
   if (zeigt) kamera('ding', 3.5);
   else if (R.phase === 'gabe') kamera('adam', 3);
   else if (R.phase === 'aus' || (R.i === 0 && g.t - R.t0 < KAUF.aus + 0.7)) kamera('totale', 3);
-  else kamera(S.wer === 'stand' ? 'stand' : 'adam', 3);
+  else kamera(S.wer === 'stand' ? 'stand' : S.zu === 'chat' ? 'adam' : 'gegen', 3);
   return { inside: false };
 }
