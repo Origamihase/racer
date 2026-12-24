@@ -1,13 +1,12 @@
 // Der Chat in der SkylineTV-LIVE-Stadt (data-modellstadt.js): Fährt der Wagen auf eine Szene zu, schreibt jemand etwas
 // dazu, solange man sie sieht – bei jedem Tempo rechtzeitig, nie zu einer, die es in dieser Stadt nicht gibt oder die schon
 // vorbei ist. An den Straßenschildern freut sich ein Stammgast über seine eigene Straße, jemand grüßt in eine andere, und
-// ein Discord-Fan schickt an seiner sein Herz. Szenen und Schilder liest er aus dem Lageplan der gebauten Stadt
-// (world.town).
+// ein Discord-Fan schickt an seiner sein Herz oder seinen Daumen. Szenen und Schilder liest er aus dem Lageplan der
+// gebauten Stadt (world.town).
 //
 // Eigener Zufall (je Stream neu gesät) wie bei den übrigen Gags (gags.js): Er zieht nie aus Math.random, der Stream
 // verläuft sonst genauso wie ohne ihn.
 import { STAMM, viewerNameAt, fillTemplate } from '../data.js';
-import { DISCORD_HERZEN } from '../data-discord.js';
 import { MODELL_CHAT, MODELL_STRASSEN } from '../data-modellstadt.js';
 import { places } from '../map/graph.js';
 import { isModellstadt } from '../world/kit/layout.js';
@@ -140,8 +139,9 @@ export class ModellstadtChat {
       return;
     }
     const fan = FANS.includes(st.name);
-    // (echte Leute: Ihr Herz haben sie wirklich geschickt, mehr schreiben sie hier nicht)
-    if (fan && DISCORD_HERZEN.includes(st.name) && g.discord?.here?.some((f) => f.name === st.name)) this.spaeter(st, '❤', st.name);
+    // (echte Leute: Ihr Herz oder ihren Daumen haben sie wirklich geschickt, mehr schreiben sie hier nicht)
+    const reaktion = fan && g.discord?.here?.find((f) => f.name === st.name)?.reaktion;
+    if (reaktion) this.spaeter(st, reaktion, st.name);
     if (g.t < this.frei || wurf >= (fan ? C.fan : C.sonst)) return;
     const pool = this.rnd() < C.zahl ? MODELL_STRASSEN.zahl : MODELL_STRASSEN.gruss;
     this.schreibt(st, pool, { ...strassenWorte(st.strasse), nr: st.nr, rest: STRASSEN_ZIEL - st.nr }, null, st.name);
@@ -169,7 +169,7 @@ export class ModellstadtChat {
     g.later(a + (b - a) * this.rnd(), () => {
       if (this.fahrt !== F || this.abschnitt() !== F.sec || g.tv || g.charging) return;
       const jetzt = this.bis(st);
-      if (jetzt >= st.weg[1] && jetzt <= d) g.ui.chat({ name, text, gag: true });
+      if (jetzt >= st.weg[1] && jetzt <= d) g.ui.chat({ name, text, gag: true, ...g.crewBadge(name) });
     });
   }
 }
