@@ -7,6 +7,7 @@
 // lassen.“) – weder am Ziel noch unterwegs: keine Taste, kein Tipp aufs Bild, kein Knopf am Gamepad; sie dauert end
 // Sekunden und endet immer gleich: Fenster zu, Megafon zurück auf dem Beifahrersitz, der Wagen darf weiter.
 
+import { clamp } from '../../util.js';
 import { STILL_LOW } from '../kit/layout.js';
 
 /**
@@ -159,9 +160,8 @@ export function brunnenSeite(fx, spiegel = 1) {
   return fx * Math.sign(spiegel || 1) > 0 ? -1 : 1;
 }
 
-// Fahrerfenster und Mund von Mini Adam im Rahmen des Wagens (x rechts, y oben, vorn −z; models/tesla.js, Adam sitzt
+// Mund von Mini Adam im Rahmen des Wagens (x rechts, y oben, vorn −z; models/tesla.js, Adam sitzt
 // bei x −0,3 und dreht den Kopf zum Fenster)
-const WINDOW = [-0.86, 1.12, 0.05];
 const MOUTH = [-0.39, 1.0, 0.18];
 
 // Der Wagen im eigenen Rahmen (models/tesla.js, wie tools/brunnen-test.mjs CAR) und Mini Adams Arm mit dem Megafon
@@ -269,8 +269,7 @@ function vorderseite(f, fi) {
  * weit draußen näher heran, an Laternen und Pfosten der Zierden vorbei (fi.posts), „Gegenschwenk“ andersherum.
  * Für die Folge mit Walte und die Erzählung des Staffelfinales (NUR_BRUNNEN, seit 08.12.2026): „Brunnen“ steht schräg vor ihm
  * (von der Straße voraus, der Wagen hinter der Kamera) und fährt langsam heran, „Kreis“ geht im Bogen vor ihm entlang,
- * „Nah“ steht näher und schaut zur Figur hinauf. Der Brunnen füllt das Bild wie im echten BrunnenTV. „Dreiviertel“ ist
- * die frühere Brunnen-Kamera (von vorn links aus der Höhe auf Brunnen und Wagen) – nur noch fürs Standbild im Album.
+ * „Nah“ steht näher und schaut zur Figur hinauf. Der Brunnen füllt das Bild wie im echten BrunnenTV.
  * dolly: wie weit sie in schmalen Bildern höchstens zurückfahren darf (dollyFor). Die Kameras stehen über Fahrbahn,
  * Platz und Insel, nie im Wagen oder im Brunnen, auch zurückgefahren, und sehen, was sie zeigen (sees; tools/brunnen-
  * test.mjs prüft das an jedem Ort mit jeder Einstellung). extra: weitere Einstellungen, die gebaut werden sollen
@@ -287,7 +286,6 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // Seite des Wagens und ruft quer über den Beifahrersitz hinaus – Fenster und Profil stehen weiter vor dem offenen
   // Fenster zum Brunnen, schauen aber hinein auf ihn und das Megafon
   const mund = fi && fi.seite < 0 ? [-MOUTH[0], MOUTH[1], MOUTH[2]] : MOUTH;
-  const dreiv = [f.x * 0.4 - 0.6, 3.6 + 0.25 * r, f.z - 7.5 - 0.6 * r];
   // Maße des Brunnens und sein eigener Rahmen (+z: seine Vorderseite) wie beim Standbild (stillShot)
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
   const vorn = vorderseite(f, fi);
@@ -299,7 +297,6 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   for (const [x, y] of [['gegenkreis', 'kreis'], ['aufblick', 'nah']]) if (need.has(x)) need.add(y);
   const all = {
     fenster: { a: fenster, b: [fenster[0] + 0.22, fenster[1] + 0.02, fenster[2] + 0.18], look: [mund[0] - 0.28, mund[1] + 0.02, mund[2] - 0.08], fov: 44, dolly: 1, sees: 'fenster' },
-    dreiviertel: { a: dreiv, b: [dreiv[0] - 0.9, dreiv[1] + 0.3, dreiv[2] + 0.4], look: [f.x * 0.55 + 0.1, 1.0 + 0.06 * r, f.z * 0.5 + 0.3], fov: 46, dolly: 1.8, sees: 'beide' },
   };
   // --- nur der Brunnen, auf Augenhöhe (NUR_BRUNNEN): Winkel th um ihn (0: vor seiner Vorderseite – dort steht am
   // Haltepunkt der Wagen –, +: auf der Straße voraus), so weit weg, dass er das Bild füllt; der Blick hebt sich so,
@@ -309,7 +306,7 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // 15 m hohen Turm des Schönen Brunnens im Staffelfinale; der Besitzer am 17.12.2026: „Der Brunnen soll ins Bild.“)
   const topS = Math.min(16, fi && fi.h > 0 ? fi.h : 2.5);
   const oneSided = !!(fi && fi.oneSided);
-  const D0 = Math.min(fr + 3.5, Math.max(fr + 0.9, 1.25 * fr, (top + 0.3 - EYE) / Math.tan((22 * Math.PI) / 180)));
+  const D0 = Math.min(fr + 3.5, Math.max(fr + 0.7, 1.25 * fr, (top + 0.3 - EYE) / Math.tan((22 * Math.PI) / 180)));
   const aim = (D, hi = 0.5) => {
     const aT = Math.atan((top + 0.25 - EYE) / D);
     const aB = Math.atan((EYE - 0.4) / D);
@@ -382,7 +379,7 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
       strict = st;
       for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
         const d0 = Math.max(fr + 1.1, Dw * k);
-        const d1 = Math.max(fr + 0.9, Math.min(d0 - 0.3, Dn * Math.max(k, 0.85)));
+        const d1 = Math.max(fr + 0.7, Math.min(d0 - 0.3, Dn * Math.max(k, 0.85)));
         const w = aimS(d0, true);
         const n = aimS(d1);
         for (const dc of quer) {
@@ -456,7 +453,7 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
       strict = st;
       rand = m;
       for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
-        const e0 = Math.max(fr + 0.9, d0 * k);
+        const e0 = Math.max(fr + 0.7, d0 * k);
         const e1 = Math.max(fr + 0.8, Math.min(e0, d1 * Math.max(k, 0.85)));
         for (const dc of quer) {
           const [a0, a1] = [mid + dc - L / 2, mid + dc + L / 2];
@@ -534,7 +531,6 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // (das Fenster behält seine Zeit der klassischen Folge, wenn es in dieser Folge nicht läuft)
   if (!seq.some((q) => q[2] === 'fenster')) out.fenster.t = [...SLOTS.a];
   if (out.brunnen && !seq.some((q) => q[2] === 'brunnen')) out.brunnen.t = [TV.cams.brunnen, TV.back[0]];
-  out.dreiviertel.t = [TV.cams.brunnen, TV.back[0]];
   return out;
 }
 
@@ -738,12 +734,12 @@ export function shotPose(s, t, out = { pos: [0, 0, 0], look: [0, 0, 0] }, dolly 
 /**
  * Standbild einer Folge fürs Album und den Abspann (main.js takeAlbumShot, zur Sekunde t der Folge): reihum nach der
  * Nummer der Folge einer von vier Blickwinkeln, damit die Bilder nicht alle gleich aussehen – vorn (auf Augenhöhe
- * gerade vor dem Brunnen), dreiviertel (die Brunnen-Kamera der Folge: Brunnen, Wagen und Mini Adam am Fenster), tief
- * (neben dem Becken zur Figur hinauf) und vom Auto (hinter dem offenen Fenster über die Flanke zum Brunnen).
+ * gerade vor dem Brunnen), dreiviertel (schräg von der Seite), tief
+ * (neben dem Becken zur Figur hinauf) und oben (über den Beckenrand ins Wasser).
  */
-export const STILL = { t: TV.cams.brunnen + 1, kinds: ['vorn', 'dreiviertel', 'tief', 'auto'] };
+export const STILL = { t: TV.cams.brunnen + 1, kinds: ['vorn', 'dreiviertel', 'tief', 'oben'] };
 
-/** Blickwinkel des Standbilds der Folge n (1, 2, …): 'vorn', 'dreiviertel', 'tief' oder 'auto'. */
+/** Blickwinkel des Standbilds der Folge n (1, 2, …): 'vorn', 'dreiviertel', 'tief' oder 'oben'. */
 export function stillKind(n) {
   const k = STILL.kinds;
   return k[(((Math.round(n) - 1) % k.length) + k.length) % k.length];
@@ -765,23 +761,71 @@ export function stillShot(f, r, fi, n) {
   // liefert ({ pos, look, fov }), und nimmt das erste ohne den Wagen, sonst das erste mit der Kamera neben ihm
   const at = rahmen(f, vorderseite(f, fi));
   const neben = (p) => Math.abs(p[0]) > CAR_BOX.half + 0.05 || Math.abs(p[2]) > CAR_BOX.front + 0.05;
-  const ohneWagen = (b) => carOff(b.pos, b.look) > (Math.atan(Math.tan((b.fov * Math.PI) / 360) * (16 / 9)) * 180) / Math.PI + 1;
-  const erste = (winkel, bild) => {
-    const b = winkel.map(bild);
-    return b.find((x) => neben(x.pos) && ohneWagen(x)) ?? b.find((x) => neben(x.pos)) ?? b[0];
+  const ohneWagen = ({ pos, look, fov }) => {
+    const tan = Math.tan((fov * Math.PI) / 360);
+    const quer = tan * (16 / 9);
+    if (carOff(pos, look) <= (Math.atan(quer) * 180) / Math.PI + 1) return false;
+    // Bei geneigter Kamera kann die untere Bildecke trotzdem den Wagen zeigen.
+    // Mindestens eine Bildebene muss ihn einschließlich Außenspiegel ganz ausschließen.
+    const d = Math.hypot(look[0] - pos[0], look[2] - pos[2]);
+    const x = (look[0] - pos[0]) / d;
+    const z = (look[2] - pos[2]) / d;
+    const neigung = Math.atan2(look[1] - pos[1], d);
+    const c = Math.cos(neigung);
+    const s = Math.sin(neigung);
+    // Größter Abstand der Karosserie entlang der Normalen jeder Seite des Sichtkegels.
+    const frei = (nx, ny, nz) => nx * pos[0] + ny * pos[1] + nz * pos[2] > Math.abs(nx) * 1.15 + Math.max(0, ny) * 1.55 + Math.abs(nz) * 2.5;
+    for (const seite of [-1, 1]) {
+      if (frei(x * c * quer + seite * z, s * quer, z * c * quer - seite * x)) return true;
+      const vor = c * tan - seite * s;
+      if (frei(x * vor, s * tan + seite * c, z * vor)) return true;
+    }
+    return false;
   };
-  if (kind === 'dreiviertel') {
-    const s = tvShots(f, r).dreiviertel;
-    const p = shotPose(s, STILL.t);
-    return { kind, pos: p.pos, look: p.look, fov: s.fov };
-  }
+  // Hohe Figuren brauchen etwas Luft über dem Kopf. Ist die Spitze am oberen Rand, den Blick nur so
+  // weit anheben wie nötig. Die Mitte des Motivs bleibt sichtbar, der tiefe Blick wie in Darmstadt unverändert.
+  const bisZurSpitze = (b) => {
+    if (kind === 'tief' || !fi?.spitzen?.length) return b;
+    const dx = b.pos[0] - f.x;
+    const dz = b.pos[2] - f.z;
+    const d = Math.hypot(dx, dz);
+    const y = b.pos[1];
+    const halb = b.fov * Math.PI / 360;
+    const blick = Math.atan2(b.look[1] - y, d);
+    let oben = blick + halb;
+    for (const q of fi.spitzen) {
+      const [x, hoehe, z] = at(...q);
+      const tief = d - ((x - f.x) * dx + (z - f.z) * dz) / d;
+      oben = Math.max(oben, Math.atan2(Math.min(16, hoehe) + 0.18 - y, tief));
+    }
+    if (oben <= blick + halb) return b;
+    // Mindestens vier Grad unter der Bildmitte des Motivs. Keine Weitwinkelverzerrung bei hohen Fontänen.
+    const unten = Math.atan2(Math.min(0.5 * h, 1.6) - y, d) - Math.PI / 45;
+    const neu = Math.max(halb, (oben - unten) / 2);
+    if (neu > 32.5 * Math.PI / 180) return b;
+    return { ...b, look: at(0, y + d * Math.tan(oben - neu), 0), fov: neu * 360 / Math.PI };
+  };
+  const erste = (winkel, bild) => {
+    let ersatz;
+    for (const nah of kind === 'vorn' ? [false, true] : [false]) {
+      for (const a of winkel) {
+        const b = bild(a, nah);
+        if (!neben(b.pos)) continue;
+        const ganz = bisZurSpitze(b);
+        if (ohneWagen(ganz)) return ganz;
+        if (ganz !== b && ohneWagen(b)) return b;
+        ersatz ??= b;
+      }
+    }
+    return ersatz ?? bild(winkel[0], false);
+  };
   if (kind === 'vorn') {
-    // so weit vor dem Brunnen, dass er ganz ins Bild passt, aber nie näher als 2,4 m an der Mitte des Wagens
-    const bild = (a) => {
+    // Wenn der Wagen sehr nah an der Insel steht, rückt die Kamera bei Bedarf näher ans Becken.
+    const bild = (a, nah) => {
       const stelle = (q) => at(0.35 * Math.cos(a) + q * Math.sin(a), 1.45, q * Math.cos(a) - 0.35 * Math.sin(a));
-      let D = fr + 2.6;
-      while (D > fr + 0.9 && Math.hypot(stelle(D)[0], stelle(D)[2]) < 2.4) D -= 0.1;
-      D = Math.max(fr + 0.9, D);
+      let D = fr + (nah ? 0.7 : 2.6);
+      while (D > fr + 0.7 && Math.hypot(stelle(D)[0], stelle(D)[2]) < 2.4) D -= 0.1;
+      D = Math.max(fr + 0.7, D);
       const wide = Math.atan((fr * 1.2) / D / (16 / 9));
       const tall = Math.atan((0.6 * h) / D);
       const fov = Math.min(62, Math.max(34, (2 * Math.max(wide, tall) * 180) / Math.PI));
@@ -794,17 +838,16 @@ export function stillShot(f, r, fi, n) {
     const bild = (a) => ({ kind, pos: at(Math.sin(a) * D, STILL_LOW.y, Math.cos(a) * D), look: at(0, 0.7 * h, 0), fov: 62 });
     return erste([0, 0.1, 0.2, 0.3, -0.3, -0.5, -0.7, -0.9].map((x) => STILL_LOW.a + x), bild);
   }
-  // vom Auto: links hinter dem Wagen in Augenhöhe, an der Flanke entlang über das offene Fenster (Mini Adam mit dem
-  // Megafon) zum Brunnen; die Kamera schaut zwischen beide und ist so weit, dass beide ins Bild passen (steht der
-  // Wagen schon ein paar Meter weiter, liegt der Brunnen neben ihr: dann geht sie so weit zurück)
-  const pos = [-1.55, 1.7, 2.75];
-  const zum = (x, z) => Math.atan2(x - pos[0], pos[2] - z);
-  while (zum(WINDOW[0], WINDOW[2]) - zum(f.x, f.z) > 1.12 && pos[2] < 9) pos[2] += 0.25;
-  const aw = zum(WINDOW[0], WINDOW[2]);
-  const af = zum(f.x, f.z);
-  const a = (aw + af) / 2;
-  const far = Math.hypot(f.x - pos[0], f.z - pos[2]) * 0.7;
-  const half = Math.abs(aw - af) / 2 + (9 * Math.PI) / 180;
-  const fov = Math.min(62, Math.max(40, (2 * Math.atan(Math.tan(half) / (16 / 9)) * 180) / Math.PI));
-  return { kind, pos, look: [pos[0] + Math.sin(a) * far, 0.95 + 0.1 * h, pos[2] - Math.cos(a) * far], fov };
+  // Auch in den beiden anderen Ansichten gehört das Bild dem Brunnen. Schräg von links
+  // zeigt sich die Figur im Profil, von rechts oben sieht man Becken und Wasserspiele.
+  const oben = kind === 'oben';
+  const d = fr + (oben ? 0.8 : 1.45);
+  const y = oben ? Math.max(h + 0.4, d * 0.62 + 1.35) : 1.9;
+  const blick = 0.42 * h;
+  const abstand = Math.hypot(d, y - blick);
+  const bild = (a) => ({
+    kind, pos: at(Math.sin(a) * d, y, Math.cos(a) * d), look: at(0, blick, 0),
+    fov: clamp((360 / Math.PI) * Math.atan(Math.max(fr * (oben ? 0.9 : 0.8), h * 0.65) / abstand), 36, 62),
+  });
+  return erste([0.72, 0.54, 0.88, 0.38, 0.2, 0, -0.2, -0.38, -0.54, -0.72, -0.88].map((a) => oben ? a : -a), bild);
 }

@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { W, curve, sunUniforms } from '../curve.js';
 import { mulberry32 } from '../util.js';
+import { leereForm } from '../world/kit/shapes.js';
 
 const smooth = (a, b, v) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -403,19 +404,6 @@ const LAMPS = {
 // Spiegel: Stufe 1 leicht verdreht, Stufe 2 sitzt die Kappe schief, Stufe 3 hängt er (nach unten und nach hinten
 // geklappt), in rad – aus der Drohne ist der Spiegel das deutlichste Zeichen für einen Seitenschaden
 const MIRROR = [null, { droop: 0.07, fold: 0.12 }, { droop: 0.2, fold: 0.28 }, { droop: 0.5, fold: 0.62 }];
-
-/**
- * Leere Form mit denselben Attributen wie die, die später kommt (Lage, Normale, auf Wunsch UV): three.js übersetzt
- * für eine Form ohne Normalen ein eigenes Programm (seit 0.187 zählt HAS_NORMAL mit). Mit leeren Attributen gilt schon beim
- * Vorwärmen das Programm, das die Fahrt braucht, sonst kam es erst beim ersten Blick auf den Schaden (Drohne).
- */
-function leereForm(uv = false) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute([], 3));
-  if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute([], 2));
-  return g;
-}
 
 /**
  * @param {object} h Haken aus tesla.js (damageHooks): root, netze (Bleche, Teile, Leuchten, Aufkleber, Glas: was sich verformt),

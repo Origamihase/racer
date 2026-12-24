@@ -110,8 +110,8 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
 const cams = { places: 0, minFountain: Infinity, maxAngle: 0, maxPortrait: 0, lines: 0, shots: new Set(), minCarOff: 180, minPost: Infinity, frei: {} };
 // Pläne, die zusammen jede Einstellung des Vorrats einmal zeigen (die erste ist die klassische Folge)
 const CAM_PLANS = [CLASSIC, { a: 'profil', b: 'brunnen', c: 'gegenschwenk', d: 'gegenschwenk' }, { a: 'fenster', b: 'kreis', c: 'schwenk', d: 'schwenk' }, { a: 'profil', b: 'gegenkreis', c: 'gegenschwenk', d: 'gegenschwenk' }, { a: 'fenster', b: 'nah', c: 'schwenk', d: 'schwenk' }, { a: 'profil', b: 'aufblick', c: 'schwenk', d: 'schwenk' }];
-// dazu die Einstellungen der Erzählung des Staffelfinales (finale.js) und das Standbild „dreiviertel“
-const CAM_EXTRA = [...new Set([...ERZAEHLUNG.map((s) => s.cam), 'dreiviertel'])];
+// dazu die Einstellungen der Erzählung des Staffelfinales (finale.js)
+const CAM_EXTRA = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 // (die Erzählung zeigt nur den Brunnen: kein Wagen, kein Mini Adam – der Besitzer am 17.12.2026)
 // … und die Abschnitte der Folge im Staffelfinale (scenes/tv.js FINALE_PLAN): kurz Mini Adam am Fenster, danach nur der
 // Brunnen (PR 241: „auch im Staffelfinale“ – bis dahin Kran, Fenster, Brunnen, Frosch mit Wagen und Mini Adam; Audit 10 P2)
@@ -265,18 +265,17 @@ const portraitHalf = (Math.atan(Math.tan((78 * Math.PI) / 360) * PORTRAIT) * 180
   }
 }
 
-// Standbilder fürs Album (stillShot): reihum vorn, dreiviertel, tief, vom Auto. An jedem Ort jeder Blickwinkel
+// Standbilder fürs Album (stillShot): reihum vorn, dreiviertel, tief, von oben. An jedem Ort jeder Blickwinkel
 // außerhalb von Wagen und Becken über dem Boden, die Mitte des Brunnens im Bild (16:9, waagrecht und senkrecht), frei
-// zu sehen (wie die Kameras der Folge), vom Auto aus auch das Fenster; der tiefe neben dem Becken, wo der Garten einer
+// zu sehen (wie die Kameras der Folge), immer ohne den Wagen; der tiefe neben dem Becken, wo der Garten einer
 // größeren Insel Platz lässt
 const stills = { places: 0, kinds: {}, minFountain: Infinity, maxAngle: 0, lines: 0 };
 {
   const CAR = { half: 0.95, front: 2.4, roof: 1.5 };
-  const WINDOW = [-0.86, 1.12, 0.05];
   const yaw = (pos, p) => Math.atan2(p[0] - pos[0], -(p[2] - pos[2]));
   const pitch = (pos, p) => Math.atan2(p[1] - pos[1], Math.hypot(p[0] - pos[0], p[2] - pos[2]));
   const deg = (a) => Math.abs((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * 180 / Math.PI;
-  ok(['vorn', 'dreiviertel', 'tief', 'auto', 'vorn', 'dreiviertel'].every((k, i) => stillKind(i + 1) === k) && STILL.t > TV.cams.brunnen && STILL.t < TV.back[0], 'Standbilder: Blickwinkel nicht reihum oder Zeitpunkt außerhalb der Brunnen-Kamera');
+  ok(['vorn', 'dreiviertel', 'tief', 'oben', 'vorn', 'dreiviertel'].every((k, i) => stillKind(i + 1) === k) && STILL.t > TV.cams.brunnen && STILL.t < TV.back[0], 'Standbilder: Blickwinkel nicht reihum oder Zeitpunkt außerhalb der Brunnen-Kamera');
   for (const p of places) {
     const len = townLen(p.pop);
     const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
@@ -304,7 +303,7 @@ const stills = { places: 0, kinds: {}, minFountain: Infinity, maxAngle: 0, lines
       const av = deg(pitch(pos, mid) - pitch(pos, look));
       stills.maxAngle = Math.max(stills.maxAngle, ah);
       ok(ah < half - 6 && av < st.fov / 2 - 3, `${p.name}: Standbild ${st.kind} hat den Brunnen nicht im Bild (${ah.toFixed(0)}° quer, ${av.toFixed(0)}° hoch)`);
-      if (st.kind === 'auto') ok(deg(yaw(pos, WINDOW) - yaw(pos, look)) < half - 4, `${p.name}: Standbild vom Auto ohne Fenster`);
+      ok(carOff(pos, look) > half, `${p.name}: Standbild ${st.kind} zeigt den Wagen`);
       const hit = sightOf(plan, main, fr, toPlan(pos), [main.x, (main.y || 0) + 0.5, main.z], false);
       hit.push(...sightBlockers(plan, main, [[toPlan(pos)[0], toPlan(pos)[2]]]).map((i) => plan.items[i].name));
       stills.lines++;

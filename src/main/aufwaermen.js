@@ -9,13 +9,14 @@ import { polizeiMuster } from '../models/vehicles.js';
 import { standMuster } from '../world/kit/standwagen.js';
 import { buildSchranke } from '../world/xxl/schranke.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
-import { baueSpiegelungen, postScene } from './bild.js';
+import { baueSpiegelungen, postScene, redraw } from './bild.js';
 import { rearMuster } from '../cockpit/rearcam.js';
 import { warmLiveCanvases } from '../cockpit/livecanvas.js';
 import { nebelMuster } from '../scenes/spezial-fx.js';
 import { stoffMuster } from '../world/kit/leben.js';
 import { cityKit } from '../world/xxl/towns.js';
 import { rehMuster } from '../world/xxl/forest.js';
+import { merkeKamera, placeScene } from './kameras.js';
 import { m } from '../scenes/context.js';
 
 export function warmPrograms() {
@@ -114,6 +115,9 @@ export function warmPrograms() {
       }
     });
   }
+  // dazu von jeder Sorte Netz der drei Szenen ein Dreieck ohne Fläche: Es zeichnet mit, was gerade unsichtbar, leer oder
+  // außerhalb des Bilds ist
+  const sorten = ohneWurf(() => [scene, cockpit.scene, facecam.scene].map(sortenMuster));
   try {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
     // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt
@@ -144,9 +148,11 @@ export function warmPrograms() {
     renderer.compile(compScene, compCam);
     renderer.compile(postScene, compCam);
     windshield.warm(renderer);
+    vorabBild();
   } catch (e) {
     renderer.setRenderTarget(null);
   }
+  for (const S of sorten) S.frei();
   tesla.setWindow(0);
   cockpit.scene.remove(rueck.group);
   rueck.frei();
@@ -165,6 +171,86 @@ export function warmPrograms() {
   pickups.warmDone(warmPickup);
   for (const mesh of fieldWarm) scene.remove(mesh);
   fieldGeo.dispose();
+}
+
+/**
+ * Ein ganzes Bild der Fahrt schon beim Laden wirklich zeichnen, vom Fahrersitz aus: Rückspiegel, Welt, Cockpit, Seitenfenster
+ * und Facecam. compile übersetzt nur die Programme, ihre Fassung für die Grafikkarte baut der Treiber erst beim ersten
+ * Zeichnen, für jede Art von Zielbild (Zahl der Proben) eine eigene.
+ */
+function vorabBild() {
+  const kameraZurueck = merkeKamera();
+  // (wie am Ende der Startszene. Von außen baute das Cockpit die Figur am Steuer, die im Spiel niemand sieht)
+  placeScene(0, null, 1, 0, 1);
+  try {
+    ohneWurf(() => redraw(true, true));
+  } finally {
+    kameraZurueck();
+    // (sie zeigt erst wieder etwas, wenn sie in der Fahrt gefilmt hat)
+    m.facecam.ready = false;
+  }
+}
+
+/**
+ * Zu jeder Sorte Netz einer Szene ein Dreieck ohne Fläche, das bis frei() mit im Bild ist: dasselbe Material, dieselbe Art
+ * (Instanzen, Knochen, Punkte), dieselben Angaben je Ecke und derselbe Schatten, also dieselben Programme. So zeichnet
+ * schon das Laden mit jedem einmal, auch wenn seine Teile noch unsichtbar, leer oder außerhalb des Bilds sind: Regen,
+ * Kurvenschilder, Gras, der Ladestopp. Bis dahin ruckelte jedes bei seinem ersten Auftritt.
+ */
+function sortenMuster(scene) {
+  const gruppe = new THREE.Group();
+  const formen = new Map(); // Angaben je Ecke → Dreieck damit
+  const da = new Set();
+  const jeInstanz = (a) => !!(a.isInstancedBufferAttribute || a.data?.isInstancedInterleavedBuffer);
+  const angaben = (g) => [
+    ...Object.entries(g.attributes).map(([k, a]) => [k, a.itemSize, a.array.constructor.name, a.normalized, jeInstanz(a)]),
+    ...Object.entries(g.morphAttributes).map(([k, ziele]) => ['Ziele', k, ziele.length]),
+  ].join('|');
+  const dreieck = (g, sorte) => {
+    if (formen.has(sorte)) return formen.get(sorte);
+    const leer = (a, ecken) => [new a.array.constructor(ecken * a.itemSize), a.itemSize, a.normalized];
+    const d = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(g.attributes)) {
+      d.setAttribute(k, jeInstanz(a) ? new THREE.InstancedBufferAttribute(...leer(a, 1)) : new THREE.BufferAttribute(...leer(a, 3)));
+    }
+    for (const [k, ziele] of Object.entries(g.morphAttributes)) d.morphAttributes[k] = ziele.map((a) => new THREE.BufferAttribute(...leer(a, 3)));
+    d.morphTargetsRelative = g.morphTargetsRelative;
+    formen.set(sorte, d);
+    return d;
+  };
+  scene.traverse((o) => {
+    if (!(o.isMesh || o.isPoints || o.isLine) || !o.geometry.attributes.position) return;
+    const sorte = angaben(o.geometry);
+    for (const mat of [o.material].flat()) {
+      const k = [mat.uuid, o.type, !!o.isInstancedMesh, !!o.instanceColor, o.castShadow, o.customDepthMaterial?.uuid, sorte].join();
+      if (da.has(k)) continue;
+      da.add(k);
+      const g = dreieck(o.geometry, sorte);
+      let p;
+      if (o.isInstancedMesh) {
+        p = new THREE.InstancedMesh(g, mat, 1);
+        p.setMatrixAt(0, new THREE.Matrix4());
+        if (o.instanceColor) p.setColorAt(0, new THREE.Color());
+      } else if (o.isSkinnedMesh) {
+        p = new THREE.SkinnedMesh(g, mat);
+        p.bind(o.skeleton, o.bindMatrix);
+      } else p = o.isPoints ? new THREE.Points(g, mat) : o.isLine ? new o.constructor(g, mat) : new THREE.Mesh(g, mat);
+      p.frustumCulled = false;
+      p.layers.enableAll();
+      p.castShadow = o.castShadow;
+      p.receiveShadow = o.receiveShadow;
+      p.customDepthMaterial = o.customDepthMaterial;
+      gruppe.add(p);
+    }
+  });
+  scene.add(gruppe);
+  return {
+    frei() {
+      scene.remove(gruppe);
+      for (const p of gruppe.children) if (p.isInstancedMesh) p.dispose();
+      for (const g of formen.values()) g.dispose();
+    },
+  };
 }
 
 /**

@@ -24,6 +24,7 @@ function kaputtePunkte() {
       });
       const blatt = new T.Mesh(new T.PlaneGeometry(2, 2), mat);
       blatt.frustumCulled = false;
+      blatt.userData.probe = true; // (lib/fassungen.mjs)
       const szene = new T.Scene();
       szene.add(blatt);
       const ziel = new T.WebGLRenderTarget(w, h, { type: T.FloatType, depthBuffer: false });

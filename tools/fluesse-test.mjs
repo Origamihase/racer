@@ -221,9 +221,10 @@ for (const { p, len, rv } of towns) {
       ok(plan.riverside.aprons.some((a) => a.lx < 0 && a.X <= box[0] && a.D1 >= D && a.D0 <= rv.half + rv.bank), `${what}: unter ihr ist der Kai gepflastert`);
     }
     // kein Haus, kein Platz, kein Baum im Kasten des Stücks an Land (über dem Wasser ragt es frei)
+    // (der Umkreis des Grundrisses um seine Mitte: Bei einem Haus liegt sie eine halbe Tiefe hinter seinem Ursprung)
     for (const o of others) {
-      const oX = riverAlong(rv, o.x, -o.z);
-      const oD = riverCross(rv, o.x, -o.z);
+      const oX = riverAlong(rv, o.fp.cx, -o.fp.cz);
+      const oD = riverCross(rv, o.fp.cx, -o.fp.cz);
       const r = Math.hypot(o.fp.hw, o.fp.hd);
       const inside = oX + r > box[0] && oX - r < box[1] && oD + r > box[2] && oD - r < box[3] && Math.abs(oD) > rv.half;
       // (Laternen der Straße und Bäume des Uferwegs stehen neben dem Stück, nie darin)

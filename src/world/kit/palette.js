@@ -101,3 +101,15 @@ export const BACKSTEINE = {
   gracht: [0x8a4636, 0x7d4436, 0x9a5240, 0x74402f, 0xa45a44],
 };
 export const REET = 0xb2915e;
+
+/**
+ * Fassaden der Großstadt (stadthaus.js, hochhaus.js): Putz, Naturstein, Beton, Metall und Klinker, vom Hellen zum Dunklen.
+ * Was dort nur einmal vorkommt (Haustüren, Markisen, bunte Balkone), steht am Haus.
+ */
+export const FASSADE = {
+  weiss: 0xf3f0e8, frost: 0xe4ecf0, creme: 0xeee6d6, nebel: 0xdfe3e6, sand: 0xe9dcc4, duene: 0xe2d2ba, kiesel: 0xd9d7d0,
+  travertin: 0xd8cbb8, sandstein: 0xd9c3a4, rosenstein: 0xd3b8a0, kalk: 0xcfc4b4, muschel: 0xb9ab93,
+  alu: 0xc9d3d9, zink: 0xb7bfc4, blech: 0x8d979f, beton: 0x8d8a84, schiefer: 0x6f6a64, anthrazit: 0x59626c, stahl: 0x4a525b,
+  lehm: 0xc08a62, ziegel: 0xb06a4a, ziegelrot: 0xa75c40, dunkelrot: 0x9d5143, klinker: 0x9a5a44,
+  nussbaum: 0x5a4030, tanne: 0x2f4f3f, signal: 0xd8453a, licht: 0xffe3a6, // Holz, Fensterläden, Schilder, Lampen
+};

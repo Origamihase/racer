@@ -87,6 +87,30 @@ const main = ohneKommentare(src('main.js'));
       }
     }
   }
+  // ein Bild zwischendurch (merkeKamera, beim Laden aus dem Cockpit): Danach steht die Kamera wie vorher, und ein neues
+  // Format passt wieder den Bildwinkel von davor ein. Beim Laden hat noch niemand einen verlangt (frisch)
+  const stand = () => JSON.stringify([camera.position, camera.quaternion.toArray(), camera.matrixWorld.elements, camera.fov, camera.aspect, camera.projectionMatrix.elements]);
+  for (const [v, quer] of [[50], [44], [30, 24]]) {
+    fenster(1280, 720);
+    kameras.setFov(v, quer);
+    camera.position.set(1, 2, 3);
+    camera.quaternion.set(0.5, 0.5, 0.5, 0.5);
+    camera.matrixWorld.makeTranslation(7, 8, 9); // (steht noch auf dem letzten Bild)
+    const vorher = stand();
+    const zurueck = kameras.merkeKamera();
+    fenster(390, 780);
+    kameras.setFov(58);
+    camera.position.set(0, 1.2, 0);
+    camera.quaternion.identity();
+    camera.updateMatrixWorld();
+    ok(stand() !== vorher, 'Prüfstand: Das Zwischenbild verstellt die Kamera nicht (Vorbereitung)');
+    zurueck();
+    ok(stand() === vorher, `merkeKamera: Nach dem Zwischenbild ${stand()} statt ${vorher}`);
+    kameras.fitFov();
+    const passt = camera.fov;
+    kameras.setFov(v, quer);
+    ok(Math.abs(passt - camera.fov) < 1e-9, `merkeKamera: Nach dem Zwischenbild passt fitFov ${passt.toFixed(2)}° statt ${camera.fov.toFixed(2)}° ein`);
+  }
   // onResize nimmt fitFov; das Seitenverhältnis der Hauptkamera setzt sonst niemand
   const resize = main.match(/\nfunction onResize\(\) \{([\s\S]*?)\n\}/);
   ok(!!resize && /\n {2}fitFov\(\);/.test(resize[1]), 'main.js: onResize passt den Bildwinkel nicht über fitFov an');
