@@ -16,7 +16,7 @@ import { nebelMuster } from '../scenes/spezial-fx.js';
 import { stoffMuster } from '../world/kit/leben.js';
 import { cityKit } from '../world/xxl/towns.js';
 import { rehMuster } from '../world/xxl/forest.js';
-import { placeScene } from './kameras.js';
+import { merkeKamera, placeScene } from './kameras.js';
 import { m } from '../scenes/context.js';
 
 export function warmPrograms() {
@@ -179,21 +179,15 @@ export function warmPrograms() {
  * Zeichnen, für jede Art von Zielbild (Zahl der Proben) eine eigene.
  */
 function vorabBild() {
-  const { camera, facecam } = m;
-  const lage = [camera.position.clone(), camera.quaternion.clone(), camera.matrixWorld.clone(), camera.fov];
+  const kameraZurueck = merkeKamera();
   // (wie am Ende der Startszene. Von außen baute das Cockpit die Figur am Steuer, die im Spiel niemand sieht)
   placeScene(0, null, 1, 0, 1);
   try {
     ohneWurf(() => redraw(true, true));
   } finally {
-    camera.position.copy(lage[0]);
-    camera.quaternion.copy(lage[1]);
-    // (danach sehen die Menschen im Ort, wer wie nah am Auge ist, noch ehe das nächste Bild sie neu rechnet: towns.js augeIn)
-    camera.matrixWorld.copy(lage[2]);
-    camera.fov = lage[3];
-    camera.updateProjectionMatrix();
+    kameraZurueck();
     // (sie zeigt erst wieder etwas, wenn sie in der Fahrt gefilmt hat)
-    facecam.ready = false;
+    m.facecam.ready = false;
   }
 }
 
