@@ -13,6 +13,8 @@ const TAU = Math.PI * 2;
 const WEISS = PAL.frame;
 /** Maße des Ladens: Breite der Front, Tiefe, Wandhöhe, Oberkante des Tresens, Unterkante des Sturzes. */
 export const LADEN = { w: 3.2, t: 2.2, h: 3.04, tresen: 1.06, sturz: 2.2 };
+/** Tafel für gemalte Lettern über der Markise: Breite, halbe Strichbreite im Verhältnis zur Schrifthöhe. */
+export const TAFEL = { w: 2.96, dick: 0.085 };
 const TRESEN = LADEN.tresen;
 /** Die zwei Regale an der Rückwand: Oberkante des Bretts und Mitte. */
 export const REGAL = [1.34, 1.76];
@@ -774,7 +776,7 @@ export const ARTEN = {
     },
   },
   Scambetrug: {
-    farben: [0xf2b632, 0x4a4f57], innen: 0xf3ddb0, lettern: ['SCAMBETRUGSTÜTEN', 0.2, 0x3a3f47, 0xffd23f],
+    farben: [0xf2b632, 0x4a4f57], innen: 0xf3ddb0, lettern: ['SCAMBETRUGSTÜTEN', 0.18, 0x3a3f47, 0xffd23f],
     waren(b) {
       const [BRAUN, HELL] = [0xc89a66, 0xf1e8d6];
       const art = [[BRAUN, PAL.red], [HELL, 0x3f6fa8], [0xf2b632, CITY.ink], [BRAUN, CITY.ink], [HELL, PAL.red]];

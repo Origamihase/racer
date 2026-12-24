@@ -10,7 +10,7 @@
 import { PAL, CITY, mix } from './citycore.js';
 import { BACKSTEIN } from '../../curve.js';
 import { LICHT, leuchtschrift } from './leuchtschrift.js';
-import { ARTEN, LADEN, REGAL, REGAL_Z, rund } from './platzladen-waren.js';
+import { ARTEN, LADEN, REGAL, REGAL_Z, TAFEL, rund } from './platzladen-waren.js';
 
 const TAU = Math.PI * 2;
 const WEISS = PAL.frame;
@@ -231,8 +231,8 @@ function laden(b, bau, art) {
   if (art.schild) b.board(0, 2.54, art.schild[1], art.schild[0]);
   else {
     const [text, hoch, tafel, schrift] = art.lettern;
-    F.rbox(0, 2.54, 0.05, 2.96, 0.42, 0.09, 0.02, tafel, { seg: 1, bottom: true });
-    leuchtschrift(b, text, 0, 2.54 + (0.42 - hoch) / 2 - (text.includes('Ü') ? 0.02 : 0), 0.103, hoch, schrift, { teil: F, dick: 0.085 });
+    F.rbox(0, 2.54, 0.05, TAFEL.w, 0.42, 0.09, 0.02, tafel, { seg: 1, bottom: true });
+    leuchtschrift(b, text, 0, 2.54 + (0.42 - hoch) / 2 - (text.includes('Ü') ? 0.02 : 0), 0.103, hoch, schrift, { teil: F, dick: TAFEL.dick });
   }
   if (!b.lod) art.waren(b);
   // das große Zeichen: vor dem Giebel auf einem Brett, sonst auf dem Dach (auf dem First steht es auf einem Sockel)

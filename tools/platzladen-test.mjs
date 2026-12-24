@@ -26,6 +26,8 @@ const { GAGS, VOICES } = await import('../src/data.js');
 const { EINKAEUFE, LAEDEN, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR } = await import('../src/data-funde.js');
 const { LADEN_ARTEN, LADEN_ORTE, LADEN_STUDIO, LADEN_SZENE, ladenDinge } = await import('../src/data-platzladen.js');
 const { MARKT_ORTE, MARKT_SZENE } = await import('../src/data-weihnachtsmarkt.js');
+const { ARTEN, TAFEL } = await import('../src/world/kit/platzladen-waren.js');
+const { zeilenbreite } = await import('../src/world/kit/leuchtschrift.js');
 const { MITBRINGSEL } = await import('../src/models/mitbringsel.js');
 const { MK_SHOTS, mkRun, mkTick } = await import('../src/scenes/marktkauf.js');
 const { estimateSpeech, Speech } = await import('../src/speech.js');
@@ -84,6 +86,13 @@ const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
   const gebraucht = new Set([...Object.values(MARKT_SZENE), ...Object.values(LADEN_SZENE), ...SCAMTUETE].map((q) => q.ding));
   const gebaut = [...MITBRINGSEL];
   ok(gebaut.every((q) => gebraucht.has(q)) && [...gebraucht].every((q) => gebaut.includes(q)), `Mitbringsel ohne Einkauf: ${gebaut.filter((q) => !gebraucht.has(q))}, Einkäufe ohne Mitbringsel: ${[...gebraucht].filter((q) => !gebaut.includes(q))}`);
+  // Der Schriftzug steht auf seiner Tafel (in Erlensee ragten das S und das N von „SCAMBETRUGSTÜTEN“ über ihren Rand)
+  for (const [art, { lettern }] of Object.entries(ARTEN)) {
+    if (!lettern) continue;
+    const [text, hoch] = lettern;
+    const rand = (TAFEL.w - zeilenbreite(text, hoch)) / 2 - hoch * TAFEL.dick;
+    ok(rand >= 0.08, `${art}: „${text}“ hat links und rechts ${rand.toFixed(3)} m Rand auf der Tafel`);
+  }
   // Das Studio: Auf jeden Laden passt jeder Satz, und wo Adam etwas gekauft hat, passt das Ding hinein
   const sagt = (vorlage, { ein }, t = '') => {
     const satz = vorlage.replace('{ein}', ein).replace('{t}', t);
