@@ -6,7 +6,8 @@
 //      liegt erst ab Dezember, wenn auch das Cockpit Wintertemperaturen zeigt. Keine Zeile vom Markt bringt Autofahren und
 //      Marktbesucher zusammen (Teil von 7).
 //   2. Bausteine: Maße, Dreiecke, Leuchtendes, keine zwei Flächen in derselben Ebene (so flimmerte die Girlande an jedem
-//      Knick). Durchsichtige Stellen sucht durchsicht-test, das Licht auf dem Pflaster prüft lichtkarte-test.
+//      Knick). Durchsichtige Stellen sucht durchsicht-test, von innen, wo beim Einkauf die Kamera steht, dieser hier. Das
+//      Licht auf dem Pflaster prüft lichtkarte-test.
 //   3. Jeder Platz, als Durchfahrt und als Startort: Baum, Hütten, Schild, Verkäufer in jeder Hütte; alles, was sonst im
 //      Ort steht, bleibt Stück für Stück dasselbe, die Brunnen bleiben frei zu sehen, die Fangruppe hat ihren Platz.
 //   4. Nichts steckt ineinander: die gebauten Dreiecke von Hütten, Baum, Masten, Schild und Tischen gegen alles andere in
@@ -48,6 +49,7 @@ const HA = await import('../src/world/kit/haltung.js');
 const { ARTEN, stelle, flaechenVon } = await import('./lib/figuren.mjs');
 const { dreieckeVon } = await import('./lib/durchsicht.mjs');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
+const { MK_SHOTS, MK_STAND, gegenschuss } = await import('../src/scenes/marktkauf.js');
 
 let failed = 0;
 const ok = (c, msg) => {
@@ -130,6 +132,21 @@ for (const n of xmas.filter((q) => q.startsWith('xmasSterne'))) {
   // (die erste Kugel auf dem Tresen und die erste im Regal)
   const [tresen, regal] = [knick(dreieckeVon(city.street.build(n)), [-1.125, 1.18, 1.08], 0.09), knick(dreieckeVon(city.street.build(n)), [-1.071, 1.44, -0.95], 0.1)];
   ok(tresen <= 26 && regal <= 46, `${n}: Die Kugeln haben alle ${tresen.toFixed(0)}° eine Ecke auf dem Tresen, alle ${regal.toFixed(0)}° im Regal`);
+}
+// Zweimal blickt die Kamera aus der Hütte hinaus, am Kopf dessen vorbei, der dort steht: Durch das, was auf dem Tresen steht
+// und in der Luke hängt, sieht man auch von hinten und von oben nicht hindurch (alles vor der Dachrinne, die liegt darüber)
+for (const n of xmas.filter((q) => HUETTE.test(q))) {
+  const T = flaechen(city.street.geo(n)).filter((t) => t.p.every((q) => Math.abs(q[2]) < 1.44));
+  const x = MK_STAND.x[n.replace('Warm', '')];
+  const blicke = [-0.3, 0.3].map((wirt) => {
+    const [g, [, y, z]] = [gegenschuss(wirt - x, 0.62), MK_SHOTS.gegen.pos];
+    return [[x + g.x, y, z], [x + g.x + Math.sin(g.blick), y - 0.08, z + Math.cos(g.blick)]];
+  });
+  const { pos, look } = MK_SHOTS.adam;
+  for (const [auge, ziel] of [...blicke, [[x + pos[0], pos[1], pos[2]], [x + look[0], look[1], look[2]]]]) {
+    const { kern, wokern } = blick(T, auge, ziel, 75, 320);
+    ok(kern < 100, `${n}: Von innen gesehen sind ${Math.round(kern)} Bildpunkte durchsichtig, bei ${wokern}`);
+  }
 }
 // (so nah zeichnet das Spiel die runde Form, leben.js NETZE; der Kopf ohne die Drehung, mit der er sich umsieht)
 for (let seed = 1; seed < 9; seed++) {

@@ -72,7 +72,7 @@ const rechts = hand(1);
 /** Mini Adam als Kunde (kit/leben.js): So weit zur Seite sieht ihn, wer dort verkauft, und so laut redet der gerade. */
 const kunde = { blick: 0, laut: 0 };
 /** Wohin er schaut (in seinem Körper), wenn er die Zuschauer meint: in die Kamera der Einstellung adam. */
-const KAMERA = [0.02, 0.88, 1.5];
+const KAMERA = [-0.1, 0.88, 1.18];
 
 function bauen(r) {
   r.adam = buildMiniAdam({ curved: true, seed: 11 });

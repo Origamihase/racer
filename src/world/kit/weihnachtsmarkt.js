@@ -200,11 +200,12 @@ const TRESEN = HUETTE.tresen;
 const REGAL = [1.34, 1.76];
 const REGAL_Z = 0.25 - HUETTE.t;
 
+// (Kessel und Tüten haben innen am Rand eine Wand: Beim Einkauf, scenes/marktkauf.js, sieht man von oben hinein)
 // Glühwein: Kupferkessel und Becher, im Regal Flaschen, auf dem First ein Becher so groß wie ein Fass
 const gluehwein = (b) => {
   const { F } = b;
   const seg = rund(b, 8, 16);
-  F.lathe(-0.95, TRESEN, 0.06, [[0.2, 0], [0.26, 0.05], [0.28, 0.3], [0.3, 0.33]], ROST, { seg, ks: [0.8, 1, 1.1, 1.2], top: false });
+  F.lathe(-0.95, TRESEN, 0.06, [[0.2, 0], [0.26, 0.05], [0.28, 0.3], [0.3, 0.33], [0.27, 0.29]], ROST, { seg, ks: [0.8, 1, 1.1, 1.2, 0.8], top: false });
   F.disc(-0.95, TRESEN + 0.3, 0.06, 0.28, GLUEHWEIN, { up: true, seg });
   F.rod([-0.8, TRESEN + 0.28, 0.1], [-0.58, TRESEN + 0.62, 0.16], 0.018, PAL.darkMetal, { seg: 4 });
   reihe(5, 1.8, (x, i) => becher(b, x + 0.5, TRESEN, 0.14 + (i % 2) * 0.16, [PAL.red, 0x3f7d55, 0x3f6fa8][i % 3]));
@@ -298,12 +299,13 @@ function riesenstern(b, y) {
 // Gebrannte Mandeln: Kessel, spitze Tüten, eine davon riesig auf dem First
 const tuete = (b, x, y, z, r, h, seg = 7) => {
   const { F } = b;
-  F.lathe(x, y, z, [[0.01, 0], [r * 0.34, h * 0.33], [r * 0.67, h * 0.66], [r, h]], [PAL.red, SCHNEE, PAL.red], { seg, top: false, crease: -1 });
-  F.disc(x, y + h - 0.01, z, r * 0.96, LEBKUCHEN, { up: true, seg });
+  const innen = b.lod ? [] : [[r * 0.93, h - r * 0.15]];
+  F.lathe(x, y, z, [[0.01, 0], [r * 0.34, h * 0.33], [r * 0.67, h * 0.66], [r, h], ...innen], [PAL.red, SCHNEE, PAL.red, SCHNEE], { seg, top: false, crease: -1 });
+  F.disc(x, y + h - r * 0.1, z, r * 0.96, LEBKUCHEN, { up: true, seg });
 };
 const mandeln = (b) => {
   const { F } = b;
-  F.lathe(0.95, TRESEN, 0.06, [[0.16, 0], [0.32, 0.12], [0.36, 0.26]], ROST, { seg: rund(b, 10, 18), ks: [0.8, 1, 1.2], top: false });
+  F.lathe(0.95, TRESEN, 0.06, [[0.16, 0], [0.32, 0.12], [0.36, 0.26], [0.34, 0.26], [0.3, 0.14]], ROST, { seg: rund(b, 10, 18), ks: [0.8, 1, 1.2, 1.2, 0.7], top: false });
   F.ball(0.95, TRESEN + 0.16, 0.06, 0.32, LEBKUCHEN, { ws: rund(b, 9, 16), hs: rund(b, 4, 5), sy: 0.5, lat: [0.1, Math.PI / 2] });
   F.box(-0.4, TRESEN, 0.14, 1.7, 0.16, 0.34, CITY.woodDark, { skip: 'b' });
   reihe(5, 1.5, (x, i) => {
