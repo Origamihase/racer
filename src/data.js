@@ -621,7 +621,7 @@ export const CHAT = {
     '[ort] Welche Farbe hat die Bank hier?', '[ort] Gibt es hier einen Ringtennis-Verein?',
     '[ab linkszu] Schön rechts bleiben, links kostet extra 😅', 'Sprachstudio, wie ist der Akkustand? 🔋',
     'Wann kommt Meister Pünktlich?', 'Walte Walte Walte Walte Walte', 'Erzähl mal die Raab-Story!',
-    '[netz] Selbst aus der Pampa in Full HD 😍', 'Elsa ❤🐟', '[ziel] BrunnenTV wann?', 'Bananensaft-Pause? 🍌',
+    '[netz land] Selbst aus der Pampa in Full HD 😍', 'Elsa ❤🐟', '[ziel] BrunnenTV wann?', 'Bananensaft-Pause? 🍌',
     'Kappandramäßige Zusammenfassung bitte, bin grad erst rein',
     '[ab netz] Wir sind auf der Autobahn und streamen in Full HD! 🎶',
     '[offen] Adam ist dort, wo ihr ihn hinschickt. Also: wohin? 🧭',

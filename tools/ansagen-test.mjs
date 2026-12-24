@@ -1297,6 +1297,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/\bgleich (die|eine) Rechnung\b/, ['nah']],
       [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
       [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
+      // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)
+      [/\bSelbst aus der Pampa\b/, ['land']],
       [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
