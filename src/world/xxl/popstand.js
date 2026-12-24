@@ -20,14 +20,15 @@ const sph = new THREE.Sphere();
 
 /**
  * Sieht eine der Kameras cams den Stand obj? cams: Liste von { cam, far } (cam null: zeichnet gerade nicht; far: nur so
- * weit zählt sie). Die Mitte wird gebogen wie im Shader (curve.js), damit die Prüfung auch in Kurven stimmt.
+ * weit zählt sie), r: so groß ist er. Die Mitte wird gebogen wie im Shader (curve.js), damit die Prüfung auch in Kurven
+ * stimmt.
  */
-export function standSeen(obj, cams) {
+export function standSeen(obj, cams, r = POP_STAND.r) {
   obj.updateWorldMatrix(true, false);
   sph.center.setFromMatrixPosition(obj.matrixWorld);
   sph.center.y += POP_STAND.y;
   curvePoint(sph.center);
-  sph.radius = POP_STAND.r;
+  sph.radius = r;
   for (const c of cams) {
     const cam = c.cam;
     if (!cam) continue;
