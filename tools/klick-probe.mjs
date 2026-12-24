@@ -296,6 +296,78 @@ const vorDenAugen = () => page.evaluate(() => {
 });
 
 /**
+ * Jedes Mitbringsel vom Weihnachtsmarkt auf jedem kleinen Handy, wenn die Kamera am nächsten ist: Mini Adams Satz dazu steht
+ * darunter und deckt auch in der breiten Schrift der CI höchstens ein Viertel davon zu. (24.12.2026: Am Ende lag er bei 21
+ * von 22 darauf, manche waren halb zugedeckt. Bis dahin sah die Probe nur eines an, welches, war Zufall, und nur, als die
+ * Kamera noch weit weg war.) Der Wagen steht neben der Lücke und danach wieder so da.
+ */
+async function mitbringselAmHandy() {
+  // wo es im Bild ist (Bildpunkte: links, oben, rechts, unten)
+  await page.evaluate(() => {
+    window.__kpDing = () => {
+      const { camera, markt } = __MA;
+      camera.updateMatrixWorld(true);
+      markt.ding.updateWorldMatrix(true, true);
+      const r = { l: 1e9, o: 1e9, r: -1e9, u: -1e9 };
+      markt.ding.traverse((o) => {
+        const p = o.geometry?.attributes.position;
+        for (let i = 0; p && i < p.count; i++) {
+          const v = camera.position.clone().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).project(camera);
+          const [x, y] = [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight];
+          r.l = Math.min(r.l, x);
+          r.r = Math.max(r.r, x);
+          r.o = Math.min(r.o, y);
+          r.u = Math.max(r.u, y);
+        }
+      });
+      return r;
+    };
+  });
+  const schlecht = [];
+  for (const [width, height] of [[667, 325], [844, 340], [360, 560], [375, 553]]) {
+    await page.setViewportSize({ width, height });
+    await ruhe();
+    const zu = await page.evaluate(() => {
+      const { game: g, markt } = __MA;
+      const M = g.markt;
+      const { laden } = g.gags.fund;
+      const vorher = laden.weihnachtsmarkt;
+      const sec = __MA.trip.section;
+      const b = M.bucht(sec);
+      g.money = 1000;
+      const dinge = new Map(M.angebot(sec).map((e) => [e.t, e]));
+      const aus = dinge.size < 20 ? [`nur ${dinge.size} Mitbringsel`] : [];
+      for (const [t, e] of dinge) {
+        laden.weihnachtsmarkt = () => e;
+        M.start({ sec, b });
+        __MA.step(0.1, 1 / 30, false);
+        M.run.geparkt = true;
+        M.phase('zeigen');
+        M.run.satz.los(9);
+        __MA.step(0.1, 1 / 30, false);
+        markt.shotT -= 9;
+        __MA.step(0.1, 1 / 30, false);
+        const satz = document.querySelector('.sub-bar');
+        for (const a of satz.getAnimations()) a.finish();
+        const r = window.__kpDing();
+        const teil = (r.u - satz.getBoundingClientRect().top) / (r.u - r.o);
+        if (!satz.textContent.includes(M.run.szene.dazu) || r.u - r.o < 20) aus.push(`${t}: Satz oder Mitbringsel fehlt`);
+        else if (teil > 1 / 4) aus.push(`${t} zu ${Math.round(teil * 100)} %`);
+        M.cutShort();
+        g.world.release();
+        M.done = new WeakSet();
+        __MA.step(0.1, 1 / 30, false);
+      }
+      laden.weihnachtsmarkt = vorher;
+      return aus;
+    });
+    if (zu.length) schlecht.push(`${width} × ${height}: ${zu.join(', ')}`);
+  }
+  pruefe(!schlecht.length, `Handy: Am Weihnachtsmarkt deckt der Untertitel das Mitbringsel zu (${schlecht.join(' · ')})`);
+  await fahre();
+}
+
+/**
  * Kaugummiautomat und Weihnachtsmarkt auf einem kleinen Handy, hochkant (Code-Audit 11 R64-A15, 23.12.2026): In der Szene
  * stehen nur die Touch-Knöpfe da, die dort etwas tun. Vorher lagen „Bremse“ und Megafon auf dem Mitbringsel, das Mini Adam
  * in die Kamera hält. Und die Wette am Rand liegt auf keinem kleinen Handy auf Mini Adams Augen, auch nicht, wenn „So
@@ -430,35 +502,21 @@ async function szenenAmHandy() {
     return { on: __MA.markt.on, taste: document.querySelector('.t-aktion.show')?.getAttribute('aria-label') };
   });
   pruefe(bucht && !bucht.on && bucht.taste === 'Einparken', `Handy: kein Einparken in Frankfurt (${JSON.stringify(bucht)})`);
+  await mitbringselAmHandy();
   const park = await taste('einparken');
   pruefe(park.x === kg.x && park.y === kg.y, 'Handy: Die Aktionstaste springt beim Wechsel zum Weihnachtsmarkt');
   await page.touchscreen.tap(kg.x, kg.y);
   klicks++;
   await fahre(4);
   pruefe(await page.evaluate(() => __MA.markt.on), 'Handy: Einparken startet nicht');
-  // bis er das Mitbringsel in die Kamera hält: Kein Knopf und kein Untertitel liegt darauf
+  // bis er das Mitbringsel in die Kamera hält: Kein Knopf und kein Hinweis liegt darauf
   const ding = await page.evaluate(() => {
     const M = __MA.game.markt;
     for (let k = 0; k < 300 && M.run && M.run.phase !== 'zeigen'; k++) __MA.step(0.1, 1 / 30, false);
     for (let k = 0; k < 12 && M.run; k++) __MA.step(0.1, 1 / 30, false);
     if (M.run?.phase !== 'zeigen') return null;
-    const { ding } = __MA.markt;
-    const kamera = __MA.camera;
-    kamera.updateMatrixWorld(true);
-    ding.updateWorldMatrix(true, true);
-    const r = { l: 1e9, o: 1e9, r: -1e9, u: -1e9 };
-    ding.traverse((o) => {
-      const p = o.geometry?.attributes.position;
-      for (let i = 0; p && i < p.count; i++) {
-        const v = kamera.position.clone().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).project(kamera);
-        const [x, y] = [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight];
-        r.l = Math.min(r.l, x);
-        r.r = Math.max(r.r, x);
-        r.o = Math.min(r.o, y);
-        r.u = Math.max(r.u, y);
-      }
-    });
-    const drauf = [...document.querySelectorAll('.touch button, .touch .tc-hint, .sub-bar, .notice > *')].filter((e) => {
+    const r = window.__kpDing();
+    const drauf = [...document.querySelectorAll('.touch button, .touch .tc-hint, .notice > *')].filter((e) => {
       const q = e.getBoundingClientRect();
       return q.width && q.left < r.r && q.right > r.l && q.top < r.u && q.bottom > r.o;
     });
