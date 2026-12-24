@@ -2,6 +2,14 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Schatten beim Anfahren in der Stadt und auf der Landstraße
+
+- **PR / Commit & Datum** [#441](https://github.com/Origamihase/racer/pull/441) · `67f5995c` · 24.12.2026
+- **Kategorie** Grafik, Audit
+- **Ausgangslage** Auf dem XMBNB unter Windows 11 auf ARM blinken ganze Schatten beim Fahren. Rückspiegel und Straße springen in derselben Aufnahme gleichzeitig.
+- **Änderung** Mit Schatten schickt `durchgaenge` die Befehle der weiten Karte vor der feinen per `gl.flush()` ab. Das erhält auch im Spiegel die feine Karte und zeichnet sie weiterhin nur einmal für alle Fahrkameras.
+- **Verifikation** Der Eigentümer hat in Chrome in Leuna das Blinken mit 1 und 7 und ruhige Schatten mit 8 und 10 beobachtet. Eingebaut ist 10. [Messung von Claude auf dem Adreno](https://github.com/Origamihase/racer/issues/305#issuecomment-8012682580) mit 16,7 ms zwischen den Schritten, fehlerhafte Bilder in Leuna 39/40 → 0/40 und vor Saarbrücken 16/24 → 0/24. Build, Lint, 17 Prüfstände, Flimmer-Probe (22/22) und Leuna im Cockpit. `schattenbild-test` prüft den Aufruf in sieben Kamerafolgen und lässt ihn ohne Schatten nicht zu.
+- **Folgehinweise für Claude Code** Auf SwiftShader ist auch die Ausgangsfassung ruhig. Die Ursache im Grafiksystem bleibt offen. Beim Ändern der Durchgänge bitte die Reihenfolge beibehalten und am Gerät nachmessen. Dazu in einer eigenen Fahrt mit `?debug` das Skript `tools/schatten-geraet.js` ausführen und mit `{ ohne: true }` vergleichen. Die Anleitung steht im Skript. [Stadt, Regen, Nacht und Mittel](https://github.com/Origamihase/racer/issues/305#issuecomment-8012793880).
 ## OMI vor der Streambegrüßung und der eigenen Akku-Ansage
 
 - **PR / Commit & Datum** [#437](https://github.com/Origamihase/racer/pull/437) · `bf33203e` · 23.12.2026

@@ -1022,10 +1022,13 @@ export class Menus {
     // TROEDEL.titel), trägt er den Titel – wie Adam, den die Community Trödeladam nennt
     if (o.troedel?.titel) credit(crew, 'Titel des Tages', [`Trödel Mini Adam · ${fmtNum(o.troedel.n)}-mal vom Chat beim Trödeln erwischt 🐌`], true);
     // der Pokal (data-memes.js POKAL; Adam prämierte 2026 Gäste, die es live in seinen Stream geschafft hatten): für
-    // die großen Streamer, die geraidet haben, und kleine mit der vollen Gästezahl von 150 (kleine.js).
-    // Jeder, der raidete, steht unter „Danke an“
-    const pokal = (gast) => RAIDER.some((w) => w.name === gast.name) || gast.sum >= CREW.klein.n[1];
-    for (const gast of (o.fans?.raids || []).filter(pokal)) credit(crew, POKAL.titel, [fillTemplate(POKAL.text, { name: gast.name })], true);
+    // die großen Streamer, die geraidet haben, und für einen kleinen, den mit den meisten Gästen (danach sind die Raids
+    // sortiert, game.js supporters), wenn er mindestens CREW.klein.pokal mitbrachte. (Am 23.12.2026 brauchte ein kleiner
+    // einen Abend lang genau 150: einer von 740 Raids.) Jeder, der raidete, steht unter „Danke an“
+    const raids = o.fans?.raids || [];
+    const gross = (gast) => RAIDER.some((w) => w.name === gast.name);
+    const kleiner = raids.find((gast) => !gross(gast) && gast.sum >= CREW.klein.pokal);
+    for (const gast of raids) if (gross(gast) || gast === kleiner) credit(crew, POKAL.titel, [fillTemplate(POKAL.text, { name: gast.name })], true);
     // eine stille Zeile (Stuttgarter Zeitung, 20.10.2026: mobile Streams seit 2013)
     el('p', 'seit2013', card, SEIT_2013);
     // Wie im echten Abspann danach die Unterstützenden, alle mit Namen, je Art (src/ui/abspann.js); eine eigene Zeile

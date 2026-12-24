@@ -10,6 +10,7 @@ import { WAVE, chatGap } from '../wave.js';
 import { verenaLive } from '../../verena.js';
 import { FIVE_JOBS, FIVE_JOBS_TEXT, jobSatz } from '../fivejobs.js';
 import { DS } from '../durchsagen.js';
+import { FRIST } from '../frist.js';
 import { istNacht } from '../tageszeit.js';
 import { SYNC_CODE } from '../synccode.js';
 import { RAIDER } from '../grosse.js';
@@ -325,7 +326,7 @@ export class StreamPart {
     switch (S.id) {
       case 'hupen':
         // (Mini Adams eigene Hupe, ferngesteuert: Der Rand sagt, wer da hupt)
-        this.ui.toast('📯 Hupkonzert vom Chat: Mini Adams Hupe dreimal', 'info', 'hupe');
+        this.ui.toast('📯 Hupkonzert vom Chat: Mini Adams Hupe dreimal', 'info', 'hupe', null, FRIST.jetzt);
         for (let i = 0; i < 3; i++) this.later(0.5 + i * 0.45, () => this.audio.horn());
         break;
       case 'kofferraum':

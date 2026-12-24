@@ -611,6 +611,8 @@ const WHITE_V = 1 - (WHITE.y + WHITE.h / 2) / ATLAS;
 // Derselbe weiße Atlasfleck, zwölf Pixel rechts vom Mittelpunkt. Nur ausgewählte
 // Scheiben und Laternen haben diese UV-Koordinate. Rahmen und Gardinen liegen weiter davor.
 export const FENSTER_U = WHITE_U + 12 / ATLAS;
+// Sechs Pixel rechts: Stoff vor einer hellen Scheibe (Gardine, Rollo). Das Licht dahinter scheint gedämpft und wärmer hindurch
+export const SCHEIN_U = WHITE_U + 6 / ATLAS;
 // Glas liegt im selben weißen Fleck fünf bis zwölf Pixel höher. Welcher der acht es ist, sagt, wie die Scheibe im Rahmen
 // steht (scheiben): In einer Häuserzeile hängt keine genau wie die nächste.
 const GLAS_AB = 5;
@@ -622,8 +624,9 @@ function fensterlicht(mat) {
     if (!shader.uniforms.uLampe) return;
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
-      if (uLampe > 0.0 && abs(vMapUv.x - ${FENSTER_U}) < 0.0001 && abs(vMapUv.y - ${WHITE_V + 6 / ATLAS}) < ${8 / ATLAS}) {
-        totalEmissiveRadiance += vec3(1.0, 0.49, 0.155) * (uLampe * (0.50 + diffuseColor.b));
+      if (uLampe > 0.0 && abs(vMapUv.y - ${WHITE_V + 6 / ATLAS}) < ${8 / ATLAS}) {
+        vec3 ckLicht = abs(vMapUv.x - ${FENSTER_U}) < 0.0001 ? vec3(1.0, 0.49, 0.155) : abs(vMapUv.x - ${SCHEIN_U}) < 0.0001 ? vec3(0.345, 0.157, 0.015) : vec3(0.0);
+        totalEmissiveRadiance += ckLicht * (uLampe * (0.50 + diffuseColor.b));
       }
     `);
   });
@@ -1240,7 +1243,7 @@ class Part {
         L.c[a + 1] = rgb[1] * k;
         L.c[a + 2] = rgb[2] * k;
         if (L.uv) {
-          L.uv[ecke * 2] = UV ? UV[(i / 3) * 2] : o?.licht ? FENSTER_U : WHITE_U;
+          L.uv[ecke * 2] = UV ? UV[(i / 3) * 2] : o?.licht ? FENSTER_U : o?.schein ? SCHEIN_U : WHITE_U;
           L.uv[ecke * 2 + 1] = UV ? UV[(i / 3) * 2 + 1] : glas;
         }
         if (L.fl) {
@@ -2301,6 +2304,7 @@ export class Bau {
     const fw = o.fw ?? 0.11;
     const out = 0.11;
     const wahl = this.fensterWahl(x, y);
+    const hell = wahl < LICHT_AN;
     const dunkel = o.shop || wahl === 3;
     // große Fassaden (o.flat, Büro- und Wohnblöcke): ruhiger (Michael 13.12.), weniger Füllungen, weicher im Kontrast
     const ruhig = o.flat && !o.shop;
@@ -2308,7 +2312,7 @@ export class Bau {
     const raum = ruhig ? mix(RAUM, o.pane ?? PANE_A, 0.5) : RAUM;
     const rollo = ruhig ? mix(ROLLO, o.pane ?? PANE_A, 0.35) : ROLLO;
     const gardine = ruhig ? mix(GARDINE, o.pane ?? PANE_A, 0.35) : GARDINE;
-    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || wahl < LICHT_AN, glas: wahl });
+    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || hell, glas: wahl });
     if (o.shop) {
       // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
       G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5), { glas: wahl });
@@ -2321,11 +2325,12 @@ export class Bau {
       const k = Math.max(1, Math.round(w / 1.2));
       for (let i = 1; i < k; i++) G.rect(x - w / 2 + (i / k) * w, y, 0.04, 0.06, h, fc);
     } else if (fuellt && (wahl === 0 || wahl === 4)) {
-      // Gardinen links und rechts
-      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.36), y + 0.04, 0.016, w * 0.26, h - 0.12, gardine, { g: [0.9, 1.04], glas: wahl });
+      // Gardinen links und rechts, bis an den Rahmen: Daneben stand nachts ein Spalt Licht von einem Zentimeter, aus der
+      // Ferne eine Reihe heller Punkte. Brennt im Zimmer Licht, scheint es gedämpft durch den Stoff (wie durch das Rollo)
+      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.365), y + 0.04, 0.016, w * 0.27, h - 0.12, gardine, { g: [0.9, 1.04], glas: wahl, schein: hell });
     } else if (fuellt && (wahl === 1 || wahl === 5)) {
       // halb herabgelassenes Rollo
-      G.rect(x, y + h * 0.55, 0.016, w, h * 0.45, rollo, { g: [0.94, 1.02], glas: wahl });
+      G.rect(x, y + h * 0.55, 0.016, w, h * 0.45, rollo, { g: [0.94, 1.02], glas: wahl, schein: hell });
       G.rect(x, y + h * 0.55 - 0.03, 0.017, w, 0.04, mix(rollo, LAIBUNG, ruhig ? 0.2 : 0.4), { glas: wahl });
     }
     // Schattenstreifen der Laibung: oben und an der Seite, zu der das Licht nicht fällt

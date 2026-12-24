@@ -26,6 +26,7 @@ import { buchtOf } from '../world/xxl/plan.js';
 import { parkfahrt } from '../world/xxl/parkfahrt.js';
 import { hinweisTaste, tasteGesprochen } from '../ui/controls.js';
 import { DOCK, STOP } from '../world/xxl/charge.js';
+import { FRIST } from './frist.js';
 import { MITLEID, MARKT } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
 import { ANSAGE } from './studio.js';
@@ -173,7 +174,7 @@ export class Marktkauf {
       this.hintT = g.t;
       this.tipped.add(o.sec);
       const taste = g.touchUI ? '„Einparken“ antippen' : hinweisTaste('einparken', g.device);
-      g.ui.toast('🅿️ Weihnachtsmarkt · ' + taste, 'info', 'marktkauf');
+      g.ui.toast('🅿️ Weihnachtsmarkt · ' + taste, 'info', 'marktkauf', null, FRIST.jetzt);
     } else if (!bereit && this.bereit) g.ui.dropKey('marktkauf');
     this.bereit = bereit;
     // Ohne Angebot gibt es keinen Knopf. Den Grund schon beim Anhalten nennen.
@@ -185,7 +186,7 @@ export class Marktkauf {
     if (o.d >= PARK.nah || Math.abs(g.player.speed) < PARK.langsam) {
       this.tipped.add(o.sec);
       const m = Math.round(o.d / 10) * 10;
-      g.ui.toast(m >= 20 ? fillTemplate(KAUF_TEXT.vorn, { m }) : KAUF_TEXT.hier, 'info', 'marktkauf');
+      g.ui.toast(m >= 20 ? fillTemplate(KAUF_TEXT.vorn, { m }) : KAUF_TEXT.hier, 'info', 'marktkauf', null, FRIST.weg);
     }
   }
 

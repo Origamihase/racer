@@ -10,6 +10,7 @@
 import { WETTEN_LINES, viewerNameAt, fillTemplate } from '../data.js';
 import { mulberry32, fmtEuro, fmtSpan } from '../util.js';
 import { folge } from '../zufall.js';
+import { FRIST } from './frist.js';
 import { scratchMarks } from './parts/ziel.js';
 
 /**
@@ -217,9 +218,8 @@ export class Wetten {
     this.offer = { kind, w, name, text, until: g.t + WETTE.offer };
     this.stats.offered++;
     const key = g.hornKey();
-    const n = g.ui.toast(`🎲 ${name} wettet ${fmtEuro(w.stake)}: ${text}. Annehmen: Hupen (${key})`, 'info', 'wette');
     // (der Hinweis steht, solange das Angebot gilt)
-    if (n && typeof n === 'object') n.t = n.hold = WETTE.offer;
+    g.ui.toast(`🎲 ${name} wettet ${fmtEuro(w.stake)}: ${text}. Annehmen: Hupen (${key})`, 'info', 'wette', null, FRIST.angebot(WETTE.offer));
     g.chat(fillTemplate(this.pick(WETTEN_LINES.angebot), { text, betrag: fmtEuro(w.stake) }), name, g.stamm.badge(name));
   }
 
@@ -239,7 +239,7 @@ export class Wetten {
     this.bet = { ...o, ...o.w, t0, end: t0 + o.w.secs, seen: t0 };
     this.stats.taken++;
     g.ui.dropKey('wette');
-    g.ui.toast(`🤝 Wette gilt: ${o.text}`, 'good', 'wette');
+    g.ui.toast(`🤝 Wette gilt: ${o.text}`, 'good', 'wette', null, FRIST.antwort);
     g.chat(this.pick(WETTEN_LINES.top), o.name, g.stamm.badge(o.name));
     g.audio.chime();
     g.ui.wette(this.row());

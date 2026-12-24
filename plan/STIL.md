@@ -82,7 +82,9 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   So zieht das Bild beim Vorbeifahren durch die Scheiben. Jede hängt ein wenig anders im Rahmen. In schrägen, gewölbten
   Scheiben (Glaskuppeln) steht nur Himmel. Wer ein Fenster baut, meldet nichts an: Glas ist, was eine Glasfarbe der
   Palette hat oder überwiegend aus ihr gemischt ist (`GLAS`); was dahinter hängt, bekommt mit `glas:` die Nummer seiner
-  Scheibe. Ferne Wahrzeichen mit eigenen Farben bleiben matt, im Dunst sähe man es nicht. `scheiben-test` prüft das.
+  Scheibe. Ferne Wahrzeichen mit eigenen Farben bleiben matt, im Dunst sähe man es nicht. Nachts scheint das Licht im
+  Zimmer durch Gardine und Rollo (`schein:`), gedämpft und wärmer als durch die blanke Scheibe. Was vor einer hellen
+  Scheibe hängt, reicht bis an den Rahmen, sonst steht daneben ein heller Strich. `scheiben-test` prüft das.
 - Die Wagen des Verkehrs und die geparkten Autos der Orte sind seit dem 23.12.2026 runde Spielzeugautos mit einem eigenen
   Gesicht je Typ, keine echten Marken. `src/models/karosserie.js` zieht die Haut, `gesicht.js` setzt Leuchten, Grill,
   Leisten, Fugen und Leute hinein, `raeder.js` baut Reifen und Felgen; Kastenwagen, Sattelzug und Tieflader haben eigene
