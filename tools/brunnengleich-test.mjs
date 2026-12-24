@@ -1,8 +1,9 @@
 // Jeder Ort hat seinen eigenen Brunnen (der Besitzer, 24.12.2026: „jeder Ort sollte seinen eigenen Brunnen haben“). Dass kein
 // Ort Art, Figur und Stein eines anderen hat, prüft brunnen-test. Hier zählt, was man sieht: Ein kleiner Zeichner
-// (lib/formbild.mjs) malt den Brunnen jedes Orts aus zwei Richtungen, und je zwei werden Kasten für Kasten verglichen, nach
-// Farbe und nach Kanten. Abstand 0: gleich, 2: so verschieden wie zwei beliebige Brunnen. Unter NAH sehen sie sich so ähnlich
-// wie ein und derselbe Brunnen in zwei Sorten Stein.
+// (lib/formbild.mjs) malt den Brunnen jedes Orts aus zwei Richtungen, alle aus demselben Ton und alle gleich breit. Je zwei
+// werden Kasten für Kasten verglichen. Abstand 0: gleich gebaut, 1: nichts gemeinsam, zwei beliebige Brunnen haben um 0,75.
+// Farbe, Größe und ein Hut machen aus einem Bauplan also keinen zweiten Brunnen. So stand der Nasenbrunnen aus Gersfeld auch
+// in Perth, dort mit Hut und goldenen Ringen (Abstand 0,14).
 // Was am 24.12.2026 schon zu ähnlich war, steht in lib/doppelgaenger-liste.mjs. Wer einen dieser Brunnen neu baut, streicht
 // dort seine Paare. Neue kommen nicht dazu.
 //   node tools/brunnengleich-test.mjs --liste      – alle Paare unter LISTE, die ähnlichsten zuerst, danach die Bauarten, die
@@ -25,23 +26,24 @@ const { places } = await import('../src/map/graph.js');
 const { passOf } = await import('../src/world/kit/brunnenpass.js');
 const { ORTSBRUNNEN } = await import('../src/world/kit/brunnen-katalog.js');
 
-const NAH = 0.6;
+const NAH = 0.16;
 // Zwischen LISTE und FERN ist Luft, damit eine Kleinigkeit an einem Brunnen niemanden aufhält: Unter LISTE steht ein Paar in
 // der Liste, ab FERN muss es heraus.
-const LISTE = 0.63;
-const FERN = 0.66;
+const LISTE = 0.17;
+const FERN = 0.2;
 
 const [B, H] = [144, 120]; // Bild in Bildpunkten, verglichen in Kästen von K × K
 const K = 3;
 const [q, h] = [B / K, H / K];
 const BLICKE = [[34, 14], [149, 26]]; // Grad um die Hochachse und von oben herab
-const PLATZ = [0.4, 0.36, 0.3]; // das Pflaster ringsum, linear
+const BODEN = 0.15; // darunter liegt das Pflaster, das haben alle
+const TON = 0.42;
 const WASSER = [0.2, 0.55, 0.8];
-const HELL = [0.3, 0.59, 0.11];
+const LICHT = 70; // so viele Stufen von 255 heller oder dunkler: eine Fläche, die in eine andere Richtung zeigt
 // linear → sRGB in 1024 Stufen
 const SRGB = Float32Array.from({ length: 1025 }, (_, i) => 255 * (i < 3.2 ? (i / 1024) * 12.92 : 1.055 * (i / 1024) ** (1 / 2.4) - 0.055));
 
-/** Stein, Figuren und Wasser eines Brunnens (kit.geo) in einer Geometrie, dazu sein Kasten ohne das Wasser. */
+/** Ein Brunnen (kit.geo) in einer Geometrie, alles aus Ton bis auf das Wasser, dazu sein Kasten über dem Pflaster. */
 function amStueck(g) {
   const teile = ['tint', 'fixed', 'gloss', 'roof', 'water'].filter((k) => g[k]);
   const n = teile.reduce((s, k) => s + g[k].attributes.position.count, 0);
@@ -51,71 +53,67 @@ function amStueck(g) {
     const alle = new Float32Array(n * 3);
     let ab = 0;
     for (const k of teile) {
-      const attr = g[k].attributes[name];
-      if (k === 'water' && name === 'color') for (let i = 0; i < attr.array.length; i++) alle[ab + i] = WASSER[i % 3];
-      else alle.set(attr.array, ab);
-      if (k !== 'water' && name === 'position') kasten.union(new THREE.Box3().setFromBufferAttribute(attr));
-      ab += attr.array.length;
+      const { array } = g[k].attributes[name];
+      if (name !== 'color') alle.set(array, ab);
+      else for (let i = 0; i < array.length; i++) alle[ab + i] = k === 'water' ? WASSER[i % 3] : TON;
+      ab += array.length;
     }
     geo.setAttribute(name, new THREE.BufferAttribute(alle, 3));
   }
+  const p = new THREE.Vector3();
+  for (let i = 0; i < n; i++) if (p.fromBufferAttribute(geo.attributes.position, i).y > BODEN) kasten.expandByPoint(p);
   geo.setIndex(new THREE.BufferAttribute(Uint32Array.from({ length: n }, (_, i) => i), 1));
   return [geo, n, kasten];
 }
 
-/** Ein Brunnen, wie man ihn sieht: je Blick und Kasten die mittlere Farbe und wie viele Kanten dort laufen. */
+/** Ein Brunnen, wie man ihn sieht: je Blick und Kasten, wie viel davon er füllt, wie viel davon Wasser und wie hell er ist. */
 function ansicht(kit, pass, key) {
   const obj = kit.forPlace(pass, key, 0);
   const [geo, n, kasten] = amStueck(kit.geo(obj.userData.info.def ?? pass.kind));
   obj.userData.unref?.();
   const [mitte, mass] = [kasten.getCenter(new THREE.Vector3()), kasten.getSize(new THREE.Vector3())];
-  const r = 0.56 * Math.max(mass.x, mass.z, 1.1 * mass.y); // füllt das Bild
+  const r = 0.56 * Math.max(mass.x, mass.z); // so breit wie das Bild, wie hoch er auch ist
+  mitte.y = 0.72 * r;
   const breit = (r * B) / H;
-  const farbe = new Float32Array(BLICKE.length * q * h * 3);
-  const kante = new Float32Array(BLICKE.length * q * h);
+  const bild = { voll: new Float32Array(BLICKE.length * q * h), nass: new Float32Array(BLICKE.length * q * h), hell: new Float32Array(BLICKE.length * q * h) };
   BLICKE.forEach(([blick, hoch], nr) => {
     const [a, e] = [blick, hoch].map((w) => (w * Math.PI) / 180);
     const mx = mitte.x * Math.cos(a) - mitte.z * Math.sin(a);
     const my = mitte.y * Math.cos(e) - (mitte.x * Math.sin(a) + mitte.z * Math.cos(a)) * Math.sin(e);
-    const { w, tief, rgb } = formbild(geo, { start: 0, count: n }, { blick, hoch, sonne: 220 - blick, box: [mx - breit, my - r, mx + breit, my + r], ppm: H / (2 * r) });
-    const hell = new Float32Array(B * H);
+    const ppm = H / (2 * r);
+    const { w, tief, rgb } = formbild(geo, { start: 0, count: n }, { blick, hoch, sonne: 220 - blick, box: [mx - breit, my - r, mx + breit, my + r], ppm });
     for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) {
       const i = y * w + x;
+      if (tief[i] === Infinity || Math.cos(e) * (my - r + (y + 0.5) / ppm) - Math.sin(e) * tief[i] < BODEN) continue;
       const feld = nr * q * h + Math.floor(y / K) * q + Math.floor(x / K);
-      for (let c = 0; c < 3; c++) {
-        const v = SRGB[Math.round(1024 * Math.min(1, tief[i] === Infinity ? PLATZ[c] : rgb[i * 3 + c]))];
-        farbe[feld * 3 + c] += v / (K * K);
-        hell[y * B + x] += v * HELL[c];
-      }
-    }
-    const sprung = new Float32Array(q * h);
-    for (let y = 0; y < H - 1; y++) for (let x = 0; x < B - 1; x++) {
-      const i = y * B + x;
-      sprung[Math.floor(y / K) * q + Math.floor(x / K)] += Math.min(40, Math.abs(hell[i + 1] - hell[i]) + Math.abs(hell[i + B] - hell[i])) / (K * K);
-    }
-    // (die Kästen daneben bekommen etwas ab: Eine Kante ein Stück weiter ist fast dieselbe)
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < q - 1; x++) {
-      const i = y * q + x;
-      kante[nr * q * h + i] = sprung[i] / 2 + (sprung[i - 1] + sprung[i + 1] + sprung[i - q] + sprung[i + q]) / 8;
+      bild.voll[feld] += 1 / (K * K);
+      if (rgb[i * 3 + 2] > 1.6 * rgb[i * 3]) bild.nass[feld] += 1 / (K * K);
+      bild.hell[feld] += SRGB[Math.round(1024 * Math.min(1, rgb[i * 3 + 1]))] / (K * K);
     }
   });
-  return [farbe, kante];
+  for (let i = 0; i < bild.hell.length; i++) if (bild.voll[i]) bild.hell[i] /= bild.voll[i];
+  return bild;
 }
-const weit = (a, b) => {
-  let s = 0;
-  for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]);
-  return s;
-};
+/** Wie viel von den Bildern zweier Brunnen verschieden aussieht: Dort steht nur einer, oder beide sehen anders aus. */
+function weit(a, b) {
+  let [anders, ganz] = [0, 0];
+  for (let i = 0; i < a.voll.length; i++) {
+    const [va, vb] = [a.voll[i], b.voll[i]];
+    if (!va && !vb) continue;
+    const beide = Math.min(va, vb);
+    anders += Math.abs(va - vb) + Math.max(beide * Math.min(1, Math.abs(a.hell[i] - b.hell[i]) / LICHT), Math.min(beide, Math.abs(a.nass[i] - b.nass[i])));
+    ganz += Math.max(va, vb);
+  }
+  return anders / ganz;
+}
 
 stelleFest(''); // ohne Festschmuck
 const kit = createCityKit(W).fountains;
 const orte = places.map((p) => p.key);
 const bilder = places.map((p) => ansicht(kit, passOf(p), p.key));
-const paare = [];
-for (let i = 0; i < orte.length; i++) for (let j = i + 1; j < orte.length; j++) paare.push([i, j, weit(bilder[i][0], bilder[j][0]), weit(bilder[i][1], bilder[j][1])]);
-// der Unterschied der Farben und der der Kanten, je im Verhältnis zu dem zweier beliebiger Brunnen
-const [farben, kanten] = [2, 3].map((s) => Float64Array.from(paare, (p) => p[s]).sort()[paare.length >> 1]);
-const alle = paare.map(([i, j, a, b]) => ({ wer: [orte[i], orte[j]], abstand: a / farben + b / kanten })).sort((a, b) => a.abstand - b.abstand);
+const alle = [];
+for (let i = 0; i < orte.length; i++) for (let j = i + 1; j < orte.length; j++) alle.push({ wer: [orte[i], orte[j]], abstand: weit(bilder[i], bilder[j]) });
+alle.sort((a, b) => a.abstand - b.abstand);
 const zeile = ({ wer, abstand }) => `${abstand.toFixed(2)}  ${wer.join(' | ')}`;
 
 const [was, ort] = process.argv.slice(2);
@@ -144,13 +142,11 @@ const ok = (c, msg) => {
   if (fails <= 40) console.error('FEHLER: ' + msg);
 };
 
-// Gegenprobe: Derselbe Brunnen in anderem Stein fällt auf
-for (const name of ['Coburg', 'Haidt', 'Kleve', 'Rattenberg']) {
+// Gegenprobe: Derselbe Bauplan fällt auf, in anderem Stein und mit anderer Figur
+for (const [name, anders] of [['Coburg', { stone: 'rot' }], ['Haidt', { stone: 'grau' }], ['Kleve', { stone: 'rot' }], ['Rattenberg', { stone: 'rot' }], ['Frankfurt am Main', { fig: 'neptun' }], ['Stuttgart', { fig: 'ritter', stone: 'rot' }]]) {
   const i = orte.indexOf(name);
-  const pass = passOf(places[i]);
-  const [a, b] = ansicht(kit, { ...pass, stone: pass.stone === 'rot' ? 'grau' : 'rot' }, `Probe ${name}`);
-  const abstand = weit(a, bilder[i][0]) / farben + weit(b, bilder[i][1]) / kanten;
-  ok(abstand > 0.02 && abstand < NAH, `Gegenprobe: ${name} in anderem Stein hat den Abstand ${abstand.toFixed(2)} (soll unter ${NAH} liegen)`);
+  const abstand = weit(ansicht(kit, { ...passOf(places[i]), ...anders }, `Probe ${name}`), bilder[i]);
+  ok(abstand < NAH, `Gegenprobe: ${name} mit ${JSON.stringify(anders)} hat den Abstand ${abstand.toFixed(2)} (soll unter ${NAH} liegen)`);
 }
 
 const inListe = new Set(DOPPELGAENGER.map((p) => p.join(' | ')));
@@ -162,7 +158,7 @@ for (const p of inListe) {
 }
 for (const p of alle.filter((x) => x.abstand < NAH)) ok(inListe.has(p.wer.join(' | ')), `${p.wer.join(' und ')} haben zum Verwechseln ähnliche Brunnen (Abstand ${p.abstand.toFixed(2)}, soll mindestens ${NAH} sein)`);
 // die beiden, mit denen es anfing
-ok(abstand.get('Gersfeld | Perth (Schottland)') > 1.5, `Gersfeld und Perth haben wieder ähnliche Brunnen (Abstand ${abstand.get('Gersfeld | Perth (Schottland)')?.toFixed(2)})`);
+ok(abstand.get('Gersfeld | Perth (Schottland)') > 0.5, `Gersfeld und Perth haben wieder ähnliche Brunnen (Abstand ${abstand.get('Gersfeld | Perth (Schottland)')?.toFixed(2)})`);
 
 const nah = alle.filter((p) => p.abstand < NAH);
 console.log(`\nBrunnenvergleich: ${orte.length} Orte, ${nah.length} Paare zum Verwechseln ähnlich (${new Set(nah.flatMap((p) => p.wer)).size} Orte), alle bekannt: ${fails ? 'nein' : 'ja'}.`);
