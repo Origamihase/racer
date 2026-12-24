@@ -26,12 +26,14 @@ import { Lichtkarte } from './lichtkarte.js';
 import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
 import { Fangboden } from './fangboden.js';
-import { PropSet, PROP, addProp, baum, strauch, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
+import { PropSet, PROP, addProp, fieldCrops, baum, strauch, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
 import { BESTAENDE, vorhang } from './bestand.js';
 import { GEGENDEN, alleeVon, bestaende, bestandBei, gegendBei } from './gegend.js';
 import { Saum } from './saum.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
+import { WIESEN, herdenVon } from './weide.js';
+import { herdeRaten } from '../kit/weidetiere.js';
 import { Junctions, SPERRE, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
 import { Raten } from './raten.js';
@@ -47,6 +49,8 @@ const SYNC_STEP = 25; // spätestens nach so vielen Metern wird die Liste der St
 // Bezugspunkt des Bewuchses eines Rahmens rückt erst nach, wenn der Spieler so weit von ihm weg ist (Instanzen bis
 // rund 4 km davon: float32 genau auf 0,5 mm)
 const PROP_REANCHOR = 2048;
+// So viele Meter vor dem Sichtbereich beginnt die Arbeit an den Weidetieren der nächsten Gegend (bei Tempo 200 elf Sekunden)
+const HERDEN_VOR = 600;
 // So weit hinter einer Gabelung bzw. vor einem Einfädelpunkt reicht das Gebiet des abzweigenden Wegs (rechts der
 // Winkelhalbierenden): weiter, als die Szenerie der Autobahn je gebaut wird, solange sie zu sehen ist (bis J.hide
 // hinter der Gabelung plus 1800 m voraus).
@@ -91,6 +95,7 @@ export class XxlWorld {
     this.mats = new RoadMaterials();
     // was weit vor dem Wagen entsteht, baut in Raten (Anschlussstellen, Flussbrücken, Flüsse neben der Straße, Orte)
     this.raten = new Raten();
+    this.herdenGegend = null; // die Gegend, deren Weidetiere zuletzt genäht wurden (naeheHerden)
     this.junctions = new Junctions(this);
     // Anlagen der Anschlussstellen: Querstraße mit Brücke, Rampen der Gegenrichtung (anschlussplan.js)
     this.anschluesse = new Anschluesse(this);
@@ -351,6 +356,7 @@ export class XxlWorld {
     }
     const lo = s - XXL_BEHIND;
     const hi = s + AHEAD;
+    this.naeheHerden(hi + HERDEN_VOR);
     const want = this.wantKeys;
     want.clear();
     const signGroups = view ? [[view.secs, view.secs]] : [];
@@ -490,6 +496,20 @@ export class XxlWorld {
       fv.props.fill(liste.map((p) => p.props), fv.propRef);
     }
     this.frames.releaseExcept(keep);
+  }
+
+  /**
+   * Die Weidetiere der Gegend, in die der Weg bei s kommt, in Raten nähen (kit/weidetiere.js herdeRaten), bevor das erste
+   * Stück mit ihnen entsteht: Am Stück stockte es an der ersten Weide. Was schon am Start zu sehen ist, entsteht dort.
+   */
+  naeheHerden(s) {
+    const c = this.trip.cur.sections.find((q) => s >= q.s0 && s < q.s1);
+    if (!c) return;
+    const base = c.orig || c;
+    const { key } = gegendBei(base, s - base.s0);
+    if (key === this.herdenGegend) return;
+    this.herdenGegend = key;
+    for (const name of herdenVon(key)) this.raten.neu(herdeRaten(name), false);
   }
 
   // --- Stücke ---------------------------------------------------------------------------------------------------
@@ -659,6 +679,7 @@ export class XxlWorld {
         forestSide(out, rnd, ctx, ra, rb, side, tief, dicht ? vorhang(name) : BESTAENDE[name], GEGENDEN[key]);
       });
     };
+    fieldCrops(out, ctx, fields, ch.a, ch.b);
     for (const [a, b, wood] of kit ? [] : segs) {
       for (const side of [-1, 1]) {
         if (wood) wald(a, b, side, true);
@@ -740,7 +761,7 @@ export class XxlWorld {
     }
     return undefined;
   }
-  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend } (bestand.js, gegend.js), null: noch nicht geplant. */
+  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend, key } (bestand.js, gegend.js), null: noch nicht geplant. */
   sceneryBestand(s, side) {
     const v = this.view;
     if (!v) return null;
@@ -748,7 +769,7 @@ export class XxlWorld {
       if (s < c.s0 || s >= c.s1) continue;
       const base = c.orig || c;
       const [, , wald, gegend] = bestandBei(base, s - base.s0, side);
-      return { wald: BESTAENDE[wald], gegend: GEGENDEN[gegend] };
+      return { wald: BESTAENDE[wald], gegend: GEGENDEN[gegend], key: gegend };
     }
     return null;
   }
@@ -865,13 +886,17 @@ export class XxlWorld {
 const DICHT = { laub: 1, fichte: 1 };
 
 /**
- * Hecken an den Rainen der Äcker (fieldplan.js) im Stück [a, b]: quer an jedem zweiten Ende eines Felds, dazu hinter
- * tiefen Feldern eine lockere Baumreihe, beides aus den Pflanzen der Gegend g; ctx.blocked hält sie von den Flächen fern.
+ * Hecken an den Rainen der Äcker und Weiden (fieldplan.js) im Stück [a, b]: quer an jedem zweiten Ende eines Felds, dazu
+ * hinter tiefen Feldern eine lockere Baumreihe, beides aus den Pflanzen der Gegend g; ctx.blocked hält sie von den Flächen
+ * fern. Weiden haben ihre Zäune: Hecken stehen dort nur, wo sie zur Gegend gehören (Knicks, England), im offenen Land
+ * (weide.js WIESEN: kahl) nichts davon.
  */
 function fieldHedges(out, rnd, ctx, fields, a, b, g) {
   for (const f of fields) {
+    const W = f.wiese && WIESEN[f.wiese];
+    const [hecke, reihe] = W ? (W.kahl ? [0, 0] : [0.24 * g.hecken, 0.24]) : [0.55, 0.4];
     const sh = f.s1 + 1.4;
-    if (sh >= a && sh < b && rnd() < 0.55) {
+    if (sh >= a && sh < b && rnd() < hecke) {
       for (let d = f.d0 + 1; d < f.d1 - 1; d += 2.2 + rnd() * 0.8) {
         const x = ctx.edge(sh, f.side) + f.side * d;
         const k = 0.75 + rnd() * 0.45;
@@ -880,7 +905,7 @@ function fieldHedges(out, rnd, ctx, fields, a, b, g) {
       }
     }
     // Baumreihe hinter dem Feld
-    if (rnd() < 0.4) {
+    if (rnd() < reihe) {
       for (let s = Math.max(a, f.s0); s < Math.min(b, f.s1); s += 7 + rnd() * 6) {
         const x = ctx.edge(s, f.side) + f.side * (f.d1 + 3 + rnd() * 2);
         baum(out, rnd, g, x, s, 1.1, 1.5);

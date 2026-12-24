@@ -6,6 +6,8 @@
 // echten Metern, Blick nach +z. Die Kleinen kommen in die Eimer ihres Ortsstücks (tierStueck): Aus ihrer Entfernung zählt die
 // Form, und sie kosten keinen Aufruf mehr. Die Großen sind eigene Netze aus demselben Stoff wie die Menschen (tierNetz,
 // pluesch.js). Flor und Stiche sind dort so viel gröber, wie das Tier größer ist als ein Stofftier zum Mitnehmen (mass).
+//
+// Die Tiere der Weiden (weidetiere.js) näht ein eigenes Modul aus denselben Teilen.
 import * as THREE from 'three';
 import { FIGUR } from '../../curve.js';
 import { ohneWurf } from '../../util.js';
@@ -19,26 +21,29 @@ const TAU = Math.PI * 2;
 const D = Math.PI / 180;
 const F = FACH;
 
-const norm = (v) => {
+export const norm = (v) => {
   const l = Math.hypot(...v) || 1;
   return v.map((q) => q / l);
 };
 const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const plus = (a, b, t = 1) => a.map((v, i) => v + b[i] * t);
+export const plus = (a, b, t = 1) => a.map((v, i) => v + b[i] * t);
 const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** Winkel rundum (0 = Rücken) aus denen der rechten Hälfte, gespiegelt; 0 und 180 stehen einmal da. */
-const rundum = (...halb) => [...halb, ...halb.filter((a) => a > 0 && a < 180).reverse().map((a) => 360 - a)].map((a) => a * D);
+export const rundum = (...halb) => [...halb, ...halb.filter((a) => a > 0 && a < 180).reverse().map((a) => 360 - a)].map((a) => a * D);
 
 /**
  * Prall gestopfte Wurst längs der Reihen [x, y, z, breit, hoch, k = 1]: halbe Breite quer nach x, halbe Höhe quer zur Bahn, k
  * Helligkeit. Rumpf, Hals, Kopf, Bein, Rüssel und Flügel sind solche Würste. winkel: Richtungen der Ecken, 0 ist der Rücken (bei
- * einer Bahn nach vorn oben, nach oben hinten, nach unten vorn). fach(i, w): Farbe zwischen Reihe i und i + 1 beim Winkel w (rad,
- * 0 … π, Mitte des Felds). o.anfang, o.ende: so weit wölbt sich die Kuppe über die erste und die letzte Reihe hinaus (fehlt:
- * offen). o.offen: der Ring schließt sich nicht (Flügel). o.laengs: Winkel einer Ecke (0 … π), an der zu beiden Seiten eine Naht
- * entlangläuft, von der Reihe o.ab bis zur Reihe o.bis; o.ring: Nummern der Reihen mit einer Naht rundum. Die Normalen kommen
- * aus dem Netz selbst, so stimmt das Licht auch auf dicken Enden. Ergebnis: das Netz (für aufgenähte Flecken, siehe giraffe).
+ * einer Bahn nach vorn oben, nach oben hinten, nach unten vorn). fach(i, w, j): Farbe zwischen Reihe i und i + 1 beim Winkel w
+ * (rad, 0 … π, Mitte des Felds; j seine Nummer, wo links anders aussehen soll als rechts), oder [f, g, e]: f nur das Dreieck an der
+ * Ecke e des Felds (0 … 3 reihum), g der Rest; so laufen Flecken schräg statt in Treppen. o.anfang, o.ende: so weit wölbt sich die
+ * Kuppe über die erste und die letzte Reihe hinaus (fehlt: offen). o.offen: der Ring schließt sich nicht (Flügel). o.laengs: Winkel
+ * einer Ecke (0 … π), an der zu beiden Seiten eine Naht entlangläuft, von der Reihe o.ab bis zur Reihe o.bis; o.ring: Nummern der
+ * Reihen mit einer Naht rundum. o.wackel(i, j): so weit [rundum (rad), längs (m), hinaus (m)] liegt eine Ecke neben ihrem Platz
+ * (Flecken einer Kuh, Locken eines Schafs). Die Normalen kommen aus dem Netz selbst, so stimmt das Licht auch auf dicken Enden.
+ * Ergebnis: das Netz (für aufgenähte Flecken, siehe giraffe).
  */
-function wulst(N, reihen, winkel, fach, o = {}) {
+export function wulst(N, reihen, winkel, fach, o = {}) {
   const n = reihen.length;
   const m = winkel.length;
   const mitte = reihen.map((r) => r.slice(0, 3));
@@ -47,7 +52,10 @@ function wulst(N, reihen, winkel, fach, o = {}) {
     const t = bahn[i];
     const u = norm(plus([1, 0, 0], t, -t[0]));
     const s = kreuz(t, u);
-    return winkel.map((a) => plus(plus(mitte[i], u, Math.sin(a) * breit), s, Math.cos(a) * hoch));
+    return winkel.map((a, j) => {
+      const [da, l, r = 0] = o.wackel ? o.wackel(i, j) : [0, 0];
+      return plus(plus(plus(mitte[i], u, Math.sin(a + da) * (breit + r)), s, Math.cos(a + da) * (hoch + r)), t, l);
+    });
   });
   const spitze = [o.anfang === undefined ? null : plus(mitte[0], bahn[0], -o.anfang), o.ende === undefined ? null : plus(mitte[n - 1], bahn[n - 1], o.ende)];
   const nachbar = (i, j) => (i < 0 ? spitze[0] ?? ort[0][j] : i >= n ? spitze[1] ?? ort[n - 1][j] : ort[i][j]);
@@ -81,8 +89,11 @@ function wulst(N, reihen, winkel, fach, o = {}) {
   for (let i = 0; i < n - 1; i++) {
     const ring = o.ring?.includes(i) ? i : o.ring?.includes(i + 1) ? i + 1 : saum && i >= (o.ab ?? 0) && i < (o.bis ?? n) ? LAENGS : KEINE;
     for (let j = 0; j < felder; j++) {
-      const f = fach(i, mitten[j]);
-      N.vier(ecke(i, j, f, ring), ecke(i, j + 1, f, ring), ecke(i + 1, j + 1, f, ring), ecke(i + 1, j, f, ring));
+      const f = fach(i, mitten[j], j);
+      const [eins, rest, e] = Array.isArray(f) ? f : [f, f, 1];
+      const an = (q, farbe) => ecke(i + ((q & 3) >> 1), j + (((q + 1) & 3) >> 1), farbe, ring);
+      N.drei(an(e + 3, eins), an(e, eins), an(e + 1, eins));
+      N.drei(an(e + 3, rest), an(e + 1, rest), an(e + 2, rest));
     }
   }
   spitze.forEach((p, ende) => {
@@ -90,7 +101,8 @@ function wulst(N, reihen, winkel, fach, o = {}) {
     const i = ende ? n - 1 : 0;
     const merkt = new Map();
     for (let j = 0; j < felder; j++) {
-      const f = fach(ende ? n - 2 : 0, mitten[j]);
+      const feld = fach(ende ? n - 2 : 0, mitten[j], j);
+      const f = Array.isArray(feld) ? feld[1] : feld;
       if (!merkt.has(f)) merkt.set(f, N.ecke(0, ...p, ...bahn[i].map((q) => (ende ? q : -q)), f, reihen[i][5] ?? 1));
       N.drei(ecke(i, j, f, KEINE), ecke(i, j + 1, f, KEINE), merkt.get(f));
     }
@@ -126,7 +138,7 @@ function treffer(N, p, r) {
   return best;
 }
 /** Von außen auf das Tier: vom Punkt innen aus in Richtung nach, von weit draußen (oder aus dem Abstand ab) gesehen. */
-const auf = (N, innen, nach, ab = 6) => treffer(N, plus(innen, norm(nach), ab), norm(nach).map((q) => -q));
+export const auf = (N, innen, nach, ab = 6) => treffer(N, plus(innen, norm(nach), ab), norm(nach).map((q) => -q));
 
 /** Rechtwinklig zu w: v zeigt möglichst nach oben, u nach der Seite. */
 function achsen(w, oben) {
@@ -138,7 +150,7 @@ function achsen(w, oben) {
  * gepolstert. o.hinten: Farbe der Rückseite (Ohren), o.liegt: Jede Ecke des Rands liegt auf dem Tier (Flicken, Punkte),
  * o.saum: Am Rand entlang läuft eine Reihe Stiche.
  */
-function filz(N, p, w, oben, umriss, hoch, f, o = {}) {
+export function filz(N, p, w, oben, umriss, hoch, f, o = {}) {
   const [u, v] = achsen(w, oben);
   const rand = umriss.map(([x, y]) => {
     const q = plus(plus(p, u, x), v, y);
@@ -171,10 +183,10 @@ const weich = (reihen, n) => reihen.slice(1).flatMap((c, i) => {
 const FLUEGEL = [0, 52, 104, 160, 260].map((a) => a * D);
 const oval = (rx, ry, n, a0 = 0) => Array.from({ length: n }, (_, i) => [Math.sin(a0 + (i / n) * TAU) * rx, Math.cos(a0 + (i / n) * TAU) * ry]);
 /** Ohr oder Blatt: unten schmal, in der Mitte breit, oben spitz (Länge l, Breite b, Fuß im Ursprung). */
-const blatt = (b, l) => [[0, 0], [0.4 * b, 0.22 * l], [0.5 * b, 0.52 * l], [0.27 * b, 0.86 * l], [0, l], [-0.27 * b, 0.86 * l], [-0.5 * b, 0.52 * l], [-0.4 * b, 0.22 * l]];
+export const blatt = (b, l) => [[0, 0], [0.4 * b, 0.22 * l], [0.5 * b, 0.52 * l], [0.27 * b, 0.86 * l], [0, l], [-0.27 * b, 0.86 * l], [-0.5 * b, 0.52 * l], [-0.4 * b, 0.22 * l]];
 
 /** Knopfauge am Tier, vom Punkt innen aus in Richtung nach: dunkler Knopf mit einem Lichtpunkt oben. */
-function auge(N, innen, nach, r, { n = 8, punkt = true } = {}) {
+export function auge(N, innen, nach, r, { n = 8, punkt = true } = {}) {
   const { p, w } = auf(N, innen, nach);
   const [u, v] = achsen(w, [0, 1, 0]);
   const q = plus(p, w, r * 0.16);
@@ -509,21 +521,22 @@ const SCHNITTE = {
 };
 export const TIERE = Object.keys(SCHNITTE);
 
+/** Das fertige Netz (figur.js Netz.fertig) eines Schnitts bau(N); mass: so viel gröber sind Flor und Stiche. */
+export function naehe({ bau, mass = 1 }) {
+  const N = new Netz([[0, 0, 0]]);
+  bau(N);
+  // Der Stoff liegt im Maß eines Stofftiers zum Mitnehmen, das Tier steht in seiner eigenen Größe da
+  N.p = N.p.map((v) => v / mass);
+  N.naht = N.naht.map((v, i) => (i % 3 && v >= NAHT.keine ? v : v / mass));
+  const t = N.fertig();
+  for (let i = 0; i < t.p.length; i++) t.p[i] *= mass;
+  return t;
+}
 const FERTIG = new Map();
-/** Das fertige Netz des Tiers name (figur.js Netz.fertig), dazu mass: so viel gröber sind Flor und Stiche. */
+/** Das fertige Netz des Tiers name. */
 export function stofftier(name) {
   let t = FERTIG.get(name);
-  if (!t) {
-    const { bau, mass = 1 } = SCHNITTE[name];
-    const N = new Netz([[0, 0, 0]]);
-    bau(N);
-    // Der Stoff liegt im Maß eines Stofftiers zum Mitnehmen, das Tier steht in seiner eigenen Größe da
-    N.p = N.p.map((v) => v / mass);
-    N.naht = N.naht.map((v, i) => (i % 3 && v >= NAHT.keine ? v : v / mass));
-    t = N.fertig();
-    for (let i = 0; i < t.p.length; i++) t.p[i] *= mass;
-    FERTIG.set(name, t);
-  }
+  if (!t) FERTIG.set(name, (t = naehe(SCHNITTE[name])));
   return t;
 }
 
@@ -548,11 +561,11 @@ export function tierStueck(b, name, x, y, z, ry, farben, s = 1) {
 }
 
 /**
- * Tiere als eine Geometrie für das Material Plüsch (pluesch.js): stuecke = [{ name, x, y, z, ry, s, farben }, …]. Unten sind sie ein
- * wenig dunkler, wie alles im Baukasten.
+ * Tiere als eine Geometrie für das Material Plüsch (pluesch.js): stuecke = [{ name, x, y, z, ry, s, farben }, …], statt name auch netz,
+ * ein Netz aus naehe. Unten sind sie ein wenig dunkler, wie alles im Baukasten.
  */
 export function tierGeometrie(stuecke) {
-  const teile = stuecke.map((q) => [q, stofftier(q.name)]);
+  const teile = stuecke.map((q) => [q, q.netz ?? stofftier(q.name)]);
   const n = teile.reduce((a, [, t]) => a + t.n, 0);
   const P = new Float32Array(n * 3);
   const Q = new Float32Array(n * 3);

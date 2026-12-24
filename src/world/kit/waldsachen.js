@@ -72,7 +72,7 @@ const turmMitte = () => fuse(TURM.map(([at, r, s]) => brocken(at, r.map((v) => v
 
 // --- Kraut ----------------------------------------------------------------------------------------------------------
 /** Halbkugel ohne Boden: Fuß auf y = 0. */
-function kuppel(at, r, h, seg, ringe, col, o = {}) {
+export function kuppel(at, r, h, seg, ringe, col, o = {}) {
   // (mit einem Ring ein flacher Kegel: So klein in der Ferne sieht man die Rundung nicht mehr)
   const g = (ringe > 1 ? new THREE.SphereGeometry(1, seg, ringe, 0, TAU, 0, Math.PI / 2) : new THREE.ConeGeometry(1, 1, seg, 1, true).translate(0, 0.5, 0)).scale(r, h, r).translate(...at);
   return paint(g, col, { ao: 0.5, y0: 0, y1: h, weich: true, ...o });

@@ -294,6 +294,20 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     am weißen (`src/world/kit/baumarten.js`). Alle Arten teilen sich Material und Wind der übrigen Pflanzen. Was ein Wald mit
     seinem Schatten kostet, rechnet `src/world/xxl/pflanzen.js` aus: Ist er teurer als der alte Mischwald, stehen seine
     Bäume weiter auseinander, bis er gleich viel kostet.
+  - Äcker: Auch die Felder gehören zur Gegend (24.12.2026, `src/world/xxl/flur.js`, Quellen ebenfalls in
+    [GEGENDEN.md](GEGENDEN.md)). Einzeln stehen nur die Pflanzen, an denen man vorbeifährt: die vorderen Reihen und die an
+    den Enden des Felds (`src/world/kit/flursachen.js`). Dahinter ist der Bestand ein Block in derselben Höhe und Farbe,
+    und seine Oberseite trägt das Muster der Reihen (`fieldtex.js`, ein Streifen je Frucht in einer Textur). Obst und
+    Oliven stehen als Bäume im Raster. Ein Feld kostet samt Schatten nie mehr als der alte Mischwald auf derselben Länge.
+    Wo eine Rampe, eine Brücke oder ein Weg durch den Acker führt, bleibt er flach.
+  - Weiden: Wo die Karte Grünland zeigt, liegen Weiden, Heuwiesen, Obstwiesen und Heide (24.12.2026,
+    `src/world/xxl/weide.js`, Quellen in [GEGENDEN.md](GEGENDEN.md)). Eine Herde ist ein Netz aus zwei bis fünf Tieren
+    (`src/world/kit/weidetiere.js`), gedrungen wie Stofftiere, mit Knopfaugen und Filzohren, im selben Plüsch wie die Menschen
+    und die Rehe: bis 120 m ganz genäht, bis 300 m aus wenigen Flächen, dahinter nur der Umriss. Eine Rasse erkennt man an
+    Hörnern, Zotteln, Mähne und Flecken; einfarbige Rassen sind Töne derselben Herde. Zäune und Mauern
+    (`src/world/kit/weidesachen.js`) folgen dem Straßenrand auch in der Kurve. Weidedraht gibt es nur bis 40 m, weiter weg wäre er
+    schmaler als ein Bildpunkt und würde flimmern: Dort stehen nur noch die Pfähle. Vor Rampen und Überführungen bleibt
+    die Weide leer.
   - Verkehr: mittlere Form ab 40 m, Fernform ab 200 m, beide aus demselben Bauplan wie die Nahform (`MITTE` und `FERN` in
     `src/models/vehicles.js`; zoomt die Kamera, entsprechend weiter weg); Polizei, Begleitfahrzeug und Schwertransport haben
     keine Fernform. Geparkte Wagen wechseln früher: Die volle Form haben höchstens acht zugleich bis 28 m vor dem Auge,

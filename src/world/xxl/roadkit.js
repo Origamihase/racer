@@ -24,8 +24,10 @@ import { squareOf, squareWeight, kitTown, buchtOf } from './plan.js';
 import { chargeOf, kerbAt } from './charge.js';
 import { BUCHT, buchtTiefe } from './marktbucht.js';
 import { bridgeCuts } from './bridgeplan.js';
-import { fieldsOf, CROPS } from './fieldplan.js';
-import { fieldTexture, FIELD_V } from './fieldtex.js';
+import { fieldsOf } from './fieldplan.js';
+import { bestandVon } from './flur.js';
+import { fieldTexture } from './fieldtex.js';
+import { feldFlaechen } from './feldbau.js';
 import { VERGE, VIS } from './querschnitt.js';
 import { vorstaedteVon } from './vorstadt.js';
 
@@ -364,15 +366,6 @@ function paverTexture(colors) {
   }, { fuge: 1.6, kante: 2.5, spread: 1.15 });
   return pavingTexture(paverPat, colors);
 }
-const GROUND_Y_FIELD = -0.02; // auf Höhe des Bodens (ground.js GROUND_Y), der Polygon-Versatz hebt die Äcker darüber
-// Äcker quer in Bändern von höchstens so viel Metern. Die Welt wird erst im Shader zur Kurve gebogen, Ecke für Ecke
-// (curve.js), und ein Acker ist bis 110 m tief (FIELD.depth): Lief ein Viereck mit 8 m Stützweite in einem Stück quer
-// über den ganzen Acker, blieb seine Diagonale in der Kurve gerade und lag in einer Landstraßenkurve mit 160 m Radius
-// 0,9 m neben der gebogenen Fläche – die Reihen knickten (Code-Audit 8, Welt-Probe am ersten Halt an einer Brücke der
-// Landstraße). Der Fehler wächst mit Breite mal Stützweite; 16 m mal 8 m bleibt unter dem der Fahrbahn selbst
-// (rund 15 m breit, 10 m Stützweite). tools/landschaft-test.mjs prüft es an jedem Acker.
-export const FIELD_QUER = 16;
-
 /** Meter je Kachel längs (Pflasterstreifen, Plattenweg) und quer (Pflasterstreifen; der Plattenweg zählt Platten). */
 const STRIP_TILE = STRIP_LEN * STRIP_NV;
 const WALK_TILE = WALK_SLAB * WALK_NV;
@@ -1067,43 +1060,36 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
     }
   }
 
-  // --- Äcker neben Landstraße und Zubringer (fieldplan.js) ---------------------------------------------------------
+  // --- Äcker und Weiden neben Landstraße und Zubringer (fieldplan.js, flur.js, weide.js, feldbau.js) ------------------
   const fieldBuf = new GeoBuf({ color: true });
   {
     const XF = {};
-    const tone = new THREE.Color();
+    const farbe = new THREE.Color();
+    // Rand des Straßenbands bei s, je Seite nur einmal gerechnet
+    const raender = [new Map(), new Map()];
+    const rand = (s, side) => {
+      const m = raender[side < 0 ? 0 : 1];
+      let x = m.get(s);
+      if (x === undefined) {
+        crossSection(sec, prev, next, s, XF);
+        const band = XF.kerb ? KERB.pave + KERB.garden : XF.rails ? Math.max(VERGE, 1.6) : XF.verge;
+        m.set(s, (x = (side < 0 ? XF.aL - band : XF.aR + band) + off(s)));
+      }
+      return x;
+    };
     for (const f of fieldsOf(sec)) {
       const a = Math.max(f.s0, sa);
       const b = Math.min(f.s1, sb);
-      if (b - a < 0.25) continue;
-      const C = CROPS[f.crop];
-      // jedes Feld etwas anders: Helligkeit und Ton aus seiner Lage
-      const h = Math.sin(f.s0 * 12.9898 + f.d0 * 78.233) * 43758.5453;
-      const jit = h - Math.floor(h);
-      tone.setRGB(C.rgb[0] * (0.92 + jit * 0.14), C.rgb[1] * (0.92 + jit * 0.12), C.rgb[2] * (0.94 + jit * 0.1), THREE.SRGBColorSpace);
-      const step = inCurve ? 3 : 8;
-      // quer in nq Bänder (FIELD_QUER): Jede Reihe von Ecken geht vom Rand der Straße (d0) bis zum Ende des Ackers (d1)
-      const nq = Math.max(1, Math.ceil((f.d1 - f.d0) / FIELD_QUER - 1e-9));
-      let last = null;
-      for (let s = a; ; s = Math.min(b, s + step)) {
-        crossSection(sec, prev, next, s, XF);
-        const band = XF.kerb ? KERB.pave + KERB.garden : XF.rails ? Math.max(VERGE, 1.6) : XF.verge;
-        const edge = (f.side < 0 ? XF.aL - band : XF.aR + band) + off(s);
-        const z = -(s - sRef);
-        const reihe = [];
-        for (let j = 0; j <= nq; j++) {
-          const d = j === nq ? f.d1 : f.d0 + ((f.d1 - f.d0) * j) / nq;
-          const u = f.along ? d / C.row : s / C.row;
-          const v = f.along ? s / FIELD_V : d / FIELD_V;
-          reihe.push(fieldBuf.vert(edge + f.side * d, GROUND_Y_FIELD, z, 0, 1, 0, u, v));
-          fieldBuf.color(tone.r, tone.g, tone.b);
-        }
-        // Vorderseite nach oben (upQuad): Lag der Acker mit der Rückseite oben, kehrte DoubleSide die Normale nach
-        // unten, und er blieb ohne Sonne fast schwarz (links der Straße bis 08.12.2026)
-        if (last) for (let j = 0; j < nq; j++) upQuad(fieldBuf, last[j], last[j + 1], reihe[j + 1], reihe[j]);
-        last = reihe;
-        if (s >= b) break;
-      }
+      if (b <= a) continue; // (auch ein schmaler Rest gehört dazu: In ihm liegt die Wand am Ende des Felds)
+      feldFlaechen(f, bestandVon(f), a, b, { bezug: sRef, schritt: inCurve ? 3 : 8 }, (ecken, farben, us, v, nn) => {
+        const e = ecken.map(([d, s, y], i) => {
+          const k = fieldBuf.vert(rand(s, f.side) + f.side * d, y, -(s - sRef), ...nn, us[i], v);
+          farbe.setRGB(...farben[i], THREE.SRGBColorSpace);
+          fieldBuf.color(farbe.r, farbe.g, farbe.b);
+          return k;
+        });
+        fieldBuf.quad(...e);
+      });
     }
   }
 

@@ -19,8 +19,9 @@ const { loadLandscape, heightAt } = await import('../src/map/landscape.js');
 const { edgeLine } = await import('../src/map/mapview.js');
 const { mulberry32 } = await import('../src/util.js');
 const { GEGENDEN, WIND, HECKEN, FLAECHEN, BESTAND, KURZ, bestaende, bestandBei, breite, gegendVon } = await import('../src/world/xxl/gegend.js');
+const { CROPS } = await import('../src/world/xxl/flur.js');
 const { ART, BESTAENDE, garten, pflanze, straeucher, vorhang } = await import('../src/world/xxl/bestand.js');
-const { WALD, kosten, luft, pflanzGeo } = await import('../src/world/xxl/pflanzen.js');
+const { FLUR, WALD, kosten, luft, pflanzGeo } = await import('../src/world/xxl/pflanzen.js');
 const { ARTEN } = await import('../src/world/kit/baumarten.js');
 const { SACHEN, STEINFARBEN } = await import('../src/world/kit/waldsachen.js');
 const { TYPES } = await import('../src/world/xxl/forest.js');
@@ -387,7 +388,8 @@ console.log('7. Autobahn');
   }
   ok(!zuviel.length && engste[0] < 0.88, `${P.length} Wälder an der Autobahn, je ${SEG} m auf beiden Seiten, dazu Wiesen und Dörfer: Für jede Pflanze ist Platz im Vorrat, am engsten wird es für ${engste[1]} (${pct(engste[0])} belegt, höchstens 88 %; voll: ${kurz(zuviel)})`);
   if (process.argv.includes('--plaetze')) for (const [n, v] of Object.entries(voll)) console.log(n.padEnd(12), sc.inst[n].cap, Math.round(v * sc.inst[n].cap));
-  const luftig = Object.entries(voll).filter(([n, v]) => v < 0.2).map(([n, v]) => `${n} ${pct(v)}`);
+  // (was auch auf den Äckern und Weiden steht, braucht dort mehr: flur-test.mjs und weide-test.mjs, je Teil 7)
+  const luftig = Object.entries(voll).filter(([n, v]) => v < 0.2 && !FLUR.has(n) && !CROPS.some((C) => C.art === n)).map(([n, v]) => `${n} ${pct(v)}`);
   ok(!luftig.length, `kein Vorrat ist mehr als fünfmal so groß wie nötig (zu groß: ${kurz(luftig)})`);
 }
 
