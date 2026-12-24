@@ -45,6 +45,7 @@ mit dem Stand vor der Korrektur.
 
 | Art | Beispiele aus Audits und Glitch-Suche | Fängt heute ab |
 | --- | --- | --- |
+| OMI berichtigt eine Ausfahrt zu spät | In Hanau änderte ein Gebot die Route während des Lava-Countdowns. Nach der Auflösung und dem Gong blieben nur 243 m für eine bis 250 m gültige Korrektur. | `npm run ruettel -- 2 =ansagen` prüft die Fahrt mit Saat 12. `lava` prüft, wann William vor einer angesagten Ausfahrt beginnen darf. |
 | Fans fehlen am Ende des Straßenplans oder der Chat läuft über | Bei 35 Namen fehlten in sechs der 20 Pläne bis zu drei Schilder. Bei langsamer Fahrt reagierte der Chat bis zu 29-mal. | `modellstadt` prüft die Straßennamen und ihre Abstände, `modellstadtchat` die Auswahl der Reaktionen. |
 | Neue Preise bei alten Spielständen | Die erste Fahrwerksstufe bleibt beim Laden erhalten. Nur der Kauf der nächsten Stufe darf das Guthaben mindern. | `sammlung` prüft den vorhandenen Kauf, die Freischaltung bei genau 4.950 Euro und den günstigen Einstieg. Zusätzlich im Browser mit einem alten Spielstand kaufen und neu laden. |
 | Wiese verdeckt beim Fahren für wenige Bilder den Himmel | Torfhaus Richtung Clausthal-Zellerfeld, Keim 23, 72 km/h bei 1212 m. Ein Dreieck des Wiesenrands reicht quer durch das Cockpit. | `npm run fangboden` vergleicht den freien Himmel mit und ohne Wiesenrand. Bei 1360 m muss der Rand weiterhin die Lücke unter den Bäumen schließen. Die Fahrbahn vor den Kehren in Torfhaus und Traben-Trarbach muss frei bleiben. |

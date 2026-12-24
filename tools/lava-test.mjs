@@ -11,6 +11,7 @@ import { LAVA, LAVA_TEXTE } from '../src/game/lava.js';
 import { DURCHSAGEN, VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mitStimme } from './lib/stimme.mjs';
+import { J } from '../src/game/trip.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
@@ -34,6 +35,41 @@ ok(['kassandra', 'weronika', 'karla', 'william', 'kevin'].includes(LAVA.voice), 
 ok(LAVA.T === 10, 'Countdown nicht zehn Sekunden wie in der Durchsage');
 const src = readFileSync(new URL('../src/game/lava.js', import.meta.url), 'utf8');
 for (const u of ['https://youtu.be/u8sHNWmPoNY?t=11786', 'https://youtu.be/iFPh4Q1aXaY?t=6913', 'https://youtu.be/CcC1Kzms8r4?t=4820', 'https://youtu.be/w3pM--t_NQc?t=261']) ok(src.includes(u), `Quelle ${u} fehlt`);
+
+// Hanau bei Saat 12, Rüttel 2 (#487). OMI sagt bei 985 m abfahren. Bei 775 m würde der Countdown
+// beginnen. Ein Gebot bei 762 m dreht die Route. Nach null und Auflösung bleibt kein Platz für die Korrektur.
+{
+  const { game: g } = makeStream({ seed: 12 });
+  const tr = g.world.trip();
+  const L = g.lava;
+  let bereit;
+  let bruecke = 20;
+  L.nextBridge = () => bruecke;
+  L.reachable = () => true;
+  L.quiet = () => true;
+  g.navi.driveSecs = () => 180;
+  g.extraDurchsage = (text, stimme, name, opt) => { bereit = opt.ready; };
+  g.t = 1000;
+  L.update();
+  bruecke = L.T;
+  const fork = {};
+  const nx = { fork, kind: 'ausfahrt', plan: 'exit', dist: 775 };
+  tr.nextExit = () => nx;
+  g.exitSaid = fork;
+  g.exitSaidPlan = 'exit';
+  ok(!bereit(), 'Lava blockiert OMIs mögliche Richtigstellung vor Hanau');
+  nx.dist = J.lock;
+  ok(!bereit(), 'An der Grenze darf ein Gebot die Route noch ändern');
+  nx.dist--;
+  ok(bereit(), 'Ist die Ansage verbindlich, darf William zählen');
+  nx.plan = 'stay';
+  ok(!bereit(), 'Die nötige Richtigstellung hat Vorrang, auch wenn der Plan schon feststeht');
+  g.exitSaidPlan = 'stay';
+  ok(bereit(), 'Nach der Richtigstellung darf William zählen');
+  nx.dist = 775;
+  nx.fork = {};
+  ok(bereit(), 'Eine vergangene Gabelung blockiert den Countdown');
+}
 
 // --- Im simulierten Stream ------------------------------------------------------------------------------------------
 // Acht Streams: Ob eine gewollte Durchsage ihre Brücke erwischt, hängt an der Strecke (OMI und die Navi-Ansagen sprechen

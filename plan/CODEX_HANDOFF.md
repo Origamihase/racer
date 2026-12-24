@@ -4,6 +4,12 @@
 
 Auf [#486](https://github.com/Origamihase/racer/pull/486) bei `7be2ffcb`. Die ausgelieferte Spieldatei aus Lauf 7 ist bytegleich mit dem lokalen Build des Merge-Commits.
 
+### OMIs Korrektur vor Hanau
+
+[Zweiter Rüttellauf von #487](https://github.com/Origamihase/racer/actions/runs/51680239730/job/159753644461), `ansagen`, Saat 12. OMI kündigt bei 985 m die Ausfahrt an. William beginnt bei 775 m den Lava-Countdown. Ein Gebot bei 762 m ändert die Richtung. Nach Countdown, Auflösung und Gong bleiben 243 m. Die Richtigstellung verfällt bei 250 m.
+
+`Lava.ausfahrtOffen()` prüft beim tatsächlichen Start, ob die angesagte Richtung noch wechseln oder eine Richtigstellung fällig sein kann. Eine bereits laufende Runde bleibt unberührt. Ist das Zeitfenster für die Brücke vorbei, fällt das Spiel ohne Zahlung aus. Bei gleicher Fahrt sagt OMI jetzt bei 412 m an, dass wir auf der Straße bleiben. `lava` prüft auch die genaue Gebotsgrenze, eine noch ausstehende Korrektur und die Freigabe nach der Ansage oder bei einer neuen Gabelung.
+
 ### Zwölf weitere Fans
 
 [Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8046120200) in `32ddd2b7`. Alle zwölf kommen als VIP, im Abspann, mit eigenem Abo, grünem Herz und den allgemeinen Chatzeilen vor. Sie spenden und verschenken keine Abos. Bei 10.000 Starts kam jeder der 35 Fans in 37,44 bis 39,91 Prozent der Streams vor. In sechs von 20 Plänen fehlten bis zu drei Straßennamen. Nur dort bekommt auch die zweite Ecke einzelner Plätze eine Tafel. Auf einer Seite liegen weiter mindestens 14 m dazwischen. Die Stadt wählt je Durchfahrt bis zu sechs Reaktionen aus den anwesenden Gästen. Sonst schrieb der Chat bei 30 km/h bis zu 29 Zeilen und die letzten drei Namen hatten gar keine Straße.
