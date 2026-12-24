@@ -38,12 +38,17 @@ export const ORBIT = {
  *   lim            Grenzen quer zur Fahrbahn im letzten target: xMin, xMax und holes, Kreise { x, z, r } (z relativ zum
  *                  Wagen wie pos.z), über die sie nicht darf. bounds(p, lim) setzt sie je Bild (Abschnitt unter dem
  *                  Wagen, main/kameras.js orbitBounds); ohne bounds gelten die der Autobahn, ORBIT.xMin … xMax.
+ * gegen() nennt je Bild, wer abseits der Autobahn entgegenkommt (xxl/gegenverkehr.js fuerKamera): Ihnen weicht sie aus
+ * wie dem Verkehr. (Bis zum 24.12.2026 kannte sie nur den der Autobahn: Endete der Stream auf der Straße eines Orts, fuhr
+ * in jedem fünften in den ersten zwei Minuten einer durch sie hindurch. Vor dem Brunnenplatz drehten alle ab, dort fiel es
+ * nicht auf.)
  */
-export function createOrbitCam(traffic, bounds = null) {
+export function createOrbitCam(traffic, bounds = null, gegen = null) {
   const orbitPos = new THREE.Vector3();
   // (Code-Audit 8, Befund CM-3, 16.12.2026: fest die der Autobahn, kreiste sie im Ort über Parkstreifen und Gehweg,
   // unter Markisen und Marktständen, und an der Brunneninsel durch den Brunnen)
   const lim = { xMin: ORBIT.xMin, xMax: ORBIT.xMax, holes: [] };
+  let wagen = traffic.cars; // wem sie in diesem Bild ausweicht (orbitTarget)
   // Ist auf einer Seite des Autos zu wenig Platz für den vollen Bogen (rechte Spur, Standstreifen, an der
   // Mittelleitplanke), kehrt die Kamera hinter bzw. vor dem Auto um und schwingt auf der freien Seite hin und
   // her, statt sich dicht neben das Auto zu quetschen (dort wäre es plötzlich anderthalbmal so groß und hochkant
@@ -128,8 +133,8 @@ export function createOrbitCam(traffic, bounds = null) {
     const sx0 = Math.min(cx, -1) - 1.5;
     const sx1 = Math.max(cx, 1) + 1.5;
     let worst = 0;
-    for (const c of traffic.cars) {
-      const xt = c.change ? ROAD.laneCenter(c.change.to) : c.x;
+    for (const c of wagen) {
+      const xt = c.change ? ROAD.laneCenter(c.change.to) : c.querIn ? c.querIn(tau1) : c.x;
       const hw = c.w / 2 + 0.15;
       if (Math.max(c.x, xt) - p.x + hw < sx0 || Math.min(c.x, xt) - p.x - hw > sx1) continue;
       const z0 = p.s - c.s;
@@ -180,10 +185,10 @@ export function createOrbitCam(traffic, bounds = null) {
   /**
    * Wo Fahrzeug c in tau Sekunden quer zum Tesla steht. Wie ein Spurwechsel weiterläuft, weiß der Verkehr
    * (Traffic.querIn) – bis zum 17.12.2026 rechnete die Kamera es selbst nach der Uhr des Wechsels; seit ein Wagen im
-   * Stau wartet, kriecht oder zurückzieht, lag sie dort um bis zu eine Spur daneben.
+   * Stau wartet, kriecht oder zurückzieht, lag sie dort um bis zu eine Spur daneben. Wer entgegenkommt, sagt es selbst.
    */
   function orbitRelX(c, p, tau) {
-    return traffic.querIn(c, tau) - p.x;
+    return (c.querIn ? c.querIn(tau) : traffic.querIn(c, tau)) - p.x;
   }
   function orbitCost(p, a, y, r) {
     return orbitAllowed(p, a, r) ? orbitSight(p, a, y, r) : 2;
@@ -260,6 +265,8 @@ export function createOrbitCam(traffic, bounds = null) {
     orbit.dir = side * (Math.cos(best) >= 0 ? 1 : -1);
   }
   function orbitTarget(p, dt, time, fresh) {
+    const entgegen = gegen ? gegen() : [];
+    wagen = entgegen.length ? traffic.cars.concat(entgegen) : traffic.cars;
     if (bounds) {
       bounds(p, lim);
       // (der Wagen selbst steht immer darin: placeDrone rückt die Kamera auf ihrer Blicklinie zu ihm hin ein)
@@ -316,7 +323,7 @@ export function createOrbitCam(traffic, bounds = null) {
     t.x = clamp(t.x, lim.xMin, lim.xMax);
     t.y += over * 0.3;
     const base = t.y;
-    for (const c of traffic.cars) {
+    for (const c of wagen) {
       const zc = p.s - c.s;
       const h = c.v.height;
       // über Autos zwischen Kamera und Tesla schaut sie hinweg: steigt, bevor sie dazwischen sind
@@ -350,7 +357,7 @@ export function createOrbitCam(traffic, bounds = null) {
 
   /** Notbremse nach dem Glätten: nie in einem Fahrzeug (falls die Vorausschau einmal nicht reicht). */
   function liftOverVehicles(pos, p) {
-    for (const c of traffic.cars) {
+    for (const c of wagen) {
       if (Math.abs(pos.x - c.x) < c.w / 2 + 0.35 && Math.abs(pos.z - (p.s - c.s)) < c.len / 2 + 0.35) {
         pos.y = Math.max(pos.y, Math.min(c.v.height + 0.35, ORBIT.yMax));
       }
