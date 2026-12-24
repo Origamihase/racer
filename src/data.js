@@ -1957,56 +1957,57 @@ export const REISE_AKKU = {
 
 // ---------------------------------------------------------------------------
 // Shop (bezahlt wird mit den Stream-Einnahmen)
+// Preisvergleich mit Einbau und Quellen vom 24.12.2026 unter https://github.com/Origamihase/racer/issues/305#issuecomment-8048226623
 export const SHOP = [
   {
-    id: 'boost', icon: '⚡', name: 'Beschleunigungs-Boost', cat: 'Leistung', prices: [300, 700, 1500],
+    id: 'boost', icon: '⚡', name: 'Beschleunigungs-Boost', cat: 'Leistung', prices: [1800, 2500, 4200],
     desc: 'Over-the-Air-Update für mehr Bums. Zieht los wie der Chat bei einer Ortsspende.',
     effect: (l) => `Beschleunigung +${l * 20}\u00a0%`,
   },
   {
-    id: 'vmax', icon: '🏁', name: 'Tempo-Freischaltung', cat: 'Leistung', prices: [400, 900, 1900],
+    id: 'vmax', icon: '🏁', name: 'Tempo-Freischaltung', cat: 'Leistung', prices: [1400, 2800, 4800],
     desc: 'Hebt die Software-Drossel auf. Stufe 3 ist der Performance-Modus.',
     effect: (l) => `Höchstgeschwindigkeit ${[200, 215, 233, 261][l]} km/h`,
   },
   {
-    id: 'akku', icon: '🔋', name: 'Akku-Puffer', cat: 'Akku', prices: [350, 800, 1600],
+    id: 'akku', icon: '🔋', name: 'Akku-Puffer', cat: 'Akku', prices: [1800, 2500, 3200],
     desc: 'Mehr nutzbare kWh. Offiziell bleibt es natürlich beim 75-kWh-Akku.',
     effect: (l) => `${75 + l * 4} kWh nutzbar`,
   },
   {
-    id: 'encoder', icon: '📡', name: 'Stream-Technik-Update', cat: 'Akku', prices: [300, 700, 1400],
+    id: 'encoder', icon: '📡', name: 'Stream-Technik-Update', cat: 'Akku', prices: [850, 1650, 3300],
     desc: 'Alle Handynetze werden effizienter gebündelt. Die Technik im Kofferraum frisst weniger Strom.',
     effect: (l) => `Stromverbrauch der Stream-Technik −${l * 15}\u00a0%`,
   },
   {
     // „Der Boden ist Lava“: Durchsage-Dauerbrenner seit 2018 (Wissensarchiv running-gags.md). Wirkt in steering.js
     // (Haftgrenze, Querfahrt, Nässe) – auch beim schnellen Spurwechsel und später beim Zittern an der Haftgrenze
-    id: 'reifen', icon: '🛞', name: 'Sportreifen', cat: 'Fahrwerk', prices: [350, 900],
-    desc: 'Mehr Grip für schnelle Spurwechsel und flotte Kurven, auch bei Regen. Der Boden ist Lava? Die Reifen kleben trotzdem.',
+    id: 'reifen', icon: '🛞', name: 'Sportreifen', cat: 'Fahrwerk', prices: [1000, 1650],
+    desc: 'Vier Sportreifen mit Montage für mehr Grip, auch bei Regen. Der Boden ist Lava? Die Reifen kleben trotzdem.',
     effect: (l) => `Haftung +${l * 12}\u00a0%, Spurwechsel +${l * 12}\u00a0%, besserer Nassgrip`,
   },
   {
     // wirkt in src/game/chassis.js (Wanken, Nicken, Kopf, Kameras: straffer und schneller ruhig) und steering.js
     // (Kurvendrift). „Ich wusste, dass das eskaliert“: Adams Catchphrase seit 2017 (Wissensarchiv running-gags.md)
-    id: 'fahrwerk', icon: '🛠️', name: 'Sportfahrwerk', cat: 'Fahrwerk', prices: [450, 1100],
-    desc: 'Straffere Dämpfer und dickere Stabis: Beim Spurwechsel und Bremsen steht der Wagen sofort ruhig. Ich wusste, dass das eskaliert – diesmal nicht.',
+    id: 'fahrwerk', icon: '🛠️', name: 'Sportfahrwerk', cat: 'Fahrwerk', prices: [2950, 4950],
+    desc: 'Straffere Dämpfer mit Einbau und Achsvermessung. Stufe 2 bringt dickere Stabis mit. Ich wusste, dass das eskaliert – diesmal nicht.',
     effect: (l) => `Wanken und Nicken −${[0, 18, 32][l]}\u00a0%, schneller ruhig, Kurvendrift −${Math.round((1 - 1 / (1 + 0.2 * l)) * 100)}\u00a0%`,
   },
   {
     // wirkt in src/game/player.js (BRAKES, brakeDecel, PEDAL.brakePer): mehr Verzögerung, bei Nässe weniger Verlust,
     // das Tasten-Pedal spricht schneller an, das ABS rattert sanfter. „Spielstopp!“: Adams Ausruf ab 2025, wenn etwas
     // aus dem Ruder läuft (Wissensarchiv running-gags.md)
-    id: 'bremse', icon: '🛑', name: 'Sportbremsen', cat: 'Fahrwerk', prices: [400, 950],
-    desc: 'Größere Scheiben und griffigere Beläge für den Moment, in dem es heißt: Spielstopp! Der Wagen steht früher, auch wenn die Straße nass ist.',
+    id: 'bremse', icon: '🛑', name: 'Sportbremsen', cat: 'Fahrwerk', prices: [3250, 5500],
+    desc: 'Größere Scheiben und griffigere Beläge mit Einbau. Spielstopp! Der Wagen steht früher, auch wenn die Straße nass ist.',
     effect: (l) => `Bremse spricht ${l * 18}\u00a0% schneller an, ABS sanfter, Bremsweg −${Math.round((1 - 1 / (1 + 0.08 * l)) * 100)}\u00a0%, bei Nässe −${Math.round((1 - 0.82 / ((1 + 0.08 * l) * (1 - 0.18 * (1 - 0.25 * l)))) * 100)}\u00a0%`,
   },
   {
-    id: 'polster', icon: '🧸', name: 'Plüsch-Polster', cat: 'Fahrwerk', prices: [500, 1300],
+    id: 'polster', icon: '🧸', name: 'Plüsch-Polster', cat: 'Fahrwerk', prices: [1200, 2450],
     desc: 'Rundum-Polsterung aus original Mini-Adam-Plüsch. Steckt einen Rempler mehr weg.',
     effect: (l) => `${3 + l} Karosserie-Punkte`,
   },
   {
-    id: 'wischer', icon: '🌧️', name: 'Wischer-Firmware (Beta)', cat: 'Sicht', prices: [250, 600, 1200],
+    id: 'wischer', icon: '🌧️', name: 'Wischer-Firmware (Beta)', cat: 'Sicht', prices: [250, 750, 1500],
     desc: 'Der automatische Wischer wischt jetzt manchmal. Manchmal. Zucken bleibt Kult.',
     effect: (l) => ['Version 0.1 Beta: zuckt nur', 'Version 11.1 Beta: wischt ab und zu', 'Version 11.2 Beta: wischt öfter', 'Version 12 (immer noch Beta)'][l],
   },
@@ -2016,12 +2017,12 @@ export const SHOP = [
     effect: () => 'OMI warnt vor jedem Blitzer',
   },
   {
-    id: 'starlink', icon: '🛰️', name: 'Satelliten-Schüssel', cat: 'Spaß', prices: [1100],
-    desc: 'Wie beim ersten IRL-Stream über Satellit: keine Funklöcher, mehr Zuschauer, mehr Spenden.',
+    id: 'starlink', icon: '🛰️', name: 'Satelliten-Schüssel', cat: 'Spaß', prices: [1500],
+    desc: 'Schüssel und 5G-Router mit Montage. Wie beim ersten IRL-Stream über Satellit gibt es keine Funklöcher mehr.',
     effect: () => 'Keine Funklöcher, +25\u00a0% Zuschauer, +20\u00a0% Spenden',
   },
   {
-    id: 'linksspur', icon: '⬅️', name: 'Linke-Spur-Sammelaktion', cat: 'Spaß', prices: [400, 1000],
+    id: 'linksspur', icon: '⬅️', name: 'Linke-Spur-Sammelaktion', cat: 'Spaß', prices: [900, 1800],
     desc: 'Die Community sammelt fleißiger: Die linke Spur bleibt länger offen und wird schneller wieder freigeschaltet.',
     effect: (l) => `Linke Spur ${60 + l * 10}\u00a0s offen, Pause danach ${l * 30}\u00a0% kürzer`,
   },
