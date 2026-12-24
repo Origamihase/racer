@@ -9,11 +9,15 @@
 //   2. Jeder Hinweis im Quelltext, der eine Taste, die Hupe oder eine Entfernung nennt, hat eine Frist
 //   3. Ganze Streams: Kein solcher Hinweis fällt aus, die Entfernung stimmt noch, und eine Spontan-Wette ist fast die ganze
 //      Zeit ihres Angebots zu sehen
+//   4. Vier gezielte Anfahrten auf einen Automaten während eines Bieter-Chaos
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as espree from 'espree';
 import { FRIST } from '../src/game/frist.js';
+import { TIPP } from '../src/game/kaugummi.js';
 import { WETTE } from '../src/game/wetten.js';
+import { findPlace } from '../src/map/graph.js';
+import { autoTarget } from '../src/world/xxl/plan.js';
 import { installHud } from './lib/fakedom.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
@@ -222,8 +226,42 @@ const CHAOS = ['🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'inf
   }
   ok(summe.verfallen.length === 0, `wartete, bis die Frist vorbei war: ${summe.verfallen.join(' · ')}`);
   ok(summe.wetten > 20 && summe.wetteSek / summe.wetten > WETTE.offer * 0.8, `${summe.wetten} Wetten, im Mittel ${(summe.wetteSek / summe.wetten).toFixed(1)} von ${WETTE.offer} s zu sehen`);
-  ok(summe.automaten > 3, `nur ${summe.automaten} × „Kaugummiautomat in 150 m“`);
   console.log(`  drei Streams: ${summe.mit} Hinweise mit Frist, ${summe.wetten} Wetten im Mittel ${(summe.wetteSek / summe.wetten).toFixed(1)} von ${WETTE.offer} s zu sehen, ${summe.automaten} × „Kaugummiautomat in 150 m“`);
+}
+
+// --- 4. Entfernung bei der ersten Anzeige ----------------------------------------------------------------------------------------
+// Die Gebote bestimmen die Route. Mit Verschiebung 2 in #463 kamen die drei Streams nur an einem Automaten vorbei (Gera).
+// Deshalb zusätzlich vier Anfahrten mit Geld für eine Wette, auch wenn der Chat die ganze Zeit ins Ausland geboten hat.
+for (const [ort, kmh, touch] of [['Alsfeld', 30, false], ['Gifhorn', 50, true], ['Borken (Hessen)', 50, false], ['Gera', 30, true]]) {
+  const sim = makeStream({ wallet: 100, driver: { ...DRIVERS.mittel, cruise: kmh } });
+  const { game: g, trip, DT } = sim;
+  const ziel = findPlace(ort);
+  trip.setTarget(ziel);
+  const nah = () => g.kaugummi.ahead(TIPP.at + 15);
+  for (let i = 0; i < 30000 && nah()?.a.place !== ziel; i++) trip.update(trip.s + 10, autoTarget(trip));
+  if (nah()?.a.place !== ziel || nah().d <= TIPP.at) {
+    ok(false, `${ort}: Anfahrt zum Automaten fehlt`);
+    continue;
+  }
+  const R = rand();
+  g.ui.toast = R.hud.toast.bind(R.hud);
+  g.ui.dropKey = R.hud.dropKey.bind(R.hud);
+  g.ui.noticeBusy = R.hud.noticeBusy.bind(R.hud);
+  g.touchUI = touch;
+  g.player.s = trip.s;
+  g.player.speed = kmh / 3.6;
+  R.hud.toast(...GEBOT);
+  R.hud.toast(...CHAOS);
+  let rest = null;
+  for (let i = 0; i < 6 / DT; i++) {
+    sim.step(DT);
+    R.lauf(DT);
+    if (R.hud.notice?.text.includes('Kaugummiautomat in 150 m')) {
+      rest = nah()?.d;
+      break;
+    }
+  }
+  ok(rest > 90 && rest <= 150, `${ort}: „in 150 m“ bei Tempo ${kmh} ${rest == null ? 'nicht angezeigt' : `bei ${rest.toFixed(1)} m`}`);
 }
 
 console.log(`hinweise-test: ${checks - fails}/${checks} Prüfungen bestanden`);

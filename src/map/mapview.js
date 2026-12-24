@@ -10,7 +10,7 @@
 import { places, nodes, edges, roads, project, distKm } from './graph.js';
 import { Q, LAND, PATCHES, REGIONS, COUNTRIES, SEAS } from './land.js';
 import { FONT, drawShield, drawTransitBadge } from './symbols.js';
-import { Warp } from './warp.js';
+import { SEITE, Warp } from './warp.js';
 import { waterData, WATER_CLASS, WATER_RANK, DRAW_KEYS, drawKey } from './water.js';
 import { makeDisplacer, overRuns } from './waterdraw.js';
 import { paintLandscape } from './landpaint.js';
@@ -851,6 +851,11 @@ const CHUNK = 48; // Punkte je Stück beim Zuschneiden auf einen Ausschnitt
 const MARGIN = 40; // Rand um einen Ausschnitt in CSS-Bildpunkten: Striche an den Schnittkanten bleiben draußen
 /** Stückgröße (Bildpunkte) der Ausschnitte der schrägen Sicht: so viel entsteht höchstens am Stück. */
 const TILT_TILE = 512;
+/** Die Stücke eines Ausschnitts, von der Mitte nach außen: ihre linken oberen Ecken in Bildpunkten. */
+const TILT_TILES = [];
+for (let y = 0; y < SEITE; y += TILT_TILE) for (let x = 0; x < SEITE; x += TILT_TILE) TILT_TILES.push([x, y]);
+const weitAb = ([x, y]) => Math.hypot(x - (SEITE - TILT_TILE) / 2, y - (SEITE - TILT_TILE) / 2);
+TILT_TILES.sort((p, q) => weitAb(p) - weitAb(q));
 /** So viel Rand lässt ein vorderer Ausschnitt um den sichtbaren Boden, sonst beginnt der nächste (Anteil des Bodens). */
 const TILT_RAND = 0.07;
 /** Weicher Rand eines Ausschnitts der schrägen Sicht: mindestens so viele Bildpunkte im Bild (am Auto). */
@@ -1286,7 +1291,9 @@ export class MapPainter {
     this.cache = null; // Ausschnitt für gedrehte Ansichten
     this.lv = [null, null]; // schräge Sicht: Ausschnitte in den WebGL-Texturen (vorn, Reserve) …
     this.jobs = [null, null]; // … und die nächsten im Bau
-    this.jobCanvas = [null, null];
+    this.stueckCtx = null; // die Leinwand, auf der ihre Stücke entstehen
+    this.tiltOrder = [0, 1]; // welcher zuerst (drawTilted)
+    this.tiltZwischen = 0; // Bilder seit dem letzten drawTilted, in denen tiltVoraus lief
     this.stats = { tiles: 0, cache: 0, ms: 0 };
     // Was renderStatic auf jeden Fall zeichnet, auch wo die Stufe es weglässt (die Route des Tages, routemap.js): die
     // Orte, durch die der Wagen fuhr, mit Punkt und Zubringer, und die Landstraßen, auf denen er fuhr
@@ -1330,7 +1337,7 @@ export class MapPainter {
     const G = tileGeo(css >= LOD1_FROM ? 1 : 0);
     const land = landPath(G.rings, r[0], r[1], r[2], r[3]);
     // (Audit 8, Befund C1, 16.12.2026: Jedes save() hat sein restore() in einem finally. Die Leinwände der Ausschnitte
-    // (drawTilted, jobCanvas) zeichnen ein Stück nach dem anderen; warf die Verdrängung der Flüsse mitten im Zeichnen,
+    // (drawTilted, stueckCtx) zeichnen ein Stück nach dem anderen; warf die Verdrängung der Flüsse mitten im Zeichnen,
     // blieben Rechteck und Land als Clip stehen, und jedes spätere Stück dieser Leinwand blieb leer – die Reserve des
     // Navis löchrig bis zum Neuladen.)
     ctx.save();
@@ -1630,13 +1637,13 @@ export class MapPainter {
    * fog ([r, g, b] 0…1, der Aufrufer legt dort seinen Dunst darüber). Zwei Ausschnitte: vorn im Maßstab der Ansicht
    * und, wenn reserve > 0, eine Reserve im Maßstab reserve (Bildpunkte je Einheit), auf den die Ansicht hinauszoomt –
    * derselbe Boden, um das Auto gestreckt. Zoomt die Ansicht schneller hinaus, als der vordere Ausschnitt nachkommt,
-   * deckt die Reserve den Rand (erst unscharf, am Ende genau). Jeder nächste Ausschnitt entsteht stückweise im Voraus,
-   * je Bild höchstens budget ms und mindestens ein Stück; in einem Bild ganz nur, wenn sonst nichts den Boden deckt
-   * (das erste Bild). Liefert false ohne WebGL (dann zeichnet der Aufrufer flach mit drawRotated). ctx = null: nur
-   * vorbereiten (während die Nahansicht die Karte verdeckt), damit alles da ist, wenn sie zurückkommt; front = false:
-   * dabei nur die Reserve. aim (TiltView): die Ansicht, in der ein laufender Zoom stehen bleibt – der vordere Ausschnitt
-   * entsteht dann gleich für sie, statt auf jeder Stufe unterwegs neu zu beginnen. bare: die Reserve nur aus Flächen
-   * (renderStatic), wenn sie stark vergrößert zu sehen sein kann.
+   * deckt die Reserve den Rand (erst unscharf, am Ende genau). Jeder nächste Ausschnitt entsteht stückweise im Voraus
+   * (tiltArbeit), in den Bildern zwischen zwei Aufrufen (tiltVoraus) oder, wenn es keine gibt, in diesem; in einem Bild
+   * ganz nur, wenn sonst nichts den Boden deckt (das erste Bild). Liefert false ohne WebGL (dann zeichnet der Aufrufer
+   * flach mit drawRotated). ctx = null: nur vorbereiten (während die Nahansicht die Karte verdeckt), damit alles da ist,
+   * wenn sie zurückkommt; front = false: dabei nur die Reserve. aim (TiltView): die Ansicht, in der ein laufender Zoom
+   * stehen bleibt – der vordere Ausschnitt entsteht dann gleich für sie, statt auf jeder Stufe unterwegs neu zu beginnen.
+   * bare: die Reserve nur aus Flächen (renderStatic), wenn sie stark vergrößert zu sehen sein kann.
    */
   drawTilted(ctx, tv, { fog = [0, 0, 0], yTop = 0, ps = 1, budget = 3, reserve = 0, front = true, aim = null, bare = false } = {}) {
     const view = tv.view;
@@ -1686,7 +1693,7 @@ export class MapPainter {
     // (ohne Vorlauf auf das Ziel hin: Es steht, bis auf das Auto, das darin kaum vorankommt, und solange die Route nach
     // einem neuen Ziel noch nachgerechnet wird, springt sein Maßstab – ein Vorlauf aus diesen Sprüngen schöbe den
     // Ausschnitt nur zur Seite)
-    if (front && !J[0] && !(L[0] && !L[0].stale && L[0].b === b && inside(L[0], fbox, fside * TILT_RAND))) J[0] = this.tiltJob(0, fbox, b, ps, aim ? null : vel);
+    if (front && !J[0] && !(L[0] && !L[0].stale && L[0].b === b && inside(L[0], fbox, fside * TILT_RAND))) J[0] = this.tiltJob(fbox, b, ps, aim ? null : vel);
     // Reserve, nur wenn sie deutlich gröber ist als die Ansicht (sonst bleibt die alte, wie sie ist)
     let rbox = null;
     if (reserve > 0 && reserve < view.scale * 0.7) {
@@ -1699,34 +1706,16 @@ export class MapPainter {
       rbox = [view.x - r, view.y - r, view.x + r, view.y + r];
       const br = Math.round(Math.log2(reserve) * 2);
       if (J[1] && (J[1].b !== br || J[1].bare !== bare || !inside(J[1], rbox, 0))) J[1] = null;
-      if (!J[1] && !(L[1] && !L[1].stale && L[1].b === br && L[1].bare === bare && inside(L[1], rbox, side * f * TILT_RAND))) J[1] = this.tiltJob(1, rbox, br, ps, null, bare);
+      if (!J[1] && !(L[1] && !L[1].stale && L[1].b === br && L[1].bare === bare && inside(L[1], rbox, side * f * TILT_RAND))) J[1] = this.tiltJob(rbox, br, ps, null, bare);
     } else J[1] = null;
-    // Arbeit im Zeitbudget: zuerst die Reserve, wenn sie den Boden nach dem Hinauszoomen noch nicht deckt, sonst vorn;
-    // alles in einem Bild nur, wenn gar nichts den Boden deckt
+    // Arbeit im Zeitbudget: zuerst die Reserve, wenn sie den Boden nach dem Hinauszoomen noch nicht deckt oder schon
+    // begonnen ist, sonst vorn; alles in einem Bild nur, wenn gar nichts den Boden deckt
     const covers = (l) => inside(l, box, -side * 0.02);
     const must = ctx && !covers(L[0]) && !covers(L[1]);
-    const order = J[1] && !inside(L[1], rbox, 0) ? [1, 0] : [0, 1];
-    const t0 = performance.now();
-    let n = 0;
-    for (const i of order) {
-      const job = J[i];
-      if (!job) continue;
-      while (job.next < job.tiles.length && ((must && i === 0) || n === 0 || performance.now() - t0 < budget)) {
-        const [tx, ty] = job.tiles[job.next++];
-        this.renderStatic(job.ctx, job.x0 + tx / job.kc, job.y0 + ty / job.kc, job.kc, TILT_TILE, TILT_TILE, ps, job.b, tx, ty, job.bare);
-        n++;
-      }
-      if (job.next < job.tiles.length) continue;
-      wp.upload(i, job.canvas);
-      L[i] = { b: job.b, kc: job.kc, x0: job.x0, y0: job.y0, x1: job.x1, y1: job.y1, bare: job.bare };
-      J[i] = null;
-      if (i === 1) {
-        // die Reserve kommt selten neu: ihre Leinwand nicht aufheben
-        job.canvas.width = job.canvas.height = 0;
-        this.jobCanvas[1] = null;
-      }
-      this.stats.cache++;
-    }
+    this.tiltOrder = J[1] && (J[1].next || !inside(L[1], rbox, 0)) ? [1, 0] : [0, 1];
+    // (liegt höchstens ein Bild dazwischen, bei 30 Bildern je Sekunde und weniger, hilft auch dieses mit)
+    if (must || this.tiltZwischen < 2) this.tiltArbeit(budget, must);
+    this.tiltZwischen = 0;
     if (!ctx) return !!(L[0] || L[1]);
     const cs = Math.cos(view.rot);
     const sn = Math.sin(view.rot);
@@ -1744,47 +1733,93 @@ export class MapPainter {
     return true;
   }
 
-  /** Kann dieser Zeichner schräg zeichnen (WebGL vorhanden)? Legt dafür die Zeichenfläche an. */
+  /**
+   * Arbeitet an den Ausschnitten, die drawTilted begonnen hat, in seiner Reihenfolge: höchstens budget ms und mindestens
+   * ein Stück, mit ganz den vorderen in einem Zug. Jedes Stück geht gleich auf die Grafikkarte.
+   */
+  tiltArbeit(budget, ganz = false) {
+    const J = this.jobs;
+    const t0 = performance.now();
+    let n = 0;
+    for (const i of this.tiltOrder) {
+      const job = J[i];
+      if (!job) continue;
+      while (job.next < TILT_TILES.length && ((ganz && i === 0) || n === 0 || performance.now() - t0 < budget)) {
+        // (es entsteht immer nur einer, warp.js: Geht dieser vor, beginnt der andere danach von vorn)
+        if (J[1 - i]) J[1 - i].next = 0;
+        const [tx, ty] = TILT_TILES[job.next++];
+        this.warp.stueck(this.malStueck(job.x0 + tx / job.kc, job.y0 + ty / job.kc, job.kc, job.ps, job.b, job.bare), tx, ty);
+        n++;
+      }
+      if (job.next < TILT_TILES.length) continue;
+      this.warp.fertig(i);
+      this.lv[i] = { b: job.b, kc: job.kc, x0: job.x0, y0: job.y0, x1: job.x1, y1: job.y1, bare: job.bare };
+      J[i] = null;
+      this.stats.cache++;
+    }
+  }
+
+  /**
+   * Ein Bild, in dem der Mittelbildschirm nicht neu zeichnet (bei 60 je Sekunde drei von vier): Hier entstehen die nächsten
+   * Stücke, damit die Bilder, in denen er es tut, nicht auch noch sie tragen. (24.12.2026, gemessen auf dem Laptop des
+   * Besitzers: Ein Stück kostete dort 10 ms, und es fiel immer in ein Bild, das ohnehin am längsten rechnete.)
+   */
+  tiltVoraus(budget) {
+    this.tiltZwischen++;
+    if (this.jobs[0] || this.jobs[1]) this.tiltArbeit(budget);
+  }
+
+  /** Kann dieser Zeichner schräg zeichnen (WebGL vorhanden)? Legt dafür die Zeichenfläche und ihre Texturen an. */
   canTilt() {
     if (this.warp === undefined) this.warp = Warp.create(16, 16);
     return !!(this.warp && this.warp.ready);
   }
 
+  /** Ein Stück der schrägen Karte ab (x0, y0), k Bildpunkte je Einheit; liefert die Leinwand (gilt bis zum nächsten). */
+  malStueck(x0, y0, k, ps, b, bare = false) {
+    const ctx = this.stueckCtx || (this.stueckCtx = newCanvas(TILT_TILE, TILT_TILE).getContext('2d'));
+    this.renderStatic(ctx, x0, y0, k, TILT_TILE, TILT_TILE, ps, b, 0, 0, bare);
+    return ctx.canvas;
+  }
+
   /**
-   * Auftrag für Ausschnitt i (0 vorn, 1 Reserve): Quadrat um den Boden box, Stücke nach Nähe zur Mitte; vel = Bewegung
-   * des Bodens je Bild (Vorlauf) oder null; bare: nur Flächen (renderStatic).
+   * Beim Laden (main/aufwaermen.js), damit es nicht mitten in der Fahrt geschieht: die Texturen der Ausschnitte anlegen
+   * (canTilt) und ein Stück malen und hochladen. Damit liegen auch die Umrisse der Länder, das Straßennetz und die Flüsse
+   * in Stücken bereit.
    */
-  tiltJob(i, box, b, ps, vel, bare = false) {
-    const TS = TILT_TILE;
+  vorwaermen() {
+    if (!this.canTilt()) return;
+    const b = 17; // (ein Überblick über gut 100 km)
+    const { x, y } = places[0];
+    this.warp.stueck(this.malStueck(x, y, bucketScale(b), 1, b), 0, 0);
+  }
+
+  /**
+   * Auftrag für einen Ausschnitt: Quadrat um den Boden box in der Stufe b; vel = Bewegung des Bodens je Bild (Vorlauf) oder
+   * null; bare: nur Flächen (renderStatic).
+   */
+  tiltJob(box, b, ps, vel, bare = false) {
     let kc = bucketScale(b) * ps;
-    // ganze Stücke (so passt die Leinwand meist zur vorigen und das Hochladen nimmt nur, was gebraucht wird), höchstens
-    // fünf je Seite (sehr flache Sicht auf große Gebiete: dann etwas gröber)
-    const need = Math.max(box[2] - box[0], box[3] - box[1]) * 1.4 * kc;
-    const size = Math.min(Math.ceil(need / TS), 5) * TS;
-    if (need > size) kc *= size / need;
-    const side = size / kc;
+    // (mit Rand; sehr flache Sicht auf große Gebiete: dann etwas gröber)
+    const boden = Math.max(box[2] - box[0], box[3] - box[1]);
+    const need = boden * 1.4 * kc;
+    if (need > SEITE) kc *= SEITE / need;
+    const side = SEITE / kc;
     // Vorlauf: so weit, wie der Boden sich bewegt, bis alle Stücke fertig sind – höchstens ein Achtel der Seite und nie
     // weiter, als der Boden schon jetzt mit seinem Rand (TILT_RAND) darin liegt: Steht der Ausschnitt früher, etwa weil
     // alle Stücke in ein Bild passen, wäre er sonst zu knapp und begänne sofort neu
     let cx = (box[0] + box[2]) / 2;
     let cy = (box[1] + box[3]) / 2;
     if (vel) {
-      const n = (size / TS) ** 2;
-      const boden = Math.max(box[2] - box[0], box[3] - box[1]);
+      const n = TILT_TILES.length;
       const weit = Math.min(side * 0.125, (side - boden) / 2 - boden * (TILT_RAND + 0.01));
       const lead = Math.min(1, weit / (Math.hypot(vel.vx, vel.vy) * n * 2 || 1e-9));
       cx += vel.vx * n * 2 * lead;
       cy += vel.vy * n * 2 * lead;
     }
-    let canvas = this.jobCanvas[i];
-    if (!canvas || canvas.width !== size) canvas = this.jobCanvas[i] = newCanvas(size, size);
-    const tiles = [];
-    for (let ty = 0; ty < size; ty += TS) for (let tx = 0; tx < size; tx += TS) tiles.push([tx, ty]);
-    const mid = (size - TS) / 2;
-    tiles.sort((p, q) => Math.hypot(p[0] - mid, p[1] - mid) - Math.hypot(q[0] - mid, q[1] - mid));
     const x0 = cx - side / 2;
     const y0 = cy - side / 2;
-    return { b, kc, size, x0, y0, x1: x0 + side, y1: y0 + side, canvas, ctx: canvas.getContext('2d'), tiles, next: 0, bare };
+    return { b, kc, ps, x0, y0, x1: x0 + side, y1: y0 + side, next: 0, bare };
   }
 
   /**

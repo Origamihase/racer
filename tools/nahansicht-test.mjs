@@ -139,7 +139,7 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   };
   globalThis.Path2D = class {};
   for (const k of ['moveTo', 'lineTo', 'closePath', 'quadraticCurveTo', 'bezierCurveTo', 'arc', 'ellipse', 'rect']) globalThis.Path2D.prototype[k] = nop;
-  Warp.create = () => ({ ready: true, resize: nop, upload: () => true, draw: () => ({ width: 1, height: 1 }) });
+  Warp.create = () => ({ ready: true, resize: nop, stueck: nop, fertig: nop, draw: () => ({ width: 1, height: 1 }) });
   const W = 1024 - 372;
   const H = 640 - 64;
   const course = new Course({ planner: new MapPlanner({ graph: G, shapes, water: sectionWater }) });

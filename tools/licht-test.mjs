@@ -352,8 +352,12 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   ok(!/mvPosition = instanceMatrix \* mvPosition;\n  \/\/ CW_WIND\n(?:(?:  .*|#else)\n)*?.*mvPosition\s*[*+-]?=[\s\S]*?\nvec4 cwPos/.test(curveSrc), 'zwischen Wind und Biegen ändert nichts die Lage');
   for (const f of ['world/xxl/forest.js', 'world/scenery.js']) {
     const src = readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
-    ok(/customDepthMaterial = /.test(src) && /windGeo\(coniferGeo\(\)\)/.test(src), `${f}: Pflanzen mit Wind, Schatten schwingen mit`);
+    ok(/customDepthMaterial = /.test(src) && /\bpflanzGeo\(/.test(src), `${f}: Pflanzen mit Wind, Schatten schwingen mit`);
   }
+  // (beide holen ihre Pflanzen aus xxl/pflanzen.js: Was wächst, wiegt sich, Steine und Holz nicht)
+  const { PFLANZEN, WALD, pflanzGeo } = await import('../src/world/xxl/pflanzen.js');
+  const falsch = WALD.filter((name) => !!pflanzGeo(name).attributes.cwWind !== PFLANZEN.includes(name));
+  ok(PFLANZEN.length > 15 && WALD.length > PFLANZEN.length && !falsch.length, `xxl/pflanzen.js: ${PFLANZEN.length} Pflanzen wiegen sich im Wind, ${WALD.length - PFLANZEN.length} Waldsachen nicht (${falsch.join(', ') || 'keine Ausnahme'})`);
 }
 
 // Weiche Formen und Kontakt-AO (src/curve.js WEICH, Stylized 3D, Paket B3). Für harte Flächen rechnet der Shader

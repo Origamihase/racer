@@ -189,10 +189,74 @@ const tanne = (b, h, at, farbe = F.gruen) => {
   return b.rolle(h * 0.05, h * 0.05, h * 0.14, F.holz, { at, fein: 6 });
 };
 
+/** Der kleine Stern als Stressball nach den drei Fotos des Besitzers (23.12.2026).
+ * Zwei gewölbte Hälften mit einer schmalen Pressnaht. Das Gesicht ist nur vorn aufgedruckt. */
+function stressstern(b) {
+  const at = [0, 0.062, 0];
+  // An jeder Spitze und in jedem Tal ein Stück der beiden Kanten durch einen runden Bogen ersetzen.
+  const ecken = stern(0.116, 0.061).map(([x, y]) => new THREE.Vector2(x, y));
+  const rand = ecken.flatMap((p, i) => {
+    const ende = (d) => p.clone().lerp(ecken[(i + d + 10) % 10], i % 2 ? 0.16 : 0.23);
+    return new THREE.QuadraticBezierCurve(ende(-1), p, ende(1)).getPoints(6);
+  });
+  const n = rand.length;
+  const punkte = [];
+  const index = [];
+  const hoehe = (x, y) => 0.046 - 1.65 * (x * x + y * y);
+  // Vom runden Gesicht zur Sternform und über die Naht am Äquator zur Rückseite.
+  // Je Ring: Abstand zum Mittelpunkt (Anteil am Umriss, negativ für Kreisradien in m), Anteil an der Höhe.
+  const profil = [[-0.022, 1], [-0.046, 1], [0.8, 0.97], [0.9, 0.82], [0.963, 0.6], [0.993, 0.32], [1, 0.05], [1.01, 0.022]];
+  punkte.push(0, 0, hoehe(0, 0));
+  const rueckseite = profil.slice().reverse().map(([radius, z]) => [radius, -z]);
+  for (const [r, h] of [...profil, ...rueckseite]) {
+    const anfang = punkte.length / 3;
+    for (const [i, p] of rand.entries()) {
+      const f = r < 0 ? -r / p.length() : r;
+      const x = p.x * f;
+      const y = p.y * f;
+      punkte.push(x, y, h * hoehe(x, y));
+      const a = anfang + i;
+      const c = anfang + (i + 1) % n;
+      if (anfang === 1) index.push(0, c, a);
+      else index.push(a - n, c - n, a, a, c - n, c);
+    }
+  }
+  const hinten = punkte.length / 3;
+  punkte.push(0, 0, -hoehe(0, 0));
+  for (let i = 0; i < n; i++) index.push(hinten, hinten - n + i, hinten - n + (i + 1) % n);
+  const ball = new THREE.BufferGeometry();
+  ball.setAttribute('position', new THREE.Float32BufferAttribute(punkte, 3));
+  ball.setIndex(index);
+  ball.computeVertexNormals();
+  b.form(ball, (x, y, z) => (Math.abs(z) < 0.0005 ? 0xa57938 : 0xe9bc5a), { at, art: 'glanz' });
+
+  // Die schwarze Farbe folgt der Wölbung bis zu den hochgezogenen Mundwinkeln.
+  const druck = (form) => {
+    const g = new THREE.ShapeGeometry(form, 24);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, hoehe(p.getX(i), p.getY(i)) + 0.0006);
+    g.computeVertexNormals();
+    b.form(g, F.schwarz, { at });
+  };
+  for (const s of [-1, 1]) {
+    const auge = new THREE.Shape();
+    auge.absellipse(s * 0.012, 0.023, 0.0065, 0.009, 0, TAU);
+    druck(auge);
+  }
+  const mund = new THREE.Shape();
+  mund.moveTo(-0.046, 0.015);
+  mund.quadraticCurveTo(-0.037, 0.016, -0.035, 0.021);
+  mund.bezierCurveTo(-0.038, -0.022, 0.038, -0.022, 0.035, 0.021);
+  mund.quadraticCurveTo(0.037, 0.016, 0.046, 0.015);
+  mund.lineTo(0.038, 0.011);
+  mund.bezierCurveTo(0.028, -0.032, -0.028, -0.032, -0.038, 0.011);
+  mund.closePath();
+  druck(mund);
+  return b;
+}
+
 const DINGE = {
-  // goldener Stern am roten Band
-  stern: (b) => b.platte(stern(0.108, 0.05), 0.036, F.gold, { at: [0, 0.075, 0], fase: 0.013, art: 'glanz' })
-    .schnur([[0, 0.17], [-0.02, 0.205], [0, 0.23], [0.02, 0.205]], 0.003, F.rot, { zu: true, stuecke: 24 }),
+  stern: stressstern,
 
   // roter Becher mit weißem Streifen, Orangenscheibe und Zimtstange
   punsch: (b) => b.dreh([[0, 0], [0.043, 0], [0.049, 0.008], [0.0515, 0.045], [0.0535, 0.085], [0.056, 0.13], [0.0535, 0.134], [0.05, 0.128], [0.048, 0.1]], (x, y) => (y > 0.045 && y < 0.085 ? F.weiss : F.rot), { fein: 36, art: 'glanz' })

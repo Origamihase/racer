@@ -708,6 +708,18 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   for (const was of einkaeufe) {
     const { S, M, bild } = beginne(sec, plan, buchtOf(sec).s0 + 12, was);
     const { ding } = MARKT_SZENE[was.t];
+    const stern = was.t === 'einen kleinen Stern';
+    const griff = [];
+    if (stern) {
+      // Drei Fotos des Besitzers: ein dicker Stern, nur vorn schwarzer Druck, kein Band.
+      const gold = mkRun.ding.getObjectByName('glanz')?.geometry;
+      const druck = mkRun.ding.getObjectByName('matt')?.geometry;
+      gold?.computeBoundingBox();
+      druck?.computeBoundingBox();
+      const groesse = gold?.boundingBox.getSize(new Vector3());
+      ok(groesse && groesse.z > 0.4 * groesse.x && groesse.z < 0.55 * groesse.x, 'Stressstern: Die beiden gewölbten Hälften fehlen');
+      ok(druck && druck.boundingBox.min.z > 0.035 && druck.boundingBox.min.x < -0.04 && druck.boundingBox.max.x > 0.04, 'Stressstern: das Lächeln gehört auf die Vorderseite');
+    }
     ton.length = 0;
     const gesehen = { geld: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
     let weg = 0;
@@ -729,10 +741,21 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       gesehen.ding += mkRun.ding.visible ? 1 : 0;
       ok(!mkRun.ding.visible || (gesehen.geld && ['gabe', 'zeigen', 'ein'].includes(M.run.phase)), `„${was.t}“: Das Mitbringsel ist vor dem Bezahlen da`);
       if (M.run.phase !== 'zeigen') continue;
+      const { x, y, z } = mkRun.ding.scale;
+      if (stern) {
+        const hand = (arm) => arm.userData.hand.getWorldPosition(new Vector3());
+        griff.push({ x, abstand: hand(mkRun.adam.armL).distanceTo(hand(mkRun.adam.armR)) });
+        ok(Math.abs(x * y * z - 1) < 1e-6, 'Der Stressstern ändert beim Drücken sein Volumen');
+      } else ok(x === 1 && y === 1 && z === 1, `„${was.t}“: Nur den Stressstern drücken`);
       const mitte = mkRun.ding.getWorldPosition(new Vector3());
       for (const arm of [mkRun.adam.armL, mkRun.adam.armR]) weg = Math.max(weg, arm.userData.hand.getWorldPosition(new Vector3()).distanceTo(mitte));
     }
     const { halb, tief } = haltVon(ding);
+    if (stern) {
+      const eng = griff.find((p) => p.x < 0.83);
+      ok(griff[0]?.x === 1 && eng && griff.at(-1).x === 1, 'Stressstern erst zeigen, drücken und wieder loslassen');
+      ok(eng && eng.abstand < griff[0].abstand - 0.01 && eng.abstand < griff.at(-1).abstand - 0.01, 'Beim Drücken müssen beide Hände mitgehen');
+    }
     ok(!M.run && !mkRun.on && gesehen.dunkel && gesehen.geld > 8 && gesehen.ding > 20 && gesehen.innen > 8, `„${was.t}“: ${JSON.stringify(gesehen)}`);
     ok(weg < Math.hypot(halb, tief) + 0.05, `„${was.t}“: Eine Hand ist ${(weg * 100).toFixed(0)} cm vom Mitbringsel weg`);
     ok(ton.join() === 'aus,ein', `„${was.t}“: Türen ${ton}`);

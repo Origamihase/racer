@@ -141,7 +141,8 @@ function verdachung(b, art, x, y, w, col) {
 
 /**
  * Erker vor der Wand: Achse x, Breite breit, Geschosse von … bis, Ausladung t, vorn schmaler (schraeg: Anteil), unten auf
- * einem Kragstein. oben: 'balkon' mit Geländer, 'haube' ein kleines Walmdach, sonst eine Platte. Gibt seine Oberkante zurück.
+ * einem Kragstein. oben: 'balkon' mit Geländer, 'haube' ein kleines Walmdach, sonst eine Platte. tiefer: Er endet so viel
+ * unter dem nächsten Geschoss. Gibt seine Oberkante zurück.
  */
 function erker(b, m, e) {
   const { T, F } = b;
@@ -150,7 +151,7 @@ function erker(b, m, e) {
   const c = a - t * (e.schraeg ?? 0.62);
   const zug = (q, s) => [[e.x - a * q, -0.02], [e.x - c * q, t * s], [e.x + c * q, t * s], [e.x + a * q, -0.02]];
   const y0 = m.boden(e.von) - 0.25;
-  const y1 = m.boden(e.bis + 1) - 0.12;
+  const y1 = m.boden(e.bis + 1) - 0.12 - (e.tiefer ?? 0);
   const haube = Math.min(1.05, m.fenster.brust - 0.12); // (bis unter das Fenster darüber)
   const wand = e.wand ?? T;
   prisma(wand, zug(1, 1), y0, y1, e.col ?? WHITE, { g: [0.94, 1.03] });
@@ -230,13 +231,24 @@ function gauben(b, m, xs, y0, zf, lauf, o = {}) {
 // --- Dächer ---------------------------------------------------------------------------------------------------------
 
 /**
- * Satteldach über die ganze Breite, First parallel zur Straße rh über der Traufe, oe Überstand an der Traufe. An beiden Enden
- * steht eine Giebelwand: Ist der Nachbar niedriger, sähe man sonst unter dem Dach hindurch.
+ * Satteldach über die ganze Breite, First parallel zur Straße rh über der Traufe. An beiden Enden steht eine Giebelwand: Ist der
+ * Nachbar niedriger, sähe man sonst unter dem Dach hindurch. gesims: [Höhe, Ausladung] des Gesimses unter der Traufe, dann
+ * beginnt das Dach in ihm; sonst steht es oe Meter über, um hoch angehoben, damit darunter Platz ist, und liegt auf Sparren.
  */
-function satteldach(b, m, rh, oe) {
-  const { w, d, H } = m;
-  b.gable(0, H, -d / 2, w, d, rh, WHITE, { axis: 'x', og: 0.02, oe, part: b.R });
+function satteldach(b, m, rh, { gesims, oe = 0, hoch = 0, sparren } = {}) {
+  const { w, d } = m;
+  const H = m.H + hoch;
+  const sl = (rh / d) * 2;
+  // (die Dachhaut ist 24 cm dick und liegt 7 cm über der Wandkrone, citycore.js gable: Ihre Kante bleibt im Gesims stecken)
+  const vor = gesims ? Math.min(gesims[1] - 0.06, (gesims[0] - 0.17) / sl) : oe;
+  b.gable(0, H, -d / 2, w, d, rh, WHITE, { axis: 'x', og: 0.02, oe: vor, part: b.R });
+  if (hoch) b.T.box(0, m.H, -d / 2, w, hoch, d, WHITE, { skip: 'b', g: [0.98, 1] });
   for (const s of [-1, 1]) b.T.tri([(s * w) / 2, H, s > 0 ? 0 : -d], [(s * w) / 2, H, s > 0 ? -d : 0], [(s * w) / 2, H + rh, -d / 2], WHITE, { k: 0.96 });
+  if (sparren !== undefined && !b.lod) {
+    const n = Math.round(w / 0.8);
+    const lang = (vor - 0.05) * Math.hypot(1, sl);
+    for (let i = 0; i <= n; i++) b.xf([-w / 2 + 0.2 + ((w - 0.4) * i) / n, H - 0.17, 0], [Math.atan(sl), 0, 0], 1, () => b.F.box(0, -0.15, lang / 2, 0.14, 0.17, lang, sparren, { skip: 'kt', g: [0.8, 1] }));
+  }
   m.h = Math.max(m.h, H + rh + 0.2);
 }
 
@@ -462,13 +474,15 @@ export function stadthaus(b, p) {
   // Erdgeschoss liegt so viele Meter hinter der Front, davor läuft der Gehweg unter Bögen durch
   const gang = p.bogengang ?? 0;
   F.box(0, 0, -d / 2, w + 0.04, SCHWELLE, d + 0.04, PAL.stone, { skip: 'b' });
-  const kasten = (P, y, h, col, ks, z = 0) => {
-    if (near) P.rbox(0, y, (z - d) / 2, w, h, d + z, R, col, { seg: 2, top: false, prof: [[0, 0], [0, h - 0.6], [0, h]], ks });
-    else P.box(0, y, (z - d) / 2, w, h, d + z, col, { skip: 'bt', g: [ks[0], ks[1]] });
+  const kasten = (P, y, h, col, ks, z = 0, deckel = false) => {
+    if (near) P.rbox(0, y, (z - d) / 2, w, h, d + z, R, col, { seg: 2, top: deckel, prof: [[0, 0], [0, h - 0.6], [0, h]], ks });
+    else P.box(0, y, (z - d) / 2, w, h, d + z, col, { skip: deckel ? 'b' : 'bt', g: [ks[0], ks[1]] });
   };
   if (p.unten === undefined) kasten(T, SCHWELLE, gh, WHITE, gang ? [0.6, 0.66, 0.6] : [0.72, 0.88, 0.84], -gang);
   else kasten(F, SCHWELLE, gh, p.unten, [0.76, 1, 0.94], -gang);
-  kasten(T, y1, H - y1, WHITE, [0.93, 1.05, 0.72]);
+  // (mit Deckel an der Traufe: Die Dächer sitzen einen Zentimeter hinter der Seitenwand, und fiel die Sonne daran entlang,
+  // schien sie durch diese Fuge ins Haus und vorn wieder hinaus. In Wien lagen drei Lichtpunkte auf dem Gehweg im Schatten)
+  kasten(T, y1, H - y1, WHITE, [0.93, 1.05, 0.72], 0, true);
   if (gang) bogengang(b, m, gang);
 
   // Erdgeschoss: ein oder zwei Läden, die Haustür dazwischen oder am Rand
@@ -733,7 +747,7 @@ export const KLEID = {
         const { w, d, H } = m;
         const [vor, ein, rh, oben] = [0.06, 1.15, 2.7, 1.5];
         b.dach(() => b.at(0, 0, -d / 2, Math.PI / 2, () => b.R.extrude([[-d / 2 - vor, H], [d / 2 + vor, H], [d / 2 - ein, H + rh], [1.4, H + rh + oben], [-1.4, H + rh + oben], [-d / 2 + ein, H + rh]], -w / 2 + 0.01, w / 2 - 0.01, WHITE, { g: [0.84, 1.06], crease: 2 })), 0);
-        leiste(b, 0, w, H + rh - 0.06, 0.14, 0, FASSADE.blech);
+        b.at(0, 0, -ein, 0, () => leiste(b, 0, w, H + rh - 0.06, 0.14, 0.08, FASSADE.blech));
         m.dach = H + rh;
         m.h = H + rh + oben;
         const lauf = (ein + vor) / rh;
@@ -867,7 +881,7 @@ export const KLEID = {
       dach(b, m) {
         if (art === 1) {
           giebel(b, m, { w: m.w * 0.86, h: 7.2, art: 'stufe', n: 3, rand: m.gesims, tief: 6, rund: true });
-          satteldach(b, m, 5.6, 0.35);
+          satteldach(b, m, 5.6, { gesims: [0.3, 0.34] });
         } else if (art === 3) {
           mansarde(b, m, { rh: 3.1, xs: achsen(0, n - 1).filter((i) => i % 2 === 0).map((i) => m.x(i)) });
         } else {
@@ -906,7 +920,7 @@ export const KLEID = {
       dach(b, m) {
         const rh = 5.6;
         if (art === 2 && !eck) giebel(b, m, { w: m.w * 0.5, h: 6, art: 'stufe', n: 2, rand: hell, tief: 5, rund: true });
-        satteldach(b, m, rh, 0.42);
+        satteldach(b, m, rh, { gesims: [0.32, 0.4] });
         m.dach = m.H + rh * 0.55;
         const lauf = m.d / 2 / rh;
         const xs = achsen(0, n - 1).map((i) => m.x(i)).filter((x) => art !== 2 || eck || Math.abs(x) > m.w * 0.3);
@@ -982,7 +996,7 @@ export const KLEID = {
         }
         const ganz = art === 1 || art === 2;
         if (!eck) giebel(b, m, { w: m.w * (ganz ? 0.8 : 0.56), h: ganz ? 6.2 : 4.8, art: ['schweif', 'glocke', 'stufe'][art], n: ganz ? 3 : 2, tief: 5, rund: true });
-        satteldach(b, m, 4.9, 0.42);
+        satteldach(b, m, 4.9, { gesims: [0.36, 0.5] });
         m.dach = m.H + 2.6;
         const lauf = m.d / 2 / 4.9;
         if (eck) gauben(b, m, achsen(1, n - 2).map((i) => m.x(i)), m.H + 0.4, -0.4 * lauf + 0.06, lauf, { art: 'bogen' });
@@ -1008,10 +1022,10 @@ export const KLEID = {
           for (const f of [2, 4]) balkon(b, m.zx, m.boden(f), m.zw - 0.4, 0.95);
           kragsteine(b, m.zx, m.zw - 1.2, m.boden(2) - 0.18, 0.4, 0.6, m.gesims, 2.5);
         } else if (art === 2) {
-          // Miradores: weiße Holzerker mit viel Glas über alle Geschosse
+          // Miradores: weiße Holzerker mit viel Glas über alle Geschosse, bis unter das Dach
           for (const i of nebenTurm(m, n > 5 ? [1, 4] : [1, 3])) {
             m.frei.add('*:' + i);
-            erker(b, m, { x: m.x(i), breit: 2.7, von: 1, bis: floors - 1, wand: b.F, col: FASSADE.weiss, t: 0.85, schraeg: 0.35, oben: 'platte', fenster: { frame: FASSADE.weiss } });
+            erker(b, m, { x: m.x(i), breit: 2.7, von: 1, bis: floors - 1, wand: b.F, col: FASSADE.weiss, t: 0.85, schraeg: 0.35, oben: 'platte', tiefer: 0.24, fenster: { frame: FASSADE.weiss } });
           }
         } else for (let f = 1; f < floors; f++) balkon(b, 0, m.boden(f), m.achse * (n % 2 ? 1 : 2) - 0.3, 0.95);
         for (let f = 2; f < floors; f += 2) leiste(b, 0, w, m.boden(f) - 0.14, 0.14, 0.1, m.gesims);
@@ -1019,9 +1033,8 @@ export const KLEID = {
       },
       dach(b, m) {
         if (art === 0 || art === 2) {
-          satteldach(b, m, 2.3, 0.95);
-          kragsteine(b, 0, m.w, m.H - 0.02, 0.24, 0.8, 0x7b5a40, 0.8);
-          m.dach = m.H + 1.2;
+          satteldach(b, m, 2.3, { oe: 0.95, hoch: 0.36, sparren: 0x7b5a40 });
+          m.dach = m.H + 1.56;
           m.vor = Math.max(m.vor, 0.95);
         } else {
           attika(b, m, { hoch: 1.0, t: 0.2 });
@@ -1070,7 +1083,7 @@ export const KLEID = {
           aufbauten(b, m, [[m.w * 0.2, 2.8, 1.5, 2.8]]);
         } else {
           if ((art === 1 || art === 3) && !eck) giebel(b, m, { w: m.w * (art === 1 ? 0.6 : 0.46), h: art === 1 ? 5.4 : 4.4, art: art === 1 ? 'glocke' : 'flach', n: 2, tief: 4.4, rund: art === 1 });
-          satteldach(b, m, 4.6, 0.35);
+          satteldach(b, m, 4.6, { gesims: [0.3, 0.42] });
           m.dach = m.H + 2.4;
           const lauf = m.d / 2 / 4.6;
           gauben(b, m, achsen(0, n - 1).map((i) => m.x(i)).filter((x, i) => (art === 0 || eck ? i % 2 === 0 : Math.abs(x) > m.w * 0.34)), m.H + 0.4, -0.4 * lauf + 0.06, lauf, { art: 'flach', dach: KUPFER, w: 1.5, h: 1.4 });
@@ -1297,7 +1310,7 @@ export const KLEID = {
         kranz(b, m, 0.44, 0.7, 0.95);
       },
       dach(b, m) {
-        satteldach(b, m, 3.1, 0.72);
+        satteldach(b, m, 3.1, { gesims: [0.44, 0.7] });
         m.dach = m.H + 1.6;
         const lauf = m.d / 2 / 3.1;
         gauben(b, m, achsen(0, n - 1).filter((i) => i % 2 === 0).map((i) => m.x(i)), m.H + 0.3, -0.3 * lauf + 0.06, lauf, { art: 'flach', w: 1.3, h: 1.3 });
@@ -1360,7 +1373,7 @@ export const KLEID = {
           // Augenbrauen: Blenden über jeder Fensterreihe, in der Mitte drei Finnen bis über das Dach
           for (let f = 1; f < floors; f++) for (const s of [-1, 1]) leiste(b, s * w * 0.275, w * 0.4, m.boden(f) + 2.62, 0.14, 0.62, weiss);
           const [weit, dick] = n % 2 ? [0.7, 0.3] : [0.28, 0.18];
-          for (const q of [-weit, 0, weit]) F.box(q, y1, 0.24, dick, H - y1 + (q ? 2 : 3.2), 0.5, q ? weiss : 0xf4a6a0, { skip: 'kb', g: [0.92, 1.04] });
+          for (const q of [-weit, 0, weit]) F.box(q, y1, 0.24, dick, H - y1 + (q ? 2 : 3.2), 0.5, q ? weiss : 0xf4a6a0, { skip: 'b', g: [0.92, 1.04] });
           for (const i of n % 2 ? [(n - 1) / 2] : []) m.frei.add('*:' + i);
           m.h = Math.max(m.h, H + 3.3);
         } else if (art === 1) {

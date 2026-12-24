@@ -7,6 +7,8 @@
 //   2. Die Maße, mit denen der Plan rechnet, ohne zu bauen (BREITE, NEUBAU, HOCHHAUS_MASSE), sind die der gebauten Häuser.
 //   3. Die Häuser: ab 20 m hoch, die Türme ab 60 m, und ihr Budget an Dreiecken, nah und fern. Durch kein Haus scheint die
 //      Sonne: Neben einem niedrigeren Nachbarn sah man unter dem Dach hindurch, und der Schatten auf der Straße hatte Löcher.
+//      Auch nicht, wenn sie an der Seitenwand entlang streift: In Wien fiel sie durch eine Fuge von einem Zentimeter unter dem
+//      Mansarddach, auf dem Gehweg lagen drei Lichtpunkte im Schatten.
 //      Unter Markise und Vordach klappt jeder den Schirm zu: Was tiefer hängt als eine Schirmspitze, steht im Profil des Hauses
 //      (info.vor.dach). In Berlin hing der Rand einer Markise auf 2,24 m, der Schirm blieb offen und stach hindurch.
 //   4. Jede Großstadt, so wie die XXL-Welt sie plant: Haus an Haus ohne Loch (jede Lücke ist eine Querstraße, ein Platz, ein
@@ -14,7 +16,9 @@
 //      Laden, ein Hotel, ein Kino und ein Kaufhaus sind da (Schilder und Mitleidskauf brauchen sie); die Allee steht im Abstand
 //      ihrer Stadt, nie in einer Querstraße; vor den kleinen Brunnenplätzen räumt der Plan kein Haus mehr ab; vor keinem
 //      Ladenschild steht eine Litfaßsäule (in Paris, Palermo und Los Angeles verdeckte sie es im Beweisfoto der Schilderjagd).
-//   5. Keine zwei Großstädte haben dieselbe Mischung aus Häusern, Farben und Bäumen.
+//      Alle kleinen Brunnen finden einen Platz, höchstens einer hinter dem Hauptplatz.
+//   5. Keine zwei Großstädte haben dieselbe Mischung aus Häusern, Farben und Bäumen, und die kleinen Brunnenplätze liegen in
+//      jeder woanders (bis zum 24.12.2026 lag der erste in 69 von 73 Städten 312 m hinter dem Ortsanfang links).
 //   6. In den Orten darunter und in der SkylineTV-LIVE-Stadt steht nichts davon.
 // node tools/grossstadt-test.mjs [Ort,Ort]      ZEIGE=1 nennt die Zahlen jeder Stadt
 import { installDom } from './lib/fakedom.mjs';
@@ -22,7 +26,7 @@ import { installDom } from './lib/fakedom.mjs';
 installDom();
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
-const { STREET, aabb, isModellstadt } = await import('../src/world/kit/layout.js');
+const { SPECIAL, STREET, aabb, isModellstadt } = await import('../src/world/kit/layout.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { riverSpan } = await import('../src/map/rivers.js');
@@ -98,31 +102,56 @@ const BUDGET = {
 };
 const artVon = (name) => (HOCHHAUS_MASSE[name] ? 'Hochhaus' : /-gross-eck[rl]$/.test(name) ? 'Eckhaus' : /-gross$/.test(name) ? 'Stadthaus' : null);
 /**
- * Wie viele Quadratmeter Licht durch ein Haus fallen, wenn die Sonne in Richtung [x, y, z] scheint: Strahlen, die auf keine
- * Fläche von vorn treffen, aber innen auf eine Wand. Ein dichtes Haus hat nur die dünnen Kanten von Balkonen und Schildern.
+ * Wie viele Quadratmeter Licht durch ein Haus fallen, wenn die Sonne in Richtung [x, y, z] scheint, in Feldern von su × sv Metern
+ * gezählt: { licht, innen }. licht: Strahlen, die auf keine Fläche von vorn treffen, aber innen auf eine Wand (ein dichtes Haus
+ * hat nur die dünnen Kanten von Balkonen und Schildern); innen: die davon, die durch den Körper gehen, info: seine Maße.
  */
-function durchschein(g, [x, y, z], S = 0.25) {
+function durchschein(g, [x, y, z], [su, sv], { w, d, eaves }) {
   const l = Math.hypot(x, z);
-  const [u, v] = [[z / l, 0, -x / l], [(-y * x) / l, l, (-y * z) / l].map((q) => q / Math.hypot(x, y, z))];
-  const raster = new Map(); // Feld → 1 von vorn getroffen, 2 von hinten, 3 beides
+  const lang = Math.hypot(x, y, z);
+  const [u, v] = [[z / l, 0, -x / l], [(-y * x) / l, l, (-y * z) / l].map((q) => q / lang)];
+  const ecken = []; // je Dreieck sechs Zahlen, in Feldern
   for (const k of ['tint', 'fixed', 'roof']) {
     const p = g[k]?.attributes.position.array ?? [];
-    for (let i = 0; i < p.length; i += 9) {
-      const q = [0, 3, 6].map((o) => [u, v].map((a) => (a[0] * p[i + o] + a[1] * p[i + o + 1] + a[2] * p[i + o + 2]) / S));
-      const f = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]);
-      if (Math.abs(f) < 1e-6) continue;
-      const innen = (A, B, s, t) => ((B[0] - A[0]) * (t - A[1]) - (B[1] - A[1]) * (s - A[0])) * f >= -1e-9;
-      const [s0, s1, t0, t1] = [0, 1].flatMap((a) => [Math.ceil(Math.min(...q.map((e) => e[a]))), Math.floor(Math.max(...q.map((e) => e[a])))]);
-      for (let t = t0; t <= t1; t++) for (let s = s0; s <= s1; s++) {
-        if (!innen(q[0], q[1], s, t) || !innen(q[1], q[2], s, t) || !innen(q[2], q[0], s, t)) continue;
-        const feld = s * 8192 + t;
-        raster.set(feld, (raster.get(feld) ?? 0) | (f > 0 ? 2 : 1));
-      }
+    for (let i = 0; i < p.length; i += 3) ecken.push((u[0] * p[i] + u[2] * p[i + 2]) / su, (v[0] * p[i] + v[1] * p[i + 1] + v[2] * p[i + 2]) / sv);
+  }
+  const rand = [[Infinity, -Infinity], [Infinity, -Infinity]];
+  ecken.forEach((e, i) => {
+    const r = rand[i % 2];
+    if (e < r[0]) r[0] = e;
+    if (e > r[1]) r[1] = e;
+  });
+  const [s0, t0] = rand.map(([a]) => Math.floor(a));
+  const breit = Math.ceil(rand[0][1]) - s0 + 1;
+  const raster = new Uint8Array(breit * (Math.ceil(rand[1][1]) - t0 + 1)); // 1 von vorn getroffen, 2 von hinten, 3 beides
+  for (let i = 0; i < ecken.length; i += 6) {
+    const [ax, ay, bx, by, cx, cy] = [ecken[i] - s0, ecken[i + 1] - t0, ecken[i + 2] - s0, ecken[i + 3] - t0, ecken[i + 4] - s0, ecken[i + 5] - t0];
+    const f = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (Math.abs(f) < 1e-6) continue;
+    const seite = f > 0 ? 2 : 1;
+    const [sBis, tBis] = [Math.floor(Math.max(ax, bx, cx)), Math.floor(Math.max(ay, by, cy))];
+    for (let t = Math.ceil(Math.min(ay, by, cy)); t <= tBis; t++) for (let s = Math.ceil(Math.min(ax, bx, cx)); s <= sBis; s++) {
+      if (((bx - ax) * (t - ay) - (by - ay) * (s - ax)) * f < -1e-9 || ((cx - bx) * (t - by) - (cy - by) * (s - bx)) * f < -1e-9 || ((ax - cx) * (t - cy) - (ay - cy) * (s - cx)) * f < -1e-9) continue;
+      raster[t * breit + s] |= seite;
     }
   }
-  let n = 0;
-  for (const w of raster.values()) if (w === 2) n++;
-  return n * S * S;
+  // (ohne die gerundeten Hausecken)
+  const koerper = [[-w / 2 + 0.16, w / 2 - 0.16, x], [0.2, eaves - 0.03, y], [-d + 0.16, -0.16, z]];
+  let licht = 0;
+  let innen = 0;
+  for (let i = 0; i < raster.length; i++) {
+    if (raster[i] !== 2) continue;
+    licht++;
+    const [p, q] = [((i % breit) + s0) * su, (Math.floor(i / breit) + t0) * sv]; // ein Punkt des Strahls: p · u + q · v
+    let [von, bis] = [-Infinity, Infinity];
+    koerper.forEach(([lo, hi, r], a) => {
+      const o = p * u[a] + q * v[a];
+      von = Math.max(von, Math.min((lo - o) / r, (hi - o) / r));
+      bis = Math.min(bis, Math.max((lo - o) / r, (hi - o) / r));
+    });
+    if (bis > von) innen++;
+  }
+  return { licht: licht * su * sv, innen: innen * su * sv };
 }
 const SCHIRM = 2.5; // so hoch reicht die Spitze eines offenen Schirms
 /** Wie weit etwas tiefer als SCHIRM vor die Wand ragt, ohne dass das Profil des Hauses es kennt (Meter). */
@@ -142,6 +171,8 @@ function ueberSchirmen(g, vor) {
 }
 const arten = {};
 let hellste = 0;
+let streift = 0;
+let fuge = 0;
 for (const name of city.town.list()) {
   const art = artVon(name);
   if (!art) continue;
@@ -150,10 +181,17 @@ for (const name of city.town.list()) {
   ok(v[0] <= B[1] && v[1] <= B[3], `${name}: ${v[0]} Dreiecke nah, ${v[1]} fern (höchstens ${B[1]} und ${B[3]})`);
   ok(city.info(name).h >= B[4], `${name}: nur ${city.info(name).h.toFixed(1)} m hoch`);
   // (die Brüstungen der Türme sind dünne Bleche: Von hinten geht das Licht hindurch, von der Straße sieht sie so niemand)
-  if (art !== 'Hochhaus') for (const [woher, sonne] of [['von hinten', [0.45, -0.75, 1]], ['von der Seite', [1, -0.8, 0.25]]]) {
-    const licht = durchschein(city.town.geo(name, false), sonne);
-    ok(licht < 4, `${name}: Die Sonne scheint ${woher} hindurch, auf ${licht.toFixed(0)} m²`);
-    hellste = Math.max(hellste, licht);
+  if (art !== 'Hochhaus') {
+    for (const [woher, sonne] of [['von hinten', [0.45, -0.75, 1]], ['von der Seite', [1, -0.8, 0.25]]]) {
+      const { licht } = durchschein(city.town.geo(name, false), sonne, [0.25, 0.25], city.info(name));
+      ok(licht < 4, `${name}: Die Sonne scheint ${woher} hindurch, auf ${licht.toFixed(0)} m²`);
+      hellste = Math.max(hellste, licht);
+    }
+    // an einer Seitenwand entlang, reihum von links und rechts, vorn und hinten: Da genügt eine Fuge von einem Zentimeter
+    const k = streift++;
+    const { innen } = durchschein(city.town.geo(name, false), [k & 1 ? 0.065 : -0.065, -0.757, k & 2 ? 1 : -1], [0.1, 0.03], city.info(name));
+    ok(innen < 0.03, `${name}: An der Seitenwand scheint die Sonne auf ${(innen * 1e4).toFixed(0)} cm² ins Haus und wieder hinaus`);
+    fuge = Math.max(fuge, innen);
   }
   const { vor, schilder = [] } = city.info(name);
   const weit = vor ? ueberSchirmen(city.town.geo(name, false), vor) : 0;
@@ -173,9 +211,9 @@ for (const [art, B] of Object.entries(BUDGET)) {
 // --- 4. Jede Großstadt ----------------------------------------------------------------------------------------------
 const HAUS = new Set(['village', 'shop', 'town', 'city', 'region']);
 const FLUCHT = STREET.pave; // Hausflucht, Meter hinter dem Bordstein
-const planVon = (p, s0 = 5000) => {
+const planVon = (p, s0 = 5000, mehr = {}) => {
   const len = townLen(p.pop);
-  return townPlan(city, { kind: 'stadt', place: p.i, s0, s1: s0 + len, spotS: s0 + Math.round(len * 0.6), frame: 7 });
+  return townPlan(city, { kind: 'stadt', place: p.i, s0, s1: s0 + len, spotS: s0 + Math.round(len * 0.6), frame: 7, ...mehr });
 };
 /** Die Häuser an der Flucht einer Seite, der Straße nach: [{ it, u0, u1, h }]. */
 const zeile = (plan, side) => plan.items.filter((it) => !it.tiefe && HAUS.has(city.info(it.name).kind) && Math.abs((side > 0 ? it.x - STREET.curbR : STREET.curbL - it.x) - FLUCHT) < 0.6)
@@ -292,7 +330,16 @@ for (const p of gross) {
       ok(!davor, `${p.name}: Vor dem Schild von ${h.name} steht ${it.name} (u ${Math.round(-it.z)})`);
     }
   }
-  bilder.push({ p, art: fingerabdruck(plan) });
+  // Die kleinen Brunnenplätze: wo (u mit dem Vorzeichen der Seite), und wer in die Stadt will, fährt an fast allen vorbei
+  const [haupt] = plan.squares;
+  const plaetze = plan.squares.filter((q) => q.kind === 'extra').map((q) => ({ side: q.side, u: (q.u0 + q.u1) / 2 }));
+  const zahl = SPECIAL[p.key] ?? SPECIAL[p.name] ? 2 : 3;
+  ok(plaetze.length === zahl, `${p.name}: ${plaetze.length} kleine Brunnenplätze statt ${zahl}`);
+  ok(plaetze.filter((q) => q.u > haupt.u0).length <= 1, `${p.name}: Hinter dem Hauptplatz liegt mehr als ein kleiner Brunnenplatz`);
+  // (beginnt die Fahrt hier, liegt der Hauptplatz vorn im Ort, und gefahren wird nur das Stück dahinter)
+  const start = planVon(p, -300, { start: true, spotS: 0 }).squares;
+  ok(start.filter((q) => q.kind === 'extra' && q.u0 > start[0].u1).length === zahl, `${p.name}: Am Start der Fahrt liegen nicht alle ${zahl} kleinen Brunnenplätze am Weg`);
+  bilder.push({ p, art: fingerabdruck(plan), plaetze });
   if (process.env.ZEIGE) console.log(p.name, '·', (hoehe / breite).toFixed(1), 'm hoch,', tuerme, 'Hochhäuser,', quer, 'Querstraßen,', amBordstein.length, 'Bäume', baum ? `(${Math.round(100 * voll)} % der Allee)` : '(keine Allee)', doppelt ? `, ${doppelt} doppelt` : '');
 }
 
@@ -304,7 +351,14 @@ bilder.forEach((a, i) => bilder.slice(i + 1).forEach((b) => {
   const wert = gemeinsam(a.art, b.art);
   if (wert > naechste.wert) naechste = { wert, a: a.p.name, b: b.p.name };
   ok(wert < 0.7, `${a.p.name} und ${b.p.name} sehen sich zu ähnlich: ${Math.round(100 * wert)} % der Häuser, Farben und Bäume gemeinsam`);
+  const gleich = a.plaetze.length === b.plaetze.length && a.plaetze.every((q) => b.plaetze.some((r) => r.side === q.side && Math.abs(r.u - q.u) < 20));
+  ok(!gleich, `${a.p.name} und ${b.p.name} haben ihre kleinen Brunnenplätze an denselben Stellen`);
 }));
+// auf keinen 40 Metern einer Straßenseite hat ein Viertel der Städte einen
+for (const side of [1, -1]) for (let u = 0; u < 1200; u += 20) {
+  const da = bilder.filter(({ plaetze }) => plaetze.some((q) => q.side === side && q.u >= u && q.u < u + 40));
+  ok(nur || da.length < 0.25 * bilder.length, `${da.length} Städte haben ${side > 0 ? 'rechts' : 'links'} bei u ${u} bis ${u + 40} einen kleinen Brunnenplatz`);
+}
 
 // --- 6. Die übrigen Orte bleiben, wie sie sind ----------------------------------------------------------------------
 if (!nur) for (const p of places) {
@@ -313,6 +367,6 @@ if (!nur) for (const p of places) {
   ok(!it, `${p.name}: ${it?.name} gehört nur in die Großstädte`);
 }
 if (fails > 40) console.log(`… und ${fails - 40} weitere`);
-if (process.env.ZEIGE) console.log(`höchstens ${hellste.toFixed(1)} m² Licht durch ein Haus`);
+if (process.env.ZEIGE) console.log(`höchstens ${hellste.toFixed(1)} m² Licht durch ein Haus, streifend ${(fuge * 1e4).toFixed(0)} cm² (${streift} Häuser)`);
 console.log(`grossstadt-test: ${bilder.length} Großstädte, am ähnlichsten ${naechste.a} und ${naechste.b} (${Math.round(100 * naechste.wert)} % gemeinsam), ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

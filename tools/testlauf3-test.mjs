@@ -724,6 +724,13 @@ let stream12;
   const builtNone = second(false, false);
   ok(builtCockpit >= 14 && builtCockpit <= 15 && builtHud >= 14 && builtHud <= 15 && builtNone === 0 && !scr.live, `Zustand des Mittelbildschirms je Sekunde: Cockpit ${builtCockpit}, Kärtchen ${builtHud}, ohne beides ${builtNone}`);
   ok(/const scr = game\.screenState && cockpit\.screen\.due\(dt, cockpitOn\) \? safeScreen\(\) : null;/.test(mainSource()), 'main.js baut den Zustand des Mittelbildschirms in jedem Bild');
+  // in den Bildern dazwischen malt das Navi an seiner Karte weiter, aber nur, solange der Bildschirm zu sehen ist
+  const dazwischen = (live, hudOut) => {
+    let n = 0;
+    CenterScreen.prototype.update.call({ acc: 0, spin: 0, live, hudOut, navi: { voraus: () => n++ } }, 1 / 60, null);
+    return n;
+  };
+  ok(dazwischen(true, false) === 1 && dazwischen(false, true) === 1 && dazwischen(false, false) === 0, 'Navi-Karte zwischen zwei Zeichnungen: ruht im Cockpit oder arbeitet, wenn niemand sie sieht');
 
   // Was das Kärtchen aus dem Mittelbildschirm holt, zeigt nichts, was erst ein Bild aus dem Cockpit füllt (Code-Audit 11
   // R45-A1, 20.12.2026: In R malte der Bildschirm auch für das Kärtchen das ruhige Feld und den schwarzen Rahmen der

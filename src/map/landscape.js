@@ -153,3 +153,94 @@ export function coverCell(x, y) {
   const g = ready ? gridAt('cover', x, y) : null;
   return g ? g.cell : 0;
 }
+
+// --- ein ganzes Gitter von Stellen auf einmal (landpaint.js) ------------------------------------------------------
+// Welche Zellen eine Stelle braucht und wie weit sie zwischen ihnen liegt, hängt in jeder Richtung nur an einer der
+// beiden Koordinaten, und mehrere Zeilen nebeneinander liegen meist zwischen denselben beiden Zeilen des Rasters. Beides
+// nur einmal gerechnet statt für jede der gut 17.000 Stellen eines Stücks der Navi-Karte, liefern heightGrid und
+// coverGrid dieselben Zahlen wie heightAt und coverAt (landschaft-test) in einem Bruchteil der Zeit.
+
+/** Die Stellen V einer Richtung auf einem Raster mit n Zellen ab v0: drin (mit rand Zellen Rand), Zelle davor und dahinter, Anteil der hinteren. */
+function achse(V, v0, cell, n, rand) {
+  const m = V.length;
+  const A = { drin: new Uint8Array(m), i0: new Int32Array(m), i1: new Int32Array(m), t: new Float64Array(m) };
+  const fest = (k) => (k < 0 ? 0 : k >= n ? n - 1 : k);
+  for (let i = 0; i < m; i++) {
+    const f = (V[i] - v0) / cell;
+    const k = Math.floor(f - 0.5);
+    A.drin[i] = f >= rand && f < n - rand ? 1 : 0;
+    A.i0[i] = fest(k);
+    A.i1[i] = fest(k + 1);
+    A.t[i] = f - 0.5 - k;
+  }
+  return A;
+}
+
+/**
+ * Die Raster einer Art an den Stellen (X[i], Y[j]), bilinear zwischen den Zellmitten: outs[k][j * X.length + i] aus den
+ * Werten der Tafel tafeln[k] (Byte der Zelle → Zahl), 0 ohne Daten. Das feine Raster, wo es reicht, sonst das grobe
+ * (wie gridAt). zelle (wenn gegeben): die Zellgröße dort. Liefert die Zellgrößen, die vorkommen (leer: nirgends Daten).
+ */
+function gitter(kind, X, Y, tafeln, outs, zelle = null) {
+  const nx = X.length;
+  const da = [];
+  for (const o of outs) o.fill(0);
+  if (zelle) zelle.fill(0);
+  let vorX = null; // hier gilt schon das feine Raster (Spalten, Zeilen)
+  let vorY = null;
+  for (const [q, rand] of [
+    ['A', 1],
+    ['B', 0],
+  ]) {
+    const g = ready ? G[kind + q] : null;
+    if (!g) continue;
+    const x = achse(X, g.x0, g.cell, g.w, rand);
+    const y = achse(Y, g.y0, g.cell, g.h, rand);
+    const rest = vorX && x.drin.map((d, i) => (d && !vorX[i] ? 1 : 0));
+    // je Tafel die beiden Zeilen des Rasters um die Stelle, waagerecht gemischt
+    const Z = tafeln.map(() => [new Float64Array(nx), new Float64Array(nx)]);
+    const zeile = (T, r, out) => {
+      const { i0, i1, t } = x;
+      const a = g.a;
+      for (let i = 0, r0 = r * g.w; i < nx; i++) out[i] = T[a[r0 + i0[i]]] * (1 - t[i]) + T[a[r0 + i1[i]]] * t[i];
+    };
+    let y0 = -1;
+    let y1 = -1;
+    let n = 0;
+    for (let j = 0; j < Y.length; j++) {
+      if (!y.drin[j]) continue;
+      const frei = vorY && vorY[j] ? rest : x.drin;
+      if (!frei.includes(1)) continue;
+      n++;
+      if (y.i0[j] !== y0 || y.i1[j] !== y1) {
+        const weiter = y.i0[j] === y1;
+        y0 = y.i0[j];
+        y1 = y.i1[j];
+        tafeln.forEach((T, k) => {
+          if (weiter) Z[k].reverse();
+          else zeile(T, y0, Z[k][0]);
+          zeile(T, y1, Z[k][1]);
+        });
+      }
+      const v = y.t[j];
+      for (let k = 0; k < outs.length; k++) {
+        const out = outs[k];
+        const [oben, unten] = Z[k];
+        for (let i = 0, o = j * nx; i < nx; i++, o++) if (frei[i]) out[o] = oben[i] * (1 - v) + unten[i] * v;
+      }
+      if (zelle) for (let i = 0, o = j * nx; i < nx; i++, o++) if (frei[i]) zelle[o] = g.cell;
+    }
+    if (n) da.push(g.cell);
+    vorX = x.drin;
+    vorY = y.drin;
+  }
+  return da;
+}
+
+const tafel = (f) => Float64Array.from({ length: 256 }, (_, b) => f(b));
+const HOEHE = [tafel(hOf)];
+const DECKE = [tafel(F), tafel(U), tafel(R)];
+/** Geländehöhen (heightAt) und Zellgrößen (heightCell) an den Stellen (X[i], Y[j]); liefert die Zellgrößen, die vorkommen. */
+export const heightGrid = (X, Y, out, zelle = null) => gitter('dem', X, Y, HOEHE, [out], zelle);
+/** Landbedeckung (coverAt) an den Stellen (X[i], Y[j]): Wald, Siedlung, Fels und Eis. */
+export const coverGrid = (X, Y, forest, urban, rock) => gitter('cover', X, Y, DECKE, [forest, urban, rock]);
