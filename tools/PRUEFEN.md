@@ -45,6 +45,7 @@ mit dem Stand vor der Korrektur.
 
 | Art | Beispiele aus Audits und Glitch-Suche | Fängt heute ab |
 | --- | --- | --- |
+| Die letzte Lava-Runde endet mitten in der Probe oder die Sprechprobe beginnt schon mit einem Navi-Gebot | `RUETTEL=9 node --import ./tools/lib/ruettel.mjs tools/lava-test.mjs` und entsprechend mit 126 wie in [#487](https://github.com/Origamihase/racer/actions/runs/51683525421/job/159764609327). Die Runde ab 2997,53 s bis zum Ende prüfen. In der Sprechprobe soll OMI nach dem ersten Wort dazukommen. |
 | OMI berichtigt eine Ausfahrt zu spät | In Hanau änderte ein Gebot die Route während des Lava-Countdowns. Nach der Auflösung und dem Gong blieben nur 243 m für eine bis 250 m gültige Korrektur. | `npm run ruettel -- 2 =ansagen` prüft die Fahrt mit Saat 12. `lava` prüft, wann William vor einer angesagten Ausfahrt beginnen darf. |
 | Fans fehlen am Ende des Straßenplans oder der Chat läuft über | Bei 35 Namen fehlten in sechs der 20 Pläne bis zu drei Schilder. Bei langsamer Fahrt reagierte der Chat bis zu 29-mal. | `modellstadt` prüft die Straßennamen und ihre Abstände, `modellstadtchat` die Auswahl der Reaktionen. |
 | Neue Preise bei alten Spielständen | Die erste Fahrwerksstufe bleibt beim Laden erhalten. Nur der Kauf der nächsten Stufe darf das Guthaben mindern. | `sammlung` prüft den vorhandenen Kauf, die Freischaltung bei genau 4.950 Euro und den günstigen Einstieg. Zusätzlich im Browser mit einem alten Spielstand kaufen und neu laden. |
