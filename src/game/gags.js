@@ -66,10 +66,12 @@ export const SCHADE = { chance: 0.6, gap: 25, delay: [1.4, 2.8] };
  * Mitleidskauf (GAGS.mitleid): Steht der Wagen in einem Ort ohne Szene stand Sekunden lang (unter kmh), und liegt rechts
  * ein kleiner Laden (GAGS.mitleid.laeden) höchstens reach Meter vor oder hinter ihm, kauft Mini Adam dort ein – in
  * jedem Ort einmal, höchstens alle gap Sekunden, nur mit genug Geld in der Kasse. Rechts: hinter side (x der Straße).
- * Neben einem Weihnachtsmarkt kauft er nicht von selbst: Dort gibt es den Einkauf als Szene (marktkauf.js). bilanz: So
+ * Neben einem Weihnachtsmarkt kauft er nicht von selbst: Dort gibt es den Einkauf als Szene (marktkauf.js). Auch neben
+ * einem Kaugummiautomaten nicht: Dort wartet Automaten-TV (kaugummi.js). szene: So viele Meter hinter der Parklücke und
+ * vor dem Automaten auch noch nicht, denn mancher hält zu früh oder rollt vorbei und will dann noch dorthin. bilanz: So
  * lange nach dem Kauf steht am Rand, wie viele Zuschauer er gebracht hat (wie nach dem Ruf bei BrunnenTV).
  */
-export const MITLEID = { stand: 1.5, kmh: 1, reach: 9, gap: 45, bilanz: 4.6, side: STREET.curbR + STREET.pave - 0.5 };
+export const MITLEID = { stand: 1.5, kmh: 1, reach: 9, gap: 45, szene: 15, bilanz: 4.6, side: STREET.curbR + STREET.pave - 0.5 };
 
 /**
  * Mysterybox (GAGS.mystery): erstmals nach first, dann alle every Sekunden schenkt jemand eine (in einer Szene wait
@@ -481,13 +483,24 @@ export class StreamGags {
 
   // --- 8. Mitleidskauf -----------------------------------------------------------------------------------------------
   /**
-   * Der kleine Laden rechts neben dem Wagen in der Ortsdurchfahrt sec (Plan des Orts, x wie die Straße, z = −u), sein
-   * Schlüssel in GAGS.mitleid.laeden, oder null. Neben dem Weihnachtsmarkt (plan.markt) keiner: Dort wartet die Szene.
+   * Der nächste kleine Laden rechts neben dem Wagen in der Ortsdurchfahrt sec (Plan des Orts, x wie die Straße, z = −u),
+   * sein Schlüssel in GAGS.mitleid.laeden, oder null. Ein Haus heißt im Plan nach Laden und Bauweise des Orts, etwa
+   * „shopBakery@fachwerk“ (kit/layout.js reg). (Bis zum 24.12.2026 zählte nur der bloße Name: In 303 von 427 Orten gab es
+   * deshalb keinen einzigen Mitleidskauf.) Am Weihnachtsmarkt (plan.markt) keiner: Dort wartet die Szene.
    */
   shopAt(sec, u) {
     const plan = this.g.world.town(sec)?.plan;
-    if (!plan || (plan.markt?.huetten.length && u >= plan.markt.u0 && u <= plan.markt.u1)) return null;
-    return plan.items.find((it) => GAGS.mitleid.laeden[it.name] && it.x > MITLEID.side && Math.abs(-it.z - u) <= MITLEID.reach)?.name ?? null;
+    if (!plan) return null;
+    const { markt } = plan;
+    if (markt?.huetten.length && u >= markt.u0 && u <= Math.max(markt.u1, (markt.bucht?.u1 ?? 0) + MITLEID.szene)) return null;
+    let [shop, nah] = [null, MITLEID.reach];
+    for (const it of plan.items) {
+      const d = Math.abs(-it.z - u);
+      if (it.x <= MITLEID.side || d > nah) continue;
+      const [laden] = it.name.split('@');
+      if (GAGS.mitleid.laeden[laden]) [shop, nah] = [laden, d];
+    }
+    return shop;
   }
 
   /** Was es im Laden shop des Orts place für Mini Adam gibt: Hat Adam selbst dort etwas gefunden (e.ort), dann nur das. */
@@ -514,6 +527,8 @@ export class StreamGags {
   updateMitleid(dt) {
     const g = this.g;
     const M = this.mitleid;
+    // (nach Automaten-TV fährt er erst einmal weiter: Der Chat soll das eine feiern, bevor das Nächste kommt)
+    if (g.automat) M.next = g.t + MITLEID.gap;
     if (g.player.kmh >= MITLEID.kmh || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || g.world.stopping()) {
       M.still = 0;
       return;
@@ -521,7 +536,7 @@ export class StreamGags {
     M.still += dt;
     if (M.still < MITLEID.stand || g.t < M.next) return;
     const sec = g.world.trip().section;
-    if (sec.kind !== 'stadt' || M.towns.has(ortKey(sec))) return;
+    if (sec.kind !== 'stadt' || M.towns.has(ortKey(sec)) || g.kaugummi?.ahead?.(MITLEID.szene)) return;
     const shop = this.shopAt(sec, g.player.s - sec.s0);
     if (!shop) return;
     const dinge = this.angebot(shop, sec.place);

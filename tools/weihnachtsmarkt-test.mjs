@@ -37,7 +37,7 @@ const { fanSpot, FAN_RAUM, sightBlockers, STREET, aabb } = await import('../src/
 const { chargeOf } = await import('../src/world/xxl/charge.js');
 const { STOP_AFTER_SPOT, ZIEL_FENSTER, buchtOf } = await import('../src/world/xxl/plan.js');
 const { BUCHT, BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
-const { StreamGags } = await import('../src/game/gags.js');
+const { MITLEID, StreamGags } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_STUDIO, MARKT_SZENE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
@@ -315,8 +315,11 @@ for (const key of orte) {
     for (const u of [halt - ZIEL_FENSTER.before, halt, halt + ZIEL_FENSTER.after]) {
       ok(laden(mit, u) === null, `${wo}: beim Halt ${u.toFixed(0)} liegt ${laden(mit, u)} neben dem Wagen`);
     }
+    // … auch nicht kurz hinter der Lücke: Mancher rollt vorbei und will dann doch noch hinein (MITLEID.szene)
+    for (const u of [B.u1 + 1, B.u1 + MITLEID.szene]) ok(laden(mit, u) === null, `${wo}: ${(u - B.u1).toFixed(0)} m hinter der Lücke kauft er nebenbei ein`);
     // (davor und dahinter wie außerhalb der Zeit)
-    ok([sq.u0 - 1, sq.u1 + 1].every((u) => laden(mit, u) === laden(ohne, u)) && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
+    const dahinter = Math.max(sq.u1, B.u1 + MITLEID.szene) + 1;
+    ok([sq.u0 - 1, dahinter].every((u) => laden(mit, u) === laden(ohne, u)) && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
     // die Brunnen und die Fangruppe
     ok(JSON.stringify(ohne.fountains) === JSON.stringify(mit.fountains), `${wo}: andere Brunnen`);
     for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);

@@ -13,6 +13,7 @@
 //      zweimal, und jede passt zu ihrem Moment: Gedrängt wird nur, solange nicht bezahlt ist.
 //   3. Beim nächsten Mal klingt es anders: Eine Zeile kommt erst wieder, wenn der Vorrat durch ist.
 //   4. Fragt jemand, warum die Stimmung so gut ist, hat das Sprachstudio zu jedem Anlass einen Satz.
+//   5. Kleine Läden gibt es in fast jedem Ort, auch im echten Lageplan, und Mini Adam erkennt sie.
 import { installDom } from './lib/fakedom.mjs';
 installDom();
 const { W } = await import('../src/curve.js');
@@ -74,6 +75,8 @@ function automatIn(name) {
 const automat = automatIn('Borken (Hessen)');
 MARKT.zeit = 'winter';
 const city = createCityKit(W);
+const durchfahrt = (p, l = townLen(p.pop)) => ({ kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + l, spotS: 1000 + Math.round(l * 0.6) });
+const ortsplan = (sec) => townPlan(city, sec, 'winter');
 
 const wette = (nr, dazu) => ({ ...KG_WETTEN.find((w) => w.nr === nr), ...dazu });
 const kaugummi = (w, hupt) => ({
@@ -100,10 +103,8 @@ const SZENEN = {
   'Automaten-TV, eine einzige Ziehung': kaugummi(wette(1), false),
   'Mitleidskauf auf dem Weihnachtsmarkt': {
     start: (g) => {
-      const p = places[findPlace('Berlin')];
-      const l = townLen(p.pop);
-      const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + l, spotS: 1000 + Math.round(l * 0.6) };
-      const plan = townPlan(city, sec, 'winter');
+      const sec = durchfahrt(places[findPlace('Berlin')]);
+      const plan = ortsplan(sec);
       const b = buchtOf(sec);
       g.world.town = (s) => (s === sec ? { plan } : null);
       g.money = 60;
@@ -114,11 +115,19 @@ const SZENEN = {
     anlass: 'mitleid', rand: 'Mitleidskauf', jubel: JUBEL.einkauf, davor: DAVOR.markt,
   },
   'Mitleidskauf im kleinen Laden': {
-    // (erst einmal in den nächsten Ort)
-    hin: (g) => g.world.trip().section.kind === 'stadt' && !g.tv && !g.halt && !g.navi.stopping,
-    start: (g) => {
+    // (erst einmal mitten in den nächsten Ort, bis vor einen Laden seines Lageplans)
+    hin: (g) => {
       const sec = g.world.trip().section;
-      g.world.town = (s) => (s === sec ? { plan: { items: [{ name: 'shopBakery', x: 16, z: sec.s0 - g.player.s }] } } : null);
+      if (sec.kind !== 'stadt' || g.tv || g.halt || g.navi.stopping) return false;
+      if (!sec.probe) {
+        sec.probe = { plan: ortsplan(sec) };
+        g.world.town = (s) => s?.probe ?? null;
+        g.gags.mitleid.next = Infinity; // (im Vorbeifahren kauft er noch nichts)
+      }
+      return !!g.gags.shopAt(sec, g.player.s - sec.s0);
+    },
+    start: (g) => {
+      g.gags.mitleid.next = 0;
       g.money = 60;
       return true;
     },
@@ -136,7 +145,7 @@ function spiele(name, seed) {
   g.crewT.raid = Infinity; // (ein Raid brächte eigene Zuschauer mit)
   S.step(20);
   for (let i = 0; X.hin && !X.hin(g); i++) {
-    if (i > 6000) throw new Error(`${name}: kein Ort in zehn Minuten`);
+    if (i > 6000) throw new Error(`${name}: in zehn Minuten Fahrt kein einziger Laden am Weg`);
     S.step(0.1);
   }
   S.driver.cruise = 0;
@@ -243,6 +252,24 @@ for (const [k, [stimmung, , anlass]] of Object.entries(CHEER)) {
   ok(saetze?.length >= 2, `${k}: zum Anlass „${anlass}“ hat das Sprachstudio keinen Satz`);
 }
 ok(['brunnenTV', 'kaugummi', 'mitleid'].map((k) => CHEER[k][2]).join() === 'brunnen,automat,einkauf', 'Das Sprachstudio nennt BrunnenTV, Automaten-TV und den Mitleidskauf nicht beim Namen');
+
+// --- 5. Der Mitleidskauf im echten Lageplan jedes fünften Orts: Steht der Wagen irgendwo in einem Ort, ist oft ein Laden
+// daneben. (24.12.2026: Seit die Häuser nach Bauweise heißen, „shopBakery@barock“, erkannte er in 303 von 427 Orten keinen)
+{
+  const { gags } = makeStream({ seed: 1, driver: { ...DRIVERS.mittel } }).game;
+  const orte = places.filter((p, i) => i % 5 === 0);
+  const ohne = [];
+  for (const p of orte) {
+    const sec = durchfahrt(p);
+    const plan = ortsplan(sec);
+    gags.g = { world: { town: () => ({ plan }) } };
+    let mit = 0;
+    for (let u = 5; u < sec.s1 - sec.s0; u += 5) if (gags.shopAt(sec, u)) mit++;
+    if (!mit) ohne.push(p.key);
+  }
+  console.log(`  Kleine Läden: in ${orte.length - ohne.length} von ${orte.length} Orten`);
+  ok(ohne.length < 0.25 * orte.length, `kein kleiner Laden für einen Mitleidskauf in ${ohne.length} von ${orte.length} Orten: ${ohne.slice(0, 12).join(', ')} …`);
+}
 
 console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Chat-Stimmung: ${checks} Prüfungen bestanden`);
 process.exit(fails ? 1 : 0);
