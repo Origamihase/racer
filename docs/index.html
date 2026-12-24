@@ -25,7 +25,11 @@
   <!-- vom Home-Bildschirm gestartet ohne Leisten (das iPhone kennt sonst kein Vollbild für Seiten) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311121a'/%3E%3Ccircle cx='17' cy='32' r='7' fill='%23e8212e'/%3E%3Ctext x='28' y='40' font-family='Arial' font-weight='700' font-size='20' fill='white'%3ELIVE%3C/text%3E%3C/svg%3E">
+  <!-- das Zeichen im Browser-Tab: OMI. Das PNG ist für Safari vor Version 26, das kein SVG als Zeichen kennt, das letzte für den
+       Home-Bildschirm. Beide zeichnet tools/favicon.mjs aus omi.svg -->
+  <link rel="icon" href="omi-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="omi.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="omi-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
