@@ -131,6 +131,10 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   wären sie nur ein paar Bildpunkte hoch und flimmerten. Gepflanzt wird nur rund um den Wagen, in Beeten von 12,5 m,
   höchstens eins je Bild (`src/world/xxl/saum.js`). Wer etwas Neues an den Rand stellt, hält den Platz frei wie für Bäume
   (`keepOut`, `blocked`), dann wächst dort auch kein Gras. `gras-test` prüft das.
+- Wie grün oder trocken der Boden ist und was am Rand blüht, sagt die Gegend (`src/world/xxl/bodenfarbe.js` und
+  `wiesenflor.js`, Quellen in `plan/GEGENDEN.md`). Die Kachel der Wiese bleibt dabei dieselbe, der Shader tönt sie. Wer ein
+  neues Material mit dieser Kachel baut, führt es durch `blendGround` oder `bodenTon` (`src/world/xxl/ground.js`), sonst liegt
+  es in Arizona grün im Sand. `bodenfarbe-test` prüft das.
 - Blumen und Büsche im Ort (`src/world/kit/blumen.js`): Eine Blüte hat fünf runde Blätter um eine Mitte in einer anderen
   Farbe (`Part.bluete`) und sitzt auf einem Kissen aus Laub, nie frei in der Luft (`strauss`, `blossom`, `tub`,
   `flowerBed`). Eine Kugel in einer Farbe des Laubs (`CITY.leaf`, `CITY.leafDark`, `PAL.crown`) ist von selbst ein Busch:

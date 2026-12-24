@@ -1,11 +1,11 @@
 // Grasbüschel und Wiesenblumen neben den Straßen (22.12.2026). Vorher lag die Wiese als glatte Fläche bis an den Asphalt,
 // aus der Nähe unscharf und an ihrer Kante wie ausgeschnitten; Bäume und Leitpfosten steckten in ihr wie in einem Brett.
 //
-// Hier stehen Form, Material und die Regel, wo sie wachsen. Geplant und gelegt werden sie nur rund um den Wagen
-// (xxl/saum.js). Damit sie aus der Wiese wachsen und nicht darauf liegen, nimmt jeder Halm die Farbe des Bodens an seinem
-// Fuß (dieselbe Kachel an derselben Stelle, xxl/ground.js) und wird zur Spitze heller; beleuchtet ist er wie der Boden
-// (Normale nach oben). Schatten wirft er nicht. In der Ferne schrumpfen die Büschel, bis sie zwischen NAH und FERN
-// verschwinden: Dort sind sie nur noch ein paar Bildpunkte hoch und flimmerten sonst.
+// Hier stehen die Form des Grases, das Material und die Regel, wo sie wachsen, die Formen der Blumen in kit/wiesenblumen.js.
+// Geplant und gelegt werden sie nur rund um den Wagen (xxl/saum.js). Damit sie aus der Wiese wachsen und nicht darauf
+// liegen, nimmt jeder Halm die Farbe des Bodens an seinem Fuß (dieselbe Kachel an derselben Stelle, xxl/ground.js) und wird
+// zur Spitze heller; beleuchtet ist er wie der Boden (Normale nach oben). Schatten wirft er nicht. In der Ferne schrumpfen
+// die Büschel, bis sie zwischen NAH und FERN verschwinden: Dort sind sie nur noch ein paar Bildpunkte hoch und flimmerten sonst.
 import * as THREE from 'three';
 import { W } from '../curve.js';
 import { addWind, windGeo } from './wind.js';
@@ -64,14 +64,14 @@ export class Halme {
     return g;
   }
 }
-const UNTEN = [0.5, 0.56, 0.5];
-const MITTE = [0.98, 1.02, 0.84];
-const OBEN = [1.4, 1.34, 0.96];
+export const UNTEN = [0.5, 0.56, 0.5];
+export const MITTE = [0.98, 1.02, 0.84];
+export const OBEN = [1.4, 1.34, 0.96];
 // Wie ein Dreieck seine Farbe bekommt (aFest)
 const BODEN = 0; // Farbe des Bodens, dazu der Ton der Instanz
 export const EIGEN = 1; // Farbe der Instanz (Blütenblätter)
 export const FEST = 2; // nur die eigene (Mitte der Blüte)
-const HALM = 3; // Farbe des Bodens ohne den Ton der Instanz (Halme zwischen Blumen)
+export const HALM = 3; // Farbe des Bodens ohne den Ton der Instanz (Halme zwischen Blumen)
 
 /**
  * Zwei Formen je Pflanze (rowcull.js): nah alle Halme, weiter weg nur ein paar breitere an derselben Stelle. Schwellen je
@@ -104,59 +104,6 @@ export function grasGeo() {
   return windGeo(formen(nah.geo(), weit.geo(), null));
 }
 
-/** Blumen: sechs Stiele mit Blüten aus fünf Blättern und gelber Mitte, dazwischen ein paar Halme; weiter weg nur Tupfen. */
-export function blumenGeo() {
-  const nah = new Halme();
-  const weit = new Halme();
-  const rnd = mulberry32(78);
-  const gelb = [0.95, 0.62, 0.08];
-  const weiss = [1, 1, 1];
-  const matt = [0.78, 0.78, 0.78];
-  for (let i = 0; i < 5; i++) {
-    const a = i * 2.4 + rnd();
-    const h = 0.17 + rnd() * 0.1;
-    nah.spitz(Math.sin(a) * 0.11, Math.cos(a) * 0.11, a, h, 0.055, 0.5, UNTEN, OBEN, HALM);
-    if (i % 2 === 0) weit.spitz(Math.sin(a) * 0.11, Math.cos(a) * 0.11, a, h, 0.1, 0.5, UNTEN, OBEN, HALM);
-  }
-  for (let i = 0; i < 6; i++) {
-    const a = i * 2.4 + rnd() * 0.6;
-    const r = 0.05 + 0.19 * Math.sqrt(i / 5);
-    const x = Math.sin(a) * r;
-    const z = Math.cos(a) * r;
-    const h = 0.22 + rnd() * 0.18;
-    const dx = Math.sin(a) * 0.05;
-    const dz = Math.cos(a) * 0.05;
-    // Stiel
-    nah.dreieck([x - 0.009, 0, z], [x + 0.009, 0, z], [x + dx, h, z + dz], UNTEN, UNTEN, MITTE, HALM);
-    // Blüte, zur Seite geneigt
-    const m = [x + dx, h + 0.004, z + dz];
-    const R = 0.062 + rnd() * 0.018;
-    const kipp = 0.5;
-    const punkt = (w, rr, y = 0) => {
-      const u = Math.sin(w) * rr;
-      const v = Math.cos(w) * rr;
-      return [m[0] + u, m[1] + y - (u * Math.sin(a) + v * Math.cos(a)) * kipp, m[2] + v];
-    };
-    const w0 = rnd() * 6;
-    for (let k = 0; k < 5; k++) {
-      const w = w0 + (k / 5) * Math.PI * 2;
-      const l = punkt(w - 0.46, R * 0.86, 0.008);
-      const s = punkt(w, R * 1.1, 0.006);
-      const o = punkt(w + 0.46, R * 0.86, 0.008);
-      nah.dreieck(m, l, s, matt, weiss, weiss, EIGEN);
-      nah.dreieck(m, s, o, matt, weiss, weiss, EIGEN);
-    }
-    for (let k = 0; k < 4; k++) {
-      const w = w0 + (k / 4) * Math.PI * 2;
-      nah.dreieck(punkt(0, 0, 0.022), punkt(w, R * 0.36, 0.012), punkt(w + Math.PI / 2, R * 0.36, 0.012), gelb, gelb, gelb, FEST);
-    }
-    const q = [0, 1, 2, 3].map((k) => punkt(w0 + (k * Math.PI) / 2, R * 1.08));
-    weit.dreieck(q[0], q[1], q[2], weiss, weiss, weiss, EIGEN);
-    weit.dreieck(q[0], q[2], q[3], weiss, weiss, weiss, EIGEN);
-  }
-  return windGeo(formen(nah.geo(), weit.geo(), null));
-}
-
 /**
  * Material für beide: matt wie die Wiese, von beiden Seiten sichtbar, im Wind. weg: von wo bis wo (Meter vom Auge) es auf
  * nichts schrumpft (Schilf am Ufer ist weiter zu sehen, xxl/ufer.js; dasselbe Programm).
@@ -183,29 +130,29 @@ vFest = aFest;`);
   return m;
 }
 
-// Wiesenblumen: Farben der Blüten (Margerite, Klatschmohn, Kornblume, Butterblume, Lichtnelke)
-const BLUETEN = [0xf4f3ea, 0xd9473a, 0xf4f3ea, 0x5f7fd0, 0xf0c33c, 0xe28bb6];
 const GRUEN = [0xffffff, 0xf2ffe6, 0xe4f2d8, 0xfff6da, 0xd6ecd0];
 
-/** Eine Pflanze an setze weiterreichen: Größe k, Höhe und Drehung etwas verschieden, farbe null: Gras. */
-function eine(rnd, setze, x, s, k, farbe) {
-  const hoch = k * (0.85 + rnd() * 0.35);
+/** Eine Pflanze an setze weiterreichen: Größe k, Höhe und Drehung etwas verschieden, art null: Gras. */
+function eine(rnd, setze, x, s, k, art = null) {
+  const breit = art ? k * art.gross : k;
+  const hoch = breit * (0.85 + rnd() * 0.35);
   const rot = rnd() * 6.3;
-  const ton = GRUEN[Math.floor(rnd() * GRUEN.length)];
-  setze(farbe !== null, x, s, k, hoch, rot, farbe === null ? ton : farbe);
+  const farben = art ? art.farben : GRUEN;
+  setze(art && art.form, x, s, breit, hoch, rot, farben[Math.floor(rnd() * farben.length)]);
 }
 
 /**
  * Wo Büschel und Blumen stehen, auf einer Seite (−1 links, +1 rechts) von s0 bis s1: kleine dicht an der Kante des
  * Asphalts, Horste am äußeren Rand des gemähten Streifens und lockerer in der Wiese dahinter. In Flecken, nicht als
- * Teppich: Wo die langsame Welle hoch steht, wächst mehr, und in manchen blüht es, je Fleck in einer Farbe.
- * asphalt(s, side), rand(s, side): Kante der Fahrbahn und äußerer Rand des gemähten Streifens. setze(blume, x, s, Breite,
- * Höhe, Drehung, Farbe) prüft, ob der Platz frei ist, und stellt die Pflanze hin.
+ * Teppich: Wo die langsame Welle hoch steht, wächst mehr, und in manchen blüht es, je Fleck eine Art.
+ * asphalt(s, side), rand(s, side): Kante der Fahrbahn und äußerer Rand des gemähten Streifens. flor: was in der Gegend
+ * blüht (xxl/wiesenflor.js). setze(form, x, s, Breite, Höhe, Drehung, Farbe) prüft, ob der Platz frei ist, und stellt die
+ * Pflanze hin, form: die der Blume oder null.
  */
-export function grasRand(rnd, s0, s1, side, asphalt, rand, setze) {
+export function grasRand(rnd, s0, s1, side, asphalt, rand, flor, setze) {
   const w0 = side * 1.7;
   // an der Kante des Asphalts
-  for (let s = s0 + rnd() * 0.4; s < s1; s += 0.22 + rnd() * 0.5) eine(rnd, setze, asphalt(s, side) + side * (0.08 + rnd() * rnd() * 0.9), s, 0.3 + rnd() * 0.3, null);
+  for (let s = s0 + rnd() * 0.4; s < s1; s += 0.22 + rnd() * 0.5) eine(rnd, setze, asphalt(s, side) + side * (0.08 + rnd() * rnd() * 0.9), s, 0.3 + rnd() * 0.3);
   // Horste
   for (let s = s0 + rnd() * 0.3; s < s1; s += 0.22 + rnd() * 0.36) {
     const fleck = 0.5 + 0.5 * Math.sin(s * 0.19 + w0) * Math.sin(s * 0.071 + 2.1 * w0);
@@ -213,14 +160,14 @@ export function grasRand(rnd, s0, s1, side, asphalt, rand, setze) {
     const q = rnd();
     const x = rand(s, side) + side * (q < 0.42 ? -1.9 + rnd() * 2.4 : q < 0.76 ? 0.5 + rnd() * 3.5 : 4 + rnd() * 12);
     const k = 0.75 + rnd() * 0.6;
-    const blueht = Math.sin(s * 0.043 + 5 * w0) * Math.sin(s * 0.13 + w0) > 0.02;
-    const farbe = blueht ? BLUETEN[(Math.floor(s / 37) + (side > 0 ? 3 : 0)) % BLUETEN.length] : null;
+    const { arten, ab } = flor;
+    const art = Math.sin(s * 0.043 + 5 * w0) * Math.sin(s * 0.13 + w0) > ab ? arten[(Math.floor(s / 37) + (side > 0 ? arten.length >> 1 : 0)) % arten.length] : null;
     const n = 1 + Math.floor(rnd() * 4);
     for (let i = 0; i < n; i++) {
       const w = rnd() * 6.3;
       const r = i === 0 ? 0 : (0.2 + rnd() * 0.3) * k;
       const s2 = Math.min(s1, Math.max(s0, s + Math.cos(w) * r));
-      eine(rnd, setze, x + Math.sin(w) * r, s2, i === 0 ? k : k * (0.5 + rnd() * 0.35), farbe !== null && rnd() < 0.5 ? farbe : null);
+      eine(rnd, setze, x + Math.sin(w) * r, s2, i === 0 ? k : k * (0.5 + rnd() * 0.35), art && rnd() < 0.5 ? art : null);
     }
   }
 }
@@ -228,7 +175,7 @@ export function grasRand(rnd, s0, s1, side, asphalt, rand, setze) {
 /** Kleine Büschel am Fuß der Mittelplanke (Mitte x, bis zum Asphalt breit Meter), wo kein Mäher hinkommt. */
 export function grasMitte(rnd, s0, s1, x, breit, setze) {
   for (const side of [-1, 1]) {
-    for (let s = s0 + rnd(); s < s1; s += 0.5 + rnd() * 1.1) eine(rnd, setze, x + side * breit * (0.35 + rnd() * 0.45), s, 0.34 + rnd() * 0.26, null);
+    for (let s = s0 + rnd(); s < s1; s += 0.5 + rnd() * 1.1) eine(rnd, setze, x + side * breit * (0.35 + rnd() * 0.45), s, 0.34 + rnd() * 0.26);
   }
 }
 
@@ -239,6 +186,6 @@ export function grasFuss(rnd, x, s, r, setze) {
   for (let i = 0; i < n; i++) {
     const w = w0 + ((i + rnd() * 0.6) / n) * Math.PI * 2;
     const q = r + rnd() * 0.3;
-    eine(rnd, setze, x + Math.sin(w) * q, s + Math.cos(w) * q, 0.55 + rnd() * 0.5, null);
+    eine(rnd, setze, x + Math.sin(w) * q, s + Math.cos(w) * q, 0.55 + rnd() * 0.5);
   }
 }

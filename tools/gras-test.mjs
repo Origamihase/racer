@@ -1,7 +1,8 @@
 // Prüfstand Gras und Wiesenblumen am Straßenrand („Grafik weiter verbessern“, 22.12.2026, Teil 6).
 //   node tools/gras-test.mjs
 // Vorher lag die Wiese als glatte Fläche bis an den Asphalt, und die Bäume steckten in ihr wie in einem Brett. Jetzt wachsen
-// dort Büschel und Blumen (world/gras.js), geplant nur rund um den Wagen (world/xxl/saum.js). Geprüft ohne Grafikkarte:
+// dort Büschel (world/gras.js) und Blumen (world/kit/wiesenblumen.js), geplant nur rund um den Wagen (world/xxl/saum.js); was
+// in welcher Gegend blüht, prüft bodenfarbe-test. Geprüft ohne Grafikkarte:
 //  1. Die Form: Alles steht mit dem Fuß auf dem Boden, und die einfache Form der Ferne sieht aus wie die nahe.
 //  2. Farbe und Ferne, gerechnet mit dem Text des Shaders: am Fuß die Farbe der Wiese darunter, ab FERN steht nichts mehr.
 //  3. Die Durchgänge: kein Schatten, nichts im Seitenfenster, im Rückspiegel nur die einfache Form, im Hauptbild alles,
@@ -13,7 +14,8 @@ import { makeWorld, ziele, THREE } from './lib/xxlwelt.mjs';
 import { rechner } from './lib/glsl.mjs';
 import { flaechen } from './lib/boden.mjs';
 
-const { NAH, FERN, FORMEN, grasGeo, blumenGeo, grasMaterial } = await import('../src/world/gras.js');
+const { NAH, FERN, FORMEN, grasGeo, grasMaterial } = await import('../src/world/gras.js');
+const { BLUMENFORMEN, blumenGeo } = await import('../src/world/kit/wiesenblumen.js');
 const { Saum, BEET, VOR, HINTER } = await import('../src/world/xxl/saum.js');
 const { WIND_TAKT_Z } = await import('../src/world/wind.js');
 const { PROP, STRIDE } = await import('../src/world/xxl/forest.js');
@@ -32,7 +34,7 @@ const ok = (cond, msg) => {
 const liste = (l, n = 4) => `${l.length}: ${l.slice(0, n).join(' · ')}`;
 
 // --- 1. Die Form --------------------------------------------------------------------------------------------------------
-const formen = [['Gras', grasGeo()], ['Blumen', blumenGeo()]];
+const formen = [['Gras', grasGeo()], ...BLUMENFORMEN.map((f) => [`Blumen ${f}`, blumenGeo(f)])];
 for (const [name, g] of formen) {
   const [nah, weit, fern] = g.userData.formen;
   ok(nah && weit && !fern, `${name}: Es gibt nicht genau eine nahe und eine einfache Form`);
@@ -89,7 +91,7 @@ let sicht; // bis hierher (m) ist ein Büschel mehr als ein Strich am Boden
   // Farbe des Bodens am Fuß: dieselbe Kachel an derselben Stelle wie die Wiese des Spiels
   const boden = X.ground.mesh;
   X.ground.update(1234.5, 0.6);
-  const kachel = /vGras = uGroundTint \* textureLod\( uGroundMap, (vec2\(.+\)), 3\.0 \)\.rgb;/.exec(V);
+  const kachel = /vGras = uBoden \* \( uGroundTint \* textureLod\( uGroundMap, (vec2\(.+\)), 3\.0 \)\.rgb \);/.exec(V);
   ok(kachel, 'Der Halm fragt nicht nach der Farbe des Bodens an seinem Fuß');
   const uv = kachel ? rechner(`vec2 k() { return ${kachel[1]}; }`, 'k') : () => [0, 0];
   const { position: P, uv: UV } = boden.geometry.attributes;
@@ -486,7 +488,7 @@ ok(wuerfe === 0, `Das Gras zieht ${wuerfe} Zahlen aus der Zufallsfolge des Spiel
   ok(einer.saum.netze.every((m) => !m || m.count === 0), 'Ein zurückgegebener Rahmen behält sein Gras');
   const g = new THREE.Group();
   const muster = X.saum.muster(g);
-  ok(muster.netze.every((m) => m?.count === 1) && muster.group.position.y < -10, 'Das Muster fürs Aufwärmen zeigt nicht je ein Büschel und eine Blume: Ihr Programm entstünde erst unterwegs');
+  ok(muster.netze.every((m) => m?.count === 1) && muster.group.position.y < -10, 'Das Muster fürs Aufwärmen zeigt nicht von jeder Sorte eine Pflanze: Ihr Programm entstünde erst unterwegs');
 }
 
 console.log(`Gras: ${checks} Prüfungen, ${fails} Fehler (${gesehen} Büschel auf ${(p.s / 1000).toFixed(0)} km, ${nackt.baeume} Bäume)`);

@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { W } from '../../curve.js';
 import { BRIDGE } from '../../map/crossings.js';
 import { riverWater, mitUfer } from '../kit/river.js';
-import { meadowTexture, GROUND_Y } from './ground.js';
+import { meadowTexture, bodenTon, GROUND_Y } from './ground.js';
 import { terrainAt, uferVon } from './bridgeplan.js';
 import { bandsOf, centreline, ARM_STATIONS } from './bandplan.js';
 import { NAH, Raten } from './raten.js';
@@ -239,7 +239,7 @@ export class RiverBands {
   constructor(kit, bankMat, plugMat, raten = new Raten()) {
     this.kit = kit;
     this.raten = raten;
-    this.bankMat = bankMat || W.lambert({ map: meadowTexture(undefined, 57), vertexColors: true });
+    this.bankMat = bankMat || bodenTon(W.lambert({ map: meadowTexture(undefined, 57), vertexColors: true }));
     this.plugMat = plugMat || this.bankMat;
     this.items = new Map(); // Schlüssel → { key, b, sec, frame, group, arms: [A, B], reach, hidden, bau }
     this.want = new Set();
