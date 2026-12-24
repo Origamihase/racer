@@ -1,5 +1,17 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 7 am 24.12.2026
+
+Ausgangspunkt ist [#483](https://github.com/Origamihase/racer/pull/483) bei `512d72fd`. Die [Auslieferung](https://github.com/Origamihase/racer/actions/runs/51663356504) und die abgerufene Spieldatei stimmen mit dem lokalen Build überein.
+
+- **BrunnenTV Sport** Der Eigentümer hat für die mitfahrende Kamera ausdrücklich „Den geparkten Tesla mit leerem Fahrersitz zeigen“ gewählt. In `b9059e6a` bleibt der Wagen auf seiner Parkposition. Nur während des Laufs ist der Fahrer im Sitz ausgeblendet. Die Kamera schwenkt weich an den Außenspiegeln vorbei. Beim Ende und beim Abbruch sitzt Mini Adam wieder im Wagen. Normale Folgen und der Bildausschnitt fürs Album bleiben erhalten. Geprüft an allen 427 Orten, auch die Einblendung „Schöner Brunnen“, schräges Parken und Spiegelungen auf nasser Straße.
+- **Sicht am Platz** Der Dunst für den Innenspiegel verdeckte die Straße hinter dem Brunnen und den Läden. In `302c4a8f` reicht die Sicht der Außenkamera bei trockenem Wetter bis 290 m. Gegenverkehr bleibt bis 300 m. Spiegel, Fahrt und voller Regen behalten ihre bisherigen Werte. `dunst` und `gegenverkehr` prüfen alle Orte. Kahle Rückseiten und fehlende Bebauung bleiben für den nächsten Schritt offen.
+- **Mitleidskauf** `96670e2e` zeigt die Karte am Lesegerät. Grün und der kurze Bestätigungston folgen der Buchung. Am Kaugummiautomaten bleibt die Münze. In `ec3713f6` hat der Würfel in Hannover jede Zahl von 1 bis 100 einmal. `marktkauf` und `platzladen` prüfen Griff, Zeitpunkt, Preis und Beschriftung.
+- **Streifenwagen** Die bisherige Mütze sah hinter der Scheibe wie Haar aus. `2563cf1a` gibt beiden Polizisten Schirmmützen mit hellem Band. `autobau` prüft beide Formen und die Geometriegrenzen. Die 31 anderen Fahrzeugnetze stimmen im unabhängigen Vergleich überein.
+- **Beiträge von Claude** [#484](https://github.com/Origamihase/racer/pull/484) bei `41880ca3` stabilisiert Fenster in Kurven und schließt Baumkronen. Bei der Gegenprobe an 141 Haus- und Kirchennetzen passten auch in engen Kurven alle Punkte in ihre Hüllen. [#485](https://github.com/Origamihase/racer/pull/485) bei `ce7b1f98` zählt bei Lava bis null und spricht das Ergebnis aus. `lava` und `testlauf6` grün.
+
+Die einzelnen Änderungen an Sport, Dunst, Karte, Würfel und Streifenwagen sind mit drei Verschiebungen geprüft. Für die Kombination gelten die vollständigen Prüfungen des gemeinsamen Laufs. Offen bleibt die getrennte Suche nach [kurz aufblitzender Wiese](https://github.com/Origamihase/racer/issues/305#issuecomment-8045920658).
+
 ## Gemeinsamer Lauf 6 am 24.12.2026
 
 [#479](https://github.com/Origamihase/racer/pull/479) ist bei `c3f84440` [online](https://github.com/Origamihase/racer/actions/runs/51657102068). Die abgerufene Spieldatei ist identisch mit dem lokalen Build. Im [nächsten Lauf](https://github.com/Origamihase/racer/issues/305#issuecomment-8044405741) kommen diese Änderungen zusammen.
