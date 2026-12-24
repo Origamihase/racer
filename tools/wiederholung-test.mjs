@@ -652,23 +652,29 @@ const ok = (cond, msg) => {
 
 // --- 11. Sammelaktionen ---------------------------------------------------------------------------------------------
 // (Code-Audit 11 R66-A12, 23.12.2026, beim Mitlesen eines Streams an Heiligabend gefunden: »Ehrenrunde der Polizei Gifhorn«
-// um 4:13 und gleich wieder um 4:47, dasselbe noch einmal um 26:39 und 30:02)
+// um 4:13 und gleich wieder um 4:47, dasselbe noch einmal um 26:39 und 30:02). Die Ehrenrunde gibt es nur auf der Autobahn
+// (R78-A16): in der Stadt, wo jeder Stream beginnt, die drei anderen, danach alle vier.
 {
   for (const seed of [1, 2, 3]) {
     const S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
     const g = S.game;
-    const ids = [];
-    for (let i = 0; i < 40; i++) {
-      // die nächste gleich, statt nach drei bis vier Minuten und erst, wenn der Chat die letzte voll hat
-      g.sammel = null;
-      g.T.sammel = 0;
-      for (let k = 0; k < 600 && !g.sammel; k++) S.step(0.2);
-      if (g.sammel) ids.push(g.sammel.id);
+    for (const wo of ['Stadt', 'Autobahn']) {
+      for (let k = 0; k < 3000 && !!g.offAutobahn !== (wo === 'Stadt'); k++) S.step(0.2);
+      const ids = [];
+      for (let i = 0; i < 40; i++) {
+        // die nächste gleich, statt nach drei bis vier Minuten und erst, wenn der Chat die letzte voll hat
+        g.sammel = null;
+        g.T.sammel = 0;
+        for (let k = 0; k < 600 && !g.sammel; k++) S.step(0.2);
+        if (g.sammel) ids.push(g.sammel.id);
+      }
+      const name = `Sammelaktionen, ${wo}, Keim ${seed}`;
+      ok(ids.length === 40 && !!g.offAutobahn === (wo === 'Stadt'), `${name}: nur ${ids.length} von 40 begannen, prüft der Abschnitt noch?`);
+      const zweimal = ids.filter((id, i) => i && id === ids[i - 1]);
+      ok(!zweimal.length, `${name}: ${zweimal.length}-mal dieselbe gleich noch einmal (${zweimal.slice(0, 3).join(', ')})`);
+      const soll = SAMMELAKTIONEN.map((a) => a.id).filter((id) => wo === 'Autobahn' || id !== 'polizei');
+      ok([...new Set(ids)].sort().join() === soll.sort().join(), `${name}: Es kamen ${[...new Set(ids)].sort().join(', ')}, und nicht ${soll.join(', ')}`);
     }
-    ok(ids.length === 40, `Sammelaktionen, Keim ${seed}: nur ${ids.length} von 40 begannen, prüft der Abschnitt noch?`);
-    const zweimal = ids.filter((id, i) => i && id === ids[i - 1]);
-    ok(!zweimal.length, `Sammelaktionen, Keim ${seed}: ${zweimal.length}-mal dieselbe gleich noch einmal (${zweimal.slice(0, 3).join(', ')})`);
-    ok(new Set(ids).size === SAMMELAKTIONEN.length, `Sammelaktionen, Keim ${seed}: ${new Set(ids).size} von ${SAMMELAKTIONEN.length} kamen vor`);
   }
   console.log(`Sammelaktionen: ${SAMMELAKTIONEN.length}, nie dieselbe zweimal hintereinander`);
 }
