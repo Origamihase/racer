@@ -30,7 +30,7 @@ import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, luft, pflan
 import { ABSTAND, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
 import { KIRCHEN } from './kit/dorfkirchen.js';
 import { dorfStoff } from './kit/dorfstoff.js';
-import { BACK, LAYER } from './xxl/ground.js';
+import { BACK, LAYER, bodenTon } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
 import { schriftNeu, schriftTextur } from '../schrift.js';
 
@@ -278,7 +278,7 @@ export class Scenery {
       dark: W.std({ color: 0x2a2b2e, roughness: 0.7 }),
       white: W.std({ color: 0xf2f2ef, roughness: 0.6 }),
       orange: W.std({ color: 0xe86b12, roughness: 0.6 }), // Notrufsäule: Signalfarbe, ohne Stilfilter
-      grass: W.lambert({ map: grassTexture() }), // wie das Bankett an der Fahrbahn (auch bei Regen gleich dunkel)
+      grass: bodenTon(W.lambert({ map: grassTexture() })), // wie das Bankett an der Fahrbahn (auch bei Regen gleich dunkel)
       stone: W.matt({ color: 0xa79e8e, roughness: 0.95 }),
       water: W.std({ color: 0x9ccfff, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.55, envMapIntensity: 1.5 }),
       redRoof: W.matt({ color: 0xa3402a }),

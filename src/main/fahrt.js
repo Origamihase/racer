@@ -99,7 +99,7 @@ export function xxlHorizon(snap = false) {
   if (!sk) return;
   horizonAt.x = P.x;
   horizonAt.y = P.y;
-  m.sky.setSkyline(sk, snap);
+  m.sky.setSkyline(sk, snap, m.xxl.bodenfarbe.jetzt());
 }
 /**
  * Läuft gerade eine Szene, die Mini Adams Wagen von außen zeigt (Ladestopp, BrunnenTV, Kaugummiautomat, Marktstand)?

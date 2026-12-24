@@ -176,6 +176,8 @@ export const PUTZ = {
   kraeftig: [0xf08a5d, 0xf6d06a, 0x5fbfb4, 0xe86f7c, 0xf2a7b8, 0x8fc3e8, 0xf4ecdc],
   japanisch: [0xf2efe6, 0xe9e4d8, 0xdcd8cf, 0xe8e0cc, 0xcfcabf],
 };
+/** Gras am Boden der Gegenden (xxl/bodenfarbe.js), je [Rot je Grün im Satellitenbild, Farbe]: von der satten Weide bis zum Stroh. */
+export const HALM = { satt: [0.66, 0x62aa42], trocken: [[0.95, 0x92b24c], [1.1, 0xb2b25a], [1.35, 0xd2b872]] };
 /** Zäune, Mauern und Blüten der Vorgärten (xxl/vorgarten.js). */
 export const GARTENFARBEN = {
   laub: [0xffffff, 0xeef4dc, 0xdfeacb, 0xf4f0d2],

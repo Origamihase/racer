@@ -140,7 +140,9 @@ vec3 flur(vec3 farbe, vec2 q, vec2 schief, float px) {
   vec2 r = g - z;
   float t = wurf(z, 88.0);
   vec3 ton = t < 0.42 ? vec3(0.86, 0.72, 0.48) : t < 0.68 ? vec3(1.3, 0.8, 0.45) : t < 0.86 ? vec3(0.58, 0.62, 0.5) : vec3(2.1, 0.86, 0.55);
-  vec3 c = farbe * ton;
+  // wo der Boden Stroh und Erde zeigt (xxl/bodenfarbe.js), liegt kaum ein Feld und wächst keine Hecke
+  float gruen = smoothstep(0.95, 1.6, farbe.g / max(farbe.r, 0.001));
+  vec3 c = farbe * mix(vec3(1.0), ton, 0.3 + 0.7 * gruen);
   vec2 s = step(0.5, r);
   vec2 rand = min(r, 1.0 - r) * vec2(130.0, 42.0);
   float laengs = wurf(vec2(z.x, z.y + s.y + 700.0), 88.0);
@@ -149,7 +151,7 @@ vec3 flur(vec3 farbe, vec2 q, vec2 schief, float px) {
   float weg = step(wurf(vec2(floor(z.x / 4.0), z.y + s.y + 400.0), 22.0), 0.16) * (1.0 - smoothstep(1.0, 1.0 + weich, rand.y));
   c = mix(c, vec3(0.5, 0.44, 0.3), weg * 0.7);
   float hecke = max(step(quer, 0.36) * (1.0 - smoothstep(1.6, 1.6 + 1.6 * weich, rand.x)), step(laengs, 0.36) * (1.0 - weg) * (1.0 - smoothstep(1.4, 1.4 + 1.4 * weich, rand.y)));
-  return mix(c, vec3(0.04, 0.16, 0.045), hecke);
+  return mix(c, vec3(0.04, 0.16, 0.045), hecke * gruen);
 }
 
 // Höfe in den Wiesen: Lage zum Fuß des nächsten Hauses in Metern (x längs, y hoch); z = 0 kein Haus, 1 von der Traufe,

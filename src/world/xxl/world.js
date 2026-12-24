@@ -17,7 +17,8 @@ import { Trip, J, R as rampR } from '../../game/trip.js';
 import { hashString, mulberry32 } from '../../util.js';
 import { rufe } from '../../ui/errorbox.js';
 import { FramePool } from './frames.js';
-import { Ground, LAYER, HOLES, blendGround } from './ground.js';
+import { Ground, BODEN, LAYER, HOLES, blendGround } from './ground.js';
+import { Bodenfarbe } from './bodenfarbe.js';
 import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H, crossSection, curveShift, linShift, stubOf } from './roadkit.js';
 import { sunUniforms } from '../../curve.js';
 import { Towns } from './towns.js';
@@ -87,6 +88,8 @@ export class XxlWorld {
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt
     scenery.gantryTexts = (s) => this.gantryTexts(s);
     this.ground = new Ground(this.root);
+    // seine Farbe in der Gegend, durch die der Wagen gerade fährt (bodenfarbe.js)
+    this.bodenfarbe = new Bodenfarbe(BODEN);
     // das Bankett der Autobahn läuft in den Boden aus (Anteil xxlG aus road.js zonePatch)
     blendGround(road.grassMat, 'xxlG');
     this.frames = new FramePool(this.root);
@@ -238,6 +241,7 @@ export class XxlWorld {
     }
     this.frames.byId.forEach(this.placeView);
     this.ground.update(s, wet);
+    this.bodenfarbe.update(T, s);
     this.mats.setWet(wet);
     this.towns.update(s, this.shear, time, wet, T.cur);
     this.licht.update(s, sunUniforms.uLampe.value > 0 ? this.anschluesse.lichter(s, this.shear, this.towns.lichter(s, this.shear)) : []);

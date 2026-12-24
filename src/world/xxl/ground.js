@@ -39,7 +39,14 @@ export const LAYER = {
 
 // Bankette laufen in den Boden aus: dieselbe Kachel an derselben Stelle wie der Boden (Lage vor der Krümmung, wie die
 // Flusslöcher), Ton und Nässe von dessen Material. Gesetzt von Ground; die Kachel gleitet mit ihm (offset = s / TILE).
-const BLEND_U = { uGroundMap: { value: null }, uGroundOff: { value: 0 }, uGroundTint: { value: new THREE.Color(1, 1, 1) } };
+// uBoden: die Farbe des Bodens in der Gegend (bodenfarbe.js). Die Kachel zeigt grüne Wiese, die Matrix macht daraus das Gras,
+// das Stroh oder die Erde, die dort liegen; als Einheitsmatrix bleibt die Wiese, wie sie ist. Jede Fläche mit einer Kachel
+// der Wiese rechnet mit ihr (blendGround, grasBoden, bodenTon), sonst stünde eine Naht im Gras.
+const BLEND_U = {
+  uGroundMap: { value: null }, uGroundOff: { value: 0 }, uGroundTint: { value: new THREE.Color(1, 1, 1) }, uBoden: { value: new THREE.Matrix3() },
+};
+export const BODEN = BLEND_U.uBoden.value;
+const GEGEND_GLSL = 'diffuseColor.rgb = uBoden * diffuseColor.rgb;';
 /**
  * Material auf den Boden überblenden: share ist ein GLSL-Ausdruck (0 = eigenes Gras, 1 = genau der Boden), attr: der
  * Anteil kommt je Ecke aus dem Attribut aGround (sonst aus dem Fragment-Code davor, z. B. road.js zonePatch).
@@ -52,11 +59,25 @@ export function blendGround(material, share, attr = false) {
     Object.assign(sh.uniforms, BLEND_U);
     sh.vertexShader = (attr ? 'attribute float aGround;\nvarying float vGround;\n' : '') + 'uniform float uGroundOff;\nvarying vec2 vGroundUv;\n'
       + sh.vertexShader.replace(HOLE_AT, HOLE_AT + `\nvGroundUv = vec2(cwPos.x / ${TILE.toFixed(1)}, -cwPos.z / ${TILE.toFixed(1)} + uGroundOff);` + (attr ? '\nvGround = aGround;' : ''));
-    sh.fragmentShader = (attr ? 'varying float vGround;\n' : '') + 'uniform sampler2D uGroundMap;\nuniform vec3 uGroundTint;\nvarying vec2 vGroundUv;\n'
+    sh.fragmentShader = (attr ? 'varying float vGround;\n' : '') + 'uniform sampler2D uGroundMap;\nuniform vec3 uGroundTint;\nuniform mat3 uBoden;\nvarying vec2 vGroundUv;\n'
       + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-  diffuseColor.rgb = mix(diffuseColor.rgb, uGroundTint * texture2D(uGroundMap, vGroundUv).rgb, clamp(${share}, 0.0, 1.0));`);
+  diffuseColor.rgb = mix(diffuseColor.rgb, uGroundTint * texture2D(uGroundMap, vGroundUv).rgb, clamp(${share}, 0.0, 1.0));
+  ${GEGEND_GLSL}`);
   };
   material.customProgramCacheKey = () => key.call(material) + '|boden';
+  return material;
+}
+
+/** Eine Fläche, deren Kachel die Wiese ist (Dämme, Ufer, der Boden selbst), nimmt die Farbe der Gegend an. */
+export function bodenTon(material) {
+  const base = material.onBeforeCompile;
+  const key = material.customProgramCacheKey;
+  material.onBeforeCompile = (sh, renderer) => {
+    base(sh, renderer);
+    sh.uniforms.uBoden = BLEND_U.uBoden;
+    sh.fragmentShader = 'uniform mat3 uBoden;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n  ${GEGEND_GLSL}`);
+  };
+  material.customProgramCacheKey = () => key.call(material) + '|gegend';
   return material;
 }
 
@@ -70,8 +91,8 @@ export function grasBoden(material) {
   material.onBeforeCompile = (sh, renderer) => {
     base(sh, renderer);
     Object.assign(sh.uniforms, BLEND_U);
-    sh.vertexShader = 'uniform sampler2D uGroundMap;\nuniform float uGroundOff;\nuniform vec3 uGroundTint;\nvarying vec3 vGras;\n'
-      + sh.vertexShader.replace(HOLE_AT, HOLE_AT + `\nvGras = uGroundTint * textureLod( uGroundMap, vec2( cwFuss.x / ${TILE.toFixed(1)}, -cwFuss.z / ${TILE.toFixed(1)} + uGroundOff ), 3.0 ).rgb;`);
+    sh.vertexShader = 'uniform sampler2D uGroundMap;\nuniform float uGroundOff;\nuniform vec3 uGroundTint;\nuniform mat3 uBoden;\nvarying vec3 vGras;\n'
+      + sh.vertexShader.replace(HOLE_AT, HOLE_AT + `\nvGras = uBoden * ( uGroundTint * textureLod( uGroundMap, vec2( cwFuss.x / ${TILE.toFixed(1)}, -cwFuss.z / ${TILE.toFixed(1)} + uGroundOff ), 3.0 ).rgb );`);
     sh.fragmentShader = 'varying vec3 vGras;\n' + sh.fragmentShader;
   };
   material.customProgramCacheKey = () => key.call(material) + '|grasboden';
@@ -190,7 +211,7 @@ for (int i = 0; i < ${HOLES}; i++) {
 export class Ground {
   constructor(parent) {
     this.tex = meadowTexture();
-    this.mat = W.lambert({ map: this.tex, ...LAYER.ground });
+    this.mat = bodenTon(W.lambert({ map: this.tex, ...LAYER.ground }));
     BLEND_U.uGroundMap.value = this.tex;
     BLEND_U.uGroundTint.value = this.mat.color;
     // Flussbänder im Raum vor der Krümmung (siehe loecher); Breite 0 = kein Loch
@@ -229,12 +250,12 @@ export class Ground {
   }
 
   // Hinter der Kurve kann die zurückgefaltete Wiese der einzige Boden am Waldrand sein. Ihr zweiter
-  // Durchgang füllt nur Lücken der Welt. Löcher der Flüsse, Regenfarbe und die Textur gehören beiden.
+  // Durchgang füllt nur Lücken der Welt. Löcher der Flüsse, Regenfarbe, Gegend und die Textur gehören beiden.
   restWiese() {
-    const mat = W.lambert({
+    const mat = bodenTon(W.lambert({
       map: this.tex, transparent: true, depthWrite: false,
       stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: STENCIL_BACK, stencilWriteMask: 0,
-    });
+    }));
     mat.color = this.mat.color;
     this.bodenShader(mat, true);
     const rest = new THREE.Mesh(this.mesh.geometry, mat);
