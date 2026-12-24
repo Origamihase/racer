@@ -782,13 +782,38 @@ export function stillShot(f, r, fi, n) {
     }
     return false;
   };
+  // Hohe Figuren brauchen etwas Luft über dem Kopf. Ist die Spitze am oberen Rand, den Blick nur so
+  // weit anheben wie nötig. Die Mitte des Motivs bleibt sichtbar, der tiefe Blick wie in Darmstadt unverändert.
+  const bisZurSpitze = (b) => {
+    if (kind === 'tief' || !fi?.spitzen?.length) return b;
+    const dx = b.pos[0] - f.x;
+    const dz = b.pos[2] - f.z;
+    const d = Math.hypot(dx, dz);
+    const y = b.pos[1];
+    const halb = b.fov * Math.PI / 360;
+    const blick = Math.atan2(b.look[1] - y, d);
+    let oben = blick + halb;
+    for (const q of fi.spitzen) {
+      const [x, hoehe, z] = at(...q);
+      const tief = d - ((x - f.x) * dx + (z - f.z) * dz) / d;
+      oben = Math.max(oben, Math.atan2(Math.min(16, hoehe) + 0.18 - y, tief));
+    }
+    if (oben <= blick + halb) return b;
+    // Mindestens vier Grad unter der Bildmitte des Motivs. Keine Weitwinkelverzerrung bei hohen Fontänen.
+    const unten = Math.atan2(Math.min(0.5 * h, 1.6) - y, d) - Math.PI / 45;
+    const neu = Math.max(halb, (oben - unten) / 2);
+    if (neu > 32.5 * Math.PI / 180) return b;
+    return { ...b, look: at(0, y + d * Math.tan(oben - neu), 0), fov: neu * 360 / Math.PI };
+  };
   const erste = (winkel, bild) => {
     let ersatz;
     for (const nah of kind === 'vorn' ? [false, true] : [false]) {
       for (const a of winkel) {
         const b = bild(a, nah);
         if (!neben(b.pos)) continue;
-        if (ohneWagen(b)) return b;
+        const ganz = bisZurSpitze(b);
+        if (ohneWagen(ganz)) return ganz;
+        if (ganz !== b && ohneWagen(b)) return b;
         ersatz ??= b;
       }
     }

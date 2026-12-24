@@ -121,6 +121,10 @@ for (const p of places) {
       const mitte = winkel(Math.atan2(f.x - pos[0], f.z - pos[2]) - Math.atan2(look[0] - pos[0], look[2] - pos[2]));
       ok(mitte < quer(fov) - 5, `${im}: Der Brunnen steht ${mitte.toFixed(0)}° neben der Bildmitte`);
       ok(carOff(pos, look) > quer(fov), `${im}: Der Wagen steht im Bild`);
+      if (['Worms', 'Arles', 'Leipzig'].includes(p.name) && kind !== 'tief') {
+        const y = spitzeImBild({ a: pos, b: pos, look, fov }, 0, oben);
+        ok(y <= 1, `${im}: Spitze über dem Bildrand (${y.toFixed(2)})`);
+      }
       kamera.fov = fov;
       kamera.updateProjectionMatrix();
       kamera.position.fromArray(pos);

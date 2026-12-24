@@ -79,7 +79,7 @@ export function tvBegin(e) {
   r.seite = brunnenSeite(r.f.x, m.tesla.root.scale.x);
   const bau = fi && fi.r > 0 ? { r: fi.r, h: fi.h, spitzen: brunnenSpitzen(q.object, fi.r) } : {};
   r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, { ...bau, dreh: r.dreh, oneSided, posts, seite: r.seite }, r.plan, fin ? FINALE_CAMS : []);
-  Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi });
+  Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi: { ...fi, spitzen: bau.spitzen } });
   r.from.copy(m.camera.position);
   m.camera.getWorldDirection(r.fromLook).multiplyScalar(20).add(m.camera.position);
   if (!r.prop) {
