@@ -8,9 +8,10 @@ import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { emojisJetzt } from './emoji.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
-import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, touchTop, facecamWidth, FC_MIN_W, chatWidth, chatBottom, radFlaechen, radPlatz, wertungPlatz } from './sicht.js';
+import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, touchTop, facecamWidth, FC_MIN_W, chatWidth, chatBottom, radFlaechen, radPlatz, wertungPlatz, tafelMasse } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
 import { Gluecksrad } from './gluecksrad.js';
+import { AutomatenTafel } from './automatentafel.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { zufall } from '../zufall.js';
 import { vorOrt } from '../ortsform.js';
@@ -92,7 +93,7 @@ export function splitWait(line) {
  * Streifen – Code-Audit 11 R33-D1, 20.12.2026: In 1366 × 768, 1280 × 720, 1024 × 600 und 667 × 375 stand „© Keine
  * Rechte“ unter ihnen, zu lesen war ein „R“ über dem Tacho.)
  */
-const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .hud .gluecksrad, .touch button, .touch .tc-hint, #bildrate';
+const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .hud .gluecksrad, .hud .kg-tafel, .touch button, .touch .tc-hint, #bildrate';
 const RAHMEN_FREI_DT = 0.25;
 
 function fitStrip(strip) {
@@ -212,6 +213,8 @@ export class UI {
     this.droneHud = new DroneHud(this.hud);
     // das Glücksrad, das seltene (ui/gluecksrad.js): am linken Rand oder an Stelle des Chats (radPlatz)
     this.gluecksrad = new Gluecksrad(this.hud);
+    // die Tafel am Kaugummiautomaten: Regel, Drehscheibe, Stand und Ausgang (ui/automatentafel.js)
+    this.automatentafel = new AutomatenTafel(this.hud);
 
     // Funkloch: Der Stream ist weg – das steht dort, wo er fehlt, im Chat-Feld an Stelle der Nachrichten
     this.funklochEl = el('div', 'funkloch hidden', this.chatEl);
@@ -344,6 +347,11 @@ export class UI {
     // wo in der Folge BrunnenTV die Karte der Wertung steht (style.css .wertung)
     const platz = wertungPlatz(W, window.innerHeight, narrow);
     for (const p of ['ecke', 'streifen']) this.hud.classList.toggle('wertung-' + p, platz === p);
+    // … und die Tafel am Kaugummiautomaten (style.css .kg-tafel; auf dem Handy rückt auch die Pause über sie, darum --kg… an
+    // der Wurzel): ihre Maße, und wie weit rechts neben und unter ihrer Kante der Rand des Fensters ist
+    const K = tafelMasse(W, window.innerHeight, narrow);
+    for (const p of ['ecke', 'streifen']) this.hud.classList.toggle('tafel-' + p, K.platz === p);
+    for (const [k, v] of Object.entries({ x: K.left, y: K.top, b: K.width, h: K.height, rechts: W - K.left, unten: window.innerHeight - K.top })) this.root.style.setProperty('--kg-' + k, v + 'px');
     this.naviMax = Math.min(760, mid);
     this.fitStrips(true);
   }
@@ -755,6 +763,7 @@ export class UI {
     // (Audit 8, Befund C2, 16.12.2026: Herrn Schönnbruns Karte ging nur mit dem Ende der Folge (endBrunnenTV) – endete
     // der Stream mitten in der Folge, stand sie im nächsten am Rand, bis dessen erste Folge vorbei war)
     this.wertung(null);
+    this.automatentafel.reset();
     this.photoEl.classList.add('hidden');
     this.hintEl.classList.add('hidden');
     // Funkloch-Anzeige samt „● LIVE“-Schild zurück (eine Fahrt kann mitten im Funkloch enden)
@@ -1368,6 +1377,7 @@ export class UI {
     if (this.rahmenList.length) this.rahmenList = this.rahmenList.filter((r) => r.t > 0);
     if (this.rahmenList.length && (this.rahmenFreiT -= dt) <= 0) this.rahmenFrei();
     this.tickRad(dt, g);
+    this.automatentafel.update(g?.kaugummi?.tafel() ?? null);
 
     // Die Uhr der Reise neben LIVE: dieselbe wie auf dem Mittelbildschirm (Game.clock) – an ihr hängen die Ankunftszeit und „Sendezeit … (bis … Uhr)“ am Ende. Sie springt in jedem Bild
     // mit um, nicht erst mit den übrigen Zahlen: Auf geraffter Straße läuft sie schnell, und zwei Uhren, die eine

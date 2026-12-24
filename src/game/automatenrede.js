@@ -1,8 +1,8 @@
 // Was am Kaugummiautomaten gesprochen wird (der Eigentümer, 23.12.2026: „Bei der Szene für den Kaugummiautomaten wird
-// leider nichts per Sprache erklärt“). Bis dahin standen Wette, Taste und Ausgang nur am Rand und im Chat, zu hören war
-// höchstens „Schöner Automat. Automaten-TV?“. Jetzt erklärt das Sprachstudio, worum gewettet wird, wie man die Wette
-// annimmt, was ein Scambetrug ist, wie es schneller geht und wie es ausging. Mini Adam sagt dazu, was Adam an echten
-// Automaten gesagt hat.
+// leider nichts per Sprache erklärt“; am 24.12.2026 zu den Minispielen dort: „Sie sollten aber noch überarbeitet und besser
+// erklärt werden.“). Das Sprachstudio sagt, was zu tun ist und wann man drückt, gibt einen Tipp, wenn es zweimal gleich
+// schiefgeht, und sagt den Ausgang an; auf der Tafel (ui/automatentafel.js) steht dasselbe. Mini Adam sagt dazu, was Adam
+// an echten Automaten gesagt hat.
 //
 // Belege (Wissensarchiv):
 // - YouTube SCftwqZKT1U (Rosenmontag in Fulda, 12.02.2024) 1:34 „Kaugummiautomat haben wir hier“, 1:36 „Partypeople, es
@@ -10,16 +10,19 @@
 //   sich gut“, 1:42 „Es dreht sich gut, aber es ist nichts passiert“, 1:47 „Es ist ein Scambetrugsautomat“, 1:54
 //   „Scambetrug direkt beim ersten Mal, Partypeople“, 1:57 „50 Cent komplett verschenkt. Wir gehen nochmal in die zweite
 //   Runde, einfach nur des Spaßes wegen“, 2:17 „Okay, wir drehen nochmal“, 2:20 „Doppelter Scambetrug“.
-// - YouTube t0DozIeITSU (Hameln, 09.03.2025) 28:39 „Nein, der Automat ist leer“, 28:44 „Bitte, bitte. Das war doch nur ein
-//   Defekt“, 28:49 „Er ist immer noch leer“: für die rechte Säule in Alsfeld, aus der nie etwas kommt.
+// - YouTube 55LaX28PTu4 (Orlando, Stream vom 25.01.2024: Automaten, an denen es auf den richtigen Moment ankommt) 7:29 „Ja,
+//   gewonnen! Jackpot!“, 8:20 „Ich drehe, ich drehe langsam“, 13:41 „Einmal zu früh, einmal zu spät, bedeutet jetzt genau
+//   richtig, oder?“, 13:49 „Ich hab es aber auch einfach nicht drauf“, 16:07 „Das geht nicht. Nicht geschafft, okay“.
+// - YouTube t0DozIeITSU (Hameln, 09.03.2025) 28:39 „Nein, der Automat ist leer“: für die rechte Säule in Alsfeld, aus der
+//   nie etwas kommt.
 // - Wiki, 24.03.2022 (Dillich): „Ein Scambetrug liegt vor, wenn trotz eingeworfener Münze kein Automateninhalt gezogen
 //   werden kann“; gewettet wurde mit Kanalpunkten; gleich zu Beginn kamen zwei Kaugummis auf einmal. Die echten Automaten:
 //   world/xxl/kaugummi.js.
 //
-// Gesprochen wird ein Satz nach dem anderen und neben den Ziehungen her. Nur an drei Stellen wartet die Runde
-// (kaugummi.js KG), und nur, wenn man die Stimmen hört: bis die Wette vorgelesen ist, bei einer einzigen Ziehung bis man
-// die Frage kennt, und bis der Ausgang zu hören ist. Hupe und K kürzen ab. Was erklärt ist, erklärt das Studio im selben
-// Stream nicht noch einmal.
+// Gesprochen wird ein Satz nach dem anderen und neben den Ziehungen her. Nur an zwei Stellen wartet die Runde
+// (kaugummi.js KG), und nur, wenn man die Stimmen hört: bis erklärt ist, was zu tun ist, und bis der Ausgang zu hören ist.
+// Ein Druck kürzt die Erklärung ab. Wer eine Wette schon kennt, hört nur noch ihr Ziel, und was erklärt ist, erklärt das
+// Studio im selben Stream nicht noch einmal.
 import { SCHOENNBRUN, VOICES, fillTemplate } from '../data.js';
 import { fmtEuro, fmtCent } from '../util.js';
 import { estimateSpeech } from '../speech.js';
@@ -30,46 +33,40 @@ import { KAMMER } from '../world/xxl/kaugummi.js';
  * Takt der Sätze (Sekunden): auf – so lange nach K setzt Mini Adam ein (das Bild blendet gerade auf) · auftakt – so lange
  * darf dieser Satz auf jemanden warten, der noch ausredet, sonst ist gleich die Wette dran · pause – zwischen zwei Sätzen ·
  * laenger – so viel langsamer als geschätzt darf eine echte Stimme sein · prompt – so lange passt eine Reaktion auf eine
- * Ziehung noch, vor dem Ausgang nur noch schluss · frage – so lange vor dem Ende der Frage darf die einzige Ziehung der
- * ersten Wette beginnen (die Münze fällt, die Farbe kommt erst danach) · dreht – so lange nach der ersten Münze hat er den Dreh raus · hilfe – so lange
- * drückt im Geschicklichkeitsspiel niemand K, bis das Studio es noch einmal sagt · letzte – so viele Sekunden vor seinem
- * Ende zählt es an · ausgang – so lange ist der Ausgang zu hören, bevor Mini Adam wieder einsteigt.
+ * Ziehung noch, ein Tipp zum Zielen rat, vor dem Ausgang nur noch schluss, und Mini Adams letztes Wort vor ihm nur gleich ·
+ * dreht – so lange nach dem Start hat er den Dreh raus · tipp – so lange hält ein Tipp vor · eilig – läuft die Uhr der Runde
+ * kürzer, erklärt das Studio nebenher nichts: Da braucht man seine Tipps · letzte – so viele Sekunden vor dem Ende zählt es
+ * die Uhr an · ausgang – so lange ist der Ausgang zu hören, bevor Mini Adam wieder einsteigt.
  */
-export const REDE = { auf: 0.5, auftakt: 2.4, pause: 0.25, laenger: 2.5, prompt: 2.5, schluss: 2, frage: 1, dreht: 3.2, hilfe: 3.5, letzte: 10, ausgang: 1.5 };
+export const REDE = { auf: 0.5, auftakt: 2.4, pause: 0.25, laenger: 2.5, prompt: 2.5, rat: 5, schluss: 2, gleich: 0.4, dreht: 3.2, tipp: 4, eilig: 15, letzte: 5, ausgang: 1.5 };
 
 export const KG_REDE = {
   // --- Mini Adam (Belege im Kopf der Datei; {cent}, {betrag}: was der Automat hier kostet) ---
   ankunft: 'Kaugummiautomat haben wir hier.',
   nochmal: ['Wir gehen in die zweite Runde, einfach nur des Spaßes wegen.', 'Okay, wir drehen nochmal.'],
-  los: 'Partypeople, es geht los!',
-  gefuehl: 'Ich hab ein gutes Gefühl.',
-  muenze: '{cent} Cent sind hier schon mal drin.',
+  // (es geht los: je Runde einer)
+  los: ['Ich hab ein gutes Gefühl.', 'Partypeople, es geht los!', '{cent} Cent sind hier schon mal drin.'],
   dreht: 'Es dreht sich gut. Es dreht sich gut.',
+  // (niemand drückt, er zieht selbst)
+  langsam: 'Ich drehe, ich drehe langsam.',
+  beides: 'Einmal zu früh, einmal zu spät, bedeutet jetzt genau richtig, oder?',
   scamErste: 'Scambetrug direkt beim ersten Mal, Partypeople!',
   scam: ['Es dreht sich gut, aber es ist nichts passiert.', 'Doppelter Scambetrug!', 'Es ist ein Scambetrugsautomat!'],
-  leer: ['Nein, der Automat ist leer!', null, 'Bitte, bitte! Das war doch nur ein Defekt.', null, 'Er ist immer noch leer.'],
-  verschenkt: '{betrag} komplett verschenkt.',
-  // --- das Sprachstudio ---
-  // die Wette: noch offen, von der Hupe schon angenommen, mit K gleich losgezogen ({frage}: KG_WETTEN sag)
-  wette: '{name} wettet {betrag} auf Nein: {frage}',
-  gilt: 'Die Wette gilt: {frage}',
-  ohne: 'Der Chat wettet: {frage}',
-  // (im Geschicklichkeitsspiel und beim ersten Mal: wie es geht; …Touch: für den Knopf auf dem Handy)
-  mash: 'Jeder Druck auf {k} ist eine Ziehung.',
-  mashTouch: 'Jedes Tippen auf den Knopf ist eine Ziehung.',
-  hupe: 'Sagst du Ja? Dann hupe!',
-  hilfe: 'Drück {k}, so schnell du kannst!',
-  hilfeTouch: 'Tipp auf den Knopf, so schnell du kannst!',
-  letzte: 'Noch zehn Sekunden!',
-  saeule: 'Die rechte Säule ist kaputt, wie 2022 in Alsfeld.',
+  scamAus: 'Es ist ein Scambetrugsautomat!',
+  leer: 'Nein, der Automat ist leer!',
+  geschafft: 'Ja, gewonnen! Jackpot!',
+  verpasst: ['Nicht geschafft, okay.', '{betrag} komplett verschenkt.', 'Ich hab es aber auch einfach nicht drauf.'],
+  // --- das Sprachstudio ({sag}: kaugummiwetten.js ziel und sag; die Regel mit der Taste steht dort auch) ---
+  wette: 'Wette um {betrag}: {sag}',
+  frueh: 'Zu früh, drück etwas später!',
+  spaet: 'Zu spät, drück etwas früher!',
+  letzte: 'Noch fünf Sekunden!',
   doppelt: 'Zwei auf einmal, wie in Dillich!',
   gewonnen: '{bilanz}: Wette gewonnen! {name} zahlt {betrag}.',
   verloren: '{bilanz}: Wette verloren.',
-  ja: '{bilanz}: Ja gewinnt!',
-  nein: '{bilanz}: Nein gewinnt.',
 };
 
-/** An welchem echten Automaten Mini Adam steht (den aus Alsfeld erklärt das Studio, sobald aus ihm nichts kommt: saeule). */
+/** An welchem echten Automaten Mini Adam steht (zur kaputten Säule in Alsfeld gibt es eine eigene Wette: KG_KAPUTT). */
 const ECHT_SATZ = {
   gifhorn: 'Ein Automat bei La Famila, wie im Februar 2022.',
   dillich: 'Sieben Kammern, wie im März 2022 in Dillich.',
@@ -78,14 +75,13 @@ const ECHT_SATZ = {
 /**
  * Was das Sprachstudio neben den Ziehungen erklärt, jedes einmal je Stream und nur, solange nicht mehr als die Hälfte
  * gezogen ist (danach käme der Ausgang hinter der Erklärung her): wenn(R) – passt es, wenn es dran ist (R: Kaugummi.run)? ·
- * text(R) – der Satz ({k}: die Taste) · touch – seine Fassung für das Handy.
+ * text(R) – der Satz.
  */
 export const ERKLAERT = [
-  { id: 'schneller', wenn: (R) => !R.w.mash && R.fastUntil < 0, text: () => 'Mit {k} geht es schneller.', touch: 'Mit dem Knopf geht es schneller.' },
-  { id: 'scambetrug', wenn: (R) => /Scambetrug/.test(R.w.sag) || (R.z.scam > 0 && !R.w.mash), text: () => 'Ein Scambetrug liegt vor, wenn nach der Münze nichts herauskommt.' },
+  { id: 'scambetrug', wenn: (R) => /Scambetrug/.test(R.w.ziel) || R.z.scam > 0, text: () => 'Ein Scambetrug liegt vor, wenn nach der Münze nichts herauskommt.' },
   { id: 'echt', wenn: (R) => !!ECHT_SATZ[R.a.echt], text: (R) => ECHT_SATZ[R.a.echt] },
-  { id: 'kanalpunkte', wenn: (R) => !R.accepted, text: () => 'Jetzt wettet der Chat unter sich, mit Kanalpunkten.' },
-  { id: 'heft', wenn: (R) => !R.w.mash && R.items.length > 0, text: () => 'Alles Gezogene kommt ins Kaugummi-Heft.' },
+  { id: 'kanalpunkte', wenn: () => true, text: (R) => `Der Chat wettet mit Kanalpunkten mit: ${R.glaubt} Prozent glauben an dich.` },
+  { id: 'heft', wenn: (R) => R.items.length > 0, text: () => 'Alles Gezogene kommt ins Kaugummi-Heft.' },
 ];
 
 const ZAHL = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn'];
@@ -94,14 +90,20 @@ const gross = (s) => s[0].toUpperCase() + s.slice(1);
 const gezaehlt = (n, ziel, keiner, einer, viele) => (n >= ziel ? `${gross(ZAHL[n])} ${viele}` : n > 1 ? `Nur ${ZAHL[n]} ${viele}` : n ? `Nur ein ${einer}` : `Kein ${keiner}`);
 
 /**
- * Was bei der Wette w herauskam (z: Stand der Ziehungen, KG_WETTEN), mit den Zahlen, die sie entschieden haben. ding: Name
- * des zuletzt Gezogenen („blauer Kaugummi“) für die Wette um eine einzige Ziehung.
+ * Was bei der Wette w herauskam (z: Stand der Ziehungen, KG_WETTEN), mit den Zahlen, die sie entschieden haben. Für die
+ * Wette um eine einzige Ziehung: ding – was herauskam („blauer Kaugummi“), urteil – wie gedrückt wurde (drehscheibe.js).
  */
-export function bilanz(w, z, ding = '') {
-  if (w.nr === 1) return z.scam ? 'Scambetrug' : Object.values(z.farben)[0] > 1 ? `Zwei auf einmal, ${z.farben.rot ? 'beide rot' : 'aber kein roter'}` : `Ein ${ding}`;
+export function bilanz(w, z, ding = '', urteil = '') {
+  if (w.nr === 1) {
+    if (z.scam) return 'Scambetrug';
+    if (Object.values(z.farben)[0] > 1) return `Zwei auf einmal, ${z.farben.rot ? 'beide rot' : 'aber kein roter'}`;
+    const zu = { frueh: 'Zu früh, ein ', spaet: 'Zu spät, ein ' }[urteil];
+    return `${zu || 'Ein '}${ding}`;
+  }
   if (w.nr === 4) return gezaehlt(z.farben.weiss || 0, 5, 'einziger weißer Kaugummi', 'weißer Kaugummi', 'weiße Kaugummis');
   if (w.nr === 5) return z.scam ? 'Ein Scambetrug war dabei' : `${z.n >= w.n ? '' : 'Nur '}${z.n === 1 ? 'ein Kaugummi' : `${z.n} Kaugummis`} in ${Math.min(w.secs, Math.max(1, Math.ceil(z.t)))} Sekunden`;
   if (w.nr === 6) return gezaehlt(z.farben.gelb || 0, 4, 'einziges gelbes Glibber-Spielzeug', 'gelbes Glibber-Spielzeug', 'gelbe Glibber-Spielzeuge');
+  if (w.kaputt) return 'Scambetrug';
   return z.scam ? `Scambetrug bei Ziehung ${z.n}` : `${gross(ZAHL[z.n])} Ziehungen, kein Scambetrug`;
 }
 
@@ -120,8 +122,11 @@ export class AutomatenRede {
     this.satz = null; // der laufende Satz: { wer, id, text, von, dur, ende, weg, line }
     this.frei = -Infinity; // wann der letzte Satz zu Ende war
     this.runden = 0;
+    this.verpasst = 0;
     this.gesagt = new Set(); // was in dieser Runde schon dran war (id der Sätze; 'gong')
     this.erklaert = new Set(); // … und im ganzen Stream
+    this.zu = null; // 'frueh' | 'spaet': So war der letzte Druck daneben
+    this.tippT = -Infinity;
   }
 
   /**
@@ -138,9 +143,10 @@ export class AutomatenRede {
     return !!S && S.wer !== 'studio' && this.klingt(S);
   }
 
-  /** Liest das Studio gerade die Wette vor (scenes/kaugummi.js: Die Kamera schaut auf die Kammer, um die es geht)? */
+  /** Erklärt das Studio gerade die Wette (scenes/kaugummi.js: Mini Adam zeigt auf die Kammer, um die es geht)? */
   get liestWette() {
-    return this.satz?.id === 'wette' && this.klingt(this.satz);
+    const S = this.satz;
+    return (S?.id === 'wette' || S?.id === 'regel') && this.klingt(S);
   }
 
   klingt(S) {
@@ -154,6 +160,8 @@ export class AutomatenRede {
     this.R = R;
     this.warten = [];
     this.gesagt.clear();
+    this.zu = null;
+    this.tippT = -Infinity;
     const T = KG_REDE;
     const nr = this.runden++;
     const ab = this.g.t + REDE.auf;
@@ -161,15 +169,8 @@ export class AutomatenRede {
     if (tv) this.warten.push({ wer: 'schoennbrun', id: 'tv', ab, text: () => tv.text, dann: tv.dann });
     else this.warten.push({ wer: 'adam', id: 'ankunft', ab, bis: ab + REDE.auftakt, text: () => (nr ? T.nochmal[Math.min(nr, T.nochmal.length) - 1] : T.ankunft) });
     this.warten.push({ wer: 'studio', id: 'wette', ab, text: () => this.wetteText() });
-  }
-
-  /** Die Wette steht am Rand: Beim ersten Mal sagt das Studio auch, wie man sie annimmt. */
-  angebot() {
-    const R = this.R;
-    const T = KG_REDE;
-    const offen = (id, text) => !this.erklaert.has(id) && this.warten.push({ wer: 'studio', id, text: () => (R.phase === 'angebot' ? text : null) });
-    if (R.w.mash) offen('mash', this.taste(T.mash, T.mashTouch));
-    offen('hupe', T.hupe);
+    // (wer sie schon gespielt hat, weiß, wann er drücken muss)
+    if (!R.bekannt) this.warten.push({ wer: 'studio', id: 'regel', ab, text: () => (R.phase === 'aus' || R.phase === 'angebot' ? this.regel() : null) });
   }
 
   /** Es wird gezogen: Mini Adam legt los, das Studio erklärt nebenher, was es noch nicht erklärt hat. */
@@ -177,69 +178,86 @@ export class AutomatenRede {
     const g = this.g;
     const R = this.R;
     const T = KG_REDE;
-    const adam = (id, text) => this.warten.push({ wer: 'adam', id, text: () => text });
-    // (bei einer einzigen Ziehung bleibt für Erklärungen keine Zeit)
-    const neu = R.w.n > 1 ? ERKLAERT.filter((e) => !this.erklaert.has(e.id)) : [];
-    // (geht die Wette um einen Scambetrug, sagt das Studio als Erstes, was das ist: Er kann schon in der ersten Ziehung stecken)
-    const worum = !R.w.mash && neu.find((e) => e.id === 'scambetrug' && e.wenn(R));
-    if (R.w.mash) adam('los', T.los);
-    else if (!worum && (!R.accepted || (R.w.n > 1 && !neu.some((e) => e.wenn(R))))) adam('muenze', fillTemplate(T.muenze, { cent: Math.round(KAMMER[R.w.kammer].preis * 100) }));
-    if (R.accepted) adam('gefuehl', T.gefuehl);
-    if (worum) this.erklaere(worum);
-    for (const e of neu) this.erklaere(e);
-    if (R.w.n > 1 && !R.w.mash) this.warten.push({ wer: 'adam', id: 'dreht', ab: g.t + REDE.dreht, text: () => (R.z.scam || R.w.n - R.z.n < 4 ? null : T.dreht) });
+    const los = T.los[(this.runden - 1) % T.los.length];
+    this.warten.push({ wer: 'adam', id: 'los', bis: g.t + REDE.prompt, text: () => fillTemplate(los, { cent: Math.round(KAMMER[R.w.kammer].preis * 100) }) });
+    // (bei einer einzigen Ziehung oder einer kurzen Uhr bleibt für Erklärungen keine Zeit)
+    if (R.w.n === 1 || R.w.secs < REDE.eilig) return;
+    for (const e of ERKLAERT) this.erklaere(e);
+    if (!R.w.secs) this.warten.push({ wer: 'adam', id: 'dreht', ab: g.t + REDE.dreht, text: () => (R.z.scam || R.w.n - R.z.n < 4 ? null : T.dreht) });
   }
 
-  /**
-   * Das Studio erklärt e (ERKLAERT), sobald es dran ist. Im Geschicklichkeitsspiel gehen Hilfe und Countdown vor (anzaehlen):
-   * Dort erklärt es erst, wenn klar ist, wer K drückt, und nur, was vor „Noch zehn Sekunden!“ zu Ende ist – oder danach.
-   */
+  /** Das Studio erklärt e (ERKLAERT), sobald es dran ist – läuft eine Uhr, nur, was vor „Noch fünf Sekunden!“ zu Ende ist. */
   erklaere(e) {
     const g = this.g;
     const R = this.R;
     if (this.erklaert.has(e.id) || this.warten.some((z) => z.id === e.id)) return;
-    const text = () => (R.z.n < R.w.n / 2 && e.wenn(R) ? this.taste(e.text(R), e.touch) : null);
-    const vorher = () => R.first + R.w.secs - REDE.letzte - g.t;
-    const mash = { ab: g.t + REDE.hilfe + 0.5, passt: () => vorher() <= 0 || estimateSpeech(text() || '', VOICES.sprachstudio.rate) + REDE.pause <= vorher() };
-    this.warten.push({ wer: 'studio', id: e.id, text, ...(R.w.mash ? mash : {}) });
+    const text = () => (R.z.n < R.w.n / 2 && e.wenn(R) ? e.text(R) : null);
+    const vorher = () => (R.uhrT ?? g.t) + R.w.secs - REDE.letzte - g.t;
+    this.warten.push({ wer: 'studio', id: e.id, text, passt: () => !R.w.secs || estimateSpeech(text() || '', VOICES.sprachstudio.rate) + REDE.pause <= vorher() });
   }
 
-  /** Die Ziehung c ist fertig: ein Scambetrug, eine leere Säule oder zwei auf einmal sind einen Satz wert. */
+  /**
+   * Gedrückt (c: Kaugummi.run.letzte; spieler: sonst zog Mini Adam selbst). Zweimal gleich daneben ist einen Tipp wert, einmal
+   * so und einmal so Mini Adams Rechnung; und zieht er selbst, sagt das Studio noch einmal, wann zu drücken ist.
+   */
+  gedrueckt(c, spieler) {
+    const g = this.g;
+    const T = KG_REDE;
+    const { w } = this.R;
+    if (!spieler) {
+      if (this.gesagt.has('hilfe')) return;
+      this.gesagt.add('hilfe');
+      this.prompt('adam', 'langsam', T.langsam);
+      this.prompt('studio', 'hilfe', this.regel(), REDE.rat);
+      return;
+    }
+    if (c.gut || !w.rad.ziel) this.zu = null;
+    const u = c.urteil;
+    if (u !== 'frueh' && u !== 'spaet') return;
+    // (wer inzwischen getroffen hat oder andersherum danebenlag, braucht den Tipp nicht mehr)
+    if (this.zu === u && g.t > this.tippT + REDE.tipp) {
+      this.tippT = g.t;
+      this.prompt('studio', 'tipp', () => (this.zu === u ? T[u] : null), REDE.rat);
+    } else if (this.zu && this.zu !== u && !this.erklaert.has('beides') && !this.offen('beides')) this.prompt('adam', 'beides', () => (this.zu ? T.beides : null), REDE.rat);
+    this.zu = u;
+  }
+
+  /** Die Ziehung c liegt in der Klappe: Ein Scambetrug, eine leere Säule oder zwei auf einmal sind einen Satz wert. */
   gezogen(c) {
     const T = KG_REDE;
     const { w, z } = this.R;
     if (c.doppelt && w.n > 1) this.prompt('studio', 'doppelt', T.doppelt);
     if (!c.scam) return;
-    if (c.kaputt) {
-      if (z.scam === 2) this.prompt('studio', 'saeule', T.saeule);
-      else this.prompt('adam', 'scam', T.leer[z.scam - 1]);
-      return;
-    }
-    this.prompt('adam', 'scam', z.n === 1 ? T.scamErste : T.scam[z.scam - 1]);
+    this.prompt('adam', 'scam', c.kaputt ? T.leer : z.n === 1 ? T.scamErste : /Scambetrug/.test(w.ziel) ? T.scamAus : T.scam[z.scam - 1]);
     // (passiert es in einer Runde, in der es nicht um ihn geht, erklärt das Studio ihn jetzt)
-    this.erklaere(ERKLAERT.find((e) => e.id === 'scambetrug'));
+    if (w.n > 1 && !c.kaputt) this.erklaere(ERKLAERT.find((e) => e.id === 'scambetrug'));
   }
 
-  /** Eine Reaktion: gleich nach dem laufenden Satz (und nach früheren Reaktionen) oder gar nicht mehr. */
-  prompt(wer, id, text) {
+  /**
+   * Eine Reaktion: gleich nach dem laufenden Satz (und nach früheren Reaktionen), höchstens in frist Sekunden, oder gar nicht
+   * mehr. text: der Satz, oder eine Funktion, die ihn sagt, wenn er dran ist (null: Er passt nicht mehr).
+   */
+  prompt(wer, id, text, frist = REDE.prompt) {
     if (!text) return;
     const i = this.warten.findLastIndex((z) => z.prompt) + 1;
-    this.warten.splice(i, 0, { wer, id, prompt: true, bis: this.g.t + REDE.prompt, text: () => text });
+    this.warten.splice(i, 0, { wer, id, prompt: true, bis: this.g.t + frist, text: typeof text === 'function' ? text : () => text });
   }
 
-  /** Der Ausgang steht fest (r: 'ja' | 'nein'; ding: Name des zuletzt Gezogenen): Das Studio sagt ihn an, alles andere entfällt. */
-  ausgang(r, ding) {
+  /** Der Ausgang steht fest (text: was herauskam, bilanz): Mini Adam ruft etwas, das Studio sagt ihn an, alles andere entfällt. */
+  ausgang(text) {
     const g = this.g;
     const R = this.R;
     const T = KG_REDE;
-    // (was Mini Adam zur entscheidenden Ziehung sagt, kommt noch davor – kam gar nichts heraus, die Summe)
-    this.warten = this.warten.filter((z) => z.prompt);
-    if (!R.items.length && R.pulls > 2) this.warten = [{ wer: 'adam', id: 'verschenkt', prompt: true, text: () => fillTemplate(T.verschenkt, { betrag: fmtCent(R.kosten) }) }];
-    for (const z of this.warten) z.bis = Math.min(z.bis ?? Infinity, g.t + REDE.schluss);
-    const vorlage = R.accepted ? (r === 'ja' ? T.gewonnen : T.verloren) : r === 'ja' ? T.ja : T.nein;
-    const text = fillTemplate(vorlage, { bilanz: bilanz(R.w, R.z, ding), name: R.name, betrag: fmtEuro(R.stake) });
-    // (kam die Wette nicht mehr dran – zweimal K, und die einzige Ziehung ist durch –, steht die Frage vor der Antwort)
-    this.warten.push({ wer: 'studio', id: 'ausgang', text: () => (this.gesagt.has('wette') ? text : `${R.w.sag} ${text}`) });
+    const betrag = fmtEuro(R.stake);
+    // (zum Scambetrug, der die Wette entschied, hat er schon etwas zu sagen)
+    this.warten = this.warten.filter((z) => z.id === 'scam');
+    for (const z of this.warten) z.bis = Math.min(z.bis, g.t + REDE.schluss);
+    if (!this.warten.length) {
+      const wort = R.geschafft ? T.geschafft : T.verpasst[this.verpasst++ % T.verpasst.length];
+      this.prompt('adam', 'schluss', fillTemplate(wort, { betrag: fmtCent(R.kosten) }), REDE.gleich);
+    }
+    const ansage = fillTemplate(R.geschafft ? T.gewonnen : T.verloren, { bilanz: text, name: R.name, betrag });
+    this.warten.push({ wer: 'studio', id: 'ausgang', text: () => ansage });
   }
 
   /** Die Runde ist vorbei: Wer gerade spricht, redet aus; was noch wartet, entfällt. */
@@ -256,16 +274,18 @@ export class AutomatenRede {
     return this.satz?.id === id || this.warten.some((z) => z.id === id);
   }
 
-  /** Ist zum Angebot alles gesagt und danach zeit Sekunden Gelegenheit zum Hupen? Ohne Ton: ja. */
+  /** Ist erklärt, was zu tun ist, und das zeit Sekunden her? Ohne Ton: ja. */
   angebotDurch(zeit) {
     return !this.hoerbar || (!this.satz && !this.warten.length && this.g.t >= this.frei + zeit);
   }
 
-  /** Weiß man, worum gewettet wird? (Bei einer einzigen Ziehung käme der Ausgang sonst vor der Frage.) Ohne Ton: ja. */
-  wetteGesagt() {
-    if (!this.hoerbar || !this.offen('wette')) return true;
+  /** So viele Sekunden dauert die Erklärung noch (geschätzt; ohne Ton: null). */
+  angebotNoch() {
+    if (!this.hoerbar) return 0;
     const S = this.satz;
-    return S?.id === 'wette' && S.von !== null && this.g.t >= S.von + S.dur - REDE.frage;
+    const laenge = (wer, text) => (text ? estimateSpeech(text, VOICES[wer === 'studio' ? 'sprachstudio' : wer].rate) + REDE.pause : 0);
+    const jetzt = !S ? 0 : S.von === null ? laenge(S.wer, S.plan) : Math.max(0, S.von + S.dur - this.g.t) + REDE.pause;
+    return this.warten.reduce((t, z) => t + laenge(z.wer, z.text()), jetzt);
   }
 
   /** Ist der Ausgang schon so lange zu hören, dass Mini Adam einsteigen kann (REDE.ausgang)? Ohne Ton: ja. */
@@ -281,7 +301,7 @@ export class AutomatenRede {
   tick() {
     const g = this.g;
     if (!this.R) return;
-    if (this.R.w.mash) this.anzaehlen();
+    this.anzaehlen();
     if (this.satz) {
       if (!this.fertig(this.satz)) return;
       this.satz = null;
@@ -297,19 +317,14 @@ export class AutomatenRede {
     }
   }
 
-  /** Im Geschicklichkeitsspiel: Drückt niemand K, sagt das Studio noch einmal, was zu tun ist; und es zählt das Ende an. */
+  /** Läuft eine Uhr, zählt das Studio ihr Ende an. */
   anzaehlen() {
     const R = this.R;
-    const T = KG_REDE;
-    if (R.phase !== 'ziehen' || R.first === null) return;
-    const t = this.g.t - R.first;
-    const einmal = (id, text) => {
-      if (this.gesagt.has(id)) return;
-      this.gesagt.add(id);
-      if (text) this.prompt('studio', id, text);
-    };
-    if (t >= REDE.hilfe) einmal('hilfe', R.fastUntil < 0 && this.taste(T.hilfe, T.hilfeTouch));
-    if (t >= R.w.secs - REDE.letzte) einmal('letzte', T.letzte);
+    if (R.phase !== 'ziehen' || !R.w.secs || R.uhrT === null || R.fest || this.gesagt.has('letzte')) return;
+    if (this.g.t < R.uhrT + R.w.secs - REDE.letzte) return;
+    this.gesagt.add('letzte');
+    // (kommt es erst zu Wort, wenn die Zeit schon fast um ist, stimmt die Zahl nicht mehr)
+    this.prompt('studio', 'letzte', KG_REDE.letzte, 1);
   }
 
   /** Der Satz z ist dran: Er beginnt, oder er stellt sich hinter jemanden, der noch ausredet. Passt er nicht mehr, entfällt er. */
@@ -322,7 +337,7 @@ export class AutomatenRede {
       z.dann?.(REDE.laenger);
       return;
     }
-    const S = { wer: z.wer, id: z.id, text: '', von: null, dur: 0, ende: false, weg: false, line: null };
+    const S = { wer: z.wer, id: z.id, text: '', plan: zeile, von: null, dur: 0, ende: false, weg: false, line: null };
     this.satz = S;
     const wort = () => (zeile = this.satz === S ? z.text() : null);
     const opts = {
@@ -332,7 +347,7 @@ export class AutomatenRede {
       onStart: (dur, text) => {
         Object.assign(S, { von: g.t, dur, text });
         this.gesagt.add(z.id);
-        if (z.wer === 'studio') this.erklaert.add(z.id);
+        this.erklaert.add(z.id);
         S.line = this.untertitel(z.wer, zeile, dur + 0.8);
         z.dann?.(dur);
       },
@@ -364,19 +379,17 @@ export class AutomatenRede {
 
   // --- Texte ------------------------------------------------------------------------------------------------------
 
-  /** Die Wette, wie sie gerade steht: offen, angenommen, oder ohne Annahme begonnen. Ist sie entschieden, entfällt sie. */
+  /** Worum es geht: beim ersten Mal mit dem Kniff, sonst (und wenn schon gezogen wird) nur das Ziel. Ist es entschieden: nichts. */
   wetteText() {
     const R = this.R;
-    const T = KG_REDE;
     if (!R || R.phase === 'fertig' || R.phase === 'ein') return null;
-    const vorlage = R.accepted ? T.gilt : R.phase === 'ziehen' ? T.ohne : T.wette;
-    return fillTemplate(vorlage, { name: R.name, betrag: fmtEuro(R.stake), frage: R.w.sag });
+    const { ziel, sag } = R.w;
+    return fillTemplate(KG_REDE.wette, { betrag: fmtEuro(R.stake), sag: R.bekannt || R.phase === 'ziehen' ? ziel : `${ziel} ${sag}` });
   }
 
-  /** Ein Satz mit der Taste des Geräts ({k}); touch: seine Fassung für den Knopf auf dem Handy. */
-  taste(text, touch) {
+  /** Wann zu drücken ist, mit der Taste des Geräts, wie man sie ausspricht. */
+  regel() {
     const g = this.g;
-    if (g.touchUI && touch) return touch;
-    return fillTemplate(text, { k: tasteGesprochen('kaugummi', g.device) });
+    return fillTemplate(this.R.w.regel, { druck: g.touchUI ? 'Tippe' : `Drück ${tasteGesprochen('kaugummi', g.device)}` });
   }
 }

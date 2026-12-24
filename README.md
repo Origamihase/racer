@@ -72,6 +72,12 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   vor einem kleinen Laden hält oder am Weihnachtsmarkt einparkt, macht einen Mitleidskauf. Alles davon kam in
   Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)). Der Chat feiert jeden Mitleidskauf und jede
   Runde Automaten-TV am Kaugummiautomaten so begeistert wie eine Folge BrunnenTV, und neue Zuschauer kommen dazu.
+- **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
+  <kbd>E</kbd>, dann hält der Chat eine der sechs Wetten dagegen, die am 24.03.2022 in Dillich liefen. Im Automaten dreht
+  sich eine Scheibe, und bei jedem Druck fällt heraus, was gerade über dem Loch liegt. Jede Wette hat ihren eigenen
+  Kniff: den richtigen Moment treffen, leere Fächer auslassen oder sie sich merken, immer schneller werden, im Takt
+  bleiben, vorausdenken. Eine Tafel daneben macht es vor und zeigt, wie es steht. Was schon geschafft ist, steht im
+  Kaugummi-Heft bei den BrunnenTV-Folgen.
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
   Rechts hinter dem Brunnen parken Autos. Das Sprachstudio kündigt die freie Lücke mit dem weißen P an und sagt kurz
@@ -107,8 +113,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **Das Sprachstudio** (🎧) sagt Mini Adam etwa einmal pro Minute ins Ohr, wie der Chat gerade drauf ist,
   und bei einer richtig großen Spende ruft es „Alter!“. Eine Anzeige für die Chat-Stimmung gibt es mit
   Absicht nicht – man muss hinhören und den Chat lesen.
-  Kurz nach dem Start liest es die fünf Jobs des Streams vor, und am Kaugummiautomaten erklärt es, worum gewettet
-  wird, wie man die Wette annimmt, was ein Scambetrug ist und wie es ausging.
+  Kurz nach dem Start liest es die fünf Jobs des Streams vor. Am Kaugummiautomaten erklärt es, was zu tun ist und wann
+  man drückt, gibt Tipps und sagt den Ausgang an.
 - **Sync-Code:** Gleich nach „Partypeople!“ und nach jedem Funkloch (höchstens drei je Stunde) sagt Mini Adam
   „Gebt mir eine 3482.“ – mit dem Delay des Streams schreiben viele Zuschauer die Zahl zurück, ein paar Trolle eine
   andere. Damit ließ sich früher die Aufnahme mit dem Chat abgleichen.

@@ -48,31 +48,26 @@ export const AUTOMAT = {
 };
 
 /**
- * Die Kammerarten: Name auf dem Schild, Preis je Ziehung (Euro), was herauskommt (Farben mit Gewicht) und wie oft
- * eine Münze verschwindet, ohne dass etwas kommt (Scambetrug: „liegt vor, wenn trotz eingeworfener Münze kein
- * Automateninhalt gezogen werden kann“, Wiki). Gezogen wurde in Dillich viel, ein Scambetrug kam in 25 Ziehungen der
- * Wetten 2 und 3 nicht vor: selten also.
+ * Die Kammerarten: Name auf dem Schild, Preis je Ziehung (Euro) und was herauskommt (Farben mit Gewicht). Wann statt dessen
+ * nichts kommt, steht bei den Wetten (game/kaugummiwetten.js, die leeren Fächer der Scheibe).
  */
 export const KAMMER = {
   bunt: {
     name: 'Bunte Kaugummis',
     preis: 0.1,
-    scam: 0.04,
     ding: 'Kaugummi',
     farben: { rot: 0.24, weiss: 0.2, gelb: 0.15, gruen: 0.14, blau: 0.11, orange: 0.1, rosa: 0.06 },
   },
   glibber: {
     name: 'Glibber-Spielzeug',
     preis: 0.2,
-    scam: 0.05,
     ding: 'Glibber-Spielzeug',
     farben: { gelb: 0.3, gruen: 0.24, rot: 0.18, blau: 0.16, lila: 0.12 },
   },
-  cola: { name: 'Cola-Kugeln', preis: 0.2, scam: 0.02, ding: 'Cola-Kugel', farben: { braun: 1 } },
+  cola: { name: 'Cola-Kugeln', preis: 0.2, ding: 'Cola-Kugel', farben: { braun: 1 } },
   spielzeug: {
     name: 'Kleinspielzeug',
     preis: 0.2,
-    scam: 0.05,
     ding: 'Kleinspielzeug',
     farben: { ring: 0.3, flummi: 0.3, figur: 0.25, sticker: 0.15 },
   },

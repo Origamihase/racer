@@ -426,8 +426,10 @@ for (const t of TOUCH_BUTTONS) {
   touchBtn[t.action] = b;
 }
 const aktionBtn = touchBtn.aktion;
-// Steuerung in der Runde am Kaugummiautomaten: Hupe und Ziehen (der Wagen steht).
+// Steuerung in der Runde am Kaugummiautomaten: eine Taste zum Ziehen, die Hupe tut dasselbe (der Wagen steht). Auch ein Klick
+// auf die Tafel neben Mini Adam zählt (auf Touch ist das ganze Bild die Taste: ui/touch.js tipp).
 const KG_CTL = { ...STOP_CTL, kaugummi: false };
+ui.automatentafel.onDruck = () => input.pressed.add('kaugummi');
 app.appendChild(touchEl);
 const touch = new TouchControls(touchEl, input);
 const jolt = new Jolt();
@@ -1320,10 +1322,9 @@ function step(dt, { render = true, t } = {}) {
       // die Runde im Spiel schon fort, Kaugummi.cutShort; erst kgTick räumt dann die Szene ab. Audit 11 R14-Z1: Der Zweig
       // fragte nur game.automat – Mini Adam blieb im Abspann am Automaten stehen, der Wagen rollte ohne ihn davon)
       if (game.automat || kgRun.on || mkRun.on) {
-        // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; die Aktionstaste zieht
-        // schneller, die Hupe nimmt die Wette an. Kamera und Figur stellt
-        // kgPlace nach der Welt. Ebenso der Einkauf am Weihnachtsmarkt (game/marktkauf.js, scenes/marktkauf.js), dort
-        // gibt es nichts zu drücken
+        // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; die Aktionstaste und
+        // die Hupe starten das Spiel und ziehen. Kamera und Figur stellt kgPlace nach der Welt. Ebenso der Einkauf am
+        // Weihnachtsmarkt (game/marktkauf.js, scenes/marktkauf.js), dort gibt es nichts zu drücken
         if (!kgRun.on && !mkRun.on && game.automat) {
           // (ein Tipp zum Fahren räumt seine Karte: In der Szene liefe seine Zeit nicht ab, er stünde bis zum Ende da – auf
           // dem Handy auf dem Chat, und die Wette rutschte darunter auf Mini Adams Augen)
@@ -1338,7 +1339,7 @@ function step(dt, { render = true, t } = {}) {
         game.update(dt, KG_CTL, camera);
         kgTick();
         mkTick();
-        zeigeAktion(aktionBtn, game.kaugummi.on ? 'kaugummi' : '');
+        zeigeAktion(aktionBtn, '');
         if (game.automat) break;
         // vorbei: ab dem nächsten Bild fährt der Spieler, die Kamera ist schon seine
         updateCarMatrix();
@@ -1690,7 +1691,7 @@ function step(dt, { render = true, t } = {}) {
 
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
   document.body.classList.toggle('playing', state === 'drive' && !paused);
-  // (in BrunnenTV tun nur Pause und Hupe etwas, am Kaugummiautomaten dazu sein Knopf, sonst nur die Pause)
+  // (in BrunnenTV tun nur Pause und Hupe etwas, am Kaugummiautomaten ist das ganze Bild die Taste, sonst nur die Pause)
   touch.szene(tvRun.on ? 'folge' : kgRun.on ? 'szene-automat' : stopRun.on || mkRun.on ? 'szene-halt' : '');
   // (ohne Pause – nach „Weiter“, Neustart, Ende aus der Pause – laufen die angehaltenen Bewegungen des HUD weiter: R52-P1)
   if (!paused) ui.anhalten(false);

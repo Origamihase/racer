@@ -157,10 +157,10 @@ for (const art of ['pointerup', 'pointercancel', 'lostpointercapture', 'reset', 
 }
 
 // --- 4. Szenen, in denen der Wagen steht (R64-A15) ----------------------------------------------------------------
-// In einer Szene bleiben nur die Knöpfe, die dort etwas tun. main.js nennt sie in jedem Bild: Losgelassen wird nur, wenn sie
-// beginnt oder endet, sonst käme am Kaugummiautomaten kein Finger durch.
+// In einer Szene bleiben nur die Knöpfe, die dort etwas tun; am Kaugummiautomaten ist das ganze Bild die Taste (.tc-tipp).
+// main.js nennt sie in jedem Bild: Losgelassen wird nur, wenn sie beginnt oder endet, sonst käme dort kein Finger durch.
 section('4. Szenen: Beginn und Ende lassen los, dazwischen bleibt gedrückt, was gedrückt ist');
-for (const [name, bleibt] of [['folge', ['pause', 'horn']], ['szene-automat', ['pause', 'horn', 'aktion']], ['szene-halt', ['pause']]]) {
+for (const [name, bleibt, dazu = []] of [['folge', ['pause', 'horn']], ['szene-automat', ['pause'], ['.tc-tipp']], ['szene-halt', ['pause']]]) {
   const { input, tc } = build();
   tc.configure({ touchMode: 'tasten' });
   const an = () => ['folge', 'szene-automat', 'szene-halt'].filter((k) => document.body.classList.contains(k)).join();
@@ -178,8 +178,28 @@ for (const [name, bleibt] of [['folge', ['pause', 'horn']], ['szene-automat', ['
   check(`${name}: Nach der Szene ist alles los, und am body steht nichts mehr`, !input.touch.gas && an() === '', an());
   // style.css blendet genau die Knöpfe aus, die in der Szene nichts tun
   const regel = css.match(new RegExp(`body\\.${name} \\.touch > :not\\(([^)]*)\\)`))?.[1].split(/,\s*/).sort().join();
-  const soll = bleibt.map((a) => '.' + TOUCH_BUTTONS.find((b) => b.action === a).cls.split(' ').at(-1)).sort().join();
+  const soll = [...bleibt.map((a) => '.' + TOUCH_BUTTONS.find((b) => b.action === a).cls.split(' ').at(-1)), ...dazu].sort().join();
   check(`${name}: style.css lässt ${soll} stehen`, regel === soll, regel);
+}
+
+// Am Kaugummiautomaten kommt es auf den Moment an: Jeder Finger, der das Bild irgendwo berührt, drückt gleich beim Aufsetzen,
+// auch der zweite Daumen, während der erste noch liegt. Unter der Pause liegt die Fläche, und sonst gibt es sie nicht.
+section('5. Am Kaugummiautomaten ist das ganze Bild die Taste');
+{
+  const { input, root, tc } = build();
+  tc.szene('szene-automat');
+  for (const pointerId of [51, 52]) {
+    const e = fire(tc.tipp, 'pointerdown', { pointerId });
+    check(`Finger ${pointerId - 50} drückt beim Aufsetzen`, input.take('kaugummi') && !input.take('kaugummi') && e.defaultPrevented);
+  }
+  fire(tc.tipp, 'pointerup', { pointerId: 51 });
+  check('das Loslassen drückt nicht noch einmal', !input.take('kaugummi'));
+  const pause = root.kids.find((n) => n.className.includes('t-pause'));
+  fire(pause, 'pointerdown', { pointerId: 53 });
+  check('ein Tipp auf die Pause zieht nicht', input.take('pause') && !input.take('kaugummi'));
+  check('die Fläche liegt unter allen anderen Knöpfen', root.kids[0] === tc.tipp);
+  const regel = (kopf) => css.match(new RegExp(`(?:^|\\n)${kopf.replace(/\./g, '\\.')} \\{([^}]*)\\}`))?.[1] || '';
+  check('sie füllt das Bild und ist sonst weg', /display: none; position: fixed; inset: 0; pointer-events: auto/.test(regel('.touch .tc-tipp')) && /display: block/.test(regel('body.szene-automat .touch .tc-tipp')));
 }
 
 console.log(`\n${checks} Prüfungen, ${fails} Fehler`);
