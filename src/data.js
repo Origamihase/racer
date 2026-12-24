@@ -181,9 +181,11 @@ export const MUSTER_LINES = {
   platz: ['Souverän, lass ihn ziehen 👍', 'Platz gemacht. So geht das 🫡', 'Mini Adam bleibt entspannt 😎', 'Der ist weg, wir haben Zeit'],
   endlich: ['Na endlich ist der vorbei 😅', 'Tschüss, Drängler 👋', 'Und weg ist er'],
   omiSchwer: 'Achtung, Schwertransport voraus auf der rechten Spur. Da ist ein Brunnen drauf.',
-  schwer: ['Ein Brunnen auf Reisen! ⛲🚛', 'Zieht Herr Schönnbrun um? 😂', 'BrunnenTV unterwegs-Edition', 'Hupen! Der Brunnen will gegrüßt werden 📯',
+  schwer: ['Ein Brunnen auf Reisen! ⛲🚛', 'Zieht Herr Schönnbrun um? 😂', 'BrunnenTV unterwegs-Edition',
     'Wie viele Brunnen passen auf einen Lkw? Einer.', 'Das ist der schönste Lkw der Welt 😍',
     '„Sorry, ich habe Karton. Schwertransporter hier!“ 🚛😂'],
+  // … und sobald ihn die Hupe erreicht (muster.js ruf)
+  schwerNah: ['Hupen! Der Brunnen will gegrüßt werden 📯', 'Jetzt hupen, Mini Adam! Der Brunnen wartet 📯⛲', 'Einmal hupen für den Brunnen! 📯'],
   gruss: ['Der Brunnen grüßt zurück ⛲👋', 'Gruß angekommen! 📯', 'Schönster Gruß des Tages', 'Der Fahrer winkt! 😄'],
   tschuess: ['Tschüss, reisender Brunnen 👋⛲', 'Gute Reise, Brunnen!', 'Der Brunnen kommt hoffentlich gut an 🙏'],
 };
@@ -641,15 +643,15 @@ export const CHAT = {
     '[ort] Nils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
     '[wagen] Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
     '[ort] Falsche Bude? 😂', '[ziel] Wer hat das Navi so eingestellt', 'Adam, schreib mal eine Zahl in den Chat',
-    'Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
+    '[radio] Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
     'Bin grad rein. Ist das live? … steht ja auf der Kappe 😅',
     'Läuft bei mir auf dem Fernseher. Ganz ohne Universalfernbedienung 📺', 'Hallo Mama! 👋 Sie guckt mit',
     'Hugo, wie lange geht der Stream heute?', 'James hat heute viel zu tun',
     'Kanalpunkte gespart. Wann kommt die nächste Wette? 🎲', '[offen] Das Ziel stabilisiert sich … oder auch nicht',
     'Cap mit live drauf, also ist es live ✅', '[ab] Nächste Raststätte: ist der Pizzaautomat wieder defekt? 🍕',
     'erster stream für mich. wie bietet man aufs navi? unten im panel?',
-    '[offen] Überbotenes Geld ist weg. Sind ja Spenden 😂', 'Das Lenkrad ist größer als Mini Adam', 'OMI guckt so lieb',
-    'Wann wieder Drohne?', '[faehrt] Supercharger wann?', '15 SIM-Karten an Bord und mein Handy hat 4 % 😅',
+    '[offen] Überbotenes Geld ist weg. Sind ja Spenden 😂', 'Das Lenkrad ist größer als Mini Adam', '[cockpit] OMI guckt so lieb',
+    '[cockpit] Wann wieder Drohne?', '[faehrt] Supercharger wann?', '15 SIM-Karten an Bord und mein Handy hat 4 % 😅',
     'Chat, benehmt euch, Gifhorn liest mit', '[spaet] Ich sollte schlafen. Gibt es nicht samstags den Schlaf-Stream? 😴',
     '[netz] Nur zehn Sekunden Delay, Profi-Technik 👌', 'Bin kurz stilles Wasser holen. Ohne Kohlensäure, wie Adam 💧',
     '[ort] Frag mal jemanden, ob er gerne Äpfel mag 🍎', 'Danke fürs Vorlesen, Sprachstudio! 🎧',
@@ -673,7 +675,7 @@ export const CHAT = {
     '[faehrt] Zahlreiche Wegweiser weisen den Weg zum nächsten Wegweiser',
     '[ab linkszu] Linke Spur freischalten, sonst passiert hier nix 🙈', 'gähn', 'Wann wird wieder gehupt?',
     '[langsam] Maximal 30 km pro Tim. Wie viele Tims sitzen da drin? 😂',
-    '[offen] Kann mal jemand das Navi umstellen? Ich will den Sound hören 🔔',
+    '[offen ungeboten] Kann mal jemand das Navi umstellen? Ich will den Sound hören 🔔',
     '[ziel weit] Kommen wir vor Ostern noch an? 😅', '„Gerade wollte ich meinen eigenen Stream verlassen“ 😴',
     '[troedelt] Trödel-Adam 🐌', '[keinsamstag still] Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
     'Weckt mich, wenn ein Brunnen kommt', 'Hab nebenbei den Müll getrennt. Rechts Plastik, links Restmüll ♻️',
@@ -951,7 +953,7 @@ export const CHAT = {
   // ein Funkloch, aber die Satellitenschüssel ist an Bord
   satellit: ['Satellit sei Dank: kein Funkloch 🛰️', 'Bild bleibt stabil ✔️', 'Schüssel 🔥'],
   frog: ['🐸', '🐸🐸', 'Frosch!', '🐸 HDMI-Kabel?', 'Wackel mal am Kabel'],
-  blitzer: ['📸', '„Ich bin berühmt, wollen Sie ein Foto mit mir?“ 📸', 'Das Foto kommt in einen Rahmen',
+  blitzer: ['📸', '„Ich bin berühmt. Wollen Sie ein Foto machen von mir?“ 📸', 'Das Foto kommt in einen Rahmen',
     'Tschüss, du Betrüger!', 'Teures Selfie'],
   // nach einem Blitz stichelt ab und zu jemand: ohne Radarwarner mit einem Wink zum Shop, mit ihm erst recht
   radarFehlt: ['Ein Radarwarner hätte jetzt gepiept', 'Im Shop gibt es Radarwarner 😏', 'Radarwarner wann? 📟',
@@ -961,7 +963,7 @@ export const CHAT = {
   elefant: ['Elefantenrennen 🐘🐘', 'Das dauert…', 'Überholverbot wann?', 'Die stehen ja fast'],
   // Mini Adam legt auf der Autobahn den Rückwärtsgang ein
   rueckwaerts: ['Retourgang! Endlich 🎉', 'Rückwärts?! 😂', 'Moonwalk im Tesla 🕺', 'Einmal zurückspulen bitte ⏪',
-    'Hast du was vergessen? 😅', 'Rückfahrkamera an, Chat schaut mit 📹', 'Adam parkt auf der Autobahn ein 🅿️',
+    'Hast du was vergessen? 😅', '[cockpit] Rückfahrkamera an, Chat schaut mit 📹', 'Adam parkt auf der Autobahn ein 🅿️',
     'Rückwärts ist auch eine Richtung 😄'],
   // nach dem Wololo (Aktion): die Mönchsplage von der Gamescom LAN (siehe AKTIONEN)
   // nach „Hey OMI“ (Aktion, HEY_OMI): „Wer trollt, der fliegt!“ ist der Titel des Clips vom 02.08.2024
@@ -1227,7 +1229,9 @@ export const STUDIO = {
   keineGebote: 'Keine Gebote mehr. Niemand bietet für ein neues Navi-Ziel. Der Stream ist zu Ende.',
   levels: [
     [
-      'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN, alle bleiben dran.',
+      // (ohne „alle bleiben dran“: So schlecht gelaunt, verliert der Stream je halbe Minute rund 6 % seiner Zuschauer,
+      // Code-Audit 11 R74-A2, 24.12.2026)
+      'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN.',
       'Im Chat ist die Luft raus. Ein schöner Moment, und alle sind wieder da.',
       'Der Chat schmollt ein bisschen. Er meint es aber nicht böse.',
       'Gerade jubelt kaum jemand. Die meisten holen sich wohl Bananensaft.',
@@ -1433,7 +1437,7 @@ export const STUDIO = {
         // der ICE“ · okAdoKcjzRI (Stormchasing USA 2024) 1:02: Ein Tornado sei „gar nicht so schnell, der muss ja erst
         // die ganzen Kühe aufsaugen“ · fhzGip52w0A (Rennsimulator 2023) 5:45 „ich will meinen Autopiloten!“ ·
         // XuR-yL3Ily0 (Malta 07.06.2018) 59:23 „das dauert jetzt halt auch, das ist einfach so, Leute“
-        'Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.', 'Einer schlägt vor: Mit jeden zwei Euro einfach ein km/h schneller.',
+        '[vorn] Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.', 'Einer schlägt vor: Mit jeden zwei Euro einfach ein km/h schneller.',
         'Sie sagen, das klingt wie früher der ICE.', 'So entkommen wir sogar einem Tornado, schreiben sie. Der muss ja erst die ganzen Kühe aufsaugen.',
         'Heute will keiner den Autopiloten, schreiben sie.', 'Es geht richtig voran. Sonst heißt es ja immer: Das dauert jetzt halt.'],
       ziel: ['Die Ankunft wird noch gefeiert.', 'Ein erreichtes Ziel vergessen sie nicht so schnell.'],
@@ -1584,7 +1588,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Was macht Herr Schönnbrun, wenn er traurig ist? Er lässt alles laufen.' },
   // (offen: nur, solange geboten werden darf. Nach dem Zuschlag steht das Ziel minutenlang fest, Code-Audit 11 R71-A6,
   // 23.12.2026; ebenso unten Siegen und Trier)
-  { voice: 'weronika', text: 'Warum ist das Navi heute so nervös? Der Chat bietet schon wieder.', when: 'offen' },
+  { voice: 'weronika', text: 'Warum ist das Navi heute so nervös? Der Chat bietet schon wieder.', when: 'offen geboten' },
   { voice: 'karla', text: 'Was sagt der Akku zur Ladesäule? Endlich wieder Zeit für Popcorn.' },
   { voice: 'william', text: 'Treffen sich zwei Brunnen. Sagt der eine: Heute kommt BrunnenTV. Der andere: Schnell kämmen!' },
   { voice: 'kassandra', text: 'Treffen sich zwei Ladesäulen. Fragt die eine: Hast du Popcorn? Die andere: Nur in Bad Soden.' },

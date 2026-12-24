@@ -13,7 +13,7 @@ import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, STAPEL, kern } from '../durchsagen.js';
 import { FRIST } from '../frist.js';
-import { isWinter } from '../zustand.js';
+import { isWinter, TROCKEN } from '../zustand.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
@@ -116,6 +116,8 @@ const SPUR_HALB = 1.875;
  * R69-A9, 23.12.2026: Der Wagen vor ihm machte Platz, und eine Sekunde später schrieb der Chat „Trödel-Adam 🐌“).
  */
 export const TROEDELT = { min: 30, kmh: 100, anteil: 0.8, dauer: 8 };
+/** So lange (s) zog niemand mehr an Mini Adam vorbei, und so weit hinter ihm (m) holt niemand auf (FACTS vorn). */
+const VORN = { ruhe: 40, weit: 150 };
 const elsaTmp = new Vector3();
 /**
  * Elefantenrennen (zwei Lkw nebeneinander): bestellt wird es frühestens first, dann alle every Meter Straße (bei Tempo
@@ -154,6 +156,12 @@ export const FACTS = {
   regen: (g) => g.weather.level > 0.3,
   langsam: (g) => g.player.kmh >= 3 && g.player.kmh < 90,
   offen: (g) => g.auction.phase === 'offen' && !!g.navi.target,
+  // geboten: In der letzten Minute hat jemand geboten · ungeboten: in der letzten Minute nicht. offen heißt nur, dass
+  // geboten werden darf, und das bleibt es fast die ganze Runde. (Code-Audit 11 R76-A6, 24.12.2026, beim Mitlesen: „Warum
+  // ist das Navi heute so nervös? Der Chat bietet schon wieder.“ kam in 9 von 14 Streams erst zweieinhalb bis elf Minuten
+  // nach dem letzten Gebot)
+  geboten: (g) => g.t - g.gebotT < 60,
+  ungeboten: (g) => !FACTS.geboten(g),
   ziel: (g) => !!g.navi.target,
   stau: (g) => !!g.stuck,
   netz: (g) => g.funkloch <= 0 && g.t - Math.max(g.funklochT, g.froschT) > 60,
@@ -181,6 +189,12 @@ export const FACTS = {
   // Kaugummiautomaten und am Weihnachtsmarkt steht er selbst draußen auf der Kiste. (Code-Audit 11 R73-A8, 24.12.2026:
   // „Gut, dass Mini Adam im Auto sitzt 😎“ schrieb der Chat auch, während er dort im Regen stand)
   wagen: (g) => g.scheibeImBild(),
+  // cockpit: Das Bild zeigt das Cockpit, also auch OMI und den Mittelbildschirm – nicht den Wagen von der Drohne aus oder
+  // an der Ladesäule. (Code-Audit 11 R74-A3, 24.12.2026: „Wann wieder Drohne?“ schrieb der Chat auch, während sie flog)
+  cockpit: (g) => FACTS.wagen(g) && !g.charging && !g.drohne,
+  // radio: Im Tesla läuft gerade ein Sender oder ein Lied (main.js radioSpielt). (Code-Audit 11 R76-A2, 24.12.2026: „Was
+  // läuft da im Radio?“ fragte der Chat auch, wenn es aus war – und jede Fahrt beginnt mit ihm aus)
+  radio: (g) => !!g.radioSpielt?.() && !g.radioStumm,
   // amziel: die Folge läuft am erreichten Navi-Ziel – nicht unterwegs (Taste B) und nicht am Brunnen des Zwischenstopps
   // (beide way: Die Runde läuft weiter, das Ziel steht noch im Navi). (Code-Audit 11 R38-D1, 20.12.2026: „Brunnen
   // gesichtet, Ziel erreicht, alles richtig gemacht“ kam in rund jeder fünften Folge unterwegs.)
@@ -246,6 +260,10 @@ export const FACTS = {
   // gehen.““ (gefunden beim Schreiben, 22.12.2026)
   rechtsverkehr: (g) => !FACTS.linksverkehr(g),
   glotz: (g) => g.viewers > 0 && g.funkloch <= 0,
+  // … stabil: die Zuschauerzahl steht und bewegt sich seit einer halben Minute kaum (Game.zuschauerStabil). (Code-Audit 11
+  // R74-A1, 24.12.2026, beim Mitlesen: „Zuschauerzahl steht“ und „Alle bleiben dran!“ trugen nur glotz und kamen auch,
+  // während sie um ein Fünftel stieg oder um ein Achtel fiel)
+  stabil: (g) => FACTS.glotz(g) && g.zuschauerStabil(),
   faehrt: (g) => g.player.kmh >= 3 && !g.tv && !g.charging,
   // … und für die Sprachdurchsagen (game/durchsagen.js): land auf der Landstraße · spaet ab acht Uhr abends (die Uhr des
   // Streams) · mau schlechte Laune im Chat · nichtrechts nicht auf der rechten Spur · links die linke Spur ist frei (kein Stichwort für den Radarwarner: mit und
@@ -296,7 +314,13 @@ export const FACTS = {
   // zuegig: Er fährt gerade so flott, wie es hier geht (Autobahn ab 100 km/h, sonst fast das Limit) – für alles, was vom
   // Tempo schwärmt. (Code-Audit 11 R70-A17, 23.12.2026: Die Laune einer schnellen Runde hält noch gut zwei Minuten vor.
   // „Flott! Höchsttempo!“ stand darum auch bei 73 km/h auf der Autobahn im Chat, einmal gleich hinter „Trödel-Adam 🐌“)
-  zuegig: (g) => FACTS.faehrt(g) && (g.player.kmh >= TROEDELT.kmh || g.haeltLimit()),
+  // Und erst, wenn er seit 20 s hinter niemandem mehr festhängt: Der Abstand kommt und geht. (R76-A3, 24.12.2026: „Heute
+  // im Expresstempo 🚀“ stand fünf Sekunden hinter „Jetzt sind wir auch vollwertiges Mitglied dieser Schlange“)
+  zuegig: (g) => FACTS.faehrt(g) && g.t - g.stauT > 20 && (g.player.kmh >= TROEDELT.kmh || g.haeltLimit()),
+  // vorn: Seit VORN.ruhe Sekunden ist niemand an ihm vorbeigezogen, und hinter ihm holt gerade niemand auf. (Code-Audit 11
+  // R77-A1, 24.12.2026: „Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.“ sagte das Sprachstudio ab 100 km/h. Bei
+  // 130 ziehen aber gut zwei Wagen in der Minute vorbei.)
+  vorn: (g) => g.t - g.vorbeiT > VORN.ruhe && (g.offAutobahn || !g.traffic.cars.some((c) => c.s <= g.player.s && c.s > g.player.s - VORN.weit && c.speed > g.player.speed + 1)),
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),
   folge: (g) => g.ds.just('folge'),
@@ -336,6 +360,14 @@ export const FACTS = {
   // an den der Chat sich erinnert · unterwegs der Ort ist erst das Navi-Ziel
   drin: (g) => !!g.ortCtx && g.ortCtx.drin,
   unterwegs: (g) => !!g.ortCtx && !g.ortCtx.drin,
+  // laeuft: Der Brunnen des Orts, durch den der Wagen gerade fährt oder aus dem er eben kommt (dsHier), hat Wasser.
+  // (Unterwegs weiß das noch niemand. Code-Audit 11 R77-A3, 24.12.2026: Der Brunnen in Genf war leer, Herr Schönnbrun rief
+  // „Hier ist kein Wasser drin!“, und 14 Sekunden nach der Folge warnte Brüll-William: „Hundertvierzig Meter Wasserstrahl
+  // in Genf! BrunnenTV bittet alle, einen Schritt zurückzugehen!“)
+  laeuft: (g) => {
+    const zustand = townHere(g) >= 0 ? g.world.zustand?.(g.world.trip().section) : g.t - g.ds.ortT < DS.moment ? g.ds.brunnen : 'an';
+    return !TROCKEN.has(zustand);
+  },
   // … und für alles, was auf einen Brunnen erst hofft: vorfolge – aus dem Ort, von dem die Rede ist (ortCtx, sonst der,
   // durch den der Wagen fährt), kam in diesem Stream noch keine Folge, und der Startort ist es nicht (dort hält er nicht) ·
   // durchfahrt – das gilt, und der Wagen fährt nur durch: Das Navi-Ziel ist ein anderer Ort, und er bremst auch nicht schon
@@ -366,7 +398,11 @@ export const FACTS = {
   // „Heute mehr!“ als 6.500 nur darüber, „Knacken wir das?“ (16.174, Gamescom) und „Da geht noch was“ (30.995, Rastatt)
   // nur darunter. (Code-Audit 11 R41-D1, 20.12.2026: Der erste Rekord kommt bei 600 bis 1.000 Zuschauern, jeder spätere
   // erst über der Spitze eines Raids, rund 50.000 – beide Male stimmte eine der Zeilen nicht)
+  // Ebenso im Geplauder: „Da geht noch was“ zu den 7.000 von Ostern 2024 nur darunter, „sind es wieder nur 3.000“ nur
+  // darüber (R74-A1)
   ueber6500: (g) => g.viewers > 6500,
+  ueber3000: (g) => g.viewers > 3000,
+  unter7000: (g) => g.viewers < 7000,
   // … und für den Chat zum Zuschlag (CHAT.zuschlag): wieder – am Ziel der Runde (auch hinter einem Zwischenstopp, haupt)
   // steht schon eine Folge im Album, Mini Adam war also schon dort. (Code-Audit 11 R46-G1, 20.12.2026: „Schon wieder
   // derselbe Ort?“ und „Da war Adam doch schon!“ kamen bei etwa jedem zwölften Zuschlag, auch an Orten, an denen er nie war;
@@ -621,6 +657,8 @@ export class EreignissePart {
     if (!this.charging && D.wasCharging) this.dsMoment('laden');
     if (!this.tv && D.wasTv) this.dsMoment('folge');
     if (ort && D.wasOrt !== null && ort !== D.wasOrt) this.dsMoment('schild');
+    // (der Zustand des Brunnens, einmal am Ortsschild: FACTS laeuft)
+    if (ort && ort !== D.wasOrt) D.brunnen = this.world.zustand?.(this.world.trip().section) || 'an';
     D.wasCharging = !!this.charging;
     D.wasTv = !!this.tv;
     D.wasOrt = ort;
@@ -1109,7 +1147,9 @@ export class EreignissePart {
       }
       // Elsas Hinweise stehen nur, solange sie zu sehen ist (mindestens kurz, damit sie nicht nur aufblitzen)
       if (lm.toast && !view.visible && this.t - lm.toastT > 1.2) this.elsaToast(lm, null);
-      if (!lm.greeted && (elsa ? lm.seen : d < 220) && d > -40 && this.t - this.lastHorn < 0.3) {
+      // (die Hupe zählt, sobald der Hinweis dazu steht. Code-Audit 11 R76-A9, 24.12.2026: Am Brunnen stand er ab 260 m, die
+      // Hupe galt erst ab 220 – wer bei Tempo 94 binnen einer Sekunde hupte, bekam keine Antwort)
+      if (!lm.greeted && lm.seen && d > -40 && this.t - this.lastHorn < 0.3) {
         lm.greeted = true;
         if (lm.type === 'brunnen') {
           this.audio.brunnenJingle();

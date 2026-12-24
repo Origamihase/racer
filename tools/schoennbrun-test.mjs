@@ -3,8 +3,9 @@
 //   (aus, leer, kaputt, Zaun), gefroren nur im Winter, der Ziehbrunnen nie aus oder kaputt; fest je Durchfahrt und
 //   Stream, anders im nächsten Stream.
 // - Texte zu den Zuständen: jeder Gruß passt vor den Ruf, OMI bleibt kurz, nichts aus der Verbotsliste.
-// - Eine Folge an einem Brunnen, der aus ist: Gruß und OMI zum Zustand, kein Satz von laufendem Wasser, der Ruf
-//   „Schöner Brunnen!“ trotzdem genau einmal, der Zustand im Album.
+// - Eine Folge an einem Brunnen, der aus ist: Gruß und OMI zum Zustand, der Ruf „Schöner Brunnen!“ trotzdem genau einmal,
+//   der Zustand im Album. In jedem Ort eine Folge am trockenen Brunnen (aus, leer, gefroren, kaputt): kein Satz von
+//   laufendem Wasser, auch nicht im Chat.
 // - Das Staffelfinale am Schönen Brunnen: alle Sätze der Erzählung der Reihe nach (aus dem Video), der Chat sagt ja,
 //   danach der Ruf, das Lachen und OMIs Satz; die sichtbare Zeit steht während der Erzählung still und läuft danach
 //   weiter; das Album merkt sich den Fund (Staffel 2), die nächste Folge in Nürnberg ist kein Finale mehr.
@@ -20,11 +21,11 @@ import { Game, FACTS, untag } from '../src/game/game.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { albumOf, suche } from '../src/game/album.js';
 import { readFileSync } from 'node:fs';
-import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, tempAm, SOMMER_TEMP, SCHAUER } from '../src/game/zustand.js';
+import { zustandFor, TROCKEN, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, tempAm, SOMMER_TEMP, SCHAUER } from '../src/game/zustand.js';
 import { MARKT_ORTE } from '../src/data-weihnachtsmarkt.js';
 import { Towns } from '../src/world/xxl/towns.js';
 import { ERZAEHLUNG, FINALE_GRUSS, FINALE_OMI, FINALE_LACHEN, FINALE_CHAT, visT, isFinale, sucheZeile } from '../src/game/finale.js';
-import { SCHOENER_BRUNNEN, VOICES, CHAT, SCHOENNBRUN } from '../src/data.js';
+import { SCHOENER_BRUNNEN, VOICES, CHAT, SCHOENNBRUN, BRUNNEN_DEBATTE } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { sucheLines } from '../src/ui/album.js';
 
@@ -252,11 +253,27 @@ function folgeUnterwegs(S, name) {
   ok(r.tv.spezial !== STICKSTOFF, 'Stickstoff-Spezial „ohne Wasser“ an einem Brunnen, der nur aus ist');
   const omiOk = ZUSTAND_TEXTE.aus.omi;
   ok(omi.length === 1 && omiOk.includes(omi[0].text), `OMI zum Zustand: ${omi.map((e) => e.text).join(' | ')}`);
-  const nass = r.log.filter((e) => e.k === 'chat' && /plätscher|💦|spritz/i.test(e.text) && e.text !== 'BRUNNENTV! 💦');
-  ok(nass.length === 0, `Chat redet vom Wasser, obwohl der Brunnen aus ist: ${nass.map((e) => e.text).join(' | ')}`);
   ok(Math.abs(r.len - TV.end) < 0.2, `Folge dauert ${r.len.toFixed(1)} s statt ${TV.end}`);
   const e = albumOf(r.game.save).list.at(-1);
   ok(e.z === 'aus' && !e.f, 'Album: Zustand fehlt');
+}
+
+// --- eine Folge in jedem Ort, sein Brunnen ist aus, leer, gefroren oder kaputt: Niemand redet von laufendem Wasser -----
+// (Code-Audit 11 R77-A4, 24.12.2026: Der Chat rief an jedem trockenen Brunnen „BRUNNENTV! 💦“, und gleich danach sagte Herr
+// Schönnbrun: „Hier ist kein Wasser drin!“ Bis dahin lief hier nur eine Folge in Fulda, und den Ruf nahm die Prüfung aus)
+{
+  const debatte = Object.values(BRUNNEN_DEBATTE).flat(); // Streitfragen des Wikis: dort geht es um andere Brunnen
+  const trocken = [...TROCKEN];
+  let n = 0;
+  for (const { name, place } of stream(1, 'an').game.navi.targets) {
+    const zustand = trocken[n % trocken.length];
+    const r = folge(stream(4000 + place, zustand), name);
+    if (r.tv.finale) continue;
+    n++;
+    const nass = r.log.filter((e) => e.text && /plätscher|💦|spritz|sprudel|sprüh/i.test(e.text) && !debatte.includes(e.text));
+    ok(!nass.length, `${name}, Brunnen ${zustand}: redet von laufendem Wasser: ${nass.map((e) => `${e.k} „${e.text}“`).join(' | ')}`);
+  }
+  ok(n > 400, `nur ${n} Folgen an trockenen Brunnen`);
 }
 
 {
@@ -318,7 +335,7 @@ function folgeUnterwegs(S, name) {
         const r = folge(S, name);
         folgen++;
         if (r.tv.fragte) gefragt++;
-        for (const e of r.log) if (e.k === 'chat' && e.text !== 'BRUNNENTV! 💦' && NASS.test(e.text)) nass.push(`${z}, ${name}, Folge ${r.tv.n}: ${e.text}`);
+        for (const e of r.log) if (e.k === 'chat' && NASS.test(e.text)) nass.push(`${z}, ${name}, Folge ${r.tv.n}: ${e.text}`);
       }
     }
   }

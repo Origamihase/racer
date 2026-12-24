@@ -6,11 +6,11 @@
 
 /**
  * Baut die Lage: In diesem Bild wartet niemand mehr auf die Hupe. Danach gleich hupen, im nächsten Bild kann wieder jemand
- * kommen. ausser: der Empfänger, um den es im Prüfstand geht – 'schwer' (der Brunnen auf dem Tieflader), 'wagen' (der
- * Übertragungswagen) oder 'schild' (das Ladenschild).
+ * kommen. ausser: der Empfänger, um den es im Prüfstand geht – 'rand' (der Brunnen oder Elsa am Straßenrand), 'schwer'
+ * (der Brunnen auf dem Tieflader), 'wagen' (der Übertragungswagen) oder 'schild' (das Ladenschild).
  */
 export function hupeFrei(g, ausser = '') {
-  if (g.landmark) g.landmark.greeted = true;
+  if (g.landmark && ausser !== 'rand') g.landmark.greeted = true;
   if (g.muster.schwer && ausser !== 'schwer') g.muster.schwer.greeted = true;
   if (g.memes.wagen && ausser !== 'wagen') g.memes.wagen.honked = true;
   g.gags.famila.begegnung = null;

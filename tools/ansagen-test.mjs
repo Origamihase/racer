@@ -1083,11 +1083,25 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // … und wie viele gerade zuschauen, nennt nur das Glotzometer ({n}): Jede andere Zahl ist mit ihrem Jahr, „früher“ oder
   // „ab“ von damals
   let glotz = 0;
-  for (const line of Object.values(CHAT).filter(Array.isArray).flat().filter((l) => tags(l).includes('glotz') && /\d/.test(eigen(l)))) {
+  const zeilenAlle = Object.values(CHAT).filter(Array.isArray).flat();
+  for (const line of zeilenAlle.filter((l) => tags(l).some((k) => k === 'glotz' || k === 'stabil') && /\d/.test(eigen(l)))) {
     glotz++;
     ok(/\b20\d\d\b|\bFrüher\b|\bAb \d+ Zuschauern\b/.test(eigen(line)), `„${line}“ nennt eine Zuschauerzahl, die nicht stimmt`);
   }
   ok(glotz >= 5, `Nur ${glotz} Zeilen zur Zuschauerzahl nennen eine Zahl – sucht der Prüfstand noch?`);
+  // … und misst eine Zeile heute an einer Zahl von damals, trägt sie das Stichwort mit genau dieser Zahl. (R74-A1: „Ostern
+  // 2024 haben über 7000 zugeguckt. Da geht noch was“ konnte auch bei 30.000 Zuschauern kommen, „sind es wieder nur 3.000“
+  // kam bei 2.486)
+  const MISST = [[/\bgeht noch was\b|\bknacken wir\b/i, 'unter'], [/\bheute mehr\b|\bwieder nur\b/i, 'ueber']];
+  const gemessen = zeilenAlle.flatMap((line) => {
+    const damals = (untag(line).match(/\b\d{1,3}(?:\.\d{3})+\b|\b\d{4,}\b/g) || []).map((z) => Number(z.replace(/\./g, ''))).find((z) => !(z > 1900 && z < 2100));
+    return damals ? MISST.filter(([re]) => re.test(line)).map(([, wie]) => ({ line, wie, damals })) : [];
+  });
+  for (const { line, wie, damals } of gemessen) {
+    ok(tags(line).includes(wie + damals), `„${line}“ misst heute an ${damals} Zuschauern, ohne Stichwort ${wie}${damals}`);
+    for (const d of [-1, 1]) ok(FACTS[wie + damals]?.({ viewers: damals + d }) === (wie === 'ueber') === (d > 0), `Stichwort ${wie}${damals} stimmt bei ${damals + d} Zuschauern nicht`);
+  }
+  ok(gemessen.length >= 5, `Nur ${gemessen.length} Zeilen messen heute an damals – sucht der Prüfstand noch?`);
   // … und wer vom Wischer redet oder Mini Adam in den Wagen setzt, braucht das Stichwort wagen: Der Chat plaudert auch in
   // den Szenen, in denen das Bild etwas anderes zeigt. (Code-Audit 11 R73-A8, 24.12.2026: „Gut, dass Mini Adam im Auto
   // sitzt 😎“ konnte kommen, während er am Kaugummiautomaten draußen im Regen auf der Kiste stand)
@@ -1299,6 +1313,19 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
       // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)
       [/\bSelbst aus der Pampa\b/, ['land']],
+      // (OMI, der Mittelbildschirm und der Wunsch nach der Drohne: nur, solange das Bild das Cockpit zeigt. Code-Audit 11
+      // R74-A3, 24.12.2026)
+      [/\bWann wieder Drohne\b|\bOMI guckt\b|\bRückfahrkamera an\b/, ['cockpit']],
+      // (nach dem Lied fragt nur, wer eins hört: Code-Audit 11 R76-A2, 24.12.2026)
+      [/\b(läuft|spielt)\b.*\bRadio\?/, ['radio']],
+      // (der Chat bietet gerade – offen heißt nur, dass er darf: Code-Audit 11 R76-A6, 24.12.2026)
+      [/\bbietet schon wieder\b|\bGebote laufen\b|^Neues Gebot\b|\bnicht retten vor Vorschlägen\b/, ['offen', 'geboten']],
+      [/^Keine Ideen\?/, ['offen', 'ungeboten']],
+      // (niemand überholt ihn: Code-Audit 11 R77-A1, 24.12.2026)
+      [/\bzieht (keiner|niemand) mehr an uns vorbei\b|\buns überholt (keiner|niemand)\b|\b(keiner|niemand) überholt uns\b/i, ['vorn']],
+      // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
+      // Keller hat WLAN, alle bleiben dran“, sagte das Sprachstudio bei schlechtester Laune, und sie gingen)
+      [/\bZuschauer(zahl)? (steht|hält|stabil)\b|^Zahl steht\b|\bwerden nicht weniger\b|\balle bleiben dran\b/i, ['stabil']],
       [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
@@ -1530,8 +1557,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
 {
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
   const { game: g, log } = sim;
-  // (von selbst stört hier nichts)
-  Object.assign(g.T, { frog: Infinity, funkloch: Infinity });
+  // (von selbst stört hier nichts: kein Frosch, kein Funkloch, und der Chat sammelt nicht für den Frosch-Alarm)
+  Object.assign(g.T, { frog: Infinity, funkloch: Infinity, sammel: Infinity });
   const stabil = () => g.fits('[netz] Bild stabil!');
   const stoert = {
     'ein Funkloch': () => g.bildWeg(2),
@@ -1556,31 +1583,219 @@ function folgenMitschreiben(game, log, seed, episodes) {
   ok(log.gruen.length === 2 && log.funk.filter((f) => f.on).length === 1, `Stichwort netz: ${log.gruen.length}-mal Grün und ${log.funk.filter((f) => f.on).length} Funklöcher statt zwei und einem`);
 }
 
+// --- Stichwort stabil: „Zuschauerzahl steht“ nur, wenn sie seit einer halben Minute steht --------------------------------
+// (Code-Audit 11 R74-A1, 24.12.2026, beim Mitlesen: So etwas schrieb der Chat auch, während sie um ein Fünftel stieg. Die
+// erste Fassung sah dafür in die Einschaltquote: Eine Sekunde mit 2.700 statt 3.500 kannte sie nicht (Durchsicht von Codex
+// an PR 454), und nach einem großen Raid hielt sie minutenlang fünf Prozent weniger je halbe Minute für Stillstand)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  const { game: g } = sim;
+  Object.assign(g.T, { frog: Infinity, funkloch: Infinity });
+  // die Zuschauerzahl nach Plan: je Sekunde um den Anteil steigt mehr oder weniger
+  let n = 3500;
+  let steigt = 0;
+  const rechne = g.eco.update;
+  g.eco.update = (dt, d) => {
+    const r = rechne.call(g.eco, dt, d);
+    n *= 1 + steigt * dt;
+    g.eco.viewers = n;
+    return r;
+  };
+  const STEHT = new Set(Object.values(DATA.CHAT).filter(Array.isArray).flat().filter((l) => /^\[[^\]]*\bstabil\b/.test(l)).map(untag));
+  const { ambient, cheerful, meme } = DATA.CHAT;
+  const probe = (was, soll) => {
+    ok(g.fits('[stabil] Zuschauerzahl steht.') === soll, `Stichwort stabil: ${was} gilt es ${soll ? 'nicht' : 'trotzdem'} (${g.pegel.map((p) => Math.round(p.erste)).join(' ')} · ${Math.round(g.viewers)})`);
+    // (und so zieht es der Chat: Was er dabei über die Zahl sagt, stimmt)
+    const sagt = [ambient, cheerful, meme].flatMap((pool) => pool.filter((l) => STEHT.has(untag(l)) && g.fits(l)));
+    ok(soll ? sagt.length >= 8 : !sagt.length, `Stichwort stabil: ${was} passen ${sagt.length} von ${STEHT.size} Zeilen (${sagt.slice(0, 2).join(' · ')})`);
+  };
+  sim.step(20);
+  probe('zwanzig Sekunden nach dem Start', false);
+  sim.step(9);
+  probe('29 Sekunden nach dem Start', false);
+  sim.step(2);
+  probe('bei 3.500 ohne Bewegung', true);
+  // eine Sekunde lang ganz anders: Erst wenn das eine halbe Minute her ist, steht sie wieder
+  for (const [was, anders] of [['Delle', 2700], ['Spitze', 4400]]) {
+    n = anders;
+    sim.step(1);
+    n = 3500;
+    let seit = 0;
+    for (const [s, soll] of [[1, false], [4, false], [28, false], [32, true]]) {
+      sim.step(s - seit);
+      seit = s;
+      probe(`${s} s nach einer ${was} von einer Sekunde`, soll);
+    }
+  }
+  steigt = 0.004;
+  sim.step(35);
+  probe('bei einem Achtel mehr je halbe Minute', false);
+  steigt = -0.004;
+  sim.step(35);
+  probe('bei einem Achtel weniger je halbe Minute', false);
+  steigt = 0;
+  sim.step(35);
+  probe('eine halbe Minute danach', true);
+  steigt = 0.0004;
+  sim.step(35);
+  probe('bei gut einem Prozent mehr je halbe Minute', true);
+  // (so gehen die Leute eines großen Raids wieder)
+  steigt = -0.0016;
+  sim.step(35);
+  probe('bei knapp fünf Prozent weniger je halbe Minute', false);
+  steigt = 0;
+  sim.step(35);
+  probe('eine halbe Minute nach dem Raid', true);
+  n *= 1.2;
+  sim.step(1);
+  probe('gleich nach einem Schub', false);
+  sim.step(35);
+  probe('eine halbe Minute nach dem Schub', true);
+  g.bildWeg(3);
+  probe('im Funkloch', false);
+  ok(STEHT.size >= 11, `Stichwort stabil: nur ${STEHT.size} Zeilen – sucht der Prüfstand noch?`);
+}
+
 // --- Stichwort wagen: nur, wenn das Bild den Wagen zeigt und Mini Adam darin sitzt ------------------------------------
 // (Code-Audit 11 R73-A8, 24.12.2026. An der Ladesäule bleibt er sitzen, das Popcorn fliegt durchs offene Fenster)
+// Stichwort cockpit: nur, wenn das Bild das Cockpit zeigt. (R74-A3, 24.12.2026: „Wann wieder Drohne?“ schrieb der Chat
+// auch, während der Spieler von der Drohne aus fuhr)
 {
   const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
   const szenen = {
-    'auf der Fahrt': [true, () => {}],
-    'an der Ladesäule': [true, () => { g.akku.charging = { plan: {} }; }],
-    'in einer Folge BrunnenTV': [false, () => { g.tv = { n: 1 }; }],
-    'am Kaugummiautomaten': [false, () => { g.kaugummi.run = { phase: 'aus' }; }],
-    'am Weihnachtsmarkt': [false, () => { g.markt.run = { phase: 'aus' }; }],
+    'auf der Fahrt': [true, true, () => {}],
+    'von der Drohne aus': [true, false, () => { g.drohne = true; }],
+    'an der Ladesäule': [true, false, () => { g.akku.charging = { plan: {} }; }],
+    'in einer Folge BrunnenTV': [false, false, () => { g.tv = { n: 1 }; }],
+    'am Kaugummiautomaten': [false, false, () => { g.kaugummi.run = { phase: 'aus' }; }],
+    'am Weihnachtsmarkt': [false, false, () => { g.markt.run = { phase: 'aus' }; }],
   };
   // (was der Chat in jeder Lage über den Regen sagt: 600 Züge aus den drei Vorräten)
   const { rain, rainStart, rainEnd } = DATA.CHAT;
   const markiert = new Set([...rain, ...rainStart, ...rainEnd].filter((l) => /^\[[^\]]*\bwagen\b/.test(l)).map(untag));
   g.weather.level = 0.8;
-  for (const [wo, [gilt, los]] of Object.entries(szenen)) {
-    Object.assign(g, { tv: null });
+  ok(g.drohne === false, 'Stichwort cockpit: Ein neuer Stream beginnt nicht im Cockpit');
+  for (const [wo, [gilt, innen, los]] of Object.entries(szenen)) {
+    Object.assign(g, { tv: null, drohne: false });
     g.akku.charging = null;
     g.kaugummi.run = g.markt.run = null;
     los();
     ok(g.fits('[wagen] Der Wischer zuckt') === gilt, `Stichwort wagen: gilt ${wo} ${gilt ? 'nicht' : 'trotzdem'}`);
+    ok(g.fits('[cockpit] Wann wieder Drohne?') === innen, `Stichwort cockpit: gilt ${wo} ${innen ? 'nicht' : 'trotzdem'}`);
     const zeilen = new Set([rain, rainStart, rainEnd].flatMap((pool) => Array.from({ length: 200 }, () => g.chatLine(pool))));
     const vomWagen = [...zeilen].filter((l) => markiert.has(l));
     ok(gilt ? vomWagen.length >= 5 : !vomWagen.length, `Regen ${wo}: ${vomWagen.length} Zeilen reden vom Wagen (${vomWagen.slice(0, 2).join(' · ')})`);
   }
+  // … und main.js wechselt die Ansicht nur in zeigeAnsicht, wo das Spiel davon erfährt
+  const wechsel = read('src/main.js').match(/(?<![.\w])view = [^\n]*?;/g) || [];
+  ok(wechsel.join(' ') === "view = 'cockpit'; view = v;", `Ansicht: main.js wechselt sie am Spiel vorbei (${wechsel.join(' ')})`);
+}
+
+// --- Stichwort radio: nur, solange im Tesla etwas läuft · zuegig: nicht gleich hinter dem Stau -------------------------
+// (Code-Audit 11 R76-A2 und A3, 24.12.2026, beim Mitlesen einer Fahrt nach Mainz: „Was läuft da im Radio?“ bei
+// ausgeschaltetem Radio, und „Heute im Expresstempo 🚀“ fünf Sekunden hinter „vollwertiges Mitglied dieser Schlange“)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const frage = '[radio] Was läuft da im Radio?';
+  ok(!g.fits(frage), 'Stichwort radio: gilt, obwohl das Radio nie an war');
+  for (const [an, stumm] of [[true, false], [true, true], [false, false]]) {
+    g.radioSpielt = () => an;
+    Object.assign(g, { funkloch: stumm ? 3 : 0, funklochStumm: stumm });
+    ok(g.fits(frage) === (an && !stumm), `Stichwort radio: Radio ${an ? 'an' : 'aus'}${stumm ? ', aber stumm' : ''}, und es gilt ${an && !stumm ? 'nicht' : 'trotzdem'}`);
+  }
+  ok(/\bgame\.radioSpielt = \(\) => radio\.status === 'an';/.test(read('src/main.js')), 'main.js sagt dem Spiel nicht, ob im Autoradio etwas läuft');
+  // (ein Wagen 20 m vor ihm, gleich schnell: Er hängt fest. Dann ist die Bahn frei)
+  const p = g.player;
+  Object.assign(g, { offAutobahn: false, roadKind: () => 'ab', funkloch: 0, t: 500 });
+  p.speed = 30;
+  const hin = (cars) => ((g.traffic.cars = cars), (g.trafficT = 0), g.watchTraffic(0.25));
+  const flott = () => g.fits('[zuegig] Heute im Expresstempo 🚀');
+  hin([]);
+  ok(!g.stuck && flott(), 'Stichwort zuegig: gilt bei 108 km/h auf freier Bahn nicht');
+  hin([{ s: p.s + 20, x: p.x, len: 5, speed: 30 }]);
+  ok(g.stuck && !flott(), 'Stichwort zuegig: gilt, während er hinter jemandem festhängt');
+  hin([]);
+  const danach = [5, 15, 25].map((s) => ((g.t = 500 + s), flott()));
+  ok(!g.stuck && danach.join() === 'false,false,true', `Stichwort zuegig: 5, 15 und 25 s nach dem Stau ${danach.join(', ')}`);
+}
+
+// --- Stichwort vorn: nur, solange wirklich niemand vorbeizieht -----------------------------------------------------------
+// (Code-Audit 11 R77-A1, 24.12.2026, beim Mitlesen einer Fahrt durch die Schweiz: „Jetzt zieht keiner mehr an uns vorbei.
+// Das feiern sie.“ sagte das Sprachstudio bei 130 km/h, und dort überholen ihn gut zwei Wagen in der Minute)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const p = g.player;
+  Object.assign(g, { offAutobahn: false, roadKind: () => 'ab', t: 500 });
+  p.speed = 36;
+  const satz = DATA.STUDIO.why.up.tempo.find((l) => /zieht keiner mehr/.test(l));
+  // ein Wagen auf der Spur neben ihm, ds Meter vor ihm (hinter ihm: negativ)
+  const wagen = { s: 0, x: p.x - 3.75, len: 5, speed: 45 };
+  g.traffic.cars = [wagen];
+  const bei = (ds, nach = 0.25) => ((wagen.s = p.s + ds), (g.t += nach), (g.trafficT = 0), g.watchTraffic(0.25), g.fits(satz));
+  const lage = [bei(-300), bei(-120), bei(-3), bei(3), bei(200), bei(700, 38), bei(900, 3)];
+  ok(lage.join() === 'true,false,false,false,false,false,true', `Stichwort vorn: ein Schnellerer 300 m hinter ihm, 120 m, neben ihm, vorbei, 200 m voraus, 38 und 41 s später: ${lage.join(', ')}`);
+  // … wer langsamer ist, holt nicht auf, und wen er selbst überholt, der zählt nicht
+  wagen.speed = 30;
+  const er = [bei(40, 60), bei(5), bei(-5), bei(-60)];
+  ok(er.join() === 'true,true,true,true', `Stichwort vorn: Mini Adam überholt einen Langsameren: ${er.join(', ')}`);
+  // … und auf der Landstraße fährt der Verkehr der Autobahn woanders weiter
+  wagen.speed = 45;
+  g.offAutobahn = true;
+  ok(bei(-60), 'Stichwort vorn: gilt auf der Landstraße nicht, obwohl dort niemand überholt');
+}
+
+// --- Stichwort geboten: nur in der Minute nach einem Gebot -------------------------------------------------------------
+// (Code-Audit 11 R76-A6, 24.12.2026, beim Mitlesen einer Fahrt durch England: „Der Chat bietet schon wieder“, sagte eine
+// Durchsage, und das letzte Gebot war sechs Minuten her)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const { game: g, log } = sim;
+  const lage = () => ['geboten', 'ungeboten'].filter((k) => g.fits(`[${k}] …`)).join();
+  ok(lage() === 'ungeboten', 'Stichwort geboten: gilt, bevor jemand geboten hat');
+  // jedes Gebot, das James im Chat meldet, stellt die Uhr neu
+  let gebote = 0;
+  let falsch = 0;
+  for (let i = 0; i < 240; i++) {
+    const [ab, seit] = [log.chat.length, g.t];
+    sim.step(1);
+    const neu = log.chat.slice(ab).filter((z) => z.bot === 'james' && / bietet .*neues Ziel: /.test(z.text));
+    gebote += neu.length;
+    if (neu.length ? g.gebotT !== neu.at(-1).t : g.gebotT > seit) falsch++;
+  }
+  ok(gebote >= 5 && !falsch, `Stichwort geboten: In ${falsch} von 240 Sekunden stimmt die Uhr der Gebote nicht (${gebote} Gebote)`);
+  // … und was der Chat und die Durchsagen dann sagen könnten: 1.200 Züge aus den Vorräten, dazu jede Durchsage
+  const pools = ['ambient', 'cheerful', 'meme', 'restless'];
+  const DRANG = /bietet schon wieder|Gebote laufen|Neues Gebot|nicht retten vor Vorschlägen|konstruktiven Vorschlag/;
+  g.auction.phase = 'offen';
+  g.navi.target ??= g.navi.targets[0];
+  for (const [sek, soll] of [[3, 'geboten'], [59, 'geboten'], [61, 'ungeboten'], [400, 'ungeboten']]) {
+    g.gebotT = g.t - sek;
+    ok(lage() === soll, `Stichwort geboten: ${sek} s nach dem letzten Gebot gilt „${lage()}“`);
+    const sagt = [...pools.flatMap((k) => Array.from({ length: 300 }, () => g.chatLine(DATA.CHAT[k]))), ...DATA.DURCHSAGEN.filter((d) => g.dsFits(d)).map((d) => d.text)].filter((l) => DRANG.test(l));
+    ok(soll === 'geboten' ? sagt.length : !sagt.length, `${sek} s nach dem letzten Gebot ${sagt.length ? `heißt es „${sagt[0]}“` : 'redet niemand vom Bieten'}`);
+  }
+}
+
+// --- Linke Spur: frei nur, solange er sie auch nutzen kann -------------------------------------------------------------
+// (Code-Audit 11 R76-A4, 24.12.2026: Eine Spende schaltete sie 46 m vor seiner Ausfahrt frei, 2 s später war sie wieder zu.
+// Der Chat rief „LINKS IST FREI!!!“, während das Navi ihn nach rechts schickte, und urteilte danach „Schade um die schöne
+// Spur 😅“. Wie weit es bis zur Ausfahrt ist, sagt Trip.bisAbfahrt: tools/trip-test.mjs)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const L = g.left;
+  g.offAutobahn = false;
+  g.player.speed = 35; // 126 km/h
+  const bei = (m, lage) => {
+    g.world.trip().bisAbfahrt = () => m;
+    Object.assign(L, { open: false, next: 0, timer: 40, warned: false, idle: 15, teased: 0 }, lage);
+    g.updateLeftLane(0.1);
+  };
+  const auf = (m) => (bei(m, {}), L.open);
+  const bitte = (m) => (bei(m, { open: true }), L.teased > 0);
+  ok(![46, 1000, 1900].some(auf) && L.next > 0, `Linke Spur: geht ${[46, 1000, 1900].filter(auf).join(' und ')} m vor der Ausfahrt noch auf`);
+  ok([2200, Infinity].every(auf), 'Linke Spur: geht nicht auf, obwohl er sie noch eine halbe Minute nutzen könnte');
+  ok(![13, 990].some(bitte), `Linke Spur: Der Chat bittet ihn ${[13, 990].filter(bitte).join(' und ')} m vor der Ausfahrt noch nach links`);
+  ok([1100, Infinity].every(bitte), 'Linke Spur: Der Chat bittet ihn auch weit vor der Ausfahrt nicht nach links');
 }
 
 // --- Stichwort still: nur, wenn im Chat wirklich kaum jemand schreibt ------------------------------------------------
@@ -1734,15 +1949,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // … und wer sich vorstellt oder mit einem Raid dazukommt, war in diesem Stream noch nicht da: kein Wort im Chat (auch nicht
   // in einem Gag, der am Spiel vorbei schreibt), keine Spende, kein Gebot, kein Abo. Umgekehrt verlängert er kein Abo, „schon
   // 7 Monate dabei“ – auch kein Stammgast in seinem ersten Stream, der eben „Zum ersten Mal hier“ schrieb. (Code-Audit 11
-  // R70-A4, 23.12.2026, beim Mitlesen: „heimlich im buero ist zum ersten Mal dabei“, sechs Minuten nach seiner Spende)
+  // R70-A4, 23.12.2026, beim Mitlesen: „heimlich im buero ist zum ersten Mal dabei“, sechs Minuten nach seiner Spende. Und
+  // R76-A1, 24.12.2026: „Willkommen, kakao mit sahne“, zwei Minuten nach der Spende von Kakao_mit_Sahne – auf Twitch ist das
+  // dieselbe Person, also zählt hier Groß- und Kleinschreibung nicht)
   {
+    const klein = (n) => n.toLowerCase();
     const S = makeStream({ seed: 3, driver: DRIVERS.mittel, endless: true });
     const { game: g, log } = S;
     S.step(40 * 60);
     const F = g.fans;
-    const da = () => new Set([...log.chat.map((c) => c.name), ...F.vips, ...F.abos, ...[F.donors, F.bids, F.gifts].flatMap((m) => Object.keys(m))]);
+    const da = () => new Set([...log.chat.map((c) => c.name), ...F.vips, ...F.abos, ...[F.donors, F.bids, F.gifts].flatMap((m) => Object.keys(m))].map(klein));
     const vorher = da();
-    const dabei = (liste) => liste.filter((n) => vorher.has(n));
+    const dabei = (liste) => liste.filter((n) => vorher.has(klein(n)));
     const neue = [];
     for (let i = 0; i < 300; i++) {
       Object.assign(g.studio, { greetIn: 0, greet: null });
@@ -1751,7 +1969,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const c = log.chat.slice(n).find((x) => passt(neu, x.text));
       if (c) neue.push(c.name);
     }
-    ok(neue.length === 300 && new Set(neue).size === 300, `Neue im Chat: ${neue.length} von 300 stellten sich vor, ${new Set(neue).size} verschiedene`);
+    ok(neue.length === 300 && new Set(neue.map(klein)).size === 300, `Neue im Chat: ${neue.length} von 300 stellten sich vor, ${new Set(neue.map(klein)).size} verschiedene`);
+    ok(klein(g.einmalig('kakao_mit_sahne', ['Kakao_mit_Sahne'])) !== 'kakao_mit_sahne', 'einmalig: kakao_mit_sahne gilt neben Kakao_mit_Sahne als neu');
     ok(vorher.size > 500 && !dabei(neue).length, `Neue im Chat: ${dabei(neue).length} von 300 waren nach 40 Minuten längst da (${dabei(neue).slice(0, 4).join(', ')})`);
     // (die Raids: Ihre Leute kommen aus dem Chat eines anderen)
     const leute = [...DATA.CREW_LINES.kleinLeute, ...RAIDER.flatMap((r) => r.leute)].map(muster);
@@ -1765,7 +1984,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const k = log.chat.length;
     for (let i = 0; i < 300; i++) g.onStream({ type: 'sub', kind: 'resub', months: 7, tier: 1, amount: 4.99 });
     const treu = log.chat.slice(k).filter((c) => c.bot === 'james').map((c) => /^(\S+) verlängert das Abo/.exec(c.text)?.[1]).filter(Boolean);
-    const beides = treu.filter((x) => neue.includes(x) || mit.includes(x));
+    const eben = new Set([...neue, ...mit].map(klein));
+    const beides = treu.filter((x) => eben.has(klein(x)));
     ok(treu.length > 250 && !beides.length, `Abos: ${beides.length} von ${treu.length} Verlängerungen kommen von jemandem, der eben erst dazukam (${beides.slice(0, 4).join(', ')})`);
     const zieht = () => Array.from({ length: 60 }, () => g.stamm.resub()).filter(Boolean).length;
     const erst = zieht();

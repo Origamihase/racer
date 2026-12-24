@@ -1474,6 +1474,16 @@ export class Trip {
     return null;
   }
   /**
+   * Meter Straße bis zur nächsten Gabelung, an der der Wagen die Fahrbahn verlässt: die Ausfahrt oder das Kreuz auf dem
+   * Weg des Navis (guidance, auch hinter dem Horizont der Fahrt) oder das Ende der Autobahn. Ohne eine Infinity.
+   */
+  bisAbfahrt() {
+    const g = this.guidance();
+    if (g.type === 'exit') return g.dist;
+    const nx = this.nextExit();
+    return nx && nx.kind === 'ende' ? nx.dist : Infinity;
+  }
+  /**
    * So viele Meter Straße kommen noch bis zum Ende der eigenen Autobahn, wenn der Wagen nirgends abfährt (nextExit nennt
    * nur die erste Gabelung). Hinter dem Angelegten zählt die Karte weiter, höchstens bis Meter: Ein Ring endet nie.
    * Abseits der Autobahn 0.

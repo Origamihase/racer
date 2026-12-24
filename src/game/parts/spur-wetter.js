@@ -4,6 +4,7 @@ import { CHAT, BOARD, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
 import { clamp, rand, chance, pick, damp } from '../../util.js';
 import { FRIST } from '../frist.js';
 import { SCHAUER } from '../zustand.js';
+import { EXIT_CALL } from './ziel.js';
 
 /**
  * So lange (Sekunden) bleibt es nach einem Schauer trocken, bevor der nächste aufzieht (der erste kommt bald nach dem
@@ -14,8 +15,21 @@ import { SCHAUER } from '../zustand.js';
  */
 export const REGEN = { trocken: [700, 950], stunde: 5 };
 
+/**
+ * Die linke Spur geht nur auf, wenn Mini Adam sie noch so viele Sekunden (frei) nutzen kann, ehe OMI die Ausfahrt ansagt,
+ * an der er abfährt (EXIT_CALL.at); sonst wartet sie (warte) bis zur nächsten Gelegenheit. (Code-Audit 11 R76-A4,
+ * 24.12.2026: In sechs Stunden Fahrt endeten 17 von 77 keine 30 s nach der Spende an seiner Ausfahrt, zwei nach 2 s.
+ * „LINKS IST FREI!!!“, rief der Chat, während das Navi ihn nach rechts schickte, und dann „Schade um die schöne Spur 😅“.)
+ */
+export const SPUR = { frei: 30, warte: 5 };
+
 export class SpurWetterPart {
   // --- Linke Spur ------------------------------------------------------------
+  /** Sekunden, bis Mini Adam rechts sein muss, weil gleich seine Ausfahrt kommt (ohne Ausfahrt Infinity). */
+  linksBis() {
+    return (this.world.trip().bisAbfahrt() - EXIT_CALL.at) / Math.max(this.player.speed, 10);
+  }
+
   updateLeftLane(dt) {
     const L = this.left;
     const p = this.player;
@@ -24,6 +38,7 @@ export class SpurWetterPart {
       // (nicht in einer Baustelle: Dort sind die linken Spuren gesperrt, eine Freischaltung wartet bis dahinter)
       if (L.next <= 0) {
         if (this.bau?.active) L.next = 10;
+        else if (this.linksBis() < SPUR.frei) L.next = SPUR.warte;
         else this.openLeftLane();
       }
     } else if (this.offAutobahn) {
@@ -39,7 +54,9 @@ export class SpurWetterPart {
         L.idle = 0;
       } else {
         L.idle += dt;
-        if (L.idle > 14 && L.teased < 2 && L.timer > 8) {
+        // (auf dem letzten Kilometer vor seiner Ausfahrt bittet ihn niemand mehr nach links: R76-A4, bis dahin jede vierte
+        // Bitte, eine 13 m davor)
+        if (L.idle > 14 && L.teased < 2 && L.timer > 8 && this.linksBis() > 0) {
           L.idle = 0;
           L.teased++;
           // erst fragt, wer gespendet hat, dann stupst der Rest des Chats

@@ -33,6 +33,11 @@ const CHAT_PACE = [1.3, 1.12, 1, 0.92, 0.85];
 // Still ist es im Chat (chatStill), wenn die Zuschauer in den letzten sekunden Sekunden höchstens zeilen Zeilen geschrieben
 // haben. (Im Mittel sind es sechs, wenn die Stimmung im Keller ist, und acht bei bester Laune)
 export const STILL = { zeilen: 5, sekunden: 10 };
+// Die Zuschauerzahl steht (zuschauerStabil), wenn sie in den letzten sekunden Sekunden höchstens um den Anteil spanne
+// auseinanderlag und höchstens um den Anteil netto neben der Zahl davor liegt. (Nach einem großen Raid gehen seine Leute
+// wieder, minutenlang knapp fünf Prozent je halbe Minute. Gemessen in vier Streams zu 40 Minuten: So steht sie in einem
+// Sechstel der Zeit, in der Viertelstunde nach einem großen Raid in einem Zwanzigstel)
+export const STABIL = { sekunden: 30, spanne: 0.05, netto: 0.02 };
 // so lange leuchtet die Zuschauerzahl nach dem Höhepunkt einer Szene (hoehepunkt): Der Schub wächst gut sechs Sekunden lang
 const LEUCHTET = 8.6;
 // Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die höchste Zuschauerzahl seither,
@@ -92,6 +97,7 @@ export class StreamPart {
     this.updateTroedel(dt, d);
     for (const e of this.eco.update(dt, d)) this.onStream(e);
     this.viewers = this.eco.viewers;
+    this.merkeZuschauer();
     this.peakViewers = Math.max(this.peakViewers, this.viewers);
     this.stats.maxViewers = this.peakViewers;
     this.quote.max = Math.max(this.quote.max, this.viewers);
@@ -208,15 +214,21 @@ export class StreamPart {
     for (const c of this.traffic.cars) {
       const ds = c.s - p.s;
       if (ds > 0) {
+        // eben war er noch hinter Mini Adam: Er ist vorbeigezogen
+        if (this.seenBehind.delete(c)) this.vorbeiT = this.t;
         ahead.add(c);
         // dicht hinter jemandem auf derselben Spur, ohne schneller zu sein
         if (ds < 34 + c.len / 2 && Math.abs(c.x - p.x) < 1.5 && p.speed < c.speed + 2.5) stuck = true;
-      } else if (ahead.delete(c) && p.speed > c.speed + 1) {
-        this.stats.overtakes++;
-        this.eco.cheer('overtake');
+      } else {
+        this.seenBehind.add(c);
+        if (ahead.delete(c) && p.speed > c.speed + 1) {
+          this.stats.overtakes++;
+          this.eco.cheer('overtake');
+        }
       }
     }
     this.stuck = stuck && p.kmh < 125;
+    if (this.stuck) this.stauT = this.t;
     if (this.stuck && this.eco.stuckT > 9 && this.t > this.stuckChatT) {
       this.stuckChatT = this.t + 25;
       this.chat(this.chatLine(CHAT.stuck));
@@ -446,10 +458,12 @@ export class StreamPart {
    * Math.random – der übrige Stream bleibt, wie er war). (Code-Audit 11 R47-E2, 20.12.2026: Die Discord-Fans gaben das
    * seit R20-D2 nur einmal, ein gewürfelter Name konnte es zweimal – Keim 1037, 40 min: „Neuer VIP im Live-Bereich:
    * Erdbeerkuchen“ nach 495 und 1637 s, und der Abspann nannte „neue VIPs 40“ in der Statistik, „Neue VIPs · 39 VIPs“
-   * unter „Danke an“.)
+   * unter „Danke an“.) Groß- und Kleinschreibung zählt nicht, wie auf Twitch. (R76-A1, 24.12.2026: Kakao_mit_Sahne
+   * spendete 75 €, zwei Minuten später hieß es „Willkommen, kakao mit sahne“.)
    */
   einmalig(name, schon) {
-    for (let k = 0; schon.includes(name) && k < 100; k++) name = viewerNameAt(schon.length * 7919 + k);
+    const da = new Set(schon.map((n) => n.toLowerCase()));
+    for (let k = 0; da.has(name.toLowerCase()) && k < 100; k++) name = viewerNameAt(schon.length * 7919 + k);
     return name;
   }
 
@@ -494,6 +508,33 @@ export class StreamPart {
   chatStill() {
     const z = this.zeilen;
     return z.length <= STILL.zeilen || this.t - z[0] > STILL.sekunden;
+  }
+
+  /** Je Sekunde Spielzeit die erste, die niedrigste und die höchste Zuschauerzahl, so weit zurück, wie STABIL schaut. */
+  merkeZuschauer() {
+    const n = this.viewers;
+    const s = Math.floor(this.t);
+    const jetzt = this.pegel.at(-1);
+    if (jetzt?.s === s) {
+      jetzt.tief = Math.min(jetzt.tief, n);
+      jetzt.hoch = Math.max(jetzt.hoch, n);
+      return;
+    }
+    this.pegel.push({ s, erste: n, tief: n, hoch: n });
+    while (this.pegel[0].s < s - STABIL.sekunden) this.pegel.shift();
+  }
+
+  /**
+   * Steht die Zuschauerzahl gerade (STABIL)? In der ersten halben Minute des Streams weiß das noch niemand.
+   * (Zuerst sah der Chat dafür in die Einschaltquote. Die merkt sich je fünf Sekunden nur die Spitze und kennt weder eine
+   * kurze Delle noch den angefangenen Schritt: Durchsicht von Codex an PR 454, 24.12.2026)
+   */
+  zuschauerStabil() {
+    const P = this.pegel;
+    if (!P.length || this.t - P[0].s < STABIL.sekunden) return false;
+    const tief = Math.min(this.viewers, ...P.map((p) => p.tief));
+    const hoch = Math.max(this.viewers, ...P.map((p) => p.hoch));
+    return hoch - tief <= STABIL.spanne * tief && Math.abs(this.viewers - P[0].erste) <= STABIL.netto * tief;
   }
 
   updateChat(dt, kappa = 0) {

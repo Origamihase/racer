@@ -717,6 +717,7 @@ export class ZielPart {
   /** Das Gebot am Rand (oben, als Hinweis der Auktion – ein neues ersetzt das alte): wer vorn liegt, wie viel, wohin. */
   bidChip(bidder, t) {
     const nv = this.navi;
+    this.gebotT = this.t;
     this.ui.toast(`🔨 ${bidder} bietet ${nv.gebotText} → ${t.name}`, 'info', 'auktion');
   }
 
@@ -1366,7 +1367,8 @@ export class ZielPart {
       }],
       [TV.line, () => this.brunnenMegafon(tv)],
       [TV.chat, () => {
-        this.chat('BRUNNENTV! 💦');
+        // (am trockenen Brunnen ohne Spritzer: Code-Audit 11 R77-A4)
+        this.chat(this.tvTrocken(['BRUNNENTV! 💦', 'BRUNNENTV! 📢'])[0]);
         this.burst(this.tvTrocken(CHAT.brunnenTV), 4, 3);
         this.gags.tvGreet();
         // eine Spezialfolge, Sprachversion oder Fanclub-Folge hat ihren eigenen Chat (parts/spezial.js)
