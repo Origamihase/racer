@@ -2005,7 +2005,7 @@ export function* planOrt(place, opts = {}) {
   // --- 9e. Weihnachtsmarkt (opts.markt, data-weihnachtsmarkt.js) statt der Marktstände. Zuletzt und mit eigenem Zufall: Der
   // übrige Ort bleibt Stück für Stück derselbe
   if (opts.markt) {
-    planMarkt(plan, opts.markt, { sq, uc, centre, md, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei: (it) => nachRegeln(it, infoRest), fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, vorbau: stadt ? 1 : 0, strasse: marktStrasse(), ketten });
+    planMarkt(plan, opts.markt, { sq, uc, centre, md, auge: STREET.lane - 0.37, segHitsBox, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei: (it) => nachRegeln(it, infoRest), fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, vorbau: stadt ? 1 : 0, strasse: marktStrasse(), ketten });
   }
   yield;
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
