@@ -11,17 +11,20 @@
 // jetzt alle Frequenzen!“ (Podcast Henke’s Corner 72, youtu.be/ptA5QyqOMfQ, 2:07:28). Eine freundliche Parodie: Danach
 // hat ihm jemand fünf Sterne gegeben, „der Hausmeister ist sehr nett“ (youtu.be/aVsY4G8am8Q, 10:43). Was er ruft und was
 // der Chat dazu sagt, spielt game/lafamila.js.
-import * as THREE from 'three';
 import { places } from '../../map/graph.js';
 import { STREET } from '../kit/layout.js';
 import { PAL, Bau, compose, textPanel } from '../kit/citycore.js';
-import { armGeometries, armMass, HAUSMEISTER } from '../kit/people.js';
+import { HAUSMEISTER } from '../kit/people.js';
+import { einzelnerRaten } from '../kit/leben.js';
+import * as HA from '../kit/haltung.js';
 import { LAFAMILA_ORT, leuchtet } from '../kit/lafamila.js';
 import { FARBEN, nameszug, parkplatzZeile } from '../../models/lafamila.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
-import { ohneWurf } from '../../util.js';
+import { amStueck, ohneWurf } from '../../util.js';
 import { squareOf, startPlatz, buchtOf } from './plan.js';
 import { BUCHT_RAND } from './marktbucht.js';
+
+const { H } = HA;
 
 /**
  * Lagen in Metern: hinter bzw. vor der Mitte des Brunnenplatzes, x quer zur Straße. mann: der Hausmeister auf dem
@@ -102,56 +105,38 @@ function bausteine() {
 }
 
 // --- Der Hausmeister ---------------------------------------------------------------------------------------------------
-/**
- * Haltungen: je Arm (rechts, links aus Sicht des Fahrers) [zur Seite gehoben (0 hängt, π ganz oben), nach vorn], dazu was
- * davon schwingt: weite [Seite, vorn] und tempo (rad/s); hops: so hoch (m) hüpft er dabei.
- * ruhe: Die Arme hängen · wild: Er zeigt mit einem Arm auf die Kamera und fuchtelt mit dem anderen · nett: Er winkt.
- */
-const HALTUNG = {
-  ruhe: { arme: [[0.27, 0.06], [0.27, 0.06]], weite: [[0.02, 0], [0.02, 0]], tempo: 1.3, hops: 0 },
-  wild: { arme: [[2.5, 0.2], [0.2, 1.42]], weite: [[0.5, 0.1], [0.06, 0.2]], tempo: 11, hops: 0.07 },
-  nett: { arme: [[2.45, 0.15], [0.27, 0.06]], weite: [[0.35, 0], [0.02, 0]], tempo: 5.5, hops: 0 },
-};
+// Drei Haltungen (kit/haltung.js): In „ruhe“ steht er nur da, „wild“ schimpft er und hüpft dabei, „nett“ winkt er.
+/** Schimpfen, im Anteil w über das ruhige Stehen gelegt: Der eine Arm fuchtelt über dem Kopf, der andere zeigt auf die Kamera. */
+function schimpfen(h, t, w) {
+  const s = Math.sin(t * 11);
+  const c = Math.sin(t * 11 + 1.7);
+  HA.hand(h, 1, 0.42 + 0.3 * s, 0.74 - 0.16 * Math.abs(s), 0.3 + 0.12 * c, 1, -0.55, -0.1, w);
+  HA.hand(h, -1, -0.06 + 0.05 * c, -0.02 + 0.09 * c, 0.95, 0.7, -0.8, -0.2, w);
+  h[H.rx] += 0.09 * w;
+  h[H.kx] -= 0.05 * w;
+  h[H.ky] += 0.16 * Math.sin(t * 7.3) * w;
+}
+const HUEPFT = 0.07; // so hoch (m) hüpft er, wenn er wild ist
 const DREHT = 2.4; // so schnell (rad/s) dreht er sich nach dem Wagen um
-const WECHSEL = 9; // so schnell (1/s) gehen die Arme in die neue Haltung über
+const WECHSEL = 0.36; // so lange (s) geht er in die neue Haltung über
 const WINKT = 0.25; // zu dieser Zeit (s) des Winkens entsteht das Selfie: der Arm ist weit oben
 
-const Q = new THREE.Quaternion();
-const E = new THREE.Euler();
-const P = new THREE.Vector3();
-const S = new THREE.Vector3();
-const M4 = new THREE.Matrix4();
+const anteil = (x) => Math.max(0, Math.min(1, x));
+const weich = (x) => x * x * (3 - 2 * x);
 
-/** Baut den Hausmeister: { group, haltung(name), update(t, dx, dz) – Zeit und Lage des Wagens von ihm aus }. */
-function hausmeister(kit) {
-  const { core } = kit;
-  const group = new THREE.Group();
+/** Baut den Hausmeister, in Teilen: { group, haltung(name), update(t, dx, dz) – Zeit und Lage des Wagens von ihm aus }. */
+function* hausmeister({ core }) {
+  const group = yield* einzelnerRaten(core, HAUSMEISTER);
   group.name = 'Hausmeister von La Famila';
-  const koerper = compose(core, [{ g: kit.people.geo('hausmeister'), x: 0, z: 0, tint: HAUSMEISTER.tint }], { flecken: true });
-  group.add(koerper);
-  const A = armGeometries();
-  const mass = armMass(HAUSMEISTER);
-  const farbe = new THREE.Color();
-  const arme = [[A.sleeve, HAUSMEISTER.tint], [A.hand, HAUSMEISTER.skin]].map(([geo, hex]) => {
-    const m = new THREE.InstancedMesh(geo, core.matte, 2);
-    for (let i = 0; i < 2; i++) m.setColorAt(i, farbe.setHex(hex));
-    m.castShadow = true;
-    m.receiveShadow = true;
-    m.frustumCulled = false;
-    group.add(m);
-    return m;
-  });
-  let H = HALTUNG.ruhe;
-  // Winkel der Arme gerade (gehen weich in die neue Haltung über)
-  const ist = [[...H.arme[0]], [...H.arme[1]]];
-  let hops = 0;
+  const h = HA.neueHaltung();
+  // wie weit er in jeder Haltung ist (geht weich in die neue über)
+  const ist = { wild: 0, nett: 0 };
   let zuletzt = [NaN, 0, 0]; // Zeit und Lage des Wagens beim letzten Mal
   const rig = {
     group,
     name: 'ruhe',
     haltung(name) {
       rig.name = name;
-      H = HALTUNG[name];
     },
     /** Ohne Übergang: so, wie er zur Zeit t in der Haltung name zu (dx, dz) hin steht (Selfie). */
     sofort(name, t, dx, dz) {
@@ -167,24 +152,16 @@ function hausmeister(kit) {
       const dt = t - zuletzt[0];
       zuletzt = [t, dx, dz];
       const sofort = !(dt >= 0 && dt < 0.5);
-      const k = sofort ? 1 : 1 - Math.exp(-WECHSEL * dt);
+      const k = sofort ? 1 : dt / WECHSEL;
       const ziel = Math.atan2(dx, dz);
       const weg = Math.atan2(Math.sin(ziel - group.rotation.y), Math.cos(ziel - group.rotation.y));
       group.rotation.y += sofort ? weg : Math.max(-DREHT * dt, Math.min(DREHT * dt, weg));
-      hops += (H.hops - hops) * k;
-      const hub = hops * Math.abs(Math.sin(t * H.tempo * 0.5));
-      koerper.position.y = hub;
-      for (const [i, seite] of [[0, 1], [1, -1]]) {
-        const schwung = Math.sin(t * H.tempo + i * 1.7);
-        for (const a of [0, 1]) ist[i][a] += (H.arme[i][a] - ist[i][a]) * k;
-        // zur Seite um die Blickachse, nach vorn um die Querachse
-        E.set(-(ist[i][1] + H.weite[i][1] * schwung), 0, seite * (ist[i][0] + H.weite[i][0] * schwung), 'XYZ');
-        Q.setFromEuler(E);
-        P.set(seite * mass.x, mass.y + hub, 0);
-        M4.compose(P, Q, S.setScalar(mass.k));
-        for (const m of arme) m.setMatrixAt(i, M4);
-      }
-      for (const m of arme) m.instanceMatrix.needsUpdate = true;
+      HA.stehen(h, t, 1, { neugier: 0 });
+      ist.wild = anteil(ist.wild + (rig.name === 'wild' ? k : -k));
+      ist.nett = anteil(ist.nett + (rig.name === 'nett' ? k : -k));
+      schimpfen(h, t, weich(ist.wild));
+      HA.winken(h, t * 0.6, 1, weich(ist.nett));
+      group.userData.zeige(h, Math.hypot(dx, dz), HUEPFT * weich(ist.wild) * Math.abs(Math.sin(t * 5.5)));
     },
   };
   rig.update(0, -1, 4);
@@ -193,12 +170,17 @@ function hausmeister(kit) {
 
 /**
  * Baut Pylon, Verbotsschild und Hausmeister in Ortskoordinaten (x wie die Straße, z = −u) für die Durchfahrt mit dem Platz
- * bei lage.mitte (laFamilaOf): { group, hausmeister(haltung), update(t, u des Wagens) }. Alles entsteht in ohneWurf
- * (util.js): Der Verkehr würfelt in Gifhorn weiter wie ohne La Famila.
+ * bei lage.mitte (laFamilaOf), in Teilen (raten.js): { group, hausmeister(haltung), update(t, u des Wagens) }. Alles entsteht
+ * in ohneWurf (util.js): Der Verkehr würfelt in Gifhorn weiter wie ohne La Famila.
  */
-export const buildLaFamila = (kit, lage) => ohneWurf(() => vorLaFamila(kit, lage));
+export function* laFamilaRaten(kit, lage) {
+  const mann = yield* hausmeister(kit);
+  return ohneWurf(() => vorLaFamila(kit, lage, mann));
+}
+/** … am Stück (für Prüfstände). */
+export const buildLaFamila = (kit, lage) => amStueck(laFamilaRaten(kit, lage));
 
-function vorLaFamila(kit, lage) {
+function vorLaFamila(kit, lage, mann) {
   const { core } = kit;
   const T = bausteine();
   const L = LAFAMILA;
@@ -232,7 +214,6 @@ function vorLaFamila(kit, lage) {
     ctx.fillRect(0, 0, w, h);
     parkplatzZeile(ctx, [w * 0.015, h * 0.05, w * 0.97, h * 0.9], 'Überdachter Parkplatz');
   });
-  const mann = hausmeister(kit);
   mann.group.position.set(lage.x, top, -lage.u);
   group.add(mann.group);
   return {

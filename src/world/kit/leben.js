@@ -497,7 +497,7 @@ export function stellung(w, t, carU, regen, h, out) {
       h[H.ry] += klemme(REDE.blick, -1, 1) * 0.2;
       if (REDE.laut > 0) HA.hand(h, 1, 0.12, -0.42 + 0.08 * Math.sin(t * 3.1), 0.55, 0.7, -0.6, -0.4, REDE.laut * 0.8);
     } else if (w.tut === 'steht') {
-      HA.reden(h, t, REDE.laut, seed);
+      HA.reden(h, t, REDE.laut, seed, !traegtLinks(look));
       h[H.ky] += (klemme(REDE.blick, -1.1, 1.1) - h[H.ky]) * 0.8;
       h[H.ry] += klemme(REDE.blick, -0.8, 0.8) * 0.15;
     } else if (w.tut === 'trinkt') h[H.ky] += (klemme(REDE.blick, -1.1, 1.1) - h[H.ky]) * 0.8;
@@ -505,7 +505,7 @@ export function stellung(w, t, carU, regen, h, out) {
       // im Gehen: ab und zu ein Blick zum anderen, wer redet, zeigt etwas mit der Hand
       const g = weich((wechsel(t, 4.3, 0.6, w.mit.seed + w.mit.k) - 0.4) * 5);
       h[H.ky] += (REDE.blick * 0.8 - h[H.ky]) * 0.8 * g;
-      if (REDE.laut > 0 && !w.halt) HA.reden(h, t, REDE.laut * 0.55 * g, seed);
+      if (REDE.laut > 0 && !w.halt) HA.reden(h, t, REDE.laut * 0.55 * g, seed, !traegtLinks(look));
     }
   } else if (w.hoert) {
     // Zuhörer klatschen ab und zu
@@ -518,7 +518,7 @@ export function stellung(w, t, carU, regen, h, out) {
   }
   // Was jemand in den Händen hat
   if (w.halt && w.bahn) anDerHand(h, w, out, t);
-  if (w.tut === 'spielt') HA.spielen(h, t, seed);
+  if (w.tut === 'spielt') HA.spielen(h, w.K, t, seed);
   if (look.tasche === 'becher') HA.trinken(h, t, seed);
   if (look.stock) HA.hand(h, 1, 0.12, -0.72, 0.26 + (out.geht > 0 ? 0.1 * out.geht * Math.cos(Math.PI * 2 * out.p) : 0), 0.5, -0.2, -1);
   if (look.hund) HA.hand(h, 1, 0.12, -0.8, 0.2, 0.4, -0.2, -1);
@@ -528,8 +528,11 @@ export function stellung(w, t, carU, regen, h, out) {
     const telefon = weich((wechsel(t, 11, 0.9, seed + 81) - 0.42) * 8) * (1 - 0.8 * wagen);
     HA.telefon(h, t, telefon, seed);
   }
-  if (look.schirm) HA.schirmen(h, w.K, klemme((regen - w.dach.ab) / 0.3, 0, 1), w.dach, out.eng, regen > 0 && w.bahn ? markise(w, out.c) : 0);
-  if (w.tut === 'filmt') HA.filmen(h, t, 1, seed);
+  const auf = look.schirm ? klemme((regen - w.dach.ab) / 0.3, 0, 1) : 0;
+  if (look.schirm) HA.schirmen(h, w.K, auf, w.dach, out.eng, regen > 0 && w.bahn ? markise(w, out.c) : 0);
+  if (w.tut === 'filmt') HA.filmen(h, t, 1, seed, !traegtLinks(look));
+  // (hält die Hand, mit der er winkt, gerade den Schirm, winkt er nicht)
+  const frei = w.winkArm < 0 ? 1 - weich(auf * 5) : w.winkArm;
 
   // Der Wagen kommt: hinschauen, winken, jubeln
   if (wagen > 0 && !w.eile) {
@@ -539,14 +542,14 @@ export function stellung(w, t, carU, regen, h, out) {
     h[H.ky] += (klemme(rel, -1.15, 1.15) - h[H.ky]) * g;
     h[H.kx] += (0.04 - h[H.kx]) * g * 0.6;
     if (w.tut !== 'sitzt' && w.tut !== 'schild') h[H.ry] += klemme(rel, -0.7, 0.7) * 0.3 * g;
-    if (w.winkt && da > 0.3) HA.winken(h, t, w.winkArm, weich((da - 0.3) / 0.4), seed);
+    if (w.winkt && da > 0.3) HA.winken(h, t, w.winkArm, weich((da - 0.3) / 0.4) * frei, seed);
   }
   if (w.tut === 'winkt') {
     const g = Math.max(weich((wechsel(t, 6.5, 0.6, seed + 91) - 0.55) * 6), wagen);
-    HA.winken(h, t, w.winkArm, g, seed);
+    HA.winken(h, t, w.winkArm, g * frei, seed);
   } else if (w.tut === 'jubelt') {
     const g = Math.max(weich((wechsel(t, 5, 0.5, seed + 91) - 0.35) * 6), wagen);
-    HA.jubeln(h, t, g, seed);
+    HA.jubeln(h, t, g, seed, !traegtLinks(look));
   }
   return out;
 }
@@ -556,6 +559,8 @@ const GEHT = { a: 1, K: null };
 const OFFEN = { neugier: 1 };
 const ACHTET = { neugier: 0.35 };
 const STILL = { spielt: { neugier: 0.3 }, filmt: { neugier: 0.15 } };
+/** Trägt er links eine Tasche, einen Stock oder die Leine? Dann hebt er diese Hand nicht (ein Ballon darf mit hoch). */
+const traegtLinks = (look) => !!(look.stock || look.hund || (look.tasche && look.tasche !== 'becher'));
 
 // Wer einen Regenschirm dabeihaben kann (Art und was er tut): Der Wirt steht in seiner Bude, die Polizei trägt eine Mütze
 const SCHIRMT = /^(mann|frau2?|opa|oma|fan2?|gassi|radler|adventmann|adventfrau)_(steht|geht|winkt)$/;
@@ -594,8 +599,12 @@ export function besetze(w, grad = 17, o = null, schrank = null) {
   const { look, K } = fig;
   Object.assign(w, { fig, look, K, gross: look.gross, farben: fig.farben, quer: w.quer ?? 0, laengs: w.laengs ?? 0 });
   w.neugier = r(5) < 0.82 ? 1 : 0.25;
-  w.winkt = r(6) < (erwachsen ? 0.12 : 0.55) && !look.gitarre && w.tut !== 'schild' && !w.hand;
-  w.winkArm = look.tasche === 'becher' || look.telefon || look.schirm ? 1 : look.hund || look.stock || look.ballon || look.tasche || r(7) < 0.35 ? -1 : 1;
+  // Er winkt mit der freien Hand: links (1) trägt er Tasche, Stock, Leine oder Ballon, rechts (-1) Becher, Telefon oder Schirm. Sind
+  // beide voll (0), winkt er nicht
+  const links = traegtLinks(look) || look.ballon;
+  const rechts = look.tasche === 'becher' || look.telefon;
+  w.winkArm = links ? (rechts ? 0 : -1) : rechts || look.schirm || r(7) >= 0.35 ? 1 : -1;
+  w.winkt = r(6) < (erwachsen ? 0.12 : 0.55) && !look.gitarre && w.tut !== 'schild' && !w.hand && w.winkArm !== 0;
   w.laune = !look.gitarre && !look.tasche && !look.stock && !look.hund && !look.ballon && !look.schirm && !look.telefon && !look.schuerze;
   // (ab: So stark regnet es, wenn er den Schirm aufspannt)
   w.dach = { x: -0.08, y: (1.97 + 0.04 * r(8)) / look.gross, z: 0.26, ab: 0.03 + 0.22 * r(9) };
@@ -764,6 +773,47 @@ function fleckNetz(core, n) {
     return { P, mesh, g, at: g.attributes };
   });
 }
+
+/**
+ * Jemand für sich, den eine Szene stellt und nicht der Ort: Walte hinter dem Zielbrunnen (city.js), der Hausmeister vor La Famila
+ * (xxl/lafamila.js). Er ist aus demselben Stoff und hat dieselben Formen wie alle, je Form ein Netz, von denen eines zu sehen
+ * ist. look: Steckbrief (people.js), pad: wie bei lebenRaten. Ergebnis: Gruppe, er steht in ihrem Ursprung und schaut nach +z, mit
+ * userData.zeige(h, d, hub): in der Haltung h (haltung.js), wie ihn das Auge aus d Metern sieht, hub Meter über dem Boden.
+ */
+export function* einzelnerRaten(core, look, { pad = 14 } = {}) {
+  const w = { look, K: koerper(look), farben: fachFarben(look.farben) };
+  const formen = [];
+  for (const art of NETZE.slice(0, VORN - 1)) {
+    const g = yield* figurRaten(look, art.lod);
+    const T = kachelnetz(core, { ...art, ecken: g.n, liste: g.ecken }, 1);
+    faerbe(w, g, T, 0, 0);
+    T.mesh.visible = false;
+    formen.push(Object.assign(T, { teile: g.teile }));
+  }
+  const fl = fleckNetz(core, 1);
+  const [b, l] = [0.4 * w.K.s, 0.35 * w.K.s];
+  fl.P.set([-b, FLECK.y, -l, b, FLECK.y, -l, b, FLECK.y, l, -b, FLECK.y, l]);
+  for (const { g } of [...formen, fl]) {
+    g.boundingBox.set(new THREE.Vector3(-1.4, 0, -1.4), new THREE.Vector3(1.4, 2.8, 1.4)).getBoundingSphere(g.boundingSphere);
+    g.boundingSphere.radius += pad;
+  }
+  const group = ohneWurf(() => new THREE.Group());
+  group.add(...formen.map((T) => T.mesh), fl.mesh);
+  group.userData.zeige = (h, d = 0, hub = 0) => {
+    const T = formen.find((q) => d < q.bis * (q.mesh.visible ? q.bleibt : 1)) ?? formen.at(-1);
+    for (const q of formen) q.mesh.visible = q === T;
+    stelleAuf(w, h, VORNE, 0);
+    setze(1, 0, hub, 0);
+    let v = 0;
+    for (const teil of T.teile) {
+      gelenkig(teil, B, T.P, T.N, v, 4, 127);
+      v += teil.n;
+    }
+    T.at.position.needsUpdate = T.at.normal.needsUpdate = true;
+  };
+  return group;
+}
+const VORNE = { yaw: 0 };
 
 /** Alle Menschen eines Orts als bewegte Gruppe, am Stück (für Prüfstände). */
 export const baueLeben = (core, leute, o) => amStueck(lebenRaten(core, leute, o));

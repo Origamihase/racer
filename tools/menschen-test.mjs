@@ -18,19 +18,32 @@
 //     hatten fern den Streifen am Bauch oder gar keinen, 23.12.2026);
 //  9. der Stoff (pluesch.js): Jede Ecke weiß, wie er liegt. Glattes (Augen, Brille, Telefon) hat keinen Flor, Stiche laufen nur
 //     neben einer Naht, und an jedem Saum gibt es welche.
+// 10. Schürzen: Was darunter getragen wird, schaut nirgends durch. Ihr Band läuft ohne Lücke um die Taille, die beiden vom Latz
+//     verschwinden einmal unter dem Kragen und blitzen darüber nicht wieder auf (23.12.2026: grüne Splitter auf Jacken). Trägt
+//     jemand einen Schal, laufen sie bis unter ihn (24.12.2026: Sie endeten ausgefranst mitten auf dem Mantel). Und sie hebt
+//     sich in der Farbe vom Oberteil ab.
+// 11. Gürtel, Riemen und Kragen liegen auf dem Stoff, auch auf der dicken Winterjacke: Der Gürtel läuft rundherum, der Riemen
+//     einer Tasche bis zu ihr, die Gurte eines Rucksacks bis unter die Arme und nach hinten. Ein Kragen ist gesäumt, durch den
+//     Schal schaut er nicht, und Mantel und Kleid sind ein Stück: Wer sich dreht, dessen Knopfleiste hat an der Taille keine Stufe
+//     (23.12.2026: Im Winter war von manchem Gürtel nur noch die Schnalle zu sehen).
+// 12. Ärmel, Hosenbeine und Hände: Jeder Ärmel ist unten zu, ebenso jedes Hosenbein, ein langes aus der Nähe (neben der Hand und
+//     über dem Fuß, den jemand beim Gehen hebt, sah man hindurch). Wer sitzt, dessen Hände liegen vor der Jacke auf den Knien
+//     statt halb in ihrem Saum, und wer Gitarre spielt, greift um ihren Hals (24.12.2026).
+// Walte und den Hausmeister von La Famila zeichnet das Spiel für sich: einzelne-test.
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
 
 const { W } = await import('../src/curve.js');
 const { masse, FORM } = await import('../src/world/kit/mensch.js');
-const { figurNetz, koerper, FACH, FRISUREN, GELENK } = await import('../src/world/kit/figur.js');
+const { figurNetz, koerper, FACH, FRISUREN, GELENK, GITARRE } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
+const { HAUSMEISTER } = await import('../src/world/kit/people.js');
 const { teilung } = await import('../src/world/kit/citycore.js');
 const { NAHT, WEITE } = await import('../src/world/kit/pluesch.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
-const { flaechen, blick } = await import('./lib/ebenen.mjs');
+const { blick } = await import('./lib/ebenen.mjs');
 const { ARTEN, stelle, ecken, flaechenVon } = await import('./lib/figuren.mjs');
 
 let fails = 0;
@@ -41,6 +54,9 @@ const ok = (c, msg) => {
   }
 };
 const mittel = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+const vek = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const kleidung = ({ look }) => Object.entries(look).filter(([k]) => !/farben|gross/.test(k)).map(([k, v]) => `${k} ${v}`).join(', ');
 const jede = function* (zahl, grade) {
   let nr = 0;
@@ -314,8 +330,20 @@ const city = createCityKit(W);
 const kit = city.people;
 const TOEPFE = ['tint', 'fixed', 'gloss'];
 const ATTR = { tint: 'color,cwForm,normal,position', fixed: 'color,cwForm,normal,position', gloss: 'color,normal,position,uv' };
-const namen = [...kit.list('person'), ...kit.list('advent'), 'walte', 'hausmeister'];
+const namen = [...kit.list('person'), ...kit.list('advent'), 'walte'];
 ok(kit.list('person').length === 44 && kit.list('advent').length === 8, `${kit.list('person').length} Bausteine statt 44, ${kit.list('advent').length} für den Weihnachtsmarkt statt 8`);
+/** So viel Fläche (m²) einer Geometrie schaut anders herum als ihre Normalen. */
+const gewendet = ({ index: I, attributes: { position: P, normal: N } }) => {
+  let m2 = 0;
+  for (let i = 0; i < (I ?? P).count; i += 3) {
+    const e = [i, i + 1, i + 2].map((k) => (I ? I.getX(k) : k));
+    const p = e.map((k) => [P.getX(k), P.getY(k), P.getZ(k)]);
+    const n = kreuz(vek(p[1], p[0]), vek(p[2], p[0]));
+    const l = Math.hypot(...n);
+    if (l > 2e-7 && e.reduce((a, k) => a + mal([N.getX(k), N.getY(k), N.getZ(k)], n), 0) / l < -0.3) m2 += l / 2;
+  }
+  return m2;
+};
 for (const nm of namen) {
   for (const fern of [false, true]) {
     const g = kit.geo(nm, fern);
@@ -333,15 +361,9 @@ for (const nm of namen) {
     ok(y0 > -0.035 && y0 < 0.05, `${nm}: steht nicht auf dem Boden (tiefster Punkt ${y0.toFixed(3)} m)`);
     ok(y1 < g.info.h + 0.08 && y1 > g.info.h - 0.35, `${nm}: ${y1.toFixed(2)} m hoch, der Plan rechnet mit ${g.info.h.toFixed(2)}`);
     ok(breit < g.info.w / 2 + 0.3, `${nm}: reicht ${breit.toFixed(2)} m zur Seite, der Plan rechnet mit ${(g.info.w / 2).toFixed(2)}`);
-  }
-}
-for (const nm of ['walte', 'hausmeister']) {
-  const tris = flaechen(kit.geo(nm));
-  for (let k = 0; k < 8; k++) {
-    const a = (Math.PI * (k * 45 + 3)) / 180;
-    // (dem Hausmeister setzt die Welt die Arme an, world/xxl/lafamila.js: dort ist er allein offen)
-    const v = blick(tris, [Math.sin(a) * 1.9, 1.5, Math.cos(a) * 1.9], [0, 1.5, 0], 22, 200);
-    ok(v.kern / v.flaeche < 0.01, `${nm}: Kopf aus ${k * 45}° zu ${((100 * v.kern) / v.flaeche).toFixed(1)} % durchsichtig bei ${v.wokern}`);
+    // Jede Fläche zeigt ihre Vorderseite (die Enden der Ärmel und die Pfoten der Hunde kehrten den Rücken heraus, 24.12.2026)
+    const kehrt = TOEPFE.reduce((a, k) => a + (g[k] ? gewendet(g[k]) : 0), 0);
+    ok(kehrt < 0.004, `${nm}${fern ? ' (fern)' : ''}: ${(kehrt * 1e4).toFixed(0)} cm² zeigen ihre Rückseite`);
   }
 }
 
@@ -474,6 +496,384 @@ for (const name of ['Hanau', 'Fulda']) {
     }
   }
   console.log(`${kanten} Kanten an Nähten`);
+}
+
+// --- 10. und 11. Was über der Kleidung liegt --------------------------------------------------------------------------
+/** Die erste der Flächen, die der Strahl ab o in Richtung d nach mehr als 0,3 mm und höchstens weit m trifft. */
+const erste = (o, d, flaechen_, weit) => {
+  let wer = null;
+  for (const f of flaechen_) {
+    const k = mal(f.n, d);
+    if (Math.abs(k) < 1e-9) continue;
+    const t = mal(f.n, vek(f.p[0], o)) / k;
+    if (t < 0.0003 || t >= weit) continue;
+    const q = o.map((v, a) => v + d[a] * t);
+    if ([0, 1, 2].some((a) => mal(kreuz(vek(f.p[(a + 1) % 3], f.p[a]), vek(q, f.p[a])), f.n) < 0)) continue;
+    [wer, weit] = [f, t];
+  }
+  return wer;
+};
+/** Was hängt zusammen? Flächen mit gemeinsamen Ecken sind ein Stück. */
+const stuecke = (flaechen_) => {
+  const von = new Map();
+  const wurzel = (k) => {
+    while (von.get(k) !== k) k = von.get(k);
+    return k;
+  };
+  const ort = (q) => q.map((v) => Math.round(v * 1e5)).join();
+  for (const f of flaechen_) {
+    const ks = f.p.map(ort);
+    for (const k of ks) if (!von.has(k)) von.set(k, k);
+    for (const k of ks) von.set(wurzel(k), wurzel(ks[0]));
+  }
+  const out = new Map();
+  for (const f of flaechen_) {
+    const k = wurzel(ort(f.p[0]));
+    if (!out.has(k)) out.set(k, []);
+    out.get(k).push(f);
+  }
+  return [...out.values()];
+};
+/** Punkte einer Fläche, an denen gemessen wird. */
+const PROBE = [[0.33, 0.33], [0.06, 0.06], [0.88, 0.06], [0.06, 0.88], [0.47, 0.47], [0.06, 0.47], [0.47, 0.06]];
+const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][a] - v) * g + (f.p[2][a] - v) * h));
+
+// --- 10. Schürzen -----------------------------------------------------------------------------------------------------
+{
+  const RUMPF = new Set([GELENK.becken, GELENK.brust, GELENK.rock]);
+  // je Schnitt einer: Statur, Bauch und was er trägt
+  const leute = new Map();
+  for (const [art, grade] of [['markt', [-3, 8, 17, 25]], ['adventwirt', [-3, 2, 8]]]) for (const grad of grade) for (let seed = 1; seed <= 60; seed++) {
+    const figur = stelle(art, seed % 2 ? 'steht' : 'winkt', { grad, seed });
+    const { look } = figur.w;
+    if (!look.schuerze) continue;
+    leute.set([look.art, look.statur, look.bauch, look.oben, look.schal, seed % 2].join(), figur);
+    // (und sie hebt sich vom Oberteil ab)
+    const [a, b] = [look.farben.schuerze, look.farben.oben].map((c) => [c >> 16, (c >> 8) & 255, c & 255]);
+    ok(vek(a, b).reduce((u, v) => u + Math.abs(v), 0) >= 90, `${art} (${grad} °C, ${seed}): Schürze (${a}) und Oberteil (${b}) haben fast dieselbe Farbe`);
+  }
+  {
+    // … und der Hausmeister von La Famila
+    const figur = { w: { look: HAUSMEISTER, art: 'hausmeister' }, B: HA.neueGelenke() };
+    HA.gelenke(koerper(HAUSMEISTER), HA.stehen(HA.neueHaltung(), 1.3), figur.B);
+    leute.set('hausmeister', figur);
+  }
+  ok(leute.size > 40, `nur ${leute.size} verschiedene Leute mit Schürze`);
+  let punkte = 0;
+  for (const figur of leute.values()) {
+    const { look } = figur.w;
+    const K = koerper(look);
+    const wer = `${figur.w.art} (${kleidung(figur.w)})`;
+    for (const lod of [2, 0, 1]) {
+      const da = `${wer}, Form „${KOSTEN[lod][0]}“`;
+      const mitSchal = flaechenVon(figur, lod).filter((f) => RUMPF.has(f.gelenk));
+      const rumpf = mitSchal.filter((f) => f.fach !== FACH.schal);
+      const [tuch, stoff] = [true, false].map((s) => rumpf.filter((f) => (f.fach === FACH.schuerze) === s));
+      // (die Brust hängt am Gelenk an der Taille, ihr Kasten B: drei Zeilen Drehung, dann der Ort)
+      const B = figur.B.subarray(GELENK.brust * 12);
+      const dreh = (v) => [0, 1, 2].map((a) => mal(B.subarray(a * 3, a * 3 + 3), v));
+      // (4 mm über dem Ring an der Taille und nicht genau von vorn, sonst liefe der Strahl auf einer Kante)
+      const taille = dreh([0, 0.004, 0]).map((v, k) => v + B[9 + k]);
+      const latz = B[10] + K.yBrust - K.yTaille;
+      // Steckt ein Punkt der Schürze unter Stoff, so trifft er ihn auf dem Weg nach vorn von hinten. (Die Bänder über dem Latz
+      // sollen unter den Kragen.)
+      let drunter = 0;
+      let wo = '';
+      for (const f of tuch) {
+        if (f.n[2] < 0.15 || f.p.some((q) => q[1] > latz + 0.004)) continue;
+        for (const o of punkteAuf(f)) {
+          punkte++;
+          const vorn = erste(o, f.n, stoff, 0.06);
+          if (vorn && mal(vorn.n, f.n) > 0) [drunter, wo] = [drunter + 1, o.map((v) => v.toFixed(2)).join(' / ')];
+        }
+      }
+      ok(!drunter, `${da}: An ${drunter} Punkten schaut Stoff durch die Schürze, zuletzt bei ${wo}`);
+      // rund um die Taille: vorn die Schürze, dahinter ihr Band (ab 34 m hat sie keins)
+      for (let a = lod === 1 ? -43 : 2; a < (lod === 1 ? 45 : 360); a += 5) {
+        const r = dreh([Math.sin((a * Math.PI) / 180), 0, Math.cos((a * Math.PI) / 180)]);
+        const f = erste(taille.map((v, k) => v + r[k] * 0.8), r.map((v) => -v), rumpf, 0.8);
+        ok(f?.fach === FACH.schuerze, `${da}: An der Taille ist bei ${a}° keine Schürze zu sehen`);
+      }
+      if (lod === 1) continue;
+      // die Bänder vom Latz hinauf: zu sehen, bis sie unter dem Kragen verschwinden (ohne ihn bis zum Hals), nie wieder darüber.
+      // Mit Schal bis unter ihn (S; links hängt sein Ende davor). Auf seinem Rand (b) liegen sie aus der Nähe höchstens 4 mm, ab
+      // 11 m höchstens 8 mm: weniger als ein Bildpunkt
+      const mitKragen = /^(jacke|mantel|weste|hemd|uniform)$/.test(look.oben);
+      const baender = tuch.filter((f) => f.p.some((q) => q[1] > latz + 0.004));
+      const ohneTuch = mitSchal.filter((f) => f.fach !== FACH.schuerze);
+      for (const seite of [-1, 1]) {
+        const band = baender.filter((f) => f.p.every((q) => q[0] * seite > 0));
+        const oben = Math.max(...band.flatMap((f) => f.p.map((q) => q[1])));
+        ok((mitKragen && !look.schal) || oben > figur.B[GELENK.kopf * 12 + 10] - 0.05, `${da}: Ein Band endet ${((figur.B[GELENK.kopf * 12 + 10] - oben) * 100).toFixed(0)} cm unter dem Kragen`);
+        let bild = '';
+        for (let y = latz + 0.012; y < oben - 0.004; y += 0.004) {
+          // die Mitte des Bands in dieser Höhe
+          const xs = band.flatMap((f) => [0, 1, 2].flatMap((a) => {
+            const [p, q] = [f.p[a], f.p[(a + 1) % 3]];
+            return p[1] > y !== q[1] > y ? [p[0] + ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1])] : [];
+          }));
+          const vorn = (l) => (xs.length ? erste([(Math.min(...xs) + Math.max(...xs)) / 2, y, 1], [0, 0, -1], l, 1)?.fach : null);
+          const f = vorn(look.schal ? mitSchal : rumpf);
+          bild += f === FACH.schal ? 'S' : f !== FACH.schuerze ? '-' : look.schal && vorn(ohneTuch) === FACH.schal ? 'b' : 'B';
+        }
+        const soll = look.schal ? (seite > 0 ? /^B*S*B*b*S+$/ : /^B{5,}b*S+$/) : mitKragen ? /^B{5,}-+$/ : /^B{5,}-*$/;
+        ok(soll.test(bild) && bild.split('b').length - 1 <= (lod === 2 ? 1 : 2), `${da}: Das Band ${seite > 0 ? 'links' : 'rechts'} ist vom Latz zum ${look.schal ? 'Schal' : 'Kragen'} so zu sehen: ${bild}`);
+      }
+    }
+  }
+  console.log(`Schürzen: ${leute.size} verschiedene Leute, ${punkte} Punkte`);
+}
+
+// --- 11. Gürtel, Riemen, Kragen und Mantel ----------------------------------------------------------------------------
+{
+  const RUMPF = new Set([GELENK.becken, GELENK.brust, GELENK.rock, GELENK.schoss]);
+  // je Schnitt und Gepäck einer, die Haltungen gehen reihum
+  const leute = new Map();
+  let nr = 0;
+  for (const [art, tuts] of Object.entries(ARTEN)) for (const grad of [2, 12, 24]) for (let seed = 1; seed <= 40; seed++) {
+    const figur = stelle(art, tuts[nr++ % tuts.length], { grad, seed, t: 1.3 + seed * 0.37 });
+    const { look } = figur.w;
+    const dran = ['guertel', 'umhaenge', 'rucksack', 'schal'].filter((k) => look[k]);
+    if (dran.length || look.oben === 'mantel' || look.oben === 'kleid') leute.set([look.art, look.s, look.statur, look.oben, look.unten, dran, seed % 2].join(), figur);
+  }
+  const zahl = { guertel: 0, umhaenge: 0, knopf: 0, rucksack: 0, schal: 0, stueck: 0 };
+  let [punkte, stufe] = [0, 0];
+  for (const figur of leute.values()) {
+    const { look } = figur.w;
+    const K = koerper(look);
+    const wer = `${figur.w.art} (${figur.w.tut}; ${kleidung(figur.w)})`;
+    const B = figur.B.subarray(GELENK.brust * 12);
+    const dreh = (v) => [0, 1, 2].map((a) => mal(B.subarray(a * 3, a * 3 + 3), v));
+    /** Ein Ort auf der Brust: x, Höhe über dem Boden im Stand, z. */
+    const ort = (x, y, z) => dreh([x, y - K.yTaille, z]).map((v, k) => v + B[9 + k]);
+    /** Was sieht man aus der Richtung a (°, 0 = vorn) in der Höhe y? */
+    const rundum = (a, y, flaechen_) => {
+      const r = [Math.sin((a * Math.PI) / 180), 0, Math.cos((a * Math.PI) / 180)];
+      return erste(ort(r[0] * 0.8, y, r[2] * 0.8), dreh(r).map((v) => -v), flaechen_, 0.8);
+    };
+    for (const lod of [2, 0]) {
+      const da = `${wer}, Form „${KOSTEN[lod][0]}“`;
+      const rumpf = flaechenVon(figur, lod).filter((f) => RUMPF.has(f.gelenk));
+      const stoff = rumpf.filter((f) => f.fach === FACH.oben || f.fach === FACH.zweit || f.fach === FACH.hose);
+      if (look.guertel) {
+        if (lod === 2) zahl.guertel++;
+        let weg = '';
+        for (let a = 1; a < 360; a += 4) {
+          const f = rundum(a, K.yTaille + 0.015 * K.s, rumpf);
+          punkte++;
+          if (f?.fach !== FACH.dunkel && f?.fach !== FACH.gold) weg += ` ${a}°`;
+        }
+        ok(!weg, `${da}: Der Gürtel ist nicht zu sehen bei${weg}`);
+        // (der Stern hat fünf Zacken, und keine steckt in der Jacke)
+        const stern = rumpf.filter((f) => f.fach === FACH.gold && f.p.every((q) => q[1] > ort(0, K.yBrust - 0.05 * K.s, 0)[1]) && mal(f.n, dreh([0, 0, 1])) > 0.5);
+        const tief = stern.flatMap(punkteAuf).filter((o) => mal(erste(o, dreh([0, 0, 1]), stoff, 0.06)?.n ?? [0, 0, 0], dreh([0, 0, 1])) > 0).length;
+        ok(stern.length >= 10 && !tief, `${da}: Der Stern hat ${stern.length} Flächen, ${tief} Punkte stecken in der Jacke`);
+      }
+      if (look.umhaenge || look.rucksack) {
+        if (lod === 2) zahl[look.umhaenge ? 'umhaenge' : 'rucksack']++;
+        // Riemen: flach auf dem Stoff. Steckt ein Punkt darunter, so trifft er ihn auf dem Weg nach außen von hinten. (Am Hals
+        // laufen sie unter den Kragen, die Tasche und der Rucksack selbst dürfen im Stoff liegen.)
+        const kragen = K.yN - (/^(jacke|mantel|weste)$/.test(look.oben) ? 0.15 : 0.08) * K.s;
+        const oben = ort(0, kragen, 0)[1];
+        const riemen = rumpf.filter((f) => f.fach === FACH.tasche && f.gelenk === GELENK.brust && f.p.some((q) => q[1] < oben) && (look.umhaenge || f.p.every((q) => mal(vek(q, B.subarray(9, 12)), dreh([0, 0, 1])) > 0)));
+        let drunter = 0;
+        let wo = '';
+        for (const f of riemen) for (const o of punkteAuf(f)) {
+          if (o[1] > oben) continue;
+          punkte++;
+          const g = erste(o, f.n, stoff, 0.05);
+          if (g && mal(g.n, f.n) > 0) [drunter, wo] = [drunter + 1, o.map((v) => v.toFixed(2)).join(' / ')];
+        }
+        ok(!drunter, `${da}: An ${drunter} Punkten liegt Stoff über dem Riemen, zuletzt bei ${wo}`);
+        // (der Riemen einer Tasche liegt auf den Knöpfen, die es nur in der runden Form gibt)
+        if (look.umhaenge && lod === 2) {
+          const klein = (f) => f.p.every((q, i) => Math.hypot(...vek(q, f.p[(i + 1) % 3])) < 0.03);
+          const knoepfe = rumpf.filter((f) => f.gelenk === GELENK.brust && [FACH.dunkel, FACH.gold, FACH.zweit].includes(f.fach) && klein(f));
+          if (knoepfe.length) zahl.knopf++;
+          const durch = knoepfe.flatMap(punkteAuf).filter((o) => erste(o, dreh([0, 0, -1]), riemen, 0.02)).length;
+          ok(!durch, `${da}: An ${durch} Punkten schaut ein Knopf durch den Riemen`);
+        }
+        // Von vorn ist er in jeder Höhe zu sehen (nur ein Schal hängt darüber): der Riemen der Tasche bis zu ihr, der Gurt des
+        // Rucksacks bis unter die Brust
+        const ohneSchal = rumpf.filter((f) => f.fach !== FACH.schal);
+        for (const sx of look.umhaenge ? [1] : [-1, 1]) {
+          let weg = '';
+          for (let y = kragen - 0.01; y > (look.umhaenge ? K.hipY + 0.09 * K.s : K.yBrust - 0.05 * K.s); y -= 0.02) {
+            let da_ = false;
+            for (let a = look.umhaenge ? -60 : 6; a <= 88 && !da_; a += 3) da_ = rundum(sx * a, y, ohneSchal)?.fach === FACH.tasche;
+            punkte++;
+            if (!da_) weg += ` ${y.toFixed(2)}`;
+          }
+          ok(!weg, `${da}: Der Riemen ist vorn nicht zu sehen bei y =${weg}`);
+        }
+        // (die Gurte des Rucksacks laufen unter den Armen nach hinten: Sie enden nicht vorn auf der Brust)
+        if (look.rucksack) for (const sx of [-1, 1]) {
+          const unten = K.yBrust - 0.13 * K.s;
+          let bis = 0;
+          for (let a = 20; a <= 120; a += 4) for (let y = unten; y > K.yTaille - 0.05 * K.s; y -= 0.012) if (rundum(sx * a, y, rumpf)?.fach === FACH.tasche) bis = a;
+          ok(bis >= 88, `${da}: Der Gurt ${sx > 0 ? 'links' : 'rechts'} endet bei ${bis}° auf der Brust`);
+        }
+      }
+      if (look.schal && look.oben !== 'hoodie') {
+        // (über dem Schal liegt höchstens eine Kapuze, unter ihm kommen die Riemen hervor)
+        if (lod === 2) zahl.schal++;
+        const ohne = rumpf.filter((f) => f.fach !== FACH.tasche);
+        let blitzt = '';
+        for (let a = 1; a < 360; a += 5) for (const y of [-0.04, -0.025, -0.01, 0.005]) {
+          const f = rundum(a, K.yN + y * K.s, ohne);
+          punkte++;
+          if (f && f.fach !== FACH.schal) blitzt += ` ${a}°`;
+        }
+        ok(!blitzt, `${da}: Durch den Schal schaut Stoff bei${blitzt}`);
+      }
+      if (look.oben === 'mantel' || look.oben === 'kleid') {
+        // Die Kante der Knopfleiste (beim Kleid sein Umriss) läuft über die Taille hinweg, ohne zu springen
+        if (lod === 2) zahl.stueck++;
+        const rand = (y) => {
+          for (let a = -30; a < 30; a += 0.5) if (rundum(a, y, stoff)?.fach === FACH.zweit) return a;
+          return null;
+        };
+        const weit = (a, y) => {
+          const r = [Math.sin((a * Math.PI) / 180), 0, Math.cos((a * Math.PI) / 180)];
+          const o = ort(r[0] * 0.8, y, r[2] * 0.8);
+          const f = rundum(a, y, stoff);
+          return f ? Math.abs(mal(f.n, vek(f.p[0], o)) / mal(f.n, dreh(r))) : null;
+        };
+        const messen = look.oben === 'mantel' ? [(y) => rand(y) * 0.003] : [40, 140, 220, 320].map((a) => (y) => weit(a, y));
+        for (const mass of messen) {
+          let vor = null;
+          for (let y = K.yTaille - 0.05 * K.s; y < K.yTaille + 0.05 * K.s; y += 0.004) {
+            const v = mass(y);
+            punkte++;
+            if (vor !== null && v !== null) {
+              stufe = Math.max(stufe, Math.abs(v - vor));
+              ok(Math.abs(v - vor) < 0.0045, `${da}: An der Taille springt ${look.oben === 'mantel' ? 'die Knopfleiste' : 'das Kleid'} um ${(Math.abs(v - vor) * 1000).toFixed(0)} mm`);
+            }
+            vor = v;
+          }
+        }
+      }
+    }
+  }
+  // Der umgelegte Kragen liegt überall über dem Stoff, auch wo er über die Rundung der Schulter zur Spitze läuft
+  let knapp = 1;
+  const kragen = new Map();
+  for (const art of Object.keys(ARTEN)) for (const grad of [2, 12, 24]) for (let seed = 1; seed <= 40; seed++) {
+    const figur = stelle(art, 'steht', { grad, seed });
+    const { look } = figur.w;
+    if (/^(jacke|mantel|weste|hemd|uniform)$/.test(look.oben)) kragen.set([look.art, look.s, look.statur, look.bauch, look.oben].join(), figur);
+  }
+  for (const figur of kragen.values()) for (const lod of [2, 0]) {
+    const K = koerper(figur.w.look);
+    const da = `${figur.w.art} (${kleidung(figur.w)}), Form „${KOSTEN[lod][0]}“`;
+    const tief = figur.B[GELENK.brust * 12 + 10] + K.yN - K.yTaille - 0.15 * K.s;
+    const teile = stuecke(flaechenVon(figur, lod).filter((f) => f.gelenk === GELENK.brust && (f.fach === FACH.oben || f.fach === FACH.zweit)));
+    const [hemd, ...rest] = teile.sort((a, b) => b.length - a.length);
+    const um = rest.filter((q) => q.every((f) => f.p.every((v) => v[1] > tief)) && q.some((f) => f.p[0][2] < -0.02));
+    ok(um.length === 1, `${da}: ${um.length} Kragen gefunden`);
+    let drunter = 0;
+    for (const f of um.flat()) for (let g = 1; g < 11; g++) for (let h = 1; h < 11 - g; h++) {
+      const o = f.p[0].map((v, a) => v + ((f.p[1][a] - v) * g + (f.p[2][a] - v) * h) / 11);
+      punkte++;
+      const drauf = erste(o, f.n, hemd, 0.04);
+      if (drauf && mal(drauf.n, f.n) > 0) drunter++;
+      const darunter = erste(o, f.n.map((v) => -v), hemd, knapp);
+      if (darunter) knapp = -mal(darunter.n, vek(o, darunter.p[0])) / mal(darunter.n, f.n.map((v) => -v));
+    }
+    ok(!drunter, `${da}: An ${drunter} Punkten schaut der Stoff durch den Kragen`);
+    // (sein Rand ist gesäumt: Er hat die Farbe der Jacke, ohne Naht sähe man nicht, wo er aufhört)
+    const saum = new Map(ecken(figur, lod).flatMap(({ t, P }) => Array.from({ length: t.n }, (_, e) => [P.subarray(e * 3, e * 3 + 3).join(), (t.naht[e * 4 + 1] / 32767) * NAHT.weite])));
+    const eckig = [...new Map(um.flat().flatMap((f) => f.p.map((q) => [q.join(), q]))).values()].sort((a, b) => a[1] - b[1]);
+    const spitzen = [-1, 1].map((sx) => eckig.find((q) => q[0] * sx > 0));
+    ok(spitzen.every((q) => q[2] > 0 && saum.get(q.join()) < 0.001) && saum.get(eckig.at(-1).join()) > NAHT.reihe + 0.01, `${da}: Der Kragen hat keinen Saum`);
+  }
+  zahl.kragen = kragen.size;
+  for (const [k, n] of Object.entries(zahl)) ok(n > 8, `nur ${n} Leute: ${k}`);
+  console.log(`Gürtel, Riemen, Kragen, Mantel: ${Object.entries(zahl).map(([k, n]) => `${k} ${n}`).join(', ')}, ${punkte} Punkte, größte Stufe an der Taille ${(stufe * 1000).toFixed(1)} mm, Kragen mindestens ${(knapp * 1000).toFixed(1)} mm über dem Stoff`);
+}
+
+// --- 12. Ärmel, Hosenbeine und Hände ----------------------------------------------------------------------------------
+{
+  const ARM = new Set([GELENK.oaL, GELENK.ebL, GELENK.uaL, GELENK.oaR, GELENK.ebR, GELENK.uaR]);
+  const RUMPF = new Set([GELENK.becken, GELENK.brust, GELENK.rock, GELENK.schoss]);
+  const BEIN = new Set([GELENK.osL, GELENK.knL, GELENK.usL, GELENK.osR, GELENK.knR, GELENK.usR]);
+  const schnitte = new Map();
+  const hosen = new Map();
+  const sitzend = [];
+  for (const [art, tuts] of Object.entries(ARTEN)) for (const grad of [2, 12, 24]) for (let seed = 1; seed <= 12; seed++) {
+    const figur = stelle(art, tuts[0], { grad, seed });
+    const { look } = figur.w;
+    schnitte.set([look.art, look.oben, look.aermel, look.handschuh].join(), figur);
+    // (in einem Stiefel steckt das Hosenbein)
+    if (/^(hose|shorts)$/.test(look.unten) && look.schuh !== 'stiefel') hosen.set([look.art, look.s, look.statur, look.unten, look.oben === 'mantel'].join(), figur);
+    if (tuts.includes('sitzt')) sitzend.push(stelle(art, 'sitzt', { grad, seed, t: 1.3 + seed * 1.37 }));
+  }
+  /** Alle Kanten dieser Flächen: wie viele es sind, und wie viele davon frei stehen (nur an einer Fläche). */
+  const freie = (flaechen_) => {
+    const kanten = new Map();
+    const ort = (q) => q.map((v) => Math.round(v * 1e5)).join();
+    for (const f of flaechen_) f.p.forEach((q, i) => {
+      const key = [ort(q), ort(f.p[(i + 1) % 3])].sort().join('|');
+      kanten.set(key, (kanten.get(key) ?? 0) + 1);
+    });
+    return [kanten.size, [...kanten.values()].filter((n) => n !== 2).length];
+  };
+  // An einem Ärmel steht keine Kante frei: Er ist an der Schulter zu und unten auch
+  for (const figur of schnitte.values()) for (const lod of [2, 0]) {
+    const { look } = figur.w;
+    const [alle, frei] = freie(flaechenVon(figur, lod).filter((f) => ARM.has(f.gelenk) && f.fach === (/^(weste|latz)$/.test(look.oben) ? FACH.zweit : FACH.oben)));
+    ok(alle > 60 && !frei, `${figur.w.art} (${kleidung(figur.w)}), Form „${KOSTEN[lod][0]}“: An den Ärmeln stehen ${frei} von ${alle} Kanten frei`);
+  }
+  // Ein Hosenbein ist unten zu, ein langes nur in der runden Form. Oben steckt es offen im Becken: zwei Ringe zu je 10 oder 6 Kanten
+  for (const figur of hosen.values()) for (const [lod, oben] of figur.w.look.unten === 'shorts' ? [[2, 20], [0, 12]] : [[2, 20]]) {
+    const [alle, frei] = freie(flaechenVon(figur, lod).filter((f) => BEIN.has(f.gelenk) && f.fach === FACH.hose));
+    ok(alle > 30 && frei === oben, `${figur.w.art} (${kleidung(figur.w)}), Form „${KOSTEN[lod][0]}“: Unten an den Hosenbeinen stehen ${frei - oben} von ${alle} Kanten frei`);
+  }
+  // Im Sitzen liegen die Hände auf den Knien oder vorn am Stoff und stecken nicht darin: Nach oben trifft ein Punkt der Hand
+  // den Stoff dann von innen
+  const abstand = (o, d, flaechen_) => {
+    const f = erste(o, d, flaechen_, 1);
+    return f ? mal(f.n, vek(f.p[0], o)) / mal(f.n, d) : 1;
+  };
+  let [haende, tief, davor] = [0, 0, 0];
+  for (const figur of sitzend) {
+    const { look } = figur.w;
+    const K = koerper(look);
+    const alle = flaechenVon(figur, 0);
+    const stoff = alle.filter((f) => RUMPF.has(f.gelenk) && f.fach !== FACH.haut && f.fach !== FACH.tasche);
+    const koerper_ = alle.filter((f) => !ARM.has(f.gelenk));
+    for (const [sx, ua] of [[1, GELENK.uaL], [-1, GELENK.uaR]]) {
+      const mitte = HA.handOrt(K, figur.B, sx);
+      // (wer telefoniert, trinkt, redet oder zeigt, hebt sie gerade)
+      if (mitte[1] > figur.B[GELENK.osL * 12 + 10] + 0.12) continue;
+      const hand = alle.filter((f) => f.gelenk === ua && f.fach === (look.handschuh ? FACH.schal : FACH.haut));
+      const punkte = [...new Map(hand.flatMap((f) => f.p).map((q) => [q.join(), q])).values()].filter((q) => Math.hypot(...vek(q, mitte)) < K.hand * 1.35);
+      const auf = [0.02, 1, 0.03];
+      const drin = punkte.filter((o) => mal(erste(o, auf, stoff, 2)?.n ?? [0, 0, 0], auf) > 0).length / punkte.length;
+      const luft = drin ? 0 : Math.min(...punkte.flatMap((o) => [[0, -1, 0], [0, -0.3, -1]].map((d) => abstand(o, d, koerper_))));
+      haende++;
+      [tief, davor] = [Math.max(tief, drin), Math.max(davor, luft)];
+      ok(drin <= 0.35 && luft < 0.06, `${figur.w.art} (sitzt; ${kleidung(figur.w)}): Eine Hand steckt zu ${(drin * 100).toFixed(0)} % im Stoff, ${(luft * 100).toFixed(0)} cm davor`);
+    }
+  }
+  // An der Gitarre schließt sich die linke Hand um den Hals, die rechte schlägt vor dem Holz über dem Schallloch. (Bis zum
+  // 24.12.2026 hing die linke 10 cm daneben in der Luft, und die rechte steckte im Bauch der Gitarre.)
+  let daneben = 0;
+  for (const grad of [2, 12, 24]) for (let seed = 1; seed <= 24; seed++) {
+    const figur = stelle('musik', 'spielt', { grad, seed, t: seed * 1.37 });
+    const K = koerper(figur.w.look);
+    const B = figur.B.subarray(GELENK.brust * 12, GELENK.brust * 12 + 12);
+    const [links, rechts] = [1, -1].map((sx) => {
+      const v = vek(HA.handOrt(K, figur.B, sx), B.subarray(9, 12));
+      const [x, y, z] = [0, 1, 2].map((a) => (v[0] * B[a] + v[1] * B[3 + a] + v[2] * B[6 + a] - (a === 2 ? K.R.taille[1] : 0)) / K.s - [GITARRE.x, GITARRE.y, GITARRE.z][a]);
+      return { l: x * GITARRE.dx + y * GITARRE.dy, q: y * GITARRE.dx - x * GITARRE.dy, vor: z };
+    });
+    daneben = Math.max(daneben, Math.hypot(links.q, links.vor - 0.025));
+    ok(Math.hypot(links.q, links.vor - 0.025) < 0.04 && links.l > 0.36 && links.l < 0.62, `musik (${kleidung(figur.w)}): Die linke Hand greift neben den Hals (${Object.values(links).map((v) => (v * 100).toFixed(0)).join(' / ')} cm)`);
+    ok(Math.abs(rechts.l - 0.08) < 0.1 && Math.abs(rechts.q) < 0.08 && rechts.vor > 0.075 && rechts.vor < 0.15, `musik (${kleidung(figur.w)}): Die rechte Hand schlägt nicht über dem Schallloch (${Object.values(rechts).map((v) => (v * 100).toFixed(0)).join(' / ')} cm)`);
+  }
+  ok(haende > 200 && schnitte.size > 20 && hosen.size > 12, `nur ${haende} Hände, ${schnitte.size} Schnitte, ${hosen.size} Hosen`);
+  console.log(`Ärmel: ${schnitte.size} Schnitte ohne offene Kante, Hosenbeine: ${hosen.size}, ${haende} Hände im Sitzen höchstens zu ${(tief * 100).toFixed(0)} % im Stoff, höchstens ${(davor * 100).toFixed(1)} cm davor, an der Gitarre höchstens ${(daneben * 100).toFixed(1)} cm neben dem Hals`);
 }
 
 if (fails) {

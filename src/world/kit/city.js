@@ -7,7 +7,7 @@ import { cityCore, compose, composeRaten, geoRaten, huelle, release, Bau, stumm,
 import { createTownKit } from './town.js';
 import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
-import { createPeopleKit, FANS } from './people.js';
+import { createPeopleKit, FANS, WALTE, filmt } from './people.js';
 import { createLandmarkKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
@@ -15,7 +15,8 @@ import { createTerminalKit, buildTerminalGround } from './terminal.js';
 import { createModellstadtKit } from './modellstadt-bauten.js';
 import { modellstadtLeben } from './modellstadt-leben.js';
 import { planTerminal } from './terminalplan.js';
-import { darsteller, lebenRaten, lebt } from './leben.js';
+import { darsteller, einzelnerRaten, lebenRaten, lebt } from './leben.js';
+import { neueHaltung } from './haltung.js';
 import { lebenPlanen, tageszeit } from './stadtleben.js';
 import { standwagen } from './standwagen.js';
 import { schildwahl } from './schilder.js';
@@ -559,15 +560,22 @@ export function createCityKit(F, { bend = null } = {}) {
       }
       if (walte.length) {
         const it = walte[0];
-        const lod = new THREE.LOD();
-        lod.name = 'Walte';
-        lod.position.set(it.x, it.y, it.z);
-        lod.visible = false;
-        root.add(lod);
-        root.walte = lod;
-        const make = (far) => composeRaten(core, [{ g: kitOf(it.name).geo(it.name, far), x: 0, y: 0, z: 0, ry: it.ry, tint: it.tint }], { flecken: !far });
-        farJobs.push(() => stufe(lod, make(true), farAt));
-        nearJobs.push(() => stufe(lod, make(false), 0));
+        const halter = ohneWurf(() => new THREE.Group());
+        halter.name = 'Walte';
+        halter.position.set(it.x, it.y, it.z);
+        halter.rotation.y = it.ry;
+        halter.visible = false;
+        root.add(halter);
+        root.walte = halter;
+        nearJobs.push(function* () {
+          const wer = yield* einzelnerRaten(core, WALTE, { pad: BEND_PAD });
+          const h = neueHaltung();
+          halter.add(wer);
+          halter.userData.update = (t, _carU, auge) => {
+            if (halter.visible) wer.userData.zeige(filmt(h, t), auge ? Math.hypot(auge.x - halter.position.x, auge.u + halter.position.z) : 0);
+          };
+          anim.push(halter);
+        });
       }
       for (const it of solo) {
         root.add(placeGroup(kitOf(it.name).build(it.name, { tint: it.tint, roof: it.roof }), it));

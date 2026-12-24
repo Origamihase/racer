@@ -119,12 +119,13 @@ export class Netz {
   }
 
   /**
-   * Röhre aus Ringen quer zur Achse y. ringe[i] = { b Gelenk, y, rx, rz, x, z (Mitte), k, kipp (Steigung nach +x) }, winkel: Richtungen der Ecken
-   * (0 = vorn, +z; wächst nach +x), fach(i, j): Farbe des Vierecks zwischen Ring i und i + 1 ab Ecke j. o.offen: der Ring
-   * schließt sich nicht (Schürze, Haarvorhang). o.unten / o.oben: Spitze als Verschluss (Abstand über den Rand hinaus,
-   * Farbe o.fUnten / o.fOben). o.innen: die Innenseite, von außen nicht zu sehen. Ringe laufen von unten nach oben oder
-   * umgekehrt. o.ring: Nummern der Ringe, an denen eine Naht rundum läuft, o.laengs(a): Abstand (rad) des Winkels a von einer
-   * Naht längs der Röhre, auf ihren beiden Seiten mit verschiedenem Vorzeichen (o.nahtAn(f): nur in diesen Fächern).
+   * Röhre aus Ringen quer zur Achse y. ringe[i] = { b Gelenk, y, rx, rz, x, z (Mitte), k, kipp und neig (Steigung nach +x und
+   * nach +z) }, winkel: Richtungen der Ecken (0 = vorn, +z; wächst nach +x), fach(i, j): Farbe des Vierecks zwischen Ring i und
+   * i + 1 ab Ecke j. o.offen: der Ring schließt sich nicht (Schürze, Haarvorhang). o.unten / o.oben: Spitze als Verschluss (Abstand
+   * über den Rand hinaus, Farbe o.fUnten / o.fOben, Schatten o.kUnten). o.innen: die Innenseite, von außen nicht zu sehen. Ringe
+   * laufen von unten nach oben oder umgekehrt. o.ring: Nummern der Ringe, an denen eine Naht rundum läuft, o.laengs(a): Abstand
+   * (rad) des Winkels a von einer Naht längs der Röhre, auf ihren beiden Seiten mit verschiedenem Vorzeichen (o.nahtAn(f): nur in
+   * diesen Fächern).
    */
   rohr(ringe, winkel, fach, o = {}) {
     const m = winkel.length;
@@ -142,7 +143,9 @@ export class Netz {
     if (naht) for (let i = 1; i < ringe.length; i++) weg.push(weg[i - 1] + Math.hypot(hoehe(ringe[i]) - hoehe(ringe[i - 1]), mitte(ringe[i]) - mitte(ringe[i - 1])));
     const dreht = (a) => a - TAU * Math.round(a / TAU);
     const spiegel = naht && winkel.some((a) => Math.abs(dreht(a)) < 1e-6) && winkel.some((a) => Math.abs(Math.abs(dreht(a)) - Math.PI) < 1e-6);
-    const umfang = o.ring ? mitte(ringe[o.ring[0]]) : naht ? mitte(ringe[0]) : 0;
+    // (die Stiche einer Ringnaht richten sich nach ihrer eigenen Weite: Am Kragen sind es weniger als am Saum)
+    const naechste = (i) => o.ring.reduce((a, b) => (Math.abs(weg[i] - weg[b]) < Math.abs(weg[i] - weg[a]) ? b : a));
+    const umfang = ringe.map((_, i) => (naht ? mitte(ringe[o.ring ? naechste(i) : 0]) : 0));
     const hinten = (j) => o.ring && !spiegel && !o.offen && dreht(winkel[j % m]) > dreht(winkel[(j + 1) % m]);
     const ecke = (i, j, f, rum = 0) => {
       const jj = j % m;
@@ -164,11 +167,11 @@ export class Netz {
       const hz = c / Math.max(r.rz, 1e-3);
       const hl = Math.hypot(hx, hz) || 1;
       const q = Math.abs(dh) / len;
-      e = this.ecke(r.b, (r.x ?? 0) + s * r.rx * breit, r.y + (r.kipp ?? 0) * s * r.rx, (r.z ?? 0) + c * r.rz * breit, (seite * hx * q) / hl, ((-seite * dr) / len) * Math.sign(dh || 1), (seite * hz * q) / hl, f, (r.k ?? 1) * (o.kj ? o.kj(i, jj) : 1), o.flach);
+      e = this.ecke(r.b, (r.x ?? 0) + s * r.rx * breit, r.y + (r.kipp ?? 0) * s * r.rx + (r.neig ?? 0) * c * r.rz, (r.z ?? 0) + c * r.rz * breit, (seite * hx * q) / hl, ((-seite * dr) / len) * Math.sign(dh || 1), (seite * hz * q) / hl, f, (r.k ?? 1) * (o.kj ? o.kj(i, jj) : 1), o.flach);
       merk.set(key, e);
       if (naht && (!o.nahtAn || o.nahtAn(f))) {
         const d = dreht(a);
-        this.naehe(e, umfang * (spiegel ? Math.abs(d) : d + rum * TAU), o.ring ? Math.min(...o.ring.map((nr) => Math.abs(weg[i] - weg[nr]))) : OHNE,
+        this.naehe(e, umfang[i] * (spiegel ? Math.abs(d) : d + rum * TAU), o.ring ? Math.min(...o.ring.map((nr) => Math.abs(weg[i] - weg[nr]))) : OHNE,
           o.laengs ? mitte(r) * o.laengs(d) : OHNE);
       }
       return e;
@@ -189,7 +192,7 @@ export class Netz {
       const sg = Math.sign(hoehe(r) - hoehe(nach)) || (ende ? 1 : -1);
       for (let j = 0; j < teile; j++) {
         const f = f0 ?? farbe(ende ? ende - 1 : 0, j);
-        const t = merk.get('t' + ende + f) ?? this.ecke(r.b, (r.x ?? 0) + (o.xSpitze ?? 0), r.y + sg * wie, r.z ?? 0, 0, sg, 0, f, r.k ?? 1, o.flach);
+        const t = merk.get('t' + ende + f) ?? this.ecke(r.b, (r.x ?? 0) + (o.xSpitze ?? 0), r.y + sg * wie, r.z ?? 0, 0, sg, 0, f, (ende ? r.k : o.kUnten ?? r.k) ?? 1, o.flach);
         merk.set('t' + ende + f, t);
         this.drei(ecke(ende, j, f), ecke(ende, j + 1, f, hinten(j) ? 1 : 0), t);
       }
@@ -564,6 +567,8 @@ export function koerper(look) {
     hipX: M.hipX * 0.92,
     L1: M.bein / 2,
     A1: M.arm / 2,
+    // so viel weiter vorn (Anteil des Arms) liegen die Hände im Sitzen, damit sie nicht im Saum stecken (haltung.js sitzen)
+    vorStoff: (saum ? 0.1 : tief > 0.02 ? 0.2 : 0.15) + 0.04 * bauch,
     yTaille: M.hipY + span * (frau ? 0.42 : 0.36),
     yBrust: M.hipY + span * 0.74,
     yKragen: M.yN,
@@ -576,20 +581,15 @@ export function koerper(look) {
   };
 }
 
-/** Ein Arm allein, hängt am Gelenk oaL (Ort fuss): für jemanden, dessen Arme jemand anders bewegt (people.js armGeometries). */
-export function armNetz(look) {
-  const K = koerper(look);
-  const N = new Netz(stand(K));
-  arm(N, K, 1, 0, J.oaL, J.ebL, J.uaL);
-  return { teil: N.fertig(), fuss: N.fuss[J.oaL] };
-}
-
 /** Lage der Gelenke im geraden Stand. */
 function stand(K) {
   const g = Array.from({ length: GELENKE }, () => [0, 0, 0]);
   g[J.becken] = [0, K.hipY, 0];
   g[J.brust] = [0, K.yTaille, 0];
   g[J.kopf] = [0, K.yN, 0];
+  // (der Saum: am Rock folgt er den Knien, am Oberteil gibt er beim Gehen nach; der Schoß liegt zwischen Hüfte und Rocksaum)
+  g[J.rock] = [0, K.hipY - (K.saum?.lang ?? K.tief), 0];
+  if (K.saum) g[J.schoss] = [0, K.hipY + misch(K.saum.hy, -K.saum.lang, SCHOSS), 0];
   for (const [sx, oa, eb, ua, os, kn, us, fu] of [[1, J.oaL, J.ebL, J.uaL, J.osL, J.knL, J.usL, J.fuL], [-1, J.oaR, J.ebR, J.uaR, J.osR, J.knR, J.usR, J.fuR]]) {
     g[oa] = [sx * K.schulterX, K.yS, 0];
     g[eb] = [sx * K.schulterX, K.yS - K.A1, 0];
@@ -604,15 +604,18 @@ function stand(K) {
   return g;
 }
 
-// Eine Figur besteht aus vier Teilen: Beine, Rumpf mit Armen, Kopf, Zubehör. Jeder Teil hängt nur an den genannten Angaben
-// des Steckbriefs und wird einmal gebaut: So kleidet sich eine ganze Stadt aus ein paar Dutzend Teilen verschieden an.
+// Eine Figur besteht aus vier Teilen: Beine, Rumpf mit Armen, Kopf, Zubehör, manche haben dazu Riemen, Schürze oder Hund (nur:
+// wer eine dieser Angaben hat). Jeder Teil hängt nur an den genannten Angaben des Steckbriefs und wird einmal gebaut: So kleidet
+// sich eine ganze Stadt aus ein paar Dutzend Teilen verschieden an.
 const MASSE = ['s', 'statur', 'art', 'bauch'];
 const TEILE = {
   beine: { bau: beine, von: [...MASSE, 'oben', 'unten', 'schuh', 'rockLang', 'eng', 'weit'] },
-  rumpf: { bau: (N, K, nah) => (rumpf(N, K, nah), arme(N, K, nah)), von: [...MASSE, 'oben', 'unten', 'aermel', 'handschuh', 'arme', 'rockLang', 'eng'] },
+  rumpf: { bau: (N, K, nah) => (rumpf(N, K, nah), arme(N, K, nah)), von: [...MASSE, 'oben', 'unten', 'aermel', 'handschuh', 'rockLang', 'eng'] },
   kopf: { bau: kopf, von: ['s', 'haar', 'hut', 'bart', 'brille', 'braue', 'bommel'] },
-  zubehoer: { bau: zubehoer, von: [...MASSE, 'schal', 'rucksack', 'umhaenge', 'schuerze', 'guertel', 'stern', 'tasche', 'stock', 'schirm', 'telefon', 'gitarre', 'ballon'] },
-  hund: { bau: hund, von: ['hund'] },
+  zubehoer: { bau: zubehoer, von: [...MASSE, 'schal', 'rucksack', 'umhaenge', 'tasche', 'stock', 'schirm', 'telefon', 'gitarre', 'ballon'] },
+  riemen: { bau: riemen, von: [...MASSE, 'oben', 'unten', 'rucksack', 'umhaenge', 'guertel', 'stern'], nur: ['rucksack', 'umhaenge', 'guertel', 'stern'] },
+  schuerze: { bau: schuerze, von: [...MASSE, 'schuerze', 'oben', 'unten', 'schal'], nur: ['schuerze'] },
+  hund: { bau: hund, von: ['hund'], nur: ['hund'] },
 };
 /** Dieselbe Figur für weit weg (lod 3): ein Drittel der Dreiecke, ohne Gesicht und Finger. */
 const TEILE_WEIT = {
@@ -643,8 +646,8 @@ export function figurNetz(look, lod = 0) {
 /** figurNetz in Teilen: nach jedem Körperteil, das es noch nicht gab, darf das Bild weiterlaufen. */
 export function* figurRaten(look, lod = 0) {
   const teile = [];
-  for (const [name, { bau, von }] of Object.entries(lod === 3 ? TEILE_WEIT : TEILE)) {
-    if (name === 'hund' && !look.hund) continue;
+  for (const [name, { bau, von, nur }] of Object.entries(lod === 3 ? TEILE_WEIT : TEILE)) {
+    if (nur && !nur.some((k) => look[k])) continue;
     const q = auszug(look, von);
     const steckbrief = JSON.stringify(q);
     let t = FERTIG.get(name + lod + steckbrief);
@@ -679,13 +682,19 @@ function beine(N, K, nah) {
   const kurz = look.unten === 'shorts';
   const wi = fein ? rund(10) : nah ? rund(6) : rund(4, TAU / 8);
   const stiefel = nah && look.schuh === 'stiefel';
+  // Ein Hosenbein ist unten zu, im Schatten: Im Sitzen sieht man von vorn in eine kurze Hose, und hebt jemand beim Gehen den
+  // Fuß, aus der Nähe von hinten auch in eine lange
+  const zu = ({ b, y, rx, rz }) => {
+    const e = wi.map((a) => N.ecke(b, Math.sin(a) * rx, y, Math.cos(a) * rz, 0, -1, 0, F.hose, 0.5));
+    for (let i = 2; i < e.length; i++) N.drei(e[0], e[i - 1], e[i]);
+  };
   // Becken: Hüfte und Bund, unten eine flache Spitze als Schritt (unter Rock und Kleid entfällt es). Vorn liegt es ein Stück
-  // hinter den Beinen, hinten ist es voll. Unter dem Saum des Oberteils liegt ein weicher Schatten (k)
+  // hinter den Beinen, hinten ist es voll. Unter dem Saum des Oberteils und im Schritt liegt ein weicher Schatten (k)
   if (!rock) {
     N.rohr([
       { b: J.becken, y: -K.span * 0.1, rx: K.hipX + K.oberschenkel * 0.8, rz: K.oberschenkel * 0.86, z: -0.2 * K.oberschenkel, k: 0.92 },
       { b: J.becken, y: K.span * 0.12, rx: R.huefte[0] * 0.88, rz: R.huefte[1] * 0.86, k: 0.8 },
-    ], nah ? umRumpf(nah) : RUMPF_WEIT, F.hose, { unten: 0.06 * s });
+    ], nah ? umRumpf(nah) : RUMPF_WEIT, F.hose, { unten: 0.06 * s, kUnten: 0.6 });
   }
   for (const [sx, os, kn, us, fu] of [[1, J.osL, J.knL, J.usL, J.fuL], [-1, J.osR, J.knR, J.usR, J.fuR]]) {
     const dick = K.kind ? 1.05 : K.frau ? 0.96 : 1;
@@ -706,11 +715,13 @@ function beine(N, K, nah) {
         ...(schaft ?? [{ b: us, y: -L1 + (stiefel ? 0.03 : -0.012) * s, rx: K.knoechel * 0.86, rz: K.knoechel * 0.92 }]),
       ], wi, bein(F.bein));
       if (kurz) {
+        const saum = { b: os, y: -L1 + 0.05 * s, rx: K.knie * (fein ? 1.22 : 1.28), rz: K.knie * (fein ? 1.28 : 1.34), k: 0.88 };
         N.rohr([
           { b: os, y: -0.01 * s, rx: ob[0] * 0.96, rz: ob[1] * 0.97 },
           ...(fein ? [{ b: os, y: -L1 + 0.115 * s, rx: K.knie * 1.34, rz: K.knie * 1.4 }] : []),
-          { b: os, y: -L1 + 0.05 * s, rx: K.knie * (fein ? 1.22 : 1.28), rz: K.knie * (fein ? 1.28 : 1.34), k: 0.88 },
+          saum,
         ], wi, F.hose, { ring: [fein ? 2 : 1], laengs: seitlich });
+        if (nah) zu(saum);
       }
     } else {
       // Prall gestopft: über dem Saum am dicksten, dort eingezogen, darunter ein kleiner Umschlag
@@ -726,6 +737,7 @@ function beine(N, K, nah) {
         ...knie(K.knie * 1.17, K.knie * 1.22, { z: 0.004 * s }),
         ...enden,
       ], wi, bein(F.hose), { laengs: seitlich, ...(stiefel ? {} : { ring: [fein ? 4 : 2] }) });
+      if (fein && !stiefel) zu(enden.at(-1));
     }
     schuh(N, K, fu, sx, nah);
     if (stiefel) {
@@ -736,23 +748,24 @@ function beine(N, K, nah) {
       ], wi, F.schuh, fein ? { ring: [1] } : {});
     }
   }
-  if (!K.saum) return;
-  // Rock, Kleid und Mantel: ein Mantel um die Oberschenkel, unten am Gelenk 'rock' (es folgt den Knien)
-  const f = look.unten === 'rock' ? F.hose : F.oben;
-  N.fuss[J.rock] = [0, K.hipY - K.saum.lang, 0];
-  N.fuss[J.schoss] = [0, K.hipY + misch(K.saum.hy, -K.saum.lang, SCHOSS), 0];
-  const d = mantel ? 1.05 : 1;
-  N.rohr([
-    { b: J.rock, y: 0, rx: K.saum.rx, rz: K.saum.rz, k: 0.93 },
-    // (der Schoß: im Stehen liegt dieser Ring auf der geraden Linie, wer sitzt, der sitzt auf ihm)
-    ...(nah ? [{ b: J.schoss, y: 0, rx: K.saum.mx, rz: K.saum.mz, k: 0.96 }] : []),
-    { b: J.becken, y: K.saum.hy, rx: K.saum.hx, rz: K.saum.hz, k: 0.98 },
-    ueberRock(look)
-      ? { b: J.becken, y: 0.075 * s, rx: R.huefte[0] * 0.8, rz: R.huefte[1] * 0.8 }
-      : { b: J.becken, y: K.yTaille - K.hipY + 0.012 * s, rx: R.taille[0] * (look.unten === 'rock' ? 1.075 : 1.03) * d, rz: R.taille[1] * (look.unten === 'rock' ? 1.085 : 1.04) * d, z: K.bauch * 0.03 * s },
-  ], umRumpf(nah), (i, j) => (mantel && j === 0 ? F.zweit : f), nah ? { ring: [0], laengs: mantel ? vorderkante : seitlich, nahtAn: (q) => q !== F.zweit } : {});
-  saumZu(N, K, umRumpf(nah), f, nah);
+  if (!K.saum || einStueck(look)) return;
+  N.rohr([...schoss(K, nah), rockbund(K)], umRumpf(nah), F.hose, nah ? { ring: [0], laengs: seitlich } : {});
+  saumZu(N, K, umRumpf(nah), F.hose, nah);
 }
+
+/** Mantel und Kleid sind vom Kragen bis zum Saum ein Stück (rumpf), ein Rock ist ein Teil für sich. */
+const einStueck = (look) => /^(mantel|kleid)$/.test(look.oben);
+/** Rock, Kleid und Mantel um die Oberschenkel, vom Saum bis zur Hüfte. */
+const schoss = ({ saum }, nah) => [
+  { b: J.rock, y: 0, rx: saum.rx, rz: saum.rz, k: 0.93 },
+  // (der Schoß: im Stehen liegt dieser Ring auf der geraden Linie, wer sitzt, der sitzt auf ihm)
+  ...(nah ? [{ b: J.schoss, y: 0, rx: saum.mx, rz: saum.mz, k: 0.96 }] : []),
+  { b: J.becken, y: saum.hy, rx: saum.hx, rz: saum.hz, k: 0.98 },
+];
+/** Der Bund eines Rocks: über dem Oberteil, das in ihm steckt, sonst darunter. */
+const rockbund = ({ look, s, R, hipY, yTaille, bauch }) => (ueberRock(look)
+  ? { b: J.becken, y: 0.075 * s, rx: R.huefte[0] * 0.8, rz: R.huefte[1] * 0.8 }
+  : { b: J.becken, y: yTaille - hipY + 0.012 * s, rx: R.taille[0] * 1.075, rz: R.taille[1] * 1.085, z: bauch * 0.03 * s });
 
 /** Der Rock ist von unten zu (im Sitzen sieht man von vorn hinein), im Schatten. */
 function saumZu(N, K, wi, f, nah) {
@@ -765,6 +778,70 @@ function saumZu(N, K, wi, f, nah) {
 
 /** Hängt das Oberteil über dem Rock (Pullover, Jacke), statt darin zu stecken? */
 const ueberRock = (look) => look.unten === 'rock' && /^(pulli|hoodie|jacke|weste)$/.test(look.oben);
+/** Trägt sie etwas Offenes über dem Oberteil? */
+const drueberOffen = (look) => /^(jacke|mantel|weste)$/.test(look.oben);
+/** So viel weiter als der Körper ist ein Oberteil: überall um DICK, an der Taille noch einmal um taillenweit. */
+const DICK = { jacke: 1.05, mantel: 1.05, weste: 1.05, hoodie: 1.02, pulli: 1.02 };
+/** So weit (m, Erwachsener) reichen die Spitzen des umgelegten Kragens herab. */
+const KRAGEN = { mantel: 0.13, jacke: 0.1, weste: 0.1, hemd: 0.06, uniform: 0.06 };
+/** Er steht am Hals um den Anteil weit ab, seine Spitzen liegen x neben der Mitte. */
+const kragenform = ({ look, R }) => {
+  const weit = (drueberOffen(look) ? 1.12 : 1.04) * 1.03;
+  return { weit, x: Math.sin(13 * D) * R.kragen[0] * weit * 2.5 };
+};
+const taillenweit = (look) => (ueberRock(look) ? 1.12 : /^(hoodie|pulli)$/.test(look.oben) ? 1.06 : 1);
+/** Das Oberteil am Gelenk 'brust': seine Ringe an Taille, Brust, Schulter und Kragen (N.rohr). */
+const oberteil = (K) => {
+  const { look, s, R } = K;
+  const ring = (y, k, f, mehr) => ({ b: J.brust, y: y - K.yTaille, rx: R[k][0] * f, rz: R[k][1] * f, z: 0, ...mehr });
+  const dick = DICK[look.oben] ?? 1;
+  return [
+    ring(K.yTaille, 'taille', dick * taillenweit(look), { z: K.bauch * 0.03 * s }),
+    ring(K.yBrust, 'brust', dick, { z: ((K.frau ? 0.014 : 0) + K.bauch * 0.008) * s, k: 1.01 }),
+    ring(K.yS + (K.yN - K.yS) * 0.34, 'schulter', dick, { k: 1.03 }),
+    ring(K.yN, 'kragen', drueberOffen(look) ? 1.1 : 1),
+  ];
+};
+/**
+ * … und seine Ringe unter der Taille: der Saum über dem Hosenbund. Mantel und Kleid gehen weiter bis zu ihrem Saum. In einem Rock
+ * verschwinden Bluse und T-Shirt, Pullover und Jacke hängen über ihm (sonst lägen beide Stoffe gleich weit außen, und der eine
+ * schaute in Zacken durch den anderen).
+ */
+function unterteil(K, nah) {
+  const { look, s, R } = K;
+  const X = (f) => ({ rx: R.huefte[0] * (DICK[look.oben] ?? 1) * f, rz: R.huefte[1] * (DICK[look.oben] ?? 1) * f });
+  if (einStueck(look)) return schoss(K, nah);
+  if (K.saum) return [ueberRock(look) ? { b: J.becken, y: 0.012 * s, ...X(1.13), k: 0.95 } : { b: J.becken, y: -K.tief, ...X(0.86), k: 0.95 }];
+  if (look.oben === 'latz' && nah) return [{ b: J.rock, y: 0, ...X(1.06), k: 0.93 }, { b: J.rock, y: 0.07 * s, ...X(1.1), k: 0.99 }];
+  // (der Saum ist eingezogen, darüber ist der Bauch prall; in der runden Form hängt darunter ein kleiner Umschlag)
+  return [
+    ...(nah === 2 ? [{ b: J.rock, y: -0.004 * s, ...X(1.08), k: 0.9 }, { b: J.rock, y: 0.03 * s, ...X(1.04), k: 0.85 }] : [{ b: J.rock, y: 0, ...X(nah ? 1.05 : 1.03), k: 0.88 }]),
+    ...(nah ? [{ b: J.rock, y: (nah === 2 ? 0.085 : 0.06) * s, ...X(1.13), k: 0.99 }] : []),
+  ];
+}
+/** Der Stoff, der am Rumpf außen liegt, von der Hüfte bis zum Kragen: Ringe { y (über der Taille), rx, rz, z } im Stand. */
+function aussen(K, nah) {
+  const hoch = { [J.becken]: K.hipY, [J.brust]: K.yTaille, [J.rock]: K.hipY - K.tief };
+  const drin = K.saum && !einStueck(K.look) && !ueberRock(K.look); // (das Oberteil steckt im Rock)
+  const ringe = drin ? [schoss(K).at(-1), rockbund(K), ...oberteil(K).slice(1)] : [unterteil(K, nah).at(-1), ...oberteil(K)];
+  return ringe.map(({ b, y, rx, rz, z = 0 }) => ({ y: hoch[b] + y - K.yTaille, rx, rz, z }));
+}
+/** Sein Querschnitt [rx, rz, z] in der Höhe y über der Taille. */
+function querschnitt(H, y) {
+  let i = 1;
+  while (i < H.length - 1 && H[i].y < y) i++;
+  const [u, o] = [H[i - 1], H[i]];
+  const t = Math.min(1, Math.max(0, (y - u.y) / (o.y - u.y)));
+  return [misch(u.rx, o.rx, t), misch(u.rz, o.rz, t), misch(u.z, o.z, t)];
+}
+/** Der Rumpf ist ein Vieleck mit Ecken bei wi: So weit (Anteil) reicht es in der Richtung a (0 = vorn) an die Ellipse durch diese Ecken. */
+function vieleck(wi, a) {
+  const q = a - TAU * Math.floor((a - wi[0]) / TAU);
+  let j = wi.length - 1;
+  while (wi[j] > q) j--;
+  const halb = ((wi[j + 1] ?? wi[0] + TAU) - wi[j]) / 2;
+  return Math.cos(halb) / Math.cos(q - wi[j] - halb);
+}
 
 function schuh(N, K, b, sx, nah) {
   const { look } = K;
@@ -812,37 +889,16 @@ function rumpf(N, K, nah) {
   const b = J.brust;
   const y = (v) => v - K.yTaille; // Höhe über dem Boden → Koordinate am Gelenk 'brust'
   const o = look.oben;
-  const jacke = o === 'jacke' || o === 'mantel' || o === 'weste';
-  const locker = o === 'hoodie' || o === 'pulli';
-  const rock = !!K.saum;
-  const dick = jacke ? 1.05 : locker ? 1.02 : 1;
-  const X = (k, f = 1) => ({ rx: R[k][0] * dick * f, rz: R[k][1] * dick * f });
-  // Oberteil von unten nach oben: Saum über dem Hosenbund (unter Rock und Mantel verschwindet er darin), Taille, Brust,
-  // Schulter, Kragen
-  // (Pullover und Jacke hängen über dem Rock, Bluse und T-Shirt stecken darin: Sonst lägen beide Stoffe gleich weit außen, und
-  // der eine schaute in Zacken durch den anderen)
-  const drueber = ueberRock(look);
-  if (!rock) N.fuss[J.rock] = [0, K.hipY - K.tief, 0];
-  const vorn = K.frau ? 0.014 * s : 0;
-  // (der Saum ist eingezogen, darüber ist der Bauch prall; in der runden Form hängt darunter ein kleiner Umschlag)
+  const jacke = drueberOffen(look);
   const latz = o === 'latz';
-  const saum = rock
-    ? [{ b: J.becken, y: drueber ? 0.012 * s : -K.tief, ...X('huefte', drueber ? 1.13 : 0.86), k: 0.95 }]
-    : latz && nah ? [{ b: J.rock, y: 0, ...X('huefte', 1.06), k: 0.93 }, { b: J.rock, y: 0.07 * s, ...X('huefte', 1.1), k: 0.99 }] : [
-      ...(nah === 2 ? [{ b: J.rock, y: -0.004 * s, ...X('huefte', 1.08), k: 0.9 }, { b: J.rock, y: 0.03 * s, ...X('huefte', 1.04), k: 0.85 }] : [{ b: J.rock, y: 0, ...X('huefte', nah ? 1.05 : 1.03), k: 0.88 }]),
-      ...(nah ? [{ b: J.rock, y: (nah === 2 ? 0.085 : 0.06) * s, ...X('huefte', 1.13), k: 0.99 }] : []),
-    ];
-  const ringe = [
-    ...saum,
-    { b, y: 0, ...X('taille', drueber ? 1.12 : locker ? 1.06 : 1), z: K.bauch * 0.03 * s },
-    { b, y: y(K.yBrust), ...X('brust'), z: vorn + K.bauch * 0.008 * s, k: 1.01 },
-    { b, y: y(K.yS + (K.yN - K.yS) * 0.34), ...X('schulter'), k: 1.03 },
-    { b, y: y(K.yN), rx: R.kragen[0] * (jacke ? 1.1 : 1), rz: R.kragen[1] * (jacke ? 1.1 : 1) },
-  ];
-  if (!nah) ringe.splice(3, 1);
+  // Oberteil von unten nach oben: Saum, Taille, Brust, Schulter (von weitem ohne sie), Kragen
+  const saum = unterteil(K, nah);
+  const ringe = [...saum, ...oberteil(K)];
+  if (!nah) ringe.splice(-2, 1);
   if (nah) ringe.at(-1).k = 0.88; // (unter dem Kinn liegt Schatten)
   const n = ringe.length;
-  const naehte = nah ? { ring: rock || latz ? [n - 1] : [saum.length - 2, n - 1], laengs: jacke ? vorderkante : seitlich, nahtAn: (f) => f !== F.zweit || !jacke } : {};
+  const amSaum = einStueck(look) ? [0] : K.saum || latz ? [] : [saum.length - 2];
+  const naehte = nah ? { ring: [...amSaum, n - 1], laengs: jacke ? vorderkante : seitlich, nahtAn: (f) => f !== F.zweit || !jacke } : {};
   // Vorn das schmale Feld: offene Jacke (was darunter getragen wird), beim geschlossenen Mantel die Knopfleiste
   const fach = (i, j) => {
     if (jacke && j === 0 && i < n - 1) return F.zweit;
@@ -851,7 +907,9 @@ function rumpf(N, K, nah) {
     return F.oben;
   };
   N.rohr(ringe, wi, fach, { oben: nah ? 0.012 * s : 0, fOben: jacke || o === 'hemd' ? F.zweit : F.oben, ...naehte });
-  if (nah === 2) knoepfe(N, K, ringe);
+  if (einStueck(look)) saumZu(N, K, wi, F.oben, nah);
+  const H = aussen(K, nah);
+  if (nah === 2) knoepfe(N, K, H);
   const yk = y(K.yN);
   const [kx, kz] = R.kragen;
   if (!nah) return;
@@ -871,41 +929,74 @@ function rumpf(N, K, nah) {
       return N.ecke(b, sn * kx * r(fx), yk - 0.012 * s + (dy + 0.012) * t * s, cs * kz * r(fz) - 0.016 * s * t, sn, ny, cs, F.oben, k);
     }));
     for (let i = 0; i < 2; i++) for (let j = 0; j < wk.length - 1; j++) N.vier(R3[i][j], R3[i][j + 1], R3[i + 1][j + 1], R3[i + 1][j]);
-  } else if (jacke || o === 'hemd' || o === 'uniform') {
-    // Umgelegter Kragen: innen am Hals, außen auf der Schulter, vorn zwei Spitzen
-    const spitz = o === 'mantel' ? 0.13 : jacke ? 0.1 : 0.06;
-    const wk = grad(13, 58, 120, 180, 240, 302, 347);
-    const d = jacke ? 1.12 : 1.04;
+  } else if (KRAGEN[o]) {
+    // Umgelegter Kragen: innen am Hals, außen liegt er auf der Schulter, vorn mit zwei Spitzen auf der Brust
+    const wk = [13 * D, ...wi.filter((w) => w > 20 * D && w < 340 * D), 347 * D];
+    const { weit: d, x: spitze } = kragenform(K);
     const f = o === 'hemd' ? F.zweit : F.oben;
     const inn = [];
     const aus = [];
+    // (vorn, x neben der Mitte: 1 cm über dem Stoff)
+    const vorne = (x, h, sn, cs) => {
+      const [rx, rz, z] = querschnitt(H, h);
+      return N.ecke(b, x, h, z + rz * Math.sqrt(1 - (x / rx) ** 2) + 0.01 * s, sn, 0.7, cs, f);
+    };
     wk.forEach((w, i) => {
-      const [sn, cs] = [Math.sin(w), Math.cos(w)];
       const ende = i === 0 || i === wk.length - 1;
-      const innen = [sn * kx * d * 1.03, yk + (ende ? 0.006 : 0.03) * s, cs * kz * d * 1.03];
-      const weit = ende ? 1.62 : 1.5;
-      const aussen = [sn * kx * d * (ende ? 2.6 : weit), yk - (ende ? spitz : 0.026) * s, cs * kz * d * weit * (ende ? 1.08 : 1) + (ende ? 0.004 : 0)];
-      inn.push(N.ecke(b, ...innen, sn, 0.9, cs, f, 1.04));
-      aus.push(N.ecke(b, ...aussen, sn, 0.7, cs, f, 1.0));
+      const [sn, cs] = [Math.sin(w), Math.cos(w)];
+      inn.push(N.ecke(b, sn * kx * d, yk + (ende ? 0.006 : 0.03) * s, cs * kz * d, sn, 0.9, cs, f, 1.04));
+      if (ende) return aus.push(vorne(Math.sign(sn) * spitze, yk - KRAGEN[o] * s, sn, cs)); // (die Spitzen liegen weiter außen als der Winkel am Hals)
+      const h = yk - 0.026 * s;
+      const [rx, rz, z] = querschnitt(H, h);
+      return aus.push(N.ecke(b, sn * (rx + 0.012 * s), h, z + cs * (rz + 0.012 * s), sn, 0.7, cs, f));
     });
-    for (let i = 0; i < wk.length - 1; i++) N.vier(inn[i], inn[i + 1], aus[i + 1], aus[i]);
+    for (let i = 1; i < wk.length - 2; i++) N.vier(inn[i], inn[i + 1], aus[i + 1], aus[i]);
+    // Auf dem Weg zur Spitze geht er über die Rundung der Schulter: Dort hat sein Rand noch eine Ecke, sonst stünde sie hindurch
+    const hs = oberteil(K)[2].y;
+    const t = (yk + 0.006 * s - hs) / ((KRAGEN[o] + 0.006) * s);
+    const mitten = [];
+    for (const [i, k, m] of [[0, 1, 1], [wk.length - 1, wk.length - 2, -1]]) {
+      const [sn, cs] = [Math.sin(wk[i]), Math.cos(wk[i])];
+      const mitte = vorne(misch(sn * kx * d, m * spitze, t), hs, sn, cs);
+      mitten.push(mitte);
+      for (const [a, c, e] of [[inn[i], inn[k], aus[k]], [inn[i], aus[k], mitte], [mitte, aus[k], aus[i]]]) N.drei(...(m > 0 ? [a, c, e] : [a, e, c]));
+    }
+    // Außen ist er gesäumt: In der Farbe der Jacke sähe man sonst nicht, wo er aufhört
+    einfassen(N, aus, [...inn, ...mitten]);
   }
 }
 
-/** Runde Knöpfe vorn auf Hemd, Mantel, Uniform und am Latz. */
-function knoepfe(N, K, ringe) {
+/** Naht an einem Rand entlang (Ecken der Reihe nach, alle an einem Gelenk): Die Ecken innen wissen, wie weit er weg ist und wo daran. */
+function einfassen(N, rand, innen) {
+  const ort = (e) => N.p.slice(e * 3, e * 3 + 3);
+  const punkte = rand.map(ort);
+  const weg = [0];
+  for (let i = 1; i < punkte.length; i++) weg.push(weg[i - 1] + Math.hypot(...punkte[i].map((v, k) => v - punkte[i - 1][k])));
+  rand.forEach((e, i) => N.naehe(e, weg[i], 0, OHNE));
+  for (const e of innen) {
+    const p = ort(e);
+    let [ab, lauf] = [Infinity, 0];
+    for (let i = 1; i < punkte.length; i++) {
+      const [a, l] = [punkte[i - 1], weg[i] - weg[i - 1]];
+      const r = punkte[i].map((v, k) => (v - a[k]) / l);
+      const t = Math.min(l, Math.max(0, r.reduce((u, v, k) => u + v * (p[k] - a[k]), 0)));
+      const d = Math.hypot(...p.map((v, k) => v - a[k] - r[k] * t));
+      if (d < ab) [ab, lauf] = [d, weg[i - 1] + t];
+    }
+    N.naehe(e, lauf, ab, OHNE);
+  }
+}
+
+/** Runde Knöpfe vorn auf Hemd, Mantel, Uniform und am Latz, in diesen Farben. H: der Stoff darunter (aussen). */
+const KNOEPFE = { hemd: F.zweit, mantel: F.dunkel, uniform: F.gold, latz: F.gold };
+function knoepfe(N, K, H) {
   const { s } = K;
   const o = K.look.oben;
-  const f = { hemd: F.zweit, mantel: F.dunkel, uniform: F.gold, latz: F.gold }[o];
+  const f = KNOEPFE[o];
   if (f === undefined) return;
-  const b = J.brust;
-  const H = ringe.map((r) => N.fuss[r.b][1] + r.y - K.yTaille);
   const an = (y, x = 0) => {
-    let i = 1;
-    while (i < H.length - 1 && H[i] < y) i++;
-    const t = (y - H[i - 1]) / (H[i] - H[i - 1]);
-    const [rx, rz, z] = ['rx', 'rz', 'z'].map((k) => misch(ringe[i - 1][k] ?? 0, ringe[i][k] ?? 0, t));
-    N.kuppe(b, { p: [x, y, z + rz * 0.985 * Math.sqrt(1 - (x / rx) ** 2)], w: norm([x / rx, 0.1, 1]) }, [0.017 * s, 0.017 * s], 0.011 * s, f);
+    const [rx, rz, z] = querschnitt(H, y);
+    N.kuppe(J.brust, { p: [x, y, z + rz * 0.985 * Math.sqrt(1 - (x / rx) ** 2)], w: norm([x / rx, 0.1, 1]) }, [0.017 * s, 0.017 * s], 0.011 * s, f);
   };
   const oben = K.yBrust - K.yTaille;
   if (o === 'latz') for (const sx of [-1, 1]) an(oben + 0.02 * s, sx * 0.062 * s);
@@ -913,11 +1004,10 @@ function knoepfe(N, K, ringe) {
 }
 
 function arme(N, K, nah) {
-  if (K.look.arme === false) return;
   arm(N, K, nah, 1, J.oaL, J.ebL, J.uaL);
   arm(N, K, nah, -1, J.oaR, J.ebR, J.uaR);
 }
-/** Ein Arm an seinen drei Gelenken, sx: +1 links, −1 rechts (0: spiegelgleich, armNetz). */
+/** Ein Arm an seinen drei Gelenken, sx: +1 links, −1 rechts. */
 function arm(N, K, nah, sx, oa, ebg, ua) {
   const { look, A1 } = K;
   const wi = nah === 2 ? rund(10) : nah ? rund(6) : rund(4, TAU / 8);
@@ -936,14 +1026,19 @@ function arm(N, K, nah, sx, oa, ebg, ua) {
     ...(nah === 2 ? [{ b: oa, y: ob * 0.46, rx: ob * 0.7, rz: ob * 0.76, x: -sx * ob * 0.2, kipp: -sx * 0.5 }] : []),
   ];
   const kuppe = nah === 2 ? { oben: ob * 0.3, xSpitze: -sx * ob * 0.4 } : { oben: ob * 0.72, xSpitze: -sx * ob * 0.34 };
-  // Ellbogen: wie das Knie (beine), in der runden Form ein Ring darüber und einer darunter
-  const ellbogen = (rx, rz) => (nah === 2 ? [{ b: ua, y: -0.45 * rx, rx: rx * 0.98, rz: rz * 0.98 }, { b: oa, y: -A1 + 0.45 * rx, rx, rz }] : [{ b: ebg, y: 0, rx, rz }]);
+  // Ellbogen: ein Ring darüber und einer darunter, hinten dicht beieinander (er bleibt rund), in der Beuge weit auseinander (dort
+  // schöbe sich der Stoff sonst übereinander). Von weitem ist es nur einer: Weit angewinkelt steht er spitz ab
+  const ellbogen = (rx, rz) => (nah
+    ? [{ b: ua, y: -0.85 * rx, neig: -0.75, rx: rx * 0.98, rz: rz * 0.98 }, { b: oa, y: -A1 + 0.85 * rx, neig: 0.75, rx, rz }]
+    : [{ b: ebg, y: 0, rx, rz }]);
+  // (der Ärmel ist unten zu, innen dunkel: Sonst sähe man neben dem Arm und neben der Hand durch ihn hindurch)
+  const zu = { unten: 0, kUnten: 0.5 };
   if (kurz) {
     N.rohr([
       { b: oa, y: -A1 * 0.64, rx: ob * (nah === 2 ? 1 : 1.06), rz: ob * (nah === 2 ? 1.06 : 1.12), k: 0.86 },
       ...(nah === 2 ? [{ b: oa, y: -A1 * 0.42, rx: ob * 1.13, rz: ob * 1.19 }] : []),
       ...schulter,
-    ], wi, aermel, { ...kuppe, ...(nah ? { ring: [0] } : {}) });
+    ], wi, aermel, { ...kuppe, ...(nah ? { ring: [0], ...zu } : {}) });
     N.rohr([
       // (er endet im Fäustling)
       { b: ua, y: -A1 + K.hand * (nah ? 0.2 : 0.55), rx: K.hand * (nah ? 0.5 : 0.42) * schmal, rz: K.hand * (nah ? 0.62 : 0.52) * schmal },
@@ -958,7 +1053,7 @@ function arm(N, K, nah, sx, oa, ebg, ua) {
         : [{ b: ua, y: -A1 + K.hand * 0.72, rx: hg * (nah ? 1.14 : 1.02), rz: hg * (nah ? 1.2 : 1.06), k: 0.88 }]),
       ...ellbogen(eb * 1.04, eb * 1.1),
       ...schulter,
-    ], wi, aermel, { ...kuppe, ...(nah === 2 ? { ring: [1] } : nah ? { ring: [0], unten: 0 } : {}) }); // (unten zu: Sonst schaut man neben der Hand hinein)
+    ], wi, aermel, { ...kuppe, ...(nah ? { ring: [nah - 1], ...zu } : {}) });
   }
   hand(N, K, ua, sx, nah);
 }
@@ -1600,6 +1695,178 @@ const HUETE = {
 };
 
 // --- Zubehör ---------------------------------------------------------------------------------------------------------
+/**
+ * Ein Band über den Stellen { p (Ort am Gelenk 'brust'), n (nach außen), b (Gelenk, das es hält) }, breit zu jeder Seite. dick: So
+ * viel höher ist aus der Nähe seine Mitte, seine Ränder liegen an.
+ */
+function streifen(N, lauf, breit, f, dick = 0) {
+  const Q = lauf.map(({ p, n, b = J.brust }, i) => {
+    const q = quer(lauf, i);
+    const tiefer = N.fuss[J.brust][1] - N.fuss[b][1];
+    return (dick ? [-1, 0, 1] : [-1, 1]).map((m) => {
+      const [x, y, z] = p.map((v, k) => v + q[k] * m * breit + (m ? 0 : n[k] * dick));
+      return N.ecke(b, x, y + tiefer, z, ...n.map((v, k) => v + (dick ? q[k] * m * 0.7 : 0)), f, 0.9);
+    });
+  });
+  for (let i = 0; i < Q.length - 1; i++) for (let j = 0; j < Q[i].length - 1; j++) N.vier(Q[i][j], Q[i][j + 1], Q[i + 1][j + 1], Q[i + 1][j]);
+}
+/** Quer zu seinem Lauf an der Stelle i. */
+const quer = (lauf, i) => {
+  const [a, c] = [lauf[Math.max(0, i - 1)].p, lauf[Math.min(lauf.length - 1, i + 1)].p];
+  return norm(kreuz(c.map((v, k) => v - a[k]), lauf[i].n));
+};
+/**
+ * Die Stellen [a (rad, 0 = vorn), y über der Taille, höher] rund um den Rumpf als Lauf für streifen(), luft und höher über dem Stoff
+ * H (aussen). Zwischen zwei Stellen läuft ein Band gerade: Wo der Stoff dort weiter außen läge, rücken beide so weit nach außen
+ * wie nötig.
+ */
+function auflegen(K, H, wi, stellen, breit, luft) {
+  const lauf = stellen.map(([a, y]) => {
+    const [rx, rz, z] = querschnitt(H, y);
+    const r = vieleck(wi, a);
+    const [sn, cs] = [Math.sin(a), Math.cos(a)];
+    const [u, o] = [querschnitt(H, y - 0.01), querschnitt(H, y + 0.01)];
+    const n = norm([sn / rx, 0, cs / rz]);
+    const steil = (u[0] + u[1] - o[0] - o[1]) / 0.04; // (über die Schulter läuft es flach nach innen)
+    // (die untersten hält das Becken wie die Tasche)
+    return { p: [sn * rx * r, y, z + cs * rz * r], n: norm([n[0], steil, n[2]]), b: y + K.yTaille - K.hipY < 0.11 * K.s ? J.becken : J.brust };
+  });
+  const seiten = lauf.map((_, i) => quer(lauf, i));
+  const heben = lauf.map(() => 0);
+  for (let i = 0; i < lauf.length - 1; i++) for (const m of [-1, 0, 1]) for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    const [x, y, z] = [0, 1, 2].map((k) => misch(lauf[i].p[k] + seiten[i][k] * m * breit, lauf[i + 1].p[k] + seiten[i + 1][k] * m * breit, t));
+    const [rx, rz, mitte] = querschnitt(H, y);
+    const [u, v] = [x / rx, (z - mitte) / rz];
+    const tief = Math.hypot(x, z - mitte) * (vieleck(wi, Math.atan2(u, v)) / Math.hypot(u, v) - 1);
+    for (const k of [i, i + 1]) heben[k] = Math.max(heben[k], tief * Math.hypot(lauf[k].n[0], lauf[k].n[2]));
+  }
+  // (von der Taille zur Hüfte steht es immer weiter ab: Dort zieht die Tasche daran, und im Sitzen wölbt sich der Saum darunter)
+  return lauf.map(({ p, n, b }, i) => ({ p: p.map((v, k) => v + n[k] * (heben[i] + luft + (stellen[i][2] ?? 0) + Math.max(0, -p[1]) * 0.17)), n, b }));
+}
+
+/**
+ * Gürtel, Stern und die Riemen von Umhängetasche und Rucksack. Sie liegen auf dem, was außen ist (aussen): über der dicken
+ * Winterjacke weiter außen als über einem Hemd.
+ */
+function riemen(N, K, nah) {
+  const { look, s, R } = K;
+  const y = (v) => v - K.yTaille;
+  const H = aussen(K, nah);
+  const wi = umRumpf(nah);
+  const fein = nah === 2;
+  if (look.guertel) {
+    const ring = (h, ab, k = 1) => {
+      const [rx, rz, z] = querschnitt(H, h * s);
+      return { b: J.brust, y: h * s, rx: rx + ab * s, rz: rz + ab * s, z, k };
+    };
+    N.rohr(fein ? [ring(-0.014, 0.002, 0.8), ring(-0.008, 0.012), ring(0.04, 0.012), ring(0.046, 0.002, 0.9)] : [ring(-0.012, 0.009), ring(0.044, 0.009)], wi, F.dunkel);
+    const { y: h, z, rz } = ring(0.016, 0.012);
+    if (nah) N.kasten(J.brust, [0, h, z + rz * Math.cos(wi[1])], [0.075 * s, 0.05 * s, 0.02 * s], F.gold, { ohne: 'h' }); // die Schnalle
+  }
+  if (!nah) return;
+  if (look.stern) {
+    // (ein Aufnäher: Jede seiner Ecken liegt auf dem Stoff, so folgt er der Brust)
+    const an = (u, r) => {
+      const [x, h] = [0.078 * s + Math.cos(u) * r, y(K.yBrust) + 0.02 * s + Math.sin(u) * r];
+      const [rx, rz, z] = querschnitt(H, h);
+      const i = wi.findIndex((w, k) => k && Math.sin(w) * rx > x);
+      const [a, b] = [wi[i - 1], wi[i]].map((w) => [Math.sin(w) * rx, z + Math.cos(w) * rz]);
+      return N.ecke(J.brust, x, h, misch(a[1], b[1], (x - a[0]) / (b[0] - a[0])) + 0.006, 0.35, 0, 1, F.gold);
+    };
+    const m = an(0, 0);
+    const e = Array.from({ length: 10 }, (_, i) => an(Math.PI / 2 + (i / 10) * TAU, (i % 2 ? 0.018 : 0.04) * s));
+    e.forEach((q, i) => N.drei(q, e[(i + 1) % 10], m));
+  }
+  const dick = fein ? 0.009 * s : 0;
+  const luft = fein ? 0.002 : 0.005;
+  /** Winkel vorn (sx: zur linken Seite 1, zur rechten −1), an dem ein Riemen x m neben der Mitte liegt. */
+  const neben = (x, h) => Math.asin(Math.min(1, x / querschnitt(H, h)[0]));
+  if (look.umhaenge) {
+    // Ein Stück in einer schrägen Ebene, von vorn eine gerade Linie: von der Tasche über die Brust, am Hals vorbei über die
+    // rechte Schulter und hinten zurück
+    const [oben, unten] = [y(K.yN) - 0.012 * s, y(K.hipY) + 0.06 * s];
+    const [xo, xu] = [-querschnitt(H, oben)[0], querschnitt(H, unten)[0]];
+    const hoch = (a) => {
+      let [tief, ho] = [unten, oben];
+      for (let i = 0; i < 14; i++) {
+        const h = (tief + ho) / 2;
+        if (misch(oben, unten, (Math.sin(a) * querschnitt(H, h)[0] - xo) / (xu - xo)) > h) tief = h;
+        else ho = h;
+      }
+      return (tief + ho) / 2;
+    };
+    const um = [...wi.map((a) => a - TAU * Math.ceil((a - Math.PI / 2 + 0.05) / TAU)), Math.PI / 2, -Math.PI / 2, -1.5 * Math.PI].sort((a, b) => b - a);
+    // (vorn in der Mitte liegt er auf den Knöpfen)
+    const drueber = fein && KNOEPFE[look.oben] ? 0.01 * s : 0;
+    const lauf = auflegen(K, H, wi, um.map((a) => [a, hoch(a), Math.abs(a) < 25 * D ? drueber : 0]), 0.02 * s, luft);
+    const tasche = { p: [R.huefte[0] + 0.06 * s, unten - 0.02 * s, 0.01 * s], n: [0, 1, 0], b: J.becken };
+    streifen(N, [tasche, ...lauf, tasche], 0.02 * s, F.tasche, dick);
+  }
+  if (look.rucksack) for (const sx of [-1, 1]) {
+    // Von oben am Rucksack über die Schulter, vorn herab, im Bogen nach außen unter den Arm und zu seiner unteren Ecke zurück
+    const brust = y(K.yBrust);
+    const schulter = y(K.yS) + 0.012 * s;
+    const seite = brust - 0.17 * s;
+    const bogen = (fein ? [0, 25, 45, 62, 77, 90] : [0, 42, 68, 90]).map((g) => {
+      const h = misch(brust + 0.06 * s, seite, Math.sin(g * D));
+      return [neben(misch(0.1 * s, querschnitt(H, h)[0], 1 - Math.cos(g * D)), h), h];
+    });
+    const stellen = [[Math.PI - neben(0.08 * s, brust + 0.09 * s), brust + 0.09 * s], [Math.PI - neben(0.095 * s, schulter), schulter], [Math.PI / 2, y(K.yN) - 0.012 * s], [neben(0.1 * s, schulter), schulter], ...bogen, [132 * D, seite - 0.02 * s]];
+    streifen(N, auflegen(K, H, wi, stellen.map(([a, h]) => [sx * a, h]), 0.018 * s, luft), 0.018 * s, F.tasche, dick);
+  }
+}
+
+/** Schürze: unten breit, der Latz läuft im Bogen schmal zu, mit Bändern zum Kragen und um die Taille. */
+function schuerze(N, K, nah) {
+  const { look, s, R } = K;
+  const [taille, brust, schulter, kragen] = oberteil(K);
+  const dazwischen = (t) => ({ b: J.brust, ...Object.fromEntries(['y', 'rx', 'rz', 'z'].map((k) => [k, misch(taille[k], brust[k], t)])) });
+  // Zeilen von unten nach oben: der Stoff darunter (ganz unten sind es die Beine), w: so weit (°) reicht sie zu jeder Seite,
+  // ab: So weit steht sie vorn davon ab
+  const weit = 1.13 * (DICK[look.oben] ?? 1);
+  const zeilen = [
+    { b: J.becken, y: -0.16 * s, rx: R.huefte[0] * 1.06, rz: R.huefte[1] * 1.25, w: 56, ab: 1.14, k: 0.9 },
+    { b: J.becken, y: 0.02 * s, rx: R.huefte[0] * weit, rz: R.huefte[1] * weit, w: 57, ab: 1.14 },
+    { ...taille, w: 54, ab: 1.08 },
+    ...(nah ? [[0.3, 35], [0.64, 25]] : []).map(([t, w]) => ({ ...dazwischen(t), w, ab: 1.1 })),
+    { ...brust, w: 21, ab: 1.1, k: 1.03 },
+  ];
+  const hoch = zeilen.map((q) => N.fuss[q.b][1] + q.y);
+  const spalten = nah === 2 ? [-1, -0.7, -0.36, 0, 0.36, 0.7, 1] : [-1, -0.36, 0.36, 1];
+  const stoff = (q, i, innen) => spalten.map((t) => {
+    const a = t * q.w * D;
+    // (zum Rand hin liegt sie an)
+    const ab = misch(q.ab, nah ? 1.045 : 1.07, t * t * (q.w / 56) ** 2);
+    const m = innen ? -1 : 1;
+    const e = N.ecke(q.b, Math.sin(a) * q.rx * ab, q.y, Math.cos(a) * q.rz * ab + (q.z ?? 0), (m * Math.sin(a)) / q.rx, 0, (m * Math.cos(a)) / q.rz, F.schuerze, (innen ? 0.6 : 1) * (q.k ?? 1));
+    const r = (q.rx + q.rz) / 2;
+    return innen ? e : N.naehe(e, r * a, Math.min(hoch[i] - hoch[0], hoch.at(-1) - hoch[i]), r * (1 - Math.abs(t)) * q.w * D);
+  });
+  const flaeche = (reihen) => {
+    for (let i = 0; i < reihen.length - 1; i++) for (let j = 0; j < spalten.length - 1; j++) N.vier(reihen[i][j], reihen[i][j + 1], reihen[i + 1][j + 1], reihen[i + 1][j]);
+  };
+  flaeche(zeilen.map((q, i) => stoff(q, i, false)));
+  // (von hinten sieht man zwischen den Beinen ihre Rückseite)
+  flaeche(zeilen.slice(0, 2).map((q, i) => stoff(q, i, true)));
+  if (nah) {
+    // Die Bänder: von den Ecken des Latzes dicht am Stoff bis unter die Spitzen des Kragens (ohne Kragen bis zum Hals), und eins
+    // um die Taille. Mit Schal laufen sie über die Spitzen hinweg bis unter ihn: Von denen sieht man dann so wenig, dass die Bänder
+    // sonst mitten auf dem Mantel ausgefranst enden.
+    const H = aussen(K, nah);
+    // (x neben der Mitte, luft vor dem Stoff)
+    const am = (x, h, luft) => {
+      const [rx, rz, z] = querschnitt(H, h);
+      return { p: [x, h, z + rz * Math.sqrt(1 - (x / rx) ** 2) + luft * s], n: norm([x / rx, 0.15, 1]) };
+    };
+    const kr = KRAGEN[look.oben];
+    const { x: spitze } = kragenform(K);
+    const hals = (x, luft) => [[x, schulter.y, luft], [0.056 * s, kragen.y, luft]];
+    const oben = !kr ? hals(0.06 * s, 0.004) : look.schal ? [[spitze, kragen.y - (kr + 0.012) * s, 0.0125], ...hals(spitze, 0.0125)] : [[spitze, kragen.y - kr * 0.6 * s, 0.002]];
+    for (const sx of [-1, 1]) streifen(N, [[0.05 * s, brust.y - 0.012 * s, 0.006], ...oben].map(([x, h, luft]) => am(sx * x, h, luft)), 0.011 * s, F.schuerze);
+    N.rohr([-0.013, 0.013].map((h) => ({ ...taille, y: h * s, rx: taille.rx * 1.03, rz: taille.rz * 1.03, k: 0.94 })), [50 * D, ...umRumpf(nah).filter((a) => a > 55 * D && a < 305 * D), 310 * D], F.schuerze, { offen: true });
+  }
+}
+
 function zubehoer(N, K, nah) {
   const { look, s, R } = K;
   const fein = nah === 2;
@@ -1610,31 +1877,8 @@ function zubehoer(N, K, nah) {
     N.rohr(rolle.map(([h, r, k]) => ({ b: J.brust, y: y(K.yN) + h * s, rx: R.kragen[0] * r, rz: R.kragen[1] * r, k })), rund(fein ? 12 : nah ? 7 : 5), F.schal);
     if (nah) N.kissen(J.brust, [0.05 * s, y(K.yN) - 0.16 * s, R.brust[1] * 1.02 + 0.016 * s], [0.095 * s, 0.24 * s, 0.05 * s], F.schal, { kipp: -0.2, kante: 'z', n: fein ? 8 : 5 });
   }
-  // Querschnitt [rx, rz] des Rumpfs in der Höhe py (am Gelenk 'brust'): Hüfte, Taille, Brust, Schulter, Kragen
-  const quer = (py) => {
-    const h = [[y(K.hipY), R.huefte], [0, R.taille], [y(K.yBrust), R.brust], [y(K.yS) + 0.02 * s, R.schulter], [y(K.yN), R.kragen]];
-    let i = 1;
-    while (i < 4 && h[i][0] < py) i++;
-    const w = Math.min(1, Math.max(0, (py - h[i - 1][0]) / (h[i][0] - h[i - 1][0])));
-    return [0, 1].map((k) => h[i - 1][1][k] + (h[i][1][k] - h[i - 1][1][k]) * w);
-  };
-  /** Gurt über den Punkten [x, y, vorn (+1) oder hinten (−1), Abstand] dicht am Rumpf, breit quer zu seinem Lauf. */
-  const gurt = (pts, breit, f) => {
-    const E = pts.map(([px, py, v, auf = 1.13]) => {
-      const [rx, rz] = quer(py).map((r) => r * auf);
-      return [px, py, v ? v * rz * Math.sqrt(Math.max(0.05, 1 - (px / rx) ** 2)) : 0, rx, v];
-    });
-    const Q = E.map(([px, py, pz, rx, v], i) => {
-      const [a, c] = [E[Math.max(0, i - 1)], E[Math.min(E.length - 1, i + 1)]];
-      const [dx, dy, dz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-      const n = norm(v ? [px / rx, 0.15, v] : [0.3 * Math.sign(px), 1, 0]);
-      const q = norm([dy * n[2] - dz * n[1], dz * n[0] - dx * n[2], dx * n[1] - dy * n[0]]);
-      return [-1, 1].map((m) => N.ecke(J.brust, px + q[0] * m * breit, py + q[1] * m * breit, pz + q[2] * m * breit, ...n, f, 0.9));
-    });
-    for (let i = 0; i < Q.length - 1; i++) N.vier(Q[i][0], Q[i][1], Q[i + 1][1], Q[i + 1][0]);
-  };
   if (look.rucksack) {
-    // weicher Beutel mit Außentasche, die Gurte laufen über die Schultern bis unter die Arme
+    // weicher Beutel mit Außentasche (seine Gurte: riemen)
     const t = R.brust[1];
     const m = y(K.yBrust) - 0.05 * s;
     const wi = nah ? grad(27, 63, 117, 153, 207, 243, 297, 333) : grad(45, 135, 225, 315);
@@ -1645,55 +1889,12 @@ function zubehoer(N, K, nah) {
       { b: J.brust, y: m + oben * s, rx: rx * 0.66 * s, rz: rz * 0.6 * s, z, k: k * 1.04 },
     ], wi, F.tasche, { unten: 0.006 * s, oben: 0.01 * s, ...(nah ? naht : {}) });
     beutel(-t - 0.044 * s, 0.04, 0.142, 0.1, -0.175, 0.17, 1, { laengs: (a) => -Math.cos(a) });
-    if (nah) {
-      beutel(-t - 0.122 * s, 0.03, 0.098, 0.052, -0.165, 0.0, 1.1, { ring: [2] });
-      for (const sx of [-1, 1]) gurt([[sx * 0.075 * s, y(K.yBrust) + 0.09 * s, -1], [sx * 0.088 * s, y(K.yS) + 0.03 * s, -1], [sx * 0.094 * s, y(K.yN) - 0.012 * s, 0], [sx * 0.096 * s, y(K.yS) + 0.012 * s, 1], [sx * 0.1 * s, y(K.yBrust) - 0.01 * s, 1], [sx * 0.135 * s, y(K.yBrust) - 0.135 * s, 1]], 0.018 * s, F.tasche);
-    }
+    if (nah) beutel(-t - 0.122 * s, 0.03, 0.098, 0.052, -0.165, 0.0, 1.1, { ring: [2] });
   }
   if (look.umhaenge) {
-    // Umhängetasche: Riemen schräg über Brust und Rücken (mit Luft für eine Jacke darunter), Tasche an der Hüfte
-    if (nah) {
-      // (ein Stück: von der Tasche über den Rücken, die Schulter und die Brust zurück zur Tasche)
-      const [xa, xe] = [-0.085 * s, R.huefte[0] * 1.02];
-      const [ya, ye] = [y(K.yS) + 0.03 * s, y(K.hipY) + 0.06 * s];
-      const weg = fein ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0.12, 0.5, 0.88];
-      const seite = (v) => weg.map((t) => [xa + (xe - xa) * t, ya + (ye - ya) * t, v, fein ? 1.2 : 1.18]);
-      const unten = [R.huefte[0] + 0.05 * s, ye - 0.02 * s, 0];
-      gurt([unten, ...seite(-1).reverse(), [xa - 0.006 * s, y(K.yN) - 0.004 * s, 0], ...seite(1), unten], 0.02 * s, F.tasche);
-    }
+    // Umhängetasche an der Hüfte
     if (nah) N.kissen(J.becken, [R.huefte[0] + 0.055 * s, -0.03 * s, 0.01 * s], [0.095 * s, 0.18 * s, 0.25 * s], F.tasche, { spitz: 0.94, o: { ring: [2] } });
     else N.kasten(J.becken, [R.huefte[0] + 0.05 * s, -0.03 * s, 0.01 * s], [0.085 * s, 0.17 * s, 0.24 * s], F.tasche, { spitz: 0.9 });
-  }
-  if (look.schuerze) {
-    const wi = grad(-56, -20, 20, 56);
-    const latz = [
-      { b: J.becken, y: -0.16 * s, rx: R.huefte[0] * 1.2, rz: R.huefte[1] * 1.42, k: 0.9 },
-      { b: J.becken, y: 0.02 * s, rx: R.huefte[0] * 1.16, rz: R.huefte[1] * 1.24 },
-      { b: J.brust, y: 0, rx: R.taille[0] * 1.14, rz: R.taille[1] * 1.2, z: K.bauch * 0.03 * s },
-      { b: J.brust, y: y(K.yBrust), rx: R.brust[0] * 1.1, rz: R.brust[1] * 1.15, z: K.frau ? 0.012 * s : 0, k: 1.03 },
-    ];
-    N.rohr(latz, wi, (i, j) => (i === 2 && j !== 1 ? null : F.schuerze), { offen: true, ...(nah ? { ring: [0], laengs: (a) => 56 * D - Math.abs(a) } : {}) });
-    // (von hinten sieht man zwischen den Beinen ihre Rückseite)
-    N.rohr(latz.slice(0, 2).map((q) => ({ ...q, k: 0.6 })), wi, F.schuerze, { offen: true, innen: true });
-  }
-  if (look.guertel) {
-    N.rohr([
-      { b: J.brust, y: -0.04 * s, rx: R.taille[0] * 1.07, rz: R.taille[1] * 1.08 },
-      { b: J.brust, y: 0.022 * s, rx: R.taille[0] * 1.07, rz: R.taille[1] * 1.08 },
-    ], umRumpf(nah), F.dunkel);
-    if (nah) N.kasten(J.brust, [0, -0.01 * s, R.taille[1] * 1.08], [0.07 * s, 0.045 * s, 0.02 * s], F.gold, { ohne: 'h' });
-  }
-  if (look.stern && nah) {
-    const x = 0.075 * s;
-    const yy = y(K.yBrust) + 0.02 * s;
-    const z = R.brust[1] * 0.98 + 0.004;
-    const m = N.ecke(J.brust, x, yy, z, 0.3, 0, 1, F.gold);
-    const e = Array.from({ length: 10 }, (_, i) => {
-      const u = Math.PI / 2 + (i / 10) * TAU;
-      const r = (i % 2 ? 0.018 : 0.04) * s;
-      return N.ecke(J.brust, x + Math.cos(u) * r, yy + Math.sin(u) * r, z - Math.cos(u) * r * 0.3, 0.3, 0, 1, F.gold);
-    });
-    e.forEach((q, i) => N.drei(q, e[(i + 1) % 10], m));
   }
   // was an der Hand hängt, hängt senkrecht: eigenes Gelenk in der Hand
   if (look.tasche === 'hand') {
@@ -1727,14 +1928,15 @@ function zubehoer(N, K, nah) {
   if (look.schirm) schirm(N, K, nah);
 }
 
-/** Gitarre vor dem Bauch: zwei Bäuche, das Schallloch, der Hals nach links oben. */
+/** Wo eine Gitarre hängt, vor dem Bauch in den Koordinaten der Brust: ihre Mitte und die Richtung ihres Halses (nach links oben). */
+export const GITARRE = { x: -0.13, y: 0.05, z: 0.075, dx: 0.93, dy: 0.36 };
+/** Gitarre: zwei Bäuche, das Schallloch, der Hals. Die Hände finden an ihr ihren Griff (haltung.js spielen). */
 function gitarre(N, K, nah) {
   const { s, R } = K;
   const b = J.brust;
-  const z = R.taille[1] + 0.075 * s;
-  const y = 0.05 * s;
-  const d = [0.93, 0.36];
-  const an = (l, q = 0) => [-0.13 * s + (d[0] * l - d[1] * q) * s, y + (d[1] * l + d[0] * q) * s];
+  const { dx, dy } = GITARRE;
+  const z = R.taille[1] + GITARRE.z * s;
+  const an = (l, q = 0) => [(GITARRE.x + dx * l - dy * q) * s, (GITARRE.y + dy * l + dx * q) * s];
   N.kugel(b, [...an(0), z], [0.165 * s, 0.15 * s, 0.05 * s], F.holz, { ws: nah ? 9 : 6, hs: 4 });
   N.kugel(b, [...an(0.16), z], [0.125 * s, 0.115 * s, 0.048 * s], F.holz, { ws: nah ? 8 : 6, hs: 4 });
   N.stab(b, [...an(0.2), z + 0.03 * s], [...an(0.66), z + 0.02 * s], 0.024 * s, F.tasche, { n: 4, zu: true });
@@ -1862,7 +2064,7 @@ function koerperWeit(N, K) {
   const kurzeHose = look.unten === 'shorts';
   const nackt = rock || kurzeHose;
   const drei = rund(3);
-  const fRock = look.unten === 'rock' ? F.hose : F.oben;
+  const fRock = look.unten === 'rock' && !mantel ? F.hose : F.oben; // (ein Mantel hängt über dem Rock)
   const stiefel = look.schuh === 'stiefel';
   const hell = look.schuh !== 'schuh'; // (die helle Sohle verläuft in den Schuh wie in der sparsamen Form)
   for (const [sx, os, kn, us, fu] of [[1, J.osL, J.knL, J.usL, J.fuL], [-1, J.osR, J.knR, J.usR, J.fuR]]) {
@@ -1886,13 +2088,12 @@ function koerperWeit(N, K) {
   // (ein Rock beginnt an der Taille, wenn das Oberteil in ihm steckt)
   const taille = look.unten === 'rock' && !ueberRock(look) ? { b: J.becken, y: K.yTaille - K.hipY, rx: R.taille[0] * 1.06, rz: R.taille[1] * 1.06 } : null;
   if (K.saum) {
-    N.fuss[J.rock] = [0, K.hipY - K.saum.lang, 0];
     N.rohr([
       { b: J.rock, y: 0, rx: K.saum.rx, rz: K.saum.rz, k: 0.93 },
       ...(taille ? [{ b: J.becken, y: 0, rx: K.saum.hx, rz: K.saum.hz }, taille] : [{ b: J.becken, y: 0.06 * s, rx: K.saum.hx * 0.94, rz: K.saum.hz * 0.94 }]),
     ], RUMPF_WEIT, (i, j) => (mantel && !j ? F.zweit : fRock));
     saumZu(N, K, RUMPF_WEIT, fRock);
-  } else N.fuss[J.rock] = [0, K.hipY - K.tief, 0];
+  }
   N.rohr([
     taille ? { ...taille, y: taille.y - 0.02 * s, rx: R.taille[0], rz: R.taille[1] }
       : K.saum ? { b: J.becken, y: 0, rx: R.huefte[0] * 0.98, rz: R.huefte[1] * 0.98, k: 0.95 } : { b: J.rock, y: 0, rx: R.huefte[0] * 1.08, rz: R.huefte[1] * 1.08, k: 0.95 },

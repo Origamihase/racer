@@ -18,7 +18,7 @@ import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
-import { laFamilaOf, buildLaFamila } from './lafamila.js';
+import { laFamilaOf, laFamilaRaten } from './lafamila.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf, automatFrei } from './kaugummi.js';
 import { TOWN_SIGN_IN, TOWN_SIGN_X } from './signplan.js';
@@ -402,7 +402,7 @@ export class Towns {
     // vor La Famila in Gifhorn (lafamila.js): der Pylon an der Straße und der Hausmeister
     const famila = laFamilaOf(sec);
     if (famila) {
-      it.famila = buildLaFamila(K, famila);
+      it.famila = yield* laFamilaRaten(K, famila);
       group.add(it.famila.group);
     }
   }
@@ -430,7 +430,7 @@ export class Towns {
     this.famila(sec)?.hausmeister(haltung);
   }
 
-  /** Was vor La Famila steht (lafamila.js buildLaFamila), wenn die Ortsdurchfahrt sec gebaut ist. */
+  /** Was vor La Famila steht (lafamila.js laFamilaRaten), wenn die Ortsdurchfahrt sec gebaut ist. */
   famila(sec) {
     for (const t of this.items.values()) if (t.sec === sec && t.group && t.famila) return t.famila;
     return null;
