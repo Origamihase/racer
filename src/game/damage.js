@@ -17,14 +17,15 @@ export const ZONE_INFO = {
 };
 
 /**
- * OMI und Chat: freundlich, nie über Verletzungen. {wo} („vorn“) und {teil} („der Stoßfänger vorn“) werden ersetzt.
+ * OMI und Chat: freundlich, nie über Verletzungen. {wo} („vorn“) und {teil} („der Stoßfänger vorn“) werden ersetzt,
+ * {auch} mit „jetzt auch“, wenn es die Stelle zum ersten Mal trifft, sonst mit „schon wieder“.
  * Die Sprüche nehmen echte Stream-Rufe auf (Prüfung 30.11.2026): „Ich wusste, dass das eskaliert“ (Adam, als der
  * Einkaufswagen kippte), „Gefahr, Gefahr – … hat die Gefahr heruntergespielt“ (Chat-Ritual), „Polizei Gifhorn ist informiert“
  * (Chat), die Streamkosten-Tabelle und die linke Spur, die eine Spende kostet.
  */
 export const DAMAGE_LINES = {
   first: ['Ich wusste, dass das eskaliert! Nur eine Schramme {wo}.', 'Gefahr, Gefahr! Mini Adam hat die Gefahr heruntergespielt.', 'Kurz gerempelt, {teil} ist verschrammt. Weiter geht’s!'],
-  more: ['Der Tesla sammelt Andenken, jetzt auch {wo}.', 'Ich notiere: {teil} kommt auf die Werkstatt-Rechnung.', 'Kurz durchatmen. Wir fahren ganz entspannt weiter.'],
+  more: ['Der Tesla sammelt Andenken, {auch} {wo}.', 'Ich notiere: {teil} kommt auf die Werkstatt-Rechnung.', 'Kurz durchatmen. Wir fahren ganz entspannt weiter.'],
   last: ['Letzter Karosserie-Punkt! Ab jetzt fahren wir wie auf rohen Eiern.', 'Polizei Gifhorn ist informiert, sagt der Chat. Ganz vorsichtig jetzt!', 'Ganz vorsichtig jetzt, sonst ruft die Werkstatt an.'],
   // frontal in den Gegenverkehr (Game.onCrash, ev.headOn)
   frontal: ['Uff! Frontal in den Gegenverkehr. Ab jetzt bleiben wir schön rechts.', 'Stoßstange an Stoßstange! Das wird eine teure Werkstatt.', 'Die Gegenspur gehört dem Gegenverkehr. Ich notiere: {teil} kommt auf die Rechnung.'],
@@ -147,8 +148,9 @@ export class Damage {
  * Eine Zeile aus DAMAGE_LINES mit eingesetzter Zone. Mit merk = { gesagt, t, sperre, schweigen } keine, die eben erst dran
  * war: gesagt merkt sich je Zeile (noch mit {wo} und {teil}), wann sie zuletzt kam, gezogen wird aus denen, die mindestens
  * sperre Sekunden her sind. Ist das keine, kommt die, die am längsten her ist – mit schweigen lieber gar keine (null).
+ * stufe: wie oft es die Zone schon erwischt hat, dieses Mal mitgezählt (Damage.zones).
  */
-export function damageLine(kind, zone, rnd = Math.random, merk = null) {
+export function damageLine(kind, zone, rnd = Math.random, merk = null, stufe = 1) {
   let list = DAMAGE_LINES[kind] || DAMAGE_LINES.more;
   if (merk) {
     const her = (z) => merk.t - (merk.gesagt.get(z) ?? -Infinity);
@@ -159,5 +161,5 @@ export function damageLine(kind, zone, rnd = Math.random, merk = null) {
   const s = list[Math.floor(rnd() * list.length) % list.length];
   merk?.gesagt.set(s, merk.t);
   const I = ZONE_INFO[zone] || ZONE_INFO.front;
-  return s.replace('{wo}', I.wo).replace('{teil}', I.teil);
+  return s.replace('{auch}', stufe > 1 ? 'schon wieder' : 'jetzt auch').replace('{wo}', I.wo).replace('{teil}', I.teil);
 }

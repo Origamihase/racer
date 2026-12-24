@@ -1002,10 +1002,13 @@ export class Game {
    * letzten ANSAGE.sperre Sekunden gesagt hat, sonst der, der am längsten her ist; mit schweigen dann lieber keiner (null).
    * (Code-Audit 11 R64-A9, 22.12.2026: Sie zog blind aus drei Sätzen. Nach dem dritten Rempler kam in jeder dritten
    * Fahrt derselbe wie nach dem zweiten, und wer jede Kurve zu schnell nahm, hörte alle 25 Sekunden einen von drei
-   * Hinweisen.)
+   * Hinweisen. R75-A2, 24.12.2026: „Der Tesla sammelt Andenken, jetzt auch rechts“ sagte sie auch, wenn die rechte Seite
+   * schon verschrammt war.)
    */
   schadenSatz(kind, zone, schweigen = false) {
-    return damageLine(kind, zone, Math.random, { gesagt: this.omiGesagt, t: this.t, sperre: ANSAGE.sperre, schweigen });
+    // (zone ist die Seite der Simulation, der Schaden sitzt an der Seite des Wagens: Player.wagenSeite)
+    const stufe = this.player.damage.zones[this.player.wagenSeite(zone)];
+    return damageLine(kind, zone, Math.random, { gesagt: this.omiGesagt, t: this.t, sperre: ANSAGE.sperre, schweigen }, stufe);
   }
 
   /**
