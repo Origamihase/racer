@@ -200,6 +200,14 @@ function episodes(sim, n, force = null, secs = 4800) {
     const selbst = [];
     const { wunschDa } = game;
     game.wunschDa = (w) => wunschDa.call(game, w) && selbst.push(game.t) > 0;
+    // (das Ende auf das Bild genau, nicht auf den halben Schritt der Probe: Regnet es da schon, erfüllt sich der Wunsch im
+    // selben Bild. Von Codex im gemeinsamen Lauf #468 gefunden, Keim 21, Kehrig)
+    let ende = 0;
+    const { endBrunnenTV } = game;
+    game.endBrunnenTV = () => {
+      ende = game.t;
+      endBrunnenTV.call(game);
+    };
     const eps = [];
     let tv = null;
     const rain = [];
@@ -209,7 +217,7 @@ function episodes(sim, n, force = null, secs = 4800) {
       if (game.tv && !tv) tv = { t0: game.tv.t0, t1: Infinity, rubrik: game.tv.rubrik, ort: game.tv.name };
       if (game.tv && tv && game.tv.wunsch) tv.wunsch = game.tv.wunsch;
       if (!game.tv && tv) {
-        tv.t1 = game.t;
+        tv.t1 = ende;
         eps.push(tv);
         tv = null;
       }
@@ -243,8 +251,8 @@ function episodes(sim, n, force = null, secs = 4800) {
       ok(omi.length === 1, `Seed ${seed}: OMI erklärt den Wunschbrunnen ${omi.length}×`);
       // die nächste Runde: erfüllt (Hinweis am Rand und die Sache selbst) oder nicht (der Wünschende sagt es im Chat)
       const end = e.t1 + WUNSCH.delay[1] + 60;
-      const done = log.toast.find((x) => x.key === 'wunsch' && x.t > e.t1 && x.t < end);
-      const nicht = log.chat.find((m) => m.t > e.t1 && m.t < end && m.name === e.wunsch.name && WUNSCH.nicht.some((l) => m.text === fillTemplate(l, { ort: e.ort })));
+      const done = log.toast.find((x) => x.key === 'wunsch' && x.t >= e.t1 && x.t < end);
+      const nicht = log.chat.find((m) => m.t >= e.t1 && m.t < end && m.name === e.wunsch.name && WUNSCH.nicht.some((l) => m.text === fillTemplate(l, { ort: e.ort })));
       ok(!!done !== !!nicht, `Seed ${seed}: Wunsch weder erfüllt noch abgesagt (oder beides)`);
       // (ein ausgeloster Regen bleibt aus, wenn die Stunde ihre Schauer schon hatte: regenFrei, gebaut in taktgeber)
       const schauer = nicht ? rain.filter((t, i) => (!i || t - rain[i - 1] > 1) && t <= nicht.t && nicht.t - t < 3600).length : 0;
