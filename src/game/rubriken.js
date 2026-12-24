@@ -151,7 +151,7 @@ export const WUNSCH = {
 // Training, Training. Das ist alles.“ – „Sie haben ein sehr erfolgreiches Zweitformat namens BrunnenTV. Wird das jetzt
 // Ihr drittes Standbein, BrunnenTV Sport?“ Im Wasser dann: „Oh, das ist kalt.“ Im Spiel fragt ein namenloser
 // Sportreporter (Stimme Brüll-William) statt des Grußes, Herr Schönnbrun antwortet vor dem Ruf (antwort, der Ruf kommt am Schluss), OMI fasst
-// zusammen. Die Kamera bleibt beim Brunnen auf Augenhöhe: Der Sport ist nur zu hören.
+// zusammen. Mini Adam läuft währenddessen eine Runde um den Brunnen (scenes/brunnenlauf.js).
 export const SPORT = {
   key: 'sport',
   name: 'BrunnenTV Sport',
