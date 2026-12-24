@@ -212,8 +212,10 @@ export class Wetten {
     this.zuletzt = kind;
     if (kind === 'ziel') this.ziele.add(this.aufsZiel());
     const w = WETTEN[kind].make(g, this.rnd);
+    // (ein Stammgast wettet erst, wenn er gegrüßt hat, stamm.js donor)
     const here = g.stamm.here;
-    const name = here.length && this.rnd() < WETTE.stamm ? this.pick(here).name : viewerNameAt(this.n++);
+    const gast = here.length && this.rnd() < WETTE.stamm ? this.pick(here).name : null;
+    const name = gast && g.stamm.gegruesst.has(gast) ? gast : viewerNameAt(this.n++);
     const text = fillTemplate(WETTEN_LINES.text[kind], w);
     this.offer = { kind, w, name, text, until: g.t + WETTE.offer };
     this.stats.offered++;

@@ -63,7 +63,7 @@ export const untag = (line) => (line.charCodeAt(0) === 91 ? line.slice(line.inde
  */
 function pickName(g) {
   const name = viewerName();
-  return g.stamm.donor() || g.discord?.gibt('spende') || name;
+  return g.stamm.donor(name) || g.discord?.gibt('spende') || name;
 }
 
 export class StreamPart {
