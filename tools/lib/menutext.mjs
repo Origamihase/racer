@@ -191,6 +191,36 @@ export async function albumLang() {
 }
 
 /**
+ * In der Seite: Der Knopf „📻 Radio“ macht den Titel nicht höher, und seine Zeile lässt nichts springen (Liste der Befunde,
+ * leer = gut). Gemessen wird die Karte mit und ohne den Knopf und mit dem längsten, was unter „Radio“ steht. (Der
+ * Eigentümer, 24.12.2026: ein Knopf fürs Radio im Hauptmenü. In einer eigenen Zeile macht er den Titel 60 px höher, und in
+ * 280 von 1.680 Lagen kleiner Fenster rollt, was vorher ganz ins Bild passte, etwa in 360 × 800.)
+ */
+export function radioImTitel(s) {
+  const karte = s.querySelector('.title-card');
+  const knopf = s.querySelector('.btn.radio');
+  const zeile = s.querySelector('.radio-stand');
+  if (!karte || !knopf || !zeile) return ['der Knopf „📻 Radio“ fehlt'];
+  const hoch = () => karte.getBoundingClientRect().height;
+  const out = [];
+  const mit = hoch();
+  knopf.style.display = 'none';
+  const ohne = hoch();
+  knopf.style.display = '';
+  if (mit > ohne + 1) out.push(`„📻 Radio“ macht den Titel ${Math.round(mit - ohne)} px höher`);
+  const vorher = [zeile.textContent, zeile.className];
+  for (const an of [true, false]) {
+    zeile.textContent = 'Push Don’t Blush · kein Empfang';
+    zeile.classList.toggle('an', an);
+    if (Math.abs(hoch() - mit) > 1) out.push(`der längste Text unter „Radio“ macht den Titel ${Math.round(hoch() - mit)} px höher`);
+    const [z, k] = [zeile.getBoundingClientRect(), knopf.getBoundingClientRect()];
+    if (z.left < k.left || z.right > k.right + 0.5) out.push(`der Text unter „Radio“ ragt aus dem Knopf (${Math.round(z.right)} statt höchstens ${Math.round(k.right)})`);
+  }
+  [zeile.textContent, zeile.className] = vorher;
+  return out;
+}
+
+/**
  * Der Titel in kleinen Fenstern mit Touch, jede Breite mit jeder Höhe: Handys hochkant und quer im Browser, mit geteiltem
  * Bildschirm, ein Klapphandy von außen (344 px), dazu die Ränder in style.css. In fünf Lagen, die wechseln, was in ihm
  * steht: Der Knopf in der Ecke heißt „Vollbild“ oder „Vollbild beenden“, auf dem iPhone fehlt er, und unter den Zahlen steht
@@ -214,7 +244,7 @@ export async function titelInFenstern(page) {
   };
   const vorher = page.viewportSize();
   // (gemessen wird nur die Oberfläche, wie in titelAmRechner; menuTextMessen steht für jedes Fenster bereit)
-  await page.evaluate(`window.__menuTextMessen = ${menuTextMessen}`);
+  await page.evaluate(`window.__menuTextMessen = ${menuTextMessen}; window.__radioImTitel = ${radioImTitel}`);
   await page.evaluate((lang) => {
     const r = __MA.renderer;
     const d = __MA.menus.data;
@@ -250,7 +280,7 @@ export async function titelInFenstern(page) {
           const lage = `${art === 'iphone' ? 'auf dem iPhone' : art ? 'im Vollbild' : 'im Browser'}${daten === T.daten ? '' : daten.streamNote ? ', lange Zahlen und „Voriger Stream“' : ', lange Zahlen'}`;
           const knopf = s.querySelector('.fs-corner')?.textContent ?? '';
           if ((art === 'iphone') !== !!s.querySelector('.fs-hint') || /beenden/.test(knopf) !== (art === 'vollbild') || !!knopf === (art === 'iphone')) out.push(`${lage}: Die Lage steht nicht (Knopf „${knopf}“)`);
-          out.push(...window.__menuTextMessen().map((x) => `${lage}: ${x}`));
+          out.push(...[...window.__menuTextMessen(), ...window.__radioImTitel(s)].map((x) => `${lage}: ${x}`));
         }
         return out;
       });
@@ -266,6 +296,7 @@ export async function titelInFenstern(page) {
     __MA.renderer.render = T.zeichnen;
     delete window.__titelProbe;
     delete window.__menuTextMessen;
+    delete window.__radioImTitel;
   });
   if (vorher) await page.setViewportSize(vorher);
   return { befunde, n };
@@ -375,12 +406,13 @@ export const RECHNER = [[1280, 561], [1366, 640], [1366, 641], [1366, 657], [128
  * (mit Touch gibt es den Hinweis nicht, deshalb sah ihn menuTextProbe nie).
  * Zweimal je Fenster: mit der Schrift der Maschine – und wie unter Windows: Segoe UI setzt eine Zeile 1,33-mal so hoch wie
  * die Schrift (DejaVu Sans in der CI 1,16-mal), ist aber schmaler. Die Zahlen passen dort in eine Zeile, und der Hinweis
- * steht da; mit DejaVu Sans brechen sie um, und der Titel blendet ihn aus (has-note).
+ * steht da; mit DejaVu Sans brechen sie um, und der Titel blendet ihn aus (has-note). Dazu beide Male radioImTitel.
  * Ergebnis: Liste der Befunde (leer = gut).
  */
 export async function titelAmRechner(page) {
   const befunde = [];
   const vorher = page.viewportSize();
+  await page.evaluate(`window.__radioImTitel = ${radioImTitel}`);
   // (gemessen wird nur die Oberfläche: Das Bild der Welt dahinter in zwölf Größen zu zeichnen kostet ohne GPU fast alle Zeit)
   await page.evaluate(() => {
     const r = __MA.renderer;
@@ -400,6 +432,7 @@ export async function titelAmRechner(page) {
         const out = [];
         const hinweis = s.querySelector('.title-hint');
         const karte = s.querySelector('.title-card').getBoundingClientRect();
+        out.push(...window.__radioImTitel(s).map((x) => `${wie}: ${x}`));
         if (s.scrollWidth > s.clientWidth + 1) out.push(`${wie} rollt der Titel ${s.scrollWidth - s.clientWidth} px nach rechts`);
         if (s.clientHeight <= 560) return out;
         if (zeile ? karte.bottom > s.clientHeight : s.scrollHeight > s.clientHeight + 1) out.push(`${wie} rollt der Titel: ${s.scrollHeight} px in ${s.clientHeight}, die Karte endet bei ${Math.round(karte.bottom)}`);
@@ -423,6 +456,7 @@ export async function titelAmRechner(page) {
   await page.evaluate(() => {
     __MA.renderer.render = window.__titelZeichnen;
     delete window.__titelZeichnen;
+    delete window.__radioImTitel;
   });
   return befunde;
 }
