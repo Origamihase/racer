@@ -443,7 +443,11 @@ export class Marktkauf {
     const w = R.wahl;
     const n = w.stimmen.length;
     while (w.i < n && t >= (w.i + 1) * (R.fahrt.ein - 2) / n) {
-      this.say(w.stimmen[w.i++]);
+      // Auch zwei aufeinanderfolgende Nummern können denselben Nick ergeben.
+      let name = viewerNameAt(this.n++);
+      while (w.nicks.has(name.toLowerCase())) name = viewerNameAt(this.n++);
+      w.nicks.add(name.toLowerCase());
+      this.g.chat(w.stimmen[w.i++], name);
       R.zeilen++;
     }
     if (!w.fertig && t >= R.fahrt.ein - 1) {

@@ -59,6 +59,8 @@ function kaufe(key, laden, seed, money = 100) {
     g.markt.hinweis();
     assert.equal(druck({ g }), 'einparken');
     const r = g.markt.run;
+    // Bei 1703 und 1704 begegnet derselbe Nick zweimal hintereinander.
+    if (!anzahl && r.wahl) g.markt.n = 1702;
     const frage = log.toast.find((a) => a.key === 'kaufwahl');
     const optionen = frage?.text.split('? ')[1]?.split(' · ').map((t, i) => {
       assert.ok(t.startsWith(i + 1 + ') '));
@@ -97,6 +99,8 @@ function kaufe(key, laden, seed, money = 100) {
     const sieg = log.toast.filter((a) => a.key === 'kaufwahl')[1];
     assert.ok(sieg && sieg.t < tresen);
     assert.ok(stimmen.length >= 3 && stimmen.length <= 4);
+    const nicks = stimmen.map((a) => a.name.toLowerCase());
+    assert.equal(new Set(nicks).size, stimmen.length, 'Zwei Stimmen vom selben Nick in ' + key + ' · ' + nicks.join(', '));
     for (const a of stimmen) {
       assert.ok(a.t > frage.t && a.t < sieg.t);
       const n = Number(a.text.match(/[123]/)[0]);

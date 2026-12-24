@@ -48,6 +48,6 @@ export class Kaufwahl {
     const stimmen = this.mische([...auswahl.map((_, i) => String(i + 1)), 'die ' + nummer + '!']);
     const frage = this.fragen ? FRAGEN[this.frage++ % FRAGEN.length] : '';
     this.fragen = !this.fragen;
-    return { what, auswahl, frage, stimmen, nummer, i: 0 };
+    return { what, auswahl, frage, stimmen, nummer, nicks: new Set(), i: 0 };
   }
 }
