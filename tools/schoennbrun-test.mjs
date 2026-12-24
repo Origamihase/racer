@@ -21,7 +21,7 @@ import { Game, FACTS, untag } from '../src/game/game.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { albumOf, suche } from '../src/game/album.js';
 import { readFileSync } from 'node:fs';
-import { zustandFor, TROCKEN, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, tempAm, SOMMER_TEMP, SCHAUER } from '../src/game/zustand.js';
+import { zustandFor, TROCKEN, ZUSTAENDE, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, tempAm, SOMMER_TEMP, SCHAUER } from '../src/game/zustand.js';
 import { MARKT_ORTE } from '../src/data-weihnachtsmarkt.js';
 import { Towns } from '../src/world/xxl/towns.js';
 import { ERZAEHLUNG, FINALE_GRUSS, FINALE_OMI, FINALE_LACHEN, FINALE_CHAT, visT, isFinale, sucheZeile } from '../src/game/finale.js';
@@ -256,6 +256,27 @@ function folgeUnterwegs(S, name) {
   ok(Math.abs(r.len - TV.end) < 0.2, `Folge dauert ${r.len.toFixed(1)} s statt ${TV.end}`);
   const e = albumOf(r.game.save).list.at(-1);
   ok(e.z === 'aus' && !e.f, 'Album: Zustand fehlt');
+}
+
+// --- „noch genauso schön wie damals“: nur, wenn der Brunnen läuft, heute wie bei der letzten Folge hier ----------------
+// (Code-Audit 11 R78-A14, 24.12.2026: In Dublin war er abgestellt, und ein Stammgast schrieb es trotzdem. Welche Sätze
+// daran hängen, prüft spielspass-test; hier, was die Folge ihm sagt: stamm.js episode, wieDamals)
+{
+  const falsch = [];
+  let n = 0;
+  for (const heute of ZUSTAENDE) {
+    for (const damals of ['nie', 'an', ...ZUSTAENDE.filter((z) => z !== 'an')]) {
+      const fulda = places.findIndex((p) => p.name === 'Fulda');
+      const list = [{ n: 1, p: places[fulda].key, k: 'schale', t: 1, u: 600, ...(damals === 'an' ? {} : { z: damals }) }];
+      const { game } = stream(11, heute, { upgrades: {}, best: {}, album: damals === 'nie' ? { n: 0, list: [] } : { n: 1, list } });
+      let wieDamals = null;
+      game.stamm.episode = (ort, w) => (wieDamals = w);
+      game.startBrunnenTV({ place: fulda, name: 'Fulda', goal: 'Fulda' }, { kind: 'stadt', place: fulda, s0: 0, s1: 800, spotS: 480 }, { way: true });
+      n++;
+      if (wieDamals !== (heute === 'an' && (damals === 'an' || damals === 'nie'))) falsch.push(`heute ${heute}, damals ${damals}: ${wieDamals}`);
+    }
+  }
+  ok(n === 42 && !falsch.length, `Stammgäste am Brunnen, „wie damals“: ${falsch.slice(0, 6).join(' · ')}`);
 }
 
 // --- eine Folge in jedem Ort, sein Brunnen ist aus, leer, gefroren oder kaputt: Niemand redet von laufendem Wasser -----

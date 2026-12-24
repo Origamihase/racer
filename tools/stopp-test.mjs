@@ -1439,15 +1439,17 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
 {
   const { makeStream } = await import('./stream-sim.mjs');
   const A = REISE_AKKU;
-  // eingeplant bei 48 %, der Halt gerade noch in Reichweite; dann akku Prozent, der Weg laenger Meter länger
-  const lage = ({ akku, laenger = 0, nah = null }) => {
+  // eingeplant bei 48 %, der Halt gerade noch in Reichweite; dann akku Prozent, der Weg laenger Meter länger. weiter: Ein
+  // dritter Platz, hinter dem nahen, liegt auch in Reichweite
+  const lage = ({ akku, laenger = 0, nah = null, weiter = false }) => {
     const sim = makeStream({ seed: 4 });
     const g = sim.game;
     const park = { name: 'Ladepark Testhausen', park: 7, post: -1, km: 89, realM: 0, m: (48 * A.reserve) / g.akku.perM('open') - 1 };
     const naeher = { name: 'Ladepark Nebenan', park: 8, post: -1, km: 15, realM: 0, m: 900, planned: false };
+    const andere = weiter ? [naeher, { ...naeher, name: 'Ladepark Dahinter', park: 9, km: 40, m: 1200 }] : [naeher];
     const trip = {
       scale: 1, km: 0, s: 1000, stop: -1, post: -1, version: 0, pastTarget: () => null, nah: () => nah,
-      restsAhead: () => (trip.stop === 7 ? [{ ...park, planned: true }] : [naeher, { ...park, planned: false }]),
+      restsAhead: () => (trip.stop === 7 ? [{ ...park, planned: true }] : [...andere, { ...park, planned: false }]),
       nextRest: () => trip.restsAhead()[0],
       setStop: (i) => { trip.stop = i; },
       setPost: () => {},
@@ -1467,17 +1469,75 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     g.t += 11;
     g.akku.meter.next = 0;
     g.akku.journeyBattery();
-    return { geplant, bleibt: trip.stop === 7, satz: saetze.find((t) => /zu weit/.test(t)) ?? '' };
+    return { geplant, bleibt: trip.stop === 7, satz: saetze.find((t) => /zu weit/.test(t)) ?? '', nennt: saetze.some((t) => /^Akku \d+ Prozent/.test(t)) };
   };
   const knapp = lage({ akku: 45.2 });
   ok(knapp.geplant === 7 && knapp.bleibt && !knapp.satz, `Bei 48 % angenommen, bei 45,2 % noch 4 % mehr im Akku als nötig: „${knapp.satz}“, eingeplant ${knapp.bleibt}`);
   const leer = lage({ akku: 40 });
-  ok(!leer.bleibt && leer.satz === fillTemplate(A.tooFarNow, { park: 'Ladepark Testhausen' }), `Bei 40 % reicht der Akku nicht mehr: „${leer.satz}“, eingeplant ${leer.bleibt}`);
+  const zuWeit = (text) => fillTemplate(text, { park: 'Ladepark Testhausen' });
+  ok(!leer.bleibt && leer.nennt && leer.satz === `${zuWeit(A.tooFarNow)} ${A.sucheNah}`, `Bei 40 % reicht der Akku nicht mehr: „${leer.satz}“, eingeplant ${leer.bleibt}, danach ein Platz genannt: ${leer.nennt}`);
   const umweg = lage({ akku: 45.2, laenger: 2000 });
-  ok(!umweg.bleibt && umweg.satz === fillTemplate(A.tooFar, { park: 'Ladepark Testhausen' }), `Der Weg ist jetzt 2 km länger: „${umweg.satz}“, eingeplant ${umweg.bleibt}`);
+  ok(!umweg.bleibt && umweg.nennt && umweg.satz === `${zuWeit(A.tooFar)} ${A.sucheNah}`, `Der Weg ist jetzt 2 km länger: „${umweg.satz}“, eingeplant ${umweg.bleibt}, danach ein Platz genannt: ${umweg.nennt}`);
+  // (reicht der Akku noch für zwei andere Plätze, nennt OMI keinen – dann sagt sie auch nicht, dass sie einen sucht)
+  const genug = lage({ akku: 45.2, laenger: 2000, weiter: true });
+  ok(!genug.bleibt && !genug.nennt && genug.satz === zuWeit(A.tooFar), `Zu weit, aber zwei andere in Reichweite: „${genug.satz}“, danach ein Platz genannt: ${genug.nennt}`);
   const abfahrt = lage({ akku: 40, nah: { fork: {}, plan: 'exit' } });
   ok(abfahrt.bleibt && !abfahrt.satz, `An der Ausfahrt gleich voraus streicht OMI den Stopp: „${abfahrt.satz}“`);
   console.log(`Angenommener Ladestopp: bei 45,2 % bleibt er, bei 40 % „${leer.satz}“, nach einem Umweg „${umweg.satz}“`);
+}
+// --- „Ich suche die nächste Ladesäule“: Dann nennt OMI gleich danach auch eine ---------------------------------------
+// Code-Audit 11 R78-A3 (24.12.2026): Wer an der Ausfahrt seines geplanten Ladestopps vorbeifuhr, hörte immer „Ladestopp
+// verpasst. Ich suche die nächste Ladesäule.“ – auch bei 94 % Akku, und dann kam nichts: Die nächste Warnung kommt erst,
+// wenn der Akku sie verlangt (unter 25 %, oder früh, wenn nur noch ein Platz in Reichweite liegt), bei 94 % in sechs
+// Fahrten nach fünf bis elf Minuten. Jetzt verspricht sie die Suche nur, wenn die Antwort gleich folgt. Gebaut ist die
+// Fahrt vorbei (das Ereignis aus trip.js) bei jedem Akkustand, mit einem, zwei oder keinem Platz am Weg; OMIs Sätze
+// zählen so, wie sie sie sagt (wortlaut).
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const A = REISE_AKKU;
+  const platz = (name, park, km, m) => ({ name, park, post: -1, km, m, realM: 0, planned: false });
+  const nebenan = platz('Ladepark Nebenan', 8, 15, 900);
+  const dahinter = platz('Ladepark Dahinter', 9, 40, 1200);
+  const vorbei = (akku, plaetze) => {
+    const sim = makeStream({ seed: 4 });
+    const g = sim.game;
+    const trip = {
+      scale: 1, km: 0, s: 1000, stop: -1, post: -1, version: 0, pastTarget: () => null, nah: () => null,
+      restsAhead: () => plaetze, nextRest: () => plaetze[0] ?? null, setStop: () => {}, setPost: () => {},
+    };
+    g.world.trip = () => trip;
+    g.world.stopping = () => false;
+    g.tv = null;
+    g.halt = null;
+    g.player.speed = 25;
+    g.player.battery = akku;
+    // (vor dem Vorbeifahren war der Stopp geplant, gewarnt hatte OMI längst)
+    Object.assign(g.akku, { hadPlan: true, warned: 3 });
+    const saetze = [];
+    g.say = (text, mood, opts) => saetze.push(opts?.wortlaut ? opts.wortlaut() : text);
+    g.onTrip({ type: 'fork', wrong: true, stop: true, planned: 'exit', taken: 'stay' });
+    for (let i = 0; i < 3; i++) {
+      g.t += 1.1;
+      g.akku.meter.next = 0;
+      g.akku.journeyBattery();
+    }
+    return { satz: saetze[0] ?? '', danach: saetze.slice(1) };
+  };
+  const mit = `${A.missed} ${A.suche}`;
+  let gesucht = 0;
+  let still = 0;
+  for (const [was, plaetze] of [['ein Platz am Weg', [nebenan]], ['zwei Plätze am Weg', [nebenan, dahinter]], ['kein Platz am Weg', []]]) {
+    for (let akku = 4; akku <= 100; akku += 3) {
+      const { satz, danach } = vorbei(akku, plaetze);
+      const sucht = satz === mit;
+      ok((sucht || satz === A.missed) && danach.length === (sucht ? 1 : 0) && danach.every((t) => t.startsWith('Akku ')), `Am Ladestopp vorbei bei ${akku} %, ${was}: „${satz}“, danach ${danach.length ? `„${danach.join('“, „')}“` : 'nichts'}`);
+      if (sucht) gesucht++;
+      else still++;
+    }
+  }
+  const bei = (akku, plaetze) => vorbei(akku, plaetze).satz;
+  ok(bei(94, [nebenan]) === A.missed && bei(60, [nebenan, dahinter]) === A.missed && bei(60, [nebenan]) === mit && bei(20, [nebenan, dahinter]) === mit, `Am Ladestopp vorbei: bei 94 % „${bei(94, [nebenan])}“, bei 60 % mit zwei Plätzen „${bei(60, [nebenan, dahinter])}“, mit einem „${bei(60, [nebenan])}“, bei 20 % „${bei(20, [nebenan, dahinter])}“`);
+  console.log(`Am geplanten Ladestopp vorbei: ${gesucht} Mal sucht OMI und nennt danach einen Platz (oder dass keiner kommt), ${still} Mal sagt sie nur „${A.missed}“`);
 }
 // --- Touch-Knopf „Ladestopp einplanen“ im Park -----------------------------------------------------------------------
 // Im Ladepark an der Autobahn hält der Wagen ohnehin an der Säule: kein Knopf. Im Ladepark eines Rasthofs an der

@@ -46,6 +46,14 @@ export const STAPEL = [...ALL, ...Object.entries(ORT_DURCHSAGEN).flatMap(([ort, 
 const PLAETZE = new Map(Object.keys(ORT_DURCHSAGEN).map((ort) => [ort, []]));
 STAPEL.forEach((d, i) => d.ort && PLAETZE.get(d.ort).push(i));
 const keysOf = (d) => (d.when ? d.when.split(' ') : []);
+/**
+ * Stichworte, die nur ausschließen, wann eine Durchsage falsch wäre. Sie gelten fast immer und sagen nichts über die Lage
+ * (DS.lage). (Code-Audit 11 R78-A6, 24.12.2026: Seit „meine erste Spende!“ und „Nächstes Ziel ist bitte Siegen.“ so ein
+ * Stichwort hatten, kamen beide in 27 von 28 mitgelesenen Streams, eine ohne Stichwort höchstens in zehn)
+ */
+const NUR_OHNE = new Set(['nichtsiegen', 'neuling']);
+/** Handelt die Durchsage von der Lage: Autobahn, Ort, Regen, Akku, Laune, Ziel … (ein Stichwort außer NUR_OHNE)? */
+export const zurLage = (d) => keysOf(d).some((k) => !NUR_OHNE.has(k));
 
 /** Klein, ohne Punkte auf den Umlauten und ohne ß: Fahrräder → fahrrader. */
 const glatt = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
@@ -207,7 +215,7 @@ export class Durchsagen {
     }
     if (!free.length) return -1;
     const now = free.filter((i) => keysOf(ALL[i]).some((k) => MOMENT_KEYS.has(k)));
-    const lage = free.filter((i) => ALL[i].when);
+    const lage = free.filter((i) => zurLage(ALL[i]));
     const ort = this.eigene(fits, hier, ziel, now);
     const list = ort.length ? ort : now.length ? now : lage.length && this.rnd() < DS.lage ? lage : free;
     const zuletzt = this.last >= 0 ? STAPEL[this.last].voice : '';

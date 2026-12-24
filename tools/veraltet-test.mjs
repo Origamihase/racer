@@ -14,6 +14,7 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Speech, FOLGE_HALTEN, STALE } from '../src/speech.js';
 import { TEMPO_GRUND, FOLGE_ANHALTEN, untag } from '../src/game/game.js';
 import { PACE } from '../src/game/economy.js';
+import { DS } from '../src/game/durchsagen.js';
 import { STUDIO } from '../src/data.js';
 import { keinWuerfel } from '../src/util.js';
 
@@ -226,15 +227,20 @@ function ok(cond, msg) {
     ['linke Spur', 'down', 'spur', [STUDIO.why.down.spur[0]], () => (g.left.open = true), () => (g.left.open = false)],
     ['Regen', 'up', 'regen', [STUDIO.why.up.regen[0]], () => (g.weather.level = 0.8), () => (g.weather.level = 0)],
     ['saubere Fahrt', 'up', 'sauber', STUDIO.why.up.sauber, () => {}, () => g.eco.cheer('scrape')],
+    // … und Gründe, die nur zu einem der Ereignisse passen, die denselben Anlass tragen (Code-Audit 11 R78-A12 und
+    // R78-A13, 24.12.2026: „Die Rempler haben sie erschreckt.“ kam auch, wenn nur die Leitplanke gestreift war, „So knapp
+    // überholt, das lieben sie.“ nach dem Vorbeifahren mit zwei Spuren Abstand). Der letzte Wert: der Wurf, der sie zieht
+    ['Rempler', 'down', 'blech', STUDIO.why.down.blech.slice(1), () => g.dsMoment('rempler'), () => (g.ds.moments = {}), 0.5],
+    ['haarscharf überholt', 'up', 'manoever', [STUDIO.why.up.manoever[1]], () => g.onNearMiss({}), () => (g.manoeuvres = g.manoeuvres.map((t) => t - DS.moment)), 0.5],
   ];
-  for (const [name, dir, why, saetze, an, aus] of LAGEN) {
+  for (const [name, dir, why, saetze, an, aus, zug] of LAGEN) {
     const zeilen = saetze.map(untag);
     const drin = (q) => zeilen.some((z) => (q.current?.text || '').endsWith(z));
     // (jeder der Sätze ist eben noch nicht gesagt: ANSAGE)
     const neu = () => g.studio.gesagt.clear();
     neu();
     an();
-    sp = studioSatz(null, dir, why);
+    sp = studioSatz(null, dir, why, zug);
     ok(drin(sp), `${name}: Solange es stimmt, sagt das Studio den Grund nicht: ${sp.current?.text}`);
     sp.stopAll();
     for (const wurf of [0.01, 0.2, 0.4, 0.6, 0.74]) {
@@ -247,7 +253,7 @@ function ok(cond, msg) {
     // er wartet hinter einer Folge, und inzwischen ist es vorbei
     neu();
     an();
-    sp = studioSatz((q) => (q.folgeIn = () => 1), dir, why);
+    sp = studioSatz((q) => (q.folgeIn = () => 1), dir, why, zug);
     ok(zeilen.some((z) => sp.queue[0]?.text.endsWith(z)), `${name}: Der Satz mit Grund wartet nicht: ${sp.queue[0]?.text}`);
     aus();
     sp.folgeIn = null;

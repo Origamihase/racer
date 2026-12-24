@@ -115,7 +115,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   // viele Streams später: Die Treuen kommen wieder, wissen ihre Orte und sehen Erlensee wieder. Gezählt, bis der erste
   // vierzigmal wieder da war (Rüttel-Probe, 22.12.2026, Verschiebung 8: Geprüft war nur der letzte von zwölf Streams mit
   // ihm. Feierte dort einer seine fünfte Folge, sprach vom Wiedersehen niemand; in 9 % der Saaten war die Probe so rot)
-  const wiedersehen = STAMM_LINES.folge.wieder.map((l) => l.replace('{ort}', 'Erlensee'));
+  const erlensee = (kind) => STAMM_LINES.folge[kind].map((l) => l.replace('{ort}', 'Erlensee'));
+  const wiedersehen = [...erlensee('wieder'), ...erlensee('gleich')];
   let wiederDa = 0;
   let gefreut = 0;
   const fremd = [];
@@ -131,6 +132,22 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   ok(wiederDa === 40 && e1.n === 41 && e1.m === 41 && e1.towns.join() === 'Hanau,Erlensee', `${wiederDa}-mal wieder da: ${JSON.stringify(e1)}`);
   ok(gefreut >= 5, `Wiedersehen in Erlensee: Nur ${gefreut}-mal freut sich ein Stammgast`);
   ok(!fremd.length, `Wiedersehen in Erlensee, obwohl sie nie dort waren: ${fremd}`);
+  // … und „noch genauso schön wie damals“ nur an einem Brunnen, der wie damals läuft; ist er aus oder kaputt, freut er sich
+  // ohne den Vergleich (Code-Audit 11 R78-A14, 24.12.2026: „Der Brunnen in Dublin sieht noch genauso schön aus wie damals“,
+  // und er war abgestellt)
+  const gesagt = { true: new Set(), false: new Set() };
+  for (const wieDamals of [true, false]) {
+    for (let k = 0; k < 400; k++) {
+      queue.length = 0;
+      said.length = 0;
+      st.reset(2000 + k);
+      st.episode('Erlensee', wieDamals);
+      for (const q of queue) q.fn();
+      for (const s of said) if (wiedersehen.includes(s.text)) gesagt[wieDamals].add(s.text);
+    }
+  }
+  ok(wiedersehen.every((l) => gesagt.true.has(l)), `Wiedersehen am laufenden Brunnen: nur ${gesagt.true.size} von ${wiedersehen.length} Sätzen kamen`);
+  ok(erlensee('wieder').every((l) => gesagt.false.has(l)) && !erlensee('gleich').some((l) => gesagt.false.has(l)), `Wiedersehen, der Brunnen läuft nicht wie damals: ${[...gesagt.false].join(' · ')}`);
   const clean = cleanStamm({ [first[0]]: { n: 3.7, m: -1, b: 'x', towns: ['A', 4, '', 'B'] }, Fremder: { n: 9 } });
   ok(JSON.stringify(clean) === JSON.stringify({ [first[0]]: { n: 3, m: 0, b: 0, towns: ['A', 'B'], brunnen: ['A', 'B'] } }), `cleanStamm: ${JSON.stringify(clean)}`);
   ok(/stamm: cleanStamm\(data\.stamm\)/.test(src('save.js')), 'save.js lädt die Stammgäste nicht');
@@ -745,6 +762,12 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
         g.honk();
         S.step(S.DT);
         ok(gilt(ziel), `${was}, gehupt ${wann} des Hinweises, noch ${m} m: Die Hupe zählt nicht`);
+        // (Ein Gruß am Rand ist keine Folge BrunnenTV. Code-Audit 11 R78-A7, 24.12.2026: „Neue Folge BrunnenTV!“ stand da, und
+        // weder das Album noch der Abspann noch der Job „Eine Folge BrunnenTV unterwegs“ zählten eine)
+        if (key === 'amRand') {
+          const rand = S.log.toast.slice(n0).filter((x) => x.key === key);
+          ok(rand.length === 2 && g.stats.brunnenTV === 0 && !rand.some((x) => /\bFolge\b|BrunnenTV/.test(x.text)), `${was}, gehupt: Am Rand steht „${rand.map((x) => x.text).join('“, „')}“, Folgen in diesem Stream: ${g.stats.brunnenTV}`);
+        }
         const n1 = S.log.chat.length;
         for (let i = 0; i < 40 && (g.memes.wagen || g.landmark); i++) S.step(0.5);
         ok(!S.log.chat.slice(n1).some((c) => UEWAGEN.vorbei.includes(c.text)), `${was}, gehupt ${wann} des Hinweises: „nicht gehupt“ im Chat`);

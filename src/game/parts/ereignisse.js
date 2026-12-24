@@ -8,6 +8,7 @@ import { Vector3 } from 'three';
 import { elephantPair } from '../../world/traffic.js';
 import { EYE } from '../../cockpit/cockpit.js';
 import { ELSA_STATUE } from '../../world/scenery.js';
+import { TERM } from '../../world/kit/terminalplan.js';
 import { curvePoint } from '../../curve.js';
 import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
@@ -29,6 +30,12 @@ import { estimateSpeech, FOLGE_HALTEN } from '../../speech.js';
  */
 export const HYMNE_VOR_FOLGE = 30;
 /**
+ * Die Hymne auf der Fähre (hymneAnBord), in Sekunden: Gekauft am Anfang des Zubringers, hat sie höchstens wait Sekunden
+ * (vom Zubringer bis zum Bug sind es im vorgeschriebenen Tempo 37). So lange (hold) schweigen dafür Studio und Stapel –
+ * wer trödelt oder am Kai hält, hört danach das Studio wieder. quiet: Nach der letzten Stimme genügt eine kurze Pause.
+ */
+export const AN_BORD = { wait: 90, hold: 45, quiet: 1 };
+/**
  * Funklöcher: das erste nach first Sekunden, danach je gap Sekunden (mit Starlink bleibt das Bild stabil, der Takt ist
  * derselbe). Der Eigentümer, 19.12.2026: „Funklöcher soll es maximal 3x pro Stunde geben.“ (bis dahin alle 2 bis 3,7
  * Minuten, gemessen etwa 21 je Stunde). Nach jedem ruft Mini Adam den Sync-Code aus (synccode.js). nach: So viele
@@ -42,6 +49,8 @@ const HEY_OMI_STIMMEN = ['kassandra', 'weronika', 'karla', 'william'];
 
 /** So viele Sekunden nach einer Folge BrunnenTV fragt niemand, wann „endlich“ die nächste kommt (FACTS folgelos). */
 const FOLGELOS = 300;
+/** So viele Sekunden nach dem Ende eines Orts redet der Chat noch über sein durchgestrichenes Schild (FACTS ortsende). */
+const ORTSENDE = 15;
 
 /** Der Schlüssel des Orts i der Karte ('' ohne Ort). */
 const placeKey = (i) => (i >= 0 && places[i] ? places[i].key : '');
@@ -153,6 +162,9 @@ const eben = (voice) => (g) => g.t - g.said.t < 20 && g.said.voice === voice;
 export const FACTS = {
   ab: (g) => !g.offAutobahn && g.roadKind() === 'ab',
   ort: (g) => g.roadKind() === 'stadt',
+  // ortsende: Eben ging es aus einem Ort hinaus, an seinem durchgestrichenen Schild vorbei (signplan.js: 6 m vor dem Ende).
+  // (Code-Audit 11 R78-A15, 24.12.2026, beim Mitlesen: „Ortsschild durchgestrichen“ schrieb der Chat mitten in Dublin)
+  ortsende: (g) => townHere(g) < 0 && !!g.ds.ort && g.t - g.ds.ortT < ORTSENDE,
   regen: (g) => g.weather.level > 0.3,
   langsam: (g) => g.player.kmh >= 3 && g.player.kmh < 90,
   offen: (g) => g.auction.phase === 'offen' && !!g.navi.target,
@@ -321,6 +333,8 @@ export const FACTS = {
   // R77-A1, 24.12.2026: „Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.“ sagte das Sprachstudio ab 100 km/h. Bei
   // 130 ziehen aber gut zwei Wagen in der Minute vorbei.)
   vorn: (g) => g.t - g.vorbeiT > VORN.ruhe && (g.offAutobahn || !g.traffic.cars.some((c) => c.s <= g.player.s && c.s > g.player.s - VORN.weit && c.speed > g.player.speed + 1)),
+  // knapp: Eben hat er jemanden haarscharf überholt (Game.onNearMiss), so lange wie die Momente darunter
+  knapp: (g) => g.t - (g.manoeuvres.at(-1) ?? -Infinity) < DS.moment,
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),
   folge: (g) => g.ds.just('folge'),
@@ -384,9 +398,9 @@ export const FACTS = {
     return i >= 0 && FACTS.vorfolge(g) && !g.navi.stopping && !(g.navi.target && g.navi.target.place === i);
   },
   folgelos: (g) => !g.tv && g.t - (g.ds.moments.folge ?? -1e9) > FOLGELOS,
-  // … und für „meine erste Spende“ in einer Durchsage: Ihr Käufer hat in diesem Stream sonst nichts gespendet. Vor dem
-  // Kauf steht er noch nicht fest, dsKaeufer sucht dann so jemanden
-  erstspende: (g) => !g.ds.pending || g.fans.donors[g.ds.pending.name]?.n === 1,
+  // … und für „meine erste Spende“ und „ich bin gerade erst reingekommen“ in einer Durchsage: Von ihrem Käufer kam in
+  // diesem Stream vorher noch nichts (Game.bekannte). Vor dem Kauf steht er nicht fest, dsKaeufer sucht dann so jemanden
+  neuling: (g) => !g.ds.pending || g.ds.pending.neu,
   // … und für Sätze, die ein gekauftes Teil aus dem Shop voraussetzen (Michael, 16.12.2026: „Die Ansage, dass die
   // Sattelitenschüssel hoffentlich dicht hält macht nur Sinn, wenn die Sattelitenschüssel schon gekauft wurde.“)
   starlink: (g) => !!g.up?.starlink,
@@ -625,14 +639,13 @@ export class EreignissePart {
   }
 
   /**
-   * Wer die Durchsage d kauft: ein Name aus der festen Folge (durchsagen.js buyer). „Meine erste Spende“ (Stichwort
-   * erstspende) lässt nur sagen, wer in diesem Stream noch nichts gespendet hat (Code-Audit 11 R71-A19, 23.12.2026: Nach
-   * einer Stunde hatten das 263 der 900 Namen schon getan).
+   * Wer die Durchsage d kauft: ein Name aus der festen Folge (durchsagen.js buyer). „Meine erste Spende“ und „Ich bin
+   * gerade erst reingekommen“ (Stichwort neuling) lässt nur sagen, von wem in diesem Stream noch nichts kam (neuerName).
+   * (Code-Audit 11 R71-A19, 23.12.2026: Nach einer Stunde hatten 263 der 900 Namen schon gespendet)
    */
   dsKaeufer(d) {
-    let name = this.ds.buyer();
-    if (d.when?.split(' ').includes('erstspende')) for (let n = 0; n < 60 && this.fans.donors[name]; n++) name = this.ds.buyer();
-    return name;
+    const name = this.ds.buyer();
+    return d.when?.split(' ').includes('neuling') ? this.neuerName(name) : name;
   }
 
   /** Die nächste Durchsage vom Stapel, die jetzt passt (durchsagen.js draw: Platz in STAPEL oder −1). */
@@ -675,13 +688,15 @@ export class EreignissePart {
       const i = this.dsDraw();
       if (i >= 0) {
         const name = this.dsKaeufer(STAPEL[i]);
+        // (kam von ihm noch nichts? Für den Fall, dass eine andere einspringt: FACTS neuling)
+        const neu = this.einmalig(name, this.bekannte()) === name;
         this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
         D.boughtT = this.t;
         // bis sie spricht, hält sie die Lücke frei (das Studio wartet auf voiceUntil); wer sich dennoch dazwischen meldet
         // (OMI, Megafon), schiebt voiceUntil über hold hinaus, und sie wartet, bis er DS.quiet Sekunden fertig ist
         const before = this.voiceUntil;
         this.voiceUntil = Math.max(this.voiceUntil, this.t + DS.speak);
-        D.pending = { i, name, at: this.t + DS.speak, hold: this.voiceUntil, before };
+        D.pending = { i, name, neu, at: this.t + DS.speak, hold: this.voiceUntil, before };
       }
     }
     const P = D.pending;
@@ -844,26 +859,56 @@ export class EreignissePart {
   }
 
   /**
-   * Die SkylineTV-Hymne als Sprachdurchsage (data.js HYMNE): kind 'ort' gleich nach dem Ortsschild des Navi-Ziels (ort:
-   * sein Name), 'meer' nach einer Fähre. Ein Zuschauer kauft sie, und sie spricht als Durchsage außer der Reihe
-   * (extraDurchsage) – auch kurz vor dem Brunnen: Der Zielort ist oft nur eine halbe Minute lang. Wartet schon eine
-   * gekaufte Durchsage, gibt es keine Hymne; im Ort nur, solange der Wagen dort und das Ziel dasselbe ist.
+   * Darf jetzt jemand die SkylineTV-Hymne kaufen (hymne, hymneAnBord)? Nicht in einer Szene, nicht, solange schon eine
+   * gekaufte Durchsage wartet, und nicht kurz vor einer Folge BrunnenTV: Bis sie spräche, hätte die Folge begonnen.
+   * (Hält eine andere Durchsage die Lücke frei – Lava vor ihrer Brücke –, müsste sie warten; ebenso, solange eine andere
+   * außer der Reihe gekauft ist, D.extra: Bis 08.12.2026 kaufte nach der Fähre jemand gleich am Ortsschild die zweite, die
+   * zuerst sprach, und die erste verfiel bezahlt und ungehört – CI-Gegenprobe.)
    */
-  hymne(kind, ort = '') {
+  hymneKaufbar() {
     const D = this.ds;
-    // (hält eine andere Durchsage die Lücke frei – Lava vor ihrer Brücke –, kauft niemand die Hymne: Sie müsste warten;
-    // ebenso, solange eine andere außer der Reihe gekauft ist, D.extra: Bis 08.12.2026 kaufte nach der Fähre jemand
-    // gleich am Ortsschild die zweite, die zuerst sprach, und die erste verfiel bezahlt und ungehört – CI-Gegenprobe)
-    if (D.pending || D.extra || this.tv || this.charging || this.automat || this.t < (this.dsHold || 0)) return;
-    // (und nicht kurz vor einer Folge BrunnenTV: Bis sie spräche, hätte die Folge begonnen, und sie verfiele bezahlt)
-    if (this.folgeIn() < HYMNE_VOR_FOLGE) return;
-    const list = HYMNE[kind];
-    const d = list[Math.floor(D.rnd() * list.length)];
+    if (D.pending || D.extra || this.tv || this.charging || this.automat || this.t < (this.dsHold || 0)) return false;
+    return this.folgeIn() >= HYMNE_VOR_FOLGE;
+  }
+
+  /**
+   * Die SkylineTV-Hymne als Sprachdurchsage (data.js HYMNE.ort) gleich nach dem Ortsschild des Navi-Ziels (ort: sein
+   * Name). Ein Zuschauer kauft sie, und sie spricht als Durchsage außer der Reihe (extraDurchsage) – auch kurz vor dem
+   * Brunnen: Der Zielort ist oft nur eine halbe Minute lang –, solange der Wagen dort und das Ziel dasselbe ist.
+   */
+  hymne(ort) {
+    if (!this.hymneKaufbar()) return;
+    const D = this.ds;
+    const d = HYMNE.ort[Math.floor(D.rnd() * HYMNE.ort.length)];
     const name = D.buyer();
     const target = this.navi.target;
     this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
-    const still = () => kind !== 'ort' || (this.roadKind() === 'stadt' && this.navi.target === target);
-    this.extraDurchsage(fillTemplate(d.text, { ort }), d.voice, name, { goal: false, wait: kind === 'ort' ? 40 : 60, still });
+    const still = () => this.roadKind() === 'stadt' && this.navi.target === target;
+    this.extraDurchsage(fillTemplate(d.text, { ort }), d.voice, name, { goal: false, wait: 40, still });
+  }
+
+  /**
+   * „Wir sind auf offenem Meer und wir streamen in Full HD!“ (data.js HYMNE.meer), auf jeder Fähre. Auf dem Schiff ist
+   * der Wagen nur gut zehn Sekunden (terminalplan.js TERM.ship: je eine Hälfte vor und hinter dem Übergang, term.s1).
+   * Deshalb will sie jemand schon auf dem Weg dorthin (onTrip), und bis an Bord hält sie sich die Lücke vor Studio und
+   * Stapel frei. Sie spricht nur auf dem Schiff, und bezahlt wird erst, wenn sie spricht – wie Lava. (Code-Audit 11
+   * R78-A8, 24.12.2026: Gekauft wurde sie erst an Bord, und dann hatte sie eine Minute Zeit. Auf 5 von 15 Fähren sprach
+   * sie erst drüben am Kai oder an Land, auf einer gar nicht.)
+   */
+  hymneAnBord() {
+    const lage = () => this.world.trip();
+    const term = lage().cur.sections.find((c) => c.kind === 'term' && !c.arrival && c.s1 > lage().s);
+    if (!term || term.transit !== 'faehre' || !this.hymneKaufbar()) return;
+    const D = this.ds;
+    const d = HYMNE.meer[Math.floor(D.rnd() * HYMNE.meer.length)];
+    const name = D.buyer();
+    this.extraDurchsage(d.text, d.voice, name, {
+      ...AN_BORD,
+      goal: false,
+      ready: () => lage().s >= term.s1 - TERM.ship.len,
+      still: () => lage().s < term.s1 + TERM.ship.len,
+      done: () => this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' }),
+    });
   }
 
   /** Kauf und Ausführung gehören zusammen. Standstreifentante lässt die Hupe in Ruhe. */
@@ -896,9 +941,10 @@ export class EreignissePart {
       const text = this.tvFresh(MEGAFON_WUENSCHE, Math.random, (this.megafonSeen ??= []));
       this.voiceUntil = Math.max(this.voiceUntil, this.t + 3);
       // (nicht Stimme an Stimme mit einer Sprachdurchsage: Spricht eine, wartet der Wunsch, bis sie verklungen ist)
-      this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
-        // hat inzwischen eine Szene begonnen (Folge, Ladestopp), entfällt er: Dort spricht nur die Szene
-        if (this.tv || this.charging || this.automat) return;
+      const warte = () => this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
+        // hat inzwischen eine Szene begonnen (Folge, Ladestopp), wartet er, bis sie vorbei ist: Dort spricht nur die Szene,
+        // und bezahlt ist er schon (bis 24.12.2026 entfiel er, Code-Audit 11 R78-A16)
+        if (this.tv || this.charging || this.automat) return void warte();
         // Mini Adam ruft den Wunsch durchs Megafon – mit seiner Stimme
         let line = null;
         // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt. Das Megafon klingt mit dem Satz,
@@ -910,6 +956,7 @@ export class EreignissePart {
         if (!dur) return;
         this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
       });
+      warte();
     }
   }
 
@@ -1033,7 +1080,9 @@ export class EreignissePart {
       // („Hey OMI“ nur, wenn die Bitte noch sprechen kann: heyOmiKaufbar. Der Megafon-Wunsch ebenso nicht kurz vor einer
       // Folge – wie die Hymne mindestens HYMNE_VOR_FOLGE Sekunden davor: Er spricht nie in sie, wartet hinter ihr und
       // verfiel dort nach seiner Frist bezahlt und ungehört. Code-Audit 11 R43-D4, 20.12.2026)
-      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiKaufbar()) && (x.id !== 'megafon' || this.folgeIn() >= HYMNE_VOR_FOLGE)));
+      // (und den Kofferraum öffnet niemand, solange die Drohne fliegt: Seine Kamera zeigt der Mittelbildschirm. Code-Audit 11
+      // R78-A16, 24.12.2026)
+      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiKaufbar()) && (x.id !== 'megafon' || this.folgeIn() >= HYMNE_VOR_FOLGE) && (x.id !== 'trunk' || !this.drohne)));
       this.liveAktion(a, viewerName());
     }
 
@@ -1042,8 +1091,10 @@ export class EreignissePart {
     if (T.sammel <= 0 && !this.sammel) {
       T.sammel = rand(170, 260);
       // (nicht dieselbe wie eben. Code-Audit 11 R66-A12, 23.12.2026: Es gibt vier, und in einem Stream von 40 Minuten kam
-      // zweimal dieselbe gleich hintereinander)
-      this.sammel = pick(SAMMELAKTIONEN.filter((a) => a !== this.sammelAlt));
+      // zweimal dieselbe gleich hintereinander. Die Kofferraum-Party nur, wo man sie sieht, und die Ehrenrunde der Polizei
+      // Gifhorn nur auf der Autobahn: Zwischen Amman und Petra gibt es keine, dort käme sie nie. R78-A16, 24.12.2026)
+      const geht = (a) => a !== this.sammelAlt && (a.id !== 'kofferraum' || !this.drohne) && (a.id !== 'polizei' || !this.offAutobahn);
+      this.sammel = pick(SAMMELAKTIONEN.filter(geht));
       this.sammelAlt = this.sammel;
       const goal = this.eco.startSammel();
       this.bot('claudia', `Sammelaktion gestartet: »${this.sammel.name}« – Ziel: ${fmtEuro(goal)}. Jeder Beitrag zählt!`);
@@ -1137,7 +1188,7 @@ export class EreignissePart {
         lm.seenT = this.t;
         this.burst(lm.type === 'brunnen' ? CHAT.brunnen : CHAT.elsa, 3, 2);
         const key = this.hornKey();
-        const t = this.ui.toast(lm.type === 'brunnen' ? `⛲ Ein Brunnen! Hupen für BrunnenTV (${key})` : `👑 Elsa! Hupen zum Grüßen (${key})`, 'info', 'amRand', null, FRIST.jetzt);
+        const t = this.ui.toast(lm.type === 'brunnen' ? `⛲ Ein Brunnen! Hupen zum Grüßen (${key})` : `👑 Elsa! Hupen zum Grüßen (${key})`, 'info', 'amRand', null, FRIST.jetzt);
         if (elsa) this.elsaToast(lm, t);
       }
       // (am Brunnen vorbei gilt die Hupe ihm nicht mehr: Der Hinweis geht mit)
@@ -1162,8 +1213,10 @@ export class EreignissePart {
             let line = null;
             this.speech.say(text, 'schoennbrun', { onStart: (dur) => (line = this.ui.adam(text, dur + 0.8, SCHOENNBRUN.name)), onDrop: () => line && (line.t = 0) });
           });
-          // (Antwort statt Hinweis: derselbe Schlüssel)
-          this.ui.toast('⛲ Neue Folge BrunnenTV! Der Chat freut sich', 'good', 'amRand', null, FRIST.antwort);
+          // (Antwort statt Hinweis: derselbe Schlüssel. Ein Gruß ist keine Folge: Code-Audit 11 R78-A7, 24.12.2026: Hier stand
+          // „Neue Folge BrunnenTV!“ von der Zeit, als es Folgen nur am Straßenrand gab. Weder das Album noch der Abspann noch
+          // der Job „Eine Folge BrunnenTV unterwegs“ zählten sie)
+          this.ui.toast('⛲ Gruß an Herrn Schönnbrun! Der Chat freut sich', 'good', 'amRand', null, FRIST.antwort);
         } else {
           this.cockpit.nomi.setMood('love', 2.5);
           this.scenery.waveBack(lm.id);
@@ -1257,14 +1310,16 @@ export class EreignissePart {
     lm.toastT = this.t;
   }
 
+  /** Die Polizei Gifhorn kommt mit text auf dem Dach von hinten. Wahr, wenn sie kommt. */
   callPolice(text) {
-    if (this.policeCar) return;
+    if (this.policeCar) return false;
     // die Seiten so, wie man sie sieht (map/linksverkehr.js seiten), wie Toast und Chat: im Linksverkehr „BITTE LINKS
     // FAHREN“ (Audit 9, Befund RD4, 16.12.2026: Die Laufschrift nannte beim Rechtsfahrgebot die falsche Seite)
     this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed);
-    if (!this.policeCar) return; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
+    if (!this.policeCar) return false; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
     this.burst(CHAT.police, 3, 2.5);
     this.later(1, () => this.cockpit.nomi.setMood('worried', 2.5));
+    return true;
   }
 
   // --- Sammelsachen ---------------------------------------------------------------

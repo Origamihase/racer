@@ -160,8 +160,11 @@ export class Stammgaeste {
    * in einem Ort, in dem er schon mit Mini Adam war, freut er sich über das Wiedersehen; bei einer runden Zahl
    * gemeinsamer Folgen feiert er sie, ebenso bei einer runden Zahl gemeinsamer Brunnen, wenn dieser für ihn neu ist; an
    * einem für ihn neuen Brunnen zählt er die Brunnen mit. Dann merkt sich jeder den Ort.
+   * wieDamals: Der Brunnen läuft, heute wie bei der letzten Folge hier. Nur dann sieht er „noch genauso schön aus wie
+   * damals“ (folge.gleich). (Code-Audit 11 R78-A14, 24.12.2026, beim Mitlesen: In Dublin war er abgestellt, „Der Brunnen
+   * ist aus, aus, aus“, und ein Stammgast schrieb es trotzdem)
    */
-  episode(town) {
+  episode(town, wieDamals = true) {
     const g = this.g;
     if (!this.here.length) return;
     const known = [];
@@ -192,7 +195,7 @@ export class Stammgaeste {
       line = this.pick(STAMM_LINES.folge[kind]);
     } else if (known.length && this.rnd() < 0.8) {
       who = this.pick(known);
-      line = this.pick(STAMM_LINES.folge.wieder);
+      line = this.pick(wieDamals ? [...STAMM_LINES.folge.wieder, ...STAMM_LINES.folge.gleich] : STAMM_LINES.folge.wieder);
     } else if (this.rnd() < STAMM_CFG.talk && neu.length) {
       // (er zählt Brunnen: nur an einem, der für ihn neu ist – sonst hieße ein Wiedersehen „Brunnen Nummer 7“ wie der davor)
       who = this.pick(neu);

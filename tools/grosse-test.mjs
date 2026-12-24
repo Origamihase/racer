@@ -353,33 +353,37 @@ for (const erster of [0, 1]) {
   for (const { name } of GROSSBIETER) ok(g.over.fans.bidders.some((x) => x.name === name && x.sum >= BONTANA.floor), `${W}, Abspann: ${name} fehlt unter den Bietenden`);
 
   // --- der Wunschbrunnen -----------------------------------------------------------------------------------------
+  // (gewünscht wird immer, wer als Nächster dran ist, ziel.js wunschStart: Den Ersten holt der Wunsch, der Zweite kommt von
+  // selbst, bevor der Wunsch fällig ist, R78-A10. Danach kann sich keinen Raid mehr jemand wünschen)
   {
     const sim = neuerStream();
     const { game: g, log } = sim;
-    for (const [k, passt] of [true, false, true, false].entries()) {
-      const naechster = g.grosse.raider;
-      const gast = passt ? naechster : RAIDER.find((w) => w !== naechster);
-      const V = `${W}, Wunsch ${k + 1} (${gast.name}${passt ? '' : `, dran ist ${naechster?.name ?? 'niemand'}`})`;
+    for (const [k, selbst] of [false, true].entries()) {
+      const gast = g.grosse.raider;
+      const V = `${W}, Wunsch ${k + 1} (${gast.name}${selbst ? ', er kommt von selbst' : ''})`;
       // (ein Raid auf Wunsch kommt nie vor dem frühesten ersten eines Streams, Game.raidWish)
       ok(bis(sim, () => g.t >= CREW.raid.first[0] * 60 && !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && !g.wunschOffen, 900), `${V}: kein ruhiger Augenblick`);
       g.raidT = -1e9;
       g.crewT.raid = WUNSCH.raidSoon - 60;
-      ok(g.raidWish() === !!naechster, `${V}: Angebot am Wunschbrunnen passt nicht zu den verbleibenden Kanälen`);
+      ok(g.raidWish(), `${V}: Angebot am Wunschbrunnen passt nicht zu den verbleibenden Kanälen`);
       const t0 = log.toast.length;
       const c0 = log.chat.length;
-      g.wunschOffen = { kind: 'raid', gast, name: 'Testerin', ok: true, ort: 'Fulda', rng: mulberry32(7 + k), at: g.t };
+      g.wunschOffen = { kind: 'raid', gast, name: 'Testerin', ok: !selbst, ort: 'Fulda', rng: mulberry32(7 + k), at: g.t + (selbst ? 60 : 0) };
+      if (selbst) g.crewT.raid = 0;
       sim.step(8);
       const rand = log.toast.slice(t0).filter((m) => m.key === 'wunsch' || m.key === 'raid').map((m) => m.text);
       const geld = log.chat.slice(c0).filter((m) => m.bot === 'james' && m.text.startsWith('Testerin') && m.text.includes('Wunschbrunnen')).length;
-      if (passt) {
-        ok(rand.length === 2 && rand[0] === `⛲ Wunsch erfüllt: ein Raid von ${gast.name}` && rand[1].startsWith(`${gast.zeichen} Raid von ${gast.name}: `) && !geld, `${V}: ${rand.join(' | ')}, Geldregen ${geld}×`);
-        const zeilen = WUENSCHE.raid.erfuellt.map((l) => l.replace('{ruf}', gast.kurz).replace('{zeichen}', gast.zeichen));
-        ok(log.chat.slice(c0).filter(aus(zeilen)).length === 1, `${V}: Der Chat jubelt nicht über ihn`);
-        const e = g.fans.raids[gast.name];
-        const n = Number((/\+([\d.]+)/.exec(rand[1] || '') || [0, '0'])[1].replace('.', ''));
-        ok(e?.n === 1 && e.sum === n, `${V}: Raid beim Wunschbrunnen falsch gezählt`);
-      } else ok(rand.length === 1 && rand[0] === `⛲ Wunsch erfüllt: ${WUENSCHE.geld.kurz}` && geld === 1 && g.crewT.raid > 0, `${V}: ${rand.join(' | ')}, Geldregen ${geld}×`);
+      const [wunsch, raid] = selbst ? [rand[1], rand[0]] : rand;
+      ok(rand.length === 2 && wunsch === `⛲ Wunsch erfüllt: ein Raid von ${gast.name}` && raid.startsWith(`${gast.zeichen} Raid von ${gast.name}: `) && !geld, `${V}: ${rand.join(' | ')}, Geldregen ${geld}×`);
+      const zeilen = WUENSCHE.raid.erfuellt.map((l) => l.replace('{ruf}', gast.kurz).replace('{zeichen}', gast.zeichen));
+      ok(log.chat.slice(c0).filter(aus(zeilen)).length === 1, `${V}: Der Chat jubelt nicht über ihn`);
+      const e = g.fans.raids[gast.name];
+      const n = Number((/\+([\d.]+)/.exec(raid || '') || [0, '0'])[1].replace('.', ''));
+      ok(e?.n === 1 && e.sum === n, `${V}: Raid beim Wunschbrunnen falsch gezählt`);
     }
+    g.raidT = -1e9;
+    g.crewT.raid = WUNSCH.raidSoon - 60;
+    ok(!g.raidWish(), `${W}: Beide haben geraidet, und am Wunschbrunnen darf man sich noch einen Raid wünschen`);
   }
 
   {
@@ -408,6 +412,40 @@ for (const erster of [0, 1]) {
     zaehlt();
   }
 }
+
+// --- 4. Vom Zuschauerrekord spricht das Sprachstudio nach einem Raid nur, wenn es einer ist --------------------------
+// (Code-Audit 11 R78-A11, 24.12.2026: „Der Zuschauerrekord beflügelt sie.“ sagte es 22 Sekunden nach König Knollis Raid.
+// Jeder große Raid trug den Anlass, auch der zweite des Streams, und auch wenn die Bestmarke viel höher lag)
+{
+  const zahl = { rekord: 0, keiner: 0 };
+  for (const best of [undefined, 25000, 120000])
+    for (const erster of [0, 1]) {
+      const sim = makeStream({ driver: DRIVERS.zuegig, seed: 31 + erster, endless: true });
+      const { game: g } = sim;
+      g.grosse.reset(erster);
+      g.crewT.raid = 1e6;
+      if (best) g.save.best.viewers = best;
+      for (let k = 0; k < RAIDER.length; k++) {
+        const V = `Bestmarke ${best ?? 'keine'}, Raid ${k + 1} (${g.grosse.raider.name})`;
+        const ab = 60 * (k + 1);
+        ok(bis(sim, () => g.t >= ab && !(g.funkloch > 0) && !g.tv && !g.charging, 600), `${V}: kein ruhiger Augenblick`);
+        const marke = Math.max(500, best ?? 0, g.peakViewers);
+        const laune = g.eco.peek().mood;
+        const vorher = g.raidT;
+        g.eco.causes.up = {};
+        g.crewT.raid = 0;
+        ok(bis(sim, () => g.raidT !== vorher, 10), `${V}: kein Raid`);
+        const wahr = g.viewers > marke;
+        const nennt = g.eco.why('up', null, (x) => x === 'rekord') === 'rekord';
+        zahl[wahr ? 'rekord' : 'keiner']++;
+        ok(nennt === wahr, `${V}: ${Math.round(g.viewers)} Zuschauer, bisher höchstens ${Math.round(marke)}, und das Studio nennt ${nennt ? 'einen' : 'keinen'} Zuschauerrekord`);
+        ok(g.eco.peek().mood > laune, `${V}: Der Chat freut sich nicht`);
+      }
+    }
+  ok(zahl.rekord >= 2 && zahl.keiner >= 4, `Raids: ${zahl.rekord} mit Rekord, ${zahl.keiner} ohne – prüft der Abschnitt noch?`);
+  console.log(`  Zuschauerrekord: ${zahl.rekord} Raids mit, ${zahl.keiner} ohne`);
+}
+
 console.log(`  ${zeit.raid} Raids und ${zeit.gebot} ganze Großgebote in zwei Streams, jeder mit eigenem Gruß, Chat und Schlusswort; Wunschbrunnen und Abspann nennen den Richtigen`);
 
 console.log(fails ? `grosse-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `grosse-test: alles gut (${checks} Prüfungen)`);

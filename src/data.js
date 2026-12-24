@@ -108,15 +108,16 @@ export const STAMM_LINES = {
     orte: ['Weißt du noch, {ort}? Da war ich dabei!', 'Ich denk noch oft an {ort} 🥲', '{ort} war mein Lieblingsstream bisher'],
   },
   // nach einer Folge BrunnenTV: rund ({b}: so viele Folgen hat er gesehen) · rundBrunnen ({brunnenZahl}: so viele
-  // verschiedene Brunnen hat er gesehen, eben einen neuen) · wieder ({ort}: dort war er schon mit Mini Adam) · zaehlt (er
-  // zählt mit, an einem Brunnen, der für ihn neu ist). (Der Eigentümer, 19.12.2026: „wenn die Anzahl von Brunnen genannt
-  // wird, soll auch die Anzahl an Brunnen gezählt werden. Wenn die Anzahl an Folgen genannt wird, soll die Anzahl an
-  // Folgen gezählt werden.“ – eine Zahl vor „Brunnen“ ist immer {brunnenZahl}, brunnenzahl-test.)
+  // verschiedene Brunnen hat er gesehen, eben einen neuen) · wieder ({ort}: dort war er schon mit Mini Adam) · gleich
+  // (ebenso, und der Brunnen läuft wie beim letzten Mal, stamm.js episode) · zaehlt (er zählt mit, an einem Brunnen, der
+  // für ihn neu ist). (Der Eigentümer, 19.12.2026: „wenn die Anzahl von Brunnen genannt wird, soll auch die Anzahl an
+  // Brunnen gezählt werden. Wenn die Anzahl an Folgen genannt wird, soll die Anzahl an Folgen gezählt werden.“ – eine Zahl
+  // vor „Brunnen“ ist immer {brunnenZahl}, brunnenzahl-test.)
   folge: {
     rund: ['Das war meine {b}. Folge BrunnenTV! 🎉⛲', 'Folge Nummer {b} für mich. Darauf einen Bananensaft 🍌'],
     rundBrunnen: ['{brunnenZahl} Brunnen hab ich jetzt mit dir gesehen. Jubiläum! 🥳'],
-    wieder: ['{ort}! Da war ich schon mal mit dir ⛲', 'Wieder in {ort}, ich erkenne den Brunnen 😍', '{ort} kennen wir doch! Schön wie beim letzten Mal',
-      'Der Brunnen in {ort} sieht noch genauso schön aus wie damals'],
+    wieder: ['{ort}! Da war ich schon mal mit dir ⛲', 'Wieder in {ort}, ich erkenne den Brunnen 😍'],
+    gleich: ['{ort} kennen wir doch! Schön wie beim letzten Mal', 'Der Brunnen in {ort} sieht noch genauso schön aus wie damals'],
     zaehlt: ['Brunnen Nummer {brunnenZahl} für mich ⛲', 'Ich zähle mit: {brunnenZahl} Brunnen 📋', '{brunnenZahl}. Brunnen. Und jeder ist schöner',
       'Strichliste: Brunnen {brunnenZahl} ✅'],
   },
@@ -1429,7 +1430,9 @@ export const STUDIO = {
   // woran es liegt (Stichworte aus game/economy.js): was die Stimmung gehoben (up) oder gedrückt (down) hat
   why: {
     up: {
-      manoever: ['Die Überholmanöver kommen bestens an.', 'So knapp überholt, das lieben sie.', 'Jedes Überholen wird mitgezählt.'],
+      // (knapp nur, wenn es eben haarscharf war: Ab 200 km/h trägt schon das gewöhnliche Überholen den Anlass. Code-Audit
+      // 11 R78-A13, 24.12.2026)
+      manoever: ['Die Überholmanöver kommen bestens an.', '[knapp] So knapp überholt, das lieben sie.', 'Jedes Überholen wird mitgezählt.'],
       tempo: ['Das Tempo gefällt ihnen.', 'Sie mögen es, wenn der Tacho arbeitet.', 'So flott waren sie lange nicht unterwegs.',
         // belegt (ab 160 km/h oder wenn es gut zum Ziel vorangeht): __8IG2GAO64 (Chiemsee 19.07.2018) 1:21 „die ziehen
         // schon an mir vorbei, ich muss Vollgas geben“ · nhZaoI9wXOE (Weihnachtsmarkt 2025) 11:05 „Mit jeden 2 € einfach
@@ -1456,7 +1459,9 @@ export const STUDIO = {
       einkauf: ['Der Mitleidskauf wirkt noch nach.', 'Alle schwärmen noch vom Mitleidskauf.', 'So ein Mitleidskauf geht ihnen ans Herz.'],
     },
     down: {
-      blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],
+      // (den Anlass tragen auch die Leitplanke und die Baken: Von Remplern und den anderen spricht es nur nach einem Rempler.
+      // Code-Audit 11 R78-A12, 24.12.2026)
+      blech: ['Die machen sich Sorgen um den Lack.', '[rempler] Die Rempler haben sie erschreckt.', '[rempler] Sie wünschen sich etwas mehr Abstand zu den anderen.'],
       langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.',
         // belegt: wJGwctgE_lU (Social Eating 2017) 1:29:08: Der Chat schreibt alle 30 Sekunden „jetzt eskalier mal“ ·
         // GRBA3CXbrhk (Koblenz 31.05.2018) 2:12:50 „was machen Sie denn da mit dem Blaulicht, fahren damit … mit 20 km/h dann zum Einsatz?“ · coOu_iPZ6xQ (Sülze
@@ -1549,7 +1554,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab linkszu' },
   { voice: 'weronika', text: 'Mini Adam, wer am meisten bietet, steuert dein Navi. So ist das Gesetz.' },
   { voice: 'karla', text: 'Hallo Mini Adam! Schreib mal eine Zahl in den Chat. Aber bitte ohne Drei.' },
-  { voice: 'william', text: 'Kappandramäßige Zusammenfassung bitte! Ich bin gerade erst reingekommen.' },
+  { voice: 'william', text: 'Kappandramäßige Zusammenfassung bitte! Ich bin gerade erst reingekommen.', when: 'neuling' },
   { voice: 'william', text: 'Mein Sack ist nass!' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Das Tralala bitte nicht anfassen.' },
   // Testfahrt 25.11.2026: mehr und abwechslungsreicher (game/durchsagen.js mischt je Stream einen Stapel). Platzhalter:
@@ -1749,7 +1754,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Die Bahnkarte von Mini Adam ist ungültig. Bitte an Ihren persönlichen Kundenbetreuer wenden.', adam: 'bahnkarte' },
   { voice: 'karla', text: 'Das Beet, schon lockert sich’s in die Höh. Da wanken Glöckchen, so weiß wie Schnee.', adam: 'gedicht' },
   { voice: 'kassandra', text: 'Achtung! Warum sage ich nicht mehr Achtung vor jeder Nachricht?', adam: 'achtung' },
-  { voice: 'william', text: 'Hey Mini Adam, meine erste Spende! Bitte lass mich etwas trollen. No, no, no! Das war lustig.', when: 'erstspende', adam: 'troll' },
+  { voice: 'william', text: 'Hey Mini Adam, meine erste Spende! Bitte lass mich etwas trollen. No, no, no! Das war lustig.', when: 'neuling', adam: 'troll' },
   { voice: 'weronika', text: 'Der Apfelliebhaber freut sich auf den ersten Bissen. Da entgleisen ihm die Gesichtszüge: mehlig.', adam: 'apfel' },
   { voice: 'weronika', text: 'Mini Adam könnte sich mal abgewöhnen, in die Durchsagen zu quatschen.', adam: 'quatschen' },
   { voice: 'karla', text: 'Hey Mini Adam! Am Anfang war ich mir nicht sicher, aber du hast mich überzeugt.', adam: 'nett' },
@@ -1789,7 +1794,8 @@ export const DURCHSAGEN = [
  * bisschen sperrig, aber das ist Sinn und Zweck dieser Hymne“, https://youtu.be/u8sHNWmPoNY?t=1158) und Ingolstadt
  * 2018. Ein Zuschauer kauft sie gleich nach dem Ortsschild des Navi-Ziels (ort, {ort}: der Zielort; ziel.js
  * hymneAmZiel) – und auf der Fähre nach Malta hieß sie „Wir sind auf offenem Meer und wir streamen in Full HD“
- * (07.06.2018, https://youtu.be/XuR-yL3Ily0?t=1298; meer, nach jeder Fähre). Regeln wie für DURCHSAGEN.
+ * (07.06.2018, https://youtu.be/XuR-yL3Ily0?t=1298; meer, auf jeder Fähre, solange der Wagen an Bord ist; ereignisse.js
+ * hymneAnBord). Regeln wie für DURCHSAGEN.
  */
 export const HYMNE = {
   ort: [
@@ -1797,7 +1803,7 @@ export const HYMNE = {
     { voice: 'karla', text: 'Die offizielle SkylineTV-Hymne: Wir sind in {ort} und wir streamen in Full HD!' },
   ],
   meer: [{ voice: 'kassandra', text: 'Hand aufs Herz! Wir sind auf offenem Meer und wir streamen in Full HD!' }],
-  // so oft nach dem Ortsschild des Ziels (höchstens einmal je Ziel); nach einer Fähre immer
+  // so oft nach dem Ortsschild des Ziels (höchstens einmal je Ziel); auf der Fähre immer
   chance: 0.6,
 };
 
@@ -1929,9 +1935,12 @@ export const REISE_AKKU = {
   set: 'Ladestopp eingeplant: {park}, in {km}.',
   cancel: 'Ladestopp gestrichen.',
   noPark: 'Keine Ladesäule auf dem Weg.',
-  missed: 'Ladestopp verpasst. Ich suche die nächste Ladesäule.',
-  tooFar: '{park} ist auf dem neuen Weg zu weit. Ich suche eine nähere Ladesäule.',
-  tooFarNow: '{park} ist jetzt zu weit für den Akku. Ich suche eine nähere Ladesäule.',
+  missed: 'Ladestopp verpasst.',
+  tooFar: '{park} ist auf dem neuen Weg zu weit.',
+  tooFarNow: '{park} ist jetzt zu weit für den Akku.',
+  // … und dazu, wenn sie gleich danach einen anderen Ladeplatz nennt (akku.js ohnePlan)
+  suche: 'Ich suche die nächste Ladesäule.',
+  sucheNah: 'Ich suche eine nähere Ladesäule.',
   start: 'Ladestopp: {park}. Ich lade den Akku voll.',
 };
 
