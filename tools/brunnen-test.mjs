@@ -731,7 +731,7 @@ const mega = { says: [], toasts: [] };
   const file = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   ok(GAME_NAME === NAME && `${GAME_TITLE} – ${GAME_SUBTITLE} ${GAME_XXL}` === NAME, `Name in data.js: ${GAME_NAME}`);
   const html = file('docs/index.html');
-  ok(html.includes(`<title>${NAME}</title>`) && html.includes(`<p class="load-sub">${GAME_SUBTITLE} ${GAME_XXL}</p>`), 'Seitentitel oder Ladekarte ohne den Namen');
+  ok(html.includes(`<title>${NAME}</title>`) && html.includes(`<p class="load-sub">${GAME_SUBTITLE} <span>${GAME_XXL}</span></p>`), 'Seitentitel oder Ladekarte ohne den Namen');
   ok(file('README.md').startsWith(`# ${NAME}\n`) && file('INSIDER.md').includes(`**${NAME}**`), 'README oder INSIDER ohne den Namen');
   ok(JSON.parse(file('package.json')).description.startsWith(NAME), 'package.json ohne den Namen');
   const menus = file('src/ui/menus.js');
