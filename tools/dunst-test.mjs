@@ -66,9 +66,9 @@ for (let z = 40; z < VIEW_BEHIND - 5; z += 5) ok(backFog(z + 5) >= backFog(z), `
   if (platzDunst) {
     // Auch vor dem ersten Schnitt gebaute Materialien müssen umschalten, ebenso bei der Rückkehr zur Fahrt.
     const u = THREE.UniformsUtils.clone(THREE.ShaderLib.standard.uniforms).uCwBack;
-    for (const [an, regen, von, bis] of [[false, 0, 40, 135], [true, 0, 200, 290], [true, 1, 40, 135], [false, 0, 40, 135]]) {
+    for (const [an, regen, von, bis] of [[false, 0, 40, 135], [true, 0, 200, 290], [true, 0.5, 120, 212.5], [true, 1, 40, 135], [false, 0, 40, 135]]) {
       platzDunst(an, regen);
-      ok(u?.value[0] === von && u?.value[1] === bis, `Sicht nach hinten ${von} bis ${bis} m, Szene ${an}, Regen ${regen}`);
+      ok(u?.value[0] === von && u?.value[1] === bis && u.value[3] === von + 20 && u.value[3] < bis, `Sicht nach hinten ${von} bis ${bis} m, Szene ${an}, Regen ${regen}`);
     }
   }
 }

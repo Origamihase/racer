@@ -10,6 +10,8 @@ Ausgangspunkt ist [#483](https://github.com/Origamihase/racer/pull/483) bei `512
 - **Streifenwagen** Die bisherige Mütze sah hinter der Scheibe wie Haar aus. `2563cf1a` gibt beiden Polizisten Schirmmützen mit hellem Band. `autobau` prüft beide Formen und die Geometriegrenzen. Die 31 anderen Fahrzeugnetze stimmen im unabhängigen Vergleich überein.
 - **Beiträge von Claude** [#484](https://github.com/Origamihase/racer/pull/484) bei `41880ca3` stabilisiert Fenster in Kurven und schließt Baumkronen. Bei der Gegenprobe an 141 Haus- und Kirchennetzen passten auch in engen Kurven alle Punkte in ihre Hüllen. [#485](https://github.com/Origamihase/racer/pull/485) bei `ce7b1f98` zählt bei Lava bis null und spricht das Ergebnis aus. `lava` und `testlauf6` grün.
 
+**Nachprüfung von [#486](https://github.com/Origamihase/racer/pull/486)** Die erste CI meldete drei Fehler. Beim Neustart im Einkauf prüft `szenen-neustart` jetzt die wiederverwendete Karte, den Rahmen und das Lesegerät statt des alten Geldstücks. Beim Abbruch wird die Karte versteckt und die Anzeige wieder orange. Die Finger verwenden das bereits geladene Stoffmaterial des Arms. Die Kamera bekommt die beiden geordneten Dunstgrenzen auch für Zwischenwerte bei Regen direkt aus `platzDunst`. Gezielte Gegenproben mit `szenen-neustart`, `shadermuster`, `dunst` und der Marktszene in Chromium.
+
 Die einzelnen Änderungen an Sport, Dunst, Karte, Würfel und Streifenwagen sind mit drei Verschiebungen geprüft. Für die Kombination gelten die vollständigen Prüfungen des gemeinsamen Laufs. Offen bleibt die getrennte Suche nach [kurz aufblitzender Wiese](https://github.com/Origamihase/racer/issues/305#issuecomment-8045920658).
 
 ## Gemeinsamer Lauf 6 am 24.12.2026

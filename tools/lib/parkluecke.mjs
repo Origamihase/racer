@@ -544,6 +544,9 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
 export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
   const wo = `„${was.t}“${inhalt ? ` mit „${inhalt.t}“` : ''}`;
   const { S, M, bild } = beginne(ok, sec, plan, buchtOf(sec).s0 + 12, { was, inhalt });
+  const finger = mkRun.karte.getObjectByName('Kartengriff');
+  ok(finger?.material === mkRun.adam.armR.userData.skin.material && finger.geometry.hasAttribute('plushFuzz'),
+    wo + ' Griff und Arm brauchen dasselbe vorgewärmte Stoffmaterial');
   const stern = was.t === 'einen kleinen Stern';
   const griff = [];
   if (stern) {

@@ -115,12 +115,13 @@ const FADE = /* glsl */ `
 // UniformsUtils.clone teilt ein Float32Array, kopiert dagegen Vector3 und normale Arrays.
 const FAHRT = [VIEW_BEHIND - 100, VIEW_BEHIND - 5];
 const PLATZ = [XXL_BEHIND - 100, XXL_BEHIND - 10];
-const rueck = { value: new Float32Array([...FAHRT, 0]) };
+const rueck = { value: new Float32Array([...FAHRT, 0, FAHRT[0] + 20]) };
 export function platzDunst(platz, regen = 0) {
   const k = platz ? clamp(1 - regen, 0, 1) : 0;
   rueck.value[0] = lerp(FAHRT[0], PLATZ[0], k);
   rueck.value[1] = lerp(FAHRT[1], PLATZ[1], k);
   rueck.value[2] = k;
+  rueck.value[3] = rueck.value[0] + 20; // Beginn des Übergangs für die Kamera
 }
 /** Anteil des Rückwärts-Nebels z Meter hinter dem Spieler (wie im Shader, für tools/dunst-test.mjs). */
 export function backFog(z, platz = false) {
@@ -133,7 +134,7 @@ export function backFog(z, platz = false) {
   for (const { uniforms } of Object.values(THREE.ShaderLib)) if (uniforms.fogColor) uniforms.uCwBack = rueck;
   const C = THREE.ShaderChunk;
   const v = 'varying float vFogDepth;';
-  const pars = v + '\n\tvarying float vFogBack;\n\tuniform vec3 uCwBack;';
+  const pars = v + '\n\tvarying float vFogBack;\n\tuniform vec4 uCwBack;';
   C.fog_pars_vertex = C.fog_pars_vertex.replace(v, pars);
   C.fog_pars_fragment = C.fog_pars_fragment.replace(v, pars);
   // Bei einer Kurve kann das hintere Ende des gebauten Stücks räumlich näher liegen als
@@ -148,7 +149,7 @@ export function backFog(z, platz = false) {
       vFogBack = max(vFogBack, (modelMatrix * ort).z);
     }`);
   C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `float cwBackFog = smoothstep( uCwBack.x, uCwBack.y, vFogBack );
-    fogFactor = max( fogFactor, cwBackFog * cwBackFog * ( 1.0 - smoothstep( uCwBack.x + 20.0, uCwBack.y, cameraPosition.z ) ) );
+    fogFactor = max( fogFactor, cwBackFog * cwBackFog * ( 1.0 - smoothstep( uCwBack.w, uCwBack.y, cameraPosition.z ) ) );
     gl_FragColor.rgb = mix(`);
 }
 // Der Himmel dahinter (Hügel, Dörfer, Windräder, Kuppel) hat keinen Nebel: Ohne Gegenstück stünden hinter den
@@ -157,10 +158,10 @@ export function backFog(z, platz = false) {
 // Gewicht nach der Peilung (d in Weltlage): 0 quer zur Straße, 1 ab gut 25° nach hinten; wie oben nicht für eine
 // Kamera weit hinter dem Spieler.
 const SKY_BACK = /* glsl */ `
-uniform vec3 uCwBack;
+uniform vec4 uCwBack;
 float skyBack(vec3 d) {
   float z = d.z / max(length(d.xz), 1e-4);
-  return (1.0 - uCwBack.z) * smoothstep(0.0, 0.45, z) * (1.0 - smoothstep(uCwBack.x + 20.0, uCwBack.y, cameraPosition.z));
+  return (1.0 - uCwBack.z) * smoothstep(0.0, 0.45, z) * (1.0 - smoothstep(uCwBack.w, uCwBack.y, cameraPosition.z));
 }`;
 const _dir = new THREE.Vector3();
 // Rahmen der Sonne für das Einrasten des Schattenkastens (placeShadow): Sonne, oben, quer und längs in S

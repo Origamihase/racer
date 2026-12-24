@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { W } from '../curve.js';
 import { liveLogoTexture } from '../textures.js';
-import { plush } from './plushMaterial.js';
+import { SoftPart, toGeometry } from './softMesh.js';
 import { FABRIC } from './adamSculpt.js';
 
 function teil(parent, geo, material, x, y, z) {
@@ -13,7 +13,7 @@ function teil(parent, geo, material, x, y, z) {
   return mesh;
 }
 
-export function kartenzahlung() {
+export function kartenzahlung(haut) {
   const schwarz = W.std({ color: 0x141923, roughness: 0.55 });
   const rand = W.std({ color: 0x525b6a, roughness: 0.34 });
   const karte = new THREE.Group();
@@ -21,11 +21,19 @@ export function kartenzahlung() {
   // Die Fläche liegt an den Fingerkuppen. Der Daumen fasst um die hintere Ecke.
   karte.position.set(0.01, -0.077, 0.04);
   karte.rotation.z = -0.44;
-  const haut = plush(FABRIC.skin, true);
-  const daumen = new THREE.SphereGeometry(1, 16, 10);
-  teil(karte, daumen, haut, 0.017, 0.054, -0.014).scale.set(0.016, 0.03, 0.013);
-  teil(karte, daumen, haut, 0.006, 0.049, 0.015).scale.set(0.017, 0.024, 0.013);
-  teil(karte, daumen, haut, 0.004, 0.072, -0.003).scale.set(0.018, 0.012, 0.021);
+  // Dieselbe Stoffoberfläche wie die Hand. Die drei Polster bilden ein einziges Netz,
+  // damit am Tresen kein zusätzliches Shaderprogramm übersetzt werden muss.
+  const kugel = new THREE.SphereGeometry(1, 16, 10);
+  const farbe = new THREE.Color(FABRIC.skin);
+  const polster = (x, y, z, rx, ry, rz) => new SoftPart(
+    kugel.attributes.position.array.slice(), kugel.attributes.normal.array.slice(), kugel.index.array,
+  ).flat(farbe).transform(new THREE.Matrix4().makeScale(rx, ry, rz).setPosition(x, y, z));
+  const griff = toGeometry([
+    polster(0.017, 0.054, -0.014, 0.016, 0.03, 0.013),
+    polster(0.006, 0.049, 0.015, 0.017, 0.024, 0.013),
+    polster(0.004, 0.072, -0.003, 0.018, 0.012, 0.021),
+  ]);
+  teil(karte, griff, haut, 0, 0, 0).name = 'Kartengriff';
   // Abgerundete Ecken, goldener Chip, kontaktlos und dieselbe Skyline wie auf der Kappe.
   const form = new THREE.Shape();
   const x = 0.038, y = 0.06, r = 0.007;

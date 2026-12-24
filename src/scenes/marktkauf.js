@@ -103,7 +103,7 @@ function bauen(r) {
   r.adam.mic.visible = false;
   r.kiste = buildKiste();
   r.karton = buildKarton();
-  Object.assign(r, kartenzahlung());
+  Object.assign(r, kartenzahlung(r.adam.armR.userData.skin.material));
   r.adam.armR.userData.hand.add(r.karte);
   r.rahmen = new THREE.Group();
   r.rahmen.name = 'Mitleidskauf';
@@ -188,6 +188,10 @@ export function mkStop() {
     ding?.traverse((o) => o.geometry?.dispose());
   }
   r.rahmen?.removeFromParent();
+  // Auch bei Neustart oder Rückkehr zum Titel mitten in der Zahlung. Die nächste
+  // Szene verwendet dieselbe Hand und dasselbe Lesegerät wieder.
+  if (r.karte) r.karte.visible = false;
+  if (r.licht) r.licht.material.color.setHex(0xffad37);
   for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = null;
   Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, sp: 1 });
   m.tesla.adam.root.visible = true;
