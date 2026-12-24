@@ -13,10 +13,18 @@
 //  3. die Shader: curveWorld und curveWorldN rufen cwKoerper, Instanzen setzen ihren Fuß, Ortsstücke lesen cwFussA.
 //  4. composeGeo (kit/citycore.js): kleine Bausteine tragen ihren Fuß (um CURVE_FUSS versetzt), große keinen, und
 //     vorab verschmolzene Stücke (Stadttiefe) behalten die Füße ihrer Häuser.
+//  5. Steife Körper (CURVE_STEIF; Testfahrt 24.12.2026: „Die Fenster dieser Kirchen auf der linken Seite flimmern - auch bei
+//     Stillstand“): Häuser und Kirchen der Dörfer biegen sich nicht mit der Straße. Die Wand eines Kirchenschiffs hat nur an
+//     ihren Enden Ecken und blieb gerade, die Fenster davor folgten der Kurve und steckten in ihr. Geprüft: Der Shader
+//     (cwGanz, hier aus seinem Text gerechnet) und sein Zwilling curvePoint(v, fuss) legen jeden Punkt an dieselbe Stelle,
+//     alle Abstände im Haus bleiben, seine Mitte steht, wo sie stand, und jedes Haus und jede Kirche trägt das Kennzeichen.
 import * as THREE from 'three';
 import { Course, PROBE_MARKS } from '../src/game/course.js';
-import { curveTable, curveAt, curveOffset, curveShrink, CURVE_N, CURVE_DS, CURVE_GLSL, CURVE_FOLD, CURVE_U0, CURVE_KOERPER, CURVE_FUSS } from '../src/curve.js';
+import { curveTable, curveAt, curvePoint, curveOffset, curveShrink, CURVE_N, CURVE_DS, CURVE_GLSL, CURVE_FOLD, CURVE_U0, CURVE_KOERPER, CURVE_FUSS, CURVE_STEIF } from '../src/curve.js';
 import { composeGeo } from '../src/world/kit/citycore.js';
+import { BAUTEN, dorfbaute } from '../src/world/kit/dorfbauten.js';
+import { GARTEN } from '../src/world/kit/dorfgarten.js';
+import { rechner } from './lib/glsl.mjs';
 
 let fails = 0;
 const ok = (cond, msg) => {
@@ -185,7 +193,86 @@ ok(/cwKoerper\(w, p, k, xr, fx, sk\);\s*if \(fx != fx0\)/.test(CURVE_GLSL), 'cur
   ok(tiefOk, 'composeGeo: vorab verschmolzene Häuser verlieren ihren Fuß');
 }
 
-console.log(`Körper: ${stat.koerper} Füße mit je ${RING.length} Punkten auf Schleife, Landstraße und Autobahn; Abkürzung fragt ${fix((stat.gefragt / stat.punkte) * 100, 1)} % ab, auf der Autobahn ${fix(anteil * 100, 2)} %; ${stat.zerrissen} Punkte zerreißt schon das Biegen`);
+// --- 5. Steife Körper -----------------------------------------------------------------------------------------------
+let tief = 0;
+{
+  const ENG = Number(/#define CW_ENG ([\d.]+)/.exec(CURVE_GLSL)[1]);
+  ok((CURVE_GLSL.match(/vec4 a = cwSteif \? cwFuss : w;/g) || []).length === 2, 'curveWorld und curveWorldN fragen die Bahn eines steifen Körpers nicht an seinem Fuß ab');
+  ok((CURVE_GLSL.match(/return cwGanz\(w, p, th, Y - sk, g, fx, 1\.0 \+ \(f - xr\) \* k\);/g) || []).length === 2, 'curveWorld und curveWorldN legen einen steifen Körper nicht im Ganzen hin (cwGanz)');
+  for (const [name, { vertexShader: v }] of [['Tiefe', THREE.ShaderLib.depth], ['Abstand', THREE.ShaderLib.distance]]) {
+    ok(v.includes('attribute float cwSteifA;') && v.includes('cwSteif = cwSteifA > 1.5;'), `${name}: Instanzen lesen cwSteifA nicht (PROJECT), ihr Schatten böge sich, sie selbst nicht`);
+  }
+  ok(CURVE_STEIF > 1.5, 'CURVE_STEIF gälte im Shader nicht als steif');
+  const ganz = rechner(CURVE_GLSL, 'cwGanz');
+  // ein Kirchenschiff von 20 m, Fuß in der Mitte, neben Kurven, wie sie an einer Landstraße vorkommen und enger
+  let [n, schlimm, abstand, mitte] = [0, 0, 0, 0];
+  const V = () => new THREE.Vector3();
+  for (const R0 of [90, 110, 180, 300, 600]) for (const sinn of [-1, 1]) for (const g of [0, 0.06]) {
+    // eine Bahn mit fester Krümmung und Steigung ab d = 0, wie course.fill sie schreibt
+    const k = sinn / R0;
+    curveTable.flat();
+    for (let j = 0, x = 0, z = 0, th = 0; j < CURVE_N; j++) {
+      const d = curveTable.d0 + j * CURVE_DS;
+      if (d <= 0) curveTable.set(j, 0, -d, 0, 0, d < 0 ? 0 : k, 0, g);
+      else {
+        const m = th + (k * CURVE_DS) / 2;
+        x -= Math.sin(m) * CURVE_DS;
+        z -= Math.cos(m) * CURVE_DS;
+        th += k * CURVE_DS;
+        curveTable.set(j, x, z, th, g * d, k, 0, g);
+      }
+    }
+    for (const x of [-70, -28, 28, 70]) for (const d of [60, 143]) {
+      const F = V().set(x, 0.1, -d);
+      const c = curveAt(d, {});
+      const f = curveOffset(F.x, c.k, c.xr);
+      const fx = curveShrink(F.x, c.k, c.xr);
+      const p = [c.x + f * Math.cos(c.th), c.z - f * Math.sin(c.th)];
+      const m = Math.min(fx, (1 + (f - c.xr) * c.k) / ENG);
+      const bild = (q) => curvePoint(V().copy(q), F);
+      const E = [];
+      for (const dx of [-5, 0, 5]) for (const y of [0, 6, 20]) for (const dz of [-10, -4, 0, 4, 10]) E.push(V().set(x + dx, 0.1 + y, -d + dz));
+      for (const q of E) {
+        const G = ganz({ cwFuss: [F.x, F.y, F.z, 1], CW_ENG: ENG }, [q.x, q.y, q.z, 1], p, c.th, c.y - sink(d, ...p), c.g, fx, 1 + (f - c.xr) * c.k);
+        const C = bild(q);
+        schlimm = Math.max(schlimm, Math.hypot(G[0] - C.x, G[1] - C.y, G[2] - C.z));
+        n++;
+      }
+      // waagrecht bleibt jeder Abstand, mal dem Maß m, um das ein Haus an einer sehr engen Stelle im Ganzen kleiner ist
+      for (let i = 1; i < E.length; i++) {
+        const [P, Q] = [bild(E[i]), bild(E[0])];
+        abstand = Math.max(abstand, Math.abs(Math.hypot(P.x - Q.x, P.z - Q.z) - m * Math.hypot(E[i].x - E[0].x, E[i].z - E[0].z)));
+      }
+      mitte = Math.max(mitte, bild(F).distanceTo(curvePoint(V().copy(F))));
+      // Gegenprobe: gebogen steckt das mittlere Fenster (1,5 cm vor der Wand) in einer Kurve hinter der Wand
+      if (R0 === 300 && x === -28 && sinn < 0) {
+        const wand = [-10, 10].map((dz) => curvePoint(V().set(x + 5, 3, -d + dz)));
+        const fenster = curvePoint(V().set(x + 5.015, 3, -d));
+        const t = V().subVectors(wand[1], wand[0]).normalize();
+        const quer = V().subVectors(fenster, wand[0]);
+        const vorn = V().subVectors(curvePoint(V().set(x + 6, 3, -d)), fenster).normalize();
+        tief = Math.max(tief, -quer.addScaledVector(t, -quer.dot(t)).dot(vorn));
+      }
+    }
+  }
+  curveTable.flat();
+  ok(n > 2000 && schlimm < 1e-6, `Shader und curvePoint legen einen steifen Körper verschieden hin (bis ${fix(schlimm, 4)} m)`);
+  ok(abstand < 1e-6, `ein steifer Körper verzieht sich in der Kurve (bis ${fix(abstand, 3)} m)`);
+  ok(mitte < 1e-6, `ein steifer Körper steht nicht mehr, wo sein Fuß steht (${fix(mitte, 3)} m daneben)`);
+  ok(tief > 0.1, `Gegenprobe: gebogen müsste das Fenster in der Wand stecken (${fix(tief, 3)} m)`);
+  // wer es ist: jedes Haus und jede Kirche der Dörfer, aber kein Zaun (Stück schließt an Stück)
+  for (const name of ['siedlungshaus', 'fachwerkhof', 'schieferspitze', 'zwiebelturm', 'campanile']) {
+    const { attributes, userData } = dorfbaute(name);
+    const A = attributes.cwSteifA;
+    let weit = 0;
+    for (let i = 0; i < attributes.position.count; i++) weit = Math.max(weit, Math.hypot(attributes.position.getX(i), attributes.position.getZ(i)));
+    ok(A && A.count === attributes.position.count && A.array.every((v) => v === CURVE_STEIF) && Math.abs(userData.steif - weit) < 1e-6, `${name} ist kein steifer Körper`);
+  }
+  for (const name of ['staketen', 'hecke', 'feldsteinmauer']) ok(GARTEN[name] && !dorfbaute(name).attributes.cwSteifA, `${name} ist steif, in der Kurve klafften Lücken zwischen den Stücken`);
+  ok(Object.keys(BAUTEN).length > Object.keys(GARTEN).length + 100, 'dorfbauten.js kennt keine Häuser mehr');
+}
+
+console.log(`Körper: ${stat.koerper} Füße mit je ${RING.length} Punkten auf Schleife, Landstraße und Autobahn; Abkürzung fragt ${fix((stat.gefragt / stat.punkte) * 100, 1)} % ab, auf der Autobahn ${fix(anteil * 100, 2)} %; ${stat.zerrissen} Punkte zerreißt schon das Biegen; Häuser der Dörfer steif, gebogen steckten ihre Fenster ${fix(tief * 100, 0)} cm tief in der Wand`);
 if (fails) {
   console.log(`${fails} Fehler`);
   process.exit(1);

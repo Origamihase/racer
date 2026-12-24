@@ -385,7 +385,7 @@ export const HAEUSER = {
       const [w, d] = [13.5, 25];
       const holz = { art: 'holz', col: HOLZ.braun, brett: 'auf' };
       const m = hof(b, {
-        w, d, h: [2.8, 2.7], wand: [{ col: HOLZ.weiss }], giebel: holz, dach: { first: 'z', rh: 3.4, oe: 1.3, og: 1.7, t: 0.26 }, v: ['FFTFF', 'FFFFF'], s: ['F.F.....', 'F.F.....'], k: ['.G.', '...'], gv: ['F.F'],
+        w, d, h: [2.8, 2.7], wand: [{ col: HOLZ.weiss }], giebel: holz, dach: { first: 'z', rh: 3.4, oe: 1.3, og: 1.7, t: 0.26 }, v: ['FFTFF', 'FFFFF'], s: ['F.F.....', 'F.F.....'], l: ['.....F.F', '.....F.F'], k: ['.G.', '...'], gv: ['F.F'],
         fen: { w: 0.95, h: 1.2, rahmen: HOLZ.weiss, laden: HOLZ.gruen }, tuer: { w: 1.2, col: HOLZ.dunkel, rahmen: HOLZ.dunkel }, tore: { w: 3.6, h: 2.8, col: HOLZ.dunkel }, schorn: [[0.12, 0.35, KALK]],
       });
       // Stall und Heu: hintere Hälfte aus Brettern
@@ -403,7 +403,7 @@ export const HAEUSER = {
     baue(b) {
       const [w, d] = [24, 12];
       const m = hof(b, {
-        w, d, h: [2.8, 2.6], wand: [{ col: FASSADE.creme }], dach: { first: 'x', rh: 3.9, oe: 0.9, og: 0.8 }, v: ['FFTFF.G.', 'FFFFF...'], s: ['.G.', '.L.'], l: ['FFF', 'FFF'], k: ['F.F.f.f', 'F.F....'], gl: ['FF', 'f'], gs: ['L'],
+        w, d, h: [2.8, 2.6], wand: [{ col: FASSADE.creme }], dach: { first: 'x', rh: 3.9, oe: 0.9, og: 0.8 }, v: ['FFTFF.G.', 'FFFFF...'], s: ['.G.', '.L.'], l: ['FFF', 'FFF'], k: ['f.f.F.F', '....F.F'], gl: ['FF', 'f'], gs: ['L'],
         fen: { w: 0.95, h: 1.15, rahmen: HOLZ.weiss, laden: HOLZ.falun, blumen: BUNT }, tuer: { col: HOLZ.gruen, rahmen: HOLZ.weiss }, tore: { w: 3, h: 2.6, col: HOLZ.dunkel }, schorn: [[-0.5, 0, KALK]],
       });
       // der Stadel: obere Hälfte aus Brettern
