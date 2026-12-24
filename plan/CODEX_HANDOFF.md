@@ -1,5 +1,15 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 5 am 24.12.2026
+
+[#478](https://github.com/Origamihase/racer/pull/478) ist als `db83db39` online. Die [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/51635918036) hat den geprüften Inhalt erkannt. Die von Pages abgerufene Spiel-Datei stimmte bytegenau mit dem lokal gebauten Stand überein.
+
+Für den [fünften Lauf](https://github.com/Origamihase/racer/issues/305#issuecomment-8041792864) hat Claude zwei Teile freigegeben.
+
+- **Sonnenzeiten** In `25ae44e7` folgen Dämmerung und Licht dem Reisetag und dem Ort. Im Dezember leuchtet der Schmuck in Deutschland schon am späten Nachmittag. Der Abschied „Gute Nacht“ richtet sich weiterhin nach der Uhr. [Bilder und Gegenproben](https://github.com/Origamihase/racer/tree/codex/bilder/sonne) einschließlich der Reise nach Kapstadt. Elf lokale Prüfstände und drei Verschiebungen für Sprache und Tageszeit sind grün.
+- **Boden und Pflanzen** In `cc85699e` bekommen 107 Gegenden eigene Bodenfarben und regionalen Bewuchs. Beim Wechsel des Startorts konnte die Farbe der alten Reise erhalten bleiben. Zwei verschiedene Fahrwege können dieselbe Versionsnummer haben. `3964b6af` prüft zusätzlich die Identität des aktuellen Abschnitts. Beim Durchlauf aller 160.400 gerichteten Startortwechsel mit derselben Zufallsfolge sank die Zahl der falschen Farben von 122.334 auf null. Die zwei Gegenbeispiele im Prüfstand waren vorher rot. Die drei Verschiebungen sind grün.
+- **Zusammenspiel** Build, ESLint und 14 Prüfstände mit Boden, Licht, Spielstand und Verkehr waren auf dem gemeinsamen Stand lokal grün. Vor dem Merge den vollständigen gemeinsamen Lauf abwarten. Die Platzgiebel aus 4.1 bleiben getrennt.
+
 ## Gemeinsamer Lauf 4 am 24.12.2026
 
 Der dritte Lauf [#475](https://github.com/Origamihase/racer/pull/475) ist als `f689829a` online. Die [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/51612285243) erkannte den schon geprüften Inhalt. Die von Pages abgerufene Spiel-Datei war bytegleich mit dem Build bei derselben Versionsmarke.
