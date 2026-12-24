@@ -468,9 +468,11 @@ export class Kaugummi {
         tv = { text: AUTOMATEN_TV.text, dann };
       }
     }
-    // Fragt Mini Adam nicht nach Automaten-TV, ruft der Chat es gleich selbst; dann freut er sich
-    if (!tv) this.jubel(KG_TEXT.ruf, 1, 0.4, 0.7);
-    this.jubel(KG_TEXT.los, tv ? 3 : 4, 0.8, 3.8);
+    // Fragt Mini Adam nicht nach Automaten-TV, ruft der Chat es gleich selbst; dann freut er sich auf die Runde (nur bis
+    // zum Ausgang: Wer sehr schnell zieht, ist nach gut zwei Sekunden fertig)
+    const offen = () => this.run === R && !R.ergebnis;
+    if (!tv) this.jubel(KG_TEXT.ruf, 1, 0.4, 0.7, offen);
+    this.jubel(KG_TEXT.los, tv ? 3 : 4, 0.8, 3.8, offen);
     this.rede.beginnt(R, tv);
     g.ui.wette(this.row());
     return R;
@@ -710,13 +712,16 @@ export class Kaugummi {
     this.say(this.pick(R.phase === 'angebot' ? KG_TEXT.los : weiter ? KG_TEXT.weiter : KG_TEXT.zieht));
   }
 
-  /** n verschiedene Zeilen aus liste, verteilt auf die Zeit von … bis (Sekunden ab jetzt), jede von jemand anderem. */
-  jubel(liste, n, von, bis) {
+  /**
+   * n verschiedene Zeilen aus liste, verteilt auf die Zeit von … bis (Sekunden ab jetzt), jede von jemand anderem.
+   * gilt(): Passt die Zeile noch, wenn sie dran ist? Sonst schreibt sie niemand.
+   */
+  jubel(liste, n, von, bis, gilt = () => true) {
     const zeilen = [];
     for (const t of verteilt(this.chatRnd, n, von, bis)) {
       const text = this.pick(liste, (l) => !zeilen.includes(l));
       zeilen.push(text);
-      this.g.later(t, () => this.say(text));
+      this.g.later(t, () => gilt() && this.say(text));
     }
   }
 

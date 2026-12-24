@@ -79,13 +79,17 @@ const durchfahrt = (p, l = townLen(p.pop)) => ({ kind: 'stadt', place: p.i, s0: 
 const ortsplan = (sec) => townPlan(city, sec, 'winter');
 
 const wette = (nr, dazu) => ({ ...KG_WETTEN.find((w) => w.nr === nr), ...dazu });
-const kaugummi = (w, hupt) => ({
+// (hupt: nimmt die Wette an; eilig: drückt die Aktionstaste vom ersten Bild an fünfmal in der Sekunde)
+const kaugummi = (w, { hupt = false, eilig = false } = {}) => ({
   start: (g) => {
     g.money = 100;
     g.kaugummi.wettenFor = () => [w];
     return g.kaugummi.start(automat);
   },
-  tick: (g) => hupt && g.kaugummi.run?.phase === 'angebot' && !g.kaugummi.run.accepted && g.honk(),
+  tick: (g, i) => {
+    if (hupt && g.kaugummi.run?.phase === 'angebot' && !g.kaugummi.run.accepted) g.honk();
+    if (eilig && i % 6 === 0 && g.kaugummi.run) g.kaugummi.press();
+  },
   laeuft: (g) => g.kaugummi.run,
   anlass: 'kaugummi', rand: 'Automaten-TV', jubel: JUBEL.automat, davor: DAVOR.automat,
 });
@@ -97,10 +101,13 @@ const SZENEN = {
     laeuft: (g) => g.tv,
     anlass: 'brunnenTV', rand: 'BrunnenTV', jubel: JUBEL.brunnen,
   },
-  'Automaten-TV, Wette gewonnen': kaugummi(wette(4, { ja: (z) => z.n >= 9, nein: () => false }), true),
-  'Automaten-TV, Wette verloren': kaugummi(wette(4, { ja: () => false, nein: (z) => z.n >= 9 }), true),
-  'Automaten-TV, niemand hupt': kaugummi(wette(4), false),
-  'Automaten-TV, eine einzige Ziehung': kaugummi(wette(1), false),
+  'Automaten-TV, Wette gewonnen': kaugummi(wette(4, { ja: (z) => z.n >= 9, nein: () => false }), { hupt: true }),
+  'Automaten-TV, Wette verloren': kaugummi(wette(4, { ja: () => false, nein: (z) => z.n >= 9 }), { hupt: true }),
+  'Automaten-TV, niemand hupt': kaugummi(wette(4)),
+  'Automaten-TV, eine einzige Ziehung': kaugummi(wette(1)),
+  // (Codex, 24.12.2026: Nach gut zwei Sekunden war alles entschieden, und danach kam noch „Ganz schnell Automatenrunde!“)
+  'Automaten-TV, eine Ziehung, so schnell es geht': kaugummi(wette(1), { eilig: true }),
+  'Automaten-TV, zwanzig Ziehungen, so schnell es geht': kaugummi(wette(4), { hupt: true, eilig: true }),
   'Mitleidskauf auf dem Weihnachtsmarkt': {
     start: (g) => {
       const sec = durchfahrt(places[findPlace('Berlin')]);
@@ -156,22 +163,23 @@ function spiele(name, seed) {
   g.eco.cheer = (k, ...a) => {
     E.anlaesse.push(k);
     if (k !== X.anlass) return cheer(k, ...a);
-    const vorher = { t: g.t, ...g.eco.peek(), zufrieden: g.zufrieden.value, zuschauer: g.viewers };
+    const vorher = { t: g.t, zeilen: S.log.chat.length, ...g.eco.peek(), zufrieden: g.zufrieden.value, zuschauer: g.viewers };
     cheer(k, ...a);
     E.hoch = { ...vorher, nach: g.eco.peek() };
   };
   const t0 = g.t;
   if (!X.start(g)) throw new Error(`${name} beginnt nicht`);
   let ende = null;
-  while (ende === null || g.t < Math.max(ende, E.hoch.t) + NACH) {
-    X.tick?.(g);
+  for (let i = 0; ende === null || g.t < Math.max(ende, E.hoch.t) + NACH; i++) {
+    X.tick?.(g, i);
     S.step(S.DT);
     if (ende === null && !X.laeuft(g)) ende = g.t;
     if (E.hoch) E.kurve.push({ t: g.t - E.hoch.t, zuschauer: g.viewers, zufrieden: g.zufrieden.value, leuchtet: g.viewersUpT > g.t });
     if (g.t - t0 > 120) throw new Error(`${name} endet nicht`);
   }
   const bei = (t) => E.kurve.find((k) => k.t >= t);
-  const chat = S.log.chat.filter((c) => c.t >= t0).map((c) => ({ t: c.t - E.hoch.t, text: c.text }));
+  // (danach: gezählt nach Zeilen, denn in dem Bild, in dem alles feststeht, schreibt auch jemand)
+  const chat = S.log.chat.map((c, i) => ({ t: c.t - E.hoch.t, text: c.text, danach: i >= E.hoch.zeilen })).filter((c) => c.t >= t0 - E.hoch.t);
   const zu = (liste) => chat.filter((c) => liste?.has(c.text));
   const H = E.hoch;
   return Object.assign(E, {
@@ -211,13 +219,15 @@ for (const [name, laeufeDazu] of Object.entries(laeufe)) {
     // --- 2. Der Chat: acht Zeilen in den sieben Sekunden nach dem Ruf, wie bei BrunnenTV
     const rein = e.jubel.filter((c) => c.t < 7);
     ok(rein.length >= mass[0].jubel.length - 1 && rein.length >= 7, `${wo}: ${rein.length} Zeilen Jubel, bei BrunnenTV ${mass[0].jubel.length}`);
-    ok(e.jubel.every((c) => c.t > 0) && rein[0].t < 1.6, `${wo}: Der Jubel beginnt bei ${rein[0]?.t.toFixed(1)} s`);
+    ok(e.jubel.every((c) => c.danach) && rein[0].t < 1.6, `${wo}: Der Jubel beginnt bei ${rein[0]?.t.toFixed(1)} s`);
     ok(name === 'BrunnenTV' || rein.every((c, i) => !i || c.t - rein[i - 1].t < 2.2), `${wo}: Der Jubel stockt: ${rein.map(zeile).join(' | ')}`);
-    ok(e.davor.every((c) => c.t < 0), `${wo}: nach dem Höhepunkt noch „${e.davor.find((c) => c.t >= 0)?.text}“`);
+    // (nur die Antwort auf „Schöner Automat. Automaten-TV?“ darf später kommen: Mini Adam fragt, wenn er zu Wort kommt)
+    const zuSpaet = e.davor.filter((c) => c.danach && !AUTOMATEN_TV.chat.includes(c.text));
+    ok(!zuSpaet.length, `${wo}: nach dem Höhepunkt noch „${zuSpaet[0]?.text}“`);
     if (SZENEN[name].davor) {
-      // (vom Beginn des Aussteigens an: Am Weihnachtsmarkt parkt der Wagen erst ein)
+      // (vom Beginn des Aussteigens an: Am Weihnachtsmarkt parkt der Wagen erst ein. Wer schneller fertig ist, liest weniger)
       const los = e.davor[0]?.t;
-      ok(e.davor.filter((c) => c.t < los + 4.5).length >= 4, `${wo}: vorher nur ${e.davor.map(zeile).join(' | ')}`);
+      ok(e.davor.filter((c) => c.t < los + 4.5).length >= (los < -4.5 ? 4 : 1), `${wo}: vorher nur ${e.davor.map(zeile).join(' | ')}`);
       const luecken = [...e.davor.map((c) => c.t), 0].map((t, i, l) => (i ? t - l[i - 1] : 0));
       ok(Math.max(...luecken) < 6, `${wo}: ${Math.max(...luecken).toFixed(1)} s lang schreibt vor dem Höhepunkt niemand etwas dazu`);
     }
