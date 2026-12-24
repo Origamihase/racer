@@ -33,6 +33,7 @@ const { GARDEN } = await import('../src/world/kit/fountains.js');
 const { islandRadius, STILL_LOW } = await import('../src/world/kit/layout.js');
 const { passOf } = await import('../src/world/kit/brunnenpass.js');
 const { places } = await import('../src/map/graph.js');
+const { jedesKleid } = await import('./lib/festkleider.mjs');
 
 let checks = 0;
 let fails = 0;
@@ -400,7 +401,7 @@ let grashalme = 0;
   const laubFarben = new Set([CITY.leaf, CITY.leafDark, ...PAL.crown]);
   let kronen = 0;
   let bronze = 0;
-  for (const p of places) {
+  for (const p of jedesKleid(places)) {
     const pass = passOf(p);
     if (!pass) continue;
     const r = islandRadius(p);

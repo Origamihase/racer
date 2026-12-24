@@ -30,8 +30,9 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { applyZustand, zustandSicht, rinnsalBahn, trisOf } = await import('../src/world/kit/brunnen-zustand.js');
-const { allPasses } = await import('../src/world/kit/brunnenpass.js');
+const { allPasses, kleidKey } = await import('../src/world/kit/brunnenpass.js');
 const { places, townLen } = await import('../src/map/graph.js');
+const { jedesKleid } = await import('./lib/festkleider.mjs');
 const { goalKind } = await import('../src/world/kit/layout.js');
 const { zierPlan } = await import('../src/world/kit/brunnen-zier.js');
 const { squareOf } = await import('../src/world/xxl/plan.js');
@@ -697,7 +698,7 @@ JE_ORT.push((p, pass, obj) => {
 // ihn von dort. (Audit 11 R59-D2, 22.12.2026: Jede Prüfung hatte ihren eigenen Durchgang und baute alle Brunnen neu,
 // sieben Mal; dazu Listen je Bildpunkt und Zelle – der Prüfstand rechnete 143 s, jetzt 34. Alle rund 3 000 Messwerte
 // blieben gleich, und an den Brunnen vor R58 findet er dieselben Fehler und vier schwebende Teile mehr.)
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const pass = allPasses().get(p.key);
   const obj = kit.forPlace(pass, p.key, 0);
   const tris = dreiecke(obj);
@@ -737,10 +738,10 @@ console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasse
   ok(sage('gefroren', 0) !== witz, 'Rex: OMI übersieht das Eis');
 }
 const STRAHL = /strahl|fontäne|spritz|sprudel|sprüh|düse|speit|spuckt/i;
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const pass = allPasses().get(p.key);
   const T = folgeTexte(p);
-  const m = MASSE[p.key];
+  const m = MASSE[kleidKey(p.key, pass)];
   for (const k of ['mega', 'chat', 'omi']) {
     for (const l of T[k]) {
       if (OHNE_BECKEN.has(pass.kind) && pass.extra !== 'kuppel') ok(!BECKEN_WORT.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat kein Becken`);
@@ -758,7 +759,7 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
   const trocken = (z, list) => ZielPart.prototype.tvTrocken.call({ tv: { zustand: z } }, list);
   const jubel = [...CHAT.brunnenTV, ...SCHOENER_BRUNNEN.chat.slice(1), ...CHAT.brunnenJubel];
   let lagen = 0;
-  for (const p of places) {
+  for (const p of jedesKleid(places)) {
     const pass = allPasses().get(p.key);
     const T = folgeTexte(p);
     for (const [z, Z] of Object.entries(ZUSTAND)) {

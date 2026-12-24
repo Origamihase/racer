@@ -1,4 +1,5 @@
-// Stimmen zu den Bauplänen in brunnen-katalog.js. Nur der Fakt spricht vom Original.
+// Stimmen zu den Bauplänen in brunnen-katalog.js. Nur der Fakt spricht vom Original. Ein Brunnen im Festschmuck hat eigene
+// ('Birx:ostern'), und ohne Schmuck redet keiner von Ostern oder Weihnachten.
 export const GESCHICHTEN = {
   'Adeje': {
     mega: ['Drei Grüße aus Adeje!', 'Hallo, Fuente de los Tres Chorros!'],
@@ -19,6 +20,12 @@ export const GESCHICHTEN = {
     fakt: 'Die gusseiserne Pumpe in Aldenhoven-Dürboslar stammt aus der ersten Hälfte des 19. Jahrhunderts. Ihr Griff hat die Form einer Eichel.',
   },
   'Alfeld': {
+    mega: ['Grüße nach Alfeld!', 'Hallo, Alfelder Bogenbrunnen!'],
+    chat: ['Da schaut ein Gesicht aus dem Bogen 👀'],
+    omi: ['Ein runder Bogen und eine runde Platte. Nur der Trog darunter hat Ecken.'],
+    fakt: 'In Alfeld im Nürnberger Land steht der Brunnen in der Ortsmitte, an der Kreuzung von Hauptstraße und Lieritzhöfer Straße.',
+  },
+  'Alfeld:ostern': {
     mega: ['Frohe Ostern, Alfeld!', 'Hallo, Eierbogen!'],
     chat: ['Die Eier hängen im Torbogen'],
     omi: ['Gleich zwei Blumentöpfe vor dem Bogen. Dazwischen hat der Osterhase dekoriert.'],
@@ -31,6 +38,12 @@ export const GESCHICHTEN = {
     fakt: 'Am Alsfelder Grabbrunnen sitzen die Ausläufe einander gegenüber.',
   },
   'Auerswalde': {
+    mega: ['Grüße nach Auerswalde!', 'Hallo, Weißer Brunnen!'],
+    chat: ['Fast ganz in Weiß, nur ein paar graue Steine'],
+    omi: ['Das Wasser steht tief im weißen Ring. Von hier aus sehe ich nur den Rand.'],
+    fakt: 'Die St.-Ursula-Kirche in Auerswalde stammt von 1230. Ihr heutiges Aussehen hat sie seit 1907.',
+  },
+  'Auerswalde:ostern': {
     mega: ['Frohe Ostern!', 'Bunte Grüße vom Wanderweg!'],
     chat: ['Bunte Eier bis in die Spitze'],
     omi: ['Die rosa Ketten hängen in Bögen um den weißen Ring. Wer zählt die Eier oben mit?'],
@@ -97,6 +110,12 @@ export const GESCHICHTEN = {
     fakt: 'Am Marktbrunnen in Bingen sind mehrere Bildtafeln um den Stock angeordnet.',
   },
   'Birx': {
+    mega: ['Grüße nach Birx!', 'Hallo, Birxer Dorfbrunnen!'],
+    chat: ['Ein Rohr und ganz viel Trog'],
+    omi: ['Der Trog ist fast so lang wie ich. Einparken muss er zum Glück nie.'],
+    fakt: 'Von Birx ist es etwa ein Kilometer bis zum Dreiländereck von Thüringen, Hessen und Bayern.',
+  },
+  'Birx:ostern': {
     mega: ['Frohe Ostern nach Birx!', 'Hallo, Birxer Osterbrunnen!'],
     chat: ['Bunte Eier über dem langen Trog'],
     omi: ['Sechs grüne Bögen und so viele Eier. Eins hat sogar unten am Rand Platz gefunden.'],
@@ -523,6 +542,12 @@ export const GESCHICHTEN = {
     fakt: 'In Hermeskeil steht der gemauerte Perdsbor unter Bäumen.',
   },
   'Hilpoltstein': {
+    mega: ['Grüß Gott, Brunnenmännlein!', 'Hallo, Hilpoltstein!'],
+    chat: ['Das Männlein hat zwei Schilde 🛡️'],
+    omi: ['Das Brunnenmännlein steht oben und bleibt trocken. Das Wasser läuft unter ihm.'],
+    fakt: 'Das Hilpoltsteiner Brunnenmännlein aus Bronze stammt von 1560, aus der Gießerei von Pankraz und Georg Labenwolf.',
+  },
+  'Hilpoltstein:ostern': {
     mega: ['Frohe Ostern, Hilpoltstein!', 'Hallo, Osterkrone!'],
     chat: ['Gelbe Eier in den grünen Bögen'],
     omi: ['Ich wollte die Ostereier zählen. Die auf der Rückseite verstecken sich sehr gut.'],
@@ -1064,6 +1089,12 @@ export const GESCHICHTEN = {
     fakt: 'Am Krötenbrunnen auf Schloss Burg in Solingen sitzt die Kröte auf dem Rand.',
   },
   'Sosberg': {
+    mega: ['Grüße nach Sosberg!', 'Hallo, Sosberger Dorfbrunnen!'],
+    chat: ['Eine Säule, zwei Rohre'],
+    omi: ['Ein Rohr nach links und eins nach rechts. So gibt es am Trog keinen Streit.'],
+    fakt: 'Zwischen Sosberg und Mörsdorf hängt seit 2015 die Geierlay, eine 360 Meter lange Hängeseilbrücke.',
+  },
+  'Sosberg:advent': {
     mega: ['Frohen Advent, Sosberg!', 'Hallo, Sosberger Adventsbrunnen!'],
     chat: ['Lichterbögen am Weihnachtsbaum'],
     omi: ['Die Bögen haben lauter kleine Lichter. Der Baum daneben hat die roten Kugeln bekommen.'],

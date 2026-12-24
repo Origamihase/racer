@@ -404,6 +404,14 @@ const FELDER = {
   poller: [320, 98, tafel(BLAU, WEISS, [['Sehr hohe', 0.32, 0.34, WEISS], ['Pollerdichte', 0.68, 0.34, WEISS]])],
   // https://youtu.be/5UPO34y5bkY?t=68 („wir wussten ja nicht, dass hier zwei stehen“)
   tanne: [400, 69, tafel(ROT, WEISS, [['Der allerletzte Weihnachtsbaum', 0.53, 0.5, WEISS]])],
+  // https://youtu.be/5UPO34y5bkY?t=150, der Zettel aus einem seiner selbst bedruckten Glückskekse
+  // (etwas nach links gerückt: Rechts steckt der Zettel im Keks)
+  platzhalter: [480, 160, (ctx, w, h) => {
+    tafel(WEISS, null, [])(ctx, w, h);
+    ctx.fillStyle = TINTE;
+    mitte(ctx, 'Dies ist ein Platzhalter,', w * 0.465, h * 0.34, h * 0.25, w * 0.84);
+    mitte(ctx, 'bitte nicht vorlesen.', w * 0.465, h * 0.68, h * 0.25, w * 0.84);
+  }],
   // https://youtu.be/HsdGNQONajg
   toiletten: [400, 69, tafel(BLAU, WEISS, [['Toiletten mit Fenstern', 0.53, 0.56, WEISS]])],
   // https://youtu.be/8XKioZT76RU?t=1

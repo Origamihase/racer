@@ -22,6 +22,7 @@ const { places, townLen } = await import('../src/map/graph.js');
 const { postAt } = await import('../src/map/parks.js');
 const { MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
 const { SZENEN, RIESE } = await import('../src/world/kit/modellstadt-plan.js');
+const { stelleFest } = await import('./lib/festkleider.mjs');
 const { FANS, STRASSEN_ZIEL, zuschauerStrassen } = await import('../src/world/kit/modellstadt.js');
 const { MODELL_CHAT, MODELL_STRASSEN } = await import('../src/data-modellstadt.js');
 const { DISCORD_HERZEN, DISCORD_VIPS } = await import('../src/data-discord.js');
@@ -44,7 +45,15 @@ const ort = places.find((p) => p.key === MODELLSTADT);
 const LEN = townLen(ort.pop);
 const S0 = 60480;
 const sec = { kind: 'stadt', place: ort.i, s0: S0, s1: S0 + LEN };
-const plan = townPlan(createCityKit(W), { ...sec, spotS: S0 + 720, postAt: postAt(ort.i, LEN, 720) });
+// Die Stadt im Sommer und im Advent (dann stehen Weihnachtsbäume zum Verkauf, modellstadt-plan.js zeit); plan: durch welche
+// der Wagen gerade fährt
+const stadt = createCityKit(W);
+const [SOMMER, ADVENT] = ['', 'advent'].map((zeit) => {
+  stelleFest(zeit);
+  return townPlan(stadt, { ...sec, spotS: S0 + 720, postAt: postAt(ort.i, LEN, 720) });
+});
+stelleFest('');
+let plan = SOMMER;
 const schilder = plan.texts.filter((t) => t.name === 'streetSign').map((t, i) => ({ u: -t.z, nr: i + 1, ...zuschauerStrassen(i + 1)[i] }));
 
 // --- 1. Vorrat ------------------------------------------------------------------------------------------------------
@@ -177,6 +186,7 @@ const SAATEN = 270;
 for (let saat = 1; saat <= SAATEN || (saat <= 5 * SAATEN && alle.some((l) => !kommt.has(l))); saat++) {
   const kmh = TEMPI[saat % TEMPI.length];
   const { stamm, discord } = gaeste(saat);
+  plan = saat % 2 ? SOMMER : ADVENT;
   const g = spiel({ stamm, discord });
   g.chat.reset(saat);
   // zwei Durchfahrten in einem Stream

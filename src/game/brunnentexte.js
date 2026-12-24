@@ -15,7 +15,7 @@
 import { GESCHICHTEN } from './brunnengeschichten.js';
 import { places } from '../map/graph.js';
 import { JETS_V } from '../world/kit/nebenbrunnen.js';
-import { passOf, STONES } from '../world/kit/brunnenpass.js';
+import { passOf, kleidKey, STONES } from '../world/kit/brunnenpass.js';
 import { profileOf, fountainName, SPECIAL } from '../world/kit/layout.js';
 import { setzeEin } from '../ortsform.js';
 
@@ -218,7 +218,8 @@ export const FIGUR = {
 
 /**
  * Berühmte Brunnen (die Orte aus brunnenpass.js REAL und die beiden Sonderbrunnen): eigene Grüße, Chat und OMI,
- * dazu fakt (ein Zuschauer weiß etwas darüber; nur, was sicher stimmt). Sie gehen den Sätzen der Figur vor.
+ * dazu fakt (ein Zuschauer weiß etwas darüber; nur, was sicher stimmt). Sie gehen den Sätzen der Figur vor. Ein Brunnen
+ * im Festschmuck hat eigene Sätze ('Birx:ostern', brunnenpass.js kleidKey).
  */
 export const ECHT = {
   ...GESCHICHTEN,
@@ -1009,6 +1010,12 @@ export const ECHT = {
     fakt: 'Am Wilhelmshavener Theaterplatz richten sich die Wasserbögen von beiden Seiten zur Mitte.',
   },
   'Zürich': {
+    mega: ['Grüezi, Zürich!', 'Hallo, Münsterhofbrunnen!'],
+    chat: ['Das lange Rohr im Bogen über der Schale'],
+    omi: ['Eine große Schale und eine kleine. Ein einziges Rohr füllt beide.'],
+    fakt: 'Der Brunnen auf dem Zürcher Münsterhof misst sechs Meter im Durchmesser und ist fast vier Meter hoch.',
+  },
+  'Zürich:ostern': {
     mega: ['Grüezi, Zürich!', 'Hallo, Rosenbrunnen!'],
     chat: ['Ein Meer aus Rosen 🌹'],
     omi: ['Eine große und eine kleine Schale voller Rosen. Wer kriegt den kleinen Strauß?'],
@@ -1794,7 +1801,7 @@ export function folgeTexte(at) {
   const key = place.key ?? place.name;
   const pass = passOf(place);
   out.brunnen = fountainName(place);
-  const real = ECHT[key];
+  const real = ECHT[kleidKey(key, pass)];
   const fig = pass && !real && pass.fig ? FIGUR[pass.fig] : null;
   if (real) {
     out.echt = true;
