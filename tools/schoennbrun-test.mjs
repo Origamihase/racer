@@ -345,7 +345,7 @@ function folgeUnterwegs(S, name) {
   // Adams Frage „Was ist das für ein Brunnen?“ antwortet (Code-Audit 11 R37-B2, 20.12.2026: „Was das für ein Brunnen
   // ist? Ein schöner! 💦“ am zugefrorenen, leeren, ausgeschalteten Brunnen; der Zufall der Folge hängt an ihrer Nummer
   // und ihrem Ort, darum viele von beiden)
-  const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt|fontän|\bstrahl\b/i;
+  const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt|fontän|\bstrahl\b|\btrinken\b|\babkühlen\b/i;
   const nass = [];
   let gefragt = 0;
   let folgen = 0;

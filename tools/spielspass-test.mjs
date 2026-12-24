@@ -23,7 +23,7 @@ import { tempoArt, tempoZahl } from '../src/world/tempo-land.js';
 import { ROAD } from '../src/textures.js';
 import { Trip, J } from '../src/game/trip.js';
 import { nodes } from '../src/map/graph.js';
-import { mulberry32 } from '../src/util.js';
+import { mulberry32, fmtClock } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -266,6 +266,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const offen = yes.g.wetten.bet ? wetten.at(-1) : null;
   const stehen = mitFrist.filter((x) => (x !== offen && x.length < x[0].left / 2) || x.some((r, i) => i && r.left >= x[i - 1].left && r.progress === x[i - 1].progress));
   ok(mitFrist.length >= 2 && !stehen.length, `Zeile der laufenden Wette steht still: ${stehen.map((x) => `${x[0].text}: ${x.map((r) => r.left).join(' ')}`).join('; ') || mitFrist.length + ' Wetten mit Frist'}`);
+  const uhrzeit = yes.rows.filter((r) => r && /in unter/.test(r.text) !== /^bis \d\d:\d\d$/.test(r.bis || ''));
+  ok(!uhrzeit.length, `Eine Uhrzeit gehört zur Wette aufs Navi-Ziel und nur zu ihr: ${uhrzeit.slice(0, 2).map((r) => `${r.text}: ${r.bis}`).join(' | ')}`);
   ok(yes.watched > 100 && yes.lag <= 1, `Die Jobliste zeigt die Restzeit der Wette bis zu ${yes.lag} s zu hoch (${yes.watched} Stichproben)`);
   // ohne Annahme: Der Stream verläuft genau wie ohne Wetten (eigener Zufall, keine Kasse)
   const no = run(false, 5);
@@ -295,6 +297,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     let forced = false;
     let bet = null;
     let decided = -1;
+    let zeile = null; // ihre Zeile unter den Jobs, gleich nach dem Annehmen
     const frist = []; // Restzeit der Wette in jedem Schritt zwischen Zielpunkt und Halt (bzw. Vorbeirollen)
     for (let i = 0; i < 9000 && !g.over && (decided < 0 || g.t < decided + 3); i++) {
       S.step(0.1);
@@ -317,6 +320,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       if (!bet && g.wetten.offer && g.wetten.offer.kind === 'ziel') {
         g.honk();
         bet = g.wetten.bet;
+        if (bet) zeile = { ...g.wetten.row(), soll: 'bis ' + fmtClock(g.clock + bet.w.secs / 60) };
         // (eine Stunde mehr Zeit: Geprüft wird hier, wie die Wette am Brunnen ausgeht, nicht ob die Frist reicht. Eine
         // Baustelle auf dem Weg, in der er 45 Sekunden lang nur 80 fährt, kostet die Uhr dort acht Minuten; so viel Luft
         // hat die Wette nicht, und sie war vor dem Brunnen verloren. Rüttel-Probe, 22.12.2026, Verschiebung 19)
@@ -326,13 +330,16 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       if (bet && g.wetten.bet && g.navi.stopping) frist.push(g.wetten.bet.end - g.wetten.now(g.wetten.bet));
       if (bet && !g.wetten.bet && decided < 0) decided = g.t;
     }
-    return { S, g, bet, ends, frist };
+    return { S, g, bet, ends, frist, zeile };
   };
   for (const seed of [2, 4]) {
     const halt = amZiel(seed, false);
     const vorbei = amZiel(seed, true);
     ok(halt.bet && halt.bet.kind === 'ziel' && vorbei.bet && vorbei.bet.kind === 'ziel', `Saat ${seed}: keine Wette aufs Navi-Ziel angenommen`);
     if (!halt.bet || !vorbei.bet) continue;
+    // (Code-Audit 11 R78-A27, 24.12.2026: Die Zeile unter den Jobs zählte Sekunden der Reiseuhr, auf weiten Fahrten
+    // Zehntausende. Sie nennt die Frist als Uhrzeit, wie das Navi die Ankunft)
+    ok(halt.zeile.bis === halt.zeile.soll, `Saat ${seed}: Die Wette „${halt.bet.text}“ zeigt als Frist „${halt.zeile.bis}“ statt „${halt.zeile.soll}“`);
     const h = halt.ends;
     ok(h.length === 1 && h[0].how === 'won' && h[0].reached === 1 && halt.g.breakdown.Wetten === halt.bet.stake, `Saat ${seed}, Halt am Brunnen: ${JSON.stringify(h)}, Wetten ${halt.g.breakdown.Wetten} €`);
     const v = vorbei.ends;
@@ -675,6 +682,34 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(S.log.chat.some((c) => MUSTER_LINES.schwer.includes(c.text)) && S.log.chat.some((c) => MUSTER_LINES.gruss.includes(c.text)), 'Chat sieht den reisenden Brunnen nicht');
   }
 
+  // Wer dem Drängler Platz macht, hat den Job geschafft, auch wenn er sich damit Zeit lässt: „Dem Drängler Platz machen“
+  // nennt keine Frist. Nur der Ton im Chat ist dann ein anderer. (Code-Audit 11 R78-A22, 24.12.2026: Nach mehr als zehn
+  // Sekunden hieß es „Na endlich ist der vorbei“, und der Job blieb offen)
+  {
+    const { AKTIV_JOBS } = await import('../src/game/fivejobs.js');
+    const { MUSTER } = await import('../src/game/muster.js');
+    const job = AKTIV_JOBS.find((j) => /Drängler/.test(j.text));
+    for (const [sek, zeilen] of [[3, MUSTER_LINES.platz], [MUSTER.draengler.platz + 4, MUSTER_LINES.endlich]]) {
+      const tr = new Traffic({ add() {} }, { emit() {} });
+      const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, traffic: tr });
+      const g = S.game;
+      for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+      S.step(5);
+      const c = { behavior: 'draengler', close: false, free: false };
+      const echt = tr.cars;
+      const steht = (f) => ((tr.cars = [c]), f(), (tr.cars = echt));
+      g.muster.drg = { car: c, t0: g.t, close: false, free: false };
+      steht(() => ((c.close = true), g.muster.watchDraengler()));
+      const vorher = job.wert(g);
+      const n0 = S.log.chat.length;
+      g.t += sek;
+      steht(() => ((c.free = true), g.muster.watchDraengler(), g.muster.watchDraengler()));
+      const text = S.log.chat.slice(n0).map((x) => x.text);
+      ok(vorher === 0 && job.wert(g) === 1, `Dem Drängler nach ${sek} s Platz gemacht: Der Job „${job.text}“ zählt ${job.wert(g) - vorher}`);
+      ok(text.length === 1 && zeilen.includes(text[0]), `Dem Drängler nach ${sek} s Platz gemacht: im Chat „${text.join('“, „')}“`);
+    }
+  }
+
   // Die Hupe hat mehrere Empfänger: Der reisende Brunnen, der noch gegrüßt werden will, geht einem Wettangebot vor wie
   // ein Brunnen am Rand (Code-Audit 11 R46-W3, 20.12.2026: Stand ein Angebot, nahm die Hupe die Wette an, der Brunnen
   // auf dem Tieflader blieb ungegrüßt – auch der Five-Jobs-Job „Den Brunnen auf Reisen anhupen“). Solange er wartet,
@@ -909,6 +944,22 @@ ok(CHAT.nearMissSerie && CHAT.nearMissSerie.length >= 4, 'Chat zur Serie');
   const nass = zeilen(0.8);
   ok(trocken.length > 50 && !trocken.some((t) => /regen/i.test(t)), `Wischer von Hand, trocken: ${trocken.length} Zeilen, Regen in „${trocken.find((t) => /regen/i.test(t))}“`);
   ok(nass.some((t) => /regen/i.test(t)) && !nass.some((t) => t.startsWith('[')), `Wischer von Hand im Regen (Gegenprobe): keine Zeile vom Regen, oder eine zeigt ihr Stichwort`);
+}
+
+// Die Zeile der Wette im echten Feld unter den Jobs (UI.wette): die Frist als Uhrzeit oder in Sekunden, und kurz vor Schluss
+// leuchtet sie – auf der Reiseuhr in der letzten Minute, sonst in den letzten zehn Sekunden. (Code-Audit 11 R78-A27)
+{
+  const { installHud, all } = await import('./lib/fakedom.mjs');
+  installHud();
+  const { UI } = await import('../src/ui/ui.js');
+  const hud = new UI(document.createElement('div'));
+  const feld = (left, bis = null) => {
+    hud.wette({ text: '🎲 Mainz in unter 3 h 10 min', progress: 0.5, left, bis });
+    const e = all(hud.wetteEl).find((n) => n.classList?.contains('wette-left'));
+    return e ? e.textContent + (e.classList.contains('eng') ? ' (leuchtet)' : '') : 'nichts';
+  };
+  const zeigt = [feld(11400, 'bis 17:32'), feld(61, 'bis 17:32'), feld(60, 'bis 17:32'), feld(90), feld(10), feld(null)];
+  ok(zeigt.join(' | ') === 'bis 17:32 | bis 17:32 | bis 17:32 (leuchtet) | 90 s | 10 s (leuchtet) | nichts', `Frist der Wette im Feld: ${zeigt.join(' | ')}`);
 }
 console.log(`spielspass-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

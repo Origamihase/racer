@@ -1378,6 +1378,14 @@ let credits;
     const karte = () => m.screens.settings.querySelector('.card');
     const auswahl = (k, v) => fokus()?.dataset.key === k && fokus()?.dataset.value === String(v);
     ok(save.settings.sound === false && auswahl('sound', false), 'Geräusche: Aus speichert keinen booleschen Wert oder verliert die Wahl');
+    // Taste M schaltet denselben Schalter: Am Rand, in der Hilfe und in der README heißt er wie hier. (Code-Audit 11 R78-A31,
+    // 24.12.2026: „🔇 Ton aus“ stand am Rand, und OMI sprach weiter. Die Stimmen haben ihren eigenen Schalter)
+    const nameM = fokus().parentNode.getAttribute('aria-label');
+    const randM = /input\.take\('mute'\)[^]*?ui\.toast\((settings\.sound \? [^,]+),/.exec(mainSource());
+    const amRand = randM ? [true, false].map((sound) => new Function('settings', `return ${randM[1]};`)({ sound })) : [];
+    const hilfeM = controlRows().find((r) => r.id === 'mute').text;
+    const readmeM = /^\| (.+?) \| M \|/m.exec(readFileSync(new URL('../README.md', import.meta.url), 'utf8'))?.[1];
+    ok(amRand.join() === `🔊 ${nameM} an,🔇 ${nameM} aus` && hilfeM.startsWith(nameM) && readmeM?.startsWith(nameM), `Taste M: am Rand „${amRand.join('“, „')}“, Hilfe „${hilfeM}“, README „${readmeM}“, der Schalter heißt „${nameM}“`);
     m.pad(0, true, false);
     ok(save.settings.sound === false && tat.length === 1, 'Ein zweites Mal Aus ändert die Einstellung');
     karte().scrollTop = 137;
@@ -1578,6 +1586,12 @@ let credits;
     jetzt += 5000;
     const nochmal = fd.all(m.screens.over).find((n) => n.dataset?.action === 'restart');
     if (nochmal) klickHoerer({ target: { closest: () => nochmal }, detail: 1, isTrusted: true, timeStamp: jetzt });
+    // endet der Stream, bevor Geld floss, steht über nichts auch keine Überschrift „Abrechnung“ (Code-Audit 11 R78-A24,
+    // 24.12.2026), sonst steht sie über ihren Posten
+    const kopf = () => fd.all(m.screens.over).some((n) => n.textContent === 'Abrechnung');
+    const ohne = [Object.keys(ende.over.breakdown).length, kopf()];
+    m.show('over', { ...ende.over, breakdown: { Spenden: 12 }, route: null, quote: null, wallet: 0, best: 0, newRecord: false, photos: [] });
+    ok(ohne.join() === '0,false' && kopf(), `Abspann ohne einen Posten (${ohne[0]}): „Abrechnung“ steht ${ohne[1] ? 'da' : 'nicht da'}, mit einem Posten ${kopf() ? 'da' : 'nicht da'}`);
     ok(nochmal && tat.join() === 'restart' && !fd.all(m.screens.over).some((n) => /ja$|nein$/.test(n.dataset?.action || '')), `Abspann: „Nochmal fahren“ – ${tat.join(', ') || 'nichts'}`);
     m.show('pause', g);
     tat.length = 0;

@@ -867,7 +867,9 @@ export class StreamPart {
 
   /**
    * Ein Job ist geschafft: Die Kanalpunkte rücken Richtung „Ja“, und höchstens zweimal je Stream fragt der Chat, ob es
-   * gilt – „Das zählt!“ (gnnqAqx1kZc 4:36–5:09).
+   * gilt – „Das zählt!“ (gnnqAqx1kZc 4:36–5:09). In einer Szene und ohne Netz fragt niemand: Dort antwortete Mini Adam nicht
+   * (adamRuf). (Code-Audit 11 R78-A28, 24.12.2026: In acht Streams zu 40 Minuten blieb eine von acht Fragen ohne Antwort. Der
+   * Job war mit der Ankunft fertig, und die Folge begann)
    */
   fiveJobDone() {
     const F = this.five;
@@ -876,9 +878,12 @@ export class StreamPart {
     F.ja = Math.min(95, F.ja + FIVE_JOBS.jaJob[0] + rnd() * (FIVE_JOBS.jaJob[1] - FIVE_JOBS.jaJob[0]));
     this.ui.jobsUhr(this.fiveStand());
     if (F.zaehlt < 2 && rnd() < 0.5) {
-      F.zaehlt++;
-      this.later(2, () => this.chat(FIVE_JOBS_TEXT.gilt[Math.floor(rnd() * FIVE_JOBS_TEXT.gilt.length)]));
-      this.later(4, () => this.adamRuf(FIVE_JOBS_TEXT.zaehlt));
+      this.later(2, () => {
+        if (F.zaehlt >= 2 || this.tv || this.charging || this.automat || this.navi.stopping || this.funkloch > 0) return;
+        F.zaehlt++;
+        this.chat(FIVE_JOBS_TEXT.gilt[Math.floor(rnd() * FIVE_JOBS_TEXT.gilt.length)]);
+        this.later(2, () => this.adamRuf(FIVE_JOBS_TEXT.zaehlt));
+      });
     }
   }
 

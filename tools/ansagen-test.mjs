@@ -1355,7 +1355,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // (den Anlass, unter dem das Sprachstudio das sagt, tragen auch gewöhnliches Überholen und die Leitplanke: Code-Audit
       // 11 R78-A12 und R78-A13, 24.12.2026)
       [/\b[Ss]o knapp überholt\b/, ['knapp']],
-      [/^Die Rempler haben\b|\bAbstand zu den anderen\b/, ['rempler']],
+      [/^Die Rempler haben\b|\bAbstand zu den anderen\b|\btrotz Patzer\b/, ['rempler']],
       // (niemand überholt ihn: Code-Audit 11 R77-A1, 24.12.2026)
       [/\bzieht (keiner|niemand) mehr an uns vorbei\b|\buns überholt (keiner|niemand)\b|\b(keiner|niemand) überholt uns\b/i, ['vorn']],
       // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
@@ -1780,6 +1780,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
   wagen.speed = 45;
   g.offAutobahn = true;
   ok(bei(-60), 'Stichwort vorn: gilt auf der Landstraße nicht, obwohl dort niemand überholt');
+  // … außer, wer an ihrem Ende mit ihm hinausfuhr: Der holt auch dort auf (R78-A25, 24.12.2026, Hinweis von Codex)
+  wagen.weg = true;
+  const weg = [bei(-60), bei(-300)];
+  ok(weg.join() === 'false,true', `Stichwort vorn: auf der Landstraße holt einer auf, der mit hinausfuhr, 60 und 300 m hinter ihm: ${weg.join(', ')}`);
 }
 
 // --- Stichwort geboten: nur in der Minute nach einem Gebot -------------------------------------------------------------

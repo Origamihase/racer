@@ -331,8 +331,9 @@ export const FACTS = {
   zuegig: (g) => FACTS.faehrt(g) && g.t - g.stauT > 20 && (g.player.kmh >= TROEDELT.kmh || g.haeltLimit()),
   // vorn: Seit VORN.ruhe Sekunden ist niemand an ihm vorbeigezogen, und hinter ihm holt gerade niemand auf. (Code-Audit 11
   // R77-A1, 24.12.2026: „Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.“ sagte das Sprachstudio ab 100 km/h. Bei
-  // 130 ziehen aber gut zwei Wagen in der Minute vorbei.)
-  vorn: (g) => g.t - g.vorbeiT > VORN.ruhe && (g.offAutobahn || !g.traffic.cars.some((c) => c.s <= g.player.s && c.s > g.player.s - VORN.weit && c.speed > g.player.speed + 1)),
+  // 130 ziehen aber gut zwei Wagen in der Minute vorbei.) Abseits der Autobahn zählt nur, wer an ihrem Ende mit ihm
+  // hinausfuhr (world/traffic.js weg), der übrige Verkehr fährt woanders. (R78-A25, 24.12.2026, Hinweis von Codex)
+  vorn: (g) => g.t - g.vorbeiT > VORN.ruhe && !g.traffic.cars.some((c) => (!g.offAutobahn || c.weg) && c.s <= g.player.s && c.s > g.player.s - VORN.weit && c.speed > g.player.speed + 1),
   // knapp: Eben hat er jemanden haarscharf überholt (Game.onNearMiss), so lange wie die Momente darunter
   knapp: (g) => g.t - (g.manoeuvres.at(-1) ?? -Infinity) < DS.moment,
   geblitzt: (g) => g.ds.just('geblitzt'),

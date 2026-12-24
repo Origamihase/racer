@@ -32,9 +32,10 @@ import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN
 /**
  * Sätze, die von laufendem Wasser reden: An einem Brunnen, der aus, leer, gefroren oder kaputt ist, fallen sie weg –
  * auch, wer seine Strahlen und Fontänen rühmt (die zeigt er dann nicht; Audit 11, Befund R7-N2, 19.12.2026: „Bonjour
- * Genf! Was für ein Strahl!“ am Jet d’eau, der aus war, „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser).
+ * Genf! Was für ein Strahl!“ am Jet d’eau, der aus war, „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser) –, und wer
+ * daraus trinken oder sich darin abkühlen will (R78-A18, 24.12.2026: „Nur gucken, nicht wieder draus trinken“ am leeren).
  */
-const NASS = /plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
+const NASS = /trinken|abkühl|plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;
@@ -485,7 +486,7 @@ export class ZielPart {
     this.bidPlan = next;
     this.T.bid = next.delay;
     if (fern) {
-      this.fernziel(t, bidder, fern.secs);
+      this.fernziel(t, bidder);
       return;
     }
 
@@ -526,14 +527,21 @@ export class ZielPart {
       // einmal, einen Cent mehr (memes.js)
       if (plan.kind !== 'bontana') this.memes.bid(bidder, t, next.delay);
       this.onMood('curious', 1);
-      if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
-      // die Fahrt wendet über die nächste Ausfahrt und ihre Rampen (nv.wende gibt es nur, wenn sie zurückführt) – das
-      // muss der Spieler fahren, deshalb als Warnung
-      if (nv.wende) {
-        this.later(1.5, () => this.chat(this.chatLine(CHAT.ortWende)));
-        this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
-      }
+      this.zielHinweise(t, nv.wende);
+      if (nv.wende) this.later(1.5, () => this.chat(this.chatLine(CHAT.ortWende)));
     }
+  }
+
+  /**
+   * Was außer der Navi-Durchsage zu einem neuen Ziel gehört, steht am Rand: der Hinweis zum Ort und „Bitte wenden“, wenn
+   * die Fahrt zurückführt (wende). Dann wendet sie über die nächste Ausfahrt und ihre Rampen, und das muss der Spieler
+   * fahren, darum eine Warnung. (Code-Audit 11 R78-A26, 24.12.2026: Bei einem Fernziel und bei jedem anderen, das OMI erst
+   * mit dem Zuschlag ansagt, fehlte beides. Nach Sylt etwa stand das Interview bei Radio Nordfriesland nie da)
+   */
+  zielHinweise(t, wende) {
+    const nv = this.navi;
+    if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
+    if (wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
   }
 
   /**
@@ -541,11 +549,10 @@ export class ZielPart {
    * gleich (das hohe Gebot kauft die ganze Fahrt), groß am Rand, James, der Chat mit seinen Sprüchen über weite Ziele
    * aus dem Archiv, und nach der Navi-Durchsage sagt OMI, wann es dort ankommt (Reiseuhr). Gefeiert wird auch die Ankunft (onArrive).
    */
-  fernziel(t, bidder, secs) {
+  fernziel(t, bidder) {
     const nv = this.navi;
     nv.fernN++;
-    const min = Math.round(secs / 60);
-    this.fern = { t, bidder, bid: nv.bid, t0: this.t, min };
+    this.fern = { t, bidder, bid: nv.bid };
     this.eco.cheer('bidBig');
     // (Rand und OMI nennen die Ankunft auf der Reiseuhr wie das Kärtchen des Navis: Entscheidung des Eigentümers
     // 20.12.2026, siehe FERN_DURCHSAGE)
@@ -664,8 +671,7 @@ export class ZielPart {
     this.audio.naviAlert();
     this.announceTarget(t, false, name);
     this.onMood('curious', 1);
-    if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
-    if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
+    this.zielHinweise(t, nv.wende);
     // Ein Rennen, das erst bevorsteht (bidPlan.first: Bieterduell, Großbieter, Bieter-Chaos), bleibt geplant
     // und beginnt nach dem Rad, wenn seine Pause um ist (updateRad hielt sie mindestens bis zum Stehen an) – mit seinem
     // Auftakt, und wer vorn lag, verteidigt das Ziel des Rads. Entscheidung des Eigentümers 19.12.2026, Code-Audit 11
@@ -825,7 +831,10 @@ export class ZielPart {
     this.later(0.8, () => this.burst(CHAT.zuschlag, 2, 2.5));
     // (aus dem Discord: „des spiel istgut“ – „und macht süchtig xd“, discordfans.js)
     this.discord?.moment('zuschlag', 2.5);
+    // (hat OMI das Ziel noch nicht angesagt, gehört auch der Rest erst jetzt dazu)
+    const neu = this.auction.said?.t !== t;
     this.announceTarget(t);
+    if (neu) this.zielHinweise(t, nv.wendetNoch());
   }
 
   /** Die Ortsspenden am erreichten Ziel t (Beträge gifts), eine nach der anderen; was dabeisteht: spendentexte.js. */
@@ -914,11 +923,14 @@ export class ZielPart {
     }
   }
 
-  /** Angekommen am Fernziel (fernziel): Es wird gefeiert. */
+  /**
+   * Angekommen am Fernziel (fernziel): Es wird gefeiert, mit der Uhrzeit auf der Reiseuhr wie in der Ankündigung.
+   * (Code-Audit 11 R78-A20, 24.12.2026: Dort stand „Ankunft 16:20“, und um 16:27 hieß es „nach 31 Minuten“, denn das waren
+   * echte. Auf der Reiseuhr waren es Stunden)
+   */
   fernAngekommen(fern) {
     this.fern = null;
-    const min = Math.max(1, Math.round((this.t - fern.t0) / 60));
-    this.ui.toast(`🌍 Fernziel erreicht: ${fern.t.name} nach ${min} Minuten · doppelte Ortsspenden`, 'good', 'fern');
+    this.ui.toast(`🌍 Fernziel erreicht: ${fern.t.name} um ${fmtClock(this.clock)} · doppelte Ortsspenden`, 'good', 'fern');
     this.later(0.6, () => this.bot('james', `🌍 Fernziel erreicht: ${fern.t.name}! Danke an ${fern.bidder} für ${fmtEuro(fern.bid)}. Heute gibt es doppelte Ortsspenden!`));
     this.burst(CHAT.ortReached, 3, 4);
   }

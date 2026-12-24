@@ -272,6 +272,41 @@ console.log('6. Szene, während Mini Adams Ruf wartet:');
   console.log(`  Five Jobs, Das zählt, Sync-Code je mit Automat und Ladestopp; ${geprueft} Sätze mit Szenen-Abbruch im Quelltext geprüft`);
 }
 
+// --- 6b. „Gilt das?“ fragt der Chat nur, wenn Mini Adam antworten kann -------------------------------------------------
+// (Code-Audit 11 R78-A28, 24.12.2026: Ein Job war mit der Ankunft fertig, die Folge begann, und auf „Gilt das?“ kam kein „Das
+// zählt!“. Die Frage und ihre Antwort kommen zusammen oder gar nicht; entfällt beides, ist der Platz nicht verbraucht.)
+console.log('6b. „Gilt das?“:');
+{
+  const LAGEN = {
+    frei: () => {},
+    'vor dem Halt am Brunnen': (g) => (g.navi.stopping = g.navi.targets[0]),
+    Folge: (g) => (g.tv = { place: 0, t: 0 }),
+    Automat: (g) => Object.defineProperty(g, 'automat', { get: () => true, configurable: true }),
+    Ladestopp: (g) => Object.defineProperty(g, 'charging', { get: () => true, configurable: true }),
+    Funkloch: (g) => (g.funkloch = 20),
+  };
+  for (const [name, lage] of Object.entries(LAGEN)) {
+    // (nur die Zeitschaltung des Spiels, ohne Fahrt: Game.later, was nach dem Job geschieht)
+    const { S, g } = lauf(6);
+    S.step(5);
+    const spaeter = [];
+    g.later = (d, fn) => spaeter.push([g.t + d, fn]);
+    const adamsagt = [];
+    g.adamRuf = (text) => adamsagt.push(text);
+    g.five.offen = true;
+    g.five.zaehlt = 0;
+    g.five.rnd = () => 0;
+    const vor = S.log.chat.length;
+    g.fiveJobDone();
+    lage(g);
+    for (let i = 0; i < 6 && spaeter.length; i++) spaeter.shift()[1]();
+    const fragt = S.log.chat.slice(vor).filter((x) => FIVE_JOBS_TEXT.gilt.includes(x.text)).length;
+    const antwort = adamsagt.filter((x) => x === FIVE_JOBS_TEXT.zaehlt).length;
+    const soll = name === 'frei' ? 1 : 0;
+    ok(fragt === soll && antwort === soll && g.five.zaehlt === soll, `${name}: „Gilt das?“ ${fragt}-mal, „Das zählt!“ ${antwort}-mal, gezählt ${g.five.zaehlt}`);
+  }
+}
+
 // --- 7. Der Ausruf entfällt: Die Wette öffnet erst mit dem Satz, der Ausruf kommt nach -------------------------------
 // (Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R25, Frage 3 – R27-G-Antwort-d: „Die Kanalpunkte-Wette
 // öffnet erst mit Mini Adams Satz (in adamRufs onStart). Entfällt der Satz (Szene, Funkloch), ruft fiveRuf ihn nach,

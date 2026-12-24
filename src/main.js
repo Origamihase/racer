@@ -1205,7 +1205,9 @@ function step(dt, { render = true, t } = {}) {
     settings.sound = !settings.sound;
     applySettings('sound');
     tabs.write();
-    ui.toast(settings.sound ? '🔊 Ton an' : '🔇 Ton aus', 'info', 'ton', null, FRIST.antwort);
+    // (wie der Schalter unter Einstellungen: Die Stimmen haben ihren eigenen. Code-Audit 11 R78-A31, 24.12.2026: „🔇 Ton aus“
+    // stand am Rand, und OMI sprach weiter)
+    ui.toast(settings.sound ? '🔊 Geräusche an' : '🔇 Geräusche aus', 'info', 'ton', null, FRIST.antwort);
     menus.refresh('settings');
   }
   if (input.take('radio')) radioCycle();
@@ -1571,8 +1573,11 @@ function step(dt, { render = true, t } = {}) {
     teslaDamage.update(dt, worldT, p.damage, p.speed);
     cabinDamage.update(dt, worldT, p.damage, p.speed, cockpitOn);
     // (am Supercharger, im Titel und in der Startszene, steht der Wagen beim Laden in P: ohne Bremslicht; beim Ladestopp
-    // leuchtet es, solange er in R wartet und wenn er vor der Bucht anhält)
-    tesla.setBrake(stopRun.on ? stopRun.brake : state !== 'charge' && !(state === 'title' && chargeRun.parked) && (p.braking > 0.1 || p.speed < 1));
+    // leuchtet es, solange er in R wartet und wenn er vor der Bucht anhält. In P steht er auch in der Folge, am
+    // Kaugummiautomaten und geparkt am Weihnachtsmarkt. Code-Audit 11 R78-A21, 24.12.2026: Dort leuchtete es, obwohl Mini
+    // Adam draußen auf seiner Kiste stand)
+    const inP = tvRun.on || kgRun.on || !!game.markt.run?.geparkt;
+    tesla.setBrake(stopRun.on ? stopRun.brake : !inP && state !== 'charge' && !(state === 'title' && chargeRun.parked) && (p.braking > 0.1 || p.speed < 1));
     // (Rückfahrlicht und Rückfahrkamera vom Wagen der Szene nur, solange sie läuft, wie Tempo, Bremslicht und Gang –
     // Audit 9, Befund ZS2)
     tesla.setReverse(p.gear === 'R' || (stopRun.on && stopRun.rev));
@@ -1607,8 +1612,7 @@ function step(dt, { render = true, t } = {}) {
     const scr = game.screenState && cockpit.screen.due(dt, cockpitOn) ? safeScreen() : null;
     // Ladestopp: das Display zeigt den Gang des Wagens der Szene (in R mit dem Bild der Rückfahrkamera)
     if (scr && stopRun.on) scr.gear = stopRun.gear;
-    if (scr && game.markt.run?.geparkt) scr.gear = 'P';
-    if (scr && tvRun.on) scr.gear = 'P';
+    if (scr && inP) scr.gear = 'P';
     if (scr) scr.trunk = fxState.trunk;
     if (scr) {
       // Karte, Route, Ansage und Ziel des Mittelbildschirms kommen aus der Fahrt der Welt (COMMON.md §9)
@@ -1934,9 +1938,11 @@ let abspannBis = 0;
  * – die Liedansage, die Antwort der Stadtpolizei nach einer Verhaftung –, und kurz nach einer Liedansage (abspannBis),
  * wie im Stream (Audit 11 R5-U1: speech.busy). (Code-Audit 11 R41-Z2, 20.12.2026: Im Abspann galt nur abspannBis, eine
  * Frist auf der Wanduhr ab dem Einreihen einer Liedansage: Die Antwort der Stadtpolizei lief über das Radio in voller
- * Lautstärke.)
+ * Lautstärke.) In der Pause spricht niemand: Dort klingt es so laut wie eingestellt. (R78-A19, 24.12.2026: Der angehaltene Satz
+ * zählte weiter, das Radio blieb die ganze Pause auf RADIO.duck, und wer dabei den Regler einstellte, stellte ihn zu laut)
  */
 function radioLeise() {
+  if (paused) return false;
   return game.radioDuck || (imAbspann() && (!!speech.busy || performance.now() < abspannBis));
 }
 function abspannAnsage(id, done = null, tuned = radio.tuned) {

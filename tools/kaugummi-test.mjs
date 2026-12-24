@@ -20,9 +20,10 @@ import { Kaugummi, KG, KG_WETTEN, KG_TEXT, AUTOMATEN_TV, EINSATZ, TIPP, chanceJa
 import { REDE } from '../src/game/automatenrede.js';
 import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
-import { FINES } from '../src/data.js';
+import { FINES, WETTEN_LINES } from '../src/data.js';
 import { fmtEuro } from '../src/util.js';
 import { CHEER } from '../src/game/economy.js';
+import { WETTEN } from '../src/game/wetten.js';
 import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
 import { keyName, padName, setKeyLayout } from '../src/ui/controls.js';
 import { AKTIONEN, TOUCH_BUTTONS } from '../src/ui/touch.js';
@@ -485,7 +486,23 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   // eine Runde mitten im Stream (Wagen in Borken (Hessen) angehalten)
   const { sec, a } = echt['Borken (Hessen)'];
   g.world.hold = () => {};
+  // (stand noch ein Wettangebot, verfällt es still, sobald die Runde beginnt: „Annehmen: Hupen“ gälte jetzt dem Automaten.
+  // Code-Audit 11 R78-A23, 24.12.2026: Es blieb stehen, und die Hupe tat nichts)
+  g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
+  const weg = [];
+  const drop = g.ui.dropKey;
+  g.ui.dropKey = (k) => (weg.push(k), drop?.call(g.ui, k));
+  const nZeilen = S.log.chat.length;
+  g.wetten.update(0);
+  const steht = !!g.wetten.offer;
   g.kaugummi.start({ a, sec });
+  // (der Würfel, ob der Chat über ein verfallenes Angebot spottet, fällt hier immer auf Ja)
+  const { rnd } = g.wetten;
+  g.wetten.rnd = () => 0;
+  g.wetten.update(0);
+  g.wetten.rnd = rnd;
+  ok(steht && !g.wetten.offer && weg.includes('wette') && !S.log.chat.slice(nZeilen).some((x) => WETTEN_LINES.feige.includes(x.text)), `Wettangebot beim Beginn der Runde am Automaten: vorher ${steht ? 'da' : 'weg'}, jetzt ${g.wetten.offer ? 'da' : 'weg'}, vom Rand genommen: ${weg.join(', ') || 'nichts'}`);
+  g.ui.dropKey = drop;
   ok(g.automat && g.automat.a === a, 'Game.automat: die laufende Runde');
   ok(!g.wetten.quiet() && !g.akku.chargeOffer(), 'in der Runde: keine Spontan-Wette, kein Ladeangebot');
   g.honk();

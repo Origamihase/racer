@@ -992,7 +992,7 @@ try {
           tips.update = () => ({ show: 'laden' });
           __MA.step(1 / 30, 1 / 30, false);
           ui.jobs(liste, { wette: true, ja: 38 });
-          ui.wette({ text: '🎲 Krausnick (Tropical Islands) in unter 3 Minuten (15 € von Satelliten_FFM)', left: 90, progress: 0.5 });
+          ui.wette({ text: '🎲 Krausnick (Tropical Islands) in unter 3 Minuten (15 € von Satelliten_FFM)', left: 90, bis: 'bis 17:32', progress: 0.5 });
           const sichtbar = () => ui.wetteEl.offsetHeight && [...ui.jobsEl.querySelectorAll('.job-text')].filter((e) => e.offsetWidth).length === 5;
           ui.layout();
           const tipp = sichtbar() && ui.hintEl.classList.contains('tip') && ui.hintEl.offsetTop >= ui.infoEl.getBoundingClientRect().bottom;

@@ -10,12 +10,14 @@
 // - Fahrbahn (fahrbahn.js): Fugen fest am Meter, jede zweimal (Vorder-, dann Hinterachse), Brückenenden kräftig,
 //   der Standstreifen rumpelt dicht, Orte rauer als die Autobahn; rückwärts und bei Sprüngen nichts; der Hub der
 //   Karosserie bleibt klein und klingt ohne Nachwippen ab, mit Sportfahrwerk schneller.
+// - Bremslicht: aus, wo der Wagen in P steht.
 // - Messwerte: 0 auf 100, Bremsweg 100 auf 0, Verzögerung ohne Pedal bei 130 km/h.
 import { Player, KMH, PEDAL, REGEN, regenDecel, pedalRamp, driveAccel } from '../src/game/player.js';
 import { speedSteer, calmSteer } from '../src/game/steering.js';
 const VMAX = 200 / 3.6;
 import { Chassis, CHASSIS } from '../src/game/chassis.js';
 import { Fahrbahn, FAHRBAHN, belagOf } from '../src/game/fahrbahn.js';
+import { mainSource } from './lib/main-source.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -393,6 +395,32 @@ const ctl = (o = {}) => ({ steer: 0, steerKey: 0, steerLog: [], analog: 0, throt
     else ok(p.cruiseSet !== null && Math.abs(p.kmh - gesetzt / KMH) < 3, `${art} bei ${f1(v0)} km/h: Tempomat hält weiter (${f1(p.kmh)} km/h)`);
   }
   console.log(`  Tempomat nach einem Zusammenstoß: ${zeilen.join(' · ')}`);
+}
+
+// --- In P leuchtet kein Bremslicht (Code-Audit 11 R78-A21, 24.12.2026): Am Weihnachtsmarkt zeigte das Display P, am
+// Kaugummiautomaten stand Mini Adam draußen auf seiner Kiste, und hinten leuchteten beide Bremslichter. Die echte Zeile
+// aus main.js, mit gestellter Lage; das Display zeigt P in denselben Szenen.
+{
+  const m = mainSource();
+  const zeile = /\n( +const inP = [^\n]+\n +tesla\.setBrake\([^\n]+)\n/.exec(m)?.[1] || '';
+  ok(zeile, 'main.js: Die Zeilen für Gang P und Bremslicht nicht gefunden');
+  const licht = (o) => {
+    let an = null;
+    const lage = {
+      tvRun: { on: false }, kgRun: { on: false }, stopRun: { on: false, brake: false }, game: { markt: { run: null } }, state: 'drive', chargeRun: { parked: false },
+      p: { braking: 0, speed: 0 }, tesla: { setBrake: (v) => (an = !!v) }, ...o,
+    };
+    new Function('scope', `with (scope) { ${zeile} }`)(lage);
+    return an;
+  };
+  for (const [wo, o, soll] of [
+    ['im Stau, stehend', {}, true], ['beim Bremsen', { p: { braking: 0.6, speed: 20 } }, true], ['in freier Fahrt', { p: { braking: 0, speed: 30 } }, false],
+    ['am Weihnachtsmarkt, noch in der Lücke rollend', { game: { markt: { run: { geparkt: false } } }, p: { braking: 0.5, speed: 1.4 } }, true],
+    ['am Weihnachtsmarkt geparkt', { game: { markt: { run: { geparkt: true } } } }, false],
+    ['am Kaugummiautomaten', { kgRun: { on: true } }, false], ['in der Folge', { tvRun: { on: true } }, false],
+    ['am Supercharger', { state: 'charge' }, false], ['beim Ladestopp vor der Bucht', { stopRun: { on: true, brake: true } }, true],
+  ]) ok(licht(o) === soll, `Bremslicht ${wo}: ${licht(o) ? 'an' : 'aus'}`);
+  ok(/\n +if \(scr && inP\) scr\.gear = 'P';\n/.test(m), 'main.js: Das Display zeigt P nicht in denselben Szenen, in denen das Bremslicht aus ist');
 }
 
 console.log(`${checks - fails} von ${checks} Prüfungen bestanden.`);

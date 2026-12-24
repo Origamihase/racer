@@ -33,7 +33,8 @@
 Date.prototype.getDay = () => 4;
 import { Group } from 'three';
 import { Trip, PROFILES } from '../src/game/trip.js';
-import { findPlace } from '../src/map/graph.js';
+import { findPlace, townLen, spotIn } from '../src/map/graph.js';
+import { postAt, PARK_STOP_AFTER } from '../src/map/parks.js';
 import { Player, RECOIL } from '../src/game/player.js';
 import { Gegenverkehr, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
@@ -308,6 +309,23 @@ console.log('3. Blitzer im Ort und auf der Landstraße:');
   ok(list.length <= km.all / 15 + 1, `zu viele Blitzer: ${list.length} auf ${km.all.toFixed(0)} km`);
   ok(list.every((c) => c.again === camerasOf(c.sec)), 'Blitzer je Bild neu gewürfelt');
   ok(bad.length === 0, `Blitzer falsch: ${bad.slice(0, 4).join(' | ')} (${bad.length})`);
+  // … und in keinem Ort dicht vor der Tafel „Ladesäule 50 m“. (Code-Audit 11 R78-A32, 24.12.2026: In Uelzen, Dießen am
+  // Ammersee, Königsbrunn, Ravensburg und Kappeln stand er 2 bis 9 m vor ihr, und seine Säule verdeckte sie.) Der Abschnitt
+  // wie in trip.js addVisits
+  const davor = [];
+  let mitTafel = 0;
+  for (const p of places) {
+    const tl = townLen(p.pop);
+    const at = postAt(p.i, tl, spotIn(tl));
+    if (!at.after) continue;
+    const sec = { kind: 'stadt', place: p.i, node: p.node, s0: 1000, s1: 1000 + tl, id: 'bl' + p.i, spotS: 1000 + spotIn(tl), postAt: at, postS: 1000 + at.halt - PARK_STOP_AFTER };
+    for (const c of camerasOf(sec)) {
+      mitTafel++;
+      const d = at.u - at.sign - c.u;
+      if (d > -1 && d < BLITZER.tafel) davor.push(`${p.name} ${d.toFixed(1)} m`);
+    }
+  }
+  ok(mitTafel > 20 && !davor.length, `Blitzer vor der Tafel der Ladesäule: ${davor.join(', ') || 'keiner'} (${mitTafel} Orte mit beidem)`);
   console.log(`  ${km.all.toFixed(0)} km Reise (${km.off.toFixed(0)} km abseits der Autobahn): ${nT} Blitzer im Ort, ${nL} auf der Landstraße – einer je ${(km.all / Math.max(1, list.length)).toFixed(1)} km (abseits der Autobahn je ${(km.off / Math.max(1, list.length)).toFixed(1)} km)`);
 
   // der Ortsplan hält den Platz frei (Stadtbaukasten ohne Grafik, wie citykit-test)

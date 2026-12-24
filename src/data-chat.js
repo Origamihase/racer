@@ -3879,7 +3879,7 @@ export const CHAT_MEHR = {
     'Glückwunsch! „Darf ich Ihnen eine Klorolle schenken?“ 🧻',
     'Zuschlag! Oder wie Adam mal sagte: „Mir fehlt ein Rad vom Herzen.“ 😅',
     'Zuschlag! Adam so: „Ich wusste nicht, dass jemand zusagt …“ 😳',
-    'Zuschlag trotz Patzer: „Du kriegst die Maus trotzdem. Weil das so dumm war.“ 🖱️',
+    '[rempler] Zuschlag trotz Patzer: „Du kriegst die Maus trotzdem. Weil das so dumm war.“ 🖱️',
   ],
   // --- zur Alter-Skala (data.js ALTER_SKALA): was in den Streams zu genau so einem Betrag gesagt wurde ---
   alter10: [
