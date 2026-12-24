@@ -1345,7 +1345,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/(?<!würde jetzt )\b(schön|bitte) rechts (bleiben|fahren)\b/i, ['ab', 'linkszu']],
       [/\bgleich (die|eine) Rechnung\b/, ['nah']],
       [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
-      [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
+      [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['advent']],
       // (das durchgestrichene Ortsschild steht am Ende des Orts, nicht mittendrin: Code-Audit 11 R78-A15, 24.12.2026)
       [/\bOrtsschild durchgestrichen\b/, ['ortsende']],
       // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)

@@ -52,7 +52,7 @@ export const MEME_CHAT = [
   '[trier] Schlössertour, Moseltour … jetzt der dritte Versuch nach Trier 🍷',
   '[trier] Ich glaube erst an Trier, wenn die Porta Nigra im Bild ist',
   // Fulda: Platzverweis vom Weihnachtsmarkt am 09.12.2021, eine Woche später Glühwein zur Versöhnung (Fuldaer Nachrichten)
-  '[fulda winter] Achtung, Ordnungsamt Fulda! Diesmal bitte nicht vom Weihnachtsmarkt fliegen 🎄',
+  '[fulda advent] Achtung, Ordnungsamt Fulda! Diesmal bitte nicht vom Weihnachtsmarkt fliegen 🎄',
   '[fulda] Bauchbinde bereithalten: »Gleich geht es weiter« 😂',
   '[fulda] Fulda hat sich ja mit Glühwein entschuldigt ☕❤',
   // Bonn 11.05.2017: der KiBa, der nie ausgegeben wurde

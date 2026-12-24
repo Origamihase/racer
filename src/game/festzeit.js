@@ -3,7 +3,8 @@
 // – Festschmuck (istZeit): Die Osterkrone in Hilpoltstein und die Lichterbögen in Sosberg hingen das ganze Jahr. „Zu
 //   Weihnachten seh ich viele Sachen für Ostern“, „Osterdeko soll es zu Ostern geben. Weihnachtsdeko zu Weihnachten.“ (der
 //   Besitzer, 24.12.2026). Außerhalb ihrer Zeit steht dort derselbe Brunnen ohne Schmuck (world/kit/brunnenpass.js), und
-//   in der SkylineTV-LIVE-Stadt verkauft im Sommer niemand Weihnachtsbäume (world/kit/modellstadt-plan.js).
+//   in der SkylineTV-LIVE-Stadt verkauft im Sommer niemand Weihnachtsbäume (world/kit/modellstadt-plan.js). Chatzeilen und
+//   Durchsagen, die von so etwas reden, tragen das Stichwort advent (game/parts/ereignisse.js).
 // – Festtagswünsche (passtZumTag): „Frohe Ostern!“ ruft Mini Adam nur an Ostern (Code-Audit 11, R61-I). Ebenso, was nur
 //   an manchen Wochentagen stimmt.
 
@@ -43,6 +44,12 @@ const ZEITEN = {
   mai: (d) => d.getMonth() === 4 || (d.getMonth() === 3 && d.getDate() === 30),
 };
 
+/** Der Tag t (ms), 12 Uhr Ortszeit. */
+const mittag = (t) => new Date(new Date(t).setHours(12, 0, 0, 0));
+
+/** Ist am Tag t (ms) die Zeit zeit ('ostern', 'advent' oder 'mai')? */
+export const istZeitAm = (zeit, t) => ZEITEN[zeit](mittag(t));
+
 let tag = null;
 let zeiten = [];
 
@@ -52,9 +59,7 @@ let zeiten = [];
  */
 export function stelleTag(t) {
   tag = t ?? null;
-  const d = new Date(tag ?? 0);
-  d.setHours(12, 0, 0, 0);
-  zeiten = tag === null ? [] : Object.keys(ZEITEN).filter((zeit) => ZEITEN[zeit](d));
+  zeiten = tag === null ? [] : Object.keys(ZEITEN).filter((zeit) => istZeitAm(zeit, tag));
 }
 
 /** Der gestellte Tag (ms), null: keiner. */
@@ -71,8 +76,7 @@ const MITTWOCHS_AUS = /brunnen mittwochs aus/i;
 
 /** Passt der Satz zum Tag t (ms)? Nur Festtagswünsche und der Ruhetag eines Brunnens haben eine Zeit, alles andere passt immer. */
 export function passtZumTag(satz, t) {
-  const d = new Date(t);
-  d.setHours(12, 0, 0, 0);
+  const d = mittag(t);
   const jahr = d.getFullYear();
   // von Palmsonntag bis zum Sonntag nach Ostern
   if (OSTERN.test(satz)) return Math.abs(d - ostersonntag(jahr)) < 7.5 * TAG;

@@ -184,7 +184,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Hallo Baunatal! Drei Murmeln bitte. Nein, sieben. Es ist rein beruflich.' },
   ],
   'Bay Lake': [
-    { voice: 'kassandra', text: 'Hinweis: In Bay Lake hängt eine Gurke am Weihnachtsbaum. Das ist Absicht.' },
+    { voice: 'kassandra', text: 'Hinweis: In Bay Lake hängt eine Gurke am Weihnachtsbaum. Das ist Absicht.', when: 'advent' },
     { voice: 'karla', text: 'Ein Kindheitstraum in Bay Lake, mit Schlange davor. Der Brunnen hat keine.' },
   ],
   Bayreuth: [
@@ -379,8 +379,8 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Reisehinweis: In Caorle beginnt das Meer. Ab dort bitte nicht mehr auf das Navi hören.' },
   ],
   Celle: [
-    { voice: 'william', text: 'Celle! Achtung, der Baum kommt! Alle Mann in Deckung!' },
-    { voice: 'kassandra', text: 'Achtung, Achtung. In Celle fliegen Weihnachtsbäume. Bitte die Kugeln vorher abnehmen.' },
+    { voice: 'william', text: 'Celle! Achtung, der Baum kommt! Alle Mann in Deckung!', when: 'advent' },
+    { voice: 'kassandra', text: 'Achtung, Achtung. In Celle fliegen Weihnachtsbäume. Bitte die Kugeln vorher abnehmen.', when: 'advent' },
     { voice: 'karla', text: 'Der kleine Adam hat in Celle Blumen angeschaut. Zertreten hat er keine.' },
   ],
   'Celrà': [
@@ -1058,7 +1058,7 @@ export const ORT_DURCHSAGEN = {
   Kuopio: [
     { voice: 'kassandra', text: 'Sicherheitshinweis: Finnische Häuser haben angeblich Elch-Warnsirenen. Kuopio, bitte prüfen.' },
     { voice: 'kevin', text: 'Eine Warnsirene für Elche? Vor einem Elch hab ich doch keine Angst! Grüße nach Kuopio!' },
-    { voice: 'karla', text: 'Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', when: 'winter' },
+    { voice: 'karla', text: 'Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', when: 'advent' },
   ],
   Laboe: [
     { voice: 'kassandra', text: 'Fundbüro: In Laboe liegt ein Strafzettel. Jemand hat darauf gewettet und gewonnen.' },
@@ -1727,7 +1727,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Achtung, Achtung. Speyer. Sie haben den Herd angelassen.' },
     { voice: 'weronika', text: 'Dies ist ein Platzhalter. Bitte nicht vorlesen. Grüße nach Speyer.' },
     { voice: 'karla', text: 'Hallo Speyer! Heute kein Foto. Das stand im Glückskeks, nicht bei uns.' },
-    { voice: 'william', text: 'Der allerletzte Weihnachtsbaum der Saison! Nein, da ist noch einer! Speyer!' },
+    { voice: 'william', text: 'Der allerletzte Weihnachtsbaum der Saison! Nein, da ist noch einer! Speyer!', when: 'advent' },
   ],
   'St. Goar': [
     { voice: 'kassandra', text: 'Verkehrsmeldung für Sankt Goar: Bitte nicht auf die Loreley hören. Nur auf das Navi.' },
@@ -1926,8 +1926,8 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Aufwacken! Inwacken! Umwacken! Grüße nach Wacken!' },
   ],
   Waldbreitbach: [
-    { voice: 'kassandra', text: 'Spielregel für Waldbreitbach: Vor dem Werfen bitte die Kugeln vom Baum nehmen.' },
-    { voice: 'william', text: 'Drei! Zwei! Eins! Weihnachtsbaum! Grüße nach Waldbreitbach!' },
+    { voice: 'kassandra', text: 'Spielregel aus Waldbreitbach: Wer im Januar Weihnachtsbäume wirft, nimmt vorher die Kugeln ab.' },
+    { voice: 'william', text: 'Drei! Zwei! Eins! Weihnachtsbaum! Grüße nach Waldbreitbach!', when: 'advent' },
   ],
   Walldorf: [
     { voice: 'kassandra', text: 'Liebe Fluggäste in Walldorf: Dieser Flug bleibt am Boden. Bitte im Park Platz nehmen.' },
@@ -1958,7 +1958,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Gibt es bei der Feuerwehr in Weeze eine Rutschstange? Nein? Schade!' },
   ],
   Weimar: [
-    { voice: 'kassandra', text: 'Bekanntmachung: In Weimar geht Weihnachten bis in den Januar. Bitte weiter naschen.' },
+    { voice: 'kassandra', text: 'Bekanntmachung: In Weimar geht Weihnachten bis in den Januar. Bitte weiter naschen.', when: 'advent' },
     { voice: 'karla', text: 'Hallo Weimar! Bei euch darf man auch im Januar noch fröhliche Weihnachten wünschen.' },
   ],
   Weingarten: [

@@ -53,6 +53,7 @@ const { FELDER, folie, folien, HECK_PX, PLANE_PX, PLANEN_ARTEN, zeichneHeck, zei
 const { PIKTOGRAMME } = await import('../src/models/piktogramme.js');
 const { schriftZahl } = await import('../src/schrift.js');
 const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
+const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
 
 // --- 1. Quellen ---------------------------------------------------------------------------------------------------
 {
@@ -290,6 +291,23 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
     // (auch die zwei, für die keine Plane mehr frei war: Der Chat glaubt v.company, game/lafamila.js schaut)
     ok(lkw.every(steht), `Runde ${runde}: auf der Plane steht eine andere Firma als am Lkw (Nummer ${lkw.findIndex((v) => !steht(v))})`);
   }
+  // „Der allerletzte Weihnachtsbaum“ fährt nur im Advent („Weihnachtsdeko zu Weihnachten“, der Besitzer, 24.12.2026), alle
+  // übrigen Firmen das ganze Jahr; auf den ersten zwölf Planen steht nie etwas, das nur zu seiner Zeit passt
+  ok(SPEDITIONEN.slice(0, 12).every((f) => !f.zeit) && SPEDITIONEN.some((f) => f.zeit), 'eine Firma mit eigener Zeit steht unter den ersten zwölf, oder es gibt keine');
+  for (const [zeit, tag] of [['Juli', new Date(2027, 6, 15, 11)], ['Ostern', new Date(2027, 2, 28, 11)], ['Advent', new Date(2026, 11, 24, 11)]]) {
+    stelleTag(tag.getTime());
+    const unterwegs = new Set();
+    for (let runde = 0; runde < 40; runde++) {
+      for (const v of lkw) v.inUse = false;
+      for (const v of lkw) {
+        v.inUse = true;
+        v.neuBeschriften();
+        unterwegs.add(v.company);
+      }
+    }
+    for (const f of SPEDITIONEN) ok(unterwegs.has(f.n) === istZeit(f.zeit), `${zeit}: Die Plane „${f.n}“ ${unterwegs.has(f.n) ? 'ist unterwegs' : 'kommt nie'}`);
+  }
+  stelleTag(null);
   ok(wuerfe === w0, `${wuerfe - w0} Würfe aus Math.random beim Beschriften`);
   ok(leinwaende === l0, `${leinwaende - l0} neue Leinwände beim Beschriften`);
   const s1 = stand();

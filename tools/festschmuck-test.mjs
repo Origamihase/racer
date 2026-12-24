@@ -5,7 +5,7 @@
 // Zeit gilt (game/festzeit.js).
 //
 //   1. Kalender: zwei Wochen vor bis zwei Wochen nach Ostern, erster Advent bis 6. Januar, sonst nichts. Die Tage, an denen
-//      die Vorlagen fotografiert wurden, liegen darin.
+//      die Vorlagen fotografiert wurden, liegen darin. Das Stichwort advent der Chatzeilen und Durchsagen gilt genauso lang.
 //   2. Pass: außerhalb der Feste trägt keiner der 427 Brunnen Festschmuck, in seiner Zeit jeder seinen. Name und Figur
 //      wechseln, Art und Stein bleiben.
 //   3. Modell: unter dem Schmuck steht derselbe Brunnen, mit demselben Becken und demselben Wasser.
@@ -23,6 +23,7 @@ const { ORTSBRUNNEN } = await import('../src/world/kit/brunnen-katalog.js');
 const { REAL, allPasses, kleidKey, passOf } = await import('../src/world/kit/brunnenpass.js');
 const { ersterAdvent, heute, istZeit, ostersonntag, stelleTag } = await import('../src/game/festzeit.js');
 const { folgeTexte } = await import('../src/game/brunnentexte.js');
+const { FACTS } = await import('../src/game/parts/ereignisse.js');
 const { FESTE, jedesKleid, stelleFest } = await import('./lib/festkleider.mjs');
 
 let checks = 0;
@@ -54,8 +55,11 @@ for (let jahr = 2020; jahr <= 2045; jahr++) {
   for (const [m, t] of [[0, 7], [1, 14], [5, 1], [6, 1], [9, 31]]) soll(new Date(jahr, m, t), '', 'kein Fest');
   // (der Maibaum vom 30. April bis zum 31. Mai; Ostern kann bis in den Mai reichen)
   for (const [m, t, da] of [[3, 29, false], [3, 30, true], [4, 1, true], [4, 31, true], [5, 1, false]]) ok(am(new Date(jahr, m, t)).includes('mai') === da, `${t}.${m + 1}.${jahr}: Maizeit falsch`);
-  // (zu jeder Uhrzeit desselben Tags dasselbe)
-  for (let t = new Date(jahr, 0, 1, 0, 1).getTime(); t < new Date(jahr, 11, 31).getTime(); t += TAG) ok(zeitAm(t) === zeitAm(t + 0.95 * TAG) || new Date(t).getDate() !== new Date(t + 0.95 * TAG).getDate(), `${new Date(t).toDateString()}: Die Festzeit wechselt mitten am Tag`);
+  // (zu jeder Uhrzeit desselben Tags dasselbe, und genau so lange darf der Chat von Weihnachtsbäumen reden: Stichwort advent)
+  for (let t = new Date(jahr, 0, 1, 0, 1).getTime(); t < new Date(jahr, 11, 31).getTime(); t += TAG) {
+    ok(zeitAm(t) === zeitAm(t + 0.95 * TAG) || new Date(t).getDate() !== new Date(t + 0.95 * TAG).getDate(), `${new Date(t).toDateString()}: Die Festzeit wechselt mitten am Tag`);
+    ok(FACTS.advent({ streamT: t }) === zeitAm(t).includes('advent'), `${new Date(t).toDateString()}: Das Stichwort advent und der Weihnachtsschmuck gelten nicht gleich lang`);
+  }
 }
 ok(zeitAm(new Date(2038, 4, 1, 11).getTime()) === 'ostern mai', 'Am 1. Mai 2038 ist Osterzeit und Maizeit zugleich');
 ok(heute() === new Date(2038, 4, 1, 11).getTime() && istZeit(undefined), 'heute() gibt nicht den gestellten Tag, oder was das ganze Jahr steht, fehlt');

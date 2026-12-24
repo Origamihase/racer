@@ -13,6 +13,7 @@ import { curvePoint } from '../../curve.js';
 import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, STAPEL, kern } from '../durchsagen.js';
+import { istZeitAm } from '../festzeit.js';
 import { FRIST } from '../frist.js';
 import { isWinter, TROCKEN } from '../zustand.js';
 import { places } from '../../map/graph.js';
@@ -182,9 +183,10 @@ export const FACTS = {
   // dem Rekord von 2021 · weit das Ziel mehr als zehn Minuten entfernt · nah weniger als eine · steht ohne Szene · laden
   // an der Säule · tv in der Folge · folge2 ab der zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku
   // unter 25 % · party beste Laune · studio das Sprachstudio sprach eben · durchsage eine Durchsage lief eben
-  // (kassandra, karla, weronika, william: ihre) · donnerstag Streamtag · winter Dezember bis Februar · trocken kein Regen ·
-  // unfallfrei in diesem Stream kein Rempler und kein Kratzer · wiedersauber mit Kratzern, aber seit drei Minuten Fahrt
-  // ohne neue · sauber seit einer Minute Fahrt weder Rempler noch Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
+  // (kassandra, karla, weronika, william: ihre) · donnerstag Streamtag · winter Dezember bis Februar · advent vom ersten
+  // Advent bis zum 6. Januar, so lange wie der Weihnachtsschmuck · trocken kein Regen · unfallfrei in diesem Stream kein
+  // Rempler und kein Kratzer · wiedersauber mit Kratzern, aber seit drei Minuten Fahrt ohne neue · sauber seit einer Minute
+  // Fahrt weder Rempler noch Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
   start: (g) => g.t < 150,
   // (Audit 9, Befund ZA1, 16.12.2026: lange zählte Spielsekunden; die Sendezeit, die Pause und Abspann nennen, ist die
   // Reiseuhr – airtime –, auf der Autobahn rund zehnmal so schnell. rekord: der Rekord von 2021, 14 Stunden 36
@@ -256,6 +258,8 @@ export const FACTS = {
   // (keinsamstag: „Der Schlaf-Stream ist doch samstags“ passt an jedem anderen Tag. Code-Audit 11 R67-A3, 23.12.2026)
   keinsamstag: (g) => new Date(g.streamT ?? Date.now()).getDay() !== 6,
   winter: (g) => isWinter(g.streamT ?? Date.now()),
+  // (der Besitzer, 24.12.2026: „Weihnachtsdeko zu Weihnachten“. Mit winter flogen in Celle noch im Februar Weihnachtsbäume)
+  advent: (g) => istZeitAm('advent', g.streamT),
   trocken: (g) => !FACTS.regen(g),
   // (unfallfrei: Der Chat lobt jede volle Minute ohne Rempler, CHAT.clean – „Lack wie neu ✨“ und „Heute geht alles
   // reibungslos“ schrieb er auch mit Beule. Nach der Reparatur klebt ein Pflaster. Code-Audit 11 R67-A7, 23.12.2026)
