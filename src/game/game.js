@@ -418,10 +418,12 @@ export class Game {
     this.waves.reset();
     this.waveChatN = 0;
     this.waveChatT = chatGap(0);
-    // wann zuletzt eine Gutschrift aufgeblitzt ist, die Leitplanke gekratzt hat, OMI das Navi angesagt hat
+    // wann zuletzt eine Gutschrift aufgeblitzt ist, die Leitplanke gekratzt hat, OMI das Navi angesagt hat, jemand
+    // geboten hat (bidChip)
     this.popT = -9;
     this.scrapeT = -9;
     this.naviSaidT = -99;
+    this.gebotT = -99;
     // die nächste Ausfahrt (exitCall): die Gabelung, die OMI zuletzt genannt hat, wann und mit welchem Plan (exitFix)
     this.exitSaid = null;
     this.exitSaidT = -99;

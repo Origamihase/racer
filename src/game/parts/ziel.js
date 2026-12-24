@@ -716,6 +716,7 @@ export class ZielPart {
   /** Das Gebot am Rand (oben, als Hinweis der Auktion – ein neues ersetzt das alte): wer vorn liegt, wie viel, wohin. */
   bidChip(bidder, t) {
     const nv = this.navi;
+    this.gebotT = this.t;
     this.ui.toast(`🔨 ${bidder} bietet ${nv.gebotText} → ${t.name}`, 'info', 'auktion');
   }
 

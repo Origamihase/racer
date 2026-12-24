@@ -154,6 +154,12 @@ export const FACTS = {
   regen: (g) => g.weather.level > 0.3,
   langsam: (g) => g.player.kmh >= 3 && g.player.kmh < 90,
   offen: (g) => g.auction.phase === 'offen' && !!g.navi.target,
+  // geboten: In der letzten Minute hat jemand geboten · ungeboten: in der letzten Minute nicht. offen heißt nur, dass
+  // geboten werden darf, und das bleibt es fast die ganze Runde. (Code-Audit 11 R76-A6, 24.12.2026, beim Mitlesen: „Warum
+  // ist das Navi heute so nervös? Der Chat bietet schon wieder.“ kam in 9 von 14 Streams erst zweieinhalb bis elf Minuten
+  // nach dem letzten Gebot)
+  geboten: (g) => g.t - g.gebotT < 60,
+  ungeboten: (g) => !FACTS.geboten(g),
   ziel: (g) => !!g.navi.target,
   stau: (g) => !!g.stuck,
   netz: (g) => g.funkloch <= 0 && g.t - Math.max(g.funklochT, g.froschT) > 60,

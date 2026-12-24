@@ -65,6 +65,12 @@ const REGELN = [
     muster: /weltweit der Flüssigkeit|Autobahn ist ein Gott|aber 2\.?000 Autos|dass deeskaliert wird|Limousine Zwetschgen|Gummiband Country|Betrug, falscher Brunnen|Hallo hundert Leute|ich bin ein Unbekannter|Ein Kilo Gummibärchen|vernünftig auf Schienen|der tackert sich ein|Uhr auch einen Wecker|von dem Song Kiss“|Das ist Berg\.|wie ein Kinderclown|Adams erster Urlaub|Splash war Adam|Kinder schätzen Adam auf|Mate-Tee\? „ich liebe|Klopf, klopf und tschüss|Freistück sogar|„Hater-Schaf“|zwei Abos, vier Abos|Familienparkplatz|allein aus Cuxhaven|Adam mag grüne Äpfel|VIP für die Leute|Schirm-Qualität|wir fahren nach Amsterdam|Stufe 7 als Strafe|Folge sollte in Hannover|50 Aromen gleichzeitig|Seilbahn niemals“|der millionste Kunde|Mitleidskauf der letzten Tage“|\b22 Bahnüberg|nicht im Elend“|Adam falsche Route|Krimi-Stimme|Schwarze-Brunnen-Straße|Bad Kreuznach 3\b|Hochgondel|ganz knapp mit 8 Cent“ gewonnen|(?<![\d,])14 € waren in der Schweiz|20 \$ plus Steuern|Sprachstudio, Alarm an|Alten Zehner sogar|alles sehr einfach, aber es ist wunderschön|Eigentlich bin ich zwölf|was ich mich selbst frage|15er-Nuss, Lufthaken|jetzt 300 Zuschauer – Rekord|holen Stühle raus/i,
   },
   {
+    name: 'Kein Zitat ohne das Wort, von dem es lebt',
+    warum: 'Code-Audit 11 R76-A7, 24.12.: „Schade, dass niemand gespendet hat“ stand als Zitat im Chat, beim Mitlesen jedes Mal höchstens 15 s nach einer Spende. Im Original (youtu.be/lO2fVi53ztY?t=9585) hatte einer gespendet, der sich „niemand“ nannte',
+    muster: /\bniemand gespendet hat\b/,
+    ausser: (t) => /„niemand“/.test(t.text),
+  },
+  {
     name: 'Kein Satz mit traurigem Doppelsinn',
     warum: 'Tribut-Ton: Harmlos gemeinte Sätze lesen sich seit Oktober 2026 anders – „soll im Spieleparadies abgeholt werden“, „geht nicht in das Licht“, die Mama, die nicht mehr am Bahnhof wartet (Durchsicht der Ortstexte, 22.12.)',
     muster: /\b(?:ins|ans|in das) Licht\b|Adam[^.!?]*\bim \S*paradies|paradies[^.!?]*\babgeholt|(?:Mama|Mutter)[^.!?]*\bwartet\b[^.!?]*\b(?:nicht|umsonst|vergeblich)\b|\bKörper liegt\b|Adam[^!?]*\b(?:kippt um|(?:bricht|klappt|sackt) zusammen)\b|Adam.*[🧟🪦💀]|\bim Himmel\b|\bvon oben zu\b|\bletzte (?:Reise|Ruhe)\b/iu,
@@ -309,7 +315,7 @@ const FALSCHES_JAHR = [
   'Abo! Dortmund 2019: Mitten im Abo-Aufruf klingelt schon wieder das Telefon ☎️',
   'Großes Gebot! Ab 400 € hieß es 2017: „Ihr könnt mich auch … einfach willkürlich ins Ausland schicken“ 😂',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet'], ['Die Fletball-WM', 'Fahrt nach Bern zum Herofest', '„Der größte Button war 25%.“', 'mit dem 1000 Euro Mikrofon', '„1000 Euro-Mikrofon, das geht immer gut“', '„Keiner weiß, wer dahinter steckt“']];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, '„Schade, dass niemand gespendet hat – aber ihr müsst ja nicht spenden.“', DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet'], ['Die Fletball-WM', 'Fahrt nach Bern zum Herofest', '„Der größte Button war 25%.“', 'mit dem 1000 Euro Mikrofon', '„1000 Euro-Mikrofon, das geht immer gut“', '„Keiner weiß, wer dahinter steckt“']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

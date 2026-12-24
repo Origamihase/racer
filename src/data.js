@@ -673,7 +673,7 @@ export const CHAT = {
     '[faehrt] Zahlreiche Wegweiser weisen den Weg zum nächsten Wegweiser',
     '[ab linkszu] Linke Spur freischalten, sonst passiert hier nix 🙈', 'gähn', 'Wann wird wieder gehupt?',
     '[langsam] Maximal 30 km pro Tim. Wie viele Tims sitzen da drin? 😂',
-    '[offen] Kann mal jemand das Navi umstellen? Ich will den Sound hören 🔔',
+    '[offen ungeboten] Kann mal jemand das Navi umstellen? Ich will den Sound hören 🔔',
     '[ziel weit] Kommen wir vor Ostern noch an? 😅', '„Gerade wollte ich meinen eigenen Stream verlassen“ 😴',
     '[troedelt] Trödel-Adam 🐌', '[keinsamstag still] Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
     'Weckt mich, wenn ein Brunnen kommt', 'Hab nebenbei den Müll getrennt. Rechts Plastik, links Restmüll ♻️',
@@ -1586,7 +1586,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Was macht Herr Schönnbrun, wenn er traurig ist? Er lässt alles laufen.' },
   // (offen: nur, solange geboten werden darf. Nach dem Zuschlag steht das Ziel minutenlang fest, Code-Audit 11 R71-A6,
   // 23.12.2026; ebenso unten Siegen und Trier)
-  { voice: 'weronika', text: 'Warum ist das Navi heute so nervös? Der Chat bietet schon wieder.', when: 'offen' },
+  { voice: 'weronika', text: 'Warum ist das Navi heute so nervös? Der Chat bietet schon wieder.', when: 'offen geboten' },
   { voice: 'karla', text: 'Was sagt der Akku zur Ladesäule? Endlich wieder Zeit für Popcorn.' },
   { voice: 'william', text: 'Treffen sich zwei Brunnen. Sagt der eine: Heute kommt BrunnenTV. Der andere: Schnell kämmen!' },
   { voice: 'kassandra', text: 'Treffen sich zwei Ladesäulen. Fragt die eine: Hast du Popcorn? Die andere: Nur in Bad Soden.' },

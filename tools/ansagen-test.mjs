@@ -1318,6 +1318,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/\bWann wieder Drohne\b|\bOMI guckt\b|\bRückfahrkamera an\b/, ['cockpit']],
       // (nach dem Lied fragt nur, wer eins hört: Code-Audit 11 R76-A2, 24.12.2026)
       [/\b(läuft|spielt)\b.*\bRadio\?/, ['radio']],
+      // (der Chat bietet gerade – offen heißt nur, dass er darf: Code-Audit 11 R76-A6, 24.12.2026)
+      [/\bbietet schon wieder\b|\bGebote laufen\b|^Neues Gebot\b|\bnicht retten vor Vorschlägen\b/, ['offen', 'geboten']],
+      [/^Keine Ideen\?/, ['offen', 'ungeboten']],
       // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
       // Keller hat WLAN, alle bleiben dran“, sagte das Sprachstudio bei schlechtester Laune, und sie gingen)
       [/\bZuschauer(zahl)? (steht|hält|stabil)\b|^Zahl steht\b|\bwerden nicht weniger\b|\balle bleiben dran\b/i, ['stabil']],
@@ -1712,6 +1715,38 @@ function folgenMitschreiben(game, log, seed, episodes) {
   hin([]);
   const danach = [5, 15, 25].map((s) => ((g.t = 500 + s), flott()));
   ok(!g.stuck && danach.join() === 'false,false,true', `Stichwort zuegig: 5, 15 und 25 s nach dem Stau ${danach.join(', ')}`);
+}
+
+// --- Stichwort geboten: nur in der Minute nach einem Gebot -------------------------------------------------------------
+// (Code-Audit 11 R76-A6, 24.12.2026, beim Mitlesen einer Fahrt durch England: „Der Chat bietet schon wieder“, sagte eine
+// Durchsage, und das letzte Gebot war sechs Minuten her)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const { game: g, log } = sim;
+  const lage = () => ['geboten', 'ungeboten'].filter((k) => g.fits(`[${k}] …`)).join();
+  ok(lage() === 'ungeboten', 'Stichwort geboten: gilt, bevor jemand geboten hat');
+  // jedes Gebot, das James im Chat meldet, stellt die Uhr neu
+  let gebote = 0;
+  let falsch = 0;
+  for (let i = 0; i < 240; i++) {
+    const [ab, seit] = [log.chat.length, g.t];
+    sim.step(1);
+    const neu = log.chat.slice(ab).filter((z) => z.bot === 'james' && / bietet .*neues Ziel: /.test(z.text));
+    gebote += neu.length;
+    if (neu.length ? g.gebotT !== neu.at(-1).t : g.gebotT > seit) falsch++;
+  }
+  ok(gebote >= 5 && !falsch, `Stichwort geboten: In ${falsch} von 240 Sekunden stimmt die Uhr der Gebote nicht (${gebote} Gebote)`);
+  // … und was der Chat und die Durchsagen dann sagen könnten: 1.200 Züge aus den Vorräten, dazu jede Durchsage
+  const pools = ['ambient', 'cheerful', 'meme', 'restless'];
+  const DRANG = /bietet schon wieder|Gebote laufen|Neues Gebot|nicht retten vor Vorschlägen|konstruktiven Vorschlag/;
+  g.auction.phase = 'offen';
+  g.navi.target ??= g.navi.targets[0];
+  for (const [sek, soll] of [[3, 'geboten'], [59, 'geboten'], [61, 'ungeboten'], [400, 'ungeboten']]) {
+    g.gebotT = g.t - sek;
+    ok(lage() === soll, `Stichwort geboten: ${sek} s nach dem letzten Gebot gilt „${lage()}“`);
+    const sagt = [...pools.flatMap((k) => Array.from({ length: 300 }, () => g.chatLine(DATA.CHAT[k]))), ...DATA.DURCHSAGEN.filter((d) => g.dsFits(d)).map((d) => d.text)].filter((l) => DRANG.test(l));
+    ok(soll === 'geboten' ? sagt.length : !sagt.length, `${sek} s nach dem letzten Gebot ${sagt.length ? `heißt es „${sagt[0]}“` : 'redet niemand vom Bieten'}`);
+  }
 }
 
 // --- Linke Spur: frei nur, solange er sie auch nutzen kann -------------------------------------------------------------
