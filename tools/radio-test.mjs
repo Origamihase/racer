@@ -788,10 +788,48 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   tot.cycle();
   for (let i = 0; i < 6; i++) el.emit('error');
   ok(gemeldet.includes('kein Empfang'), `Radio ohne Empfang: onChange meldet ${gemeldet.join(', ')}`);
+  // Die Zeile unter „📻 Radio“ im Titel (Wunsch des Eigentümers, 24.12.2026) nennt auch den Empfang (radio.label). Was auch
+  // geschieht: Zuletzt gemeldet ist, was gilt. (Beim Bau gefunden: Brach ein Sender ab oder stieg er nach dem Hintergrund
+  // neu ein, suchte er wieder und meldete es nicht)
+  const letztes = RADIO.stations.length - 1;
+  for (const [was, sender, f, soll] of [
+    ['eingeschaltet', 0, () => {}, 'JAM FM · sucht …'],
+    ['der Sender spielt', 0, (x, a) => a.emit('playing'), 'JAM FM'],
+    ['der Sender bricht ab, die nächste Adresse', 0, (x, a) => (a.emit('playing'), a.emit('error')), 'JAM FM · sucht …'],
+    ['der Sender läuft nicht an, die nächste Adresse', 0, (x, a) => (a.emit('playing'), a.emit('error'), x.update(RADIO.wait + 1)), 'JAM FM · sucht …'],
+    ['keine Adresse geht', 0, (x, a) => RADIO.stations[0].urls.forEach(() => a.emit('error')), 'JAM FM · kein Empfang'],
+    ['aus dem Hintergrund zurück (Sender)', 0, (x, a) => (a.emit('playing'), x.hold(true), x.hold(false)), 'JAM FM · sucht …'],
+    ['aus dem Hintergrund zurück (Lied)', lied, (x, a) => (a.emit('playing'), x.hold(true), x.hold(false)), 'Bananensaft Boost · sucht …'],
+    ['ein Lied wartet auf seine Ansage', lied, (x) => x.tune(lied, { cue: true }), 'Bananensaft Boost · gleich …'],
+    ['die Ansage ist vorbei', lied, (x) => (x.tune(lied, { cue: true }), x.release()), 'Bananensaft Boost · sucht …'],
+    ['das erste Lied ist zu Ende', lied, (x, a) => (a.emit('playing'), a.emit('ended')), 'Push Don’t Blush · sucht …'],
+    ['das letzte Lied ist zu Ende', letztes, (x, a) => (a.emit('playing'), a.emit('ended')), null],
+    ['ausgeschaltet', 0, (x) => x.off(), null],
+  ]) {
+    const zeile = [];
+    const x = new Radio(() => (el = fakeAudio()));
+    x.onChange = (y) => zeile.push(y.label);
+    x.tune(sender);
+    f(x, el);
+    ok(x.label === soll && zeile.at(-1) === soll, `Titel, ${was}: Das Radio sagt „${x.label}“, gemeldet ist „${zeile.at(-1)}“ (erwartet „${soll}“)`);
+  }
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const i0 = m.indexOf('radio.onChange = (r) => {');
   const vorBedingung = i0 < 0 ? '' : m.slice(i0, m.indexOf('if (', i0));
   ok(/querySelectorAll\('\.radio-btn'\)\) b\.textContent = radioButtonLabel\(\)/.test(vorBedingung), 'main.js radio.onChange: schreibt den Knopf „📻 …“ nicht bei jedem Wechsel (vor jeder Bedingung)');
+  ok(/^ {2}menus\.radioZeile\(\);$/m.test(vorBedingung), 'main.js radio.onChange: schreibt die Zeile unter „📻 Radio“ im Titel nicht bei jedem Wechsel (vor jeder Bedingung)');
+  // (was dort steht: der Sender mit seinem Empfang, sonst „aus“; blau nur, solange er läuft oder sucht. Die echte Zeile aus main.js)
+  const stand = /^ +radioStand: (\(\) => \(\{.*\}\)),$/m.exec(m)?.[1] ?? 'null';
+  const liest = (x) => JSON.stringify(new Function('radio', `return (${stand})?.()`)(x));
+  const x = new Radio(() => (el = fakeAudio()));
+  const lauf = [liest(x)];
+  x.tune(0);
+  lauf.push(liest(x));
+  el.emit('playing');
+  lauf.push(liest(x));
+  RADIO.stations[0].urls.forEach(() => el.emit('error'));
+  lauf.push(liest(x));
+  ok(lauf.join() === '{"text":"aus","an":false},{"text":"JAM FM · sucht …","an":true},{"text":"JAM FM","an":true},{"text":"JAM FM · kein Empfang","an":false}', `main.js radioStand: ${lauf.join(' ')}`);
   const schreiber = [...mainSource().matchAll(/(?<!function )radioButtonLabel\(\)/g)].length;
   ok(schreiber === 2, `main.js: radioButtonLabel() an ${schreiber} Stellen statt 2 (radioLabel fürs Zeichnen, radio.onChange) – ein eigener Weg zum Knopf?`);
 }

@@ -161,7 +161,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Kamera (Cockpit / Drohne) | V | B | 🎥 |
 | Chat ein/aus | C | – | – |
 | Ton aus | M | – | – |
-| Autoradio umschalten | R | – | 📻 in der Pause |
+| Autoradio umschalten (auch Knopf im Menü und in der Pause) | R | – | 📻 im Menü |
 | Tipps der ersten Minuten abschalten | Enter | Back | ✕ am Tipp |
 | Vollbild an/aus (auch Knopf im Menü und in der Pause) | F | – | ⛶ im Menü |
 | Pause | Esc oder P | Start | ⏸ |

@@ -1,6 +1,7 @@
 // Das Autoradio (der Eigentümer, 27.11.2026: „Ja, bau bitte die Möglichkeit ein, diesen Sender zu hören“ – JAM FM,
 // ein Sender, bei dem Adam war; „Wenn man den Radio umschaltet, sollte Bayern 1 kommen“; „Standardmäßig sollte das
-// Radio aus sein“). Taste R (oder der Knopf in der Pause) schaltet weiter: aus → JAM FM → Bayern 1 → Bananensaft Boost → Push Don’t Blush → aus.
+// Radio aus sein“). Taste R (oder der Knopf im Titel und in der Pause) schaltet weiter: aus → JAM FM → Bayern 1 → Bananensaft Boost →
+// Push Don’t Blush → aus.
 // Bananensaft Boost (der Eigentümer, 07.12.2026: sein eigenes Lied über Adam und SkylineTV LIVE, „Nachdem das MP3 fertig
 // abgespielt wurde, soll sich der Radio auch ausschalten“) ist kein Webradio, sondern ein Lied aus docs/audio/: Es läuft
 // jedes Mal von vorn, im Hintergrund hält es an und spielt danach weiter, und am Ende schaltet sich das Radio aus.
@@ -205,7 +206,10 @@ export class Radio {
           (e) => unterbrochen(e) || this.failed(n),
         );
       }
-    } else this.play();
+    } else {
+      this.play();
+      this.onChange?.(this);
+    }
   }
 
   /** Aus (auch beim Verlassen der Seite). */
@@ -308,6 +312,8 @@ export class Radio {
       this.url++;
       this.since = 0;
       this.play();
+      // (ein Sender, der eben noch lief, sucht jetzt wieder: Die Zeile im Titel sagt es)
+      this.onChange?.(this);
       return;
     }
     this.stop();
