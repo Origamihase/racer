@@ -37,7 +37,7 @@ export const options = {
   outfile: 'docs/game.js',
   banner: {
     // (die erste Anweisung: ab hier läuft das Script; die Ladezeit-Marken ma:… davor messen Laden und Übersetzen)
-    js: '/* Mini Adam – Navi ferngesteuert BrunnenTV XXL – gebaut aus src/ (npm run build). Enthält three.js (MIT). */\nself.performance && performance.mark && performance.mark(\'ma:run\');',
+    js: '/* Mini Adam – Navi ferngesteuert BrunnenTV XXL – gebaut aus src/ (npm run build). Lizenz: PolyForm Noncommercial 1.0.0, keine kommerzielle Nutzung (LICENSE.md). Enthält three.js (MIT). */\nself.performance && performance.mark && performance.mark(\'ma:run\');',
   },
   define: { __BUILD__: JSON.stringify(build) },
   logLevel: 'info',

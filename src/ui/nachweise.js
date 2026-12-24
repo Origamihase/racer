@@ -2,6 +2,16 @@
 // neben den Kartendaten (src/map/credits.js). tools/auslieferung-test.mjs hält beide Listen vollständig.
 
 /**
+ * Die Lizenz des Spiels selbst (Wunsch des Eigentümers, 24.12.2026: „Eine kommerzielle Nutzung soll nicht erlaubt
+ * sein.“). Der ganze Text und was nicht darunter fällt, steht in LICENSE.md.
+ */
+export const SPIEL_LIZENZ = {
+  text: 'Für nicht kommerzielle Zwecke darf jeder das Spiel nutzen, ändern und weitergeben. Eine kommerzielle Nutzung ist nicht erlaubt. Für Kartendaten, Musik, Bibliotheken und alles, was zu SkylineTV LIVE gehört, gelten eigene Bedingungen. ',
+  name: 'PolyForm Noncommercial License 1.0.0',
+  url: 'https://github.com/Origamihase/racer/blob/main/LICENSE.md',
+};
+
+/**
  * Programmbibliotheken im gebauten game.js (Code-Audit 11, Befund D1, 19.12.2026): Die MIT-Lizenz von three.js verlangt,
  * dass ihr Copyright-Vermerk und ihr Erlaubnistext in jeder Kopie stehen; build.mjs warf beide weg (legalComments
  * 'none'), und „Über das Spiel“ nannte three.js nicht. pkg: Paket in node_modules, dessen Code esbuild ins Bundle
