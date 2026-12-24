@@ -203,15 +203,13 @@ export class StreamPart {
     this.trafficT -= dt;
     if (this.trafficT > 0) return;
     this.trafficT = 0.25;
-    // abseits der Autobahn fährt deren Verkehr woanders weiter: Dort überholt und bremst ihn niemand
-    if (this.offAutobahn) {
-      this.stuck = false;
-      return;
-    }
     const p = this.player;
     const ahead = this.seenAhead;
     let stuck = false;
     for (const c of this.traffic.cars) {
+      // abseits der Autobahn fährt deren Verkehr woanders weiter: Dort überholt und bremst ihn nur, wer an ihrem Ende mit
+      // ihm hinausfuhr (world/traffic.js weg)
+      if (this.offAutobahn && !c.weg) continue;
       const ds = c.s - p.s;
       if (ds > 0) {
         // eben war er noch hinter Mini Adam: Er ist vorbeigezogen
@@ -227,7 +225,8 @@ export class StreamPart {
         }
       }
     }
-    this.stuck = stuck && p.kmh < 125;
+    // (dort hält ihn niemand auf, solange er so schnell fährt, wie man darf)
+    this.stuck = stuck && p.kmh < 125 && !(this.offAutobahn && this.haeltLimit());
     if (this.stuck) this.stauT = this.t;
     if (this.stuck && this.eco.stuckT > 9 && this.t > this.stuckChatT) {
       this.stuckChatT = this.t + 25;

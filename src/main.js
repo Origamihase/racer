@@ -1621,7 +1621,7 @@ function step(dt, { render = true, t } = {}) {
       xxlScreenNav.visible = cockpitOn;
       scr.nav = xxlScreenNav;
       // die Spuransicht daneben zeigt den Querschnitt, auf dem der Wagen fährt (Rampe, Landstraße, Ort), und die
-      // gesperrte linke Spur samt Verkehr nur auf der Autobahn
+      // gesperrte linke Spur nur auf der Autobahn
       xxlScreenRoad.lanes = xxlLimits.lanes;
       xxlScreenRoad.extraLane = xxlLimits.extraLane;
       xxlScreenRoad.autobahn = !game.offAutobahn;
