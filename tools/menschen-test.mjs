@@ -19,10 +19,11 @@
 //  9. der Stoff (pluesch.js): Jede Ecke weiß, wie er liegt. Glattes (Augen, Brille, Telefon) hat keinen Flor, Stiche laufen nur
 //     neben einer Naht, und an jedem Saum gibt es welche.
 // 10. Schürzen: Was darunter getragen wird, schaut nirgends durch. Ihr Band läuft ohne Lücke um die Taille, die beiden vom Latz
-//     verschwinden einmal unter dem Kragen und blitzen darüber nicht wieder auf (23.12.2026: grüne Splitter auf Jacken).
+//     verschwinden einmal unter dem Kragen und blitzen darüber nicht wieder auf (23.12.2026: grüne Splitter auf Jacken). Trägt
+//     jemand einen Schal, laufen sie bis unter ihn (24.12.2026: Sie endeten ausgefranst mitten auf dem Mantel).
 // 11. Gürtel, Riemen und Kragen liegen auf dem Stoff, auch auf der dicken Winterjacke: Der Gürtel läuft rundherum, der Riemen
-//     einer Tasche bis zu ihr, die Gurte eines Rucksacks bis unter die Arme und nach hinten. Unter dem Schal schaut kein Kragen
-//     heraus, und Mantel und Kleid sind ein Stück: Wer sich dreht, dessen Knopfleiste hat an der Taille keine Stufe
+//     einer Tasche bis zu ihr, die Gurte eines Rucksacks bis unter die Arme und nach hinten. Ein Kragen ist gesäumt, durch den
+//     Schal schaut er nicht, und Mantel und Kleid sind ein Stück: Wer sich dreht, dessen Knopfleiste hat an der Taille keine Stufe
 //     (23.12.2026: Im Winter war von manchem Gürtel nur noch die Schnalle zu sehen).
 // 12. Ärmel und Hände: Jeder Ärmel ist unten zu (neben der Hand sah man durch ihn hindurch), wer sitzt, dessen Hände liegen vor
 //     der Jacke auf den Knien statt halb in ihrem Saum, und wer Gitarre spielt, greift um ihren Hals (24.12.2026).
@@ -559,7 +560,8 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
     const wer = `${figur.w.art} (${kleidung(figur.w)})`;
     for (const lod of [2, 0, 1]) {
       const da = `${wer}, Form „${KOSTEN[lod][0]}“`;
-      const rumpf = flaechenVon(figur, lod).filter((f) => RUMPF.has(f.gelenk) && f.fach !== FACH.schal);
+      const mitSchal = flaechenVon(figur, lod).filter((f) => RUMPF.has(f.gelenk));
+      const rumpf = mitSchal.filter((f) => f.fach !== FACH.schal);
       const [tuch, stoff] = [true, false].map((s) => rumpf.filter((f) => (f.fach === FACH.schuerze) === s));
       // (die Brust hängt am Gelenk an der Taille, ihr Kasten B: drei Zeilen Drehung, dann der Ort)
       const B = figur.B.subarray(GELENK.brust * 12);
@@ -587,13 +589,16 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
         ok(f?.fach === FACH.schuerze, `${da}: An der Taille ist bei ${a}° keine Schürze zu sehen`);
       }
       if (lod === 1) continue;
-      // die Bänder vom Latz hinauf: zu sehen, bis sie unter dem Kragen verschwinden (ohne ihn bis zum Hals), nie wieder darüber
+      // die Bänder vom Latz hinauf: zu sehen, bis sie unter dem Kragen verschwinden (ohne ihn bis zum Hals), nie wieder darüber.
+      // Mit Schal bis unter ihn (S; links hängt sein Ende davor). Auf seinem Rand (b) liegen sie aus der Nähe höchstens 4 mm, ab
+      // 11 m höchstens 8 mm: weniger als ein Bildpunkt
       const mitKragen = /^(jacke|mantel|weste|hemd|uniform)$/.test(look.oben);
       const baender = tuch.filter((f) => f.p.some((q) => q[1] > latz + 0.004));
+      const ohneTuch = mitSchal.filter((f) => f.fach !== FACH.schuerze);
       for (const seite of [-1, 1]) {
         const band = baender.filter((f) => f.p.every((q) => q[0] * seite > 0));
         const oben = Math.max(...band.flatMap((f) => f.p.map((q) => q[1])));
-        ok(mitKragen || oben > figur.B[GELENK.kopf * 12 + 10] - 0.05, `${da}: Ein Band endet ${((figur.B[GELENK.kopf * 12 + 10] - oben) * 100).toFixed(0)} cm unter dem Kragen`);
+        ok((mitKragen && !look.schal) || oben > figur.B[GELENK.kopf * 12 + 10] - 0.05, `${da}: Ein Band endet ${((figur.B[GELENK.kopf * 12 + 10] - oben) * 100).toFixed(0)} cm unter dem Kragen`);
         let bild = '';
         for (let y = latz + 0.012; y < oben - 0.004; y += 0.004) {
           // die Mitte des Bands in dieser Höhe
@@ -601,10 +606,12 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
             const [p, q] = [f.p[a], f.p[(a + 1) % 3]];
             return p[1] > y !== q[1] > y ? [p[0] + ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1])] : [];
           }));
-          const f = xs.length ? erste([(Math.min(...xs) + Math.max(...xs)) / 2, y, 1], [0, 0, -1], rumpf, 1) : null;
-          bild += f?.fach === FACH.schuerze ? 'B' : '-';
+          const vorn = (l) => (xs.length ? erste([(Math.min(...xs) + Math.max(...xs)) / 2, y, 1], [0, 0, -1], l, 1)?.fach : null);
+          const f = vorn(look.schal ? mitSchal : rumpf);
+          bild += f === FACH.schal ? 'S' : f !== FACH.schuerze ? '-' : look.schal && vorn(ohneTuch) === FACH.schal ? 'b' : 'B';
         }
-        ok((mitKragen ? /^B{5,}-+$/ : /^B{5,}-*$/).test(bild), `${da}: Das Band ${seite > 0 ? 'links' : 'rechts'} ist vom Latz zum Kragen so zu sehen: ${bild}`);
+        const soll = look.schal ? (seite > 0 ? /^B*S*B*b*S+$/ : /^B{5,}b*S+$/) : mitKragen ? /^B{5,}-+$/ : /^B{5,}-*$/;
+        ok(soll.test(bild) && bild.split('b').length - 1 <= (lod === 2 ? 1 : 2), `${da}: Das Band ${seite > 0 ? 'links' : 'rechts'} ist vom Latz zum ${look.schal ? 'Schal' : 'Kragen'} so zu sehen: ${bild}`);
       }
     }
   }
@@ -768,6 +775,11 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
       if (darunter) knapp = -mal(darunter.n, vek(o, darunter.p[0])) / mal(darunter.n, f.n.map((v) => -v));
     }
     ok(!drunter, `${da}: An ${drunter} Punkten schaut der Stoff durch den Kragen`);
+    // (sein Rand ist gesäumt: Er hat die Farbe der Jacke, ohne Naht sähe man nicht, wo er aufhört)
+    const saum = new Map(ecken(figur, lod).flatMap(({ t, P }) => Array.from({ length: t.n }, (_, e) => [P.subarray(e * 3, e * 3 + 3).join(), (t.naht[e * 4 + 1] / 32767) * NAHT.weite])));
+    const eckig = [...new Map(um.flat().flatMap((f) => f.p.map((q) => [q.join(), q]))).values()].sort((a, b) => a[1] - b[1]);
+    const spitzen = [-1, 1].map((sx) => eckig.find((q) => q[0] * sx > 0));
+    ok(spitzen.every((q) => q[2] > 0 && saum.get(q.join()) < 0.001) && saum.get(eckig.at(-1).join()) > NAHT.reihe + 0.01, `${da}: Der Kragen hat keinen Saum`);
   }
   zahl.kragen = kragen.size;
   for (const [k, n] of Object.entries(zahl)) ok(n > 8, `nur ${n} Leute: ${k}`);

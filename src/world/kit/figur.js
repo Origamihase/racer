@@ -614,7 +614,7 @@ const TEILE = {
   kopf: { bau: kopf, von: ['s', 'haar', 'hut', 'bart', 'brille', 'braue', 'bommel'] },
   zubehoer: { bau: zubehoer, von: [...MASSE, 'schal', 'rucksack', 'umhaenge', 'tasche', 'stock', 'schirm', 'telefon', 'gitarre', 'ballon'] },
   riemen: { bau: riemen, von: [...MASSE, 'oben', 'unten', 'rucksack', 'umhaenge', 'guertel', 'stern'], nur: ['rucksack', 'umhaenge', 'guertel', 'stern'] },
-  schuerze: { bau: schuerze, von: [...MASSE, 'schuerze', 'oben', 'unten'], nur: ['schuerze'] },
+  schuerze: { bau: schuerze, von: [...MASSE, 'schuerze', 'oben', 'unten', 'schal'], nur: ['schuerze'] },
   hund: { bau: hund, von: ['hund'], nur: ['hund'] },
 };
 /** Dieselbe Figur für weit weg (lod 3): ein Drittel der Dreiecke, ohne Gesicht und Finger. */
@@ -945,11 +945,36 @@ function rumpf(N, K, nah) {
     // Auf dem Weg zur Spitze geht er über die Rundung der Schulter: Dort hat sein Rand noch eine Ecke, sonst stünde sie hindurch
     const hs = oberteil(K)[2].y;
     const t = (yk + 0.006 * s - hs) / ((KRAGEN[o] + 0.006) * s);
+    const mitten = [];
     for (const [i, k, m] of [[0, 1, 1], [wk.length - 1, wk.length - 2, -1]]) {
       const [sn, cs] = [Math.sin(wk[i]), Math.cos(wk[i])];
       const mitte = vorne(misch(sn * kx * d, m * spitze, t), hs, sn, cs);
+      mitten.push(mitte);
       for (const [a, c, e] of [[inn[i], inn[k], aus[k]], [inn[i], aus[k], mitte], [mitte, aus[k], aus[i]]]) N.drei(...(m > 0 ? [a, c, e] : [a, e, c]));
     }
+    // Außen ist er gesäumt: In der Farbe der Jacke sähe man sonst nicht, wo er aufhört
+    einfassen(N, aus, [...inn, ...mitten]);
+  }
+}
+
+/** Naht an einem Rand entlang (Ecken der Reihe nach, alle an einem Gelenk): Die Ecken innen wissen, wie weit er weg ist und wo daran. */
+function einfassen(N, rand, innen) {
+  const ort = (e) => N.p.slice(e * 3, e * 3 + 3);
+  const punkte = rand.map(ort);
+  const weg = [0];
+  for (let i = 1; i < punkte.length; i++) weg.push(weg[i - 1] + Math.hypot(...punkte[i].map((v, k) => v - punkte[i - 1][k])));
+  rand.forEach((e, i) => N.naehe(e, weg[i], 0, OHNE));
+  for (const e of innen) {
+    const p = ort(e);
+    let [ab, lauf] = [Infinity, 0];
+    for (let i = 1; i < punkte.length; i++) {
+      const [a, l] = [punkte[i - 1], weg[i] - weg[i - 1]];
+      const r = punkte[i].map((v, k) => (v - a[k]) / l);
+      const t = Math.min(l, Math.max(0, r.reduce((u, v, k) => u + v * (p[k] - a[k]), 0)));
+      const d = Math.hypot(...p.map((v, k) => v - a[k] - r[k] * t));
+      if (d < ab) [ab, lauf] = [d, weg[i - 1] + t];
+    }
+    N.naehe(e, lauf, ab, OHNE);
   }
 }
 
@@ -1816,14 +1841,19 @@ function schuerze(N, K, nah) {
   flaeche(zeilen.slice(0, 2).map((q, i) => stoff(q, i, true)));
   if (nah) {
     // Die Bänder: von den Ecken des Latzes dicht am Stoff bis unter die Spitzen des Kragens (ohne Kragen bis zum Hals), und eins
-    // um die Taille
+    // um die Taille. Mit Schal laufen sie über die Spitzen hinweg bis unter ihn: Von denen sieht man dann so wenig, dass die Bänder
+    // sonst mitten auf dem Mantel ausgefranst enden.
     const H = aussen(K, nah);
-    const am = (x, y, ab) => {
-      const [rx, rz, z] = querschnitt(H, y);
-      return { p: [x, y, z + rz * ab * Math.sqrt(1 - (x / (rx * ab)) ** 2)], n: norm([x / rx, 0.15, 1]) };
+    // (x neben der Mitte, luft vor dem Stoff)
+    const am = (x, h, luft) => {
+      const [rx, rz, z] = querschnitt(H, h);
+      return { p: [x, h, z + rz * Math.sqrt(1 - (x / rx) ** 2) + luft * s], n: norm([x / rx, 0.15, 1]) };
     };
-    const oben = KRAGEN[look.oben] ? [[kragenform(K).x, kragen.y - KRAGEN[look.oben] * 0.6 * s, 1.015]] : [[0.06 * s, schulter.y, 1.05], [0.056 * s, kragen.y, 1.05]];
-    for (const sx of [-1, 1]) streifen(N, [[0.05 * s, brust.y - 0.012 * s, 1.05], ...oben].map(([x, y, ab]) => am(sx * x, y, ab)), 0.011 * s, F.schuerze);
+    const kr = KRAGEN[look.oben];
+    const { x: spitze } = kragenform(K);
+    const hals = (x, luft) => [[x, schulter.y, luft], [0.056 * s, kragen.y, luft]];
+    const oben = !kr ? hals(0.06 * s, 0.004) : look.schal ? [[spitze, kragen.y - (kr + 0.012) * s, 0.0125], ...hals(spitze, 0.0125)] : [[spitze, kragen.y - kr * 0.6 * s, 0.002]];
+    for (const sx of [-1, 1]) streifen(N, [[0.05 * s, brust.y - 0.012 * s, 0.006], ...oben].map(([x, h, luft]) => am(sx * x, h, luft)), 0.011 * s, F.schuerze);
     N.rohr([-0.013, 0.013].map((h) => ({ ...taille, y: h * s, rx: taille.rx * 1.03, rz: taille.rz * 1.03, k: 0.94 })), [50 * D, ...umRumpf(nah).filter((a) => a > 55 * D && a < 305 * D), 310 * D], F.schuerze, { offen: true });
   }
 }

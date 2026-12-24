@@ -288,7 +288,8 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
   - Was jemand über der Kleidung trägt (Gürtel, Riemen, Bänder, Abzeichen, Kragen), misst sich an dem, was dort außen liegt
     (`aussen` und `auflegen` in `figur.js`), nie am Körper darunter: Eine Winterjacke ist 2 bis 3 cm dicker als ein Hemd.
     Mantel und Kleid sind vom Kragen bis zum Saum ein Stück, denn an der Taille dreht sich der Oberkörper. Ärmel sind unten
-    zu und innen dunkel, sonst sieht man neben der Hand hindurch.
+    zu und innen dunkel, sonst sieht man neben der Hand hindurch. Was in der Farbe der Jacke auf ihr liegt, etwa ein Kragen,
+    bekommt einen Saum mit Stichen.
   - Tiere (`src/world/kit/tiere.js`, die Hunde in `figur.js`): wenige gestopfte Teile (`wulst`), aufgenähter Filz (`filz`) und
     Knopfaugen (`auge`), in einer Form für jeden Abstand. Taube, Ente, Schwan, Koi und Frosch stecken im Netz ihres Ortsstücks
     und in dessen Material, aus ihrer Entfernung zählt die Form. Reh, Rentier, Giraffe, Elefant und Eichhörnchen sind aus dem
