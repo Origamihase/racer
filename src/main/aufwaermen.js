@@ -97,6 +97,15 @@ export function warmPrograms() {
   haus.frustumCulled = false;
   haus.position.set(0, -50, 0);
   warmGroup.add(haus);
+  // und dessen, was am Rand fest steht und liegt: Zäune, Steine, Heuballen (scenery.js, xxl/forest.js). Am Ladepark des
+  // Titels gibt es oft nichts davon, dann zeichnete erst der erste Weidezaun mit diesem Stoff (Welt-Probe, 24.12.2026)
+  const fest = new THREE.InstancedMesh(haus.geometry, scenery.stoffe.fest, 1);
+  fest.setMatrixAt(0, new THREE.Matrix4());
+  fest.setColorAt(0, new THREE.Color(1, 1, 1));
+  fest.receiveShadow = fest.castShadow = true;
+  fest.frustumCulled = false;
+  fest.position.set(0, -50, 0);
+  warmGroup.add(fest);
   // der Regenbogen einer Folge BrunnenTV (Audit 9, Befund LF3, 16.12.2026): Jede Folge baut ihn mit eigenem Material
   // und gibt es an ihrem Ende frei, three.js mit ihm sein Programm – es entstand in jeder Folge mit Regenbogen neu,
   // mitten in der Kamerafahrt. Das Material dieses Musters bleibt (wie das ausgestanzte der Schattenwerfer): So behält
@@ -175,6 +184,7 @@ export function warmPrograms() {
   reh.dispose();
   haus.geometry.dispose();
   haus.dispose();
+  fest.dispose();
   schatten.dispose();
   scenery.warmDone(warmScenery);
   pickups.warmDone(warmPickup);
