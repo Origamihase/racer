@@ -14,13 +14,13 @@ Kurzinhalt: Donnerstags-Stream aus Bad Kreuznach (Rheinland-Pfalz) mit den Zusch
 - [Person] 8:53 – Adam kennt die Guides als Zuschauer, die schon bei der Darmstadt-Folge dabei waren; der Chat hatte Bad Kreuznach vorgeschlagen.
 - [Gag] 10:19 – Adams Hose ist kaputt (Reißverschluss), er kaschiert das mit Klebestreifen von innen; 10:36 „man merkte, dass Adam nicht die übliche Hose anhat“.
 - [Gag] 30:22 – „So nennt man das, wenn Sachen von innen befestigt werden: Klebestreifen“; 31:26 Chat: „Hat Adam nur noch defekte Hosen?“
-- [Ort] 12:19 – Start etwa 20 Meter vom Bootsverleih entfernt; Bootstour mit Paddeln auf der Nahe.
+- [Ort] 12:19 – Bootstour mit Paddeln auf der Nahe. Nach einigen Minuten ist der Steg immer noch in Sichtweite: „Wir sind ungefähr 20 Meter vom Bootssteg entfernt.“ – „Das sind doch keine 20 Meter.“ – „30, 30. Die haben hier alles per GPS.“ (Whisper)
 - [Gag] 14:58 – Das Boot knallt beim Paddeln immer wieder „mit voller Wucht gegen die Wand“ (laut Zusammenfassung später: „gegen die Wand geknallt“).
 - [Mechanik] 15:18 – Wetten im Stream, dazu ausgedachte Zeitungsschlagzeilen zum Bootsunfall. [kein Gag] (Schlagzeile über ein „tragisches Unglück“ Adams)
-- [Fakt] 17:07 – Wetter.com meldete 0 Prozent Regenwahrscheinlichkeit, andere Seiten 50 Prozent.
-- [Mechanik] 21:04 – Der Spendenpreis ist diesmal „ein bisschen höher, weil vier Stunden“.
+- [Fakt] 17:07 – Wetter.com meldet für den Abend 0 Prozent Regenwahrscheinlichkeit. Eine andere Seite nannte morgens 50 Prozent für den ganzen Abend, aber in der stündlichen Ansicht galt: „Und bei jeder Uhrzeit stand 0 %.“ (Whisper)
+- [Mechanik] 21:04 – „Wie viel muss denn gespendet werden, dass du reinspringst?“ Der Preis für einen Sprung in die Nahe sei diesmal „ein bisschen höher“, denn danach müsste Adam noch fast vier Stunden nass weiterstreamen. (Whisper)
 - [Gag] 21:40 – Titanic-Pose im Boot: „Ich bin der König der Welt“; 23:13 Titanic-Vergleich.
-- [Fakt] 28:07 – Adam erzählt, dass er drei Monate kein Internet hatte; der Telekom-Techniker kam dreimal vergeblich; als Kulanz bekam er weniger als zehn Euro.
+- [Fakt] 28:07 – Guide Patrick (nicht Adam) erzählt am Mikrofon, dass er zwei Monate kein Internet hatte, weil ein Computerwurm das Kundensystem seines Anbieters lahmgelegt hatte. Der Techniker kam zweimal nicht, beim dritten Mal klappte es. Aus Kulanz habe es nicht einmal zehn Euro gegeben. (Whisper) [kein Gag]
 - [Fakt] 30:39 – Adam hat eine Konfettikanone dabei; die Farbbeutel aus der Stuttgart-Folge der Vorwoche waren „eine Riesensauerei“, die blaue Farbe ging nicht ab. Die übrigen Farbbeutel sind dreifach in Folie gewickelt im Rucksack.
 - [Fakt] 33:15 – Seit letzter Woche ist „das Verhältnis zwischen mir und dem Chat ziemlich angespannt“ (Streit um ein Spiel, bei dem man Schwerter in ein Fass steckt).
 - [Mechanik] 37:28 – Adam bedankt sich bei den Leuten, die bei der Städteabstimmung mitgemacht haben, z. B. „Stuttgarter Karaoke Bistro“ mit 10 Euro; weitere Spenden für Düsseldorf und Berlin.
@@ -28,24 +28,24 @@ Kurzinhalt: Donnerstags-Stream aus Bad Kreuznach (Rheinland-Pfalz) mit den Zusch
 - [Gag] 42:01 – „Eigentlich ist es doch schlau, wenn ich mir den Gegner suche, dann suche ich mir ein Kind“; das Gegenüber hat ein Vetorecht.
 - [Gag] 45:50 – Wiederholte Ansprache an Passanten: „Patrick, der führt mich durch Bad Kreuznach“.
 - [Gag] 56:17 – Gedächtnisfrage „Koffer packen“ (blaue Zahnbürste, gelbe Socken, Hawaiihemd, vier Badehosen, Gummibärchen …), danach „Welche Farbe hatten die Kopfhörer?“.
-- [Gag] 58:37 – Die Weihnachtsfrage war falsch formuliert („war Heiligabend nicht drin“).
+- [Gag] 58:37 – Die Weihnachtsfrage im Quiz war offenbar falsch gestellt, „weil Heiligabend ist ja nicht Weihnachten“. – „Ja, das dachte ich mir, dass das kommt.“ – „Bis zum 24. habe ich gerechnet.“ (Whisper)
 - [Ort] 1:01:50 – Bad Kreuznach liegt in Rheinland-Pfalz; Adam kam von Frankfurt mit dem Zug, einmal Umsteigen in Mainz.
-- [Gag] 1:02:05 – Am Bahnsteig gab es eine Durchsage, die aus Deutsch und Englisch zusammengesetzt war.
+- [Gag] 1:02:05 – Am Bahnsteig hat Adam einen Zug gesehen, dessen Ziel für ihn wie eine Mischung aus Deutsch und Englisch klang: „Irgendwie Wald Auna oder sowas. Noch nie gehört.“ (Whisper, Ortsname unsicher)
 - [Fakt] 1:03:37 – „Nicht wundern, das Mikrofon halte ich immer so tief, weil es so gut eingestellt ist.“
 - [Ort] 1:04:12 – Passanten-Tipps: Thermalbad; Kurstadt; Winzerlädchen in der Haupteinkaufsstraße (1:05:07); Kino, Minigolf, Italiener und eine Gaststätte am Fluss.
 - [Gag] 1:04:21 – Adam ist mit dem Fahrrad gegen den Wind gefahren „und ich bin fast rückwärts gefahren“.
-- [Fakt] 1:06:04 – Adam hat sich Karten mit Spielen und Orten vorbereitet.
+- [Fakt] 1:06:04 – Adam hat für diesen Stream eine eigene Karte mit allen Zielen angelegt. Sie heißt „SkylineTV Bad Kreuznach“, „weil ich mir schon dachte, dass meine Guides keine Ahnung haben“. Eine Offline-Karte hat er auch dabei. – „Oh, ich auch, aber meine läuft irgendwie ab in zwei Tagen schon.“ (Whisper)
 - [Gag] 1:09:06 – Chatzeile (Christian): „Das ständige Rumfuchteln mit dem Feuerwerk macht mich wahnsinnig.“
-- [Fakt] 1:10:40 – Den Minigolfplatz hat Adam vorher telefonisch angefragt; der Mann am Telefon sagte zu.
+- [Fakt] 1:10:40 – Für den Abend hatte Adam auch eine Tennishalle angefragt. Der Mann am Telefon habe sich gewundert: „Morgen zwischen 20 und 22 Uhr wollen Sie kommen? Da ist doch gar keiner mehr da.“ Genau das war der Plan, sie wollten niemanden stören. (Whisper) (Den Minigolfplatz hatte er am Vortag angerufen, 2:04:55.)
 - [Ort] 1:13:09 – Einhorn-Apotheke als Wegpunkt.
 - [Mechanik] 1:18:15 – Zungenbrecher-Duell mit einem Passanten: „Esel essen Nesseln nicht“, „Der Whiskymixer“, „Die Katze tritt die Treppe krumm“, „Brautkleid bleibt Brautkleid und Blaukraut bleibt Blaukraut“ (1:21:47), „frische Früchte“, „wachsende Fichten“.
 - [Gag] 1:22:26 – Adam wünscht dem Einheimischen „einen schönen Aufenthalt in Ihrer eigenen Stadt“.
-- [Ort] 1:23:58 – Stadtbibliothek, laut Adam eine der ältesten Stadtbibliotheken Deutschlands.
-- [Gag] 1:24:49 – Chat: „Der Minigolfplatz ist aber ganz schön abgerannt“; Adam: „Es ist irgendwie alles sehr einfach, aber es ist wunderschön.“
-- [Brunnen] 1:25:45 – Der Chat merkt an: „Du bist noch an einem Brunnen vorbei“.
-- [Fakt] 1:25:51 – Der Chat feiert einen alten VW-Bulli.
-- [Fakt] 1:26:02 – Zwischenstand: 235 Zuschauer.
-- [Gag] 1:26:58 – Gag-Serie „einfach so auf der Straße laufen – das ist Bad Kreuznach“, dann „Bad Kreuznach 2“ und „Bad Kreuznach 3“ (1:27:15).
+- [Ort] 1:23:58 – Stadtbibliothek, laut den Guides eine der ältesten Stadtbibliotheken Deutschlands.
+- [Gag] 1:24:49 – Chat: „Der Minigolfplatz ist aber ganz schön abgeranzt.“ Adam: „Es ist irgendwie alles sehr einfarbig, aber es ist wunderschön da. Generell überall, was Privatgrundstück ist und wo ich dann eine Drehgenehmigung bekomme, ist immer wunderschön.“ (Whisper)
+- [Brunnen] 1:25:45 – „Wir müssen noch an einem Brunnen vorbeikommen.“ – „Auch das noch.“ – „Ja, damit wir alle typischen Stream-Insider abgefrühstückt haben.“ (Whisper)
+- [Fakt] 1:25:51 – Der Chat feiert den alten VW-Bulli, der gerade vorbeigefahren ist. Adam wäre ihm fast hinterhergerannt: „Ich hätte ihn zu einem Interview bewogen.“ (Whisper)
+- [Fakt] 1:26:02 – Zwischenstand: 237 Zuschauer (die Untertitel verstehen 235). „Das ist viel.“ (Whisper)
+- [Gag] 1:26:58 – Gag-Serie zum örtlichen Stil: „Einfach so auf der Straße laufen, ist das Bad-Kreuznach-Style?“ … „Sind die Löcher hier auch Bad-Kreuznach-Style?“ (1:27:12, Whisper; die Untertitel machen daraus „Bad Kreuznach 2“ und „Bad Kreuznach 3“).
 - [Ort] 1:27:23 – Kurstadt: viele Kurgäste, Kurhotels, ältere Leute; „ist jetzt nicht böse gemeint“.
 - [Mechanik] 1:29:11 – Spenden für den nächsten Ort: Gelbensande (Landkreis Rostock, Mecklenburg-Vorpommern, 1:29:41), Saarbrücken, Düsseldorf.
 - [Fakt] 1:30:35 – Anrufe über Skype hat Adam „konsequent abgeschafft“.
@@ -55,22 +55,22 @@ Kurzinhalt: Donnerstags-Stream aus Bad Kreuznach (Rheinland-Pfalz) mit den Zusch
 - [Fakt] 1:35:35 – Der Chat wünscht sich, dass Adam dem Hund einen Trick beibringt.
 - [Fakt] 1:37:09 – Adam macht das Format nach eigener Aussage seit Anfang des Jahres; früher hat er die Folgen aufgenommen und zusammengeschnitten.
 - [Ort] 1:38:42 – Tipps der Hundebesitzerinnen: Panoramaweg, DRK, Quellenhof, Roseninsel, Richtung Bad Münster (1:39:39).
-- [Gag] 1:41:14 – Fernsehen für Hunde: „meditative Bilder, eine Wiese, Hunde spielen miteinander“.
+- [Gag] 1:41:14 – Der Chat fragt, ob der Hund DogTV schaut, einen Fernsehsender nur für Hunde. Der sehe aus „wie so ein Heilpraktiker-TV-Channel“, mit meditativen Bildern, einer Wiese und spielenden Hunden. „So wie bei meinem TV ungefähr.“ – „Auch von der inhaltlichen Dichte.“ (Whisper)
 - [Gag] 1:42:36 – Wegen der kaputten Hose: „Seit zwei Stunden schäme ich mich“; 1:42:44 „Moment mal, ich bin falsch eingetreten“.
 - [Mechanik] 1:44:56 – Weitere Spiele: Papierflieger bauen (wer weiter fliegt, 10 Euro Gewinn), Luftballon-Spiel.
-- [Gag] 1:46:39 – Adam hat nichts zu trinken dabei: „dann habe ich einen trockenen Mund“.
+- [Gag] 1:46:39 – Adam räumt seine ganze Tasche leer, um an das Wasser zu kommen, „aber ich habe gar kein Wasser dabei. Das erklärt, warum ich alles auspacken musste. Okay, dann habe ich halt einen trockenen Mund.“ (Whisper)
 - [Mechanik] 1:50:32 – Adam erklärt Passanten: Auf seiner Homepage kann man ihn unterstützen (er verbraucht viel Datenvolumen) und entscheiden, wohin die nächste Reise geht.
-- [Fakt] 1:51:31 – Danach schneidet Adam die Aufzeichnung zusammen.
-- [Mechanik] 1:52:42 – Adam erklärt das „Sprachstudio“: eine Sprachausgabe am PC mit Mikrofon.
+- [Fakt] 1:51:31 – Nach jedem Stream schneidet Adam die Aufzeichnung noch zusammen: „Allein dieses Zusammenschneiden kostet halt immer ungefähr das Dreifache von der Streamzeit.“ (Whisper)
+- [Mechanik] 1:52:42 – Adam erklärt, woher der Name „Sprachstudio“ kommt: „Ich war mal in der Zeitung, und die haben geschrieben Sprachstudio, obwohl das einfach eine nette Person ist, der CF, der mir das dann zusammenfasst.“ Technisch sei es ein PC mit Mikrofon. (Whisper)
 - [Person] 1:55:37 – Ein Name „Malte“ fällt im Gespräch (Kontext unklar).
-- [Gag] 1:56:36 – Ein User spendet, wenn Adam die Hose einem Passanten in die Hand drückt; am Ende wird die Hose jemandem auf den Kopf gelegt (1:59:48).
-- [Brunnen] 2:01:08 – Adam erklärt BrunnenTV vor 283 Zuschauern: In jedem Stream ist ein Brunnen ein kleiner Gag, Adam ist dabei nicht im Bild, es wird nur der Brunnen gezeigt. Findige User schneiden das aus und laden es auf den Kanal BrunnenTV hoch, wo die Brunnen „säuberlich beschriftet mit dieser komischen Krimi-Stimme“ gezeigt werden. Der Kanal hat „schon einige Abonnenten, ich glaube knapp 100“; gezeigt wird „alles mögliche, Wasserfälle“.
-- [Brunnen] 2:02:22 – Ein Brunnenkommentar „mit dieser Stimme“ wird ausprobiert.
-- [Person] 2:02:51 – Der User Chris spendet viel und gehört „automatisch zu Freunde der Familie“; 2:03:15 Spende von 140 Euro.
-- [Gag] 2:04:26 – Chatzeile: „Adam falsche Route“.
-- [Gag] 2:05:58 – Minigolf-Rekord: Die Betreiberin nennt die besten Werte; Adam will einfach „32“ eintragen und fragt: „oder glauben Sie mir nicht?“
+- [Gag] 1:56:36 – Zuschauer Sam spendet, wenn Adam jemandem ohne ein Wort die Hose in die Hand drückt und dann wegrennt. Erst muss das Portemonnaie heraus, und Adam stellt eine Bedingung: „Dann machen wir das aber außerhalb von Minigolf, sonst kriege ich Hausverbot.“ Am Ende wird die Hose jemandem auf den Kopf gelegt (1:59:48). (Whisper)
+- [Brunnen] 2:01:08 – Adam erklärt BrunnenTV vor 283 Zuschauern: Jedes Mal, wenn sie im Stream einen Brunnen sehen, kommentiert er ihn, ist dabei aber nicht im Bild. Findige User schneiden das aus und laden es auf den Kanal BrunnenTV hoch, die Brunnen „richtig säuberlich beschriftet, mit dieser komischen, creepy Stimme“. Der Kanal hat „schon einige Abonnenten. Ich glaube noch so knapp 100 oder sowas“. Was hier der Brunnen ist, muss erst geklärt werden: „Ich würde es nicht Wasserfall nennen.“ – „Das ist Geplätscher da.“ (Whisper)
+- [Brunnen] 2:02:22 – Die Folge selbst: „Ja, willkommen bei BrunnenTV. Heute habe ich einen Brunnen gefunden. Breit. So breit wie ich. Ich habe Hunger.“ (2:02:06) Danach ist Adam die laute Stimme etwas unangenehm, weil „die Leute dann doch fassungslos umhergucken“. Die meisten kämen hier ja gerade von einer anstrengenden Kuranwendung. (Whisper)
+- [Person] 2:02:51 – „Chris ist ein Freund der Familie. Weil er viel spendet, natürlich ist er dann automatisch ein Freund der Familie. So wie ihr Freunde der Familie seid.“ Er hat gerade für Wuppertal gespendet (Whisper versteht 40, die Untertitel verstehen 140 Euro; 2:03:15).
+- [Gag] 2:04:26 – Chatzeile über Adams neue Leihhose: „Adam, falsche Hose.“ (Whisper)
+- [Gag] 2:05:58 – Minigolf-Rekord: Der Vorsitzende nennt 22 Schläge für Sportspieler und 34 für alle anderen. Adam fragt, was passiert, wenn er nach der Runde einfach 32 meldet: „Werde ich dann irgendwo eingetragen, oder glauben Sie mir nicht?“ (Whisper)
 - [Gag] 2:07:33 – Eine Runde Minigolf für drei Personen und Capri-Sonne; Tipp an den Kameramann: „Wenn du eine bestimmte Sorte haben möchtest, nenn eine andere, weil ich sowieso was anderes nehme.“ [kein Gag] (echte Marke)
-- [Gag] 2:10:19 – Beim Tarif (Schüler, Student, Rentner) gilt: „Also Kathrin ist 15 Jahre alt.“
+- [Gag] 2:10:19 – Erwachsene, Studenten und Rentner zahlen beim Minigolf dasselbe. „Aber warum führen Sie das dann überhaupt auf?“ – „Ja, weil nachgefragt wird.“ Adam versucht es mit „Also Katrin ist 15 Jahre alt“ und gibt auf: „Ich habe leider keine Möglichkeit mehr, Sie noch irgendwie zu betrügen.“ (Whisper)
 - [Gag] 2:13:07 – „Habt ihr Bock, Capri-Sonne-Werbung zu drehen?“; Mini-Werbespot mit dreimal „Capri-Sonne“ (2:14:52). [kein Gag] (echte Marke als Werbung)
 - [Gag] 2:16:44 – Adam vermutet, dass jede Ballfarbe eine andere Sprungkraft hat.
 - [Mechanik] 2:20:14 – Spendenwette: 5 Euro, wenn der Ball mit voller Wucht die Kamera trifft; 2:27:23 10 Euro, wenn der Ball rausfällt; Wetten auf die Zahl der Schläge.
@@ -81,33 +81,33 @@ Kurzinhalt: Donnerstags-Stream aus Bad Kreuznach (Rheinland-Pfalz) mit den Zusch
 - [Gag] 2:26:50 – Ablenkungstaktik: Adam verwickelt den Kameramann während der Schläge in Gespräche über dessen neues Auto.
 - [Mechanik] 2:38:15 – „Knecht Ruprecht“ spendet 250 Euro für Gelbensande; 2:39:01 Adam freut sich „nach innen“ und ist in der „Schockphase“.
 - [Mechanik] 2:40:19 – Spendennachrichten werden laut abgespielt; Kommentare werden vorgelesen.
-- [Fakt] 2:42:52 – Technik: Das Setup nutzt 13 Karten (LTE-Bündelung); ein Ausbau würde mehrere Tausend (Basis 3.500–4.500) plus 300 Euro für LTE-Sticks kosten.
-- [Fakt] 2:43:41 – Minigolf für alle kostet etwa 20 Euro.
-- [Fakt] 2:45:35 – Der Bootsverleih durfte nach 18 Uhr eigentlich kein Boot mehr vermieten; nach einem Anruf beim Chef („eine Produktion mit Kameramann“) ging es doch. Adam: Wenn man „ich komme vom Fernsehen“ sagt, macht das Eindruck.
-- [Gag] 2:52:23 – Der „Alter-Moment“: Chatnachrichten mit dem internen Code „Alter“ werden noch einmal durchlebt.
-- [Mechanik] 2:52:47 – 180 Euro für Saarbrücken; ein Zuschauer schickt Ersatz für das verfärbte Shirt (Farbbeutel). 2:53:21 Meister Proper spendet 43 Euro für Gelbensande; Adam muss die Cent der Transaktionsgebühr prüfen.
+- [Fakt] 2:42:52 – Ginge der Stream über LTE auch in 4K? Theoretisch ja: Adam müsste „drei, vier Kabel ersetzen und eine Box“ und Platz für vier weitere LTE-Sticks schaffen. Heute hat er „momentan drei SIM-Karten, eigentlich mit zwei stabilen Netzen“. Geschätzte Kosten: 3.000 bis 4.500 Dollar für die Technik, dazu etwa 300 Euro für die Sticks. (Whisper)
+- [Fakt] 2:43:41 – „Was kostet der Spaß?“, will der Chat wissen. – „Ach so, jetzt dieser Minigolf-Spaß oder der 4K-LTE-Stream?“ Minigolf für alle kostet „ungefähr 20 Euro“. (Whisper)
+- [Fakt] 2:45:35 – Der Bootsverleih durfte nach 18 Uhr eigentlich kein Boot mehr vermieten. Adam rief noch einmal den Chef an, es gehe um „eine Produktion mit Kameramann“. – „Ach so, Sie sind vom Fernsehen.“ Dann ging es. Ob es auch Katrin beeindrucken würde, wenn er sagt, er arbeite beim Fernsehen? – „Nein.“ (2:46:08) (Whisper)
+- [Gag] 2:52:23 – Ein „Alter-Moment“ ist laut Adam eine Chatnachricht, „die mit dem internen Code Alter ausgestattet wurde“. Er lässt ihn sich von der Regie noch einmal durchgeben, weil er gerade in einem Busch nach dem Ball gesucht hat. (Whisper)
+- [Mechanik] 2:52:47 – Chris spendet 180 Euro für Saarbrücken. Schon am Wochenanfang hatte er Adam Ersatz für das Hemd geschickt, das die Farbbeutel aus Stuttgart ruiniert hatten: „Da kann ich eigentlich ein Rubin-Shirt für beziehen.“ 2:53:21 Meister Proper spendet 43,67 Euro für Gelbensande, Adam lässt sich eigens den Centbetrag nachreichen. (Whisper)
 - [Gag] 2:53:48 – Der User „Capri-Sonne“ spendet 20 Euro, die Adam in Capri-Sonne investieren soll.
-- [Fakt] 2:56:47 – Die Minigolfbetreiber lassen die Gruppe extra länger spielen; Adam bedankt sich mit dem Kauf vieler Getränke.
-- [Gag] 3:01:12 – Sportreporter-Interview mit Patrick als „Profisportler“: „Wie hast du damals solche Schläge mental verarbeitet?“
-- [Gag] 3:04:11 – „Das ist kein Fake!“
-- [Fakt] 3:06:23 – Adam über sich: „Privat bin ich nicht so lebhaft“, eher zurückhaltend; er mag es nicht, wenn jemand in doppelter Geschwindigkeit redet.
-- [Mechanik] 3:10:12 – Capri-Sonne-Kauf mit Spendengeld: Ein Zehnerpack kostet 8 Euro; gekauft werden Kirsch, Orange und Cola; 3:14:15 „ein lauer Sommertag mit 45 Capri-Sonnen und Gepäck“.
-- [Gag] 3:16:15 – Der Chat will, dass Adam die gekauften Capri-Sonnen an Kinder verschenkt.
-- [Mechanik] 3:17:09 – Spendenliste: Knecht Ruprecht 60 und 90 Euro für Gelbensande, Chris 40, „Karotte“ 20 Euro für Saarbrücken usw.
-- [Mechanik] 3:18:55 – Abstimmung über den nächsten Ort: Für Auslandsziele hat Adam die Grenzen höher gesetzt (er ist mittwochs verpflichtet); nächste Woche sollen sie wieder gesenkt werden.
-- [Gag] 3:20:59 – Wetttrinken mit Capri-Sonne wird verworfen: zu gefährlich.
-- [Gag] 3:22:22 – Spenden von Usern „Boris Becker“ und „Steffi Graf“.
-- [Fakt] 3:22:32 – Mit 13 SIM-Karten hat man fast immer irgendeinen Provider; bei Sinsheim gab es nur EDGE; 3:25:17 Vodafone soll in Gelbensande LTE haben.
-- [Ort] 3:24:43 – „Ach wie schön dieser Fluss“ (die Nahe); 3:25:05 Stadtring, es wird dunkel.
-- [Gag] 3:24:36 – Adam steckt eine Capri-Sonne als „Werbeaktion“ an eine Windschutzscheibe (3:26:20).
-- [Mechanik] 3:26:44 – Knallerei: Knallherzen, Knallerbsen (3:31:14), Partyknaller mit bunten Luftschlangen (3:32:45); alles „Feuerwerk Klasse 1“, deshalb legal (3:33:26). 3:32:08 Polizei fährt vorbei.
-- [Gag] 3:35:59 – „Ich fühle mich wie eine Marionette der Capri-Sun Marketing GmbH.“
-- [Gag] 3:39:42 – Filmtitel-Gag: „Der Film heißt Die Spenden-Eskalation.“
-- [Fakt] 3:40:34 – Eine Anwohnerin beschwert sich vom Balkon und telefoniert mit der Polizei; Adam versteckt sich „vor Schreck vor der Frau“ (3:43:00). [kein Gag] (Spott über Privatperson)
-- [Mechanik] 3:48:14 – „Wir sind jetzt 300 Zuschauer – Rekord“; 3:52:21 Meister Proper spendet einen vierstelligen Betrag; Konfettikanone „zur Feier von 300“.
-- [Gag] 3:55:45 – Konfettiregen; Adam überlegt, jedes Mal so eine Kanone mitzunehmen, aber „keine komischen Farbbeutel“ mehr.
-- [Person] 3:56:11 – Dank an Patrick und Katrin für die Vorbereitung, an den Kameramann Stephan und an Christine, die im Chat „für schöne angenehme Atmosphäre gesorgt hat“.
-- [Gag] 3:58:13 – Verabschiedung: „Und ich glaube, von der Frau laufe ich jetzt ganz schnell weg“; das Handy hält er für eine Aufnahme bereit.
+- [Fakt] 2:56:47 – Um neun schließt der Minigolfplatz eigentlich. Der Chef ist aber extra gekommen: „Der Platzwart, der bis neun Uhr Dienst hat, ist weg, den habe ich weggeschickt. Und habe gesagt, ihr könnt spielen, solange ihr wollt.“ Adam will sich mit dem Kauf vieler Getränke bedanken. (Whisper)
+- [Gag] 3:01:12 – Minigolf als Sportübertragung: Adam kommentiert die Schläge mit Patrick als Experten. „Wie hat man damals im Profisport, wie hast du damals solche Schläge im Nachhinein mental verarbeitet?“ – „Ja, es gab natürlich gewisse Highlights in meiner Karriere.“ (3:02:03) (Whisper)
+- [Gag] 3:04:11 – Adams Ball rollt zurück und doch noch ins Loch: „Oh, jetzt glaubt mir keiner. Beweis. Das ist kein Fake. Wenn ihr gerade die Aufzeichnung guckt, das ist kein Fake.“ Und dann: „Da hat keiner im Traum daran gedacht, dass er noch zurückrollt.“ (Whisper)
+- [Fakt] 3:06:23 – Die Geschwister sagen, ihre Familie sei lebhaft, „so wie du“. Adam: „Ja, wobei, ich bin privat nicht so lebhaft. Das ist halt das Ding. Da bin ich andersrum.“ Als Guide wäre er „wahrscheinlich auch, keine Ahnung, etwas zurückhaltender“. Sich in den Vordergrund zu drängen und in doppelter Geschwindigkeit weiterzureden, während der andere längst etwas sagen möchte, lässt er privat bleiben. (Whisper)
+- [Mechanik] 3:10:12 – Capri-Sonne-Kauf mit Spendengeld: Ein Zehnerpack kostet 8 Euro, Adam nimmt 25 Stück (zehn Orange, zehn Cola, fünf Kirsch) für genau 20 Euro. Mit denen, die er schon hat, sind es 45: „Ach, schön, so an so einem lauen Sommertag mit 45 Capri-Sonnen im Gepäck.“ (3:14:15) (Whisper)
+- [Gag] 3:16:15 – Wunsch aus der Runde: Adam soll die gekauften Capri-Sonnen an Kinder verteilen und sagen, er sei auf Promotion-Tour. „An sich gerne.“ Um halb zehn abends findet sich aber keins mehr, übrig bleiben die Gäste im Restaurant. (Whisper) [kein Gag]
+- [Mechanik] 3:17:09 – Adam liest die Spendenliste rückwärts vor: Knecht Ruprecht 60 und 90 Euro für Gelbensande, Chris 40 und offenbar „Karotte“ 20 Euro für Saarbrücken, Meister Proper 43,67 Euro. Mit der letzten Spende fängt er an, „weil sie so schön vulgär ist“. (Whisper)
+- [Mechanik] 3:18:55 – Abstimmung über den nächsten Ort: „Abstimmen könnt ihr bis eigentlich 21 Uhr, es verlängert sich aber immer um fünf Minuten, plus Transaktionszeit.“ Gelbensande führt. Für Auslandsziele hat Adam die Grenzen in dieser Woche höher gesetzt, weil er am Mittwoch verpflichtet ist. Nächste Woche werden sie wieder gesenkt. (Whisper)
+- [Gag] 3:20:59 – Wunsch aus dem Chat: Adam und Katrin sollen mit Capri-Sonne um die Wette trinken. Adam winkt ab, zu viel auf einmal sei gefährlich, aber: „Wir wissen, wann gut ist.“ (Whisper) [kein Gag]
+- [Gag] 3:22:22 – Zwei Spender nennen sich nach Tennisstars: „Wisst ihr, dass nicht nur Boris Becker hier gespendet hat, sondern auch Steffi Graf gerade?“ Das Geld geht an Gelbensande, „also dieses Kaff“. (Whisper) [kein Gag]
+- [Fakt] 3:22:32 – „Ich werde ja immer positiv überrascht, in welchen Käffern das LTE gibt mit irgendeinem Provider.“ Mit drei SIM-Karten habe man „immer mit irgendeinem Glück“. In Reihen bei Sinsheim war T-Mobile fast tot, dafür gab es gutes LTE bei Vodafone (die Untertitel machten aus den drei Karten 13). (Whisper)
+- [Ort] 3:24:43 – An der Nahe: „Ach, wie schön dieser Fluss. Lass es uns kurz wirken lassen.“ … „Auch schöne Immobilien drüben.“ Danach geht es im Dunkeln Richtung Stadt. (Whisper)
+- [Gag] 3:24:36 – Wohin mit den vielen Capri-Sonnen? Der Chat schlägt Briefkästen vor: „Darf man Lebensmittel in Briefkasten schmeißen als Werbeaktion?“ Hinter den Scheibenwischer fremder Autos kommt am Ende keine, davon wird ihm abgeraten (3:22:10). Dass er dafür zwischen Wohnhäusern böllern darf, findet Adam „schon ein bisschen lustig“ (3:26:20). (Whisper) [kein Gag]
+- [Mechanik] 3:26:44 – Knallerei am Fluss: Silberwirbel (3:27:03), Partyknaller mit bunten Mini-Luftschlangen (3:32:45), Knallerbsen und „Tolle Bienen“ (3:36:19). „Das ist Feuerwerk Klasse 1 und deswegen kann die Polizei nichts machen.“ (3:33:29) Vorbeigefahren ist sie nicht, Adam stellt es sich nur vor: „Was jetzt richtig witzig wäre …“ (3:32:20) (Whisper)
+- [Gag] 3:35:59 – Adam mit einem Trinkpäckchen, das nicht allein stehen will: „Ich fühle mich wie eine Marionette der Capri-Sun Marketing GmbH.“ (Whisper)
+- [Gag] 3:39:42 – Aus der Nachbarschaft kommt die Frage, ob das eine Filmszene ist. „Ja, wir drehen gerade. Der Film heißt Die Spendeneskalation, läuft nächste Woche.“ Und warum das so schnell geht: „Ich bin schnell im Schneiden und Rendern.“ (Whisper)
+- [Fakt] 3:40:34 – Einer Anwohnerin ist die Knallerei zu viel, sie telefoniert auf ihrem Balkon. Es ist „8 vor 10“ (3:40:26), und Adam will nur noch zehn Minuten weitermachen: „Also wir haben keine großen Knaller oder sowas.“ Versteckt hat er nicht sich, sondern das Feuerzeug: „Das habe ich vor Schreck vor der Frau versteckt.“ (3:43:02) (Whisper) [kein Gag]
+- [Mechanik] 3:48:14 – „Wir sind jetzt ja 300 Live-Zuschauer. Rekord. Oh, jetzt müssen wir feiern. Ich lasse kurz das Auto vorbeiziehen.“ Patrick hat für diesen Fall eine Konfettikanone dabei (3:52:28), gefeuert wird sie ganz am Schluss (3:55:18). (Whisper)
+- [Gag] 3:55:45 – Nach dem Konfettiregen: „Katrin, wenn ich jetzt jedes Mal so eine Kanone mitnehme und deinen Bruder gefragt habe, wo ich die herbekomme, meinst du, das kann guten Eindruck schinden?“ – „Ja, sieht doch gut aus.“ – „Okay, dann mache ich das in Zukunft öfters.“ Die Bedingung: „keine komischen Farbbeutel von Farben, die man nicht abbekommt“. (Whisper)
+- [Person] 3:56:11 – Dank an Katrin und Patrick „für die große Vorbereitung“ und die Liste, „die für mich eine große Hilfe war“, an Stephan an der Kamera (3:57:47) und an Christine, „die im Chat mal wieder für schöne, angenehme Atmosphäre gesorgt hat“ (3:58:04). (Whisper)
+- [Gag] 3:58:13 – Verabschiedung: „Und ich glaube, von der Frau laufe ich jetzt ganz schnell weg, nachdem ich das abgeräumt habe.“ Meckert sie noch einmal, „dann werde ich ein Gedächtnisprotokoll verwenden. Ich halte mein Handy auf Aufnahme bereit. Macht es gut.“ (Whisper)
 - [Idee] Durchsage: „Das Sprachstudio sagt sorry. Seine Löschung wurde eingeleitet.“
 - [Idee] Weltobjekt/Gag: Tafel „Welche Farbe hat die Sparkasse?“ als wiederkehrende Frage in jeder Stadt.
 - [Idee] Mechanik „Kaputte Hose“: Klebestreifen-Power-up, der Chat kommentiert „Adam hat nur noch defekte Hosen“.

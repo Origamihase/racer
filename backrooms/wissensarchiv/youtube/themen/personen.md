@@ -199,6 +199,7 @@ Christine ist ab Juli 2017 ehrenamtliche Chat-Moderatorin und bis 2018 fast imme
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=38 · Christine moderiert zusätzlich den Chat
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=2328 · „Christine wird dich des Raumes verweisen“ (Karottensaft-Chatter)
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14171 · Dank an Christine, die „für schöne angenehme Atmosphäre gesorgt hat“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10228 · Bad Kreuznach, ein Minigolfball ist in den Sträuchern verschwunden: „Christine sagt, das ist doch kein Golfplatz, Katrin.“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=291 · „Christine ist im Chat“, ehrenamtlich
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=30 · Christina „schwingt den Bannhammer“ **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=46 · Malte und Christine: „Ehrenamtsfrauen, Ehrenamtsmänner“
@@ -285,7 +286,10 @@ SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab
 ## 2. Stammzuschauer, Spender und Guides aus dem Chat
 
 ### Meister Proper – der Großspender, der „diesmal wirklich“ kommt
-„Meister Proper“ ist ein Spender-Nick, kein echter Name. Er wurde 2017 zum Running Gag: Er kündigt immer wieder an, als Guide zu kommen, und kommt dann doch nicht (Gelbensande, Torfhaus, Greifswald). Adam gab sich einmal bei einer Passantin selbst als „Meister Proper TV“ aus und schenkte ihr einen Allzweckreiniger. 2018 nennt Adam ihn „einen der Gründe, warum SkylineTV LIVE läuft“, weil er die Kosten stark unterstützt. Am 13. September 2018 spendet er in Trier 1000 €, laut Wiki die bis dahin höchste Einzelspende. Am 1. August 2019 kommt er in Gifhorn wirklich, laut Wiki zum ersten Mal als Guide. Die Absage 2017 hatte einen medizinischen Grund **[kein Gag: Gesundheit]**. Der Nick ist eine echte Marke **[Marke: nur als Fakt]**.
+„Meister Proper“ ist ein Spender-Nick, kein echter Name. Er wurde 2017 zum Running Gag: Am 3. August bietet er sich in Bad Kreuznach als Guide für Gelbensande an, danach kündigt er sich immer wieder an und kommt dann doch nicht (Gelbensande, Torfhaus, Greifswald). Adam gab sich einmal bei einer Passantin selbst als „Meister Proper TV“ aus und schenkte ihr einen Allzweckreiniger. 2018 nennt Adam ihn „einen der Gründe, warum SkylineTV LIVE läuft“, weil er die Kosten stark unterstützt. Am 13. September 2018 spendet er in Trier 1000 €, laut Wiki die bis dahin höchste Einzelspende. Am 1. August 2019 kommt er in Gifhorn wirklich, laut Wiki zum ersten Mal als Guide. Die Absage 2017 hatte einen medizinischen Grund **[kein Gag: Gesundheit]**. Der Nick ist eine echte Marke **[Marke: nur als Fakt]**.
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14213 · Bad Kreuznach, hier beginnt die Geschichte vom Guide, der nicht kommt. Meister Proper schreibt: „Ihr könnt mich als Guide für Gelbensande eintragen.“ – „Ja, gerne.“ Eine Woche später wartet Adam dort vergeblich
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13941 · Bad Kreuznach: „Danke, Meister Proper, für den vierstelligen Betrag mit Komma.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13503 · Bad Kreuznach: „Ich kann jetzt einfach nichts anderes machen, außer diese Knallerbsen zerdrücken aus Freude.“
 - 2017-08-10 · https://youtu.be/1Nlgg8Q7lFk?t=48 · Meister Proper wollte in Gelbensande um 19:30 dazustoßen, Adam startet ohne ihn
 - 2017-08-10 · https://youtu.be/1Nlgg8Q7lFk?t=910 · Gelbensande, 10.8.2017, Adams „ernsthafte Theorie“: Der echte habe nicht gekonnt „und alles andere ist fake“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7549 · Gelbensande, 10.8.2017: Er hatte „ursprünglich tatsächlich erwähnt, dass er hier Urlaub macht für zwei Wochen“
@@ -315,8 +319,8 @@ Bittersweet ist ein Chat-Name. Er war 2017 Guide in Dresden und ersteigerte „e
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=180 · Bamberg, 31.8.2017, sein Wunschort: „wo CF wohnt, nur ohne CF und ohne Sprachstudio“
 
 ### Chris 86/87 und Spenden-Chris
-Ein Großspender mit Jahreszahl im Nick. Adam wusste nie, ob er „86“ oder „87“ heißt, und ging deshalb immer mehr Jahreszahlen durch (bis 1995). Adam machte einen Clip über ihn und nennt ihn einen der Hauptgründe für Full HD. Er packte versiegelte Quiz-Umschläge mit Geld. Ob „Spenden-Chris“ und „User Chris“ mit 140 € dieselbe Person sind, bleibt offen.
-- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7371 · User Chris spendet viel, gehört „automatisch zu Freunde der Familie“, 140 €
+Ein Großspender mit Jahreszahl im Nick. Adam wusste nie, ob er „86“ oder „87“ heißt, und ging deshalb immer mehr Jahreszahlen durch (bis 1995). Adam machte einen Clip über ihn und nennt ihn einen der Hauptgründe für Full HD. Er packte versiegelte Quiz-Umschläge mit Geld. Ob „Spenden-Chris“ und „User Chris“ aus Bad Kreuznach dieselbe Person sind, bleibt offen.
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7371 · Bad Kreuznach: „Chris ist ein Freund der Familie. Weil er viel spendet, natürlich ist er dann automatisch ein Freund der Familie.“ Er hat gerade für Wuppertal geboten, 40 oder 140 Euro, da sind sich die Abschriften nicht einig
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9764 · „Spenden-Chris“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=797 · „nach jahrelangen Spenden habe ich gemerkt, dass er eigentlich 87 heißt“; Quiz-Umschläge
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=2281 · Running Gag „Chris 86 87 88 89“, Clip vorbereitet
@@ -434,6 +438,7 @@ Elten schreibt schon in den ersten Streams als „Elten Power“ im Chat. Zum Ge
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7039 · Hannover, 22.6.2017, Elten steht jetzt neben Adam: „jetzt auch ohne Delay“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=8113 · Hannover, 22.6.2017: „Elten Power hat ein Gesicht, ja.“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=11427 · Hannover, 22.6.2017: „Ich sehe vielleicht ein bisschen aus wie Elton.“ – „Nee, nicht Elton.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=12787 · Bad Kreuznach, Elten hätte im Frühjahr nie gedacht, dass Adam „auf solche Spendensummen kommt“. Adam: „Sagt wer? Holger Kreymeier?“ … „Achso, sorry, ich hab mich vertan.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=2065 · Saarbrücken, 4.1.2018, Auftrag aus dem Chat: „Sissi soll mal aus dem Regal neben ihr die fünfte CD aus der dritten Reihe zeigen.“
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=283 · DreamHack Hannover, 17.12.2022: laut Adam „der allererste Zuschauer“
 - 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=16 · Hannover, 16.6.2024: kommt im T-Shirt „Erfinder von Scambetrug“
@@ -727,6 +732,25 @@ Wiederkehrende Gesichter auf Events: das Zauberer-Team GG Magic (Madhu, Daniel, 
 - 2023-07-30 · https://youtu.be/jSAhkodse5Q?t=1099 · Simon: „jetzt kriegst du die Leute, wie sie natürlich sind“
 - 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=511 · „der Simon macht ein Bild von mir … ich tue so, als wenn ich irgendwas moderieren würde“
 - 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=40 · GG Magic: Zauberer 1,98 m, inzwischen sechs Zauberer
+
+### „Hast du denn so eine Art Ladenhüter?“: zu Besuch bei Paul Ripke
+Der Fotograf Paul Ripke lädt Adam über den Chat zu sich nach Newport Beach bei Los Angeles ein. Am 7.1.2022 bekommt Adam dort erst Kleidung, dann ein Elektrofahrrad und zum Schluss ein ganzes Auto angeboten, und sein Gastgeber nimmt alles viel lockerer als er.
+- 2022-01-07 · https://skylinetv.live/wiki/index.php?title=07.01.2022_Los_Angeles_-_Paul_Ripke_in_Newport_Beach_besuchen · Ripke bietet im Chat selbst an, dass Adam vorbeikommt. Er zeigt ihm seinen Laden, macht mit ihm eine Tour an der Küste und lässt ihn am Ende allein mit seinem Auto zu einem sehr alten Schnellrestaurant fahren
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=2 · Zuerst geht es um die Getränke: „Kaffee trinke ich halt nicht. Hast du Tee oder Kakao oder sowas?“ – „Immer wenn ich Kakao trinke, bin ich zwölf.“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=46 · Ripke empfängt ihn sehr bequem gekleidet und muss sich fragen lassen: „Warum hast du einen Schlafanzug an? Du hast Besuch.“ Adam nennt das „flauschig unterwegs“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=71 · Ripke will ihm Kleidung schenken, und Adam bleibt bescheiden: „ich will dir natürlich auch irgendwie entgegenkommen. Hast du denn so eine Art Ladenhüter?“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=166 · Adam malt sich aus, wie nach jeder Bestellung jemand zum Regal geht und den Karton packt: „Kann man sich das so romantisch vorstellen“? Ripke ist unsicher: „Ist das Ironie oder ernst?“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=278 · Ripke spricht an seinem Podcast-Mikrofon Werbung für Adam: „Wenn dir mal langweilig ist, komm vorbei zu Skyline Live TV“, dort gehe es an Orte, „wo du nur in deinen Träumen hinkommst“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=333 · Ripkes Podcast lief sogar im Fernsehen. Adam: „ich hab das dann sogar gesehen, aber es hat mich einfach nicht interessiert, wer das gemacht hat“ – „Das ist okay.“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=357 · Über seine berühmten Bilder von der Fußball-WM in Rio: „ich bin ja nicht Weltmeister geworden, ich habe Fotos gemacht davon“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=429 · Ripke richtet lieber die Technik ein, als selbst zu streamen. Adam: „so ging es mir vor ein paar Jahren auch. Und dann habe ich noch einen Idioten gesucht“, der sich vor die Kamera stellt. Gefunden hat er keinen, „dann hab ich das selbst gemacht“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=469 · Das Schaufenster ist von außen ein Spiegel, und die beiden beobachten ein Pärchen davor wie in einem Tierfilm: „Sie sind darauf vorbereitet, die Tür aufzumachen. Was dann passiert, wissen sie nicht.“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=582 · Adam probiert das Elektrofahrrad aus: „Außer Kontrolle!“ … „Oh Gott, ich hab vergessen loszulassen“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=616 · „Machst du Gewinn mit deinem Shop, bei dem du Sachen verschenkst?“ – „Mach Gewinn mit meiner Marke.“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=634 · Dann bekommt er auch noch das Auto: „Wer ist denn da überhaupt versichert da drauf?“ – „Was ist denn schon versichert?“ Ripkes einzige Bitte: „mach laute Musik, das ist echt wichtig. Ich hab einen Ruf zu verlieren hier in der Nachbarschaft“
+- 2022-01-07 · https://youtu.be/8JEVx0MEb7U?t=666 · Eine Rückfahrkamera gibt es nicht, also fährt Adam „nach Gefühl bei so großen Fahrzeugen“ – „Das ist kein großes Fahrzeug, es geht da rein und jetzt fahr los.“
+- 2022-02-24 · https://skylinetv.live/wiki/index.php?title=24.02.2022_Weiberfastnacht_in_K%C3%B6ln · Köln, 24.2.2022: Adam trifft Leute, die ihn durch Paul Ripke und die Reise in die USA kennen
+- 2022-03-09 · https://skylinetv.live/wiki/index.php?title=09.03.2022_Monaco_und_Nizza · Monaco, 9.3.2022: Adam trägt den Kapuzenpullover, den Ripke ihm geschenkt hat
 
 ### Weitere Kollegen mit mehreren Auftritten
 - 2023-07-30 · https://youtu.be/lmAkhQf6urA?t=264 · Marc Eggers im Interview; 2023 erneut (MgUPK4Bo2OQ 21:28)
