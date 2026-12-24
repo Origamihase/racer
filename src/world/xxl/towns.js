@@ -29,6 +29,7 @@ import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
+import { ladenWunsch } from '../kit/ladenwahl.js';
 import { vorstadtWunsch } from './vorstadt.js';
 import { inHuelle, ohneWurf } from '../../util.js';
 import { Raten } from './raten.js';
@@ -92,7 +93,8 @@ export function islandOf(sec) {
  * Plan des Orts einer Ortsdurchfahrt: für denselben Ort immer derselbe (der Zufall hängt am Ort), mit dem Namen der
  * Karte, wie ihn die Ortstafel zeigt (die stellt der Schilderplan, signplan.js), und seinem Hauptbrunnen (goalKind)
  * auf der Insel des Straßenbaus bzw., wo die Fahrt beginnt, auf dem Platz rechts kurz vor dem Wagen.
- * markt: Weihnachtsmarktzeit (Towns.marktzeit), dann steht auf den Plätzen von data-weihnachtsmarkt.js einer; '': keiner.
+ * markt: Weihnachtsmarktzeit (Towns.marktzeit), dann steht auf den Plätzen von data-weihnachtsmarkt.js einer; sonst ('')
+ * steht dort wie überall ein Laden. null: keins von beiden, auch keine Parklücke (für Vergleiche der Prüfstände).
  */
 export function townPlan(K, sec, markt = '') {
   return K.planTown(places[sec.place], ortsWunsch(sec, markt));
@@ -117,7 +119,9 @@ function ortsWunsch(sec, markt) {
   if (kg) for (const pol of automatFrei(kg)) poles.push(pol);
   // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
   const river = riverOfSec(sec, places);
-  const bucht = buchtOf(sec, 'winter');
+  const wunsch = markt === null ? null : marktWunsch(sec, markt);
+  // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
+  const imAdvent = marktOf(p) && buchtOf(sec);
   return {
     len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
@@ -131,20 +135,20 @@ function ortsWunsch(sec, markt) {
     // Platz im Streifen bleibt frei
     ...(poles.length ? { poles } : {}),
     ...(river ? { river } : {}),
-    ...(markt ? { markt: marktWunsch(sec, markt) } : {}),
-    // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
-    ...(bucht ? { marktBucht: bucht.s1 - sec.s0 } : {}),
+    ...(wunsch ? { markt: wunsch } : {}),
+    ...(imAdvent ? { marktBucht: imAdvent.s1 - sec.s0 } : {}),
   };
 }
 /**
- * Der Weihnachtsmarkt des Orts von sec für den Ortsplaner (marktOf), dazu seine Parklücke (plan.js buchtOf) in
- * Ortskoordinaten. sicht: Vor ihr parkt kein Auto, es verdeckte den Hausmeister von La Famila.
+ * Was am Brunnenplatz des Orts von sec an der Parklücke steht, für den Ortsplaner: zur Weihnachtsmarktzeit zeit der Markt
+ * (marktOf), sonst ein Laden (ladenWunsch), dazu die Parklücke (plan.js buchtOf) in Ortskoordinaten. sicht: Vor ihr parkt
+ * kein Auto, es verdeckte den Hausmeister von La Famila.
  */
 function marktWunsch(sec, zeit) {
-  const markt = marktOf(places[sec.place], zeit);
-  const b = buchtOf(sec, zeit);
-  if (markt && b) markt.bucht = { u0: b.s0 - sec.s0, u1: b.s1 - sec.s0, rand: BUCHT_RAND, sicht: !!laFamilaOf(sec) };
-  return markt;
+  const b = buchtOf(sec);
+  if (!b) return null;
+  const bucht = { u0: b.s0 - sec.s0, u1: b.s1 - sec.s0, rand: BUCHT_RAND, sicht: !!laFamilaOf(sec) };
+  return { ...(marktOf(places[sec.place], zeit) ?? ladenWunsch(places[sec.place])), bucht };
 }
 
 /**

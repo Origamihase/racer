@@ -27,7 +27,7 @@ export const LADEN_ARTEN = {
   shopDoner: { ein: 'ein Imbiss', name: 'Imbiss', teil: 2 },
   shopPizza: { ein: 'eine Pizzeria', name: 'Pizzeria', teil: 2 },
   shopElectro: { ein: 'ein Elektroladen', name: 'Elektroladen', teil: 2 },
-  andenken: { ein: 'ein Andenkenstand', name: 'Andenken', teil: 1, kueste: true, lettern: true },
+  andenken: { ein: 'ein Andenkenstand', name: 'Andenken', teil: 3, kueste: true, lettern: true },
   scambetrug: { ein: 'ein Stand mit Scambetrugstüten', name: 'Scambetrugstüten', teil: 3, lettern: true },
 };
 
