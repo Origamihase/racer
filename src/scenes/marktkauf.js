@@ -184,7 +184,7 @@ export function mkStop() {
   }
   r.rahmen?.removeFromParent();
   for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = null;
-  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null });
+  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, sp: 1 });
   m.tesla.adam.root.visible = true;
 }
 

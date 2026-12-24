@@ -1,6 +1,7 @@
 // Die Parklücke hinter dem Brunnenplatz (world/xxl/marktbucht.js) im Ortsplan: was auf dem Platz im Weg steht, was in der
 // Lücke stünde, die geparkten Autos davor und dahinter und das Parkschild. Rein rechnerisch und für beide gleich, die dort
 // stehen können: im Advent der Weihnachtsmarkt (weihnachtsmarkt-plan.js), sonst ein Laden (platzladen-plan.js).
+import { aehnlich } from './parkreihe.js';
 
 /** Boden: Darauf darf alles stehen */
 export const BODEN = /^(pavement|plaza|lawn)/;
@@ -15,11 +16,12 @@ export const LATERNEN = 0.45;
 const PARKEN = { vor: 0.5, d: 1.35, suche: 1.6 };
 // Geparkte Autos auf dem Streifen am Bordstein. aussen: So weit hinter ihm ist ihre rechte Seite – weiter rechts geht, wer
 // einen Hund an der Leine hat (layout.js planWalkers). Eines steht vor der Parklücke, noch am Platz, wo niemand geht:
-// platz – dort etwas weiter rechts, so bleibt beim Einlenken mehr Luft, rand – so dicht an der Lücke, ab – sein Heck
+// platz – dort etwas weiter rechts, so bleibt beim Einlenken mehr Luft (weiter als 2,16 m steht im Ort keines), rand – so dicht an der Lücke, ab – sein Heck
 // frühestens so weit hinter der Mitte des Platzes (davor steht noch eine Laterne des Brunnens). Dahinter eines gleich hinter
 // ihr (höchstens nah Meter) und weitere, bis dort mit denen des Orts auf bis Metern wenigstens dahinter stehen. abstand:
-// zwischen zweien, tor: so weit neben einer Einfahrt
-const AUTOS = { aussen: 2.1, platz: 2.18, rand: 0.2, ab: 6.3, vor: ['carSmall', 'carCompact'], alle: ['carSmall', 'carCompact', 'carCompact', 'carEstate', 'carSedan', 'carVan'], nah: 3, dahinter: 2, bis: 30, abstand: [1, 2], tor: 0.5 };
+// zwischen zweien, tor: so weit neben einer Einfahrt, luft: so weit bis
+// zu einem Auto des Orts, bunt: So viele Meter weit steht unter den zwei nächsten auf jeder Seite keines in einem ähnlichen Lack
+const AUTOS = { aussen: 2.1, platz: 2.15, rand: 0.2, ab: 6.3, vor: ['carSmall', 'carCompact'], alle: ['carSmall', 'carCompact', 'carCompact', 'carEstate', 'carSedan', 'carVan'], nah: 3, dahinter: 2, bis: 30, abstand: [1, 2], tor: 0.5, luft: 0.75, bunt: 40 };
 /** Die Autos, nach deren Maßen buchtPlan fragt (für den Vorlauf in layout.js planOrt). */
 export const BUCHT_AUTOS = new Set(AUTOS.alle);
 
@@ -111,7 +113,16 @@ export function buchtPlan(plan, bucht, { platz, h, schild, kleid, unten, gehalte
     const { w, d } = infoOf(name);
     const u1 = u + d;
     if (strasse.leer.some((q) => q.side > 0 && u < q.u1 + AUTOS.tor && u1 > q.u0 - AUTOS.tor)) return null;
-    const it = add(name, sx(1, aussen - w / 2), top, -(u + u1) / 2, Math.PI, kleid(name));
+    const lack = kleid(name);
+    const [z, weit] = [-(u + u1) / 2, (q) => Math.abs(q.z + (u + u1) / 2)];
+    const reihe = plan.items.filter((q) => infoOf(q.name).kind === 'car' && q.x > sx(1, 0) && weit(q) < AUTOS.bunt).sort((p, q) => weit(p) - weit(q));
+    if (reihe.some((q) => weit(q) < (infoOf(q.name).d + d) / 2 + AUTOS.luft)) return null;
+    const bunt = reihe.filter((q) => q.name !== 'carDelivery');
+    const nahe = [...bunt.filter((q) => q.z > z).slice(0, 2), ...bunt.filter((q) => q.z <= z).slice(0, 2)];
+    const { tints } = infoOf(name);
+    const ab = tints.indexOf(lack.tint);
+    const tint = [...tints.slice(ab), ...tints.slice(0, ab)].find((t) => !nahe.some((q) => aehnlich(q.tint, t))) ?? lack.tint;
+    const it = add(name, sx(1, aussen - w / 2), top, z, Math.PI, { ...lack, tint });
     const b = aabb(it.fp);
     const rundum = [b[0], b[1], b[2] - LUFT, b[3] + LUFT];
     if (amRand.some((q) => touches(q, rundum)) || !h.frei(it)) {
