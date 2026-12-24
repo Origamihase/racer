@@ -648,8 +648,8 @@ export const CHAT = {
     'Kanalpunkte gespart. Wann kommt die nächste Wette? 🎲', '[offen] Das Ziel stabilisiert sich … oder auch nicht',
     'Cap mit live drauf, also ist es live ✅', '[ab] Nächste Raststätte: ist der Pizzaautomat wieder defekt? 🍕',
     'erster stream für mich. wie bietet man aufs navi? unten im panel?',
-    '[offen] Überbotenes Geld ist weg. Sind ja Spenden 😂', 'Das Lenkrad ist größer als Mini Adam', 'OMI guckt so lieb',
-    'Wann wieder Drohne?', '[faehrt] Supercharger wann?', '15 SIM-Karten an Bord und mein Handy hat 4 % 😅',
+    '[offen] Überbotenes Geld ist weg. Sind ja Spenden 😂', 'Das Lenkrad ist größer als Mini Adam', '[cockpit] OMI guckt so lieb',
+    '[cockpit] Wann wieder Drohne?', '[faehrt] Supercharger wann?', '15 SIM-Karten an Bord und mein Handy hat 4 % 😅',
     'Chat, benehmt euch, Gifhorn liest mit', '[spaet] Ich sollte schlafen. Gibt es nicht samstags den Schlaf-Stream? 😴',
     '[netz] Nur zehn Sekunden Delay, Profi-Technik 👌', 'Bin kurz stilles Wasser holen. Ohne Kohlensäure, wie Adam 💧',
     '[ort] Frag mal jemanden, ob er gerne Äpfel mag 🍎', 'Danke fürs Vorlesen, Sprachstudio! 🎧',
@@ -951,7 +951,7 @@ export const CHAT = {
   // ein Funkloch, aber die Satellitenschüssel ist an Bord
   satellit: ['Satellit sei Dank: kein Funkloch 🛰️', 'Bild bleibt stabil ✔️', 'Schüssel 🔥'],
   frog: ['🐸', '🐸🐸', 'Frosch!', '🐸 HDMI-Kabel?', 'Wackel mal am Kabel'],
-  blitzer: ['📸', '„Ich bin berühmt, wollen Sie ein Foto mit mir?“ 📸', 'Das Foto kommt in einen Rahmen',
+  blitzer: ['📸', '„Ich bin berühmt. Wollen Sie ein Foto machen von mir?“ 📸', 'Das Foto kommt in einen Rahmen',
     'Tschüss, du Betrüger!', 'Teures Selfie'],
   // nach einem Blitz stichelt ab und zu jemand: ohne Radarwarner mit einem Wink zum Shop, mit ihm erst recht
   radarFehlt: ['Ein Radarwarner hätte jetzt gepiept', 'Im Shop gibt es Radarwarner 😏', 'Radarwarner wann? 📟',
@@ -961,7 +961,7 @@ export const CHAT = {
   elefant: ['Elefantenrennen 🐘🐘', 'Das dauert…', 'Überholverbot wann?', 'Die stehen ja fast'],
   // Mini Adam legt auf der Autobahn den Rückwärtsgang ein
   rueckwaerts: ['Retourgang! Endlich 🎉', 'Rückwärts?! 😂', 'Moonwalk im Tesla 🕺', 'Einmal zurückspulen bitte ⏪',
-    'Hast du was vergessen? 😅', 'Rückfahrkamera an, Chat schaut mit 📹', 'Adam parkt auf der Autobahn ein 🅿️',
+    'Hast du was vergessen? 😅', '[cockpit] Rückfahrkamera an, Chat schaut mit 📹', 'Adam parkt auf der Autobahn ein 🅿️',
     'Rückwärts ist auch eine Richtung 😄'],
   // nach dem Wololo (Aktion): die Mönchsplage von der Gamescom LAN (siehe AKTIONEN)
   // nach „Hey OMI“ (Aktion, HEY_OMI): „Wer trollt, der fliegt!“ ist der Titel des Clips vom 02.08.2024
@@ -1227,7 +1227,9 @@ export const STUDIO = {
   keineGebote: 'Keine Gebote mehr. Niemand bietet für ein neues Navi-Ziel. Der Stream ist zu Ende.',
   levels: [
     [
-      'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN, alle bleiben dran.',
+      // (ohne „alle bleiben dran“: So schlecht gelaunt, verliert der Stream je halbe Minute rund 6 % seiner Zuschauer,
+      // Code-Audit 11 R74-A2, 24.12.2026)
+      'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN.',
       'Im Chat ist die Luft raus. Ein schöner Moment, und alle sind wieder da.',
       'Der Chat schmollt ein bisschen. Er meint es aber nicht böse.',
       'Gerade jubelt kaum jemand. Die meisten holen sich wohl Bananensaft.',

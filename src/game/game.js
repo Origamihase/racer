@@ -231,6 +231,8 @@ export class Game {
     this.onRouteMark = () => {};
     // ein kurzer Impuls am Gamepad oder Handy (main.js: input.rumble) – Stärke 0 … 1, Dauer in ms
     this.onFeel = () => {};
+    // die Fahrt ist von der Drohne aus zu sehen (main.js zeigeAnsicht), nicht aus dem Cockpit
+    this.drohne = false;
   }
 
   /** Der laufende Ladestopp (akku.js start) oder null: Szenen, Ereignisse und Gags ruhen, solange er läuft. */
@@ -390,6 +392,8 @@ export class Game {
     // Zuschauer-Spitze der Statistik daneben. Code-Audit 11 R26-Z2, 19.12.2026: Ein Wert je Schritt verfehlte sie, und der
     // Abspann nannte an der Kurve „Spitze 29.439“, in der Statistik „Zuschauer-Spitze 29.617“)
     this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0, max: 0 };
+    // die Zuschauerzahl der letzten halben Minute, je Sekunde ein Eintrag (stream.js merkeZuschauer): Steht sie gerade?
+    this.pegel = [];
     this.recordShown = false;
     this.lastHorn = -99;
     // die haarscharfen Manöver der letzten MANOEUVRE.window Sekunden (Spielzeit), für die Serie
@@ -998,10 +1002,13 @@ export class Game {
    * letzten ANSAGE.sperre Sekunden gesagt hat, sonst der, der am längsten her ist; mit schweigen dann lieber keiner (null).
    * (Code-Audit 11 R64-A9, 22.12.2026: Sie zog blind aus drei Sätzen. Nach dem dritten Rempler kam in jeder dritten
    * Fahrt derselbe wie nach dem zweiten, und wer jede Kurve zu schnell nahm, hörte alle 25 Sekunden einen von drei
-   * Hinweisen.)
+   * Hinweisen. R75-A2, 24.12.2026: „Der Tesla sammelt Andenken, jetzt auch rechts“ sagte sie auch, wenn die rechte Seite
+   * schon verschrammt war.)
    */
   schadenSatz(kind, zone, schweigen = false) {
-    return damageLine(kind, zone, Math.random, { gesagt: this.omiGesagt, t: this.t, sperre: ANSAGE.sperre, schweigen });
+    // (zone ist die Seite der Simulation, der Schaden sitzt an der Seite des Wagens: Player.wagenSeite)
+    const stufe = this.player.damage.zones[this.player.wagenSeite(zone)];
+    return damageLine(kind, zone, Math.random, { gesagt: this.omiGesagt, t: this.t, sperre: ANSAGE.sperre, schweigen }, stufe);
   }
 
   /**

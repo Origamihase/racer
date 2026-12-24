@@ -17,8 +17,11 @@
 //      Schlüssel nur einmal: Wer den Shader ändert und den Schlüssel stehen lässt, gibt seine Änderung an fremde
 //      Materialien weiter oder verliert sie, je nachdem, welches zuerst im Bild war („Grafik, Teil 2“, 22.12.2026: So
 //      hätten Schilder das Korn des Asphalts bekommen).
+//   5. Kein Shader rechnet etwas, dessen Ergebnis die Norm offen lässt (GLSL ES 3.00): smoothstep mit vertauschten Kanten
+//      und pow mit einer Basis, die unter 0 rutschen kann.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import * as espree from 'espree';
 
 let failed = 0;
 const ok = (cond, msg) => {
@@ -219,8 +222,91 @@ for (const [key, texte] of programme) {
 }
 ok(programme.size >= 20 && !gleich([{ text: 'a' }, { text: 'b' }]), `nur ${programme.size} Schlüssel gefunden, oder der Vergleich schlägt nie an`);
 
+// --- 5. Nichts, was die Norm offen lässt ----------------------------------------------------------------------------
+// (Code-Audit 11 R75-A1, 24.12.2026: Neunmal stand smoothstep( 1.0, 0.9, x ) statt 1.0 - smoothstep( 0.9, 1.0, x ), und der
+// Saum der Wolken rechnete pow( 1.0 - dot, 3.0 ) aus zwei Einheitsvektoren: Gerundet ist ihr Produkt manchmal ein Haar
+// größer als 1, die Basis dann unter 0, und das Ergebnis darf jede Grafikkarte wählen, auch „keine Zahl“.)
+// GLSL steht in src/ in Template-Strings. Eine Lücke ${…} zählt als Name, gleicher Ausdruck gleicher Name.
+/** Die Texte einer Datei, in denen GLSL stehen kann: [{ text, zeile }]. */
+function texte(code) {
+  const out = [];
+  const namen = new Map(); // Ausdruck einer Lücke → ihr Name
+  const luecke = (e) => {
+    if (!e) return '';
+    const s = code.slice(e.start, e.end);
+    if (!namen.has(s)) namen.set(s, `L${namen.size}_${s.replace(/\W+/g, '_')}`);
+    return namen.get(s);
+  };
+  (function geh(k) {
+    if (!k || typeof k !== 'object') return;
+    if (Array.isArray(k)) return void k.forEach(geh);
+    if (k.type === 'TemplateLiteral') {
+      out.push({ text: k.quasis.map((q, i) => q.value.raw + luecke(k.expressions[i])).join(''), zeile: k.loc.start.line });
+    } else if (k.type === 'Literal' && typeof k.value === 'string') out.push({ text: k.value, zeile: k.loc.start.line });
+    for (const w in k) if (w !== 'loc') geh(k[w]);
+  })(espree.parse(code, { ecmaVersion: 'latest', sourceType: 'module', loc: true, range: false }).body);
+  return out;
+}
+/** Die Argumente des Aufrufs, dessen Klammer vor i aufgeht. */
+function argumente(text, i) {
+  const args = [''];
+  for (let tiefe = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === ',' && !tiefe) {
+      args.push('');
+      continue;
+    }
+    if (c === '(' || c === '[') tiefe++;
+    else if ((c === ')' || c === ']') && --tiefe < 0) break;
+    args[args.length - 1] += c;
+  }
+  return args.map((a) => a.trim());
+}
+// Ein Ausdruck mit Namen, die zwischen 0 und 1 liegen: gleicher Name, gleicher Wert; k würfelt sie neu
+const namenswert = (name, k) => {
+  let h = k * 7919;
+  for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return (h % 997) / 997 + 0.001;
+};
+const RECHNET = { mix: (a, b, t) => a + (b - a) * t, max: Math.max, min: Math.min, abs: Math.abs, sqrt: Math.sqrt, float: (a) => a };
+function wert(ausdruck, k) {
+  const js = ausdruck.replace(/\b[A-Za-z_]\w*(?:\.\w+|\[[^\]]*\])*(\s*\()?/g, (n, klammer) => (klammer ? `f(${JSON.stringify(n.slice(0, -klammer.length).trim())})(` : String(namenswert(n, k))));
+  return new Function('f', `return ${js};`)((name) => RECHNET[name] || ((...a) => namenswert(name + a.join(), k)));
+}
+/** Was an einem Aufruf offen bleibt (null: nichts). */
+function offen(name, args) {
+  if (name === 'pow') return /-|\bdot\s*\(/.test(args[0]) && !/^(max|clamp|saturate|abs)\s*\(/.test(args[0]) ? 'die Basis kann unter 0 rutschen' : null;
+  // (vec2( a, b ) gegen vec2( c, d ): jede Stelle für sich)
+  const teile = args.slice(0, 2).map((a) => (/^vec[234]\s*\(/.test(a) ? argumente(a, a.indexOf('(') + 1) : [a]));
+  const verkehrt = teile[0].some((a, i) => [1, 2, 3, 4, 5, 6, 7, 8].every((k) => wert(a, k) >= wert(teile[1][i] ?? teile[1][0], k)));
+  return verkehrt ? 'Kante 0 liegt nicht unter Kante 1' : null;
+}
+const suche = (text) => [...text.matchAll(/(?<![\w.])(smoothstep|pow)\s*\(/g)].map((m) => {
+  const args = argumente(text, m.index + m[0].length);
+  return { name: m[1], args, vor: text.slice(0, m.index), was: offen(m[1], args) };
+});
+const gefunden = { smoothstep: 0, pow: 0 };
+for (const d of dateien) {
+  const code = readFileSync(SRC_DIR + d, 'utf8');
+  if (!/\b(smoothstep|pow)\s*\(/.test(code)) continue;
+  for (const { text, zeile } of texte(code)) {
+    for (const { name, args, vor, was } of suche(text)) {
+      gefunden[name]++;
+      ok(!was, `src/${d}:${zeile + vor.split('\n').length - 1}: ${name}( ${args.join(', ')} ) – ${was}`);
+    }
+  }
+}
+ok(gefunden.smoothstep >= 200 && gefunden.pow >= 15, `nur ${gefunden.smoothstep} smoothstep und ${gefunden.pow} pow im GLSL-Text gefunden`);
+// (Gegenproben: so stand es da, und so ist es richtig)
+for (const [text, soll] of [
+  ['smoothstep( 1.0, 0.9, rr )', 1], ['smoothstep(aa, -aa, d)', 1], ['smoothstep(r, r * 0.55, length(dv))', 1], ['smoothstep( L_f + 0.5 * weich, L_f - 0.5 * weich, t )', 1],
+  ['smoothstep( vec2( 0.8, 0.2 ), vec2( 0.9, 0.0 ), p )', 1], ['pow(1.0 - max(0.0, -dot(nn, v)), 3.0)', 1], ['pow( dot( n, h ), 8.0 )', 1],
+  ['1.0 - smoothstep( 0.9, 1.0, rr )', 0], ['smoothstep(-aa, aa, d)', 0], ['smoothstep( 0.0, mix( rand, fern, max( - blick, 0.0 ) ), uv.y )', 0], ['smoothstep(uRoofY[i] - 0.3, uRoofY[i], h)', 0],
+  ['pow( max( dot( n, h ), 0.0 ), 8.0 )', 0], ['pow(c, 2.0 * p - 1.0)', 0],
+]) ok(!!suche(text)[0].was === !!soll, `Gegenprobe „${text}“ ${soll ? 'fällt nicht auf' : 'gilt als offen'}`);
+
 if (failed) {
   console.error(`shadermuster-test: ${failed} Fehler`);
   process.exit(1);
 }
-console.log(`shadermuster-test: ${materialien.size} Materialien von ${gelaufen.size} Stellen und die Bausteine von ${bausteinModule.length} Modulen, ${aufrufe.size} Stellen mit ${ersetzungen} Ersetzungen – jede trifft`);
+console.log(`shadermuster-test: ${materialien.size} Materialien von ${gelaufen.size} Stellen und die Bausteine von ${bausteinModule.length} Modulen, ${aufrufe.size} Stellen mit ${ersetzungen} Ersetzungen – jede trifft; ${gefunden.smoothstep} smoothstep und ${gefunden.pow} pow, keins offen`);

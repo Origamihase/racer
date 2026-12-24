@@ -33,6 +33,11 @@ const CHAT_PACE = [1.3, 1.12, 1, 0.92, 0.85];
 // Still ist es im Chat (chatStill), wenn die Zuschauer in den letzten sekunden Sekunden höchstens zeilen Zeilen geschrieben
 // haben. (Im Mittel sind es sechs, wenn die Stimmung im Keller ist, und acht bei bester Laune)
 export const STILL = { zeilen: 5, sekunden: 10 };
+// Die Zuschauerzahl steht (zuschauerStabil), wenn sie in den letzten sekunden Sekunden höchstens um den Anteil spanne
+// auseinanderlag und höchstens um den Anteil netto neben der Zahl davor liegt. (Nach einem großen Raid gehen seine Leute
+// wieder, minutenlang knapp fünf Prozent je halbe Minute. Gemessen in vier Streams zu 40 Minuten: So steht sie in einem
+// Sechstel der Zeit, in der Viertelstunde nach einem großen Raid in einem Zwanzigstel)
+export const STABIL = { sekunden: 30, spanne: 0.05, netto: 0.02 };
 // so lange leuchtet die Zuschauerzahl nach dem Höhepunkt einer Szene (hoehepunkt): Der Schub wächst gut sechs Sekunden lang
 const LEUCHTET = 8.6;
 // Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die höchste Zuschauerzahl seither,
@@ -92,6 +97,7 @@ export class StreamPart {
     this.updateTroedel(dt, d);
     for (const e of this.eco.update(dt, d)) this.onStream(e);
     this.viewers = this.eco.viewers;
+    this.merkeZuschauer();
     this.peakViewers = Math.max(this.peakViewers, this.viewers);
     this.stats.maxViewers = this.peakViewers;
     this.quote.max = Math.max(this.quote.max, this.viewers);
@@ -494,6 +500,33 @@ export class StreamPart {
   chatStill() {
     const z = this.zeilen;
     return z.length <= STILL.zeilen || this.t - z[0] > STILL.sekunden;
+  }
+
+  /** Je Sekunde Spielzeit die erste, die niedrigste und die höchste Zuschauerzahl, so weit zurück, wie STABIL schaut. */
+  merkeZuschauer() {
+    const n = this.viewers;
+    const s = Math.floor(this.t);
+    const jetzt = this.pegel.at(-1);
+    if (jetzt?.s === s) {
+      jetzt.tief = Math.min(jetzt.tief, n);
+      jetzt.hoch = Math.max(jetzt.hoch, n);
+      return;
+    }
+    this.pegel.push({ s, erste: n, tief: n, hoch: n });
+    while (this.pegel[0].s < s - STABIL.sekunden) this.pegel.shift();
+  }
+
+  /**
+   * Steht die Zuschauerzahl gerade (STABIL)? In der ersten halben Minute des Streams weiß das noch niemand.
+   * (Zuerst sah der Chat dafür in die Einschaltquote. Die merkt sich je fünf Sekunden nur die Spitze und kennt weder eine
+   * kurze Delle noch den angefangenen Schritt: Durchsicht von Codex an PR 454, 24.12.2026)
+   */
+  zuschauerStabil() {
+    const P = this.pegel;
+    if (!P.length || this.t - P[0].s < STABIL.sekunden) return false;
+    const tief = Math.min(this.viewers, ...P.map((p) => p.tief));
+    const hoch = Math.max(this.viewers, ...P.map((p) => p.hoch));
+    return hoch - tief <= STABIL.spanne * tief && Math.abs(this.viewers - P[0].erste) <= STABIL.netto * tief;
   }
 
   updateChat(dt, kappa = 0) {

@@ -524,9 +524,11 @@ const ok = (cond, msg) => {
 
 // --- 9. OMI nach Remplern und in Kurven ---------------------------------------------------------------------------
 {
-  // welcher Satz aus DAMAGE_LINES das ist: fertiger Text → Vorlage mit {wo} und {teil}
+  // welcher Satz aus DAMAGE_LINES das ist: fertiger Text → Vorlage mit {wo}, {teil} und {auch}
   const vorlage = new Map();
-  for (const [kind, list] of Object.entries(DAMAGE_LINES)) list.forEach((z, i) => ZONES.forEach((zone) => vorlage.set(damageLine(kind, zone, () => (i + 0.5) / list.length), z)));
+  for (const [kind, list] of Object.entries(DAMAGE_LINES)) {
+    list.forEach((z, i) => ZONES.forEach((zone) => [1, 2].forEach((stufe) => vorlage.set(damageLine(kind, zone, () => (i + 0.5) / list.length, null, stufe), z))));
+  }
   /** Ein Stream mit Remplern und zu schnellen Kurven; ersatz: OMIs Satz anders gezogen (Gegenprobe). */
   const stream = (seed, ersatz = null) => {
     const S = makeStream({ seed, endless: true, driver: DRIVERS.zuegig, upgrades: { polster: 2 } });
@@ -584,6 +586,21 @@ const ok = (cond, msg) => {
   ok(['first', 'more', 'last', 'repair', 'understeer'].every((k) => zahl[k] >= 3), `OMI: zu wenige Sätze, prüft der Abschnitt noch? (${JSON.stringify(zahl)})`);
   // Gegenprobe: blind gezogen wie vorher fällt es auf
   ok(zuFrueh(stream(1, (kind, zone) => damageLine(kind, zone))).length > 5, 'OMI: Die Gegenprobe mit blind gezogenen Sätzen fällt nicht auf');
+  // „Der Tesla sammelt Andenken, jetzt auch rechts“ nur, wenn die rechte Seite bis dahin heil war (R75-A2): vier Rempler,
+  // rechts, links, links, rechts, und nach jedem dieser Satz zur getroffenen Seite
+  {
+    const S = makeStream({ seed: 1, endless: true, driver: DRIVERS.zuegig, upgrades: { polster: 2 } });
+    const { game: g, p } = S;
+    const saetze = [1, -1, -1, 1].map((dx) => {
+      g.onCrash({ type: 'crash', car: { s: p.s, speed: p.speed, len: 4.6, w: 1.9, behavior: 'normal' }, lonOverlap: 3, latOverlap: 0.3, dx, ds: 0 });
+      // (von drei Sätzen kommt in drei Zügen jeder einmal)
+      g.omiGesagt.clear();
+      const satz = DAMAGE_LINES.more.map(() => g.schadenSatz('more', dx > 0 ? 'right' : 'left')).find((z) => /Andenken/.test(z));
+      S.step(3);
+      return satz.replace('Der Tesla sammelt Andenken, ', '');
+    });
+    ok(saetze.join(' ') === 'jetzt auch rechts. jetzt auch links. schon wieder links. schon wieder rechts.', `OMI: Andenken nach rechts, links, links, rechts: ${saetze.join(' ')}`);
+  }
   console.log(`OMI nach Remplern und in Kurven: ${JSON.stringify(zahl)}`);
 }
 

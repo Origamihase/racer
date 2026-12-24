@@ -84,7 +84,7 @@ export const MARKT_CHAT = {
   ],
   Krakau: [
     'Krakau 2017: der erste Weihnachtsmarkt von SkylineTV LIVE im Ausland 🎄🇵🇱', // Wiki 27.11. und 14.12.2017
-    'Schneeregen in Krakau, Adam als Wirt: „Heute den ganzen Tag 2 Grad, holen Stühle raus“ 🪑🥶', // p99TA1oYoVY 15:05
+    'Schneeregen in Krakau, Adam als Wirt: „… den ganzen Tag 2 Grad. Hol mal alle Stühle raus.“ 🪑🥶', // p99TA1oYoVY 15:05
   ],
   Gifhorn: [
     'Da steht er! „Kleinster Weihnachtsmarkt Deutschlands und einziger mit Full-HD-Livestream“ 🎄', // QFg1HIviH9Q 9:20

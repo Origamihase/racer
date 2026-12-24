@@ -987,43 +987,53 @@
   "stream_teile": [
    [
     0,
-    "2023-04-25"
+    "2023-04-25",
+    "Halsskov, Kopenhagen, Malmö (Dänemark, Schweden)"
    ],
    [
     358,
-    "2023-04-26"
+    "2023-04-26",
+    "Göteborg, Röttle (Schweden)"
    ],
    [
     786,
-    "2023-04-27"
+    "2023-04-27",
+    "Stockholm, Fähre nach Finnland (Schweden)"
    ],
    [
     1745,
-    "2023-04-28"
+    "2023-04-28",
+    "Helsinki, Turku (Finnland)"
    ],
    [
     2427,
-    "2023-04-29"
+    "2023-04-29",
+    "Oslo (Norwegen)"
    ],
    [
     3341,
-    "2023-04-30"
+    "2023-04-30",
+    "Stor-Elvdal, Trondheim (Norwegen)"
    ],
    [
     3794,
-    "2023-05-01"
+    "2023-05-01",
+    "Trondheim, Molde (Norwegen)"
    ],
    [
     4137,
-    "2023-05-02"
+    "2023-05-02",
+    "Hellesylt, Bergen (Norwegen)"
    ],
    [
     4818,
-    "2023-05-03"
+    "2023-05-03",
+    "Bergen, Halhjem (Norwegen)"
    ],
    [
     5956,
-    "2023-05-04"
+    "2023-05-04",
+    "Stavanger (Norwegen)"
    ]
   ],
   "ort": "Skandinavien-Tour: Halsskov, Kopenhagen, Malmö, Göteborg, Röttle, Stockholm, Helsinki, Turku, Oslo, Stor-Elvdal, Trondheim, Molde, Hellesylt, Bergen, Halhjem, Stavanger, Hirtshals, Haverslev (Dänemark, Schweden, Finnland, Norwegen)"

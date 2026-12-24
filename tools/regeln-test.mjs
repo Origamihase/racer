@@ -61,8 +61,8 @@ const REGELN = [
   },
   {
     name: 'Kein berichtigter Hörfehler kommt zurück',
-    warum: 'Zweites Lesen der Transkripte, 22.12.: So stand es in Archiv und Spiel, gesagt wurde in beiden Abschriften etwas anderes („weltweit der Flauschigkeit“, „Nee, Deutsche Autobahn“, „dass hier eskaliert wird“, „falsche Bude“ …), oder es sprach nicht Adam',
-    muster: /weltweit der Flüssigkeit|Autobahn ist ein Gott|aber 2\.?000 Autos|dass deeskaliert wird|Limousine Zwetschgen|Gummiband Country|Betrug, falscher Brunnen|Hallo hundert Leute|ich bin ein Unbekannter|Ein Kilo Gummibärchen|vernünftig auf Schienen|der tackert sich ein|Uhr auch einen Wecker|von dem Song Kiss“|Das ist Berg\.|wie ein Kinderclown|Adams erster Urlaub|Splash war Adam|Kinder schätzen Adam auf|Mate-Tee\? „ich liebe|Klopf, klopf und tschüss|Freistück sogar|„Hater-Schaf“|zwei Abos, vier Abos|Familienparkplatz|allein aus Cuxhaven|Adam mag grüne Äpfel|VIP für die Leute|Schirm-Qualität|wir fahren nach Amsterdam|Stufe 7 als Strafe|Folge sollte in Hannover|50 Aromen gleichzeitig|Seilbahn niemals“|der millionste Kunde|Mitleidskauf der letzten Tage“|\b22 Bahnüberg/i,
+    warum: 'Zweites Lesen der Transkripte, 22.12.: So stand es in Archiv und Spiel, gesagt wurde in beiden Abschriften etwas anderes („weltweit der Flauschigkeit“, „Nee, Deutsche Autobahn“, „dass hier eskaliert wird“, „falsche Bude“ …), oder es sprach nicht Adam. Am 24.12. kam dazu, was das Archiv seitdem berichtigt hat (Code-Audit 11 R75-A4): „nicht in Elend“ (das Dorf), „falsche Hose“, 2,14 € statt 14 €',
+    muster: /weltweit der Flüssigkeit|Autobahn ist ein Gott|aber 2\.?000 Autos|dass deeskaliert wird|Limousine Zwetschgen|Gummiband Country|Betrug, falscher Brunnen|Hallo hundert Leute|ich bin ein Unbekannter|Ein Kilo Gummibärchen|vernünftig auf Schienen|der tackert sich ein|Uhr auch einen Wecker|von dem Song Kiss“|Das ist Berg\.|wie ein Kinderclown|Adams erster Urlaub|Splash war Adam|Kinder schätzen Adam auf|Mate-Tee\? „ich liebe|Klopf, klopf und tschüss|Freistück sogar|„Hater-Schaf“|zwei Abos, vier Abos|Familienparkplatz|allein aus Cuxhaven|Adam mag grüne Äpfel|VIP für die Leute|Schirm-Qualität|wir fahren nach Amsterdam|Stufe 7 als Strafe|Folge sollte in Hannover|50 Aromen gleichzeitig|Seilbahn niemals“|der millionste Kunde|Mitleidskauf der letzten Tage“|\b22 Bahnüberg|nicht im Elend“|Adam falsche Route|Krimi-Stimme|Schwarze-Brunnen-Straße|Bad Kreuznach 3\b|Hochgondel|ganz knapp mit 8 Cent“ gewonnen|(?<![\d,])14 € waren in der Schweiz|20 \$ plus Steuern|Sprachstudio, Alarm an|Alten Zehner sogar|alles sehr einfach, aber es ist wunderschön|Eigentlich bin ich zwölf|was ich mich selbst frage|15er-Nuss, Lufthaken|jetzt 300 Zuschauer – Rekord|holen Stühle raus/i,
   },
   {
     name: 'Kein Satz mit traurigem Doppelsinn',
@@ -141,6 +141,11 @@ const REGELN = [
     warum: 'Crew-Liste des Eigentümers: König Knolli und BontanaBack; am 22.12. kam Scarbex dazu (src/game/grosse.js)',
     muster: /\bZar?bex|\bKnossi|\bMontana ?Black/i,
   },
+  {
+    name: 'Ein Wort, eine Schreibweise',
+    warum: 'Code-Audit 11 R74-A4: Abschriften schreiben, wie sie hören. Im Chat standen „Fletball“ neben „Fleetball“ (Wiki), „1000 Euro Mikrofon“, „25%“ und „wer dahinter steckt“',
+    muster: /\bFletball|\bHerofest\b|„[^“]*\d%|\d Euro[ -]Mikrofon|\bwer dahinter steckt\b/,
+  },
 ];
 
 const texte = alleTexte().filter((t) => {
@@ -183,6 +188,23 @@ const HOERFEHLER = [
   '[langsam] Zu lahm? Auf 0,25-fach „bewegt sich die Seilbahn niemals“ 🚡',
   '„Sie sind der millionste Kunde!“ Freiburg bekam Adams angebissenen Käsekuchen 😂',
   'Bludenz 2022: ein Euro pro Keks, „der teuerste Mitleidskauf der letzten Tage“ 🍪',
+  'Netz in Kapstadt top: „Wir sind in Kapstadt und nicht im Elend“ 📡',
+  'Adam falsche Route 🙈',
+  'Herr Schönnbrun und seine „komische Krimi-Stimme“ 🕵️',
+  'Bielefelds Schwarze-Brunnen-Straße: „Aber die Brunnenstraße hat gar keinen Brunnen.“ 🙄',
+  'Bad Kreuznach, Bad Kreuznach 2, Bad Kreuznach 3 – einfach auf der Straße laufen 😂',
+  'Bochum, Hochgondel: Adam hat die Hose voll, „denn ich bin 20 Meter über dem Erdboden“. Und es wackelt 😱',
+  'Einmal hat eine Stadt „ganz knapp mit 8 Cent“ gewonnen. Das wird eng 😬',
+  'Danke! 14 € waren in der Schweiz mal „zwei Sekunden Datenvolumen“ 😅',
+  'In New York gab’s den Schirm im Spielzeugladen, 20 $ plus Steuern 😂',
+  'Sprachstudio, Alarm an! 🚨',
+  '„Alten Zehner sogar. Oha, großzügiger Samariter“ 🙏',
+  '„Es ist irgendwie alles sehr einfach, aber es ist wunderschön.“ ✨',
+  '„Eigentlich bin ich zwölf. Das glaubt mir doch keiner.“ 🧒',
+  'Was ist eigentlich das Ziel? Adam 2017: „Das ist etwas, was ich mich selbst frage.“ 🤔',
+  'Werkstatt! Schnell kompetent wirken: „15er-Nuss, Lufthaken, Hunderter-Muffe“ 🔧',
+  '„Wir sind jetzt 300 Zuschauer – Rekord“, und heute? 🚀',
+  'Schneeregen in Krakau, Adam als Wirt: „Heute den ganzen Tag 2 Grad, holen Stühle raus“ 🪑🥶',
 ];
 const DOPPELSINN = [
   'Der kleine Adam möchte im Spieleparadies von Bocholt abgeholt werden.',
@@ -287,7 +309,7 @@ const FALSCHES_JAHR = [
   'Abo! Dortmund 2019: Mitten im Abo-Aufruf klingelt schon wieder das Telefon ☎️',
   'Großes Gebot! Ab 400 € hieß es 2017: „Ihr könnt mich auch … einfach willkürlich ins Ausland schicken“ 😂',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet'], ['Die Fletball-WM', 'Fahrt nach Bern zum Herofest', '„Der größte Button war 25%.“', 'mit dem 1000 Euro Mikrofon', '„1000 Euro-Mikrofon, das geht immer gut“', '„Keiner weiß, wer dahinter steckt“']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });
