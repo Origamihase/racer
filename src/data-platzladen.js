@@ -33,7 +33,7 @@ export const LADEN_ARTEN = {
 
 /**
  * Wo Adam selbst etwas gekauft oder bestellt hat (Schlüssel: places[].key): laden – der Laden dazu, t – daraus kauft Mini
- * Adam dort etwas (EINKAEUFE). Überall sonst wählt world/kit/platzladen-plan.js den Laden so, dass Nachbarorte
+ * Adam dort etwas (EINKAEUFE). Überall sonst wählt world/kit/ladenwahl.js den Laden so, dass Nachbarorte
  * verschiedene haben. Belege: data-funde.js und die Quellen in LADEN_SZENE.
  */
 export const LADEN_ORTE = {
@@ -85,8 +85,8 @@ const STAND = '… ich kann nie von so einem Stand weggehen, ohne was zu kaufen.
 const GEWISSEN = '… irgendwas muss ich doch jetzt kaufen. Mein Gewissen.'; // scseaZ5VoeQ 5:05
 
 /**
- * Der Einkauf als Szene, gebaut wie am Weihnachtsmarkt (data-weihnachtsmarkt.js MARKT_SZENE, dort steht, was rede, dazu
- * und ding sind): je Einkauf (EINKAEUFE t) wer was sagt. Jeder Satz ist wirklich so gefallen, meist genau bei diesem
+ * Der Einkauf als Szene, gebaut wie am Weihnachtsmarkt (data-weihnachtsmarkt.js MARKT_SZENE, dort steht, was rede, dazu,
+ * 'chat' und ding sind): je Einkauf (EINKAEUFE t) wer was sagt. Jeder Satz ist wirklich so gefallen, meist genau bei diesem
  * Einkauf; q nennt die Stellen. adam sagt nur, was Adam gesagt hat, stand nur, was die anderen sagten. c: die Zeile
  * danach im Chat, wenn die aus EINKAEUFE einen der Sätze wiederholen würde. auspacken: Danach macht er auf, was er gekauft
  * hat (SCAMTUETE).
@@ -97,7 +97,7 @@ export const LADEN_SZENE = {
     ding: 'tortenboden', rede: [['adam', '… ich soll den Tortenboden ganz links nehmen. Was kostet der?'], ['stand', 'Vier fünfzig.']], dazu: 'Kann man den so pur essen?',
     c: '„… ist Biskuit, kann man pur essen, ist kein Problem“ 🎂', q: 'DpMZB71JMDM?t=515',
   },
-  'eine Riesenbrezel': { ding: 'brezel', rede: [['adam', 'Das ist schon eine große Brezel und so.']], dazu: 'Aber man müsste die beschmieren.', q: '0yXq7OvClrE?t=1656' },
+  'eine Riesenbrezel': { ding: 'brezel', rede: [['adam', 'Das ist schon eine große Brezel und so.', 'chat']], dazu: 'Aber man müsste die beschmieren.', q: '0yXq7OvClrE?t=1656' },
   'eine Tüte Kekse': { ding: 'kekse', rede: [['adam', 'Oh, dann würde ich sie vielleicht käuflich erwerben.'], ['adam', 'Ist die Packung groß?']], dazu: 'Jetzt muss ich erst mal kurz klarkommen.', q: 'ynuKJTaPL-g?t=62' },
   'ein Lebkuchenherz': {
     ding: 'herz', rede: [['adam', 'Dieses hier, ich bin eigentlich blond, würde ich gerne kaufen.']], dazu: 'Ja, das ist doch mal cool, oder, lieber Chat?',
@@ -137,7 +137,7 @@ export const LADEN_SZENE = {
   'indische Kekse': {
     ding: 'indischekekse', rede: [['adam', 'Ich wollte nicht rausgehen, ohne etwas zu kaufen.']], dazu: '… indische Kekse, teils aus Britannien, keine Ahnung.', c: '„Falscher Kiosk.“ Eigentlich wollte er einen mit Lotto 😂🍪', q: 'tsrvTDiWvLI?t=2801',
   },
-  'ein Los ohne Nieten': { ding: 'los', rede: [['adam', '… ich sehe den sogenannten Mitleidskauf bei uns: Lose ohne Nieten.']], dazu: '… mit euch so als Chat fühle ich mich manchmal wie so ein Daddy …', q: 'wRWwTjtKUaw?t=33' },
+  'ein Los ohne Nieten': { ding: 'los', rede: [['adam', '… ich sehe den sogenannten Mitleidskauf bei uns: Lose ohne Nieten.', 'chat']], dazu: '… mit euch so als Chat fühle ich mich manchmal wie so ein Daddy …', q: 'wRWwTjtKUaw?t=33' },
   // --- Buchladen
   'ein Buch, innen leer': { ding: 'leeresbuch', rede: [['adam', 'Ich möchte Flexbücher kaufen, also Bücher, die im Regal gut aussehen.']], dazu: 'Und dann steht es nur im Schrank rum.', q: 'm6b4QakM_kM?t=630 m6b4QakM_kM?t=614' },
   'eine Frosch-Postkarte': { ding: 'froschkarte', rede: [['adam', 'Ja, ich kaufe immer lieber bei kleinen Händlern.']], dazu: 'Eine Postkarte mit einem Frosch drauf.', q: 'm6b4QakM_kM?t=1482 m6b4QakM_kM?t=797' },
@@ -160,7 +160,7 @@ export const LADEN_SZENE = {
     ding: 'seifenblasen', rede: [['adam', 'Ja, nehme ich Rot und Gelb.']], dazu: 'Ich weiß auch nicht, wie ich jetzt auf einmal auf so viel Geld komme.', c: 'In Buxtehude waren es am Ende 95,22 €. Für Spielzeug! 🧾😂', q: 'xiTq20NvYaM?t=1162 xiTq20NvYaM?t=1336',
   },
   'zwei Sammelkarten': { ding: 'sammelkarten', rede: [['adam', 'Ich nehme einfach die beiden.'], ['stand', 'Kein Problem.']], dazu: 'Ich verstehe jetzt ein bisschen den Hype hinter diesem Sammeln.', q: 'kGGewwvJBLs?t=736' },
-  'den Riesenflummi': { ding: 'flummi', rede: [['adam', SCHREIEN]], dazu: 'Ich stelle mir vor, das bleibt oben kleben, dann verzeihe ich mir das nie.', q: 'qprz8VpPekI?t=472 qB0bojQho3Y?t=631' },
+  'den Riesenflummi': { ding: 'flummi', rede: [['adam', SCHREIEN, 'chat']], dazu: 'Ich stelle mir vor, das bleibt oben kleben, dann verzeihe ich mir das nie.', q: 'qprz8VpPekI?t=472 qB0bojQho3Y?t=631' },
   'einen Würfel mit 100 Seiten': {
     ding: 'wuerfel', rede: [['adam', 'Sicherlich gibt’s bald auch Würfel mit 100 Seiten, oder?'], ['adam', 'Gekauft.']], dazu: 'Der kann natürlich richtig rollen, weil der ist wie ein Golfball oder so.', q: 'gZIZq9Ia09I?t=1140 gZIZq9Ia09I?t=1169',
   },
@@ -178,24 +178,24 @@ export const LADEN_SZENE = {
     dazu: 'In Wirklichkeit ist es eine weitere Stufe 2, und es würde keiner mitbekommen.', q: 'raFqj8-ygZ0?t=3874',
   },
   'eine Currywurst': { ding: 'currywurst', rede: [['stand', 'Würdest du uns vielleicht auch eine Currywurst ausgeben?'], ['adam', 'Wie viele wollt ihr haben?']], dazu: 'Ach ja, die Currywurst. Sorry.', q: 'SCftwqZKT1U?t=825 SCftwqZKT1U?t=879' },
-  'genau 15 Pommes': { ding: 'pommes', rede: [['adam', UEBERLEGT]], dazu: 'Ich habe gedacht, ich kriege gerade den Rest.', q: 'KnjQ5gSVLlI?t=38 hhPOoKabqu0?t=1494' },
+  'genau 15 Pommes': { ding: 'pommes', rede: [['adam', UEBERLEGT, 'chat']], dazu: 'Ich habe gedacht, ich kriege gerade den Rest.', q: 'KnjQ5gSVLlI?t=38 hhPOoKabqu0?t=1494' },
   // --- Pizzeria
   'eine Pizza Funghi': {
     ding: 'pizza', rede: [['adam', 'Okay, ich würde Funghi nehmen. Auf der Funghi ist ein bisschen Salami, oder?'], ['stand', 'Nee.']], dazu: 'Ah, cool, dann würde ich die nehmen.',
     c: '„Du machst doch Werbung für uns, eigentlich müsste ich dich bezahlen“ 🍕😂', q: '3B4N3bsBl7s?t=985 3B4N3bsBl7s?t=1032',
   },
   'eine 99-Cent-Pizza': {
-    ding: 'pizzastueck', rede: [['adam', 'Das muss seriös sein.'], ['adam', 'Okay, ich gebe die eins fünfzig. Okay, kein Problem.']], dazu: 'Hier sind auch keine Preise mit 99 Cent.', c: '99 Cent stand dran, 1,50 hat er bezahlt 🍕😂', q: 'kXc8jkQ2MP0?t=189 kXc8jkQ2MP0?t=219',
+    ding: 'pizzastueck', rede: [['adam', 'Das muss seriös sein.', 'chat'], ['adam', 'Okay, ich gebe die eins fünfzig. Okay, kein Problem.']], dazu: 'Hier sind auch keine Preise mit 99 Cent.', c: '99 Cent stand dran, 1,50 hat er bezahlt 🍕😂', q: 'kXc8jkQ2MP0?t=189 kXc8jkQ2MP0?t=219',
   },
   'ein Pizza-Eis': {
     ding: 'pizzaeis', rede: [['stand', 'Ich hab Pizza-Eis.'], ['adam', 'Pizza-Eis?'], ['stand', 'Das ist gemacht wie Eis, aber es ist aus Eis.']], dazu: 'Ja, Eis ist ja auch ein interessantes Abendessen.',
     c: 'Adam: „Ich dachte vielleicht Pizza, aber wenn es jetzt keine Pizza mehr gibt, dann …“ 😂', q: 'xiTq20NvYaM?t=11986',
   },
   // --- Elektroladen
-  'eine Fernbedienung': { ding: 'fernbedienung', rede: [['adam', 'Steuert bis zu vier Geräte. Das ist bestimmt ohne alles.']], dazu: 'Ich will meine Idee verwirklichen. Das ist eine neue Business-Idee.', q: 'iFPh4Q1aXaY?t=9728' },
+  'eine Fernbedienung': { ding: 'fernbedienung', rede: [['adam', 'Steuert bis zu vier Geräte. Das ist bestimmt ohne alles.', 'chat']], dazu: 'Ich will meine Idee verwirklichen. Das ist eine neue Business-Idee.', q: 'iFPh4Q1aXaY?t=9728' },
   // (flackerte das Bild grün, hieß das im Stream „Frosch“)
-  'HDMI-Kabel Nummer 6': { ding: 'hdmi', rede: [['adam', SCHREIEN]], dazu: 'Weil das sechste Kabel, das ich gekauft habe, ein richtig gutes ist.', c: 'Das Kabel davor hat grün geflackert. Das hieß dann „Frosch“ 🐸📺😂', q: 'u8sHNWmPoNY?t=3647 qB0bojQho3Y?t=631' },
-  'Megafon-Batterien': { ding: 'batterien', rede: [['adam', GEWISSEN]], dazu: '… ich habe genau das gleiche Megafon im Auto, aber ohne Batterien.', c: 'Endlich hört man das Megafon auch wieder 📣😂', q: 'ioMFRR0NN_8?t=430 scseaZ5VoeQ?t=305' },
+  'HDMI-Kabel Nummer 6': { ding: 'hdmi', rede: [['adam', SCHREIEN, 'chat']], dazu: 'Weil das sechste Kabel, das ich gekauft habe, ein richtig gutes ist.', c: 'Das Kabel davor hat grün geflackert. Das hieß dann „Frosch“ 🐸📺😂', q: 'u8sHNWmPoNY?t=3647 qB0bojQho3Y?t=631' },
+  'Megafon-Batterien': { ding: 'batterien', rede: [['adam', GEWISSEN, 'chat']], dazu: '… ich habe genau das gleiche Megafon im Auto, aber ohne Batterien.', c: 'Endlich hört man das Megafon auch wieder 📣😂', q: 'ioMFRR0NN_8?t=430 scseaZ5VoeQ?t=305' },
   // --- Andenken
   'einen Kühlschrankmagneten': {
     ding: 'magnet', rede: [['adam', 'Ich habe sehr lange Magnete gesammelt.'], ['stand', 'Kühlschrankmagnete?'], ['adam', 'Genau.']], dazu: 'Das Problem bei mir ist, die haben zu viel Platz benötigt.',
@@ -222,13 +222,13 @@ export function ladenDinge(laden, key) {
  */
 export const LADEN_STUDIO = {
   vorn: [
-    'Zeit für einen Mitleidskauf! Rechts hinter dem Brunnen ist {ein} mit freier Parklücke.',
+    'Zeit für einen Mitleidskauf! Rechts am Brunnen ist {ein}, davor ist eine Parklücke frei.',
     'Rechts am Brunnen ist {ein}. Da ist noch eine Parklücke frei.',
-    'Ich sehe den sogenannten Mitleidskauf! Rechts am Brunnen ist {ein}, und eine Parklücke ist auch frei.', // wRWwTjtKUaw 0:33
-    'Hier schreien einige Sachen nach einem Mitleidskauf! Rechts am Brunnen ist {ein} mit freier Parklücke.', // qB0bojQho3Y 10:31
+    'Ich sehe den sogenannten Mitleidskauf! Rechts am Brunnen ist {ein}, davor ist eine Parklücke frei.', // wRWwTjtKUaw 0:33
+    'Hier schreien einige Sachen nach einem Mitleidskauf! Rechts am Brunnen, eine Parklücke ist noch frei.', // qB0bojQho3Y 10:31
   ],
   hier: [
-    'Hier ging es schon mal um {t}! Rechts am Brunnen ist {ein} mit freier Parklücke.',
+    'Hier ging es schon mal um {t}! Rechts am Brunnen ist {ein}, davor ist eine Parklücke frei.',
     'Mitleidskauf! Hier ging es schon mal um {t}. Rechts hinter dem Brunnen ist noch eine Parklücke frei.',
   ],
 };

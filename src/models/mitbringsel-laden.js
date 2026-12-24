@@ -670,7 +670,7 @@ export const LADEN_DINGE = {
   // für bis zu vier Geräte, ohne alles, also auch ohne Batterien
   fernbedienung: (b) => {
     const g = new Bau();
-    g.kasten(0.068, 0.212, 0.022, 0x2a2c33, { rund: 0.009, art: 'glanz' }).platte(eck(0.058, 0.2), 0.002, 0x3a3d46, { at: [0, 0, 0.0108], fase: 0 });
+    g.kasten(0.068, 0.212, 0.022, 0x5f6678, { rund: 0.009, art: 'glanz' }).platte(eck(0.058, 0.2), 0.002, 0x767e92, { at: [0, 0, 0.0108], fase: 0 });
     g.rolle(0.0072, 0.0066, 0.005, F.rot, { at: [-0.018, 0.088, 0.011], rot: [Math.PI / 2, 0, 0], fein: 16, art: 'glanz' });
     // vier Knöpfe für vier Geräte
     for (let i = 0; i < 4; i++) g.kasten(0.0095, 0.006, 0.005, [F.rot, 0x4fae5a, F.gelb, F.blau][i], { at: [-0.0195 + i * 0.013, 0.067, 0.0125], rund: 0.0015, art: 'glanz' });
@@ -694,12 +694,12 @@ export const LADEN_DINGE = {
       const r = 0.074 - (i / 64) * 0.012;
       pts.push([Math.cos(a) * r, Math.sin(a) * r, (i / 64 - 0.5) * 0.03]);
     }
-    g.schnur(pts, 0.0058, 0x26272c, { stuecke: 150, art: 'glanz' });
+    g.schnur(pts, 0.0058, 0x2f7fd6, { stuecke: 150, art: 'glanz' });
     const stecker = (o) => {
       const s = new Bau();
-      s.kasten(0.03, 0.036, 0.015, 0x26272c, { rund: 0.004, art: 'glanz' }).platte([[-0.0115, -0.005], [0.0115, -0.005], [0.0115, 0.002], [0.008, 0.0055], [-0.008, 0.0055], [-0.0115, 0.002]], 0.019, F.gold, { at: [0, 0.027, 0], rot: [Math.PI / 2, 0, 0], fase: 0.0005, art: 'glanz' });
+      s.kasten(0.03, 0.036, 0.015, 0xe3e6ea, { rund: 0.004, art: 'glanz' }).platte([[-0.0115, -0.005], [0.0115, -0.005], [0.0115, 0.002], [0.008, 0.0055], [-0.008, 0.0055], [-0.0115, 0.002]], 0.019, F.gold, { at: [0, 0.027, 0], rot: [Math.PI / 2, 0, 0], fase: 0.0005, art: 'glanz' });
       s.platte([[-0.009, -0.003], [0.009, -0.003], [0.009, 0.0015], [0.0062, 0.0036], [-0.0062, 0.0036], [-0.009, 0.0015]], 0.0195, F.schwarz, { at: [0, 0.027, 0], rot: [Math.PI / 2, 0, 0], fase: 0 });
-      return g.dazu(s.rolle(0.0075, 0.0062, 0.02, 0x3a3c44, { at: [0, -0.036, 0], fein: 12 }), o);
+      return g.dazu(s.rolle(0.0075, 0.0062, 0.02, 0x2f7fd6, { at: [0, -0.036, 0], fein: 12 }), o);
     };
     stecker({ at: [pts[0][0] - 0.022, pts[0][1] + 0.036, -0.014], rot: [0, 0, 0.42] });
     stecker({ at: [pts[64][0] + 0.047, pts[64][1] + 0.018, 0.02], rot: [0, 0, -0.62] });

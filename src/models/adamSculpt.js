@@ -926,8 +926,9 @@ export function buildAdamGeometry() {
   pants.seams((x, y, z, o) => {
     o[0] = Math.abs(x) > 0.07 ? z : sgn(z);
   });
-  // eingenähtes Etikett an der linken Seitennaht: weißes Stoffstück mit rotem Herz
-  const tag = rayBall((x, y, z) => sell(x, y, z, -0.19, 0.3, 0.012, 0.006, 0.022, 0.016, 3), [-0.19, 0.3, 0.012], { thetas: spacing(0, Math.PI, 12), phis: spacing(-Math.PI, Math.PI, 20, [], true), rmax: 0.05 });
+  // eingenähtes Etikett an der linken Seitennaht: weißes Stoffstück mit rotem Herz (es reicht bis in den Körper: Sonst
+  // schwebte es einen Zentimeter daneben, zu sehen am Tresen von vorn, scenes/marktkauf.js)
+  const tag = rayBall((x, y, z) => sell(x, y, z, -0.183, 0.3, 0.012, 0.013, 0.022, 0.016, 3), [-0.183, 0.3, 0.012], { thetas: spacing(0, Math.PI, 12), phis: spacing(-Math.PI, Math.PI, 20, [], true), rmax: 0.05 });
   tag.flat(C.tag, 0.3).tint(C.heart, (x, y, z) => {
     // Herz auf der Außenseite (x < −0,19)
     const u = (z - 0.012) / 0.008;

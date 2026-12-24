@@ -341,6 +341,19 @@ export const SCAMTUETE = [
   { t: 'ein einziges Bonbon', ding: 'bonscher', satz: 'Aber Scambetrug muss Scambetrug sein. Deswegen ist hier einmal ein Bonscher.', c: 'Ein Bonscher, das ist ein Bonbon. Also genau eins, für 20 € 🍬😂', q: 'qprz8VpPekI?t=1369' },
 ];
 
+/** Was der Chat ruft, bevor die Scambetrugstüte aufgeht. */
+export const SCAM_DAVOR = [
+  // „Edel verpackt“, hieß es dann
+  { t: '„Wollen wir mal aufmachen?“ Jaaa! 🛍️👀', q: 'jKAoJwmRK3o?t=170' },
+  { t: '„… aber es kann auch sein, dass da nicht viel drin ist und so.“ 😂', q: 'jKAoJwmRK3o?t=239' },
+  // auf der Tüte steht ja „Scam“
+  { t: '„Richtig, genau. Steht ja drauf, was drin ist.“ 😂🛍️', q: 'jKAoJwmRK3o?t=246' },
+  // am Stand mit den Retourentüten
+  { t: '„Ja, also wir wissen selber nicht, was drin ist.“ 🤷😂', q: 'H8FS-SJu4rQ?t=86' },
+  { t: 'Unboxing! Unboxing! 🛍️👀', q: 'spiel' },
+  { t: 'Aufmachen! Aufmachen! 🛍️🥳', q: 'spiel' },
+];
+
 /** Was der Chat nach dem Auspacken einer Scambetrugstüte ruft, gleich was drin war. Alles von Adams Ständen. */
 export const SCAM_DANACH = [
   { t: '„Viel Spaß mit dem Scam!“ 😂', q: 'jKAoJwmRK3o?t=1055' },

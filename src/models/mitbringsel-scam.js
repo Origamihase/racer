@@ -25,9 +25,9 @@ export const SCAM_DINGE = {
   headset: (b) => {
     const g = new Bau();
     const bogen = (r, n = 9) => Array.from({ length: n }, (_, i) => { const a = -1.42 + (2.84 * i) / (n - 1); return [Math.sin(a) * r, Math.cos(a) * r, 0]; });
-    g.strang(bogen(0.083), () => 0.0072, 0x2a2c33, { stuecke: 36, art: 'glanz' }).strang(bogen(0.074).slice(2, 7), (t) => 0.0088 * Math.sin(Math.PI * (0.18 + t * 0.64)), 0x4a4d58, { stuecke: 24 });
+    g.strang(bogen(0.083), () => 0.0072, 0xe6e8ec, { stuecke: 36, art: 'glanz' }).strang(bogen(0.074).slice(2, 7), (t) => 0.0088 * Math.sin(Math.PI * (0.18 + t * 0.64)), 0x4a4d58, { stuecke: 24 });
     for (const s of [-1, 1]) {
-      g.rolle(0.034, 0.034, 0.021, 0x2a2c33, { at: [s * 0.084, 0.0, 0], rot: [0, 0, -s * Math.PI / 2], s: [1.12, 1, 1], fein: 26, art: 'glanz' });
+      g.rolle(0.034, 0.034, 0.021, 0xe6e8ec, { at: [s * 0.084, 0.0, 0], rot: [0, 0, -s * Math.PI / 2], s: [1.12, 1, 1], fein: 26, art: 'glanz' });
       g.ring(0.0245, 0.0105, 0x5a5e6a, { at: [s * 0.0785, 0, 0], rot: [0, Math.PI / 2, 0], s: [1, 1.12, 1], fein: 26 });
       g.rolle(0.021, 0.018, 0.005, 0x4fae5a, { at: [s * 0.104, 0, 0], rot: [0, 0, -s * Math.PI / 2], fein: 22, art: 'glanz' });
     }
@@ -64,9 +64,9 @@ export const SCAM_DINGE = {
     return b;
   },
 
-  // schwarz mit weißen Enden, dazu Funken
+  // dunkel mit weißen Enden, dazu Funken (ganz schwarz wäre er vor seinem T-Shirt nicht zu sehen)
   zauberstab: (b) => {
-    b.dazu(new Bau().rolle(0.0095, 0.0092, 0.03, F.weiss, { at: [0, -0.12, 0], fein: 18, art: 'glanz' }).rolle(0.0092, 0.0086, 0.18, 0x1d1b22, { at: [0, -0.09, 0], fein: 18, art: 'glanz' }).rolle(0.0086, 0.0082, 0.03, F.weiss, { at: [0, 0.09, 0], fein: 18, art: 'glanz' }), { at: [0, 0.095, 0], rot: [0, 0, -0.72] });
+    b.dazu(new Bau().rolle(0.0095, 0.0092, 0.03, F.weiss, { at: [0, -0.12, 0], fein: 18, art: 'glanz' }).rolle(0.0092, 0.0086, 0.18, 0x4b3a78, { at: [0, -0.09, 0], fein: 18, art: 'glanz' }).rolle(0.0086, 0.0082, 0.03, F.weiss, { at: [0, 0.09, 0], fein: 18, art: 'glanz' }), { at: [0, 0.095, 0], rot: [0, 0, -0.72] });
     for (const [x, y, r, w] of [[0.088, 0.2, 0.026, 0.2], [0.118, 0.158, 0.013, 0.7], [0.052, 0.214, 0.012, 0.1], [0.106, 0.228, 0.01, 0.5], [0.03, 0.186, 0.0075, 0.4]]) b.platte(stern(r, r * 0.36, 4), 0.004, r > 0.02 ? 0xffe27a : 0xfff3b8, { at: [x, y, 0.012], rot: [0, 0, w], fase: 0, art: 'licht' });
     return b;
   },
@@ -181,7 +181,7 @@ export const SCAM_DINGE = {
     // an beiden Enden drei gemalte Ringe
     const bahn = new THREE.CatmullRomCurve3(punkte.map((v) => new THREE.Vector3(...v)));
     for (const [k, c] of [F.rot, F.gold, F.rot].entries()) {
-      for (const t0 of [0.075 + k * 0.034, 0.891 - k * 0.034]) g.strang([0, 0.5, 1].map((q) => bahn.getPointAt(t0 + q * 0.034).toArray()), (t) => dick(t0 + t * 0.034) + (k === 1 ? 0.0016 : 0.0007), c, { stuecke: 5, fein: 18, s: [1, 1, 0.42], art: 'glanz' });
+      for (const t0 of [0.075 + k * 0.034, 0.891 - k * 0.034]) g.strang([0, 0.5, 1].map((q) => bahn.getPointAt(t0 + q * 0.034).toArray()), (t) => dick(t0 + t * 0.034) + (k === 1 ? 0.0027 : 0.0018), c, { stuecke: 5, fein: 18, s: [1, 1, 0.42], art: 'glanz' });
     }
     g.platte(stern(0.0125, 0.0056), 0.004, F.papier, { at: [0, 0.082, 0.0085], fase: 0.0006 });
     b.dazu(g, { at: [0, 0.075, 0], rot: [0, 0, 0.12] });
