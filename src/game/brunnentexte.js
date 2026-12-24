@@ -374,7 +374,7 @@ export const ECHT = {
     fakt: 'Der Eschborner Dorfbrunnen erinnert an die erste Erwähnung als Aschenbrunne im Jahr 770.',
   },
   'Flörsheim am Main': {
-    mega: ['Berlin am Main!', 'Hallo, Berliner Brunnen am Main!'],
+    mega: ['Ein Brunnen aus Kanalrohren!', 'Hallo, Berliner Brunnen am Main!'],
     chat: ['Waren das mal Rohre?'],
     omi: ['Lauter runde Öffnungen. Aus so einem einfachen Stück Rohr kann ein ganzer Brunnen werden.'],
     fakt: 'Für den Berliner Brunnen in Flörsheim wurden vorgefertigte Kanalrohre verwendet.',
@@ -446,7 +446,7 @@ export const ECHT = {
     fakt: 'Am Landshuter Narrenbrunnen zweigt die Ländgasse von der Altstadt ab.',
   },
   'Lörrach': {
-    mega: ['Ein Gruß nach Basel!', 'Hallo, Marktbrunnen aus Jurakalk!'],
+    mega: ['Grüße aus Lörrach!', 'Hallo, Marktbrunnen aus Jurakalk!'],
     chat: ['Der helle Stein leuchtet richtig'],
     omi: ['Heller Kalkstein bis zur Spitze. Auf beiden Seiten ragt ein Rohr über den Rand.'],
     fakt: 'Urs Bargetzi nahm für Lörrachs Marktbrunnen von 1838 einen Brunnen am Basler Münsterberg zum Vorbild.',
@@ -994,7 +994,7 @@ export const ECHT = {
   'Ravensburg': {
     mega: ['Hallo, Ravensburg!', 'Grüße zum Rutenfest!'],
     chat: ['Die Zweige über den Köpfen 🌿'],
-    omi: ['Vier Kinder mit Zweigen. Ich hoffe, der Scheibenwischer bleibt heute aus.'],
+    omi: ['Vier Kinder mit Zweigen. Für den Scheibenwischer leihen wir uns keinen aus.'],
     fakt: 'Der Brunnen in der oberen Marktstraße erinnert an das Ravensburger Rutenfest.',
   },
   'Santa Monica': {
@@ -1773,7 +1773,7 @@ export const ECHT_SAETZE = {
   chat: ['BrunnenTV ist ein seriöses Format 🧐', 'Schöner Brunnen. Schönes Licht. ✨', 'Ist das ein valider Brunnen? 🤔',
     'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Partypeople: Kanal anlegen! ⛲', 'Und wir sammeln fleißig ⛲😂'],
   omi: ['BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.',
-    'Keine Münzen ins Becken, sonst steigt der Meeresspiegel. Sagt Mini Adam.',
+    'Keine Münzen ins Wasser, sonst steigt der Meeresspiegel. Sagt Mini Adam.',
     'Echtes Wasser, echter Brunnen. BrunnenTV braucht echte Brunnen.'],
 };
 

@@ -587,8 +587,9 @@ export const PARTYPEOPLE = {
     'Hallöchen aus dem Chat 👋', 'Endlich live! ❤', 'Haaallo Partypeople 🎊', 'Die Party kann beginnen 🎉'],
 };
 export const BRUNNEN_NOMI = [
-  'Folge {n} ist im Kasten. Ich finde, das Becken hat heute besonders geglänzt.',
-  'Ich habe den Brunnen geprüft: Das Wasser läuft, die Tauben sind zufrieden.',
+  // (nur, was an jedem laufenden Brunnen stimmt: Ein Becken hat nicht jeder, und Tauben sitzen nur an manchen)
+  'Folge {n} ist im Kasten. Ich finde, das Wasser hat heute besonders geglänzt.',
+  'Ich habe den Brunnen geprüft: Das Wasser läuft, die Kamera auch.',
   'BrunnenTV, Folge {n}: gesendet. Ich speichere diesen Brunnen unter Favoriten.',
   'Laut meinen Daten ist das ein ausgezeichneter Brunnen. Meine Daten irren sich nie.',
   'Das Plätschern liegt bei hervorragenden Werten. Ich bin beeindruckt.',

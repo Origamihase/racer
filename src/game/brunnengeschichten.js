@@ -977,7 +977,7 @@ export const GESCHICHTEN = {
   'Rumia': {
     mega: ['Zwölf Grüße aus Janowo!', 'Hallo, Fontanna w Janowie!'],
     chat: ['Die weißen Ringe um die Düsen'],
-    omi: ['Drei Reihen mit je vier Düsen. Zwölf Stück, genau wie im Park von Janowo.'],
+    omi: ['Drei Reihen mit je vier Düsen. Zwölf Stück, mitten in Rumias Park Janowo.'],
     fakt: 'Die Stadt Rumia hat im Park von Janowo zwölf weiß beleuchtete Bodendüsen eingebaut.',
   },
   'Rust': {

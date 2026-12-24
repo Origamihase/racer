@@ -163,9 +163,11 @@ export const SPORT = {
   fragen: ['Wie bereiten Sie sich vor?', 'Ihr Sportmarathon: Wie trainieren Sie?', 'Wird das jetzt BrunnenTV Sport?', 'Ihr drittes Standbein: BrunnenTV Sport?'],
   // Herrn Schönnbruns Antwort an der Stelle seines Fazits, vor dem Ruf („Das ist alles.“ passt nicht mehr davor)
   antwort: ['Training, Training, Training.'],
+  // (ohne den Ort von damals: Gesprochen wird in einer Folge nur über den Brunnen im Bild. Und gelaufen wird um ihn
+  // herum, nicht hindurch)
   omi: [
-    'BrunnenTV Sport: der Fünfzig-Meter-Sprint durch den Brunnen. Training ist alles.',
-    'BrunnenTV Sport, das dritte Standbein. Wie in Magdeburg 2018: Oh, das ist kalt.',
+    'BrunnenTV Sport: eine Runde um den Brunnen. Training ist alles.',
+    'Erst der Stream, dann BrunnenTV, jetzt BrunnenTV Sport: das dritte Standbein.',
     'Sportmarathon am Brunnen in {ort}: Training, Training, Training.',
   ],
   chat: ['BRUNNENTV SPORT 🏃', 'Renn mal durchs Wasser! 💦', 'Das dritte Standbein 😂', 'Sportmarathon 💪', 'Fünfzig Meter durch den Brunnen 😱'],
