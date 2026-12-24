@@ -178,6 +178,10 @@ export const PUTZ = {
 };
 /** Gras am Boden der Gegenden (xxl/bodenfarbe.js), je [Rot je Grün im Satellitenbild, Farbe]: von der satten Weide bis zum Stroh. */
 export const HALM = { satt: [0.66, 0x62aa42], trocken: [[0.95, 0x92b24c], [1.1, 0xb2b25a], [1.35, 0xd2b872]] };
+/** Blüten der Wiesenblumen am Straßenrand (xxl/wiesenflor.js). */
+export const BLUMEN = {
+  weiss: 0xf4f3ea, gelb: 0xf0c33c, gold: 0xe8a32e, orange: 0xec8433, rot: 0xd9473a, rosa: 0xe28bb6, magenta: 0xc9569a, lila: 0x9674c6, blau: 0x5f7fd0, himmel: 0x8db2e6,
+};
 /** Zäune, Mauern und Blüten der Vorgärten (xxl/vorgarten.js). */
 export const GARTENFARBEN = {
   laub: [0xffffff, 0xeef4dc, 0xdfeacb, 0xf4f0d2],

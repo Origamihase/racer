@@ -2,6 +2,7 @@
 // steht, seine Oberseite und seine Seiten (24.12.2026, vorher war jedes Feld eine flache Farbfläche). Welche Frucht wie
 // hoch steht, sagt flur.js, das Muster darauf fieldtex.js. Die einzelnen Pflanzen am Rand stellt flur.js bestelle. Auch
 // Weiden und Wiesen (weide.js) liegen so: flach, mit weichen Flecken im Gras.
+import { wiesenTon } from './bodenfarbe.js';
 import { blockAb, ton } from './flur.js';
 import { streifen } from './fieldtex.js';
 
@@ -20,6 +21,8 @@ const ERDE = { rgb: [1, 1, 1] };
 const FUSS = 0.05;
 /** Kein Gras ist überall gleich grün: weiche Flecken von −1 bis 1, 50 bis 150 m weit, an derselben Stelle immer gleich. */
 const fleck = (d, s) => 0.6 * Math.sin(s * 0.083 + 1.9 * Math.sin(d * 0.055)) + 0.4 * Math.sin(d * 0.11 - s * 0.037);
+/** Heller wird auch an der trockensten Stelle kein Gras (Faktor auf das Muster, sRGB; die Schwaden sind selbst grün). */
+const HELLSTE = 1.6;
 /** Meter je Kachel an den Seiten: 16 Halme oder fünf Maisblätter; am sieben Meter hohen Hopfen größer. */
 const WAND = { halme: 1.15, blaetter: 1.5 };
 
@@ -44,7 +47,7 @@ export function feldFlaechen(f, C, a, b, { bezug = 0, schritt = 8, quer = FELD_Q
     else viereck(E.reverse(), [...farben].reverse(), us.reverse(), v, n);
   };
   const saat = f.saat ?? f.s0;
-  const oben = ton(C, saat, f.d0);
+  const oben = ton(C.wiese ? { rgb: wiesenTon(C, f.key) } : C, saat, f.d0);
   const dv = blockAb(f, C, weit);
   const teile = (von, bis, hoechstens) => {
     const n = Math.max(1, Math.ceil((bis - von) / hoechstens - 1e-9));
@@ -56,7 +59,7 @@ export function feldFlaechen(f, C, a, b, { bezug = 0, schritt = 8, quer = FELD_Q
   // (mit Wolken wird das Gras an den trockenen Stellen heller und gelber)
   const getoent = (farbe, d, s) => {
     const w = C.wolken * fleck(d, s);
-    return [Math.min(1, farbe[0] * (1 + 1.1 * w)), Math.min(1, farbe[1] * (1 + 0.6 * w)), farbe[2] * (1 - 0.2 * w)];
+    return [Math.min(HELLSTE, farbe[0] * (1 + 1.1 * w)), Math.min(HELLSTE, farbe[1] * (1 + 0.6 * w)), farbe[2] * (1 - 0.2 * w)];
   };
   const eben = (d0, d1, y, muster, farbe, { laengs = S, u = null } = {}) => {
     const D = teile(d0, d1, quer);

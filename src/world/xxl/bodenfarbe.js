@@ -62,6 +62,17 @@ export const BODEN = Object.fromEntries(Object.entries(SOMMER).map(([key, z]) =>
   return [key, { farbe, gruen, m }];
 }));
 
+const srgb = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+/**
+ * Farbe einer Weide oder Wiese (weide.js WIESEN: rgb in sRGB, gras: die Gegend, zu deren Boden rgb passt) in der Gegend key: Um
+ * so viel, wie dort der Boden anders ist, ist es auch sie. Werte über 1 kommen vor, wo das Muster selbst grün ist (Schwaden).
+ */
+export function wiesenTon({ rgb, gras }, key) {
+  if (!gras || !BODEN[key]) return rgb;
+  const [von, nach] = [BODEN[gras].farbe, BODEN[key].farbe];
+  return rgb.map((v, i) => srgb((linear(v * 255) * nach[i]) / von[i]));
+}
+
 // Der Übergang zwischen zwei Gegenden: so weit vor und hinter dem Wagen zählt eine Stelle mit, alle TAKT Meter eine
 export const WEITE = 600;
 const TAKT = 100;

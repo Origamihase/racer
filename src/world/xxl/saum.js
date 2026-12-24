@@ -8,11 +8,13 @@
 //
 // Jedes Beet rechnet seine Lagen und Farben ein einziges Mal, höchstens eins je Bild; rückt der Wagen weiter, werden nur
 // die fertigen Zahlen der übrigen Beete hintereinander kopiert (Satz.lege). Je Rahmen (frames.js) gibt es einen Satz: ein
-// InstancedMesh für das Gras, eins für die Blumen, die Beete sind ihre Reihen (rowcull.js). Die Autobahn plant hier wie
-// die Straßen abseits, die Szenerie sagt nur, wo Platz ist (scenery.js grasFrei).
+// InstancedMesh für das Gras, eins je Form der Blumen (kit/wiesenblumen.js), die Beete sind ihre Reihen (rowcull.js). Die
+// Autobahn plant hier wie die Straßen abseits, die Szenerie sagt nur, wo Platz ist (scenery.js grasFrei). Was blüht, richtet
+// sich nach der Gegend (wiesenflor.js); auf kargem Boden stehen auch die Grasbüschel weiter auseinander.
 import * as THREE from 'three';
 import { mulberry32, hashString, ohneWurf } from '../../util.js';
-import { FERN, FORMEN, grasGeo, blumenGeo, grasMaterial, grasRand, grasMitte, grasFuss } from '../gras.js';
+import { FERN, FORMEN, grasGeo, grasMaterial, grasRand, grasMitte, grasFuss } from '../gras.js';
+import { BLUMENFORMEN, blumenGeo } from '../kit/wiesenblumen.js';
 import { ONCOMING, MEDIAN_X } from '../road.js';
 import { ROAD } from '../../textures.js';
 import { SEG } from '../scenery.js';
@@ -20,6 +22,8 @@ import { WIND_TAKT_Z } from '../wind.js';
 import { RowCull, cullByRows } from '../rowcull.js';
 import { VERGE } from './querschnitt.js';
 import { PROP, STRIDE } from './forest.js';
+import { Bodenfarbe } from './bodenfarbe.js';
+import { wiesenflor } from './wiesenflor.js';
 
 export const BEET = 12.5;
 export const VOR = FERN + 14;
@@ -49,14 +53,16 @@ export const FUSS = {
 };
 const FUSS_ART = Object.fromEntries(Object.entries(FUSS).map(([t, r]) => [PROP[t], r]));
 
-// Form, Material und Hülle (Gras, Blumen), geteilt von allen Sätzen (alle Netze hier entstehen ohneWurf: Das Gras zieht
-// keine Zahl aus der Zufallsfolge des Spiels)
+// Was hier wächst, in der Reihenfolge der Netze: das Gras (form null), dann die Blumen nach ihrer Form
+const SORTEN = [null, ...BLUMENFORMEN];
+// Form, Material und Hülle je Sorte, geteilt von allen Sätzen (alle Netze hier entstehen ohneWurf: Das Gras zieht keine
+// Zahl aus der Zufallsfolge des Spiels)
 let teile = null;
 function geteilt() {
   if (!teile) {
     teile = ohneWurf(() => {
       const mat = grasMaterial();
-      return [grasGeo(), blumenGeo()].map((geo) => ({ geo, mat, ball: geo.boundingSphere }));
+      return SORTEN.map((form) => (form ? blumenGeo(form) : grasGeo())).map((geo) => ({ geo, mat, ball: geo.boundingSphere }));
     });
   }
   return teile;
@@ -71,17 +77,17 @@ function linear(hex) {
   return f;
 }
 
-// Hier wächst das Beet, das gerade geplant wird (immer nur eines): je Pflanze 16 Zahlen Lage und 3 Farbe, für Gras und
-// Blumen. Als gewöhnliche Listen, Zahl für Zahl verlängert, war das ein Sechstel des Abfalls, den der Browser beim Bauen
+// Hier wächst das Beet, das gerade geplant wird (immer nur eines): je Pflanze 16 Zahlen Lage und 3 Farbe, für jede Sorte.
+// Als gewöhnliche Listen, Zahl für Zahl verlängert, war das ein Sechstel des Abfalls, den der Browser beim Bauen
 // der Welt wieder wegräumen musste, und jedes Wegräumen hält das Bild kurz an.
-const platz = [0, 1].map(() => ({ n: 0, lagen: new Float32Array(16 * 512), farben: new Float32Array(3 * 512) }));
+const platz = SORTEN.map(() => ({ n: 0, lagen: new Float32Array(16 * 512), farben: new Float32Array(3 * 512) }));
 const doppelt = (a) => {
   const b = new Float32Array(2 * a.length);
   b.set(a);
   return b;
 };
 
-/** Ein Beet: fertige Matrizen und Farben seiner Pflanzen (Gras, Blumen), längs gemessen ab ref, und ihre Hülle. */
+/** Ein Beet: fertige Matrizen und Farben seiner Pflanzen je Sorte, längs gemessen ab ref, und ihre Hülle. */
 class Beet {
   constructor(ref) {
     this.ref = ref;
@@ -91,9 +97,9 @@ class Beet {
     for (const p of platz) p.n = 0;
   }
 
-  /** Eine Pflanze am Rand (x, s), breit k, hoch hoch, gedreht um rot. */
-  setze(blume, x, s, k, hoch, rot, farbe) {
-    const t = blume ? 1 : 0;
+  /** Eine Pflanze am Rand (x, s), breit k, hoch hoch, gedreht um rot; form: die der Blume, null: Gras. */
+  setze(form, x, s, k, hoch, rot, farbe) {
+    const t = SORTEN.indexOf(form);
     const c = Math.cos(rot) * k;
     const d = Math.sin(rot) * k;
     const z = this.ref - s;
@@ -141,14 +147,14 @@ class Beet {
   }
 }
 
-/** Alle Beete eines Rahmens als zwei Netze (Gras, Blumen). */
+/** Alle Beete eines Rahmens, ein Netz je Sorte. */
 class Satz {
   constructor(parent) {
     this.group = ohneWurf(() => new THREE.Group());
     this.group.name = 'XXL-Saum';
     parent.add(this.group);
     this.cull = new RowCull(FORMEN);
-    this.netze = [null, null];
+    this.netze = SORTEN.map(() => null);
     this.sig = '';
   }
 
@@ -161,7 +167,7 @@ class Satz {
       b.ruecke(ref);
       this.cull.take(r, b.huelle, 0);
     });
-    for (let t = 0; t < 2; t++) {
+    for (let t = 0; t < SORTEN.length; t++) {
       const n = beete.reduce((q, b) => q + b.zahl(t), 0);
       const m = this.netz(t, n);
       if (!m) continue;
@@ -176,6 +182,7 @@ class Satz {
       start[beete.length] = at;
       m.userData.rowStart = start;
       m.count = m.userData.rowTotal = n;
+      m.visible = n > 0;
       // (hochgeladen wird nur, was gezeichnet wird)
       for (const [a, w] of [[m.instanceMatrix, 16], [m.instanceColor, 3]]) {
         a.clearUpdateRanges();
@@ -185,7 +192,7 @@ class Satz {
     }
   }
 
-  /** Das Netz der Art t mit Platz für n Pflanzen; null: Es gab noch keine, und es kommt keine. */
+  /** Das Netz der Sorte t mit Platz für n Pflanzen; null: Es gab noch keine, und es kommt keine. */
   netz(t, n) {
     const alt = this.netze[t];
     if (alt && alt.instanceMatrix.count >= n) return alt;
@@ -194,15 +201,22 @@ class Satz {
       alt.dispose();
     } else if (!n) return null;
     const { geo, mat } = geteilt()[t];
-    let cap = t ? 256 : 1024;
+    let cap = t ? 128 : 1024;
     while (cap < n) cap *= 2;
     const m = (this.netze[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(geo, mat, cap), this.cull)));
     m.frustumCulled = false;
     m.receiveShadow = true;
-    m.name = t ? 'XXL-Blumen' : 'XXL-Gras';
+    m.name = t ? `XXL-Blumen ${SORTEN[t]}` : 'XXL-Gras';
     this.group.add(m);
     return m;
   }
+}
+
+/** Steht das Büschel bei (x, s) dort, wo nur der Anteil halme Platz findet? Immer dieselben, auch neu geplant. */
+function steht(x, s, halme) {
+  if (halme >= 1) return true;
+  const w = Math.sin(x * 12.9898 + s * 78.233) * 43758.5453;
+  return w - Math.floor(w) < halme;
 }
 
 /** Wo der Asphalt der Autobahn endet, links (die Gegenrichtung) und rechts. */
@@ -256,7 +270,7 @@ export class Saum {
         this.offen = true;
         return;
       }
-      if (!beet.zahl(0) && !beet.zahl(1)) return;
+      if (!SORTEN.some((_, t) => beet.zahl(t))) return;
       if (!soll.has(frame)) soll.set(frame, []);
       soll.get(frame).push({ key: key + '/' + r, r, beet });
     };
@@ -288,15 +302,16 @@ export class Saum {
     const s1 = Math.min(p.b, (r + 1) * BEET);
     const { asphalt, edge, limit, blocked, gepflegt } = p.rand;
     const rnd = mulberry32(hashString(`saum${p.sec.s0}|${r}`));
-    const setze = (side) => (blume, x, s, k, hoch, rot, farbe) => {
+    const flor = wiesenflor(Bodenfarbe.gegend([p.sec], (s0 + s1) / 2));
+    const setze = (side) => (form, x, s, k, hoch, rot, farbe) => {
       const lim = limit(s, side);
-      if ((side < 0 ? x < lim : x > lim) || blocked(x, s, 0.3)) return;
-      beet.setze(blume, x, s, k, hoch, rot, farbe);
+      if ((side < 0 ? x < lim : x > lim) || blocked(x, s, 0.3) || !steht(x, s, flor.halme)) return;
+      beet.setze(form, x, s, k, hoch, rot, farbe);
     };
     // (nicht auf Gehwegen, in Vorgärten und in Häusern)
     for (const side of [-1, 1]) {
       const pflanze = setze(side);
-      grasRand(rnd, s0, s1, side, asphalt, edge, (blume, x, s, ...o) => gepflegt(x, s, side) || pflanze(blume, x, s, ...o));
+      grasRand(rnd, s0, s1, side, asphalt, edge, flor, (form, x, s, ...o) => gepflegt(x, s, side) || pflanze(form, x, s, ...o));
     }
     // um die Füße der Bäume und Büsche am Rand
     const L = p.props;
@@ -323,11 +338,12 @@ export class Saum {
     const frei = sc.grasFrei(k);
     if (!frei) return null;
     const rnd = mulberry32(r * 7919 + 5077);
-    const setze = (blume, x, s, b, hoch, rot, farbe) => {
-      if (frei(x, s)) beet.setze(blume, x, s, b, hoch, rot, farbe);
+    const flor = wiesenflor(Bodenfarbe.gegend(v.secs, (s0 + s1) / 2));
+    const setze = (form, x, s, b, hoch, rot, farbe) => {
+      if (frei(x, s) && steht(x, s, flor.halme)) beet.setze(form, x, s, b, hoch, rot, farbe);
     };
     const rand = (_s, side) => bahnKante(0, side) + side * VERGE;
-    for (const side of [-1, 1]) grasRand(rnd, s0, s1, side, bahnKante, rand, setze);
+    for (const side of [-1, 1]) grasRand(rnd, s0, s1, side, bahnKante, rand, flor, setze);
     grasMitte(rnd, s0, s1, MEDIAN_X, ROAD.left - MEDIAN_X, setze);
     sc.pflanzen(k, (x, s, gross, art) => {
       const side = x > MEDIAN_X ? 1 : -1;
@@ -341,10 +357,10 @@ export class Saum {
     if (fv.saum) fv.saum.lege([], '', 0);
   }
 
-  /** Muster fürs Aufwärmen (main/aufwaermen.js): je ein Büschel und eine Blume, weit unter dem Boden. */
+  /** Muster fürs Aufwärmen (main/aufwaermen.js): von jeder Sorte eine Pflanze, weit unter dem Boden. */
   muster(parent) {
     const beet = new Beet(0);
-    for (const blume of [false, true]) beet.setze(blume, 0, 0, 1, 1, 0, 0xffffff);
+    for (const form of SORTEN) beet.setze(form, 0, 0, 1, 1, 0, 0xffffff);
     const satz = new Satz(parent);
     satz.lege([beet.fertig()], 'muster', 0);
     satz.group.position.y = -50;

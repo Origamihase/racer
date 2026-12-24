@@ -21,8 +21,10 @@ import { GEGENDEN, waehle } from './gegend.js';
  *  baeume  [von, bis] Schattenbäume · raster: Bäume im Abstand von so viel Metern, art: welche (sonst die der Gärten)
  *  streu   Kleines darauf { Art aus bestand.js: Gewicht }, dicht: so viel je 100 m², vorn: nur so tief ab der Straße
  *  heu     true: gemäht, darauf liegt, was in der Gegend üblich ist · kahl: keine Hecken und Baumreihen ringsum
+ *  gras    Gegend, zu deren Boden rgb passt: Anderswo wandert die Farbe mit dem Boden (bodenfarbe.js wiesenTon), auf Heide und
+ *          Fjell (null) bleibt sie
  */
-const W = (rgb, row, muster, o = {}) => ({ rgb, row, muster, h: 0, vorn: 0, quer: 0.4, wiese: true, wolken: 0.07, lang: [62, 136], tief: [36, 62], ...o });
+const W = (rgb, row, muster, o = {}) => ({ rgb, row, muster, h: 0, vorn: 0, quer: 0.4, wiese: true, wolken: 0.07, gras: 'wetterau', lang: [62, 136], tief: [36, 62], ...o });
 export const WIESEN = {
   weide: W([0.6, 0.77, 0.37], 17, 'rasen', { tiere: 1, baeume: [0, 2] }),
   // Marsch und Polder: Gräben statt Zäune
@@ -31,16 +33,16 @@ export const WIESEN = {
   obstwiese: W([0.57, 0.75, 0.37], 17, 'rasen', { tiere: 0.45, raster: 9.5, tief: [28, 46] }),
   blumenwiese: W([0.62, 0.78, 0.4], 17, 'rasen', { wolken: 0.1, blumen: true, tief: [30, 52] }),
   // blühendes Heidekraut mit Wacholder und Birken, die Schnucken ohne Zaun
-  heideland: W([0.63, 0.5, 0.62], 17, 'rasen', { wolken: 0.12, tiere: 0.6, zaun: false, kahl: true, baeume: [1, 3], streu: { heidekraut: 30, wacholder: 2, strauch: 0.5 }, dicht: 5, vorn: 22, tief: [40, 74] }),
+  heideland: W([0.63, 0.5, 0.62], 17, 'rasen', { wolken: 0.12, gras: null, tiere: 0.6, zaun: false, kahl: true, baeume: [1, 3], streu: { heidekraut: 30, wacholder: 2, strauch: 0.5 }, dicht: 5, vorn: 22, tief: [40, 74] }),
   // kurzer Rasen auf Kalk, Wacholder wie Säulen, eine Schafherde zieht durch
   wacholder: W([0.75, 0.78, 0.46], 17, 'rasen', { wolken: 0.1, tiere: 0.6, zaun: false, baeume: [0, 2], streu: { wacholder: 5, fels: 2, strauch: 1 }, dicht: 0.9, tief: [36, 66] }),
   // Süden: trockenes Gras zwischen Steinen und Büschen
-  trockenweide: W([0.8, 0.77, 0.46], 17, 'rasen', { wolken: 0.1, tiere: 0.85, kahl: true, baeume: [0, 3], streu: { trockenstrauch: 5, fels: 3 }, dicht: 1.1 }),
-  steppe: W([0.89, 0.79, 0.5], 17, 'rasen', { wolken: 0.1, tiere: 0.75, kahl: true, baeume: [0, 1], streu: { trockenstrauch: 3, salbei: 2, fels: 1 }, dicht: 0.7, lang: [80, 170], tief: [44, 84] }),
+  trockenweide: W([0.8, 0.77, 0.46], 17, 'rasen', { wolken: 0.1, gras: 'toskana', tiere: 0.85, kahl: true, baeume: [0, 3], streu: { trockenstrauch: 5, fels: 3 }, dicht: 1.1 }),
+  steppe: W([0.89, 0.79, 0.5], 17, 'rasen', { wolken: 0.1, gras: 'meseta', tiere: 0.75, kahl: true, baeume: [0, 1], streu: { trockenstrauch: 3, salbei: 2, fels: 1 }, dicht: 0.7, lang: [80, 170], tief: [44, 84] }),
   // Hain aus Stein- und Korkeichen (Dehesa, Montado)
-  hain: W([0.84, 0.77, 0.47], 17, 'rasen', { wolken: 0.1, tiere: 0.8, mehr: 3, kahl: true, raster: 17, art: { steineiche: 1 }, streu: { trockenstrauch: 1 }, dicht: 0.2, lang: [80, 160], tief: [44, 80] }),
+  hain: W([0.84, 0.77, 0.47], 17, 'rasen', { wolken: 0.1, gras: 'portugal', tiere: 0.8, mehr: 3, kahl: true, raster: 17, art: { steineiche: 1 }, streu: { trockenstrauch: 1 }, dicht: 0.2, lang: [80, 160], tief: [44, 80] }),
   // Fjell: Zwergsträucher, Flechten, Steine
-  fjell: W([0.72, 0.68, 0.46], 17, 'rasen', { wolken: 0.14, tiere: 0.7, zaun: false, kahl: true, baeume: [0, 2], streu: { heidekraut: 6, fels: 3, zwergbirke: 1 }, dicht: 1.6, tief: [40, 74] }),
+  fjell: W([0.72, 0.68, 0.46], 17, 'rasen', { wolken: 0.14, gras: null, tiere: 0.7, zaun: false, kahl: true, baeume: [0, 2], streu: { heidekraut: 6, fels: 3, zwergbirke: 1 }, dicht: 1.6, tief: [40, 74] }),
 };
 
 // --- Tiere -----------------------------------------------------------------------------------------------------------------
