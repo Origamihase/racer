@@ -148,7 +148,7 @@ let teile = null;
 export function uferTeile() {
   if (!teile) {
     teile = ohneWurf(() => {
-      const mat = grasMaterial([NAH, FERN]);
+      const mat = grasMaterial([NAH, FERN], 0);
       return [schilfGeo(), steinGeo()].map((geo) => ({ geo, mat, ball: geo.boundingSphere }));
     });
   }

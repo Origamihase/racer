@@ -106,14 +106,16 @@ export function grasGeo() {
 
 /**
  * Material für beide: matt wie die Wiese, von beiden Seiten sichtbar, im Wind. weg: von wo bis wo (Meter vom Auge) es auf
- * nichts schrumpft (Schilf am Ufer ist weiter zu sehen, xxl/ufer.js; dasselbe Programm).
+ * nichts schrumpft. streu: wie viel der Sonne ein Büschel als Streulicht bekommt. Am Ufer teilen sich Schilf
+ * und Steine das Programm mit dem Saum, behalten aber ihre bisherige Beleuchtung.
  */
-export function grasMaterial(weg = [NAH, FERN]) {
+export function grasMaterial(weg = [NAH, FERN], streu = 0.25) {
   const m = addWind(W.lambert({ vertexColors: true, side: THREE.DoubleSide }), 'curved-world-wind|gras');
   grasBoden(m);
   const vor = m.onBeforeCompile;
   m.onBeforeCompile = (sh, renderer) => {
     vor(sh, renderer);
+    sh.uniforms.uGrasStreu = { value: streu };
     sh.uniforms.uGrasWeg = { value: new THREE.Vector2(...weg) };
     sh.vertexShader = 'uniform vec2 uGrasWeg;\nattribute float aFest;\nvarying float vFest;\n' + sh.vertexShader
       // zur Ferne hin kleiner, bis nichts mehr steht
@@ -123,8 +125,18 @@ export function grasMaterial(weg = [NAH, FERN]) {
       // Halme: Faktor auf die Farbe des Bodens (vGras, ground.js), Blüten: Farbe der Instanz, ihre Mitte: eigene
       .replace('#include <color_vertex>', /* glsl */ `vColor = vec4( aFest < 1.5 ? color * instanceColor.rgb : color, 1.0 );
 vFest = aFest;`);
-    sh.fragmentShader = 'varying float vFest;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform float uGrasStreu;\nvarying float vFest;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n  if ( vFest < 0.5 || vFest > 2.5 ) diffuseColor.rgb *= vGras;')
+      // Am Schattenrand wechseln sich dünne Halme und der Boden dahinter im selben Bildpunkt ab. Sobald die
+      // Halme schmal werden, streut ein Viertel des Sonnenlichts am Büschel. Dafür zählt die Mitte zwischen
+      // Sonne und Schatten. Das Licht unter Wolken (cwSunK), Laternen und Scheinwerfer bleiben erhalten.
+      .replace('#include <lights_fragment_end>', /* glsl */ `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0 && defined( CW_SUN )
+  float grasStreu = uGrasStreu * smoothstep( 3.0, 12.0, vViewPosition.z );
+  vec3 grasLicht = diffuseColor.rgb * directionalLights[0].color * cwSunK
+    * max( 0.0, dot( normal, directionalLights[0].direction ) ) * RECIPROCAL_PI * 0.5;
+  reflectedLight.directDiffuse = mix( reflectedLight.directDiffuse, grasLicht, grasStreu );
+#endif`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal ); // (auch von hinten: beleuchtet wie der Boden)');
   };
   return m;

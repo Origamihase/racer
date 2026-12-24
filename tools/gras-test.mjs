@@ -17,6 +17,7 @@ import { flaechen } from './lib/boden.mjs';
 const { NAH, FERN, FORMEN, grasGeo, grasMaterial } = await import('../src/world/gras.js');
 const { BLUMENFORMEN, blumenGeo } = await import('../src/world/kit/wiesenblumen.js');
 const { Saum, BEET, VOR, HINTER } = await import('../src/world/xxl/saum.js');
+const { uferTeile } = await import('../src/world/xxl/ufer.js');
 const { WIND_TAKT_Z } = await import('../src/world/wind.js');
 const { PROP, STRIDE } = await import('../src/world/xxl/forest.js');
 const { J } = await import('../src/game/trip.js');
@@ -77,6 +78,20 @@ const material = grasMaterial();
 const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
 material.onBeforeCompile(shader, null);
 const [V, F] = [shader.vertexShader, shader.fragmentShader];
+// Feine Blüten und Halme teilen sich beim Fahren einen Bildpunkt mit dem Hintergrund.
+// Direkt am Auge bleibt die volle Schattierung, in der Ferne mindestens drei Viertel.
+{
+  const term = /float grasStreu = ([^;]+);/.exec(F);
+  ok(term && F.includes('mix( reflectedLight.directDiffuse, grasLicht, grasStreu )'), 'Der Saum hat wieder die harten Lichtwechsel auf einzelnen Halmen');
+  if (term) {
+    const anteil = rechner(`float k( float tiefe ) { return ${term[1].replace('vViewPosition.z', 'tiefe')}; }`, 'k');
+    const kurve = Array.from({ length: 83 }, (_, z) => anteil({ uGrasStreu: shader.uniforms.uGrasStreu.value }, z));
+    ok(kurve.every((k, i) => i <= 3 ? k === 0 : k >= kurve[i - 1] && k <= 0.25) && kurve[12] > 0, 'Streulicht springt oder verdrängt die Schatten');
+    const ufer = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+    uferTeile()[0].mat.onBeforeCompile(ufer, null);
+    ok(anteil({ uGrasStreu: ufer.uniforms.uGrasStreu.value }, 60) === 0, 'Das Streulicht im Gras hat auch die Ufersteine geändert');
+  }
+}
 let sicht; // bis hierher (m) ist ein Büschel mehr als ein Strich am Boden
 {
   const weg = /float grasWeg = distance\( \( modelMatrix \* instanceMatrix \* vec4\( 0\.0, 0\.0, 0\.0, 1\.0 \) \)\.xz, cameraPosition\.xz \);\s*transformed \*= ([^;]+);/.exec(V);
