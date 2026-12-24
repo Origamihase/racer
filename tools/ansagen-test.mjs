@@ -1088,6 +1088,15 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(/\b20\d\d\b|\bFrüher\b|\bAb \d+ Zuschauern\b/.test(eigen(line)), `„${line}“ nennt eine Zuschauerzahl, die nicht stimmt`);
   }
   ok(glotz >= 5, `Nur ${glotz} Zeilen zur Zuschauerzahl nennen eine Zahl – sucht der Prüfstand noch?`);
+  // … und wer vom Wischer redet oder Mini Adam in den Wagen setzt, braucht das Stichwort wagen: Der Chat plaudert auch in
+  // den Szenen, in denen das Bild etwas anderes zeigt. (Code-Audit 11 R73-A8, 24.12.2026: „Gut, dass Mini Adam im Auto
+  // sitzt 😎“ konnte kommen, während er am Kaugummiautomaten draußen im Regen auf der Kiste stand)
+  {
+    const WAGEN = /\bWischer\b|^Wisch!|\bHände am Lenkrad\b|\bam Steuer!|\bMini Adam (im Auto|im Trockenen)\b|\bschon im Tesla\b|^Fenster zu!/;
+    const sagt = ['ambient', 'cheerful', 'restless', 'meme', 'rain', 'rainStart', 'rainEnd'].flatMap((name) => CHAT[name].filter((l) => WAGEN.test(eigen(l))).map((l) => [name, l]));
+    for (const [name, line] of sagt) ok(tags(line).includes('wagen'), `${name}: „${line}“ kommt auch, wenn das Bild den Wagen nicht zeigt (Stichwort [wagen] fehlt)`);
+    ok(sagt.length >= 11, `Nur ${sagt.length} Zeilen reden vom Wischer oder von Mini Adam im Wagen – sucht der Prüfstand noch?`);
+  }
   // Welche Tageszeit gerade ist, weiß keine Zeile ohne ihr Stichwort: Feierabend und heute Abend gibt es sonst nur am Ende
   // des Streams und bei kleinen Streamern, die nach ihrem eigenen Stream vorbeikommen. (Code-Audit 11 R71-A3, 23.12.2026:
   // „Feierabend? Adam-Plan 2017 …“ stand um zehn Uhr vormittags im Chat, „das läuft heute Abend in der Lokalzeit“ kam
@@ -1543,6 +1552,33 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(lage.join() === 'true,false,false,true', `Stichwort netz: ${was}. Davor, gleich danach, nach 55 und nach 65 Sekunden gilt es so: ${lage.join(', ')}`);
   }
   ok(log.gruen.length === 2 && log.funk.filter((f) => f.on).length === 1, `Stichwort netz: ${log.gruen.length}-mal Grün und ${log.funk.filter((f) => f.on).length} Funklöcher statt zwei und einem`);
+}
+
+// --- Stichwort wagen: nur, wenn das Bild den Wagen zeigt und Mini Adam darin sitzt ------------------------------------
+// (Code-Audit 11 R73-A8, 24.12.2026. An der Ladesäule bleibt er sitzen, das Popcorn fliegt durchs offene Fenster)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const szenen = {
+    'auf der Fahrt': [true, () => {}],
+    'an der Ladesäule': [true, () => { g.akku.charging = { plan: {} }; }],
+    'in einer Folge BrunnenTV': [false, () => { g.tv = { n: 1 }; }],
+    'am Kaugummiautomaten': [false, () => { g.kaugummi.run = { phase: 'aus' }; }],
+    'am Weihnachtsmarkt': [false, () => { g.markt.run = { phase: 'aus' }; }],
+  };
+  // (was der Chat in jeder Lage über den Regen sagt: 600 Züge aus den drei Vorräten)
+  const { rain, rainStart, rainEnd } = DATA.CHAT;
+  const markiert = new Set([...rain, ...rainStart, ...rainEnd].filter((l) => /^\[[^\]]*\bwagen\b/.test(l)).map(untag));
+  g.weather.level = 0.8;
+  for (const [wo, [gilt, los]] of Object.entries(szenen)) {
+    Object.assign(g, { tv: null });
+    g.akku.charging = null;
+    g.kaugummi.run = g.markt.run = null;
+    los();
+    ok(g.fits('[wagen] Der Wischer zuckt') === gilt, `Stichwort wagen: gilt ${wo} ${gilt ? 'nicht' : 'trotzdem'}`);
+    const zeilen = new Set([rain, rainStart, rainEnd].flatMap((pool) => Array.from({ length: 200 }, () => g.chatLine(pool))));
+    const vomWagen = [...zeilen].filter((l) => markiert.has(l));
+    ok(gilt ? vomWagen.length >= 5 : !vomWagen.length, `Regen ${wo}: ${vomWagen.length} Zeilen reden vom Wagen (${vomWagen.slice(0, 2).join(' · ')})`);
+  }
 }
 
 // --- Stichwort still: nur, wenn im Chat wirklich kaum jemand schreibt ------------------------------------------------

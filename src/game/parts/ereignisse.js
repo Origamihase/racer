@@ -177,6 +177,10 @@ export const FACTS = {
   steht: (g) => g.player.kmh < 3 && !g.tv && !g.charging && !g.automat,
   laden: (g) => !!g.charging,
   tv: (g) => !!g.tv,
+  // wagen: Das Bild zeigt den Wagen, und Mini Adam sitzt darin. In einer Folge BrunnenTV steht der Brunnen im Bild, am
+  // Kaugummiautomaten und am Weihnachtsmarkt steht er selbst draußen auf der Kiste. (Code-Audit 11 R73-A8, 24.12.2026:
+  // „Gut, dass Mini Adam im Auto sitzt 😎“ schrieb der Chat auch, während er dort im Regen stand)
+  wagen: (g) => g.scheibeImBild(),
   // amziel: die Folge läuft am erreichten Navi-Ziel – nicht unterwegs (Taste B) und nicht am Brunnen des Zwischenstopps
   // (beide way: Die Runde läuft weiter, das Ziel steht noch im Navi). (Code-Audit 11 R38-D1, 20.12.2026: „Brunnen
   // gesichtet, Ziel erreicht, alles richtig gemacht“ kam in rund jeder fünften Folge unterwegs.)

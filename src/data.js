@@ -631,7 +631,7 @@ export const CHAT = {
     '[ab] Autopilot an? Den lässt Adam doch oft fahren 😄',
     '[laden] Laden wie beim ersten Navi-Stream 2021 in Erlensee ⚡',
     '[ort] Nils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
-    'Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
+    '[wagen] Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
     '[ort] Falsche Bude? 😂', '[ziel] Wer hat das Navi so eingestellt', 'Adam, schreib mal eine Zahl in den Chat',
     'Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
     'Bin grad rein. Ist das live? … steht ja auf der Kappe 😅',
@@ -697,9 +697,9 @@ export const CHAT = {
   ],
   // im Regen ist der Chat besonders gesprächig
   rain: ['Morgen soll es regnen. Als Kind dachte ich, das ist eine Pflicht 🌧',
-    'Regenschirm festhalten, wie damals in Gifhorn ☂️', 'Regen in Full HD 🌧', 'Der Wischer hat Lampenfieber',
+    'Regenschirm festhalten, wie damals in Gifhorn ☂️', 'Regen in Full HD 🌧', '[wagen] Der Wischer hat Lampenfieber',
     'Aquarium in Full HD 🐟', 'Bei dem Regen würde ich auch im Tesla übernachten, wie Adam ☔',
-    'Wisch! … oder auch nicht 😂', 'Wischwasser noch voll? Sonst lernt Mini Adam gleich Wischwasser kennen 🧴'],
+    '[wagen] Wisch! … oder auch nicht 😂', 'Wischwasser noch voll? Sonst lernt Mini Adam gleich Wischwasser kennen 🧴'],
   // jemand ist zum ersten Mal da und stellt sich vor – das Sprachstudio begrüßt ihn dann mit Namen (studio.js update)
   newViewer: ['Hallo! Bin zum ersten Mal hier 👋', 'Hallo Chat, ich wurde geboren 👶',
     'Hi, bin neu. Warum fährt da ein Plüschmann? 😄', 'Moin aus {city}! Was sind das alles für Insider hier? 😅',
@@ -907,8 +907,8 @@ export const CHAT = {
     'Mods, sichert den Clip!', 'Schon wieder?! 😂', 'Fahrschule Mini Adam, Kapitel Einfädeln', 'Ich brauch einen Bananensaft 🍌'],
   // acht Sekunden nach einem Schauer (Game.updateWeather)
   // (ohne Sonne: Es kann Nacht sein)
-  rainEnd: ['Endlich trocken 🙌', 'Regen vorbei!', 'Der Wischer hat sich erholt'],
-  rainStart: ['Regen 🌧', 'Jetzt wird es spannend', 'Wischer.exe reagiert nicht', 'Auto-Wischer (Beta) 😂',
+  rainEnd: ['Endlich trocken 🙌', 'Regen vorbei!', '[wagen] Der Wischer hat sich erholt'],
+  rainStart: ['Regen 🌧', 'Jetzt wird es spannend', '[wagen] Wischer.exe reagiert nicht', '[wagen] Auto-Wischer (Beta) 😂',
     'Der Herr mit den Schirmen freut sich', 'Regen! Jetzt wird der Chat wach', 'Alle ans Fenster, es regnet 👀'],
   wiper: ['Der Wischer zuckt wieder 😂', 'Der Wischer wischt nicht, der winkt nur', 'Software-Update wann?',
     'Das ist kein Bug, das ist ein Feature', 'Wischer-Firmware 0.1 Beta', 'Mach doch einfach manuell!', 'Der Wischer ist schüchtern',
