@@ -396,20 +396,33 @@ try {
   // Szene zweimal vor verschiedenem Hintergrund zeigt auch kleine Löcher zwischen den Zweigen.
   await anfahrt('Torfhaus', 'Clausthal-Zellerfeld', 1360);
   const blick = [[9, 1.22, 0], [9, 1.22, -30], 58];
-  const rand = async () => {
+  const rand = async (oben) => {
     const a = await aufnahme({ cam: blick });
     const b = await aufnahme({ cam: blick, farbe: 0x00ff00 });
     let offen = 0;
-    for (let y = 165; y < 181; y++) for (let x = 500; x < 640; x++) {
+    for (let y = oben; y < 181; y++) for (let x = 500; x < 640; x++) {
       if (abstand(a.data, b.data, (y * a.width + x) * 4) > 60) offen++;
     }
     return offen;
   };
-  const zu = await rand();
-  await s.ev(() => { __MA.welt.fang.rest.visible = false; });
-  const auf = await rand();
-  console.log(`Torfhaus: Himmel unter dem Waldrand ohne und mit Wiesenrand ${auf} → ${zu} Bildpunkte`);
-  ok(auf >= 300 && zu < auf * 0.1, `Torfhaus: Himmel unter dem Waldrand in ${zu} von ${auf} Bildpunkten`);
+  // Felder und Bäume aus #467 verdecken einen Teil der Lücke. Den Blick im Spiel
+  // und das Loch im Boden getrennt prüfen. Der Nachweis von mindestens 300 offenen
+  // Bildpunkten ohne Wiesenrand gilt für den freien Blick auf den Boden. Ohne
+  // Bäume ist bis Zeile 171 der echte Himmel zu sehen, die Kante teilt Zeile 172.
+  for (const frei of [false, true]) {
+    const ort = frei ? 'Torfhaus ohne Bewuchs' : 'Torfhaus';
+    if (frei) await s.ev(() => {
+      for (const { props } of __MA.welt.frames.byId.values()) if (props) props.group.visible = false;
+    });
+    const oben = frei ? 173 : 165;
+    const zu = await rand(oben);
+    await s.ev(() => { __MA.welt.fang.rest.visible = false; });
+    const auf = await rand(oben);
+    await s.ev(() => { __MA.welt.fang.rest.visible = true; });
+    console.log(`${ort}: Himmel unter dem Waldrand ohne und mit Wiesenrand ${auf} → ${zu} Bildpunkte`);
+    if (frei) ok(auf >= 300, `${ort}: Gegenprobe zeigt nur ${auf} offene Bildpunkte`);
+    ok(zu === 0 || zu < auf * 0.1, `${ort}: Himmel unter dem Waldrand in ${zu} von ${auf} Bildpunkten`);
+  }
 
   for (const [start, ziel, meter] of [['Traben-Trarbach', 'Walldorf (Hessen)', 4446], ['Torfhaus', 'Clausthal-Zellerfeld', 1208]]) {
     await anfahrt(start, ziel, meter);
