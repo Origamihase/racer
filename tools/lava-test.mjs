@@ -2,10 +2,15 @@
 // Sprachdurchsage „Achtung, der Boden ist Lava in zehn, neun, acht …“, wenn eine Brücke voraus liegt; am Rand läuft der
 // Countdown (Zeile der Spontan-Wette), bei null muss Mini Adam auf der Brücke sein. Geschafft: Jubel und ein Bonus des
 // Käufers; sonst „Lava!“. Nie in einer Szene, nie neben einer Wette, die Durchsage hält die Regeln der anderen ein.
+// Und sie wird zu Ende geführt (der Eigentümer, 24.12.2026: „Es kommt die Ansage "Der Boden ist Lava", es wird nicht ganz
+// heruntergezählt, aber eine Auflösung gibt es nicht“): gezählt bis null, am Rand im Takt der Stimme, danach immer eine
+// gesprochene Auflösung, bevor jemand anderes spricht.
 // node tools/lava-test.mjs
 import { readFileSync } from 'node:fs';
 import { LAVA, LAVA_TEXTE } from '../src/game/lava.js';
-import { DURCHSAGEN } from '../src/data.js';
+import { DURCHSAGEN, VOICES } from '../src/data.js';
+import { estimateSpeech } from '../src/speech.js';
+import { mitStimme } from './lib/stimme.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
@@ -19,13 +24,16 @@ const ok = (c, msg) => {
 };
 
 // --- Texte und Quellen ------------------------------------------------------------------------------------------------
-ok(LAVA_TEXTE.durchsage.startsWith('Achtung, der Boden ist Lava in zehn, neun, acht'), 'Durchsage nicht im echten Wortlaut (Magdeburg 03.05.2018)');
-ok(!/[0-9€]/.test(LAVA_TEXTE.durchsage) && LAVA_TEXTE.durchsage.length <= 78, 'Durchsage mit Ziffern oder zu lang');
+const gezaehlt = LAVA_TEXTE.durchsage.toLowerCase().match(/\p{L}+/gu).join(' ');
+ok(gezaehlt === 'achtung der boden ist lava in zehn neun acht sieben sechs fünf vier drei zwei eins null', `Durchsage nicht im echten Wortlaut (Magdeburg 03.05.2018) oder nicht bis null gezählt: ${gezaehlt}`);
+ok(LAVA_TEXTE.durchsage.split('!').length - 1 === 11, 'Durchsage: nicht jede Zahl endet mit einem Ausrufezeichen (daran zählt die Zeile am Rand mit)');
+ok(!/[0-9€]/.test(LAVA_TEXTE.durchsage) && LAVA_TEXTE.durchsage.length <= 100, 'Durchsage mit Ziffern oder zu lang');
+for (const t of [...LAVA_TEXTE.gerettet, ...LAVA_TEXTE.verloren]) ok(!/[0-9€]/.test(t) && t.length <= 60, `Auflösung mit Ziffern oder zu lang: „${t}“`);
 ok(!DURCHSAGEN.some((d) => d.text === LAVA_TEXTE.durchsage), 'Lava-Durchsage steht auch im Stapel');
 ok(['kassandra', 'weronika', 'karla', 'william', 'kevin'].includes(LAVA.voice), `Lava mit Stimme ${LAVA.voice}`);
 ok(LAVA.T === 10, 'Countdown nicht zehn Sekunden wie in der Durchsage');
 const src = readFileSync(new URL('../src/game/lava.js', import.meta.url), 'utf8');
-for (const u of ['https://youtu.be/u8sHNWmPoNY?t=11786', 'https://youtu.be/iFPh4Q1aXaY?t=6913', 'https://youtu.be/CcC1Kzms8r4?t=4820']) ok(src.includes(u), `Quelle ${u} fehlt`);
+for (const u of ['https://youtu.be/u8sHNWmPoNY?t=11786', 'https://youtu.be/iFPh4Q1aXaY?t=6913', 'https://youtu.be/CcC1Kzms8r4?t=4820', 'https://youtu.be/w3pM--t_NQc?t=261']) ok(src.includes(u), `Quelle ${u} fehlt`);
 
 // --- Im simulierten Stream ------------------------------------------------------------------------------------------
 // Acht Streams: Ob eine gewollte Durchsage ihre Brücke erwischt, hängt an der Strecke (OMI und die Navi-Ansagen sprechen
@@ -74,6 +82,10 @@ for (const seed of STREAMS) {
   ok(sim.log.toast.filter((x) => x.key === 'lava' && x.text.startsWith('🌋 Lava!')).length === L.stats.lost, `Saat ${seed}: Lava-Meldungen passen nicht`);
   for (const w of bezahlt) ok(sim.log.chat.some((c) => c.t >= w.t && c.t <= w.t + 3 && /auf der Brücke, als die Lava kam/.test(c.text)), `Saat ${seed}: Bonus nach dem Erfolg fehlt im Chat`);
   ok(rows.filter((y) => y.row && y.row.text === LAVA_TEXTE.zeile).every((y) => !y.tv), `Saat ${seed}: Lava-Zeile in BrunnenTV`);
+  // zu jedem Ergebnis genau eine gesprochene Auflösung, die dazu passt
+  const laut = (liste, voice) => sim.log.say.filter((x) => liste.includes(x.text) && x.voice === voice).length;
+  ok(laut(LAVA_TEXTE.gerettet, 'adam') === L.stats.won, `Saat ${seed}: ${laut(LAVA_TEXTE.gerettet, 'adam')} gesprochene Rettungen, ${L.stats.won} geschafft`);
+  ok(laut(LAVA_TEXTE.verloren, LAVA.voice) === L.stats.lost, `Saat ${seed}: ${laut(LAVA_TEXTE.verloren, LAVA.voice)} Mal „Ihr habt verloren!“, ${L.stats.lost} verloren`);
 }
 ok(sum.started >= 5 && sum.started >= sum.bought * 0.3, `nur ${sum.started} Lava-Countdowns (${sum.bought} gewollt) in ${STREAMS.length} Streams zu 50 min`);
 ok(sum.won >= 3, `nur ${sum.won} geschafft`);
@@ -115,6 +127,76 @@ console.log(`  ${sum.bought} gewollt, ${sum.started} gekauft und gesprochen, ${s
   g.kaugummi.run = run;
   g.ui.wette = wette;
 }
+
+// --- Mit hörbaren Stimmen (die echte Warteschlange): bis null gezählt, am Rand dieselbe Zahl, dann die Auflösung ------
+// tempo: So viel länger als nach der Länge geschätzt braucht die Stimme; wort: Sie meldet ihre Wörter (die meisten) oder nicht (Netzstimmen).
+const DAUER = estimateSpeech(LAVA_TEXTE.durchsage, VOICES[LAVA.voice].rate);
+const dt = 0.05;
+for (const [tempo, wort, auf, was] of [[1.6, true, true], [1.6, true, false], [1.6, false, true], [0.9, true, false], [2.4, false, false], [1.6, true, true, 'stumm'], [1.6, true, false, 'abbruch']])
+  mitStimme(
+    ({ spricht, takt }) => {
+      const wo = `Stimme × ${tempo}${wort ? '' : ' ohne Wörter'}, ${auf ? 'auf' : 'neben'} der Brücke${was ? ', ' + was : ''}`;
+      const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+      sim.step(30);
+      const g = sim.game;
+      const gesagt = spricht(g);
+      const [an, still] = [[], []];
+      g.ui.wette = (row) => an.push({ t: g.t, left: row && row.text === LAVA_TEXTE.zeile ? row.left : null, bis: row?.bis });
+      g.lava.onBridge = () => auf;
+      g.lava.next = Infinity;
+      const T0 = g.lava.T;
+      // (wie im Spiel gekauft, ohne auf eine Lücke zu warten: Darum geht es oben in den Streams. OMI und was der Stream sonst
+      // gerade sagt, wollen mitten im Countdown reden)
+      g.speech.stopAll();
+      g.dsQuiet = () => true;
+      g.extraDurchsage(LAVA_TEXTE.durchsage, LAVA.voice, 'Testzuschauer', { goal: false, wait: 60, quiet: 0, dauer: T0, done: (d, satz) => g.lava.start('Testzuschauer', satz) });
+      for (let t = 0; t < 60 && !g.lava.on; t += dt) (sim.step(dt), takt());
+      const satz = gesagt.find((x) => x.text === LAVA_TEXTE.durchsage);
+      ok(satz && g.lava.on, `${wo}: Die Durchsage spricht nicht`);
+      if (!satz || !g.lava.on) return;
+      const u = g.speech.current.u;
+      const worte = [...(u?.text ?? '').matchAll(/\S+/g)];
+      const lang = was === 'stumm' ? T0 : DAUER * tempo;
+      u?.onstart?.();
+      let omi = false;
+      for (let t = 0; t < 40; t += dt) {
+        const seit = g.t - satz.von;
+        // (das Wort, bei dem die Stimme ist: gleichmäßig über den Satz)
+        const k = Math.floor((seit / lang) * worte.length);
+        if (wort && satz.bis === null && worte[k]) u.onboundary?.({ charIndex: worte[k].index });
+        if (!omi && seit > 1) {
+          omi = true;
+          g.speech.say('In siebenhundertfünfzig Metern die Ausfahrt nehmen.', 'omi', { priority: true, onStart: () => still.push(g.t) });
+        }
+        if (was === 'abbruch' && seit > 3 && satz.bis === null) g.speech.withdraw(LAVA_TEXTE.durchsage);
+        // (am Rand dieselbe Zahl, die sie gerade sagt)
+        if (wort && !was && satz.bis === null && worte[k]) {
+          const zahl = Math.min(10, 10 - (u.text.slice(0, worte[k].index).split('!').length - 1));
+          sim.step(dt);
+          if (g.lava.on) ok(an.at(-1)?.left === zahl, `${wo}: Am Rand steht ${an.at(-1)?.left}, die Stimme sagt ${zahl}`);
+        } else sim.step(dt);
+        takt();
+      }
+      const zeilen = an.filter((x) => x.t >= satz.von - 1 && x.left !== null).map((x) => x.left);
+      ok(zeilen[0] === 10 && zeilen.every((x, i) => !i || x < zeilen[i - 1]), `${wo}: Zeile am Rand ${zeilen.join(' ')}`);
+      const liste = auf ? LAVA_TEXTE.gerettet : LAVA_TEXTE.verloren;
+      const nach = gesagt.filter((x) => x.von > satz.von);
+      const los = nach.filter((x) => [...LAVA_TEXTE.gerettet, ...LAVA_TEXTE.verloren].includes(x.text));
+      ok(los.length === 1 && liste.includes(los[0].text) && los[0].ganz, `${wo}: Auflösung ${JSON.stringify(los.map((x) => x.text))}`);
+      if (was === 'abbruch') {
+        // (nach der Uhr; wer dann gerade spricht, redet noch aus)
+        ok(los[0] && los[0].von - satz.von >= T0 - 0.1 && los[0].von - satz.von <= T0 + LAVA.frist, `${wo}: Auflösung nach ${los[0]?.von - satz.von} s`);
+        return;
+      }
+      ok(satz.ganz && Math.abs(satz.bis - satz.von - lang) < 0.2, `${wo}: Der Countdown wird nicht ausgesprochen`);
+      ok(nach[0] === los[0], `${wo}: Vor der Auflösung spricht noch „${nach[0]?.text}“`);
+      ok(los[0] && los[0].von >= satz.bis && los[0].von - satz.bis < 1, `${wo}: Auflösung ${los[0]?.von - satz.bis} s nach null`);
+      ok(still.length === 1 || los[0]?.bis - satz.von > 20, `${wo}: OMIs Satz entfiel`);
+      // … und mit dem Tempo dieser Stimme rechnet der nächste Countdown
+      ok(Math.abs(g.lava.T - (lang < LAVA.min ? T0 : lang)) < 0.2, `${wo}: Der nächste Countdown rechnet mit ${g.lava.T} s`);
+    },
+    { tempo, stumm: was === 'stumm' },
+  );
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
 if (fails) process.exit(1);

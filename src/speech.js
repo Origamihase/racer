@@ -258,7 +258,7 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, scene, priority, stale, wortlaut, ziffernEinzeln, ersetzt, gong, onStart, onEnd, onDrop }
+   * Text sprechen. opts: { episode, scene, gleich, dauer, priority, stale, wortlaut, ziffernEinzeln, ersetzt, gong, onStart, onEnd, onDrop }
    * ziffernEinzeln: Nur die Stimme liest jede Ziffer einzeln vor. Im Untertitel bleibt der Sync-Code eine Zahl.
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
    * zeigt der Aufrufer mit onStart(dur, text) (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der
@@ -270,6 +270,8 @@ export class Speech {
    * Niemand fällt einem anderen ins Wort: Ein neuer Satz wartet, bis der laufende fertig ist – nur eine Folge BrunnenTV
    * beginnt sofort (episode(true), höflich), ihre Sätze (episode) kommen vor allen anderen und der Reihe nach. scene: der
    * Satz gehört zur laufenden Szene (Ladestopp, Automat) und darf in ihr beginnen (szene).
+   * gleich: gehört zum Satz, der gerade endet, und kommt vor allen, die schon warten (die Auflösung nach dem Countdown,
+   * game/lava.js); mit priority und stale. dauer: so lange spricht er, wenn die Schätzung nach der Länge nicht stimmt.
    * gong: { sec, ton, warte, weiter } – OMIs Gong (Game.say): Ist der Satz dran und gilt er (wortlaut), klingt ton (Gong,
    * Glocke, Miene), sec Sekunden später beginnt der Satz (warte(sec, fertig): auf der Uhr des Aufrufers, der Spielzeit);
    * so lange spricht niemand sonst. weiter() (falls da) entscheidet dann,
@@ -286,9 +288,9 @@ export class Speech {
    */
   say(text, voiceKey = 'board', opts = {}) {
     const v = VOICES[voiceKey] || VOICES.board;
-    const dur = estimateSpeech(text, v.rate);
+    const dur = opts.dauer ?? estimateSpeech(text, v.rate);
     const item = { text, voiceKey, opts, dur, at: jetzt() };
-    const rank = (q) => (q.opts.episode ? 0 : q.opts.priority ? 1 : 2);
+    const rank = (q) => (q.opts.episode ? 0 : q.opts.gleich ? 0.5 : q.opts.priority ? 1 : 2);
     const r = rank(item);
     this.prune();
     // (der Satz einer Szene kommt immer in die Schlange: Was vor ihm wartet, beginnt in ihr ohnehin nicht, szene)
@@ -315,6 +317,15 @@ export class Speech {
    */
   pending(text) {
     return this.current?.text === text || this.queue.some((q) => q.text === text);
+  }
+
+  /**
+   * Was vom Satz text schon gesprochen ist, bis vor das Wort, bei dem die Stimme gerade ist (in ihrer Schreibweise,
+   * aussprache). null: Er spricht nicht, oder die Stimme meldet ihre Wörter nicht (Netzstimmen in Chrome).
+   */
+  bisher(text) {
+    const c = this.current;
+    return c?.text === text && c.wort > 0 ? c.gesagt.slice(0, c.wort) : null;
   }
 
   /**
@@ -691,7 +702,10 @@ export class Speech {
         };
         u.onstart = () => fortschritt(0);
         u.onboundary = (e) => {
-          if (Number.isInteger(e.charIndex) && e.charIndex < gesagt.length) fortschritt(e.charIndex);
+          if (!Number.isInteger(e.charIndex) || e.charIndex >= gesagt.length) return;
+          fortschritt(e.charIndex);
+          item.gesagt = gesagt;
+          item.wort = Math.max(item.wort ?? 0, e.charIndex);
         };
         // Schon vor speak scharfstellen. Manche Stimmen melden sich synchron. Ohne Rückmeldung
         // bleibt der bisherige Schutz gegen eine festhängende Sprachausgabe erhalten.
