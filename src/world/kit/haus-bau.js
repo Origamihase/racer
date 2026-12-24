@@ -473,6 +473,10 @@ function wein(b, x, h, seite) {
   b.organisch(() => b.F.mesh(P, N, idx, CITY.leaf), true);
 }
 
+// Laubengänge haben keine geschlossene Wand für das Spalier. Ob die Hauszeile am
+// Platz endet, ändert nur die Lage des Gitters, nicht die Bauarten mit Bewuchs.
+const mitSpalier = (p) => p.terrace && p.roof !== 'flat' && !p.arcade;
+
 /** Nur die freie Stirnwand am Hauptplatz. Alle Teile landen in den vorhandenen Netzen des Hauses.
  * Zwei Fensterachsen lassen die Mitte für das Spalier und an manchen Läden die Keramiksonne frei.
  * Die ferne Wand braucht je Stockwerk zwei Scheiben, zwei Fensterbänke und ein Gesims (10 Dreiecke). */
@@ -536,7 +540,9 @@ function platzwand(b, p, base, gh, fh, floors, H) {
       if (platte) G.rect(0, base, 0.018, 0.54, H - base - 0.26, p.loggia?.[0] ?? CITY.slate);
     }
     if (sonne) G.sign(0, 3.65, 0.045, 1.85, 'sonne');
-    if (!platte && !p.arcade && (sonne || laden || holz)) {
+    // Dasselbe Spalier wie auf der anderen Seite der Hauszeile. Hier steht es
+    // mittig zwischen den Fenstern, damit der Wein die Scheiben frei lässt.
+    if (mitSpalier(p)) {
       b.bepflanzt = true;
       for (const q of [-0.6, 0.6]) G.rect(q, base + 0.6, 0.02, 0.04, 1.9, CITY.woodDark);
       for (let j = 0; j < 4; j++) G.rect(0, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, CITY.woodDark);
@@ -647,7 +653,7 @@ export function house(b, p) {
     }
     // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt): Kaminzug bis in den Giebel,
     // Rankgitter mit wildem Wein. Freistehende Häuser haben dort ohnehin Fenster.
-    if (p.terrace && roof !== 'flat') {
+    if (mitSpalier(p)) {
       const oben = roof === 'side' ? H + rh * 0.62 : H - 0.05;
       b.sides(w, d, (len, side) => {
         T.box(len * 0.18, base + 0.55, 0.06, 0.75, oben - base - 0.55, 0.12, wand, { skip: roof === 'side' ? 'kb' : 'kbt', k: 0.95 });
