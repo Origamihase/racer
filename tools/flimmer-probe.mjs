@@ -24,6 +24,11 @@
 //   überdeckt. In jedem Bild der Fahrt trifft er einen anderen, und der Schatten zerreißt.
 // - Striche (Autobahn, 120 km/h): zwölf Bilder hintereinander. Gezählt wird, wo der Schatten dreimal umkehrt, also hell,
 //   dunkel, hell, dunkel: So huscht vorbei, was sich neben der Straße alle paar Meter wiederholt.
+//   Es zählen nur Bilder, in denen der Bildpunkt die Fläche zeigt, auf der der Schatten liegt (Boden, Fahrbahn, Planken).
+//   Zieht etwas Einzelnes davor vorbei, das in der Sonne steht (Pfosten, Stämme, Grasbüschel), dann wechselt der Bildpunkt
+//   zwischen beiden, und der Schatten dahinter liegt still. Bis zum 24.12.2026 zählte das mit: Seit hohe Wälder bis an die
+//   Autobahn reichen, liegt der Streifen hinter der Planke gegenüber im Schatten, und jeder ihrer Pfosten galt als Strich
+//   (0,065 %, davon 0,009 % auf einer Fläche).
 // Gegenproben im Lauf: dieselbe Stelle mit einer einzigen Abfrage je Bildpunkt und mit Pfosten, die Schatten werfen.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -52,11 +57,12 @@ const MUSS_HIER = { stadt: 1, platz: 1, land: 1, ab: 1 };
 // dafür ausgeblendet.
 const LAGEN = { stadt: [{}, { nacht: true }, { nacht: true, regen: true }], platz: [{}, { nacht: true }], ab: [{}, { regen: true }] };
 const NACHT = 23; // die Reiseuhr in Minuten: 0:23 Uhr
-// Die Grenzen der Schatten (Anteil der Bildpunkte). Gemessen am 23.12.2026, vor und nach der Korrektur: Fetzen auf der
-// Autobahn 0,264 und 0,006 %, im Ort 0,127 und 0,019 %, auf der Landstraße 0,089 und 0,004 %; Striche 0,100 und 0,008 %
-// (mit dem neuen Filter, aber mit Pfosten: 0,057 %)
+// Die Grenzen der Schatten (Anteil der Bildpunkte). Fetzen, gemessen am 23.12.2026 vor und nach der Korrektur: auf der
+// Autobahn 0,264 und 0,006 %, im Ort 0,127 und 0,019 %, auf der Landstraße 0,089 und 0,004 %. Striche, gemessen am 24.12.2026
+// auf durchgehenden Flächen: 0,009 % neben den neuen Wäldern, 0,000 % neben den alten; werfen die Pfosten Schatten, 0,034
+// und 0,026 %
 const FETZEN_GRENZE = 0.0005;
-const STRICHE_GRENZE = 0.00025;
+const STRICHE_GRENZE = 0.00015;
 
 let fails = 0;
 let checks = 0;
@@ -171,23 +177,47 @@ function schattenmesser() {
   __MA.scene.traverse((o) => {
     for (const m of [o.material].flat()) fern ??= (m && R.properties.get(m).uniforms?.uFar) || null;
   });
-  const helligkeit = () => {
+  const farben = () => {
     __MA.redraw();
     cx.drawImage(R.domElement, 0, 0);
-    const d = cx.getImageData(0, 0, W, H).data;
+    return cx.getImageData(0, 0, W, H).data;
+  };
+  const helligkeit = (d) => {
     const h = new Uint8Array(N);
     for (let p = 0, i = 0; p < N; p++, i += 4) h[p] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
     return h;
   };
-  /** Das Bild mit und ohne die beiden Schattenkarten der Sonne. */
-  const paar = () => {
+  const ohneSchatten = (zeichne) => {
     const sh = __MA.sky.sun.shadow;
     const vorher = [sh.intensity, fern.value.x];
-    const mit = helligkeit();
     sh.intensity = fern.value.x = 0;
-    const ohne = helligkeit();
+    const d = zeichne();
     [sh.intensity, fern.value.x] = vorher;
-    return [mit, ohne];
+    return d;
+  };
+  /** Das Bild mit und ohne die beiden Schattenkarten der Sonne (Helligkeit), dazu die Farben ohne. */
+  const paar = () => {
+    const mit = farben();
+    const ohne = ohneSchatten(farben);
+    return [helligkeit(mit), helligkeit(ohne), ohne];
+  };
+  /**
+   * 1, wo der Bildpunkt eine durchgehende Fläche zeigt (Boden, Fahrbahn, Planken): Dort bleibt er, wie er ist, wenn alles
+   * verschwindet, was in Stücken steht (Bäume, Büsche, Gras, Blumen, Pfosten, Häuser). farbenOhne: dieses Bild ohne Schatten.
+   */
+  const flaeche = (farbenOhne) => {
+    const weg = [];
+    __MA.scene.traverse((o) => {
+      if (o.isInstancedMesh && o.visible) weg.push(o);
+    });
+    for (const o of weg) o.visible = false;
+    const leer = ohneSchatten(farben);
+    for (const o of weg) o.visible = true;
+    const f = new Uint8Array(N);
+    for (let p = 0, i = 0; p < N; p++, i += 4) {
+      f[p] = Math.max(Math.abs(farbenOhne[i] - leer[i]), Math.abs(farbenOhne[i + 1] - leer[i + 1]), Math.abs(farbenOhne[i + 2] - leer[i + 2])) <= 4;
+    }
+    return f;
   };
   window.__schatten = {
     fetzen(schwelle) {
@@ -217,20 +247,24 @@ function schattenmesser() {
       const wert = new Int16Array(N);
       const richtung = new Int8Array(N);
       const kehren = new Uint8Array(N);
+      const gesehen = new Uint8Array(N);
       for (let i = 0; i < bilder; i++) {
         __MA.game.player.speed = tempo;
         window.__UHR.vor(1000 / 60);
         __MA.step(1 / 60, 1 / 60, false);
         __MA.traffic.group.visible = false;
-        const [mit, ohne] = paar();
+        const [mit, ohne, farbenOhne] = paar();
+        const f = flaeche(farbenOhne);
         for (let p = 0; p < N; p++) {
+          if (!f[p]) continue;
           const d = ohne[p] - mit[p] - wert[p];
-          if (i && Math.abs(d) > schwelle) {
+          if (gesehen[p] && Math.abs(d) > schwelle) {
             if (richtung[p] && Math.sign(d) !== richtung[p]) kehren[p]++;
             richtung[p] = Math.sign(d);
           }
           // (weiter in dieselbe Richtung oder noch ohne: der Umkehrpunkt wandert mit)
-          if (!i || Math.abs(d) > schwelle || Math.sign(d) === richtung[p]) wert[p] += d;
+          if (!gesehen[p] || Math.abs(d) > schwelle || Math.sign(d) === richtung[p]) wert[p] += d;
+          gesehen[p] = 1;
         }
       }
       const falsch = [];

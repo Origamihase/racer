@@ -37,7 +37,7 @@ export class Verkehrsmuster {
     for (const k of ['kolonne', 'draengler', 'schwer']) this.next[k] = this.between(MUSTER[k].first);
     this.quietUntil = 0; // (Meter) bis hierhin kommt kein neues Muster
     this.drg = null; // { car, t0, close, free }
-    this.schwer = null; // { car, greeted }
+    this.schwer = null; // { car, greeted, ruf }
     this.stats = { kolonne: 0, draengler: 0, schwer: 0, platz: 0, gruss: 0 };
   }
 
@@ -71,6 +71,7 @@ export class Verkehrsmuster {
     this.watchDraengler();
     // (endet die Autobahn, fährt er mit hinaus und bleibt vor Mini Adam: traffic.js weg)
     if (this.schwer && (!g.traffic.cars?.includes(this.schwer.car) || (g.offAutobahn && !this.schwer.car.weg))) this.schwer = null;
+    this.ruf();
     for (const k of ['draengler', 'kolonne', 'schwer']) {
       if (p.s < this.next[k]) continue;
       if (!this.free(k) || !this.start(k)) {
@@ -105,7 +106,7 @@ export class Verkehrsmuster {
     if (kind === 'schwer') {
       const pair = T.schwertransport?.(p.s);
       if (!Array.isArray(pair)) return false;
-      const S = (this.schwer = { car: pair[0], greeted: false });
+      const S = (this.schwer = { car: pair[0], greeted: false, ruf: false });
       g.say(MUSTER_LINES.omiSchwer, 'think', { priority: false, wortlaut: () => (this.schwer === S && S.car.s > p.s ? MUSTER_LINES.omiSchwer : null) });
       g.later(3, () => g.burst(MUSTER_LINES.schwer, 3, 3));
       return true;
@@ -148,6 +149,17 @@ export class Verkehrsmuster {
     if (!S || S.greeted) return false;
     const ds = S.car.s - this.g.player.s;
     return ds >= -30 && (!nah || ds <= MUSTER.schwer.greet);
+  }
+
+  /**
+   * Der Chat ruft nach der Hupe, sobald sie den reisenden Brunnen erreicht (einmal je Transport). Code-Audit 11 R77-A2,
+   * 24.12.2026: „Hupen! Der Brunnen will gegrüßt werden 📯“ stand sechs Sekunden nach OMIs Ansage im Chat. Da fuhr er
+   * noch gut 500 m voraus, die Hupe galt niemandem, und als sie zählte, eineinhalb Minuten später, rief keiner mehr.
+   */
+  ruf() {
+    if (!this.schwer || this.schwer.ruf || !this.grussOffen(true)) return;
+    this.schwer.ruf = true;
+    this.g.chat(this.g.chatLine(MUSTER_LINES.schwerNah));
   }
 
   /** Die Hupe: Ist der reisende Brunnen nah, ist es ein Gruß wie an einen am Rand (einmal je Transport). */

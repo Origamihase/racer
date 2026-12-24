@@ -20,7 +20,7 @@ import { stil } from './stil.js';
 import { mulberry32, ohneWurf } from '../../util.js';
 import { formWert, istWeich, weichheit, NADEL, RINDE } from '../../curve.js';
 
-const FOOT = 0.3;
+export const FOOT = 0.3;
 const _a = new THREE.Color();
 const _b = new THREE.Color();
 const _v = new THREE.Vector3();
@@ -30,7 +30,7 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const TRUNK = [tone(PAL.trunk, 0.84), tone(PAL.trunk, 1.1)];
 
 /** Normalen wie auf dem Ellipsoid um c mit den Halbachsen R (k: so viel davon, der Rest bleibt die eigene). */
-function kugel(geo, c, R, k = 1) {
+export function kugel(geo, c, R, k = 1) {
   const p = geo.attributes.position;
   const n = geo.attributes.normal;
   for (let i = 0; i < p.count; i++) {
@@ -133,7 +133,7 @@ function etage({ c, r, h, u, n = 5, kerbe = 0.2, dreh = 0, kipp = [0, 0], ring =
  * am meisten), Unterseiten dunkel und kühl, zur Kronenmitte c (Halbachsen R) dunkler; Normalen zu kugelK zur Kugel um c
  * (Unterseiten zu kugelU, sonst leuchten die Unterseiten der oberen Etagen). Organisch (cwForm weich).
  */
-function laub(g, { col, y0, y1, c, R, kugelK = 0.6, kugelU = 0.45, hell = 1.1, dunkel = 0.58, innen = 0.22, boden = 0, ton = 1, fuss = 1 }) {
+export function laub(g, { col, y0, y1, c, R, kugelK = 0.6, kugelU = 0.45, hell = 1.1, dunkel = 0.58, innen = 0.22, boden = 0, ton = 1, fuss = 1 }) {
   const p = g.attributes.position;
   const ro = g.attributes.rolle;
   const nn = g.attributes.normal;
@@ -146,24 +146,20 @@ function laub(g, { col, y0, y1, c, R, kugelK = 0.6, kugelU = 0.45, hell = 1.1, d
     let gg = _a.g + (_b.g - _a.g) * t;
     let b = _a.b + (_b.b - _a.b) * t;
     const rolle = ro.getX(i);
-    if (rolle === 0) {
-      // Unterseite: dunkel, Rot zurück, Blau etwas mehr (kühl)
-      r *= dunkel * 0.88;
-      gg *= dunkel;
-      b *= dunkel * 1.08;
-    } else {
-      const w = (hell - 1) * (rolle / 3);
-      r *= 1 + w * 1.5;
-      gg *= 1 + w;
-      b *= 1 - w * 0.6;
-    }
+    // Unterseite (0): dunkel, Rot zurück, Blau etwas mehr (kühl); ab dem Rand (1) heller bis zum Scheitel (3). Zwischen
+    // beiden (nur ganz nah, bueschel) gemischt, wie es sonst die Fläche zwischen zwei Ringen täte
+    const m = Math.min(1, rolle);
+    const w = (hell - 1) * (Math.max(1, rolle) / 3);
+    r *= m * (1 + w * 1.5) + (1 - m) * dunkel * 0.88;
+    gg *= m * (1 + w) + (1 - m) * dunkel;
+    b *= m * (1 - w * 0.6) + (1 - m) * dunkel * 1.08;
     const d = Math.min(1, Math.hypot((p.getX(i) - c[0]) / R[0], (p.getY(i) - c[1]) / R[1], (p.getZ(i) - c[2]) / R[2]));
     let k = ton * g.attributes.ton.getX(i) * (1 - innen * (1 - d)) * (rolle === 1 ? fuss : 1);
     // Boden-AO (Busch): bis 0,5 m über dem Boden dunkler
     if (boden) k *= 1 - boden * (1 - clamp01(p.getY(i) / 0.5)) ** 2;
     arr.set([r * k, gg * k, b * k], i * 3);
     // Normalen: Oberseite mehr Kugel als Unterseite
-    const kk = rolle === 0 ? kugelU : kugelK;
+    const kk = m * kugelK + (1 - m) * kugelU;
     _v.set((p.getX(i) - c[0]) / (R[0] * R[0]), (p.getY(i) - c[1]) / (R[1] * R[1]), (p.getZ(i) - c[2]) / (R[2] * R[2])).normalize();
     _n.fromBufferAttribute(nn, i).multiplyScalar(1 - kk).addScaledVector(_v, kk).normalize();
     nn.setXYZ(i, _n.x, _n.y, _n.z);
@@ -186,16 +182,19 @@ const gabel = (from, e, r) => {
 // Eine Krone aus kompakten, leicht unregelmäßigen Ellipsoiden. Die Ringe sind um einen halben
 // Schritt versetzt. So bleiben die Außenkanten auch schräg von unten rund. Licht und Farbe entstehen
 // beim Bau einmal pro Ecke. Die hellen Spitzen liegen auf der Außenseite, die Zwickel bleiben kühl.
-function bueschel({ c, r, h, u, seed }, stufe) {
+// n: Ecken rundum. Nah genügen auch fünf (30 statt 42 Dreiecke): Ein Fünfeck wäre im Umriss etwas schmaler als ein
+// Siebeneck, um so viel wächst es. stufe −1: ganz nah (rowcull.js), ein Ring mehr; ein Hundertstel schmaler und zwei
+// heller, damit der Baum beim Wechsel gleich groß und gleich hell bleibt (tools/baumarten-test.mjs).
+export function bueschel({ c, r, h, u, seed }, stufe, n = stufe === 0 ? 7 : 4) {
   const rnd = mulberry32(seed);
-  const n = stufe === 0 ? 7 : 4;
   const ringe = 3 - stufe;
   const dreh = rnd() * Math.PI * 2;
   const pos = [], normal = [], idx = [], rolle = [], ton = [];
-  const [rx, rz] = r;
+  const voll = stufe <= 0 ? ((stufe < 0 ? 0.99 : 1) * (7 * Math.sin(Math.PI / 7))) / (n * Math.sin(Math.PI / n)) : 1;
+  const [rx, rz] = r.map((v) => v * voll);
   const ry = (h + u) / 2;
   const neigung = (rnd() - 0.5) * 0.34;
-  const farbe = 0.92 + 0.16 * rnd();
+  const farbe = (0.92 + 0.16 * rnd()) * (stufe < 0 ? 1.02 : 1);
   for (let j = 0; j <= ringe + 1; j++) {
     const pol = j === 0 || j === ringe + 1;
     const t = Math.PI * (j / (ringe + 1) - 0.5);
@@ -206,7 +205,9 @@ function bueschel({ c, r, h, u, seed }, stufe) {
       pos.push(c[0] + rx * (x * k + y * neigung), c[1] + ry * (1 + y) - u, c[2] + rz * z * k);
       _n.set(x / rx, (y - neigung * x) / ry, z / rz).normalize();
       normal.push(_n.x, _n.y, _n.z);
-      rolle.push(y < -0.3 ? 0 : 1 + y * 2);
+      // Unterseite 0, Rand 1, Scheitel 3. Ganz nah liegt ein Ring zwischen Unterseite und Rand: Er bekommt, was an seiner
+      // Stelle zwischen den Ringen der Nahform (−√½ und 0) steht
+      rolle.push(stufe < 0 && y < 0 ? Math.max(0, 1 + y * Math.SQRT2) : y < -0.3 ? 0 : 1 + y * 2);
       ton.push(farbe * (0.9 + rnd() * 0.2));
     }
   }
@@ -242,17 +243,22 @@ const ETAGEN = [
 ];
 const KM = [0.1, 5.1, 0.1];
 const KR = [3.0, 2.45, 3.0];
-const BLATT = { kugelK: 0.32, kugelU: 0.33, hell: 1.24, dunkel: 0.63, innen: 0.47 };
-const decidLaub = (stufe = 0) => laub(fuseRoh(ETAGEN.map((e) => bueschel(e, stufe))), { col: DECID_COL, y0: 3.1, y1: 7.7, c: KM, R: KR, ...BLATT });
+export const BLATT = { kugelK: 0.32, kugelU: 0.33, hell: 1.24, dunkel: 0.63, innen: 0.47 };
+/** Ecken der Büschel an den Bäumen der Landschaft: ganz nah (−1) acht, nah (0) fünf, mittel und fern vier. */
+export const ecken = (stufe) => (stufe < 0 ? 8 : stufe ? 4 : 5);
+const decidLaub = (stufe = 0) => laub(fuseRoh(ETAGEN.map((e) => bueschel(e, stufe, ecken(stufe)))), { col: DECID_COL, y0: 3.1, y1: 7.7, c: KM, R: KR, ...BLATT });
 // Stamm bis in die Hauptkrone (sein Ende steckt im Polster darüber), drei Gabeln unter die unteren Etagen. Gabeln zu
 // höheren Etagen müssten durch die unteren hindurch und stachen dort heraus (Runde 3).
 const decidHolz = () => [stamm(4.9, 0.4, 0.2, { steps: 3 }), ...ETAGEN.slice(0, 3).map((e, i) => gabel([0.08, 2.7 + i * 0.12, 0.05], e, 0.14))];
-// Alle Formen tragen dieselben acht Büschel. Mit der Entfernung fallen Ringe und Äste weg.
+// Alle Formen tragen dieselben acht Büschel. Mit der Entfernung fallen Ringe und Äste weg. (Nah haben sie seit dem
+// 24.12.2026 fünf statt sieben Ecken rundum, 312 statt 408 Dreiecke: Der Umriss bleibt gleich breit, und der gesparte
+// Teil bezahlt die Baumarten der Gegenden, baumarten.js. Dafür gibt es ganz nah eine mit acht Ecken und einem Ring mehr:
+// Direkt an der Straße ist der Umriss jetzt runder als vorher.)
 const decidFern = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), decidLaub(2));
 const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), decidLaub(1));
 
 /** Etagen (mit Index) hintereinander, ohne Ecken zu verschmelzen (Farben und Rollen kommen danach). */
-function fuseRoh(list) {
+export function fuseRoh(list) {
   const g = new THREE.BufferGeometry();
   for (const name of Object.keys(list[0].attributes)) {
     const n = list.reduce((s, x) => s + x.attributes[name].array.length, 0);
@@ -284,7 +290,7 @@ const FR = [2.5, 4.9, 2.5];
  * Ein Quirl als Stern: Spitze oben, 2n Ecken im Kranz (Lappen außen und tiefer, Kerben innen und höher), unten zu
  * einem Punkt in der Achse. jitter: Unregelmäßigkeit der Lappen (0: glatt, für die Mittelform).
  */
-function quirl([y, h, R, n], i, { rnd, jitter = 1, droop = 0.3, kerbe = 0.58, fern = false, spitze = false }) {
+export function quirl([y, h, R, n], i, { rnd, jitter = 1, droop = 0.3, kerbe = 0.58, fern = false, spitze = false }) {
   const base = i * 0.9 + rnd() * 0.6 * jitter;
   const tiltX = (rnd() - 0.5) * 0.09 * jitter;
   const tiltZ = (rnd() - 0.5) * 0.09 * jitter;
@@ -353,7 +359,7 @@ function coniferKrone({ jitter, lappen = null, seed = 23, fern = false, spitze =
   return { parts };
 }
 // mittlere Breite eines n-Ecks über alle Blickrichtungen (wie nature.js girth)
-const girth = (n) => (n / Math.PI) * Math.sin(Math.PI / n);
+export const girth = (n) => (n / Math.PI) * Math.sin(Math.PI / n);
 const coniferHolz = () => stamm(2.2, 0.3, 0.2, { seg: 5, steps: 2, schwung: [0.06, 0.04], anlauf: 1.6 });
 const coniferNah = () => fuse(coniferHolz(), coniferKrone({ jitter: 1 }).parts);
 const coniferFern = () => fuse(rod(0.3, 0.2, 2.5, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), coniferKrone({ jitter: 1, lappen: 4, fern: true, spitze: true }).parts);
@@ -503,7 +509,7 @@ export function fichteKrone(r, h, { grob = false } = {}) {
 export const FARBEN = { decid: DECID_COL, conifer: CONIFER_COL, bush: BUSH_COL };
 
 const BAU = {
-  decid: { nah: () => fuse(decidHolz(), decidLaub()), mitte: decidMitte, fern: decidFern, mitte0: KM },
+  decid: { fein: () => fuse(decidHolz(), decidLaub(-1)), nah: () => fuse(decidHolz(), decidLaub()), mitte: decidMitte, fern: decidFern, mitte0: KM },
   conifer: { nah: coniferNah, mitte: coniferMitte, fern: coniferFern, mitte0: FM },
   bush: { nah: bushNah, mitte: bushMitte, fern: bushFern, mitte0: BM },
 };
@@ -517,8 +523,8 @@ const CACHE = new Map();
 // Die Werte sind gesucht, nicht geschätzt (Suche über dieselben Bilder wie der Test).
 const ANGLEICH = {
   decid: {
-    mitte: { s: 1.085, sy: 1.012, zyl: 0.26, k: [1.098, 1.105, 1.1] },
-    fern: { s: 1.217, sy: 1.034, zyl: 0.31, k: [1.051, 1.062, 1.073] },
+    mitte: { s: 1.099, t: 0.02, zyl: -0.04, w: 0.43, k: [1.154, 1.155, 1.109] },
+    fern: { s: 1.23, sy: 1.027, zyl: 0.28, w: 0.85, k: [1.085, 1.092, 1.086] },
   },
   conifer: {
     mitte: { s: 1.01, zyl: 0.412, w: 0.399, k: [1.05, 1.023, 0.985] },
@@ -570,14 +576,14 @@ export function pflanzeMit(name, a = ANGLEICH[name]) {
   return ohneWurf(() => {
     const mitte = angleichen(b.mitte(), a.mitte, b.mitte0);
     const fern = angleichen(b.fern(), a.fern, b.mitte0);
-    return formen(b.nah(), mitte, fern);
+    return formen(b.nah(), mitte, fern, b.fein ? b.fein() : null);
   });
 }
 
 /**
  * Die neue Pflanze name ('decid', 'conifer', 'bush') als eine Geometrie mit drei Bereichen (kit/shapes.js formen,
- * userData.formen): nah, mittel, fern wie nature.js dropInGeo. Noch ohne Wind (wind.js windGeo). Einmal gebaut, ohne
- * Zahlen aus der Zufallsfolge des Spiels.
+ * userData.formen): nah, mittel, fern wie nature.js dropInGeo, der Laubbaum dazu ganz nah (userData.fein). Noch ohne
+ * Wind (wind.js windGeo). Einmal gebaut, ohne Zahlen aus der Zufallsfolge des Spiels.
  */
 export function neuePflanze(name) {
   if (!CACHE.has(name)) {

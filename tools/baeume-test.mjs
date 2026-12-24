@@ -176,7 +176,8 @@ const pass = (scene, lod) => {
   cam.userData.rowLod = lod;
   mesh.onBeforeRender(renderer, scene, cam);
   mesh.onAfterRender(renderer, scene, cam, mesh.geometry, mesh.material);
-  return calls.map((c) => ({ ...c, form: mesh.geometry.userData.formen.indexOf(c.group) }));
+  // (Formen: 0 ganz nah, 1 nah, 2 mittel, 3 fern)
+  return calls.map((c) => ({ ...c, form: [mesh.geometry.userData.fein, ...mesh.geometry.userData.formen].indexOf(c.group) }));
 };
 const scene = new THREE.Scene();
 const BAU = await import('../src/world/kit/baeume.js');

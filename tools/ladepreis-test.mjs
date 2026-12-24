@@ -12,6 +12,7 @@
 // 3. Ein Gebot hat immer ein Ziel: Plant L vor dem ersten Gebot einen Ladepark hinter dem Wagen ein, fand die erste
 //    Runde keinen Ort mehr und der Stream stürzte beim Gebot ab (navi.js overbid mit undefined). Jetzt wählt sie dann
 //    nach der Entfernung, rechnet nur wenige Routen, und gäbe es gar nichts, nimmt der Bieter einen anderen Ort.
+//    Die Wege zu den Orten der ersten Runde sucht das Navi schon vorher, je Bild einen, ohne die Wahl zu ändern.
 // 4. Die Anleitung (README) nennt die Preise aus dem Code: Laden, Rempler, Kratzer, Blitzerfoto, Verwarngeld.
 // node tools/ladepreis-test.mjs
 import { readFileSync } from 'node:fs';
@@ -350,6 +351,35 @@ let crash;
   nv.candidates = cand;
   ok(picks.every((t) => t && t !== nv.target && t.place !== T.home && places[t.place]), `ohne Auswahl: ${picks.map((t) => t && t.name).join(', ')}`);
   crash = `Park ${PARKS[park].name} hinter dem Wagen vor dem ersten Gebot: Auswahl ${list.length} Orte, erstes Gebot ${first ? first.name + ' nach ' + first.t.toFixed(0) + ' s' : '–'}, geladen nach ${laden ? laden.t.toFixed(0) + ' s' : '–'}, bis ${g.t.toFixed(0)} s ohne Absturz`;
+}
+
+// Die Wege zu den Orten der ersten Runde sucht das Navi vorher, je Bild einen (navi.js vorrechnen). Bis zum 24.12.2026 suchte
+// das Bild des ersten Gebots alle 40 auf einmal, jeden über die ganze Karte; auf dem Laptop des Besitzers stand die Fahrt dafür
+// 42 bis 67 ms. Kurz vor dem ersten Gebot ist kaum noch einer offen, und an Zeit und Ziel des ersten Gebots ändert es nichts.
+for (const seed of [2, 3, 5]) {
+  const erstes = (vorher) => {
+    const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
+    const g = S.game;
+    const nv = g.navi;
+    const T = S.trip;
+    if (!vorher) nv.vorrechnen = () => {};
+    const gesucht = new Set();
+    const whatIf = T.whatIf;
+    let imBild = 0;
+    let hoechstens = 0;
+    let offen = -1;
+    T.whatIf = (place, ...a) => (imBild++, gesucht.add(place), whatIf.call(T, place, ...a));
+    for (let i = 0; i < 30 * 120 && !nv.target; i++) {
+      hoechstens = Math.max(hoechstens, imBild);
+      offen = nv.pool(T, T.distances(true), []).slice(0, OPENING.pool).filter((p) => !gesucht.has(p.place)).length;
+      imBild = 0;
+      S.step(1 / 30);
+    }
+    return { t: g.t, ziel: nv.target && nv.target.name, hoechstens, offen };
+  };
+  const [mit, ohne] = [erstes(true), erstes(false)];
+  ok(mit.ziel && mit.t === ohne.t && mit.ziel === ohne.ziel, `erstes Gebot mit und ohne vorgerechnete Wege: ${JSON.stringify([mit, ohne])}`);
+  ok(mit.hoechstens === 1 && mit.offen <= 5 && ohne.offen === OPENING.pool, `Wege vor dem ersten Gebot: höchstens ${mit.hoechstens} je Bild, ${mit.offen} noch offen (ohne: ${ohne.offen})`);
 }
 
 // --- 5. Die Anleitung nennt die Preise aus dem Code (README) --------------------------------------------------------

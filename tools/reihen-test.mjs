@@ -582,7 +582,8 @@ function vorB1(mesh, cam, first, last) {
   return [from, st[last + 1] - from];
 }
 /**
- * Auge und Schwellen eines Durchgangs, wie rowcull.js sie liest: [x, z, Mittelform ab, Fernform ab]. Das Auge ist die
+ * Auge und Schwellen eines Durchgangs, wie rowcull.js sie liest: [x, z, Mittelform ab, Fernform ab, feinste Form bis
+ * (0: nie)]. Das Auge ist die
  * Kamera oder camera.userData.rowEye; die Schwellen stehen je Art von Durchgang in FORMEN und wachsen, wenn das Auge
  * die Ferne heranholt (Blickwinkel unter 58°). Sie gelten für Pflanzen bis Maßstab 1; für größere mal ihrem Maßstab.
  * Ein Durchgang ohne Formen der Ferne (FORMEN: null) hat keine Schwelle: unendlich, jede gröbere Form wäre zu nah.
@@ -592,8 +593,10 @@ function eyeOf(cam) {
   const own = eye === cam || eye.parent !== null;
   const zoom = Math.max(1, eye.projectionMatrix.elements[5] * TAN29);
   const T = formenOf(cam) || [Infinity, Infinity];
-  return [own ? eye.matrixWorld.elements[12] : eye.position.x, own ? eye.matrixWorld.elements[14] : eye.position.z, T[0] * zoom, T[1] * zoom];
+  return [own ? eye.matrixWorld.elements[12] : eye.position.x, own ? eye.matrixWorld.elements[14] : eye.position.z, T[0] * zoom, T[1] * zoom, (T[2] || 0) * zoom];
 }
+/** Bereiche der vier Formen einer Geometrie: ganz nah (ohne eigene feinste: die nahe), nah, mittel, fern. */
+const vier = (g) => [g.userData.fein || g.userData.formen[0], ...g.userData.formen];
 /**
  * Die Regel der Formen der Ferne, hier noch einmal von Hand: die Stücke [erste Instanz, Zahl, Bereich der Geometrie],
  * die ein Durchgang von einem Netz zeichnen soll, dessen Kamera die Reihen first … last sieht.
@@ -601,25 +604,28 @@ function eyeOf(cam) {
  *   Schwelle, beide mal dem Maßstab ihrer größten Pflanze: cull.size, in checkSet gegen die Instanzen gehalten);
  *   zwischen zwei nahen Reihen bleibt alles nah, zwischen zwei mittleren mindestens mittel – gleich, ob die Kamera
  *   die beiden sieht: Die Form einer Reihe hängt am Ort des Auges, nicht an seinem Blick.
+ * - Von den nahen Reihen zeigen die unter der dritten Schwelle (nur im Hauptbild) die feinste Form, wenn die Pflanze
+ *   eine hat; auch zwischen zwei solchen bleibt alles in der feinsten.
  * - Ein Stück ist eine Folge von Instanzen derselben Form. Eine Form, die es nicht gibt, wird nicht gezeichnet;
  *   Formen mit demselben Bereich der Geometrie sind ein Stück.
  * - Spart die gröbere Form eines Stücks höchstens STUECK Dreiecke, zeichnet es der feinere Nachbar mit: erst die
- *   fernen Stücke, dann die mittleren.
+ *   fernen Stücke, dann die mittleren, dann die nahen.
  * Ohne Formen: ein Stück mit allen Instanzen der sichtbaren Reihen und der ganzen Geometrie (null).
  * Ein Durchgang ohne Formen der Ferne (die Schattenkarte der Sonne): ein Stück in der Nahform, was auch immer das
  * Auge sieht und wie groß die Pflanzen sind.
  */
 function wantParts(mesh, cull, cam, first, last) {
   const st = mesh.userData.rowStart;
-  const F = mesh.geometry.userData.formen;
   if (last < first) return [];
-  if (!F) return st[last + 1] > st[first] ? [[st[first], st[last + 1] - st[first], null]] : [];
-  if (wieVorB1(cam)) return st[last + 1] > st[first] ? [[st[first], st[last + 1] - st[first], F[0]]] : [];
-  const [x, z, d1, d2] = eyeOf(cam);
+  if (!mesh.geometry.userData.formen) return st[last + 1] > st[first] ? [[st[first], st[last + 1] - st[first], null]] : [];
+  // Formen hier: 0 ganz nah, 1 nah, 2 mittel, 3 fern
+  const F = vier(mesh.geometry);
+  if (wieVorB1(cam)) return st[last + 1] > st[first] ? [[st[first], st[last + 1] - st[first], F[1]]] : [];
+  const [x, z, d1, d2, d0] = eyeOf(cam);
   // (alle Reihen der Buchführung, nicht nur die sichtbaren)
   const rows = [];
-  for (let r = 0; r < cull.n; r++) rows.push(cull.within(r, x, z, d1 * cull.size[r]) ? 0 : cull.within(r, x, z, d2 * cull.size[r]) ? 1 : 2);
-  for (const f of [1, 0]) {
+  for (let r = 0; r < cull.n; r++) rows.push(cull.within(r, x, z, d0 * cull.size[r]) ? 0 : cull.within(r, x, z, d1 * cull.size[r]) ? 1 : cull.within(r, x, z, d2 * cull.size[r]) ? 2 : 3);
+  for (const f of [2, 1, 0]) {
     const a = rows.findIndex((v) => v <= f);
     const b = rows.findLastIndex((v) => v <= f);
     for (let i = a; a >= 0 && i <= b; i++) rows[i] = Math.min(rows[i], f);
@@ -632,7 +638,7 @@ function wantParts(mesh, cull, cam, first, last) {
     if (prev && F[prev.form] === F[rows[r]] && prev.start + prev.count === st[r]) prev.count += n;
     else list.push({ start: st[r], count: n, form: rows[r] });
   }
-  for (const f of [2, 1]) {
+  for (const f of [3, 2, 1]) {
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
       if (p.form !== f) continue;
@@ -645,14 +651,16 @@ function wantParts(mesh, cull, cam, first, last) {
   }
   return list.map((p) => [p.start, p.count, F[p.form]]);
 }
-const partsText = (list, F) => list.map(([a, n, g]) => `${a}+${n}${g && F ? ':' + 'nmf'[F.indexOf(g)] : ''}`).join(' ') || 'nichts';
+// (F: die drei Bereiche der Geometrie; was keiner davon ist, ist die feinste Form: x)
+const partsText = (list, F) => list.map(([a, n, g]) => `${a}+${n}${g && F ? ':' + ('nmf'[F.indexOf(g)] ?? 'x') : ''}`).join(' ') || 'nichts';
 /** Was die Haken eines Durchgangs gezeichnet haben: je Stück [erste Instanz, Zahl, Bereich der Geometrie]. */
 const listOf = (pass) => pass.parts.map((p) => [p.start, p.count, p.group]);
-/** Ein echtes InstancedMesh mit Platz für n Instanzen; formen: die Indexbereiche seiner drei Formen (wie kit/shapes.js formen). */
-function rowMesh(n, formen) {
+/** Ein echtes InstancedMesh mit Platz für n Instanzen; formen: die Indexbereiche seiner drei Formen (wie kit/shapes.js formen), fein: der seiner feinsten. */
+function rowMesh(n, formen, fein) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3));
   if (formen) g.userData.formen = formen;
+  if (fein) g.userData.fein = fein;
   return new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial(), n);
 }
 /** Die Reihen eines Netzes: counts[row] Instanzen je Reihe, hinten zuerst. */
@@ -862,7 +870,8 @@ console.log('Formen der Ferne: Schwellen, Stücke, Zusammenlegen');
   // Die Werte selbst (Entscheidung E2 vom 10.12.2026 für das Hauptbild; die übrigen und STUECK sind in rowcull.js
   // hergeleitet und auf der Rundfahrt der Welt-Probe gemessen): Wer sie ändert, ändert Bild und Last
   // (schatten: bis zur Laptop-Messung vom 10.12.2026 [40, 120]; seitdem null, die Karte der Sonne zeichnet wie vor B1)
-  check(JSON.stringify(FORMEN) === '{"bild":[120,300],"schatten":null,"spiegel":[60,160],"seite":[30,80],"weit":[0,0]}' && STUECK === 6000, `Schwellen ${JSON.stringify(FORMEN)}, kleine Stücke bis ${STUECK} Dreiecke`);
+  // (bild, dritte Zahl: seit dem 24.12.2026 die feinste Form ganz nah)
+  check(JSON.stringify(FORMEN) === '{"bild":[120,300,40],"schatten":null,"spiegel":[60,160],"seite":[30,80],"weit":[0,0]}' && STUECK === 6000, `Schwellen ${JSON.stringify(FORMEN)}, kleine Stücke bis ${STUECK} Dreiecke`);
   // 16 Reihen von 200 m hinter bis 600 m vor dem Nullpunkt der geraden Welt. In jeder steht rechts der Straße ein
   // Streifen: 10 bis 20 m quer, von 5 m nach dem Anfang der Reihe bis 5 m vor ihrem Ende
   const R = 16;
@@ -953,6 +962,26 @@ console.log('Formen der Ferne: Schwellen, Stücke, Zusammenlegen');
   setRows(mesh, [60, 20, 20, 20, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 20]);
   expect('keine Instanz in den nahen Reihen: mittel hinten und vorn in einem Aufruf', [rows(1, 12, 1), rows(0, 0, 2), rows(13, 15, 2)]);
 
+  // Die feinste Form (geometry.userData.fein), nur im Hauptbild und nur unter 40 m: Hier spart die nahe ihr gegenüber 272
+  // Dreiecke. Reihen 6 und 7 stehen 11 m weit, 5 und 8 schon 56 m
+  const FX = { start: 1485, count: 1722 };
+  const fein = cullByRows(rowMesh(2000, F, FX), cull);
+  const ganz = (r0, r1) => [...rows(r0, r1, 0, fein).slice(0, 2), FX];
+  const nahMax = Math.floor((STUECK * 3) / (FX.count - F[0].count)); // 22 Bäume: nah statt ganz nah spart je 272
+  setRows(fein, per(60));
+  rowStats.drawn = rowStats.total = rowStats.calls = rowStats.fein = 0;
+  rowStats.forms.fill(0);
+  expect('Baum mit feinster Form: Reihen 6 und 7 in ihr, 4, 5, 8 und 9 nah, der Rest wie gehabt', [ganz(6, 7), rows(4, 5, 0, fein), rows(8, 9, 0, fein), rows(1, 3, 1, fein), rows(10, 12, 1, fein), rows(0, 0, 2, fein), rows(13, 15, 2, fein)], top, fein);
+  check(rowStats.fein === 120 && rowStats.forms.join() === '360,360,240', `Zähler dabei: ${rowStats.fein} in der feinsten, je Form ${rowStats.forms.join()} (die feinsten zählen zu den nahen)`);
+  setRows(fein, [60, 60, 60, 60, nahMax - 10, 10, 60, 60, nahMax - 9, 10, 60, 60, 60, 60, 60, 60]);
+  expect(`${nahMax} nahe hinten (sparen ${nahMax * 272} Dreiecke): mit den feinsten gezeichnet; ${nahMax + 1} vorn (${(nahMax + 1) * 272}): eigenes Stück`, [ganz(4, 7), rows(8, 9, 0, fein), rows(1, 3, 1, fein), rows(10, 12, 1, fein), rows(0, 0, 2, fein), rows(13, 15, 2, fein)], top, fein);
+  setRows(fein, per(60));
+  for (const [name, want] of [['schatten', [rows(0, 15, 0, fein)]], ['spiegel', [rows(5, 8, 0, fein), rows(3, 4, 1, fein), rows(9, 10, 1, fein), rows(0, 2, 2, fein), rows(11, 15, 2, fein)]], ['seite', [rows(6, 7, 0, fein), rows(5, 5, 1, fein), rows(8, 8, 1, fein), rows(0, 4, 2, fein), rows(9, 15, 2, fein)]], ['weit', [rows(0, 15, 2, fein)]]]) {
+    top.userData.rowLod = name;
+    expect(`… Durchgang „${name}“: nie die feinste`, want, top, fein);
+    delete top.userData.rowLod;
+  }
+
   // Schwellen je Art von Durchgang (camera.userData.rowLod), 60 Bäume je Reihe (kein Stück ist klein)
   setRows(mesh, per(60));
   const klass = (name, want, text) => {
@@ -990,6 +1019,8 @@ console.log('Formen der Ferne: Schwellen, Stücke, Zusammenlegen');
   expect('alle Reihen ohne Größe (Häuser) oder in Normgröße: wie oben', BASE);
   sized({ 13: 2 });
   expect('Maßstab 2 in Reihe 13 (305 m; ihre Schwellen 240 und 600 m): mittel statt fern', [rows(4, 9, 0), rows(1, 3, 1), rows(10, 13, 1), rows(0, 0, 2), rows(14, 15, 2)]);
+  sized({ 8: 1.5 });
+  expect('Maßstab 1,5 in Reihe 8 (56 m; ihre Schwelle für die feinste Form 60 m): ganz nah wie 6 und 7', [ganz(6, 8), rows(4, 5, 0, fein), rows(9, 9, 0, fein), rows(1, 3, 1, fein), rows(10, 12, 1, fein), rows(0, 0, 2, fein), rows(13, 15, 2, fein)], top, fein);
   sized({ 15: 2 });
   expect('Maßstab 2 in Reihe 15 (405 m): mittel, und die Reihen 13 und 14 davor bleiben es auch (Hülle)', [rows(4, 9, 0), rows(1, 3, 1), rows(10, 15, 1), rows(0, 0, 2)]);
   sized({ 10: 1.5 });
@@ -1367,6 +1398,8 @@ const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ w
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
 const { Scenery, SEG } = await import('../src/world/scenery.js');
 const { PropSet, TYPES, PROP, addProp } = await import('../src/world/xxl/forest.js');
+const { BESTAENDE } = await import('../src/world/xxl/bestand.js');
+const { GEGENDEN } = await import('../src/world/xxl/gegend.js');
 
 const _m = new THREE.Matrix4();
 const _v = new THREE.Vector3();
@@ -1397,7 +1430,8 @@ function rowsOf(mesh, cull, t) {
  *   erlaubt – für Pflanzen über Normgröße die Schwelle mal ihrem Maßstab, gelesen aus ihrer Lage im Netz –, gemessen
  *   an ihrem Fußpunkt in der gebogenen Welt (forms; acc.tol Meter Spiel, so genau rechnet dist2 in rowcull.js;
  *   acc.coarse = knappster Fall);
- * - jede Reihe führt als Größe genau den Maßstab ihrer größten Pflanze mit Formen der Ferne, mindestens 1 (sizes):
+ * - jede Reihe führt als Größe genau den Maßstab ihres größten Baums, mindestens 1 (sizes; Büsche, Farn und Steine
+ *   zählen seit dem 24.12.2026 nicht mehr mit, xxl/pflanzen.js wechsel):
  *   Zu klein hieße zu früh grob, zu groß (Häuser mitgezählt, alte Reihen nicht vergessen) kostete nur Dreiecke.
  *   acc.gone(row): Maßstab der größten Pflanze, die nach dem Bauen aus der Reihe wieder entfernt wurde (Scenery
  *   räumt unter Brücken und an Orten frei; Hülle und Größe der Reihe bleiben dabei stehen, sie zählt also mit);
@@ -1411,7 +1445,7 @@ function rowsOf(mesh, cull, t) {
 function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
   const live = meshes.filter((m) => m && m.userData.rowTotal > 0 && rowsOf(m, cull, acc.rows));
   if (!live.length) return;
-  for (const [name] of cams) (acc.cams[name] ??= { drawn: 0, total: 0, visible: 0, passes: 0, calls: 0, before: 0, plants: 0, forms: [0, 0, 0] }).passes++;
+  for (const [name] of cams) (acc.cams[name] ??= { drawn: 0, total: 0, visible: 0, passes: 0, calls: 0, before: 0, plants: 0, fein: 0, forms: [0, 0, 0] }).passes++;
   const whole = (mesh) => mesh.count === mesh.userData.rowTotal && mesh.instanceMatrix.offset === 0 && mesh.instanceColor.offset === 0 && mesh.geometry.drawRange.start === 0 && mesh.geometry.drawRange.count === Infinity;
 
   // (last() erkennt neue Bahn und neue Lage)
@@ -1431,7 +1465,7 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
     for (let row = 0; row < cull.n; row++) {
       for (let i = st[row]; i < st[row + 1]; i++) {
         planted[row] = 1;
-        const k = scaleAt(A, i);
+        const k = wechselAt(mesh, A, i);
         if (k > grow[row]) grow[row] = k;
       }
     }
@@ -1465,7 +1499,8 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
       const pass = passOf(mesh, cam);
       const want = wantParts(mesh, cull, cam, firsts[c], lasts[c]);
       // gezeichnet wird von der feinsten Form zur gröbsten, Stücke derselben Form von hinten nach vorn
-      const order = F ? want.map((w, i) => [F.indexOf(w[2]), i, w]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map((o) => o[2]) : want;
+      const G = F && vier(mesh.geometry);
+      const order = F ? want.map((w, i) => [G.indexOf(w[2]), i, w]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map((o) => o[2]) : want;
       if (pass.parts.length !== order.length || order.some((w, i) => pass.parts[i].start !== w[0] || pass.parts[i].count !== w[1] || pass.parts[i].group !== w[2])) miss(acc.hooks, () => `${name}: gezeichnet ${partsText(listOf(pass), F)}, nach der Regel ${partsText(order, F)}`);
       if (pass.self.count !== 0 || pass.early) miss(acc.hooks, () => `${name}: das Netz zeichnet selbst (${pass.self.count} Instanzen, ${pass.early} Stücke vor seinem Aufruf)`);
       if (pass.parts.some((p) => p.camera !== cam || p.geometry !== mesh.geometry || p.material !== pass.material || p.scene !== pass.scene || Object.getPrototypeOf(p.object) !== mesh || !(p.object.id < 0) || p.object.instanceMatrix.data !== mesh.instanceMatrix.data || p.object.instanceColor.data !== mesh.instanceColor.data || p.object.instanceColor.offset !== p.start * 3)) miss(acc.hooks, () => `${name}: ein Stück mit falscher Kamera, Geometrie, falschem Material oder falschen Puffern`);
@@ -1482,7 +1517,13 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
       }
       const form = new Int8Array(total).fill(-1);
       for (const p of pass.parts) {
-        const f = F && p.group ? F.indexOf(p.group) : 0;
+        // (0 nah, 1 mittel, 2 fern; die feinste zählt als nah, hier steht nur, dass sie nicht zu weit reicht)
+        const fein = F && p.group && p.group === mesh.geometry.userData.fein;
+        const f = F && p.group && !fein ? F.indexOf(p.group) : 0;
+        if (fein) {
+          s.fein += p.count;
+          if (!formenOf(cam)[2]) miss(acc.forms, () => `${name}: zeigt die feinste Form, das darf nur das Hauptbild`);
+        }
         for (let i = p.start; i < p.start + p.count; i++) {
           if (form[i] >= 0 || i >= total) miss(acc.forms, () => `${name}: Instanz ${i} doppelt oder jenseits des Netzes gezeichnet`);
           form[i] = f;
@@ -1521,7 +1562,7 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
           acc.cams[cams[c][0]].forms[f]++;
           const E = eyes[c];
           // ihre Schwelle: die des Durchgangs, für eine Pflanze über Normgröße mal ihrem Maßstab
-          const limit = E[f + 1] * Math.max(1, scaleAt(mesh.instanceMatrix.array, i));
+          const limit = E[f + 1] * Math.max(1, wechselAt(mesh, mesh.instanceMatrix.array, i));
           const margin = Math.hypot(_o.x - E[0], _o.z - E[1]) - limit;
           if (margin < acc.coarse) acc.coarse = margin;
           if (margin < -acc.tol) miss(acc.forms, () => `${cams[c][0]}: Instanz ${i} der Reihe ${row} in der Form ${['nah', 'mittel', 'fern'][f]} (${shown[c][i] < 0 ? 'fehlt' : 'gezeichnet'}), ${f1(-margin)} m vor ihrer Schwelle ${f1(limit)} m`);
@@ -1567,6 +1608,8 @@ const scaleAt = (A, i) => {
   const o = i * 16;
   return Math.sqrt(Math.max(A[o] * A[o] + A[o + 1] * A[o + 1] + A[o + 2] * A[o + 2], A[o + 4] * A[o + 4] + A[o + 5] * A[o + 5] + A[o + 6] * A[o + 6], A[o + 8] * A[o + 8] + A[o + 9] * A[o + 9] + A[o + 10] * A[o + 10]));
 };
+/** Um so viel wechselt die Instanz später: ein Baum um seinen Maßstab, Kleines (Busch, Farn, Stein) gar nicht (xxl/pflanzen.js wechsel). */
+const wechselAt = (mesh, A, i) => (mesh.geometry.userData.klein ? 1 : scaleAt(A, i));
 // So viele Meter darf der Fußpunkt einer Instanz in gröberer Form vor ihrer Schwelle stehen: so genau ist der Abstand
 // einer Reihe gerechnet (Viereck aus den gebogenen Ecken ihres Streifens plus Überstand der Bögen, rowcull.js dist2;
 // oben gegen die wahre gebogene Welt gemessen: höchstens 1 m zu weit für Augen irgendwo). Gemessen bleibt Luft: Der
@@ -1577,7 +1620,7 @@ const NAH = { Sicht: 0.3, Drohne: 0.3 };
 /** tol: so viele Meter darf eine Instanz in gröberer Form vor ihrer Schwelle stehen (siehe checkSet). */
 const coarseText = (a) => `die knappste steht ${f1(Math.abs(a.coarse))} m ${a.coarse < 0 ? 'davor' : 'dahinter'}, erlaubt wäre ${a.tol} m davor: so genau ist der Abstand der Reihen gerechnet`;
 const newSetAcc = (tol = 0) => ({ rows: tally(), boxes: tally(), balls: tally(), seen: tally(), hooks: tally(), forms: tally(), sizes: tally(), sun: tally(), sunPasses: 0, verts: 0, cams: {}, tol, coarse: Infinity, sized: 0, grown: 0, big: 1, gone: null, cleared: 0 });
-const sizeText = (a) => `${a.sized} Reihen mit Pflanzen, davon ${pct(a.grown, a.sized)} mit einer über Normgröße, die größte im Maßstab ${a.big.toFixed(2)}: jede führt genau den Maßstab ihrer größten Pflanze${a.gone ? ` (${a.cleared}-mal ist das eine, die später wieder weggeräumt wurde)` : ''} (${told(a.sizes)})`;
+const sizeText = (a) => `${a.sized} Reihen mit Pflanzen, davon ${pct(a.grown, a.sized)} mit einer über Normgröße, die größte im Maßstab ${a.big.toFixed(2)}: jede führt genau den Maßstab ihres größten Baums${a.gone ? ` (${a.cleared}-mal ist das eine, die später wieder weggeräumt wurde)` : ''} (${told(a.sizes)})`;
 /**
  * Kameras einer Stelle: die des Spiels am Wagen bei x und ein paar beliebige. Für die Formen der Ferne wie im Spiel:
  * Das Auge der Schattenkarten ist die Kamera des Bilds (world/sky.js setzt userData.rowEye). Die beliebigen bekommen
@@ -1641,7 +1684,7 @@ console.log('PropSet.fill (Bewuchs der XXL-Welt): Reihen entlang der Straße');
       const x = (rnd() < 0.5 ? -1 : 1) * (8 + rnd() * (rnd() < 0.8 ? 90 : 440));
       const k = 0.6 + rnd() * 1.3;
       const what = rnd();
-      if (what < 0.7) addProp(L, [PROP.conifer, PROP.decid, PROP.bush, PROP.fern][Math.floor(rnd() * 4)], x, s, k, k * (0.9 + rnd() * 0.3), k, rnd() * 6.3, 0xffffff - Math.floor(rnd() * 0x202020));
+      if (what < 0.7) addProp(L, [PROP.conifer, PROP.decid, PROP.bush, PROP.fern, PROP.kiefer, PROP.fels][Math.floor(rnd() * 6)], x, s, k, k * (0.9 + rnd() * 0.3), k, rnd() * 6.3, 0xffffff - Math.floor(rnd() * 0x202020));
       else if (what < 0.92) {
         const [d, h, w, rh] = [6 + rnd() * 8, 3 + rnd() * 5, 6 + rnd() * 9, 2 + rnd() * 3];
         const rot = rnd() * 6.3;
@@ -1754,7 +1797,13 @@ console.log('Scenery.pack (Rand der Autobahn) auf echten Fahrten, mit den Kamera
   const frame = new THREE.Group();
   frame.matrixAutoUpdate = false;
   const sc = new Scenery(frame);
-  const meshes = Object.values(sc.inst).map((d) => d.mesh);
+  // alle Waldbestände und Gegenden reihum, je 200 m einer (die Arten bekommen ihr Netz erst, wenn die erste wächst)
+  const [WALDE, GEGEND] = [Object.values(BESTAENDE), Object.values(GEGENDEN)];
+  sc.bestand = (s, side) => {
+    const n = Math.max(0, Math.floor(s / 200)) * 2 + (side > 0 ? 1 : 0);
+    return { wald: WALDE[n % WALDE.length], gegend: GEGEND[n % GEGEND.length] };
+  };
+  const meshes = () => Object.values(sc.inst).map((d) => d.mesh);
   const acc = newSetAcc(TOL);
   const sheared = newSetAcc(TOL);
   // Die Szenerie räumt nach dem Bauen wieder frei (clearPlants: unter Brücken, an Orten). Hülle und Größe einer Reihe
@@ -1762,12 +1811,13 @@ console.log('Scenery.pack (Rand der Autobahn) auf echten Fahrten, mit den Kamera
   // Pflanze, die so verschwand; wird ihr Abschnitt neu gebaut, gilt das nicht mehr
   const PER = Math.round(SEG / ROW);
   const gone = new Map();
-  const PLANTS = Object.entries(sc.inst).filter(([, d]) => d.mesh.geometry.userData.formen).map(([name]) => name);
+  const plants = () => Object.entries(sc.inst).filter(([, d]) => d.mesh.geometry.userData.formen && !d.mesh.geometry.userData.klein).map(([name]) => name);
   const clearPlants = sc.clearPlants.bind(sc);
   sc.clearPlants = (...args) => {
-    const before = PLANTS.map((name) => sc.inst[name].mat.slice());
+    const da = plants();
+    const before = da.map((name) => sc.inst[name].mat.slice());
     clearPlants(...args);
-    PLANTS.forEach((name, t) => {
+    da.forEach((name, t) => {
       const { mat: now, sub, cap } = sc.inst[name];
       const was = before[t];
       for (let i = 0; i < now.length / 16; i++) {
@@ -1848,7 +1898,7 @@ console.log('Scenery.pack (Rand der Autobahn) auf echten Fahrten, mit den Kamera
       frame.updateMatrixWorld(true);
       sameSet(s);
       ordered();
-      checkSet(meshes, sc.cull, camsAt(rnd, x, 2), shear ? sheared : acc, 4, n);
+      checkSet(meshes(), sc.cull, camsAt(rnd, x, 2), shear ? sheared : acc, 4, n);
     });
   }
   check(lost.n === 0, `${spots} Stellen, im Mittel ${Math.round(instances / spots)} Instanzen: in den Netzen liegen genau die besetzten Plätze (${told(lost)})`);

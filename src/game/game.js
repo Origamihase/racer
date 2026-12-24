@@ -177,6 +177,7 @@ export class Game {
     this.chatRnd = Math.random;
     this.ortReset();
     this.seenAhead = new WeakSet();
+    this.seenBehind = new WeakSet();
     this.running = false;
     this.over = null;
     // ein Stream ohne Ende: Bietet im Fenster nach einer Folge niemand, geht es trotzdem weiter (Prüfstände über Stunden)
@@ -231,6 +232,8 @@ export class Game {
     this.onRouteMark = () => {};
     // ein kurzer Impuls am Gamepad oder Handy (main.js: input.rumble) – Stärke 0 … 1, Dauer in ms
     this.onFeel = () => {};
+    // die Fahrt ist von der Drohne aus zu sehen (main.js zeigeAnsicht), nicht aus dem Cockpit
+    this.drohne = false;
   }
 
   /** Der laufende Ladestopp (akku.js start) oder null: Szenen, Ereignisse und Gags ruhen, solange er läuft. */
@@ -390,6 +393,8 @@ export class Game {
     // Zuschauer-Spitze der Statistik daneben. Code-Audit 11 R26-Z2, 19.12.2026: Ein Wert je Schritt verfehlte sie, und der
     // Abspann nannte an der Kurve „Spitze 29.439“, in der Statistik „Zuschauer-Spitze 29.617“)
     this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0, max: 0 };
+    // die Zuschauerzahl der letzten halben Minute, je Sekunde ein Eintrag (stream.js merkeZuschauer): Steht sie gerade?
+    this.pegel = [];
     this.recordShown = false;
     this.lastHorn = -99;
     // die haarscharfen Manöver der letzten MANOEUVRE.window Sekunden (Spielzeit), für die Serie
@@ -414,10 +419,12 @@ export class Game {
     this.waves.reset();
     this.waveChatN = 0;
     this.waveChatT = chatGap(0);
-    // wann zuletzt eine Gutschrift aufgeblitzt ist, die Leitplanke gekratzt hat, OMI das Navi angesagt hat
+    // wann zuletzt eine Gutschrift aufgeblitzt ist, die Leitplanke gekratzt hat, OMI das Navi angesagt hat, jemand
+    // geboten hat (bidChip)
     this.popT = -9;
     this.scrapeT = -9;
     this.naviSaidT = -99;
+    this.gebotT = -99;
     // die nächste Ausfahrt (exitCall): die Gabelung, die OMI zuletzt genannt hat, wann und mit welchem Plan (exitFix)
     this.exitSaid = null;
     this.exitSaidT = -99;
@@ -428,6 +435,8 @@ export class Game {
     // Verkehr aus Sicht des Chats: hängt Mini Adam hinter jemandem fest? (siehe watchTraffic)
     this.trafficT = 0;
     this.stuck = false;
+    this.stauT = -99; // wann er das zuletzt tat (FACTS zuegig)
+    this.vorbeiT = -99; // wann zuletzt jemand an ihm vorbeizog (FACTS vorn)
     this.stuckChatT = 0;
     // Stimmen: bis wann OMI oder eine Durchsage zu hören ist (Spielzeit; das Sprachstudio: studio.until)
     this.voiceUntil = 0;
@@ -998,10 +1007,13 @@ export class Game {
    * letzten ANSAGE.sperre Sekunden gesagt hat, sonst der, der am längsten her ist; mit schweigen dann lieber keiner (null).
    * (Code-Audit 11 R64-A9, 22.12.2026: Sie zog blind aus drei Sätzen. Nach dem dritten Rempler kam in jeder dritten
    * Fahrt derselbe wie nach dem zweiten, und wer jede Kurve zu schnell nahm, hörte alle 25 Sekunden einen von drei
-   * Hinweisen.)
+   * Hinweisen. R75-A2, 24.12.2026: „Der Tesla sammelt Andenken, jetzt auch rechts“ sagte sie auch, wenn die rechte Seite
+   * schon verschrammt war.)
    */
   schadenSatz(kind, zone, schweigen = false) {
-    return damageLine(kind, zone, Math.random, { gesagt: this.omiGesagt, t: this.t, sperre: ANSAGE.sperre, schweigen });
+    // (zone ist die Seite der Simulation, der Schaden sitzt an der Seite des Wagens: Player.wagenSeite)
+    const stufe = this.player.damage.zones[this.player.wagenSeite(zone)];
+    return damageLine(kind, zone, Math.random, { gesagt: this.omiGesagt, t: this.t, sperre: ANSAGE.sperre, schweigen }, stufe);
   }
 
   /**

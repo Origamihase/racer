@@ -1555,6 +1555,10 @@ let credits;
       const kontrast = 1.05 / (0.2126 * lr + 0.7152 * lg + 0.0722 * lb + 0.05);
       ok(g > 1.5 * r && g > 1.5 * b && kontrast >= 4.5, `Rückfrage: „Nein“ in #${hex} ist nicht grün oder schlecht lesbar (${kontrast.toFixed(2)} : 1)`);
     }
+    // das rote Ja bleibt rot, auch unter der Maus und mit dem Fokus. Die Regel muss so genau sein wie .btn:hover:not([disabled]),
+    // sonst gewinnt deren Grau
+    const rot = /^\.btn\.danger:hover:not\(\[disabled\]\), \.btn\.danger:focus-visible \{ background: #(\w{2})(\w{2})(\w{2}); \}$/m.exec(src('docs/style.css'))?.slice(1).map((h) => parseInt(h, 16));
+    ok(rot && rot[0] > 3 * rot[1] && rot[0] > 3 * rot[2], `Rückfrage: das „Ja“ ist gewählt nicht rot (${rot || 'keine Regel'})`);
     // die Klick-Probe im Browser wartet so lange wie confirmClick (sie lädt die Konstante nicht)
     const { CONFIRM_PAUSE, RUECKFRAGE } = await import('../src/ui/menus.js');
     const probe = src('tools/klick-probe.mjs');

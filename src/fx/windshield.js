@@ -1690,7 +1690,7 @@ function createDropLayer(ws, U) {
           d = smin(dHead, dTrail, 0.25);
         }
         float aa = fwidth(d) * 0.7 + 1e-4;
-        float cover = smoothstep(aa, -aa, d);
+        float cover = 1.0 - smoothstep(-aa, aa, d);
         if (cover * vAlpha < 0.004) discard;
         vec2 uv = gl_FragCoord.xy * uTexel;
         // Kopf oder Spur (weicher Übergang am Ansatz)
@@ -1707,9 +1707,9 @@ function createDropLayer(ws, U) {
         // dunkler Rand (dort lenkt die gewölbte Oberfläche das Licht weg), oben kräftiger
         head *= 1.0 - smoothstep(0.6, 1.0, rr) * (0.42 + 0.2 * q.y);
         // Lichtsaum unten im Tropfen (gebündeltes Himmelslicht) und der Glanzpunkt oben links
-        head += sky * (smoothstep(0.45, 0.88, rr) * smoothstep(1.0, 0.9, rr) * smoothstep(0.1, 0.85, -q.y) * 0.32);
+        head += sky * (smoothstep(0.45, 0.88, rr) * (1.0 - smoothstep(0.9, 1.0, rr)) * smoothstep(0.1, 0.85, -q.y) * 0.32);
         vec2 g = (q - vec2(-0.3, 0.38)) * vec2(1.0, 1.4);
-        head += mix(sky, vec3(uTag), 0.5) * (smoothstep(0.24, 0.05, length(g)) * (0.55 + 0.3 * vSeed));
+        head += mix(sky, vec3(uTag), 0.5) * ((1.0 - smoothstep(0.05, 0.24, length(g))) * (0.55 + 0.3 * vSeed));
         // Spur: dünne Wasserbahn, klarer als der Film ringsum, weich auslaufend (ohne Kanten)
         float e = w > 0.0 ? clamp(abs(p.y) / w, 0.0, 1.0) : 1.0;
         vec3 trail = mix(texture2D(tScene, uv).rgb, sky, 0.08);

@@ -5,6 +5,12 @@
 // Rand blenden beide weich über). Oben geht der Boden in Dunst über.
 // Ohne WebGL (oder nach Kontextverlust) liefert create() null bzw. draw() null; das Navi zeichnet dann flach.
 
+/**
+ * Seite eines Ausschnitts in Bildpunkten. Alle sind gleich groß: So passt jede Textur zu jedem, und in der Fahrt muss keine
+ * neue entstehen (siehe textur).
+ */
+export const SEITE = 2560;
+
 const VS = `attribute vec2 p;
 void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 const FS = `precision highp float;
@@ -15,13 +21,13 @@ uniform vec4 V;   // Bildhöhe, Bildpunkte je Einheit der Rechnung, Dunst ganz b
 uniform vec4 P;   // Auto in Ausschnitt 0 (xy) und 1 (zw), in dessen Bildpunkten
 uniform vec4 A0;  // Ausschnitt 0 je Bezugs-Bildpunkt gx (xy) und gz (zw)
 uniform vec4 A1;  // dasselbe für Ausschnitt 1
-uniform vec4 TS;  // Größe der Ausschnitte 0 (xy) und 1 (zw)
 uniform vec2 ON;  // Ausschnitt 0 / 1 vorhanden (1) oder nicht (0)
 uniform vec2 E;   // Breite des weichen Rands von Ausschnitt 0 / 1 in dessen Bildpunkten
 uniform vec3 FOG;
+const float S = ${SEITE.toFixed(1)}; // Seite eines Ausschnitts
 // 1 innen, 0 am Rand: weich über e Bildpunkte des Ausschnitts
-float inside(vec2 q, vec2 ts, float e) {
-  vec2 d = min(q, 1.0 - q) * ts;
+float inside(vec2 q, float e) {
+  vec2 d = min(q, 1.0 - q) * S;
   return smoothstep(0.0, 1.0, (min(d.x, d.y) - 2.0) / e);
 }
 void main() {
@@ -33,12 +39,12 @@ void main() {
   den = max(den, 0.0001);
   float gz = u / den;
   float gx = (sp.x - C.x) * C.z / den;
-  vec2 q0 = (P.xy + A0.xy * gx + A0.zw * gz) / TS.xy;
-  vec2 q1 = (P.zw + A1.xy * gx + A1.zw * gz) / TS.zw;
+  vec2 q0 = (P.xy + A0.xy * gx + A0.zw * gz) / S;
+  vec2 q1 = (P.zw + A1.xy * gx + A1.zw * gz) / S;
   vec3 c0 = texture2D(T0, q0).rgb;
   vec3 c1 = texture2D(T1, q1).rgb;
-  vec3 c = mix(FOG, c1, inside(q1, TS.zw, E.y) * ON.y);
-  c = mix(c, c0, inside(q0, TS.xy, E.x) * ON.x);
+  vec3 c = mix(FOG, c1, inside(q1, E.y) * ON.y);
+  c = mix(c, c0, inside(q0, E.x) * ON.x);
   gl_FragColor = vec4(mix(FOG, c, vis), 1.0);
 }`;
 
@@ -64,8 +70,9 @@ export class Warp {
     this.gl = gl;
     this.gl2 = gl2;
     this.ok = false;
-    this.tex = [null, null];
-    this.size = [0, 0]; // Größe je Ausschnitt (0 = leer)
+    this.tex = [null, null]; // je Ausschnitt die Textur, die draw zeigt …
+    this.voll = [false, false]; // … sobald sie einen trägt
+    this.neu = null; // die dritte: Darin entsteht der nächste, ob vorn oder Reserve
     this.lost = false;
     this.gen = 0; // wie oft WebGL wiederhergestellt wurde (danach sind die Texturen leer)
     if (canvas.addEventListener) {
@@ -84,8 +91,7 @@ export class Warp {
   init() {
     const gl = this.gl;
     this.ok = false;
-    this.tex = [null, null];
-    this.size = [0, 0];
+    this.voll = [false, false];
     const sh = (type, src) => {
       const s = gl.createShader(type);
       gl.shaderSource(s, src);
@@ -108,19 +114,12 @@ export class Warp {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
-    for (const n of ['T0', 'T1', 'C', 'V', 'P', 'A0', 'A1', 'TS', 'ON', 'E', 'FOG']) this.u[n] = gl.getUniformLocation(pr, n);
+    for (const n of ['T0', 'T1', 'C', 'V', 'P', 'A0', 'A1', 'ON', 'E', 'FOG']) this.u[n] = gl.getUniformLocation(pr, n);
     for (let i = 0; i < 2; i++) {
       gl.uniform1i(this.u['T' + i], i);
-      gl.activeTexture(gl.TEXTURE0 + i);
-      const t = (this.tex[i] = gl.createTexture());
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      // 1 × 1 Platzhalter, damit ein leerer Ausschnitt gültig bleibt (er wird mit ON = 0 nicht gezeigt)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      this.tex[i] = this.textur(i);
     }
+    this.neu = this.textur(2);
     this.ok = !gl.isContextLost();
   }
   resize(w, h) {
@@ -130,21 +129,55 @@ export class Warp {
   get ready() {
     return this.ok && !this.lost && !this.gl.isContextLost();
   }
-  /** Ausschnitt i (0 vorn, 1 Reserve) aus einer quadratischen Leinwand, mit Mipmaps wo möglich. */
-  upload(i, src) {
-    if (!this.ready) return false;
+  /**
+   * Eine leere Textur für einen Ausschnitt, an der Einheit i, mit Platz für ihre Mipmaps. Sie wird gleich gelöscht: Sonst
+   * füllt der Browser sie vor dem ersten Stück selbst mit Nullen, und darauf wartete auf dem Laptop des Besitzers mitten in
+   * der Fahrt ein Bild 50 bis 70 ms (24.12.2026; Anlegen und Löschen zusammen dort 10). Alle drei entstehen beim Laden
+   * (MapPainter.vorwaermen) und wechseln sich dann ab.
+   */
+  textur(i) {
     const gl = this.gl;
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    if (this.gl2) gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(SEITE)) + 1, gl.RGBA8, SEITE, SEITE);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SEITE, SEITE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    return t;
+  }
+  /**
+   * Ein Stück des Ausschnitts, der gerade entsteht: die Leinwand src, ihre linke obere Ecke bei (x, y). Bis fertig(i) bleibt
+   * der alte stehen. (Bis 24.12.2026 sammelte eine Leinwand alle Stücke, und erst das Hochladen am Ende ließ den Browser
+   * alle 25 auf einmal rastern.)
+   */
+  stueck(src, x, y) {
+    if (!this.ready) return;
+    const gl = this.gl;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.neu);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  }
+  /** Alle Stücke sind da: Ab jetzt zeigt draw sie als Ausschnitt i (0 vorn, 1 Reserve), mit Mipmaps wo möglich. */
+  fertig(i) {
+    if (!this.ready) return;
+    const gl = this.gl;
+    [this.tex[i], this.neu] = [this.neu, this.tex[i]];
+    this.voll[i] = true;
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, this.tex[i]);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    this.size[i] = src.width;
-    const pot = (n) => (n & (n - 1)) === 0;
-    if (this.gl2 || pot(src.width)) {
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    return true;
+    if (!this.gl2) return; // (WebGL 1 kann das nur bei Zweierpotenzen)
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   }
   /**
    * Zeichnet: cam (Persp, in Einheiten der Rechnung), ps = Bildpunkte je Einheit, L = [vorn, Reserve], je null oder
@@ -153,7 +186,7 @@ export class Warp {
    */
   draw(cam, ps, L, fog, fogY) {
     if (!this.ready) return null;
-    const on = L.map((l, i) => (l && this.size[i] ? 1 : 0));
+    const on = L.map((l, i) => (l && this.voll[i] ? 1 : 0));
     if (!on[0] && !on[1]) return null;
     const gl = this.gl;
     const cv = this.canvas;
@@ -165,7 +198,6 @@ export class Warp {
     gl.uniform4f(this.u.P, l0.p0[0], l0.p0[1], l1.p0[0], l1.p0[1]);
     gl.uniform4f(this.u.A0, l0.a[0], l0.a[1], l0.b[0], l0.b[1]);
     gl.uniform4f(this.u.A1, l1.a[0], l1.a[1], l1.b[0], l1.b[1]);
-    gl.uniform4f(this.u.TS, this.size[0] || 1, this.size[0] || 1, this.size[1] || 1, this.size[1] || 1);
     gl.uniform2f(this.u.ON, on[0], on[1]);
     gl.uniform2f(this.u.E, l0.e || 12, l1.e || 12);
     gl.uniform3f(this.u.FOG, fog[0], fog[1], fog[2]);

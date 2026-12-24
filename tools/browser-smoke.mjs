@@ -75,6 +75,9 @@ try {
         window.__programmeGeladen = __MA.renderer.info.programs.map((p) => p.cacheKey);
         // … und welche Szenen dabei das Umgebungsbild des Himmels hatten (Code-Audit 11 R43-L1)
         window.__umgebungGeladen = { cockpit: !!__MA.cockpit.scene.environment, facecam: !!__MA.facecam.scene.environment };
+        // … und ob die Karte des Navis bereitliegt: ihre Texturen angelegt, das erste Stück gemalt
+        const karte = __MA.cockpit.screen.navi?.painter;
+        window.__naviGeladen = !!karte?.warp?.ready && !!karte.stueckCtx;
       }
       return mark(n, ...a);
     };
@@ -100,6 +103,8 @@ try {
   // vom Ende des Aufwärmens)
   const umgebung = await page.evaluate(() => window.__umgebungGeladen);
   pruefe(umgebung && umgebung.cockpit === umgebung.facecam, `Beim Aufwärmen hat nicht jede Szene das Umgebungsbild des Himmels: ${JSON.stringify(umgebung)}`);
+  // (24.12.2026: Beides entstand erst mit dem ersten Navi-Ziel, und auf dem Laptop des Besitzers stockte die Fahrt dabei)
+  pruefe(await page.evaluate(() => window.__naviGeladen), 'Beim Aufwärmen wurde die Karte des Navis nicht vorbereitet (cockpit.screen.vorwaermen)');
 
   schritt = 'Fahrt starten';
   await page.evaluate(() => {

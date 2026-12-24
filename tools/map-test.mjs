@@ -782,6 +782,33 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
 }
 
 // --- Schräge Karte im Navi: die Ausschnitte decken den Boden immer, ohne dass ein Bild auf sie wartet ------------
+// Die drei Texturen der Ausschnitte (map/warp.js) entstehen beim Laden und wechseln sich dann ab: Eine neue anzulegen ließ
+// auf dem Laptop des Besitzers mitten in der Fahrt ein Bild 50 bis 70 ms warten (24.12.2026). Hier ein WebGL, das nur Buch
+// führt: wie viele große Texturen es anlegt, wie viele Stücke in eine gehen, die gerade zu sehen ist, und wie viele
+// Ausschnitte gezeigt werden, denen noch Stücke fehlen (dort stünde der alte).
+const { Warp, SEITE } = await import('../src/map/warp.js');
+const buchWarp = () => {
+  const buch = { angelegt: 0, falsch: 0, luecken: 0, melde: {} };
+  const stuecke = new Set(); // seit dem letzten fertigen Ausschnitt
+  let gebunden = null;
+  const tun = {
+    createTexture: () => ({}),
+    bindTexture: (_, t) => (gebunden = t),
+    texStorage2D: () => buch.angelegt++,
+    texSubImage2D: (_, stufe, x, y) => {
+      stuecke.add(x + ',' + y);
+      if (buch.warp.tex.includes(gebunden)) buch.falsch++;
+    },
+    generateMipmap: () => {
+      if (stuecke.size !== (SEITE / 512) ** 2) buch.luecken++;
+      stuecke.clear();
+    },
+    isContextLost: () => false,
+  };
+  const gl = new Proxy({}, { get: (_, k) => tun[k] || (/^[A-Z0-9_]+$/.test(String(k)) ? k : () => ({})) });
+  buch.warp = new Warp({ width: 1, height: 1, addEventListener: (was, f) => (buch.melde[was] = f) }, gl, true);
+  return buch;
+};
 // Fahrten mit dem echten NaviScreen auf einer Leinwand, die nichts malt (WebGL als Attrappe). Schlechtester Fall:
 // genau ein Stück je Bild (budget 0). Gezählt wird in jedem Bild der Kartenansicht, ob der vordere Ausschnitt oder die
 // Reserve den sichtbaren Boden deckt; nur das erste Bild einer Fahrt darf alles auf einmal rechnen.
@@ -789,7 +816,6 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   const { Trip, J } = await import('../src/game/trip.js');
   const { NavModel } = await import('../src/map/navroute.js');
   const { NaviScreen, FOG_Y, TILT, FOCAL, exitButton } = await import('../src/map/navview.js');
-  const { Warp } = await import('../src/map/warp.js');
   const { findPlace } = await import('../src/map/graph.js');
   const keep = { O: globalThis.OffscreenCanvas, P: globalThis.Path2D, create: Warp.create };
   const nop = () => {};
@@ -823,8 +849,26 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       }
     }
   };
-  Warp.create = () => ({ ready: true, resize: nop, upload: (i) => ((up[i] += 1), true), draw: (cam, ps, L) => (probe(cam, L), { width: 1, height: 1 }) });
-  const res = { frames: 0, map: 0, reserveOnly: 0, uncovered: 0, blocked: 0, hop: 0 };
+  // die Stücke je Ausschnitt; von der Reserve dazu, was ein Stück strichelt und an Kreisen setzt (n)
+  const stuecke = [0, 0];
+  const zaehle = (i, n, bare, ferry) => {
+    stuecke[i]++;
+    if (i === 0) return;
+    flat[bare ? 'bare' : 'full']++;
+    flat[bare ? 'lines' : 'fullLines'] += n;
+    if (bare && ferry) flat.ferryBare++;
+  };
+  const buecher = [];
+  Warp.create = () => {
+    const buch = buchWarp();
+    const W = buch.warp;
+    const { fertig } = W;
+    W.fertig = (i) => ((up[i] += 1), fertig.call(W, i));
+    W.draw = (cam, ps, L) => (probe(cam, L), { width: 1, height: 1 });
+    buecher.push(buch);
+    return W;
+  };
+  const res = { frames: 0, map: 0, reserveOnly: 0, uncovered: 0, blocked: 0, hop: 0, verdeckt: 0 };
   // Überblick nach einem neuen Ziel (Besitzer, 17.12.2026: „Das Navi sieht oft nicht so schön aus“ – weiße Flecken und
   // breite unscharfe Bänder, bis die scharfe Karte nach gut drei Sekunden stand): je Überblick die Bilder, bis der
   // vordere Ausschnitt in der Stufe der Ansicht den Boden deckt, und wie viele vordere Ausschnitte dafür begannen; die
@@ -836,7 +880,10 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   const H = 640 - 64;
   // targets: alle 450 Bilder ein neues Navi-Ziel aus dieser Liste (die Karte ist nur noch im Überblick nach einem neuen
   // Ziel und auf Überfahrten zu sehen, sonst die Nahansicht)
-  const drive = (target, seed, frames, before, each, targets = []) => {
+  // zwischen: so viele Bilder zeigt das Spiel zwischen zwei Zeichnungen des Bildschirms (CenterScreen.update ohne Zustand:
+  // navi.voraus), mit 60 Bildern je Sekunde drei; takt zählt dann die Stücke darin und in den Zeichnungen selbst
+  const takt = { zeichnen: 0, voraus: 0, hoechstens: 0 };
+  const drive = (target, seed, frames, before, each, targets = [], zwischen = 0) => {
     let s0 = seed;
     const trip = new Trip({ rng: () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647) });
     const nav = new NavModel(trip);
@@ -845,33 +892,23 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     navi.budget = 0;
     cur = navi;
     const P = navi.painter;
+    P.vorwaermen(); // (wie beim Laden)
     let tiles = 0;
     let jobs0 = 0;
     const rs = P.renderStatic.bind(P);
     P.renderStatic = (...a) => {
       tiles++;
-      if (a[0] !== P.jobs[1]?.ctx) return rs(...a);
-      // ein Stück der Reserve: zählen, was es strichelt und an Kreisen setzt
       let n = 0;
       const c = a[0];
       a[0] = new Proxy(c, {
         get: (t, k) => (k === 'stroke' || k === 'arc' ? (...q) => (n++, c[k](...q)) : c[k]),
         set: (t, k, v) => ((c[k] = v), true),
       });
-      const r = rs(...a);
-      const ferry = !!nav.hop || TRANSIT[nav.instruction().turn];
-      if (a[10]) {
-        flat.bare++;
-        flat.lines += n;
-        if (ferry) flat.ferryBare++;
-      } else {
-        flat.full++;
-        flat.fullLines += n;
-      }
-      return r;
+      rs(...a);
+      // (es entsteht immer nur ein Ausschnitt: der, dessen Stücke begonnen sind)
+      zaehle(P.jobs[1]?.next ? 1 : 0, n, !!a[10], !!nav.hop || !!TRANSIT[nav.instruction().turn]);
     };
-    const tj = P.tiltJob.bind(P);
-    P.tiltJob = (i, ...a) => ((jobs0 += i === 0 ? 1 : 0), tj(i, ...a));
+    let job = null; // der letzte vordere Ausschnitt im Bau
     let ov = null;
     let before0 = null;
     const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
@@ -896,10 +933,22 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       const t0 = tiles;
       const j0 = jobs0;
       if (each) each(navi);
+      const vorn0 = stuecke[0];
       navi.draw(ctxOf({ width: 1024, height: 640 }), 0, 0, W, H, st, 1 / 15);
+      if (P.jobs[0] && P.jobs[0] !== job) jobs0++;
+      job = P.jobs[0];
+      if (drawn > 0) takt.zeichnen += tiles - t0;
+      for (let k = 0; k < zwischen; k++) {
+        const t1 = tiles;
+        navi.voraus();
+        takt.voraus += tiles - t1;
+        takt.hoechstens = Math.max(takt.hoechstens, tiles - t1);
+      }
+      // (deckt die Nahansicht die Karte ganz, entsteht nur die Reserve)
+      if (drawn > 0 && navi.closeW >= 1) res.verdeckt += stuecke[0] - vorn0;
       if (drawn++ > 0 && tiles - t0 > 1) {
         res.blocked++;
-        if (process.env.MAPTEST_DEBUG) console.log('blocked', drawn, navi.ov, Math.exp(navi.logK).toFixed(2), nav.hop ? 'hop' : '', navi.closeW.toFixed(2), P.lv.map((l) => l && l.b), JSON.stringify(navi.tv.bounds(16, FOG_Y[0] + 28).map(Math.round)), JSON.stringify(P.lv.map((l) => l && [l.x0, l.y0, l.x1, l.y1].map(Math.round))), JSON.stringify(P.jobs.map((j) => j && [j.b, j.next, j.tiles.length])));
+        if (process.env.MAPTEST_DEBUG) console.log('blocked', drawn, navi.ov, Math.exp(navi.logK).toFixed(2), nav.hop ? 'hop' : '', navi.closeW.toFixed(2), P.lv.map((l) => l && l.b), JSON.stringify(navi.tv.bounds(16, FOG_Y[0] + 28).map(Math.round)), JSON.stringify(P.lv.map((l) => l && [l.x0, l.y0, l.x1, l.y1].map(Math.round))), JSON.stringify(P.jobs.map((j) => j && [j.b, j.next])));
       }
       res.frames++;
       if (nav.hop) res.hop++;
@@ -950,19 +999,44 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   ok(flat.full > 5 && flat.fullLines > 0 && flat.ferryBare === 0, 'Reserve vor und auf einer Überfahrt ohne Linien: ' + JSON.stringify(flat));
   const sharpN = lang.map((o) => o.sharp).sort((a, b) => a - b);
   console.log('  Überblick: ' + JSON.stringify({ n: lang.length, scharf: sharpN, anlaeufe: Math.max(...lang.map((o) => o.jobs)), reserve: flat }));
+  ok(res.verdeckt === 0, `Navi: ${res.verdeckt} Stücke des vorderen Ausschnitts gemalt, während die Nahansicht die Karte ganz deckt`);
+  // Mit 60 Bildern je Sekunde zeichnet der Bildschirm jedes vierte Bild neu, und genau dieses rechnet am längsten. Die
+  // Stücke der Karte entstehen darum in den dreien dazwischen, je Bild eines (24.12.2026: Auf dem Laptop des Besitzers
+  // kostete ein Stück 10 ms, und jedes fiel in das Bild, in dem der Bildschirm zeichnet; dazu stockte die Fahrt mit jedem neuen Ziel).
+  // Der Überblick steht so auch früher scharf: 25 Stücke in neun Zeichnungen statt in 25.
+  {
+    const bisher = ovs.length;
+    Object.assign(takt, { zeichnen: 0, voraus: 0, hoechstens: 0 });
+    drive('Hamburg', 3, 450 * 6, null, null, ZIELE, 3);
+    const da = (l) => l.filter((o) => o.frames >= 40).map((o) => o.done).sort((a, b) => a - b);
+    const [einzeln, dazwischen] = [da(ovs.slice(0, bisher)), da(ovs.slice(bisher))];
+    ok(takt.voraus > 100 && takt.zeichnen === 0 && takt.hoechstens === 1, 'Navi bei 60 Bildern je Sekunde: Stücke fallen in die Bilder, in denen der Bildschirm zeichnet, oder mehrere in eines: ' + JSON.stringify(takt));
+    ok(dazwischen.length >= 4 && dazwischen[0] > 0 && dazwischen.at(-1) <= 12, 'Navi bei 60 Bildern je Sekunde: der vordere Ausschnitt des Überblicks ist erst spät fertig ' + JSON.stringify(dazwischen));
+    console.log('  Navi bei 60 Bildern je Sekunde: ' + JSON.stringify({ ...takt, fertig: dazwischen, vorher: einzeln }));
+  }
+  // fehlt mitten im Bau des vorderen Ausschnitts die Reserve, geht sie vor; er beginnt danach von vorn, denn beide entstehen
+  // in derselben Textur
+  let unterbrochen = 0;
+  drive('Hamburg', 3, 900, null, ({ painter: P }) => {
+    if (P.jobs[0]?.next < 9 || P.jobs[1] || unterbrochen || !P.jobs[0]) return;
+    unterbrochen = P.jobs[0].next;
+    P.lv[1] = null;
+  }, ZIELE, 3);
+  const texturen = buecher.map((b) => [b.angelegt, b.falsch, b.luecken].join('/'));
+  ok(unterbrochen > 0 && texturen.length === 4 && texturen.every((t) => t === '3/0/0'), `Navi-Texturen je Fahrt (angelegt/Stücke in eine gezeigte/unvollständig gezeigt): ${texturen} statt je 3/0/0, unterbrochen nach ${unterbrochen}`);
   // WebGL verloren (Hintergrund, Neustart der GPU) und wiederhergestellt: erst flach, dann wieder schräg, mit neu
   // hochgeladenen Ausschnitten (die Texturen sind nach der Wiederherstellung leer)
   {
     let n = 0;
     const lost = {};
     drive('Hamburg', 3, 6000, null, (navi) => {
-      const wp = navi.painter.warp;
-      if (!wp || navi.closeW >= 1) return;
+      if (navi.closeW >= 1) return;
+      const { melde } = buecher.at(-1);
       n++;
-      if (n === 50) wp.ready = false;
+      if (n === 50) melde.webglcontextlost({ preventDefault: nop });
       if (n === 60) {
         lost.tilt = navi.tilt;
-        Object.assign(wp, { ready: true, gen: 1 });
+        melde.webglcontextrestored();
         lost.up = up[0];
       }
       if (n === 70) Object.assign(lost, { back: navi.tilt, after: up[0] - lost.up });
@@ -1016,7 +1090,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       P.renderStatic = nop;
       let neu = 0;
       const tj = P.tiltJob.bind(P);
-      P.tiltJob = (i, ...q) => ((neu += i === 0 ? 1 : 0), tj(i, ...q));
+      P.tiltJob = (...q) => (neu++, tj(...q)); // (ohne Reserve sind es nur vordere)
       const tv = new TiltView(new View(), new Persp());
       tv.cam.set(W / 2, H * 0.79, TILT, FOCAL);
       const a = (g * Math.PI) / 180;

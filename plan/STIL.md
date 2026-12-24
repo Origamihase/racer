@@ -286,7 +286,14 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
   Flächen, aber mit Verlauf über die Höhe, dunklem Fuß und dunkler Dachuntersicht.
 - Ein Detailgrad je Entfernung, mit denselben Farben und derselben Silhouette:
   - Pflanzen: Mittelform ab 120 m, Fernform ab 300 m (E2; `FORMEN` in `src/world/rowcull.js`, im Rückspiegel und im
-    Seitenfenster früher).
+    Seitenfenster früher). Die Bäume direkt an der Straße haben bis 40 m eine feinste Form mit acht Ecken je Büschel statt
+    fünf, nur im Hauptbild (24.12.2026): Von unten sah man in den Alleen eckige Kronen.
+  - Wälder: Jede Gegend hat ihre eigenen (24.12.2026). Welcher Wald, welche Allee und welche Hecke wo steht, sagt
+    `src/world/xxl/gegend.js`, die Quellen dazu stehen in [GEGENDEN.md](GEGENDEN.md). Eine Baumart erkennt man am Umriss und
+    am Stamm, nicht am Laub allein: die Kiefer am roten Stamm unter der hohen Krone, die Buche am glatten grauen, die Birke
+    am weißen (`src/world/kit/baumarten.js`). Alle Arten teilen sich Material und Wind der übrigen Pflanzen. Was ein Wald mit
+    seinem Schatten kostet, rechnet `src/world/xxl/pflanzen.js` aus: Ist er teurer als der alte Mischwald, stehen seine
+    Bäume weiter auseinander, bis er gleich viel kostet.
   - Verkehr: mittlere Form ab 40 m, Fernform ab 200 m, beide aus demselben Bauplan wie die Nahform (`MITTE` und `FERN` in
     `src/models/vehicles.js`; zoomt die Kamera, entsprechend weiter weg); Polizei, Begleitfahrzeug und Schwertransport haben
     keine Fernform. Geparkte Wagen wechseln früher: Die volle Form haben höchstens acht zugleich bis 28 m vor dem Auge,

@@ -75,7 +75,7 @@ vec2 cwRinge( vec2 p ) {
   vec2 q = p - g - 0.5 - 0.5 * ( fract( n * vec2( 17.31, 31.73 ) + i * vec2( 0.371, 0.617 ) ) - 0.5 );
   float r = length( q );
   float w = r - 0.36 * a;
-  return q / max( r, 1e-3 ) * ( sin( w * 60.0 ) * smoothstep( 0.09, 0.0, abs( w ) ) * ( 1.0 - a ) );
+  return q / max( r, 1e-3 ) * ( sin( w * 60.0 ) * ( 1.0 - smoothstep( 0.0, 0.09, abs( w ) ) ) * ( 1.0 - a ) );
 }`;
 /**
  * Nachts ziehen die Laternen lange Streifen über die nasse Fahrbahn auf den Betrachter zu, in den Pfützen schmal und hell.

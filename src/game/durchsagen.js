@@ -123,9 +123,10 @@ export class Durchsagen {
     this.wasCharging = false;
     this.wasTv = false;
     this.wasOrt = null;
-    // (der letzte Ort, places[].key, und wann der Wagen zuletzt in ihm war: Game.dsHier)
+    // (der letzte Ort, places[].key, wann der Wagen zuletzt in ihm war: Game.dsHier, und wie sein Brunnen ist: FACTS laeuft)
     this.ort = '';
     this.ortT = -1e9;
+    this.brunnen = 'an';
   }
 
   rand(a, b) {

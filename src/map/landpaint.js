@@ -6,7 +6,7 @@
 // Gerechnet wird auf einem gröberen Gitter (STEP Bildpunkte der Leinwand je Probe, mit RAND Proben rundherum) und weich
 // hochgezogen: so bleibt ein Rechteck von 512 × 512 Bildpunkten bei wenigen Millisekunden, und benachbarte Kacheln
 // stoßen ohne Naht aneinander (alles hängt nur an Kartenkoordinaten).
-import { coverAt, heightAt, heightCell, landscapeReady } from './landscape.js';
+import { coverAt, coverGrid, heightCell, heightGrid, landscapeReady } from './landscape.js';
 
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -22,11 +22,13 @@ export const LAND_COLORS = {
 };
 
 // Wertrauschen auf Kartenkoordinaten: Waldränder franzen aus, statt als weiche Kleckse der Rasterzellen zu enden
-function hash2(ix, iy) {
-  let h = (ix * 374761393 + iy * 668265263) | 0;
+const HX = 374761393;
+const HY = 668265263;
+function mix32(h) {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
+const hash2 = (ix, iy) => mix32((ix * HX + iy * HY) | 0);
 function vnoise(x, y) {
   const ix = Math.floor(x);
   const iy = Math.floor(y);
@@ -40,27 +42,49 @@ function vnoise(x, y) {
   const d = hash2(ix + 1, iy + 1);
   return (a * (1 - su) + b * su) * (1 - sv) + (c * (1 - su) + d * su) * sv;
 }
-/** Drei Oktaven (−0,5 … 0,5), Wellenlängen um 1,2 km, 0,4 km und 0,13 km. */
-function edgeNoise(x, y) {
-  return vnoise(x * 95, y * 95) * 0.5 + vnoise(x * 290 + 17.3, y * 290 + 9.1) * 0.32 + vnoise(x * 900 + 3.7, y * 900 + 1.3) * 0.18 - 0.5;
+/** Drei Oktaven (−0,5 … 0,5), Wellenlängen um 1,2 km, 0,4 km und 0,13 km: je Oktave Dichte, Versatz in x und y, Gewicht. */
+const OKTAVEN = [
+  [95, 0, 0, 0.5],
+  [290, 17.3, 9.1, 0.32],
+  [900, 3.7, 1.3, 0.18],
+];
+export function edgeNoise(x, y) {
+  let n = 0;
+  for (const [f, ox, oy, w] of OKTAVEN) n += vnoise(x * f + ox, y * f + oy) * w;
+  return n - 0.5;
 }
-
-/**
- * Schummerung bei (x, y): Licht aus Nordwesten unter 40°, Überhöhung ex. Liefert die Aufhellung (−1 … 1, 0 = eben).
- * e: Abstand der Nachbarproben (Karteneinheiten), kpu: km je Einheit.
- */
-function shadeAt(x, y, e, kpu, ex) {
-  const hx = heightAt(x + e, y) - heightAt(x - e, y);
-  const hy = heightAt(x, y + e) - heightAt(x, y - e);
-  const d = 2 * e * kpu * 1000;
-  const gx = (hx / d) * ex;
-  const gy = (hy / d) * ex;
-  // Normale (−gx, −gy, 1), Licht zum Nordwesten hin: (−1, −1) in Karten-x/y, Höhe 40°
-  const lx = -0.5417;
-  const ly = -0.5417;
-  const lz = 0.6428;
-  const n = Math.sqrt(gx * gx + gy * gy + 1);
-  return ((-gx * lx - gy * ly + lz) / n - lz) / (1 - lz);
+/** edgeNoise an den Stellen (X[i], Y[j]) in out[j * X.length + i]: was nur an der Spalte hängt, einmal je Spalte. */
+export function noiseGrid(X, Y, out) {
+  const nx = X.length;
+  const hx = new Int32Array(nx); // Anteil der Spalte an hash2
+  const sx = new Float64Array(nx);
+  out.fill(0);
+  for (const [f, ox, oy, w] of OKTAVEN) {
+    for (let i = 0; i < nx; i++) {
+      const v = X[i] * f + ox;
+      const ix = Math.floor(v);
+      const u = v - ix;
+      hx[i] = Math.imul(ix, HX);
+      sx[i] = u * u * (3 - 2 * u);
+    }
+    for (let j = 0; j < Y.length; j++) {
+      const v = Y[j] * f + oy;
+      const iy = Math.floor(v);
+      const q = v - iy;
+      const sv = q * q * (3 - 2 * q);
+      const h0 = Math.imul(iy, HY);
+      const h1 = (h0 + HY) | 0;
+      for (let i = 0, o = j * nx; i < nx; i++, o++) {
+        const su = sx[i];
+        const a = mix32((hx[i] + h0) | 0);
+        const b = mix32((hx[i] + HX + h0) | 0);
+        const c = mix32((hx[i] + h1) | 0);
+        const d = mix32((hx[i] + HX + h1) | 0);
+        out[o] += ((a * (1 - su) + b * su) * (1 - sv) + (c * (1 - su) + d * su) * sv) * w;
+      }
+    }
+  }
+  for (let o = 0; o < nx * Y.length; o++) out[o] -= 0.5;
 }
 
 const COV0 = { forest: 0, urban: 0, crop: 0, rock: 0 };
@@ -98,6 +122,29 @@ function canvasOf(w, h) {
     if (c.height < h) c.height = h;
   }
   return work;
+}
+
+// die Werte je Probe, für alle Aufrufe dieselben Felder (sie wachsen nur)
+let puffer = null;
+function felder(n) {
+  if (!puffer || puffer.hoehe.length < n) {
+    puffer = {};
+    for (const f of ['hoehe', 'zelle', 'west', 'ost', 'nord', 'sued', 'licht', 'wald', 'ort', 'fels', 'rauh']) puffer[f] = new Float64Array(n);
+  }
+  return puffer;
+}
+
+/**
+ * Schummerung einer Fläche mit der Steigung gx, gy (überhöht): Licht aus Nordwesten unter 40°. Liefert die Aufhellung
+ * (−1 … 1, 0 = eben).
+ */
+function shade(gx, gy) {
+  // Normale (−gx, −gy, 1), Licht zum Nordwesten hin: (−1, −1) in Karten-x/y, Höhe 40°
+  const lx = -0.5417;
+  const ly = -0.5417;
+  const lz = 0.6428;
+  const n = Math.sqrt(gx * gx + gy * gy + 1);
+  return ((-gx * lx - gy * ly + lz) / n - lz) / (1 - lz);
 }
 
 // Proben rund um das Rechteck: So viele Nachbarn brauchen die Browser beim Hochziehen am Rand (Chromium rechnet mit vier
@@ -139,52 +186,63 @@ export function paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, theme = 'light
   const u1 = URBAN_T + uw;
   // in der Weltansicht blendet die Landschaft weich aus
   const fade = smooth(0.05, 0.2, k);
-  const cov = { forest: 0, urban: 0, crop: 0, rock: 0 };
-  let any = false;
-  for (let j = 0; j < ny; j++) {
-    const y = wy + (j - RAND + 0.5) * u;
-    for (let i = 0; i < nx; i++) {
-      const x = wx + (i - RAND + 0.5) * u;
-      const o = (j * nx + i) * 4;
-      const hc = heightCell(x, y);
-      if (!hc) continue;
-      any = true;
-      coverAt(x, y, cov);
-      const h = heightAt(x, y);
-      // Relief: Abstand der Nachbarn = halbe Rasterzelle oder eine Probe, was größer ist
-      const sh = shadeAt(x, y, Math.max(hc * 0.5, u), kpu, ex);
-      const rv = 128 + clamp(sh * 100 * P.relief, -72, 60);
-      R[o] = R[o + 1] = R[o + 2] = rv;
-      R[o + 3] = 255 * fade;
-      // Farbschicht: Höhenstufen (ab 900 m heller), Fels und Eis im Hochgebirge, Wald, Siedlung
-      let r = 0;
-      let g = 0;
-      let b = 0;
-      let a = 0;
-      const put = (col, al) => {
-        if (al <= 0) return;
-        const t = al + a * (1 - al);
-        r = (col[0] * al + r * a * (1 - al)) / t;
-        g = (col[1] * al + g * a * (1 - al)) / t;
-        b = (col[2] * al + b * a * (1 - al)) / t;
-        a = t;
-      };
-      put(P.high, smooth(700, 1900, h) * 0.55);
-      const n = fray > 0 ? edgeNoise(x, y) * fray : 0;
-      put(P.rock, smooth(0.25, 0.6, cov.rock + n * 0.4) * smooth(1200, 1800, h) * 0.9);
-      put(P.snow, smooth(2500, 3100, h + n * 300) * 0.9);
-      const f = cov.forest + n * 0.42;
-      const fa = smooth(f0, f1, f);
-      put(P.forest, fa * 0.88);
-      put(P.forestDeep, smooth(0.78, 0.86, f) * 0.55);
-      put(P.urban, smooth(u0, u1, cov.urban + n * 0.35) * 0.9);
-      C[o] = r;
-      C[o + 1] = g;
-      C[o + 2] = b;
-      C[o + 3] = a * 255 * fade;
-    }
+  // Alles für das ganze Gitter auf einmal (heightGrid, coverGrid, noiseGrid): Ein Stück des Navis braucht so rund ein
+  // Drittel der Zeit wie mit einer Abfrage je Probe
+  const X = Float64Array.from({ length: nx }, (_, i) => wx + (i - RAND + 0.5) * u);
+  const Y = Float64Array.from({ length: ny }, (_, j) => wy + (j - RAND + 0.5) * u);
+  const n = nx * ny;
+  const { hoehe, zelle, west, ost, nord, sued, licht, wald, ort, fels, rauh } = felder(n);
+  const zellen = heightGrid(X, Y, hoehe, zelle);
+  if (!zellen.length) return false;
+  // Relief: Abstand der Nachbarn = halbe Rasterzelle oder eine Probe, was größer ist (je Raster ein Durchgang: an der
+  // Grenze des feinen liegen beide im Rechteck)
+  for (const c of zellen) {
+    const e = Math.max(c * 0.5, u);
+    heightGrid(X.map((x) => x + e), Y, ost);
+    heightGrid(X.map((x) => x - e), Y, west);
+    heightGrid(X, Y.map((y) => y + e), sued);
+    heightGrid(X, Y.map((y) => y - e), nord);
+    const d = 2 * e * kpu * 1000;
+    for (let o = 0; o < n; o++) if (zelle[o] === c) licht[o] = shade(((ost[o] - west[o]) / d) * ex, ((sued[o] - nord[o]) / d) * ex);
   }
-  if (!any) return false;
+  coverGrid(X, Y, wald, ort, fels);
+  if (fray > 0) noiseGrid(X, Y, rauh);
+  // Farbschicht je Probe, von unten nach oben: Höhenstufen (ab 900 m heller), Fels und Eis im Hochgebirge, Wald, Siedlung
+  const lagen = [P.high, P.rock, P.snow, P.forest, P.forestDeep, P.urban];
+  const al = new Float64Array(lagen.length);
+  for (let q = 0; q < n; q++) {
+    if (!zelle[q]) continue;
+    const o = q * 4;
+    const h = hoehe[q];
+    const z = fray > 0 ? rauh[q] * fray : 0;
+    const f = wald[q] + z * 0.42;
+    R[o] = R[o + 1] = R[o + 2] = 128 + clamp(licht[q] * 100 * P.relief, -72, 60);
+    R[o + 3] = 255 * fade;
+    al[0] = h > 700 ? smooth(700, 1900, h) * 0.55 : 0;
+    al[1] = h > 1200 ? smooth(0.25, 0.6, fels[q] + z * 0.4) * smooth(1200, 1800, h) * 0.9 : 0;
+    al[2] = h > 2300 ? smooth(2500, 3100, h + z * 300) * 0.9 : 0;
+    al[3] = smooth(f0, f1, f) * 0.88;
+    al[4] = smooth(0.78, 0.86, f) * 0.55;
+    al[5] = smooth(u0, u1, ort[q] + z * 0.35) * 0.9;
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let a = 0;
+    for (let i = 0; i < 6; i++) {
+      const v = al[i];
+      if (v <= 0) continue;
+      const col = lagen[i];
+      const t = v + a * (1 - v);
+      r = (col[0] * v + r * a * (1 - v)) / t;
+      g = (col[1] * v + g * a * (1 - v)) / t;
+      b = (col[2] * v + b * a * (1 - v)) / t;
+      a = t;
+    }
+    C[o] = r;
+    C[o + 1] = g;
+    C[o + 2] = b;
+    C[o + 3] = a * 255 * fade;
+  }
   cctx.putImageData(cimg, 0, 0);
   rctx.putImageData(rimg, 0, 0);
   ctx.save();

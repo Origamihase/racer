@@ -24,10 +24,29 @@ import { PROP, STRIDE } from './forest.js';
 export const BEET = 12.5;
 export const VOR = FERN + 14;
 export const HINTER = 40;
-// Bäume und Büsche bis so weit neben dem Rand bekommen Gras um ihren Fuß; so dick ist er in der Größe der Geometrie
-// (kit/baeume.js: Wurzelanlauf der Stämme, Laub der Büsche am Boden)
+// Bäume, Büsche und Findlinge bis so weit neben dem Rand bekommen Gras um ihren Fuß; so dick ist er in der Größe der
+// Geometrie (kit/baeume.js, kit/baumarten.js: Wurzelanlauf der Stämme; Laub der Büsche und Rand der Steine am Boden).
+// Was selbst Bodenbewuchs ist (Farn, Heide, Schilf, Weidenröschen), steht nicht hier und bekommt keins.
 const TIEF = 12;
-const FUSS = { conifer: 0.44, decid: 0.58, bush: 0.95 };
+export const FUSS = {
+  conifer: 0.44,
+  decid: 0.58,
+  bush: 0.95,
+  kiefer: 0.36,
+  buche: 0.48,
+  birke: 0.26,
+  weide: 0.61,
+  kopfweide: 0.55,
+  saeule: 0.28,
+  pinie: 0.46,
+  olive: 0.38,
+  obst: 0.21,
+  laerche: 0.36,
+  totholz: 0.34,
+  palme: 0.34,
+  fels: 0.9,
+  stumpf: 0.5,
+};
 const FUSS_ART = Object.fromEntries(Object.entries(FUSS).map(([t, r]) => [PROP[t], r]));
 
 // Form, Material und Hülle (Gras, Blumen), geteilt von allen Sätzen (alle Netze hier entstehen ohneWurf: Das Gras zieht
@@ -308,7 +327,7 @@ export class Saum {
     grasMitte(rnd, s0, s1, MEDIAN_X, ROAD.left - MEDIAN_X, setze);
     sc.pflanzen(k, (x, s, gross, art) => {
       const side = x > MEDIAN_X ? 1 : -1;
-      if (s >= s0 && s < s1 && Math.abs(x - rand(0, side)) < TIEF) grasFuss(rnd, x, s, FUSS[art] * gross, setze);
+      if (FUSS[art] && s >= s0 && s < s1 && Math.abs(x - rand(0, side)) < TIEF) grasFuss(rnd, x, s, FUSS[art] * gross, setze);
     });
     return beet.fertig();
   }

@@ -641,7 +641,16 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const started = g.muster.start('schwer');
     S.step(8);
     ok(started && S.log.speak.some((x) => x.text === MUSTER_LINES.omiSchwer), 'Schwertransport: keine Ansage');
+    // Der Chat ruft nach der Hupe, wenn sie den Brunnen erreicht, nicht vorher (Code-Audit 11 R77-A2, 24.12.2026: „Hupen!
+    // Der Brunnen will gegrüßt werden 📯“ kam sechs Sekunden nach der Ansage, da war er noch 500 m voraus)
+    const rufe = () => S.log.chat.filter((c) => /\b[Hh]upen\b/.test(c.text) && /Brunnen/.test(c.text) && !c.bot);
+    ok(!rufe().length && !g.muster.grussOffen(true), `Der Chat ruft „${rufe()[0]?.text}“, und der Brunnen ist noch ${Math.round(g.muster.schwer.car.s - g.player.s)} m voraus`);
+    g.muster.schwer.car.s = g.player.s + 120;
+    S.step(1);
+    ok(rufe().length === 1 && MUSTER_LINES.schwerNah.includes(rufe()[0].text), `Der reisende Brunnen ist in Hupweite, der Chat ruft ${rufe().length}-mal nach der Hupe`);
     g.muster.schwer.car.s = g.player.s + 60;
+    S.step(1);
+    ok(rufe().length === 1, 'Der Chat ruft bei jedem Bild nach der Hupe');
     g.honk();
     g.honk();
     ok(g.muster.stats.gruss === 1 && S.log.toast.some((x) => x.key === 'schwer'), `Gruß an den reisenden Brunnen: ${g.muster.stats.gruss}`);
@@ -705,6 +714,42 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const inGags = [...gags.matchAll(/this\.(\w+)\.honk\(\)/g)].map((m) => `gags.${m[1]}`);
     ok(inGags.length >= 2, `StreamGags.honk: Empfänger der Hupe nicht gefunden (${inGags})`);
     for (const k of [...empf, ...inGags]) ok(String(hupeFrei).includes(`g.${k}.`), `tools/lib/hupe.mjs: hupeFrei kennt den Empfänger der Hupe „${k}“ nicht`);
+  }
+
+  // Die Hupe zählt vom ersten Bild an, in dem der Hinweis zum Hupen einlädt, und bis er geht. (Code-Audit 11 R76-A9,
+  // 24.12.2026: Beim Brunnen am Rand stand er ab 260 m, gezählt hat die Hupe erst ab 220; beim Übertragungswagen ab 260
+  // und erst ab 120. Bei Tempo 130 waren das knapp vier Sekunden, und danach schrieb der Chat „Nicht gehupt? Kein Fernsehen“)
+  {
+    const { UEWAGEN } = await import('../src/data-memes.js');
+    const lagen = [
+      ['Brunnen am Rand', 'amRand', (g, s) => (g.landmark = { type: 'brunnen', s, seen: false, greeted: false, id: g.scenery.request('brunnen', s) }), (x) => x.greeted],
+      ['Übertragungswagen', 'uewagen', (g, s) => (g.memes.wagen = { s, id: null, seen: false, honked: false }), (x) => x.honked],
+    ];
+    for (const [was, key, stell, gilt] of lagen) {
+      for (const [wann, bilder] of [['im ersten Bild', 0], ['nach 0,5 s', 15], ['nach 3 s', 90]]) {
+        const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true });
+        const g = S.game;
+        for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+        S.step(5);
+        hupeFrei(g);
+        g.landmark = null;
+        g.S.landmark = g.memes.wagenT = Infinity;
+        const n0 = S.log.toast.length;
+        const da = () => S.log.toast.slice(n0).some((x) => x.key === key && x.text.includes('Hupen'));
+        const ziel = stell(g, g.player.s + 400);
+        for (let i = 0; i < 600 && !da(); i++) S.step(S.DT);
+        ok(da(), `${was}: Der Hinweis zum Hupen kommt nicht`);
+        for (let i = 0; i < bilder; i++) S.step(S.DT);
+        const m = Math.round(ziel.s - g.player.s);
+        hupeFrei(g, was === 'Übertragungswagen' ? 'wagen' : 'rand');
+        g.honk();
+        S.step(S.DT);
+        ok(gilt(ziel), `${was}, gehupt ${wann} des Hinweises, noch ${m} m: Die Hupe zählt nicht`);
+        const n1 = S.log.chat.length;
+        for (let i = 0; i < 40 && (g.memes.wagen || g.landmark); i++) S.step(0.5);
+        ok(!S.log.chat.slice(n1).some((c) => UEWAGEN.vorbei.includes(c.text)), `${was}, gehupt ${wann} des Hinweises: „nicht gehupt“ im Chat`);
+      }
+    }
   }
 
   // … und ein Ladenschild mit Deppenapostroph, das der Chat eben gerufen hat (schilderjagd.js, 22.12.2026). Eins, das

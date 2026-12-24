@@ -17,8 +17,10 @@
 //
 // Formen der Ferne (Stylized 3D, Ausbaustufe B1). Bäume und Büsche tragen drei Formen in einer Geometrie
 // (geometry.userData.formen, gebaut in kit/nature.js): nah, mittel, fern. Welche eine Reihe zeigt, hängt an ihrem
-// Abstand zum Auge des Durchgangs (FORMEN): Die Reihen eines Durchgangs zerfallen so in höchstens fünf Stücke
-// hintereinander (fern, mittel, nah, mittel, fern), jedes ein eigener Zeichenaufruf mit dem Indexbereich seiner Form.
+// Abstand zum Auge des Durchgangs (FORMEN): Die Reihen eines Durchgangs zerfallen so in höchstens sieben Stücke
+// hintereinander (fern, mittel, nah, ganz nah, nah, mittel, fern), jedes ein eigener Zeichenaufruf mit dem Indexbereich
+// seiner Form. „Ganz nah“ haben nur Bäume mit runden Laubbüscheln (geometry.userData.fein, 24.12.2026): Seit Alleen
+// direkt an der Straße stehen, sah man dort im Umriss die Ecken der Nahform. Die feine gibt es allein im Hauptbild.
 // Die Formen sind auf gleiche Fläche, Helligkeit und Farbe eingestellt (tools/formen-test.mjs); an den Schwellen ist
 // ein Baum so klein, dass der Wechsel nicht auffällt. Das gilt für eine Pflanze in der Größe ihrer Geometrie. In der
 // Welt stehen sie gestreckt, im Mittel 1,4-mal und bis 2,1-mal so groß, und eine doppelt so große Pflanze ist an
@@ -50,11 +52,12 @@ const BANDS = 4;
 const FAR = 100;
 
 /**
- * Formen der Ferne: [Mittelform ab, Fernform ab] in Metern vom Auge, je Art von Durchgang (camera.userData.rowLod;
- * ohne Angabe „bild“). Gemessen wird waagrecht bis zum nächsten Punkt des Streifens, in dem die Instanzen einer Reihe
- * stehen, auf der gebogenen Bahn; Auge ist die Kamera des Durchgangs oder die in camera.userData.rowEye (die
- * Schattenkarten stehen hoch über der Welt, für sie zählt der Abstand zur Kamera des Bilds). Holt das Auge die Ferne
- * heran (schmaler als 58° Blickwinkel: Fotos, BrunnenTV), wachsen die Schwellen im selben Maß.
+ * Formen der Ferne: [Mittelform ab, Fernform ab, feinste Form bis] in Metern vom Auge, je Art von Durchgang
+ * (camera.userData.rowLod; ohne Angabe „bild“). Ohne dritte Zahl zeigt der Durchgang nie die feinste. Gemessen wird
+ * waagrecht bis zum nächsten Punkt des Streifens, in dem die Instanzen einer Reihe stehen, auf der gebogenen Bahn; Auge
+ * ist die Kamera des Durchgangs oder die in camera.userData.rowEye (die Schattenkarten stehen hoch über der Welt, für
+ * sie zählt der Abstand zur Kamera des Bilds). Holt das Auge die Ferne heran (schmaler als 58° Blickwinkel: Fotos,
+ * BrunnenTV), wachsen die Schwellen im selben Maß.
  * Die Zahlen gelten für Pflanzen in der Größe ihrer Geometrie (Maßstab 1) und kleinere. Für eine Reihe mit größeren
  * wachsen beide Schwellen um den Maßstab ihrer größten Pflanze (RowCull.add: size): So ist keine Pflanze beim Wechsel
  * größer im Bild als eine in Normgröße an der Schwelle – ein doppelt so großer Baum wechselt im Hauptbild bei 240 und
@@ -76,7 +79,7 @@ const FAR = 100;
  * - weit: die weite Schattenkarte, 25 × 40 cm je Punkt und gröber: überall die Fernform.
  */
 export const FORMEN = {
-  bild: [120, 300],
+  bild: [120, 300, 40],
   schatten: null,
   spiegel: [60, 160],
   seite: [30, 80],
@@ -92,9 +95,10 @@ const KLASSEN = Object.keys(FORMEN);
  * 13.000 (gerechnet bis 15.000).
  */
 export const STUECK = 6000;
-// Stücke eines Durchgangs in der Reihenfolge der Instanzen: fern hinten, mittel hinten, nah, mittel vorn, fern vorn
-const ROLES = 5;
-const FORM_OF = [2, 1, 0, 1, 2];
+// Stücke eines Durchgangs in der Reihenfolge der Instanzen: fern hinten, mittel hinten, nah hinten, ganz nah, nah vorn,
+// mittel vorn, fern vorn. Ihre Formen: 0 ganz nah, 1 nah, 2 mittel, 3 fern
+const ROLES = 7;
+const FORM_OF = [3, 2, 1, 0, 1, 2, 3];
 const TAN29 = Math.tan((29 * Math.PI) / 180);
 // (Zwischenspeicher für die Stücke eines Netzes: Grenzen, dann je Stück Form, Platz des Stellvertreters, Anfang, Ende)
 const _cut = new Int32Array(ROLES + 1);
@@ -102,10 +106,13 @@ const _form = new Int8Array(ROLES);
 const _slot = new Int8Array(ROLES);
 const _from = new Int32Array(ROLES);
 const _to = new Int32Array(ROLES);
+// (die Bereiche der Geometrie zu diesen vier Formen)
+const _F = [null, null, null, null];
 
 // Zähler für Prüfstände und Messungen (?debug: __MA.rows): gezeichnete und vorhandene Instanzen seit dem letzten
-// reset, davon je Form (nah, mittel, fern), Zeichenaufrufe der Stücke, gerechnete Hüllen
-export const rowStats = { drawn: 0, total: 0, bounds: 0, calls: 0, forms: [0, 0, 0] };
+// reset, davon je Form (nah, mittel, fern; fein: so viele der nahen in ihrer feinsten), Zeichenaufrufe der Stücke,
+// gerechnete Hüllen
+export const rowStats = { drawn: 0, total: 0, bounds: 0, calls: 0, forms: [0, 0, 0], fein: 0 };
 // Für Prüfbilder und Messungen: aus zeichnet jeder Durchgang alle Instanzen. Ihre Reihenfolge bleibt die der Reihen,
 // der Vergleich an/aus zeigt also genau das, worauf es ankommt: ob irgendwo eine Reihe fehlt
 let enabled = true;
@@ -262,6 +269,7 @@ export class RowCull {
    * Rahmens). Je Durchgang (renderer.render oder Schattenkarte) einmal gerechnet, für alle Netze dieser Buchführung.
    * - first … last: erste und letzte Reihe, von der die Kamera etwas sehen kann (last < first: keine),
    * - n0 … n1: die Reihen in der Nahform (leer: n0 > n1),
+   * - f0 … f1: davon die ganz nahen, die ihre feinste Form zeigen, wenn sie eine haben (n0 ≤ f0, f1 ≤ n1; leer: f0 > f1),
    * - m0 … m1: darum die Reihen bis zur Mittelform (m0 ≤ n0, n1 ≤ m1; leer: m0 > m1), alle übrigen in der Fernform.
    * Die Bereiche sind Hüllen: Zwischen zwei nahen Reihen bleibt auch eine fernere nah. Feiner als nötig ist erlaubt,
    * gröber nicht: Keine Reihe, deren Streifen näher am Auge liegt als ihre Schwelle (FORMEN, mal dem Maßstab ihrer
@@ -277,7 +285,7 @@ export class RowCull {
   plan(renderer, camera, object) {
     const frame = renderer.info.render.frame;
     let pass = this.passes.get(camera);
-    if (!pass) this.passes.set(camera, (pass = { frame: -1, first: 0, last: -1, n0: 0, n1: -1, m0: 0, m1: -1, klass: 0 }));
+    if (!pass) this.passes.set(camera, (pass = { frame: -1, first: 0, last: -1, f0: 0, f1: -1, n0: 0, n1: -1, m0: 0, m1: -1, klass: 0 }));
     if (pass.frame === frame) return pass;
     pass.frame = frame;
     // Die Kugeln gelten, solange die Bahn (curveStamp) und die Lage des Netzes dieselben sind: in allen Durchgängen
@@ -306,11 +314,13 @@ export class RowCull {
     }
     pass.first = first;
     pass.last = last;
-    // ohne Formen der Ferne: alles nah
+    // ohne Formen der Ferne: alles nah, nichts ganz nah
     let n0 = first;
     let n1 = last;
     let m0 = first;
     let m1 = last;
+    let f0 = first;
+    let f1 = first - 1;
     if (T !== null && last >= first) {
       const eye = camera.userData.rowEye || camera;
       // (die Kamera des Durchgangs steht, wo ihre Weltmatrix sagt; ein fremdes Auge ohne Eltern dort, wo es das Spiel
@@ -349,7 +359,22 @@ export class RowCull {
           n1 = m0 - 1;
         }
       }
+      f0 = n0;
+      f1 = n0 - 1;
+      if (T[2] && n0 <= n1) {
+        const d0 = T[2] * zoom;
+        let fa = na;
+        while (fa <= nb && !this.within(fa, x, z, d0 * Z[fa])) fa++;
+        let fb = nb;
+        if (fa <= nb) while (!this.within(fb, x, z, d0 * Z[fb])) fb--;
+        if (Math.max(fa, n0) <= Math.min(fb, n1)) {
+          f0 = Math.max(fa, n0);
+          f1 = Math.min(fb, n1);
+        }
+      }
     }
+    pass.f0 = f0;
+    pass.f1 = f1;
     pass.n0 = n0;
     pass.n1 = n1;
     pass.m0 = m0;
@@ -662,20 +687,27 @@ export function cullByRows(mesh, cull) {
       draw(renderer, camera, scene, geometry, material, k0, s, n, null);
       return;
     }
-    // Grenzen der fünf Stücke in den Instanzen (siehe plan: leere Bereiche fallen zusammen)
+    _F[0] = geometry.userData.fein || F[0];
+    _F[1] = F[0];
+    _F[2] = F[1];
+    _F[3] = F[2];
+    // Grenzen der sieben Stücke in den Instanzen (siehe plan: leere Bereiche fallen zusammen)
     _cut[0] = at(pass.first);
     _cut[1] = at(pass.m0);
     _cut[2] = at(pass.n0);
-    _cut[3] = at(pass.n1 + 1);
-    _cut[4] = at(pass.m1 + 1);
-    _cut[5] = at(pass.last + 1);
+    _cut[3] = at(pass.f0);
+    _cut[4] = at(pass.f1 + 1);
+    _cut[5] = at(pass.n1 + 1);
+    _cut[6] = at(pass.m1 + 1);
+    _cut[7] = at(pass.last + 1);
     // Stücke mit Instanzen, deren Form es gibt (der Farn hat in der Ferne keine). Nachbarn mit demselben Bereich der
-    // Geometrie sind ein Stück: mittel hinten und vorn, wenn nichts nah ist, und beim Farn nah und mittel.
+    // Geometrie sind ein Stück: mittel hinten und vorn, wenn nichts nah ist, beim Farn nah und mittel, und ganz nah und
+    // nah, wo es keine feinste Form gibt.
     let n = 0;
     for (let k = 0; k < ROLES; k++) {
       const form = FORM_OF[k];
-      if (_cut[k + 1] <= _cut[k] || !F[form]) continue;
-      if (n && F[_form[n - 1]] === F[form] && _to[n - 1] === _cut[k]) {
+      if (_cut[k + 1] <= _cut[k] || !_F[form]) continue;
+      if (n && _F[_form[n - 1]] === _F[form] && _to[n - 1] === _cut[k]) {
         _to[n - 1] = _cut[k + 1];
         continue;
       }
@@ -685,12 +717,12 @@ export function cullByRows(mesh, cull) {
       _to[n] = _cut[k + 1];
       n++;
     }
-    // Kleine Stücke zum feineren Nachbarn (STUECK), von außen nach innen: erst die fernen, dann die mittleren
-    for (let form = 2; form > 0 && n > 1; form--) {
+    // Kleine Stücke zum feineren Nachbarn (STUECK), von außen nach innen: erst die fernen, dann die mittleren und nahen
+    for (let form = 3; form > 0 && n > 1; form--) {
       for (let i = 0; i < n; i++) {
         if (_form[i] !== form) continue;
         const j = i > 0 && _form[i - 1] < form && _to[i - 1] === _from[i] ? i - 1 : i + 1 < n && _form[i + 1] < form && _to[i] === _from[i + 1] ? i + 1 : -1;
-        if (j < 0 || (_to[i] - _from[i]) * (F[_form[j]].count - F[form].count) > STUECK * 3) continue;
+        if (j < 0 || (_to[i] - _from[i]) * (_F[_form[j]].count - _F[form].count) > STUECK * 3) continue;
         if (j < i) _to[j] = _to[i];
         else _from[j] = _from[i];
         for (let q = i; q < n - 1; q++) {
@@ -704,13 +736,14 @@ export function cullByRows(mesh, cull) {
       }
     }
     // gezeichnet von der feinsten Form zur gröbsten (das Nahe verdeckt das Ferne)
-    for (let form = 0; form < 3; form++) {
+    for (let form = 0; form < 4; form++) {
       for (let i = 0; i < n; i++) {
         if (_form[i] !== form) continue;
         const count = _to[i] - _from[i];
         rowStats.drawn += count;
-        rowStats.forms[form] += count;
-        draw(renderer, camera, scene, geometry, material, k0 + _slot[i], _from[i], count, F[form]);
+        rowStats.forms[form ? form - 1 : 0] += count;
+        if (!form && geometry.userData.fein) rowStats.fein += count;
+        draw(renderer, camera, scene, geometry, material, k0 + _slot[i], _from[i], count, _F[form]);
       }
     }
   };

@@ -58,15 +58,16 @@ const FORM = ['nah', 'mittel', 'fern'];
 // Dreiecke je Form (seit Paket B5). Laubbaum mit acht runden Büscheln im Diorama, sonst B5; mittel und fern
 // entstehen aus denselben Polstern und Quirlen mit weniger Ringen und sind mit ihnen abgeglichen (baeume.js ANGLEICH,
 // siehe unten). Wer hier etwas ändert, ändert die Last (tools/welt-probe.mjs) und das Bild an den Schwellen
-const DREIECKE = { decid: [408, 136, 70], conifer: [154, 106, 46], bush: [240, 57, 19] };
+const DREIECKE = { decid: [312, 136, 70], conifer: [154, 106, 46], bush: [240, 57, 19] };
 // Prüfsumme der Nahform nach windGeo: ihr Index und alle Attribute ihrer Ecken (Lage, Normale, Farbe, Wind). Laubbaum:
 // Referenz fürs Diorama 804267d7ecbadde3. Vorheriger Stand hinter __MA.baeume, wie ihn Gate 1 freigegeben hat (main d26eac4, dort mit demselben Verfahren
 // gerechnet: 3c2f0eb3cca256ef). Zwei Abweichungen davon aus B5: Der Nadelbaum wendet die Dreiecke seiner Quirle richtig
 // herum (sie zeigten die Innenseite der hinteren Hälfte; Gate 1: 3c9ed38c30adb386), und der Busch trägt andere Blüten
 // (Gate 1: Oktaeder, debdb2f3600d545b; Michael: an der Außenkante etwas spitz; dann flache Kuppeln, bae28173fcc6e8da; seit
 // „Grafik weiter verbessern“, Teil 17, fünf Blätter um eine gelbe Mitte); die Polster beider sind dieselben. cwForm (seit
-// Paket B3) zählt nicht mit und hat unten eine eigene Prüfung.
-const NAHFORM = { decid: '804267d7ecbadde3', conifer: 'df236626cbb0a5cd', bush: '41ac5ca21dedc5c4' };
+// Paket B3) zählt nicht mit und hat unten eine eigene Prüfung. Seit dem 24.12.2026 haben die Büschel des Laubbaums nah
+// fünf statt sieben Ecken rundum (vorher 804267d7ecbadde3, 408 Dreiecke).
+const NAHFORM = { decid: 'bf87a1c1b783c7bc', conifer: 'df236626cbb0a5cd', bush: '41ac5ca21dedc5c4' };
 // Zahlen aus Math.random beim Bau: keine (baeume.js baut in ohneWurf)
 const WUERFE = { decid: 0, conifer: 0, bush: 0 };
 
@@ -97,7 +98,8 @@ for (const name of Object.keys(GEO)) {
   let at = 0;
   let own = true;
   let end = 0;
-  for (const f of F) {
+  // (der Laubbaum hat dahinter noch eine feinste Form für ganz nah, geometry.userData.fein: tools/baumarten-test.mjs)
+  for (const f of [...F, g.userData.fein].filter(Boolean)) {
     own &&= f.start === at && f.count % 3 === 0;
     at += f.count;
     let lo = Infinity;
@@ -283,7 +285,8 @@ console.log('Netze mit Formen');
   };
   const got = TYPES.map((name, t) => (ps.meshes[t] && forms(ps.meshes[t]) ? `${name} ${forms(ps.meshes[t])}` : '')).filter(Boolean).join(', ');
   const fern = ps.meshes[PROP.fern].geometry.userData.formen;
-  check(got === 'conifer 154/106/46, decid 408/136/70, bush 240/57/19, fern 56/56/0' && fern[0] === fern[1] && fern[2] === null, `Bewuchs (xxl/forest.js): ${got}; der Farn ist nah und mittel derselbe Bereich, fern gibt es ihn nicht`);
+  // (dahinter die Baumarten der Gegenden: ihre Formen prüft baumarten-test)
+  check(got.startsWith('conifer 154/106/46, decid 312/136/70, bush 240/57/19, fern 56/56/0, ') && fern[0] === fern[1] && fern[2] === null, `Bewuchs (xxl/forest.js): ${got}; der Farn ist nah und mittel derselbe Bereich, fern gibt es ihn nicht`);
   check(ps.meshes[PROP.decid].geometry === GEO.decid && ps.meshes[PROP.conifer].geometry === GEO.conifer && ps.meshes[PROP.bush].geometry === GEO.bush, '… Bäume und Busch sind dieselben Geometrien wie oben geprüft');
   // Rand der Autobahn
   const sc = new Scenery(new THREE.Group());
