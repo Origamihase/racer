@@ -224,12 +224,12 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
   const leer = stand().map((v, i) => v - vor[i]);
   const s0 = stand();
   const [w0, l0] = [wuerfe, leinwaende];
-  // … 600 Auftritte
+  // … auch bei seltenen Aufklebern genug Wagen, um alle Motive zu sehen
   const gesehen = { tafel: new Set(), band: new Set(), kleber: new Set(), schild: new Set() };
   let beklebt = 0;
   let pkw = 0;
   const name = new Map([...folien().stoff].map(([k, m]) => [m, k]));
-  for (let runde = 0; runde < 40; runde++) {
+  for (let runde = 0; runde < 400; runde++) {
     for (const v of wagen) {
       v.neuBeschriften();
       const platte = name.get(v.plate.material)?.slice(2);
@@ -256,7 +256,8 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
   }
   ok(gesehen.tafel.size === TRANSPORTER.length && gesehen.band.size === WOHNMOBILE.length && gesehen.schild.size === KENNZEICHEN.length && gesehen.kleber.size === AUFKLEBER.length,
     `nicht alles kam dran: ${gesehen.tafel.size} Tafeln, ${gesehen.band.size} Bänder, ${gesehen.schild.size} Kennzeichen, ${gesehen.kleber.size} Aufkleber`);
-  ok(beklebt > 0.3 * pkw && beklebt < 0.6 * pkw, `${beklebt} von ${pkw} Pkw mit Aufkleber`);
+  console.log(`Heckaufkleber: ${beklebt} von ${pkw} Pkw`);
+  ok(beklebt > 0.08 * pkw && beklebt < 0.12 * pkw, `${beklebt} von ${pkw} Pkw mit Aufkleber`);
 
   // Sattelzüge: zwölf zugleich mit zwölf Firmen, die Schrift folgt Schritt für Schritt
   const steht = (v) => {

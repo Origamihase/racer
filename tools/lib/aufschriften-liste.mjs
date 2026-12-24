@@ -15,7 +15,7 @@ export const LISTEN = [
   ['HECKZEILEN', 'Heckportale der Sattelzüge', 'Das Schild, das liest, wer hinter dem Lkw fährt.'],
   ['TRANSPORTER', 'Transporter', 'Tafel auf beiden Seiten und am Heck, der Wagen in der Farbe der Firma. Die Formate mit „TV“ im Namen fahren als Übertragungswagen.'],
   ['WOHNMOBILE', 'Wohnmobile', 'Ein Band auf beiden Seiten und am Heck.'],
-  ['AUFKLEBER', 'Aufkleber', 'Auf der Heckscheibe fast jedes zweiten Autos.'],
+  ['AUFKLEBER', 'Aufkleber', 'Auf der Heckscheibe etwa jedes zehnten Pkw, fahrend wie geparkt.'],
   ['KENNZEICHEN', 'Kennzeichen', 'Mit gültigen Kürzeln deutscher Städte und Kreise.'],
   ['LAEDEN', 'Ladenschilder', 'An den Geschäften aller Orte. Wo Adam etwas entdeckt hat, hängt es am ersten Laden seiner Art, überall sonst wechseln sich alle ab, zusammen mit den Schildern von früher.'],
   ['FILME', 'Filmplakate', 'In den beiden Schaukästen der Kinos.'],

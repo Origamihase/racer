@@ -143,7 +143,7 @@ Ein Band auf beiden Seiten und am Heck.
 
 ## Aufkleber (34)
 
-Auf der Heckscheibe fast jedes zweiten Autos.
+Auf der Heckscheibe etwa jedes zehnten Pkw, fahrend wie geparkt.
 
 | Aufschrift | Anlass | Quelle |
 | --- | --- | --- |
