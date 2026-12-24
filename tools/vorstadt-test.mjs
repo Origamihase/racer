@@ -12,7 +12,7 @@
 //      und Weg blitzt kein Rasen durch, und der Fußweg endet unter dem Gehweg der Stadt; die Reihe hat kein Loch; die Bauarten
 //      stehen im Verhältnis der Tabelle. Derselbe Ort bekommt immer denselben Plan, das Spiel zieht dafür keine Zahl.
 //   4. Der Rand der Stadt: Nichts aus dem Ort ragt in ein Haus der Vorstadt. Hinter San Francisco, Los Angeles und Jerewan
-//      gilt das für die Golden Gate Bridge, die Buchstaben am Hügel und den Ararat (RAGT in xxl/vorstadt.js).
+//      gilt das für die Golden Gate Bridge, die Buchstaben am Hügel und den Ararat (ueberhang in xxl/ortsrand.js).
 //   5. Die Leute (kit/vorstadt-leben.js): Wer geht, bleibt auf dem Fußweg, zwei kommen aneinander vorbei, und niemand läuft durch
 //      eine Laterne oder eine Krone. Wer auf den Bus wartet, steht hinter dem Fußweg und schaut zur Straße. Nachts sind viel
 //      weniger unterwegs und keine Kinder. Dieselbe Vorstadt hat immer dieselben Leute.
@@ -32,7 +32,8 @@ const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { VARIANTEN, VORN, VORSTADT: TABELLE, vorstadtbild } = await import('../src/world/kit/vorstadt-bild.js');
 const { ROOFS } = await import('../src/world/kit/steckbrief.js');
-const { RAGT, RAND, VORSTADT: LAGE, WAHRZEICHEN_AB, grossstadt, vorstadtWunsch, vorstaedteVon } = await import('../src/world/xxl/vorstadt.js');
+const { WAHRZEICHEN_AB, ueberhang } = await import('../src/world/xxl/ortsrand.js');
+const { RAND, VORSTADT: LAGE, grossstadt, vorstadtWunsch, vorstaedteVon } = await import('../src/world/xxl/vorstadt.js');
 const { buildPiece } = await import('../src/world/xxl/roadkit.js');
 
 const nur = process.argv[2]?.split(',');
@@ -352,10 +353,15 @@ function maengel(plan, zone) {
   return out;
 }
 
+/** Die Stadt p als Abschnitt der Fahrt, der bei s0 beginnt. */
+const alsOrt = (p, s0 = 5000) => {
+  const len = townLen(p.pop);
+  return { kind: 'stadt', profile: 'stadt', place: p.i, s0, s1: s0 + len, spotS: s0 + Math.round(len * 0.6), frame: 7 };
+};
 /** Die beiden Vorstädte einer Stadt, wie auf einer Fahrt von der Autobahn hinein und wieder hinaus: [vor, nach]. */
 const zonen = (p, s0 = 0) => [
-  vorstaedteVon({ kind: 'zub', place: p.i, s0, s1: s0 + 450, back: false, from: -1, len: 450, node: p.node }, { kind: 'ramp' }, { kind: 'stadt', place: p.i })[0],
-  vorstaedteVon({ kind: 'zub', place: p.i, s0, s1: s0 + 1850, back: true, len: 1850, node: p.node }, { kind: 'stadt', place: p.i }, null)[0],
+  vorstaedteVon({ kind: 'zub', place: p.i, s0, s1: s0 + 450, back: false, from: -1, len: 450, node: p.node }, { kind: 'ramp' }, alsOrt(p))[0],
+  vorstaedteVon({ kind: 'zub', place: p.i, s0, s1: s0 + 1850, back: true, len: 1850, node: p.node }, alsOrt(p), null)[0],
 ];
 const wuerfel = Math.random;
 let gezogen = 0;
@@ -423,7 +429,7 @@ if (!nur) {
 // --- 4. Der Rand der Stadt --------------------------------------------------------------------------------------------
 for (const p of hier) {
   const len = townLen(p.pop);
-  const stadt = townPlan(city, { kind: 'stadt', place: p.i, s0: 5000, s1: 5000 + len, spotS: 5000 + Math.round(len * 0.6), frame: 7 });
+  const stadt = townPlan(city, alsOrt(p));
   const [vor, nach] = plaene.get(p);
   let ragt = 0;
   for (const it of stadt.items) {
@@ -445,8 +451,8 @@ for (const p of hier) {
     if (stoert) ok(tief > WAHRZEICHEN_AB, `${p.name}: ${it.name} beginnt ${tief.toFixed(1)} m neben der Straße, die Vorstadt rechnet mit ${WAHRZEICHEN_AB}`);
     if (process.env.ZEIGE && kind === 'landmark' && u1 > len) console.log(`  ${p.name}: ${it.name} ragt ${Math.round(u1 - len)} m hinaus und beginnt ${Math.round(tief)} m neben der Straße`);
   }
-  const soll = RAGT[p.key] ?? 0;
-  ok(ragt <= soll && soll < ragt + 2, `${p.name}: Ein Wahrzeichen ragt ${ragt.toFixed(1)} m über das Ende der Stadt hinaus, in RAGT stehen ${soll}`);
+  const soll = ueberhang(alsOrt(p));
+  ok(Math.abs(ragt - soll) < 1, `${p.name}: Ein Wahrzeichen ragt ${ragt.toFixed(1)} m über das Ende der Stadt hinaus, ortsrand.js rechnet mit ${soll}`);
 }
 
 // --- 5. Die Leute -----------------------------------------------------------------------------------------------------
@@ -583,7 +589,7 @@ const amRand = (sec, prev, next, wo) => {
   return Z;
 };
 for (const p of places) {
-  const stadt = { kind: 'stadt', place: p.i };
+  const stadt = alsOrt(p);
   const soll = gross.includes(p) ? 1 : 0;
   const hin = amRand({ kind: 'zub', place: p.i, s0: 500, s1: 950, back: false, from: -1, len: 450, node: p.node }, { kind: 'ramp' }, stadt, p.name);
   const weg = amRand({ kind: 'zub', place: p.i, s0: 500, s1: 2350, back: true, len: 1850, node: p.node }, stadt, null, p.name);
@@ -593,7 +599,7 @@ let landstrassen = 0;
 for (let de = 0; de < edges.length * 2; de++) {
   if (deKind(de) !== 'land') continue;
   const len = edgeLen(edges[de >> 1]);
-  const [prev, next] = [deFrom(de), deTo(de)].map((n) => ({ kind: 'stadt', place: nodes[n].places.find((q) => q.zubKm < 1.5)?.place ?? -1 }));
+  const [prev, next] = [deFrom(de), deTo(de)].map((n) => nodes[n].places.find((q) => q.zubKm < 1.5)?.place).map((i) => (i === undefined ? { kind: 'stadt', place: -1 } : alsOrt(places[i])));
   const Z = amRand({ kind: 'land', de, s0: 500, s1: 500 + len, len }, prev, next, `${nodes[deFrom(de)].name}–${nodes[deTo(de)].name}`);
   ok(Z.length === [prev, next].filter((q) => grossstadt(q.place)).length, `${nodes[deFrom(de)].name}–${nodes[deTo(de)].name}: ${Z.length} Vorstädte`);
   landstrassen += Z.length > 0;
