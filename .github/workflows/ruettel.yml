@@ -33,19 +33,20 @@ concurrency:
 
 jobs:
   ruetteln:
-    name: Prüfstände, Zufall um ${{ matrix.k }} verschoben
+    name: Prüfstände, Zufall um ${{ matrix.k }} verschoben, Teil ${{ matrix.teil }}
     runs-on: ubuntu-latest
-    # doppelt so viel wie „Build und Prüfstände“ in ci.yml: Auf die Nacht wartet niemand, und je nach Rechner dauert
+    # Auch ein langsamer Rechner muss fertig werden. Je nach Rechner dauerte
     # dasselbe 22 bis 42 Minuten (Lauf 51016312434 vom 22.12.2026). Lauf 50835077157 vom 21.12.2026 brach bei Verschiebung 1
     # nach damals 30 Minuten ab, und ein abgebrochener Lauf öffnet kein Issue und schließt keins.
     # Dieselbe Zahl steht als NACHTZEIT in tools/pruefstaende.mjs (ci-test vergleicht sie).
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      # (die Nacht braucht drei. Von Hand geht auch eine lange Liste, etwa [16, 17, …, 33]: GitHub arbeitet höchstens 20
-      # Aufgaben zugleich ab, und ein Pull Request braucht acht davon. Ohne die Grenze stünde er so lange an, 22.12.2026)
+      # (die Nacht braucht sechs. Von Hand geht auch eine lange Liste, etwa [16, 17, …, 33]: GitHub arbeitet höchstens 20
+      # Aufgaben zugleich ab. Ohne die Grenze stünden die Pull Requests so lange an, 22.12.2026)
       max-parallel: 6
       matrix:
+        teil: [1/2, 2/2]
         k: ${{ fromJSON(inputs.k || '[1, 2, 3]') }}
     steps:
       - uses: actions/checkout@v6
@@ -68,6 +69,7 @@ jobs:
       - name: Prüfstände mit verschobenem Zufall
         env:
           K: ${{ matrix.k }}
+          PRUEF_TEIL: ${{ matrix.teil }}
         run: npm run ruettel -- "$K"
 
   # ein rotes Ergebnis landet dort, wo man es sieht: im Issue „Rüttel-Probe rot“ (eins für alle Nächte)
