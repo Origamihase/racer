@@ -2,6 +2,7 @@
   "name": "mini-adam-tesla-navi-ferngesteuert",
   "version": "2.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
   "description": "Mini Adam – Navi ferngesteuert BrunnenTV XXL – ein liebevoller 3D-Racer im Browser (Fan-Spiel zu SkylineTV LIVE).",
   "type": "module",
   "scripts": {

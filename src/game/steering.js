@@ -60,6 +60,17 @@ export const STEER = {
  */
 export const SENS = { lat: 0.5, rate: 0.55, down: 0.75, ang: 0.1, angMax: 0.7 };
 
+/**
+ * Rangieren: Bis zum Tempo bis (m/s, der ganze Rückwärtsgang) schlägt der Wagen bei jeder Lenkempfindlichkeit mindestens
+ * so weit ein wie in der Mittelstellung sens, ab aus gilt allein der Regler, dazwischen geht es stetig über. Der Regler
+ * beruhigt den Blick in Fahrt; im Schritttempo nahm er dem Wagen den Wendekreis: Ganz links kam er auf 10 m Weg nur 1 m
+ * zur Seite, und wer Nase an Nase vor dem Gegenverkehr stand, musste 24 m zurücksetzen, um neben ihn zu kommen (Besitzer,
+ * 24.12.2026: „Wenn ich gerade zurücksetze und nach rechts lenke, komme ich nicht mehr auf die richtige Spur“).
+ * Damit der Blick dabei so ruhig bleibt, wie der Regler es verspricht, dreht das Lenkrad ganz links um den Anteil ruhe
+ * langsamer in diesen größeren Einschlag und zurück.
+ */
+export const RANGIEREN = { sens: 0.5, bis: 16 / 3.6, aus: 30 / 3.6, ruhe: 0.5 };
+
 /** Kurvenhilfe: welcher Anteil der Kurve von selbst gefahren wird. */
 export const CURVE_ASSIST = { aus: 0, sanft: 0.5, stark: 0.85 };
 
@@ -110,6 +121,13 @@ function rate(target, cur, P) {
   return Math.abs(target) >= Math.abs(cur) ? P.up : P.down;
 }
 
+/** Höchste Querfahrt (m/s) bei Tempo v und Lenkempfindlichkeit sens; voll: die ungebremste (sens 1). */
+function querfahrt(voll, v, sens) {
+  // langsam (Landstraße, Ort, Baustelle) dreht die Nase nicht weiter als SENS.ang (Querfahrt zu Tempo): Bei 50 km/h ließ
+  // die volle Querfahrt den Blick um 20° herumschwenken („ruckelt bei niedriger Geschwindigkeit sehr“)
+  return Math.min(voll * (SENS.lat + (1 - SENS.lat) * sens), Math.max(0.5, v) * (SENS.ang + (SENS.angMax - SENS.ang) * sens));
+}
+
 /**
  * Wirksame Lenk-Kennwerte für Tempo, Nässe, Reifen-Upgrade, Sportfahrwerk und Lenkempfindlichkeit.
  * @param {object} out wird befüllt und zurückgegeben (keine Speicheranforderung pro Teilschritt)
@@ -127,15 +145,22 @@ export function steerParams(out, q) {
   // Lenkempfindlichkeit (Besitzer, 16.12.2026: „kann auf der Tastatur gerne noch etwas runter“): ganz links lenkt
   // ein Tastendruck nur halb so weit zur Seite und baut sich gut halb so schnell auf – der Blick schwenkt ruhig statt
   // ruckartig. Ganz rechts (1) bleibt alles wie gemessen und abgestimmt.
-  const sv = SENS.lat + (1 - SENS.lat) * sens;
-  const sr = SENS.rate + (1 - SENS.rate) * sens;
-  out.vq = STEER.vLat * (q.latMul || 1) * sv * (1 - STEER.wetLat * wetK) * low * agileSteer(q.v);
-  // … und langsam (Landstraße, Ort, Baustelle) dreht die Nase nicht weiter als SENS.ang (Querfahrt zu Tempo): Bei
-  // 50 km/h ließ die volle Querfahrt den Blick um 20° herumschwenken („ruckelt bei niedriger Geschwindigkeit sehr“)
-  out.vq = Math.min(out.vq, Math.max(0.5, q.v) * (SENS.ang + (SENS.angMax - SENS.ang) * sens));
+  let sr = SENS.rate + (1 - SENS.rate) * sens;
+  let sd = SENS.down + (1 - SENS.down) * sens;
+  const voll = STEER.vLat * (q.latMul || 1) * (1 - STEER.wetLat * wetK) * low * agileSteer(q.v);
+  out.vq = querfahrt(voll, q.v, sens);
+  // beim Rangieren mindestens wie in der Mittelstellung (RANGIEREN)
+  const R = RANGIEREN;
+  if (sens < R.sens && q.v < R.aus) {
+    const w = 1 - smooth(R.bis, R.aus, q.v);
+    out.vq += (querfahrt(voll, q.v, R.sens) - out.vq) * w;
+    const k = 1 - R.ruhe * w * (1 - sens / R.sens);
+    sr *= k;
+    sd *= k;
+  }
   out.calm = calmSteer(q.v);
   out.up = STEER.up * slow * sr;
-  out.down = STEER.down * slow * (SENS.down + (1 - SENS.down) * sens);
+  out.down = STEER.down * slow * sd;
   out.slow = slow;
   out.rev = STEER.rev * slow * sr;
   out.mu = STEER.mu * (1 + 0.2 * (q.firm || 0));

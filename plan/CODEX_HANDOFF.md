@@ -1,5 +1,18 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 6 am 24.12.2026
+
+[#479](https://github.com/Origamihase/racer/pull/479) ist bei `c3f84440` [online](https://github.com/Origamihase/racer/actions/runs/51657102068). Die abgerufene Spieldatei ist identisch mit dem lokalen Build. Im [nächsten Lauf](https://github.com/Origamihase/racer/issues/305#issuecomment-8044405741) kommen diese Änderungen zusammen.
+
+- **Rangieren** In [#481](https://github.com/Origamihase/racer/pull/481) bleibt beim Anfahren bis 16 km/h mindestens der Lenkeinschlag der Mittelstellung verfügbar. Bis 30 km/h geht er stetig in die bisherige Einstellung über. Eigene Gegenprobe mit niedrigster Empfindlichkeit, 30 Startwerten, neun Bildraten und drei Geschwindigkeiten. Nach einem Frontalstoß zurücksetzen, dann rechts vorbei. Vorher gelangen 0 von 810 Fahrten, jetzt 810. `steer` und `verkehrski` auch mit drei Verschiebungen grün.
+- **Lizenz** [#480](https://github.com/Origamihase/racer/pull/480) bei `70d3f657` übernimmt die vom Eigentümer gewählte PolyForm Noncommercial License 1.0.0. Wortlaut unabhängig verglichen, Auslieferung geprüft. Die Angaben zu fremden Inhalten bleiben bestehen.
+- **Wissensarchiv** [#482](https://github.com/Origamihase/racer/pull/482) beschränkt sich auf `backrooms/`. `zitatort` und `aufschriften` jeweils auch mit drei Verschiebungen grün.
+- **Schwangau** Die glatten Wände von Neuschwanstein bekommen in `2e452690` Fenster über mehrere Geschosse, Gesimse und Erker. Der Torbogen ist offen. Der ortsfeste Maibaum bleibt wie vom Eigentümer bestätigt. [Fünf Bildpaare](https://github.com/Origamihase/racer/tree/360e67ac9b77dad3bac5d4bc1b5a970c2b94cafd/neuschwanstein) bei Tag und Nacht. Bei 14 von 16 geprüften Wandflächen fehlten Fensterreihen, jetzt bei keiner. 12 Prüfstände grün, `burgen` und `koplanar` mit drei Verschiebungen. Geprüft in Chromium, nicht auf dem Gerät des Eigentümers.
+- **Wiederholte Reiseziele** In `1ca1770b` merkt sich Trip jeden Ort nur einmal. 50 Fahrten zwischen zwei Orten belegen zwei Einträge. Besuchszähler und Ereignisse zählen weiter jede Fahrt. `trip`, `journey`, `dauerlauf` und `reisekarte` grün, `trip` zusätzlich mit drei Verschiebungen.
+- **Heuschober** In `224b566b` bekommt der Balkenbau die Option `caps`. Sechs zuvor offene Stirnflächen sind geschlossen. `weide` auch mit drei Verschiebungen grün.
+
+Die Kartenzahlung bleibt für die Prüfung aller Kameras und Übergaben separat. Gifhorn folgt danach. Die Bestandsaufnahme zu 9.1 und Messungen zu 9.3 liegen auf `codex/aufbau-pruefen`. Keine Umstrukturierung in diesem Lauf.
+
 ## Gemeinsamer Lauf 5 am 24.12.2026
 
 [#478](https://github.com/Origamihase/racer/pull/478) ist als `db83db39` online. Die [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/51635918036) hat den geprüften Inhalt erkannt. Die von Pages abgerufene Spiel-Datei stimmte bytegenau mit dem lokal gebauten Stand überein.

@@ -91,6 +91,7 @@ Belege:
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=3097 · Polnische Städte und Ausland ab ca. 400 €, New York 3000 €
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=3542 · Deutschland ab 0 €, andere Länder mit festen Mindestbeträgen
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4146 · Ausland ab ca. 500 € (Polen)
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=3855 · Reihen bei Sinsheim, warum das Ausland Mindestbeträge hat: „weil irgendein Lustmolch mich nach Hawaii schickt und dafür 35 Euro schickt, das geht halt nicht ganz so einfach“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10447 · Nachbarländer ca. 300 €, Hawaii ca. 3900 €
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10475 · Konstanz, für Hawaii hofft er auf einen reichen Zuschauer: „Aber ich warte auf irgendeinen komischen Scheich oder so, der sich dann denkt, okay, was soll’s, meine Frau war heute Schuhe kaufen, dann packe ich das da rein.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13116 · Konstanz, ob er wirklich ins Ausland fährt? „Ja, na klar“, aber nur zu Zielen auf der Liste: „Also Pjöngjang geht nicht.“
@@ -220,7 +221,7 @@ Zuschauer schicken Geld für Aufgaben, Käufe oder zur Weitergabe an Passanten. 
 
 ### „Trinkgeld für Domi steht da drin“: Trinkgeld aus dem Chat
 2017 schicken Zuschauer nicht nur Geld für die nächste Stadt, sondern auch Trinkgeld für Leute, die Adam gerade trifft. Er zahlt es an Ort und Stelle bar aus und rundet auf, weil PayPal Gebühren abzieht. Am meisten bekommt Flößerin Domi in Braunschweig am 24.8.2017: Adam spricht von „58 Euro Trinkgeld oder so“, das Fan-Wiki von 80 Euro und damit von mehr, als die Ortsspenden des Abends einbringen. Drei Wochen später bittet er darum, keine Trinkgelder mehr zu schicken, das sei „buchhalterisch sehr, sehr schwierig“. Was er selbst gibt, steht auf der Seite über Adam bei den Gewohnheiten.
-- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=2174 · Reihen bei Sinsheim, 10 Euro mit dem Betreff „Trinkgeld für die nette“ Bedienung: „und wir erzählen das“ dem „Chef nicht, okay?“ Nach den PayPal-Gebühren sind es noch 8,63 Euro, Adam rundet auf
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=2174 · Reihen bei Sinsheim, 10 Euro mit dem Betreff „Trinkgeld für die nette“ Bedienung: „Und wir erzählen das Ihrem Chef nicht.“ Nach den PayPal-Gebühren sind es noch 8,63 Euro: „Na gut, ich runde das auf. Ich bin ein sehr großzügiger Mensch“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=2252 · Reihen bei Sinsheim, als Absender steht da ein sehr prominenter Name: „ich bin mir nicht ganz sicher, ob er das höchstpersönlich war, aber lassen Sie uns in dieser Illusion einfach leben“. Zu Hause dürfe die Bedienung noch erwähnen, „dass ich das aufgerundet habe wegen den PayPal-Gebühren“
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=1396 · Augsburg, 5 Euro von Bittersweet für die Kellnerin, „weil die Bedienung so sympathisch lacht.“ Wann bekommt sie es? „Ich geb ihr das Trinkgeld am Anfang, am Ende.“
 - 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=5170 · Augsburg, gut eine Stunde später schickt Bittersweet noch einmal 5 Euro: „Machen wir in Summe 10 für die Bedienung, weil sie echt nett war.“ Und an alle: „Spendet mehr für andere Leute, gerne. Meine Ausgaben sind noch nicht gedeckt.“
@@ -690,8 +691,12 @@ Im Sommer 2020 kündigt Adam eine Reihe für die Samstagabende an: Alle zwei bis
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4231 · Der Spieler kann nichts verlieren, +10 €
 - 2017-04-06 · https://youtu.be/w1QhkSRIuxc?t=215 · Nach drei gewonnenen Spielen geht der Jackpot in den nächsten Donnerstag
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=1367 · Regeln: drei Spiele pro Sendung, +10 €, bei einer Niederlage ist der Jackpot weg; heute 30 €
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=2426 · Dresden, so lädt er Mitspieler ein: „Kannst 40 Euro gewinnen, kannst nichts verlieren. Außer halt, du hast verloren, aber mein Gott“
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=7195 · Dresden, was kostet es, wenn man verliert? „Nein, dann habt ihr nur Würde verloren.“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=4612 · Tennisball in den Eimer: Adam verliert erstmals 70 € nach sechs Siegen
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=5080 · Debatte: Jackpot wieder bei 10 € starten?
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=4668 · Reihen bei Sinsheim, er hat nicht geübt: „Ich kann dir die Quittung zeigen. Ich habe den Eimer gekauft um 15.33 Uhr.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=5088 · Reihen bei Sinsheim, nach dem verlorenen 70-Euro-Jackpot: „Und eigentlich ist der Plan ja, dass ich jedes Spiel gewinne.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=6135 · Jackpot-Spiel mit Bierdeckeln auf der Veitsburg: „Keiner hat gewonnen.“ – „Schade.“ – „Schönes Spiel, ne?“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=1288 · Rückblick: In Reihen gingen damals 80 € verloren
 - insgesamt 18 Erwähnungen
@@ -799,6 +804,7 @@ Ab 2018 kauft Adam in jeder Stadt einen Magneten und prägt Münzen in der Münz
 ### Wettessen: nach Gewicht, nach Schärfe, nach Wette
 Dreimal tritt Adam zum Wettessen an: am 18. Juni 2017 in Hamburg gegen CF, am 4. Januar 2018 in Saarbrücken gegen Smash und Sissi und am 9. Februar 2018 noch einmal gegen CF. In den beiden ersten Runden wird der volle Teller gewogen und danach der Rest, der Chat rechnet mit und passt auf, dass nichts unter den Tisch fällt. Dazu kommen vier Big Macs für eine Wette und ein Schärfe-Wettessen in Magdeburg, bei dem Adam bis 600.000 Scoville mithält.
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=3427 · Dresden, vor der schärfsten Currywurst der Stadt: „Ich sehe immer, wenn ich mit irgendwie Freunden essen bin und … wir haben was leicht Scharfes, dann bin ich der Einzige, der dann weint.“
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=4855 · Dresden, er warnt den Chat davor, „6 Euro zu senden und zu sagen, ja, das ist für Stufe 6. Und Pappe ablecken.“ Keine Minute später sind die 6 Euro da
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=13106 · Buxtehude, die Ankündigung: „Setzt euch einen Kalendereintrag, 12.30 Uhr am Sonntag“ … „wer schafft die meisten kleinen Sushi-Teller?“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=86 · Hamburg, drei Tage später: „Eigentlich wollten wir Sushi essen und die Anzahl der Teller, die wir bereits geschafft haben, übertrumpfen. Das hat aber nicht geklappt, weil uns irgendwann aufgefallen ist, dass sie ja gar nicht offen haben.“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=312 · Hamburg, die neue Regel: „wir nehmen den Teller, machen ihn voll, essen ihn so weit runter, wie wir es schaffen, nehmen dann wieder das Gewicht und die Differenz zählt dann“
@@ -1014,6 +1020,8 @@ Ein Chat-Ritual seit Herbst 2022, das Wort benutzt Adam schon am 12. April 2022 
 
 ### „Besieg Adam“ / „Schlag den Adam“ / Duelle
 Seit 2018 gibt es ein Duell-Konzept nach dem Vorbild von „Schlag den Raab“ („Schlag den Adam“, mit Location). 2022 läuft daraus die Serie „Besieg Adam“ mit Minispielen (Folge 5). Später verweist Adam darauf („Besieg Adam Fußgängeredition“), und Passanten werden in Minispielen herausgefordert.
+- 2016-11-12 (Upload) · https://youtu.be/huBpcmMwDUc?t=31 · Ankündigung für den 19.11.2016: „Ich muss kämpfen, ich habe hart trainiert, und ich werde gewinnen.“
+- 2017-02-22 · https://youtu.be/BJIfQiNyIjg?t=5389 · Interview mit HPR, Bilanz nach der Niederlage: „Ich habe die falschen Spieler erwischt, aber das kann man natürlich immer sagen, wenn man Großteil verloren hat.“
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=11260 · Kicker-Jackpot „Schlag den Raab“ (2017)
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=10912 · Malente, die Idee ist älter als das Format: „Ich will endlich ‚Schlag den Adam‘ spielen, wo auch immer das dann stattfinden soll.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=11709 · Konzept „Schlag den Adam“

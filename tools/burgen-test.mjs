@@ -11,8 +11,9 @@
 //  5. Diese beiden stehen wirklich auf Fels: Gleich vor der Mauer zur Straße hin geht es steil hinab, erst darunter beginnt der
 //     Wald.
 import { readFileSync } from 'node:fs';
+import { Ray, Vector3 } from 'three';
 import { installDom } from './lib/fakedom.mjs';
-import { flaechen } from './lib/ebenen.mjs';
+import { flaechen, flimmern } from './lib/ebenen.mjs';
 
 installDom();
 const { W, weichheit, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, DACH } = await import('../src/curve.js');
@@ -134,6 +135,45 @@ for (const [ort, wie] of Object.entries(BURGEN)) for (const fern of [false, true
 console.log(`2. ${gemauert / 2} Burgen sind gemauert, ${Object.keys(BURGEN).length - gemauert / 2} ganz verputzt`);
 console.log(`3. ${ruinen} haben einen Palas ohne Dach`);
 ok(gemauert > 40 && ruinen > 8, `Nur ${gemauert / 2} gemauerte Burgen und ${ruinen} Ruinen`);
+
+// Neuschwanstein steht links der Straße. Auf der Hinfahrt schaut man schräg
+// auf die Längswand, bei der Rückfahrt auf die andere Seite. Auch in der
+// Fernform müssen mehrere Geschosse des Palas und des Viereckturms lesbar sein.
+for (const fern of [false, true]) {
+  const g = kit.geo('neuschwanstein', fern);
+  const tris = flaechen(g);
+  const fenster = tris.filter((t) => t.g && t.c[0] < 0.55);
+  const wer = 'Neuschwanstein ' + (fern ? 'fern' : 'nah');
+  for (const [teil, x, z, w, d] of [['Palas', -10, -4, 14, 26], ['Viereckturm', -26, -6, 7, 7]]) {
+    for (const achse of [0, 2]) for (const seite of [-1, 1]) {
+      const mitte = [-7 + 1.45 * x, 26, -55 + 1.45 * z];
+      const halb = [w * 0.725, 0, d * 0.725];
+      const quer = 2 - achse;
+      const reihen = new Set();
+      const mitErker = teil === 'Palas' && achse === 2 && seite === 1;
+      for (const t of fenster) {
+        if (t.n[achse] * seite < 0.99 || !t.p.every((p) => Math.abs(p[quer] - mitte[quer]) < halb[quer])) continue;
+        const vor = (t.p[0][achse] - mitte[achse]) * seite - halb[achse];
+        if (vor < 0 || vor > (mitErker ? 3 : 0.3)) continue;
+        // Nur die waagerechte Unterkante der Scheibe zählt eine Reihe.
+        const [a, b] = t.p.map((p) => p[1]).sort((a, b) => a - b);
+        if (Math.abs(a - b) < 0.01) reihen.add(Math.round(a));
+      }
+      ok(reihen.size >= 3, `${wer}, ${teil} ${achse === 0 ? 'x' : 'z'} ${seite}: nur ${reihen.size} Fensterreihen`);
+    }
+  }
+  // Der helle Bogen darf die dunkle Öffnung des Torbaus nicht verdecken.
+  const strahl = new Ray(new Vector3(36.6, 30, 0), new Vector3(0, 0, -1));
+  const punkt = new Vector3();
+  let vorn;
+  for (const t of tris) {
+    if (t.n[2] <= 0 || !strahl.intersectTriangle(...t.p.map((p) => new Vector3(...p)), true, punkt)) continue;
+    if (!vorn || punkt.z > vorn.z) vorn = { z: punkt.z, farbe: t.c[0] };
+  }
+  ok(vorn?.farbe < 0.4, wer + ': Tor verschlossen');
+  const f = flimmern(tris, [[50, 34, 73], [-124, 54, 23], [102, 46, -111], [-90, 70, -200], [0, 2, 170]], 25);
+  ok(f.px < 1, wer + ': flimmernde Kante bei ' + f.wo);
+}
 
 // --- 4 und 5. Mauern im Boden, Schlösser auf Fels -----------------------------------------------------------------------------
 // (unten und oben: in dieser Höhe beginnen die untersten Mauern; fels: seine beiden Farben und die Kante, an der die Mauer zur

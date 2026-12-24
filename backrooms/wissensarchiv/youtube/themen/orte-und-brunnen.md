@@ -346,6 +346,8 @@ Stream am 13.4.17 mit Bittersweet als Guide: Prager Straße, Curry 24, Zwinger, 
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=7648 · Zwinger mit Pokémon-Spielern
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10630 · Nachtwächter, Fürstenzug, Herz von August dem Starken
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=13733 · Brunnen-Gebot: Kopf unter Wasser für 5/10 €
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=11427 · Baustelle am Kulturpalast. Bringt es etwas, über den Zaun zu klettern, „oder dass es einfach nur noch Ärger gibt?“ Er schaut nach: „Hier ist ein Sandberg“, dahinter sehe es aus wie draußen
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=11640 · Die Kuppel der Frauenkirche war laut Guide zu schwer für einen Kran. „Können wir nicht fünf“ Kräne „auf einmal nehmen?“
 - 2021-03-13 · https://youtu.be/EuKB80FoAXM?t=0 · 2021: Altmarkt, Ort der polizeilichen Abarbeitung
 - insgesamt 22 Erwähnungen
 
@@ -407,6 +409,7 @@ Adams Wohnort und Heimatstadt („Mainhattan“, „Skyline-Stadt“). Von hier 
 - 2012-01-24 (Upload) · https://youtu.be/XdybZHQ0kTs?t=5 · 2012: „heute aus Mainhattan“
 - 2014-04-24 (Upload) · https://youtu.be/hmNorng3QpI?t=7 · 2014: „fünftgrößte Stadt“, „Skyline-Stadt“, Banker und Messebesucher
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=2776 · Adam wohnt im Bahnhofsviertel
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=14014 · Dresden, welche Stadt hatte bisher die schönste Kulisse? Frankfurt, „Ich fand das schon aufregend, aber leider hat keiner diese Leidenschaft geteilt.“
 - 2021-02-20 · https://youtu.be/Gm4Esnbc5Uo?t=0 · Burg Ronneburg, 30 km nordöstlich von Frankfurt
 - 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=696 · Vancouver: Turm erinnert an den OpernTurm
 - 2023-10-21 · https://youtu.be/er_-avMUSic · Frankfurter Buchmesse 2023 in Adams Heimatstadt
@@ -415,6 +418,7 @@ Adams Wohnort und Heimatstadt („Mainhattan“, „Skyline-Stadt“). Von hier 
 
 ### Fulda (Hessen)
 2021 wird Adam vom Weihnachtsmarkt geworfen (zwei Videos). 2024 kommt er zum Rosenmontag zurück.
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10009 · Dresden, eine Ballettbesucherin kommt aus Fulda. Adam lobt den Dom „und hat ein“ Emaillierwerk, „da kann man die E-Mails immer verschicken“
 - 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=0 · Weihnachtsmarkt Fulda, Buden ohne Zaun
 - 2021-12-16 · https://youtu.be/YarNwfndf4Y?t=0 · Fortsetzung des Rauswurfs
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=0 · 2024: Rosenmontag mit Böllern der Fuldaer Karnevalsgesellschaft
@@ -501,6 +505,18 @@ Nach Berlin der häufigste Ort, oft mit Holger Kreymeier. 2015 drehte Adam hier 
 - 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=759 · 2025: „herzlich willkommen in der legendären Ritze“
 - 2025-03-08 · https://youtu.be/zUaG_5Y-IbU?t=904 · Boxkeller der Ritze: „Das ist ja kein echtes Fenster, ne?“
 - insgesamt rund 55 Erwähnungen
+
+### Hameln (Niedersachsen)
+Am 3. September 2020 führt der Hamelner Rattenfänger Adam durch die Stadt, im März 2025 kommt Adam zum Mittelalter-Spektakel wieder, im März 2026 geht es in einen Zeitschriftenladen. Der Rundgang von 2020 steht auf dem Kanal des Rattenfängers.
+- 2020-09-03 · https://youtu.be/MN0-hF9yrss?t=148 · Adam stellt sich in der Sprache des Rattenfängers vor: „Viele Leute halten mich für ein Magier, denn ich kann diese Erinnerung sogar in Verkehrsmitteln wie Kutschen aufzeichnen.“
+- 2020-09-03 · https://youtu.be/MN0-hF9yrss?t=619 · der Rattenfänger warnt vor freilaufenden Touristen. Adam: „Hat man sie mal nicht eingesammelt?“
+- 2020-09-03 · https://youtu.be/MN0-hF9yrss?t=930 · das Hochzeitshaus hat drei Eingänge, aber vier Inschriften. Die vierte erzählt von den 130 Kindern, die 1284 verschwanden.
+- 2020-09-03 · https://youtu.be/MN0-hF9yrss?t=1510 · „Gut, dass Sie des Lesens mächtig sind.“ – Adam: „Ja, ich habe sehr lange dafür gearbeitet.“
+- 2020-09-03 · https://youtu.be/MN0-hF9yrss?t=2352 · im Souvenirladen steht eine große Plastikratte an der Kasse und passt „auf die Mäuse“ auf
+- 2025-03-09 · https://youtu.be/t0DozIeITSU?t=42 · Stand eines Instrumentenbauers (offenbar Handpans), Adam hat den Dreh sofort raus: „Du hast es in weniger als ein Minute.“
+- 2025-03-09 · https://youtu.be/t0DozIeITSU?t=217 · Mystica Hamelon, Mittelalter-Spektakel
+- 2025-03-09 · https://youtu.be/t0DozIeITSU?t=1044 · erleichtert, weil der Brunnen „nicht aktiv“ ist
+- https://skylinetv.live/wiki/index.php?title=Hameln · Übersicht der Hameln-Streams im SkylineTV-Wiki, Folge 316 mit dem Rattenfänger als Guide
 
 ### Hannover (Niedersachsen)
 Erst am 22.6.17 mit imp bei „Unwetter Deluxe“, dann 2018 ein Spaziergang als „Rohmaterial für den Trollkanal“. Später kommen die Maker Faire, Zaubern (2024) und ein LEGO-Verein dazu.
@@ -834,6 +850,9 @@ Stream am 27.4.17 im Dorf, für das ein Zuschauer bei jeder Abstimmung bietet. D
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=4157 · Schild „Sehenswürdigkeiten in Reihen“, „wie Warnhinweise auf Zigaretten“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=14037 · Adam überlegt, irgendwo zu klingeln und Grüße von Zuschauer Bittersweet auszurichten, der früher hier wohnte: Er „hat ein Telegramm geschickt: I love you“ **[kein Gag: private Details]**
 - 2017-04-27 · https://youtu.be/woN87naqlSU?t=5 · „da ist jemand, egal für welchen Ort abgestimmt wird“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=1827 · Die Dorfbäckerei hat 17 Filialen: „Ach so, ich dachte ich unterstütze hier so einen schönen Dorfbäcker“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=6052 · „Gott, Dorf mit drei Straßen, und ich kann mich hier nicht orientieren.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=8032 · Zwei Kegelbahnen in zwei Häusern: „wenn man gegeneinander spielen möchte, muss man ein bisschen schreien, damit man dann die Punktestände austauscht“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=0 · Bad Godesberg wird gleich mit Reihen verglichen
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9605 · drei Wochen später in Konstanz kommen wieder zwei Euro für Reihen: „Irgendjemand erlaubt sich einen fiesen Scherz, der mich nochmal dahin schickt.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11078 · Konstanz, die Folge aus Reihen hat 5.000 Aufrufe: „Ich glaube, irgendjemand hat da Views bei Ebay gekauft, weil das macht für mich keinen logischen Sinn.“
@@ -1020,8 +1039,6 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2019-10-31 · https://youtu.be/bYba-jXPI6Q?t=0 · Geiselwind: Freizeit-Land, Geisterhaus
 - 2018-11-16 · https://youtu.be/PhPI5puqP5Q?t=26 · Güstrow: Heimat von Mama Doreen
 - 2024-02-08 · https://youtu.be/CpfthgEw4zY?t=0 · Halle (Saale): Ausbildungszentrum
-- 2025-03-09 · https://youtu.be/t0DozIeITSU?t=217 · Hameln: Mystica Hamelon, Mittelalter-Spektakel
-- 2025-03-09 · https://youtu.be/t0DozIeITSU?t=42 · Hameln: Stand eines Instrumentenbauers (offenbar Handpans), Adam hat den Dreh sofort raus: „Du hast es in weniger als ein Minute.“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=122 · Hanau: Fasching
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=588 · Husum: Krokusblüte, Adam war schon dort
 - 2024-08-07 (Upload) · https://youtu.be/Q80jzouIKCY?t=27 · Kelkheim im Taunus: Praktikum bei einer Sanierungsfirma, „Party People, es ist wieder Praktikumszeit.“
@@ -1731,6 +1748,8 @@ Erste Vorläufer gibt es schon 2015 in Montpellier und im Mai 2017 in Augsburg (
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=11607 · Danzig: noch eine Erklärung „für alle, die jetzt zum ersten Mal einschalten, weil sie sonst immer ProSieben gucken und mich dort vermisst haben“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=5484 · Oświęcim: „das gäbe es längst nicht mehr, wenn es nicht den Rückhalt der Live-Community gäbe“ **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6503 · Ludwigsburg: „Kennst du BrunnenTV?“ – „Nee.“ – „Das ist auch gut so.“ Dann erklärt er es doch und wird gefragt, warum es vorbei ist: „Ich möchte nicht, dass du dich schämst für mich.“
+- 2024-09-24 (Upload) · https://youtu.be/N7V4SQbMw0M?t=2020 · bei Papaplatte erklärt: ein Running Gag, „dass, wenn ich ein Brunnen sehe, dann komische Stimme aufsetze, um dann BrunnenTV zu machen“
+- 2024-09-24 (Upload) · https://youtu.be/N7V4SQbMw0M?t=2125 · bei Papaplatte: Die Zuschauer „sehen Brunnen einfach nur in drei Pixeln, so richtig klein“, dann spammt der ganze Chat, bis Adam „so eine komische BrunnenTV-Session“ macht
 - insgesamt rund 50 Erklärungen und Takes
 
 ### Der Kanal „BrunnenTV“ und die Zuschauer, die ihn führen

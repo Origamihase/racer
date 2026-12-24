@@ -15,6 +15,9 @@
 //   ein Bild aus dem Spiel; geprüft wird, was diese Seiten davon verlangen, sonst zeigen sie es wortlos nicht.
 // - Zeichen (24.12.2026): Im Browser-Tab stand „LIVE“ mit abgeschnittenem E, in Safari vor Version 26 gar nichts. Jetzt ist es
 //   OMI; geprüft wird, dass jeder Browser ein Bild findet, das er versteht, und dass alle dieselbe OMI zeigen.
+// - Lizenz (24.12.2026): Das Projekt hatte keine. LICENSE.md trägt den unveränderten Wortlaut der PolyForm Noncommercial
+//   License 1.0.0, und README, package.json, game.js und „Über das Spiel“ sagen dasselbe.
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -23,7 +26,7 @@ import { PNG } from 'pngjs';
 import { options, bauen } from '../build.mjs';
 import { node, all, installDom } from './lib/fakedom.mjs';
 import { MAP_SOURCES } from '../src/map/credits.js';
-import { LIBRARIES, MEDIA } from '../src/ui/nachweise.js';
+import { LIBRARIES, MEDIA, SPIEL_LIZENZ } from '../src/ui/nachweise.js';
 import { quellenFehler } from './lib/quellen.mjs';
 import { ADAMS_IDEE, GAME_NAME } from '../src/data.js';
 
@@ -254,6 +257,29 @@ for (const d of readdirSync(join(ROOT, 'src'), { recursive: true, withFileTypes:
 ok(geladen.size >= 3, `src/ lädt nur ${geladen.size} Mediendateien (${[...geladen].join(', ')}) – findet der Prüfstand sie?`);
 for (const f of geladen) ok(MEDIA.some((m) => m.file === f), `src/ lädt ${f}, das steht aber nicht in MEDIA (src/ui/nachweise.js)`);
 
+// ---------- Lizenz: keine kommerzielle Nutzung ----------
+// (der Wortlaut ist die Datei PolyForm-Noncommercial-1.0.0.md aus github.com/polyformproject/polyform-licenses, Stand 1.0.0:
+// Eine Lizenz mit eigenen Änderungen wäre eine andere)
+const WORTLAUT = 'c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5';
+const lizenzFehler = (md) => {
+  const ab = md.indexOf('# PolyForm Noncommercial License 1.0.0\n');
+  const f = [];
+  if (ab < 0 || createHash('sha256').update(md.slice(ab)).digest('hex') !== WORTLAUT) f.push('der Wortlaut der PolyForm Noncommercial License 1.0.0 ist verändert');
+  if (!/^Required Notice: Copyright .+/m.test(md.slice(0, Math.max(ab, 0)))) f.push('die Zeile „Required Notice“ fehlt');
+  return f;
+};
+{
+  const md = readFileSync(join(ROOT, 'LICENSE.md'), 'utf8').replace(/\r\n/g, '\n');
+  for (const f of lizenzFehler(md)) ok(false, `LICENSE.md: ${f}`);
+  for (const [was, falsch] of [
+    ['ein Wort geändert', md.replace('Any noncommercial purpose', 'Any purpose')],
+    ['ohne Required Notice', md.replace(/^Required Notice: Copyright.*\n/m, '')],
+  ]) ok(falsch !== md && lizenzFehler(falsch).length > 0, `Gegenprobe der Lizenz: „${was}“ fällt nicht auf`);
+  ok(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).license === 'SEE LICENSE IN LICENSE.md', 'package.json verweist nicht auf LICENSE.md');
+  ok(/kommerzielle Nutzung\s+ist nicht erlaubt/.test(readFileSync(join(ROOT, 'README.md'), 'utf8')), 'README.md sagt nicht, dass eine kommerzielle Nutzung nicht erlaubt ist');
+  ok(!r || r.outputFiles[0].text.slice(0, 600).includes('PolyForm Noncommercial 1.0.0'), 'game.js nennt am Anfang die Lizenz des Spiels nicht');
+}
+
 // „Über das Spiel“ am echten render_about: Name, Copyright, Lizenz und der Lizenztext zum Aufklappen (D1); jede Datei aus
 // MEDIA, und kein „ohne Tondateien“ / „ohne Bilddateien“, wenn es solche gibt (D2)
 {
@@ -269,6 +295,8 @@ for (const f of geladen) ok(MEDIA.some((m) => m.file === f), `src/ lädt ${f}, d
   const sek = Number(ADAMS_IDEE.q.split('?t=')[1]);
   ok(ADAMS_IDEE.link.includes(`ab ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`), `„${ADAMS_IDEE.link}“ nennt eine andere Stelle als ${ADAMS_IDEE.q}`);
   for (const f of quellenFehler(ADAMS_IDEE.q)) ok(false, `Adams Idee: ${f}`);
+  ok(text.includes(SPIEL_LIZENZ.text) && /kommerzielle Nutzung ist nicht erlaubt/.test(SPIEL_LIZENZ.text), 'Über das Spiel sagt nicht, dass eine kommerzielle Nutzung nicht erlaubt ist');
+  ok(all(s).some((n) => n.tag === 'a' && n.href === SPIEL_LIZENZ.url && n.textContent === SPIEL_LIZENZ.name), 'Über das Spiel: der Link zur Lizenz des Spiels fehlt');
   for (const m of MEDIA) ok(text.includes(`${m.what}: ${m.by}`), `Über das Spiel: „${m.what}: ${m.by}“ (docs/${m.file}) fehlt`);
   const ton = MEDIA.some((m) => /\.(mp3|ogg|oga|wav|m4a|aac|opus|flac)$/i.test(m.file));
   const bild = MEDIA.some((m) => /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i.test(m.file));

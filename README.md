@@ -255,3 +255,9 @@ Ein inoffizielles Fan-Spiel ohne Verbindung zu SkylineTV. Die Insider stammen au
 SkylineTV LIVE Wiki, den Videos des Kanals, Twitch-Clips und dem Podcast, eine Übersicht mit Quellen steht in
 [INSIDER.md](INSIDER.md).
 In Erinnerung an Adam Wolke – danke für die Live-Eskalationen.
+
+## Lizenz
+
+Dieses Projekt darf jeder für **nicht kommerzielle** Zwecke nutzen, ändern und weitergeben. Eine **kommerzielle Nutzung
+ist nicht erlaubt**. Es gilt die [PolyForm Noncommercial License 1.0.0](LICENSE.md). Für three.js, die Kartendaten, die
+Musik und alles, was zu SkylineTV LIVE gehört, gelten eigene Bedingungen. Auch sie stehen in [LICENSE.md](LICENSE.md).
