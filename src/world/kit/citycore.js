@@ -20,6 +20,7 @@ import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { pflanze } from './winterblumen.js';
 import { pluesch } from './pluesch.js';
+import { merkeStab, merkeKugel, schliesseKnie } from './knie.js';
 import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
 
 export { PAL };
@@ -1566,7 +1567,11 @@ class Part {
 
   /** Zylinder oder Kegelstumpf: Fuß bei y, unten r0, oben r1. */
   cyl(x, y, z, r0, r1, h, col, o) {
-    return this.lathe(x, y, z, [[r0, 0], [r1, h]], col, this.bau.zu && o?.top !== false ? { bottom: true, ...o } : o);
+    const von = this.ecken;
+    this.lathe(x, y, z, [[r0, 0], [r1, h]], col, this.bau.zu && o?.top !== false ? { bottom: true, ...o } : o);
+    // schlank wie ein Stab (Pfosten, Rohr): auch er hat ein Knie
+    if (this.bau.zu && h > 2 * Math.max(r0, r1) && !(o?.a1 || o?.sx || o?.sz)) merkeStab(this, von, [x, y, z], [x, y + h, z], r0, r1, col, o?.seg ?? 10);
+    return this;
   }
 
   /**
@@ -1661,6 +1666,7 @@ class Part {
    * gehört (kit/blumen.js krone), sein Licht läuft über beide.
    */
   ball(x, y, z, r, col, o = {}) {
+    if (this.bau.zu) merkeKugel(this, x, y, z, r, o);
     if (o.laub ?? LAUB.has(this.bau.recol?.(col) ?? col)) {
       const { hs = 6, ws = 10, sx = 1, sy = 1, sz = 1 } = o;
       const [l0, l1] = o.lat ?? [-Math.PI / 2, Math.PI / 2];
@@ -1696,8 +1702,10 @@ class Part {
     _m.compose(_v2.set(p0[0], p0[1], p0[2]), _q, _v1.set(1, 1, 1));
     this.bau.push(_m);
     const caps = o.caps ?? this.bau.zu;
+    const von = this.ecken;
     this.lathe(0, 0, 0, [[r, 0], [o.r1 ?? r, len]], col, { seg: 6, ...o, top: !!caps, bottom: caps === true });
     this.bau.pop();
+    if (this.bau.zu) merkeStab(this, von, p0, p1, r, o.r1 ?? r, col, o.seg ?? 6);
     return this;
   }
 
@@ -2179,6 +2187,10 @@ export class Bau {
     this.stack = [];
     this.recol = null;
     this.zu = zu;
+    // Knie (knie.js): die Enden aller Stäbe und die Kugeln, gemerkt, solange zu gilt
+    this.enden = [];
+    this.kugeln = [];
+    this.nebenher = false; // baut gerade Beiwerk
     this.jets = [];
     this.gischt = [];
     this.neben = [];
@@ -2227,7 +2239,10 @@ export class Bau {
   beiwerk(fn) {
     const teile = [['tint', this.T], ['fixed', this.F], ['gloss', this.G]];
     const von = teile.map(([, e]) => e.ecken);
+    const schon = this.nebenher;
+    this.nebenher = true;
     fn();
+    this.nebenher = schon;
     teile.forEach(([name, e], i) => e.ecken > von[i] && this.neben.push([name, von[i], e.ecken]));
     return this;
   }
@@ -2686,6 +2701,7 @@ export class Bau {
 
   /** Geometrien und Maße des fertigen Bausteins; danach ist der Bau zu Ende (Part.gib). */
   done(info) {
+    if (this.zu) schliesseKnie(this);
     // Gischt (Part.jet), als Letztes vom Wasser: Ihr weicher Rand schreibt in die Tiefe, danach fehlten dort die Ringe
     for (const { p, r, col, o } of this.gischt) this.W.kugel(p.x, p.y, p.z, r * 4, r * 3, col, { flat: true, kind: 4, k: o.k, flow: [0, 0, 0, o.ph ?? 0] }, 0);
     const tint = this.T.geometry();

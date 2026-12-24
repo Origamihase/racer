@@ -902,10 +902,10 @@ export const GESCHICHTEN = {
     fakt: 'An Palmas Schildkrötenbrunnen ruht der Obelisk auf vier bronzenen Schildkröten.',
   },
   'Perth (Schottland)': {
-    mega: ['Cheers, Perth!', 'Hallo, Trinkbrunnen!'],
-    chat: ['Goldene Ringe am dunklen Rohr'],
-    omi: ['Der Auslauf ist gebogen. Die goldenen Ringe sitzen wie Armreifen um die Säule.'],
-    fakt: 'In Perth in Schottland ist dieser Trinkbrunnen im Denkmalinventar Canmore unter 354820 vermerkt.',
+    mega: ['Cheers, Perth!', 'Hallo, Weavers Well!'],
+    chat: ['Eine ganze Mauer nur für eine Quelle'],
+    omi: ['Auf der hellen Platte kreuzen sich Linien. Wer länger rätselt, setzt sich auf die Bank.'],
+    fakt: 'Die ummauerte Quelle am Rand von Perth heißt auf der Landkarte Weavers Well, also Weberbrunnen.',
   },
   'Petersberg': {
     mega: ['Grüße aus Petersberg!', 'Hallo am Petrusbrunnen!'],
