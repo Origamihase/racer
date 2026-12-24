@@ -76,7 +76,7 @@ function laufArm(arm, seite, schwung, tempo, gruss, t) {
   arm.userData.elbow.quaternion.setFromAxisAngle(achse, lauf * beugung + gruss * winken);
 }
 
-/** Seitliche Kamerafahrt, leicht vor ihm. In der Mitte geht die Kamera nach oben und zeigt auch den Weg ums Becken. */
+/** Seitliche Kamerafahrt, leicht vor ihm. Auf der Gegengeraden weicht die Kamera auf Augenhöhe nach außen aus. */
 export function laufBild(r, t) {
   const q = r.tv.fountain;
   const { r: radius, a, tempo, phase, schritt } = laufBahn(q, t);
@@ -103,11 +103,11 @@ export function laufBild(r, t) {
   schatten.position.set(0, 0.006 - hub, 0.04);
   schatten.material.opacity = 0.28 - 2 * hub;
   root.rotation.y = a + Math.PI / 2 - 0.82 * gruss;
-  const hoch = smoothstep(3.2, 7.3, t) * (1 - smoothstep(8.2, 12.6, t));
-  const ab = 1.72 + 0.68 * hoch;
-  const vor = 2.08 + 1.5 * hoch - 0.53 * gruss;
-  m.camera.position.set(root.position.x + ab * sn + vor * cs, q.world.y + 1.2 + 5.2 * hoch, root.position.z + ab * cs - vor * sn);
-  const innen = 0.54 + 1.2 * hoch;
-  m.camera.lookAt(root.position.x - innen * sn, q.world.y + 0.68 + 0.12 * hoch, root.position.z - innen * cs);
+  const weit = smoothstep(3.2, 7.3, t) * (1 - smoothstep(8.2, 12.6, t));
+  const ab = 1.72 + 2.6 * weit;
+  const vor = 2.08 + 1.5 * weit - 0.53 * gruss;
+  m.camera.position.set(root.position.x + ab * sn + vor * cs, q.world.y + 1.2 + 0.8 * weit, root.position.z + ab * cs - vor * sn);
+  const innen = 0.54 + 1.4 * weit;
+  m.camera.lookAt(root.position.x - innen * sn, q.world.y + 0.68 + 0.5 * weit, root.position.z - innen * cs);
   m.setFov(43, 62);
 }

@@ -171,10 +171,26 @@ export function tvStop() {
   if (tvRun.prop) tvRun.prop.visible = false;
 }
 
-// Walte bekommt auch beim Sport seine geprüfte Einstellung. Mini Adam läuft dabei weiter.
+// Beim Ruf sieht man den ganzen Brunnen in der vorgesehenen Einstellung, auch mit Walte. Die Runde läuft weiter.
 export function tvKamera(t) {
-  if (!tvRun.lauf) return shotAt(t, tvRun.shots);
-  return tvRun.walte && t >= TV.cams.mitte && t < TV.nomi ? 'brunnen' : 'lauf';
+  if (tvRun.lauf && (t < TV.cams.mitte || t >= TV.nomi)) return 'lauf';
+  return shotAt(t, tvRun.shots);
+}
+
+// Der Schwenk hält die Spitze im Bild. Bei hohen Fontänen (Halle, Hamburg) verschwand dadurch
+// das Becken beim Ruf. Den unteren Bildrand bis zum Boden öffnen, der obere bleibt wo er ist.
+// shotPose schreibt für jedes Bild eine neue Blickrichtung, der Plan der Folge bleibt unverändert.
+function sportWinkel({ pos, look }, fov) {
+  const d = Math.hypot(pos[0] - look[0], pos[2] - look[2]);
+  const mitte = Math.atan2(look[1] - pos[1], d);
+  const halb = THREE.MathUtils.degToRad(fov / 2);
+  const unten = Math.atan2(-pos[1], d);
+  if (mitte - halb > unten) {
+    const oben = mitte + halb;
+    look[1] = pos[1] + d * Math.tan((oben + unten) / 2);
+    return THREE.MathUtils.radToDeg(oben - unten);
+  }
+  return fov;
 }
 
 /** Nach der Welt: Fenster, Megafon und Kamera dieses Bilds. Ergebnis: { inside, look, megafon } für Mini Adam. */
@@ -201,12 +217,13 @@ export function tvPlace(dt) {
   const aspect = window.innerWidth / window.innerHeight;
   if (r.lauf) {
     laufBild(r, t);
-    if (shot === 'brunnen') {
-      const s = S.brunnen;
+    if (shot !== 'lauf') {
+      const s = S[shot];
       shotPose(s, t, r.pose, dollyFor(aspect, s.dolly));
+      const fov = sportWinkel(r.pose, s.fov);
       m.camera.position.fromArray(r.pose.pos).applyMatrix4(m.carMatrix);
       m.camera.lookAt(m.tmpV2.fromArray(r.pose.look).applyMatrix4(m.carMatrix));
-      m.setFov(s.fov);
+      m.setFov(fov);
     }
     fade = 1 - smoothstep(0, TV.fade, t) + smoothstep(TV.end - TV.fade, TV.end, t);
     m.drone.init = false;

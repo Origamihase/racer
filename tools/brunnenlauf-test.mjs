@@ -22,26 +22,8 @@ const { renderFrame } = await import('../src/main/bild.js');
 
 const { fountains } = createCityKit(W);
 const inseln = new Map();
+const paesse = allPasses();
 const v = new Vector3();
-for (const p of places) {
-  const sq = squareOf({ kind: 'stadt', place: p.i, spotS: 500 });
-  const q = { r: sq.r, world: { x: sq.x, y: ISLAND_H, z: sq.stop - sq.s, yaw: sq.heading } };
-  const model = fountains.forPlace(allPasses().get(p.key), p.key, brunnenRadius(sq));
-  const { r } = laufBahn({ ...q, object: model }, 0);
-  let rand = 0;
-  for (const mesh of model.children) {
-    if (!mesh.visible || !mesh.geometry) continue;
-    const pos = mesh.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrix);
-      if (v.y > 0.015 && v.y < 1.17) rand = Math.max(rand, Math.hypot(v.x, v.z));
-    }
-  }
-  model.userData.unref?.();
-  assert.ok(r - rand > 0.27 && sq.r - r > 0.18, p.name + ': zu wenig Platz für Arme oder Schuhe');
-  if (!inseln.has(sq.r)) inseln.set(sq.r, { place: p.i, fountain: { ...q, object: model } });
-}
-
 let t;
 let fotos = 0;
 let bilder = 0;
@@ -80,6 +62,43 @@ const m = {
   },
 };
 setSceneContext(m);
+for (const p of places) {
+  const sq = squareOf({ kind: 'stadt', place: p.i, spotS: 500 });
+  const q = { r: sq.r, world: { x: sq.x, y: ISLAND_H, z: sq.stop - sq.s, yaw: sq.heading } };
+  const model = fountains.forPlace(paesse.get(p.key), p.key, brunnenRadius(sq));
+  const { r } = laufBahn({ ...q, object: model }, 0);
+  let rand = 0;
+  for (const mesh of model.children) {
+    if (!mesh.visible || !mesh.geometry) continue;
+    const pos = mesh.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrix);
+      if (v.y > 0.015 && v.y < 1.17) rand = Math.max(rand, Math.hypot(v.x, v.z));
+    }
+  }
+  // Bei „Schöner Brunnen!“ zeigt die Kamera wieder das Becken. Der Lauf hält dafür nicht an.
+  for (const walte of [false, true]) {
+    game.tv = { rubrik: SPORT };
+    tvBegin({ place: p.i, fountain: { ...q, object: model }, n: 2, walte });
+    t = TV.call;
+    for (const [breite, hoehe] of [[1280, 720], [360, 800]]) {
+      window.innerWidth = breite;
+      window.innerHeight = hoehe;
+      tvPlace(1 / 30);
+      const shot = tvKamera(t);
+      assert.ok(kamera.position.y - q.world.y <= 2.5, p.key + ': Kamera beim Ruf zu hoch');
+      assert.ok(walte ? shot === 'brunnen' : ['schwenk', 'gegenschwenk'].includes(shot), p.key + ': ' + shot);
+      kamera.updateMatrixWorld();
+      v.set(q.world.x, q.world.y + 0.4, q.world.z).project(kamera);
+      assert.ok(Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && Math.abs(v.z) < 1, p.key + ': Becken beim Ruf außerhalb des Bilds');
+    }
+    tvStop();
+  }
+  model.userData.unref?.();
+  assert.ok(r - rand > 0.27 && sq.r - r > 0.18, p.name + ': zu wenig Platz für Arme oder Schuhe');
+  if (!inseln.has(sq.r)) inseln.set(sq.r, { place: p.i, fountain: { ...q, object: model } });
+}
+
 for (const [radius, ort] of inseln) {
   for (const view of ['cockpit', 'drone']) {
     m.view = view;
@@ -125,7 +144,8 @@ for (const [radius, ort] of inseln) {
       assert.ok(da >= -1e-8 && da < 0.016, 'Sprung auf der Laufbahn');
       winkel += da;
       kamera.updateMatrixWorld();
-      for (const h of [0, 1]) {
+      if (tvKamera(t) === 'lauf') assert.ok(kamera.position.y - y <= 2.5, 'Die Laufkamera schaut von oben herab');
+      if (t < TV.cams.mitte || t >= TV.nomi) for (const h of [0, 1]) {
         v.copy(pos).setY(pos.y + h).project(kamera);
         assert.ok(Math.abs(v.x) < 0.94 && Math.abs(v.y) < 0.94 && Math.abs(v.z) < 1, 'Kopf oder Füße außerhalb des Bilds');
       }
@@ -135,8 +155,7 @@ for (const [radius, ort] of inseln) {
     assert.ok(geschwungen > 200, 'Arme schwingen nicht gegengleich');
     assert.ok(arme[0].hand.getWorldPosition(v).y > figur.position.y + 0.63, 'Zum Gruß bleibt die Hand unten');
     assert.equal(fotos, 1);
-    tvRun.walte = new Group();
-    assert.equal(tvKamera(TV.call), 'brunnen');
+    assert.equal(tvKamera(TV.cams.mitte - 0.01), 'lauf');
     assert.equal(tvKamera(TV.nomi), 'lauf');
     game.tv = null;
     tvTick();
