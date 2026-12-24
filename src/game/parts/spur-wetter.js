@@ -2,6 +2,7 @@
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, BOARD, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
 import { clamp, rand, chance, pick, damp } from '../../util.js';
+import { FRIST } from '../frist.js';
 import { SCHAUER } from '../zustand.js';
 
 /**
@@ -89,7 +90,7 @@ export class SpurWetterPart {
     // läuft wie immer)
     // (nur, solange sie frei ist: wortlaut – nach einer Folge oder Szene, in der der Satz wartete, kann sie schon wieder
     // zu sein, R29-Antwort-13)
-    if (!this.sayFrisch(BOARD.leftLane, 'happy', { wortlaut: () => (L.open ? BOARD.leftLane : null) })) this.ui.toast('🟢 Linke Spur freigeschaltet', 'good', 'spur');
+    if (!this.sayFrisch(BOARD.leftLane, 'happy', { wortlaut: () => (L.open ? BOARD.leftLane : null) })) this.ui.toast('🟢 Linke Spur freigeschaltet', 'good', 'spur', null, FRIST.neu);
     this.audio.chime();
     // (der Betrag steht erst mit der Zahlung fest – kein laterGeld, Game.laterGeld)
     this.later(0.2, () => this.donate(L.donor, this.eco.laneDonation(), 'Linke Spur freischalten', { label: 'Aktionen' }));
@@ -244,9 +245,9 @@ export class SpurWetterPart {
 
   manualWiper() {
     const r = this.windshield.manual();
-    if (r === 'wipe') this.ui.toast('🌧️ Wisch! Klare Sicht.', 'info');
+    if (r === 'wipe') this.ui.toast('🌧️ Wisch! Klare Sicht.', 'info', 'wischer', null, FRIST.antwort);
     else if (r === 'twitch') {
-      this.ui.toast('🌧️ Der Wischer zuckt nur …', 'info');
+      this.ui.toast('🌧️ Der Wischer zuckt nur …', 'info', 'wischer', null, FRIST.antwort);
       this.onMood('wiper', 1);
       // (chatLine: von Hand zuckt er auch auf trockener Scheibe – Zeilen mit Stichwort nur, wenn es stimmt; R13-C3)
       if (chance(0.4)) this.chat(this.chatLine(CHAT.wiper));

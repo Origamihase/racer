@@ -37,12 +37,30 @@ const COARSE = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)'
 const FC_RADIUS = 12;
 
 // Hinweise im oberen Streifen: einer nach dem anderen. Was der Spieler beachten muss (Art 'bad' und 'warn'), kommt
-// vor Tipps und Grüßen und löst einen Tipp ab, sobald der kurz zu lesen war. Wartet etwas, bleibt der gezeigte nur
-// noch so lange stehen, wie man zum Lesen braucht (hurry Sekunden; einer, der erst später zu lesen ist, hold Sekunden:
-// die Mysterybox springt erst nach dem Wackeln auf). Ein wartender Tipp, der zu alt geworden ist, entfällt (er
-// beschriebe etwas, das längst vorbei ist), ebenso der älteste, wenn mehr als vier warten; Dringendes entfällt nie.
+// vor allem anderen, dann, was nur jetzt gilt (frist, game/frist.js: ein Angebot, eine Taste, eine Entfernung), dann
+// Gebote, Raids und Grüße. Wartet etwas, bleibt der gezeigte nur noch so lange stehen, wie man zum Lesen braucht (hurry
+// Sekunden; einer, der erst später zu lesen ist, hold Sekunden: die Mysterybox springt erst nach dem Wackeln auf); vor
+// Dringendem und vor dem, was sofort kommen muss, noch kürzer (yield). Ein wartender Hinweis, der zu alt geworden ist,
+// entfällt (er beschriebe etwas, das längst vorbei ist), ebenso der älteste ohne Frist, wenn mehr als vier davon warten;
+// Dringendes entfällt nie.
 const NOTICE = { read: 3.6, hurry: 2.4, yield: 1.2, stale: 8, waiting: 4 };
 const urgent = (n) => n.kind === 'bad' || n.kind === 'warn';
+const rang = (n) => (urgent(n) ? 3 : n.sofort ? 2 : n.frist ? 1 : 0);
+/** Reiht n in die wartenden Hinweise ein: hinter alle, die mindestens seinen Rang haben. */
+const einreihen = (liste, n) => {
+  let i = liste.length;
+  while (i > 0 && rang(liste[i - 1]) < rang(n)) i--;
+  liste.splice(i, 0, n);
+};
+/** So lange steht der Hinweis n, wenn als Nächster next wartet (oder keiner). */
+const standzeit = (n, next) => {
+  // (ein Angebot bis zum Ende seiner Frist: Sie lief schon, während es wartete)
+  const voll = n.steht ? n.frist - n.wait : n.t;
+  if (!next || (n.steht && rang(next) < rang(n))) return voll;
+  const vor = rang(next) > rang(n);
+  if (vor && urgent(next)) return Math.min(voll, NOTICE.yield);
+  return Math.min(voll, Math.max(vor && next.sofort ? NOTICE.yield : NOTICE.hurry, n.hold));
+};
 const FUNKLOCH = 'Verbindung verloren – alle Handynetze werden neu gebündelt …';
 // So lange steht die Navi-Zeile nach einem neuen Ziel oder einer Ankunft hervorgehoben da
 const NEWS = 3.6;
@@ -72,7 +90,7 @@ export function splitWait(line) {
  * Streifen – Code-Audit 11 R33-D1, 20.12.2026: In 1366 × 768, 1280 × 720, 1024 × 600 und 667 × 375 stand „© Keine
  * Rechte“ unter ihnen, zu lesen war ein „R“ über dem Tacho.)
  */
-const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .hud .gluecksrad, .touch button, .touch .tc-hint';
+const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .hud .gluecksrad, .touch button, .touch .tc-hint, #bildrate';
 const RAHMEN_FREI_DT = 0.25;
 
 function fitStrip(strip) {
@@ -802,18 +820,18 @@ export class UI {
    * Ein Hinweis: eine kleine Reihe unter der Navi-Zeile, einer nach dem anderen (Reihenfolge und Dauer: NOTICE).
    * kind: info | good | warn | bad · key: Ein neuer Hinweis mit demselben Schlüssel ersetzt den alten sofort, auch den
    * gerade gezeigten – für Meldungen, die ein Zustand sind und keine Schlange (etwa was das Navi zum Ziel sagt).
+   * frist: Er gilt nur jetzt (game/frist.js FRIST), geht darum vor und wartet höchstens so viele Sekunden. sofort: Er löst
+   * den gezeigten so schnell ab wie Dringendes. steht: Er ist ein Angebot und steht bis zum Ende der Frist; verdrängt ihn
+   * vorher etwas, kommt er danach wieder.
    * Rückgabe: { drop() } nimmt ihn vorzeitig weg, ob er wartet oder steht; t ist, wie lange er steht, hold, wie lange
    * ihn nur Dringendes ablöst (beides lässt sich setzen), gone, ob er schon weg ist.
    */
-  toast(text, kind = 'info', key = '', parts = null) {
-    const n = { text, kind, key, parts, t: NOTICE.read, hold: 0, age: 0, wait: 0, gone: false, drop: () => this.dropNotice(n) };
+  toast(text, kind = 'info', key = '', parts = null, { frist = 0, sofort = false, steht = false } = {}) {
+    const n = { text, kind, key, parts, frist, sofort, steht, t: NOTICE.read, hold: 0, age: 0, wait: 0, gone: false, drop: () => this.dropNotice(n) };
     if (key) this.dropKey(key);
-    // Dringendes vor allem, was nicht dringend ist; sonst der Reihe nach
-    let i = this.notices.length;
-    if (urgent(n)) while (i > 0 && !urgent(this.notices[i - 1])) i--;
-    this.notices.splice(i, 0, n);
+    einreihen(this.notices, n);
     // zu viele wartende Tipps: der älteste entfällt
-    const tips = this.notices.filter((x) => !urgent(x));
+    const tips = this.notices.filter((x) => !rang(x));
     if (tips.length > NOTICE.waiting) this.dropNotice(tips[0]);
     if (!this.notice) this.nextNotice();
     return n;
@@ -857,17 +875,19 @@ export class UI {
 
   tickNotices(dt) {
     for (const n of this.notices) n.wait += dt;
-    // ein wartender Tipp, der zu alt geworden ist, entfällt (meist wartet keiner: dann keine neue Liste je Bild)
-    if (this.notices.length) this.notices = this.notices.filter((n) => urgent(n) || n.wait < NOTICE.stale || ((n.gone = true), false));
+    // ein wartender Hinweis, der zu alt geworden ist, entfällt (meist wartet keiner: dann keine neue Liste je Bild)
+    if (this.notices.length) this.notices = this.notices.filter((n) => urgent(n) || n.wait < (n.frist || NOTICE.stale) || ((n.gone = true), false));
     const n = this.notice;
     if (!n) return;
     n.age += dt;
-    const next = this.notices[0];
-    const limit = next ? (urgent(next) && !urgent(n) ? NOTICE.yield : Math.min(n.t, Math.max(NOTICE.hurry, n.hold))) : n.t;
-    if (n.age >= limit) {
-      n.gone = true;
-      this.nextNotice();
-    }
+    if (n.age < standzeit(n, this.notices[0])) return;
+    if (n.steht && n.wait + n.age < n.frist) {
+      // verdrängt, das Angebot gilt aber noch: Es kommt danach wieder
+      n.wait += n.age;
+      n.age = 0;
+      einreihen(this.notices, n);
+    } else n.gone = true;
+    this.nextNotice();
   }
 
   /**

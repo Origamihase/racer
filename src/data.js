@@ -1817,6 +1817,8 @@ export const BOARD = {
     ende: 'Die Autobahn endet in {d}. Alle Spuren führen hinaus.',
     take: 'Dort fahren wir ab.',
     stay: 'Wir bleiben auf der {road}.',
+    // geradeaus geht eine andere Autobahn weiter (am Hattenbacher Dreieck von der A5 auf die A7)
+    weiter: 'Geradeaus weiter auf die {road}.',
   },
   rain: 'Regen erkannt. Automatische Scheibenwischer aktiviert.',
   // OMI entschuldigt sich ab und zu für den hängenden Wischer
@@ -2094,6 +2096,7 @@ export const SPEICHER_ERKLAERUNG = {
  *   gift Euro.
  * - Dazwischen raiden die kleinen Streamer (game/kleine.js): zuerst nach klein.first, dann alle klein.every Minuten, mit
  *   klein.n Leuten (meist wenigen: schief). Jedes Mal kommt ein anderer Kanal. Der Chat antwortet in antwort der Fälle.
+ *   Wer von ihnen in diesem Stream die meisten mitbrachte, mindestens pokal, bekommt im Abspann den Pokal (ui/menus.js).
  *   Zu einem großen Raid halten sie abstand Sekunden Abstand,
  *   davor wie danach; passt es gerade nicht, versuchen sie es alle warten Sekunden wieder.
  *   (Der Eigentümer, 23.12.2026: „Mach die Raids der großen Streamer seltener und die Raids der kleinen Streamer öfter“.
@@ -2115,7 +2118,7 @@ export const CREW = {
   knolli: 'König Knolli',
   scarbex: 'Scarbex',
   raid: { first: [12, 25], every: [45, 70], n: [20000, 50000], fade: 480 },
-  klein: { first: [2.5, 6], every: [5, 9], n: [8, 150], schief: 2.6, abstand: 60, warten: 8, antwort: 0.6, zeichen: '🎥' },
+  klein: { first: [2.5, 6], every: [5, 9], n: [8, 150], schief: 2.6, pokal: 100, abstand: 60, warten: 8, antwort: 0.6, zeichen: '🎥' },
   knolliEvery: [6, 11], cheer: [1, 5], gift: [2, 10],
   mods: ['Nils', 'Walte', 'AchPünktchen', 'Delta34st', 'Eismann077', 'Cptbalu1991', 'Kieskauer', 'Muyinnchen'],
   modEvery: [2.5, 5],

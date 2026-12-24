@@ -277,6 +277,9 @@ function durchgaenge(cockpitOn) {
   const { renderer, scene, tesla, cockpit, camera, facecam, simT } = m;
   // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
   m.sky.far.render(renderer, scene, tesla.root);
+  // Auf dem Windows-ARM-Notebook blinkten beim Fahren ganze Schatten, wenn beide Karten direkt
+  // aufeinanderfolgten. Die Befehle der weiten Karte vorher abschicken, ohne auf die GPU zu warten.
+  if (m.quality.shadows) renderer.getContext().flush();
   // Die erste Kamera dieses Bilds zeichnet die feine Karte. Three setzt needsUpdate danach
   // zurück. Spiegel, Rückfahrkamera und Frontscheibe sehen so dieselben aktuellen Schatten,
   // auch wenn in diesem Bild nur eine der beiden Kameras nach hinten an der Reihe ist.

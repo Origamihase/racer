@@ -17,6 +17,7 @@ import { LAFAMILA_TEXT, SPRECHER } from '../data-lafamila.js';
 import { places, distKm } from '../map/graph.js';
 import { fmtCent, fmtNum } from '../util.js';
 import { folge } from '../zufall.js';
+import { FRIST } from './frist.js';
 import { isModellstadt } from '../world/kit/layout.js';
 import { LAFAMILA_ORT } from '../world/kit/lafamila.js';
 import { laFamilaOf } from '../world/xxl/lafamila.js';
@@ -292,7 +293,7 @@ export class LaFamila {
     const g = this.g;
     if (this.getippt || !this.hupeOffen() || g.ui.noticeBusy?.()) return;
     this.getippt = true;
-    g.ui.toast(fillTemplate(LAFAMILA_TEXT.tipp, { taste: g.hornKey?.() ?? 'Hupe' }), 'info', 'hausmeister');
+    g.ui.toast(fillTemplate(LAFAMILA_TEXT.tipp, { taste: g.hornKey?.() ?? 'Hupe' }), 'info', 'hausmeister', null, FRIST.jetzt);
   }
 
   /** Gilt Hupen gerade ihm, in Gifhorn oder unterwegs? Dann geht es einem Wettangebot vor (wetten.js). */
@@ -373,7 +374,7 @@ export class LaFamila {
       this.erkannt.add(firma);
       this.frageT = Math.max(this.frageT, g.t + W.ruhe);
       this.gespraech(this.ausVorrat(pool).z, W.takt);
-      if (firma === MANN) g.ui.toast(fillTemplate(LAFAMILA_TEXT.warnung, { taste: g.hornKey?.() ?? 'Hupe' }), 'info', 'hausmeister');
+      if (firma === MANN) g.ui.toast(fillTemplate(LAFAMILA_TEXT.warnung, { taste: g.hornKey?.() ?? 'Hupe' }), 'info', 'hausmeister', null, FRIST.jetzt);
       return;
     }
   }
