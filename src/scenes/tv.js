@@ -85,6 +85,8 @@ export function tvBegin(e) {
   // Sport beginnt direkt auf dem Platz, unabhängig von der vorherigen Kamera.
   if (m.game.tv?.rubrik === SPORT) {
     r.lauf = laufStart();
+    m.tesla.setWindow(0);
+    m.tesla.adam.root.visible = false;
     r.inside = false;
   }
   r.from.copy(m.camera.position);
@@ -159,7 +161,10 @@ export function tvHorn() {
 export function tvStop() {
   // (die Folge, ihre Kameras und die Kamera im Cockpit auch – wie nach dem Laden; der Plan bleibt: die nächste Folge
   // wählt andere Fahrten als diese, tvPlan. Audit 9, Befund ZS2, 16.12.2026)
-  tvRun.lauf?.removeFromParent();
+  if (tvRun.lauf) {
+    tvRun.lauf.removeFromParent();
+    m.tesla.adam.root.visible = true;
+  }
   Object.assign(tvRun, { on: false, tv: null, lauf: null, dreh: 0, shots: null, inside: false, seite: 1 });
   spezialFxStop();
   bogenWeg();
