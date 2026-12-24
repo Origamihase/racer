@@ -137,7 +137,7 @@ export const LADEN_SZENE = {
   'indische Kekse': {
     ding: 'indischekekse', rede: [['adam', 'Ich wollte nicht rausgehen, ohne etwas zu kaufen.']], dazu: '… indische Kekse, teils aus Britannien, keine Ahnung.', c: '„Falscher Kiosk.“ Eigentlich wollte er einen mit Lotto 😂🍪', q: 'tsrvTDiWvLI?t=2801',
   },
-  'ein Los ohne Nieten': { ding: 'lose', rede: [['adam', '… ich sehe den sogenannten Mitleidskauf bei uns: Lose ohne Nieten.']], dazu: '… mit euch so als Chat fühle ich mich manchmal wie so ein Daddy …', q: 'wRWwTjtKUaw?t=33' },
+  'ein Los ohne Nieten': { ding: 'los', rede: [['adam', '… ich sehe den sogenannten Mitleidskauf bei uns: Lose ohne Nieten.']], dazu: '… mit euch so als Chat fühle ich mich manchmal wie so ein Daddy …', q: 'wRWwTjtKUaw?t=33' },
   // --- Buchladen
   'ein Buch, innen leer': { ding: 'leeresbuch', rede: [['adam', 'Ich möchte Flexbücher kaufen, also Bücher, die im Regal gut aussehen.']], dazu: 'Und dann steht es nur im Schrank rum.', q: 'm6b4QakM_kM?t=630 m6b4QakM_kM?t=614' },
   'eine Frosch-Postkarte': { ding: 'froschkarte', rede: [['adam', 'Ja, ich kaufe immer lieber bei kleinen Händlern.']], dazu: 'Eine Postkarte mit einem Frosch drauf.', q: 'm6b4QakM_kM?t=1482 m6b4QakM_kM?t=797' },
