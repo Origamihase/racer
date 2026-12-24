@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Ein goldener Stressstern für den Mitleidskauf
+
+- **PR / Commit & Datum** [#463](https://github.com/Origamihase/racer/pull/463) · `504cd593` · 24.12.2026
+- **Kategorie** Weihnachtsmarkt, Modell und Handbewegung
+- **Ausgangslage** Der Besitzer hat drei Fotos seines Stressballs als Vorbild für einen Mitleidskauf geschickt. Der kleine Stern hatte im Spiel ein rotes Band und war flach.
+- **Änderung** Der goldene Stern bekommt runde Zacken, eine Pressnaht und ein Grinsen auf der Vorderseite. Mini Adam drückt ihn einmal und lässt los.
+- **Verifikation** Build, Lint, Marktkauf mit allen 22 Mitbringseln, Weihnachtsmarkt und Fundstücke. Volumen, Aufdruck und Hände geprüft. Drei Aufnahmen am Stand.
+- **Folgehinweise für Claude Code** Nur das Modell und die Bewegung stammen aus dem Wunsch. Es ist nicht belegt, dass der kleine Stern im Berliner Stream ein Stressball war. Der Eintrag in EINKAEUFE und der Dialog bleiben unverändert.
+
 ## BrunnenTV im Album ohne Spielerwagen
 
 - **PR / Commit & Datum** [#459](https://github.com/Origamihase/racer/pull/459) · `081f304c` · 24.12.2026
