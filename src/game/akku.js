@@ -469,13 +469,14 @@ export class Akku {
   /**
    * Die nächsten Ladeplätze, auch abseits des Wegs (trip.restsAhead mit alle), die der Wagen noch nimmt, wenn er vorher
    * sek Sekunden weiterfährt wie jetzt: Vor der Säule am Weg kommt er dann noch sanft zum Stehen (BRAKE_PLAN; langsam in
-   * einem Ort zählt sie auch auf 60 m noch, nicht erst ab POST.near), an die Ausfahrt kommt er noch hinüber (RUEBER).
+   * einem Ort zählt sie auch auf 60 m noch, nicht erst ab POST.near), an die Ausfahrt kommt er noch hinüber (RUEBER), und
+   * am nächsten Knoten steht der Weg dorthin noch nicht anders fest.
    */
   plaetze(sek = 0) {
     const fits = (q) => this.reachable(q);
     const v = Math.max(0, this.g.player.speed);
     const halt = 40 + (v * v) / (2 * BRAKE_PLAN);
-    return this.g.world.trip().restsAhead(4, fits, Math.min(POST.near, halt) + v * sek, true, v * (sek + RUEBER));
+    return this.g.world.trip().restsAhead(4, fits, Math.min(POST.near, halt) + v * sek, true, v * (sek + RUEBER), v * sek);
   }
 
   /** Der nächste Ladeplatz, den der Akku schafft; schafft er keinen, der nächste überhaupt (null: keiner). */
