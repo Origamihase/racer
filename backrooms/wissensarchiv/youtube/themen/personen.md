@@ -116,11 +116,12 @@ Tom kommt aus Berlin, war laut Adam lange bei RTL und war 2017 der feste Kameram
 - insgesamt rund 20 Erwähnungen
 
 ### Die ehrenamtlichen Kameraleute („Ehrenmänner“)
-Ab Mitte 2017 wechselt die Kamera fast jede Folge. Oft sind es Zuschauer aus der Gegend, die Adam „Ehrenmann“ nennt. Daraus wird ein feststehender Ausdruck („Ehrenamtsfrauen, Ehrenamtsmänner“, „Ehrenkameramannfraumann“). Manche sind Profis von Fernsehsendern, die extra gebucht wurden. Adam lobt den neuen Ehrenmann 2018 als besser als bezahlte Kameraleute. Die erste Kamerafrau war Julia (Hennigsdorf 2017), in Kapstadt filmte Cynthia.
+Ab Mitte 2017 wechselt die Kamera fast jede Folge. Oft sind es Zuschauer aus der Gegend, die Adam „Ehrenmann“ nennt. Daraus wird ein feststehender Ausdruck („Ehrenamtsfrauen, Ehrenamtsmänner“, „Ehrenkameramannfraumann“). Manche sind Profis von Fernsehsendern, die extra gebucht wurden. Adam lobt den neuen Ehrenmann 2018 als besser als bezahlte Kameraleute. Die erste Kamerafrau war Julia (Hennigsdorf 2017), beim Bonusstream in Kapstadt wechselte sich Cynthia mit Adam ab.
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=4370 · Chris aus Ravensburg; seine Freundin fuhr mehrmals, um ein Ersatz-HDMI-Kabel zu bringen
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8607 · Kameramann Peter, über 2 m groß, 20 Jahre San Francisco
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=62 · Jurek, polnischer TV-Kameramann, fährt auch das Auto **[nicht fürs Spiel: Stream aus Oświęcim]**
-- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=62 · Kapstadt: extra gebuchter Kameramann eines südafrikanischen Senders
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=62 · Kapstadt: Marnus, extra gebucht, filmt sonst für große südafrikanische Fernsehsender
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=14026 · Kapstadt, für Marnus ist pünktlich um 23 Uhr Schluss: „Samstag sind wir sowieso wieder da“. In der Verabschiedung bekommt er seinen Dank (3:55:33)
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=99 · Chat fragt nach der „ersten Kamerafrau“; Adam: Julia war das schon in Hennigsdorf
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=80 · „ein ganz frischer Ehrenmann“; 3:02:26 besser als bezahlte Kameraleute
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=67 · „Applaus an den neuen Kamera-Ehrenmann“ yakuno
@@ -292,6 +293,7 @@ SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4606 · spendet 5 €, damit Adam am Straßenrand Almosen sammelt; Frage, ob der „echte“ Meister Proper validiert werden muss
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2209 · Krakau, er habe das Prinzip verstanden: „der hat jetzt 10 Euro zum Nürnberg-Christkindlmarkt“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3495 · Treffen scheiterte bisher an einer „tragischen Kette an Umständen“ (Torfhaus)
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1540 · Kapstadt, 100 Euro für Düsseldorf: „Ich habe gehört, Meister Proper kommt vorbei heute. Das sage ich jede Folge, und irgendwann kommt er tatsächlich vorbei.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=284 · Ludwigsburg, 8.2.2018, die Ankündigung am Anfang: „der übrigens nachher auch noch vorbeikommt. Das ist ein Running Gag, aber heute kommt er wirklich.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=13370 · Ludwigsburg, 8.2.2018, in der Bar Flint kommt wirklich ein Zuschauer dazu: „Hallo, bist du Adam?“ – „Ich bin Adam, wer bist du?“ … „Du bist der, der gesagt hat, der kommt dazu.“ Ob es Meister Proper ist, sagt keiner
 - 2018-05-10 · https://youtu.be/VeQXhWuy-so?t=0 · „einer der Gründe, warum SkylineTV LIVE läuft“, unterstützt die Kosten massiv

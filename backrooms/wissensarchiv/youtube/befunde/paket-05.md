@@ -44,11 +44,11 @@ Kurzinhalt: Folge 1 von Adams Studio-Format „Lieblingsstück“ (Produktion my
 - [Fakt] Beschreibung – Adams voller Name laut Beschreibung: Adam „SkylineTV“ Wolke; Schnitt Mathias Unrein, Producer Stephan Wendt.
 - [Mechanik] 0:32 – Formatbegrüßung: „Party People, herzlich willkommen zu Lieblingsstück, neue Show, Folge 1“ – Sammelleidenschaft, Nerds, Challenges.
 - [Person] 0:47 – Gast Christian (Comic Planet, US-Import): Venom-Statue (Hot Toys, „Let There Be Carnage“), ca. 550 €, Kopf mit Magnetverschluss abnehmbar.
-- [Gag] 1:02 – Adam serviert den Gästen „Couchwasser“ und vergisst ständig, ihnen Wasser zu geben (7:44, 16:21 „Moderator und Barkeeper“).
+- [Gag] 1:02 – Adam hat das Wasser für den ersten Gast offenbar neben der Couch stehen: „Ich habe hier direkt auch einfach an einem seriösen Ort was zu trinken für dich vorbereitet.“ – „Couchwasser. Lecker.“ Dem zweiten Gast reicht er es erst nach: „Weißt du, was auch kostenfrei ist?“ – „Was?“ – „Das Wasser, was ich vergessen habe“ (7:44). Später nennt ein Gast ihn „Moderator und Barkeeper“ (16:40).
 - [Fakt] 4:37 – Adam hat Venom 3 im Kino gesehen, hatte „zwischendurch eine Niesattacke“.
 - [Fakt] 5:01 – Adam: „bei mir läuft dann immer so was schief“, wenn er Dinge anfasst.
 - [Person] 5:15 – Gast Paul (Powlster): besitzt den echten Porsche aus den „Känguru-Chroniken“ (ein Porsche spielte drei Porsche, wurde zerschlagen, in den Pool gefahren), für 0 € bekommen, Aufbereitung vierstellig; außerdem Kickertisch aus „Absolute Giganten“; Glassplitter kamen noch wochenlang aus der Lüftung.
-- [Gag] 8:24 – „Nicht öffentlich ist, dass das Känguru jetzt in der Nähe von uns eingezogen ist.“
+- [Gag] 8:24 – Gast Paul, dessen Familie bei der Filmproduktion arbeitet: „Ich glaube, nicht öffentlich ist, dass das Känguru jetzt in der Nähe von uns eingezogen ist.“
 - [Ort] 8:39 – Studio Babelsberg, Requisitenlager „Babylon Berlin“ (Requisitenverkauf).
 - [Person] 9:19 – Gast Lucia (Lvcia/hyrula): Killjoy-Cosplay aus Valorant, cosplayt seit ca. 2017 (erstes Cosplay Yoshino aus „Date A Live“, Leipziger Buchmesse); Adam kennt sie von der Dokomi; Make-up 1–2 Stunden; Killjoy wohnt laut Spiel in Berlin.
 - [Gag] 13:03 – Adam hat selbst einmal Cosplay probiert, „sehr stupide“, kurz auf der Bühne – peinlich; Clip mit Mario-und-Luigi-Cosplayern („Fans seit Tag 1“), Adam: „muss ich sie wieder von der Bühne schmeißen?“.
@@ -56,22 +56,22 @@ Kurzinhalt: Folge 1 von Adams Studio-Format „Lieblingsstück“ (Produktion my
 - [Fakt] 17:57 – Schätzantworten: One Piece Manga 1997; Hagrid 3,51 m; längster Herr-der-Ringe-Film (Extended) 263 Min.; Knossi ersteigerte Original-Hoverboard aus „Zurück in die Zukunft“ für 143.000 €; Lichtschwertklinge 100 cm; LoL Worlds 2024 Preisgeld 2,25 Mio. $; größte Hobbits (Falbhäute) 120 cm; Minecraft-Welt-Angabe; Venom 3: 328.000 Tickets am ersten Wochenende in Deutschland; Dagobert Ducks Geldspeicher: ein Fenster.
 - [Gag] 18:06 – Paul nennt sich „der Schätzmeister“ – Adam: „ich werde dich jedes Mal drauf ansprechen, wenn du gleich falsch liegst“.
 - [Gag] 23:43 – Lucia schreibt „1 Meter“ statt Zentimeter – Adam: Punkt gibt’s nicht wegen falscher Einheit (Spaß), später wiederholt sich das Einheitenproblem (33:34 „174 was? Kartoffeln, Knöpfe?“).
-- [Fakt] 25:57 – Adams Lieblingsspruch bei solchen Spielen: „Alles noch offen!“
-- [Fakt] 26:04 – Adam: „Meine Community hat mich gezwungen, die ganzen (Herr-der-Ringe-)Filme zu gucken, aber trotzdem ist nichts hängen geblieben.“
+- [Fakt] 25:57 – Adam zum Zwischenstand (vier Punkte zu je einem): „Das kann noch werden. Ist alles noch offen. Das ist auch immer mein Lieblingsspruch bei solchen Spielen: alles noch offen.“
+- [Fakt] 26:04 – Einer der Gäste (nicht Adam) zur Frage nach den Hobbits: „Meine Community hat mich gezwungen, die ganzen Filme zu gucken, aber trotzdem ist nichts hängen geblieben.“
 - [Mechanik] 26:36 – Preisgeld der Show: 1. Platz 500 €, 2. Platz 350 €, 3. Platz 150 €.
-- [Gag] 28:27 – Minecraft-Welt nicht komplett erschließbar – Adam: „watch me … ist jetzt meine Lebensaufgabe.“
-- [Fakt] 29:40 – Adam (im Trailer-Gag) „werde jetzt in der Villa auf Teneriffa sitzen und mir den Film gönnen“ (Werbe-Einbindung). [kein Gag: Werbung]
+- [Gag] 28:27 – Eine Minecraft-Welt ganz zu erschließen sei nicht möglich, liest Adam vor. Ein Gast: „Watch me.“ … „Das ist jetzt meine Lebensaufgabe gerade geworden.“
+- [Fakt] 29:40 – Einer der Gäste (nicht Adam, der den Film schon im Kino gesehen hat) will den Film „in der Villa auf Teneriffa“ schauen (Werbe-Einbindung). [kein Gag: Werbung]
 - [Fakt] 32:37 – Stechfrage „Wie groß ist Adam?“ – Antwort 1,74 m (Adam bestätigt 33:58). Leute, die ihn zum ersten Mal sehen: mal „gar nicht so klein wie gedacht“, mal „wirklich klein“.
 - [Fakt] 35:30 – Tom Hardy 1,75 m, „minimal größer als ich“ (Adam).
 - [Mechanik] 36:11 – Challenge 2 „Deal Collector“: 8.500 € fiktives Spielgeld, sechs Sammelobjekte, verdeckte Einzelgebote, höchste Gesamtsumme der ersteigerten Werte gewinnt; Zuschlag gibt einen von Adam gebastelten Taler/Token.
 - [Fakt] 36:59 – Objekte und Werte: Cyberpunk-Display „Tiger Claw“ (300 Stück, 2.000 €), Original-Game-Boy 1989 (169 DM = 86,41 €, geliehen von Sebastian), Ahri-Skin aus dem Faker-Bundle (Meme „500-€-Ahri-Skin“), Garados First Edition Holo PSA 9 (299 €), Omega Seamaster Aqua Terra Damenuhr mit Diamanten (3.600 €), signiertes Messi-Barça-Trikot (1.500 €).
-- [Gag] 43:50 – „Du hast Karpador, der kann nichts außer Platscher auf dem Boden liegen, und daraus wird das größte, schönste Seemonster“ – Garados-Karte ist trotzdem nur 299 € wert.
-- [Gag] 47:55 – Adam kommentiert hörbare Schnitte: „hier ist schon wieder ein Schnitt gewesen“.
+- [Gag] 43:50 – Ein Gast hat 3.400 Euro Spielgeld für eine Garados-Karte geboten, sie ist nur 299 Euro wert: „Du hast Karpador, der kann nichts außer Platscher, auf dem Boden liegen, und daraus wird das größte, fantastischste und schönste Seemonster.“ – „Nur weil du das in die eBay-Beschreibung schreibst, heißt das nicht, dass die Leute mehr für die Karte bezahlen.“
+- [Gag] 47:55 – Nach einem hörbaren Sprung im Bild: „Man könnte fast meinen, hier ist schon wieder ein Schnitt gewesen. Aber wenn jetzt ein Schnitt war, warum hat man das jetzt nicht mit rausgenommen?“
 - [Mechanik] 48:02 – Challenge 3 „Venom Nom Time“: in 90 Sekunden möglichst viele Schokoladen-Pokerchips essen (je 25 Taler), nur Geschlucktes zählt, Mundrest wird gewogen/abgezogen; Gleichstand 10:10 → Stechen „Münze ins Glas schnipsen“ (Sudden Death), dann großes Show-Stechen per Schätzfrage (Laufzeit Venom-Trilogie 319 Min.; Paul 315 gewinnt).
-- [Gag] 48:26 – Ein Gast gibt Adam einen „alten Zehner“ Trinkgeld als „großzügiger Samariter“.
+- [Gag] 48:26 – Ein Gast gibt Adam einen der Pokerchips aus Schokolade als Trinkgeld: „Du hast heute einen guten Job gemacht.“ – „Oh, vielen Dank. Einen Zehner sogar.“ Beim Auszählen kommt er darauf zurück: „Jetzt müssen wir aber natürlich bedenken, dass du mir Trinkgeld gegeben hast, und diesen einen berücksichtigen wir natürlich auch.“ (51:22)
 - [Gag] 49:05 – Adam: Ein Arzt „um die Ecke“ prüfe mit Leuchtstab, ob alles geschluckt ist.
-- [Gag] 55:11 – „Stechen vom Stechen vom Stechen“ – Adam verliert fast den Überblick.
-- [Fakt] 56:10 – Gast lobt: Adam hat „immer so eine beruhigende Aura“.
+- [Gag] 55:11 – Zweimal Gleichstand, und Adam zählt auf: „Deswegen gibt es nach dem Stechen, einem Stechen vom Stechen, jetzt in der letzten Runde einem Stechen und dem aktuellen Stechen, jetzt das große Show-Stechen.“ – „Okay, es kommt doch noch mal zum Stechen-Stechen.“
+- [Fakt] 56:10 – Ein Gast vor der letzten Frage: „Wisst ihr, was einfach schön ist an Adam? Der hat immer so eine beruhigende Aura“ … „und beruhigt dich dabei.“ Der nächste Satz: „Hier könnt ihr jetzt viel Geld verlieren.“
 - [Ort] 58:21 – Ankündigung: Am 12.12. (Release des Videos) mittags Live-Stream bei Christian im Comic-Planet-Laden („wie kleines Kind im Bonbonladen“).
 - [Idee] Durchsage „Alles noch offen!“ bei knappem Rennstand.
 - [Idee] Minispiel „Schätzmeister“: Chat schätzt (z. B. Adams Größe 1,74 m) – Brunnen-Rubrik „Schätzfrage des Tages“.

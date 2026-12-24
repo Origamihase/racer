@@ -1086,15 +1086,15 @@ fssRLdvwYOA|2018-01-11|3:42:15|Fakt|Adams Tages-Highlight: der Bahnhof (Bahnübe
 2jat3eDIIN8|2018-01-18|2:46|Fakt|Mittags 33 Grad; Adam seit 36 Stunden in Südafrika (3:35).
 2jat3eDIIN8|2018-01-18|4:16|Fakt|Adam ist sonst abhängig vom Bahnverkehr und reist meist einen Tag vorher an.
 2jat3eDIIN8|2018-01-18|6:13|Fakt|Seit 1. Januar wird konsequent jeden Tag um 18 Uhr etwas veröffentlicht ("haltet die Augen offen").
-2jat3eDIIN8|2018-01-18|6:52|Fakt|Viele SIM-Karten gekauft (Vodacom = Vodafone-Ableger, MTN, ein weiterer Anbieter; 20 GB, 5 GB, 10 GB, 10 GB mit 365 Tagen Gültigkeit, 14:50); eine Nummer mit vielen Einsen; Datenvolumen "schweineteuer", ca. 250 Euro (9:53) – Quittung wird Sonntag 18 Uhr aufgeschlüsselt.
+2jat3eDIIN8|2018-01-18|6:52|Fakt|Viele SIM-Karten gekauft (Vodacom = Vodafone-Ableger, MTN, ein weiterer Anbieter; 20 GB, 5 GB, 10 GB, 10 GB mit 365 Tagen Gültigkeit, 14:50); eine Nummer hat „fünf Nullen oder so was, zwei Einsen“, der Verkäufer nannte ihn dafür einen Glückspilz (7:12); Datenvolumen "schweineteuer", ca. 250 Euro (9:53) – Quittung wird Sonntag 18 Uhr aufgeschlüsselt.
 2jat3eDIIN8|2018-01-18|12:40|Fakt|Flug 12 Stunden über Dubai; Sitznachbar Manfred (Smalltalk).
 2jat3eDIIN8|2018-01-18|14:17|Fakt|Nur ca. 4:50 Stunden geschlafen wegen Vorbereitung; Klimaanlage ausgemacht.
 2jat3eDIIN8|2018-01-18|18:22|Fakt|Ca. 230 Zuschauer, später 250 "Partypeople" (36:05), 280 (1:05:36), 283 (1:37:34).
-2jat3eDIIN8|2018-01-18|26:14|Fakt|Wasser ist Adams "Lieblingsthema": Wasserkrise Kapstadt ("Day Zero" am 29. April, 39:15), Stauseen bei ca. 27 %, Level 6, ca. 87 Liter pro Person und Tag erlaubt (Transkript unklar), Duschen unter drei Minuten; Deutsche verbrauchen ca. 120 Liter; bei Day Zero 200 Ausgabestellen mit 25 Litern pro Person (39:46); in Niklas' Haus gerade kein Wasser.
+2jat3eDIIN8|2018-01-18|26:14|Fakt|Wasser ist Adams "Lieblingsthema": Wasserkrise Kapstadt ("Day Zero" am 29. April, 39:15), Stauseen bei ca. 27 %, Level 6, nur noch 40 Liter pro Person und Tag erlaubt (28:10), Duschen unter drei Minuten; Deutsche verbrauchen ca. 120 Liter; bei Day Zero 200 Ausgabestellen mit 25 Litern pro Person (39:46); in Niklas' Haus gerade kein Wasser.
 2jat3eDIIN8|2018-01-18|44:50|Fakt|Gespräch über verspätete Reaktion der Politik und Korruption bei Entsalzungsanlagen. [kein Gag]
 2jat3eDIIN8|2018-01-18|41:17|Fakt|Mitte Januar sind in Südafrika die Tage am längsten.
 2jat3eDIIN8|2018-01-18|41:43|Fakt|Sprachen: Englisch, Afrikaans, Xhosa, Zulu; viele sprechen 3–5 Sprachen.
-2jat3eDIIN8|2018-01-18|45:50|Fakt|Niklas erzählt von einem Grenzpolizisten, der Geld verlangte (800 Rand). [kein Gag]
+2jat3eDIIN8|2018-01-18|45:50|Fakt|Niklas erzählt von einem Grenzpolizisten, der erst 1000, dann 800 und am Ende 200 Rand verlangte. [kein Gag]
 2jat3eDIIN8|2018-01-18|55:39|Fakt|Sicherheit: Long Street (bekannteste Partystraße, gefährlich), Überfälle; Adam geht nicht in ein Township, Township-Touren werden kritisch gesehen (58:02). [kein Gag]
 2jat3eDIIN8|2018-01-18|1:02:25|Fakt|Gespräch über Rassismus/Apartheid-Folgen. [kein Gag]
 2jat3eDIIN8|2018-01-18|1:06:29|Fakt|Teure Funkmikros noch nicht abbezahlt.
@@ -1104,7 +1104,7 @@ fssRLdvwYOA|2018-01-11|3:42:15|Fakt|Adams Tages-Highlight: der Bahnhof (Bahnübe
 2jat3eDIIN8|2018-01-18|1:24:21|Fakt|Mieten steigen jedes Jahr um ca. 10 %.
 2jat3eDIIN8|2018-01-18|1:27:21|Fakt|Afrikaans "lekker" heißt einfach gut/toll und wird für alles benutzt („diese Aussicht war lekker“).
 2jat3eDIIN8|2018-01-18|1:31:22|Fakt|Biltong (getrocknetes Fleisch), „erinnert teilweise an Hundefutter, schmeckt aber gut“; Chris hatte für Essen/Probieren gespendet.
-2jat3eDIIN8|2018-01-18|1:36:46|Fakt|Adam: „ich liebe Xylophon“ (seit der zweiten Klasse); Liveband mit Marimbas, ca. 20 Rand Musikaufschlag pro Person (1:37:26).
+2jat3eDIIN8|2018-01-18|1:36:46|Fakt|Adam: „Ich liebe Xylophon.“ … „Seit der zweiten Klasse liebe ich Xylophon.“ Er geht gerade seine „Xylophon-Karriere“ durch, „nur, dass die halt das wirklich draufhaben“. Die Liveband spielt Marimbas, ca. 20 Rand Musikaufschlag pro Person (1:37:26). (Whisper)
 2jat3eDIIN8|2018-01-18|1:39:05|Fakt|Vor sieben Tagen war er noch im verschneiten Auschwitz/Oświęcim.
 2jat3eDIIN8|2018-01-18|1:41:19|Fakt|Parkplatzwächter (Car Guards) überall, Trinkgeld 5–10 Rand; Adam wollte erst „tschüss, Betrüger“ sagen.
 2jat3eDIIN8|2018-01-18|1:43:03|Fakt|Internationaler Führerschein nötig (Namibia, Garden Route).
@@ -1117,7 +1117,7 @@ fssRLdvwYOA|2018-01-11|3:42:15|Fakt|Adams Tages-Highlight: der Bahnhof (Bahnübe
 2jat3eDIIN8|2018-01-18|2:32:37|Fakt|Big Mac in Südafrika ca. 2 Euro (Big-Mac-Index).
 2jat3eDIIN8|2018-01-18|2:33:44|Fakt|Erinnerung an Krakau: eine polnische Verkäuferin verkauft alles in 100 Gramm.
 2jat3eDIIN8|2018-01-18|3:13:32|Fakt|WLAN-Gerät ist heute heiß gelaufen.
-2jat3eDIIN8|2018-01-18|3:35:38|Fakt|Adam tanzt mit der Band, "Dance Moves abgeguckt", wird dabei 200 Rand los.
+2jat3eDIIN8|2018-01-18|3:35:38|Fakt|Nach dem Auftritt der Band in Kapstadt: „Ich habe mir ein bisschen was abgeguckt von den Dance Moves“, für später, „entweder privat oder noch im Stream“. Die Musiker bekamen zusammen 200 Rand, „wir haben sie auch komplett gefilmt“ (3:37:51). (Whisper)
 2jat3eDIIN8|2018-01-18|3:49:30|Fakt|Adam mag keinen übertriebenen amerikanischen Akzent; hat vor ca. zwei Jahren einen Englischkurs am Wall Street Institute in der Kaiserstraße, Frankfurt gemacht.
 2jat3eDIIN8|2018-01-18|3:52:45|Fakt|Vier Stunden Selfiestick gehen auf die Arme.
 2jat3eDIIN8|2018-01-18|3:54:09|Fakt|Dank an den Sprachstudio-Mitarbeiter, der Zuschauerzahl/Equipment meldet und mit dem Adam vorher stundenlang Signal getestet hat; Adam bleibt bis Sonntag.
@@ -3191,13 +3191,13 @@ VGor_yKgVxs|2024-12-12 (Upload)||Fakt|Beschreibung – Adams voller Name laut Be
 VGor_yKgVxs|2024-12-12 (Upload)|4:37|Fakt|Adam hat Venom 3 im Kino gesehen, hatte „zwischendurch eine Niesattacke“.
 VGor_yKgVxs|2024-12-12 (Upload)|5:01|Fakt|Adam: „bei mir läuft dann immer so was schief“, wenn er Dinge anfasst.
 VGor_yKgVxs|2024-12-12 (Upload)|17:57|Fakt|Schätzantworten: One Piece Manga 1997; Hagrid 3,51 m; längster Herr-der-Ringe-Film (Extended) 263 Min.; Knossi ersteigerte Original-Hoverboard aus „Zurück in die Zukunft“ für 143.000 €; Lichtschwertklinge 100 cm; LoL Worlds 2024 Preisgeld 2,25 Mio. $; größte Hobbits (Falbhäute) 120 cm; Minecraft-Welt-Angabe; Venom 3: 328.000 Tickets am ersten Wochenende in Deutschland; Dagobert Ducks Geldspeicher: ein Fenster.
-VGor_yKgVxs|2024-12-12 (Upload)|25:57|Fakt|Adams Lieblingsspruch bei solchen Spielen: „Alles noch offen!“
-VGor_yKgVxs|2024-12-12 (Upload)|26:04|Fakt|Adam: „Meine Community hat mich gezwungen, die ganzen (Herr-der-Ringe-)Filme zu gucken, aber trotzdem ist nichts hängen geblieben.“
-VGor_yKgVxs|2024-12-12 (Upload)|29:40|Fakt|Adam (im Trailer-Gag) „werde jetzt in der Villa auf Teneriffa sitzen und mir den Film gönnen“ (Werbe-Einbindung). [kein Gag: Werbung]
+VGor_yKgVxs|2024-12-12 (Upload)|25:57|Fakt|Adam zum Zwischenstand (vier Punkte zu je einem): „Das kann noch werden. Ist alles noch offen. Das ist auch immer mein Lieblingsspruch bei solchen Spielen: alles noch offen.“
+VGor_yKgVxs|2024-12-12 (Upload)|26:04|Fakt|Einer der Gäste (nicht Adam) zur Frage nach den Hobbits: „Meine Community hat mich gezwungen, die ganzen Filme zu gucken, aber trotzdem ist nichts hängen geblieben.“
+VGor_yKgVxs|2024-12-12 (Upload)|29:40|Fakt|Einer der Gäste (nicht Adam, der den Film schon im Kino gesehen hat) will den Film „in der Villa auf Teneriffa“ schauen (Werbe-Einbindung). [kein Gag: Werbung]
 VGor_yKgVxs|2024-12-12 (Upload)|32:37|Fakt|Stechfrage „Wie groß ist Adam?“ – Antwort 1,74 m (Adam bestätigt 33:58). Leute, die ihn zum ersten Mal sehen: mal „gar nicht so klein wie gedacht“, mal „wirklich klein“.
 VGor_yKgVxs|2024-12-12 (Upload)|35:30|Fakt|Tom Hardy 1,75 m, „minimal größer als ich“ (Adam).
 VGor_yKgVxs|2024-12-12 (Upload)|36:59|Fakt|Objekte und Werte: Cyberpunk-Display „Tiger Claw“ (300 Stück, 2.000 €), Original-Game-Boy 1989 (169 DM = 86,41 €, geliehen von Sebastian), Ahri-Skin aus dem Faker-Bundle (Meme „500-€-Ahri-Skin“), Garados First Edition Holo PSA 9 (299 €), Omega Seamaster Aqua Terra Damenuhr mit Diamanten (3.600 €), signiertes Messi-Barça-Trikot (1.500 €).
-VGor_yKgVxs|2024-12-12 (Upload)|56:10|Fakt|Gast lobt: Adam hat „immer so eine beruhigende Aura“.
+VGor_yKgVxs|2024-12-12 (Upload)|56:10|Fakt|Ein Gast vor der letzten Frage: „Wisst ihr, was einfach schön ist an Adam? Der hat immer so eine beruhigende Aura“ … „und beruhigt dich dabei.“ Der nächste Satz: „Hier könnt ihr jetzt viel Geld verlieren.“
 9CWPPnBUvVs|2024-12-27 (Upload)|0:09|Fakt|Missverständnis im Netz (Drogenanspielung) – tatsächlich Wichtel-Lose. [kein Gag: Drogenbezug]
 qdWj2_4vPBo|2024-12-31||Fakt|Silvester-Stream, Böllerverbotszone.
 ow8tRU17ptg|2024-12-31|1:12|Fakt|Candy Shop hat an Silvester um 19:31 Uhr noch offen; Adams Vorsatz für 2025: nicht so viel Süßes essen; Einkauf „im Wert von 500 €“ fällt aus, weil Filmen verboten ist.

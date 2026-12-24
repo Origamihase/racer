@@ -265,6 +265,7 @@ Bei den Körpermaßen widersprechen sich die Quellen. 2017 sagt Adam „1 Meter 
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=341 · 79,2 kg, „ist auch viel Muskelmasse“
 - 2024-12-08 · https://youtu.be/g8GhTv369OU?t=500 · „Ich habe gedacht, du wärst größer“ – 1,74 m, „short Kings“
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1957 · Stechfrage „Wie groß ist Adam?“ – 1,74 m, von Adam bestätigt
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1186 · über Hagrid, laut Buch 3,51 Meter groß: „Er ist doch einen kleinen Ticken größer als ich.“
 
 ### Haare, Cap, Bart und blaue Augen
 Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht, weil er dann aussehe „wie ein Kinderclown“. Ab etwa 2023 trägt er fast immer eine Cap, die auch sein Erkennungszeichen ist. Den Bart lässt er mal stehen und mal nicht. Gern betont er seine „strahlend blauen Augen“.
@@ -1231,6 +1232,7 @@ Adam spricht „ein bisschen Polnisch“ und führt 2025 sogar ein ganzes Interv
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=4489 · seine Mutter spricht fließend Russisch, hat es den Kindern aber nicht beigebracht: „ich verfluche bis zum heutigen Tage meine Mutter“ (im Scherz) **[kein Gag]**
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=10784 · „Ich hab ja ein bisschen Türkisch gelernt“, so bekommt er im Dönerladen mit, dass der Mitarbeiter dem Chef vom Filmen erzählt
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=13770 · Englischkurs am Wall Street Institute, Kaiserstraße
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=13860 · Kapstadt, der Plan gegen die Kommentare zu seinem deutschen Akzent: „Ich versuche dann alles zu gurgeln jetzt wie Amerikaner. Am Samstag gurgle ich dann einfach alles, und dann klinge ich wie ein Amerikaner.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=12461 · Greifswald, auf Familienfeiern gibt es plattdeutsche Sketche, „und ich verstehe kein Wort“. Das sagt offenbar der Guide, Adam ging es in einer hessischen Exklave genauso: „da habe ich kein Wort verstanden“
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1018 · Lübeck, offenbar Guide Kai: „Ich habe schon die ersten beiden Harry Potter Bücher auf Platt gelesen.“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=7123 · Türkisch versucht, aufgehört
@@ -1681,6 +1683,8 @@ Die Stream-Verzögerung liegt 2017 bei etwa 8 Sekunden, 2018 bei etwa 10. Funkl�
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=4194 · „acht sekunden delay“ zum Chat: Er sagt voraus, was gleich vorgeschlagen wird, „ich zähl runter“, und behält recht
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=3297 · auf Twitch kommt der Stream früher an als auf YouTube, „weil YouTube dekodiert noch, also encodiert“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=2425 · Netz in Elend „nur Notrufe, zwei Striche“, trotzdem „in Full HD“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=2131 · Kapstadt, im Auto: Nach wenigen Metern werde der Empfang „wesentlich besser. Und während ich das sage, gibt es schon Ruckler.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=11805 · Kapstadt, er öffnet seinen eigenen Stream: „Das ist wahnsinnig kurzer Delay. Ich habe gerade den Satz, den ich gerade zu Ende gesprochen habe, habe ich gerade gehört.“ Kurz danach nennt er 5 oder 6 Sekunden
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=744 · Stream-Delay rund 10 Sekunden
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=3929 · sechs Provider gekoppelt, um auf Rügen in Full HD zu streamen
 - 2018-08-15 (Upload) · https://youtu.be/Ekse_kKipRo?t=30 · durchschnittlich 0,27 Mbit/s – „das reicht für gar nichts“

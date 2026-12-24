@@ -101,6 +101,8 @@ Kernwort der frühen Streams. Der Satz „Ich wusste, dass das eskaliert, ich wo
 - 2017-09-28 · https://youtu.be/hsQVikM5sw8?t=489 · „Habt ihr nicht damit gerechnet, dass hier eskaliert wird, oder was?“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=4354 · Gifhorn: „da wird schon geklingelt, weil die wissen, hier ist Eskalation.“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=9497 · ein Reisemagazin sei auch eine Facette, die Hauptfacette aber „immer noch meistens Eskalation“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1556 · Kapstadt, 30 Euro für ein Ziel, das es nicht gibt: „für den Ort Eskalation auf dem famila-Parkplatz in Gifhorn. Auch eine schöne Sache. Da hatte ich ein bisschen Eskalation mit der Polizei.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=14199 · Kapstadt, Bilanz des Abends: „Heute bin ich auf Nummer sicher gegangen. Ich wollte nicht, dass die Kamera beklaut wird. Deswegen war heute nicht ganz so viel Eskalation.“
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=63 · „§ 53 des Eskalationsgesetzes“
 - 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=904 · Outro „bis bald zum nächsten Eskalationsstream“
 - 2023-06-30 · https://youtu.be/zjr7m1sXgDo?t=949 · im Hintergrund gehen Leute eine Treppe hinunter: „Es sind die Leute, die eskalieren natürlich.“ – „Ja, genau, typische Eskalation.“
@@ -513,6 +515,44 @@ Adams Gewohnheit, in Pappkartonhaufen zu springen. Die Urszene ist Darmstadt im 
 - 2024-08-27 · https://youtu.be/8NhQ1MFGqrM?t=0 · Sylt: „Also hier kann man nicht drauf springen, die sind noch prall gefüllt.“
 - insgesamt sind Pappkartons und Papphaufen in 29 Videos zu hören
 
+### „Willst du ein Tic Tac?“: Adams Vorrat und die SIM-Karten
+In vielen Streams der Jahre 2017 bis 2019 hat Adam Tic Tacs dabei und bietet sie Guides, Kameraleuten und Passanten an. In Nürnberg verrät er im Februar 2018, warum er so viele isst: In die leeren Dosen kommen die SIM-Karten, sortiert nach Ländern.
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=550 · Erfurt, Tic Tacs aus einer Tüte für den Chat: „Dann schreibt es auch in den Chat, dann schicke ich euch das. Oder ihr kommt vorbei“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=694 · Erfurt, mitten in einem Spiel: „Warte mal, ich muss mal kurz den Tic Tac ausspucken, wobei, er schluckt den runter. Ich kenne jemand, der schluckt den Tic Tac einfach runter. Das will ich jetzt auch mal probieren.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=10661 · Augsburg, ein Spiel um 10 Euro mit Passanten: „Wir müssen die abwechselnd hochwerfen und auffangen mit dem Mund.“ – „Nee, dann mach ich da nicht mit.“ … „Ich will nix essen eigentlich.“ – „Ach so, du kannst das ausspucken.“
+- 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=6641 · Landshut, er hat sich gerade welche in den Mund gesteckt, „das sind zu viele“, und bietet den Leuten am Straßenrand auch einen an, „also ein frischen“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7463 · Stuttgart, nach der Farbkanone und mit blauen Händen: „Ist das ein Tic Tac?“ – „Ja. Wie viele willst du … Sag stopp.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=11202 · Wilhelmshaven, eine Frage aus dem Chat nach dem Karamellkäse: „Hat Adam wieder Tic Tacs dabei?“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=9923 · Lahnstein, im muffigen Gebäude: „Du hast noch ein frisches Tic Tac drin, dann geht das doch.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=14109 · Lahnstein, eine Stunde später bedankt sich der Begleiter vom Lost Place im Chat: „Danke nochmal für das Tick-Tack, Adam.“ – „Oh, gerne.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=11393 · Kapstadt, im Alleingang mit Selfie-Stick: „Will jemand einen Tic Tac?“ … „Ich wollte nur einen haben, jetzt habe ich zwei.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=11823 · Kapstadt, sieben Minuten später: „Ich muss noch mal trinken, sorry, weil irgendwie steckt mir gerade der Tic Tac im Hals.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=3348 · Nürnberg, zu den Guides: „Dafür, möchtest du einen Tic Tac?“ Er gibt zu, dass er süchtig danach ist
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=3403 · Nürnberg: „Jetzt verrate ich euch, warum ich so viel Tic Tac fresse. Das hat alles praktische Gründe.“ Die Dosen sind beschriftet: „Hier sind SIM-Karten für Polen, hier sind für Südafrika.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=3445 · Nürnberg, der Plan für die nächste Reise: „Dann kann ich noch im Flieger dann mir diese Tic-Tac-Box rausholen, wo das entsprechende Land draufsteht.“
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=9380 · London: „Oh, ich saß auch auf den Tic Tacs, und die haben’s überlebt.“ Danach bietet er welche an
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=5805 · Ingolstadt, die Dose ist fast leer, der Gast darf die Packung behalten: „Da kann man die SIM-Karte immer reintun. Ich beschrifte dir das. Ich habe schon drei Boxen. Eine für Südafrika, die ich niemals benutzen werde“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=565 · Hamburg, der Chat soll raten: „Achtung, ratet mal, was in meinem Rucksack ist. Tick-Tack.“
+- 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=13761 · Mainz, Blick in die Hosentasche: „Oh nein, ich saß auf den Tic Tacs, und die Tic Tacs haben sich ausgekippt.“ … „Eben hatte ich eine gefüllte Tic-Tac-Dose und paar Münzen. Jetzt habe ich paar Münzen und auch Tic Tacs.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=887 · Münster, Entscheidungsspiel: nie wieder Bananensaft oder nie wieder Tic Tacs? „Das ist eine sehr schwierige Frage. Die beantworte ich nicht.“
+- 2019-01-31 · https://youtu.be/DJvHJpLwkvs?t=613 · Genf, der Off-Sprecher: Einer Passantin bietet Adam eins an, obwohl sie den Weg zum Restaurant statt zur Botschaft erklärt hat. „Sie lehnt das Angebot irritiert ab.“
+- https://skylinetv.live/wiki/index.php?title=Tic_Tac · Nürnberg, 5.4.2018: Adam hat eine Riesenbox dabei, die aus mehr als einem Dutzend einzelner Schachteln besteht. Eine Woche später bekommt auf Rügen der spontane Guide Guanin eins, im September in Trier ist die Schachtel für die Guides leer, und in Münster bietet Guide Simon Adam und einer Amateurboxerin eins an
+
+### „Ich liebe Xylophon“: Klicklaute und die Band von Kapstadt
+Am 18. Januar 2018 sendet Adam zum ersten Mal außerhalb Europas, aus Kapstadt. Zwei Dinge lassen ihn und den Chat den ganzen Abend nicht los: die Klicklaute der Sprache Xhosa und die Liveband im Restaurant, deren Marimbas für alle nur „Xylophon“ heißen.
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=5806 · das Restaurant hat Live-Musik: „Ich liebe Xylophon.“ … „Seit der zweiten Klasse liebe ich Xylophon.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=5854 · Umfrage im Chat: „Liebe 283 Leute, liebt ihr Xylophon? Jetzt mal ganz, ganz ehrlich“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=7411 · über die Klicklaute: „Ja, ich dressiere gerne Hunde, und dann mache ich öfter solche Laute, aber die kommen nicht annähernd daran.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=7618 · beim Bestellen: „Klicken tut davon nichts, ne? Dann probier ich das Pap.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=7760 · nach dem ersten eigenen Versuch: „Ich muss zu Hause üben. Da bin ich noch ein Banause.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=7948 · „Ich mach Rap auf dieser Sprache. Oder ich überlasse es irgendeinem anderen. Und dann klackt man zum Beat.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=9696 · „Meinst du, man kann sich Songs wünschen, zum Beispiel Hyper Hyper?“ – „Nein!“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=10492 · er isst schneller, um die Band nicht zu verpassen: „Außerdem möchte ich Xylophone sehen.“ – „Ich glaube, die sind schon fertig.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=11768 · sie sind wieder zu spät: „Die haben wieder Pause, weil ihr so ewig braucht.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=13416 · nach dem Besuch bei der Band: „Das Xylophon, es war so groß.“ … „Ich liebe große Xylophone.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=14004 · Zuschauerfrage zum Bonusstream: „Sehen wir am Samstag dann auch so richtig große Xylophone?“ – „Nee.“ – „Vielleicht sollte ich es einfach versprechen.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=10847 · zwei Tage später, an der Waterfront: „So, ich hab Bock auf ein Xylophon.“ Eine Dreiviertelminute danach steht er vor den Musikern: „Richtig geile Xylophone, ey.“
+
 ### „Das ist mein Selfiestick“: Das Papprohr von Konstanz
 In Konstanz stehen am 18. Mai 2017 überall Kartons und lange Papprohre für die Altpapierabfuhr bereit. Adam steckt mehrere Rohre ineinander, bis das Ganze nach seinen Worten fünf Meter lang ist, und trägt es gut anderthalb Stunden durch die Stadt, über die Schweizer Grenze und wieder zurück. Unterwegs ist es Schranke, Selfiestick, Didgeridoo, Megafon und ein Fall für den Zoll. Zehn Wochen später messen Zuschauer in Stuttgart sein nächstes Rohr daran.
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=3015 · der Fund wird sofort zur Schranke für Passanten: „Oh nein, eine Schranke. Oh nein, ach, sie geht gerade hoch, du darfst durchgehen.“ … „damit kann man noch viele coole Sachen“ machen
@@ -858,6 +898,7 @@ Wer jede Woche woanders live streamt, muss ständig fragen, ob er da filmen darf
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=1514 · München, ein Passant hört, dass die Drehgenehmigung 400 Euro kostet, und will aushelfen: „Ich gebe dir sogar 1000 Euro.“ … „Wollt ihr das haben?“ – „Sehr gerne, ja.“ – „Aber ich brauche es selber.“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=8219 · Gifhorn, Freshmaker fragt, warum er sich die Drehgenehmigungen nicht im Vorfeld holt: „Ganz einfach, mache ich. Und zwar haufenweise.“ Der Waffelladen sagt trotzdem ab: „Darf ich nicht vom Chef.“
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=9665 · Augsburg, nach der Rechnung über 41,70 Euro gibt er 50: „Das ist einfach wegen einer Drehgenehmigung. Da packe ich immer so viel zu.“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=2007 · Kapstadt, auf dem Signal Hill hat gerade ein Ordnungshüter den Dreh beendet, da kommt eine Spende: „Das hilft uns, die Recherche darüber, wo wir eine Permission brauchen oder nicht, weiter auszubauen.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=10436 · Kapstadt: „Ja, cool, dass wir noch keinen Ärger bekommen haben. Weil irgendjemand meinte, hier zu drehen, das needed eine Permission.“ … „Aber ich sehe halt aus wie ein gottverdammter Tourist.“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=6915 · Nürnberg, im LEGO-Laden spielt er die Reise mit Figuren nach: „Ich bin hier in Kapstadt, auf dem großen Berg“ … „Nach meiner Drehgenehmigung fragen.“ … „Give me 1000 Rand.“ … „okay, give me 200 Rand“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=9377 · Bielefeld: „So, jetzt mogeln wir uns ein bisschen in den Bus rein.“ … „Wir drehen einfach mal das Licht aus. Wir tun einfach mal so, als hätten wir schon längst die“ Drehgenehmigung
@@ -1089,6 +1130,7 @@ Gags rund um den Kameramann: Er läuft rückwärts („gehört zum guten Ton“)
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11383 · Adam filmt selbst: „So, wo zoome ich denn jetzt sinnlos hin?“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=9826 · Hannover, ein Zuschauer zählt mit: „Der Kameramann fragt mich gerade, ob 37 Mal viel ist.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6956 · „Ehrenmann, weil du ein ehrenamtlicher Mann bist“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1276 · Kapstadt, Einweisung für den südafrikanischen Kameramann: „dass die Zoom-Eskalation heute natürlich genauso gerne ausbleiben kann wie sonst“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=8249 · Kapstadt, ohne Kameramann: Er stellt die Kamera ab, rennt weg und freut sich beim Zurückkommen über die Zuschauer, „Wow, ihr seid noch da. Cool.“ (2:17:51)
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=2365 · Bielefeld: „Können wir ein bisschen nach links gehen?“ – „Ja, damit Deus gleich gegen die Bank läuft, die hinter ihm ist. Obacht.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=4766 · „gehört zum guten Ton“
@@ -1142,7 +1184,8 @@ Seit 2017/18 behauptet der Chat, die Auslandsstreams seien vor dem Greenscreen g
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=3978 · Reihen bei Sinsheim: „es sieht sehr gefaked aus“ … „wenn ich mich hier vor“ bewege, „dann merkt man auch dass ich mit eingebunden wurde“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=1375 · Hannover, Blick vom Kronsberg: „dein Greenscreen flimmert unten links verräterisch.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3755 · Krakau, der Chat zweifelt an der Kutschfahrt: „Die Fake-Kutsche. Ich sehe genau den Greenscreen, alles Fake.“
-- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=752 · Kapstadt: „dass die leute uns unterstellen“ könnten, sie stünden „vor dem greenscreen“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=752 · Kapstadt, auf dem Signal Hill: „dass die Leute uns unterstellen könnten, wir sind vor dem Greenscreen“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=9933 · Kapstadt, nach zwei Dreiviertelstunden: „Bist du wirklich in Afrika?“ – „Der Verdacht liegt nahe“, dass alle „einfach in Frankfurt neben einem afrikanischen Restaurant“ sitzen
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=1599 · „Malte sagt, das Videomaterial ist aufgenommen.“ … „Hallo, ich bewege meine Lippen zum Text.“
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=369 · Filmstudio Ludwigsburg: „der hat schon vermutet, dass hier unter anderem die Mondlandung gedreht wurde“ … „Aber die Mondlandung war schon das Größte, was wir hier so gedreht haben“
 - 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=688 · „Chris fragt, warum wohnst du eigentlich in einem Greenscreen?“ – „Von jemandem, der als Avatar einen Blackscreen hat.“

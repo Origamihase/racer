@@ -195,6 +195,7 @@ Anfang 2018 nennt er etwa 280 € pro Monat für vier Provider; die Verträge li
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9526 · 2,14 €: „Das ist 2 Sekunden Datenvolumen in der Schweiz.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8819 · 25 € für 4,5–5 GB
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=4828 · 10 € = 40 Minuten Stream **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=602 · Kapstadt, rund 250 Euro für SIM-Karten: „Ich habe die Kontrolle verloren. Weil ich dachte halt, der Mann, der will geben.“
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=985 · Vier Provider, ca. 280 €
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=370 · 1 GB = 27 Minuten Full HD bei 5 Mbit
 - insgesamt 12 Erwähnungen (dazu 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=9132 50 € = halbe Stunde Licht, 2017-10-05 · https://youtu.be/9gUbPeF9DaI „Kampf gegen Datenvolumenkosten“ in der Beschreibung vom 8.11.2017)
@@ -309,8 +310,8 @@ Auf die erste Computerstimme folgen schnell weitere:
 - insgesamt 14 Erwähnungen (dazu 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=419 österreichische Stimme, 2023-06-02 · https://youtu.be/bpzrwyqJ38g?t=634 KI-Alexa-TTS [Marke], 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1494 kleine Box mit KI-Stimmen)
 
 ### Twitch-Sounds: Bits, Spendengeräusch, Soundalerts, Hypetrain
-In der Twitch-Ära lösen Bits Text-to-Speech aus, eingehende Spenden machen ein Geräusch, und über Soundalerts spielt der Chat für Kanalpunkte Sounds ab (Air-Horn, „Kasse“). Schon 2018 gab es einen Alarm-Sound bei größeren Spenden.
-- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1408 · Alarm-Sound bei größeren Spenden (2018)
+In der Twitch-Ära lösen Bits Text-to-Speech aus, eingehende Spenden machen ein Geräusch, und über Soundalerts spielt der Chat für Kanalpunkte Sounds ab (Air-Horn, „Kasse“). Schon 2018 meldete das Sprachstudio größere Spenden mit einem lauten „Alter!“.
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1408 · Kapstadt: Aus dem Sprachstudio kommt ein „Alter!“, und zwar „immer dann, wenn irgendjemand so eskaliert“ und eine größere Spende schickt
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9242 · Malente: Große Spenden meldet die Stimme offenbar mit „Alter, Alter, Alter“. Adam geht sofort nachsehen, „weil Alter-Spenden sind in der Regel immer hoch“. Diesmal sind es 500 Euro
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=230 · Spendengeräusch
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=125 · TTS-Spende mit Bits
@@ -342,6 +343,7 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=10660 · Ludwigsburg, der Kopfhörer ist kurz draußen: „Oh, das ist ganz ungewohnt, wenn man keine Stimme im Kopf hat. Ah, jetzt ist es wieder gewohnt.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=8866 · Making-of: Sprachstudio seit dem 23. März 2017
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=40 · Regie-Setup: API, Tabelle (2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=66), Admin-Chat (2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=114)
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2026 · in der Lieblingsstück-Show: „Wirklich, Regie? Ich höre gerade, ich habe das oft genug erklärt.“ … „Ich bin da auch nur die ausführende Instanz. Andere Leute meinen, das wäre meine Show.“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=352 · Podcast, warum er die Regie braucht: „mir geht oft nicht in den Kopf rein, was da geschrieben wird“. Seine Idee: Schreiben viele „LUL“, spielt ihm eine Automatik „Sitcom-Lacher“ in den Kopfhörer
 - insgesamt 12 Erwähnungen
 
@@ -940,6 +942,15 @@ Im September 2025 läuft das Finale im Freizeitpark mit Rauschbrille, Free Fall 
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1596 · Preisgeld 500/350/150 €
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2171 · „Deal Collector“
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2882 · „Venom Nom Time“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=473 · Lieblingsstück: Adam reicht dem Gast das vergessene Wasser. „Es wirkt für mich sehr sauber.“ … „Oh, das freut mich sehr. Das ist immer der Eindruck, den ich erzeugen wollte.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=566 · Lieblingsstück: Eine Cosplayerin kommt im Kostüm: „Man könnte vielleicht sogar so sagen, dass ich heute mein Lieblingsstück bin.“ – „Oh, du präsentierst dich selbst.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=673 · Lieblingsstück: Die Leute im Studio heißen bei Adam „Offline-Chat“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1407 · Lieblingsstück, über den Kameramann: Er „lässt sich … in diese Richtung nicht beeinflussen. Das stellt unser Notar im Hintergrund sicher.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1611 · Lieblingsstück: „Wann wird man disqualifiziert?“ – „Wenn man regelmäßig die falsche Einheit schreibt.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2207 · Lieblingsstück: 8.500 Euro Spielgeld pro Kopf sind einem Gast zu wenig. „Auch fiktives Guthaben sind Produktionskosten.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=2491 · Lieblingsstück: „Dann kannst du sagen, du hast mit fiktivem Geld den fiktiven Skin ersteigert.“ – „Ja, das ist doch super.“ – „Bei einer fiktiven Show.“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=3311 · Lieblingsstück, die Entscheidung: „nach dem Stechen, einem Stechen vom Stechen, jetzt in der letzten Runde einem Stechen und dem aktuellen Stechen, jetzt das große Show-Stechen“
+- 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=3490 · Lieblingsstück, Siegerehrung: „Ich sehe euch alle bei mir virtuell auf Platz 1, aber nur einer konnte natürlich gewinnen in dieser Show.“
 - 2025-04-02 · https://youtu.be/IVH_07Yz3CE?t=0 · „Quiztaxi“
 - 2025-09-17 (Upload) · https://youtu.be/XfaO0-Ur9kQ?t=0 · Werwolfabend am 25.09.2025
 
