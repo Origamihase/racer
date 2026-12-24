@@ -84,6 +84,7 @@ export class Bodenfarbe {
     this.ziel = ziel;
     this.stellen = new Map(); // Nummer der Stelle → Schlüssel der Gegend
     this.version = null;
+    this.weg = null;
     this.gruen = 1; // Bewuchs am Wagen
     this.summe = new Float64Array(10);
   }
@@ -101,7 +102,9 @@ export class Bodenfarbe {
 
   /** Einmal je Bild: Wagen bei s auf der Fahrt trip. Nur vom Ort abhängig, nicht vom Tempo. */
   update(trip, s) {
-    if (trip.version !== this.version) {
+    // Nach einem Startortwechsel kann der neue Weg dieselbe Versionsnummer haben.
+    if (trip.cur !== this.weg || trip.version !== this.version) {
+      this.weg = trip.cur;
       this.version = trip.version;
       this.stellen.clear();
     }

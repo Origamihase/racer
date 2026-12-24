@@ -14,7 +14,8 @@ import { installDom } from './lib/fakedom.mjs';
 
 installDom();
 const THREE = await import('three');
-const { edges, edgeLen, nodes } = await import('../src/map/graph.js');
+const { edges, edgeLen, nodes, places } = await import('../src/map/graph.js');
+const { Trip } = await import('../src/game/trip.js');
 const { loadLandscape } = await import('../src/map/landscape.js');
 const { GEGENDEN } = await import('../src/world/xxl/gegend.js');
 const { SOMMER } = await import('../src/world/xxl/bodenfarbe-daten.js');
@@ -147,6 +148,32 @@ console.log('3. Fahrt');
   C.update(b, 0);
   ok(da.every((j) => j.farbe.every((v) => v > 0 && v < 1) && j.gruen >= 0 && j.gruen <= 1) && neu.every((v, i) => Math.abs(v - C.jetzt().farbe[i]) < 1e-9), 'vor dem Anfang und hinter dem Ende der Route gilt ihr Rand, und eine neue Route färbt sofort neu');
   ok(WEITE >= 400 && WEITE <= 900, `der Übergang ist ${2 * WEITE} m lang`);
+}
+
+// Der Ortswechsel im Titel startet die Zählung der Wegänderungen wieder von vorn.
+// Bei unveränderter Versionsnummer müssen Matrix und Bewuchs ab dem ersten Bild zum neuen Ort passen.
+{
+  const von = places.find((p) => p.key === 'Erlensee');
+  const nach = places.find((p) => p.key === 'Weingarten');
+  const start = (p) => new Trip({ start: p.node, place: p.i, rng: mulberry32(44) });
+  const feld = () => new Bodenfarbe(new THREE.Matrix3());
+  const bild = (boden, trip) => {
+    trip.update(0, trip.x, 0);
+    boden.update(trip, 0);
+    return [...boden.ziel.elements, boden.gruen];
+  };
+  const ziel = bild(feld(), start(nach));
+  for (const reset of [false, true]) {
+    const boden = feld();
+    const trip = start(von);
+    const alt = bild(boden, trip);
+    const version = trip.version;
+    if (reset) trip.reset(nach.node, nach.i);
+    const neu = reset ? trip : start(nach);
+    const ist = bild(boden, neu);
+    ok(alt.some((v, i) => Math.abs(v - ziel[i]) > 0.01) && version === neu.version, 'Gegenprobe mit zwei verschiedenen Böden bei gleicher Wegversion');
+    ok(ist.every((v, i) => Math.abs(v - ziel[i]) < 1e-9), `Erlensee → Weingarten mit ${reset ? 'Trip.reset' : 'neuem Trip'} zeigt sofort die Bodenfarbe von Weingarten`);
+  }
 }
 
 // --- 4. Nähte ----------------------------------------------------------------------------------------------------------
