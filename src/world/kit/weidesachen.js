@@ -310,7 +310,7 @@ function schoberAus(seg, profil, k = 1, rost = 4) {
   for (let i = 0; i < rost; i++) {
     const x = ((i + 0.5) / rost - 0.5) * 1.9;
     const l = Math.sqrt(1.3 - x * x * 0.7);
-    teile.push(bar([x, 0.3, -l], [x, 0.3, l], 0.07, { seg: seg > 8 ? 6 : 4, cap: true, col: holz, ao: 0 }));
+    teile.push(bar([x, 0.3, -l], [x, 0.3, l], 0.07, { seg: seg > 8 ? 6 : 4, caps: true, col: holz, ao: 0 }));
     for (const s of [-0.7, 0.7]) teile.push(rod(0.075, 0.075, 0.42, { seg: 4, at: [x, -0.1, s * l], col: tone(PAL.wood, 0.55), ao: 0.3, y0: 0, y1: 0.4 }));
   }
   return fuse(teile, huelle);
