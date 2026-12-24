@@ -55,6 +55,11 @@ export default [
           selector: "CallExpression[callee.property.name='chat'] > CallExpression:first-child[callee.name='pick']",
           message: 'Eine Zeile für den Chat holt chatLine(vorrat). pick merkt sich nicht, was eben schon dastand, und derselbe Satz kommt zweimal kurz nacheinander.',
         },
+        // (24.12.2026: Die Lärmschutzwand stand beim Laden mit einer Form ohne jede Angabe da und behielt deren Programm)
+        {
+          selector: ":matches(NewExpression[callee.property.name=/Mesh$/], AssignmentExpression[left.property.name='geometry']) NewExpression[callee.property.name='BufferGeometry'][arguments.length=0]",
+          message: 'Ein Netz ohne Form bekommt leereForm() aus src/world/kit/shapes.js: Ohne Normalen übersetzt three.js ein anderes Programm, und das Material behält es, wenn die richtige Form kommt.',
+        },
       ],
     },
   },

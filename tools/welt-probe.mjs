@@ -22,7 +22,8 @@
 //    Rechner ab; wer die Welt mit Absicht reicher macht, hebt die Grenze im selben Pull Request an und sagt, warum.
 //    Dazu als Meldung ohne Grenze, in einem eigenen Lauf (--facecam): das Cockpit-Bild mit Facecam und Seitenfenster.
 // 5. Bestand: Geometrien, Texturen und Shader-Programme wachsen über die Rundfahrt nicht über ihre Grenzen (was je
-//    Ort oder Abschnitt liegen bleibt, fanden die Audits jedes Mal erst beim Lesen des Codes).
+//    Ort oder Abschnitt liegen bleibt, fanden die Audits jedes Mal erst beim Lesen des Codes). Und kein Programm zeichnet
+//    erst unterwegs zum ersten Mal, auch nicht im Regen und in der Facecam (tools/lib/fassungen.mjs).
 // 6. Freie Sicht: Keine Einblendung des HUD ragt in die Bildmitte oder über ein anderes Teil (tools/sicht-check.js,
 //    die Regel des Eigentümers vom 19.11.2026, am 09.12.2026 bekräftigt: „Während der Fahrt soll nichts in die
 //    Bildschirmmitte.“), im Cockpit und in der Drohnensicht, in sechs Fenstergrößen von 1920 × 1080 bis 667 × 375.
@@ -77,6 +78,8 @@ export const GRENZEN = {
   // gemessen: 0 seit Audit 4 (Befund 5; vorher 14 bzw. 5: Innenraumleuchte, Schattenwerfer, Umgebungsbild), auch über
   // alle Pakete von „Stylized 3D“; bis P10 durfte es 2 sein. Jedes Programm, das erst unterwegs übersetzt wird, ruckelt.
   programmeNeu: 0,
+  // gemessen: 0 seit dem 24.12.2026 (vorher 68). Auch dafür steht das Bild, auf dem Laptop des Eigentümers bis zu 2,1 s
+  fassungenNeu: 0,
 };
 // ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung
 const STUETZ = { hinten: 100, vorn: 300, fehler: 0.4, winkel: 0.006 };
@@ -483,6 +486,7 @@ if (!NUR_BILDER) {
         });
         const fleck = (window.__FLECK = new T.Mesh(new T.PlaneGeometry(1, 1), mat));
         fleck.frustumCulled = false;
+        fleck.userData.probe = true; // (tools/lib/fassungen.mjs)
         fleck.renderOrder = 1e6;
         __MA.scene.add(fleck);
       });
@@ -576,6 +580,12 @@ if (!NUR_BILDER) {
     return [...aus];
   });
   ok(!doppelt.length, `Durchsichtiges mit zwei Seiten ohne forceSinglePass: three.js zeichnet es in jedem Bild zweimal und sucht dafür zwei Programme neu – ${doppelt.join(', ')}`);
+}
+// --- 5. Erste Zeichnungen: über alles, was oben im Bild war ----------------------------------------------------------
+if (!NUR_BILDER) {
+  const erst = await s.neueFassungen();
+  ok(erst.length <= GRENZEN.fassungenNeu, `${erst.length} Shader-Programme zeichnen erst unterwegs zum ersten Mal (Grenze ${GRENZEN.fassungenNeu}), beim Laden fehlen sie (main/aufwaermen.js):\n${erst.slice(0, 12).map((x) => `    ${x}`).join('\n')}`);
+  console.log(`Erste Zeichnungen: ${erst.length} unterwegs`);
 }
 ok(!s.fehler.length, `Die Seite meldet Fehler:\n    ${s.fehler.slice(0, 8).join('\n    ')}`);
 await s.zu();

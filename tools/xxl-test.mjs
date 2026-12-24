@@ -487,6 +487,15 @@ const wall = {};
   globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
   const { Scenery } = await import('../src/world/scenery.js');
   const sc = new Scenery({ add() {} });
+  // Schon vor ihrer Form tragen Wand und Pfosten dieselben Angaben je Ecke wie danach: Das Laden übersetzt ihr Programm mit
+  // ihnen (warmSamples), und das Material behält es. Bis zum 24.12.2026 war es eins ohne Normalen, ohne Versatz der Schatten
+  {
+    const neu = sc.makeNoiseWall();
+    const angaben = () => neu.children.map((o) => Object.keys(o.geometry.attributes).sort().join(' ')).join(', ');
+    const vorher = angaben();
+    neu.userData.shape([[0, 60, true, true]], 30);
+    ok(vorher === angaben(), `Lärmschutzwand: Vor ihrer Form trägt sie andere Angaben je Ecke (${vorher}) als danach (${angaben()})`);
+  }
   let k = 3;
   while (!sc.hasWall(k)) k++;
   const built = [];
