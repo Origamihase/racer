@@ -225,8 +225,10 @@ const SCHLIMMER = 'Also es gab schon mal schlimmere Mitleidskäufe, finde ich.';
  * einen Mitleidskauf durch.“; game/marktkauf.js): was dabei gesprochen wird, je Einkauf in data-funde.js (EINKAEUFE, laden
  * 'weihnachtsmarkt', sein Text t). Jeder Satz ist wirklich so gefallen, meist an dem Stand, an dem Adam genau das gekauft
  * hat. rede: vor dem Kauf, je Satz wer ('adam' oder 'stand': die Leute dort) und was; dazu: Mini Adam, wenn er es in die
- * Kamera hält. „…“ steht, wo der echte Satz weitergeht (eine Marke, ein halber Satz). ding: was er in der Hand hat
- * (models/mitbringsel.js). Was der Chat dazu schreibt (c in EINKAEUFE), wiederholt keinen dieser Sätze.
+ * Kamera hält: Das gilt den Zuschauern, und die duzt er (der Eigentümer, 24.12.2026: „Adam duzt natürlich“). Am Stand
+ * hat er oft gesiezt, solche Sätze gehören in rede. „…“ steht, wo der echte Satz weitergeht (eine Marke, ein halber
+ * Satz). ding: was er in der Hand hat (models/mitbringsel.js). Was der Chat dazu schreibt (c in EINKAEUFE), wiederholt
+ * keinen dieser Sätze.
  */
 export const MARKT_SZENE = {
   // rJJsTw6PGz8 4:21
@@ -275,17 +277,18 @@ export const MARKT_SZENE = {
   'eine Handvoll Lose': { ding: 'lose', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
   // rJJsTw6PGz8 4:09, QFg1HIviH9Q 5:55
   'drei Würste': { ding: 'wuerste', rede: [['adam', 'Ein Stand für Mitleidskäufe.']], dazu: 'Ich würde diese drei Würste verschenken.' },
-  // f5Xm8FcgHcM 10:24, 11:04
-  'eine Postkarte': { ding: 'postkarte', rede: [['adam', 'Guck mal da, wie schön, oder?']], dazu: 'Ich dachte, ich schenke Ihnen das einfach mal.' },
+  // f5Xm8FcgHcM 10:24, 10:28 (am Fotoautomaten; „ich schenke Ihnen das einfach mal“, 11:04, galt den Leuten auf der Karte)
+  'eine Postkarte': { ding: 'postkarte', rede: [['adam', 'Guck mal da, wie schön, oder?']], dazu: 'Kein Grußtext, ist mir zu teuer.' },
   // Ku4PjFMt8CM 10:24, 10:26
   'eine Schneekugel': { ding: 'schneekugel', rede: [['adam', 'Da weiß ich gar nicht, wo ich mich entscheiden soll.'], ['stand', 'Kommt drauf an, Geschmäcker sind verschieden.']], dazu: SCHLIMMER },
   // nhZaoI9wXOE 12:12
   'Rettich-Mandeln': {
     ding: 'rettich', rede: [['adam', 'Rettichgeschmack-Mandeln gibt es.']], dazu: 'Das würde mich ja mal interessieren.',
   },
-  // 5UPO34y5bkY 20:41, 20:45, 20:50
+  // 5UPO34y5bkY 20:41, 20:44, 20:50, 21:07
   'eine Bananenwaffel': {
-    ding: 'waffel', rede: [['adam', 'Hallo, ich hätte gerne eine Waffel …'], ['stand', 'Keine mehr.'], ['adam', 'Ja, nehm ich Banane …']], dazu: 'Wollen Sie, dass ich durchstreiche?',
+    ding: 'waffel', rede: [['adam', 'Hallo, ich hätte gerne eine Waffel …'], ['stand', 'Keine mehr.'], ['adam', 'Wollen Sie, dass ich durchstreiche?']],
+    dazu: 'Ja, aber es sieht doch geil aus.',
   },
   'einen Waffel-Crêpe': { ding: 'crepe', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
 };

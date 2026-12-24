@@ -4,7 +4,7 @@
 // src/scenes/marktkauf.js zeigt sie, gesprochen wird, was in MARKT_SZENE steht (src/data-weihnachtsmarkt.js).
 //
 //   1. Texte: Zu jedem der 22 Einkäufe gibt es die Szene, mit Mitbringsel und Sätzen, die man vorlesen kann. Was gesprochen
-//      wird, schreibt der Chat nicht noch einmal.
+//      wird, schreibt der Chat nicht noch einmal. In die Kamera siezt Mini Adam niemanden.
 //   2. Parklücke: In jedem der 33 Orte, als Durchfahrt und als Startort, beginnt die Szene in der Lücke und nur dort. Der
 //      Rand sagt sie rechtzeitig an, im Ort des Navi-Ziels erst nach dem Brunnen. Zwischen den parkenden Autos kommt der
 //      Wagen hinein und wieder hinaus, ohne eines zu berühren, auch rückwärts.
@@ -72,6 +72,8 @@ for (const e of einkaeufe) {
     // vorlesen kann man nur Buchstaben und kleine Zahlen; im Untertitel stehen höchstens zwei Zeilen
     ok(text.length >= 3 && text.length <= 80 && !/["€%&/()„“»«]|\p{Extended_Pictographic}/u.test(text) && /[.?!…]$/.test(text), `„${text}“ lässt sich schlecht vorlesen`);
   }
+  // in die Kamera spricht er zu den Zuschauern, und die duzt er; gesiezt wird nur, wer am Stand steht
+  ok(!/\b(Sie|Ihnen|Ihre[mnrs]?)\b/.test(szene.dazu), `„${e.t}“: Mini Adam siezt die Zuschauer: „${szene.dazu}“`);
   // der Chat wiederholt nicht, was eben gesprochen wurde, und es bleibt genug, was er dazu sagen kann
   const worte = saetze.map(([, text]) => text);
   ok(!doppelt(e.c, worte), `„${e.t}“: Der Chat wiederholt „${e.c}“`);
