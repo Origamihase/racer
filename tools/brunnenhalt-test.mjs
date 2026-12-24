@@ -5,10 +5,10 @@
 // Daneben schnitten die Fahrten 763-mal die Spitze ab, zeigten 1 267-mal den Wagen und 49-mal eine Laterne vor dem
 // Brunnen, 5 131-mal einen Wandbrunnen von der Seite oder von hinten; 206 Standbilder entstanden im Wagen.)
 //   1. Jede Fahrt „nur Brunnen“: kein Wagen im Bild, keine Laterne davor, die Vorderseite zu sehen, die Spitze im Bild.
-//   2. Standbilder fürs Album: Kamera außerhalb des Wagens, der Brunnen im Bild, vorn und tief ohne den Wagen.
+//   2. Standbilder fürs Album: Kamera außerhalb des Wagens, der Brunnen im Bild, immer ohne den Wagen.
 //   3. „Wo ist Walte?“: Seine Folge zeigt ihn an jedem Ort mindestens zur Hälfte, und er steht frei am Bordstein.
 import { readFileSync } from 'node:fs';
-import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { Box3, Frustum, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -46,6 +46,11 @@ const { city, fountains } = (() => {
   return { city: c, fountains: c.fountains };
 })();
 const summe = { halte: 0, walte: 0, platz: {} };
+// Bei steilem Blick nach unten kann die vordere Ecke des Wagens unten ins Bild ragen,
+// obwohl sein Winkel von oben gesehen außerhalb liegt (Waldbreitbach). Alle vier Bildränder prüfen.
+const kamera = new PerspectiveCamera(45, 16 / 9, 0.1, 3200);
+const bild = new Frustum();
+const wagenBox = new Box3(new Vector3(-1.12, 0, -2.45), new Vector3(1.12, 1.5, 2.45));
 
 /** So hoch steht der höchste Punkt des Brunnens im Bild (1: am oberen Rand); bis 16 m wie tvShots, Genf darf hinaus. */
 function spitzeImBild(s, u, punkte) {
@@ -115,8 +120,19 @@ for (const p of places) {
       if (pos[1] < 1.5) ok(Math.abs(pos[0]) > 0.95 || Math.abs(pos[2]) > 2.4, `${im}: Die Kamera steht im Wagen`);
       const mitte = winkel(Math.atan2(f.x - pos[0], f.z - pos[2]) - Math.atan2(look[0] - pos[0], look[2] - pos[2]));
       ok(mitte < quer(fov) - 5, `${im}: Der Brunnen steht ${mitte.toFixed(0)}° neben der Bildmitte`);
-      if (kind === 'vorn' || kind === 'tief') ok(carOff(pos, look) > quer(fov), `${im}: Der Wagen steht im Bild`);
-      if (eins && kind !== 'dreiviertel') {
+      ok(carOff(pos, look) > quer(fov), `${im}: Der Wagen steht im Bild`);
+      if (['Worms', 'Arles', 'Leipzig'].includes(p.name) && kind !== 'tief') {
+        const y = spitzeImBild({ a: pos, b: pos, look, fov }, 0, oben);
+        ok(y <= 1, `${im}: Spitze über dem Bildrand (${y.toFixed(2)})`);
+      }
+      kamera.fov = fov;
+      kamera.updateProjectionMatrix();
+      kamera.position.fromArray(pos);
+      kamera.lookAt(...look);
+      kamera.updateMatrixWorld();
+      bild.setFromProjectionMatrix(new Matrix4().multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
+      ok(!bild.intersectsBox(wagenBox), `${im}: Eine Ecke des Wagens ragt ins Bild`);
+      if (eins) {
         const seite = winkel(Math.atan2(pos[0] - f.x, pos[2] - f.z) - sq.heading);
         ok(seite < 81, `${im}: ${seite.toFixed(0)}° neben der Vorderseite`);
       }

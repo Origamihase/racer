@@ -758,26 +758,26 @@ pybrIitrUk8|2017-07-27|3:47:16|Fakt|Dank an einen Herrn, der die Drehgenehmigung
 M79r0QA5ZJU|2017-08-03||Fakt|Beschreibung – Format „JEDEN Donnerstag 18–22 Uhr LIVE von woanders, immer wofür ihr abstimmt“; Infos und Unterstützung über skylinetv.live.
 M79r0QA5ZJU|2017-08-03||Fakt|Beschreibung – Am Anfang gab es Mikrofonprobleme, laut Beschreibung „für die nächsten Streams behoben“.
 M79r0QA5ZJU|2017-08-03|7:34|Fakt|Adam wundert sich, dass Sparkassen regional getrennt sind (Überweisungen dauern teils drei Tage).
-M79r0QA5ZJU|2017-08-03|17:07|Fakt|Wetter.com meldete 0 Prozent Regenwahrscheinlichkeit, andere Seiten 50 Prozent.
-M79r0QA5ZJU|2017-08-03|28:07|Fakt|Adam erzählt, dass er drei Monate kein Internet hatte; der Telekom-Techniker kam dreimal vergeblich; als Kulanz bekam er weniger als zehn Euro.
+M79r0QA5ZJU|2017-08-03|17:07|Fakt|Wetter.com meldet für den Abend 0 Prozent Regenwahrscheinlichkeit. Eine andere Seite nannte morgens 50 Prozent für den ganzen Abend, aber in der stündlichen Ansicht galt: „Und bei jeder Uhrzeit stand 0 %.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|28:07|Fakt|Guide Patrick (nicht Adam) erzählt am Mikrofon, dass er zwei Monate kein Internet hatte, weil ein Computerwurm das Kundensystem seines Anbieters lahmgelegt hatte. Der Techniker kam zweimal nicht, beim dritten Mal klappte es. Aus Kulanz habe es nicht einmal zehn Euro gegeben. (Whisper) [kein Gag]
 M79r0QA5ZJU|2017-08-03|30:39|Fakt|Adam hat eine Konfettikanone dabei; die Farbbeutel aus der Stuttgart-Folge der Vorwoche waren „eine Riesensauerei“, die blaue Farbe ging nicht ab. Die übrigen Farbbeutel sind dreifach in Folie gewickelt im Rucksack.
 M79r0QA5ZJU|2017-08-03|33:15|Fakt|Seit letzter Woche ist „das Verhältnis zwischen mir und dem Chat ziemlich angespannt“ (Streit um ein Spiel, bei dem man Schwerter in ein Fass steckt).
 M79r0QA5ZJU|2017-08-03|1:03:37|Fakt|„Nicht wundern, das Mikrofon halte ich immer so tief, weil es so gut eingestellt ist.“
-M79r0QA5ZJU|2017-08-03|1:06:04|Fakt|Adam hat sich Karten mit Spielen und Orten vorbereitet.
-M79r0QA5ZJU|2017-08-03|1:10:40|Fakt|Den Minigolfplatz hat Adam vorher telefonisch angefragt; der Mann am Telefon sagte zu.
-M79r0QA5ZJU|2017-08-03|1:25:51|Fakt|Der Chat feiert einen alten VW-Bulli.
-M79r0QA5ZJU|2017-08-03|1:26:02|Fakt|Zwischenstand: 235 Zuschauer.
+M79r0QA5ZJU|2017-08-03|1:06:04|Fakt|Adam hat für diesen Stream eine eigene Karte mit allen Zielen angelegt. Sie heißt „SkylineTV Bad Kreuznach“, „weil ich mir schon dachte, dass meine Guides keine Ahnung haben“. Eine Offline-Karte hat er auch dabei. – „Oh, ich auch, aber meine läuft irgendwie ab in zwei Tagen schon.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|1:10:40|Fakt|Für den Abend hatte Adam auch eine Tennishalle angefragt. Der Mann am Telefon habe sich gewundert: „Morgen zwischen 20 und 22 Uhr wollen Sie kommen? Da ist doch gar keiner mehr da.“ Genau das war der Plan, sie wollten niemanden stören. (Whisper) (Den Minigolfplatz hatte er am Vortag angerufen, 2:04:55.)
+M79r0QA5ZJU|2017-08-03|1:25:51|Fakt|Der Chat feiert den alten VW-Bulli, der gerade vorbeigefahren ist. Adam wäre ihm fast hinterhergerannt: „Ich hätte ihn zu einem Interview bewogen.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|1:26:02|Fakt|Zwischenstand: 237 Zuschauer (die Untertitel verstehen 235). „Das ist viel.“ (Whisper)
 M79r0QA5ZJU|2017-08-03|1:30:35|Fakt|Anrufe über Skype hat Adam „konsequent abgeschafft“.
 M79r0QA5ZJU|2017-08-03|1:35:35|Fakt|Der Chat wünscht sich, dass Adam dem Hund einen Trick beibringt.
 M79r0QA5ZJU|2017-08-03|1:37:09|Fakt|Adam macht das Format nach eigener Aussage seit Anfang des Jahres; früher hat er die Folgen aufgenommen und zusammengeschnitten.
-M79r0QA5ZJU|2017-08-03|1:51:31|Fakt|Danach schneidet Adam die Aufzeichnung zusammen.
-M79r0QA5ZJU|2017-08-03|2:42:52|Fakt|Technik: Das Setup nutzt 13 Karten (LTE-Bündelung); ein Ausbau würde mehrere Tausend (Basis 3.500–4.500) plus 300 Euro für LTE-Sticks kosten.
-M79r0QA5ZJU|2017-08-03|2:43:41|Fakt|Minigolf für alle kostet etwa 20 Euro.
-M79r0QA5ZJU|2017-08-03|2:45:35|Fakt|Der Bootsverleih durfte nach 18 Uhr eigentlich kein Boot mehr vermieten; nach einem Anruf beim Chef („eine Produktion mit Kameramann“) ging es doch. Adam: Wenn man „ich komme vom Fernsehen“ sagt, macht das Eindruck.
-M79r0QA5ZJU|2017-08-03|2:56:47|Fakt|Die Minigolfbetreiber lassen die Gruppe extra länger spielen; Adam bedankt sich mit dem Kauf vieler Getränke.
-M79r0QA5ZJU|2017-08-03|3:06:23|Fakt|Adam über sich: „Privat bin ich nicht so lebhaft“, eher zurückhaltend; er mag es nicht, wenn jemand in doppelter Geschwindigkeit redet.
-M79r0QA5ZJU|2017-08-03|3:22:32|Fakt|Mit 13 SIM-Karten hat man fast immer irgendeinen Provider; bei Sinsheim gab es nur EDGE; 3:25:17 Vodafone soll in Gelbensande LTE haben.
-M79r0QA5ZJU|2017-08-03|3:40:34|Fakt|Eine Anwohnerin beschwert sich vom Balkon und telefoniert mit der Polizei; Adam versteckt sich „vor Schreck vor der Frau“ (3:43:00). [kein Gag] (Spott über Privatperson)
+M79r0QA5ZJU|2017-08-03|1:51:31|Fakt|Nach jedem Stream schneidet Adam die Aufzeichnung noch zusammen: „Allein dieses Zusammenschneiden kostet halt immer ungefähr das Dreifache von der Streamzeit.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|2:42:52|Fakt|Ginge der Stream über LTE auch in 4K? Theoretisch ja: Adam müsste „drei, vier Kabel ersetzen und eine Box“ und Platz für vier weitere LTE-Sticks schaffen. Heute hat er „momentan drei SIM-Karten, eigentlich mit zwei stabilen Netzen“. Geschätzte Kosten: 3.000 bis 4.500 Dollar für die Technik, dazu etwa 300 Euro für die Sticks. (Whisper)
+M79r0QA5ZJU|2017-08-03|2:43:41|Fakt|„Was kostet der Spaß?“, will der Chat wissen. – „Ach so, jetzt dieser Minigolf-Spaß oder der 4K-LTE-Stream?“ Minigolf für alle kostet „ungefähr 20 Euro“. (Whisper)
+M79r0QA5ZJU|2017-08-03|2:45:35|Fakt|Der Bootsverleih durfte nach 18 Uhr eigentlich kein Boot mehr vermieten. Adam rief noch einmal den Chef an, es gehe um „eine Produktion mit Kameramann“. – „Ach so, Sie sind vom Fernsehen.“ Dann ging es. Ob es auch Katrin beeindrucken würde, wenn er sagt, er arbeite beim Fernsehen? – „Nein.“ (2:46:08) (Whisper)
+M79r0QA5ZJU|2017-08-03|2:56:47|Fakt|Um neun schließt der Minigolfplatz eigentlich. Der Chef ist aber extra gekommen: „Der Platzwart, der bis neun Uhr Dienst hat, ist weg, den habe ich weggeschickt. Und habe gesagt, ihr könnt spielen, solange ihr wollt.“ Adam will sich mit dem Kauf vieler Getränke bedanken. (Whisper)
+M79r0QA5ZJU|2017-08-03|3:06:23|Fakt|Die Geschwister sagen, ihre Familie sei lebhaft, „so wie du“. Adam: „Ja, wobei, ich bin privat nicht so lebhaft. Das ist halt das Ding. Da bin ich andersrum.“ Als Guide wäre er „wahrscheinlich auch, keine Ahnung, etwas zurückhaltender“. Sich in den Vordergrund zu drängen und in doppelter Geschwindigkeit weiterzureden, während der andere längst etwas sagen möchte, lässt er privat bleiben. (Whisper)
+M79r0QA5ZJU|2017-08-03|3:22:32|Fakt|„Ich werde ja immer positiv überrascht, in welchen Käffern das LTE gibt mit irgendeinem Provider.“ Mit drei SIM-Karten habe man „immer mit irgendeinem Glück“. In Reihen bei Sinsheim war T-Mobile fast tot, dafür gab es gutes LTE bei Vodafone (die Untertitel machten aus den drei Karten 13). (Whisper)
+M79r0QA5ZJU|2017-08-03|3:40:34|Fakt|Einer Anwohnerin ist die Knallerei zu viel, sie telefoniert auf ihrem Balkon. Es ist „8 vor 10“ (3:40:26), und Adam will nur noch zehn Minuten weitermachen: „Also wir haben keine großen Knaller oder sowas.“ Versteckt hat er nicht sich, sondern das Feuerzeug: „Das habe ich vor Schreck vor der Frau versteckt.“ (3:43:02) (Whisper) [kein Gag]
 gApC7YX2PwI|2017-08-03||Fakt|Beschreibung – „In Bad Kreuznach standen Katrin und Patrick zur Verfügung. Mit ihnen eskalierte Adam bei Spielen, Minigolf und einer völlig legalen Knallerei.“
 1Nlgg8Q7lFk|2017-08-10||Fakt|Beschreibung – Die komplette Aufzeichnung mit Chat-Wiedergabe gibt es auf skylinetv.live („aufzeichnung-mit-chat-anschauen“).
 1Nlgg8Q7lFk|2017-08-10|4:39|Fakt|„Wir sind im Wald mit 250 Leuten und wir streamen in HD.“

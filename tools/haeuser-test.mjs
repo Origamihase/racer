@@ -102,8 +102,9 @@ function ueberDieKante(g, w) {
 const city = createCityKit(W);
 // die schlanken Hinterhäuser der Stadttiefe (B9b, town.js addHinter, haus-bau.js hinterhaus): Vor B8 gab es sie nicht,
 // also zählen sie nicht ins Budget gegen VORHER (ihr eigenes prüft stadttiefe-test); kaputte Lagen und der Index werden
-// auch bei ihnen geprüft
-const nachB8 = (name) => name.startsWith('hinter');
+// auch bei ihnen geprüft. Ebenso die Häuser und Türme der Großstädte (24.12.2026, stadthaus.js und hochhaus.js; Budget in
+// grossstadt-test)
+const nachB8 = (name) => /^(hinter|hoch)/.test(name) || /-gross(-eck[rl])?$/.test(name);
 const je = {};
 for (const name of city.town.list()) {
   const kind = city.info(name).kind;
@@ -112,9 +113,9 @@ for (const name of city.town.list()) {
   const fern = city.town.geo(name, true);
   ok(kaputt(nah) + kaputt(fern) === 0, `${name}: ungültige Lagen`);
   const kante = Math.max(ueberDieKante(nah, city.info(name).w), ueberDieKante(fern, city.info(name).w));
-  // (am Wartehäuschen gehört der Mast mit dem Haltestellenschild daneben)
-  ok(kante < 0.02 || name === 'busShelter', `${name}: ein Fassadenteil (Fensterladen?) steht ${(kante * 100).toFixed(0)} cm über die Hauskante`);
-  const p = nachB8(name.split('@')[0]) ? { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 } : (je[kind] ??= { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 });
+  // (am Wartehäuschen gehört der Mast mit dem Haltestellenschild daneben, am Eckhaus einer Großstadt der Eckturm)
+  ok(kante < (/-eck[rl]$/.test(name) ? 0.9 : 0.02) || name === 'busShelter', `${name}: ein Fassadenteil (Fensterladen?) steht ${(kante * 100).toFixed(0)} cm über die Hauskante`);
+  const p = nachB8(name) ? { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 } : (je[kind] ??= { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 });
   p.n++;
   p.nah += tris(nah);
   p.fern += tris(fern);

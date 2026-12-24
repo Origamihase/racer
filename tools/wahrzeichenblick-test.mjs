@@ -6,7 +6,7 @@
 // einen kleinen Tiefenpuffer, ohne Grafikkarte):
 //   1. Was hinter der ersten Häuserzeile steht (Hinterhäuser, ihre Bäume, Glastürme), nimmt keinem Wahrzeichen mehr als ein paar
 //      Bildpunkte von dem, was man ohne sie sähe, die Bäume allein so gut wie nichts. Eine Gasse, an deren Ende deshalb kein
-//      Giebelhaus stehen kann, gibt es dort nicht: Sie endete im Leeren.
+//      Giebelhaus stehen kann (Großstadt: hinterHoch2), gibt es dort nicht: Sie endete im Leeren.
 //   2. Von der besten Stelle aus sieht man das Wahrzeichen zum größten Teil, die Häuserzeile verdeckt wenig.
 //   3. Steht das Hauptstück nicht in der Mitte (info.mitte: das Schloss am Hang, die Buchstaben, der Leuchtturm vor dem Strand),
 //      dann sieht man dieses Stück.
@@ -36,6 +36,8 @@ const [B, H] = [128, 72];
 const BRENN = H / 2 / Math.tan((58 * Math.PI) / 360);
 const NEIGUNG = Math.atan(2.3 / 23.2);
 const HAUS = new Set(['village', 'shop', 'town', 'city', 'region']);
+// womit eine Querstraße endet (layout.js TIEFE.giebel): in der Stadt ein Giebelhaus, in der Großstadt ein sechsgeschossiges Haus
+const GIEBEL = new Set(['hinterGiebel', 'hinterHoch2']);
 const tief = new Float32Array(B * H);
 const wer = new Uint8Array(B * H);
 
@@ -151,7 +153,7 @@ for (const p of places) {
       beste = Math.max(beste, da[0] / ganz[0]);
       if (ganz[1]) stueck = Math.max(stueck, da[1] / ganz[1]);
     }
-    const leer = (plan.tiefe?.quer ?? []).filter((q) => q.side < 0 && q.u > l.view - 60 && q.u < l.u + 40 && !plan.items.some((i) => i.name === 'hinterGiebel' && i.x < STREET.curbL && Math.abs(i.z + q.u) < 0.2)).length;
+    const leer = (plan.tiefe?.quer ?? []).filter((q) => q.side < 0 && q.u > l.view - 60 && q.u < l.u + 40 && !plan.items.some((i) => GIEBEL.has(i.name) && i.x < STREET.curbL && Math.abs(i.z + q.u) < 0.2)).length;
     werte.push({ was: `${p.name}, ${l.name}`, beste, stueck, leer, laub: ohne ? 1 - laub / ohne : 0, weg: ohne ? 1 - mit / ohne : 0 });
   }
 }

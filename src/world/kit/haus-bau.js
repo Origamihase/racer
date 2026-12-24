@@ -160,15 +160,16 @@ const SHOPS = {
 };
 
 /** So breit ist das Schild key über einem Laden der Breite w (0,52 m hoch, dazu 3 cm Rand). */
-const schildBreite = (w, key) => Math.min(w - 0.5, 0.52 * atlasAspect(key));
+export const schildBreite = (w, key) => Math.min(w - 0.5, 0.52 * atlasAspect(key));
 
 /**
  * Ladenfront über die ganze Hausbreite w (Wandebene z = 0): Sockel, Schaufenster, verglaste Tür, Schild, Markise.
  * y0 = Oberkante des Haussockels. o.gang = { z, y }: Vor der Wand liegt ein Laubengang, seine Straßenseite bei z, sein
  * Sturz ab der Höhe y. Das Schild hängt dann dort: An der Wand dahinter standen Bögen und Pfeiler vor der Schrift.
- * o.zeichen: wo das Ladenzeichen hängt (house). Gibt zurück, wie weit die Front nach vorn übersteht.
+ * o.zeichen: wo das Ladenzeichen hängt (house) · o.fall: so weit fällt die Markise nach vorn ab. Gibt zurück, wie weit die
+ * Front nach vorn übersteht.
  */
-function shopFront(b, w, key, y0, o = {}) {
+export function shopFront(b, w, key, y0, o = {}) {
   const { G } = b;
   const shop = SHOPS[key] || {};
   const doorW = 1.0;
@@ -190,7 +191,7 @@ function shopFront(b, w, key, y0, o = {}) {
   b.at(0, 0, vor, 0, () => b.board(0, o.gang ? o.gang.y - 0.01 : y0 + 2.62, schildBreite(w, key), key));
   let over = vor + 0.1;
   if (shop.awn >= 0 && o.awning !== false) {
-    b.awning(wc, y0 + 2.5, ww + 0.3, 1.05, 0.42, PAL.awning[shop.awn]);
+    b.awning(wc, y0 + 2.5, ww + 0.3, 1.05, o.fall ?? 0.42, PAL.awning[shop.awn]);
     over = Math.max(over, 1.1);
   }
   if (shop.icon) {
@@ -1090,6 +1091,16 @@ export function hinterhaus(b, p) {
       if (floors <= 3) G.rect(x, y + wh - 0.1, 0.024, ww, 0.1, FENSTER.laibung, { k: 0.9, glas });
     }
   }
+  // p.seiten: so viele Fenster je Geschoss auch in beiden Seitenwänden, ab dem ersten Stock (Großstadt: Man sieht sie vom
+  // Fluss und vom Platz)
+  if (p.seiten) for (const s of [-1, 1]) b.at((s * w) / 2, 0, -d / 2, (s * Math.PI) / 2, () => {
+    for (let f = 1; f < floors; f++) for (let i = 0; i < p.seiten; i++) {
+      const x = -d / 2 + (d / p.seiten) * (i + 0.5);
+      const y = base + f * fh + fh * 0.3;
+      const was = fuellung(i + s + 2, f);
+      G.rect(x, y, 0.02, ww, wh, was, { g: [1.2, 0.75], licht: licht(x + s, y, was), glas: b.fensterWahl(x, y) });
+    }
+  });
   // Dach
   const oe = 0.45;
   const t = 0.2;
