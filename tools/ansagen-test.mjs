@@ -593,7 +593,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       ok(!spoken.some((x) => x.who === 'studio' || x.who === 'durchsage'), `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: ${spoken.filter((x) => x.who === 'studio' || x.who === 'durchsage').map((x) => x.who + ': ' + x.text).join(' | ')}`);
       // (einzige andere Stimme: der Sportreporter der Rubrik BrunnenTV Sport, rubriken.js SPORT)
       const reporter = (x) => SPORT.fragen.includes(x.text.replace(/^»|«$/g, ''));
-      ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label || (x.label === SPORT.reporter && reporter(x))), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
+      ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
       ok(said.every((x) => ['adam', 'brunnen', 'board'].includes(x.voice) || (x.voice === SPORT.stimme && reporter(x))), `Seed ${seed}: in der Folge spricht ${said.map((x) => x.voice).join(', ')}`);
     }
     // was Mini Adam durchs Megafon sagt (Folge, Wunsch, Taste H), spricht er selbst
@@ -1784,6 +1784,23 @@ function folgenMitschreiben(game, log, seed, episodes) {
   wagen.weg = true;
   const weg = [bei(-60), bei(-300)];
   ok(weg.join() === 'false,true', `Stichwort vorn: auf der Landstraße holt einer auf, der mit hinausfuhr, 60 und 300 m hinter ihm: ${weg.join(', ')}`);
+}
+
+// --- „5 Cent, wenn du dem Laster da vorne …“: nur, wenn einer vor ihm fährt ---------------------------------------------
+// (Code-Audit 11 R79-A4, 24.12.2026, Hinweis der Projektleitung: Auf der Landstraße gab es das Angebot nie. Seit PR 446
+// fahren dort auch Lkw vor ihm, die am Ende der Autobahn mit hinausgefahren sind)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const p = g.player;
+  const bei = (ab, ds, lkw) => {
+    g.offAutobahn = !ab;
+    g.traffic.cars = [{ s: p.s + ds, x: p.x, len: 14, speed: 24, truck: true, ...lkw }];
+    return g.offerSituation() === 'laster';
+  };
+  const lage = [bei(true, 60), bei(true, 10), bei(true, 200), bei(true, -60), bei(true, 60, { x: p.x - 3.75 }), bei(true, 60, { truck: false })];
+  ok(lage.join() === 'true,false,false,false,false,false', `Angebot zum Laster auf der Autobahn, 60 m, 10 m und 200 m voraus, dahinter, nebenan, Pkw: ${lage.join(', ')}`);
+  const land = [bei(false, 60), bei(false, 60, { weg: true }), bei(false, 200, { weg: true })];
+  ok(land.join() === 'false,true,false', `Angebot zum Laster auf der Landstraße, einer der Autobahn, einer, der mit hinausfuhr, der 200 m voraus: ${land.join(', ')}`);
 }
 
 // --- Stichwort geboten: nur in der Minute nach einem Gebot -------------------------------------------------------------

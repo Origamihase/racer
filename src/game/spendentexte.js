@@ -36,8 +36,8 @@ export class Spendentexte {
 
   /**
    * Eine Spende des Streams, wie Game.donate sie braucht: { name, what, line }. name: wer an der Reihe ist · betrag in
-   * Euro · dazu: ob etwas dabeisteht · echt: einer der Discord-Fans. Sie sind echte Leute und sagen nur, was sie wirklich
-   * geschrieben haben (data-discord.js), also steht bei ihnen nie etwas dabei.
+   * Euro · dazu: ob etwas dabeisteht · echt: einer der Discord-Fans (data-discord.js). Sie sind echte Leute, und was hier
+   * steht, hat jemand anders geschrieben, also steht bei ihnen nie etwas dabei.
    * Hat es sich jemand anders überlegt (dann), kommt auch die nächste Spende von ihm.
    */
   spende(name, betrag, dazu, echt = false) {

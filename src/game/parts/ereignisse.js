@@ -3,7 +3,7 @@ import { istHell, istNacht, istPrimetime, wirdDunkel } from '../tageszeit.js';
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, HEY_OMI, HYMNE, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, SCHOENNBRUN, viewerName, fillTemplate } from '../../data.js';
-import { clamp, rand, chance, pick, fmtEuro, fmtClock, fmtNum } from '../../util.js';
+import { clamp, rand, chance, pick, fmtEuro, fmtClock } from '../../util.js';
 import { Vector3 } from 'three';
 import { elephantPair } from '../../world/traffic.js';
 import { EYE } from '../../cockpit/cockpit.js';
@@ -185,7 +185,7 @@ export const FACTS = {
   // unfallfrei in diesem Stream kein Rempler und kein Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
   start: (g) => g.t < 150,
   // (Audit 9, Befund ZA1, 16.12.2026: lange zählte Spielsekunden; die Sendezeit, die Pause und Abspann nennen, ist die
-  // Reiseuhr – airtime –, auf der Autobahn rund sechsmal so schnell. rekord: der Rekord von 2021, 14 Stunden 36
+  // Reiseuhr – airtime –, auf der Autobahn rund zehnmal so schnell. rekord: der Rekord von 2021, 14 Stunden 36
   // Minuten Sendezeit ist noch nicht erreicht – was „heute knacken wir ihn“ sagt, stimmt nur so lange.)
   lange: (g) => g.airtime > 3600,
   // stunden: nach mehr als drei Stunden Sendezeit – für „stundenlang“ und „seit drei Stunden“. (Code-Audit 11 R70-A8,
@@ -1243,12 +1243,16 @@ export class EreignissePart {
       this.lastHugo = hour;
       if (hour === 21) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
       else if (hour === 22) this.bot('hugo', 'Eigentlich wäre jetzt Sendeschluss. Wir fahren einfach weiter!');
-      // (nach einer Stunde Sendezeit: der Rekord von 2021, REKORD_AIR)
-      else if (hour >= 19 && air > 3600 && air < REKORD_AIR && hour % 2 === 0) {
-        this.bot('hugo', `Es ist ${hour} Uhr. Bis zum Rekord von 2021 (14 Stunden 36 Minuten) fehlen nur noch ${((h) => (h === 1 ? 'eine Stunde' : fmtNum(h) + ' Stunden'))(Math.ceil((REKORD_AIR - air) / 3600))} 🙂`);
-      } else if (hour >= 19) this.bot('hugo', `Es ist ${hour} Uhr. Sendezeit läuft.`);
       else if (hour === 0) this.bot('hugo', 'Mitternacht! Der Stream läuft einfach weiter. 🌙');
       else if (hour < 6) this.bot('hugo', `Es ist ${hour} Uhr nachts. Sendezeit läuft immer noch.`);
+      // (sonst zu jeder vollen Stunde, sobald eine Stunde gesendet ist, zu jeder zweiten mit dem Rekord von 2021, REKORD_AIR.
+      // Code-Audit 11 R79-A1, 24.12.2026: Hier stand noch „ab 19 Uhr“, aus der Zeit, als jeder Stream um 18 Uhr begann. Seit
+      // dem Start um 10 Uhr, 21.12.2026, schwieg Hugo damit neun Stunden lang, rund eine Stunde Spielzeit)
+      else if (air >= 3600) {
+        const h = Math.ceil((REKORD_AIR - air) / 3600);
+        const rekord = h > 0 && hour % 2 === 0;
+        this.bot('hugo', `Es ist ${hour} Uhr. ` + (rekord ? `Bis zum Rekord von 2021 (14 Stunden 36 Minuten) fehlen nur noch ${h === 1 ? 'eine Stunde' : h + ' Stunden'} 🙂` : 'Sendezeit läuft.'));
+      }
     }
   }
 

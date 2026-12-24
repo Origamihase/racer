@@ -164,12 +164,12 @@ export const SPORT = {
   // Herrn Schönnbruns Antwort an der Stelle seines Fazits, vor dem Ruf („Das ist alles.“ passt nicht mehr davor)
   antwort: ['Training, Training, Training.'],
   omi: [
-    'BrunnenTV Sport: der Fünfzig-Meter-Sprint durch den Brunnen. Training ist alles.',
-    'BrunnenTV Sport, das dritte Standbein. Wie in Magdeburg 2018: Oh, das ist kalt.',
+    'BrunnenTV Sport: eine ganze Runde um den Brunnen. Training ist alles.',
+    'BrunnenTV Sport, das dritte Standbein. In Magdeburg ging es 2018 barfuß durchs Wasser.',
     'Sportmarathon am Brunnen in {ort}: Training, Training, Training.',
   ],
-  chat: ['BRUNNENTV SPORT 🏃', 'Renn mal durchs Wasser! 💦', 'Das dritte Standbein 😂', 'Sportmarathon 💪', 'Fünfzig Meter durch den Brunnen 😱'],
-  chatNach: ['Training, Training, Training 💪', 'Das ist alles 😂', 'Oh, das ist kalt 🥶', 'Viel Erfolg, Herr Schönnbrun! 🏅'],
+  chat: ['BRUNNENTV SPORT 🏃', 'Renn mal durchs Wasser! 💦', 'Das dritte Standbein 😂', 'Sportmarathon 💪', 'Magdeburg 2018: 50-Meter-Sprint mittendurch 😱'],
+  chatNach: ['Training, Training, Training 💪', 'Das ist alles 😂', 'Magdeburg 2018, im Wasser: „Oh, das ist kalt“ 🥶', 'Viel Erfolg, Herr Schönnbrun! 🏅'],
 };
 
 /** Alle Rubriken. */
