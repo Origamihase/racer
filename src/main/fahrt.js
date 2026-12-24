@@ -1,15 +1,18 @@
 // Die Fahrt durch die XXL-Welt (aus main.js gelöst): eine neue Fahrt im Startort, Strecke, Navi und Horizont je Bild
-// fortschreiben, Grenzen der Fahrbahn, Verkehr und Sammelsachen der sichtbaren Autobahn, Gegenverkehr, und der
-// Autopilot der Prüfstände. Welt, Spiel, Verkehr und die Szenen kommen über den Kontext m (scenes/context.js).
+// fortschreiben, Grenzen der Fahrbahn, Verkehr und Sammelsachen der sichtbaren Autobahn und wer von ihr mit auf unsere
+// Straße hinausfährt, Gegenverkehr, und der Autopilot der Prüfstände. Welt, Spiel, Verkehr und die Szenen kommen über
+// den Kontext m (scenes/context.js).
 import { curveAt } from '../curve.js';
 import { autoTarget, autoDrive, AUTO } from '../world/xxl/world.js';
 import { CHARGE, chargeOf } from '../world/xxl/charge.js';
+import { UnsereStrasse } from '../world/xxl/mitverkehr.js';
+import { standSeen } from '../world/xxl/popstand.js';
 import { NavModel } from '../map/navroute.js';
 import { skyline } from '../map/skyline.js';
 import { startNode, startPlace } from '../game/starts.js';
 import { chargeRun, chargePlug } from '../scenes/start.js';
-import { stopReset } from '../scenes/stop.js';
-import { tvStop } from '../scenes/tv.js';
+import { stopRun, stopReset } from '../scenes/stop.js';
+import { tvRun, tvStop } from '../scenes/tv.js';
 import { kgRun, kgStop } from '../scenes/kaugummi.js';
 import { mkRun, mkStop } from '../scenes/marktkauf.js';
 import { m } from '../scenes/context.js';
@@ -43,6 +46,7 @@ export function xxlStart(title) {
   xxl.arrival.hold = !title;
   m.courseTrip = xxl.trip;
   xxlNav = new NavModel(xxl.trip);
+  traffic.strasse = new UnsereStrasse(xxl);
   traffic.reset();
   m.gegen.reset();
   m.pickups.reset();
@@ -94,6 +98,16 @@ export function xxlHorizon(snap = false) {
   horizonAt.y = P.y;
   m.sky.setSkyline(sk, snap);
 }
+/**
+ * Läuft gerade eine Szene, die Mini Adams Wagen von außen zeigt (Ladestopp, BrunnenTV, Kaugummiautomat, Marktstand)?
+ * Dann ist, wer auf unserer Straße hinter ihm wartet, fort, sobald ihn die Kamera nicht sieht – und gleich, wenn sie
+ * mitten in ihm steht: Ihre Einstellungen liegen auch auf der Fahrbahn hinter dem Wagen.
+ */
+const vonAussen = () => [stopRun, tvRun, kgRun, mkRun].some((r) => r.on && !r.inside);
+const szeneSiehtNicht = ({ v }) => {
+  const r = v.length / 2 + 1;
+  return v.group.position.distanceTo(m.camera.position) < r || !standSeen(v.group, [{ cam: m.camera }], r);
+};
 /** Einmal pro Bild nach der Bewegung: Strecke und Navi fortschreiben, Grenzen setzen, Verkehr und Sammelsachen einordnen. */
 export function xxlStep(p, w, dt) {
   // (Orte – Gehende, Wasser –, Ankunft an der Säule und Gegenverkehr laufen auf der Weltuhr: Sie steht in der Pause wie
@@ -111,9 +125,10 @@ export function xxlStep(p, w, dt) {
   traffic.end = xxl.abEnd;
   traffic.begin = xxl.abBegin;
   if (frame !== xxlTrafficFrame) {
-    // eine andere Autobahn (im Wald gewechselt): ihr Verkehr beginnt neu, die Szenerie wird neu gebaut
+    // eine andere Autobahn (im Wald gewechselt): ihr Verkehr beginnt neu, die Szenerie wird neu gebaut. Wer am Ende der
+    // alten mit über die Rampe hinausgefahren ist, fährt auf unserer Straße weiter (Eigentümer, 24.12.2026)
     xxlTrafficFrame = frame;
-    traffic.reset();
+    traffic.wechsel();
     pickups.reset();
     m.scenery.reset();
     game.dropRoadside();
@@ -126,11 +141,16 @@ export function xxlStep(p, w, dt) {
   // am Ende der Autobahn fährt ihr Verkehr über dieselbe Rampe hinaus wie der Spieler: dort sieht er ihn weiter
   // (Audit 9, Befund FP3, world/traffic.js rampe)
   traffic.rampe = xxl.trip.onEndRamp(v);
-  traffic.group.visible = !!sh && !xxl.maskAutobahn;
+  const bahn = !!sh && !xxl.maskAutobahn;
+  traffic.verdeckt = !bahn;
+  if (vonAussen()) traffic.hinterFrei(p.s, szeneSiehtNicht);
+  traffic.group.visible = bahn || traffic.unterwegs();
   traffic.placeAll(p.s);
   if (sh) pickups.applyShear(sh, p.s);
-  pickups.group.visible = traffic.group.visible;
+  pickups.group.visible = bahn;
   game.offAutobahn = !v || v.role !== 'cur';
+  // hinter der letzten Ausfahrt ist der Einsatz der Polizei vorbei (traffic.js hinaus): kein Blaulicht, kein Martinshorn
+  if (game.policeCar && game.policeCar.weg) game.policeCar = null;
   // Gegenverkehr abseits der Autobahn: Ein Rempler zählt nur im Spiel (wer in die Gegenspur gerät, Game.onCrash), im
   // Abspann trennt er nur (gegenRempler – sonst rollte der Tesla durch den Entgegenkommenden, Audit 11, R9-V1)
   const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, worldT);
