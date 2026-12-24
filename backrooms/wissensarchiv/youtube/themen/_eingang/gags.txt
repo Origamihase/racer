@@ -1240,22 +1240,22 @@ M79r0QA5ZJU|2017-08-03|21:40|Gag|Titanic-Pose im Boot: „Ich bin der König der
 M79r0QA5ZJU|2017-08-03|42:01|Gag|„Eigentlich ist es doch schlau, wenn ich mir den Gegner suche, dann suche ich mir ein Kind“; das Gegenüber hat ein Vetorecht.
 M79r0QA5ZJU|2017-08-03|45:50|Gag|Wiederholte Ansprache an Passanten: „Patrick, der führt mich durch Bad Kreuznach“.
 M79r0QA5ZJU|2017-08-03|56:17|Gag|Gedächtnisfrage „Koffer packen“ (blaue Zahnbürste, gelbe Socken, Hawaiihemd, vier Badehosen, Gummibärchen …), danach „Welche Farbe hatten die Kopfhörer?“.
-M79r0QA5ZJU|2017-08-03|58:37|Gag|Die Weihnachtsfrage war falsch formuliert („war Heiligabend nicht drin“).
-M79r0QA5ZJU|2017-08-03|1:02:05|Gag|Am Bahnsteig gab es eine Durchsage, die aus Deutsch und Englisch zusammengesetzt war.
+M79r0QA5ZJU|2017-08-03|58:37|Gag|Die Weihnachtsfrage im Quiz war offenbar falsch gestellt, „weil Heiligabend ist ja nicht Weihnachten“. – „Ja, das dachte ich mir, dass das kommt.“ – „Bis zum 24. habe ich gerechnet.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|1:02:05|Gag|Am Bahnsteig hat Adam einen Zug gesehen, dessen Ziel für ihn wie eine Mischung aus Deutsch und Englisch klang: „Irgendwie Wald Auna oder sowas. Noch nie gehört.“ (Whisper, Ortsname unsicher)
 M79r0QA5ZJU|2017-08-03|1:04:21|Gag|Adam ist mit dem Fahrrad gegen den Wind gefahren „und ich bin fast rückwärts gefahren“.
 M79r0QA5ZJU|2017-08-03|1:09:06|Gag|Chatzeile (Christian): „Das ständige Rumfuchteln mit dem Feuerwerk macht mich wahnsinnig.“
 M79r0QA5ZJU|2017-08-03|1:22:26|Gag|Adam wünscht dem Einheimischen „einen schönen Aufenthalt in Ihrer eigenen Stadt“.
-M79r0QA5ZJU|2017-08-03|1:24:49|Gag|Chat: „Der Minigolfplatz ist aber ganz schön abgerannt“; Adam: „Es ist irgendwie alles sehr einfach, aber es ist wunderschön.“
-M79r0QA5ZJU|2017-08-03|1:26:58|Gag|Gag-Serie „einfach so auf der Straße laufen – das ist Bad Kreuznach“, dann „Bad Kreuznach 2“ und „Bad Kreuznach 3“ (1:27:15).
+M79r0QA5ZJU|2017-08-03|1:24:49|Gag|Chat: „Der Minigolfplatz ist aber ganz schön abgeranzt.“ Adam: „Es ist irgendwie alles sehr einfarbig, aber es ist wunderschön da. Generell überall, was Privatgrundstück ist und wo ich dann eine Drehgenehmigung bekomme, ist immer wunderschön.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|1:26:58|Gag|Gag-Serie zum örtlichen Stil: „Einfach so auf der Straße laufen, ist das Bad-Kreuznach-Style?“ … „Sind die Löcher hier auch Bad-Kreuznach-Style?“ (1:27:12, Whisper; die Untertitel machen daraus „Bad Kreuznach 2“ und „Bad Kreuznach 3“).
 M79r0QA5ZJU|2017-08-03|1:32:06|Gag|Adam stellt seine „Standardfragen“ (was es gekostet hat, wie lange es gedauert hat).
-M79r0QA5ZJU|2017-08-03|1:41:14|Gag|Fernsehen für Hunde: „meditative Bilder, eine Wiese, Hunde spielen miteinander“.
+M79r0QA5ZJU|2017-08-03|1:41:14|Gag|Der Chat fragt, ob der Hund DogTV schaut, einen Fernsehsender nur für Hunde. Der sehe aus „wie so ein Heilpraktiker-TV-Channel“, mit meditativen Bildern, einer Wiese und spielenden Hunden. „So wie bei meinem TV ungefähr.“ – „Auch von der inhaltlichen Dichte.“ (Whisper)
 M79r0QA5ZJU|2017-08-03|1:42:36|Gag|Wegen der kaputten Hose: „Seit zwei Stunden schäme ich mich“; 1:42:44 „Moment mal, ich bin falsch eingetreten“.
-M79r0QA5ZJU|2017-08-03|1:46:39|Gag|Adam hat nichts zu trinken dabei: „dann habe ich einen trockenen Mund“.
-M79r0QA5ZJU|2017-08-03|1:56:36|Gag|Ein User spendet, wenn Adam die Hose einem Passanten in die Hand drückt; am Ende wird die Hose jemandem auf den Kopf gelegt (1:59:48).
-M79r0QA5ZJU|2017-08-03|2:04:26|Gag|Chatzeile: „Adam falsche Route“.
-M79r0QA5ZJU|2017-08-03|2:05:58|Gag|Minigolf-Rekord: Die Betreiberin nennt die besten Werte; Adam will einfach „32“ eintragen und fragt: „oder glauben Sie mir nicht?“
+M79r0QA5ZJU|2017-08-03|1:46:39|Gag|Adam räumt seine ganze Tasche leer, um an das Wasser zu kommen, „aber ich habe gar kein Wasser dabei. Das erklärt, warum ich alles auspacken musste. Okay, dann habe ich halt einen trockenen Mund.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|1:56:36|Gag|Zuschauer Sam spendet, wenn Adam jemandem ohne ein Wort die Hose in die Hand drückt und dann wegrennt. Erst muss das Portemonnaie heraus, und Adam stellt eine Bedingung: „Dann machen wir das aber außerhalb von Minigolf, sonst kriege ich Hausverbot.“ Am Ende wird die Hose jemandem auf den Kopf gelegt (1:59:48). (Whisper)
+M79r0QA5ZJU|2017-08-03|2:04:26|Gag|Chatzeile über Adams neue Leihhose: „Adam, falsche Hose.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|2:05:58|Gag|Minigolf-Rekord: Der Vorsitzende nennt 22 Schläge für Sportspieler und 34 für alle anderen. Adam fragt, was passiert, wenn er nach der Runde einfach 32 meldet: „Werde ich dann irgendwo eingetragen, oder glauben Sie mir nicht?“ (Whisper)
 M79r0QA5ZJU|2017-08-03|2:07:33|Gag|Eine Runde Minigolf für drei Personen und Capri-Sonne; Tipp an den Kameramann: „Wenn du eine bestimmte Sorte haben möchtest, nenn eine andere, weil ich sowieso was anderes nehme.“ [kein Gag] (echte Marke)
-M79r0QA5ZJU|2017-08-03|2:10:19|Gag|Beim Tarif (Schüler, Student, Rentner) gilt: „Also Kathrin ist 15 Jahre alt.“
+M79r0QA5ZJU|2017-08-03|2:10:19|Gag|Erwachsene, Studenten und Rentner zahlen beim Minigolf dasselbe. „Aber warum führen Sie das dann überhaupt auf?“ – „Ja, weil nachgefragt wird.“ Adam versucht es mit „Also Katrin ist 15 Jahre alt“ und gibt auf: „Ich habe leider keine Möglichkeit mehr, Sie noch irgendwie zu betrügen.“ (Whisper)
 M79r0QA5ZJU|2017-08-03|2:13:07|Gag|„Habt ihr Bock, Capri-Sonne-Werbung zu drehen?“; Mini-Werbespot mit dreimal „Capri-Sonne“ (2:14:52). [kein Gag] (echte Marke als Werbung)
 M79r0QA5ZJU|2017-08-03|2:16:44|Gag|Adam vermutet, dass jede Ballfarbe eine andere Sprungkraft hat.
 M79r0QA5ZJU|2017-08-03|2:20:51|Gag|Sportkommentar „Frank Buschmann kommentiert“.
@@ -1263,18 +1263,18 @@ M79r0QA5ZJU|2017-08-03|2:22:12|Gag|„Jetzt müssen wir jedes Mal acht Capri-Son
 M79r0QA5ZJU|2017-08-03|2:23:00|Gag|Chatfrage: Warum wird Adam von Katrin immer so behandelt? Adam: „ich bin ja manchmal auch so unnahbar“.
 M79r0QA5ZJU|2017-08-03|2:25:55|Gag|Reporterparodie am Minigolfloch: „Hallo, ich bin Anastasia … wie fühlen Sie sich vor dem Stoß? Haben Sie sich ausreichend vorbereitet?“ – „Man ist nie ausreichend vorbereitet“ – „Zurück ins Studio.“
 M79r0QA5ZJU|2017-08-03|2:26:50|Gag|Ablenkungstaktik: Adam verwickelt den Kameramann während der Schläge in Gespräche über dessen neues Auto.
-M79r0QA5ZJU|2017-08-03|2:52:23|Gag|Der „Alter-Moment“: Chatnachrichten mit dem internen Code „Alter“ werden noch einmal durchlebt.
+M79r0QA5ZJU|2017-08-03|2:52:23|Gag|Ein „Alter-Moment“ ist laut Adam eine Chatnachricht, „die mit dem internen Code Alter ausgestattet wurde“. Er lässt ihn sich von der Regie noch einmal durchgeben, weil er gerade in einem Busch nach dem Ball gesucht hat. (Whisper)
 M79r0QA5ZJU|2017-08-03|2:53:48|Gag|Der User „Capri-Sonne“ spendet 20 Euro, die Adam in Capri-Sonne investieren soll.
-M79r0QA5ZJU|2017-08-03|3:01:12|Gag|Sportreporter-Interview mit Patrick als „Profisportler“: „Wie hast du damals solche Schläge mental verarbeitet?“
-M79r0QA5ZJU|2017-08-03|3:04:11|Gag|„Das ist kein Fake!“
-M79r0QA5ZJU|2017-08-03|3:16:15|Gag|Der Chat will, dass Adam die gekauften Capri-Sonnen an Kinder verschenkt.
-M79r0QA5ZJU|2017-08-03|3:20:59|Gag|Wetttrinken mit Capri-Sonne wird verworfen: zu gefährlich.
-M79r0QA5ZJU|2017-08-03|3:22:22|Gag|Spenden von Usern „Boris Becker“ und „Steffi Graf“.
-M79r0QA5ZJU|2017-08-03|3:24:36|Gag|Adam steckt eine Capri-Sonne als „Werbeaktion“ an eine Windschutzscheibe (3:26:20).
-M79r0QA5ZJU|2017-08-03|3:35:59|Gag|„Ich fühle mich wie eine Marionette der Capri-Sun Marketing GmbH.“
-M79r0QA5ZJU|2017-08-03|3:39:42|Gag|Filmtitel-Gag: „Der Film heißt Die Spenden-Eskalation.“
-M79r0QA5ZJU|2017-08-03|3:55:45|Gag|Konfettiregen; Adam überlegt, jedes Mal so eine Kanone mitzunehmen, aber „keine komischen Farbbeutel“ mehr.
-M79r0QA5ZJU|2017-08-03|3:58:13|Gag|Verabschiedung: „Und ich glaube, von der Frau laufe ich jetzt ganz schnell weg“; das Handy hält er für eine Aufnahme bereit.
+M79r0QA5ZJU|2017-08-03|3:01:12|Gag|Minigolf als Sportübertragung: Adam kommentiert die Schläge mit Patrick als Experten. „Wie hat man damals im Profisport, wie hast du damals solche Schläge im Nachhinein mental verarbeitet?“ – „Ja, es gab natürlich gewisse Highlights in meiner Karriere.“ (3:02:03) (Whisper)
+M79r0QA5ZJU|2017-08-03|3:04:11|Gag|Adams Ball rollt zurück und doch noch ins Loch: „Oh, jetzt glaubt mir keiner. Beweis. Das ist kein Fake. Wenn ihr gerade die Aufzeichnung guckt, das ist kein Fake.“ Und dann: „Da hat keiner im Traum daran gedacht, dass er noch zurückrollt.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|3:16:15|Gag|Wunsch aus der Runde: Adam soll die gekauften Capri-Sonnen an Kinder verteilen und sagen, er sei auf Promotion-Tour. „An sich gerne.“ Um halb zehn abends findet sich aber keins mehr, übrig bleiben die Gäste im Restaurant. (Whisper) [kein Gag]
+M79r0QA5ZJU|2017-08-03|3:20:59|Gag|Wunsch aus dem Chat: Adam und Katrin sollen mit Capri-Sonne um die Wette trinken. Adam winkt ab, zu viel auf einmal sei gefährlich, aber: „Wir wissen, wann gut ist.“ (Whisper) [kein Gag]
+M79r0QA5ZJU|2017-08-03|3:22:22|Gag|Zwei Spender nennen sich nach Tennisstars: „Wisst ihr, dass nicht nur Boris Becker hier gespendet hat, sondern auch Steffi Graf gerade?“ Das Geld geht an Gelbensande, „also dieses Kaff“. (Whisper) [kein Gag]
+M79r0QA5ZJU|2017-08-03|3:24:36|Gag|Wohin mit den vielen Capri-Sonnen? Der Chat schlägt Briefkästen vor: „Darf man Lebensmittel in Briefkasten schmeißen als Werbeaktion?“ Hinter den Scheibenwischer fremder Autos kommt am Ende keine, davon wird ihm abgeraten (3:22:10). Dass er dafür zwischen Wohnhäusern böllern darf, findet Adam „schon ein bisschen lustig“ (3:26:20). (Whisper) [kein Gag]
+M79r0QA5ZJU|2017-08-03|3:35:59|Gag|Adam mit einem Trinkpäckchen, das nicht allein stehen will: „Ich fühle mich wie eine Marionette der Capri-Sun Marketing GmbH.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|3:39:42|Gag|Aus der Nachbarschaft kommt die Frage, ob das eine Filmszene ist. „Ja, wir drehen gerade. Der Film heißt Die Spendeneskalation, läuft nächste Woche.“ Und warum das so schnell geht: „Ich bin schnell im Schneiden und Rendern.“ (Whisper)
+M79r0QA5ZJU|2017-08-03|3:55:45|Gag|Nach dem Konfettiregen: „Katrin, wenn ich jetzt jedes Mal so eine Kanone mitnehme und deinen Bruder gefragt habe, wo ich die herbekomme, meinst du, das kann guten Eindruck schinden?“ – „Ja, sieht doch gut aus.“ – „Okay, dann mache ich das in Zukunft öfters.“ Die Bedingung: „keine komischen Farbbeutel von Farben, die man nicht abbekommt“. (Whisper)
+M79r0QA5ZJU|2017-08-03|3:58:13|Gag|Verabschiedung: „Und ich glaube, von der Frau laufe ich jetzt ganz schnell weg, nachdem ich das abgeräumt habe.“ Meckert sie noch einmal, „dann werde ich ein Gedächtnisprotokoll verwenden. Ich halte mein Handy auf Aufnahme bereit. Macht es gut.“ (Whisper)
 gApC7YX2PwI|2017-08-03|0:22|Gag|Sprachstudio: „Der Livestream diesmal aus Bad Kreuznach mit Katrin und Patrick beginnt heute mit einer Bootstour. Adam zeigt, ob er paddeln kann.“
 gApC7YX2PwI|2017-08-03|1:23|Gag|Im Boot: „Ich bin raus, ich bin raus“.
 gApC7YX2PwI|2017-08-03|2:26|Gag|Sprachstudio: Adam sucht an Land eine Lösung, „weil seine Hosenreißverschluss kaputt und damit der Hosenstall offen ist. Er findet keine.“

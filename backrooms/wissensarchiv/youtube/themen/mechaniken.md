@@ -38,6 +38,8 @@ Geboten wird bis 21 Uhr. Kommt in den letzten fünf Minuten ein Gebot, verlänge
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12404 · Städtewettkampf über skylinetv.live: Verlängerung exakt 300 Sekunden
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=8627 · „wetten-dass-mäßig überziehen“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=13852 · Regel: +5 Minuten plus Transaktionszeit
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11935 · Bad Kreuznach: „Abstimmen könnt ihr bis eigentlich 21 Uhr, es verlängert sich aber immer um fünf Minuten, plus Transaktionszeit.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14275 · Bad Kreuznach, der Stream ist zu Ende, die Abstimmung nicht: „Wir wissen immer noch nicht, was gewonnen hat, richtig? Weil die Abstimmung noch läuft. Es kommen immer noch so zwei Euro-Beträge auch rein.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6907 · Adam vergleicht die Stadtspenden mit den Gewinnspielen bei ProSieben; Schluss 21 Uhr, bei neuen Geboten fünf Minuten länger
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6971 · kurz vor Schluss führt das Spaßziel „Adams Sommerresidenz in Schleswig-Holstein“. Adam: „Dann werde ich mir irgendwas Lustiges in Schleswig-Holstein suchen.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12437 · Koblenz, ein anonymer Zuschauer schickt immer neue kleine Beträge: „Er lässt es aufrechterhalten und lässt es spannend werden.“
@@ -310,7 +312,9 @@ Auf die erste Computerstimme folgen schnell weitere:
 - insgesamt 14 Erwähnungen (dazu 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=419 österreichische Stimme, 2023-06-02 · https://youtu.be/bpzrwyqJ38g?t=634 KI-Alexa-TTS [Marke], 2023-09-27 · https://youtu.be/MxbZsz6V8Lo?t=1494 kleine Box mit KI-Stimmen)
 
 ### Twitch-Sounds: Bits, Spendengeräusch, Soundalerts, Hypetrain
-In der Twitch-Ära lösen Bits Text-to-Speech aus, eingehende Spenden machen ein Geräusch, und über Soundalerts spielt der Chat für Kanalpunkte Sounds ab (Air-Horn, „Kasse“). Schon 2018 meldete das Sprachstudio größere Spenden mit einem lauten „Alter!“.
+In der Twitch-Ära lösen Bits Text-to-Speech aus, eingehende Spenden machen ein Geräusch, und über Soundalerts spielt der Chat für Kanalpunkte Sounds ab (Air-Horn, „Kasse“). Schon im August 2017 in Bad Kreuznach meldet das Sprachstudio größere Spenden mit einem lauten „Alter!“.
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9467 · Bad Kreuznach: „Ich bekomme ein ‚Alter‘ aus der Regie.“ Adam stellt sich erst einmal sicher hin, mit dem Minigolfschläger als drittem Bein. Es sind 250 Euro von Knecht Ruprecht
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10343 · Bad Kreuznach, was ein „Alter-Moment“ ist: eine Nachricht, „die mit dem internen Code Alter ausgestattet wurde“
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=1408 · Kapstadt: Aus dem Sprachstudio kommt ein „Alter!“, und zwar „immer dann, wenn irgendjemand so eskaliert“ und eine größere Spende schickt
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9242 · Malente: Große Spenden meldet die Stimme offenbar mit „Alter, Alter, Alter“. Adam geht sofort nachsehen, „weil Alter-Spenden sind in der Regel immer hoch“. Diesmal sind es 500 Euro
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=230 · Spendengeräusch
@@ -335,7 +339,11 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=309 · Konstanz, warum CF heute fehlt: „Der hat sich gedacht, komm, ist so schönes Wetter. Da sitze ich doch nicht vorm Bildschirm und gebe irgendwelche Chatkommentare wieder.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10154 · Konstanz, die Stimme im Ohr redet ihm ins Tischgespräch: „Vor allen Dingen sind es voll die Beträge, die da reinkommen. Und ich würdige sie keines Blickes.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=186 · Wirre Anweisungen über den Knopf im Ohr
-- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=6632 · „Sprachstudio“ = Sprachausgabe am PC
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=6762 · Bad Kreuznach, woher der Name kommt: „Ich war mal in der Zeitung, und die haben geschrieben Sprachstudio, obwohl das einfach eine nette Person ist, der CF, der mir das dann zusammenfasst.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=5741 · Bad Kreuznach, wozu der Knopf im Ohr da ist: „Der fasst mir das dann immer zusammen. Manchmal sagt er auch, wenn ich scheiße bin, dann sagt er: Adam, du kriegst das heute nicht mal gebacken.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9615 · Bad Kreuznach, das Kabel des Ohrhörers steckt nicht mehr, die Regie ist für alle zu hören: „SkylineTV ist total cool. Ich unterstütze das völlig freiwillig.“ – „Ja genau, so werden mir auch immer die Kommentare vorgelesen.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10985 · Bad Kreuznach, die Regie kündigt die nächste Aufregung an: „Dann muss ich auch noch mal mit der Regie ein ernstes Wort reden, ob sie mich gerade verarscht oder nicht“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13855 · Bad Kreuznach, warum er mitten im Gespräch den Faden verliert: „Weil ständig kriege ich so eine Spendendurchsage durchs Ohr und dann passiert das.“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9492 · „Sprachstudio hat mir gesagt, es gibt wieder“ einen „Alter-Moment“. Er verschiebt ihn: „Aber dafür muss ich, glaube ich, erst mal ins Helle gehen.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=50 · Knopf im Ohr, Sprachstudio in Hamburg
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3042 · Ludwigsburg, geheime Codes wie beim Fernsehen: „CF, Code 4B34, wir müssen das tun.“ Es bleibt still: „Achso, ich bin ja aus dem WLAN rausgegangen.“
@@ -357,6 +365,8 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 Stream-Aufzeichnungen laufen mit synchronem Chat.
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=118 · Full HD und Regie
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=3400 · während der Sendung ruft jemand an. Rangehen geht nicht: „mein Internet ist dann komplett weg.“ – „Nee, das können wir nicht riskieren.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9772 · Bad Kreuznach, ginge auch 4K? Dann müsste er „drei, vier Kabel ersetzen und eine Box“ und Platz für vier weitere Sticks schaffen. Heute sind es „drei SIM-Karten, eigentlich mit zwei stabilen Netzen“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10026 · Bad Kreuznach, wie man mehrere LTE-Netze zusammenschaltet: „Du brauchst ein Küchengerät, und dann packst du einfach alle Sticks rein und alle SIM-Karten. Dann zwei Minuten einfach.“
 - 2018-01-18/20 · https://youtu.be/Z-eX-SwT8Is?t=91 · Chat synchron auf der Aufzeichnung
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=5675 · Datenverträge: Vodafone 42 GB, T-Mobile 12 GB
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=73 · Opera-Browser, Streaming-Box, OBS
@@ -610,6 +620,20 @@ Auf Bahnfahrten nimmt Adam den Chat einfach mit, oft nur mit einer Kamera im Abt
 - 2022-11-13 · https://skylinetv.live/wiki/index.php?title=13.11.2022_Spontaner_Zugstream · gut eine Stunde von Frankfurt nach Kassel
 - 2024-01-24 · https://skylinetv.live/wiki/index.php?title=24.01.2024_Eine_Zugfahrt_die_ist_lustig.... · „Eine Zugfahrt die ist lustig....“ von Miami nach Orlando
 
+### „Ich habe es jetzt wirklich schon 10.000 Mal gesagt“: der Troll-Stream vom 12.7.2018
+Eine Folge lang trollt Adam sein Publikum, weil genau das in der Woche davor die Ortsgebote gewonnen hat. Statt eines Livestreams laufen vorher gedrehte Szenen von Saarbrücken bis Stade, eine sogar aus der Nähe von Valencia, und in jeder behauptet er, er sei live. Auch die Orte stimmen oft nicht: Eine Straße in Potsdam gibt er als Kulisse der Lindenstraße in Köln aus, den Hauptbahnhof Hannover als den von Frankfurt. Echte Spenden und Sprachnachrichten mischt er an dem Abend live dazwischen. In seiner Planungstabelle steht bei den meisten Szenen, ob es draußen hell oder dunkel sein muss, damit die Uhrzeit passt.
+- 2018-07-05 · https://skylinetv.live/wiki/index.php?title=05.07.2018_Stade · Stade, 5.7.2018: Für 50 Euro gewinnt „Trololo - Adam trollt 4h lang alle“ die Ortsgebote. Villach liegt mit 49,46 Euro nur 54 Cent dahinter
+- 2018-07-12 · https://skylinetv.live/wiki/index.php?title=12.07.2018_Troll-Stream · Zum Auftakt gibt es ein schwarzes Bild, die Nyan Cat, eine Bahnhofstafel aus Wolfsburg und die Ausrede, der Kameramann habe ein Kabel beschädigt. Dann zeigt Adam das „Livebild“ einer Wetterkamera in New York und erklärt es zur Straße vor dem Wolfsburger Bahnhof. Es folgen rund 30 Einspieler, und der Chat untersucht den ganzen Abend Wetter, Schatten, Busse und Uhren, um herauszufinden, was davon live ist
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=0 · Hannover, der Spaziergang mit Imp beginnt mit dem Satz des Abends: „ich habe es jetzt wirklich schon 10.000 Mal gesagt“, aber jetzt seien sie wirklich live
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=1012 · Hannover, so klingt es, als schaue gerade jemand zu: „was haltet ihr von der aktuellen Uhrzeit“, das sollen die Zuschauer in die Kommentare schreiben
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=2337 · Hannover, sogar beim Erklären bleibt er dabei: Die Ausschnitte des Abends „waren meistens immer so acht oder zehn Minuten“ lang, bis sie hier nun „endlich live sind“
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=3310 · Hannover, Adam verrät Imp das Konzept: 20 bis 25 Einzelszenen, manche nur 14 Sekunden lang, „500 Kilometer gefahren für zehn Sekunden“
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=4564 · Hannover, am Ende des Spaziergangs kommt es heraus: „auch gar nicht mehr live, glaube ich“. Die Kamera hat die ganze Zeit nur aufgezeichnet
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=4600 · Hannover, warum das niemand am Schluss einer Szene merkt: Alle „haben die Gemeinsamkeit, dass man am Ende sich nicht verabschiedet“. Also schneidet er auch hier einfach ab
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1003 · Münster, 20.9.2018, eine Entweder-oder-Frage: „Einen zweiten Trollstream oder ein drittes Mal nach Gifhorn?“ Adam nimmt Gifhorn, denn der Trollstream „war so viel Arbeit“
+- https://skylinetv.live/wiki/index.php?title=Luxo · Nur an diesem Abend moderiert im Chat ein gewisser Luxo, der manches ankündigt, bevor es passiert. Laut Wiki geht das Gerücht um, dass Adam selbst dahintersteckt. In Adams Planungstabelle steht Luxos Kommentar „oh nein keine Hulla-Hoops“ jedenfalls schon vorher drin
+- https://skylinetv.live/wiki/index.php?title=Rekorde · In der Rekordliste der Verspätungen steht der Abend außer Konkurrenz: Er beginnt erst nach etwa einer Stunde richtig, aber mit Absicht
+
 ### Mystery-Aktion: Adams Pyjama-Streams (2020)
 Im Sommer 2020 kündigt Adam eine Reihe für die Samstagabende an: Alle zwei bis drei Wochen geht er live an einem Ort schlafen, der von Folge zu Folge „untypischer für eine Übernachtung“ wird. Das Wiki führt vier Folgen.
 - 2020-07-10 (Upload) · https://youtu.be/zgxmrvG9Q5Q?t=85 · Ankündigung: „Eine Staffel Pyjama-Samstagspartys für Erwachsene an Orten, an denen wir isoliert oder eingesperrt sind“. „Schlafwandeln ist dabei nicht erlaubt“.
@@ -637,7 +661,7 @@ Im Sommer 2020 kündigt Adam eine Reihe für die Samstagabende an: Alle zwei bis
 - insgesamt 18 Erwähnungen
 
 ### Feuerwerk bei 100 Zuschauern und andere Meilensteine
-Seit der Live-Tour gilt: Bei 100 Live-Zuschauern zündet Adam Feuerwerk oder Böller. Am 31.01.2017 in Saarbrücken ist es bei 105 Zuschauern zum ersten Mal so weit. Weil dabei einmal fast „ein Ohr abgeflogen“ wäre, gibt es ab Mai 2017 Wunderkerzen statt Raketen; später wird die Schwelle angehoben (135, 150 Zuschauer). Weitere Meilensteine:
+Seit der Live-Tour gilt: Bei 100 Live-Zuschauern zündet Adam Feuerwerk oder Böller. Am 31.01.2017 in Saarbrücken ist es bei 105 Zuschauern zum ersten Mal so weit. Im Mai 2017 gibt es in Bad Godesberg Wunderkerzen statt Raketen, das erklärt Adam mit einem Scherz („seitdem dem einen das Ohr abgeflogen ist“). Später wird die Schwelle angehoben (135, 150 Zuschauer). Die schönsten Szenen dazu stehen unter „Feuerwerk der Klasse Adam“. Weitere Meilensteine:
 - 1000 Abonnenten (20.04.2017, Darmstadt)
 - 2000 Abos, gefeiert mit Holi-Pulver (27.07.2017, Stuttgart)
 - 300 Zuschauer als „rekord“ (03.08.2017, Bad Kreuznach); vier Wochen vorher, am 6. Juli, waren allerdings schon einmal 345 gezählt worden
@@ -646,12 +670,14 @@ Seit der Live-Tour gilt: Bei 100 Live-Zuschauern zündet Adam Feuerwerk oder Bö
 In der Twitch-Ära nennt Adam 5000–6600 Live-Zuschauer („Zuschauerflex“).
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=624 · Feuerwerk bei 100 Zuschauern
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9531 · Feuerwerk gezündet bei 105 Zuschauern
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=8490 · Saarbrücken: „Ja genau, sobald die … dreistellig sind, lieber Rabenpost, gibt es noch Feuerwerk. Also sprengt den Teilen-Button.“
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=2444 · 1000 Abonnenten erreicht
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2290 · Bei 100 Zuschauern Wunderkerzen statt Raketen („Ohr abgeflogen“)
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10545 · Konstanz, 150 Zuschauer: „Da zünde ich normalerweise mal Feuerwerk. Also ich habe auch schon Silvesterkracher gezündet und so. Aber die habe ich heute nicht mit.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=453 · Böller bei 100, dann 135/140 (2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1770), 150 (2017-07-13 · https://youtu.be/XPobwL75B_Q?t=3119)
 - 2017-07-27 · https://youtu.be/z7IzBZJT8Yg?t=291 · Holi zu 2000 Abos
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13694 · Rekord mit 300 Zuschauern
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13948 · Bad Kreuznach, was Patrick mitgebracht hat: „Konfetti. Zur Feier von 300 Zuschauern.“ – „Das freut mich sehr, dass du schon an diesen Fall gedacht hast.“
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=500 · „Zuschauerflex“: ca. 6600 live
 - insgesamt 16 Erwähnungen
 
@@ -716,6 +742,7 @@ Die Hymne besteht aus einer Zeile, in die Adam den Ort des Abends einsetzt („W
 Das Kinderspiel taucht ab 2017 immer wieder auf: Adam darf den Boden nicht berühren, 2022 gibt es sogar die Variante „Das Boot ist Lava“.
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=847 · „Der Boden ist Lava“
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=940 · „das bestimmt der Chat. Jetzt währenddessen ist der Floor Lava“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8318 · Bad Kreuznach, beim Minigolf: „Oh, die Bahn ist Lava.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6835 · Bamberg im Regen: „Aber es regnet doch, wie kann denn das sein? … So, ich stehe jetzt hier drauf. Das zählt.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=1937 · Lava
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=92 · Lava
@@ -770,6 +797,36 @@ Dreimal tritt Adam zum Wettessen an: am 18. Juni 2017 in Hamburg gegen CF, am 4.
 - 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=14728 · Magdeburg, aus Frust will er die letzte Wurst dann doch: „Aber du hast gerade die Milch alle gemacht, ja?“ – „Ja. Nee, dann nicht.“
 - 2018-05-03 · https://skylinetv.live/wiki/index.php?title=03.05.2018_Magdeburg · Magdeburg, das Ergebnis: Tim isst die Currywurst mit einer Million Scoville und gewinnt vor Adam
 
+### „Kannst du den Ton vom Fernseher ganz, ganz leise drehen?“: Zuschauer rufen im Stream an
+Schon auf der Live-Tour im Januar 2017 dürfen die Zuschauer in die Sendung hinein anrufen, erst über ein Handy, das dafür „zweckentfremdet“ wird, ab Mai 2017 per Skype und im Oktober 2017 in zwei Talk-Streams, in denen Adam den Nachttalker gibt. Oft ist die Leitung das eigentliche Thema. 2018 und 2020 klingelt es dann über Discord.
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=3452 · Berlin, 21.1.2017: Adam ruft eine verpasste Nummer zurück, und CF klingt verschnupft. „Wenn du es wirklich bist, kannst du dich irgendwie validieren?“ Er tut es mit einem Insider
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=3562 · Berlin, 21.1.2017: Adam wollte „auch so ein bisschen Domian-mäßig auf die Probleme der Leute eingehen“. Es kamen nur „typische Themen“ wie „Trennung, ja oder nein“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=9465 · Berlin, 21.1.2017, an Anrufer Olli: „Endlich mal jemand, der den Mut hat, auch noch mal durchzurufen“ und der „nicht gerade zu dem internen Kreis von Mitarbeitern“ gehört
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=9980 · Berlin, 21.1.2017: Adam soll einen Anrufer zurückrufen und kehrt erst einmal um. „Also ruf den doch einfach mal zurück.“ – „Ach so, ruf zurück. Wir gehen nicht zurück, sondern ich ruf zurück.“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=10094 · Berlin, 21.1.2017: „Kannst du dich auch noch mal lauter stellen und zusätzlich auch noch brüllen?“ Das sei „die Qualität von Audio, die wir hier auch anstreben“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=10697 · Berlin, 21.1.2017: Adam ist froh, das Telefon genommen zu haben: „Stellen wir uns mal vor, wir hätten Skype genommen und die Leute hätten alle 30 Sekunden erstmal ihre Hardware-Konfiguration anpassen müssen.“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=10927 · Berlin, 21.1.2017: „Also ich verstehe den Chat, aber der Chat versteht den Anrufer nicht. Aber ich verstehe den Chat schon“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=6476 · Coburg, 23.1.2017, nach dem ersten Anruf des Abends: „PolarStorm, der jetzt gerade angerufen hat, sagt selbst, der Ton ist ja wirklich ziemlich mies.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=7126 · Dortmund, 26.1.2017: „Oh, hier klingelt irgendwas. Für einen Anrufer ist das hier?“ – „Nee, auf unsere Nummer ist es nicht.“ … „Wird die ab und zu nochmal durchgegeben?“ – „Ja, vom Bot. Aber ruft keiner an.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=8742 · Dortmund, 26.1.2017: Holger ruft selbst an. „Na, du bist live auf Sendung, Holger.“ – „Ja, ich weiß.“ Wenig später fragt er: „Was ist denn diese Mütze?“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=407 · Saarbrücken, 31.1.2017: „Thema der Sendung würde ich einfach sagen, Brücken.“ … „Kennt ihr Brücken? Was haltet ihr von Brücken? Ist es eine sinnvolle Investition?“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5102 · Saarbrücken, 31.1.2017: Ein Anrufer sieht den Stream „zwei Stunden“ verspätet. „Der ist dann bei mir live, aber er selbst ist zwei Stunden hinterher.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=11293 · Saarbrücken, 31.1.2017, an einen Anrufer aus Bückeburg: „Hier ist der Skype-Testservice. Sprich doch jetzt einfach nach dem Piepton eine Nachricht, dann kann ich dir sagen, ob das eine gute Qualität hat.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=718 · Augsburg, 4.5.2017, jetzt doch: „wir versuchen es mal per Skype, das haben wir ja schon damals per Telefon gemacht“ … „Ich mache euch dann auf laut“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=4280 · Augsburg, 4.5.2017: „jetzt wollte ich dich eigentlich trollen. Ich habe alles vorbereitet und dann funktioniert das nicht mit dir.“ Seine Computerstimme ist kaum zu verstehen. Adam: „Oh, gibt's dazu Untertitel?“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=11541 · Talk-Stream, 5.10.2017: Ein Anrufer möchte mit „Domian“ über Ausgrenzung reden, „also privat“. – „Ja, dafür bist du in dieser öffentlichen Sendung genau richtig.“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=11789 · Talk-Stream, 5.10.2017: Der Anrufer fühlt sich als Bayer in Nordrhein-Westfalen fremd, Adam fühlt mit: „wir kommen aus völlig verschiedenen Kulturen, du kommst aus Bayern, ich stream in Full HD“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=13965 · Talk-Stream, 5.10.2017: „Dann was hast du denn so für Probleme? Juristische, persönliche, medizinische, seelsorgerische, religiöse?“ Das fragt nicht Adam, sondern der Anrufer Malte
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=412 · Hamburg, 19.10.2017, der Gastgeber des Anruf-Abends: „Also vor den Anrufern habe ich ganz große Angst, weil das bin ich noch gar nicht gewohnt, so viel Zuschauer-Dialog.“
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=495 · Hamburg, 19.10.2017, so läuft ein Anruf: „entweder haben wir einen Anrufer, der quatscht uns gegen die Wand. Oder wir quatschen den Anrufer gegen die Wand.“ Oder er legt auf, und niemand merkt es
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=761 · Hamburg, 19.10.2017: „Hast du den Stream gerade an, Malte?“ – „Was? Nein, natürlich nicht.“ … „Kannst du den Ton vom Fernseher ganz, ganz leise drehen?“ – „Okay, wenn es denn sein muss.“
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=8746 · Hamburg, 19.10.2017, Lorenz beim zweiten Versuch: „Jetzt hast du mich aber auf den falschen Fuß erwischt.“ – „Das heißt, du hast innerhalb von 20 Minuten deinen Fuß gewechselt?“
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=9492 · Hamburg, 19.10.2017: Lorenz hängt noch vergessen in der Leitung. „Ich sitz hier rum und ich fall dem Vergessen anheim.“ Fürs nächste Mal verspricht er „ein Theaterstück oder ein Konzept“
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=14437 · Hamburg, 19.10.2017, Ice Dragon: „Ich wollte einfach mal anrufen, damit Malte nicht anruft.“ – „Da hast du knapp Glück gehabt, weil ich ihn gerade versucht habe zurückzurufen.“
+- 2018-12-27 · https://youtu.be/C9EIrURnlv0?t=542 · Lego-Stream in Magdeburg, 27.12.2018, der Off-Sprecher: Während Adam und Tim bauen, können Zuschauer über Discord anrufen. „Jeder Anrufer erhält eine Gesprächszeit von genau vier Minuten“
+- 2020-03-26 · https://skylinetv.live/wiki/index.php?title=26.03.2020_Coronavirus-Ersatzstream_%28HomeOffice%29_%28Discord-Speed-Runde%29 · Im Corona-Ersatzstream vom 26.3.2020 lädt Adam laut Wiki die Zuschauer ein, über Discord mit ihm zu sprechen. Es melden sich „zahlreiche Anrufer“
+- https://skylinetv.live/wiki/index.php?title=Telefonanruf · Das Wiki erinnert daran: Auf der Live-Tour stand die Handynummer für die Zuschauer auf der Website
+
 ### Tippspiele: Taxipreis, Pizza-Essen, Einkaufssumme
 Der Chat schätzt Taxipreise, Einkaufssummen oder wie lange jemand für seine Pizza braucht. 2018 gibt es als Preis „Tombola-Ramsch“.
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=3768 · Taxipreis schätzen
@@ -809,6 +866,8 @@ Zuschauer schicken Zungenbrecher über die Box oder zusammen mit einer Spende, u
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=11040 · Bad Godesberg, der Test: „Blaukraut bleibt ja Blaukraut.“ – „Ohne ja.“ – „Hast du schon gemerkt, dass ich es mir einfacher mache“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=6410 · Weingarten: Der einzige Nachtzug fährt über Ulm, und von da an hängt Adam an die Stadt immer „um Ulm herum“ an
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=4695 · Bad Kreuznach: Der Guide hat ein Zungenbrecherspiel vorbereitet, Adam tritt gegen einen Einheimischen an. Mit dabei sind Esel, Nesseln, der Whiskymixer und die Katze auf der Treppe.
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=4802 · Bad Kreuznach, im Duell bekommen beide dieselben Karten, der Zweite hat also schon mitgehört: „Ich dachte, ich kriege einen anderen. … Aber jetzt verstehe ich den Betrug erst mal.“
+- 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9109 · Bad Kreuznach, ein Spender nennt sich „Der Schwenker schwenkt in Schwenkers Brücken“: „Wenn die jetzt hier noch anfangen mit Zungenbrechern als Spendennick, dann eskaliere ich.“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=3490 · Graz: Aus dem Oachkatzlschwoaf wird „Ohrkatzelschweiß“. Ausrede: „Das gilt nicht, ich hab noch einen Kaugummi“.
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=7553 · Düsseldorf: Blaukraut und Brautkleid kommen mit einer Spende von 3,33 Euro
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=11378 · Düsseldorf, ein ungewollter: Nürnberg mit Mister Monster Jam. „Jeder denkt, es ist einfach, aber probiert es mal aus“.
