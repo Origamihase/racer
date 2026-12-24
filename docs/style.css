@@ -32,17 +32,53 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .hidden { display: none !important; }
 
 /* --- Ladebildschirm ------------------------------------------------------- */
-#loading { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(ellipse at 50% 40%, #1c2030 0%, #0b0c0f 70%); transition: opacity 0.8s; }
+#loading { position: fixed; inset: 0; z-index: 60; display: flex; overflow: auto; background: #090f20; transition: opacity 0.8s; }
 #loading.done { opacity: 0; pointer-events: none; }
-.load-card { text-align: center; padding: 32px; }
-.load-card h1 { font-size: 54px; margin: 18px 0 4px; letter-spacing: -0.02em; }
-.load-sub { margin: 0; color: var(--live); font-weight: 700; letter-spacing: 0.04em; }
-.load-status { color: var(--sub); margin-top: 18px; font-size: 15px; }
-.nomi-orb { width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; position: relative;
-  background: radial-gradient(circle at 35% 30%, #3b3d44 0%, #121317 45%, #050506 100%);
-  box-shadow: 0 0 0 4px rgba(120, 170, 255, 0.25), 0 0 40px rgba(80, 140, 255, 0.35); display: flex; align-items: center; justify-content: center; gap: 16px; }
-.nomi-orb .eye { width: 22px; height: 30px; border: 4px solid #fff; border-radius: 9px; animation: blink 3.2s infinite; box-shadow: 0 0 12px rgba(255,255,255,0.6); }
+.load-card { margin: auto; text-align: center; padding: 24px; max-width: 40em; }
+.load-card h1 { font-size: min(54px, 14vw); margin: 0 0 12px; letter-spacing: -0.02em; }
+noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f20; display: grid; place-items: center; max-width: none; }
+.load-scene { position: relative; margin: auto; width: min(100vw, 202vh); flex-shrink: 0; display: grid;
+  grid-template-columns: 7% 42% 51%; grid-template-rows: 1fr auto auto 1fr; font-size: min(8vw, 16.16vh); }
+.load-art { display: block; grid-area: 1 / 1 / 5 / 4; width: 100%; height: auto; align-self: center; }
+.load-title { grid-area: 2 / 2; position: relative; }
+.load-live { display: flex; align-items: center; gap: .44em; width: fit-content; color: white; background: #eb2138; border-radius: .28em;
+  font-size: .23em; font-weight: 850; padding: .23em .6em; line-height: 1.1; letter-spacing: .08em; }
+.load-live::before { content: ""; width: .66em; height: .66em; border-radius: 50%; background: currentColor; }
+.load-title h1 { font-size: 1em; margin: .13em 0 .17em -.04em; font-weight: 900; line-height: 1; letter-spacing: -.055em; color: white; }
+.load-sub { color: #ff5966; font-size: .405em; font-weight: 780; margin: 0; line-height: 1.15; letter-spacing: -.02em; }
+.load-sub span { display: block; color: #65d8ff; }
+.load-info { grid-area: 3 / 2; position: relative; display: flex; gap: .8em; align-items: center; margin: 2.4em 10% 0 0;
+  color: #c4d5ef; font-size: clamp(13px, 1.44vw, 22px); }
+.load-status { margin: 0; line-height: 1.45; text-wrap: balance; }
+.load-status[data-fehler] { color: #fff0cf; }
+.nomi-orb { width: 2.8em; height: 2.8em; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: .28em;
+  background: radial-gradient(circle at 35% 20%, #414759, #101322 50%, #060916); border: 2px solid #708ac7; box-shadow: 0 0 1.5em #4189ff40; }
+.nomi-orb .eye { width: .46em; height: .64em; border: 2px solid #fff; border-radius: .2em; box-shadow: 0 0 .5em #91cfff; }
+@media (prefers-reduced-motion: no-preference) { .nomi-orb .eye { animation: blink 3.2s infinite; } }
+/* Hochkant rückt der Wagen unter die Schrift. Der dunkle linke Teil der Zeichnung bleibt außerhalb. */
+@media (max-aspect-ratio: 11/10) {
+  .load-scene { display: flex; flex-direction: column; align-items: center; overflow: hidden; width: 100%;
+    font-size: min(15.8vw, 10.8vh); padding: 12px 0; }
+  .load-title { order: -1; z-index: 1; text-align: center; }
+  .load-live { margin: auto; font-size: max(.24em, 12px); }
+  .load-art { flex: none; width: min(171vw, 104vh); margin: -.24em 0 -.18em; transform: translateX(-20%); }
+  .load-info { margin: 0 6%; max-width: 23em; font-size: clamp(13px, 3.9vw, 20px); }
+}
+@media (max-height: 415px) and (orientation: landscape) {
+  .load-info { margin-top: 1.2em; }
+}
+@media (max-width: 470px) and (min-aspect-ratio: 11/10) {
+  .load-info { margin: 1em 0 0; font-size: 12px; }
+  .nomi-orb { display: none; }
+}
+@media (max-height: 360px) and (max-aspect-ratio: 11/10) {
+  .load-art { width: 90vh; }
+}
+/* Eine längere Fehlermeldung braucht auch auf kleinen Bildschirmen die ganze Breite. */
+.load-scene:has(.load-status[data-fehler]) { display: flex; flex-direction: column; align-items: center; padding: 12px 0; text-align: center; }
+.load-scene:has(.load-status[data-fehler]) .load-live { margin: auto; }
+.load-scene:has(.load-status[data-fehler]) .load-info { max-width: 40em; margin: 1.4em 6% 0; }
+.load-scene:has(.load-status[data-fehler]) .load-art, #loading:has(.load-status[data-fehler]) .load-bar { display: none; }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 /* Ladeanzeige am unteren Rand: wächst, bis der Titel steht (eine Animation des Compositors – sie läuft auch weiter,
    während das Script den Rechner beschäftigt), in zehn Stufen statt fließend: Jede Änderung ist ein neues Bild des
@@ -1713,6 +1749,8 @@ body:has(.screens.active) .speicher-hinweis { display: none; }
    waren leer, und die gewählte Grafikstufe sah aus wie jede andere (Code-Audit 11 R65-A9, 23.12.2026). Balken behalten
    ihre Farben und bekommen einen Rand, Gewähltes nimmt die Auswahlfarbe des Systems. */
 @media (forced-colors: active) {
+  .load-art { opacity: 0; }
+  .load-live, .nomi-orb .eye { border: 1px solid; }
   .load-bar, .battery-bar, .akku-mini-icon, .leftlane-bar, .job-bar, .wertung-bar, .pip { forced-color-adjust: none; }
   .battery-bar, .leftlane-bar, .job-bar, .wertung-bar, .pip { outline: 1px solid CanvasText; }
   .set-row .btn.on, .album-tabs .btn.on { forced-color-adjust: none; background: Highlight; border-color: HighlightText; color: HighlightText; }

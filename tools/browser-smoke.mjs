@@ -1080,6 +1080,23 @@ try {
   const kaputt = mkdtempSync(join(tmpdir(), 'smoke-ladebild-'));
   try {
     for (const f of ['index.html', 'style.css']) copyFileSync(join(docs, f), join(kaputt, f));
+    // Das Motiv ist schon da, wenn game.js gerade erst lädt. Die leere Startmarke hält das
+    // Ladebild fest, bis wir die Schrift und OMI quer, hochkant und im kleinen Fenster geprüft haben.
+    writeFileSync(join(kaputt, 'game.js'), "performance.mark('ma:main');");
+    const start = await browser.newPage({ reducedMotion: 'reduce' });
+    await start.goto(pathToFileURL(join(kaputt, 'index.html')).href, NAV);
+    await start.waitForSelector('.load-status', { timeout: 15_000 });
+    for (const [width, height] of [[320, 480], [568, 320], [540, 410], [1366, 768]]) {
+      await start.setViewportSize({ width, height });
+      const passt = await start.evaluate(() => {
+        const rect = (s) => document.querySelector('#loading ' + s).getBoundingClientRect();
+        const text = [rect('h1'), rect('.load-sub'), rect('.nomi-orb'), rect('.load-status')];
+        return rect('.load-art').width > 0 && text.every((r) => r.width && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight - 3)
+          && text[0].bottom <= text[1].top && text[1].bottom <= text[3].top && text[2].right <= text[3].left;
+      });
+      pruefe(passt, `Ladebild ${width} × ${height}: Schrift oder OMI überdeckt oder außerhalb`);
+    }
+    await start.close();
     for (const [code, was] of [
       ["self.performance && performance.mark('ma:run');\nclass { }", 'nicht lesbar'],
       ["throw new Error('Probe vor dem Fehlerkasten');", 'wirft sofort'],
@@ -1092,6 +1109,9 @@ try {
         .waitForFunction(() => document.querySelector('.load-status')?.dataset.fehler && document.querySelector('.load-status').textContent, null, { timeout: 15_000 })
         .then((h) => h.jsonValue())
         .catch(() => p.textContent('.load-status'));
+      await p.setViewportSize({ width: 320, height: 480 });
+      const rahmen = await p.locator('.load-status').boundingBox();
+      pruefe(rahmen && rahmen.y >= 0 && rahmen.y + rahmen.height <= 480, `game.js ${was}: Fehlermeldung im Ladebild abgeschnitten`);
       await ctx.close();
       pruefe(/startet in diesem Browser nicht/.test(text), `game.js ${was}: Das Ladebild sagt „${text}“`);
     }
