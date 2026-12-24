@@ -1020,6 +1020,8 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
 .btn.primary.weiter:hover, .btn.primary.weiter:focus-visible { background: linear-gradient(180deg, #218547, #156838); }
 .btn[disabled] { opacity: 0.45; cursor: default; }
 .btn.danger { background: #8a1c1c; }
+/* gewählt bleibt es rot, nur heller (.btn:hover:not([disabled]) machte es unter der Maus grau, 24.12.2026) */
+.btn.danger:hover:not([disabled]), .btn.danger:focus-visible { background: #a82424; }
 
 .card { --pad-y: 26px; --pad-x: 30px; background: var(--panel-strong); border: 1px solid var(--line); border-radius: 18px; padding: var(--pad-y) var(--pad-x); width: 100%; max-width: 980px;
   max-height: 100%; overflow: auto; box-shadow: 0 24px 70px rgba(0,0,0,0.5); animation: cardin 0.35s ease-out; user-select: text; }
