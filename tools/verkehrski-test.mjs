@@ -50,6 +50,7 @@ import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenve
 import { curveTable, curveAt } from '../src/curve.js';
 import { Trip, PROFILES, R as rampR } from '../src/game/trip.js';
 import { Player, REVERSE } from '../src/game/player.js';
+import { RANGIEREN } from '../src/game/steering.js';
 import { findPlace } from '../src/map/graph.js';
 import { autoTarget } from '../src/world/xxl/plan.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
@@ -913,6 +914,63 @@ if (!TEIL || TEIL === 3) {
     ok(A.los >= WARTEN.frei - 0.05 && A.los < WARTEN.frei + 1.5 && A.luftBeimAnfahren >= WARTEN.quer && A.vorbei, `Ist seine Spur frei, fährt er an und kommt vorbei: nach ${f1(A.los, 2)} s (frühestens ${WARTEN.frei}), mit ${f1(A.luftBeimAnfahren, 2)} m Luft daneben, vorbei: ${A.vorbei}`);
     const A0 = lageA(OhneWarten);
     ok(A0.nach > 5 && A0.luecke < 5 && A0.rempler >= 2, `Gegenprobe Lage A: Ohne das Warten rollt er nicht nach (${f1(A0.nach, 2)} m, danach ${f1(A0.luecke)} m Platz, ${A0.rempler} Rempler) – die Lage oben prüft nichts`);
+
+    // Lage G, noch eine Testfahrt des Eigentümers (24.12.2026, Bild aus dem Wagen: Nase an Nase mit einem Transporter):
+    // „Ich kann hier nicht mehr ausweichen. Wenn ich gerade zurücksetze und nach rechts lenke, komme ich nicht mehr auf
+    // die richtige Spur“. Mit den Tasten: frontal hinein, mit gehaltener Rechtstaste gut 5 m zurück, mit Strom weiter nach
+    // rechts – bei jeder Lenkempfindlichkeit kommt er dann vorbei. Bis dahin nahm der Regler ganz links dem Wagen auch im
+    // Schritttempo fast den ganzen Einschlag (steering.js RANGIEREN): 0,4 m zur Seite auf 5 m, und er rempelte wieder.
+    const lageG = (sens) => {
+      const D = new Gegenverkehr(null, { rnd: mulberry32(9), make: mitBlinker });
+      const p = new Player();
+      p.reset({});
+      p.configure({ sens });
+      p.lawful = false;
+      const Q = PROFILES[sec.profile];
+      p.setLimits({ left: Q.xmin, right: Q.xmax, shoulder: Infinity, lanes: Q.lanes, vmax: Infinity, back: -1e9 });
+      p.s = p.sFar = s0;
+      p.x = xo;
+      p.speed = 20 * KMH;
+      const c = D.spawn(trip.cur, s0 + 60, sec);
+      const T = masse('transporter');
+      c.len = T.length;
+      c.w = T.width;
+      c.s = s0 + (c.len + p.len) / 2 + 40 * KMH * DT * 1.5;
+      c.sPrev = c.s;
+      c.speed = 20 * KMH;
+      const r = { rempler: 0, zurueck: 0, seitlich: 0, vorbei: false };
+      let t = 0;
+      const fahre = (dauer, ctl, bis) => {
+        for (let i = 0; i < dauer / DT && !bis?.(); i++) {
+          t += DT;
+          const e = ctl();
+          p.update(DT, { throttle: 0, brake: 0, steerKey: 0, steerLog: [], ...e, steer: e.steerKey || 0 }, { reverse: true });
+          for (const k of bild(D, p, t)) if (k.type === 'crash' && p.collide(k)) r.rempler++;
+        }
+      };
+      fahre(2, () => ({}));
+      const s1 = p.s;
+      const x1 = p.x;
+      fahre(12, () => ({ brake: 1, brakeKey: true, steerKey: 1 }), () => p.s <= s1 - 4);
+      fahre(3, () => ({ throttle: 1, steerKey: 1 }), () => p.gear === 'D');
+      r.zurueck = s1 - p.s;
+      r.seitlich = p.x - x1;
+      fahre(8, () => ({ throttle: p.kmh < 15 ? 0.3 : 0, steerKey: p.x < eigen.x - 0.4 ? 1 : 0 }), () => (r.vorbei = p.s > c.s + (c.len + p.len) / 2));
+      return r;
+    };
+    for (const sens of [0, 0.25, 0.5, 1]) {
+      const g = lageG(sens);
+      zeige(`Lage G (Nase an Nase, Lenkempfindlichkeit ${sens}): auf ${f1(g.zurueck)} m zurück ${f1(g.seitlich, 2)} m zur Seite, ${g.rempler} Rempler, vorbei: ${g.vorbei}`);
+      ok(g.rempler === 1 && g.vorbei && g.zurueck < 6.5 && g.seitlich > 1.2, `Nase an Nase mit einem Transporter, Lenkempfindlichkeit ${sens}: ${f1(g.zurueck)} m zurück und nach rechts bringen ${f1(g.seitlich, 2)} m zur Seite, danach ${g.rempler} Rempler, vorbei: ${g.vorbei} (soll: 1 Rempler, vorbei)`);
+    }
+    {
+      const nur = RANGIEREN.sens;
+      RANGIEREN.sens = -1;
+      const g = lageG(0);
+      RANGIEREN.sens = nur;
+      zeige(`Lage G ohne RANGIEREN: ${f1(g.seitlich, 2)} m zur Seite, ${g.rempler} Rempler, vorbei: ${g.vorbei}`);
+      ok(g.rempler >= 2 && !g.vorbei, `Gegenprobe Lage G: Ohne RANGIEREN kommt er ganz links trotzdem vorbei (${f1(g.seitlich, 2)} m zur Seite, ${g.rempler} Rempler) – die Lage oben prüft nichts`);
+    }
 
     // Die übrigen Lagen mit einem Spieler nach Drehbuch (Ort, Spur und Tempo stehen fest). gang(t) → { v, x }: sein
     // Tempo längs (m/s, rückwärts negativ) und seine Lage quer. wagen: die Entgegenkommenden [Abstand voraus, km/h].
