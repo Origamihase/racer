@@ -62,7 +62,14 @@ const WEITER = [
   ['ci.yml', 'pages', 'deploy', 'erster Versuch der Veröffentlichung; schlägt er fehl, folgt nach einer Minute ein zweiter ohne continue-on-error, der den Job rot macht (Code-Audit 6, Befund 8)'],
 ];
 // Jobs mit always()/failure()/cancelled() in der Bedingung: [Datei, Job, Grund]
-const PAGES_IF = "github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled() && !failure() && needs.pruefen.result == 'success' && !contains(needs.*.result, 'cancelled') && (needs.pruefen.outputs.geprueft == 'ja' || !contains(needs.*.result, 'skipped'))";
+const PROBEN = ['browser', 'dauerfahrt', 'klick', 'welt', 'szenen'];
+const VOLL = "needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja'";
+const NACH_VORAB = {
+  pruefen: '${{ !cancelled() }}',
+  ...Object.fromEntries([...PROBEN, 'safari'].map((name) => [name, '${{ !cancelled() && (' + VOLL + ') }}'])),
+  pages: "github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled() && needs.pruefen.result == 'success'"
+    + PROBEN.map((n) => ' && needs.' + n + '.result == needs.pruefen.outputs.proben').join(''),
+};
 const NACH_ROT = [
   ['ruettel.yml', 'melden', 'meldet das Ergebnis der Nacht im Issue, gerade wenn die Prüfstände rot waren; prüft selbst nichts'],
 ];
@@ -95,7 +102,9 @@ function lesen(text) {
   let cur = null;
   let runBlock = false;
   let mitBlock = false;
-  for (const zeile of text.split('\n')) {
+  // Mehrzeilige Bedingung von Pages, bis zur nächsten Eigenschaft des Jobs.
+  const einzeilig = text.replace(/^    if: >-((?:\n      .+)+)/gm, (_, wert) => '    if: ' + wert.trim().replace(/\n +/g, ' '));
+  for (const zeile of einzeilig.split('\n')) {
     if (/^\s*#/.test(zeile) || !zeile.trim()) continue;
     const ein = zeile.search(/\S/);
     if (ein === 0) {
@@ -234,7 +243,7 @@ function pruefe(dateien) {
         if (!j.steps.some((s) => aufruf.test(s.run)) || j.grenze === soll) continue;
         fehler.push(`${datei}, Job ${j.name}: \`timeout-minutes: ${j.grenze}\`, in tools/pruefstaende.mjs steht ${name} = ${soll} – beide gleich halten, sonst warnt der Lauf zu spät vor der Zeitgrenze`);
       }
-      if (/\b(always|failure|cancelled)\(\)/.test(j.if) && !(datei === 'ci.yml' && j.name === 'pages' && j.if === PAGES_IF) && !NACH_ROT.some(([d, n]) => d === datei && n === j.name)) {
+      if (/\b(always|failure|cancelled)\(\)/.test(j.if) && !(datei === 'ci.yml' && j.if === NACH_VORAB[j.name]) && !NACH_ROT.some(([d, n]) => d === datei && n === j.name)) {
         fehler.push(`${datei}, Job ${j.name}: \`if: ${j.if}\` – der Job läuft auch nach roten Jobs, von denen er abhängt (Ausnahmen mit Grund in NACH_ROT)`);
       }
     }
@@ -244,23 +253,29 @@ function pruefe(dateien) {
   const pages = ci.filter((j) => j.steps.some((s) => /^actions\/deploy-pages@/.test(s.uses)));
   if (pages.length !== 1) fehler.push(`ci.yml: ${pages.length} Jobs veröffentlichen auf Pages (erwartet genau einer)`);
   for (const p of pages) {
-    if (p.if !== PAGES_IF) fehler.push('ci.yml: Pages muss rote, abgebrochene und unbestätigt ausgelassene Prüfungen ausschließen');
+    if (p.if !== NACH_VORAB.pages) fehler.push('ci.yml: Pages muss rote, abgebrochene und unbestätigt ausgelassene Prüfungen ausschließen');
     const fehlt = ci.filter((j) => j !== p && !FREIWILLIG.some(([n]) => n === j.name) && !p.needs.includes(j.name)).map((j) => j.name);
     if (fehlt.length) fehler.push(`ci.yml, Job ${p.name}: veröffentlicht, ohne auf ${fehlt.join(', ')} zu warten (needs: [${p.needs.join(', ')}]) – Pages ginge auch mit roter Prüfung live`);
   }
   const vorab = ci.find((j) => j.name === 'vorab');
   const vergleich = vorab?.steps.find((s) => s.id === 'vergleich');
   const nurPush = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
-  if (!vergleich || vergleich.if !== nurPush + " && steps.eltern.outcome == 'success'" || !vergleich.run.includes('node tools/vorgeprueft.mjs')
-    || !vorab.steps.some((s) => s.id === 'eltern' && s.if === nurPush && s.mit.includes('fetch-depth: 2') && /^actions\/checkout@/.test(s.uses))) {
+  if (!vergleich || vorab.if !== nurPush || vergleich.if !== "steps.eltern.outcome == 'success'" || !vergleich.run.includes('node tools/vorgeprueft.mjs')
+    || !vorab.steps.some((s) => s.id === 'eltern' && !s.if && s.mit.includes('fetch-depth: 2') && /^actions\/checkout@/.test(s.uses))) {
     fehler.push('ci.yml: vorab braucht den Vergleich beider Eltern nur beim Push auf main');
   }
-  const voll = "needs.vorab.outputs.geprueft != 'ja'";
-  for (const j of ci.filter((x) => ['pruefen', 'browser', 'dauerfahrt', 'klick', 'welt', 'szenen', 'safari'].includes(x.name))) {
-    if (!j.needs.includes('vorab') || j.if !== (j.name === 'pruefen' ? '' : voll)) fehler.push(`ci.yml: Wiederholung von ${j.name} falsch bedingt`);
+  const ausgang = "proben: ${{ needs.vorab.result == 'success' && needs.vorab.outputs.geprueft == 'ja' && 'skipped' || 'success' }}";
+  if (!dateien['ci.yml'].includes(ausgang)) fehler.push('ci.yml: Nur ein erfolgreicher Vergleich erlaubt ausgelassene Proben');
+  for (const name of ['pruefen', ...PROBEN, 'safari']) {
+    const j = ci.find((x) => x.name === name);
+    if (!j) {
+      fehler.push('ci.yml: fehlender Job ' + name);
+      continue;
+    }
+    if (!j.needs.includes('vorab') || j.if !== NACH_VORAB[j.name]) fehler.push(`ci.yml: Wiederholung von ${j.name} falsch bedingt`);
     if (j.name !== 'pruefen') continue;
     for (const s of j.steps) {
-      if (/^npm (test|run (map|lint))\b/m.test(s.run) && s.if !== voll) fehler.push(`ci.yml: Wiederholung von ${s.name} falsch bedingt`);
+      if (/^npm (test|run (map|lint))\b/m.test(s.run) && s.if !== VOLL) fehler.push(`ci.yml: Wiederholung von ${s.name} falsch bedingt`);
       if (s.run === 'npm run build' && s.if) fehler.push('ci.yml: Spiel immer bauen');
     }
   }
@@ -316,10 +331,13 @@ ok(alle.some((s) => s.run === 'npm test') && alle.some((s) => /set -o pipefail/.
 
 // --- Gegenproben: dieselbe Änderung am echten ci.yml (im Speicher) muss anschlagen --------------------------------------
 const GEGEN = [
-  ['Pages trotz roter Probe', (t) => t.replace(' && !failure()', ''), /Pages muss rote/],
-  ['Pages ohne das Ja zum PR', (t) => t.replace("needs.pruefen.outputs.geprueft == 'ja'", 'true'), /Pages muss rote/],
+  ['Pages trotz roter Probe', (t) => t.replace('&& needs.welt.result == needs.pruefen.outputs.proben', ''), /Pages muss rote/],
+  ['Pages ohne das Ja zum PR', (t) => t.replace("needs.vorab.outputs.geprueft == 'ja'", 'true'), /Nur ein erfolgreicher/],
+  ['Pflicht-Job ohne Abfrage auf Abbruch', (t) => t.replace('    if: ${{ !cancelled() }}', ''), /Wiederholung von pruefen/],
+  ['Browser-Probe ohne Abfrage auf Abbruch', (t) => t.replace('!cancelled() && (needs.vorab', '(needs.vorab'), /Wiederholung von browser/],
+  ['Fehler in vorab trotz Ausgabe ja', (t) => t.replace("needs.vorab.result != 'success' || ", ''), /Wiederholung von Kartendaten/],
   ['Vorprüfung ohne Eltern', (t) => t.replace('fetch-depth: 2', 'fetch-depth: 1'), /vorab braucht/],
-  ['Vergleich nach gescheitertem Checkout', (t) => t.replace(" && steps.eltern.outcome == 'success'", ''), /vorab braucht/],
+  ['Vergleich nach gescheitertem Checkout', (t) => t.replace("steps.eltern.outcome == 'success'", ''), /vorab braucht/],
   ['kein Build auf main', (t) => t.replace('        run: npm run build', "        if: needs.vorab.outputs.geprueft != 'ja'\n        run: npm run build"), /immer bauen/],
   ['ausgelassene Klick-Probe im PR', (t) => t.replace(/(  klick:\n    needs: vorab\n    if: ).*/, '$1false'), /Wiederholung von klick/],
   ['`npm test || true`', (t) => t.replace(/^(\s*run: npm test)\s*$/m, '$1 || true'), /schluckt den Fehler/],

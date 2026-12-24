@@ -44,6 +44,7 @@ concurrency:
 
 jobs:
   vorab:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Bereits im PR geprüft?
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -55,12 +56,7 @@ jobs:
     outputs:
       geprueft: ${{ steps.vergleich.outputs.geprueft }}
     steps:
-      - name: Vollständiger Prüflauf im PR und von Hand
-        if: github.event_name != 'push'
-        run: echo "Alle Prüfungen laufen."
-
       - uses: actions/checkout@v6
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         id: eltern
         continue-on-error: true
         with:
@@ -68,7 +64,7 @@ jobs:
           persist-credentials: false
 
       - name: Inhalt, Branch-Schutz und Prüfungen vergleichen
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.eltern.outcome == 'success'
+        if: steps.eltern.outcome == 'success'
         id: vergleich
         env:
           GH_TOKEN: ${{ github.token }}
@@ -81,10 +77,13 @@ jobs:
             echo "Vollständiger Prüflauf."
           fi
 
+  # Ohne erfolgreiche Vorprüfung laufen auch nach einem Fehler oder Timeout alle sechs Pflichtjobs.
+  # Ein übersprungener Pflichtjob allein würde einen Merge im Branch-Schutz nicht aufhalten.
   pruefen:
     needs: vorab
+    if: ${{ !cancelled() }}
     outputs:
-      geprueft: ${{ needs.vorab.outputs.geprueft }}
+      proben: ${{ needs.vorab.result == 'success' && needs.vorab.outputs.geprueft == 'ja' && 'skipped' || 'success' }}
     name: Build und Prüfstände
     runs-on: ubuntu-latest
     # Je nach Rechner brauchen die Prüfstände 16 bis 37 Minuten: Der Lauf zu aae602d war am 22.12.2026 zwei Sekunden vor
@@ -104,7 +103,7 @@ jobs:
         run: npm ci
 
       - name: Kartendaten passen zu netz.json
-        if: needs.vorab.outputs.geprueft != 'ja'
+        if: needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja'
         run: |
           npm run map
           if ! git diff --quiet -- src/map/data.js src/map/shapes.js; then
@@ -114,14 +113,14 @@ jobs:
           fi
 
       - name: ESLint (unbenutzte Namen, Tippfehler in Namen)
-        if: needs.vorab.outputs.geprueft != 'ja'
+        if: needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja'
         run: npm run lint
 
       - name: Spiel bauen (docs/game.js)
         run: npm run build
 
       - name: Prüfstände
-        if: needs.vorab.outputs.geprueft != 'ja'
+        if: needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja'
         run: npm test
 
       # (Audit 3, Befund 12: game.js und style.css tragen den Commit, damit kein Browser nach einem Update alt und neu mischt)
@@ -157,7 +156,7 @@ jobs:
 
   browser:
     needs: vorab
-    if: needs.vorab.outputs.geprueft != 'ja'
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') }}
     name: Browser-Probe
     runs-on: ubuntu-latest
     # Mit Softwaregrafik brauchten Fahrt und Fangboden schon 22 Minuten. Die 34 Halte der Facecam-Runde
@@ -213,7 +212,7 @@ jobs:
   # (Code-Audit 7, Befund 4) dazu die Pedal-Probe: Strom und Bremse kommen nur vom Spieler (plan/COMMON.md §10).
   dauerfahrt:
     needs: vorab
-    if: needs.vorab.outputs.geprueft != 'ja'
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') }}
     name: Dauerfahrt
     runs-on: ubuntu-latest
     # (Dauerfahrt auf CI rund 14 Minuten; die Pedal-Probe zeichnet nicht und fährt ihre sieben Teile zu viert
@@ -253,7 +252,7 @@ jobs:
   # (Befund 7) dazu die Flimmer-Probe: Bild für Bild in Schritttempo, flimmert etwas, das ruhig stehen soll?
   szenen:
     needs: vorab
-    if: needs.vorab.outputs.geprueft != 'ja'
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') }}
     name: Szenen-Probe
     runs-on: ubuntu-latest
     # lokal rund 3 + 2 Minuten; der Rechner der CI zeichnet rund fünfmal langsamer. (22.12.2026: in 12 grünen Läufen 21 bis
@@ -297,7 +296,7 @@ jobs:
   # Touch im Handyformat. Keine andere Prüfung klickt; so blieb am 07.12.2026 das Antippen der Titelkarte kaputt.
   klick:
     needs: vorab
-    if: needs.vorab.outputs.geprueft != 'ja'
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') }}
     name: Klick-Probe
     runs-on: ubuntu-latest
     # braucht je nach Rechner 7 bis 13 Minuten (22./23.12.2026), mit den Wetten am Automaten in vier Fenstern noch zwei
@@ -371,7 +370,7 @@ jobs:
   # nicht genau Safari).
   safari:
     needs: vorab
-    if: needs.vorab.outputs.geprueft != 'ja'
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') }}
     name: Safari-Probe
     runs-on: ubuntu-latest
     # braucht rund 4 Minuten; ohne Cache lädt apt für WebKit bis zu 9 Minuten Pakete
@@ -408,7 +407,7 @@ jobs:
 
   welt:
     needs: vorab
-    if: needs.vorab.outputs.geprueft != 'ja'
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') }}
     name: Welt-Probe
     runs-on: ubuntu-latest
     # zwei Rundfahrten gleichzeitig (dieser Stand und main), je nach Rechner 12 bis 36 Minuten (22./23.12.2026)
@@ -481,7 +480,14 @@ jobs:
     # Bei ausgelassenen Proben verlangt Pages den bestätigten PR. Ein roter oder abgebrochener Job sperrt immer.
     name: Pages
     needs: [pruefen, browser, dauerfahrt, klick, welt, szenen]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled() && !failure() && needs.pruefen.result == 'success' && !contains(needs.*.result, 'cancelled') && (needs.pruefen.outputs.geprueft == 'ja' || !contains(needs.*.result, 'skipped'))
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled()
+      && needs.pruefen.result == 'success'
+      && needs.browser.result == needs.pruefen.outputs.proben
+      && needs.dauerfahrt.result == needs.pruefen.outputs.proben
+      && needs.klick.result == needs.pruefen.outputs.proben
+      && needs.welt.result == needs.pruefen.outputs.proben
+      && needs.szenen.result == needs.pruefen.outputs.proben
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
