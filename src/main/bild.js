@@ -13,6 +13,7 @@ import { stillShot, STILL } from '../world/xxl/brunnentv.js';
 import { storePicture, PIC_MAX } from '../save.js';
 import { laternenSpiegeln, Spiegelungen } from '../fx/spiegelung.js';
 import { nassUniforms } from '../world/road.js';
+import { platzDunst } from '../world/sky.js';
 import { ohneWurf } from '../util.js';
 import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { m } from '../scenes/context.js';
@@ -155,7 +156,14 @@ function renderWorld(cam, { cockpitOn, drops }) {
   // (auch auf Fotos aus dem Cockpit heraus)
   if (!cockpitOn) stelleWischer();
   renderer.setRenderTarget(m.worldRT);
-  renderer.render(m.scene, cam);
+  // Nur die Außenkamera des Platzes und das Album. Kein Umschalten im Spiegel oder bei der Weiterfahrt.
+  const platz = !cockpitOn && (m.gegen.platz || cam === albumCam);
+  if (platz) platzDunst(true, m.game.weather?.level);
+  try {
+    renderer.render(m.scene, cam);
+  } finally {
+    if (platz) platzDunst(false);
+  }
   renderer.setRenderTarget(null);
   U.uDrops.value = drops ? 1 : 0;
   // mit Cockpit kommen Blitz, Vignette & Co. erst danach über das ganze Bild (postPass)

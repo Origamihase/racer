@@ -18,7 +18,7 @@ import { tonwert } from '../src/fx/tonwerte.js';
 import { oklab, farbton } from './lib/stilmass.mjs';
 import { VIEW_BEHIND } from '../src/world/road.js';
 
-const { Sky, SKY, FOG, ENV_GROUND, backFog } = await import('../src/world/sky.js');
+const { Sky, SKY, FOG, ENV_GROUND, backFog, platzDunst } = await import('../src/world/sky.js');
 
 let failed = 0;
 let checks = 0;
@@ -61,8 +61,56 @@ ok(backFog(VIEW_BEHIND - 5) === 1, `Rückwärts-Nebel bei ${VIEW_BEHIND - 5} m n
 for (let z = 40; z < VIEW_BEHIND - 5; z += 5) ok(backFog(z + 5) >= backFog(z), `Rückwärts-Nebel wird bei ${z} m dünner`);
 {
   const fs = THREE.ShaderChunk.fog_fragment;
-  const back = `smoothstep( ${(VIEW_BEHIND - 100).toFixed(1)}, ${(VIEW_BEHIND - 5).toFixed(1)}, vFogBack )`;
-  ok(fs.includes(`float cwBackFog = ${back};`) && fs.includes('cwBackFog * cwBackFog *'), 'Shader rechnet den Rückwärts-Nebel nicht wie backFog');
+  ok(fs.includes('smoothstep( uCwBack.x, uCwBack.y, vFogBack )') && fs.includes('cwBackFog * cwBackFog *'), 'Shader rechnet den Rückwärts-Nebel nicht wie backFog');
+  ok(backFog(200, true) === 0 && backFog(245, true) === 0.25 && backFog(290, true) === 1, 'Am Platz reicht die Welt weiter als im Spiegel');
+  if (platzDunst) {
+    // Auch vor dem ersten Schnitt gebaute Materialien müssen umschalten, ebenso bei der Rückkehr zur Fahrt.
+    const u = THREE.UniformsUtils.clone(THREE.ShaderLib.standard.uniforms).uCwBack;
+    for (const [an, regen, von, bis] of [[false, 0, 40, 135], [true, 0, 200, 290], [true, 1, 40, 135], [false, 0, 40, 135]]) {
+      platzDunst(an, regen);
+      ok(u?.value[0] === von && u?.value[1] === bis, `Sicht nach hinten ${von} bis ${bis} m, Szene ${an}, Regen ${regen}`);
+    }
+  }
+}
+
+// Am Halt Stück für Stück prüfen, ob der tatsächlich gebaute Weg bis hinter die Dunstgrenze reicht.
+// In kleinen Orten beginnt der Zubringer bereits 180 m hinter der Insel.
+{
+  const { Trip } = await import('../src/game/trip.js');
+  const { places } = await import('../src/map/graph.js');
+  const { eachPiece, XXL_BEHIND, buchtOf } = await import('../src/world/xxl/plan.js');
+  const { autoTarget } = await import('../src/world/xxl/world.js');
+  const { startbar } = await import('../src/game/starts.js');
+  let plaetze = 0;
+  let buchten = 0;
+  for (const ort of places) for (const start of [false, true]) {
+    if (start && !startbar(ort.i)) continue;
+    const T = new Trip();
+    if (start) T.reset(ort.node, ort.i);
+    else T.setTarget(ort.i);
+    let ortsteil;
+    for (let s = T.s, j = 0; j < 90000; j++, s += 25) {
+      ortsteil = T.cur.sections.find((c) => c.kind === 'stadt' && c.place === ort.i && !!c.start === start);
+      if (ortsteil && ortsteil.s0 - s < 1200) break;
+      T.update(s, autoTarget(T, null));
+    }
+    ok(!!ortsteil, ort.name + ': Ort nicht erreicht');
+    if (!ortsteil) continue;
+    const b = buchtOf(ortsteil, true);
+    for (const halt of [start ? null : ortsteil.spotS, b ? (b.s0 + b.s1) / 2 : null]) {
+      if (halt == null) continue;
+      if (halt === ortsteil.spotS) plaetze++;
+      else buchten++;
+      T.update(halt, 9);
+      let bis = halt - XXL_BEHIND;
+      eachPiece(T, null, (key, path, sec, prev, next, stueck) => {
+        if (stueck.a <= bis + 1e-5) bis = Math.max(bis, stueck.b);
+      });
+      ok(bis >= halt && backFog(XXL_BEHIND - 10, true) === 1, `${ort.name} bei ${halt}: Straße und Wiese nur bis ${bis}`);
+    }
+  }
+  ok(plaetze === places.length && buchten > 500, `${plaetze} Plätze und ${buchten} Parkbuchten geprüft`);
+  console.log(`Sicht am Platz an ${plaetze} Brunnen und ${buchten} Parkbuchten geprüft`);
 }
 
 // --- 4. Hügelketten -------------------------------------------------------------------------------------------------

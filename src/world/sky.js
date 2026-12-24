@@ -7,6 +7,7 @@ import { lerp, clamp, mulberry32, ohneWurf } from '../util.js';
 import { ball, box, rod, cone, prism, fuse, move } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
 import { VIEW_BEHIND } from './road.js';
+import { XXL_BEHIND } from './xxl/plan.js';
 import { ringAt } from '../map/skyline.js';
 import { HANG_GLSL, HANG_KETTE, HANG_R, UMFANG, hangKarte } from './hang.js';
 import { MOND_RICHTUNG, NACHT_FRAG, NACHT_VERT, sternKarte } from './nachthimmel.js';
@@ -109,22 +110,46 @@ const FADE = /* glsl */ `
 // ein Siebtel, bei 100 m knapp die Hälfte, bei 120 m sieben Achtel. Bäume und Häuser dahinter verblassen so nach und
 // nach wie in der Ferne (Stylized 3D, Paket P6). Bis 09.12.2026 lief er einfach von 60 bis 135 m und stand im
 // Innenspiegel und im Blick zurück als helle Wand mit blassen Schemen darin.
-const BACK_FOG = (VIEW_BEHIND - 100).toFixed(1);
-const BACK_NEAR = (VIEW_BEHIND - 80).toFixed(1);
-const BACK_FAR = (VIEW_BEHIND - 5).toFixed(1);
+// Beim Blick vom Platz zurück sind Straße und Wiese bis XXL_BEHIND gebaut. Bei Regen
+// gilt wieder die bisherige Sicht. Ein geteilter Wert für die Welt, die Kuppel und die Hügel.
+// UniformsUtils.clone teilt ein Float32Array, kopiert dagegen Vector3 und normale Arrays.
+const FAHRT = [VIEW_BEHIND - 100, VIEW_BEHIND - 5];
+const PLATZ = [XXL_BEHIND - 100, XXL_BEHIND - 10];
+const rueck = { value: new Float32Array([...FAHRT, 0]) };
+export function platzDunst(platz, regen = 0) {
+  const k = platz ? clamp(1 - regen, 0, 1) : 0;
+  rueck.value[0] = lerp(FAHRT[0], PLATZ[0], k);
+  rueck.value[1] = lerp(FAHRT[1], PLATZ[1], k);
+  rueck.value[2] = k;
+}
 /** Anteil des Rückwärts-Nebels z Meter hinter dem Spieler (wie im Shader, für tools/dunst-test.mjs). */
-export function backFog(z) {
-  const t = Math.min(1, Math.max(0, (z - Number(BACK_FOG)) / (Number(BACK_FAR) - Number(BACK_FOG))));
+export function backFog(z, platz = false) {
+  const [von, bis] = platz ? PLATZ : FAHRT;
+  const t = clamp((z - von) / (bis - von), 0, 1);
   const s = t * t * (3 - 2 * t);
   return s * s;
 }
 {
+  for (const { uniforms } of Object.values(THREE.ShaderLib)) if (uniforms.fogColor) uniforms.uCwBack = rueck;
   const C = THREE.ShaderChunk;
   const v = 'varying float vFogDepth;';
-  C.fog_pars_vertex = C.fog_pars_vertex.replace(v, `${v}\n\tvarying float vFogBack;`);
-  C.fog_pars_fragment = C.fog_pars_fragment.replace(v, `${v}\n\tvarying float vFogBack;`);
-  C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogBack = ( ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix ) ).z;');
-  C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `float cwBackFog = smoothstep( ${BACK_FOG}, ${BACK_FAR}, vFogBack );\n\tfogFactor = max( fogFactor, cwBackFog * cwBackFog * ( 1.0 - smoothstep( ${BACK_NEAR}, ${BACK_FAR}, cameraPosition.z ) ) );\n\tgl_FragColor.rgb = mix(`);
+  const pars = v + '\n\tvarying float vFogBack;\n\tuniform vec3 uCwBack;';
+  C.fog_pars_vertex = C.fog_pars_vertex.replace(v, pars);
+  C.fog_pars_fragment = C.fog_pars_fragment.replace(v, pars);
+  // Bei einer Kurve kann das hintere Ende des gebauten Stücks räumlich näher liegen als
+  // die Strecke auf der Straße. Im Platzbild zusätzlich die Lage vor der Biegung nehmen.
+  C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
+    vFogBack = ( ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix ) ).z;
+    if (uCwBack.z > 0.0) {
+      vec4 ort = vec4(position, 1.0);
+      #ifdef USE_INSTANCING
+        ort = instanceMatrix * ort;
+      #endif
+      vFogBack = max(vFogBack, (modelMatrix * ort).z);
+    }`);
+  C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `float cwBackFog = smoothstep( uCwBack.x, uCwBack.y, vFogBack );
+    fogFactor = max( fogFactor, cwBackFog * cwBackFog * ( 1.0 - smoothstep( uCwBack.x + 20.0, uCwBack.y, cameraPosition.z ) ) );
+    gl_FragColor.rgb = mix(`);
 }
 // Der Himmel dahinter (Hügel, Dörfer, Windräder, Kuppel) hat keinen Nebel: Ohne Gegenstück stünden hinter den
 // verblassten Bäumen und Häusern wieder klare Hügel, darüber blauer Himmel (wie ein Dunstvorhang mit harter Oberkante).
@@ -132,9 +157,10 @@ export function backFog(z) {
 // Gewicht nach der Peilung (d in Weltlage): 0 quer zur Straße, 1 ab gut 25° nach hinten; wie oben nicht für eine
 // Kamera weit hinter dem Spieler.
 const SKY_BACK = /* glsl */ `
+uniform vec3 uCwBack;
 float skyBack(vec3 d) {
   float z = d.z / max(length(d.xz), 1e-4);
-  return smoothstep(0.0, 0.45, z) * (1.0 - smoothstep(${BACK_NEAR}, ${BACK_FAR}, cameraPosition.z));
+  return (1.0 - uCwBack.z) * smoothstep(0.0, 0.45, z) * (1.0 - smoothstep(uCwBack.x + 20.0, uCwBack.y, cameraPosition.z));
 }`;
 const _dir = new THREE.Vector3();
 // Rahmen der Sonne für das Einrasten des Schattenkastens (placeShadow): Sonne, oben, quer und längs in S
@@ -683,6 +709,7 @@ export class Sky {
     // Kuppel und Wolken rechnen in Weltlage (Kamerarahmen): sie bekommen die mit dem Kurs gedrehte Sonne. Das
     // Umgebungsbild liegt im Kartenrahmen (Sonne sunDirMap) und wird über environmentRotation gedreht.
     this.uniforms = {
+      uCwBack: rueck,
       uTimeSky: { value: new THREE.Vector2() },
       uSterne: { value: sternKarte() },
       uSunDir: { value: this.sunDir },
@@ -845,6 +872,7 @@ export class Sky {
     }
     const mat = new THREE.ShaderMaterial({
       uniforms: {
+        uCwBack: rueck,
         uSunDir: this.uniforms.uSunDir,
         uMondDir: { value: this.mondDir },
         uOvercast: this.uniforms.uOvercast,
