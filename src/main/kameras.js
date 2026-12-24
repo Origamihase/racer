@@ -150,7 +150,9 @@ export function localToWorld(v) {
 let orbitCam = null;
 let orbit = null;
 export function createOrbit(traffic) {
-  orbitCam = createOrbitCam(traffic, (p, out) => (m.xxl && m.xxl.trip && m.xxl.trip.cur ? orbitBounds(m.xxl.trip, p.s, out) : out));
+  const grenzen = (p, out) => (m.xxl && m.xxl.trip && m.xxl.trip.cur ? orbitBounds(m.xxl.trip, p.s, out) : out);
+  const entgegen = () => (m.gegen && m.gegen.cars.length ? m.gegen.fuerKamera(m.xxl.trip.cur) : []);
+  orbitCam = createOrbitCam(traffic, grenzen, entgegen);
   orbit = orbitCam.state;
 }
 
