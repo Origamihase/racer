@@ -24,6 +24,7 @@ export const BLITZER = {
   townFrom: 95, // im Ort frühestens hier (hinter Ortstafel und Bezahlschranke) …
   townEnd: 45, // … und spätestens so weit vor dem Ortsende
   keep: 24, // so weit bleibt er von Ladepark, Stele, Schranke und Brunnenplatz weg
+  tafel: 12, // … und so weit vor der Tafel „Ladesäule 50 m“
   x: { stadt: 12.35, land: 12.55 }, // seitlich: im Streifen am rechten Bordstein bzw. auf dem Bankett
   y: { stadt: 0.12, land: 0 },
   tol: 3, // geblitzt wird über Limit + tol km/h (bis 100 km/h; darüber über Limit + over, wie seit jeher an der Autobahn)
@@ -52,6 +53,13 @@ function townSpot(sec, h) {
   if (sb) keepOut.push([sb.u - BLITZER.keep, sb.u + BLITZER.keep]);
   const q = squareOf(sec);
   if (q) keepOut.push([q.s0 - sec.s0 - BLITZER.keep, q.s1 - sec.s0 + BLITZER.keep]);
+  // Liegt die Ladesäule hinter dem Platz (map/parks.js postAt), steht ihre Tafel in derselben Flucht wie er: Dicht davor
+  // verdeckte seine Säule sie. (Code-Audit 11 R78-A32, 24.12.2026: in Uelzen 1,9 m davor, in Dießen am Ammersee und
+  // Königsbrunn 5 m)
+  if (sec.postAt?.after) {
+    const tafel = sec.postAt.u - sec.postAt.sign;
+    keepOut.push([tafel - BLITZER.tafel, tafel + 2]);
+  }
   // auf der Brücke über den Fluss des Orts und an seinen Ufern steht keiner (map/rivers.js)
   const rv = riverOfSec(sec, places);
   if (rv) {

@@ -12,7 +12,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { W } from '../../curve.js';
 import { colorize } from '../../models/loft.js';
 import { hausMaterial } from '../scenery.js';
-import { plueschStoff } from '../kit/citycore.js';
 import { ARTEN } from '../kit/baumarten.js';
 import { SACHEN } from '../kit/waldsachen.js';
 import { PAL } from '../kit/palette.js';
@@ -20,12 +19,14 @@ import { REH, tierGeometrie } from '../kit/tiere.js';
 import { GeoBuf, boxInto } from './roadkit.js';
 import { auswahl, garten, pflanze, straeucher } from './bestand.js';
 import { GEGENDEN } from './gegend.js';
-import { OHNE_SCHATTEN, PFLANZEN, WALD, luft, pflanzGeo, wechsel } from './pflanzen.js';
+import { bestandVon, bestelle } from './flur.js';
+import { FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
 import { mulberry32, ohneWurf } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
 
-// (hinten die Baumarten der Gegenden und was zwischen ihnen liegt: Welche wo steht, sagen gegend.js und bestand.js)
-export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'house', 'roof', 'deer', 'hide', 'bench', 'win0', 'win1', 'win2', 'win3', 'gable', ...ARTEN, ...SACHEN];
+// (hinten die Baumarten der Gegenden und was zwischen ihnen liegt: Welche wo steht, sagen gegend.js und bestand.js; und was
+// auf den Äckern und Weiden steht: flur.js, weide.js)
+export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'house', 'roof', 'deer', 'hide', 'bench', 'win0', 'win1', 'win2', 'win3', 'gable', ...ARTEN, ...SACHEN, ...FLUR];
 const T = Object.fromEntries(TYPES.map((t, i) => [t, i]));
 export { T as PROP };
 
@@ -45,12 +46,9 @@ function deerGeo() {
   for (let i = 0; i < 148; i++) Math.random();
   return ohneWurf(() => tierGeometrie([{ name: 'reh', ry: Math.PI / 2, farben: REH }]));
 }
-let stoff = null;
-/** Der Stoff der Rehe: derselbe wie der der Menschen in den Orten, für Instanzen (kit/citycore.js plueschStoff). */
-const rehStoff = () => (stoff ??= plueschStoff(W));
-/** Ein winziges Reh aus der Geometrie geo zum Vorwärmen (main/aufwaermen.js): Ihr Programm entstand sonst am ersten Waldrand mit Reh. */
+/** Ein winziges Reh aus der Geometrie geo zum Vorwärmen (main/aufwaermen.js): Ihr Programm entstand sonst am ersten Waldrand mit Reh oder an der ersten Weide. */
 export function rehMuster(geo) {
-  const m = new THREE.InstancedMesh(geo, rehStoff(), 1);
+  const m = new THREE.InstancedMesh(geo, tierStoff(), 1);
   m.setMatrixAt(0, new THREE.Matrix4());
   m.setColorAt(0, new THREE.Color(1, 1, 1));
   m.receiveShadow = m.castShadow = true;
@@ -297,6 +295,7 @@ function upTri3(buf, a, b, c, n) {
 }
 
 const PLANTS = new Set(PFLANZEN);
+const PLUESCH = new Set(['deer', ...TIERE]);
 let shared = null;
 function sharedGeo() {
   if (shared) return shared;
@@ -309,24 +308,35 @@ function sharedGeo() {
   // (was hier eigens gebaut wird; Bäume, Sträucher, Steine teilt es sich mit der Autobahn, pflanzen.js)
   const eigen = { house: wallGeo(), roof: townRoofGeo(), deer: deerGeo(), hide: hideGeo(), bench: benchGeo(), ...Object.fromEntries(HOUSES.map((v, i) => ['win' + i, windowsGeo(v)])), gable: gableGeo() };
   shared = {
-    geo: TYPES.map((t) => (WALD.includes(t) ? pflanzGeo(t) : eigen[t])),
-    // (das Reh aus dem Stoff der Menschen, kit/pluesch.js)
-    mat: TYPES.map((t) => (t === 'deer' ? rehStoff() : t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : t.startsWith('win') ? fenster : mat)),
+    // (die Herden der Weiden erst, wenn die erste ihrer Art zu sehen ist: gestalt)
+    geo: TYPES.map((t) => (TIERE.includes(t) ? null : WALD.includes(t) ? pflanzGeo(t) : eigen[t])),
+    // (Reh und Weidetiere aus dem Stoff der Menschen, kit/pluesch.js)
+    mat: TYPES.map((t) => (PLUESCH.has(t) ? tierStoff() : t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : t.startsWith('win') ? fenster : mat)),
     depth: TYPES.map((t) => (PLANTS.has(t) ? plant.depth : undefined)),
     shadow: TYPES.map((t) => !OHNE_SCHATTEN.has(t) && !t.startsWith('win')),
   };
   // Hüllkugel jeder Form (für die Reihen, siehe PropSet.fill)
-  shared.ball = shared.geo.map((g) => {
-    g.computeBoundingSphere();
-    return g.boundingSphere;
-  });
+  for (const g of shared.geo) if (g) g.computeBoundingSphere();
   return shared;
 }
+/** Geometrie der Art Nummer t (TYPES), mit ihrer Hüllkugel. */
+const gestalt = (S, t) => (S.geo[t] ??= pflanzGeo(TYPES[t]));
 
 /** Plan der Pflanzen und Dinge eines Stücks: flache Zahlenliste, je Eintrag STRIDE Werte. */
 export const STRIDE = 9; // Art, x, y, s, Breite, Höhe, Tiefe, Drehung, Farbe (0xRRGGBB)
 export function addProp(out, type, x, s, sx, sy, sz, rot, color, y = 0) {
   out.push(type, x, y, s, sx, sy, sz, rot, color);
+}
+
+/** Was zwischen den Stellen a und b auf den Äckern und Weiden steht (flur.js bestelle), auf die Flächen aus feldbau.js. */
+export function fieldCrops(out, ctx, fields, a, b) {
+  for (const f of fields) {
+    if (f.s1 <= a || f.s0 >= b) continue;
+    bestelle(f, bestandVon(f), a, b, (art, d, s, rot, [sx, sy, sz], rgb, y) => {
+      const [cr, cg, cb] = rgb.map((v) => Math.round(v * 255));
+      addProp(out, T[art], ctx.edge(s, f.side) + f.side * d, s, sx, sy, sz, rot, (cr << 16) | (cg << 8) | cb, y);
+    }, { rand: (s) => f.side * ctx.edge(s, f.side) });
+  }
 }
 
 /**
@@ -370,11 +380,11 @@ export class PropSet {
         let cap = 64;
         while (cap < counts[t]) cap *= 2;
         // (ohneWurf: Welche Art zuerst auftaucht, hängt an der Strecke, die Zufallsfolge des Spiels darf das nicht)
-        m = this.meshes[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(S.geo[t], S.mat[t], cap), this.cull));
+        m = this.meshes[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(gestalt(S, t), S.mat[t], cap), this.cull));
         m.frustumCulled = false;
         m.castShadow = S.shadow[t];
         if (S.depth[t]) m.customDepthMaterial = S.depth[t];
-        if (S.shadow[t]) m.layers.enable(FAR_LAYER);
+        if (S.shadow[t] && !NAHER_SCHATTEN.has(TYPES[t])) m.layers.enable(FAR_LAYER);
         m.receiveShadow = true;
         m.name = 'XXL-' + TYPES[t];
         m.setColorAt(0, _c.setRGB(1, 1, 1));
@@ -409,7 +419,7 @@ export class PropSet {
         m.setColorAt(at, _c.setHex(L[i + 8]));
         // Hülle der Reihe: die Kugel der Form, mit der Instanz gedreht, verschoben und um ihr größtes Maß gestreckt.
         // Bäume melden dieses Maß dazu: Die Reihe wechselt die Formen der Ferne um so viel später (pflanzen.js wechsel)
-        const ball = S.ball[t];
+        const ball = S.geo[t].boundingSphere;
         const big = Math.max(Math.abs(L[i + 4]), Math.abs(L[i + 5]), Math.abs(L[i + 6]));
         _v.copy(ball.center).applyMatrix4(_m);
         this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * big, wechsel(S.geo[t], big));
@@ -437,9 +447,10 @@ const pickOf = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
  * Freier Streifen neben der Straße bei s: Seite side (−1 links, +1 rechts), von near (Abstand zur Fahrbahnkante) bis
  * far. ctx.edge(s, side): äußere Kante des Straßenbands (Asphalt + Bankett), ctx.limit(s, side): weiter draußen ist
  * fremdes Gebiet (Keil zur Autobahn), ctx.blocked(x, s, r): dort steht etwas anderes (Stummel, Platz, Schild).
+ * ctx.vorstadt(s, side): so tief stehen dort Häuser einer Vorstadt, alles beginnt erst dahinter.
  */
 function spot(ctx, s, side, dist) {
-  const x = ctx.edge(s, side) + side * dist;
+  const x = ctx.edge(s, side) + side * (dist + (ctx.vorstadt?.(s, side) ?? 0));
   const lim = ctx.limit(s, side);
   if (side < 0 ? x < lim : x > lim) return null;
   return x;
@@ -447,9 +458,10 @@ function spot(ctx, s, side, dist) {
 
 /** Wie spot, für einen Körper der Länge len entlang der Straße: der Abstand gilt zur äußersten Kante daneben. */
 function spotSpan(ctx, s, len, side, dist) {
-  let e = ctx.edge(s, side);
+  const kante = (q) => ctx.edge(q, side) + side * (ctx.vorstadt?.(q, side) ?? 0);
+  let e = kante(s);
   for (const t of [-0.5, -0.25, 0.25, 0.5]) {
-    const q = ctx.edge(s + t * len, side);
+    const q = kante(s + t * len);
     e = side < 0 ? Math.min(e, q) : Math.max(e, q);
   }
   const x = e + side * dist;

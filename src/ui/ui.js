@@ -46,10 +46,14 @@ const FC_RADIUS = 12;
 const NOTICE = { read: 3.6, hurry: 2.4, yield: 1.2, stale: 8, waiting: 4 };
 const urgent = (n) => n.kind === 'bad' || n.kind === 'warn';
 const rang = (n) => (urgent(n) ? 3 : n.sofort ? 2 : n.frist ? 1 : 0);
-/** Reiht n in die wartenden Hinweise ein: hinter alle, die mindestens seinen Rang haben. */
+/** Bei gewöhnlichen Hinweisen mit Frist kommt zuerst, was zuerst verfällt. Bei Gleichstand zählt die Ankunft. */
+const gehtVor = (a, b) => {
+  if (rang(a) !== rang(b)) return rang(a) > rang(b);
+  return rang(a) === 1 && a.frist - a.wait < b.frist - b.wait;
+};
 const einreihen = (liste, n) => {
   let i = liste.length;
-  while (i > 0 && rang(liste[i - 1]) < rang(n)) i--;
+  while (i > 0 && gehtVor(n, liste[i - 1])) i--;
   liste.splice(i, 0, n);
 };
 /** So lange steht der Hinweis n, wenn als Nächster next wartet (oder keiner). */
@@ -885,11 +889,14 @@ export class UI {
     n.age += dt;
     if (n.age < standzeit(n, this.notices[0])) return;
     if (n.steht && n.wait + n.age < n.frist) {
-      // verdrängt, das Angebot gilt aber noch: Es kommt danach wieder
+      // Der wartende Hinweis ist jetzt dran. Erst danach das Angebot einreihen, auch wenn es früher abläuft.
       n.wait += n.age;
       n.age = 0;
+      this.nextNotice();
       einreihen(this.notices, n);
-    } else n.gone = true;
+      return;
+    }
+    n.gone = true;
     this.nextNotice();
   }
 
@@ -1189,7 +1196,10 @@ export class UI {
     this.jobsUhrEl.title = wette ? `Kanalpunkte-Wette: Schafft Mini Adam alle 5 Jobs in diesem Stream? ${stand.ja} % auf „Ja“` : '';
   }
 
-  /** Die laufende Spontan-Wette (row: { text, progress 0..1, left: Sekunden oder null }) oder keine (null). */
+  /**
+   * Die laufende Spontan-Wette (row: { text, progress 0..1, left: Sekunden oder null, bis: ihre Frist auf der Reiseuhr,
+   * dann sind es deren Sekunden }) oder keine (null). Kurz vor Schluss leuchtet die Restzeit.
+   */
   wette(row) {
     const e = this.wetteEl;
     e.textContent = '';
@@ -1197,7 +1207,7 @@ export class UI {
     if (!row) return;
     const top = el('div', 'wette-top', e);
     el('span', 'wette-text', top, row.text);
-    if (row.left !== null) el('span', 'wette-left' + (row.left <= 10 ? ' eng' : ''), top, `${row.left} s`);
+    if (row.left !== null) el('span', 'wette-left' + (row.left <= (row.bis ? 60 : 10) ? ' eng' : ''), top, row.bis || `${row.left} s`);
     const b = el('span', 'job-bar wette-bar', e);
     el('span', 'job-fill', b).style.width = Math.round(row.progress * 100) + '%';
   }

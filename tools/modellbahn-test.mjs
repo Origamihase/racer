@@ -54,6 +54,10 @@ const ort = places.find((p) => p.key === MODELLSTADT);
 const LEN = townLen(ort.pop);
 // der Plan wie im Spiel (Ziel im Ort bei 720 m, mit seiner Ladesäule)
 const plan = townPlan(city, { kind: 'stadt', place: ort.i, s0: 5000, s1: 5000 + LEN, spotS: 5720, postAt: postAt(ort.i, LEN, 720) });
+// Eine Szene, die es nur zu ihrer Zeit gibt (modellstadt-plan.js ohne: hier ist kein Tag gestellt), steht für alle
+// Prüfungen am selben Platz wie die, mit der sie sich abwechselt
+const wechsel = P.SZENEN.filter((s) => s.zeit).map((s) => ({ ...plan.items.find((it) => it.name === P.SZENEN.find((q) => q.ohne === s.zeit && q.u === s.u && q.side === s.side)?.name), name: s.name }));
+ok(wechsel.length > 0 && wechsel.every((it) => it.x > 0 && plan.items.some((q) => q.x === it.x && q.z === it.z)), 'keine Szene wechselt mit der Zeit, oder ihr Platz ist leer');
 /** Netze einer Gruppe als Dreiecke in Weltkoordinaten, ohne Schrift und Bodenflecken. */
 const tris = (obj) => dreieckeVon(obj, (o) => o.name === 'Beschriftung' || /Bodenfleck/.test(o.name));
 /** Gesetzte Stücke als eine Gruppe. */
@@ -164,7 +168,7 @@ ok(jobs.length === 5 && schrift.name === 'Beschriftung' && zug.name === 'Hochbah
   const schild = tiefster(tris(setze([{ name: 'msSchild', x: 0, y: STREET.top, z: 0, ry: -Math.PI / 2 }])), -10, -0.2);
   ok(schild - STREET.top >= 2.2, `Straßenschild: nur ${f2(schild - STREET.top)} m über dem Gehweg frei`);
   // keine Szene ragt auf die Fahrbahn
-  const szenen = plan.items.filter((it) => P.SZENEN.some((s) => s.name === it.name));
+  const szenen = [...plan.items.filter((it) => P.SZENEN.some((s) => s.name === it.name)), ...wechsel];
   ok(szenen.length === P.SZENEN.length, `nur ${szenen.length} Szenen im Plan`);
   for (const it of szenen) {
     const y = tiefster(tris(setze([it])), STREET.curbL, STREET.curbR);
@@ -233,7 +237,7 @@ ok(jobs.length === 5 && schrift.name === 'Beschriftung' && zug.name === 'Hochbah
 // dem Wagen beim Heranfahren und Vorbeifahren
 {
   const stuecke = [...plan.items, ...plan.modell.bauten].filter((it) => it.name.startsWith('ms'));
-  const ziele = stuecke.filter((it) => !/^ms(Schild|Wegweiser|Feld|Joch)/.test(it.name));
+  const ziele = [...stuecke.filter((it) => !/^ms(Schild|Wegweiser|Feld|Joch)/.test(it.name)), ...wechsel];
   let blicke = 0;
   for (const fern of [false, true]) {
     const flaeche = new Map();
@@ -247,7 +251,7 @@ ok(jobs.length === 5 && schrift.name === 'Beschriftung' && zug.name === 'Hochbah
       // Mitte des Stücks: die Szenen beginnen an der Häuserflucht und reichen nach hinten
       const tief = P.SZENEN.some((q) => q.name === it.name) ? -Math.min(inf.d, 12) / 2 : 0;
       const ziel = [it.x + tief * s, Math.min(inf.h * 0.4, 6), it.z + tief * c];
-      const umkreis = stuecke.filter((q) => Math.hypot(q.x - it.x, q.z - it.z) < 60).flatMap(teil);
+      const umkreis = [it, ...stuecke.filter((q) => (q.x !== it.x || q.z !== it.z) && Math.hypot(q.x - it.x, q.z - it.z) < 60)].flatMap(teil);
       let schlimm = { flimmert: 0 };
       for (const vor of [41.3, 25.7, 13.9, 4.1]) {
         const b = blick(umkreis, [STREET.eye + 0.013, STREET.eyeY + 0.01, it.z + vor], ziel, 62, 300);

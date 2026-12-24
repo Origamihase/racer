@@ -18,7 +18,7 @@
 
 /**
  * Läuft in der Seite. Gibt je Netz mit gebogenem Material die schlimmste Kante zurück, absteigend nach winkel:
- * [{ name, fehler (m), weit (m bis zur Kamera), winkel, lang (m), dreiecke }]. Nur Kanten zwischen hinten und vorn
+ * [{ name, boden, fehler (m), weit (m bis zur Kamera), winkel, lang (m), dreiecke }]. Nur Kanten zwischen hinten und vorn
  * (Meter am Wagen vorbei) und höchstens bis (Meter von der Kamera, gebogen gemessen) zählen; ab = nur Netze, deren Kette
  * von Namen dazu passt (Text eines regulären Ausdrucks).
  */
@@ -48,6 +48,7 @@ export function stuetzFehler([hinten, vorn, ab, bis = Infinity]) {
   const bm = new T.Vector3();
   const out = [];
   __MA.scene.updateMatrixWorld(true);
+  const grund = __MA.welt.ground.mesh;
   __MA.scene.traverseVisible((o) => {
     if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position) return;
     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -88,7 +89,10 @@ export function stuetzFehler([hinten, vorn, ab, bis = Infinity]) {
         if (!worst || winkel > worst.winkel) worst = { fehler, weit, winkel, lang: a.distanceTo(b) };
       }
     }
-    if (worst) out.push({ name, farbe, stoff: mat.type.replace('Mesh', '').replace('Material', '') + (mat.transparent ? ' durchsichtig' : '') + (mat.map ? ' Textur' : ''), fehler: +worst.fehler.toFixed(2), weit: Math.round(worst.weit), winkel: +worst.winkel.toFixed(4), lang: Math.round(worst.lang), dreiecke: Math.round((i1 - i0) / 3) });
+    // Der Wiesenrand zeichnet den Boden ein zweites Mal. Nur dieselben Kanten an derselben Stelle
+    // gehören zum Boden. Ein verschobenes oder eigenes Netz zählt als Bauteil wie jedes andere.
+    const boden = o === grund || (o === __MA.welt.fang.rest && g === grund.geometry && o.matrixWorld.equals(grund.matrixWorld));
+    if (worst) out.push({ name, boden, farbe, stoff: mat.type.replace('Mesh', '').replace('Material', '') + (mat.transparent ? ' durchsichtig' : '') + (mat.map ? ' Textur' : ''), fehler: +worst.fehler.toFixed(2), weit: Math.round(worst.weit), winkel: +worst.winkel.toFixed(4), lang: Math.round(worst.lang), dreiecke: Math.round((i1 - i0) / 3) });
   });
   return out.sort((p, q) => q.winkel - p.winkel);
 }

@@ -31,8 +31,9 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const L = await import('../src/world/kit/layout.js');
-const { passOf } = await import('../src/world/kit/brunnenpass.js');
+const { kleidKey, passOf } = await import('../src/world/kit/brunnenpass.js');
 const { places, townLen } = await import('../src/map/graph.js');
+const { jedesKleid } = await import('./lib/festkleider.mjs');
 const THREE = await import('three');
 const { townPlan, parkPlan } = await import('../src/world/xxl/towns.js');
 const { applyZustand } = await import('../src/world/kit/brunnen-zustand.js');
@@ -136,15 +137,16 @@ ok(zahl.bausteine > 1000 && zahl.geos > 3000, `nur ${zahl.bausteine} Bausteine m
 // --- 2. jeder Ortsbrunnen, nah (mit Garten und Zierden) und fern ----------------------------------------------------
 const F = city.fountains;
 const modelle = new Map();
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const pass = passOf(p);
+  const wo = kleidKey(p.name, pass);
   let grp;
   let fern;
   try {
     grp = F.forPlace(pass, p.key, L.islandRadius(p));
     fern = F.geo(grp.userData.info.def || pass.kind, true);
   } catch (e) {
-    ok(false, `${p.name} (${pass.kind}): Bau wirft (${e.message})`);
+    ok(false, `${wo} (${pass.kind}): Bau wirft (${e.message})`);
     continue;
   }
   // Nur die Positionen, ohne Name, Farben, Texttafeln und den eventuell angebauten Inselgarten.
@@ -154,11 +156,11 @@ for (const p of places) {
     if (g[k]) summe.update(g[k].attributes.position.array);
   }
   const id = summe.digest('hex');
-  ok(!modelle.has(id), `${p.name}: gleicher Brunnen wie in ${modelle.get(id)}`);
-  modelle.set(id, p.name);
-  zahl.orte++;
-  zahl.ortGeos += gebaut(`${p.name} (${pass.kind})`, grp);
-  zahl.ortGeos += teile(`${p.name} (${pass.kind}, fern)`, fern);
+  ok(!modelle.has(id), `${wo}: gleicher Brunnen wie in ${modelle.get(id)}`);
+  modelle.set(id, wo);
+  if (!pass.fest) zahl.orte++;
+  zahl.ortGeos += gebaut(`${wo} (${pass.kind})`, grp);
+  zahl.ortGeos += teile(`${wo} (${pass.kind}, fern)`, fern);
   city.release(grp);
 }
 ok(zahl.orte === places.length && zahl.orte >= 400, `nur ${zahl.orte} Ortsbrunnen geprüft`);

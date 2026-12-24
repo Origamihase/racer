@@ -7,7 +7,7 @@
 // Alles Feste ist ein verschmolzenes Mesh im matten Material des Baukastens, das Wasser ein zweites mit eigenem
 // Material (ruhige, wandernde Wellen; die Zeit kommt aus core.uWater, kostet also nichts je Bild).
 import * as THREE from 'three';
-import { Bau, compose, mix } from './citycore.js';
+import { Bau, PAL, compose, mix } from './citycore.js';
 import { STREET } from './layout.js';
 import { CLOUD } from '../../curve.js';
 
@@ -21,13 +21,14 @@ const PIER = 0xb6a996;
 export const RIVER_WATER = 0x5fa6cc;
 /**
  * Maße des Flussbaus (Meter). yTop: Oberkante der Kaimauer (unter Straße und Uferkante) · cope: Uferkante [innen vor
- * der Mauer, außen hinter der Wasserkante, Höhe] · pave: Höhe des Uferwegs über dem Boden · promenade: so weit links
- * und rechts der Straße ist das Ufer gepflastert · hole: so weit hinter der Wasserkante endet das Loch im Boden (unter
- * der Uferkante) · beam: Randbalken der Brücke [Breite, Oberkante, Unterkante] · slab: Unterkante der Brückenplatte ·
- * rail: Geländer [Höhe über dem Balken, Pfostenabstand] · pier: Strompfeiler [Dicke, Abstand etwa].
+ * der Mauer, außen hinter der Wasserkante, Höhe] · pave: Höhe des Uferwegs über dem Boden · kante: Höhe des Gehwegs an
+ * der Uferstraße (ufer-plan.js) · promenade: so weit links und rechts der Straße ist das Ufer gepflastert · hole: so
+ * weit hinter der Wasserkante endet das Loch im Boden (unter der Uferkante) · beam: Randbalken der Brücke [Breite,
+ * Oberkante, Unterkante] · slab: Unterkante der Brückenplatte · rail: Geländer [Höhe über dem Balken, Pfostenabstand] ·
+ * pier: Strompfeiler [Dicke, Abstand etwa].
  */
 export const RIVER_KIT = {
-  yTop: -0.06, cope: [0.35, 0.75, 0.4], pave: 0.03, promenade: 230, hole: 0.2,
+  yTop: -0.06, cope: [0.35, 0.75, 0.4], pave: 0.03, kante: 0.11, promenade: 360, hole: 0.2,
   beam: [0.48, 0.2, -1.05], slab: -0.9, over: 1.0, rail: [0.92, 2.4], pier: [2.4, 50],
 };
 
@@ -85,11 +86,11 @@ float ckWald( float steil, float d, float hoch, float n, float rau ) {
   float oben = ( hoch + 5.0 + 9.0 * n ) / ( d + 40.0 );
   return step( 0.001, hoch ) * ( 1.0 - smoothstep( oben * 0.75 - rau, oben * 1.1 + rau, steil ) );
 }
-// Nachts ziehen die hellen Fenster dieser Häuser Streifen übers Wasser: x = Stelle am Ufer (Meter längs, die Straße bei 0; nur
-// an ihr stehen Häuser), n = Struktur entlang des Ufers
+// Nachts ziehen die hellen Fenster dieser Häuser Streifen übers Wasser: x = Stelle am Ufer (Meter längs, die Straße bei 0; so
+// weit stehen dort Häuser, ufer-plan.js), n = Struktur entlang des Ufers
 float ckFenster( float x, float steil, float d, float n ) {
   float hin = steil * ( d + 14.0 );
-  return smoothstep( 0.5, 0.68, n ) * ( 1.0 - smoothstep( 45.0, 95.0, abs( x ) ) ) * smoothstep( 1.0, 5.0, hin ) * exp( - 0.075 * hin );
+  return smoothstep( 0.5, 0.68, n ) * ( 1.0 - smoothstep( 290.0, 345.0, abs( x ) ) ) * smoothstep( 1.0, 5.0, hin ) * exp( - 0.075 * hin );
 }
 `;
 const FARBE = /* glsl */ `#include <color_fragment>
@@ -217,8 +218,8 @@ export function pierSpots(rv) {
 /**
  * Baut den Fluss rv (map/rivers.js riverOf) als Group in Ortskoordinaten (x seitlich wie die Straße, z = −u).
  * aprons: zusätzlich gepflasterte Flächen hinter dem Uferweg [{ lx, X, D0, D1 }] – vom Gehweg der Straße (lx: seine
- * Außenkante seitlich der Straßenmitte, links −) bis zur Lage X längs des Flusses, quer von D0 bis D1 (Kai unter den
- * Containerbrücken, Hof vor dem Hafen); open: [{ side (+1 jenseits, −1 diesseits), X0, X1 }] – dort bringt ein
+ * Außenkante seitlich der Straßenmitte, links −; mit X0 ab dort) bis zur Lage X längs des Flusses, quer von D0 bis D1 (Kai
+ * unter den Containerbrücken, Hof vor dem Hafen, Uferstraßen); open: [{ side (+1 jenseits, −1 diesseits), X0, X1 }] – dort bringt ein
  * Wahrzeichen sein eigenes Ufer mit (der Kai des Hafens): Uferkante und Uferweg bleiben weg, die Mauer bekommt einen
  * Absatz bis an seinen Fuß. Die Geometrien tragen userData.merged: release() des Baukastens räumt sie mit dem Ort ab.
  */
@@ -308,10 +309,30 @@ export function buildRiver(core, rv, { aprons = [], open = [] } = {}) {
       for (const [X, dir] of [[q.X0, 1], [q.X1, -1]]) quad(P(X, Di, K.yTop - 0.3), P(X, Do, K.yTop - 0.3), P(X, Do, K.cope[2]), P(X, Di, K.cope[2]), along(dir), COPING, { k: 0.9 });
     }
   }
-  // Kai und Hof: Platten auf der Höhe des Uferwegs, bündig an ihn und an den Gehweg der Straße gesetzt
+  // Kai und Hof: Platten auf der Höhe des Uferwegs, bündig an ihn und an den Gehweg der Straße gesetzt (oder ab X0). Als
+  // Uferstraße (strasse: so breit ist die Fahrbahn) vorn Asphalt, dahinter der Gehweg vor den Häusern (ufer-plan.js); gehweg:
+  // ein Stück, das diesen Gehweg fortsetzt, asphalt: Querstraße
   for (const a of aprons) {
-    const Y = K.pave;
-    quad(P(XofLx(a.lx, a.D0), a.D0, Y), P(a.X, a.D0, Y), P(a.X, a.D1, Y), P(XofLx(a.lx, a.D1), a.D1, Y), UP, mix(PAVE, 0x8f9499, 0.35));
+    const an = (D) => a.X0 ?? XofLx(a.lx, D);
+    const dir = Math.sign(a.X - an(a.D0));
+    const innen = xs.filter((x) => dir * x > dir * an(a.D0) + 8 && dir * x > dir * an(a.D1) + 8 && dir * x < dir * a.X - 8);
+    if (dir < 0) innen.reverse();
+    const streifen = (Da, Db, Y, col) => {
+      let [p, q] = [an(Da), an(Db)];
+      for (const X of [...innen, a.X]) {
+        quad(P(p, Da, Y), P(X, Da, Y), P(X, Db, Y), P(q, Db, Y), UP, col);
+        p = q = X;
+      }
+    };
+    if (!a.strasse) {
+      streifen(a.D0, a.D1, a.gehweg ? K.kante : K.pave, a.gehweg ? PAVE : a.asphalt ? PAL.asphaltNeben : mix(PAVE, 0x8f9499, 0.35));
+      continue;
+    }
+    const sg = Math.sign(a.D0);
+    const Dk = a.D0 + sg * a.strasse;
+    streifen(a.D0, Dk, K.pave, PAL.asphaltNeben);
+    streifen(Dk, a.D1, K.kante, PAVE);
+    quad(P(an(Dk), Dk, K.pave), P(a.X, Dk, K.pave), P(a.X, Dk, K.kante), P(an(Dk), Dk, K.kante), across(-sg), COPING, { k: 0.95 });
   }
 
   // --- Straßenbrücke: Platte unter Fahrbahn und Gehwegen, je Seite ein Randbalken mit Geländer und Endpfeilern -----

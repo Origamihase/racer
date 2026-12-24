@@ -412,7 +412,7 @@ const radAuswahl = (g) => {
 
 // --- Lange Streams mit allen Live-Memes ----------------------------------------------------------------------------
 const BAD = /undefined|NaN|\[object|\{[a-z]+\}/;
-const sum = { rad: 0, knoellchen: 0, wagen: 0, abbruch: 0 };
+const sum = { rad: 0, knoellchen: 0, parkschein: 0, wagen: 0, abbruch: 0 };
 // (Das Glücksrad kommt hier ganz von selbst, mit einem neuen Spielstand: Der Eigentümer am 22.12.2026: „Das Glücksrad
 // soll selten kommen und nicht vor 10 besuchten Brunnen (an unterschiedlichen Orten)“)
 const radAb = [];
@@ -447,13 +447,16 @@ for (const [drv, seed, charge] of RUNS) {
   sum.abbruch += starts.length;
   sum.rad += g.memes.raeder;
   sum.knoellchen += L.toast.filter((x) => x.key === 'knoellchen').length;
+  sum.parkschein += L.say.filter((x) => /Parkschein vergessen!/.test(x.text)).length;
   sum.wagen += g.memes.tvAuftritte;
   ok(Number.isFinite(g.money), `${drv} ${seed}: Kasse ${g.money}`);
 }
 ok(sum.rad >= 4, `Glücksrad nur ${sum.rad}×`);
 ok(sum.rad <= 3 * RUNS.length, `Glücksrad ${sum.rad}× in ${RUNS.length} Streams zu 4 h: nicht mehr selten`);
 ok(sum.knoellchen >= 1, 'kein Knöllchen am Ladepark');
+// Mini Adam sagt, warum der Zettel da ist (Besitzer, 24.12.2026); nur selten kommt er nicht dazu, solange er klemmt
+ok(sum.parkschein >= 1 && sum.parkschein <= sum.knoellchen, `Mini Adam erklärt ${sum.parkschein} von ${sum.knoellchen} Knöllchen`);
 ok(sum.wagen >= 1, 'kein Auftritt am Übertragungswagen');
-console.log(`  Glücksrad ${sum.rad}× (Spenden nach ${radAb.join(', ')} Orten mit BrunnenTV), Knöllchen ${sum.knoellchen}×, Fernsehauftritte ${sum.wagen}×, Streamabbruch ${sum.abbruch}× in ${RUNS.length} Streams zu 4 h`);
+console.log(`  Glücksrad ${sum.rad}× (Spenden nach ${radAb.join(', ')} Orten mit BrunnenTV), Knöllchen ${sum.knoellchen}× (${sum.parkschein}× von Mini Adam erklärt), Fernsehauftritte ${sum.wagen}×, Streamabbruch ${sum.abbruch}× in ${RUNS.length} Streams zu 4 h`);
 console.log(fails ? `memeslive-test: ${fails} Fehler (${checks} Prüfungen)` : `memeslive-test: alles gut (${checks} Prüfungen)`);
 if (fails) process.exit(1);

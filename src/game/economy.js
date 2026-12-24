@@ -76,6 +76,10 @@ export const CHEER = {
   rainStart: [0.025, 30, 'regen'], // es fängt an zu regnen
   wiperTwitch: [0.003, 3, 'regen'], // der Wischer zuckt
   record: [0.04, 0, 'rekord'], // Zuschauerrekord
+  // König Knolli oder Scarbex raidet: freut genauso, der Grund ist aber nur der Rekord, wenn es einer ist (Game.raid).
+  // (Code-Audit 11 R78-A11, 24.12.2026: „Der Zuschauerrekord beflügelt sie.“ konnte nach jedem großen Raid kommen, auch
+  // nach dem zweiten des Streams und wenn die Bestmarke weit höher lag)
+  raid: [0.04, 0],
   kleinerRaid: [0.012, 0], // ein kleiner Streamer bringt seine Leute mit (game/kleine.js)
   challenge: [0.015, 20, 'job'], // Job erledigt
   megafon: [0.008, 10, 'spass'],
@@ -106,7 +110,7 @@ const LANE = { use: 0.00012, ignore: 0.0001 };
 const LANE_CAUSE = 0.06;
 // So lange (Sekunden) bleibt ein Anlass im Gedächtnis, und so viel Stimmung muss er bewegt haben, um genannt zu werden
 const CAUSE_FADE = 45;
-const CAUSE_MIN = 0.02;
+export const CAUSE_MIN = 0.02;
 
 // Spendenbeträge in fünf Größen (die Alter-Skala lässt grüßen). Gewichte bei neutraler Stimmung und wie stark sie
 // sich mit der Stimmung verschieben (Gewicht · e^(tilt · (Stimmung − 0,5))): Bei guter Laune sitzt das Geld lockerer.
@@ -541,9 +545,9 @@ export class Economy {
 
   /**
    * Ein Raid (Reise) bringt n Leute, die mit der Zeitkonstante fade (Sekunden) wieder gehen. freut: wie sehr er den Chat
-   * freut (CHEER) – ein großer wie ein Zuschauerrekord, ein kleiner ein bisschen.
+   * freut (CHEER) – ein großer so sehr wie ein Zuschauerrekord, ein kleiner ein bisschen.
    */
-  raidIn(n, fade = this.raidFade, freut = 'record') {
+  raidIn(n, fade = this.raidFade, freut = 'raid') {
     this.raid += n;
     this.raidFade = fade;
     this.viewers += n;

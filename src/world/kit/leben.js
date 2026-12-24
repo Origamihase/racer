@@ -534,6 +534,15 @@ export function stellung(w, t, carU, regen, h, out) {
   // (hält die Hand, mit der er winkt, gerade den Schirm, winkt er nicht)
   const frei = w.winkArm < 0 ? 1 - weich(auf * 5) : w.winkArm;
 
+  // Jemand steht vor ihm am Tresen (scenes/marktkauf.js): Den sieht er an, nicht den Wagen. Wer redet, zeigt etwas mit den
+  // Händen, wer zuhört, nickt
+  if (w.kunde) {
+    HA.reden(h, t, w.kunde.laut, seed, !traegtLinks(look));
+    h[H.ky] = w.kunde.blick;
+    h[H.ry] += w.kunde.blick * 0.3;
+    return out;
+  }
+
   // Der Wagen kommt: hinschauen, winken, jubeln
   if (wagen > 0 && !w.eile) {
     // (wer ihn im Rücken hat, sieht ihm nicht nach, und wer geht, schaut dabei auch noch, wohin er geht)
@@ -676,6 +685,8 @@ const DARSTELLER = {
   // aus dem Plan (darsteller, stadtleben.js)
   art: '', tut: '', x: 0.5, y: 0.5, u: 0.5, yaw: 0.5, kleid: undefined, seed: 0, bahn: undefined, s0: undefined, weg: undefined, mit: undefined,
   hand: undefined, eile: undefined, fang: undefined, hoert: undefined, schaut: undefined, schirm: undefined, unter: undefined, halter: undefined,
+  // wen er gerade bedient (scenes/marktkauf.js): { blick: Winkel zu ihm, laut: 0 … 1, so sehr redet er selbst }
+  kunde: null,
   // was fest ist (besetze, plane, planeBahn, haendchen)
   fig: null, look: null, K: null, farben: null, gross: 0.5, quer: 0.5, laengs: 0.5, neugier: 0.5, winkt: false, winkArm: 1, laune: false,
   ruhig: false, dach: null, halt: undefined, weite: 0.5, stride: undefined, a: 0.5, b: 0.5, pause: 0.5, spin: 1, off: 0.5, L: 0.5, v: undefined, zeit: 0.5, T: 0.5,

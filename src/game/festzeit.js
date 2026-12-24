@@ -1,7 +1,11 @@
-// Festtagswünsche nur in ihrer Zeit („Ansagen müssen zur aktuellen Situation passen“, der Besitzer): Manche Brunnen
-// stehen das ganze Jahr im Festschmuck da – die Osterkrone in Hilpoltstein, die Lichterbögen in Sosberg –, „Frohe
-// Ostern!“ ruft Mini Adam dort aber nur an Ostern (Code-Audit 11, R61-I). Der Tag ist der des Streams (game.streamT),
-// nach dem Kalender des Rechners. Ebenso, was nur an manchen Wochentagen stimmt.
+// Feste nur in ihrer Zeit („Ansagen müssen zur aktuellen Situation passen“, der Besitzer). Der Tag ist der des Streams
+// (game.streamT), nach dem Kalender des Rechners:
+// – Festschmuck (istZeit): Die Osterkrone in Hilpoltstein und die Lichterbögen in Sosberg hingen das ganze Jahr. „Zu
+//   Weihnachten seh ich viele Sachen für Ostern“, „Osterdeko soll es zu Ostern geben. Weihnachtsdeko zu Weihnachten.“ (der
+//   Besitzer, 24.12.2026). Außerhalb ihrer Zeit steht dort derselbe Brunnen ohne Schmuck (world/kit/brunnenpass.js), und
+//   in der SkylineTV-LIVE-Stadt verkauft im Sommer niemand Weihnachtsbäume (world/kit/modellstadt-plan.js).
+// – Festtagswünsche (passtZumTag): „Frohe Ostern!“ ruft Mini Adam nur an Ostern (Code-Audit 11, R61-I). Ebenso, was nur
+//   an manchen Wochentagen stimmt.
 
 const TAG = 24 * 3600 * 1000;
 
@@ -22,6 +26,42 @@ export function ersterAdvent(jahr) {
   const heiligabend = new Date(jahr, 11, 24, 12);
   return new Date(jahr, 11, 24 - heiligabend.getDay() - 21, 12);
 }
+
+// So viele Tage vor und nach dem Ostersonntag hängt der Osterschmuck. Üblich ist er von Palmsonntag bis zwei Wochen nach
+// Ostern, manche Orte sind früher dran: Die Vorlage aus Auerswalde ist von dreizehn Tagen vor Ostern 2025, die aus
+// Hilpoltstein von acht Tagen vor Ostern 2011 (Quellen in plan/BRUNNEN.md).
+const OSTERSCHMUCK = 14.5;
+
+// Wann etwas da ist, das nur zu seiner Zeit in den Orten steht (d: der Tag, 12 Uhr). Zwei Zeiten können sich überschneiden:
+// Ostern 2038 ist am 25. April.
+const ZEITEN = {
+  // Osterschmuck: zwei Wochen vor bis zwei Wochen nach dem Ostersonntag
+  ostern: (d) => Math.abs(d - ostersonntag(d.getFullYear())) < OSTERSCHMUCK * TAG,
+  // Adventsschmuck: vom ersten Advent bis zum 6. Januar (so lange wie die Weihnachtsmärkte, data-weihnachtsmarkt.js)
+  advent: (d) => d >= ersterAdvent(d.getFullYear()) || (d.getMonth() === 0 && d.getDate() <= 6),
+  // Maibaum: vom Abend vor dem 1. Mai bis zum Ende des Monats
+  mai: (d) => d.getMonth() === 4 || (d.getMonth() === 3 && d.getDate() === 30),
+};
+
+let tag = null;
+let zeiten = [];
+
+/**
+ * Der Tag (ms), nach dem sich die Orte richten: main/fahrt.js stellt ihn vor jeder Fahrt und im Titel, bevor ein Ort gebaut
+ * wird. null: keiner, dann ist nichts Festliches da.
+ */
+export function stelleTag(t) {
+  tag = t ?? null;
+  const d = new Date(tag ?? 0);
+  d.setHours(12, 0, 0, 0);
+  zeiten = tag === null ? [] : Object.keys(ZEITEN).filter((zeit) => ZEITEN[zeit](d));
+}
+
+/** Der gestellte Tag (ms), null: keiner. */
+export const heute = () => tag;
+
+/** Ist am gestellten Tag die Zeit zeit ('ostern', 'advent' oder 'mai')? Ohne zeit immer: So fragt, was das ganze Jahr steht. */
+export const istZeit = (zeit) => !zeit || zeiten.includes(zeit);
 
 const OSTERN = /frohe\w* ostern/i;
 const ADVENT = /(?:frohe|schöne)\w* advent/i;

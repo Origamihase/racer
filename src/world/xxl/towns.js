@@ -1,12 +1,13 @@
 // Orte der XXL-Welt aus dem Stadtbaukasten (src/world/kit): jede Ortsdurchfahrt eines Orts der Karte (plan.js kitTown)
 // bekommt Häuser, Läden, Plätze, Brunnen, Menschen und Wahrzeichen aus K.planTown + K.buildTown, jeder Abschnitt
-// 'park' hinter einer Autobahn-Ausfahrt seinen Ladepark aus K.planPark (src/map/parks.js). Fahrbahn, Bordstein
+// 'park' hinter einer Autobahn-Ausfahrt seinen Ladepark aus K.planPark (src/map/parks.js), die Zufahrten der Großstädte
+// ihre Vorstadt aus K.planVorstadt (vorstadt.js). Fahrbahn, Bordstein
 // und Gehweg bleiben beim Straßenbau (roadkit.js, in den Maßen von kit/layout.js STREET), ebenso die Insel des
 // Zielbrunnens (plan.js squareOf): der Plan des Orts kennt sie und stellt keinen zweiten Hauptbrunnen daneben.
 import { W, curvePoint, LICHTKARTE, sunUniforms } from '../../curve.js';
 import { JE_BILD, quellenImOrt } from './lichtkarte.js';
 import { places, nodes, deRoad } from '../../map/graph.js';
-import { createCityKit } from '../kit/city.js';
+import { createCityKit, winterbeet } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
@@ -27,7 +28,10 @@ import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
+import { istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
+import { vorstadtWunsch } from './vorstadt.js';
+import { inHuelle, ohneWurf } from '../../util.js';
 import { Raten } from './raten.js';
 
 let kit = null;
@@ -49,6 +53,8 @@ const BUILD_NOW = 450;
 const BUILD_NEAR = 900;
 // Bis in diese Entfernung regt sich ein Ort (Fangruppe, Mühlenflügel, Riesenrad)
 const ALIVE = 400;
+// Was in items steht und kein Ort ist
+const KEIN_ORT = new Set(['park', 'term', 'vorstadt']);
 const PT = [0, 0];
 const AUGE = { x: 0, u: 0, rx: 0, ru: 1, kamera: null, spiegel: true };
 /** Ort und Blick der Kamera im Rahmen des Orts g (u = m ab Ortsbeginn), für die Menschen vor ihr (kit/leben.js). */
@@ -127,6 +133,8 @@ function ortsWunsch(sec, markt) {
     ...(poles.length ? { poles } : {}),
     ...(river ? { river } : {}),
     ...(markt ? { markt: marktWunsch(sec, markt) } : {}),
+    // Die Marktorte und Sosberg haben ihren eigenen Schmuck. Amman und Petra bleiben unverändert.
+    weihnachten: istZeit('advent') && !marktOf(p) && !['Sosberg', 'Amman', 'Petra'].includes(p.key),
     // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
     ...(bucht ? { marktBucht: bucht.s1 - sec.s0 } : {}),
   };
@@ -286,7 +294,8 @@ export class Towns {
     const K = this.kit;
     const { kind, pass, key } = this.fountainPass(r, place);
     // (ein kleinerer Brunnen bekommt auf seiner Insel einen Garten, fountains.js GARDEN)
-    const obj = pass ? K.fountains.forPlace(pass, key, r) : K.fountains.onIsland(kind, r);
+    const winter = winterbeet(this.gradAn(places[place]));
+    const obj = pass ? K.fountains.forPlace(pass, key, r, winter) : K.fountains.onIsland(kind, r, kind, winter);
     obj.userData.dispose = () => K.release(obj);
     // Herrn Schönnbruns Suche (game/zustand.js): aus, leer, gefroren, kaputt oder hinter einem Bauzaun – je Durchfahrt
     applyZustand(obj, this.zustandAt(r, place, seed, zcfg), K.fountains.core, r);
@@ -319,7 +328,7 @@ export class Towns {
       F.hold(def);
       it.brunnen = def; // (bis der Ort geht: drop)
     }
-    yield* F.vorab(kind, r, def ?? kind);
+    yield* F.vorab(kind, r, def ?? kind, winterbeet(this.gradAn(places[it.sec.place])));
   }
 
   /** Art des Hauptbrunnens eines Orts auf einer Insel vom Radius r (wie fountain sie baut). */
@@ -349,10 +358,10 @@ export class Towns {
 
   /**
    * Die Ortsdurchfahrt sec (auf dem Weg path) ist im Sichtbereich: ihr Ort wird vorgemerkt (geplant und gebaut wird er
-   * in update) bzw. behalten.
+   * in update) bzw. behalten. Ebenso eine Vorstadt (vorstadt.js vorstaedteVon).
    */
   need(sec, path) {
-    const key = secSeedKey(sec) + '@' + Math.round(sec.s0);
+    const key = (sec.kind === 'vorstadt' ? 'V' + sec.seite + secSeedKey(sec.sec) : secSeedKey(sec)) + '@' + Math.round(sec.s0);
     this.want.add(key);
     let t = this.items.get(key);
     if (!t) {
@@ -361,6 +370,7 @@ export class Towns {
     }
     // derselbe Abschnitt, vielleicht in einem neu angelegten Zweig: neue Rahmen-ID übernehmen
     t.sec = sec;
+    if (t.plan && sec.kind === 'vorstadt') sec.zufahrten = t.plan.zufahrten;
     t.path = path;
   }
 
@@ -369,9 +379,28 @@ export class Towns {
    * sonst in Raten. Ergebnis: Steht er?
    */
   lay(it, now) {
-    it.bau ??= { gen: this.anlegen(it), offen: true };
+    // (die Vorstädte kamen am 24.12.2026 dazu: Sie ziehen nichts aus der Zufallsfolge des Spiels)
+    it.bau ??= { gen: it.sec.kind === 'vorstadt' ? inHuelle(ohneWurf, this.vorstadt(it)) : this.anlegen(it), offen: true };
     if (now) this.raten.fertig(it.bau);
     return this.raten.baue(it.bau);
+  }
+
+  /** Eine Vorstadt anlegen, in Teilen: Häuser, Gärten, Straßenbäume und die Leute auf den Fußwegen (kein Brunnen, keine Säule). */
+  *vorstadt(it) {
+    const K = this.kit;
+    const plan = yield* K.vorstadtRaten(vorstadtWunsch(it.sec));
+    yield;
+    this.stelle(it, plan, yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[it.sec.place]), uhr: this.uhr }));
+    it.sec.zufahrten = plan.zufahrten;
+  }
+
+  /** Der Ort group zu plan steht: Er fährt ab jetzt starr im Rahmen seines Abschnitts mit (siehe update). */
+  stelle(it, plan, group) {
+    group.matrixAutoUpdate = false;
+    group.visible = false;
+    this.root.add(group);
+    it.plan = plan;
+    it.group = group;
   }
 
   /** lay in Teilen; it.plan und it.group kommen zuletzt, wenn alles steht. */
@@ -382,12 +411,7 @@ export class Towns {
     const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit));
     yield;
     const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr });
-    // der Ort fährt starr im Rahmen seines Abschnitts mit (siehe update)
-    group.matrixAutoUpdate = false;
-    group.visible = false;
-    this.root.add(group);
-    it.plan = plan;
-    it.group = group;
+    this.stelle(it, plan, group);
     // an jeder Ladesäule (Startort, Orte auf dem Weg, Ladeparks): Stecker und Kabel an der Heldensäule (die Startszene
     // zieht sie aus dem Wagen, der Ladestopp steckt sie hinein und wieder zurück)
     if (plan.charge?.kind === CHARGE.kindStart || plan.charge?.kind === CHARGE.kindStartLinks) {
@@ -413,13 +437,14 @@ export class Towns {
   /** Am Ort von it (mit g.pending) weiterbauen: now: alles, was fehlt, sonst in Raten am nächsten Stück. */
   weiter(it, now) {
     const g = it.group;
+    const stumm = it.sec.kind === 'vorstadt'; // (siehe lay)
     if (now) {
       if (it.stueck) this.raten.fertig(it.stueck);
       it.stueck = null;
-      while (g.step());
+      while (stumm ? ohneWurf(g.step) : g.step());
       return;
     }
-    it.stueck ??= { gen: g.stueck(), offen: true };
+    it.stueck ??= { gen: stumm ? inHuelle(ohneWurf, g.stueck()) : g.stueck(), offen: true };
     if (this.raten.baue(it.stueck)) it.stueck = null;
   }
 
@@ -628,8 +653,8 @@ export class Towns {
     return out;
   }
 
-  /** Alle geplanten Orte im Sichtbereich in Fahrtrichtung geordnet (wie of; ohne die Ladeparks und Terminals). */
+  /** Alle geplanten Orte im Sichtbereich in Fahrtrichtung geordnet (wie of; ohne Ladeparks, Terminals und Vorstädte). */
   list() {
-    return [...this.items.values()].filter((t) => t.group && t.sec.kind !== 'park' && t.sec.kind !== 'term').sort((a, b) => a.sec.s0 - b.sec.s0);
+    return [...this.items.values()].filter((t) => t.group && !KEIN_ORT.has(t.sec.kind)).sort((a, b) => a.sec.s0 - b.sec.s0);
   }
 }

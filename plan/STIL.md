@@ -294,11 +294,43 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     am weißen (`src/world/kit/baumarten.js`). Alle Arten teilen sich Material und Wind der übrigen Pflanzen. Was ein Wald mit
     seinem Schatten kostet, rechnet `src/world/xxl/pflanzen.js` aus: Ist er teurer als der alte Mischwald, stehen seine
     Bäume weiter auseinander, bis er gleich viel kostet.
+  - Äcker: Auch die Felder gehören zur Gegend (24.12.2026, `src/world/xxl/flur.js`, Quellen ebenfalls in
+    [GEGENDEN.md](GEGENDEN.md)). Einzeln stehen nur die Pflanzen, an denen man vorbeifährt: die vorderen Reihen und die an
+    den Enden des Felds (`src/world/kit/flursachen.js`). Dahinter ist der Bestand ein Block in derselben Höhe und Farbe,
+    und seine Oberseite trägt das Muster der Reihen (`fieldtex.js`, ein Streifen je Frucht in einer Textur). Obst und
+    Oliven stehen als Bäume im Raster. Ein Feld kostet samt Schatten nie mehr als der alte Mischwald auf derselben Länge.
+    Wo eine Rampe, eine Brücke oder ein Weg durch den Acker führt, bleibt er flach.
+  - Weiden: Wo die Karte Grünland zeigt, liegen Weiden, Heuwiesen, Obstwiesen und Heide (24.12.2026,
+    `src/world/xxl/weide.js`, Quellen in [GEGENDEN.md](GEGENDEN.md)). Eine Herde ist ein Netz aus zwei bis fünf Tieren
+    (`src/world/kit/weidetiere.js`), gedrungen wie Stofftiere, mit Knopfaugen und Filzohren, im selben Plüsch wie die Menschen
+    und die Rehe: bis 120 m ganz genäht, bis 300 m aus wenigen Flächen, dahinter nur der Umriss. Eine Rasse erkennt man an
+    Hörnern, Zotteln, Mähne und Flecken; einfarbige Rassen sind Töne derselben Herde. Zäune und Mauern
+    (`src/world/kit/weidesachen.js`) folgen dem Straßenrand auch in der Kurve. Weidedraht gibt es nur bis 40 m, weiter weg wäre er
+    schmaler als ein Bildpunkt und würde flimmern: Dort stehen nur noch die Pfähle. Vor Rampen und Überführungen bleibt
+    die Weide leer.
   - Verkehr: mittlere Form ab 40 m, Fernform ab 200 m, beide aus demselben Bauplan wie die Nahform (`MITTE` und `FERN` in
     `src/models/vehicles.js`; zoomt die Kamera, entsprechend weiter weg); Polizei, Begleitfahrzeug und Schwertransport haben
     keine Fernform. Geparkte Wagen wechseln früher: Die volle Form haben höchstens acht zugleich bis 28 m vor dem Auge,
     die mittlere reicht bis 100 m, im Rückspiegel bis 40 m (`STAND` in `src/world/kit/standwagen.js`).
   - Häuser: Fernform ab 260 m; Hinterhäuser der 2. und 3. Reihe in eigener schlichter Form (B9b).
+  - Großstädte (ab 300.000 Einwohnern, 24.12.2026): geschlossene Zeilen aus Stadthäusern mit fünf bis dreizehn Geschossen
+    (`stadthaus.js`), dazwischen Querstraßen, gepflasterte Plätze und höchstens so viele Hochhäuser, wie die Stadt wirklich hat
+    (`hochhaus-liste.js`, mit Quelle). Wie eine Stadt aussieht, steht in ihrer Zeile in `grossstadt-bild.js`, nach Fotos ihrer
+    echten Hauptstraße: Bauweisen, Wandfarben, Allee, Anteil der Neubauten, Länge der Blöcke. Wer eine Stadt ändert, sieht sich
+    vorher das Original an. Keine zwei sehen gleich aus, und die kleinen Brunnenplätze liegen in jeder woanders
+    (`grossstadt-plan.js` `plaetze`, geprüft in `grossstadt-test`).
+    Ein Dach endet im Gesims oder liegt sichtbar auf Sparren, keine Kante schwebt davor, und die Wand hat unter dem Dach einen
+    Deckel (`kasten(…, deckel)`): Durch einen Spalt von einem Zentimeter scheint die Sonne und malt Punkte in den Schatten.
+  - Vorstädte (24.12.2026): An der Zufahrt jeder Großstadt stehen auf den letzten 400 m die Häuser ihrer Vorstadt, hinter ihr
+    die ersten dahinter, erst dann beginnt der Wald. Was wo steht, sagt die Zeile der Stadt in `vorstadt-bild.js`, nach Fotos
+    ihrer echten Vorstädte. Die Häuser baut `siedlung.js` (Scheiben, Türme, Zeilen) und `siedlung-haus.js` (Reihen- und
+    Einzelhäuser), den Plan rechnet `vorstadt-plan.js`: Fußweg, Laternen, Wege zu den Haustüren, Parkplätze mit Einfahrt.
+    Auf den Fußwegen gehen Leute, vor großen Wohnhäusern mehr als vor Bungalows (`vorstadt-leben.js`).
+  - Flussufer in Frankfurt, Köln und Hamburg (24.12.2026): an beiden Ufern Haus an Haus (`uferhaus.js`, `ufer-plan.js`), nah und
+    fern in derselben Form, denn man sieht sie aus 20 bis 400 m. Die Uferstraße davor mündet in die Hauptstraße, deren
+    Häuserzeile erst hinter ihr beginnt. Über den Dächern ragen der Westturm des Kaiserdoms und der Vierungsturm von Groß
+    St. Martin auf, nachts angestrahlt. Die Fenster spiegeln sich im Wasser, so weit Häuser stehen.
+  - Dieselben Fenster leuchten nah und fern: Was die Fernform weglässt, bleibt auch in der Nahform dunkel (`licht: false`).
   - Menschen: ein Grundkörper im Maß 1 : 4 (bis zum 23.12.2026 1 : 4,5, B11) mit Gelenken, Gesicht, Händen und eigener
     Kleidung (`src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in
     `src/world/kit/leben.js`). Prall gestopft wie Stoffpuppen: runder Kopf direkt auf dem Kragen, Knopfaugen, Stupsnase,

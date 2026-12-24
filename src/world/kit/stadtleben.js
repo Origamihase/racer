@@ -273,7 +273,7 @@ function sanft(A, n) {
 }
 
 /** Schnittstellen langer Wege: alle 70 bis 130 m, aber nicht, wo der Wagen gern steht (halt: [u0, u1]). */
-function stuecke(a, b, r, halt) {
+export function stuecke(a, b, r, halt) {
   const n = Math.max(1, Math.round((b - a) / 100));
   const out = [a];
   for (let k = 1; k < n; k++) {
@@ -335,14 +335,14 @@ function gehwegBahnen(G, side, r, halt = []) {
 }
 
 // --- Wer miteinander unterwegs ist ----------------------------------------------------------------------------------------
-const nimm = (r, liste) => liste[Math.floor(r() * liste.length)];
+export const nimm = (r, liste) => liste[Math.floor(r() * liste.length)];
 const ERWACHSEN = ['mann', 'frau', 'frau2', 'mann', 'frau', 'fan', 'fan2'];
 const ADVENT = { mann: 'adventmann', frau: 'adventfrau', frau2: 'adventfrau', fan: 'adventmann', fan2: 'adventfrau', opa: 'adventmann', oma: 'adventfrau', kind: 'adventkind' };
 /**
  * Eine Gruppe, die zusammen geht: [{ art, quer, laengs, hand }], quer und laengs in m (wer links geht, quer > 0, geht auch etwas
  * weiter vorn: So wechseln sie an Engstellen nicht die Reihenfolge, leben.js aufBahn), hand: führt ein Kind an der Hand.
  */
-function gemeinsam(r, { spaet, gross }) {
+export function gemeinsam(r, { spaet, gross }) {
   const q = r();
   const neben = (a, b, breit = 0.27) => [{ art: a, quer: breit, laengs: 0.12 }, { art: b, quer: -breit, laengs: -0.12 }];
   if (spaet) return q < 0.62 ? [{ art: nimm(r, ERWACHSEN) }] : neben(nimm(r, ERWACHSEN), nimm(r, ERWACHSEN));
@@ -750,11 +750,11 @@ function runde(m, R, halb, luft) {
 }
 
 /** n Plätze auf der Bahn b, unregelmäßig, aber nie dicht hintereinander: [{ s }]. */
-function plaetzeAuf(b, n, r) {
+export function plaetzeAuf(b, n, r) {
   n = Math.min(Math.max(n, 1), Math.floor(b.L / 4.6));
   return Array.from({ length: n }, (_, k) => ({ s: (b.L * (k + 0.5 + (r() - 0.5) * 0.5)) / n }));
 }
-function stelleAufBahn(b, s0, wer, dazu) {
+export function stelleAufBahn(b, s0, wer, dazu) {
   const gruppe = `bahn${b.u0 ?? b.L}|${s0}`;
   for (const [k, p] of wer.entries()) {
     const mit = wer.length > 1 && Math.abs(p.quer) > 0.1 ? { gruppe, laut: k, blick: -Math.sign(p.quer) * 1.15 } : undefined;

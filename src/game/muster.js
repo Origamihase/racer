@@ -132,8 +132,10 @@ export class Verkehrsmuster {
     }
     if (d.close && c.free && !d.free) {
       d.free = true;
+      // (Platz gemacht ist Platz gemacht, auch spät: Der Job „Dem Drängler Platz machen“ nennt keine Frist. Code-Audit 11
+      // R78-A22, 24.12.2026: Nach mehr als zehn Sekunden schrieb der Chat „Na endlich ist der vorbei“, und der Job blieb offen)
+      this.stats.platz++;
       if (g.t - d.closeT < MUSTER.draengler.platz) {
-        this.stats.platz++;
         g.chat(g.chatLine(MUSTER_LINES.platz));
         g.eco.cheer('funny');
       } else g.chat(g.chatLine(MUSTER_LINES.endlich));

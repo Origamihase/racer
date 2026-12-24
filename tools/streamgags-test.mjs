@@ -38,13 +38,13 @@ const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const LONGEST_NOTICE = /der längste Hinweis des Spiels[^\n]*\n\s*clear\(\);\n\s*ui\.toast\('([^']+)'/.exec(read('tools/sicht-check.js'))[1];
 const chars = (t) => [...t].length;
 
-/** Fährt einen Stream, bis n Folgen BrunnenTV vorbei sind (höchstens secs Sekunden); liefert die Folgen [{ t0, t1 }]. */
+/** Fährt einen Stream, bis n Folgen BrunnenTV vorbei sind (höchstens secs Sekunden). */
 function episodes(sim, n, secs = 1800) {
   const out = [];
   let tv = null;
   for (let t = 0; t < secs && out.length < n; t += 0.5) {
     sim.step(0.5);
-    if (sim.game.tv && !tv) tv = { t0: sim.game.tv.t0, t1: Infinity };
+    if (sim.game.tv && !tv) tv = { t0: sim.game.tv.t0, t1: Infinity, sport: sim.game.tv.rubrik === SPORT };
     if (!sim.game.tv && tv) {
       tv.t1 = sim.game.t;
       out.push(tv);
@@ -114,6 +114,14 @@ function episodes(sim, n, secs = 1800) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
     const { game, log } = sim;
     const hymne = [];
+    // stream-sim erfasst nur die Untertitel durchs Megafon. Beim Sport bleibt das Megafon im Wagen.
+    const ohne = [];
+    const adam = game.ui.adam.bind(game.ui);
+    game.ui.adam = (...args) => {
+      const line = adam(...args);
+      ohne.push({ t: game.t, label: line.label, text: line.text });
+      return line;
+    };
     game.audio.schoennbrunHymne = () => hymne.push(game.t);
     const eps = episodes(sim, 2);
     ok(eps.length === 2, `Seed ${seed}: nur ${eps.length} Folgen`);
@@ -126,15 +134,19 @@ function episodes(sim, n, secs = 1800) {
       ok(greet.every((m) => m.t >= e.t0 + TV.chat && m.t <= e.t0 + TV.chat + 3), `Seed ${seed}: Gruß zur falschen Zeit`);
       ok(new Set(greet.map((m) => m.text)).size === greet.length, `Seed ${seed}: derselbe Gruß zweimal`);
       const mega = log.speak.filter((x) => inside(x.t) && x.who === 'megafon');
-      // (Herr Schönnbrun ruft in jeder Folge; einzige andere Stimme: der Sportreporter der Rubrik BrunnenTV Sport mit
-      // seiner Frage, rubriken.js SPORT)
-      const reporter = (x) => x.label === SPORT.reporter && SPORT.fragen.includes(x.text.replace(/^»|«$/g, ''));
-      ok(mega.some((x) => x.label === SCHOENNBRUN.label) && mega.every((x) => x.label === SCHOENNBRUN.label || reporter(x)), `Seed ${seed}: Megafon in der Folge ohne Herrn Schönnbrun`);
+      if (e.sport) {
+        const saetze = ohne.filter((x) => inside(x.t));
+        const namen = [SCHOENNBRUN.name, SPORT.reporter, SCHOENNBRUN.name, SCHOENNBRUN.name];
+        ok(!mega.length && saetze.length === namen.length && saetze.every((x, i) => x.label === namen[i]), `Seed ${seed}: Sport mit Megafon oder falschen Namen: ${saetze.map((x) => x.label)}`);
+        ok(SPORT.fragen.includes(saetze[1]?.text), `Seed ${seed}: unerwartete Reporterfrage: ${saetze[1]?.text}`);
+      } else {
+        ok(mega.length > 0 && mega.every((x) => x.label === SCHOENNBRUN.label), `Seed ${seed}: Megafon in der Folge ohne Herrn Schönnbrun`);
+      }
       all++;
     }
     ok(log.chat.filter((m) => m.gag && SCHOENNBRUN.gruss.includes(m.text) && !eps.some((e) => m.t >= e.t0 && m.t <= e.t1)).length === 0, `Seed ${seed}: Gruß an Herrn Schönnbrun außerhalb einer Folge`);
   }
-  console.log(`  Herr Schönnbrun: ${all} Folgen mit Hymne bei ${TV.card} s, Gruß im Chat, Megafon „${SCHOENNBRUN.label}“`);
+  console.log(`  Herr Schönnbrun: ${all} Folgen mit Hymne bei ${TV.card} s, Gruß im Chat und Sprechernamen`);
 }
 
 // --- 2. Bezahlschranke: wo sie steht --------------------------------------------------------------------------------

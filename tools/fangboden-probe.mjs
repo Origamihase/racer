@@ -13,7 +13,8 @@
 //      den Himmel. Die Drohnensicht wird vor Magenta und vor Grün aufgenommen: Wo sich die Bilder unterscheiden, ist
 //      Himmel. Kein Bildpunkt darf das nur wegen des Lochs sein (ohne Loch deckt der Boden ihn zu). An der Mosel lief
 //      bis zum 22.12.2026 am fernen Ufer eine Reihe heller Striche durch die Wiese.
-//   5. Vor den Kehren bei Traben-Trarbach und Torfhaus: Der Rasen von hinter der Kurve darf sich nicht über die Fahrbahn spannen.
+//   5. Am Waldrand vor der Kehre bei Torfhaus darf der Himmel nicht unter den Bäumen durchscheinen.
+//      Vor den Kehren bei Traben-Trarbach und Torfhaus: Der Rasen von hinter der Kurve darf sich nicht über die Fahrbahn spannen.
 //
 //   npm run fangboden                       (braucht docs/game.js: npm run build)
 //   npm run fangboden -- --bilder ORDNER    legt die Bilder ab (ohne | mit Fangboden; Ufer: mit | ohne Loch | Himmel im Loch)
@@ -378,23 +379,61 @@ try {
   // auseinander, dass die Rückfaltung sie kaum senkte. Seine Mitte ging quer durch die Fahrbahn.
   // Bei Torfhaus kam der Streifen von der breiten Wiese mehr als einen Kilometer neben der Straße.
   // Derselbe Blick mit und ohne Boden muss über der eigenen Spur das gleiche Bild liefern.
+  const anfahrt = (start, ziel, meter) => s.ev(([start, ziel, meter]) => {
+    const { welt, xxl, orte, course, renderer } = __MA;
+    welt.reset(orte.find((p) => p.name === start).node);
+    // In Torfhaus kommt das Ziel erst nach dem Start. Die erste Kurve ist dann schon geplant.
+    if (start === 'Torfhaus') course.inst.fill(welt.trip, 0, null);
+    xxl.target(ziel);
+    const p = { s: 0, x: 9 };
+    welt.advance(p, meter, 5, (weg, ds) => course.inst.fill(welt.trip, weg, null, ds / 30));
+    course.inst.fill(welt.trip, p.s, course.table, 1 / 30);
+    course.table.commit(renderer);
+    welt.fang.update(renderer, p.s, welt.holeList, welt.towns.band);
+  }, [start, ziel, meter]);
+
+  // Rechts hinter dem letzten Baum darf unter dem Waldrand kein Himmel erscheinen. Die ganze
+  // Szene zweimal vor verschiedenem Hintergrund zeigt auch kleine Löcher zwischen den Zweigen.
+  await anfahrt('Torfhaus', 'Clausthal-Zellerfeld', 1360);
+  const blick = [[9, 1.22, 0], [9, 1.22, -30], 58];
+  const rand = async (oben) => {
+    const a = await aufnahme({ cam: blick });
+    const b = await aufnahme({ cam: blick, farbe: 0x00ff00 });
+    let offen = 0;
+    for (let y = oben; y < 181; y++) for (let x = 500; x < 640; x++) {
+      if (abstand(a.data, b.data, (y * a.width + x) * 4) > 60) offen++;
+    }
+    return offen;
+  };
+  // Felder und Bäume aus #467 verdecken einen Teil der Lücke. Den Blick im Spiel
+  // und das Loch im Boden getrennt prüfen. Der Nachweis von mindestens 300 offenen
+  // Bildpunkten ohne Wiesenrand gilt für den freien Blick auf den Boden. Ohne
+  // Bäume ist bis Zeile 171 der echte Himmel zu sehen, die Kante teilt Zeile 172.
+  for (const frei of [false, true]) {
+    const ort = frei ? 'Torfhaus ohne Bewuchs' : 'Torfhaus';
+    if (frei) await s.ev(() => {
+      for (const { props } of __MA.welt.frames.byId.values()) if (props) props.group.visible = false;
+    });
+    const oben = frei ? 173 : 165;
+    const zu = await rand(oben);
+    await s.ev(() => { __MA.welt.fang.rest.visible = false; });
+    const auf = await rand(oben);
+    await s.ev(() => { __MA.welt.fang.rest.visible = true; });
+    console.log(`${ort}: Himmel unter dem Waldrand ohne und mit Wiesenrand ${auf} → ${zu} Bildpunkte`);
+    if (frei) ok(auf >= 300, `${ort}: Gegenprobe zeigt nur ${auf} offene Bildpunkte`);
+    ok(zu === 0 || zu < auf * 0.1, `${ort}: Himmel unter dem Waldrand in ${zu} von ${auf} Bildpunkten`);
+  }
+
   for (const [start, ziel, meter] of [['Traben-Trarbach', 'Walldorf (Hessen)', 4446], ['Torfhaus', 'Clausthal-Zellerfeld', 1208]]) {
-    await s.ev(([start, ziel, meter]) => {
-      const { welt, xxl, orte, course, renderer } = __MA;
-      welt.reset(orte.find((p) => p.name === start).node);
-      // In Torfhaus kommt das Ziel erst nach dem Start. Die erste Kurve ist dann schon geplant.
-      if (start === 'Torfhaus') course.inst.fill(welt.trip, 0, null);
-      xxl.target(ziel);
-      const p = { s: 0, x: 9 };
-      welt.advance(p, meter, 5, (weg, ds) => course.inst.fill(welt.trip, weg, null, ds / 30));
-      course.inst.fill(welt.trip, p.s, course.table, 1 / 30);
-      course.table.commit(renderer);
+    await anfahrt(start, ziel, meter);
+    await s.ev(() => {
+      const { welt } = __MA;
       // Nur Fahrbahn und Boden in diesem letzten Vergleich. Keine Schatten anderer Gegenstände.
       __MA.scene.traverse((o) => {
         if (o.isMesh && o.material !== welt.mats.asphalt && o !== welt.ground.mesh) o.visible = false;
       });
       welt.ground.mesh.visible = true;
-    }, [start, ziel, meter]);
+    });
     const spur = { cam: [[9, 1.22, 0], [9, 1.22, -30], 58], fang: false };
     const mit = await aufnahme(spur);
     await s.ev(() => { __MA.welt.ground.mesh.visible = false; });

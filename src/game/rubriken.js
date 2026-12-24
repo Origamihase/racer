@@ -151,7 +151,7 @@ export const WUNSCH = {
 // Training, Training. Das ist alles.“ – „Sie haben ein sehr erfolgreiches Zweitformat namens BrunnenTV. Wird das jetzt
 // Ihr drittes Standbein, BrunnenTV Sport?“ Im Wasser dann: „Oh, das ist kalt.“ Im Spiel fragt ein namenloser
 // Sportreporter (Stimme Brüll-William) statt des Grußes, Herr Schönnbrun antwortet vor dem Ruf (antwort, der Ruf kommt am Schluss), OMI fasst
-// zusammen. Die Kamera bleibt beim Brunnen auf Augenhöhe: Der Sport ist nur zu hören.
+// zusammen. Mini Adam läuft währenddessen eine Runde um den Brunnen (scenes/brunnenlauf.js).
 export const SPORT = {
   key: 'sport',
   name: 'BrunnenTV Sport',
@@ -163,13 +163,15 @@ export const SPORT = {
   fragen: ['Wie bereiten Sie sich vor?', 'Ihr Sportmarathon: Wie trainieren Sie?', 'Wird das jetzt BrunnenTV Sport?', 'Ihr drittes Standbein: BrunnenTV Sport?'],
   // Herrn Schönnbruns Antwort an der Stelle seines Fazits, vor dem Ruf („Das ist alles.“ passt nicht mehr davor)
   antwort: ['Training, Training, Training.'],
+  // (ohne den Ort von damals: Gesprochen wird in einer Folge nur über den Brunnen im Bild. Und gelaufen wird um ihn
+  // herum, nicht hindurch)
   omi: [
-    'BrunnenTV Sport: der Fünfzig-Meter-Sprint durch den Brunnen. Training ist alles.',
-    'BrunnenTV Sport, das dritte Standbein. Wie in Magdeburg 2018: Oh, das ist kalt.',
+    'BrunnenTV Sport: eine ganze Runde um den Brunnen. Training ist alles.',
+    'Erst der Stream, dann BrunnenTV, jetzt BrunnenTV Sport: das dritte Standbein.',
     'Sportmarathon am Brunnen in {ort}: Training, Training, Training.',
   ],
-  chat: ['BRUNNENTV SPORT 🏃', 'Renn mal durchs Wasser! 💦', 'Das dritte Standbein 😂', 'Sportmarathon 💪', 'Fünfzig Meter durch den Brunnen 😱'],
-  chatNach: ['Training, Training, Training 💪', 'Das ist alles 😂', 'Oh, das ist kalt 🥶', 'Viel Erfolg, Herr Schönnbrun! 🏅'],
+  chat: ['BRUNNENTV SPORT 🏃', 'Renn mal durchs Wasser! 💦', 'Das dritte Standbein 😂', 'Sportmarathon 💪', 'Magdeburg 2018: 50-Meter-Sprint mittendurch 😱'],
+  chatNach: ['Training, Training, Training 💪', 'Das ist alles 😂', 'Magdeburg 2018, im Wasser: „Oh, das ist kalt“ 🥶', 'Viel Erfolg, Herr Schönnbrun! 🏅'],
 };
 
 /** Alle Rubriken. */

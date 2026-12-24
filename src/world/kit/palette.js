@@ -38,6 +38,17 @@ export const PAL = {
   schilf: [0x74964f, 0xbcc07c],
   kolben: 0x6f4a33,
   roeschen: [0xa85a9a, 0xcf8fc0],
+  // Äcker der Gegenden (flursachen.js), je [unten, oben]; Sonnenblume [Blatt, Blüte innen, Blüte außen, Korb], Kohl [Hüllblatt, Kopf]
+  mais: [0x4a7a3a, 0x8bb457],
+  maisfahne: 0xd8b56e,
+  sonne: [0x5f9240, 0xeda32c, 0xf7cc45, 0x5b3d28],
+  reben: [0x4c883c, 0x93bf5b],
+  trauben: 0x5a4a86,
+  hopfen: [0x4f8b3e, 0xa3cc6a],
+  kohl: [0x529a56, 0xa4d678],
+  lavendel: [0x7f9468, 0x8f7bc8],
+  tulpe: 0x4f9150,
+  kuerbis: [0xc96a22, 0xf0a03c],
   hay: 0xe6c768,
   earth: 0x9a7b5b,
   water: 0x66b9cc,
@@ -69,6 +80,7 @@ export const PAL = {
   // Straßen
   asphalt: 0x777471,
   asphaltTown: 0x827f7c,
+  asphaltNeben: 0x77808f, // neben einer Fahrbahn der Welt: in der Sonne so grau wie sie (asphaltTown wirkt daneben braun)
   sidewalk: 0xd3cdc2,
   curb: 0xbfb8aa,
   cobble: 0xb9a999,

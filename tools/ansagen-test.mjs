@@ -28,11 +28,13 @@ import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
+import { ALL as ALLGEMEIN, zurLage } from '../src/game/durchsagen.js';
 import { MEME_CHAT } from '../src/data-memes.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { MOOD_START, Economy, CHEER } from '../src/game/economy.js';
 import { AUKTION, QUOTE_DT, STILL, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
+import { GRAD_REIN } from '../src/game/parts/stream.js';
 import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
 import { UI } from '../src/ui/ui.js';
@@ -591,7 +593,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       ok(!spoken.some((x) => x.who === 'studio' || x.who === 'durchsage'), `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: ${spoken.filter((x) => x.who === 'studio' || x.who === 'durchsage').map((x) => x.who + ': ' + x.text).join(' | ')}`);
       // (einzige andere Stimme: der Sportreporter der Rubrik BrunnenTV Sport, rubriken.js SPORT)
       const reporter = (x) => SPORT.fragen.includes(x.text.replace(/^»|«$/g, ''));
-      ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label || (x.label === SPORT.reporter && reporter(x))), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
+      ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
       ok(said.every((x) => ['adam', 'brunnen', 'board'].includes(x.voice) || (x.voice === SPORT.stimme && reporter(x))), `Seed ${seed}: in der Folge spricht ${said.map((x) => x.voice).join(', ')}`);
     }
     // was Mini Adam durchs Megafon sagt (Folge, Wunsch, Taste H), spricht er selbst
@@ -1028,7 +1030,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const FREE = new Set([
     // (data-memes.js: ob die Porta Nigra zu sehen ist, nicht wie gut die Leitung ist)
     '[trier] Ich glaube erst an Trier, wenn die Porta Nigra im Bild ist',
-    'Ist das Bild wirklich Full HD?', 'Die Stimmung im Chat steigt. Es regnet Herzen.', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅',
+    'Ist das Bild wirklich Full HD?', 'Sehr viel Liebe im Chat. Es regnet Herzen.', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅',
     // (data-chat.js: Adam zitiert, oder etwas von früher – über den Moment sagen sie nichts)
     '„Komisch, dass sie das Argument mit Full HD nicht gelten lässt.“ 😅',
     'Adam isst „extrem langsam“ – darum gibt\'s keine XXL-Essenschallenges 🍽️',
@@ -1075,11 +1077,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Was nicht in Anführungszeichen steht, sagt etwas über diesen Moment. (Code-Audit 11 R73-A4, 24.12.2026, beim Mitlesen
   // gefunden: Am Zielbrunnen stand „Angekommen! Und an einen Brunnen müssen wir auch noch denken“, in Sosberg „Heute
   // zweisprachig?“, bei über 40.000 Zuschauern „Regie, wie viele Zuschauer? 166.000? … ach, 166“ und zum grünen Flackern
-  // des Froschs „Bild falsch rum?“)
+  // des Froschs „Bild falsch rum?“. Und R78-A17: CHAT.rain ist der Vorrat für den ganzen Schauer, „Der erste Tropfen!“ und
+  // „Wetter kippt.“ kamen auch nach einer Minute. Was den Beginn meldet, steht in rainStart)
   const eigen = (line) => untag(line).replace(/„[^“]*“/g, '„“');
-  for (const [name, re] of [['ortReached', /\bmüssen wir\b/], ['brunnenTV', /\bzweisprachig\b/], ['frog', /\bfalsch rum\b|\bauf dem Kopf\b/]]) {
+  for (const [name, re] of [['ortReached', /\bmüssen wir\b/], ['brunnenTV', /\bzweisprachig\b/], ['frog', /\bfalsch rum\b|\bauf dem Kopf\b/],
+    ['rain', /\b[Ee]rste[rn]? Tropfen\b|\bkippt\b|\bfängt es\b|\b[Ee]ben noch trocken\b|\bziehen auf\b/]]) {
     for (const line of CHAT[name]) ok(!re.test(eigen(line)), `${name}: „${line}“ passt nicht zum Moment`);
   }
+  // … und das Bild lobt auch im Regen nur, wer eins hat. (ansagelage-test mit verschobenem Zufall, 24.12.2026: „Regen in
+  // Full HD 🌧“ stand eine halbe Minute nach einem Funkloch im Chat)
+  const bildImRegen = CHAT.rain.filter((l) => /\bFull HD\b/.test(eigen(l)));
+  for (const line of bildImRegen) ok(tags(line).includes('netz'), `rain: „${line}“ lobt das Bild ohne netz`);
+  ok(bildImRegen.length >= 2, `rain: nur ${bildImRegen.length} Zeilen loben das Bild – sucht der Prüfstand noch?`);
   // … und wie viele gerade zuschauen, nennt nur das Glotzometer ({n}): Jede andere Zahl ist mit ihrem Jahr, „früher“ oder
   // „ab“ von damals
   let glotz = 0;
@@ -1241,26 +1250,51 @@ function folgenMitschreiben(game, log, seed, episodes) {
     g.roadKind = () => 'ab';
     ok(!um(21, 0), '„Landstraße so dunkel“ um 21 Uhr auf der Autobahn');
   }
-  // „Meine erste Spende!“ lässt nur sagen, wer in diesem Stream noch nichts gespendet hat (Code-Audit 11 R71-A19,
-  // 23.12.2026: Der Käufer kam blind aus der Namensfolge, nach einer Stunde hatten 263 der 900 schon gespendet)
+  // „Meine erste Spende!“ und „Ich bin gerade erst reingekommen“ lässt nur sagen, von wem in diesem Stream noch nichts kam
+  // (Code-Audit 11 R71-A19, 23.12.2026: Der Käufer kam blind aus der Namensfolge, nach einer Stunde hatten 263 der 900
+  // schon gespendet. Und R78-A5, 24.12.2026)
+  {
+    const neulinge = DURCHSAGEN.filter((d) => /\berste Spende\b|\b(eben|gerade|grade?) (erst )?(rein|dazu)gekommen\b|\b(bin neu|neu hier|zum ersten Mal (hier|dabei))\b/i.test(d.text));
+    ok(neulinge.length === 2 && DURCHSAGEN.every((d) => neulinge.includes(d) === (d.when === 'neuling')), `Stichwort neuling: ${neulinge.map((d) => `„${d.text}“ (${d.when})`).join(', ')}`);
+    for (const d of neulinge) {
+      const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;
+      // (von den ersten 40 Käufern der Folge kam schon etwas: eine Spende, ein Gebot oder ein Wort im Chat)
+      g.ds.reset(5);
+      const schon = Array.from({ length: 40 }, () => g.ds.buyer());
+      schon.forEach((n, i) => (i % 3 === 0 ? g.schrieb.add(n) : (g.fans[i % 3 === 1 ? 'donors' : 'bids'][n] = { sum: 2, n: 1 })));
+      g.ds.reset(5);
+      const andere = g.dsKaeufer(DURCHSAGEN.find((x) => !x.when));
+      const neu = schon.map((n, i) => (g.ds.reset(5), schon.slice(0, i).forEach(() => g.ds.buyer()), g.dsKaeufer(d)));
+      ok(andere === schon[0] && neu.every((n) => !schon.includes(n)), `Käufer von „${d.text}“: ${neu.filter((n) => schon.includes(n)).length} von 40 waren schon da, sonst ${andere} (erwartet ${schon[0]})`);
+      // … und springt sie für eine andere ein, die nicht mehr stimmt (deren Käufer steht fest), gilt es genauso
+      const kauft = (name) => {
+        Object.assign(g.ds, { pending: null, buyer: () => name, draw: () => ALLGEMEIN.findIndex((x) => !x.when) });
+        g.T.durchsage = 0;
+        g.updateDurchsagen();
+        return g.ds.pending?.name === name && g.dsFits(d);
+      };
+      const ersatz = [kauft('Neuling1'), kauft(schon[0]), kauft('Neuling1')];
+      g.ds.pending = null;
+      ok(ersatz.join() === 'true,false,false' && g.dsFits(d), `„${d.text}“ als Ersatz: beim ersten Kauf ${ersatz[0]}, nach einem Wort im Chat ${ersatz[1]}, beim zweiten Kauf ${ersatz[2]}, noch ohne Käufer ${g.dsFits(d)}`);
+    }
+  }
+  // „Zur Lage“, also gern vor den allgemeinen (DS.lage), kommt nur eine Durchsage, die von der Lage handelt. Ein Stichwort,
+  // das nur ausschließt, wann sie falsch wäre, gilt fast immer: Damit käme sie in jedem Stream (Code-Audit 11 R78-A6,
+  // 24.12.2026: „meine erste Spende!“ und „Nächstes Ziel ist bitte Siegen.“ in 27 von 28 Streams)
   {
     const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;
-    const erste = DURCHSAGEN.find((d) => /\bmeine erste Spende\b/i.test(d.text));
-    ok(erste?.when === 'erstspende' && DURCHSAGEN.every((d) => d === erste || !/\berste Spende\b/i.test(d.text)), `Stichwort von „meine erste Spende“: ${erste?.when}`);
-    // (die ersten 40 Käufer der Folge haben schon gespendet)
-    g.ds.reset(5);
-    const schon = Array.from({ length: 40 }, () => g.ds.buyer());
-    for (const n of schon) g.fans.donors[n] = { sum: 2, n: 1 };
-    g.ds.reset(5);
-    const andere = g.dsKaeufer(DURCHSAGEN.find((d) => !d.when));
-    g.ds.reset(5);
-    const neu = g.dsKaeufer(erste);
-    ok(andere === schon[0] && !g.fans.donors[neu], `Käufer von „meine erste Spende“: ${neu} (${g.fans.donors[neu] ? 'hat schon gespendet' : 'neu'}), sonst ${andere} (erwartet ${schon[0]})`);
-    // … und springt sie für eine andere ein, die nicht mehr stimmt (deren Käufer steht fest), gilt es genauso
-    const mit = (name, n) => ((g.fans.donors[name] = { sum: 2 * n, n }), (g.ds.pending = { i: 0, name }), g.dsFits(erste));
-    const ersatz = [mit('Neuling1', 1), mit('Stammspender1', 2)];
-    g.ds.pending = null;
-    ok(ersatz.join() === 'true,false' && g.dsFits(erste), `„Meine erste Spende“ als Ersatz: nach einer Spende ${ersatz[0]}, nach zweien ${ersatz[1]}, noch ohne Käufer ${g.dsFits(erste)}`);
+    const oft = new Map();
+    for (let k = 0; k < 400; k++) {
+      g.ds.reset(k);
+      for (let n = 0; n < 20; n++) {
+        const i = g.ds.draw((d) => !zurLage(d));
+        oft.set(i, (oft.get(i) || 0) + 1);
+      }
+    }
+    const mittel = (400 * 20) / oft.size;
+    const nurOhne = ALLGEMEIN.map((d, i) => [d, i]).filter(([d]) => d.when && !zurLage(d));
+    const zuOft = nurOhne.filter(([, i]) => !(oft.get(i) < 1.5 * mittel));
+    ok(nurOhne.length >= 3 && !zuOft.length, `Durchsagen ohne Lage: ${zuOft.map(([d, i]) => `„${d.text}“ ${oft.get(i)} Mal in 400 Streams`).join(', ')} (im Mittel ${mittel.toFixed(0)})`);
   }
   // „Der alte Mini Adam würde …“ behauptet, dass er es jetzt nicht tut (Eigentümer, 01.12.2026: nie etwas, das er im
   // Spiel tut). Audit 11 R3: „… würde jetzt schön rechts fahren.“ kam auch auf der rechten Spur. Jede solche Zeile
@@ -1311,6 +1345,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/\bgleich (die|eine) Rechnung\b/, ['nah']],
       [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
       [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
+      // (das durchgestrichene Ortsschild steht am Ende des Orts, nicht mittendrin: Code-Audit 11 R78-A15, 24.12.2026)
+      [/\bOrtsschild durchgestrichen\b/, ['ortsende']],
       // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)
       [/\bSelbst aus der Pampa\b/, ['land']],
       // (OMI, der Mittelbildschirm und der Wunsch nach der Drohne: nur, solange das Bild das Cockpit zeigt. Code-Audit 11
@@ -1321,6 +1357,21 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // (der Chat bietet gerade – offen heißt nur, dass er darf: Code-Audit 11 R76-A6, 24.12.2026)
       [/\bbietet schon wieder\b|\bGebote laufen\b|^Neues Gebot\b|\bnicht retten vor Vorschlägen\b/, ['offen', 'geboten']],
       [/^Keine Ideen\?/, ['offen', 'ungeboten']],
+      // (den Anlass, unter dem das Sprachstudio das sagt, tragen auch gewöhnliches Überholen und die Leitplanke: Code-Audit
+      // 11 R78-A12 und R78-A13, 24.12.2026)
+      [/\b[Ss]o knapp überholt\b/, ['knapp']],
+      [/^Der Rempler hat\b|\bAbstand zu den anderen\b|\btrotz Patzer\b/, ['rempler']],
+      // (der Eigentümer, 24.12.2026: „Bitte prüfe nochmal, ob die Durchsagen wirklich zur aktuellen Situation passen.“ In
+      // vier mitgelesenen Streams kamen „Bitte rechts fahren“, als er längst ganz rechts fuhr, „Die linke Spur ist frei!“
+      // im Ort, „heiter bis Alter“ im Regen, „Akku leer, Laune voll!“ bei vollem Akku, „fährt wie ein Profi“ gleich nach
+      // einem Rempler und die Leitplanke, wo keine steht. An der Lage selbst gemessen: ansagelage-test)
+      [/^Bitte rechts fahren\b/, ['nichtrechts']],
+      [/\bschön rechts bleiben\b/, ['rechts']],
+      [/\bDie linke Spur ist frei\b|^Linke Spur frei, Chat dabei\b/, ['links', 'ab']],
+      [/\bheiter bis\b/, ['trocken']],
+      [/(?<!\bIst der )\bAkku (fast )?leer\b|\bAkku geht zur Neige\b/, ['akku']],
+      [/\bfährt wie ein Profi\b/, ['sauber']],
+      [/\bLeitplanke\b/, ['ab']],
       // (niemand überholt ihn: Code-Audit 11 R77-A1, 24.12.2026)
       [/\bzieht (keiner|niemand) mehr an uns vorbei\b|\buns überholt (keiner|niemand)\b|\b(keiner|niemand) überholt uns\b/i, ['vorn']],
       // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
@@ -1347,6 +1398,20 @@ function folgenMitschreiben(game, log, seed, episodes) {
       }
     }
     ok(behauptet >= 4, `Nur ${behauptet} Zeilen behaupten etwas über seine Fahrt – sucht der Prüfstand noch?`);
+    // … und wie der Wagen aussieht: kein Kratzer, alles heil, saubere Fahrt nur, wenn er in diesem Stream wirklich nichts
+    // abbekommen hat, auch kein Pflaster; was vom letzten Kratzer erzählt, nur, wenn er einen hat. In „…“ steht, was
+    // jemand früher gesagt hat. (Der Eigentümer, 24.12.2026: „Das Sprachstudio meldet „kein Kratzer“, aber das Auto hat
+    // definitiv Kratzer abbekommen.“) Die Wette „ohne Kratzer und Rempler“ meint die nächsten Minuten, die saubere Fahrt
+    // „durch die Baustelle“ nur diese, und „Alles heil?“ ist eine Frage
+    const ANGESEHEN = [
+      [/\b(kein(e|en)?|ohne( eine| einen)?) (Kratzer|Schrammen?|Beulen?|Dellen?|Rempler)\b(?! und Rempler)|\balles heil\b(?!\?)|\bsaubere Fahrt\b(?! durch die Baustelle)|\bunfallfrei\b|\bLack wie neu\b/i, 'unfallfrei'],
+      [/\bkein neuer Kratzer\b|\bseit der letzten Schramme\b/i, 'wiedersauber'],
+    ];
+    for (const [re, key] of ANGESEHEN) {
+      const z = zeilen.filter((x) => re.test(eigen(x.text)));
+      for (const x of z) ok(x.when.includes(key), `„${x.text}“ sagt, wie der Wagen aussieht, ohne ${key}`);
+      ok(z.length >= 2, `${key}: nur ${z.length} Zeilen – sucht der Prüfstand noch?`);
+    }
     // Der Rekord liegt bei 14 Stunden 36 Minuten (REKORD_AIR). „Bis zum Rekord von vierzehn Stunden ist noch Zeit“ kam auch,
     // als der Stream schon länger lief (R68-A2). Und nach dem Regen kann es Nacht sein: keine Sonne (R68-A3).
     for (const z of zeilen) if (/\bRekord von\b.*\bStunden\b/.test(z.text)) ok(/Stunden (und )?(36|sechsunddreißig)\b/.test(z.text), `„${z.text}“ nennt den Rekord ohne seine Minuten`);
@@ -1427,7 +1492,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   };
   // (was der Simulator nicht selbst sieht – Sprachstudio, Durchsage, Akku, Wochentag –, prüft FACTS im Moment der Zeile)
   const holdsAt = (k, at, t, log) => (holds[k] ? holds[k](at, t, log) : at.facts.includes(k));
-  // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
+  // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Der Rempler hat sie
   // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
   // (ebenso der Satz zum Umschwung in die Mitte, STUDIO.turn: Auch hinter ihm kann der Grund folgen)
   for (const l of [...STUDIO.short.flat(), ...STUDIO.turn.up, ...STUDIO.turn.down]) ok(!/gähn|schläf|schlaf|langweil|ungeduld/i.test(l), `Einstieg vor dem Grund passt nicht zu jedem Anlass: ${l}`);
@@ -1438,7 +1503,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const UEBERHOLT = new Set(['nearMiss', 'overtake', 'nearMissSerie']);
   ok(STUDIO.why.up.manoever.every((l) => /überhol/i.test(l)), 'Anlass manoever: Die Sätze reden nicht mehr (nur) vom Überholen – die Prüfung neu fassen');
   for (const [k, c] of Object.entries(CHEER)) ok(c[2] !== 'manoever' || UEBERHOLT.has(k), `Ereignis ${k} trägt den Anlass manoever („${STUDIO.why.up.manoever[1]}“), aber niemand wurde überholt`);
-  const manoever = new Set(STUDIO.why.up.manoever);
+  // (und vom Zuschauerrekord spricht es nur nach einem: Bis zum 24.12.2026 trug jeder große Raid den Anlass, Code-Audit 11
+  // R78-A11; ob ein Raid einer war, prüft grosse-test)
+  for (const [k, c] of Object.entries(CHEER)) ok(c[2] !== 'rekord' || k === 'record', `Ereignis ${k} trägt den Anlass rekord („${STUDIO.why.up.rekord[0]}“)`);
+  const manoever = new Set(STUDIO.why.up.manoever.map(untag));
   const nah = new Set(STUDIO.why.up.nah);
   const stau = new Set(STUDIO.why.down.stau);
   const lane = new Set([...CHAT.leftLaneTease, ...CHAT.leftLaneDonor]);
@@ -1707,16 +1775,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // (ein Wagen 20 m vor ihm, gleich schnell: Er hängt fest. Dann ist die Bahn frei)
   const p = g.player;
   Object.assign(g, { offAutobahn: false, roadKind: () => 'ab', funkloch: 0, t: 500 });
-  p.speed = 30;
-  const hin = (cars) => ((g.traffic.cars = cars), (g.trafficT = 0), g.watchTraffic(0.25));
+  const hin = (cars, tempo) => ((p.speed = tempo), (g.traffic.cars = cars), (g.trafficT = 0), g.watchTraffic(0.25));
   const flott = () => g.fits('[zuegig] Heute im Expresstempo 🚀');
-  hin([]);
-  ok(!g.stuck && flott(), 'Stichwort zuegig: gilt bei 108 km/h auf freier Bahn nicht');
-  hin([{ s: p.s + 20, x: p.x, len: 5, speed: 30 }]);
+  hin([], 36);
+  ok(!g.stuck && flott(), 'Stichwort zuegig: gilt bei 130 km/h auf freier Bahn nicht');
+  hin([{ s: p.s + 20, x: p.x, len: 5, speed: 30 }], 30);
   ok(g.stuck && !flott(), 'Stichwort zuegig: gilt, während er hinter jemandem festhängt');
-  hin([]);
+  hin([], 36);
   const danach = [5, 15, 25].map((s) => ((g.t = 500 + s), flott()));
   ok(!g.stuck && danach.join() === 'false,false,true', `Stichwort zuegig: 5, 15 und 25 s nach dem Stau ${danach.join(', ')}`);
+  // (flott ist, was dem Chat nicht zu langsam ist: Beim Mitlesen, 24.12.2026, schwärmte er bei 109 km/h und gähnte bei 109)
+  const grenze = [108, 124, 126].map((kmh) => ((p.speed = kmh / 3.6), [flott(), g.causeTrue('langsam')].join('/')));
+  ok(grenze.join(' ') === 'false/true false/true true/false', `Stichwort zuegig und der Grund langsam bei 108, 124 und 126 km/h: ${grenze.join(', ')}`);
 }
 
 // --- Stichwort vorn: nur, solange wirklich niemand vorbeizieht -----------------------------------------------------------
@@ -1742,6 +1812,27 @@ function folgenMitschreiben(game, log, seed, episodes) {
   wagen.speed = 45;
   g.offAutobahn = true;
   ok(bei(-60), 'Stichwort vorn: gilt auf der Landstraße nicht, obwohl dort niemand überholt');
+  // … außer, wer an ihrem Ende mit ihm hinausfuhr: Der holt auch dort auf (R78-A25, 24.12.2026, Hinweis von Codex)
+  wagen.weg = true;
+  const weg = [bei(-60), bei(-300)];
+  ok(weg.join() === 'false,true', `Stichwort vorn: auf der Landstraße holt einer auf, der mit hinausfuhr, 60 und 300 m hinter ihm: ${weg.join(', ')}`);
+}
+
+// --- „5 Cent, wenn du dem Laster da vorne …“: nur, wenn einer vor ihm fährt ---------------------------------------------
+// (Code-Audit 11 R79-A4, 24.12.2026, Hinweis der Projektleitung: Auf der Landstraße gab es das Angebot nie. Seit PR 446
+// fahren dort auch Lkw vor ihm, die am Ende der Autobahn mit hinausgefahren sind)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const p = g.player;
+  const bei = (ab, ds, lkw) => {
+    g.offAutobahn = !ab;
+    g.traffic.cars = [{ s: p.s + ds, x: p.x, len: 14, speed: 24, truck: true, ...lkw }];
+    return g.offerSituation() === 'laster';
+  };
+  const lage = [bei(true, 60), bei(true, 10), bei(true, 200), bei(true, -60), bei(true, 60, { x: p.x - 3.75 }), bei(true, 60, { truck: false })];
+  ok(lage.join() === 'true,false,false,false,false,false', `Angebot zum Laster auf der Autobahn, 60 m, 10 m und 200 m voraus, dahinter, nebenan, Pkw: ${lage.join(', ')}`);
+  const land = [bei(false, 60), bei(false, 60, { weg: true }), bei(false, 200, { weg: true })];
+  ok(land.join() === 'false,true,false', `Angebot zum Laster auf der Landstraße, einer der Autobahn, einer, der mit hinausfuhr, der 200 m voraus: ${land.join(', ')}`);
 }
 
 // --- Stichwort geboten: nur in der Minute nach einem Gebot -------------------------------------------------------------
@@ -1927,7 +2018,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const [neu, zurueck, gruss] = [newViewer, willkommen, DATA.STUDIO.greet].map((x) => x.map(muster));
   let vorgestellt = 0;
   let begruesstVomStudio = 0;
-  for (const seed of [1, 2]) {
+  // (zwei Streams, und weitere, bis es genug sind: Das Studio begrüßt im Mittel vier Neue in einer halben Stunde, mit
+  // verschobenem Zufall waren es in zweien zusammen einmal nur drei)
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    if (seed > 2 && vorgestellt >= 10 && begruesstVomStudio >= 4) break;
     const S = makeStream({ seed, driver: DRIVERS.mittel });
     S.step(30 * 60);
     const { chat, say } = S.log;
@@ -1946,6 +2040,17 @@ function folgenMitschreiben(game, log, seed, episodes) {
     }
   }
   ok(vorgestellt >= 10 && begruesstVomStudio >= 4, `Neue im Chat: ${vorgestellt} stellten sich vor, ${begruesstVomStudio} begrüßte das Sprachstudio – prüft der Abschnitt noch?`);
+  // (beim Plaudern sagt das nur, wer als neuer Name schreibt: Game.updateChat, GRAD_REIN)
+  {
+    const NEU = /\bbin (neu|eben erst|gra?de? (erst )?(rein|dazu|hier))\b|\b(eben|gerade|gra?de?) (erst )?(eingeschaltet|reingekommen|dazugekommen)\b|\bneu hier\b(?! ?\?)|\berste[rs]? (stream|mal) (für mich|hier|dabei)\b|\bzum ersten mal (hier|dabei|im chat)\b/i;
+    const sagt = (v) => (typeof v === 'string' ? (NEU.test(untag(v).replace(/„[^“]*“/g, '')) ? [untag(v)] : []) : v && typeof v === 'object' ? Object.values(v).flatMap(sagt) : []);
+    const { ambient, ...sonst } = DATA.CHAT;
+    const beiPlaudern = sagt(ambient);
+    ok(beiPlaudern.length === 3 && beiPlaudern.every((l) => GRAD_REIN.test(l)), `Neue im Chat: Beim Plaudern sagen es ${beiPlaudern.join(' · ')}`);
+    ok(sagt(newViewer).length >= 7, `Neue im Chat: Nur ${sagt(newViewer).length} Vorstellungen klingen neu, sieht die Prüfung sie noch?`);
+    const woanders = Object.entries({ ...sonst, MEME_CHAT }).flatMap(([k, v]) => (k === 'newViewer' || k === 'willkommen' ? [] : sagt(v).map((l) => `${k}: ${l}`)));
+    ok(!woanders.length, `Neue im Chat: „bin neu“ schreibt ein gewürfelter Name: ${woanders.join(' · ')}`);
+  }
   // … und wer sich vorstellt oder mit einem Raid dazukommt, war in diesem Stream noch nicht da: kein Wort im Chat (auch nicht
   // in einem Gag, der am Spiel vorbei schreibt), keine Spende, kein Gebot, kein Abo. Umgekehrt verlängert er kein Abo, „schon
   // 7 Monate dabei“ – auch kein Stammgast in seinem ersten Stream, der eben „Zum ersten Mal hier“ schrieb. (Code-Audit 11
@@ -1971,6 +2076,22 @@ function folgenMitschreiben(game, log, seed, episodes) {
     }
     ok(neue.length === 300 && new Set(neue.map(klein)).size === 300, `Neue im Chat: ${neue.length} von 300 stellten sich vor, ${new Set(neue.map(klein)).size} verschiedene`);
     ok(klein(g.einmalig('kakao_mit_sahne', ['Kakao_mit_Sahne'])) !== 'kakao_mit_sahne', 'einmalig: kakao_mit_sahne gilt neben Kakao_mit_Sahne als neu');
+    // (und wer beim Plaudern sagt, er sei „grad erst rein“, R78-A5: 300 Sätze, dazu ebenso viele andere, die jeder schreibt)
+    const plaudert = (satz) => {
+      g.plauderei = () => satz;
+      g.ortChat = () => '';
+      const n = log.chat.length;
+      for (let i = 0; i < 300; i++) {
+        g.chatT = 0;
+        g.updateChat(0.001);
+      }
+      delete g.plauderei;
+      delete g.ortChat;
+      return log.chat.slice(n).filter((c) => c.text === satz).map((c) => c.name);
+    };
+    const reingekommen = DATA.CHAT.ambient.filter((l) => GRAD_REIN.test(l)).map((l) => plaudert(untag(l)));
+    ok(reingekommen.every((l) => l.length === 300 && !dabei(l).length), `Neue im Chat: „grad erst rein“ schrieben ${reingekommen.map((l) => `${dabei(l).length} von ${l.length}`).join(', ')}, die längst da waren (${dabei(reingekommen.flat()).slice(0, 4).join(', ')})`);
+    ok(dabei(plaudert('Elsa ❤🐟')).length > 50, 'Neue im Chat: Auch sonst plaudern nur Neue');
     ok(vorher.size > 500 && !dabei(neue).length, `Neue im Chat: ${dabei(neue).length} von 300 waren nach 40 Minuten längst da (${dabei(neue).slice(0, 4).join(', ')})`);
     // (die Raids: Ihre Leute kommen aus dem Chat eines anderen)
     const leute = [...DATA.CREW_LINES.kleinLeute, ...RAIDER.flatMap((r) => r.leute)].map(muster);

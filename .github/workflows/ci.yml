@@ -3,24 +3,17 @@
 # - das Spiel-Bundle docs/game.js wird hier aus src/ gebaut (`npm run build`); es liegt nicht im Repo,
 #   damit Pull Requests sich nicht mehr gegenseitig in dieser einen großen Datei in die Quere kommen,
 # - ESLint findet nichts (`npm run lint`),
-# - alle Prüfstände (`npm test`) laufen durch,
-# - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`), danach prüft die
-#   Fangboden-Probe (`npm run fangboden`) die Fangböden unter den engen Kurven im Browser, und die Welt-Probe meldet
-#   ohne Grenze, was das Cockpit-Bild mit Facecam und Seitenfenster kostet (`npm run welt -- --facecam`),
-# - eine Dauerfahrt von 8 Spielminuten mit Autopilot, die Hälfte im Regen (`npm run dauerfahrt`, eigener Job), danach
-#   im selben Job die Pedal-Probe (`npm run pedal`): Strom und Bremse kommen nur vom Spieler,
-# - und als dritter Job: die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und
-#   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
-#   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“).
-# - und die Klick-Probe (`npm run klick`, eigener Job) bedient das Spiel wie ein Mensch: jeder Knopf, jedes Menü, die Karte.
-# - die Szenen-Probe (`npm run szenen`, eigener Job) zeigt BrunnenTV, jede Brunnenart in jedem Zustand, Ladestopp,
-#   Kaugummiautomat und Winter im Bild, danach im selben Job die Flimmer-Probe (`npm run flimmer`) in Schritttempo.
-# - die Safari-Probe (`npm run safari`, eigener Job, kein Pflicht-Check) lädt das Spiel in WebKit, am Rechner und als
-#   iPhone, und bedient es dort (bis 08.12.2026 lief jede Prüfung nur in Chromium).
-# - und nur in Pull Requests, auch kein Pflicht-Check: die Prüfstände, die er ändert, noch einmal mit verschobenem Zufall
-#   (`npm run ruettel -- --geaendert`, eigener Job). Alle Prüfstände rüttelt ruettel.yml jede Nacht.
-# Nur wenn auf main alle Jobs außer der Safari-Probe grün sind – Build und Prüfstände, Browser-Probe, Dauerfahrt (mit der
-# Pedal-Probe), Klick-Probe, Welt-Probe und Szenen-Probe (mit der Flimmer-Probe) –, geht genau dieses gebaute docs/ live
+# - drei Teile der Prüfstände (npm test). Der Build prüft die Ergebnisse aller drei Teile einzeln.
+# - Browser und Fangboden, Dauerfahrt und Pedale, Klick und Flimmern, Szenen und WebKit, dazu die Facecam-Meldung.
+# - zwei unabhängige Welt-Rundfahrten für PRs, mit denselben Werkzeugen. Jede fährt alle Halte. Der Bilderbogen
+#   vergleicht den neuen Stand mit der genauen Basis seines Probe-Merges. Auf main genügt der neue Stand.
+# - Entwürfe im gemeinsamen Lauf belegen nur den Rechner für ESLint, Build und geänderte Prüfstände. Sobald ein PR
+#   zur Durchsicht bereit ist, laufen alle Prüfungen. Bei codex/lauf-… und claude/lauf-… laufen zusätzlich sämtliche
+#   Prüfstände mit Verschiebung 1, 2 und 3. Die geänderten bekommen wie sonst ihre weiteren 15 Minuten.
+# Bei einem Push auf main prüft vorab, ob der Inhalt des Merges mit dem grünen PR übereinstimmt. Dann entfallen
+# die doppelten Proben. Build, Versionsmarke, Artefakt und die Kontrolle des aktuellen Stands bleiben in jedem Fall.
+# Im vollständigen Lauf gilt: Nur wenn auf main alle Jobs außer der Safari-Probe grün sind – Build und Prüfstände, Browser-Probe, Dauerfahrt (mit der
+# Pedal-Probe), Klick-Probe, Welt-Probe und Szenen-Probe (Flimmern gehört zur Klick-Probe) –, geht genau dieses gebaute docs/ live
 # (Job Pages, `needs`), und nur, wenn sein Commit noch der Kopf von main ist (ein neu gestarteter alter Lauf ersetzt
 # keinen neueren Stand).
 # Dafür muss unter Settings → Pages → Build and deployment die Source auf „GitHub Actions“ stehen.
@@ -28,6 +21,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main]
   workflow_dispatch:
@@ -41,13 +35,49 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  vorab:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Bereits im PR geprüft?
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+    outputs:
+      geprueft: ${{ steps.vergleich.outputs.geprueft }}
+    steps:
+      - uses: actions/checkout@v6
+        id: eltern
+        continue-on-error: true
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Inhalt, Branch-Schutz und Prüfungen vergleichen
+        if: steps.eltern.outcome == 'success'
+        id: vergleich
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VORHER: ${{ github.event.before }}
+        run: |
+          if [ "$(node tools/vorgeprueft.mjs)" = ja ]; then
+            echo "Die Pflichtprüfungen dieses Inhalts waren im PR grün."
+            echo "geprueft=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "Vollständiger Prüflauf."
+          fi
+
+  # Ohne erfolgreiche Vorprüfung laufen auch nach einem Fehler oder Timeout alle sechs Pflichtjobs.
+  # Ein übersprungener Pflichtjob allein würde einen Merge im Branch-Schutz nicht aufhalten.
   pruefen:
+    needs: [vorab, eins, zwei, drei, facecam, gesamt]
+    if: ${{ !cancelled() && github.event.pull_request.draft != true }}
+    outputs:
+      proben: ${{ needs.vorab.result == 'success' && needs.vorab.outputs.geprueft == 'ja' && 'skipped' || 'success' }}
     name: Build und Prüfstände
     runs-on: ubuntu-latest
-    # Je nach Rechner brauchen die Prüfstände 16 bis 37 Minuten: Der Lauf zu aae602d war am 22.12.2026 zwei Sekunden vor
-    # der alten Zeitgrenze von 30 Minuten fertig, tags darauf brauchten drei Läufe 35 bis 37 von 45. Ein Abbruch hielte den
-    # Pull Request auf und auf main auch Pages. Dieselbe Zahl steht als JOBZEIT in tools/pruefstaende.mjs (ci-test
-    # vergleicht sie).
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
@@ -61,6 +91,7 @@ jobs:
         run: npm ci
 
       - name: Kartendaten passen zu netz.json
+        if: needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja'
         run: |
           npm run map
           if ! git diff --quiet -- src/map/data.js src/map/shapes.js; then
@@ -70,13 +101,23 @@ jobs:
           fi
 
       - name: ESLint (unbenutzte Namen, Tippfehler in Namen)
+        if: needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja'
         run: npm run lint
 
       - name: Spiel bauen (docs/game.js)
         run: npm run build
 
-      - name: Prüfstände
-        run: npm test
+      - name: Alle Teile müssen bestanden sein
+        if: needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja'
+        run: |
+          test "${{ needs.eins.result }}" = success
+          test "${{ needs.zwei.result }}" = success
+          test "${{ needs.drei.result }}" = success
+          test "${{ needs.facecam.result }}" = success
+
+      - name: Ganzen gemeinsamen Lauf prüfen
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-'))
+        run: test "${{ needs.gesamt.result }}" = success
 
       # (Audit 3, Befund 12: game.js und style.css tragen den Commit, damit kein Browser nach einem Update alt und neu mischt)
       # In jedem Lauf, auch im Pull Request (Code-Audit 11, Befund D7, 19.12.2026): Lief der Schritt nur auf main, war ein
@@ -86,6 +127,9 @@ jobs:
       - name: Versionsmarke für game.js und style.css
         run: |
           v="${GITHUB_SHA::7}"
+          stand="$v $(date -u +%FT%TZ)"
+          sed -i "s|<html lang=|<html data-stand=\"$stand\" lang=|" docs/index.html
+          grep -q "data-stand=\"$stand\"" docs/index.html
           sed -i "s|s.src = 'game.js';|s.src = 'game.js?v=$v';|; s|href=\"style.css\"|href=\"style.css?v=$v\"|" docs/index.html
           grep -q "game.js?v=$v" docs/index.html && grep -q "style.css?v=$v" docs/index.html
 
@@ -110,11 +154,10 @@ jobs:
           path: docs
 
   browser:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
     name: Browser-Probe
     runs-on: ubuntu-latest
-    # Mit Softwaregrafik brauchten Fahrt und Fangboden schon 22 Minuten. Die 34 Halte der Facecam-Runde
-    # müssen danach noch vollständig laufen können (PR 295 brach nach 30 Minuten bei Halt 27 ab). Mit den vielen
-    # Menschen in den Städten waren es am 23.12.2026 auf einem langsamen Rechner 41 Minuten, damals von 45.
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@v6
@@ -142,16 +185,6 @@ jobs:
       - name: Fangboden-Probe
         run: npm run fangboden
 
-      # (Ausbaustufe „Stylized 3D“, Paket B1, Entscheidung E9 vom 10.12.2026) Meldung ohne Grenze: Dreiecke und
-      # Zeichenaufrufe des Cockpit-Bilds mit Facecam und Seitenfenster, auf der Rundfahrt der Welt-Probe. Ein eigener
-      # Lauf, damit deren Bilder, Last und Bestand genau dieselbe Messung bleiben – und hier statt dort, weil die
-      # Welt-Probe als längster Job die Wartezeit jedes Pull Requests bestimmt. Die Zeile steht in der Zusammenfassung.
-      - name: Facecam-Meldung der Welt-Probe
-        run: |
-          set -o pipefail
-          npm run welt -- --facecam | tee facecam.log
-          grep '^Meldung ohne Grenze' facecam.log >> "$GITHUB_STEP_SUMMARY" || true
-
       - name: Bild der Probe
         if: always()
         uses: actions/upload-artifact@v6
@@ -160,10 +193,117 @@ jobs:
           path: browser-probe.png
           if-no-files-found: ignore
 
+  # Getrennte Jobs liefern dem Build für jeden Teil ein eigenes Ergebnis.
+  eins:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
+    name: Prüfstände 1/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Prüfstände
+        env:
+          PRUEF_TEIL: 1/3
+        run: npm test
+
+  zwei:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
+    name: Prüfstände 2/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Prüfstände
+        env:
+          PRUEF_TEIL: 2/3
+        run: npm test
+
+  drei:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
+    name: Prüfstände 3/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Prüfstände
+        env:
+          PRUEF_TEIL: 3/3
+        run: npm test
+
+  facecam:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
+    name: Facecam-Meldung
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Chromium
+        uses: ./.github/actions/browser
+
+      - name: Facecam-Meldung der Welt-Probe
+        run: |
+          set -o pipefail
+          npm run welt -- --facecam | tee facecam.log
+          grep '^Meldung ohne Grenze' facecam.log >> "$GITHUB_STEP_SUMMARY" || true
+
   # (Audit 4, Befund 2) acht Spielminuten am Stück mit dem Autopilot, die Hälfte im Regen: Das Bild darf nie stehen.
   # Eigener Job neben der Welt-Probe: Der Rechner der CI braucht dafür rund eine Viertelstunde.
   # (Code-Audit 7, Befund 4) dazu die Pedal-Probe: Strom und Bremse kommen nur vom Spieler (plan/COMMON.md §10).
   dauerfahrt:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
     name: Dauerfahrt
     runs-on: ubuntu-latest
     # (Dauerfahrt auf CI rund 14 Minuten; die Pedal-Probe zeichnet nicht und fährt ihre sieben Teile zu viert
@@ -200,8 +340,9 @@ jobs:
 
   # (Code-Audit 6, Befund 1) die Szenen des Spiels und die Brunnen aus der Nähe, in jedem Zustand und im Winter: Die
   # Fahrt-Probes sahen keinen Brunnen näher als 28 m, nie Winter, nie BrunnenTV, Ladestopp oder Kaugummiautomat.
-  # (Befund 7) dazu die Flimmer-Probe: Bild für Bild in Schritttempo, flimmert etwas, das ruhig stehen soll?
   szenen:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
     name: Szenen-Probe
     runs-on: ubuntu-latest
     # lokal rund 3 + 2 Minuten; der Rechner der CI zeichnet rund fünfmal langsamer. (22.12.2026: in 12 grünen Läufen 21 bis
@@ -228,11 +369,6 @@ jobs:
         run: npm run szenen -- --bilder szenen-probe
 
       # (auch nach roten Szenen, nicht nach einem Abbruch, wie die Pedal-Probe; lokal rund 2, in der CI rund 6 Minuten)
-      - name: Flimmern in Schritttempo
-        if: ${{ !cancelled() }}
-        timeout-minutes: 15
-        run: npm run flimmer -- --bilder szenen-probe/flimmern
-
       - name: Bilder der Szenen
         if: always()
         uses: actions/upload-artifact@v6
@@ -244,11 +380,13 @@ jobs:
   # (Audit 5, Befund 1) das Spiel wie ein Mensch bedienen: jeder Knopf, jedes Menü, die Karte antippen, jede Taste,
   # Touch im Handyformat. Keine andere Prüfung klickt; so blieb am 07.12.2026 das Antippen der Titelkarte kaputt.
   klick:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
     name: Klick-Probe
     runs-on: ubuntu-latest
     # braucht je nach Rechner 7 bis 13 Minuten (22./23.12.2026), mit den Wetten am Automaten in vier Fenstern noch zwei
     # mehr; hängt sie, soll sie den Pull Request nicht eine Stunde lang festhalten
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
 
@@ -269,6 +407,19 @@ jobs:
       - name: Jeden Knopf drücken
         run: KLICK_BILD=klick-probe.png npm run klick
 
+      - name: Flimmern in Schritttempo
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: npm run flimmer -- --bilder flimmern
+
+      - name: Bilder der Flimmer-Probe
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: flimmern
+          path: flimmern
+          if-no-files-found: ignore
+
       - name: Bild, wo es hakte
         if: failure()
         uses: actions/upload-artifact@v6
@@ -277,10 +428,8 @@ jobs:
           path: klick-probe.png
           if-no-files-found: ignore
 
-  # (Issue 236, 22.12.2026) Neue und geänderte Prüfstände schon im Pull Request mit verschobenem Zufall, nicht erst in der
-  # Nacht nach dem Merge (ruettel.yml): Vom 17. bis 22.12.2026 war die Rüttel-Probe jede Nacht rot, und 14 von 15 Ausfällen
-  # kamen von Prüfständen, die seit der Nacht davor neu oder geändert waren. Kein Pflicht-Check, wie nachts: Ob am Spiel
-  # etwas falsch ist oder nur der Prüfstand Glück brauchte, zeigt erst sein Protokoll (tools/PRUEFEN.md, „Zufall“).
+  # Nur dieser Job läuft auch im Entwurf. Die ersten drei Verschiebungen der geänderten
+  # Prüfstände laufen im gemeinsamen PR schon in gesamt, die zusätzlichen Abschnitte hier.
   ruetteln:
     name: Rüttel-Probe der geänderten Prüfstände
     if: github.event_name == 'pull_request'
@@ -308,14 +457,57 @@ jobs:
       - name: Spiel bauen (docs/game.js)
         run: npm run build
 
+      - name: ESLint im Entwurf
+        if: github.event.pull_request.draft == true
+        run: npm run lint
+
       - name: Geänderte Prüfstände mit verschobenem Zufall
+        env:
+          NUR_ABSCHNITTE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-')) }}
         run: npm run ruettel -- --geaendert HEAD^1
+
+  # Die Schritte der Nacht, hier ohne den Workflow für das Issue (der braucht Schreibrecht).
+  gesamt:
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-'))
+    name: Zufall um ${{ matrix.k }} verschoben, Teil ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [1, 2, 3]
+        teil: [1/2, 2/2]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # (das Token bleibt nicht in .git/config liegen: die Prüfstände brauchen kein git mit Anmeldung)
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      # (einige Prüfstände lesen das gebaute Spiel)
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Prüfstände mit verschobenem Zufall
+        env:
+          K: ${{ matrix.k }}
+          PRUEF_TEIL: ${{ matrix.teil }}
+        run: npm run ruettel -- "$K"
 
   # (CI-Prüfung 08.12.2026, Befund 2) das Spiel in WebKit, der Technik von Safari (auf dem iPhone ist jeder Browser
   # WebKit): am Rechner und als iPhone 15 hochkant. Fand beim ersten Lauf, dass ⏸ am Handy hochkant die Karte öffnete.
   # Hält Pages nicht auf und ist kein Pflicht-Check, bis sie eine Weile verlässlich grün war (WebKit unter Linux ist
   # nicht genau Safari).
   safari:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
     name: Safari-Probe
     runs-on: ubuntu-latest
     # braucht rund 4 Minuten; ohne Cache lädt apt für WebKit bis zu 9 Minuten Pakete
@@ -350,10 +542,44 @@ jobs:
           path: safari-probe
           if-no-files-found: ignore
 
-  welt:
-    name: Welt-Probe
+  aktuell:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
+    name: Rundfahrt neuer Stand
     runs-on: ubuntu-latest
-    # zwei Rundfahrten gleichzeitig (dieser Stand und main), je nach Rechner 12 bis 36 Minuten (22./23.12.2026)
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Chromium
+        uses: ./.github/actions/browser
+
+      - name: Rundfahrt
+        run: npm run welt -- --bilder bilder/neu
+
+      - name: Neue Bilder
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: welt-neu
+          path: bilder/neu
+          if-no-files-found: error
+
+  basis:
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true
+    name: Rundfahrt Basis
+    runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@v6
@@ -388,25 +614,53 @@ jobs:
           ln -s "$PWD/node_modules" ../basis/node_modules
           (cd ../basis && node build.mjs)
 
-      # beide Runden gleichzeitig auf demselben Rechner: gleiche Software-Grafik, also vergleichbare Bilder
-      - name: Rundfahrt
+      - name: Dieselbe Rundfahrt mit der Basis
+        run: node tools/welt-probe.mjs --nur-bilder --docs ../basis/docs --bilder bilder/main
+
+      - name: Vergleichsbilder
+        uses: actions/upload-artifact@v6
+        with:
+          name: welt-basis
+          path: bilder/main
+          if-no-files-found: error
+
+  welt:
+    needs: [vorab, aktuell, basis]
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
+    name: Welt-Probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Rundfahrten kontrollieren
         run: |
-          if [ -d ../basis/docs ]; then
-            node tools/welt-probe.mjs --nur-bilder --docs ../basis/docs --bilder bilder/main > welt-main.log 2>&1 &
-            MAIN=$!
-          fi
-          npm run welt -- --bilder bilder/neu
-          if [ -n "${MAIN:-}" ]; then
-            wait "$MAIN" || { echo "::warning::Die Rundfahrt mit dem Stand von main ist gescheitert (kein Bilderbogen)"; tail -n 20 welt-main.log; rm -rf bilder/main; }
-          fi
+          test "${{ needs.aktuell.result }}" = success
+          test "${{ needs.basis.result }}" = "${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}"
+
+      - uses: actions/checkout@v6
+        if: github.event_name == 'pull_request'
+      - uses: actions/setup-node@v6
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: github.event_name == 'pull_request'
+      - uses: actions/download-artifact@v7
+        if: github.event_name == 'pull_request'
+        with:
+          name: welt-neu
+          path: bilder/neu
+      - uses: actions/download-artifact@v7
+        if: github.event_name == 'pull_request'
+        with:
+          name: welt-basis
+          path: bilder/main
 
       - name: Bilderbogen (was sieht anders aus als auf main)
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: github.event_name == 'pull_request'
         run: |
-          if [ -d bilder/main ] && [ -d bilder/neu ]; then
-            node tools/bilderbogen.mjs bilder/main bilder/neu bilder/bogen --bericht bilderbogen.md
-            cat bilderbogen.md >> "$GITHUB_STEP_SUMMARY"
-          fi
+          node tools/bilderbogen.mjs bilder/main bilder/neu bilder/bogen --bericht bilderbogen.md
+          cat bilderbogen.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Bilder der Rundfahrt
         if: always()
@@ -420,9 +674,17 @@ jobs:
           if-no-files-found: ignore
 
   pages:
+    # Bei ausgelassenen Proben verlangt Pages den bestätigten PR. Ein roter oder abgebrochener Job sperrt immer.
     name: Pages
     needs: [pruefen, browser, dauerfahrt, klick, welt, szenen]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled()
+      && needs.pruefen.result == 'success'
+      && needs.browser.result == needs.pruefen.outputs.proben
+      && needs.dauerfahrt.result == needs.pruefen.outputs.proben
+      && needs.klick.result == needs.pruefen.outputs.proben
+      && needs.welt.result == needs.pruefen.outputs.proben
+      && needs.szenen.result == needs.pruefen.outputs.proben
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

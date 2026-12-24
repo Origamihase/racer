@@ -42,6 +42,7 @@ Geboten wird bis 21 Uhr. Kommt in den letzten fünf Minuten ein Gebot, verlänge
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14275 · Bad Kreuznach, der Stream ist zu Ende, die Abstimmung nicht: „Wir wissen immer noch nicht, was gewonnen hat, richtig? Weil die Abstimmung noch läuft. Es kommen immer noch so zwei Euro-Beträge auch rein.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6907 · Adam vergleicht die Stadtspenden mit den Gewinnspielen bei ProSieben; Schluss 21 Uhr, bei neuen Geboten fünf Minuten länger
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6971 · kurz vor Schluss führt das Spaßziel „Adams Sommerresidenz in Schleswig-Holstein“. Adam: „Dann werde ich mir irgendwas Lustiges in Schleswig-Holstein suchen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12568 · Lüneburg, das nächste Ziel steht fest: „Nächste Woche geht's nach Braunschweig.“ Ein, zwei Minuten kann sich das noch ändern, falls jemand gerade „seine Kreditkartendaten heraussucht“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12437 · Koblenz, ein anonymer Zuschauer schickt immer neue kleine Beträge: „Er lässt es aufrechterhalten und lässt es spannend werden.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13868 · Ende, wenn fünf Minuten lang kein Gebot und keine Transaktion kommt
 - insgesamt 15 Erwähnungen
@@ -198,7 +199,7 @@ Anfang 2018 nennt er etwa 280 € pro Monat für vier Provider; die Verträge li
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8819 · 25 € für 4,5–5 GB
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=4828 · 10 € = 40 Minuten Stream **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=602 · Kapstadt, rund 250 Euro für SIM-Karten: „Ich habe die Kontrolle verloren. Weil ich dachte halt, der Mann, der will geben.“
-- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=985 · Vier Provider, ca. 280 €
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=985 · Kapstadt, offenbar vier Karten von drei Anbietern gebündelt, 280 Euro für Datenvolumen: „Ich hoffe, sie stecken das in die LTE-Masten, die dann dafür aufgebaut werden.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=370 · 1 GB = 27 Minuten Full HD bei 5 Mbit
 - insgesamt 12 Erwähnungen (dazu 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=9132 50 € = halbe Stunde Licht, 2017-10-05 · https://youtu.be/9gUbPeF9DaI „Kampf gegen Datenvolumenkosten“ in der Beschreibung vom 8.11.2017)
 
@@ -217,6 +218,36 @@ Zuschauer schicken Geld für Aufgaben, Käufe oder zur Weitergabe an Passanten. 
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9100 · Spendenaktionen absprechen
 - 2018-06-14 · https://youtu.be/gdjDsYByafw?t=393 · Spenden werden kaum weitergeleitet [kein Gag]
 
+### „Trinkgeld für Domi steht da drin“: Trinkgeld aus dem Chat
+2017 schicken Zuschauer nicht nur Geld für die nächste Stadt, sondern auch Trinkgeld für Leute, die Adam gerade trifft. Er zahlt es an Ort und Stelle bar aus und rundet auf, weil PayPal Gebühren abzieht. Am meisten bekommt Flößerin Domi in Braunschweig am 24.8.2017: Adam spricht von „58 Euro Trinkgeld oder so“, das Fan-Wiki von 80 Euro und damit von mehr, als die Ortsspenden des Abends einbringen. Drei Wochen später bittet er darum, keine Trinkgelder mehr zu schicken, das sei „buchhalterisch sehr, sehr schwierig“. Was er selbst gibt, steht auf der Seite über Adam bei den Gewohnheiten.
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=2174 · Reihen bei Sinsheim, 10 Euro mit dem Betreff „Trinkgeld für die nette“ Bedienung: „und wir erzählen das“ dem „Chef nicht, okay?“ Nach den PayPal-Gebühren sind es noch 8,63 Euro, Adam rundet auf
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=2252 · Reihen bei Sinsheim, als Absender steht da ein sehr prominenter Name: „ich bin mir nicht ganz sicher, ob er das höchstpersönlich war, aber lassen Sie uns in dieser Illusion einfach leben“. Zu Hause dürfe die Bedienung noch erwähnen, „dass ich das aufgerundet habe wegen den PayPal-Gebühren“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=1396 · Augsburg, 5 Euro von Bittersweet für die Kellnerin, „weil die Bedienung so sympathisch lacht.“ Wann bekommt sie es? „Ich geb ihr das Trinkgeld am Anfang, am Ende.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=5170 · Augsburg, gut eine Stunde später schickt Bittersweet noch einmal 5 Euro: „Machen wir in Summe 10 für die Bedienung, weil sie echt nett war.“ Und an alle: „Spendet mehr für andere Leute, gerne. Meine Ausgaben sind noch nicht gedeckt.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=5844 · Augsburg, nur kommt die Kellnerin nicht mehr vorbei: „Ich muss irgendwas bestellen, glaube ich, damit ich eine Berechtigung habe, gleich mal die Frau wieder herzuholen.“ An der Theke (1:45:59): „Hey, ich vermisse meine Kellnerin.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=6655 · Augsburg, am Ziel, aber das Trinkgeld „kommt in den Topf und wird dann je nach Stunden am Ende des Monats auf alle aufgeteilt.“ – „Nee, dann nicht.“ … „Aber wenn du es niemandem sagst.“ – „Nee, das geht leider nicht.“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=4030 · Bad Godesberg, eine Woche später gibt es dafür schon einen Platz auf der Spendenseite, falls jemand möchte, „dass irgendwelche Leute, die gerade bei mir sind, Geld bekommen. So trinkgeldmäßig.“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=10525 · Bad Godesberg, erst noch die Gebote abwarten, „und dann drücke ich der Dame fünf Euro in die Hand, die aus allen Wolken fallen wird“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=11459 · Bad Godesberg, eine Viertelstunde später, schon auf der Straße: „Ach, hier, Trinkgeld für die Kellnerin.“ … „Und was ist mit dem Kiba? Oh nein.“ … „nächstes Mal schreibe ich es mir auf.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=6864 · Buxtehude, 5 Euro für den älteren Herrn, mit dem Adam sich so lange unterhalten hat: „hat Ihnen Trinkgeld gesendet“ … – „Ich?“ – „Ja, für Sie.“ – „Warum denn das?“ – „Ja, habe ich mich auch gefragt.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7044 · Buxtehude, drei Minuten später kommen noch einmal 5 Euro, und Vivi verliert den Überblick: „Vielen Dank für das Trinkgeld für uns beide.“ – „Für uns?“ – „Also für ihn und mich.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=7529 · Braunschweig, auf dem Floß von Domi: „Also meine beschissenste Gruppe dieses Jahr hat mir auch tatsächlich das meiste Trinkgeld gegeben“. Adam folgert (2:05:59): „Wir sind ja nett, das heißt, wir brauchen jetzt gar nicht so viel.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=8702 · Braunschweig: „Ich mag Rentner. Geben die auch gut Trinkgeld?“ – „Rentner geben auch richtig gut Trinkgeld.“ Daraus wird ein Wunschort: „Ich hoffe, irgendjemand spendet jetzt für Saarbrücken mit Rentnern.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=9342 · Braunschweig, vertrauliche Beratung auf dem kleinen Floß, Domi steht daneben: „Das Thema Trinkgeld hat sie jetzt schon öfters angesprochen“ … „Es ist ja auch nicht so, dass man uns verstehen kann, weil ich leise rede.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=9722 · Braunschweig, der Chat hat mitgehört: „Trinkgeld für Domi steht da drin.“ – „Ey, geil!“ … „De facto habe ich jetzt nur so 4,63 Euro“ – „Verdammt.“ – „Aber ich runde das dann auf.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=9838 · Braunschweig, Adam erkundigt sich nach der üblichen Summe für eine Gruppe von fünf Personen: „500 Euro. Nein, Quatsch!“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10086 · Braunschweig, das Kleingeld an Bord ergibt 7,98 Euro: „Scheiße, hat jemand 1 Cent?“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10583 · Braunschweig, Domi bietet ihre Nummer an, falls später noch mehr kommt: „Das provoziert die Leute, dir noch mehr Trinkgeld zu schicken.“ – „Oh nein, scheiße, da hab ich gar nicht dran gedacht.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10647 · Braunschweig, eine Minute danach sind 20 Euro da: „Für Domi Trinkgeld.“ – „Ach du Scheiße.“ – „Wird eine lukrative Runde heute.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=10926 · Braunschweig, feierliche Übergabe, jeder Schein einzeln vor der Kamera: „10 Euro. 5 Euro.“ … „vielleicht nur hochhalten, ohne es zu nennen.“ – „Oh, wow.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=11324 · Braunschweig, nach der Fahrt kommen 100 Euro für Adam selbst: „eigentlich nehme ich gar kein Trinkgeld, also ich meine, ich habe ja die Fahrt nicht gemacht“ … „es ist dreistellig, also eigentlich fünfstellig mit Komma, also eigentlich achtstellig, wenn man einfach nach dem Komma noch ein paar Stellen hinzufügt“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=11938 · Braunschweig, Kassensturz: „130 Euro für eine“ Floßfahrt „plus 58 Euro Trinkgeld oder so“
+- 2017-08-24 · https://skylinetv.live/wiki/index.php?title=24.08.2017_Braunschweig · Braunschweig in der Rechnung des Fan-Wikis: Die Flößerin „mit markanter Lache“ bekommt am Ende 80 Euro, mehr als der Stream durch die Ortsspenden einnimmt
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=11368 · Bamberg, eine Woche später fragt der Chat, ob es mit Domi ein Date gab: „Ne, sobald sie das Trinkgeld bekommen hat, ist sie über alle Berge gezogen. Nein, Spaß“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=2050 · Graz, die Bitte an alle: „Und bitte keine Trinkgelder mehr irgendwie schicken“. Sein Steuerberater findet es seltsam, „wenn ich 65 Euro bekomme und dann steht da für Domi. Weil das kann auch domestiziertes Minion heißen oder sonst irgendwas“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=4370 · Krakau, nach einer teuren Kutschfahrt denkt Adam an Braunschweig: „Ich hab mal für eine Floßfahrt 180 Euro bezahlt.“ … „Und dann hat die Dame mehr Trinkgeld bekommen, als ich durch die regulären“ Stadtspenden „am Abend. Aber das ist auch in Ordnung. Sie war wirklich sehr nett.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=15543 · Potsdam, 2018, der Brauch lebt weiter: „Achtung, 10 Euro für die Rentenkasse des netten“ Herrn … „Finanzamt, was ist das?“ – „Ich weiß auch nicht, habe ich auch mal gehört. Ich kriege da immer Schreiben, das ist, glaube ich, alles Spam.“
+
 ### Aufgaben gegen Spende und Spendenwetten
 Ein festes Element der Donnerstags-Shows: Zuschauer bezahlen Aufgaben, z. B. Rasieren (20 €), Papierflieger (10 €), eine Minute singen (20 €) oder Bart-Wachsen (20 € pro cm). Oft läuft das als Wette mit Quote („Top, die Wette gilt“). Typisch ist der „Schluck pro Spende“. Bei Twitch übernehmen ab 2022 Kanalpunkte und Bits diese Rolle.
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10750 · 5 Euro für eine Fahrt im Einkaufswagen: „Ich will dann aber auch den Einkaufswagen in der 10 Minuten Version sehen.“
@@ -224,7 +255,7 @@ Ein festes Element der Donnerstags-Shows: Zuschauer bezahlen Aufgaben, z. B. Ras
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=12737 · Limbo-Wette mit Quote 1,85, „Top, die Wette gilt“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=4172 · erste Ankündigung käuflicher Aufgaben im Shop, zum Beispiel für 5 Euro, „dass ich mich für irgendwelche Sachen zum Affen mache“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=6296 · Papierflieger für 10 €
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5310 · Bart-Aktion 20 € pro cm, 100 € fürs Vollbad
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5310 · Lüneburg, die Bart-Aktion: „Ab 20 Euro mache ich 1 cm Bart beim nächsten Stream.“ Und ein Vollbart für 100 Euro? „Das Ding ist halt, das wird zu lange dauern.“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=5814 · seine Regel für große Versprechen: „normalerweise sage ich dann immer, ja, erstmal schicken und dann wird da sowieso nichts geschickt.“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=14372 · „5 Euro sind geboten von Smash, wenn wir jetzt nicht zu McDonalds fahren“, und offenbar Georg rechnet nach: „Irgendwann zahlt sich's nicht mehr aus.“
 - 2017-11-09 · https://youtu.be/98W60YgYYrU?t=266 · Eine Minute singen für 20 €
@@ -345,6 +376,7 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10985 · Bad Kreuznach, die Regie kündigt die nächste Aufregung an: „Dann muss ich auch noch mal mit der Regie ein ernstes Wort reden, ob sie mich gerade verarscht oder nicht“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13855 · Bad Kreuznach, warum er mitten im Gespräch den Faden verliert: „Weil ständig kriege ich so eine Spendendurchsage durchs Ohr und dann passiert das.“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9492 · „Sprachstudio hat mir gesagt, es gibt wieder“ einen „Alter-Moment“. Er verschiebt ihn: „Aber dafür muss ich, glaube ich, erst mal ins Helle gehen.“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=93 · Kapstadt, Bonusstream am Samstag: „Im Ohr ist heute niemand“, Adam liest den Chat selbst vom Handy ab. Später: „Ist aber auch nicht schlimm. Jeder braucht Urlaub.“ (1:01:07)
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=50 · Knopf im Ohr, Sprachstudio in Hamburg
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3042 · Ludwigsburg, geheime Codes wie beim Fernsehen: „CF, Code 4B34, wir müssen das tun.“ Es bleibt still: „Achso, ich bin ja aus dem WLAN rausgegangen.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=5689 · Ludwigsburg, die Uhrzeit: „Ich kann gucken, aber ich warte, bis es mir durchgesagt wird.“ … „160 höre ich gerade.“ – „160 Leute sind wir. 19:38 ist es.“
@@ -405,8 +437,10 @@ Ab Mai 2017 zeigt skylinetv.live Adams Live-Position per GPS (Glympse), damit Zu
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10791 · Glympse
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10823 · nach einem „Blue Screen vom Anbieter“ läuft es wieder: „dann könnt ihr mich wieder GPS tracken“, sofort sind fünf Betrachter da
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7510 · „Live stalken“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8035 · Lüneburg, an diesem Abend ist die Karte aus: „war, glaube ich, für das Hotel ganz gut“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=901 · Stalking-Karte
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3082 · GPS
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=335 · Kapstadt, der Chat muss Adam erst daran erinnern, dann macht er „diese GPS-Dings“ an
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=6729 · Livestalking
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6297 · Ludwigsburg: „Dann könnt ihr bei GPS sehen, wo wir sind, denn das hat nur Vorteile.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=12366 · Ludwigsburg, im Robbenkostüm: „Wo in dieser Apparatur soll ich das anmachen?“
@@ -504,6 +538,7 @@ Wenn kein Kameramann bezahlbar ist oder niemand passt, filmt Adam selbst am Stab
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=15427 · Augsburg, Maltes Beobachtung: Mit Kameramann fragen die Leute nach der Produktion, mit Selfie-Stick „rufen sie die Polizei“
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=13486 · Lahnstein: „In Lahnstein heißt ein Selfie-Stick mit ein bisschen Licht schon Filmteam.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=5447 · Saarbrücken: Die Statue eines Mannes mit langer Stange ist „der Selfie-Stick des 18. Jahrhunderts“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=3853 · Kapstadt, ein Zuschauer will den Stab sehen. Zu zweit nehmen sie lieber die große Kamera, und für die Bustour am Abend gilt: „Da packe ich dann die Kamera auf den Schoß.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11053 · Kapstadt: „Wenn ich nichts sehe, dann seht ihr was, weil dann halt ich den Selfie-Stick einfach hoch.“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=2904 · London: „es gibt nichts Schöneres als einen Selfie-Stick auf den Mülleimer zu stellen. Und dann auch noch schief.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7588 · Koblenz: Der Guide darf auch mal halten. „In vier Stunden hast du einen Bizeps, der sich gewaschen hat.“
@@ -513,13 +548,14 @@ Wenn kein Kameramann bezahlbar ist oder niemand passt, filmt Adam selbst am Stab
 - insgesamt in 54 der 623 Videos zu hören („Selfiestick“)
 
 ### Nightbot, Chat-Regeln und Moderation
-Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; „Darmstadt“ scheitert am Filter wegen „Darm“). Das Chat-Regelwerk vom August 2017 sieht gelbe und rote Verwarnungen vor; bei Hakenkreuzen gibt es sofort einen Bann. Weitere Regeln: keine Witze über den Ort, und der Chat soll still sein, wenn Konzentration gebraucht wird.
+Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; „Darmstadt“ scheitert am Filter wegen „Darm“). Das Chat-Regelwerk vom August 2017 arbeitet mit Verwarnungen, die Adam mit gelben und roten Karten vergleicht; bei Hakenkreuzen gibt es sofort einen Bann. Weitere Regeln: keine Witze über den Ort, und der Chat soll still sein, wenn Konzentration gebraucht wird.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=10025 · Bot mit Spamfilter
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=474 · Nightbot
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2078 · der Bot streikt: „Das Saarland meint es nicht gut mit meinem Bot hier.“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10993 · „Darmstadt“ hängt im Filter fest
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=590 · Chat-Regelwerk mit gelben und roten Verwarnungen
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2726 · Mehrere Chancen, aber bei Hakenkreuz sofort raus [kein Gag]
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=590 · Lüneburg, das neue Regelwerk „gilt ja für alle“, auch für Adam: „Ich habe die erste Verwarnung bekommen, weil ich den Regen beleidigt habe.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2726 · Lüneburg, Christine soll jedem „wirklich mehrere Chancen“ geben, „das ist auf meinem Mist gewachsen“. Nur bei Hakenkreuzen ist sofort Schluss [kein Gag]
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12295 · Lüneburg, bei 71 Euro kommentiert der Bot die Spende: „doch, geht's noch? Ich hab den so programmiert. Ich glaub, zwischen 50 und 80 Euro sagt er, geht es noch.“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=37 · Chat-Regel: keine Witze über den Ort **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=9954 · Grundkonfiguration des Nightbots
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11042 · Kapstadt, Boot oder Bot? Was sagt der Nightbot zu dem Boot in der Fußgängerzone, fragt der Chat. „Er findet ihn schön.“
@@ -675,7 +711,7 @@ In der Twitch-Ära nennt Adam 5000–6600 Live-Zuschauer („Zuschauerflex“).
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2290 · Bei 100 Zuschauern Wunderkerzen statt Raketen („Ohr abgeflogen“)
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10545 · Konstanz, 150 Zuschauer: „Da zünde ich normalerweise mal Feuerwerk. Also ich habe auch schon Silvesterkracher gezündet und so. Aber die habe ich heute nicht mit.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=453 · Böller bei 100, dann 135/140 (2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1770), 150 (2017-07-13 · https://youtu.be/XPobwL75B_Q?t=3119)
-- 2017-07-27 · https://youtu.be/z7IzBZJT8Yg?t=291 · Holi zu 2000 Abos
+- 2017-07-27 · https://youtu.be/z7IzBZJT8Yg?t=291 · Stuttgart, die Farbkanone zur Feier des Tages: „Denn jetzt haben wir 2000 Abonnenten.“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13694 · Rekord mit 300 Zuschauern
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13948 · Bad Kreuznach, was Patrick mitgebracht hat: „Konfetti. Zur Feier von 300 Zuschauern.“ – „Das freut mich sehr, dass du schon an diesen Fall gedacht hast.“
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=500 · „Zuschauerflex“: ca. 6600 live
@@ -752,6 +788,7 @@ Das Kinderspiel taucht ab 2017 immer wieder auf: Adam darf den Boden nicht berü
 
 ### Souvenirs: Magnet, Münzpresse, Stromkasten der Woche
 Ab 2018 kauft Adam in jeder Stadt einen Magneten und prägt Münzen in der Münzpresse („in jeder Stadt“). Er kürt auch den „Stromkasten der Woche“.
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=2065 · Kapstadt, Cynthia fragt nach: „Hast du dir eigentlich schon ein Souvenir gekauft hier?“ – „Nee, noch gar nicht.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=7407 · Münzpresse „in jeder Stadt“
 - 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=56 · Magnet aus jeder Stadt
 - 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=444 · Stromkasten der Woche
@@ -873,7 +910,7 @@ Zuschauer schicken Zungenbrecher über die Box oder zusammen mit einer Spende, u
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=11378 · Düsseldorf, ein ungewollter: Nürnberg mit Mister Monster Jam. „Jeder denkt, es ist einfach, aber probiert es mal aus“.
 - 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=4626 · Potsdam, diesmal auf Englisch: „Ich kann ja nicht mal deutsche Zungenbrecher hier.“
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=6315 · Prora: Die Box trägt siebzehn schwitzende Schnitzer auf siebzehn Schnitzsitzen vor. „Ja, es ist ja alles schön und gut, aber warum?“
-- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1573 · Weeze, auf dem Festival: „Klapperschlangen, bis ihre Klapper schlapper klangen“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1573 · Weeze, auf dem San Hejmo Festival: „Klapperschlangen, bis ihre Klappern schlapper klangen“
 
 ### Winter-Kampf
 Vier Folgen lang tritt Adam in vielen kleinen Spielen gegen einen Gegner an; das zehnte Spiel bringt zehn Punkte, entschieden wird also erst spät. Die Reihe heißt auch im Juli noch Winter-Kampf. Als Nachfolger führt das Wiki „Besieg Adam“ in Köln am 20. Januar 2022, Gegner ist Malte.
@@ -942,6 +979,8 @@ Der Chat entscheidet laufend mit: Umfragen in Prozent (z. B. 64 % Linksverkehr, 
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=402 · Der Chat entscheidet über Bubble Tea
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c?t=612 · Umfrage: 53 % Dinopark
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=628 · TwitchCon Rotterdam, der Chat wählt am Merch-Stand die Cap mit der 42: „ihr habt überhaupt nicht mehr mein Geschmack“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=436 · Mittweida, der Chat als Telefonjoker, wie viele Wasserkraftwerke hat der Betreiber? „Würdet ihr das herausfinden, Chat?“ Wer die 14 zuerst schreibt, wird namentlich gelobt: „Du bekommst ein Dankeschön von uns.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=562 · Mittweida, bei der nächsten Quizfrage gehen die Antworten auseinander, also zählt die Mehrheit: „Ganz viele Turbine, viele Generator. Ich würde sagen, der meiste Teil Turbine.“
 - 2025-03-09 · https://youtu.be/t0DozIeITSU?t=749 · „Eins in den Chat, wenn wir drüber reden können, zwei, wenn ihr mich trollen wollt“
 - 2025-04-12 (Upload) · https://youtu.be/AwuLCNC75Bk?t=0 · „Eins für ja, zwei für nein“ bei den Castings
 - 2025-12-08 · https://youtu.be/fdNcPGvbTWA?t=358 · „Eins in den Chat, wenn ihr glaubt, Adam schafft es hoch“
@@ -1053,6 +1092,7 @@ Adam bietet Passanten Geld für ungewöhnliche Dinge:
 - 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=1054 · Regel: „Wer mich versteht, bekommt 5 €“
 - 2023-07-30 · https://youtu.be/jSAhkodse5Q?t=663 · „Oha, 10 Euro, wenn ihr euer Enkelkind Adam nennt.“ – „Sollte es dazu kommen, machen wir das.“
 - 2023-08-19 · https://youtu.be/elqhzjupvdU?t=167 · Weeze, Tattoo-Wette: „Okay, ich gebe dir 100 Euro, wenn du dir Mama als Tattoo tätowieren lässt, um dann ihr Gesicht zu sehen.“ – „100 Euro nehm ich.“ Als Clip: https://clips.twitch.tv/SincereVainOxFailFish-YZRGhQ9AvYYeQsQk
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=188 · Weeze, dieselbe Tattoo-Wette: „Kann ich die 100 Euro auch sehen?“ Adam hat sie dabei: „Ich mach kein Verarschungs-TV.“
 - 2025-04-06 · https://youtu.be/SbeZ5-eOt4w?t=0 · 50 € abgelehnt („Lieber Döner“), bei 80 € nimmt ein Junge an
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=1762 · Platz in der Schlange für 80 €, Adam holt ihn zurück
 - 2025-04-13 · https://youtu.be/kAsOQGDuzSE?t=856 · Platz gegen einen halben Liter Wasser getauscht
@@ -1086,6 +1126,8 @@ Beim Karneval sucht Adam „das geilste Wurfmaterial“, das von den Wagen kommt
 ### Hänge-Challenge und Messe-Mitmachspiele
 Die „häufigste Messe-Challenge“: an einer Stange hängen. Adam scheitert regelmäßig nach 20–38 Sekunden und hat Ausreden (linke Hand, „psychischer Stress“, „man braucht große Hände“). Dazu kommen Glücksräder, Boxautomaten, Bierpong und Simulatoren.
 - 2023-07-14 · https://youtu.be/l80IyDfGOuA?t=382 · Camp mit Glücksrad und Bierpong
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=73 · Weeze, San Hejmo Festival, ein Spiel mit Stromstößen: „Bin ich entscheidungsbefugt bei dem Ding?“ – „Du musst hier gedrückt halten.“ … „Entschuldigung, sorry, sorry, sorry. Aber das hat ja gezwirbelt.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=635 · Weeze, viele suchen in einem Becken nach goldenen Kugeln, zu gewinnen gibt es ein Handy: „Ey, die anderen wühlen. Ich gucke, ganz einfach.“ Gefunden hat die Kugel eine andere
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=360 · Hang-Challenge, „wir haben gerade 6000 Leute hier live“
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=1316 · Zweite Runde, Rekord 2:25
 - 2025-10-18 · https://youtu.be/jJMREOaqysk?t=725 · an der Wurfbude hat der Budenmann Mitleid: „Er hat gewonnen, du nicht. Triffst du den, dann kriegt er auch einen.“

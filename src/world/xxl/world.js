@@ -21,16 +21,19 @@ import { Ground, LAYER, HOLES, blendGround } from './ground.js';
 import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H, crossSection, curveShift, linShift, stubOf } from './roadkit.js';
 import { sunUniforms } from '../../curve.js';
 import { Towns } from './towns.js';
+import { VORSTADT, vorstaedteVon } from './vorstadt.js';
 import { Lichtkarte } from './lichtkarte.js';
 import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
 import { Fangboden } from './fangboden.js';
-import { PropSet, PROP, addProp, baum, strauch, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
+import { PropSet, PROP, addProp, fieldCrops, baum, strauch, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
 import { BESTAENDE, vorhang } from './bestand.js';
 import { GEGENDEN, alleeVon, bestaende, bestandBei, gegendBei } from './gegend.js';
 import { Saum } from './saum.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
+import { WIESEN, herdenVon } from './weide.js';
+import { herdeRaten } from '../kit/weidetiere.js';
 import { Junctions, SPERRE, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
 import { Raten } from './raten.js';
@@ -46,6 +49,8 @@ const SYNC_STEP = 25; // spätestens nach so vielen Metern wird die Liste der St
 // Bezugspunkt des Bewuchses eines Rahmens rückt erst nach, wenn der Spieler so weit von ihm weg ist (Instanzen bis
 // rund 4 km davon: float32 genau auf 0,5 mm)
 const PROP_REANCHOR = 2048;
+// So viele Meter vor dem Sichtbereich beginnt die Arbeit an den Weidetieren der nächsten Gegend (bei Tempo 200 elf Sekunden)
+const HERDEN_VOR = 600;
 // So weit hinter einer Gabelung bzw. vor einem Einfädelpunkt reicht das Gebiet des abzweigenden Wegs (rechts der
 // Winkelhalbierenden): weiter, als die Szenerie der Autobahn je gebaut wird, solange sie zu sehen ist (bis J.hide
 // hinter der Gabelung plus 1800 m voraus).
@@ -90,6 +95,7 @@ export class XxlWorld {
     this.mats = new RoadMaterials();
     // was weit vor dem Wagen entsteht, baut in Raten (Anschlussstellen, Flussbrücken, Flüsse neben der Straße, Orte)
     this.raten = new Raten();
+    this.herdenGegend = null; // die Gegend, deren Weidetiere zuletzt genäht wurden (naeheHerden)
     this.junctions = new Junctions(this);
     // Anlagen der Anschlussstellen: Querstraße mit Brücke, Rampen der Gegenrichtung (anschlussplan.js)
     this.anschluesse = new Anschluesse(this);
@@ -350,6 +356,7 @@ export class XxlWorld {
     }
     const lo = s - XXL_BEHIND;
     const hi = s + AHEAD;
+    this.naeheHerden(hi + HERDEN_VOR);
     const want = this.wantKeys;
     want.clear();
     const signGroups = view ? [[view.secs, view.secs]] : [];
@@ -363,6 +370,7 @@ export class XxlWorld {
       (key, path, sec, prev, next, ch, forest) => {
         want.add(key);
         if (kitTown(sec)) this.towns.need(sec, path);
+        for (const z of vorstaedteVon(sec, prev, next)) if (z.s0 < ch.b && z.s1 > ch.a) this.towns.need(z, path);
         drawnSecs.add(sec);
         const p = this.pieces.get(key);
         if (!p) this.pieces.set(key, this.buildPiece(key, path, sec, prev, next, ch, forest));
@@ -490,6 +498,20 @@ export class XxlWorld {
     this.frames.releaseExcept(keep);
   }
 
+  /**
+   * Die Weidetiere der Gegend, in die der Weg bei s kommt, in Raten nähen (kit/weidetiere.js herdeRaten), bevor das erste
+   * Stück mit ihnen entsteht: Am Stück stockte es an der ersten Weide. Was schon am Start zu sehen ist, entsteht dort.
+   */
+  naeheHerden(s) {
+    const c = this.trip.cur.sections.find((q) => s >= q.s0 && s < q.s1);
+    if (!c) return;
+    const base = c.orig || c;
+    const { key } = gegendBei(base, s - base.s0);
+    if (key === this.herdenGegend) return;
+    this.herdenGegend = key;
+    for (const name of herdenVon(key)) this.raten.neu(herdeRaten(name), false);
+  }
+
   // --- Stücke ---------------------------------------------------------------------------------------------------
   buildPiece(key, path, sec, prev, next, ch, forest) {
     const group = buildPiece(this.mats, sec, prev, next, ch.a, ch.b, ch.curve);
@@ -561,9 +583,16 @@ export class XxlWorld {
         const left = X.aL + off(s);
         return (e + left) / 2 + 1.5;
       },
+      // so tief stehen an der Seite side Häuser einer Vorstadt (vorstadt.js), gemessen von edge: Wald, Hecken und Baumgruppen
+      // beginnen erst dahinter (forest.js spot)
+      vorstadt: (s, side) => {
+        for (const z of vororte) if (s >= z.s0 && s <= z.s1) return z.tiefeBei(s, side);
+        return 0;
+      },
       // im Stummel und seinen Ecken wächst nichts (sein Ende verschwindet unten zwischen eigens gesetzten Bäumen), im
       // Wasser und an den Ufern unter einer Brücke auch nicht
       blocked: (x, s, r) => {
+        for (const z of vororte) if (z.belegt(x, s, r)) return true;
         if (wet.length && inWater(wet, x, s, r + 3)) return true;
         // auf den Äckern wächst nichts (nur an ihren Rainen, siehe unten)
         if (fields.length) {
@@ -578,6 +607,7 @@ export class XxlWorld {
         return s > st.a - 2 - r && s < st.b + 2 + r && x > Math.min(st.near, st.far) - st.R - 3 - r;
       },
     };
+    const vororte = vorstaedteVon(sec, prev, next);
     const st = stubOf(sec, prev, next);
     const fields = fieldsOf(sec);
     const wet = bridgesOf(sec);
@@ -643,9 +673,13 @@ export class XxlWorld {
         // (der erste und der letzte gelten auch über die Enden des Abschnitts hinaus: Ein Vorhang hat keine Lücke)
         const ra = i ? Math.max(a, base.s0 + r0) : a;
         const rb = i < R.length - 1 ? Math.min(b, base.s0 + r1) : b;
-        if (rb > ra) forestSide(out, rnd, ctx, ra, rb, side, 22, dicht ? vorhang(name) : BESTAENDE[name], GEGENDEN[key]);
+        if (rb <= ra) return;
+        // (hinter den Häusern einer Vorstadt sieht man nur die vorderen Reihen; links verdeckt der Vorhang auch dort die Autobahn)
+        const tief = ctx.vorstadt((ra + rb) / 2, side) > VORSTADT.schmal && !(dicht && side < 0) ? 10 : 22;
+        forestSide(out, rnd, ctx, ra, rb, side, tief, dicht ? vorhang(name) : BESTAENDE[name], GEGENDEN[key]);
       });
     };
+    fieldCrops(out, ctx, fields, ch.a, ch.b);
     for (const [a, b, wood] of kit ? [] : segs) {
       for (const side of [-1, 1]) {
         if (wood) wald(a, b, side, true);
@@ -679,7 +713,8 @@ export class XxlWorld {
         const side = rnd() < 0.5 ? -1 : 1;
         const pick = rnd();
         const x = ctx.edge(s1, side) + side * 0.9;
-        // (das Reh tritt aus der Hecke am Waldrand: Kopf, Hals und Vorderbeine stehen davor)
+        // (in einer Vorstadt nicht; das Reh tritt aus der Hecke am Waldrand: Kopf, Hals und Vorderbeine stehen davor)
+        if (ctx.vorstadt(s1, side) > 0) continue;
         if (pick < 0.4) addProp(out, PROP.deer, x - side * 1.1, s1, 1, 1, 1, side < 0 ? 0 : Math.PI, 0xffffff);
         else if (pick < 0.7) addProp(out, PROP.hide, x + side * 2.2, s1, 1, 1, 1, side < 0 ? 0 : Math.PI, 0xffffff);
         else addProp(out, PROP.bench, x + side * 0.2, s1, 1, 1, 1, side < 0 ? -Math.PI / 2 : Math.PI / 2, 0xffffff);
@@ -726,7 +761,7 @@ export class XxlWorld {
     }
     return undefined;
   }
-  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend } (bestand.js, gegend.js), null: noch nicht geplant. */
+  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend, key } (bestand.js, gegend.js), null: noch nicht geplant. */
   sceneryBestand(s, side) {
     const v = this.view;
     if (!v) return null;
@@ -734,7 +769,7 @@ export class XxlWorld {
       if (s < c.s0 || s >= c.s1) continue;
       const base = c.orig || c;
       const [, , wald, gegend] = bestandBei(base, s - base.s0, side);
-      return { wald: BESTAENDE[wald], gegend: GEGENDEN[gegend] };
+      return { wald: BESTAENDE[wald], gegend: GEGENDEN[gegend], key: gegend };
     }
     return null;
   }
@@ -851,13 +886,17 @@ export class XxlWorld {
 const DICHT = { laub: 1, fichte: 1 };
 
 /**
- * Hecken an den Rainen der Äcker (fieldplan.js) im Stück [a, b]: quer an jedem zweiten Ende eines Felds, dazu hinter
- * tiefen Feldern eine lockere Baumreihe, beides aus den Pflanzen der Gegend g; ctx.blocked hält sie von den Flächen fern.
+ * Hecken an den Rainen der Äcker und Weiden (fieldplan.js) im Stück [a, b]: quer an jedem zweiten Ende eines Felds, dazu
+ * hinter tiefen Feldern eine lockere Baumreihe, beides aus den Pflanzen der Gegend g; ctx.blocked hält sie von den Flächen
+ * fern. Weiden haben ihre Zäune: Hecken stehen dort nur, wo sie zur Gegend gehören (Knicks, England), im offenen Land
+ * (weide.js WIESEN: kahl) nichts davon.
  */
 function fieldHedges(out, rnd, ctx, fields, a, b, g) {
   for (const f of fields) {
+    const W = f.wiese && WIESEN[f.wiese];
+    const [hecke, reihe] = W ? (W.kahl ? [0, 0] : [0.24 * g.hecken, 0.24]) : [0.55, 0.4];
     const sh = f.s1 + 1.4;
-    if (sh >= a && sh < b && rnd() < 0.55) {
+    if (sh >= a && sh < b && rnd() < hecke) {
       for (let d = f.d0 + 1; d < f.d1 - 1; d += 2.2 + rnd() * 0.8) {
         const x = ctx.edge(sh, f.side) + f.side * d;
         const k = 0.75 + rnd() * 0.45;
@@ -866,7 +905,7 @@ function fieldHedges(out, rnd, ctx, fields, a, b, g) {
       }
     }
     // Baumreihe hinter dem Feld
-    if (rnd() < 0.4) {
+    if (rnd() < reihe) {
       for (let s = Math.max(a, f.s0); s < Math.min(b, f.s1); s += 7 + rnd() * 6) {
         const x = ctx.edge(s, f.side) + f.side * (f.d1 + 3 + rnd() * 2);
         baum(out, rnd, g, x, s, 1.1, 1.5);

@@ -56,7 +56,7 @@ const t0 = Date.now();
 const zeit = () => ((Date.now() - t0) / 1000).toFixed(1) + ' s';
 
 const TYPEN = [...Object.keys(CAR_TYPES), 'lkw'];
-const LEUTE = ['jacke', 'gesicht', 'haare', 'jacke2', 'gesicht2', 'haare2'];
+const LEUTE = ['jacke', 'gesicht', 'haare', 'garn', 'lichtpunkt', 'stoff', 'augenrand', 'wange', 'naht'].flatMap((f) => [f, f + '2']);
 const city = createCityKit(W);
 const netzVon = (typ) => (typ === 'lkw' ? lkwNetz() : pkwNetz(typ, CAR_TYPES[typ]));
 
@@ -356,6 +356,8 @@ if (teil(2)) {
 if (teil(3)) {
   const { felder, tex: { image: { width: B, height: H } } } = folien();
   let schilder = 0;
+  let pkw = 0;
+  let beklebt = 0;
   for (const { name, gruppe, ws, karte } of ORTE) {
     gruppe.userData.update(0, null, null);
     const netze = Object.fromEntries(gruppe.children.filter((m) => m.name !== 'Stehender Wagen').map((m) => [m.name, m]));
@@ -407,9 +409,11 @@ if (teil(3)) {
     const firmen = new Set(TRANSPORTER.map((f) => f.platte).filter(Boolean));
     ok(ws.every((w) => KENNZEICHEN.some((q) => q.t === w.platte) || firmen.has(w.platte)), `${name}: ein Kennzeichen steht in keiner Liste`);
     ok(ws.every((w) => !w.aufkleber || AUFKLEBER.includes(w.aufkleber)) && ws.every((w) => !w.tafel || TRANSPORTER.includes(w.tafel) || WOHNMOBILE.includes(w.tafel)), `${name}: eine Aufschrift ohne Beleg`);
-    const mit = ws.filter((w) => w.aufkleber).length / ws.filter((w) => w.typ !== 'lkw' && !w.tafel).length;
-    ok(ws.length < 40 || (mit > 0.2 && mit < 0.75), `${name}: ${(mit * 100).toFixed(0)} % der Wagen mit Aufkleber`);
+    pkw += ws.filter((w) => w.typ !== 'lkw' && !w.tafel).length;
+    beklebt += ws.filter((w) => w.aufkleber).length;
   }
+  console.log(`Heckaufkleber: ${beklebt} von ${pkw} Pkw`);
+  ok(beklebt > 0.04 * pkw && beklebt < 0.17 * pkw, `${beklebt} von ${pkw} geparkten Pkw mit Aufkleber`);
   // Die Kennzeichen stehen vor dem Blech und nicht darin (jede Ecke mit einem Strahl nach innen)
   for (const typ of TYPEN) {
     const T = wagenFlaechen(typ, 'nah');

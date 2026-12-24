@@ -1,25 +1,47 @@
 // Pflanzen und Waldsachen als fertige Geometrien, einmal gebaut und von Landstraße (forest.js) und Autobahn (scenery.js)
 // geteilt: die Bäume und Büsche aus kit/baeume.js, die Baumarten der Gegenden (kit/baumarten.js), was zwischen ihnen
-// liegt (kit/waldsachen.js), und der Farn. Gebaut wird außerhalb der Zufallsfolge des Spiels (ohneWurf): Welche Bäume in
-// der Welt stehen, ändert nie, was im Stream geschieht.
+// liegt (kit/waldsachen.js), was auf den Äckern steht (kit/flursachen.js), Zäune, Heu und Tiere der Weiden
+// (kit/weidesachen.js, kit/weidetiere.js) und der Farn. Gebaut wird außerhalb der Zufallsfolge des Spiels (ohneWurf):
+// Welche Bäume in der Welt stehen, ändert nie, was im Stream geschieht.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { windGeo } from '../wind.js';
 import { neuePflanze } from '../kit/baeume.js';
 import { ARTEN, baumart } from '../kit/baumarten.js';
 import { SACHEN, WIEGT, waldsache } from '../kit/waldsachen.js';
+import { FLURSACHEN, STARR, flursache } from '../kit/flursachen.js';
+import { WEIDESACHEN, weidesache } from '../kit/weidesachen.js';
+import { HERDEN, herde } from '../kit/weidetiere.js';
 import { formen } from '../kit/shapes.js';
+import { plueschStoff } from '../kit/citycore.js';
+import { W } from '../../curve.js';
 import { colorize } from '../../models/loft.js';
 import { ART, dahinter } from './bestand.js';
 import { ohneWurf } from '../../util.js';
 
 const ALTE = ['conifer', 'decid', 'bush'];
 /** Alles, was sich im Wind wiegt (wind.js); Steine, Stümpfe und Holzstöße nicht. */
-export const PFLANZEN = [...ALTE, 'fern', ...ARTEN, ...WIEGT];
+export const PFLANZEN = [...ALTE, 'fern', ...ARTEN, ...WIEGT, ...FLURSACHEN.filter((n) => !STARR.has(n))];
+/** Die Herden der Weiden (weide.js); ihr Stoff ist der Plüsch der Menschen und der Rehe (tierStoff). */
+export const TIERE = Object.keys(HERDEN);
+/** Was auf Äckern, Wiesen und Weiden steht und kein Baum ist. */
+export const FLUR = new Set([...FLURSACHEN, ...WEIDESACHEN, ...TIERE]);
 /** Alle Namen, die pflanzGeo kennt. */
-export const WALD = [...ALTE, 'fern', ...ARTEN, ...SACHEN];
-/** Was so niedrig oder so licht ist, dass man seinen Schatten nicht vermisst. */
-export const OHNE_SCHATTEN = new Set(['fern', 'heide', 'stumpf', 'schilf', 'roeschen']);
+export const WALD = [...ALTE, 'fern', ...ARTEN, ...SACHEN, ...FLUR];
+/**
+ * Was so niedrig oder so licht ist, dass man seinen Schatten nicht vermisst. Auch die Zäune aus Draht und Latten: Ihre
+ * Schatten wären in der Ferne schmaler als ein Bildpunkt und flimmerten.
+ */
+export const OHNE_SCHATTEN = new Set([
+  'fern', 'heide', 'stumpf', 'schilf', 'roeschen', 'halme', 'bluete', 'kraut', 'kohl', 'lavendel', 'tulpe', 'damm', 'kuerbis', 'blumen',
+  'latten', 'draht', 'litze', 'bretter', 'stangen', 'zickzack', 'gatter',
+]);
+/** Was seinen Schatten nur in die Karte der Sonne wirft, nicht in die weite (farshadow.js): In der Ferne ist er zu klein. */
+export const NAHER_SCHATTEN = new Set([...TIERE.filter((n) => n !== 'storch'), 'mauer', 'ballen', 'heumandl', 'heuwand']);
+
+let stoff = null;
+/** Der Stoff der Rehe und Weidetiere: derselbe wie der der Menschen in den Orten, für Instanzen (kit/citycore.js plueschStoff). */
+export const tierStoff = () => (stoff ??= plueschStoff(W));
 
 function fernGeo() {
   // Wedel aus flachen, gebogenen Blättern rund um die Mitte
@@ -48,7 +70,7 @@ function fernGeo() {
   return formen(g, g, null);
 }
 
-// Büsche, Farn, Heide, Schilf und Steine sind kleiner als so viele Meter (Radius ihrer Hüllkugel)
+// Büsche, Farn, Heide, Schilf, Steine und Heuballen sind kleiner als so viele Meter (Radius ihrer Hüllkugel)
 const KLEIN = 2.2;
 const fertig = new Map();
 /** Geometrie einer Pflanze oder Waldsache (WALD), mit Wind, wo sie sich wiegt; immer dieselbe, nie freigeben. */
@@ -59,6 +81,9 @@ export function pflanzGeo(name) {
       if (ALTE.includes(name)) return windGeo(neuePflanze(name));
       if (name === 'fern') return windGeo(fernGeo(), { weich: true });
       if (ARTEN.includes(name)) return windGeo(baumart(name));
+      if (FLURSACHEN.includes(name)) return STARR.has(name) ? flursache(name) : windGeo(flursache(name));
+      if (WEIDESACHEN.includes(name)) return weidesache(name);
+      if (HERDEN[name]) return herde(name);
       return WIEGT.has(name) ? windGeo(waldsache(name)) : waldsache(name);
     });
     g.computeBoundingSphere();
@@ -114,6 +139,16 @@ export function kosten(b, wo, weiter = 1) {
   const sum = [0, 0, 0, 0, 0];
   for (const z of b.zeilen) zaehle(sum, z.arten, 100 / (z.a * weiter));
   if (wo === 'autobahn') zaehle(sum, dahinter(b).arten, dahinter(b).n);
+  return last(sum, wo) / last(SOLL[wo], wo);
+}
+/**
+ * Dasselbe für gezählte Stücke auf 100 m Acker oder Weide (flur.js bestelle): stueck = { Form: Anzahl }, dazu fern alles, was
+ * weiter als 40 m neben der Straße steht und seine feinste Form deshalb nie zeigt.
+ */
+export function stueckKosten(stueck, wo, fern = {}) {
+  const sum = [0, 0, 0, 0, 0];
+  for (const t in stueck) mitSchatten(t).forEach((v, f) => (sum[f] += v * stueck[t]));
+  for (const t in fern) mitSchatten(t).forEach((v, f) => (sum[f] += f < 4 ? v * fern[t] : 0));
   return last(sum, wo) / last(SOLL[wo], wo);
 }
 const luefte = { land: new Map(), autobahn: new Map() };

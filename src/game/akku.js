@@ -211,7 +211,7 @@ export class Akku {
         // (derselbe Park ohne Plan, als Abstecher gerechnet, zählt nicht als etwas Besseres)
         if (alt && (alt.park !== pk || alt.post >= 0) && (fits(alt) || alt.km < r.km)) {
           this.dropped = r.park;
-          this.ohnePlan(fillTemplate(neu ? A.tooFar : A.tooFarNow, { park: r.name }), 15);
+          this.ohnePlan(fillTemplate(neu ? A.tooFar : A.tooFarNow, { park: r.name }), 15, A.sucheNah);
           planned = false;
         } else {
           trip.setStop(pk);
@@ -232,7 +232,7 @@ export class Akku {
     // „Ladestopp einplanen: Taste L“), während der Wagen in die Bucht rollte (Audit 11, R16-A1). Rollt er vorbei,
     // endet der Halt, und die Warnung kommt dann.
     if (this.g.halt || this.g.tv || this.g.automat || (this.g.world.stopping && this.g.world.stopping())) return;
-    const lvl = p.battery < A.warn[1] ? 3 : p.battery < A.warn[0] ? 2 : 0;
+    const lvl = this.stufe();
     if (lvl && lvl <= this.warned) return;
     // Früh warnt sie einmal je Ladung – und noch einmal, wenn mit einem neuen Ziel ein anderer Ladeplatz der letzte in
     // Reichweite ist, auch wenn sie schon gewarnt hat (Eigentümer, 19.12.2026, auf Audit 11 R16, Frage F1: „Ja, bei neuem
@@ -252,20 +252,9 @@ export class Akku {
     const said = this.g.auction.said;
     const nochmal = !lvl && this.warned === 1 && !!ziel && ziel !== this.earlyTarget && said?.t === ziel && !!said.gesagt;
     if (!lvl && (p.battery > A.early || (this.warned && !nochmal))) return;
-    // (Unter warn nennt sie den nächsten Ladeplatz, den Taste L einplant, auch abseits des Wegs; früh den letzten in
-    // Reichweite auf dem Weg. Bis 23.12.2026 nannte sie auch unter warn nur einen am Weg – „Nächster Ladestopp: Ladepark
-    // Riedstadt, in 26 Kilometern“ –, und L plante einen näheren abseits davon: Code-Audit 11 R70-A1)
-    const rests = lvl ? [] : trip.restsAhead(A.look, fits);
-    const r = lvl ? this.genannt() : (rests.find(fits) ?? rests[0]);
-    // früh nur, wenn r der letzte Halt in Reichweite ist: Hinter ihm liegt keiner in Reichweite, der die Fahrt verlängert
-    // (A.past km und mehr dahinter – die Ladesäulen der nächsten Orte zählen nicht), und auch das Ziel samt einem Park
-    // von dort ist nicht zu schaffen. Liegt die volle Liste ganz in diesen A.past km, ist unbekannt, was danach kommt:
-    // dann nicht. Und nicht für einen Platz hinter einer Überfahrt (hop): Dorthin rollt der Wagen ohnehin, gewarnt wird
-    // drüben, mit den Kilometern von dort (Code-Audit 11 R70-A1: „Ladesäule in Kapstadt in 10809 Kilometern liegt noch in
-    // Reichweite. Ladestopp einplanen?“ kam auf der A3, 16 km vor dem Flughafen).
-    const open = rests.length >= A.look && Math.max(...rests.map((q) => q.km)) < r.km + A.past;
-    const beyond = () => open || rests.some((q) => q.km >= r.km + A.past && fits(q)) || fits(trip.pastTarget() ?? NOWHERE);
-    if (!lvl && (!r || r.planned || r.hop || (fits(r) && beyond()))) return;
+    const an = this.anlass();
+    if (!an) return;
+    const r = an.r;
     // (noch einmal nur für einen Platz in Reichweite, der noch nicht genannt war)
     const platz = r ? (r.post >= 0 ? 'post:' + r.post : 'park:' + r.park) : null;
     if (nochmal && (!fits(r) || this.named.has(platz))) return;
@@ -326,16 +315,56 @@ export class Akku {
     });
   }
 
+  /** Unter welcher Warnstufe der Akku ist: 0 (keiner), 2 (REISE_AKKU.warn[0]) oder 3 (warn[1]). */
+  stufe() {
+    const b = this.g.player.battery;
+    return b < REISE_AKKU.warn[1] ? 3 : b < REISE_AKKU.warn[0] ? 2 : 0;
+  }
+
+  /**
+   * Nennt OMI beim Akkustand von jetzt einen Ladeplatz, unter einer Warnstufe oder früh? Dann { r } mit dem Platz (r null:
+   * keiner in Sicht, auch das sagt sie), sonst null. Ob sie es schon gesagt hat (warned), prüft journeyBattery.
+   */
+  anlass() {
+    const A = REISE_AKKU;
+    const lvl = this.stufe();
+    if (!lvl && this.g.player.battery > A.early) return null;
+    // (Unter warn nennt sie den nächsten Ladeplatz, den Taste L einplant, auch abseits des Wegs; früh den letzten in
+    // Reichweite auf dem Weg. Bis 23.12.2026 nannte sie auch unter warn nur einen am Weg – „Nächster Ladestopp: Ladepark
+    // Riedstadt, in 26 Kilometern“ –, und L plante einen näheren abseits davon: Code-Audit 11 R70-A1)
+    if (lvl) return { r: this.genannt() };
+    const trip = this.g.world.trip();
+    const fits = (q) => this.reachable(q);
+    const rests = trip.restsAhead(A.look, fits);
+    const r = rests.find(fits) ?? rests[0];
+    // früh nur, wenn r der letzte Halt in Reichweite ist: Hinter ihm liegt keiner in Reichweite, der die Fahrt verlängert
+    // (A.past km und mehr dahinter – die Ladesäulen der nächsten Orte zählen nicht), und auch das Ziel samt einem Park
+    // von dort ist nicht zu schaffen. Liegt die volle Liste ganz in diesen A.past km, ist unbekannt, was danach kommt:
+    // dann nicht. Und nicht für einen Platz hinter einer Überfahrt (hop): Dorthin rollt der Wagen ohnehin, gewarnt wird
+    // drüben, mit den Kilometern von dort (Code-Audit 11 R70-A1: „Ladesäule in Kapstadt in 10809 Kilometern liegt noch in
+    // Reichweite. Ladestopp einplanen?“ kam auf der A3, 16 km vor dem Flughafen).
+    const open = rests.length >= A.look && Math.max(...rests.map((q) => q.km)) < r.km + A.past;
+    const beyond = () => open || rests.some((q) => q.km >= r.km + A.past && fits(q)) || fits(trip.pastTarget() ?? NOWHERE);
+    return !r || r.planned || r.hop || (fits(r) && beyond()) ? null : { r };
+  }
+
   /**
    * OMI sagt, dass gerade kein Ladestopp (mehr) geplant ist – gestrichen, verpasst, zu weit, keiner zu finden. Das gilt
    * nur, solange keiner geplant ist, und kommt als Nächstes an die Reihe (vorn), höchstens stale Sekunden später: vor
    * ihrer Warnung mit dem neuen Ladeplatz, auch wenn beide hinter einem langen Satz warten (die Warnung darf 20 s
    * warten, speech.js STALE). (Code-Audit 11 R69-A12, 23.12.2026: Dann hieß es erst „Nächster Ladestopp: Ladesäule in
    * Celle …“ und danach „… ist auf dem neuen Weg zu weit. Ich suche eine nähere Ladesäule.“)
+   *
+   * suche: „Ich suche die nächste Ladesäule.“ – das sagt sie dazu, wenn sie gleich danach auch einen Platz nennt: Der
+   * Akku ist unter einer Warnstufe, oder nur noch ein Platz liegt in Reichweite (anlass). Reicht er noch lange, bleibt es
+   * bei „Ladestopp verpasst.“ (Code-Audit 11 R78-A3, 24.12.2026: Wer mit gut gefülltem Akku an seinem geplanten Stopp
+   * vorbeifuhr, hörte „Ich suche die nächste Ladesäule.“, und dann kam nichts – die nächste Warnung kommt erst, wenn
+   * der Akku es verlangt, bei 94 % in sechs Fahrten nach fünf bis elf Minuten.)
    */
-  ohnePlan(text, stale = 8) {
+  ohnePlan(text, stale = 8, suche = '') {
     const trip = this.g.world.trip();
-    this.g.say(text, 'think', { priority: false, vorn: true, stale, wortlaut: () => (trip.stop < 0 && trip.post < 0 ? text : null) });
+    const satz = () => (suche && this.anlass() ? `${text} ${suche}` : text);
+    this.g.say(satz(), 'think', { priority: false, vorn: true, stale, wortlaut: () => (trip.stop < 0 && trip.post < 0 ? satz() : null) });
   }
 
   /**
@@ -440,13 +469,14 @@ export class Akku {
   /**
    * Die nächsten Ladeplätze, auch abseits des Wegs (trip.restsAhead mit alle), die der Wagen noch nimmt, wenn er vorher
    * sek Sekunden weiterfährt wie jetzt: Vor der Säule am Weg kommt er dann noch sanft zum Stehen (BRAKE_PLAN; langsam in
-   * einem Ort zählt sie auch auf 60 m noch, nicht erst ab POST.near), an die Ausfahrt kommt er noch hinüber (RUEBER).
+   * einem Ort zählt sie auch auf 60 m noch, nicht erst ab POST.near), an die Ausfahrt kommt er noch hinüber (RUEBER), und
+   * am nächsten Knoten steht der Weg dorthin noch nicht anders fest.
    */
   plaetze(sek = 0) {
     const fits = (q) => this.reachable(q);
     const v = Math.max(0, this.g.player.speed);
     const halt = 40 + (v * v) / (2 * BRAKE_PLAN);
-    return this.g.world.trip().restsAhead(4, fits, Math.min(POST.near, halt) + v * sek, true, v * (sek + RUEBER));
+    return this.g.world.trip().restsAhead(4, fits, Math.min(POST.near, halt) + v * sek, true, v * (sek + RUEBER), v * sek);
   }
 
   /** Der nächste Ladeplatz, den der Akku schafft; schafft er keinen, der nächste überhaupt (null: keiner). */

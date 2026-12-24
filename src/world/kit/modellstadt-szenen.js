@@ -11,6 +11,7 @@ import { brett, schriftAspekt } from './modellstadt-schrift.js';
 
 const ZIEGEL = mix(PAL.brick, CITY.redStone, 0.4);
 const HOLZ = mix(PAL.wood, CITY.sand, 0.45);
+const KEKS = mix(PAL.orange, CITY.sand, 0.32);
 const STAHL = mix(PAL.petrol, PAL.water, 0.32);
 const DUNKEL = mix(PAL.glassDark, PAL.ink, 0.45);
 // Flächen im Eimer der Scheiben (G), die abends von innen leuchten (citycore.js fensterlicht)
@@ -1180,6 +1181,84 @@ function alienszene(b) {
 
 // --- Sehr hohe Pollerdichte ------------------------------------------------------------------------------------------------------
 // Hamburg 0:14:17: „Hamburg hat eine sehr hohe Pollerdichte.“ Hier auch: dicht an dicht, und einer ist wirklich sehr hoch
+/**
+ * Eine Hälfte eines durchgebrochenen Glückskekses auf dem Boden: Die Bruchstelle (hohl, y0 bis y1 = r bis 2,6 r) schaut nach
+ * innen, die Spitze nach außen und unten; seite 1: rechts, −1: links. r die halbe Höhe der Bruchstelle. Gebacken ist der
+ * Teig am Rand, wo die beiden Lagen aufeinanderliegen, und an der Spitze dunkler.
+ */
+function keksHaelfte(b, x, y, z, r, seite, col) {
+  const na = b.lod ? 7 : 18;
+  const [bruch, spitze] = [0.2, 2.05]; // Lage auf dem Bogen (rad)
+  // Querschnitt (rad): 0 der Rand außen, π/2 vorn, π die Falte innen
+  const halb = b.lod ? [0.6, 1.3, 2.2] : [0.2, 0.45, 0.8, 1.2, 1.65, 2.15, 2.65];
+  const runde = [0, ...halb, Math.PI, ...[...halb].reverse().map((t) => 2 * Math.PI - t)];
+  const nt = runde.length;
+  const punkt = (a, t, dick) => {
+    const d = Math.max(0, 1 - (a / spitze) ** 2.4) ** 0.6 * dick;
+    const R = r * (1 + d * Math.cos(t));
+    return [seite * R * Math.sin(a), R * Math.cos(a), r * d * Math.sin(t) * Math.abs(Math.sin(t / 2))];
+  };
+  const tief = Math.min(...Array.from({ length: 60 }, (_, i) => punkt(bruch + (i / 59) * (spitze - bruch), 0, 1)[1]));
+  // außen die ganze Hälfte, innen die Höhlung bis dorthin, wo man vom Bruch aus noch hineinsieht
+  const schale = (dick, bis, innen) => {
+    const P = [];
+    const N = [];
+    const K = [];
+    const I = [];
+    const dreh = seite * innen;
+    for (let i = 0; i <= na; i++) {
+      const a = bruch + (i / na) * (bis - bruch);
+      const s = Math.min(a, spitze - 0.03);
+      for (let j = 0; j <= nt; j++) {
+        const t = runde[j % nt];
+        const [p0, pa, pt] = [punkt(s, t, dick), punkt(s + 1e-3, t, dick), punkt(s, t + 1e-3, dick)];
+        const [u, w] = [pa, pt].map((q) => q.map((v, m) => v - p0[m]));
+        // (der Rand hat keine Richtung nach vorn oder hinten: Er zeigt nach außen)
+        const n = t ? [u[2] * w[1] - u[1] * w[2], u[0] * w[2] - u[2] * w[0], u[1] * w[0] - u[0] * w[1]].map((v) => v * dreh) : [seite * Math.sin(a) * innen, Math.cos(a) * innen, 0];
+        const l = Math.hypot(...n) || 1;
+        P.push(...punkt(a, t, dick));
+        N.push(...n.map((v) => v / l));
+        const rand = Math.exp(-((Math.min(t, 2 * Math.PI - t) / 0.42) ** 2));
+        K.push(innen > 0 ? (1.06 - 0.36 * (a / spitze) ** 4) * (1 - 0.42 * rand) : 0.86 - 0.5 * (i / na));
+        if (i && j) {
+          const m = i * (nt + 1) + j;
+          if (dreh > 0) I.push(m - nt - 2, m, m - 1, m - nt - 2, m - nt - 1, m);
+          else I.push(m - nt - 2, m - 1, m, m - nt - 2, m, m - nt - 1);
+        }
+      }
+    }
+    b.F._tris(P, N, I, col, {}, K);
+  };
+  b.at(x, y - tief, z, 0, () => {
+    schale(1, spitze, 1);
+    schale(0.86, 1.3, -1);
+    // die Bruchkante zwischen außen und innen
+    for (let j = 0; j < nt; j++) {
+      const [t0, t1] = [runde[j], runde[(j + 1) % nt]];
+      const q = [punkt(bruch, t0, 1), punkt(bruch, t1, 1), punkt(bruch, t1, 0.86), punkt(bruch, t0, 0.86)];
+      b.F.quad(...(seite > 0 ? q.reverse() : q), col, { k: 1.12 });
+    }
+  });
+}
+/**
+ * Derselbe Platz, wenn keine Weihnachtsbäume verkauft werden (modellstadt-plan.js zeit, ohne): ein riesiger Glückskeks,
+ * durchgebrochen, dazwischen sein Zettel. Er ist aus demselben Stream: „Dies ist ein Platzhalter. Bitte nicht vorlesen.
+ * Ja, okay, das ist blöd gelaufen.“ (https://youtu.be/5UPO34y5bkY?t=150)
+ */
+function platzhalter(b) {
+  const { F } = b;
+  const [z, ry, r, y] = [-4.6, 0.45, 1.42, 0.46];
+  platten(b, 13, 9, 0.12, 2.2, PAL.sidewalk);
+  b.at(0, 0, z, ry, () => {
+    F.box(0, 0.12, 0, 11.4, y - 0.12, 2.5, PAL.stone, { skip: 'b' });
+    keksHaelfte(b, -3.0, y - 0.03, 0, r, -1, KEKS);
+    keksHaelfte(b, 3.45, y - 0.03, 0, r, 1, KEKS);
+  });
+  // (rechts steckt der Zettel weiter im Keks: Aus dem Wagen verdeckt die Hälfte davor kein Wort)
+  const x = 0.28;
+  const zettel = brett(b, 'platzhalter', x * Math.cos(ry), y + 1.62 * r, z - x * Math.sin(ry), 7.5, { rand: PAL.chalk, tief: 0.08, ry });
+  return { w: 13, d: 9, h: 5.2, schrift: [zettel], zutaten: [['frau2_stand', -1.5, 0.12, -1.0, Math.PI - 0.1], ['opa_stand', -0.1, 0.12, -1.3, Math.PI + 0.25]] };
+}
 function poller(b) {
   const { F } = b;
   const nah = !b.lod;
@@ -1429,6 +1508,7 @@ export const SZENEN_BAU = {
   msAlien: ['region', {}, alienszene],
   msPoller: ['region', {}, poller],
   msTannen: ['region', {}, tannen],
+  msPlatzhalter: ['region', {}, platzhalter],
   msToiletten: ['region', {}, toiletten],
   msAnbau: ['region', {}, anbau],
   msSee: ['bahn', { fade: 3 }, see],

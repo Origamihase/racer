@@ -25,17 +25,165 @@
   <!-- vom Home-Bildschirm gestartet ohne Leisten (das iPhone kennt sonst kein Vollbild für Seiten) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311121a'/%3E%3Ccircle cx='17' cy='32' r='7' fill='%23e8212e'/%3E%3Ctext x='28' y='40' font-family='Arial' font-weight='700' font-size='20' fill='white'%3ELIVE%3C/text%3E%3C/svg%3E">
+  <!-- das Zeichen im Browser-Tab: OMI. Das PNG ist für Safari vor Version 26, das kein SVG als Zeichen kennt, das letzte für den
+       Home-Bildschirm. Beide zeichnet tools/favicon.mjs aus omi.svg -->
+  <link rel="icon" href="omi-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="omi.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="omi-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
     <div id="loading">
-      <div class="load-card">
-        <div class="nomi-orb"><span class="eye"></span><span class="eye"></span></div>
-        <h1>Mini Adam</h1>
-        <p class="load-sub">Navi ferngesteuert BrunnenTV XXL</p>
-        <p class="load-status">OMI wird geweckt … alle Handynetze werden gebündelt …</p>
+      <div class="load-scene">
+        <!-- Ein erstes Bild, bevor WebGL bereit ist. Alle Formen sind Teil der Seite. -->
+        <svg class="load-art" viewBox="0 0 1100 540" width="1100" height="540" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="abend" cx="73%" cy="59%" r="57%">
+              <stop stop-color="#ffcf86"/><stop offset=".18" stop-color="#ff9078"/><stop offset=".34" stop-color="#975783"/>
+              <stop offset=".6" stop-color="#303b75"/><stop offset="1" stop-color="#090f20"/>
+            </radialGradient>
+            <linearGradient id="rand">
+              <stop stop-color="#090f20"/><stop offset=".36" stop-color="#090f20" stop-opacity=".87"/>
+              <stop offset=".51" stop-color="#090f20" stop-opacity="0"/><stop offset=".96" stop-color="#090f20" stop-opacity="0"/>
+              <stop offset="1" stop-color="#090f20"/>
+            </linearGradient>
+            <linearGradient id="grund" x2="0" y2="1">
+              <stop stop-color="#505281"/><stop offset=".2" stop-color="#28325a"/><stop offset=".9" stop-color="#090f20"/>
+            </linearGradient>
+            <radialGradient id="licht">
+              <stop stop-color="#fff"/><stop offset=".15" stop-color="#bffbff" stop-opacity=".82"/><stop offset="1" stop-color="#51baff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="lack" x2=".24" y2="1">
+              <stop stop-color="#9082bd"/><stop offset=".24" stop-color="#363960"/><stop offset=".49" stop-color="#101525"/>
+              <stop offset=".54" stop-color="#576387"/><stop offset=".58" stop-color="#262d45"/><stop offset=".83" stop-color="#111525"/><stop offset="1" stop-color="#030611"/>
+            </linearGradient>
+            <linearGradient id="glas" x2=".84" y2=".6">
+              <stop stop-color="#eab0b9"/><stop offset=".37" stop-color="#575581"/><stop offset="1" stop-color="#101729"/>
+            </linearGradient>
+            <linearGradient id="chrom" x2=".95" y2=".14">
+              <stop stop-color="#83dfff"/><stop offset=".46" stop-color="#303643"/><stop offset=".82" stop-color="#bcb9c6"/><stop offset="1" stop-color="#ffac84"/>
+            </linearGradient>
+            <g id="stern" fill="#fff9cd"><path d="M0 -5 1 -1 5 0 1 1 0 5 -1 1 -5 0 -1 -1Z"/></g>
+            <g id="haus">
+              <path d="M0 0V-39L19-55 38-39V0" fill="#24223f"/><path d="M-4-37 19-58 42-37" fill="none" stroke="#181932" stroke-width="5"/>
+              <path d="M9-34v7m10-7v7m10-7v7M9-17v7m20-7v7" stroke="#ffc177" stroke-width="4"/>
+            </g>
+            <path id="tanne" d="M0 0V-14H-23L-11-34H-19L-8-56H-14L1-93 15-56H9L20-34H13L24-14H4V0Z"/>
+            <g id="rad">
+              <ellipse rx="31" ry="48" fill="#060919" stroke="#080915" stroke-width="8"/>
+              <ellipse rx="24" ry="42" fill="#101426" stroke="url(#chrom)" stroke-width="3"/>
+              <path d="M0-39 3-10 14-31 6-7 22-12 6 0 21 15 5 7 11 35 1 11-2 39-4 9-16 29-8 5-22 8-7-2-20-17-5-7-10-35-1-10Z" fill="url(#chrom)"/>
+              <ellipse rx="5" ry="8" fill="#111728" stroke="#a3a2aa"/>
+            </g>
+            <g id="strahl" fill="none" stroke-linecap="round">
+              <path d="M0 0Q-42-85-59 31" stroke="#5dd0ff" stroke-width="4"/>
+              <path d="M0 0Q-42-85-59 31" stroke="#e7ffff" stroke-width="2" stroke-dasharray="34 4 11 7"/>
+              <path d="M0 0Q-22-116-34 34" stroke="#c9f9ff" stroke-width="2.5" stroke-dasharray="12 3 6 4"/>
+            </g>
+          </defs>
+          <!-- Abendhimmel und Ort -->
+          <path fill="url(#abend)" d="M0 0H1100V360H0Z"/>
+          <circle cx="892" cy="98" r="79" fill="url(#licht)" opacity=".18"/>
+          <path fill="#fff3c8" d="M890 68a30 30 0 1 0 32 42 27 27 0 0 1-32-42"/>
+          <use href="#stern" x="579" y="106"/><use href="#stern" x="958" y="125"/><use href="#stern" x="792" y="74"/>
+          <path stroke="#ffe8d9" stroke-width="2" stroke-linecap="round" d="M722 91h.1M658 68h.1M622 141h.1M930 48h.1M526 80h.1M992 90h.1M815 119h.1M1009 159h.1M839 85h.1M690 105h.1"/>
+          <path fill="#ffb799" opacity=".39" d="m623 159 88-6 28-8 36 2 17 5 46 2Zm216 15 50-5 24-7 42 5 43 2Zm-374 13 76-10 55 6Z"/>
+          <path fill="#634975" d="M0 252 411 168 560 247 651 190 762 246 851 221 959 187 1100 210V350H0Z"/>
+          <path fill="#393762" d="m0 267 502-64 111 53 73-25 116 11 125 15 173-100v200H0Z"/>
+          <path fill="#28274c" d="M636 322V219L650 160 664 219V264L692 239 724 263V322Z"/>
+          <path d="M645 220v13m10-13v13m-10 16v13m10-13v13" stroke="#ffd387" stroke-width="4"/>
+          <path stroke="#292548" stroke-width="2" d="M650 162v-15m-4 5h8"/>
+          <use href="#haus" x="442" y="316"/><use href="#haus" x="482" y="308"/><use href="#haus" x="516" y="320"/>
+          <use href="#haus" x="600" y="316"/><use href="#haus" x="646" y="312"/><use href="#haus" x="684" y="322"/>
+          <use href="#haus" x="984" y="302"/><use href="#haus" x="1026" y="289"/>
+          <g fill="#131d39">
+            <use href="#tanne" transform="translate(1010 301) scale(1.3)"/><use href="#tanne" x="974" y="303"/>
+            <use href="#tanne" transform="translate(1051 310) scale(2.2)"/><use href="#tanne" transform="translate(460 329) scale(1.45)"/>
+          </g>
+          <path fill="#11172c" d="M0 320 1100 281V356H0Z"/>
+          <path fill="url(#grund)" d="M0 345 1100 306V540H0Z"/>
+          <path fill="#efb2ab" opacity=".57" d="m400 352 700-29v4Zm465 64 235-41v10Z"/>
+          <path fill="#97d6ff" opacity=".42" d="m279 380 333-12-197 15ZM357 468l599-68-383 64Z"/>
+          <path fill="#ff8175" opacity=".55" d="m847 485 253-55v7Zm53-53 200-37v4Z"/>
+          <!-- Brunnen -->
+          <g transform="translate(563 272)">
+            <ellipse cy="71" rx="86" ry="10" fill="#151a38"/>
+            <path d="M-78 46Q-75 79 0 73T78 46Z" fill="#735270"/>
+            <ellipse cy="46" rx="80" ry="13" fill="#81e6ff" stroke="#eca583" stroke-width="5"/>
+            <ellipse cy="47" rx="66" ry="9" fill="#2c90cb"/>
+            <path d="M-64 46q7 4 22 1m87-1q10 3 19-1m-106 6 13 1" stroke="#adfaff" stroke-width="2" fill="none"/>
+            <path d="M-18 46Q0 24-12 14L-28 1H28L12 14Q0 24 18 46Z" fill="#a96c66" stroke="#ffba7d" stroke-width="3"/>
+            <ellipse rx="30" ry="6" fill="#92f5ff" stroke="#ffcc93" stroke-width="3"/>
+            <path d="M-6 10Q1 19-5 40M-8 43H9" stroke="#ffd790" stroke-width="2" fill="none"/>
+            <use href="#strahl"/><use href="#strahl" transform="scale(-1 1)"/>
+            <path d="M0 0V-65M-63 39l-6-4m9 6 5-9m8 10-3-7M59 40l6-6m-11 6-3-9" stroke="#daffff" stroke-width="3" stroke-linecap="round"/>
+            <path d="M0-76v6M-5-67l-5 9m15-9 5 9M-34-39l-2-4m44-33 3-4m27 48 3-5" stroke="#baf4ff" stroke-width="2"/>
+          </g>
+          <!-- Wagen, von schräg vorn. Die warme Kante zeigt zum Horizont. -->
+          <g transform="translate(595 193)">
+            <ellipse cx="227" cy="227" rx="245" ry="25" fill="#060a17" transform="rotate(-5 227 227)"/>
+            <path fill="#8ad9ff" opacity=".22" d="m17 158-88 72 76-5 37-41Zm216 22L82 289l73-9 111-92Z"/>
+            <path fill="#070919" d="M37 180h374v7l-69 47-223 14c-63 2-82 0-82-68"/>
+            <use href="#rad" transform="translate(437 162) scale(.73 .8)"/>
+            <use href="#rad" transform="translate(326 204) skewY(-6)"/>
+            <path fill="url(#lack)" stroke="#0a1125" stroke-width="2" d="M13 154Q13 112 72 90L116 78Q164 14 219 8Q317-6 362 17Q380 25 424 70Q462 84 461 145L458 153C453 93 411 106 409 181L365 208C368 115 289 121 284 219L272 232Q223 257 34 219Q6 217 13 154Z"/>
+            <path d="M13 155Q27 108 116 78L279 88Q323 92 320 103Q301 106 278 145Q216 177 50 146Z" fill="#14192c"/>
+            <path d="M28 130Q56 99 118 84L296 96Q279 103 252 137C190 142 122 131 93 122Q69 117 28 130" fill="#303955"/>
+            <path d="M49 118Q91 94 124 90L280 97Q175 95 110 112Z" fill="#69779a"/>
+            <path d="M50 145Q100 163 247 158Q124 173 50 145" fill="url(#chrom)"/>
+            <path d="M358 26Q382 38 416 77L435 88 340 87Z" fill="url(#glas)" stroke="#111728" stroke-width="5"/>
+            <path d="M378 41 392 86M407 66 418 85" stroke="#181c31" stroke-width="7"/>
+            <path d="M161 37Q224-8 350 17Q249-1 161 37" fill="#ffd7ca"/>
+            <path d="M114 81Q161 23 207 18Q281 8 338 20Q344 35 324 85Q211 95 114 81Z" fill="url(#glas)" stroke="#0f182a" stroke-width="6"/>
+            <path d="m126 79 74-56 34-4-93 61Zm27 1 92-62h9l-88 62Z" fill="#e1c2dd" opacity=".23"/>
+            <path d="M178 83V67Q177 59 190 58L190 48Q190 42 204 42T218 48V59Q230 59 231 86" fill="#161c2e"/>
+            <!-- Mini Adam -->
+            <g transform="translate(281 56)">
+              <path d="M-28 31Q-20 1 0 3T26 31" fill="#101321"/>
+              <ellipse rx="25" ry="23" fill="#3c292b"/><ellipse cy="-1" rx="21" ry="19" fill="#f3c59d"/>
+              <g fill="#fff"><ellipse cx="-8" cy="-2" rx="5.6" ry="6"/><ellipse cx="8" cy="-2" rx="5.6" ry="6"/></g>
+              <path d="M-9-3v2M6-3v2" stroke="#201e29" stroke-width="6" stroke-linecap="round"/>
+              <path d="M-10-4h.3M5-4h.3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M-16 8Q-12 0-1 4Q10 0 15 8L0 6Z" fill="#41282a"/>
+              <ellipse cx="-1" cy="3" rx="5" ry="4" fill="#e8a47f"/>
+              <path d="M-5 10Q-1 16 6 10" stroke="#fff" stroke-width="2" fill="none"/>
+              <path d="M-25-10Q-25-30 0-30T25-10L10-8H-24Q-43-10-25-10" fill="#141827"/>
+              <path d="M-26-12Q-10-15 24-12" fill="none" stroke="#64657d"/>
+              <path d="M-10-18v-3h3v-4h3v5h2v-8h2v5h2v3h3v-2h3v4Z" fill="#f9f3da"/>
+              <path d="M-29 31Q-24 13-9 14T12 32" stroke="#090e1b" stroke-width="6" fill="none"/>
+              <path d="M-27 28l3-4m44-1 4-5" stroke="#f7be96" stroke-width="8" stroke-linecap="round"/>
+            </g>
+            <path d="M113 81Q237 96 325 84L317 95 109 88Z" fill="#090e1c"/>
+            <path d="M111 77Q97 55 74 68Q60 89 113 84M331 81Q355 61 378 78Q394 99 336 94L320 96Z" fill="#141a2f" stroke="#090e1c" stroke-width="3"/>
+            <path d="M78 70Q90 66 103 74M342 79Q361 69 377 81M324 139Q382 90 440 96" fill="none" stroke="#e6b3b0" stroke-width="2"/>
+            <path d="M359 110Q382 129 374 190L403 176Q413 111 448 104Q380 123 359 110" fill="#090e1d"/>
+            <path d="m371 113 17-3m18-3 10-2" stroke="#94a7ca" stroke-width="3" stroke-linecap="round"/>
+            <path d="M367 200 408 177" stroke="#ec8a79" stroke-width="2"/>
+            <!-- Frontlichter und Kennzeichen -->
+            <path d="M22 133Q55 135 72 157Q19 153 22 133M201 164Q275 132 294 133Q276 178 201 164" fill="#080d20" stroke="#626e91" stroke-width="2"/>
+            <ellipse cx="253" cy="158" rx="85" ry="23" fill="url(#licht)" opacity=".8"/>
+            <ellipse cx="41" cy="146" rx="52" ry="16" fill="url(#licht)" opacity=".75"/>
+            <path d="M23 136Q31 150 66 155M210 164Q271 168 292 136" fill="none" stroke="#d7ffff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M29 193Q101 217 259 205L240 228Q165 235 44 214Z" fill="#060a14"/>
+            <path d="M34 211Q137 244 255 227Q212 248 34 215" fill="url(#chrom)"/>
+            <g transform="translate(87 181) skewY(5)">
+              <rect width="83" height="22" rx="3" fill="#e7e5df" stroke="#070d1d" stroke-width="3"/>
+              <path d="M2 2h7v18H2Z" fill="#3467bc"/>
+              <text x="45" y="16" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="14" fill="#101723">F-LV 333</text>
+            </g>
+          </g>
+          <path fill="url(#rand)" d="M0 0H1100V540H0Z"/>
+        </svg>
+        <div class="load-title">
+          <div class="load-live">LIVE</div>
+          <h1>Mini Adam</h1>
+          <p class="load-sub">Navi ferngesteuert <span>BrunnenTV XXL</span></p>
+        </div>
+        <div class="load-info">
+          <div class="nomi-orb" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
+          <p class="load-status" role="status">OMI wird geweckt … alle Handynetze werden gebündelt …</p>
+        </div>
       </div>
       <!-- Ladeanzeige am unteren Rand: kriecht, bis der Titel steht (dann blendet das Ladebild aus) -->
       <div class="load-bar" aria-hidden="true"><i></i></div>
@@ -54,7 +202,9 @@
         if (self.performance && performance.mark) performance.mark('ma:inject');
         s.src = 'game.js';
         s.onerror = function () {
-          document.querySelector('.load-status').textContent = 'Das Spiel konnte nicht geladen werden (game.js fehlt).';
+          var st = document.querySelector('.load-status');
+          st.setAttribute('data-fehler', '1');
+          st.textContent = 'Das Spiel konnte nicht geladen werden (game.js fehlt).';
         };
         // Geladen, aber nie gelaufen: Versteht der Browser eine einzige Stelle in game.js nicht, verwirft er das ganze
         // Skript, auch den Fehlerkasten darin – das Ladebild stand dann für immer (Audit 9, Befund LF5, 16.12.2026).

@@ -29,47 +29,47 @@ Kurzinhalt: Dokumentarischer Zusammenschnitt aus dem Twitch-Stream vom 13.3.21 i
 ## Kapstadt (mit Cynthia am Boo Cap; Bonusstream) | 20.1.18 | komplette Aufzeichnung (Qz9DnFgWqE4, Stream 2018-01-20, hochgeladen 2018-01-22, video)
 https://youtu.be/Qz9DnFgWqE4
 Kurzinhalt: Bonusstream in Kapstadt (Südafrika) bei großer Hitze: Adam und Begleiterin/Kamerafrau Cynthia laufen durch das bunte Viertel Bo-Kaap, essen etwas, verteilen Getränke an eine Gruppe Jungs und fahren mit einem Uber zur Waterfront; der Stream endet, weil ein Kabel in der Hitze durchschmort.
-- [Ort] 0:18 – Start am Restaurant, wo der vorige Stream geendet hatte; Innenstadt Kapstadt mit "ein paar kleinen Wolkenkratzern".
-- [Ort] 2:46 – Bo-Kaap ("Boo Cap"/"Bug Cup"): die bunten Häuser; Adam erzählt (Wikipedia), das Viertel sei von Menschen aufgebaut, die sich von der Sklaverei befreit hatten, ein Name bedeute übersetzt "Islam-Viertel".
-- [Ort] 2:18 – Rückbezug: "gestern von oben gesehen ... von dem wir heruntergeworfen worden" (am Vortag irgendwo oben rausgeschmissen worden).
+- [Ort] 0:18 – Start im Schatten neben dem afrikanischen Restaurant, in dem der Stream vom 18.1. geendet hatte: „Und da sind wir wieder.“ Sie stehen mitten in der Innenstadt, hier sind „auch ein paar kleine Wolkenkratzer“ (2:13). (Whisper)
+- [Ort] 2:46 – Bo-Kaap: „Und hier sind diese schönen bunten Häuser.“ Adam hat nachgelesen, dass Menschen das Viertel aufgebaut haben, „nachdem die sich von der Sklaverei befreit haben“. Wie sie hießen? „Ja, steht in der Wikipedia.“ Ein früherer Name bedeute übersetzt „Islamviertel“ (4:29). (Whisper) [kein Gag]
+- [Ort] 2:18 – Rückblick auf den Signal Hill, „von dem wir aus heruntergeworfen wurden“: Am 18.1. hatte dort ein Ordnungshüter den Dreh beendet. „Auch hier kann es jederzeit sein“, dass sie jemand wegschickt, „aber wir gucken einfach mal“. (Whisper)
 - [Ort] 15:44 – Tafelberg als Orientierungspunkt; Vergleich: in Frankfurt sind die Wolkenkratzer die "völlig natürlichen Orientierungspunkte".
 - [Ort] 12:11 – Hermanus wäre nächster Stopp auf der Garden Route (Wale), aber 2 Stunden Autofahrt, zu weit.
-- [Ort] 33:23 – Adam war schon zweimal oben auf dem Tafelberg, hat nie Affen gesehen, nur "springbockartige Tiere".
+- [Ort] 33:23 – „Gibt es da oben Affen?“ Offenbar Cynthia war schon zweimal auf dem Tafelberg, „und ich habe nie Affen gesehen“, nur „so springbockartige Tiere“: „Ich weiß nicht mal, ob es wirklich einer war, aber eher sowas.“ (Whisper)
 - [Ort] 56:07 – Ziel: V&A Waterfront, danach Bustour; Riesenrad an der Waterfront (1:07:20).
-- [Person] Titel/0:59 – Cynthia ("sind ja" im Transkript): Begleiterin, die die Kamera übernimmt, "große Beschützerin", wohnt dort; Chat lobt "Kamerafrau macht einen sehr guten Job".
-- [Gag] 1:25 – „Ich glaube, du bist jetzt schon besser als der Kameramann in Ramsloh.“
+- [Person] 0:59 – Cynthia wohnt in Kapstadt, wechselt sich mit Adam an der Kamera ab und passt auf ihn auf: „Sie ist eine große Beschützerin.“ Der Chat lobt: „Kamerafrau macht einen sehr guten Job.“ (6:52) (Whisper)
+- [Gag] 1:25 – Eingewiesen hat Adam sie nicht, trotzdem lobt er Cynthia nach anderthalb Minuten: „Ich glaube, du bist jetzt schon besser als der Kameramann in Ravensburg.“ Der war im Mai 2017 für seine Zooms bekannt geworden. (Whisper)
 - [Person] 1:39 – Chat fragt nach "erster Kamerafrau"; Adam: nein, Julia war schon z. B. in Hennigsdorf Kamerafrau.
-- [Gag] 1:08 – Cynthia soll ins Bild, „sonst glauben die Leute, das ist Greenscreen“; Greenscreen-Vorwurf als wiederkehrender Chat-Witz (8:00, 11:32 „31 Grad ... gefakt“).
-- [Gag] 1:47 – „Nein, das ist live – live is life.“
+- [Gag] 1:08 – Cynthia soll auch selbst ins Bild, „weil ich glaube, sonst glauben die Leute nicht, dass du wirklich da bist“ und halten sie für „Greenscreen oder so“. (Whisper)
+- [Gag] 1:47 – Ein Vorwurf aus dem Chat: „Nachsynchronisiert.“ – „Nein, nein, das ist live. Live is live und so weiter und so fort.“ (Whisper)
 - [Gag] 6:41 – Chat: „Was in Kapstadt passiert, bleibt in Kapstadt.“
-- [Gag] 7:03 – Chat feiert "Adams Nasen-Großaufnahme"; Adam: muss sich zu Hause angucken, wie groß seine Nase ist, im Verhältnis 1:15 umrechnen.
-- [Person] 6:54 – "Kameramann der Herzen" im Chat erwähnt, der in Süddeutschland ehrenamtlich die Kamera macht.
-- [Fakt] 0:02 – Gleichzeitig schwerer Sturm in Deutschland (Januar 2018); Adam spottet liebevoll über die Unwetterbilder, „Menschen flogen durch die Gegend, manchmal kombiniert mit einer Kuh“ (12:59).
-- [Fakt] 3:40 – Witz: Bei euch ist es auch schön warm, weil ihr die Heizung so hoch gedreht habt.
+- [Gag] 7:03 – Der versehentliche Zoom begeistert den Chat: „Richtig geiler Zoom. Endlich Adams Nase in Großaufnahme.“ Adam will sich das zu Hause auch ansehen, „weil ich noch gar nicht begriffen habe, wie groß meine Nase ist“, und es mit dem Lineal am Bildschirm umrechnen „in ein Verhältnis von 1 zu 15“. (Whisper)
+- [Person] 6:54 – Lob vom „Ehrenkameramann der Herzen“: Ice Dragon schreibt, Cynthia „macht das ganz gut“. Adam erklärt: „Der ist der, der immer in Süddeutschland ehrenamtlich die Kamera macht.“ (Whisper)
+- [Fakt] 0:02 – Der Einstieg: „Deutschland erholt sich von den Aufräumarbeiten des schweren Sturms“ (Januar 2018), in Kapstadt ist es dagegen „wahnsinnig heiß“. Auf die Unwetterbilder kommt Adam später noch einmal zurück (12:56). (Whisper) [kein Gag]
+- [Fakt] 3:40 – Wenn es den Zuschauern im Winter auch so schön warm ist, „weil ihr die Heizung so hochgestellt habt“, sollen sie einfach Bescheid sagen. (Whisper)
 - [Fakt] 4:58 – Wäsche trocknet hier in 20 Minuten; Adam ist vor Abflug in die Wäscherei gefahren, weil er keinen Trockner zu Hause hat, um viele T-Shirts mitzunehmen.
-- [Fakt] 5:15/10:22 – Rucksack mit 12 kg Equipment: zwei riesige Laptop-Powerbanks, Handyband, Kabel, Batterien fürs Mikro; Cynthia trägt ihn zeitweise.
-- [Fakt] 8:09 – Trägt lange Hose als Sonnenschutz; wurde gewarnt, war "naiv" ohne Sonnenschutz angereist.
-- [Fakt] 9:01 – Haitauchen mit Weißen Haien lehnt Adam ab: Anfüttern = „Tierquälerei, deswegen möchte ich so was nicht unterstützen“.
-- [Fakt] 11:40 – Trägt die Sportschuhe, mit denen er im Winter in Frankfurt zum Flughafen gefahren ist.
-- [Fakt] 13:14 – Müllsack-Problem: weiß nicht wohin mit dem Müll, vermutet hohe Strafen fürs Wegwerfen.
-- [Fakt] 14:19 – Chat fragt nach Drogenangeboten; Hinweis, dass es dort Drogenhandel gibt (nur als Fakt).
-- [Mechanik] 16:25 – Internet: Bündelung von vier Providern (u. a. Vodacom/"Telkom"-ähnlich, MTN-artig), bisher ca. 280 Euro für Datenvolumen ausgegeben.
-- [Mechanik] 9:45 – Spenden für Orte zählen erst für übernächsten Donnerstag; Dank an Spender für Datenvolumen-Finanzierung.
-- [Mechanik] 1:03:47 – Abstimmung: nächste Woche Düsseldorf; 1:08:10 für die übernächste Woche bereits ca. 230 Euro zusammengekommen.
+- [Fakt] 10:25 – Der Rucksack mit zwölf Kilogramm Equipment: „zwei riesen Laptop-Powerbanks“, damit der Stream länger durchhält, eine Powerbank fürs Handy, „diverse Kabel“ und Batterien fürs Mikrofon. Dazu ein einziges T-Shirt (5:17). (Whisper)
+- [Fakt] 8:09 – Die lange Hose ist Sonnenschutz, „weil die Sonne auch so hart ballert, dass man Sonnenbrand bekommt“. Cynthia musste ihn trotzdem warnen: „ich war ein naiver kleiner Mistkerl, der sich gedacht hat, ohne Sonnenschutz hierher“. (Whisper)
+- [Fakt] 9:01 – Vorschlag aus dem Chat: „Los, ab mit weißen Haien tauchen.“ Offenbar Cynthia hält das für eine „ganz, ganz schlechte Idee“, weil die Tiere mit Fleisch oder Blut an die Küste gelockt werden: „für mich ist das einfach Tierquälerei“. Adam wusste gar nicht, „wo man überhaupt mit Haien baden kann“. (Whisper)
+- [Fakt] 11:40 – Adam trägt „die Sportschuhe“, mit denen er im Winter in Frankfurt zum Flughafen gefahren ist, und das sehe „natürlich auch echt eklig aus“. Zu Cynthia: „Hoffentlich hast du da keinen Nasen-Zoom drauf gemacht.“ – „Nein.“ (Whisper)
+- [Fakt] 13:14 – Der Chat will, dass Adam den davonrollenden Müllsack rettet: „Aber wenn ich den Müllsack jetzt rette, dann weiß ich nicht, wohin damit.“ Fürs Wegwerfen drohen wahrscheinlich auch in Südafrika „empfindliche Strafen“. (Whisper)
+- [Fakt] 14:19 – Nach Drogenangeboten gefragt: „Das wurde uns noch nicht angeboten.“ Auf der Long Street werde man laut Cynthia „schon oftmals gefragt“. (Whisper) [kein Gag]
+- [Mechanik] 16:25 – Das Internet ist „zeitweise doch löchrig, aber wir packen halt vier Provider zusammen“: offenbar zweimal Vodacom, einmal MTN und einmal Cell C. 280 Euro hat Adam für Datenvolumen ausgegeben: „Ich hoffe, sie stecken das in die LTE-Masten, die dann dafür aufgebaut werden.“ (Whisper)
+- [Mechanik] 9:45 – Wer jetzt noch für Städte spendet, spendet „schon für übernächsten Donnerstag“. Fünf Euro von Gugu helfen beim Datenvolumen, „das wir heute verbrauchen“. (Whisper)
+- [Mechanik] 1:03:47 – Nächste Woche geht es nach Düsseldorf, „dafür wurde abgestimmt“ (Wortlaut aus den YouTube-Untertiteln). Zusammengekommen sind dafür „230 Euro oder so“ (1:08:13). (Whisper)
 - [Mechanik] Beschreibung – Donnerstag 18–22 Uhr live, Orts-Abstimmung per Spende auf skylinetv.live, GPS-Position; "Kampf gegen die Datenvolumenkosten"; Streamtip mit Grußbotschaft; Instagram "hungry_adam_ffm", Twitter "Adam_Wolke_FFM", private "primitive Handy-Streams" auf Facebook.
-- [Fakt] 17:07 – Adam-Theorie: Jedes Haus muss eine individuelle Farbe haben, die beim Skatabend ausgewürfelt wird.
-- [Fakt] 17:30 – Adam will zurückhaltend sein, nicht herumrufen.
-- [Fakt] 18:08 – Kauft ein Teilchen (Blätterteig/Käse), "fassbar günstig".
-- [Fakt] 21:23 – Erzählt die Story vom orange angemalten Haus in Baden-Württemberg, das umgestrichen werden musste: „Das ist Deutschland, deswegen bin ich weggefahren.“
-- [Fakt] 23:01 – Hat für Südafrika eine Art Knie-/Knetstativ gekauft, nutzt es aber wegen Gewicht nicht.
-- [Fakt] 27:22 – Chat fragt "was ist nun mit der Klospülung" (Wasserknappheit Kapstadt 2018): Wasser aus Eimer, mit dem Fuß spülen.
-- [Gag] 30:18 – Witz-Schlagzeile: „Adam W., der große Star aus Deutschland, vor Gericht.“
-- [Fakt] 46:05 – Kauft Getränke für eine Gruppe Jungs, "weil sie kooperiert haben, nett waren und genauso Durst haben wie wir"; danach kommen immer mehr („am Ende kommen sie halt alle“, 48:27).
+- [Fakt] 17:07 – Adams Theorie zu den bunten Häusern: Vielleicht gibt es ein Gesetz, „dass jedes Haus eine individuelle Farbe haben muss“. Gewürfelt wird „bei einem Skatabend“: „Die werfen einfach sechs Zahlen aus und dann ist es der Hexcode.“ (Whisper)
+- [Fakt] 17:30 – Der Chat will, dass Adam auf der Straße etwas ruft. „Na, ich ruf hier eh nichts rum. Ich bin in Südafrika Paprika, da müssen wir uns ein bisschen eskalativ zurückhalten.“ (Whisper)
+- [Fakt] 18:08 – An einem Stand kaufen die beiden sechs Samosas, gefüllte Teigtaschen mit Käse und Mais oder mit Fleisch, offenbar für vier Rand das Stück: „es ist aber auch unfassbar günstig“. (Whisper; das Zitat aus den YouTube-Untertiteln)
+- [Fakt] 21:23 – Ein Zuschauer erzählt von einem Haus in Baden-Württemberg, das der Besitzer orange angemalt hat. Er bekam einen Bescheid, „das Haus wieder beige zu streichen, wie alle anderen“. – „Ja, das ist Deutschland. Und deswegen hab ich mich aufgemacht und bin weggefahren.“ (Whisper)
+- [Fakt] 23:01 – Eigens für Südafrika hat Adam ein „Knetteil“ gekauft, offenbar ein biegsames Stativ: „dann kann man das so ganz bequem positionieren“. Wegen des Gewichts hat er es nicht dabei. (Whisper)
+- [Fakt] 27:22 – Nachfrage aus dem Chat: „Was ist nun mit der Klospülung?“ In der Dürre 2018 spült man in Kapstadt mit aufgefangenem Duschwasser. (Whisper) [kein Gag]
+- [Gag] 30:18 – Kinder klappern im Hintergrund, und der Chat beschwert sich: „Könnt ihr den Kindern mal sagen, sie sollen aufhören zu klappern? Hier dreht schließlich Adam W., der große Star aus Deutschland.“ – „Oh Gott, ich hab das schon gehört.“ (Whisper)
+- [Fakt] 46:05 – Cynthia kauft Getränke für eine Gruppe Jugendlicher, „weil sie kooperiert haben in diesem Format, weil sie nett waren und weil sie genauso Durst haben wie wir“. Danach wollen noch mehr etwas haben: „am Ende kommen sie halt alle“ (48:27, YouTube-Untertitel). (Whisper)
 - [Gag] 47:15 – Hält das Mikrofon zwischen Arm und Bauch geklemmt, „jetzt habe ich eine Sache mehr zu halten, oh Gott“.
-- [Gag] 50:16 – Einer der Jungs ist Boxer und zeigt das vor der Kamera.
-- [Fakt] 51:18 – Uber "Premium" kostet ca. 10 Rand mehr, Adam fragt sich was daran premium ist (Klimaanlage). Bestellt Uber XL, kommt aber ein VW Polo (57:23).
-- [Gag] 57:33 – Will beweisen, „dass ich die Lippen synchron bewege“ (gegen Nachsynchron-Vorwurf).
-- [Gag] 58:52 – nennt Cynthia scherzhaft „meine Maskenbildnerin“.
+- [Gag] 50:16 – Mit vollen Händen lässt sich Adam das Trinken reichen, „so wie so ein Sportler. So ein Boxer, der das von seinem Trainer“ bekommt. „Gut gespritzt.“ … „Mich bekleckert, aber ist egal.“ (Whisper)
+- [Fakt] 51:18 – Ob man ein klimatisiertes Auto bestellen kann? Die Premium-Variante des Fahrdienstes kostet rund zehn Rand mehr: „Und ich frag mich, was da jetzt Premium dran ist. Vielleicht haben die eine Klimaanlage.“ Die große Variante wäre 20 Rand teurer gewesen, es kommt ein Volkswagen Polo (57:19). (Whisper)
+- [Gag] 57:33 – Zuschauer Limmus bleibt dabei: „Trotzdem Aufnahme.“ Adam steht gerade hinter der Kamera: „Gleich bin ich auch irgendwann mal im Bild, dann kann ich dir beweisen, dass ich die Lippen synchron bewege zu dem, was ich sage.“ (Whisper)
+- [Gag] 58:52 – Nach einer kurzen Pause: „So, wir haben uns quasi intern beraten, weil wir machen ja alle hier gerade fünf Jobs gleichzeitig. Und meine Maskenbildnerin hat mich auf diverse Sachen hingewiesen.“ Gemeint ist Cynthia. (Whisper)
 - [Fakt] 1:02:45 – Taxi ohne Festpreise, deshalb Uber günstiger.
 - [Fakt] 1:03:38/1:05:25 – Linksverkehr, „wie ungewohnt“.
 - [Fakt] 1:07:33 – Chat-Ermahnung „Passt auf euch auf, Südafrika ist nicht ungefährlich“.

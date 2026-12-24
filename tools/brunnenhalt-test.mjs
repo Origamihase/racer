@@ -17,6 +17,7 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { allPasses } = await import('../src/world/kit/brunnenpass.js');
 const { places, townLen } = await import('../src/map/graph.js');
+const { jedesKleid } = await import('./lib/festkleider.mjs');
 const { goalKind } = await import('../src/world/kit/layout.js');
 const { zierPlan } = await import('../src/world/kit/brunnen-zier.js');
 const { ZIEL_FENSTER, squareOf, squareXmin } = await import('../src/world/xxl/plan.js');
@@ -45,7 +46,7 @@ const { city, fountains } = (() => {
   const c = createCityKit(W);
   return { city: c, fountains: c.fountains };
 })();
-const summe = { halte: 0, walte: 0, platz: {} };
+const summe = { brunnen: 0, halte: 0, walte: 0, platz: {} };
 // Bei steilem Blick nach unten kann die vordere Ecke des Wagens unten ins Bild ragen,
 // obwohl sein Winkel von oben gesehen außerhalb liegt (Waldbreitbach). Alle vier Bildränder prüfen.
 const kamera = new PerspectiveCamera(45, 16 / 9, 0.1, 3200);
@@ -67,7 +68,8 @@ function spitzeImBild(s, u, punkte) {
   return y;
 }
 
-for (const p of places) {
+for (const p of jedesKleid(places)) {
+  summe.brunnen++;
   const len = townLen(p.pop);
   const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
   const sq = squareOf(sec);
@@ -181,7 +183,7 @@ for (const p of places) {
   }
   obj.userData.unref?.();
 }
-ok(summe.halte === 12 * places.length && SHOTS.length >= 8, `nur ${summe.halte} Halte mit ${SHOTS.length} Fahrten geprüft`);
+ok(summe.brunnen >= places.length && summe.halte === 12 * summe.brunnen && SHOTS.length >= 8, `nur ${summe.halte} Halte mit ${SHOTS.length} Fahrten geprüft`);
 // Die Szene gibt den Kameras mit, was sie dafür brauchen
 {
   const tv = readFileSync(new URL('../src/scenes/tv.js', import.meta.url), 'utf8');
@@ -190,6 +192,6 @@ ok(summe.halte === 12 * places.length && SHOTS.length >= 8, `nur ${summe.halte} 
   ok(/stillShot\([^\n]*dreh: r\.dreh/.test(bild), 'main/bild.js gibt dem Standbild die Drehung des Brunnens nicht mit');
   ok(/walteWo\(r\.shots\.brunnen/.test(tv) && /r\.walte\.position\.fromArray\(plaetze\[i\]\)/.test(tv), 'scenes/tv.js stellt Walte nicht an den Platz, den die Kamera zeigt');
 }
-console.log(`BrunnenTV neben dem Haltepunkt: ${places.length} Brunnen, ${summe.halte} Halte, je ${SHOTS.length} Fahrten und vier Standbilder; Walte an ${summe.walte} Halten zu sehen (Platz ${Object.entries(summe.platz).map(([k, v]) => `${+k + 1}: ${v}`).join(', ')})`);
+console.log(`BrunnenTV neben dem Haltepunkt: ${summe.brunnen} Brunnen, ${summe.halte} Halte, je ${SHOTS.length} Fahrten und vier Standbilder; Walte an ${summe.walte} Halten zu sehen (Platz ${Object.entries(summe.platz).map(([k, v]) => `${+k + 1}: ${v}`).join(', ')})`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
 process.exit(fails ? 1 : 0);

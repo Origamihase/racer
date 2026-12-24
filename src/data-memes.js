@@ -384,9 +384,15 @@ export const UEWAGEN = {
   vorbei: ['Nicht gehupt? Kein Fernsehen 😅', 'Da war die Kamera, und keiner hat gehupt'],
 };
 
-/** Knöllchen am Ladepark (Laboe 30.01.2022: Parkticket vergessen). Kommt auf die Abrechnung als Verwarngeld. */
+/**
+ * Knöllchen am Ladepark (Wiki, 30.01.2022 Laboe: Adam übersah, dass er ein Parkticket lösen muss, 20 €). Kommt auf die
+ * Abrechnung als Verwarngeld. Mini Adam erklärt es selbst, sobald der Zettel klemmt (adam; Besitzer, 24.12.2026: „Das
+ * wird nicht wirklich erklärt“ und „Mini Adam sollte das sagen“). Der Satz ist der Vorschlag des Besitzers, kein Zitat
+ * von Adam; belegt sind Laboe und die 20 €.
+ */
 export const KNOELLCHEN = {
-  toast: '🧾 Knöllchen am Wischer: Parkschein vergessen! {betrag}',
+  toast: '🧾 Strafzettel: beim Laden Parkschein vergessen! {betrag}',
+  adam: 'Mist, schon wieder den Parkschein vergessen! Das macht {euro} Euro. In Laboe waren es damals nur 20.',
   chat: ['KNÖLLCHEN! 😂', 'Parkschein vergessen, wie in Laboe', 'Hab ich drauf gewettet! 🤑', 'Das Ordnungsamt war schneller'],
 };
 

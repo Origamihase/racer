@@ -22,7 +22,8 @@ const { ShaderLib } = await import('three');
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places } = await import('../src/map/graph.js');
-const { passOf } = await import('../src/world/kit/brunnenpass.js');
+const { kleidKey, passOf } = await import('../src/world/kit/brunnenpass.js');
+const { jedesKleid } = await import('./lib/festkleider.mjs');
 const { WASSER_GLSL, waterMaterial, flaechenFlow } = await import('../src/world/kit/brunnenwasser.js');
 
 let checks = 0;
@@ -245,9 +246,10 @@ function tropfenFalsch(g) {
 const kit = createCityKit(W);
 const teile = new Map();
 for (const k of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal', 'modellstadt']) for (const n of kit[k].list()) teile.set(`${k} ${n}`, kit[k].geo(n));
-for (const p of places) {
-  const group = kit.fountains.forPlace(passOf(p), p.key, 0);
-  teile.set(`Hauptbrunnen ${p.key}`, kit.fountains.geo(group.userData.info.def ?? passOf(p).kind));
+for (const p of jedesKleid(places)) {
+  const pass = passOf(p);
+  const group = kit.fountains.forPlace(pass, p.key, 0);
+  teile.set(`Hauptbrunnen ${kleidKey(p.key, pass)}`, kit.fountains.geo(group.userData.info.def ?? pass.kind));
 }
 const [versteckt, kopf, daneben, quer, abgesaegt, kahl, durch] = [[], [], [], [], [], [], []];
 let anzahl = 0;

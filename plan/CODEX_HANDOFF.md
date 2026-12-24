@@ -1,6 +1,77 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 2 und 3 am 24.12.2026
+
+Auf `codex/lauf-3` steht die Zusammenführung von Claude `89943980` einschließlich [#468](https://github.com/Origamihase/racer/pull/468). [Freigabe und Liste der einzelnen Zusammenführungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8034717647).
+
+- **Torfhaus** Die Felder verdeckten so viel vom Bodenloch, dass die Gegenprobe in #468 nur noch 184 statt mindestens 300 Bildpunkte fand. `7f85e614` behält den Blick im Spiel und misst zusätzlich ohne Bewuchs unterhalb des echten Horizonts. Lokal waren es an der rechten Seite 185 und 980 offene Bildpunkte, mit dem Wiesenrand beide Male null. Links davon ist bei x 456 bis 480 noch ein kleines Dreieck offen. Es gehört in eine eigene Untersuchung.
+- **Jahreszeiten** `0196410f` umfasst Platzbaum, Winterbepflanzung der Kübel und Inseln, fünf neu gemessene Brunnen und den ersten Teil von [#474](https://github.com/Origamihase/racer/issues/474). 390 Orte bekommen im Advent Tanne und Laternensterne. Die 33 Marktorte behalten ihren Schmuck. Der Test vergleicht alle 427 Orte im Dezember, Januar und Juli, dazu beide Anfahrten. Die Lichterketten folgen getrennt.
+- **BrunnenTV Sport** `d3878d83` führt die Kamera höher und hält das Becken beim Ruf im Bild. Mini Adam läuft, der Wagen bleibt unsichtbar am Stellplatz. Alle 427 Orte mit und ohne Walte im Hoch- und Querformat geprüft, zusätzlich Spielbilder aus Waldbreitbach, Halle und Darmstadt.
+- **Prüfzeit** `62ded8c7` teilt die Prüfstände und die drei verschobenen Zufallsfolgen auf. Beide Rundfahrten beginnen unabhängig. Die Sammelprüfung erkennt fehlende und übersprungene Teilprüfungen. 195 lokale Prüfungen einschließlich Gegenproben. Vor dem Merge den vollständigen GitHub-Lauf prüfen, anschließend Vorvergleich auf main und Veröffentlichung auf Pages kontrollieren.
+
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
+
+### Nachprüfung von #475
+
+- **Hinweise** Beim gemütlichen Fahrer mit Keim 33 und Verschiebung 1 fehlte bei 656 Sekunden der Gruß am Brunnen. Zwei Zielmeldungen mit je 20 Sekunden Frist standen vor zwei Grüßen mit je sechs Sekunden. Bei gleicher normaler Priorität zählt nun die kürzere Restzeit. Warnungen und Sofortantworten behalten ihren Vorrang. Ein verdrängtes Angebot kehrt erst nach dem verdrängenden Hinweis zurück. Die 22 Einzelprüfungen und alle drei Verschiebungen von `hinweise` sind lokal grün.
+- **Sport** Die zweite Folge mit Keim 2 und Verschiebung 2 war in Schriesheim eine Sportfolge. `streamgags` verlangte noch das Megafon. Die Gegenprobe prüft jetzt dort alle vier Sprechernamen, die Reporterfrage und dass das Megafon im Wagen bleibt. Außerhalb des Sports gehören alle Megafonzeilen Herrn Schönnbrun. Die zuvor rote Verschiebung ist lokal grün.
+- **Kamera und Flechten** In `eb112400` prüft die Gegenprobe zusätzlich 1.100 Kombinationen von Ort und Folge. In Perth gilt für Flechten dasselbe Kriterium für die Blattstruktur wie im Spiel.
+
+## Versionsvergleich im Titel
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `23c5bc2c`, `fad2fc6e` · 24.12.2026
+- **Kategorie** Bedienung und Veröffentlichung
+- **Ausgangslage** Der Eigentümer möchte über „Beta“ ein Update anstoßen und vor dem Neuladen selbst entscheiden. Auch bei einer unbekannten Version soll die Wahl bleiben.
+- **Änderung** Der Titel zeigt beide Stände in Ortszeit. Verglichen werden die Kennungen. Nur bei sicherem Gleichstand verschwindet „Update ziehen“. Nur bei zwei erkennbar unterschiedlichen Versionen ist es vorausgewählt. Beim Öffnen und bei der Bestätigung holt das Spiel die eigene Startseite frisch. Bei Abbruch, Speicherfehler, Netzausfall, Zeitüberschreitung und inzwischen gleichem Stand bleibt die Seite offen.
+- **Verifikation** Bau, Lint, Menüs und CI mit drei Zufallsfolgen, 292 Klicks in zehn Menüs, acht Kombinationen für die Vorauswahl. Ein HTTP-Test mit zehn Minuten Cache und simuliertem Versionswechsel prüft auch den Abbruch während der Anfrage. Nach genau einem bestätigten Neuladen blieben Guthaben und Lenkempfindlichkeit erhalten.
+- **Nachprüfung** Der 44 px hohe Knopf lag in der Browser-Probe auf kleinen iPhones über dem Untertitel. Ohne Vollbildknopf rückt er jetzt zusammen mit dem Titel hoch. Mit DejaVu Sans und der lokalen Systemschrift jeweils 5.250 Fenster- und Menüvarianten ohne Überschneidung.
+- **Folgehinweise für Claude Code** Beim Öffnen als lokale Datei lädt die Bestätigung nur die Datei wieder. Bei Änderungen am Startskript oder am Stil bitte Versionsmarken und Erkennung in `src/ui/update.js` gemeinsam prüfen. Die Anzeige des Datums beginnt mit der ersten Veröffentlichung mit Zeitstempel.
+
+## Wiesenrand an engen Kehren
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `ebb90ffc` · 24.12.2026
+- **Kategorie** Grafik, Landstraße
+- **Ausgangslage** Claude fand bei der Durchsicht von #453 hinter dem Waldrand einen Streifen Himmel. Das Weglassen der umgeschlagenen Wiese hielt die Fahrbahn frei, doch stellenweise fehlte damit auch der einzige Boden im Hintergrund.
+- **Änderung** Der Fangboden ergänzt diese Teile der Wiese hinter der Welt. Die Flusslöcher, Textur und Regenfarbe sind dieselben wie beim Boden.
+- **Verifikation** Build, Lint, Fangboden im Browser und ohne Grafik, Flüsse, Himmel und Tiefenprüfung. Vergleich vor zwei Farben bei Torfhaus. Die Gegenproben auf der Fahrbahn bleiben erhalten.
+- **Nachprüfung der Rundfahrt** Bei Borken und an der Eder (Halt 26 und 29) zählte der zweite Durchgang als separates Bauteil. Die Stützpunktprüfung erkannte den Boden am Namen. Sie prüft nun das Bodenobjekt und für den Wiesenrand die Identität des Netzes und seiner Weltmatrix. Die Messwerte beider Durchgänge bleiben erhalten. Ein eigenes Netz und eine um 25 cm verschobene Kopie fallen in der Gegenprobe auf.
+- **Folgehinweise für Claude Code** Bitte den Blick auf die Mosel und den Waldrand auch bei künftigen Landschaftsänderungen mitprüfen. Die neue Fläche nutzt den Hauptdurchgang des Fangbodens.
+
+## Ladebild vor dem Start des Spiels
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `16b36ea8` · 24.12.2026
+- **Kategorie** Startseite und Grafik
+- **Ausgangslage** Der Eigentümer wünscht einen schöneren Einstieg. Ohne JavaScript lag der dazugehörige Hinweis hinter der Ladeanzeige.
+- **Änderung** Vektorszene mit Wagen, Mini Adam und Brunnen direkt in der Seite. Titel und OMI ordnen sich je nach Format an. Fehlermeldungen haben Platz, das Laden braucht keine weitere Datei.
+- **Verifikation** Build, Lint, Prüfstände für Titel, Ladeanzeige, Auslieferung, Menüs und Fehlermeldungen. Die Browser-Probe hält das Laden an und misst die Texte. Zusätzlich 18 Fenstergrößen in Chromium und WebKit mit und ohne langen Fehlertext.
+- **Folgehinweise für Claude Code** Der Schriftzug folgt weiterhin dem Spieltitel. Keine neue Startverzögerung. Die Ladeanzeige am unteren Rand behält ihre zehn Schritte.
+
+## Seltenere Aufkleber auf den Heckscheiben
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `32aae69e` · 24.12.2026
+- **Kategorie** Grafik, Verkehr.
+- **Ausgangslage** „Hallo Party People!“ und die anderen Heckaufkleber fielen dem Eigentümer sehr häufig auf. Die Quote stand auf 45 %.
+- **Änderung** Für fahrende und geparkte Pkw gemeinsam auf 10 % gesetzt. Die Liste der Aufschriften nennt den neuen Anteil.
+- **Verifikation** Build, Lint, 13 Prüfstände. 746 statt 3.305 von 7.200 fahrenden Pkw, 39 statt 161 von 355 geparkten. Alle 34 Motive erschienen, Sonderfahrzeuge blieben ausgenommen.
+- **Folgehinweise für Claude Code** Alle Sprüche und Quellen bleiben erhalten. Bei den geparkten Wagen zählt die Stichprobe über alle fünf Schauplätze zusammen.
+
+## Insassen im Gegenverkehr
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `5a855001` · 24.12.2026
+- **Kategorie** Fahrzeuge und Grafik
+- **Ausgangslage** Durch die Scheiben waren nur Jacke, Haut und Haare zu sehen. Der Eigentümer wünscht Figuren aus Plüsch.
+- **Änderung** Knopfaugen mit Lichtpunkten, gesticktes Lächeln, Wangen, Nähte am Kragen und Fäustlinge am Lenkrad. Gemeinsame Form für Pkw und Lkw bis 40 Meter. Bei leerem Platz nimmt die gesamte zweite Figur die Sitzfarbe an.
+- **Verifikation** Build, Lint, Fahrzeugbau, Fernverkehr, Scheiben, Linksverkehr und Verkehrs-KI. Nahansichten im Spiel und Prüfungen aller zwölf Fahrzeugvarianten, aller 19 Pkw-Farben mit beiden Bremszuständen und der Modellgrenzen.
+- **Folgehinweise für Claude Code** Die geparkten Wagen bleiben leer. Die Liste der Insassenfarben in fernform.js gilt auch für standwagen.js. Die Palette und die Zahl der Zeichenaufrufe reichen aus. Bei neuen Farben bitte auch die leeren Sitze prüfen.
+
+## Veröffentlichung nach einem vollständig geprüften Merge
+
+- **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `210787e8` · 24.12.2026
+- **Kategorie** GitHub Actions, Veröffentlichung und Zusammenarbeit
+- **Ausgangslage** Nach #453 und #459 wartete das Spiel noch rund eine Stunde auf dieselben Prüfungen.
+- **Änderung** Bei einem Push auf main prüft die CI beide Eltern, den Dateibaum, die Zuordnung zum gemergten PR und alle Pflichtprüfungen im selben grünen Lauf. Bei Unklarheit, im PR und von Hand laufen alle Proben. Der Build, die Versionsmarke und der Vergleich mit dem aktuellen main bleiben bestehen. Die Absprache zur Projektleitung steht in AGENTS.md.
+- **Verifikation** Build, Lint, actionlint, ci-test und Pflichtprüfungen. Mit zwei Eltern wie im Workflow #453 und #459 wiedererkannt. Der Zweig vor dem Merge und jeder manuelle Start verlangen den vollen Lauf.
+- **Folgehinweise für Claude Code** Beim ersten Merge in Actions kontrollieren, ob die Vorprüfung mit den Leserechten des Jobs dasselbe Ergebnis liefert. Keine Änderungen am Branch-Schutz. Den Hinweis in tools/PRUEFEN.md nach #464 nachziehen.
 
 ## Ein goldener Stressstern für den Mitleidskauf
 

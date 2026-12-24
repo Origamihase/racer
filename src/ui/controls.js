@@ -126,7 +126,7 @@ export function controlRows() {
     one('pause', 'Pause'),
     { ...one('confirm', 'Tipps der ersten Minuten abschalten'), touch: ['✕ am Tipp'] },
     one('chat', 'Chat ein oder aus', 'Auch unter Einstellungen.'),
-    one('mute', 'Ton an oder aus', 'Auch unter Einstellungen.'),
+    one('mute', 'Geräusche an oder aus', 'Auch unter Einstellungen. Dort haben auch die Stimmen einen Schalter.'),
     { ...one('radio', 'Autoradio umschalten', 'Zuerst aus, dann JAM FM, Bayern 1, Bananensaft Boost, Push Don’t Blush und wieder aus. Auch im Hauptmenü und in der Pause.'), touch: ['📻 im Menü'] },
     { id: 'fullscreen', text: 'Vollbild an oder aus', keys: [keyName(FULLSCREEN_KEY)], pad: [], touch: ['⛶ im Menü'] },
   ];

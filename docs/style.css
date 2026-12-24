@@ -32,17 +32,53 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .hidden { display: none !important; }
 
 /* --- Ladebildschirm ------------------------------------------------------- */
-#loading { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(ellipse at 50% 40%, #1c2030 0%, #0b0c0f 70%); transition: opacity 0.8s; }
+#loading { position: fixed; inset: 0; z-index: 60; display: flex; overflow: auto; background: #090f20; transition: opacity 0.8s; }
 #loading.done { opacity: 0; pointer-events: none; }
-.load-card { text-align: center; padding: 32px; }
-.load-card h1 { font-size: 54px; margin: 18px 0 4px; letter-spacing: -0.02em; }
-.load-sub { margin: 0; color: var(--live); font-weight: 700; letter-spacing: 0.04em; }
-.load-status { color: var(--sub); margin-top: 18px; font-size: 15px; }
-.nomi-orb { width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; position: relative;
-  background: radial-gradient(circle at 35% 30%, #3b3d44 0%, #121317 45%, #050506 100%);
-  box-shadow: 0 0 0 4px rgba(120, 170, 255, 0.25), 0 0 40px rgba(80, 140, 255, 0.35); display: flex; align-items: center; justify-content: center; gap: 16px; }
-.nomi-orb .eye { width: 22px; height: 30px; border: 4px solid #fff; border-radius: 9px; animation: blink 3.2s infinite; box-shadow: 0 0 12px rgba(255,255,255,0.6); }
+.load-card { margin: auto; text-align: center; padding: 24px; max-width: 40em; }
+.load-card h1 { font-size: min(54px, 14vw); margin: 0 0 12px; letter-spacing: -0.02em; }
+noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f20; display: grid; place-items: center; max-width: none; }
+.load-scene { position: relative; margin: auto; width: min(100vw, 202vh); flex-shrink: 0; display: grid;
+  grid-template-columns: 7% 42% 51%; grid-template-rows: 1fr auto auto 1fr; font-size: min(8vw, 16.16vh); }
+.load-art { display: block; grid-area: 1 / 1 / 5 / 4; width: 100%; height: auto; align-self: center; }
+.load-title { grid-area: 2 / 2; position: relative; }
+.load-live { display: flex; align-items: center; gap: .44em; width: fit-content; color: white; background: #eb2138; border-radius: .28em;
+  font-size: .23em; font-weight: 850; padding: .23em .6em; line-height: 1.1; letter-spacing: .08em; }
+.load-live::before { content: ""; width: .66em; height: .66em; border-radius: 50%; background: currentColor; }
+.load-title h1 { font-size: 1em; margin: .13em 0 .17em -.04em; font-weight: 900; line-height: 1; letter-spacing: -.055em; color: white; }
+.load-sub { color: #ff5966; font-size: .405em; font-weight: 780; margin: 0; line-height: 1.15; letter-spacing: -.02em; }
+.load-sub span { display: block; color: #65d8ff; }
+.load-info { grid-area: 3 / 2; position: relative; display: flex; gap: .8em; align-items: center; margin: 2.4em 10% 0 0;
+  color: #c4d5ef; font-size: clamp(13px, 1.44vw, 22px); }
+.load-status { margin: 0; line-height: 1.45; text-wrap: balance; }
+.load-status[data-fehler] { color: #fff0cf; }
+.nomi-orb { width: 2.8em; height: 2.8em; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: .28em;
+  background: radial-gradient(circle at 35% 20%, #414759, #101322 50%, #060916); border: 2px solid #708ac7; box-shadow: 0 0 1.5em #4189ff40; }
+.nomi-orb .eye { width: .46em; height: .64em; border: 2px solid #fff; border-radius: .2em; box-shadow: 0 0 .5em #91cfff; }
+@media (prefers-reduced-motion: no-preference) { .nomi-orb .eye { animation: blink 3.2s infinite; } }
+/* Hochkant rückt der Wagen unter die Schrift. Der dunkle linke Teil der Zeichnung bleibt außerhalb. */
+@media (max-aspect-ratio: 11/10) {
+  .load-scene { display: flex; flex-direction: column; align-items: center; overflow: hidden; width: 100%;
+    font-size: min(15.8vw, 10.8vh); padding: 12px 0; }
+  .load-title { order: -1; z-index: 1; text-align: center; }
+  .load-live { margin: auto; font-size: max(.24em, 12px); }
+  .load-art { flex: none; width: min(171vw, 104vh); margin: -.24em 0 -.18em; transform: translateX(-20%); }
+  .load-info { margin: 0 6%; max-width: 23em; font-size: clamp(13px, 3.9vw, 20px); }
+}
+@media (max-height: 415px) and (orientation: landscape) {
+  .load-info { margin-top: 1.2em; }
+}
+@media (max-width: 470px) and (min-aspect-ratio: 11/10) {
+  .load-info { margin: 1em 0 0; font-size: 12px; }
+  .nomi-orb { display: none; }
+}
+@media (max-height: 360px) and (max-aspect-ratio: 11/10) {
+  .load-art { width: 90vh; }
+}
+/* Eine längere Fehlermeldung braucht auch auf kleinen Bildschirmen die ganze Breite. */
+.load-scene:has(.load-status[data-fehler]) { display: flex; flex-direction: column; align-items: center; padding: 12px 0; text-align: center; }
+.load-scene:has(.load-status[data-fehler]) .load-live { margin: auto; }
+.load-scene:has(.load-status[data-fehler]) .load-info { max-width: 40em; margin: 1.4em 6% 0; }
+.load-scene:has(.load-status[data-fehler]) .load-art, #loading:has(.load-status[data-fehler]) .load-bar { display: none; }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 /* Ladeanzeige am unteren Rand: wächst, bis der Titel steht (eine Animation des Compositors – sie läuft auch weiter,
    während das Script den Rechner beschäftigt), in zehn Stufen statt fließend: Jede Änderung ist ein neues Bild des
@@ -952,36 +988,64 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
 @media (max-width: 520px) {
   .btn.fs-corner { top: max(8px, env(safe-area-inset-top)); padding: 11px 14px; font-size: 15px; }
 }
-/* „Beta“ unten rechts im Titel (menus.js render_title): dunkel und deckend wie der Vollbild-Knopf, der Boden dort ist hell;
-   nur ein Schild, kein Knopf */
-.title-beta { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right));
-  padding: 4px 12px; border-radius: 6px; background: rgba(14, 15, 19, 0.86); border: 2px solid rgba(255, 255, 255, 0.85);
-  color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); pointer-events: none; user-select: none; }
+/* Der Beta-Knopf öffnet die Update-Frage. Auf dem hellen Ladeplatz bleibt er ebenso dunkel wie Vollbild. */
+.btn.title-beta { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right));
+  min-height: 44px; padding: 6px 9px; border-radius: 9px; background: rgba(14, 15, 19, 0.9); border: 2px solid rgba(255,255,255,0.85);
+  color: #fff; font-size: 14px; font-weight: 800; line-height: 1.2; letter-spacing: 0.02em;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.45); user-select: none; }
+.btn.title-beta::before { content: '↻'; margin-right: 4px; color: #7edbff; }
+.btn.title-beta:hover:not([disabled]), .btn.title-beta:focus-visible { background: #142b41; border-color: #7edbff; }
+.btn.title-beta:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.card.update-card { max-width: 470px; border-top: 3px solid #68cfff; }
+.update-vergleich { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px;
+  padding: 12px 0; border-block: 1px solid var(--line); font-size: 13px; color: var(--sub); text-align: center; }
+.update-vergleich > div + div { border-left: 1px solid var(--line); }
+.update-vergleich strong { display: block; margin-top: 4px; font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
+.update-vergleich .update-online { color: #7edbff; }
+.update-stand { min-height: 3em; margin: 14px 0 0; }
+.update-card .btn { min-height: 44px; text-align: center; flex: auto; }
+@media (max-width: 420px), (max-height: 480px) {
+  .card.update-card { --pad-x: 14px; --pad-y: 14px; font-size: 14px; }
+  .update-card .update-vergleich { margin-top: 10px; padding: 8px 0; font-size: 12px; }
+  .update-card .update-vergleich strong { font-size: 15px; }
+  .update-card .menu .btn { padding: 8px 6px; font-size: 14px; }
+}
 /* (hochkant steht es unter der Karte und rückt in die Ecke, solange dort Platz ist. Wie hoch die Karte wird, hängt an der
    Schrift, am Startort und daran, ob „Voriger Stream …“ oder „Ohne Leisten spielen“ in ihr steht: Fest in der Ecke lag das
    Schild auf vielen Handys auf ihrer letzten Zeile. Code-Audit 11 R69-H5, 23.12.2026) */
 @media (orientation: portrait) {
   .screen-title { flex-direction: column; }
   .title-card { margin-bottom: 8px; }
-  .title-beta { position: static; flex: none;
+  .btn.title-beta { position: static; flex: none;
     margin: auto calc(max(14px, env(safe-area-inset-right)) - var(--scr-pad)) calc(max(14px, env(safe-area-inset-bottom)) - var(--scr-pad)) auto; }
 }
 /* (in 320 px, einem kleinen iPhone mit vergrößerter Anzeige, rollt der Titel: Unten stünde es außerhalb des Bilds, also steht
    es dort oben neben „Navi ferngesteuert“. Code-Audit 11 R68-A5, 23.12.2026) */
 @media (orientation: portrait) and (max-width: 359px) {
-  .title-beta { position: absolute; top: 98px; bottom: auto; margin: 0; }
+  .btn.title-beta { position: absolute; top: 98px; bottom: auto; margin: 0; }
 }
 /* (über 760 px Höhe ist „Mini Adam“ größer, und „Navi ferngesteuert“ beginnt tiefer: 344 × 882, ein Klapphandy von außen, und
    320 × 769. Dort stand „Beta“ in „Adam“; Code-Audit 11 R69-H2, 23.12.2026, gefunden von Codex) */
 @media (orientation: portrait) and (max-width: 359px) and (min-height: 761px) {
-  .title-beta { top: 119px; }
+  .btn.title-beta { top: 119px; }
 }
 /* (ebenso in niedrigen kleinen Fenstern, etwa dem iPhone SE in Safari, 375 × 553: Die Karte füllt sie ganz. Unten rechts lag
    das Schild auf den Zahlen, auf „Über das Spiel“ oder auf „Ohne Leisten spielen“. Code-Audit 11 R69-H4, 23.12.2026, zum Teil
    gefunden von Codex) */
 @media (max-width: 640px) and (max-height: 575px) {
-  .title-beta { position: absolute; top: 98px; bottom: auto; margin: 0; }
+  .btn.title-beta { position: absolute; top: 98px; bottom: auto; margin: 0; }
+}
+/* Auf dem iPhone ohne Vollbildknopf beginnt der Titel 15 px weiter oben. „Beta“ rückt mit,
+   sonst reicht der 44 px hohe Knopf auf „Live-Eskalationen immer woanders!“. */
+@media (orientation: portrait) and (max-width: 359px), (max-width: 480px) and (max-height: 575px) {
+  .screen-title:not(:has(> .fs-corner)) .btn.title-beta { top: 83px; }
+}
+@media (orientation: portrait) and (max-width: 359px) and (min-height: 761px) {
+  .screen-title:not(:has(> .fs-corner)) .btn.title-beta { top: 103px; }
+}
+/* Quer liegt der 44 px hohe Knopf sonst schon auf „Losfahren“ oder am unteren Rand auf „Feedback“. */
+@media (orientation: landscape) and (min-width: 481px) and (max-width: 710px) and (max-height: 640px) {
+  .btn.title-beta { top: max(68px, calc(env(safe-area-inset-top) + 52px)); bottom: auto; }
 }
 .pause-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 6px; }
 .pause-head h2 { margin: 0; }
@@ -1713,6 +1777,8 @@ body:has(.screens.active) .speicher-hinweis { display: none; }
    waren leer, und die gewählte Grafikstufe sah aus wie jede andere (Code-Audit 11 R65-A9, 23.12.2026). Balken behalten
    ihre Farben und bekommen einen Rand, Gewähltes nimmt die Auswahlfarbe des Systems. */
 @media (forced-colors: active) {
+  .load-art { opacity: 0; }
+  .load-live, .nomi-orb .eye { border: 1px solid; }
   .load-bar, .battery-bar, .akku-mini-icon, .leftlane-bar, .job-bar, .wertung-bar, .pip { forced-color-adjust: none; }
   .battery-bar, .leftlane-bar, .job-bar, .wertung-bar, .pip { outline: 1px solid CanvasText; }
   .set-row .btn.on, .album-tabs .btn.on { forced-color-adjust: none; background: Highlight; border-color: HighlightText; color: HighlightText; }

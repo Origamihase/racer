@@ -4,7 +4,7 @@
 // src/scenes/marktkauf.js zeigt sie, gesprochen wird, was in MARKT_SZENE steht (src/data-weihnachtsmarkt.js).
 //
 //   1. Texte: Zu jedem der 22 Einkäufe gibt es die Szene, mit Mitbringsel und Sätzen, die man vorlesen kann. Was gesprochen
-//      wird, schreibt der Chat nicht noch einmal.
+//      wird, schreibt der Chat nicht noch einmal. Die Zuschauer siezt Mini Adam nie.
 //   2. Parklücke: In jedem der 33 Orte, als Durchfahrt und als Startort, beginnt die Szene in der Lücke und nur dort. Der
 //      Rand sagt sie rechtzeitig an, im Ort des Navi-Ziels erst nach dem Brunnen. Zwischen den parkenden Autos kommt der
 //      Wagen hinein und wieder hinaus, ohne eines zu berühren, auch rückwärts.
@@ -14,7 +14,8 @@
 //   5. Im Spiel: Vieles ruht wie am Kaugummiautomaten, die Hupe und Taste K gehören nicht dazu, und endet der Stream
 //      mittendrin, ist nichts doppelt gebucht.
 //   6. Das Bild: In jedem Ort sieht jede Kamera, wen sie zeigen soll, im Fenster wie auf dem Handy, und niemand steht davor.
-//      Zu jedem Einkauf gibt es das Mitbringsel, und er hält es in den Händen.
+//      Redet Mini Adam mit den Zuschauern, schaut er in die Kamera; redet er mit den Leuten am Stand, sind beide im Bild und
+//      sehen sich an. Zu jedem Einkauf gibt es das Mitbringsel, und er hält es in den Händen.
 //   7. Das Sprachstudio sagt den Markt mit seiner freien Parklücke an: an jedem Markt, je Durchfahrt einmal, rechtzeitig,
 //      auch wenn noch jemand spricht. Wer dort langsam wird, hört danach noch einmal, wo er anhalten und welche Taste er
 //      drücken soll. Kein Satz beginnt, der nicht mehr stimmt, und keiner kommt zu oft.
@@ -65,10 +66,14 @@ for (const e of einkaeufe) {
     ok(false, `„${e.t}“ ohne Szene`);
     continue;
   }
-  const saetze = [...szene.rede, ['adam', szene.dazu]];
+  const saetze = [...szene.rede, ['adam', szene.dazu, 'chat']];
   ok(szene.rede.length >= 1 && szene.rede.length <= 3 && szene.rede[0][0] === 'adam', `„${e.t}“: ${szene.rede.length} Sätze vor dem Kauf, der erste von ${szene.rede[0]?.[0]}`);
-  for (const [wer, text] of saetze) {
+  for (const [wer, text, zu] of saetze) {
     ok(['adam', 'stand'].includes(wer) && VOICES[wer], `„${text}“ spricht ${wer}`);
+    // in die Kamera spricht nur er, das gilt den Zuschauern, und die duzt er; gesiezt wird nur, wer am Stand steht
+    ok(zu === undefined || (zu === 'chat' && wer === 'adam'), `„${text}“ sagt ${wer} zu ${zu}`);
+    ok(!zu || !/\b(Sie|Ihnen|Ihre[mnrs]?)\b/.test(text), `„${e.t}“: Mini Adam siezt die Zuschauer: „${text}“`);
+    ok(zu || !/\b(Chat|Partypeople)\b/.test(text), `„${e.t}“: „${text}“ gilt den Zuschauern, er sagt es aber zu den Leuten am Stand`);
     // vorlesen kann man nur Buchstaben und kleine Zahlen; im Untertitel stehen höchstens zwei Zeilen
     ok(text.length >= 3 && text.length <= 80 && !/["€%&/()„“»«]|\p{Extended_Pictographic}/u.test(text) && /[.?!…]$/.test(text), `„${text}“ lässt sich schlecht vorlesen`);
   }
@@ -579,7 +584,14 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   const { setFov } = await import('../src/main/kameras.js');
   const { mkRun, mkBegin, mkPlace, mkTick, wagenSchwenk, MK_WAGEN } = await import('../src/scenes/marktkauf.js');
   const { MITBRINGSEL, haltVon } = await import('../src/models/mitbringsel.js');
+  const { EYE_C, EYE_R, HEAD_C, STACHE_C } = await import('../src/models/adamSculpt.js');
   const { segHitsBox, fanSpot } = await import('../src/world/kit/layout.js');
+  const { stellung, stelleAuf } = await import('../src/world/kit/leben.js');
+  const { GELENK } = await import('../src/world/kit/figur.js');
+  const HA = await import('../src/world/kit/haltung.js');
+  const { leuteIn } = await import('./lib/figuren.mjs');
+  const { flaechen } = await import('./lib/ebenen.mjs');
+  const { strahl } = await import('./lib/stehwagen.mjs');
   ok([...MITBRINGSEL].sort().join() === Object.values(MARKT_SZENE).map((z) => z.ding).sort().join(), `Mitbringsel ${[...MITBRINGSEL].sort()} passen nicht zu den Einkäufen`);
 
   const camera = new PerspectiveCamera(60, 1, 0.05, 4000);
@@ -593,8 +605,8 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   const FENSTER = [['im Fenster', 1920, 1080], ['auf dem Handy', 390, 844], ['auf dem Handy quer', 844, 390]];
   const BODEN = /^(pavement|plaza|lawn)/;
   const v = new Vector3();
-  /** Beginnt die Szene in der Bucht von sec (Wagen bei s); weiter(phase, i, t): bis t Sekunden in dieser Phase. */
-  const beginne = (sec, plan, s, was = null) => {
+  /** Beginnt die Szene in der Bucht von sec (Wagen bei s), mit dem Einkauf was und den Menschen leben (kit/leben.js). */
+  const beginne = (sec, plan, s, was = null, leben = null) => {
     const S = spiel([sec], () => plan);
     const M = S.g.markt;
     S.trip.s = s;
@@ -606,6 +618,10 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     const gruppe = new Group();
     gruppe.position.z = S.trip.s - sec.s0;
     gruppe.updateMatrixWorld(true);
+    // die Menschen des Orts (kit/leben.js): Zuerst jemand anders, dann, wer an der ersten Hütte verkauft
+    const [h] = plan.markt.huetten;
+    const w = plan.items.find((it) => it.name.startsWith('adventwirt') && Math.abs(it.x - h.x) < 1 && Math.abs(it.z - h.z) < 1);
+    gruppe.leben = leben ?? { userData: { leute: [{ x: w.x + 1.2, u: -w.z, kunde: null }, { x: w.x, u: -w.z, kunde: null }] } };
     // die Fangruppe des Brunnens (kit/city.js), dort, wo sie am Navi-Ziel steht
     const platz = fanSpot(plan, city.fanExt());
     if (platz) {
@@ -632,6 +648,23 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   /** So hoch im Bild sind seine Augen. Hochkant reichen die Hinweise in den ersten Minuten bis HINWEISE herunter. */
   const augen = () => imBild(kopf(0.2))[1];
   const HINWEISE = 0.1;
+  const kopfC = new Vector3(...HEAD_C);
+  /** Seine Augen und sein Schnurrbart (Welt). */
+  const gesicht = () => [[-EYE_C[0], EYE_C[1], EYE_C[2] + EYE_R[2]], [EYE_C[0], EYE_C[1], EYE_C[2] + EYE_R[2]], STACHE_C].map((q) => mkRun.adam.head.localToWorld(new Vector3(...q).add(kopfC)));
+  /** So viele Grad geht Mini Adams Blick, von oben gesehen, an p (Welt) vorbei. */
+  const vorbei = (p) => {
+    const { head, eyes } = mkRun.adam;
+    const auge = head.localToWorld(new Vector3(0, EYE_C[1], EYE_C[2]).add(kopfC));
+    const blick = new Vector3();
+    // (uEyeGaze: wo auf dem Augapfel, als Einheitskugel gerechnet, die Pupille sitzt)
+    for (const q of eyes.material.userData.eye.uEyeGaze.value) blick.add(new Vector3(q.x / EYE_R[0], q.y / EYE_R[1], q.z / EYE_R[2]).normalize());
+    blick.transformDirection(head.matrixWorld);
+    const d = Math.atan2(blick.x, blick.z) - Math.atan2(p.x - auge.x, p.z - auge.z);
+    return Math.abs((Math.atan2(Math.sin(d), Math.cos(d)) * 180) / Math.PI);
+  };
+  const HUETTEN = new Map();
+  /** Dreiecke der Hütte h, um ihren Ursprung. */
+  const huetteVon = (h) => HUETTEN.get(h.name) ?? HUETTEN.set(h.name, flaechen(city.street.geo(h.name))).get(h.name);
   /** Grundfläche der Fangruppe, die bei p steht. */
   const fanBox = (p) => {
     const [x0, x1, z0, z1] = city.fanExt();
@@ -649,6 +682,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     for (const s of [b.s0 + 7.6, b.s1 - 9]) {
       const { S, M, gruppe, bild } = beginne(sec, plan, s);
       const zumWirt = new Vector3(wirt.x, STREET.top + 0.13 + 1.42, wirt.z).applyMatrix4(gruppe.matrixWorld);
+      const verkauft = gruppe.leben.userData.leute[1];
       /** Steht zwischen der Kamera (auge, Ort) und p (Welt) etwas im Weg? */
       const davor = (auge, p) => {
         const z = p.clone().applyMatrix4(new Matrix4().copy(gruppe.matrixWorld).invert());
@@ -669,25 +703,54 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
         const [a, f] = [imBild(kopf()), imBild(mkRun.kiste.getWorldPosition(new Vector3()))];
         ok(a && f && Math.max(...[a, f].flat().map(Math.abs)) < 0.85 && !davor(auge, kopf()).length, `${ort}, Totale ${wo}: Mini Adam bei ${a}, die Kiste bei ${f}, davor ${davor(auge, kopf())}`);
       });
-      // Mini Adam spricht: mit den Augen der Leute am Stand
+      /** Ab jetzt spricht wer, und zu wem; eine Sekunde später haben alle hingesehen. */
+      const spricht = (wer, zu) => {
+        Object.assign(M.run.satz, { wer, zu });
+        mkRun.miene = '';
+        for (let i = 0; i < 20; i++) {
+          S.step(0.05);
+          bild();
+        }
+        ok(Math.abs(verkauft.kunde?.laut - (wer === 'stand' ? 1 : 0)) < 0.01, `${ort}, es spricht ${wer}: Wer verkauft, redet mit ${verkauft.kunde?.laut}`);
+      };
+      /** Abstand der Köpfe von Mini Adam (Radius a) und dem am Stand (Radius b) im Bild, in Grad. */
+      const luft = (a, b) => {
+        const [k, d] = [kopf().sub(camera.position), zumWirt.clone().sub(camera.position)];
+        return ((k.angleTo(d) - Math.asin(a / k.length()) - Math.asin(b / d.length())) * 180) / Math.PI;
+      };
+      /** Liegt zwischen der Kamera (auge, Ort) und p (Welt) Ware oder Holz der Hütte? */
+      const ware = (auge, p) => {
+        const von = [auge.x - huette.x, auge.y - STREET.top, auge.z - huette.z];
+        const r = p.clone().sub(camera.position);
+        return strahl(huetteVon(huette), von, r.clone().normalize().toArray()) < r.length();
+      };
+      // Mini Adam spricht zu den Zuschauern: in die Kamera, sie steht zwischen ihm und den Leuten am Stand
       M.phase('rede');
       M.run.satz.los(9);
       M.run.t0 = -9;
-      S.step(0.5);
-      zeige('Mini Adam spricht', (wo, auge, hoch) => {
+      spricht('adam', 'chat');
+      zeige('Mini Adam spricht zu den Zuschauern', (wo, auge, hoch) => {
         const a = imBild(kopf());
         ok(a && Math.abs(a[0]) < 0.35 && Math.abs(a[1]) < 0.6 && !davor(auge, kopf()).length, `${ort}, er spricht ${wo}: Mini Adam bei ${a}, davor ${davor(auge, kopf())}`);
         ok(!hoch || augen() < HINWEISE, `${ort}, er spricht ${wo}: Seine Augen liegen bei ${augen().toFixed(2)}, unter den Hinweisen`);
         ok(Math.hypot(auge.x - wirt.x, auge.z - wirt.z) > 0.3, `${ort}, er spricht ${wo}: Die Kamera steckt im Kopf am Stand`);
+        ok(vorbei(camera.position) < 3, `${ort}, er spricht zu den Zuschauern ${wo}: Sein Blick geht ${vorbei(camera.position).toFixed(0)}° an ihnen vorbei`);
+      });
+      // Mini Adam spricht mit den Leuten am Stand: Beide sind im Bild, er sieht dorthin und nicht in die Kamera. Vor seinem
+      // Gesicht ist weder ihr Kopf noch die Ware
+      spricht('adam', 'stand');
+      zeige('Mini Adam spricht mit dem Stand', (wo, auge, hoch) => {
+        const [a, w] = [imBild(kopf()), imBild(zumWirt)];
+        ok(a && w && Math.abs(a[0]) < 0.62 && Math.abs(w[0]) < 0.9 && a[0] * w[0] < 0 && Math.abs(a[1]) < 0.6 && Math.abs(w[1]) < 0.6 && luft(0.2, 0.25) > 2.5, `${ort}, er spricht mit dem Stand ${wo}: Mini Adam bei ${a}, wer dort steht, bei ${w}, dazwischen ${luft(0.2, 0.25).toFixed(1)}°`);
+        ok(!davor(auge, kopf()).length && !gesicht().some((p) => ware(auge, p)) && !ware(auge, zumWirt), `${ort}, er spricht mit dem Stand ${wo}: Vor den beiden ist ${davor(auge, kopf())} oder etwas von der Hütte`);
+        ok(vorbei(zumWirt) < 3 && vorbei(camera.position) > 9, `${ort}, er spricht mit dem Stand ${wo}: Sein Blick geht ${vorbei(zumWirt).toFixed(0)}° an den Leuten dort vorbei und ${vorbei(camera.position).toFixed(0)}° an der Kamera`);
+        ok(!hoch || augen() < HINWEISE, `${ort}, er spricht mit dem Stand ${wo}: Seine Augen liegen bei ${augen().toFixed(2)}, unter den Hinweisen`);
       });
       // jemand am Stand spricht: über Mini Adams Schulter, und sein Kopf verdeckt niemanden
-      M.run.satz.wer = 'stand';
-      S.step(0.1);
+      spricht('stand', 'stand');
       zeige('Am Stand spricht jemand', (wo, auge) => {
         const w = imBild(zumWirt);
-        const [k, d] = [kopf().sub(camera.position), zumWirt.clone().sub(camera.position)];
-        const winkel = ((k.angleTo(d) - Math.asin(0.2 / k.length()) - Math.asin(0.12 / d.length())) * 180) / Math.PI;
-        ok(w && Math.max(...w.map(Math.abs)) < 0.5 && winkel > 5 && !davor(auge, zumWirt).length, `${ort}, am Stand spricht jemand ${wo}: bei ${w}, ${winkel.toFixed(1)}° neben Mini Adams Kopf, davor ${davor(auge, zumWirt)}`);
+        ok(w && Math.max(...w.map(Math.abs)) < 0.5 && luft(0.2, 0.12) > 5 && !davor(auge, zumWirt).length, `${ort}, am Stand spricht jemand ${wo}: bei ${w}, ${luft(0.2, 0.12).toFixed(1)}° neben Mini Adams Kopf, davor ${davor(auge, zumWirt)}`);
       });
       M.phase('zeigen');
       S.step(0.6);
@@ -696,14 +759,56 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
         ok(a && d && Math.abs(a[0]) < 0.35 && Math.abs(d[0]) < 0.35 && d[1] > -0.7 && a[1] < 0.75 && !davor(auge, kopf()).length, `${ort}, er zeigt es ${wo}: Mini Adam bei ${a}, das Ding bei ${d}, davor ${davor(auge, kopf())}`);
         ok(!hoch || augen() < HINWEISE, `${ort}, er zeigt es ${wo}: Seine Augen liegen bei ${augen().toFixed(2)}, unter den Hinweisen`);
       });
+      const bedient = mkRun.mensch === verkauft && !!verkauft.kunde;
       M.finish();
       mkTick();
       ok(!mkRun.on && !gruppe.children.length && wagen.adam.root.visible && !wagen.cabinLight.userData.woanders && gruppe.fans?.visible !== false, `${ort}: Nach der Szene bleibt etwas am Ort, oder die Fangruppe fehlt`);
+      ok(bedient && !verkauft.kunde && !gruppe.leben.userData.leute[0].kunde, `${ort}: Wer verkauft, bedient Mini Adam nicht oder noch nach der Szene`);
     }
   }
 
-  // Die ganze Szene, Bild für Bild: zu jedem Einkauf ein Mitbringsel, es kommt nach dem Geld und liegt in beiden Händen
+  // Wer an der Hütte steht, mit den echten Menschen des Orts (je Hüttenart einer): Solange Mini Adam einkauft, sieht er ihn
+  // an, nicht den Wagen, und winkt nicht. Danach geht es weiter wie vorher
   globalThis.window = { innerWidth: 1920, innerHeight: 1080 };
+  let winkte = 0;
+  for (const name of ['Innsbruck', 'Speyer', 'Bremen', 'Timmendorfer Strand']) {
+    const O = leuteIn(city, name, { grad: 2, winter: 'winter' });
+    const sec = abschnitt(places.find((q) => q.name === name), false);
+    const { S, M, gruppe, bild } = beginne(sec, O.plan, buchtOf(sec).s0 + 12, null, O.gruppe);
+    const w = mkRun.mensch;
+    ok(w?.art === 'adventwirt', `${name}: An der Hütte verkauft ${w?.art}`);
+    if (!w) continue;
+    /** Wohin er in 20 Sekunden höchstens an Mini Adam vorbeisieht (Grad) und wie lange er eine Hand über der Schulter hat. */
+    const sieht = () => {
+      const [h, o] = [HA.neueHaltung(), {}];
+      const adam = kopf().applyMatrix4(new Matrix4().copy(gruppe.matrixWorld).invert());
+      let [daneben, oben] = [0, 0];
+      for (let t = 0; t < 20; t += 0.25) {
+        stellung(w, t, S.trip.s - sec.s0, 0, h, o);
+        const B = stelleAuf(w, h, o, t, HA.neueGelenke());
+        const nr = GELENK.kopf * 12;
+        const d = Math.atan2(B[nr + 2], B[nr + 8]) - Math.atan2(adam.x - w.x, adam.z + w.u);
+        daneben = Math.max(daneben, Math.abs((Math.atan2(Math.sin(d), Math.cos(d)) * 180) / Math.PI));
+        if ([-1, 1].some((sx) => HA.handOrt(w.K, B, sx)[1] > w.K.yS)) oben += 0.25;
+      }
+      return [daneben, oben];
+    };
+    M.phase('rede');
+    for (const laut of [0, 1]) {
+      Object.assign(M.run.satz, { wer: laut ? 'stand' : 'adam', von: S.g.t - 1, dur: 9 });
+      bild();
+      const [daneben, oben] = sieht();
+      ok(w.kunde?.laut === laut && daneben < 12 && !oben, `${name}: Wer verkauft, sieht ${daneben.toFixed(0)}° an Mini Adam vorbei und hebt ${oben} s lang eine Hand (redet: ${w.kunde?.laut})`);
+    }
+    M.finish();
+    mkTick();
+    const [daneben, oben] = sieht();
+    ok(!w.kunde && daneben > 20, `${name}: Nach der Szene sieht, wer verkauft, noch dorthin, wo Mini Adam stand`);
+    winkte += oben;
+  }
+  ok(winkte > 0, 'Kein Verkäufer winkt dem Wagen, dann prüft das hier nichts');
+
+  // Die ganze Szene, Bild für Bild: zu jedem Einkauf ein Mitbringsel, es kommt nach dem Geld und liegt in beiden Händen
   const { sec, plan } = plaene.get('Speyer');
   for (const was of einkaeufe) {
     const { S, M, bild } = beginne(sec, plan, buchtOf(sec).s0 + 12, was);

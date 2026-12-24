@@ -8,9 +8,10 @@ import { tub } from './parts.js';
 const paar = [-1, 1];
 const { PI } = Math;
 
-function bogenwand(b, { eier, vogel }) {
+// alfeld: der Brunnen in der Ortsmitte von Alfeld. eier: zu Ostern mit grüner Girlande, Eiern und zwei Blumenkübeln
+function bogenwand(b, { alfeld, eier, vogel }) {
   const { F } = b;
-  const r = vogel ? 1.94 : eier ? 1.63 : 1.41;
+  const r = vogel ? 1.94 : alfeld ? 1.63 : 1.41;
   const h = vogel ? 2.43 : 1.67;
   F.box(0, 0.1, -0.82, 2 * r, h - 0.1, 0.39, STONE);
   F.ball(0, h, -0.82, r, STONE, { sz: 0.14 });
@@ -34,11 +35,11 @@ function bogenwand(b, { eier, vogel }) {
     });
     for (const x of [-1.23, -0.54, 0.89, 1.38]) figureAt(b, x, 2.46 + 0.46 * Math.sin(x * 4), -0.47, x, 0.51);
   } else {
-    trog(b, 0, 0.19, 2.17, 1.38, 0.69, eier ? STONE : PAL.asphalt);
-    if (eier) {
+    trog(b, 0, 0.19, 2.17, 1.38, 0.69, alfeld ? STONE : PAL.asphalt);
+    if (alfeld) {
       F.ball(0, 1.83, -0.61, 0.81, IRON, { sz: 0.13 });
       figureAt(b, 0, 1.39, -0.51, 0, 0.91);
-      for (const k of paar) tub(b, k * 1.36, 0.11, 0.89, 0.29);
+      if (eier) for (const k of paar) tub(b, k * 1.36, 0.11, 0.89, 0.29);
     } else F.box(0, 0.51, -0.57, 0.91, 1.48, 0.16, PAL.brick);
     b.at(0, 0, -0.49, 0, () => spout(b, 0, 0, 1.21, 0.69, { v: 0.83 }));
   }

@@ -61,6 +61,12 @@ const RECHTS_AB = '[ab rechts]';
 const MEME_SHARE = 0.18;
 // beim Plaudern kommt ein Satz erst wieder, wenn der Chat so viele andere aus den Vorräten nahm (knapp eine halbe Stunde)
 export const PLAUDER_RUHE = 1200;
+/**
+ * So plaudert, wer eben erst dazukommt. Das schreibt nur, von wem in diesem Stream noch nichts kam (neuerName). (Code-Audit 11
+ * R78-A5, 24.12.2026, beim Mitlesen gefunden: „Kappandramäßige Zusammenfassung bitte, bin grad erst rein“, von jemandem, der
+ * schon acht Minuten mitschrieb)
+ */
+export const GRAD_REIN = /\bbin grad (?:erst )?rein\b|\berster stream für mich\b/i;
 /** Der Satz ohne seine Stichworte: „[ab] Wir sind …“ → „Wir sind …“. */
 export const untag = (line) => (line.charCodeAt(0) === 91 ? line.slice(line.indexOf(']') + 2) : line);
 
@@ -108,8 +114,7 @@ export class StreamPart {
       this.quote.a.push(Math.round(this.airtime));
       this.quote.next += QUOTE_DT;
     }
-    const best = Math.max(500, this.save.best.viewers || 0);
-    if (!this.recordShown && this.viewers > best && this.t > 45) {
+    if (!this.recordShown && this.viewers > this.zuschauerRekord() && this.t > 45) {
       this.recordShown = true;
       this.eco.cheer('record');
       this.bot('victoria', `Neuer Zuschauerrekord: ${fmtNum(Math.round(this.viewers))} Zuschauer!`);
@@ -118,6 +123,11 @@ export class StreamPart {
       this.burst(CHAT.record, 4, 2.5);
       this.ui.toast('🏆 Neuer Zuschauerrekord!', 'good');
     }
+  }
+
+  /** Der Zuschauerrekord aller Streams bis zu diesem (ein Rekord ist es erst ab 500). */
+  zuschauerRekord() {
+    return Math.max(500, this.save.best.viewers || 0);
   }
 
   /**
@@ -203,15 +213,13 @@ export class StreamPart {
     this.trafficT -= dt;
     if (this.trafficT > 0) return;
     this.trafficT = 0.25;
-    // abseits der Autobahn fährt deren Verkehr woanders weiter: Dort überholt und bremst ihn niemand
-    if (this.offAutobahn) {
-      this.stuck = false;
-      return;
-    }
     const p = this.player;
     const ahead = this.seenAhead;
     let stuck = false;
     for (const c of this.traffic.cars) {
+      // abseits der Autobahn fährt deren Verkehr woanders weiter: Dort überholt und bremst ihn nur, wer an ihrem Ende mit
+      // ihm hinausfuhr (world/traffic.js weg)
+      if (this.offAutobahn && !c.weg) continue;
       const ds = c.s - p.s;
       if (ds > 0) {
         // eben war er noch hinter Mini Adam: Er ist vorbeigezogen
@@ -227,7 +235,8 @@ export class StreamPart {
         }
       }
     }
-    this.stuck = stuck && p.kmh < 125;
+    // (dort hält ihn niemand auf, solange er so schnell fährt, wie man darf)
+    this.stuck = stuck && p.kmh < 125 && !(this.offAutobahn && this.haeltLimit());
     if (this.stuck) this.stauT = this.t;
     if (this.stuck && this.eco.stuckT > 9 && this.t > this.stuckChatT) {
       this.stuckChatT = this.t + 25;
@@ -345,8 +354,17 @@ export class StreamPart {
     return true;
   }
 
-  /** Sammelziel erreicht: Claudia verkündet es – und dann passiert, wofür gesammelt wurde. */
+  /**
+   * Sammelziel erreicht: Claudia verkündet es – und dann passiert, wofür gesammelt wurde. In einer Szene oder einem
+   * Funkloch wartet sie, bis es vorbei ist (wie die Aktionen, ereignisse.js updateEvents), nur der Streamabbruch gehört
+   * dazu. (Code-Audit 11 R78-A16, 24.12.2026: Bezahlt ist bezahlt. Mitten in einer Folge ging die Kofferraum-Kamera an, die
+   * niemand sah, und die Ehrenrunde der Polizei Gifhorn fiel aus, wenn der Topf nicht gerade auf der Autobahn voll wurde:
+   * 12 von 24 Mal in 8 simulierten Streams.)
+   */
   finishSammel(S, sum) {
+    if (S.id !== 'abbruch' && (this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.funkloch > 0)) {
+      return void this.later(0.5, () => this.finishSammel(S, sum));
+    }
     this.sammel = null;
     this.bot('claudia', `Sammelaktion »${S.name}« geschafft: ${fmtCent(sum)} gesammelt! 🎉`);
     this.ui.toast(`🎉 Sammelaktion geschafft: ${S.name}`, 'good');
@@ -360,8 +378,13 @@ export class StreamPart {
         for (let i = 0; i < 3; i++) this.later(0.5 + i * 0.45, () => this.audio.horn());
         break;
       case 'kofferraum':
-        this.fx.trunk(7);
-        this.memes.trunk();
+        // (die Kofferraum-Kamera zeigt der Mittelbildschirm: aus der Drohne sieht man ihn nicht)
+        this.sobald('🎉 Kofferraum-Party: Sie steigt, sobald das Cockpit im Bild ist', () => {
+          if (!this.fits('[cockpit]')) return false;
+          this.fx.trunk(7);
+          this.memes.trunk();
+          return true;
+        });
         break;
       case 'abbruch':
         // Streamabbruch (memes.js): Technik kaputt, dunkel, kalt, reicht für heute – liebevoll mit dem Abspann
@@ -377,10 +400,28 @@ export class StreamPart {
       case 'frosch':
         this.flackern(3);
         break;
-      default:
-        this.callPolice('DANKE, CHAT!');
+      default: {
+        // (sie fährt nur auf der Autobahn vor, auf der er fährt, nicht in der Baustelle und nie zu zweit)
+        const seit = this.t;
+        this.sobald('🚓 Ehrenrunde der Polizei Gifhorn: Sie kommt auf der nächsten freien Autobahn', () => {
+          if (this.offAutobahn || this.bau.active || !this.callPolice('DANKE, CHAT!')) return false;
+          if (this.t - seit > 10) this.ui.toast('🚓 Jetzt kommt sie: die Ehrenrunde der Polizei Gifhorn', 'good', 'sammel', null, FRIST.jetzt);
+          return true;
+        });
         break;
+      }
     }
+  }
+
+  /**
+   * Bezahlt ist bezahlt: versuch() tut es und wird dann wahr. Geht es gerade nicht, steht hinweis am Rand, und jede
+   * Sekunde versucht er es wieder.
+   */
+  sobald(hinweis, versuch) {
+    if (versuch()) return;
+    this.ui.toast(hinweis, 'info', 'sammel', null, FRIST.neu);
+    const wieder = () => versuch() || this.later(1, wieder);
+    this.later(1, wieder);
   }
 
   /**
@@ -467,16 +508,21 @@ export class StreamPart {
     return name;
   }
 
+  /** Alle, von denen in diesem Stream schon etwas kam: ein Wort im Chat, ein Abo, eine Spende, ein Gebot. */
+  bekannte() {
+    const F = this.fans;
+    return [...this.schrieb, ...F.abos, ...F.vips, ...Object.keys({ ...F.donors, ...F.bids, ...F.gifts })];
+  }
+
   /**
-   * Ein Name für jemanden, der eben erst dazukommt (er stellt sich als neu vor, oder ein Raid bringt ihn mit): name, wenn
-   * er in diesem Stream noch nichts geschrieben, gespendet, geboten oder abonniert hat, sonst ein anderer (einmalig).
+   * Ein Name für jemanden, der eben erst dazukommt (er stellt sich als neu vor, ein Raid bringt ihn mit, oder er sagt es:
+   * GRAD_REIN, FACTS neuling): name, wenn von ihm in diesem Stream noch nichts kam (bekannte), sonst ein anderer (einmalig).
    * (Code-Audit 11 R70-A4, 23.12.2026: Der Name war nur gewürfelt. Nach einer Stunde war es in jedem vierten Fall jemand,
    * der längst schrieb – heimlich_im_buero spendete nach sechs Minuten, und nach zwölf hieß es: „heimlich im buero ist zum
    * ersten Mal dabei. Willkommen im Tesla!“)
    */
   neuerName(name = viewerName()) {
-    const F = this.fans;
-    const neu = this.einmalig(name, [...this.schrieb, ...F.abos, ...F.vips, ...Object.keys({ ...F.donors, ...F.bids, ...F.gifts })]);
+    const neu = this.einmalig(name, this.bekannte());
     this.neue.push(neu);
     return neu;
   }
@@ -493,7 +539,9 @@ export class StreamPart {
     if (!wer) return;
     this.crewT[wer.id] = minuten(CREW.knolliEvery);
     const n = Math.round(rand(R.n[0], R.n[1]) / 100) * 100;
-    this.eco.raidIn(n, R.fade);
+    // (vom Zuschauerrekord spricht das Sprachstudio danach nur, wenn es so viele noch nie waren, auch heute nicht)
+    const rekord = this.eco.viewers + n > Math.max(this.zuschauerRekord(), this.peakViewers);
+    this.eco.raidIn(n, R.fade, rekord ? 'record' : 'raid');
     this.viewers = this.eco.viewers;
     this.thank('raids', wer.name, n);
     this.bot('nora', fillTemplate(CREW_LINES.raid, { name: wer.name, n: fmtNum(n) }));
@@ -552,7 +600,8 @@ export class StreamPart {
             : chance(MEME_SHARE) ? CHAT.meme
               : this.zufriedenPool() || CHAT.ambient;
       // (ist der Wagen an einem Ort, den SkylineTV LIVE schon kennt, erinnert sich der Chat: ereignisse.js ortChat)
-      this.chat(this.ortChat() || this.plauderei(pool));
+      const satz = this.ortChat() || this.plauderei(pool);
+      this.chat(satz, GRAD_REIN.test(satz) ? this.neuerName() : undefined);
     }
     // ab und zu will jemand einen Gruß: „Wink mal!“, kurz danach winkt er (wave.js; nicht in einer Szene am Brunnen
     // oder an der Ladesäule – dort hat er anderes zu tun, der Wunsch kommt dann etwas später)
@@ -643,7 +692,7 @@ export class StreamPart {
     // gerade angekommen: nach Jubel und Ortsspenden, solange noch niemand fürs nächste Ziel bietet
     const since = this.t - this.cent5.arrivedT;
     if (since > 0.6 && since < 20 && this.roundNew) return 'ziel';
-    // Wahrzeichen am Rand und Laster voraus gibt es nur auf der Autobahn (abseits ist ihr Verkehr woanders)
+    // Wahrzeichen am Rand gibt es nur auf der Autobahn
     const lm = this.offAutobahn ? null : this.landmark;
     // Brunnen und Elsa erst, wenn der Jubel über die Sichtung durch ist – sonst rutscht das Angebot gleich wieder weg
     if (lm && lm.seen && this.t - lm.seenT > 2.5) {
@@ -652,11 +701,10 @@ export class StreamPart {
       // Elsa nur, solange sie frei in der Scheibe steht (dann steht auch ihr Hinweis da, siehe elsaView)
       if (lm.type === 'elsa' && lm.toast && d > 40) return 'elsa';
     }
-    if (!this.offAutobahn) {
-      for (const c of this.traffic.cars) {
-        const d = c.s - p.s;
-        if (c.truck && d > 25 && d < 110 && Math.abs(c.x - p.x) < 2) return 'laster';
-      }
+    // (abseits ist der Verkehr der Autobahn woanders, bis auf die Wagen, die mit abgefahren sind: xxl/mitverkehr.js)
+    for (const c of this.traffic.cars) {
+      const d = c.s - p.s;
+      if (c.truck && (!this.offAutobahn || c.weg) && d > 25 && d < 110 && Math.abs(c.x - p.x) < 2) return 'laster';
     }
     if (this.weather.level > 0.4) return 'regen';
     if (this.cent5.straightS > STRAIGHT_RUN) return 'gerade';
@@ -817,7 +865,9 @@ export class StreamPart {
 
   /**
    * Ein Job ist geschafft: Die Kanalpunkte rücken Richtung „Ja“, und höchstens zweimal je Stream fragt der Chat, ob es
-   * gilt – „Das zählt!“ (gnnqAqx1kZc 4:36–5:09).
+   * gilt – „Das zählt!“ (gnnqAqx1kZc 4:36–5:09). In einer Szene und ohne Netz fragt niemand: Dort antwortete Mini Adam nicht
+   * (adamRuf). (Code-Audit 11 R78-A28, 24.12.2026: In acht Streams zu 40 Minuten blieb eine von acht Fragen ohne Antwort. Der
+   * Job war mit der Ankunft fertig, und die Folge begann)
    */
   fiveJobDone() {
     const F = this.five;
@@ -826,9 +876,12 @@ export class StreamPart {
     F.ja = Math.min(95, F.ja + FIVE_JOBS.jaJob[0] + rnd() * (FIVE_JOBS.jaJob[1] - FIVE_JOBS.jaJob[0]));
     this.ui.jobsUhr(this.fiveStand());
     if (F.zaehlt < 2 && rnd() < 0.5) {
-      F.zaehlt++;
-      this.later(2, () => this.chat(FIVE_JOBS_TEXT.gilt[Math.floor(rnd() * FIVE_JOBS_TEXT.gilt.length)]));
-      this.later(4, () => this.adamRuf(FIVE_JOBS_TEXT.zaehlt));
+      this.later(2, () => {
+        if (F.zaehlt >= 2 || this.tv || this.charging || this.automat || this.navi.stopping || this.funkloch > 0) return;
+        F.zaehlt++;
+        this.chat(FIVE_JOBS_TEXT.gilt[Math.floor(rnd() * FIVE_JOBS_TEXT.gilt.length)]);
+        this.later(2, () => this.adamRuf(FIVE_JOBS_TEXT.zaehlt));
+      });
     }
   }
 
@@ -866,13 +919,14 @@ export class StreamPart {
    * Sekunden gewartet (wie der Sync-Code, Game.syncRuf). In einer Szene (Folge, Ladestopp, Automat) entfällt der Satz.
    * dann(d): wenn er zu sprechen beginnt (d: Dauer). weg(): wenn er nicht zu sprechen beginnt – Szene, Funkloch, zu
    * lange gewartet, Stream vorbei (fiveRuf ruft ihn dann nach, R27-G-Antwort-d). ruhe: so viele Sekunden danach spricht
-   * niemand (voiceUntil).
+   * niemand (voiceUntil). gilt(): ob der Satz noch stimmt, gefragt vor jedem Versuch und bis er zu sprechen beginnt; false:
+   * Er entfällt wie in einer Szene. Ein begonnener Satz läuft zu Ende.
    */
-  adamRuf(text, dann = null, warten = 0, weg = null, ruhe = DS.quiet) {
-    if (this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return void (weg && weg());
+  adamRuf(text, dann = null, warten = 0, weg = null, ruhe = DS.quiet, gilt = null) {
+    if ((gilt && !gilt()) || this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return void (weg && weg());
     const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
     if (laut && warten < SYNC_CODE.warten) {
-      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg, ruhe));
+      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg, ruhe, gilt));
       return;
     }
     let line = null;
@@ -881,7 +935,7 @@ export class StreamPart {
     this.studio.hush();
     // (beginnt eine Szene, während der Satz in der Sprachausgabe wartet, entfällt er dort: wortlaut null – wie
     // Game.syncRuf, Code-Audit 11 R25-M1)
-    const frei = () => !this.tv && !this.charging && !this.automat;
+    const frei = () => !this.tv && !this.charging && !this.automat && (!gilt || gilt());
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,

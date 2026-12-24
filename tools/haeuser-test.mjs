@@ -24,6 +24,9 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { composeGeo } = await import('../src/world/kit/citycore.js');
+const { SIEDLUNG } = await import('../src/world/kit/siedlung.js');
+const { SIEDLUNGSHAEUSER } = await import('../src/world/kit/siedlung-haus.js');
+const { UFERHAEUSER } = await import('../src/world/kit/uferhaus.js');
 
 // Stand vor B8 (main cd1350e, gezählt mit derselben Zählung): Mittel der Dreiecke je Haus, nah und fern (shop fern bis
 // 22.12.2026: 358; im Plattenbau bleibt die Achse mit dem Ladenzeichen ohne Loggia, Code-Audit 11 R61-D20)
@@ -103,8 +106,9 @@ const city = createCityKit(W);
 // die schlanken Hinterhäuser der Stadttiefe (B9b, town.js addHinter, haus-bau.js hinterhaus): Vor B8 gab es sie nicht,
 // also zählen sie nicht ins Budget gegen VORHER (ihr eigenes prüft stadttiefe-test); kaputte Lagen und der Index werden
 // auch bei ihnen geprüft. Ebenso die Häuser und Türme der Großstädte (24.12.2026, stadthaus.js und hochhaus.js; Budget in
-// grossstadt-test)
-const nachB8 = (name) => /^(hinter|hoch)/.test(name) || /-gross(-eck[rl])?$/.test(name);
+// grossstadt-test), die ihrer Vorstädte (siedlung.js und siedlung-haus.js; Budget in vorstadt-test) und die am Flussufer
+// (uferhaus.js, nah und fern dieselbe Form; Budget in stadtufer-test)
+const nachB8 = (name) => /^(hinter|hoch)/.test(name) || /-gross(-eck[rl])?$/.test(name) || name in SIEDLUNG || name in SIEDLUNGSHAEUSER || name in UFERHAEUSER;
 const je = {};
 for (const name of city.town.list()) {
   const kind = city.info(name).kind;

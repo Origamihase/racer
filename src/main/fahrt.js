@@ -18,6 +18,7 @@ import { mkRun, mkStop } from '../scenes/marktkauf.js';
 import { m } from '../scenes/context.js';
 import { gegenRempler } from '../game/game.js';
 import { marktzeit } from '../data-weihnachtsmarkt.js';
+import { stelleTag } from '../game/festzeit.js';
 import { aussenTemp } from '../game/zustand.js';
 import { START_MINUTEN } from '../game/tageszeit.js';
 
@@ -37,6 +38,8 @@ export function xxlStart(title) {
   const p = game.player;
   // Weihnachtsmärkte auf den Brunnenplätzen: im Titel nach der Uhr, in der Fahrt nach dem Beginn des Streams
   xxl.towns.marktzeit = marktzeit(title ? Date.now() : game.streamT);
+  // ebenso alles Festliche in den Orten: Osterkronen nur um Ostern, Lichterbögen und Weihnachtsbäume nur im Advent
+  stelleTag(title ? Date.now() : game.streamT);
   // und wie kalt es ist, davon hängt ab, was die Menschen in den Orten anhaben; nachts sind wenige unterwegs
   xxl.towns.aussen = title ? aussenTemp(Date.now(), 0) : game.aussen;
   xxl.towns.uhr = title ? START_MINUTEN : game.clock;
@@ -108,6 +111,21 @@ const szeneSiehtNicht = ({ v }) => {
   const r = v.length / 2 + 1;
   return v.group.position.distanceTo(m.camera.position) < r || !standSeen(v.group, [{ cam: m.camera }], r);
 };
+const alle = () => true;
+let folgeLief = false; // lief schon im Bild davor eine Folge BrunnenTV, von außen gesehen?
+/**
+ * Eine Folge BrunnenTV hält den Brunnenplatz leer, sonst führe einer durchs Bild oder durch die Kamera. Beginnt sie im
+ * Cockpit, springt das Bild auf den Platz (scenes/tv.js: im Schwarzen), und bei BrunnenTV Sport (tvRun.lauf) springt es
+ * immer: In diesem Bild verschwinden alle. Sonst gleitet die Kamera der Drohne hinüber: Da verschwindet jeder erst, wenn
+ * sie ihn nicht mehr sieht. Ergebnis für Gegenverkehr.folge.
+ */
+function platzFrei() {
+  const laeuft = tvRun.on && !tvRun.inside;
+  const sprung = laeuft && !folgeLief && (m.view === 'cockpit' || !!tvRun.lauf);
+  folgeLief = laeuft;
+  if (!laeuft) return null;
+  return sprung ? alle : szeneSiehtNicht;
+}
 /** Einmal pro Bild nach der Bewegung: Strecke und Navi fortschreiben, Grenzen setzen, Verkehr und Sammelsachen einordnen. */
 export function xxlStep(p, w, dt) {
   // (Orte – Gehende, Wasser –, Ankunft an der Säule und Gegenverkehr laufen auf der Weltuhr: Sie steht in der Pause wie
@@ -153,6 +171,7 @@ export function xxlStep(p, w, dt) {
   if (game.policeCar && game.policeCar.weg) game.policeCar = null;
   // Gegenverkehr abseits der Autobahn: Ein Rempler zählt nur im Spiel (wer in die Gegenspur gerät, Game.onCrash), im
   // Abspann trennt er nur (gegenRempler – sonst rollte der Tesla durch den Entgegenkommenden, Audit 11, R9-V1)
+  m.gegen.folge = platzFrei();
   const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, worldT);
   gegenRempler(game, p, gev, m.state === 'drive' && game.running);
 }

@@ -37,6 +37,7 @@ const WANDUHR = {
   'main/tabs.js': [[/now = \(\) => Date\.now\(\)/, 'Zeitstempel, die ein anderer Tab liest (Beginn des Streams, Lebenszeichen)']],
   'main/fahrt.js': [
     [/marktzeit\(title \? Date\.now\(\) : game\.streamT\)/, 'Kalender: ob im Titel Weihnachtsmärkte stehen (ein Stream hat noch nicht begonnen)'],
+    [/stelleTag\(title \? Date\.now\(\) : game\.streamT\)/, 'Kalender: was im Titel Festliches in den Orten steht (ein Stream hat noch nicht begonnen)'],
     [/title \? aussenTemp\(Date\.now\(\), 0\) : game\.aussen;/, 'Kalender: wie warm die Leute im Titel angezogen sind (ein Stream hat noch nicht begonnen)'],
   ],
   'game/game.js': [[/this\.streamT = this\.uhr \? this\.uhr\(\) : Date\.now\(\);/, 'Datum des Streams: Kalender (Winter, Album, Donnerstag)']],
@@ -128,7 +129,7 @@ const dateien = (dir) =>
     }
   };
   try {
-    const { Speech } = await import('../src/speech.js');
+    const { Speech, aussprache } = await import('../src/speech.js');
     const fall = (name, ablauf) => {
       clock.t = 0;
       clock.timers = [];
@@ -140,7 +141,8 @@ const dateien = (dir) =>
       const log = [];
       const say = (text, opts = {}) => sp.say(text, 'board', { ...opts, onDrop: () => log.push('verfällt: ' + text) });
       const erg = ablauf(sp, say);
-      const wann = (text) => engine.spoken.find((s) => s.text === text)?.t ?? null;
+      // (gesprochen wird die Lautschrift: „In 750 Metern Ausfahrt vierunddreißig.“)
+      const wann = (text) => engine.spoken.find((s) => s.text === aussprache(text))?.t ?? null;
       return { erg, log, wann, sp, name };
     };
     // a) nach einem Abbruch (Neustart, Beginn einer Folge) eine Stunde zurück: Der nächste Satz kommt sofort

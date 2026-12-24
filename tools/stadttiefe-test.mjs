@@ -127,7 +127,8 @@ for (const p of places) {
     ok(false, `${name}: keine Stadttiefe geplant`);
     continue;
   }
-  const neu = b.items.filter((it) => it.tiefe);
+  // (die Fronten an Main, Rhein und Elbe stehen schräg wie der Fluss und viel weiter außen: stadtufer-test)
+  const neu = b.items.filter((it) => it.tiefe && !it.ufer);
   ok(neu.every((it) => it.fern === true), `${name}: Stadttiefe nicht in der Fernform`);
   const alt = b.items.filter((it) => !it.tiefe && hoch(it)).map((it) => L.aabb(it.fp));
   const haeuser = neu.filter((it) => HAUS.has(city.info(it.name).kind));

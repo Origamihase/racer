@@ -168,8 +168,9 @@ const { folgeTexte, fuelle } = await import('../src/game/brunnentexte.js');
 const { INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH, wunschTexte } = await import('../src/game/rubriken.js');
 const { RAIDER } = await import('../src/game/grosse.js');
 const { places: allPlaces } = await import('../src/map/graph.js');
+const { jedesKleid } = await import('./lib/festkleider.mjs');
 const ortTexte = { omi: [], mega: [] };
-for (const p of allPlaces) {
+for (const p of jedesKleid(allPlaces)) {
   const T = folgeTexte(p);
   ortTexte.omi.push(...T.omi.map((l) => fuelle(l, T, '9.999')));
   ortTexte.mega.push(...T.mega.map((l) => fuelle(l, T, 1)).filter((l) => l.length <= 40));

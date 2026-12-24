@@ -9,7 +9,7 @@ import { albumOf, episodesByPlace } from '../album.js';
 import { mulberry32, fmtNum, shuffle } from '../../util.js';
 import { places } from '../../map/graph.js';
 import { TV } from '../../world/xxl/brunnentv.js';
-import { besonderesFor, isJubilaeum, fuelleSpezial, fanclubOf, beitreten, flagge, FANCLUB, STICKSTOFF, WASSERSPIEL, FLUSS, VALLETTA, OMI_MAX } from '../spezialfolgen.js';
+import { besonderesFor, isJubilaeum, fuelleSpezial, fanclubOf, beitreten, flagge, spracheOmi, zurNummer, FANCLUB, STICKSTOFF, WASSERSPIEL, VALLETTA } from '../spezialfolgen.js';
 
 const pickR = (list, R) => list[Math.floor(R() * list.length)];
 
@@ -48,7 +48,7 @@ export class SpezialPart {
       tv.rubrik = b.rubrik;
       this.tvLastRubrik = b.rubrik;
     }
-    Object.assign(tv, { spezial: b.spezial, sprache: b.sprache, fanclub: b.fanclub, fluss: b.fluss || '', spR: R });
+    Object.assign(tv, { spezial: b.spezial, sprache: b.sprache, fanclub: b.fanclub, spR: R });
     // die Eröffnung der Folge (liest der Gruß, wo es eine gibt): Sprachversion vor Spezial
     const er = (b.sprache && b.sprache.eroeffnung) || (b.spezial && b.spezial.eroeffnung);
     if (er) tv.eroeffnung = er;
@@ -65,7 +65,7 @@ export class SpezialPart {
 
   /** Füllwerte der Platzhalter dieser Folge. */
   spezialWerte(tv) {
-    return { ort: tv.name, n: fmtNum(tv.n), fluss: tv.fluss, m: fmtNum(fanclubOf(this.save).m) };
+    return { ort: tv.name, n: fmtNum(tv.n), m: fmtNum(fanclubOf(this.save).m) };
   }
 
   /** Die Zeile der Bauchbinde neben „Folge N“: Rubrik, Spezialfolge, Fanclub-Folge oder Sprachversion. */
@@ -116,7 +116,7 @@ export class SpezialPart {
       }
       return false;
     }
-    const a = fuelleSpezial(pickR(src.chat, R), w);
+    const a = fuelleSpezial(pickR(zurNummer(src, src.chat, tv.n), R), w);
     this.later(1.2 + R(), () => this.chat(a, viewerNameAt(Math.floor(R() * 9973))));
     // (eine Spezialfolge in einer Sprachversion: der Chat sagt zu beidem etwas)
     if (tv.spezial && tv.sprache) {
@@ -171,12 +171,9 @@ export class SpezialPart {
     const R = tv.spR;
     if (!R) return null;
     const w = this.spezialWerte(tv);
-    const from = tv.spezial ? tv.spezial.omi : tv.fanclub ? (tv.gruendung ? FANCLUB.omiGruendung : FANCLUB.omi) : tv.sprache ? tv.sprache.omi : null;
+    const from = tv.spezial ? zurNummer(tv.spezial, tv.spezial.omi, tv.n) : tv.fanclub ? (tv.gruendung ? FANCLUB.omiGruendung : FANCLUB.omi) : tv.sprache ? spracheOmi(tv.sprache, places[tv.place]) : null;
     if (!from) return null;
-    const all = from.map((l) => fuelleSpezial(l, w));
-    // (der Fluss-Spezial nimmt den ersten, der kurz genug ist; sonst einer nach Zufall)
-    if (tv.spezial === FLUSS) return all.find((l) => l.length <= OMI_MAX) ?? all[all.length - 1];
-    return this.tvFresh(all, R);
+    return this.tvFresh(from.map((l) => fuelleSpezial(l, w)), R);
   }
 
   /** Der Name im Chat gehört einem Mitglied des Fanclubs: sein Abzeichen (sonst null). */

@@ -39,7 +39,7 @@ const PLANEN = 12;
 const KENNZEICHEN_BAU = KENNZEICHEN.slice(0, 16).map((k) => k.t);
 // Anteil der Pkw mit Aufkleber auf der Heckscheibe und bis wohin er sich zeichnet (m; mit dem Zoom weiter): Auf 70 m ist
 // er 13 Bildpunkte breit
-export const KLEBER = { anteil: 0.45, weit: 70 };
+export const KLEBER = { anteil: 0.10, weit: 70 };
 // Lackfarben, auf die der Aufkleber vom blauen Wagen passt
 const BLAU = [0x2f5fa8, 0x4aa3d8, 0x7fc8e8];
 /** Passt der Aufkleber a (data-aufschriften.js) zu einem Wagen in dieser Farbe mit diesem Kennzeichen? */
@@ -592,7 +592,7 @@ export class Vehicle {
   /**
    * Neue Aufschriften, wenn der Wagen in den Verkehr kommt (world/traffic.js und world/xxl/gegenverkehr.js acquire):
    * Kennzeichen, dazu Plane und Heckportal des Sattelzugs, Tafel des Transporters (in der Farbe der Firma) oder des
-   * Wohnmobils, Aufkleber auf fast jeder zweiten Heckscheibe. Polizei, Schwertransport und sein Begleitfahrzeug behalten
+   * Wohnmobils, Aufkleber auf etwa jeder zehnten Heckscheibe. Polizei, Schwertransport und sein Begleitfahrzeug behalten
    * ihre. Gewürfelt im eigenen Bereich „beschriftung“ (zufall.js).
    */
   neuBeschriften() {

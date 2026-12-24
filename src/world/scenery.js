@@ -21,19 +21,29 @@ import { PAL } from './kit/palette.js';
 import { zeichneBanner } from './kit/schilder.js';
 import { frei } from './kit/stil.js';
 import { bakenBetween, gelbRand, gelbLeit, gelbDecke, bauStil, BAU_FARBE } from './baustelle-plan.js';
-import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
-import { CROPS } from './xxl/fieldplan.js';
+import { fieldTexture } from './xxl/fieldtex.js';
+import { CROPS, bestandVon, bestelle, frucht } from './xxl/flur.js';
+import { WIESEN, wiesenplan } from './xxl/weide.js';
+import { feldFlaechen } from './xxl/feldbau.js';
 import { BESTAENDE, auswahl, dahinter, garten, pflanze, straeucher } from './xxl/bestand.js';
 import { GEGENDEN, waehle } from './xxl/gegend.js';
-import { OHNE_SCHATTEN, PFLANZEN, luft, pflanzGeo, schwer, wechsel } from './xxl/pflanzen.js';
+import { FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
 import { BACK, LAYER } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
 import { schriftNeu, schriftTextur } from '../schrift.js';
 
 export const SEG = 100;
 // Äcker neben der Autobahn (XXL, wo die Karte Ackerland zeigt): Felder in Zellen längs der Strecke (Länge FC.len mit
-// festem Zufall, über Abschnittsgrenzen hinweg), zwei Reihen tief, ab x0 von der Fahrbahnmitte; Raine dazwischen
-const FC = { len: 140, jit: 0.4, rain: 3, x0: [37, 19], depth: [55, 130], quads: 900 };
+// festem Zufall, über Abschnittsgrenzen hinweg), zwei Reihen tief, ab x0 von der Fahrbahnmitte; Raine dazwischen. Was
+// darauf wächst, sagt die Gegend (xxl/flur.js). weit: So viel der Reihen am Rand, die an der Landstraße einzeln stehen,
+// stehen hier einzeln; schritt, quer: Stützweite der Flächen; probe: alle so viel Meter wird gefragt, ob es hoch stehen darf.
+// Wo die Karte Grünland zeigt, liegen in denselben Zellen Weiden und Wiesen (xxl/weide.js), nur eine Reihe tief (weide),
+// die Zelle mindestens weideLen lang
+const FC = { len: 140, jit: 0.4, rain: 3, x0: [37, 19], depth: [55, 130], weide: [45, 75], weideLen: 45, quads: 900, weit: 0.6, schritt: 10, quer: 20, probe: 10, tafeln: 23 };
+// Wo nichts hoch stehen darf (fremdes Gebiet, Überführung, Rasthof), liegt der Acker flach wie eine Saat, die Weide leer
+const FLACH = CROPS.map((C) => ({ ...C, h: 0, vorn: 0, art: null, ballen: false }));
+const LEER = Object.fromEntries(Object.entries(WIESEN).map(([name, C]) => [name, { ...C, leer: true }]));
+const flachVon = (f) => (f.wiese ? LEER[f.wiese] : FLACH[f.crop]);
 const fhash = (i, j) => {
   let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(j + 0x632be5ab, 0xc2b2ae35);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
@@ -49,8 +59,12 @@ const SUB = Math.round(SEG / ROW);
 // So viele Pflanzen einer Art haben in einem Abschnitt Platz, beide Seiten zusammen; was darüber hinausginge, wächst nicht
 // (tools/gegenden-test.mjs zählt über alle Autobahnen der Karte nach)
 const PLAETZE = {
-  conifer: 400, kiefer: 260, buche: 260, birke: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 40, obst: 40, kopfweide: 40,
+  conifer: 400, kiefer: 260, buche: 260, birke: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 220, obst: 160, kopfweide: 40,
   bush: 180, fern: 160, heide: 160, schilf: 120, roeschen: 130, stumpf: 90, fels: 80, felsturm: 14, polter: 12, house: 34, roof: 34,
+  halme: 90, bluete: 90, mais: 110, sonnenblume: 110, rebe: 260, hopfen: 170, kraut: 220, kohl: 220, lavendel: 200, tulpe: 250, damm: 270, kuerbis: 220, ballen: 90,
+  // Weiden: Zäune, Heu, Blumen und Tiere (jede Herde ein paar Tiere)
+  blumen: 135, latten: 150, draht: 120, litze: 120, bretter: 160, stangen: 210, zickzack: 160, mauer: 210, heumandl: 100, heuwand: 100, schober: 20, heustadel: 4,
+  ...Object.fromEntries(TIERE.map((n) => [n, n === 'storch' ? 4 : 18])),
 };
 // Der Wald reicht so weit (m) neben die Autobahn; die ersten TIEFE Meter wachsen Reihe für Reihe wie an der Landstraße
 const WALD = 120;
@@ -145,7 +159,7 @@ function damTop(u) {
  * Stehen Damm oder Weg einer Überführung an (x, dz) (dz quer zur Brückenmitte), mit m Metern Rand? Unter der Platte
  * zählt nur, was die Dämme selbst überdecken.
  */
-function onBridgeLand(x, dz, m) {
+export function onBridgeLand(x, dz, m) {
   const u = x > MEDIAN_X ? x - BRIDGE.face : ONCOMING(BRIDGE.face) - x;
   if (u < -m || u > BRIDGE.end + m) return false;
   const a = Math.abs(dz);
@@ -304,7 +318,7 @@ function wayStrip(st) {
   return g.toNonIndexed();
 }
 
-const OHNE_KARTE = { wald: BESTAENDE.mischwald, gegend: GEGENDEN.mitte };
+const OHNE_KARTE = { wald: BESTAENDE.mischwald, gegend: GEGENDEN.mitte, key: 'mitte' };
 const HOUSE_COLORS = PAL.wall;
 const ROOF_COLORS = PAL.roof;
 
@@ -356,8 +370,8 @@ export class Scenery {
     // 'feld' | 'wiese' oder null (keine Daten: dann Zufall wie früher), undefined (dort ist noch keine Strecke geplant). Wald und Dörfer stehen so, wie das Navi sie zeigt.
     this.coverKind = null;
     this.kindCache = new Map();
-    // XXL: Gegend und Waldbestand neben der Autobahn (world/xxl/gegend.js, bestand.js): bestand(s, side) → { wald, gegend }
-    // (Einträge aus BESTAENDE und GEGENDEN). Ohne die Welt steht überall der Mischwald aus der Mitte.
+    // XXL: Gegend und Waldbestand neben der Autobahn (world/xxl/gegend.js, bestand.js): bestand(s, side) → { wald, gegend,
+    // key } (Einträge aus BESTAENDE und GEGENDEN, key: der Name der Gegend). Ohne die Welt steht überall der Mischwald aus der Mitte.
     this.bestand = null;
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
@@ -401,7 +415,7 @@ export class Scenery {
   }
 
   /** Netz und Vorrat einer Art (PLAETZE je Abschnitt). mat: eigenes Material, sonst Wind oder festes je nach Art. */
-  artAnlegen(name, geo, mat = null) {
+  artAnlegen(name, geo, mat = TIERE.includes(name) ? tierStoff() : null) {
     const { plant, fest } = this.stoffe;
     const wiegt = PFLANZEN.includes(name);
     const cap = PLAETZE[name];
@@ -410,7 +424,7 @@ export class Scenery {
     mesh.name = 'Rand:' + name;
     mesh.frustumCulled = false;
     mesh.castShadow = !OHNE_SCHATTEN.has(name);
-    if (mesh.castShadow) mesh.layers.enable(FAR_LAYER);
+    if (mesh.castShadow && !NAHER_SCHATTEN.has(name)) mesh.layers.enable(FAR_LAYER);
     mesh.receiveShadow = !wiegt;
     mesh.setColorAt(0, new THREE.Color(1, 1, 1));
     mesh.count = 0;
@@ -633,12 +647,13 @@ export class Scenery {
       for (const f of fields) if (x > f[0] - r && x < f[1] + r && ss > f[2] - r && ss < f[3] + r) return true;
       return false;
     };
-    const put = (name, x, y, z, scale, rotY, color, sx, sy, sz) => {
+    // (feld: gehört auf den Acker; wo der hoch stehen darf, ist schon entschieden)
+    const put = (name, x, y, z, scale, rotY, color, sx, sy, sz, feld = false) => {
       const def = this.art(name);
       const n = counts[name] ?? 0;
       if (n >= def.cap) return false;
-      if (this.keepOut && this.keepOut(x, -z)) return false;
-      if (fields.length && name !== 'house' && name !== 'roof' && inFields(x, z, 2.5)) return false;
+      if (!feld && this.keepOut && this.keepOut(x, -z)) return false;
+      if (!feld && fields.length && name !== 'house' && name !== 'roof' && inFields(x, z, 2.5)) return false;
       counts[name] = n + 1;
       q.setFromAxisAngle(up, rotY);
       sc.set(sx ?? scale, sy ?? scale, sz ?? scale);
@@ -659,10 +674,10 @@ export class Scenery {
 
     // Was über die Fahrbahn reicht (keine Brücken über die Fahrbahn an Knotenpunkten); die Überführung nur, wo ihre
     // Dämme und Wege auf eigenem Gebiet liegen
-    const cross = !this.noCross || !this.noCross(s0 - 60, s0 + SEG + 60);
+    const cross = this.kreuzt(k);
     const furn = this.furniture(k);
     const zb = z0 - 50;
-    const bridge = furn === 'bridge' && cross && this.bridgeFits(-zb);
+    const bridge = this.ueberfuehrung(k);
 
     // Ein Baum oder Strauch der Gegend bei (x, z), Maßstab k0 … k1; arten: { Art: Gewicht } (bestand.js ART). wiegt: was
     // so gepflanzt ist, in Bäumen des alten Mischwalds (pflanzen.js schwer)
@@ -805,7 +820,16 @@ export class Scenery {
         }
       }
     }
-    if (fields.length) this.buildFields(slot, fields);
+    if (fields.length) {
+      // Wo auf den Äckern nichts hoch stehen darf: auf fremdem Gebiet (keepOut), auf Dämmen und Wegen einer Überführung, an
+      // einem bestellten Ort. Die Nachbarn fragen dasselbe Feld und müssen dasselbe hören, auch zu dieser Überführung
+      const orte = this.requests.filter((r) => Math.abs(r.s - s0 - SEG / 2) < 500).map((r) => this.plantFree(r)).filter(Boolean);
+      const bruecken = [k - 2, k - 1, k, k + 1, k + 2].filter((j) => this.ueberfuehrung(j)).map((j) => (j + 0.5) * SEG);
+      const hoch = (x, s) => !(this.keepOut && this.keepOut(x, s)) && !bruecken.some((sb) => onBridgeLand(x, s - sb, 8)) && !orte.some((o) => o(x, -s));
+      this.buildFields(slot, fields, hoch, (art, x, s, rot, [sx, sy, sz], rgb, y) => {
+        put(art, x, y, -s, 1, rot, rgb.reduce((h, c) => h * 256 + Math.round(c * 255), 0), sx, sy, sz, true);
+      });
+    }
     // Lärmschutzwand am Dorf (mit Lücken vor Wahrzeichen)
     if (this.hasWall(k) && cross) this.buildWall(slot);
 
@@ -872,44 +896,70 @@ export class Scenery {
     this.instDirty = true;
   }
 
+  /** Was die Karte neben dem Abschnitt k auf der Seite side an offenem Land zeigt: 'feld', 'wiese' oder null (Wald, Dorf). */
+  flurArt(k, side) {
+    const art = k >= 0 ? this.kinds(k)[side > 0 ? 1 : 0] : null;
+    return (art === 'feld' || art === 'wiese') && !this.villageSide(k) ? art : null;
+  }
+
   /**
-   * Äcker im Abschnitt k: je Seite mit Ackerland (kinds) die Feldzellen, die ihn berühren, auf ihn zugeschnitten, in
-   * zwei Reihen quer zur Straße: [[x0, x1, s0, s1, Feldfrucht, längs]]. Rein aus Zahlen (fester Zufall je Zelle), so
-   * passen die Stücke zweier Abschnitte aneinander.
+   * Äcker und Weiden im Abschnitt k: je Seite mit offenem Land (flurArt) die Zellen, die ihn berühren, Äcker in zwei Reihen
+   * quer zur Straße: [[x0, x1, s0, s1, Feld]], auf den Abschnitt zugeschnitten. Feld (flur.js) = { side, s0, s1, d0, d1,
+   * along, hinten } mit crop oder den Angaben aus weide.js wiesenplan reicht so weit wie das ganze Feld. Rein aus Zahlen
+   * (fester Zufall je Zelle), so passen die Stücke zweier Abschnitte aneinander.
    */
   planFields(k) {
     const out = [];
-    const kinds = this.kinds(k);
     const s0 = k * SEG;
     const s1 = s0 + SEG;
-    if (this.villageSide(k)) return out;
     for (const side of [-1, 1]) {
-      if (kinds[side > 0 ? 1 : 0] !== 'feld') continue;
+      const art = this.flurArt(k, side);
+      if (!art) continue;
       const sd = side > 0 ? 1 : 2;
       let i = Math.floor(s0 / FC.len) - 1;
       while (fcEdge(i + 1) <= s0) i++;
       for (; fcEdge(i) < s1; i++) {
-        const a = Math.max(s0, fcEdge(i) + FC.rain / 2);
-        const b = Math.min(s1, fcEdge(i + 1) - FC.rain / 2);
-        if (b - a < 0.5) continue;
+        // die ganze Zelle, so weit das Ackerland oder das Grünland reicht
+        let a = fcEdge(i) + FC.rain / 2;
+        let b = fcEdge(i + 1) - FC.rain / 2;
+        if (b <= s0 || a >= s1) continue;
+        for (let q = k; q * SEG > a; q--) if (this.flurArt(q - 1, side) !== art) a = q * SEG;
+        for (let q = k + 1; q * SEG < b; q++) if (this.flurArt(q, side) !== art) b = q * SEG;
+        const { key } = this.umgebung((a + b) / 2, side);
         const x0 = FC.x0[side > 0 ? 1 : 0] + fhash(i, sd * 11) * 4;
-        const d1 = FC.depth[0] + fhash(i, sd * 13) * (FC.depth[1] - FC.depth[0]);
-        const d2 = FC.depth[0] + fhash(i, sd * 17) * (FC.depth[1] - FC.depth[0]);
-        const crop = (r) => {
-          let w = r * CROPS.reduce((q, c) => q + c.w, 0);
-          for (let c = 0; c < CROPS.length; c++) if ((w -= CROPS[c].w) <= 0) return c;
-          return 0;
-        };
-        const rows = [[x0, x0 + d1, crop(fhash(i, sd * 19)), fhash(i, sd * 23) < 0.6]];
-        if (fhash(i, sd * 29) < 0.75) rows.push([x0 + d1 + FC.rain, x0 + d1 + FC.rain + d2, crop(fhash(i, sd * 31)), fhash(i, sd * 37) < 0.6]);
-        for (const [n0, n1, c, along] of rows) {
-          const xa = Math.min(side * n0, side * n1);
-          const xb = Math.max(side * n0, side * n1);
-          for (const [p, q] of this.dry(xa, xb, a, b)) out.push([xa, xb, p, q, c, along, i * 2 + (n0 > x0 ? 1 : 0)]);
+        for (const feld of art === 'feld' ? this.ackerzelle(i, sd, x0, key) : this.weidezelle(i, sd, x0, key, a, b)) {
+          const xa = Math.min(side * feld.d0, side * feld.d1);
+          const xb = Math.max(side * feld.d0, side * feld.d1);
+          for (const [p, q] of this.dry(xa, xb, a, b)) {
+            // (auch den schmalsten Rest: In ihm liegen die Wand am Ende des Felds und der Querzaun der Weide)
+            if (p < s1 && q > s0) out.push([xa, xb, Math.max(p, s0), Math.min(q, s1), { side, ...feld, s0: p, s1: q }]);
+          }
         }
       }
     }
     return out;
+  }
+
+  /** Die ein, zwei Äcker hintereinander in der Zelle i ab x0; sd: Samen der Seite, key: Gegend. */
+  ackerzelle(i, sd, x0, key) {
+    const d1 = FC.depth[0] + fhash(i, sd * 13) * (FC.depth[1] - FC.depth[0]);
+    const d2 = FC.depth[0] + fhash(i, sd * 17) * (FC.depth[1] - FC.depth[0]);
+    const rows = [[x0, x0 + d1, 19, 23]];
+    if (fhash(i, sd * 29) < 0.75) rows.push([x0 + d1 + FC.rain, x0 + d1 + FC.rain + d2, 31, 37]);
+    return rows.map(([n0, n1, r0, r1]) => {
+      const crop = frucht(key, fhash(i, sd * r0));
+      return { d0: n0, d1: n1, crop, along: fhash(i, sd * r1) >= CROPS[crop].quer, hinten: n0 > x0 };
+    });
+  }
+
+  /** Die Weide oder Wiese in der Zelle i zwischen a und b ab x0, oder keine (offene Wiese, zu kurzes Stück). */
+  weidezelle(i, sd, x0, key, a, b) {
+    if (b - a < FC.weideLen) return [];
+    let n = 0;
+    const plan = wiesenplan(key, () => fhash(i, sd * [41, 43, 47, 53, 59][n++]), 'ab', a);
+    if (!plan) return [];
+    const d1 = x0 + FC.weide[0] + fhash(i, sd * 61) * (FC.weide[1] - FC.weide[0]);
+    return [{ d0: x0, d1, along: fhash(i, sd * 67) >= WIESEN[plan.wiese].quer, hinten: false, ...plan }];
   }
 
   /** Die Stücke von [a, b] (Strecke), auf denen ein Acker quer von xa bis xb nicht über Wasser oder Aue läge (wet). */
@@ -932,20 +982,51 @@ export class Scenery {
     return out;
   }
 
-  /** Die Äcker eines Abschnitts als eine Fläche (gebogen wie alles: alle 10 m längs, alle 20 m quer eine Stütze). */
-  buildFields(slot, fields) {
+  /**
+   * Das Feld f zwischen a und b, zerlegt in Stücke, auf denen es hoch stehen darf (hoch(x, s)), und solche, auf denen es
+   * flach bleibt (eine Weide: leer): [[a, b, Feld, Frucht]]. Ein Stück ist am Ende des Felds oder an einer solchen Grenze zu Ende (dort
+   * bekommt es eine Wand), nicht an der Grenze des Abschnitts. Gefragt wird immer für das ganze Feld und an denselben
+   * Stellen, alle FC.probe Meter längs und FC.quer Meter quer, erst hinter den Tafeln am Rand (FC.tafeln): So sind sich zwei
+   * Nachbarn über jede Grenze einig, und eine Rampe mitten im Acker fällt nicht durch (samt Abstand ist sie über 25 m breit).
+   */
+  feldStuecke(f, a, b, hoch) {
+    const C = bestandVon(f);
+    if (!C.h && !C.art && !C.ballen && !C.wiese) return [[a, b, f, C]];
+    const von = Math.max(f.d0, FC.tafeln);
+    const n = Math.max(1, Math.ceil((f.d1 - von) / FC.quer));
+    const offen = (s) => {
+      for (let i = 0; i <= n; i++) if (!hoch(f.side * (von + ((f.d1 - von) * i) / n), s)) return false;
+      return true;
+    };
+    const out = [];
+    let i = Math.floor(f.s0 / FC.probe);
+    let vorn = offen(i * FC.probe);
+    for (; i * FC.probe < f.s1; i++) {
+      const hinten = offen((i + 1) * FC.probe);
+      const darf = vorn && hinten;
+      vorn = hinten;
+      const l = out[out.length - 1];
+      if (l && l.darf === darf) l.b = (i + 1) * FC.probe;
+      else out.push({ a: l ? l.b : f.s0, b: (i + 1) * FC.probe, darf });
+    }
+    out[out.length - 1].b = f.s1;
+    return out.filter((r) => r.b > a && r.a < b).map((r) => [Math.max(a, r.a), Math.min(b, r.b), { ...f, s0: r.a, s1: r.b, saat: f.s0 }, r.darf ? C : flachVon(f)]);
+  }
+
+  /**
+   * Die Äcker und Weiden eines Abschnitts als ein Netz, Flächen und Seiten (xxl/feldbau.js), und was auf ihnen steht:
+   * put(art, x, s, rot, [sx, sy, sz], rgb, y). hoch(x, s): Dort darf etwas in die Höhe wachsen.
+   */
+  buildFields(slot, fields, hoch, put) {
     const m = this.acquire('fields', () => {
       const geo = new THREE.BufferGeometry();
       const nv = FC.quads * 4;
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3).setUsage(THREE.DynamicDrawUsage));
-      geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
-      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nv * 2), 2).setUsage(THREE.DynamicDrawUsage));
-      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nv * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      for (const [name, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) {
+        geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(nv * n), n).setUsage(THREE.DynamicDrawUsage));
+      }
       const idx = new Uint32Array(FC.quads * 6);
       for (let q = 0; q < FC.quads; q++) idx.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6);
       geo.setIndex(new THREE.BufferAttribute(idx, 1));
-      const nrm = geo.attributes.normal;
-      for (let v = 0; v < nv; v++) nrm.setXYZ(v, 0, 1, 0);
       const mesh = new THREE.Mesh(geo, this.mats.field);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
@@ -953,9 +1034,7 @@ export class Scenery {
       return mesh;
     });
     const geo = m.geometry;
-    const P = geo.attributes.position;
-    const U = geo.attributes.uv;
-    const C = geo.attributes.color;
+    const { position: P, normal: N, uv: U, color: F } = geo.attributes;
     const col = new THREE.Color();
     // (Audit 8, Befund TW1, 16.12.2026) Die Fläche steht am Anfang ihres Abschnitts, ihre Ecken liegen relativ dazu,
     // die Texturkoordinaten längs um ganze Kacheln zurückgezogen (die Textur wiederholt sich: dasselbe Bild). Vorher
@@ -964,38 +1043,26 @@ export class Scenery {
     const s0 = slot.k * SEG;
     m.position.z = -s0;
     let q = 0;
-    for (const [x0, x1, a, b, c, along, id] of fields) {
-      const cr = CROPS[c];
-      const u0 = Math.floor(s0 / cr.row);
-      const v0 = Math.floor(s0 / FIELD_V);
-      const j = fhash(id, 41);
-      col.setRGB(cr.rgb[0] * (0.92 + j * 0.14), cr.rgb[1] * (0.92 + j * 0.12), cr.rgb[2] * (0.94 + j * 0.1), THREE.SRGBColorSpace);
-      const ns = Math.max(1, Math.ceil((b - a) / 10));
-      const nx = Math.max(1, Math.ceil((x1 - x0) / 20));
-      for (let iz = 0; iz < ns; iz++) {
-        for (let ix = 0; ix < nx; ix++) {
-          if (q >= FC.quads) break;
-          const sA = a + ((b - a) * iz) / ns;
-          const sB = a + ((b - a) * (iz + 1)) / ns;
-          const xA = x0 + ((x1 - x0) * ix) / nx;
-          const xB = x0 + ((x1 - x0) * (ix + 1)) / nx;
-          const corners = [[xA, sA], [xB, sA], [xB, sB], [xA, sB]];
-          for (let v = 0; v < 4; v++) {
-            const [x, ss] = corners[v];
-            const vi = q * 4 + v;
-            P.setXYZ(vi, x, -0.02, -(ss - s0));
-            const d = Math.abs(x);
-            U.setXY(vi, along ? d / cr.row : ss / cr.row - u0, along ? ss / FIELD_V - v0 : d / FIELD_V);
-            C.setXYZ(vi, col.r, col.g, col.b);
+    for (const [, , p0, p1, feld] of fields) {
+      for (const [a, b, f, C] of this.feldStuecke(feld, p0, p1, hoch)) {
+        feldFlaechen(f, C, a, b, { bezug: s0, schritt: FC.schritt, quer: FC.quer, weit: FC.weit }, (ecken, farben, us, v, n) => {
+          if (q >= FC.quads) return;
+          for (let i = 0; i < 4; i++) {
+            const vi = q * 4 + i;
+            const [d, s, y] = ecken[i];
+            P.setXYZ(vi, f.side * d, y, -(s - s0));
+            N.setXYZ(vi, ...n);
+            U.setXY(vi, us[i], v);
+            col.setRGB(...farben[i], THREE.SRGBColorSpace).toArray(F.array, vi * 3);
           }
           q++;
-        }
+        });
+        // (Weiden: ohne Gatter, zur Autobahn führt keins, und mit Bäumen so groß wie im Wald daneben)
+        bestelle(f, C, a, b, (art, d, s, rot, mass, rgb, y) => put(art, f.side * d, s, rot, mass, rgb, y), { weit: FC.weit, wuchs: WUCHS, tor: false });
       }
     }
     geo.setDrawRange(0, q * 6);
-    P.needsUpdate = true;
-    U.needsUpdate = true;
-    C.needsUpdate = true;
+    for (const attr of [P, N, U, F]) attr.needsUpdate = true;
     slot.items.push(m);
   }
 
@@ -1048,6 +1115,16 @@ export class Scenery {
     if (k % 13 === 7) return 'gantry';
     if (k % 23 === 15) return 'bridge';
     return null;
+  }
+
+  /** Darf im Abschnitt k etwas über die Fahrbahn reichen (kein Knotenpunkt in der Nähe)? */
+  kreuzt(k) {
+    return !this.noCross || !this.noCross(k * SEG - 60, (k + 1) * SEG + 60);
+  }
+
+  /** Steht in der Mitte des Abschnitts k eine Überführung? */
+  ueberfuehrung(k) {
+    return this.furniture(k) === 'bridge' && this.kreuzt(k) && this.bridgeFits((k + 0.5) * SEG);
   }
 
   /** Liegen Dämme und Wege einer Überführung bei Strecke s ganz auf eigenem Gebiet (keepOut)? */
@@ -1263,11 +1340,12 @@ export class Scenery {
     };
   }
 
-  /** Bäume, Sträucher und was sonst am Rand steht, im Abschnitt k: fn(x, s, Maßstab der Breite, Art). */
+  /** Bäume, Sträucher und was sonst am Rand steht (nichts, was auf Äcker und Weiden gehört), im Abschnitt k: fn(x, s, Maßstab der Breite, Art). */
   pflanzen(k, fn) {
     const slotIdx = ((k % NSLOTS) + NSLOTS) % NSLOTS;
     if (this.slots[slotIdx].k !== k) return;
     for (const name of this.gewachsen()) {
+      if (FLUR.has(name)) continue;
       const { mat, cap } = this.inst[name];
       for (let i = slotIdx * cap; i < (slotIdx + 1) * cap; i++) {
         const o = i * 16;

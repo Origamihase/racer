@@ -472,16 +472,66 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   const net = /\bfetch\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|window\.open\(|navigator\.share/;
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : f.name.endsWith('.js') ? [join(d, f.name)] : []));
   const files = walk(fileURLToPath(new URL('../src', import.meta.url)));
-  // Einzige Ausnahme (Besitzer, 19.12.2026): src/verena.js fragt in ruhigen Momenten, ob Verena auf Twitch live ist –
+  // Ausnahmen auf Wunsch des Besitzers: die eigene Startseite zum Update (unten) und src/verena.js fragt in ruhigen Momenten, ob Verena auf Twitch live ist –
   // ein GET an eine feste Adresse, ohne Cookies, ohne Herkunft, ohne Inhalt. Es geht nichts vom Spieler hinaus.
   const VERENA_JS = join('src', 'verena.js');
-  const talk = files.filter((f) => net.test(readFileSync(f, 'utf8')) && !f.endsWith(VERENA_JS));
+  const UPDATE_JS = join('src', 'ui', 'update.js');
+  const talk = files.filter((f) => net.test(readFileSync(f, 'utf8')) && !f.endsWith(VERENA_JS) && !f.endsWith(UPDATE_JS));
   ok(files.length > 50 && !talk.length, `das Spiel spricht mit dem Netz: ${talk.join(', ')}`);
   const v = src('src/verena.js');
   const rufe = [...v.matchAll(/\bfetch\(([^)]*)\)/g)].map((x) => x[1]);
   ok(rufe.length === 1 && /^VERENA\.url, \{ cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ab\?\.signal \}$/.test(rufe[0]),
     `verena.js: Weg ins Netz nur als GET an VERENA.url ohne Cookies und Herkunft (${rufe.join(' · ')})`);
   ok(!/sendBeacon|XMLHttpRequest|WebSocket|EventSource|window\.open\(|navigator\.share|method:|body:/.test(v), 'verena.js: sendet mehr als eine Frage');
+}
+
+// ---------- „Beta“ im Titel (24.12.2026): Nur nach Bestätigung die eigene Seite frisch holen ----------
+{
+  const { pruefeUpdate, versionsText } = await import('../src/ui/update.js');
+  const code = src('src/ui/update.js');
+  ok((code.match(/\bfetch\(/g) || []).length === 1 && !/sendBeacon|XMLHttpRequest|WebSocket|EventSource|window\.open\(|navigator\.share|method:|body:/.test(code), 'Update: nur ein GET zur eigenen Seite');
+  const vorher = { location: globalThis.location, fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
+  const url = 'https://spiel.invalid/racer/index.html?debug';
+  const seite = src('docs/index.html');
+  const marke = (v) => seite.replace("s.src = 'game.js'", "s.src = 'game.js?v=" + v + "'").replace('href="style.css"', 'href="style.css?v=' + v + '"');
+  const alt = 'abcd123';
+  const neu = '123abcd';
+  const stand = alt + ' 2026-12-24T11:29:00Z';
+  ok(versionsText('dev', stand) === 'Unbekannt' && versionsText('', stand) === 'Unbekannt', 'Unbekannte Version trägt ein Datum');
+  ok(versionsText(neu, stand) === neu && versionsText(alt, alt + ' kaputt') === alt, 'Versionsvergleich mit falschem Zeitpunkt');
+  try {
+    globalThis.location = new URL(url);
+    globalThis.fetch = async () => ({ status: 200, text: async () => marke(alt).replace('<html ', '<html data-stand="' + stand + '" ') });
+    const bekannt = await pruefeUpdate(new AbortController(), alt);
+    ok(bekannt.stand === stand && versionsText(alt, bekannt.stand).endsWith('\u00a0Uhr'), 'Online-Zeitpunkt fehlt im Vergleich');
+    ok((await pruefeUpdate(new AbortController(), 'dev')).status === 'neu', 'Unbekannte lokale Version: Update fehlt');
+    for (const [fall, inhalt, status, soll] of [
+      ['neu', marke(neu), 200, 'neu'], ['gleich', marke(alt), 200, 'gleich'], ['ohne Marke', seite, 200, 'neu'],
+      ['kein Netz', null, 0, 'fehler'], ['Dienst ausgefallen', marke(neu), 503, 'fehler'], ['Teillieferung', marke(neu), 206, 'fehler'],
+      ['Anmeldeseite', '<html>Bitte einloggen</html>', 200, 'fehler'], ['gemischter Stand', marke(neu).replace(neu, alt), 200, 'fehler'],
+      ['Zeit abgelaufen', marke(neu), 200, 'fehler'],
+    ]) {
+      let n = 0;
+      const ab = new AbortController();
+      if (fall === 'Zeit abgelaufen') globalThis.setTimeout = (fn, ms) => {
+        ok(ms === 8000, 'Update: Frist ist nicht acht Sekunden');
+        fn();
+      };
+      globalThis.fetch = async (wo, opts) => {
+        n++;
+        ok(wo === url && opts.cache === 'reload' && opts.mode === 'same-origin' && opts.credentials === 'omit' && opts.referrerPolicy === 'no-referrer' && opts.redirect === 'error'
+          && opts.signal === ab.signal && !opts.method && !opts.body, 'Update: falsche Adresse, Abruf aus dem Cache oder Daten mitgeschickt');
+        if (inhalt === null) throw new Error('offline');
+        return { status, text: async () => inhalt };
+      };
+      const { status: ist, online } = await pruefeUpdate(ab, alt);
+      ok(online === (soll === 'fehler' ? null : fall === 'ohne Marke' ? '' : fall === 'gleich' ? alt : neu), 'Update: falsche Online-Version bei ' + fall);
+      ok(n === 1 && ist === soll, `Update, ${fall}: ${n} Abrufe, ${ist} statt ${soll}`);
+    }
+  } finally {
+    Object.assign(globalThis, vorher);
+    if (!vorher.location) delete globalThis.location;
+  }
 }
 
 // ---------- Vollbild und Esc ----------
@@ -1219,7 +1269,7 @@ let credits;
       }
     };
     const knoepfe = (s) => fd.all(m.screens[s]).filter((n) => n.dataset?.action && !n.disabled);
-    const UNTER = ['shop', 'settings', 'controls', 'about', 'album'];
+    const UNTER = ['shop', 'settings', 'controls', 'about', 'album', 'update'];
     let gezaehlt = 0;
     for (const start of ['title', 'pause']) {
       m.show(start, daten(start));
@@ -1378,6 +1428,14 @@ let credits;
     const karte = () => m.screens.settings.querySelector('.card');
     const auswahl = (k, v) => fokus()?.dataset.key === k && fokus()?.dataset.value === String(v);
     ok(save.settings.sound === false && auswahl('sound', false), 'Geräusche: Aus speichert keinen booleschen Wert oder verliert die Wahl');
+    // Taste M schaltet denselben Schalter: Am Rand, in der Hilfe und in der README heißt er wie hier. (Code-Audit 11 R78-A31,
+    // 24.12.2026: „🔇 Ton aus“ stand am Rand, und OMI sprach weiter. Die Stimmen haben ihren eigenen Schalter)
+    const nameM = fokus().parentNode.getAttribute('aria-label');
+    const randM = /input\.take\('mute'\)[^]*?ui\.toast\((settings\.sound \? [^,]+),/.exec(mainSource());
+    const amRand = randM ? [true, false].map((sound) => new Function('settings', `return ${randM[1]};`)({ sound })) : [];
+    const hilfeM = controlRows().find((r) => r.id === 'mute').text;
+    const readmeM = /^\| (.+?) \| M \|/m.exec(readFileSync(new URL('../README.md', import.meta.url), 'utf8'))?.[1];
+    ok(amRand.join() === `🔊 ${nameM} an,🔇 ${nameM} aus` && hilfeM.startsWith(nameM) && readmeM?.startsWith(nameM), `Taste M: am Rand „${amRand.join('“, „')}“, Hilfe „${hilfeM}“, README „${readmeM}“, der Schalter heißt „${nameM}“`);
     m.pad(0, true, false);
     ok(save.settings.sound === false && tat.length === 1, 'Ein zweites Mal Aus ändert die Einstellung');
     karte().scrollTop = 137;
@@ -1415,6 +1473,38 @@ let credits;
     globalThis.document.activeElement = null;
     m.pad(0, false, false, 0, true);
     ok(tat.join() === 'start', `Titel: Start ohne Wahl wirkt ${tat.join(', ') || 'nichts'} statt „Losfahren“`);
+    const vorher = globalThis.location;
+    let geladen = 0;
+    try {
+      globalThis.location = { protocol: 'file:', reload: () => geladen++ };
+      const beta = async () => {
+        knoepfe('title').find((b) => b.dataset.action === 'update').focus();
+        m.pad(0, true, false);
+        await new Promise((weiter) => setImmediate(weiter));
+        ok(m.current === 'update' && !geladen, 'Gamepad: Beta lädt ohne Rückfrage');
+      };
+      await beta();
+      m.pad(0, false, true);
+      ok(m.current === 'title' && !geladen, 'Gamepad: B bricht das Update nicht ab');
+      await beta();
+      globalThis.document.activeElement = null;
+      m.pad(0, true, false);
+      ok(m.current === 'title' && !geladen, 'Gamepad: ohne Wahl muss die Update-Frage schließen');
+      await beta();
+      knoepfe('update').find((b) => b.dataset.action === 'laden').focus();
+      m.pad(0, true, false);
+      m.pad(0, false, true);
+      await new Promise((weiter) => setImmediate(weiter));
+      ok(m.current === 'title' && !geladen, 'Gamepad: Update lädt trotz Abbruch');
+      await beta();
+      knoepfe('update').find((b) => b.dataset.action === 'laden').focus();
+      m.pad(0, true, false);
+      await new Promise((weiter) => setImmediate(weiter));
+      ok(geladen === 1, 'Gamepad: erst die Bestätigung lädt die Seite genau einmal');
+    } finally {
+      if (vorher) globalThis.location = vorher;
+      else delete globalThis.location;
+    }
     // main.js: Start geht als eigener Knopf an die Menüs, nicht als A oder B
     const poll = /function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0] || '';
     ok(/menus\.pad\(dir, edge\('a'\), edge\('b'\), side, edge\('start'\)\)/.test(poll), 'main.js pollMenuPad: reicht Start nicht als eigenen Knopf an menus.pad');
@@ -1578,6 +1668,12 @@ let credits;
     jetzt += 5000;
     const nochmal = fd.all(m.screens.over).find((n) => n.dataset?.action === 'restart');
     if (nochmal) klickHoerer({ target: { closest: () => nochmal }, detail: 1, isTrusted: true, timeStamp: jetzt });
+    // endet der Stream, bevor Geld floss, steht über nichts auch keine Überschrift „Abrechnung“ (Code-Audit 11 R78-A24,
+    // 24.12.2026), sonst steht sie über ihren Posten
+    const kopf = () => fd.all(m.screens.over).some((n) => n.textContent === 'Abrechnung');
+    const ohne = [Object.keys(ende.over.breakdown).length, kopf()];
+    m.show('over', { ...ende.over, breakdown: { Spenden: 12 }, route: null, quote: null, wallet: 0, best: 0, newRecord: false, photos: [] });
+    ok(ohne.join() === '0,false' && kopf(), `Abspann ohne einen Posten (${ohne[0]}): „Abrechnung“ steht ${ohne[1] ? 'da' : 'nicht da'}, mit einem Posten ${kopf() ? 'da' : 'nicht da'}`);
     ok(nochmal && tat.join() === 'restart' && !fd.all(m.screens.over).some((n) => /ja$|nein$/.test(n.dataset?.action || '')), `Abspann: „Nochmal fahren“ – ${tat.join(', ') || 'nichts'}`);
     m.show('pause', g);
     tat.length = 0;

@@ -140,7 +140,9 @@ export const STECKBRIEFE = {
   Idstein: { l: 'HE', s: 'fachwerk', f: 'ocker weiss rose', d: 'schiefer', b: 'linde', la: 'alt', p: 'kopf', t: 'Fachwerkstadt im Taunus mit Hexenturm und Killingerhaus' },
   Illertissen: { l: 'BY', s: 'default barock', f: 'weiss creme', d: 'ziegel', b: 'kastanie', la: 'alt', p: 'platten', t: 'Schwäbische Stadt im Illertal mit Vöhlinschloss' },
   Ingolstadt: { l: 'BY', s: 'barock nachkrieg', f: 'weiss barock grau', d: 'ziegel', b: 'kastanie', la: 'modern', p: 'granit', t: 'Audi-Stadt: Festung, Liebfrauenmünster und Barock an der Donau' },
-  Ismaning: { l: 'BY', s: 'alpine default', f: 'weiss creme', d: 'ziegel', b: 'kastanie', la: 'alt', p: 'platten', t: 'Gemeinde im Münchner Norden mit Schloss und Maibaum' },
+  // Ismaning, Rückblick 2022, „Burschenverein stellt den neuen Maibaum auf“ (2016 bis 2019, neu 2022).
+  // https://ismaning.de/wp-content/uploads/Ismaning-Rueckblick-2022-Broschuere.pdf
+  Ismaning: { l: 'BY', s: 'alpine default', f: 'weiss creme', d: 'ziegel', b: 'kastanie', la: 'alt', p: 'platten', x: 'maibaum', t: 'Gemeinde im Münchner Norden mit Schloss und Maibaum' },
   Jettingen: { l: 'BY', s: 'default barock', f: 'weiss creme', d: 'ziegel', b: 'obst', la: 'alt', p: 'platten', t: 'Jettingen-Scheppach in Mittelschwaben, Schloss und Wallfahrt' },
   'Jüchen': { l: 'NW', s: 'brick default', f: 'backstein creme', d: 'anthrazit', b: 'linde', la: 'alt', p: 'klinker', t: 'Niederrhein-Gemeinde mit Schloss Dyck' },
   Kappeln: { l: 'SH', s: 'brick', f: 'backstein weiss', d: 'ziegel', b: 'linde', la: 'alt', p: 'kopf', t: 'Heringszaun und Hafen an der Schlei, Landarzt-Kulisse' },
@@ -225,7 +227,8 @@ export const STECKBRIEFE = {
   'Schlüchtern': { l: 'HE', s: 'fachwerk', f: 'rose weiss', d: 'dunkelrot biber', b: 'kastanie', la: 'alt', p: 'platten', t: 'Klosterstadt im Bergwinkel zwischen Rhön und Spessart' },
   Schneverdingen: { l: 'NI', s: 'brick', f: 'backstein', d: 'reet ziegel', b: 'birke', la: 'alt', p: 'klinker', t: 'Heideblütenstadt mit Höpen und Reetdachhöfen' },
   Schriesheim: { l: 'BW', s: 'sandstein fachwerk', f: 'sandrot weiss', d: 'ziegel', b: 'obst', la: 'alt', p: 'kopf', t: 'Weinort an der Bergstraße unter der Strahlenburg' },
-  Schwangau: { l: 'BY', s: 'alpine', f: 'weiss gelb', d: 'anthrazit holz', b: 'linde', la: 'alt', p: 'platten', t: 'Königswinkel mit Neuschwanstein und Hohenschwangau' },
+  // Schwangau Info April/Mai 2024, Maibaum am Rathaus, Erneuerung alle fünf Jahre.
+  Schwangau: { l: 'BY', s: 'alpine', f: 'weiss gelb', d: 'anthrazit holz', b: 'linde', la: 'alt', p: 'platten', x: 'maibaum', t: 'Königswinkel mit Neuschwanstein und Hohenschwangau' },
   Schweinfurt: { l: 'BY', s: 'nachkrieg sandstein', f: 'sandgelb grau', d: 'biber', b: 'platane', la: 'modern', p: 'platten', t: 'Kugellagerstadt am Main mit Renaissance-Rathaus' },
   Schwetzingen: { l: 'BW', s: 'barock', f: 'barock rose', d: 'ziegel', b: 'linde', la: 'gas', p: 'sand', t: 'Spargelstadt mit Schlossgarten und barocken Häusern' },
   Seesen: { l: 'NI', s: 'fachwerk', f: 'weiss creme', d: 'anthrazit', b: 'linde', la: 'alt', p: 'kopf', t: 'Stadt am Harzrand, Sehusa-Fest und Fachwerk' },

@@ -1,0 +1,190 @@
+// Bezahlt ist bezahlt: Wofür der Chat gesammelt oder gespendet hat, das kommt, und zu sehen und zu hören ist es auch.
+// Geht es gerade nicht, kommt es später. (Code-Audit 11 R78-A16, 24.12.2026, beim Mitlesen eines Streams durch Dublin:
+// 33,50 € für die „Ehrenrunde der Polizei Gifhorn“, und niemand kam. Die Polizei fährt nur auf der Autobahn vor, auf der
+// Mini Adam fährt, verkehr-test, und wurde der Topf woanders voll, fiel die Ehrenrunde aus: 12 von 24 Mal in acht
+// simulierten Streams. In den Szenen und aus der Drohne ging die Kofferraum-Kamera an, die nur der Mittelbildschirm zeigt.)
+import { AKTIONEN, MEGAFON_WUENSCHE, SAMMELAKTIONEN } from '../src/data.js';
+import { places } from '../src/map/graph.js';
+import { DRIVERS, makeStream } from './stream-sim.mjs';
+
+let checks = 0;
+let fails = 0;
+const ok = (cond, msg) => {
+  checks++;
+  if (!cond) {
+    fails++;
+    console.error('FEHLER: ' + msg);
+  }
+};
+const sammlung = (id) => SAMMELAKTIONEN.find((a) => a.id === id);
+const geschafft = (S, ab) => S.log.chat.some((l) => l.t >= ab && /^Sammelaktion ».*« geschafft/.test(l.text));
+/** Ein Stream, der mitschreibt, was kommt: die Hupe, die Kofferraum-Kamera, das grüne Bild, die Polizei. */
+function stream(seed, driver = DRIVERS.zuegig) {
+  const S = makeStream({ seed, driver, endless: true });
+  const g = S.game;
+  const kam = [];
+  const merke = (was) => kam.push({ was, t: g.t, frei: !g.offAutobahn && !g.bau.active, szene: !!(g.tv || g.charging || g.automat || g.funkloch > 0), drohne: g.drohne });
+  g.audio.horn = () => merke('hupen');
+  g.fx.trunk = () => merke('kofferraum');
+  const gruen = g.fx.green;
+  g.fx.green = (dur) => (merke('frosch'), gruen(dur));
+  // die Polizei wie in world/traffic.js: nur auf der Autobahn, auf der er fährt. (Ihr Wagen ist im nächsten Bild vorbei)
+  g.traffic.police = (s, text) => (g.offAutobahn ? null : (merke(text === 'DANKE, CHAT!' ? 'polizei' : 'streife'), { s }));
+  // (von selbst kommt hier nichts davon, auch kein Frosch und kein Funkloch)
+  g.T.sammel = g.T.trunk = g.T.police = g.T.frog = g.T.funkloch = Infinity;
+  return { ...S, S, g, kam };
+}
+const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.text));
+
+// --- 1. Die Ehrenrunde der Polizei Gifhorn wartet auf die Autobahn -----------------------------------------------------
+{
+  let warten = 0;
+  for (const seed of [1, 2, 3]) {
+    const { S, g, kam, step } = stream(seed);
+    // der Topf wird im Startort voll
+    step(2);
+    ok(g.offAutobahn, `Keim ${seed}: Der Stream beginnt schon auf der Autobahn, prüft der Abschnitt noch?`);
+    const t0 = g.t;
+    g.finishSammel(sammlung('polizei'), 33.5);
+    for (let i = 0; i < 1200 && !kam.length; i++) step(0.5);
+    const [k] = kam;
+    ok(k && k.was === 'polizei' && k.frei, `Keim ${seed}: Die Ehrenrunde kam ${k ? `als ${k.was}, ${k.frei ? 'auf der Autobahn' : 'wo sie nicht fahren kann'}` : 'zehn Minuten lang nicht'}`);
+    ok(hinweis(S, /Ehrenrunde.*auf der nächsten freien Autobahn/, t0).length === 1, `Keim ${seed}: Am Rand steht nicht einmal, worauf die Ehrenrunde wartet`);
+    step(2);
+    ok(hinweis(S, /^🚓 Jetzt kommt sie/u, t0 + 5).length === 1, `Keim ${seed}: Kommt sie erst ${k ? (k.t - t0).toFixed(0) : '?'} s später, steht nicht am Rand, wofür`);
+    if (k) warten = Math.max(warten, k.t - t0);
+    // … und auf der Autobahn gleich, ohne einen Hinweis. (Eine Baustelle ist noch keine)
+    for (let i = 0; i < 1200 && (g.offAutobahn || g.bau.active || g.policeCar); i++) step(0.5);
+    kam.length = 0;
+    const t1 = g.t;
+    g.finishSammel(sammlung('polizei'), 33.5);
+    ok(kam.length === 1 && kam[0].was === 'polizei' && !hinweis(S, /^🚓/u, t1).length, `Keim ${seed}: Auf der Autobahn kommt sie nicht gleich (${kam.length}-mal)`);
+    // … und in der Baustelle erst dahinter
+    kam.length = 0;
+    g.policeCar = null;
+    const echt = Object.getOwnPropertyDescriptor(g.bau, 'active');
+    Object.defineProperty(g.bau, 'active', { configurable: true, get: () => true });
+    g.finishSammel(sammlung('polizei'), 33.5);
+    step(5);
+    ok(!kam.length, `Keim ${seed}: Sie fährt in die Baustelle`);
+    if (echt) Object.defineProperty(g.bau, 'active', echt);
+    else delete g.bau.active;
+    for (let i = 0; i < 1200 && !kam.length; i++) step(0.5);
+    ok(kam.length === 1 && kam[0].was === 'polizei' && kam[0].frei, `Keim ${seed}: Hinter der Baustelle kommt sie nicht`);
+  }
+  console.log(`Ehrenrunde der Polizei Gifhorn: kommt immer, spätestens nach ${warten.toFixed(0)} s auf der nächsten Autobahn`);
+  // … und wo keine Autobahn ist, sammelt niemand für sie. (Beim Mitlesen eines Streams in Jordanien: Zwischen Amman und
+  // Petra gibt es keine, die bezahlte Ehrenrunde wartete vergeblich)
+  const { g, step } = stream(4);
+  const gesammelt = () => {
+    const ids = new Set();
+    for (let i = 0; i < 80; i++) {
+      g.T.sammel = 0;
+      g.sammel = null;
+      step(1 / 30);
+      if (g.sammel) ids.add(g.sammel.id);
+    }
+    g.sammel = null;
+    g.T.sammel = Infinity;
+    return ids;
+  };
+  step(2);
+  const ab = g.offAutobahn;
+  const dort = gesammelt();
+  ok(ab && g.offAutobahn && dort.size === 3 && !dort.has('polizei'), `Abseits der Autobahn sammelt der Chat für: ${[...dort]}`);
+  for (let i = 0; i < 1200 && g.offAutobahn; i++) step(0.5);
+  const hier = gesammelt();
+  ok(!g.offAutobahn && hier.size === 4, `Auf der Autobahn sammelt der Chat für: ${[...hier]}`);
+}
+
+// --- 2. Eine Sammelaktion wartet, bis die Szene oder das Funkloch vorbei ist ---------------------------------------------
+{
+  const lagen = {
+    'eine Folge BrunnenTV': (g) => {
+      const i = places.findIndex((p) => p.name === 'Fulda');
+      g.startBrunnenTV({ place: i, name: places[i].name, goal: places[i].name }, { kind: 'stadt', place: i, s0: 0, s1: 800, spotS: 480 }, { way: true });
+      return () => !!g.tv;
+    },
+    'ein Funkloch': (g) => (g.bildWeg(6), () => g.funkloch > 0),
+  };
+  for (const [name, beginnt] of Object.entries(lagen)) {
+    for (const { id } of SAMMELAKTIONEN) {
+      const { S, g, kam, step } = stream(4);
+      for (let i = 0; i < 1200 && (g.offAutobahn || g.bau.active); i++) step(0.5);
+      const laeuft = beginnt(g);
+      step(1);
+      ok(laeuft(), `${name} beginnt nicht, prüft der Abschnitt noch?`);
+      const t0 = g.t;
+      g.finishSammel(sammlung(id), 20);
+      let mitten = false;
+      for (let i = 0; i < 240 && !kam.length; i++) {
+        step(0.25);
+        if (laeuft() && geschafft(S, t0)) mitten = true;
+      }
+      const [k] = kam;
+      ok(!mitten, `»${sammlung(id).name}« feiert Claudia mitten in ${name}`);
+      ok(k && k.was === id && !k.szene, `»${sammlung(id).name}« kam ${k ? (k.szene ? `mitten in ${name}` : `als ${k.was}`) : `nach ${name} nicht`}`);
+    }
+  }
+  console.log(`Sammelaktionen: alle ${SAMMELAKTIONEN.length} erst nach der Szene, keine fällt aus`);
+}
+
+// --- 3. Die Kofferraum-Kamera: nur, wo man sie sieht -----------------------------------------------------------------------
+// (sie steht auf dem Mittelbildschirm, screen.js drawTrunkCam; das Kärtchen der Drohne zeigt nur Tacho und Karte)
+{
+  const { S, g, kam, step } = stream(5);
+  for (let i = 0; i < 1200 && (g.offAutobahn || g.player.s < 2200 || g.navi.stopping); i++) step(0.5);
+  const gekauft = { true: new Set(), false: new Set() };
+  const gestartet = { true: new Set(), false: new Set() };
+  const kauf = g.liveAktion;
+  for (const drohne of [true, false]) {
+    g.drohne = drohne;
+    g.liveAktion = (a) => gekauft[drohne].add(a.id);
+    for (let i = 0; i < 80; i++) {
+      g.T.trunk = g.T.sammel = 0;
+      g.sammel = null;
+      step(1 / 30);
+      if (g.sammel) gestartet[drohne].add(g.sammel.id);
+    }
+  }
+  g.liveAktion = kauf;
+  g.sammel = null;
+  g.T.sammel = g.T.trunk = Infinity;
+  ok(gekauft.false.has('trunk') && !gekauft.true.has('trunk') && gekauft.true.size >= 3, `Aktionen im Cockpit: ${[...gekauft.false]} · aus der Drohne: ${[...gekauft.true]}`);
+  ok(gestartet.false.has('kofferraum') && !gestartet.true.has('kofferraum') && gestartet.true.size === 3, `Sammelaktionen im Cockpit: ${[...gestartet.false]} · aus der Drohne: ${[...gestartet.true]}`);
+  // … und wechselt er zur Drohne, während der Topf voll wird, steigt die Party, sobald das Cockpit wieder im Bild ist
+  kam.length = 0;
+  g.drohne = true;
+  const t0 = g.t;
+  g.finishSammel(sammlung('kofferraum'), 20);
+  step(8);
+  ok(!kam.some((k) => k.was === 'kofferraum') && hinweis(S, /Kofferraum-Party.*sobald das Cockpit im Bild ist/, t0).length === 1, 'Kofferraum-Party aus der Drohne: Die Kamera geht ungesehen an, oder kein Hinweis');
+  g.drohne = false;
+  step(2);
+  ok(kam.filter((k) => k.was === 'kofferraum' && !k.drohne).length === 1, 'Kofferraum-Party: Zurück im Cockpit steigt sie nicht');
+  console.log('Kofferraum-Kamera: gekauft nur im Cockpit, die Party wartet darauf');
+}
+
+// --- 4. Ein Megafon-Wunsch wartet hinter einer Szene ------------------------------------------------------------------------
+{
+  const { S, g, step } = stream(6);
+  step(30);
+  const megafon = AKTIONEN.find((a) => a.id === 'megafon');
+  const t0 = g.t;
+  g.liveAktion(megafon, 'Brunnenfreund');
+  const i = places.findIndex((p) => p.name === 'Fulda');
+  g.startBrunnenTV({ place: i, name: places[i].name, goal: places[i].name }, { kind: 'stadt', place: i, s0: 0, s1: 800, spotS: 480 }, { way: true });
+  const wunsch = () => S.log.speak.filter((l) => l.t >= t0 && l.who === 'megafon' && l.label.endsWith('Brunnenfreund') && MEGAFON_WUENSCHE.includes(l.text));
+  let mitten = 0;
+  for (let k = 0; k < 240 && !wunsch().length; k++) {
+    step(0.25);
+    if (g.tv) mitten = wunsch().length;
+  }
+  ok(!mitten, 'Megafon-Wunsch: Er platzt in die Folge');
+  ok(wunsch().length === 1 && !g.tv, `Megafon-Wunsch: Nach der Folge ruft ihn niemand (${wunsch().length}-mal)`);
+  console.log('Megafon-Wunsch: nach der Szene');
+}
+
+console.log(`${checks} Prüfungen, ${fails} Fehler`);
+if (fails) process.exit(1);
+console.log('Bezahlt ist bezahlt: in Ordnung');

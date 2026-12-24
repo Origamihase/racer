@@ -83,9 +83,9 @@ export const GRENZEN = {
 };
 // ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung
 const STUETZ = { hinten: 100, vorn: 300, fehler: 0.4, winkel: 0.006 };
-// was dabei nicht zählt, mit Grund
+// Beide Durchgänge derselben flachen Bodenfläche tragen keine Bauteile, die sich an ihr ausrichten.
+// stuetzFehler erkennt sie an Netz und Lage. Weitere Ausnahmen mit Grund:
 const STUETZ_AUSSER = [
-  [/XXL-Boden/, 'der Boden ist eine große flache Fläche, auf der nichts steht, was sich an ihr ausrichtet'],
   [/^(Wasser|Böschung|Stirn) < Brücke/, 'Wasser und Böschung unter einer Brücke liegen flach und biegen sich gemeinsam grob (dieselben Stützpunkte)'],
 ];
 // Freie Sicht: die Fenstergrößen ohne Touch – breit (Desktop), 4:3 und Netbook, wo der obere Streifen zweizeilig
@@ -427,7 +427,7 @@ try {
     if (!NUR_BILDER) {
       // (die Grenze der Entfernung gilt schon beim Suchen der schlimmsten Kante eines Netzes: Bis Dezember 2026 galt sie
       // erst danach, und eine schlimmere Kante weiter weg verdeckte eine zu große in der Nähe)
-      const st = (await s.ev(stuetzFehler, [STUETZ.hinten, STUETZ.vorn, null, STUETZ.vorn * 1.5])).filter((x) => x.fehler > STUETZ.fehler && x.winkel > STUETZ.winkel && !STUETZ_AUSSER.some(([re]) => re.test(x.name)));
+      const st = (await s.ev(stuetzFehler, [STUETZ.hinten, STUETZ.vorn, null, STUETZ.vorn * 1.5])).filter((x) => !x.boden && x.fehler > STUETZ.fehler && x.winkel > STUETZ.winkel && !STUETZ_AUSSER.some(([re]) => re.test(x.name)));
       ok(!st.length, `${wo}: gerade in der Kurve –\n${st.slice(0, 6).map((x) => `    ${x.name}: Kante von ${x.lang} m weicht ${x.fehler} m ab, ${x.weit} m vor der Kamera (${x.stoff}, ${x.dreiecke} Dreiecke)`).join('\n')}`);
       const m = await s.ev(() => ({ ...__MA.renderer.info.memory }));
       bestand.geometrien = Math.max(bestand.geometrien, m.geometries);

@@ -1208,10 +1208,12 @@ function gesicht(N, K) {
     const schraeg = look.braue ?? 0.1;
     auflage(N, K, sx * 21, kind ? 24.5 : 22.5, 1.0, F.braue, fein ? [[-0.145, -0.018], [-0.06, -0.034], [0.06, -0.034], [0.145, -0.018], [0.12, 0.022], [0.045, 0.036], [-0.045, 0.036], [-0.12, 0.022]] : [[-0.14, -0.024], [0.14, -0.024], [0.11, 0.032], [-0.11, 0.032]], { kippen: sx * -schraeg });
     auflage(N, K, sx * 38, -17, 1.0, F.haut, oval(0.21, 0.17, 6), { mitte: F.wange, rund: true });
-    // Ohren (wo die Frisur sie frei lässt; am runden Kopf wölbt sich auch das Haar, dort liegen sie weiter außen)
+    // Ohren (wo die Frisur sie frei lässt; am runden Kopf wölbt sich auch das Haar, dort liegen sie weiter außen, und von der Seite
+    // sind sie zehneckig statt sechseckig: Beim Einkauf am Weihnachtsmarkt ist die Kamera nur eine Armlänge weg,
+    // scenes/marktkauf.js)
     if (!FRISUR[look.haar ?? 'kurz'].ohrZu && look.hut !== 'helm') {
       const q = amKopf(K, sx * 91 * D, -5, fein ? 1.045 : 1.0).p;
-      N.kugel(J.kopf, q, [K.hr * 0.085, K.hr * 0.185, K.hr * 0.155], F.haut, { ws: fein ? 6 : 5, hs: fein ? 3 : 2, k: 0.96 });
+      N.kugel(J.kopf, q, [K.hr * 0.085, K.hr * 0.185, K.hr * 0.155], F.haut, { ws: 5, hs: fein ? 5 : 2, k: 0.96, a0: fein ? (sx * TAU) / 4 : 0 });
     }
   }
   // Näschen: ein kleiner gestopfter Ball
@@ -1622,6 +1624,8 @@ const schirmchen = (N, K, f, { y = 0.38, lang = 0.55, tief = 0.2, breit = 60, r 
   band(reihe(0, dick, nach(-1), 0.6), reihe(1, dick, nach(-1), 0.6));
   if (dick) band(reihe(1, 0, (a) => [Math.sin(a), 0.35, Math.cos(a)], 1), reihe(1, dick, (a) => [Math.sin(a), -0.35, Math.cos(a)], 0.74));
 };
+/** Bommel einer Mütze: aus der Nähe gleich als feine Kugel (eine grobe, die die runde Form noch teilt, wäre eckiger oder doppelt so teuer). */
+const bommel = (N, nah, c, r) => (nah === 2 ? N.kleinteile(() => N.kugel(J.kopf, c, r, F.hut2, { ws: 10, hs: 6 })) : N.kugel(J.kopf, c, r, F.hut2));
 const HUETE = {
   /** Strickmütze mit Umschlag und Bommel. */
   muetze(N, K, nah) {
@@ -1632,7 +1636,7 @@ const HUETE = {
       ...(nah ? [() => [rk(0.5) + 0.2, 0.58]] : []),
       () => [rk(0.55) + 0.1, 0.62],
     ], F.hut2, { ks: nah ? [0.86, 1, 1.02, 1.0] : [0.86, 1, 1] });
-    if (K.look.bommel !== false) N.kugel(J.kopf, [0, K.kopfY + 1.32 * K.hr, 0], [K.hr * 0.27, K.hr * 0.26, K.hr * 0.27], F.hut2, nah === 2 ? { ws: 8, hs: 4 } : { ws: 6, hs: 3 });
+    if (K.look.bommel !== false) bommel(N, nah, [0, K.kopfY + 1.32 * K.hr, 0], [K.hr * 0.27, K.hr * 0.26, K.hr * 0.27]);
   },
   /** Baseballkappe, vorn ein helles Feld. */
   kappe(N, K, nah) {
@@ -1689,7 +1693,7 @@ const HUETE = {
     const y = K.kopfY;
     schale(N, K, teilung(nah), [() => [rk(0.4) + 0.1, 0.42], () => [0.78, 0.94]], F.hut, { ks: [0.95, 1] });
     N.schlauch(J.kopf, [[0, y + 0.72 * h, 0], [0.05 * h, y + 1.18 * h, 0], [0.5 * h, y + 1.5 * h, -0.06 * h], [0.98 * h, y + 1.12 * h, -0.13 * h]], [0.84 * h, 0.6 * h, 0.32 * h, 0.14 * h], F.hut, { n: nah ? 7 : 5 });
-    N.kugel(J.kopf, [1.06 * h, y + 0.92 * h, -0.15 * h], [0.24 * h, 0.24 * h, 0.24 * h], F.hut2, { ws: 6, hs: 3 });
+    bommel(N, nah, [1.06 * h, y + 0.92 * h, -0.15 * h], [0.24 * h, 0.24 * h, 0.24 * h]);
     schale(N, K, teilung(nah), [() => [rk(0.3) + 0.08, 0.28], () => [rk(0.4) + 0.27, 0.38], () => [rk(0.4) + 0.12, 0.58]], F.hut2, { ks: [0.9, 1, 1] });
   },
 };

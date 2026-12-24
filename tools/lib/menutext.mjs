@@ -103,6 +103,15 @@ export function menuTextMessen() {
   }
   // Titel: Text, unter dem nur das Bild des Spiels liegt
   if (menu === 'title') {
+    // „Beta“ ist ein Knopf. Auch sein Rand bleibt frei, nicht nur der Text darunter (568 × 320, „Losfahren“).
+    const beta = scr.querySelector('.btn.title-beta');
+    const r = beta?.getBoundingClientRect();
+    if (!r || r.height < 44 || r.width < 44) probleme.push('Titel: Beta fehlt oder ist kleiner als 44 × 44 Pixel');
+    else for (const e of scr.querySelectorAll('.btn:not(.title-beta)')) {
+      if (!shown(e)) continue;
+      const k = e.getBoundingClientRect();
+      if (r.left < k.right && k.left < r.right && r.top < k.bottom && k.top < r.bottom) probleme.push(`Titel: Beta ${fmt(r)} liegt auf ${name(e)} ${fmt(k)}`);
+    }
     const deckt = (e) => {
       for (let p = e; p !== scr; p = p.parentElement) {
         const cs = getComputedStyle(p);
@@ -120,7 +129,7 @@ export function menuTextMessen() {
  * Die Menüs, die menuTextProbe öffnet (aus dem Titel), und die Formate: Handys hoch und quer, Tablet quer, Desktop.
  * 375 × 553 ist das iPhone SE (auch 6, 7 und 8) in Safari: Dessen Leisten bleiben stehen, weil die Seite nicht rollt.
  */
-export const MENUS = ['title', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
+export const MENUS = ['title', 'update', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
 export const FORMATE = [[360, 640], [375, 553], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
 
 /**
@@ -232,8 +241,8 @@ export function radioImTitel(s) {
  * Ergebnis: Liste der Befunde (leer = gut) und wie viele Lagen es waren.
  */
 export const KLEIN = {
-  breit: [320, 344, 360, 375, 390, 412, 430, 480, 500, 520, 640, 667, 844],
-  hoch: [300, 331, 360, 390, 414, 454, 485, 512, 553, 576, 600, 640, 664, 700, 760, 761, 800, 860, 915],
+  breit: [320, 344, 360, 375, 390, 412, 430, 480, 500, 520, 568, 640, 667, 844],
+  hoch: [300, 320, 331, 360, 390, 414, 454, 485, 512, 553, 568, 576, 600, 640, 664, 700, 760, 761, 800, 860, 882, 915],
 };
 export async function titelInFenstern(page) {
   const { places } = await import('../../src/map/graph.js');

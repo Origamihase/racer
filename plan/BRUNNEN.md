@@ -2,7 +2,7 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Für 313 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 113 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
+Für 314 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 112 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
 
 Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und Titel zusammen. Für künftige Ziele ohne Vorlage gibt es weiterhin freie Entwürfe mit den beiden Farben aus dem Spielwappen.
 
@@ -12,6 +12,28 @@ Die erfundene Modellstadt hat einen [Hauptbrunnen](../src/world/kit/brunnen-mikr
 
 Die Wertung zählt die sechs Wasserbögen an der Mikrofonschale und die sechs Speier am inneren Becken. Dazwischen fließt das Wasser über sechs breite Überläufe ins äußere Becken. Sie zählen als Wasserflächen.
 
+## Festschmuck
+
+„Osterdeko soll es zu Ostern geben. Weihnachtsdeko zu Weihnachten“ (der Eigentümer, 24.12.2026). Sechs Vorlagen zeigen einen Brunnen im Festschmuck. Im Spiel trägt er ihn nur in dieser Zeit. Sonst steht dort derselbe Brunnen ohne ihn, mit eigenem Namen und eigenen Sätzen (`fest` in [brunnen-katalog.js](../src/world/kit/brunnen-katalog.js) und [brunnenpass.js](../src/world/kit/brunnenpass.js)).
+
+Osterschmuck hängt von zwei Wochen vor bis zwei Wochen nach Ostern, Adventsschmuck vom ersten Advent bis zum 6. Januar ([festzeit.js](../src/game/festzeit.js)). Üblich ist der Osterschmuck [ab Palmsonntag, traditionell erst ab Karsamstag, und bis zwei Wochen nach Ostern](https://de.wikipedia.org/wiki/Osterbrunnen). Ein † steht hier, wo keine Quelle den Brunnen ohne Schmuck zeigt.
+
+| Ort | Im Fest | Belegte Zeit | Sonst |
+|---|---|---|---|
+| Alfeld | Eierbogen | [ab Palmsonntag bis etwa vier Wochen nach Ostern](https://urlaub.nuernberger-land.de/detail/id=60f12cfefa700d6cb9f9eb56), je nach Wetter | Bogen, runde Platte und Trog ohne Eier und Kübel † |
+| Auerswalde | Auerswalder Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_Auerswalde_2025_%283%29.jpg) vom 7. April 2025, 13 Tage vor Ostern | der weiße Ring allein † |
+| Birx | Birxer Osterbrunnen | [Fotos](https://rhoenkanal.de/2022/04/bunte-dorfbrunnen-in-brunnhartshausen-birx-danke-fuer-eure-fotos/) vom 15. April 2022, Karfreitag | der lange Trog mit Pfosten und Rohr, auf dem Foto unter dem Schmuck zu sehen |
+| Hilpoltstein | Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_vor_dem_Rathaus_Hilpoltstein.JPG) vom 16. April 2011, acht Tage vor Ostern | Marktbrunnen mit dem Brunnenmännlein: [Bronzefigur von 1560 aus der Gießerei Pankraz und Georg Labenwolf auf der Säule in der Mitte](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Hilpoltstein), auf dem Schild das Nürnberger Wappen, [daneben kleiner das der Stadt](https://www.komoot.com/highlight/6072414) |
+| Sosberg | Sosberger Adventsbrunnen | [29. November 2021](https://sosberg.de/advent-advent): „Der Platz am Brunnen leuchtet wieder weihnachtlich“ | der Trog. Säule und Rohre sind frei ergänzt, auf dem Foto verdeckt sie die Leuchtkrone † |
+| Zürich | Rosenbrunnen | [31. März bis 7. April 2026](https://swissfamilyfun.com/zurich-rose-fountains/), die Woche um Ostern | derselbe Brunnen ohne Rosen, [sechs Meter im Durchmesser und fast vier Meter hoch](https://en.wikipedia.org/wiki/M%C3%BCnsterhof) |
+
+## Sechste Recherche
+
+„jeder Ort sollte seinen eigenen Brunnen haben“ (der Eigentümer, 24.12.2026). Wo zwei Orte denselben Bauplan in anderen Farben zeigen, bekommt einer ein eigenes Vorbild. Welche Paare noch offen sind, steht in der [Liste der Doppelgänger](../tools/lib/doppelgaenger-liste.mjs), `node tools/brunnengleich-test.mjs --liste` zeigt dazu, wie ähnlich sie sich sehen. Die Belege stehen in den Ortszeilen weiter unten.
+
+- Perth hatte denselben Trinkbrunnen wie Gersfeld, nur mit Hut und goldenen Ringen. Jetzt steht dort der Weavers Well, eine Quelle am Rand der Stadt mit einer niedrigen Mauer rundum. Das Foto zeigt die runden Decksteine mit weißen Flechten, den Durchgang hinten, die Steinbank und die helle Platte mit den gekreuzten Linien über dem Auslauf. Sie erinnern an das Zeichen der Weberzunft von Perth mit seinen [drei Weberschiffchen](https://www.psns.org.uk/wp-content/uploads/2024/04/Fothergill-Whats-in-a-name_.pdf). Die schwache waagrechte Linie unten fehlt im Spiel, mit ihr sah das Zeichen von weitem aus wie ein Stern. Die Mauer ist im Spiel niedriger, damit man vom Wagen hineinsieht. Auf dem Foto verdeckt sie den Fuß der Quelle, der Trog ist deshalb ergänzt.
+- In Gersfeld hat der Nasenbrunnen ein glatt gebogenes Rohr wie die [Nasoni in Rom](https://www.turismoroma.it/en/page/nasoni-fountains-rome), nach denen er heißt. Vorher bestand es aus zwei Stücken mit einem klaffenden Knick („Bei diesem Brunnen ist das Rohr kaputt.“, der Eigentümer am selben Tag).
+
 ## Fünfte Recherche
 
 16 Modelle, die bisher vor allem auf einzelnen Motiven oder Erinnerungen an BrunnenTV beruhten, sind durch Miniaturen nach Ortsfotos ersetzt. Für Röttle und Warder ersetzen eine genutzte Quelle und eine ausgeführte Bohrung zwei bloße Planungen. Beide bleiben Teilvorlagen. Die Belege stehen in den jeweiligen Ortszeilen weiter unten. Die BrunnenTV-Folgen aus dem Archiv können andere Brunnen im selben Ort zeigen.
@@ -20,11 +42,11 @@ Die Wertung zählt die sechs Wasserbögen an der Mikrofonschale und die sechs Sp
 - In Augsburg behalten der Name „Der Ursprung“ und die Tafel ihre Bedeutung im Spiel. Der Augustusbrunnen mit seinen vier Flussfiguren ist das bauliche Vorbild. Welche Anlage 2017 zuerst im Stream zu sehen war, bleibt offen. In Kassel sind die Wasserspiele unter dem Herkules auf drei Zwischenbecken, zwei Treppenläufe und das untere Becken verkürzt.
 - Der Ravensburger Rutenbrunnen hat zwei Tröge und Kinder, die Zweige hochhalten. Der Kanal aus Folge fünf bleibt als Erinnerung im Chat. In Magdeburg steht der runde Brunnen am Ulrichplatz, in Wilhelmshaven das Wasserspiel vom Theaterplatz. Die Bögen zeigen jeweils nur eine Einstellung der Düsen.
 - In Funchal trägt der dunkle Obelisk eine durchbrochene Kugel. Monaco bekommt die zwei Schalen an der Place d’Armes, Miami die drei am Bayside Marketplace. Die Bekrönungen der beiden Schalenbrunnen und das Becken in Miami sind vereinfacht.
-- Die Bilder aus Zürich zeigen Rosen in beiden Schalen am Münsterhof vor Ostern. In Santa Monica dient die Aufnahme der blauen Trinkstation am Pier von 2013 als Vorlage. In Mailand folgt der Aufbau der „Hochzeitstorte“ vor dem Castello Sforzesco. In Arona und Los Angeles zeigen die Miniaturen jeweils eine Momentaufnahme der Wasserspiele am Safari Centre und bei The Grove.
+- Die Bilder aus Zürich zeigen Rosen in beiden Schalen am Münsterhof vor Ostern (siehe [Festschmuck](#festschmuck)). In Santa Monica dient die Aufnahme der blauen Trinkstation am Pier von 2013 als Vorlage. In Mailand folgt der Aufbau der „Hochzeitstorte“ vor dem Castello Sforzesco. In Arona und Los Angeles zeigen die Miniaturen jeweils eine Momentaufnahme der Wasserspiele am Safari Centre und bei The Grove.
 
 ## Vierte Recherche
 
-Diese Runde ersetzt 220 freie Entwürfe. Bei 148 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 72 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
+Diese Runde ersetzt 220 freie Entwürfe. Bei 149 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 71 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
 
 Die [Erinnerungen aus Zilshausen](https://www.zilshausen.de/seite/469627/erinnerungen.html) nennen zwei oder drei steinerne Tröge am alten Backhaus. Die Miniatur zeigt die beiden mit überlieferter Funktion. Eimer und Rübenkorb ergänzen die Szene.
 
@@ -35,7 +57,7 @@ Zwei historische Fotografien zeigen Details bis hin zum Verlauf der Fliesen und 
 Zwölf Anlagen lassen sich anhand von Bildern oder Beschreibungen genauer gestalten. Für 16 weitere belegen die Quellen einzelne Merkmale, eine Nutzung oder den Standort. Rex übernimmt einen Brunnen aus dem Kernort derselben Gemeinde. Die Spielorte zeigen die Modelle auf der jeweiligen Verkehrsinsel. Das ist keine Wegbeschreibung zum Original.
 
 - **Rex und Petersberg.** Der Pavillon mit Sitzbank, Steinsäulen und hellen Pflasterbändern steht an der Straße An der Blumenmauer in Petersberg. Für Rex selbst ist kein öffentlicher Brunnen belegt. In der normalen Folge fragt OMI deshalb „Was macht denn dieser Brunnen in Rex? Der steht doch sonst in Petersberg!“ Der Chat verrät die Pointe vorher nicht. Petersberg selbst bekommt die dunkle Stele des Petrusbrunnens auf dem rund gepflasterten Platz. Beide Miniaturen beruhen auf Ortsfotos und Luftbildern.
-- **Dorfplätze.** In Auerswalde trägt der Osterbrunnen vom Wanderweg bunte Eier und rosa Ketten. Dinxperlo bekommt die Bodendüsen am Prins Clausplein. In Fuldabrück zeigt das Gemeindefoto die Figurengruppe am Rathaus teilweise verdeckt. Das Luftbild ergänzt die Beckenform. In Großarl liegen die Holzrinnen des Almbrunnens über Felsen. In Kehrig sitzt das spitze Schieferdach auf einem runden Schacht. In Hemmoor ist der längliche Umriss im Luftbild erkennbar, Ausläufe und Höhen sind frei ergänzt.
+- **Dorfplätze.** In Auerswalde trägt der Osterbrunnen vom Wanderweg zu Ostern bunte Eier und rosa Ketten. Dinxperlo bekommt die Bodendüsen am Prins Clausplein. In Fuldabrück zeigt das Gemeindefoto die Figurengruppe am Rathaus teilweise verdeckt. Das Luftbild ergänzt die Beckenform. In Großarl liegen die Holzrinnen des Almbrunnens über Felsen. In Kehrig sitzt das spitze Schieferdach auf einem runden Schacht. In Hemmoor ist der längliche Umriss im Luftbild erkennbar, Ausläufe und Höhen sind frei ergänzt.
 - **Quellen und Speicher.** Bei Elend liegen Kies und Moos im Quellbett, in Torfhaus führt der Bohlensteg um den Radauborn. Die Vorlagen stammen aus den Steckbriefen 1 und 69 des Nationalparks Harz. Das [Grenna Museum](https://www.grennamuseum.se/ellen-johansson/) beschreibt, wie Ellen Johansson in Röttle einen Hausbrunnen plante. Die Brauerei bezieht dagegen Wasser aus einer örtlichen Quelle. Die Miniatur verbindet sie mit dem Hopfen vom Röttleån. Die Findlinge und die Rankstangen sind frei ergänzt. Die Regenklappe am Finnshop auf Helgoland führt Wasser am Speicher vorbei, wenn die Zisterne voll ist. In Prora ist vom stillgelegten Zwischenspeicher der verschraubte Gussdeckel zu sehen.
 - **Historische Motive.** In Dassow-Vorwerk sind der Brunnen auf dem Brink, die Eiche und die Informationstafel belegt. In Wieda erinnert die Flaschenkiste an die Mineralwasserfabrik am Bohlweg. Der Sauerbrunnen ist für 1909 belegt.
 - **Zapfstellen.** In Bröllin sind die Trinkwasserstellen des Festivals am Schloss ausgeschildert. Die Wasserstelle in Hodenhagen ist saisonal, die in Hellesylt gehört zum Campingplatz und ist für Gäste bestimmt. In Köckern sind an beiden Seiten der Autobahn Wasserhähne eingetragen, in Laboe einer am Hafen. Die Gemeinde nennt für Halhjem den Fährkai und beschreibt die Schlauchanschlüsse. Das Foto zeigt eine andere Pumpstation desselben Netzes. In Pont-de-l’Isère hat der Name des Rastplatzes die Weltkugel angeregt. Diese Stationen belegen die Nutzung. Die Aufbauten sind für das Spiel entworfen.
@@ -55,9 +77,9 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Adeje | Fuente de los Tres Chorros † | [OpenStreetMap](https://www.openstreetmap.org/node/4042575939) · [adeje.es](https://www.adeje.es/rutadelagua/puntos-de-interes/852-la-fuente-de-los-tres-chorros) |
 | Ahlen | Tiere des Bergmanns | [Foto](https://commons.wikimedia.org/wiki/File:Tiere_des_Bergmanns,_Ahlen_1.jpg) |
 | Aldenhoven | Pumpe Dürboslar | [Foto](https://commons.wikimedia.org/wiki/File:Aldenhoven-D%C3%BCrboslar_Denkmal-Nr._10,_St.-Ursula-Stra%C3%9Fe_%2813%29.jpg) · [de.wikipedia.org](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Aldenhoven) |
-| Alfeld | Eierbogen | [urlaub.nuernberger-land.de](https://urlaub.nuernberger-land.de/detail/id=60f12cfefa700d6cb9f9eb56) |
+| Alfeld | Alfelder Bogenbrunnen, zu Ostern Eierbogen | [urlaub.nuernberger-land.de](https://urlaub.nuernberger-land.de/detail/id=60f12cfefa700d6cb9f9eb56) |
 | Alsfeld | Grabbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Alsfeld,_Grabbrunnen,_Brunnen.JPG) |
-| Auerswalde | Auerswalder Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_Auerswalde_2025_%283%29.jpg) |
+| Auerswalde | Weißer Brunnen, zu Ostern Auerswalder Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_Auerswalde_2025_%283%29.jpg) |
 | Bacharach | Neurather Laufbrunnen | [bacharach.de](https://www.bacharach.de/en/a-laufbrunnen) |
 | Bad Hindelang | Salzfahrerbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:AIMG_2592_Bad_Hindelang_Salzfahrerbrunnen.jpg) |
 | Bad Kreuznach | Originalebrunnen | [bad-kreuznach.de](https://www.bad-kreuznach.de/buergerservice/tourismus-kultur-sport/stadtportraet/die-stadtoriginale-des-kornmarktbrunnens/) |
@@ -68,7 +90,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Bay Lake | Epcot-Spitzen | [attractionsmagazine.com](https://attractionsmagazine.com/first-look-at-the-new-epcot-entrance-fountain-spires/) |
 | Beverungen | Michaelsbrunnen | [myheimat.de](https://www.myheimat.de/essen/imagepost/brunnen-9-beverungen_i889228) |
 | Bingen am Rhein | Binger Marktsäule | [Foto](https://commons.wikimedia.org/wiki/File:Bingen,_the_pharmacy_%22Adler_Apotheke%22.JPG) |
-| Birx | Birxer Osterbrunnen | [rhoenkanal.de](https://rhoenkanal.de/2022/04/bunte-dorfbrunnen-in-brunnhartshausen-birx-danke-fuer-eure-fotos/) |
+| Birx | Birxer Dorfbrunnen, zu Ostern Birxer Osterbrunnen | [rhoenkanal.de](https://rhoenkanal.de/2022/04/bunte-dorfbrunnen-in-brunnhartshausen-birx-danke-fuer-eure-fotos/) |
 | Bispingen | Hofbrunnen von Wilsede | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_der_Hofstelle_Wilsede_4_%28Bispingen,_2024%29.jpg) |
 | Bitterfeld-Wolfen | Teichfontäne | [mz.de](https://www.mz.de/lokal/bitterfeld/30-springbrunnen-wie-in-bitterfeld-wolfen-paten-helfen-dass-sie-sprudeln-3813750) |
 | Bocholt | Bocholter Europabrunnen | [komoot.com](https://www.komoot.com/de-de/highlight/6392917) · [OpenStreetMap](https://www.openstreetmap.org/node/2683925914) |
@@ -139,7 +161,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Hemmoor | Steinbett am Rathausplatz † | [OpenStreetMap](https://www.openstreetmap.org/node/1739610148) · [Luftbild LGLN](https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.15784481%2C53.68688418%2C9.15837679%2C53.68719922&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=ni_dop20) |
 | Hennigsdorf | Brunnen am Havelplatz | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_Havelplatz_Hennigsdorf_02.jpg) |
 | Hermeskeil | De Perdsbor | [Foto](https://commons.wikimedia.org/wiki/File:De_Perdsbor.jpg) |
-| Hilpoltstein | Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_vor_dem_Rathaus_Hilpoltstein.JPG) |
+| Hilpoltstein | Brunnenmännlein, zu Ostern Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_vor_dem_Rathaus_Hilpoltstein.JPG) |
 | Hirtshals | Jepsens Plads † | [skipperposten.dk](https://skipperposten.dk/Side/Artikel/1897) · [OpenStreetMap](https://www.openstreetmap.org/node/11061472207) |
 | Hodenhagen | Am Volksloh † | [OpenStreetMap](https://www.openstreetmap.org/node/12513034444) |
 | Illertissen | Martinsbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Illertissen_Brunnen.JPG) |
@@ -198,7 +220,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Osaka | Utsubo-Kaskade | [Foto](https://commons.wikimedia.org/wiki/File:Fountain_Utsubo-Park1.jpg) |
 | Osijek | Wasserplatz von Osijek | [Foto](https://commons.wikimedia.org/wiki/File:Osjecka_fontana.jpg) |
 | Palma | Font de les Tortugues | [mapquest.com](https://www.mapquest.com/es/la-fuente-de-las-tortugas-525339729) |
-| Perth (Schottland) | Trinkbrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/13001884247) |
+| Perth (Schottland) | Weavers Well | [Foto](https://commons.wikimedia.org/wiki/File:Spring_at_Woodlands_-_geograph.org.uk_-_1228503.jpg) vom 30. März 2009 · [OpenStreetMap](https://www.openstreetmap.org/node/698800112) |
 | Petersberg | Petrus im Kreis | [OpenStreetMap](https://www.openstreetmap.org/node/13955923887) · [Luftbild HVBG](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.71159816%2C50.55794248%2C9.71209404%2C50.55825752&WIDTH=530&HEIGHT=530&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
 | Petra | Nymphäum von Petra † | [madainproject.com](https://madainproject.com/nymphaeum_%28petra%29) · [Foto](https://commons.wikimedia.org/wiki/File:Nymphaeum_Petra_Jordan1275.jpg) |
 | Pfungstadt | Wasserzeile † | [OpenStreetMap](https://www.openstreetmap.org/way/1479813876) |
@@ -229,7 +251,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Sisä-Savon seutukunta | Kaivokatos † | [Foto](https://commons.wikimedia.org/wiki/File:Suonenjoen_asemapuiston_huvimaja_-_entinen_yleisen_kaivon_katos,_puistoon_1887_-_Asemapuisto,_Asemakatu_%2814%29_-_Suonenjoki.jpg) |
 | Slubice | Plac Przyjaźni | [pl.wikipedia.org](https://pl.wikipedia.org/wiki/Plac%20Przyja%C5%BAni%20w%20S%C5%82ubicach?uselang=en) |
 | Solingen | Krötenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Solingen_Burg_-_Schloss_Burg_-_Innenhof_15_ies.jpg) |
-| Sosberg | Sosberger Adventsbrunnen | [sosberg.de](https://sosberg.de/advent-advent) |
+| Sosberg | Sosberger Dorfbrunnen, im Advent Sosberger Adventsbrunnen | [sosberg.de](https://sosberg.de/advent-advent) |
 | St. Goar | Hambrunnen † | [stadt-st-goar.de](https://www.stadt-st-goar.de/stadtrundgang-tafel-12/) |
 | St. Goarshausen | Burgzisterne † | [OpenStreetMap](https://www.openstreetmap.org/node/13081384801) |
 | St. Wendel | Steinkugel | [Foto](https://commons.wikimedia.org/wiki/File:Kugelbrunnen_St._Wendel.JPG) |
@@ -475,7 +497,7 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 | Wilhelmshaven | Wasserspiel am Theaterplatz | [Theaterplatz](https://commons.wikimedia.org/wiki/File:Gro%C3%9Fer_Springbrunnen_auf_dem_Theaterplatz.jpg) |
 | Wuppertal | Jubiläumsbrunnen | [Jubiläumsbrunnen (Wuppertal)](https://de.wikipedia.org/wiki/Jubil%C3%A4umsbrunnen_%28Wuppertal%29) |
 | Würzburg | Frankoniabrunnen | [Frankoniabrunnen](https://de.wikipedia.org/wiki/Frankoniabrunnen) |
-| Zürich | Rosenbrunnen | [Swiss Family Fun, Fotos vom Münsterhof](https://swissfamilyfun.com/zurich-rose-fountains/) |
+| Zürich | Münsterhofbrunnen, zu Ostern Rosenbrunnen | [Swiss Family Fun, Fotos vom Münsterhof](https://swissfamilyfun.com/zurich-rose-fountains/) |
 
 ## Bereits vorhandene Vorbilder und Motive
 

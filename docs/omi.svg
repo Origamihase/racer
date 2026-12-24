@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- OMIs Kopf im Browser-Tab, wie im Spiel (src/cockpit/nomi.js): schwarze Kugel, rundes Display, zwei leuchtende Augen.
+       Die Augen sind größer als im Spiel und liegen auf geraden Zahlen: Im Tab ist das Bild oft nur 16 Punkte breit, zwei
+       Einheiten sind dann genau ein Punkt, und die Augen bleiben scharf. Der helle Rand trennt die Kugel auch von einer
+       dunklen Tab-Leiste. Nach jeder Änderung: node tools/favicon.mjs -->
+  <defs>
+    <linearGradient id="rand" x1=".3" x2=".6" y2="1">
+      <stop stop-color="#c4e2ff"/><stop offset=".5" stop-color="#5f9be6"/><stop offset="1" stop-color="#3566ad"/>
+    </linearGradient>
+    <radialGradient id="display" cx=".42" cy=".36" r=".64">
+      <stop stop-color="#1f2c3b"/><stop offset="1" stop-color="#040507"/>
+    </radialGradient>
+    <filter id="leuchten" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="1"/></filter>
+    <g id="augen" fill="none">
+      <rect x="5" y="11" width="6" height="12" rx="2.9"/><rect x="21" y="11" width="6" height="12" rx="2.9"/>
+    </g>
+  </defs>
+  <circle cx="16" cy="16" r="16" fill="url(#rand)"/>
+  <circle cx="16" cy="16" r="14.2" fill="url(#display)"/>
+  <ellipse cx="11.5" cy="6.4" rx="6" ry="2.2" fill="#fff" fill-opacity=".13" transform="rotate(-28 11.5 6.4)"/>
+  <use href="#augen" stroke="#8fd0ff" stroke-opacity=".8" stroke-width="3" filter="url(#leuchten)"/>
+  <use href="#augen" stroke="#fff" stroke-width="2"/>
+</svg>

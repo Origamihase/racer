@@ -81,7 +81,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Aschaffenburg: [
     { voice: 'karla', text: 'Grüße nach Aschaffenburg! Fünf Jahre Anfahrt, aber das Stadtfest hat gewartet.' },
-    { voice: 'kassandra', text: 'Bekanntmachung: Für Aschaffenburg liegen vier Euro Ortsspende bereit. Passend, bitte.' },
+    { voice: 'kassandra', text: 'Bekanntmachung: Für Aschaffenburg liegen vier Euro Ortsspende bereit. Passend, bitte.', when: 'vorfolge' },
   ],
   Auerswalde: [
     { voice: 'karla', text: 'Grüße nach Auerswalde! Die Heimfahrt von damals ist fertig. Ihr dürft wieder winken.' },
@@ -167,7 +167,7 @@ export const ORT_DURCHSAGEN = {
   Bamberg: [
     { voice: 'kassandra', text: 'Suchmeldung: In Bamberg wird weiterhin dringend eine Ente gesucht. Gebot: dreißig Euro.' },
     { voice: 'weronika', text: 'Hier spricht die Ente aus Bamberg. Ich stehe im Schaufenster. Bitte holt mich raus.' },
-    { voice: 'karla', text: 'Über Bamberg fehlen noch fünfzehn Fakten. Fakt eins: Mini Adam kommt zum Gabelmann.' },
+    { voice: 'karla', text: 'Über Bamberg fehlen noch fünfzehn Fakten. Fakt eins: Mini Adam kommt zum Gabelmann.', when: 'vorfolge' },
   ],
   Barcelona: [
     { voice: 'kassandra', text: 'Achtung, Achtung. In Barcelona schlägt die Schranke zurück. Bitte Abstand halten.' },
@@ -270,7 +270,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'In Bocholt sagte ich für zwei Euro alles, was man mir in den Mund legte. Heute auch.' },
     { voice: 'karla', text: 'Hallo Bocholt! Fahren Sie bitte vorsichtig. Punkt. Danke.' },
     { voice: 'william', text: 'Ich bin jetzt der neue Boss in Bocholt! Ihr werdet euch alle nach mir richten!' },
-    { voice: 'karla', text: 'Hallo Bocholt! Willkommen in der Falschen Budenstraße!' },
+    { voice: 'karla', text: 'Hallo Bocholt! Willkommen in der Falschen Budenstraße!', when: 'drin' },
   ],
   Bochum: [
     { voice: 'kassandra', text: 'Verkehrsmeldung: In Bochum gibt es falsche Buden und richtige Buden. Bitte richtig abbiegen.' },
@@ -432,7 +432,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Danzig: [
     { voice: 'kassandra', text: 'Erdkunde: Danzig liegt nicht in Südpolen. Der Chat wurde mehrfach informiert.' },
-    { voice: 'william', text: 'Willkommen in Süüüd! Ach nein, Danzig! Das ist oben!' },
+    { voice: 'william', text: 'Willkommen in Süüüd! Ach nein, Danzig! Das ist oben!', when: 'drin' },
     { voice: 'karla', text: 'Cześć Danzig! Gondelfahrt von Danzig Fluss nach Danzig Fluss. Bitte einsteigen.' },
     { voice: 'kevin', text: 'In Danzig gibt es ein Spiel mit einem Klo! Das ist für Kinder, hat der Mann gesagt!' },
     { voice: 'kassandra', text: 'Naturkunde aus Danzig: Die polnische Flugente gibt es nicht. Der Chat ist ein Quatschkopf.' },
@@ -916,7 +916,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Jakobsbad: [
     { voice: 'william', text: 'Jakobsbad! Sommerrodelbahn! Eine Hand am Hebel! Die andere filmt!' },
-    { voice: 'karla', text: 'Der Jakobsbrunnen liegt auf über tausendfünfhundert Metern. Herr Schönnbrun ist noch unterwegs.' },
+    { voice: 'karla', text: 'Der Jakobsbrunnen liegt auf über tausendfünfhundert Metern. Herr Schönnbrun ist noch unterwegs.', when: 'vorfolge' },
     { voice: 'karla', text: 'An der Rodelbahn in Jakobsbad ist Rauchen verboten. Beim Rodeln ist dafür eh keine Zeit.' },
   ],
   'Jämsän seutukunta': [
@@ -982,7 +982,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Kirchheim: [
     { voice: 'kassandra', text: 'Hinweis: Der Brunnen in Kirchheim hat eine Lüftung. Bitte nicht davor parken.' },
-    { voice: 'karla', text: 'Landstraße bei Kirchheim. Bitte Spenden gut festhalten, es droht Eskalation.' },
+    { voice: 'karla', text: 'Verkehrsmeldung: Landstraße bei Kirchheim. Bitte Spenden gut festhalten, es droht Eskalation.' },
   ],
   Kissimmee: [
     { voice: 'karla', text: 'Von Kissimmee bitte nichts erwarten. Dann wird die Enttäuschung schön klein.' },
@@ -1832,7 +1832,7 @@ export const ORT_DURCHSAGEN = {
   Trier: [
     { voice: 'kassandra', text: 'Reservierung in Trier: Wir brauchen bitte einen Tisch für dreihundert Personen.' },
     { voice: 'karla', text: 'Das Theater in Trier haben wir nie gefunden. Falls es auftaucht, bitte melden.' },
-    { voice: 'weronika', text: 'Mini Adam dreht jetzt die Kappe um. Damit er cooler ist. Grüße nach Trier.' },
+    { voice: 'weronika', text: 'In Trier hat Adam damals die Kappe umgedreht. Damit er cooler ist.' },
     { voice: 'kassandra', text: 'Kleinanzeigenkunde aus Trier: VB heißt nicht Vogelsberg. Ich habe nachgeschlagen.' },
   ],
   Trondheim: [
@@ -1981,7 +1981,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Aus Wetzlar kam der schärfste Stream der Welt. Ganz ohne Soße.' },
   ],
   Wieda: [
-    { voice: 'william', text: 'Ey Party People! Da sind wir Wieda!' },
+    { voice: 'william', text: 'Ey Party People! Da sind wir Wieda!', when: 'drin' },
     { voice: 'kassandra', text: 'Verkehrsmeldung aus Wieda: Auf dem Bienenpfad haben Bienen immer Vorfahrt.' },
     { voice: 'karla', text: 'Hallo Wieda! Adam hat bei euch einen Löffel geschenkt bekommen. Jetzt fehlt nur die Suppe.' },
   ],
@@ -2002,7 +2002,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Fahrplanauskunft Wilhelmshaven: Der Bus hat zu. Bitte nehmen Sie einen anderen.' },
     { voice: 'william', text: 'Schöner Brunnen! War aber aus! Aus! Aus! Grüße nach Wilhelmshaven!' },
     { voice: 'karla', text: 'Moin Wilhelmshaven! Gewählt wurde damals der Jadebusen. Ihr wart die Stadt daneben.' },
-    { voice: 'weronika', text: 'Schätzfrage in Wilhelmshaven. Wie viele Menschen begegnen uns gleich? Mein Tipp: minus einer.' },
+    { voice: 'weronika', text: 'Schätzfrage in Wilhelmshaven. Wie viele Menschen begegnen uns gleich? Mein Tipp: minus einer.', when: 'drin' },
   ],
   Witzenhausen: [
     { voice: 'kassandra', text: 'Wetterbericht für Witzenhausen: Kirschkerne fliegen tief. Bitte Fenster schließen.' },

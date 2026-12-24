@@ -325,7 +325,7 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     }
     return alle ? mit / alle : null;
   };
-  const zahl = { stein: 0, nie: 0, dach: 0 };
+  const zahl = { stein: 0, nie: 0, dach: 0, bunt: 0 };
   for (const name of HAEUSER) for (const fern of [false, true]) {
     const g = town.geo(name, fern);
     if (!g) continue;
@@ -344,11 +344,15 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     if (g.roof) {
       const an = (roof, art) => anteil(composeGeo([{ g: { roof: g.roof, info }, roof }]).matte, art);
       const [ziegel, kupfer, reet] = [an(ROOFS.ziegel, DACH), an(ROOFS.kupfer, 0), an(ROOFS.reet, RINDE)];
-      ok(ziegel === 1 && kupfer === 1 && reet === 1, `${wie}: Ziegel auf ${pct(ziegel)}, glattes Kupfer auf ${pct(kupfer)}, Halme auf ${pct(reet)} des Dachs statt überall`);
-      zahl.dach++;
+      // (info.glatt: Was sonst das Dach ist, sind hier die bunten Balkone und Bänder eines flachen Hauses der Vorstadt,
+      // siedlung.js. Auf ihnen liegen keine Ziegel und kein Reet, und ein schräges Dach darf ein solches Haus nicht haben)
+      const da = info.glatt ? 0 : 1;
+      ok(ziegel === da && kupfer === 1 && reet === da, `${wie}: Ziegel auf ${pct(ziegel)}, glattes Kupfer auf ${pct(kupfer)}, Halme auf ${pct(reet)} des Dachs statt ${da ? 'überall' : 'nirgends'}`);
+      ok(da || !info.rh, `${wie}: hat ein schräges Dach, trägt aber nie Ziegel (info.glatt)`);
+      zahl[da ? 'dach' : 'bunt']++;
     }
   }
-  console.log(`5. ${zahl.stein} Hausformen tragen Steine, wenn der Ort sie in Backstein färbt, ${zahl.nie} aus Holz oder Beton nie; ${zahl.dach} Dächer nach ihrer Farbe`);
+  console.log(`5. ${zahl.stein} Hausformen tragen Steine, wenn der Ort sie in Backstein färbt, ${zahl.nie} aus Holz oder Beton nie; ${zahl.dach} Dächer nach ihrer Farbe, ${zahl.bunt} Häuser mit bunten Balkonen ohne Ziegel`);
   ok(zahl.stein > 400 && zahl.nie > 40 && zahl.dach > 400, `Zu wenige Häuser geprüft: ${JSON.stringify(zahl)}`);
 }
 {

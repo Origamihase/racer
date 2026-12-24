@@ -3,7 +3,7 @@
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
 import { FIGUR, ECHT, FAKT, ART, STOFF, STOFF_EXTRA, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, passOf, regelText } from '../src/world/kit/brunnenpass.js';
+import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, kleidKey, passOf, regelText } from '../src/world/kit/brunnenpass.js';
 import * as BRUNNENTEXTE from '../src/game/brunnentexte.js';
 import * as RUBRIKEN from '../src/game/rubriken.js';
 import * as SPEZIALFOLGEN from '../src/game/spezialfolgen.js';
@@ -15,6 +15,9 @@ import { ZielPart } from '../src/game/parts/ziel.js';
 import { ostersonntag, ersterAdvent, passtZumTag } from '../src/game/festzeit.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
 import { mulberry32 } from '../src/util.js';
+import { existsSync } from 'node:fs';
+import { jedesKleid } from './lib/festkleider.mjs';
+import { installDom } from './lib/fakedom.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -52,7 +55,7 @@ let minOwn = Infinity;
 let minAt = '';
 let withFakt = 0;
 const kinds = new Map();
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const T = folgeTexte(p);
   const mega = T.mega.map((l) => fuelle(l, T, 7)).filter((l) => estimateSpeech(l, VOICES.adam.rate) <= room);
   if (mega.length < minOwn) (minOwn = mega.length), (minAt = p.name);
@@ -63,10 +66,11 @@ for (const p of places) {
   ok(T.stoff, `${p.name}: weiß nicht, woraus der Brunnen ist`);
   const pass = passOf(p);
   ok(T.blick.length > 0 && T.blick.every((l) => T.chat.includes(l)), `${p.name}: kein passender Kommentar zum Brunnen`);
-  if (pass.real) ok(T.blick.every((l) => ECHT[p.key].chat.includes(l)), `${p.name}: fremde Beschreibung des Vorbilds`);
+  const echt = ECHT[kleidKey(p.key, pass)];
+  if (pass.real) ok(T.blick.every((l) => echt.chat.includes(l)), `${p.name}: fremde Beschreibung des Vorbilds`);
   if (pass.extra === 'ortsmodell') {
     ok(T.stoff === (pass.stoff ?? STONES[pass.stone].name), `${p.name}: Baustoff passt nicht zum Modell`);
-    ok(T.omi.includes(ECHT[p.key].omi[0]) && T.fakt === ECHT[p.key].fakt, `${p.name}: Beschreibung oder Fakt zum Vorbild fehlt`);
+    ok(T.omi.includes(echt.omi[0]) && T.fakt === echt.fakt, `${p.name}: Beschreibung oder Fakt zum Vorbild fehlt`);
   }
   if (pass.form?.boegen) ok(T.omi.some((l) => l.includes(pass.form.boegen + ' Bögen')), `${p.name}: falsche Zahl von Bögen`);
   if (pass.form?.faeden) ok(T.omi.some((l) => l.includes(pass.form.faeden + ' Wasserfäden')), `${p.name}: falsche Zahl von Wasserfäden`);
@@ -198,7 +202,7 @@ for (const p of places) {
     return gesagt;
   };
   let wuensche = 0;
-  for (const p of places) {
+  for (const p of jedesKleid(places)) {
     const T = folgeTexte(p);
     const mega = T.mega.filter((l) => WUNSCH.test(l));
     for (const l of [...T.chat, ...T.omi]) ok(!WUNSCH.test(l), `${p.name}: Der Chat oder OMI wünscht ein Fest, das hat keine Zeit: „${l}“`);
@@ -241,6 +245,33 @@ for (const p of places) {
   ok(ruhetage >= 1, 'Kein Brunnen mit Ruhetag gefunden – sucht der Prüfstand noch?');
   // (eine Sprachdurchsage kommt das ganze Jahr: Sie wünscht kein Fest – über eines reden darf sie)
   for (const [ort, list] of Object.entries(ORT_DURCHSAGEN)) for (const d of list) ok(!/(?:froh|fröhlich)\w* (?:ostern|advent|weihnachten)[.!,]/i.test(d.text), `Durchsage aus ${ort} wünscht ein Fest: „${d.text}“`);
+}
+// Im Winter blühen in kalten Orten weiße Christrosen statt der Sommerblumen (world/kit/winterblumen.js). Wer die Farbe der Blüten
+// nennt, hat dann unrecht (Audit 11 R79-A5, 24.12.2026: „Die roten Blüten unter den Säulen“ in Bad Vilbel). Monaco mit seinem
+// Kranz und Schneverdingen mit seiner Heide formen ihre Blumen selbst, die bleiben das ganze Jahr.
+{
+  const FARBE = '(?:rot|gelb|rosa|violett|lila|blau|orange|pink)';
+  const BLUME = '(?:blüte|blume|rose|geranie|strauß)';
+  const nennt = (l) => l.split(/[.!?:]/).some((s) => new RegExp(`${FARBE}\\w* \\w*${BLUME}|${BLUME}.* ${FARBE}`, 'i').test(s));
+  ok(nennt('Die roten Blüten unter den Säulen 🌺') && nennt('Die kleinen Blüten am Rand leuchten violett.') && !nennt('So viel Farbe über dem roten Stein. Sogar der Pfeiler trägt Blumen.'), 'Gegenprobe: Farbe der Blüten');
+  installDom();
+  const { createCityKit } = await import('../src/world/kit/city.js');
+  const { W } = await import('../src/curve.js');
+  const bau = createCityKit(W).fountains;
+  let winterlich = 0;
+  for (const p of places) {
+    const pass = passOf(p);
+    const def = bau.ortsbrunnen(pass, p.key) ?? pass.kind;
+    bau.hold(def);
+    if (bau.geo(def, false, true) !== bau.geo(def)) {
+      winterlich++;
+      const T = folgeTexte(p);
+      for (const l of [...T.mega, ...T.chat, ...T.omi]) ok(!nennt(l), `${p.name}: „${l}“ stimmt im Winter nicht, dann blühen dort Christrosen`);
+    }
+    bau.unref(def);
+  }
+  // (der Winterschmuck kommt mit einem anderen PR)
+  if (existsSync(new URL('../src/world/kit/winterblumen.js', import.meta.url))) ok(winterlich >= 20, `Nur ${winterlich} Brunnen mit Winterblumen gefunden`);
 }
 console.log(`Brunnentexte: ${Object.keys(FIGUR).length} Figuren, ${Object.keys(ECHT).length} berühmte Brunnen; an jedem der ${places.length} Orte mindestens ${minOwn} eigene Grüße (${minAt}), ${kinds.size} verschiedene Grüße insgesamt, ${withFakt} Orte mit Wissen für den Chat`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);

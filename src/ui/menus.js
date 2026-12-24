@@ -1,5 +1,7 @@
 // Menüs: Titel, Pause („Kappandramäßige Zusammenfassung“), Abspann, Shop, Steuerung,
 // Einstellungen, „Über das Spiel“ und die große Karte (src/ui/mapscreen.js). Alles per Maus, Tastatur (Pfeile + Enter + Esc) und Gamepad.
+import { pruefeUpdate, versionsText } from './update.js';
+import { BUILD } from './errorbox.js';
 import { POKAL } from '../data-memes.js';
 import { SAMMLUNG_TEXT } from '../data-sammlung.js';
 import { drawSammel } from './sammlung-bild.js';
@@ -231,7 +233,7 @@ export class Menus {
     this.current = null;
     this.stack = [];
     this.rollRest = 0; // (scroll)
-    for (const name of ['title', 'pause', 'over', 'shop', 'about', 'controls', 'settings', 'karte', 'album']) {
+    for (const name of ['title', 'pause', 'over', 'shop', 'about', 'controls', 'settings', 'karte', 'album', 'update']) {
       const s = el('section', 'screen screen-' + name + ' hidden', this.root);
       this.screens[name] = s;
       // Scheitert Speichern, steht in jedem Menü die Zeile dazu (speicherPlatz) – nach jedem Zeichnen, auf welchem Weg
@@ -281,6 +283,7 @@ export class Menus {
   }
 
   show(name, data) {
+    if (this.current === 'update') this.updateStop();
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
     // (eine Pause beginnt ohne Rückfrage – „Stream wirklich beenden?“, „… neu starten?“, frage)
     if (name === 'pause') this.rueckfrage = null;
@@ -374,6 +377,7 @@ export class Menus {
   }
 
   hide() {
+    this.updateStop();
     if (this.current === 'karte') this.mapScreen.stop();
     this.rueckfrage = null;
     this.speicherOffen = false;
@@ -390,6 +394,12 @@ export class Menus {
     switch (a) {
       case 'back':
         this.back();
+        break;
+      case 'update':
+        this.push('update');
+        break;
+      case 'laden':
+        if (this.current === 'update' && !this.updateAb) this.updatePruefen(this.screens.update, true);
         break;
       case 'shop':
       case 'about':
@@ -788,11 +798,68 @@ export class Menus {
     const fahrTasten = ['gas', 'left', 'brake', 'right'].map((a) => keysOf(a)[1]);
     const wasd = fahrTasten.join(fahrTasten.every((k) => /^\p{L}$/u.test(k)) ? '' : ' ');
     el('div', 'title-hint', s, `Enter: Losfahren · Pfeiltasten oder ${wasd}: fahren · Esc: Pause` + (canFullscreen() ? ` · ${keyName(FULLSCREEN_KEY)}: Vollbild` : ''));
-    // das Spiel ist noch in Arbeit: unten rechts in der Ecke steht klein „Beta“ (Eigentümer, 17.12.2026)
-    el('div', 'title-beta', s, 'Beta');
+    const beta = button(s, 'Beta', 'update', 'title-beta');
+    beta.title = 'Auf Updates prüfen';
+    beta.setAttribute('aria-label', 'Beta – auf Updates prüfen');
     // Vollbild: oben rechts in der Ecke (die Liste darunter bleibt kurz); ein iPhone kann es nur vom Home-Bildschirm
     if (canFullscreen()) button(s, fullscreenLabel(), 'vollbild', 'fs-btn fs-corner');
     else if (homeScreenHint()) el('p', 'fs-hint', card, '📱 Ohne Leisten spielen: Teilen ⬆️ → „Zum Home-Bildschirm“');
+  }
+
+  render_update(s) {
+    this.updateStop();
+    s.textContent = '';
+    const card = el('div', 'card update-card', s);
+    el('h2', '', card, 'Mini Adam · Beta');
+    const vergleich = el('div', 'update-vergleich', card);
+    for (const [label, wert, cls] of [['Deine Version', versionsText(BUILD, document.documentElement?.dataset?.stand), ''], ['Online-Version', '…', 'update-online']]) {
+      const feld = el('div', '', vergleich, label);
+      el('strong', cls, feld, wert);
+    }
+    el('p', 'update-stand', card).setAttribute('role', 'status');
+    const zeile = el('div', 'menu row', card);
+    button(zeile, 'Schließen', 'back', 'primary');
+    button(zeile, 'Update ziehen', 'laden');
+    this.updatePruefen(s, false);
+  }
+
+  updateStop() {
+    this.updateAb?.abort();
+    this.updateAb = null;
+  }
+
+  async updatePruefen(s, bestaetigt) {
+    const ab = new AbortController();
+    this.updateAb = ab;
+    const b = s.querySelector('[data-action="laden"]');
+    const info = s.querySelector('.update-stand');
+    const zu = s.querySelector('[data-action="back"]');
+    zu.classList.add('primary');
+    b.classList.remove('primary');
+    b.disabled = true;
+    info.textContent = 'Online-Version wird geprüft …';
+    if (bestaetigt) zu.focus({ preventScroll: true });
+    const { status, online, stand } = await pruefeUpdate(ab, BUILD);
+    // Nach „Schließen“ kann Mini Adam schon wieder auf der Straße sein.
+    if (this.updateAb !== ab || this.current !== 'update') return;
+    this.updateAb = null;
+    s.querySelector('.update-online').textContent = versionsText(online, stand);
+    b.classList.toggle('hidden', status === 'gleich');
+    b.disabled = status === 'gleich';
+    if (status === 'gleich') info.textContent = 'Du hast schon die neueste Version.';
+    else if (status === 'fehler') info.textContent = 'Die Spielseite ist gerade nicht erreichbar. Mit „Update ziehen“ versuchst du es erneut.';
+    else if (speicherFehlt()) info.textContent = 'Dein Spielstand ist nicht gesichert. Das Spiel bleibt geöffnet.';
+    else if (bestaetigt) location.reload();
+    else {
+      info.textContent = 'Auf die neueste Version aktualisieren? Dein Spielstand und deine Einstellungen bleiben erhalten.';
+      // Nur ein nachgewiesener Unterschied macht das Update zur Vorauswahl. Ein unbekannter Stand
+      // bietet es ebenfalls an, die Wahl bleibt dann auf „Schließen“.
+      if (online && BUILD && BUILD !== 'dev') {
+        zu.classList.remove('primary');
+        b.classList.add('primary');
+        if (document.activeElement === zu) b.focus({ preventScroll: true });
+      }
+    }
   }
 
   render_pause(s, g) {
@@ -932,8 +999,10 @@ export class Menus {
     if (o.quote && o.quote.v.length > 1) this.quoteBlock(card, o.quote);
     const cols = el('div', 'over-cols', card);
     const left = el('div', 'over-col', cols);
-    el('h3', '', left, 'Abrechnung');
-    for (const [k, v] of breakdownRows(o.breakdown)) {
+    // (endet der Stream, bevor Geld floss, steht hier nichts, auch keine Überschrift, wie in der Pause)
+    const posten = breakdownRows(o.breakdown);
+    if (posten.length) el('h3', '', left, 'Abrechnung');
+    for (const [k, v] of posten) {
       const row = el('div', 'bd' + (v < 0 ? ' minus' : ''), left);
       // die Schäden mit ihrer Zahl: „Schäden (2 Rempler · 1 Kratzer)“, der Ladestrom mit dem Preis der Säulen:
       // „Ladestrom (1 Ladestopp · 71,3 kWh à 0,52 €/kWh)“
@@ -1409,7 +1478,7 @@ export class Menus {
     };
     p(`„${GAME_NAME}“ ist ein liebevolles, nicht-kommerzielles Fan-Spiel rund um SkylineTV LIVE. Mini Adam – der Plüsch-Adam mit Kappe, Bart und LIVE-Shirt – fährt den schwarzen Tesla Model 3 Long Range AWD mit 75-kWh-Akku vom Supercharger in Erlensee (und jeden weiteren Stream von einem anderen Ort) über echte Autobahnen, Landstraßen und Ortsdurchfahrten, während der Chat das Navi fernsteuert.`);
     ext(p(ADAMS_IDEE.t + ' '), ADAMS_IDEE.link, 'https://youtu.be/' + ADAMS_IDEE.q);
-    p('Jedes Navi-Ziel ist der Hauptbrunnen eines echten Orts, und jedes Gebot legt mindestens einen Zehner drauf. Steht Mini Adam am Brunnen, bevor wieder jemand überbietet, kurbelt er das Fenster herunter und macht mit dem Megafon BrunnenTV aus dem Auto – jede Folge kommt ins Album. Geladen wird in den Ladeparks an den Ausfahrten.');
+    p('Jedes Navi-Ziel ist der Hauptbrunnen eines echten Orts, und jedes Gebot legt mindestens einen Zehner drauf, bis der Zuschlag fällt: spätestens 5 km vor der Ankunft oder mit der Ausfahrt zum Ziel. Am Brunnen kurbelt Mini Adam das Fenster herunter und macht mit dem Megafon BrunnenTV aus dem Auto – jede Folge kommt ins Album. Geladen wird in den Ladeparks an Ausfahrten und Rasthöfen und an der Ladesäule jedes Orts.');
     p('Fast alle Witze stammen aus dem SkylineTV LIVE Wiki, den Videos des Kanals und dem Podcast: die freigeschaltete linke Spur, das Navi-Bieten, BrunnenTV mit Herrn Schönnbrun, Elsa, die Polizei Gifhorn, Meister Pünktlich (kommt gleich), Walte, die Farbe der Bank, Rahmen aus dem Live-Bereich, Sprachdurchsagen von Fräulein Kassandra und Brüll-William, das Sprachstudio in Mini Adams Ohr, Bananensaft statt Koriander, „You had 5 Jobs“ und die erlogenen Berufsbezeichnungen im Abspann.');
     p('Geld gibt es wie im echten Stream nur vom Publikum: Spenden, Ortsspenden, Abos, VIPs und Navi-Gebote. Wie der Chat gerade gelaunt ist, steht nirgends – das Sprachstudio sagt es Mini Adam ins Ohr.');
     // (Code-Audit 11, Befund D2: hier stand „… ohne Bilder- oder Tondateien“, ausgeliefert werden aber MP3-Dateien;

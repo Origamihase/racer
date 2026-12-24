@@ -72,7 +72,15 @@ async function ruettle(k, welche) {
   ergebnis.push(r);
   return r;
 }
-for (const k of K) await ruettle(k);
+// Im gemeinsamen Lauf nimmt ruettel.yml jeden Prüfstand schon bei K=1,2,3 mit.
+// Die zusätzlichen 15 Minuten je Lauf bleiben, verteilt nach den gemessenen CI-Zeiten.
+if (process.env.NUR_ABSCHNITTE === 'true' && nurGeaendert >= 0 && !ks.length) {
+  delete process.env.NUR_ABSCHNITTE;
+  const { sekunden } = await import('./lib/aufteilung.mjs');
+  for (const f of filter) dauer.set(f.slice(1), sekunden(f.slice(1)));
+} else {
+  for (const k of K) await ruettle(k);
+}
 
 /** Ein Prüfstand, jeder Abschnitt für sich, `sekunden` lang (lib/abschnitte.mjs): was rot war und wie oft jeder lief. */
 function einzeln(name, sekunden) {

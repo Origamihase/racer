@@ -15,7 +15,7 @@
 import { GESCHICHTEN } from './brunnengeschichten.js';
 import { places } from '../map/graph.js';
 import { JETS_V } from '../world/kit/nebenbrunnen.js';
-import { passOf, STONES } from '../world/kit/brunnenpass.js';
+import { passOf, kleidKey, STONES } from '../world/kit/brunnenpass.js';
 import { profileOf, fountainName, SPECIAL } from '../world/kit/layout.js';
 import { setzeEin } from '../ortsform.js';
 
@@ -218,7 +218,8 @@ export const FIGUR = {
 
 /**
  * Berühmte Brunnen (die Orte aus brunnenpass.js REAL und die beiden Sonderbrunnen): eigene Grüße, Chat und OMI,
- * dazu fakt (ein Zuschauer weiß etwas darüber; nur, was sicher stimmt). Sie gehen den Sätzen der Figur vor.
+ * dazu fakt (ein Zuschauer weiß etwas darüber; nur, was sicher stimmt). Sie gehen den Sätzen der Figur vor. Ein Brunnen
+ * im Festschmuck hat eigene Sätze ('Birx:ostern', brunnenpass.js kleidKey).
  */
 export const ECHT = {
   ...GESCHICHTEN,
@@ -373,7 +374,7 @@ export const ECHT = {
     fakt: 'Der Eschborner Dorfbrunnen erinnert an die erste Erwähnung als Aschenbrunne im Jahr 770.',
   },
   'Flörsheim am Main': {
-    mega: ['Berlin am Main!', 'Hallo, Berliner Brunnen am Main!'],
+    mega: ['Ein Brunnen aus Kanalrohren!', 'Hallo, Berliner Brunnen am Main!'],
     chat: ['Waren das mal Rohre?'],
     omi: ['Lauter runde Öffnungen. Aus so einem einfachen Stück Rohr kann ein ganzer Brunnen werden.'],
     fakt: 'Für den Berliner Brunnen in Flörsheim wurden vorgefertigte Kanalrohre verwendet.',
@@ -445,7 +446,7 @@ export const ECHT = {
     fakt: 'Am Landshuter Narrenbrunnen zweigt die Ländgasse von der Altstadt ab.',
   },
   'Lörrach': {
-    mega: ['Ein Gruß nach Basel!', 'Hallo, Marktbrunnen aus Jurakalk!'],
+    mega: ['Grüße aus Lörrach!', 'Hallo, Marktbrunnen aus Jurakalk!'],
     chat: ['Der helle Stein leuchtet richtig'],
     omi: ['Heller Kalkstein bis zur Spitze. Auf beiden Seiten ragt ein Rohr über den Rand.'],
     fakt: 'Urs Bargetzi nahm für Lörrachs Marktbrunnen von 1838 einen Brunnen am Basler Münsterberg zum Vorbild.',
@@ -993,7 +994,7 @@ export const ECHT = {
   'Ravensburg': {
     mega: ['Hallo, Ravensburg!', 'Grüße zum Rutenfest!'],
     chat: ['Die Zweige über den Köpfen 🌿'],
-    omi: ['Vier Kinder mit Zweigen. Ich hoffe, der Scheibenwischer bleibt heute aus.'],
+    omi: ['Vier Kinder mit Zweigen. Für den Scheibenwischer leihen wir uns keinen aus.'],
     fakt: 'Der Brunnen in der oberen Marktstraße erinnert an das Ravensburger Rutenfest.',
   },
   'Santa Monica': {
@@ -1009,6 +1010,12 @@ export const ECHT = {
     fakt: 'Am Wilhelmshavener Theaterplatz richten sich die Wasserbögen von beiden Seiten zur Mitte.',
   },
   'Zürich': {
+    mega: ['Grüezi, Zürich!', 'Hallo, Münsterhofbrunnen!'],
+    chat: ['Das lange Rohr im Bogen über der Schale'],
+    omi: ['Eine große Schale und eine kleine. Ein einziges Rohr füllt beide.'],
+    fakt: 'Der Brunnen auf dem Zürcher Münsterhof misst sechs Meter im Durchmesser und ist fast vier Meter hoch.',
+  },
+  'Zürich:ostern': {
     mega: ['Grüezi, Zürich!', 'Hallo, Rosenbrunnen!'],
     chat: ['Ein Meer aus Rosen 🌹'],
     omi: ['Eine große und eine kleine Schale voller Rosen. Wer kriegt den kleinen Strauß?'],
@@ -1058,7 +1065,7 @@ export const ECHT = {
   },
   'Bad Vilbel': {
     mega: ['Grüße in den Kurpark!', 'Was für ein Dach!'],
-    chat: ['Die roten Blüten unter den Säulen 🌺'],
+    chat: ['Die Blüten unter den Säulen 🌺'],
     omi: ['Unter dem flachen grünen Dach hat die Figur den besten Platz im Kurpark.'],
     fakt: 'Der Friedrich-Karl-Sprudel steht im Kurpark von Bad Vilbel.',
   },
@@ -1766,7 +1773,7 @@ export const ECHT_SAETZE = {
   chat: ['BrunnenTV ist ein seriöses Format 🧐', 'Schöner Brunnen. Schönes Licht. ✨', 'Ist das ein valider Brunnen? 🤔',
     'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Partypeople: Kanal anlegen! ⛲', 'Und wir sammeln fleißig ⛲😂'],
   omi: ['BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.',
-    'Keine Münzen ins Becken, sonst steigt der Meeresspiegel. Sagt Mini Adam.',
+    'Keine Münzen ins Wasser, sonst steigt der Meeresspiegel. Sagt Mini Adam.',
     'Echtes Wasser, echter Brunnen. BrunnenTV braucht echte Brunnen.'],
 };
 
@@ -1794,7 +1801,7 @@ export function folgeTexte(at) {
   const key = place.key ?? place.name;
   const pass = passOf(place);
   out.brunnen = fountainName(place);
-  const real = ECHT[key];
+  const real = ECHT[kleidKey(key, pass)];
   const fig = pass && !real && pass.fig ? FIGUR[pass.fig] : null;
   if (real) {
     out.echt = true;

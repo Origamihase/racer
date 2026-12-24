@@ -177,8 +177,11 @@ export const ZUSTAND_TEXTE = {
   kaputt: {
     name: 'kaputt',
     mega: ['Oh, der Brunnen ist kaputt!', 'Ein paar waren kaputt. Der auch!'],
-    chat: ['Da hängt ein Schuh obendrauf 😂👟', 'Wie der Tidenbrunnen in Wilhelmshaven 😂', 'Der tröpfelt nur noch 💧', '100 € fürs Schuh holen! 👟'],
-    omi: ['Der Brunnen ist kaputt. Es kommt nur ein Rinnsal, und oben trocknet ein Schuh.', 'Rinnsal statt Fontäne. Wem gehört eigentlich der Schuh da oben?'],
+    // (der Schuh liegt oben auf Säule oder Figur oder, wo man ihn dort nicht sähe, vorn auf dem Beckenrand,
+    // world/kit/brunnen-zustand.js: Kein Satz sagt, wo. Code-Audit 11 R78-A30, 24.12.2026: Alle drei sagten „oben“, an 148
+    // von 373 Brunnen lag er auf dem Rand)
+    chat: ['Da liegt ein Schuh drauf 😂👟', 'Wie der Tidenbrunnen in Wilhelmshaven 😂', 'Der tröpfelt nur noch 💧', '100 € fürs Schuh holen! 👟'],
+    omi: ['Der Brunnen ist kaputt. Es kommt nur ein Rinnsal, und jemand trocknet hier einen Schuh.', 'Rinnsal statt Fontäne. Wem gehört eigentlich der Schuh?'],
   },
   zaun: {
     name: 'mit Zaun',

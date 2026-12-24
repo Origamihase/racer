@@ -356,29 +356,29 @@ Kurzinhalt: Adam besucht am Folgetag erneut den humanoiden Roboter „Ameca“ (
 https://youtu.be/Ogd5pVtmQRU
 Kurzinhalt: Gesponserter Besuch (Werbung) beim Dota 2 Major im Berliner Velodrom mit Streamerin Snowfox: Premium-Bereich, Fahrt im Sprinter, Turnier-Atmosphäre, Heiratsantrag im Publikum und ein Airbrush-„Tattoo“.
 - [Fakt] Beschreibung – Werbe-Video (Sponsoren aus der Hardware-Branche); Streamerin Snowfox als Begleitung.
-- [Person] 1:14 – Kevin vom Sponsor: „hier haben wir uns damals kennengelernt, hier wurde Geschichte gemacht“.
-- [Gag] 1:35 – „QVC-mäßig“ Laptops präsentieren: „wir haben jetzt noch 230 auf Lager“.
-- [Mechanik] 2:32 – Adam darf Gewinner ziehen, die als Premium-Ticket-Inhaber mitfahren („Tata!“).
+- [Person] 1:14 – Kevin vom Sponsor. Am selben Ort haben Adam und er sich kennengelernt: „Hier wurde Geschichte gemacht damals.“ Damals stand dort noch ein Bällebad im Raum. (Whisper)
+- [Gag] 1:35 – Die Laptops des Sponsors sollen „so ein bisschen auf QVC-mäßig“ vorgeführt werden, wie im Verkaufsfernsehen: „Wir haben jetzt nur noch 230 auf Lager.“ (Whisper) [kein Gag]
+- [Mechanik] 2:32 – Adam darf Leute auswählen, die mit zum Turnier fahren. Der Gewinner wird „offiziell zum Premium-Ticket-Inhaber“ ernannt: „Das ist jetzt schon ein neues Lebensgefühl, oder?“ – „Definitiv. Also ich hätte es kaum erwartet.“ (Whisper)
 - [Fakt] 3:15 – The International: letztes Preisgeld ca. 11 Mio. für Platz 1; Major-Ticket ca. 300 €; Preisgeld über Ingame-Verkäufe.
-- [Gag] 4:06 – Fan: „du bist der beste Streamer, ich liebe dich“.
-- [Fakt] 4:21 – „die Community kennt mich als schnellen Esser und schnellen Trinker“; Kameramann „Yakuno“ trinkt so schnell, „er ist ein Zauberer“.
-- [Gag] 6:21 – Adam: „wenn sich Unbeteiligte mit sinnlosen Kommentaren beteiligen können, dann sehe ich mich da ganz vorne“ (LoL vs. Dota).
-- [Gag] 6:46 – Adam als Zugbegleiter-Durchsage im Sprinter: „wir kommen unterwegs nicht mehr zum Halten … schauen Sie nächstes Mal in der DB-App auf den Fahrplan … im Bistro heute fruchtige Kartoffeln von unserem Bio-Spitzenkoch Johann … nächster Halt Velodrom“.
+- [Gag] 4:06 – Fan: „Du bist der beste Streamer, ich liebe dich.“ – „Du bist sehr, sehr nett, vielen Dank.“ (Whisper)
+- [Fakt] 4:21 – Adam will sein Getränk mitnehmen und begründet das offenbar ironisch: „Ich konsumiere Nahrungsmittel immer sehr schnell. Die Community kennt mich als schnellen Esser und schnellen Trinker.“ (In Augsburg 2017 gilt er als langsamer Esser.) Die Flasche von Kameramann Yakuno ist dagegen schon leer: „Er ist ein Zauberer.“ … „In dem Moment muss er die Flasche ausgetauscht haben.“ (Whisper)
+- [Gag] 6:21 – Ein Mitfahrer erklärt lange den Unterschied zwischen LoL und Dota, dann meldet sich offenbar Adam: „Gestatte mir ganz kurz einen konstruktiven Hinweis. Hat ganz schön lange gedauert!“ Sein Grund: „wenn sich Unbeteiligte mit irgendwelchen sinnlosen Kommentaren beteiligen können, dann sehe ich mich da auch ganz vorne.“ (Whisper)
+- [Gag] 6:46 – Im Kleinbus zum Turnier spielt Adam Zugbegleiter: „Bitte beachten Sie, das ist ein Sprinterfahrzeug, das heißt wir kommen unterwegs nicht mehr zum Halten.“ Wer schon eingestiegen ist, möge das bitte bereuen und nächstes Mal wieder auf den Fahrplan schauen. „Meine Damen und Herren, im Bordbistro haben wir heute fruchtige Kartoffeln von unserem Bio-Spitzenkoch Johann Detlefsen.“ Nächster Halt ist das Velodrom. (Whisper)
 - [Ort] 7:21 – Berlin, Velodrom.
 - [Fakt] 9:10 – Neuer großer Patch (Karte 40 % größer) kurz vor dem Major.
-- [Gag] 9:58 – „oha, das ist groß Alter“ – volle Halle; Chat (Manfred) wusste nicht, wie groß E-Sport ist.
-- [Gag] 12:10 – Heiratsantrag im Publikum live im Stream; Geschenk: ein Prozessor, „dass die Ehe reibungslos läuft, ohne Lags“.
+- [Gag] 9:58 – Der erste Blick in die volle Halle: „Oha, das ist groß. Alter, ist das groß.“ … „Sieht bei euch jetzt wahrscheinlich alles voll klein aus, aber es sind einfach Millionen Menschen hier.“ Im Chat staunt Manfred (11:33), wie groß E-Sport ist. (Whisper)
+- [Gag] 12:10 – Mitten im Gespräch ein Heiratsantrag in der Halle: „Da guckt man einmal kurz nicht hin und dann wird da direkt einen Antrag gemacht.“ Als Geschenk gibt es einen Prozessor, damit „die Ehe auch reibungslos läuft“, ohne Lags (13:41). (Whisper)
 - [Fakt] 15:01 – Adam: „ich habe ein sogenanntes gemischtes Publikum“, viele zocken nicht, verstehen aber die Stimmung.
-- [Fakt] 17:16 – „Radler ist kein Alkohol“-Diskussion; WLAN-Hotspots nach diesem Motto benannt (Witz).
-- [Mechanik] 18:39 – Airbrush-„Tattoo“: Adam will das Sponsor-Logo, bekommt einen grünen Totenschädel (Dota-Figur) – „Motiv, bei dem ich im privaten Umfeld ein leichtes Kopfschütteln mit Resignation bekomme“.
-- [Gag] 19:33 – Absurdestes Airbrush-Motiv bisher: „eine Penis-Banane“.
-- [Gag] 21:40 – Airbrush-Farbe ist parfümiert; Adam: „Benzin stinkt – ich habe immer an der Tankstelle Benzin gezogen (gerochen)“.
-- [Gag] 23:09 – „hier ist deine Mama, ich habe dir keine Erlaubnis gegeben, dich tätowieren zu lassen“ (TTS/Spaß).
-- [Fakt] 23:47 – Adam liebt es, wenn beim Friseur im Nacken ausrasiert wird; neue Friseurin macht das nicht mehr.
-- [Fakt] 28:01 – Adam hat manche Spiele nie begonnen, aus Angst, süchtig zu werden.
+- [Fakt] 17:16 – Ein Besucher aus Österreich: „Aber wichtig, Radler ist kein Alkohol.“ Offenbar Adam: „Wir haben schon ganze“ WLAN-Hotspots „nach diesem Motto benannt, weil es ein wichtiges Thema ist.“ (Whisper) [kein Gag]
+- [Mechanik] 18:39 – Airbrush statt Nadel: „Hi, ich bin Adam. Ich hätte gern ein Tattoo.“ Gewünscht ist das Logo des Sponsors, es wird ein grüner Totenschädel mit Krone, angelehnt an eine Dota-Figur. Adam freut sich schon auf sein privates Umfeld, auf „so ein leichtes Kopfschütteln mit einer Resignation, die man dann im Gesicht auch mit sehen kann.“ (20:05) (Whisper)
+- [Gag] 19:33 – Absurdestes Airbrush-Motiv bisher: eine „Penisbanane“. – „Das ist ja eine Geschmacksfrage, ob das absurd ist oder nicht.“ (Whisper) [kein Gag]
+- [Gag] 21:40 – Die Airbrush-Farbe ist parfümiert, denn was schädlich ist, soll stinken, Benzin zum Beispiel. Offenbar Adam wundert sich: „Benzin stinkt?“ Er habe daran früher an der Tankstelle gern gerochen. (Whisper) [kein Gag]
+- [Gag] 23:09 – Durchsage aus dem Chat, während die Airbrush-Farbe trocknet: „Adam, hier ist deine Mama. Ich habe dir keine Erlaubnis gegeben, dich tätowieren zu lassen. Bitte höre sofort damit auf.“ Adam: „Oh shit, wir gehen ganz kurz in die“ Mixclips. „Nein, Spaß.“ (Whisper)
+- [Fakt] 23:47 – Beim Friseur mag Adam am liebsten das Ende, wenn mit dem Rasierer der Nacken an der Reihe ist: „oh, ich liebe das. Meine neue Friseurin macht das nicht mehr, ich muss sie noch zurechtweisen dafür.“ (Whisper)
+- [Fakt] 28:01 – Snowfox erzählt, dass Dota-Spieler nachts um drei noch eine Runde anhängen. Adam: „Es gibt Spiele, die habe ich nicht begonnen, weil ich Angst hatte, davon süchtig zu werden. Jetzt muss ich nochmal überlegen, wo ich mit Dota anfange.“ (Whisper)
 - [Fakt] 32:12 – Teams international gemischt, sprechen Englisch.
-- [Gag] 33:12 – Verabschiedung von Snowfox: „ganz simpel, ganz zusammengeschrieben“.
-- [Idee] Sprachdurchsage im Zugbegleiter-Stil: „Wir kommen unterwegs nicht mehr zum Halten … im Bistro heute fruchtige Kartoffeln von Bio-Spitzenkoch Johann“.
+- [Gag] 33:12 – Zum Schluss sagt Adam, wie man Snowfox auf Twitch findet, man „geht“ einfach auf den Namen: „Ganz simpel, ganz zusammengeschrieben.“ (Whisper)
+- [Idee] Sprachdurchsage im Zugbegleiter-Stil: „das ist ein Sprinterfahrzeug, das heißt wir kommen unterwegs nicht mehr zum Halten.“ Oder: „im Bordbistro haben wir heute fruchtige Kartoffeln von unserem Bio-Spitzenkoch Johann Detlefsen.“
 
 ## Erste GAMING ERFAHRUNG mit Lenkrad & Pedalen in internationalem Turnier | Nissan Booster E-Trophy (fhzGip52w0A, Stream 2023-05-22, hochgeladen 2023-06-01, video)
 https://youtu.be/fhzGip52w0A

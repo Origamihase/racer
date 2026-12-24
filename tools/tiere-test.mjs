@@ -186,7 +186,7 @@ const city = createCityKit(W);
   const busch = bushGeo();
   busch.computeBoundingBox();
   const { min, max } = busch.boundingBox;
-  const ctx = { edge: (s, side) => side * 10, asphalt: (s, side) => side * 6, limit: (s, side) => side * Infinity, blocked: () => false, st: null, fields: [] };
+  const ctx = { edge: (s, side) => side * 10, asphalt: (s, side) => side * 6, limit: (s, side) => side * Infinity, blocked: () => false, vorstadt: () => 0, st: null, fields: [] };
   const wald = [{ s0: 0, s1: 60000 }];
   const sec = { kind: 'land', profile: 'land', s0: 0, s1: 60000 };
   const out = [];

@@ -203,11 +203,12 @@ if (!nur || 'carVanSurf'.includes(nur)) {
 }
 
 // Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht oder hängt an
-// einem anderen Baustein (Schilder und Lichterketten des Weihnachtsmarkts an ihren Masten: weihnachtsmarkt-test).
+// einem anderen Baustein (Schilder und Lichterketten des Weihnachtsmarkts an ihren Masten: weihnachtsmarkt-test; Drähte von
+// Strommast zu Strommast: vorstadt-test).
 // FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
 // (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet sind, und Wagenkästen ohne Boden, 5 cm über ihren
 // Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
-const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post', 'xmasBogen', 'xmasSchild', 'xmasSchildNuernberg', 'xmasSchildGifhorn']);
+const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post', 'xmasBogen', 'xmasSchild', 'xmasSchildNuernberg', 'xmasSchildGifhorn', 'stromleitung']);
 const FREI = new Set(['supermarket', 'frachthalle', 'verladehalle_ab', 'verladehalle_an', 'shuttle_wagen', 'lok', 'shuttle_lok']);
 const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
 let stuecke = 0;

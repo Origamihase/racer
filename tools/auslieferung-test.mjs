@@ -13,10 +13,13 @@
 //   jede Mediendatei, die src/ lädt, auch; „Über das Spiel“ zeigt jeden Eintrag und sagt nicht „ohne Tondateien“.
 // - Vorschau (22.12.2026): Ein geteilter Link zeigte in Discord und WhatsApp nur Text. Der Kopf von index.html nennt jetzt
 //   ein Bild aus dem Spiel; geprüft wird, was diese Seiten davon verlangen, sonst zeigen sie es wortlos nicht.
+// - Zeichen (24.12.2026): Im Browser-Tab stand „LIVE“ mit abgeschnittenem E, in Safari vor Version 26 gar nichts. Jetzt ist es
+//   OMI; geprüft wird, dass jeder Browser ein Bild findet, das er versteht, und dass alle dieselbe OMI zeigen.
 import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PNG } from 'pngjs';
 import { options, bauen } from '../build.mjs';
 import { node, all, installDom } from './lib/fakedom.mjs';
 import { MAP_SOURCES } from '../src/map/credits.js';
@@ -162,10 +165,78 @@ ok(vorschauFehler(SEITE, (d) => Buffer.concat([ausDocs(d) ?? Buffer.alloc(0), Bu
 // in „Über das Spiel“ stimmt weiter, in MEDIA gehört es deshalb nicht
 const VORSCHAU = SEITE.match(/og:image" content="[^"]*\/([^"/]+)"/)?.[1];
 
+// ---------- Zeichen: OMI im Browser-Tab und auf dem Home-Bildschirm ----------
+/** Was der Kopf der Seite als Zeichen nennt: [{ rel, href, type, sizes }]. */
+const zeichenVon = (html) => [...html.matchAll(/<link ([^>]*\brel="(?:icon|apple-touch-icon)"[^>]*)>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, wert]) => [name, wert])));
+/** Der Kasten um alles Weiße im Bild, das sind OMIs Augen: { b, h } und wie hell es genau dazwischen ist (0 bis 255). */
+function augenIn(png) {
+  const k = { x0: Infinity, y0: Infinity, x1: -1, y1: -1 };
+  const hell = (x, y) => Math.min(...png.data.subarray((y * png.width + x) * 4, (y * png.width + x) * 4 + 4));
+  for (let y = 0; y < png.height; y++) {
+    for (let x = 0; x < png.width; x++) {
+      if (hell(x, y) < 250) continue;
+      Object.assign(k, { x0: Math.min(k.x0, x), y0: Math.min(k.y0, y), x1: Math.max(k.x1, x), y1: Math.max(k.y1, y) });
+    }
+  }
+  if (k.x1 < 0) return { b: 0, h: 0, mitte: 255 };
+  return { b: k.x1 - k.x0 + 1, h: k.y1 - k.y0 + 1, mitte: hell((k.x0 + k.x1) >> 1, (k.y0 + k.y1) >> 1) };
+}
+/** Alles, woran ein Zeichen scheitert (der Browser zeigt dann wortlos eine Weltkugel): html und lies wie bei der Vorschau. */
+function zeichenFehler(html, lies) {
+  const f = [];
+  const alle = zeichenVon(html);
+  const svg = alle.find((z) => z.rel === 'icon' && z.type === 'image/svg+xml');
+  const quelle = svg && lies(svg.href)?.toString('utf8');
+  if (!quelle) return [`kein SVG für den Tab, oder die Datei fehlt in docs/ (${svg?.href.slice(0, 40)})`];
+  // (Schrift ist auf jedem Rechner anders breit, und was das Bild von außen holt, lädt der Browser für ein Zeichen nicht)
+  if (/<text\b/.test(quelle)) f.push(`docs/${svg.href} enthält Schrift: Auf manchem Rechner ist sie abgeschnitten`);
+  if (/(?:href="|url\()(?!#)/.test(quelle)) f.push(`docs/${svg.href} holt etwas von außen, im Tab fehlt es dann`);
+  const kaesten = [...(quelle.match(/<g id="augen"[^>]*>([\s\S]*?)<\/g>/)?.[1] ?? '').matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1).map(Number));
+  if (kaesten.length !== 2) return [...f, `docs/${svg.href}: OMIs zwei Augen (<g id="augen">) nicht gefunden`];
+  // (die Linie um jedes Auge ist 2 breit, je 1 davon liegt außerhalb seines Kastens)
+  const soll = (kaesten[1][0] + kaesten[1][1] - kaesten[0][0] + 2) / (kaesten[0][2] + 2);
+  for (const [wo, rel, breite, durchsichtig] of [['Tab in Safari vor Version 26', 'icon', 96, true], ['Home-Bildschirm', 'apple-touch-icon', 180, false]]) {
+    const z = alle.find((l) => l.rel === rel && l !== svg);
+    const inhalt = z && lies(z.href);
+    if (!inhalt) {
+      f.push(`${wo}: kein Bild, oder die Datei fehlt in docs/ (${z?.href})`);
+      continue;
+    }
+    const png = PNG.sync.read(inhalt);
+    if (png.width !== breite || png.height !== breite) f.push(`${wo}: docs/${z.href} ist ${png.width} × ${png.height}, gebraucht werden ${breite} × ${breite}`);
+    if (rel === 'icon' && z.sizes !== `${png.width}x${png.height}`) f.push(`${wo}: docs/${z.href} ist ${png.width} × ${png.height}, der Kopf nennt ${z.sizes}`);
+    // (das iPhone malt schwarz, was auf dem Home-Bildschirm durchsichtig ist; im Tab ist die Ecke neben der Kugel frei)
+    if ((png.data[3] === 0) !== durchsichtig) f.push(`${wo}: Die Ecke von docs/${z.href} ist ${durchsichtig ? 'nicht ' : ''}durchsichtig`);
+    const augen = augenIn(png);
+    if (Math.abs(augen.b / augen.h / soll - 1) > 0.05 || augen.mitte > 60) f.push(`${wo}: docs/${z.href} zeigt nicht dieselben Augen wie docs/${svg.href} – nach einer Änderung „node tools/favicon.mjs“`);
+  }
+  return f;
+}
+for (const f of zeichenFehler(SEITE, ausDocs)) ok(false, `Zeichen der Seite: ${f}`);
+// (Gegenproben: das Zeichen, wie es bis zum 24.12.2026 war, und jeder Teil einmal verdorben)
+{
+  const OMI = readFileSync(join(ROOT, 'docs', 'omi.svg'), 'utf8');
+  const mit = (von, nach) => (datei) => (datei === 'omi.svg' ? Buffer.from(OMI.replace(von, nach)) : ausDocs(datei));
+  const ohneZeichen = SEITE.replace(/ {2}<link [^>]*rel="(?:icon|apple-touch-icon)"[^>]*>\n/g, '');
+  for (const [was, html, lies] of [
+    ['kein Zeichen', ohneZeichen, ausDocs],
+    ['nur ein SVG in der Seite', ohneZeichen.replace('</head>', '<link rel="icon" href="data:image/svg+xml,%3Csvg%3E" type="image/svg+xml"></head>'), ausDocs],
+    ['Datei, die es nicht gibt', SEITE.replace('omi.svg" type', 'gibt-es-nicht.svg" type'), ausDocs],
+    ['kein Bild für Safari', SEITE.replace(/ {2}<link rel="icon" href="omi-96[^\n]*\n/, ''), ausDocs],
+    ['kein Bild für den Home-Bildschirm', SEITE.replace(/ {2}<link rel="apple-touch-icon"[^\n]*\n/, ''), ausDocs],
+    ['durchsichtig auf dem Home-Bildschirm', SEITE.replace('omi-180.png', 'omi-96.png'), ausDocs],
+    ['falsche Größe', SEITE.replace('sizes="96x96"', 'sizes="32x32"'), ausDocs],
+    ['Schrift im Bild', SEITE, mit('</svg>', '<text x="28" y="40">LIVE</text></svg>')],
+    ['etwas von außen', SEITE, mit('</svg>', '<image href="vorschau.jpg"/></svg>')],
+    ['andere Augen als im PNG', SEITE, mit(/height="12"/g, 'height="9"')],
+  ]) ok((html !== SEITE || lies !== ausDocs) && zeichenFehler(html, lies).length > 0, `Gegenprobe des Zeichens: „${was}“ fällt nicht auf`);
+}
+
 // ---------- D2: jede Ton- und Bilddatei mit Herkunft ----------
-// (der Code der Seite: index.html und style.css aus dem Repo, game.js aus build.mjs, dazu ihr Vorschaubild – alles andere in
-// docs/ ist eine Datei, die jemandem gehört)
-const CODE = ['index.html', 'style.css', 'game.js', VORSCHAU];
+// (der Code der Seite: index.html und style.css aus dem Repo, game.js aus build.mjs, dazu ihr Vorschaubild und ihre Zeichen –
+// alles andere in docs/ ist eine Datei, die jemandem gehört)
+const CODE = ['index.html', 'style.css', 'game.js', VORSCHAU, ...zeichenVon(SEITE).map((z) => z.href)];
 const dateien = readdirSync(join(ROOT, 'docs'), { recursive: true, withFileTypes: true })
   .filter((d) => d.isFile())
   .map((d) => join(d.parentPath ?? d.path, d.name).slice(join(ROOT, 'docs').length + 1).split('\\').join('/'))

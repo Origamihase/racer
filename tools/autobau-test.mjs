@@ -123,8 +123,11 @@ for (const anteil of [0, 0.3]) {
 // Nicht auf beiden Seiten gleich: wer im Wagen sitzt, die Wischer (beide wischen in dieselbe Richtung), das blaue Feld
 // links im Kennzeichen (die Fernform trägt es als Fläche), beim Transporter die Schiebetür rechts, beim Wohnmobil die
 // Tür des Aufbaus rechts und die Klappen der anderen Seite
+const stickerei = ['garn', 'lichtpunkt', 'stoff', 'augenrand', 'wange', 'naht'];
+const figur = ['jacke', 'gesicht', 'haare', ...stickerei];
+const LEUTE = figur.flatMap((f) => [f, f + '2']);
 const EINSEITIG = {
-  alle: ['sitz', 'haare', 'jacke', 'gesicht', 'haare2', 'jacke2', 'gesicht2', 'wischer', 'schild', 'schildFeld'],
+  alle: ['sitz', ...LEUTE, 'wischer', 'schild', 'schildFeld'],
   transporter: ['fuge', 'rahmen', 'lippe'],
   wohnmobil: ['klarglas', 'chrom', 'fuge', 'lippe', 'rahmen', 'felge', 'felgeTief'],
 };
@@ -156,6 +159,12 @@ for (const { k, g, stufe, name } of formen) {
   for (let i = 0; i < UV.count; i++) if (!teil(g, i) || Math.abs(UV.getY(i) - paletteUv(0)[1]) > 1e-6) fremd++;
   ok(fremd === 0, `${name}: Spalten nur aus der Palette (${Object.keys(TEIL).length} von ${SPALTEN} belegt)`);
   const zahl = (t) => Array.from({ length: P.count }, (_, i) => teil(g, i)).filter((q) => q === t).length;
+  const detail = stickerei.flatMap((f) => [zahl(f), zahl(f + '2')]);
+  ok(detail.every((n) => stufe === 0 ? n > 0 : n === 0), `${name}: Knopfaugen, Lichtpunkte, Wangen und Nähte für beide nur in der Nähe`);
+  if (stufe === 0) {
+    // Zwei Lichtpunkte je Frontansicht und einer im Profil am Steuer. Jeder ist ein Sechseck.
+    ok(zahl('lichtpunkt') >= 18 && zahl('lichtpunkt2') >= 12, `${name}: Augen auch an der Seite`);
+  }
   const [blau, gelb] = [zahl('polizeiBlau'), zahl('polizeiGelb')];
   ok(k === 'polizei' ? blau > 0 && gelb > 0 : blau + gelb === 0, `${name}: ${k === 'polizei' ? 'blaues Band und Neonstreifen' : 'ohne Farben der Polizei'} (${blau} / ${gelb} Ecken)`);
   // doppelte Flächen (dieselben drei Orte zweimal, gleich herum: Rücken an Rücken sind es die zwei Seiten eines Blechs,
@@ -457,6 +466,17 @@ for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'sch
     ok(unten > 0.5, `schwer: Der Tieflader bringt keine zweiten Räder mit (tiefstes Teil der Ladung ${(unten * 100).toFixed(1)} cm über der Straße; Räder und Fahrgestell kommen aus dem Netz des Sattelzugs)`);
   }
 }
+
+// Auch beim Bremsen darf auf einem leeren Sitz kein Gesicht zurückbleiben.
+const belegung = new Set();
+for (const [lack] of vehicles.COLORS) for (const brems of [false, true]) {
+  const farbe = (t) => paletteLesen(lack, TEIL[t], brems).f.join();
+  const sichtbar = (t) => farbe(t) !== farbe('sitz');
+  const besetzt = sichtbar('gesicht2');
+  belegung.add(besetzt);
+  ok(figur.every((t) => sichtbar(t) && sichtbar(t + '2') === besetzt), `Lack ${lack}, Bremse ${brems}: beide Figuren vollständig oder Beifahrersitz ganz leer`);
+}
+ok(belegung.size === 2, 'Wagen mit und ohne Beifahrer geprüft');
 
 // --- 4. Räder aus zwei Metern ---------------------------------------------------------------------------------
 console.log('4. Räder aus zwei Metern');

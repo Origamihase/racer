@@ -1015,6 +1015,12 @@ FIG.schildmann = standbild('Wappenträger', { pose: 'stand' }, (b, P) => {
   schild(b, P, 1, IRON);
   crown(b, 0, P.head[1] + P.hr * 0.7, P.head[2], 0.18);
 });
+// Hilpoltstein: auf dem großen Schild das Nürnberger Wappen, daneben das kleinere der Stadt
+FIG.brunnenmaennlein = standbild('Brunnenmännlein', { pose: 'stand', hair: { style: 'short', col: HAIR } }, (b, P) => {
+  schild(b, P, 0, PAL.red);
+  inHand(b, P, 1, () => b.F.extrude(shieldPts(0.26, 0.31).map(([x, y]) => [x, y + 0.13]), 0.02, 0.08, IRON));
+  beard(b, P.head, P.hr, HAIR);
+});
 FIG.andreas = standbild('Andreas', gewand, (b, P) => {
   beard(b, P.head, P.hr, HAIR);
   for (const k of [-1, 1]) b.F.rod([-0.42 * k, 0.06, 0.29], [0.42 * k, 1.17, 0.29], 0.059, WOOD, { seg: 4 });

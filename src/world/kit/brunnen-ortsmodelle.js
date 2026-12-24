@@ -125,13 +125,16 @@ function pipen(b) {
   kreis(4, 0, (x, z, a) => spout(b, a, 0.4, 1.65, 0.79, { v: 0.94 }));
   return [0.79, 4.33, true];
 }
-function ostern(b) {
+// Der Marktbrunnen vor dem Rathaus: Obenauf steht das bronzene Brunnenmännlein. krone: Zu Ostern verschwindet die Säule
+// unter der Osterkrone, am Beckenrand liegen Blüten
+function hilpoltstein(b, { krone }) {
   becken(b, 2.37, 0.67, 8);
-  blüten(b, 2.09, 0.77, 44);
-  figureAt(b, 0, 0.74, 0, 0, 2.34);
+  if (krone) blüten(b, 2.09, 0.77, 44);
+  if (krone) figureAt(b, 0, 0.74, 0, 0, 2.34);
   sockel(b, 0, 0, 1.88, 0.43);
+  if (!krone) figureAt(b, 0, 1.88, 0, 0, 1.12);
   kreis(3, 0, (x, z, a) => spout(b, a, 0.24, 1.42, 0.67), PI / 6);
-  return [0.67, 3.32];
+  return [0.67, krone ? 3.32 : 3];
 }
 function lese(b) {
   const info = stock(b, { r: 2.95, e: 8, h: 2.91, f: 1.49, n: 4, wy: 1.11 });
@@ -213,9 +216,10 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
 const MODELLE = {
   ...DORFPLÄTZE, ...ZAPFSTELLEN, ...TECHNIK,
   ...WASSERSTELLEN, ...DORFBRUNNEN, ...TRINKSTELLEN, ...BAUWERKE, ...KUNST, ...FONTÄNEN, ...WÄNDE, ...GRUPPEN,
-  stock, grab, kelch, etagen, bundschuh, traegerin, pipen, ostern, lese, schacht,
+  stock, grab, kelch, etagen, bundschuh, traegerin, pipen, hilpoltstein, lese, schacht,
 };
 export function ortsmodell(b, pass, rnd) {
-  const plan = ORTSBRUNNEN[pass.ort].bau;
+  const ort = ORTSBRUNNEN[pass.ort];
+  const plan = pass.fest ? ort.fest.bau : ort.bau;
   return MODELLE[plan.typ](b, plan, rnd, pass);
 }

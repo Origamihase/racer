@@ -30,14 +30,15 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { applyZustand, zustandSicht, rinnsalBahn, trisOf } = await import('../src/world/kit/brunnen-zustand.js');
-const { allPasses } = await import('../src/world/kit/brunnenpass.js');
+const { allPasses, kleidKey } = await import('../src/world/kit/brunnenpass.js');
 const { places, townLen } = await import('../src/map/graph.js');
+const { jedesKleid } = await import('./lib/festkleider.mjs');
 const { goalKind } = await import('../src/world/kit/layout.js');
 const { zierPlan } = await import('../src/world/kit/brunnen-zier.js');
 const { squareOf } = await import('../src/world/xxl/plan.js');
 const { CLASSIC, ONE_SIDED, brunnenSpitzen, shotPose, tvShots } = await import('../src/world/xxl/brunnentv.js');
 const { J } = await import('../src/game/trip.js');
-const { zustandFor, UNSICHTBAR, UNSICHTBAR_ORT, unsichtbar } = await import('../src/game/zustand.js');
+const { zustandFor, UNSICHTBAR, UNSICHTBAR_ORT, unsichtbar, ZUSTAND_TEXTE } = await import('../src/game/zustand.js');
 const { folgeTexte, OHNE_BECKEN, BECKEN_WORT } = await import('../src/game/brunnentexte.js');
 const { MASSE } = await import('../src/game/brunnenmasse.js');
 const { ZUSTAND } = await import('../src/game/wertung.js');
@@ -301,9 +302,35 @@ function flimmern(tris) {
 /** Bildpunkte des letzten Blicks (auf tris) mit einem Dreieck vorn, für das sicht stimmt. */
 const zeigt = (tris, sicht) => wer.reduce((m, nr) => m + (nr >= 0 && sicht(tris[nr]) ? 1 : 0), 0);
 
+/**
+ * Wie der Schuh (seine Dreiecke) auf dem Stein (tris) steht, alle 5 cm unter der Sohle abgetastet: der Anteil der Sohle mit
+ * Stein gleich darunter (auf), der Anteil, der im Stein steckt oder unter ihm klemmt (drin), und ob die Mitte aufliegt.
+ */
+function schuhLage(schuh, tris) {
+  const y = Math.min(...schuh.flatMap((t) => [t[0][1], t[1][1], t[2][1]]));
+  const sohle = schuh.filter((t) => Math.max(t[0][1], t[1][1], t[2][1]) < y + 1e-3);
+  const [x0, x1, z0, z1] = [0, 2].flatMap((k) => [Math.min, Math.max].map((f) => f(...sohle.flatMap((t) => [t[0][k], t[1][k], t[2][k]]))));
+  const nah = tris.filter((t) => [[0, x0, x1], [2, z0, z1]].every(([k, lo, hi]) => Math.max(t[0][k], t[1][k], t[2][k]) > lo && Math.min(t[0][k], t[1][k], t[2][k]) < hi));
+  const mittig = (x, z) => Math.hypot(x - (x0 + x1) / 2, z - (z0 + z1) / 2) < 0.1;
+  let [n, auf, drin] = [0, 0, 0];
+  // (eine Lanzenspitze liegt zwischen den Punkten des Rasters, ihre Ecke zählt mit)
+  let mitte = nah.some((t) => t.slice(0, 3).some((q) => mittig(q[0], q[2]) && Math.abs(q[1] - y + 0.02) < 0.08));
+  for (let x = x0 + 0.012; x < x1; x += 0.05) for (let z = z0 + 0.012; z < z1; z += 0.05) {
+    if (!sohle.some((t) => trifft([x, y - 0.01, z], [0, 0.02, 0], t))) continue;
+    n++;
+    const darunter = nah.some((t) => trifft([x, y + 0.06, z], [0, -0.16, 0], t));
+    if (darunter) auf++;
+    if (darunter && mittig(x, z)) mitte = true;
+    if (nah.some((t) => trifft([x, y + 0.06, z], [0, 0.29, 0], t))) drin++;
+  }
+  return { n, auf: auf / n, drin: drin / n, mitte };
+}
+
 // Was an jedem Ort geprüft wird: f(p, pass, obj, tris) mit seinem Brunnen (kit.forPlace) und dessen Dreiecken. Alle
 // laufen unten in einem Durchgang („Jeder Ort“), solange der Brunnen im Cache des Baukastens liegt.
 const JE_ORT = [];
+let schuhOben = 0; // wo der Schuh am kaputten Brunnen liegt: auf Säule oder Figur …
+let schuhRand = 0; // … oder vorn auf dem Beckenrand
 let orte = 0;
 JE_ORT.push((p, pass, obj, tris) => {
   const hoch = tris.reduce((m, t) => Math.max(m, t[0][1], t[1][1], t[2][1]), 0);
@@ -542,7 +569,20 @@ for (const k of KINDS) {
       ok(da >= min, `${p.name} ${z}: aus Augenhöhe nur ${da} Bildpunkte davon zu sehen (mindestens ${min}), gewürfelt wird es trotzdem`);
       ok(loch <= LOCH_GRENZE, `${p.name} ${z}: Durch ${loch} Bildpunkte sieht man hindurch (Grenze ${LOCH_GRENZE})`);
       if (process.env.LOCH && loch > 2) console.log('Loch', z, p.key, loch);
-      if (z === 'kaputt') rinnsalFrei(obj, tris, `${pass.kind} (${p.key})`);
+      if (z === 'kaputt') {
+        rinnsalFrei(obj, tris, `${pass.kind} (${p.key})`);
+        const schuh = Math.min(...alle.filter(rot).flatMap((t) => [t[0][1], t[1][1], t[2][1]]));
+        if (schuh > (vorbild.userData.info.water ?? 0.5) + 0.6) schuhOben++;
+        else schuhRand++;
+        // Er steht auf dem Stein und steckt nicht darin (24.12.2026: auf Helgoland und in Dautphetal steckte er zur Hälfte
+        // drin, in Gersfeld hing er halb neben der Säule). Zwischen Palmblättern darf ein Teil von ihm verschwinden.
+        const lage = schuhLage(dreiecke(obj, true, false), tris);
+        if (process.env.LOCH) console.log('Schuh', p.key, lage.n, lage.auf.toFixed(2), lage.drin.toFixed(2), lage.mitte);
+        ok(lage.n > 15 && lage.mitte, `${p.name} kaputt: Der Schuh hängt neben dem Stein in der Luft`);
+        ok(lage.drin <= 0.45, `${p.name} kaputt: Der Schuh steckt zu ${Math.round(100 * lage.drin)} % im Stein`);
+        // (die Säulen dieser Trinkbrunnen sind oben breit genug für ihn)
+        if (['Gersfeld', 'Sankt Tönis'].includes(p.key)) ok(lage.auf > 0.9, `${p.name} kaputt: Nur ${Math.round(100 * lage.auf)} % der Schuhsohle liegen auf der Säule`);
+      }
       obj.userData.unref?.();
     }
   });
@@ -690,7 +730,7 @@ JE_ORT.push((p, pass, obj) => {
 // ihn von dort. (Audit 11 R59-D2, 22.12.2026: Jede Prüfung hatte ihren eigenen Durchgang und baute alle Brunnen neu,
 // sieben Mal; dazu Listen je Bildpunkt und Zelle – der Prüfstand rechnete 143 s, jetzt 34. Alle rund 3 000 Messwerte
 // blieben gleich, und an den Brunnen vor R58 findet er dieselben Fehler und vier schwebende Teile mehr.)
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const pass = allPasses().get(p.key);
   const obj = kit.forPlace(pass, p.key, 0);
   const tris = dreiecke(obj);
@@ -698,6 +738,10 @@ for (const p of places) {
   obj.userData.unref?.();
 }
 ok(orte > 400, `Löcher: nur ${orte} Orte geprüft`);
+// Kein Satz zum kaputten Brunnen sagt, wo der Schuh liegt: Mal ist es oben, mal der Beckenrand. (Code-Audit 11 R78-A30,
+// 24.12.2026: „Da hängt ein Schuh obendrauf“ und „der Schuh da oben“ hieß es auch, wo er in Kniehöhe auf dem Rand lag)
+ok(schuhOben > 50 && schuhRand > 50, `Der Schuh liegt an ${schuhOben} Brunnen oben und an ${schuhRand} auf dem Rand: Die Prüfung der Texte sieht nichts`);
+for (const l of ['mega', 'chat', 'omi'].flatMap((k) => ZUSTAND_TEXTE.kaputt[k])) ok(!/\b(oben|obendrauf|droben|hoch|hängt|Rand|unten)\b/i.test(l), `Kaputter Brunnen: „${l}“ – der Schuh liegt nicht überall dort`);
 ok(rinnsale > 350, `Rinnsal nur an ${rinnsale} Brunnen geprüft`);
 ok(strahlen > 1500, `nur ${strahlen} Strahlen geprüft`);
 ok(fahrten >= 4 * places.length, `Spitze im Bild: nur ${fahrten} Fahrten geprüft`);
@@ -726,10 +770,10 @@ console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasse
   ok(sage('gefroren', 0) !== witz, 'Rex: OMI übersieht das Eis');
 }
 const STRAHL = /strahl|fontäne|spritz|sprudel|sprüh|düse|speit|spuckt/i;
-for (const p of places) {
+for (const p of jedesKleid(places)) {
   const pass = allPasses().get(p.key);
   const T = folgeTexte(p);
-  const m = MASSE[p.key];
+  const m = MASSE[kleidKey(p.key, pass)];
   for (const k of ['mega', 'chat', 'omi']) {
     for (const l of T[k]) {
       if (OHNE_BECKEN.has(pass.kind) && pass.extra !== 'kuppel') ok(!BECKEN_WORT.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat kein Becken`);
@@ -740,21 +784,26 @@ for (const p of places) {
 // In einem Zustand ohne Strahl (aus, leer, gefroren, kaputt: wertung.js ZUSTAND strahlen) rühmt keiner, was dann nicht
 // spritzt: weder Mini Adams eigener Gruß noch der Jubel im Chat, wie ziel.js sie filtert (tvTrocken) – sein Name darf
 // bleiben („Hochstrahlbrunnen, servus!“). (Audit 11, Befund R7-N2, 19.12.2026: „Bonjour Genf! Was für ein Strahl!“
-// am Jet d’eau, der aus war; „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser.)
+// am Jet d’eau, der aus war; „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser.) Auch trinken oder sich abkühlen will
+// dort niemand. (R78-A18, 24.12.2026: „Nur gucken, nicht wieder draus trinken 😅“ am leeren Brunnen)
+const TRINKT = /\btrinken\b|\babkühlen\b/i;
 {
   const trocken = (z, list) => ZielPart.prototype.tvTrocken.call({ tv: { zustand: z } }, list);
   const jubel = [...CHAT.brunnenTV, ...SCHOENER_BRUNNEN.chat.slice(1), ...CHAT.brunnenJubel];
   let lagen = 0;
-  for (const p of places) {
+  for (const p of jedesKleid(places)) {
     const pass = allPasses().get(p.key);
     const T = folgeTexte(p);
     for (const [z, Z] of Object.entries(ZUSTAND)) {
       if (Z.strahlen || unsichtbar(pass.kind, z, p.key)) continue;
       lagen++;
       for (const l of [...trocken(z, T.mega), ...trocken(z, jubel)]) ok(!STRAHL.test(T.brunnen ? l.replaceAll(T.brunnen, '') : l), `${p.name} (${pass.kind}, ${z}): „${l}“ – der Brunnen zeigt dann keinen Strahl`);
+      for (const l of trocken(z, T.mega)) ok(!TRINKT.test(l), `${p.name} (${pass.kind}, ${z}): „${l}“ – aus dem trinkt gerade keiner`);
     }
   }
   ok(lagen > places.length * 2, `Zustände ohne Strahl: nur ${lagen} Lagen geprüft`);
+  ok(jubel.filter((l) => TRINKT.test(l)).length > 1 && trocken('an', jubel).some((l) => TRINKT.test(l)), 'Der Jubel am Brunnen kennt weder Trinken noch Abkühlen: Die Prüfung am trockenen sieht nichts');
+  for (const z of ['aus', 'leer', 'gefroren', 'kaputt']) for (const l of trocken(z, jubel)) ok(!TRINKT.test(l), `Brunnen ${z}: „${l}“ – da ist nichts zu trinken und nichts zum Abkühlen`);
 }
 {
   const ziel = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8');

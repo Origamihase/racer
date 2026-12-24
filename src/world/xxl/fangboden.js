@@ -759,6 +759,9 @@ export class Fangboden {
     const rt = (n) => new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.group = new THREE.Group();
     this.group.name = 'Fangboden';
+    this.rest = ground.restWiese();
+    this.rest.layers.set(FANG_LAYER);
+    this.group.add(this.rest);
     this.slots = [];
     for (let i = 0; i < FANG.n; i++) {
       // je Platz eigene Tafeln und Materialien (eigene Werte), der Shader ist für alle derselbe
@@ -861,12 +864,14 @@ export class Fangboden {
    */
   update(renderer, s, holes = [], band = null) {
     if (!this.an) {
+      this.rest.visible = false;
       for (const S of this.slots) S.holder.visible = false;
       return;
     }
     this.holes = holes;
     this.band = band;
     const found = this.find(s);
+    this.rest.visible = found.length > 0;
     // Plätze den Kurven zuordnen: dieselbe Kurve (engste Stelle auf 40 m) behält ihren Platz, Rahmen und Tafeln
     const free = [];
     for (const S of this.slots) {
