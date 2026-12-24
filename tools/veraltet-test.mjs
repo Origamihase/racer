@@ -356,12 +356,25 @@ function ok(cond, msg) {
   performance.now = () => jetzt0() + vor;
   const spaeter = g.later;
   const zufall = Math.random;
+  // Was es für später plant, geschieht hier gleich, auch was daraus folgt. Nur ein paar Stufen tief: Eine bezahlte
+  // Sammelaktion, für die gerade kein Platz ist, versucht es jede Sekunde wieder (Game.sobald, etwa die Ehrenrunde der
+  // Polizei), und das liefe ohne Ende (Rüttel-Probe mit Verschiebung 18, 24.12.2026)
+  let stufe = 0;
+  const gleich = (d, f) => {
+    if (stufe >= 5) return spaeter.call(g, d, f);
+    stufe++;
+    try {
+      f();
+    } finally {
+      stufe--;
+    }
+  };
   // Ein Bild des Spiels, in dem alles, was es für später plant, gleich geschieht, mit festem Zufall (keinWuerfel: Diese
   // Werte sind keine Würfe, die Rüttel-Probe darf sie nicht verschieben)
   const mitZufall = (werte, fn) => {
     let i = 0;
     Math.random = keinWuerfel(() => werte[Math.min(i++, werte.length - 1)]);
-    g.later = (d, f) => f();
+    g.later = gleich;
     try {
       fn();
     } finally {
@@ -388,7 +401,7 @@ function ok(cond, msg) {
     satz.opts = { ...satz.opts, onDrop: () => (weg++, drop?.()) };
     danach?.();
     sp.weiter = true;
-    g.later = (d, f) => f();
+    g.later = gleich;
     sp.pump();
     g.later = spaeter;
     const sagt = sp.current?.text ?? null;
