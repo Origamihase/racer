@@ -682,6 +682,12 @@ function beine(N, K, nah) {
   const kurz = look.unten === 'shorts';
   const wi = fein ? rund(10) : nah ? rund(6) : rund(4, TAU / 8);
   const stiefel = nah && look.schuh === 'stiefel';
+  // Ein Hosenbein ist unten zu, im Schatten: Im Sitzen sieht man von vorn in eine kurze Hose, und hebt jemand beim Gehen den
+  // Fuß, aus der Nähe von hinten auch in eine lange
+  const zu = ({ b, y, rx, rz }) => {
+    const e = wi.map((a) => N.ecke(b, Math.sin(a) * rx, y, Math.cos(a) * rz, 0, -1, 0, F.hose, 0.5));
+    for (let i = 2; i < e.length; i++) N.drei(e[0], e[i - 1], e[i]);
+  };
   // Becken: Hüfte und Bund, unten eine flache Spitze als Schritt (unter Rock und Kleid entfällt es). Vorn liegt es ein Stück
   // hinter den Beinen, hinten ist es voll. Unter dem Saum des Oberteils und im Schritt liegt ein weicher Schatten (k)
   if (!rock) {
@@ -709,11 +715,13 @@ function beine(N, K, nah) {
         ...(schaft ?? [{ b: us, y: -L1 + (stiefel ? 0.03 : -0.012) * s, rx: K.knoechel * 0.86, rz: K.knoechel * 0.92 }]),
       ], wi, bein(F.bein));
       if (kurz) {
+        const saum = { b: os, y: -L1 + 0.05 * s, rx: K.knie * (fein ? 1.22 : 1.28), rz: K.knie * (fein ? 1.28 : 1.34), k: 0.88 };
         N.rohr([
           { b: os, y: -0.01 * s, rx: ob[0] * 0.96, rz: ob[1] * 0.97 },
           ...(fein ? [{ b: os, y: -L1 + 0.115 * s, rx: K.knie * 1.34, rz: K.knie * 1.4 }] : []),
-          { b: os, y: -L1 + 0.05 * s, rx: K.knie * (fein ? 1.22 : 1.28), rz: K.knie * (fein ? 1.28 : 1.34), k: 0.88 },
+          saum,
         ], wi, F.hose, { ring: [fein ? 2 : 1], laengs: seitlich });
+        if (nah) zu(saum);
       }
     } else {
       // Prall gestopft: über dem Saum am dicksten, dort eingezogen, darunter ein kleiner Umschlag
@@ -729,6 +737,7 @@ function beine(N, K, nah) {
         ...knie(K.knie * 1.17, K.knie * 1.22, { z: 0.004 * s }),
         ...enden,
       ], wi, bein(F.hose), { laengs: seitlich, ...(stiefel ? {} : { ring: [fein ? 4 : 2] }) });
+      if (fein && !stiefel) zu(enden.at(-1));
     }
     schuh(N, K, fu, sx, nah);
     if (stiefel) {

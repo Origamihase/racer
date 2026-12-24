@@ -26,8 +26,9 @@
 //     einer Tasche bis zu ihr, die Gurte eines Rucksacks bis unter die Arme und nach hinten. Ein Kragen ist gesäumt, durch den
 //     Schal schaut er nicht, und Mantel und Kleid sind ein Stück: Wer sich dreht, dessen Knopfleiste hat an der Taille keine Stufe
 //     (23.12.2026: Im Winter war von manchem Gürtel nur noch die Schnalle zu sehen).
-// 12. Ärmel und Hände: Jeder Ärmel ist unten zu (neben der Hand sah man durch ihn hindurch), wer sitzt, dessen Hände liegen vor
-//     der Jacke auf den Knien statt halb in ihrem Saum, und wer Gitarre spielt, greift um ihren Hals (24.12.2026).
+// 12. Ärmel, Hosenbeine und Hände: Jeder Ärmel ist unten zu, ebenso jedes Hosenbein, ein langes aus der Nähe (neben der Hand und
+//     über dem Fuß, den jemand beim Gehen hebt, sah man hindurch). Wer sitzt, dessen Hände liegen vor der Jacke auf den Knien
+//     statt halb in ihrem Saum, und wer Gitarre spielt, greift um ihren Hals (24.12.2026).
 // Walte und den Hausmeister von La Famila zeichnet das Spiel für sich: einzelne-test.
 import { installDom } from './lib/fakedom.mjs';
 
@@ -791,32 +792,42 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
   console.log(`Gürtel, Riemen, Kragen, Mantel: ${Object.entries(zahl).map(([k, n]) => `${k} ${n}`).join(', ')}, ${punkte} Punkte, größte Stufe an der Taille ${(stufe * 1000).toFixed(1)} mm, Kragen mindestens ${(knapp * 1000).toFixed(1)} mm über dem Stoff`);
 }
 
-// --- 12. Ärmel und Hände ----------------------------------------------------------------------------------------------
+// --- 12. Ärmel, Hosenbeine und Hände ----------------------------------------------------------------------------------
 {
   const ARM = new Set([GELENK.oaL, GELENK.ebL, GELENK.uaL, GELENK.oaR, GELENK.ebR, GELENK.uaR]);
   const RUMPF = new Set([GELENK.becken, GELENK.brust, GELENK.rock, GELENK.schoss]);
+  const BEIN = new Set([GELENK.osL, GELENK.knL, GELENK.usL, GELENK.osR, GELENK.knR, GELENK.usR]);
   const schnitte = new Map();
+  const hosen = new Map();
   const sitzend = [];
   for (const [art, tuts] of Object.entries(ARTEN)) for (const grad of [2, 12, 24]) for (let seed = 1; seed <= 12; seed++) {
     const figur = stelle(art, tuts[0], { grad, seed });
     const { look } = figur.w;
     schnitte.set([look.art, look.oben, look.aermel, look.handschuh].join(), figur);
+    // (in einem Stiefel steckt das Hosenbein)
+    if (/^(hose|shorts)$/.test(look.unten) && look.schuh !== 'stiefel') hosen.set([look.art, look.s, look.statur, look.unten, look.oben === 'mantel'].join(), figur);
     if (tuts.includes('sitzt')) sitzend.push(stelle(art, 'sitzt', { grad, seed, t: 1.3 + seed * 1.37 }));
   }
+  /** Alle Kanten dieser Flächen: wie viele es sind, und wie viele davon frei stehen (nur an einer Fläche). */
+  const freie = (flaechen_) => {
+    const kanten = new Map();
+    const ort = (q) => q.map((v) => Math.round(v * 1e5)).join();
+    for (const f of flaechen_) f.p.forEach((q, i) => {
+      const key = [ort(q), ort(f.p[(i + 1) % 3])].sort().join('|');
+      kanten.set(key, (kanten.get(key) ?? 0) + 1);
+    });
+    return [kanten.size, [...kanten.values()].filter((n) => n !== 2).length];
+  };
   // An einem Ärmel steht keine Kante frei: Er ist an der Schulter zu und unten auch
   for (const figur of schnitte.values()) for (const lod of [2, 0]) {
     const { look } = figur.w;
-    const kanten = new Map();
-    const ort = (q) => q.map((v) => Math.round(v * 1e5)).join();
-    for (const f of flaechenVon(figur, lod)) {
-      if (!ARM.has(f.gelenk) || f.fach !== (/^(weste|latz)$/.test(look.oben) ? FACH.zweit : FACH.oben)) continue;
-      f.p.forEach((q, i) => {
-        const key = [ort(q), ort(f.p[(i + 1) % 3])].sort().join('|');
-        kanten.set(key, (kanten.get(key) ?? 0) + 1);
-      });
-    }
-    const frei = [...kanten.values()].filter((n) => n !== 2).length;
-    ok(kanten.size > 60 && !frei, `${figur.w.art} (${kleidung(figur.w)}), Form „${KOSTEN[lod][0]}“: An den Ärmeln stehen ${frei} von ${kanten.size} Kanten frei`);
+    const [alle, frei] = freie(flaechenVon(figur, lod).filter((f) => ARM.has(f.gelenk) && f.fach === (/^(weste|latz)$/.test(look.oben) ? FACH.zweit : FACH.oben)));
+    ok(alle > 60 && !frei, `${figur.w.art} (${kleidung(figur.w)}), Form „${KOSTEN[lod][0]}“: An den Ärmeln stehen ${frei} von ${alle} Kanten frei`);
+  }
+  // Ein Hosenbein ist unten zu, ein langes nur in der runden Form. Oben steckt es offen im Becken: zwei Ringe zu je 10 oder 6 Kanten
+  for (const figur of hosen.values()) for (const [lod, oben] of figur.w.look.unten === 'shorts' ? [[2, 20], [0, 12]] : [[2, 20]]) {
+    const [alle, frei] = freie(flaechenVon(figur, lod).filter((f) => BEIN.has(f.gelenk) && f.fach === FACH.hose));
+    ok(alle > 30 && frei === oben, `${figur.w.art} (${kleidung(figur.w)}), Form „${KOSTEN[lod][0]}“: Unten an den Hosenbeinen stehen ${frei - oben} von ${alle} Kanten frei`);
   }
   // Im Sitzen liegen die Hände auf den Knien oder vorn am Stoff und stecken nicht darin: Nach oben trifft ein Punkt der Hand
   // den Stoff dann von innen
@@ -861,8 +872,8 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
     ok(Math.hypot(links.q, links.vor - 0.025) < 0.04 && links.l > 0.36 && links.l < 0.62, `musik (${kleidung(figur.w)}): Die linke Hand greift neben den Hals (${Object.values(links).map((v) => (v * 100).toFixed(0)).join(' / ')} cm)`);
     ok(Math.abs(rechts.l - 0.08) < 0.1 && Math.abs(rechts.q) < 0.08 && rechts.vor > 0.075 && rechts.vor < 0.15, `musik (${kleidung(figur.w)}): Die rechte Hand schlägt nicht über dem Schallloch (${Object.values(rechts).map((v) => (v * 100).toFixed(0)).join(' / ')} cm)`);
   }
-  ok(haende > 200 && schnitte.size > 20, `nur ${haende} Hände, ${schnitte.size} Schnitte`);
-  console.log(`Ärmel: ${schnitte.size} Schnitte ohne offene Kante, ${haende} Hände im Sitzen höchstens zu ${(tief * 100).toFixed(0)} % im Stoff, höchstens ${(davor * 100).toFixed(1)} cm davor, an der Gitarre höchstens ${(daneben * 100).toFixed(1)} cm neben dem Hals`);
+  ok(haende > 200 && schnitte.size > 20 && hosen.size > 12, `nur ${haende} Hände, ${schnitte.size} Schnitte, ${hosen.size} Hosen`);
+  console.log(`Ärmel: ${schnitte.size} Schnitte ohne offene Kante, Hosenbeine: ${hosen.size}, ${haende} Hände im Sitzen höchstens zu ${(tief * 100).toFixed(0)} % im Stoff, höchstens ${(davor * 100).toFixed(1)} cm davor, an der Gitarre höchstens ${(daneben * 100).toFixed(1)} cm neben dem Hals`);
 }
 
 if (fails) {
