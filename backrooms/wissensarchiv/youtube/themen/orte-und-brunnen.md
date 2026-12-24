@@ -44,7 +44,11 @@ Verlassene Gebäude sind ein eigenes Genre. Wegen der Gefahr streamt Adam sie me
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=15 · Lahnstein: Zuschauer wünschen einen Lost Place; früher schon einmal vorher aufgezeichnet
 - 2017-11-30 · https://youtu.be/WfpILV84dy0?t=182 · Oberlahnstein: verlassenes Thermalbad mit Palmen, Fangoküche, geschlossen um 2003
 - 2017-11-30 · https://youtu.be/z9NrjH4nRts?t=317 · das Thermalbad grenzt an die Lobby eines aktiven Hotels
-- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1456 · 2023: ehemaliges „Landgasthaus am See“, zugewachsen und vermüllt
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1487 · Dettenheim, 2023, das ehemalige „Landgasthaus am See“ aus einer Fernsehsendung, zugewachsen und vermüllt: „Oha, wir haben das Originalschild noch. Oh, das wird ja crazy.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1853 · Dettenheim, 2023, durch die Scheibe: „hier ist Inneneinrichtung noch komplett, Leute.“ Reingehen will er trotzdem nicht, „weil es ist halt ja trotzdem immer noch ein abgesperrtes Gebiet.“ (31:29)
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1897 · Dettenheim, 2023, im Staub auf einer Scheibe steht ein „Hallo“ aus dem August 2022, und Adam schreibt sich mit dem Finger dazu: „Das ist cool, weil es tut niemandem weh. Man hat sich trotzdem verewigt.“ (32:19)
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1946 · Dettenheim, 2023, warum er solche Orte besucht: „Es ist im Grunde natürlich eine spannende Idee, immer wieder zu diesen Orten zu fahren“, auch wenn gar nichts mehr drin ist
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=2013 · Dettenheim, 2023, eine Tür steht offen, erlaubt ist das Betreten deshalb noch lange nicht: „Hey Marcel, hast du Bock auf eine kleine Straftat?“ (33:54)
 - 2024-03-26 · https://youtu.be/4Fkmi5RofwM · 2024: Outpost One in Dassow, ein früherer Lost Place als Star-Wars-Ausstellung
 - insgesamt 16 Erwähnungen
 
@@ -427,6 +431,22 @@ Stream am 10.8.17: Jagdschloss der mecklenburgischen Großherzöge, Wasserski-An
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4484 · das Navi bietet Körkwitz-Dorf und Körkwitz-Hof an: „was ist der Unterschied zwischen Dorf und Hof“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5016 · Klockenhagen, „ein staatlich anerkannter Kurort, so wie irgendwie fast alles hier“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=9924 · Freilichtmuseum Klockenhagen im Dunkeln
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5461 · Wasserskianlage, der Ansprechpartner ist schon auf dem Heimweg: „Wir hatten leider ein großes Problem und auch ein kleines.“ … „Vielleicht kann ich dich ein Stückchen begleiten, um wenigstens noch ein bisschen was von dir zu haben.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5523 · Adam stellt sich vor, wie dort eine halbe Stunde auf ihn gewartet wurde: „Was für Deppen, kündigen sich an und kommen einfach nicht.“ – „Genau.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5707 · Wasserskianlage: „Du improvisierst ganz schön viel, ne?“ – „Muss ich, vor allen Dingen an diesem Abend. Es bleibt mir nichts anderes übrig.“ … „Aber du machst es gut.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5730 · Wasserski in Adams Worten: Man wird am Seil gezogen „und kann dann so surfen mit einfachen Mitteln, ohne dass man am Helikopter hängen muss“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5926 · wie viele beim ersten Start ins Wasser fallen? „99,9 Prozent.“ Für Adam ist das „schon eine schöne Motivation“: „dann blamiert man sich nicht, weil man zu den 99,9 % gehört“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6025 · mitbringen soll man „Handtuch, Badehose, gute Laune“. Adam: „Ein Handtuch habe ich potenziell öfters dabei. Aus technischen Gründen.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6092 · „Und dieses Motorboot, das kann man jetzt auch nicht einfach nehmen“? – „Das ist ein Jetski, das ist nur da, um Leben zu retten.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6123 · Adam möchte wissen, ob man nicht mit der Seilbahn zur Rettung fahren könnte. „Also du meinst, das wäre so, als wenn jetzt ein Krankenwagenfahrer mit der Straßenbahn zum Unfallort fährt?“ – „Ja, genau so.“ – „Okay, damit ist tatsächlich das, was ich gerade geredet habe, ein ganz großer Schwachsinn.“
+- 2017-08-10 · https://youtu.be/1Nlgg8Q7lFk?t=602 · den Bahnrekord hält eine ältere Dame: 196 Runden, gut fünf Stunden am Stück. „Was ist da denn los?“ … „Warum?“ – „Weil sie es kann.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6180 · noch einmal der Bahnrekord: Stundenlang durchhalten kennt Adam vom Streamen, „aber andere halten sich einfach mal fünf Stunden fest“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6274 · „Ich will euch wirklich nicht aufhalten.“ – „Alles gut.“ – „Alles gut, das heißt, ich darf weiter fragen.“ Auch beim Putzen, „weil das ist ja noch Kundenkontakt, offiziell“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7410 · Blick auf das Angebotsschild: „Ach, guck, es gibt noch Teigtaschen hier für 14,10 Euro. Oder 4,10 Euro. Oder 41,10 Euro.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7813 · das Team räumt Geschirr aus: „Ja, ich würde gerne dabei helfen, aber ich suche den Typ noch. Der Typ, der mich hierher geschickt hat.“ … „Er hat jetzt gesagt, ich soll ihn irgendwie fangen, falls ich kann.“ – „Hä?“ … „Aber es hat alles einen Plan und ein Konzept.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=8880 · Adam dankt der Chefin der Anlage vor laufender Kamera für ihre schnelle Antwort auf seine Mail: „Freundliche Grüße, Adam Wolke. So habe ich es mit ihr geschrieben.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=8986 · Adam würde hier gern einmal kellnern: „Falls du mal krankfeiern möchtest, sag einfach Bescheid, komm nicht vorbei.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=9024 · Adams Empfehlung für die Wasserskianlage: „Man kann die ganze Familie mitnehmen. Drei sitzen rum, gucken zu, lachen sich einen ab.“
 - insgesamt 19 Erwähnungen
 
 ### Gifhorn (Niedersachsen)
@@ -670,14 +690,14 @@ Stream am 8.2.18: Stadtbücherei mit 3D-Drucker, Filmstudio der Filmakademie, we
 - insgesamt 17 Erwähnungen
 
 ### Lüneburg (Niedersachsen)
-Stream am 17.8.17 („Hotelzimmer zerstört, Bouldern“). Adam sammelt alles mit „Lüne“ im Namen und besucht eine Schokoladenmanufaktur mit der Lüne-Praline.
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=98 · Start „Am Sande“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=542 · St. Johannis, angeblich schiefer als der Turm von Pisa
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=806 · Lüne-Praline mit Keilerkopf und eigener „Visitenkarte“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3151 · Lüne-Funde: Lüner Mühle, lüne.com, Lüne-Gas
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7443 · Brunnen mit Regenschirm, BrunnenTV-Erklärung
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7943 · Boulderhalle Kraftwerk
-- insgesamt 14 Erwähnungen
+Stream am 17. August 2017, fast den ganzen Abend bei Regen. Adam und Guide Thomas suchen Läden und Produkte mit „Lüne“ im Namen (die ganze Sammlung steht bei den Running Gags unter „Das ist lüne-chaotisch“). Dann weichen sie ins Hotel aus, wo auf dem Balkon die Farbbeutel platzen, und zum Schluss geht es in die Boulderhalle KraftWerk. Den Besuch in der Schokoladenmanufaktur hatte Adam vorher aufgezeichnet.
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=115 · Start auf dem Hauptplatz mit den vielen Bushaltestellen: „Das ist der Platz Am Sande. Sand habe ich noch nicht gefunden.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=542 · die Kirche St. Johannis: „Ja, angeblich soll der Turm schiefer“ sein als der Schiefe Turm von Pisa
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=806 · in der Schokoladenmanufaktur: Die „Pralüne“ ist ein Trüffel mit einem Hauch Lüneburger Salz und einem Keilerkopf darauf, nach der Sage von der Salzsau, die das Salz fand. Laut Verkäuferin ist es „bisher die einzige Trüffel, die eine eigene Visitenkarte hat“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=3151 · von der Liste des Guides: die Autobahnabfahrt „Lüneburg-Lüne“, das Kloster Lüne, das Rabattsystem „Lünebon“, die Internetfirma „Lünecom“, das Restaurant „Lüner Mühle“ und „Lüne-Gas“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7530 · der Brunnen zeigt drei Figuren unter einem Regenschirm, „das passt ja gut zu diesem Wetter“. Dann die Folge: „Willkommen auf BrunnenTV. Oh ja, was für ein schöner Brunnen.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7943 · der zweite Bahnhof der Stadt steht gleich neben dem ersten: „20 Meter weiter ist auf einmal ein weiterer Bahnhof und der nennt sich Westbahnhof.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8019 · nach einem Abend voller Farbpulver liegt die Boulderhalle ausgerechnet am Pulverweg: „Wie ironisch ist das eigentlich bitte?“
 
 ### Magdeburg (Sachsen-Anhalt)
 Stream am 3.5.18 mit Tim: Hundertwasser-Zitadelle, Roland, Dom (200 € für die Drehgenehmigung) und Curry 54. Am 13.12.18 folgte ein Weihnachtsmarkt-Stream.
@@ -714,6 +734,24 @@ Stream am 28.6.18. In mehreren Bars wird Adam der Zutritt verweigert, dann klapp
 - 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=611 · Camera obscura, „so eine Livekamera, nur ohne Technik“
 - 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=1383 · Suche nach einem offenen Kiosk: „Hab einen geschlossenen gefunden, aber ansonsten …“
 - insgesamt 15 Erwähnungen
+
+### Mittweida (Sachsen)
+Am 10. September 2024 lädt ein Energieversorger Adam in sein Wasserkraftwerk ein **[kein Gag: Werbung]**. Koordinaten führen ihn zum Wasserturm, dem Wahrzeichen der Stadt. Im Kraftwerk sammelt er Umschläge mit Rätseln und Memes auf seine Kosten, danach muss er in einem selbst gebauten Escape Room mit drei Mitarbeitern den Strom wieder einschalten.
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=11 · die Zielangabe: „Ich weiß nicht genau, inwiefern das Sinn macht, das so auf die 10.000. Nachkommastelle zu machen.“ Es ist der Wasserturm: „Aber das ergibt auch Sinn. Wasserturm, weil Wasserkraftwerk.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=29 · eine Frau geht zu Fuß die Straße entlang: „Zufall? Ich glaube nicht.“ … „hier in Mittweida, da geht man nur spazieren, wenn man einen Auftrag hat, glaube ich.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=117 · eine gute Minute später: „Jetzt verstehe ich dann doch ein bisschen, warum Leute hier spazieren gehen.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=147 · Lob für die Stadt: „Ich stelle es mir eigentlich auch ganz entspannt vor, hier zu leben.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=333 · „ungefähr so 1920“ wurde das Haus als Dampfkraftwerk gebaut, erst später kam der Strom aus dem Wasser
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=508 · der alte Generator bringt noch 200 Kilowatt: „Es ist im Grunde wie ein Supercharger.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=571 · „Aber es ist erstaunlich, wie damals schon auch darauf hingearbeitet wurde, das Ganze modern zu halten. Man beachte einfach hier die erste KI-Pumpe.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=641 · im Lärm der Turbinen: „Ich fühle mich wie so ein Wetterkorrespondent. Ey, ja, Peter, der Sturm legt weiter hier zu. Windböen bis Stufe 5 sind auf jeden Fall erwartet worden.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=701 · über die Turbinen: „Ja, aber warum sind die orange?“ – „Weil wir das Orange haben wollten.“ … „Das hat uns gefallen zu dem Zeitpunkt.“ – „Wer hat euch gefahren?“ – „Das hat uns gefallen!“ – „Ah, okay, cool.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=785 · durch die Anlage laufen bis zu 30 Kubikmeter Wasser in der Sekunde, das sind laut Führung ungefähr 100 Badewannen. Adam: „Also ich frage nochmal, damit ich es verstehe, nicht weil ich kritisch nachhake.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=914 · aus dem Chat: „Wie geht es den Fischen nach einer turbulenten Fahrt durch die Turbine?“ Sie werden an den Turbinen vorbeigelenkt
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=1025 · der letzte Buchstabe des Lösungsworts wird von Hand eingetragen, Adam spielt das Türschloss dazu: „Knack? Habt ihr es gehört?“ … „Ich entschuldige mich für diese Performance.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=1047 · vor dem Escape Room: „Wie lange habt ihr daran gebaut?“ – „Viele Jahre.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=1302 · aus dem Chat, mitten in der Suche nach der Hauptsicherung: „Macht Feierabend, da soll sich die Nachtschicht drum kümmern.“
+- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=1800 · gelöst: „Geil, crazy, gutes Teamwork. Krass, ganz Mittweida freut sich jetzt wieder über Strom.“
 
 ### München (Bayern)
 Stream am 30.3.17 mit Chirley und Impro-Ramona (Marienplatz, Englischer Garten, Eisbach). Das Oktoberfest besucht er 2017 vor der Absperrung („rein rechtlich war ich schon auf dem Oktoberfest“) und 2018 mit Malte. Am 28.3.19 folgte das Katzencafé, 2024 die Fanmeile. 2025 will das Oktoberfest „hunderte Euro von Streamern“.
@@ -920,6 +958,10 @@ Auf dem Gelände des Flughafens am Niederrhein liegen die Festivals Parookaville
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=575 · Parookaville 2023, Tattoo auf dem Festival: „dann unterschreiben die Leute, dass sie es wirklich wollen und dass sie es nicht bereuen und so“ (Whisper)
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=1272 · vom Riesenrad sieht man die Landebahn
 - 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1199 · San Hejmo 2023: „dieses Zeichen bedeutet, ich bin berühmt, scannen Sie gerne“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=422 · San Hejmo 2023, der Schilderwald: Besucher malen eigene Wegweiser. Zwei davon gefallen Adam offenbar besonders: „Sogenanntes Schild“ und „Hier nicht lang“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=521 · San Hejmo 2023, vom Riesenrad aus sieht man den Flughafen in Betrieb: „Lange Zeit nicht gewusst, dass da wirklich die Flieger starten, aber da sind richtig viele Linienflüge.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1380 · San Hejmo 2023, der Chat will den Geruch des ruhigen Campingplatzes beschrieben haben: „Das ist völlig neutral, ein bisschen so Grillgeruch gerade. Also richtig angenehm.“
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1729 · San Hejmo 2023, ein großes Zelt mit Vorzelt: „Ihr habt ein Bonzenzelt.“ Für 50 Euro könnte er es haben, denn die Besitzer haben „keine Lust, das abzubauen“
 - 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=1 · Flughafen und Festivalgelände (Parookaville, San Hejmo)
 - 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=230 · Der Pilot begrüßt Adam bei Regenwetter: „wir müssen heute nach einer schönen Insel fliegen oder so. Mit diesem Regen, das geht eigentlich nicht.“
 - 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=969 · „so sieht im Endeffekt Kerosin aus“
@@ -970,6 +1012,7 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2020-01-02 · https://youtu.be/ZV_U3jVrPsA?t=8 · Cuxhaven: Kugelbake, Müllsammeln mit ehrlichesessen
 - 2024-03-26 · https://youtu.be/4Fkmi5RofwM · Dassow: Outpost One
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=264 · Dautphetal: Ort des Mystery-Automaten
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1542 · Dettenheim: Badesee mit einem verlassenen Lokal, 2023 bei über 30 Grad fast leer: „Unfassbar, du hast hier Luxus.“
 - 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=0 · Fränkisch-Crumbach: Muschelfest
 - 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=31 · Fränkisch-Crumbach: das erste Lob: „Allgemein schöner Boden.“
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=8 · Freiburg: Automaten-Center am Bahnhof, Start der Alpentour
@@ -986,10 +1029,9 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=18 · Königsbrunn: Supermarkt mit 18 m langem Leergutautomaten
 - 2025-09-25 · https://clips.twitch.tv/FineCourageousBarracudaTwitchRaid-_2lWbER-anRJ8QmV · Lampertheim, Maislabyrinth: „Hallo, mein Name ist Spinne. Ich laufe hier rum und möchte jetzt das Maislabyrinth anschauen.“
 - 2023-04-09 · https://youtu.be/wetqt_V8Um8?t=0 · Lügde: brennende Osterräder, „mit GD geschrieben“
-- 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=7 · Mittweida: Wasserkraftwerk
 - 2023-01-28 · https://youtu.be/uy5tdNgHiFw?t=16 · Neuwied: Currywurstfestival
 - 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=21 · Norderstedt/Ochsenzoll: Friseur-Stream
-- 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=50 · Oberkleen: Gasthaus Schütz, „25 Minuten Bus“
+- 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=68 · Oberkleen (Langgöns): Gasthaus Schütz. Im Fernsehen sah es nach einer Anreise mit der Bahn aus, „Aber auch nur, wenn du dann bereit bist, ungefähr noch so 25 Minuten Bus zu fahren.“
 - 2022-05-26 · https://youtu.be/it7nHO_a7oI?t=97 · Offenbach: 8-Meter-Selfiestick
 - 2026-09-12 · https://youtu.be/xDxgyfPCCAw · Pfronten (Allgäu)
 - 2019-04-04 · https://youtu.be/Y5QNyLM1Gxg?t=117 · Regensburg: Dom, „Fröhliche Türkenstraße“
@@ -1338,8 +1380,12 @@ Drei Streams im Januar 2018 (18.–20.1.) plus Making-Of. Gezeigt werden Signal 
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=16 · Signal Hill, „weil man da ein wunderbares Signal hat“
 - 2018-01-18/20 · https://youtu.be/Z-eX-SwT8Is?t=227 · Townships, „Eskalationsreserven lieber auf Deutschland verschieben“ **[kein Gag]**
 - 2018-01-18/20 · https://youtu.be/KgxbC_v_Z24?t=1045 · im Restaurant: „Jetzt stellt euch das 1,4-fach besser vor, das ist das Niveau des Fleisches.“
-- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=166 · Bo-Kaap
-- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=2003 · zweimal auf dem Tafelberg, nie Affen gesehen
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=281 · Bo-Kaap, eine Straße endet am Zaun: „Wenn ihr euch schon mal gefragt habt, wo ist eigentlich der Arsch der Welt, da ist er, weil da kommt man auch nicht mehr höher.“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=447 · Bo-Kaap, von Fotos kannte er immer nur ein paar bunte Häuser: „Aber das Geile ist ja, das sind ja ganz viele Straßen.“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=1027 · Bo-Kaap, warum jedes Haus eine andere Farbe hat: Die werde „bei einem Skatabend“ gewürfelt. „Die werfen einfach sechs Zahlen aus und dann ist es der Hexcode.“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=1732 · Bo-Kaap: „Wenn ihr einen super Gewürzladen besuchen wollt, der heute zu hat, dann fahrt nach Südafrika.“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=2003 · „Gibt es da oben Affen?“ Offenbar Cynthia war schon zweimal auf dem Tafelberg: „ich habe nie Affen gesehen“, nur „so springbockartige Tiere“
+- 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=2049 · Bo-Kaap, die Wale Street: „Hier ist übrigens die, auf die wir zugehen, die Wall Street. Also die Wall, Waal, Waal Street.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=2142 · kaum Brunnen, Pools und Autowaschen verboten
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=2375 · eher klein wie Gelbensande und Reihen oder groß wie Gifhorn, fragt der Chat; „Also Kapstadt ist ungefähr gleich groß wie Gifhorn, knapp.“ Es fehle nur „ein Famila und diese Famila-Frau“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=7878 · nach dem Turm mit dem Zeitsignal die nächste Sehenswürdigkeit: „Das ist ein voller Parkplatz. Volle Parkplätze prägen manchmal auch das Stadtbildchen.“
@@ -1493,6 +1539,8 @@ Adam besucht gern Orte des Fernsehens: TV-Total-Kiosk, Schlag-den-Star-Studio, B
 - 2019-03-14 · https://youtu.be/SbzzvDXGKXI?t=466 · New York: Lokal aus „How I Met Your Mother“
 - 2022-01-02 · https://youtu.be/pyNlLqulXNk?t=537 · San Francisco: Full-House-Haus, die Tür ist anders
 - 2022-11-19 · https://youtu.be/rJJsTw6PGz8?t=964 · Berlin: Filmset, „ich habe früher auch mal sehr viel Komparsen-Darsteller gemacht“
+- 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=167 · Langgöns, 2023: ein Gasthaus aus „Rosins Restaurants“, „Ja, es sieht einfach eins zu eins aus wie im Fernsehen.“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=1487 · Dettenheim, 2023: noch ein Lokal aus der Sendung, inzwischen geschlossen. „Hey, das ist wirklich das legendäre Schild.“
 - 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=572 · The Friends Experience
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=519 · Studio Babelsberg, Requisiten aus „Babylon Berlin“
 - insgesamt 14 Erwähnungen
@@ -1694,7 +1742,10 @@ Der Kanal wurde von Zuschauern geführt. Genannt wird vor allem Bimbam bzw. „B
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=13078 · „unser Trollkanal“, geplanter BrunnenTV-Bonusstream
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7268 · Bad Kreuznach, was BrunnenTV ist: Zuschauer schneiden Adams Brunnenkommentare aus, „richtig säuberlich beschriftet, mit dieser komischen, creepy Stimme“, der Kanal hat „noch so knapp 100“ Abonnenten. Und zählt das hier? „Ich würde es nicht Wasserfall nennen.“ – „Das ist Geplätscher da.“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7326 · Bad Kreuznach, die Folge selbst: „Ja, willkommen bei BrunnenTV. Heute habe ich einen Brunnen gefunden. Breit. So breit wie ich. Ich habe Hunger.“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5979 · Adam habe mit den Clips nichts zu tun
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5979 · Lüneburg, der Chat fragt, wie der Typ von BrunnenTV eigentlich heißt: „Ich habe damit nichts zu tun. Ich synchronisiere diese Brunnen nur, aber bin dann nie zu sehen, wenn irgend so ein Video gemacht wird.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5898 · Lüneburg, Adam zieht die Hose bis oben hoch und spielt jemanden vor: „Das ist der Typ von BrunnenTV. So sieht er aus. Der hat ja normalerweise kein Gesicht.“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7552 · Lüneburg: „ich hätte dieses Projekt schon längst aufgegeben, aber da waren so talentierte und sehr hartnäckige User, die dann immer fordern Brunnen, Brunnen, Brunnen“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8283 · Lüneburg, was er alles noch vorhat: „Auch das Brunnen-Spezial mit CF und mir, was wir dann streamen werden bei YouTube in einem Bonus-Stream. Auch das ist geplant.“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=11038 · Ersatzstream in Osthessen: Adam vertont live einen Brunnenclip von BimBam, den er nie gesehen hat; „ich kann mich da jetzt überhaupt gar nicht vorbereiten“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=13865 · danach will er Brunnen lieber wieder selbst besuchen, „damit das nicht zur Gewohnheit wird, dass ich irgendwelche Pseudo-Brunnenaufnahmen synchronisieren muss“
 - 2017-10-26 · https://youtu.be/7eHTOjdFKI0?t=720 · Abschlussvideo zu BrunnenTV von Zuschauer „Bim Bam“
@@ -1790,6 +1841,7 @@ Oft ist der Brunnen abgeschaltet, abgesperrt oder ohne Wasser. Das wird selbst z
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=2629 · Kapstadt: „Ein Brunnen ohne Wasser“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=9350 · Nürnberg: Rundgang um das trockene Ehekarussell, „Das Umwerben oder so. Oder das Tanzen auf einem riesigen Maiskolben.“
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=1047 · Bern: „BrunnenTV ist ein seriöses Format, die brauchen echte Brunnen“
+- 2023-07-10 · https://youtu.be/JSuTsiSuUBg?t=2083 · Dettenheim, 2023, im zugewachsenen Garten eines geschlossenen Lokals: „dieser Brunnen ist nicht aktiv, da stimmst du mir zu, ne?“ – „Ja.“ – „Ich frag einfach nur für den Chat.“
 - 2025-03-09 · https://youtu.be/t0DozIeITSU?t=1044 · Hameln 2025: erleichtert, weil der Brunnen „nicht aktiv“ ist
 - 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=1640 · Jerewan: „da ist noch nicht mal mehr Wasser drin“
 - insgesamt 17 Erwähnungen
@@ -1937,8 +1989,8 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6504 · Ludwigsburg: BrunnenTV mit Staffelfinale
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7911 · Ludwigsburg: Geld in Brunnen geworfen, „zum Beispiel in London“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=8896 · Ludwigsburg: Zuschauer Schete spendet 3 Euro „für die Gemeinde Brunnen in Neuburg-Schrobenhausen“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7443 · Lüneburg: Brunnen mit Regenschirm, „hartnäckige User“
-- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5979 · Lüneburg: „Typ vom Brunnen“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=7530 · Lüneburg: ein Brunnen mit drei Figuren unter einem Regenschirm, und das im Regen
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=5979 · Lüneburg: Wie heißt eigentlich „der Typ von BrunnenTV“?
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=607 · Madeira: „ich liebe auch so Wasserspielchen“
 - 2023-12-31 · https://youtu.be/aW3LTbZewEs?t=913 · Madeira: Doppelbrunnen
 - 2018-05-03 · https://youtu.be/AO8nO76RtXI?t=462 · Magdeburg: Adam sprintet selbst 50 Meter durch den Brunnen am Ulrichsplatz

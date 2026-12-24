@@ -190,7 +190,7 @@ https://youtu.be/j-thOAKXj7Y
 - [Mechanik] 18:15 – 15 Subs von einem Zuschauer lösen einen Freestyle-Rap aus: „ich muss ganz kurz einen Freestyle machen, weil 15 Subs...“ – „Was heißt Freestyle?“ Adam rappt über die verschenkten Gummibärchen. Dieselbe Regel gilt eine Woche später im Gasthaus-Video (c75Xdy4OaVI, 29:19). (Whisper)
 - [Gag] 20:09 – Adam begrüßt den Moderator Knochen sofort mit Namen. Der fragt: „Wer sagt dir das? Sagt ihr das irgendwer?“ Adam: „Naja, der komplette Chat gerade. Mir wäre es bestimmt dann danach eingefallen.“ (Whisper)
 
-## Rosin bricht Sendung vorzeitig ab! 😱 Betreiber erzählen wie es wirklich war 😕 (c75Xdy4OaVI, Stream 2023-01-08, hochgeladen 2023-01-17, video)
+## Rosin bricht Sendung vorzeitig ab! 😱 Betreiber erzählen wie es wirklich war 😕 (c75Xdy4OaVI, Stream 2023-01-06/08, hochgeladen 2023-01-17, video)
 https://youtu.be/c75Xdy4OaVI
 - [Fakt] 5:53 – Der Wirt trug beim Dreh ein T-Shirt mit der Aufschrift „bevor du fragst nein“. Er hatte es zum Geburtstag bekommen und zog es an dem Tag aus Frust an. (Whisper) [kein Gag]
 - [Fakt] 6:45 – Der Wirt über das Kochen vor der Kamera: Er macht Kartoffelplätzchen genau nach Ansage, dann heißt es „weg damit in die tonne“. In der Ansage hatten Mehl und Ei gefehlt, die Szene wird neu gedreht. (Whisper) [kein Gag]

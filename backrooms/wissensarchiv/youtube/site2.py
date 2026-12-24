@@ -45,7 +45,7 @@ V={};E=[]
 d=json.load(open(A+'/youtube/eintraege.json'))
 for k,v in d['videos'].items():
     V[k]=[v.get('titel') or '',v.get('datum') or '',v.get('art') or '',v.get('kurz') or '','https://youtu.be/'+k,v.get('stream') or '']   # 1: Tag des Hochladens, 5: Tag des Streams (auch „2023-08-25/27“)
-    if v.get('stream_teile') or v.get('ort'): V[k].append(v.get('stream_teile') or 0)   # 6: ab Sekunde → Tag, für Videos über mehrere Tage
+    if v.get('stream_teile') or v.get('ort'): V[k].append([t[:2] for t in v.get('stream_teile') or []] or 0)   # 6: ab Sekunde → Tag, für Videos über mehrere Tage
     if v.get('ort'): V[k].append(v['ort'])   # 7: Ort aus der Streamliste des Wikis (whisper/orte_videos.py)
 for e in d['eintraege']:
     E.append([tags.index(tagof(e['tag'])),e['id'],e['t'],kg(e['text']),1 if e['kein_gag'] else 0])
