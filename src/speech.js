@@ -93,6 +93,15 @@ const GONG_NETZ = 1;
 /** Tonhöhe der Studio-Stimmen, wenn das Gerät für eine von beiden keine passende Stimme hat: deutlich höher und tiefer. */
 export const STUDIO_PITCH = { f: 1.0, m: 0.7 };
 
+/**
+ * So liest die Stimme einen Satz vor. Namen aus dem Chat haben Unterstriche, einer steht in Zierschrift da
+ * (data-discord.js DISCORD_VIPS): Der Untertitel zeigt sie so, gesprochen wird der Name. Sonst heißt es „biber
+ * Unterstrich bernd“, und aus jedem Zierbuchstaben wird seine Nummer oder gar nichts. (Code-Audit 11 R73-A6, 24.12.2026:
+ * Nur das Sprachstudio und der Kaugummiautomat nahmen den Unterstrich heraus, OMIs „Das Naviziel wurde von biber_bernd
+ * umgestellt“ und die Sprachdurchsagen nicht)
+ */
+export const aussprache = (text) => text.replace(/[\u{1D400}-\u{1D7FF}]/gu, (zier) => zier.normalize('NFKC')).replace(/_/g, ' ');
+
 export class Speech {
   constructor() {
     this.supported = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -641,6 +650,7 @@ export class Speech {
     if (this.supported && this.enabled && this.voices.length) {
       // (so klingt er: im Linksverkehr mit getauschten Seiten, wort)
       let gesagt = (this.wort && rufe(this.wort, 'Sprache', item.text)) || item.text;
+      gesagt = aussprache(gesagt);
       if (item.opts.ziffernEinzeln) gesagt = gesagt.replace(/\d+/g, (zahl) => [...zahl].map((z) => ZIFFERN[z]).join(' '));
       try {
         const u = new SpeechSynthesisUtterance(gesagt);

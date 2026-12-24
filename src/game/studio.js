@@ -299,14 +299,13 @@ export class Studio {
       else text = fillTemplate(neu(STUDIO.total, 'total'), { summe: fmtEuro(Math.floor(g.money)) });
     }
     let line = null;
-    const said = text.replace(/_/g, ' ');
     // (wartet der Satz und fährt Mini Adam inzwischen wieder 200, sagt niemand mehr „Sie gähnen und wollen Tempo“:
     // wortlaut prüft den Grund, wenn der Satz dran ist – der Eigentümer, 19.12.2026: „Solche Meldungen sollen in der
     // Warteschlange verfallen, wenn sie nicht mehr gültig sind.“)
     // (ebenso die Stichworte. Code-Audit 11 R73-A3, 24.12.2026: „Die wollen die linke Spur sehen.“ kam sechs Sekunden,
     // nachdem sie wieder zu war. Wer dem Satz folgte, fuhr ohne Freischaltung links und zahlte Strafe)
-    const wortlaut = () => ((!grundWhy || g.causeTrue(grundWhy)) && roh.every((l) => g.fits(l)) ? said : null);
-    const dur = g.speech.say(said, this.voice(), { wortlaut, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    const wortlaut = () => ((!grundWhy || g.causeTrue(grundWhy)) && roh.every((l) => g.fits(l)) ? text : null);
+    const dur = g.speech.say(text, this.voice(), { wortlaut, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
   }
@@ -422,7 +421,7 @@ export class Studio {
     // auf, er passt nur in eine Lücke
     if (this.due < 10 || this.cheer || this.greet || this.extra) return 0;
     let line = null;
-    const dur = g.speech.say(text.replace(/_/g, ' '), this.voice(), { stale: TIPP_STALE, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    const dur = g.speech.say(text, this.voice(), { stale: TIPP_STALE, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     return dur;

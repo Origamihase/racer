@@ -1657,8 +1657,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const m = s.voice === 'sprachstudio' && passt(gruss, s.text);
       if (!m) continue;
       begruesstVomStudio++;
-      // (gesprochen steht für „_“ im Namen eine Lücke, studio.js said)
-      ok(gemeldet.some((c) => c.name.replace(/_/g, ' ') === m[1] && c.t <= s.t && s.t - c.t <= 60), `Saat ${seed}, ${s.t.toFixed(0)} s: Das Sprachstudio begrüßt ${m[1]}, vorgestellt hat sich so niemand`);
+      ok(gemeldet.some((c) => c.name === m[1] && c.t <= s.t && s.t - c.t <= 60), `Saat ${seed}, ${s.t.toFixed(0)} s: Das Sprachstudio begrüßt ${m[1]}, vorgestellt hat sich so niemand`);
     }
   }
   ok(vorgestellt >= 10 && begruesstVomStudio >= 4, `Neue im Chat: ${vorgestellt} stellten sich vor, ${begruesstVomStudio} begrüßte das Sprachstudio – prüft der Abschnitt noch?`);
