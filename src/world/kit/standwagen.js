@@ -370,6 +370,9 @@ export function standwagen(liste, { pad = 14, ort = '', carU = null } = {}) {
   const n = ws.length;
   const group = ohneWurf(() => new THREE.Group());
   group.name = 'Stehende Wagen';
+  // Zuerst im Bild (three.js ordnet nach der Gruppe): Ihr Lack rechnet je Bildpunkt am meisten, und was sie verdecken,
+  // Straße, Gehsteig und Häuser, rechnet die Grafikkarte dann gar nicht erst
+  group.renderOrder = -1;
   const netze = { bild: null, rest: null, fern: null, schrift: null };
   const reihen = []; // dieselben als Liste
   let schatten = null;

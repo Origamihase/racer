@@ -39,7 +39,7 @@ const sky = Object.create(Sky.prototype);
 sky.uniforms = { uFog: { value: new THREE.Color() }, uOvercast: { value: 0 } };
 sky.sunDirMap = new THREE.Vector3(0.52, 0.6, 0.6).normalize();
 sky.sunDir = sky.sunDirMap.clone();
-sky.buildHills();
+const huegel = sky.buildHills();
 let fills = 0;
 const fill = sky.fillRidges;
 sky.fillRidges = function (...a) {
@@ -193,7 +193,7 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
 
 /* ---- 7. Die Hänge: der Shader der Ketten, in Node gerechnet ---- */
 {
-  const [FERN, MITTEL, NAH] = sky.hillLayers;
+  const [, MITTEL, NAH] = sky.hillLayers;
   const uKarte = bildVon(sky.hillBlendMat.uniforms.uKarte.value);
   const rechne = bildpunkt(sky.hillBlendMat.fragmentShader, { uKarte });
   const hell = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -442,11 +442,11 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
     ok(verdeckt > 3 && !durch, `durch ${durch} von ${verdeckt} Bäumen scheint das Fenster dahinter`);
   }
 
-  // Wolken stehen immer hinter der fernsten Kette (davor schnitt ihr flacher Boden durch den Hang)
-  let text = '';
-  sky.buildClouds().traverse((o) => (text += o.material?.fragmentShader ?? ''));
-  const weit = text.match(/float weit = ([\d.]+) \+ ([\d.]+) \* distance\(world, cameraPosition\);[^]*gl_FragDepth/);
-  ok(weit && Number(weit[1]) > FERN.R && Number(weit[2]) > 0, 'nahe Wolken stehen vor den Hügeln');
+  // Wolken stehen immer hinter der fernsten Kette (davor schnitt ihr flacher Boden durch den Hang): Sie kommen nach ihr und
+  // nur dorthin, wo noch nichts steht (sky.js SKY_ORDER; himmel-test vergleicht die Folge mit der echten Tiefe)
+  const [wolken] = sky.buildClouds().children;
+  const kette = huegel.children.find((o) => o.geometry === sky.ridgeGeo);
+  ok(wolken.renderOrder > kette.renderOrder && [wolken, kette].every((o) => o.material.stencilWrite && o.material.stencilFunc === THREE.EqualStencilFunc), 'nahe Wolken stehen vor den Hügeln');
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
