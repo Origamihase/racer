@@ -23,7 +23,7 @@ const ok = (cond, msg) => {
   }
 };
 
-// ihre Worte, wie sie im Discord stehen (Bildschirmfotos des Eigentümers, 19. und 23.12.2026)
+// ihre Worte, wie sie im Discord stehen (Bildschirmfotos des Eigentümers, 19., 23. und 24.12.2026)
 const HUT = '𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘';
 const WOERTLICH = {
   [HUT]: 'Ich ziehe meinen imaginären Hut vor deiner Leistung🫂🫂🫂',
@@ -32,6 +32,7 @@ const WOERTLICH = {
   'marionm-g': 'Wie genial! Richtig witzig 😄',
   Selinach1999_: 'des spiel istgut',
   moonshiner1949: 'und macht süchtig xd',
+  Beathlin: 'Ich bin begeistert von der Liebe zum Detail ❤️',
 };
 const original = [...DISCORD_ANTWORTEN, ...DISCORD_VIPS.filter((a) => a.wann)];
 ok(nameBreak(HUT) === HUT && HUT.normalize('NFKC') === 'Nocthoris', 'Der Anzeigename im Chat ist nicht vollständig');
