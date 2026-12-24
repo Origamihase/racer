@@ -498,6 +498,7 @@ console.log('4. Startorte:');
 console.log('5. Ortsbilder:');
 {
   const { lookOf, LOOKS, goalKind, profileOf } = await import('../src/world/kit/layout.js');
+  const { stadtbild } = await import('../src/world/kit/grossstadt-bild.js');
   const { townLen } = await import('../src/map/graph.js');
   const { W } = await import('../src/curve.js');
   const { createCityKit } = await import('../src/world/kit/city.js');
@@ -536,16 +537,22 @@ console.log('5. Ortsbilder:');
     const plan = K.planTown(p, { len: townLen(p.pop), mainKind: goalKind(p), pavement: false, signs: false });
     // (die schlanken Hinterhäuser der Stadttiefe, it.tiefe, tragen keine Kleidung: gezählt wird die Zeile an der Straße)
     const houses = plan.items.filter((it) => isHouse(it) && !it.tiefe);
-    const dressed = houses.filter((it) => it.name.endsWith('@' + look)).length;
+    // eine Großstadt baut nach ihrem Stadtbild (grossstadt-bild.js): Häuser @bauweise-gross, dazu Bürohäuser, Hotels und das
+    // Lichtspielhaus von heute (NEUBAU); ihre kleinen Altstadthäuser tragen wie überall die Bauweisen des Steckbriefs
+    const bild = stadtbild(p.key);
+    const bauweise = (it) => it.name.split('@')[1]?.replace(/-gross.*/, '-gross');
+    const haupt = bild ? bild.bau[0][0] + '-gross' : look;
+    const dressed = houses.filter((it) => bauweise(it) === haupt).length;
     // ein gekleidetes Haus trägt eine Bauweise seines Steckbriefs (Rathaus, Kirche, Gasthof bleiben, wie sie sind)
-    const mine = new Set(profileOf(p).looks.map(([l]) => l));
-    const fremd = houses.filter((it) => it.name.includes('@') && !mine.has(it.name.split('@')[1]));
+    const mine = new Set([...profileOf(p).looks.map(([l]) => l), ...(bild ? [...bild.bau.map(([l]) => l), 'modern', 'neubau', 'kino'].map((l) => l + '-gross') : [])]);
+    const fremd = houses.filter((it) => it.name.includes('@') && !mine.has(bauweise(it)));
     ok(fremd.length === 0, `${p.name}: Häuser fremder Bauweise ${fremd.slice(0, 3).map((it) => it.name).join(', ')}`);
-    const share = profileOf(p).looks.find(([l]) => l === look)[1];
+    ok(!bild || bild.bau.some(([l]) => l === look), `${p.name}: ${look} aus dem Steckbrief fehlt im Stadtbild`);
+    const share = bild ? bild.bau[0][1] * (1 - (bild.heute ?? 0.2)) : profileOf(p).looks.find(([l]) => l === look)[1];
     const bad = plan.items.filter((it) => { const i = K.info(it.name); return !(i.w > 0 && i.d > 0 && i.h > 0 && Number.isFinite(i.h)); });
     ok(plan.look === look && bad.length === 0, `${p.name}: Plan ${plan.look}, ${bad.length} Bausteine ohne Maße`);
     if (look === 'default') ok(houses.filter((it) => !it.name.includes('@')).length / houses.length > share * 0.6, `${p.name}: gemischter Ort fast nur in Kleidung`);
-    else ok(houses.length > 0 && dressed / houses.length > share * 0.6, `${p.name} (${look}): nur ${dressed} von ${houses.length} Häusern im Ortsbild (Anteil ${share})`);
+    else ok(houses.length > 0 && dressed / houses.length > share * 0.6, `${p.name} (${haupt}): nur ${dressed} von ${houses.length} Häusern im Ortsbild (Anteil ${share.toFixed(2)})`);
     const again = K.planTown(p, { len: townLen(p.pop), mainKind: goalKind(p), pavement: false, signs: false });
     ok(again.items.length === plan.items.length && again.items.every((it, i) => it.name === plan.items[i].name && it.x === plan.items[i].x && it.z === plan.items[i].z), `${p.name}: zweiter Plan anders`);
     const trees = plan.items.filter((it) => /^streetTree/.test(it.name)).length;

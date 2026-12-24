@@ -8,14 +8,15 @@ import { feldAnteil } from '../world/kit/citycore.js';
 import { zeichenLage } from '../world/kit/schilder.js';
 
 /**
- * vor: So weit (m) steht die Kamera vor dem Schild, zwischen dem Haus und allem am Bordstein · breit: So viel von der
- * Breite des Fotos füllt es · kringel: [Breite, Höhe, wie weit über der Mitte der Zeile] des Kringels um einen Apostroph,
+ * vor: So weit (m) steht die Kamera vor dem Schild, zwischen dem Haus und allem am Bordstein · frei: So viel davon bis zum
+ * Schild ist zu sehen, was näher an der Kamera steht, nicht (in der Großstadt die Krone eines Alleebaums) · breit: So viel
+ * von der Breite des Fotos füllt es · kringel: [Breite, Höhe, wie weit über der Mitte der Zeile] des Kringels um einen Apostroph,
  * in Schriftgrößen; luecke: dasselbe für ein Leerzeichen · strich: so dick (Anteil an der Breite des Fotos) · blitz: so
  * stark leuchtet das Blitzlicht [am hellen Tag, in tiefer Nacht], winkel: so weit (rad) · glanz: so kräftig hellt es die
  * Mitte des Fotos auf, und so dunkel bleibt der Rand.
  */
 export const BEWEIS = {
-  vor: 3, breit: 0.9, kringel: [0.95, 0.8, 0.28], luecke: [1, 0.85, 0.05], strich: 0.011, blitz: [0.5, 3.4], winkel: 0.8, glanz: [0.6, 0.4],
+  vor: 3, frei: 0.9, breit: 0.9, kringel: [0.95, 0.8, 0.28], luecke: [1, 0.85, 0.05], strich: 0.011, blitz: [0.5, 3.4], winkel: 0.8, glanz: [0.6, 0.4],
 };
 
 const v = new THREE.Vector3();
@@ -44,6 +45,7 @@ export function vorsSchild(cam, schild) {
   schildPunkt(schild, 0.5, 0, oben).sub(schildPunkt(schild, 0.5, 1));
   const w = rechts.length();
   cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(w / BEWEIS.breit / 2 / BEWEIS.vor / cam.aspect));
+  cam.near = BEWEIS.vor - BEWEIS.frei;
   cam.updateProjectionMatrix();
   cam.position.copy(mitte).addScaledVector(v.crossVectors(rechts, oben).normalize(), BEWEIS.vor);
   cam.up.copy(oben).normalize();

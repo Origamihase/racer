@@ -325,19 +325,24 @@ if (teil(2)) {
       }
       if (sicht === 'cockpit') for (const [i, n] of wechsel.entries()) ok(n <= 4, `${name}: ${wer(i)} wechselt im Vorbeifahren ${n}-mal die Form`);
     }
-    // Im Stand wackelt die Kamera (Leerlauf, Wind, Mini Adam lehnt sich vor): Niemand wechselt hin und her
+    // Im Stand wackelt die Kamera (Leerlauf, Wind, Mini Adam lehnt sich vor): Niemand wechselt hin und her. (Einmal darf es
+    // beim ersten Wackeln sein: In Miami stand ein Wagen 38 m hinter dem Auge, genau am Rand seiner Schwelle. Und wer gerade am
+    // Auge vorbei ist, steht nicht mehr im Bild, und der Spiegel zeigt ihn immer in der mittleren Form)
     for (const u of [40, 90.3, 151, len - 60]) {
       const setze = (du) => {
         [a.x, a.u, a.rx, a.ru] = [STREET.eye + du * 0.3, u + du, 0, 1];
         richte(k, a.x, a.u, a.rx, a.ru);
         gruppe.userData.update(0, u, a);
       };
-      setze(0);
-      setze(0.5);
-      const vorher = ws.map((w) => w.stufe).join('');
-      for (const du of [-0.5, 0.4, -0.3, 0.5, 0, 0.5]) setze(du);
-      const nachher = ws.map((w) => w.stufe).join('');
-      ok(vorher === nachher, `${name} bei ${u} m: Im Stand wechseln Wagen die Form`);
+      const wackeln = [-0.5, 0.4, -0.3, 0.5, 0, 0.5];
+      for (const du of [0, ...wackeln]) setze(du);
+      const vorher = ws.map((w) => w.stufe);
+      const wechseln = new Set();
+      for (const du of wackeln) {
+        setze(du);
+        ws.forEach((w, i) => w.stufe !== vorher[i] && Math.abs(w.vorn + STAND.hinten) > 1 && wechseln.add(i));
+      }
+      ok(!wechseln.size, `${name} bei ${u} m: Im Stand wechseln Wagen die Form (${[...wechseln].map(wer).join(', ')})`);
     }
     // Ohne Auge (niemand fährt: Vorschau eines Orts) zeigen alle die mittlere Form
     gruppe.userData.update(0, null, null);

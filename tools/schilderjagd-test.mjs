@@ -495,7 +495,8 @@ for (const l of alle) if (['jubel', 'alle'].includes(l.art)) ok(kommt.has(l.t), 
     return [(q.x + 1) / 2, (1 - q.y) / 2, q.z];
   };
   let fotos = 0;
-  for (const key of ORTE) {
+  // (dazu drei Großstädte: In Paris standen Litfaßsäulen vor den Schildern, in Münster und Nizza ragten Alleebäume davor)
+  for (const key of new Set([...ORTE, 'Paris', 'Münster', 'Nizza'])) {
     const { group } = ort(key);
     while (group.pending > 0) group.step();
     group.updateMatrixWorld(true);
@@ -513,7 +514,8 @@ for (const l of alle) if (['jubel', 'alle'].includes(l.art)) ok(kommt.has(l.t), 
       const rand = (1 - BEWEIS.breit) / 2;
       ok(Math.abs(ol[0] - rand) < 0.01 && Math.abs(or[0] - 1 + rand) < 0.01 && Math.abs(ol[1] - or[1]) < 0.01 && Math.abs(ol[0] - ul[0]) < 0.01 && Math.abs(or[0] - ur[0]) < 0.01, `${wo}: Das Schild steht schief im Foto: ${[ol, or, ul, ur].map((q) => q.slice(0, 2).map((x) => x.toFixed(2)))}`);
       ok(ol[1] > 0.3 && ul[1] < 0.7 && ul[1] - ol[1] > 0.08, `${wo}: Das Schild steht im Foto von ${ol[1].toFixed(2)} bis ${ul[1].toFixed(2)}`);
-      // nichts steht davor (und die Kamera steht in nichts): von der Kamera zum Schild und zurück
+      // nichts steht davor (und die Kamera steht in nichts): von der Kamera zum Schild und zurück. Was näher an der Kamera
+      // steht als ihr near, zeichnet sie nicht (in der Großstadt die Krone eines Alleebaums)
       let davor = null;
       for (const fx of [0.03, 0.27, 0.5, 0.73, 0.97]) {
         for (const fy of [0.1, 0.5, 0.9]) {
@@ -523,8 +525,9 @@ for (const l of alle) if (['jubel', 'alle'].includes(l.art)) ok(kommt.has(l.t), 
           weg.normalize();
           for (const [von, hin] of [[cam.position, weg], [ziel, weg.clone().negate()]]) {
             strahl.set(von, hin);
-            strahl.near = von === ziel ? 0.02 : 0;
-            strahl.far = weit - 0.02;
+            const ab = (cam.near * weit) / BEWEIS.vor; // (near misst entlang der Blickachse, der Strahl läuft schräg)
+            strahl.near = von === ziel ? 0.02 : ab;
+            strahl.far = von === ziel ? weit - ab : weit - 0.02;
             davor ??= strahl.intersectObject(group, true)[0];
           }
         }

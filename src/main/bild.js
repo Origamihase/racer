@@ -453,8 +453,10 @@ function takeBeweis(schild) {
   const { renderer, tesla, photoCam } = m;
   if (renderer.getContext().isContextLost()) return;
   photoCam.aspect = 4 / 3;
+  const { near } = photoCam;
   vorsSchild(photoCam, schild);
   mitBlitz(tesla.cabinLight, photoCam, knipsen);
+  photoCam.near = near; // (nur hier fehlt, was dicht vor der Kamera steht: Das Selfie zeigt dort Mini Adam)
   glanz(photoCtx);
   const z = zeichenImFoto(photoCam, schild, photoCtx, schild.zeichen, SPIEGEL.on);
   if (z) kringel(photoCtx, z, schild.name[schild.zeichen] === ' ');

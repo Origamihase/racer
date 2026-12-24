@@ -217,6 +217,19 @@ function mitschrift() {
   return heft;
 }
 
+// Sprossen eines breiten Glasfelds und das niedrige Eisengitter vor einem bodentiefen Fenster (Paris) gehören zum Fenster,
+// auch wenn das Haus sie nach ihm zeichnet: Stäbe bis 8 cm, die ganz in seinem Umriss samt Rahmen dicht an der Scheibe
+// liegen. Eine Regenrinne, ein Balken oder ein Balkongeländer ist breiter oder reicht über das Fenster hinaus.
+function gehoertDazu({ m, x, y, w, h }, { p, von, bis }) {
+  const [lx, ly, lz] = [0, 1, 2].map(a => {
+    const l = [];
+    for (let i = von; i < bis; i += 3) l.push(m[a] * p[i] + m[a + 4] * p[i + 1] + m[a + 8] * p[i + 2] + m[a + 12]);
+    return [Math.min(...l), Math.max(...l)];
+  });
+  return Math.min(lx[1] - lx[0], ly[1] - ly[0]) < 0.081 && lz[1] < 0.15
+    && lx[0] > x - w / 2 - 0.15 && lx[1] < x + w / 2 + 0.15 && ly[0] > y - 0.15 && ly[1] < y + h + 0.15;
+}
+
 // Fremde Bauteile in der Öffnung o oder bis 30 cm davor: ihre Fläche als Anteil der Öffnung. Ein Dach, ein Balkon oder
 // eine Markise weiter vorn verdeckt das Fenster von der Straße aus nicht oder mit Absicht.
 function davor(o, stuecke) {
@@ -231,6 +244,7 @@ function davor(o, stuecke) {
         return [0, 1, 2].map(a => m[a] * x + m[a + 4] * y + m[a + 8] * z + m[a + 12]);
       });
       if (grenzen.some(([a, s, c]) => poly.every(q => s * q[a] <= s * c))) continue;
+      if (o.art === 'win' && gehoertDazu(o, t)) break;
       for (const [a, s, c] of grenzen) {
         poly = poly.flatMap((q, k) => {
           const r = poly[(k + 1) % poly.length];
