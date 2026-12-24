@@ -26,8 +26,8 @@ vec3 spectrum(float x) {
   return mix(c, vec3(1.0, 0.25, 0.25), smoothstep(0.8, 1.0, x));
 }
 void main() {
-  float edge = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
-  float ends = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
+  float edge = smoothstep(0.0, 0.18, vUv.x) * (1.0 - smoothstep(0.82, 1.0, vUv.x));
+  float ends = smoothstep(0.0, 0.16, vUv.y) * (1.0 - smoothstep(0.84, 1.0, vUv.y));
   gl_FragColor = vec4(spectrum(vUv.x), uAlpha * edge * ends);
 }`;
 

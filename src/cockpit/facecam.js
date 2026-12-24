@@ -320,7 +320,7 @@ export class Facecam {
           vec2 id = floor(g);
           vec2 dv = (fract(g) - 0.5 - (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.4) * vec2(1.0, 1.3);
           float r = 0.2 + 0.14 * hash(id + 1.3);
-          float drop = step(1.0 - 0.8 * uRain, hash(id)) * smoothstep(r, r * 0.55, length(dv));
+          float drop = step(1.0 - 0.8 * uRain, hash(id)) * (1.0 - smoothstep(r * 0.55, r, length(dv)));
           vec2 bend = dv * drop * 0.04;
           // u läuft in Fahrtrichtung nach hinten: die Landschaft wandert mit wachsendem uScroll nach hinten
           vec3 c = texture2D(tFar, vec2(vUv.x * 0.6 - uScroll.x, vUv.y) + bend).rgb;

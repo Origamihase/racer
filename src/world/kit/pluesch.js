@@ -73,7 +73,7 @@ float plStrich( float x, float h, float w ) {
 float plStich( float lauf, float w ) {
   float t = abs( fract( lauf * ${f(1 / NAHT.takt)} ) - 0.5 );
   float weich = max( w * ${f(1 / NAHT.takt)}, 0.02 );
-  return mix( smoothstep( ${f(NAHT.faden / 2)} + 0.5 * weich, ${f(NAHT.faden / 2)} - 0.5 * weich, t ), ${f(NAHT.faden)}, saturate( weich * 2.0 - 0.6 ) );
+  return mix( 1.0 - smoothstep( ${f(NAHT.faden / 2)} - 0.5 * weich, ${f(NAHT.faden / 2)} + 0.5 * weich, t ), ${f(NAHT.faden)}, saturate( weich * 2.0 - 0.6 ) );
 }
 `;
 const FRAG_FARBE = /* glsl */ `

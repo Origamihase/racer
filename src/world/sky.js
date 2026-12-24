@@ -286,7 +286,7 @@ void main() {
   col += vec3(40.0, 36.0, 30.0) * smoothstep(0.99955, 0.9998, sd) * clear;
   vec3 gray = mix(uRainLow, uRainTop, smoothstep(0.0, 0.55, t));
   col = mix(col, gray * mix(vec3(1.0), vec3(0.032, 0.06, 0.115), night), uOvercast * 0.92);
-  col = mix(col, uFog, smoothstep(0.045, -0.02, h));
+  col = mix(uFog, col, smoothstep(-0.02, 0.045, h));
   // feines Rauschen gegen Streifen im Verlauf
   col *= 1.0 + (hash(gl_FragCoord.xy) - 0.5) * 0.014;
   gl_FragColor = vec4(col, 1.0);
@@ -474,7 +474,7 @@ void main() {
   vec2 mid = 0.5 * (hi.xz + lo.xz);
   col *= 1.0 - 0.14 * base * (1.0 - smoothstep(0.1, 1.05, length((p.xz - mid) / (hw * vec2(0.8, 1.0)))));
   // heller Saum (wie durchscheinende Ränder) an den Seiten, nicht auf dem flach gesehenen Boden
-  float rim = pow(1.0 - max(0.0, -dot(nn, v)), 3.0) * (1.0 - base);
+  float rim = pow(clamp(1.0 + dot(nn, v), 0.0, 1.0), 3.0) * (1.0 - base);
   col += rim * mix(vec3(0.93, 0.66, 0.45), vec3(0.08, 0.09, 0.1), uOvercast);
   // zum Horizont hin im Dunst
   col *= mix(vec3(1.0), vec3(1.0, 0.52, 0.34), uTimeSky.y * (1.0 - uOvercast));
