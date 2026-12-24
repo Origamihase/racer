@@ -1995,7 +1995,7 @@ export const ORT_CHAT = {
   ],
   Lappland: [
     'Lappland! 2026 Feuer machen in der Kota-Hütte, bei −20 °C 🔥🥶',
-    'Lappland-Spaziergang 2025: „Da haben wir einen Bären!“ Der Bär war Adam 🐻😂',
+    'Finnland 2025: „Da haben wir einen Bären!“ Der Bär war Adam 🐻😂',
     '„Hier ist ziemlich viel Kot im Land“ – Adams Lappland-Wortwitz von 2026 😂',
     'Weihnachtsmann getroffen, Hotelkarte verschenkt: „… die Karte wollte ich behalten“ 😅',
     'Lappland 2026: mit König Knolli auf World Tour 👑',
@@ -2830,7 +2830,7 @@ export const ORT_CHAT = {
   ],
   Rovaniemi: [
     '[unterwegs] Rovaniemi im Navi? Da endete 2025 die Weihnachtstour durch Finnland 🎅',
-    'Lappland 2025, Regel für wilde Tiere: ruhig bleiben. Auch wenn es nur Adam ist 🐻😂',
+    'Finnland 2025, Regel für wilde Tiere: ruhig bleiben. Auch wenn es nur Adam ist 🐻😂',
     'Rovaniemis Fontänen helfen beim Wasseraustausch. Der erste Brunnen mit richtigem Job ⛲💼',
   ],
   Rumia: [
@@ -3777,6 +3777,7 @@ export const LAND_CHAT = {
     'Fähre nach Finnland, jemand singt live: „Ich muss hier raus, weil das ist mir zu etepetete.“ 🎤😂',
     'Fähre nach Finnland, eine Kabine, vier Betten zum Ausklappen. Adam: „Ich weiß nicht, warum.“ 🛏️😂',
     'Finnland 2025: „Okay, wir haben echt lange Skischule gehabt, aber … dass ich abgeholt werden muss.“ ⛷️😂',
+    'Finnland 2023, Adam sammelt Wörter fürs Plumpsklo: „Das könnte auch eine eigene Kategorie werden.“ 🚽🤓',
   ],
   FR: [
     'Frankreich: Adam fragt auf Französisch, die Antwort kommt auf Englisch 🇫🇷',
@@ -3855,7 +3856,6 @@ export const LAND_CHAT = {
   SE: [
     'Schweden: Parkschild „OBS“ = Parkplatz für Leute aus der Streaming-Branche 😂',
     'Schweden? Da ist das 5-€-Spiel gescheitert. Keiner wollte Adam verstehen 😅',
-    'Schweden, Adam sammelt Wörter fürs Plumpsklo: „Das könnte auch eine eigene Kategorie werden.“ 🚽🤓',
   ],
   US: [
     'USA-Faustregel: „eigentlich müssen wir jedes Mal 20 % draufschlagen“ 💸',

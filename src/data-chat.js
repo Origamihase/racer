@@ -2826,7 +2826,7 @@ export const CHAT_MEHR = {
     '2,90 €, und Elsa fliegt durchs Bild ❤🐟',
     'Elsa auf den Bildschirm gezaubert! Genau so steht\'s im Live-Bereich ✨🐟',
     'Elsa-Inception wie 2022: Adam filmt einen Fernseher, darin sein Stream, darin Elsa 🐟🌀',
-    'Göteborg: „Ein anonymer Mensch hat einen ‚Elsa auf den Bildschirm zaubern‘ spendiert.“ ❄️',
+    'Norwegen 2023: „Ein anonymer Mensch hat einen ‚Elsa auf den Bildschirm zaubern‘ spendiert.“ 🐟',
   ],
   rahmenBurger: [
     'Andere haben den Burger-Index. Adam: „Ich habe dafür den Crêpe-Index“ 🍔🥞',
