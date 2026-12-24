@@ -37,7 +37,7 @@
 import * as THREE from 'three';
 import { planenZeichnen, Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
-import { SQUARE, squareOf } from './plan.js';
+import { XXL_BEHIND, SQUARE, squareOf } from './plan.js';
 import { appearScale, augenAbstand, brakeLight } from '../traffic.js';
 import { VIEW_BEHIND } from '../road.js';
 import { fahrerFuer, beschleunigung, freieFahrt } from '../fahrer.js';
@@ -180,6 +180,7 @@ export class Gegenverkehr {
     // Solange eine Folge BrunnenTV läuft (main/fahrt.js platzFrei): (c) => kann der Wagen c jetzt verschwinden, ohne dass
     // es jemand sieht? Sonst null
     this.folge = null;
+    this.platz = false;
     this.pPrev = null; // wo der Spieler ein Bild zuvor war (von vorn oder von der Seite?)
     this.stats = { spawned: 0, crashes: 0, headOn: 0, max: 0 };
   }
@@ -212,6 +213,7 @@ export class Gegenverkehr {
     this.cars = [];
     this.events.length = 0;
     this.next = 0;
+    this.platz = false;
     this.pPrev = null;
   }
 
@@ -291,6 +293,9 @@ export class Gegenverkehr {
     this.events.length = 0;
     const path = trip.cur;
     const sP = player.s;
+    // Hinter dem Laden sieht die Kamera fast 300 m weit. Die Schlange und das
+    // Entfernen der Wagen müssen dieselbe Grenze benutzen, auch beim Ausparken.
+    const hinten = sP - (this.platz ? XXL_BEHIND : GEGEN.behind);
     const sPrev = this.pPrev ?? sP;
     this.pPrev = sP;
     // Nachschub: der nächste weit voraus, wenn der vorige weit genug herangekommen ist
@@ -335,7 +340,7 @@ export class Gegenverkehr {
       // Abstandsregler (fahrer.js): frei auf dieses Tempo zu, hinter dem Vordermann – dem nächsten näher am Spieler –
       // mit seinem Abstand
       const lead = this.cars[i - 1];
-      const folgt = lead && lead.s > sP - GEGEN.behind;
+      const folgt = lead && lead.s > hinten;
       let acc = folgt ? beschleunigung(c.f, c.speed, ziel, c.s - lead.s - (c.len + lead.len) / 2, lead.speed, lead.acc) : freieFahrt(c.f, c.speed, ziel);
       // (das Tempo der Kurve hält er ein, statt sich ihm nur zu nähern: So früh, wie kurvenTempo vorausschaut, genügt
       // dafür sanftes Bremsen)
@@ -394,7 +399,7 @@ export class Gegenverkehr {
     // einer Folge BrunnenTV nicht sieht (folge): Niemand fährt über den Brunnenplatz, während sie dort filmt
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i];
-      if (c.s < sP - GEGEN.behind || (Math.abs(c.s - sP) > 6 && !this.allowed(path, c.s)) || this.folge?.(c)) {
+      if (c.s < hinten || (Math.abs(c.s - sP) > 6 && !this.allowed(path, c.s)) || this.folge?.(c)) {
         this.release(c);
         this.cars.splice(i, 1);
       }
