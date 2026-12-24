@@ -217,9 +217,9 @@ export const MARKT_KAUF = [
   'Die Hütte freut sich 😊🎄',
 ];
 
-// Zwei Sätze, die Adam zu Mitleidskäufen gesagt hat und die an jeden Stand passen
-const GESCHAEFT = 'Ich würde gerne diesen Mitleidskauf hier machen.'; // y5eaT0EBdb0 2:19
-const SCHLIMMER = 'Also es gab schon mal schlimmere Mitleidskäufe, finde ich.'; // 3-VHUGBulVs 2:45
+// Zwei Sätze, die Adam zu Mitleidskäufen gesagt hat und die an jeden Stand passen, auch an die Läden (data-platzladen.js)
+export const GESCHAEFT = 'Ich würde gerne diesen Mitleidskauf hier machen.'; // y5eaT0EBdb0 2:19
+export const SCHLIMMER = 'Also es gab schon mal schlimmere Mitleidskäufe, finde ich.'; // 3-VHUGBulVs 2:45
 /**
  * Der Einkauf als Szene (der Besitzer am 22.12.2026: „In dieser Szene steht Mini Adam wieder auf einer Kiste und führt
  * einen Mitleidskauf durch.“; game/marktkauf.js): was dabei gesprochen wird, je Einkauf in data-funde.js (EINKAEUFE, laden
