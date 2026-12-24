@@ -173,7 +173,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Hupen (Brunnen und Elsa grüßen) | Leertaste | A | 📯 |
 | Scheibenwischer von Hand | X | X | 🌧️ |
 | Megafon | H | Y | 📢 |
-| Mitleidskauf (neben der freien Parklücke im Ort anhalten) | E | RB | 🅿️ Einparken |
+| Aktion (für den Mitleidskauf neben der freien Parklücke anhalten) | E | RB | 🅿️ Einparken |
 | Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen |
 | BrunnenTV unterwegs (neben einem Brunnen anhalten) | E oder B | RB | ⛲ BrunnenTV hier |
 | Kaugummiautomat | E oder K | RB | 🍬 Kaugummi ziehen |
