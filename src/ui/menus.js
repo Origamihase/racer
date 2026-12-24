@@ -1,5 +1,7 @@
 // Menüs: Titel, Pause („Kappandramäßige Zusammenfassung“), Abspann, Shop, Steuerung,
 // Einstellungen, „Über das Spiel“ und die große Karte (src/ui/mapscreen.js). Alles per Maus, Tastatur (Pfeile + Enter + Esc) und Gamepad.
+import { pruefeUpdate, versionsText } from './update.js';
+import { BUILD } from './errorbox.js';
 import { POKAL } from '../data-memes.js';
 import { SAMMLUNG_TEXT } from '../data-sammlung.js';
 import { drawSammel } from './sammlung-bild.js';
@@ -231,7 +233,7 @@ export class Menus {
     this.current = null;
     this.stack = [];
     this.rollRest = 0; // (scroll)
-    for (const name of ['title', 'pause', 'over', 'shop', 'about', 'controls', 'settings', 'karte', 'album']) {
+    for (const name of ['title', 'pause', 'over', 'shop', 'about', 'controls', 'settings', 'karte', 'album', 'update']) {
       const s = el('section', 'screen screen-' + name + ' hidden', this.root);
       this.screens[name] = s;
       // Scheitert Speichern, steht in jedem Menü die Zeile dazu (speicherPlatz) – nach jedem Zeichnen, auf welchem Weg
@@ -281,6 +283,7 @@ export class Menus {
   }
 
   show(name, data) {
+    if (this.current === 'update') this.updateStop();
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
     // (eine Pause beginnt ohne Rückfrage – „Stream wirklich beenden?“, „… neu starten?“, frage)
     if (name === 'pause') this.rueckfrage = null;
@@ -374,6 +377,7 @@ export class Menus {
   }
 
   hide() {
+    this.updateStop();
     if (this.current === 'karte') this.mapScreen.stop();
     this.rueckfrage = null;
     this.speicherOffen = false;
@@ -390,6 +394,12 @@ export class Menus {
     switch (a) {
       case 'back':
         this.back();
+        break;
+      case 'update':
+        this.push('update');
+        break;
+      case 'laden':
+        if (this.current === 'update' && !this.updateAb) this.updatePruefen(this.screens.update, true);
         break;
       case 'shop':
       case 'about':
@@ -788,11 +798,56 @@ export class Menus {
     const fahrTasten = ['gas', 'left', 'brake', 'right'].map((a) => keysOf(a)[1]);
     const wasd = fahrTasten.join(fahrTasten.every((k) => /^\p{L}$/u.test(k)) ? '' : ' ');
     el('div', 'title-hint', s, `Enter: Losfahren · Pfeiltasten oder ${wasd}: fahren · Esc: Pause` + (canFullscreen() ? ` · ${keyName(FULLSCREEN_KEY)}: Vollbild` : ''));
-    // das Spiel ist noch in Arbeit: unten rechts in der Ecke steht klein „Beta“ (Eigentümer, 17.12.2026)
-    el('div', 'title-beta', s, 'Beta');
+    const beta = button(s, 'Beta', 'update', 'title-beta');
+    beta.title = 'Auf Updates prüfen';
+    beta.setAttribute('aria-label', 'Beta – auf Updates prüfen');
     // Vollbild: oben rechts in der Ecke (die Liste darunter bleibt kurz); ein iPhone kann es nur vom Home-Bildschirm
     if (canFullscreen()) button(s, fullscreenLabel(), 'vollbild', 'fs-btn fs-corner');
     else if (homeScreenHint()) el('p', 'fs-hint', card, '📱 Ohne Leisten spielen: Teilen ⬆️ → „Zum Home-Bildschirm“');
+  }
+
+  render_update(s) {
+    this.updateStop();
+    s.textContent = '';
+    const card = el('div', 'card update-card', s);
+    el('h2', '', card, 'Mini Adam · Beta');
+    const vergleich = el('div', 'update-vergleich', card);
+    for (const [label, wert, cls] of [['Deine Version', versionsText(BUILD, document.documentElement?.dataset?.stand), ''], ['Online-Version', '…', 'update-online']]) {
+      const feld = el('div', '', vergleich, label);
+      el('strong', cls, feld, wert);
+    }
+    el('p', 'update-stand', card).setAttribute('role', 'status');
+    const zeile = el('div', 'menu row', card);
+    button(zeile, 'Schließen', 'back', 'primary');
+    button(zeile, 'Update ziehen', 'laden');
+    this.updatePruefen(s, false);
+  }
+
+  updateStop() {
+    this.updateAb?.abort();
+    this.updateAb = null;
+  }
+
+  async updatePruefen(s, bestaetigt) {
+    const ab = new AbortController();
+    this.updateAb = ab;
+    const b = s.querySelector('[data-action="laden"]');
+    const info = s.querySelector('.update-stand');
+    b.disabled = true;
+    info.textContent = 'Online-Version wird geprüft …';
+    if (bestaetigt) s.querySelector('[data-action="back"]').focus({ preventScroll: true });
+    const { status, online, stand } = await pruefeUpdate(ab, BUILD);
+    // Nach „Schließen“ kann Mini Adam schon wieder auf der Straße sein.
+    if (this.updateAb !== ab || this.current !== 'update') return;
+    this.updateAb = null;
+    s.querySelector('.update-online').textContent = versionsText(online, stand);
+    b.classList.toggle('hidden', status === 'gleich');
+    b.disabled = status === 'gleich';
+    if (status === 'gleich') info.textContent = 'Du hast schon die neueste Version.';
+    else if (status === 'fehler') info.textContent = 'Die Spielseite ist gerade nicht erreichbar. Mit „Update ziehen“ versuchst du es erneut.';
+    else if (speicherFehlt()) info.textContent = 'Dein Spielstand ist nicht gesichert. Das Spiel bleibt geöffnet.';
+    else if (bestaetigt) location.reload();
+    else info.textContent = 'Auf die neueste Version aktualisieren? Dein Spielstand und deine Einstellungen bleiben erhalten.';
   }
 
   render_pause(s, g) {

@@ -131,6 +131,9 @@ jobs:
       - name: Versionsmarke für game.js und style.css
         run: |
           v="${GITHUB_SHA::7}"
+          stand="$v $(date -u +%FT%TZ)"
+          sed -i "s|<html lang=|<html data-stand=\"$stand\" lang=|" docs/index.html
+          grep -q "data-stand=\"$stand\"" docs/index.html
           sed -i "s|s.src = 'game.js';|s.src = 'game.js?v=$v';|; s|href=\"style.css\"|href=\"style.css?v=$v\"|" docs/index.html
           grep -q "game.js?v=$v" docs/index.html && grep -q "style.css?v=$v" docs/index.html
 

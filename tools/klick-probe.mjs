@@ -33,7 +33,7 @@ const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
 // Knöpfe, die den Zustand des Spiels wechseln: nicht in der Suche, sondern einzeln im Ablauf unten geklickt
 // („Stream beenden“ und „Neustart“ in der Pause fragen nach – quitnein, quitja, restartnein, restartja –, der Eigentümer,
 // 19.12.2026: mitRueckfrage unten)
-const ZUSTAND = new Set(['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'restartnein', 'restartja', 'menu']);
+const ZUSTAND = new Set(['laden', 'start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'restartnein', 'restartja', 'menu']);
 // Links nach draußen (GitHub) öffnen nichts im Spiel
 const NICHT = new Set(['feedback']);
 // „Zurück“ drückt die Suche selbst, wenn sie ein Untermenü verlässt
@@ -894,8 +894,17 @@ try {
   // ---------- Titel ----------
   schritt = 'Laden';
   await oeffne();
-  if (!ab) await durchsuche();
-  if (!ab) for (const m of ['shop', 'karte', 'album', 'controls', 'settings', 'about']) pruefe(menues.has(m), `Untermenü ${m} aus dem Titel nicht erreicht`);
+  if (!ab) {
+    await ruhe();
+    pruefe(await page.evaluate(() => document.activeElement?.dataset.action === 'start'), 'Der Beta-Knopf nimmt „Losfahren“ den Fokus');
+    await klick('.screen-title .title-beta', 'Titel: Beta');
+    pruefe((await wo()).menu === 'update' && await page.isVisible('.screen-update [data-action="laden"]'), 'Beta fragt nicht nach dem Update');
+    await page.keyboard.press('Escape');
+    await ruhe();
+    pruefe((await wo()).menu === 'title', 'Esc schließt die Update-Frage nicht');
+    await durchsuche();
+  }
+  if (!ab) for (const m of ['shop', 'karte', 'album', 'controls', 'settings', 'about', 'update']) pruefe(menues.has(m), `Untermenü ${m} aus dem Titel nicht erreicht`);
   zeit('Titel: jedes Menü und Untermenü, Karte angetippt');
 
   // ---------- Hörprobe ----------

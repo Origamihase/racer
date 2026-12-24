@@ -386,6 +386,7 @@ if (marke) {
   ok(!/pull_request|refs\/heads\/main/.test(marke.if), `ci.yml, Schritt „${marke.name}“: läuft nur auf main (\`if: ${marke.if}\`) – ein Pull Request, dessen Ladezeile der sed nicht findet, bliebe grün, und erst main würde rot`);
   const index = readFileSync(join(ORDNER, '..', '..', 'docs', 'index.html'), 'utf8');
   const r = markeSetzen(marke.run, index);
+  ok(/<html data-stand="2323412 \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"/.test(r.html), 'Die Versionsmarke braucht den zugehörigen Zeitpunkt für den Vergleich im Titel');
   ok(r.code === 0 && r.html.includes('game.js?v=2323412') && r.html.includes('style.css?v=2323412'), `Versionsmarke auf docs/index.html: Exit ${r.code}, game.js?v= ${r.html.includes('game.js?v=2323412') ? 'gesetzt' : 'FEHLT'}, style.css?v= ${r.html.includes('style.css?v=2323412') ? 'gesetzt' : 'FEHLT'} – findet der sed die Ladezeilen in index.html noch? ${r.aus}`);
   // Gegenproben: eine anders geschriebene Ladezeile, und der Schritt wieder nur auf main
   const anders = index.replace("s.src = 'game.js';", 's.src = "game.js";');
