@@ -225,6 +225,24 @@ function drive(trip, metres, decide, opts = {}) {
   console.log('Erlensee → Hanau:', log.filter((e) => e.type !== 'pass').map((e) => (e.type === 'enter' ? e.sec.kind : e.type === 'fork' ? `Gabelung(${e.taken})` : e.type)).join(' '), `| ${trip.km.toFixed(1)} Karten-km auf ${trip.s.toFixed(0)} m`);
 }
 
+// Auch beim Pendeln zählt jede Ankunft. Die Liste der erreichten Orte
+// bleibt dabei auf die verschiedenen Ziele dieser Fahrt beschränkt.
+{
+  const trip = new Trip({ rng: () => 0.45 });
+  const orte = ['Hanau', 'Erlensee'].map(G.findPlace);
+  const ziele = [...orte, ...orte, ...orte];
+  const ankunft = [];
+  for (const ziel of ziele) {
+    trip.setTarget(ziel, true);
+    for (let i = 0; i < 80 && trip.target >= 0; i++) {
+      const log = drive(trip, 200, (f, t) => t.planFor(f) === 'exit', { step: 5, check: false });
+      for (const e of log) if (e.type === 'arrive') ankunft.push(e.place);
+    }
+  }
+  ok(ankunft.join() === ziele.join(), 'Ankünfte beim Pendeln: ' + ankunft);
+  ok(trip.visited.join() === orte.join(), 'Zwei Orte beim Pendeln, gemerkt: ' + trip.visited);
+}
+
 // --- Meter bis zur Abfahrt (bisAbfahrt): Dort fährt er dann wirklich ab ---------------------
 // (Code-Audit 11 R76-A4, 24.12.2026: Danach richtet sich, ob sich die linke Spur noch lohnt, game/parts/spur-wetter.js)
 {

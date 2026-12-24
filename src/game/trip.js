@@ -180,7 +180,7 @@ export class Trip {
     this.fest = null; // die Gabelung, an der noch der Plan von vorher gilt ({fork, plan}, siehe setPolicy)
     this.planned = null; // der geplante Weg zum Ziel (siehe plan)
     this.ghosts = []; // {path, from, until, link}
-    this.visited = []; // erreichte Ziele
+    this.visited = []; // erreichte Ziele in der Reihenfolge des ersten Besuchs
     this.arrivedSec = null; // Abschnitt des zuletzt erreichten Ziels, bis zum nächsten Ziel (die Ankunft läuft dort)
     this.events = [];
     this.version = 0; // zählt hoch, wenn sich an den Wegen etwas ändert
@@ -827,7 +827,7 @@ export class Trip {
           if (this.post >= 0) this.setPost(-1);
         } else if (sec.kind === 'stadt') {
           if (sec.place >= 0 && sec.place === this.target) {
-            this.visited.push(sec.place);
+            if (!this.visited.includes(sec.place)) this.visited.push(sec.place);
             ev.push({ type: 'arrive', place: sec.place, sec });
             // (am Brunnen eines Zwischenstopps gilt für die Straße voraus schon der Weg zum Ziel der Runde, setTarget
             // mit danach)
