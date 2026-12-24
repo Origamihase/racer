@@ -79,9 +79,9 @@ export function tvBegin(e) {
   // (Laternen und Pfosten der Zierden: Der Schwenk fährt an ihnen vorbei, nicht hinter ihnen her)
   const posts = fi && fi.pass ? zierPlan(fi.pass) : null;
   r.seite = brunnenSeite(r.f.x, m.tesla.root.scale.x);
-  const bau = fi && fi.r > 0 ? { r: fi.r, h: fi.h, spitzen: brunnenSpitzen(q.object, fi.r) } : {};
+  const bau = fi && fi.r > 0 ? { r: fi.r, h: fi.h, spitzen: brunnenSpitzen(q.object, fi.r), zustand: q.object.userData.zustand } : {};
   r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, { ...bau, dreh: r.dreh, oneSided, posts, seite: r.seite }, r.plan, fin ? FINALE_CAMS : []);
-  Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi: { ...fi, spitzen: bau.spitzen } });
+  Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi: { ...fi, ...bau } });
   // Sport beginnt direkt auf dem Platz, unabhängig von der vorherigen Kamera.
   if (m.game.tv?.rubrik === SPORT) {
     r.lauf = laufStart();
