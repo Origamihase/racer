@@ -55,7 +55,7 @@ Math.random = () => {
 };
 const { pkwNetz, lkwNetz, begleitNetz, netzZahlen } = await import('../src/models/autobau.js');
 const { karosse } = await import('../src/models/karosserie.js');
-const { TEIL, SPALTEN, paletteLesen, paletteUv } = await import('../src/models/fernform.js');
+const { TEIL, POLIZEI_LACK, SPALTEN, paletteLesen, paletteUv } = await import('../src/models/fernform.js');
 const { RAEDER, TRUCK_L } = await import('../src/models/sattelzug.js');
 const { ohneWurf } = await import('../src/util.js');
 const vehicles = await import('../src/models/vehicles.js');
@@ -159,8 +159,33 @@ for (const { k, g, stufe, name } of formen) {
   for (let i = 0; i < UV.count; i++) if (!teil(g, i) || Math.abs(UV.getY(i) - paletteUv(0)[1]) > 1e-6) fremd++;
   ok(fremd === 0, `${name}: Spalten nur aus der Palette (${Object.keys(TEIL).length} von ${SPALTEN} belegt)`);
   const zahl = (t) => Array.from({ length: P.count }, (_, i) => teil(g, i)).filter((q) => q === t).length;
-  const detail = stickerei.flatMap((f) => [zahl(f), zahl(f + '2')]);
-  ok(detail.every((n) => stufe === 0 ? n > 0 : n === 0), `${name}: Knopfaugen, Lichtpunkte, Wangen und Nähte für beide nur in der Nähe`);
+  const detail = stickerei.filter((t) => k !== 'polizei' || t !== 'naht').flatMap((f) => [zahl(f), zahl(f + '2')]);
+  ok(detail.every((n) => stufe === 0 ? n > 0 : n === 0), `${name}: Knopfaugen, Lichtpunkte und Wangen für beide nur in der Nähe`);
+  if (k === 'polizei') {
+    ok(!zahl('naht') && !zahl('naht2'), name + ': Uniform ohne Heftstiche am Kragen');
+    for (const seite of [-1, 1]) {
+      const punkte = (t, wo) => {
+        const a = [];
+        for (let i = 0; i < P.count; i++) {
+          const x = P.getX(i) * seite;
+          if (x > 0 && (x > 0.62 && Math.abs(P.getZ(i)) < 1 ? 'Seite' : P.getZ(i) < 0 ? 'Front' : 'Heck') === wo && teil(g, i) === t) a.push([x, P.getY(i), P.getZ(i)]);
+        }
+        return a;
+      };
+      for (const wo of ['Front', 'Seite', 'Heck']) {
+        const deckel = punkte('dienst', wo).filter((p) => p[1] > 1.2);
+        const band = punkte('band', wo).filter((p) => p[1] > 1.2);
+        const breite = (liste) => Math.max(...liste.map((p) => p[0])) - Math.min(...liste.map((p) => p[0]));
+        const unten = (liste) => Math.min(...liste.map((p) => p[1]));
+        ok(deckel.length >= 3 && band.length >= 3 && unten(band) < unten(deckel) && deckel.every((q) => q[1] < 1.41), `${name}: Dienstmütze mit Band unter dem Dach, ${wo} ${seite}`);
+        if (wo === 'Heck') ok(band.some((p) => p[0] > 0.55), `${name}: Band neben der Laufschrift, Seite ${seite}`);
+        if (wo === 'Front') {
+          const kopf = punkte(seite < 0 ? 'gesicht' : 'gesicht2', wo).filter((p) => p[1] > 1.17);
+          ok(kopf.length && breite(deckel) > breite(kopf) && punkte('knopf', wo).length, `${name}: Mütze breiter als der Kopf, mit goldenem Punkt, Seite ${seite}`);
+        }
+      }
+    }
+  } else ok(!zahl('dienst') && !zahl('band') && !zahl('knopf'), name + ': keine Uniform');
   if (stufe === 0) {
     // Zwei Lichtpunkte je Frontansicht und einer im Profil am Steuer. Jeder ist ein Sechseck.
     ok(zahl('lichtpunkt') >= 18 && zahl('lichtpunkt2') >= 12, `${name}: Augen auch an der Seite`);
@@ -469,6 +494,8 @@ for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'sch
 
 // Auch beim Bremsen darf auf einem leeren Sitz kein Gesicht zurückbleiben.
 const belegung = new Set();
+const hell = (name) => paletteLesen(POLIZEI_LACK, TEIL[name]).f.reduce((a, b) => a + b);
+ok(hell('band') > 3 * hell('dienst') && hell('uniform') > 2 * hell('glas'), 'Die Mützen haben ein helles Band und die Uniform hebt sich vom Glas ab');
 for (const [lack] of vehicles.COLORS) for (const brems of [false, true]) {
   const farbe = (t) => paletteLesen(lack, TEIL[t], brems).f.join();
   const sichtbar = (t) => farbe(t) !== farbe('sitz');
