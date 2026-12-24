@@ -866,13 +866,14 @@ export class StreamPart {
    * Sekunden gewartet (wie der Sync-Code, Game.syncRuf). In einer Szene (Folge, Ladestopp, Automat) entfällt der Satz.
    * dann(d): wenn er zu sprechen beginnt (d: Dauer). weg(): wenn er nicht zu sprechen beginnt – Szene, Funkloch, zu
    * lange gewartet, Stream vorbei (fiveRuf ruft ihn dann nach, R27-G-Antwort-d). ruhe: so viele Sekunden danach spricht
-   * niemand (voiceUntil).
+   * niemand (voiceUntil). gilt(): ob der Satz noch stimmt, gefragt vor jedem Versuch und bis er zu sprechen beginnt; false:
+   * Er entfällt wie in einer Szene. Ein begonnener Satz läuft zu Ende.
    */
-  adamRuf(text, dann = null, warten = 0, weg = null, ruhe = DS.quiet) {
-    if (this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return void (weg && weg());
+  adamRuf(text, dann = null, warten = 0, weg = null, ruhe = DS.quiet, gilt = null) {
+    if ((gilt && !gilt()) || this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return void (weg && weg());
     const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
     if (laut && warten < SYNC_CODE.warten) {
-      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg, ruhe));
+      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg, ruhe, gilt));
       return;
     }
     let line = null;
@@ -881,7 +882,7 @@ export class StreamPart {
     this.studio.hush();
     // (beginnt eine Szene, während der Satz in der Sprachausgabe wartet, entfällt er dort: wortlaut null – wie
     // Game.syncRuf, Code-Audit 11 R25-M1)
-    const frei = () => !this.tv && !this.charging && !this.automat;
+    const frei = () => !this.tv && !this.charging && !this.automat && (!gilt || gilt());
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,

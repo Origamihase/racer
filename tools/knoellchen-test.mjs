@@ -222,6 +222,82 @@ ok(!ck.ticket.visible && !ck.ticketState, 'Abnehmen wirkt nicht');
   }
 }
 
+// --- Mini Adam spricht nur vom Zettel, solange er klemmt (echtes Memes.chargeEnd, StreamPart.adamRuf und ticketTick) ---
+// Durchsicht von Codex, 24.12.2026: Die Frist begrenzte nur den neuen Versuch, das Warten in adamRuf lief weiter.
+{
+  const { Memes, KNOELLCHEN_RULE } = await import('../src/game/memes.js');
+  const { StreamPart } = await import('../src/game/parts/stream.js');
+  const { STALE } = await import('../src/speech.js');
+  // funk: Funkloch bis, laut: bis dahin spricht jemand (voiceUntil), wischer: läuft ab, reihe: so lange steht der Satz
+  // in der Sprachausgabe an; soll: wann er beginnt (null: gar nicht)
+  const lagen = [
+    { name: 'freie Leitung', soll: 2 },
+    { name: 'besetzt bis 9', laut: 9, soll: 9 },
+    { name: 'Funkloch bis 9', funk: 9, soll: 9 },
+    { name: 'Funkloch bis 22, besetzt bis 45', funk: 22, laut: 45, soll: null },
+    { name: 'besetzt bis 40', laut: 40, soll: null },
+    { name: 'Funkloch bis 30', funk: 30, soll: null },
+    { name: 'Funkloch bis 9, Wischer ab 3', funk: 9, wischer: 3, soll: null },
+    { name: 'besetzt bis 9, Wischer ab 3', laut: 9, wischer: 3, soll: null },
+    { name: 'wartet in der Sprachausgabe, Wischer ab 3', reihe: 4, wischer: 3, soll: null },
+    { name: 'spricht schon, Wischer ab 3', wischer: 3, soll: 2 },
+  ];
+  for (const { name, funk = 0, laut = 0, wischer = Infinity, reihe = 0, soll } of lagen) {
+    const ck = neu();
+    ck.setTicket = Cockpit.prototype.setTicket;
+    const queue = [];
+    const begonnen = [];
+    let gebucht = 0;
+    let abbruch = 0;
+    const g = {
+      t: 0,
+      gags: { on: true },
+      cockpit: ck,
+      voiceUntil: laut,
+      get funkloch() {
+        return Math.max(0, funk - this.t);
+      },
+      studio: { until: 0, hush() {} },
+      later: (dt, fn) => queue.push({ at: g.t + dt, fn }),
+      ui: { toast: () => gebucht++, adam: () => ({ t: 1 }) },
+      fine: () => gebucht++,
+      speech: {
+        busy: false,
+        queue: [],
+        say(text, wer, o) {
+          g.later(reihe, () => {
+            if (o.wortlaut() === null || reihe > (o.stale ?? STALE.wichtig)) return void (abbruch++, o.onDrop());
+            begonnen.push(g.t);
+            o.onStart(5);
+          });
+          return 5;
+        },
+      },
+      adamRuf: StreamPart.prototype.adamRuf,
+    };
+    const m = new Memes(g);
+    m.on = true;
+    m.live = true;
+    m.chance = () => true;
+    m.say = () => {};
+    m.chargeEnd();
+    const oben = [WIPERS[0].max, WIPERS[1].max];
+    while (g.t < 80) {
+      g.t += DT;
+      tick(ck, DT, g.t >= wischer ? oben : park);
+      for (const q of queue.filter((e) => e.at <= g.t)) {
+        queue.splice(queue.indexOf(q), 1);
+        q.fn();
+      }
+    }
+    ok(gebucht === 2, `${name}: Hinweis und Verwarngeld kommen nicht genau einmal`);
+    // (nach dem Funkloch oder dem anderen Satz höchstens die eine Sekunde bis zum nächsten Versuch)
+    ok(soll === null ? begonnen.length === 0 : begonnen.length === 1 && begonnen[0] >= soll - 0.1 && begonnen[0] <= soll + 1.2, `${name}: Mini Adam spricht bei ${begonnen.map((x) => x.toFixed(1)).join(', ') || 'nie'}, erwartet ${soll ?? 'nie'}`);
+    ok(begonnen.every((x) => x < Math.min(KNOELLCHEN_RULE.klemmt, wischer) + 0.1), `${name}: Er spricht vom Zettel, der schon weg ist`);
+    if (reihe) ok(abbruch >= 1, `${name}: Der wartende Satz ist nicht verfallen`);
+  }
+}
+
 if (fails) {
   console.error(`knoellchen-test: ${fails} von ${checks} Prüfungen FEHLER`);
   process.exit(1);

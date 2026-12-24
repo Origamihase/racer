@@ -506,14 +506,16 @@ export class Memes {
     // Prüfstände: setTicket sagt nicht true, „ich rufe zurück“) gleich.
     const liegt = () => {
       if (!this.active) return;
+      const bis = g.t + KNOELLCHEN_RULE.klemmt;
       g.later(2, () => {
         g.ui.toast(fillTemplate(KNOELLCHEN.toast, { betrag: fmtEuro(BUSSGELD.verwarn) }), 'warn', 'knoellchen');
         g.fine(BUSSGELD.verwarn, 'Verwarngeld');
         // Mini Adam sagt, wofür der Zettel ist: sobald niemand spricht. Kommt er nicht dazu (Funkloch, Szene), versucht er
-        // es wieder, solange der Zettel klemmt.
+        // es wieder. Beginnen darf er nur, solange der Zettel klemmt (Durchsicht von Codex, 24.12.2026: Mit Funkloch und
+        // besetzter Leitung kam der Satz 15 s, nachdem der Zettel weg war, und auch, wenn ihn der Wischer schon weghatte).
         const satz = fillTemplate(KNOELLCHEN.adam, { euro: BUSSGELD.verwarn });
-        const bis = g.t + KNOELLCHEN_RULE.klemmt - 2;
-        const ruf = () => g.adamRuf(satz, null, 0, () => g.t < bis && g.later(1, ruf));
+        const gilt = () => g.t < bis && (!g.cockpit?.ticket || g.cockpit.ticketState === 'liegt');
+        const ruf = () => g.adamRuf(satz, null, 0, () => gilt() && g.later(1, ruf), undefined, gilt);
         ruf();
         this.say(this.pick(KNOELLCHEN.chat));
       });
