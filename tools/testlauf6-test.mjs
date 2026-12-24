@@ -227,6 +227,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   const g = { t: 0, world: { trip: () => null }, gags: { nextTown: () => ({ name: 'Langen' }) }, navi: { target: { name: 'Dreieich', goal: 'Bärenbrunnen, Dreieich' } } };
   const D = new Durchsagen(g);
   D.reset(7);
+  D.klassikerT = 0; // (der Klassiker hat seine eigene Uhr, siehe unten: Hier ist er gleich fällig)
   const general = ALL.filter((d) => !d.when).length;
   const seen = new Set();
   for (let k = 0; k < general; k++) seen.add(D.draw((d) => !d.when));
@@ -243,6 +244,33 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   D.moment('spende', 'Akkuhesse');
   const v = D.vars();
   ok(v.ziel === 'Dreieich' && v.brunnen === 'Bärenbrunnen' && v.gleich === 'Langen' && v.spender === 'Akkuhesse' && !!v.city && v.ort === undefined, `Platzhalter ${JSON.stringify(v)}`);
+  // Der Unterhosen-Witz (KLASSIKER) kommt „nicht zu oft, aber doch ab und zu mal“ (der Eigentümer, 24.12.2026: „Der kommt
+  // irgendwie gar nicht mehr.“): 400 Streams von drei Stunden, alle 36 Sekunden eine Durchsage. Ohne eigene Uhr kam er in
+  // der ersten halben Stunde nur in etwa jedem zwanzigsten Stream.
+  {
+    const { KLASSIKER, KLASSIKER_UHR } = await import('../src/game/durchsagen.js');
+    ok(ALL[KLASSIKER]?.text.startsWith('Treffen sich zwei Unterhosen.') && !ALL[KLASSIKER].when, 'der Klassiker ist nicht der Unterhosen-Witz, oder er braucht ein Stichwort');
+    const uhr = { t: 0 };
+    const K = new Durchsagen(uhr);
+    let frueh = 0;
+    let falsch = '';
+    for (let s = 0; s < 400; s++) {
+      K.reset(s * 7919 + 1);
+      const mal = [];
+      for (uhr.t = 36; uhr.t < 10800; uhr.t += 36) if (K.draw((d) => !d.when || d.when === 'ab') === KLASSIKER) mal.push(uhr.t);
+      if (mal[0] < 1800) frueh++;
+      const [a, b] = KLASSIKER_UHR.erst;
+      if (!(mal[0] >= a && mal[0] <= b + 36)) falsch ||= `Stream ${s}: zuerst nach ${mal[0]} s`;
+      for (let k = 1; k < mal.length; k++) if (mal[k] - mal[k - 1] < KLASSIKER_UHR.wieder[0] || mal[k] - mal[k - 1] > KLASSIKER_UHR.wieder[1] + 36) falsch ||= `Stream ${s}: wieder nach ${mal[k] - mal[k - 1]} s`;
+    }
+    ok(!falsch, `Unterhosen-Witz zur falschen Zeit: ${falsch}`);
+    ok(frueh > 140 && frueh < 260, `Unterhosen-Witz in der ersten halben Stunde in ${frueh} von 400 Streams, erwartet etwa jeder zweite`);
+    // Was eben passiert ist, geht vor; danach kommt er
+    K.reset(3);
+    uhr.t = KLASSIKER_UHR.erst[1] + 1;
+    K.moment('laden');
+    ok(ALL[K.draw((d) => !d.when || d.when === 'geladen')].when === 'geladen' && K.draw((d) => !d.when) === KLASSIKER, 'der Klassiker drängelt sich vor einen Moment, oder er kommt danach nicht');
+  }
   // jede Durchsage mit jedem Ziel der Karte (Zielname wie im Navi): kein Platzhalter bleibt, kein doppelter Artikel
   // (Audit 11 R4-Q3: „Grüße an den Der Schöne Brunnen in Nürnberg!“ – der Name bringt seinen Artikel mit)
   {

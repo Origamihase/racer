@@ -42,6 +42,15 @@ export const SLOTS = { city: [], ort: ['ort'], gleich: ['gleich'], ziel: ['ziel'
 export const ALL = [...DURCHSAGEN, ...DURCHSAGEN_REGEN.map((d) => ({ ...d, when: d.when ? d.when + ' regen' : 'regen' }))];
 /** Der ganze Stapel: die allgemeinen, dahinter die eigenen der Orte (sie tragen ihren Ort, places[].key). */
 export const STAPEL = [...ALL, ...Object.entries(ORT_DURCHSAGEN).flatMap(([ort, list]) => list.map((d) => ({ ...d, ort })))];
+/**
+ * Der Klassiker: der Unterhosen-Witz (Platz in STAPEL). Unter über tausend Durchsagen kam er nur noch in etwa jedem
+ * zwanzigsten Stream von einer halben Stunde. (Der Eigentümer, 24.12.2026: „Ich vermisse den Unterhosenwitz. Der kommt
+ * irgendwie gar nicht mehr.“, „nicht zu oft, aber doch ab und zu mal“) Deshalb hat er seine eigene Uhr, in Sekunden des
+ * Streams: erst, irgendwann in dieser Spanne wird er fällig, also in ungefähr jedem zweiten Stream von einer halben
+ * Stunde, und wieder, so lange nach einem Mal frühestens das nächste.
+ */
+export const KLASSIKER = ALL.findIndex((d) => d.adam === 'unterhose');
+export const KLASSIKER_UHR = { erst: [300, 3300], wieder: [2700, 4500] };
 /** Zu jedem Ort die Plätze seiner Durchsagen in STAPEL. */
 const PLAETZE = new Map(Object.keys(ORT_DURCHSAGEN).map((ort) => [ort, []]));
 STAPEL.forEach((d, i) => d.ort && PLAETZE.get(d.ort).push(i));
@@ -118,6 +127,9 @@ export class Durchsagen {
    */
   reset(seed) {
     this.rnd = mulberry32(seed >>> 0);
+    // (eigener Zufall: Die Uhr des Klassikers verschiebt weder Käufer noch Abstände)
+    this.klassikerRnd = mulberry32((seed ^ 0x5bd1e995) >>> 0);
+    this.stelleKlassiker(0, KLASSIKER_UHR.erst);
     this.used = new Set();
     this.last = -1;
     this.moments = {};
@@ -143,6 +155,11 @@ export class Durchsagen {
 
   pick(list) {
     return list[Math.floor(this.rnd() * list.length)];
+  }
+
+  /** Der Klassiker ist wieder fällig: ab t in dieser Spanne. */
+  stelleKlassiker(t, [a, b]) {
+    this.klassikerT = t + a + (b - a) * this.klassikerRnd();
   }
 
   /** Abstand bis zur nächsten Durchsage (Ereignis-Uhr). */
@@ -200,13 +217,13 @@ export class Durchsagen {
   /**
    * Die nächste Durchsage vom Stapel, die jetzt passt (fits(d): stimmt jedes Stichwort). Zuerst eine zum Moment, dann
    * gern eine des Orts, durch den der Wagen fährt, oder des Navi-Ziels (hier, ziel: siehe eigene), sonst mit DS.lage eine
-   * zur Lage, sonst irgendeine; ist jede passende schon gesagt, beginnt ein neuer Durchgang (ohne die zuletzt gesagte;
+   * zur Lage, sonst irgendeine. Der Klassiker (KLASSIKER) kommt nur, wenn er fällig ist, dann vor denen zur Lage; ist jede passende schon gesagt, beginnt ein neuer Durchgang (ohne die zuletzt gesagte;
    * die der Orte kommen in keinem zweiten). Gibt es die Wahl, spricht eine andere Stimme als zuletzt. Ergebnis: Index in
    * STAPEL oder −1.
    */
   draw(fits, hier = '', ziel = '') {
     const ok = [];
-    for (let i = 0; i < ALL.length; i++) if (fits(ALL[i])) ok.push(i);
+    for (let i = 0; i < ALL.length; i++) if (i !== KLASSIKER && fits(ALL[i])) ok.push(i);
     let free = ok.filter((i) => !this.used.has(i));
     if (!free.length) {
       for (const i of ok) this.used.delete(i);
@@ -217,11 +234,14 @@ export class Durchsagen {
     const now = free.filter((i) => keysOf(ALL[i]).some((k) => MOMENT_KEYS.has(k)));
     const lage = free.filter((i) => zurLage(ALL[i]));
     const ort = this.eigene(fits, hier, ziel, now);
-    const list = ort.length ? ort : now.length ? now : lage.length && this.rnd() < DS.lage ? lage : free;
+    const witz = this.g.t >= this.klassikerT && fits(ALL[KLASSIKER]) ? [KLASSIKER] : [];
+    const list = ort.length ? ort : now.length ? now : witz.length ? witz : lage.length && this.rnd() < DS.lage ? lage : free;
     const zuletzt = this.last >= 0 ? STAPEL[this.last].voice : '';
     const andere = list.filter((i) => STAPEL[i].voice !== zuletzt);
     const i = this.pick(andere.length ? andere : list);
-    this.used.add(i);
+    // (der Klassiker zählt nicht zum Durchgang, für ihn gilt nur seine Uhr)
+    if (i === KLASSIKER) this.stelleKlassiker(this.g.t, KLASSIKER_UHR.wieder);
+    else this.used.add(i);
     this.last = i;
     this.count++;
     return i;
