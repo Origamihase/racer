@@ -113,10 +113,15 @@ function ablegen(name, bilder) {
   writeFileSync(join(BILDER, name + '.png'), alsPng({ w, h, data }));
 }
 
-/** Kein Shader-Programm entsteht erst in einer Szene: Beim ersten Mal stockte dafür das Bild (Code-Audit 11 R65-A6, A7). */
+/**
+ * Kein Shader-Programm entsteht erst in einer Szene, und keins zeichnet dort zum ersten Mal: Beide Male stockte dafür das
+ * Bild (Code-Audit 11 R65-A6, A7; lib/fassungen.mjs).
+ */
 async function programme(s, wo) {
   const neu = await s.neueProgramme();
   ok(!neu.length, `${wo}: ${neu.length} Shader-Programme entstanden erst in der Szene: ${neu.join(' · ')}`);
+  const erst = await s.neueFassungen();
+  ok(!erst.length, `${wo}: ${erst.length} Shader-Programme zeichnen erst nach dem Laden zum ersten Mal:\n${erst.slice(0, 12).map((x) => `    ${x}`).join('\n')}`);
 }
 
 // --- in der Seite ---------------------------------------------------------------------------------------------

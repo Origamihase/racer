@@ -20,6 +20,19 @@ const _b = new THREE.Color();
 const _hsl = { h: 0, s: 0, l: 0 };
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+/**
+ * Leere Form mit denselben Angaben je Ecke wie die, die später kommt (Lage, Normale, auf Wunsch UV). three.js übersetzt
+ * für eine Form ohne Normalen ein eigenes Programm (seit 0.187), und das Material behält es, auch wenn die richtige Form
+ * längst da ist: Der Lärmschutzwand fehlte so bis zum 24.12.2026 der Versatz ihrer Schatten.
+ */
+export function leereForm(uv = false) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([], 3));
+  if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute([], 2));
+  return g;
+}
+
 /** Farbton heller (k > 1) oder dunkler machen, optional kräftiger (sat > 1); Hex rein, Hex raus. */
 export function tone(hex, k, sat = 1) {
   _a.setHex(hex).getHSL(_hsl, THREE.SRGBColorSpace);

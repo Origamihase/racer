@@ -18,6 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './konsole.mjs';
 import { einrichten } from './bildpunkte.mjs';
+import { mitschreiben } from './fassungen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const DOCS = join(HIER, '..', '..', 'docs');
@@ -67,6 +68,14 @@ function vorab([keim, datum]) {
       if (v && typeof v === 'object') v.frozen = true;
     },
   });
+  // Die Uhr steht ab dem ersten Bild des Titels (Marke ma:frame, main.js boot): Kurz danach baut das Spiel die Netze aller
+  // Fahrzeuge vorab (prewarmVehicles). Nach der echten Uhr hing es vom Rechner ab, ob das noch am Titel geschah oder erst
+  // in der Fahrt, und mit ihm die ganze Zufallsfolge (24.12.2026: Ein schnelleres erstes Bild verschob sie um 2873 Zahlen)
+  const mark = performance.mark.bind(performance);
+  performance.mark = (name, ...a) => {
+    if (name === 'ma:frame') window.__UHR.halt();
+    return mark(name, ...a);
+  };
   window.__UHR = {
     // ab jetzt eine feste Zeit: dieselbe in jedem Lauf (nur vorwärts, damit nichts rückwärts läuft)
     halt() {
@@ -112,6 +121,7 @@ export async function oeffne(opt = {}) {
     if (zeigtFehler(m)) fehler.push(`Konsole: ${m.text()}`);
   });
   await page.addInitScript(vorab, [keim, datum]);
+  await page.addInitScript(mitschreiben);
   // SPIEL_QUERY: weitere Schalter der Seite, etwa für einen Prototyp hinter ?debug
   // (nur bis die Seite steht: Auf „load“ wartete Playwright höchstens 30 s, in der CI zu kurz – Code-Audit 10, P3)
   await page.goto(pathToFileURL(index).href + '?debug' + (process.env.SPIEL_QUERY || ''), { waitUntil: 'commit', timeout: 90_000 });
@@ -209,6 +219,13 @@ export async function oeffne(opt = {}) {
         const eigen = window.__PUNKTE && R.properties.get(window.__PUNKTE.mat).currentProgram;
         return R.info.programs.filter((p) => p !== eigen && !window.__PROGRAMME.has(p.cacheKey)).map((p) => p.cacheKey.slice(-60));
       });
+    },
+    /**
+     * Programme, die nach dem Laden zum ersten Mal in eine Art von Zielbild gezeichnet haben (Material, Netz, Zielbild):
+     * Auch dafür stockt das Bild auf einer echten Grafikkarte (lib/fassungen.mjs).
+     */
+    neueFassungen() {
+      return ev(() => window.__FASSUNGEN.neu);
     },
     /**
      * Die Kamera für alle folgenden Bilder versetzen: fn(camera, carMatrix, arg) läuft in der Seite nach der Kamera des

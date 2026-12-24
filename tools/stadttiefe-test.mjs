@@ -167,7 +167,9 @@ for (const p of places) {
   g.orte++;
   g.haeuser += b.tiefe.haeuser;
   g.stummel += b.tiefe.stummel;
-  g.giebel += neu.filter((it) => it.name === 'hinterGiebel').length;
+  // (in der Großstadt schließt ein sechsgeschossiges Haus die Gasse ab, das auch sonst in den hinteren Reihen steht)
+  const abschluss = neu.filter((it) => it.name === (b.size === 'gross' ? 'hinterHoch2' : 'hinterGiebel') || it.name === 'hinterGiebel');
+  g.giebel += b.tiefe.quer.filter((q) => abschluss.some((it) => (it.x > 9) === (q.side > 0) && Math.abs(-it.z - q.u) < 0.1)).length;
   ok(b.size === 'stadt' || b.size === 'gross' || b.tiefe.stummel === 0, `${name}: Stummel in ${b.size === 'dorf' ? 'einem Dorf' : 'einer Kleinstadt'}`);
   for (const q of b.tiefe.quer) {
     const gassen = neu.filter((it) => it.name === 'gasse' && Math.abs(-it.z - q.u) < 0.01);

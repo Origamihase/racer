@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './lib/konsole.mjs';
+import { mitschreiben } from './lib/fassungen.mjs';
 import { speicherFuellen, zeileMessen, speicherVollTouch } from './lib/speicherzeile.mjs';
 import { menuTextProbe, RECHNER, titelAmRechner } from './lib/menutext.mjs';
 import { CAR_TYPES } from '../src/models/vehicles.js';
@@ -78,6 +79,7 @@ try {
       return mark(n, ...a);
     };
   });
+  await page.context().addInitScript(mitschreiben);
   await page.goto(seite, NAV);
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 });
   pruefe(await page.isVisible('.screen-title'), 'Titelbild ist nicht sichtbar');
@@ -213,6 +215,7 @@ try {
     const bild = new T.Mesh(box, new T.MeshLambertMaterial({ map: tex }));
     const g = new T.Group();
     for (const o of [inst, bild]) {
+      o.userData.probe = true; // (lib/fassungen.mjs: ein Muster dieser Prüfung)
       o.castShadow = true;
       o.frustumCulled = false;
       o.position.set(0, -50, 0);
@@ -231,7 +234,10 @@ try {
     return out;
   });
   pruefe(!selten.length, `${selten.length} Shader erst in der Fahrt übersetzt: ${selten.join(' · ')}`);
-  console.log('✓ alle Shader beim Laden übersetzt (auch jede Fahrzeugart, Regenbogen, Stickstoffnebel und Schatten mit Textur)');
+  // Übersetzt allein genügt nicht: Jeder davon muss beim Laden auch schon einmal gezeichnet haben, in jede Art von Zielbild
+  const zuerst = await page.evaluate(() => window.__FASSUNGEN.neu);
+  pruefe(!zuerst.length, `${zuerst.length} Shader zeichnen erst nach dem Laden zum ersten Mal: ${zuerst.slice(0, 8).join(' · ')}`);
+  console.log('✓ alle Shader beim Laden übersetzt und einmal gezeichnet (auch jede Fahrzeugart, Regenbogen, Stickstoffnebel und Schatten mit Textur)');
 
   schritt = 'Zwischenstand';
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));

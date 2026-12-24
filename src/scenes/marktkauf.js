@@ -20,14 +20,15 @@ import { aussteigen, playerCam } from './aussteigen.js';
 /**
  * Kameras im Rahmen der Hütte (Ursprung: ihre Mitte am Boden, +z von der Front weg zum heranfahrenden Wagen, der Wagen
  * steht bei −x): pos, look, fov (Grad hoch) und quer (so viele Grad mindestens breit, fürs Hochformat). x zählt ab Mini
- * Adam. hin: Dorthin gleitet die Kamera, solange die Einstellung steht. Die Einstellung stand schaut auf den, der dort steht
- * (look x zählt ab ihm), und rückt näher heran, wenn er sonst hinter Mini Adams Kopf stünde (standNah).
+ * Adam. hin: Dorthin gleitet die Kamera, solange die Einstellung steht, im Hochformat nur diesen Teil so nah heran (hochkant).
+ * Die Einstellung stand schaut auf den, der dort steht (look x zählt ab ihm), und rückt näher heran, wenn er sonst hinter
+ * Mini Adams Kopf stünde (standNah). ding bleibt so weit weg, dass Mini Adams Satz bis zum Ende unter dem Mitbringsel steht.
  */
 export const MK_SHOTS = {
   totale: { pos: [1.5, 1.75, 6.4], look: [-0.75, 1.2, 0.6], fov: 46, quer: 40, hin: [-0.25, 0, -0.5] },
   adam: { pos: [0.12, 1.66, 0.38], look: [0, 1.38, 1.62], fov: 44, quer: 42, hin: [-0.05, 0, 0.12] },
   stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
-  ding: { pos: [0.18, 1.5, 3.05], look: [0, 1.3, 1.7], fov: 40, quer: 38, hin: [-0.08, -0.06, -0.42] },
+  ding: { pos: [0.18, 1.5, 3.05], look: [0, 1.28, 1.7], fov: 42, quer: 42, hin: [-0.08, -0.06, -0.16], hochkant: 0.5 },
 };
 /**
  * Wo Mini Adam steht: x je Hütte, dort, wo auf dem Tresen eine Lücke in der Ware ist (world/kit/weihnachtsmarkt.js), z: mit
@@ -158,10 +159,11 @@ function kamera(name, dauer) {
   // (die Hütte steht bis zu 20 m vom Wagen: Steigt die Straße oder biegt sie ab, geht die Kamera mit)
   const ort = (v, px, py, pz) => curvePoint(v.set(x + px, py, pz).applyMatrix4(r.rahmen.matrixWorld));
   const stand = name === 'stand';
-  ort(m.camera.position, s.pos[0] + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] - (stand ? standNah(x, r.wirt) : 0) + s.hin[2] * k);
   m.setFov(s.fov, s.quer);
   // (im Hochformat ist neben Mini Adam kein Platz, er steht in der Mitte – und tiefer: Oben liegen die Hinweise)
   const quer = smoothstep(0.7, 1.4, m.camera.aspect);
+  const heran = s.hin[2] * k * mix(s.hochkant ?? 1, 1, quer);
+  ort(m.camera.position, s.pos[0] + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] - (stand ? standNah(x, r.wirt) : 0) + heran);
   m.camera.lookAt(ort(L, stand ? r.wirt - x : s.look[0] * quer, s.look[1], s.look[2]));
   m.camera.rotateX((1 - quer) * 0.13);
   // nachts leuchtet die Lampe aus dem Wagen (main.js cabinLight): vom Tresen her, beim Zeigen von vorn
