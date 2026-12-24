@@ -37,7 +37,7 @@ const { zierPlan } = await import('../src/world/kit/brunnen-zier.js');
 const { squareOf } = await import('../src/world/xxl/plan.js');
 const { CLASSIC, ONE_SIDED, brunnenSpitzen, shotPose, tvShots } = await import('../src/world/xxl/brunnentv.js');
 const { J } = await import('../src/game/trip.js');
-const { zustandFor, UNSICHTBAR, UNSICHTBAR_ORT, unsichtbar } = await import('../src/game/zustand.js');
+const { zustandFor, UNSICHTBAR, UNSICHTBAR_ORT, unsichtbar, ZUSTAND_TEXTE } = await import('../src/game/zustand.js');
 const { folgeTexte, OHNE_BECKEN, BECKEN_WORT } = await import('../src/game/brunnentexte.js');
 const { MASSE } = await import('../src/game/brunnenmasse.js');
 const { ZUSTAND } = await import('../src/game/wertung.js');
@@ -304,6 +304,8 @@ const zeigt = (tris, sicht) => wer.reduce((m, nr) => m + (nr >= 0 && sicht(tris[
 // Was an jedem Ort geprüft wird: f(p, pass, obj, tris) mit seinem Brunnen (kit.forPlace) und dessen Dreiecken. Alle
 // laufen unten in einem Durchgang („Jeder Ort“), solange der Brunnen im Cache des Baukastens liegt.
 const JE_ORT = [];
+let schuhOben = 0; // wo der Schuh am kaputten Brunnen liegt: auf Säule oder Figur …
+let schuhRand = 0; // … oder vorn auf dem Beckenrand
 let orte = 0;
 JE_ORT.push((p, pass, obj, tris) => {
   const hoch = tris.reduce((m, t) => Math.max(m, t[0][1], t[1][1], t[2][1]), 0);
@@ -542,7 +544,12 @@ for (const k of KINDS) {
       ok(da >= min, `${p.name} ${z}: aus Augenhöhe nur ${da} Bildpunkte davon zu sehen (mindestens ${min}), gewürfelt wird es trotzdem`);
       ok(loch <= LOCH_GRENZE, `${p.name} ${z}: Durch ${loch} Bildpunkte sieht man hindurch (Grenze ${LOCH_GRENZE})`);
       if (process.env.LOCH && loch > 2) console.log('Loch', z, p.key, loch);
-      if (z === 'kaputt') rinnsalFrei(obj, tris, `${pass.kind} (${p.key})`);
+      if (z === 'kaputt') {
+        rinnsalFrei(obj, tris, `${pass.kind} (${p.key})`);
+        const schuh = Math.min(...alle.filter(rot).flatMap((t) => [t[0][1], t[1][1], t[2][1]]));
+        if (schuh > (vorbild.userData.info.water ?? 0.5) + 0.6) schuhOben++;
+        else schuhRand++;
+      }
       obj.userData.unref?.();
     }
   });
@@ -698,6 +705,10 @@ for (const p of places) {
   obj.userData.unref?.();
 }
 ok(orte > 400, `Löcher: nur ${orte} Orte geprüft`);
+// Kein Satz zum kaputten Brunnen sagt, wo der Schuh liegt: Mal ist es oben, mal der Beckenrand. (Code-Audit 11 R78-A30,
+// 24.12.2026: „Da hängt ein Schuh obendrauf“ und „der Schuh da oben“ hieß es auch, wo er in Kniehöhe auf dem Rand lag)
+ok(schuhOben > 50 && schuhRand > 50, `Der Schuh liegt an ${schuhOben} Brunnen oben und an ${schuhRand} auf dem Rand: Die Prüfung der Texte sieht nichts`);
+for (const l of ['mega', 'chat', 'omi'].flatMap((k) => ZUSTAND_TEXTE.kaputt[k])) ok(!/\b(oben|obendrauf|droben|hoch|hängt|Rand|unten)\b/i.test(l), `Kaputter Brunnen: „${l}“ – der Schuh liegt nicht überall dort`);
 ok(rinnsale > 350, `Rinnsal nur an ${rinnsale} Brunnen geprüft`);
 ok(strahlen > 1500, `nur ${strahlen} Strahlen geprüft`);
 ok(fahrten >= 4 * places.length, `Spitze im Bild: nur ${fahrten} Fahrten geprüft`);
@@ -740,7 +751,9 @@ for (const p of places) {
 // In einem Zustand ohne Strahl (aus, leer, gefroren, kaputt: wertung.js ZUSTAND strahlen) rühmt keiner, was dann nicht
 // spritzt: weder Mini Adams eigener Gruß noch der Jubel im Chat, wie ziel.js sie filtert (tvTrocken) – sein Name darf
 // bleiben („Hochstrahlbrunnen, servus!“). (Audit 11, Befund R7-N2, 19.12.2026: „Bonjour Genf! Was für ein Strahl!“
-// am Jet d’eau, der aus war; „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser.)
+// am Jet d’eau, der aus war; „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser.) Auch trinken oder sich abkühlen will
+// dort niemand. (R78-A18, 24.12.2026: „Nur gucken, nicht wieder draus trinken 😅“ am leeren Brunnen)
+const TRINKT = /\btrinken\b|\babkühlen\b/i;
 {
   const trocken = (z, list) => ZielPart.prototype.tvTrocken.call({ tv: { zustand: z } }, list);
   const jubel = [...CHAT.brunnenTV, ...SCHOENER_BRUNNEN.chat.slice(1), ...CHAT.brunnenJubel];
@@ -752,9 +765,12 @@ for (const p of places) {
       if (Z.strahlen || unsichtbar(pass.kind, z, p.key)) continue;
       lagen++;
       for (const l of [...trocken(z, T.mega), ...trocken(z, jubel)]) ok(!STRAHL.test(T.brunnen ? l.replaceAll(T.brunnen, '') : l), `${p.name} (${pass.kind}, ${z}): „${l}“ – der Brunnen zeigt dann keinen Strahl`);
+      for (const l of trocken(z, T.mega)) ok(!TRINKT.test(l), `${p.name} (${pass.kind}, ${z}): „${l}“ – aus dem trinkt gerade keiner`);
     }
   }
   ok(lagen > places.length * 2, `Zustände ohne Strahl: nur ${lagen} Lagen geprüft`);
+  ok(jubel.filter((l) => TRINKT.test(l)).length > 1 && trocken('an', jubel).some((l) => TRINKT.test(l)), 'Der Jubel am Brunnen kennt weder Trinken noch Abkühlen: Die Prüfung am trockenen sieht nichts');
+  for (const z of ['aus', 'leer', 'gefroren', 'kaputt']) for (const l of trocken(z, jubel)) ok(!TRINKT.test(l), `Brunnen ${z}: „${l}“ – da ist nichts zu trinken und nichts zum Abkühlen`);
 }
 {
   const ziel = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8');

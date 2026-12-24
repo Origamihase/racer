@@ -323,10 +323,11 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
 // --- 4. Das Autoradio nach dem Ende ----------------------------------------------------------------------------------
 {
   const vorher = fails;
-  // R41-Z2: radio.update bekommt radioLeise(), das mit game.radioDuck beginnt (im Abspann dazu, solange jemand spricht)
+  // R41-Z2: radio.update bekommt radioLeise(), das mit game.radioDuck beginnt (im Abspann dazu, solange jemand spricht; in
+  // der Pause spricht niemand, R78-A19)
   const ms = mainSource();
   ok(/duck: game\.radioDuck\b/.test(ms)
-    || (/duck: radioLeise\(\)/.test(ms) && /function radioLeise\(\) \{\s*return game\.radioDuck \|\|/.test(ms)),
+    || (/duck: radioLeise\(\)/.test(ms) && /function radioLeise\(\) \{\s*if \(paused\) return false;\s*return game\.radioDuck \|\|/.test(ms)),
   'main.js: Das Autoradio duckt sich nicht nach game.radioDuck');
   const lauf = (bisFolge) => {
     const h = makeGame();

@@ -749,13 +749,18 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   ok(quelle.includes('function imAbspann') && quelle.includes('function radioLeise'), 'imAbspann oder radioLeise in main.js nicht gefunden');
   const alt = fn('imAbspann') + 'function radioLeise() { return game.radioDuck || (imAbspann() && performance.now() < abspannBis); }';
   const leise = (lage, q = quelle.includes('function radioLeise') ? quelle : alt) => new Function('scope', `with (scope) { ${q}; return radioLeise(); }`)(lage);
-  const lage = (o) => ({ game: { running: false, radioDuck: false }, state: 'over', speech: { busy: false }, abspannBis: 0, performance: { now: () => 5000 }, ...o });
+  const lage = (o) => ({ game: { running: false, radioDuck: false }, paused: false, state: 'over', speech: { busy: false }, abspannBis: 0, performance: { now: () => 5000 }, ...o });
   ok(leise(lage({ speech: { busy: true } })), 'Abspann: Das Radio bleibt laut, während die Stadtpolizei antwortet (die Sprachausgabe spricht)');
   ok(leise(lage({ state: 'ending', speech: { busy: true } })), 'Abspann (ausrollen): Das Radio bleibt laut, während jemand spricht');
   ok(leise(lage({ abspannBis: 5500 })), 'Abspann: Das Radio wird kurz nach der Liedansage nicht mehr leise');
   ok(!leise(lage({ abspannBis: 4000 })), 'Abspann: Das Radio bleibt leise, obwohl niemand spricht');
   ok(!leise(lage({ state: 'title', speech: { busy: true } })), 'Titel: Das Radio wird leise (nur Stream und Abspann)');
   ok(leise(lage({ game: { running: true, radioDuck: true }, state: 'drive' })) && !leise(lage({ game: { running: true, radioDuck: false }, state: 'drive', speech: { busy: true } })), 'Im Stream gilt Game.radioDuck');
+  // In der Pause steht der Satz, und niemand spricht: Das Radio klingt so laut wie eingestellt, auch wer es dort regelt, hört
+  // es. (R78-A19, 24.12.2026: Es blieb die ganze Pause auf RADIO.duck, wenn vorher jemand sprach oder eine Folge lief)
+  for (const [was, o] of [['jemand spricht', { game: { running: true, radioDuck: true }, state: 'drive', speech: { busy: true } }], ['eine Folge läuft', { game: { running: true, radioDuck: true }, state: 'drive' }]]) {
+    ok(leise(lage(o)) && !leise(lage({ ...o, paused: true })), `Pause, und ${was}: Das Radio bleibt leise, obwohl niemand spricht`);
+  }
   // Gegenprobe: die Regel bis R41-Z2 (nur die Frist der Liedansage) fällt bei der Stadtpolizei auf
   ok(!leise(lage({ speech: { busy: true } }), alt), 'Gegenprobe: Die alte Regel macht das Radio unter der Stadtpolizei leise – die Prüfung sieht nichts');
 }

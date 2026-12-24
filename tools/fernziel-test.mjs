@@ -11,6 +11,7 @@
 //    und die Ankunft wird gefeiert (doppelte Ortsspenden).
 // 3. Ein Fernziel, dessen Brunnen schon im Album steht, wird deutlich seltener gewählt.
 // 4. Ohne Zwang ist es selten: höchstens eins je Stream, in vielen Streams keins.
+// 5. Der Hinweis zum Ort und „Bitte wenden“ stehen bei jedem neuen Ziel genau einmal am Rand, wie auch immer es ins Navi kam.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
 import { FERNZIEL, bidSecs } from '../src/game/navi.js';
@@ -59,11 +60,13 @@ FERNZIEL.chance = 1;
     let at = null;
     let erste = null;
     let arr = null;
+    let da = null; // die Reiseuhr, wenn „Fernziel erreicht“ am Rand steht
     for (let t = 0; t < 4800; t++) {
       S.step(1);
       if (erste === null && !g.navi.opening) erste = g.t;
       if (!at && g.navi.fernN) at = { t: g.t, karte: fernAnkunft(g.clock, g.navi.clockSecs()), phase: g.auction.phase, target: g.navi.target, bid: g.navi.bid, secs: g.navi.trip.whatIf(g.navi.target.place).secs, to: bidSecs(g.navi.trip.distances(false).toPlace(g.navi.target.place)) };
       if (at && g.navi.reached === at.target) arr ??= g.t;
+      if (da === null && S.log.toast.some((x) => /^🌍 Fernziel erreicht/.test(x.text))) da = g.clock;
       if (arr !== null && g.t > arr + 25) break;
     }
     const name = `${drv} ${seed}`;
@@ -100,6 +103,11 @@ FERNZIEL.chance = 1;
     const angekommen = S.log.toast.find((x) => /^🌍 Fernziel erreicht/.test(x.text));
     const spenden = S.log.chat.filter((m) => angekommen && m.bot === 'james' && /^Ortsspende von/.test(m.text) && m.t >= angekommen.t && m.t < angekommen.t + 20).length;
     ok(angekommen && spenden >= 2, `${name}: Ankunft ${!!angekommen}, ${spenden} Ortsspenden`);
+    // … und gefeiert wird die Uhrzeit, die OMI, Rand und Navi angekündigt haben, nicht Minuten echter Fahrt. (Code-Audit 11
+    // R78-A20, 24.12.2026: In Sirmione war die Ankunft für 16:20 angekündigt, und um 16:27 hieß es „nach 31 Minuten“)
+    const um = angekommen && / um (\d\d:\d\d) · doppelte Ortsspenden$/.exec(angekommen.text);
+    const ab = um && Math.abs(uhr(um[1]) - Math.floor(da % 1440));
+    ok(um && Math.min(ab, 1440 - ab) <= 2 && !/Minuten/.test(angekommen.text), `${name}: „${angekommen && angekommen.text}“, auf der Reiseuhr ist es ${da === null ? '–' : fmtClock(da)}`);
     lines.push(`${name}: ${at.target.name} für ${at.bid} € nach ${(at.t / 60).toFixed(0)} min, ${(at.secs / 60).toFixed(0)} min Fahrt, Navi Ankunft ${fmtClock(at.karte)}, ${toast ? toast.text.replace(/^.* · /, 'Rand ') : '–'}, OMI ${gesagt ? gesagt[1] + ':' + gesagt[2] : '–'}${angekommen ? `, erreicht nach ${((angekommen.t - at.t) / 60).toFixed(0)} min` : ''}`);
   }
   console.log('  ' + lines.join('\n  '));
@@ -175,6 +183,64 @@ FERNZIEL.chance = CHANCE;
   // (gemessen 25 bis 30 %. Nach unten gilt es auch: Ohne diese Grenze war der Prüfstand mit chance 0 grün, Fund von Codex)
   ok(anteil >= 0.1 && anteil <= 0.5, `ein Fernziel in ${(100 * anteil).toFixed(0)} % der Streams zu 60 Minuten (selten, aber nicht nie)`);
   console.log(`  ${frei} Gebote in ${keime.length} Streams zu 60 Minuten, bei denen eins kommen darf; der Würfel traf ${treffer}×. In ${(100 * anteil).toFixed(0)} % der Streams kommt eins`);
+}
+
+// --- 5. Was am Rand zu einem neuen Ziel gehört -------------------------------------------------------------------------
+// (Code-Audit 11 R78-A26, 24.12.2026: Beim Fernziel und bei einem Ziel, das OMI erst mit dem Zuschlag ansagt, fehlten der
+// Hinweis zum Ort und „Bitte wenden“.) Gebaut: ein Ziel mit Hinweis, und die Route führt zurück (wende) oder nicht.
+console.log('5. Hinweis zum Ort und „Bitte wenden“:');
+{
+  // (alt: Der Bieter hat das Ziel schon ins Navi gesetzt)
+  const gebot = (g, t) => g.navi.overbid(g.player.s, 'Gerda', 10, t);
+  const WEGE = {
+    Gebot: (g, t) => {
+      g.bidPlan = { kind: 'step', increment: 10, delay: 0 };
+      g.pickBidTarget = () => t;
+      g.eco.nextBid = () => ({ kind: 'step', increment: 10, delay: 60 });
+      g.changeNavi(false);
+    },
+    Glücksrad: (g, t) => g.wheelTarget('Gerda', t),
+    Fernziel: (g, t) => {
+      gebot(g, t);
+      g.fernziel(t, 'Gerda');
+    },
+    'Zuschlag, OMI schwieg bisher': (g, t) => {
+      gebot(g, t);
+      g.zuschlag();
+    },
+  };
+  const zeilen = [];
+  for (const [name, weg] of Object.entries(WEGE)) {
+    for (const wende of [true, false]) {
+      const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true });
+      const g = S.game;
+      S.step(20);
+      const nv = g.navi;
+      nv.opening = false;
+      nv.fernFrei = () => false;
+      const t = nv.targets.find((x) => x.note && x !== nv.target && x.place !== nv.trip.home);
+      const guidance = nv.trip.guidance.bind(nv.trip);
+      nv.trip.guidance = () => {
+        const r = guidance();
+        return { ...r, type: 'exit', then: { ...r.then, wende } };
+      };
+      const vor = S.log.toast.length;
+      weg(g, t);
+      g.T.bid = 99;
+      ok(nv.target === t, `${name}: ${t.name} steht nicht im Navi`);
+      S.step(6);
+      // … und der Zuschlag auf ein Ziel, das OMI schon angesagt hat, sagt es nicht noch einmal
+      if (g.auction.phase === 'offen') g.zuschlag();
+      S.step(6);
+      const rand = S.log.toast.slice(vor).map((x) => x.text);
+      const ort = rand.filter((x) => x.startsWith('📍 '));
+      const zurueck = rand.filter((x) => /„Bitte wenden“/.test(x));
+      ok(ort.length === 1 && ort[0] === '📍 ' + t.note, `${name}: Hinweis zu ${t.name} am Rand ${ort.length}-mal (${ort.join(' | ')})`);
+      ok(zurueck.length === (wende ? 1 : 0), `${name}, ${wende ? 'die Route führt zurück' : 'die Route führt voraus'}: „Bitte wenden“ steht ${zurueck.length}-mal am Rand`);
+      if (wende) zeilen.push(`${name}: ${ort[0]}`);
+    }
+  }
+  console.log('  ' + zeilen.join('\n  '));
 }
 
 console.log(fails ? `fernziel-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `fernziel-test: alle ${checks} Prüfungen bestanden`);

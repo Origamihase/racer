@@ -81,7 +81,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Aschaffenburg: [
     { voice: 'karla', text: 'Grüße nach Aschaffenburg! Fünf Jahre Anfahrt, aber das Stadtfest hat gewartet.' },
-    { voice: 'kassandra', text: 'Bekanntmachung: Für Aschaffenburg liegen vier Euro Ortsspende bereit. Passend, bitte.' },
+    { voice: 'kassandra', text: 'Bekanntmachung: Für Aschaffenburg liegen vier Euro Ortsspende bereit. Passend, bitte.', when: 'vorfolge' },
   ],
   Auerswalde: [
     { voice: 'karla', text: 'Grüße nach Auerswalde! Die Heimfahrt von damals ist fertig. Ihr dürft wieder winken.' },
@@ -167,7 +167,7 @@ export const ORT_DURCHSAGEN = {
   Bamberg: [
     { voice: 'kassandra', text: 'Suchmeldung: In Bamberg wird weiterhin dringend eine Ente gesucht. Gebot: dreißig Euro.' },
     { voice: 'weronika', text: 'Hier spricht die Ente aus Bamberg. Ich stehe im Schaufenster. Bitte holt mich raus.' },
-    { voice: 'karla', text: 'Über Bamberg fehlen noch fünfzehn Fakten. Fakt eins: Mini Adam kommt zum Gabelmann.' },
+    { voice: 'karla', text: 'Über Bamberg fehlen noch fünfzehn Fakten. Fakt eins: Mini Adam kommt zum Gabelmann.', when: 'vorfolge' },
   ],
   Barcelona: [
     { voice: 'kassandra', text: 'Achtung, Achtung. In Barcelona schlägt die Schranke zurück. Bitte Abstand halten.' },
@@ -916,7 +916,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Jakobsbad: [
     { voice: 'william', text: 'Jakobsbad! Sommerrodelbahn! Eine Hand am Hebel! Die andere filmt!' },
-    { voice: 'karla', text: 'Der Jakobsbrunnen liegt auf über tausendfünfhundert Metern. Herr Schönnbrun ist noch unterwegs.' },
+    { voice: 'karla', text: 'Der Jakobsbrunnen liegt auf über tausendfünfhundert Metern. Herr Schönnbrun ist noch unterwegs.', when: 'vorfolge' },
     { voice: 'karla', text: 'An der Rodelbahn in Jakobsbad ist Rauchen verboten. Beim Rodeln ist dafür eh keine Zeit.' },
   ],
   'Jämsän seutukunta': [

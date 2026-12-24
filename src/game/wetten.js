@@ -8,7 +8,7 @@
 // Eigener Zufall (mulberry32, je Stream neu gesät) und Namen aus einer festen Folge: Solange niemand annimmt, verläuft
 // der Stream genauso wie ohne Wetten.
 import { WETTEN_LINES, viewerNameAt, fillTemplate } from '../data.js';
-import { mulberry32, fmtEuro, fmtSpan } from '../util.js';
+import { mulberry32, fmtClock, fmtEuro, fmtSpan } from '../util.js';
 import { folge } from '../zufall.js';
 import { FRIST } from './frist.js';
 import { scratchMarks } from './parts/ziel.js';
@@ -178,6 +178,9 @@ export class Wetten {
 
   update(dt) {
     const g = this.g;
+    // (am Kaugummiautomaten gehört die Hupe ihm, kaugummi.js horn: Ein Angebot, das noch steht, verfällt still, sobald Mini
+    // Adam aussteigt. Code-Audit 11 R78-A23, 24.12.2026: „Annehmen: Hupen“ stand weiter da, und die Hupe tat nichts)
+    if (this.offer && g.kaugummi?.run) this.expire(true);
     if (this.offer && g.t > this.offer.until) this.expire();
     // (während einer Folge BrunnenTV oder beim Laden ruht die laufende Wette: Die Uhr steht, nichts zählt – die Wette
     // aufs Navi-Ziel auch zwischen Zielpunkt und Halt am Brunnen, WETTEN.ziel halt. Eine Wette in der Uhr des Spiels
@@ -304,14 +307,18 @@ export class Wetten {
     else this.shown = prev;
   }
 
-  /** Die Zeile der Wette unter den Jobs: Text, Stand, Restzeit (ganze Sekunden, null ohne Frist). */
+  /**
+   * Die Zeile der Wette unter den Jobs: Text, Stand, Restzeit (ganze Sekunden, null ohne Frist). Eine Wette in der Uhr des
+   * Spiels nennt ihre Frist als Uhrzeit wie das Navi die Ankunft (bis). (Code-Audit 11 R78-A27, 24.12.2026: Hinter
+   * „Reutte in unter 102½ Minuten“ stand „6150 s“, und die Zahl fiel rund zehnmal so schnell wie echte Sekunden)
+   */
   row() {
     const g = this.g;
     const b = this.bet;
     if (!b) return (this.shown = null);
     const progress = Math.max(0, Math.min(1, WETTEN[b.kind].show(g, b)));
     const left = Number.isFinite(b.end) ? Math.max(0, Math.ceil(b.end - this.now(b))) : null;
-    return (this.shown = { text: `🎲 ${b.text} (${fmtEuro(b.stake)} von ${b.name})`, progress, left });
+    return (this.shown = { text: `🎲 ${b.text} (${fmtEuro(b.stake)} von ${b.name})`, progress, left, bis: b.uhr ? `bis ${fmtClock(b.end / 60)}` : null });
   }
 
   finish(how) {

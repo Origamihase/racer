@@ -932,8 +932,10 @@ export class Menus {
     if (o.quote && o.quote.v.length > 1) this.quoteBlock(card, o.quote);
     const cols = el('div', 'over-cols', card);
     const left = el('div', 'over-col', cols);
-    el('h3', '', left, 'Abrechnung');
-    for (const [k, v] of breakdownRows(o.breakdown)) {
+    // (endet der Stream, bevor Geld floss, steht hier nichts, auch keine Überschrift, wie in der Pause)
+    const posten = breakdownRows(o.breakdown);
+    if (posten.length) el('h3', '', left, 'Abrechnung');
+    for (const [k, v] of posten) {
       const row = el('div', 'bd' + (v < 0 ? ' minus' : ''), left);
       // die Schäden mit ihrer Zahl: „Schäden (2 Rempler · 1 Kratzer)“, der Ladestrom mit dem Preis der Säulen:
       // „Ladestrom (1 Ladestopp · 71,3 kWh à 0,52 €/kWh)“

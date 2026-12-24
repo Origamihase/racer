@@ -196,6 +196,10 @@ function episodes(sim, n, force = null, secs = 4800) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
     const { game, log } = sim;
     game.forceRubrik = 'wunsch';
+    // (kommt das Gewünschte von selbst, erfüllt sich der Wunsch sofort, was auch immer das Los sagt: Abschnitt darunter)
+    const selbst = [];
+    const { wunschDa } = game;
+    game.wunschDa = (w) => wunschDa.call(game, w) && selbst.push(game.t) > 0;
     const eps = [];
     let tv = null;
     const rain = [];
@@ -245,20 +249,89 @@ function episodes(sim, n, force = null, secs = 4800) {
       // (ein ausgeloster Regen bleibt aus, wenn die Stunde ihre Schauer schon hatte: regenFrei, gebaut in taktgeber)
       const schauer = nicht ? rain.filter((t, i) => (!i || t - rain[i - 1] > 1) && t <= nicht.t && nicht.t - t < 3600).length : 0;
       const voll = e.wunsch.kind === 'regen' && schauer >= REGEN.stunde;
-      ok(!!done === e.wunsch.ok || (voll && !done), `Seed ${seed}: Wunsch erfüllt ${!!done}, ausgelost ${e.wunsch.ok}`);
+      const da = !!done && selbst.includes(done.t);
+      ok(!!done === e.wunsch.ok || da || (voll && !done), `Seed ${seed}: Wunsch erfüllt ${!!done}, ausgelost ${e.wunsch.ok}`);
       if (nicht) res.nicht++;
       if (!done) continue;
-      ok(done.t - e.t1 >= WUNSCH.delay[0] - 0.5, `Seed ${seed}: Wunsch zu früh erfüllt (${(done.t - e.t1).toFixed(0)} s)`);
+      ok(da || done.t - e.t1 >= WUNSCH.delay[0] - 0.5, `Seed ${seed}: Wunsch zu früh erfüllt (${(done.t - e.t1).toFixed(0)} s)`);
       const kind = Object.keys(WUENSCHE).find((k) => done.text.endsWith(wunschTexte(k, e.wunsch.gast).kurz));
       res[kind]++;
-      if (kind === 'regen') ok(rain.some((t) => t > done.t && t < done.t + 20), `Seed ${seed}: Regen gewünscht, aber kein Schauer`);
-      if (kind === 'raid') ok(log.toast.some((x) => x.key === 'raid' && x.t >= done.t && x.t < done.t + 10 && x.text.includes(`Raid von ${e.wunsch.gast.name}:`)), `Seed ${seed}: Raid von ${e.wunsch.gast.name} gewünscht, aber keiner kam`);
+      // (was von selbst kam, kam schon davor: Der Hinweis zum Wunsch folgt ihm)
+      const ab = da ? e.t0 : done.t;
+      if (kind === 'regen') ok(rain.some((t) => t > ab && t < done.t + 20), `Seed ${seed}: Regen gewünscht, aber kein Schauer`);
+      if (kind === 'raid') ok(log.toast.some((x) => x.key === 'raid' && x.t >= ab && x.t < done.t + 10 && x.text.includes(`Raid von ${e.wunsch.gast.name}:`)), `Seed ${seed}: Raid von ${e.wunsch.gast.name} gewünscht, aber keiner kam`);
       if (kind === 'geld') ok(log.chat.some((m) => m.bot === 'james' && m.t >= done.t - 0.1 && m.t < done.t + 2 && /Wunschbrunnen/.test(m.text)), `Seed ${seed}: Geldregen ohne Spende`);
     }
   }
   ok(folgen >= 10, `nur ${folgen} Folgen Wunschbrunnen`);
   ok(res.nicht >= 1 && res.regen + res.raid + res.geld >= 4, `Wünsche: ${JSON.stringify(res)}`);
   console.log(`  Wunschbrunnen: ${folgen} Folgen, erfüllt ${res.regen}× Regen, ${res.raid}× Raid, ${res.geld}× Geldregen, ${res.nicht}× nicht`);
+}
+
+// --- Kommt das Gewünschte von selbst, hat sich der Wunsch erfüllt ------------------------------------------------
+// (Code-Audit 11 R78-A10, 24.12.2026: Eine gute Minute nach „Ich wünsche mir einen Raid von Scarbex!“ raidete Scarbex, und
+// derselbe Zuschauer schrieb eine halbe Minute später: „Meine Münze in Wiesbaden war wohl zu klein 😢“. Gebaut, nicht
+// gesucht: ein Wunsch, der erst in zwei Minuten fällig wäre, mit jedem Los, und nach zehn Sekunden kommt die Sache selbst)
+{
+  for (const kind of ['raid', 'regen']) {
+    for (const los of [true, false]) {
+      for (const stumm of [false, true]) {
+        const lage = `${kind}, Los ${los}${stumm ? ', im Funkloch' : ''}`;
+        const sim = makeStream({ driver: DRIVERS.zuegig, seed: 3, endless: true });
+        const { game: g, log } = sim;
+        const W = g.weather;
+        // (kein Raid und kein Schauer außer dem einen)
+        let bestellt = false;
+        const still = () => {
+          if (!bestellt || g.raidT >= bestellt) g.crewT.raid = Math.max(g.crewT.raid, 400);
+          if (!bestellt || W.starts.at(-1) >= bestellt) W.cool = Math.max(W.cool, 400);
+        };
+        const frei = () => !(g.tv || g.charging || g.automat || g.funkloch > 0 || g.gags.famila.laeuft || W.active || W.front > 0) && g.folgeIn() > 60;
+        for (let t = 0; t < 900 && !(t > 60 && frei()); t += 0.5) {
+          still();
+          sim.step(0.5);
+        }
+        ok(frei(), `Wunsch von selbst (${lage}): kein ruhiger Augenblick`);
+        const gast = kind === 'raid' ? g.grosse.raider : null;
+        const D = wunschTexte(kind, gast);
+        const t0 = g.t;
+        g.wunschOffen = { kind, name: 'Testerin', gast, ok: los, ort: 'Fulda', rng: mulberry32(5), at: t0 + 120 };
+        for (let t = 0; t < 10; t += 0.5) {
+          still();
+          sim.step(0.5);
+        }
+        ok(!log.toast.some((x) => x.key === 'wunsch' && x.t >= t0) && !!g.wunschOffen, `Wunsch von selbst (${lage}): schon beantwortet, bevor etwas kam`);
+        const da = (bestellt = g.t);
+        // im Funkloch raidet niemand, und ein Schauer kann ganz darin vergehen
+        if (kind === 'raid') {
+          if (stumm) g.funkloch = 8;
+          g.crewT.raid = 0;
+        } else {
+          Object.assign(W, { front: 0.5, next: 0.8 });
+          sim.step(1);
+          if (stumm) {
+            g.funkloch = 12;
+            W.dur = 4;
+          }
+        }
+        for (let t = 0; t < 170; t += 0.5) {
+          still();
+          sim.step(0.5);
+        }
+        const toast = log.toast.filter((x) => x.key === 'wunsch' && x.t >= t0);
+        const chat = log.chat.filter((m) => m.t >= t0);
+        ok(toast.length === 1 && toast[0].text.endsWith(D.kurz) && toast[0].t - da < (stumm ? 20 : 1), `Wunsch von selbst (${lage}): am Rand ${JSON.stringify(toast.map((x) => [x.text, +(x.t - da).toFixed(1)]))}`);
+        ok(!chat.some((m) => m.name === 'Testerin' && WUNSCH.nicht.some((l) => m.text === fillTemplate(l, { ort: 'Fulda' }))), `Wunsch von selbst (${lage}): „nicht erfüllt“, obwohl es kam`);
+        ok(!chat.some((m) => m.bot === 'james' && /Wunschbrunnen/.test(m.text)), `Wunsch von selbst (${lage}): dazu noch Geld`);
+        ok(kind === 'raid' ? g.raidT > da && log.toast.filter((x) => x.key === 'raid' && x.t >= t0 && x.text.includes(gast.name)).length === 1 : W.starts.filter((t) => t > da).length === 1, `Wunsch von selbst (${lage}): die Sache selbst kam nicht genau einmal`);
+        ok(log.say.filter((x) => x.t >= t0 && WUNSCH.omi.some((l) => x.text === fillTemplate(l, { ort: 'Fulda', wunsch: D.kurz }))).length === 1, `Wunsch von selbst (${lage}): OMI sagt es nicht genau einmal`);
+        // („Es regnet!“ sagt nur jemand, solange es regnet)
+        const jubel = chat.filter((m) => D.erfuellt.includes(m.text)).length;
+        ok(jubel === (kind === 'regen' && stumm ? 0 : 1), `Wunsch von selbst (${lage}): ${jubel}× Jubel im Chat`);
+      }
+    }
+  }
+  console.log('  Wunschbrunnen: Raid und Regen, die von selbst kommen, erfüllen den Wunsch, mit jedem Los und auch im Funkloch');
 }
 
 // --- Der Brunnen steht „auf Sylt“ und „in der SkylineTV-LIVE-Stadt“ ------------------------------------------------

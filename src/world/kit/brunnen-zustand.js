@@ -6,7 +6,8 @@
 //   aus       Strahlen, Tropfen und Ringe weg, das Wasser im Becken steht still
 //   leer      kein Wasser, unten ein feuchter, dunkler Beckenboden mit ein paar Blättern
 //   gefroren  eine Eisfläche statt Wasser, an jeder Düse ein Eisklumpen mit Zapfen
-//   kaputt    das Becken steht still, aus einer Düse kommt nur ein Rinnsal, oben trocknet ein Schuh (Tidenbrunnen)
+//   kaputt    das Becken steht still, aus einer Düse kommt nur ein Rinnsal, obendrauf oder vorn auf dem Rand trocknet
+//             ein Schuh (Tidenbrunnen)
 //   zaun      das Wasser läuft, rundherum ein Bauzaun aus Gitterfeldern auf Betonfüßen
 import * as THREE from 'three';
 import { Bau, compose, mix, rng } from './citycore.js';

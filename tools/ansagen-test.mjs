@@ -28,11 +28,13 @@ import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
+import { ALL as ALLGEMEIN, zurLage } from '../src/game/durchsagen.js';
 import { MEME_CHAT } from '../src/data-memes.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { MOOD_START, Economy, CHEER } from '../src/game/economy.js';
 import { AUKTION, QUOTE_DT, STILL, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
+import { GRAD_REIN } from '../src/game/parts/stream.js';
 import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
 import { UI } from '../src/ui/ui.js';
@@ -1075,9 +1077,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Was nicht in Anführungszeichen steht, sagt etwas über diesen Moment. (Code-Audit 11 R73-A4, 24.12.2026, beim Mitlesen
   // gefunden: Am Zielbrunnen stand „Angekommen! Und an einen Brunnen müssen wir auch noch denken“, in Sosberg „Heute
   // zweisprachig?“, bei über 40.000 Zuschauern „Regie, wie viele Zuschauer? 166.000? … ach, 166“ und zum grünen Flackern
-  // des Froschs „Bild falsch rum?“)
+  // des Froschs „Bild falsch rum?“. Und R78-A17: CHAT.rain ist der Vorrat für den ganzen Schauer, „Der erste Tropfen!“ und
+  // „Wetter kippt.“ kamen auch nach einer Minute. Was den Beginn meldet, steht in rainStart)
   const eigen = (line) => untag(line).replace(/„[^“]*“/g, '„“');
-  for (const [name, re] of [['ortReached', /\bmüssen wir\b/], ['brunnenTV', /\bzweisprachig\b/], ['frog', /\bfalsch rum\b|\bauf dem Kopf\b/]]) {
+  for (const [name, re] of [['ortReached', /\bmüssen wir\b/], ['brunnenTV', /\bzweisprachig\b/], ['frog', /\bfalsch rum\b|\bauf dem Kopf\b/],
+    ['rain', /\b[Ee]rste[rn]? Tropfen\b|\bkippt\b|\bfängt es\b|\b[Ee]ben noch trocken\b|\bziehen auf\b/]]) {
     for (const line of CHAT[name]) ok(!re.test(eigen(line)), `${name}: „${line}“ passt nicht zum Moment`);
   }
   // … und wie viele gerade zuschauen, nennt nur das Glotzometer ({n}): Jede andere Zahl ist mit ihrem Jahr, „früher“ oder
@@ -1241,26 +1245,51 @@ function folgenMitschreiben(game, log, seed, episodes) {
     g.roadKind = () => 'ab';
     ok(!um(21, 0), '„Landstraße so dunkel“ um 21 Uhr auf der Autobahn');
   }
-  // „Meine erste Spende!“ lässt nur sagen, wer in diesem Stream noch nichts gespendet hat (Code-Audit 11 R71-A19,
-  // 23.12.2026: Der Käufer kam blind aus der Namensfolge, nach einer Stunde hatten 263 der 900 schon gespendet)
+  // „Meine erste Spende!“ und „Ich bin gerade erst reingekommen“ lässt nur sagen, von wem in diesem Stream noch nichts kam
+  // (Code-Audit 11 R71-A19, 23.12.2026: Der Käufer kam blind aus der Namensfolge, nach einer Stunde hatten 263 der 900
+  // schon gespendet. Und R78-A5, 24.12.2026)
+  {
+    const neulinge = DURCHSAGEN.filter((d) => /\berste Spende\b|\b(eben|gerade|grade?) (erst )?(rein|dazu)gekommen\b|\b(bin neu|neu hier|zum ersten Mal (hier|dabei))\b/i.test(d.text));
+    ok(neulinge.length === 2 && DURCHSAGEN.every((d) => neulinge.includes(d) === (d.when === 'neuling')), `Stichwort neuling: ${neulinge.map((d) => `„${d.text}“ (${d.when})`).join(', ')}`);
+    for (const d of neulinge) {
+      const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;
+      // (von den ersten 40 Käufern der Folge kam schon etwas: eine Spende, ein Gebot oder ein Wort im Chat)
+      g.ds.reset(5);
+      const schon = Array.from({ length: 40 }, () => g.ds.buyer());
+      schon.forEach((n, i) => (i % 3 === 0 ? g.schrieb.add(n) : (g.fans[i % 3 === 1 ? 'donors' : 'bids'][n] = { sum: 2, n: 1 })));
+      g.ds.reset(5);
+      const andere = g.dsKaeufer(DURCHSAGEN.find((x) => !x.when));
+      const neu = schon.map((n, i) => (g.ds.reset(5), schon.slice(0, i).forEach(() => g.ds.buyer()), g.dsKaeufer(d)));
+      ok(andere === schon[0] && neu.every((n) => !schon.includes(n)), `Käufer von „${d.text}“: ${neu.filter((n) => schon.includes(n)).length} von 40 waren schon da, sonst ${andere} (erwartet ${schon[0]})`);
+      // … und springt sie für eine andere ein, die nicht mehr stimmt (deren Käufer steht fest), gilt es genauso
+      const kauft = (name) => {
+        Object.assign(g.ds, { pending: null, buyer: () => name, draw: () => ALLGEMEIN.findIndex((x) => !x.when) });
+        g.T.durchsage = 0;
+        g.updateDurchsagen();
+        return g.ds.pending?.name === name && g.dsFits(d);
+      };
+      const ersatz = [kauft('Neuling1'), kauft(schon[0]), kauft('Neuling1')];
+      g.ds.pending = null;
+      ok(ersatz.join() === 'true,false,false' && g.dsFits(d), `„${d.text}“ als Ersatz: beim ersten Kauf ${ersatz[0]}, nach einem Wort im Chat ${ersatz[1]}, beim zweiten Kauf ${ersatz[2]}, noch ohne Käufer ${g.dsFits(d)}`);
+    }
+  }
+  // „Zur Lage“, also gern vor den allgemeinen (DS.lage), kommt nur eine Durchsage, die von der Lage handelt. Ein Stichwort,
+  // das nur ausschließt, wann sie falsch wäre, gilt fast immer: Damit käme sie in jedem Stream (Code-Audit 11 R78-A6,
+  // 24.12.2026: „meine erste Spende!“ und „Nächstes Ziel ist bitte Siegen.“ in 27 von 28 Streams)
   {
     const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;
-    const erste = DURCHSAGEN.find((d) => /\bmeine erste Spende\b/i.test(d.text));
-    ok(erste?.when === 'erstspende' && DURCHSAGEN.every((d) => d === erste || !/\berste Spende\b/i.test(d.text)), `Stichwort von „meine erste Spende“: ${erste?.when}`);
-    // (die ersten 40 Käufer der Folge haben schon gespendet)
-    g.ds.reset(5);
-    const schon = Array.from({ length: 40 }, () => g.ds.buyer());
-    for (const n of schon) g.fans.donors[n] = { sum: 2, n: 1 };
-    g.ds.reset(5);
-    const andere = g.dsKaeufer(DURCHSAGEN.find((d) => !d.when));
-    g.ds.reset(5);
-    const neu = g.dsKaeufer(erste);
-    ok(andere === schon[0] && !g.fans.donors[neu], `Käufer von „meine erste Spende“: ${neu} (${g.fans.donors[neu] ? 'hat schon gespendet' : 'neu'}), sonst ${andere} (erwartet ${schon[0]})`);
-    // … und springt sie für eine andere ein, die nicht mehr stimmt (deren Käufer steht fest), gilt es genauso
-    const mit = (name, n) => ((g.fans.donors[name] = { sum: 2 * n, n }), (g.ds.pending = { i: 0, name }), g.dsFits(erste));
-    const ersatz = [mit('Neuling1', 1), mit('Stammspender1', 2)];
-    g.ds.pending = null;
-    ok(ersatz.join() === 'true,false' && g.dsFits(erste), `„Meine erste Spende“ als Ersatz: nach einer Spende ${ersatz[0]}, nach zweien ${ersatz[1]}, noch ohne Käufer ${g.dsFits(erste)}`);
+    const oft = new Map();
+    for (let k = 0; k < 400; k++) {
+      g.ds.reset(k);
+      for (let n = 0; n < 20; n++) {
+        const i = g.ds.draw((d) => !zurLage(d));
+        oft.set(i, (oft.get(i) || 0) + 1);
+      }
+    }
+    const mittel = (400 * 20) / oft.size;
+    const nurOhne = ALLGEMEIN.map((d, i) => [d, i]).filter(([d]) => d.when && !zurLage(d));
+    const zuOft = nurOhne.filter(([, i]) => !(oft.get(i) < 1.5 * mittel));
+    ok(nurOhne.length >= 3 && !zuOft.length, `Durchsagen ohne Lage: ${zuOft.map(([d, i]) => `„${d.text}“ ${oft.get(i)} Mal in 400 Streams`).join(', ')} (im Mittel ${mittel.toFixed(0)})`);
   }
   // „Der alte Mini Adam würde …“ behauptet, dass er es jetzt nicht tut (Eigentümer, 01.12.2026: nie etwas, das er im
   // Spiel tut). Audit 11 R3: „… würde jetzt schön rechts fahren.“ kam auch auf der rechten Spur. Jede solche Zeile
@@ -1311,6 +1340,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/\bgleich (die|eine) Rechnung\b/, ['nah']],
       [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
       [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
+      // (das durchgestrichene Ortsschild steht am Ende des Orts, nicht mittendrin: Code-Audit 11 R78-A15, 24.12.2026)
+      [/\bOrtsschild durchgestrichen\b/, ['ortsende']],
       // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)
       [/\bSelbst aus der Pampa\b/, ['land']],
       // (OMI, der Mittelbildschirm und der Wunsch nach der Drohne: nur, solange das Bild das Cockpit zeigt. Code-Audit 11
@@ -1321,6 +1352,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // (der Chat bietet gerade – offen heißt nur, dass er darf: Code-Audit 11 R76-A6, 24.12.2026)
       [/\bbietet schon wieder\b|\bGebote laufen\b|^Neues Gebot\b|\bnicht retten vor Vorschlägen\b/, ['offen', 'geboten']],
       [/^Keine Ideen\?/, ['offen', 'ungeboten']],
+      // (den Anlass, unter dem das Sprachstudio das sagt, tragen auch gewöhnliches Überholen und die Leitplanke: Code-Audit
+      // 11 R78-A12 und R78-A13, 24.12.2026)
+      [/\b[Ss]o knapp überholt\b/, ['knapp']],
+      [/^Die Rempler haben\b|\bAbstand zu den anderen\b|\btrotz Patzer\b/, ['rempler']],
       // (niemand überholt ihn: Code-Audit 11 R77-A1, 24.12.2026)
       [/\bzieht (keiner|niemand) mehr an uns vorbei\b|\buns überholt (keiner|niemand)\b|\b(keiner|niemand) überholt uns\b/i, ['vorn']],
       // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
@@ -1438,7 +1473,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const UEBERHOLT = new Set(['nearMiss', 'overtake', 'nearMissSerie']);
   ok(STUDIO.why.up.manoever.every((l) => /überhol/i.test(l)), 'Anlass manoever: Die Sätze reden nicht mehr (nur) vom Überholen – die Prüfung neu fassen');
   for (const [k, c] of Object.entries(CHEER)) ok(c[2] !== 'manoever' || UEBERHOLT.has(k), `Ereignis ${k} trägt den Anlass manoever („${STUDIO.why.up.manoever[1]}“), aber niemand wurde überholt`);
-  const manoever = new Set(STUDIO.why.up.manoever);
+  // (und vom Zuschauerrekord spricht es nur nach einem: Bis zum 24.12.2026 trug jeder große Raid den Anlass, Code-Audit 11
+  // R78-A11; ob ein Raid einer war, prüft grosse-test)
+  for (const [k, c] of Object.entries(CHEER)) ok(c[2] !== 'rekord' || k === 'record', `Ereignis ${k} trägt den Anlass rekord („${STUDIO.why.up.rekord[0]}“)`);
+  const manoever = new Set(STUDIO.why.up.manoever.map(untag));
   const nah = new Set(STUDIO.why.up.nah);
   const stau = new Set(STUDIO.why.down.stau);
   const lane = new Set([...CHAT.leftLaneTease, ...CHAT.leftLaneDonor]);
@@ -1742,6 +1780,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
   wagen.speed = 45;
   g.offAutobahn = true;
   ok(bei(-60), 'Stichwort vorn: gilt auf der Landstraße nicht, obwohl dort niemand überholt');
+  // … außer, wer an ihrem Ende mit ihm hinausfuhr: Der holt auch dort auf (R78-A25, 24.12.2026, Hinweis von Codex)
+  wagen.weg = true;
+  const weg = [bei(-60), bei(-300)];
+  ok(weg.join() === 'false,true', `Stichwort vorn: auf der Landstraße holt einer auf, der mit hinausfuhr, 60 und 300 m hinter ihm: ${weg.join(', ')}`);
 }
 
 // --- Stichwort geboten: nur in der Minute nach einem Gebot -------------------------------------------------------------
@@ -1946,6 +1988,17 @@ function folgenMitschreiben(game, log, seed, episodes) {
     }
   }
   ok(vorgestellt >= 10 && begruesstVomStudio >= 4, `Neue im Chat: ${vorgestellt} stellten sich vor, ${begruesstVomStudio} begrüßte das Sprachstudio – prüft der Abschnitt noch?`);
+  // (beim Plaudern sagt das nur, wer als neuer Name schreibt: Game.updateChat, GRAD_REIN)
+  {
+    const NEU = /\bbin (neu|eben erst|gra?de? (erst )?(rein|dazu|hier))\b|\b(eben|gerade|gra?de?) (erst )?(eingeschaltet|reingekommen|dazugekommen)\b|\bneu hier\b(?! ?\?)|\berste[rs]? (stream|mal) (für mich|hier|dabei)\b|\bzum ersten mal (hier|dabei|im chat)\b/i;
+    const sagt = (v) => (typeof v === 'string' ? (NEU.test(untag(v).replace(/„[^“]*“/g, '')) ? [untag(v)] : []) : v && typeof v === 'object' ? Object.values(v).flatMap(sagt) : []);
+    const { ambient, ...sonst } = DATA.CHAT;
+    const beiPlaudern = sagt(ambient);
+    ok(beiPlaudern.length === 3 && beiPlaudern.every((l) => GRAD_REIN.test(l)), `Neue im Chat: Beim Plaudern sagen es ${beiPlaudern.join(' · ')}`);
+    ok(sagt(newViewer).length >= 7, `Neue im Chat: Nur ${sagt(newViewer).length} Vorstellungen klingen neu, sieht die Prüfung sie noch?`);
+    const woanders = Object.entries({ ...sonst, MEME_CHAT }).flatMap(([k, v]) => (k === 'newViewer' || k === 'willkommen' ? [] : sagt(v).map((l) => `${k}: ${l}`)));
+    ok(!woanders.length, `Neue im Chat: „bin neu“ schreibt ein gewürfelter Name: ${woanders.join(' · ')}`);
+  }
   // … und wer sich vorstellt oder mit einem Raid dazukommt, war in diesem Stream noch nicht da: kein Wort im Chat (auch nicht
   // in einem Gag, der am Spiel vorbei schreibt), keine Spende, kein Gebot, kein Abo. Umgekehrt verlängert er kein Abo, „schon
   // 7 Monate dabei“ – auch kein Stammgast in seinem ersten Stream, der eben „Zum ersten Mal hier“ schrieb. (Code-Audit 11
@@ -1971,6 +2024,22 @@ function folgenMitschreiben(game, log, seed, episodes) {
     }
     ok(neue.length === 300 && new Set(neue.map(klein)).size === 300, `Neue im Chat: ${neue.length} von 300 stellten sich vor, ${new Set(neue.map(klein)).size} verschiedene`);
     ok(klein(g.einmalig('kakao_mit_sahne', ['Kakao_mit_Sahne'])) !== 'kakao_mit_sahne', 'einmalig: kakao_mit_sahne gilt neben Kakao_mit_Sahne als neu');
+    // (und wer beim Plaudern sagt, er sei „grad erst rein“, R78-A5: 300 Sätze, dazu ebenso viele andere, die jeder schreibt)
+    const plaudert = (satz) => {
+      g.plauderei = () => satz;
+      g.ortChat = () => '';
+      const n = log.chat.length;
+      for (let i = 0; i < 300; i++) {
+        g.chatT = 0;
+        g.updateChat(0.001);
+      }
+      delete g.plauderei;
+      delete g.ortChat;
+      return log.chat.slice(n).filter((c) => c.text === satz).map((c) => c.name);
+    };
+    const reingekommen = DATA.CHAT.ambient.filter((l) => GRAD_REIN.test(l)).map((l) => plaudert(untag(l)));
+    ok(reingekommen.every((l) => l.length === 300 && !dabei(l).length), `Neue im Chat: „grad erst rein“ schrieben ${reingekommen.map((l) => `${dabei(l).length} von ${l.length}`).join(', ')}, die längst da waren (${dabei(reingekommen.flat()).slice(0, 4).join(', ')})`);
+    ok(dabei(plaudert('Elsa ❤🐟')).length > 50, 'Neue im Chat: Auch sonst plaudern nur Neue');
     ok(vorher.size > 500 && !dabei(neue).length, `Neue im Chat: ${dabei(neue).length} von 300 waren nach 40 Minuten längst da (${dabei(neue).slice(0, 4).join(', ')})`);
     // (die Raids: Ihre Leute kommen aus dem Chat eines anderen)
     const leute = [...DATA.CREW_LINES.kleinLeute, ...RAIDER.flatMap((r) => r.leute)].map(muster);

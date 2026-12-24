@@ -32,9 +32,10 @@ import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN
 /**
  * Sätze, die von laufendem Wasser reden: An einem Brunnen, der aus, leer, gefroren oder kaputt ist, fallen sie weg –
  * auch, wer seine Strahlen und Fontänen rühmt (die zeigt er dann nicht; Audit 11, Befund R7-N2, 19.12.2026: „Bonjour
- * Genf! Was für ein Strahl!“ am Jet d’eau, der aus war, „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser).
+ * Genf! Was für ein Strahl!“ am Jet d’eau, der aus war, „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser) –, und wer
+ * daraus trinken oder sich darin abkühlen will (R78-A18, 24.12.2026: „Nur gucken, nicht wieder draus trinken“ am leeren).
  */
-const NASS = /plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
+const NASS = /trinken|abkühl|plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;
@@ -485,7 +486,7 @@ export class ZielPart {
     this.bidPlan = next;
     this.T.bid = next.delay;
     if (fern) {
-      this.fernziel(t, bidder, fern.secs);
+      this.fernziel(t, bidder);
       return;
     }
 
@@ -526,14 +527,21 @@ export class ZielPart {
       // einmal, einen Cent mehr (memes.js)
       if (plan.kind !== 'bontana') this.memes.bid(bidder, t, next.delay);
       this.onMood('curious', 1);
-      if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
-      // die Fahrt wendet über die nächste Ausfahrt und ihre Rampen (nv.wende gibt es nur, wenn sie zurückführt) – das
-      // muss der Spieler fahren, deshalb als Warnung
-      if (nv.wende) {
-        this.later(1.5, () => this.chat(this.chatLine(CHAT.ortWende)));
-        this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
-      }
+      this.zielHinweise(t, nv.wende);
+      if (nv.wende) this.later(1.5, () => this.chat(this.chatLine(CHAT.ortWende)));
     }
+  }
+
+  /**
+   * Was außer der Navi-Durchsage zu einem neuen Ziel gehört, steht am Rand: der Hinweis zum Ort und „Bitte wenden“, wenn
+   * die Fahrt zurückführt (wende). Dann wendet sie über die nächste Ausfahrt und ihre Rampen, und das muss der Spieler
+   * fahren, darum eine Warnung. (Code-Audit 11 R78-A26, 24.12.2026: Bei einem Fernziel und bei jedem anderen, das OMI erst
+   * mit dem Zuschlag ansagt, fehlte beides. Nach Sylt etwa stand das Interview bei Radio Nordfriesland nie da)
+   */
+  zielHinweise(t, wende) {
+    const nv = this.navi;
+    if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
+    if (wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
   }
 
   /**
@@ -541,11 +549,10 @@ export class ZielPart {
    * gleich (das hohe Gebot kauft die ganze Fahrt), groß am Rand, James, der Chat mit seinen Sprüchen über weite Ziele
    * aus dem Archiv, und nach der Navi-Durchsage sagt OMI, wann es dort ankommt (Reiseuhr). Gefeiert wird auch die Ankunft (onArrive).
    */
-  fernziel(t, bidder, secs) {
+  fernziel(t, bidder) {
     const nv = this.navi;
     nv.fernN++;
-    const min = Math.round(secs / 60);
-    this.fern = { t, bidder, bid: nv.bid, t0: this.t, min };
+    this.fern = { t, bidder, bid: nv.bid };
     this.eco.cheer('bidBig');
     // (Rand und OMI nennen die Ankunft auf der Reiseuhr wie das Kärtchen des Navis: Entscheidung des Eigentümers
     // 20.12.2026, siehe FERN_DURCHSAGE)
@@ -664,8 +671,7 @@ export class ZielPart {
     this.audio.naviAlert();
     this.announceTarget(t, false, name);
     this.onMood('curious', 1);
-    if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
-    if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
+    this.zielHinweise(t, nv.wende);
     // Ein Rennen, das erst bevorsteht (bidPlan.first: Bieterduell, Großbieter, Bieter-Chaos), bleibt geplant
     // und beginnt nach dem Rad, wenn seine Pause um ist (updateRad hielt sie mindestens bis zum Stehen an) – mit seinem
     // Auftakt, und wer vorn lag, verteidigt das Ziel des Rads. Entscheidung des Eigentümers 19.12.2026, Code-Audit 11
@@ -825,7 +831,10 @@ export class ZielPart {
     this.later(0.8, () => this.burst(CHAT.zuschlag, 2, 2.5));
     // (aus dem Discord: „des spiel istgut“ – „und macht süchtig xd“, discordfans.js)
     this.discord?.moment('zuschlag', 2.5);
+    // (hat OMI das Ziel noch nicht angesagt, gehört auch der Rest erst jetzt dazu)
+    const neu = this.auction.said?.t !== t;
     this.announceTarget(t);
+    if (neu) this.zielHinweise(t, nv.wendetNoch());
   }
 
   /** Die Ortsspenden am erreichten Ziel t (Beträge gifts), eine nach der anderen; was dabeisteht: spendentexte.js. */
@@ -914,11 +923,14 @@ export class ZielPart {
     }
   }
 
-  /** Angekommen am Fernziel (fernziel): Es wird gefeiert. */
+  /**
+   * Angekommen am Fernziel (fernziel): Es wird gefeiert, mit der Uhrzeit auf der Reiseuhr wie in der Ankündigung.
+   * (Code-Audit 11 R78-A20, 24.12.2026: Dort stand „Ankunft 16:20“, und um 16:27 hieß es „nach 31 Minuten“, denn das waren
+   * echte. Auf der Reiseuhr waren es Stunden)
+   */
   fernAngekommen(fern) {
     this.fern = null;
-    const min = Math.max(1, Math.round((this.t - fern.t0) / 60));
-    this.ui.toast(`🌍 Fernziel erreicht: ${fern.t.name} nach ${min} Minuten · doppelte Ortsspenden`, 'good', 'fern');
+    this.ui.toast(`🌍 Fernziel erreicht: ${fern.t.name} um ${fmtClock(this.clock)} · doppelte Ortsspenden`, 'good', 'fern');
     this.later(0.6, () => this.bot('james', `🌍 Fernziel erreicht: ${fern.t.name}! Danke an ${fern.bidder} für ${fmtEuro(fern.bid)}. Heute gibt es doppelte Ortsspenden!`));
     this.burst(CHAT.ortReached, 3, 4);
   }
@@ -930,7 +942,7 @@ export class ZielPart {
   hymneAmZiel(place) {
     if (this.hymneOrte.has(place)) return;
     this.hymneOrte.add(place);
-    if (this.ds.rnd() < HYMNE.chance) this.hymne('ort', places[place].name);
+    if (this.ds.rnd() < HYMNE.chance) this.hymne(places[place].name);
   }
 
   /** An der Ausfahrt zum Navi-Ziel vorbeigefahren (onTrip): Das verstimmt den Chat. */
@@ -958,17 +970,17 @@ export class ZielPart {
       if (this.navi.stopping && this.halt) this.arriveAtFountain();
     } else if (e.type === 'charge') this.akku.start(e);
     else if (e.type === 'enter' && e.sec.kind === 'stadt' && this.navi.target && e.sec.place === this.navi.target.place) this.hymneAmZiel(e.sec.place);
-    else if (e.type === 'transit') {
-      // (drüben liegt der Ort von vorher nicht mehr gleich hinter dem Wagen: dsHier)
-      this.ds.ort = '';
-      if (e.kind === 'faehre') this.hymne('meer');
-    } else if (e.type === 'fork') {
+    // (auf dem Zubringer zum Terminal und noch einmal an seinem Anfang, falls dort eben eine andere Durchsage wartete)
+    else if (e.type === 'enter' && e.sec.transitTo !== undefined) this.hymneAnBord();
+    // (drüben liegt der Ort von vorher nicht mehr gleich hinter dem Wagen: dsHier)
+    else if (e.type === 'transit') this.ds.ort = '';
+    else if (e.type === 'fork') {
       // anders gefahren als angesagt: Die Fahrt plant von dort neu, und OMI sagt es (am geplanten Ladestopp vorbei:
       // der Stopp ist weg, die nächste Warnung bietet den nächsten Park an)
       // (gleich als Nächstes: Zehn Sekunden später steht der neue Weg längst im Navi)
       if (e.wrong && e.stop) {
-        this.akku.ohnePlan(REISE_AKKU.missed, 15);
         this.akku.warned = 0;
+        this.akku.ohnePlan(REISE_AKKU.missed, 15, REISE_AKKU.suche);
       } else if (e.wrong) this.say('Route wird neu berechnet.', 'think', { priority: false, vorn: true, stale: 8 });
       // ein Umweg mit Ziel: Der Chat stöhnt, und die Zeit des Umwegs zählt (satisfaction.js)
       if (e.wrong && this.navi.target) this.zufrieden.detour();
@@ -1215,8 +1227,10 @@ export class ZielPart {
     // (in Sendezeit wie die Kurve, Audit 9, Befund ZA2/ZT5)
     this.quote.tv.push({ t: this.airtime, n });
     this.routeMark('brunnen', way ? { n, place: t.place, way: true } : { n, place: t.place });
-    // die Stammgäste zählen die Folge mit und erinnern sich an den Ort (stamm.js)
-    this.stamm.episode(t.name);
+    // die Stammgäste zählen die Folge mit und erinnern sich an den Ort (stamm.js). Wie der Brunnen bei der letzten Folge
+    // hier war, weiß das Album (z: aus, leer …; fehlt, wenn er lief)
+    const damals = albumOf(this.save).list.filter((e) => e !== entry && e.p === entry.p).at(-1);
+    this.stamm.episode(t.name, zustand === 'an' && !damals?.z);
     // … und das Sprachstudio, ob wir hier schon waren (gedaechtnis.js); es spricht nach der Folge
     const memo = episodeMemory(this.save, entry, t.name);
     if (memo) this.studio.remember(memo, 90);
@@ -1742,46 +1756,64 @@ export class ZielPart {
   }
 
   /**
+   * Kam das Gewünschte schon von selbst? Der Regen (beim Wunsch war es trocken, wunschStart) oder der Raid von dem, den
+   * sich jemand gewünscht hat (jeder raidet höchstens einmal, grosse.js).
+   */
+  wunschDa({ kind, gast }) {
+    if (kind === 'raid') return !this.grosse.offen.includes(gast);
+    return kind === 'regen' && (this.weather.active || this.weather.front > 0);
+  }
+
+  /**
    * Der offene Wunsch (aus der letzten Folge Wunschbrunnen) ist fällig: Er erfüllt sich wirklich im Spiel – ein Schauer
    * zieht auf (updateWeather), König Knolli oder Scarbex raidet (updateCrew), Geld regnet in die Kasse –, oder der Chat
    * merkt, dass nichts kam. Nie während einer Folge, beim Laden, im Funkloch oder beim Hausmeister von La Famila: dann
    * etwas später.
+   *
+   * Kommt das Gewünschte vorher von selbst, hat sich der Wunsch damit erfüllt, was auch immer das Los sagt. (Code-Audit 11
+   * R78-A10, 24.12.2026: Eine gute Minute nach „Ich wünsche mir einen Raid von Scarbex!“ raidete Scarbex, und derselbe
+   * Zuschauer schrieb eine halbe Minute später: „Meine Münze in Wiesbaden war wohl zu klein 😢“.)
    */
   wunschTick() {
     const w = this.wunschOffen;
-    if (!w || this.t < w.at) return;
+    if (!w) return;
+    if (!w.da && this.wunschDa(w)) {
+      w.da = w.ok = true;
+      w.at = this.t;
+    }
+    if (this.t < w.at) return;
     if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.gags.famila.laeuft) {
       w.at = this.t + 5;
       return;
     }
     this.wunschOffen = null;
-    const R = w.rng;
+    const { kind, rng: R } = w;
     const pickR = (list) => list[Math.floor(R() * list.length)];
-    const W = this.weather;
-    const regnet = W.active || W.front > 0;
-    // (kam seit dem Wunsch schon der letzte Schauer dieser Stunde, regenFrei, bleibt es trocken: Der Chat merkt es)
-    if (!w.ok || (w.kind === 'regen' && !regnet && !this.regenFrei())) {
+    // (ist kein Schauer mehr frei, regenFrei, bleibt es trocken: Der Chat merkt es)
+    if (!w.ok || (kind === 'regen' && !w.da && !this.regenFrei())) {
       this.chat(fillTemplate(pickR(WUNSCH.nicht), { ort: w.ort }), w.name);
       this.stats.wuensche = { ...(this.stats.wuensche || {}), nicht: ((this.stats.wuensche || {}).nicht || 0) + 1 };
       return;
     }
-    // (kommt inzwischen kein Raid mehr in Frage oder einer von jemand anderem, regnet es Geld)
-    const kind = w.kind === 'raid' && !(this.raidWish() && this.grosse.raider === w.gast) ? 'geld' : w.kind;
     const D = wunschTexte(kind, w.gast);
-    if (kind === 'regen') {
-      if (!regnet) {
-        W.cool = 0;
-        W.calm = Math.max(W.calm, 30);
-      }
-    } else if (kind === 'raid') this.crewT.raid = 0;
-    else {
+    const W = this.weather;
+    if (kind === 'geld') {
       const [lo, hi] = WUNSCH.geld;
       const euro = lo + 5 * Math.floor(R() * ((hi - lo) / 5 + 1));
       this.donate(w.name, euro, 'den Wunschbrunnen');
+    } else if (!w.da) {
+      if (kind === 'raid') this.crewT.raid = 0;
+      else {
+        W.cool = 0;
+        W.calm = Math.max(W.calm, 30);
+      }
     }
     this.stats.wuensche = { ...(this.stats.wuensche || {}), [kind]: ((this.stats.wuensche || {})[kind] || 0) + 1 };
     this.ui.toast(`⛲ Wunsch erfüllt: ${D.kurz}`, 'good', 'wunsch');
-    this.later(kind === 'regen' ? 9 : 2.5, () => this.chat(pickR(D.erfuellt)));
+    this.later(kind === 'regen' ? 9 : 2.5, () => {
+      // („Es regnet!“ nur, solange es regnet: Kam der Schauer während einer Szene, ist er danach womöglich schon vorbei)
+      if (kind !== 'regen' || W.active || W.front > 0) this.chat(pickR(D.erfuellt));
+    });
     this.later(kind === 'regen' ? 2 : 4, () => this.say(fillTemplate(pickR(WUNSCH.omi), { ort: w.ort, wunsch: D.kurz }), 'happy', { priority: false }));
   }
 

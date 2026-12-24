@@ -74,8 +74,9 @@ const EIGENE = STAPEL.slice(ALL.length);
   const RUNDE = /\b(?:erste|zweite|dritte|vierte|fünfte)[nr]? (?:Navi-)?Runde\b|\bRunde (?:eins|zwei|drei|vier|fünf|\d)\b/i;
   const NAVISTREAM = /\b20\d\d\b|„Ihr steuert mein Navi“|\bNavi ferngesteuert\b/;
   const DAMALS = /\b(?:damals|war|waren|mal)\b/i;
-  // (R71-A16, 23.12.2026: Gleich nach der Folge BrunnenTV in Salzburg kam „Jetzt fehlt nur der Brunnen“)
-  const VORFREUDE = /\b(?:erst|fehlt nur) der Brunnen\b|\bsucht den Brunnen\b|\bDen will ich sehen\b|\bwarten (?:sicher )?auf BrunnenTV\b|\bWillkommen beim BrunnenTV\b|\bBrunnen kurz anhalten\b/;
+  // (R71-A16, 23.12.2026: Gleich nach der Folge BrunnenTV in Salzburg kam „Jetzt fehlt nur der Brunnen“. R78-A9, 24.12.2026: In
+  // Aschaffenburg waren die Ortsspenden längst da, und beim Wegfahren hieß es „Für Aschaffenburg liegen vier Euro Ortsspende bereit“)
+  const VORFREUDE = /\b(?:erst|fehlt nur) der Brunnen\b|\bsucht den Brunnen\b|\bDen will ich sehen\b|\bwarten (?:sicher )?auf BrunnenTV\b|\bWillkommen beim BrunnenTV\b|\bBrunnen kurz anhalten\b|\bOrtsspende bereit\b|\bMini Adam kommt zum\b|\bist noch unterwegs\b/;
   // (Code-Audit 11 R77-A3, 24.12.2026: In Genf war der Brunnen leer, und 14 Sekunden nach der Folge hieß es
   // „Hundertvierzig Meter Wasserstrahl in Genf! BrunnenTV bittet alle, einen Schritt zurückzugehen!“)
   const LAEUFT = /\bWasserstrahl in\b|\b[Ee]s sprudelt\b|\bnass ist er\b|\bNase läuft\b|\bläuft wieder\b|\bFontänen singen\b|\bspritzt\b/;
@@ -106,7 +107,7 @@ const EIGENE = STAPEL.slice(ALL.length);
     ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
     ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],
     ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', 'dass der Brunnen läuft'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', '', 'laeuft'], ['Hundertvierzig Meter Wasserstrahl in Genf!', 'dass der Brunnen läuft'], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''],
-    ['Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', 'dass die Folge dort erst noch kommt'], ['Servus Salzburg! Jetzt fehlt nur der Brunnen.', '', 'vorfolge'], ['Von Altdorf ging es mal nach Hause. Diesmal erst nach dem Brunnen.', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
+    ['Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', 'dass die Folge dort erst noch kommt'], ['Servus Salzburg! Jetzt fehlt nur der Brunnen.', '', 'vorfolge'], ['Für Aschaffenburg liegen vier Euro Ortsspende bereit.', 'dass die Folge dort erst noch kommt'], ['Von Altdorf ging es mal nach Hause. Diesmal erst nach dem Brunnen.', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
   // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
   // links!“ hieße dort „rechts“
   for (const p of places.filter((q) => LINKS.has(q.cc))) {
@@ -271,6 +272,18 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   g.ds.ort = 'Bielefeld';
   g.ds.ortT = g.t - DS.moment + 1;
   ok(lage(-1, dort) === 'false,false,true' && g.dsHier() === 'Bielefeld', `gleich hinter dem Ortsende passen drin/unterwegs/ohne: ${lage(-1, dort)}`);
+  // … und das durchgestrichene Schild (FACTS ortsende) kennt der Chat nur die ersten Sekunden danach, nicht im Ort selbst
+  // und nicht nach einer Überfahrt (Code-Audit 11 R78-A15)
+  const schild = [];
+  for (const [wo, ort, seit, key] of [['im Ort', da, 0, 'Bielefeld'], ['gleich dahinter', -1, 1, 'Bielefeld'], ['später', -1, 30, 'Bielefeld'], ['im nächsten Ort', dort, 1, 'Bielefeld'], ['drüben', -1, 1, '']]) {
+    lage(ort, -1);
+    g.ds.ort = key;
+    g.ds.ortT = g.t - seit;
+    if (g.fits('[ortsende] Ortsschild')) schild.push(wo);
+  }
+  ok(schild.join() === 'gleich dahinter', `am durchgestrichenen Ortsschild vorbei: ${schild.join(', ') || 'nie'}`);
+  g.ds.ort = 'Bielefeld';
+  g.ds.ortT = g.t - DS.moment + 1;
   ok(lage(dort, -1) === 'false,false,false' && g.dsHier() === 'Aachen', 'im nächsten Ort passt noch die Durchsage des letzten');
   g.ds.ortT = g.t - DS.moment - 1;
   ok(lage(-1, dort) === 'false,false,false' && g.dsHier() === '', 'eine Minute hinter dem Ortsende passt sie immer noch');
@@ -278,7 +291,6 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   for (const kind of ['faehre', 'zug', 'flug']) {
     g.ds.ort = 'Bielefeld';
     g.ds.ortT = g.t - 1;
-    g.world.trip = echt; // (die Hymne auf der Fähre fragt nach der Strecke)
     g.onTrip({ type: 'transit', kind });
     ok(lage(-1, dort) === 'false,false,false' && g.dsHier() === '', `nach der Überfahrt (${kind}) passt die Durchsage des Orts davor noch`);
   }

@@ -1,11 +1,12 @@
 // Prüfstand SkylineTV-Hymne als Sprachdurchsage (Besitzer, 08.12.2026, Idee 6 aus dem Wissensarchiv): Adams Reim „Wir
 // sind in {Ort} und wir streamen in Full HD“ (Nürnberg 2018 und weitere Streams) kommt als gekaufte Durchsage kurz nach
-// dem Ortsschild des Navi-Ziels (eigener Kauf, data.js HYMNE) – mit dem richtigen Ortsnamen, nur im Ort, höchstens einmal je Ziel –, und nach einer
-// Fähre heißt sie „Wir sind auf offenem Meer und wir streamen in Full HD“.
+// dem Ortsschild des Navi-Ziels (eigener Kauf, data.js HYMNE) – mit dem richtigen Ortsnamen, nur im Ort, höchstens einmal je Ziel –, und auf
+// jeder Fähre heißt sie „Wir sind auf offenem Meer und wir streamen in Full HD“ – nur an Bord.
 // node tools/hymne-test.mjs
 import { readFileSync } from 'node:fs';
 import { HYMNE, DURCHSAGEN, fillTemplate } from '../src/data.js';
 import { places } from '../src/map/graph.js';
+import { TERM } from '../src/world/kit/terminalplan.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
@@ -66,32 +67,79 @@ for (let seed = 1; seed <= 5 || (seed <= 20 && sung < 3); seed++) {
 ok(sung >= 3, `nur ${sung} Hymnen bei ${targets} Zielen`);
 console.log(`  ${sung} Hymnen bei ${targets} erreichten Zielen in ${streams} Streams zu 50 min, alle im Zielort mit seinem Namen`);
 
-// --- Nach der Fähre -------------------------------------------------------------------------------------------------
-{
-  const sim = makeStream({ driver: DRIVERS.mittel, seed: 9, endless: true });
-  sim.step(60);
+// --- Auf der Fähre --------------------------------------------------------------------------------------------------
+// (Code-Audit 11 R78-A8, 24.12.2026: Bis dahin meldete der Prüfstand dem Spiel mitten auf der Autobahn eine Fähre und wartete
+// eine Minute auf die Hymne. Dass sie auf 5 von 15 echten Fähren erst drüben am Kai oder an Land kam, sah er nicht. Jetzt
+// fährt er wirklich hinüber und schaut, wo der Wagen steht, wenn sie beginnt.)
+const ortNr = (name) => places.findIndex((p) => p.name === name);
+/**
+ * Fährt vom Ort von aus bis eine Minute hinter die Überfahrt auf dem Weg nach nach. anBord(game): in jedem Schritt zwischen
+ * Heck und Bug. Ergebnis: art der Überfahrt, die Hymnen und die bezahlten Sprachdurchsagen (kasse), je mit Zeit t und
+ * wo: Meter hinter dem Übergang.
+ */
+function hinueber(von, nach, seed, anBord = () => {}) {
+  const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, start: places[ortNr(von)].node, place: ortNr(von) });
   const g = sim.game;
-  // (wartet schon eine gekaufte Durchsage oder hält Lava die Lücke frei, gibt es keine Hymne: erst, wenn sie gesprochen
-  // haben; in einer Szene auch nicht)
-  const frei = () => !g.ds.pending && !g.tv && !g.charging && !g.automat && g.t >= (g.dsHold || 0);
-  // (sie wartet bis zu 60 s auf eine ruhige Lücke, extraDurchsage wait. Manchmal kommt keine, etwa wenn das Sprachstudio
-  // gerade die fünf Jobs vorliest und danach noch mehr zu sagen hat; dann entfällt sie, und es kommt die nächste Fähre.
-  // Rüttel-Probe, 23.12.2026, Verschiebung 59)
-  let said = null;
-  for (let faehre = 0; faehre < 3 && !said; faehre++) {
-    for (let t = 0; t < 600 && !frei(); t += 0.5) sim.step(0.5);
-    ok(frei(), 'Fähre: keine ruhige Fahrt zum Prüfen');
-    g.onTrip({ type: 'transit', kind: 'faehre', from: 0, to: 1, sec: null });
-    for (let t = 0; t < 61 && !said; t += 0.5) {
-      sim.step(0.5);
-      said = sim.log.say.find((x) => x.text === meer[0].text) || null;
+  const nv = g.navi;
+  nv.opening = false;
+  nv.overbid(sim.trip.s, 'Prüfstand', 10, nv.targets[ortNr(nach)]);
+  // (ein Funkloch bringt nur, wer eins will: anBord)
+  g.T.funkloch = Infinity;
+  let term = null;
+  const stelle = () => (term ? sim.trip.s - term.s1 : -Infinity);
+  const kasse = [];
+  const donate = g.donate.bind(g);
+  g.donate = (name, betrag, was, ...rest) => {
+    if (was === 'Sprachdurchsage') kasse.push({ t: g.t, wo: stelle() });
+    return donate(name, betrag, was, ...rest);
+  };
+  const hymnen = [];
+  for (let k = 0, ende = Infinity; k < 9000 && g.t < ende; k++) {
+    // das Ziel bleibt: kein Gebot, kein Zuschlag
+    g.T.bid = Math.max(g.T.bid, 99);
+    g.auction.abFor = null;
+    g.eco.sinceArrival = 0;
+    if (g.auction.phase === 'fest') g.auction.phase = 'offen';
+    if (!term && sim.trip.section.kind === 'term') term = sim.trip.section;
+    if (Math.abs(stelle()) < TERM.ship.len) anBord(g);
+    // (so lange wartete die Hymne früher)
+    if (stelle() > TERM.ship.len && ende === Infinity) ende = g.t + 60;
+    const n = sim.log.say.length;
+    if (!sim.step(term ? 0.1 : 0.5)) break;
+    for (const x of sim.log.say.slice(n)) if (x.text === meer[0].text) hymnen.push({ t: x.t, wo: stelle() });
+  }
+  return { art: term && term.transit, hymnen, kasse };
+}
+{
+  let faehren = 0;
+  let gehoert = 0;
+  for (const [von, nach] of [['Bremerhaven', 'Helgoland'], ['Barcelona', 'Palma'], ['Kiel', 'Göteborg'], ['Stockholm', 'Helsinki']]) {
+    for (let seed = 1; seed <= 3; seed++) {
+      const { art, hymnen, kasse } = hinueber(von, nach, seed);
+      const wer = `${von} → ${nach}, Saat ${seed}`;
+      ok(art === 'faehre', `${wer}: keine Fähre, sondern ${art}`);
+      faehren++;
+      gehoert += hymnen.length > 0;
+      ok(hymnen.length <= 1, `${wer}: ${hymnen.length} Hymnen auf einer Fähre`);
+      for (const h of hymnen) {
+        ok(Math.abs(h.wo) <= TERM.ship.len, `${wer}: „auf offenem Meer“ ${Math.round(h.wo)} m hinter dem Übergang, das Schiff endet bei ${TERM.ship.len} m`);
+        ok(kasse.filter((x) => Math.abs(x.t - h.t) < 0.2).length === 1, `${wer}: Die Hymne spricht, aber niemand bezahlt sie`);
+      }
     }
   }
-  ok(!!said, 'nach drei Fähren keine Hymne „auf offenem Meer“, jedes Mal 60 s gewartet');
-  const n = sim.log.say.filter((x) => x.text === meer[0].text).length;
-  g.onTrip({ type: 'transit', kind: 'zug', from: 0, to: 1, sec: null });
-  sim.step(60);
-  ok(sim.log.say.filter((x) => x.text === meer[0].text).length === n, 'Hymne „auf offenem Meer“ nach dem Autozug');
+  // (alle zusammen, nicht jede: Hat eben eine andere Durchsage gesprochen, etwa »Hey OMI«, kommt auf dieser Fähre keine; gemessen
+  // 43 von 45)
+  ok(gehoert >= faehren * 0.7, `nur auf ${gehoert} von ${faehren} Fähren die Hymne „auf offenem Meer“`);
+  // Funkloch an Bord: Sie ist nicht zu hören, auch nicht danach an Land, und niemand bezahlt sie
+  const still = hinueber('Bremerhaven', 'Helgoland', 1, (g) => (g.funkloch = 2));
+  ok(still.art === 'faehre' && !still.hymnen.length, `Funkloch auf der ganzen Fähre, und „auf offenem Meer“ kommt ${still.hymnen.map((h) => Math.round(h.wo))} m hinter dem Übergang`);
+  ok(!still.kasse.some((x) => Math.abs(x.wo) <= TERM.ship.len), 'Funkloch auf der ganzen Fähre, und jemand bezahlt die Hymne, die niemand hört');
+  // nicht auf dem Autozug und nicht im Flugzeug
+  for (const [von, nach, art] of [['Friedrichstadt', 'Sylt', 'zug'], ['Frankfurt am Main', 'New York City', 'flug']]) {
+    const x = hinueber(von, nach, 1);
+    ok(x.art === art && !x.hymnen.length, `${von} → ${nach} (${x.art}): „auf offenem Meer“`);
+  }
+  console.log(`  „auf offenem Meer“ auf ${gehoert} von ${faehren} Fähren, jedes Mal an Bord`);
 }
 
 console.log(`hymne-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);
