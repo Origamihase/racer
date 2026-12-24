@@ -28,7 +28,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 0:08:54 – Straßenbahn blockiert minutenlang die Straße – „hey Straßenbahn … jetzt mach mal nicht auf wichtig“.
 - [Fakt] 0:10:19 – Augsburg: Ticketautomaten stehen außen an Haltestellen, laut Malte „grundsätzlich immer auf der Seite, wo ich nicht einsteigen muss“; man kann beim Fahrer zahlen.
 - [Ort] 0:11:17 – Weg Richtung Fußgängerzone, Plan: Bars anschauen, „residieren und dinieren“ – „das möglichst lange“.
-- [Mechanik] 0:11:43 – Spenden für nächste Orte: 7 € für etwas „mit Ruth“; 10 € für „Bochum mit Nussstulle und Capandra“; Ortsbewerbungen u. a. Kiel mit Florian, Hannover, Bochum.
+- [Mechanik] 0:11:43 – Spenden für nächste Orte: 7 € für etwas „mit Ruth“; 10 € für „Bochum mit Nussstulle und Kappandra“; Ortsbewerbungen u. a. Kiel mit Florian, Hannover, Bochum.
 - [Gag] 0:12:30 – Adam versucht Nussstulles Begrüßung nachzumachen: „hallo Party People, hier ist die Nussstulle“.
 - [Mechanik] 0:12:51 – Ein Spender nennt sich „Malte war es nicht“ und gibt 3,52 € für „Ente“ in Wipperfürth (Whisper: „für ente in klammern wipperfurt“), offenbar ein Ort, der wirklich so heißt. In der Vorwoche hatte Adam bei der Enten-Spende noch gefragt, ob das Malte war. Adam bedankt sich, das helfe ihm „kennenzulernen“, wo das liegt; Meister Proper 25 € für „Köln mit Julian“.
 - [Fakt] 0:13:21 – Köln: „die größte deutsche Stadt, bei der SkylineTV live noch nie war“; Julian „hat immer Zeit“.
@@ -61,7 +61,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 0:35:35 – Insider-Chatfrage: „Welche Farben haben eigentlich die Sparkassen in Augsburg?“
 - [Gag] 0:35:55 – Offenbar Adam beschwert sich bei Malte: „man hört dich gar nicht mehr, weil du einfach wegläufst.“ Malte: „Wir sind die ganze Zeit gelaufen. Du bist einfach stehen geblieben.“ Adam: „Ich mag einfach spontan stehen bleiben und dann gucken, wen ich beschuldigen kann.“
 - [Fakt] 0:36:39 – Offenbar Malte (nicht Adam) erklärt dem Chat zum gefühlt 13. Mal: „In Bayern machen alle Geschäfte spätestens um 20 Uhr zu.“ Ausnahme sind Bahnhöfe, und wer wieder mit der Drogerie im Münchner Ostbahnhof komme, sei ein Idiot. Einwurf: „Zuschauer beleidigen.“ – „Das ist keine Zuschauerbeleidigung, sondern das ist Notwehr.“
-- [Mechanik] 0:37:01 – „Die Stadt Bochum“ spendet 2,03 € für Köln mit Julian. Stand der Ortsliste: 1. Köln mit Julian, 2. Bochum mit Nussstulle und Capandra, 3. „Adam zappt vier Stunden durch seine 450 polnischen Pay-TV-Sender“; außerdem etwas mit Ruth, die bei „MG Direkt“ Holger angerufen hat.
+- [Mechanik] 0:37:01 – „Die Stadt Bochum“ spendet 2,03 € für Köln mit Julian. Stand der Ortsliste: 1. Köln mit Julian, 2. Bochum mit Nussstulle und Kappandra, 3. „Adam zappt vier Stunden durch seine 450 polnischen Pay-TV-Sender“; außerdem etwas mit Ruth, die bei „MG Direkt“ Holger angerufen hat.
 - [Idee] 0:37:23 – Maltes Vorschlag als Spendenziel: „Heimatstadt eines Guides mit Guide“ (offen gehalten).
 - [Mechanik] 0:38:15 – Spende „Rocket Beans Technik“ (Bezug auf deren Wald-Stream mit Internetproblemen) und 2,04 € für „die große Fletball-Meisterschaft (ohne Unwetter)“.
 - [Gag] 0:38:55 – Malte über einen „gut aussehenden Mann“ auf Twitch, der mit mieser Technik durch eine ostdeutsche Stadt streamte – damit meint er offenbar sich selbst: Malte streamt auch auf seinem eigenen Twitch-Kanal (5:36:56), zuletzt aus Greifswald (5:38:51). Antwort: „alle inklusive mir wissen gar nicht, worauf du anspielst. Außer vielleicht zwei Leute.“
@@ -164,7 +164,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 1:49:46 – „bei Twitch ignorieren wir doch rigoros“.
 - [Gag] 1:50:23 – Chat: „Malte darf sich nichts aussuchen“ – „offiziell kommt das auf den Tisch, was der Chat sagt“.
 - [Fakt] 1:51:09 – Adam fährt nachher mit dem Nachtzug und will im Stream nachprüfen, ob die Happy-Hour-Preise stimmten.
-- [Gag] 1:52:15 – Kapandra fragt zur Happy Hour, die um 22 Uhr endet: „gibt es noch ein to go um 21 59“? Sorgen macht eher die immer lautere Musik: „dann hat uns YouTube endgültig gefickt“. Danach kommt erfahrungsgemäß die Mail, „wo dann drin steht“: Urheberrechtsansprüche für 17 Titel.
+- [Gag] 1:52:15 – Kappandra fragt zur Happy Hour, die um 22 Uhr endet: „gibt es noch ein to go um 21 59“? Sorgen macht eher die immer lautere Musik: „dann hat uns YouTube endgültig gefickt“. Danach kommt erfahrungsgemäß die Mail, „wo dann drin steht“: Urheberrechtsansprüche für 17 Titel.
 - [Gag] 1:52:40 – Malte: „Ich bestelle heimlich alkoholfrei.“
 - [Fakt] 1:52:43 – Chat: wenn er betrunken ist, „versagt er wieder in der Spielhalle“ (Rückbezug auf eine frühere Folge).
 
@@ -179,7 +179,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Fakt] 1:59:28 – Steckdosensuche zum Akku-Laden: Adam will „Ladezyklen von zu Hause sparen“.
 - [Fakt] 2:00:26 – Adam hat früher Werbung für den Kanal geschaltet; einen Livestream kann man nicht direkt bewerben, nur Videos.
 - [Gag] 2:00:54 – Adam bereut, Karten verteilt zu haben: „Ich muss mir Karten machen für Skyline Fernsehen, wo man nicht auf diesen Kanal kommt.“
-- [Gag] 2:01:09 – Cocktail: „schmeckt man den Alkohol gar nicht raus“ – Kapandra schreibt, Malte lecke die Zitrone: „Das ist keine Zitrone, das ist Melone.“
+- [Gag] 2:01:09 – Cocktail: „schmeckt man den Alkohol gar nicht raus“ – Kappandra schreibt, Malte lecke die Zitrone: „Das ist keine Zitrone, das ist Melone.“
 - [Fakt] 2:02:01 – Sorge vor GEMA-Musik in der Bar, die „uns nachher um die Ohren fliegt“ (Urheberrechts-Sperre).
 - [Mechanik] 2:03:45 – Chat führt einen „Malte-dicht-Counter“ (später Werte wie „102“, „plus plus Semikolon“, auch „Adam-dicht-Counter plus 1“) – Chat-Ritual des Abends.
 - [Brunnen] 2:03:55 – „die Leute wollen auf jeden Fall noch“ zum Brunnen, „und ich bin guter Dinge, dass das jetzt mit einem Zombie, der eigentlich für zwei Personen gedacht ist, eine gute Idee ist“ – Malte will rausfinden, wo der Brunnen in den kleinen Gässchen ist.
@@ -210,7 +210,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Fakt] 2:24:12 – Chat: Pizza besser als die von „Gino“ (Bezug auf Emskirchen-Folge, wo man verfolgt wurde).
 - [Mechanik] 2:25:29 – Malte schafft seine Pizza gegen die Uhr in „7 Minuten 15 und 65 Hundertstel“, vorher staunt ein Zuschauer: „Junge, wie schnell kann Malte essen?“ (2:24:40); Sprachstudio wertet aus.
 - [Fakt] 2:26:32 – Ein Fake-Account tarnt sich im Chat als SkylineTV.
-- [Mechanik] 2:27:53 – Chris (Chris8692, „Ehrenmann aus dem Chat“) spendet 225 € für „Bochum mit Nussstulle und Capandra“ – Bochum geht in Führung; größte Einzelspende bisher war für Graz (über 300 €).
+- [Mechanik] 2:27:53 – Chris (Chris8692, „Ehrenmann aus dem Chat“) spendet 225 € für „Bochum mit Nussstulle und Kappandra“ – Bochum geht in Führung; größte Einzelspende bisher war für Graz (über 300 €).
 - [Gag] 2:28:41 – Adam: Damit finanzierst du „das Datenvolumen für zwei Minuten … eher zwei Monate … mit O2 gerechnet 15 Jahre“.
 - [Gag] 2:29:16 – Dank an Chris: „das Pizzastück ist deswegen für dich. Das Angebissene.“
 - [Gag] 2:30:41 – Verwunderung über das Publikum: Bei Stadttouren sei das Zuschauen verständlich, aber auch, „wenn du in einer Bar sitzt und“ Pizza „frisst wie ein Schwein“? Angeblich steht das so im Chat, dann das Geständnis: „also okay, es wurde aber nicht geschrieben“.
@@ -270,7 +270,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 3:15:11 – Johnny ist neu auf Twitch und fragt, was das hier für ein kranker Stream sei. Begrüßung: „willkommen, dass du unser einziger Twitch-Zuschauer bist, genau für dich machen wir das“. Dann der Blick auf die Zahl: „Oh, wir haben 14 auf Twitch, Malte. Für euch 14 Leute auf Twitch machen wir das nur“.
 - [Mechanik] 3:15:27 – Adam erklärt das Konzept: jeden Donnerstag 18–22 Uhr dort, wo die Zuschauer ihn hinschicken; Abstimmung auf der Homepage bis 21 Uhr, verlängert sich um 5 Minuten bei Spenden „plus Transaktionszeit“.
 - [Gag] 3:15:51 – Malte will vom Chat offenbar wissen, was es ihm wert ist, „wenn ich hier reinspringe“. Adam: „Als dein Nicht-Jurist rate ich dir, nach 35 BGB-Eskalationsgesetz, dass du nicht im besoffenen Zustand in diesen Dings springst.“ – „Ich bin nicht besoffen.“ – „Achso. Dann ist es okay.“ Malte: „Ich frage doch erstmal, was die Leute bieten“. Rudi Buddeln macht daraus im Chat das „Skyline-Eskalation-Gesetz“ (3:19:25).
-- [Mechanik] 3:16:09 – „Köln mit Bochum“ (Willi) spendet 50 € für Bochum mit Nussstulle. Staunen: „Unfassbar. Und dafür, dass wir nur ein Poller hier hin...“; Kapandra 3,70 € für Bochum („für dich selbst quasi gespendet“).
+- [Mechanik] 3:16:09 – „Köln mit Bochum“ (Willi) spendet 50 € für Bochum mit Nussstulle. Staunen: „Unfassbar. Und dafür, dass wir nur ein Poller hier hin...“; Kappandra 3,70 € für Bochum („für dich selbst quasi gespendet“).
 - [Ort] 3:16:47 – Augsburger Puppenkiste: Adam fragte beim ersten Augsburg-Stream an; Vorstellungen nachmittags, Empfang im Keller schwierig; Kartenverkauf 10–18 Uhr, nachts zu. Chat-Hinweis: auf Schilder „Puppenkiste“ achten.
 - [Fakt] 3:17:53 – Streamende eigentlich 0:30 Uhr, weil der Spenden-Ort „Kneipentour Augsburg … mit Adams Geburtstag reinfeiern, Ice Dragon und Malte“ hieß – „Vertrag ist Vertrag“; Wie las die Ansage-Stimme das damals vor? „Ente, ente, ente, ente“. – „Das war eine andere Spende.“
 - [Gag] 3:19:05 – Ein Auto kommt „verdächtig langsam“ näher, Adam rechnet mit der Polizei und wird Ice Dragon gegenüber feierlich: „Ich übernehme die volle Verantwortung. Du kannst gerne die Aufnahme dann beenden, aber bleib einfach drauf.“ Dann: „Ist keine Polizei, oder?“ – „Nein.“ – „Okay, hat sich erledigt.“

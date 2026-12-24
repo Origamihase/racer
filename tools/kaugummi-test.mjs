@@ -277,7 +277,8 @@ function runde(nr, opts = {}) {
   H.step(KG.aus + 0.2);
   H.kg.horn();
   H.step(60);
-  ok(H.log.donate.length === 0 && H.log.cheer.includes('wetteVerloren'), 'verloren: keine Spende, der Chat lacht');
+  // (der Eigentümer, 24.12.2026: Bei Automaten-TV ist die Stimmung so hoch wie bei BrunnenTV, auch wenn die Wette verloren ist)
+  ok(H.log.donate.length === 0 && H.log.cheer.filter((k) => k === 'kaugummi').length === 1 && !H.log.cheer.includes('wetteVerloren'), `verloren: keine Spende, der Chat freut sich trotzdem (${H.log.cheer})`);
   ok(Math.abs(H.g.money - 10 + H.kg.stats.ausgaben) < 1e-9, 'verloren: nur die Ziehungen kosten');
   ok(H.kg.stats.ziehungen === 9, `Wette 6 steht nach 9 Ziehungen ohne Gelb fest (${H.kg.stats.ziehungen})`);
 }

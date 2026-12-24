@@ -4,14 +4,15 @@
 // nicht mehr gültig sind. OMI hat auch wieder in den Anfang von Brunnen TV rein gesprochen, anstatt mit der Ansage zu
 // warten.“ und „Es ist wichtig, dass die Ansagen zur aktuellen Situation passen“.
 // - Game.causeTrue: „langsam“ und „Trödeladam“ gelten nur unter PACE.slowBelow, „Tempo“ nur ab TEMPO_GRUND.tempo.
-// - Das Sprachstudio nennt einen Grund nur, solange er stimmt – auch noch, wenn der Satz dran ist (wortlaut).
+// - Das Sprachstudio nennt einen Grund nur, solange er stimmt – auch noch, wenn der Satz dran ist (wortlaut). Dasselbe gilt
+//   für die Stichworte seiner Sätze (FACTS).
 // - speech.js FOLGE_HALTEN: Beginnt gleich eine Folge (Game.folgeIn), wartet ein Satz, der bis dahin nicht fertig wäre;
 //   Sätze der Folge warten nie, und keiner wartet länger als FOLGE_HALTEN.max.
 // - Im simulierten Stream (sprache-probe.mjs messen) bricht der Beginn einer Folge keinen Satz mehr ab.
 import { messen } from './sprache-probe.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Speech, FOLGE_HALTEN, STALE } from '../src/speech.js';
-import { TEMPO_GRUND, FOLGE_ANHALTEN } from '../src/game/game.js';
+import { TEMPO_GRUND, FOLGE_ANHALTEN, untag } from '../src/game/game.js';
 import { PACE } from '../src/game/economy.js';
 import { STUDIO } from '../src/data.js';
 import { keinWuerfel } from '../src/util.js';
@@ -155,14 +156,13 @@ function ok(cond, msg) {
   // das Studio: Der Grund „langsam“ wird nicht genannt, wenn er schon nicht mehr stimmt …
   const langsam = new Set(STUDIO.why.down.langsam);
   const grundIn = (text) => [...langsam].some((s) => text.includes(s));
-  const studioSatz = (setup) => {
+  const studioSatz = (setup, dir = 'down', why = 'langsam', wurf = 0.01) => {
     const sp = new Speech();
     g.speech = sp;
+    g.eco.poke(dir === 'up' ? 0.95 : 0.05);
+    g.eco.causes = { up: {}, down: {}, [dir]: { [why]: 1 } };
     setup?.(sp);
     const st = g.studio;
-    g.eco.poke(0.05);
-    g.eco.causes.down = { langsam: 1 };
-    g.eco.causes.up = {};
     st.due = 0;
     st.last = -100;
     st.until = 0;
@@ -174,7 +174,7 @@ function ok(cond, msg) {
     g.voiceUntil = 0;
     g.dsHold = 0;
     const r0 = Math.random;
-    Math.random = () => 0.01;
+    Math.random = keinWuerfel(() => wurf);
     try {
       st.update();
     } finally {
@@ -216,6 +216,48 @@ function ok(cond, msg) {
   ok(!sp.current && !sp.queue.length, `Das Studio beginnt am Zielpunkt: ${sp.current?.text}`);
   g.halt = halt1;
   sp.stopAll();
+
+  // Gründe, die vorbeigehen, während das Studio noch schlecht oder gut gelaunt davon spricht (Code-Audit 11 R73-A3,
+  // 24.12.2026: „Die wollen die linke Spur sehen.“ kam sechs Sekunden, nachdem sie wieder zu war. „Kein Kratzer, das fällt
+  // ihnen auf.“ konnte nach einer sauberen Baustelle auch noch gleich nach einem Rempler kommen)
+  const wetter = g.weather.level;
+  const offen = g.left.open;
+  const LAGEN = [
+    ['linke Spur', 'down', 'spur', [STUDIO.why.down.spur[0]], () => (g.left.open = true), () => (g.left.open = false)],
+    ['Regen', 'up', 'regen', [STUDIO.why.up.regen[0]], () => (g.weather.level = 0.8), () => (g.weather.level = 0)],
+    ['saubere Fahrt', 'up', 'sauber', STUDIO.why.up.sauber, () => {}, () => g.eco.cheer('scrape')],
+  ];
+  for (const [name, dir, why, saetze, an, aus] of LAGEN) {
+    const zeilen = saetze.map(untag);
+    const drin = (q) => zeilen.some((z) => (q.current?.text || '').endsWith(z));
+    // (jeder der Sätze ist eben noch nicht gesagt: ANSAGE)
+    const neu = () => g.studio.gesagt.clear();
+    neu();
+    an();
+    sp = studioSatz(null, dir, why);
+    ok(drin(sp), `${name}: Solange es stimmt, sagt das Studio den Grund nicht: ${sp.current?.text}`);
+    sp.stopAll();
+    for (const wurf of [0.01, 0.2, 0.4, 0.6, 0.74]) {
+      neu();
+      an();
+      sp = studioSatz(aus, dir, why, wurf);
+      ok(sp.current && !drin(sp), `${name} vorbei: Das Studio sagt trotzdem ${sp.current?.text}`);
+      sp.stopAll();
+    }
+    // er wartet hinter einer Folge, und inzwischen ist es vorbei
+    neu();
+    an();
+    sp = studioSatz((q) => (q.folgeIn = () => 1), dir, why);
+    ok(zeilen.some((z) => sp.queue[0]?.text.endsWith(z)), `${name}: Der Satz mit Grund wartet nicht: ${sp.queue[0]?.text}`);
+    aus();
+    sp.folgeIn = null;
+    sp.pump();
+    ok(!sp.current && !sp.queue.length, `${name}: Der veraltete Satz kommt trotzdem: ${sp.current?.text}`);
+    clearTimeout(sp.haltTimer);
+    sp.stopAll();
+  }
+  g.weather.level = wetter;
+  g.left.open = offen;
 }
 
 // --- OMIs beiläufige Sätze zur Lage (Code-Audit 11 R69-A12, 23.12.2026) -------------------------------------------------

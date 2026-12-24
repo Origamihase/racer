@@ -17,7 +17,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams vom 8.2.2018 in Ludwigsburg m
 - [Gag] 11:20 – In der Wohnung gibt es Schoko-Pizza; Adam bietet an: „Möchtest du einen komischen Pilz?“ (Schoko-Süßigkeit).
 - [Gag] 11:48 – Vor dem Schminken: Adam wollte sich rasieren, „dann hab ich mir gedacht: ach nein, doch nicht, für den Stream“.
 - [Gag] 12:56 – Sabrinas Fazit: „Das Make-up ist grauenhaft, das hab ich völlig versaut, aber die Augen … sind eine wahre Freude.“
-- [Gag] 13:07 – Das Robbenkostüm sei „auch für den internationalen Flauschigkeitstag ein geeignetes Kostüm“: „Wir huldigen quasi in Gemeinschaft weltweit der Flauschigkeit.“ Auf den Tag war Adam schon beim Streicheln eines flauschigen Hundes gekommen (9:55).
+- [Gag] 13:07 – Das Robbenkostüm sei „auch für den internationalen Flauschigkeitstag ein geeignetes Kostüm“: „Wir huldigen quasi in Gemeinschaft weltweit der Flauschigkeit.“ Das sagt Sabrina, sie war schon beim Streicheln eines flauschigen Hundes auf den Tag gekommen (9:55).
 - [Gag] 13:35 – Kegelrobben-Kostüm; Adam: „Ich hab das Gefühl, du willst mir eine Robbe aufbinden.“
 - [Gag] 14:14 – Maske mit Notleuchte („die man aktiviert, wenn man im Wasser treibt“) und kleiner Discokugel.
 - [Gag] 14:30 – Erster Blick in den Spiegel: „Ach du Scheiße, Alter.“
@@ -27,7 +27,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams vom 8.2.2018 in Ludwigsburg m
 - [Gag] 15:25 – Amanda: Ohrringe „günstig auf otto.de“ mit Clubkarte; ihr Parfum „hat mich noch niemals im Stich gelassen“.
 - [Mechanik] 15:34 – Chat liefert Themen für einen Battle-Rap: aussterbende Robben (von Mojo), flauschige Raupen; später „Gurkensalat“ (von Rebecca, 17:21).
 - [Gag] 17:21 – Gurkensalat-Rap: Der fertige Gurkensalat meldet sich die ganze Nacht im Darm. Lehre daraus: „Beim nächsten Mal kaufe ich mir eine ganze Gurke und mache die Scheiße selbst. Keine Zusatzstoffe oder Eigelb.“
-- [Ort] 17:45 – Wegen Adams Verkleidung gibt es im Flint (Bar/Club) ein Freigetränk; Begrüßung durch den DJ.
+- [Ort] 17:45 – Laut Off-Sprecher winkt in der Bar Flint „ein Freigetränk“ für Adams Verkleidung; Begrüßung durch den DJ. In der Komplettaufzeichnung rechnen die beiden mit einem Gratis-Berliner und bekommen keinen.
 - [Gag] 18:09 – Outro: „Abonniere und drücke auf die Glocke, um jeden Donnerstagabend live dabei zu sein … garantiert ohne Amanda.“
 - [Idee] Amanda als Zweitfigur/Verkleidungs-Event: Adam-Figur bekommt Kegelrobben-Kostüm und Schminke, Durchsage „Garantiert ohne Amanda!“ (Sprachdurchsage/Kostüm-Skin).
 - [Idee] Weltobjekt „weltgrößtes Sparschwein“: Münze einwerfen, Münze fährt per Aufzug hoch (Bonus-Station).
@@ -40,15 +40,15 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Person] 1:07 – Chat-Moderatoren Malte und Eisdragon („Ehrenmänner“); neuer Kameramann yakuno („ein neuer Ehrenmann“, „Applaus an den neuen Kamera-Ehrenmann“).
 - [Fakt] 1:41 – Mit Kameramann muss Adam nicht selbst mit Selfie-Ausrüstung rennen.
 - [Gag] 3:05 – Adam ist heiser; Wortwitz über einen „Heiser-Detektor“, „den hab ich von heise.de gekauft“.
-- [Fakt] 3:20 – Neuer Mikrofon-Popschutz: Leute halten sie jetzt für „investigative Journalisten“. Früher hat Adam bei eBay Popschutze von RTL und Sat.1 gekauft und damit Streams gemacht, „sieht ja nur professionell aus“.
+- [Fakt] 3:20 – Neuer Mikrofon-Popschutz: Leute halten sie jetzt für „investigative Journalisten“. Früher hat Adam bei eBay Popschutze von RTL und Sat.1 gekauft „und damit Scherze betrieben“: Wer mit einer kleinen Digitalkamera herumläuft, sieht mit Senderlogo am Mikrofon gleich professionell aus.
 - [Mechanik] 4:11 – Sabrina hat Ludwigsburg mit 2 Euro auf die Spenden-Vorschlagsliste gebracht; danach kann jeder abstimmen, wohin Adam am Donnerstag fährt. Oft kommen Leute mit kleinen Beträgen „unter 100 Euro“.
-- [Person] 4:44 – Spender „Meister Proper“, der „nach Jahren noch vorbeikommt – aber heute kommt er wirklich“.
+- [Person] 4:44 – Über den Spender Meister Proper: „der übrigens nachher auch noch vorbeikommt. Das ist ein Running Gag, aber heute kommt er wirklich.“ Am Ende kommt im Flint wirklich jemand dazu (3:42:50), ob er es ist, sagt keiner. (Whisper)
 - [Mechanik] 4:53 – Spender schreiben Programmvorschläge dazu (z. B. Brauereien, Karneval) und Adam nimmt sie sich zu Herzen.
 - [Ort] 5:21 – Karnevalszeit im Süden: Hexenumzüge; Adam als Norddeutscher findet die Karnevalsdeko in Schaufenstern ungewohnt (2:03:48).
 - [Gag] 5:37 – Chat (df): „Geht in die Wilhelmgalerie und schaut, ob sie euch rauswerfen.“
 - [Mechanik] 6:10 – In der Bücherei kein Mobilfunk-Empfang: „Ich kleiner Bastelfuchs“ zapft das Bücherei-WLAN an (Umstellen dauert eine Minute, AGB-Vorschaltseite). Rechnung: 1 Gigabyte reicht in Full HD bei 5 Mbit „genau 27 Minuten“.
 - [Gag] 7:25 – Über 3D-Druck: „Das wird irgendwann auch den Flugverkehr ersetzen“ – Menschen einfach woanders ausdrucken.
-- [Ort] 9:58 – Gedruckte Exponate: grüne Minecraft-Schlange (Creeper), Berliner Fernsehturm, Schneemann, Pokémon.
+- [Ort] 9:58 – Gedruckte Exponate auf dem Tisch der Stadtbücherei: „der grüne Schleim von Minecraft“, wie Pichucore im Chat erkennt, ein Pokémon in Schildkrötenform, der Berliner Fernsehturm und ein Schneemann. (Whisper)
 - [Fakt] 13:23 – Gedruckt wird der „Lese-Peter“ (Logo/Maskottchen der Bücherei); Adam bekommt ihn als Andenken (32:08).
 - [Fakt] 14:20 – Ultimaker 2 ca. 2200 Euro, Ultimaker 3 ca. 3500 Euro; Material 30 Cent pro Gramm, Druck ca. 90 Cent; Wartung alle 500 Druckstunden, Rolle ca. 30 Euro.
 - [Fakt] 25:04 – Adam überlegt, die 3D-Daten der Frankfurter Wolkenkratzer (aus Google Earth) auszudrucken – „ich muss nur das Geld haben“.
@@ -64,24 +64,24 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Ort] 53:04 – Animationsinstitut der Filmakademie Ludwigsburg: Projekt „Tiefenrausch“ (Taucherglocke, Greenscreen, Gesicht real gefilmt); Präsentation auf der FMX in Stuttgart.
 - [Gag] 59:48 – Chat vermutet, hier seien Mondlandung, „Tesla-Flug“ und Adams Kapstadt-Stream gedreht worden.
 - [Gag] 1:02:03 – Sabrina sitzt in der Taucherglocke fest; Challenge: Ohne sie drei Stunden weiterstreamen – Adam: „Nach einer Minute werde ich anfangen zu jammern.“
-- [Fakt] 1:02:42 – Stream-Latenz: Die Verzögerung wurde „von sechs Sekunden auf 60 Minuten“ (sinngemäß: stark gestiegen) – Feedback aus dem Chat kommt verspätet.
-- [Gag] 1:12:23 – „Sehr wertvolle Frage aus dem Chat“: Wie viel Kaffee trinkt man als Animateurin?
+- [Fakt] 1:02:42 – Die normale Verzögerung des Streams liegt Anfang 2018 offenbar bei rund sechs Sekunden. Die „60 Minuten“, die Adam hier nennt, sind nur eine Ausrede, damit der Chat nicht über den Kuss abstimmt. (Whisper)
+- [Gag] 1:12:23 – „Noch eine sehr, sehr wertvolle Frage aus dem Chat“ in der Filmakademie: Wie viel Kaffee trinkt man in der Animation? Das Klischee erfülle in seinem Jahrgang nur er, sagt der Produzent: „Ich trinke viel Kaffee, aber ich bin noch gesund.“ (Whisper)
 - [Fakt] 1:14:15 – Adam erkennt Dreharbeiten in Frankfurt an Sandsäcken und großen Kisten.
-- [Fakt] 1:34:21 – Adam hat in Frankfurt die Wohnung gewechselt und selbst gestrichen.
+- [Fakt] 1:34:21 – Adam hat in Frankfurt die Wohnung gewechselt und selbst gestrichen: „Ich dachte, wenn es trocken ist, ergibt sich das.“ (Whisper)
 - [Fakt] 1:38:13 – Sabrina ging früher von einer Theaterpremiere nach Hause, um SkylineTV zu schauen; fand die Folge „ein bisschen zu lang“. Adam: Es gibt Zusammenfassungen, aber die Homepage ist nicht aktuell.
 - [Mechanik] 1:39:46 – Spenden werden live vorgelesen und bedankt (z. B. Sir Charles; 5 Euro für Siegen; „Christinas Kasper Kopf“ 10 Euro für Siegen; Mister Monster Jam).
 - [Gag] 1:42:01 – PayPal-Käuferschutz: Jemand hatte Geld für eine Pizza geschickt, die dann nicht gegessen wurde, und holte es per Käuferschutz zurück – „ist aber für immer gesperrt … kleiner Spaß“.
 - [Mechanik] 1:42:42 – Adam bittet: Geld „bitte nicht unaufgefordert“ schicken.
 - [Gag] 1:43:12 – Meister Proper spendet 50 Euro „für Bielefeld – gibt es zwar nicht“; Adam: notfalls Folge vor dem Greenscreen.
 - [Fakt] 1:43:27 – Die Spenden helfen, „anderthalb Monate zu finanzieren“; es geht darum, „Gigabyte zu ballern“.
-- [Gag] 1:44:49 – Nickname-Verwechslung: Adam liest „Kaninchen“ statt „Sternanis“: „Ab sofort heißt du Kaninchen … laut AGB § 4.1“.
+- [Gag] 1:44:49 – Nickname-Verwechslung: Aninchen schreibt, wie schön es sei, „wie mir einiges bekannt vorkommt“. Adam versteht „Kaninchen“: „Es ist immer schön, wenn mir ein Kaninchen bekannt vorkommt.“ Aufgeklärt wird er sofort, nachgeben will er nicht: „Okay, ab sofort heißt du Kaninchen. Bitte ändere dich bei YouTube unverzüglich laut AGB § 4.1.“ (Whisper)
 - [Brunnen] 1:46:05 – Marktplatz Ludwigsburg: „Unser schöner Brunnen, das ist immer ein Treffpunkt, wenn es warm ist“ – Adam: „Ich liebe Brunnen.“ Kameramann yakuno ist so schnell, dass Adam nicht ins Brunnenmotiv kommt.
-- [Brunnen] 1:48:24 – Adam erklärt BrunnenTV: Immer wenn er früher zufällig an einem Brunnen vorbeiging, hat er ihn aus dem Off kommentiert (man sah nur den Boden); findige Leute schnitten das zusammen und luden es auf YouTube-Kanälen wie „BrunnenTV“ hoch, „und die Leute liebten es“. Es gab sogar „das große Staffelfinale“.
+- [Brunnen] 1:48:24 – Adam erklärt BrunnenTV: Immer wenn er früher zufällig an einem Brunnen vorbeiging, hat er ihn aus dem Off kommentiert („Man hat nur den Brunnen gesehen“); findige Leute schnitten das zusammen und luden es auf YouTube-Kanälen wie „BrunnenTV“ hoch, „und die Leute liebten es“. Es gab sogar „das große Staffelfinale“.
 - [Gag] 1:48:05 – Ev. und kath. Kirche am Marktplatz: „Wenn man unentschlossen ist, wechselt man zwischendurch.“
 - [Ort] 1:49:16 – Ehemaliger königlicher Pferdestall, heute Einkaufszentrum.
-- [Person] 1:49:43 – Chat: „Entdecke Wüstenrot“ – Gemeinde Wüstenrot lädt ihn ein; Christoph bietet eine Führung an. Seit dem Wüstenrot-Stream bekommt Adam Kommentare von „Dorfkindern“.
+- [Person] 1:49:43 – Als „Entdecke Wüstenrot“ meldet sich im Chat offenbar die Gemeinde: „Hallo SkylineTV, du hast uns einige Zeit lang ein wenig langweilig in Szene gesetzt. Komm doch mal wieder vorbei und schau dir unseren neuen Imagefilm an.“ Christoph bietet eine Führung an. (Whisper)
 - [Fakt] 1:52:47 – Adam versucht „seit einem Jahr“, ein Sofa zu verkaufen.
-- [Gag] 1:53:34 – Adam vor dem Sprung auf den Bücherschrank: „Ich bin Stuntman … aktiv an der Filmakademie.“
+- [Gag] 1:53:34 – Adam vor dem Sprung auf einen Pappstapel: „weil ich bin als Stuntman aktiv an der Filmakademie.“ Dann nimmt er es lieber zurück: „sonst ruft Rezeption von der Filmakademie an und sagt, kommen Sie bitte morgen zur Prüfung.“ (Whisper)
 - [Ort] 1:59:35 – Wilhelmgalerie (Einkaufspassage), Läden bis 20 Uhr.
 - [Ort] 2:05:42 – Arsenalplatz, fünf Kinos, Schillerstraße (der junge Schiller lebte einige Jahre in Ludwigsburg).
 - [Ort] 2:06:37 – Weltgrößtes Sparschwein (Sparkasse, Rekord 2015): Adam wirft einen Euro ein, die Münze fährt mit einem Aufzug hoch. Adam hat noch südafrikanische Rand dabei.
@@ -94,21 +94,21 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Fakt] 2:26:28 – Sushi-Rekord: Am nächsten Abend sollen 68 Teller geschlagen werden, „unser dokumentierter Rekord“; Adam fastet dafür den ganzen Tag.
 - [Fakt] 2:27:35 – Adam pendelt nach eigener Aussage zwischen Krakau und [unverständlich], daher hat er zu Hause nichts zu essen.
 - [Fakt] 2:28:00 – Pizza: Adam heizt den Ofen immer vor, sobald feststeht, dass es Pizza gibt; Chat diskutiert, ob Vorheizen nötig ist.
-- [Brunnen] 2:28:16 – Chat (Holländer) erwähnt die Gemeinde Brunnen in Neuburg-Schrobenhausen.
+- [Brunnen] 2:28:16 – Zuschauer Schete spendet 3 Euro „für die Gemeinde Brunnen in Neuburg-Schrobenhausen“. Mitten in der Pizzafrage hat Adam gleich eine Verwendung: „Das hilft eine Schokopizza zu finanzieren, oder?“ – „Ja, sogar die Energiekosten.“ (Whisper)
 - [Gag] 2:29:02 – „Die Frage gebe ich gleich gerne weiter – von jemandem, der als Avatar einen Blackscreen hat.“
 - [Gag] 2:30:33 – Kindergag-Erklärung: „Wenn ihr ungefähr fünf Jahre alt wärt, so wie eine meiner 50 Halbschwestern, dann würde ich solche Gags machen.“
 - [Fakt] 2:33:00 – Adam beim Schminken: „Ich habe sehr lange Wimpern.“
-- [Gag] 2:33:48 – Chat (Kantholz): „Adam als Dragqueen.“
-- [Gag] 2:39:45 – „Schade, dass niemand gespendet hat – aber ihr müsst ja nicht spenden.“
-- [Gag] 2:41:12 – Running Gag: „Wann glaubst du, wirst du mal nach Siegen geschickt?“
-- [Gag] 2:41:28 – Chatvorschlag: Als Olivia Jones zum Karneval.
-- [Gag] 2:46:57 – Gepäck lässt Adam bei Zuschauern/Helfern; „ich habe ein Jetset-Leben, ich bin als Businessman aktiv“.
+- [Gag] 2:33:48 – Zuschauer Kantholz zu Adams Make-up: „Adam als Dragqueen?“ – „Nein, Kantholz als Kantholz.“ (Whisper)
+- [Gag] 2:39:45 – Ein Zuschauer, der sich „niemand“ nennt, spendet 3,33 Euro. Adam: „Schade, dass niemand gespendet hat. Aber ihr müsst ja nicht spenden.“ … „Wenn niemand spenden möchte, dann kann er das gerne machen.“ (Whisper)
+- [Gag] 2:41:12 – Running Gag: Adam lenkt sich beim Schminken mit Fragen aus dem Chat ab: „Wann glaubst du, wirst du mal nach Siegen geschickt?“ – „Ja, das ist wirklich die Frage.“ – „Was gibt's denn da?“ – „Ein Guide zum Beispiel.“ (Whisper)
+- [Gag] 2:41:28 – Zuschauer Moviebox über den geschminkten Adam: „Perücke auf, dann geht er als Olivia Jones auf dem Karneval durch.“ – „Kostüm kommt ja noch.“ (Whisper)
+- [Gag] 2:46:57 – Adam dankt Ice Dragon „für die Logistik“: Nach dem Nürnberg-Stream fuhr er am frühen Morgen nach Krakau und ließ sein Gepäck bei ihm. „Denn ich habe einen Jetset-Leben. Ich bin als Businessman aktiv“. (Whisper)
 - [Fakt] 2:47:38 – Zweimal in dieselbe Stadt geht, wenn die Spenden es so wollen, z. B. Bochum zweimal (nur nicht direkt hintereinander).
 - [Gag] 2:48:22 – „Dieser Stream hier, das ist Urlaub.“
-- [Gag] 2:48:34 – Gepäckablage im ICE: „Das ist mein Zentrallager Süddeutschland.“
+- [Gag] 2:48:34 – Der Chat ernennt Ice Dragon, der gerade Adams Koffer aufbewahrt hat: „Offizielles Gepäcklager bei Ice Dragon.“ – „Ja, es ist mein Zentrallager. Süddeutschland.“ (Whisper)
 - [Gag] 2:53:10 – Mit Hut: „Sehe ich nicht aus wie Zuhälter Number One?“
-- [Gag] 2:54:05 – Internationaler Flauschigkeitstag (am 23.): Adam hat ihn „am korrekten Tag“ gefeiert, „wir huldigen in Gemeinschaft weltweit der Flauschigkeit“, ca. 70 Beteiligte, erste Veranstaltung.
-- [Gag] 2:55:09 – Wenn Adam sich immer so schminken würde, „würden die Streams immer erst um 19 Uhr beginnen“.
+- [Gag] 2:54:05 – Den Internationalen Flauschigkeitstag am 23. hat Adam verpasst, im Robbenkostüm könnte er ihn „quasi nachfeiern“. Sabrina hat ihn „am korrekten Tag“ gefeiert: „Wir huldigen quasi in Gemeinschaft weltweit der Flauschigkeit.“ – „Wie viele Flauschigkeitsleute waren beteiligt?“ – „Ich weiß nicht, 70 oder so. Es war die erste Veranstaltung.“ (Whisper)
+- [Gag] 2:55:09 – Heiko im Chat: Würde Adam immer so herumlaufen, „dann würden die Streams immer erst um 19 Uhr beginnen“.
 - [Gag] 2:58:25 – Kegelrobben-Kostüm: „Ich hab das Gefühl, du willst mir eine Robbe aufbinden.“
 - [Mechanik] 3:03:20 – Kalender-Verlosung: Interessenten schreiben an Adams Mailadresse; bei mehreren Verlosung im nächsten Livestream, sonst wird gespendet.
 - [Gag] 3:04:31 – „Das hat mir gerade die Medienkommission auch bestätigt.“
@@ -124,14 +124,14 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Gag] 3:25:25 – Amanda: Ohrringe „günstig auf otto.de“, Clubkarte, „geben Sie mir Ihre Vorgesetzte“.
 - [Gag] 3:26:31 – Amanda: Ihr Parfum „hat mich noch niemals im Stich gelassen“.
 - [Mechanik] 3:27:01 – Battle-Rap-Themen aus dem Chat: Feminismus, Schminktipps, aussterbende Robben, flauschige Raupen; Beat ist das erste YouTube-Ergebnis.
-- [Gag] 3:32:39 – Rap-Spruch: „Das ist der Sound der Straße, Alter.“
+- [Gag] 3:32:39 – Zuschauer Schete lobt das Rap-Battle: „Das ist der Sound der Straße.“ Der Blick ist da schon beim Preisschild im Schaufenster: „Alter, das kostet 26 Euro.“ (Whisper)
 - [Gag] 3:39:33 – Gurkensalat-Rap (Thema von Rebecca): Gurkensalat, „der schmeckte wie …“, meldete sich die ganze Nacht.
 - [Ort] 3:42:20 – Abschluss im Flint (Bar mit DJ), Gäste dürfen Adam wegen Kostüm nicht erkennen.
 - [Mechanik] 3:52:14 – Die Hymne konnte wegen der Hintergrundmusik nicht gesungen werden; nächstes Mal soll „die Full-HD-Hymne“ gleich am Anfang kommen.
 - [Person] 3:52:28 – Dank an Malte fürs Moderieren, an Kameramann yakuno und an CF im Sprachstudio.
 - [Idee] Chatvorleser im Sprachstudio als Spielelement: Chat-Zeilen erreichen Adam nur über „Knopf im Ohr“ – bei WLAN-Verlust Durchsage „Sprachstudio verloren!“.
-- [Idee] Mechanik „Kamera zeigt Boden“: Beim Betreten von Privatbereichen wird der Bildschirm zum Bodenbild mit Geheimmusik (Brunnen-Rubrik-Parodie „nur Boden sichtbar“).
-- [Idee] BrunnenTV-Ursprung als Spielrubrik: Kommentar aus dem Off, nur Boden im Bild, „Staffelfinale“ als Bonuslevel.
+- [Idee] Mechanik „Kamera zeigt Boden“: Beim Betreten von Privatbereichen wird der Bildschirm zum Bodenbild mit Geheimmusik.
+- [Idee] BrunnenTV-Ursprung als Spielrubrik: Kommentar aus dem Off, nur der Brunnen im Bild, „Staffelfinale“ als Bonuslevel.
 - [Idee] Chatzeile „Wann wirst du mal nach Siegen geschickt?“ und „Bielefeld gibt es nicht“ als wiederkehrende Chat-Gags.
 
 ## Malente | 1.3.18 | komplette Aufzeichnung (lwxJ23KDycI, Stream 2018-03-01, hochgeladen 2018-03-27, video)

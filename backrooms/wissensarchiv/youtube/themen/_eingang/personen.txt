@@ -64,7 +64,7 @@ LGfQ7_gUVdw|2017-03-23|0:42|Person|Denise, bekannt aus Massengeschmack TV; Adam 
 LGfQ7_gUVdw|2017-03-23|6:47|Person|Die Regie machen wechselnde Leute, u. a. CF.
 LGfQ7_gUVdw|2017-03-23|9:44|Person|Die nach dem Ringtennisverein gefragte Person (nicht Denise) kommt aus Lübz in Mecklenburg-Vorpommern („da, wo das Bier herkommt“) und arbeitet bei der Stiftung Preußischer Kulturbesitz. Adam: „eines dieser ganzen Museen, wo wir am besten keine Drehanfrage stellen, weil wir dann rausgeschmissen werden, wenn wir damit fertig sind“.
 LGfQ7_gUVdw|2017-03-23|13:23|Person|An der Kamera: Tom.
-LGfQ7_gUVdw|2017-03-23|14:41|Person|Zuschauerin „Kapandra“: ihre Tochter hat Schwimmunterricht, deshalb verpasst sie den Anfang; Adam macht später extra für sie eine Zusammenfassung (57:40, 59:02).
+LGfQ7_gUVdw|2017-03-23|14:41|Person|Zuschauerin „Kappandra“: ihre Tochter hat Schwimmunterricht, deshalb verpasst sie den Anfang; Adam macht später extra für sie eine Zusammenfassung (57:40, 59:02).
 LGfQ7_gUVdw|2017-03-23|19:33|Person|Lars Golenia ist YouTuber; den Namen halten Leute für einen Künstlernamen, ist aber echt und selten.
 LGfQ7_gUVdw|2017-03-23|30:25|Person|Eine Frau sieht aus wie die „Rosenfrau vom letzten Mal“, läuft aber zu schnell weg, um „von uns eingefangen“ zu werden. Gleich danach lobt Adam jemand anderen: „eine sehr talentierte Sängerin“ hinter der Uhr, an der er vorhin schon vorbeigelaufen ist.
 LGfQ7_gUVdw|2017-03-23|41:16|Person|Straßen-YouTuber „Snape TV“ (Street-Prank/Street-Comedy, ca. 2200 Abos) taucht auf, Adam: „Das ist mehr als ich“; macht später eine Passanten-Umfrage im Stream.
@@ -180,7 +180,7 @@ XPobwL75B_Q|2017-07-13|35:17|Person|Gruß von „Marco“ (der originale Marco, 
 XPobwL75B_Q|2017-07-13|51:50|Person|„Dream Beats Bakery“ kommentierte ein Video.
 XPobwL75B_Q|2017-07-13|1:05:46|Person|Chatter Vasco und Heiko bekommen „einen Bonus“ für den richtigen Tipp.
 XPobwL75B_Q|2017-07-13|1:37:36|Person|Jugendliche Alina und Freund „Michi Schweißer“ (mit Doppel-s) wollen Instagram-Namen sagen. [Privatpersonen, nur neutral]
-XPobwL75B_Q|2017-07-13|2:20:47|Person|Spender: Crash85, Christian Steifen („netter Mann“), User „Düsseldorf ist doof“, Elforenz, Nusstulle, Ingo, Capandra, Kgah („Waschmaschinen leben länger mit Kgah“), Juhui, „Steffi Graf“, Meister Proper (12,12 €), Jonas, Nordlicht, Alexander (80 €), Sprechplanet (20 €), Kit, User „Max“ (30 €), Andrej Agassi (10,10 €), „Der Adamsapfel von Stuttgart“ (130 €), Überlänge (20 €), „CF stinkt“-Spender, „CF-New-X-Hasser“ (0,90 €), Kirzi. (Nicknames, nur als Fakt)
+XPobwL75B_Q|2017-07-13|2:20:47|Person|Spender: Crash85, Christian Steifen („netter Mann“), User „Düsseldorf ist doof“, Elforenz, Nusstulle, Ingo, Kappandra, Kgah („Waschmaschinen leben länger mit Kgah“), Juhui, „Steffi Graf“, Meister Proper (12,12 €), Jonas, Nordlicht, Alexander (80 €), Sprechplanet (20 €), Kit, User „Max“ (30 €), Andrej Agassi (10,10 €), „Der Adamsapfel von Stuttgart“ (130 €), Überlänge (20 €), „CF stinkt“-Spender, „CF-New-X-Hasser“ (0,90 €), Kirzi. (Nicknames, nur als Fakt)
 XPobwL75B_Q|2017-07-13|2:39:43|Person|Max plant mit Wohnmobil-Kumpel 3 Wochen / 4500 km durch Ost- und Nordeuropa (Berlin, Warschau, Baltikum, Danzig, Fähre Malmö, Kopenhagen, Flensburg, Hamburg); Kaliningrad-Visum 80 €, zu kompliziert. Chat fordert „drei Wochen Dauerstream“.
 XPobwL75B_Q|2017-07-13|3:27:13|Person|Chatter Elon (Elten) hat in zwei Stunden Geburtstag; Center Shocks gegen frankierten Rückumschlag.
 zpNCJGnCemE|2017-07-13|0:13|Person|Max, 26, lokaler Guide in Landshut; später erzählt er von geplanter Wohnwagenreise durch Ost-/Nordeuropa (15:35).
@@ -233,8 +233,8 @@ k_t2WNsJzYc|2017-08-24|0:12|Person|Zuschauer-Guide Jakob (aus der Innenstadt) be
 k_t2WNsJzYc|2017-08-24|1:12|Person|Running Gag Meister Proper: Adam gibt sich bei einer Passantin als „Meister Proper TV“ aus und schenkt ihr einen neuen Allzweckreiniger („wir stellen sicher, dass die Leute die neue Produkteinführung kennen“); im Tausch hätte er auch ihre Mütze genommen. Sie wirbt dafür für ihre eigene Tattoo-Messe.
 CwcATwClfWg|2017-08-31|5:50|Person|Spender-Nick „Hans Meiser Notruf“ spendet mehrfach für den Jadebusen; Adam will sich zu dessen Ehren am Wochenende Folgen von „Notruf“ ansehen (3:38:32).
 CwcATwClfWg|2017-08-31|28:09|Person|Zuschauer-Guide Malte: 25, wohnt seit zwei Monaten in Augsburg, wissenschaftlicher Mitarbeiter an der juristischen Fakultät (Strafrecht, Schwerpunkt Medizinstrafrecht, 1:21:59), studierte in Greifswald, stammt aus NRW zwischen Dortmund und Münster (2:50:46); wird den ganzen Abend „der Jurist“ genannt (2:23:31); hatte sich per E-Mail angemeldet (3:23:16); hatte früher einmal über 100 Euro für Greifswald gespendet. (Vermutlich Vorbild für „Walte“.)
-CwcATwClfWg|2017-08-31|37:13|Person|Kameramann Luigi (aus Bamberg, Werkunterricht 6. Klasse in Bamberg).
-CwcATwClfWg|2017-08-31|50:54|Person|Pilger auf dem Jakobsweg (seit 2004, Santiago de Compostela); Hape Kerkeling, Manuel Andrack erwähnt.
+CwcATwClfWg|2017-08-31|37:13|Person|Zuschauer Luigi H12 bietet im Chat an, zu Adam und Guide Malte zu stoßen. Später weist er den beiden per Chat den Weg über die Brücke (3:10:08). Kameramann ist an diesem Abend Ice Dragon.
+CwcATwClfWg|2017-08-31|50:54|Person|Der Passant, der Adam durch Bamberg begleitet, trifft sich gleich mit „Jakobsbrüdern“. Er ist schon zweimal den Jakobsweg gegangen: „nur 800 Kilometer“, von Frankreich aus über die Pyrenäen nach Santiago de Compostela. Hape Kerkeling und Manuel Andrack werden erwähnt. (Whisper)
 CwcATwClfWg|2017-08-31|1:16:46|Person|Meister Proper (Running Gag) spendet 5 Euro, damit Adam am Straßenrand Almosen sammelt; Diskussion, ob der „echte“ Meister Proper validiert werden muss (Fake-Accounts); spendet später 25 und 4 Euro für den Jadebusen (2:20:30, 3:20:26).
 CwcATwClfWg|2017-08-31|2:42:44|Person|Spender Chris („Spenden-Chris“); Verwechslung, weil mehrere Kameramänner Chris heißen.
 CwcATwClfWg|2017-08-31|3:21:12|Person|Chat lobt „Malte und seine Moderationskunst“; Malte stellt sich vor: „Willkommen bei Deutschlandtour 2017 mit Malte, live in HD“ (3:22:50).
@@ -296,9 +296,9 @@ fssRLdvwYOA|2018-01-11|1:13:27|Person|Patrick (Chat) fragt nach Teamspeak – Ad
 fssRLdvwYOA|2018-01-11|3:12:27|Person|User mit Nick "meine Mutter" hat gespendet.
 fssRLdvwYOA|2018-01-11|3:24:07|Person|Sofia (2 €), evtl. die Sofia, die damals in Ravensburg dabei war.
 fssRLdvwYOA|2018-01-11|3:37:10|Person|"Der Schmusekater" (Chat) fordert 16 Stunden Stream.
-2jat3eDIIN8|2018-01-18|1:02|Person|Kameramann extra gebucht, arbeitet sonst für große südafrikanische TV-Sender (spricht Afrikaans, 1:24:53); am Ende Dank an "Marios" für die Kamera (3:55:33).
+2jat3eDIIN8|2018-01-18|1:02|Person|Kameramann Marnus, extra gebucht: „Jetzt wirklich Selfie-Stick in Kapstadt. Nein, nein, das machen wir nicht.“ Er arbeitet sonst für große südafrikanische Fernsehsender, spricht Afrikaans (1:24:53) und bekommt am Ende seinen Dank (3:55:33). (Whisper)
 2jat3eDIIN8|2018-01-18|1:10|Person|Chat moderieren heute ehrenamtlich Malte und Christine.
-2jat3eDIIN8|2018-01-18|2:29|Person|Begleiterin (Name unverständlich), wohnt in Kapstadt, Sozialpädagogin, ca. 27, macht Freiwilligenarbeit; Niklas (3:17), deutscher Freiwilliger, seit 9,5 Monaten in Kapstadt, arbeitet halbtags an einer Schule, bleibt bis April. Privatpersonen: nur als Fakt.
+2jat3eDIIN8|2018-01-18|2:29|Person|Guide Cynthia, schon im Mai 2017 in Konstanz dabei, wohnt in Kapstadt, Sozialpädagogin, macht Freiwilligenarbeit; Niklas (3:17), deutscher Freiwilliger, seit 9,5 Monaten in Kapstadt, arbeitet halbtags an einer Schule, bleibt bis April. Privatpersonen: nur als Fakt.
 2jat3eDIIN8|2018-01-18|17:00|Person|Erwähnung von "Till" (gemeinsamer Bekannter aus früheren Streams) und einem Bekannten, der gerade in Thailand ist und im Hostel zuschaut.
 Z-eX-SwT8Is|2018-01-18/20|2:10|Person|Sitznachbar "Manfred" verwickelt Adam in Smalltalk: „Machen Sie auch Urlaub?“ – „Nein, ich mach was viel Geileres als Urlaub.“ / „Dann sind Sie ja Journalist, ge?“ – „Nein. Halt die Fresse.“ (Gespräch driftet in Politik ab: [kein Gag]; Spott über Mitreisende: [kein Gag])
 Z-eX-SwT8Is|2018-01-18/20|7:17|Person|Cynthia und Niklas begleiten den Hauptstream am Signal Hill.
@@ -326,8 +326,8 @@ yrzbjK958EI|2018-02-01||Person|12:09/14:02 – MrMonsterjamer bringt russische S
 xXCycYGhyCU|2018-02-01|1:23|Person|Lego-Fan mit über 100 Modellen; Modell ca. 100–120 Euro, Lego Architecture „Capitol“ (Washington), Anleitung mit kompletter Gebäudehistorie.
 9LlhMHVoA3c|2018-02-08|0:25|Person|Sabrina, Ortskundige aus Ludwigsburg, studiert Regie an der Filmakademie (8:35); erste Frage an sie: „Magst du gerne Äpfel?“
 lO2fVi53ztY|2018-02-08|1:07|Person|Chat-Moderatoren Malte und Eisdragon („Ehrenmänner“); neuer Kameramann yakuno („ein neuer Ehrenmann“, „Applaus an den neuen Kamera-Ehrenmann“).
-lO2fVi53ztY|2018-02-08|4:44|Person|Spender „Meister Proper“, der „nach Jahren noch vorbeikommt – aber heute kommt er wirklich“.
-lO2fVi53ztY|2018-02-08|1:49:43|Person|Chat: „Entdecke Wüstenrot“ – Gemeinde Wüstenrot lädt ihn ein; Christoph bietet eine Führung an. Seit dem Wüstenrot-Stream bekommt Adam Kommentare von „Dorfkindern“.
+lO2fVi53ztY|2018-02-08|4:44|Person|Über den Spender Meister Proper: „der übrigens nachher auch noch vorbeikommt. Das ist ein Running Gag, aber heute kommt er wirklich.“ Am Ende kommt im Flint wirklich jemand dazu (3:42:50), ob er es ist, sagt keiner. (Whisper)
+lO2fVi53ztY|2018-02-08|1:49:43|Person|Als „Entdecke Wüstenrot“ meldet sich im Chat offenbar die Gemeinde: „Hallo SkylineTV, du hast uns einige Zeit lang ein wenig langweilig in Szene gesetzt. Komm doch mal wieder vorbei und schau dir unseren neuen Imagefilm an.“ Christoph bietet eine Führung an. (Whisper)
 lO2fVi53ztY|2018-02-08|2:12:32|Person|Mister Monster Jam brachte russische Süßigkeiten mit (Schoko-„Pilze“).
 lO2fVi53ztY|2018-02-08|3:52:28|Person|Dank an Malte fürs Moderieren, an Kameramann yakuno und an CF im Sprachstudio.
 Lj-wsEu6bNQ|2018-02-15|0:12|Person|Guide Melle, Chanson-Sängerin („eine Berühmtheit“, letztes Konzert am Samstag zuvor, 10:56).
@@ -461,12 +461,12 @@ AaeHMPQrLnA|2018-10-04|0:13|Person|Malte (im Spiel „Walte“) als Begleiter, �
 IiaUppeq5as|2018-10-11|0:08|Person|Guide „Nussi“ / „Nussstulle“ (auch „Stulle“, „Schulle“), Zuschauer mit Geburtstag am Vortag.
 IiaUppeq5as|2018-10-11|2:13|Person|Malte spendet 10 Euro.
 IiaUppeq5as|2018-10-11|4:01|Person|Zuschauer trifft Adam zufällig am Limbecker Platz („gucke jeden Donnerstag deinen Stream“).
-IiaUppeq5as|2018-10-11|16:33|Person|Zuschauerin „Kapandra“ kommt spontan dazu.
+IiaUppeq5as|2018-10-11|16:33|Person|Zuschauerin „Kappandra“ kommt spontan dazu.
 DG3IfjUZakM|2018-10-18|0:36|Person|Begleiter Julian.
 DG3IfjUZakM|2018-10-18|2:31|Person|Fans aus München und Bremen (Karten ca. 400 Euro), Spekulation über Raabs Comeback/Überraschungsgast [echte Person].
 -h7CoEofYqk|2018-10-25|19:44|Person|Simon ist kein Mitspieler, sondern Zuschauer im Chat: „die Automaten triggern mich nur ein Spiel“. Zuschauer Capri warnt, „die Automaten sind Abzocke“. Adam wirft trotzdem Geld in den Mario-Greifautomaten: „Ne, Simon und ich, wir sehen das anders.“
 i4qDc0QIwm4|2018-11-08|0:16|Person|Begleiter Robin weist auf Pappkartons in Massen hin.
-i4qDc0QIwm4|2018-11-08|3:26|Person|Passant ist Synchronsprecher (Arztserie; Lippensynchronität, „nach zwei Stunden fertig statt nach acht“).
+i4qDc0QIwm4|2018-11-08|3:26|Person|Adam erzählt ein paar jungen Frauen, er sei Synchronsprecher, zuletzt in einer Arztserie. Weil dort offenbar alle Masken tragen, müsse man nicht auf die Lippen achten: „das heißt, wir sind nach zwei Stunden fertig statt nach acht“. Erfunden, das Fan-Wiki führt den Synchronsprecher in der Liste seiner erlogenen Berufe.
 i4qDc0QIwm4|2018-11-08|4:41|Person|Harald, Sammler, Musiker in Beatgruppen seit den 60ern, sammelte früher ca. 17.000 Schallplatten, bis seine Frau „das geht nicht mehr weiter“ sagte.
 i4qDc0QIwm4|2018-11-08|15:20|Person|Zuschauer, der heute zum ersten Mal eingeschaltet hat, wartet draußen; ein weiterer Zuschauer bringt Geschenk und Barspende; „die Gruppengröße nimmt Boyband-Ausmaße an“ (18:06).
 i4qDc0QIwm4|2018-11-08|17:04|Person|Chefredakteur eines Siegener Satire-Nachrichtenportals: Falschmeldung über die Schließung der City-Galerie wegen EU-Grenzwerten führte zu ca. 150 Anrufen.
@@ -475,7 +475,7 @@ DIw13cxysSs|2018-11-15|19:18|Person|Zwei Frauen, die Partys/Events veranstalten.
 PhPI5puqP5Q|2018-11-16|7:01|Person|Malte als „Ehrenkameramannfraumann“.
 QFg1HIviH9Q|2018-11-29|6:59|Person|Stammzuschauer („Fed United“ o. ä.) hat 200 (Einheiten/Euro, unklar) gespendet.
 QFg1HIviH9Q|2018-11-29|12:06|Person|Gründer eines neuen digitalen Radiosenders mit gläsernem Studio an der Celler Straße, 700–800 Hörer täglich.
-QFg1HIviH9Q|2018-11-29|13:48|Person|Zuschauer arbeitet halb in Frankreich in Museumslogistik (Security-Schichten im Louvre, Mona Lisa).
+QFg1HIviH9Q|2018-11-29|13:48|Person|Abends im Restaurant erzählt Adam, er lebe die Hälfte der Zeit in Frankreich und mache dort „Museumslogistik“: Er teile im Louvre die Schichten der Security ein, zum Beispiel bei der Mona Lisa. Erfunden, das Fan-Wiki führt den „Sicherheitsschicht-Einteiler im Louvre“ in der Liste seiner erlogenen Berufe.
 bk4vl75JaAY|2018-12-06|0:13|Person|Wolfgang „Wölfi“ Wendland, Sänger der Wattenscheider Band „Die Kassierer“ (echter Name); entgegen den Chat-Erwartungen nicht nackt: „ich laufe immer angezogen durch Wattenscheid“.
 f5Xm8FcgHcM|2018-12-13|2:34|Person|Weihnachtsmann am Markt (fest angestellt, eigenes Haus mit Kamin, Kinderbriefe, spielt ein kleines Instrument, Leute aus Ungarn/Spanien/Usbekistan sangen Lieder in ihrer Sprache).
 f5Xm8FcgHcM|2018-12-13|17:16|Person|Adam gibt sich bei Passanten als Radiosender „SkylineTV.fm“ aus: „wir spielen halt das Beste aus den 80er und 90ern, natürlich von heute, so wie jeder Radiosender“. Auf Nachfrage erfindet er fünf Kanäle, darunter „deutscher Hip-Hop 2“ und Klassik: „Und Klassik läuft am besten, das ist echt cool.“
@@ -917,7 +917,7 @@ DHseJozWKew|2024-12-05|9:00|Person|„Party Fibi“/Phibi, nominiert für einen 
 DHseJozWKew|2024-12-05|10:06|Person|Ronny Berger (blaue Brille, drei Klammern im Anzug, „Nachhaltigkeit“: Anzug wiederverwendet), in derselben Kategorie wie Phibi.
 DHseJozWKew|2024-12-05|10:30|Person|„Frau Sonja“ mit Glitzer-Outfit: „wenn ich mich schüttel, kommt kein Schweiß, sondern Glitzer“; nominiert für einen Kuscheltier-Clip.
 DHseJozWKew|2024-12-05|13:11|Person|Streamer im Ritterkostüm („für die Horde!“).
-DHseJozWKew|2024-12-05|14:03|Person|Max (Schradin) „jedes Jahr nur für den gratis Alkohol hier“, Fliege sitzt nicht.
+DHseJozWKew|2024-12-05|14:03|Person|Ein Gast namens Max (wohl nicht Max Schradin, der wird erst um 20:50 begrüßt): „Ja, ich bin einfach nur jedes Jahr für den Gratis-Alkohol hier.“ Seine Fliege ist noch „die vom letzten Jahr“. [kein Gag]
 DHseJozWKew|2024-12-05|15:07|Person|„Frau Milchbaum“; Antwort auf „wie aufgeregt?“ – „ich habe Durchfall“ (Scherz).
 DHseJozWKew|2024-12-05|18:54|Person|Papaplatte / „Papaplatte-Awards“ letztes Jahr (viele Preise gestapelt auf dem Tisch), Kevin (27:30) wünscht sich den Award „Bestes Duo mit Basti“ und gewinnt ihn (28:13).
 DHseJozWKew|2024-12-05|24:19|Person|Jemand im gleichen Anzug wie letztes Jahr, nominiert mit „Isa“ und für „Bester Versprecher“ („welcher Planet ist der Erde am nächsten – Anus“).

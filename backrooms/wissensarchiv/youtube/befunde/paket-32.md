@@ -126,17 +126,17 @@ kein Transkript (Zusammenfassung: myxxHMXZPEg). Laut Titel Stream am Jadebusen m
 
 ## Bamberg | 31.8.17 | komplette Aufzeichnung (CwcATwClfWg, Stream 2017-08-31, hochgeladen 2017-09-22, video, 3:53:42)
 https://youtu.be/CwcATwClfWg
-Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert für nur 36 Euro. Adam soll 15 Fakten über Bamberg von 15 verschiedenen Passanten sammeln, wird von Zuschauer-Guide Malte (Jurist) begleitet, macht Prank-Anrufe ("Ich brauche ganz dringend eine Ente"), zeigt den Nachbericht zur Lüneburger Hotel-Eskalation, ruft eine Frau am Jadebusen an und endet in der Kneipenmeile Sandstraße mit Zombie-Cocktails und Feuerwerk.
+Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert für nur 36,56 Euro. Adam soll 15 Fakten über Bamberg von 15 verschiedenen Passanten sammeln, wird von Zuschauer-Guide Malte (Jurist) begleitet, macht Prank-Anrufe ("Ich brauche ganz dringend eine Ente"), zeigt den Nachbericht zur Lüneburger Hotel-Eskalation, ruft eine Frau am Jadebusen an und endet in der Kneipenmeile Sandstraße mit Zombie-Cocktails und Feuerwerk.
 - [Gag] 0:24 – Begrüßung „Willkommen bei SkylineTV live“ bei „super Wetter“ (Regen); Moderation Christine, Sprachstudio dabei.
 - [Fakt] 0:48 – Die ersten zwei Stunden filmt Adam selbst, ab 20 Uhr ein ehrenamtlicher Kameramann; ein professioneller Kameramann kostet ca. 400 Euro (1:00:52).
-- [Mechanik] 1:05 – Bamberg wurde für nur 36 Euro ersteigert („da hat wohl der eine oder andere nicht mitgerechnet“); Ortsabstimmung läuft bis 21 Uhr und verlängert sich um 5 Minuten bei Spenden kurz vor Schluss (2:31:13); am Ende gewinnt eine Stadt „ganz knapp mit 8 Cent“ (3:46:15).
+- [Mechanik] 1:05 – Bamberg wurde für nur 36,56 Euro ersteigert („da hat wohl der eine oder andere nicht mitgerechnet“), laut Wiki die niedrigste Siegersumme seit Einführung der kumulierten Gebote. Die neue Ortsabstimmung läuft bis 21 Uhr und verlängert sich um 5 Minuten bei Spenden kurz vor Schluss (2:31:13). Zeitweise trennen die Orte „ganz knapp“ 8 Cent (3:46:15), am Ende gewinnt laut Wiki der Jadebusen mit 335,12 Euro vor Lübeck mit 333,00 Euro.
 - [Fakt] 1:55 – Regenschirm aus einem Euro-Laden in Buxtehude (ca. 3 Euro); Hemd in Deutschland produziert (aus Hessen).
 - [Mechanik] 3:22 – Challenge: Ein User zahlt 15 Euro, wenn Adam 15 Fakten über Bamberg von 15 verschiedenen Passanten sammelt; Regel-Diskussion im Chat („nach Fakten fragen, aber nicht nach dem Fakt nachfragen“, 25:04); am Ende geschafft, 15 Euro per PayPal (3:43:50).
 - [Gag] 5:33 – Adam hasst es, wenn Leute „zum Döner“ sagen und den Laden meinen – der Döner muss ja erst produziert werden.
 - [Person] 5:50 – Spender-Nick „Hans Meiser Notruf“ spendet mehrfach für den Jadebusen; Adam will sich zu dessen Ehren am Wochenende Folgen von „Notruf“ ansehen (3:38:32).
 - [Fakt] 9:23 – Fakt: Die Bamberger Altstadt ist UNESCO-Weltkulturerbe; ca. 70.000 Einwohner (9:42); Vorwahl 0951 (19:54); größte Brauereidichte (18:34).
 - [Fakt] 9:08 – Adams Handydisplay ist kaputt; Handy (Huawei, seit Februar, 16 GB) will er wieder loswerden (3:08:00).
-- [Mechanik] 11:46 – Chat fragt, ob Moderatorin Christine den Regen verwarnen kann; Adam: in den Regeln stehe, dass man nicht regnen darf.
+- [Mechanik] 11:46 – Ein Zuschauer fragt, ob Moderatorin Christine den Regen verwarnen und bei Wiederholung rauswerfen kann. Adam: „Ich wäre dafür. Habe ich es in den Regeln schon geschrieben, dass man nicht regnen darf?“ (Whisper)
 - [Fakt] 13:06 – Auf Twitch hätte er evtl. mehr Erfolg; eine teurere Box könnte 3-4 Plattformen gleichzeitig bedienen; YouTube ist der primäre Chat (15:50).
 - [Mechanik] 15:01 – „Stalking-Karte“ auf der Homepage, auf der man live sieht, wo Adam gerade ist.
 - [Gag] 17:45 – „Kommt keiner, kommt einfach gar keiner, alles schon dicht hier in Bamberg.“
@@ -146,13 +146,13 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Fakt] 30:49 – Adams Brille ist relativ neu (ca. ein halbes Jahr); Witz über eine Optiker-Werbekampagne [kein Gag als Marke].
 - [Gag] 32:41 – Adams Trick: Bei Stadtführungen (macht er auch in Frankfurt) von hinten langsam annähern, um 180 Grad drehen und schon ist man mitten in der Gruppe.
 - [Fakt] 34:17 – Adam ist Nichtraucher (auch 2:59:38, „kann aber jederzeit anfangen“).
-- [Person] 37:13 – Kameramann Luigi (aus Bamberg, Werkunterricht 6. Klasse in Bamberg).
-- [Fakt] 40:05 – Eine Passantin mit Staatsexamen (Volljuristin, Medienrecht) wird zur Hotel-Eskalation befragt („Hotelzimmer zu 95 Prozent ordnungsgemäß gereinigt“).
+- [Person] 37:13 – Zuschauer Luigi H12 bietet im Chat an, zu Adam und Guide Malte zu stoßen. Später weist er den beiden per Chat den Weg über die Brücke (3:10:08). Kameramann ist an diesem Abend Ice Dragon.
+- [Fakt] 40:05 – Guide Malte hat ein Staatsexamen, für den Anwaltsberuf braucht man zwei, und schreibt gerade an seiner Doktorarbeit: „Deshalb bin ich so halber.“ Adam fragt ihn gleich zur Hotel-Eskalation von Lüneburg aus. (Whisper)
 - [Ort] 43:35 – Parallelen Bamberg-Rom (sieben Hügel); Rauchbier/Festbier „Schlenkerla“ (44:35); Klein-Venedig (46:03); Altes Rathaus mitten im Fluss, entstanden aus Streit zwischen Bischof und Bürgerschaft (47:59); Dom, Domplatz; Brücke mit Liebesschlössern (1:51:27).
-- [Person] 50:54 – Pilger auf dem Jakobsweg (seit 2004, Santiago de Compostela); Hape Kerkeling, Manuel Andrack erwähnt.
-- [Mechanik] 56:01 – 53 Euro für Augsburg (frühere Augsburg-Folge war „ins Wasser gefallen“); Gebote für Jadebusen (führt lange), Lübeck (Chris 50 Euro), Twistringen, Emskirchen, Hagia Sophia/Istanbul (2 Euro), Krakau, Göppingen, Mannheim, Duisburg-Marxloh, Hamburg Universität, Grönland; Spender-Nicks wie „Steffi Graf“ (50 Euro), „Boris Becker Insolvenzverwaltung“ (14 Euro), „Anton Schlecker“, „Yoko Ono“, „Nadja Abd el Farrag“, „Holger K. Superstar“, „Brille Fielmann“.
-- [Fakt] 1:03:25 – Adam: „Trauergottesdienste sind das letzte Tabu bei SkylineTV“ – wird das gebrochen, beendet er den Stream [kein Gag]; Adam hat katholischen Background (1:06:05).
-- [Fakt] 1:09:32 – Adam würde gerne mal länger als bis 22 Uhr streamen, Rekordversuch (z. B. Auto-Anfassen-Gewinnspiel); Gebot „24 Stunden live Tennis Adam gegen jeden“ (2:15:05) und „großes SkylineTV-live-Beachvolleyball-Turnier mit Adam“ (1:13:02).
+- [Person] 50:54 – Der Passant, der Adam durch Bamberg begleitet, trifft sich gleich mit „Jakobsbrüdern“. Er ist schon zweimal den Jakobsweg gegangen: „nur 800 Kilometer“, von Frankreich aus über die Pyrenäen nach Santiago de Compostela. Hape Kerkeling und Manuel Andrack werden erwähnt. (Whisper)
+- [Mechanik] 56:01 – 3,51 Euro für Augsburg mit Malte als Guide (frühere Augsburg-Folge war „ins Wasser gefallen“); Gebote für Jadebusen (führt lange), Lübeck (Chris 50 Euro), Twistringen, Emskirchen, Hagia Sophia/Istanbul (2 Euro), Krakau, Göppingen, Mannheim, Duisburg-Marxloh, Hamburg Universität, Grönland; Spender-Nicks wie „Steffi Graf“ (50 Euro), „Boris Becker Insolvenzverwaltung“ (14 Euro), „Anton Schlecker“, „Yoko Ono“, „Nadja Abd el Farrag“, „Holger K. Superstar“, „Brille Fielmann“.
+- [Fakt] 1:03:25 – Adam über gefilmte Kirchen: „Ich glaube, Trauerdienste ist das letzte Tabu hier im Rahmen von SkylineTV. Wenn das gebrochen wird, dann müsste ich den Stream beenden.“ Er hat einen katholischen Hintergrund (1:06:05). (Whisper) [kein Gag]
+- [Fakt] 1:09:32 – Adam würde gerne mal länger als bis 22 Uhr streamen und dabei einen Rekord versuchen, zum Beispiel im Dauertennis: „24 Stunden Live-Tennis“, Adam gegen seine Zuschauer, „jeder kann vorbeikommen“ (2:15:05). Auf der Spendenliste steht auch „Das große SkylineTV LIVE Beach-Fleetball-Turnier mit Adam und Vivi“ (1:13:02). (Whisper)
 - [Mechanik] 1:11:42 – Auslandsorte haben bis nächste Woche sehr hohe Mindestpreise; danach günstiger, weil Adam dann ein Wochenende Zeit hat (Flugpreise); wenn ein Ort nicht machbar ist, muss er notfalls absagen.
 - [Fakt] 1:14:30 – Adam schaut Videos und seine eigenen Chat-Replays mit 1,5- bis 2-facher Geschwindigkeit; danach reden ihm normale Menschen viel zu langsam (Wortlaut unklar).
 - [Person] 1:16:46 – Meister Proper (Running Gag) spendet 5 Euro, damit Adam am Straßenrand Almosen sammelt; Diskussion, ob der „echte“ Meister Proper validiert werden muss (Fake-Accounts); spendet später 25 und 4 Euro für den Jadebusen (2:20:30, 3:20:26).
@@ -160,24 +160,24 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Gag] 1:28:16 – Prank-Anruf in einem geschlossenen Laden: „Ich brauche ganz dringend eine Ente!“ (aus dem Schaufenster), bietet 20, dann 30 Euro; danach Jagd nach einem offenen Laden – in Bayern schließt fast alles um 20 Uhr; Ente evtl. in der (Not-)Apotheke (1:54:16) oder im China-Restaurant (1:37:22).
 - [Fakt] 1:22:31 – Jurist erklärt Diebstahl vs. Unterschlagung, Telefonterror § 238 StGB (1:29:21), Einwilligung beim Filmen (1:40:06), Panoramarecht (1:48:07), Urheberrecht 70 Jahre nach dem Tod (1:43:01).
 - [Gag] 1:47:18 – Witz: Anwaltsrechnung mit Betreff „Rechtscheck Sendung SkylineTV vom Donnerstag“.
-- [Fakt] 1:45:23 – Ohne teure Technik (ca. 4000 Euro Equipment, auf das er spart) dauert jeder Kamera-/Quellwechsel 2 Minuten; 300 Euro Spendengeld für Surfstick-Zubehör (1:50:54).
+- [Fakt] 1:45:23 – Ohne teure Technik (ca. 4000 Euro Equipment, auf das er spart) dauert jeder Kamera-/Quellwechsel 2 Minuten; 300 Euro Spendengeld flossen in ein Mikrofon nur für den Selfie-Stick (1:50:54).
 - [Gag] 1:55:56 – „Du bist ein Ehrenmann, weil du ein ehrenamtlicher Mann bist“ (zum Kameramann).
 - [Gag] 1:59:15 – Nachbericht Lüneburg-Hotel-Eskalation (Video-Beitrag): Adam stand um 7 Uhr auf zum Putzen, Fugen/Leisten 45 Minuten, Handtuch stark beschmutzt, Trinkgeld für das Putzpersonal; Checkout mit Herzklopfen, aber keine Rechnung, Kreditkarte nach zwei Wochen unbelastet; Zuschauer Chris spendete gezielt für die Hotel-Eskalation mehr als den Stundenlohn einer Reinigungskraft – „deshalb werde ich zukünftig weitere Wohnobjekte mit Farbbeuteln beschmutzen – es ist alles nur Satire“.
 - [Brunnen] 2:08:13 – Nach gut zwei Stunden haben sie immer noch keinen Brunnen in Bamberg gesehen; Adam will die Leute nach Brunnen fragen (Wortlaut unklar).
-- [Fakt] 2:09:03 – Selbstbeschreibung: „SkylineTV ist eine vielfältige Reiseshow mit vielen informativen Elementen“; typischer Ablauf wie in Buxtehude: seriöses Gespräch mit einem Opa aus dem Seniorenheim, danach Flunkyball.
-- [Mechanik] 2:11:21 – Zuschauerrekord-Feier bei ca. 238 Zuschauern geplant (Wunderkerzen); Diskussion über einen Namen für die Zuschauer-Community (u. a. „Partypeople“, Transkript unklar, evtl. „Eskalanten“).
+- [Fakt] 2:09:03 – Selbstbeschreibung: „SkylineTV ist eine vielfältige Reiseshow mit vielen informativen Elementen“; typischer Ablauf wie in Buxtehude: seriöses Gespräch mit einem Opa aus dem Seniorenheim, danach Fletball.
+- [Mechanik] 2:11:21 – Bei 238 Zuschauern sollen Wunderkerzen brennen. Dabei suchen Adam und Malte einen Namen für die Zuschauer: Zur Wahl stehen „Wölkchen“, „Eskalatoren“ und „Adams Äpfel“, denn „Partypeople“ sei kein richtiger Name. (Whisper)
 - [Gag] 2:13:01 – „Geldgeber“ als Premium-Nutzer-Stufe der Zuschauer.
 - [Brunnen] 2:23:47 – BrunnenTV am nicht beleuchteten Brunnen: Erklärung „unser kleiner Insider BrunnenTV funktioniert so, dass ich jedes Mal einen Brunnen ansage bzw. komisch kommentiere, man sieht immer nur den Brunnen, und findige Zuschauer stellen das auf den YouTube-Kanal BrunnenTV“; Kommentar „der Frühling ist vorbei, der Sommer bald vorbei“; Werbespruch-Parodie „mittendrin statt nur dabei“ (2:24:53).
 - [Brunnen] 2:25:01 – Adams Lieblingsbrunnen: „der mit den schönen Achseln der Mädchen“ (Bezug Lüneburg); Sprachstudio merkt an, dass im Winter die Brunnen abgeschaltet werden – BrunnenTV soll trotzdem weitergehen (2:25:50).
 - [Brunnen] 2:27:13 – „Stein in den Brunnen werfen“ ist ein SkylineTV-Klassiker, der fortgeführt werden soll.
 - [Mechanik] 2:27:22 – Inoffizielle Telegram-Gruppe der Zuschauer (unmoderiert, Adam liest ca. zweimal pro Woche mit); auch WhatsApp-Gruppe (3:26:38).
 - [Mechanik] 2:28:28 – Winter-Pläne: Weihnachtsmärkte als Orte (z. B. „Emskirchen (Weihnachtsmarkt)“), 5-Euro-Glühwein-Spenden, Spielhallen, Indoor-Soccer.
-- [Gag] 2:31:03 – Spontananruf bei einer Frau am Jadebusen aus dem Telefonbuch („Mein Name ist Adam Wolke …“), Frage nach Strand; sie erklärt geduldig Watt und Sandstrand. Kommentar: „Also ich hätte aber nach fünf Sekunden aufgelegt.“ Adam: „Ja, ich habe ja auch ein bisschen mit ihr geflirtet.“ Später: Die Telefon-Frau hat tatsächlich 50 Euro gespendet (3:37:50).
+- [Gag] 2:31:03 – Spontananruf bei einer Frau am Jadebusen aus dem Telefonbuch („Mein Name ist Adam Wolke …“), Frage nach Strand; sie erklärt geduldig Watt und Sandstrand. Kommentar: „Also ich hätte aber nach fünf Sekunden aufgelegt.“ Adam: „Ja, ich habe ja auch ein bisschen mit ihr geflirtet.“ Später spendet jemand unter dem Namen der „Telefonfrau vom Jadebusen“ 50 Euro für Lübeck (3:37:50).
 - [Gag] 2:37:18 – Adam ist stolz, „keinen einzigen Jadebusen-Witz“ gemacht zu haben.
 - [Mechanik] 2:38:15 – Chat-Challenge: Zuschauer schicken ihrem zweitletzten Messenger-Kontakt ohne Vorwarnung „War der Typ nicht neulich bei dir? Der geht jetzt live durch die Stadt und macht irgendwas“ plus Stream-Link und posten Screenshots der Reaktionen; wer keinen Messenger hat, spielt Snake.
-- [Gag] 2:42:06 – „Herzlich willkommen bei SkylineTV, heute unser Bahnexperte Adam“.
+- [Gag] 2:42:06 – Malte als Ansager: „Herzlich willkommen bei BahnTV. Heute unser Bahnexperte Adam Wolke, der einmal in seinem Leben Bahn gefahren ist.“ (Whisper)
 - [Person] 2:42:44 – Spender Chris („Spenden-Chris“); Verwechslung, weil mehrere Kameramänner Chris heißen.
-- [Fakt] 2:44:55 – Adam arbeitet aktuell drei Tage pro Woche am Projekt (vor vier Wochen zwei); Arbeit = Stadt recherchieren, programmieren (PHP).
+- [Fakt] 2:44:55 – Adam arbeitet aktuell drei Tage pro Woche am Projekt (kurz davor einige Wochen lang nur zwei, „dann hat man es gleich gemerkt“); Arbeit = Stadt recherchieren, programmieren (PHP).
 - [Fakt] 2:45:48 – Google in den USA hat bei Google Maps nur 4,1 von 5 Sternen; in Krakau fand Adam eine automatisch falsch übersetzte Friseurbewertung.
 - [Fakt] 2:49:30 – SkylineTV LIVE war noch nie in Sachsen-Anhalt, Schleswig-Holstein, Bremen, Brandenburg (Stand 3:38:16); bisher in 12 von 16 Bundesländern, über 1000 Gespräche geführt, über 2000 YouTube-Abonnenten (3:44:16).
 - [Fakt] 2:51:35 – Spender-Nick nach einem verstorbenen Politiker [kein Gag, Politik].
@@ -190,10 +190,10 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Ort] 3:13:07 – Kaiserin Kunigunde, Bistum Bamberg als „Fakt“.
 - [Mechanik] 3:14:27 – Chris spendiert Zombie-Cocktails; Adam meint, er schmecke den Alkohol nicht raus; Chat: „Adam verträgt nichts“ (3:27:34).
 - [Person] 3:21:12 – Chat lobt „Malte und seine Moderationskunst“; Malte stellt sich vor: „Willkommen bei Deutschlandtour 2017 mit Malte, live in HD“ (3:22:50).
-- [Fakt] 3:28:36 – Zugbuchung wurde nach Abbruch zweimal 5 Euro teurer.
+- [Fakt] 3:28:36 – Malte über seine Bahnfahrt nach Bamberg: Er musste die Buchung abbrechen, beim zweiten Versuch war die Fahrt „auf einmal fünf Euro teurer“. (Whisper)
 - [Gag] 3:29:42 – Strichliste-Idee: der erste Stream, in dem niemand fragt „Ist das fürs Fernsehen?“.
 - [Fakt] 3:32:11 – Aufzeichnungen erscheinen inzwischen erst nach über einer Woche (früher am nächsten Tag); Chat für die Aufzeichnung zu zensieren dauert 5-6 Stunden, das neue Chat-Replay-Tool soll das automatisieren.
-- [Fakt] 3:41:20 – Adam fährt am nächsten Tag nach Augsburg (Termin).
+- [Fakt] 3:41:20 – Malte wollte ursprünglich am nächsten Tag über Berlin weiter nach Greifswald. Weil er noch einen Termin in Augsburg hat, muss er erst dorthin zurück. (Whisper)
 - [Gag] 3:41:50 – Selbstvorstellung bei Passantinnen: „Mein Name ist Adam Wolke … ich mache komische lustige Livestreams auf YouTube, jeden Donnerstag in einer anderen Stadt, die Leute stimmen ab … live is life.“
 - [Fakt] 3:42:45 – Fakt: In Bamberg 9 angestammte, realistisch 11 Brauereien; früher gab es das „Bierdiplom“ (an einem Tag zehn Bier à halber Liter mit Stempeln der Brauereien), dazu Stufen „Doktor“ (mit Schnaps) und „Professor“ (mit Bockbier).
 - [Gag] 3:47:08 – Abschluss mit „Feuerwerks-Eskalation“ in der Sandstraße für ca. 223 Zuschauer.

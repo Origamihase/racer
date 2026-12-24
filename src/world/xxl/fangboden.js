@@ -386,12 +386,11 @@ vec4 cwFang(inout vec4 w, inout vec3 n) {
 }
 `;
 // Tiefe: die ferne Ebene (z = w, Tiefe 1 wie nach dem Löschen). Mit der Tiefenprüfung LessEqual besteht er so nur, wo
-// noch nichts gezeichnet ist: Der Himmel schreibt keine Tiefe und löscht sie nach sich (sky.js), die Welt schreibt
-// ihre. Nur was mit Versatz nach hinten liegt (Boden, Bankette), kann flach von der Seite gesehen selbst an der fernen
-// Ebene klemmen; das markiert die Schablone (ground.js STENCIL_BACK). Ein Bildpunkt der Welt bleibt also immer, was er
-// war; gezeichnet wird nur, wo sonst der Himmel stünde. Und gerechnet nur dort: Wo die Welt liegt, verwirft die
-// Grafikkarte ihn vor dem Fragment-Shader (frühe Tiefen- und Schablonenprüfung; er schreibt weder Tiefe noch
-// Schablone noch gl_FragDepth).
+// noch nichts gezeichnet ist: Der Himmel schreibt keine Tiefe (sky.js), die Welt schreibt ihre. Nur was mit Versatz
+// nach hinten liegt (Boden, Bankette), kann flach von der Seite gesehen selbst an der fernen Ebene klemmen; das markiert
+// die Schablone (ground.js STENCIL_BACK). Ein Bildpunkt der Welt bleibt also immer, was er war; gezeichnet wird nur, wo
+// sonst der Himmel stünde. Und gerechnet nur dort: Wo die Welt liegt, verwirft die Grafikkarte ihn vor dem
+// Fragment-Shader (frühe Tiefen- und Schablonenprüfung; er schreibt weder Tiefe noch Schablone noch gl_FragDepth).
 const PROJECTED = 'gl_Position = projectionMatrix * mvPosition;';
 // (ein Feld ohne Falte in Sicht: hinter die ferne Ebene, das Dreieck fällt beim Zuschneiden weg)
 const FANG_FAR = '\ngl_Position.z = gl_Position.w;\nif (cwFangKeep < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);';

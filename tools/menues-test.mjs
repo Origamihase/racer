@@ -78,8 +78,9 @@ const realKeys = new Set([...Object.keys(ACTIONS), FULLSCREEN_KEY].map(keyName))
 const realPad = new Set([...Object.keys(PAD_BUTTONS).map((i) => padName(+i)), ...PAD_DRIVE.gas.map(padName), ...PAD_DRIVE.brake.map(padName), '✚', '←', '→']);
 if (PAD_DRIVE.stick === 0 || PAD_DRIVE.stick === 2) realPad.add(PAD_DRIVE.stick === 0 ? 'Linker Stick' : 'Rechter Stick');
 // Touch: die Knöpfe der Liste, Lenken und Pedale und Dinge, die es im Spiel wirklich gibt (Quelle geprüft)
-const realTouch = new Set([...TOUCH_BUTTONS.map((t) => touchOf(t.action)), ...Object.keys(AKTIONEN).map(touchOf), ...Object.values(TOUCH_LABELS), '⛶ im Menü', '✕ am Tipp', '📻 in der Pause']);
+const realTouch = new Set([...TOUCH_BUTTONS.map((t) => touchOf(t.action)), ...Object.keys(AKTIONEN).map(touchOf), ...Object.values(TOUCH_LABELS), '⛶ im Menü', '✕ am Tipp', '📻 im Menü']);
 ok(/radioLabel\(\), 'radio'/.test(src('src/ui/menus.js')), 'Radio-Knopf 📻 in der Pause fehlt');
+ok(/radioKnopf\(menu\)/.test(src('src/ui/menus.js')), 'Radio-Knopf 📻 im Titel fehlt');
 // fullscreenchange schreibt nur die Vollbild-Knöpfe um, nicht das Radio daneben (sonst zweimal „Vollbild beenden“, 27.11.)
 ok(/onFullscreenChange\([\s\S]{0,300}querySelectorAll\('\.fs-btn\[data-action="vollbild"\]'\)/.test(src('src/ui/menus.js')), 'Vollbild-Wechsel benennt auch das Radio um');
 ok(/⛶/.test(src('src/ui/fullscreen.js')) && /fs-btn/.test(src('src/ui/menus.js')), 'Vollbild-Knopf ⛶ im Menü fehlt');
@@ -458,7 +459,9 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
 {
   const m = src('src/ui/menus.js');
   ok(FEEDBACK.url === 'https://github.com/Origamihase/racer/issues/new', `Feedback: falsche Adresse ${FEEDBACK.url}`);
-  ok(/GitHub/.test(FEEDBACK.hint) && /sendet nichts/.test(FEEDBACK.hint) && FEEDBACK.hint.length <= 50, `Feedback: Hinweis „${FEEDBACK.hint}“`);
+  // (der erste Teil steht immer da, der zweite, wo Platz ist: in der Pause und im Titel quer auf dem Handy)
+  const hinweis = FEEDBACK.hint + FEEDBACK.mehr;
+  ok(/GitHub/.test(FEEDBACK.hint) && /sendet nichts/.test(hinweis) && hinweis.length <= 50, `Feedback: Hinweis „${hinweis}“`);
   const fn = m.slice(m.indexOf('function feedbackLink('), m.indexOf('\n}\n', m.indexOf('function feedbackLink(')));
   ok(/a\.href = FEEDBACK\.url;/.test(fn) && /a\.target = '_blank';/.test(fn) && /a\.rel = 'noopener';/.test(fn), 'Feedback: kein Link in neuem Tab mit noopener');
   ok(/el\('a', 'btn feedback'/.test(fn), 'Feedback: kein .btn (Tastatur und Gamepad erreichen ihn nicht)');
@@ -1201,8 +1204,9 @@ let credits;
     const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, album: { save, pics: {}, tab: 'folgen' } })[n] ?? null;
     const h = {
       action: (a) => tat.push(a), buy: (id) => (tat.push('buy ' + id), true), setting: (k) => tat.push('setting ' + k), resetSave: () => tat.push('reset'),
-      dataFor: daten, radioLabel: () => '📻 Radio',
+      dataFor: daten, radioLabel: () => '📻 Radio', radioStand: () => radioStand,
     };
+    let radioStand = { text: 'aus', an: false };
     const m = new Menus(body, h);
     ok(typeof klickHoerer === 'function', 'Menus: kein Klick-Hörer am Menü');
     let t = 10_000;
@@ -1244,14 +1248,35 @@ let credits;
       }
     }
     ok(gezaehlt > 200, `Doppelklick-Prüfung: nur ${gezaehlt} Klicks`);
-    // ein Knopf, der stehen bleibt: Ein Doppelklick aufs Radio schaltet zweimal weiter
-    m.hide();
-    m.show('pause', g);
-    tat.length = 0;
-    const radio = knoepfe('pause').find((b) => b.dataset.action === 'radio');
-    klick(radio, 1);
-    klick(radio, 2);
-    ok(tat.join() === 'radio,radio', `Pause: Doppelklick aufs Radio wirkt ${tat.length}× (${tat.join(', ')})`);
+    // ein Knopf, der stehen bleibt: Ein Doppelklick aufs Radio schaltet zweimal weiter, in der Pause wie im Titel
+    for (const wo of ['pause', 'title']) {
+      m.hide();
+      m.show(wo, daten(wo));
+      tat.length = 0;
+      t += 2000;
+      const radio = knoepfe(wo).filter((b) => b.dataset.action === 'radio');
+      ok(radio.length === 1, `${wo}: ${radio.length} Knöpfe fürs Radio`);
+      klick(radio[0], 1);
+      klick(radio[0], 2);
+      ok(tat.join() === 'radio,radio', `${wo}: Doppelklick aufs Radio wirkt ${tat.length}× (${tat.join(', ')})`);
+    }
+    // Der Knopf „📻 Radio“ im Titel (der Eigentümer, 24.12.2026: „Das Hauptmenü (das bei Spielstart) könnte noch einen
+    // Knopf für das Radio vertragen“) steht in der Liste vor „Feedback“ und sagt, was läuft: gleich beim Öffnen und nach
+    // jedem Wechsel (Menus.radioZeile, gerufen aus radio.onChange, siehe radio-test). Blau nur, solange etwas läuft
+    for (const [text, an] of [['aus', false], ['JAM FM · sucht …', true], ['JAM FM', true], ['JAM FM · kein Empfang', false], ['Bananensaft Boost', true], ['aus', false]]) {
+      radioStand = { text, an };
+      for (const wie of ['nach dem Wechsel', 'neu geöffnet']) {
+        if (wie === 'neu geöffnet') {
+          m.hide();
+          m.show('title', save);
+        } else m.radioZeile();
+        const liste = m.screens.title.querySelectorAll('.title-card .menu .btn');
+        const nr = liste.findIndex((b) => b.dataset.action === 'radio');
+        const zeile = liste[nr]?.querySelectorAll('.radio-stand') ?? [];
+        ok(nr > 0 && liste[nr + 1]?.classList.contains('feedback') && /^📻 Radio/.test(liste[nr].textContent), `Titel: „📻 Radio“ steht nicht vor „Feedback“ (${liste.map((b) => b.textContent).join(' · ')})`);
+        ok(zeile.length === 1 && zeile[0].textContent === text && zeile[0].classList.contains('an') === an, `Titel, ${wie}: unter „Radio“ steht „${zeile[0]?.textContent}“ (${zeile[0]?.className}) statt „${text}“`);
+      }
+    }
   } finally {
     fd.Knoten.prototype.addEventListener = keep.ael;
     Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });

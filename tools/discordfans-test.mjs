@@ -23,7 +23,7 @@ const ok = (cond, msg) => {
   }
 };
 
-// ihre Worte, wie sie im Discord stehen (Bildschirmfotos des Eigentümers, 19. und 23.12.2026)
+// ihre Worte, wie sie im Discord stehen (Bildschirmfotos des Eigentümers, 19., 23. und 24.12.2026)
 const HUT = '𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘';
 const WOERTLICH = {
   [HUT]: 'Ich ziehe meinen imaginären Hut vor deiner Leistung🫂🫂🫂',
@@ -32,6 +32,7 @@ const WOERTLICH = {
   'marionm-g': 'Wie genial! Richtig witzig 😄',
   Selinach1999_: 'des spiel istgut',
   moonshiner1949: 'und macht süchtig xd',
+  Beathlin: 'Ich bin begeistert von der Liebe zum Detail ❤️',
 };
 const original = [...DISCORD_ANTWORTEN, ...DISCORD_VIPS.filter((a) => a.wann)];
 ok(nameBreak(HUT) === HUT && HUT.normalize('NFKC') === 'Nocthoris', 'Der Anzeigename im Chat ist nicht vollständig');
@@ -218,7 +219,7 @@ for (const name of ALLE) {
 
 // im Spiel: der gewürfelte Name zuerst, dann erst die Fans (sonst verschiebt sich der Zufall des Streams)
 const stream = readFileSync(new URL('../src/game/parts/stream.js', import.meta.url), 'utf8');
-ok(/const name = viewerName\(\);\s*return g\.stamm\.donor\(\) \|\| g\.discord\?\.gibt\('spende'\) \|\| name;/.test(stream), 'Spende: Name nicht zuerst gewürfelt');
+ok(/const name = viewerName\(\);\s*return g\.stamm\.donor\(name\) \|\| g\.discord\?\.gibt\('spende'\) \|\| name;/.test(stream), 'Spende: Name nicht zuerst gewürfelt');
 ok(/const roll = viewerName\(\);\s*(?:\/\/.*\s*)*const name = this\.einmalig\(this\.discord\?\.gibt\('vip'\) \|\| roll, this\.fans\.vips\);/.test(stream), 'VIP: Name nicht zuerst gewürfelt');
 ok(/let name = viewerName\(\);[\s\S]{0,900}this\.discord\?\.gibt\(gift \? 'gift' : 'sub'\)/.test(stream), 'Abo: Name nicht zuerst gewürfelt');
 

@@ -5,7 +5,7 @@ import { setzeEin } from './ortsform.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 import { nickZu, NICK_TEILE } from './data-nicks.js';
 import { CHAT_MEHR } from './data-chat.js';
-import { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, MEGAFON } from './data-funde.js';
+import { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, MITLEID_CHAT, MEGAFON } from './data-funde.js';
 
 // Der Name des Spiels ist „Mini Adam – Navi ferngesteuert BrunnenTV XXL“ (GAME_NAME: Über das Spiel, Seitentitel und
 // README sagen es so). Auf dem Titelbildschirm steht er unter dem großen „Mini Adam“: GAME_SUBTITLE, dahinter GAME_XXL
@@ -536,12 +536,20 @@ export const GAGS = {
   // „Mitleidskauf“: Hält Mini Adam im Ort vor einem kleinen Laden, kauft er dort eine Kleinigkeit. laeden: je Laden
   // des Baukastens (und der Weihnachtsmarkt) [wo, was (data-funde.js EINKAEUFE, eines davon), Preis von … bis (Euro), wenn
   // dort keiner steht] – kurz, der Hinweis am Rand nennt beides (streamgags-test: nie länger als der längste Hinweis, den
-  // die Prüfung der freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, chat freut sich (auf dem
-  // Weihnachtsmarkt data-weihnachtsmarkt.js MARKT_KAUF)
+  // die Prüfung der freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, dann feiert ihn der Chat wie den Ruf
+  // „Schöner Brunnen!“ (gags.js jubel; der Eigentümer, 24.12.2026: „muss die Stimmung des Chats genauso hoch wie bei
+  // Brunnen TV“): Er ruft ihn aus (ruf) und jubelt (chat, dazu im Laden laden und auf dem Weihnachtsmarkt
+  // data-weihnachtsmarkt.js MARKT_KAUF). Dort drängt er schon vor dem Bezahlen (vor). Dass der Chat „Mitleidskauf“ ruft,
+  // hat Adam in Texas erzählt (data-funde.js MITLEID_CHAT, dort auch die Quellen der Zitate)
   mitleid: {
     laeden: Object.fromEntries(Object.entries(LAEDEN).map(([laden, [wo, preis]]) => [laden, [wo, EINKAEUFE.filter((e) => e.laden === laden), preis]])),
-    chat: ['Mitleidskauf! 🛍️', 'Adam unterstützt die kleinen Läden ❤', 'Der Laden freut sich 😊', 'Ehrenmann, kauft im Ort ein 🛍️',
-      'Mitleidskauf, wie im Stream 😂', 'Lokal einkaufen, Herr Adam 👏'],
+    vor: [...MITLEID_CHAT.filter((e) => e.wann === 'vor').map((e) => e.t), 'Mitleidskauf, Mitleidskauf, Mitleidskauf! 🛍️', 'Bitte ein Mitleidskauf! 🛍️🙏',
+      'Kauf was! Kauf was! 🛍️😂', 'Ich rieche einen Mitleidskauf 👀🛍️', 'Da kann man doch nicht einfach vorbeigehen 🥺🛍️', 'Nimm was mit, Mini Adam! ❤🛍️'],
+    ruf: ['Mitleidskauf! 🛍️', 'MITLEIDSKAUF! 🛍️❤', 'MITLEIDSKAUF!!! 🥳🛍️', 'Mitleidskauf! Mitleidskauf! 🛍️', 'mitleidskauuuuf 🛍️🥳', 'MITLEIDSKAUF 👏👏👏'],
+    chat: [...MITLEID_CHAT.filter((e) => !e.wann).map((e) => e.t), 'Mitleidskauf, wie im Stream 😂', 'Bester Mitleidskauf! 🛍️❤', 'Mitleidskauf des Jahres 🏆🛍️',
+      'Mehr Mitleidskäufe!!! 🛍️🥳', 'Ich bin nur wegen der Mitleidskäufe hier 🛍️😂', 'Gänsehaut beim Mitleidskauf 😍🛍️', 'Clip it! 🎬🛍️',
+      'Applaus für Mini Adam! 👏👏👏🛍️', 'So viel Herz für so wenig Geld ❤', 'Da geht einem das Herz auf ❤🛍️', '🛍️❤🛍️'],
+    laden: ['Adam unterstützt die kleinen Läden ❤', 'Der Laden freut sich 😊', 'Ehrenmann, kauft im Ort ein 🛍️', 'Lokal einkaufen, Herr Adam 👏'],
   },
   // „Mysteryboxen“: Ein Zuschauer schenkt eine (James nennt ihn im Chat); am Rand oben wackelt sie, dann springt sie
   // auf (inhalt: Fundstücke aus data-funde.js, kurz wie jeder Hinweis am Rand; art sound bimmelt (Konfetti nicht mehr:
@@ -621,7 +629,7 @@ export const CHAT = {
     '[ort] Welche Farbe hat die Bank hier?', '[ort] Gibt es hier einen Ringtennis-Verein?',
     '[ab linkszu] Schön rechts bleiben, links kostet extra 😅', 'Sprachstudio, wie ist der Akkustand? 🔋',
     'Wann kommt Meister Pünktlich?', 'Walte Walte Walte Walte Walte', 'Erzähl mal die Raab-Story!',
-    '[netz] Selbst aus der Pampa in Full HD 😍', 'Elsa ❤🐟', '[ziel] BrunnenTV wann?', 'Bananensaft-Pause? 🍌',
+    '[netz land] Selbst aus der Pampa in Full HD 😍', 'Elsa ❤🐟', '[ziel] BrunnenTV wann?', 'Bananensaft-Pause? 🍌',
     'Kappandramäßige Zusammenfassung bitte, bin grad erst rein',
     '[ab netz] Wir sind auf der Autobahn und streamen in Full HD! 🎶',
     '[offen] Adam ist dort, wo ihr ihn hinschickt. Also: wohin? 🧭',
@@ -631,7 +639,7 @@ export const CHAT = {
     '[ab] Autopilot an? Den lässt Adam doch oft fahren 😄',
     '[laden] Laden wie beim ersten Navi-Stream 2021 in Erlensee ⚡',
     '[ort] Nils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
-    'Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
+    '[wagen] Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
     '[ort] Falsche Bude? 😂', '[ziel] Wer hat das Navi so eingestellt', 'Adam, schreib mal eine Zahl in den Chat',
     'Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
     'Bin grad rein. Ist das live? … steht ja auf der Kappe 😅',
@@ -697,9 +705,9 @@ export const CHAT = {
   ],
   // im Regen ist der Chat besonders gesprächig
   rain: ['Morgen soll es regnen. Als Kind dachte ich, das ist eine Pflicht 🌧',
-    'Regenschirm festhalten, wie damals in Gifhorn ☂️', 'Regen in Full HD 🌧', 'Der Wischer hat Lampenfieber',
+    'Regenschirm festhalten, wie damals in Gifhorn ☂️', 'Regen in Full HD 🌧', '[wagen] Der Wischer hat Lampenfieber',
     'Aquarium in Full HD 🐟', 'Bei dem Regen würde ich auch im Tesla übernachten, wie Adam ☔',
-    'Wisch! … oder auch nicht 😂', 'Wischwasser noch voll? Sonst lernt Mini Adam gleich Wischwasser kennen 🧴'],
+    '[wagen] Wisch! … oder auch nicht 😂', 'Wischwasser noch voll? Sonst lernt Mini Adam gleich Wischwasser kennen 🧴'],
   // jemand ist zum ersten Mal da und stellt sich vor – das Sprachstudio begrüßt ihn dann mit Namen (studio.js update)
   newViewer: ['Hallo! Bin zum ersten Mal hier 👋', 'Hallo Chat, ich wurde geboren 👶',
     'Hi, bin neu. Warum fährt da ein Plüschmann? 😄', 'Moin aus {city}! Was sind das alles für Insider hier? 😅',
@@ -907,8 +915,8 @@ export const CHAT = {
     'Mods, sichert den Clip!', 'Schon wieder?! 😂', 'Fahrschule Mini Adam, Kapitel Einfädeln', 'Ich brauch einen Bananensaft 🍌'],
   // acht Sekunden nach einem Schauer (Game.updateWeather)
   // (ohne Sonne: Es kann Nacht sein)
-  rainEnd: ['Endlich trocken 🙌', 'Regen vorbei!', 'Der Wischer hat sich erholt'],
-  rainStart: ['Regen 🌧', 'Jetzt wird es spannend', 'Wischer.exe reagiert nicht', 'Auto-Wischer (Beta) 😂',
+  rainEnd: ['Endlich trocken 🙌', 'Regen vorbei!', '[wagen] Der Wischer hat sich erholt'],
+  rainStart: ['Regen 🌧', 'Jetzt wird es spannend', '[wagen] Wischer.exe reagiert nicht', '[wagen] Auto-Wischer (Beta) 😂',
     'Der Herr mit den Schirmen freut sich', 'Regen! Jetzt wird der Chat wach', 'Alle ans Fenster, es regnet 👀'],
   wiper: ['Der Wischer zuckt wieder 😂', 'Der Wischer wischt nicht, der winkt nur', 'Software-Update wann?',
     'Das ist kein Bug, das ist ein Feature', 'Wischer-Firmware 0.1 Beta', 'Mach doch einfach manuell!', 'Der Wischer ist schüchtern',
@@ -1436,10 +1444,12 @@ export const STUDIO = {
       spur: ['Die linke Spur kam gut an.', 'Wer die linke Spur gespendet hat, ist sehr zufrieden.'],
       gebot: ['Das große Gebot ist Gesprächsthema.', 'So ein Gebot sieht man nicht alle Tage.'],
       spass: ['Die Aktionen sorgen für Stimmung.', 'Es wird viel gelacht.'],
-      regen: ['Der Regen macht sie munter.', 'Der Wischer hat inzwischen einen Fanclub.'],
+      regen: ['[regen] Der Regen macht sie munter.', 'Der Wischer hat inzwischen einen Fanclub.'],
       rekord: ['Der Zuschauerrekord beflügelt sie.', 'So viele waren lange nicht dabei.'],
       job: ['Die erledigte Challenge feiern sie noch.', 'Die eingelöste Challenge kam richtig gut an.'],
       brunnen: ['Die Folge BrunnenTV wirkt noch nach.', 'Alle schwärmen noch vom schönen Brunnen.', 'BrunnenTV hat sie glücklich gemacht.'],
+      automat: ['Automaten-TV wirkt noch nach.', 'Alle schwärmen noch vom Kaugummiautomaten.', 'Automaten-TV hat sie glücklich gemacht.'],
+      einkauf: ['Der Mitleidskauf wirkt noch nach.', 'Alle schwärmen noch vom Mitleidskauf.', 'So ein Mitleidskauf geht ihnen ans Herz.'],
     },
     down: {
       blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],
@@ -1453,7 +1463,7 @@ export const STUDIO = {
         'Ein Stein würde gegen uns das Schneckenrennen gewinnen, schreiben sie.', 'Die Dampflok im Harz wäre auch nicht langsamer, sagen sie.',
         'Einer schreibt schon: langweiligster Stream ever.', 'Die Ersten empfehlen schon die Zusammenfassung.'],
       stau: ['Die wollen, dass du überholst.', 'Das Kennzeichen vor uns kennen sie inzwischen auswendig.', 'Der Vordermann hat im Chat schon einen Spitznamen.'],
-      spur: ['Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
+      spur: ['[links] Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
       funkloch: ['Das Funkloch hat Nerven gekostet.', 'Sie hatten kurz kein Bild und sehr viele Fragen.',
         'Beim Funkloch haben alle F geschrieben, das wirkt noch nach.'],
       verpasst: ['Dem verpassten Ziel winken sie noch hinterher.', 'Die Ausfahrt von eben lässt sie nicht los.'],

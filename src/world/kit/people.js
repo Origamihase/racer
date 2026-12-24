@@ -1,15 +1,15 @@
 // Stadt-Baukasten, Teil Menschen: wen es im Ort gibt, in welchen Haltungen, dazu Hund, Tauben, Rad und Gitarrenkoffer.
 // Name = Art_Haltung, z. B. 'oma_sit'. Ein Plan (layout.js) stellt sie hin wie jeden anderen Baustein, gezeichnet werden sie
 // aber nicht von hier: Der Ort nimmt sie aus dem Plan und lässt sie leben (leben.js), jeden mit eigener Kleidung. Was hier
-// gebaut wird, ist dieselbe Figur (figur.js, garderobe.js) in einer festen Haltung (haltung.js): für Prüfstände, für Walte
-// hinter dem Zielbrunnen und für alles, was ohne leben.js auskommt.
+// gebaut wird, ist dieselbe Figur (figur.js, garderobe.js) in einer festen Haltung (haltung.js), für Prüfstände und alles,
+// was ohne leben.js auskommt. Dazu die Steckbriefe der beiden, die eine Szene stellt: Walte und der Hausmeister von La Famila.
 // Oberteil im Eimer T (Instanzfarbe), alles andere in F, Schilder in G. Ursprung: Boden zwischen den Füßen (sitzend:
 // Boden unter der Hüfte, die Sitzfläche liegt in 0,475 m Höhe wie bei der Bank), Blick nach +z.
-import { CITY, PAL, makeKit, Bau } from './citycore.js';
+import { CITY, PAL, makeKit } from './citycore.js';
 import { FIGUR } from '../../curve.js';
 import { bike } from './parts.js';
 import { masse } from './mensch.js';
-import { FACH, GELENK, armNetz, figurNetz, gelenkig, koerper } from './figur.js';
+import { FACH, GELENK, figurNetz, gelenkig, koerper } from './figur.js';
 import * as HA from './haltung.js';
 import { faecher } from './garderobe.js';
 import { besetze, stellung, stelleAuf, TUT } from './leben.js';
@@ -109,7 +109,8 @@ function setzeAuf(b, look, G, { nur = null, tint = FACH.oben } = {}) {
       }
       for (const [key, idx] of listen) {
         const f = key >> 1;
-        (f === tint ? b.T : b.F).mesh(P, N, idx, f === tint ? 0xffffff : farben[f], key & 1 ? { flat: true } : undefined, null, t.k);
+        // (umlauf: Das Netz läuft schon richtig herum, figur.js drei. Am flach geschlossenen Ärmel sagt eine Ecke allein nichts)
+        (f === tint ? b.T : b.F).mesh(P, N, idx, f === tint ? 0xffffff : farben[f], { umlauf: true, flat: key % 2 === 1 }, null, t.k);
       }
     }
   }, FIGUR);
@@ -154,63 +155,34 @@ for (const [haltung, key] of Object.entries(SIGNS)) {
   defs['tafel_' + haltung] = { ...STEHT, kind: 'part', make: (b) => (tafel(b, key), { w: 0.86, d: 0.03, h: 0.54 }) };
 }
 
-/** Jemand mit eigenem Steckbrief, den keine Zufallswahl unter die Leute mischt: eigene Art (kind), feste Kleidung. */
-function einzeln(kind, K, haltung, tint, look, stell) {
-  const dims = { ...platz(K, haltung), pose: haltung, person: kind };
-  return {
-    ...STEHT, kind, tints: [tint], dims,
-    make(b) {
-      const w = { look, K: koerper(look), gross: 1, seed: 1 };
-      stelle(b, w, (h) => stell(h, w.K));
-      return dims;
-    },
-  };
-}
-// Walte (Memes, „Wo ist Walte?“): versteckt sich in manchen Folgen hinter dem Zielbrunnen und filmt mit dem Handy – gelbe
-// Mütze, grüne Jacke. Der Ort baut ihn als verstecktes Stück (city.js group.walte), das nur BrunnenTV zeigt (scenes/tv.js)
-defs.walte = einzeln('walte', { hut: 0.12 }, 'film', 0x2f8f5b, {
+// --- Einzelne -------------------------------------------------------------------------------------------------------
+// Mit eigenem Steckbrief, keine Zufallswahl mischt sie unter die Leute. Gezeichnet werden sie für sich (leben.js
+// einzelnerRaten), denn eine Szene stellt sie, nicht der Ort.
+/**
+ * Walte (Memes, „Wo ist Walte?“): versteckt sich in manchen Folgen hinter dem Zielbrunnen und filmt mit dem Handy – gelbe
+ * Mütze, grüne Jacke. Im Plan steht sein Baustein, zu sehen ist er nur in BrunnenTV (city.js group.walte, scenes/tv.js).
+ */
+export const WALTE = {
   s: 1, statur: 1, art: 'm', haar: 'kurz', hut: 'muetze', oben: 'jacke', unten: 'hose', schuh: 'sneaker', telefon: true,
-  farben: { haut: SKIN[1], haar: CITY.hair[1], hut: 0xf2c230, hut2: PAL.frame, zweit: PAL.frame, hose: 0x5a5f69, schuh: CITY.woodDark },
-}, (h) => HA.filmen(HA.stehen(h, 1.3, 1, { neugier: 0.15 }), 1.3, 1, 1));
+  farben: { oben: 0x2f8f5b, haut: SKIN[1], haar: CITY.hair[1], hut: 0xf2c230, hut2: PAL.frame, zweit: PAL.frame, hose: 0x5a5f69, schuh: CITY.woodDark },
+};
+/** So steht er zur Zeit t da und filmt. */
+export const filmt = (h, t) => HA.filmen(HA.stehen(h, t, 1, { neugier: 0.15 }), t, 1, 1);
+const PLATZ = { ...platz({ hut: 0.12 }, 'film'), pose: 'film', person: 'walte' };
+defs.walte = {
+  ...STEHT, kind: 'walte', tints: [WALTE.farben.oben], dims: PLATZ,
+  make: (b) => (stelle(b, { look: WALTE, K: koerper(WALTE), gross: 1, seed: 1 }, (h) => filmt(h, 1.3)), PLATZ),
+};
 
 /**
  * Der Hausmeister von La Famila (Wunsch des Eigentümers, 22.12.2026; world/xxl/lafamila.js): Blaumann, Schiebermütze und
  * Schürze („Ich kenne Hausmeister … auch immer so eine Schürze“, youtu.be/pybrIitrUk8?t=4428). Eine freundliche
- * Spielfigur, kein Abbild: Der echte ist eine Privatperson. Seine Arme bewegt die Welt (armGeometries).
+ * Spielfigur, kein Abbild: Der echte ist eine Privatperson.
  */
-export const HAUSMEISTER = { tint: 0x2f6fc0, skin: SKIN[1], s: 1.08, statur: 1.12 };
-const BLAUMANN = {
-  s: HAUSMEISTER.s, statur: HAUSMEISTER.statur, art: 'm', bauch: 0.4, haar: 'kurz', bart: 'schnauz', braue: 0.16, hut: 'schieber', oben: 'uniform', unten: 'hose', schuh: 'schuh', schuerze: true, arme: false,
-  farben: { haut: HAUSMEISTER.skin, haar: 0x9a9a96, hut: 0x5f6670, hose: 0x2b4f86, schuh: CITY.woodDark, schuerze: 0xd8c79c },
+export const HAUSMEISTER = {
+  s: 1.08, statur: 1.12, art: 'm', bauch: 0.4, haar: 'kurz', bart: 'schnauz', braue: 0.16, hut: 'schieber', oben: 'uniform', unten: 'hose', schuh: 'schuh', schuerze: true,
+  farben: { oben: 0x2f6fc0, haut: SKIN[1], haar: 0x9a9a96, hut: 0x5f6670, hose: 0x2b4f86, schuh: CITY.woodDark, schuerze: 0xd8c79c },
 };
-defs.hausmeister = einzeln('hausmeister', { ...HAUSMEISTER, hut: 0.08 }, 'stand', HAUSMEISTER.tint, BLAUMANN, (h) => HA.ruhe(h));
-
-let armGeos = null;
-/**
- * Ein Arm (Erwachsener) hängt am Schultergelenk im Ursprung gestreckt nach unten (−y): Ärmel und Hand, weiß für die
- * Instanzfarbe. Größe und Schulter je Figur: armMass.
- */
-export function armGeometries() {
-  if (armGeos) return armGeos;
-  const { teil: t, fuss } = armNetz({ art: 'm', oben: 'uniform' });
-  const P = new Float64Array(t.n * 3);
-  for (const [g, von, bis] of t.zuege) for (let e = von; e < bis; e++) for (let a = 0; a < 3; a++) P[e * 3 + a] = t.p[e * 3 + a] + t.fuss[g][a] - fuss[a];
-  const stueck = (aermel) => {
-    // weich wie die Figur, ohne Schatten am Boden (der Ursprung ist die Schulter)
-    const b = new Bau({ fuss: 0 });
-    const idx = [];
-    for (let i = 0; i < t.i.length; i += 3) if ((t.f[t.i[i]] === FACH.oben) === aermel) idx.push(t.i[i], t.i[i + 1], t.i[i + 2]);
-    b.organisch(() => b.T.mesh(P, t.nn, idx, 0xffffff, undefined, null, t.k), FIGUR);
-    return b.done({}).tint;
-  };
-  return (armGeos = { sleeve: stueck(true), hand: stueck(false) });
-}
-/** Schultergelenk (x, y) des Hausmeisters und Maßstab k seines Arms gegenüber armGeometries. */
-export function armMass(p) {
-  const K = koerper({ ...BLAUMANN, s: p.s, statur: p.statur });
-  const h = HA.ruhe(HA.neueHaltung());
-  return { x: K.schulterX, y: K.yS + h[HA.H.py] * HA.beinMass(K), k: K.arm / koerper({}).arm };
-}
 
 // --- Begleiter: eigene kleine Bausteine, ihr Platz neben der Figur steht in info.at (in Figur-Koordinaten) -------------
 defs.dog = {

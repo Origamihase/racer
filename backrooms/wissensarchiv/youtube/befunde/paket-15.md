@@ -294,7 +294,7 @@ Kurzinhalt: Vierstündiger Feiertags-Stream (Fronleichnam) in Koblenz mit Guide 
 - [Fakt] 1:29:28 – Interview-Quote in Koblenz 0 % (0 von 2).
 - [Person] 1:31:03–1:36:02 – Ausführliche Frau-L.-Anekdote (Lehrerin, „Sehr gut“-Strichliste nach Rüge der Rektorin) [kein Gag: Privatperson].
 - [Gag] 1:32:14 – Adam stolpert über das Wort soll: „Morgen soll es regnen. Da habe ich früher als Kind immer gedacht, es ist eine Pflicht.“ Genauso, wenn es irgendwo das beste Eis geben soll: „Als wenn das eine Verpflichtung wäre, weil der Laden einfach schweineteuer ist oder so.“
-- [Gag] 1:36:19 – Chat: „Adam schafft es niemals, richtig ein Eis zu essen.“
+- [Gag] 1:36:19 – Chat: „Adam schafft es niemals, richtig ein Eis zu essen.“ Adam: „Wieso? Ich drehe das halt.“
 - [Fakt] 1:37:40–1:40:10 – Durchsage-Spam „187“ (Polizeicode für Mord, Rap-Insider) [kein Gag: Gewalt].
 - [Fakt] 1:43:44 – Die Stimme von Adams Durchsage-Mutter ist „eine richtig polnische Stimme“. Adam hat ihr über Buchstabenkombinationen „antrainiert“, dass sie deutsche Laute richtig spricht; eine normale polnische Computerstimme würde daraus „großer Unfug“ machen.
 - [Gag] 1:49:33 – Kinderstimme: „Hallo Onkel Adam. Die Erwachsenen sagen immer ganz böse Sachen. Ich nicht, ich möchte dich ganz feste in den Arm nehmen … ich hab dich ganz doll lieb – Eskalieren nicht vergessen!“

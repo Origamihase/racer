@@ -1059,8 +1059,8 @@ export class Course {
 
   /**
    * Hat sich am Trip etwas geändert (neue Abschnitte, neues Ziel), werden Entwürfe, die mit einer Vorhersage der
-   * Fortsetzung gemacht wurden, neu angesehen. Stimmt die Vorhersage nicht mehr und hat der Spieler die Bögen des
-   * Abschnitts noch nicht erreicht, wird er neu entworfen, mit allem, was auf ihm aufbaut (fill blendet über).
+   * Fortsetzung gemacht wurden, neu angesehen. Stimmt die Vorhersage nicht mehr, wird der Abschnitt mit allem,
+   * was auf ihm aufbaut, bis zum Beginn der Bögen neu entworfen, auf Landstraßen nur bis in Sichtweite.
    */
   refresh(trip, s) {
     if (trip.version === this.tripVer && trip.policy === this.tripPol) return;
@@ -1072,7 +1072,14 @@ export class Course {
       const L = path.sections;
       for (let i = 0; i < L.length; i++) {
         const p = this.cache.get(L[i]);
-        if (!p || !p.guess || s >= L[i].s0 + p.calm[0]) continue;
+        if (!p || !p.guess) continue;
+        // Auf Landstraßen fließt der Abzweig am nächsten Knoten schon in die Bögen davor ein.
+        // Liegen sie in Sichtweite, bleiben sie stehen. Sonst zieht ein Gebot den ganzen Ort zur
+        // Seite, während der Wagen geradeaus fährt (B254 vor Fulda, Ziel Alsfeld). Der folgende
+        // Abschnitt übernimmt die restliche Drehung wie bei einem Gebot mitten in der Kurve.
+        // Zubringer und Verbindungsfahrbahnen müssen den Wagen noch zur Auffahrt ausrichten.
+        const sichtbar = L[i].kind === 'land' ? BLEND_NEAR : 0;
+        if (s + sichtbar >= L[i].s0 + p.calm[0]) continue;
         const h = pl.nextHead(L[i], trip, path);
         const g = p.guess.h;
         if (h === g || (h !== null && g !== null && Math.abs(wrap(h - g)) < 1e-6)) continue;

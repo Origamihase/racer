@@ -35,7 +35,7 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Ort] 13:23 – Polizeiauto fährt auf den Straßenbahnschienen, „das machen die in Frankfurt auch ganz gerne“.
 - [Mechanik] 14:02 – Pseudo-Gebot: Zuschauer Massenkritik würde 10 € spenden, wenn Tim im Mülleimer nach Essen sucht (Anspielung auf die Bochum-Folge).
 - [Mechanik] 14:25 – Aufzeichnung immer freitags 22 Uhr, dazu eine 10-Minuten-Highlight-Fassung, „damit jeder ins Wochenende starten kann und nicht das Gefühl hat, er wurde hintergangen“.
-- [Person] 14:41 – Zuschauerin „Kapandra“: ihre Tochter hat Schwimmunterricht, deshalb verpasst sie den Anfang; Adam macht später extra für sie eine Zusammenfassung (57:40, 59:02).
+- [Person] 14:41 – Zuschauerin „Kappandra“: ihre Tochter hat Schwimmunterricht, deshalb verpasst sie den Anfang; Adam macht später extra für sie eine Zusammenfassung (57:40, 59:02).
 - [Gag] 15:12 – Begrüßungsritual: „Hallo Party People, Copyright bei Adam Wolke, Copyright bei CF“; wer es weiter aufgreift, muss sein eigenes Copyright anhängen („Schachtelsätze“).
 - [Gag] 15:34 – Chat einblenden: Adam spielt mit den Chat-Bällen („kleiner Lars-Ball … abgefeuert, so bin ich, hart aber gerecht“).
 - [Gag] 15:57 – 1 € für Bielefeld: „gibt's eh gar nicht“; er würde trotzdem hinfahren, weil dort eine Bekannte wohnt, die ihm Geld schuldet.
@@ -88,8 +88,8 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Mechanik] 57:56 – 20 € von Herbert G. für Zwickau („auch so ein Schlawiner, der immer wieder mit am Ball ist“).
 - [Gag] 58:20 – Lars: „Ich bin immer positiv drauf“, Adam: „Das macht das Licht, wie bei den Rocket Beans“; für Presseschlau sei Lars „immer höchst professionell geschminkt“.
 - [Gag] 58:53 – Wie man Adam erreicht: „per Fax“.
-- [Mechanik] 59:02 – Zusammenfassung für Kapandra: Stream donnerstags 18–22 Uhr (wie bei der Tour Januar/Februar), Freitag 22 Uhr 10-Minuten-Zusammenfassung plus komplette Aufzeichnung, wechselnde Regie, Impro-Spiele, aktuelle Themen; Gebote bis 21 Uhr mit 5-Minuten-Verlängerung; in Deutschland ab 0 €, andere Länder mit festen Mindestbeträgen.
-- [Gag] 1:00:41 – Tipp an Kapandra: Babyphone umgekehrt zum Stream legen, damit sie im Kinderzimmer mithören kann; sonst gibt es eine neue Zusammenfassung „in dreifacher Geschwindigkeit“.
+- [Mechanik] 59:02 – Zusammenfassung für Kappandra: Stream donnerstags 18–22 Uhr (wie bei der Tour Januar/Februar), Freitag 22 Uhr 10-Minuten-Zusammenfassung plus komplette Aufzeichnung, wechselnde Regie, Impro-Spiele, aktuelle Themen; Gebote bis 21 Uhr mit 5-Minuten-Verlängerung; in Deutschland ab 0 €, andere Länder mit festen Mindestbeträgen.
+- [Gag] 1:00:41 – Tipp an Kappandra: Babyphone umgekehrt zum Stream legen, damit sie im Kinderzimmer mithören kann; sonst gibt es eine neue Zusammenfassung „in dreifacher Geschwindigkeit“.
 - [Mechanik] 1:01:12 – Impro-Spiel „Ja genau“: Abwechselnd wird eine Geschichte erzählt, jeder Satz beginnt mit „Ja genau“ und bestätigt den anderen; die Kulisse darf einbezogen werden. Adam hat Lars eine 15-seitige PDF dazu geschickt.
 - [Gag] 1:02:08 – „Wahnsinn, dieser Wolkenkratzer, seit wann steht der eigentlich da?“
 - [Gag] 1:03:00 – „Jedes Mädchen, das mir gerne seine Nummer zukommen lassen möchte, einfach per E-Mail.“
@@ -163,7 +163,7 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Mechanik] 2:27:31 – Mindestgebot gegen München: 50,01 €; auch Rheinland, Hannover und Saunaclubs sind möglich, „dann gucken wir, was sich logistisch durchsetzen lässt“. Bei Empfangszweifeln: erst Geld schicken, notfalls Nachbarstadt, vorher Datentest per Facebook-Live („ich liebe Datentests“).
 - [Gag] 2:29:18 – „Der zweite Aufnahmeleiter, 12 Leute, sitzen alle auf der Rückbank.“ / 2:31:00: „Das Auto steht, die Kulissen werden nur vorbeigeschoben, aufwendige Greenscreen-Technologie.“
 - [Ort] 2:29:26 – „Hier ist die Mauer“, Reste der Berliner Mauer.
-- [Mechanik] 2:29:46 – Kapandra fragt, ob man Adam für einen Kindergeburtstag buchen kann: „auf jeden Fall“, eher zu Hause wegen WLAN; er würde sich als Weihnachtsmann, Clown oder Osterhase verkleiden.
+- [Mechanik] 2:29:46 – Kappandra fragt, ob man Adam für einen Kindergeburtstag buchen kann: „auf jeden Fall“, eher zu Hause wegen WLAN; er würde sich als Weihnachtsmann, Clown oder Osterhase verkleiden.
 - [Fakt] 2:30:16 – 50 € sind „ungefähr das Datenvolumen für einen Abend“; 1 € entspricht etwa 15 Minuten Datenvolumen in Full HD (3:27:45); pro Stream verbrauche er „so irgendwie 200 €“ (3:57:08).
 - [Gag] 2:31:16 – Chat: „Bist du so billig, Adam?“ – „Nein, ich habe auch meinen Preis.“ Lieblingssatz bei Dates: „Normalerweise mache ich das ja nicht.“
 - [Gag] 2:31:48 – Ein User heißt „nicht mehr verfügbar“; jedes Mal, wenn die Regie das vorliest, denkt Adam, der Stream sei weg.
@@ -247,7 +247,7 @@ Kurzinhalt: 10-Minuten-Zusammenfassung (tatsächlich ca. 14 Min.) des Berlin-Str
 - [Mechanik] 2:40 – Bayerische Schüler sollen sich zu dritt aufeinander stapeln.
 - [Gag] 3:13 – Rettungseinsatz: Ein Bürostuhl wird gebracht; Krankenwagen fährt mit Blaulicht über den Platz und drückt dann auf den Aufzugknopf.
 - [Person] 3:37 – Kietzi (Julia) bietet an: „Ich fahre euch, bin mit dem Auto, wo soll ich hin?“
-- [Mechanik] 3:44 – Zusammenfassung für Userin Kapandra, deren Kind im Schwimmbad war (Zeitplan, Regie, Gebote bis 21 Uhr mit 5-Minuten-Verlängerung).
+- [Mechanik] 3:44 – Zusammenfassung für Userin Kappandra, deren Kind im Schwimmbad war (Zeitplan, Regie, Gebote bis 21 Uhr mit 5-Minuten-Verlängerung).
 - [Mechanik] 4:46 – Impro-Spiel „Ja genau“ mit Lars (Kehrwagen, Wohnung in Hamburg, „die überfahrene Person war deine Mutter“).
 - [Mechanik] 6:04 – Impro-Spiel „Nur Fragen“, Themen aus dem Chat, u. a. Alkoholismus.
 - [Gag] 6:55 – Freundschaftliche Abschiedsumarmung „wie nach einem Date“, Tomate-Mozzarella und Dosenravioli.

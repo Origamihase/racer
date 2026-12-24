@@ -194,6 +194,28 @@ Hält Mini Adam in einem Ort vor einem kleinen Laden, kauft er dort etwas. Danac
 | an der Hütte: eine Bananenwaffel | Die ausverkaufte Sorte hätte er gleich selbst von der Preisliste gestrichen 🧇😂 | Vom Markt in Speyer. In der Szene: „Hallo, ich hätte gerne eine Waffel …“ – „Keine mehr.“ – „Ja, nehm ich Banane …“ – „Wollen Sie, dass ich durchstreiche?“ | [Mit MANIPULIERTEN GLÜCKSKEKSEN die Leute VERÄPPELT 😁 Mein LIEBLINGSSTREAM seit langem?! 🤩, 20:41](https://youtu.be/5UPO34y5bkY?t=1241) |
 | an der Hütte: einen Waffel-Crêpe | „Waffel in den Crêpe rein“, so hieß 2025 der Stream in Kiel 🧇🥞 | Vom Markt in Kiel. In der Szene: „Ich würde gerne diesen Mitleidskauf hier machen.“ – „Also es gab schon mal schlimmere Mitleidskäufe, finde ich.“ | [Wiki: 21.11.2025 Waffel in den Crêpe rein - Weihnachtsmarkt Kiel](https://skylinetv.live/wiki/index.php?title=21.11.2025_Waffel_in_den_Cr%C3%AApe_rein_-_Weihnachtsmarkt_Kiel) |
 
+## Der Chat zum Mitleidskauf (15)
+
+Der Chat feiert einen Mitleidskauf wie den Ruf „Schöner Brunnen!“: Zuerst sagt jemand etwas zum Ding selbst (Tabelle oben), dann rufen zwei „Mitleidskauf!“, und fünf jubeln. Dabei zitiert er, was Adam zu Mitleidskäufen gesagt hat. „Davor“ kommt nur auf dem Weihnachtsmarkt, solange Mini Adam noch aussucht.
+
+| Im Spiel | Geschichte | Quelle |
+| --- | --- | --- |
+| Davor: „Chat, da können wir nicht Nein sagen, oder?“ 😂 | Vor einer Tombola auf einer Messe in Düsseldorf: drei Lose für fünf Euro. | [😅😂 Alle LOSE auf der DOKOMI 2023 GEKAUFT?! Weise Investitionen die sich auszahlen!, 2:29](https://youtu.be/c5ParSIlrFY?t=149) |
+| Davor: „Hier schreien einige Sachen wirklich nach ein paar Mitleidskäufen.“ 🛍️ | In einem riesigen Kaufhaus in Japan, vor lauter Automaten. | [Reizüberflutung & Shoppingsucht in Japans größtem Kaufhaus! 🤯 Japan Tag 4, 10:31](https://youtu.be/qB0bojQho3Y?t=631) |
+| Davor: „Ja komm, einen kleinen Mitleidskauf können wir noch machen.“ 🛍️ | An einem Stand auf der TwitchCon in Rotterdam. | [Im SHOPPING-RAUSCH am MERCH STAND 🤑 Rotterdam 2024 \| TwitchCon, 7:35](https://youtu.be/QtIUi7hYbXo?t=455) |
+| Davor: „Aber jetzt gerade fange ich auch an zu zweifeln an meinem Nein.“ 😂 | In der Schweiz sollte er etwas für 30 Franken kaufen. „Ich war da bisher immer ganz durchsetzungsstark“. | [Schweiz-Trip zur Frauen-EM 🇨🇭 Mit Jennyan bei den Fans 🤩, 5:36](https://youtu.be/lbItN-BYlKE?t=336) |
+| Davor: „Mitleidskauf? Okay, da hätte ich schon etwas in Aussicht.“ 👀🛍️ | In einem Ein-Dollar-Laden in Vancouver. Und zwar „diese hässliche Matte“. | [Live aus KANADA! So schön ist Vancouver 😍 Danke 7vsWild, dass ich das erleben darf!, 8:36](https://youtu.be/01MnQ0igURQ?t=516) |
+| Davor: „Ja, ich habe auch gerade überlegt, ob wir einen Mitleidskauf machen.“ 🤔🛍️ | Bei einem Künstler auf einer Einkaufsmesse in Hannover. „Und dann fiel mir ein, dass es dann vielleicht auch außerhalb meines Preissegments ist“. | [Geniale Erfindung oder SCAMBETRUG? 😂 Hier GIBT ES ALLES! 😅 Infa Erlebnis- und Einkaufsmesse, 24:54](https://youtu.be/hhPOoKabqu0?t=1494) |
+| Davor: „… was sagt ihr? Mitleidskauf?“ 👀🛍️ | In Texas fragte er den Chat. In dem Laden war „glaube ich schon ein paar Tage lang keiner gewesen“. | [ENDLOSE GÄNGE! 😂 MEGA Walmart & URIGE Kleinstadt 🤗 Texas ROADTRIP Tag 1, 9:41](https://youtu.be/72rvW29AtHM?t=581) |
+| „Ich glaube, ich habe so einen Mitleidskauf noch nie so sehr gefühlt.“ 😂❤ | In Bergen, in „Europas kuriosestem Laden“, vor einem alten Bild der Stadt: „leicht Kaffeefleck, aber gut“. | [Verrückte Traditionen, Atemberaubende Natur & Sightseeing 😍 Skandinavien Tour 2023, 1:22:33](https://youtu.be/XRwjv__9TuI?t=4953) |
+| Freiburg 2022: „Aber komm, Mitleidskauf, hier die vier Euro.“ 😂 | An einem Automaten mit Sachen aus der Werkstatt eines sozialen Projekts. Danach sah er, was es wirklich kostet: 3,80 €. | [Automat schluckt 2 mal meine Pizza! 😡 Pizza, Salat & Kuchen aus dem Automaten? 😂, 11:06](https://youtu.be/tuHA0o8rMTY?t=666) |
+| Mitleidskauf, „damit die denken, dass das Erfolg hat“ 😂 |  | [Automat schluckt 2 mal meine Pizza! 😡 Pizza, Salat & Kuchen aus dem Automaten? 😂, 11:13](https://youtu.be/tuHA0o8rMTY?t=673) |
+| „Man darf beim Mitleidskauf nicht vergessen, das wieder mitzunehmen.“ 😂 | Auf einem Markt in Armenien: Bezahlt hatte er schon, nur eingesteckt noch nicht. | [ALLES auf ARMENISCHEM MARKT GEKAUFT 🤣 Armenien ENTDECKEN! 😎☀, 7:26](https://youtu.be/scseaZ5VoeQ?t=446) |
+| „Ich kaufe immer gerne ein, damit die Leute auch ein bisschen Geld verdienen.“ ❤ | An einem Kiosk in Köln, nach einer langen Wunschliste aus dem Chat. | [SO sieht der TV Total Kiosk heute aus - Betreiber: "es war manchmal traurig", 5:52](https://youtu.be/BV_iYYq7ErE?t=352) |
+| „Ja, ich kaufe immer lieber bei kleinen Händlern.“ ❤🛍️ | Auf der Leipziger Buchmesse, an einem kleinen Stand. | [Bücher = die krasseren Schmuddelfilme?!😅Buchmesse gar nicht so Unschuldig wie man denkt! 😂, 24:42](https://youtu.be/m6b4QakM_kM?t=1482) |
+| Warum beim kleinen Händler? „Individuelle Betreuung, kommt sofort dran, keine Schlange.“ 😄 |  | [Bücher = die krasseren Schmuddelfilme?!😅Buchmesse gar nicht so Unschuldig wie man denkt! 😂, 24:44](https://youtu.be/m6b4QakM_kM?t=1484) |
+| Adam wollte nicht mehr drauf hören, wenn wir „Mitleidskauf“ schreiben. Hat super geklappt 😂 | Texas, März 2024: „Das ist jetzt der Grund, warum ich nicht mehr drauf hören werde, wenn ihr Mitleidskauf in den Chat schreibt.“ Ein Jahr später hieß ein Video „ALLES auf ARMENISCHEM MARKT GEKAUFT“. | [ENDLOSE GÄNGE! 😂 MEGA Walmart & URIGE Kleinstadt 🤗 Texas ROADTRIP Tag 1, 18:16](https://youtu.be/72rvW29AtHM?t=1096) |
+
 ## Durchs Megafon (7)
 
 Kauft jemand die Aktion mit dem Megafon, ruft Mini Adam eines davon.

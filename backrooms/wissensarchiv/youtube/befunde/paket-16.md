@@ -62,7 +62,7 @@ Kurzinhalt: Adam in Valencia mit spanischer SIM-Karte: Sightseeing-Bus-Tour, Sta
 - [Gag] 1:53 – „typischer Deutscher“ wegen Knallgeräusch (Chat).
 - [Ort] 5:06 – Neobarockes Rathaus; Einkaufszentrum, für das 1970 etwas abgerissen wurde; Keramikmuseum; ehemalige Börse, jetzt Tanzschule und Wohnungen.
 - [Fakt] 3:45 – Adam erzählt von Orange-Laden, wo er eine spanische SIM kaufte: Mitarbeiterinnen wollten kein Englisch sprechen; legten ihm einfach ein Alcatel-Handy in die Tüte. Running Theme: „Spanier sprechen kein Englisch“ (7:09: selbst im Hotel an der Rezeption nicht).
-- [Mechanik] 4:19 – Adam ruft live bei „Ali Hopp“ (Hörfehler, Zuschauer/Bekannter?) an, da der Bus eine längere Pause macht.
+- [Mechanik] 4:19 – Vom Sightseeing-Bus aus ruft Adam in einem Laden der spanischen Geschenkekette Ale-Hop an (die Untertitel hören „Ali Hopp“), den er vom Bus aus sieht. Weil der Bus eine längere Pause macht, versucht er es gleich ein zweites Mal.
 - [Fakt] 6:07 – Von Frankfurt ca. 23 Stunden mit dem Zug nach Valencia; hier wachsen Orangen.
 - [Fakt] 6:18 – Adams Koffer ging auf dem Rückflug vom letzten Stream (Malta) nach Deutschland verloren; wurde Samstagabend um halb zwölf gebracht.
 - [Ort] 6:35 – Wissenschaftsmuseum (Stadt der Künste und Wissenschaften), dem Prinzen gewidmet.

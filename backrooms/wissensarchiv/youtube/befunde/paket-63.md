@@ -89,7 +89,7 @@ Kurzinhalt: SkylineTV LIVE aus London, Stadtteil Camden Town (vom Gast als „Ge
 - [Gag] 0:55:19 – Erste Durchsage stammt von Meister Proper (Zuschauer), mit indischer Stimme mit englischem Akzent, aber deutschem Text; Chat: „Wenn die Box im Rucksack ist, klingt es, als wenn Adam ein Kind im Rucksack eingesperrt hat.“
 - [Gag] 0:57:34 – Box-Durchsage: „Hallo Adam, du heißer geiler Kerl. Besorg es Malte.“ – Adam: „Okay, also ich denke drüber nach. Danke schön für diese wichtige Mitteilung.“ Tim: „Ein Glück haben die Leute das nicht verstanden.“ [kein Gag]
 - [Ort] 0:59:00 – Teil des Markts in alten Gemäuern: Tim wettet, dass dort kein Empfang ist; Adam: „Aber ich habe doch mehrere Netze, Tim.“ – Stream bricht kurz ab („Es tut mir leid, Chat.“); Adam erinnert: „wir haben schon aus der U-Bahn in Nürnberg gestreamt“.
-- [Mechanik] 1:00:37 – Codewörter: „Frosch“, wenn das Bild grün flackert (schlechtes HDMI-Kabel), sonst „11“, wenn der Stream abbricht; inzwischen das „sechste Kabel, das ich gekauft habe, ein richtig gutes“, letzte Woche in der Hektik das falsche eingepackt.
+- [Mechanik] 1:00:37 – Das neue Zeichen für den Chat: „einfach Frosch, wenn es anfängt, grün zu flackern“. Schuld war ein HDMI-Kabel. Bricht der Stream ganz ab, schreibt der Chat wie immer ein „F“ (die Abschrift hört „11“). Inzwischen hat Adam „das sechste Kabel, das ich gekauft habe“, „ein richtig gutes“; in der Woche davor hatte er in der Hektik das falsche eingepackt.
 - [Gag] 1:01:10 – „Funfact, es gibt kein Pfand“ – „Mit schlechtem Wortwitz.“
 - [Gag] 1:01:43 – Box: „Adam, ich will ein Kind von dir.“ – „Ja, und wer?“ – „Weiß ich nicht.“
 - [Mechanik] 1:01:54 – Verschluckte Durchsagen: Geld per PayPal zurück oder Guthaben für nächste Woche, „wie Malte eigentlich diese Woche“.

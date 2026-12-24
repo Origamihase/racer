@@ -1346,7 +1346,7 @@ export const ECHT = {
   },
   Wien: {
     mega: ['Servus Wien! Hier ist BrunnenTV!', 'Hochstrahlbrunnen, servus!'],
-    chat: ['Servus! 🇦🇹', 'Wir sammeln die tragikomischsten Brunnen 😂', 'Wien hat schöne Brunnen ⛲'],
+    chat: ['Servus! 🇦🇹', 'Wir sammeln fleißig: wieder ein Brunnen mehr 😂', 'Wien hat schöne Brunnen ⛲'],
     omi: ['Zwölf hohe und vierundzwanzig kleine Strahlen umringen den großen in der Mitte.'],
     fakt: 'Abends wird der Hochstrahlbrunnen in Wien bunt beleuchtet 🌈',
   },
@@ -1754,16 +1754,17 @@ export const FASSUNG_OMI = {
 /**
  * Echte Sätze aus BrunnenTV (Prüfung 30.11.2026: die Figur-Sprüche sind eigene Witze, darum kommt in jede Folge auch
  * etwas, das wirklich so gesagt wurde): „BrunnenTV ist ein seriöses Format, die brauchen echte Brunnen“ (Bern 2022),
- * „Schöner Brunnen. Schönes Licht.“ (Stuttgart 2017), „3, 2, 1, willkommen zu BrunnenTV“, „Jedes Mal, Leute: den
- * BrunnenTV-Kanal anlegen!“ und „Wir sammeln die tragikomischsten Brunnen“ (Konstanz 2017), „Stein in den Brunnen
- * werfen“ (ein SkylineTV-Klassiker, Bamberg 2017), „BrunnenTV ist immer ausgerichtet auf authentische
- * Berichterstattung“ (Houston 2024), keine Münzen ins Wasser, „sonst steigt der Meeresspiegel“ (Rom 2022), und die
- * Wiki-Kritik, ein Trinkbrunnen sei kein valider Brunnen (Santa Monica 2022).
+ * „Schöner Brunnen. Schönes Licht.“ (Stuttgart 2017), „3, 2, 1, willkommen zu BrunnenTV“, die Aufforderung, jemand möge
+ * den Kanal BrunnenTV anlegen, und „Und wir sammeln fleißig. Ich glaube, wir sind jetzt schon beim dritten Brunnen“
+ * (Konstanz 2017; die YouTube-Untertitel hören dort „tragikomischen dritten Grund“), „Stein in den Brunnen werfen“
+ * (ein SkylineTV-Klassiker, Bamberg 2017), „BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung“
+ * (Houston 2024), keine Münzen ins Wasser, „sonst steigt der Meeresspiegel“ (Rom 2022), und die Wiki-Kritik, ein
+ * Trinkbrunnen sei kein valider Brunnen (Santa Monica 2022).
  */
 export const ECHT_SAETZE = {
-  mega: ['Schöner Brunnen. Schönes Licht.', 'Ein seriöses Format! Echte Brunnen!', 'Tragikomische Brunnen sammeln!'],
+  mega: ['Schöner Brunnen. Schönes Licht.', 'Ein seriöses Format! Echte Brunnen!', 'Und wir sammeln fleißig!'],
   chat: ['BrunnenTV ist ein seriöses Format 🧐', 'Schöner Brunnen. Schönes Licht. ✨', 'Ist das ein valider Brunnen? 🤔',
-    'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Partypeople: Kanal anlegen! ⛲', 'Wir sammeln die tragikomischsten Brunnen 😂'],
+    'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Partypeople: Kanal anlegen! ⛲', 'Und wir sammeln fleißig ⛲😂'],
   omi: ['BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.',
     'Keine Münzen ins Becken, sonst steigt der Meeresspiegel. Sagt Mini Adam.',
     'Echtes Wasser, echter Brunnen. BrunnenTV braucht echte Brunnen.'],

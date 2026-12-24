@@ -864,6 +864,13 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
 /* schmale Handys: „BrunnenTV XXL“ auf einer eigenen Zeile (sonst bräche es je nach Schrift mal um und mal nicht) */
 @media (max-width: 480px) { .title-xxl { display: block; } }
 .tagline { font-style: italic; color: #d6dae2; margin: 8px 0 22px; font-size: 17px; text-shadow: 0 1px 3px rgba(0,0,0,0.85), 0 2px 16px rgba(0,0,0,0.6); }
+/* Die Knöpfe im Titel stehen untereinander. „Radio“ und „Feedback“ (unter beiden steht noch eine kleine Zeile) teilen sich die
+   letzte Zeile, und unter „Feedback“ steht nur, wohin er führt: So ist der Titel mit dem Radio in keinem Fenster höher als ohne
+   (ein Handy mit 360 × 780 rollte sonst) */
+.title-card .menu { display: grid; grid-template-columns: 1fr 1fr; }
+.title-card .menu .btn { grid-column: 1 / -1; }
+.title-card .menu .btn:is(.radio, .feedback) { grid-column: auto; padding-right: 6px; white-space: nowrap; }
+.title-card .btn.feedback .fb-mehr { display: none; }
 /* Hochkant steht die Titelkarte oben und das Dunkel kommt von oben (quer endet es schon in der Bildmitte, die Zeilen
    liefen dort in den hellen Himmel); darunter bleibt der Streifen für den Wagen frei */
 @media (orientation: portrait) {
@@ -883,7 +890,8 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
   .screen-title { padding-bottom: 52px; }
   .title-card h1 { font-size: clamp(54px, 7vw, 88px); margin: 8px 0 4px; }
   .title-card .tagline { margin: 6px 0 16px; }
-  .title-card .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; max-width: 460px; }
+  .title-card .menu { gap: 7px; max-width: 460px; }
+  .title-card .menu .btn:not(.primary) { grid-column: auto; }
   .title-card .title-stats { margin-top: 16px; }
 }
 /* kurze Handys hochkant (375 × 667): kompakte Karte, damit unter den Knöpfen Platz für den ganzen Wagen bleibt */
@@ -895,8 +903,7 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
   .title-card .menu .btn { padding: 8px 14px; font-size: 15px; }
   .title-card .title-stats { margin-top: 10px; font-size: 13px; }
   /* die sechs kleinen Einträge paarweise unter „Losfahren“: So bleiben die Zahlen vor dem Himmel */
-  .title-card .menu { display: grid; grid-template-columns: 1fr 1fr; }
-  .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
+  .title-card .menu .btn:not(.primary) { grid-column: auto; padding-inline: 10px; }
 }
 /* schmale Fenster: „Mini Adam“ reicht bis unter den Knopf „Vollbild“ in der Ecke. Das Schild LIVE steht dort auf einer Höhe
    mit ihm, und die Überschrift beginnt darunter (Code-Audit 11 R68-A4, 23.12.2026: Der Knopf schnitt „Adam“ oben an).
@@ -910,8 +917,6 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
 }
 .menu { display: flex; flex-direction: column; gap: 9px; align-items: stretch; max-width: 330px; }
 .menu.row { flex-direction: row; flex-wrap: wrap; max-width: none; margin-top: 18px; }
-/* Titel: Wo die Knöpfe in Spalten stehen, gehen der erste und der letzte über die ganze Breite (unter „Feedback“ steht noch eine Zeile) */
-.title-card .menu .btn.primary, .title-card .menu .btn.feedback { grid-column: 1 / -1; }
 /* (die Zahlen dürfen breiter werden als die Karte: In der Reise sind es vier, und sie bleiben in einer Zeile, wo Platz ist) */
 .title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - clamp(20px, 6vw, 110px) - 28px)); }
 /* Die Zeile reicht über das Dunkel links hinaus wie der Tastenhinweis darunter, auf dem Handy quer auch die dritte Spalte der
@@ -982,9 +987,14 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
 .pause-head h2 { margin: 0; }
 .pause-head .fs-btn { padding: 7px 13px; font-size: 15px; }
 .pause-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-/* Feedback (menus.js feedbackLink): ein Link zu GitHub im Kleid eines Knopfs, darunter klein, wohin er führt */
-.btn.feedback { display: flex; flex-direction: column; gap: 1px; color: #fff; text-decoration: none; }
+/* Feedback (menus.js feedbackLink): ein Link zu GitHub im Kleid eines Knopfs, darunter klein, wohin er führt. Ebenso „Radio“
+   im Titel (radioKnopf), darunter der Sender */
+.btn.feedback, .btn.radio { display: flex; flex-direction: column; gap: 1px; color: #fff; text-decoration: none; }
 .fb-sub { font-size: 11.5px; font-weight: 500; line-height: 1.3; color: #c9ced6; text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6); }
+/* (der Sender: immer eine Zeile, in schmalen Spalten gekürzt, damit beim Umschalten nichts springt; blau, solange etwas läuft) */
+.title-card .menu .btn.radio { min-width: 0; }
+.radio-stand { line-height: 15px; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; }
+.radio-stand.an { color: #5fd0ff; font-size: 12.5px; font-weight: 700; }
 .pause-head .btn.feedback { padding: 5px 13px; font-size: 15px; }
 .fs-hint { margin: 10px 0 0; color: var(--sub); font-size: 13px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
 /* einmal nach der Erstattung des gekauften Megafons (save.js refundMegafon): eine freundliche Zeile auf dem Titel und im Shop */
@@ -1432,14 +1442,18 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .title-card .menu .btn { padding-block: 8px; font-size: 15px; }
   .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
 }
-/* … quer stehen die sechs kleinen Einträge unter „Losfahren“ in drei Spalten. Hochkant bleiben es zwei wie auf jedem kurzen
-   Handy: Auf dem iPhone SE in Safari (375 × 553) lagen „BrunnenTV-Folgen“ und „Über das Spiel“ rechts außerhalb des Bilds */
+/* … quer stehen die sechs kleinen Einträge unter „Losfahren“ in drei Spalten und „Feedback“ mit seinem ganzen Hinweis über zwei.
+   Hochkant bleiben es zwei wie auf jedem kurzen Handy: Auf dem iPhone SE in Safari (375 × 553) lagen „BrunnenTV-Folgen“ und
+   „Über das Spiel“ rechts außerhalb des Bilds. Auch ein Fenster, das breiter als hoch und trotzdem schmal ist (das Handy mit
+   geteiltem Bildschirm), hat nur Platz für zwei */
 @media (orientation: landscape) and (max-height: 640px) {
-  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
+  .title-card .menu { gap: 6px; width: 560px; max-width: 100%; }
+  .title-card .menu .btn:not(.primary) { grid-column: auto; }
 }
-/* (ein Fenster, das breiter als hoch und trotzdem schmal ist – das Handy mit geteiltem Bildschirm –, hat Platz für zwei) */
-@media (orientation: landscape) and (max-width: 480px) {
-  .title-card .menu { grid-template-columns: 1fr 1fr; }
+@media (orientation: landscape) and (max-height: 640px) and (min-width: 481px) {
+  .title-card .menu { grid-template-columns: repeat(3, 1fr); }
+  .title-card .menu .btn.feedback { grid-column: 2 / -1; white-space: normal; }
+  .title-card .btn.feedback .fb-mehr { display: inline; }
 }
 /* --- HUD auf kleinen Formaten (Handy quer und hochkant): beide Streifen kompakt ------------------------------- */
 @media (max-height: 560px), (max-width: 480px) {

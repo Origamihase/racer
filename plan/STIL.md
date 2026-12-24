@@ -284,8 +284,14 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
   - Menschen: ein Grundkörper im Maß 1 : 4 (bis zum 23.12.2026 1 : 4,5, B11) mit Gelenken, Gesicht, Händen und eigener
     Kleidung (`src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in
     `src/world/kit/leben.js`). Prall gestopft wie Stoffpuppen: runder Kopf direkt auf dem Kragen, Knopfaugen, Stupsnase,
-    Filzohren, runde Ellbogen und Knie, Umschläge mit Stichen an den Säumen. Die alte Form (`plueschfigur.js`) steht nur noch
-    als Standbild auf Brunnen.
+    Filzohren, runde Ellbogen und Knie, Umschläge mit Stichen an den Säumen. Wen eine Szene stellt und nicht der Ort (Walte
+    in BrunnenTV, der Hausmeister von La Famila), den zeichnet `einzelnerRaten` in denselben Formen. Die alte Form
+    (`plueschfigur.js`) steht nur noch als Standbild auf Brunnen.
+  - Was jemand über der Kleidung trägt (Gürtel, Riemen, Bänder, Abzeichen, Kragen), misst sich an dem, was dort außen liegt
+    (`aussen` und `auflegen` in `figur.js`), nie am Körper darunter: Eine Winterjacke ist 2 bis 3 cm dicker als ein Hemd.
+    Mantel und Kleid sind vom Kragen bis zum Saum ein Stück, denn an der Taille dreht sich der Oberkörper. Ärmel und
+    Hosenbeine sind unten zu und innen dunkel, sonst sieht man neben der Hand und über dem Fuß hindurch. Was in der Farbe
+    der Jacke auf ihr liegt, etwa ein Kragen, bekommt einen Saum mit Stichen.
   - Tiere (`src/world/kit/tiere.js`, die Hunde in `figur.js`): wenige gestopfte Teile (`wulst`), aufgenähter Filz (`filz`) und
     Knopfaugen (`auge`), in einer Form für jeden Abstand. Taube, Ente, Schwan, Koi und Frosch stecken im Netz ihres Ortsstücks
     und in dessen Material, aus ihrer Entfernung zählt die Form. Reh, Rentier, Giraffe, Elefant und Eichhörnchen sind aus dem

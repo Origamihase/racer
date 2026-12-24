@@ -6,7 +6,8 @@
 //   1. chatLine: Standen fast alle Zeilen eben im Chat, kommt die frische (R55-Z1). Und der Chat mischt: Jeder Satz eines
 //      Vorrats kommt einmal dran, bevor sich einer wiederholt, danach liegt zwischen zwei gleichen immer mehr als die
 //      Hälfte des Vorrats (22.12.2026).
-//   2. Stammgäste: Kein Gruß zweimal im selben Stream – erster Stream (alle zum ersten Mal da) und später (R55-Z2).
+//   2. Stammgäste: Kein Gruß zweimal im selben Stream – erster Stream (alle zum ersten Mal da) und später (R55-Z2). Und
+//      erst der Gruß, dann Spende, Wette und Abo: Vor seinem Gruß kommt ein Stammgast im Stream nirgends vor (R73-A5).
 //   3. Glücksrad (zwei Rufe), Fanclub-Beitritte, gekaufte Hupe: verschiedene Sätze (R55-Z3); Kofferraum-Kamera: nicht die
 //      Sätze vom letzten Mal.
 //   4. Simulierte Streams: Kein Satz eines Zuschauers steht innerhalb von 14 Zeilen zweimal, außer Chören und
@@ -33,7 +34,7 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { PLAUDER_RUHE } from '../src/game/parts/stream.js';
 import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
 import { TAKT } from '../src/game/navi.js';
-import { AKTIONEN, CHAT, MEGAFON_WUENSCHE, SAMMELAKTIONEN, STAMM_LINES } from '../src/data.js';
+import { AKTIONEN, CHAT, MEGAFON_WUENSCHE, SAMMELAKTIONEN, STAMM, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
 import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
 import { DAMAGE_LINES, ZONES, damageLine } from '../src/game/damage.js';
@@ -138,6 +139,48 @@ const ok = (cond, msg) => {
   ok(doppelt === 0, `Stammgäste: in ${doppelt} von 800 Streams grüßen zwei mit demselben Satz (${beispiel})`);
   // (still bliebe, wer keinen freien Satz mehr fände: Für jeden, der kommen kann, gibt es seit R62-R6 einen ersten Gruß)
   ok(still === 0, `Stammgäste: ${still} Streams mit einem stillen Stammgast (höchstens ${STAMM_CFG.come[1]} zum ersten Mal da, ${STAMM_LINES.hallo.erst.length} erste Grüße)`);
+
+  // Erst der Gruß, dann Spende, Wette und Abo (R73-A5, 24.12.2026). Einzeln, über viele Streams mit demselben Spielstand:
+  // Wer noch nicht gegrüßt hat, gibt und verlängert nichts, danach schon …
+  const stammNamen = new Set(STAMM.map((s) => s.name));
+  const vielmals = { stamm: {} };
+  const zahl = { vor: { spende: 0, abo: 0 }, nach: { spende: 0, abo: 0 } };
+  for (let seed = 1; seed <= 60; seed++) {
+    const warten = [];
+    const st = new Stammgaeste({ save: vielmals, t: 0, later: (at, f) => warten.push(f), chat: () => {} });
+    st.reset((seed * 2654435761) >>> 0);
+    const fragen = (z) => {
+      for (let k = 0; k < 20; k++) {
+        if (stammNamen.has(st.donor('Zuschauer'))) z.spende++;
+        if (stammNamen.has(st.resub()?.name)) z.abo++;
+      }
+    };
+    fragen(zahl.vor);
+    for (const f of warten) f();
+    fragen(zahl.nach);
+  }
+  ok(zahl.vor.spende + zahl.vor.abo === 0, `Stammgäste: vor dem Gruß ${zahl.vor.spende} Spenden und ${zahl.vor.abo} Verlängerungen`);
+  ok(zahl.nach.spende > 100 && zahl.nach.abo > 300, `Stammgäste: nach dem Gruß nur ${zahl.nach.spende} Spenden und ${zahl.nach.abo} Verlängerungen von je 1200 Fragen`);
+  // … und in ganzen Streams, wo alle zum ersten Mal da sind: im Chat, in den Meldungen der Bots, am Rand und gesprochen
+  let frueh = 0;
+  let spaeter = 0;
+  let wer = null;
+  for (let seed = 1; seed <= 40; seed++) {
+    const S = makeStream({ seed, driver: DRIVERS.mittel });
+    S.step(150);
+    for (const { name } of S.game.stamm.here) {
+      const gruss = S.log.chat.find((l) => l.name === name && STAMM_LINES.hallo.erst.includes(l.text));
+      ok(gruss, `Saat ${seed}: ${name} schaut vorbei und hat nach 150 s noch nicht gegrüßt`);
+      if (!gruss) continue;
+      const sonst = [S.log.chat, S.log.toast, S.log.say, S.log.speak].flat().filter((l) => l !== gruss && (l.name === name || `${l.text}`.includes(name)));
+      const davor = sonst.filter((l) => l.t < gruss.t);
+      if (davor.length) wer ??= `Saat ${seed}: „${davor[0].text}“, ${(gruss.t - davor[0].t).toFixed(0)} s später „${gruss.text}“ (${name})`;
+      frueh += davor.length;
+      spaeter += sonst.length - davor.length;
+    }
+  }
+  ok(frueh === 0, `Stammgäste: ${frueh}-mal kommt einer vor seinem ersten Gruß vor (${wer})`);
+  ok(spaeter >= 10, `Stammgäste: Nach dem Gruß kommen sie in 40 Streams nur ${spaeter}-mal vor – prüft der Abschnitt noch?`);
 }
 
 // --- 3. Glücksrad, Fanclub, gekaufte Hupe -------------------------------------------------------------------------

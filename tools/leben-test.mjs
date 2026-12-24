@@ -18,6 +18,8 @@
 // 6. Kosten: So viele Ecken rechnet und lädt ein Bild, in so vielen Stücken, so viele Dreiecke zeichnet es höchstens. Alle Leute
 //    eines Orts haben dieselben Felder in derselben Reihenfolge (sonst sucht der Browser sie in jedem Bild einzeln).
 // 7. Im gebauten Ort: Alle Menschen des Plans leben, keiner steht dazu noch starr in den Ortsstücken.
+// 8. Was jemand links trägt, bleibt unten, auch wenn er filmt, winkt oder jubelt: Ein Stock reicht von der Hand zum Boden und wird
+//    nicht länger, Tasche und Leine hängen nicht vor dem Gesicht. Gewinkt wird mit der freien Hand, nie mit der am Schirm.
 //
 // Wo sie gehen und stehen, prüft tools/gehende-test.mjs, wie sie aussehen, tools/menschen-test.mjs.
 import { installDom } from './lib/fakedom.mjs';
@@ -606,6 +608,52 @@ if (teil(5)) {
     ok(new Set(ort_.ws.map((w) => Object.keys(w).join())).size === 1, `${ort_.name}: Die Leute haben verschiedene Felder: ${[...new Set(ort_.ws.flatMap((w) => Object.keys(w)))].filter((k) => !ort_.ws.every((w) => k in w)).join(', ') || 'die Reihenfolge ist verschieden'} (leben.js DARSTELLER)`);
     ok(s.dreiecke < grenze.dreiecke, `${ort_.name}: ${s.dreiecke.toFixed(0)} Dreiecke vor der Kamera (Grenze ${grenze.dreiecke})`);
   }
+}
+
+// --- 8. Was jemand trägt ------------------------------------------------------------------------------------------------
+if (teil(8)) {
+  const wer = ORTE.flatMap(({ ws }) => ws);
+  // dazu, was im Ort selten zusammenkommt: Opa filmt und hat einen Stock dabei, Oma eine Handtasche, Leute mit Einkaufstüte jubeln
+  for (const [art, tut] of [['opa', 'filmt'], ['opa', 'jubelt'], ['oma', 'filmt'], ['oma', 'winkt'], ['mann', 'jubelt'], ['frau', 'jubelt'], ['frau2', 'winkt'], ['gassi', 'steht'], ['gassi', 'winkt']]) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const w = { art, x: 0, y: 0, u: 0, yaw: 0, tut, seed };
+      besetze(w, 4 + (seed % 22));
+      wer.push(w);
+    }
+  }
+  const [n, laengster, hoechste, schirmhand] = [{ stock: 0, tasche: 0, hund: 0 }, [0, ''], [0, ''], [0, '']];
+  for (const w of wer) {
+    const { look, K } = w;
+    const traegt = look.stock ? 'stock' : look.hund ? 'hund' : look.tasche && look.tasche !== 'becher' ? 'tasche' : '';
+    if (traegt) n[traegt]++;
+    if (!traegt && !look.schirm) continue;
+    for (let k = 0; k < 36; k++) {
+      const t = 0.4 + k * 0.93;
+      // (der Wagen kommt, ist da oder nicht; jedes vierte Mal regnet es)
+      const regen = k % 4 === 3 ? 1 : 0;
+      stell(w, t, null);
+      stell(w, t, k % 3 ? o.u - 9 + (k % 3) * 4 : null, regen);
+      const wo = `${w.art} (${w.tut}) nach ${t.toFixed(1)} s`;
+      const y = HA.handOrt(K, B, 1)[1] / K.yS;
+      if (traegt && y > hoechste[0]) hoechste.splice(0, 2, y, `${wo}, ${traegt}`);
+      const m = GELENK.stock * 12;
+      const lang = look.stock ? Math.hypot(B[m + 1], B[m + 4], B[m + 7]) / K.s : 0;
+      if (lang > laengster[0]) laengster.splice(0, 2, lang, wo);
+      // (wer unter seinem Schirm steht, hält ihn ruhig: Eine winkende Hand ist über einen Meter in der Sekunde schnell)
+      if (regen && look.schirm && h[H.schirm] > 0.9 && !w.bahn && !w.weg) {
+        const carU = k % 3 ? o.u - 9 + (k % 3) * 4 : null;
+        const a = HA.handOrt(K, B, -1);
+        stell(w, t + 0.05, carU, regen);
+        const v = Math.hypot(...HA.handOrt(K, B, -1).map((q, i) => q - a[i])) / 0.05;
+        if (v > schirmhand[0]) schirmhand.splice(0, 2, v, wo);
+      }
+    }
+  }
+  ok(n.stock > 20 && n.tasche > 60 && n.hund > 10, `zu wenige tragen etwas: ${JSON.stringify(n)}`);
+  ok(laengster[0] < 1, `Der Stock ist ${laengster[0].toFixed(2)} m lang: ${laengster[1]}`);
+  ok(hoechste[0] < 0.85, `Was er trägt, hängt auf ${(hoechste[0] * 100).toFixed(0)} % der Schulterhöhe: ${hoechste[1]}`);
+  ok(schirmhand[0] < 0.4, `Die Hand am offenen Schirm winkt mit ${schirmhand[0].toFixed(1)} m/s: ${schirmhand[1]}`);
+  console.log(`Getragen: ${n.stock} Stöcke, ${n.tasche} Taschen und ${n.hund} Leinen, die Hand daran kommt höchstens auf ${(hoechste[0] * 100).toFixed(0)} % der Schulterhöhe, der längste Stock misst ${laengster[0].toFixed(2)} m, die Hand am offenen Schirm bewegt sich mit höchstens ${schirmhand[0].toFixed(2)} m/s`);
 }
 
 // --- 7. Im gebauten Ort -------------------------------------------------------------------------------------------------

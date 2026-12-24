@@ -418,7 +418,7 @@ LGfQ7_gUVdw|2017-03-23|54:44|Gag|Rettungseinsatz: Ein Bürostuhl wird gebracht, 
 LGfQ7_gUVdw|2017-03-23|56:52|Gag|„Wir laufen keinen Kreis, wir laufen so eine Delle, weil da kein Empfang ist.“
 LGfQ7_gUVdw|2017-03-23|58:20|Gag|Lars: „Ich bin immer positiv drauf“, Adam: „Das macht das Licht, wie bei den Rocket Beans“; für Presseschlau sei Lars „immer höchst professionell geschminkt“.
 LGfQ7_gUVdw|2017-03-23|58:53|Gag|Wie man Adam erreicht: „per Fax“.
-LGfQ7_gUVdw|2017-03-23|1:00:41|Gag|Tipp an Kapandra: Babyphone umgekehrt zum Stream legen, damit sie im Kinderzimmer mithören kann; sonst gibt es eine neue Zusammenfassung „in dreifacher Geschwindigkeit“.
+LGfQ7_gUVdw|2017-03-23|1:00:41|Gag|Tipp an Kappandra: Babyphone umgekehrt zum Stream legen, damit sie im Kinderzimmer mithören kann; sonst gibt es eine neue Zusammenfassung „in dreifacher Geschwindigkeit“.
 LGfQ7_gUVdw|2017-03-23|1:02:08|Gag|„Wahnsinn, dieser Wolkenkratzer, seit wann steht der eigentlich da?“
 LGfQ7_gUVdw|2017-03-23|1:03:00|Gag|„Jedes Mädchen, das mir gerne seine Nummer zukommen lassen möchte, einfach per E-Mail.“
 LGfQ7_gUVdw|2017-03-23|1:04:19|Gag|Eine Kehrmaschine kurvt laut um die beiden herum: „Ich glaube, der guckt auch den Livestream“ und wisse deshalb, „wie er fahren muss, damit er keine Empfangsschwierigkeit hat“. Zum Fahrstil: „Ey, unter zwei Promille fahr ich noch nicht mal so.“
@@ -839,26 +839,26 @@ pfyyqdbrRSM|2017-05-11|13:34|Gag|„Ich bin eher ein süßer Typ.“
 pfyyqdbrRSM|2017-05-11|13:41|Gag|Kevin spielt Moderator: „Na, wie geht's dir?“, „Wollen wir zum Bahnhof gehen?“
 pfyyqdbrRSM|2017-05-11|13:50|Gag|„Adam ist konfus“: Sie sind durch den Bahnhof hindurch wieder auf die Straße gelaufen, „Liegt es am Zombie? Ich weiß es nicht.“ Und warum fährt eine „STR“, also eine Straßenbahn, hier unterirdisch?
 pfyyqdbrRSM|2017-05-11|14:21|Gag|„Das war nicht wegen des Alkohols.“ Erzähler: „Sehr gute Idee, Adam. Also dann bis zum nächsten Mal, live und nüchtern aus Konstanz.“
-Kj4ybwL1-0Y|2017-05-18|0:00|Gag|Begrüßung „Partypeople, willkommen aus Konstanz“. Adam hat von Anwohnern erfahren, dass es eigentlich „Konstanz“ heißt, er sagt aber weiter „Konstant“: „ich lerne noch, ich bin im Lernprozess“. Das zieht sich durch den Stream (13:31: „die richtige Aussprache von Konstanz trainieren“).
+Kj4ybwL1-0Y|2017-05-18|0:00|Gag|Begrüßung „Partypeople, willkommen aus Konstanz“. Von Anwohnern hat Adam erfahren, wie man den Namen hier ausspricht: „Das werde ich mir beibehalten und ich hoffe, ich habe es richtig ausgesprochen, ich lerne noch, ich bin im Lernprozess.“ Das zieht sich durch den Stream (13:31: „die richtige Aussprache von Konstanz trainieren“).
 Kj4ybwL1-0Y|2017-05-18|10:35|Gag|Zur Superhelden-Edition: „Ich war lange Zeit Superheld.“ Nach drei Jahren habe er gedacht, es ist „emotional auch sehr anstrengend, man sieht viel Gräueltaten, lieber was anderes“.
 Kj4ybwL1-0Y|2017-05-18|6:13|Gag|Eine Postkarten-Spruch-Idee von Adam: „Das Leben ist wie ein Korken: man zieht ihn raus und dann packt man ihn wieder drauf.“
 Kj4ybwL1-0Y|2017-05-18|24:27|Gag|Ein „komisches Rechteck“ rutscht ins Bild. Es ist der Sender, der in der Hose verrutscht („in die falsche Mulde gesteckt“). Adam musste heute eine neue Hose kaufen.
-Kj4ybwL1-0Y|2017-05-18|26:29|Gag|Rückblick Bad Godesberg: Der kleine „Hater“ aus der letzten Folge hat einen Tag später unter einem beliebigen Video nur eine Beleidigung geschrieben. „So jung und schon so seinem Konzept treu.“
+Kj4ybwL1-0Y|2017-05-18|26:29|Gag|Rückblick Bad Godesberg: Der kleine „Hater“ aus der letzten Folge hat einen Tag später unter einem beliebigen Video nur eine Beleidigung geschrieben. „So jung und schon so seinen Prinzipien treu.“
 Kj4ybwL1-0Y|2017-05-18|29:32|Gag|Das Handy wechselt ständig zwischen „Schweizer Netz, deutsches Netz, Schweizer Netz“, ein Grenzstadt-Problem.
 Kj4ybwL1-0Y|2017-05-18|36:09|Gag|Ein Kommentar-Wunsch: Adam soll an einer Zigarette ziehen und sie „als Nichtraucher dankend ablehnen“.
 Kj4ybwL1-0Y|2017-05-18|43:12|Gag|„Hallo Reihen bei Sinsheim“, ein Gruß an die Fans aus dem Dorf.
-Kj4ybwL1-0Y|2017-05-18|50:15|Gag|An einer Schranke: „Oh nein, eine Schranke … ach, sie geht gerade hoch, du darfst durchgehen.“
+Kj4ybwL1-0Y|2017-05-18|50:15|Gag|Das lange Papprohr wird offenbar zur Schranke für Passanten: „Oh nein, eine Schranke … ach, sie geht gerade hoch, du darfst durchgehen.“ Adam: „Ja, cool, damit kann man noch viele coole Sachen.“
 Kj4ybwL1-0Y|2017-05-18|54:23|Gag|Das Rohr (ca. 5 m, vom Sperrmüll): „In die Fußgängerzone gehen und den Leuten zeigen, wer der Boss ist“. Stabhochsprung-Versuche mit dem Rohr.
 Kj4ybwL1-0Y|2017-05-18|1:08:22|Gag|Ein Super-Mario-Vergleich: Eine Barbie ins Rohr stecken wie in einen Gully, „und wenn sie wieder rauskommt, hat sie zwei neue Leben gesammelt“.
 Kj4ybwL1-0Y|2017-05-18|1:19:38|Gag|Adam behauptet, das „berühmte Konstanzer Käse-Eck“ sei ein Gouda, der dort seit zehn Jahren liegt.
-Kj4ybwL1-0Y|2017-05-18|1:23:01|Gag|Adam bietet einer Musikerin mit großem Instrument an, beim Tragen zu helfen. Er stellt sich als „Dienstleister für große Instrumente in Konstanz“ vor.
+Kj4ybwL1-0Y|2017-05-18|1:23:01|Gag|Adam zu einer Musikerin mit großem Instrument: „Ich bin ja auch mit meinem Didgeridoo unterwegs. Und ich habe halt jetzt eine Geschäftsidee, dass wir einen Transportdienstleister für große Instrumente in Konstanz aufbauen.“ Ob sie einsteigt? „Ja, würde ich gerne machen, aber ich muss jetzt los.“
 Kj4ybwL1-0Y|2017-05-18|1:29:31|Gag|Ein Kunstwerk am Hafen, „Essen Sie den Nebel“. Adam erfindet eine absurde Hintergrundgeschichte („ein Mahnmal … dass Nebel-Esser hart bestraft werden“). Highlights 10:18: „auch dort gibt es Kunst und ein Wahrzeichen Konstanz zu besichtigen: Essen Sie den Nebel“.
 Kj4ybwL1-0Y|2017-05-18||Gag|Highlights 16:14 – „Ich soll das T-Shirt ausziehen? War es nicht eigentlich früher so, dass ich dafür noch Beträge bekommen habe?“
-Kj4ybwL1-0Y|2017-05-18||Gag|Highlights 14:16 – Der Musiker über das Zollbüro: Es habe „nur offen zwischen 1 und 1:30“, wegen Pausen, „in der Schweiz gibt’s das nicht“. Adam: „ein bisschen wie die Poststelle in Reihen bei Sinsheim“.
+Kj4ybwL1-0Y|2017-05-18||Gag|Highlights 14:16 – Ein Schweizer Passant über das Zollbüro: Es habe nur am Nachmittag „um eins und um halb zwei“ offen, davor und danach sei Pause. Und nachts? „In der Schweiz gibt es das nicht.“ Adam: „ein bisschen wie die Poststelle in Reihen bei Sinsheim“.
 Kj4ybwL1-0Y|2017-05-18|2:14:42|Gag|Adam springt über die Grenze hin und her: „Hallo Schweiz! Hallo Deutschland! Hallo aus der Schweiz! Hallo aus Deutschland! …“ „Humoristisch nicht das höchste Level, aber ich liebe das so“, bei 118 Zuschauern. Highlights 17:33–17:49: „warte mal, da lief doch jetzt was verkehrt … wieder in good old Germany“.
 Kj4ybwL1-0Y|2017-05-18|2:22:12|Gag|Ein Grundstück mit Schaukel direkt an der Grenze, „meine Schweiz-Residenz“. „Wenn ich Scheiße baue und die Schweizer Polizei kommt, springe ich schnell rüber … ich glaube, ich bin dann unsichtbar.“
 Kj4ybwL1-0Y|2017-05-18|2:26:12|Gag|Zurück in Deutschland: „Ich fühle mich wieder so frei in Deutschland, keine Angst, irgendwelche Sachen ordnungsgemäß zu entsorgen.“
-Kj4ybwL1-0Y|2017-05-18||Gag|Highlights 18:21 – Kameramann Tom: „Das ist Tom, aber er spielt eigentlich nie eine Rolle … er kennt so die Grundbefehle: Aus, Sitz und so weiter.“
+Kj4ybwL1-0Y|2017-05-18||Gag|Highlights 18:21 – Der Kameramann wird vorgestellt: „Das ist Tom, aber er spielt eigentlich nie eine Rolle … er kennt so die Grundbefehle: Aus, Sitz und so weiter.“
 Kj4ybwL1-0Y|2017-05-18||Gag|Highlights 19:01–19:25 – Ein Missverständnis um den Namen „Till“: Adam hielt das für einen Konstanzer Ausdruck für Rückgeld.
 Kj4ybwL1-0Y|2017-05-18|2:56:38|Gag|„Eine ganz blöde Frage“, sagt Adam, „ich bin ein recht dummer Mensch“, und fragt, ob Ravensburg eine Burg ist. Antwort: Ravensburg ist die „Stadt der Türme“. Highlights 20:39: „ich hänge intellektuell manchmal etwas hinterher“.
 Kj4ybwL1-0Y|2017-05-18|3:01:47|Gag|Auf die Frage nach Freundschaften mit Zuschauern sagt Adam, das sei eher „wie das Verhältnis zwischen einer Prostituierten und ihrem Freier: die geben dir Geld und du machst dafür alles, was sie wollen.“ Freundschaft vor der Kamera wäre langweilig, „ich bin ja Entertainer“.
@@ -867,14 +867,14 @@ Kj4ybwL1-0Y|2017-05-18|3:05:40|Gag|Die „Brot-Story“ aus Reihen bei Sinsheim:
 Kj4ybwL1-0Y|2017-05-18|3:37:44|Gag|Pappkarton-Haufen: „Ein Mann muss tun, was ein Mann tun muss.“ Highlights 26:13–26:22: „Wir brauchen einen größeren Papphaufen … ich sehe, wenn das mal kein Haufen ist … komm her, komm her, du Haufen, ich liebe Haufen!“
 Kj4ybwL1-0Y|2017-05-18|3:41:50|Gag|„Wenn jetzt jemand kommt, sage ich: wir drehen einen Dokumentarfilm über Ladeninhaber und das ist meine letzte Schicht.“ Die Kartons stammen von einem Wäscheladen, mit vielen Kassenzetteln dazwischen. [kein Gag: Marke]
 Kj4ybwL1-0Y|2017-05-18|3:43:38|Gag|Im dunklen Laden: „Ich weiß nicht, ob das eine Frau ist oder eine Schaufensterpuppe“.
-Kj4ybwL1-0Y|2017-05-18|3:49:03|Gag|Anekdote: Beim Essen sind ihm Fliegen in die Nasenlöcher gekommen.
+Kj4ybwL1-0Y|2017-05-18|3:49:03|Gag|Anekdote vom Essen in Konstanz: „Mücken fliegen in die Nasenlöcher und kommen da wieder raus.“
 b2M-VPNCCEk|2017-05-18|0:21|Gag|„Hey Party People, willkommen aus Konstanz … es heißt ja eigentlich Konstanz … ich lerne noch, ich bin im Lernprozess.“
 b2M-VPNCCEk|2017-05-18|0:38|Gag|Erzähler: „Dieser Livestream beginnt spielerisch.“
 b2M-VPNCCEk|2017-05-18|4:08|Gag|Erzähler: „Adam muss weiter, Kunst und Kultur geizen nicht mit ihren Reizen, doch nicht jeder ist erfreut über die Dinge, die es zu sehen gibt.“ Darauf folgt „Schande für Konstanz!“ mit Adam als „katholischem Fernsehen“.
 b2M-VPNCCEk|2017-05-18|6:15|Gag|„Oh nein, eine Schranke! Oh nein … ach, sie geht gerade hoch, du darfst durchgehen.“
 b2M-VPNCCEk|2017-05-18|7:06|Gag|„Ach, jetzt habe ich den Hinweis gar nicht mitgenommen. Oh nein, ich Dümmerchen.“
 b2M-VPNCCEk|2017-05-18|9:43|Gag|„Es klappt noch nicht so gut wegen den Schuhen, meine Schuhe können das nicht.“ „Eine Eins im Jonglieren und eine Eins in Spagat.“
-b2M-VPNCCEk|2017-05-18|15:26|Gag|„Das vom Chat gewünschte Lied: Adam zeigt spontan, was er kann.“ Erzähler: „Er kann tatsächlich sehr gut singen“ (ironisch), „nachdem Rolling Adam mal wieder allen gezeigt hat, was für ein cooler Rocker er doch ist“.
+b2M-VPNCCEk|2017-05-18|15:26|Gag|„Das vom Chat gewünschte Lied: Adam zeigt spontan, was er kann.“ Im Stream fällt der Satz „Er kann tatsächlich sehr gut singen“ – „Äh, finde ich auch“. Der Erzähler danach: „nachdem Rolling Adam mal wieder allen gezeigt hat, was für ein cooler Rocker er doch ist“.
 b2M-VPNCCEk|2017-05-18|17:33|Gag|„Hallo aus der Schweiz, hallo aus Deutschland, hallo aus der Schweiz …“, dann „warte mal, da lief doch jetzt was verkehrt“ und „wieder in good old Germany angekommen“.
 b2M-VPNCCEk|2017-05-18|18:21|Gag|„Das ist Tom, aber er spielt eigentlich nie eine Rolle … er kennt so die Grundbefehle: Aus, Sitz und so weiter.“
 b2M-VPNCCEk|2017-05-18|20:39|Gag|„Mal eine ganz blöde Frage, ich hänge intellektuell manchmal etwas hinterher: Ravensburg ist eine Burg?“
@@ -1136,7 +1136,7 @@ th6np8QXaNY|2017-07-20|1:45:12|Gag|Airhockey: „Guck mal, ich gewinne während 
 th6np8QXaNY|2017-07-20|1:46:28|Gag|CF gibt ein Statement wie ein Fußballer nach dem EM-Spiel ab.
 th6np8QXaNY|2017-07-20|1:51:43|Gag|Bei großen Sendungen mit Minispielen gehe man erst durchs Gelände und mache 15 Werbepausen.
 th6np8QXaNY|2017-07-20|1:55:47|Gag|Adam (nicht CF) traut sich auf dem Trampolin keinen großen Sprung: „bei den Buchstaben in Solingen zum Beispiel im Hauptbahnhof hatte ich keine Probleme. Aber hier habe ich ein bisschen Respekt davor.“ Dann überlässt er CF die Stunts.
-th6np8QXaNY|2017-07-20|2:02:05|Gag|„eine exklusive Kapandra-Zusammenfassung für Chris“ (sonst fasst Adam für Zuschauerin Kapandra zusammen): illegal im Heide-Park, Absage vorgelesen („Das sorgte für Gelächter, aber nicht bei den Passanten, die um mich rum waren, weil es war nämlich keiner da.“), verlaufen, um 19:01 Uhr noch drin.
+th6np8QXaNY|2017-07-20|2:02:05|Gag|„eine exklusive Kappandra-Zusammenfassung für Chris“ (sonst fasst Adam für Zuschauerin Kappandra zusammen): illegal im Heide-Park, Absage vorgelesen („Das sorgte für Gelächter, aber nicht bei den Passanten, die um mich rum waren, weil es war nämlich keiner da.“), verlaufen, um 19:01 Uhr noch drin.
 th6np8QXaNY|2017-07-20|2:06:19|Gag|CF parodiert eine Gewinnspiel-Moderation: „Ich muss zum fünften Mal ablesen, weil in dieser Produktion ich mir einfach nicht merken kann, dass es drei Honda Civics zu gewinnen gibt.“ Die Gewinnfrage: „Was kann ich mir nicht merken?“; 3:01:44: „ruft an unter 0900, es gibt noch zwei Skoda zu gewinnen“.
 th6np8QXaNY|2017-07-20|2:06|Gag|34 / 2:27:47 / 3:26:37 – CF-Spruch: „Das ist ein Tier, der Adam! Ein Tier.“
 th6np8QXaNY|2017-07-20|2:09:21|Gag|CF: „Adam, der denkt aber auch nicht mit. Der denkt nie mit.“ CF fährt ständig mit Kinderfahrzeugen weg statt zu spielen.
@@ -1412,9 +1412,9 @@ CwcATwClfWg|2017-08-31|1:47:18|Gag|Witz: Anwaltsrechnung mit Betreff „Rechtsch
 CwcATwClfWg|2017-08-31|1:55:56|Gag|„Du bist ein Ehrenmann, weil du ein ehrenamtlicher Mann bist“ (zum Kameramann).
 CwcATwClfWg|2017-08-31|1:59:15|Gag|Nachbericht Lüneburg-Hotel-Eskalation (Video-Beitrag): Adam stand um 7 Uhr auf zum Putzen, Fugen/Leisten 45 Minuten, Handtuch stark beschmutzt, Trinkgeld für das Putzpersonal; Checkout mit Herzklopfen, aber keine Rechnung, Kreditkarte nach zwei Wochen unbelastet; Zuschauer Chris spendete gezielt für die Hotel-Eskalation mehr als den Stundenlohn einer Reinigungskraft – „deshalb werde ich zukünftig weitere Wohnobjekte mit Farbbeuteln beschmutzen – es ist alles nur Satire“.
 CwcATwClfWg|2017-08-31|2:13:01|Gag|„Geldgeber“ als Premium-Nutzer-Stufe der Zuschauer.
-CwcATwClfWg|2017-08-31|2:31:03|Gag|Spontananruf bei einer Frau am Jadebusen aus dem Telefonbuch („Mein Name ist Adam Wolke …“), Frage nach Strand; sie erklärt geduldig Watt und Sandstrand. Kommentar: „Also ich hätte aber nach fünf Sekunden aufgelegt.“ Adam: „Ja, ich habe ja auch ein bisschen mit ihr geflirtet.“ Später: Die Telefon-Frau hat tatsächlich 50 Euro gespendet (3:37:50).
+CwcATwClfWg|2017-08-31|2:31:03|Gag|Spontananruf bei einer Frau am Jadebusen aus dem Telefonbuch („Mein Name ist Adam Wolke …“), Frage nach Strand; sie erklärt geduldig Watt und Sandstrand. Kommentar: „Also ich hätte aber nach fünf Sekunden aufgelegt.“ Adam: „Ja, ich habe ja auch ein bisschen mit ihr geflirtet.“ Später spendet jemand unter dem Namen der „Telefonfrau vom Jadebusen“ 50 Euro für Lübeck (3:37:50).
 CwcATwClfWg|2017-08-31|2:37:18|Gag|Adam ist stolz, „keinen einzigen Jadebusen-Witz“ gemacht zu haben.
-CwcATwClfWg|2017-08-31|2:42:06|Gag|„Herzlich willkommen bei SkylineTV, heute unser Bahnexperte Adam“.
+CwcATwClfWg|2017-08-31|2:42:06|Gag|Malte als Ansager: „Herzlich willkommen bei BahnTV. Heute unser Bahnexperte Adam Wolke, der einmal in seinem Leben Bahn gefahren ist.“ (Whisper)
 CwcATwClfWg|2017-08-31|3:05:11|Gag|„Mein Handy wurde zur Adoption freigegeben“ – Ladekabel im Zimmer vergessen, trotz drei Powerbanks.
 CwcATwClfWg|2017-08-31|3:09:43|Gag|„Das erste SkylineTV-live-Kind ist nur noch eine Frage der Zeit.“
 CwcATwClfWg|2017-08-31|3:12:08|Gag|Pappkarton-Haufen „kennt man aus früheren Folgen“ – Adam springt gern auf Pappkartonhaufen.
@@ -1721,27 +1721,27 @@ fssRLdvwYOA|2018-01-11|3:46:31|Gag|Verabschiedung: „wir sehen uns nächsten Do
 RcP7Pqr78vY|2018-01-12||Gag|– Selbstironische Beschreibung „Highlights: Keine.“
 2jat3eDIIN8|2018-01-18|0:00|Gag|Einstieg: Schneesturm in Deutschland, Bahnverkehr eingestellt – „zusammen schaffen wir es … willkommen in Afrika“.
 2jat3eDIIN8|2018-01-18|1:35|Gag|Chatfrage, wie jemand mit der Bahn aus Kassel weiterkommt: „ich liebe diese Arroganz und ich werde sie vermutlich noch so ungefähr zehn Sekunden durchziehen“.
-2jat3eDIIN8|2018-01-18|6:44|Gag|Südafrikanische Wunschkennzeichen: eines lautete einfach „Shrek“.
+2jat3eDIIN8|2018-01-18|6:44|Gag|Südafrikanische Wunschkennzeichen, eins hat Adam schon gesehen: „Einfach nur Swag. Bringt, glaube ich, bei eBay sehr viel.“ (Whisper)
 2jat3eDIIN8|2018-01-18|9:28|Gag|Chat: „könnt ihr den Berg mal in 4K zeigen“ – „hätte ich doch bloß diesen Kommentar ignoriert“ – ab ca. 22.000 bräuchte man elf SIM-Karten und 25 Mbit Upload.
-2jat3eDIIN8|2018-01-18|12:32|Gag|Hintergrund so schön, dass Leute unterstellen „wir stehen vor dem Greenscreen“; später auch „und dass ich auf dem Laufband laufe“ (1:05:36) und der Verdacht eines "afrikanischen Castings" (2:45:35). Running Gag.
+2jat3eDIIN8|2018-01-18|12:32|Gag|Hintergrund so schön, dass Leute unterstellen „wir stehen vor dem Greenscreen“; später auch „und dass ich auf dem Laufband laufe“ (1:05:36) und der Verdacht, alle säßen „einfach in Frankfurt neben einem afrikanischen Restaurant“ (2:45:41). Running Gag.
 2jat3eDIIN8|2018-01-18|14:03|Gag|„ich glaube, ich bin gegen Südafrika allergisch“, muss sich ständig an die Nase fassen.
 2jat3eDIIN8|2018-01-18|40:05|Gag|Adam sammelt auf Bitte des Hotels das Duschwasser in einem Eimer und versucht, „den Strahl zu lenken“.
-2jat3eDIIN8|2018-01-18|1:06:50|Gag|Adam hält einen Strandfelsen erst für Sand/"Bombe", dann für Holz: „ich stehe auf Holz, mein lieber Chat“.
-2jat3eDIIN8|2018-01-18|1:19:32|Gag|Geld zählen: „ich kam mir vor wie … Rich Business“, 3000 Rand = 30 Scheine (1:20:29).
-2jat3eDIIN8|2018-01-18|1:33:50|Gag|„irgendwann haut mir ein Zuschauer durch den Bildschirm in die Fresse, wenn ich das jetzt noch 23 mal mache“.
-2jat3eDIIN8|2018-01-18|1:34:34|Gag|Döner in Südafrika "kein richtiger Döner" (wie "Flammkuchen ist Pizza"); Adam scherzt über eine Döner-Lizenz: dreimal im Jahr komme der Döner-Kontrolleur in jede Imbissstube – „und dort verlieren die Polen jedes Mal“ (1:36:06).
-2jat3eDIIN8|2018-01-18|1:49:14|Gag|Chat: „bitte zum Moderator befördern“.
+2jat3eDIIN8|2018-01-18|1:06:50|Gag|Adam hält einen Fels am Strand von Kapstadt für einen Erdhaufen: „Das ist Stein, Leute.“ … „Das ist hart. Ich wollte probieren. Ich wollte essen. Ich habe das für eine Pommes gehalten.“ (in den Untertiteln „Bombe“). Auf „Der Boden ist Lava“ antwortet er: „Ja, ich stehe auf Holz, mein lieber Chat“, Rudi schreibt: „Das war mal Lava.“ (Whisper)
+2jat3eDIIN8|2018-01-18|1:19:32|Gag|Geld zählen: „Ich kam mir vor wie Rich Business Guy“, 3000 Rand = 30 Scheine (1:20:29).
+2jat3eDIIN8|2018-01-18|1:33:50|Gag|Adam staunt in Kapstadt schon wieder über die Hitze und merkt es selbst: „Ich sag dir, irgendwann haut mir irgendein Zuschauer durch den Bildschirm in die Fresse, wenn ich das jetzt noch zwei-, dreimal mache.“ … „Ich weiß gar nicht, wo es rauskommt. Aus der Kameralinse wahrscheinlich.“ (Whisper)
+2jat3eDIIN8|2018-01-18|1:34:34|Gag|Döner in Südafrika ist „kein richtiger Döner“, ein Begleiter vergleicht: „Das ist so, als würdest du sagen, Flammkuchen ist Pizza.“ Adams Theorie zur Döner-Lizenz (1:36:15): Dreimal im Jahr komme offenbar „das Dönertier in jede Kebabstube“ und stelle eine aus, „und dort verlieren die Polen jedes Mal“. (Whisper)
+2jat3eDIIN8|2018-01-18|1:49:14|Gag|Schete möchte befördert werden: „Bitte zum Moderator befördern.“ Adam: „Einfach so Trump-mäßig die Leute einstellen, die einem frei nach der Nase reden.“ Kurz darauf (1:49:29) hat Schete „schon drei Menschen geblockt. Oh, das ist sehr gut.“ (Whisper) [kein Gag]
 2jat3eDIIN8|2018-01-18|1:50:27|Gag|„es geht ja immer am Ende ins Essen, denn ihr wollt es ja so“.
-2jat3eDIIN8|2018-01-18|2:01:12|Gag|Chat-Essenswünsche: „Schnitzel aus der Waldschänke“, „Currywurst Pommes Mayo“.
+2jat3eDIIN8|2018-01-18|2:01:12|Gag|Essenswünsche aus dem Chat für das Restaurant in Kapstadt: „Gibt es da Schnitzel aus der Waldschänke? Currywurst, Pommes, Maggiwürfel.“ Adam: „Also, der Zuschauer braucht noch ein bisschen länger, um hier auf die kulinarischen Sachen zu kommen.“ (Whisper)
 2jat3eDIIN8|2018-01-18|2:32:15|Gag|„wie die Leute das interessant finden, anderen Leuten beim Essen zuzugucken“ / Abschied: „danke, dass ihr uns beim Fressen zugeguckt habt“ (3:56:29).
-2jat3eDIIN8|2018-01-18|2:53:52|Gag|Südafrika hat Orte mit deutschen Namen, Adam "findet" sogar Wuppertal.
+2jat3eDIIN8|2018-01-18|2:53:52|Gag|Orte in Südafrika mit deutschen Namen: An der Garden Route „gibt es eine Stadt, die heißt Hamburg“. – „Ich habe Wuppertal gefunden.“ Ein Heidelberg gibt es auch. (Whisper)
 2jat3eDIIN8|2018-01-18|3:05:30|Gag|Bündel aus rund 50 Scheinen: „das ist pervers“.
 2jat3eDIIN8|2018-01-18|3:15:15|Gag|Band macht ständig Pause „wie die verflixten Flixbusse“.
 2jat3eDIIN8|2018-01-18|3:19:02|Gag|„Leute, die in der dritten Person über sich schreiben, sind generell sehr seltsam“.
 2jat3eDIIN8|2018-01-18|3:24:52|Gag|„bist du schon betrunken? – nein, das ist meine normale Rhetorik, um Fassungslosigkeit auszudrücken“.
-2jat3eDIIN8|2018-01-18|3:40:25|Gag|Verbindung loben: „wir sind in Kapstadt und nicht im Elend“.
-2jat3eDIIN8|2018-01-18|3:52:06|Gag|Kameramann bekommt ein selbstgeschriebenes "SkylineTV-Zertifikat/Arbeitszeugnis".
-2jat3eDIIN8|2018-01-18|3:57:20|Gag|Verabschiedung: „wir sehen uns am nächsten Donnerstag wieder live in Full HD aus Düsseldorf“.
+2jat3eDIIN8|2018-01-18|3:40:25|Gag|Warum Adam die Verbindung lobt? „Wir sind in Kapstadt und nicht in Elend.“ Aus Elend, dem Dorf im Harz, hatte er drei Wochen vorher gestreamt. (Whisper)
+2jat3eDIIN8|2018-01-18|3:52:06|Gag|Cynthia soll am Samstag filmen und bekommt dafür „irgend so ein komisches Diplom“ und ein Arbeitszeugnis über ihre hervorragende Arbeit. Adam schreibt es schon mal vor, „obwohl ich gar nicht weiß, was das Ergebnis ist“. (Whisper)
+2jat3eDIIN8|2018-01-18|3:57:20|Gag|Verabschiedung für alle, auf die er beim Bonusstream nicht zählen kann, „weil sie Samstag um 12 Uhr noch im Bett liegen“: „Wir sehen uns am nächsten Donnerstag wieder live in Full HD aus Düsseldorf.“ (Whisper)
 Z-eX-SwT8Is|2018-01-18/20|0:00|Gag|Intro: „Hi! Ich bin Adam und streame jeden Donnerstagabend LIVE da, wo mich die treuen Zuschauer hinschicken.“
 Z-eX-SwT8Is|2018-01-18/20|0:22|Gag|„Ich liebe diesen Flughafen, denn man kann dort auch im Terminal mit dem Fahrrad fahren“ – später: „... mit dem Auto fahren“ (Running Gag über die langen Wege).
 Z-eX-SwT8Is|2018-01-18/20|0:37|Gag|„Ich bin in Terminal B, das B steht für Breitling.“
@@ -1882,7 +1882,7 @@ xXCycYGhyCU|2018-02-01|6:20|Gag|Adam: bei über 100 Modellen müsste der Fan „
 9LlhMHVoA3c|2018-02-08|11:20|Gag|In der Wohnung gibt es Schoko-Pizza; Adam bietet an: „Möchtest du einen komischen Pilz?“ (Schoko-Süßigkeit).
 9LlhMHVoA3c|2018-02-08|11:48|Gag|Vor dem Schminken: Adam wollte sich rasieren, „dann hab ich mir gedacht: ach nein, doch nicht, für den Stream“.
 9LlhMHVoA3c|2018-02-08|12:56|Gag|Sabrinas Fazit: „Das Make-up ist grauenhaft, das hab ich völlig versaut, aber die Augen … sind eine wahre Freude.“
-9LlhMHVoA3c|2018-02-08|13:07|Gag|Das Robbenkostüm sei „auch für den internationalen Flauschigkeitstag ein geeignetes Kostüm“: „Wir huldigen quasi in Gemeinschaft weltweit der Flauschigkeit.“ Auf den Tag war Adam schon beim Streicheln eines flauschigen Hundes gekommen (9:55).
+9LlhMHVoA3c|2018-02-08|13:07|Gag|Das Robbenkostüm sei „auch für den internationalen Flauschigkeitstag ein geeignetes Kostüm“: „Wir huldigen quasi in Gemeinschaft weltweit der Flauschigkeit.“ Das sagt Sabrina, sie war schon beim Streicheln eines flauschigen Hundes auf den Tag gekommen (9:55).
 9LlhMHVoA3c|2018-02-08|13:35|Gag|Kegelrobben-Kostüm; Adam: „Ich hab das Gefühl, du willst mir eine Robbe aufbinden.“
 9LlhMHVoA3c|2018-02-08|14:14|Gag|Maske mit Notleuchte („die man aktiviert, wenn man im Wasser treibt“) und kleiner Discokugel.
 9LlhMHVoA3c|2018-02-08|14:30|Gag|Erster Blick in den Spiegel: „Ach du Scheiße, Alter.“
@@ -1901,24 +1901,24 @@ lO2fVi53ztY|2018-02-08|40:41|Gag|Beim Datei-Upload: „Ich akzeptiere die AGB �
 lO2fVi53ztY|2018-02-08|51:06|Gag|Adam hat das Sprachstudio verloren: „Sorry, ich bin aus dem WLAN rausgegangen.“
 lO2fVi53ztY|2018-02-08|59:48|Gag|Chat vermutet, hier seien Mondlandung, „Tesla-Flug“ und Adams Kapstadt-Stream gedreht worden.
 lO2fVi53ztY|2018-02-08|1:02:03|Gag|Sabrina sitzt in der Taucherglocke fest; Challenge: Ohne sie drei Stunden weiterstreamen – Adam: „Nach einer Minute werde ich anfangen zu jammern.“
-lO2fVi53ztY|2018-02-08|1:12:23|Gag|„Sehr wertvolle Frage aus dem Chat“: Wie viel Kaffee trinkt man als Animateurin?
+lO2fVi53ztY|2018-02-08|1:12:23|Gag|„Noch eine sehr, sehr wertvolle Frage aus dem Chat“ in der Filmakademie: Wie viel Kaffee trinkt man in der Animation? Das Klischee erfülle in seinem Jahrgang nur er, sagt der Produzent: „Ich trinke viel Kaffee, aber ich bin noch gesund.“ (Whisper)
 lO2fVi53ztY|2018-02-08|1:42:01|Gag|PayPal-Käuferschutz: Jemand hatte Geld für eine Pizza geschickt, die dann nicht gegessen wurde, und holte es per Käuferschutz zurück – „ist aber für immer gesperrt … kleiner Spaß“.
 lO2fVi53ztY|2018-02-08|1:43:12|Gag|Meister Proper spendet 50 Euro „für Bielefeld – gibt es zwar nicht“; Adam: notfalls Folge vor dem Greenscreen.
-lO2fVi53ztY|2018-02-08|1:44:49|Gag|Nickname-Verwechslung: Adam liest „Kaninchen“ statt „Sternanis“: „Ab sofort heißt du Kaninchen … laut AGB § 4.1“.
+lO2fVi53ztY|2018-02-08|1:44:49|Gag|Nickname-Verwechslung: Aninchen schreibt, wie schön es sei, „wie mir einiges bekannt vorkommt“. Adam versteht „Kaninchen“: „Es ist immer schön, wenn mir ein Kaninchen bekannt vorkommt.“ Aufgeklärt wird er sofort, nachgeben will er nicht: „Okay, ab sofort heißt du Kaninchen. Bitte ändere dich bei YouTube unverzüglich laut AGB § 4.1.“ (Whisper)
 lO2fVi53ztY|2018-02-08|1:48:05|Gag|Ev. und kath. Kirche am Marktplatz: „Wenn man unentschlossen ist, wechselt man zwischendurch.“
-lO2fVi53ztY|2018-02-08|1:53:34|Gag|Adam vor dem Sprung auf den Bücherschrank: „Ich bin Stuntman … aktiv an der Filmakademie.“
+lO2fVi53ztY|2018-02-08|1:53:34|Gag|Adam vor dem Sprung auf einen Pappstapel: „weil ich bin als Stuntman aktiv an der Filmakademie.“ Dann nimmt er es lieber zurück: „sonst ruft Rezeption von der Filmakademie an und sagt, kommen Sie bitte morgen zur Prüfung.“ (Whisper)
 lO2fVi53ztY|2018-02-08|2:29:02|Gag|„Die Frage gebe ich gleich gerne weiter – von jemandem, der als Avatar einen Blackscreen hat.“
 lO2fVi53ztY|2018-02-08|2:30:33|Gag|Kindergag-Erklärung: „Wenn ihr ungefähr fünf Jahre alt wärt, so wie eine meiner 50 Halbschwestern, dann würde ich solche Gags machen.“
-lO2fVi53ztY|2018-02-08|2:33:48|Gag|Chat (Kantholz): „Adam als Dragqueen.“
-lO2fVi53ztY|2018-02-08|2:39:45|Gag|„Schade, dass niemand gespendet hat – aber ihr müsst ja nicht spenden.“
-lO2fVi53ztY|2018-02-08|2:41:12|Gag|Running Gag: „Wann glaubst du, wirst du mal nach Siegen geschickt?“
-lO2fVi53ztY|2018-02-08|2:41:28|Gag|Chatvorschlag: Als Olivia Jones zum Karneval.
-lO2fVi53ztY|2018-02-08|2:46:57|Gag|Gepäck lässt Adam bei Zuschauern/Helfern; „ich habe ein Jetset-Leben, ich bin als Businessman aktiv“.
+lO2fVi53ztY|2018-02-08|2:33:48|Gag|Zuschauer Kantholz zu Adams Make-up: „Adam als Dragqueen?“ – „Nein, Kantholz als Kantholz.“ (Whisper)
+lO2fVi53ztY|2018-02-08|2:39:45|Gag|Ein Zuschauer, der sich „niemand“ nennt, spendet 3,33 Euro. Adam: „Schade, dass niemand gespendet hat. Aber ihr müsst ja nicht spenden.“ … „Wenn niemand spenden möchte, dann kann er das gerne machen.“ (Whisper)
+lO2fVi53ztY|2018-02-08|2:41:12|Gag|Running Gag: Adam lenkt sich beim Schminken mit Fragen aus dem Chat ab: „Wann glaubst du, wirst du mal nach Siegen geschickt?“ – „Ja, das ist wirklich die Frage.“ – „Was gibt's denn da?“ – „Ein Guide zum Beispiel.“ (Whisper)
+lO2fVi53ztY|2018-02-08|2:41:28|Gag|Zuschauer Moviebox über den geschminkten Adam: „Perücke auf, dann geht er als Olivia Jones auf dem Karneval durch.“ – „Kostüm kommt ja noch.“ (Whisper)
+lO2fVi53ztY|2018-02-08|2:46:57|Gag|Adam dankt Ice Dragon „für die Logistik“: Nach dem Nürnberg-Stream fuhr er am frühen Morgen nach Krakau und ließ sein Gepäck bei ihm. „Denn ich habe einen Jetset-Leben. Ich bin als Businessman aktiv“. (Whisper)
 lO2fVi53ztY|2018-02-08|2:48:22|Gag|„Dieser Stream hier, das ist Urlaub.“
-lO2fVi53ztY|2018-02-08|2:48:34|Gag|Gepäckablage im ICE: „Das ist mein Zentrallager Süddeutschland.“
+lO2fVi53ztY|2018-02-08|2:48:34|Gag|Der Chat ernennt Ice Dragon, der gerade Adams Koffer aufbewahrt hat: „Offizielles Gepäcklager bei Ice Dragon.“ – „Ja, es ist mein Zentrallager. Süddeutschland.“ (Whisper)
 lO2fVi53ztY|2018-02-08|2:53:10|Gag|Mit Hut: „Sehe ich nicht aus wie Zuhälter Number One?“
-lO2fVi53ztY|2018-02-08|2:54:05|Gag|Internationaler Flauschigkeitstag (am 23.): Adam hat ihn „am korrekten Tag“ gefeiert, „wir huldigen in Gemeinschaft weltweit der Flauschigkeit“, ca. 70 Beteiligte, erste Veranstaltung.
-lO2fVi53ztY|2018-02-08|2:55:09|Gag|Wenn Adam sich immer so schminken würde, „würden die Streams immer erst um 19 Uhr beginnen“.
+lO2fVi53ztY|2018-02-08|2:54:05|Gag|Den Internationalen Flauschigkeitstag am 23. hat Adam verpasst, im Robbenkostüm könnte er ihn „quasi nachfeiern“. Sabrina hat ihn „am korrekten Tag“ gefeiert: „Wir huldigen quasi in Gemeinschaft weltweit der Flauschigkeit.“ – „Wie viele Flauschigkeitsleute waren beteiligt?“ – „Ich weiß nicht, 70 oder so. Es war die erste Veranstaltung.“ (Whisper)
+lO2fVi53ztY|2018-02-08|2:55:09|Gag|Heiko im Chat: Würde Adam immer so herumlaufen, „dann würden die Streams immer erst um 19 Uhr beginnen“.
 lO2fVi53ztY|2018-02-08|2:58:25|Gag|Kegelrobben-Kostüm: „Ich hab das Gefühl, du willst mir eine Robbe aufbinden.“
 lO2fVi53ztY|2018-02-08|3:04:31|Gag|„Das hat mir gerade die Medienkommission auch bestätigt.“
 lO2fVi53ztY|2018-02-08|3:05:44|Gag|Maske: „Ich habe heute Abend noch was vor“-Maske mit Notleuchte und Discokugel.
@@ -1928,7 +1928,7 @@ lO2fVi53ztY|2018-02-08|3:15:05|Gag|Amanda-Sprüche: „Ich bin am Ende“, „Ic
 lO2fVi53ztY|2018-02-08|3:24:05|Gag|Amanda: „Die ganzen Wochen mit Adam … er ist ein netter Kerl“, aber jetzt wird SkylineTV weiblicher: neues Design in Orange, Pastell und Avocadogrün – „ich liebe Avocado“.
 lO2fVi53ztY|2018-02-08|3:25:25|Gag|Amanda: Ohrringe „günstig auf otto.de“, Clubkarte, „geben Sie mir Ihre Vorgesetzte“.
 lO2fVi53ztY|2018-02-08|3:26:31|Gag|Amanda: Ihr Parfum „hat mich noch niemals im Stich gelassen“.
-lO2fVi53ztY|2018-02-08|3:32:39|Gag|Rap-Spruch: „Das ist der Sound der Straße, Alter.“
+lO2fVi53ztY|2018-02-08|3:32:39|Gag|Zuschauer Schete lobt das Rap-Battle: „Das ist der Sound der Straße.“ Der Blick ist da schon beim Preisschild im Schaufenster: „Alter, das kostet 26 Euro.“ (Whisper)
 lO2fVi53ztY|2018-02-08|3:39:33|Gag|Gurkensalat-Rap (Thema von Rebecca): Gurkensalat, „der schmeckte wie …“, meldete sich die ganze Nacht.
 Lj-wsEu6bNQ|2018-02-15|0:05|Gag|Begrüßung: „Willkommen zum Donnerstagabend-Stream SkylineTV live, heute aus Bielefeld – das gibt es doch gar nicht.“
 Lj-wsEu6bNQ|2018-02-15|0:29|Gag|Neues Rathaus mit „Bürgerberatung“: „klingt ein bisschen wie Eheberatung, nur halt für Bürger“; das „alte Rathaus“ ist nicht das älteste.
@@ -2434,7 +2434,7 @@ GRBA3CXbrhk|2018-05-31|1:16:34|Gag|„Vandalismus in Koblenz wird großgeschrieb
 GRBA3CXbrhk|2018-05-31|1:18:57|Gag|Durchsage: Frankfurter U-Bahn-Ansage „Nächste Station … Umsteigemöglichkeit zu den U-Bahnlinien 1 Richtung Ginnheim, 3 Richtung Oberursel Hohemark und 8“ (Frankfurt-Insider).
 GRBA3CXbrhk|2018-05-31|1:19:58|Gag|Chat: „Das Schönste an Koblenz ist die Autobahn in die Eifel.“
 GRBA3CXbrhk|2018-05-31|1:32:14|Gag|Adam stolpert über das Wort soll: „Morgen soll es regnen. Da habe ich früher als Kind immer gedacht, es ist eine Pflicht.“ Genauso, wenn es irgendwo das beste Eis geben soll: „Als wenn das eine Verpflichtung wäre, weil der Laden einfach schweineteuer ist oder so.“
-GRBA3CXbrhk|2018-05-31|1:36:19|Gag|Chat: „Adam schafft es niemals, richtig ein Eis zu essen.“
+GRBA3CXbrhk|2018-05-31|1:36:19|Gag|Chat: „Adam schafft es niemals, richtig ein Eis zu essen.“ Adam: „Wieso? Ich drehe das halt.“
 GRBA3CXbrhk|2018-05-31|1:49:33|Gag|Kinderstimme: „Hallo Onkel Adam. Die Erwachsenen sagen immer ganz böse Sachen. Ich nicht, ich möchte dich ganz feste in den Arm nehmen … ich hab dich ganz doll lieb – Eskalieren nicht vergessen!“
 GRBA3CXbrhk|2018-05-31|1:52:15|Gag|Abgeklebtes Schaufenster mit kleinen Gucklöchern: „Lass uns das komplett mit Papier zukleistern, wir haben während der Renovierung nicht genug zu tun.“
 GRBA3CXbrhk|2018-05-31|2:10:40|Gag|Unterwegs entdeckt Adam jemanden, der offenbar aussieht wie Malcolm aus der Serie ‚Malcolm mittendrin‘: „ich hab den ewig nicht mehr gesehen, ich muss ihn angucken“. Das sei doch der kleine Junge von damals. Ob er einen Menschen oder ein Plakat meint, bleibt offen.
@@ -5061,13 +5061,13 @@ hTPANuVQmSE|2024-11-23|20:08|Gag|„Balance zwischen hartnäckig aufhalten und t
 hTPANuVQmSE|2024-11-23|20:42|Gag|Kamera kaputt: „ist halt auch nicht nachhaltig, die Sachen werden ja immer mit Containerschiffen zu mir gebracht“; Sub-Alert im Aufzug mit anderen Gästen: „Das ist Twitch, ihr kennt das wenigstens, oder? … Ich hab grad Geld bekommen.“, „nachhaltig, nur eine Aufzugfahrt statt drei“
 DHseJozWKew|2024-12-05|0:00|Gag|Auftakt „gibt mir eine kurze Stilberatung, Jacke eigentlich zu?“ – Adam diskutiert jedes Jahr dieselben Outfitfragen und hat sie wieder vergessen.
 DHseJozWKew|2024-12-05|0:16|Gag|Hotelzimmer-Tour: „das ist das typische Bett eines Twitch-Creators, wenn er eingeladen wird“ / „eins für dich, eins für mich“.
-DHseJozWKew|2024-12-05|5:06|Gag|Nominierter Clip: Jemand (vermutlich Adam selbst, „ich bin auch nicht stolz, dass ich mich mit einem Rasierer …“) hat in einem Harry-Potter-Café mit Butterbier auf der Lippe einen Rasierer ausgepackt und einer Amerikanerin erzählt, das sei „German Tradition“; Werbe-Witz: Rasierer „kann man auch mit Butterbier benutzen“ (5:55).
+DHseJozWKew|2024-12-05|5:06|Gag|Adams nominierter Clip: Im Harry-Potter-Café hat er mit Butterbier auf der Lippe einen Rasierer ausgepackt und einer Amerikanerin erzählt, das sei eine „German Tradition“. „Meine Idee ist halt jetzt, dass man es auch mit Butterbier benutzt, aber ist halt auch nur so eine Idee“ (5:59). Gewinnen will er damit nicht: „das ist der Albtraum, wenn ich gewinne“.
 DHseJozWKew|2024-12-05|6:34|Gag|Streamer zeigt frisch gekaufte Schuhe mit rotem Streifen; viele männliche Streamer kaufen ihr Outfit erst kurz vorher (26:15).
 DHseJozWKew|2024-12-05|13:41|Gag|RTL ist vor Ort; Adams Ziel: bei RTL „in den Hintergrund reinlaufen“.
-DHseJozWKew|2024-12-05|17:14|Gag|Jemand hat „noch ein bisschen Zwiebelmett in der Tasche“; Adam probiert blind etwas (Kürbissuppe) und „hat den Mund aufgemacht wie ein Säugling“ (17:44).
-DHseJozWKew|2024-12-05|19:32|Gag|Adams eigener nominierter Clip: Er geht immer wieder aus dem Foto, wenn eine Frau ein Foto machen will („Skyline TV jetzt blind, der falsche Moment“ 22:47); Adam erklärt, im Clip fehle, dass er sie minutenlang immer wieder getrollt habe (23:14). Er „hätte niemals gedacht“, dass der Clip gewinnt (20:41) – offenbar hat er gewonnen.
+DHseJozWKew|2024-12-05|17:14|Gag|Der Streamer Noah steckt Adam mitten im Gespräch offenbar etwas in den Mund und behauptet: „Ich hatte noch ein bisschen Zwiebelmett in der Tasche.“ In Wahrheit ist es Kürbiscreme vom Buffet: „jetzt hast du versehentlich auch die Suppe beleidigt“. Noah: „Ja, aber du hast doch einfach den Mund aufgemacht wie so ein Baby, wie so ein Säugling“ (17:45).
+DHseJozWKew|2024-12-05|19:32|Gag|Nominierter Clip von Reeze und Papaplatte, ein Missverständnis um ein Foto: „Das war mega unangenehm für die hier gerade.“ Adam würde gern die Dankesrede dazu hören, Reeze nicht: „Nein, das soll nicht gewinnen.“ Der Clip gewinnt doch, „unverdient“ (20:43). Adams eigener Foto-Clip kommt erst um 22:46.
 DHseJozWKew|2024-12-05|21:05|Gag|Adam frotzelt Max Schradin: Plätze für Rollatoren vor der Location; Max kontert, er komme aus dem Altersheim Frankfurt und warte auf Zarbex als Zimmernachbar.
-DHseJozWKew|2024-12-05|22:09|Gag|Faxgerät-Troll: Trimax hat Adam im Urlaub weisgemacht, er brauche für ein Quiz ein Faxgerät; Adam besorgte/baute tatsächlich eins auf („weil du so alt bist“), Clip nominiert („Faxgerät fürs Quiz“). Adam: „Dummheit ist nicht zwingend immer alt“ (23:46).
+DHseJozWKew|2024-12-05|22:09|Gag|Faxgerät-Troll: Trymacs hat Max Schradin im Urlaub weisgemacht, für ein Quiz brauche man ein Faxgerät, und Schradin hat wirklich eins aufgebaut. „Du brauchst kein Faxgerät. Das war einfach nur ein Gag, weil du so alt bist.“ Der Clip „Faxgerät fürs Quiz“ ist als Troll-Moment nominiert. Schradin: „Dummheit ist nicht zwingend immer alt“ (23:47).
 g8GhTv369OU|2024-12-08|0:22|Gag|Tune-it-Safe-Polizeiauto (560 PS, Carbon-Heckflügel): „Würdet ihr die Polizei bei diesem Auto-Outfit ernster nehmen?“
 g8GhTv369OU|2024-12-08|1:01|Gag|„Guten Morgen an alle, die eingeschaltet haben, und guten Appetit bei eurem Frühstück“ (nach der Rasthof-Story).
 g8GhTv369OU|2024-12-08|2:03|Gag|Adam „hackt“ ein Messe-Terminal: öffnet Instagram, Facebook, LinkedIn, kommt nicht mehr zurück („Entschuldigung, ich habe LinkedIn aktiviert“).
@@ -5078,17 +5078,17 @@ g8GhTv369OU|2024-12-08|17:37|Gag|Adam baut „Speed Stacking“ aus Probenbecher
 g8GhTv369OU|2024-12-08|19:15|Gag|„Größter Scam der Messe“: sechsstellige Autos stehen offen rum, aber ein Papp-Hüpfauto ist komplett abgesperrt; Idee Kirmes-Fahrgeschäft „5 € einmal durchgeschüttelt“.
 g8GhTv369OU|2024-12-08|19:49|Gag|Pflegemittel-Tester mit Fingerabdruck in der Creme; „muss man lecken?“; Adam: wenn er später Durchfall bekomme, sei der Aussteller schuld.
 g8GhTv369OU|2024-12-08|21:41|Gag|Adam stellt sich im Scherz selbst vor: „Ja, sonst bin ich einfach nur auf Twitch unterwegs.“ Normalerweise sitze er zu Hause: „Ich habe so eine kleine Tamagotchi-Werkstatt und die jailbreak ich immer.“ Das Gegenüber nennt offenbar Autoradios als Schwerpunkt.
-VGor_yKgVxs|2024-12-12 (Upload)|1:02|Gag|Adam serviert den Gästen „Couchwasser“ und vergisst ständig, ihnen Wasser zu geben (7:44, 16:21 „Moderator und Barkeeper“).
-VGor_yKgVxs|2024-12-12 (Upload)|8:24|Gag|„Nicht öffentlich ist, dass das Känguru jetzt in der Nähe von uns eingezogen ist.“
+VGor_yKgVxs|2024-12-12 (Upload)|1:02|Gag|Adam hat das Wasser für den ersten Gast offenbar neben der Couch stehen: „Ich habe hier direkt auch einfach an einem seriösen Ort was zu trinken für dich vorbereitet.“ – „Couchwasser. Lecker.“ Dem zweiten Gast reicht er es erst nach: „Weißt du, was auch kostenfrei ist?“ – „Was?“ – „Das Wasser, was ich vergessen habe“ (7:44). Später nennt ein Gast ihn „Moderator und Barkeeper“ (16:40).
+VGor_yKgVxs|2024-12-12 (Upload)|8:24|Gag|Gast Paul, dessen Familie bei der Filmproduktion arbeitet: „Ich glaube, nicht öffentlich ist, dass das Känguru jetzt in der Nähe von uns eingezogen ist.“
 VGor_yKgVxs|2024-12-12 (Upload)|13:03|Gag|Adam hat selbst einmal Cosplay probiert, „sehr stupide“, kurz auf der Bühne – peinlich; Clip mit Mario-und-Luigi-Cosplayern („Fans seit Tag 1“), Adam: „muss ich sie wieder von der Bühne schmeißen?“.
 VGor_yKgVxs|2024-12-12 (Upload)|18:06|Gag|Paul nennt sich „der Schätzmeister“ – Adam: „ich werde dich jedes Mal drauf ansprechen, wenn du gleich falsch liegst“.
 VGor_yKgVxs|2024-12-12 (Upload)|23:43|Gag|Lucia schreibt „1 Meter“ statt Zentimeter – Adam: Punkt gibt’s nicht wegen falscher Einheit (Spaß), später wiederholt sich das Einheitenproblem (33:34 „174 was? Kartoffeln, Knöpfe?“).
-VGor_yKgVxs|2024-12-12 (Upload)|28:27|Gag|Minecraft-Welt nicht komplett erschließbar – Adam: „watch me … ist jetzt meine Lebensaufgabe.“
-VGor_yKgVxs|2024-12-12 (Upload)|43:50|Gag|„Du hast Karpador, der kann nichts außer Platscher auf dem Boden liegen, und daraus wird das größte, schönste Seemonster“ – Garados-Karte ist trotzdem nur 299 € wert.
-VGor_yKgVxs|2024-12-12 (Upload)|47:55|Gag|Adam kommentiert hörbare Schnitte: „hier ist schon wieder ein Schnitt gewesen“.
-VGor_yKgVxs|2024-12-12 (Upload)|48:26|Gag|Ein Gast gibt Adam einen „alten Zehner“ Trinkgeld als „großzügiger Samariter“.
+VGor_yKgVxs|2024-12-12 (Upload)|28:27|Gag|Eine Minecraft-Welt ganz zu erschließen sei nicht möglich, liest Adam vor. Ein Gast: „Watch me.“ … „Das ist jetzt meine Lebensaufgabe gerade geworden.“
+VGor_yKgVxs|2024-12-12 (Upload)|43:50|Gag|Ein Gast hat 3.400 Euro Spielgeld für eine Garados-Karte geboten, sie ist nur 299 Euro wert: „Du hast Karpador, der kann nichts außer Platscher, auf dem Boden liegen, und daraus wird das größte, fantastischste und schönste Seemonster.“ – „Nur weil du das in die eBay-Beschreibung schreibst, heißt das nicht, dass die Leute mehr für die Karte bezahlen.“
+VGor_yKgVxs|2024-12-12 (Upload)|47:55|Gag|Nach einem hörbaren Sprung im Bild: „Man könnte fast meinen, hier ist schon wieder ein Schnitt gewesen. Aber wenn jetzt ein Schnitt war, warum hat man das jetzt nicht mit rausgenommen?“
+VGor_yKgVxs|2024-12-12 (Upload)|48:26|Gag|Ein Gast gibt Adam einen der Pokerchips aus Schokolade als Trinkgeld: „Du hast heute einen guten Job gemacht.“ – „Oh, vielen Dank. Einen Zehner sogar.“ Beim Auszählen kommt er darauf zurück: „Jetzt müssen wir aber natürlich bedenken, dass du mir Trinkgeld gegeben hast, und diesen einen berücksichtigen wir natürlich auch.“ (51:22)
 VGor_yKgVxs|2024-12-12 (Upload)|49:05|Gag|Adam: Ein Arzt „um die Ecke“ prüfe mit Leuchtstab, ob alles geschluckt ist.
-VGor_yKgVxs|2024-12-12 (Upload)|55:11|Gag|„Stechen vom Stechen vom Stechen“ – Adam verliert fast den Überblick.
+VGor_yKgVxs|2024-12-12 (Upload)|55:11|Gag|Zweimal Gleichstand, und Adam zählt auf: „Deswegen gibt es nach dem Stechen, einem Stechen vom Stechen, jetzt in der letzten Runde einem Stechen und dem aktuellen Stechen, jetzt das große Show-Stechen.“ – „Okay, es kommt doch noch mal zum Stechen-Stechen.“
 9CWPPnBUvVs|2024-12-27 (Upload)|0:00|Gag|Viraler Satz/Sound „Wer noch nicht gezogen – einfach herkommen!“; Adam freut sich, wenn der Sound „auf bestialische Art und Weise zweckentfremdet wird“.
 qdWj2_4vPBo|2024-12-31|0:14|Gag|Polizei-Megafon: „Ist das euer Ernst?“ – „aber es war schon zu spät“.
 ow8tRU17ptg|2024-12-31|0:00|Gag|Begrüßung „Party People, herzlich willkommen, das Jahr 2025 ist da … Böller zwischen den Beinen, Böller am Ohr“.

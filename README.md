@@ -64,7 +64,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   niemand. Aber wer flott, knapp und sauber fährt, hat einen gut gelaunten Chat, und der gibt gern.
 - **Fundstücke:** Zuschauer schenken Mini Adam Mysteryboxen, in der Packstation wartet ein Paket, und wer in einem Ort
   vor einem kleinen Laden hält oder am Weihnachtsmarkt einparkt, macht einen Mitleidskauf. Alles davon kam in
-  Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)).
+  Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)). Der Chat feiert jeden Mitleidskauf und jede
+  Runde Automaten-TV am Kaugummiautomaten so begeistert wie eine Folge BrunnenTV, und neue Zuschauer kommen dazu.
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
   Rechts hinter dem Brunnen parken Autos. Das Sprachstudio kündigt die freie Lücke mit dem weißen P an und sagt kurz
@@ -160,7 +161,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Kamera (Cockpit / Drohne) | V | B | 🎥 |
 | Chat ein/aus | C | – | – |
 | Ton aus | M | – | – |
-| Autoradio umschalten | R | – | 📻 in der Pause |
+| Autoradio umschalten (auch Knopf im Menü und in der Pause) | R | – | 📻 im Menü |
 | Tipps der ersten Minuten abschalten | Enter | Back | ✕ am Tipp |
 | Vollbild an/aus (auch Knopf im Menü und in der Pause) | F | – | ⛶ im Menü |
 | Pause | Esc oder P | Start | ⏸ |

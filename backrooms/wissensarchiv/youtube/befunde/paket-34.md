@@ -90,90 +90,90 @@ Kurzinhalt: kein Transkript. Laut Beschreibung: einfache Zugfahrt in der Holzkla
 
 ## Kapstadt (am Abend) | 18.1.18 | komplette Aufzeichnung (2jat3eDIIN8, Stream 2018-01-18, hochgeladen 2018-01-19, live)
 https://youtu.be/2jat3eDIIN8
-Kurzinhalt: Donnerstagsstream aus Kapstadt (Südafrika), während in Deutschland ein Wintersturm den Bahnverkehr lahmlegt. Start auf dem Signal Hill mit Blick auf Tafelberg und Lion's Head, Gespräche mit zwei in Kapstadt lebenden deutschen Freiwilligen (Niklas und eine Begleiterin) über Wasserkrise, Sicherheit, Sprachen und Geld, danach Spaziergang an der Küste und Abendessen mit Xylophon-/Marimba-Liveband in einem afrikanischen Restaurant (Marketplace). Laut Beschreibung wenige Locations, weil es früh dunkel wurde; zwei Bonusstreams am Samstag (mit Cynthia, Sightseeing).
+Kurzinhalt: Donnerstagsstream aus Kapstadt (Südafrika), während in Deutschland ein Wintersturm den Bahnverkehr lahmlegt. Start auf dem Signal Hill mit Blick auf Tafelberg und Lion's Head, Gespräche mit zwei in Kapstadt lebenden deutschen Freiwilligen (Niklas und Guide Cynthia) über Wasserkrise, Sicherheit, Sprachen und Geld, danach Spaziergang an der Küste und Abendessen mit Xylophon-/Marimba-Liveband in einem afrikanischen Restaurant (offenbar Marco’s African Place). Laut Beschreibung wenige Locations, weil es früh dunkel wurde; zwei Bonusstreams am Samstag (mit Cynthia, Sightseeing).
 - [Gag] 0:00 – Einstieg: Schneesturm in Deutschland, Bahnverkehr eingestellt – „zusammen schaffen wir es … willkommen in Afrika“.
 - [Ort] 0:16 – Signal Hill, Kapstadt: „warum? weil man da ein wunderbares Signal hat“ (aber nicht ganz oben, dort kein Signal, 5:47).
 - [Mechanik] 0:31 – Sprachstudio fasst den Chat zusammen und sagt es Adam durchs Ohr durch; Zikaden ("Grillen") sehr laut im Hintergrund – Chat will sie "stummschalten" (9:36).
-- [Person] 1:02 – Kameramann extra gebucht, arbeitet sonst für große südafrikanische TV-Sender (spricht Afrikaans, 1:24:53); am Ende Dank an "Marios" für die Kamera (3:55:33).
+- [Person] 1:02 – Kameramann Marnus, extra gebucht: „Jetzt wirklich Selfie-Stick in Kapstadt. Nein, nein, das machen wir nicht.“ Er arbeitet sonst für große südafrikanische Fernsehsender, spricht Afrikaans (1:24:53) und bekommt am Ende seinen Dank (3:55:33). (Whisper)
 - [Person] 1:10 – Chat moderieren heute ehrenamtlich Malte und Christine.
 - [Gag] 1:35 – Chatfrage, wie jemand mit der Bahn aus Kassel weiterkommt: „ich liebe diese Arroganz und ich werde sie vermutlich noch so ungefähr zehn Sekunden durchziehen“.
 - [Fakt] 2:00 – 19 Uhr südafrikanische Zeit = 18 Uhr deutsche Zeit; früh dunkel.
-- [Person] 2:29 – Begleiterin (Name unverständlich), wohnt in Kapstadt, Sozialpädagogin, ca. 27, macht Freiwilligenarbeit; Niklas (3:17), deutscher Freiwilliger, seit 9,5 Monaten in Kapstadt, arbeitet halbtags an einer Schule, bleibt bis April. Privatpersonen: nur als Fakt.
+- [Person] 2:29 – Guide Cynthia, schon im Mai 2017 in Konstanz dabei, wohnt in Kapstadt, Sozialpädagogin, macht Freiwilligenarbeit; Niklas (3:17), deutscher Freiwilliger, seit 9,5 Monaten in Kapstadt, arbeitet halbtags an einer Schule, bleibt bis April. Privatpersonen: nur als Fakt.
 - [Fakt] 2:46 – Mittags 33 Grad; Adam seit 36 Stunden in Südafrika (3:35).
 - [Fakt] 4:16 – Adam ist sonst abhängig vom Bahnverkehr und reist meist einen Tag vorher an.
 - [Ort] 4:34 – Blick auf Tafelberg (Table Mountain) mit tief hängenden Wolken; Lion's Head (Aufstieg knapp eine Stunde, 7:33); Tafelberg-Aufstieg z. B. Skeleton Gorge Trail ab Botanischem Garten ca. 4 Stunden (8:13).
 - [Fakt] 6:13 – Seit 1. Januar wird konsequent jeden Tag um 18 Uhr etwas veröffentlicht ("haltet die Augen offen").
-- [Gag] 6:44 – Südafrikanische Wunschkennzeichen: eines lautete einfach „Shrek“.
-- [Fakt] 6:52 – Viele SIM-Karten gekauft (Vodacom = Vodafone-Ableger, MTN, ein weiterer Anbieter; 20 GB, 5 GB, 10 GB, 10 GB mit 365 Tagen Gültigkeit, 14:50); eine Nummer mit vielen Einsen; Datenvolumen "schweineteuer", ca. 250 Euro (9:53) – Quittung wird Sonntag 18 Uhr aufgeschlüsselt.
+- [Gag] 6:44 – Südafrikanische Wunschkennzeichen, eins hat Adam schon gesehen: „Einfach nur Swag. Bringt, glaube ich, bei eBay sehr viel.“ (Whisper)
+- [Fakt] 6:52 – Viele SIM-Karten gekauft (Vodacom = Vodafone-Ableger, MTN, ein weiterer Anbieter; 20 GB, 5 GB, 10 GB, 10 GB mit 365 Tagen Gültigkeit, 14:50); eine Nummer hat „fünf Nullen oder so was, zwei Einsen“, der Verkäufer nannte ihn dafür einen Glückspilz (7:12); Datenvolumen "schweineteuer", ca. 250 Euro (9:53) – Quittung wird Sonntag 18 Uhr aufgeschlüsselt.
 - [Gag] 9:28 – Chat: „könnt ihr den Berg mal in 4K zeigen“ – „hätte ich doch bloß diesen Kommentar ignoriert“ – ab ca. 22.000 bräuchte man elf SIM-Karten und 25 Mbit Upload.
-- [Gag] 12:32 – Hintergrund so schön, dass Leute unterstellen „wir stehen vor dem Greenscreen“; später auch „und dass ich auf dem Laufband laufe“ (1:05:36) und der Verdacht eines "afrikanischen Castings" (2:45:35). Running Gag.
+- [Gag] 12:32 – Hintergrund so schön, dass Leute unterstellen „wir stehen vor dem Greenscreen“; später auch „und dass ich auf dem Laufband laufe“ (1:05:36) und der Verdacht, alle säßen „einfach in Frankfurt neben einem afrikanischen Restaurant“ (2:45:41). Running Gag.
 - [Fakt] 12:40 – Flug 12 Stunden über Dubai; Sitznachbar Manfred (Smalltalk).
 - [Gag] 14:03 – „ich glaube, ich bin gegen Südafrika allergisch“, muss sich ständig an die Nase fassen.
 - [Fakt] 14:17 – Nur ca. 4:50 Stunden geschlafen wegen Vorbereitung; Klimaanlage ausgemacht.
 - [Person] 17:00 – Erwähnung von "Till" (gemeinsamer Bekannter aus früheren Streams) und einem Bekannten, der gerade in Thailand ist und im Hostel zuschaut.
 - [Fakt] 18:22 – Ca. 230 Zuschauer, später 250 "Partypeople" (36:05), 280 (1:05:36), 283 (1:37:34).
-- [Mechanik] 18:28 – Spenden: Nutzer (Nickname wie ein Sportler) 2 Euro; "ein Elender aus Elend" 4 Euro für einen Tennisverein in Hude.
-- [Mechanik] 23:28 – Bei größeren Spenden gibt es einen Alarm/Sound im Sprachstudio.
-- [Mechanik] 25:02 – 100 Euro für Düsseldorf "mit Holländer"; Meister Proper schickt ebenfalls 100: „Meister Proper, komm vorbei – das sage ich jede Folge“ (25:47).
-- [Mechanik] 25:56 – 30 Euro für Ort "Eskalation auf dem Famila-Parkplatz" (Anspielung auf früheren Stream mit Polizei-Eskalation).
-- [Fakt] 26:14 – Wasser ist Adams "Lieblingsthema": Wasserkrise Kapstadt ("Day Zero" am 29. April, 39:15), Stauseen bei ca. 27 %, Level 6, ca. 87 Liter pro Person und Tag erlaubt (Transkript unklar), Duschen unter drei Minuten; Deutsche verbrauchen ca. 120 Liter; bei Day Zero 200 Ausgabestellen mit 25 Litern pro Person (39:46); in Niklas' Haus gerade kein Wasser.
+- [Mechanik] 18:28 – Spenden: Nutzer (Nickname wie ein Sportler) 2 Euro; "ein Elender aus Elend" 4 Euro für „den Ringtennisverein“, der Ort ist nicht sicher zu verstehen.
+- [Mechanik] 23:28 – Aus dem Sprachstudio kommt ein „Alter!“, und zwar immer dann, wenn „irgendjemand so eskaliert“ und eine größere Spende schickt.
+- [Mechanik] 25:02 – 100 Euro für Düsseldorf „mit Holländer“. Adam brüllt los und entschuldigt sich sofort: „Oh, sorry. Ich wusste nicht, dass es bei dir so laut ist.“ Direkt danach kommen noch einmal 100 von Meister Proper (25:40): „Ich habe gehört, Meister Proper kommt vorbei heute. Das sage ich jede Folge, und irgendwann kommt er tatsächlich vorbei.“ (Whisper)
+- [Mechanik] 25:56 – 30 Euro von Gugu „für den Ort Eskalation auf dem famila-Parkplatz in Gifhorn. Auch eine schöne Sache. Da hatte ich ein bisschen Eskalation mit der Polizei.“ (Whisper)
+- [Fakt] 26:14 – Wasser ist Adams "Lieblingsthema": Wasserkrise Kapstadt ("Day Zero" am 29. April, 39:15), Stauseen bei ca. 27 %, Level 6, nur noch 40 Liter pro Person und Tag erlaubt (28:10), Duschen unter drei Minuten; Deutsche verbrauchen ca. 120 Liter; bei Day Zero 200 Ausgabestellen mit 25 Litern pro Person (39:46); in Niklas' Haus gerade kein Wasser.
 - [Gag] 40:05 – Adam sammelt auf Bitte des Hotels das Duschwasser in einem Eimer und versucht, „den Strahl zu lenken“.
 - [Fakt] 44:50 – Gespräch über verspätete Reaktion der Politik und Korruption bei Entsalzungsanlagen. [kein Gag]
 - [Fakt] 41:17 – Mitte Januar sind in Südafrika die Tage am längsten.
-- [Ort] 41:24 – Restaurant "Marketplace" (Gold/Marketplace) und "Mama Africa" als typisch afrikanische Touristenrestaurants (11:19).
+- [Ort] 41:24 – „Marco’s African Place“ und „Mama Africa“ sind die zwei bekanntesten afrikanischen Restaurants in Kapstadt, besucht werden sie hauptsächlich von Touristen (11:19). (Whisper)
 - [Fakt] 41:43 – Sprachen: Englisch, Afrikaans, Xhosa, Zulu; viele sprechen 3–5 Sprachen.
-- [Fakt] 45:50 – Niklas erzählt von einem Grenzpolizisten, der Geld verlangte (800 Rand). [kein Gag]
+- [Fakt] 45:50 – Niklas erzählt von einem Grenzpolizisten, der erst 1000, dann 800 und am Ende 200 Rand verlangte. [kein Gag]
 - [Ort] 50:29 – Küste/Promenade: „sind zwar keine Pinguine, immerhin“; Wasser nur 18–20 Grad.
 - [Fakt] 55:39 – Sicherheit: Long Street (bekannteste Partystraße, gefährlich), Überfälle; Adam geht nicht in ein Township, Township-Touren werden kritisch gesehen (58:02). [kein Gag]
 - [Fakt] 1:02:25 – Gespräch über Rassismus/Apartheid-Folgen. [kein Gag]
 - [Fakt] 1:06:29 – Teure Funkmikros noch nicht abbezahlt.
-- [Gag] 1:06:50 – Adam hält einen Strandfelsen erst für Sand/"Bombe", dann für Holz: „ich stehe auf Holz, mein lieber Chat“.
+- [Gag] 1:06:50 – Adam hält einen Fels am Strand von Kapstadt für einen Erdhaufen: „Das ist Stein, Leute.“ … „Das ist hart. Ich wollte probieren. Ich wollte essen. Ich habe das für eine Pommes gehalten.“ (in den Untertiteln „Bombe“). Auf „Der Boden ist Lava“ antwortet er: „Ja, ich stehe auf Holz, mein lieber Chat“, Rudi schreibt: „Das war mal Lava.“ (Whisper)
 - [Mechanik] 1:10:41 – Chris spendet fast 100 Euro (Streamtip, „Adam, habe gerade gesehen, dass du es nach Südafrika doch noch geschafft hast“); als Belohnung sammelt Adam eine Muschel – die erstbeste, darf aber nicht nach Deutschland mitgenommen werden („sorry Chris“, 1:12:17).
 - [Ort] 1:13:09 – Garden Route (Küstenstraße) mit vielen schönen Orten und plattdeutsch klingenden Namen.
 - [Fakt] 1:14:00 – Chat meldet, ein bekannter deutscher TV-Moderator sei gerade in Kapstadt; Wochenmarkt am Samstag (Bay Harbour Market) mit vielen Promis und Deutschen.
 - [Fakt] 1:18:09 – Währung Rand; Automat gibt nur 200er (größter Schein, ca. 12 Euro, 1:19:23); Uber-Fahrer haben oft kein Wechselgeld; McDonald's nahm einen alten 200er nicht an (1:21:40).
-- [Gag] 1:19:32 – Geld zählen: „ich kam mir vor wie … Rich Business“, 3000 Rand = 30 Scheine (1:20:29).
+- [Gag] 1:19:32 – Geld zählen: „Ich kam mir vor wie Rich Business Guy“, 3000 Rand = 30 Scheine (1:20:29).
 - [Fakt] 1:22:21 – Auf den Scheinen Nelson Mandela und die Big Five (3:01:40): Nashorn, Büffel, Elefant, Löwe, Leopard (200er); Nilpferd tötet mehr Menschen, zählt aber nicht dazu (3:03:39); 2-Rand-Münze wie 1 Rand, nur größer (3:05:14).
 - [Fakt] 1:24:21 – Mieten steigen jedes Jahr um ca. 10 %.
 - [Fakt] 1:27:21 – Afrikaans "lekker" heißt einfach gut/toll und wird für alles benutzt („diese Aussicht war lekker“).
 - [Fakt] 1:31:22 – Biltong (getrocknetes Fleisch), „erinnert teilweise an Hundefutter, schmeckt aber gut“; Chris hatte für Essen/Probieren gespendet.
-- [Gag] 1:33:50 – „irgendwann haut mir ein Zuschauer durch den Bildschirm in die Fresse, wenn ich das jetzt noch 23 mal mache“.
-- [Gag] 1:34:34 – Döner in Südafrika "kein richtiger Döner" (wie "Flammkuchen ist Pizza"); Adam scherzt über eine Döner-Lizenz: dreimal im Jahr komme der Döner-Kontrolleur in jede Imbissstube – „und dort verlieren die Polen jedes Mal“ (1:36:06).
-- [Fakt] 1:36:46 – Adam: „ich liebe Xylophon“ (seit der zweiten Klasse); Liveband mit Marimbas, ca. 20 Rand Musikaufschlag pro Person (1:37:26).
+- [Gag] 1:33:50 – Adam staunt in Kapstadt schon wieder über die Hitze und merkt es selbst: „Ich sag dir, irgendwann haut mir irgendein Zuschauer durch den Bildschirm in die Fresse, wenn ich das jetzt noch zwei-, dreimal mache.“ … „Ich weiß gar nicht, wo es rauskommt. Aus der Kameralinse wahrscheinlich.“ (Whisper)
+- [Gag] 1:34:34 – Döner in Südafrika ist „kein richtiger Döner“, ein Begleiter vergleicht: „Das ist so, als würdest du sagen, Flammkuchen ist Pizza.“ Adams Theorie zur Döner-Lizenz (1:36:15): Dreimal im Jahr komme offenbar „das Dönertier in jede Kebabstube“ und stelle eine aus, „und dort verlieren die Polen jedes Mal“. (Whisper)
+- [Fakt] 1:36:46 – Adam: „Ich liebe Xylophon.“ … „Seit der zweiten Klasse liebe ich Xylophon.“ Er geht gerade seine „Xylophon-Karriere“ durch, „nur, dass die halt das wirklich draufhaben“. Die Liveband spielt Marimbas, ca. 20 Rand Musikaufschlag pro Person (1:37:26). (Whisper)
 - [Fakt] 1:39:05 – Vor sieben Tagen war er noch im verschneiten Auschwitz/Oświęcim.
 - [Fakt] 1:41:19 – Parkplatzwächter (Car Guards) überall, Trinkgeld 5–10 Rand; Adam wollte erst „tschüss, Betrüger“ sagen.
 - [Fakt] 1:43:03 – Internationaler Führerschein nötig (Namibia, Garden Route).
-- [Gag] 1:49:14 – Chat: „bitte zum Moderator befördern“.
+- [Gag] 1:49:14 – Schete möchte befördert werden: „Bitte zum Moderator befördern.“ Adam: „Einfach so Trump-mäßig die Leute einstellen, die einem frei nach der Nase reden.“ Kurz darauf (1:49:29) hat Schete „schon drei Menschen geblockt. Oh, das ist sehr gut.“ (Whisper) [kein Gag]
 - [Gag] 1:50:27 – „es geht ja immer am Ende ins Essen, denn ihr wollt es ja so“.
 - [Fakt] 1:51:54 – Typisch Kapstadt: Braai (Grillen), meterlange Grillwürste (Boerewors), Pap (Maisbrei, „wie festerer Kartoffelbrei“), Springbock.
-- [Gag] 2:01:12 – Chat-Essenswünsche: „Schnitzel aus der Waldschänke“, „Currywurst Pommes Mayo“.
+- [Gag] 2:01:12 – Essenswünsche aus dem Chat für das Restaurant in Kapstadt: „Gibt es da Schnitzel aus der Waldschänke? Currywurst, Pommes, Maggiwürfel.“ Adam: „Also, der Zuschauer braucht noch ein bisschen länger, um hier auf die kulinarischen Sachen zu kommen.“ (Whisper)
 - [Fakt] 2:01:43 – Bestellt: Platte mit Medaillons von Springbock, Strauß u. a.
 - [Fakt] 2:02:36 – Klicklaute (Xhosa), Vergleich mit "Die Götter müssen verrückt sein"; Wort für "zerbrochene Eier" mit zwei Klicklauten (2:11:21).
 - [Fakt] 2:05:27 – Getränk 41 Rand ≈ 3 Euro; Essen in Kapstadt insgesamt günstig.
-- [Mechanik] 2:16:37 – Weitere Spenden, u. a. "Hans Meiser Notruf" wieder dabei; Spende aus dem Landkreis Heilbronn.
+- [Mechanik] 2:16:37 – 10 Euro von „Hans Meiser Notruf“ für Eichelberg im Landkreis Heilbronn: „Das ist ein schöner Ort.“ 10 weitere gehen an Düsseldorf, dort hat sich Zuschauer Holländer „tatsächlich als Guide“ angeboten. (Whisper)
 - [Fakt] 2:18:41 – Tafelberg-Wanderung (Gast): 4,5 Liter Wasser, 7,5 Stunden; Seilbahn fährt nur bei wenig Wind.
 - [Fakt] 2:21:05 – Springbok-Shot (Pfefferminzlikör + Amarula), benannt nach dem Rugbyteam (grün-gold).
 - [Fakt] 2:32:37 – Big Mac in Südafrika ca. 2 Euro (Big-Mac-Index).
 - [Gag] 2:32:15 – „wie die Leute das interessant finden, anderen Leuten beim Essen zuzugucken“ / Abschied: „danke, dass ihr uns beim Fressen zugeguckt habt“ (3:56:29).
 - [Fakt] 2:33:44 – Erinnerung an Krakau: eine polnische Verkäuferin verkauft alles in 100 Gramm.
-- [Mechanik] 2:52:54 – Chat-Aktion: jeder schreibt, wo er geboren ist (ca. 266 aktive User).
-- [Gag] 2:53:52 – Südafrika hat Orte mit deutschen Namen, Adam "findet" sogar Wuppertal.
+- [Mechanik] 2:52:54 – Adam beschäftigt den Chat, damit er in Kapstadt aufessen kann: „Alle einmal melden, wenn ihr einmal geboren wurdet.“ 266 sind gerade aktiv, „mal gucken, ob 266 verschiedene User sich melden oder ob es vielleicht sogar mehr sind, und dann melde ich den Bug bei YouTube“. Die Antworten: „Ich wurde geboren“, „Auch Hunde werden geboren“. Adam: „Du auch? Was für ein Zufall.“ (Whisper)
+- [Gag] 2:53:52 – Orte in Südafrika mit deutschen Namen: An der Garden Route „gibt es eine Stadt, die heißt Hamburg“. – „Ich habe Wuppertal gefunden.“ Ein Heidelberg gibt es auch. (Whisper)
 - [Gag] 3:05:30 – Bündel aus rund 50 Scheinen: „das ist pervers“.
 - [Mechanik] 3:07:26 – Chat stimmt ab, welchen Cocktail Adam trinkt; Cocktails „so süß, dass ich das Gefühl habe, das ist alles reine Diabetes“.
 - [Fakt] 3:13:32 – WLAN-Gerät ist heute heiß gelaufen.
 - [Gag] 3:15:15 – Band macht ständig Pause „wie die verflixten Flixbusse“.
-- [Mechanik] 3:16:57 – 10 Euro von User "Bonus".
+- [Mechanik] 3:16:57 – 10 Euro für Düsseldorf von „Bonusteam“. Adam überlegt: „Meinst du, der ist auch so in Foren unterwegs und so weiter mit dem Nicknamen“? (Whisper)
 - [Ort] 3:17:44 – Nächste Woche Düsseldorf mit Zuschauer "Holländer" als Guide (mit Kostenlimit).
 - [Gag] 3:19:02 – „Leute, die in der dritten Person über sich schreiben, sind generell sehr seltsam“.
 - [Gag] 3:24:52 – „bist du schon betrunken? – nein, das ist meine normale Rhetorik, um Fassungslosigkeit auszudrücken“.
-- [Fakt] 3:35:38 – Adam tanzt mit der Band, "Dance Moves abgeguckt", wird dabei 200 Rand los.
-- [Gag] 3:40:25 – Verbindung loben: „wir sind in Kapstadt und nicht im Elend“.
+- [Fakt] 3:35:38 – Nach dem Auftritt der Band in Kapstadt: „Ich habe mir ein bisschen was abgeguckt von den Dance Moves“, für später, „entweder privat oder noch im Stream“. Die Musiker bekamen zusammen 200 Rand, „wir haben sie auch komplett gefilmt“ (3:37:51). (Whisper)
+- [Gag] 3:40:25 – Warum Adam die Verbindung lobt? „Wir sind in Kapstadt und nicht in Elend.“ Aus Elend, dem Dorf im Harz, hatte er drei Wochen vorher gestreamt. (Whisper)
 - [Ort] 3:47:06 – Samstag-Bonusstream 12 Uhr deutsche Zeit im Bo-Kaap (bunte Häuser, "wie San Francisco"), Gewürze billig.
 - [Fakt] 3:49:30 – Adam mag keinen übertriebenen amerikanischen Akzent; hat vor ca. zwei Jahren einen Englischkurs am Wall Street Institute in der Kaiserstraße, Frankfurt gemacht.
-- [Gag] 3:52:06 – Kameramann bekommt ein selbstgeschriebenes "SkylineTV-Zertifikat/Arbeitszeugnis".
+- [Gag] 3:52:06 – Cynthia soll am Samstag filmen und bekommt dafür „irgend so ein komisches Diplom“ und ein Arbeitszeugnis über ihre hervorragende Arbeit. Adam schreibt es schon mal vor, „obwohl ich gar nicht weiß, was das Ergebnis ist“. (Whisper)
 - [Fakt] 3:52:45 – Vier Stunden Selfiestick gehen auf die Arme.
 - [Fakt] 3:54:09 – Dank an den Sprachstudio-Mitarbeiter, der Zuschauerzahl/Equipment meldet und mit dem Adam vorher stundenlang Signal getestet hat; Adam bleibt bis Sonntag.
-- [Gag] 3:57:20 – Verabschiedung: „wir sehen uns am nächsten Donnerstag wieder live in Full HD aus Düsseldorf“.
+- [Gag] 3:57:20 – Verabschiedung für alle, auf die er beim Bonusstream nicht zählen kann, „weil sie Samstag um 12 Uhr noch im Bett liegen“: „Wir sehen uns am nächsten Donnerstag wieder live in Full HD aus Düsseldorf.“ (Whisper)
 - [Idee] – Brunnen-/Wasser-Rubrik "Day Zero": Durchsage zum Wassersparen ("Duschwasser im Eimer sammeln"); Weltobjekt Zikaden-Lautstärkeregler; Chatzeile "Greenscreen!"/"Laufband!"; Mechanik "Muschel als Spendenbelohnung".
 
 ## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, Stream 2018-02-01, hochgeladen 2018-02-02, live)

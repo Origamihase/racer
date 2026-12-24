@@ -114,7 +114,7 @@ export const RUECKFRAGE = {
   restart: { frage: 'Stream wirklich neu starten? Dieser Stream endet ohne Abspann, ein neuer beginnt.', ja: '↻ Ja, neu starten' },
 };
 /** Feedback geht über GitHub: ein neues Issue im Repository des Spiels. Das Spiel selbst sendet nichts. */
-export const FEEDBACK = { url: 'https://github.com/Origamihase/racer/issues/new', hint: 'GitHub · neuer Tab · das Spiel sendet nichts' };
+export const FEEDBACK = { url: 'https://github.com/Origamihase/racer/issues/new', hint: 'GitHub · neuer Tab', mehr: ' · das Spiel sendet nichts' };
 
 /**
  * Der Feedback-Knopf (Titel und Pause): ein echter Link in einem neuen Tab, ohne Rückgriff auf das Spiel (noopener)
@@ -127,8 +127,21 @@ function feedbackLink(parent) {
   a.rel = 'noopener';
   a.title = FEEDBACK.url;
   el('span', 'fb-main', a, '💬 Feedback ↗');
-  el('span', 'fb-sub', a, FEEDBACK.hint);
+  // (im Titel steht der zweite Teil nur, wo Platz für ihn ist, style.css)
+  el('span', 'fb-mehr', el('span', 'fb-sub', a, FEEDBACK.hint), FEEDBACK.mehr);
   return a;
+}
+
+/**
+ * Der Radio-Knopf im Titel (der Eigentümer, 24.12.2026: „Das Hauptmenü (das bei Spielstart) könnte noch einen Knopf für
+ * das Radio vertragen“), gebaut wie „Feedback“ daneben: darunter klein, was läuft (Menus.radioZeile). Ein Klick schaltet
+ * weiter wie Taste R und der Knopf in der Pause.
+ */
+function radioKnopf(parent) {
+  const b = button(parent, '', 'radio', 'radio');
+  el('span', 'fb-main', b, '📻 Radio');
+  el('span', 'fb-sub radio-stand', b);
+  return b;
 }
 
 const REASONS = {
@@ -561,6 +574,18 @@ export class Menus {
     } else if (card) vor(card, null, zeile, box);
   }
 
+  /**
+   * Titel: die Zeile unter „📻 Radio“, Sender und Empfang wie auf dem Mittelbildschirm („JAM FM · sucht …“) – beim Zeichnen
+   * und bei jedem Wechsel (main.js radio.onChange). Der Hinweis am Rand („kein Empfang“) ist im Titel nicht zu sehen.
+   */
+  radioZeile() {
+    const z = this.screens.title.querySelector('.radio-stand');
+    if (!z) return;
+    const { text, an } = this.h.radioStand();
+    z.textContent = text;
+    z.classList.toggle('an', an);
+  }
+
   /** Speichern gelingt wieder oder scheitert neu (speicherhinweis.js): die Zeile im offenen Menü neu setzen. */
   speicherNeu() {
     if (!this.current) return;
@@ -727,6 +752,11 @@ export class Menus {
     button(menu, '🎮  Steuerung', 'controls');
     button(menu, '⚙️  Einstellungen', 'settings');
     button(menu, 'ℹ️  Über das Spiel', 'about');
+    // (die beiden teilen sich die letzte Zeile, style.css)
+    if (this.h?.radioStand) {
+      radioKnopf(menu);
+      this.radioZeile();
+    }
     feedbackLink(menu);
     const stats = el('div', 'title-stats', card);
     // im Minus mit Minuszeichen und in der Farbe der Abzüge (Schäden und Bußgelder dürfen es unter null ziehen)
