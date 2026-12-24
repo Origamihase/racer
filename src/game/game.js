@@ -4,7 +4,7 @@
 // Hier stehen Aufbau, Schritt, Hilfen und Ende; die Themen Spur und Wetter, Ziel, Ereignisse und Stream stehen in parts/
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import { GONG } from '../speech.js';
-import { START_MINUTEN, dunklesDisplay, istNacht } from './tageszeit.js';
+import { START_MINUTEN, dunklesDisplay, istSpaet } from './tageszeit.js';
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, viewerNameAt, fillTemplate, alterReaction, betragSpruch, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
@@ -1647,7 +1647,7 @@ export class Game {
     this.audio.stopMusik?.();
     if (reason === 'akku') this.say('Akku leer. Die Stream-Technik verabschiedet sich.', 'sleep');
     else if (reason === 'werkstatt') this.say('Bitte einen Werkstatttermin vereinbaren.', 'dizzy');
-    else if (reason === 'stream') this.say(istNacht(this.clock) ? ABSCHIED.nacht : ABSCHIED.tag, 'sleep');
+    else if (reason === 'stream') this.say(istSpaet(this.clock) ? ABSCHIED.nacht : ABSCHIED.tag, 'sleep');
     else if (reason === 'verhaftet') {
       // OMI sagt, was los ist; danach die echte Sprachdurchsage aus dem Live-Bereich (Fräulein Kassandra)
       this.say(VERHAFTET.omi, 'worried');
