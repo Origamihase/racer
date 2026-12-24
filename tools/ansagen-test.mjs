@@ -1072,6 +1072,22 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // nur „Keiner bietet mehr“. (Code-Audit 11 R71-A2, 23.12.2026: „Keiner bietet. „Ich zieh mich kurz zur Beratung zurück.““
   // stand vier Sekunden nach dem neunten Gebot in 25 Sekunden im Chat)
   for (const line of CHAT.bidCalm) ok(!/^(Keiner|Niemand) bietet\b(?! mehr)/.test(untag(line)), `bidCalm: „${line}“ kommt gleich nach einem Gebot`);
+  // Was nicht in Anführungszeichen steht, sagt etwas über diesen Moment. (Code-Audit 11 R73-A4, 24.12.2026, beim Mitlesen
+  // gefunden: Am Zielbrunnen stand „Angekommen! Und an einen Brunnen müssen wir auch noch denken“, in Sosberg „Heute
+  // zweisprachig?“, bei über 40.000 Zuschauern „Regie, wie viele Zuschauer? 166.000? … ach, 166“ und zum grünen Flackern
+  // des Froschs „Bild falsch rum?“)
+  const eigen = (line) => untag(line).replace(/„[^“]*“/g, '„“');
+  for (const [name, re] of [['ortReached', /\bmüssen wir\b/], ['brunnenTV', /\bzweisprachig\b/], ['frog', /\bfalsch rum\b|\bauf dem Kopf\b/]]) {
+    for (const line of CHAT[name]) ok(!re.test(eigen(line)), `${name}: „${line}“ passt nicht zum Moment`);
+  }
+  // … und wie viele gerade zuschauen, nennt nur das Glotzometer ({n}): Jede andere Zahl ist mit ihrem Jahr, „früher“ oder
+  // „ab“ von damals
+  let glotz = 0;
+  for (const line of Object.values(CHAT).filter(Array.isArray).flat().filter((l) => tags(l).includes('glotz') && /\d/.test(eigen(l)))) {
+    glotz++;
+    ok(/\b20\d\d\b|\bFrüher\b|\bAb \d+ Zuschauern\b/.test(eigen(line)), `„${line}“ nennt eine Zuschauerzahl, die nicht stimmt`);
+  }
+  ok(glotz >= 5, `Nur ${glotz} Zeilen zur Zuschauerzahl nennen eine Zahl – sucht der Prüfstand noch?`);
   // Welche Tageszeit gerade ist, weiß keine Zeile ohne ihr Stichwort: Feierabend und heute Abend gibt es sonst nur am Ende
   // des Streams und bei kleinen Streamern, die nach ihrem eigenen Stream vorbeikommen. (Code-Audit 11 R71-A3, 23.12.2026:
   // „Feierabend? Adam-Plan 2017 …“ stand um zehn Uhr vormittags im Chat, „das läuft heute Abend in der Lokalzeit“ kam
