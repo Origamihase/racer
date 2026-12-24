@@ -82,7 +82,9 @@ export class DamageBadge {
     }
     this.valueEl.textContent = '♥'.repeat(left) + '♡'.repeat(Math.max(0, d.maxHits - left));
     const worst = d.worstZone();
-    this.row.title = 'Karosserie: ' + (worst ? ZONES.filter((z) => d.zones[z] > 0).map((z) => d.word(z)).join(', ') : 'alles heil');
+    // (alles heil nur, wenn das Symbol auch weder Kratzer noch Pflaster zeigt)
+    const sonst = d.pristine ? 'alles heil' : ZONES.some((z) => d.scratches[z] > 0) ? 'nur Kratzer' : 'repariert, mit Pflaster';
+    this.row.title = 'Karosserie: ' + (worst ? ZONES.filter((z) => d.zones[z] > 0).map((z) => d.word(z)).join(', ') : sonst);
     this.row.classList.toggle('dmg-last', left === 1);
   }
 }

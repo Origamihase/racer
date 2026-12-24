@@ -513,7 +513,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   ok(S.log.speak.some((x) => x.text.startsWith(BAUSTELLE_LINES.omi.split('{')[0]) && !/[{}]/.test(x.text)), 'OMI kündigt die Baustelle nicht an');
   const s0 = req.find((r) => r.type === 'bauSchild');
   ok(s0 && req.some((r) => r.type === 'speed' && r.data.limit === 80) && req.filter((r) => r.type === 'baken').length === Math.ceil(BAU_LEN / 100) * b.built, `Schild, 80, Baken: ${req.map((r) => r.type).join(',')}`);
-  ok(S.log.toast.some((x) => x.key === 'baustelle' && /ohne Kratzer/.test(x.text)), 'sauber durch: kein Hinweis am Rand');
+  ok(S.log.toast.some((x) => x.key === 'baustelle' && /Sauber durch die Baustelle/.test(x.text)), 'sauber durch: kein Hinweis am Rand');
   ok(links === 0, `„Linke Spur frei“ in der Baustelle (${links}×)`);
   ok(lm.every((x) => x.s < x.s0 - 1000 || x.s > x.s0 + BAU_LEN), 'Brunnen oder Elsa mitten in der Baustelle');
 

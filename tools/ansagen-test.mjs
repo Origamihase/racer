@@ -1030,7 +1030,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const FREE = new Set([
     // (data-memes.js: ob die Porta Nigra zu sehen ist, nicht wie gut die Leitung ist)
     '[trier] Ich glaube erst an Trier, wenn die Porta Nigra im Bild ist',
-    'Ist das Bild wirklich Full HD?', 'Die Stimmung im Chat steigt. Es regnet Herzen.', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅',
+    'Ist das Bild wirklich Full HD?', 'Sehr viel Liebe im Chat. Es regnet Herzen.', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅',
     // (data-chat.js: Adam zitiert, oder etwas von früher – über den Moment sagen sie nichts)
     '„Komisch, dass sie das Argument mit Full HD nicht gelten lässt.“ 😅',
     'Adam isst „extrem langsam“ – darum gibt\'s keine XXL-Essenschallenges 🍽️',
@@ -1084,6 +1084,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ['rain', /\b[Ee]rste[rn]? Tropfen\b|\bkippt\b|\bfängt es\b|\b[Ee]ben noch trocken\b|\bziehen auf\b/]]) {
     for (const line of CHAT[name]) ok(!re.test(eigen(line)), `${name}: „${line}“ passt nicht zum Moment`);
   }
+  // … und das Bild lobt auch im Regen nur, wer eins hat. (ansagelage-test mit verschobenem Zufall, 24.12.2026: „Regen in
+  // Full HD 🌧“ stand eine halbe Minute nach einem Funkloch im Chat)
+  const bildImRegen = CHAT.rain.filter((l) => /\bFull HD\b/.test(eigen(l)));
+  for (const line of bildImRegen) ok(tags(line).includes('netz'), `rain: „${line}“ lobt das Bild ohne netz`);
+  ok(bildImRegen.length >= 2, `rain: nur ${bildImRegen.length} Zeilen loben das Bild – sucht der Prüfstand noch?`);
   // … und wie viele gerade zuschauen, nennt nur das Glotzometer ({n}): Jede andere Zahl ist mit ihrem Jahr, „früher“ oder
   // „ab“ von damals
   let glotz = 0;
@@ -1355,7 +1360,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // (den Anlass, unter dem das Sprachstudio das sagt, tragen auch gewöhnliches Überholen und die Leitplanke: Code-Audit
       // 11 R78-A12 und R78-A13, 24.12.2026)
       [/\b[Ss]o knapp überholt\b/, ['knapp']],
-      [/^Die Rempler haben\b|\bAbstand zu den anderen\b|\btrotz Patzer\b/, ['rempler']],
+      [/^Der Rempler hat\b|\bAbstand zu den anderen\b|\btrotz Patzer\b/, ['rempler']],
+      // (der Eigentümer, 24.12.2026: „Bitte prüfe nochmal, ob die Durchsagen wirklich zur aktuellen Situation passen.“ In
+      // vier mitgelesenen Streams kamen „Bitte rechts fahren“, als er längst ganz rechts fuhr, „Die linke Spur ist frei!“
+      // im Ort, „heiter bis Alter“ im Regen, „Akku leer, Laune voll!“ bei vollem Akku, „fährt wie ein Profi“ gleich nach
+      // einem Rempler und die Leitplanke, wo keine steht. An der Lage selbst gemessen: ansagelage-test)
+      [/^Bitte rechts fahren\b/, ['nichtrechts']],
+      [/\bschön rechts bleiben\b/, ['rechts']],
+      [/\bDie linke Spur ist frei\b|^Linke Spur frei, Chat dabei\b/, ['links', 'ab']],
+      [/\bheiter bis\b/, ['trocken']],
+      [/(?<!\bIst der )\bAkku (fast )?leer\b|\bAkku geht zur Neige\b/, ['akku']],
+      [/\bfährt wie ein Profi\b/, ['sauber']],
+      [/\bLeitplanke\b/, ['ab']],
       // (niemand überholt ihn: Code-Audit 11 R77-A1, 24.12.2026)
       [/\bzieht (keiner|niemand) mehr an uns vorbei\b|\buns überholt (keiner|niemand)\b|\b(keiner|niemand) überholt uns\b/i, ['vorn']],
       // (die Zuschauerzahl steht nicht, während sie steigt oder fällt: Code-Audit 11 R74-A1, 24.12.2026. Und R74-A2: „Der
@@ -1382,6 +1398,20 @@ function folgenMitschreiben(game, log, seed, episodes) {
       }
     }
     ok(behauptet >= 4, `Nur ${behauptet} Zeilen behaupten etwas über seine Fahrt – sucht der Prüfstand noch?`);
+    // … und wie der Wagen aussieht: kein Kratzer, alles heil, saubere Fahrt nur, wenn er in diesem Stream wirklich nichts
+    // abbekommen hat, auch kein Pflaster; was vom letzten Kratzer erzählt, nur, wenn er einen hat. In „…“ steht, was
+    // jemand früher gesagt hat. (Der Eigentümer, 24.12.2026: „Das Sprachstudio meldet „kein Kratzer“, aber das Auto hat
+    // definitiv Kratzer abbekommen.“) Die Wette „ohne Kratzer und Rempler“ meint die nächsten Minuten, die saubere Fahrt
+    // „durch die Baustelle“ nur diese, und „Alles heil?“ ist eine Frage
+    const ANGESEHEN = [
+      [/\b(kein(e|en)?|ohne( eine| einen)?) (Kratzer|Schrammen?|Beulen?|Dellen?|Rempler)\b(?! und Rempler)|\balles heil\b(?!\?)|\bsaubere Fahrt\b(?! durch die Baustelle)|\bunfallfrei\b|\bLack wie neu\b/i, 'unfallfrei'],
+      [/\bkein neuer Kratzer\b|\bseit der letzten Schramme\b/i, 'wiedersauber'],
+    ];
+    for (const [re, key] of ANGESEHEN) {
+      const z = zeilen.filter((x) => re.test(eigen(x.text)));
+      for (const x of z) ok(x.when.includes(key), `„${x.text}“ sagt, wie der Wagen aussieht, ohne ${key}`);
+      ok(z.length >= 2, `${key}: nur ${z.length} Zeilen – sucht der Prüfstand noch?`);
+    }
     // Der Rekord liegt bei 14 Stunden 36 Minuten (REKORD_AIR). „Bis zum Rekord von vierzehn Stunden ist noch Zeit“ kam auch,
     // als der Stream schon länger lief (R68-A2). Und nach dem Regen kann es Nacht sein: keine Sonne (R68-A3).
     for (const z of zeilen) if (/\bRekord von\b.*\bStunden\b/.test(z.text)) ok(/Stunden (und )?(36|sechsunddreißig)\b/.test(z.text), `„${z.text}“ nennt den Rekord ohne seine Minuten`);
@@ -1462,7 +1492,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   };
   // (was der Simulator nicht selbst sieht – Sprachstudio, Durchsage, Akku, Wochentag –, prüft FACTS im Moment der Zeile)
   const holdsAt = (k, at, t, log) => (holds[k] ? holds[k](at, t, log) : at.facts.includes(k));
-  // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
+  // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Der Rempler hat sie
   // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
   // (ebenso der Satz zum Umschwung in die Mitte, STUDIO.turn: Auch hinter ihm kann der Grund folgen)
   for (const l of [...STUDIO.short.flat(), ...STUDIO.turn.up, ...STUDIO.turn.down]) ok(!/gähn|schläf|schlaf|langweil|ungeduld/i.test(l), `Einstieg vor dem Grund passt nicht zu jedem Anlass: ${l}`);
@@ -1745,16 +1775,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // (ein Wagen 20 m vor ihm, gleich schnell: Er hängt fest. Dann ist die Bahn frei)
   const p = g.player;
   Object.assign(g, { offAutobahn: false, roadKind: () => 'ab', funkloch: 0, t: 500 });
-  p.speed = 30;
-  const hin = (cars) => ((g.traffic.cars = cars), (g.trafficT = 0), g.watchTraffic(0.25));
+  const hin = (cars, tempo) => ((p.speed = tempo), (g.traffic.cars = cars), (g.trafficT = 0), g.watchTraffic(0.25));
   const flott = () => g.fits('[zuegig] Heute im Expresstempo 🚀');
-  hin([]);
-  ok(!g.stuck && flott(), 'Stichwort zuegig: gilt bei 108 km/h auf freier Bahn nicht');
-  hin([{ s: p.s + 20, x: p.x, len: 5, speed: 30 }]);
+  hin([], 36);
+  ok(!g.stuck && flott(), 'Stichwort zuegig: gilt bei 130 km/h auf freier Bahn nicht');
+  hin([{ s: p.s + 20, x: p.x, len: 5, speed: 30 }], 30);
   ok(g.stuck && !flott(), 'Stichwort zuegig: gilt, während er hinter jemandem festhängt');
-  hin([]);
+  hin([], 36);
   const danach = [5, 15, 25].map((s) => ((g.t = 500 + s), flott()));
   ok(!g.stuck && danach.join() === 'false,false,true', `Stichwort zuegig: 5, 15 und 25 s nach dem Stau ${danach.join(', ')}`);
+  // (flott ist, was dem Chat nicht zu langsam ist: Beim Mitlesen, 24.12.2026, schwärmte er bei 109 km/h und gähnte bei 109)
+  const grenze = [108, 124, 126].map((kmh) => ((p.speed = kmh / 3.6), [flott(), g.causeTrue('langsam')].join('/')));
+  ok(grenze.join(' ') === 'false/true false/true true/false', `Stichwort zuegig und der Grund langsam bei 108, 124 und 126 km/h: ${grenze.join(', ')}`);
 }
 
 // --- Stichwort vorn: nur, solange wirklich niemand vorbeizieht -----------------------------------------------------------
@@ -1969,7 +2001,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const [neu, zurueck, gruss] = [newViewer, willkommen, DATA.STUDIO.greet].map((x) => x.map(muster));
   let vorgestellt = 0;
   let begruesstVomStudio = 0;
-  for (const seed of [1, 2]) {
+  // (zwei Streams, und weitere, bis es genug sind: Das Studio begrüßt im Mittel vier Neue in einer halben Stunde, mit
+  // verschobenem Zufall waren es in zweien zusammen einmal nur drei)
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    if (seed > 2 && vorgestellt >= 10 && begruesstVomStudio >= 4) break;
     const S = makeStream({ seed, driver: DRIVERS.mittel });
     S.step(30 * 60);
     const { chat, say } = S.log;

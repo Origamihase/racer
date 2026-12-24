@@ -199,8 +199,8 @@ export class Studio {
     // Kassensturz bei jeder runden Summe, und ab und zu ein Gruß an jemanden, der neu im Chat ist
     if (g.money >= this.mark) {
       const step = this.mark < 2000 ? 500 : 1000;
+      this.extra = this.extra || { kind: 'total', ab: this.mark, until: g.t + 30 };
       this.mark = (Math.floor(g.money / step) + 1) * step;
-      this.extra = this.extra || { kind: 'total', until: g.t + 30 };
     }
     if (this.greetIn <= 0) {
       this.greetIn = rand(150, 240);
@@ -217,7 +217,9 @@ export class Studio {
         });
       }
     }
-    if (this.extra && g.t > this.extra.until) this.extra = null;
+    // (Kassensturz: Zieht ein Rempler die Kasse wieder unter die runde Summe, entfällt er – „Zwischenstand: 52 €. Der Chat
+    // ist heute großzügig.“ 24.12.2026)
+    if (this.extra && (g.t > this.extra.until || g.money < this.extra.ab)) this.extra = null;
     if (this.greet && g.t > this.greet.until) this.greet = null;
     if (this.cheer && g.t > this.cheer.until) this.cheer = null;
     const x = this.extra;

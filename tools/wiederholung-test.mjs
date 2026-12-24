@@ -602,6 +602,19 @@ const ok = (cond, msg) => {
       return satz.replace('Der Tesla sammelt Andenken, ', '');
     });
     ok(saetze.join(' ') === 'jetzt auch rechts. jetzt auch links. schon wieder links. schon wieder rechts.', `OMI: Andenken nach rechts, links, links, rechts: ${saetze.join(' ')}`);
+    // … und eine Seite, die nur ein Pflaster oder einen Kratzer trägt, war auch nicht heil (24.12.2026: Nach der Reparatur
+    // hieß es „jetzt auch hinten“, das Pflaster saß noch auf der Stelle)
+    const D = p.damage;
+    const nach = (vorher, zone) => {
+      D.reset();
+      vorher();
+      D.hit(zone);
+      g.omiGesagt.clear();
+      return DAMAGE_LINES.more.map(() => g.schadenSatz('more', zone)).find((z) => /Andenken/.test(z)).replace('Der Tesla sammelt Andenken, ', '');
+    };
+    const pflaster = () => (D.hit('rear'), D.repair(1));
+    const faelle = [nach(() => {}, 'rear'), nach(pflaster, 'rear'), nach(pflaster, 'front'), nach(() => D.scrape('left'), 'left')];
+    ok(D.scratches.left === 1 && faelle.join(' ') === 'jetzt auch hinten. schon wieder hinten. jetzt auch vorn. schon wieder links.', `OMI: Andenken hinten (heil), hinten (Pflaster), vorne (Pflaster hinten), links (Kratzer): ${faelle.join(' ')}`);
   }
   console.log(`OMI nach Remplern und in Kurven: ${JSON.stringify(zahl)}`);
 }
