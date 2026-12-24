@@ -20,6 +20,8 @@ const { places, townLen } = await import('../src/map/graph.js');
 const { jedesKleid } = await import('./lib/festkleider.mjs');
 const { goalKind } = await import('../src/world/kit/layout.js');
 const { zierPlan } = await import('../src/world/kit/brunnen-zier.js');
+const { applyZustand } = await import('../src/world/kit/brunnen-zustand.js');
+const { TROCKEN } = await import('../src/game/zustand.js');
 const { ZIEL_FENSTER, squareOf, squareXmin } = await import('../src/world/xxl/plan.js');
 const { CLASSIC, NUR_BRUNNEN, NUR_HALB, ONE_SIDED, POST_OFF, brunnenSpitzen, brunnenSteine, carOff, postClear, shotPose, stillShot, tvShots, walteWo } = await import('../src/world/xxl/brunnentv.js');
 const { WAY } = await import('../src/game/parts/ziel.js');
@@ -66,6 +68,45 @@ function spitzeImBild(s, u, punkte) {
     if (tief > 0.2) y = Math.max(y, (d[0] * auf.x + d[1] * auf.y + d[2] * auf.z) / tief / tan);
   }
   return y;
+}
+
+function beckenImBild(pos, look, fov, f, water) {
+  kamera.fov = fov;
+  kamera.position.fromArray(pos);
+  kamera.lookAt(...look);
+  kamera.updateProjectionMatrix();
+  kamera.updateMatrixWorld();
+  bild.setFromProjectionMatrix(new Matrix4().multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
+  return bild.containsPoint(new Vector3(f.x, water, f.z));
+}
+
+// Beim Ruf war in Genf nur das Hotel zu sehen. Bei ausbleibender Fontäne muss der Schwenk das Becken treffen.
+for (const name of ['Genf', 'Hannover', 'Hamburg', 'Halle an der Saale', 'Wien', 'Tokio']) {
+  const p = places.find((ort) => ort.name === name);
+  const len = townLen(p.pop);
+  const sq = squareOf({ kind: 'stadt', place: p.i, s0: 0, s1: len, spotS: Math.round(len * 0.6) });
+  const f = { x: sq.x - J.L0, z: sq.stop - sq.s };
+  for (const z of TROCKEN) {
+    const obj = fountains.forPlace(allPasses().get(p.key), p.key, sq.r - 0.45);
+    applyZustand(obj, z, fountains.core, sq.r);
+    const { r, h, water } = obj.userData.info;
+    const fi = { r, h, spitzen: brunnenSpitzen(obj, r), dreh: sq.heading, zustand: z };
+    const shots = tvShots(f, sq.r, fi, CLASSIC, SHOTS);
+    for (const art of ['schwenk', 'gegenschwenk', 'heran']) {
+      for (const u of [0, 0.5, 1]) {
+        const s = shots[art];
+        const { pos, look } = shotPose({ ...s, t: [0, 1] }, u);
+        ok(beckenImBild(pos, look, s.fov, f, water), `${name} (${z}), ${art} bei ${u}: Beckenmitte außerhalb des Bilds`);
+        ok(carOff(pos, look) > NUR_HALB, `${name} (${z}), ${art} bei ${u}: Der Wagen steht im Bild`);
+      }
+    }
+    for (let n = 1; n <= 4; n++) {
+      const { kind, pos, look, fov } = stillShot(f, sq.r, fi, n);
+      ok(beckenImBild(pos, look, fov, f, water), `${name} (${z}), ${kind}: Beckenmitte fehlt im Album`);
+      ok(!bild.intersectsBox(wagenBox), `${name} (${z}), ${kind}: Wagen im Album`);
+    }
+    obj.userData.unref?.();
+  }
 }
 
 for (const p of jedesKleid(places)) {
@@ -188,6 +229,7 @@ ok(summe.brunnen >= places.length && summe.halte === 12 * summe.brunnen && SHOTS
 {
   const tv = readFileSync(new URL('../src/scenes/tv.js', import.meta.url), 'utf8');
   const bild = readFileSync(new URL('../src/main/bild.js', import.meta.url), 'utf8');
+  ok(/zustand: q\.object\.userData\.zustand/.test(tv) && /fi: \{ \.\.\.fi, \.\.\.bau \}/.test(tv), 'scenes/tv.js gibt den Zustand des gebauten Brunnens nicht an Fahrt und Standbild weiter');
   ok(/r\.dreh = Math\.atan2\(/.test(tv) && /tvShots\([^\n]*dreh: r\.dreh/.test(tv), 'scenes/tv.js gibt den Fahrten die Drehung des Brunnens nicht mit');
   ok(/stillShot\([^\n]*dreh: r\.dreh/.test(bild), 'main/bild.js gibt dem Standbild die Drehung des Brunnens nicht mit');
   ok(/walteWo\(r\.shots\.brunnen/.test(tv) && /r\.walte\.position\.fromArray\(plaetze\[i\]\)/.test(tv), 'scenes/tv.js stellt Walte nicht an den Platz, den die Kamera zeigt');

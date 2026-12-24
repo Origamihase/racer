@@ -8,7 +8,15 @@
 // Sekunden und endet immer gleich: Fenster zu, Megafon zurück auf dem Beifahrersitz, der Wagen darf weiter.
 
 import { clamp } from '../../util.js';
+import { TROCKEN } from '../../game/zustand.js';
 import { STILL_LOW } from '../kit/layout.js';
+
+// Der Bauplan zählt die Fontäne mit. Springt kein Wasser, zählt für die Kamera nur, was noch zu sehen ist.
+function bildHoehe(fi) {
+  const h = fi?.h > 0 ? fi.h : 2.5;
+  if (!TROCKEN.has(fi?.zustand) || !fi.spitzen?.length) return h;
+  return Math.min(h, fi.spitzen.reduce((oben, q) => Math.max(oben, q[1]), 0.5));
+}
 
 /**
  * card: Bauchbinde „BrunnenTV · Folge N“ und Jingle · line: Mini Adam eröffnet durchs Megafon („Willkommen bei
@@ -301,10 +309,11 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // --- nur der Brunnen, auf Augenhöhe (NUR_BRUNNEN): Winkel th um ihn (0: vor seiner Vorderseite – dort steht am
   // Haltepunkt der Wagen –, +: auf der Straße voraus), so weit weg, dass er das Bild füllt; der Blick hebt sich so,
   // dass Becken und Spitze (bis 6,5 m) hineinpassen
-  const top = Math.min(6.5, fi && fi.h > 0 ? fi.h : 2.5);
+  const hoehe = bildHoehe(fi);
+  const top = Math.min(6.5, hoehe);
   // (die Fahrten, die den ganzen Brunnen zeigen – Schwenk, Heran, Aufblick –, nehmen ihn bis zur Spitze, auch den gut
   // 15 m hohen Turm des Schönen Brunnens im Staffelfinale; der Besitzer am 17.12.2026: „Der Brunnen soll ins Bild.“)
-  const topS = Math.min(16, fi && fi.h > 0 ? fi.h : 2.5);
+  const topS = Math.min(16, hoehe);
   const oneSided = !!(fi && fi.oneSided);
   const D0 = Math.min(fr + 3.5, Math.max(fr + 0.7, 1.25 * fr, (top + 0.3 - EYE) / Math.tan((22 * Math.PI) / 180)));
   const aim = (D, hi = 0.5) => {
@@ -755,7 +764,7 @@ export function stillShot(f, r, fi, n) {
   const kind = stillKind(n);
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
   // (beim hohen Endgegner zählt, was bis 4,6 m reicht: Becken und Figuren, nicht die Spitze)
-  const h = Math.min(4.6, fi && fi.h > 0 ? fi.h : 2.5);
+  const h = Math.min(4.6, bildHoehe(fi));
   // Koordinaten des Brunnens (+z: seine Vorderseite) → Rahmen des Wagens. Hält der Wagen ein paar Meter weiter, steht er
   // womöglich dort, wo die Kamera hin will, oder mit einer Ecke im Bild: erste geht der Reihe nach durch, was bild(a)
   // liefert ({ pos, look, fov }), und nimmt das erste ohne den Wagen, sonst das erste mit der Kamera neben ihm
