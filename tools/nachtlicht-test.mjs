@@ -360,65 +360,97 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   ok(orte.BE && orte.NL && orte.DE, `Lichtmasten in ${Object.keys(orte)}`);
 
   // Dorfhäuser: Ihre Fenster blieben nachts dunkel, während die Häuser der Orte leuchteten, erst am Rand der Autobahn
-  // (Code-Audit 11, Runde 61), dann an der Landstraße (Runde 62, R62-L15). Jede Scheibe trägt eine Nummer, und der Shader
-  // macht in jedem Haus einen Teil davon hell (scenery.js hausMaterial), das Schaufenster immer (Nummer −1).
-  const programme = new Set();
-  /** Hausform aus soll Fenstern und laden Schaufenstern mit den Matrizen ihrer Instanzen: welche Fenster in welchem Haus leuchten. */
-  const dorfhaus = (name, geo, material, matrizen, soll, laden = 0) => {
-    const nr = geo.attributes.fenster;
-    const farbe = geo.attributes.color;
-    const ton = (i) => [farbe.getX(i), farbe.getY(i), farbe.getZ(i)].map((x) => x.toFixed(3)).join();
-    const zahl = new Map();
-    const glas = new Set();
-    for (let i = 0; nr && i < nr.count; i++) if (nr.getX(i)) (zahl.set(nr.getX(i), (zahl.get(nr.getX(i)) ?? 0) + 1), glas.add(ton(i)));
-    const immer = [...zahl.keys()].filter((n) => n < 0).length;
-    ok(zahl.size - immer === soll && immer === laden && new Set(zahl.values()).size === 1, `${name}: ${zahl.size - immer} Fenster und ${immer} Schaufenster mit Nummer statt ${soll} und ${laden}`);
-    let ohne = 0;
-    for (let i = 0; nr && i < nr.count; i++) if (!nr.getX(i) && glas.has(ton(i))) ohne++;
-    ok(ohne === 0, `${name}: ${ohne} Ecken in der Farbe des Glases ohne Nummer`);
-    const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
-    material.onBeforeCompile(sh, {});
-    ok(sh.uniforms.uLampe && /if \(uLampe > 0\.0 && vFenster > 0\.5\) totalEmissiveRadiance \+= [^;]*uLampe/.test(sh.fragmentShader), `${name}: Die Scheiben leuchten nicht mit den Laternen (uLampe)`);
-    ok(!laden || /vFenster = fenster < 0\.0 \? 1\.0 : 0\.0;/.test(sh.vertexShader), `${name}: Das Schaufenster bleibt nachts dunkel`);
-    const formel = sh.vertexShader.match(/vFenster = step\(fract\(([^;]*)\), ([\d.]+)\);/);
-    const wahl = new Function('m', 'fenster', 'uHaus', 'vec3', 'dot', `const x = ${(formel?.[1] ?? '0').replace(/instanceMatrix\[(\d)\]\.([xyz])/g, (_, c, k) => `m[${c * 4 + 'xyz'.indexOf(k)}]`)}; return x - Math.floor(x) <= ${formel?.[2] ?? 0};`);
-    const dot = (p, q) => p.reduce((n, x, i) => n + x * q[i], 0);
-    programme.add(material.customProgramCacheKey());
-    return matrizen.map((m) => [...zahl.keys()].filter((n) => n > 0 && formel && wahl(m, n, sh.uniforms.uHaus.value.toArray(), (...v) => v, dot)));
-  };
-  /** Licht in rund drei von sieben Fenstern, in jedem Haus in einigen und in jedem in anderen. */
-  const dorf = (name, haeuser, mehr) => {
-    const alle = haeuser.flatMap((h) => h.hell.map((f) => ({ an: f.length, von: h.soll, muster: `${h.soll} ${f}` })));
-    const anteile = alle.map((h) => h.an / h.von);
-    const muster = new Set(alle.map((h) => h.muster)).size;
-    const summe = alle.reduce((n, h) => n + h.an, 0) / alle.reduce((n, h) => n + h.von, 0);
-    ok(Math.min(...anteile) > 0.28 && Math.max(...anteile) < 0.58, `${name}: Licht in ${(100 * Math.min(...anteile)).toFixed(0)} bis ${(100 * Math.max(...anteile)).toFixed(0)} % der Fenster eines Hauses`);
-    ok(alle.length > mehr && Math.abs(summe - 3 / 7) < 0.05 && muster >= 20, `${name}: ${alle.length} Häuser, Licht in ${(100 * summe).toFixed(0)} % der Fenster, ${muster} verschiedene Muster`);
-  };
+  // (Code-Audit 11, Runde 61), dann an der Landstraße (Runde 62, R62-L15). Jede Scheibe trägt eine Nummer (kit/dorfbau.js),
+  // und der Shader macht in jedem Haus drei von sieben hell (kit/dorfstoff.js), das Schaufenster immer (Nummer −1).
   {
-    const land = makeWorld({ gegen: false });
-    land.start();
-    land.step(400, 30);
-    const { mesh, mat } = land.scenery.inst.house;
-    const matrizen = [];
-    for (let o = 0; o < mat.length; o += 16) if (mat[o + 5]) matrizen.push(mat.subarray(o, o + 16));
-    dorf('Dorf an der Autobahn', [{ soll: 21, hell: dorfhaus('Dorfhaus an der Autobahn', mesh.geometry, mesh.material, matrizen, 21) }], 20);
-  }
-  {
-    const { PropSet, PROP, HOUSES, hamletSide } = await import('../src/world/xxl/forest.js');
+    const { DORF, pflanzGeo } = await import('../src/world/xxl/pflanzen.js');
+    const { GARTEN } = await import('../src/world/kit/dorfgarten.js');
+    const { KIRCHEN } = await import('../src/world/kit/dorfkirchen.js');
+    const { dorfStoff } = await import('../src/world/kit/dorfstoff.js');
+    const { PropSet, PROP, dorfSeite } = await import('../src/world/xxl/forest.js');
+    const { DOERFER, siedle } = await import('../src/world/xxl/dorf.js');
+    const { GEGENDEN } = await import('../src/world/xxl/gegend.js');
+    const { BESTAENDE } = await import('../src/world/xxl/bestand.js');
+    const { Scenery } = await import('../src/world/scenery.js');
     const { mulberry32 } = await import('../src/util.js');
+
+    const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+    dorfStoff().onBeforeCompile(sh, {});
+    ok(sh.uniforms.uLampe && /if \(uLampe > 0\.0 && vFenster > 0\.5\) totalEmissiveRadiance \+= [^;]*uLampe/.test(sh.fragmentShader), 'Dorfhäuser: Die Scheiben leuchten nicht mit den Laternen (uLampe)');
+    ok(/vFenster = fenster < 0\.0 \? 1\.0 : 0\.0;/.test(sh.vertexShader), 'Dorfhäuser: Das Schaufenster bleibt nachts dunkel');
+    const formel = sh.vertexShader.match(/float cwHaus = instanceMatrix\[3\]\.x \* ([\d.]+);\s*if \(fenster > 0\.9\) vFenster = step\(fract\(cwHaus \+ fenster \* ([\d.]+)\), ([\d.]+)\);/);
+    ok(formel, 'Dorfhäuser: Der Shader wählt die hellen Fenster anders, als dieser Prüfstand rechnet');
+    const [lage, stufe, anteil] = (formel ?? [0, 0, 0, 0]).slice(1).map(Number);
+    /** Welche Fenster im Haus mit der Lage x brennen. */
+    const hell = (nummern, x) => nummern.filter((n) => ((v) => v - Math.floor(v) <= anteil)(x * lage + n * stufe));
+
+    // Nummern der Scheiben je Modell; was die Farbe einer Scheibe hat und keine Nummer, bliebe dunkel
+    const fenster = new Map();
+    const ohne = [];
+    for (const name of DORF.filter((n) => !GARTEN[n])) {
+      const { fenster: nr, color: C } = pflanzGeo(name).attributes;
+      const ton = (i) => [C.getX(i), C.getY(i), C.getZ(i)].map((x) => x.toFixed(4)).join();
+      const nummern = new Set();
+      const glas = new Set();
+      for (let i = 0; i < nr.count; i++) {
+        if (nr.getX(i) < 1 && nr.getX(i) >= 0) continue;
+        nummern.add(nr.getX(i));
+        if (C.getZ(i) > C.getX(i)) glas.add(ton(i)); // (bläulich ist das Glas; der helle Vorhang dahinter hat die Farbe mancher Wand)
+      }
+      let n = 0;
+      for (let i = 0; i < nr.count; i++) if (nr.getX(i) === 0 && glas.has(ton(i))) n++;
+      if (n) ohne.push(`${name} (${n} Ecken)`);
+      fenster.set(name, [...nummern].filter((x) => x > 0));
+    }
+    ok(!ohne.length && fenster.size > 130, `Scheiben ohne Nummer in ${ohne.length} von ${fenster.size} Modellen: ${ohne.slice(0, 6).join(', ')}`);
+
+    /** Licht in rund drei von sieben Fenstern, in keinem größeren Haus in allen oder keinem und in jedem in anderen. */
+    const dorf = (wo, haeuser, mehr) => {
+      const alle = haeuser.filter(([name]) => !KIRCHEN[name] && fenster.get(name)?.length).map(([name, x]) => ({ name, von: fenster.get(name).length, an: hell(fenster.get(name), x) }));
+      const summe = alle.reduce((n, h) => n + h.an.length, 0) / alle.reduce((n, h) => n + h.von, 0);
+      const gleich = alle.filter((h) => h.von >= 8 && (!h.an.length || h.an.length === h.von));
+      const muster = new Set(alle.map((h) => `${h.name} ${h.an}`)).size;
+      ok(gleich.length < alle.length * 0.01, `${wo}: ${gleich.length} von ${alle.length} Häusern sind ganz dunkel oder ganz hell (${gleich.slice(0, 4).map((h) => h.name).join(', ')})`);
+      ok(alle.length > mehr && Math.abs(summe - 3 / 7) < 0.05 && muster > alle.length * 0.6, `${wo}: ${alle.length} Häuser, Licht in ${(100 * summe).toFixed(0)} % der Fenster, ${muster} verschiedene Muster`);
+    };
+    const orte = Object.entries(DOERFER).filter((_, i) => i % 6 === 0).map(([key, D]) => [key, Object.keys(D.form)[0]]);
+    // an der Autobahn
+    const sc = new Scenery(new THREE.Group());
+    let [key, form] = orte[0];
+    sc.kinds = () => ['dorf', 'dorf'];
+    sc.bestand = () => ({ wald: BESTAENDE.mischwald, gegend: GEGENDEN[key] ?? GEGENDEN.mitte, key });
+    sc.dorf = () => ({ key, form, wand: false, kirchen: [] });
+    const programme = new Set();
+    const autobahn = [];
+    orte.forEach((o, i) => {
+      [key, form] = o;
+      const k = 5 + (i % 15);
+      sc.buildSlot(k, k);
+      for (const name of fenster.keys()) {
+        const def = sc.inst[name];
+        if (!def) continue;
+        programme.add(def.mesh.material.customProgramCacheKey());
+        for (let j = k * def.cap; j < (k + 1) * def.cap; j++) if (def.mat[j * 16 + 5]) autobahn.push([name, def.mat[j * 16 + 12]]);
+      }
+    });
+    dorf('Dorf an der Autobahn', autobahn, 100);
+    // an der Landstraße, von zwei Bezugspunkten aus: Rückt die Strecke im Netz nach, bleiben dieselben Fenster hell
     const plan = [];
-    const rnd = mulberry32(62);
-    for (const side of [-1, 1]) hamletSide(plan, rnd, { edge: () => side * 5, limit: () => side * 60, blocked: () => false }, 0, 4000, side);
+    const ctx = { edge: (s, side) => side * 11, limit: (s, side) => side * 400, blocked: () => false };
+    orte.forEach(([ort, art], i) => {
+      for (const side of [-1, 1]) {
+        const P = { bauten: [], vorn: [], baeume: [] };
+        siedle(ort, mulberry32(62 + i), 1.5, 108.5, { wo: 'land', form: art, side, kirche: null, put: (...q) => P.bauten.push(q) > 0, baum: () => {}, vorn: () => {}, pfad: () => {}, gehweg: () => {} });
+        dorfSeite(plan, mulberry32(1), ctx, P, i * 110, side, 0, 1e6, GEGENDEN[ort] ?? GEGENDEN.mitte);
+      }
+    });
     const reihen = new PropSet(new THREE.Group());
-    // (zwei Bezugspunkte: Rückt die Strecke im Netz nach, bleiben dieselben Fenster hell)
     const [vorher, nachher] = [0, 1234.5].map((sRef) => {
       reihen.fill([plan], sRef);
-      return HOUSES.map((h, k) => {
-        const m = reihen.meshes[PROP['win' + k]];
-        const matrizen = Array.from({ length: m.count }, (_, i) => m.instanceMatrix.array.slice(i * 16, i * 16 + 16));
-        const soll = 2 * h.floors * h.cols + 2 * h.floors - 1 - (h.shop ? 2 : 0); // (ringsum, ohne die Tür und die Achsen des Ladens)
-        return { soll, hell: dorfhaus(`Dorfhaus ${k + 1} an der Landstraße`, m.geometry, m.material, matrizen, soll, h.shop ? 1 : 0) };
+      return [...fenster.keys()].flatMap((name) => {
+        const m = reihen.meshes[PROP[name]];
+        if (m) programme.add(m.material.customProgramCacheKey());
+        return Array.from({ length: m?.count ?? 0 }, (_, i) => [name, m.instanceMatrix.array[i * 16 + 12]]);
       });
     });
     dorf('Dorf an der Landstraße', vorher, 100);

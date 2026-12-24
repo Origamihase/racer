@@ -14,7 +14,6 @@ import {
 import { buildElsa, animateElsa } from '../models/elsa.js';
 import { mulberry32, fbm1, ohneWurf, smoothstep } from '../util.js';
 import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
-import { dropInGeo } from './kit/nature.js';
 import { neuePflanze } from './kit/baeume.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend, leereForm } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
@@ -27,7 +26,10 @@ import { WIESEN, wiesenplan } from './xxl/weide.js';
 import { feldFlaechen } from './xxl/feldbau.js';
 import { BESTAENDE, auswahl, dahinter, garten, pflanze, straeucher } from './xxl/bestand.js';
 import { GEGENDEN, waehle } from './xxl/gegend.js';
-import { FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
+import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
+import { ABSTAND, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
+import { KIRCHEN } from './kit/dorfkirchen.js';
+import { dorfStoff } from './kit/dorfstoff.js';
 import { BACK, LAYER } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
 import { schriftNeu, schriftTextur } from '../schrift.js';
@@ -60,11 +62,13 @@ const SUB = Math.round(SEG / ROW);
 // (tools/gegenden-test.mjs zählt über alle Autobahnen der Karte nach)
 const PLAETZE = {
   conifer: 400, kiefer: 260, buche: 260, birke: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 220, obst: 160, kopfweide: 40,
-  bush: 180, fern: 160, heide: 160, schilf: 120, roeschen: 130, stumpf: 90, fels: 80, felsturm: 14, polter: 12, house: 34, roof: 34,
+  bush: 180, fern: 160, heide: 160, schilf: 120, roeschen: 130, stumpf: 90, fels: 80, felsturm: 14, polter: 12,
   halme: 90, bluete: 90, mais: 110, sonnenblume: 110, rebe: 260, hopfen: 170, kraut: 220, kohl: 220, lavendel: 200, tulpe: 250, damm: 270, kuerbis: 220, ballen: 90,
   // Weiden: Zäune, Heu, Blumen und Tiere (jede Herde ein paar Tiere)
   blumen: 135, latten: 150, draht: 120, litze: 120, bretter: 160, stangen: 210, zickzack: 160, mauer: 210, heumandl: 100, heuwand: 100, schober: 20, heustadel: 4,
   ...Object.fromEntries(TIERE.map((n) => [n, n === 'storch' ? 4 : 18])),
+  // Dörfer (xxl/dorf.js)
+  ...Object.fromEntries(DORF.map((n) => [n, KIRCHEN[n] ? 2 : 60])),
 };
 // Der Wald reicht so weit (m) neben die Autobahn; die ersten TIEFE Meter wachsen Reihe für Reihe wie an der Landstraße
 const WALD = 120;
@@ -73,7 +77,7 @@ const TIEFE = 22;
 const WUCHS = 0.82;
 // leerer Platz im Vorrat der Bäume und Häuser (Größe 0)
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-// Bezugspunkt der Instanzen (Audit 8, Befund TW1, 16.12.2026): Bäume, Büsche, Häuser und Dächer liegen in ihren Netzen
+// Bezugspunkt der Instanzen (Audit 8, Befund TW1, 16.12.2026): Bäume, Büsche und Häuser liegen in ihren Netzen
 // bei z = −(s − ref), die Netze bei −ref in der Spur (die bei +s steht). Vorher lagen sie bei z = −s, das hob sich erst
 // im Shader in float32 auf: Ab 262 km (524, 1049 km) sprangen sie in Stufen von 3 cm (6, 12 cm) statt gleichmäßig, im
 // Schritttempo ein Bild still, im nächsten ein Sprung. ref rückt nach, sobald der Wagen REANCHOR Meter davon weg ist
@@ -128,13 +132,7 @@ const WALL_GAP = new Set(['brunnen', 'elsa', 'uewagen']);
 const GAP_BEFORE = 140;
 const GAP_AFTER = 25;
 const WALL_MIN = 20;
-// Dorf: Grundriss der Kirche (makeChurch: Turm mit Helm bis −9,4 m, Dach bis +13,6 m, 4,8 m zu den Seiten),
-// halbe Dachfläche eines Hauses (roofGeo steht 6 % über), Abstand zwischen zwei Häusern, Kronenradius des
-// Laubbaums (decidGeo) bei Maßstab 1 und so viel Platz bleibt an den Dorfenden für die Kronen der Bäume draußen
-const CHURCH_LOT = { z: 2.1, hx: 4.85, hz: 11.55 };
-const ROOF_OVER = 0.56;
-const HOUSE_GAP = 1.2;
-const DECID_CROWN = 3.35;
+// So viel Platz bleibt an den Dorfenden für die Kronen der Bäume draußen
 const TREE_ROOM = 6;
 // Überführung (makeBridge): Vorderseite der Widerlager (rechts; links gespiegelt), Wandstärke, Krone, Plateau des
 // Damms, dahinter die Rampe (Länge, Kosinus-Verlauf) mit der Fahrbahn der Platte (halbe Breite road), am Fuß ein
@@ -169,44 +167,11 @@ export function onBridgeLand(x, dz, m) {
 }
 
 // ---------------------------------------------------------------------------
-// Geometrien für Instanzen: aus dem Natur-Baukasten (gleicher Ursprung, gleiche Maße wie die alten Klötze).
+// Geometrien für Instanzen (gleicher Ursprung, gleiche Maße wie die alten Klötze).
 // Exportiert, weil auch andere Teile der Welt (z. B. der Wald der XXL-Welt) mit denselben Bausteinen bauen.
 export const coniferGeo = () => neuePflanze('conifer');
 export const decidGeo = () => neuePflanze('decid');
 export const bushGeo = () => neuePflanze('bush');
-export const houseGeo = () => dropInGeo('house');
-export const roofGeo = () => dropInGeo('roof');
-
-/**
- * Material der Dorfhäuser: Nachts brennt in drei von sieben Fenstern Licht, so viele und so warm wie in den Orten
- * (kit/citycore.js LICHT_AN, fensterlicht). In welchen, hängt an dem, was an einem Haus bleibt, auch wenn seine Lage im
- * Netz nachrückt (REANCHOR): am Rand der Autobahn an seinen Maßen, an der Landstraße an seinem Abstand zur Straße
- * (xxl/forest.js). haus: wie viel Breite, Höhe und Abstand dabei zählen – als Uniform, damit beide mit demselben
- * Programm zeichnen: Das erste Dorf der Landstraße kommt erst unterwegs. fenster: Nummer der Scheibe, 0 für alles andere
- * (kit/nature.js houseDrop), unter 0 das Schaufenster, das immer leuchtet.
- */
-export function hausMaterial(haus = [7.31, 3.17, 0]) {
-  const mat = W.lambert({ vertexColors: true });
-  const uHaus = { value: new THREE.Vector3(...haus) };
-  const vorher = mat.onBeforeCompile;
-  const schluessel = mat.customProgramCacheKey;
-  mat.onBeforeCompile = (shader, renderer) => {
-    vorher.call(mat, shader, renderer);
-    shader.uniforms.uHaus = uHaus;
-    shader.vertexShader = shader.vertexShader.replace('void main() {', `attribute float fenster;
-uniform vec3 uHaus;
-varying float vFenster;
-void main() {
-  vFenster = fenster < 0.0 ? 1.0 : 0.0;
-#ifdef USE_INSTANCING
-  if (fenster > 0.5) vFenster = step(fract(dot(vec3(instanceMatrix[0].x, instanceMatrix[1].y, instanceMatrix[3].x), uHaus) + fenster * 0.618034), ${(3 / 7).toFixed(4)});
-#endif`);
-    shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying float vFenster;\nvoid main() {').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  if (uLampe > 0.0 && vFenster > 0.5) totalEmissiveRadiance += vec3(1.0, 0.49, 0.155) * (uLampe * (0.50 + diffuseColor.b));`);
-  };
-  mat.customProgramCacheKey = () => `${schluessel.call(mat)}|dorffenster`;
-  return mat;
-}
 
 /**
  * Flächen aus ebenen, konvexen Vielecken. polys: [{ pts: [[x, y, z], …], out: [x, y, z] }], wobei out grob nach
@@ -235,38 +200,6 @@ function polyGeometry(polys, uvFn) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
   return g;
-}
-
-/**
- * Grundriss als gedrehtes Rechteck in der Ebene (x, z): Mitte, halbe Kantenlängen und Drehung wie rotation.y
- * (die lokale x-Achse zeigt dann nach (cos r, −sin r), die lokale z-Achse nach (sin r, cos r)).
- */
-function lot(x, z, hx, hz, r) {
-  const c = Math.cos(r);
-  const s = Math.sin(r);
-  return { x, z, a: [c * hx, -s * hx], b: [s * hz, c * hz] };
-}
-/** Lücke zwischen zwei Grundrissen entlang der besten ihrer Kantenrichtungen (< 0: sie überlappen). */
-function lotGap(P, Q) {
-  let gap = -Infinity;
-  for (const [ax, az] of [P.a, P.b, Q.a, Q.b]) {
-    const L = Math.hypot(ax, az);
-    const nx = ax / L;
-    const nz = az / L;
-    const half = (O) => Math.abs(O.a[0] * nx + O.a[1] * nz) + Math.abs(O.b[0] * nx + O.b[1] * nz);
-    gap = Math.max(gap, Math.abs((Q.x - P.x) * nx + (Q.z - P.z) * nz) - half(P) - half(Q));
-  }
-  return gap;
-}
-/** Abstand eines Punkts (x, z) vom Grundriss (0, wenn er darin liegt). */
-function lotDist(P, x, z) {
-  let d2 = 0;
-  for (const [ax, az] of [P.a, P.b]) {
-    const L = Math.hypot(ax, az);
-    const t = Math.abs(((x - P.x) * ax + (z - P.z) * az) / L) - L;
-    if (t > 0) d2 += t * t;
-  }
-  return Math.sqrt(d2);
 }
 
 // Querschnitt der Wege an der Überführung: Anteil der halben Breite, Höhe, Farbe als Asphalt, Farbe als Feldweg
@@ -319,8 +252,7 @@ function wayStrip(st) {
 }
 
 const OHNE_KARTE = { wald: BESTAENDE.mischwald, gegend: GEGENDEN.mitte, key: 'mitte' };
-const HOUSE_COLORS = PAL.wall;
-const ROOF_COLORS = PAL.roof;
+const OHNE_DORF = { key: 'mitte', form: 'haufen', kirchen: null, wand: true };
 
 // ---------------------------------------------------------------------------
 export class Scenery {
@@ -373,6 +305,9 @@ export class Scenery {
     // XXL: Gegend und Waldbestand neben der Autobahn (world/xxl/gegend.js, bestand.js): bestand(s, side) → { wald, gegend,
     // key } (Einträge aus BESTAENDE und GEGENDEN, key: der Name der Gegend). Ohne die Welt steht überall der Mischwald aus der Mitte.
     this.bestand = null;
+    // XXL: Dorf neben der Autobahn (world/xxl/dorf.js): dorf(s, side) → { key, form, kirchen, wand } (Gegend, Dorfform,
+    // Stellen der Kirchen, Lärmschutzwand). Ohne die Welt steht überall ein Haufendorf der Mitte, je Abschnitt eine Kirche.
+    this.dorf = null;
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
     this.gantryTexts = () => null;
@@ -389,7 +324,7 @@ export class Scenery {
   }
 
   makeInstanced() {
-    // Bäume, Sträucher und Heide wiegen sich im Wind (wind.js), Häuser, Dächer und Steine nicht
+    // Bäume, Sträucher und Heide wiegen sich im Wind (wind.js), Häuser und Steine nicht
     this.stoffe = { plant: windMaterials(), fest: W.lambert({ vertexColors: true }) };
     this.inst = {};
     // Jeder Abschnitt hat feste Plätze (cap je Art) in einem Vorrat (mat, col); gezeichnet werden davon nur die besetzten
@@ -409,13 +344,12 @@ export class Scenery {
     this.slotRows.reset(NSLOTS * SUB);
     this.cull = new RowCull();
     for (const name of ['conifer', 'decid', 'bush']) this.artAnlegen(name, pflanzGeo(name));
-    this.artAnlegen('house', houseGeo(), hausMaterial());
-    this.artAnlegen('roof', roofGeo());
     this.instDirty = false;
   }
 
-  /** Netz und Vorrat einer Art (PLAETZE je Abschnitt). mat: eigenes Material, sonst Wind oder festes je nach Art. */
-  artAnlegen(name, geo, mat = TIERE.includes(name) ? tierStoff() : null) {
+  /** Netz und Vorrat einer Art (PLAETZE je Abschnitt): Plüsch für die Tiere, der Stoff der Dörfer, sonst Wind oder festes Material. */
+  artAnlegen(name, geo) {
+    const mat = TIERE.includes(name) ? tierStoff() : DORF.includes(name) ? dorfStoff() : null;
     const { plant, fest } = this.stoffe;
     const wiegt = PFLANZEN.includes(name);
     const cap = PLAETZE[name];
@@ -447,9 +381,9 @@ export class Scenery {
     return this.inst[name] || ohneWurf(() => this.artAnlegen(name, pflanzGeo(name)));
   }
 
-  /** Alles, was am Rand wächst oder liegt, ohne Häuser und Dächer. */
+  /** Alles, was am Rand wächst oder liegt, ohne die Häuser und Kirchen. */
   gewachsen() {
-    return Object.keys(this.inst).filter((n) => n !== 'house' && n !== 'roof');
+    return Object.keys(this.inst).filter((n) => !DORF.includes(n));
   }
 
   /** Die besetzten Plätze der gebauten Abschnitte dicht in die Netze legen (nach jeder Änderung, vor dem nächsten Bild). */
@@ -537,12 +471,12 @@ export class Scenery {
 
   /**
    * Zum Übersetzen der Shader beim Start (main.js boot, Audit 3, Befund 3): je ein Stück jeder Sorte, die sonst erst
-   * mitten in der Fahrt entsteht (Kirche, Brunnen, Elsa-Statue, Übertragungswagen, Blitzer …). Sie stehen sichtbar im
+   * mitten in der Fahrt entsteht (Brunnen, Elsa-Statue, Übertragungswagen, Blitzer …). Sie stehen sichtbar im
    * Baum, bis warmDone sie wieder in ihre Vorräte legt – dort warten sie auf ihren ersten Einsatz.
    */
   warmSamples() {
     const kinds = {
-      turbine: () => this.makeTurbine(), church: () => this.makeChurch(), notruf: () => this.makeNotruf(),
+      turbine: () => this.makeTurbine(), notruf: () => this.makeNotruf(),
       gantry: () => this.makeGantry(), bridge: () => this.makeBridge(), noisewall: () => this.makeNoiseWall(),
       brunnen: () => this.makeFountain(), elsaStatue: () => this.makeElsaStatue(), uewagen: () => this.makeUeWagen(),
       // (unter dem Schlüssel, unter dem placeRequest es holt – Audit 8, Befund W4: unter 'bauSchild' wartete es vergeblich)
@@ -653,7 +587,7 @@ export class Scenery {
       const n = counts[name] ?? 0;
       if (n >= def.cap) return false;
       if (!feld && this.keepOut && this.keepOut(x, -z)) return false;
-      if (!feld && fields.length && name !== 'house' && name !== 'roof' && inFields(x, z, 2.5)) return false;
+      if (!feld && fields.length && inFields(x, z, 2.5)) return false;
       counts[name] = n + 1;
       q.setFromAxisAngle(up, rotY);
       sc.set(sx ?? scale, sy ?? scale, sz ?? scale);
@@ -690,14 +624,16 @@ export class Scenery {
     };
 
     // Charakter des Abschnitts
-    const village = this.villageSide(k);
     for (const side of [1, -1]) {
       const seed = side > 0 ? 11 : 23;
       // Landschaft der Karte (XXL) oder, ohne Daten, ein ruhiges Rauschen
       const kind = this.kinds(k)[side > 0 ? 1 : 0];
       const forest = kind ? (kind === 'wald' ? 1 : kind === 'wiese' ? 0.22 : 0.08) : smoothstep(0.05, 0.38, fbm1(k / 9, seed));
       const xMin = side > 0 ? 17 : 34;
-      if (village === side) continue;
+      if (this.dorfAuf(k, side)) {
+        this.baueDorf(k, side, bridge, rnd, put, setze);
+        continue;
+      }
       const { wald, gegend: g } = this.umgebung(s0 + SEG / 2, side);
       const wood = kind === 'wald';
       if (wood) {
@@ -751,75 +687,6 @@ export class Scenery {
       }
     }
 
-    // Dorf: erst die Kirche, dann die Häuser, jedes auf einem freien Platz (Grundriss mit Dachüberstand und
-    // Abstand zu allem, was schon steht; ein paar Versuche, sonst fällt es weg), zuletzt die Bäume dort, wo Stamm
-    // und Krone frei sind. Alles bleibt im eigenen Abschnitt: zum Nachbarabschnitt desselben Dorfs mit 1 m Rand,
-    // an den Dorfenden mit Platz für die Kronen der Bäume draußen. Alles kommt aus rnd(), bleibt also bei jedem
-    // Neubau des Abschnitts gleich.
-    if (village) {
-      const side = village;
-      const lots = [];
-      const edge = (kk) => (this.villageSide(kk) === side ? 1 : TREE_ROOM);
-      const zTop = z0 - edge(k - 1); // zum Spieler hin
-      const zEnd = z0 - SEG + edge(k + 1);
-      if (rnd() < 0.8) {
-        const ch = this.acquire('church', () => this.makeChurch());
-        // (mit Überführung hinter dem Querweg, am Ende des Wegs von der Brücke; gemessen ab der Wandvorderseite, die
-        // links weiter außen liegt)
-        const xf = side > 0 ? BRIDGE.face : ONCOMING(BRIDGE.face);
-        const xc = bridge ? xf + side * (BRIDGE.join + 19 + rnd() * 40) : side * (70 + rnd() * 60);
-        ch.position.set(xc, 0, z0 - 50);
-        ch.rotation.y = rnd() * 0.5;
-        slot.items.push(ch);
-        const r = ch.rotation.y;
-        const cx = ch.position.x + Math.sin(r) * CHURCH_LOT.z;
-        const cz = ch.position.z + Math.cos(r) * CHURCH_LOT.z;
-        lots.push(lot(cx, cz, CHURCH_LOT.hx, CHURCH_LOT.hz, r));
-      }
-      // Damm und Wege der Überführung: Häuser mit Vorgärten zu den Wegen, Bäume nur daneben
-      if (bridge) {
-        const xf = side > 0 ? BRIDGE.face : ONCOMING(BRIDGE.face);
-        const hd = BRIDGE.crown + 1.5 * BRIDGE.top + 1;
-        lots.push(lot(xf + (side * BRIDGE.foot) / 2, zb, BRIDGE.foot / 2, hd, 0));
-        lots.push(lot(xf + (side * (BRIDGE.foot + BRIDGE.join)) / 2, zb, BRIDGE.way / 2 + 4, BRIDGE.road + 3, 0));
-        lots.push(lot(xf + side * BRIDGE.join, zb, BRIDGE.path + 3, BRIDGE.cross + 1, 0));
-      }
-      const n = 14 + Math.floor(rnd() * 14);
-      for (let i = 0; i < n; i++) {
-        const w = 8 + rnd() * 5;
-        const d = 9 + rnd() * 6;
-        const h = 5 + rnd() * 3.5;
-        const r = (rnd() < 0.5 ? 0 : Math.PI / 2) + (rnd() - 0.5) * 0.3;
-        const wallCol = HOUSE_COLORS[Math.floor(rnd() * HOUSE_COLORS.length)];
-        const roofCol = ROOF_COLORS[Math.floor(rnd() * ROOF_COLORS.length)];
-        // Dach steht an jeder Seite 6 % über (roofGeo)
-        const hx = ROOF_OVER * w;
-        const hz = ROOF_OVER * d;
-        const ez = Math.abs(Math.cos(r)) * hz + Math.abs(Math.sin(r)) * hx;
-        for (let t = 0; t < 8; t++) {
-          const x = side * (42 + rnd() * 150);
-          const z = zTop - ez - rnd() * (zTop - zEnd - 2 * ez);
-          const o = lot(x, z, hx, hz, r);
-          if (!lots.every((p) => lotGap(p, o) >= HOUSE_GAP)) continue;
-          lots.push(o);
-          put('house', x, 0, z, 1, r, wallCol, w, h, d);
-          put('roof', x, 0, z, 1, r, roofCol, w, h, d);
-          break;
-        }
-      }
-      const { gegend: g } = this.umgebung(s0 + SEG / 2, side);
-      for (let i = 0; i < 8; i++) {
-        const s = 0.7 + rnd() * 0.5;
-        const R = DECID_CROWN * s + 0.3;
-        for (let t = 0; t < 6; t++) {
-          const x = side * (40 + rnd() * 160);
-          const z = z0 - R - rnd() * (SEG - 2 * R);
-          if (!lots.every((p) => lotDist(p, x, z) >= R)) continue;
-          setze(g, garten(g), x, z, s * 0.9, s);
-          break;
-        }
-      }
-    }
     if (fields.length) {
       // Wo auf den Äckern nichts hoch stehen darf: auf fremdem Gebiet (keepOut), auf Dämmen und Wegen einer Überführung, an
       // einem bestellten Ort. Die Nachbarn fragen dasselbe Feld und müssen dasselbe hören, auch zu dieser Überführung
@@ -858,10 +725,8 @@ export class Scenery {
       b.position.set(0, 0, zb);
       slot.items.push(b);
       slot.overpass = -zb;
-      // keine Bäume unter der Platte, auf Dämmen und Wegen, keine Häuser darauf (Häuser sind bis 15 m groß; die
-      // im Dorf halten schon beim Bauen Abstand)
+      // keine Bäume unter der Platte, auf Dämmen und Wegen (die Häuser halten schon beim Bauen Abstand, baueDorf)
       this.clearPlants((x, z) => (x > -70 && x < 52 && Math.abs(z - zb) < 20) || onBridgeLand(x, z - zb, 3.8), slotIdx);
-      this.clearPlants((x, z) => onBridgeLand(x, z - zb, 8), slotIdx, ['house', 'roof']);
     }
 
     // Angefragte Orte (auch schon einmal gebaute: invalidate baut ihren Abschnitt neu, und der Abbau oben hat sie
@@ -896,10 +761,41 @@ export class Scenery {
     this.instDirty = true;
   }
 
+  /**
+   * Das Dorf im Abschnitt k auf der Seite side (xxl/dorf.js), mit Bäumen in den Gärten. Alles bleibt im eigenen Abschnitt,
+   * zum Nachbarabschnitt desselben Dorfs mit dem halben Abstand zweier Häuser, an den Dorfenden mit Platz für die Kronen der
+   * Bäume draußen. Alles kommt aus rnd, bleibt also bei jedem Neubau des Abschnitts gleich.
+   */
+  baueDorf(k, side, bridge, rnd, put, setze) {
+    const s0 = k * SEG;
+    const mitte = s0 + SEG / 2;
+    const { key, form, kirchen } = this.dorfBei(k, side);
+    const { gegend: g } = this.umgebung(mitte, side);
+    const rand = (j) => (this.dorfAuf(j, side) ? ABSTAND / 2 : TREE_ROOM);
+    // Damm und Wege einer Überführung: Häuser mit Vorgärten zu den Wegen, Bäume nur daneben
+    const belegt = [];
+    if (bridge) {
+      const xf = Math.abs(side > 0 ? BRIDGE.face : ONCOMING(BRIDGE.face));
+      belegt.push(
+        grundriss(xf + BRIDGE.foot / 2, mitte, 2 * (BRIDGE.crown + 1.5 * BRIDGE.top + 1), BRIDGE.foot),
+        grundriss(xf + (BRIDGE.foot + BRIDGE.join) / 2, mitte, 2 * (BRIDGE.road + 3), BRIDGE.way + 8),
+        grundriss(xf + BRIDGE.join, mitte, 2 * (BRIDGE.cross + 1), 2 * (BRIDGE.path + 3)),
+      );
+    }
+    siedle(key, rnd, s0 + rand(k - 1), s0 + SEG - rand(k + 1), {
+      wo: 'ab', form, side, belegt,
+      kirche: kirchen ? kirchen.find((s) => s >= s0 && s < s0 + SEG) ?? null : mitte,
+      // (auf fremdem Gebiet, etwa einer Rampe, steht auch keine Ecke; die Front, im Modell +z, zeigt bei dreh = 0 zur Straße)
+      put: (name, o, dreh, farbe) => !(this.keepOut && eckpunkte(o).some(([d, s]) => this.keepOut(side * d, s)))
+        && put(name, side * o.d, 0, -o.s, 1, side < 0 ? Math.PI / 2 - dreh : dreh - Math.PI / 2, farbe),
+      baum: (d, s, m, art) => setze(g, art === 'strauch' ? straeucher(g) : art ? { [art]: 1 } : garten(g), side * d, -s, m * 0.9, m * 1.1),
+    });
+  }
+
   /** Was die Karte neben dem Abschnitt k auf der Seite side an offenem Land zeigt: 'feld', 'wiese' oder null (Wald, Dorf). */
   flurArt(k, side) {
     const art = k >= 0 ? this.kinds(k)[side > 0 ? 1 : 0] : null;
-    return (art === 'feld' || art === 'wiese') && !this.villageSide(k) ? art : null;
+    return art === 'feld' || art === 'wiese' ? art : null;
   }
 
   /**
@@ -1085,14 +981,18 @@ export class Scenery {
     return (this.bestand && this.bestand(s, side)) || OHNE_KARTE;
   }
 
-  villageSide(k) {
-    if (k < 4) return 0;
+  /** Was für ein Dorf im Abschnitt k auf der Seite side steht (dorf); ohne Karte ein Haufendorf der Mitte. */
+  dorfBei(k, side) {
+    return (this.dorf && this.dorf((k + 0.5) * SEG, side)) || OHNE_DORF;
+  }
+
+  /** Steht im Abschnitt k auf der Seite side ein Dorf? */
+  dorfAuf(k, side) {
+    if (k < 4) return false;
     // XXL mit Landschaft der Karte: Dörfer stehen nur dort, wo die Karte Siedlung zeigt
     const [l, r] = this.kinds(k);
-    if (l || r) return r === 'dorf' ? 1 : l === 'dorf' ? -1 : 0;
-    if (k % 37 === 5 || k % 37 === 6) return 1;
-    if (k % 53 === 20 || k % 53 === 21) return -1;
-    return 0;
+    if (l || r) return (side > 0 ? r : l) === 'dorf';
+    return side > 0 ? k % 37 === 5 || k % 37 === 6 : k % 53 === 20 || k % 53 === 21;
   }
 
   /**
@@ -1239,9 +1139,7 @@ export class Scenery {
 
   /** Steht in Segment k eine Lärmschutzwand? (rechts am Dorf und je ein Segment davor und danach) */
   hasWall(k) {
-    if (k <= 2) return false;
-    const near = this.villageSide(k - 1) || this.villageSide(k + 1);
-    return this.villageSide(k) === 1 || near === 1;
+    return k > 2 && [k, k - 1, k + 1].some((j) => this.dorfAuf(j, 1) && this.dorfBei(j, 1).wand);
   }
 
   /**
@@ -2227,63 +2125,6 @@ export class Scenery {
     g.userData.animate = (t) => {
       rotor.rotation.z = t * 1.3 + g.userData.phase;
     };
-    return g;
-  }
-
-  makeChurch() {
-    const g = new THREE.Group();
-    const wall = W.matt({ color: 0xf3ecdc, wand: true });
-    const nave = new THREE.Mesh(new THREE.BoxGeometry(9, 8, 18), wall);
-    nave.position.set(0, 4, 4);
-    // Walmdach über dem Schiff: die vierseitige Pyramide zuerst drehen (Kanten parallel zu den Wänden) und erst dann
-    // längs strecken – andersherum wurde daraus eine schiefe Raute, deren Ecken 5 m neben dem Schiff in der Luft hingen
-    const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 6.8, 5, 4, 1).rotateY(Math.PI / 4), this.mats.redRoof);
-    roof.scale.set(1, 1, 2.0);
-    roof.position.set(0, 10.5, 4);
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(4.5, 20, 4.5), wall);
-    tower.position.set(0, 10, -7);
-    const spire = new THREE.Mesh(new THREE.ConeGeometry(3.4, 10, 4), W.matt({ color: 0x4a8576 }));
-    spire.rotation.y = Math.PI / 4;
-    spire.position.set(0, 25, -7);
-    // Zierrat als ein eingefärbtes Stück: Rundbogenfenster, Tür, Schallluken, Turmuhren, Turmkugel. Alles steht
-    // ein paar Zentimeter aus der Wand heraus (keine deckungsgleichen Flächen).
-    const trim = [];
-    const SAND = 0xd9c9a6;
-    // Rundbogen auf einer Wand: Fußmitte (x, y, z), turn dreht die Front (0 schaut nach +z), Breite w, Höhe h
-    const arch = (x, y, z, turn, w, h, col, deep) => {
-      const o = { col, ao: 0, y0: 0, y1: h };
-      const frame = { col: SAND, ao: 0 };
-      trim.push(move([
-        box(w, h - w / 2, deep, o),
-        rod(w / 2, w / 2, deep, { seg: 12, caps: true, rot: [Math.PI / 2, 0, 0], at: [0, h - w / 2, -deep / 2], ...o }),
-        box(w + 0.36, h - w / 2, deep - 0.16, frame),
-        rod(w / 2 + 0.18, w / 2 + 0.18, deep - 0.16, { seg: 12, caps: true, rot: [Math.PI / 2, 0, 0], at: [0, h - w / 2, -deep / 2 + 0.08], ...frame }),
-      ], { rot: [0, turn, 0], at: [x, y, z] }));
-    };
-    const GLASS = [0x3f6f9c, 0x9fd0e8];
-    for (const s of [1, -1]) {
-      for (const z of [-0.5, 4, 8.5]) arch(s * 4.5, 2.6, z, s * Math.PI / 2, 1.3, 3.5, GLASS, 0.24);
-    }
-    arch(0, 0, 13, 0, 2.0, 3.3, [0x7a5a3c, 0xa87a4f], 0.24);
-    trim.push(box(3.2, 0.22, 0.9, { at: [0, 0, 13.3], col: 0xcfc6b4, ao: 0 }));
-    for (let i = 0; i < 4; i++) {
-      const turn = (i * Math.PI) / 2;
-      const [nx, nz] = [Math.sin(turn), Math.cos(turn)];
-      // die Seite zum Schiff hin liegt unter dem Dach: dort keine Schallluke
-      if (i !== 0) arch(nx * 2.25, 10.6, -7 + nz * 2.25, turn, 1.1, 2.3, [0x47525e, 0x6d7a86], 0.24);
-      trim.push(move([
-        rod(1.14, 1.14, 0.07, { seg: 16, caps: true, rot: [Math.PI / 2, 0, 0], at: [0, 0, -0.05], col: 0x9a7a45, ao: 0 }),
-        rod(0.95, 0.95, 0.15, { seg: 16, caps: true, rot: [Math.PI / 2, 0, 0], at: [0, 0, -0.05], col: 0xfbf6e6, ao: 0 }),
-        box(0.1, 0.72, 0.05, { at: [0, -0.06, 0.135], col: 0x4a4038, ao: 0 }),
-        box(0.13, 0.5, 0.05, { rot: [0, 0, -1.15], at: [0, 0, 0.135], col: 0x4a4038, ao: 0 }),
-      ], { rot: [0, turn, 0], at: [nx * 2.25, 16, -7 + nz * 2.25] }));
-    }
-    trim.push(ball(0.42, { d: 1, at: [0, 30.1, -7], col: PAL.gold, ao: 0 }));
-    const deco = new THREE.Mesh(fuse(trim), W.lambert({ vertexColors: true }));
-    g.add(nave, roof, tower, spire);
-    g.traverse((o) => o.isMesh && (o.castShadow = true));
-    deco.receiveShadow = true;
-    g.add(deco);
     return g;
   }
 

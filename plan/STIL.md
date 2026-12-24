@@ -308,6 +308,14 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     (`src/world/kit/weidesachen.js`) folgen dem Straßenrand auch in der Kurve. Weidedraht gibt es nur bis 40 m, weiter weg wäre er
     schmaler als ein Bildpunkt und würde flimmern: Dort stehen nur noch die Pfähle. Vor Rampen und Überführungen bleibt
     die Weide leer.
+  - Dörfer: Wo die Karte Siedlung zeigt, stehen die Häuser der Gegend (24.12.2026, `src/world/xxl/dorf.js`, Quellen in
+    [GEGENDEN.md](GEGENDEN.md)). Eine Bauweise erkennt man am Dach und am Giebel: am tief herabgezogenen Reet, an der Zwiebel,
+    am geknickten Scheunendach. Blumenkästen und die Fugen zwischen den Brettern gibt es nur bis 120 m, bis 300 m hat Fachwerk
+    halb so viele, dafür breitere Balken, dahinter bleiben Dach, Wand und Fenster, und die Balken gehen in der Farbe der Wand
+    auf. Reet, Ziegel und Bruchstein sind keine Bilder, sondern Farben, aus denen der Shader Halme, Fugen und
+    Steine macht (`src/curve.js` cwForm): Eine verputzte Wand darf keine dieser Farben haben. Ein Haus hat die Farbe seiner
+    Wand als Farbe der Instanz, Dach, Holz und Rahmen bleiben, wie sie sind. Zäune, Hecken und Mauern stehen in Stücken von 2,5 m
+    (`src/world/kit/dorfgarten.js`) und folgen so der Kurve.
   - Verkehr: mittlere Form ab 40 m, Fernform ab 200 m, beide aus demselben Bauplan wie die Nahform (`MITTE` und `FERN` in
     `src/models/vehicles.js`; zoomt die Kamera, entsprechend weiter weg); Polizei, Begleitfahrzeug und Schwertransport haben
     keine Fernform. Geparkte Wagen wechseln früher: Die volle Form haben höchstens acht zugleich bis 28 m vor dem Auge,

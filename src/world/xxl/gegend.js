@@ -309,7 +309,7 @@ function landBei(sec, s) {
   return secCountry(sec);
 }
 const _q = { x: 0, y: 0, dx: 0, dy: 0 };
-/** Gegend eines Abschnitts bei s Metern ab seinem Anfang: { key, h } (h: Höhe über dem Meer). */
+/** Gegend eines Abschnitts bei s Metern ab seinem Anfang: { key, h (Höhe über dem Meer), cc, lat, lon }. */
 export function gegendBei(sec, s) {
   const L = sectionLine(sec);
   const len = sec.len ?? sec.s1 - sec.s0;
@@ -317,10 +317,11 @@ export function gegendBei(sec, s) {
   if (L && len > 0) {
     pointAt(L, (Math.min(Math.max(s / len, 0), 1)) * L.len, _q);
     const h = heightAt(_q.x, _q.y);
-    return { key: gegendVon(cc, breite(_q.y), _q.x, h), h };
+    const lat = breite(_q.y);
+    return { key: gegendVon(cc, lat, _q.x, h), h, cc, lat, lon: _q.x };
   }
   const n = sec.node >= 0 ? nodes[sec.node] : null;
-  return { key: n ? gegendVon(cc || n.cc, n.lat, n.lon) : 'mitte', h: 0 };
+  return n ? { key: gegendVon(cc || n.cc, n.lat, n.lon), h: 0, cc: cc || n.cc, lat: n.lat, lon: n.lon } : { key: 'mitte', h: 0, cc, lat: 51, lon: 10 };
 }
 
 /** Gewichtete Wahl aus { name: Gewicht, … } mit r in [0, 1). */

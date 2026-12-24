@@ -10,7 +10,10 @@
 // - Vorräte (W4): Die Zahl der Schlüssel wächst nicht mit jeder Baustelle (vorher 6–8 neue Stücke je Baustelle, nie
 //   wieder benutzt, nie freigegeben), jede Geometrie, die den Baum verlässt, ist freigegeben oder geteilt, und jedes
 //   Vorwärmstück (warmSamples) liegt unter dem Schlüssel, unter dem es später geholt wird.
+// - Stoffe (24.12.2026): Die Netze der Zäune, Tiere und Häuser am Rand entstehen erst, wenn das erste ihrer Art dort steht.
+//   Ihr Stoff hat deshalb beim Laden ein Muster (main/aufwaermen.js). Ohne stockte das Bild beim ersten Weidezaun.
 //   node tools/szenerie-test.mjs
+import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -19,6 +22,11 @@ const { Scenery } = await import('../src/world/scenery.js');
 const { schriftSpiegeln, schriftZahl } = await import('../src/schrift.js');
 const { Baustelle, BAUSTELLE } = await import('../src/game/baustelle.js');
 const { BAU_LEN } = await import('../src/world/baustelle-plan.js');
+const { TYPES } = await import('../src/world/xxl/forest.js');
+const { tierStoff } = await import('../src/world/xxl/pflanzen.js');
+const { dorfStoff } = await import('../src/world/kit/dorfstoff.js');
+/** Diese Dinge stehen nur an der Landstraße, aus denselben Stoffen (forest.js). */
+const NUR_LANDSTRASSE = new Set(['deer', 'hide', 'bench']);
 
 let fails = 0;
 let checks = 0;
@@ -168,6 +176,19 @@ ok(draussen.length === 0, `${draussen.length} Geometrien haben den Baum der Szen
 // Vorwärmstücke: unter dem Schlüssel, unter dem die Fahrt sie holt (sonst wartet das Stück vergeblich, und beim ersten
 // Mal entsteht doch ein neues)
 for (const k of warmKeys) ok(geholt.has(k), `Vorwärmstück „${k}“: Kein Stück der Fahrt wird unter diesem Schlüssel geholt`);
+
+// --- Stoffe: Jeder, aus dem ein Netz am Rand ist, zeichnet schon beim Laden einmal ----------------------------------
+const aufwaermen = readFileSync(new URL('../src/main/aufwaermen.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+const muster = new Map([
+  [sc.stoffe.plant.mat, /saum\.muster\(/], // (und Fichte, Laubbaum und Strauch stehen immer bereit)
+  [sc.stoffe.fest, /InstancedMesh\([^)]*scenery\.stoffe\.fest/],
+  [tierStoff(), /rehMuster\(/],
+  [dorfStoff(), /ohneWurf\(dorfMuster\)/],
+]);
+const form = new THREE.BoxGeometry(1, 1, 1);
+const amRand = TYPES.filter((t) => !NUR_LANDSTRASSE.has(t));
+for (const t of amRand) ok(muster.has(sc.artAnlegen(t, form).mesh.material), `${t}: ein Stoff am Rand ohne Muster beim Laden (main/aufwaermen.js)`);
+for (const [, wo] of muster) ok(wo.test(aufwaermen), `main/aufwaermen.js: das Muster ${wo} fehlt, sein Stoff zeichnet erst unterwegs zum ersten Mal`);
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);

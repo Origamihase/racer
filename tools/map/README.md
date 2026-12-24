@@ -339,10 +339,12 @@ mit den Bergen der Gegend (`src/map/skyline.js`). COMMON.md §9: das Navi zeigt 
   aus den Übersichtsstufen der 3°-Kacheln (`geotiff`, nur Entwicklungsabhängigkeit). Je Zelle des Rasters die Anteile
   Wald (Klasse 10), Siedlung (50), Acker (40) und Fels/Eis (60, 70), in einem Byte: Bits 0–1 Wald 0..3, 2–3 Siedlung
   0..3, 4 überwiegend Acker, 5 Fels/Eis.
-- **Höhen**: Terrain Tiles (Terrarium, z6/z5, `pngjs`), gespeichert als √(h/4800)·255, zeilenweise als Differenzen.
-- Zwei Raster in Kartenkoordinaten: fein über Mitteleuropa (Länge 2–20°, Breite 44,5–56°; Bedeckung 1/40, Höhe 1/24
-  Einheit), grob über Europa (Länge −11–31°, Breite 35–70°; 1/12 und 1/8 Einheit). Alles gepackt (deflate-raw,
-  base64, rund 490 KB), im Spiel einmal beim Start ausgepackt (`src/map/landscape.js`).
+- **Höhen**: Terrain Tiles (Terrarium, z5 bis z7, `pngjs`), gespeichert als √(h/4800)·255, zeilenweise als Differenzen.
+- Zehn Raster in Kartenkoordinaten, das feinste gilt: fein über Mitteleuropa (Länge 2–20°, Breite 44,5–56°; Bedeckung 1/40,
+  Höhe 1/24 Einheit), grob über Europa (Länge −11–31°, Breite 35–70°; 1/12 und 1/8 Einheit) und seit dem 24.12.2026 auch
+  Übersee: Nordamerika so grob wie Europa, dazu kleine Kästen um Japan, Jordanien, die Kanaren und Madeira, das Kap der
+  Guten Hoffnung, Armenien, Hispaniola und São Vicente (1/24 und 1/16 oder 1/24 Einheit). Vorher lag dort überall flache Wiese.
+  Alles gepackt (deflate-raw, base64, rund 665 KB), im Spiel einmal beim Start ausgepackt (`src/map/landscape.js`).
 - Die Schwellen der Karte (`src/map/landpaint.js` FOREST_T, URBAN_T) sind so gewählt, dass die gemalte Waldfläche
   dem Waldanteil von WorldCover entspricht; `tools/landschaft-test.mjs` prüft das.
 
