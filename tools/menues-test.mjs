@@ -1486,6 +1486,8 @@ let credits;
       klick(start, 1);
       ok(!tat.length && frage(), `Pause: „${wort}“ beendet ohne Rückfrage (${tat.join(', ')})`);
       ok(globalThis.document.activeElement === knopf(nein), `Rückfrage: Fokus auf ${globalThis.document.activeElement?.dataset?.action} statt „Nein“`);
+      // „Nein“ ist grün mit ▶, rot ist nur das Ja (Eigentümer, 24.12.2026)
+      ok(knopf(nein).textContent === '▶ Nein' && knopf(nein).classList.contains('weiter') && !knopf(ja).classList.contains('weiter') && knopf(ja).classList.contains('danger'), `Rückfrage „${wort}“: „${knopf(nein).textContent}“ (${knopf(nein).className}) statt des grünen „▶ Nein“`);
       ok(frageText.test(fd.all(m.screens.pause).map((n) => n.own).join(' ')), 'Rückfrage: die Frage steht nicht da');
       // Doppelklick, Dreifachklick und Doppeltipp auf den Knopf: Der zweite Klick trifft „Ja“ – nichts geschieht
       for (const [name, folge] of [['Doppelklick', [[2, 90]]], ['Dreifachklick', [[2, 90], [3, 180]]], ['Doppeltipp', [[1, 150]]], ['Doppeltipp 0,6 s', [[1, 600]]]]) {
@@ -1543,6 +1545,15 @@ let credits;
       klick(start, 1);
       neu();
       ok(knopf(start) && !knopf(ja), 'Neue Pause: die Rückfrage steht noch da');
+    }
+    // das Grün des „Nein“, in Ruhe und gewählt (es hat gleich den Fokus): Grün überwiegt, weiße Schrift hebt sich 4,5 : 1 ab
+    const gruen = [...src('docs/style.css').matchAll(/^\.btn\.primary\.weiter(?::hover, \.btn\.primary\.weiter:focus-visible)? \{ background: linear-gradient\(180deg, #(\w{6}), #(\w{6})\); \}$/gm)];
+    ok(gruen.length === 2, `Rückfrage: ${gruen.length} statt 2 Regeln für das grüne „Nein“`);
+    for (const hex of gruen.flatMap((g) => [g[1], g[2]])) {
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const [lr, lg, lb] = [r, g, b].map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      const kontrast = 1.05 / (0.2126 * lr + 0.7152 * lg + 0.0722 * lb + 0.05);
+      ok(g > 1.5 * r && g > 1.5 * b && kontrast >= 4.5, `Rückfrage: „Nein“ in #${hex} ist nicht grün oder schlecht lesbar (${kontrast.toFixed(2)} : 1)`);
     }
     // die Klick-Probe im Browser wartet so lange wie confirmClick (sie lädt die Konstante nicht)
     const { CONFIRM_PAUSE, RUECKFRAGE } = await import('../src/ui/menus.js');

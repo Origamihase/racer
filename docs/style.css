@@ -1015,6 +1015,9 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
 .btn:active:not([disabled]) { transform: scale(0.98); }
 .btn.primary { background: linear-gradient(180deg, #f0303c, #b8121e); border-color: rgba(255,255,255,0.1); }
 .btn.primary:hover, .btn.primary:focus-visible { background: linear-gradient(180deg, #ff4651, #cc1824); }
+/* „Nein“ der Rückfrage: grün, der Stream läuft weiter. Rot ist dort nur das Ja (Eigentümer, 24.12.2026) */
+.btn.primary.weiter { background: linear-gradient(180deg, #1f8446, #126032); }
+.btn.primary.weiter:hover, .btn.primary.weiter:focus-visible { background: linear-gradient(180deg, #218547, #156838); }
 .btn[disabled] { opacity: 0.45; cursor: default; }
 .btn.danger { background: #8a1c1c; }
 
