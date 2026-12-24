@@ -951,7 +951,7 @@ export const CHAT = {
   // ein Funkloch, aber die Satellitenschüssel ist an Bord
   satellit: ['Satellit sei Dank: kein Funkloch 🛰️', 'Bild bleibt stabil ✔️', 'Schüssel 🔥'],
   frog: ['🐸', '🐸🐸', 'Frosch!', '🐸 HDMI-Kabel?', 'Wackel mal am Kabel'],
-  blitzer: ['📸', '„Ich bin berühmt, wollen Sie ein Foto mit mir?“ 📸', 'Das Foto kommt in einen Rahmen',
+  blitzer: ['📸', '„Ich bin berühmt. Wollen Sie ein Foto machen von mir?“ 📸', 'Das Foto kommt in einen Rahmen',
     'Tschüss, du Betrüger!', 'Teures Selfie'],
   // nach einem Blitz stichelt ab und zu jemand: ohne Radarwarner mit einem Wink zum Shop, mit ihm erst recht
   radarFehlt: ['Ein Radarwarner hätte jetzt gepiept', 'Im Shop gibt es Radarwarner 😏', 'Radarwarner wann? 📟',
