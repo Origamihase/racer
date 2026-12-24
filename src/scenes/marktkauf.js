@@ -219,11 +219,16 @@ export function mkPlace(dt) {
   const gibt = R.phase === 'gabe' ? smoothstep(0, 0.4, tp) : zeigt ? 1 : 0;
   const redet = spricht && S.wer === 'adam' ? smoothstep(0, 0.35, g.t - S.von) * smoothstep(0, 0.35, S.von + S.dur - g.t) : 0;
   const w = m.worldT * 4.6;
+  // Den Stressball beim Zeigen einmal drücken und loslassen. Die Hände gehen mit,
+  // der weiche Stern weicht zur Seite der Kamera und nach oben aus.
+  const druck = R.szene.ding === 'stern' && R.phase === 'zeigen'
+    ? smoothstep(0.18, 0.48, tp) * (1 - smoothstep(0.56, 0.86, tp)) : 0;
+  const breite = 1 - druck * 0.19;
   // links: erst auf dem Tresen, dann am Ding
-  greift(links, mix(-0.13, -halt.halb, nimmt), mix(tisch, y, nimmt), mix(vorn, z, nimmt), 1, nimmt, nimmt - 1 + 0.25 * nimmt, 0.3 - 0.2 * nimmt);
+  greift(links, mix(-0.13, -halt.halb * breite, nimmt), mix(tisch, y, nimmt), mix(vorn, z, nimmt), 1, nimmt, nimmt - 1 + 0.25 * nimmt, 0.3 - 0.2 * nimmt);
   // rechts: auf dem Tresen (sie redet mit), hält das Geld hin, dann am Ding
   const [rx, ry, rz] = [mix(0.12 + 0.03 * redet, 0.07, gibt), mix(tisch + redet * (0.1 + 0.03 * Math.sin(w)), 0.47, gibt), mix(vorn + redet * 0.02 * Math.cos(w * 0.7), 0.29, gibt)];
-  greift(rechts, mix(rx, halt.halb, nimmt), mix(ry, y, nimmt), mix(rz, z, nimmt), 1, -nimmt - redet * 0.5, mix(-1 + redet * 0.9, 1, gibt) * (1 - nimmt) + 0.25 * nimmt, 0.3 - 0.2 * nimmt);
+  greift(rechts, mix(rx, halt.halb * breite, nimmt), mix(ry, y, nimmt), mix(rz, z, nimmt), 1, -nimmt - redet * 0.5, mix(-1 + redet * 0.9, 1, gibt) * (1 - nimmt) + 0.25 * nimmt, 0.3 - 0.2 * nimmt);
   // Das Geld liegt auf der Hand, bis es jemand nimmt (dort steht gerade die Kamera)
   geld.visible = R.phase === 'gabe' && tp < KAUF.zahlt + 0.12;
   if (geld.visible) {
@@ -236,6 +241,7 @@ export function mkPlace(dt) {
     const da = zeigt ? 1 : smoothstep(KAUF.zahlt - 0.15, KAUF.zahlt + 0.55, tp);
     ding.position.set((1 - da) * 0.05, y - halt.tief + (1 - da) * 0.12, z + 0.015 + (1 - da) * 0.62);
     ding.rotation.set(0, zeigt ? 0 : Math.PI * (1 - da) * 0.5, 0);
+    if (R.szene.ding === 'stern') ding.scale.set(breite, 1 / Math.sqrt(breite), 1 / Math.sqrt(breite));
     // was zwei Seiten hat, dreht er einmal um
     if (R.szene.ding === 'wende' && zeigt) ding.rotation.y = Math.PI * smoothstep(0.9, 1.3, R.phase === 'ein' ? 9 : tp);
   }
