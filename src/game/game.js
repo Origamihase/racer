@@ -516,6 +516,7 @@ export class Game {
     this.landmark = null;
     this.funkloch = 0;
     this.funklochT = -99; // wann das letzte Funkloch begann (FACTS.netz)
+    this.froschT = -99; // … und wann das Bild zuletzt grün flackerte (flackern)
     this.funklochStumm = false; // das Autoradio schweigt mit (bildWeg, radioStumm)
     this.funklochDanach = null; // was kommt, wenn das Bild wieder da ist (sonst funklochVorbei)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
@@ -842,6 +843,8 @@ export class Game {
     if (k === 'tempo') return Math.abs(this.player.kmh) >= TEMPO_GRUND.tempo;
     if (k === 'stau') return !!this.stuck;
     if (k === 'funkloch') return this.t - this.funklochT < 90;
+    // (ein Kratzer, während der Satz wartet: economy.js cheer)
+    if (k === 'sauber') return this.eco.causes.up.sauber > 0;
     return true;
   }
 

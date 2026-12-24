@@ -976,7 +976,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const GLEICH = /\b[Gg]leich\b[^.!?]*\b(Brunnen|BrunnenTV|Folge)\b/;
   const RULES = [
     [/Autobahn|Rechts fahren|Raststätte|Überhol/, 'ab'],
-    [/Full HD|Bild (ist|und)|so scharf|kein Funkloch/, 'netz'],
+    [/Full HD|Bild (ist|und|läuft|steht|so stabil|stabil)|[Ss]tabiles? Bild|so scharf|kein Funkloch/, 'netz'],
     // (nicht die Stadt Regensburg)
     [/Regen(?!sburg)|regnet/, 'regen'],
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
@@ -1072,6 +1072,31 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // nur „Keiner bietet mehr“. (Code-Audit 11 R71-A2, 23.12.2026: „Keiner bietet. „Ich zieh mich kurz zur Beratung zurück.““
   // stand vier Sekunden nach dem neunten Gebot in 25 Sekunden im Chat)
   for (const line of CHAT.bidCalm) ok(!/^(Keiner|Niemand) bietet\b(?! mehr)/.test(untag(line)), `bidCalm: „${line}“ kommt gleich nach einem Gebot`);
+  // Was nicht in Anführungszeichen steht, sagt etwas über diesen Moment. (Code-Audit 11 R73-A4, 24.12.2026, beim Mitlesen
+  // gefunden: Am Zielbrunnen stand „Angekommen! Und an einen Brunnen müssen wir auch noch denken“, in Sosberg „Heute
+  // zweisprachig?“, bei über 40.000 Zuschauern „Regie, wie viele Zuschauer? 166.000? … ach, 166“ und zum grünen Flackern
+  // des Froschs „Bild falsch rum?“)
+  const eigen = (line) => untag(line).replace(/„[^“]*“/g, '„“');
+  for (const [name, re] of [['ortReached', /\bmüssen wir\b/], ['brunnenTV', /\bzweisprachig\b/], ['frog', /\bfalsch rum\b|\bauf dem Kopf\b/]]) {
+    for (const line of CHAT[name]) ok(!re.test(eigen(line)), `${name}: „${line}“ passt nicht zum Moment`);
+  }
+  // … und wie viele gerade zuschauen, nennt nur das Glotzometer ({n}): Jede andere Zahl ist mit ihrem Jahr, „früher“ oder
+  // „ab“ von damals
+  let glotz = 0;
+  for (const line of Object.values(CHAT).filter(Array.isArray).flat().filter((l) => tags(l).includes('glotz') && /\d/.test(eigen(l)))) {
+    glotz++;
+    ok(/\b20\d\d\b|\bFrüher\b|\bAb \d+ Zuschauern\b/.test(eigen(line)), `„${line}“ nennt eine Zuschauerzahl, die nicht stimmt`);
+  }
+  ok(glotz >= 5, `Nur ${glotz} Zeilen zur Zuschauerzahl nennen eine Zahl – sucht der Prüfstand noch?`);
+  // … und wer vom Wischer redet oder Mini Adam in den Wagen setzt, braucht das Stichwort wagen: Der Chat plaudert auch in
+  // den Szenen, in denen das Bild etwas anderes zeigt. (Code-Audit 11 R73-A8, 24.12.2026: „Gut, dass Mini Adam im Auto
+  // sitzt 😎“ konnte kommen, während er am Kaugummiautomaten draußen im Regen auf der Kiste stand)
+  {
+    const WAGEN = /\bWischer\b|^Wisch!|\bHände am Lenkrad\b|\bam Steuer!|\bMini Adam (im Auto|im Trockenen)\b|\bschon im Tesla\b|^Fenster zu!/;
+    const sagt = ['ambient', 'cheerful', 'restless', 'meme', 'rain', 'rainStart', 'rainEnd'].flatMap((name) => CHAT[name].filter((l) => WAGEN.test(eigen(l))).map((l) => [name, l]));
+    for (const [name, line] of sagt) ok(tags(line).includes('wagen'), `${name}: „${line}“ kommt auch, wenn das Bild den Wagen nicht zeigt (Stichwort [wagen] fehlt)`);
+    ok(sagt.length >= 11, `Nur ${sagt.length} Zeilen reden vom Wischer oder von Mini Adam im Wagen – sucht der Prüfstand noch?`);
+  }
   // Welche Tageszeit gerade ist, weiß keine Zeile ohne ihr Stichwort: Feierabend und heute Abend gibt es sonst nur am Ende
   // des Streams und bei kleinen Streamern, die nach ihrem eigenen Stream vorbeikommen. (Code-Audit 11 R71-A3, 23.12.2026:
   // „Feierabend? Adam-Plan 2017 …“ stand um zehn Uhr vormittags im Chat, „das läuft heute Abend in der Lokalzeit“ kam
@@ -1272,6 +1297,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/\bgleich (die|eine) Rechnung\b/, ['nah']],
       [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
       [/\b(Glühwein|Punsch)\b.*\bsteht bereit\b|\bdiesmal\b.*\bWeihnachtsmarkt\b/i, ['winter']],
+      // (die Pampa liegt nicht mitten in Mailand: Code-Audit 11 R73-A9, 24.12.2026)
+      [/\bSelbst aus der Pampa\b/, ['land']],
       [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
@@ -1359,7 +1386,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     offen: (at) => at.phase === 'offen' && !!at.target,
     ziel: (at) => !!at.target,
     stau: (at) => at.stuck,
-    netz: (at, t, funk) => !at.funkloch && !funk.some((f) => f.on && f.t <= t && t - f.t <= 60),
+    netz: (at, t, log) => !at.funkloch && ![...log.funk.filter((f) => f.on), ...log.gruen].some((f) => f.t <= t && t - f.t <= 60),
     start: (at, t) => t < 150,
     // (in Sendezeit, der Reiseuhr wie Pause und Abspann; Audit 9, Befund ZA1)
     lange: (at) => at.air > 3600,
@@ -1372,7 +1399,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     folge2: (at) => at.tv && at.n >= 2,
   };
   // (was der Simulator nicht selbst sieht – Sprachstudio, Durchsage, Akku, Wochentag –, prüft FACTS im Moment der Zeile)
-  const holdsAt = (k, at, t, funk) => (holds[k] ? holds[k](at, t, funk) : at.facts.includes(k));
+  const holdsAt = (k, at, t, log) => (holds[k] ? holds[k](at, t, log) : at.facts.includes(k));
   // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
   // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
   // (ebenso der Satz zum Umschwung in die Mitte, STUDIO.turn: Auch hinter ihm kann der Grund folgen)
@@ -1405,12 +1432,17 @@ function folgenMitschreiben(game, log, seed, episodes) {
       if (x.who === 'durchsage') sum.durch++;
       for (const k of t) {
         sum.keys[k] = (sum.keys[k] || 0) + 1;
-        ok(holdsAt(k, x.at, x.t, log.funk), `${drv} ${seed}: „${text}“ um ${x.t.toFixed(0)} s, aber ${k} gilt nicht (${x.at.kind}, ${x.at.kmh.toFixed(0)} km/h, ${x.at.phase})`);
+        ok(holdsAt(k, x.at, x.t, log), `${drv} ${seed}: „${text}“ um ${x.t.toFixed(0)} s, aber ${k} gilt nicht (${x.at.kind}, ${x.at.kmh.toFixed(0)} km/h, ${x.at.phase})`);
       }
     }
     for (const f of log.funk.filter((f) => f.on)) {
       sum.funk++;
       ok(!f.at.tv && !f.at.charging && !f.at.stopping, `${drv} ${seed}: Funkloch um ${f.t.toFixed(0)} s mitten in einer Szene`);
+      // „Beim Funkloch haben alle F geschrieben“, sagt das Sprachstudio danach (STUDIO.why.down.funkloch; Audit 11 R73-A2,
+      // 24.12.2026: In vier von fünf mitgelesenen Funklöchern schrieb es niemand). Fällt das Bild anders aus (La Famila hat
+      // seinen eigenen Text), gilt das nicht
+      const effs = log.chat.filter((c) => c.text === 'F' && c.t >= f.t && c.t <= f.t + 2).length;
+      ok(f.text || effs >= 3, `${drv} ${seed}: Im Funkloch um ${f.t.toFixed(0)} s schreiben nur ${effs} F`);
     }
     for (const x of log.speak.filter((s) => s.who === 'studio')) {
       const parts = [...nah].filter((l) => x.text.endsWith(l));
@@ -1490,6 +1522,65 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const fern = places.filter((p) => !inEuropa(p)).length;
   ok(fern >= 30, `Stichwort europa: nur ${fern} Orte außerhalb – prüft der Abschnitt noch?`);
   console.log(`  Stichwort europa: ${places.length - fern} Orte darin, ${fern} außerhalb`);
+}
+
+// --- Stichwort netz: Das stabile Bild lobt nur, wer seit einer Minute eins sieht -------------------------------------
+// (Code-Audit 11 R73-A7, 24.12.2026, beim Mitlesen: Zwei Sekunden nach „Voll professionell. Ruckel, leicht ruckel.“
+// schrieb der Chat „Bild so stabil, man zweifelt fast“. Das Stichwort kannte nur das Funkloch, nicht den Frosch)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  const { game: g, log } = sim;
+  // (von selbst stört hier nichts)
+  Object.assign(g.T, { frog: Infinity, funkloch: Infinity });
+  const stabil = () => g.fits('[netz] Bild stabil!');
+  const stoert = {
+    'ein Funkloch': () => g.bildWeg(2),
+    'der Frosch von selbst': () => {
+      g.T.frog = 0;
+      sim.step(0.1);
+      g.T.frog = Infinity;
+    },
+    'der gesammelte Frosch-Alarm': () => g.finishSammel({ id: 'frosch', name: 'Frosch-Alarm' }, 20),
+  };
+  sim.step(5);
+  for (const [was, los] of Object.entries(stoert)) {
+    const lage = [stabil()];
+    los();
+    lage.push(stabil());
+    for (const sek of [55, 10]) {
+      sim.step(sek);
+      lage.push(stabil());
+    }
+    ok(lage.join() === 'true,false,false,true', `Stichwort netz: ${was}. Davor, gleich danach, nach 55 und nach 65 Sekunden gilt es so: ${lage.join(', ')}`);
+  }
+  ok(log.gruen.length === 2 && log.funk.filter((f) => f.on).length === 1, `Stichwort netz: ${log.gruen.length}-mal Grün und ${log.funk.filter((f) => f.on).length} Funklöcher statt zwei und einem`);
+}
+
+// --- Stichwort wagen: nur, wenn das Bild den Wagen zeigt und Mini Adam darin sitzt ------------------------------------
+// (Code-Audit 11 R73-A8, 24.12.2026. An der Ladesäule bleibt er sitzen, das Popcorn fliegt durchs offene Fenster)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const szenen = {
+    'auf der Fahrt': [true, () => {}],
+    'an der Ladesäule': [true, () => { g.akku.charging = { plan: {} }; }],
+    'in einer Folge BrunnenTV': [false, () => { g.tv = { n: 1 }; }],
+    'am Kaugummiautomaten': [false, () => { g.kaugummi.run = { phase: 'aus' }; }],
+    'am Weihnachtsmarkt': [false, () => { g.markt.run = { phase: 'aus' }; }],
+  };
+  // (was der Chat in jeder Lage über den Regen sagt: 600 Züge aus den drei Vorräten)
+  const { rain, rainStart, rainEnd } = DATA.CHAT;
+  const markiert = new Set([...rain, ...rainStart, ...rainEnd].filter((l) => /^\[[^\]]*\bwagen\b/.test(l)).map(untag));
+  g.weather.level = 0.8;
+  for (const [wo, [gilt, los]] of Object.entries(szenen)) {
+    Object.assign(g, { tv: null });
+    g.akku.charging = null;
+    g.kaugummi.run = g.markt.run = null;
+    los();
+    ok(g.fits('[wagen] Der Wischer zuckt') === gilt, `Stichwort wagen: gilt ${wo} ${gilt ? 'nicht' : 'trotzdem'}`);
+    const zeilen = new Set([rain, rainStart, rainEnd].flatMap((pool) => Array.from({ length: 200 }, () => g.chatLine(pool))));
+    const vomWagen = [...zeilen].filter((l) => markiert.has(l));
+    ok(gilt ? vomWagen.length >= 5 : !vomWagen.length, `Regen ${wo}: ${vomWagen.length} Zeilen reden vom Wagen (${vomWagen.slice(0, 2).join(' · ')})`);
+  }
 }
 
 // --- Stichwort still: nur, wenn im Chat wirklich kaum jemand schreibt ------------------------------------------------
@@ -1636,8 +1727,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const m = s.voice === 'sprachstudio' && passt(gruss, s.text);
       if (!m) continue;
       begruesstVomStudio++;
-      // (gesprochen steht für „_“ im Namen eine Lücke, studio.js said)
-      ok(gemeldet.some((c) => c.name.replace(/_/g, ' ') === m[1] && c.t <= s.t && s.t - c.t <= 60), `Saat ${seed}, ${s.t.toFixed(0)} s: Das Sprachstudio begrüßt ${m[1]}, vorgestellt hat sich so niemand`);
+      ok(gemeldet.some((c) => c.name === m[1] && c.t <= s.t && s.t - c.t <= 60), `Saat ${seed}, ${s.t.toFixed(0)} s: Das Sprachstudio begrüßt ${m[1]}, vorgestellt hat sich so niemand`);
     }
   }
   ok(vorgestellt >= 10 && begruesstVomStudio >= 4, `Neue im Chat: ${vorgestellt} stellten sich vor, ${begruesstVomStudio} begrüßte das Sprachstudio – prüft der Abschnitt noch?`);

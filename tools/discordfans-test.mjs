@@ -219,7 +219,7 @@ for (const name of ALLE) {
 
 // im Spiel: der gewürfelte Name zuerst, dann erst die Fans (sonst verschiebt sich der Zufall des Streams)
 const stream = readFileSync(new URL('../src/game/parts/stream.js', import.meta.url), 'utf8');
-ok(/const name = viewerName\(\);\s*return g\.stamm\.donor\(\) \|\| g\.discord\?\.gibt\('spende'\) \|\| name;/.test(stream), 'Spende: Name nicht zuerst gewürfelt');
+ok(/const name = viewerName\(\);\s*return g\.stamm\.donor\(name\) \|\| g\.discord\?\.gibt\('spende'\) \|\| name;/.test(stream), 'Spende: Name nicht zuerst gewürfelt');
 ok(/const roll = viewerName\(\);\s*(?:\/\/.*\s*)*const name = this\.einmalig\(this\.discord\?\.gibt\('vip'\) \|\| roll, this\.fans\.vips\);/.test(stream), 'VIP: Name nicht zuerst gewürfelt');
 ok(/let name = viewerName\(\);[\s\S]{0,900}this\.discord\?\.gibt\(gift \? 'gift' : 'sub'\)/.test(stream), 'Abo: Name nicht zuerst gewürfelt');
 

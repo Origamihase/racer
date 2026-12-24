@@ -55,6 +55,8 @@ export class Stammgaeste {
   constructor(g) {
     this.g = g;
     this.here = [];
+    // die Namen derer, die in diesem Stream schon gegrüßt haben: Vorher spenden und wetten sie nicht (donor, resub, wetten.js)
+    this.gegruesst = new Set();
     this.rnd = mulberry32(1);
   }
 
@@ -67,6 +69,7 @@ export class Stammgaeste {
     const pool = STAMM.map((s) => ({ s, w: 1 + Math.min(6, (save.stamm[s.name]?.n || 0) / 3) }));
     const n = this.int(STAMM_CFG.come[0], STAMM_CFG.come[1]);
     this.here = [];
+    this.gegruesst.clear();
     while (this.here.length < n && pool.length) {
       const sum = pool.reduce((a, p) => a + p.w, 0);
       let r = this.rnd() * sum;
@@ -96,7 +99,10 @@ export class Stammgaeste {
       const line = frei[Math.floor(this.rnd() * frei.length)];
       if (line) {
         gesagt.add(line);
-        g.later(at, () => this.say(s.name, line, vars));
+        g.later(at, () => {
+          this.gegruesst.add(s.name);
+          this.say(s.name, line, vars);
+        });
       }
       at += this.between(STAMM_CFG.gap[0], STAMM_CFG.gap[1]);
     }
@@ -120,22 +126,27 @@ export class Stammgaeste {
   }
 
   /**
-   * Eine Spende des Streams: Kommt sie von einem Stammgast? Dann sein Name, sonst null (es bleibt beim gewürfelten).
+   * Eine Spende des Streams: Kommt sie von einem Stammgast? Dann sein Name, sonst null. Hat er heute noch nicht gegrüßt, gibt
+   * sie der Zuschauer, dessen name dafür gewürfelt wurde. (Code-Audit 11 R73-A5, 24.12.2026, beim Mitlesen gefunden: In
+   * jedem zweiten ersten Stream stellte sich jemand als neu vor, der eben schon gespendet oder gewettet hatte – „Wette! …,
+   * und ich zahle 15 €“, fünf Sekunden später „Hallo! Erster Stream für mich, ich bin gespannt“.)
    */
-  donor() {
+  donor(name) {
     if (!this.here.length || this.rnd() >= STAMM_CFG.donor) return null;
-    return this.pick(this.here).name;
+    const s = this.pick(this.here);
+    return this.gegruesst.has(s.name) ? s.name : name;
   }
 
   /**
    * Eine Abo-Verlängerung des Streams: von einem Stammgast? Dann { name, months }, sonst null. Nicht in seinem ersten: Da hat
-   * er sich eben vorgestellt und gerade erst abonniert (hallo.erst; Code-Audit 11 R70-A4, 23.12.2026).
+   * er sich eben vorgestellt und gerade erst abonniert (hallo.erst; Code-Audit 11 R70-A4, 23.12.2026). Und nicht vor seinem
+   * Gruß (donor).
    */
   resub() {
     const lange = this.here.filter((s) => this.entry(s.name).n > 1);
     if (!lange.length || this.rnd() >= STAMM_CFG.resub) return null;
     const s = this.pick(lange);
-    return { name: s.name, months: this.entry(s.name).m };
+    return this.gegruesst.has(s.name) ? { name: s.name, months: this.entry(s.name).m } : null;
   }
 
   /** Abzeichen für einen Namen im Chat: ★ und die Monate bei Stammgästen, sonst nichts. */

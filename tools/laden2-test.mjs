@@ -15,6 +15,7 @@ import { Game } from '../src/game/game.js';
 import { PARK, PARKS, POST, postAt, postName } from '../src/map/parks.js';
 import { dockHalt } from '../src/world/xxl/charge.js';
 import { mulberry32 } from './stream-sim.mjs';
+import { untertitel } from './lib/untertitel.mjs';
 import { AKTIONEN } from '../src/ui/touch.js';
 import { controlRows } from '../src/ui/controls.js';
 
@@ -387,7 +388,6 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
   const { Speech, estimateSpeech, EPISODE, STALE, SATZ_PAUSE, GONG } = await import('../src/speech.js');
   const { MEGAFON_STALE } = await import('../src/game/game.js');
-  const { UI } = await import('../src/ui/ui.js');
   const { TV } = await import('../src/world/xxl/brunnentv.js');
   const { SCHOENER_BRUNNEN } = await import('../src/data.js');
   const { places } = await import('../src/map/graph.js');
@@ -459,7 +459,6 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     engine.speaking = null;
     engine.lastCancel = -1;
   };
-  const cls = { toggle() {}, add() {}, remove() {} };
   const LONG = {
     durchsage: 'Hallo Mini Adam, hier spricht der Chat mit einer sehr langen Sprachdurchsage, die einfach nicht aufhören will, weil wir dich so gern haben!',
     omi: 'Ich habe die Wasserqualität aller Brunnen auf dem Weg vorsorglich geprüft und für sehr gut befunden, das wollte ich nur einmal sagen.',
@@ -467,12 +466,11 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   const runs = [];
   for (const what of ['durchsage', 'omi']) {
     stille();
-    const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
-    for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage', 'naviDurchsage']) sub[m] = UI.prototype[m];
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
     const g = S.game;
     const speech = new Speech();
     g.speech = speech;
+    const sub = untertitel(speech);
     for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam', 'naviDurchsage']) g.ui[m] = (...a) => sub[m](...a);
     const offset = clock.t - g.t;
     const R = { what, trigger: null, t0: null, quiet: null, subGone: null, cut: null, waited: [], marks: {} };
@@ -511,9 +509,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       S.step(1 / 30);
       clock.t += 1 / 30;
       runTimers();
-      for (const l of sub.lines) l.t -= 1 / 30;
-      sub.lines = sub.lines.filter((l) => l.t > 0);
-      sub.showLine();
+      sub.tick(1 / 30);
       if (stage === 2) {
         const dt = g.t - R.t0;
         if (R.quiet === null && !engine.speaking) R.quiet = dt;
@@ -611,12 +607,11 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   // seinem Untertitel, und OMI kommt gleich danach, ganz, mit ihrem – auch wenn das Studio gerade eine Liste vorliest
   {
     stille();
-    const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
-    for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage', 'naviDurchsage']) sub[m] = UI.prototype[m];
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
     const g = S.game;
     const speech = new Speech();
     g.speech = speech;
+    const sub = untertitel(speech);
     for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam', 'naviDurchsage']) g.ui[m] = (...a) => sub[m](...a);
     const OMI = 'Achtung, da vorne steht ein Brunnen.';
     let asked = null;
@@ -626,9 +621,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       S.step(1 / 30);
       clock.t += 1 / 30;
       runTimers();
-      for (const l of sub.lines) l.t -= 1 / 30;
-      sub.lines = sub.lines.filter((l) => l.t > 0);
-      sub.showLine();
+      sub.tick(1 / 30);
       const c = speech.current;
       // das Studio spricht seit einer halben Sekunde, sein Untertitel steht: OMI hat etwas Wichtiges (performance.now
       // ist hier die gestellte Uhr clock, also Spielzeit: jeder Lauf gleich, auf jedem Rechner)

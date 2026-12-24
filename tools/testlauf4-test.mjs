@@ -55,7 +55,7 @@ import { POST, postName } from '../src/map/parks.js';
 import { stopPlan, dockHalt, CREEP, chargeOf } from '../src/world/xxl/charge.js';
 import { mulberry32, makeStream, DRIVERS } from './stream-sim.mjs';
 import { Speech, estimateSpeech } from '../src/speech.js';
-import { UI } from '../src/ui/ui.js';
+import { untertitel } from './lib/untertitel.mjs';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { FINALE, visT } from '../src/game/finale.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
@@ -70,6 +70,7 @@ import { openHandGeometry, mittenGeometry } from '../src/cockpit/hands.js';
 import { LAMPE_AUS, TEIL, paletteLesen, standMaterial } from '../src/models/fernform.js';
 import { PAL } from '../src/world/kit/palette.js';
 import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
+import { backFog } from '../src/world/sky.js';
 import { APPEAR } from '../src/world/traffic.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
 import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
@@ -314,24 +315,12 @@ console.log('2. Schöner Brunnen in jeder Folge:');
       this.text = text;
     }
   };
-  // der Untertitel-Stapel von ui.js an einem Streifen ohne DOM (wie ui.update: Zeit abziehen, Abgelaufene weg, zeigen;
-  // einzupassen gibt es ohne DOM nichts: fitStrips tut nichts)
-  const cls = { toggle() {}, add() {}, remove() {} };
-  const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
-  for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage']) sub[m] = UI.prototype[m];
-  const subTick = (dt) => {
-    for (const l of sub.lines) l.t -= dt;
-    sub.lines = sub.lines.filter((l) => l.t > 0);
-    sub.showLine();
-  };
-  const uiSrc = readFileSync(new URL('../src/ui/ui.js', import.meta.url), 'utf8');
-  ok(/for \(const l of this\.lines\) l\.t -= dt;\s*this\.lines = this\.lines\.filter\(\(l\) => l\.t > 0\);\s*this\.showLine\(\);/.test(uiSrc), 'ui.js update: der Untertitel-Stapel läuft anders als hier nachgebaut');
-
   const S = makeStream({ driver: DRIVERS.zuegig, seed: 3, endless: true });
   const g = S.game;
   const speech = new Speech();
   ok(speech.supported && speech.voices.length === 3, `Sprachausgabe nicht erkannt (${speech.voices.length} Stimmen)`);
   g.speech = speech;
+  const sub = untertitel(speech);
   for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam']) g.ui[m] = (...a) => sub[m](...a);
   const offset = clock.t - g.t;
   const episodes = [];
@@ -366,7 +355,7 @@ console.log('2. Schöner Brunnen in jeder Folge:');
     S.step(1 / 30);
     clock.t += 1 / 30;
     runTimers();
-    subTick(1 / 30);
+    sub.tick(1 / 30);
     if (g.tv && g.tv !== last) {
       last = g.tv;
       if (!last.way) ziele++;
@@ -783,7 +772,8 @@ console.log('8. Gegenverkehr:');
   trip.setTarget(goals[gi]);
   const G = new Gegenverkehr(null, { rnd: mulberry32(5), make });
   const P = { s: trip.s, x: trip.x, speed: 0, len: 4.7, w: 1.92 };
-  const st = { steps: 0, wrong: 0, fast: 0, lane: 0, crash: 0, max: 0, km: { stadt: 0, land: 0 }, seen: { stadt: new Set(), land: new Set() }, kinds: {}, ab: 0, island: 0, born: [], grown: [] };
+  const st = { steps: 0, wrong: 0, fast: 0, lane: 0, crash: 0, max: 0, km: { stadt: 0, land: 0 }, seen: { stadt: new Set(), land: new Set() }, kinds: {}, ab: 0, island: 0, born: [], grown: [], weg: [] };
+  const vorbei = new Map(); // wer schon vorbei ist → so weit ist er hinter dem Wagen (m)
   let t = 0;
   // (45 min: so viele Entgegenkommende, dass auch Transporter und Wohnmobile dabei sind)
   for (let i = 0; i < (45 * 60) / DT; i++) {
@@ -818,9 +808,18 @@ console.log('8. Gegenverkehr:');
       if (c.v.group.visible && c.age <= DT + 1e-9) st.born.push(c.v.group.scale.x);
       if (c.v.group.visible && c.age >= APPEAR) st.grown.push(c.v.group.scale.x);
     }
+    // wer vorbei ist, fährt im Innenspiegel davon, bis ihn der Dunst verschluckt (Audit 11, R73-A10)
+    for (const [c, d] of vorbei) {
+      if (G.cars.includes(c)) continue;
+      st.weg.push(d);
+      vorbei.delete(c);
+    }
+    for (const c of G.cars) if (c.s < P.s) vorbei.set(c, P.s - c.s);
   }
   ok(st.born.length >= 5 && st.born.every((k) => k < 0.05), `Gegenverkehr erscheint gleich in voller Größe (${st.born.length} Fälle, größter ${Math.max(...st.born).toFixed(2)})`);
   ok(st.grown.length && st.grown.every((k) => k === 1), 'Gegenverkehr wird nicht voll groß');
+  const sichtbar = st.weg.filter((d) => backFog(d) < 0.9);
+  ok(st.weg.length >= 20 && !sichtbar.length, `Gegenverkehr verschwindet im Innenspiegel vor aller Augen: ${sichtbar.length} von ${st.weg.length}, der nächste schon ${Math.min(...st.weg).toFixed(0)} m hinter dem Wagen`);
   const nS = st.seen.stadt.size;
   const nL = st.seen.land.size;
   ok(nS >= 5 && nL >= 5, `zu wenig Gegenverkehr: ${nS} im Ort, ${nL} draußen`);

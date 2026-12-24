@@ -164,12 +164,11 @@ if (process.argv[2] === '--zeig') {
 }
 
 const STIMMEN = new Set(['adam', 'schoennbrun', 'sprachstudio', 'sprachstudioM']);
-const ohneStrich = (s) => s.replace(/_/g, ' ');
 /** So kündigt das Studio die Wette der Runde R an: offen, von der Hupe angenommen, ohne Hupe schon gezogen. */
-const wetteSatz = (R) => ohneStrich(fillTemplate(KG_REDE.wette, { name: R.name, betrag: fmtEuro(R.stake), frage: R.w.sag }));
+const wetteSatz = (R) => fillTemplate(KG_REDE.wette, { name: R.name, betrag: fmtEuro(R.stake), frage: R.w.sag });
 const wetteSaetze = (R) => [wetteSatz(R), `Die Wette gilt: ${R.w.sag}`, `Der Chat wettet: ${R.w.sag}`];
 /** So endet die Ansage des Ausgangs (davor steht, was herauskam: Abschnitt 7). */
-const ausgangEnde = (R) => (R.accepted ? (R.ergebnis === 'ja' ? `: Wette gewonnen! ${ohneStrich(R.name)} zahlt ${fmtEuro(R.stake)}.` : ': Wette verloren.') : R.ergebnis === 'ja' ? ': Ja gewinnt!' : ': Nein gewinnt.');
+const ausgangEnde = (R) => (R.accepted ? (R.ergebnis === 'ja' ? `: Wette gewonnen! ${R.name} zahlt ${fmtEuro(R.stake)}.` : ': Wette verloren.') : R.ergebnis === 'ja' ? ': Ja gewinnt!' : ': Nein gewinnt.');
 /** Der Satz mit der Wette und der mit dem Ausgang einer Runde E (runde oben), oder undefined. */
 const wetteIn = (E) => E.saetze.find((s) => wetteSaetze(E.R).includes(s.text));
 const ausgangIn = (E) => E.saetze.find((s) => s.szene && s.text.endsWith(ausgangEnde(E.R)));
@@ -186,7 +185,7 @@ function pruefeRunde(E, wo) {
   // jeder Satz steht auch als Untertitel da, mit dem Namen dessen, der ihn spricht, und beginnt mit ihm
   for (const s of drin) {
     const wer = s.voice.startsWith('sprachstudio') ? 'Sprachstudio' : s.voice === 'adam' ? 'Mini Adam' : 'Herr Schönnbrun';
-    ok(E.rand.some((r) => r.wer === wer && ohneStrich(r.text) === s.text && Math.abs(r.t - s.von) < 0.06), `${wo}: ohne Untertitel „${s.text}“ (${wer})`);
+    ok(E.rand.some((r) => r.wer === wer && r.text === s.text && Math.abs(r.t - s.von) < 0.06), `${wo}: ohne Untertitel „${s.text}“ (${wer})`);
   }
   // die Wette, einmal – oder, wer zu schnell war, hört die Frage vor der Antwort
   const wette = drin.filter((s) => wetteSaetze(R).includes(s.text));
@@ -362,7 +361,7 @@ stream({ seed: 6 }, ({ runde }) => {
         ok(Math.abs(E.phase.ziehen - E.phase.angebot - KG.angebot) < 0.1, `${wo}, Wette ${w.nr}: das Angebot steht ${f1(E.phase.ziehen - E.phase.angebot)} s (${KG.angebot})`);
         ok(E.muenzen[0] - E.phase.ziehen < 0.1, `${wo}, Wette ${w.nr}: die erste Münze ${f1(E.muenzen[0] - E.phase.ziehen)} s nach dem Angebot`);
         ok(Math.abs(E.phase.ein - E.phase.fertig - KG.nach) < 0.1, `${wo}, Wette ${w.nr}: die Abrechnung dauert ${f1(E.phase.ein - E.phase.fertig)} s (${KG.nach})`);
-        if (opt.stumm) ok(E.rand.some((r) => wetteSaetze(E.R).includes(ohneStrich(r.text))) || w.nr === 1, `${wo}, Wette ${w.nr}: kein Untertitel mit der Wette (${E.rand.map((r) => r.text).join(' | ')})`);
+        if (opt.stumm) ok(E.rand.some((r) => wetteSaetze(E.R).includes(r.text)) || w.nr === 1, `${wo}, Wette ${w.nr}: kein Untertitel mit der Wette (${E.rand.map((r) => r.text).join(' | ')})`);
       }
     });
   }
