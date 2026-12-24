@@ -5,14 +5,14 @@
 // Stück, jedes mit Fernfassung (b.lod). Maße nach Wikipedia und Fotos, meist im Maßstab 0,85 wie die übrigen Stücke.
 // Kirchen und Denkmäler erscheinen neutral und respektvoll als Architektur; keine Marken, keine Logos.
 // landmarks.js reicht seine Werkzeuge herein (registerHeimat), damit alle Dateien dieselben Bausteine teilen.
-import { schlossfelsen } from './berge.js';
+import { registerNeuschwanstein } from './neuschwanstein.js';
 import { mix } from './citycore.js';
 import { arch, onion, dome } from './town.js';
 
 const TAU = Math.PI * 2;
 
 export function registerHeimat(T) {
-  const { landmark, loft, prism, spire, chamfer, ngon, lancet, flatArch, goldDial, baroqueHelm, roundTower } = T;
+  const { landmark, loft, prism, spire, chamfer, ngon, lancet, flatArch, goldDial, baroqueHelm } = T;
 
   /** Rechteckfenster mit Steinrahmen (G) in der Wandebene z = 0: x Mitte, y Unterkante; o.ped: Dreiecksgiebel darüber. */
   function stoneWin(b, x, y, w, h, frame, pane, o = {}) {
@@ -1203,59 +1203,7 @@ export function registerHeimat(T) {
     return { w: 174.6, d: 90, h: 110 };
   });
 
-  // ===========================================================================================================
-  // Schwangau: Schloss Neuschwanstein vor den Bergen
-  // ===========================================================================================================
-  // Das Märchenschloss auf dem Felsen über der Pöllatschlucht: helle Mauern, viele schlanke Türme mit spitzen
-  // Schieferhelmen, der hohe Palas mit Giebeln, der quadratische Hauptturm, vorn der rötliche Torbau. Darunter Fels und
-  // Wald, dahinter die Gipfel.
-  const NS = { wall: 0xeee9df, shade: 0xd9d2c4, slate: 0x56627a, slateDark: 0x46506a, brick: 0xc89470, pane: 0x4a5464, rock: 0x9a958b, rockDark: 0x7d786f, forest: 0x4f7f4a, forest2: 0x5f8f50, mount: 0x8e98a6, snow: 0xf4f6f8, gold: 0xe2b84e };
-
-  landmark('neuschwanstein', { places: ['Schwangau'], slot: 'skyline', far: true, title: 'Neuschwanstein', strahler: 26, quader: [NS.wall, NS.shade], nah: true }, function* (b) {
-    const { F, G } = b;
-    const near = !b.lod;
-    const C = NS;
-    const H = 26; // Fels unter dem Schloss
-    // Fels mit Bergwald, das Schloss steht obenauf (die Berge dahinter bringt alpenGipfel)
-    yield* schlossfelsen(b, { top: H, x0: -51, x1: 47, z0: -29, z1: -82, halb: 74, tief: 96 });
-    yield;
-    b.xf([-7, 0, -55], [0, 0, 0], 1.45, () => {
-    const hoehe = H / 1.45;
-    const y0 = hoehe;
-    const z0 = 0;
-    // Palas: hoher Block mit Giebel nach vorn, Fensterreihen
-    F.box(-10, y0, z0 - 4, 14, 28, 26, C.wall, { g: [0.88, 1.03] });
-    b.gable(-10, y0 + 28, z0 - 4, 14, 26, 10, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near, rueckgiebel: C.wall });
-    b.at(-10, 0, z0 + 9, 0, () => {
-      F.extrude([[-7, y0 + 28], [7, y0 + 28], [0, y0 + 38]], -0.4, 0, C.wall, { crease: 2 });
-      for (const y of [y0 + 6, y0 + 12, y0 + 18, y0 + 24]) for (const x of [-4, 0, 4]) flatArch(b, x, y, 1.4, 3, null, C.pane);
-      if (near) flatArch(b, 0, y0 + 30, 1.6, 4, null, C.pane);
-    });
-    // Hauptturm hinten (quadratisch, hoch) und schlanker Treppenturm
-    F.box(-26, y0, z0 - 6, 7, 40, 7, C.wall, { g: [0.88, 1.03] });
-    spire(F, chamfer(7.6, 7.6, 0, -26, z0 - 6), y0 + 40, y0 + 52, C.slate, { ax: -26, az: z0 - 6, bottom: true });
-    for (const [x, z, r, h] of [[1.5, z0 + 7, 2.4, 40, 12], [-18, z0 + 9, 2.0, 32, 10], [-2, z0 - 16, 2.6, 36, 11], [12, z0 + 2, 1.7, 26, 8]]) {
-      roundTower(b, x, y0, z, r, h, C.wall, C.slate);
-      F.ball(x, y0 + h + r * 1.9 + 0.2, z, 0.3, C.gold, { ws: 6, hs: 3 });
-      if (near) for (const yy of [h * 0.5, h * 0.75]) b.at(x, 0, z + r, 0, () => flatArch(b, 0, y0 + yy, 0.8, 1.8, null, C.pane));
-    }
-    // Ritterhaus und Torbau vorn rechts (rötlicher Backstein)
-    F.box(16, y0, z0 + 8, 18, 14, 10, C.wall, { g: [0.88, 1.03] });
-    b.gable(16, y0 + 14, z0 + 8, 18, 10, 5, C.slate, { axis: 'x', oe: 0.3, og: 0.2, ridge: near, giebel: C.wall });
-    F.box(30, y0, z0 + 10, 12, 18, 12, C.brick, { g: [0.86, 1.02] });
-    for (const sx of [-1, 1]) {
-      F.cyl(30 + sx * 5.5, y0 + 18, z0 + 15.5, 1.0, 1.0, 3, C.brick, { seg: 8, bottom: true });
-      spire(F, ngon(8, 1.2, 0, 0, 0, 30 + sx * 5.5, z0 + 15.5), y0 + 21, y0 + 25, C.slate, { ax: 30 + sx * 5.5, az: z0 + 15.5, bottom: true });
-    }
-    b.at(30, 0, z0 + 16.02, 0, () => {
-      G.extrude(arch(0, 3.2, y0, 5, near ? 8 : 5), 0, 0.02, 0x3b322c, { caps: 'f', sides: false });
-      for (const x of [-3.5, 0, 3.5]) flatArch(b, x, y0 + 9, 1.2, 2.6, null, C.pane);
-    });
-    // Mauern auf dem Fels
-    F.box(8, y0 - 3, z0 + 14, 50, 3.5, 1.6, C.shade);
-    });
-    return { w: 148, d: 96, h: 101.4 };
-  });
+  registerNeuschwanstein(T);
 
   // ===========================================================================================================
   // Wuppertal: Schwebebahn über der Wupper
