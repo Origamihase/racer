@@ -11,6 +11,8 @@ import { DOORS, FLAG, R, WHITE, arch, archWin, clock, flag, hangIcon, hinterhaus
 import { DRESS, MATERIAL, REGIONS, R_CREAM, hashName, regionalHouse, roleOf } from './haus-regionen.js';
 import { STADTHAEUSER } from './stadthaus.js';
 import { HOCHHAUS_DEFS } from './hochhaus.js';
+import { SIEDLUNG } from './siedlung.js';
+import { SIEDLUNGSHAEUSER } from './siedlung-haus.js';
 
 const WALLS = PAL.wall;
 const defs = {};
@@ -1109,7 +1111,7 @@ for (const [name, H0] of Object.entries(HOUSES)) {
 }
 
 // Großstadt: die Stadthäuser an der Straße (stadthaus.js)
-Object.assign(defs, STADTHAEUSER, HOCHHAUS_DEFS);
+Object.assign(defs, STADTHAEUSER, HOCHHAUS_DEFS, SIEDLUNG, SIEDLUNGSHAEUSER);
 
 export function createTownKit(F) {
   return makeKit(F, defs);

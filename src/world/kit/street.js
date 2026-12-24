@@ -889,17 +889,14 @@ prop('flowerBed', 'green', (b) => {
   flowerBed(b, 0, 0, 0, 1.4);
   return { w: 2.8, d: 2.8, h: 0.45, r: 1.4 };
 });
-/** Straßenbaum mit Baumscheibe (Gitter) und Schutzbügeln; die Krone aus gestuften Laubpolstern (parts.js polster). */
+/** Straßenbaum mit Baumscheibe (Gitter neben dem Stamm) und 7 cm dicken Schutzbügeln; die Krone aus gestuften Laubpolstern (parts.js polster). */
 function streetTree(b, crown, tall) {
-  const { F, G } = b;
+  const { F } = b;
   const near = b.lod === 0;
-  F.box(0, 0, 0, 1.6, 0.06, 1.6, IRON, { skip: 'b' });
-  // Gitterstäbe neben der Baumscheibe (nicht durch den Stamm), Schutzbügel 7 cm dick
-  if (near) for (const x of [-0.6, 0.6]) G.box(x, 0.06, 0, 0.05, 0.004, 1.4, mix(IRON, 0x000000, 0.3), { skip: 'b' });
-  F.disc(0, 0.062, 0, 0.3, PAL.earth, { up: true, seg: 8 });
+  grate(b);
   // (die Bügel stehen quer vor und hinter dem Stamm, beide Enden im Boden. Bis zum 22.12.2026 lagen sie um 90° gekippt:
   // ein Ende unter der Straße, das andere offen in der Luft – Code-Audit 11, R62-L4)
-  if (near) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [0, Math.PI / 2, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
+  if (near && !b.wiese) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [0, Math.PI / 2, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
   if (tall) {
     // Säulenbaum: schlanke, hohe Krone aus vier gegeneinander versetzten Polstern, der Stamm läuft bis hinein
     baumStamm(b, 0, 0, 0, 4.4, { r: 0.13, schwung: [0.06, 0.04] });
@@ -918,6 +915,7 @@ const TREE_COL = {
 function grate(b) {
   const { F, G } = b;
   const near = b.lod === 0;
+  if (b.wiese) return;
   F.box(0, 0, 0, 1.6, 0.06, 1.6, IRON, { skip: 'b' });
   if (near) for (const x of [-0.6, 0.6]) G.box(x, 0.06, 0, 0.05, 0.004, 1.4, mix(IRON, 0x000000, 0.3), { skip: 'b' });
   F.disc(0, 0.062, 0, 0.3, PAL.earth, { up: true, seg: 8 });
@@ -1065,6 +1063,15 @@ prop('spruce', 'tree', (b) => {
   spruce(b, 0, 0, 0, 2.3, 8.5);
   return { w: 4.6, d: 4.6, h: 8.5, r: 2.3, fleck: [1.4, 1.4] };
 });
+
+// Dieselben Arten auf Rasen (Vorstädte: vorstadt-plan.js): ohne Baumscheibe und Gitter, mit Bodenfleck um den Stamm
+for (const name of ['treeLinde', 'treeKastanie', 'treePlatane', 'treeKugel', 'treeBirke', 'treeKiefer', 'treeObst', 'treePalme', 'streetTree', 'streetTree2', 'streetTreeTall']) {
+  const { make, tints } = defs[name];
+  prop(name + 'Wiese', 'tree', (b) => {
+    b.wiese = true;
+    return { ...make(b), fleck: [1.5, 1.5] };
+  }, { tints });
+}
 
 // --- Markt ---------------------------------------------------------------------------------------------------------
 /** Marktstand 3 × 2 m: Tisch, vier Stangen, gestreiftes Dach (Streifen in der Instanzfarbe), Ware nach goods. */

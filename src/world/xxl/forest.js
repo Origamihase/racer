@@ -437,9 +437,10 @@ const pickOf = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
  * Freier Streifen neben der Straße bei s: Seite side (−1 links, +1 rechts), von near (Abstand zur Fahrbahnkante) bis
  * far. ctx.edge(s, side): äußere Kante des Straßenbands (Asphalt + Bankett), ctx.limit(s, side): weiter draußen ist
  * fremdes Gebiet (Keil zur Autobahn), ctx.blocked(x, s, r): dort steht etwas anderes (Stummel, Platz, Schild).
+ * ctx.vorstadt(s, side): so tief stehen dort Häuser einer Vorstadt, alles beginnt erst dahinter.
  */
 function spot(ctx, s, side, dist) {
-  const x = ctx.edge(s, side) + side * dist;
+  const x = ctx.edge(s, side) + side * (dist + (ctx.vorstadt?.(s, side) ?? 0));
   const lim = ctx.limit(s, side);
   if (side < 0 ? x < lim : x > lim) return null;
   return x;
@@ -447,9 +448,10 @@ function spot(ctx, s, side, dist) {
 
 /** Wie spot, für einen Körper der Länge len entlang der Straße: der Abstand gilt zur äußersten Kante daneben. */
 function spotSpan(ctx, s, len, side, dist) {
-  let e = ctx.edge(s, side);
+  const kante = (q) => ctx.edge(q, side) + side * (ctx.vorstadt?.(q, side) ?? 0);
+  let e = kante(s);
   for (const t of [-0.5, -0.25, 0.25, 0.5]) {
-    const q = ctx.edge(s + t * len, side);
+    const q = kante(s + t * len);
     e = side < 0 ? Math.min(e, q) : Math.max(e, q);
   }
   const x = e + side * dist;

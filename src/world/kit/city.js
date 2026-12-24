@@ -18,8 +18,10 @@ import { planTerminal } from './terminalplan.js';
 import { darsteller, einzelnerRaten, lebenRaten, lebt } from './leben.js';
 import { neueHaltung } from './haltung.js';
 import { lebenPlanen, tageszeit } from './stadtleben.js';
+import { vorstadtLeben } from './vorstadt-leben.js';
 import { standwagen } from './standwagen.js';
 import { schildwahl } from './schilder.js';
+import { planVorstadt } from './vorstadt-plan.js';
 import { amStueck, inHuelle, ohneWurf } from '../../util.js';
 import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
 
@@ -398,7 +400,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const menschen = plan.items.filter((it) => kitOf(it.name) === people && (it.name === 'dog' || lebt(info(it.name))));
       // Dazu kommen die vielen, die nur unterwegs sind (stadtleben.js); wo die Fans stehen, geht keiner durch
       const platz = spot ? [[spot.x + FAN_BOX[0] - 0.3, spot.x + FAN_BOX[1] + 0.3, spot.z + FAN_BOX[2] - 0.3, spot.z + FAN_BOX[3] + 0.3]] : [];
-      const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : { leute: [], dinge: [] };
+      const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : plan.fusswege ? yield* vorstadtLeben(plan, { uhr }) : { leute: [], dinge: [] };
       yield;
       const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad, spaet: tageszeit(uhr) < 0.5, unter: dazu.unter });
       yield;
@@ -717,6 +719,13 @@ export function createCityKit(F, { bend = null } = {}) {
     planPark: (opts) => amStueck(kit.parkRaten(opts)),
     /** planPark als Generator, in Teilen (xxl/towns.js). */
     parkRaten: (opts = {}) => nachMassen((infoOf) => planPark({ ...opts, infoOf })),
+    /**
+     * Vorstadt an der Zufahrt einer Großstadt planen (vorstadt-plan.js planVorstadt): opts wie xxl/vorstadt.js
+     * vorstadtWunsch; das Ergebnis baut buildTown wie einen Ort.
+     */
+    planVorstadt: (opts) => amStueck(kit.vorstadtRaten(opts)),
+    /** planVorstadt als Generator, in Teilen (xxl/towns.js). */
+    vorstadtRaten: (opts = {}) => nachMassen((infoOf) => planVorstadt({ ...opts, infoOf })),
     /**
      * Terminal einer Überfahrt planen (terminalplan.js planTerminal): opts = { art, label, to, arrival, len, seed }; das
      * Ergebnis baut buildTown wie einen Ort (mit plan.terminal: Boden, Kai und Wasser).

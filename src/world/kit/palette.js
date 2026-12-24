@@ -69,6 +69,7 @@ export const PAL = {
   // Straßen
   asphalt: 0x777471,
   asphaltTown: 0x827f7c,
+  asphaltNeben: 0x77808f, // neben einer Fahrbahn der Welt: in der Sonne so grau wie sie (asphaltTown wirkt daneben braun)
   sidewalk: 0xd3cdc2,
   curb: 0xbfb8aa,
   cobble: 0xb9a999,
