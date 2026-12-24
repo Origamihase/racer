@@ -162,3 +162,43 @@ export function buchtPlan(plan, bucht, { platz, h, schild, kleid, unten, gehalte
   }
   return { u0: bucht.u0, u1: bucht.u1, schild: parkschild ? { x: parkschild.x, z: parkschild.z } : null, autos };
 }
+
+/** Aus 30 m soll kein Mast vor dem P oder dem Dachzeichen stehen. Der schmale Mast
+ * trifft in der Höhe alle drei Zeilen, deshalb genügt im Plan die Sichtachse von oben.
+ * Das P steht immer mit der Vorderseite (+z) zur Anfahrt. Im Advent zählt
+ * das Zeichen der ersten Markthütte, auch wenn sie seitlich am Platz steht. */
+export function sichtAufLaden(plan, haus, bucht, platz, h) {
+  const { infoOf, segHitsBox, auge, aabb, touches, strasse } = h;
+  const schild = plan.markt.bucht.schild;
+  // EYE im Cockpit sitzt 37 cm links der Spurmitte und 27 cm hinter der Wagenmitte.
+  const von = 30.27 - bucht.u0;
+  const offset = infoOf(haus.name).zeichenZ;
+  const x = haus.x + Math.sin(haus.ry) * offset;
+  const dach = haus.z + Math.cos(haus.ry) * offset;
+  // Das Dachzeichen hat Tiefe. Zum Mittelpunkt des Modells etwas Spiel lassen.
+  const vorP = (fp, z) => schild && segHitsBox(auge, z, schild.x, schild.z + 0.05, fp);
+  const verdeckt = (fp) => segHitsBox(auge, von, x, dach, fp, 0.1) || vorP(fp, von);
+  for (const it of plan.items) {
+    if (!it.fp.thin || it.x < auge || it.x > x || it.z > von || it.z < haus.z - 1 ||
+        infoOf(it.name).kind !== 'lamp' || !verdeckt(it.fp.thin)) continue;
+    const fest = plan.items.filter((q) => q !== it && platz.fest(q)).map(platz.huelle);
+    const start = it.z;
+    // Ist das P aus 15 m frei, muss es auch nach dem Versetzen frei sein (Gifhorn).
+    const nahFrei = !vorP(it.fp.thin, von - 15);
+    const passt = (dz) => {
+      const z = start + dz;
+      const thin = { ...it.fp.thin, cz: z };
+      if (verdeckt(thin) || (nahFrei && vorP(thin, von - 15))) return false;
+      if (strasse.leer.some((q) => q.side > 0 && -z + thin.hd > q.u0 && -z - thin.hd < q.u1)) return false;
+      const b = aabb(thin);
+      if (b[0] < bucht.rand && b[3] > -bucht.u1 && b[2] < -bucht.u0) return false;
+      if (fest.some((q) => touches(b, q))) return false;
+      const fp = { ...it.fp, cz: it.fp.cz + dz, thin };
+      if (!h.frei({ ...it, z, fp })) return false;
+      it.z = z;
+      it.fp = fp;
+      return true;
+    };
+    for (let d = 0.5; d <= 3; d += 0.5) if (passt(-d) || passt(d)) break;
+  }
+}

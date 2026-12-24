@@ -7,7 +7,7 @@
 // nicht in Kronen, Laternen, Bänken, im Fluss oder auf dem Platz eines Masts, und nichts vor einem Brunnen. Parklücke, Autos
 // und Parkschild: bucht-plan.js. Außerhalb der Marktzeit und in allen anderen Orten steht an seiner Stelle ein Laden
 // (platzladen-plan.js).
-import { BREIT, TIEF, BODEN, BUCHT_AUTOS, LATERNEN, LUFT, buchtPlan, davor, kleidung, platzPlan } from './bucht-plan.js';
+import { BREIT, TIEF, BODEN, BUCHT_AUTOS, LATERNEN, LUFT, buchtPlan, sichtAufLaden, davor, kleidung, platzPlan } from './bucht-plan.js';
 import { ladenBausteine, planLaden } from './platzladen-plan.js';
 
 /** Was dem Markt weicht: Obst, Blumen und Backwaren, das Café mit dem Sonnenschirm, der Maibaum */
@@ -236,4 +236,5 @@ export function planMarkt(plan, markt, h) {
   }
 
   plan.markt = { u0: sq.u0, u1: sq.u1, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen, bucht: parken };
+  if (parken && huetten.length) sichtAufLaden(plan, huetten[0], bucht, platz, h);
 }
