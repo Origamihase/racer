@@ -142,6 +142,13 @@ function weber(b) {
   const gras = mix(PAL.grass[1], PAL.grass[2], 0.6);
   const flechte = 0xdde3d2;
   b.organisch(() => F.lathe(0, 0, 0, [[3.85, 0.08], [3.83, 0.1], [0, 0.1]], gras, { seg: 40, top: false, ks: [0.8, 0.92, 0.92] }), RINDE);
+  // Eine Flechte liegt flach auf: Ihre Kugeln stecken bis auf einen Zentimeter im Stein. dx, dz: die Richtung der Mauer
+  const fleck = (x, z, dx, dz, nr) => b.beiwerk(() => b.organisch(() => {
+    for (const [d, a, lang] of [[0, 0.9 * Math.sin(nr * 2.4), 2.2], [0.13, 0.9 * Math.sin(nr * 2.4) + 0.5, 1.5]]) {
+      const [quer, hoch] = [0.05 * Math.sin(a), 0.05 * Math.cos(a)];
+      F.ball(x + dx * d + dz * quer, 0.28 + hoch, z + dz * d + dx * quer, 0.13, flechte, { sx: dx ? lang : 1, sz: dz ? lang : 1, ws: 12, hs: 6 });
+    }
+  }, RINDE));
   // Mauer und runde Decksteine, von der Lücke hinten einmal herum, darauf Flechten und ein Polster Moos
   const ecken = [[-0.42, -t], [-w, -t], [-w, t], [w, t], [w, -t], [0.42, -t]];
   let nr = 0;
@@ -158,7 +165,8 @@ function weber(b) {
       b.at(...wo((c + d) / 2), dz ? PI / 2 : 0, () => F.rbox(0, 0.08, 0, d - c - 0.012, 0.21, 0.32, 0.03, STONE, { k: 0.7 + ((nr * 5) % 4) * 0.045 }));
       F.rod(wo((lang * k) / n, 0.28), wo((lang * (k + 1)) / n, 0.28), 0.17, STONE, { seg: 12, k: 0.95 + ((nr * 7) % 4) * 0.07 });
       const [mx, , mz] = wo((lang * (k + 0.3 + ((nr * 3) % 5) * 0.1)) / n);
-      if (nr % 3) moss(b, mx, 0.42, mz, 0.13 + (nr % 4) * 0.025, nr === 13 ? undefined : flechte);
+      if (nr === 13) moss(b, mx, 0.42, mz, 0.15);
+      else if (nr % 3) fleck(mx, mz, Math.abs(dx), Math.abs(dz), nr);
     }
   }
   // Bank an der Rückwand
@@ -173,7 +181,9 @@ function weber(b) {
   F.box(0, 0.31, -0.35, 0.9, 0.85, 0.5, STONE, { k: 0.76 });
   F.extrude([[-1.4, 1.15], [0.82, 1.15], [0.82, 1.57], [-1.11, 1.57], [-1.4, 1.28]], -0.6, 0.02, STONE, { k: 1.1 });
   F.extrude([[0.835, 1.15], [1.4, 1.15], [1.4, 1.28], [1.11, 1.57], [0.835, 1.57]], -0.6, 0.02, STONE, { k: 0.98 });
-  for (const [x, z, r] of [[-0.72, -0.2, 0.2], [0.42, -0.4, 0.17], [0.97, -0.24, 0.12]]) moss(b, x, 1.545, z, r, flechte);
+  b.beiwerk(() => b.organisch(() => {
+    for (const [x, z, r] of [[-0.72, -0.2, 0.2], [-0.5, -0.31, 0.13], [0.42, -0.4, 0.17], [0.97, -0.24, 0.12]]) F.ball(x, 1.565, z, r, flechte, { sy: 0.09, ws: 10, hs: 4 });
+  }, RINDE));
   F.box(0.03, 0.31, -0.09, 0.76, 0.84, 0.05, mix(PAL.stone, 0xffffff, 0.75));
   const linie = (p, q, r) => {
     const an = (u) => [0, 1].map((i) => (1 - u) ** 2 * p[i] + 2 * u * (1 - u) * q[i] + u * u * r[i]);
