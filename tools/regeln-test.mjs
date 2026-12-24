@@ -141,6 +141,11 @@ const REGELN = [
     warum: 'Crew-Liste des Eigentümers: König Knolli und BontanaBack; am 22.12. kam Scarbex dazu (src/game/grosse.js)',
     muster: /\bZar?bex|\bKnossi|\bMontana ?Black/i,
   },
+  {
+    name: 'Ein Wort, eine Schreibweise',
+    warum: 'Code-Audit 11 R74-A4: Abschriften schreiben, wie sie hören. Im Chat standen „Fletball“ neben „Fleetball“ (Wiki), „1000 Euro Mikrofon“, „25%“ und „wer dahinter steckt“',
+    muster: /\bFletball|\bHerofest\b|„[^“]*\d%|\d Euro[ -]Mikrofon|\bwer dahinter steckt\b/,
+  },
 ];
 
 const texte = alleTexte().filter((t) => {
@@ -287,7 +292,7 @@ const FALSCHES_JAHR = [
   'Abo! Dortmund 2019: Mitten im Abo-Aufruf klingelt schon wieder das Telefon ☎️',
   'Großes Gebot! Ab 400 € hieß es 2017: „Ihr könnt mich auch … einfach willkürlich ins Ausland schicken“ 😂',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet'], ['Die Fletball-WM', 'Fahrt nach Bern zum Herofest', '„Der größte Button war 25%.“', 'mit dem 1000 Euro Mikrofon', '„1000 Euro-Mikrofon, das geht immer gut“', '„Keiner weiß, wer dahinter steckt“']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });
