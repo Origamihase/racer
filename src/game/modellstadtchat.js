@@ -28,7 +28,7 @@ export const VORAUS = { rechts: [21, 8], links: [33, 18], schild: [19, 8], einga
  * einer Szene, der Straße eines Discord-Fans und einer anderen Straße sagt; zahl: davon so oft zur Nummer statt zum Namen
  * · ab: so weit (m) vor dem Ortsbeginn geht es los (auch bei Höchsttempo früh genug für die Brücke)
  */
-export const MODELLCHAT = { lesen: 1.5, nach: [0.2, 0.8], pause: 4, kurz: 1.2, szene: 0.8, fan: 0.5, sonst: 0.12, zahl: 0.35, ab: 240 };
+export const MODELLCHAT = { lesen: 1.5, nach: [0.2, 0.8], pause: 4, kurz: 1.2, szene: 0.8, fan: 0.33, sonst: 0.12, zahl: 0.35, ab: 240 };
 
 // Szenen mit mehreren Stellen (modellstadt-plan.js SZENEN teile)
 const TEILE = Object.fromEntries(SZENEN.filter((s) => s.teile).map((s) => [s.name, Object.entries(s.teile)]));
@@ -81,7 +81,11 @@ export class ModellstadtChat {
     if (wegweiser.length) out.push({ art: 'wegweiser', u: Math.min(...wegweiser), weg: V.rechts });
     const schilder = plan.texts.filter((t) => t.name === 'streetSign');
     const namen = zuschauerStrassen(schilder.length);
-    schilder.forEach((t, i) => out.push({ art: 'schild', u: -t.z, weg: V.schild, nr: i + 1, ...namen[i] }));
+    // Bei 35 Fans können 18 gleichzeitig da sein. Sechs Reaktionen je Durchfahrt reichen,
+    // über alle Schilder verteilt. Wer am Ortsende wohnt, hat dieselbe Chance wie vorn.
+    const reaktionen = (this.g.discord?.here ?? []).filter((f) => f.reaktion);
+    while (reaktionen.length > 6) reaktionen.splice(Math.floor(this.rnd() * reaktionen.length), 1);
+    schilder.forEach((t, i) => out.push({ art: 'schild', u: -t.z, weg: V.schild, nr: i + 1, ...namen[i], reaktion: reaktionen.find((f) => f.name === namen[i].name)?.reaktion }));
     return out.sort((a, b) => a.u - a.weg[0] - (b.u - b.weg[0]));
   }
 
@@ -140,8 +144,7 @@ export class ModellstadtChat {
     }
     const fan = FANS.includes(st.name);
     // (echte Leute: Ihr Herz oder ihren Daumen haben sie wirklich geschickt, mehr schreiben sie hier nicht)
-    const reaktion = fan && g.discord?.here?.find((f) => f.name === st.name)?.reaktion;
-    if (reaktion) this.spaeter(st, reaktion, st.name);
+    if (st.reaktion) return this.spaeter(st, st.reaktion, st.name);
     if (g.t < this.frei || wurf >= (fan ? C.fan : C.sonst)) return;
     const pool = this.rnd() < C.zahl ? MODELL_STRASSEN.zahl : MODELL_STRASSEN.gruss;
     this.schreibt(st, pool, { ...strassenWorte(st.strasse), nr: st.nr, rest: STRASSEN_ZIEL - st.nr }, null, st.name);

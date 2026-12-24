@@ -7,6 +7,7 @@
 // Mini Adams Megafon) stellt sich vor den Rest, und jeder Satz, der zu lange warten musste, verfällt (STALE).
 // Ohne Sprachausgabe läuft alles mit geschätzter Dauer weiter.
 import { VOICES } from './data.js';
+import { liesFanNamen } from './data-discord.js';
 import { lautschrift, zahlAmSatzende, ziffern } from './lautschrift.js';
 import { rufe } from './ui/errorbox.js';
 
@@ -101,7 +102,7 @@ export const STUDIO_PITCH = { f: 1.0, m: 0.7 };
  * Dazu die Lautschrift für Wörter, die sie falsch liest, und die Zahl am Ende eines Satzes als Wort (lautschrift.js).
  */
 export const aussprache = (text) =>
-  lautschrift(zahlAmSatzende(text.replace(/[\u{1D400}-\u{1D7FF}]/gu, (zier) => zier.normalize('NFKC'))).replace(/_/g, ' '));
+  lautschrift(zahlAmSatzende(liesFanNamen(text).replace(/[\u{1D400}-\u{1D7FF}]/gu, (zier) => zier.normalize('NFKC'))).replace(/_/g, ' '));
 
 export class Speech {
   constructor() {

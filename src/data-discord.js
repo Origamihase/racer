@@ -1,7 +1,7 @@
 // Die Discord-Fans (der Eigentümer, 19.12.2026: „Bau diese User in den Chat ein“). Echte Leute aus dem
 // SkylineTV-Discord, Kanal #gaming. Am 16.12.2026 bat der Eigentümer dort um Feedback zum Spiel. Die ersten
 // Bildschirmfotos zeigen elf Herzen und fünf Antworten, die neuen ein weiteres rotes Herz, zwei Daumen hoch und vier grüne Herzen.
-// Am 23.12. kam die Antwort von 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 dazu, am 24.12. die von Beathlin.
+// Am 23.12. kam die Antwort von 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 dazu, am 24.12. die von Beathlin und zwölf weitere grüne Herzen.
 // Bewusste Ausnahme von „keine echten Zuschauernamen“: Sie stehen mit ihrem Anzeigenamen aus dem Discord im Chat und
 // senden ihre Antwort oder ihre Reaktion, wenn es zur Lage passt (game/discordfans.js).
 
@@ -9,7 +9,7 @@
 export const DISCORD_HERZEN = ['Selinach1999_', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'AmyTess', 'The__Micha__', 'CoiNiki',
   'Vivi81', 'Sven', 'kaffee_mit_milc'];
 
-// Weitere Reaktionen und eine Antwort auf den Bildschirmfotos vom 23.12.2026. Chat, Abo und VIP.
+// Weitere Reaktionen und eine Antwort vom 23. und 24.12.2026. Chat, Abo und VIP. Nur die Stimme liest „laut“.
 export const DISCORD_VIPS = [
   { name: 'Sash', reaktion: '❤' },
   { name: 'OrigamiHase', reaktion: '👍' },
@@ -19,7 +19,32 @@ export const DISCORD_VIPS = [
   { name: 'freilaurer', reaktion: '💚' },
   { name: 'Tigerlady1988', reaktion: '💚' },
   { name: '𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘', wann: 'folge', text: 'Ich ziehe meinen imaginären Hut vor deiner Leistung🫂🫂🫂' },
+  { name: 'TwisterDX/ Jens', reaktion: '💚', laut: 'Twister De Iks Jens' },
+  { name: 'Earthworm Yoe ॐ 🐛', reaktion: '💚', laut: 'Earthworm Yoe' },
+  { name: 'Becca', reaktion: '💚' },
+  { name: 'Crystal_Soulvoice', reaktion: '💚', laut: 'Kristel Sohl-Voice' },
+  { name: '🎄 ⭐zinnia⭐ 🎄', reaktion: '💚', laut: 'zinnia' },
+  { name: 'Lesliie', reaktion: '💚' },
+  { name: 'McFly', reaktion: '💚' },
+  { name: 'Jeannette', reaktion: '💚' },
+  { name: 'Bratwoscht', reaktion: '💚' },
+  { name: 'pn68_de', reaktion: '💚', laut: 'Pe Enn achtundsechzig De E' },
+  { name: 'Herr_Watzmann', reaktion: '💚' },
+  { name: 'xxmanu64xx', reaktion: '💚', laut: 'Iks Iks Manu vierundsechzig Iks Iks' },
 ];
+
+// Nur die vollständigen Anzeigenamen umsetzen. So bleiben die anderen Namen und der Satz rundherum unverändert.
+const mitLautschrift = DISCORD_VIPS.filter((f) => f.laut);
+export function liesFanNamen(text) {
+  for (const { name, laut } of mitLautschrift) {
+    if (!text.includes(name)) continue;
+    text = text.replaceAll(name, (n, i) => {
+      const teil = /[A-Za-zÀ-ÖØ-öø-ſ0-9_]/;
+      return teil.test(text.charAt(i - 1)) || teil.test(text.charAt(i + n.length)) ? n : laut;
+    });
+  }
+  return text;
+}
 
 // Spieltexte für alle Fans, unabhängig von ihren eigenen Antworten im Discord.
 // Der Eigentümer, 23.12.2026: „Die ganzen hinzugefügten Fans dürfen auch subben oder ganze Sätze im Chat schreiben“.
@@ -67,6 +92,6 @@ export const DISCORD_ANTWORTEN = [
  */
 export const DISCORD_CFG = {
   gibt: { spende: 0.12, sub: 0.25, gift: 0.4, vip: 0.4 }, neu: 3,
-  // Bei 23 Namen sehen wir jeden wieder in etwa 39 % der Streams (zuvor 4 bis 7 von 14).
-  come: [6, 12], herz: [25, 900], kmh: 125, fuer: 4, nach: [1.5, 3.5], antwort: [2.5, 4.5],
+  // Bei 35 Namen sehen wir jeden in etwa 39 % der Streams (zuvor 6 bis 12 von 23).
+  come: [9, 18], herz: [25, 900], kmh: 125, fuer: 4, nach: [1.5, 3.5], antwort: [2.5, 4.5],
 };

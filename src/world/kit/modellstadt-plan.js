@@ -14,6 +14,8 @@
 //   (4:51:32 bis 4:52:18: „Folge zu Folge bauen wir ein Haus“, nicht 8,90 €, sondern 7,90 €);
 // - Szenen am Straßenrand wie im Miniatur Wunderland, jede ein Insider (SZENEN).
 import { istZeit } from '../../game/festzeit.js';
+import { FANS } from './modellstadt.js';
+import { STAMM } from '../../data.js';
 
 /**
  * Die Hochbahn: y Schienenoberkante, halb halbe Breite des Viadukts, x die lange Gerade hinter der linken Zeile, r
@@ -204,9 +206,18 @@ export function schilderPlaetze(gaps, squares, len) {
     ...squares.filter((q) => q.kind === 'extra').map((q) => ({ side: q.side, u: q.u0 - 0.35 })),
   ].sort((a, b) => a.u - b.u || b.side - a.side);
   const zuletzt = { 1: -Infinity, [-1]: -Infinity };
-  return alle.filter((s) => {
+  const orte = alle.filter((s) => {
     if (s.u - zuletzt[s.side] < SCHILD_ABSTAND || s.u < BAHN.u + 8 || s.u > len - BAHN.u - 8) return false;
     zuletzt[s.side] = s.u;
     return true;
   });
+  // Für die 12 Stammgäste und 35 Fans reichen in manchen Plänen die ersten Ecken nicht.
+  // Nur dann auch die andere Ecke eines langen Platzes nutzen. Der Abstand bleibt derselbe.
+  for (const q of squares) {
+    if (orte.length >= STAMM.length + FANS.length) break;
+    const u = q.u1 + 0.35;
+    if (q.kind !== 'extra' || u < BAHN.u + 8 || u > len - BAHN.u - 8) continue;
+    if (!orte.some((s) => s.side === q.side && Math.abs(s.u - u) < SCHILD_ABSTAND)) orte.push({ side: q.side, u });
+  }
+  return orte.sort((a, b) => a.u - b.u || b.side - a.side);
 }
