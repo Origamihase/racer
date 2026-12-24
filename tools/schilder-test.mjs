@@ -375,19 +375,22 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
     for (const fern of [false, true]) {
       const g = stadt.town.geo(name, fern);
       const teile = Object.values(g ?? {}).filter((t) => t?.isBufferGeometry);
-      // die Tafeln an der Straßenseite, je Feld im Atlas
+      // die Tafeln an der Straßenseite, je Feld im Atlas und Ort an der Front
       const tafeln = new Map();
       if (g?.gloss) {
         const uv = g.gloss.attributes.uv;
         dreiecke(g.gloss, (p, e) => {
           const k = feldBei(uv.getX(e[0]), uv.getY(e[0]));
           if (!k || p.some((q) => Math.abs(q[2] - p[0][2]) > 1e-3)) return;
-          const t = tafeln.get(k) ?? { x: [], y: [], z: p[0][2] };
+          // Zwei Tafeln mit demselben Feld (die Plakate am Kino der Großstadt) sind zwei: Beide Dreiecke einer Tafel
+          // haben dieselbe Mitte
+          const wo = [0, 1].map((a) => Math.round(5 * (Math.min(...p.map((q) => q[a])) + Math.max(...p.map((q) => q[a])))));
+          const t = tafeln.get(`${k} ${wo}`) ?? { k, x: [], y: [], z: p[0][2] };
           for (const [x, y] of p) (t.x.push(x), t.y.push(y));
-          tafeln.set(k, t);
+          tafeln.set(`${k} ${wo}`, t);
         });
       }
-      for (const [k, { x, y, z }] of tafeln) {
+      for (const { k, x, y, z } of tafeln.values()) {
         zahl++;
         stile.add(name.split('@')[1] ?? '');
         const [x0, x1, y0, y1] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
