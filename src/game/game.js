@@ -516,6 +516,7 @@ export class Game {
     this.landmark = null;
     this.funkloch = 0;
     this.funklochT = -99; // wann das letzte Funkloch begann (FACTS.netz)
+    this.froschT = -99; // … und wann das Bild zuletzt grün flackerte (flackern)
     this.funklochStumm = false; // das Autoradio schweigt mit (bildWeg, radioStumm)
     this.funklochDanach = null; // was kommt, wenn das Bild wieder da ist (sonst funklochVorbei)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet

@@ -976,7 +976,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const GLEICH = /\b[Gg]leich\b[^.!?]*\b(Brunnen|BrunnenTV|Folge)\b/;
   const RULES = [
     [/Autobahn|Rechts fahren|Raststätte|Überhol/, 'ab'],
-    [/Full HD|Bild (ist|und)|so scharf|kein Funkloch/, 'netz'],
+    [/Full HD|Bild (ist|und|läuft|steht|so stabil|stabil)|[Ss]tabiles? Bild|so scharf|kein Funkloch/, 'netz'],
     // (nicht die Stadt Regensburg)
     [/Regen(?!sburg)|regnet/, 'regen'],
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
@@ -1375,7 +1375,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     offen: (at) => at.phase === 'offen' && !!at.target,
     ziel: (at) => !!at.target,
     stau: (at) => at.stuck,
-    netz: (at, t, funk) => !at.funkloch && !funk.some((f) => f.on && f.t <= t && t - f.t <= 60),
+    netz: (at, t, log) => !at.funkloch && ![...log.funk.filter((f) => f.on), ...log.gruen].some((f) => f.t <= t && t - f.t <= 60),
     start: (at, t) => t < 150,
     // (in Sendezeit, der Reiseuhr wie Pause und Abspann; Audit 9, Befund ZA1)
     lange: (at) => at.air > 3600,
@@ -1388,7 +1388,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     folge2: (at) => at.tv && at.n >= 2,
   };
   // (was der Simulator nicht selbst sieht – Sprachstudio, Durchsage, Akku, Wochentag –, prüft FACTS im Moment der Zeile)
-  const holdsAt = (k, at, t, funk) => (holds[k] ? holds[k](at, t, funk) : at.facts.includes(k));
+  const holdsAt = (k, at, t, log) => (holds[k] ? holds[k](at, t, log) : at.facts.includes(k));
   // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
   // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
   // (ebenso der Satz zum Umschwung in die Mitte, STUDIO.turn: Auch hinter ihm kann der Grund folgen)
@@ -1421,7 +1421,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       if (x.who === 'durchsage') sum.durch++;
       for (const k of t) {
         sum.keys[k] = (sum.keys[k] || 0) + 1;
-        ok(holdsAt(k, x.at, x.t, log.funk), `${drv} ${seed}: „${text}“ um ${x.t.toFixed(0)} s, aber ${k} gilt nicht (${x.at.kind}, ${x.at.kmh.toFixed(0)} km/h, ${x.at.phase})`);
+        ok(holdsAt(k, x.at, x.t, log), `${drv} ${seed}: „${text}“ um ${x.t.toFixed(0)} s, aber ${k} gilt nicht (${x.at.kind}, ${x.at.kmh.toFixed(0)} km/h, ${x.at.phase})`);
       }
     }
     for (const f of log.funk.filter((f) => f.on)) {
@@ -1511,6 +1511,38 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const fern = places.filter((p) => !inEuropa(p)).length;
   ok(fern >= 30, `Stichwort europa: nur ${fern} Orte außerhalb – prüft der Abschnitt noch?`);
   console.log(`  Stichwort europa: ${places.length - fern} Orte darin, ${fern} außerhalb`);
+}
+
+// --- Stichwort netz: Das stabile Bild lobt nur, wer seit einer Minute eins sieht -------------------------------------
+// (Code-Audit 11 R73-A7, 24.12.2026, beim Mitlesen: Zwei Sekunden nach „Voll professionell. Ruckel, leicht ruckel.“
+// schrieb der Chat „Bild so stabil, man zweifelt fast“. Das Stichwort kannte nur das Funkloch, nicht den Frosch)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  const { game: g, log } = sim;
+  // (von selbst stört hier nichts)
+  Object.assign(g.T, { frog: Infinity, funkloch: Infinity });
+  const stabil = () => g.fits('[netz] Bild stabil!');
+  const stoert = {
+    'ein Funkloch': () => g.bildWeg(2),
+    'der Frosch von selbst': () => {
+      g.T.frog = 0;
+      sim.step(0.1);
+      g.T.frog = Infinity;
+    },
+    'der gesammelte Frosch-Alarm': () => g.finishSammel({ id: 'frosch', name: 'Frosch-Alarm' }, 20),
+  };
+  sim.step(5);
+  for (const [was, los] of Object.entries(stoert)) {
+    const lage = [stabil()];
+    los();
+    lage.push(stabil());
+    for (const sek of [55, 10]) {
+      sim.step(sek);
+      lage.push(stabil());
+    }
+    ok(lage.join() === 'true,false,false,true', `Stichwort netz: ${was}. Davor, gleich danach, nach 55 und nach 65 Sekunden gilt es so: ${lage.join(', ')}`);
+  }
+  ok(log.gruen.length === 2 && log.funk.filter((f) => f.on).length === 1, `Stichwort netz: ${log.gruen.length}-mal Grün und ${log.funk.filter((f) => f.on).length} Funklöcher statt zwei und einem`);
 }
 
 // --- Stichwort still: nur, wenn im Chat wirklich kaum jemand schreibt ------------------------------------------------

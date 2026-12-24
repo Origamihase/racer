@@ -345,8 +345,7 @@ export class StreamPart {
         this.endNach('abbruch', ABBRUCH.omi, 7);
         break;
       case 'frosch':
-        this.fx.green(1.6);
-        this.burst(CHAT.frog, 3, 1.5);
+        this.flackern(3);
         break;
       default:
         this.callPolice('DANKE, CHAT!');

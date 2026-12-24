@@ -144,7 +144,9 @@ const eben = (voice) => (g) => g.t - g.said.t < 20 && g.said.voice === voice;
  * Full HD“ kam mitten im Ort). Ein Satz in data.js kann mit Stichworten beginnen, „[ab] Wir sind …“, eine Durchsage
  * hat when: Er kommt nur, wenn jedes gerade gilt (Game.fits). ab auf der Autobahn · ort in einem Ort · regen es
  * regnet · langsam in Fahrt, aber unter 90 km/h · offen ein Gebot ändert das Ziel noch (vor dem Zuschlag) · ziel ein
- * Ziel steht im Navi · stau hinter jemandem festgehangen · netz seit einer Minute kein Funkloch.
+ * Ziel steht im Navi · stau hinter jemandem festgehangen · netz das Bild ist stabil: seit einer Minute weder Funkloch
+ * noch Frosch-Flackern. (Code-Audit 11 R73-A7, 24.12.2026: Zwei Sekunden nach „Voll professionell. Ruckel, leicht
+ * ruckel.“ schrieb der Chat „Bild so stabil, man zweifelt fast“)
  */
 export const FACTS = {
   ab: (g) => !g.offAutobahn && g.roadKind() === 'ab',
@@ -154,7 +156,7 @@ export const FACTS = {
   offen: (g) => g.auction.phase === 'offen' && !!g.navi.target,
   ziel: (g) => !!g.navi.target,
   stau: (g) => !!g.stuck,
-  netz: (g) => g.funkloch <= 0 && g.t - g.funklochT > 60,
+  netz: (g) => g.funkloch <= 0 && g.t - Math.max(g.funklochT, g.froschT) > 60,
   // … und für die Running Gags (CHAT.meme): start die ersten 150 s · lange nach einer Stunde Sendezeit · rekord vor
   // dem Rekord von 2021 · weit das Ziel mehr als zehn Minuten entfernt · nah weniger als eine · steht ohne Szene · laden
   // an der Säule · tv in der Folge · folge2 ab der zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku
@@ -891,6 +893,13 @@ export class EreignissePart {
     this.ui.funkloch(true, text);
   }
 
+  /** Frosch-Flackern: Das Bild flackert grün, und n aus dem Chat rufen das Codewort. */
+  flackern(n) {
+    this.froschT = this.t;
+    this.fx.green(1.6);
+    this.burst(CHAT.frog, n, 1.5);
+  }
+
   /** Das Bild ist nach einem Funkloch wieder da. */
   funklochVorbei() {
     this.burst(CHAT.funklochBack, 3, 1.5);
@@ -968,10 +977,9 @@ export class EreignissePart {
     if (T.frog <= 0) {
       T.frog = rand(300, 480);
       this.eco.cheer('funny');
-      this.fx.green(1.6);
       if (!this.frogSeen) this.ui.toast('🐸 Frosch! Grünes Flackern = das HDMI-Kabel wackelt', 'info', 'frosch', null, FRIST.jetzt);
       this.frogSeen = true;
-      this.burst(CHAT.frog, 4, 1.5);
+      this.flackern(4);
     }
 
     // Aktion aus dem Live-Bereich: Kofferraum öffnen, hupen lassen, Wololo oder ein Wunsch fürs Megafon

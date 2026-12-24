@@ -50,7 +50,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   const arrival = new Arrival();
   arrival.hold = true;
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
-  const log = { chat: [], say: [], toast: [], speak: [], tv: [], funk: [] };
+  const log = { chat: [], say: [], toast: [], speak: [], tv: [], funk: [], gruen: [] };
   let game = null;
   const state = () => {
     const sec = trip.section;
@@ -126,7 +126,8 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
       current: null,
     }),
     ui,
-    fx: loose(),
+    // (Frosch-Flackern: das grüne Bild)
+    fx: loose({ green: () => log.gruen.push({ t: game.t }) }),
     pickups: loose({ update: () => NONE }),
     world: { trip: () => trip, stopping: () => !!arrival.pending, release: () => arrival.reset(), square: () => null, town: () => null },
   });
