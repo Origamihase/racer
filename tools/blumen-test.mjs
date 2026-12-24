@@ -423,7 +423,8 @@ let grashalme = 0;
     for (const { attributes: { color: c, cwForm: f } } of [brunnen.fixed, brunnen.tint].filter(Boolean)) {
       for (let i = 0; i < f.count; i++) {
         // (Laub hat mindestens 1,7-mal so viel Grün wie Blau, die Patina 1,3-mal)
-        if (weichheit(f.array[i]) <= 0 || weichheit(f.array[i]) === tier || c.getY(i) < 1.02 * c.getX(i) || c.getY(i) < c.getZ(i) || c.getY(i) > 1.5 * c.getZ(i)) continue;
+        // Wie im Blatt-Shader sind nur weiche Formen Kandidaten. Die hellgrünen Flechten in Perth haben RINDE.
+        if (!istWeich(f.array[i]) || weichheit(f.array[i]) === tier || c.getY(i) < 1.02 * c.getX(i) || c.getY(i) < c.getZ(i) || c.getY(i) > 1.5 * c.getZ(i)) continue;
         patina++;
         if (weichheit(f.array[i]) !== STANDBILD) blaetter++;
       }

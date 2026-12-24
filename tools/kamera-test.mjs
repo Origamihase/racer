@@ -170,14 +170,13 @@ function bild(r, name) {
   }
   return { wechsel, zurueck, aBis, schnittOk, folge: folge.join(' → ') };
 }
-// (Folge und Ort bestimmen den Zufall der Folge: viele Folgen hintereinander an wechselnden Orten, in zwei Streams
-// mit anderer Reihenfolge)
-for (const rueck of [false, true]) {
+const orteDerProbe = ['Fulda', 'Hanau', 'Marburg', 'Kassel', 'Erfurt', 'Würzburg', 'Bamberg', 'Coburg', 'Hameln', 'Celle'];
+const folgenProStream = 110;
+// Schnitt und Ton in zwei vollständigen Streams, einmal reihum und einmal im Wechsel zwischen zwei Orten.
+for (const orte of [orteDerProbe, ['Celle', 'Erfurt']]) {
   const S = stream(1, 'an');
-  const orte = ['Fulda', 'Hanau', 'Gießen', 'Marburg', 'Kassel', 'Göttingen', 'Erfurt', 'Würzburg', 'Bamberg', 'Coburg', 'Hameln', 'Celle'].filter((n) => S.game.navi.targets.find((t) => t.name === n));
-  if (rueck) orte.reverse();
-  for (let i = 0; i < 110; i++) {
-    const name = orte[(i * (rueck ? 5 : 1)) % orte.length];
+  for (let i = 0; i < folgenProStream; i++) {
+    const name = orte[i % orte.length];
     const r = folge(S, name);
     const tv = r.tv;
     zaehl.folgen++;
@@ -214,13 +213,35 @@ for (const rueck of [false, true]) {
     }
   }
 }
-const anteil = zaehl.regel / zaehl.folgen;
 // Mini Adam nur kurz im Bild (der Besitzer am 17.12.2026: „Zeige Mini Adam mit dem Megafon nur kurz.“): ohne den
 // Kamera-Gag schneidet die Kamera spätestens KAMERA.kurz Sekunden nach dem Beginn der Eröffnung auf den Brunnen
 zaehl.schnitt.sort((x, y) => x - y);
 const mitte = zaehl.schnitt[Math.floor(zaehl.schnitt.length / 2)] ?? 0;
 ok(mitte >= SCHNITT[0] && mitte <= TV.line + KAMERA.kurz + 0.3, `Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild`);
-ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen`);
+ok(zaehl.folgen >= 200 && zaehl.regel >= 1, `Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} vollständigen Folgen`);
+
+// Der Kamerawurf hängt an Folgennummer und Ort. Die zwei festen Reihenfolgen oben treffen zufällig 9 von 220.
+// Für die Häufigkeit deshalb jede Nummer an jedem Ort prüfen. Die Entscheidung fällt schon beim Megafon.
+// Nur ein Teil der Folgen kommt überhaupt infrage. Auch dort soll die Chance höchstens fünf Prozent betragen.
+ok(KAMERA.anteil > 0 && KAMERA.anteil <= 0.05, `Kamerawurf in passenden Folgen bei ${100 * KAMERA.anteil} %`);
+let regeln = 0;
+const paare = new Set();
+for (let start = 0; start < orteDerProbe.length; start++) {
+  const S = stream(1, 'an');
+  const ziele = orteDerProbe.map((name) => S.game.navi.targets.find((t) => t.name === name));
+  for (let i = 0; i < folgenProStream; i++) {
+    const ziel = ziele[(start + i) % ziele.length];
+    S.ruhe();
+    S.game.startBrunnenTV(ziel, { kind: 'stadt', place: ziel.place });
+    const tv = S.game.tv;
+    S.game.brunnenMegafon(tv);
+    paare.add(`${tv.n}/${tv.place}`);
+    if (tv.kamera) regeln++;
+    S.game.endBrunnenTV();
+  }
+}
+ok(paare.size === folgenProStream * orteDerProbe.length, `Nur ${paare.size} verschiedene Paare aus Nummer und Ort`);
+ok(regeln > 0 && regeln / paare.size < 0.04, `Kamera-Gag bei ${regeln} von ${paare.size} Eröffnungen`);
 
 // Die echte Stimme spricht länger als geschätzt (Audit 11, Befund F1, 18.12.2026): Die Regel beginnt dann erst nach
 // SCHNITT[1] − KAMERA.nach, und nur das min in ziel.js (die Regel zieht den Schnitt nur vor) hält den Schnitt bei
@@ -319,5 +340,5 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
   ok(/if \(fin\) r\.plan = \{ \.\.\.FINALE_PLAN \}/.test(tvSrc), 'scenes/tv.js: Staffelfinale nicht mit FINALE_PLAN');
 }
 
-console.log(`kamera: ${checks - fails}/${checks} Prüfungen ok · Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen (dazu ${zaehl.spaet} mit langsamer Stimme) · Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild (längstens ${(zaehl.schnitt.at(-1) ?? 0).toFixed(2)} s)`);
+console.log(`kamera: ${checks - fails}/${checks} Prüfungen ok · Kamera-Gag bei ${regeln} von ${paare.size} Eröffnungen, in ${zaehl.regel} von ${zaehl.folgen} vollständigen Folgen (dazu ${zaehl.spaet} mit langsamer Stimme) · Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild (längstens ${(zaehl.schnitt.at(-1) ?? 0).toFixed(2)} s)`);
 if (fails) process.exit(1);
