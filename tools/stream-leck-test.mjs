@@ -541,6 +541,7 @@ const RESET_FREI = [
   ['WorldNavi.list', 'Zwischenspeicher der Gebotsziele: WorldNavi.reset leert listKey, candidates() rechnet die Liste vor dem ersten Lesen neu (wie in BLEIBT)'],
   ['Player.mayR', 'Player.update schreibt es am Anfang jedes Bilds aus env.reverse, bevor reverseStep es liest (wie in BLEIBT)'],
   ['SteerControl.cancelT', 'Zeit des letzten Abbruch-Tipps, gelesen nur zusammen mit lc.back und gleich pressT; reset setzt lc = null und pressT = −1e9'],
+  ['Lava.T', 'so lange zählt die Stimme dieses Geräts bis null (gemessen): Sie gehört zum Gerät, nicht zum Stream, und ohne Ton bleibt es bei LAVA.T'],
   ['Trip', 'die Fahrt baut die Welt je Stream neu (world/xxl/world.js reset: new Trip)'],
 ];
 const SRC_GAME = new URL('../src/game/', import.meta.url);

@@ -5,28 +5,39 @@
 // ist Lava in 10, 9, 8 …“.
 //
 // Im Spiel kauft ein Zuschauer die Sprachdurchsage, sobald eine Brücke so voraus liegt, dass Mini Adam sie in zehn
-// Sekunden erreichen kann (bridgeplan.js: die Brücken der Fahrt über Flüsse). Mit der Durchsage läuft am Rand der
-// Countdown (die Zeile der Spontan-Wette, ui.wette); bei null muss der Wagen auf einer Brücke sein. Geschafft: Der
-// Chat jubelt, und der Käufer legt etwas drauf. Sonst: „Lava!“ im Chat. Eigener Zufall je Stream (mulberry32): Der
-// Stream verläuft sonst wie ohne Lava.
-import { viewerNameAt } from '../data.js';
+// Sekunden erreichen kann (bridgeplan.js: die Brücken der Fahrt über Flüsse). Sie zählt bis null, am Rand steht dieselbe
+// Zahl (die Zeile der Spontan-Wette, ui.wette); bei null muss der Wagen auf einer Brücke sein. Geschafft: Mini Adam atmet
+// auf, der Chat jubelt, und der Käufer legt etwas drauf. Sonst: „Ihr habt verloren!“, wie 2018 zehn Sekunden nach „Der
+// Boden ist Lava!“ (https://youtu.be/w3pM--t_NQc?t=261). (Der Eigentümer, 24.12.2026: „Es kommt die Ansage "Der Boden ist
+// Lava", es wird nicht ganz heruntergezählt, aber eine Auflösung gibt es nicht“. Bis dahin endete sie nach „acht …“, und
+// wie es ausging, stand nur am Rand und im Chat.) Eigener Zufall je Stream (mulberry32): Der Stream verläuft sonst wie
+// ohne Lava.
+import { VOICES, viewerNameAt } from '../data.js';
 import { fmtEuro } from '../util.js';
 import { folge } from '../zufall.js';
 import { DS } from './durchsagen.js';
 import { bridgesOf } from '../world/xxl/bridgeplan.js';
 
 /**
- * first/gap: Sekunden bis zur ersten Lava eines Streams und zwischen zweien (frühestens), T: der Countdown, voice: wer
+ * first/gap: Sekunden bis zur ersten Lava eines Streams und zwischen zweien (frühestens), T: der Countdown, von der ersten
+ * Silbe der Durchsage bis null (hört man die Stimme, ist null, wenn sie ausgeredet hat, zwischen min und max Sekunden;
+ * so lange, wie sie gebraucht hat, rechnet dann der nächste: Lava.T),
+ * vor: so lange spricht sie bis „zehn“, frist: so lange darf die Auflösung auf einen Satz warten, der schon läuft, voice: wer
  * die Durchsage spricht (Brüll-William), bonus: so viel legt der Käufer drauf, wenn Mini Adam es schafft (Euro), kmh:
  * so schnell muss der Wagen mindestens fahren, reach: so viel schneller oder langsamer als jetzt darf er werden müssen
  * (Anteil des Tempos), retry: so lange wartet die nächste Prüfung, wenn gerade keine Brücke passt, ahead: in so vielen
  * Sekunden muss die nächste Brücke kommen, damit jemand die Durchsage kauft, start: sie spricht, sobald die Brücke
  * beim jetzigen Tempo in T × start Sekunden beginnt (und es still ist: quiet Sekunden nach der letzten Stimme statt DS.quiet).
  */
-export const LAVA = { first: [240, 420], gap: [420, 720], T: 10, voice: 'william', bonus: [5, 10], kmh: 40, reach: [0.55, 1.35], retry: 3, ahead: [14, 40], start: 1.0, quiet: 0 };
+export const LAVA = { first: [240, 420], gap: [420, 720], T: 10, min: 5, max: 18, vor: 2, frist: 15, voice: 'william', bonus: [5, 10], kmh: 40, reach: [0.55, 1.35], retry: 3, ahead: [14, 40], start: 1.0, quiet: 0 };
 
 export const LAVA_TEXTE = {
-  durchsage: 'Achtung, der Boden ist Lava in zehn, neun, acht …',
+  // (mit Ausrufezeichen: Nach jeder Zahl holt die Stimme Luft, so zählt sie etwa im Sekundentakt)
+  durchsage: 'Achtung, der Boden ist Lava in zehn! Neun! Acht! Sieben! Sechs! Fünf! Vier! Drei! Zwei! Eins! Null!',
+  // die Auflösung, gesprochen gleich nach null: Mini Adam (Malente 2018, auf einer Brücke: lwxJ23KDycI?t=729) oder
+  // Brüll-William (w3pM--t_NQc?t=271)
+  gerettet: ['Oh, geschafft! Da hab ich noch mal Glück gehabt.', 'Geschafft! Auf der Brücke ist keine Lava.'],
+  verloren: ['Lava! Ihr habt verloren!', 'Nicht auf der Brücke! Ihr habt verloren!'],
   zeile: '🌋 Der Boden ist Lava! Bei null auf einer Brücke sein',
   // (die Zitate: Videokennung und Sekunde im Wissensarchiv)
   start: ['Boden ist Lava! 🌋', 'Schnell auf die Brücke! 🌉', 'LAVA-ALARM 🔥', 'Zehn, neun, acht … 😱',
@@ -43,7 +54,6 @@ export const LAVA_TEXTE = {
     '„Gilt das?“ Die Brücke gilt! 🌉', // s-PawEX72hw?t=6453
   ],
   lava: ['LAVA! 🌋', 'Zu spät, Lava! 🔥', 'Boden ist Lava, und Mini Adam steht drin 😂', 'Fünf, vier, drei, zwei, eins, null … Lava! 🌋',
-    'Brüll-William: „Ihr habt verloren!“ 🌋📢', // w3pM--t_NQc?t=271
     '„Verloren, verloren, verloren. Ich hoffe, du bist gut versichert.“ 🌋😂', // WR8rOduG4tA?t=582
     '„Ach Leute, warum macht ihr so etwas?“ 🌋😂', // RaxZ46YXOaU?t=5864
     '„Oh nee, das gilt nicht, das geht nicht.“ 🌋😂', // f1jqNVUH5Co?t=3798
@@ -55,13 +65,14 @@ export class Lava {
   /** g: das Spiel (Game). */
   constructor(g) {
     this.g = g;
+    this.T = LAVA.T; // so lange zählt die Stimme dieses Geräts bis null (vorbei)
     this.reset(1);
   }
 
   /** Neuer Stream: keine Lava, die erste frühestens nach LAVA.first Sekunden. */
   reset(seed) {
     this.rnd = folge(seed >>> 0);
-    this.on = null; // { end, name } während des Countdowns
+    this.on = null; // { start, satz, name } während des Countdowns (satz: die Durchsage, wenn man sie hört, sonst null)
     this.waiting = false; // gekauft, die Durchsage wartet auf ihre Lücke
     this.next = this.between(LAVA.first[0], LAVA.first[1]);
     this.n = Math.floor(this.rnd() * 1000);
@@ -109,7 +120,7 @@ export class Lava {
     const g = this.g;
     const v = g.player.speed;
     const tr = g.world.trip();
-    const t = LAVA.T + lead;
+    const t = this.T + lead;
     return this.bridges(v * t * LAVA.reach[1] + 400).some((b) => b.c0 - tr.s > 40 && (b.c0 - tr.s) / t <= v * LAVA.reach[1] && (b.c1 - tr.s) / t >= v * LAVA.reach[0]);
   }
 
@@ -143,9 +154,9 @@ export class Lava {
     if (this.waiting || g.t < this.next) return;
     // (die Brücke muss so weit weg sein, dass bis zu ihrem Countdown die letzte Durchsage DS.min her ist)
     const tb = this.nextBridge();
-    const reach = tb - LAVA.T * LAVA.reach[1];
+    const reach = tb - this.T * LAVA.reach[1];
     // (und das Ziel so weit, dass nach dem Countdown noch eine Minute Fahrt bleibt: quiet)
-    const goal = g.navi.target ? g.navi.driveSecs() - tb - LAVA.T : Infinity;
+    const goal = g.navi.target ? g.navi.driveSecs() - tb - this.T : Infinity;
     // (nicht, solange eine andere Durchsage außer der Reihe wartet, ds.extra: Lava hielte ihr die Lücke zu, bis sie
     // bezahlt und ungehört verfällt – die Hymne am Ortsschild)
     if (!this.quiet() || g.ds.extra || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min || goal < 60) {
@@ -163,20 +174,22 @@ export class Lava {
       wait,
       hold: wait,
       // (sie spricht, wenn der Wagen die Brücke beim jetzigen Tempo knapp nach null erreicht: Ein bisschen Gas genügt)
-      ready: () => this.nextBridge() <= LAVA.T * LAVA.start && this.reachable(),
+      ready: () => this.nextBridge() <= this.T * LAVA.start && this.reachable(),
       // (ihr Moment ist kurz – bei Tempo 140 wenige Sekunden: Nach OMI und den Navi-Ansagen genügt eine kurze Pause)
       quiet: LAVA.quiet,
+      // (nach ihrer Länge geschätzt wäre sie nach gut sechs Sekunden fertig, und das Studio redete in den Countdown)
+      dauer: this.T,
       still: () => this.quiet() && this.nextBridge() < Infinity,
-      done: () => this.start(name),
+      done: (d, satz) => this.start(name, satz),
     });
     g.later(wait + 1, () => (this.waiting = false));
   }
 
-  /** Die Durchsage spricht: Ab jetzt läuft der Countdown am Rand. */
-  start(name) {
+  /** Die Durchsage spricht (satz: extraDurchsage item): Ab jetzt läuft der Countdown am Rand. */
+  start(name, satz = null) {
     const g = this.g;
     this.waiting = false;
-    this.on = { end: g.t + LAVA.T, name };
+    this.on = { start: g.t, satz: g.speech.hoerbar === true ? satz : null, name };
     this.stats.started++;
     // (bezahlt wird, was zu hören ist: Kommt die Brücke nicht in Reichweite, bevor es still ist, entfällt der Kauf)
     g.donate(name, g.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
@@ -184,7 +197,33 @@ export class Lava {
     this.row();
   }
 
-  /** Die Zeile am Rand: Restzeit und Stand des Countdowns. */
+  /**
+   * Ist die Durchsage bei null? Hört man sie, dann, wenn sie ausgeredet hat – jede Stimme zählt verschieden schnell –,
+   * spätestens nach LAVA.max Sekunden. Sonst (kein Ton, oder sie brach ab) nach T.
+   */
+  vorbei() {
+    const L = this.on;
+    const t = this.g.t - L.start;
+    if (L.satz && (L.satz.dropped || (L.satz.ended && t < LAVA.min))) L.satz = null;
+    if (!L.satz) return t >= this.T;
+    if (L.satz.ended) this.T = t;
+    return L.satz.ended || t >= LAVA.max;
+  }
+
+  /**
+   * Die Zahl, bei der die Durchsage gerade ist (10 … 0). Meldet die Stimme ihre Wörter (speech.js bisher), stimmt sie aufs
+   * Wort, sonst nach der Uhr. Null steht erst da, wenn die Stimme es sagt.
+   */
+  zahl() {
+    const { g, on: L } = this;
+    const bisher = L.satz ? g.speech.bisher(LAVA_TEXTE.durchsage) : null;
+    if (bisher !== null) return Math.max(0, 10 - bisher.split('!').length + 1);
+    // (−1e-6: LAVA.vor + n Schritte sind in Fließkomma manchmal ein Haar zu viel)
+    const n = 10 - Math.floor((g.t - L.start - LAVA.vor) / ((this.T - LAVA.vor) / 11) - 1e-6);
+    return Math.min(10, Math.max(L.satz ? 1 : 0, n));
+  }
+
+  /** Die Zeile am Rand: die Zahl, bei der die Durchsage ist (nie wieder eine höhere). */
   row() {
     const g = this.g;
     if (!this.on) {
@@ -192,12 +231,34 @@ export class Lava {
       g.ui.wette(null);
       return;
     }
-    // (−1e-6: end ist g.t + 10 in Fließkomma, und (t + 10) − t ist manchmal 10,000000000002 – dann stand am Rand ein Bild
-    // lang 11; gefunden von der Gegenprobe der CI-Prüfung vom 08.12.2026)
-    const left = Math.max(0, Math.ceil(this.on.end - g.t - 1e-6));
+    const left = Math.min(this.zahl(), this.shown?.left ?? 10);
     if (this.shown && this.shown.left === left) return;
-    this.shown = { text: LAVA_TEXTE.zeile, progress: 1 - (this.on.end - g.t) / LAVA.T, left };
+    this.shown = { text: LAVA_TEXTE.zeile, progress: 1 - left / 10, left, bis: String(left) };
     g.ui.wette(this.shown);
+  }
+
+  /**
+   * Die Auflösung, laut: Sie gehört zum Countdown und kommt deshalb vor allem, was in ihm auflief (speech.js gleich). In
+   * einer Szene entfällt sie.
+   */
+  sagt(voice, liste, name) {
+    const g = this.g;
+    const text = liste[(this.stats.started - 1) % liste.length];
+    let line = null;
+    const dur = g.speech.say(text, voice, {
+      gleich: true,
+      priority: true,
+      stale: LAVA.frist,
+      wortlaut: () => (g.tv || g.charging || g.automat ? null : text),
+      onStart: (d) => {
+        g.voiceUntil = Math.max(g.voiceUntil, g.t + d + DS.quiet);
+        line = voice === 'adam' ? g.ui.adam(text, d + 0.8) : g.ui.durchsage(VOICES[voice].label, text, d + 1, name);
+      },
+      onDrop: () => {
+        if (line) line.t = 0;
+      },
+    });
+    g.voiceUntil = Math.max(g.voiceUntil, g.t + dur + DS.quiet);
   }
 
   /** Während des Countdowns: bei null die Wertung (eine Szene dazwischen bricht ihn ab). */
@@ -212,11 +273,12 @@ export class Lava {
       else this.row();
       return;
     }
-    if (g.t < L.end) return this.row();
+    if (!this.vorbei()) return this.row();
     this.on = null;
     this.row();
     if (this.onBridge()) {
       this.stats.won++;
+      this.sagt('adam', LAVA_TEXTE.gerettet, L.name);
       const bonus = 5 * Math.round(this.between(LAVA.bonus[0], LAVA.bonus[1]) / 5);
       g.ui.toast(`🌉 Keine Lava! ${L.name} legt ${fmtEuro(bonus)} drauf`, 'good', 'lava');
       g.burst(LAVA_TEXTE.geschafft, 3, 2);
@@ -225,6 +287,7 @@ export class Lava {
       g.laterGeld(1.2, bonus, () => g.donate(L.name, bonus, '', { label: 'Aktionen', line: `${L.name} hat ${fmtEuro(bonus)} gespendet: ${LAVA_TEXTE.jubel}!` }));
     } else {
       this.stats.lost++;
+      this.sagt(LAVA.voice, LAVA_TEXTE.verloren, L.name);
       g.ui.toast('🌋 Lava! Mini Adam war nicht auf der Brücke', 'info', 'lava');
       g.burst(LAVA_TEXTE.lava, 3, 2);
       g.onMood('startled', 0.6);
