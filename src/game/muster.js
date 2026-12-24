@@ -6,6 +6,7 @@
 // Wann eines kommt, würfelt ein eigener Zufall (mulberry32, je Stream neu gesät) nach gefahrenen Metern.
 import { MUSTER_LINES } from '../data.js';
 import { folge } from '../zufall.js';
+import { FRIST } from './frist.js';
 import { forkBetween } from './baustelle.js';
 
 /**
@@ -155,7 +156,7 @@ export class Verkehrsmuster {
     const g = this.g;
     S.greeted = true;
     this.stats.gruss++;
-    g.ui.toast('⛲ Gruß an den reisenden Brunnen!', 'good', 'schwer');
+    g.ui.toast('⛲ Gruß an den reisenden Brunnen!', 'good', 'schwer', null, FRIST.antwort);
     g.burst(MUSTER_LINES.gruss, 2, 2);
     g.thrill('greet', 'den reisenden Brunnen');
     return true;

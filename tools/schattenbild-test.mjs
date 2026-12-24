@@ -16,6 +16,7 @@ const scene = { matrixWorldAutoUpdate: true, updateMatrixWorld: () => lagen++ };
 const renderer = {
   domElement: { addEventListener: leer },
   shadowMap: { needsUpdate: false },
+  getContext: () => ({ flush: () => log.push('Senden') }),
   setRenderTarget: leer, clearDepth: leer,
   render(s, cam) {
     if (s !== scene) return;
@@ -55,13 +56,13 @@ function pruefe(aufruf, folge) {
   assert.equal(lagen, 1, `Ein Bild rechnet die Lagen der Szene ${lagen}-mal`);
   assert.equal(scene.matrixWorldAutoUpdate, true, 'Nach dem Bild rechnet die Szene ihre Lagen nicht mehr selbst');
 }
-pruefe(() => renderFrame(true), 'Fern Karte Welt');
-pruefe(() => renderFrame(true), 'Fern Karte Spiegel Welt');
+pruefe(() => renderFrame(true), 'Fern Senden Karte Welt');
+pruefe(() => renderFrame(true), 'Fern Senden Karte Spiegel Welt');
 rear.on = true;
-pruefe(() => renderFrame(true), 'Fern Karte R Welt');
-pruefe(() => renderFrame(true), 'Fern Karte Spiegel R Welt');
-pruefe(() => redraw(true), 'Fern Karte Spiegel R Welt');
-pruefe(() => renderFrame(false), 'Fern Karte Welt');
+pruefe(() => renderFrame(true), 'Fern Senden Karte R Welt');
+pruefe(() => renderFrame(true), 'Fern Senden Karte Spiegel R Welt');
+pruefe(() => redraw(true), 'Fern Senden Karte Spiegel R Welt');
+pruefe(() => renderFrame(false), 'Fern Senden Karte Welt');
 quality.shadows = false;
 pruefe(() => redraw(true), 'Fern Spiegel R Welt');
 // auch wenn ein Durchgang scheitert, stehen die Lagen danach nicht still
@@ -95,4 +96,4 @@ pruefe(() => redraw(true), 'Fern Spiegel R Welt');
   kontext.xxl = null;
   assert.deepEqual(bild(0), [0, 0], 'nach dem Regen bleiben Spiegelbilder stehen');
 }
-console.log('Schattenbild: sieben Kamerafolgen mit den Lagen der Szene und die Spiegelbilder bei Regen und danach geprüft.');
+console.log('Schattenbild: Versand zwischen den Karten, sieben Kamerafolgen mit den Lagen der Szene und die Spiegelbilder bei Regen und danach geprüft.');

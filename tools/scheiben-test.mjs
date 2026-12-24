@@ -8,14 +8,15 @@
 //  2. Eine Scheibe, ein Spiegelbild: Was hinter demselben Glas liegt (Gardine, Rollo, Auslage), gehört zu ihr, und sie hängt
 //     nah wie fern gleich im Rahmen.
 //  3. Das Bild in der Scheibe, gerechnet mit dem Text des Shaders selbst.
-//  4. Nachts: Fenster mit Licht leuchten wie vorher, und neben Rollo und Laibung scheint kein Licht vorbei.
+//  4. Nachts: Fenster mit Licht leuchten wie vorher, und neben Rollo, Gardine und Laibung scheint kein Licht vorbei. Durch
+//     den Stoff vor einer hellen Scheibe scheint es gedämpft und wärmer, vor einer dunklen gar nicht (Teil 22, 23.12.2026).
 import { installDom } from './lib/fakedom.mjs';
 import { bildVon, rechner } from './lib/glsl.mjs';
 
 installDom();
 const THREE = await import('three');
 const { W, CLOUD, sunUniforms } = await import('../src/curve.js');
-const { Bau, FENSTER_U, PAL, SCHEIBE, cityCore, mix } = await import('../src/world/kit/citycore.js');
+const { Bau, FENSTER_U, PAL, SCHEIBE, SCHEIN_U, cityCore, mix } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { CAR_TYPES } = await import('../src/models/autotypen.js');
 const { TEIL, paletteLesen } = await import('../src/models/fernform.js');
@@ -74,6 +75,7 @@ const innen = (e, m) => {
   const quer = []; // ein Schild, das in die Zeilen des Glases ragt
   const gemischt = []; // hinter einer Scheibe hängt etwas anders als sie
   const vorbei = []; // Licht neben Rollo oder Laibung
+  const spalt = []; // ein schmaler Streifen Licht zwischen dem Rahmen und dem, was vor der Scheibe hängt
   const weg = []; // nah spiegelt das Haus, fern nicht (oder umgekehrt)
   const kippt = []; // dieselbe Scheibe hängt fern anders im Rahmen als nah: Beim Wechsel spränge ihr Bild
   let paare = 0;
@@ -137,6 +139,23 @@ const innen = (e, m) => {
               }
             }
           }
+          // Und reicht etwas vor einer hellen Scheibe nur fast bis an ihren Rand, bleibt dort ein heller Strich, aus der
+          // Ferne eine Reihe von Punkten (neben jeder Gardine 1 cm, 23.12.2026). Ab 3 cm ist es ein gewollter Streifen
+          for (const h of E) {
+            if (!h.d.glas || !h.d.licht) continue;
+            const davor = E.filter((o) => o.t > h.t + 0.0005 && o.t < h.t + 0.05 && o.s1 > h.s0 && o.s0 < h.s1 && o.y1 > h.y0 && o.y0 < h.y1);
+            for (const [a0, a1, b0, b1] of [['s0', 's1', 'y0', 'y1'], ['y0', 'y1', 's0', 's1']]) {
+              for (const o of davor) {
+                // (über einer Sprosse im Rundbogen bleibt ein Fleck von wenigen Zentimetern: kein Strich)
+                if (Math.min(o[b1], h[b1]) - Math.max(o[b0], h[b0]) < 0.3) continue;
+                for (const [lo, hi] of [[h[a0], o[a0]], [o[a1], h[a1]]]) {
+                  if (hi - lo < 0.002 || hi - lo > 0.03) continue;
+                  const zu = davor.some((r) => r !== o && r[a0] < lo + 0.002 && r[a1] > hi - 0.002 && Math.min(r[b1], o[b1]) - Math.max(r[b0], o[b0]) > 0.8 * (o[b1] - o[b0]));
+                  if (!zu) spalt.push(wo);
+                }
+              }
+            }
+          }
         }
       }
       if (menge[0] + menge[1] > 1) {
@@ -152,6 +171,7 @@ const innen = (e, m) => {
   ok(paare > 10000 && !kippt.length, `dieselbe Scheibe hängt fern anders im Rahmen als nah (${paare} verglichen), an ${erste(kippt)}`);
   ok(!gemischt.length, `Gardine, Rollo oder Auslage spiegeln anders als ihre Scheibe, an ${erste(gemischt)}`);
   ok(!vorbei.length, `neben Rollo oder Laibung scheint nachts Licht am Rahmen vorbei, an ${erste(vorbei)}`);
+  ok(!spalt.length, `neben Gardine, Rollo oder Laibung bleibt nachts ein Strich Licht, an ${erste(spalt)}`);
   ok(!weg.length, `nah und fern spiegelt verschieden viel, an ${erste(weg)}`);
   // Stehende Wagen haben die Scheiben des Verkehrs: in jeder Form gleich viel Glas, glatt und mit einem Rest Metall
   for (const typ of [...Object.keys(CAR_TYPES), 'lkw']) {
@@ -168,6 +188,7 @@ const innen = (e, m) => {
   // gehört zu ihr. Nur die Sprossen stehen davor (mehr als 1 cm)
   const lose = [];
   const fuellungen = new Set();
+  const stoff = { hell: 0, dunkel: 0, falsch: [] }; // Gardinen und Rollos vor einer hellen und vor einer dunklen Scheibe
   for (const lod of [0, 1]) {
     for (const o of [{}, { cross: 0 }, { flat: true }, { shop: true }, { flat: true, shop: true }]) {
       for (let i = 0; i < 40; i++) {
@@ -177,6 +198,11 @@ const innen = (e, m) => {
         const D = dreiecke({ attributes: { position: { array: Float32Array.from(b.G.p) }, uv: { array: Float32Array.from(b.G.uv) }, color: { array: Float32Array.from(b.G.c) } } }).filter((d) => d.n[2] > 0.99);
         const scheibe = D.filter((d) => d.p[0][2] < 0.0155 && glas(...d.uv[0]));
         if (scheibe.reduce((s, d) => s + d.a, 0) < 1.9) lose.push('die Scheibe selbst');
+        const hell = scheibe.some((d) => Math.abs(d.uv[0][0] - FENSTER_U) < 1e-4);
+        // (Gardine und Rollo hängen 4 mm vor der Scheibe, die Auslage im Laden ist ein Schattenriss)
+        const tuch = D.filter((d) => Math.abs(d.p[0][2] - 0.016) < 1e-6);
+        if (tuch.length) stoff[hell && !o.shop ? 'hell' : 'dunkel']++;
+        if (D.some((d) => (Math.abs(d.uv[0][0] - SCHEIN_U) < 1e-4) !== (hell && !o.shop && tuch.includes(d)))) stoff.falsch.push(`${JSON.stringify(o)} Füllung ${b.fensterWahl(i * 0.37, 1)}`);
         for (const d of D) {
           const m = [0, 1].map((k) => (d.p[0][k] + d.p[1][k] + d.p[2][k]) / 3);
           const davor = d.p[0][2] - scheibe[0].p[0][2];
@@ -186,6 +212,7 @@ const innen = (e, m) => {
     }
   }
   ok(fuellungen.size === 7 && !lose.length, `in der Scheibe steht etwas, das nicht spiegelt (${fuellungen.size} Füllungen): ${[...new Set(lose)].slice(0, 5).join(', ')}`);
+  ok(stoff.hell > 10 && stoff.dunkel > 10 && !stoff.falsch.length, `Licht scheint nicht genau durch Gardinen und Rollos vor hellen Scheiben (${stoff.hell} helle, ${stoff.dunkel} dunkle): ${[...new Set(stoff.falsch)].slice(0, 5).join(', ')}`);
 }
 {
   // Welche Farbe Glas ist: die Palette und jede Mischung, in der sie überwiegt
@@ -374,11 +401,18 @@ const innen = (e, m) => {
   const aus = (e, a) => misch({ totalDiffuse: [0.1, 0.1, 0.1], totalEmissiveRadiance: e }, [0.01, 0.01, 0.02, a]);
   ok([0.2, 0.6, 1].every((a) => aus(licht, a).every((v, i) => Math.abs(v - aus([0, 0, 0], a)[i] - licht[i]) < 1e-9)), 'das Spiegelbild dämpft das Licht im Fenster');
   ok(F.indexOf('#include <emissivemap_fragment>') < F.indexOf('vec4 ckBild') && F.indexOf('vec4 ckBild') < F.indexOf('#include <opaque_fragment>'), 'das Spiegelbild steht an der falschen Stelle im Shader');
-  const leuchtet = /uLampe > 0\.0 && ([^{]*)\) \{\s*totalEmissiveRadiance/.exec(F);
-  const an = rechner(`float k() { return ${leuchtet[1]}; }`, 'k');
+  const lampe = /uLampe > 0\.0 && ([^{]*)\) \{\s*vec3 ckLicht = ([^;]+);\s*totalEmissiveRadiance \+= ([^;]+);/.exec(F);
+  ok(lampe, 'das Licht im Fenster kommt nicht ins Bild');
+  const schein = rechner(`vec3 k( vec4 diffuseColor ) { vec3 ckLicht = ${lampe[2]}; if ( ${lampe[1]} ) { return ${lampe[3]}; } return vec3( 0.0 ); }`, 'k');
+  const an = (e) => schein({ uLampe: 1, ...e }, [0.3, 0.3, 0.3, 1])[0] > 0;
   const b = new Bau();
   const flaeche = (o, col = PAL.glass) => { const von = b.G.uv.length; b.G.rect(0, 0, 0, 1, 1, col, o); return b.G.uv.slice(von, von + 2); };
   ok([0, 1, 2, 3, 4, 5, 6, 7].every((k) => an({ vMapUv: flaeche({ licht: true, glas: k }) }) && !an({ vMapUv: flaeche({ glas: k }) })) && an({ vMapUv: flaeche({ licht: true }, PAL.lamp ?? 0xffe0a0) }) && !an({ vMapUv: flaeche({}, PAL.frame) }), 'nicht jede Scheibe mit Licht leuchtet nachts, oder eine ohne tut es');
+  // Stoff davor: ein Viertel bis gut ein Drittel des Lichts, und rötlicher als das der blanken Scheibe
+  for (const k of [0, 3, 7]) {
+    const [scheibe, tuch] = [{ licht: true }, { schein: true }].map((o) => schein({ uLampe: 1, vMapUv: flaeche({ ...o, glas: k }) }, [0.7, 0.7, 0.7, 1]));
+    ok(tuch[0] > 0.25 * scheibe[0] && tuch[0] < 0.45 * scheibe[0] && tuch[1] / tuch[0] < scheibe[1] / scheibe[0] && tuch[2] / tuch[0] < scheibe[2] / scheibe[0], `Stoff vor Licht: ${tuch.map((v) => v.toFixed(2))} gegen ${scheibe.map((v) => v.toFixed(2))} der blanken Scheibe`);
+  }
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

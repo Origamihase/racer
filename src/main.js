@@ -54,6 +54,7 @@ import { Radio } from './radio.js';
 import { WAVE } from './game/wave.js';
 import { CHASSIS } from './game/chassis.js';
 import { Fahrbahn } from './game/fahrbahn.js';
+import { FRIST } from './game/frist.js';
 import { bridgesOf } from './world/xxl/bridges.js';
 import { Pickups } from './game/pickups.js';
 import { zweiklang } from './game/studio.js';
@@ -460,7 +461,8 @@ const uiFacade = {
   reset: () => ui.reset(),
   chat: (m) => ui.chat(m && typeof m.text === 'string' ? { ...m, text: seiten(m.text) } : m),
   // parts: eine Zeile in Teilen ([Text, Klasse]), etwa die Zeile der Runde mit Einnahmen grün und Reparatur rot
-  toast: (t, k, key, parts) => ui.toast(seiten(t), k, key, parts),
+  // gilt: Er gilt nur jetzt (game/frist.js FRIST)
+  toast: (t, k, key, parts, gilt) => ui.toast(seiten(t), k, key, parts, gilt),
   dropKey: (key) => ui.dropKey(key),
   noticeBusy: () => ui.noticeBusy(),
   naviNews: () => ui.naviNews(),
@@ -1189,7 +1191,7 @@ function step(dt, { render = true, t } = {}) {
     settings.sound = !settings.sound;
     applySettings('sound');
     tabs.write();
-    ui.toast(settings.sound ? '🔊 Ton an' : '🔇 Ton aus', 'info');
+    ui.toast(settings.sound ? '🔊 Ton an' : '🔇 Ton aus', 'info', 'ton', null, FRIST.antwort);
     menus.refresh('settings');
   }
   if (input.take('radio')) radioCycle();
@@ -1897,7 +1899,7 @@ function radioCycle() {
   const live = game.running && !paused;
   const abspann = imAbspann();
   const S = radio.cycle({ cue: live || abspann });
-  ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio');
+  ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio', null, FRIST.antwort);
   const tuned = radio.tuned;
   if (game.running) game.onRadio(S && S.id, live ? () => radio.release(tuned) : null, { ansage: live, tuned });
   else if (abspann) abspannAnsage(S && S.id, () => radio.release(tuned), tuned);

@@ -19,6 +19,7 @@ const MP = await import('../src/world/kit/modellstadt-plan.js');
 const { NAMEN } = await import('../src/world/kit/modellstadt-schrift.js');
 const { STAMM } = await import('../src/data.js');
 const { DISCORD_ANTWORTEN, DISCORD_HERZEN } = await import('../src/data-discord.js');
+const { DiscordFans } = await import('../src/game/discordfans.js');
 const { folgeTexte } = await import('../src/game/brunnentexte.js');
 const { applyZustand } = await import('../src/world/kit/brunnen-zustand.js');
 const { wertungFor } = await import('../src/game/wertung.js');
@@ -145,7 +146,14 @@ const abstand = (fp, x, z) => {
 };
 const weg = MP.bahnWeg(len);
 const gleis = Array.from({ length: Math.ceil(weg.len) + 1 }, (_, i) => weg.at(Math.min(i, weg.len)));
-const fans = [...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap((a) => [a.name, ...(a.antwort ? [a.antwort.name] : [])])];
+// Wer im Spiel vorbeischaut (discordfans.js), nicht wer in den Listen steht: Am 23.12.2026 kamen acht Fans in einer neuen
+// Liste dazu, und keiner von ihnen hatte eine Straße.
+const fans = new Set();
+for (let saat = 1; saat <= 200; saat++) {
+  const d = new DiscordFans({ later() {} });
+  d.reset(saat);
+  for (const f of d.here) fans.add(f.name);
+}
 const zahl = { plaene: 0, szenen: 0, schilder: 0 };
 for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) {
   const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 5000, s1: 5000 + len, spotS: 5000 + u, ...(saeule ? { postAt: postAt(p.i, len, u) } : {}) });
@@ -203,7 +211,8 @@ for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) {
   ok(!hinterBaum.length, `${where}: vor dem Schild ${hinterBaum.map((t) => t.text).join(', ')} steht ein Baum`);
   // alle Discord-Fans haben eine Straße, gleich nach den Stammgästen
   const namen = M.zuschauerStrassen(schilder.length);
-  ok(fans.every((f) => namen.findIndex((n) => n.name === f) >= STAMM.length && namen.findIndex((n) => n.name === f) < STAMM.length + M.FANS.length), `${where}: ein Discord-Fan ohne eigene Straße`);
+  const ohne = [...fans].filter((f) => !namen.slice(STAMM.length, STAMM.length + fans.size).some((n) => n.name === f));
+  ok(!ohne.length, `${where}: ohne eigene Straße: ${ohne.join(', ')}`);
   ok(namen.every((n, i) => n.strasse === schilder[i].text), `${where}: Schild und Name passen nicht zusammen`);
 
   // „Zahlreiche Wegweiser weisen den Weg zum nächsten Wegweiser“: immer abwechselnd, der Pfeil zeigt zum nächsten hinüber
@@ -222,7 +231,10 @@ for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) {
     ok(!wand.length, `${where}: bei ${v} m verdeckt ${wand.map((h) => h.name).join(', ')} das Gesicht des großen Mini Adam`);
   }
 }
-ok(M.FANS.length === new Set(fans).size && M.FANS.length >= 15, `${M.FANS.length} Discord-Fans mit Straße`);
+ok(M.FANS.length === fans.size && fans.size >= 23, `${M.FANS.length} Discord-Fans mit Straße, ${fans.size} im Spiel`);
+// Wer schon eine Straße hatte, behält sie, und jeder Name ist auf jedem Gerät lesbar (𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 steht dort als „Nocthoris-Straße“)
+ok(M.FANS.slice(0, 15).join() === [...new Set([...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap((a) => [a.name, ...(a.antwort ? [a.antwort.name] : [])])])].join(), 'Ein neuer Fan verschiebt die Straßen der anderen');
+for (const s of M.strassenNamen(NAMEN)) ok(/^[A-Za-zÄÖÜäöüß0-9-]+$/.test(s) && /^[A-ZÄÖÜ]/.test(s), `Straßenschild „${s}“: Zeichen, die nicht jede Schrift hat`);
 
 // --- Der Weg der Hochbahn: ohne Sprung und ohne Knick, die Richtung stimmt, hoch genug über der Straße -----------------
 for (const l of [600, len]) {

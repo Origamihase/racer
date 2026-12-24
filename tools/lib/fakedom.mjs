@@ -78,12 +78,13 @@ export function installDom() {
 
 const NULL_RECT = { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 };
 
-/** Ein Glied eines Wählers ('div', '.a.b', '*', mit :not(…), [attr], [data-x="v"], [type=range]) als { tag, cls, not, attr }. */
+/** Ein Glied eines Wählers ('div', '#a', '.a.b', '*', mit :not(…), [attr], [data-x="v"], [type=range]) als { tag, id, cls, not, attr }. */
 function glied(s) {
-  const g = { tag: '', cls: [], not: [], attr: [] };
+  const g = { tag: '', id: '', cls: [], not: [], attr: [] };
   const rest = s
     .replace(/:not\(([^)]*)\)/g, (m, innen) => (g.not.push(glied(innen)), ''))
-    .replace(/\[([\w-]+)(?:=("?)([^"\]]*)\2)?\]/g, (m, name, q, v) => (g.attr.push({ name, v }), ''));
+    .replace(/\[([\w-]+)(?:=("?)([^"\]]*)\2)?\]/g, (m, name, q, v) => (g.attr.push({ name, v }), ''))
+    .replace(/#([\w-]+)/, (m, id) => ((g.id = id), ''));
   const m = /^([a-z*][a-z0-9]*)?((?:\.[\w-]+)*)$/i.exec(rest);
   if (!m) throw new Error('fakedom: Wähler nicht verstanden: ' + s);
   g.tag = m[1] || '';
@@ -97,7 +98,7 @@ const attrWert = (n, name) => {
   if (name.startsWith('data-')) return n.dataset[name.slice(5).replace(/-(\w)/g, (m, c) => c.toUpperCase())];
   return n.attrs[name];
 };
-const passt = (n, g) => (!g.tag || g.tag === '*' || g.tag === n.tag) && g.cls.every((c) => n.classList.contains(c)) && !g.not.some((x) => passt(n, x))
+const passt = (n, g) => (!g.tag || g.tag === '*' || g.tag === n.tag) && (!g.id || g.id === n.id) && g.cls.every((c) => n.classList.contains(c)) && !g.not.some((x) => passt(n, x))
   && g.attr.every(({ name, v }) => (v === undefined ? attrWert(n, name) !== undefined : String(attrWert(n, name)) === v));
 /** Wählerliste ('a, b > c, d e') als Listen von Schritten { comb: ' ' | '>', g }. */
 function waehler(sel) {

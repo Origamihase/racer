@@ -177,6 +177,7 @@ function fakeGame(secs, { gate = true } = {}) {
     player: { s: 0, speed: 0, kmh: 0 },
     fits: () => true,
     world: { trip: () => ({ cur: { sections: secs }, section: { kind: 'ab' } }) },
+    navi: { target: null, stopping: null, inTown: false },
     ui: { chat: (m) => g.chat.push({ t: g.t, ...m }), toast() {} },
     audio: { pling() {} },
     cockpit: {},
@@ -444,6 +445,34 @@ function fakeGame(secs, { gate = true } = {}) {
   // der zweite Tracker sich meldet (der trifft immer und wartet danach am längsten), und meistens trifft er. (Vorher
   // stand hier „mindestens dreimal in 2 × 40 min“: eine Glückszahl, mit Rüttel 2 waren es am 22.12.2026 zwei von sechs.)
   ok(wuerfe >= gelegenheiten && TRACKER.geo > 0.5 && geo >= 1, `Geo-Tracker ${geo}× in 2 × 40 min, gewürfelt ${wuerfe}× bei ${gelegenheiten} Gelegenheiten`);
+  // Im Zielort kommt der Ort dahinter nicht „gleich“: Erst hält der Wagen am Brunnen, und das nächste Gebot führt vielleicht
+  // ganz woandershin (Code-Audit 11 R72-A2, 23.12.2026: Am Brunnen in Valletta hieß es „Mdina kommt gleich 👀“). Auf der
+  // Fahrt nach Valletta liegen erst Mellieha und Mdina am Weg und hinter dem Brunnen in Reichweite wieder Mdina. Überall
+  // sonst ist der nächste Ort voraus der gemeinte, auch in einem Ort auf dem Weg und wieder ab der Folge.
+  const [von, nach] = ['Mdina', 'Valletta'].map((name) => places.findIndex((p) => p.name === name));
+  const fahrt = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, start: places[von].node, place: von });
+  const { game: spiel, trip, p: wagen } = fahrt;
+  const nv = spiel.navi;
+  const bilder = { ziel: 0, brunnen: 0, durch: 0, danach: 0 };
+  let folge = false;
+  for (let i = 0; i < 30 * 600 && bilder.danach < 30; i++) {
+    // (das Ziel steht fest: Jedes Gebot des Chats wird gleich wieder überboten)
+    if (!folge && !nv.stopping && nv.target?.place !== nach) nv.overbid(wagen.s, 'Prüfstand', 10, nv.targets.find((t) => t.place === nach));
+    fahrt.step(fahrt.DT);
+    folge ||= !!spiel.tv;
+    const voraus = trip.cur.sections.find((c) => c.kind === 'stadt' && c.s0 > wagen.s && c.s0 - wagen.s <= TRACKER.near);
+    const ort = trip.section.kind === 'stadt' ? trip.section.place : -1;
+    const amZiel = ort === nach && !folge;
+    const next = spiel.gags.nextTown();
+    const soll = amZiel || !voraus ? null : voraus;
+    ok((next?.sec ?? null) === soll, `Fahrt nach Valletta, ${spiel.t.toFixed(1)} s (${ort < 0 ? 'zwischen zwei Orten' : places[ort].name}${folge ? ', nach der Folge' : ''}): gleich kommt ${next ? next.name : 'nichts'}, erwartet ${soll ? places[soll.place].name : 'nichts'}`);
+    ok(FACTS.gleich(spiel) === !!next, `Fahrt nach Valletta, ${spiel.t.toFixed(1)} s: das Stichwort gleich passt nicht zum Geo-Tracker`);
+    if (!voraus) continue;
+    if (amZiel) bilder[nv.stopping ? 'brunnen' : 'ziel']++;
+    else if (folge && !spiel.tv) bilder.danach++;
+    else if (ort >= 0) bilder.durch++;
+  }
+  ok(bilder.ziel + bilder.brunnen >= 10 && bilder.durch >= 30 && bilder.danach >= 30, `Fahrt nach Valletta: zu wenig gesehen (${JSON.stringify(bilder)})`);
   ok(/' · Quelle: ' \+ GAGS\.tracker\.seite/.test(read('src/ui/menus.js')), 'menus.js: die Einschaltquote nennt das Glotzometer nicht');
   console.log(`  Tracker: ${geo} Meldungen des Geo-Trackers auf ${wuerfe} Würfe (immer der nächste Ort voraus; ${gelegenheiten} bei jeder Gelegenheit), ${glotz} des ${T.seite} (immer die Zuschauerzahl) in 2 × 40 min`);
 }
