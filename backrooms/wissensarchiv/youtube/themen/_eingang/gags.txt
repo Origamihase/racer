@@ -607,10 +607,10 @@ raFqj8-ygZ0|2017-04-13|11:48|Gag|„Der Chat liebt Kinderspenden.“ – Wortspi
 raFqj8-ygZ0|2017-04-13|12:34|Gag|Gerücht, Adam bestelle in anderen Streams Essen; Adam: „Es darf auch keiner wissen, dass ich Marco heiße.“ – „Oder Horst.“ 1:07:26 Chat freut sich, Adam „auch mal essen zu sehen, wo du sonst immer Essen schickst“ – Adam: „Das erste Mal, dass ich selber mein eigenes Essen esse, was ich bestelle.“
 raFqj8-ygZ0|2017-04-13|13:02|Gag|Vorwerk-Laden: Adam will Staubsauger für sein „180-Quadratmeter-Apartment“ ansehen, marschiert mit Kamera rein und wird abgewiesen.
 raFqj8-ygZ0|2017-04-13|16:17|Gag|Verabschiedung „Tschüss, du Betrüger“: Chat fragt, warum Adam es nicht mehr sagt; „polarisiert“; Chatter: „komplett bescheuert, versteht keiner“. 22:04 Chat bietet 1,23 € dafür, dass Adam in einen Laden geht und „Tschüss, ihr Betrüger“ sagt; 28:46 „Tschüss, du Betrüger.“; 32:56 Diskussion „sexistisch?“, Idee „Copyright bei Stefan Raab“ dranhängen; 34:17 „Tschüss, du Betrüger. Ah, wieder verkackt“; 49:03 „Tschüss. Betrüger.“; 1:06:31 bei Curry 24: „Da sage ich nachher tschüss zu Betrüger. Betrügerin bitte.“; 2:24:43 „ob die wissen, was Tschüss Betrüger auf Arabisch heißt“.
-raFqj8-ygZ0|2017-04-13|25:14|Gag|Bittersweet: „Hast du nicht letztens noch bei den deutschen Meisterschaften teilgenommen?“; Adam: „ich spül nachher die Geschirrspülmaschine, die ich nach Dresden mitgenommen habe“.
+raFqj8-ygZ0|2017-04-13|25:14|Gag|Bittersweet: „Hast du nicht letztens noch bei den deutschen Meisterschaften teilgenommen?“; Adam zum heruntergefallenen Spielteil: „Ich packe es nachher in die Geschirrspülmaschine, die ich nach Dresden mitgenommen habe“.
 raFqj8-ygZ0|2017-04-13|35:11|Gag|Glasabdeckung über alter Stadtmauer (15. Jh.) am Altmarkt: Adams „Krass“-Reaktion wird wegen Unschärfe wiederholt – „Ich habe das Gefühl, Tom verarscht mich“, „warum habe ich manchmal das Gefühl, Leute wollen mich alle verarschen?“
 raFqj8-ygZ0|2017-04-13|46:29|Gag|Dresdner klingen für Adam „undeutlich“; Chat fragt ständig nach Untertiteln.
-raFqj8-ygZ0|2017-04-13|48:39|Gag|Marcel: „jetzt bin ich laut YouTube … Mini-Adam“ (Hörfehler „Miniame“, unsicher).
+raFqj8-ygZ0|2017-04-13|48:39|Gag|Zuschauer Marcel nach dem Auftritt im Stream: „jetzt bin ich laut YouTube mini-fame“.
 raFqj8-ygZ0|2017-04-13|52:23|Gag|Chat glaubt nicht, dass es live ist; Adam spielt mit: „wir sind ja nicht live, ne?“ (54:40); Verschwörungstheorie, er und Lars seien nie live zusammen, „das müsste man Hoaxilla geben“. 2:57:10 „Live ist live.“ (auch 3:36:27).
 raFqj8-ygZ0|2017-04-13|54:31|Gag|Perückenladen: Adam fragt nach einer „sehr günstigen“ Perücke, ab 300 € – „Ich trage alles.“; 1:44:40 „Du hättest alternativ einfach Perücke kaufen können“.
 raFqj8-ygZ0|2017-04-13|1:00:10|Gag|Adam braucht Milch zum Löschen (Vanille); später bestellt er „sechs Pack Milch, drei Vanille, drei Kakao“ (1:38:24).
@@ -773,7 +773,7 @@ DpMZB71JMDM|2017-04-27|2:41:42|Gag|Tom isst keine Wurst: „bei den 1000 Bratwü
 DpMZB71JMDM|2017-04-27|2:53:46|Gag|Für 50 € bekommt man hier „fast 30 Gläser Cola“
 DpMZB71JMDM|2017-04-27|3:01:43|Gag|„die Leute gucken zu, wie ich esse … ich kann es manchmal selbst nicht erklären, das Konzept“; in Großstädten „springe ich in Pappkartons, aber die Polizei ist noch nicht vorbeigekommen, weil ich schneller bin“
 DpMZB71JMDM|2017-04-27|3:15:04|Gag|Gebot: Mayonnaise auf den Kopf schütten – abgelehnt; „2 € wenn du eine Atombombe baust“ = Spaßgebote ignorieren
-DpMZB71JMDM|2017-04-27|3:36:19|Gag|„ich bin so ein Zwirbelhy“ (Zwirbelwürfe)
+DpMZB71JMDM|2017-04-27|3:36:19|Gag|„ich bin so ein Zwirbelheini“ (Zwirbelwürfe)
 DpMZB71JMDM|2017-04-27|3:52:08|Gag|Chat schlägt anstößige Suche vor; Adam weist das zurück („völlig unnötiger Ausdruck“)
 DpMZB71JMDM|2017-04-27|3:55:56|Gag|„die Leute, die diese Stadt ersteigern, haben VIP-Status; die Zweitmeistbietenden haben leider gar nichts – das ist eine kapitalistische Welt hier bei Skyline TV Live“
 DpMZB71JMDM|2017-04-27|4:00:55|Gag|Kindheitsanekdote: absichtlich in fremde Hotelzimmer gegangen und „aus Versehen“ gesagt; „ist das Windows-Update fertig?“

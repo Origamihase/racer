@@ -4,16 +4,17 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 24.12.2026 umfasst sieben Quellen mit zusammen 45.006 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 24.12.2026 umfasst acht Quellen mit zusammen 45.662 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Alle 623 sind vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 31 lange Aufzeichnungen von 2017/18 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
-  Vom 22. bis 24.12.2026 kam die zweite Lesung dazu: 590 Videos noch einmal von der ersten bis zur letzten Minute, 319 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 12.187 neue Einträge (`paket-70.md` bis `paket-152.md`) und 4.849 Berichtigungen. Die übrigen 33 Videos folgen, sobald Whisper mit ihnen fertig ist.
+  Vom 22. bis 24.12.2026 kam die zweite Lesung dazu: 592 Videos noch einmal von der ersten bis zur letzten Minute, 321 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 12.354 neue Einträge (`paket-70.md` bis `paket-154.md`) und 4.869 Berichtigungen. Die übrigen 31 Videos folgen, sobald Whisper mit ihnen fertig ist.
+- **Interviews, Gastauftritte und Adams Zweitkanal:** 39 Videos von anderen YouTube-Kanälen, 469 Einträge. Darin stehen die 21 Videos auf Adams Zweitkanal und ein Teststream aus dem ICE (`gast/befunde/paket-01.md`), dazu Interviews und Auftritte von 2016 bis 2025, zum Beispiel HPR und Sprechplanet (`paket-02.md`).
 - **Twitch:** Alle 1.018 Clips und 7 VODs von skylinetvlive (2019 bis 2026), abgetippt mit Whisper, 2.374 Einträge (`twitch/befunde/paket-01.md` bis `paket-05.md`, nach Datum geordnet). Am 23.12.2026 ein zweites Mal gelesen: 707 Notizen berichtigt, alle Zitate mit den Abschriften verglichen. Bei 975 Clips steht jetzt der Stream, aus dem sie stammen, bei 304 dieselbe Stelle im YouTube-Video. Ein VOD (1134958247) ist nur für Abonnenten und fehlt.
 - **BrunnenTV-Kanal:** Alle 94 Videos des Kanals @BrunnenTV (2017 bis 2022), abgetippt mit Whisper, 365 Einträge (`brunnentv/befunde.md`), mit einer Auswertung des Formats am Ende.
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt, zusammen 6.062 Einträge. Alle 1.111 Streams der Streamliste haben einen Eintrag, auch die, zu denen das Wiki nur Tag, Ort, Gäste und Zahlen kennt (`wiki/befunde/paket-09.md`). Die Auswertung der Liste steht als Kapitel „SkylineTV LIVE in Zahlen“ in `youtube/themen/adam-und-skylinetv.md`.
 - **Presse:** 41 selbst recherchierte Berichte (dazu der StreamRecorder-Profiltext) und 153 weitere aus Michaels Gemini-Pressespiegel. Bei jedem steht, ob der Link geprüft wurde.
 - **Podcast:** Henke's Corner #72 (funk), die einzige Podcastfolge mit Adam, vollständig ausgewertet und zweimal gelesen, 308 Einträge.
-- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U und vier Videos fremder Kanäle), der Jahresrückblick von Simplicissimus (7HxkY_QPg7U), Knossis Abschiedsstream, sein Erinnerungsvideo „Die besten Momente von Adam & Knossi“ (TpIb4HGHoDU) und Verenas Streams, zusammen 429 Einträge. Alles zu Tod und Trauer ist „[kein Gag]“. Verena erzählt dort freiwillig öffentlich, wie sie und Adam sich kennengelernt haben (TwitchCon Paris 2023, das „Date, das gar kein Date war“, der erste Kuss). Diese Geschichten dürfen laut Michael ins Spiel. Alle Beteiligten haben ihre Geschichten selbst öffentlich erzählt; auf Michaels Wunsch stehen sie hier im Archiv.
+- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U und vier Videos fremder Kanäle), der Jahresrückblick von Simplicissimus (7HxkY_QPg7U), Knossis Abschiedsstream, sein Erinnerungsvideo „Die besten Momente von Adam & Knossi“ (TpIb4HGHoDU) Verenas Streams und das Winter-Event in Bispingen vom Dezember 2026, zusammen 449 Einträge. Alles zu Tod und Trauer ist „[kein Gag]“. Verena erzählt dort freiwillig öffentlich, wie sie und Adam sich kennengelernt haben (TwitchCon Paris 2023, das „Date, das gar kein Date war“, der erste Kuss). Diese Geschichten dürfen laut Michael ins Spiel. Alle Beteiligten haben ihre Geschichten selbst öffentlich erzählt; auf Michaels Wunsch stehen sie hier im Archiv.
 
 Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einzelnen Quellen sind dort vermerkt.
 
@@ -28,6 +29,7 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 | `wiki/befunde/paket-NN.md`, `wiki/seiten.json`, `wiki/pakete.json` | Befunde pro Wiki-Seite, Seitenliste, Lesepakete |
 | `presse/befunde.md` | Presseberichte mit Link, Prüfvermerk und Widersprüchen; `Pressespiegel-Gemini.txt` ist Michaels Vorlage |
 | `podcast/befunde.md` | Henke's Corner #72, Einträge mit Zeitstempel |
+| `gast/befunde/paket-NN.md` | Befunde zu Adams Zweitkanal, zu Interviews und zu Auftritten auf anderen YouTube-Kanälen |
 | `nachrufe/befunde.md`, `nachrufe/paket-NN.md` | Nachrufe, Knossis und Verenas Streams; Trauer nur Wissen, Kennenlern-Geschichten fürs Spiel freigegeben |
 | `twitch/befunde/paket-NN.md` | Befunde zu Twitch-Clips und -VODs von skylinetvlive |
 | `brunnentv/befunde.md`, `brunnentv/liste.txt` | Befunde zu allen 94 Videos des Kanals @BrunnenTV, mit Formatauswertung |

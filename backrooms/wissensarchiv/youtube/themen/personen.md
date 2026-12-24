@@ -110,6 +110,7 @@ Tom kommt aus Berlin, war laut Adam lange bei RTL und war 2017 der feste Kameram
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=803 · an der Kamera: Tom
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=15 · Dominik ersetzt Tom, der sonst „um den halben Erdball“ fahren müsste
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=213 · Tom extra aus Berlin, muss um 22 Uhr den Zug nehmen
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=9705 · Reihen bei Sinsheim, Tom hat von den Bratwürsten nie eine genommen: „weil wir dir nie was abgegeben haben“ – „Du hast es mir angeboten.“ – „Okay, muss ich noch zurückspulen.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=299 · Kamera Tom, Regie Julian (Vertretung für CF)
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9497 · Konstanz, Adam zum Berliner Kameramann: „Das Kostengünstigste ist, wenn wir bei dir drehen.“ … „Dann müsstest du dich gar nicht bewegen.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12470 · Konstanz, eine Begleiterin ist am nächsten Donnerstag auf einem Geburtstag, Tom weiß Rat: „An einem anderen Tag hat sie jetzt einfach mal Geburtstag.“
@@ -318,9 +319,10 @@ SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab
 ### Bittersweet (Marco) – Guide und großzügiger Spender
 Bittersweet ist ein Chat-Name. Er war 2017 Guide in Dresden und ersteigerte „erstmals ein Dorf in der Geschichte von Skyline TV Live“. Er spendet großzügig und sieht das als Hobby („der eine steckt's ins Auto, der andere in Livestream“). Er nennt Adam „Wolke“.
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=24 · Guide Bittersweet bringt als „Expresslieferung“ ein Vier-gewinnt-Spiel
-- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=8013 · Kundenservice, sehr ruhig, aus der Pfalz; Hotline-Rollenspiel mit Adam
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=6175 · Dresden, er übernimmt nach der scharfen Currywurst das Mikrofon: „Adam ist jetzt nur noch Sidekick“ … „Krieg ich dann wenigstens auch die Regie? Nee, krieg ich nicht.“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=11815 · Consultant/Produktmanager; Spenden als Hobby
 - 2017-04-13 · https://youtu.be/-1asxZvU3zA?t=30 · „der im Chat als Bittersweet bekannte Guide“ (Off-Sprecher)
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=12398 · Dresden, er hat das Würfelspiel besorgt, die Anleitung ist schon weggeworfen: „Ich war nur fürs Kaufen zuständig. Von Lesen hast du nichts gesagt.“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=79 · Dorf ersteigert von „bittersweet“
 - 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=259 · magischer Sand gesponsert von Bittersweet, „treuer Zuschauer“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=180 · Bamberg, 31.8.2017, sein Wunschort: „wo CF wohnt, nur ohne CF und ohne Sprachstudio“
@@ -1109,6 +1111,7 @@ Auf Events und Galas trifft Adam viele Prominente, meist in kurzen Interviews. D
 - 2016-05-28 (Upload) · https://youtu.be/YZihvspMOrk?t=1131 · Alessandro, Mathematiker und Guide in Pisa; Chat munkelt, das Treffen sei nicht zufällig
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=7571 · Restaurant „Romasini“: Flyer-Fehler live abgeglichen („mehr Text als Essen“) **[reales Lokal: nur Fakt]**
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=2476 · Straßen-YouTuber „Snape TV“ (2.200 Abos): „Das ist mehr als ich“
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=8013 · Dresden, 13.4.2017, ein sehr ruhiger Mann aus dem Kundenservice schließt sich am Zwinger an und spielt mit Adam einen Anruf in der Hotline durch, bis zur Frage „Ist der Stecker drin?“ – „Moment. Oh, Sie haben recht.“
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=4763 · ein Kamerateam des HR ist zufällig vor Ort, Witz über Adams „skrupelloses Format“
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=7609 · Chatter „Walnussknacker“ zahlt 5,74 €, damit sein Name auf die Pappe kommt
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=2181 · 10 € „Trinkgeld für die nette Bedienung“ von einem „Dietmar Hopp“ (vermutlich Fake-Name)
