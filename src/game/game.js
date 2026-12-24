@@ -392,6 +392,8 @@ export class Game {
     // Zuschauer-Spitze der Statistik daneben. Code-Audit 11 R26-Z2, 19.12.2026: Ein Wert je Schritt verfehlte sie, und der
     // Abspann nannte an der Kurve „Spitze 29.439“, in der Statistik „Zuschauer-Spitze 29.617“)
     this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0, max: 0 };
+    // die Zuschauerzahl der letzten halben Minute, je Sekunde ein Eintrag (stream.js merkeZuschauer): Steht sie gerade?
+    this.pegel = [];
     this.recordShown = false;
     this.lastHorn = -99;
     // die haarscharfen Manöver der letzten MANOEUVRE.window Sekunden (Spielzeit), für die Serie

@@ -1577,7 +1577,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
 }
 
 // --- Stichwort stabil: „Zuschauerzahl steht“ nur, wenn sie seit einer halben Minute steht --------------------------------
-// (Code-Audit 11 R74-A1, 24.12.2026, beim Mitlesen: So etwas schrieb der Chat auch, während sie um ein Fünftel stieg)
+// (Code-Audit 11 R74-A1, 24.12.2026, beim Mitlesen: So etwas schrieb der Chat auch, während sie um ein Fünftel stieg. Die
+// erste Fassung sah dafür in die Einschaltquote: Eine Sekunde mit 2.700 statt 3.500 kannte sie nicht (Durchsicht von Codex
+// an PR 454), und nach einem großen Raid hielt sie minutenlang fünf Prozent weniger je halbe Minute für Stillstand)
 {
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
   const { game: g } = sim;
@@ -1595,15 +1597,29 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const STEHT = new Set(Object.values(DATA.CHAT).filter(Array.isArray).flat().filter((l) => /^\[[^\]]*\bstabil\b/.test(l)).map(untag));
   const { ambient, cheerful, meme } = DATA.CHAT;
   const probe = (was, soll) => {
-    ok(g.fits('[stabil] Zuschauerzahl steht.') === soll, `Stichwort stabil: ${was} gilt es ${soll ? 'nicht' : 'trotzdem'} (${g.quote.v.slice(-6).join(' ')} · ${Math.round(g.viewers)})`);
+    ok(g.fits('[stabil] Zuschauerzahl steht.') === soll, `Stichwort stabil: ${was} gilt es ${soll ? 'nicht' : 'trotzdem'} (${g.pegel.map((p) => Math.round(p.erste)).join(' ')} · ${Math.round(g.viewers)})`);
     // (und so zieht es der Chat: Was er dabei über die Zahl sagt, stimmt)
     const sagt = [ambient, cheerful, meme].flatMap((pool) => pool.filter((l) => STEHT.has(untag(l)) && g.fits(l)));
     ok(soll ? sagt.length >= 8 : !sagt.length, `Stichwort stabil: ${was} passen ${sagt.length} von ${STEHT.size} Zeilen (${sagt.slice(0, 2).join(' · ')})`);
   };
   sim.step(20);
   probe('zwanzig Sekunden nach dem Start', false);
-  sim.step(20);
+  sim.step(9);
+  probe('29 Sekunden nach dem Start', false);
+  sim.step(2);
   probe('bei 3.500 ohne Bewegung', true);
+  // eine Sekunde lang ganz anders: Erst wenn das eine halbe Minute her ist, steht sie wieder
+  for (const [was, anders] of [['Delle', 2700], ['Spitze', 4400]]) {
+    n = anders;
+    sim.step(1);
+    n = 3500;
+    let seit = 0;
+    for (const [s, soll] of [[1, false], [4, false], [28, false], [32, true]]) {
+      sim.step(s - seit);
+      seit = s;
+      probe(`${s} s nach einer ${was} von einer Sekunde`, soll);
+    }
+  }
   steigt = 0.004;
   sim.step(35);
   probe('bei einem Achtel mehr je halbe Minute', false);
@@ -1613,6 +1629,16 @@ function folgenMitschreiben(game, log, seed, episodes) {
   steigt = 0;
   sim.step(35);
   probe('eine halbe Minute danach', true);
+  steigt = 0.0004;
+  sim.step(35);
+  probe('bei gut einem Prozent mehr je halbe Minute', true);
+  // (so gehen die Leute eines großen Raids wieder)
+  steigt = -0.0016;
+  sim.step(35);
+  probe('bei knapp fünf Prozent weniger je halbe Minute', false);
+  steigt = 0;
+  sim.step(35);
+  probe('eine halbe Minute nach dem Raid', true);
   n *= 1.2;
   sim.step(1);
   probe('gleich nach einem Schub', false);
