@@ -436,7 +436,7 @@ function bogengang(b, m, tief) {
  * über die ganze Front läuft, endet vor ihm (m.zx Mitte, m.zw Breite).
  */
 export function stadthaus(b, p) {
-  const { T, F, G } = b;
+  const { T, F } = b;
   const near = b.lod === 0;
   const { w, d, floors, gh, fh, n } = p;
   const y1 = SCHWELLE + gh;
@@ -528,7 +528,8 @@ export function stadthaus(b, p) {
         }
         // (neben einem Bogengang ist das Erdgeschoss offen)
         if (gang && hinten < gang + d / k / 2) continue;
-        G.rect(x, SCHWELLE + 0.65, 0.015, (d / k) * 0.72, 2.1, FENSTER.glas, { g: [0.7, 1.2], licht: true, glas: i });
+        // (Schaufenster wie vorn: Rahmen, Sprossen und Auslage; eine Scheibe ohne Rahmen sah aus wie ein blaues Rechteck)
+        b.win(x, SCHWELLE + 0.65, (d / k) * 0.72, 2.1, { frame: p.ladenrahmen ?? p.rahmen, shop: true, flat: true });
       }
       leiste(b, 0, gang ? d - 0.02 : d, y1 - 0.34, 0.32, 0.24, p.gesims);
       if (p.plakat) wandplakat(b, m, p.plakat);
