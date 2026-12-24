@@ -13,7 +13,7 @@ Kurzinhalt: Weil der Heide-Park Soltau eine Drehgenehmigung abgelehnt hat, strea
 - [Fakt] 3:09 – Eintrittskarte zwei Tage vorher gebucht; die Absage kam vorgestern.
 - [Fakt] 3:19 – Neues Equipment und Mikrofon von den Spenden der letzten „Spendeneskalation“ gekauft.
 - [Person] 4:00 – Team heute: Kamera zunächst Adam selbst, ab ca. 19 Uhr Chris (von MG), Regie Thomas (im Ohr, fasst den Chat zusammen).
-- [Mechanik] 5:06 – Städteabstimmung bis 21 Uhr, wohin es nächste Woche geht; Spenden für Städte (z. B. 10 € von Timo für Stuttgart, 10 € für Dortmund, Kapandra-Spende).
+- [Mechanik] 5:06 – Städteabstimmung bis 21 Uhr, wohin es nächste Woche geht; Spenden für Städte (z. B. 10 € von Timo für Stuttgart, 10 € für Dortmund, Kappandra-Spende).
 - [Gag] 6:29–7:11 – Weitere Absagen vorgelesen: Europa-Park (Frau aus der Aufnahmeleitung Medienproduktion will sich „auf den Parkbetrieb konzentrieren“, Adam: „Ihr Kerngeschäft ist es, meine Anfrage zu bestätigen?“) und Phantasialand („viel Erfolg mit ihrem Projekt“).
 - [Fakt] 7:11 – Adam hatte zu der Zeit etwa 1.720 Abonnenten.
 - [Ort] 7:18 – Heide-Park: Tuk-Tuk-Bahn, Drachengrotte, Küchenhintereingang (5:41), „Luckyland“ (8:04), Krake (geschlossen, 15:25), Flug der Dämonen (zu), Kolossus (ganzjährig gesperrt), Bucht der Piraten, Ghostbusters 5D, Aussichtsturm.
@@ -89,7 +89,7 @@ Kurzinhalt: Weil der Heide-Park Soltau eine Drehgenehmigung abgelehnt hat, strea
 - [Mechanik] 1:52:41 – Chat stimmt ab, welches Spiel als nächstes kommt (Billard).
 - [Gag] 1:55:47 – Adam (nicht CF) traut sich auf dem Trampolin keinen großen Sprung: „bei den Buchstaben in Solingen zum Beispiel im Hauptbahnhof hatte ich keine Probleme. Aber hier habe ich ein bisschen Respekt davor.“ Dann überlässt er CF die Stunts.
 - [Mechanik] 2:01:40 – Chris spendet 20 €, damit Adam nächsten Donnerstag zum „Helene Beach Festival“ in Frankfurt (Oder) geht („ach so, nichts mit Fischer“).
-- [Gag] 2:02:05 – „eine exklusive Kapandra-Zusammenfassung für Chris“ (sonst fasst Adam für Zuschauerin Kapandra zusammen): illegal im Heide-Park, Absage vorgelesen („Das sorgte für Gelächter, aber nicht bei den Passanten, die um mich rum waren, weil es war nämlich keiner da.“), verlaufen, um 19:01 Uhr noch drin.
+- [Gag] 2:02:05 – „eine exklusive Kappandra-Zusammenfassung für Chris“ (sonst fasst Adam für Zuschauerin Kappandra zusammen): illegal im Heide-Park, Absage vorgelesen („Das sorgte für Gelächter, aber nicht bei den Passanten, die um mich rum waren, weil es war nämlich keiner da.“), verlaufen, um 19:01 Uhr noch drin.
 - [Mechanik] 2:03:07–2:05:42 – Chatregel: Beleidigungen werden gesperrt; „Heul leise“ ist ab sofort gesperrt, weil es auf den Gefühlen anderer herumtrampelt. „Wir machen jetzt alles, was nicht lieb ist: Chat wird entfernt.“ (2:11:31)
 - [Fakt] 2:04:55 – Adam schaut sich später die Aufzeichnung an und ärgert sich, dass er sich nicht dicker bedankt hat.
 - [Gag] 2:06:19 – CF parodiert eine Gewinnspiel-Moderation: „Ich muss zum fünften Mal ablesen, weil in dieser Produktion ich mir einfach nicht merken kann, dass es drei Honda Civics zu gewinnen gibt.“ Die Gewinnfrage: „Was kann ich mir nicht merken?“; 3:01:44: „ruft an unter 0900, es gibt noch zwei Skoda zu gewinnen“.

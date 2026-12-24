@@ -898,6 +898,7 @@ Adam sammelt Kühlschrankmagnete als Souvenir. Er nimmt nur schöne 3D-Relief-Ma
 - 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=975 · liebt Schneekugeln, zu wenig Platz
 - 2025-05-05 · https://youtu.be/AiUypYYfA60?t=942 · „großes Thema bei mir auch privat: 0-€-Scheine“
 - 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=214 · Kühlschrankmagnete, nur 3D-Relief, jetzt in einer Kiste
+- 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=610 · Nürnberg, Christkindlesmarkt, 14.12.2025: „Also, das ist ja mal die heftigste Schneekugel, die ich seit langem gesehen habe. Als jemand, der überlegt hat, mal Schneekugeln zu sammeln, hätte ich jetzt hier das ganz, ganz große Bedürfnis, diese wunderschönen Schneekugeln alle zu kaufen.“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=2200 · würde gern Pokémon-Karten sammeln, scheitert an der Zeit
 - insgesamt rund 15 Erwähnungen
 

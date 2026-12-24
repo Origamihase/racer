@@ -226,6 +226,27 @@ Beschwichtigung beim Auftauchen in heiklen Situationen, zuerst im September 2017
 - 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=1484 · Ballontaufe: „Was wollt ihr denn eigentlich von mir? Ich kam doch in friedlicher Mission.“
 - 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=784 · zu einem Roboter: „ich hab nichts gegen euch. Also wir können gern in Frieden leben.“
 
+### „Du bist ein Ehrenmann, weil du ein ehrenamtlicher Mann bist“
+Aus dem Dank an einen freiwilligen Kameramann wird ab Sommer 2017 ein festes Wort. Wer umsonst filmt, moderiert, im Ohr mitliest oder spendet, ist ein Ehrenmann, und 2018 beginnen viele Streams mit einem Dank an sie. Mit der Zeit gibt es Kamera-Ehrenmänner, Ehrenmoderationsmänner, einen Anrufer-Ehrenmann und natürlich Ehrenfrauen.
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6958 · Bamberg, 31.8.2017, der Ursprung, zu IceDragon an der Kamera: „Du bist ein Ehrenmann, weil du ein ehrenamtlicher Mann bist, weil du einfach die Kamera heute hältst.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=10601 · Gifhorn, 28.9.2017, über den Zuschauer Chris, der beim Spenden sogar an die Umsatzsteuer denkt: „Er ist wirklich ein Ehrenmann, weil die Leute kriegen gar nicht mit“, wie oft er den Stream schon gerettet hat.
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=3314 · Talk-Stream, 5.10.2017, der Rabenpoet stellt im Chat die Gleichung auf: IceDragon „gleich Ehrenmann“. Adam: „sagt zu Recht“.
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=5344 · Talk-Stream, 5.10.2017, wer die Streams bezahlt: „das machen dann auch sehr, sehr viele Ehrenmänner und Ehrenfrauen“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=20638 · Augsburg, 2.11.2017, nach mehr als fünfeinhalb Stunden hält der Chat zum Kameramann: „der arme Kameramann, der wahre Ehrenmann“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=6333 · Saarbrücken, 4.1.2018, beim Wettessen soll jemand im Chat ehrenamtlich mitrechnen, „ein Ehrenmann oder eine Ehrenfrau“
+- 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=14122 · Kapstadt, 18.1.2018, Dank an Cynthia: „Deswegen bist du auch eine Ehrenfrau.“ … „Wenn du ehrenamtlich Frau bist.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=8675 · Nürnberg, 1.2.2018, Adam will mit einem Schild wirbeln wie die Schilderhalter in Amerika, IceDragon steht an der Kamera: „Ich glaube, der Ehrenmann ist gleich kein Ehrenmann mehr.“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=70 · Ludwigsburg, 8.2.2018, Begrüßung von Malte und IceDragon im Chat: „Ehrenmänner, Ehrenmoderationsmänner“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=717 · Bielefeld, 15.2.2018: „es ist ja auch nicht so, dass die Ehrenmänner den ganzen Tag zu Hause sitzen“ … „ihr beide habt heute auch einen Vollzeitjob hinter euch“.
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=5825 · Ingolstadt, 15.3.2018, IceDragon nimmt ihm eine leere Dose ab: „Dann ist er auch noch ein ehrenamtlicher Müllsammler.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=10137 · Ingolstadt, 15.3.2018, ein Passant von vorhin meldet sich im Chat als „einer der Ehrenmänner“. Adam: „Oh, sogar ein Ehrenmann. Oh, hi.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=4232 · Potsdam, 22.3.2018, Rudi soll für den Stream telefonieren: „Ich dachte, das ist deine Aufgabe als Anrufer-Ehrenmann.“ – „Seit wann bin ich Anrufer-Ehrenmann?“ Adam hat ihn verwechselt.
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=69 · Bocholt, 24.5.2018, die Kamera führt heute „ein ganz ganz neuer Ehrenmann“, der einfach Lust darauf hatte. Adam stellt ihn prompt mit falschem Namen vor.
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=103 · Wolfsburg, 21.6.2018, über CF im Sprachstudio: „der absolute Ehrenmann im Durchsagen von Chatnachrichten“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=9217 · Wolfsburg, 21.6.2018: „Ich huldige jeden Monat im Durchschnitt einen Ehrenmann.“
+- 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=814 · Ahlen, 6.9.2018, ein Zuschauer schreibt nur ein Wort: „Mister Monster Jam schreibt einfach Ehrenmann.“
+- https://skylinetv.live/wiki/index.php?title=Ehrenmensch · Wiki: Im Wiki heißen sie „Ehrenmenschen“. Sie helfen Adam „entgeltfrei“ im Sprachstudio, an der Kamera oder bei der Website, und er bedankt sich „häufig überschwänglich“ mit Capri-Sonne.
+
 ### „Copyright bei Adam Wolke“ und „vermögendes Haus“
 Spaßhafte Rechtevermerke und Herkunftsbehauptungen: Begrüßungen tragen 2017 ein „Copyright bei Adam Wolke“. Im selben Jahr rühmt Adam auch seine Herkunft: In München kommt er „aus gutem Hause“, in Konstanz „aus vermögendem Hause“. 2026 kommt er „aus gehobenem Hause“ und fährt nur ICE.
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=912 · „Copyright bei Adam Wolke“
@@ -875,6 +896,32 @@ Kamera, Mikrofon, kleines Team: Passanten halten Adam immer wieder für einen Ma
 - 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=469 · Leipzig, Messe: „Seid ihr vom Fernsehen?“ – „Ja.“ … „Wir sind begeistert.“ – „Von mir oder von der ganzen Messe?“
 - 2026-04-26 · https://youtu.be/ilYym2LFz14?t=1229 · Bröllin, als er mit laufendem Livestream in einer Fernsehshow landet: „Ich war im Fernsehen, versehentlich.“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=404 · Deichbrand-Festival: „Wofür dreht ihr?“ – „Ich mach Twitch.“ … „Wie wär's mit NDR?“ – „Das ist geil.“ Die Lösung: „Dann blenden wir einfach bei YouTube bei der Zusammenfassung das NDR-Logo ein.“
+
+### „Ich bin nämlich Hundeflüsterer von Beruf“: Adams erfundene Berufe
+Wenn unterwegs jemand wissen will, was Adam beruflich macht, erfindet er gern etwas. Das Fan-Wiki sammelt diese erlogenen Berufe in einer eigenen, ausdrücklich unvollständigen Liste: 45 Einträge von März 2017 bis Juni 2023, gut die Hälfte davon aus dem Jahr 2020. Die Masche ist älter als der Donnerstagsstream: Schon beim Speeddating hat er nach eigener Erzählung „bei jeder was anderes gesagt“, um zu sehen, „was für einen Humor die haben“.
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=8825 · Berlin, am Telefon mit einem Sprechtrainer: „Also ich bin eigentlich Rapper, mein Name ist MC Adam, also es ist mein Pseudonym“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=3924 · Coburg, an der Kasse: „Ich bin Handschuhvertreter und sehe eine Absatzmöglichkeit.“
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4709 · München: „Aber das machst du doch nur nebenbei, oder?“ – „Das mache ich hauptberuflich.“ Er arbeite in der Qualitätssicherung für Schilder und schaue, „ob die die richtige Druckauflösung haben und so weiter“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4083 · Konstanz, zu Kindern, denen er ein Papprohr vom Sperrmüll schmackhaft machen will: „Ich bin Erfinder und versuche immer ein bisschen was zu tüfteln.“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10671 · Weingarten, er erzählt den Guides vom Speeddating vor ein paar Jahren: „Ich habe bei jeder was anderes gesagt, weil ich auch einfach gucken wollte, was für einen Humor die haben.“ Einmal „diesen Klassiker“: „bei McDonald’s packe ich die Gurken in die Burger“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10717 · Weingarten, gleich danach: „Ich habe jetzt gerade überlegt, ob ich in diese Trickkiste greife und eines dieser Berufe nenne“, aber Cynthia und Sophia will er nicht veräppeln
+- 2017-07-06 · https://youtu.be/YKOWUZebxEw?t=4290 · 6.7.2017, jemand gießt die Blumen der Gemeinde mit Gießkannen: „Ich bin eigentlich Vertreter und ich verkaufe Wassersprenganlagen.“ Zum „Vorzugspreis von 899 Euro“
+- 2017-07-06 · https://youtu.be/YKOWUZebxEw?t=8761 · 6.7.2017, er möchte einen Hund streicheln: „Ich bin nämlich Hundeflüsterer von Beruf.“ Der Hund zweifelt offenbar: „So ein bisschen ist ihm das noch suspekt, ne?“
+- 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4114 · Lüneburg, auf dem Hotelbalkon: „ich bin der Hoteltester“. Laut Wiki-Liste ist er es am 5.12.2019 in Kiel noch einmal
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=12957 · Köln, sie haben sich auf dem Gelände eines Fernsehstudios als neue Kollegen ausgegeben: „Du hast ja gelogen wieder mal.“ – „Nein, Bimbam hat gesagt, wir sind die neuen Praktikanten für drei Wochen.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=11980 · Danzig, auf Englisch zu einem Touristen: In Deutschland leite er mehrere Aldi-Filialen, und zwar in Siegen, wo es Nord und Süd gibt
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=12268 · Danzig, der Chat fragt nach, ob er wirklich bei Aldi arbeitet: „Ich weiß gar nicht mehr so genau. Aber als Filialleiter, Leute, als Filialleiter.“
+- 2017-11-30 · https://youtu.be/Z273llf3ERk?t=1836 · Lahnstein, im Lost Place: „Also ich habe in meinem Business schon viele Teekocher gesehen, ich bin ja nur Teekochervertreiber, aber der sieht noch ganz gut aus.“
+- 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=8414 · Düsseldorf, er will mit südafrikanischen Rand bezahlen: „Ich arbeite ja bei der Bundesbank, was viele nicht wissen, und ich versuche jetzt einfach mal mit einer neuen Banknote zu zahlen.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=2762 · Bielefeld, vor einem Firmenschild: „Ich habe den Laden hier auch eröffnet. Wusstest du das?“ … „Immobilien muss auf jeden Fall im Namen sein, weil ich vertreibe Immobilien.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=532 · Münster, zu der Boxerin Dilara: „Es gibt ja so Plumpsklos“ … „Wenn was fällt, dann muss man halt gucken, dass es irgendwie nicht platscht oder so. Und ich bin halt so ein Ingenieur dafür.“ – „Ach cool. Jetzt ehrlich?“ – „Nee.“
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=206 · Siegen, zu ein paar jungen Frauen: Er sei Synchronsprecher, zuletzt in einer Arztserie. Weil dort offenbar alle Masken tragen, müsse man nicht auf die Lippen achten, „das heißt, wir sind nach zwei Stunden fertig statt nach acht“
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=828 · Gifhorn, abends im Restaurant: Er lebe die Hälfte der Zeit in Frankreich und teile im Louvre die Schichten der Security ein, zum Beispiel bei der Mona Lisa
+- 2024-02-04 · https://youtu.be/7Gos6aPOktI?t=1482 · Erfurt, zu einem echten Synchronsprecher: „Hallo Leute, ich bin Adam und auch ich bin ein Synchronsprecher.“ – „Nein, so redet kein Synchronsprecher wirklich.“
+- 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=941 · New York, ein Österreicher erkennt ihn aus dem Fernsehen: „Ich bin der Notar, der nie im Bild ist.“
+- 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=859 · Leipziger Buchmesse, er holt für eine Zuschauerin das Buch, das ihr zu teuer war: „Guten Tag. Ich bin von Geschenkeradio 104.3. Wir haben hier eine Kandidatin, die sich gewünscht hat, ein Buch von hier zu bekommen.“
+- 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=1277 · Wiesbaden, vor einem Fahrgeschäft soll er die Kappe umdrehen: „Ich bin ein Baseballer gewesen, aber jetzt widme ich mich dem American Football.“
+- https://skylinetv.live/wiki/index.php?title=Liste_der_erlogenen_Berufsbezeichnungen_in_Streams · weitere aus der Liste: Krokodilwächter im Frankfurter Zoo (Fulda 2019), „Luftfahrtsnetzwerktechniker“, der WLAN in Flugzeugen einrichtet (Karlsruhe 2019), Erbauer künstlicher Maulwurfstunnel (Cuxhaven 2020), Bildumdreher im Kunstmuseum (Werne 2020), Briefmarkenautomatenbefüller. Telefonzellen baut er am 2.1.2020 in Cuxhaven ab, zwei Wochen später in Köln hat er schon gekündigt
 
 ### „Haben Sie eine Drehgenehmigung?“
 Wer jede Woche woanders live streamt, muss ständig fragen, ob er da filmen darf. Adam verschickt seine Anfragen „haufenweise“, bekommt erstaunlich viele Zusagen und macht aus den Absagen einen Gag, im Heide Park und in der Straßenbahn von Graz (beide haben einen eigenen Abschnitt) und einmal sogar gegenüber einer ganzen Stadt: „Sorry, Wolfsburg.“
@@ -1721,6 +1768,23 @@ Messe-Running-Gag 2026 mit der „Bürstenfrau“: Abschiedsformeln wie „Fröh
 - 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=926 · „Auf Wiederbürsten. Fröhliches Bürsten.“
 - 2026-02-07 · https://clips.twitch.tv/PiercingClearKittenDancingBaby-Hj00fLjGUQ8I0vtw · Leipzig, der zweite Besuch: „Die Bürsten kommen aus mir rausgebürstet und es kommt immer mal eine neue Bürste dazu.“ Adam wollte mitsprechen, aber: „Es ist eine andere Reihenfolge.“ Auch im Video: https://youtu.be/H8FS-SJu4rQ?t=631
 - 2026-02-07 · https://youtu.be/ImYVzqCZaTg?t=0 · „Elefantenzahnbürsten“
+
+### „Magst du gerne Mirabellen?“: Adams Physalis
+Anfang 2018 hat Adam in zwei Streams Physalis im Rucksack und gibt ihnen jedes Mal einen anderen Namen, das Fan-Wiki führt darüber eine eigene Liste. In Bielefeld, auf dem Platz mit dem alten Mirabellenbaum, sind es „Mirabellen“, fünf Wochen später in Potsdam „Äpfel“. Die Frage dazu ist die alte Pflichtfrage „Magst du gerne Äpfel?“, die einen eigenen Abschnitt hat.
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=3364 · Bielefeld, auf dem Mirabellenplatz: „Magst du gerne Mirabellen?“ – „Ja, ich esse gerne Mirabellen.“ – „Dann hole ich kurz welche aus dem Rucksack.“ – „Echt?“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=3423 · „Also die sind halt eingebettet.“ … „Sehen sie ein bisschen aus wie die Pflanze von Super Mario?“ … „Gut, dass wir die vom Baum gepflückt haben. Gerade eben.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=3475 · Melle wird misstrauisch: „Adam, vielleicht sind es auch gar keine Mirabellen.“ … „vielleicht essen wir gerade was super Giftiges.“ – „Das würde ich dir doch niemals unterjubeln.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=4107 · „Ich möchte keine Mirabelle mehr.“ … „Wir stehen ja unter dem Mirabellenbaum. Vielleicht fällt eine rein. Das bringt Glück.“ … „Da gibt es sieben Jahre schönes Stream-Wetter.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=10963 · Melle wollte ihm eigentlich einen Marzipankuchen backen: „Und jetzt rat mal, was ich dir gebacken habe.“ – „Mirabellen.“ Danach ist „Mirabellen“ das Codewort für Nachschub
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=17197 · auf dem Weg zur Stadtbahn fällt der richtige Name: „Möchtest du eine Physalis?“ – „Nein, danke.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=17527 · in der Bahn verrät er die Herkunft: Beim Umsteigen in Hagen bekam er auf der Bahnhofstoilette einen Gutschein mit Mindesteinkaufswert, „und dann dachte ich mir, das ist dann eine nette Idee“, „weil es gesund ist“. Den Gutschein vergaß er an der Kasse und ging noch einmal hin
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=7036 · Potsdam, „ich wollte euch einladen auf eine Runde, ich werde das jetzt etablieren, möglichst jeden Stream“: „hier habe ich nämlich ganz besondere Äpfel“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=7071 · Potsdam, die trockenen Blätter haben sich beim letzten Mal im Koffer verteilt: „Aber es ist natürlich, und deswegen kann ich wieder eine Konfetti-Bombe bauen heute. Hier, magst du probieren?“ – „Nee, ich mag die nicht. Ich mag nichts, was sauer ist.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=9315 · Potsdam, bei Regen will jemand das Auto holen: „das wäre natürlich sehr, sehr lieb und ich würde dich belohnen mit einem Apfel“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=10885 · Potsdam, im Auto: „Will jemand noch eine Zwetschge? Also einen Apfel meine ich.“ Er sucht sie in einem der „12.000 Fächer“ seines Rucksacks, dabei liegen sie längst in einer anderen Tasche
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=10952 · Potsdam: „Julia, möchtest du hier so eine Feige, Zwetschge“ … „Dinger für Cocktails.“ – „Ach so, Physalis, ja gerne.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=11390 · Potsdam, beim Aussteigen: „Magst du wieder die Äpfel einpacken?“ – „Na klar.“
+- https://skylinetv.live/wiki/index.php?title=Physalis · „Adam gibt Physalis jedes Mal einen anderen Namen“: am 15.2.2018 bei Melle in Bielefeld „Mirabellen“, am 22.3.2018 bei Svenja in Potsdam „Äpfel“
 
 ### Pomelo und Pokémon
 Unbekannte Früchte und Wörter klingen für Adam nach Pokémon.
@@ -2606,6 +2670,22 @@ Reflexartiger Chat-Kommentar bei jeder Grenzüberschreitung (ab Ende 2017).
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=2220 · Elend, der Spruch heißt vollständig „Polizei Gifhorn ist informiert“ und fällt an dem Abend mehrmals (auch 1:04:03, 1:50:27 und 1:52:32)
 - 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=366 · „Schlag den Star“, aus dem Chat: „Polizei“ Gifhorn „ist informiert.“
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=0 · „Polizei nur Spaß“
+
+### Die kappandramäßige Zusammenfassung
+Die Zuschauerin Kappandra (die Abschriften hören „Kapandra“) verpasst donnerstags oft den Anfang, weil sie ihre Tochter vom Schwimmunterricht abholt, und bittet Adam um eine kurze Zusammenfassung. Daraus wird ein festes Ritual mit eigenem Namen: Wer später kommt, bekommt die Handlung noch einmal erzählt, mal ausführlich, mal in einem Satz. Neben Kappandra ist es besonders Chris, der von der Arbeit kommt.
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=3461 · Berlin, 23.3.2017: „So, und dann ist mir noch eine Herzensangelegenheit.“ Adam will „nochmal ganz kurz extra für Kappandra zusammenfassen, was hier los ist“. Eine Spende, das Licht und das Skypen kommen dazwischen, gut eine Minute später fängt er an.
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=3633 · Berlin, 23.3.2017: „Liebe Kappandra, das war die Zusammenfassung.“ Falls das Kind schon im Bett liegt, soll sie das Babyfon zum Stream legen, „sodass du halt im Kinderzimmer dem Stream noch folgen kannst“. Die nächste Zusammenfassung gebe es „in dreifacher Geschwindigkeit“.
+- 2017-03-23 · https://youtu.be/_A-5RB2Xbgo?t=231 · Berlin, der Off-Sprecher der Kurzfassung: „Adam macht deshalb eine sogenannte Kappandra-Zusammenfassung in Double Time.“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=2503 · Erfurt, 6.4.2017: „Bitte eine Sonderzusammenfassung für Wäsche-Heiko.“ Der holt gerade noch die Wäsche hoch: „Machen wir gleich, wenn du wieder zurück bist, dann fasse ich die eine Minute dann zusammen.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=11869 · Augsburg, 4.5.2017, nach gut drei Stunden: „Folgendes habt ihr verpasst: Ich habe gegessen. So, das war die Zusammenfassung“. Die lange Fassung: „ich war in einem veganen Café. Es hat zweieinhalb oder drei Stunden geregnet.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=3100 · Hannover, 22.6.2017, „kurze Zusammenfassung bitte“, warum es heute nicht die Kieler Woche ist. Mitten in der schnellen Erklärung: „Und dann ist das so der Punkt, wo dann meine Mutter sagt, mach nicht so schnell, ich komme überhaupt nicht mit.“
+- 2017-07-20 · https://youtu.be/th6np8QXaNY?t=7325 · Soltau, 20.7.2017: „Chris ist da, der kann immer nicht so früh. Deswegen gibt es jetzt eine exklusive Kappandra-Zusammenfassung für Chris.“ Im Park habe er vorgelesen, warum er dort abgelehnt wurde: „Das sorgte für Gelächter, aber nicht bei den Passanten“, es „war nämlich keiner da“.
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=13172 · Graz, 14.9.2017, im Regen zu Chris: „bevor ich dir eine schöne Zusammenfassung gebe“ … „genieß doch einmal hier diese schöne Aussicht. Es ist kalt, es ist regnerisch und alles, was wir jetzt wollen, ist einfach nur ins Trockene.“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=13304 · Graz, 14.9.2017, im Auto dann die Zusammenfassung: zwei Guides, mehrere Kameras „wie bei Sky“, die Murinsel und ein Fleischautomat. Bei der Kirche weiß er nicht mehr, dass sie schon dort waren: „Mein Gehirn ist gefrostet.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=11976 · Gifhorn, 28.9.2017, zum dritten Mal an diesem Abend. Adam überlegt, wie er es so erzählt, „dass sich die Leute nicht langweilen, weil ich es schon zweimal zusammengefasst habe“.
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=12053 · Gifhorn, 28.9.2017, ein Zuschauer: „Ihr schaut doch einen Film auch nicht von der Mitte an, um den Regisseur zu fragen.“ Wenn doch, dann bitte wie Chris mit 20 Euro. Adam: „Das ist natürlich der Sonderservice.“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=15326 · Nürnberg, 1.2.2018, kurz vor Schluss: „Wir haben was in der Zusammenfassung für Chris vergessen. Nämlich, dass wir eine glitzernde Mütze gekauft haben“ und damit Alarme ausgelöst haben.
+- https://skylinetv.live/wiki/index.php?title=Kappandram%C3%A4%C3%9Fige_Zusammenfassung · Wiki: Nach dem Schwimmunterricht fährt Kappandra noch eine halbe Stunde Bus und meldet sich erst dann im Stream. Der Name „kappandramäßige Zusammenfassung“ bleibt; die erste gab es wahrscheinlich in der ersten regulären Livefolge in Berlin.
 
 ### Kinder beschenken und Spenden-Aufträge
 Spenden (Trinkgeld, Bits) kommen 2017 mit Aufträgen: Adam soll Kindern etwas kaufen oder Capri-Sonne verschenken. Bei einer Spende fährt er rechts ran.

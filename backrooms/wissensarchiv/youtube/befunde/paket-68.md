@@ -114,7 +114,7 @@ Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altsta
 - [Gag] 2:04:45 – Eine Besucherin, die offenbar welche auf Vorrat gekauft hat, schenkt ihm Fruchtspieße. Adam: „Normalerweise nehme ich nur Geldspenden an, aber das ist praktisch.“
 - [Mechanik] 2:06:18 – Kapconi schickt 1,11 € für das niedlichste Pony auf dem Kinderkarussell. Um 2:10:24 wird Adam abgewiesen („nur für Kinder“): „Aber ich bin gar nicht so groß … Dann gehe ich zur Konkurrenz. Tschüss, du Betrüger … so etwas Freches.“
 - [Mechanik] 2:09:04 – Ratti schickt 2 € für Automaten und 2 € für die Geisterbahn.
-- [Mechanik] 2:09:42 – Gebot Leer (Capandra).
+- [Mechanik] 2:09:42 – Gebot Leer (Kappandra).
 - [Gag] 2:11:17 – In der Spielhalle läuft dreimal Musik durcheinander: „Ich glaube, das haben sie extra gemacht für den Livestream, … damit es nicht automatisch erkannt werden kann.“ (Musikrechte) Am Greifautomaten versucht Adam für 1 € einen gelben Minion („das ist todsicher“), offenbar vergeblich wie schon in der Wien-Folge. Auch das Lichtspiel für 50 Cent geht verloren: „Man darf mich wirklich nicht auf so eine Kirmes lassen“.
 - [Mechanik] 2:14:15 – Auftrag von Polarstorm (macht auch den Schnitt): eine Rose schießen und einer Dame schenken.
 - [Fakt] 2:14:15 – „Da ich keine Werbung schalte, habe ich es schwer bei YouTube.“

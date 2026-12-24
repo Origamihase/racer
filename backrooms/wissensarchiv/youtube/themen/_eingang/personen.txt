@@ -64,7 +64,7 @@ LGfQ7_gUVdw|2017-03-23|0:42|Person|Denise, bekannt aus Massengeschmack TV; Adam 
 LGfQ7_gUVdw|2017-03-23|6:47|Person|Die Regie machen wechselnde Leute, u. a. CF.
 LGfQ7_gUVdw|2017-03-23|9:44|Person|Die nach dem Ringtennisverein gefragte Person (nicht Denise) kommt aus Lübz in Mecklenburg-Vorpommern („da, wo das Bier herkommt“) und arbeitet bei der Stiftung Preußischer Kulturbesitz. Adam: „eines dieser ganzen Museen, wo wir am besten keine Drehanfrage stellen, weil wir dann rausgeschmissen werden, wenn wir damit fertig sind“.
 LGfQ7_gUVdw|2017-03-23|13:23|Person|An der Kamera: Tom.
-LGfQ7_gUVdw|2017-03-23|14:41|Person|Zuschauerin „Kapandra“: ihre Tochter hat Schwimmunterricht, deshalb verpasst sie den Anfang; Adam macht später extra für sie eine Zusammenfassung (57:40, 59:02).
+LGfQ7_gUVdw|2017-03-23|14:41|Person|Zuschauerin „Kappandra“: ihre Tochter hat Schwimmunterricht, deshalb verpasst sie den Anfang; Adam macht später extra für sie eine Zusammenfassung (57:40, 59:02).
 LGfQ7_gUVdw|2017-03-23|19:33|Person|Lars Golenia ist YouTuber; den Namen halten Leute für einen Künstlernamen, ist aber echt und selten.
 LGfQ7_gUVdw|2017-03-23|30:25|Person|Eine Frau sieht aus wie die „Rosenfrau vom letzten Mal“, läuft aber zu schnell weg, um „von uns eingefangen“ zu werden. Gleich danach lobt Adam jemand anderen: „eine sehr talentierte Sängerin“ hinter der Uhr, an der er vorhin schon vorbeigelaufen ist.
 LGfQ7_gUVdw|2017-03-23|41:16|Person|Straßen-YouTuber „Snape TV“ (Street-Prank/Street-Comedy, ca. 2200 Abos) taucht auf, Adam: „Das ist mehr als ich“; macht später eine Passanten-Umfrage im Stream.
@@ -180,7 +180,7 @@ XPobwL75B_Q|2017-07-13|35:17|Person|Gruß von „Marco“ (der originale Marco, 
 XPobwL75B_Q|2017-07-13|51:50|Person|„Dream Beats Bakery“ kommentierte ein Video.
 XPobwL75B_Q|2017-07-13|1:05:46|Person|Chatter Vasco und Heiko bekommen „einen Bonus“ für den richtigen Tipp.
 XPobwL75B_Q|2017-07-13|1:37:36|Person|Jugendliche Alina und Freund „Michi Schweißer“ (mit Doppel-s) wollen Instagram-Namen sagen. [Privatpersonen, nur neutral]
-XPobwL75B_Q|2017-07-13|2:20:47|Person|Spender: Crash85, Christian Steifen („netter Mann“), User „Düsseldorf ist doof“, Elforenz, Nusstulle, Ingo, Capandra, Kgah („Waschmaschinen leben länger mit Kgah“), Juhui, „Steffi Graf“, Meister Proper (12,12 €), Jonas, Nordlicht, Alexander (80 €), Sprechplanet (20 €), Kit, User „Max“ (30 €), Andrej Agassi (10,10 €), „Der Adamsapfel von Stuttgart“ (130 €), Überlänge (20 €), „CF stinkt“-Spender, „CF-New-X-Hasser“ (0,90 €), Kirzi. (Nicknames, nur als Fakt)
+XPobwL75B_Q|2017-07-13|2:20:47|Person|Spender: Crash85, Christian Steifen („netter Mann“), User „Düsseldorf ist doof“, Elforenz, Nusstulle, Ingo, Kappandra, Kgah („Waschmaschinen leben länger mit Kgah“), Juhui, „Steffi Graf“, Meister Proper (12,12 €), Jonas, Nordlicht, Alexander (80 €), Sprechplanet (20 €), Kit, User „Max“ (30 €), Andrej Agassi (10,10 €), „Der Adamsapfel von Stuttgart“ (130 €), Überlänge (20 €), „CF stinkt“-Spender, „CF-New-X-Hasser“ (0,90 €), Kirzi. (Nicknames, nur als Fakt)
 XPobwL75B_Q|2017-07-13|2:39:43|Person|Max plant mit Wohnmobil-Kumpel 3 Wochen / 4500 km durch Ost- und Nordeuropa (Berlin, Warschau, Baltikum, Danzig, Fähre Malmö, Kopenhagen, Flensburg, Hamburg); Kaliningrad-Visum 80 €, zu kompliziert. Chat fordert „drei Wochen Dauerstream“.
 XPobwL75B_Q|2017-07-13|3:27:13|Person|Chatter Elon (Elten) hat in zwei Stunden Geburtstag; Center Shocks gegen frankierten Rückumschlag.
 zpNCJGnCemE|2017-07-13|0:13|Person|Max, 26, lokaler Guide in Landshut; später erzählt er von geplanter Wohnwagenreise durch Ost-/Nordeuropa (15:35).
@@ -461,12 +461,12 @@ AaeHMPQrLnA|2018-10-04|0:13|Person|Malte (im Spiel „Walte“) als Begleiter, �
 IiaUppeq5as|2018-10-11|0:08|Person|Guide „Nussi“ / „Nussstulle“ (auch „Stulle“, „Schulle“), Zuschauer mit Geburtstag am Vortag.
 IiaUppeq5as|2018-10-11|2:13|Person|Malte spendet 10 Euro.
 IiaUppeq5as|2018-10-11|4:01|Person|Zuschauer trifft Adam zufällig am Limbecker Platz („gucke jeden Donnerstag deinen Stream“).
-IiaUppeq5as|2018-10-11|16:33|Person|Zuschauerin „Kapandra“ kommt spontan dazu.
+IiaUppeq5as|2018-10-11|16:33|Person|Zuschauerin „Kappandra“ kommt spontan dazu.
 DG3IfjUZakM|2018-10-18|0:36|Person|Begleiter Julian.
 DG3IfjUZakM|2018-10-18|2:31|Person|Fans aus München und Bremen (Karten ca. 400 Euro), Spekulation über Raabs Comeback/Überraschungsgast [echte Person].
 -h7CoEofYqk|2018-10-25|19:44|Person|Simon ist kein Mitspieler, sondern Zuschauer im Chat: „die Automaten triggern mich nur ein Spiel“. Zuschauer Capri warnt, „die Automaten sind Abzocke“. Adam wirft trotzdem Geld in den Mario-Greifautomaten: „Ne, Simon und ich, wir sehen das anders.“
 i4qDc0QIwm4|2018-11-08|0:16|Person|Begleiter Robin weist auf Pappkartons in Massen hin.
-i4qDc0QIwm4|2018-11-08|3:26|Person|Passant ist Synchronsprecher (Arztserie; Lippensynchronität, „nach zwei Stunden fertig statt nach acht“).
+i4qDc0QIwm4|2018-11-08|3:26|Person|Adam erzählt ein paar jungen Frauen, er sei Synchronsprecher, zuletzt in einer Arztserie. Weil dort offenbar alle Masken tragen, müsse man nicht auf die Lippen achten: „das heißt, wir sind nach zwei Stunden fertig statt nach acht“. Erfunden, das Fan-Wiki führt den Synchronsprecher in der Liste seiner erlogenen Berufe.
 i4qDc0QIwm4|2018-11-08|4:41|Person|Harald, Sammler, Musiker in Beatgruppen seit den 60ern, sammelte früher ca. 17.000 Schallplatten, bis seine Frau „das geht nicht mehr weiter“ sagte.
 i4qDc0QIwm4|2018-11-08|15:20|Person|Zuschauer, der heute zum ersten Mal eingeschaltet hat, wartet draußen; ein weiterer Zuschauer bringt Geschenk und Barspende; „die Gruppengröße nimmt Boyband-Ausmaße an“ (18:06).
 i4qDc0QIwm4|2018-11-08|17:04|Person|Chefredakteur eines Siegener Satire-Nachrichtenportals: Falschmeldung über die Schließung der City-Galerie wegen EU-Grenzwerten führte zu ca. 150 Anrufen.
@@ -475,7 +475,7 @@ DIw13cxysSs|2018-11-15|19:18|Person|Zwei Frauen, die Partys/Events veranstalten.
 PhPI5puqP5Q|2018-11-16|7:01|Person|Malte als „Ehrenkameramannfraumann“.
 QFg1HIviH9Q|2018-11-29|6:59|Person|Stammzuschauer („Fed United“ o. ä.) hat 200 (Einheiten/Euro, unklar) gespendet.
 QFg1HIviH9Q|2018-11-29|12:06|Person|Gründer eines neuen digitalen Radiosenders mit gläsernem Studio an der Celler Straße, 700–800 Hörer täglich.
-QFg1HIviH9Q|2018-11-29|13:48|Person|Zuschauer arbeitet halb in Frankreich in Museumslogistik (Security-Schichten im Louvre, Mona Lisa).
+QFg1HIviH9Q|2018-11-29|13:48|Person|Abends im Restaurant erzählt Adam, er lebe die Hälfte der Zeit in Frankreich und mache dort „Museumslogistik“: Er teile im Louvre die Schichten der Security ein, zum Beispiel bei der Mona Lisa. Erfunden, das Fan-Wiki führt den „Sicherheitsschicht-Einteiler im Louvre“ in der Liste seiner erlogenen Berufe.
 bk4vl75JaAY|2018-12-06|0:13|Person|Wolfgang „Wölfi“ Wendland, Sänger der Wattenscheider Band „Die Kassierer“ (echter Name); entgegen den Chat-Erwartungen nicht nackt: „ich laufe immer angezogen durch Wattenscheid“.
 f5Xm8FcgHcM|2018-12-13|2:34|Person|Weihnachtsmann am Markt (fest angestellt, eigenes Haus mit Kamin, Kinderbriefe, spielt ein kleines Instrument, Leute aus Ungarn/Spanien/Usbekistan sangen Lieder in ihrer Sprache).
 f5Xm8FcgHcM|2018-12-13|17:16|Person|Adam gibt sich bei Passanten als Radiosender „SkylineTV.fm“ aus: „wir spielen halt das Beste aus den 80er und 90ern, natürlich von heute, so wie jeder Radiosender“. Auf Nachfrage erfindet er fünf Kanäle, darunter „deutscher Hip-Hop 2“ und Klassik: „Und Klassik läuft am besten, das ist echt cool.“

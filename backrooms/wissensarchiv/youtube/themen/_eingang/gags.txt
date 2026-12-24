@@ -418,7 +418,7 @@ LGfQ7_gUVdw|2017-03-23|54:44|Gag|Rettungseinsatz: Ein Bürostuhl wird gebracht, 
 LGfQ7_gUVdw|2017-03-23|56:52|Gag|„Wir laufen keinen Kreis, wir laufen so eine Delle, weil da kein Empfang ist.“
 LGfQ7_gUVdw|2017-03-23|58:20|Gag|Lars: „Ich bin immer positiv drauf“, Adam: „Das macht das Licht, wie bei den Rocket Beans“; für Presseschlau sei Lars „immer höchst professionell geschminkt“.
 LGfQ7_gUVdw|2017-03-23|58:53|Gag|Wie man Adam erreicht: „per Fax“.
-LGfQ7_gUVdw|2017-03-23|1:00:41|Gag|Tipp an Kapandra: Babyphone umgekehrt zum Stream legen, damit sie im Kinderzimmer mithören kann; sonst gibt es eine neue Zusammenfassung „in dreifacher Geschwindigkeit“.
+LGfQ7_gUVdw|2017-03-23|1:00:41|Gag|Tipp an Kappandra: Babyphone umgekehrt zum Stream legen, damit sie im Kinderzimmer mithören kann; sonst gibt es eine neue Zusammenfassung „in dreifacher Geschwindigkeit“.
 LGfQ7_gUVdw|2017-03-23|1:02:08|Gag|„Wahnsinn, dieser Wolkenkratzer, seit wann steht der eigentlich da?“
 LGfQ7_gUVdw|2017-03-23|1:03:00|Gag|„Jedes Mädchen, das mir gerne seine Nummer zukommen lassen möchte, einfach per E-Mail.“
 LGfQ7_gUVdw|2017-03-23|1:04:19|Gag|Eine Kehrmaschine kurvt laut um die beiden herum: „Ich glaube, der guckt auch den Livestream“ und wisse deshalb, „wie er fahren muss, damit er keine Empfangsschwierigkeit hat“. Zum Fahrstil: „Ey, unter zwei Promille fahr ich noch nicht mal so.“
@@ -1136,7 +1136,7 @@ th6np8QXaNY|2017-07-20|1:45:12|Gag|Airhockey: „Guck mal, ich gewinne während 
 th6np8QXaNY|2017-07-20|1:46:28|Gag|CF gibt ein Statement wie ein Fußballer nach dem EM-Spiel ab.
 th6np8QXaNY|2017-07-20|1:51:43|Gag|Bei großen Sendungen mit Minispielen gehe man erst durchs Gelände und mache 15 Werbepausen.
 th6np8QXaNY|2017-07-20|1:55:47|Gag|Adam (nicht CF) traut sich auf dem Trampolin keinen großen Sprung: „bei den Buchstaben in Solingen zum Beispiel im Hauptbahnhof hatte ich keine Probleme. Aber hier habe ich ein bisschen Respekt davor.“ Dann überlässt er CF die Stunts.
-th6np8QXaNY|2017-07-20|2:02:05|Gag|„eine exklusive Kapandra-Zusammenfassung für Chris“ (sonst fasst Adam für Zuschauerin Kapandra zusammen): illegal im Heide-Park, Absage vorgelesen („Das sorgte für Gelächter, aber nicht bei den Passanten, die um mich rum waren, weil es war nämlich keiner da.“), verlaufen, um 19:01 Uhr noch drin.
+th6np8QXaNY|2017-07-20|2:02:05|Gag|„eine exklusive Kappandra-Zusammenfassung für Chris“ (sonst fasst Adam für Zuschauerin Kappandra zusammen): illegal im Heide-Park, Absage vorgelesen („Das sorgte für Gelächter, aber nicht bei den Passanten, die um mich rum waren, weil es war nämlich keiner da.“), verlaufen, um 19:01 Uhr noch drin.
 th6np8QXaNY|2017-07-20|2:06:19|Gag|CF parodiert eine Gewinnspiel-Moderation: „Ich muss zum fünften Mal ablesen, weil in dieser Produktion ich mir einfach nicht merken kann, dass es drei Honda Civics zu gewinnen gibt.“ Die Gewinnfrage: „Was kann ich mir nicht merken?“; 3:01:44: „ruft an unter 0900, es gibt noch zwei Skoda zu gewinnen“.
 th6np8QXaNY|2017-07-20|2:06|Gag|34 / 2:27:47 / 3:26:37 – CF-Spruch: „Das ist ein Tier, der Adam! Ein Tier.“
 th6np8QXaNY|2017-07-20|2:09:21|Gag|CF: „Adam, der denkt aber auch nicht mit. Der denkt nie mit.“ CF fährt ständig mit Kinderfahrzeugen weg statt zu spielen.
