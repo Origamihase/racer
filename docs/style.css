@@ -1599,6 +1599,10 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   /* am Kaugummiautomaten steht der Wagen: Navi-Zeile und Navi-Ansage machen der Wette Platz, sie lag sonst auf Mini Adams
      Augen (375 × 553, 667 × 325) */
   body.szene-automat .top-strip > :not(.notice) { display: none; }
+  /* Hochkant bleibt über Mini Adams Augen Platz für drei Zeilen. Vom Abstand zu Info und
+     Chat bleiben 4 px. Die Meldung erhält die volle Breite, ohne die Kamera zu verschieben. */
+  .hud.kg-an.tafel-streifen .top-strip { top: calc(var(--top) - 6px); }
+  .hud.kg-an.tafel-streifen .toast { line-height: 15px; padding: 1px 6px; }
   /* die Akku-Kopie (nur hochkant, 8 s lang) nimmt hier den Platz der Navi-Ansage: Der Hinweis dazu bleibt stehen */
   .top-row:has(.akku-mini.on) .navi-turn { display: none; }
   .leftlane { width: 230px; max-width: 100%; padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }

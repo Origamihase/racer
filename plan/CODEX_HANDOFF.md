@@ -18,6 +18,8 @@ Der vierte Lauf beginnt auf diesem Stand. Die Freigabe und die Aufgaben stehen i
 
 - **Grenzfall in der Tonprobe** Mit Verschiebung 14 endete Wette 3 nach 15 sofortigen Treffern mit genau 15 hörbaren Zähnen. Die Probe auf mehr als 15 Zähne lässt die Scheibe unter den Deckeln vor jedem Griff ein Fach weiterlaufen. Der alte Fall ist nachgestellt, die normale Folge und alle 32 Verschiebungen sind lokal grün. Spiel und Prüfgrenze bleiben gleich.
 
+- **Automat hochkant** Eine Meldung mit drei Zeilen lag in 360 × 560 beim Ergebnis auf Mini Adams Augen. Die Klick-Probe stellt diese Länge bei jeder der sechs Wetten zusätzlich zur tatsächlich angezeigten Meldung her. Zuvor 14 Überschneidungen in 375 × 553 und 360 × 560. Die schmale Hochkantansicht nutzt jetzt einen Teil des bisherigen Abstands zum Chat und setzt die Zeilen enger. Kamera, Schriftgröße, Texte und Warteschlange bleiben gleich. Build, ESLint, neun betroffene Prüfstände und die Klick-Probe für beide Handyszenen vor Ort grün.
+
 ## Gemeinsamer Lauf 2 und 3 am 24.12.2026
 
 Auf `codex/lauf-3` steht die Zusammenführung von Claude `89943980` einschließlich [#468](https://github.com/Origamihase/racer/pull/468). [Freigabe und Liste der einzelnen Zusammenführungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8034717647).

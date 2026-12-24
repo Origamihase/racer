@@ -521,6 +521,18 @@ async function szenenAmHandy() {
           if (!schau || !(phase in gesehen)) continue;
           gesehen[phase]++;
           for (const x of schau) befunde.add(`${phase}: ${x}`);
+          // Ein Hinweis mit drei Zeilen kam in #478 zufällig beim Ergebnis von Wette 2.
+          // In jeder Hochkant-Runde auch diesen Platz prüfen, ohne die Warteschlange zu verändern.
+          if (phase === 'fertig' && innerHeight > innerWidth) {
+            const notice = __MA.ui.noticeEl;
+            const vorher = Array.from(notice.childNodes);
+            const hinweis = document.createElement('div');
+            hinweis.className = 'toast toast-info';
+            hinweis.append('Ein Passant fragt', document.createElement('br'), 'nach der Kameratechnik', document.createElement('br'), 'und bekommt Kaugummis.');
+            notice.replaceChildren(hinweis);
+            for (const x of window.__kpAutomat()) befunde.add(`Ergebnis mit drei Zeilen: ${x}`);
+            notice.replaceChildren(...vorher);
+          }
           // (die Erklärung sechs Bilder lang, dann vier Ziehungen, und der Ausgang, wie er auch kommt)
           if (phase === 'angebot' && gesehen.angebot >= 6) kg.press();
           else if (phase === 'ziehen' && gesehen.ziehen <= 8) kg.press();
