@@ -11,6 +11,12 @@ Auf `codex/lauf-3` steht die Zusammenführung von Claude `89943980` einschließl
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+### Nachprüfung von #475
+
+- **Hinweise** Beim gemütlichen Fahrer mit Keim 33 und Verschiebung 1 fehlte bei 656 Sekunden der Gruß am Brunnen. Zwei Zielmeldungen mit je 20 Sekunden Frist standen vor zwei Grüßen mit je sechs Sekunden. Bei gleicher normaler Priorität zählt nun die kürzere Restzeit. Warnungen und Sofortantworten behalten ihren Vorrang. Ein verdrängtes Angebot kehrt erst nach dem verdrängenden Hinweis zurück. Die 22 Einzelprüfungen und alle drei Verschiebungen von `hinweise` sind lokal grün.
+- **Sport** Die zweite Folge mit Keim 2 und Verschiebung 2 war in Schriesheim eine Sportfolge. `streamgags` verlangte noch das Megafon. Die Gegenprobe prüft jetzt dort alle vier Sprechernamen, die Reporterfrage und dass das Megafon im Wagen bleibt. Außerhalb des Sports gehören alle Megafonzeilen Herrn Schönnbrun. Die zuvor rote Verschiebung ist lokal grün.
+- **Kamera und Flechten** In `eb112400` prüft die Gegenprobe zusätzlich 1.100 Kombinationen von Ort und Folge. In Perth gilt für Flechten dasselbe Kriterium für die Blattstruktur wie im Spiel.
+
 ## Versionsvergleich im Titel
 
 - **PR / Commit & Datum** [#468](https://github.com/Origamihase/racer/pull/468) · `23c5bc2c`, `fad2fc6e` · 24.12.2026

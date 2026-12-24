@@ -69,6 +69,30 @@ const CHAOS = ['🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'inf
 
 // --- 1. Die Schlange --------------------------------------------------------------------------------------------------------
 {
+  // Rüttel-Probe 1, gemütlich 33 bei 656 s. Beide Grüße gelten nur sechs Sekunden, die Ziele zwanzig.
+  const R = rand();
+  R.hud.toast('Raid');
+  R.lauf(0.8);
+  const ziel = R.hud.toast('Neues Ziel', 'info', 'auktion', null, FRIST.neu);
+  const stopp = R.hud.toast('Zwischenstopp', 'info', 'zwischen', null, FRIST.neu);
+  R.lauf(0.6);
+  const wagen = R.hud.toast('Ü-Wagen am Rand', 'info', 'uewagen', null, FRIST.jetzt);
+  const brunnen = R.hud.toast('Ein Brunnen! Hupen zum Grüßen', 'info', 'amRand', null, FRIST.jetzt);
+  R.lauf(14);
+  ok(R.seit(wagen) < R.seit(brunnen) && R.seit(brunnen) < 1.4 + FRIST.jetzt.frist && R.sek(brunnen) > 2.3, 'Die beiden Grüße kamen nicht rechtzeitig und in der richtigen Reihenfolge');
+  ok(R.seit(brunnen) < R.seit(ziel) && R.seit(ziel) < R.seit(stopp) && R.sek(stopp) > 2.3, 'Die beiden Ziele kamen nicht der Reihe nach hinter den Grüßen');
+}
+{
+  // Nach langem Warten ist vom ersten Hinweis weniger Zeit übrig als von einem neuen mit kürzerer Frist.
+  const R = rand();
+  for (let i = 0; i < 7; i++) R.hud.toast('Warnung ' + i, 'warn');
+  const ziel = R.hud.toast('Neues Ziel', 'info', 'auktion', null, FRIST.neu);
+  R.lauf(16);
+  const gruss = R.hud.toast('Ein Brunnen!', 'info', 'amRand', null, FRIST.jetzt);
+  R.lauf(8);
+  ok(R.seit(ziel) < R.seit(gruss) && R.seit(gruss) < 16 + FRIST.jetzt.frist, 'Bereits verstrichene Wartezeit zählt nicht bei der Reihenfolge');
+}
+{
   // eine Wette, die in vier Sekunden vorbei sein kann, hinter einem Gebot und einem Bieter-Chaos, die eben begonnen haben
   const R = rand();
   R.hud.toast(...GEBOT);
