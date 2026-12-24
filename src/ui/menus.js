@@ -202,8 +202,8 @@ export function confirmClick(armed, e, keyUp, now) {
 /**
  * Gehört ein Klick auf „Kaufen“ noch zur Geste, die eben gekauft hat? (Audit 11, Befund R7-M1, 19.12.2026: Nach dem
  * Kauf zeichnet der Shop neu, und an derselben Stelle steht der Knopf der nächsten Stufe – der zweite Klick eines
- * Doppelklicks oder der zweite Tipp eines Doppeltipps kaufte sie gleich mit: Beschleunigungs-Boost für 300 € und
- * 700 €.) Nicht der zweite Klick eines Doppelklicks (detail > 1) und kein Klick in den ersten KAUF_PAUSE ms nach dem
+ * Doppelklicks oder der zweite Tipp eines Doppeltipps kaufte sie gleich mit: beide Stufen des
+ * Sportfahrwerks auf einmal.) Nicht der zweite Klick eines Doppelklicks (detail > 1) und kein Klick in den ersten KAUF_PAUSE ms nach dem
  * letzten Kauf (ein Doppeltipp auf Touch hat in Chromium zweimal detail 1). boughtAt: Zeit des letzten Kaufs, now:
  * jetzt (ms, Zeitbasis von performance.now, auch Event.timeStamp).
  */
