@@ -1,4 +1,4 @@
-# Baut archiv.json für die Archivseite aus allen Quellen: YouTube, Wiki, Presse, Podcast, Nachrufe, Twitch, BrunnenTV-Kanal
+# Baut archiv.json für die Archivseite aus allen Quellen: YouTube, Wiki, Presse, Podcast, Nachrufe, Twitch, BrunnenTV-Kanal, Adams Zweitkanal
 import json,re,glob,os,time,urllib.parse
 from collections import Counter,defaultdict
 A='/mnt/project-files/wissensarchiv'
@@ -107,6 +107,21 @@ def tdate(t):
     m=re.search(r', (\d{4}-\d\d-\d\d),',t); return m.group(1) if m else ''
 parse_md(sorted(glob.glob(A+'/twitch/befunde/paket-*.md')),'twitch',lambda t,n:'t:%d'%n,lambda t:'',tdate)
 parse_md(sorted(glob.glob(A+'/brunnentv/befunde*.md')),'brunnentv',lambda t,n:'b:%d'%n,lambda t:'',tdate)
+# Andere YouTube-Kanäle: Adams Zweitkanal („zweit“) und Auftritte bei anderen („gast“). Schlüssel ist die Video-ID.
+# Überschrift: „## Titel (ID, Kanal, hochgeladen JJJJ-MM-TT, [Stream JJJJ-MM-TT,] [Ort,] Dauer)“
+GAST=re.compile(r'## (.*) \(([\w-]{11}), (.+?), hochgeladen (\d{4}-\d\d-\d\d)(?:, Stream (\d{4}-\d\d-\d\d))?(?:, (.+))?, [\d:]+\)$')
+for f in sorted(glob.glob(A+'/gast/befunde/paket-*.md')):
+    for line in open(f):
+        line=line.rstrip('\n')
+        if line.startswith('## '):
+            m=GAST.match(line)
+            if not m: raise SystemExit('Überschrift passt nicht: '+line)
+            titel,cur,kanal,hoch,stream,ort=m.groups(); eigen=kanal in ('Adams Zweitkanal','SkylineTV LIVE Kanal 2')
+            V[cur]=[titel if eigen else kanal+': '+titel,hoch,'zweit' if eigen else 'gast','','https://youtu.be/'+cur,stream or '',0,ort or '']
+        elif line.startswith('Kurzinhalt:'): V[cur][3]=line[11:].strip()
+        elif m:=re.match(r'- \[([^\]]+)\]\s*(.*)',line):
+            t,rest=zeit(m[2].strip()); rest=re.sub(r'^– ','',rest)
+            E.append([tags.index(tagof(m[1].strip())),cur,t,kg(rest),1 if KEIN.search(rest) else 0])
 # leere Quellen (z. B. Spam-Überschriften ohne Einträge) entfernen
 used={e[1] for e in E}; V={k:v for k,v in V.items() if k in used or v[2] in ('video','live','short')}
 # Verweise der Clips auf fremd hochgeladene Videos: die stehen unter ihrem eigenen Schlüssel (t:187), nicht unter der Video-ID

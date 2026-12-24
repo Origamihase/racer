@@ -114,7 +114,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
   <div class="row">
     <input type="search" id="q" placeholder="Suchen, z. B. Brunnen, Kaugummi, Deppenapostroph" aria-label="Archiv durchsuchen">
     <select id="jahr" aria-label="Jahr"><option value="">Alle Jahre</option></select>
-    <select id="art" aria-label="Quelle"><option value="">Alle Quellen</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option><option value="wiki">Wiki</option><option value="presse">Presse</option><option value="podcast">Podcast</option><option value="nachruf">Nachrufe</option><option value="twitch">Twitch</option><option value="brunnentv">BrunnenTV-Kanal</option></select>
+    <select id="art" aria-label="Quelle"><option value="">Alle Quellen</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option><option value="zweit">Adams Zweitkanal</option><option value="gast">Zu Gast bei anderen</option><option value="wiki">Wiki</option><option value="presse">Presse</option><option value="podcast">Podcast</option><option value="nachruf">Nachrufe</option><option value="twitch">Twitch</option><option value="brunnentv">BrunnenTV-Kanal</option></select>
     <select id="ort" aria-label="Ort des Streams" hidden><option value="">Alle Orte</option></select>
   </div>
   <div class="row" id="chips"><div class="ansicht" role="group" aria-label="Ansicht" hidden><button type="button" id="alle" aria-pressed="true">Einträge</button><button type="button" id="themen" aria-pressed="false" hidden>Themen</button><button type="button" id="spiel" aria-pressed="false" hidden>Im Spiel</button></div></div>
@@ -126,15 +126,16 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
 </div>
 <script>
 const TAGCOL=['--t0','--t1','--t2','--t3','--t4','--t5','--t6'];
-const ARTNAME={video:'Video',live:'Live-Aufzeichnung',short:'Short',wiki:'Wiki-Seite',presse:'Presse',podcast:'Podcast',nachruf:'Nachruf',twitch:'Twitch',brunnentv:'BrunnenTV-Kanal'};
-const LINKNAME={video:'auf YouTube ansehen',live:'auf YouTube ansehen',short:'auf YouTube ansehen',wiki:'im Wiki öffnen',presse:'Artikel öffnen',podcast:'Folge öffnen',nachruf:'Quelle öffnen',twitch:'auf Twitch ansehen',brunnentv:'auf YouTube ansehen'};
+const ARTNAME={video:'Video',live:'Live-Aufzeichnung',short:'Short',zweit:'Adams Zweitkanal',gast:'Zu Gast bei anderen',wiki:'Wiki-Seite',presse:'Presse',podcast:'Podcast',nachruf:'Nachruf',twitch:'Twitch',brunnentv:'BrunnenTV-Kanal'};
+const LINKNAME={video:'auf YouTube ansehen',live:'auf YouTube ansehen',short:'auf YouTube ansehen',zweit:'auf YouTube ansehen',gast:'auf YouTube ansehen',wiki:'im Wiki öffnen',presse:'Artikel öffnen',podcast:'Folge öffnen',nachruf:'Quelle öffnen',twitch:'auf Twitch ansehen',brunnentv:'auf YouTube ansehen'};
 const SEITENCOL=['--t0','--t2','--t4','--t1','--t3'];
 const TAGNAME={Gag:'Gag',Fakt:'Fakt',Mechanik:'Mechanik',Ort:'Ort',Person:'Person',Brunnen:'Brunnen',Idee:'Idee'};
 let D=null, ORT=null, sel=new Set(), vid=null, tagf='', tage=[], shown=150, res=[];
 let S=[], WO=[], SO={}, IM=new Map(), spiel=false, NR=new Map(); // NR: Quelle und Sekunde → Nummern der Einträge; Zeilen des Spiels wie Einträge: [Art des Eintrags, Quelle, Zeit, Zeile, 0, Suchtext, wo im Spiel, Nummer des Eintrags]
 let T=[], SEITEN=[], TM=new Map(), them=false, thema=-1, selS=new Set(), merk={}; // Themen: [Seite, Kapitel, Titel, Schild, Einleitung, Belege, Suchtext, Nummer]; Beleg: [Text, Schild, [[Quelle, Sekunde, Tag, Upload]], Suchtext]
 const $=id=>document.getElementById(id);
-const RANG=['wiki','video','live','short','brunnentv','twitch','podcast','presse','nachruf'];
+const RANG=['wiki','video','live','short','zweit','gast','brunnentv','twitch','podcast','presse','nachruf'];
+const YOUTUBE=['video','live','short','zweit','gast'];   // bei diesen Quellen ist das Datum der Tag des Hochladens
 function secs(t){if(!t)return 0;return t.split(':').reduce((a,b)=>a*60+(+b||0),0)}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
@@ -153,10 +154,10 @@ function fmtStream(d){const [a,b]=d.split('/');if(!b)return fmtDate(a);
 const tag=v=>v[5]||v[1]||'';
 function streamtag(v,t){if(v[6]&&t){const s=secs(t);let d='';v[6].forEach(([ab,x])=>{if(s>=ab)d=x});return d||v[5]}return v[5]||''}
 function datumText(v,t){const s=streamtag(v,t);
-  return s?'Stream '+fmtStream(s):['video','live','short'].includes(v[2])&&v[1]?'hochgeladen '+fmtDate(v[1]):fmtDate(v[1])}
+  return s?'Stream '+fmtStream(s):YOUTUBE.includes(v[2])&&v[1]?'hochgeladen '+fmtDate(v[1]):fmtDate(v[1])}
 // Ein Tag oder eine Spanne („2023-08-25/27“) als erster und letzter Tag
 function spanne(d){const [a,b]=d.split('/');return [a,!b?a:b.length===2?a.slice(0,8)+b:a.slice(0,5)+b]}
-function amTag(v,t){const s=streamtag(v,t)||(['video','live','short'].includes(v[2])?'':v[1]||'');if(s.length<10)return false;
+function amTag(v,t){const s=streamtag(v,t)||(YOUTUBE.includes(v[2])?'':v[1]||'');if(s.length<10)return false;
   const [a,b]=spanne(s),[c,d]=spanne(tagf);return a<=d&&b>=c}
 function quellen(){const n=new Set(res.map(e=>e[1])).size;return n?` aus ${n} ${n===1?'Quelle':'Quellen'}`:''}
 // der Streamtag davor und der danach
@@ -176,7 +177,7 @@ fetch('archiv.json').then(r=>r.json()).then(d=>{
   const years=[...new Set(Object.values(d.v).map(v=>tag(v).slice(0,4)).filter(Boolean))].sort().reverse();
   years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;$('jahr').appendChild(o)});
   const vals=Object.values(d.v), cnt=a=>vals.filter(v=>a.includes(v[2])).length;
-  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span><span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}${cnt(['nachruf'])?`<span>${cnt(['nachruf'])} Nachrufe</span>`:''}${cnt(['brunnentv'])?`<span>${cnt(['brunnentv'])} BrunnenTV-Folgen</span>`:''}${cnt(['twitch'])?`<span>${cnt(['twitch']).toLocaleString('de-DE')} Twitch-Videos und Clips</span>`:''}${d.stand?`<span>Stand ${esc(d.stand)}</span>`:''}`;
+  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span>${cnt(['zweit'])?`<span>${cnt(['zweit'])} Videos vom Zweitkanal</span>`:''}${cnt(['gast'])?`<span>${cnt(['gast'])} Auftritte bei anderen</span>`:''}<span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}${cnt(['nachruf'])?`<span>${cnt(['nachruf'])} Nachrufe</span>`:''}${cnt(['brunnentv'])?`<span>${cnt(['brunnentv'])} BrunnenTV-Folgen</span>`:''}${cnt(['twitch'])?`<span>${cnt(['twitch']).toLocaleString('de-DE')} Twitch-Videos und Clips</span>`:''}${d.stand?`<span>Stand ${esc(d.stand)}</span>`:''}`;
   d.tags.forEach((t,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed','false');b.dataset.i=i;
     const n=d.e.filter(e=>e[0]===i).length;
     b.innerHTML=`<span class="dot" style="background:var(${TAGCOL[i]})"></span>${TAGNAME[t]}<span class="n">${n.toLocaleString('de-DE')}</span>`;

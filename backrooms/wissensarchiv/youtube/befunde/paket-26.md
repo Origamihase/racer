@@ -211,7 +211,7 @@ Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer Bittersweet (früher
 - [Person] 36:21 – 10 € Spende „Trinkgeld für die nette Bedienung“ von „Dietmar Hopp“ (vermutlich Fake-Name); Adam rundet wegen PayPal-Gebühren auf; Gag-Angebot an SAP für Livestream-Integration („ich evaluiere ein Meeting für Dienstag 17 Uhr“) [echte Person/Firma, nur Fakt]
 - [Fakt] 39:42 – 84 Zuschauer; „es gab schon spannendere Orte, aber Reihen muss ja auch mal besucht werden“; später 95, 112 (2:48:28)
 - [Ort] 41:40 – Schwarzes Brett: Wohnungsgesuche, Fahrrad-Zeichnung mit zwei Lichtern, Plakate übereinandergeklebt („macht die Natur“)
-- [Person] 46:16 – „Der Sänger“: älterer Stammkunde, früher Maschinenbau in Frankfurt, Jagdpächter (Reviere ca. 500 ha), Ehrennadel für 50 Jahre Mitgliedschaft, singt in einem von vier Chören (katholisch, evangelisch, Männerchor), zwei Hunde im Auto (Pudel und „Englisch“), Hundepfeife „hört man bis 3 km“; kennt „Aramsamsam“ nicht
+- [Person] 46:16 – „Der Sänger“: älterer Stammkunde, früher Maschinenbau in Frankfurt, Jagdpächter (Reviere ca. 500 ha), Ehrennadel für 50 Jahre Mitgliedschaft, singt in einem von vier Chören (katholisch, evangelisch, Männerchor), zwei Hunde im Auto (Pudelpointer und English Setter), Hundepfeife „hört man bis 3 km“; kennt „Aramsamsam“ nicht
 - [Gag] 44:07 – „Mon Chéri auf den Tisch werfen“ – der Jäger „schießt sich abends gegen 18 Uhr beim Edeka mit Mon Chéri ab“ (1:53:14) [echte Marke]
 - [Gag] 47:22 – „wir können 16 Stunden am Stück streamen, wir sind geduldig“ (Wildschwein-Hochsitz)
 - [Fakt] 50:15 – Adam fragt den Jäger, wie das Dorf mit Homosexualität umgeht [kein Gag, nur Fakt]
@@ -282,8 +282,8 @@ Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer Bittersweet (früher
 - [Person] 3:09:56 – Gast mit eigenem Afrika-/Ghana-YouTube-Kanal (71 → 75 Abonnenten während des Gesprächs); Adam: „thematisch vielfältiger als Schmink-Tutorials“
 - [Gag] 3:15:04 – Gebot: Mayonnaise auf den Kopf schütten – abgelehnt; „2 € wenn du eine Atombombe baust“ = Spaßgebote ignorieren
 - [Mechanik] 3:20:50 – Kegeln mit dem Wirt: Fachbegriffe Kranz, „Alle Neune“, Asphalt (Fehlwurf), Bande; Adam erfindet „Omnimus Kalisus“ („zwei von sechs weg“) und „Omnimus Bacterius“ („alle abräumen auf einmal“); „wer hat von mir noch nicht auf die Fresse bekommen beim Kegeln“ (Highlight: „Lokalmatador“ gegen Adam)
-- [Gag] 3:36:19 – „ich bin so ein Zwirbelhy“ (Zwirbelwürfe)
-- [Person] 3:45:07 – Wirt/Gast zeigt Fotos: Schafe einer bedrohten Rasse („noch 12 Bucklinien“), Hühner, Oldtimer-Restauration mit selbst gebauten Reparaturblechen aus Betonformen; Einladung für nächstes Mal
+- [Gag] 3:36:19 – „ich bin so ein Zwirbelheini“ (Zwirbelwürfe)
+- [Person] 3:45:07 – Wirt/Gast zeigt Fotos: Schafe einer bedrohten Rasse (offenbar Krainer Steinschafe, es gebe nur „noch zwölf Bocklinien“), Hühner, Oldtimer-Restauration mit selbst gebauten Reparaturblechen aus Betonformen; Einladung für nächstes Mal
 - [Ort] 3:51:21 – Kaputte Luxor-Waschmaschine und Fernseher am Straßenrand; „Döner zum Ochsen“ handschriftlich, Pizzeria: „falsche Bude“ (Adam ist pappsatt)
 - [Gag] 3:52:08 – Chat schlägt anstößige Suche vor; Adam weist das zurück („völlig unnötiger Ausdruck“)
 - [Ort] 3:53:57 – Adam überlegt, noch einmal irgendwo zu klingeln und auszurichten, Zuschauer Bittersweet, der das Dorf ersteigert hat und früher hier wohnte, „hat ein Telegramm geschickt: I love you“; „wir sind hier von Bimmelbingo von Pro7“ (Parodie)

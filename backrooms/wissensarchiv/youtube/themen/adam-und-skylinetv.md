@@ -163,6 +163,7 @@ Die meisten Angaben passen zu Jahrgang 1988 mit Geburtstag am 3. November: 24 im
 ### Herkunft: ein Dorf in Schleswig-Holstein
 Adam wuchs auf dem Dorf in Norddeutschland auf. Als Kind zog er etwa alle drei Viertel Jahre um, zwischen Dithmarschen und Kiel. Mit 16 fuhr er zum ersten Mal U-Bahn. Er nennt sich immer wieder „Norddeutscher“ und „ehemaliger Schleswig-Holsteiner“. Daraus wurde der Running Gag „meine Sommerresidenz in Schleswig-Holstein“. Hessen ärgern ihn, die „Moin“ für eine Abkürzung von „guten Morgen“ halten.
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=1737 · „Also ich persönlich komme aus einer 30.000-Einwohner-Stadt. Ich konnte nichts anderes erwarten, als einfach nur rauszufahren.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=9285 · Reihen bei Sinsheim: „Ich wohne in Frankfurt, bin eigentlich ein Norddeutscher.“ … „wir waren uns immer im Sommer nicht so sicher, ob wir an die Nord-“ oder die Ostsee fahren sollen
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=8180 · Dorf in Schleswig-Holstein, vorher in Offenbach gewohnt
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=12081 · auf dem Dorf fuhr der Bus „einmal pro Stunde und dann aber nur bis 18 Uhr“: „deswegen liebe ich es, in die Großstadt gezogen zu sein“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=1363 · der Crémant heißt Bouvet, das klingt für Adam wie das Buffet beim mongolischen Grill „in meiner heimatstadt in schleswig-holstein“
@@ -580,6 +581,7 @@ Dreimal ist SkylineTV LIVE in dieser Zeit tagelang am Stück unterwegs: im April
 ### Humor: trocken und unfreiwillig
 Adam beschreibt seinen Humor als trocken und als „Mix aus Stromberg und Jerks“: „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“ Nach eigener Aussage sind 98 % seiner Pointen zufällig. Sein neutraler Gesichtsausdruck gehört dazu. Knossi sagt, er „geht zum Lachen in den Keller“.
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=310 · „Ich kann dir ein Tutorial geben in Nicht-Grinsen. Das übe ich den ganzen Tag.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=9215 · Reihen bei Sinsheim, ein Gast: „ich habe auch noch nicht verstanden, was Sie machen und bezwecken.“ – „Ja, das frage ich mich auch.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11950 · offenbar Adam spielt nebenbei Improtheater: „ich mache Impro-Theater nebenbei und das ist mir dann auch häufig aufgefallen, je einfacher, desto schwieriger“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=4027 · über Filmabspänne: „versuche ich immer bei kleineren Filmen mir einen Namen einzukaufen, damit die Leute dann auch von mir Respekt haben.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=6345 · „Wenn ich mir sicher bin, dass ich etwas nicht weiß, dann überlege ich auch immer länger. Weil vielleicht fällt mir doch was ein.“
@@ -737,6 +739,7 @@ Bis etwa 2019 betont der Kanal, „komplett frei von bezahlter Werbung“ zu sei
 Das ist die durchgängigste Aussage über Adam: Er trinkt (fast) keinen Alkohol, mag kein Bier und raucht nicht. Das sei ein Prinzip: „Da müssen sie mir schon eine Menge zahlen, dass ich meine Prinzipien über Bord schmeiße.“ Ausnahmen macht er für den Stream (Apfelkorn, ein Schluck Bier, Stout, „Mit Amaretto schmeckt eh alles gut“) und für süße Cocktails, bei denen er den Alkohol nicht merkt. Nikotinbeutel lehnt er ab wie „noch nie etwas so sehr“. Drogen nimmt er nach eigener Aussage wegen seiner Kindheit nicht [kein Gag].
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=263 · trinkt nach eigener Aussage offenbar nur etwa zweimal im Jahr. Für Spenden einen Kurzen zu trinken, „kann das nur böse enden“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=4509 · „ich rauche nicht, ich saufe nicht“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=6335 · Reihen bei Sinsheim, er fragt nach Bananensaft und hört Kirschwasser: „Ach das ist Alkohol, wusste ich nicht.“ Er nimmt Apfelsaft, Orangensaft und zwei Limonaden
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=11074 · trinkt „extrem wenig“ und mag kein Bier (Gesprächspartner Kevin hat Alkohol noch nie probiert)
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=9720 · Getränkewunsch: „irgendwie so ein Mädchen-Cocktail, weißt du, was so schön saftig schmeckt“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=10635 · bekommt einen Aperol Spritz und fragt, was das ist: „Ach so, ja klar. Ich kenn mich da nicht so aus.“
@@ -800,6 +803,7 @@ Adam ist bekennender Bahnfan. Er reiste jahrelang mit BahnCard 100 (1. Klasse) u
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=11267 · nach der Schule die „Zeit der Wochenendtickets, wo ich dann immer nach Deutschland gefahren bin mit neun Stunden Fahrt, um dann einmal Party zu machen“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5183 · Hitze zu Hause? Er steigt in den klimatisierten Zug, „und dann fahre ich nach Berlin, wechsle das Gleis und fahr dann wieder zurück“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=14124 · mag den Nachtzug und findet es aufregend, „durch die Gänge zu stampfen, während die Leute im Pyjama verschlafen“ umherwandeln
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10278 · Dresden, Doppelstockwagen bei der S-Bahn: „eine S-Bahn ist eine Schnellbahn, da kann doch nicht irgendwie jemand vom ersten Stock runtergehen und dann aussteigen“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=484 · Bahnübergänge in der Kindheit
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8908 · „Ich lebe ja nirgendswo, außer in der Bahn“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=9726 · Bamberg, Malte sagt ihn an: „Herzlich willkommen bei BahnTV. Heute unser Bahnexperte Adam Wolke, der einmal in seinem Leben Bahn gefahren ist.“
@@ -1256,6 +1260,7 @@ Lange hatte Adam kein Auto und fuhr Zug oder Carsharing. 2017 saß er zum ersten
 ### Übernachten: Hotels nur im Notfall
 Adam übernachtet möglichst günstig und fährt lieber nachts zurück. Hotels nimmt er nur im Notfall. Er zeigt „wie üblich“ sein Hotelzimmer und hinterlässt es sauber („ich mache immer gerne sauber“). Luxus braucht er nicht, etwa keine beheizten Fußböden.
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=11899 · warum er nachts heimfährt: „damit ich nicht in Berlin strande“. Er wolle nicht „immer bei irgendwelchen Leuten übernachten“ und die dann nerven
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=10348 · Reihen bei Sinsheim, er schläft im Gasthof: „Ich muss heute nicht durch die Nacht fahren, sondern ich muss nur die ganze Nacht arbeiten.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=11375 · Hotels nur im Notfall
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=2389 · in Rostock bucht er wegen der Preise nur für den Kameramann: „Ich dachte mir, komm, ich selbst brauche da nichts mehr“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=8075 · „Ich achte halt immer darauf, dass ich die Zimmer sauber hinterlasse“
@@ -1291,8 +1296,8 @@ Adam kauft gern bei kleinen Händlern: „wenn eine Oma drei Stunden nichts eing
 Adam rundet gern auf, besonders wenn er in einem Lokal drehen durfte. Er denkt dabei auch an Köche und Reinigungskräfte. In Regensburg werden es 2019 aus Versehen 28 Euro (so das Fan-Wiki), in Großpösna 2025 mit Absicht 100 Prozent. Chat und Begleiter rechnen mit: Je nach Abend ist es ihnen zu viel oder zu wenig. Das Trinkgeld, das Zuschauer 2017 geschickt haben, hat auf der Seite über die Stream-Mechaniken einen eigenen Abschnitt, die Preise in Amerika einen bei den Running Gags.
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=7424 · Dortmund, am Süßigkeitenstand: „Ich habe ihn aufrunden wollen, aber er hat das umgewandelt in Bananen.“ … „So, mit der Banane können wir interviewen.“
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=13853 · Dortmund, ein Zuschauer findet es daneben, dass Adam über die misstrauischen Blicke in der Kneipe spottet: „Ich gebe da gleich ein schönes Trinkgeld. So zeige ich dann quasi meine Form der Dankbarkeit.“
-- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=578 · Reihen bei Sinsheim, ein Snack für 1,90 Euro, Adam gibt zwei: „es sind ja auch nur 10 Cent, also ich hätte mir gewünscht, das hätte“ 1,40 „gekostet“
-- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=13343 · Reihen bei Sinsheim, bezahlt wird erst nach der Sendung, dann bekommt „der Chat nicht mit, was für ein“ stattliches „Trinkgeld ich gebe, aber das werde ich dann twittern“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=578 · Reihen bei Sinsheim, ein Snack für 1,90 Euro, Adam gibt zwei: „Es sind ja auch nur 10 Cent. Also ich hätte mir gewünscht, das hätte 1,40 gekostet, hätte ich Ihnen trotzdem 2 Euro gegeben.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=13343 · Reihen bei Sinsheim, bezahlt wird erst nach der Sendung, „Zwar kriegt dann der Chat nicht mit, was für ein“ stattliches „Trinkgeld ich gebe, aber das werde ich dann twittern.“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=13315 · Hamburg, der Lieferbote ist kaum weg: „5 Euro Trinkgeld hab ich ihm mal gegeben“ … „Er hat's aber nicht mit der Wimper gezuckt.“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=9902 · Hannover, laute Musik in der Bar, der Chat fragt nach dem Preis der Stille: „ich gebe dir jetzt 20 Euro Trinkgeld, wenn du die komplette Musik aber ausmachst. Aber die 20 Euro muss ich bei Karte bezahlen.“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=12689 · Stuttgart, nach dem Auftritt im Karaoke-Lokal: „Ja, Trinkgeld wäre schon nett gewesen, das stimmt eigentlich. Aber ich gehe nochmal hin die Tage.“
@@ -1368,6 +1373,8 @@ Adam spricht „ein bisschen Polnisch“ und führt 2025 sogar ein ganzes Interv
 
 ### Geschäftsideen und Erfindungen
 Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will ein Besteck aus Gabel, Messer und Löffel in einem erfinden. Ständig hat er neue Geschäftsideen: Döner-Laden, Café, eine SkylineTV-Live-Eisdiele, einen Cola-Korn-Stand, Käsespätzle auf Festivals, Bällebad. Daraus ist ein Running Gag geworden.
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=1390 · Reihen bei Sinsheim, das Dorf hat keine Apotheke. Zur Bäckereiverkäuferin: „lassen Sie uns doch eine Apotheke eröffnen. Noch heute.“ … „Wir haben noch bis 10 Uhr Zeit.“
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=12090 · Reihen bei Sinsheim, eine Kegelbahn braucht 27 Meter und kostet bis zu 30.000 Euro. Adam überlegt, sich eine zuzulegen, im ICE: „wobei so ein Zug natürlich dann super geeignet ist von der Länge her“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4050 · Murmelbahn mit 162 Teilen, „Ich bin Erfinder“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4981 · Konstanz, zu einer Musikerin mit großem Instrument: ein „Transportdienstleister für große Instrumente in Konstanz“. Ihre Antwort: „Ja, würde ich gerne machen, aber ich muss jetzt los.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10285 · Konstanz, das Sendungskonzept: „Ja, danke, habe ich erfunden. In meinem Bastlerkeller.“
@@ -1497,6 +1504,7 @@ Gezählt aus der Episodenliste und den Streamseiten des SkylineTV-Wikis, vom 21.
 
 ### 184 Donnerstage am Stück
 Vom 23. März 2017 bis zum 24. September 2020 steht an jedem Donnerstag mindestens ein regulärer Stream in der Liste: 184-mal hintereinander, dreieinhalb Jahre lang, ohne eine einzige Lücke. Adams „ohne Ausnahme jeden Donnerstag“ stimmt also. Auf die Serie folgt die längste Pause der Liste, 76 Tage (27.9.2020 bis 12.12.2020). Die nächstlängste Serie sind 26 Donnerstage (1.4.2021 bis 23.9.2021). An den meisten Tagen hintereinander war Adam auf der Reise in die USA live: 16 (27.12.2021 bis 11.1.2022).
+- 2017-02-22 · https://youtu.be/BJIfQiNyIjg?t=3735 · Interview mit HPR, vier Wochen vor dem ersten Donnerstag der Serie kündigt Adam den festen Wochentag an: „jede Woche einmal und dann aber konstant“
 - 2017-03-23 · https://skylinetv.live/wiki/index.php?title=23.03.2017_Berlin · der erste Donnerstag der Serie: Berlin
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=4688 · Bocholt: „über 60 Folgen“ ununterbrochen jeden Donnerstag, es ist der 62. Donnerstag
 - 2018-06-17 (Upload) · https://youtu.be/HOW1rdb3EsQ?t=0 · „seit Frühjahr 2017 ohne Ausnahme jeden Donnerstag woanders“
@@ -1691,6 +1699,7 @@ Adams Technik-Markenzeichen ist das Bündeln vieler Mobilfunkverbindungen. 2017 
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=15 · Huawei Mate 9, vorher Samsung S3
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=2853 · hat Anfang 2017 offenbar kein WhatsApp. Die Telekom ruft ständig an, sein Vertrag müsse verlängert werden, „obwohl ich das Handy für 20 Euro gekauft habe“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5922 · „habe ich nämlich Datenvolumen auch im Ausland“, deshalb kann er bei Grenzstädten versprechen, auch hinüberzugehen
+- 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=7364 · Reihen bei Sinsheim, im Funkloch wechselt er das Gerät: „So, einfach nur damit ihr mal seht, wie viele Handys ich in der Tasche habe. Das sind zwei von zehn.“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9772 · Bad Kreuznach: „momentan drei SIM-Karten, eigentlich mit zwei stabilen Netzen“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=3540 · telefonieren kann er im Stream nicht: Im Handy steckt nur ein Datentarif, die Telefon-SIM-Karten „sind eingebaut“ in „den ganzen gerätschaften hier“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=79 · gebündelt: Orange, Play, Plus, Vodafone, Telekom **[nicht fürs Spiel: Stream aus Oświęcim]**

@@ -38,7 +38,7 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Mechanik] 22:47 – Regeln Jackpot-Spiel: Adam spielt „drei Spiele pro Sendung“; gewinnt Adam, steigt der Jackpot um 10 €; letztes Mal (Erfurt) zwei Spiele gewonnen → heute 30 €. Verliert er, ist das Geld weg.
 - [Person] 23:29 – Ehrenamtliche von „Street Store“ mit Schild (verteilen Kleidung/Essen an Obdachlose); Adam: „Ich habe unbedingt jemand gesucht mit Schild.“ Schild mit Fehler in der E-Mail-Adresse.
 - [Mechanik] 24:44 – Spiel 1: Vier gewinnt um 30 €, 4 Sekunden pro Zug; Adam gewinnt (27:09). Das Spiel geht als Trostpreis an den Street-Store-Bus für Kinder (28:12).
-- [Gag] 25:14 – Bittersweet: „Hast du nicht letztens noch bei den deutschen Meisterschaften teilgenommen?“; Adam: „ich spül nachher die Geschirrspülmaschine, die ich nach Dresden mitgenommen habe“.
+- [Gag] 25:14 – Bittersweet: „Hast du nicht letztens noch bei den deutschen Meisterschaften teilgenommen?“; Adam zum heruntergefallenen Spielteil: „Ich packe es nachher in die Geschirrspülmaschine, die ich nach Dresden mitgenommen habe“.
 - [Mechanik] 28:51 – Julius hat für das Betrüger-Rufen gezahlt.
 - [Fakt] 28:51 – Umbenennung: die geschnittenen Folgen heißen jetzt „Skyline TV Show“; die nächste reguläre Folge kommt, „sobald Kohle da ist“; das Crowdfunding (Startnext) hat nicht geklappt, deshalb „erstmal bisschen live“.
 - [Fakt] 29:13 – [kein Gag] Chat-Spenden mit sexistischen Kamerawünschen (2 € „Frau mit großen Brüsten“, 54:14, 1:41:32) – wurden nicht umgesetzt.
@@ -56,7 +56,7 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Gag] 46:29 – Dresdner klingen für Adam „undeutlich“; Chat fragt ständig nach Untertiteln.
 - [Ort] 47:01 – Dresden „deutlich sauberer als Frankfurt“; Stadtteile Gorbitz und Prohlis („da klauen sie dir deine Kamera“) als Bietziel; Prohlis wird danach mehrfach geboten (1,14 €, 1,26 €, 2,23 € von Knufchat TV).
 - [Ort] 48:04 – Die Bus-Skulptur (senkrecht aufgestellte Busse am Neumarkt/Frauenkirche) ist wieder weg.
-- [Gag] 48:39 – Marcel: „jetzt bin ich laut YouTube … Mini-Adam“ (Hörfehler „Miniame“, unsicher).
+- [Gag] 48:39 – Zuschauer Marcel nach dem Auftritt im Stream: „jetzt bin ich laut YouTube mini-fame“.
 - [Fakt] 51:12 – Adam wird oft Doppelgängern zugeordnet; seine Mutter zeigt ihm Fotos aus der Fernsehzeitschrift „Der sieht aus wie du“. Ein Fan-Kanal „Bienchen Adam“ (DGYB-Fan) sieht ihm ähnlich und hat laut Adam mehr Abonnenten als SkylineTV; Bienchen Adam hätte auch fast geweint (1:09:03).
 - [Gag] 52:23 – Chat glaubt nicht, dass es live ist; Adam spielt mit: „wir sind ja nicht live, ne?“ (54:40); Verschwörungstheorie, er und Lars seien nie live zusammen, „das müsste man Hoaxilla geben“. 2:57:10 „Live ist live.“ (auch 3:36:27).
 - [Fakt] 54:54 – Chat hat ca. 10 Sekunden Verzögerung.
@@ -97,13 +97,13 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Mechanik] 1:43:18 – Bittersweet an den Chat: „wenn ihr wollt, dass Adam Stufe 7 isst, spendet 30 €.“
 - [Fakt] 1:47:12 – Adam hat nach eigener Aussage eine „halbe Laktoseintoleranz“ und hat trotzdem viel Milch getrunken.
 - [Gag] 1:46:57 – Knufchat: „Die besten 14 €, die ich jemals investiert habe.“
-- [Fakt] 1:47:19 – „Kackenquartett“/„Kaktus-Quartett“ vom „ominösen Portal“ (Massengeschmack) erwähnt.
+- [Fakt] 1:47:19 – Der volle Bauch erinnert an ein Kartenspiel mit „Kackwurst“-Motiven „von diesem ominösen Portal“ (Massengeschmack); in den Untertiteln steht „Kaktus Quartett“.
 - [Mechanik] 1:50:00 – Regie fragt den Chat, wo Adam das nächste Mal Scharfes probieren soll (Vorschlag scharfe Burger; 1:13:40 Burgerladen „Burgerline“ in Dresden mit 1,2 Mio. Scoville).
 - [Gag] 1:52:43 – „Ich möchte nur mal betonen, dass ich mit drei Brötchen und zwei Drinks ausgekommen bin.“; „Käuferschutzantrag bei PayPal“.
 - [Person] 1:53:31 – Chatter Nussstolle: „denke, es reicht“ – „wenn Nussstolle das sagt …“; 3:11:31 Nussstolle: „Abonniert mich bei YouTube.“
 - [Gag] 1:54:45 – Haftungsausschluss-Rede an junge Männer, die Stufe 7 probieren wollen („von Schadensersatzansprüchen jeglicher Art freigestellt“).
 - [Gag] 1:57:23 – Bittersweet zu Passanten: „Skyline TV, sowas ähnliches wie YouPorn, nur live.“ – „nur mit weniger Werbung. Adam eskaliert auch manchmal.“
-- [Mechanik] 1:57:53 – Spiel 3 um 50 €: vier Würfel, die Augen multiplizieren, wer das Ergebnis zuerst richtig ausspricht, bekommt den Punkt, fünf Runden (z.B. 96, 144). Adam gewinnt gegen einen jungen Mann; Trostpreis „plattgedrückter Würfelbecher“ plus Brötchen und Milchdrink. Jackpot steigt auf 60 € („immer um 10 €“, 2:05:46); 3:26:04 „Nächste Woche geht's um 60 €“.
+- [Mechanik] 1:57:53 – Spiel 3 um 50 €: vier Würfel, die Augen multiplizieren, wer das Ergebnis zuerst richtig ausspricht, bekommt den Punkt, fünf Runden (z.B. 96, 144). Adam gewinnt gegen einen jungen Mann; Trostpreis: Den „plattgedrückten Würfelbecher“ und das Brötchen lehnt der Mitspieler dankend ab, einen Milchdrink nimmt er. Jackpot steigt auf 60 € („immer um 10 €“, 2:05:46); 3:26:04 „Nächste Woche geht's um 60 €“.
 - [Mechanik] 2:06:35 – Bieten bis 21 Uhr, auch Stadtteile und Dörfer ins Eingabefeld; bei Sorge um LTE prüft Adam vorher oder weicht aufs Nachbardorf/WLAN aus.
 - [Fakt] 2:06:58 – Adam fährt am nächsten Tag nach Hamburg und am Wochenende zurück nach Frankfurt („ständig von Norden nach Süden“).
 - [Ort] 2:07:28 – Zwinger: im Sommer treffen sich dort die Pokémon-Spieler (Dratini-Insider); innen Porzellanausstellung – „nichts für dich, da du ja öfter mal randalierst“.
@@ -112,7 +112,7 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Fakt] 2:09:19 – Bittersweet trinkt kein Bier, sondern Cocktails (Piña Colada).
 - [Fakt] 2:11:40 – Bei der ersten Live-Tour im Januar/Februar schrieben Zuschauer nach 22 Uhr „jetzt erstmal Dschungelcamp gucken“.
 - [Mechanik] 2:12:31 – Gebotsverlängerung: kommt in den letzten 5 Minuten ein Gebot, verlängert sich die Phase um 5 Minuten (theoretisch endlos; „Sissi, schickst du wieder was“). Notfalls „Selfie Time“ mit Handy, wenn Kamerakind Tom weg ist.
-- [Person] 2:13:33 – Bittersweet arbeitet im Kundenservice, ist sehr ruhig, kommt ursprünglich aus der Pfalz (Kaiserslautern); einzig „Modi“ bringe ihn zum Ausrasten (2:41:31). Rollenspiel Hotline: „hier die Siebener-Currywurst … hat nicht funktioniert“, später „Ich will sofort den Geschäftsführer sprechen“ – Lösung: Stecker war nicht drin (2:40:51); „Bin ja nicht aus Dummsdorf“.
+- [Person] 2:13:33 – Ein Passant, der sich am Zwinger angeschlossen hat (nicht Bittersweet), arbeitet im Kundenservice, ist sehr ruhig, kommt ursprünglich aus der Pfalz; einzig die Mutter bringe ihn zum Ausrasten (2:41:31). Rollenspiel Hotline: „hier die Siebener-Currywurst … hat nicht funktioniert“, später „Ich will sofort den Geschäftsführer sprechen“ – Lösung: Stecker war nicht drin (2:40:51); „Bin ja nicht aus Dummsdorf“.
 - [Fakt] 2:16:27 – Adam hing einmal bei der Telekom zwei Stunden in der Warteschleife; das Aufnahmegerät reichte nicht.
 - [Gag] 2:15:19 – Hessisches „Ja, da kann ich auch nichts dazu“ (bei Rewe gehört).
 - [Person] 2:17:15 – Adam verschenkt das Fangspiel an zwei Kinder auf Reisen (leben in Bulgarien, sprechen Arabisch, Bulgarisch, Englisch, etwas Türkisch); langer englischer Plausch, Adam bringt ihnen „Heute schien in Dresden die Sonne“ bei, sie singen ein Kinderlied, Barbie-Snacks aus Blumen. (Privatpersonen, kein Spott.)
@@ -131,7 +131,7 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Ort] 2:57:10 – Nachtwächter („sieht aus wie Mozart“); Fürstenzug mit allen sächsischen Kurfürsten (2:58:10); Hofkirche, in der das Herz von August dem Starken liegt (2:59:34).
 - [Fakt] 2:57:39 – Bei Darmstadt-Wortspielen: „das werde ich garantiert genauso viel machen, wie ich Grönemeyer in Bochum gesungen habe“.
 - [Fakt] 2:58:23 – Fun Fact: Sachsens Verfassung kennt noch die Todesstrafe (überschrieben durch Bundesrecht).
-- [Person] 2:59:03 – Straßenmusiker bekommt 2 € von Bittersweet; Adam fragt nach dem Kinderlied.
+- [Person] 2:59:03 – Straßenmusiker bekommt 2 € von Bittersweet („Die hast du beim Kakao gespart“, scherzt Adam); Adam fragt nach dem Kinderlied.
 - [Ort] 3:00:23 – Meissen-Porzellanladen: Lampe für 1050 €, Figur für 2000 €; „Bambi lebt noch“.
 - [Gag] 3:01:00 – „Wie geht's CF eigentlich? Was machen die Nudelsuppen?“ (CF-Insider).
 - [Fakt] 3:01:46 – Adam zahlt immer noch mehr drauf, als reinkommt (Equipment abbezahlen, Reisekosten); Kostenaufstellung soll auf die neue Homepage (3:00:09).
