@@ -109,10 +109,22 @@ function vorab([keim, datum]) {
  * beimLaden (zusätzliche Funktion im Browser vor dem ersten Script, etwa für die Grafikgrenzen der Welt-Probe).
  */
 export async function oeffne(opt = {}) {
-  const { keim = 1, breite = 640, hoehe = 360, docs = DOCS, hud = false, fahrt = true, datum = Date.UTC(2026, 10, 29, 12), punkte = true } = opt;
+  const { docs = DOCS } = opt;
   const index = join(resolve(docs), 'index.html');
   if (!existsSync(join(resolve(docs), 'game.js'))) throw new Error(`${join(docs, 'game.js')} fehlt: zuerst „npm run build“`);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  try {
+    return await spielseite(browser, index, opt);
+  } catch (e) {
+    // Vor der Rückgabe kann der Aufrufer noch kein zu() ausführen. Den Startfehler erhalten,
+    // auch wenn Chromium inzwischen selbst abgebrochen ist.
+    await browser.close().catch(() => {});
+    throw e;
+  }
+}
+
+async function spielseite(browser, index, opt) {
+  const { keim = 1, breite = 640, hoehe = 360, hud = false, fahrt = true, datum = Date.UTC(2026, 10, 29, 12), punkte = true } = opt;
   const page = await (await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1 })).newPage();
   const fehler = [];
   let bilder = 0;

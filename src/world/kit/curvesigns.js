@@ -446,8 +446,9 @@ export class CurveSigns {
     this.st = new Uint8Array(MAX);
     this.sa = new Float64Array(MAX);
     this.sb = new Float64Array(MAX);
-    // schon einmal gelegte Schilder behalten ihre Stelle (kommt später ein Blitzer dazu, springt nichts im Bild)
-    this.spots = new Map();
+    // Ein Schild bleibt in seinem Abschnitt an derselben Stelle. Nach einem Ortswechsel kann am
+    // gleichen Meter ein ganz anderer Bogen beginnen. Alte Abschnitte nicht am Leben halten.
+    this.spots = new WeakMap();
     this.m = new THREE.Matrix4();
     this.part = new THREE.Matrix4();
     this.q = new THREE.Quaternion();
@@ -506,9 +507,13 @@ export class CurveSigns {
     this.base = s;
     this.lo = s - BEHIND;
     this.hi = s + AHEAD;
+    // Bei weniger Bögen und Schildern dürfen hinten keine Verweise auf den alten Weg bleiben.
+    this.bsec.fill(null, 0, this.bn);
+    this.bpath.fill(null, 0, this.bn);
+    this.sec.fill(null, 0, this.n);
+    this.path.fill(null, 0, this.n);
     this.bn = 0;
     course.eachBend(this.visit);
-    for (const [key, at] of this.spots) if (at < this.lo) this.spots.delete(key);
     this.n = 0;
     const cnt = { faces: 0, tris: 0, discs: 0, boards: 0, chevs: 0, tall: 0, low: 0 };
     let covered = -1;
@@ -531,7 +536,7 @@ export class CurveSigns {
         const yaw = Math.max(-0.25, Math.min(0.25, -k * 75));
         for (let j = 0; j < n && cnt.chevs < CAP.chev && this.n < MAX; j++) {
           // die Tafel bleibt in ihrem Bogen (in Folgen enger Kurven stünde sie sonst schon am nächsten, falsch herum)
-          const sAt = this.spot(this.b0[i], 'c' + j, from + ((to - from) * (j + 0.5)) / n, this.b0[i] + 2, this.b1[i] - 2);
+          const sAt = this.spot(i, 'c' + j, from + ((to - from) * (j + 0.5)) / n, this.b0[i] + 2, this.b1[i] - 2);
           if (sAt < this.lo) continue;
           const id = this.add(0, sAt, x, yaw, k > 0, 0, i);
           this.ia[id] = cnt.faces++;
@@ -550,7 +555,7 @@ export class CurveSigns {
         covered = i + 1;
       }
       const ahead = 150 + 100 * Math.max(0, Math.min(1, (SIGN_R - R) / (SIGN_R - 420)));
-      const sw = this.spot(this.b0[i], 'w', this.b0[i] - ahead);
+      const sw = this.spot(i, 'w', this.b0[i] - ahead);
       if (sw < this.lo) continue;
       const adv = rMin < ADVISE_R[80] ? 80 : rMin < ADVISE_R[100] ? 100 : 0;
       // im Stil des Lands, in dem das Schild steht (hinter einer Grenze schon das nächste)
@@ -586,13 +591,19 @@ export class CurveSigns {
    * Stelle eines Schilds: beim ersten Mal frei von anderen Möbeln am Rand, danach dieselbe; steht dort inzwischen
    * etwas und ist das Schild noch weit voraus, rückt es ein Stück (aus der Nähe sähe man es springen).
    */
-  spot(s0, role, want, lo = -Infinity, hi = Infinity) {
-    const key = Math.round(s0 * 8) + role;
-    let at = this.spots.get(key);
+  spot(i, role, want, lo = -Infinity, hi = Infinity) {
+    const sec = this.bsec[i];
+    let spots = this.spots.get(sec);
+    if (!spots) {
+      spots = new Map();
+      this.spots.set(sec, spots);
+    }
+    const key = Math.round(this.b0[i] * 8) + role;
+    let at = spots.get(key);
     // neu auch, wenn der Bogen inzwischen kürzer ist (neu entworfen) und die alte Stelle nicht mehr in ihm liegt
     if (at === undefined || at < lo || at > hi || (at - this.base > MOVE_FAR && this.busy(at))) {
       at = freeNear(want, this.busy, lo, hi);
-      this.spots.set(key, at);
+      spots.set(key, at);
     }
     return at;
   }

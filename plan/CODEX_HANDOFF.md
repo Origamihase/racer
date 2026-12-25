@@ -1,5 +1,25 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 13 am 25.12.2026
+
+Auf [#491](https://github.com/Origamihase/racer/pull/491) bei `536fa677`. Die drei Stücke stehen zusammen in `1a442241`.
+
+### Kurvenschilder nach Ortswechsel
+
+[Nachstellung](https://github.com/Origamihase/racer/issues/305#issuecomment-8055708579) und [Gegenproben](https://github.com/Origamihase/racer/issues/305#issuecomment-8057015611). In `3ecde401` hängen die gemerkten Positionen am Abschnitt der Straße. Ein gleich beginnender, aber anderer Bogen übernimmt keine Schilder mehr. Beim Neulegen verlieren die Listen ihre alten Verweise. Bei 401 Ortswechseln zuvor 665 von 2.572 Tafeln am falschen Platz, jetzt alle wie bei einem frischen Start. Die letzte Tafel nach dem Wechsel von Bad Godesberg nach Wilhelmshaven lag im gebauten Spiel bei 1.974,55 statt 2.194,73 m. Mit der Änderung stimmt die Position bei Tag und Nacht, aus Cockpit und Drohne. Alle 254 Gegenproben mit nachträglich belegten Stellen wichen in der Ferne aus und hielten in der Nähe ihren Platz.
+
+### Abbruch beim Öffnen der Spielseite
+
+[Nachstellung und Gegenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-8056221855). In `91fde469` schließt `oeffne` bei jedem Abbruch nach dem Start von Chromium den Browser und reicht den ursprünglichen Fehler weiter. Vor der Rückgabe konnte der Aufrufer selbst nichts schließen. Mit dem echten Browser vor der Korrektur bei fehlender HTML-Datei, offenen Bauten am Titel und Fehler beim Losfahren drei Verbindungen offen, danach keine. Beim Erfolg schließt weiter der Aufrufer. Vier PNG-Paare aus der Fahrt unverändert, auch bei Nacht.
+
+### Kopieren von OMI und Mittelbildschirm
+
+[Nachstellung und Gegenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-8057153439). Im gebauten Spiel nach dem Kopieren von OMI am Mittelbildschirm einen Fehler ausgelöst. Das Spiel behielt das falsche Ziel und ließ das automatische Löschen eingeschaltet. In `c6fa5ea3` stellen das Vorwärmen und das Kopieren auch nach einem Abbruch das vorige Ziel wieder her. Bereits kopierte Bilder sind fertig, nur das fehlende wird nachgeholt. Beim Wechsel der Leinwand wechselt auch die Überwachung des Grafikkontexts, beim Freigeben der letzten Textur endet sie. In Chromium blieb nach dem Abbruch nur der Mittelbildschirm offen. Der Fehler war erzwungen. Ein Zusammenhang mit den Schatten auf Windows ist nicht belegt.
+
+### Prüfung und offene Punkte
+
+Build und Lint, `course`, `tempolimit`, `spielseite`, `livecanvas`, die angrenzenden Prüfstände und die Rüttel-Probe mit Verschiebungen um 1, 2 und 3. Auch im gemeinsamen Stand die Cockpitbilder bei Tag und Nacht und die Sicht von oben verglichen. Die vollständige Rüttel-Probe läuft im gemeinsamen PR. Die Durchsicht von Cockpit und Karte aus #474 geht weiter. Die [Abstimmung zu den fernen Fenstern](https://github.com/Origamihase/racer/issues/305#issuecomment-8056012721) bleibt offen.
+
 ## Gemeinsamer Lauf 12 am 25.12.2026
 
 Auf [#490](https://github.com/Origamihase/racer/pull/490) bei `1827ebb4`. [Messwerte und Nachstellung](https://github.com/Origamihase/racer/issues/305#issuecomment-8055595047). Die drei Stücke stehen zusammen in `7f526ddc`.
