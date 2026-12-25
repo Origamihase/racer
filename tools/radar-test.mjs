@@ -17,6 +17,8 @@
 // - Der Piepser (src/audio.js, mit einem mitschreibenden Audio-Kontext): hoch, lang genug und stark genug, um bei
 //   130 km/h über Motor, Abrollen und Wind zu liegen, die er kurz leiser macht; OMIs Gong kommt danach.
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
+import { AdditiveBlending } from 'three';
+import { buildRadar } from '../src/cockpit/radar.js';
 import { Game } from '../src/game/game.js';
 import { Trip } from '../src/game/trip.js';
 import { BOARD, CHAT, SHOP, UPGRADE_LIMITS, BUSSGELD, DURCHSAGEN, DURCHSAGEN_REGEN } from '../src/data.js';
@@ -34,6 +36,26 @@ function ok(cond, msg) {
   console.error('FEHLER: ' + msg);
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Der erste helle Schein dauert ab der Warnung eine Sechstelsekunde, unabhängig vom vorigen
+// Schritt. Bei 5 Bildern/s sieht man erst den vierten von vier Schritten zu je 50 ms.
+{
+  const radar = buildRadar({});
+  const schein = radar.group.children.find((m) => m.material.blending === AdditiveBlending);
+  let start = 6;
+  for (const hz of [20, 30, 60, 120]) {
+    radar.update(false, start - 1 / hz);
+    ok(!schein.visible, 'Der Radarwarner leuchtet schon vor der Warnung rot');
+    for (let i = 0; i < hz; i++) {
+      radar.update(true, start + i / hz);
+      // Auf der genauen Grenze kann die Rundung für eine der beiden Seiten entscheiden.
+      if (i && (6 * i) % hz === 0) continue;
+      const hell = Math.floor(6 * i / hz) % 2 === 0;
+      ok(schein.visible === hell, `Radarwarner bei ${hz} Hz nach ${Math.round(1000 * i / hz)} ms: Schein sollte ${hell ? 'an' : 'aus'} sein`);
+    }
+    start += 2.25;
+  }
+}
 
 // Zufall mit festem Startwert, damit jeder Lauf denselben Stream fährt
 function mulberry32(a) {

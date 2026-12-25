@@ -1,5 +1,25 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 14 am 25.12.2026
+
+Auf [#492](https://github.com/Origamihase/racer/pull/492) bei `2d48654a`. Die drei Stücke für das Cockpit aus #474 stehen zusammen in `b27f8cbf`.
+
+### Erster Lichtblitz am Radarwarner
+
+[Nachstellung](https://github.com/Origamihase/racer/issues/305#issuecomment-8057237167) und [Gegenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-8057389238). In `f425f50a` beginnt das Blinken mit dem ersten Schritt der Warnung. Vorher begann die Uhr im letzten Schritt mit grüner Lampe. Bei vier Schritten à 50 ms bis zum nächsten Bild war die rote Lampe dann bereits dunkel. `radar` prüft die tatsächliche Leuchte über eine Sekunde bei 20/30/60/120 Hz, vorher 18 Fehler, jetzt alle 4.695 Prüfungen grün. In Chromium bei 864 × 486 Pixeln am Tag und nachts nur das Feld der Lampe mit 26 × 25 Pixeln verändert. Die Drohnenbilder stimmen bytegenau überein.
+
+### Lenkradmitte und Seitenwangen
+
+[Messung](https://github.com/Origamihase/racer/issues/305#issuecomment-8057389238). In `99ec341e` teilen sich die Rundungen eine Reihe, wenn sie sich in der Mitte treffen. `polster` fand zuvor vier fehlerhafte Formen. Am Lenkrad entfallen 160 leere Dreiecke und an den vier Seitenwangen jeweils 120. An den tatsächlich verbauten Teilen stimmen die Positionen aller übrigen Dreiecke auf einen Mikrometer gerundet überein. Im Cockpit nur eine leichte Änderung der Schattierung an der Lenkradmitte, bei Tag höchstens 5 von 255 je Kanal, bei Nacht 3. Von oben beide Bilder bytegleich.
+
+### Mütze und Flaschendeckel
+
+[Durchsicht der Cockpitdateien](https://github.com/Origamihase/racer/issues/305#issuecomment-8057520599). Vorher glatte Kuppel und glattes Bündchen trotz 40 bestellter Rippen, am Deckel ungleichmäßige Rillen. `6f393bb8` nimmt wie bei den Scrollrädern vier Stützpunkte je Welle. Zehn Rippen an der Mütze und neun Rillen am Deckel bei unveränderter Dreieckszahl. Die beiden Ränder jedes Rings bekommen die gleiche Normale. Im Streulicht hilft eine leichte Schattierung in den Tälern. Sechs Nahaufnahmen bei Tag und Nacht geprüft. Die vier normalen Ansichten aus Cockpit und Drohne sind bytegleich zum Stand zuvor.
+
+### Prüfung und offene Punkte
+
+Build und Lint, die drei betroffenen Prüfstände `radar`, `polster`, `mitbringsel` und Rüttel mit 1, 2 und 3 Verschiebungen. Zusätzlich unter anderem `scrollrad`, `livecanvas`, `brunnenlauf` und `nasse-strasse`. Die vollständige Rüttel-Probe läuft im gemeinsamen PR. Am Ärmelsaum und am Halter der Action-Cam sind noch Gegenproben offen. Für die [fernen Fenster](https://github.com/Origamihase/racer/issues/305#issuecomment-8056012721) bleibt die Abstimmung mit Claude offen.
+
 ## Gemeinsamer Lauf 13 am 25.12.2026
 
 Auf [#491](https://github.com/Origamihase/racer/pull/491) bei `536fa677`. Die drei Stücke stehen zusammen in `1a442241`.

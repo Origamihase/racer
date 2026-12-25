@@ -21,20 +21,38 @@ function wrapLabel(r, y0, y1, tile, seg = 32) {
   return g;
 }
 
-/** Riffeln rund um die y-Achse (Deckel, Griffe): Radius mit cos(n·Winkel) modulieren. */
-function ribs(g, n, amount, yMin = -Infinity, yMax = Infinity) {
+/** Je Rippe vier Punkte für die weiche Welle. Bei nur einem wären alle auf dem Wellenberg. */
+function ribs(profile, n, corner, amount, color, yMin = -Infinity, yMax = Infinity) {
+  const g = lathe(profile, n * 4, corner);
+  const welle = (x, z) => 0.5 * (1 + Math.cos(Math.atan2(x, z) * n));
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
     if (y < yMin || y > yMax) continue;
     const x = pos.getX(i);
     const z = pos.getZ(i);
-    const k = 1 + amount * Math.max(0, Math.cos(Math.atan2(x, z) * n));
+    const k = 1 + amount * welle(x, z);
     pos.setX(i, x * k);
     pos.setZ(i, z * k);
   }
   g.computeVertexNormals();
-  return g;
+  // Am Übergang von der letzten zur ersten Rippe treffen sich zwei halbe Wellen.
+  const nor = g.attributes.normal;
+  const zeilen = g.parameters.points.length;
+  const a = v3();
+  const b = v3();
+  for (let i = 0; i < zeilen; i++) {
+    const j = nor.count - zeilen + i;
+    a.fromBufferAttribute(nor, i).add(b.fromBufferAttribute(nor, j)).normalize();
+    nor.setXYZ(i, a.x, a.y, a.z);
+    nor.setXYZ(j, a.x, a.y, a.z);
+  }
+  // In der Kabine fällt kaum direktes Licht auf die Rippen. Die Täler leicht abdunkeln,
+  // zur Spitze der Mütze hin auslaufen lassen, wo alle Rippen zusammentreffen.
+  return prep(g, color, {
+    uv: 'keep',
+    shade: (p) => p.y < yMin || p.y > yMax ? 1 : 1 - 0.16 * (1 - welle(p.x, p.z)) * smoothstep(0, 0.015, Math.hypot(p.x, p.z)),
+  });
 }
 
 /** Weicher Schattenfleck auf einer (leicht geneigten) Fläche: Mitte p, Halbachsen rx/rz, Neigung um x, Drehung um y. */
@@ -58,8 +76,8 @@ function bottle(S, base, yaw) {
   // unten dunkler: dort steht die Flasche tief im Becherhalter
   add('gloss', body, 0xf3c53a, { shade: (p) => 0.55 + 0.45 * Math.min(1, Math.max(0, (p.y - base.y) / 0.07)), uv: 'keep' });
   add('label', wrapLabel(0.0322, 0.034, 0.108, 'saft'), 0xffffff, { uv: 'keep' });
-  const cap = ribs(lathe([[0, 0.1735], [0.0148, 0.1735], [0.0152, 0.176, 0.001], [0.0152, 0.1905, 0.0016], [0, 0.1915]], 36, 2), 28, 0.035, 0.175, 0.1895);
-  add('gloss', cap, 0x2f9e44, { uv: 'keep' });
+  const cap = ribs([[0, 0.1735], [0.0148, 0.1735], [0.0152, 0.176, 0.001], [0.0152, 0.1905, 0.0016], [0, 0.1915]], 9, 2, 0.035, 0x2f9e44, 0.175, 0.1895);
+  S.gloss.push(cap.applyMatrix4(m));
 }
 
 /** Dampfcola: 0,33-l-Dose mit eingezogenem Deckel, Lasche und bedrucktem Mantel. */
@@ -114,10 +132,10 @@ function pandaHat(S, m) {
   const add = (slot, g, color, opts) => S[slot].push(prep(g.applyMatrix4(m), color, opts));
   const R = 0.082;
   // Kuppel (gestrickt: feine Rippen) und umgeschlagenes Bündchen
-  const dome = ribs(lathe([[0.081, 0.03], [0.083, 0.06, 0.02], [0.07, 0.1, 0.03], [0.04, 0.122, 0.03], [0, 0.126]], 40, 4), 40, 0.012);
-  add('plush', dome, 0xf4f1ea, { uv: 'keep' });
-  const cuff = ribs(lathe([[0.077, 0.0], [0.0855, 0.002, 0.004], [0.0875, 0.016, 0.004], [0.0855, 0.032, 0.004], [0.078, 0.034], [0.074, 0.03], [0.074, 0.004]], 40, 2), 40, 0.02);
-  add('plush', cuff, 0xe9e5dc, { uv: 'keep' });
+  const dome = ribs([[0.081, 0.03], [0.083, 0.06, 0.02], [0.07, 0.1, 0.03], [0.04, 0.122, 0.03], [0, 0.126]], 10, 4, 0.012, 0xf4f1ea);
+  S.plush.push(dome.applyMatrix4(m));
+  const cuff = ribs([[0.077, 0.0], [0.0855, 0.002, 0.004], [0.0875, 0.016, 0.004], [0.0855, 0.032, 0.004], [0.078, 0.034], [0.074, 0.03], [0.074, 0.004]], 10, 2, 0.02, 0xe9e5dc);
+  S.plush.push(cuff.applyMatrix4(m));
   // Ohren: flache, runde Plüschscheiben, leicht nach außen gekippt
   for (const s of [-1, 1]) {
     const ear = new THREE.SphereGeometry(0.026, 14, 10);
