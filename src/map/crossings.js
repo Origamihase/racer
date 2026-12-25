@@ -82,7 +82,7 @@ const hit = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[
  * Wasser unter dem Linienzug P = [x, y, …] (Kartenkoordinaten), nach Bogenlänge geordnet: [{a (Bogenlänge, Einheiten),
  * x, y (die Stelle), name, cls (Klasse, 3 = See), span (Länge über dem Wasser eines Sees, Einheiten; 0 bei Flüssen),
  * sin (Winkel des Wassers gegen die Senkrechte zum Weg, mit Vorzeichen: + = sein rechtes Ende liegt voraus); bei
- * Flüssen dazu ri, j, t (Fluss in water.js, seine Strecke und die Stelle darauf, für waterAlong)}].
+ * Flüssen dazu ri, j, t (Fluss in water.js, Nummer seiner Strecke ab 0 und die Stelle darauf, für waterAlong)}].
  */
 export function lineWater(P) {
   const W = waterData();
@@ -103,7 +103,7 @@ export function lineWater(P) {
         let [rx, ry] = unit(R[j + 2] - R[j], R[j + 3] - R[j + 1]);
         // Richtung des Flusses: zur rechten Seite des Wegs (y zählt nach Süden: rechts ist (−dy, dx))
         if (rx * -dy + ry * dx < 0) [rx, ry] = [-rx, -ry];
-        out.push({ a: onSeg(k / 2, q[0]), x: P[k] + (P[k + 2] - P[k]) * q[0], y: P[k + 1] + (P[k + 3] - P[k + 1]) * q[0], name: r.name, cls: r.cls, span: 0, sin: rx * dx + ry * dy, ri, j, t: q[1] });
+        out.push({ a: onSeg(k / 2, q[0]), x: P[k] + (P[k + 2] - P[k]) * q[0], y: P[k + 1] + (P[k + 3] - P[k + 1]) * q[0], name: r.name, cls: r.cls, span: 0, sin: rx * dx + ry * dy, ri, j: j / 2, t: q[1] });
       }
     }
   }
