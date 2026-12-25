@@ -840,6 +840,7 @@ export function* planOrt(place, opts = {}) {
 
   // --- 1. Hauptplatz mit Brunnen, rechts an der Straße, beim Ziel (60 % wie das Ziel im Straßenbau) ---------------
   const isl = opts.island ?? null;
+  let andenken;
   const special = SPECIAL[place.key] ?? SPECIAL[place.name];
   // der Zufall zieht auch, wenn der Straßenbau die Art vorgibt: der übrige Ort bleibt derselbe
   const drawn = special ?? pick(rnd, MAIN[size]);
@@ -1036,8 +1037,10 @@ export function* planOrt(place, opts = {}) {
       // Licht am Brunnen: zwei Laternen am rechten Bordstein gegenüber der Insel, zwei vor den Häusern links
       add(lamp, sx(1, 0.45), top, -(isl.u + sg * (isl.r * 0.5 + 2)), -Math.PI / 2);
       add(lamp, xb + 2.4, top, -(isl.u + sg * (isl.r + 7)), Math.PI / 2);
-      add(sg > 0 && opts.berlinerSofa ? 'benchSofa' : 'bench', xb + 0.9, top, -(isl.u + sg * 3.4), toRoad(-1));
-      add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
+      const bank = add('bench', xb + 0.9, top, -(isl.u + sg * 3.4), toRoad(-1));
+      const kuebel = add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
+      if (sg > 0 && opts.andenken === 'benchSofa') andenken = bank;
+      if (sg > 0 && opts.andenken === 'schirmstaender') andenken = kuebel;
       add(tree(pick(rnd, ['streetTree', 'streetTree2'])), xb + 2.8, top, -(isl.u + sg * (isl.r + 20)), rnd() * 6);
     }
     if (people) {
@@ -2076,6 +2079,8 @@ export function* planOrt(place, opts = {}) {
       yield;
     }
   }
+  // Erst nach dem Freiräumen austauschen. So weichen auch die Andenken einem Vorbau mit der Bank oder dem Kübel aus.
+  if (andenken) andenken.name = opts.andenken;
   plan.layout = townLayout(plan, infoRest);
   return plan;
 }

@@ -102,7 +102,7 @@ export function townPlan(K, sec, markt = '') {
 }
 
 /** Was der Ortsplaner (K.planTown, K.planOrt) von einer Ortsdurchfahrt wissen muss, siehe townPlan. */
-function ortsWunsch(sec, markt, berlinerSofa = false) {
+function ortsWunsch(sec, markt, andenken) {
   const p = places[sec.place];
   const island = islandOf(sec);
   const charge = chargeOf(sec);
@@ -124,7 +124,7 @@ function ortsWunsch(sec, markt, berlinerSofa = false) {
   // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
   const imAdvent = marktOf(p) && buchtOf(sec);
   return {
-    berlinerSofa, len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
+    andenken, len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
     // die Ladesäule des Orts (charge.js; in Erlensee am Start der Supercharger, an dem jede Fahrt beginnt): Stecker und
     // Kabel bringt der Ort mit (Towns.lay, chargerig.js), auf der Ortsdurchfahrt steht die Popcorn-Maschine auf der Säule
@@ -247,7 +247,7 @@ export class Towns {
     // wenn sein Plan steht (update); bau und stueck: was gerade in Raten entsteht (lay, weiter); brunnen: sein eigener
     // Zielbrunnen, vorab gebaut (brunnenVorab)
     this.items = new Map();
-    this.berlinerSofa = null;
+    this.ersteDurchfahrt = new Map();
     this.want = new Set();
     /**
      * Das Flussband für den Boden der Welt (ground.js setHoles), im Raum vor der Krümmung wie die Rahmen: on, Punkt
@@ -408,18 +408,28 @@ export class Towns {
     it.group = group;
   }
 
+  /** Je Ort nur einmal im Stream. Beim Neuaufbau derselben Strecke bleibt das Stück am Platz. */
+  andenken({ sec, key }) {
+    if (sec.start || !squareOf(sec) || heute() === null) return;
+    const ort = places[sec.place].key;
+    if (ort !== 'Berlin' && ort !== 'Graz' && ort !== 'Gifhorn') return;
+    const erste = this.ersteDurchfahrt.get(sec.place);
+    if (erste !== undefined && erste !== key) return;
+    const d = new Date(heute());
+    const tag = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+    if (ort === 'Berlin' && tag % 2) return 'benchSofa';
+    if (ort === 'Graz' && !(tag % 2)) return 'schirmstaender';
+    if (ort === 'Gifhorn' && tag % 3 === 0) return 'hundeplatz';
+  }
+
   /** lay in Teilen; it.plan und it.group kommen zuletzt, wenn alles steht. */
   *anlegen(it) {
     const K = this.kit;
     const { sec } = it;
     yield* this.brunnenVorab(it);
-    // Jeden zweiten Kalendertag in der ersten Berliner Durchfahrt. Derselbe Abschnitt behält das Sofa beim Neuaufbau.
-    if (!this.berlinerSofa && sec.kind === 'stadt' && !sec.start && places[sec.place].key === 'Berlin' && heute() !== null) {
-      const d = new Date(heute());
-      const tag = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
-      if (tag % 2) this.berlinerSofa = it.key;
-    }
-    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, this.berlinerSofa === it.key));
+    const andenken = sec.kind === 'stadt' ? this.andenken(it) : undefined;
+    if (andenken) it.andenkenOffen = true;
+    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, andenken));
     yield;
     const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr });
     this.stelle(it, plan, group);
@@ -440,7 +450,8 @@ export class Towns {
     // vor La Famila in Gifhorn (lafamila.js): der Pylon an der Straße und der Hausmeister
     const famila = laFamilaOf(sec);
     if (famila) {
-      it.famila = yield* laFamilaRaten(K, famila);
+      const markt = andenken === 'hundeplatz' && plan.items.find((i) => i.name === 'laFamila');
+      it.famila = yield* laFamilaRaten(K, famila, markt);
       group.add(it.famila.group);
     }
   }
@@ -496,7 +507,7 @@ export class Towns {
   reset() {
     for (const t of this.items.values()) this.drop(t);
     this.items.clear();
-    this.berlinerSofa = null;
+    this.ersteDurchfahrt.clear();
   }
 
   /**
@@ -538,6 +549,11 @@ export class Towns {
           planning = true;
         }
         if (!this.lay(it, now) || !now) continue;
+      }
+      // Auch Orte an verpassten Ausfahrten werden gebaut. Erst die Einfahrt auf dem eigenen Weg zählt.
+      if (it.andenkenOffen && it.path === cur && d0 <= 0 && s < it.sec.s1) {
+        this.ersteDurchfahrt.set(it.place, it.key);
+        it.andenkenOffen = false;
       }
       const g = it.group;
       const sh = shear.get(it.sec.frame);

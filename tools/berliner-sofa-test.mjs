@@ -6,7 +6,7 @@ import { installDom } from './lib/fakedom.mjs';
 installDom();
 const THREE = await import('three');
 const { Towns, townPlan } = await import('../src/world/xxl/towns.js');
-const { places, townLen } = await import('../src/map/graph.js');
+const { anfahrt, vorbeifahren } = await import('./lib/ortsbesuch.mjs');
 const { stelleTag } = await import('../src/game/festzeit.js');
 const { amStueck } = await import('../src/util.js');
 const { lebenPlanen } = await import('../src/world/kit/stadtleben.js');
@@ -14,20 +14,11 @@ const { lebenPlanen } = await import('../src/world/kit/stadtleben.js');
 const stadt = new Towns(new THREE.Group());
 const K = stadt.kit;
 const sofas = (plan) => plan.items.filter((it) => it.name === 'benchSofa');
-function anfahrt(name, s0, start = false) {
-  const p = places.find((z) => z.key === name);
-  const len = townLen(p.pop);
-  const sec = { kind: 'stadt', place: p.i, start, s0, s1: s0 + len, spotS: start ? 0 : s0 + Math.round(len * 0.6) };
-  stadt.need(sec, {});
-  const it = [...stadt.items.values()].find((t) => t.sec === sec);
-  if (!it.plan) stadt.lay(it, true);
-  return it;
-}
-
 stelleTag(new Date(2026, 6, 13, 12).getTime());
-assert.equal(sofas(anfahrt('Berlin', -300, true).plan).length, 0, 'Kein Sofa im Startort');
-assert.equal(sofas(anfahrt('Hamburg', 1000).plan).length, 0);
-const { plan, sec } = anfahrt('Berlin', 10000);
+assert.equal(sofas(anfahrt(stadt, 'Berlin', -300, true).plan).length, 0, 'Kein Sofa im Startort');
+assert.equal(sofas(anfahrt(stadt, 'Hamburg', 1000).plan).length, 0);
+vorbeifahren(stadt, 'Berlin', 5000);
+const { plan, sec } = anfahrt(stadt, 'Berlin', 10000);
 assert.equal(sofas(plan).length, 1, 'Das Berliner Sofa fehlt oder steht doppelt');
 const sofa = sofas(plan)[0];
 assert(sofa.x < plan.fountains[0].x && -sofa.z > plan.fountains[0].u, 'Das Sofa gehört nach hinten links');
@@ -69,13 +60,13 @@ for (const fern of [false, true]) {
 }
 stadt.begin();
 stadt.sweep();
-assert.equal(sofas(anfahrt('Berlin', 10000).plan).length, 1, 'Bei Rückfahrt in denselben Abschnitt steht noch das Sofa');
-assert.equal(sofas(anfahrt('Berlin', 20000).plan).length, 0, 'Kein zweites Sofa im selben Stream');
+assert.equal(sofas(anfahrt(stadt, 'Berlin', 10000).plan).length, 1, 'Bei Rückfahrt in denselben Abschnitt steht noch das Sofa');
+assert.equal(sofas(anfahrt(stadt, 'Berlin', 20000).plan).length, 0, 'Kein zweites Sofa im selben Stream');
 stadt.reset();
-assert.equal(sofas(anfahrt('Berlin', 30000).plan).length, 1, 'Wieder frei für den nächsten Stream');
+assert.equal(sofas(anfahrt(stadt, 'Berlin', 30000).plan).length, 1, 'Wieder frei für den nächsten Stream');
 stadt.reset();
 stelleTag(new Date(2026, 6, 14, 12).getTime());
-assert.equal(sofas(anfahrt('Berlin', 10000).plan).length, 0, 'Am Folgetag bleibt die Holzbank');
+assert.equal(sofas(anfahrt(stadt, 'Berlin', 10000).plan).length, 0, 'Am Folgetag bleibt die Holzbank');
 stadt.reset();
 stelleTag(null);
 console.log('✓ Ein Berliner Sofa hinten links, anderer Tag und neue Fahrt, gleiche Wege und Sitzplätze');

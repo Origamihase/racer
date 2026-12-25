@@ -8,6 +8,14 @@ Grundlage sind die vollständigen [Befunde der zweiten Lesung](../backrooms/wiss
 |---|---|---:|---|
 | [70](../backrooms/wissensarchiv/youtube/befunde/paket-70.md) | vollständig, 12 Videos | 3 | Berlin, Sofa hinten links beim Bänkezählen |
 | [71](../backrooms/wissensarchiv/youtube/befunde/paket-71.md) | vollständig, 6 Videos und Videoabschnitte | 4 | Vorgemerkt für die Auswahl in Berlin und Bad Godesberg |
+| [72](../backrooms/wissensarchiv/youtube/befunde/paket-72.md) | vollständig, 4 Videos und Videoabschnitte | 3 | Vorgemerkt für Bad Godesberg, Konstanz und Ravensburg |
+| [73](../backrooms/wissensarchiv/youtube/befunde/paket-73.md) | vollständig, 8 Videos und Videoabschnitte | 3 | Vorgemerkt für Hannover, Landshut und Soltau |
+| [74](../backrooms/wissensarchiv/youtube/befunde/paket-74.md) | vollständig, 5 Videos und Videoabschnitte | 2 | Vorgemerkt für Soltau und Stuttgart |
+| [75](../backrooms/wissensarchiv/youtube/befunde/paket-75.md) | vollständig, 15 Videos und Videoabschnitte | 6 | Zwei Schirme in Graz. Vorgemerkt für Augsburg, Köln, Saarbrücken, Nürnberg und Hamburg |
+| [76](../backrooms/wissensarchiv/youtube/befunde/paket-76.md) | vollständig, 7 Videos und Videoabschnitte | 4 | Hundeparkplatz in Gifhorn. Vorgemerkt für Prora, Mainz und Greifswald |
+| [77](../backrooms/wissensarchiv/youtube/befunde/paket-77.md) | vollständig, 6 Videos und Videoabschnitte | 4 | Vorgemerkt für Gifhorn, Bocholt, Valletta und Wolfsburg |
+| [78](../backrooms/wissensarchiv/youtube/befunde/paket-78.md) | vollständig, 11 Videos und Videoabschnitte | 6 | Vorgemerkt für Wolfsburg, Stade, Palma, Ahlen, Perth und Essen |
+| [79](../backrooms/wissensarchiv/youtube/befunde/paket-79.md) | vollständig, 33 Videos und Videoabschnitte | 7 | Vorgemerkt für Norderstedt, Soltau, Genf, Uelzen, München, Bilbao und Seattle |
 
 ## Paket 70
 
@@ -26,6 +34,81 @@ Die einzelne [Berliner Birne](https://youtu.be/sczCF5oOubM?t=1127) gibt es berei
 
 Der Sprung in Darmstadt, die zwei Rosen in Erfurt und der Berliner Einkaufswagen kommen bereits im [Ortschat](../src/data-orte-chat.js) vor. Der Witz mit Hupen und Hula-Hoop steht auf einem [Schild](../src/data-aufschriften.js). Die [Bewerbung als Kamerafrau in Berlin](https://youtu.be/LGfQ7_gUVdw?t=10277) passt zu [Vorschlag 57](../backrooms/wissensarchiv/AUSWAHL.md#57-der-kameramann) und bleibt bei der Auswahl des Eigentümers.
 
+## Paket 72
+
+- **Bad Godesberg, 11. Mai 2017, [2:47:03](https://youtu.be/DzLLyDbcqIA?t=10023).** Beim Vorlesen der Frühstückskarte werden immer neue Eiergerichte erfunden. Die Abschrift lässt offen, ob dabei auch Speiseeis gemeint ist. Eine Tafel vor der Eisdiele könnte neben den üblichen Kugeln ein Spiegelei in der Waffel zeigen. Unter Bonn im Index.
+- **Konstanz, 18. Mai 2017, [7:38](https://youtu.be/b2M-VPNCCEk?t=458).** Das Rätsel zur Quersumme von sieben steht im [Chat](../src/data-chat.js). Die Schmetterlinge in sieben Farben an der Wand bei der Apotheke wären das sichtbare Gegenstück. [Die Aufzeichnung](https://youtu.be/Kj4ybwL1-0Y?t=2109) nennt das Versteck des Zettels und die Aufgabe, [ab 1:06:05](https://youtu.be/Kj4ybwL1-0Y?t=3965) ist das Wandbild Thema. Die beiden Stellen der Langfassung stehen in [Paket 27](../backrooms/wissensarchiv/youtube/befunde/paket-27.md) und [Paket 138](../backrooms/wissensarchiv/youtube/befunde/paket-138.md).
+- **Ravensburg, 25. Mai 2017, [1:28:02](https://youtu.be/EDj1s8gKIN8?t=5282).** Auf dem Weg zur Veitsburg kommt jemandem die nächste Treppe seltsam bekannt vor. Zwei identische Treppenläufe mit dem gleichen auffälligen Detail passen nur dorthin, wo der Anstieg zu sehen ist.
+
+Die zwei Röhrenmonitore und die acht Briefkästen aus Bad Godesberg stehen schon im [Ortschat unter Bonn](../src/data-orte-chat.js). Die Kerzen und der Versprecher an der Basilika gehören zu Weingarten. Dort gibt es bereits die [Durchsage zum Kerzenkauf](../src/data-orte-durchsagen.js), den Basilikum im Chat und das [Lebkuchenherz in der Bäckerei](../src/data-platzladen.js).
+
+## Paket 73
+
+- **Hannover, 22. Juni 2017, [7:37](https://youtu.be/vJo3dHL70u8?t=457).** Adam fallen die vielen Leuchtringe am Opernplatz auf. Das Motiv passt an einen innerstädtischen Platz in der Abenddämmerung. Der Große Garten in Herrenhausen liegt anderswo. Vor einer Umsetzung Form und Aufhängung auf Ortsfotos prüfen.
+- **Landshut, 13. Juli 2017, [8:24](https://youtu.be/zpNCJGnCemE?t=504).** Muss man schon morgens mit einem Handtuch einen Tribünenplatz freihalten? Ein einzelnes Handtuch auf einer freien Bank könnte daran erinnern. Adam hat danach gefragt, selbst reserviert hat er im Ausschnitt keinen Platz.
+- **Soltau, 20. Juli 2017, [2:14:21](https://youtu.be/th6np8QXaNY?t=8061).** Ein Kinderfahrzeug parkt am Billardtisch. Ein kleines Rutschauto vor dem grünen Tisch wäre als Schaufensterszene auch ohne Erklärung verständlich.
+
+Das Spielzeug zum Zebrastreifen gibt es bereits als [Ladenschild](../src/data-aufschriften.js). Der ovale Korb aus Soltau steht im [Ortschat](../src/data-orte-chat.js), das Halteverbot in der leeren Schlange auch in den [Durchsagen](../src/data-orte-durchsagen.js).
+
+## Paket 74
+
+- **Soltau, 20. Juli 2017, [2:50:58](https://youtu.be/th6np8QXaNY?t=10258).** Aus Schaumstoffklötzen wird ein Mikrofonständer. Das wäre eine zweite Idee für das Schaufenster der Spielhalle. Vorher mit dem Rutschauto aus Paket 73 vergleichen.
+- **Stuttgart, 27. Juli 2017, [3:07:32](https://youtu.be/pybrIitrUk8?t=11252).** Adam nimmt die fliegenden Pizzen beim Wort. Eine Pizza mit Flügeln auf dem Schild einer Pizzeria wäre eine Anspielung auf das Gespräch im Karaokebistro.
+
+Den kleinen Käfertransport aus Stuttgart gibt es als [Aufschrift](../src/data-aufschriften.js), die Bamberger Suche nach einer Ente im [Chat](../src/data-orte-chat.js) und in der [Durchsage](../src/data-orte-durchsagen.js). Die Käsesorten aus dem Rucksack in Wilhelmshaven kommen im [Chat zum Kofferraum](../src/data-chat.js) vor. Der [Transporter mit Flaschen auf dem Dach](https://youtu.be/1Nlgg8Q7lFk?t=868) steht bei der Wasserskianlage. Der Titel der Sendung allein verortet den Parkplatz nicht sicher in Gelbensande.
+
+## Paket 75
+
+- **Graz, 14. September 2017, [16:40](https://youtu.be/0HELCCdt_1w?t=1000).** Zwei Schirme gehen an einem Regenabend kaputt. Jeden zweiten Kalendertag steht im Spiel bei der ersten Durchfahrt ein Schirmständer vor den Geschäften am Brunnen. Ein umgestülptes Dach und eine geknickte Strebe sind die Darstellung im Spiel. Einen kaputten Schirm gibt es schon im [Ortschat](../src/data-orte-chat.js) und [als Fundstück](../src/data-funde.js).
+- **Augsburg, 2. November 2017, [10:15](https://youtu.be/H-UyQWIEqDo?t=615).** Mitten im Ratschlag läuft eine Katze vorbei. [Sieben Sekunden später](https://youtu.be/H-UyQWIEqDo?t=622) wird sie begrüßt, siehe [Paket 20](../backrooms/wissensarchiv/youtube/befunde/paket-20.md). Eine Katze neben der Bank könnte die Spaziergänger ein Stück begleiten.
+- **Köln, 9. November 2017, [2:50](https://youtu.be/98W60YgYYrU?t=170).** An der Hohenzollernbrücke macht Adam bei der Sportgruppe mit. Zwei Figuren, die sich bei der Partnerübung gegenseitig abstützen, passen an einen Fußweg nahe der Brücke.
+- **Saarbrücken, 4. Januar 2018, [5:53](https://youtu.be/NCXEO4sbsfk?t=353).** Die vermeintliche Treppe zum Laden ist ein Plakat. Eine gemalte Treppe mit umgeknickter Papierecke könnte neben einer echten Tür hängen. Vorher klären, an welchem Halt der Laden lag.
+- **Nürnberg, 1. Februar 2018, [10:27](https://youtu.be/yrzbjK958EI?t=627).** Im Kleiderladen trägt die Verkäuferin die gleiche Jacke, die sie anbietet. Ein Schaufenster voller gleicher Jacken und eine Figur im selben Muster davor könnten die Szene nachspielen.
+- **Hamburg, 29. März 2018, [17:14](https://youtu.be/QuPqjF-hmGY?t=1034).** Bei der Modelleisenbahn bleibt ein Zug auf einer Weiche stehen, setzt zurück und nimmt mehr Schwung. Als kleine Szene hinter Glas wäre das auch ohne Ton verständlich.
+
+Der [Einkaufswagen aus Gifhorn](https://youtu.be/hsQVikM5sw8?t=311) ist bereits [als Fundstück](../src/data-funde.js) im Spiel. Das große Sparschwein in Ludwigsburg und den griechischen Fernseher in Potsdam kennt der [Ortschat](../src/data-orte-chat.js). Der Fußweg zum Gate aus dem Film über Kapstadt fand in Frankfurt statt.
+
+## Paket 76
+
+- **Prora, 12. April 2018, [3:05](https://youtu.be/SEtlRc4L1Oo?t=185).** Ein riesiges Bauschild am Strand kündigt drei Toiletten an. Auf dem Schild könnten drei winzige Häuschen neben einer sehr langen Liste von Gewerken stehen. Ohne Firmennamen.
+- **Mainz, 19. April 2018, [2:03:27](https://youtu.be/RaxZ46YXOaU?t=7407).** Die Kurbel der Münzpresse am Gutenberg-Museum geht so schwer, dass Adam sie mit einem Fitnessgerät vergleicht. Eine kleine Presse mit Hantelscheiben an der Kurbel wäre im Schaufenster verständlich. Die Münzpresse im [Ortschat](../src/data-orte-chat.js) gehört nach Hamburg.
+- **Greifswald, 26. April 2018, [20:07](https://youtu.be/3Bz2WAeyeXI?t=1207).** In Wieck wird aus gebeiztem Lachs beim Lesen der Karte geheizter Lachs. Ein Fisch auf einem Heizkörper könnte das auf der Speisetafel am Hafen zeigen.
+- **Gifhorn, 10. Mai 2018, [25:55](https://youtu.be/hwIbo9D8WAI?t=1555).** Auf dem Parkplatz des Supermarkts gibt es einen Parkplatz für Hunde. Davon erzählt bereits der [Ortschat](../src/data-orte-chat.js). Vor [La Famila](../src/world/kit/lafamila.js) gibt es deshalb jeden dritten Kalendertag bei der ersten Durchfahrt eine [kleine Bucht](../src/world/kit/hundeplatz.js) mit Pfotenabdruck und Napf. Die Gestaltung ist frei.
+
+Die Muschel aus Prora steht in der [Durchsage unter Binz](../src/data-orte-durchsagen.js), das Mainzer Schnabeltier in derselben Datei unter Mainz. Der Gruß vom Dachs und die Frage nach dem fehlenden Achtung in Greifswald gehören schon zu den [Durchsagen](../src/data.js). In Magdeburg kommen die Suche nach dem Lied und die Currywurst im [Ortschat](../src/data-orte-chat.js) vor. Die Szenen [aus Mainz-Kastel](https://youtu.be/RaxZ46YXOaU?t=12956) für die spätere Auswahl unter Wiesbaden prüfen.
+
+## Paket 77
+
+- **Gifhorn, 10. Mai 2018, [37:19](https://youtu.be/hwIbo9D8WAI?t=2239).** Auf der Suche nach einem Walkiefer hört Adam erst Waldkiefer und vermutet [beim Fund](https://youtu.be/hwIbo9D8WAI?t=11464) einen Haikiefer. Ein Schaufenster mit Walgebiss und Miniaturkiefer könnte den Verhörer zeigen. [Die Erklärung](https://youtu.be/hwIbo9D8WAI?t=2528) hilft bei der Zuordnung.
+- **Bocholt, 24. Mai 2018, [1:41](https://youtu.be/dETFBlka8cc?t=101).** Eine Frau teilt ihre frischen Croissants mit Adam. Eine Figur könnte einer anderen vor der Haltestelle ein Croissant reichen. Keine echte Person nachbilden.
+- **Valletta, 7. Juni 2018, [24:02](https://youtu.be/Kw387jcei5E?t=1442).** Eine Katze folgt Adam, die nächste nimmt eine Karte. Im [Ortschat](../src/data-orte-chat.js) steht die erste Begegnung. Zwei Katzen mit einer kleinen Karte zwischen den Pfoten würden an die Szene erinnern. Für die sitzende Katze gibt es schon [ein Modell](../src/world/kit/nature.js).
+- **Wolfsburg, 21. Juni 2018, [3:54](https://youtu.be/6d8w-vcrk18?t=234).** Am Hauptbahnhof in Wolfsburg fährt laut Fahrplan ein Bus nach Wolfsburg. Die Linie 380 mit diesem Ziel auf der Tafel an einem Halt wäre ein kleines Detail für die Anfahrt. Der Beleg gilt für 2018.
+
+Den Hubschrauber aus Gifhorn kennt der [Ortschat](../src/data-orte-chat.js), die Waffel und die geschlossenen Buden aus Bocholt ebenfalls. Das Eis ohne Löffel steht im [Chat](../src/data-chat.js), das Koblenzer Marzipaneis in den [Fundstücken](../src/data-funde.js). Der Witz über Verlieren und Siegen ist schon eine [Heckaufschrift](../src/data-aufschriften.js). Die Frittenbude im Film über Bocholt liegt in Dinxperlo.
+
+## Paket 78
+
+- **Wolfsburg, 21. Juni 2018, [1:11:05](https://youtu.be/6d8w-vcrk18?t=4265).** In der Autostadt sehen für Adam selbst die Nuggets wie kleine Felgen aus. Im Fenster eines Imbisses könnte eine Portion mit fünf Speichen pro Stück liegen.
+- **Stade, 5. Juli 2018, [0:33](https://youtu.be/RGbLlH2SLKc?t=33).** Die Nudelschmiede verkauft auch ungewöhnliche Sorten. Neben den Nudelsträußen aus dem [Ortschat](../src/data-orte-chat.js) könnten im Schaufenster zwei Nudelnester liegen, eines mit Blaubeeren und eines mit einem Stück Schokolade.
+- **Palma, 30. August 2018, [21:00](https://youtu.be/yHwhxv_Gzxk?t=1260).** Auf dem Kunsthandwerksmarkt staunt Adam über Strom aus einem Baum. Die Lichter eines Standes könnten mit einem gut sichtbaren Kabel am Stamm hängen.
+- **Ahlen, 6. September 2018, [0:34](https://youtu.be/4hRfJtky5UQ?t=34).** Das Gemeinschaftsbild kommt im [Ortschat](../src/data-orte-chat.js) und in der [Durchsage](../src/data-orte-durchsagen.js) vor. Auf einer kleinen Staffelei könnte man auch den [knallgrünen Aal](https://youtu.be/4hRfJtky5UQ?t=185) darauf sehen.
+- **Perth (Schottland), 27. September 2018, [3:14](https://youtu.be/EKN2RsHfVj0?t=194).** Die Auslage, über die sich Adam wundert, ließe sich genauso einrichten. Der Staubsauger steht neben der Bettdecke am Boden, die Uhr sitzt im Sessel.
+- **Essen, 11. Oktober 2018, [8:24](https://youtu.be/IiaUppeq5as?t=504).** Beim Grillo-Theater kommt die Rede im Scherz auf Brathähnchen. Auf einem Theaterplakat könnten zwei Hähnchen vor dem roten Vorhang auftreten.
+
+Der Fernseher auf dem Kopf ist schon im [Chat zu den Bauwerken](../src/data-bauwerke-chat.js). Die Taxibestellung im [Ortschat für Prien](../src/data-orte-chat.js) spielte auf der Fraueninsel. Die vergessene Ausrüstung im Perth-Stream blieb an der Kontrolle in München.
+
+## Paket 79
+
+- **Norderstedt, 17. Januar 2019, [10:26](https://youtu.be/IBSfCCOd8pU?t=626).** Beim Friseur erinnert das Haarpuder an Puderzucker. Auf einem Plakat im Salon könnte ein Streuer zugleich eine Frisur und einen Crêpe bestäuben.
+- **Soltau, 10. Januar 2019, [1:38](https://youtu.be/y_cr_yuPfJU?t=98).** In der Filzwelt hängen Jacken an Bügeln unter der Decke. Gerade die leere Garderobe darunter könnte den Blick auf die bunten Jacken ganz oben im Fenster lenken.
+- **Genf, 31. Januar 2019, [8:55](https://youtu.be/DJvHJpLwkvs?t=535).** Die Durchsage aus dem Chat lässt die Linie 18 bis Istanbul fahren. Das steht schon in den [Ortsdurchsagen](../src/data-orte-durchsagen.js). Eine Spielzeugstraßenbahn in einer Auslage könnte das Ziel tragen. Die echte Haltestelle behält ihren Fahrplan.
+- **Uelzen, 24. Januar 2019, [3:27](https://youtu.be/l0wdWS7X-gU?t=207).** Beim Rundgang kommt ein bemalter Findling nach dem anderen. Der [zweite Blick](https://youtu.be/l0wdWS7X-gU?t=740) erklärt die [Durchsage über Malkreide](../src/data-orte-durchsagen.js). Zwei bunte Steine am Weg zum Bahnhof könnten beides verbinden. Die Ortsfotos zeigen [Notenlinien auf hellem Grund](https://commons.wikimedia.org/wiki/File:Uelzen_-_Der_Weg_der_Steine_NIK_6086.JPG) und [ein leuchtend rotes Feld](https://commons.wikimedia.org/wiki/File:Uelzen_-_Der_Weg_der_Steine_-_Stein_der_Tr%C3%A4ume.JPG). Für die Steine im Spiel bieten sich eigene Muster mit solchen Farbkontrasten an.
+- **München, 28. März 2019, [7:03](https://youtu.be/QNVpx1TMaTo?t=423).** Im Katzencafé erzählt der Inhaber von einem Gast mit Katze im Kinderwagen. Unter dem Verdeck könnten zwei Ohren hervorschauen. Die Übergabe einer Katze im [Ortschat](../src/data-orte-chat.js) ist eine andere Szene.
+- **Bilbao, 9. Mai 2019, [2:05](https://youtu.be/N_3d-dwXgZA?t=125).** In der Markthalle hält Adam Salami für Schokolade. Im Schaufenster könnten Pralinen und Salamischeiben nebeneinander in denselben kleinen Papierförmchen liegen.
+- **Seattle, 29. Dezember 2021, [11:08](https://youtu.be/HbYc0dIOaOU?t=668).** An der Space Needle bekommt Adam seine Souvenirmünze so schnell, dass er sich über die kurze Backzeit wundert. Im Souvenirladen könnte ein Blech voll goldener Münzen halb aus dem Ofen ragen.
+
+Die Wiener Naschmarkt-Tüte, das Geisterschloss, die Murmelbahn in Soltau, der Wegweiser zur Kaugummiwand in Seattle und der Fernseher in Bad Homburg kommen im [Ortschat](../src/data-orte-chat.js) vor. Die Pfauen aus dem Film über die Ronneburg gehören zur Burg. Ohne passenden Spielort bleibt die Szene im Archiv.
+
 ## Welche Orte zusätzlich zu prüfen sind
 
 Die [Ortsliste](../src/map/data.js) enthält 427 Ziele. Der Abgleich mit dem [Archivindex](../backrooms/wissensarchiv/youtube/seite/archiv.json) ergibt die 419 Treffer und 167 Orte mit mindestens 20 Gag-Einträgen aus dem Auftrag. Als Suchbegriff dient der erste Treffer aus Anzeigename, Ortsschlüssel und Schlüssel ohne Klammerzusatz. Pro Ort zählt jeder zugeordnete Beitrag einmal mit allen seinen Gag-Einträgen, ausgenommen die als ungeeignet markierten und die nach [Inhaltsregeln](INHALTE.md) ausgeschlossenen Videos. Das ist eine Suchhilfe. Bei Reisen und Zusammenschnitten zählt für den Einbau allein der Ort der Szene.
@@ -40,3 +123,10 @@ Die reine Namenssuche übersieht unter anderem diese vier Aufzeichnungen. Sie bl
 | Torfhaus | Clausthal-Zellerfeld | [Aufzeichnung vom 07.12.2017](https://youtu.be/qZpPanLJ5TY) |
 
 Auch Wattenscheid unter Bochum und Brenham in Texas (Schlüssel `Branham`) einzeln ansehen. Für Sondrio ist die ganze Region Valtellina zu weit gefasst. Die SkylineTV-LIVE-Stadt ist eine Modellstadt.
+
+## Zwei Orte außerhalb der zweiten Lesung
+
+Bei 165 der 167 Orte findet sich mindestens eine Video-ID aus dem Ortsindex in den Paketen 70 bis 154. Für die beiden übrigen Orte gibt es bereits passende [Ortsdurchsagen](../src/data-orte-durchsagen.js). Beim Suchen nach sichtbaren Motiven auch die älteren Aufnahmen einbeziehen.
+
+- **Rust.** In [Paket 12](../backrooms/wissensarchiv/youtube/befunde/paket-12.md) geht bei Traumatica am [30. September 2023 bei 49:24](https://youtu.be/Bzil1ecri0A?t=2964) der Kettensäge das Benzin aus. Das ist der Problemmotor aus der Durchsage.
+- **Riedlingen.** Beim Festival ohne Bands am [28. Mai 2026 bei 18:18](https://youtu.be/ioMFRR0NN_8?t=1098) steht der Besitzer des Handys direkt neben Adam. [Twitch](../backrooms/wissensarchiv/twitch/befunde/paket-05.md) und [Wiki](../backrooms/wissensarchiv/wiki/befunde/paket-03.md) ordnen den Stream der Gegend um Riedlingen zu. Der Landkreis Günzburg im Kurzinhalt von [Paket 20](../backrooms/wissensarchiv/youtube/befunde/paket-20.md) ist bei [25:52](https://youtu.be/ioMFRR0NN_8?t=1552) als Herkunft des Wagens belegt.

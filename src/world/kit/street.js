@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bike, baumStamm, astZiele } from './parts.js';
 import { strauss, rasen } from './blumen.js';
+import { schirmstaender } from './schirmstaender.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
 import { weihnachtsschmuck } from './weihnachtsschmuck.js';
@@ -911,6 +912,7 @@ prop('phoneBox', 'small', (b) => phoneBooth(b, false), { tints: [PAL.signYellow]
 prop('phoneBoxRed', 'small', (b) => phoneBooth(b, true), { tints: [0xd23a2c] });
 
 // --- Grün ---------------------------------------------------------------------------------------------------------
+prop('schirmstaender', 'small', schirmstaender);
 prop('flowerTub', 'green', (b) => {
   tub(b, 0, 0, 0, 0.5);
   return { w: 1.1, d: 1.1, h: 1.0, fleck: [1.45, 1.45] };
