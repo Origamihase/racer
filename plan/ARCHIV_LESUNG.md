@@ -123,3 +123,10 @@ Die reine Namenssuche übersieht unter anderem diese vier Aufzeichnungen. Sie bl
 | Torfhaus | Clausthal-Zellerfeld | [Aufzeichnung vom 07.12.2017](https://youtu.be/qZpPanLJ5TY) |
 
 Auch Wattenscheid unter Bochum und Brenham in Texas (Schlüssel `Branham`) einzeln ansehen. Für Sondrio ist die ganze Region Valtellina zu weit gefasst. Die SkylineTV-LIVE-Stadt ist eine Modellstadt.
+
+## Zwei Orte außerhalb der zweiten Lesung
+
+Bei 165 der 167 Orte findet sich mindestens eine Video-ID aus dem Ortsindex in den Paketen 70 bis 154. Für die beiden übrigen Orte gibt es bereits passende [Ortsdurchsagen](../src/data-orte-durchsagen.js). Beim Suchen nach sichtbaren Motiven auch die älteren Aufnahmen einbeziehen.
+
+- **Rust.** In [Paket 12](../backrooms/wissensarchiv/youtube/befunde/paket-12.md) geht bei Traumatica am [30. September 2023 bei 49:24](https://youtu.be/Bzil1ecri0A?t=2964) der Kettensäge das Benzin aus. Das ist der Problemmotor aus der Durchsage.
+- **Riedlingen.** Beim Festival ohne Bands am [28. Mai 2026 bei 18:18](https://youtu.be/ioMFRR0NN_8?t=1098) steht der Besitzer des Handys direkt neben Adam. [Twitch](../backrooms/wissensarchiv/twitch/befunde/paket-05.md) und [Wiki](../backrooms/wissensarchiv/wiki/befunde/paket-03.md) ordnen den Stream der Gegend um Riedlingen zu. Der Landkreis Günzburg im Kurzinhalt von [Paket 20](../backrooms/wissensarchiv/youtube/befunde/paket-20.md) ist bei [25:52](https://youtu.be/ioMFRR0NN_8?t=1552) als Herkunft des Wagens belegt.
