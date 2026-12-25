@@ -2115,8 +2115,8 @@ export function* planOrt(place, opts = {}) {
       yield;
     }
   }
-  // Jeweils die erste freie Wand der Zeile zum Platz. Links hinter dem Wasser
-  // zeigt die örtlich linke Seite zum Fahrer, am Hauptplatz die rechte.
+  // An jeder Brunneninsel sieht man auch den linken Giebel hinter dem Brunnen.
+  // Am offenen Ufer ist zusätzlich die Wand vor der Insel von der Gegenseite zu sehen.
   if (opts.has) {
     const stirnwand = (seite, kante, richtung, ende) => {
       let erstes;
@@ -2128,16 +2128,17 @@ export function* planOrt(place, opts = {}) {
         erstes = it;
         nah = abstand;
       }
-      if (!erstes || !opts.has(erstes.name + ende) || nah - infoRest(erstes.name).w / 2 >= 14) return;
+      if (!erstes || !opts.has(erstes.name + ende)) return;
+      // Links endet die freie Sicht erst am ersten Haus, auch wenn zwischen Insel und
+      // Haus eine Querstraße oder ein breiter Platz liegt (z. B. in Erfurt).
+      if (seite === 1 && nah - infoRest(erstes.name).w / 2 >= 14) return;
       erstes.name += ende;
       stumm(() => infoOf(erstes.name));
       return true;
     };
     if (stirnwand(1, sq.u1, 1, '-platz')) yield;
-    if (plan.platzseite) {
-      if (stirnwand(-1, isl.u1, 1, '-kai')) yield;
-      if (stirnwand(-1, isl.u0, -1, '-platz')) yield;
-    }
+    if (isl && stirnwand(-1, isl.u1, 1, '-kai')) yield;
+    if (plan.platzseite && stirnwand(-1, isl.u0, -1, '-platz')) yield;
   }
   // Erst nach dem Freiräumen die Berliner Bank austauschen. Der Chat setzt das gebaute Stück voraus.
   if (andenken && plan.items.includes(andenken)) {
