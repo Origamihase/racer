@@ -229,7 +229,11 @@ export function sectionSigns(trip, secs, sec, out, opts = {}) {
     list.tables = opts.tables !== false;
     cache.set(sec, list);
   }
-  for (let i = 0; i < list.length; i++) out.push(list[i]);
+  // Auch eine bereits berechnete Entfernungstafel nur auf Wunsch ausgeben.
+  for (let i = 0; i < list.length; i++) {
+    if (opts.tables === false && list[i].kind === 'tafel') continue;
+    out.push(list[i]);
+  }
   if (sec.kind === 'stadt' && opts.target === sec.place && sec.place >= 0 && !sec.start && sec.spotS !== undefined) {
     out.push({ key: 'ziel|o' + sec.place + '@' + sec.node + '|' + Math.round(sec.spotS * 10), kind: 'ziel', s: sec.spotS, x: 0, side: 0, frame: sec.frame, texts: [places[sec.place].name], place: sec.place });
   }
@@ -298,9 +302,8 @@ export function signsAlong(trip, path, lo, hi, opts = {}) {
   const out = [];
   const secs = path.sections;
   for (const sec of secs) {
-    // Vorwegweiser stehen bis 1000 m vor dem Ende des Abschnitts, die Ortsende-Tafel am Ende, die Tafel der Ladesäule
-    // eines Orts noch vor seinem Anfang
-    if (sec.s1 < lo || sec.s0 - Math.max(10, POST_SIGN_D - POST.u + 10) > hi) continue;
+    // Der Ausfahrtspfeil steht hinter dem Abschnitt, die Tafel der Ladesäule vor dem Ortsanfang.
+    if (sec.s1 + EXIT_SIGN_U < lo || sec.s0 - Math.max(10, POST_SIGN_D - POST.u + 10) > hi) continue;
     const mine = [];
     sectionSigns(trip, secs, sec, mine, opts);
     for (const e of mine) if (e.s >= lo && e.s <= hi) out.push(e);
