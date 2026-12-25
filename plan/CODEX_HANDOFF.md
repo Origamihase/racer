@@ -1,5 +1,29 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 17 am 25.12.2026
+
+Auf [#495](https://github.com/Origamihase/racer/pull/495) bei `90e845d3`. Drei Stücke aus #474, 2.5 und 5.2, zusammen in `22075755`.
+
+### Lkw in der Baustelle
+
+[Messung](https://github.com/Origamihase/racer/issues/305#issuecomment-8061139774) und [Gegenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-8061470317). Die Fahrzeugmitte folgte der Verschwenkung, der Auflieger zeigte aber weiter geradeaus. Sein Heck streifte die Baken. Für die Ausrichtung zählt jetzt auch die Steigung des seitlichen Versatzes. Im Verkehrslabor misst der Beobachter die Blickrichtung am gezeichneten Weg. Für die Dauer eines Spurwechsels zählt weiterhin die Bewegung relativ zur Spur.
+
+`bakenabstand` prüft den ganzen Lkw in Viertelmeterschritten auf beiden Spuren gegen die Füße der Leitbaken. Zuvor auf beiden Spuren rot, jetzt mindestens 30 und 20 cm Luft. Der Bildvergleich zeigt die Stelle bei 518,075 m. Dort dreht sich der Lkw um 2,92 Grad mit der Gasse.
+
+### Zwei Spurwechsel vor der Verengung
+
+[Nachstellung](https://github.com/Origamihase/racer/issues/305#issuecomment-8061466555) und [Fahrten mit Verkehr](https://github.com/Origamihase/racer/issues/305#issuecomment-8061911912). Ein Transporter mit 130 km/h konnte beim Aufbau nur noch 70 m vor der Sperre sein. Die Baustelle prüft vor der ersten Bestellung den Bremsweg aller betroffenen Fahrzeuge, auch bei laufendem Spurwechsel. Fehlt Platz, versucht sie es 20 m weiter erneut. OMI meldet erst die tatsächlich eingerichtete Baustelle.
+
+Wer ganz links startet, muss unter Umständen zweimal wechseln. Ein Kombi bremste beim ersten Wechsel zu spät für das Ende der mittleren Spur. Er achtet jetzt schon dabei auf die zweite Verengung und kann im Schritttempo weiter zur Seite rollen. In `einfaedeln` wartet er hinter dem stehenden Lkw und fährt danach weiter. Der Abstand zur Bakenmitte bleibt bei mindestens 89 cm. Beide Fälle waren vor der Änderung rot.
+
+Mit Verkehr auf 8 × 120 km kamen 50 statt 54 Baustellen zustande, alle 932 Bestellungen sichtbar, darunter 148 Tafeln. In Chromium mit ausgeschalteter Tonausgabe wechselte die zurückgehaltene Meldung von 1.300 m auf 1 km und nach dem Gong auf 600 m. Bei 150 m blieb der Texthinweis. Im Verkehrslabor mit Keim 2412 bei 30 Hz, 4 × 65 Minuten mit den Verschiebungen 0 bis 3, keine Berührung in 91 Baustellen. Das ist eine Stichprobe. Die beiden festen Fälle und die Prüfung der Lkw-Geometrie laufen in der CI.
+
+### Ausnahmen in den Prüfständen
+
+[15 Listen in 13 Prüfständen](https://github.com/Origamihase/racer/issues/305#issuecomment-8060996645). Vier weitere Prüfstände erkennen jetzt einen absichtlich ergänzten Eintrag ohne Treffer. `blick` und `szenen-neustart` prüfen, welche Felder wirklich bleiben. `weltuhr` verlangt für jedes Muster einen eigenen Treffer. `shape` meldet verschwundene Etappen und Kurven, die keine Ausnahme mehr brauchen. Kein Grenzwert wurde angehoben.
+
+Sechs Listen in fünf Prüfständen bleiben bei 2.5 offen. Die Fenster der fernen Häuser folgen nach der ersten Runde des unabhängigen Audits.
+
 ## Gemeinsamer Lauf 16 am 25.12.2026
 
 Auf [#494](https://github.com/Origamihase/racer/pull/494) bei `7c99f0a4`. Drei Korrekturen aus #474, 5.2 und 2.4, zusammen in `85093e2d`.
