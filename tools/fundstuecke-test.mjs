@@ -78,9 +78,8 @@ const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
     else ok(!e.ort || (LADEN_ORTE[e.ort]?.laden === e.laden && LADEN_ORTE[e.ort].t.includes(e.t)), `„${e.t}“: An der Parklücke in ${e.ort} gibt es das nicht`);
   }
   for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
-    // (die beiden Stände, die es nur an der Parklücke gibt, haben fast überall dasselbe: einen Magneten und die Tüte, in der
-    // jedes Mal etwas anderes ist)
-    const n = EINKAEUFE.filter((e) => e.laden === laden && (laden === 'weihnachtsmarkt' || !e.ort)).length;
+    // Bei La Famila in Gifhorn und auf dem Weihnachtsmarkt kann das ganze Sortiment ortsgebunden sein.
+    const n = EINKAEUFE.filter((e) => e.laden === laden && (laden === 'weihnachtsmarkt' || laden === 'laFamila' || !e.ort)).length;
     ok(n >= (BAUKASTEN.includes(laden) ? 3 : 1) && lo > 0 && hi > lo && /^(im|in|am|an|beim|bei) /.test(wo), `${laden}: ${n} Dinge ${wo} für ${lo} bis ${hi} €`);
   }
   ok(SCAMTUETE.length >= 12, `in den Scambetrugstüten sind nur ${SCAMTUETE.length} verschiedene Dinge`);
@@ -225,7 +224,7 @@ try {
       g.money = 100;
       const bezahlt = g.gags.kaufe(laden, e, sec);
       const text = g.hinweise.at(-1).text;
-      ok(da.length === dinge.length && dinge.includes(e) && text === `🛍️ Mitleidskauf ${wo}: ${e.t} · −${fmtCent(bezahlt)}`, `${laden} in ${ort}: am Rand steht „${text}“`);
+      ok(da.length === dinge.length && dinge.includes(e) && text === `🛍️ Mitleidskauf ${wo}: ${e.kurz ?? e.t} · −${fmtCent(bezahlt)}`, `${laden} in ${ort}: am Rand steht „${text}“`);
       ok(Math.abs(100 - g.money - bezahlt) < 1e-9 && (e.preis ? bezahlt === e.preis : bezahlt > 0), `${laden} in ${ort}: „${e.t}“ für ${bezahlt} €`);
       kam.push(e.t);
     }
@@ -246,7 +245,7 @@ try {
   }
   for (const laden of Object.keys(LADEN_ARTEN)) {
     const dinge = ladenDinge(laden, 'Hanau');
-    ok(dinge.length > 0 && dinge.every((e) => e.laden === laden && !e.ort), `${laden}: In Hanau gibt es ${dinge.map((e) => e.t).join(', ') || 'nichts'}`);
+    ok((laden === 'laFamila' ? dinge.length === 0 : dinge.length > 0) && dinge.every((e) => e.laden === laden && !e.ort), `${laden}: In Hanau gibt es ${dinge.map((e) => e.t).join(', ') || 'nichts'}`);
   }
   // die Läden am Straßenrand, im Vorbeigehen. Was es nur in Berlin gab, gibt es in Hanau nicht, und in Berlin nur das
   for (const [laden, key] of EINKAEUFE.filter((e) => e.ort && BAUKASTEN.includes(e.laden)).map((e) => [e.laden, e.ort])) {
@@ -273,7 +272,7 @@ try {
       for (let k = 0; k < 95; k++) g.step(0.1);
       const text = g.hinweise[h0]?.text ?? '';
       const bezahlt = Math.round((100 - g.money) * 100) / 100;
-      const e = dinge.find((x) => text === `🛍️ Mitleidskauf ${wo}: ${x.t} · −${fmtCent(bezahlt)}`);
+      const e = dinge.find((x) => text === `🛍️ Mitleidskauf ${wo}: ${x.kurz ?? x.t} · −${fmtCent(bezahlt)}`);
       ok(e && g.hinweise.length === h0 + 1, `${laden}: am Rand steht „${text}“ bei ${bezahlt} €`);
       if (!e) break;
       kam.push(e.t);

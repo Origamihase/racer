@@ -1,5 +1,35 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 10 am 25.12.2026
+
+Auf [#488](https://github.com/Origamihase/racer/pull/488) bei `4e2e6348`. [Vorher und nachher im Spiel](https://github.com/Origamihase/racer/tree/d989c5d60ae8fdd7f2dc1fa998eca806934ccc7b) mit Ansichten der Anfahrt und Details bei Tag und Nacht.
+
+### Erfurt und Köln
+
+[Auftrag und Vorbilder](https://github.com/Origamihase/racer/issues/305#issuecomment-8045580886). Die Fotos zu beiden Orten sind in [ORTE.md](ORTE.md) verlinkt. In Erfurt steht der Domchor jetzt über vier Gewölben. Die beiden Turmgruppen tragen je drei Helme. `domberg` erkennt die zuvor ebene Wand und fand beim ersten Entwurf auch drei nach innen gerichtete Fenstersätze. Die Flächen zeigen nun nach außen. Der Stand `81dbee16` braucht 5.576 Dreiecke aus der Nähe und 1.266 aus der Ferne.
+
+In Köln gehören drei Portale und zwei durchbrochene Turmhelme zur Westseite. Der Chor sprang ins Schiff hinein. `koelner-dom` prüft seine Wölbung jetzt vom Rhein aus. Zwei Zwischenstände hatten überlappende Flächen am Chorschluss und einen offenen Giebel. Nach der Korrektur bei `17af1e80` waren die Flächenprobe aus fünf Richtungen und `fassaden` grün. Die beiden Formen haben 7.983 und 2.355 Dreiecke. Ein Wohnblock verdeckt von der Straße aus einen Teil der Westseite. Der Bilderbogen enthält auch eine Nahansicht vor den Portalen.
+
+Für jeden Ort bestanden Build, ESLint und zehn Prüfstände einschließlich `steine`, `koplanar`, `durchsicht`, `citykit`, `formen`, `nachtlicht`, `wahrzeichenblick`, `fassaden` und `regeln`. Die neuen Prüfstände waren am alten Bauwerk rot und bestanden nach der Änderung auch alle drei Rüttelrunden. Beide Bauwerke behalten ihre Maße und kommen weiter mit Stein und Glas aus.
+
+### Der Stand in Gifhorn
+
+[Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8044615124) und [belegte Szenen](FUNDSTUECKE.md). `1205192f` lässt am 7. Januar La Famila öffnen. Vom 1. November bis 6. Januar bleibt der Weihnachtsmarkt. Am alten Stand fand `gifhorn` am 7. Januar die Eisdiele. Beim direkten Tausch änderte die Gewichtung außerdem die Läden in 33 weiteren Orten. Die Verteilung rechnet daher noch mit der bisherigen Eisdiele und setzt den Ersatz erst für Gifhorn ein. Der Abgleich über alle 427 Orte einschließlich Bauweise und Farben ergab genau eine Änderung.
+
+Mini Adam kauft einen kleinen Einkaufswagen für einen Euro oder eine Guthabenkarte. Das Studio nennt zuerst den in Gifhorn belegten Wagen. Eine der Ansagen hatte mit diesem Namen 129 Zeichen und passt nach Wegfall von „noch“ wieder in die Grenze von 125. Die Handmodelle liegen in `mitbringsel-gifhorn.js`. Die Kisten und Einkaufswagen aus `marktware.js` nutzen Stand und großer Markt gemeinsam. Den Namen zeichnet der vorhandene Schriftzug im freien Rand des Schilderatlas. Die Geometriedaten für alle sechs Bauweisen in zwei Entfernungen und drei Mitbringsel waren vor und nach der Aufteilung identisch.
+
+`gifhorn` prüft fünf Stichtage als Start und Durchfahrt, die beiden Artikel, das Schild und die anderen Orte. Dazu bestanden Build, ESLint und 16 Prüfstände einschließlich `kaufwahl`, `fundstuecke`, `platzladen`, `platzladen-orte`, `lafamila`, `marktkauf` und `weihnachtsmarkt`. Die ersten vier Prüfstände waren auch bei allen drei Verschiebungen grün. Bei den zwei Fahrten im gebauten Spiel gewann im Chat je ein anderer Artikel. Beide Male zeigte Mini Adam nach dem Bezahlen den richtigen Gegenstand. Die Fahrten liefen mit Chromium und Softwaregrafik ohne Hörprobe auf Windows.
+
+### Gemeinsame Gegenprobe
+
+Der lokale Zusammenbau mit `ae12325c` bestand Build, ESLint und 26 Prüfstände. Bei `domberg`, `koelner-dom`, `gifhorn`, `kaufwahl`, `fundstuecke`, `platzladen` und `platzladen-orte` blieben auch die drei Verschiebungen der Zufallsfolge grün. Die Preisprobe in Gifhorn ergab bei 0,99 Euro keinen Kauf, bei 1,00 / 1,01 / 3,00 / 4,99 Euro nur den Wagen und bei 5,00 Euro beide Angebote.
+
+Im ersten [Lauf von #489](https://github.com/Origamihase/racer/actions/runs/51702969202) war der Beleg für den Einkaufswagen mit 73 Zeichen länger als der Platz für 62. `streamgags` bucht jetzt für jeden Laden alle Artikel zum Höchstpreis und prüft den wirklichen Hinweis samt Betrag. Mit dem alten Beleg schlugen Länge und Wortlaut fehl. Am Rand steht nun „einen Einkaufswagen“ (60 Zeichen mit Ort und Betrag). Im Katalog bleibt es der kostenfreie Wagen, den Adam für einen Euro kauft. Den Witz erklärt der Chat.
+
+Build, ESLint und acht betroffene Prüfstände grün. Die erste Rüttel-Probe zeigte zusätzlich, dass `kaufwahl` beim Sieg des Wagens den Wortlaut der Wahl auch auf dem Beleg suchte. Die Wahl behält den vollen Namen. Der erneute Lauf von `kaufwahl` bestand alle drei Verschiebungen, ebenso `streamgags`, `fundstuecke` und `gifhorn`. Die vollständige CI läuft auf dem nachgebesserten Stand erneut.
+
+[Unabhängige Prüfung der Mitfahrer](https://github.com/Origamihase/racer/issues/305#issuecomment-8052102013). In 24 Fahrten von A39 und A7 bis in den nächsten Ort verschwanden keine Fahrzeuge. Alle 43.007 geprüften Positionen lagen auf der Fahrbahn. Am Ortsschild fuhr der Sportwagen bei trockener Straße noch rund 60 km/h. Dreißig Meter weiter hält er die Toleranz des Prüfstands ein. Der Projektleitung liegt eine Gegenprobe mit früherem Bremsbeginn vor. Die separate [Meldung zum Gegenverkehr](https://github.com/Origamihase/racer/issues/305#issuecomment-8050979344) bleibt offen. An der Verkehrslogik ändert dieser Lauf nichts.
+
 ## Gemeinsamer Lauf 9 am 25.12.2026
 
 Auf [#487](https://github.com/Origamihase/racer/pull/487) bei `2f1a79c1`. Der Merge hat denselben Inhalt wie der geprüfte Stand bei `3d7713aa`.

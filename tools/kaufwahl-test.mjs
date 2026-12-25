@@ -116,7 +116,7 @@ function kaufe(key, laden, seed, money = 100) {
     assert.equal(i, punkte.lastIndexOf(max));
     assert.ok(sieg.text.includes((i + 1) + ' gewinnt · ' + optionen[i] + ' · ' + max + ' von ' + stimmen.length));
     assert.equal(r.what.t, optionen[i]);
-    assert.ok(log.toast.some((a) => a.key === 'mitleid' && a.text.includes(': ' + optionen[i] + ' ·')));
+    assert.ok(log.toast.some((a) => a.key === 'mitleid' && a.text.includes(': ' + (r.what.kurz ?? optionen[i]) + ' ·')));
     return { ende: aus, artikel: r.what };
   });
   if (mit) {
@@ -149,7 +149,7 @@ for (const [key, { laden, t }] of Object.entries(LADEN_ORTE)) {
     const w = g.markt.wahl.plane(dinge, t, g.gags.fund.laden[laden]);
     const auswahl = w.auswahl.map((e) => e.t);
     assert.ok(auswahl.includes(t[0]));
-    if (t.includes(w.what.t)) siege++;
+    if (w.what.t === t[0]) siege++;
     if (w.frage) {
       assert.notEqual(w.frage, frage);
       frage = w.frage;

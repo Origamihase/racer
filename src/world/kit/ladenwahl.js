@@ -27,8 +27,11 @@ const SELTEN = 0.4;
 let wahl = null; // je Ort (Nummer in places) der Schlüssel seines Ladens
 function alleWaehlen() {
   const { nachbarn, folge } = nachbarschaft();
-  const w = places.map((p) => LADEN_ORTE[p.key]?.laden ?? null);
-  const arten = Object.entries(LADEN_ARTEN);
+  // Ein örtlicher Ersatz wie La Famila zählt in der Verteilung noch wie der alte Laden.
+  // Sonst wählen auch Orte weit hinter Gifhorn wegen der veränderten Häufigkeit neu.
+  const fest = places.map((p) => LADEN_ORTE[p.key]);
+  const w = fest.map((ort) => ort?.ersetzt ?? ort?.laden ?? null);
+  const arten = Object.entries(LADEN_ARTEN).filter(([, a]) => a.teil > 0);
   // je Art: wie viele Orte sie haben, und wie viele sie nach ihrem Anteil hätten
   const hat = Object.fromEntries(arten.map(([art]) => [art, 0]));
   const soll = { ...hat };
@@ -45,7 +48,7 @@ function alleWaehlen() {
     hat[w[i]]++;
     for (const [art, a] of geht) soll[art] += a.teil / teile;
   }
-  return w;
+  return w.map((art, i) => fest[i]?.laden ?? art);
 }
 
 /** Der Laden an der Parklücke des Orts place (places[…]): Schlüssel aus LADEN_ARTEN. */

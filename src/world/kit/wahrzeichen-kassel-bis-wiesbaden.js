@@ -7,6 +7,7 @@ import { bewalde, gelaende, linien, rausch, reben, schlossfelsen, verkleinert } 
 import { arch } from './town.js';
 import { TAU, chamfer, ngon, halfDisc, grow, loft, prism, spire } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
+import { domberg, domstein } from './wahrzeichen-erfurt.js';
 import { OCT, flatArch } from './wahrzeichen-berlin-bis-hannover.js';
 
 // =============================================================================================================
@@ -452,8 +453,6 @@ landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, titl
 // =============================================================================================================
 // Erfurt: Domberg – Dom St. Marien und Severikirche nebeneinander über den breiten Domstufen
 // =============================================================================================================
-const ERF = { stone: 0xcdbfa4, light: 0xdfd3bb, dark: 0xa89a80, slate: 0x5c6068, pane: 0x4b5664, step: 0xd6cbb6, grass: 0x88b062 };
-
 /** Gotischer Spitzhelm über quadratischem Turm (Mitte x, z, Seite s) ab y, Helmhöhe h, mit vier Ecktürmchen. */
 export function gothicSpire(b, x, z, s, y, h, col, o = {}) {
   const { F } = b;
@@ -469,56 +468,9 @@ export function gothicSpire(b, x, z, s, y, h, col, o = {}) {
   F.ball(x, y + h + 0.3, z, 0.35, CITY.gold, { ws: 6, hs: 3 });
 }
 
-landmark('erfurterDomberg', { places: ['Erfurt'], slot: 'skyline', title: 'Dom und Severi', strahler: 12.8 }, (b) => {
-  const { F, G } = b;
-  const near = !b.lod;
-  const C = ERF;
-  b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
-    // Berg: Plateau 16 m hoch, Böschungen grün, breite Treppe in der Mitte
-    loft(F, [[chamfer(132, 96, 10, 0, -50), 0], [chamfer(116, 78, 8, 0, -54), 16]], [C.grass], { g: [0.82, 1.02], capCol: C.step });
-    const stairs = near ? 16 : 6;
-    for (let i = 0; i < stairs; i++) {
-      const y = ((i + 1) * 16) / stairs;
-      const z = -2 - (i * 13) / stairs;
-      F.box(0, 0, z - 0.6, 46 - i * 0.6, y, 13 / stairs + 0.6, C.step, { g: [0.86, 1.02] });
-    }
-    // Dom (links): hoher Chor mit Spitzbogenfenstern, Langhaus, Mittelturm mit Spitzhelm zwischen zwei Seitentürmen
-    const dx = -26;
-    F.box(dx, 16, -46, 26, 22, 30, C.stone, { g: [0.84, 1.02] });
-    b.gable(dx, 38, -46, 26, 30, 10, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near, giebel: C.stone });
-    F.box(dx, 16, -24, 18, 26, 16, C.stone, { g: [0.84, 1.02] });
-    b.gable(dx, 42, -24, 18, 16, 8, C.slate, { axis: 'z', oe: 0.3, og: 0.3, ridge: near, rueckgiebel: C.stone });
-    b.at(dx, 0, -16, 0, () => {
-      F.extrude([[-9, 42], [9, 42], [0, 50]], -0.4, 0, C.stone);
-      for (const x of [-5.6, 0, 5.6]) G.extrude(arch(x, 2.6, 22, 15, near ? 8 : 5, true), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
-    });
-    for (const s of [-1, 1]) {
-      b.at(dx + s * 13, 0, -46, (s * Math.PI) / 2, () => {
-        for (const z of [-10, -3.5, 3, 9.5]) G.extrude(arch(s * z, 2.4, 22, 12, near ? 8 : 5, true), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
-      });
-    }
-    const tz = -62;
-    F.box(dx, 16, tz, 10, 40, 10, C.light, { g: [0.86, 1.04] });
-    gothicSpire(b, dx, tz, 10, 56, 26, C.slate);
-    for (const s of [-1, 1]) {
-      F.box(dx + s * 10, 16, tz, 6.5, 32, 6.5, C.stone, { g: [0.86, 1.04] });
-      gothicSpire(b, dx + s * 10, tz, 6.5, 48, 15, C.slate, { pinnacles: false });
-    }
-    // Severikirche (rechts): Hallenkirche mit drei Spitztürmen über dem Westbau
-    const sx = 30;
-    F.box(sx, 16, -48, 30, 18, 32, C.stone, { g: [0.84, 1.02] });
-    b.hip(sx, 34, -48, 30, 32, 14, C.slate, { oe: 0.4 });
-    b.at(sx, 0, -32, 0, () => {
-      for (const x of [-9, -3, 3, 9]) G.extrude(arch(x, 2.8, 20, 11, near ? 8 : 5, true), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
-    });
-    F.box(sx, 16, -68, 26, 26, 9, C.stone, { g: [0.86, 1.04] });
-    for (const [x, h, s] of [[-8.5, 22, 5.6], [0, 30, 6.4], [8.5, 22, 5.6]]) {
-      F.box(sx + x, 42, -68, s, 6, s, C.light);
-      gothicSpire(b, sx + x, -68, s, 48, h, C.slate, { pinnacles: false });
-    }
-  });
-  return { w: 105.6, d: 80, h: 65.6 };
-});
+landmark('erfurterDomberg', {
+  places: ['Erfurt'], slot: 'skyline', title: 'Dom und Severi', strahler: 12.8, quader: domstein,
+}, (b) => domberg(b, gothicSpire));
 
 // =============================================================================================================
 // Würzburg: Festung Marienberg über dem Main, Weinberge am Hang

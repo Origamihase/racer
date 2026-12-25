@@ -3,9 +3,10 @@
 // Pommes, sieben Gummipilze, die Waffel verkehrt herum im Eisbecher, das Buch ohne ein einziges Wort. Die Quellen stehen in den
 // Daten. Rahmen und Maße: mitbringsel.js, Werkzeug: mitbringsel-bau.js.
 import * as THREE from 'three';
+import { GIFHORN } from './mitbringsel-gifhorn.js';
 import { folge } from '../zufall.js';
 import { PAL } from '../world/kit/palette.js';
-import { Bau, F, TAU, blatt, eck, fragezeichen, papiertuete, ringe, rund, schale, stern, ton, verforme } from './mitbringsel-bau.js';
+import { Bau, F, TAU, blatt, eck, fragezeichen, karte, papiertuete, ringe, rund, schale, stern, ton, verforme } from './mitbringsel-bau.js';
 
 const LAUB = 0x4f9a3e;
 const PAPPE = 0xc9a171;
@@ -108,9 +109,6 @@ const pilzscheibe = (b, s, o) => {
   g.platte([[-0.13, -0.42], [0.13, -0.42], [0.16, 0.1], [0.42, 0.3], [0.32, 0.6], [0, 0.78], [-0.32, 0.6], [-0.42, 0.3], [-0.16, 0.1]].map(([x, y]) => [x * s, y * s]), 0.006, 0xf6ecd8, { fase: 0.001 });
   return b.dazu(g, o);
 };
-/** Postkarte in der xy-Ebene, w × h, ihre Mitte bei y = 0. */
-const karte = (b, w, h, z, farbe, x = 0, y = 0) => b.platte(eck(w, h, x, y), 0.0016, farbe, { at: [0, 0, z], fase: 0 });
-
 /** Brezel, etwa 1,3 s breit und s hoch: unten der dicke Bauch, die Enden liegen vorn darauf. */
 function brezel(b, s, o) {
   const g = new Bau();
@@ -158,6 +156,7 @@ function froschkopf(b, s, z) {
 
 // --- Die Einkäufe ----------------------------------------------------------------------------------------------------
 export const LADEN_DINGE = {
+  ...GIFHORN,
   // --- Bäckerei
   // der ganz linke im Regal: Biskuit mit gewelltem Rand, innen noch leer
   tortenboden: (b) => {
@@ -818,6 +817,7 @@ export const LADEN_DINGE = {
 
 /** Wie er es hält (mitbringsel.js haltVon). */
 export const LADEN_HALT = {
+  einkaufswagen: { halb: 0.08, tief: 0.047 }, guthabenkarte: { halb: 0.084, tief: 0.004 },
   tortenboden: { halb: 0.135, tief: 0.02 }, brezel: { halb: 0.12, tief: 0.04 }, kekse: { halb: 0.08, tief: 0.04 },
   himmelblau: { halb: 0.035, tief: 0.02 }, zuckerwatte: { halb: 0.03, tief: 0.02 }, zweikugeln: { halb: 0.066, tief: 0.04 },
   bananensaft: { halb: 0.064, tief: 0.06 }, kakao: { halb: 0.066, tief: 0.045 }, baumgetraenk: { halb: 0.058, tief: 0.05 },
