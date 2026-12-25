@@ -975,6 +975,18 @@ try {
     await page.keyboard.press('Escape');
     await ruhe();
     pruefe((await wo()).menu === 'title', 'Esc schließt die Update-Frage nicht');
+    await klick('.screen-title [data-action="settings"]', 'Titel: Einstellungen');
+    await klick('.jahresknopf', 'Jahreszeiten öffnen');
+    await page.keyboard.press('Escape');
+    pruefe((await wo()).menu === 'settings' && !await page.isVisible('#jahreszeiten'), 'Esc soll nur die Jahreszeiten schließen');
+    for (const wahl of ['fruehling', 'sommer', 'herbst', 'winter', 'datum']) {
+      await klick('.jahresknopf', 'Jahreszeiten öffnen');
+      await klick(`#jahreszeiten [data-jahr="${wahl}"]`, 'Jahreszeit wählen');
+      const passt = await page.evaluate((w) => __MA.save.settings.jahreszeit === w && __MA.welt.towns.kalender.wahl === w, wahl);
+      pruefe(passt && !await page.isVisible('#jahreszeiten'), `Jahreszeit ${wahl} am Titel nicht übernommen`);
+    }
+    await page.keyboard.press('Escape');
+    await ruhe();
     await durchsuche();
   }
   if (!ab) for (const m of ['shop', 'karte', 'album', 'controls', 'settings', 'about', 'update']) pruefe(menues.has(m), `Untermenü ${m} aus dem Titel nicht erreicht`);
