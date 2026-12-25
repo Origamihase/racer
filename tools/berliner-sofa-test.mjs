@@ -66,7 +66,7 @@ stadt.reset();
 assert.equal(sofas(anfahrt(stadt, 'Berlin', 30000).plan).length, 1, 'Wieder frei für den nächsten Stream');
 stadt.reset();
 stelleTag(new Date(2026, 6, 14, 12).getTime());
-assert.equal(sofas(anfahrt(stadt, 'Berlin', 10000).plan).length, 0, 'Am Folgetag bleibt die Holzbank');
+assert.equal(sofas(anfahrt(stadt, 'Berlin', 10000).plan).length, 1, 'Auch der Folgetag bekommt das Sofa');
 stadt.reset();
 stelleTag(null);
 console.log('✓ Ein Berliner Sofa hinten links, anderer Tag und neue Fahrt, gleiche Wege und Sitzplätze');

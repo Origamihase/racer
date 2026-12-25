@@ -10,7 +10,7 @@ export function platzkatze(b) {
   const profil = nah ? [[0.29, 0], [0.368, 0.336], [0.399, 0.35], [0.399, 0.418], [0.341, 0.418]] : [[0.29, 0], [0.399, 0.418]];
   F.lathe(0, 0, 0, profil, topf, { seg, top: false });
   F.disc(0, nah ? 0.409 : 0.418, 0, nah ? 0.38 : 0.399, 0x43332a, { up: true, seg });
-  b.organisch(() => b.at(0, 0, 0, 1.16, () => mieze(F, nah)), FIGUR);
+  b.organisch(() => mieze(F, nah), FIGUR);
   return { w: 1.1, d: 1.1, h: 1, fleck: [1.15, 1.15] };
 }
 

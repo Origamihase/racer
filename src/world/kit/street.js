@@ -8,6 +8,9 @@ import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compos
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bike, baumStamm, astZiele } from './parts.js';
 import { strauss, rasen } from './blumen.js';
 import { schirmstaender } from './schirmstaender.js';
+import { hundeplatz } from './hundeplatz.js';
+import { messedrache } from './messedrache.js';
+import { ortsstuecke } from './ortsstuecke.js';
 import { platzkatze } from './platzkatze.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
@@ -915,6 +918,9 @@ prop('phoneBoxRed', 'small', (b) => phoneBooth(b, true), { tints: [0xd23a2c] });
 // --- Grün ---------------------------------------------------------------------------------------------------------
 prop('schirmstaender', 'small', schirmstaender);
 prop('platzkatze', 'small', platzkatze);
+prop('hundeplatz', 'small', hundeplatz);
+prop('messedrache', 'small', messedrache);
+for (const [name, bau] of Object.entries(ortsstuecke)) prop(name, 'small', bau);
 prop('flowerTub', 'green', (b) => {
   tub(b, 0, 0, 0, 0.5);
   return { w: 1.1, d: 1.1, h: 1.0, fleck: [1.45, 1.45] };

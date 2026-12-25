@@ -1044,9 +1044,8 @@ export function* planOrt(place, opts = {}) {
       add(lamp, sx(1, 0.45), top, -(isl.u + sg * (isl.r * 0.5 + 2)), -Math.PI / 2);
       add(lamp, xb + 2.4, top, -(isl.u + sg * (isl.r + 7)), Math.PI / 2);
       const bank = add('bench', xb + 0.9, top, -(isl.u + sg * 3.4), toRoad(-1));
-      const kuebel = add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
+      add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
       if (sg > 0 && opts.andenken === 'benchSofa') andenken = bank;
-      if (sg > 0 && (opts.andenken === 'schirmstaender' || opts.andenken === 'platzkatze')) andenken = kuebel;
       add(tree(pick(rnd, ['streetTree', 'streetTree2'])), xb + 2.8, top, -(isl.u + sg * (isl.r + 20)), rnd() * 6);
     }
     if (people) {
@@ -2051,6 +2050,12 @@ export function* planOrt(place, opts = {}) {
       if (!fest.some((b) => touches(b, [x - 0.4, x + 0.4, z - 0.4, z + 0.4]))) plan.walte.push([x, top, z]);
     }
   }
+  // Vor dem Platz rechts zum ankommenden Wagen gedreht. Erst nach den Ständen einsetzen,
+  // aber vor den Laufwegen. Die freie Stelle liegt zwischen Ampel und erster Platzlaterne.
+  if (isl && opts.andenken && opts.andenken !== 'benchSofa') {
+    andenken = add(opts.andenken, sx(1, 1.11), top, -(isl.u - 11.7), -0.23);
+    yield;
+  }
   yield* planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
   // was das Leben auf den Gehwegen noch wissen muss (stadtleben.js): die linke Bordsteinkante, wo keiner geht (Ladepark, Ufer,
   // Szenen der SkylineTV-LIVE-Stadt), wo Masten und der Kaugummiautomat stehen, und die Mitte des Platzes
@@ -2086,8 +2091,11 @@ export function* planOrt(place, opts = {}) {
       yield;
     }
   }
-  // Erst nach dem Freiräumen austauschen. So weichen auch die Andenken einem Vorbau mit der Bank oder dem Kübel aus.
-  if (andenken) andenken.name = opts.andenken;
+  // Erst nach dem Freiräumen die Berliner Bank austauschen. Der Chat setzt das gebaute Stück voraus.
+  if (andenken && plan.items.includes(andenken)) {
+    andenken.name = opts.andenken;
+    plan.andenken = andenken.name;
+  }
   plan.layout = townLayout(plan, infoRest);
   return plan;
 }
