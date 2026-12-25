@@ -324,6 +324,108 @@ const anschlussPlaene = [];
   ok(D.cover(5000 + 110 - 1.3, xb) === 0, 'Ladepark auf einem anderen Weg zählt');
 }
 
+// Vom Parkplatz in Gifhorn sind schon von der Straßenkante aus die ersten Meter im Regenfeld.
+// Derselbe Bau steht im Startort weiter hinten als auf der Durchfahrt. Die Weltkoordinaten und
+// die an den Regen-Shader übergebenen Werte an der gebauten Dachplatte prüfen.
+{
+  const { townPlan } = await import('../src/world/xxl/towns.js');
+  const { places, townLen } = await import('../src/map/graph.js');
+  const { Rain } = await import('../src/fx/rain.js');
+  const regen = new Rain(new THREE.Scene(), 8);
+  const p = places.find((q) => q.key === 'Gifhorn');
+  const len = townLen(p.pop);
+  const weg = {};
+  const D = new Daecher();
+  for (const start of [false, true]) {
+    const s0 = start ? -300 : 5678;
+    const sec = { kind: 'stadt', start, place: p.i, s0, s1: start ? 200 : s0 + len, spotS: start ? 0 : s0 + len * 0.6 };
+    const plan = townPlan(city, sec, start ? 'winter' : '');
+    const markt = plan.items.find((it) => it.name === 'laFamila');
+    const ort = city.buildTown(plan);
+    const cells = raster(ort);
+    const s = s0 - markt.z;
+    const towns = new Map([['Gifhorn', { sec, plan, path: weg }]]);
+    const Q = { towns, path: weg, lo: s - 30, hi: s + 70 };
+    const wo = 'La Famila ' + (start ? 'am Start' : 'auf der Durchfahrt');
+    D.collect(Q);
+    regen.update(1 / 30, 0, { speed: 0, s, camX: 9, intensity: 1, roofs: D });
+    const u = regen.uniforms;
+    const innen = (d, x) => u.uRoof.value.some((b, i) => d > b.x && d < b.y && x > b.z && x < b.w && u.uRoofY.value[i] >= 3.9);
+    for (const d of [-17, 0, 17]) {
+      for (const dx of [2.4, 5, 11]) {
+        const x = markt.x + dx;
+        const y = ueber(cells, x, markt.z - d, 4.1);
+        ok(y >= 3.9 && y <= 4.1, wo + ' Dachplatte fehlt bei ' + [d, x, y]);
+        ok(D.cover(s + d, x) === 1 && innen(d, x), wo + ' Regen unter dem Dach bei ' + [d, x]);
+      }
+      ok(!D.cover(s + d, markt.x - 1) && !innen(d, markt.x - 1), wo + ' davor fehlt der Regen');
+    }
+    for (const d of [-19, 19]) ok(!D.cover(s + d, markt.x + 5), wo + ' zu breit');
+    ok(!D.cover(s, 9), wo + ' Fahrbahn gedeckt');
+    D.collect({ ...Q, path: {} });
+    ok(!D.cover(s, markt.x + 3), wo + ' fremder Zweig zählt');
+    D.collect({ ...Q, lo: s + 20, hi: s + 120 });
+    ok(!D.cover(s, markt.x + 3), wo + ' außerhalb der Sichtweite');
+    city.release(ort);
+  }
+}
+
+// Beim Bezahlen schaut die Kamera unter dem Dach hervor. In Frankfurt am Main
+// stand im Dezember ein ganzer Regenstrich links vor dem Tresen, noch unter dem Giebel.
+{
+  const { townPlan } = await import('../src/world/xxl/towns.js');
+  const { places, townLen } = await import('../src/map/graph.js');
+  const { Rain } = await import('../src/fx/rain.js');
+  const regen = new Rain(new THREE.Scene(), 8);
+  const p = places.find((q) => q.key === 'Frankfurt am Main');
+  const len = townLen(p.pop);
+  const s0 = 7843;
+  const sec = { kind: 'stadt', place: p.i, s0, s1: s0 + len, spotS: s0 + Math.round(len * 0.6) };
+  for (const zeit of ['winter', '']) {
+    const plan = townPlan(city, sec, zeit);
+    const h = plan.markt.huetten[0];
+    const ort = city.buildTown(plan);
+    const cells = raster(ort);
+    const s = s0 - h.z;
+    const towns = new Map([[p.key, { sec, plan }]]);
+    const D = new Daecher();
+    D.collect({ towns, lo: s - 30, hi: s + 70, s, x: h.x });
+    regen.update(1 / 30, 0, { speed: 0, s, camX: h.x, intensity: 1, roofs: D });
+    const u = regen.uniforms;
+    const x = h.x + 0.8;
+    // Im Vertex-Shader erreicht smoothstep erst 30 cm hinter dem Rand die volle
+    // Deckung. Auch schwache, bildhohe Striche fallen direkt vor der Kamera auf.
+    const abstand = (z) => Math.max(...u.uRoof.value.map((b, i) => u.uRoofY.value[i] > 2
+      ? Math.min(-z - b.x, b.y + z, x - b.z, b.w - x) : -Infinity));
+    for (const z of [-0.5, 0.5, 1.32]) {
+      ok(ueber(cells, x, h.z + z, 5) < Infinity, h.name + ' am Prüfpunkt fehlt das Dach ' + z);
+      ok(abstand(z) >= 0.3, h.name + ' Regen am Verkaufstresen ' + z);
+    }
+    ok(abstand(2.16) <= -0.3, h.name + ' vor dem Stand muss es regnen');
+    ok(!D.cover(s, 9), h.name + ' unter dem Vordach wurde auch die Straße trocken');
+    ok(D.naechstes(s, 9).k === 0, h.name + ' weit seitlicher Verkaufsstand überdeckt den Lack');
+    city.release(ort);
+  }
+}
+
+// Mehr Dächer als Plätze im Shader. Das nächste darf nicht von der Reihenfolge abhängen,
+// auch wenn es als letztes aus der Szenerie kommt.
+{
+  const { DACH_MAX } = await import('../src/world/dach.js');
+  const s = 5042;
+  const Q = { s, x: 8, lo: s - 30, hi: s + 70 };
+  const anschluesse = Array.from({ length: DACH_MAX + 1 }, (_, i) => ({
+    bridge: { sc: s + i, width: 3, x0: 12 + i, x1: 14 + i, y: 6 },
+  }));
+  const D = new Daecher();
+  for (const liste of [anschluesse, [...anschluesse].reverse()]) {
+    D.collect({ ...Q, anschluesse: liste, scenery: { overpasses: () => [s] } });
+    ok(D.n === DACH_MAX && D.cover(s, Q.x) === 1, 'Das nächste Dach fehlt, wenn der Regen alle Kästen belegt hat');
+    const xs = D.box.map((b) => b.x0);
+    ok(xs.includes(12) && !xs.includes(12 + DACH_MAX), 'Nähere Dächer müssen vor weiter entfernten zählen');
+  }
+}
+
 // --- 5. Scheibe ------------------------------------------------------------------------------------------------
 {
   const cam = new THREE.PerspectiveCamera();

@@ -222,7 +222,11 @@ export class Rain {
     for (let i = 0; i < DACH_MAX; i++) {
       if (i < n) {
         const b = roofs.box[i];
-        R[i].set(b.s0 - s, b.s1 - s, b.x0, b.x1);
+        // Beim Einkauf steht die Kamera direkt am Dachrand. Den weichen
+        // Übergang hier 15 cm nach außen legen, sonst zieht sich im Inneren
+        // ein blasser Regenstrich über das halbe Bild. Fahrdächer bleiben gleich.
+        const rand = b.nurRegen ? 0.15 : 0;
+        R[i].set(b.s0 - s - rand, b.s1 - s + rand, b.x0 - rand, b.x1 + rand);
         RY[i] = b.y;
       } else {
         R[i].set(1e5, 1e5, 0, 0);
