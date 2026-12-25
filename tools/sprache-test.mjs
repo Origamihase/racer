@@ -604,6 +604,7 @@ function ok(cond, msg) {
   const saetze = [
     ['Das Naviziel wurde von biber_bernd umgestellt für 80 €.', 'Das Naviziel wurde von biber bernd umgestellt für 80 €.'],
     ['Danke an Earthworm Yoe ॐ 🐛 und 🎄 ⭐zinnia⭐ 🎄!', 'Danke an Earthworm Yoe und zinnia!'],
+    ['Danke an Trinity2403 🎀, Sister_Snipterm und Florian78!', 'Danke an Trinity vierundzwanzig null drei, Sister Snipterm und Florian achtundsiebzig!'],
     ['Hallo TwisterDX/ Jens!', 'Hallo Twister De Iks Jens!'],
     ['pn68_depot und xxmanu64xxl', 'pn68 depot und xxmanu64xxl'],
     ['pn68_de, xxmanu64xx und Crystal_Soulvoice', 'Pe Enn achtundsechzig De E, Iks Iks Manu vierundsechzig Iks Iks und Kristel Sohl-Voice'],
