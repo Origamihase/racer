@@ -1375,7 +1375,7 @@ export class Menus {
       `Halte neben einem Brunnen auf dem Weg und drücke ${aktion('brunnen')}. Am Brunnen des Navi-Ziels beginnt die Folge von selbst.`,
       `Neben einer Ladesäule oder Bucht startest du mit ${aktion('laden')} den Ladevorgang. Bei niedrigem Akku bietet dieselbe Taste unterwegs „${AKTIONEN.ladestopp.label}“ an. Mit „${keysOf('ladestopp')[0]}“ oder ${padOf('ladestopp')[0]} geht das auch bei vollem Akku. Koriander liegt trotzdem auf der Straße.`,
       `Hinter dem Brunnenplatz im Ort ist eine Parklücke frei. Halte daneben und drücke ${aktion('einparken')}: Mini Adam macht dort einen Mitleidskauf. Danach parkt der Wagen selbst aus.`,
-      `Am Kaugummiautomaten startest du mit ${aktion('kaugummi')} die Runde. Dort dreht sich eine Scheibe, und bei jedem Druck auf dieselbe Taste (auf dem Handy tippst du irgendwo ins Bild) fällt heraus, was gerade über dem Loch liegt. Jede der sechs Wetten hat ihren eigenen Kniff, die Tafel daneben macht ihn vor.`,
+      `Am Kaugummiautomaten startest du mit ${aktion('kaugummi')} die Runde. Tippe auf Ja oder Nein (links oder rechts, A oder D, am Gamepad mit dem Steuerkreuz). Der Chat wettet mit Kanalpunkten. Jeder Zug kostet eine Münze. Die Aktionstaste oder ein Tipp ins Bild beschleunigt nur das Kurbeln.`,
       'Wer gut fährt, bekommt Regen – dann wird der Chat erst richtig wach. Der automatische Wischer ist allerdings noch in der Beta.',
       `In den ersten Minuten erklären kurze Tipps am Bildrand, was gerade dran ist – jeder kommt nur einmal. ${keysOf('confirm')[0]} (am Gamepad ${padOf('confirm')[0]}) oder ✕ schaltet sie ab.`,
     ]) el('p', '', tips, '• ' + t);

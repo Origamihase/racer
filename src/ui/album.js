@@ -6,14 +6,14 @@
 // das Kaugummi-Heft: was Mini Adam an den Kaugummiautomaten gezogen hat (game/kaugummi.js, save.kaugummi).
 import { cleanFanclub, FANCLUB, VALLETTA } from '../game/spezialfolgen.js';
 import { albumOf, albumCounts, missingPlaces, missingLine, episodeTitle, fmtStreamDate, placeOf, episodesByPlace, suche } from '../game/album.js';
-import { BRUNNEN_DEBATTE, SCHOENNBRUN, fillTemplate } from '../data.js';
+import { BRUNNEN_DEBATTE, SCHOENNBRUN } from '../data.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { FountainCards } from './fountaincard.js';
 import { fmtNum, fmtClock } from '../util.js';
 import { addBadges, countryName } from '../map/mapview.js';
 import { places } from '../map/graph.js';
 import { heftOf, heftCounts, dingName, KG_WETTEN, HEFT_KAMMERN } from '../game/kaugummi.js';
-import { FARBE, BALL, ECHT } from '../world/xxl/kaugummi.js';
+import { FARBE, BALL, ECHT, KAMMER } from '../world/xxl/kaugummi.js';
 import { hinweisTaste } from './controls.js';
 import { AKTIONEN } from './touch.js';
 import { fmtOdo } from '../map/navroute.js';
@@ -228,24 +228,30 @@ export function kaugummiHeft(card, save) {
   chip('🏪', `${fmtNum(c.benutzt)} von ${fmtNum(c.automaten)} Automaten`);
   chip('🎨', `${fmtNum(c.sorten)} von ${fmtNum(c.alle)} Sorten`);
   if (!c.z) el('p', 'album-empty', box, `Noch leer. In jedem dritten deutschen Ort steht ein Kaugummiautomat rechts am Straßenrand, im Navi und auf der Karte mit 🍬 markiert. Kurz vorher gibt der Chat einen Tipp. Daneben anhalten und ${hinweisTaste('kaugummi', 'keyboard')} oder am Gamepad ${hinweisTaste('kaugummi', 'gamepad')} drücken. Auf dem Handy „${AKTIONEN.kaugummi.label}“ antippen.`);
-  // die sechs Wetten: worum es geht, wie es geht, und welche schon geschafft sind
+  // Alte Spiele bleiben im Heft. Die Nummern 1 und 4 stehen weiter für Rot und Weiß.
   const wetten = el('section', 'kg-wetten', box);
-  el('h3', '', wetten, `Die sechs Wetten aus Dillich · ${KG_WETTEN.filter((w) => h.g[w.nr]).length} von 6 geschafft`);
+  const farben = Object.keys(KAMMER.bunt.farben);
+  const richtig = new Set(KG_WETTEN.filter((w) => w.farbe && h.g[w.nr]).map((w) => w.farbe));
+  el('h3', '', wetten, 'Farbwetten · ' + richtig.size + ' von ' + farben.length + ' Farben richtig getippt');
   const wl = el('ul', 'kg-wett-list', wetten);
-  for (const w of KG_WETTEN) {
-    const [v, g] = [h.v[w.nr] || 0, h.g[w.nr] || 0];
-    const li = el('li', g ? 'da' : '', wl);
-    el('i', '', li, String(w.nr));
+  for (const f of farben) {
+    const fragen = KG_WETTEN.filter((w) => w.farbe === f);
+    const summe = (m) => fragen.reduce((n, w) => n + (m[w.nr] || 0), 0);
+    const li = el('li', richtig.has(f) ? 'da' : '', wl);
+    const punkt = el('i', '', li, richtig.has(f) ? '✓' : '');
+    punkt.style.background = BALL[f];
+    punkt.style.color = ['rot', 'blau', 'gruen'].includes(f) ? '#fff' : '#1a1b22';
     const text = el('span', '', li);
-    el('b', '', text, w.ziel);
-    text.append(` ${fillTemplate(w.regel, { druck: 'Drück' })} ${w.kniff}`);
-    if (v) el('span', 'kg-stand', text, ` ${fmtNum(g)} von ${fmtNum(v)} geschafft`);
+    el('b', '', text, FARBE[f]);
+    if (summe(h.v)) el('span', 'kg-stand', text, ' · ' + fmtNum(summe(h.g)) + ' von ' + fmtNum(summe(h.v)) + ' gewonnen');
   }
+  el('p', 'sub kg-sub', wetten, 'Du tippst auf Ja oder Nein. Der Chat setzt Kanalpunkte. Welcher Kaugummi kommt, entscheidet der Zufall. In Dillich ging es auch um leere Fächer.');
   // je Kammer: was schon gezogen wurde
   const grid = el('div', 'kg-sorten', box);
-  for (const [k, K] of HEFT_KAMMERN) {
+  const alt = Object.entries(KAMMER).filter(([k, K]) => k !== 'bunt' && Object.keys(K.farben).some((f) => h.f[k + ':' + f]));
+  for (const [k, K] of [...HEFT_KAMMERN, ...alt]) {
     const sec = el('section', 'kg-sorte', grid);
-    el('h3', '', sec, `${K.name} · ${K.preis === 0.1 ? '10' : '20'} Cent`);
+    el('h3', '', sec, k !== 'bunt' ? K.name + ' · frühere Runden' : `${K.name} · ${K.preis === 0.1 ? '10' : '20'} Cent`);
     const row = el('div', 'kg-dinge', sec);
     for (const f of Object.keys(K.farben)) {
       const n = h.f[k + ':' + f] || 0;

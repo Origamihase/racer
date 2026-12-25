@@ -1,5 +1,5 @@
 // Ein Kaugummi und eine Kapsel als Zeichnung (Canvas): im Sichtfenster des Automaten (kaugummiautomat.js) und auf der
-// Drehscheibe der Tafel daneben (ui/automatentafel.js) dieselben.
+// Tafel daneben (ui/automatentafel.js) dieselben.
 import { Color } from 'three';
 
 /** Die Farbe hex, um f heller (bis 1: weiß) oder dunkler (bis −1: schwarz). */

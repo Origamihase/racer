@@ -295,9 +295,16 @@ const AUTOMAT_SCHAU = () => {
       const in_ = e.closest('.kg-text') ? kasten : e.closest('.kg-los')?.getBoundingClientRect() ?? T;
       if (b.left < in_.left - 1 || b.right > in_.right + 1 || b.top < in_.top - 1 || b.bottom > in_.bottom + 1) aus.push(`„${e.textContent}“ ist abgeschnitten`);
     }
-    // (ein Fach ist dann gut 20 Bildpunkte breit)
-    const { R } = __MA.ui.automatentafel.M;
-    if (R < 62) aus.push(`die Scheibe hat nur ${Math.round(2 * R)} Bildpunkte Durchmesser`);
+    const fenster = tafel.querySelector('canvas').getBoundingClientRect();
+    if (fenster.height < 18 || fenster.width < 230) aus.push('Das Fenster ist zu klein: ' + wo(fenster));
+    if (tafel.classList.contains('angebot')) {
+      for (const k of ['ja', 'nein']) {
+        const b = tafel.querySelector('.kg-' + k);
+        const a = b.getBoundingClientRect();
+        const frei = b.contains(document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2));
+        if (!frei || a.height < 44 || a.left < T.left || a.right > T.right || a.top < T.top || a.bottom > T.bottom || b.scrollWidth > b.clientWidth + 1) aus.push(k + ' nicht erreichbar oder abgeschnitten ' + wo(a));
+      }
+    }
     const felder = [...document.querySelectorAll(FELDER)].filter(zuSehen).map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()]);
     for (const [k, b] of felder) if (b.left < T.right - 2 && b.right > T.left + 2 && b.top < T.bottom - 2 && b.bottom > T.top + 2) aus.push(`.${k} (${wo(b)}) liegt auf der Tafel (${wo(T)})`);
     // Mini Adams Augen
@@ -393,7 +400,7 @@ async function mitbringselAmHandy() {
 /**
  * Kaugummiautomat und Weihnachtsmarkt auf einem kleinen Handy, hochkant (Code-Audit 11 R64-A15, 23.12.2026): In der Szene
  * stehen nur die Touch-Knöpfe da, die dort etwas tun. Vorher lagen „Bremse“ und Megafon auf dem Mitbringsel, das Mini Adam
- * in die Kamera hält. Am Automaten ist das ganze Bild die Taste, und seine Tafel passt mit jeder der sechs Wetten auf jedes
+ * in die Kamera hält. Am Automaten tippt man auf Ja oder Nein, und die Tafel passt mit jeder Wette auf jedes
  * kleine Handy, ohne dass etwas auf Mini Adams Augen liegt (AUTOMAT_SCHAU; Fund von Codex zu #378, 23.12.2026: Dort lag die
  * Wette am Rand auf ihnen, auch wenn „So steuerst du“ noch stand). Lädt ihre Seite selbst; bis zu den Szenen läuft das
  * Spiel ohne Bild.
@@ -412,18 +419,23 @@ async function szenenAmHandy() {
     const g = __MA.game;
     g.endless = true;
     g.player.maxHits = 1e6;
+    // Diese Seite spielt alle Fragen in vier Fenstergrößen am selben Ort. Bei
+    // Sekunde 521 sperrte ein zufälliges Funkloch die letzten vier Neustarts.
+    // Den nächsten Ausfall für die Bildprobe hinter die 68 Runden legen.
+    g.T.funkloch = 3600;
     // (Kleingeld für die Ziehungen: im Minus bleibt der Automat zu)
     g.money = Math.max(g.money, 50);
     // (welche Wette drankommt, sagt die Probe: kg.probe ist ihre Nummer. Erst die vierte: Daneben zu tippen beendet sie nicht)
     const kg = g.kaugummi;
     const { wettenFor } = kg;
     kg.probe = 4;
+    window.__kgFragen = wettenFor.call(kg, { defekt: -1 }).map((w) => w.nr);
     kg.wettenFor = (a) => {
       kg.last = null;
       return wettenFor.call(kg, a).filter((w) => w.nr === kg.probe);
     };
     Object.defineProperty(g.navi, 'stopping', { value: false, configurable: true });
-    // bis zum Automaten in Borken: Er hat sieben Kammern, nur dort geht jede der sechs Wetten
+    // bis zum Automaten in Borken: Er hat sieben Kammern, der echte Siebenfache in Dillich
     const ort = __MA.orte.findIndex((p) => p.name === 'Borken (Hessen)');
     const { visited } = __MA.trip;
     if (visited.includes(ort)) visited.splice(visited.indexOf(ort), 1);
@@ -471,31 +483,64 @@ async function szenenAmHandy() {
     }
     return { dauer: phasen / 2, da: [...da].join(' | ') };
   };
-  // ein Tipp irgendwo ins Bild startet, und danach zieht jeder, auch einer auf die Tafel selbst
+  // Nur eine der beiden Tasten gibt den Tipp ab. Danach kurbelt man auch auf der Tafel selbst schneller.
   const stand = () => page.evaluate(() => {
     const R = __MA.game.automat;
-    return { phase: R?.phase, zuege: R?.pulls };
+    return { phase: R?.phase, zuege: R?.letzte?.i || 0, tipp: R?.tipp };
   });
   for (let i = 0; i < 12 && (await stand()).phase !== 'angebot'; i++) await fahre(6);
   pruefe((await stand()).phase === 'angebot' && (await touchKnoepfe()) === 't-pause', `Handy: Am Kaugummiautomaten sieht man „${await touchKnoepfe()}“ statt nur der Pause (${JSON.stringify(await stand())})`);
   await page.touchscreen.tap(190, 210);
   await fahre(2);
-  pruefe((await stand()).phase === 'ziehen', `Handy: Ein Tipp ins Bild startet die Runde am Kaugummiautomaten nicht (${JSON.stringify(await stand())})`);
-  await fahre(24);
+  pruefe((await stand()).phase === 'angebot', 'Handy: Ein Tipp neben die Tafel beantwortet die Frage');
+  await page.tap('.kg-ja');
+  klicks++;
+  await fahre(2);
+  pruefe((await stand()).tipp === 'ja', 'Handy: Ja kam nicht an');
+  await fahre(19);
   const mitte = await page.$eval('.kg-tafel canvas', (c) => {
     const r = c.getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
   });
   for (const [i, [x, y]] of [[mitte.x, mitte.y], [60, 230]].entries()) {
+    // Wette 4 kurbelt schon nach 0,45 s erneut von selbst. Zwischen Landung und
+    // der nächsten Münze liegt der kurze Zeitpunkt, an dem der Tipp beschleunigt.
+    const vorher = (await stand()).zuege;
     await page.touchscreen.tap(x, y);
     klicks++;
     await fahre(1);
-    pruefe((await stand()).zuege === i + 1, `Handy: Tipp ${i + 1} am Kaugummiautomaten zieht nicht (${JSON.stringify(await stand())})`);
-    await fahre(24);
+    pruefe((await stand()).zuege === vorher + 1, 'Handy: Tipp ' + (i + 1) + ' beschleunigt nicht');
+    await fahre(11);
   }
   const kaugummi = await inDerSzene('kaugummi');
   pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur der Pause`);
-  // jede der sechs Wetten auf jedem kleinen Handy, auch quer im Browser mit seiner Leiste: in der Erklärung, beim Ziehen und
+  const neu = () => page.evaluate(() => {
+    const kg = __MA.game.kaugummi;
+    kg.done = new WeakSet();
+    kg.press();
+    __MA.step(1.6, 1 / 30, false);
+  });
+  const raeumen = () => page.evaluate(() => {
+    __MA.game.kaugummi.cutShort();
+    __MA.game.world.release();
+    __MA.step(0.1, 1 / 30, false);
+  });
+  for (const [eingabe, soll] of [['Handy', 'nein'], ['Maus', 'ja'], ['Maus', 'nein'], ['ArrowLeft', 'ja'], ['KeyD', 'nein']]) {
+    const tastatur = eingabe !== 'Maus' && eingabe !== 'Handy';
+    if (tastatur) await page.keyboard.down(eingabe);
+    await neu();
+    if (tastatur) {
+      pruefe((await stand()).phase === 'angebot', 'Gehaltene Lenktaste zählt als Tipp');
+      await page.keyboard.up(eingabe);
+      await page.keyboard.press(eingabe);
+    } else if (eingabe === 'Maus') await page.click('.kg-' + soll);
+    else await page.tap('.kg-' + soll);
+    klicks++;
+    await page.evaluate(() => __MA.step(0.1, 1 / 30, false));
+    pruefe((await stand()).tipp === soll, eingabe + ' Tipp fehlt: ' + soll);
+    await raeumen();
+  }
+  // jede Wette auf jedem kleinen Handy, auch quer im Browser mit seiner Leiste: in der Erklärung, beim Ziehen und
   // wenn der Ausgang dasteht. (Am 23.12.2026 nahm die Probe je Format nur eine, und welche, hing am ersten Automaten auf dem
   // Weg: Zwei der sechs lagen in 667 × 325 mit der breiten Schrift der CI noch auf den Augen, und das fiel erst auf main auf.
   // Jetzt steht hier überall diese Schrift)
@@ -504,7 +549,7 @@ async function szenenAmHandy() {
   for (const [width, height] of [[375, 553], [360, 560], [667, 325], [844, 340]]) {
     await page.setViewportSize({ width, height });
     await ruhe();
-    for (let nr = 1; nr <= 6; nr++) {
+    for (const nr of await page.evaluate(() => window.__kgFragen)) {
       const aus = await page.evaluate((nr) => {
         const g = __MA.game;
         const kg = g.kaugummi;
@@ -533,10 +578,9 @@ async function szenenAmHandy() {
             for (const x of window.__kpAutomat()) befunde.add(`Ergebnis mit drei Zeilen: ${x}`);
             notice.replaceChildren(...vorher);
           }
-          // (die Erklärung sechs Bilder lang, dann vier Ziehungen, und der Ausgang, wie er auch kommt)
-          if (phase === 'angebot' && gesehen.angebot >= 6) kg.press();
-          else if (phase === 'ziehen' && gesehen.ziehen <= 8) kg.press();
-          else if (phase === 'ziehen') kg.result(nr % 2 ? 'ja' : 'nein');
+          // Sechs Bilder zum Lesen, dann jede Ziehung bis zum tatsächlichen Ergebnis.
+          if (phase === 'angebot' && gesehen.angebot >= 6) kg.tippe('nein');
+          else if (phase === 'ziehen') kg.press();
           else if (phase === 'fertig' && gesehen.fertig >= 4) break;
         }
         kg.cutShort();

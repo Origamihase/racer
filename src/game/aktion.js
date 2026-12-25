@@ -15,7 +15,8 @@ export function aktion(g) {
 export function ausfuehren(g, ctl) {
   if (g.tv || g.charging || g.markt.run || g.over) return;
   if (g.kaugummi.on) {
-    if (ctl.kaugummi || ctl.brunnen || ctl.aktion === 'kaugummi') g.kaugummi.press();
+    if (ctl.farbtipp) g.kaugummi.tippe(ctl.farbtipp);
+    else if (ctl.kaugummi || ctl.brunnen || ctl.aktion === 'kaugummi') g.kaugummi.press();
     return;
   }
   if (ctl.aktion) {

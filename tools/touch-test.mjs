@@ -184,7 +184,7 @@ for (const [name, bleibt, dazu = []] of [['folge', ['pause', 'horn']], ['szene-a
 
 // Am Kaugummiautomaten kommt es auf den Moment an: Jeder Finger, der das Bild irgendwo berührt, drückt gleich beim Aufsetzen,
 // auch der zweite Daumen, während der erste noch liegt. Unter der Pause liegt die Fläche, und sonst gibt es sie nicht.
-section('5. Am Kaugummiautomaten ist das ganze Bild die Taste');
+section('5. Beim Kurbeln ist das ganze Bild die Taste');
 {
   const { input, root, tc } = build();
   tc.szene('szene-automat');
@@ -199,7 +199,7 @@ section('5. Am Kaugummiautomaten ist das ganze Bild die Taste');
   check('ein Tipp auf die Pause zieht nicht', input.take('pause') && !input.take('kaugummi'));
   check('die Fläche liegt unter allen anderen Knöpfen', root.kids[0] === tc.tipp);
   const regel = (kopf) => css.match(new RegExp(`(?:^|\\n)${kopf.replace(/\./g, '\\.')} \\{([^}]*)\\}`))?.[1] || '';
-  check('sie füllt das Bild und ist sonst weg', /display: none; position: fixed; inset: 0; pointer-events: auto/.test(regel('.touch .tc-tipp')) && /display: block/.test(regel('body.szene-automat .touch .tc-tipp')));
+  check('sie füllt das Bild und ist sonst weg', /display: none; position: fixed; inset: 0; pointer-events: auto/.test(regel('.touch .tc-tipp')) && css.includes('body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }'));
 }
 
 console.log(`\n${checks} Prüfungen, ${fails} Fehler`);

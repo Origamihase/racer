@@ -217,7 +217,7 @@ export class UI {
     this.droneHud = new DroneHud(this.hud);
     // das Glücksrad, das seltene (ui/gluecksrad.js): am linken Rand oder an Stelle des Chats (radPlatz)
     this.gluecksrad = new Gluecksrad(this.hud);
-    // die Tafel am Kaugummiautomaten: Regel, Drehscheibe, Stand und Ausgang (ui/automatentafel.js)
+    // die Tafel am Kaugummiautomaten: Frage, Tipp, Schale und Ausgang (ui/automatentafel.js)
     this.automatentafel = new AutomatenTafel(this.hud);
 
     // Funkloch: Der Stream ist weg – das steht dort, wo er fehlt, im Chat-Feld an Stelle der Nachrichten

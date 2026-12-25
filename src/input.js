@@ -403,6 +403,7 @@ export class Input {
           this.padSteer[id] = down;
           if (down) {
             this.sk.press(id, dir, pt);
+            this.pressed.add(dir < 0 ? 'left' : 'right');
             this.lastDevice = 'gamepad';
             this.anyKey = true;
           } else this.sk.release(id, pt);

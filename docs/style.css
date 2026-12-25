@@ -401,58 +401,65 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
   .hud.wertung-streifen .wertung { padding: 4px 8px; font-size: 11px; }
   .hud.wertung-streifen .wertung-bar { display: none; }
 }
-/* Die Tafel am Kaugummiautomaten (src/ui/automatentafel.js; der Eigentümer, 24.12.2026, zu den Minispielen dort: „Sie sollten
-   aber noch überarbeitet und besser erklärt werden.“): was zu tun ist, die Drehscheibe von vorn, der Stand und wie es
-   ausging. Der Wagen steht dabei, und Mini Adam bleibt neben ihr zu sehen. Rot und Gold wie der Automat. Wo sie steht und wie
-   groß sie ist, sagt sicht.js tafelMasse (ui.js layout setzt --kg-… und die Klasse): rechts unter dem Chat, alles
-   untereinander – in niedrigen und schmalen Fenstern quer in der Ecke unten rechts (.tafel-ecke) und hochkant am unteren Rand
-   (.tafel-streifen), links die Scheibe, rechts der Text. */
-.kg-tafel { position: absolute; z-index: 4; left: var(--kg-x); top: var(--kg-y); width: var(--kg-b); height: var(--kg-h); display: grid; gap: 6px 12px; padding: 9px 13px 12px;
-  grid-template: "kopf" auto "ziel" auto "bild" minmax(0, 1fr) "text" auto "los" auto / minmax(0, 1fr);
-  color: #fff6ea; background: linear-gradient(170deg, rgba(122, 20, 30, 0.96), rgba(52, 10, 20, 0.97)); border: 2px solid rgba(255, 205, 130, 0.85); border-radius: 18px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12); pointer-events: auto; cursor: pointer; touch-action: none; animation: subin 0.3s ease-out; }
-.kg-kopf { grid-area: kopf; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.kg-was { font-size: 12.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
-/* die sechs Wetten: grün, was schon geschafft ist, golden umrandet, welche gerade dran ist */
-.kg-alle { display: flex; gap: 4px; }
-.kg-alle > i { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font: 800 11px/1 var(--font); font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.62); background: rgba(0, 0, 0, 0.32); }
-.kg-alle > .da { color: #06240f; background: #58e08a; }
-.kg-alle > .jetzt { box-shadow: 0 0 0 2px var(--gold); color: #fff; }
-.kg-alle > .da.jetzt { color: #06240f; }
-.kg-ziel { grid-area: ziel; font-size: calc(var(--kg-b) * 0.058); font-weight: 900; line-height: 1.16; letter-spacing: -0.005em; text-wrap: balance; text-shadow: 0 1px 0 rgba(60, 0, 8, 0.7); }
-.kg-bild { grid-area: bild; position: relative; min-height: 0; }
-.kg-bild > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.kg-text { grid-area: text; display: flex; flex-direction: column; gap: 3px; font-size: clamp(15.5px, var(--kg-b) * 0.044, 17.5px); line-height: 1.28; overflow-wrap: anywhere; }
-.kg-regel { font-weight: 750; text-wrap: pretty; }
-.kg-tafel .hint-key { min-width: 1.5em; height: 1.45em; padding: 0 0.4em; border-radius: 0.38em; font-size: 0.92em; vertical-align: 0.02em; text-shadow: none; }
-.kg-kniff { font-size: 0.9em; font-weight: 600; color: #ffe0a6; text-wrap: pretty; }
-.kg-wette { font-size: 0.8em; font-weight: 600; color: rgba(255, 246, 234, 0.72); }
-/* (vorher und am Ende ist die Scheibe gleich groß. Ist man dran, wird sie größer: Dann braucht man nur noch die Regel) */
-.kg-tafel:not(.ziehen) > .kg-text { min-height: 6.5em; }
-.kg-tafel:is(.ziehen, .eng1) .kg-wette { display: none; }
-/* unten: in der Vorführung, wie lange sie noch läuft (und womit es gleich losgeht), danach, die wievielte Ziehung es ist */
-.kg-los { grid-area: los; position: relative; overflow: hidden; display: grid; place-items: center; min-height: 32px; border-radius: 10px; font-size: 15px; font-weight: 800; text-align: center; background: rgba(0, 0, 0, 0.3); }
-.kg-los > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #f0a81c, #c97c06); }
-.kg-los > span { position: relative; padding: 0 6px; white-space: nowrap; text-shadow: 0 1px 3px rgba(60, 0, 8, 0.9); }
-.kg-tafel.angebot > .kg-los { box-shadow: inset 0 0 0 1.5px rgba(255, 215, 106, 0.8); }
-.kg-tafel:is(.ziehen, .fertig) > .kg-los { font-weight: 700; font-size: 13.5px; color: rgba(255, 246, 234, 0.85); }
-.kg-tafel.gut { border-color: rgba(110, 236, 160, 0.95); }
-.kg-tafel.gut > .kg-ziel { color: #8df5b2; }
-.kg-tafel.schlecht > .kg-ziel { color: #ffb3a8; }
-.hud:is(.tafel-ecke, .tafel-streifen) > .kg-tafel { grid-template: "kopf kopf" auto "bild ziel" auto "bild text" minmax(0, 1fr) "bild los" auto / minmax(0, 1.12fr) minmax(0, 1fr); gap: 4px 10px; padding: 7px 10px 9px; border-radius: 14px; }
-.hud.tafel-streifen > .kg-tafel { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-text { min-height: 0; overflow: hidden; font-size: clamp(13.5px, var(--kg-b) * 0.035, 19px); }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-ziel { font-size: clamp(16px, var(--kg-b) * 0.042, 24px); }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-was { font-size: 11px; }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-alle > i { width: 16px; height: 16px; font-size: 10px; }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-los { min-height: 27px; font-size: clamp(13px, var(--kg-b) * 0.032, 17px); }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel:is(.ziehen, .fertig) > .kg-los { font-size: clamp(11.5px, var(--kg-b) * 0.0385, 15px); }
-/* (passt der Text nicht, wird er kleiner: automatentafel.js passe) */
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng2 > .kg-ziel { font-size: 14.5px; }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng2 > .kg-text { font-size: 11.5px; line-height: 1.2; }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng2 > .kg-los { min-height: 24px; }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng3 > .kg-ziel { font-size: 13px; }
-.hud:is(.tafel-ecke, .tafel-streifen) .kg-tafel.eng3 > .kg-text { font-size: 10.5px; gap: 2px; }
+/* Automaten-TV. Rot lackiertes Gehäuse, eingelassenes Fenster und zwei echte Tasten.
+   Die Maße kommen aus sicht.js. Auf kleinen Bildschirmen wird nur der Text kompakter. */
+.kg-tafel { position: absolute; z-index: 4; left: var(--kg-x); top: var(--kg-y); width: var(--kg-b); height: var(--kg-h);
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; gap: 9px; padding: 14px; border-radius: 20px;
+  color: #fff7e7; background: linear-gradient(155deg,#972535 0%,#6b1020 42%,#450d1a 100%); border: 2px solid #ffc981;
+  box-shadow: 0 8px 26px #1600076e, inset 0 2px 0 #ffffff35; pointer-events: auto; touch-action: manipulation;
+  animation: subin 0.3s ease-out; font-variant-numeric: tabular-nums; }
+.kg-kopf, .kg-frage { display: flex; align-items: center; gap: 10px; }
+.kg-kopf { justify-content: space-between; font-size: 13px; font-weight: 750; color: #ffdb91; }
+.kg-preis { white-space: nowrap; }
+.kg-was { font-weight: 850; letter-spacing: 0.035em; text-transform: uppercase; }
+.kg-probe { flex: none; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset -4px -6px 6px #0003, 0 2px 5px #16000761, 0 0 0 2px #ffffff38;
+  background: radial-gradient(ellipse at 32% 26%,#fff 0%,#ffffffa6 9%,#fff2 18%,transparent 38%),var(--kugel); }
+.kg-ziel { font-size: clamp(20px, var(--kg-b) * 0.067, 27px); font-weight: 850; line-height: 1.14; letter-spacing: -0.02em; text-wrap: pretty; }
+.kg-bild { min-height: 0; position: relative; border-radius: 14px; box-shadow: inset 0 4px 11px #090410af, 0 1px 1px #ffcc9055;
+  background: linear-gradient(145deg,#2c1f32,#492233); }
+.kg-bild > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kg-regel { font-size: 15px; font-weight: 650; color: #ffe2b7; text-align: center; }
+.kg-wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; position: relative; }
+.kg-wahl button { display: grid; grid-template-columns: auto auto; gap: 5px; align-items: center; justify-content: space-around;
+  border: 1px solid #fffb; border-radius: 13px; padding: 11px 6px; cursor: pointer; font-family: inherit; color: #171224;
+  box-shadow: inset 0 -3px 0 #17001040, 0 2px 4px #18000a50; touch-action: manipulation; }
+.kg-wahl b { font-size: clamp(17px, var(--kg-b) * 0.054, 22px); font-weight: 850; }
+.kg-wahl strong { font-size: 16px; }
+.kg-wahl small { grid-column: 1 / -1; font-weight: 650; font-size: 13.5px; }
+.kg-ja { background: linear-gradient(#b3fae2,#65dfb5); }
+.kg-nein { background: linear-gradient(#ede0ff,#ccadfe); }
+.kg-wahl button:hover { filter: brightness(1.09); }
+.kg-wahl button:active { transform: translateY(2px); }
+.kg-wahl button:focus-visible { outline: 3px solid #ffdb91; outline-offset: 2px; }
+.kg-wahl::after { content: '☝'; position: absolute; left: 28%; bottom: -15px; font: 28px/1 "Segoe UI Emoji","Apple Color Emoji",sans-serif;
+  color: white; text-shadow: 0 1px 5px #34132b77; pointer-events: none; animation: kg-hand 3.2s ease-in-out 2 forwards; }
+@keyframes kg-hand { 0%, 46% { opacity: 0; left: 4%; } 15%, 32% { opacity: 1; left: 4%; transform: translateY(-4px); }
+  52%, 100% { opacity: 0; left: 88%; } 68%, 86% { opacity: 1; left: 88%; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .kg-wahl::after { display: none; } }
+.kg-tafel.angebot .kg-text, .kg-tafel:not(.angebot) .kg-wahl, .kg-tafel:not(.angebot) .kg-los i { display: none; }
+.kg-text { display: grid; gap: 4px; padding: 9px 5px; text-align: center; border-radius: 12px; background: #20001655; overflow-wrap: anywhere; }
+.kg-text b { font-size: 17px; font-weight: 800; }
+.kg-text span { font-size: 14px; }
+.kg-tafel.gut .kg-text b { color: #9ff5cb; }
+.kg-los { display: grid; place-items: center; position: relative; border-radius: 10px; overflow: hidden; min-height: 30px; background: #250517aa; }
+.kg-los i { position: absolute; inset: 0; background: #a64916; transform-origin: left; }
+.kg-los span { position: relative; font-size: 14px; font-weight: 700; }
+.kg-tafel.ziehen { cursor: pointer; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-tafel { gap: 4px; padding: 7px 9px; border-radius: 14px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-kopf { font-size: 10.5px; line-height: 1.05; gap: 4px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-was { letter-spacing: 0; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-ziel { font-size: clamp(14px, var(--kg-b) * 0.044, 18px); line-height: 1.09; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-probe { width: 24px; height: 24px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-regel { font-size: 12px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-wahl button { padding: 3px 5px 5px; min-height: 46px; gap: 0 3px; border-radius: 10px; line-height: 1.15; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-wahl::after { font-size: 20px; bottom: -10px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-wahl b { font-size: 16px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-wahl strong { font-size: 14px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-wahl small { font-size: 11.5px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-text { gap: 1px; padding: 3px; line-height: 1.1; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-text b { font-size: 13px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-text span, .hud:is(.tafel-ecke,.tafel-streifen) .kg-los span { font-size: 12px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kg-los { min-height: 19px; }
 /* der Streifen der Untertitel steht so lange links neben ihr, hochkant über ihr, und der Hinweis eines Rahmens wartet */
 .hud.kg-an .bottom-strip { left: var(--kg-links, 14px); right: calc(var(--kg-rechts) + 10px); max-width: none; }
 .hud.kg-an.tafel-streifen .bottom-strip { right: 12px; bottom: calc(var(--kg-unten) + 8px); }
@@ -904,7 +911,7 @@ body.folge .touch > :not(.t-pause, .t-horn),
 body.szene-automat .touch > :not(.t-pause, .tc-tipp),
 body.szene-halt .touch > :not(.t-pause) { display: none; }
 .touch .tc-tipp { display: none; position: fixed; inset: 0; pointer-events: auto; touch-action: none; -webkit-touch-callout: none; }
-body.szene-automat .touch .tc-tipp { display: block; }
+body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 :is(body.folge, body.szene-automat, body.szene-halt) .touch .t-small { bottom: 14px; }
 :is(body.folge, body.szene-automat, body.szene-halt) .touch .t-pause { left: 18px; }
 @media (pointer: coarse) {

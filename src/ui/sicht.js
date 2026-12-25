@@ -151,8 +151,8 @@ export function wertungPlatz(W, H, narrow = isNarrow(W, H)) {
 
 /**
  * Wo die Tafel am Kaugummiautomaten steht (ui/automatentafel.js; ui.js layout, style.css .kg-tafel), in derselben Ordnung
- * wie die Wertung: 'chat' rechts unter dem Chat, alles untereinander: So wird die Scheibe am größten · 'ecke' unten rechts,
- * flach, die Scheibe links und der Text rechts: quer, wo unter dem Chat dafür kein Platz ist · 'streifen' hochkant, am
+ * wie die Wertung: 'chat' rechts unter dem Chat, alles untereinander: So wird das Fenster am größten · 'ecke' unten rechts,
+ * flach, die Schale unter der Frage: quer, wo unter dem Chat dafür kein Platz ist · 'streifen' hochkant, am
  * unteren Rand über die ganze Breite.
  */
 export function tafelPlatz(W, H, narrow = isNarrow(W, H)) {
