@@ -1,5 +1,35 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 23 am 25.12.2026
+
+Auf [#501](https://github.com/Origamihase/racer/pull/501) bei `6bce1fc6`. [Auftrag zu den Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362), [Ausnahme für die beiden Maibäume](https://github.com/Origamihase/racer/issues/305#issuecomment-8076504623), [Durchsicht von Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8076492273) und [drei weitere Fans](https://github.com/Origamihase/racer/issues/305#issuecomment-8076696674).
+
+### Jahreszeit und Ortskalender
+
+„Bild & Stream“ bietet fünf Einstellungen. Am Titel wirkt die Wahl sofort, in der Pause ab dem nächsten Stream. `1ec24ae7` bedient das Menü mit Maus, Touch, Tastatur und Gamepad. In Chromium am Rechner und bei 320 × 568 am Handy geprüft, einschließlich Abbrechen, Wechsel über die Pause und Speichern. [Menübilder](https://github.com/Origamihase/racer/tree/b6abae0112fb36d27c92f9d5dd5ca8cda6a328fc/jahreswahl)
+
+`1c552747` trennt den Tag der Welt vom echten Streamtag. Wochentag, Album und Keime bleiben beim echten Datum. Die Temperatur folgt den Monatsmitteln, der Höhe und derselben Wetterlage auf der ganzen Strecke. Die im Spiel kälteren Winter ab 47° N und das Rechenmodell sind in [GEGENDEN.md](GEGENDEN.md) erläutert. 3.529.395 Pflanzenproben, beide Jahreslängen, Temperatur auf allen Straßen, am Brunnen und im Cockpit. Schnee auf den Markthütten richtet sich nach dem Ort.
+
+Nur bei „Nach dem Datum“ und passendem Termin gibt es ein Fest. Der fest gewählte 25. April liegt 2028 in der Osterzeit. Auch dann bleibt der Osterschmuck aus. An Heiligabend in allen 33 Marktorten den Einkauf geprüft, nach dem Datum auf dem Weihnachtsmarkt und bei Sommer und Winter im gewöhnlichen Laden. [Hannover bei Tag und Nacht](https://github.com/Origamihase/racer/tree/b6abae0112fb36d27c92f9d5dd5ca8cda6a328fc/festtage)
+
+Das erste Modell behandelte auch die mehrjährigen Maibäume wie Festschmuck. Nach dem Hinweis des Eigentümers bleiben beide bei jeder Einstellung erhalten (`b7ebe713`). 60 Kombinationen aus Start und Durchfahrt, fünf Einstellungen, 1. Mai und Heiligabend in Schwangau, Ismaning und zur Gegenprobe Wacken. Dort gilt weiter die örtliche Festzeit. [Zehn Ansichten](https://github.com/Origamihase/racer/tree/b6abae0112fb36d27c92f9d5dd5ca8cda6a328fc/maibaeume)
+
+### Freie Wände, Regen und Zeitmarken
+
+- `d9e2e16a` öffnet die linke Wand nach der Brunneninsel. Die Beschränkung auf Uferplätze ließ 292 von 425 Wänden kahl. Ohne sie blieben vier Orte mit einer Lücke von mindestens 14 m. Die Entfernung begrenzt nur noch die rechte Seite. Jetzt haben alle 425 linken und 427 rechten Häuser Fenster. Beleuchtung nah und fern verglichen, je Wand bis zu 436 zusätzliche Dreiecke nah und 60 fern. [Köln, Leipzig, Gifhorn und Graz](https://github.com/Origamihase/racer/tree/b6abae0112fb36d27c92f9d5dd5ca8cda6a328fc/platzfenster) im Spiel aus dem Auto und von oben bei Tag und bei Nacht geprüft.
+- `1ef58708` prüft für den ganzen Regenstrich dessen unteres Ende an der Dachfläche. Vorher blendete noch 30 cm unter der Decke ein Teil ein. Der Shader scheiterte in 600 Fällen, jetzt bestehen alle 39.635 Prüfungen einschließlich der Brücken. [La Famila](https://github.com/Origamihase/racer/tree/b6abae0112fb36d27c92f9d5dd5ca8cda6a328fc/dachkante) von innen in zehn Schritten verglichen.
+- `6105d01b` verlinkt in Graz die kaputten Schirme bei 7:28 und 12:32, in Bern die vollen Einkaufswagen bei 9:15. Die genaueren Zeiten stammen aus Claudes Mitschriften. Das öffentliche Archiv belegt die Inhalte in den späteren Rückblicken. `beleg`, `insider` und `andenken` sind grün.
+
+### Drei weitere grüne Herzen
+
+`a7094adb` fügt Trinity2403 🎀, Sister_Snipterm und Florian78 am Ende der Liste hinzu. 38 von 38 in 300 simulierten Streams im Chat, mit einem ganzen Satz, als Abo und VIP. Keine Spenden oder Geschenkabos der drei. Die Stichprobe bleibt bei 9 bis 18, im Mittel sind das 35,5 Prozent je Fan. 20 Pläne mit je 50 Straßenschildern einschließlich der zwölf Stammgäste. Die Schleife bleibt im Chat und Abspann. Die Namen mit eSpeak NG auf Deutsch verglichen. Die Browserstimmen auf den Geräten können anders klingen.
+
+### Prüfung und nächster Schritt
+
+Build, ESLint und 23 ausgewählte Prüfstände bestanden. Rüttel 1 bis 3 für `jahreszeit`, `festschmuck`, `dach`, `haeuser`, `menues`, `schoennbrun`, `wanduhr` grün. Dazu `discordfans`, `modellstadt`, `modellstadtchat`, `sprache`, `spendentexte` und `zufall`. Die Dreieckzahlen der ganzen Rundfahrt liefert die Welt-Probe im PR.
+
+Der Kalender ist Schritt 1. Der Musterbogen der Landschaft folgt gesondert. Kahle Bäume und Schnee in der Landschaft warten auf die Freigabe des Eigentümers. Vor dem Winter folgt die [Farbwette](https://github.com/Origamihase/racer/issues/474#issuecomment-8076578059) in Lauf 24. Das unabhängige Audit kommt wie vereinbart nach den übrigen Arbeiten.
+
 ## Gemeinsamer Lauf 22 am 25.12.2026
 
 Auf [#500](https://github.com/Origamihase/racer/pull/500) bei `758c9802`. [Auftrag zum Platz und zu den Erinnerungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8072010301) und [zum Regenschutz](https://github.com/Origamihase/racer/issues/305#issuecomment-8072476814). [Bilder im Vergleich](https://github.com/Origamihase/racer/tree/ef793661ff19aba5457906b55b2c40a147a3f07a) unter `orte`, `momente` und `regenschutz`.
