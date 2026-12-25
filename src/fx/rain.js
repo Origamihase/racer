@@ -68,22 +68,26 @@ export class Rain {
           p.z = mod(p.z + uS, 70.0) - 55.0;
           p.x += uCam.x;
           vec3 vel = vec3(0.0, -fall, uSpeed);
-          p += normalize(vel) * aEnd * (0.35 + uSpeed * 0.012);
+          vec3 strich = normalize(vel) * (0.35 + uSpeed * 0.012);
+          // Beide Enden prüfen denselben Punkt. Sobald die Spitze die Dachfläche trifft,
+          // verschwindet der ganze Strich. Sonst scheint der obere Teil bis unter die Decke.
+          vec3 spitze = p + strich;
+          p += strich * aEnd;
           vA = 1.0 - smoothstep(10.0, 24.0, abs(p.z + 10.0));
           // unter einem Dach: Lage des Strichs in der ungebogenen Welt (Meter voraus d, seitlich f, Höhe über der Straße
           // h) aus der Bahn der Straße, die Länge einmal nachgebessert
           vec2 Q; float th; float Y; float k; float dk; float xr; float g;
-          float d = -p.z;
+          float d = -spitze.z;
           cwSample(d, Q, th, Y, k, dk, xr, g);
-          d += dot(p.xz - Q, vec2(-sin(th), -cos(th)));
+          d += dot(spitze.xz - Q, vec2(-sin(th), -cos(th)));
           cwSample(d, Q, th, Y, k, dk, xr, g);
-          float f = dot(p.xz - Q, vec2(cos(th), -sin(th)));
-          float h = p.y - Y;
+          float f = dot(spitze.xz - Q, vec2(cos(th), -sin(th)));
+          float h = spitze.y - Y;
           float roof = 0.0;
           for (int i = 0; i < DACH_MAX; i++) {
             vec4 r = uRoof[i];
             float e = min(min(d - r.x, r.y - d), min(f - r.z, r.w - f));
-            roof = max(roof, smoothstep(-0.3, 0.3, e) * (1.0 - smoothstep(uRoofY[i] - 0.3, uRoofY[i], h)));
+            roof = max(roof, smoothstep(-0.3, 0.3, e) * (1.0 - step(uRoofY[i], h)));
           }
           vA *= 1.0 - roof;
           vLicht = cwTag(p);

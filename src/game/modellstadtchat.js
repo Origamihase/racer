@@ -81,7 +81,7 @@ export class ModellstadtChat {
     if (wegweiser.length) out.push({ art: 'wegweiser', u: Math.min(...wegweiser), weg: V.rechts });
     const schilder = plan.texts.filter((t) => t.name === 'streetSign');
     const namen = zuschauerStrassen(schilder.length);
-    // Bei 35 Fans können 18 gleichzeitig da sein. Sechs Reaktionen je Durchfahrt reichen,
+    // Bei 38 Fans können 18 gleichzeitig da sein. Sechs Reaktionen je Durchfahrt reichen,
     // über alle Schilder verteilt. Wer am Ortsende wohnt, hat dieselbe Chance wie vorn.
     const reaktionen = (this.g.discord?.here ?? []).filter((f) => f.reaktion);
     while (reaktionen.length > 6) reaktionen.splice(Math.floor(this.rnd() * reaktionen.length), 1);

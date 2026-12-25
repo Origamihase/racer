@@ -17,6 +17,7 @@
 // Die Welt baut den Hauptbrunnen eines Orts in seinem Zustand (world/kit/brunnen-zustand.js), das Spiel liest ihn in
 // der Folge (tv.zustand) und spricht dazu. Beide fragen zustandFor: fest je Ortsdurchfahrt und Stream.
 // Reine Daten und Logik ohne Grafik (läuft unter Node, tools/zustand-test.mjs).
+import { jahreszeit, luft, wetterLos } from '../world/jahreszeit.js';
 import { clamp, lerp, mulberry32, smoothstep } from '../util.js';
 
 /** Die Zustände der Suche (an: wie immer). */
@@ -98,20 +99,20 @@ export function zustandFor({ key = '', seed = 0, salt = 0, winter = false, kind 
 }
 
 /** Liegt ein Datum (ms) im Winter (Dezember, Januar, Februar)? */
-export const isWinter = (t) => [11, 0, 1].includes(new Date(t).getMonth());
+export const isWinter = (t) => jahreszeit(t) === 'winter';
 
 /** Außentemperatur (°C) im Sommerhalbjahr und an sonnigen Tagen der übrigen Monate: wie das Cockpit sie bisher zeigte. */
 export const SOMMER_TEMP = 17;
 
 /**
- * Die Außentemperatur eines Streams (°C, ohne Regen), die das Cockpit zeigt: im Winter (Dezember bis Februar) je
- * Stream fest zwischen −4 und +5 °C aus dem Keim salt (eigener Zufall, die Folge des Spiels bleibt), sonst
- * SOMMER_TEMP. Nur bei 0 °C oder kälter frieren Brunnen zu (zustandFor, winter): Bis zur Testfahrt in Wüstenrot
- * (13.12.2026) froren sie nach dem Kalender zu, während das Cockpit 17 °C zeigte.
+ * Referenz für den Stream im Rhein-Main-Tiefland (DWD Frankfurt/Main). Auf der Straße und an jedem Brunnen gilt
+ * der örtliche Wert nach demselben Kalender (world/temperatur.js). Ohne gestellten Kalender bleibt der bisherige
+ * Wert für Vorgaben mit fester Temperatur erhalten.
  */
-export function aussenTemp(t, salt) {
+export function aussenTemp(t, salt, k) {
+  if (k) return Math.round(luft(k, 50.026, 8.521, 100));
   if (!isWinter(t)) return SOMMER_TEMP;
-  return Math.floor(mulberry32((salt ^ 0x7e3a1f) >>> 0)() * 10) - 4;
+  return wetterLos(salt) - 4;
 }
 
 /**

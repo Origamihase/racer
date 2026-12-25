@@ -324,13 +324,38 @@ const anschlussPlaene = [];
   ok(D.cover(5000 + 110 - 1.3, xb) === 0, 'Ladepark auf einem anderen Weg zählt');
 }
 
+// Beide Enden desselben Strichs prüfen. Bei der Überfahrt schneidet ein schräger Strich die Dachkante,
+// obwohl sein Anfang noch über dem Dach liegt. Auf der Brücke selbst muss es weiter regnen.
+const { Rain } = await import('../src/fx/rain.js');
+const { rechner: regenRechner } = await import('./lib/glsl.mjs');
+const regenText = new Rain(new THREE.Scene(), 1).lines.material.vertexShader;
+const rechnung = regenText.slice(regenText.indexOf('vec3 p = position;', regenText.lastIndexOf('void main()')), regenText.lastIndexOf('vLicht = cwTag(p);'))
+  .replace(/cwSample\(d,[^;]*\);/g, 'Q = vec2(0.0, -d); th = 0.0; Y = d * steigung;');
+const regenAlpha = regenRechner(`float regenAlpha() { float vA; ${rechnung} return vA; }`, 'regenAlpha');
+function regenAmDach(wo, y) {
+  for (const speed of [0, 30, 55]) {
+    const laenge = 0.35 + speed * 0.012;
+    const dy = 11 * laenge / Math.hypot(11, speed);
+    const dz = speed * laenge / Math.hypot(11, speed);
+    // Auf der Geraden und bei 6 % Gefälle steht das untere Ende bei d = 8, zehn Zentimeter unter oder über dem Dach.
+    for (const steigung of [0, -0.06]) for (const aEnd of [0, 1]) {
+      const alpha = (abstand, x = 0) => regenAlpha({
+        position: [x, y + abstand + 8 * steigung + dy, 47 - dz], aEnd, steigung, uSpeed: speed,
+        uTime: 0, uS: 0, uCam: [0, 0, 0], DACH_MAX: 1, uRoof: [[7.5, 8.5, -2, 2]], uRoofY: [y],
+      });
+      ok(alpha(-0.1) === 0, wo + ': Strich schneidet die Dachkante, Ende ' + aEnd);
+      ok(alpha(-0.01) === 0, wo + ': Strich direkt unter der Decke, Ende ' + aEnd);
+      ok(alpha(0.1) === 1 && alpha(-0.1, 3) === 1, wo + ': Regen über oder neben dem Dach fehlt');
+    }
+  }
+}
+
 // Vom Parkplatz in Gifhorn sind schon von der Straßenkante aus die ersten Meter im Regenfeld.
 // Derselbe Bau steht im Startort weiter hinten als auf der Durchfahrt. Die Weltkoordinaten und
 // die an den Regen-Shader übergebenen Werte an der gebauten Dachplatte prüfen.
 {
   const { townPlan } = await import('../src/world/xxl/towns.js');
   const { places, townLen } = await import('../src/map/graph.js');
-  const { Rain } = await import('../src/fx/rain.js');
   const regen = new Rain(new THREE.Scene(), 8);
   const p = places.find((q) => q.key === 'Gifhorn');
   const len = townLen(p.pop);
@@ -350,6 +375,7 @@ const anschlussPlaene = [];
     D.collect(Q);
     regen.update(1 / 30, 0, { speed: 0, s, camX: 9, intensity: 1, roofs: D });
     const u = regen.uniforms;
+    regenAmDach(wo, Math.max(...u.uRoofY.value));
     const innen = (d, x) => u.uRoof.value.some((b, i) => d > b.x && d < b.y && x > b.z && x < b.w && u.uRoofY.value[i] >= 3.9);
     for (const d of [-17, 0, 17]) {
       for (const dx of [2.4, 5, 11]) {
@@ -375,7 +401,6 @@ const anschlussPlaene = [];
 {
   const { townPlan } = await import('../src/world/xxl/towns.js');
   const { places, townLen } = await import('../src/map/graph.js');
-  const { Rain } = await import('../src/fx/rain.js');
   const regen = new Rain(new THREE.Scene(), 8);
   const p = places.find((q) => q.key === 'Frankfurt am Main');
   const len = townLen(p.pop);
@@ -395,6 +420,7 @@ const anschlussPlaene = [];
     const x = h.x + 0.8;
     // Im Vertex-Shader erreicht smoothstep erst 30 cm hinter dem Rand die volle
     // Deckung. Auch schwache, bildhohe Striche fallen direkt vor der Kamera auf.
+    regenAmDach(h.name, Math.max(...u.uRoofY.value));
     const abstand = (z) => Math.max(...u.uRoof.value.map((b, i) => u.uRoofY.value[i] > 2
       ? Math.min(-z - b.x, b.y + z, x - b.z, b.w - x) : -Infinity));
     for (const z of [-0.5, 0.5, 1.32]) {
@@ -460,7 +486,6 @@ const zahl6 = { richtungen: 0 };
 {
   const { RoadMaterials, trockenAnteil } = await import('../src/world/xxl/roadkit.js');
   const { ASPHALT, wetAsphalt } = await import('../src/world/road.js');
-  const { Rain } = await import('../src/fx/rain.js');
   const { TROCKEN_MAX, TROCKEN_SICHT } = await import('../src/world/dach.js');
   // (Leinwand als Attrappe wie in stil-test: die Texturen werden gebaut, aber nicht gemalt)
   const bild = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
@@ -567,6 +592,7 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
   // Höhe: die Unterseite über der Straße, in der Mitte aller Punkte (Binder und Spursignale ragen tiefer). Die Brücken der
   // Anschlussstellen sind je nach Bauart über der Fahrbahn 0,45 bis 1,65 m dick, im Lack sind sie alle gleich
   for (const g of gebaut) {
+    regenAmDach(g.where, g.b.y);
     g.D = new Daecher();
     g.D.add(g.b);
     const h = [];

@@ -158,7 +158,9 @@ stelleFest('');
 {
   const fahrt = readFileSync(new URL('../src/main/fahrt.js', import.meta.url), 'utf8');
   const start = fahrt.slice(fahrt.indexOf('export function xxlStart'));
-  const stelle = start.indexOf('stelleTag(title ? Date.now() : game.streamT);');
+  const stelle = start.indexOf('stelleTag(jetzt, wahl);');
+  const vorher = start.slice(0, stelle);
+  ok(vorher.includes('const jetzt = title ? Date.now() : game.streamT;') && vorher.includes('const wahl = title ? m.settings?.jahreszeit : game.jahreszeit;'), 'Datum und Jahreszeit müssen sich im Stream nach seinem Beginn richten');
   ok(stelle > 0 && stelle < start.indexOf('xxl.reset('), 'xxlStart (main/fahrt.js) stellt die Festzeit nicht vor dem Bau der Orte ein');
   const heisst = (key, ...d) => {
     stelleTag(new Date(...d).getTime());

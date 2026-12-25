@@ -1435,7 +1435,7 @@ export class ZielPart {
         if (tv.debate) this.later(3.2, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
         // … und ab und zu weiß ein Zuschauer etwas über den Ort (bei berühmten Brunnen immer, wenn es am Tag des Streams
         // stimmt: festzeit.js). In Rex verrät erst OMI, wo der Brunnen sonst steht.
-        else if (T && T.fakt && !T.omiPointe && (T.echt || R() < FAKT.chance) && passtZumTag(T.fakt.t ?? T.fakt, this.streamT)) {
+        else if (T && T.fakt && !T.omiPointe && (T.echt || R() < FAKT.chance) && passtZumTag(T.fakt.t ?? T.fakt, this.streamT, this.jahreszeit)) {
           const line = this.brunnenFakt(T, R);
           this.later(5.6, () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
         }
@@ -1503,7 +1503,7 @@ export class ZielPart {
     const T = tv.texte;
     const ohneTV = (list) => list.filter((l) => !l.includes('BrunnenTV'));
     // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken; „Frohe Ostern!“ nur an Ostern)
-    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).filter((l) => passtZumTag(l, this.streamT)).map((l) => fuelle(l, T, tv.n)))) : [];
+    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).filter((l) => passtZumTag(l, this.streamT, this.jahreszeit)).map((l) => fuelle(l, T, tv.n)))) : [];
     const frage = fit(FRAGE);
     let text = null;
     // an einem Brunnen, der nicht an ist: meist ein Gruß zu seinem Zustand (zustand.js, wie in BrunnenTV)

@@ -8,6 +8,8 @@
 // – Festtagswünsche (passtZumTag): „Frohe Ostern!“ ruft Mini Adam nur an Ostern (Code-Audit 11, R61-I). Ebenso, was nur
 //   an manchen Wochentagen stimmt.
 
+import { weltTag } from '../world/jahreszeit.js';
+
 const TAG = 24 * 3600 * 1000;
 
 /** Der Ostersonntag des Jahres (gregorianischer Kalender, Rechnung nach Meeus/Jones/Butcher), 12 Uhr Ortszeit. */
@@ -40,6 +42,7 @@ const ZEITEN = {
   ostern: (d) => Math.abs(d - ostersonntag(d.getFullYear())) < OSTERSCHMUCK * TAG,
   // Adventsschmuck: vom ersten Advent bis zum 6. Januar (so lange wie die Weihnachtsmärkte, data-weihnachtsmarkt.js)
   advent: (d) => d >= ersterAdvent(d.getFullYear()) || (d.getMonth() === 0 && d.getDate() <= 6),
+  halloween: (d) => d.getMonth() === 9 && d.getDate() >= 24,
   // Maibaum: vom Abend vor dem 1. Mai bis zum Ende des Monats
   mai: (d) => d.getMonth() === 4 || (d.getMonth() === 3 && d.getDate() === 30),
 };
@@ -47,8 +50,9 @@ const ZEITEN = {
 /** Der Tag t (ms), 12 Uhr Ortszeit. */
 const mittag = (t) => new Date(new Date(t).setHours(12, 0, 0, 0));
 
-/** Ist am Tag t (ms) die Zeit zeit ('ostern', 'advent' oder 'mai')? */
-export const istZeitAm = (zeit, t) => ZEITEN[zeit](mittag(t));
+/** Nur nach dem echten Datum gibt es Feste. Ein fest gewählter 25. April kann mitten in der Osterzeit liegen. */
+export const feste = (wahl = 'datum') => wahl === 'datum';
+export const istZeitAm = (zeit, t, wahl) => feste(wahl) && t != null && ZEITEN[zeit](mittag(t));
 
 let tag = null;
 let zeiten = [];
@@ -57,15 +61,15 @@ let zeiten = [];
  * Der Tag (ms), nach dem sich die Orte richten: main/fahrt.js stellt ihn vor jeder Fahrt und im Titel, bevor ein Ort gebaut
  * wird. null: keiner, dann ist nichts Festliches da.
  */
-export function stelleTag(t) {
-  tag = t ?? null;
-  zeiten = tag === null ? [] : Object.keys(ZEITEN).filter((zeit) => istZeitAm(zeit, tag));
+export function stelleTag(t, wahl) {
+  tag = weltTag(t, wahl);
+  zeiten = tag === null ? [] : Object.keys(ZEITEN).filter((zeit) => istZeitAm(zeit, t, wahl));
 }
 
 /** Der gestellte Tag (ms), null: keiner. */
 export const heute = () => tag;
 
-/** Ist am gestellten Tag die Zeit zeit ('ostern', 'advent' oder 'mai')? Ohne zeit immer: So fragt, was das ganze Jahr steht. */
+/** Ist am gestellten Tag die angegebene Festzeit? Ohne zeit immer: So fragt, was das ganze Jahr steht. */
 export const istZeit = (zeit) => !zeit || zeiten.includes(zeit);
 
 const OSTERN = /frohe\w* ostern/i;
@@ -75,13 +79,13 @@ const ADVENT = /(?:frohe|schöne)\w* advent/i;
 const MITTWOCHS_AUS = /brunnen mittwochs aus/i;
 
 /** Passt der Satz zum Tag t (ms)? Nur Festtagswünsche und der Ruhetag eines Brunnens haben eine Zeit, alles andere passt immer. */
-export function passtZumTag(satz, t) {
+export function passtZumTag(satz, t, wahl) {
   const d = mittag(t);
   const jahr = d.getFullYear();
   // von Palmsonntag bis zum Sonntag nach Ostern
-  if (OSTERN.test(satz)) return Math.abs(d - ostersonntag(jahr)) < 7.5 * TAG;
+  if (OSTERN.test(satz)) return feste(wahl) && Math.abs(d - ostersonntag(jahr)) < 7.5 * TAG;
   // vom ersten Advent bis Heiligabend
-  if (ADVENT.test(satz)) return d >= ersterAdvent(jahr) && (d.getMonth() < 11 || d.getDate() <= 24);
+  if (ADVENT.test(satz)) return feste(wahl) && d >= ersterAdvent(jahr) && (d.getMonth() < 11 || d.getDate() <= 24);
   if (MITTWOCHS_AUS.test(satz)) return d.getDay() !== 3;
   return true;
 }

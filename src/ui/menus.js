@@ -9,6 +9,7 @@ import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, CREW, SEIT_2013, GED
 import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
 import { vorOrt } from '../ortsform.js';
+import { jahreswahl } from './jahreswahl.js';
 import { renderDriveSettings, driveSettings, nenne } from './drive-settings.js';
 import { MapScreen, visitLine } from './mapscreen.js';
 import { renderAlbum } from './album.js';
@@ -251,6 +252,7 @@ export class Menus {
     speicherAnzeige({ menu: () => this.speicherNeu() });
     this.root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-action]');
+      if (this.current === 'settings' && this.jahr?.offen && !['jahreswahl', 'jahreswert'].includes(b?.dataset.action)) this.jahr.schliesse(false);
       if (!b || b.disabled) return;
       // (nicht der zweite Klick eines Doppelklicks auf einen Knopf, den der erste erst unter den Zeiger gebracht hat)
       if (folgeKlick(e, b, this.geklickt)) return;
@@ -283,6 +285,7 @@ export class Menus {
   }
 
   show(name, data) {
+    this.jahr = null;
     if (this.current === 'update') this.updateStop();
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
     // (eine Pause beginnt ohne Rückfrage – „Stream wirklich beenden?“, „… neu starten?“, frage)
@@ -377,6 +380,7 @@ export class Menus {
   }
 
   hide() {
+    this.jahr = null;
     this.updateStop();
     if (this.current === 'karte') this.mapScreen.stop();
     this.rueckfrage = null;
@@ -439,6 +443,10 @@ export class Menus {
         }
         break;
       }
+      case 'jahreswahl':
+      case 'jahreswert':
+        this.jahr.klick(b);
+        break;
       case 'toggle':
       case 'choice': {
         if (b.classList.contains('on')) break;
@@ -641,6 +649,10 @@ export class Menus {
       e.preventDefault();
       return;
     }
+    if (this.jahr?.taste(e.code)) {
+      e.preventDefault();
+      return;
+    }
     // (Esc schließt zuerst die Erklärung hinter dem ⓘ, auch auf der Karte, die Esc sonst selbst nimmt)
     if (this.speicherOffen && (e.code === 'Escape' || e.code === 'Backspace')) {
       e.preventDefault();
@@ -714,6 +726,7 @@ export class Menus {
       else confirm = true;
     }
     const s = this.screens[this.current];
+    if (this.jahr?.offen) return this.jahr.pad(dir || side, confirm, cancel);
     const btns = waehlbar(s, '.btn:not([disabled]), input[type=range]');
     const idx = btns.indexOf(document.activeElement);
     if (this.current === 'settings' && (dir || (side && btns[idx]?.dataset?.value))) {
@@ -1448,6 +1461,10 @@ export class Menus {
     toggle('chat', 'Live-Chat');
     toggle('facecam', 'Facecam', 'Mini Adam im Bild');
     choice('quality', 'Grafik', [['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch'], ['auto', 'Auto']], 'Auto passt die Grafik an dein Gerät an.');
+    const inPause = this.stack?.some((x) => x.name === 'pause');
+    const hinweis = 'Feste und Weihnachtsmärkte gibt es nur bei „Nach dem Datum“.';
+    const zeile = row('Jahreszeit', inPause ? 'Die Wahl gilt ab dem nächsten Stream. ' + hinweis : hinweis);
+    this.jahr = jahreswahl(zeile, d.jahreszeit, (wert) => this.h.setting('jahreszeit', wert));
     el('h3', 'set-head', list, 'Fahren');
     renderDriveSettings({ slider, choice, toggle });
     const rr = row('Spielstand');

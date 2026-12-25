@@ -15,7 +15,8 @@ import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, STAPEL, kern } from '../durchsagen.js';
 import { istZeitAm } from '../festzeit.js';
 import { FRIST } from '../frist.js';
-import { isWinter, TROCKEN } from '../zustand.js';
+import { jahreszeit } from '../../world/jahreszeit.js';
+import { TROCKEN } from '../zustand.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
@@ -77,9 +78,12 @@ function amPlatz(g, nah) {
   const weg = sec.spotS - tr.s;
   return weg < nah.vor && weg > -nah.nach ? placeKey(sec.place) : '';
 }
+// Ohne gestellten Tag verwenden die Prüfstände wie bisher den Tag des Streams.
+const saison = (g) => jahreszeit(g.weltT ?? g.streamT ?? Date.now(), g.world?.trip?.()?.position?.()?.lat);
+
 /** Der Weihnachtsmarkt (data-weihnachtsmarkt.js), an dem der Wagen gerade vorbeikommt: Schlüssel des Orts, '' ohne. */
 function marktHier(g) {
-  const key = marktzeit(g.streamT) ? amPlatz(g, MARKT_NAH) : '';
+  const key = marktzeit(g.streamT, g.jahreszeit) ? amPlatz(g, MARKT_NAH) : '';
   return MARKT_ORTE[key] ? key : '';
 }
 /** Das Bauwerk, zu dem der Chat etwas weiß (data-bauwerke-chat.js) und das gerade im Bild ist: Schlüssel des Orts, '' ohne. */
@@ -257,9 +261,13 @@ export const FACTS = {
   keindonnerstag: (g) => new Date(g.streamT ?? Date.now()).getDay() !== 4,
   // (keinsamstag: „Der Schlaf-Stream ist doch samstags“ passt an jedem anderen Tag. Code-Audit 11 R67-A3, 23.12.2026)
   keinsamstag: (g) => new Date(g.streamT ?? Date.now()).getDay() !== 6,
-  winter: (g) => isWinter(g.streamT ?? Date.now()),
+  winter: (g) => saison(g) === 'winter',
+  fruehling: (g) => saison(g) === 'fruehling',
+  sommer: (g) => saison(g) === 'sommer',
+  herbst: (g) => saison(g) === 'herbst',
+  schnee: (g) => !!g.schneeHier?.(),
   // (der Besitzer, 24.12.2026: „Weihnachtsdeko zu Weihnachten“. Mit winter flogen in Celle noch im Februar Weihnachtsbäume)
-  advent: (g) => istZeitAm('advent', g.streamT),
+  advent: (g) => istZeitAm('advent', g.streamT, g.jahreszeit),
   trocken: (g) => !FACTS.regen(g),
   // (unfallfrei: Der Chat lobt jede volle Minute ohne Rempler, CHAT.clean – „Lack wie neu ✨“ und „Heute geht alles
   // reibungslos“ schrieb er auch mit Beule. Nach der Reparatur klebt ein Pflaster. Code-Audit 11 R67-A7, 23.12.2026)

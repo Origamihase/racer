@@ -724,6 +724,7 @@ function applyDrive() {
 }
 
 function applySettings(key) {
+  if (key === 'jahreszeit') titelStart();
   applyDrive();
   audio.enabled = settings.sound;
   audio.volume = settings.volume;
@@ -1857,7 +1858,7 @@ function titelStart() {
   const zuvor = save.startNext;
   const k = upcomingStart(save);
   if (save.startNext !== zuvor) tabs.write();
-  if (k !== startId) {
+  if (k !== startId || xxl.towns.kalender?.wahl !== settings.jahreszeit) {
     startId = k;
     xxlStart(true);
   }
