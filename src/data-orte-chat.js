@@ -1244,7 +1244,6 @@ export const ORT_CHAT = {
     'La Famila in Gifhorn, Adam 2017 begeistert: „Krass, oder? Überdachter Parkplatz.“ 🛒',
     'Ein Euro übrig auf dem Parkplatz von La Famila: „Ich werd den Euro nicht los“ 🪙😂',
     'Gifhorn 2018: Adams „Lieblingsstelle“? Der Parkplatz von La Famila 🛒❤️',
-    'Vor La Famila gibt es laut Adam sogar „einen Parkplatz für Hunde“ 🐶',
     'Einkaufswagenfestung vor La Famila? „Wir müssen uns nur an die Gesetze halten“ 🛒🏰',
     'Gifhorn 2017: Adam zahlt einem fremden Kind die Fahrt im Kinderauto. „Richtig rebellisch“ 🪙',
     'Polizei Gifhorn hat 4,8 Sterne. Adam 2017: „Gibt es ja gar nicht.“ ⭐🚓',

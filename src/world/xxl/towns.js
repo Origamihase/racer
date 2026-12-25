@@ -28,6 +28,7 @@ import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
+import { ANDENKEN } from '../../data-andenken.js';
 import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
 import { ladenWunsch } from '../kit/ladenwahl.js';
@@ -412,15 +413,8 @@ export class Towns {
   andenken({ sec, key }) {
     if (sec.start || !squareOf(sec) || heute() === null) return;
     const ort = places[sec.place].key;
-    if (ort !== 'Berlin' && ort !== 'Graz' && ort !== 'Gifhorn' && ort !== 'Augsburg') return;
     const erste = this.ersteDurchfahrt.get(sec.place);
-    if (erste !== undefined && erste !== key) return;
-    const d = new Date(heute());
-    const tag = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
-    if (ort === 'Berlin' && tag % 2) return 'benchSofa';
-    if (ort === 'Graz' && !(tag % 2)) return 'schirmstaender';
-    if (ort === 'Gifhorn' && tag % 3 === 0) return 'hundeplatz';
-    if (ort === 'Augsburg' && tag % 3 === 1) return 'platzkatze';
+    if (erste === undefined || erste === key) return ANDENKEN[ort]?.name;
   }
 
   /** lay in Teilen; it.plan und it.group kommen zuletzt, wenn alles steht. */
@@ -451,8 +445,7 @@ export class Towns {
     // vor La Famila in Gifhorn (lafamila.js): der Pylon an der Straße und der Hausmeister
     const famila = laFamilaOf(sec);
     if (famila) {
-      const markt = andenken === 'hundeplatz' && plan.items.find((i) => i.name === 'laFamila');
-      it.famila = yield* laFamilaRaten(K, famila, markt);
+      it.famila = yield* laFamilaRaten(K, famila);
       group.add(it.famila.group);
     }
   }

@@ -1,4 +1,4 @@
-// Graz, 14.09.2017, 0HELCCdt_1w?t=1000. Ein Ständer ersetzt einen Blumenkübel vor den Geschäften.
+// Graz, 14.09.2017, 0HELCCdt_1w?t=1000. Ein Ständer neben der Anfahrt zum Platz.
 import assert from 'node:assert/strict';
 import { pruefeKuebel } from './lib/platzkuebel.mjs';
 
@@ -9,7 +9,7 @@ for (const fern of [false, true]) {
   for (const seite of [-1, 1]) {
     let breite = 0;
     for (let i = 0; i < position.count; i++) {
-      if (position.getY(i) > 0.5) breite = Math.max(breite, seite * position.getZ(i));
+      if (position.getY(i) > 0.5) breite = Math.max(breite, seite * position.getX(i));
     }
     assert(breite > 0.3, `Schirmdach fehlt auf Seite ${seite} (fern=${fern})`);
   }

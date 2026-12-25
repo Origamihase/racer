@@ -3,8 +3,7 @@
 import { PAL } from './citycore.js';
 
 export function schirmstaender(b) {
-  // Am gleichen Ort und mit derselben Grundfläche wie der Kübel, die beiden Schirme nebeneinander zur Straße.
-  b.at(0, 0, 0, Math.PI / 2, () => schirme(b));
+  schirme(b);
   return { w: 1.1, d: 1.1, h: 1, fleck: [0.78, 0.78] };
 }
 

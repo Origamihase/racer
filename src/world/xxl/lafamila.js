@@ -12,7 +12,6 @@
 import { places } from '../../map/graph.js';
 import { STREET } from '../kit/layout.js';
 import { PAL, Bau, compose, textPanel } from '../kit/citycore.js';
-import { hundeplatz } from '../kit/hundeplatz.js';
 import { HAUSMEISTER } from '../kit/people.js';
 import { einzelnerRaten } from '../kit/leben.js';
 import * as HA from '../kit/haltung.js';
@@ -93,14 +92,13 @@ const kreis = (r, n) => Array.from({ length: n }, (_, i) => [r * Math.cos((i / n
 
 let teile = null;
 /** Die Bausteine, einmal gebaut. */
-function bausteine(mitHund) {
+function bausteine() {
   const bau = (fn) => {
     const b = new Bau();
     fn(b);
     return b.done({});
   };
   teile ??= { pylon: bau(pylon), verbot: bau(verbot) };
-  if (mitHund) teile.hundeplatz ??= bau(hundeplatz);
   return teile;
 }
 
@@ -173,16 +171,16 @@ function* hausmeister({ core }) {
  * bei lage.mitte (laFamilaOf), in Teilen (raten.js): { group, hausmeister(haltung), update(t, u des Wagens) }. Alles entsteht
  * in ohneWurf (util.js): Der Verkehr würfelt in Gifhorn weiter wie ohne La Famila.
  */
-export function* laFamilaRaten(kit, lage, markt) {
+export function* laFamilaRaten(kit, lage) {
   const mann = yield* hausmeister(kit);
-  return ohneWurf(() => vorLaFamila(kit, lage, mann, markt));
+  return ohneWurf(() => vorLaFamila(kit, lage, mann));
 }
 /** … am Stück (für Prüfstände). */
 export const buildLaFamila = (kit, lage) => amStueck(laFamilaRaten(kit, lage));
 
-function vorLaFamila(kit, lage, mann, markt) {
+function vorLaFamila(kit, lage, mann) {
   const { core } = kit;
-  const T = bausteine(markt);
+  const T = bausteine();
   const L = LAFAMILA;
   const top = STREET.top;
   const zp = -(lage.mitte - L.pylon.vor);
@@ -190,8 +188,6 @@ function vorLaFamila(kit, lage, mann, markt) {
     { g: T.pylon, x: L.pylon.x, y: top, z: zp },
     { g: T.verbot, x: L.schild.x, y: top, z: -(lage.mitte + L.schild.nach) },
   ];
-  // Der Markt kommt aus dem Ortsplan. Die Hundebucht teilt sich die zwei Netze der Schilder und bleibt auf seinem Asphalt.
-  if (markt) stuecke.push({ g: T.hundeplatz, x: markt.x, y: markt.y + top, z: markt.z, ry: markt.ry });
   const group = compose(core, stuecke);
   group.name = 'Vor La Famila';
   // die Tafeln des Pylons, vorn und hinten gleich
