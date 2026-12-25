@@ -45,6 +45,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
+import { grafikMitschreiben, grafikGrenzen } from './lib/grafikgrenzen.mjs';
 import { rundfahrt, KAMERA } from './lib/rundfahrt.mjs';
 import { stuetzFehler } from './lib/stuetzpunkte.mjs';
 import { einrichten } from './lib/bildpunkte.mjs';
@@ -80,6 +81,9 @@ export const GRENZEN = {
   programmeNeu: 0,
   // gemessen: 0 seit dem 24.12.2026 (vorher 68). Auch dafür steht das Bild, auf dem Laptop des Eigentümers bis zu 2,1 s
   fassungenNeu: 0,
+  // 52ebe22b: 141 einschließlich Aufwärmen und freigegebener Programme, dazu das Navi mit eigenem
+  // WebGL-Kontext und die zwei Shader der Bildpunktprobe (Auslesen und absichtlich ungültige Farbe).
+  grafik: { sampler: 12, varyings: 14, uniforms: 123, kante: 2048, feld: 2352, karte: 2560, programme: 144 },
 };
 // ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung
 const STUETZ = { hinten: 100, vorn: 300, fehler: 0.4, winkel: 0.006 };
@@ -326,7 +330,7 @@ if (FACECAM) {
 
 const t0 = Date.now();
 if (BILDER) mkdirSync(BILDER, { recursive: true });
-const s = await oeffne({ keim: 3, docs: DOCS, punkte: false }); // (sucht kaputte Bildpunkte selbst, siehe ansichten)
+const s = await oeffne({ keim: 3, docs: DOCS, punkte: false, beimLaden: !NUR_BILDER && grafikMitschreiben });
 console.log(`Spiel geladen und gestartet (${sek(t0)})`);
 // Zahlen aus der Zufallsfolge des Spiels, gezählt beim Laden und nach jedem Halt (zufall.json neben den Bildern): Der
 // Bilderbogen sagt, ob sie auf main ebenso läuft (tools/PRUEFEN.md, „Zufall“)
@@ -586,6 +590,10 @@ if (!NUR_BILDER) {
   const erst = await s.neueFassungen();
   ok(erst.length <= GRENZEN.fassungenNeu, `${erst.length} Shader-Programme zeichnen erst unterwegs zum ersten Mal (Grenze ${GRENZEN.fassungenNeu}), beim Laden fehlen sie (main/aufwaermen.js):\n${erst.slice(0, 12).map((x) => `    ${x}`).join('\n')}`);
   console.log(`Erste Zeichnungen: ${erst.length} unterwegs`);
+  const messung = await s.ev(() => window.__grafikLesen());
+  const { hoch, fehler } = grafikGrenzen(messung, GRENZEN.grafik);
+  for (const f of fehler) ok(false, f);
+  console.log(`Grafik: ${messung.liste.length} Programme, bis ${hoch.sampler} Sampler, ${hoch.varyings} Varyings und ${hoch.uniforms} Uniform-Vektoren je Programm, Texturkante bis ${messung.kante} px, Texturfeld ${messung.feld} px, Navi ${messung.karte} px`);
 }
 ok(!s.fehler.length, `Die Seite meldet Fehler:\n    ${s.fehler.slice(0, 8).join('\n    ')}`);
 await s.zu();

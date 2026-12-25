@@ -123,28 +123,33 @@ export class FarShadow {
   render(renderer, scene, car) {
     if (!this.on && !this.clear) return;
     const target = renderer.getRenderTarget();
+    const face = renderer.getActiveCubeFace();
+    const level = renderer.getActiveMipmapLevel();
+    const { on } = this;
+    const shown = car.visible;
+    const { autoClear } = renderer;
+    const { background } = scene;
     const override = scene.overrideMaterial;
-    renderer.setRenderTarget(this.rt);
-    if (this.on) {
-      const shown = car.visible;
-      const { autoClear } = renderer;
-      const { background } = scene;
-      car.visible = false;
-      scene.overrideMaterial = this.material;
-      // nur die Tiefe löschen; ohne Hintergrund, der würde sonst als Kasten mitgezeichnet oder die Farbe gelöscht
-      scene.background = null;
-      renderer.autoClear = false;
-      renderer.clear(false, true, false);
-      try {
+    try {
+      renderer.setRenderTarget(this.rt);
+      if (on) {
+        car.visible = false;
+        scene.overrideMaterial = this.material;
+        // Nur die Tiefe löschen, ohne Hintergrund. Auch das Löschen selbst kann schon scheitern.
+        scene.background = null;
+        renderer.autoClear = false;
+        renderer.clear(false, true, false);
         renderer.render(scene, this.camera);
-      } finally {
+      } else renderer.clear();
+      this.clear = false;
+    } finally {
+      if (on) {
         renderer.autoClear = autoClear;
         scene.background = background;
         scene.overrideMaterial = override;
         car.visible = shown;
       }
-    } else renderer.clear();
-    this.clear = false;
-    renderer.setRenderTarget(target);
+      renderer.setRenderTarget(target, face, level);
+    }
   }
 }
