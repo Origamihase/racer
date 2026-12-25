@@ -1,5 +1,37 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 21 am 25.12.2026
+
+Auf [#499](https://github.com/Origamihase/racer/pull/499) bei `5a884c98`. Katze bei `ebd5f106`, Lesung bei `3c328591`, Ortsbilder bei `ebb09b3c`, zusammen `8024d9f0`. [Rückmeldung an Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8070130742) und [Vorher und nachher bei Sonne und Nachtregen](https://github.com/Origamihase/racer/tree/1d41a5d37b0dd3fa3a1cfaf7fe45f64be3f39ce9/augsburg).
+
+### Die Katze in Augsburg
+
+Mitten im Ratschlag am 2. November 2017 taucht eine Katze auf, bei [10:15](https://youtu.be/H-UyQWIEqDo?t=615) und [10:22](https://youtu.be/H-UyQWIEqDo?t=622). Im Spiel schaut sie jeden dritten Kalendertag beim ersten Besuch aus dem Pflanzkübel neben der Bank. Platz und Farbe sind frei gestaltet. Die Figur bekommt weiches Fell, der Kübel behält die harten Kanten. Die Auswahl an der Ausfahrt verbraucht den Besuch erst beim Einfahren. Beim Zurücksetzen auf derselben Strecke bleibt die Katze am Platz. Laufwege und Platzbedarf ändern sich nicht.
+
+In der gebauten Fassung am 13. Juli 2026 mit Keim 34 aus Erlensee prüfen. Bei 10 m war der Kübel schon aus dem Blick. Bei 24 m vor dem Brunnen sieht man ihn links im Seitenfenster. Je sechs Bilder vor und nach dem Einbau aus dem Cockpit, von oben und am Platz bei Tag und bei Nacht. Im Tagesbild änderten sich nur das Seitenfenster und der kleine Kamerabildschirm. Beim Nachtregen lag die Abweichung außerhalb dieser beiden Ausschnitte bei höchstens einer Farbstufe.
+
+Bei der zweiten Durchsicht blieb eine absichtlich auch für Gifhorn freigeschaltete Katze unbemerkt. Der Prüfstand für die Katze und der für die Schirme in Graz teilen sich jetzt die Prüfung der Pflanzkübel. Die Auswahl wird für alle 427 Orte geprüft. Mit dem eingebauten Fehler schlägt sie am 13. Juli in Gifhorn an.
+
+### Lesung und Ortsbilder
+
+[Pakete 85 bis 95](ARCHIV_LESUNG.md#paket-85) mit 98 Videos und Videoabschnitten gelesen. 54 neue Vorschläge. Der Pylonenwitz aus Bad Godesberg steht schon in `src/data.js` und `INSIDER.md` und ist bei der zweiten Durchsicht entfallen. In Düsseldorf stand der Spruch schon auf einem Schild. Der neue Vorschlag gilt der Pflanze. Kein neues Zitat. Insgesamt 26 von 85 Paketen mit 123 Vorschlägen. 130 Zeitmarken aus den Paketen 72 bis 95 geprüft.
+
+[Gruppen 13 bis 16](ORTSNOTEN.md) mit 119 Originalfotos und 120 Spielbildern verglichen. 13 Summen stimmen überein, 19 unterscheiden sich um einen Punkt, acht um zwei. Das große Bild zeigte in Prien und Jakobsbad Balkone an den Stellen, die im kleinen Bild wie Fensterläden aussahen. Insgesamt 160 von 427 Orten gesichtet. Davon liegen 86 in beiden Wertungen unter sechs Punkten. Bei 43 fehlt beiden die passende Umgebung.
+
+### Prüfung
+
+Build, ESLint, 28 Prüfstände und alle drei Verschiebungen der Rüttel-Probe für `platzkatze` und `grazer-schirme` grün. Auf dem gemeinsamen Stand wiederholt. Bis auf die Versionsnummer entspricht das gebaute Spiel dem geprüften Stand der Katze.
+
+Im [ersten Lauf von #500](https://github.com/Origamihase/racer/actions/runs/51811674074/job/160177900202) fiel `geaendert` durch. Lokal auf `897db3ab` mit `node tools/geaendert-test.mjs` reproduziert, 610 von 611 Prüfungen bestanden. Nach dem Auslagern in den gemeinsamen Helfer konnte die Abschnittsprobe im Grazer Prüfstand selbst keine Fehlererkennung mehr finden. Jetzt prüft er zusätzlich in beiden Detailstufen, ob auf jeder Seite des Ständers ein Schirmdach herausragt. Jeweils einen der zwei Schirme nur in einer Detailstufe entfernt, alle vier Fehler erkannt. Build, ESLint und `npm test -- =grazer-schirme =platzkatze =geaendert` grün. Bei neuen oder umgebauten Prüfständen künftig auch `geaendert` lokal mitlaufen lassen.
+
+Beim lokalen Rütteln von `geaendert` mit Verschiebung 2 trat ein [zweiter Fehler](https://github.com/Origamihase/racer/issues/305#issuecomment-8071290615) auf. Bei der Prüfung der vollständigen Ausgabe kamen 298 Zeilen an. Laut Schlusszeile liefen die zwei Abschnitte nur 65 und 84 Mal. Die 298 Zeilen waren also vollständig. Durch eine Pause außerhalb der Abschnitte kann deren Anteil am Zeitbudget zu klein werden. Für die Ausgabeprobe zählen jetzt allein die zweimal 300 Durchläufe. Der Test beendet den gestarteten Node-Prozess nach spätestens 30 Sekunden. Mit 400 ms Pause hinter dem zweiten Abschnitt vorher dreimal in vier Versuchen zu früh fertig, danach zehnmal alle 1 200 Zeilen und die Schlusszeile. Mit der früheren gepufferten Ausgabe weiterhin rot, nur 170 Zeilen und keine Schlusszeile. Zeitaufteilung und Ausgabeverfahren der Rüttel-Probe unverändert.
+
+`tools/leistung.mjs --flaeche` gegen `90e845d3` im Softwarerenderer in beiden Reihenfolgen mit je vier vollständigen Bildern pro Stand und Szene. Dreiecke und Zeichenaufrufe der Vergleichspaare stimmten überein. Mittlere Bildzeit in Frankfurt −2,23 %, im Wald −2,21 %, bei Nacht −0,62 %, bei BrunnenTV +4,98 % und im Ladepark +4,48 %.
+
+Bei den zwei auffälligen Szenen streuten die Einzelmessungen. Am Ladepark erst +12,13 %, in umgekehrter Reihenfolge −2,78 %, in zwei Zusatzmessungen −2,81 % und −2,06 %, in zwei weiteren +4,12 % und −1,87 %. Über alle sechs Vergleiche +1,04 %. Bei BrunnenTV zunächst −0,46 % und +10,54 %. Für die Gegenprobe ging es direkt vom Ladepark nach Gelnhausen. Dabei dauerte ein Bild im Mittel 0,28 % und 0,86 % weniger als bei der Referenz. Die geänderte Reihenfolge ergab in beiden Spielfassungen 774 735 statt 775 557 Dreiecke im ersten Bild. Daher sind diese zwei Vergleiche getrennt ausgewiesen. Die hohen Einzelwerte ließen sich nicht wiederholen.
+
+Die volle Rüttel-Probe gehört zum gemeinsamen PR. Als Nächstes folgen die Ortsvergleiche ab Gruppe 17 und die Lesung ab Paket 96. Das unabhängige Audit einschließlich der NPCs folgt nach den fünf Punkten in [#474](https://github.com/Origamihase/racer/issues/474#issuecomment-8062647521).
+
 ## Gemeinsamer Lauf 20 am 25.12.2026
 
 Auf [#498](https://github.com/Origamihase/racer/pull/498) bei `53d9e161`. Platzbaum bei `4153e84f`, Lesung bei `f8172c8c`, Ortsbilder bei `c7f80081`, zusammen `6162cae0`. [Rückmeldung an Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8068408423) und [Vorher und nachher im Juli und im Advent](https://github.com/Origamihase/racer/tree/71d3a36086a8225050d6757bd268fc6ecafeb904/dorfplaetze).
