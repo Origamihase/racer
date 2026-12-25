@@ -15,6 +15,7 @@ Grundlage sind die vollständigen [Befunde der zweiten Lesung](../backrooms/wiss
 | [76](../backrooms/wissensarchiv/youtube/befunde/paket-76.md) | vollständig, 7 Videos und Videoabschnitte | 4 | Hundeparkplatz in Gifhorn. Vorgemerkt für Prora, Mainz und Greifswald |
 | [77](../backrooms/wissensarchiv/youtube/befunde/paket-77.md) | vollständig, 6 Videos und Videoabschnitte | 4 | Vorgemerkt für Gifhorn, Bocholt, Valletta und Wolfsburg |
 | [78](../backrooms/wissensarchiv/youtube/befunde/paket-78.md) | vollständig, 11 Videos und Videoabschnitte | 6 | Vorgemerkt für Wolfsburg, Stade, Palma, Ahlen, Perth und Essen |
+| [79](../backrooms/wissensarchiv/youtube/befunde/paket-79.md) | vollständig, 33 Videos und Videoabschnitte | 7 | Vorgemerkt für Norderstedt, Soltau, Genf, Uelzen, München, Bilbao und Seattle |
 
 ## Paket 70
 
@@ -95,6 +96,18 @@ Den Hubschrauber aus Gifhorn kennt der [Ortschat](../src/data-orte-chat.js), die
 - **Essen, 11. Oktober 2018, [8:24](https://youtu.be/IiaUppeq5as?t=504).** Beim Grillo-Theater kommt die Rede im Scherz auf Brathähnchen. Auf einem Theaterplakat könnten zwei Hähnchen vor dem roten Vorhang auftreten.
 
 Der Fernseher auf dem Kopf ist schon im [Chat zu den Bauwerken](../src/data-bauwerke-chat.js). Die Taxibestellung im [Ortschat für Prien](../src/data-orte-chat.js) spielte auf der Fraueninsel. Die vergessene Ausrüstung im Perth-Stream blieb an der Kontrolle in München.
+
+## Paket 79
+
+- **Norderstedt, 17. Januar 2019, [10:26](https://youtu.be/IBSfCCOd8pU?t=626).** Beim Friseur erinnert das Haarpuder an Puderzucker. Auf einem Plakat im Salon könnte ein Streuer zugleich eine Frisur und einen Crêpe bestäuben.
+- **Soltau, 10. Januar 2019, [1:38](https://youtu.be/y_cr_yuPfJU?t=98).** In der Filzwelt hängen Jacken an Bügeln unter der Decke. Gerade die leere Garderobe darunter könnte den Blick auf die bunten Jacken ganz oben im Fenster lenken.
+- **Genf, 31. Januar 2019, [8:55](https://youtu.be/DJvHJpLwkvs?t=535).** Die Durchsage aus dem Chat lässt die Linie 18 bis Istanbul fahren. Das steht schon in den [Ortsdurchsagen](../src/data-orte-durchsagen.js). Eine Spielzeugstraßenbahn in einer Auslage könnte das Ziel tragen. Die echte Haltestelle behält ihren Fahrplan.
+- **Uelzen, 24. Januar 2019, [3:27](https://youtu.be/l0wdWS7X-gU?t=207).** Beim Rundgang kommt ein bemalter Findling nach dem anderen. Der [zweite Blick](https://youtu.be/l0wdWS7X-gU?t=740) erklärt die [Durchsage über Malkreide](../src/data-orte-durchsagen.js). Zwei bunte Steine am Weg zum Bahnhof könnten beides verbinden. Die Ortsfotos zeigen [Notenlinien auf hellem Grund](https://commons.wikimedia.org/wiki/File:Uelzen_-_Der_Weg_der_Steine_NIK_6086.JPG) und [ein leuchtend rotes Feld](https://commons.wikimedia.org/wiki/File:Uelzen_-_Der_Weg_der_Steine_-_Stein_der_Tr%C3%A4ume.JPG). Für die Steine im Spiel bieten sich eigene Muster mit solchen Farbkontrasten an.
+- **München, 28. März 2019, [7:03](https://youtu.be/QNVpx1TMaTo?t=423).** Im Katzencafé erzählt der Inhaber von einem Gast mit Katze im Kinderwagen. Unter dem Verdeck könnten zwei Ohren hervorschauen. Die Übergabe einer Katze im [Ortschat](../src/data-orte-chat.js) ist eine andere Szene.
+- **Bilbao, 9. Mai 2019, [2:05](https://youtu.be/N_3d-dwXgZA?t=125).** In der Markthalle hält Adam Salami für Schokolade. Im Schaufenster könnten Pralinen und Salamischeiben nebeneinander in denselben kleinen Papierförmchen liegen.
+- **Seattle, 29. Dezember 2021, [11:08](https://youtu.be/HbYc0dIOaOU?t=668).** An der Space Needle bekommt Adam seine Souvenirmünze so schnell, dass er sich über die kurze Backzeit wundert. Im Souvenirladen könnte ein Blech voll goldener Münzen halb aus dem Ofen ragen.
+
+Die Wiener Naschmarkt-Tüte, das Geisterschloss, die Murmelbahn in Soltau, der Wegweiser zur Kaugummiwand in Seattle und der Fernseher in Bad Homburg kommen im [Ortschat](../src/data-orte-chat.js) vor. Die Pfauen aus dem Film über die Ronneburg gehören zur Burg. Ohne passenden Spielort bleibt die Szene im Archiv.
 
 ## Welche Orte zusätzlich zu prüfen sind
 
