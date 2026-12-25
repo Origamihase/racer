@@ -43,12 +43,13 @@ for (const [name, text] of Object.entries(WOERTLICH)) {
   const a = alleAntworten.find((x) => x.name === name);
   ok(a && a.text.includes(text), `${name}: nicht wörtlich (${a && a.text})`);
 }
-// Anzeigenamen nach den Bildschirmfotos vom 23.12.2026, unabhängig von der Auswahl im Spiel.
+// Anzeigenamen nach den Bildschirmfotos bis zum 25.12.2026, unabhängig von der Auswahl im Spiel.
 const HERZEN = ['Sash', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'Selinach1999_', 'AmyTess', 'The__Micha__', 'CoiNiki', 'Vivi81', 'Sven', 'kaffee_mit_milc'];
 const DAUMEN = ['OrigamiHase', 'Mainz'];
 const NEU = [
   'TwisterDX/ Jens', 'Earthworm Yoe ॐ 🐛', 'Becca', 'Crystal_Soulvoice', '🎄 ⭐zinnia⭐ 🎄', 'Lesliie',
   'McFly', 'Jeannette', 'Bratwoscht', 'pn68_de', 'Herr_Watzmann', 'xxmanu64xx',
+  'Trinity2403 🎀', 'Sister_Snipterm', 'Florian78',
 ];
 const GRUEN = ['Nils', 'XNickHH', 'freilaurer', 'Tigerlady1988', ...NEU];
 const vipNamen = thanksGroups({ vips: NEU }).find((g) => g.id === 'vips').names;
@@ -61,7 +62,7 @@ const REAKTIONEN = [['❤', HERZEN], ['👍', DAUMEN], ['💚', GRUEN]];
 const ALLE = new Set([...HERZEN, ...DAUMEN, ...GRUEN, ...Object.keys(WOERTLICH)]);
 // Die Zahl der Gäste passt zur Größe der Liste. Nicht jeden Abend alle und keinen bevorzugen.
 const anteil = (DISCORD_CFG.come[0] + DISCORD_CFG.come[1]) / (2 * ALLE.size);
-ok(anteil > 0.37 && anteil < 0.41, 'Anteil je Fan und Stream ' + anteil);
+ok(anteil > 0.35 && anteil < 0.36, 'Anteil je Fan und Stream ' + anteil);
 const reaktion = (s) => REAKTIONEN.some(([zeichen]) => s.text === zeichen);
 
 function spiel() {

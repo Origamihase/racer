@@ -214,7 +214,7 @@ for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) f
   const schilder = plan.texts.filter((t) => t.name === 'streetSign');
   const stuecke = plan.modell.bauten.filter((b) => b.name === 'msSchild');
   zahl.schilder += schilder.length;
-  ok(schilder.length >= 44 && schilder.length <= NAMEN, `${where}: ${schilder.length} Straßenschilder (Aufschriften: ${NAMEN})`);
+  ok(schilder.length >= STAMM.length + fans.size && schilder.length <= NAMEN, `${where}: ${schilder.length} Straßenschilder (Aufschriften: ${NAMEN})`);
   ok(stuecke.length === schilder.length && schilder.every((t, i) => t.gebaut && stuecke[i].strasse === i && stuecke[i].x === t.x && stuecke[i].z === t.z && plan.modell.strassen[i] === t.text), `${where}: Schilder im Plan und gebaute Schilder passen nicht zusammen`);
   for (const side of [1, -1]) {
     const us = schilder.filter((t) => Math.sign(t.x - 7) === side).map((t) => -t.z);
@@ -245,10 +245,11 @@ for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) f
     ok(!wand.length, `${where}: bei ${v} m verdeckt ${wand.map((h) => h.name).join(', ')} das Gesicht des großen Mini Adam`);
   }
 }
-ok(M.FANS.length === fans.size && fans.size >= 35, `${M.FANS.length} Discord-Fans mit Straße, ${fans.size} im Spiel`);
+ok(M.FANS.length === fans.size && fans.size >= 38, `${M.FANS.length} Discord-Fans mit Straße, ${fans.size} im Spiel`);
 // Wer schon eine Straße hatte, behält sie, und jeder Name ist auf jedem Gerät lesbar (𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 steht dort als „Nocthoris-Straße“)
 ok(M.FANS.slice(0, 15).join() === [...new Set([...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap((a) => [a.name, ...(a.antwort ? [a.antwort.name] : [])])])].join(), 'Ein neuer Fan verschiebt die Straßen der anderen');
-for (const [name, schild] of [['TwisterDX/ Jens', 'TwisterDX-Jens'], ['Earthworm Yoe ॐ 🐛', 'Earthworm-Yoe'], ['🎄 ⭐zinnia⭐ 🎄', 'Zinnia']])
+for (const [name, schild] of [['TwisterDX/ Jens', 'TwisterDX-Jens'], ['Earthworm Yoe ॐ 🐛', 'Earthworm-Yoe'], ['🎄 ⭐zinnia⭐ 🎄', 'Zinnia'],
+  ['Trinity2403 🎀', 'Trinity2403'], ['Sister_Snipterm', 'Sister-Snipterm'], ['Florian78', 'Florian78']])
   ok(M.schildName(name) === schild, name + ' ist auf dem Schild nicht lesbar');
 for (const s of M.strassenNamen(NAMEN)) ok(/^[A-Za-zÄÖÜäöüß0-9-]+$/.test(s) && /^[A-ZÄÖÜ]/.test(s), `Straßenschild „${s}“: Zeichen, die nicht jede Schrift hat`);
 

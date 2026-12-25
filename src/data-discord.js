@@ -1,7 +1,8 @@
 // Die Discord-Fans (der Eigentümer, 19.12.2026: „Bau diese User in den Chat ein“). Echte Leute aus dem
 // SkylineTV-Discord, Kanal #gaming. Am 16.12.2026 bat der Eigentümer dort um Feedback zum Spiel. Die ersten
 // Bildschirmfotos zeigen elf Herzen und fünf Antworten, die neuen ein weiteres rotes Herz, zwei Daumen hoch und vier grüne Herzen.
-// Am 23.12. kam die Antwort von 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 dazu, am 24.12. die von Beathlin und zwölf weitere grüne Herzen.
+// Am 23.12. kam die Antwort von 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 dazu, am 24.12. die von Beathlin und zwölf weitere grüne Herzen,
+// am 25.12. drei weitere grüne Herzen.
 // Bewusste Ausnahme von „keine echten Zuschauernamen“: Sie stehen mit ihrem Anzeigenamen aus dem Discord im Chat und
 // senden ihre Antwort oder ihre Reaktion, wenn es zur Lage passt (game/discordfans.js).
 
@@ -9,7 +10,7 @@
 export const DISCORD_HERZEN = ['Selinach1999_', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'AmyTess', 'The__Micha__', 'CoiNiki',
   'Vivi81', 'Sven', 'kaffee_mit_milc'];
 
-// Weitere Reaktionen und eine Antwort vom 23. und 24.12.2026. Chat, Abo und VIP. Nur die Stimme liest „laut“.
+// Weitere Reaktionen und eine Antwort bis zum 25.12.2026. Chat, Abo und VIP. Nur die Stimme liest „laut“.
 export const DISCORD_VIPS = [
   { name: 'Sash', reaktion: '❤' },
   { name: 'OrigamiHase', reaktion: '👍' },
@@ -31,6 +32,9 @@ export const DISCORD_VIPS = [
   { name: 'pn68_de', reaktion: '💚', laut: 'Pe Enn achtundsechzig De E' },
   { name: 'Herr_Watzmann', reaktion: '💚' },
   { name: 'xxmanu64xx', reaktion: '💚', laut: 'Iks Iks Manu vierundsechzig Iks Iks' },
+  { name: 'Trinity2403 🎀', reaktion: '💚', laut: 'Trinity vierundzwanzig null drei' },
+  { name: 'Sister_Snipterm', reaktion: '💚', laut: 'Sister Snipterm' },
+  { name: 'Florian78', reaktion: '💚', laut: 'Florian achtundsiebzig' },
 ];
 
 // Nur die vollständigen Anzeigenamen umsetzen. So bleiben die anderen Namen und der Satz rundherum unverändert.
@@ -92,6 +96,6 @@ export const DISCORD_ANTWORTEN = [
  */
 export const DISCORD_CFG = {
   gibt: { spende: 0.12, sub: 0.25, gift: 0.4, vip: 0.4 }, neu: 3,
-  // Bei 35 Namen sehen wir jeden in etwa 39 % der Streams (zuvor 6 bis 12 von 23).
+  // Bei 38 Namen sehen wir jeden in etwa 36 % der Streams (zuvor 6 bis 12 von 23).
   come: [9, 18], herz: [25, 900], kmh: 125, fuer: 4, nach: [1.5, 3.5], antwort: [2.5, 4.5],
 };

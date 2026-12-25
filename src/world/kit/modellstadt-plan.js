@@ -211,7 +211,7 @@ export function schilderPlaetze(gaps, squares, len) {
     zuletzt[s.side] = s.u;
     return true;
   });
-  // Für die 12 Stammgäste und 35 Fans reichen in manchen Plänen die ersten Ecken nicht.
+  // Für die 12 Stammgäste und 38 Fans reichen in manchen Plänen die ersten Ecken nicht.
   // Nur dann auch die andere Ecke eines langen Platzes nutzen. Der Abstand bleibt derselbe.
   for (const q of squares) {
     if (orte.length >= STAMM.length + FANS.length) break;
