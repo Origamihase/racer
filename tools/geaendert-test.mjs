@@ -260,7 +260,9 @@ warte(150);
   // jede Zeile kommt an, auch wenn eine Sekunde lang keiner liest: Zwei Abschnitte mit je 300 schnellen Läufen schreiben
   // mehr, als in das Rohr passt, und ohne zu warten endete der Prüfstand, bevor es wieder leer ist (Codex, 23.12.2026)
   klein("{\n  ok(true, 'erste');\n}\n{\n  ok(true, 'zweite');\n}\n");
-  const schnell = spawn(process.execPath, ['tools/karte-test.mjs'], { cwd: tief2, env: einzeln(3000), stdio: ['ignore', 'pipe', 'inherit'] });
+  // Hier zählt die Menge der Ausgabe. Bei einer Pause außerhalb der beiden kurzen Abschnitte schrumpfte ihr Anteil
+  // an der Laufzeit so weit, dass die Frist mitten im Schreiben ablief. Je 300 Läufe, die Frist nur für das Kind.
+  const schnell = spawn(process.execPath, ['tools/karte-test.mjs'], { cwd: tief2, env: einzeln(Infinity), timeout: 30_000, stdio: ['ignore', 'pipe', 'inherit'] });
   let kam = '';
   schnell.stdout.on('data', (d) => (kam += d));
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
