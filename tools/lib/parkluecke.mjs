@@ -266,6 +266,7 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     let schnittX = NaN;
     S.step(0.05, uhr);
     druck(S);
+    const frage = g.markt.run?.wahl?.frage;
     const beginn = {};
     const t0 = g.t;
     S.step(60, (q) => {
@@ -292,7 +293,9 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     if (!tempo && !vorher) dauer = dauerS;
     ok(dunkel - t0 < 0.8 && dauerS <= bisS + mehr + 1e-9 && dauerS >= 8, `${wo}: ${dauerS?.toFixed(1)} s`);
     // Untertitel: jeder Satz einmal, der Reihe nach, mit dem Namen, und keiner beginnt, bevor der davor gesagt ist
-    const soll = [...szene.rede, ['adam', szene.dazu], ...(inhalt ? [['adam', inhalt.satz]] : [])];
+    const gefragt = log.adam[0]?.t < beginn.aus;
+    if (gefragt) ok(frage && log.adam[0].text === frage && !vorher, wo + ': Frage beim Einparken überlappt oder passt nicht');
+    const soll = [...(gefragt ? [['adam', frage]] : []), ...szene.rede, ['adam', szene.dazu], ...(inhalt ? [['adam', inhalt.satz]] : [])];
     ok(log.adam.map((x) => x.text).join('|') === soll.map(([, t]) => t).join('|') && log.adam.every((x, i) => x.name === { adam: 'Mini Adam', stand: verkauft }[soll[i][0]]), `${wo}: ${log.adam.map((x) => `${x.name}: ${x.text}`)}`);
     ok(log.adam.every((x, i) => !i || x.t >= log.adam[i - 1].t + log.adam[i - 1].dur - 0.06), `${wo}: Zwei Untertitel überlappen sich`);
     ok(!omi || (omi.von !== null && omi.von >= ende - 0.06), `${wo}: OMI spricht in die Szene hinein (${omi?.von?.toFixed(1)} von ${ende?.toFixed(1)} s)`);
@@ -300,7 +303,8 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     const [kaeufe, drin] = [/Mitleidskauf /, /Drin: /].map((was) => log.toast.filter((x) => x.key === 'mitleid' && was.test(x.text)));
     const preis = 100 - g.money;
     ok(kaeufe.length === 1 && log.muenzen === 0 && log.zahlungen === 1 && g.gags.mitleid.n === 1 && Math.abs(g.breakdown['Mitleidskäufe'] + preis) < 1e-9 && (e.preis ? preis === e.preis : preis >= billig && preis <= teuer), `${wo}: ${kaeufe.length} Käufe, ${preis} € (${e.preis ?? `${billig}–${teuer}`})`);
-    ok(kauf > log.adam[szene.rede.length - 1].t + 0.5 && kauf < log.adam[szene.rede.length].t, `${wo}: gebucht bei ${kauf?.toFixed(1)} s`);
+    const davor = szene.rede.length + Number(gefragt);
+    ok(kauf > log.adam[davor - 1].t + 0.5 && kauf < log.adam[davor].t, `${wo}: gebucht bei ${kauf?.toFixed(1)} s`);
     const zeile = log.chat.find((x) => x.text === (szene.c ?? e.c));
     ok(zeile && zeile.t > kauf + 1 && zeile.t < ende + 2 && log.chat.every((x) => x.t < ende + 3), `${wo}: Der Chat schreibt ${zeile ? `${(zeile.t - kauf).toFixed(1)} s nach dem Kauf` : 'nichts zum Kauf'}`);
     // Die Scambetrugstüte: Erst ruft der Chat, sie soll aufgehen. Dann springt sie auf, der Rand nennt, was drin war, Mini Adam
