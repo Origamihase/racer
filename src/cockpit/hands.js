@@ -214,9 +214,15 @@ export function upperArmGeometry(len) {
  * Innen ist er geschlossen und dunkel (durch den Spalt zwischen Saum und Arm sieht man Stoff, nicht ins Leere).
  */
 export function sleeveGeometry(len) {
+  const seam = len - 0.024;
+  const halfWidth = 0.0018;
+  // Die Farbe wird je Punkt berechnet. Die Saumlinie und ihre beiden Ränder liegen
+  // zwischen zwei bisherigen Reihen und folgen genau der Schräge des Stoffs.
+  const edge = [[0.0535, len - 0.034], [0.0565, len - 0.02]];
+  const hemRings = [seam - halfWidth, seam, seam + halfWidth].map((y) => [radiusAt(edge, y), y]);
   const g = plushTube([
-    [0, -0.042], [0.026, -0.037], [0.042, -0.024], [0.051, -0.004], [0.0545, 0.03], [0.0535, len - 0.034],
-    [0.0565, len - 0.02], [0.058, len - 0.008], [0.0565, len - 0.001], [0.0525, len], [0.0485, len - 0.004], [0.0475, len - 0.02],
+    [0, -0.042], [0.026, -0.037], [0.042, -0.024], [0.051, -0.004], [0.0545, 0.03], edge[0], ...hemRings, edge[1],
+    [0.058, len - 0.008], [0.0565, len - 0.001], [0.0525, len], [0.0485, len - 0.004], [0.0475, len - 0.02],
     [0.0425, len - 0.046], [0, len - 0.052],
   ], 24);
   const sleeve = prep(g, 0xffffff, {
@@ -225,7 +231,7 @@ export function sleeveGeometry(len) {
       if (r < 0.05 && p.y > len - 0.05) return 0.32; // im Ärmel ist es dunkel
       const a = Math.atan2(p.z, p.x);
       // Saumnaht als feine dunklere Linie, schräge Knitterfalten zum Saum hin
-      const hem = 1 - 0.35 * Math.max(0, 1 - Math.abs(p.y - (len - 0.024)) / 0.0018);
+      const hem = 1 - 0.35 * Math.max(0, 1 - Math.abs(p.y - seam) / halfWidth);
       const fold = 1 - 0.16 * Math.max(0, Math.sin(a * 3 + p.y * 34)) ** 6 * Math.min(1, Math.max(0, (p.y - 0.03) / 0.08));
       return hem * fold;
     },
@@ -237,7 +243,7 @@ export function sleeveGeometry(len) {
   for (let k = 0; k <= 64; k++) {
     const a = (k / 64) * Math.PI * 2;
     const n = v3(Math.sin(a), 0, Math.cos(a));
-    kranz.push(n.clone().multiplyScalar(0.0558).setY(len - 0.024));
+    kranz.push(n.clone().multiplyScalar(0.0558).setY(seam));
     rn.push(n);
   }
   return mergeGeometries([sleeve, ...stitches(kranz, rn, { ...STITCH, len: 0.0048, w: 0.0013, h: 0.0006, color: SHIRT_THREAD })]);

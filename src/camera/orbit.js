@@ -36,8 +36,9 @@ export const ORBIT = {
  *                  fresh = true wählt den Startwinkel neu
  *   lift(pos, p)   Notbremse nach dem Glätten: hebt pos über ein Fahrzeug, in dem sie sonst stünde
  *   lim            Grenzen quer zur Fahrbahn im letzten target: xMin, xMax und holes, Kreise { x, z, r } (z relativ zum
- *                  Wagen wie pos.z), über die sie nicht darf. bounds(p, lim) setzt sie je Bild (Abschnitt unter dem
- *                  Wagen, main/kameras.js orbitBounds); ohne bounds gelten die der Autobahn, ORBIT.xMin … xMax.
+ *                  Wagen wie pos.z), über die sie nicht darf. bounds(p, lim, weg) setzt sie je Bild (Abschnitt unter dem
+ *                  Wagen und Inseln bis zum Ende der Vorausschau, main/kameras.js orbitBounds).
+ *                  Ohne bounds gelten die Grenzen der Autobahn, ORBIT.xMin … xMax.
  * gegen() nennt je Bild, wer abseits der Autobahn entgegenkommt (xxl/gegenverkehr.js fuerKamera): Ihnen weicht sie aus
  * wie dem Verkehr. (Bis zum 24.12.2026 kannte sie nur den der Autobahn: Endete der Stream auf der Straße eines Orts, fuhr
  * in jedem fünften in den ersten zwei Minuten einer durch sie hindurch. Vor dem Brunnenplatz drehten alle ab, dort fiel es
@@ -48,6 +49,7 @@ export function createOrbitCam(traffic, bounds = null, gegen = null) {
   // (Code-Audit 8, Befund CM-3, 16.12.2026: fest die der Autobahn, kreiste sie im Ort über Parkstreifen und Gehweg,
   // unter Markisen und Marktständen, und an der Brunneninsel durch den Brunnen)
   const lim = { xMin: ORBIT.xMin, xMax: ORBIT.xMax, holes: [] };
+  let weg = 0; // beim Ausrollen in der Vorausschau höchstens noch zurückgelegte Strecke
   let wagen = traffic.cars; // wem sie in diesem Bild ausweicht (orbitTarget)
   // Ist auf einer Seite des Autos zu wenig Platz für den vollen Bogen (rechte Spur, Standstreifen, an der
   // Mittelleitplanke), kehrt die Kamera hinter bzw. vor dem Auto um und schwingt auf der freien Seite hin und
@@ -75,7 +77,12 @@ export function createOrbitCam(traffic, bounds = null, gegen = null) {
     if (lim.holes.length) {
       const x = clamp(p.x + Math.sin(a) * r, lim.xMin, lim.xMax);
       const z = Math.cos(a) * r;
-      for (const h of lim.holes) if (Math.hypot(x - h.x, z - h.z) < h.r) return false;
+      // Im Abspann rollt der Tesla noch aus. Während des Schwenks wandert der
+      // Inselrand auf die Kamera zu. Die ganze Strecke der Vorausschau prüfen.
+      for (const h of lim.holes) {
+        const dz = z - h.z;
+        if (Math.hypot(x - h.x, dz - clamp(dz, Math.min(0, weg), Math.max(0, weg))) < h.r) return false;
+      }
     }
     return true;
   }
@@ -268,7 +275,8 @@ export function createOrbitCam(traffic, bounds = null, gegen = null) {
     const entgegen = gegen ? gegen() : [];
     wagen = entgegen.length ? traffic.cars.concat(entgegen) : traffic.cars;
     if (bounds) {
-      bounds(p, lim);
+      weg = (p.v ?? p.speed) * ORBIT.see;
+      bounds(p, lim, weg);
       // (der Wagen selbst steht immer darin: placeDrone rückt die Kamera auf ihrer Blicklinie zu ihm hin ein)
       lim.xMin = Math.min(lim.xMin, p.x);
       lim.xMax = Math.max(lim.xMax, p.x);
@@ -299,9 +307,13 @@ export function createOrbitCam(traffic, bounds = null, gegen = null) {
       } else {
         orbit.esc = null;
         want = orbit.dir * ORBIT_SPEED;
-        if (cost(orbit.a + orbit.dir * ORBIT.ahead) > ORBIT.bad) {
+        // Zwischen Insel und Bordstein kann der ganze freie Bogen kleiner als der
+        // Vorblick sein. Dann einen kurzen Schwenk zulassen, ohne am Rand zu verharren.
+        let ahead = ORBIT.ahead;
+        if (lim.holes.length && !orbitAllowed(p, orbit.a + ahead, r) && !orbitAllowed(p, orbit.a - ahead, r)) ahead = 0.05;
+        if (cost(orbit.a + orbit.dir * ahead) > ORBIT.bad) {
           // vorne wird es eng (Fahrzeug oder enge Seite): umkehren, wenn es zurück frei ist, sonst hier warten
-          if (cost(orbit.a - orbit.dir * ORBIT.ahead) <= ORBIT.ok) {
+          if (cost(orbit.a - orbit.dir * ahead) <= ORBIT.ok) {
             orbit.dir = -orbit.dir;
             want = orbit.dir * ORBIT_SPEED;
           } else want = 0;
