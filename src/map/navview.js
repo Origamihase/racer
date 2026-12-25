@@ -23,7 +23,8 @@ import { Persp, TiltView, ribbon } from './persp.js';
 import { places } from './graph.js';
 import { SPIEGEL, seiten } from './linksverkehr.js';
 import { goalName } from '../world/kit/layout.js';
-import { fmtOdo, waterAlong, waterLabelOk } from './navroute.js';
+import { fmtOdo } from './navroute.js';
+import { drawWaterLabel } from './waterlabel.js';
 import { FONT, TRANSIT_COLOR, POI_COLOR, BAU_ROT, rrect, fit, drawTurnIcon, drawTransitShape, drawShield, drawFlag, drawHeart, drawRiverName, drawKaugummi, drawPoi, drawBaustelle } from './symbols.js';
 import { BAU } from '../world/baustelle-plan.js';
 import { STATIONS, stationOf } from '../world/xxl/bridgeplan.js';
@@ -237,7 +238,7 @@ const POI = {
  * Namen der Flüsse im Navi in Bildpunkten: size, close = Schriftgröße auf der Karte und in der Nahansicht; room = so
  * weit vom Weg muss der Name auf der Karte liegen, sonst ist der Fluss für einen Namen zu klein im Bild.
  */
-const RIVER_NAME = { size: 15, close: 17, room: 34 };
+const RIVER_NAME = { size: 15, close: 17, room: 34, upright };
 /**
  * Namen der Flüsse in der Nahansicht (drawRiverNames), Bildpunkte: road = so viel Luft halten sie zu jeder Fahrbahn,
  * step = so fein wird der Platz längs des Wassers gesucht, wide = ab so viel Schriftgröße mal dieser Zahl Breite des
@@ -1134,21 +1135,9 @@ export class NaviScreen {
       tv.toScreen(P.x, P.y, o);
       if (o[2] > 0 && o[0] > -40 && o[0] < w + 40 && o[1] > FOG_Y[1] - 10 && o[1] < h + 50) flagAt = [o[0], o[1], upright(o[2])];
     }
-    // Namen von Fluss und See, wo der Weg darüber führt (navroute.js waterMarks): neben der Brücke auf dem Wasser,
-    // längs des Flusses
-    ctx.font = `italic 600 ${RIVER_NAME.size}px ${FONT}`;
-    for (const r of m.rivers) {
-      if (!waterLabelOk(r, tv.scale)) continue;
-      const room = (RIVER_NAME.room + ctx.measureText(r.name).width / 2) / tv.scale;
-      const at = waterAlong(r, room) || waterAlong(r, -room);
-      if (r.ri >= 0 && !at) continue;
-      const P = at || { x: r.x, y: r.y + room * 0.6, dx: 1, dy: 0 };
-      if (!seen(P)) continue;
-      tv.toScreen(P.x, P.y, o);
-      const q = tv.toScreen(P.x + P.dx * room * 0.2, P.y + P.dy * room * 0.2, [0, 0, 0]);
-      if (o[2] > 0 && q[2] > 0) drawRiverName(ctx, r.name, o[0], o[1], Math.atan2(q[1] - o[1], q[0] - o[0]), Math.round(RIVER_NAME.size * upright(o[2])), T.seaText, T.sea);
-    }
-    this.drawLabels(ctx, m, T, w, h, flagAt, tags, nav.visited);
+    // Erst die Ortsnamen und Schilder setzen. Flussnamen weichen ihnen und den Knöpfen aus.
+    const avoid = this.drawLabels(ctx, m, T, w, h, flagAt, tags, nav.visited);
+    for (const r of m.rivers) drawWaterLabel(ctx, tv, T, r, RIVER_NAME, avoid, top);
     if (flagAt) drawFlag(ctx, flagAt[0], flagAt[1], flagPop(m) * flagAt[2], theme === 'dark' ? '#e6e8eb' : '#1d1f22');
   }
 
@@ -2315,6 +2304,7 @@ export class NaviScreen {
     for (const L of placed) {
       const c = L.c;
       prev.set(c.key, L.spot);
+      if (m.rivers.length) avoid.push([L.x, L.y, L.x + L.w, L.y + L.h]);
       if (c.r === 0) {
         drawShield(ctx, c.text, L.x + c.w / 2, L.y + c.h / 2, c.h - 2, c.kind);
         continue;
@@ -2330,7 +2320,7 @@ export class NaviScreen {
       ctx.fillText(c.text, L.x + 3, L.y + c.h / 2 + 1);
     }
     this.prev = prev;
-    if (focus) return;
+    if (focus) return avoid;
     // besuchte Orte: ein Herz statt des Punkts; Orte mit Kaugummiautomat (world/xxl/kaugummi.js): oben links daneben
     // ein kleiner Automat
     for (const c of cands) {
@@ -2338,12 +2328,18 @@ export class NaviScreen {
       tv.toScreen(c.x, c.y, o);
       if (!(o[2] > 0 && o[0] > -10 && o[1] > yTop && o[0] < w + 10 && o[1] < h + 10)) continue;
       const k = upright(o[2]);
+      if (m.rivers.length) {
+        const d = (c.r / o[2]) * 1.25 * k;
+        avoid.push([o[0] - d, o[1] - d, o[0] + d, o[1] + d]);
+      }
       if (visited && i !== m.trip.target && visited[places[i].key] > 0) drawHeart(ctx, o[0], o[1], (c.r / o[2]) * 1.25 * k, T.heart, '#ffffff');
       if (hatAutomat(places[i])) {
         const d = Math.max(c.r, 5 * k) + 6 * k;
+        if (m.rivers.length) avoid.push([o[0] - d - 8 * k, o[1] - d - 8 * k, o[0] - d + 8 * k, o[1] - d + 8 * k]);
         drawKaugummi(ctx, o[0] - d, o[1] - d, 8 * k);
       }
     }
+    return avoid;
   }
 
   /**
