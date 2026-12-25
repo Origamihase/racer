@@ -332,7 +332,20 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   mic.rotation.z = -Math.PI / 2;
   mic.rotateY(1.95); // das LIVE-Logo zeigt in der Standpose nach vorn
   mic.position.set(0.004, -0.004, 0.01);
-  mesh(G.micFoam, mic, 'micFoam');
+  // Auf der runden Kappe bleibt im Profil sonst ein gezackter weißer Streifen.
+  // Nur den Aufdruck ausblenden, für jede Kamera nach dem Winkel zur Vorderseite.
+  const logoAlpha = { value: 1 };
+  const mikro = mesh(G.micFoam, mic, 'micFoam', plush(0xffffff, curved, { paint: { logo: logo(), logoAlpha } }));
+  const vorn = new THREE.Vector3(), blick = new THREE.Vector3(), mitte = new THREE.Vector3();
+  mikro.onBeforeRender = (renderer, scene, camera) => {
+    vorn.set(0, 0, 1).transformDirection(mikro.matrixWorld);
+    if (camera.isOrthographicCamera) blick.set(0, 0, 1).transformDirection(camera.matrixWorld);
+    else {
+      mitte.set(0, 0.122, 0).applyMatrix4(mikro.matrixWorld);
+      blick.setFromMatrixPosition(camera.matrixWorld).sub(mitte).normalize();
+    }
+    logoAlpha.value = THREE.MathUtils.smoothstep(vorn.dot(blick), 0.15, 0.48);
+  };
   armR.userData.hand.add(mic);
   // Bananensaft in der Fensterhand (raiseBottle): erst beim ersten Prost gebaut, zu sehen nur, solange die Hand dabei
   // oben ist

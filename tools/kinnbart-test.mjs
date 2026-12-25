@@ -44,6 +44,28 @@ assert.ok(breite(0.1, 0.15) > 2 * breite(-0.04, 0.045), 'Kopf zu schmal');
 assert.ok(form.some((p, i) => p.z > 0.05 && Math.abs(plushLogo.getX(i) - 0.5) < 0.1 && Math.abs(plushLogo.getY(i) - 0.5) < 0.1), 'Logo fehlt vorn');
 assert.ok(v.set(0, 0, 1).transformDirection(mikro.matrixWorld).z > 0.9, 'Logo zeigt nach hinten');
 
+// Durch mehrere Kameras pro Bild muss der Aufdruck auch nach einem Seitenblick sofort wieder da sein.
+const shader = { ...THREE.ShaderLib.physical, uniforms: {} };
+mikro.material.onBeforeCompile(shader);
+const kamera = new THREE.PerspectiveCamera();
+function druck(winkel) {
+  kamera.position.set(Math.sin(winkel) * 1.75, 0.692, Math.cos(winkel) * 1.75);
+  kamera.updateMatrixWorld();
+  mikro.onBeforeRender(null, null, kamera);
+  return shader.uniforms.plushLogoAlpha?.value ?? 1;
+}
+assert.equal(druck(0), 1);
+assert.equal(druck(Math.PI / 2), 0, 'Gezackter weißer Rand im Profil');
+assert.equal(druck(-Math.PI / 2), 0, 'Aufdruck im Gegenprofil');
+assert.ok(druck(1) > 0 && druck(1) < 1, 'Logo springt statt zu verblassen');
+assert.equal(druck(0), 1, 'Logo nach dem Kameraschnitt verschwunden');
+const parallel = new THREE.OrthographicCamera();
+parallel.position.set(0, 0, 2);
+parallel.rotation.y = Math.PI / 2;
+parallel.updateMatrixWorld();
+mikro.onBeforeRender(null, null, parallel);
+assert.equal(shader.uniforms.plushLogoAlpha.value, 0, 'Bei Parallelprojektion zählt die Blickrichtung');
+
 let dreiecke = 0;
 a.root.traverseVisible((o) => { if (o.isMesh) dreiecke += o.geometry.index.count / 3; });
 assert.ok(dreiecke <= 49283, 'Standfigur teurer als vor Lauf 24');
