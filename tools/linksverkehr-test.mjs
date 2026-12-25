@@ -839,6 +839,7 @@ console.log('10. Ladestopp in der Nachbarbucht:');
       // die Säule im Rahmen des Wagens (mit seinem Maßstab: so liegt sie im Bild zu Klappe und Fenster)
       post: post.clone().applyMatrix4(carM.clone().invert()),
       port: portPos.clone().applyMatrix4(carM).applyMatrix4(rigInv),
+      normal: tesla.port().normal.clone().transformDirection(carM).transformDirection(rigInv),
       aim: win.clone().applyMatrix4(carM).applyMatrix4(machInv),
       cams: [...keys, ...roll].map((k) => new THREE.Vector3(...k.pos).applyMatrix4(carU).applyMatrix4(rigInv)),
       looks: [...keys, ...roll].map((k) => new THREE.Vector3(...k.look).applyMatrix4(carU).applyMatrix4(rigInv)),
@@ -852,6 +853,35 @@ console.log('10. Ladestopp in der Nachbarbucht:');
   ok(gleich(de.post, gb.post), `Säule im Rahmen des Wagens: zu Hause ${r3(de.post)}, im Linksverkehr ${r3(gb.post)}`);
   ok(gb.post.x < 0 && Math.abs(gb.post.x - portPos.x) < 0.7 && Math.abs(gb.post.z - portPos.z) < 0.3, `Linksverkehr: Säule ${r3(gb.post)} nicht an der Ladeklappe ${r3(portPos)}`);
   ok(gleich(de.port, gb.port), `Buchse im Rahmen der Säule (Kabel): zu Hause ${r3(de.port)}, im Linksverkehr ${r3(gb.port)}`);
+  // Kontrolliere auch zwischen den beiden Endlagen die Außenseite des gebogenen Schlauchs.
+  // Direkt an der Tülle war der Bogen enger als der Radius des Kabels.
+  const { buildChargeRig } = await import('../src/world/xxl/chargerig.js');
+  for (const z of [de, gb]) {
+    const r = buildChargeRig();
+    r.plug(z.port, z.normal);
+    const geo = r.group.children.find((o) => o.isMesh).geometry;
+    const { position, normal } = geo.attributes;
+    const ix = geo.index.array;
+    const [a, b, c, n, tmp] = Array.from({ length: 5 }, () => new THREE.Vector3());
+    let innen = 0;
+    let fehler = 0;
+    for (let k = 0; k <= 60; k++) {
+      r.set(k / 60);
+      for (let i = 0; i < normal.count; i++) fehler = Math.max(fehler, Math.abs(n.fromBufferAttribute(normal, i).length() - 1));
+      for (let i = 0; i < ix.length; i += 3) {
+        const u = ix[i], v = ix[i + 1], w = ix[i + 2];
+        a.fromBufferAttribute(position, u);
+        b.fromBufferAttribute(position, v).sub(a);
+        c.fromBufferAttribute(position, w).sub(a);
+        n.fromBufferAttribute(normal, u).add(tmp.fromBufferAttribute(normal, v)).add(tmp.fromBufferAttribute(normal, w));
+        if (!(b.cross(c).dot(n) > 0)) innen++;
+      }
+    }
+    const seite = z.links ? 'links' : 'rechts';
+    ok(innen === 0, `Ladekabel (${seite}): ${innen} Dreiecke gefaltet oder ohne Fläche`);
+    ok(fehler < 1e-6, `Ladekabel (${seite}): Länge der Normalen weicht um ${fehler} ab`);
+    r.dispose();
+  }
   ok(gb.port.x < -0.225, `Linksverkehr: Buchse ${r3(gb.port)} hinter der Wand der Säule (das Kabel liefe hindurch)`);
   ok(gleich(de.aim, gb.aim), `offenes Fenster im Rahmen der Popcorn-Maschine: zu Hause ${r3(de.aim)}, im Linksverkehr ${r3(gb.aim)}`);
   ok(de.cams.every((p, i) => gleich(p, gb.cams[i]) && gleich(de.looks[i], gb.looks[i])), 'Kameras der Szene im Rahmen der Säule anders als zu Hause');
