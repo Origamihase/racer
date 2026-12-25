@@ -25,3 +25,18 @@ Die einzelne [Berliner Birne](https://youtu.be/sczCF5oOubM?t=1127) gibt es berei
 - **Bad Godesberg, [6:37 im Zusammenschnitt](https://youtu.be/pfyyqdbrRSM?t=397).** Ein offener Karton voller Kleiderbügel bleibt diesmal stehen. Der vorhandene Papphaufen in der Modellstadt hat diesen Inhalt nicht.
 
 Der Sprung in Darmstadt, die zwei Rosen in Erfurt und der Berliner Einkaufswagen kommen bereits im [Ortschat](../src/data-orte-chat.js) vor. Der Witz mit Hupen und Hula-Hoop steht auf einem [Schild](../src/data-aufschriften.js). Die [Bewerbung als Kamerafrau in Berlin](https://youtu.be/LGfQ7_gUVdw?t=10277) passt zu [Vorschlag 57](../backrooms/wissensarchiv/AUSWAHL.md#57-der-kameramann) und bleibt bei der Auswahl des Eigentümers.
+
+## Welche Orte zusätzlich zu prüfen sind
+
+Die [Ortsliste](../src/map/data.js) enthält 427 Ziele. Der Abgleich mit dem [Archivindex](../backrooms/wissensarchiv/youtube/seite/archiv.json) ergibt die 419 Treffer und 167 Orte mit mindestens 20 Gag-Einträgen aus dem Auftrag. Als Suchbegriff dient der erste Treffer aus Anzeigename, Ortsschlüssel und Schlüssel ohne Klammerzusatz. Pro Ort zählt jeder zugeordnete Beitrag einmal mit allen seinen Gag-Einträgen, ausgenommen die als ungeeignet markierten und die nach [Inhaltsregeln](INHALTE.md) ausgeschlossenen Videos. Das ist eine Suchhilfe. Bei Reisen und Zusammenschnitten zählt für den Einbau allein der Ort der Szene.
+
+Die reine Namenssuche übersieht unter anderem diese vier Aufzeichnungen. Sie bleiben bei der Auswahl auf der Liste, auch wenn am zugehörigen Hauptort bereits eine Szene steht.
+
+| Spielort | Im Index unter | Beispiel |
+|---|---|---|
+| Bad Godesberg | Bonn | [11.05.2017, Kamerakabel im Süßigkeitenladen](https://youtu.be/DzLLyDbcqIA?t=430) |
+| Prora | Binz | [Aufzeichnung vom 12.04.2018](https://youtu.be/GxoBgkmQ68M) |
+| Sinsheim-Reihen | Sinsheim | [Aufzeichnung vom 27.04.2017](https://youtu.be/DpMZB71JMDM) |
+| Torfhaus | Clausthal-Zellerfeld | [Aufzeichnung vom 07.12.2017](https://youtu.be/qZpPanLJ5TY) |
+
+Auch Wattenscheid unter Bochum und Brenham in Texas (Schlüssel `Branham`) einzeln ansehen. Für Sondrio ist die ganze Region Valtellina zu weit gefasst. Die SkylineTV-LIVE-Stadt ist eine Modellstadt.
