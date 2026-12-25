@@ -412,7 +412,7 @@ export class Towns {
   andenken({ sec, key }) {
     if (sec.start || !squareOf(sec) || heute() === null) return;
     const ort = places[sec.place].key;
-    if (ort !== 'Berlin' && ort !== 'Graz' && ort !== 'Gifhorn') return;
+    if (ort !== 'Berlin' && ort !== 'Graz' && ort !== 'Gifhorn' && ort !== 'Augsburg') return;
     const erste = this.ersteDurchfahrt.get(sec.place);
     if (erste !== undefined && erste !== key) return;
     const d = new Date(heute());
@@ -420,6 +420,7 @@ export class Towns {
     if (ort === 'Berlin' && tag % 2) return 'benchSofa';
     if (ort === 'Graz' && !(tag % 2)) return 'schirmstaender';
     if (ort === 'Gifhorn' && tag % 3 === 0) return 'hundeplatz';
+    if (ort === 'Augsburg' && tag % 3 === 1) return 'platzkatze';
   }
 
   /** lay in Teilen; it.plan und it.group kommen zuletzt, wenn alles steht. */
