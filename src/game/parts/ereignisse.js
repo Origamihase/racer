@@ -537,6 +537,7 @@ export class EreignissePart {
       this.fx.flash(1);
       this.audio.flash();
       this.onMood('startled', 1);
+      this.oha?.merke('blitz');
       flash(true);
       this.later(0.15, () => flash(false));
       this.stats.photos++;

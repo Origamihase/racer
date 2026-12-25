@@ -285,6 +285,7 @@ export class StreamPart {
         this.bot('james', gift ? `${name} verschenkt ${e.count === 1 ? 'ein Abo' : e.count + ' Abos'} an den Chat! 🎁`
           : e.kind === 'resub' ? `${name} verlängert das Abo${tier} – schon ${monate} dabei! 🎉`
             : `${name} hat ein Abo abgeschlossen${tier}! 🎉`);
+        if (gift && e.count >= 20) this.oha?.merke('abos');
         if (!gift) this.fans.abos.push(name);
         this.earn(e.amount, 'Abos');
         this.audio.coin();
@@ -546,6 +547,7 @@ export class StreamPart {
     this.thank('raids', wer.name, n);
     this.bot('nora', fillTemplate(CREW_LINES.raid, { name: wer.name, n: fmtNum(n) }));
     this.ui.toast(`${wer.zeichen} Raid von ${wer.name}: +${fmtNum(n)} Zuschauer`, 'good', 'raid');
+    this.oha?.merke('raid');
     this.raidT = this.t;
     this.memes.raid(wer.id);
     this.later(1.3, () => this.chat(this.chatLine(wer.hallo), wer.name));

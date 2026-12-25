@@ -23,6 +23,7 @@ import { RouteLog } from './routelog.js';
 import { WaveRule, WAVE, chatGap } from './wave.js';
 import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
+import { Oha } from './oha.js';
 import { Stammgaeste } from './stamm.js';
 import { DiscordFans } from './discordfans.js';
 import { Grosse } from './grosse.js';
@@ -205,6 +206,7 @@ export class Game {
     this.kleine = new KleineStreamer(this);
     // was Zuschauer zu ihrer Spende schreiben (spendentexte.js): eigener Zufall
     this.spendentexte = new Spendentexte();
+    this.oha = new Oha(this);
     this.wetten = new Wetten(this);
     // „Der Boden ist Lava“ (lava.js): mit eigenem Zufall
     this.lava = new Lava(this);
@@ -355,6 +357,7 @@ export class Game {
     this.stamm.reset((this.stammSeed ?? this.streamT) ^ 0x5a17);
     this.discord.reset((this.stammSeed ?? this.streamT) ^ 0xd15c);
     this.spendentexte.reset();
+    this.oha.reset(this.stammSeed ?? this.streamT);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
     this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);
@@ -914,7 +917,7 @@ export class Game {
    * abbrach); onDrop: wenn er nicht zu Ende gesprochen wird (verfallen, von einer Folge abgebrochen) – so erscheint,
    * was zum Satz gehört (das Angebot „Ladestopp einplanen“ am Rand), mit ihm und geht mit ihm.
    */
-  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, wortlaut, ersetzt, gesagt, onStart, onDrop } = {}) {
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, wortlaut, ersetzt, gesagt, onStart, onDrop, nachSatz } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     // (… solange der Stream läuft: Nach dem Ende – end, ihr Abschied – endet keine Szene mehr, der Ladestopp läuft in den
@@ -941,7 +944,10 @@ export class Game {
     const nomi = this.cockpit.nomi;
     const sec = this.running ? (navi ? GONG.navi : GONG.omi) : 0;
     let line = null;
+    // onEnd läuft auch nach einem Abbruch. Nur auf die ganze, unverändert gültige Ansage reagieren.
+    let ganz = true;
     const dur = this.speech.say(text, 'board', {
+      onEnd: () => { if (ganz) nachSatz?.(); },
       priority: priority || vorn,
       episode: scene && !!this.tv,
       // (ihr Satz im Ladestopp gehört zur Szene: Er darf dort beginnen, anderes wartet – speech.js szene)
@@ -981,6 +987,7 @@ export class Game {
       },
       onDrop: () => {
         // (erst der Aufrufer – sein Angebot am Rand geht mit dem Satz, akku.js –, dann der Untertitel)
+        ganz = false;
         onDrop?.();
         if (line) line.t = 0;
       },
@@ -1214,6 +1221,7 @@ export class Game {
     const ds = p.s - sBefore;
     for (const e of p.events) {
       if (e.type === 'rail') {
+        this.oha.unfall();
         this.audio.scrape();
         // in der Baustelle war es eine Bake (baustelle.js rail): Die zählt der Chat selbst
         const bake = this.bau.rail(e);
@@ -1355,6 +1363,7 @@ export class Game {
     // ohne neues Gebot oder mit leerem Akku; wer leer noch an eine Ladung kommt, wird nicht beendet, wer nicht, schon.)
     this.akku.watch();
     if (p.empty && p.speed < 1.5 && !this.akku.chargeOffer()) this.end('akku');
+    this.oha.ruf();
   }
 
   // --- Tasten ---------------------------------------------------------------------------
@@ -1474,6 +1483,7 @@ export class Game {
     const p = this.player;
     if (!p.collide(e)) return;
     this.gags.fail('rempler');
+    this.oha.unfall();
     this.stats.crashes++;
     this.tally.hits++;
     // (solange die Jobs laufen: eine schriftliche Missbilligung am Rand, fivejobs.js)
@@ -1544,6 +1554,7 @@ export class Game {
     const n = list.length;
     this.thrill('nearMiss', 'dieses Manöver');
     this.onMood('startled', 0.75);
+    this.oha.merke('knapp');
     this.onFeel(Math.min(1, M.rumble[0] + 0.12 * (n - 1)), M.rumble[1]);
     this.audio.clip(n);
     if (n >= M.serie && n % M.serie === 0) {
