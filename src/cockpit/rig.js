@@ -78,7 +78,11 @@ function buildActionCam(S, W, P) {
   const sph = new THREE.SphereGeometry(0.0062, 14, 10);
   S.satin.push(prep(place(sph, ball.x, ball.y, ball.z), SATIN));
   const top = v3(P.x, P.y + 0.0295, P.z);
-  S.soft.push(prep(tube([ball, ball.clone().lerp(top, 0.5).add(v3(0, 0, 0.002)), top], 0.0044, { radial: 8, step: 0.006 }), RUBBER));
+  // Der Zapfen ist kürzer als sein Durchmesser. In einer Biegung würde die Innenseite umklappen.
+  const pin = new THREE.CapsuleGeometry(0.0044, top.distanceTo(ball), 2, 8);
+  pin.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), ball.clone().sub(top).normalize()));
+  const mid = top.clone().lerp(ball, 0.5);
+  S.soft.push(prep(place(pin, mid.x, mid.y, mid.z), RUBBER));
   // REC-Lampe (blinkt, main.js blendet sie unter dem Chat aus) und das Live-Display auf der Rückwand
   const led = new THREE.Mesh(new THREE.SphereGeometry(0.0027, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff2a1e, toneMapped: false }));
   led.position.set(P.x + 0.0218, P.y + 0.0128, P.z + 0.0137);

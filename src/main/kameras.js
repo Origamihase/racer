@@ -150,7 +150,7 @@ export function localToWorld(v) {
 let orbitCam = null;
 let orbit = null;
 export function createOrbit(traffic) {
-  const grenzen = (p, out) => (m.xxl && m.xxl.trip && m.xxl.trip.cur ? orbitBounds(m.xxl.trip, p.s, out) : out);
+  const grenzen = (p, out, weg) => (m.xxl && m.xxl.trip && m.xxl.trip.cur ? orbitBounds(m.xxl.trip, p.s, out, weg) : out);
   const entgegen = () => (m.gegen && m.gegen.cars.length ? m.gegen.fuerKamera(m.xxl.trip.cur) : []);
   orbitCam = createOrbitCam(traffic, grenzen, entgegen);
   orbit = orbitCam.state;
@@ -165,7 +165,7 @@ const ISLANDS = [{ x: 0, z: 0, r: 0 }, { x: 0, z: 0, r: 0 }];
  * reicht, der schmalste Querschnitt (Übergänge, Brunnenplatz) –, und eine Brunneninsel in ihrer Reichweite samt
  * ORBIT.island Rand als Loch (Code-Audit 8, Befund CM-3, 16.12.2026).
  */
-export function orbitBounds(trip, s, out) {
+export function orbitBounds(trip, s, out, weg = 0) {
   const L = trip.cur.sections;
   const reach = ORBIT.r + 1;
   out.xMin = -Infinity;
@@ -193,7 +193,11 @@ export function orbitBounds(trip, s, out) {
   out.holes.length = 0;
   for (const sec of L) {
     const sq = squareOf(sec);
-    if (!sq || Math.abs(sq.s - s) > reach + sq.r + ORBIT.island || out.holes.length >= ISLANDS.length) continue;
+    if (!sq || out.holes.length >= ISLANDS.length) continue;
+    // Schon vor der Insel mit dem Ausweichen beginnen. Bei hohem Tempo kommt
+    // der Inselrand sonst zu spät in Sicht, um sanft zu schwenken.
+    const rand = reach + sq.r + ORBIT.island;
+    if (sq.s < s + Math.min(0, weg) - rand || sq.s > s + Math.max(0, weg) + rand) continue;
     const h = ISLANDS[out.holes.length];
     h.x = sq.x;
     h.z = s - sq.s;
