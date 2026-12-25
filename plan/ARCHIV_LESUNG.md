@@ -12,7 +12,7 @@ Grundlage sind die vollständigen [Befunde der zweiten Lesung](../backrooms/wiss
 | [73](../backrooms/wissensarchiv/youtube/befunde/paket-73.md) | vollständig, 8 Videos und Videoabschnitte | 3 | Vorgemerkt für Hannover, Landshut und Soltau |
 | [74](../backrooms/wissensarchiv/youtube/befunde/paket-74.md) | vollständig, 5 Videos und Videoabschnitte | 2 | Vorgemerkt für Soltau und Stuttgart |
 | [75](../backrooms/wissensarchiv/youtube/befunde/paket-75.md) | vollständig, 15 Videos und Videoabschnitte | 6 | Zwei Schirme in Graz. Vorgemerkt für Augsburg, Köln, Saarbrücken, Nürnberg und Hamburg |
-| [76](../backrooms/wissensarchiv/youtube/befunde/paket-76.md) | vollständig, 7 Videos und Videoabschnitte | 4 | Vorgemerkt für Prora, Mainz, Greifswald und Gifhorn |
+| [76](../backrooms/wissensarchiv/youtube/befunde/paket-76.md) | vollständig, 7 Videos und Videoabschnitte | 4 | Hundeparkplatz in Gifhorn. Vorgemerkt für Prora, Mainz und Greifswald |
 | [77](../backrooms/wissensarchiv/youtube/befunde/paket-77.md) | vollständig, 6 Videos und Videoabschnitte | 4 | Vorgemerkt für Gifhorn, Bocholt, Valletta und Wolfsburg |
 | [78](../backrooms/wissensarchiv/youtube/befunde/paket-78.md) | vollständig, 11 Videos und Videoabschnitte | 6 | Vorgemerkt für Wolfsburg, Stade, Palma, Ahlen, Perth und Essen |
 
@@ -72,7 +72,7 @@ Der [Einkaufswagen aus Gifhorn](https://youtu.be/hsQVikM5sw8?t=311) ist bereits 
 - **Prora, 12. April 2018, [3:05](https://youtu.be/SEtlRc4L1Oo?t=185).** Ein riesiges Bauschild am Strand kündigt drei Toiletten an. Auf dem Schild könnten drei winzige Häuschen neben einer sehr langen Liste von Gewerken stehen. Ohne Firmennamen.
 - **Mainz, 19. April 2018, [2:03:27](https://youtu.be/RaxZ46YXOaU?t=7407).** Die Kurbel der Münzpresse am Gutenberg-Museum geht so schwer, dass Adam sie mit einem Fitnessgerät vergleicht. Eine kleine Presse mit Hantelscheiben an der Kurbel wäre im Schaufenster verständlich. Die Münzpresse im [Ortschat](../src/data-orte-chat.js) gehört nach Hamburg.
 - **Greifswald, 26. April 2018, [20:07](https://youtu.be/3Bz2WAeyeXI?t=1207).** In Wieck wird aus gebeiztem Lachs beim Lesen der Karte geheizter Lachs. Ein Fisch auf einem Heizkörper könnte das auf der Speisetafel am Hafen zeigen.
-- **Gifhorn, 10. Mai 2018, [25:55](https://youtu.be/hwIbo9D8WAI?t=1555).** Auf dem Parkplatz des Supermarkts gibt es einen Parkplatz für Hunde. Davon erzählt bereits der [Ortschat](../src/data-orte-chat.js). Vor [La Famila](../src/world/kit/lafamila.js) könnte eine kleine Parkbucht mit Pfotenabdruck neben dem Einkaufswagen darauf anspielen.
+- **Gifhorn, 10. Mai 2018, [25:55](https://youtu.be/hwIbo9D8WAI?t=1555).** Auf dem Parkplatz des Supermarkts gibt es einen Parkplatz für Hunde. Davon erzählt bereits der [Ortschat](../src/data-orte-chat.js). Vor [La Famila](../src/world/kit/lafamila.js) gibt es deshalb jeden dritten Kalendertag bei der ersten Durchfahrt eine [kleine Bucht](../src/world/kit/hundeplatz.js) mit Pfotenabdruck und Napf. Die Gestaltung ist frei.
 
 Die Muschel aus Prora steht in der [Durchsage unter Binz](../src/data-orte-durchsagen.js), das Mainzer Schnabeltier in derselben Datei unter Mainz. Der Gruß vom Dachs und die Frage nach dem fehlenden Achtung in Greifswald gehören schon zu den [Durchsagen](../src/data.js). In Magdeburg kommen die Suche nach dem Lied und die Currywurst im [Ortschat](../src/data-orte-chat.js) vor. Die Szenen [aus Mainz-Kastel](https://youtu.be/RaxZ46YXOaU?t=12956) für die spätere Auswahl unter Wiesbaden prüfen.
 

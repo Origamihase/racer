@@ -412,13 +412,14 @@ export class Towns {
   andenken({ sec, key }) {
     if (sec.start || !squareOf(sec) || heute() === null) return;
     const ort = places[sec.place].key;
-    if (ort !== 'Berlin' && ort !== 'Graz') return;
+    if (ort !== 'Berlin' && ort !== 'Graz' && ort !== 'Gifhorn') return;
     if (!this.ersteDurchfahrt.has(ort)) this.ersteDurchfahrt.set(ort, key);
     if (this.ersteDurchfahrt.get(ort) !== key) return;
     const d = new Date(heute());
     const tag = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
     if (ort === 'Berlin' && tag % 2) return 'benchSofa';
     if (ort === 'Graz' && !(tag % 2)) return 'schirmstaender';
+    if (ort === 'Gifhorn' && tag % 3 === 0) return 'hundeplatz';
   }
 
   /** lay in Teilen; it.plan und it.group kommen zuletzt, wenn alles steht. */
@@ -426,7 +427,8 @@ export class Towns {
     const K = this.kit;
     const { sec } = it;
     yield* this.brunnenVorab(it);
-    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, this.andenken(it)));
+    const andenken = sec.kind === 'stadt' ? this.andenken(it) : undefined;
+    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, andenken));
     yield;
     const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr });
     this.stelle(it, plan, group);
@@ -447,7 +449,8 @@ export class Towns {
     // vor La Famila in Gifhorn (lafamila.js): der Pylon an der Straße und der Hausmeister
     const famila = laFamilaOf(sec);
     if (famila) {
-      it.famila = yield* laFamilaRaten(K, famila);
+      const markt = andenken === 'hundeplatz' && plan.items.find((i) => i.name === 'laFamila');
+      it.famila = yield* laFamilaRaten(K, famila, markt);
       group.add(it.famila.group);
     }
   }
