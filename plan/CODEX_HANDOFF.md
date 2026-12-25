@@ -1,5 +1,29 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 15 am 25.12.2026
+
+Auf [#493](https://github.com/Origamihase/racer/pull/493) bei `e9fdf27b`. Drei Stücke der Durchsicht 2.4 aus #474, zusammen in `5b4ab125`.
+
+### Kamera im Abspann
+
+[Nachstellung](https://github.com/Origamihase/racer/issues/305#issuecomment-8059203359) und [Gegenproben](https://github.com/Origamihase/racer/issues/305#issuecomment-8059327543). Die Kamera konnte beim Ausrollen über den Inselrand schwenken. Sie prüfte nur den augenblicklichen Ort der Insel. In `91edbdc1` zählt der ganze Weg des Randes während der 2,4 Sekunden Vorausschau. Bei hohem Tempo kommen die Plätze entsprechend früher in die Rechnung. Wenn der Platz zwischen Insel und Bordstein für den üblichen Schwenk zu schmal ist, macht die Kamera einen kürzeren Bogen. Die Kameras der Sendungen bleiben unverändert.
+
+`inselabstand` lässt den Tesla in Bensheim, Bad Godesberg und Enschede aus 50, 80 und 160 km/h ausrollen. Vorher 16 von 16 Fällen unter dem vorgesehenen Abstand. Jetzt 9.200 Bilder bei 20/30/60/120 Hz mit mindestens 50 cm Abstand und höchstens 0,68 rad/s. Die Kamera bewegt sich auch an den engen Stellen. Zusätzlich 2.706 Fahrten mit Gegenverkehr in 22 Orten, 1.921 Begegnungen, kein Treffer. In der Probe aus 80 km/h fuhr die Kamera zuvor in 237 von 902 Fällen über den Inselrand.
+
+### Ärmelsaum und Kamerahalter
+
+[Messungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8059245556). In `ec1d8149` folgen drei Reihen dem bisherigen Profil. Die Schattierung endet 1,8 mm von der Saummitte, zuvor lag der nächste Punkt 4 mm entfernt. Die hellen Stiche bleiben an ihrem Platz. 144 Dreiecke mehr je Ärmel ohne weiteren Zeichenaufruf. `aermelsaum` prüft die ganze Runde bei zwei Ärmellängen.
+
+In `8c6ea081` sitzt ein gerader Zapfen mit abgerundeten Enden zwischen Action-Cam und Kugelgelenk. Die bisherige Biegung war enger als der Radius des 4,28 mm kurzen Stücks. `kamerahalter` fand zwölf umgeklappte Dreiecke im Inneren, jetzt sind alle 11.092 geprüften Flächen in Ordnung. Am Halter 96 Dreiecke weniger. In der Nahaufnahme ändert sich nur die Unterkante des Gelenks. Im Cockpit bei 832 × 468 am Tag 38 und nachts 40 Pixel am Gelenk.
+
+### Prüfung und offene Punkte
+
+Build und Lint. Die drei neuen Prüfstände `inselabstand`, `aermelsaum` und `kamerahalter` einzeln mit Rüttel 1/2/3. Zusätzlich unter anderem `orbit`, `gegenverkehr`, `blick`, `kamera`, `sicht`, `winken2`, `polster` und `shadermuster`. Die vollständige Rüttel-Probe läuft im gemeinsamen PR. Die NPC-KI mit `verkehrski` gesondert geprüft.
+
+In Chromium dieselbe Fahrt am Tag und nachts aus dem Wagen und von oben. Beide Drohnenbilder vor und nach den Änderungen bytegleich. Die Nahaufnahmen von Ärmel und Halter stimmen jeweils mit dem Einzelzweig überein. Im Abspann in Bad Godesberg bei 80 km/h aus 32 m vor dem Halt nach 76 Schritten à 1/30 s gemessen. Der Kameraabstand zum Rand wechselt von 86 cm innerhalb auf 1,98 m außerhalb, bei gleicher Wagenposition.
+
+Die [Modellbefunde zu Mimik und Stoffglanz](https://github.com/Origamihase/racer/issues/305#issuecomment-8059379654) und die [fernen Fenster](https://github.com/Origamihase/racer/issues/305#issuecomment-8056012721) bleiben für weitere Arbeiten offen.
+
 ## Gemeinsamer Lauf 14 am 25.12.2026
 
 Auf [#492](https://github.com/Origamihase/racer/pull/492) bei `2d48654a`. Die drei Stücke für das Cockpit aus #474 stehen zusammen in `b27f8cbf`.
