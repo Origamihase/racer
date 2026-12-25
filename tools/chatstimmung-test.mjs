@@ -78,15 +78,18 @@ const city = createCityKit(W);
 const durchfahrt = (p, l = townLen(p.pop)) => ({ kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + l, spotS: 1000 + Math.round(l * 0.6) });
 const ortsplan = (sec) => townPlan(city, sec, 'winter');
 
-const wette = (nr, dazu) => ({ ...KG_WETTEN.find((w) => w.nr === nr), ...dazu });
+const wette = (nr) => KG_WETTEN.find((w) => w.nr === nr);
 // (drueckt: startet und zieht jede halbe Sekunde einmal; eilig: … vom ersten Bild an fünfmal in der Sekunde)
-const kaugummi = (w, { drueckt = false, eilig = false } = {}) => ({
+const kaugummi = (w, { drueckt = false, eilig = false, gewinnt = null } = {}) => ({
   start: (g) => {
     g.money = 100;
     g.kaugummi.wettenFor = () => [w];
-    return g.kaugummi.start(automat);
+    const R = g.kaugummi.start(automat);
+    if (gewinnt !== null) R.folge = Array.from({ length: 20 }, (_, i) => [gewinnt && i % 2 === 0 ? 'weiss' : 'blau']);
+    return R;
   },
   tick: (g, i) => {
+    if ((drueckt || eilig) && g.kaugummi.run?.phase === 'angebot') g.kaugummi.tippe('ja');
     if (drueckt && i % 15 === 0 && ['angebot', 'ziehen'].includes(g.kaugummi.run?.phase)) g.kaugummi.press();
     if (eilig && i % 6 === 0 && g.kaugummi.run) g.kaugummi.press();
   },
@@ -102,8 +105,8 @@ const SZENEN = {
     anlass: 'brunnenTV', rand: 'BrunnenTV', jubel: JUBEL.brunnen,
   },
   // (neun Ziehungen, ohne die Uhr der vierten Wette, damit der Ausgang feststeht)
-  'Automaten-TV, Wette gewonnen': kaugummi(wette(4, { secs: undefined, frist: 4, ja: (z) => z.n >= 9, nein: () => false }), { drueckt: true }),
-  'Automaten-TV, Wette verloren': kaugummi(wette(4, { secs: undefined, frist: 4, ja: () => false, nein: (z) => z.n >= 9 }), { drueckt: true }),
+  'Automaten-TV, Wette gewonnen': kaugummi(wette(4), { drueckt: true, gewinnt: true }),
+  'Automaten-TV, Wette verloren': kaugummi(wette(4), { drueckt: true, gewinnt: false }),
   'Automaten-TV, niemand drückt': kaugummi(wette(4)),
   'Automaten-TV, eine einzige Ziehung': kaugummi(wette(1)),
   // (Codex, 24.12.2026: Nach gut zwei Sekunden war alles entschieden, und danach kam noch „Ganz schnell Automatenrunde!“)

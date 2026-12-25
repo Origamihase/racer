@@ -13,6 +13,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
 import { AUTOMAT, KAMMER, BALL } from '../world/xxl/kaugummi.js';
+import { mischeKugeln } from '../game/kaugummivorrat.js';
 import { gum, capsule } from './kugelbild.js';
 
 /** Maße im Rahmen einer Kammer (Mitte der Kammer bei x = 0, Unterkante des Gehäuses bei y = 0, Front bei z = d/2). */
@@ -66,16 +67,24 @@ export function farbeAus(farben, r) {
 
 const caps0 = (k) => k === 'glibber' || k === 'spielzeug';
 
-/** Inhalt eines Fensters: dicht gepackte Kugeln oder Kapseln bis knapp unter die Oberkante, dahinter dunkles Innenblech. */
-function drawWindow(ctx, kind, [x0, y0, w, h]) {
-  const K = KAMMER[kind];
-  const rnd = rng(31 + KINDS.indexOf(kind) * 97);
+// Im Sichtfenster ist derselbe Vorrat wie auf der Tafel. Seine Anordnung verrät
+// nichts über die nächste Kugel. Das Glas ist am Gehäuse fast doppelt so hoch wie breit.
+function bunteKammer(ctx, x0, y0, w, h, rnd) {
+  const kugeln = mischeKugeln(rnd);
+  const r = w / 10.8;
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(x0, y0, w, h);
-  ctx.clip();
-  ctx.fillStyle = caps0(kind) ? '#5d5a55' : '#3a3530';
-  ctx.fillRect(x0, y0, w, h);
+  ctx.translate(x0, y0);
+  ctx.scale(1, h / (1.8 * w));
+  for (const [i, f] of kugeln.entries()) {
+    const reihe = Math.floor(i / 5);
+    const x = r * (1.08 + 2 * (i % 5) + 0.62 * (reihe % 2) + 0.12 * rnd());
+    const y = r * (18.35 - 1.86 * reihe + 0.06 * rnd());
+    gum(ctx, x, y, r, BALL[f]);
+  }
+  ctx.restore();
+}
+
+function uebrigeKammer(ctx, kind, K, x0, y0, w, h, rnd) {
   const caps = kind === 'glibber' || kind === 'spielzeug';
   const r = caps ? 25 : 14;
   // gefüllt bis top (von oben gemessen), Reihen von unten, versetzt, mit etwas Unordnung
@@ -99,6 +108,20 @@ function drawWindow(ctx, kind, [x0, y0, w, h]) {
     if (caps) capsule(ctx, x, y, r, BALL[f], kind === 'glibber' ? 'hand' : f, rnd);
     else gum(ctx, x, y, r, BALL[f]);
   }
+}
+
+/** Inhalt eines Fensters: dicht gepackte Kugeln oder Kapseln bis knapp unter die Oberkante, dahinter dunkles Innenblech. */
+function drawWindow(ctx, kind, [x0, y0, w, h]) {
+  const K = KAMMER[kind];
+  const rnd = rng(31 + KINDS.indexOf(kind) * 97);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x0, y0, w, h);
+  ctx.clip();
+  ctx.fillStyle = caps0(kind) ? '#5d5a55' : '#3a3530';
+  ctx.fillRect(x0, y0, w, h);
+  if (kind === 'bunt') bunteKammer(ctx, x0, y0, w, h, rnd);
+  else uebrigeKammer(ctx, kind, K, x0, y0, w, h, rnd);
   // Glas: Spiegelung in einem schrägen Streifen, Rand dunkler
   const g = ctx.createLinearGradient(x0, y0, x0 + w, y0 + h);
   g.addColorStop(0, 'rgba(255,255,255,0.0)');

@@ -119,7 +119,7 @@ export function controlRows() {
     one('megafon', 'Megafon', 'Eine Durchsage – wer vor dir fährt, macht Platz.'),
     { ...one('aktion', 'Aktion', 'Laden, BrunnenTV, Kaugummi oder Einparken. Neben der freien Parklücke im Ort anhalten und drücken. Der Wagen parkt selbst ein und aus.'), touch: [touchOf('einparken')] },
     vorOrt('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen auf dem Weg anhalten und die Aktionstaste drücken.'),
-    vorOrt('kaugummi', 'Kaugummiautomat', `Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann diese Taste. Mit ihr ziehst du auch, was gerade über dem Loch liegt.`),
+    vorOrt('kaugummi', 'Kaugummiautomat', `Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann diese Taste. Links für Ja, rechts für Nein. Danach kurbelst du mit dieser Taste schneller.`),
     { ...vorOrt('ladestopp', 'Laden', 'Neben einer Ladesäule oder Bucht: gleich hier laden. Bei niedrigem Akku einen Stopp einplanen. Die eigene Ladetaste plant auch bei vollem Akku.'), touch: [touchOf('ladestopp'), touchOf('laden')] },
     one('camera', 'Kamera: Cockpit oder Drohne'),
     one('wiper', 'Scheibenwischer von Hand'),

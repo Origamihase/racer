@@ -290,15 +290,11 @@ export class Audio {
 
   /**
    * Mini Adam dreht den Griff (der Besitzer, 17.12.2026: „mir wäre lieber, wenn man Mini Adam hört, wie er beim Automaten
-   * dreht“): ein Zahn der Ratsche, mit dem das nächste Fach über das Loch rückt. was: 'voll', 'ziel' – ein gesuchtes, heller
-   * und mit einem kleinen „Ding“ –, 'leer' – dumpf.
+   * dreht“). Jeder Zahn der Ratsche klingt gleich. Ein Treffer klingt erst bei der Ausgabe.
    */
-  kgRaste(was = 'voll') {
-    const ziel = was === 'ziel';
-    const leer = was === 'leer';
-    this.noiseBurst(0.024, leer ? 0.16 : 0.24, { type: 'bandpass', freq: ziel ? 2500 : leer ? 900 : 1800, q: 3 });
-    this.tone(ziel ? 980 : leer ? 300 : 720, 0.03, 'square', 0.026, 0, ziel ? 860 : leer ? 240 : 540);
-    if (ziel) this.tone(1568, 0.09, 'sine', 0.05);
+  kgRaste() {
+    this.noiseBurst(0.024, 0.24, { type: 'bandpass', freq: 1800, q: 3 });
+    this.tone(720, 0.03, 'square', 0.026, 0, 540);
   }
 
   /** … und hält ihn an: Die Scheibe fällt mit einem satten Klack-Klonk in die Raste. */
@@ -313,28 +309,6 @@ export class Audio {
     const f = 523.25 * 2 ** Math.min(1, Math.max(0, +q || 0));
     this.tone(f, 0.12, 'triangle', 0.075);
     this.tone(f * 1.5, 0.22, 'sine', 0.05, 0.06);
-  }
-
-  /** Zu früh, zu spät oder daneben: ein kurzes dumpfes „Bup“, gleich mit dem Druck. */
-  kgDaneben() {
-    this.tone(208, 0.15, 'triangle', 0.1, 0, 156);
-    this.noiseBurst(0.04, 0.06, { type: 'lowpass', freq: 420 });
-  }
-
-  /** Die Deckel über den Fächern gehen auf oder zu: ein Blechgeklapper rundherum, zu mit einem Schlag am Ende. */
-  kgDeckel(auf = false) {
-    for (let i = 0; i < 6; i++) {
-      const f = auf ? 1500 + i * 170 : 2350 - i * 170;
-      this.noiseBurst(0.028, 0.14, { type: 'bandpass', freq: f, q: 4, when: i * 0.038 });
-      this.tone(f * 0.42, 0.03, 'square', 0.014, i * 0.038);
-    }
-    if (!auf) this.noiseBurst(0.08, 0.26, { type: 'lowpass', freq: 640, q: 1.6, when: 0.24 });
-  }
-
-  /** Die Uhr tickt in den letzten Sekunden, vor der allerletzten höher. */
-  kgUhr(letzte = false) {
-    this.tone(letzte ? 1760 : 1319, 0.06, 'square', 0.03);
-    this.noiseBurst(0.015, 0.05, { type: 'highpass', freq: 3000 });
   }
 
   /**

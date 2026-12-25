@@ -428,7 +428,8 @@ for (const t of TOUCH_BUTTONS) {
 const aktionBtn = touchBtn.aktion;
 // Steuerung in der Runde am Kaugummiautomaten: eine Taste zum Ziehen, die Hupe tut dasselbe (der Wagen steht). Auch ein Klick
 // auf die Tafel neben Mini Adam zählt (auf Touch ist das ganze Bild die Taste: ui/touch.js tipp).
-const KG_CTL = { ...STOP_CTL, kaugummi: false };
+const KG_CTL = { ...STOP_CTL, kaugummi: false, farbtipp: null };
+ui.automatentafel.onTipp = (antwort) => input.pressed.add(antwort === 'ja' ? 'left' : 'right');
 ui.automatentafel.onDruck = () => input.pressed.add('kaugummi');
 app.appendChild(touchEl);
 const touch = new TouchControls(touchEl, input);
@@ -1332,6 +1333,9 @@ function step(dt, { render = true, t } = {}) {
           showTip(ui, null);
           (game.markt.run ? mkBegin : kgBegin)(game.automat);
         }
+        // Auch vor der Frage verbrauchen, damit eine gehaltene Lenktaste nicht als Tipp zählt.
+        const ja = input.take('left'), nein = input.take('right');
+        KG_CTL.farbtipp = game.kaugummi.run?.phase === 'angebot' && ja !== nein ? (ja ? 'ja' : 'nein') : null;
         KG_CTL.device = input.lastDevice;
         KG_CTL.horn = input.take('horn') && !game.markt.run;
         KG_CTL.kaugummi = [input.take('kaugummi'), input.take('brunnen'), input.take('aktion')].some(Boolean) && !game.markt.run;
@@ -1695,6 +1699,7 @@ function step(dt, { render = true, t } = {}) {
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
   document.body.classList.toggle('playing', state === 'drive' && !paused);
   // (in BrunnenTV tun nur Pause und Hupe etwas, am Kaugummiautomaten ist das ganze Bild die Taste, sonst nur die Pause)
+  touch.tipp.hidden = game.kaugummi.run?.phase !== 'ziehen';
   touch.szene(tvRun.on ? 'folge' : kgRun.on ? 'szene-automat' : stopRun.on || mkRun.on ? 'szene-halt' : '');
   // (ohne Pause – nach „Weiter“, Neustart, Ende aus der Pause – laufen die angehaltenen Bewegungen des HUD weiter: R52-P1)
   if (!paused) ui.anhalten(false);

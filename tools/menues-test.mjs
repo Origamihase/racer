@@ -150,6 +150,16 @@ for (const device of ['keyboard', 'gamepad']) {
   input.poll((t += 16));
   ok(input.throttle === 1, 'RT gibt keinen Strom');
   buttons[PAD_DRIVE.gas[0]].value = 0;
+  // Die Farbwette verwertet genau eine frische Kante, nie das Halten einer Richtung.
+  for (const dir of ['left', 'right']) {
+    buttons[PAD_DRIVE[dir]].pressed = true;
+    input.poll((t += 16));
+    ok(input.take(dir), 'Steuerkreuz ' + dir + ' fehlt beim Tipp');
+    input.poll((t += 16));
+    ok(!input.take(dir), 'Steuerkreuz ' + dir + ' löst beim Halten noch einmal aus');
+    buttons[PAD_DRIVE[dir]].pressed = false;
+    input.poll((t += 16));
+  }
   // Steuerkreuz gehalten, dann das Pad getrennt: die Lenkung lässt los (es kommt kein Loslassen mehr vom Pad)
   buttons[PAD_DRIVE.left].pressed = true;
   input.poll((t += 16));

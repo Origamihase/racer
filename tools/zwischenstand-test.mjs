@@ -7,7 +7,7 @@
 // startRun) zählt das mit.
 // node tools/zwischenstand-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { automatIn, spieler } from './lib/kaugummirunde.mjs';
+import { automatIn } from './lib/kaugummirunde.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -70,7 +70,7 @@ for (const [i, dk] of ['zuegig', 'mittel', 'gemuetlich'].entries()) {
 const automaten = ['Alsfeld', 'Gifhorn', 'Borken (Hessen)'].map(automatIn);
 let ziehungen = 0;
 let entschieden = 0;
-// (Dreißig Ziehungen eines geübten Spielers, reihum aus allen Wetten, mitten in der ersten bis vierten; und weitere, bis drei
+// (Dreißig Ziehungen mit Ja oder Nein, reihum aus allen Wetten, mitten in der ersten bis vierten; und weitere, bis drei
 // davon beim Ende die Wette entscheiden)
 for (let seed = 1; seed <= 30 || (seed <= 90 && entschieden < 3); seed++) {
   const { sec, a } = automaten[seed % 3];
@@ -81,13 +81,12 @@ for (let seed = 1; seed <= 30 || (seed <= 90 && entschieden < 3); seed++) {
   g.kaugummi.done = new WeakSet();
   g.kaugummi.naechsteWette = (liste) => liste[Math.floor(seed / 3) % liste.length];
   g.kaugummi.start({ a, sec });
-  const drueckt = spieler(g.kaugummi, 'geuebt', seed);
   let mitten = false;
   for (let t = 0; t < 120 && g.automat && !mitten; t += 1 / 30) {
-    if (drueckt(g.t, 1 / 30)) g.kaugummi.press();
+    if (g.kaugummi.run?.phase === 'angebot') g.kaugummi.tippe(seed % 2 ? 'ja' : 'nein');
     sim.step(1 / 30);
     const R = g.kaugummi.run;
-    const c = R?.phase === 'ziehen' && R.pulls >= Math.min(R.w.n, 1 + (seed % 4)) ? R.faellt[0] : null;
+    const c = R?.phase === 'ziehen' && R.faellt?.i >= Math.min(R.w.n, 1 + (seed % 4)) ? R.faellt : null;
     mitten = !!c && g.t - c.t0 > c.dur / 2;
   }
   if (!mitten) continue;

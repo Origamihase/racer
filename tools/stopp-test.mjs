@@ -1818,7 +1818,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
     const stopSrc = readFileSync(new URL('../src/scenes/stop.js', import.meta.url), 'utf8');
     ok(/export const STOP_CTL = \{[^}]*ladestopp: false/.test(stopSrc), 'STOP_CTL: ladestopp ist nicht false');
-    ok(/const KG_CTL = \{ \.\.\.STOP_CTL, kaugummi: false \}/.test(main), 'KG_CTL: nicht mehr STOP_CTL ohne L');
+    ok(/const KG_CTL = \{ \.\.\.STOP_CTL, kaugummi: false, farbtipp: null \}/.test(main), 'KG_CTL: nicht mehr STOP_CTL ohne L');
     ok(!/(STOP|KG)_CTL\.ladestopp\s*=/.test(main), 'main.js setzt L in STOP_CTL oder KG_CTL');
     const szenen = [...main.matchAll(/game\.update\(dt, (\w+), camera\)/g)].map((x) => x[1]);
     ok(szenen.join() === 'STOP_CTL,STOP_CTL,KG_CTL,ctl', `game.update in main.js mit ${szenen.join()} (neue Szene? stopOffer prüfen)`);

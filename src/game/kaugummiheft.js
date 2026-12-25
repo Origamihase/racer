@@ -13,7 +13,7 @@ export function heftOf(save) {
 /**
  * Das Kaugummi-Heft aus dem Speicher: z Ziehungen, s Scambetrüge, r Runden, w gewonnene Wetten, d doppelte Ziehungen,
  * f Zähler je „Kammer:Farbe“, o Ziehungen je Ort (Schlüssel der Karte), v gespielte und g geschaffte Runden je Wette
- * (Nummer aus kaugummiwetten.js). Was keine Zahl ist, fällt weg.
+ * (Nummer aus Dillich oder Kennung der Farbwette aus kaugummiwetten.js). Was keine Zahl ist, fällt weg.
  */
 export function cleanHeft(raw) {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
