@@ -59,7 +59,7 @@ for (const [i, p] of places.entries()) {
   for (const [j, gewicht] of nachbarn[i]) if (gewicht === 1024 && j > i) ok(ladenOf(places[j]) !== laden || (fest && LADEN_ORTE[places[j].key]), `${p.key} und ${places[j].key} haben beide ${art.ein}`);
 }
 // (am Meer liegen nur gut dreißig Orte, dort teilt sich der Andenkenstand mit allen anderen)
-ok(places.length === 427 && Object.entries(zahl).every(([art, n]) => n >= (LADEN_ARTEN[art].kueste ? 5 : 25)), `${places.length} Orte: ${JSON.stringify(zahl)}`);
+ok(places.length === 427 && Object.entries(zahl).every(([art, n]) => art === 'laFamila' ? n === 1 : n >= (LADEN_ARTEN[art].kueste ? 5 : 25)), `${places.length} Orte: ${JSON.stringify(zahl)}`);
 
 // --- 2. bis 4. jeder Ort ---------------------------------------------------------------------------------------------
 const enge = { hinein: Infinity, hinaus: Infinity };

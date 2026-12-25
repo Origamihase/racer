@@ -78,9 +78,8 @@ const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
     else ok(!e.ort || (LADEN_ORTE[e.ort]?.laden === e.laden && LADEN_ORTE[e.ort].t.includes(e.t)), `„${e.t}“: An der Parklücke in ${e.ort} gibt es das nicht`);
   }
   for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
-    // (die beiden Stände, die es nur an der Parklücke gibt, haben fast überall dasselbe: einen Magneten und die Tüte, in der
-    // jedes Mal etwas anderes ist)
-    const n = EINKAEUFE.filter((e) => e.laden === laden && (laden === 'weihnachtsmarkt' || !e.ort)).length;
+    // Bei La Famila in Gifhorn und auf dem Weihnachtsmarkt kann das ganze Sortiment ortsgebunden sein.
+    const n = EINKAEUFE.filter((e) => e.laden === laden && (laden === 'weihnachtsmarkt' || laden === 'laFamila' || !e.ort)).length;
     ok(n >= (BAUKASTEN.includes(laden) ? 3 : 1) && lo > 0 && hi > lo && /^(im|in|am|an|beim|bei) /.test(wo), `${laden}: ${n} Dinge ${wo} für ${lo} bis ${hi} €`);
   }
   ok(SCAMTUETE.length >= 12, `in den Scambetrugstüten sind nur ${SCAMTUETE.length} verschiedene Dinge`);
@@ -246,7 +245,7 @@ try {
   }
   for (const laden of Object.keys(LADEN_ARTEN)) {
     const dinge = ladenDinge(laden, 'Hanau');
-    ok(dinge.length > 0 && dinge.every((e) => e.laden === laden && !e.ort), `${laden}: In Hanau gibt es ${dinge.map((e) => e.t).join(', ') || 'nichts'}`);
+    ok((laden === 'laFamila' ? dinge.length === 0 : dinge.length > 0) && dinge.every((e) => e.laden === laden && !e.ort), `${laden}: In Hanau gibt es ${dinge.map((e) => e.t).join(', ') || 'nichts'}`);
   }
   // die Läden am Straßenrand, im Vorbeigehen. Was es nur in Berlin gab, gibt es in Hanau nicht, und in Berlin nur das
   for (const [laden, key] of EINKAEUFE.filter((e) => e.ort && BAUKASTEN.includes(e.laden)).map((e) => [e.laden, e.ort])) {

@@ -89,7 +89,7 @@ const ort = (key) => {
 const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
 {
   const arten = Object.keys(LADEN_ARTEN);
-  ok(arten.every((art) => LAEDEN[art] && ladenDinge(art, '').length) && imLaden.every((e) => arten.includes(e.laden)) && new Set(imLaden.map((e) => e.t)).size === Object.keys(LADEN_SZENE).length,
+  ok(arten.every((art) => LAEDEN[art] && ladenDinge(art, art === 'laFamila' ? 'Gifhorn' : '').length) && imLaden.every((e) => arten.includes(e.laden)) && new Set(imLaden.map((e) => e.t)).size === Object.keys(LADEN_SZENE).length,
     `${imLaden.length} Einkäufe in ${arten.length} Läden, ${Object.keys(LADEN_SZENE).length} Szenen`);
   for (const e of imLaden) {
     const szene = LADEN_SZENE[e.t];

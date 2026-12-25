@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { FAR_LAYER } from '../farshadow.js';
 import { PAL, BACKSTEINE, REET } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
-import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
+import { GRUNDFELDER, MARKT_FELD, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
 import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
@@ -585,7 +585,7 @@ const drawers = new Map();
     drawers.set(key, draw);
     x += w;
   }
-  for (const [key, cx, cy, w, h, draw] of [...ATLAS_FIXED, ...SCHILD_FELDER]) {
+  for (const [key, cx, cy, w, h, draw] of [...ATLAS_FIXED, MARKT_FELD, ...SCHILD_FELDER]) {
     cells.set(key, { x: cx + PAD, y: cy + PAD, w: w - 2 * PAD, h: h - 2 * PAD });
     drawers.set(key, draw);
   }

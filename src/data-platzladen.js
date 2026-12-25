@@ -16,6 +16,7 @@ import { GESCHAEFT, SCHLIMMER } from './data-weihnachtsmarkt.js';
  * verkehrt herum da.
  */
 export const LADEN_ARTEN = {
+  laFamila: { ein: 'La Famila', name: 'La Famila', teil: 0 },
   shopBakery: { ein: 'eine Bäckerei', name: 'Bäckerei', teil: 3 },
   shopIce: { ein: 'eine Eisdiele', name: 'Eisdiele', teil: 2 },
   shopCafe: { ein: 'ein Café', name: 'Café', teil: 2 },
@@ -42,7 +43,8 @@ export const LADEN_ORTE = {
   Bludenz: { laden: 'shopBakery', t: ['eine Tüte Kekse'] },
   Weingarten: { laden: 'shopBakery', t: ['ein Lebkuchenherz'] },
   Darmstadt: { laden: 'shopIce', t: ['einmal Himmelblau'] },
-  Gifhorn: { laden: 'shopIce', t: ['zwei Kugeln Eis'] },
+  // Der erste Eintrag ist der Kauf von damals, den das Studio nennt. Die Karte kennt der Chat aus New York.
+  Gifhorn: { laden: 'laFamila', ersetzt: 'shopIce', t: ['einen kostenfreien Einkaufswagen', 'eine Guthabenkarte'] },
   Augsburg: { laden: 'shopIce', t: ['eine Zuckerwatte'] },
   // (dort kaufte er auch Verkehrsschilder, Seifenblasen und ein Pizza-Eis, aber Bananensaft ist Bananensaft)
   Buxtehude: { laden: 'shopCafe', t: ['eine Menge Bananensaft'] },
@@ -92,6 +94,14 @@ const GEWISSEN = '… irgendwas muss ich doch jetzt kaufen. Mein Gewissen.'; // 
  * hat (SCAMTUETE).
  */
 export const LADEN_SZENE = {
+  'einen kostenfreien Einkaufswagen': {
+    ding: 'einkaufswagen', rede: [['adam', 'Ich würde wahnsinnig gerne jemandem einen Einkaufswagen abkaufen …', 'chat'], ['adam', 'Hallo, ich kaufe Ihnen den ab.']],
+    dazu: 'Ich habe jetzt noch einen Euro übrig.', q: 'XsAC2aZgJEk?t=3669 hsQVikM5sw8?t=304 hsQVikM5sw8?t=275 XsAC2aZgJEk?t=3593',
+  },
+  'eine Guthabenkarte': {
+    ding: 'guthabenkarte', rede: [['adam', 'Kann ich mit … Guthabenkarte bezahlen?'], ['adam', 'Ich nehme die Kreditkarte.']],
+    dazu: '… alles, was man braucht, um irgendwas zu kaufen.', q: 'kXXd296H_pE?t=275 XsAC2aZgJEk?t=2881',
+  },
   // --- Bäckerei
   'einen Tortenboden': {
     ding: 'tortenboden', rede: [['adam', '… ich soll den Tortenboden ganz links nehmen. Was kostet der?'], ['stand', 'Vier fünfzig.']], dazu: 'Kann man den so pur essen?',
@@ -235,6 +245,6 @@ export const LADEN_STUDIO = {
   ],
   hier: [
     'Hier ging es schon mal um {t}! Rechts am Brunnen ist {ein}, davor ist eine Parklücke frei.',
-    'Mitleidskauf! Hier ging es schon mal um {t}. Rechts hinter dem Brunnen ist noch eine Parklücke frei.',
+    'Mitleidskauf! Hier ging es schon mal um {t}. Rechts hinter dem Brunnen ist eine Parklücke frei.',
   ],
 };

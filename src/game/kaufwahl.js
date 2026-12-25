@@ -24,10 +24,10 @@ export class Kaufwahl {
     return liste;
   }
 
-  // Der tatsächliche Kauf von damals steht zur Wahl und gewinnt im Mittel jedes zweite Mal.
+  // Der erste Eintrag ist der damalige Kauf am Ort. Er steht zur Wahl und gewinnt im Mittel jedes zweite Mal.
   // Der Stapel des Ladens bestimmt weiterhin den Gewinner innerhalb der passenden Gruppe.
   plane(dinge, damals, ziehe) {
-    const hier = dinge.find((e) => damals?.includes(e.t));
+    const hier = dinge.find((e) => e.t === damals?.[0]);
     const lokal = hier && this.rnd() < 0.5;
     const what = ziehe((e) => dinge.includes(e) && (!hier || (e === hier) === lokal));
     const auswahl = [what];
