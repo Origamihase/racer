@@ -408,6 +408,12 @@ const sig = { trips: 0, km: 0, forks: 0, said: 0, boards: 0, parks: 0, tables: 0
           }
           for (const dd of BEACON_D) ok(list.some((e) => e.kind === 'bake' && e.fork === f.id && Math.abs(e.s - (f.s - dd)) < 1e-6), `keine Bake ${dd} m vor ${g.title}`);
           ok(list.some((e) => (f.forced ? e.kind === 'ende' : e.kind === 'ausfahrt') && e.fork === f.id), `keine Tafel ${f.forced ? 'Ende der Autobahn' : 'Ausfahrt'} an ${g.title}`);
+          // Der Pfeil gehört zum Abschnitt vor der Gabelung, steht aber schon hinter ihr.
+          const pfeil = list.find((e) => e.kind === 'ausfahrt');
+          if (pfeil) {
+            const hier = signsAlong(trip, trip.cur, pfeil.s, pfeil.s, { tables: false });
+            ok(hier.some((e) => e.key === pfeil.key), `Ausfahrt bei ${pfeil.s}: signsAlong findet den Pfeil nicht`);
+          }
         }
         if (g.type === 'exit' && !g.far && g.fork) {
           // sagt das Navi „in 1000 m …“, steht genau dort (±2,5 m, halber Schritt) der Vorwegweiser mit diesem Titel
@@ -458,6 +464,10 @@ const sig = { trips: 0, km: 0, forks: 0, said: 0, boards: 0, parks: 0, tables: 0
           tablesDone.add(e.key);
           if (e.kind === 'tafel') {
             sig.tables++;
+            // Das Ergebnis darf nicht davon abhängen, ob der Abschnitt schon mit Tafeln abgefragt wurde.
+            const ohne = sectionSigns(trip, trip.cur.sections, sec, [], { tables: false });
+            ok(!ohne.some((r) => r.kind === 'tafel'), `Trotz tables:false eine Entfernungstafel bei ${e.s}`);
+            ok(sectionSigns(trip, trip.cur.sections, sec, []).some((r) => r.key === e.key), `Entfernungstafel bei ${e.s} nach tables:false verloren`);
             checkTable(trip, e.rows, `bei s=${e.s.toFixed(0)}`);
           } else if (e.kind === 'ort' || e.kind === 'ortsende') {
             sig.towns++;

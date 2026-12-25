@@ -437,6 +437,41 @@ let orte;
   dauer('BrunnenTV', t0);
 }
 
+// Vom Zubringer in den Startort. Der Nachschub kann wenige Meter vor dem Ortsschild einsetzen.
+// Die erste Ziehung legt die Entfernung fest, danach kommt immer derselbe zügige Fahrer.
+// Weiter draußen soll er sein Landstraßentempo behalten und erst vor dem Ort sanft bremsen.
+{
+  const ort = ORT('Teplice');
+  const T = new Trip();
+  T.reset(G.places[ort].node, ort);
+  const schild = T.cur.sections.find((s) => s.start).s1;
+  for (const hz of [30, 60, 120]) for (const ab of [1, 9, 55, 120]) {
+    const [lo, hi] = GEGEN.spawn;
+    const p = { s: schild + ab - 455, x: 9, speed: 0, v: 0, len: 4.69, w: 1.85 };
+    T.update(p.s, p.x);
+    const name = `Teplice (${hz} Hz, ${ab} m vor dem Ort)`;
+    let erster = true;
+    const g = new Gegenverkehr(null, { make, rnd: () => {
+      if (!erster) return 0.9;
+      erster = false;
+      return (455 - lo) / (hi - lo);
+    } });
+    const sh = T.shears();
+    g.update(1 / hz, T, p, sh);
+    const c = g.cars[0];
+    ok(c?.sec.kind === 'zub' && Math.abs(c.sPrev - schild - ab) < 1e-6, `${name}: Der Wagen fehlt am richtigen Startpunkt`);
+    if (!c) continue;
+    if (ab === 120) ok(c.speed > 90 * KMH, `${name}: Schon weit vor dem Ort nur ${f1(c.speed / KMH)} km/h`);
+    let brems = -c.acc;
+    for (let i = 1; i < 12 * hz && c.s >= schild; i++) {
+      g.update(1 / hz, T, p, sh, i / hz);
+      brems = Math.max(brems, -c.acc);
+    }
+    ok(g.cars.includes(c) && c.s < schild && c.speed <= 50 * KMH + 1e-6, `${name}: bei ${f1(c.s - schild)} m noch ${f1(c.speed / KMH)} km/h`);
+    ok(brems <= GEGEN.ease + 0.1, `${name}: bremst mit ${f1(brems)} m/s²`);
+  }
+}
+
 if (fails) {
   console.error(`${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);

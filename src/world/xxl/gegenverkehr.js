@@ -96,6 +96,18 @@ export function twoWay(sec) {
   return null;
 }
 
+// Wunschtempo auch beim ersten Einsetzen auf den verbleibenden Bremsweg begrenzen. Ein Wagen kann auf
+// dem Zubringer nur wenige Meter vor dem Ort auftauchen. Selbst eine Vollbremsung käme dann zu spät.
+function streckenTempo(path, sec, s, pace) {
+  const kind = twoWay(sec) || 'stadt';
+  const [a, b] = GEGEN.speed[kind];
+  const v = (a + (b - a) * pace) * KMH;
+  if (kind !== 'land' || twoWay(path.sections[path.sections.indexOf(sec) - 1]) !== 'stadt') return v;
+  const [p, q] = GEGEN.speed.stadt;
+  const vS = (p + (q - p) * pace) * KMH;
+  return Math.min(v, Math.sqrt(vS * vS + 2 * GEGEN.ease * Math.max(0, s - sec.s0 - 2)));
+}
+
 /** Mitte der Gegenspur eines Abschnitts (Rahmenkoordinate x). */
 export function oncomingX(sec) {
   const P = PROFILES[sec.profile];
@@ -268,7 +280,6 @@ export class Gegenverkehr {
     const rnd = this.rnd;
     const k = pickW(GEGEN.kinds[kind], rnd);
     const v = this.acquire(k);
-    const [a, b] = GEGEN.speed[kind];
     const pace = rnd();
     // m: Neigung seiner Bahn (bahn), rad: gefahrene Meter für die Räder (wie s, im Bogen um eine Insel mehr)
     // f: sein Fahrer (fahrer.js: Abstand, Beschleunigung), acc: Beschleunigung im letzten Bild (der Hintermann liest sie)
@@ -276,7 +287,7 @@ export class Gegenverkehr {
     // Spur frei ist. unfall: Er wartet nach einem Rempler (Warnblinker).
     const car = {
       v, kind: k, s, sec, x: oncomingX(sec), m: 0, rad: s, len: v.length, w: v.width, pace, f: fahrerFuer(k, rnd),
-      speed: (a + (b - a) * pace) * KMH, acc: 0, brakeT: 0, stop: 0, back: 0, hit: false, frame: sec.frame, age: 0, sPrev: s,
+      speed: streckenTempo(path, sec, s, pace), acc: 0, brakeT: 0, stop: 0, back: 0, hit: false, frame: sec.frame, age: 0, sPrev: s,
       warte: -1, unfall: false,
     };
     this.cars.push(car);
@@ -323,17 +334,7 @@ export class Gegenverkehr {
       c.age += dt;
       const sec = this.allowed(path, c.s - 1) || c.sec;
       c.sec = sec;
-      const kind = twoWay(sec) || 'stadt';
-      const [a, b] = GEGEN.speed[kind];
-      // so schnell möchte er hier fahren – und so schnell geht es gerade:
-      let vmax = (a + (b - a) * c.pace) * KMH;
-      // vor dem Ortseingang (der nächste Abschnitt zum Spieler hin) rechtzeitig auf das Tempo im Ort
-      const nb = path.sections[path.sections.indexOf(sec) - 1];
-      if (kind === 'land' && nb && twoWay(nb) === 'stadt') {
-        const [p, q] = GEGEN.speed.stadt;
-        const vS = (p + (q - p) * c.pace) * KMH;
-        vmax = Math.min(vmax, Math.sqrt(vS * vS + 2 * GEGEN.ease * Math.max(0, c.s - sec.s0 - 2)));
-      }
+      let vmax = streckenTempo(path, sec, c.s, c.pace);
       // vor Kurven und Brunneninseln gemütlich: so schnell, wie der Bogen es hergibt
       const vk = this.bogenTempo(sec, c.s, sP);
       const ziel = Math.min(vmax, vk);
