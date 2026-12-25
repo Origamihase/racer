@@ -16,6 +16,11 @@ Grundlage sind die vollständigen [Befunde der zweiten Lesung](../backrooms/wiss
 | [77](../backrooms/wissensarchiv/youtube/befunde/paket-77.md) | vollständig, 6 Videos und Videoabschnitte | 4 | Vorgemerkt für Gifhorn, Bocholt, Valletta und Wolfsburg |
 | [78](../backrooms/wissensarchiv/youtube/befunde/paket-78.md) | vollständig, 11 Videos und Videoabschnitte | 6 | Vorgemerkt für Wolfsburg, Stade, Palma, Ahlen, Perth und Essen |
 | [79](../backrooms/wissensarchiv/youtube/befunde/paket-79.md) | vollständig, 33 Videos und Videoabschnitte | 7 | Vorgemerkt für Norderstedt, Soltau, Genf, Uelzen, München, Bilbao und Seattle |
+| [80](../backrooms/wissensarchiv/youtube/befunde/paket-80.md) | vollständig, 16 Videos und Videoabschnitte | 5 | Vorgemerkt für San Francisco, Zürich, Neuhausen am Rheinfall, Romanshorn und Bern |
+| [81](../backrooms/wissensarchiv/youtube/befunde/paket-81.md) | vollständig, 17 Videos und Videoabschnitte | 6 | Vorgemerkt für Tokio, Rom, Hannover, Neuwied, Leipzig und Köln |
+| [82](../backrooms/wissensarchiv/youtube/befunde/paket-82.md) | vollständig, 14 Videos und Videoabschnitte | 5 | Vorgemerkt für Köln, Leipzig, Nürburg, Gifhorn und Düsseldorf |
+| [83](../backrooms/wissensarchiv/youtube/befunde/paket-83.md) | vollständig, 12 Videos und Videoabschnitte | 6 | Vorgemerkt für Paris, Mainz, Vancouver, Warstein, Hannover und Köln |
+| [84](../backrooms/wissensarchiv/youtube/befunde/paket-84.md) | vollständig, 12 Videos und Videoabschnitte | 5 | Vorgemerkt für Hannover, Köln, Frankfurt am Main, Weeze und Dortmund |
 
 ## Paket 70
 
@@ -108,6 +113,58 @@ Der Fernseher auf dem Kopf ist schon im [Chat zu den Bauwerken](../src/data-bauw
 - **Seattle, 29. Dezember 2021, [11:08](https://youtu.be/HbYc0dIOaOU?t=668).** An der Space Needle bekommt Adam seine Souvenirmünze so schnell, dass er sich über die kurze Backzeit wundert. Im Souvenirladen könnte ein Blech voll goldener Münzen halb aus dem Ofen ragen.
 
 Die Wiener Naschmarkt-Tüte, das Geisterschloss, die Murmelbahn in Soltau, der Wegweiser zur Kaugummiwand in Seattle und der Fernseher in Bad Homburg kommen im [Ortschat](../src/data-orte-chat.js) vor. Die Pfauen aus dem Film über die Ronneburg gehören zur Burg. Ohne passenden Spielort bleibt die Szene im Archiv.
+
+## Paket 80
+
+- **San Francisco, 1. Januar 2022, [13:42](https://youtu.be/DveQdqttqB8?t=822).** Ein Zuschauer mit Banane im Namen schickt Adam in einen Laden voller Bananenartikel. Im Schaufenster am Pier könnten alle Auslagen die Form einer Banane haben.
+- **Zürich, 13. April 2022, [3:29](https://youtu.be/O5l2BqdxN4k?t=209).** Im Briefmarkenladen fragt Adam nach einer Marke mit Rettich. Ob es eine gab, bleibt offen. Auf dem Ladenschild im Spiel könnte man sie sehen.
+- **Neuhausen am Rheinfall, 14. April 2022, [10:58](https://youtu.be/WR8rOduG4tA?t=658).** Ein Fischer hat einen Ledersessel im Boot. Adam erkennt darin einen Gamingstuhl. Eine hohe, gepolsterte Lehne in einem winzigen Boot würde zu den [Bootsgeschichten](../src/data-orte-chat.js) passen.
+- **Romanshorn, 15. April 2022, [1:17](https://youtu.be/3-VHUGBulVs?t=77).** Adam bietet Karten für die Kunststücke auf dem Skateboard an. Vor der Rampe könnte eine kleine Eintrittstafel mit einem Brett auf vier Rollen und drei Franken stehen.
+- **Bern, 15. Oktober 2022, [10:55](https://youtu.be/7jWGNa7FQm0?t=655).** In der Halle der LAN-Party stehen Einkaufswagen voller Getränke. Einer könnte vor einem Schaufenster mit zwei Spielrechnern nebeneinander stehen.
+
+Den Fernseher in Bad Homburg, die Bimmelbahn in Palma und die acht Meter lange Schranke aus Offenbach kennt man schon aus den [Ortsdurchsagen](../src/data-orte-durchsagen.js). Zum Stab gibt es auch ein [Ladenschild](../src/data-aufschriften.js). Die [Madeira-Mütze](../src/data-platzladen.js) gibt es in Funchal zu kaufen. Die Aufnahme am Skywalk belegt die Mütze auf der Insel, keinen Kauf in der Innenstadt. Bei der Schweizer Tour ist die Rodelbahn nach dem Ortswechsel kein Beleg für Romanshorn.
+
+## Paket 81
+
+- **Tokio, 9. November 2022, [12:45](https://youtu.be/qB0bojQho3Y?t=765).** Aus dem Kapselautomaten kommt ein winziger Gamingstuhl. Hinter einer großen Klarsichthaube könnte ein Stuhl zwischen den bunten Kapseln stehen.
+- **Rom, 24. November 2022, [11:09](https://youtu.be/b2Pq4dgkSMg?t=669).** Beim Glashändler kostet Anschauen im Scherz sonst zehn Euro. Vor bunten Glasvasen könnte ein Auge mit durchgestrichenem Preisschild stehen.
+- **Hannover, 17. Dezember 2022, [1:04](https://youtu.be/y5eaT0EBdb0?t=64).** Adam nimmt einen ferngesteuerten Drachen in den Arm und fragt ihn, ob er auch Nein sagen kann. Ein Drache mit Fernsteuerung passt zum [Spielzeugladen](../src/data-platzladen.js) in Hannover.
+- **Neuwied, 28. Januar 2023, [1:16](https://youtu.be/uy5tdNgHiFw?t=76).** Auf der Currywurst eines Besuchers liegen essbare Blüten. Auf einer Imbisstafel könnten die Blumen schon von weitem über die Schale ragen.
+- **Leipzig, 12. Februar 2023, [6:54](https://youtu.be/11-kviu62hQ?t=414).** Im Chat will eine Uhr mitgenommen werden. Nach dem Kauf meldet sich die andere. In der Auslage könnten zwei Uhren hängen, von denen jede mit den Zeigern auf die andere deutet.
+- **Köln, 19. Februar 2023, [5:12](https://youtu.be/pCal9GzbbYg?t=312).** Beim Karneval fliegen so viele Kamelle, dass Adam sich für den fehlenden großen Beutel entschuldigt. Ein winziges Tütchen unter einem Berg bunter Bonbons wäre ein Motiv für die Karnevalszeit.
+
+Der kleine Stern in Berlin und die Schokobananen in Feldkirch sind bereits [Mitbringsel](../src/data-funde.js). Der Rohrmülleimer steht erst nach der Ankunft in Feldkirch. Den Keksstand vorher deshalb dort nicht einplanen. Den Speditionsauftrag aus Leipzig gibt es als [Aufschrift](../src/data-aufschriften.js).
+
+## Paket 82
+
+- **Köln, 19. Februar 2023, [19:49](https://youtu.be/pCal9GzbbYg?t=1189).** Beim Karneval spricht Adam in seinen Blumenstrauß wie in ein Mikrofon. Zum Zug könnte ein Strauß mit der Mikrofonfahne von LIVE im Ständer stecken.
+- **Leipzig, 15. April 2023, [1:13](https://youtu.be/qh-Zzls5w5k?t=73).** Mitten auf der Messe bietet jemand Adam in der Rikscha eine Gurke an. Neben einer abgestellten Rikscha könnte eine einzelne Gurke auf dem Sitz liegen. Zwei [Megafonsprüche](../src/data-funde.js) aus derselben Fahrt gibt es schon.
+- **Nürburg, 2. Juni 2023, [9:21](https://youtu.be/bpzrwyqJ38g?t=561).** Zum Umziehen geht ein Festivalgast nach Hause. Für ihn ist das sein Zelt. Zum Festival könnte vor einem kleinen Zelt eine Fußmatte mit Hausschuhen liegen.
+- **Gifhorn, 18. Juni 2023, [27:05](https://youtu.be/sBsZ82JRVfU?t=1625).** Nach dem Zaubertrick sehen beide verdrehten Würfel genau gleich aus. Zwei große Würfel mit denselben Farbflächen wären eine Idee für eine Auslage.
+- **Düsseldorf, 1. Juli 2023, [2:21](https://youtu.be/c5ParSIlrFY?t=141).** Auf der Messe entdeckt Adam maßstäblich verkleinerte Kleidung. In einem Schaufenster könnten ein großes Hemd und sein winziger Zwilling nebeneinander hängen.
+
+Die Waage in Amman, die Farbschichten in Petra, der Baum vor dem Feuerwerk in Lügde und das Hemd mit Pizza und Ananas in Paris stehen bereits im [Ortschat](../src/data-orte-chat.js). Das Gespräch über Warstein findet am Ring statt. Die Erinnerung an eine häufige Frage in Lüneburg stammt von einem Festival in Gräfenhainichen.
+
+## Paket 83
+
+- **Paris, 8. Juli 2023, [12:36](https://youtu.be/QhYdlDH7rKw?t=756).** Adam spricht mit zwei verpackten Teddys im Messeladen. Nur einer antwortet. Hinter der Scheibe eines Spielzeugladens könnten zwei gleiche Bären sitzen, einer mit einer kleinen Sprechblase.
+- **Mainz, 30. Juli 2023, [24:51](https://youtu.be/jSAhkodse5Q?t=1491).** Der gerade verschenkte [Regiestuhl](https://youtu.be/jSAhkodse5Q?t=1429) muss noch einmal zur Unterschrift zurück. Ein Klappstuhl mit dicken Stiften und einem großen Haken auf der Lehne wäre eine Idee für den Platz.
+- **Vancouver, 11. August 2023, [0:18](https://youtu.be/01MnQ0igURQ?t=18).** Zwischen den Hochhäusern stehen vier kleine alte Häuser. Adam macht daraus einen Kriminalfall. Bei der Überarbeitung des Stadtbilds prüfen, wie sich diese vier zwischen die Türme setzen lassen.
+- **Warstein, 9. September 2023, [26:28](https://youtu.be/vjdKsrctiBo?t=1588).** Auf dem Weg zum [Ballonglühen](https://youtu.be/vjdKsrctiBo?t=1685) sieht Adam einen ferngesteuerten Miniaturballon. Ein winziger Korb und eine Fernsteuerung unter einer bunten Hülle könnten am Platz stehen.
+- **Hannover, 20. August 2023, [5:18](https://youtu.be/UOjlylsAds0?t=318).** Ein Tisch zeichnet mit einem Magneten in den Sand. Als Adam wieder vorbeikommt, wird die Zeichnung gerade gelöscht. In der Auslage könnte die Kugel eine halb verwischte Spirale hinter sich herziehen.
+- **Köln, 27. September 2023, [8:33](https://youtu.be/MxbZsz6V8Lo?t=513).** Zwei Interviews geraten durcheinander. Über einem einzigen Ständer könnten zwei gekreuzte Mikrofone in entgegengesetzte Richtungen zeigen.
+
+Die Dampfuhr und die beiden Kunstwerke in Vancouver stehen bereits im [Ortschat](../src/data-orte-chat.js), die falsche Tasche und die Zuckerdose in den [Durchsagen](../src/data-orte-durchsagen.js). Der kleine Ballon gehört zum Abendprogramm in Warstein. Bad Sassendorf taucht im [Bericht zur Ballontaufe](../backrooms/wissensarchiv/youtube/befunde/paket-12.md) auf. Der genaue Landeplatz bleibt offen.
+
+## Paket 84
+
+- **Hannover, 20. August 2023, [2:46](https://youtu.be/_XBW3Q8vrkQ?t=166).** Der Hausaufgabenroboter soll über die Französische Revolution schreiben und landet bei Autos. Im Schaufenster könnte ein Stift am Roboterarm unter der Jahreszahl 1789 ein Auto zeichnen.
+- **Köln, 7. Oktober 2023, [11:49](https://youtu.be/VxQD0s4hQmw?t=709).** Ein Messestand wirbt mit 37 Jahren Erfahrung und verkauft ausschließlich Wasser. Auf einem großen Siegertreppchen könnte ein einziges Glas Wasser mit einer goldenen 37 stehen.
+- **Frankfurt am Main, 21. Oktober 2023, [9:24](https://youtu.be/er_-avMUSic?t=564).** Erst nach der Unterschrift liest Adam den Klappentext und merkt, dass er nicht den ersten Band erwischt hat. In einer Auslage könnten die nummerierten Bände nebeneinanderstehen, die Unterschrift nur auf dem Band mit der höchsten Nummer.
+- **Weeze, 25. Oktober 2023, [6:52](https://youtu.be/1uHHNU0EECM?t=412).** Vor der Fahrt im Lotsenwagen wird Adam gefragt, ob er schon ein Flugzeug abgeholt hat. Als Kind schon, im Miniaturformat. Hinter dem großen Lotsenwagen könnte ein winziges Spielzeugflugzeug herrollen.
+- **Dortmund, 2. Dezember 2023, [19:26](https://youtu.be/Rk8wBt3yK2A?t=1166).** Beim Verschenken der Tombolagewinne bietet Adam dem Café eine Rentierschüssel an und behält sie dann selbst. Zum Advent könnte eine Schüssel mit Geweih und einem Los darin im Schaufenster stehen.
+
+Die Eismaschine in Düsseldorf und die Kerosinprobe in Weeze kennt der [Ortschat](../src/data-orte-chat.js) schon. Der [Kochtopf](../src/data-modellstadt.js) steht bereits für die vielen Werkzeuge hinter dem Stream. In Hannover ist die Bastlermesse der Schauplatz, auch wenn ein Stand aus Bremen kommt.
 
 ## Welche Orte zusätzlich zu prüfen sind
 
