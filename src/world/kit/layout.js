@@ -848,13 +848,19 @@ export function* planOrt(place, opts = {}) {
   const mainInfo = infoOf(mainKind);
   yield;
   // Steht der Hauptbrunnen auf der Insel der Straße, bekommt der Platz rechts eine Mitte ohne Wasser: Maibaum oder Linde
-  // Der Markt ersetzt den Maibaum durch seinen eigenen Weihnachtsbaum (planMarkt).
-  const platzart = size !== 'dorf' ? 'streetTreeTall' : opts.markt ? 'maypole' : platzbaum(place, prof, istZeit('mai'));
+  // Nur der Weihnachtsmarkt ersetzt die Platzmitte durch seine Tanne. Auch der ganzjährige
+  // Laden steht in opts.markt, lässt aber den örtlichen Baum stehen (planMarkt).
+  const weihnachtsmarkt = opts.markt && !opts.markt.laden;
+  const platzart = size !== 'dorf' ? 'streetTreeTall' : weihnachtsmarkt ? 'maypole' : platzbaum(place, prof, istZeit('mai'));
   const centre = isl ? platzart : null;
+  let baumFlaeche = null;
   const baumAmPlatz = (d, u) => {
-    // Der Maibaum zieht als 'village' eine Fassadenfarbe. Ohne diesen Wurf wechseln mit
-    // der Jahreszeit auch die Häuser, die nach ihm gebaut werden.
-    if (size === 'dorf' && platzart !== 'maypole' && prof.walls.length) srnd();
+    // Als 'village' zieht der Maibaum eine Fassadenfarbe und hält in planTiefe 4 × 4 m frei.
+    // Beides auch für den Ersatzbaum beibehalten, sonst wechseln Farbe und Abstand der Häuser.
+    if (size === 'dorf' && platzart !== 'maypole') {
+      if (prof.walls.length) srnd();
+      baumFlaeche = aabbOf(1, d - CENTRE_R, d + CENTRE_R, u - CENTRE_R, u + CENTRE_R);
+    }
     add(platzart, sx(1, d), top, -u, 0);
   };
   const mr = centre ? CENTRE_R : mainInfo.r ?? mainInfo.w / 2;
@@ -1138,6 +1144,7 @@ export function* planOrt(place, opts = {}) {
       return HOUSE_KINDS.has(k) || k === 'landmark';
     });
     const hoch = hochIt.map((it) => aabb(it.fp));
+    if (baumFlaeche) hoch.push(baumFlaeche);
     // die Hochbahn, die Berge an ihren Enden und die Werkstatt des Modellbauers (modellstadt-plan.js)
     if (modell) hoch.push(...modellSperren(len));
     // sie und die Hinterhäuser: Was in ihnen stünde oder ganz unter ihnen läge, entfällt am Ende (Befund BK-2 unten)
@@ -2053,7 +2060,7 @@ export function* planOrt(place, opts = {}) {
   };
   yield;
   // (am Weihnachtsmarkt nicht: Der hat seinen eigenen Schmuck. Ein Laden an der Parklücke stört ihn nicht)
-  if (opts.weihnachten && !modell && !opts.markt?.huetten) {
+  if (opts.weihnachten && !modell && !weihnachtsmarkt) {
     for (const name of ['xmasTree', 'adventsStern', 'xmasBogen', 'xmasLichtmast']) {
       stumm(() => infoOf(name));
       yield;
