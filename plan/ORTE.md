@@ -80,6 +80,7 @@ Auch Mauern aus Bruchstein und Quadern sieht man nur, wo das Vorbild unverputzt 
 | Dettelbach | Stadtmauer | [Foto](https://commons.wikimedia.org/wiki/File:Dettelbach%2C_Stadtmauer%2C_Langgasse_4-002.jpg) | Bruchstein |
 | Dreieich | Burg Hayn | [Foto](https://commons.wikimedia.org/wiki/File:Dreieich_Dreieichenhain_Burg_20070823.JPG) | Bruchstein |
 | Edertal | Edertalsperre | [Foto](https://commons.wikimedia.org/wiki/File:Linker.Staumauerturm.Edertalsperre.vom.Uhrenkopf.jpg) | Bruchstein |
+| Erfurt | Domberg | [Hochchor und Kavaten](https://commons.wikimedia.org/wiki/File:Erfurter_Dom_von_Oben_01.jpg), [Severikirche](https://commons.wikimedia.org/wiki/File:2010_03_13_kauf_sev_chr_007.JPG) | Quader an beiden Kirchen und unter dem Domchor. Treppen, Dächer und Gesimse bleiben glatt. |
 | Erlensee | Tordurchgang der Wasserburg Rückingen | [Foto](https://commons.wikimedia.org/wiki/File:Wasserburg_Rueckingen_2017_01.jpg) | Bruchstein |
 | Halle an der Saale | Roter Turm | [Foto](https://commons.wikimedia.org/wiki/File:Roter_Turm_Halle_2009.jpg) | Quader |
 | Heidelberg | Schloss | [Foto](https://commons.wikimedia.org/wiki/File:Heidelberg-2726936.jpg) | Bruchstein |
