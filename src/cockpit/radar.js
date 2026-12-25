@@ -120,8 +120,8 @@ export function buildRadar(mats, shadowMat) {
       radar.place(SPOT_TALL.x + (SPOT.x - SPOT_TALL.x) * k, SPOT_TALL.z + (SPOT.z - SPOT_TALL.z) * k, SPOT_TALL.yaw + (SPOT.yaw - SPOT_TALL.yaw) * k);
     },
     update(alarm, t) {
-      if (!alarm) since = t;
-      // jede Warnung beginnt mit einem hellen Blinken
+      // Ab dem ersten Warnschritt zählen. Der Abstand zum letzten grünen Bild hängt vom Takt ab.
+      if (alarm && state === 0) since = t;
       const lit = alarm ? (((t - since) * BLINK_HZ) % 1 < 0.5 ? 2 : 1) : 0;
       if (lit !== state) {
         state = lit;
