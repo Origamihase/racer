@@ -7,6 +7,7 @@ Grundlage sind die vollständigen [Befunde der zweiten Lesung](../backrooms/wiss
 | Paket | Gelesen | Kandidaten | Umsetzung |
 |---|---|---:|---|
 | [70](../backrooms/wissensarchiv/youtube/befunde/paket-70.md) | vollständig, 12 Videos | 3 | Berlin, Sofa hinten links beim Bänkezählen |
+| [71](../backrooms/wissensarchiv/youtube/befunde/paket-71.md) | vollständig, 6 Videos und Videoabschnitte | 4 | Vorgemerkt für die Auswahl in Berlin und Bad Godesberg |
 
 ## Paket 70
 
@@ -15,3 +16,12 @@ Grundlage sind die vollständigen [Befunde der zweiten Lesung](../backrooms/wiss
 - **Montpellier, [13:46](https://youtu.be/5LuiPJK5fo4?t=826).** Eis in Rosenform, farblich passend zum Kleid und zur Tasche. Für die spätere Auswahl in Montpellier vorgemerkt.
 
 Die einzelne [Berliner Birne](https://youtu.be/sczCF5oOubM?t=1127) gibt es bereits im [Laden](../src/data-platzladen.js), die Fahrschule für 99 Euro bei den [Ladenschildern](../src/data-aufschriften.js) und das Strandspray in den [Durchsagen](../src/data-orte-durchsagen.js).
+
+## Paket 71
+
+- **Berlin, 23. März 2017, [2:53:06](https://youtu.be/LGfQ7_gUVdw?t=10386).** Ein Laden für Komplimente und Umarmungen. Das wäre ein Gegenstück zum Sofa für die anderen Tage. Die Gratis-Umarmungen im Hamburger Ortschat gehören zu einer anderen Sendung.
+- **Berlin, [2:47:49](https://youtu.be/LGfQ7_gUVdw?t=10069).** Adam erwartet vom Parkautomaten drei Euro für einen und vermisst die Erdbeeren. Auf dem Display könnten drei Früchte erscheinen, ohne einen Gewinn oder einen neuen Knopf.
+- **Bad Godesberg, 11. Mai 2017, [7:10](https://youtu.be/DzLLyDbcqIA?t=430).** Die sauren Schnüre im Süßigkeitenladen erinnern an Kamerakabel. Für die spätere Auswahl als süßes Zubehör im Schaufenster vormerken.
+- **Bad Godesberg, [6:37 im Zusammenschnitt](https://youtu.be/pfyyqdbrRSM?t=397).** Ein offener Karton voller Kleiderbügel bleibt diesmal stehen. Der vorhandene Papphaufen in der Modellstadt hat diesen Inhalt nicht.
+
+Der Sprung in Darmstadt, die zwei Rosen in Erfurt und der Berliner Einkaufswagen kommen bereits im [Ortschat](../src/data-orte-chat.js) vor. Der Witz mit Hupen und Hula-Hoop steht auf einem [Schild](../src/data-aufschriften.js). Die [Bewerbung als Kamerafrau in Berlin](https://youtu.be/LGfQ7_gUVdw?t=10277) passt zu [Vorschlag 57](../backrooms/wissensarchiv/AUSWAHL.md#57-der-kameramann) und bleibt bei der Auswahl des Eigentümers.
