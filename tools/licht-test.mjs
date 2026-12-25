@@ -292,6 +292,68 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
 }
 
 
+// Nach einer fehlgeschlagenen Schattenkarte müssen auch der nächste Durchgang und das Aufwärmen
+// den ursprünglichen Wagen, Hintergrund und das bisherige Renderziel vorfinden.
+for (const art of ['an', 'aus', 'warm']) {
+  for (const abbruch of art === 'aus' ? ['clear'] : ['clear', 'render']) {
+    const far = new FarShadow();
+    if (art === 'an') far.setSize(2048);
+    const szene = new THREE.Scene();
+    const wagen = new THREE.Mesh();
+    wagen.visible = art !== 'warm';
+    szene.add(wagen);
+    const material = new THREE.MeshBasicMaterial();
+    const hintergrund = new THREE.Color(0x74a3ce);
+    szene.overrideMaterial = material;
+    szene.background = hintergrund;
+    const vorher = {};
+    let ziel = vorher;
+    let seite = 2;
+    let stufe = 1;
+    const fehler = new Error(abbruch);
+    let sturz = true;
+    let geloescht = 0;
+    let gezeichnet = 0;
+    const fall = `${art} mit Fehler in ${abbruch}`;
+    const renderer = {
+      autoClear: true,
+      getRenderTarget: () => ziel,
+      getActiveCubeFace: () => seite,
+      getActiveMipmapLevel: () => stufe,
+      setRenderTarget(z, s = 0, m = 0) { ziel = z; seite = s; stufe = m; },
+      clear() {
+        geloescht++;
+        ok(ziel === far.rt, fall + ' löscht außerhalb der Karte');
+        if (sturz && abbruch === 'clear') throw fehler;
+      },
+      render() {
+        gezeichnet++;
+        ok(!wagen.visible && !this.autoClear && !szene.background && szene.overrideMaterial === far.material, fall + ' zeichnet mit falschen Einstellungen');
+        if (sturz && abbruch === 'render') throw fehler;
+      },
+    };
+    const lauf = () => art === 'warm' ? far.warm(renderer, szene, wagen) : far.render(renderer, szene, wagen);
+    const pruefe = () => {
+      ok(ziel === vorher && seite === 2 && stufe === 1, fall + ' lässt das falsche Renderziel aktiv');
+      ok(renderer.autoClear && szene.background === hintergrund && szene.overrideMaterial === material, fall + ' verstellt die Szene');
+      ok(wagen.visible === (art !== 'warm') && !wagen.layers.isEnabled(FAR_LAYER) && far.on === (art === 'an'), fall + ' verstellt Wagen oder Schatten');
+    };
+    let aufgefangen;
+    try {
+      lauf();
+    } catch (e) {
+      aufgefangen = e;
+    }
+    ok(aufgefangen === fehler, fall + ' verschluckt die ursprüngliche Ausnahme');
+    pruefe();
+    sturz = false;
+    lauf();
+    pruefe();
+    if (art === 'aus') lauf();
+    ok(geloescht === 2 && gezeichnet === (art === 'aus' ? 0 : abbruch === 'render' ? 2 : 1), fall + ' wiederholt die Karte falsch');
+  }
+}
+
 // Wind in Bäumen und Büschen (src/world/wind.js)
 {
   // der Fuß steht, die Spitze schwingt, nichts mehr als 1
