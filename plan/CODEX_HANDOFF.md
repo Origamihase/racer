@@ -1,5 +1,29 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 12 am 25.12.2026
+
+Auf [#490](https://github.com/Origamihase/racer/pull/490) bei `1827ebb4`. [Messwerte und Nachstellung](https://github.com/Origamihase/racer/issues/305#issuecomment-8055595047). Die drei Stücke stehen zusammen in `7f526ddc`.
+
+### Gegenverkehr am Ortseingang
+
+`87e66ed4` berücksichtigt den verbleibenden Bremsweg schon beim Einsetzen eines Wagens. Ein Wagen konnte kurz vor dem Ort mit bis zu 95 km/h erscheinen. Die Zufallsfolge bleibt gleich. In Teplice prüft `gegenverkehr` den Eintritt in den Ort aus vier Entfernungen bei 30, 60 und 120 Hz, die Verzögerung und das Landstraßentempo weiter draußen. Vorher scheiterten 15 Prüfungen. Die gesonderte Stichprobe über alle 401 Startorte fand vorher 53 von 636 Einfahrten über 50,05 km/h, danach keine über 50.
+
+### Kabel am Ladestecker
+
+`dabd7c32` beginnt den Schlauch in der Tülle, neigt die Tangente zur Schlaufe und richtet die erste Normale senkrecht zur Tangente aus. In der alten Fassung schlug die Innenseite beim Abziehen Falten. `linksverkehr` misst den Winkel der Flächen zu den Normalen und deren Länge in beiden Buchten in je 61 Stellungen. Zuvor waren je 236 Dreiecke umgedreht. Auch die feinere Gegenprobe in je 301 Stellungen fand nach der Änderung keine mehr. Den Ablauf im gebauten Spiel in Erlensee in vier Stellungen angesehen.
+
+### Schilderabfrage
+
+`9760575e` schließt den Ausfahrtspfeil 75 m hinter dem Abschnitt in die Bereichssuche ein. Eine zuvor berechnete Entfernungstafel wird bei `tables: false` ausgelassen, bleibt aber für den nächsten Abruf erhalten. Die neuen Prüfungen in `xxl` fanden vorher auf 50 Fahrten 222 fehlende Pfeile und 592 unbestellte Entfernungstafeln. Betroffen war die Abfrage. Ein fehlender Pfeil im gerenderten Spiel ist damit nicht belegt.
+
+### Prüfung vor dem Push
+
+Build und ESLint bestanden auf allen drei Zweigen und im gemeinsamen Stand. Dort liefen 16 Prüfstände sowie `gegenverkehr`, `linksverkehr`, `xxl` und `xxl-freigabe` mit allen drei Zufallsverschiebungen. Auch die gesonderte `verkehrski` bestand alle drei. Jeweils dieselbe Anfahrt auf Teplice, Kuopio, Erlensee, Frankfurt am Main, London und Köln aus Cockpit und Drohne bei Tag und Nacht im gebauten Spiel verglichen. Alle 24 JPEG-Paare stimmten bytegenau überein. Die vollständige Rüttel-Probe folgt im gemeinsamen PR.
+
+### Offen
+
+Unabhängig davon übernimmt [die Kurvenbeschilderung beim Startortwechsel](https://github.com/Origamihase/racer/issues/305#issuecomment-8055708579) alte Positionen. Getrennt nachprüfen und beheben, ohne innerhalb der Fahrt Schilder zu versetzen.
+
 ## Gemeinsamer Lauf 11 am 25.12.2026
 
 Auf [#489](https://github.com/Origamihase/racer/pull/489) bei `52ebe22b`. Von den drei Stücken ändert nur die Rückkehr aus der Schattenkarte Spielcode.
