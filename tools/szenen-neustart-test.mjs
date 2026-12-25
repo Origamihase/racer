@@ -89,11 +89,16 @@ xxlStart(true);
 const LADEN = Object.fromEntries(Object.entries(RUNS).map(([n, r]) => [n, Object.fromEntries(Object.keys(r).map((k) => [k, stand(r[k])]))]));
 const LADEN_WERT = Object.fromEntries(Object.entries(RUNS).map(([n, r]) => [n, { ...r }]));
 
-/** Jedes Feld (außer BLEIBT) auf einen anderen Wert als nach dem Laden, wie mitten in der Szene; gebaute Teile an einen alten Ort. */
+// Beim Start prüfen, bevor die Probe selbst Felder mit Attrappen belegt und dabei anlegen könnte.
+for (const [name, felder] of Object.entries(BLEIBT)) {
+  ok(Object.hasOwn(LADEN, name), `BLEIBT: unbekannte Szene ${name}`);
+  for (const k of Object.keys(felder)) ok(Object.hasOwn(LADEN[name] || {}, k), `BLEIBT: ${name}.${k} fehlt schon nach dem Laden`);
+}
+
+/** Auch die Ausnahmen in BLEIBT auf einen anderen Wert als nach dem Laden, wie mitten in der Szene; gebaute Teile an einen alten Ort. */
 function mitten(name, alterOrt) {
   const r = RUNS[name];
   for (const k of Object.keys(r)) {
-    if (BLEIBT[name][k]) continue;
     const v = LADEN_WERT[name][k];
     if (typeof v === 'boolean') r[k] = !v;
     else if (typeof v === 'number') r[k] = v + 7.25;
@@ -128,11 +133,15 @@ for (const title of [false, true]) {
     seen.megafonSitz = 0;
     tesla.adam.root.visible = name !== 'kgRun' && name !== 'mkRun';
     mitten(name, alterOrt);
+    const vorher = { ...RUNS[name] };
     const { fans, karte, leser, licht } = mkRun;
     xxlStart(title);
     const r = RUNS[name];
     for (const k of Object.keys(r)) {
-      if (BLEIBT[name][k]) continue;
+      if (Object.hasOwn(BLEIBT[name], k)) {
+        ok(r[k] === vorher[k], `${wo}: ${name}.${k} wird zurückgesetzt und gehört nicht mehr in BLEIBT`);
+        continue;
+      }
       ok(stand(r[k]) === LADEN[name][k], `${wo} mitten in ${name}: ${name}.${k} ist ${stand(r[k])} statt ${LADEN[name][k]} wie nach dem Laden`);
     }
     // nichts von der alten Szene bleibt zu sehen oder hängt am abgebauten Ort
