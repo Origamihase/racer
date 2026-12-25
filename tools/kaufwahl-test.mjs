@@ -116,7 +116,7 @@ function kaufe(key, laden, seed, money = 100) {
     assert.equal(i, punkte.lastIndexOf(max));
     assert.ok(sieg.text.includes((i + 1) + ' gewinnt · ' + optionen[i] + ' · ' + max + ' von ' + stimmen.length));
     assert.equal(r.what.t, optionen[i]);
-    assert.ok(log.toast.some((a) => a.key === 'mitleid' && a.text.includes(': ' + optionen[i] + ' ·')));
+    assert.ok(log.toast.some((a) => a.key === 'mitleid' && a.text.includes(': ' + (r.what.kurz ?? optionen[i]) + ' ·')));
     return { ende: aus, artikel: r.what };
   });
   if (mit) {

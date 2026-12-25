@@ -24,6 +24,10 @@ Mini Adam kauft einen kleinen Einkaufswagen für einen Euro oder eine Guthabenka
 
 Der lokale Zusammenbau mit `ae12325c` bestand Build, ESLint und 26 Prüfstände. Bei `domberg`, `koelner-dom`, `gifhorn`, `kaufwahl`, `fundstuecke`, `platzladen` und `platzladen-orte` blieben auch die drei Verschiebungen der Zufallsfolge grün. Die Preisprobe in Gifhorn ergab bei 0,99 Euro keinen Kauf, bei 1,00 / 1,01 / 3,00 / 4,99 Euro nur den Wagen und bei 5,00 Euro beide Angebote.
 
+Im ersten [Lauf von #489](https://github.com/Origamihase/racer/actions/runs/51702969202) war der Beleg für den Einkaufswagen mit 73 Zeichen länger als der Platz für 62. `streamgags` bucht jetzt für jeden Laden alle Artikel zum Höchstpreis und prüft den wirklichen Hinweis samt Betrag. Mit dem alten Beleg schlugen Länge und Wortlaut fehl. Am Rand steht nun „einen Einkaufswagen“ (60 Zeichen mit Ort und Betrag). Im Katalog bleibt es der kostenfreie Wagen, den Adam für einen Euro kauft. Den Witz erklärt der Chat.
+
+Build, ESLint und acht betroffene Prüfstände grün. Die erste Rüttel-Probe zeigte zusätzlich, dass `kaufwahl` beim Sieg des Wagens den Wortlaut der Wahl auch auf dem Beleg suchte. Die Wahl behält den vollen Namen. Der erneute Lauf von `kaufwahl` bestand alle drei Verschiebungen, ebenso `streamgags`, `fundstuecke` und `gifhorn`. Die vollständige CI läuft auf dem nachgebesserten Stand erneut.
+
 [Unabhängige Prüfung der Mitfahrer](https://github.com/Origamihase/racer/issues/305#issuecomment-8052102013). In 24 Fahrten von A39 und A7 bis in den nächsten Ort verschwanden keine Fahrzeuge. Alle 43.007 geprüften Positionen lagen auf der Fahrbahn. Am Ortsschild fuhr der Sportwagen bei trockener Straße noch rund 60 km/h. Dreißig Meter weiter hält er die Toleranz des Prüfstands ein. Der Projektleitung liegt eine Gegenprobe mit früherem Bremsbeginn vor. Die separate [Meldung zum Gegenverkehr](https://github.com/Origamihase/racer/issues/305#issuecomment-8050979344) bleibt offen. An der Verkehrslogik ändert dieser Lauf nichts.
 
 ## Gemeinsamer Lauf 9 am 25.12.2026

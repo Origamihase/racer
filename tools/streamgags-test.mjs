@@ -779,8 +779,20 @@ function fakeGame(secs, { gate = true } = {}) {
   sim.step(600);
   ok(sim.game.gags.mitleid.n === 0 && !('Mitleidskäufe' in sim.game.breakdown), 'Mitleidskauf ohne Ort');
   // kurz wie jeder Hinweis am Rand (jeder Laden, jeder Kauf, der höchste Preis)
-  const longest = Object.values(GAGS.mitleid.laeden).flatMap(([where, things, [, hi]]) => things.map((w) => `🛍️ Mitleidskauf ${where}: ${w.t} · −${fmtCent(w.preis ?? hi)}`)).sort((a, b) => chars(b) - chars(a))[0];
-  ok(chars(longest) <= chars(LONGEST_NOTICE), `Mitleidskauf: „${longest}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
+  const { g: kasse, town: ort } = mk();
+  kasse.gags.between = (_, hi) => hi;
+  for (const [laden, [wo, dinge, [, hi]]] of Object.entries(M.laeden)) {
+    for (const ding of dinge) {
+      kasse.money = 100;
+      const bezahlt = kasse.gags.kaufe(laden, ding, ort);
+      const text = kasse.toasts.pop();
+      ok(text && chars(text) <= chars(LONGEST_NOTICE), `Mitleidskauf: „${text}“ übersteigt den Platz für „${LONGEST_NOTICE}“`);
+      // Der Wagen ist eigentlich gratis. Für den Gag kauft Adam ihn jemandem für einen Euro ab.
+      const was = ding.t === 'einen kostenfreien Einkaufswagen' ? 'einen Einkaufswagen' : ding.t;
+      ok(bezahlt === (ding.preis ?? hi) && text === `🛍️ Mitleidskauf ${wo}: ${was} · −${fmtCent(bezahlt)}`, `Mitleidskauf: falscher Beleg „${text}“`);
+    }
+  }
+
   console.log(`  Mitleidskauf: nach ${MITLEID.stand} s Stand vor einem kleinen Laden rechts (±${MITLEID.reach} m) oder am Weihnachtsmarkt, einmal je Ort; nicht vor Bank, links, in Szenen, ohne Geld`);
 }
 

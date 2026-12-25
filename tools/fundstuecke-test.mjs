@@ -224,7 +224,7 @@ try {
       g.money = 100;
       const bezahlt = g.gags.kaufe(laden, e, sec);
       const text = g.hinweise.at(-1).text;
-      ok(da.length === dinge.length && dinge.includes(e) && text === `🛍️ Mitleidskauf ${wo}: ${e.t} · −${fmtCent(bezahlt)}`, `${laden} in ${ort}: am Rand steht „${text}“`);
+      ok(da.length === dinge.length && dinge.includes(e) && text === `🛍️ Mitleidskauf ${wo}: ${e.kurz ?? e.t} · −${fmtCent(bezahlt)}`, `${laden} in ${ort}: am Rand steht „${text}“`);
       ok(Math.abs(100 - g.money - bezahlt) < 1e-9 && (e.preis ? bezahlt === e.preis : bezahlt > 0), `${laden} in ${ort}: „${e.t}“ für ${bezahlt} €`);
       kam.push(e.t);
     }
@@ -272,7 +272,7 @@ try {
       for (let k = 0; k < 95; k++) g.step(0.1);
       const text = g.hinweise[h0]?.text ?? '';
       const bezahlt = Math.round((100 - g.money) * 100) / 100;
-      const e = dinge.find((x) => text === `🛍️ Mitleidskauf ${wo}: ${x.t} · −${fmtCent(bezahlt)}`);
+      const e = dinge.find((x) => text === `🛍️ Mitleidskauf ${wo}: ${x.kurz ?? x.t} · −${fmtCent(bezahlt)}`);
       ok(e && g.hinweise.length === h0 + 1, `${laden}: am Rand steht „${text}“ bei ${bezahlt} €`);
       if (!e) break;
       kam.push(e.t);
