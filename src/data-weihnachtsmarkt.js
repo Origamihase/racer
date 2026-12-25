@@ -3,6 +3,7 @@
 // Weihnachtsmarkt gibt; q nennt Datum und Quelle (Wiki, YouTube-Kennung), die Liste mit allen Belegen liegt in den
 // Projektdateien unter weihnachtsmarkt/orte.md. Den Markt plant world/kit/weihnachtsmarkt-plan.js, was der Chat dort
 // schreibt, steht unten (MARKT_CHAT).
+import { feste } from './game/festzeit.js';
 import { ORT_CHAT } from './data-orte-chat.js';
 
 /**
@@ -50,10 +51,11 @@ export const MARKT_ORTE = {
 };
 
 /**
- * Weihnachtsmarktzeit am Zeitpunkt t (ms), nach der Uhr des Spielers: 1. November bis 6. Januar, sonst ''. Im November
- * zeigt das Cockpit noch 17 °C (game/zustand.js aussenTemp), da liegt kein Schnee ('herbst'), ab Dezember schon ('winter').
+ * Vom 1. November bis 6. Januar und nur bei „Nach dem Datum“. Ohne örtlichen Kalender bestimmt diese
+ * Vorgabe auch das Dach. Im Spiel zählt dafür die Temperatur im Ort (world/xxl/towns.js).
  */
-export function marktzeit(t) {
+export function marktzeit(t, wahl) {
+  if (!feste(wahl) || t == null) return '';
   const d = new Date(t);
   const m = d.getMonth();
   if (m === 10) return 'herbst';

@@ -10,7 +10,7 @@
 // und wird vom Planer und vom Node-Test (tools/citykit-test.mjs) gleichermaßen benutzt.
 
 import { ladeviertel } from './ladeviertel.js';
-import { istZeit } from '../../game/festzeit.js';
+import { istZeit, nachDatum } from '../../game/festzeit.js';
 import { planSchmuck } from './weihnachtsschmuck-plan.js';
 import { platzbaum } from './platzzeit.js';
 import { weighted } from './steckbrief.js';
@@ -857,7 +857,7 @@ export function* planOrt(place, opts = {}) {
   // Nur der Weihnachtsmarkt ersetzt die Platzmitte durch seine Tanne. Auch der ganzjährige
   // Laden steht in opts.markt, lässt aber den örtlichen Baum stehen (planMarkt).
   const weihnachtsmarkt = opts.markt && !opts.markt.laden;
-  const platzart = size !== 'dorf' ? 'streetTreeTall' : weihnachtsmarkt ? 'maypole' : platzbaum(place, prof, istZeit('mai'));
+  const platzart = size !== 'dorf' ? 'streetTreeTall' : weihnachtsmarkt ? 'maypole' : platzbaum(place, prof, istZeit('mai'), nachDatum);
   const centre = isl ? platzart : null;
   let baumFlaeche = null;
   const baumAmPlatz = (d, u) => {
@@ -971,7 +971,7 @@ export function* planOrt(place, opts = {}) {
   for (const du of [-S / 2 + 3, S / 2 - 3]) {
     // In Ismaning steht der mehrjährige Maibaum an einer Ecke. Auch dann beide Bäume auswürfeln.
     const art = tree(pick(rnd, ['streetTree', 'streetTree2']));
-    const mast = prof.maibaum && size !== 'dorf' && du < 0;
+    const mast = nachDatum && prof.maibaum && size !== 'dorf' && du < 0;
     add(mast ? 'maypole' : art, sx(1, sq.d1 - 3), top, -(uc + du), rnd() * 6, mast ? { tint: 0xffffff } : {});
   }
   for (let i = 0; i < 3; i++) add(i % 2 ? 'pigeonPeck' : 'pigeon', fx - mr - 0.8 - rnd() * 0.8, top, -(uc + (rnd() - 0.5) * mr), rnd() * 6.28);

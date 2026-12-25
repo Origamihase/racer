@@ -670,3 +670,51 @@ km²). In Brandenburg bleibt es bei der Dichte, die bis dahin überall galt.
 - Einzelne Staaten der USA nach den Artikeln „Wind power in …“: Iowa 80, Texas 57, Oklahoma 50, Kansas 33, Kalifornien 15.
 - Eine Gegend in mehreren Ländern bekommt deren Mittel. Nationalparks und Biosphärenreservate (Harz, Bayerischer Wald,
   Spreewald) haben keine.
+
+## Der Tag der Landschaft
+
+Die [Jahresmelder des Deutschen Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/help/PH_Beschreibung_Phaenologie_Stationen_Jahresmelder.txt) beobachten, wann eine Pflanze austreibt, blüht,
+sich verfärbt und die Blätter verliert. Aus den historischen Jahresmeldungen für [wild wachsende Pflanzen](https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/wild/historical/)
+und [Obst](https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/historical/) verwenden wir die Beobachtungen von 1991 bis 2020 mit Eintrittsdatum (Eintrittsart 1).
+Je Phase der mittlere Eintrag der sortierten Tage, ohne den 29. Februar, je einmal unter 200 m und ab 600 m Höhe.
+Bei der Lärche sind es die Phasen 61, 63 und 64, beim übrigen Laub 4, 31 und 32, beim Apfel 5, 6 und 7.
+
+| Baum | Blattentfaltung, Färbung und Fall im Flachland | ab 600 m |
+| --- | --- | --- |
+| Hänge-Birke | 14.4., 8.10., 27.10. | 25.4., 5.10., 24.10. |
+| Rotbuche | 24.4., 15.10., 31.10. | 29.4., 6.10., 25.10. |
+| Stiel-Eiche | 28.4., 20.10., 6.11. | 8.5., 16.10., 3.11. |
+| Lärche | 8.4., 25.10., 9.11. | 20.4., 21.10., 8.11. |
+| Früher Apfel (Beginn, Mitte und Ende der Blüte) | 26.4., 1.5., 9.5. | 5.5., 10.5., 18.5. |
+| Später Apfel (Blüte) | 29.4., 4.5., 13.5. | 7.5., 12.5., 21.5. |
+
+Die Verschiebung zwischen den Höhenlagen ist ein Anhaltspunkt für einen stetigen Verlauf. Die Zahl der Tage,
+über die sich der Wechsel im Spiel verteilt, und die Verschiebung für Gegenden außerhalb Deutschlands sind
+Näherungen. Für Kapstadt verschieben wir den Pflanzenkalender um ein halbes Jahr. Die örtlichen Temperaturen
+gelten dort schon für die Südhalbkugel.
+
+### Temperatur und Schnee
+
+Die Monatsmittel in `klimadaten.js` stammen aus 67 Stationen entlang der Reisen. In Deutschland sind es sieben
+[Stationen](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/multi_annual/mean_91-20/Temperatur_1991-2020_Stationsliste.txt) mit den [Monatsmitteln des DWD](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/multi_annual/mean_91-20/Temperatur_1991-2020.txt), sonst die Meldungen der nationalen
+Wetterdienste bei der [WMO](https://www.ncei.noaa.gov/products/wmo-climate-normals), gesammelt vom NCEI ([TAVG, mindestens 24 Jahre, Fassung 6.6](https://www.ncei.noaa.gov/data/oceans/archive/arc0216/0253808/6.6/data/0-data/data-composite-primary-parameters-min24/wmo_normals_9120_TAVG_min24.csv)).
+Für Lissabon und Funchal stammen sie direkt vom [IPMA](https://www.ipma.pt/pt/oclima/normais.clima/1991-2020/). Alle drei Reihen gelten für 1991–2020.
+Für [Amman](https://worldweather.wmo.int/en/json/215_en.json) und [Aqaba](https://worldweather.wmo.int/en/json/591_en.json) liefert der jordanische Wetterdienst über die WMO
+Monatsmittel der täglichen Tiefst- und Höchstwerte. Hier verwenden wir die Mitte der beiden Werte und die Höhe
+aus dem Geländeraster am angegebenen Punkt.
+
+Für den Vergleich der Höhenlagen gibt es das [DWD-Raster zur Schneedecke](https://opendata.dwd.de/climate_environment/CDC/grids_germany/multi_annual/snowcover_days/grids_germany_multi_annual_snowcover_days_1991-2020_17.asc.gz) 1991–2020,
+1 km in Gauß-Krüger-Zone 3. An den Spielorten Erlensee, Schwangau und Torfhaus sind es im Mittel 10, 83 und
+112 Tage mit Schneedecke im Jahr. Die Werte zeigen den Unterschied zwischen Flachland und Gebirge.
+Im Spiel entscheidet die Temperatur des Tages. Ein Stream mit Schnee steht für einen kalten Tag.
+
+Das Spiel gewichtet die Messorte mit dem Kehrwert von (42² + Entfernung²)², jeweils in Kilometern.
+Es korrigiert die Temperatur von der Stationshöhe auf die Geländehöhe um −0,6 °C je 100 m Anstieg.
+Zwischen den Monatsmitten rechnet es linear. Der 29. Februar zählt als halber Schritt zwischen dem
+28. Februar und dem 1. März. Für den ganzen Stream gilt eine von zehn Wetterlagen von −4,5 bis +4,5 °C.
+Wer „Winter“ einstellt, bekommt die kälteste davon, auch wenn anderswo gerade Sommer ist.
+
+Damit die Winterfahrten im Flachland wie bisher um 0,5 °C liegen, ziehen wir vom Januarmittel von
+Frankfurt/Main (2,3 °C) im Spiel 1,8 °C ab. Das gilt von Dezember bis Februar ab 47° N. Im November
+und März sind es noch 0,6 °C, ab April und südlich von 37° N entfällt die Korrektur. Alle Übergänge
+sind gleitend. Das ist eine Spielregel. Die veröffentlichten Stationswerte bleiben unverändert.

@@ -19,6 +19,7 @@ import { mkRun, mkStop } from '../scenes/marktkauf.js';
 import { m } from '../scenes/context.js';
 import { gegenRempler } from '../game/game.js';
 import { marktzeit } from '../data-weihnachtsmarkt.js';
+import { kalender } from '../world/jahreszeit.js';
 import { stelleTag } from '../game/festzeit.js';
 import { aussenTemp } from '../game/zustand.js';
 import { START_MINUTEN, stelleBreite } from '../game/tageszeit.js';
@@ -37,12 +38,14 @@ export const xxlScreenRoad = { lanes: null, extraLane: null, autobahn: true };
 export function xxlStart(title) {
   const { xxl, traffic, game } = m;
   const p = game.player;
-  // Weihnachtsmärkte auf den Brunnenplätzen: im Titel nach der Uhr, in der Fahrt nach dem Beginn des Streams
-  xxl.towns.marktzeit = marktzeit(title ? Date.now() : game.streamT);
-  // ebenso alles Festliche in den Orten: Osterkronen nur um Ostern, Lichterbögen und Weihnachtsbäume nur im Advent
-  stelleTag(title ? Date.now() : game.streamT);
-  // und wie kalt es ist, davon hängt ab, was die Menschen in den Orten anhaben; nachts sind wenige unterwegs
-  xxl.towns.aussen = title ? aussenTemp(Date.now(), 0) : game.aussen;
+  // Eine Uhr für den Start. Feste prüfen den echten Tag und die Wahl, das Licht folgt dem Tag der Welt.
+  const jetzt = title ? Date.now() : game.streamT;
+  const wahl = title ? m.settings?.jahreszeit : game.jahreszeit;
+  stelleTag(jetzt, wahl);
+  xxl.towns.marktzeit = marktzeit(jetzt, wahl);
+  xxl.towns.kalender = title ? kalender(jetzt, wahl) : game.kalender;
+  xxl.towns.aussen = title ? aussenTemp(jetzt, 0, xxl.towns.kalender) : game.aussen;
+  if (title) xxl.zustandCfg = null;
   xxl.towns.uhr = title ? START_MINUTEN : game.clock;
   xxl.towns.kamera = m.camera;
   xxl.reset(startNode(m.startId), startPlace(m.startId));

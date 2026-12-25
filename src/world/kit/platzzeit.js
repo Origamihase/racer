@@ -3,8 +3,8 @@
 const MAI_IM_AUSLAND = new Set(['Großarl', 'Rattenberg', 'Seefeld in Tirol', 'Roßhaupt']);
 
 /** Baum am Platz. Mehrjährige Maibäume stehen im Steckbrief, die übrigen vom 30. April bis 31. Mai. */
-export function platzbaum(place, prof, mai) {
-  if (prof.maibaum) return 'maypole';
+export function platzbaum(place, prof, mai, nachDatum = true) {
+  if (nachDatum && prof.maibaum) return 'maypole';
   const ort = place.key ?? place.name;
   if ((place.cc === 'DE' && ort !== 'Helgoland') || MAI_IM_AUSLAND.has(ort)) {
     if (mai) return 'maypole';

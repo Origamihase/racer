@@ -91,7 +91,7 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   ok(frost > 350 && frost < 650, `Frosttage im Winter: ${frost} von 1000`);
   {
     const src = readFileSync(new URL('../src/game/game.js', import.meta.url), 'utf8');
-    ok(/setZustand\?\.\(\{ salt, aussen: this\.aussen \}\)/.test(src), 'Game.start: Die Welt erfährt die Außentemperatur nicht');
+    ok(/setZustand\?\.\(\{ salt, aussen: this\.aussen, kalender: this\.kalender \}\)/.test(src), 'Game.start: Die Welt erfährt die Außentemperatur nicht');
     ok(/temp: this\.aussenHier\(\)/.test(src), 'Cockpit: zeigt die Außentemperatur nicht');
     ok(!/isWinter\(this\.streamT\)/.test(src), 'Game.start: Eis wieder nach dem Kalender');
   }

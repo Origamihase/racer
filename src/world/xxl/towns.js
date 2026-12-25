@@ -29,6 +29,8 @@ import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
 import { ANDENKEN } from '../../data-andenken.js';
+import { gradAmOrt } from '../temperatur.js';
+import { schneedecke } from '../jahreszeit.js';
 import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
 import { ladenWunsch } from '../kit/ladenwahl.js';
@@ -98,12 +100,12 @@ export function islandOf(sec) {
  * markt: Weihnachtsmarktzeit (Towns.marktzeit), dann steht auf den Plätzen von data-weihnachtsmarkt.js einer; sonst ('')
  * steht dort wie überall ein Laden. null: keins von beiden, auch keine Parklücke (für Vergleiche der Prüfstände).
  */
-export function townPlan(K, sec, markt = '') {
-  return K.planTown(places[sec.place], ortsWunsch(sec, markt));
+export function townPlan(K, sec, markt = '', kalender) {
+  return K.planTown(places[sec.place], ortsWunsch(sec, markt, undefined, kalender));
 }
 
 /** Was der Ortsplaner (K.planTown, K.planOrt) von einer Ortsdurchfahrt wissen muss, siehe townPlan. */
-function ortsWunsch(sec, markt, andenken) {
+function ortsWunsch(sec, markt, andenken, kalender) {
   const p = places[sec.place];
   const island = islandOf(sec);
   const charge = chargeOf(sec);
@@ -122,6 +124,7 @@ function ortsWunsch(sec, markt, andenken) {
   // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
   const river = riverOfSec(sec, places);
   const wunsch = markt === null ? null : marktWunsch(sec, markt);
+  if (kalender && wunsch && !wunsch.laden) wunsch.schnee = !wunsch.warm && schneedecke(gradAmOrt(kalender, p)) > 0;
   // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
   const imAdvent = marktOf(p) && buchtOf(sec);
   return {
@@ -273,6 +276,7 @@ export class Towns {
 
   /** Temperatur (°C) im Ort p, nach der sich die Menschen kleiden. */
   gradAn(p) {
+    if (this.kalender && p) return Math.round(gradAmOrt(this.kalender, p));
     const grad = p ? tempAm(this.aussen, p.lat, p.lon) : this.aussen;
     // (im November zeigt das Cockpit noch 17 °C, aber auf dem Weihnachtsmarkt geht niemand mehr im T-Shirt)
     return this.marktzeit === 'herbst' ? Math.min(grad, 12) : grad;
@@ -354,7 +358,8 @@ export class Towns {
   zustandAt(r, place, seed, cfg) {
     const p = places[place];
     if (!p || !cfg) return 'an';
-    return zustandFor({ key: p.key, seed, salt: cfg.salt, winter: tempAm(cfg.aussen, p.lat, p.lon) <= 0, force: cfg.force, kind: this.fountainKind(r, place) });
+    const grad = cfg.kalender ? Math.round(gradAmOrt(cfg.kalender, p)) : tempAm(cfg.aussen, p.lat, p.lon);
+    return zustandFor({ key: p.key, seed, salt: cfg.salt, winter: grad <= 0, force: cfg.force, kind: this.fountainKind(r, place) });
   }
 
   // --- Abgleich (XxlWorld.sync): begin, need für jeden Abschnitt mit gebrauchten Stücken, sweep -------------------
@@ -424,7 +429,7 @@ export class Towns {
     yield* this.brunnenVorab(it);
     const andenken = sec.kind === 'stadt' ? this.andenken(it) : undefined;
     if (andenken) it.andenkenOffen = true;
-    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, andenken));
+    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, andenken, this.kalender));
     yield;
     const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr });
     this.stelle(it, plan, group);

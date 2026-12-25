@@ -1799,9 +1799,9 @@ export class Trip {
   }
 
   /** Position auf der Landkarte (Breite, Länge, Kurs) für die Kartenansicht. */
-  position() {
+  position(s = this.s) {
     const sec = this.section;
-    const t = (this.s - sec.s0) / sec.len;
+    const t = (s - sec.s0) / sec.len;
     if (sec.kind === 'ab' || sec.kind === 'land') return dePos(sec.de, t);
     const nd = nodes[sec.node];
     if (sec.place >= 0 && (sec.kind === 'zub' || sec.kind === 'stadt')) {

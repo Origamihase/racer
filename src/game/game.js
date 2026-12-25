@@ -49,6 +49,8 @@ import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
 import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, STILL, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
+import { kalender, schneedecke } from '../world/jahreszeit.js';
+import { gradUnterwegs } from '../world/temperatur.js';
 import { aussenTemp, imRegen, tempAm, SOMMER_TEMP } from './zustand.js';
 import { reportError, rufe } from '../ui/errorbox.js';
 import { hinweisTaste } from '../ui/controls.js';
@@ -311,10 +313,14 @@ export class Game {
     zufallKeim(((this.stammSeed ?? this.streamT) ^ 0x7a6f) >>> 0);
     // Herrn Schönnbruns Suche (zustand.js): In welchem Zustand die Brunnen heute sind, würfelt die Welt je Durchfahrt
     // mit dem Keim des Streams; zugefroren sind sie nur bei Frost (im Winter, Außentemperatur im Ort 0 °C oder kälter,
-    // wie das Cockpit sie dort zeigt: zustand.js tempAm)
+    // wie das Cockpit sie dort zeigt: world/temperatur.js)
     const salt = ((this.stammSeed ?? this.streamT) ^ 0x2b7e) >>> 0;
-    this.aussen = aussenTemp(this.streamT, salt);
-    this.world.setZustand?.({ salt, aussen: this.aussen });
+    // Diese Wahl bleibt bis zur nächsten Fahrt fest, auch wenn sie in der Pause geändert wird.
+    this.jahreszeit = save.settings?.jahreszeit ?? 'datum';
+    this.kalender = kalender(this.streamT, this.jahreszeit, salt);
+    this.weltT = this.kalender.datum;
+    this.aussen = aussenTemp(this.weltT, salt, this.kalender);
+    this.world.setZustand?.({ salt, aussen: this.aussen, kalender: this.kalender });
     this.memes.reset(this.stammSeed ?? this.streamT);
     this.raidT = -1e9; // wann zuletzt ein Großer raidete (FACTS.raid; wer: grosse.raidVon)
     this.grosse.reset(save.stats?.runs);
@@ -1767,15 +1773,22 @@ export class Game {
     return v >= TROEDELT.min && v < TROEDELT.kmh && !this.stuck && !this.haeltLimit();
   }
 
-  /**
-   * Die Außentemperatur, die das Cockpit zeigt (°C): die des Streams (zustand.js aussenTemp) dort, wo der Wagen gerade
-   * fährt (tempAm: im Süden ist auch der Winter mild), im Regen kühler (imRegen: im Winter weniger und nie unter null).
-   */
+  /** An der Straße gilt die Temperatur des Orts. Ohne Kalender behalten Prüfstände ihren vorgegebenen Wert. */
   aussenHier() {
+    if (this.kalender) {
+      const trip = this.world.trip();
+      if (trip?.position) return Math.round(imRegen(gradUnterwegs(this.kalender, trip), this.weather.level));
+    }
     const basis = this.aussen ?? SOMMER_TEMP;
     const ort = basis < SOMMER_TEMP ? this.world.trip().position?.() : null;
     const temp = ort ? tempAm(basis, ort.lat, ort.lon) : basis;
     return Math.round(imRegen(temp, this.weather.level));
+  }
+
+  /** Schnee auf dem Boden folgt dem Tag, nicht der kurzen Abkühlung durch einen Schauer. */
+  schneeHier() {
+    const trip = this.world.trip();
+    return this.kalender && trip?.position ? schneedecke(gradUnterwegs(this.kalender, trip)) : 0;
   }
 
   /** Mittelbildschirm und Pausenkarte folgen derselben Uhr und demselben Wetter. */
