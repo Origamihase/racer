@@ -373,7 +373,7 @@ export class Beobachter {
       seen.add(c);
       let q = this.st.get(c);
       if (!q) {
-        q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, folgt: 0, geloest: 0, warnte: true, blinkSeit: null, lane: c.lane, x: c.x, weg: 0, gier: c.v.group.rotation.y, rutscht: 0 };
+        q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, folgt: 0, geloest: 0, warnte: true, blinkSeit: null, lane: c.lane, x: c.x, bildX: c.v.group.position.x, weg: 0, gier: c.v.group.rotation.y, rutscht: 0 };
         this.st.set(c, q);
         m.autos++;
         continue;
@@ -414,7 +414,9 @@ export class Beobachter {
       // ohne zu rollen (gezeichnet: v.group.rotation). Gerollt zählt, was er in diesem Bild oder dem davor rollte: Der
       // Verkehr rechnet die Querfahrt eines Bilds aus dem Tempo an dessen Anfang – beim Anhalten kommt der letzte
       // Zehntelmillimeter zur Seite ein Bild nach dem letzten voran.
-      const quer = c.x - q.x;
+      // Die gezeichnete Richtung mit dem gezeichneten Weg vergleichen (auch durch die
+      // Verschwenkung der Baustelle). Für den Spurwechsel zählt nur der Weg relativ zur Spur.
+      const quer = c.v.group.position.x - q.bildX;
       const weg = c.s - q.s;
       const rollt = Math.max(Math.abs(weg), Math.abs(q.weg));
       if (Math.abs(quer) > rollt) m.gleitet += Math.abs(quer) - rollt;
@@ -493,7 +495,7 @@ export class Beobachter {
         }
       }
       // (der Weg, den er rollt, während er zur Seite kommt)
-      if (q.ch && quer !== 0) q.ch.weg += Math.abs(weg);
+      if (q.ch && c.x !== q.x) q.ch.weg += Math.abs(weg);
       if (!ch && q.ch) {
         if (c.lane === q.ch.from && Math.abs(c.x - LANE(q.ch.from)) < 0.4) m.abbruch++;
         // ein ganzer Wechsel, von der Mitte einer Spur eine Spurbreite weit: auf wie vielen eigenen Längen?
@@ -546,6 +548,7 @@ export class Beobachter {
       q.v = c.speed;
       q.lane = c.lane;
       q.x = c.x;
+      q.bildX = c.v.group.position.x;
       q.weg = weg;
       q.gier = c.v.group.rotation.y;
     }

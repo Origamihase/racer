@@ -26,7 +26,7 @@ import { ROAD } from '../textures.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
 import { clamp, lerp, rand, chance, smoothstep } from '../util.js';
-import { BAU, BAU_LEN, bauShift, bauLeftLogical } from './baustelle-plan.js';
+import { BAU, BAU_LEN, bauShift, bauShiftRate, bauLeftLogical } from './baustelle-plan.js';
 import { zufall, mitZufall } from '../zufall.js';
 import { KMH, FAHRER, fahrerFuer, vmaxVon, freieFahrt, beschleunigung, vorSpielerFrei, spielerBeschl, sichtweite } from './fahrer.js';
 
@@ -650,7 +650,9 @@ export class Traffic {
       const sh = this.shear;
       g.visible = !this.verdeckt;
       x = c.x + this.shiftAt(c.s) + (sh ? sh.a + sh.b * d : 0);
-      b = sh ? sh.b : 0;
+      // Durch die Verschwenkung auch der Richtung der Gasse folgen. Sonst schiebt sich
+      // ein langer Lkw quer über die Baken, obwohl seine Mitte genau auf der Spur ist.
+      b = (sh ? sh.b : 0) + (this.work ? bauShiftRate(c.s - this.work.s0) : 0);
     }
     g.position.set(x, 0, -d);
     g.rotation.y = carYaw(c, b);
