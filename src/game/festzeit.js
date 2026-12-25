@@ -54,8 +54,6 @@ const mittag = (t) => new Date(new Date(t).setHours(12, 0, 0, 0));
 export const feste = (wahl = 'datum') => wahl === 'datum';
 export const istZeitAm = (zeit, t, wahl) => feste(wahl) && t != null && ZEITEN[zeit](mittag(t));
 
-// Mehrjährige Ortszeichen bleiben im Datumsmodus das ganze Jahr stehen, auch außerhalb der Festzeit.
-export let nachDatum = true;
 let tag = null;
 let zeiten = [];
 
@@ -64,7 +62,6 @@ let zeiten = [];
  * wird. null: keiner, dann ist nichts Festliches da.
  */
 export function stelleTag(t, wahl) {
-  nachDatum = feste(wahl);
   tag = weltTag(t, wahl);
   zeiten = tag === null ? [] : Object.keys(ZEITEN).filter((zeit) => istZeitAm(zeit, t, wahl));
 }

@@ -194,19 +194,23 @@ for (const los of [0, 9]) {
   }
 }
 assert.ok([...daecher.values()].includes(1));
-// Bei „Nach dem Datum“ bleiben die beiden mehrjährigen Maibäume selbst im Advent stehen.
-// Bei manueller Wahl steht auf dem Platz ein Baum aus dem Steckbrief, ohne die Häuser neu zu würfeln.
-for (const key of ['Schwangau', 'Ismaning']) {
+// Die beiden mehrjährigen Maibäume sind Wahrzeichen, auch bei einer Handwahl. Der saisonale
+// Maibaum darf dagegen nur beim passenden echten Termin und in der Vorauswahl erscheinen.
+for (const key of ['Schwangau', 'Ismaning', 'Wacken']) {
   for (const start of [false, true]) {
     const sec = abschnitt(ort(key), start);
-    let vorher;
-    for (const wahl of wahlen) {
-      stelleTag(heiligabend, wahl);
-      const { items } = townPlan(city, sec, marktzeit(heiligabend, wahl));
-      assert.equal(items.filter((i) => i.name === 'maypole').length, Number(wahl === 'datum'), key + ' ' + wahl);
-      const haeuser = items.filter((i) => i.name !== 'maypole' && ['village', 'shop', 'town'].includes(city.info(i.name).kind));
-      assert.deepEqual(haeuser, vorher ?? haeuser, key + ' ' + wahl);
-      vorher = haeuser;
+    for (const t of [tag(5, 1), heiligabend]) {
+      let vorher;
+      for (const wahl of wahlen) {
+        stelleTag(t, wahl);
+        const { items } = townPlan(city, sec, marktzeit(t, wahl));
+        const dauerhaft = key !== 'Wacken';
+        const erwartet = dauerhaft || (t !== heiligabend && wahl === 'datum');
+        assert.equal(items.filter((i) => i.name === 'maypole').length, Number(erwartet), key + ' ' + wahl);
+        const haeuser = items.filter((i) => i.name !== 'maypole' && ['village', 'shop', 'town'].includes(city.info(i.name).kind));
+        assert.deepEqual(haeuser, vorher ?? haeuser, key + ' ' + wahl);
+        vorher = haeuser;
+      }
     }
   }
 }
