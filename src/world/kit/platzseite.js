@@ -4,13 +4,10 @@ import * as THREE from 'three';
 import { Bau, composeRaten } from './citycore.js';
 import { mitUfer, riverWater } from './river.js';
 import { hang, seitenweg, uferzeilen } from './uferrand.js';
+import { HAFEN, UFER } from './palette.js';
 import { herrenhausen } from './herrenhausen.js';
 
-const WEISS = 0xfff8e6;
-const TAU = 0xcaa776;
-const BLAU = 0x254967;
-const ROT = 0xc64431;
-const EISEN = 0x374850;
+const { weiss: WEISS, tau: TAU, blau: BLAU, rot: ROT, eisen: EISEN } = HAFEN;
 const SEE = 0.045;
 const KAI = 0.12;
 
@@ -47,13 +44,13 @@ function wasser(core, halb, key) {
 
 function steg(b, x, start, lang, breit, gitter = false) {
   const F = b.F;
-  F.box(x, 0.31, -start - lang / 2, breit, 0.24, lang, 0xb89165);
+  F.box(x, 0.31, -start - lang / 2, breit, 0.24, lang, HAFEN.planken);
   const n = Math.ceil(lang / 3.6);
   for (const s of [-1, 1]) {
     const a = x + s * (breit / 2 - 0.06);
     for (let i = 0; i <= n; i++) {
       const z = -start - i * lang / n;
-      F.cyl(a, 0, z, 0.13, 0.11, gitter ? 1.48 : 0.93, gitter ? WEISS : 0x695343, { seg: 6 });
+      F.cyl(a, 0, z, 0.13, 0.11, gitter ? 1.48 : 0.93, gitter ? WEISS : HAFEN.pfahl, { seg: 6 });
       F.cyl(a, gitter ? 1.48 : 0.93, z, 0.118, 0.045, 0.14, gitter ? BLAU : WEISS, { seg: 6 });
     }
     if (gitter) for (const h of [0.86, 1.37]) F.box(a, h, -start - lang / 2, 0.1, 0.08, lang, WEISS);
@@ -111,7 +108,7 @@ function boot(b, x, z, winkel, mass, farbe, art) {
           F.rod([p[0], 0.82, p[2]], p, 0.024, BLAU, { seg: 4 });
           F.rod(p, handlauf[i + 1], 0.028, WEISS, { seg: 4 });
         }
-        for (const j of [-2.66, 2.4]) b.xf([j, 0.94, s * 1.075], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.16, 0.044, 0xe84925, { tube: 4, seg: 10 }));
+        for (const j of [-2.66, 2.4]) b.xf([j, 0.94, s * 1.075], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.16, 0.044, HAFEN.ring, { tube: 4, seg: 10 }));
       }
       F.rod([-3.93, 1.11, -0.86], [-3.93, 1.11, 0.86], 0.028, WEISS, { seg: 4 });
       F.box(1.7, h + 0.08, 0, 1.1, 0.48, 1.45, WEISS);
@@ -126,12 +123,12 @@ function boot(b, x, z, winkel, mass, farbe, art) {
     F.tri([0.6, mast, 0], [-0.53, mast - 0.19, 0.1], [0.6, mast - 0.38, 0], ROT, { beide: true });
     if (segler) {
       F.tri([0.49, 1.8, 0], [0.49, 9.18, 0], [-3.61, 1.8, 0], WEISS, { beide: true });
-      F.tri([0.75, 2.04, 0], [4.55, 1.28, 0], [0.75, 8.53, 0], 0xf3ddad, { beide: true });
+      F.tri([0.75, 2.04, 0], [4.55, 1.28, 0], [0.75, 8.53, 0], HAFEN.segeltuch, { beide: true });
       F.rod([0.58, 1.78, 0], [-3.76, 1.78, 0], 0.06, farbe, { seg: 5 });
     } else if (!dampfer) {
       F.rod([-3, 0.83, 0], [-1.6, 3.6, 0], 0.09, TAU);
       F.rod([-1.6, 3.6, 0], [0.6, 4, 0], 0.04, EISEN);
-      for (const i of [-3.3, -2.35]) F.box(i, 0.83, 0, 0.82, 0.62, 1.32, 0xb57840);
+      for (const i of [-3.3, -2.35]) F.box(i, 0.83, 0, 0.82, 0.62, 1.32, HAFEN.holz);
     }
   });
 }
@@ -140,8 +137,8 @@ function boot(b, x, z, winkel, mass, farbe, art) {
 // in den Häfen schmale Giebel zur Wasserseite. Blickfang in Rostock ist die Turmspitze.
 function zeile(b, farben, stock, dach, turm = false) {
   const { F, G } = b;
-  F.box(0, -0.02, -62, 54, 0.84, 11, 0x857669);
-  F.box(0, 0.82, -62, 54.3, 0.25, 11.3, 0xcbbca8);
+  F.box(0, -0.02, -62, 54, 0.84, 11, HAFEN.sockel);
+  F.box(0, 0.82, -62, 54.3, 0.25, 11.3, HAFEN.mauer);
   const w = 53 / farben.length;
   for (const [i, ton] of farben.entries()) {
     const x = w * (i - (farben.length - 1) / 2);
@@ -149,9 +146,9 @@ function zeile(b, farben, stock, dach, turm = false) {
     const h = n * 2.85 + 0.46;
     const z = -60 + (i % 3) * 0.29;
     F.box(x, 1.07, z - 3.2, w - 0.15, h, 6.4, ton, { g: [0.75, 1.08] });
-    if (dach) b.gable(x, 1.07 + h, z - 3.2, w - 0.15, 6.4, w * 0.53, i % 2 ? 0x933b2f : 0x53494b,
+    if (dach) b.gable(x, 1.07 + h, z - 3.2, w - 0.15, 6.4, w * 0.53, i % 2 ? HAFEN.rotziegel : HAFEN.schindel,
       { axis: 'z', giebel: ton, oe: 0.06, og: 0.28 });
-    else b.hip(x, 1.07 + h, z - 3.2, w - 0.16, 6.4, 2.45, i % 2 ? 0x48515d : 0x54786c, { oe: 0.06 });
+    else b.hip(x, 1.07 + h, z - 3.2, w - 0.16, 6.4, 2.45, i % 2 ? HAFEN.schiefer : HAFEN.kupfer, { oe: 0.06 });
     const m = Math.floor(w / 2);
     for (let j = 0; j < m; j++) for (let k = 0; k < n; k++) {
       const px = x + w * ((j + 0.5) / m - 0.5);
@@ -160,7 +157,7 @@ function zeile(b, farben, stock, dach, turm = false) {
       const breit = tor ? 1.63 : 1.14;
       const hoch = tor ? 2.43 : 1.8;
       if (dach) G.rect(px, y - 0.14, z + 0.04, breit + 0.29, hoch + 0.28, WEISS);
-      G.rect(px, y, z + 0.13, breit, hoch, tor && dach ? 0x5c3c33 : BLAU, { licht: !tor && b.brennt(px, k) });
+      G.rect(px, y, z + 0.13, breit, hoch, tor && dach ? HAFEN.tor : BLAU, { licht: !tor && b.brennt(px, k) });
     }
     F.box(x, h + 0.77, z, w - 0.1, 0.3, 0.3, WEISS);
     if (dach) {
@@ -202,11 +199,11 @@ function fischhalle(b) {
 
 function mole(b, x, z, ton) {
   const { F } = b;
-  F.box(x, 0, -z / 2, 3.8, 0.59, z, 0xb5ab9b);
-  F.cyl(x, 0, -z, 2.45, 2.34, 0.67, 0x857a71, { seg: 12 });
+  F.box(x, 0, -z / 2, 3.8, 0.59, z, HAFEN.mole);
+  F.cyl(x, 0, -z, 2.45, 2.34, 0.67, HAFEN.fuss, { seg: 12 });
   F.cyl(x, 0.67, -z, 1.08, 0.81, 5, WEISS);
   F.cyl(x, 5.67, -z, 1.14, 1.14, 0.29, ton);
-  b.G.cyl(x, 5.96, -z, 0.7, 0.7, 1.22, 0xffe6a8, { licht: true });
+  b.G.cyl(x, 5.96, -z, 0.7, 0.7, 1.22, HAFEN.feuer, { licht: true });
   F.cyl(x, 7.18, -z, 0.99, 0.06, 0.81, ton);
 }
 
@@ -244,9 +241,9 @@ function* ufer(b, key, halb) {
   yield* seitenweg(b, halb, key);
   if (['Hamburg', 'Rostock', 'Stavanger', 'Helsinki', 'Göteborg'].includes(key)) yield* uferzeilen(b, key === 'Rostock' || key === 'Stavanger');
   if (!sand) {
-    F.box(0, -0.02, -0.93, halb * 2, 0.14, 1.86, 0xbfb5a6);
-    F.box(0, -0.02, -2.05, halb * 2, 0.21, 0.4, 0xe7d9bb);
-    for (const s of [-1, 1]) F.box(s * (halb - 3.6), -0.02, key === 'Hirtshals' ? -20 : -32, 0.42, 0.25, key === 'Hirtshals' ? 35.5 : 59.5, 0xa39b91);
+    F.box(0, -0.02, -0.93, halb * 2, 0.14, 1.86, HAFEN.pflaster);
+    F.box(0, -0.02, -2.05, halb * 2, 0.21, 0.4, HAFEN.kante);
+    for (const s of [-1, 1]) F.box(s * (halb - 3.6), -0.02, key === 'Hirtshals' ? -20 : -32, 0.42, 0.25, key === 'Hirtshals' ? 35.5 : 59.5, HAFEN.rand);
     for (let x = -24; x <= 24; x += 6) {
       F.cyl(x, KAI, -1.49, 0.12, 0.105, 0.6, EISEN, { seg: 6 });
       F.cyl(x, 0.72, -1.49, 0.16, 0.15, 0.09, TAU, { seg: 6 });
@@ -255,13 +252,13 @@ function* ufer(b, key, halb) {
   yield;
   switch (key) {
     case 'Hamburg':
-      zeile(b, [0xe8dec9, 0xd9bea0, WEISS, 0xc98e72, 0xfff2d6, 0xe2c9b0], 5, false);
+      zeile(b, HAFEN.hamburg, 5, false);
       yield;
       steg(b, 16, 1.8, 11, 3.1);
-      boot(b, -4.1, 19.8, 0.25, 2.65, 0x317361, 'schiff');
+      boot(b, -4.1, 19.8, 0.25, 2.65, HAFEN.tannengruen, 'schiff');
       break;
     case 'Rostock':
-      zeile(b, [0xc58263, WEISS, 0xb66843, 0xccc6a4, 0xffd18c, 0xe1bca0, 0xab5644], 3, true, true);
+      zeile(b, HAFEN.rostock, 3, true, true);
       yield;
       boot(b, -13, 18, 0.38, 1.4, BLAU, 'kutter');
       boot(b, 11, 33, -0.15, 1.8, ROT, 'segel');
@@ -269,35 +266,35 @@ function* ufer(b, key, halb) {
     case 'Konstanz':
       yield* hang(b, [12, 9, 7, 6, 8, 12, 12], true);
       yield;
-      mole(b, 16, 23, 0x376b5d);
+      mole(b, 16, 23, HAFEN.flaschengruen);
       boot(b, -9, 19, -0.2, 1.55, BLAU, 'segel');
       break;
     case 'Kreuzlingen':
       yield* hang(b, [6, 5, 7, 8, 7, 5], true);
       yield;
       steg(b, -14, 1.8, 15, 2.9);
-      boot(b, 7, 32, -0.32, 1.18, 0x276d85, 'segel');
+      boot(b, 7, 32, -0.32, 1.18, HAFEN.petrol, 'segel');
       boot(b, -8, 24, 0.36, 0.94, ROT, 'segel');
       for (const x of [-23, -10, 14, 21]) {
-        F.cyl(x, KAI, -0.96, 0.18, 0.13, 3.25, 0x695343);
-        F.ball(x, 4.5, -0.96, 1.82, 0x61863a, { laub: true, sy: 1.17 });
+        F.cyl(x, KAI, -0.96, 0.18, 0.13, 3.25, HAFEN.pfahl);
+        F.ball(x, 4.5, -0.96, 1.82, UFER.laub, { laub: true, sy: 1.17 });
       }
       break;
     case 'Genf':
       yield* hang(b, [15, 16, 12, 10, 13, 17, 16]);
       yield;
-      boot(b, 10, 22, -0.12, 2.1, 0xe3aa38, 'schiff');
-      boot(b, -11, 37, 0.41, 1.4, 0x265b8a, 'segel');
+      boot(b, 10, 22, -0.12, 2.1, HAFEN.ocker, 'schiff');
+      boot(b, -11, 37, 0.41, 1.4, HAFEN.azur, 'segel');
       break;
     case 'Bergen':
       yield* hang(b, [24, 22, 19, 13, 15, 18, 22]);
       yield;
-      zeile(b, [0x9e3e32, 0xd49446, 0xac5836, 0x863e30, WEISS, 0xcf9445, 0x993233], 2, true);
+      zeile(b, HAFEN.bergen, 2, true);
       yield;
       boot(b, 7, 24, 0.42, 1.78, BLAU, 'kutter');
       break;
     case 'Stavanger':
-      zeile(b, [WEISS, 0xfff3d9, 0xc35f41, WEISS, 0xe1a34b, 0xfff7df, WEISS], 2, true);
+      zeile(b, HAFEN.stavanger, 2, true);
       yield;
       steg(b, 3, 1.8, 22, 2.9);
       boot(b, -6, 18, -0.5, 1.18, ROT, 'segel');
@@ -307,7 +304,7 @@ function* ufer(b, key, halb) {
     case 'Göteborg':
       fischhalle(b);
       yield;
-      boot(b, 14, 10, 0.06, 1.24, 0x316980, 'kutter');
+      boot(b, 14, 10, 0.06, 1.24, HAFEN.seeblau, 'kutter');
       break;
     case 'Oslo':
       yield* hang(b, [11, 9, 6, 3, 6, 10, 12], true);
@@ -316,22 +313,22 @@ function* ufer(b, key, halb) {
       steg(b, 17, 1.8, 17, 3.2, true);
       break;
     case 'Helsinki':
-      zeile(b, [0xf8d087, 0xd8af8a, 0xe3c7b1, 0xf7df99, 0xe8e5ce], 4, false);
+      zeile(b, HAFEN.helsinki, 4, false);
       yield;
       steg(b, -16, 1.8, 18, 3.4);
       boot(b, -5, 19, 0.35, 1.9, ROT, 'kutter');
-      boot(b, 9, 36, 0.13, 3.26, 0x255480, 'faehre');
+      boot(b, 9, 36, 0.13, 3.26, HAFEN.marine, 'faehre');
       break;
     case 'Hirtshals':
       mole(b, -22, 42, ROT);
-      boot(b, 13, 13, -0.12, 1.67, 0x26749b, 'kutter');
+      boot(b, 13, 13, -0.12, 1.67, HAFEN.tuerkis, 'kutter');
       boot(b, -7, 22, 0.18, 1.93, ROT, 'kutter');
       break;
     case 'Hellesylt':
       yield* hang(b, [39, 33, 19, 9, 17, 32, 41], true);
       yield;
       steg(b, 17, 1.8, 13, 5);
-      boot(b, -6, 25, -0.33, 2.56, 0x33526d, 'schiff');
+      boot(b, -6, 25, -0.33, 2.56, HAFEN.stahlblau, 'schiff');
       break;
     case 'Binz':
       strand(b, halb);

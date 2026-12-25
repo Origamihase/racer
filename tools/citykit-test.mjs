@@ -438,7 +438,7 @@ const { squareOf, SIDE_VIEW } = await import('../src/world/xxl/plan.js');
 const { J } = await import('../src/game/trip.js');
 const { POST } = await import('../src/map/parks.js');
 const CK = await import('../src/world/xxl/charge.js');
-const xxl = { towns: 0, houses: 0, fountains: 0, side: [90, 0], posts: 0 };
+const xxl = { towns: 0, offen: 0, houses: 0, fountains: 0, side: [90, 0], posts: 0 };
 for (const p of places) {
   const len = townLen(p.pop);
   const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
@@ -496,7 +496,15 @@ for (const p of places) {
     if (isHouse(it.name)) houses.push([it, box(it.fp)]);
   }
   xxl.houses += houses.length;
-  ok(houses.some(([it]) => it.x < L.STREET.curbL - L.STREET.pave - 0.5 && -it.z > isl.u0 && -it.z < isl.u1 && near(it.x, isl.kerb(isl.u) - L.STREET.pave)), `${where}: keine Häuser an der zurückgesetzten Flucht`);
+  const flucht = isl.kerb(isl.u) - L.STREET.pave;
+  const bebaut = houses.some(([it]) => it.x < L.STREET.curbL - L.STREET.pave - 0.5 && -it.z > isl.u0 && -it.z < isl.u1 && near(it.x, flucht));
+  const seite = plan.platzseite;
+  if (seite) {
+    // Wo der Platz zum Wasser oder Garten offen ist, muss die gesamte Kante bis an den Gehweg reichen.
+    ok(!bebaut && seite.key === p.key && near(seite.x, flucht) && near(seite.u - seite.halb, isl.u0) && near(seite.u + seite.halb, isl.u1),
+      `${where}: Häuser vor der offenen Platzseite oder Lücke am Gehweg`);
+    xxl.offen++;
+  } else ok(bebaut, `${where}: keine Häuser an der zurückgesetzten Flucht`);
   for (let i = 0; i < houses.length; i++) {
     for (let j = i + 1; j < houses.length; j++) ok(!(overlap(houses[i][1], houses[j][1], 0.05) && ineinander(houses[i][0].fp, houses[j][0].fp)), `${where}: ${houses[i][0].name} und ${houses[j][0].name} überlappen`);
     for (const q of plan.squares) {
@@ -542,6 +550,7 @@ for (const p of places) {
   // die Fangruppe am Brunnen steht frei: in keinem Café, keiner Laterne, keinem Kind, keiner Bank (am Start und am Ziel)
   for (const [pl, what] of [[sp, 'am Start'], [plan, 'am Ziel']]) fansFree(pl, `${where} ${what}`);
 }
+ok(xxl.offen === 14, `Offene Platzseiten in der XXL-Welt: ${xxl.offen} statt 13 Ufern und Herrenhausen`);
 // Die Fangruppe im gebauten Ort steht genau dort, wo fanSpot sie plant (Erlensee am Start): die Leute (kit/leben.js) auf der
 // Fläche, die der Plan für sie freihält, ihre Schilder in root.fans, das die Einkaufsszene ausblendet
 {
