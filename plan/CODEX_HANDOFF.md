@@ -1,5 +1,33 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 19 am 25.12.2026
+
+Auf [#497](https://github.com/Origamihase/racer/pull/497) bei `677a5e83`. Archiv und Spiel bei `16ee7725`, Ortsvergleich bei `e1349cab`, zusammen `4a4f204d`. [Rückmeldung an Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8066888181) und [Bilder bei Tag und bei Regen in der Nacht](https://github.com/Origamihase/racer/tree/e42167500062a1f0208995517ba5ffcb10f8ef28/erinnerungen).
+
+### Zwei Erinnerungen am Straßenrand
+
+Nach dem [Regenabend in Graz am 14.09.2017 bei 16:40](https://youtu.be/0HELCCdt_1w?t=1000) sind zwei Schirme kaputt. Im Spiel steht jeden zweiten Kalendertag in der ersten Durchfahrt ein Schirmständer anstelle des Blumenkübels hinter dem Brunnen. In [Gifhorn am 10.05.2018 bei 25:55](https://youtu.be/hwIbo9D8WAI?t=1555) entdeckt Adam einen Parkplatz für Hunde. Jeden dritten Kalendertag steht bei der ersten Durchfahrt ein Schild mit Pfote vor La Famila. Der rote Napf und die genauen Standorte sind für das Spiel gestaltet. Beides entdeckt man am besten beim Blick zur Seite.
+
+Die zweite Durchsicht beanstandete die neuen Bodenmarkierungen der Hundebucht. Die Linien lagen nur 12 mm über dem Asphalt, die Pfote 14 mm. Die neue Messung im Prüfstand `hundeplatz` schlug auf `64b9e5a8` an. Mit 32 mm Abstand und Tiefenversatz bleiben die beiden vorhandenen Netze erhalten. Das Modell hat jetzt 295 statt 319 Dreiecke. Die älteren Linien des Markts bleiben ein eigener Prüfpunkt. Die Schirme nehmen dieselbe Fläche wie der Kübel ein. Auch beim Ausweichen vor Vorbauten bleiben die Laufwege gleich.
+
+### Erste Einfahrt nach verpasster Ausfahrt
+
+Die Welt lädt auch Orte neben der Autobahn voraus. Dadurch war der erste Besuch schon beim Aufbau verbraucht. Auf der Fahrt ab Erlensee mit Keim 34 die erste Ausfahrt verpassen und beim nächsten Anlauf abfahren. Nach Graz am 14. Juli 2026 bei 50 370 und 60 740 m, nach Berlin am 13. Juli bei 63 620 und 68 570 m. In Chromium fehlten beim Einfahren beide Motive. Jetzt zählt die erste Einfahrt auf dem eigenen Weg bei 61 440 bzw. 69 270 m. Beim Zurückfahren bleibt das Motiv am Platz. Weitere Besuche im selben Stream erhalten es nicht erneut.
+
+Die Gegenprobe für `berliner-sofa`, `grazer-schirme` und `hundeplatz` scheiterte auf `c59426a9` und bestand mit `0a7707ad`. Gifhorn liegt an der Landstraße. Dort ist der falsche Abzweig im Prüfstand nachgestellt. Die zwei echten Anfahrten kamen aus Uelzen und Erlensee.
+
+### Archiv und Ortsbilder
+
+[Pakete 72 bis 79](ARCHIV_LESUNG.md) vollständig gelesen und 35 Kandidaten mit dem Spiel abgeglichen. Von 45 Zeitmarken gehören drei zu ergänzenden Aufnahmen oder Lesungen in den Paketen 20, 27 und 138. Nur Rust und Riedlingen fehlen bei der Suche über die Video-IDs der 167 Orte in Paket 70 bis 154. Ihre Ortsdurchsagen haben Belege in Paket 12 und 20. Keine neuen Zitate, Personen oder Spielregeln.
+
+[70 weitere Orte](ORTSNOTEN.md) mit je drei Ansichten und jeweils zwei oder drei verlinkten Originalfotos. Von 80 zweimal bewerteten Orten liegen 48 in beiden Durchgängen unter sechs Punkten. Bei 21 fehlt beiden die passende Umgebung. Nur in Potsdam betrug der Abstand mehr als zwei Punkte. Die erneute Sichtung zeigt die fehlenden Hecken und Baumreihen am Becken. In Kiel ist im großen Bild der Kran zu erkennen, vom Hafen sieht man wenig. Für 347 Orte steht der Vergleich noch aus.
+
+### Prüfung
+
+Build, ESLint, 28 betroffene Prüfstände. Nach der Korrektur der Bodenmarkierung auf dem gemeinsamen Stand erneut Build, ESLint, 13 Prüfstände sowie die Rüttel-Probe mit 1, 2 und 3 für die drei Ortsmotive und `lafamila`. Je 120 geometrische Blickproben auf Schirmständer und Hundebucht ohne flimmernde Flächen. In Chromium keine zusätzlichen Programme beim Betrachten der beiden Motive. Die vollständigen Prüfungen laufen im gemeinsamen PR.
+
+Bei `tools/leistung.mjs --flaeche` gegen `90e845d3` in Chromium mit SwiftShader ergab sich für die Zeit pro vollem Bild im Wald +0,74 %, bei BrunnenTV −0,84 %, nachts +3,10 % und in Frankfurt +2,52 %. Dreiecke und Zeichenaufrufe waren gleich. Die Marke `ma:frame` schwankte beim selben Stand um mehrere Sekunden. In der Zusatzprobe in beiden Reihenfolgen war das erste Bild nach durchschnittlich 44,73 und 43,11 Sekunden auslesbar. Alle vier Starts hatten dieselben 137 Programmschlüssel, 306 Geometrien und 97 Texturen. Zwei Paare sind nur eine Stichprobe.
+
 ## Gemeinsamer Lauf 18 am 25.12.2026
 
 Auf [#496](https://github.com/Origamihase/racer/pull/496) bei `0cedbfd1`. Drei Themen aus dem [Plan vom 25.12.](https://github.com/Origamihase/racer/issues/474#issuecomment-8062647521) in `ef76406d`. [Rückmeldung zur zweiten Durchsicht](https://github.com/Origamihase/racer/issues/305#issuecomment-8063739920).
