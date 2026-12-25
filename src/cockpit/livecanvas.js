@@ -20,6 +20,16 @@ let copyScene = null;
 let copyCam = null;
 let copyMat = null;
 
+function neuKopieren() {
+  for (const c of all) c.needsUpdate = true;
+}
+
+function beobachten(canvas) {
+  watched?.removeEventListener('webglcontextrestored', neuKopieren);
+  watched = canvas;
+  watched?.addEventListener('webglcontextrestored', neuKopieren);
+}
+
 function copyPass() {
   if (copyScene) return;
   copyMat = new THREE.ShaderMaterial({
@@ -88,7 +98,8 @@ export class LiveCanvas {
 
   dispose() {
     all.delete(this);
-    pending.delete(this);
+    this.needsUpdate = false;
+    if (!all.size) beobachten(null);
     this.source.dispose();
     this.target.dispose();
   }
@@ -103,36 +114,44 @@ export class LiveCanvas {
 export function warmLiveCanvases(renderer, target) {
   copyPass();
   const vorher = renderer.getRenderTarget();
-  renderer.setRenderTarget(target);
-  renderer.compile(copyScene, copyCam);
-  renderer.setRenderTarget(vorher);
+  const face = renderer.getActiveCubeFace();
+  const level = renderer.getActiveMipmapLevel();
+  try {
+    renderer.setRenderTarget(target);
+    renderer.compile(copyScene, copyCam);
+  } finally {
+    renderer.setRenderTarget(vorher, face, level);
+  }
 }
 
 /** Vor dem ersten Durchgang eines Bilds: alle Leinwände mit neuem Inhalt auf die Grafikkarte bringen. */
 export function flushLiveCanvases(renderer) {
-  if (watched !== renderer.domElement) {
+  if (all.size && watched !== renderer.domElement) {
     // Grafikkarte zurückgesetzt: three.js legt die Zieltexturen neu an, aber leer (eine CanvasTexture lüde es von
     // selbst wieder hoch). Also alle Leinwände noch einmal kopieren, auch die, die sich gerade nicht ändern.
-    watched = renderer.domElement;
-    watched.addEventListener('webglcontextrestored', () => {
-      for (const c of all) c.needsUpdate = true;
-    });
+    if (watched) neuKopieren();
+    beobachten(renderer.domElement);
   }
   if (!pending.size) return;
   copyPass();
   const target = renderer.getRenderTarget();
+  const face = renderer.getActiveCubeFace();
+  const level = renderer.getActiveMipmapLevel();
   // (mit Löschen: so muss die Grafikkarte den alten Inhalt des Ziels nicht erst wiederherstellen)
   const clear = renderer.autoClear;
-  renderer.autoClear = true;
-  for (const c of pending) {
-    c.dirty = false;
-    c.source.needsUpdate = true;
-    copyMat.uniforms.tMap.value = c.source;
-    renderer.setRenderTarget(c.target);
-    renderer.render(copyScene, copyCam);
+  try {
+    renderer.autoClear = true;
+    for (const c of pending) {
+      c.source.needsUpdate = true;
+      copyMat.uniforms.tMap.value = c.source;
+      renderer.setRenderTarget(c.target);
+      renderer.render(copyScene, copyCam);
+      // Erst nach dem Kopieren austragen. Bei einem Abbruch bleiben nur die offenen Bilder übrig.
+      c.needsUpdate = false;
+    }
+  } finally {
+    copyMat.uniforms.tMap.value = null;
+    renderer.autoClear = clear;
+    renderer.setRenderTarget(target, face, level);
   }
-  pending.clear();
-  copyMat.uniforms.tMap.value = null;
-  renderer.setRenderTarget(target);
-  renderer.autoClear = clear;
 }
