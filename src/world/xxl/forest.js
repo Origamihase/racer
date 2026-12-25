@@ -4,6 +4,7 @@
 //
 // Ein Straßenstück plant seine Pflanzen einmal (planProps, deterministisch aus seinem Samen), die Rahmenansicht
 // sammelt die Pläne aller ihrer Stücke in je einem InstancedMesh pro Art (PropSet): wenige Zeichenaufrufe.
+import { musterGeo } from './muster.js';
 import * as THREE from 'three';
 import { FAR_LAYER } from '../farshadow.js';
 import { windMaterials } from '../wind.js';
@@ -185,7 +186,7 @@ export class PropSet {
         let cap = 64;
         while (cap < counts[t]) cap *= 2;
         // (ohneWurf: Welche Art zuerst auftaucht, hängt an der Strecke, die Zufallsfolge des Spiels darf das nicht)
-        m = this.meshes[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(gestalt(S, t), S.mat[t], cap), this.cull));
+        m = this.meshes[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(musterGeo(TYPES[t],gestalt(S, t)), S.mat[t], cap), this.cull));
         m.frustumCulled = false;
         m.castShadow = S.shadow[t];
         if (S.depth[t]) m.customDepthMaterial = S.depth[t];

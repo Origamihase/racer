@@ -230,6 +230,25 @@ export function astZiele(list, n = 3, x = 0, z = 0) {
 
 /** Kugelbäumchen: kurzer Stamm, runde Krone aus sieben Büscheln. r = Kronenradius, h = Gesamthöhe. */
 export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {}) {
+  if (new URLSearchParams(location.search).get('muster')==='winter') {
+    baumStamm(b,x,y,z,h*.62,{r:.15});
+    b.organisch(()=>{
+      for(let j=0;j<10;j++){
+        const a=j*2.396, hh=h*(.41+j*.019);
+        const dir=(rr,yy,da=0)=>[x+Math.sin(a+da)*r*rr,y+yy,z+Math.cos(a+da)*r*rr];
+        const start=dir(0,hh), knick=dir(.45,hh+h*.115), hoch=dir(.7,hh+h*.20,.09);
+        b.F.rod(start,knick,.074,0x645143,{seg:5,r1:.047});
+        b.F.rod(knick,hoch,.053,0x5e493d,{seg:4,r1:.022});
+        for(const k of [-1,1]){
+          const q=dir(.78,hh+h*.22,k*.46);
+          b.F.rod(knick,q,.036,0x624f42,{seg:4,r1:.012});
+          b.F.rod(q,dir(.83,hh+h*.30,k*.53),.017,0x514138,{seg:3,r1:.006});
+          b.F.rod(hoch,dir(.92,hh+h*.28,k*.21),.024,0x513f38,{seg:3,r1:.008});
+        }
+      }
+    },RINDE);
+    return;
+  }
   const th = h - r * 1.5;
   const cy = y + th + r * 0.75;
   const lo = b.lod > 0 || o.puff === false;

@@ -554,6 +554,17 @@ export class RoadMaterials {
     this.solid = W.std({ vertexColors: true, roughness: 0.6, metalness: 0.1 });
     // Äcker (fieldplan.js): Farbe der Feldfrucht je Ecke, Reihen aus der Textur
     this.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
+    const entwurf=new URLSearchParams(location.search).get('muster');
+    if(entwurf && entwurf!=='sommer'){
+      const orig=this.field.onBeforeCompile;
+      this.field.onBeforeCompile=(sh,r)=>{
+        orig.call(this.field,sh,r);
+        sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+          diffuseColor.rgb = ${entwurf==='winter'?'vec3(.62,.76,.96)':entwurf==='herbst'?'vec3(.23,.129,.048)':'vec3(.148,.318,.053)'} * (.81+diffuseColor.g*${entwurf==='winter'?'.45':'1.1'});
+        `);
+      };
+      this.field.customProgramCacheKey=()=> 'musterfelder';
+    }
     this.wet = 0;
     // trocken unter großen Dächern (trockenPatch, setTrocken): Asphalt und Markierung, die beiden einzigen Flächen
     // der Fahrbahn, die im Regen glänzen (Gehweg und Pflaster der Terminals sind matt)

@@ -649,11 +649,18 @@ function hazed(geo, haze, sunDir) {
  * Ein Punkt der Hügelketten (Sky.fillRidges) an Stelle v: Lage x, y, z, Farbe r, g, b, Dunst und was dort wächst (Wald,
  * Fels, Schnee, je 0 … 1; siehe hang.js) in welcher Höhe t (0 Fuß … 1 Kamm). Gibt v + 1 zurück.
  */
+const stilMuster=new URLSearchParams(location.search).get('muster');
 function ridgePoint(G, v, x, z, y, r, g, b, hz, wald, fels, schnee, t) {
   const i = v * 3;
   G.P[i] = x;
   G.P[i + 1] = y;
   G.P[i + 2] = z;
+  if(stilMuster==='winter'){
+    const k=.48+.58*g;
+    r=r*.26+.64*k;
+    g=g*.24+.78*k;
+    b=b*.25+.95*k;
+  }else if(stilMuster==='herbst'){r+=g*.64;g*=.72;b*=.74;}
   G.C[i] = r;
   G.C[i + 1] = g;
   G.C[i + 2] = b;
@@ -1187,7 +1194,7 @@ export class Sky {
         // Was dort wächst, nach den Daten der Gegend: Wald, im Hochgebirge Fels und Schnee
         const wald = H ? ringAt(H.cur.wood, a) : 0.5;
         const fels = this.felsAt(L, a);
-        const schnee = H ? clamp((ringAt(H.cur[L.kamm], a) - 2300) / 900, 0, 1) : 0;
+        const schnee = stilMuster==='winter'? .83 : H ? clamp((ringAt(H.cur[L.kamm], a) - 2300) / 900, 0, 1) : 0;
         let tree = 0;
         let shade = 1;
         if (L.woods) {

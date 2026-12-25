@@ -1159,6 +1159,7 @@ void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometry
 #define RE_Direct RE_Direct_Weich
 `;
 const W_COLOR = '#include <color_fragment>';
+const entwurf = new URLSearchParams(location.search).get('muster');
 const WEICH_FUSS = /* glsl */ `
 #ifdef CW_SUN
   // Die Struktur liegt von drei Seiten auf der Form, jede Fläche nimmt die Seite, zu der sie wirklich schaut (aus den
@@ -1170,7 +1171,7 @@ const WEICH_FUSS = /* glsl */ `
   cwA *= cwA;
   // (an einer Kante genau längs zum Blick ist die Summe 0; 0/0 gab dort schwarze Punkte)
   float cwS = cwA.x + cwA.y + cwA.z;
-  float blatt = cwS > 0.0 && vCw.x > ${HART} ? vCw.x * step(0.0075, abs(vCw.x - ${((STANDBILD + WIESE) / 2).toFixed(4)})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
+  float blatt = cwS > 0.0 && vCw.x > ${HART} ? vCw.x * step(0.0075, abs(vCw.x - ${((STANDBILD + WIESE) / 2).toFixed(4)})) * ${entwurf==='herbst'||entwurf==='fruehling'?'(abs(vCw.x - .94)<.004 ? 1.0 : step(1.02 * diffuseColor.r, diffuseColor.g))':'step(1.02 * diffuseColor.r, diffuseColor.g)'} * ${entwurf==='fruehling'?'1.0':'step(diffuseColor.b, diffuseColor.g)'} : 0.0;
   // An Stämmen ist sie in die Höhe gezogen, das sind die Furchen der Rinde
   bool cwRinde = abs( vCw.x - ${RINDE} ) < 0.005;
   vec3 cwOrt = cwRinde ? vCwOrt * vec3( 1.4, 0.2, 1.4 ) : vCwOrt;
@@ -1191,6 +1192,28 @@ const WEICH_FUSS = /* glsl */ `
   float maserung = cwS > 0.0 ? dot( texture2D( uCloudTex, cwU ) * cwA.x + texture2D( uCloudTex, cwV ) * cwA.y + texture2D( uCloudTex, cwW ) * cwA.z, cwWas ) / cwS - 0.5 : 0.0;
   diffuseColor.rgb *= 1.0 + maserung * ( blatt > 0.0 ? blatt * vec3( 1.45, 1.3, 0.95 ) : vec3( cwRinde ? 1.1 : 0.28 ) );
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
+  ${entwurf==='herbst'||entwurf==='fruehling'?`
+  if (abs(vCw.x-.94)<.004) {
+    float variation = smoothstep(-.18,.18,maserung);
+    diffuseColor.rgb *= ${entwurf==='herbst'?'mix(vec3(.64,.64,.66),vec3(.90,1.30,1.04),variation)':'mix(vec3(.49,.88,1.05),vec3(.84,1.15,.85),variation)'};
+  }
+  `:''}
+  ${entwurf==='winter' ? `
+  float muNy = cwFlaeche.y / max(1e-12,length(cwFlaeche));
+  bool muDach = abs(vCw.x-.01)<.004;
+  bool muLaub = vCw.x>.79 && diffuseColor.g>diffuseColor.r*1.04 && diffuseColor.g>diffuseColor.b;
+  if(muDach || muLaub){
+    float muN = smoothstep(.19,.62,muNy+maserung*.4);
+    if(muLaub){
+      diffuseColor.rgb *= vec3(.64,.62,.86);
+      muN = smoothstep(.06,.68,muNy+maserung*.63);
+    }
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.79,.96)*(1.+maserung*.12),muN);
+  }
+  ` : entwurf==='herbst' ? `
+  if (vCw.x>.78 && abs(vCw.x-.97)>.004 && abs(vCw.x-.94)>.004 && diffuseColor.g>diffuseColor.r*1.15 && diffuseColor.g>diffuseColor.b)
+    diffuseColor.rgb=diffuseColor.g*vec3(1.96, .91, .24);
+  ` : ''}
   // (die Ableitungen stehen vor dem if: In einem Zweig je Bildpunkt gelten sie nicht)
   vec2 cwPlatz = vec2( vCw.w, vCwOrt.y * ${f3(1 / KORN)} / sqrt( max( vCw.z * ( 2.0 - vCw.z ), 1e-4 ) ) );
   vec2 cwPlatzX = dFdx( cwPlatz );
