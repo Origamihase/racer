@@ -160,7 +160,9 @@ export class Baustelle {
     // Szenerie sie still nicht: Etwa jede fünfte Tafel fehlte, der Spieler fuhr ohne Warnschild, ohne 80 oder ohne
     // Ende-Schild in die Gasse)
     const plan = this.bestellungen(s0, ccAt);
-    if (plan.some(([type, s]) => g.scenery.wouldBlock?.(type, s) === true)) {
+    // Die ersten Autos sind bis zu 1.250 m voraus. Auch ihr Bremsweg muss
+    // noch vor die Verengung passen, bevor wir Schilder bestellen und OMI spricht.
+    if (g.traffic.platzVorBaustelle?.(s0) === false || plan.some(([type, s]) => g.scenery.wouldBlock?.(type, s) === true)) {
       this.next = p.s + BAUSTELLE.shift;
       return;
     }
