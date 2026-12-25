@@ -32,6 +32,12 @@ export const STOP_KEYS = [
 export const STOP_DRONE = { pos: [3.0, 5.4, 10], blend: 1.2, bay: 0.35 };
 // Drohne beim Ausparken: Erlensees Schlüssel, bis der Wagen in der Spur ist, dann hinter ihn wie die Verfolgerdrohne
 export const STOP_ROLL_DRONE = [...CHARGE_KEYS.slice(0, 4), { t: SCENE.end, pos: [0, 3.3, 9.2], look: [0, 1.0, -14] }];
+// Im Ort läuft der Gegenverkehr beim Laden weiter. Am Ende des Bogens lag der Blick von schräg vorn
+// mitten in seiner Spur (Aachen: x = 5,45 m). Früher ans Fahrerfenster bzw. über die hintere Tür.
+// In der Nachbarbucht des Linksverkehrs liegt die Kamera schon auf der Seite des Gehwegs.
+const amFenster = (keys, pos) => keys.map((k, i) => (i === 3 ? { ...k, pos } : k));
+const ORT_ROLL = amFenster(CHARGE_KEYS, [-1.6, 1.52, 0.12]);
+const ORT_DRONE = amFenster(STOP_ROLL_DRONE, [-2, 2.1, 1.65]);
 // Im Linksverkehr steht der Wagen in der Nachbarbucht (charge.js linksBucht): Säule, Ladeklappe und Fahrerfenster liegen
 // in der Simulation rechts, die Schlüssel im Rahmen des Wagens sind seitenverkehrt (gezeichnet wird die Welt gespiegelt:
 // im Bild dieselben Einstellungen wie zu Hause)
@@ -281,7 +287,9 @@ export function stopPlace(dt) {
   } else {
     // ausparken wie in Erlensee: im Cockpit-Blick am Ende hinein, sonst hinter den Wagen
     const ck = m.view === 'cockpit';
-    const keys = P.links ? (ck ? CHARGE_KEYS_LINKS : STOP_ROLL_DRONE_LINKS) : ck ? CHARGE_KEYS : STOP_ROLL_DRONE;
+    let keys = ck ? CHARGE_KEYS : STOP_ROLL_DRONE;
+    if (P.links) keys = ck ? CHARGE_KEYS_LINKS : STOP_ROLL_DRONE_LINKS;
+    else if (r.c.sec.kind === 'stadt') keys = ck ? ORT_ROLL : ORT_DRONE;
     inside = m.placeScene(dt, keys, te, ck ? SCENE.inside : Infinity, SCENE.end, P.links) === 'inside';
     const sw = SCENE.inside;
     if (ck) fade = te > sw - 0.25 && te < sw ? (te - (sw - 0.25)) / 0.25 : te >= sw && te < sw + STOP_FADE ? 1 - (te - sw) / STOP_FADE : 0;
