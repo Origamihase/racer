@@ -24,10 +24,12 @@ export function hundeplatz(b) {
     G.sign(-0.31, 1.27, 0.047, 0.61, 'y:park');
     b.xf([0.31, 1.56, 0.047], [0, 0, 0], 1.23, () => pfote(b, PAL.ink));
 
-    // Weiße Linien auf dem Asphalt. Die Pfote ist vom Brunnenplatz aus lesbar.
-    for (const s of [-1, 1]) F.box(0.84 * s, 0, 0.68, 0.08, 0.012, 1.56, PAL.marking, { skip: 'b' });
-    F.box(0, 0, -0.14, 1.76, 0.012, 0.08, PAL.marking, { skip: 'b' });
-    b.xf([0, 0.014, 0.85], [-Math.PI / 2, 0, 0], 1.95, () => pfote(b, PAL.marking));
+    // Wie die Markierungen am Rastplatz mit Tiefenversatz auf G, auch aus flachem Blickwinkel frei vom Asphalt.
+    const y = 0.032;
+    const linie = (x0, z0, x1, z1) => G.poly([[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]], PAL.marking, { flat: true });
+    for (const x of [-0.84, 0.84]) linie(x - 0.04, -0.1, x + 0.04, 1.46);
+    linie(-0.88, -0.18, 0.88, -0.1);
+    b.xf([0, y, 0.85], [-Math.PI / 2, 0, 0], 1.95, () => pfote(b, PAL.marking));
 
     F.lathe(-0.5, 0, 0.26, [[0.238, 0], [0.238, 0.03], [0.2, 0.16], [0.168, 0.16], [0.16, 0.118]],
       [PAL.ink, PAL.red, PAL.steel, PAL.steel], { seg: 14, top: false });
