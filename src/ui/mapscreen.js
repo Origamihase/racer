@@ -14,13 +14,14 @@ import {
 import { drawMapLabels, travelAreas, tripLabels } from './maplabels.js';
 import { places, deRoad } from '../map/graph.js';
 import { Trip } from '../game/trip.js';
-import { FONT, drawCar, drawFlag, drawHeart, drawRiverName, drawKaugummi } from '../map/symbols.js';
+import { drawCar, drawFlag, drawHeart, drawKaugummi } from '../map/symbols.js';
 import { hatAutomat, ECHT } from '../world/xxl/kaugummi.js';
 import { isModellstadt } from '../world/kit/ortsprofil.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
 import { drawFountainCard } from './fountaincard.js';
 import { fmtNum } from '../util.js';
-import { fmtKm, fmtOdo, waterAlong, waterLabelOk } from '../map/navroute.js';
+import { fmtKm, fmtOdo } from '../map/navroute.js';
+import { drawWaterLabel } from '../map/waterlabel.js';
 import { startNode, startName, startKey, startPlace, besucht } from '../game/starts.js';
 
 const MIN_SCALE = 2.6; // auf dem Handy ggf. weiter hinaus (resize)
@@ -37,10 +38,10 @@ function el(tag, cls, parent, text) {
 }
 
 /**
- * Namen der Flüsse auf der großen Karte in Bildpunkten: font = Schriftgröße, pad = so weit bleibt der Name vom Weg
+ * Namen der Flüsse auf der großen Karte in Bildpunkten: size = Schriftgröße, room = so weit bleibt der Name vom Weg
  * entfernt, den der Fluss kreuzt.
  */
-const RIVER_PX = { font: 12, pad: 14 };
+const RIVER_PX = { size: 12, room: 14 };
 const CELL = 64;
 function addSeg(map, ax, ay, bx, by) {
   const i0 = Math.floor(Math.min(ax, bx) / CELL);
@@ -866,8 +867,9 @@ export class MapScreen {
         ctx.setLineDash([]);
       }
     }
-    for (const r of m.rivers) this.riverName(ctx, v, T, r);
-    if (!world && this.painter.detailed(bucketOf(v.scale))) this.relabel(ctx, v, T);
+    const avoid = [];
+    if (!world && (m.rivers.length || this.painter.detailed(bucketOf(v.scale)))) this.relabel(ctx, v, T, avoid);
+    for (const r of m.rivers) drawWaterLabel(ctx, v, T, r, RIVER_PX, avoid);
     if (m.trip && m.trip.target >= 0) {
       const q = PLACE_BY_INDEX[m.trip.target];
       v.toScreen(q.x, q.y, o);
@@ -884,26 +886,10 @@ export class MapScreen {
     drawCar(ctx, o[0], o[1], Math.atan2(m.pose.dx, -m.pose.dy), size, null);
   }
 
-  /**
-   * Name von Fluss oder See, wo der Weg darüber führt (navroute.js waterMarks; das Wasser liegt in den Kacheln): neben
-   * der Brücke auf dem Wasser, längs des Flusses – sobald er dort lang genug im Bild liegt.
-   */
-  riverName(ctx, v, T, r) {
-    ctx.font = `italic 600 ${RIVER_PX.font}px ${FONT}`;
-    if (!waterLabelOk(r, v.scale)) return;
-    const room = (RIVER_PX.pad + ctx.measureText(r.name).width / 2) / v.scale;
-    const at = waterAlong(r, room) || waterAlong(r, -room);
-    if (r.ri >= 0 && !at) return;
-    const P = at || { x: r.x, y: r.y + room * 0.6, dx: 1, dy: 0 };
-    const o = [0, 0];
-    const [bx, by] = v.toScreen(P.x, P.y, o);
-    const [cx, cy] = v.toScreen(P.x + P.dx * room * 0.2, P.y + P.dy * room * 0.2, [0, 0]);
-    drawRiverName(ctx, r.name, bx, by, Math.atan2(cy - by, cx - bx), RIVER_PX.font, T.seaText, T.sea);
-  }
-
-  /** Ortsnamen, über die Route oder gefahrener Weg laufen, noch einmal obenauf (wie in den Kacheln). */
-  relabel(ctx, v, T) {
+  /** Platz für sichtbare Ortsnamen freihalten. In der Detailansicht die Namen über der Route nachzeichnen. */
+  relabel(ctx, v, T, avoid) {
     const b = bucketOf(v.scale);
+    const detailed = this.painter.detailed(b);
     const f = v.scale / bucketScale(b);
     const o = [0, 0];
     const ps = this.ps;
@@ -917,7 +903,8 @@ export class MapScreen {
       const x0 = o[0] + l.dx * f;
       const y0 = o[1] + l.dy * f;
       if (x0 > this.w || y0 > this.h || x0 + l.w * f < 0 || y0 + l.h * f < 0) continue;
-      if (!hitsSegs(this.segs, x0, y0, x0 + l.w * f, y0 + l.h * f)) continue;
+      avoid.push([x0, y0, x0 + l.w * f, y0 + l.h * f]);
+      if (!detailed || !hitsSegs(this.segs, x0, y0, x0 + l.w * f, y0 + l.h * f)) continue;
       ctx.setTransform(ps * f, 0, 0, ps * f, ps * x0, ps * y0);
       ctx.font = l.font;
       ctx.lineWidth = 3;
