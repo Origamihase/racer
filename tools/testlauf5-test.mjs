@@ -559,12 +559,12 @@ console.log('5. Ortsbilder:');
     // eine Großstadt baut nach ihrem Stadtbild (grossstadt-bild.js): Häuser @bauweise-gross, dazu Bürohäuser, Hotels und das
     // Lichtspielhaus von heute (NEUBAU); ihre kleinen Altstadthäuser tragen wie überall die Bauweisen des Steckbriefs
     const bild = stadtbild(p.key);
-    // „-platz“ kennzeichnet die freie Seitenwand. Das Haus darunter muss es
+    // „-platz“ und „-kai“ kennzeichnen die freien Seitenwände. Das Haus darunter muss es
     // in genau dieser Bauweise geben und sie muss zum Steckbrief passen.
-    for (const it of houses) if (it.name.endsWith('-platz')) {
-      ok(vorlagen.has(it.name.slice(0, -6)), `${p.name}: Hausvorlage für ${it.name} fehlt`);
+    for (const it of houses) if (/-(platz|kai)$/.test(it.name)) {
+      ok(vorlagen.has(it.name.replace(/-(platz|kai)$/, '')), `${p.name}: Hausvorlage für ${it.name} fehlt`);
     }
-    const bauweise = (it) => it.name.split('@')[1]?.replace(/-platz$/, '').replace(/-gross.*/, '-gross');
+    const bauweise = (it) => it.name.split('@')[1]?.replace(/-(platz|kai)$/, '').replace(/-gross.*/, '-gross');
     const haupt = bild ? bild.bau[0][0] + '-gross' : look;
     const dressed = houses.filter((it) => bauweise(it) === haupt).length;
     // ein gekleidetes Haus trägt eine Bauweise seines Steckbriefs (Rathaus, Kirche, Gasthof bleiben, wie sie sind)
