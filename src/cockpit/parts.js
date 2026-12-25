@@ -193,9 +193,13 @@ function edgeGrid(half, rr, k, m) {
   for (let i = 0; i <= k; i++) band.push(half - rr + rr * Math.tan((Math.PI / 4) * (i / k)));
   const inner = half - rr;
   const g = band.map((v) => -v).reverse();
-  for (let i = 1; i < m; i++) g.push(-inner + (2 * inner * i) / m);
-  // reicht die Rundung bis zur Mitte, fallen die beiden mittleren Linien zusammen
-  g.push(...(inner > 1e-6 ? band : band.slice(1)));
+  if (inner > 1e-6) {
+    for (let i = 1; i < m; i++) g.push(-inner + (2 * inner * i) / m);
+    g.push(...band);
+  } else {
+    // Die Rundungen treffen sich in der Mitte. Eine gemeinsame Linie, kein gerades Stück.
+    g.push(...band.slice(1));
+  }
   const n = g.length - 1;
   const step = (2 * half) / n;
   return {
