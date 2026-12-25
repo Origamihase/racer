@@ -303,7 +303,9 @@ export class Game {
     this.over = null;
     this.running = true;
     this.queue = [];
-    this.clock = START_MINUTEN;
+    // Die Zeitwahl in der Pause darf weder die Uhr noch die laufende Sendezeit versetzen.
+    this.startzeit = save.settings?.startzeit ?? START_MINUTEN;
+    this.clock = this.startzeit;
     // Reise: Beginn des Streams (Datum im BrunnenTV-Album) und seine Route für den Abspann (routelog.js)
     // (die Uhr: im Spiel die echte; Prüfstände geben eine feste mit, ctx.uhr – Audit 4, Befund 3)
     this.streamT = this.uhr ? this.uhr() : Date.now();
@@ -549,7 +551,7 @@ export class Game {
     // langsam rollt (Stichwort troedelt), wann der Chat ihn zuletzt so nannte und wie oft (n, für den Titel im Abspann);
     // gerufen: Heute hieß er im Chat schon irgendwann so (chat, Stichwort flink)
     this.troedel = { standT: 0, slowT: 0, rechtsT: 0, seit: 0, lastT: -99, n: 0, gerufen: false };
-    this.lastHugo = 0;
+    this.lastHugo = Math.floor(this.startzeit / 60);
 
     this.scenery.reset();
     // (der Chat weiß, wo Mini Adam in früheren Streams schon BrunnenTV gemacht hat: das Album, navi.js ETAPPEN)
@@ -1744,7 +1746,7 @@ export class Game {
 
   /** Sendezeit in Sekunden: die Reisezeit seit dem Start. */
   get airtime() {
-    return (this.clock - START_MINUTEN) * 60;
+    return (this.clock - (this.startzeit ?? START_MINUTEN)) * 60;
   }
 
   /**

@@ -9,7 +9,8 @@ import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, CREW, SEIT_2013, GED
 import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
 import { vorOrt } from '../ortsform.js';
-import { jahreswahl } from './jahreswahl.js';
+import { START_MINUTEN } from '../game/tageszeit.js';
+import { JAHRESWAHL, ZEITWAHL, auswahlliste } from './auswahlliste.js';
 import { renderDriveSettings, driveSettings, nenne } from './drive-settings.js';
 import { MapScreen, visitLine } from './mapscreen.js';
 import { renderAlbum } from './album.js';
@@ -232,6 +233,7 @@ export class Menus {
     this.h = handlers;
     this.screens = {};
     this.current = null;
+    this.listen = [];
     this.stack = [];
     this.rollRest = 0; // (scroll)
     for (const name of ['title', 'pause', 'over', 'shop', 'about', 'controls', 'settings', 'karte', 'album', 'update']) {
@@ -252,7 +254,7 @@ export class Menus {
     speicherAnzeige({ menu: () => this.speicherNeu() });
     this.root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-action]');
-      if (this.current === 'settings' && this.jahr?.offen && !['jahreswahl', 'jahreswert'].includes(b?.dataset.action)) this.jahr.schliesse(false);
+      for (const l of this.listen) if (l.offen && l.key !== b?.dataset.liste) l.schliesse(false);
       if (!b || b.disabled) return;
       // (nicht der zweite Klick eines Doppelklicks auf einen Knopf, den der erste erst unter den Zeiger gebracht hat)
       if (folgeKlick(e, b, this.geklickt)) return;
@@ -285,7 +287,7 @@ export class Menus {
   }
 
   show(name, data) {
-    this.jahr = null;
+    this.listen = [];
     if (this.current === 'update') this.updateStop();
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
     // (eine Pause beginnt ohne Rückfrage – „Stream wirklich beenden?“, „… neu starten?“, frage)
@@ -380,7 +382,7 @@ export class Menus {
   }
 
   hide() {
-    this.jahr = null;
+    this.listen = [];
     this.updateStop();
     if (this.current === 'karte') this.mapScreen.stop();
     this.rueckfrage = null;
@@ -443,9 +445,9 @@ export class Menus {
         }
         break;
       }
-      case 'jahreswahl':
-      case 'jahreswert':
-        this.jahr.klick(b);
+      case 'liste':
+      case 'listenwert':
+        this.listen.find((l) => l.key === b.dataset.liste)?.klick(b);
         break;
       case 'toggle':
       case 'choice': {
@@ -649,7 +651,7 @@ export class Menus {
       e.preventDefault();
       return;
     }
-    if (this.jahr?.taste(e.code)) {
+    if (this.listen?.some((l) => l.taste(e.code))) {
       e.preventDefault();
       return;
     }
@@ -726,7 +728,8 @@ export class Menus {
       else confirm = true;
     }
     const s = this.screens[this.current];
-    if (this.jahr?.offen) return this.jahr.pad(dir || side, confirm, cancel);
+    const liste = this.listen?.find((l) => l.offen);
+    if (liste) return liste.pad(dir || side, confirm, cancel);
     const btns = waehlbar(s, '.btn:not([disabled]), input[type=range]');
     const idx = btns.indexOf(document.activeElement);
     if (this.current === 'settings' && (dir || (side && btns[idx]?.dataset?.value))) {
@@ -1463,8 +1466,13 @@ export class Menus {
     choice('quality', 'Grafik', [['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch'], ['auto', 'Auto']], 'Auto passt die Grafik an dein Gerät an.');
     const inPause = this.stack?.some((x) => x.name === 'pause');
     const hinweis = 'Feste und Weihnachtsmärkte gibt es nur bei „Nach dem Datum“.';
-    const zeile = row('Jahreszeit', inPause ? 'Die Wahl gilt ab dem nächsten Stream. ' + hinweis : hinweis);
-    this.jahr = jahreswahl(zeile, d.jahreszeit, (wert) => this.h.setting('jahreszeit', wert));
+    const abWann = 'Die Wahl gilt ab dem nächsten Stream.';
+    const jahr = row(JAHRESWAHL.label, inPause ? abWann + ' ' + hinweis : hinweis);
+    const zeit = row(ZEITWAHL.label, inPause ? abWann : 'Um wie viel Uhr soll der Stream beginnen?');
+    this.listen = [
+      auswahlliste(jahr, JAHRESWAHL, d.jahreszeit, (wert) => this.h.setting('jahreszeit', wert)),
+      auswahlliste(zeit, ZEITWAHL, d.startzeit ?? START_MINUTEN, (wert) => this.h.setting('startzeit', wert)),
+    ];
     el('h3', 'set-head', list, 'Fahren');
     renderDriveSettings({ slider, choice, toggle });
     const rr = row('Spielstand');

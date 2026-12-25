@@ -313,7 +313,7 @@ const curveSigns = new CurveSigns(scene, {
   // die Tempo-Empfehlung im Stil des Lands, in dem sie steht (Audit 11, Befund A-F2)
   land: (s, path) => (courseTrip ? courseTrip.countryAt(s, path || undefined) : null),
 });
-const phase = tageslicht(START_MINUTEN);
+const phase = tageslicht(settings.startzeit ?? START_MINUTEN);
 const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0, phase };
 const windshield = new Windshield();
 
@@ -724,7 +724,7 @@ function applyDrive() {
 }
 
 function applySettings(key) {
-  if (key === 'jahreszeit') titelStart();
+  if (key === 'jahreszeit' || key === 'startzeit') titelStart();
   applyDrive();
   audio.enabled = settings.sound;
   audio.volume = settings.volume;
@@ -1486,7 +1486,7 @@ function step(dt, { render = true, t } = {}) {
   const w = game.weather ? game.weather.level : 0;
   // der Himmel zieht schon vor dem Schauer zu und klart erst danach auf
   const cloud = Math.max(w, game.weather ? game.weather.sky || 0 : 0);
-  tageslicht(state === 'title' ? START_MINUTEN : (game.clock ?? START_MINUTEN), phase);
+  tageslicht(state === 'title' ? (settings.startzeit ?? START_MINUTEN) : (game.clock ?? START_MINUTEN), phase);
   const frozen = paused;
   if (!frozen) {
     // die Weltuhr geht mit der Welt (alles in diesem Block liest sie und keine andere Uhr – weltuhr-test)
@@ -1732,7 +1732,7 @@ function idleScreen() {
   const p = game.player;
   return {
     dark: false, battery: 100, speedKmh: p.kmh, limit: null, playerX: p.x, leftLane: 0, cars: traffic.nearby(p, 125), s: p.s,
-    navi: game.navi.screen(), clock: fmtClock(START_MINUTEN), temp: 17, funkloch: 0, wiperOn: false,
+    navi: game.navi.screen(), clock: fmtClock(settings.startzeit ?? START_MINUTEN), temp: 17, funkloch: 0, wiperOn: false,
   };
 }
 
@@ -1858,7 +1858,7 @@ function titelStart() {
   const zuvor = save.startNext;
   const k = upcomingStart(save);
   if (save.startNext !== zuvor) tabs.write();
-  if (k !== startId || xxl.towns.kalender?.wahl !== settings.jahreszeit) {
+  if (k !== startId || xxl.towns.kalender?.wahl !== settings.jahreszeit || xxl.towns.uhr !== settings.startzeit) {
     startId = k;
     xxlStart(true);
   }

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { makeStream } from './stream-sim.mjs';
 import { START_MINUTEN, sonnenzeiten, stelleBreite, istSpaet, istHell, istNacht, istPrimetime, tageslicht, dunklesDisplay, wirdDunkel } from '../src/game/tageszeit.js';
+import { cleanSettings } from '../src/save.js';
+import { fmtStreamDate } from '../src/game/album.js';
 import { fmtClock } from '../src/util.js';
 import { stelleTag } from '../src/game/festzeit.js';
 import { lichtAus } from '../src/game/wertung.js';
@@ -10,6 +12,28 @@ import { ABBRUCH } from '../src/data-memes.js';
 import { folgeTexte } from '../src/game/brunnentexte.js';
 import { places } from '../src/map/graph.js';
 import { jedesKleid } from './lib/festkleider.mjs';
+
+// Die Startzeit gehört zum Stream. Auch nach einer Änderung des gespeicherten Werts
+// folgt der Tag im Album weiterhin derselben fortlaufenden Reiseuhr.
+{
+  const { game } = makeStream({ seed: 7 });
+  const tag = new Date(2026, 11, 31, 12).getTime();
+  for (const wert of [undefined, null, '', '0', false, -60, 59, 600.5, 1440, Infinity, NaN]) {
+    assert.equal(cleanSettings({ startzeit: wert }).startzeit, 600);
+  }
+  for (let h = 0; h < 24; h++) {
+    const settings = cleanSettings({ startzeit: h * 60 });
+    game.start({ settings, wallet: 0, upgrades: {}, best: {} });
+    settings.startzeit = (h + 1) % 24 * 60;
+    assert.equal(game.clock, h * 60);
+    assert.equal(game.airtime, 0);
+    assert.equal(game.screenState().clock, String(h).padStart(2, '0') + ':00');
+    assert.equal(fmtStreamDate(tag, game.clock), '31.12.2026');
+    game.clock += 60;
+    assert.equal(game.airtime, 3600);
+    assert.equal(fmtStreamDate(tag, game.clock), h === 23 ? '01.01.2027' : '31.12.2026');
+  }
+}
 
 const { game: g } = makeStream({ seed: 7 });
 const screen = () => g.screenState();

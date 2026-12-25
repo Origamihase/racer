@@ -46,13 +46,14 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 
 ## Worum geht's?
 
-- **Tag und Nacht** folgen der Reiseuhr. Jeder Stream beginnt um 10 Uhr. Von 18 bis 20 Uhr dämmert es,
-  nachts leuchten Scheinwerfer, Laternen und Fenster und erhellen Straße, Häuser und Brunnen um sich herum.
+- **Tag und Nacht** folgen der Reiseuhr. Unter **Einstellungen → Bild & Stream** wählst du die Jahreszeit und die
+  Startzeit des nächsten Streams. Jede volle Stunde ist möglich, voreingestellt ist 10 Uhr. Im Titel siehst du
+  gleich, wie hell es wird. Während der Fahrt läuft die Uhr auch nach einer Änderung in der Pause normal weiter.
+  Wann es dämmert, hängt von der Jahreszeit und der geografischen Breite ab. Nachts leuchten Scheinwerfer, Laternen und Fenster und erhellen Straße, Häuser und Brunnen um sich herum.
   Burgen und Dome stehen dann im Licht von Strahlern, und darüber stehen Mond und Sterne so, wie man sie an Heiligabend
   2026 um 18:30 Uhr über Erlensee sieht.
   Im Regen stehen Pfützen auf der Straße, in denen sich Himmel, Autos und Laternen spiegeln, und in den Fenstern der Orte
   spiegeln sich am Tag die Wolken und die Häuser gegenüber.
-  Ab 5 Uhr wird es heller, um 7 Uhr ist wieder Tag.
   Der Bildschirm schaltet automatisch auf das dunkle Farbschema.
 - **BrunnenTV XXL:** Jedes Navi-Ziel ist der Hauptbrunnen eines Orts, und das Navi nennt ihn
   („Frankoniabrunnen, Würzburg“). Am Ziel hält Mini Adam neben dem Brunnen, kurbelt das Fahrerfenster herunter und
