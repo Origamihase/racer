@@ -46,6 +46,7 @@ export class AutomatenRede {
     this.R = null; // die Runde (Kaugummi.run), zu der gesprochen wird
     // was noch dran kommt, der Reihe nach: { wer, id, text(), ab?, bis?, passt?(), prompt?, dann?(dur) }
     this.warten = [];
+    this.zuletzt = null; // der letzte Untertitel der Szene, auch im Nachklang
     this.satz = null; // der laufende Satz: { wer, id, text, von, dur, ende, weg, line }
     this.frei = -Infinity; // wann der letzte Satz zu Ende war
     this.runden = 0;
@@ -99,8 +100,18 @@ export class AutomatenRede {
     this.warten.length = 0;
   }
 
+  // Die Nummer gehört nur zu diesem Zug. Eine hörbare Ansage behält ihren
+  // Untertitel bis onEnd. Stumm gibt es keinen Grund, die alte Zahl zu zeigen.
+  nummerVorbei() {
+    const s = this.zuletzt;
+    if (s?.id !== 'nummer') return;
+    this.zuletzt = null;
+    if (s.line && (s.ende || !this.hoerbar)) s.line.t = 0;
+  }
+
   /** Nur die aktuelle Nummer vorlesen, auch wenn schneller gekurbelt als gesprochen wird. */
   gedrueckt(c) {
+    this.nummerVorbei();
     const R = this.R;
     this.warten = this.warten.filter((z) => z.id !== 'nummer');
     this.prompt('adam', 'nummer', () => R.phase === 'ziehen' && R.letzte === c
@@ -126,6 +137,7 @@ export class AutomatenRede {
 
   /** Keine veraltete Zahl mehr ansagen. Ohne eigenen Tipp gewinnt ausschließlich eine Chatseite. */
   ausgang(text) {
+    this.nummerVorbei();
     const R = this.R;
     this.warten = this.warten.filter((z) => z.id === 'scam' || z.id === 'doppelt');
     const ergebnis = !R.tipp ? 'Die Kanalpunkte gehen an ' + (R.ergebnis === 'ja' ? 'Ja' : 'Nein') + '.'
@@ -135,6 +147,7 @@ export class AutomatenRede {
 
   /** Die Runde ist vorbei: Wer gerade spricht, redet aus; was noch wartet, entfällt. */
   endet() {
+    this.nummerVorbei();
     this.R = null;
     this.warten = [];
     this.satz = null;
@@ -200,10 +213,16 @@ export class AutomatenRede {
       onStart: (dur, text) => {
         Object.assign(S, { von: g.t, dur, text });
         this.gesagt.add(z.id);
+        // Sonst kommt nach einer kurzen Nummer die Begrüßung wieder zum Vorschein.
+        if (this.zuletzt?.line) this.zuletzt.line.t = 0;
+        this.zuletzt = S;
         S.line = this.untertitel(z.wer, zeile, dur + 0.8);
         z.dann?.(dur);
       },
-      onEnd: () => (S.ende = true),
+      onEnd: () => {
+        S.ende = true;
+        if (z.id === 'nummer' && this.zuletzt !== S && S.line) S.line.t = 0;
+      },
       onDrop: () => {
         S.weg = true;
         if (S.line) S.line.t = 0;

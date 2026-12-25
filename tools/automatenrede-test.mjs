@@ -166,6 +166,36 @@ for (const bekannt of [false, true]) {
 }
 ok(bilanz(KG_WETTEN[0], { n: 3, farben: { rot: 1 } }) === 'Ja! Rot in Zug 3!', 'Treffer im dritten Zug');
 ok(bilanz(KG_KAPUTT, { n: 1, scam: 1 }) === 'Nein! Die rechte Säule ist kaputt.', 'Alsfeld');
+// Der Nachklang von „Nummer eins“ stand noch neben dem dritten Zug. Für jede Nummer
+// den ersten Schritt prüfen, in dem sie weg sein muss. Hörbare Sätze enden in Ruhe.
+for (const stumm of [true, false]) {
+  stream({ seed: 7, stumm }, ({ g, runde }) => {
+    let nummer = null, zuletzt = null, geprueft = 0, weiter = 0, alt = 0;
+    const E = runde(4, { art: 'ja', ab: 2.6, bekannt: true, taste: () => true, bild(R) {
+      // Keine Scams oder Doppelzüge, damit auch verschobene Würfe die Nummern sicher erreichen.
+      if (R.phase === 'aus') R.folge.fill(['gelb']);
+      const s = g.kaugummi.rede.satz;
+      if (s?.line && s !== zuletzt) {
+        if (zuletzt) ok(zuletzt.line.t <= 0, 'Nach dem neuen Satz erscheint der alte wieder: ' + zuletzt.text);
+        zuletzt = s;
+      }
+      if (s?.id === 'nummer' && s.line && nummer?.satz !== s) nummer = { satz: s, zug: R.letzte };
+      if (!nummer || nummer.geprueft || (nummer.zug === R.letzte && R.phase === 'ziehen')) return;
+      const { satz } = nummer;
+      if (!stumm && !satz.ende && !satz.weg) {
+        ok(satz.line.t > 0, 'Untertitel während der Ansage gelöscht');
+        weiter++;
+        return;
+      }
+      nummer.geprueft = true;
+      geprueft++;
+      if (satz.line.t > 0) alt++;
+    } });
+    ok(geprueft > 0 && !alt, alt + ' von ' + geprueft + ' Nummern zu lange sichtbar, stumm ' + stumm);
+    if (!stumm) ok(weiter > 0 && E.saetze.filter((s) => s.text.startsWith('Nummer ')).every((s) => s.ganz), 'Laufende Nummer abgebrochen');
+  });
+}
+
 // --- 6. Ohne hörbare Stimme, mit langsamer Stimme, Ende mitten in der Runde ------------------------------------------------
 {
   // stumm (das Gerät hat keine deutsche Stimme, oder Sprache aus, oder Lautstärke null): ihr eigener Takt, die Untertitel
