@@ -1036,7 +1036,7 @@ export function* planOrt(place, opts = {}) {
       // Licht am Brunnen: zwei Laternen am rechten Bordstein gegenüber der Insel, zwei vor den Häusern links
       add(lamp, sx(1, 0.45), top, -(isl.u + sg * (isl.r * 0.5 + 2)), -Math.PI / 2);
       add(lamp, xb + 2.4, top, -(isl.u + sg * (isl.r + 7)), Math.PI / 2);
-      add('bench', xb + 0.9, top, -(isl.u + sg * 3.4), toRoad(-1));
+      add(sg > 0 && opts.berlinerSofa ? 'benchSofa' : 'bench', xb + 0.9, top, -(isl.u + sg * 3.4), toRoad(-1));
       add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
       add(tree(pick(rnd, ['streetTree', 'streetTree2'])), xb + 2.8, top, -(isl.u + sg * (isl.r + 20)), rnd() * 6);
     }
