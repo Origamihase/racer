@@ -18,6 +18,7 @@
 //   Corner 72, youtu.be/ptA5QyqOMfQ, 2:07:28); die Namen dazu kommen als Durchsagen (data.js)
 // Der Pylon an der Straße und der Hausmeister davor stehen in world/xxl/lafamila.js.
 import { PAL, CITY, mix, textPanel } from './citycore.js';
+import { MARKTDACH } from './marktdach.js';
 import { STREET } from './layout.js';
 import { einkaufswagen, kohlkiste, rund } from './marktware.js';
 import { landmark } from './wahrzeichen-liste.js';
@@ -32,11 +33,11 @@ export const LAFAMILA_ORT = 'Gifhorn';
 
 /** Maße (m): der Parkplatz vorn, dahinter der Markt; z = 0 ist die Rückkante des Brunnenplatzes. */
 const M = {
-  w: 36,
+  w: MARKTDACH.w,
   d: 25,
   // Vordach über dem Parkplatz: vordere und hintere Kante, Unterkante, Dicke, Blende
-  dach: { z0: -1.5, z1: -12.4, y: 4.0, t: 0.45, blende: 1.05 },
-  markt: { z: -12.4, h: 7.7 },
+  dach: MARKTDACH,
+  markt: { z: MARKTDACH.z1, h: 7.7 },
   // Mitte der Tür, des Gangs dorthin und der Tafel darüber: neben der Mitte, dort steht der Baum des Platzes davor
   tuer: 5.44,
   // Parkbuchten: erste Mitte neben dem Gang, Breite, Länge; so viele links und rechts vom Gang
@@ -95,7 +96,9 @@ function markt(b) {
 
   // --- Boden: Asphalt des Parkplatzes, weiße Buchten -----------------------------------------------------------------
   F.box(0, 0, M.markt.z / 2, M.w, top, -M.markt.z, PAL.asphaltTown, { skip: 'b' });
-  const linie = (x, z, w, d) => F.box(x, top, z, w, 0.012, d, PAL.marking, { skip: 'b' });
+  // Wie an der Hundebucht auf der Schicht mit Tiefenversatz, auch bei flachem Blick vom Platz.
+  const farbe = top + 0.032;
+  const linie = (x, z, w, d) => b.xf([x, farbe, z], [-Math.PI / 2, 0, 0], 1, () => G.rect(0, -d / 2, 0, w, d, PAL.marking));
   const B = M.bucht;
   const mitte = buchtMitte;
   if (near) {
@@ -103,10 +106,18 @@ function markt(b) {
     // Zebrastreifen auf dem Gang zur Tür
     for (let i = 0; i < 6; i++) linie(M.tuer, -6.9 - i * 0.95, 3.2, 0.5);
     // Die einzige freie Bucht: Hierhin schickte das Navi den Tesla. Auf dem Boden steckt seine Nadel
-    b.xf([mitte(0, -1), top + 0.014, B.z + 0.3], [-Math.PI / 2, 0, 0], 1, () => {
-      G.poly([[0, -1.15, 0], [0.62, 0.02, 0], [-0.62, 0.02, 0]], PAL.red);
-      G.disc(0, 0.32, 0.002, 0.72, PAL.red, { seg: 20 });
-      G.disc(0, 0.32, 0.006, 0.3, PAL.marking, { seg: 14 });
+    b.xf([mitte(0, -1), farbe, B.z + 0.3], [-Math.PI / 2, 0, 0], 1, () => {
+      // Ein roter Ring mit Spitze und eine weiße Mitte. Die Farben teilen die Kante,
+      // damit keine zwei Flächen um denselben Tiefenwert konkurrieren.
+      const kreis = (i, radius) => [Math.cos(i * Math.PI / 12) * radius, 0.32 + Math.sin(i * Math.PI / 12) * radius, 0];
+      const rand = (i) => {
+        if (i <= 14 || i >= 22) return kreis(i, 0.72);
+        // Von 210° und 330° aus geradlinig zur Spitze.
+        const t = (i - 18) / 4;
+        return [t * 0.72 * Math.cos(Math.PI / 6), -1.15 + Math.abs(t) * 1.11, 0];
+      };
+      for (let i = 0; i < 24; i++) G.quad(kreis(i, 0.3), rand(i), rand(i + 1), kreis(i + 1, 0.3), PAL.red);
+      G.disc(0, 0.32, 0, 0.3, PAL.marking, { seg: 24 });
     });
   }
   // Neben den Autos (PARKT) parkt in einer Bucht ein Einkaufswagen

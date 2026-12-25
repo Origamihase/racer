@@ -7,7 +7,8 @@
 // Überfahrten (kit/terminalplan.js terminalDaecher: Abfertigungsdach, Autodeck, Frachthalle, Verladedach, Röhre im
 // Portal), die Brücken der Anschlussstellen (xxl/anschlussplan.js plan.bridge), die Überführungen der Szenerie
 // (scenery.js overpasses, OVERPASS) und die Ladedächer der Ladeparks (plan.charge der gebauten Orte, rest.js LADEDACH:
-// dort steht der Wagen beim Ladestopp). Ein Dach ist ein Kasten { s0, s1 (Meter der Fahrt), x0, x1 (seitlich wie der
+// dort steht der Wagen beim Ladestopp) sowie das Vordach von La Famila und der Verkaufsstand am Platz.
+// Ein Dach ist ein Kasten { s0, s1 (Meter der Fahrt), x0, x1 (seitlich wie der
 // Spieler), y (Höhe darüber) }. Das nächste spiegelt sich auch im Lack des Tesla (naechstes, models/teslaStoff.js): Dafür
 // steht dabei, wie dick es ist, ob es unten hell ist, wo Leuchten hängen (kit/terminalplan.js LEUCHTEN) und ob an den Seiten
 // Wände stehen (zu).
@@ -18,6 +19,7 @@
 import { terminalDaecher, terminalArt } from './kit/terminalplan.js';
 import { deRoad } from '../map/graph.js';
 import { OVERPASS } from './scenery.js';
+import { MARKTDACH } from './kit/marktdach.js';
 import { LADEDACH } from './kit/rest.js';
 
 /**
@@ -45,7 +47,7 @@ export const DACH_BILD = [18, 29];
 /** Dicke einer Brücke (m): Bei ihr ist y die Oberkante, bei allen anderen Dächern die Unterkante. */
 const PLATTE = 1.1;
 
-const kasten = () => ({ s0: 0, s1: 0, x0: 0, x1: 0, y: 0, unten: 0, dick: 0, hell: false, licht: null, zu: false });
+const kasten = () => ({ s0: 0, s1: 0, x0: 0, x1: 0, y: 0, unten: 0, dick: 0, hell: false, licht: null, zu: false, nurRegen: false });
 function kopie(b, o) {
   o.s0 = b.s0;
   o.s1 = b.s1;
@@ -57,12 +59,13 @@ function kopie(b, o) {
   o.hell = !!b.hell;
   o.licht = b.licht ?? null;
   o.zu = !!b.zu;
+  o.nurRegen = !!b.nurRegen;
   return o;
 }
 
 const termCache = new WeakMap();
 const anschlussCache = new WeakMap();
-const ladeCache = new WeakMap();
+const ortsCache = new WeakMap();
 
 /** Dächer eines Abschnitts 'term' der Fahrt (Meter der Fahrt), für denselben Abschnitt dieselben Kästen. */
 export function terminalBoxes(sec) {
@@ -98,6 +101,28 @@ const ROEHREN = (() => {
 export function ladeBoxes(sec, charge) {
   const D = LADEDACH;
   return D.cx.map((c) => ({ s0: sec.s0 + charge.u + c - D.w / 2, s1: sec.s0 + charge.u + c + D.w / 2, x0: charge.x - D.z - D.d / 2, x1: charge.x - D.z + D.d / 2, y: D.y, dick: D.dick, hell: true, licht: ROEHREN }));
+}
+
+// Auch beim Start in Gifhorn und auf der Durchfahrt steht das Vordach zum Platz gedreht.
+// Die Lage kommt aus dem tatsächlich gebauten Plan, unabhängig von Brunnenziel und Ladesäulen.
+function ortsDaecher(sec, plan) {
+  const list = plan.charge ? ladeBoxes(sec, plan.charge) : [];
+  if (plan.landmarks?.some((m) => m.name === 'laFamila' && m.placed)) {
+    const it = plan.items.find((m) => m.name === 'laFamila');
+    const D = MARKTDACH;
+    const s = sec.s0 - it.z;
+    list.push({ s0: s - D.w / 2, s1: s + D.w / 2, x0: it.x - D.z0, x1: it.x - D.z1, y: it.y + D.y, dick: D.t, hell: true });
+  }
+  if (plan.kaufDach) {
+    const { halb, hinten, vorn, h } = plan.kaufDach;
+    const { x, z, ry } = plan.markt.huetten[0];
+    const s = sec.s0 - z;
+    // Erste Reihe nach vorne, Seitenreihe zur Straße (−π/2). Die Dächer
+    // der kleinen Stände liegen seitlich und sollen sich nicht über den Tesla legen.
+    if (ry === 0) list.push({ s0: s - vorn, s1: s - hinten, x0: x - halb, x1: x + halb, y: h, nurRegen: true });
+    else list.push({ s0: s - halb, s1: s + halb, x0: x - vorn, x1: x - hinten, y: h, nurRegen: true });
+  }
+  return list;
 }
 
 /** Dach einer Überführung der Szenerie mit der Mitte bei sc (Meter der Fahrt) nach b. */
@@ -138,6 +163,7 @@ export class Daecher {
     // das Dach, das sich im Lack spiegelt (naechstes)
     this.bild = { ...kasten(), k: 0, ab: 0 };
     this.ov = [];
+    this.bruecke = kasten();
     this.lo = 0;
     this.hi = 0;
     this.path = null;
@@ -145,27 +171,42 @@ export class Daecher {
     this.townFn = (t) => this.addTown(t);
   }
 
-  /** Ladedächer eines gebauten Orts (xxl/towns.js: Eintrag mit sec und plan), gemerkt an seinem Plan. */
+  /** Dächer eines gebauten Orts (xxl/towns.js: Eintrag mit sec und plan), gemerkt an seinem Plan. */
   addTown(t) {
     const pl = t.plan;
-    if (!pl || !pl.charge || !t.sec || (this.path && t.path !== this.path)) return;
-    let list = ladeCache.get(pl);
-    if (!list) ladeCache.set(pl, (list = ladeBoxes(t.sec, pl.charge)));
+    if (!pl || !t.sec || (this.path && t.path !== this.path)) return;
+    let list = ortsCache.get(pl);
+    if (!list) ortsCache.set(pl, (list = ortsDaecher(t.sec, pl)));
     for (let k = 0; k < list.length; k++) if (list[k].s1 > this.lo && list[k].s0 < this.hi) this.add(list[k]);
   }
 
   add(b) {
-    if (this.n >= DACH_MAX) return;
-    kopie(b, this.box[this.n++]);
+    if (this.n < DACH_MAX) {
+      kopie(b, this.box[this.n++]);
+      return;
+    }
+    // Nur bei Überlauf vergleichen. So kommt auch eine erst zuletzt gefundene Brücke zum Zug.
+    let weit = abstand(b, this.s, this.x);
+    let slot = -1;
+    for (let i = 0; i < this.n; i++) {
+      const d = abstand(this.box[i], this.s, this.x);
+      if (d > weit) {
+        weit = d;
+        slot = i;
+      }
+    }
+    if (slot !== -1) kopie(b, this.box[slot]);
   }
 
   /**
    * Dächer, die [lo, hi] (Meter der Fahrt) berühren: aus den Abschnitten der Fahrt (sections: trip.cur.sections), den
    * Anschlussstellen (anschluesse: Pläne der gezeichneten Autobahn), den gebauten Orten (towns: Map wie xxl/towns.js
-   * items, deren Ladeparks; nur die auf dem Weg path) und der Szenerie (scenery.overpasses). Auf den
-   * gut 80 Metern um den Wagen liegen nie mehr als DACH_MAX (Terminal: Abfertigungsdach und Fahrzeug, je Seite eins).
+   * items, nur die auf dem Weg path) und der Szenerie (scenery.overpasses). Die nächsten DACH_MAX
+   * am Wagen (s, x) haben Vorrang.
    */
-  collect({ sections = [], anschluesse = [], scenery = null, towns = null, path = null, lo, hi }) {
+  collect({ sections = [], anschluesse = [], scenery = null, towns = null, path = null, lo, hi, s = (lo + hi) / 2, x = 0 }) {
+    this.s = s;
+    this.x = x;
     this.n = 0;
     this.path = path;
     this.lo = lo;
@@ -183,7 +224,7 @@ export class Daecher {
     if (towns) towns.forEach(this.townFn);
     if (scenery) {
       const ov = scenery.overpasses(lo - OVERPASS.half, hi + OVERPASS.half, this.ov);
-      for (let i = 0; i < ov.length && this.n < DACH_MAX; i++) overpassBox(ov[i], this.box[this.n++]);
+      for (let i = 0; i < ov.length; i++) this.add(overpassBox(ov[i], this.bruecke));
     }
     return this;
   }
@@ -229,6 +270,7 @@ export class Daecher {
     let b = null;
     let nah = Infinity;
     for (let i = 0; i < this.n; i++) {
+      if (this.box[i].nurRegen) continue;
       const d = abstand(this.box[i], s, x);
       if (d < nah) {
         b = this.box[i];
@@ -243,7 +285,7 @@ export class Daecher {
     let zweites = Infinity;
     for (let i = 0; i < this.n; i++) {
       const c = this.box[i];
-      if (c === b) continue;
+      if (c === b || c.nurRegen) continue;
       if (c.unten === o.unten && c.x0 === o.x0 && c.x1 === o.x1 && c.s0 < o.s1 + FUGE && c.s1 > o.s0 - FUGE) {
         o.s0 = Math.min(o.s0, c.s0);
         o.s1 = Math.max(o.s1, c.s1);

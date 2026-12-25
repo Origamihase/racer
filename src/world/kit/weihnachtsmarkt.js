@@ -188,7 +188,9 @@ function huette(b, { quer, schnee }, waren, zeichen) {
   zeichen(b, h + f);
   // Quer steht das Zeichen auf dem First, sonst vorn am Giebel (mit der Verschiebung der Hütte).
   const zeichenZ = (t - 0.2) / 2 + (quer ? -t / 2 : HUETTE.ort + 0.32);
-  return { w: w + 0.7, d: t + 1.26, zeichenZ, h: h + f + 1.5, fleck: [w + 0.5, t + 0.7] };
+  // Vom Mittelpunkt der Hütte aus, einschließlich der Verschiebung des Bausteins (shift).
+  const regendach = { halb: w / 2 + (quer ? og : oe), hinten: -t / 2 - 0.1 - (quer ? oe : og), vorn: (t - 0.2) / 2 + (quer ? oe : og), h };
+  return { regendach, w: w + 0.7, d: t + 1.26, zeichenZ, h: h + f + 1.5, fleck: [w + 0.5, t + 0.7] };
 }
 
 /** Reihe von n Dingen auf Tresen oder Regal: teil(x, i). */

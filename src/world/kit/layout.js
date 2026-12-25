@@ -2040,6 +2040,13 @@ export function* planOrt(place, opts = {}) {
     planMarkt(plan, opts.markt, { sq, uc, centre, md, auge: STREET.lane - 0.37, segHitsBox, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei: (it) => nachRegeln(it, infoRest), fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, vorbau: stadt ? 1 : 0, strasse: marktStrasse(), ketten });
   }
   yield;
+  // Die Einkaufskamera schaut aus dem ersten Stand auf den Platz. Die übrigen
+  // Hütten sieht man nur von außen. Ihre Dächer brauchen keinen Platz im Regenfeld.
+  const stand = plan.markt?.huetten[0];
+  if (stand) {
+    const dach = infoRest(stand.name).regendach;
+    if (dach) plan.kaufDach = { ...dach, h: top + dach.h };
+  }
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);
