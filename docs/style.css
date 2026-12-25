@@ -1345,24 +1345,24 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 .set-meter { display: flex; align-items: center; gap: 12px; min-height: 34px; }
 .range { margin: 0; min-width: 0; width: 100%; height: 32px; accent-color: #75acff; cursor: pointer; }
 .set-value { flex: none; width: 4.4em; text-align: right; font: 700 14px/1.2 var(--font); font-variant-numeric: tabular-nums; color: #b7d6ff; }
-.jahreswahl { min-width: 0; }
+.listenwahl { min-width: 0; }
 @container (min-width: 594px) {
-  .set-row:has(> .jahreswahl) { grid-template-rows: 40px 1fr; row-gap: 0; }
-  .set-row > .jahreswahl:last-child { grid-row: 1 / 3; align-self: start; }
-  .set-row:has(> .jahreswahl) > .set-note { grid-column: 1; align-self: start; }
+  .set-row:has(> .listenwahl) { grid-template-rows: 40px 1fr; row-gap: 0; }
+  .set-row > .listenwahl:last-child { grid-row: 1 / 3; align-self: start; }
+  .set-row:has(> .listenwahl) > .set-note { grid-column: 1; align-self: start; }
 }
-.set-row .btn.jahresknopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+.set-row .btn.listenknopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
   padding: 10px 14px; color: #edfff7; background: #1d5241; border-color: #3b986f; border-radius: 9px; }
-.jahresknopf::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0;
+.listenknopf::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0;
   transform: translateY(-2px) rotate(45deg); }
-.jahresknopf[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
-.jahresknopf:focus-visible { outline: 2px solid #9cc5ff; outline-offset: 1px; }
-.jahresliste { margin-top: 6px; padding: 4px; background: #151a24; border: 1px solid #495464; border-radius: 10px; }
-.jahresliste [role="option"] { display: flex; align-items: center; justify-content: space-between; min-height: 42px;
+.listenknopf[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.listenknopf:focus-visible { outline: 2px solid #9cc5ff; outline-offset: 1px; }
+.wahlliste { max-height: clamp(100px, 36dvh, 268px); overflow-y: auto; overscroll-behavior: contain; margin-top: 6px; padding: 4px; background: #151a24; border: 1px solid #495464; border-radius: 10px; }
+.wahlliste [role="option"] { display: flex; align-items: center; justify-content: space-between; min-height: 42px;
   padding: 6px 10px; cursor: pointer; color: #d3dae6; font-size: 14px; font-weight: 650; border-radius: 6px; }
-.jahresliste .gewaehlt::after { content: '✓'; color: #71ebb3; }
-.jahresliste [role="option"]:hover { background: #303949; }
-.jahresliste [aria-selected="true"] { color: white; background: #245641; outline: 1px solid #65cd9e; outline-offset: -1px; }
+.wahlliste .gewaehlt::after { content: '✓'; color: #71ebb3; }
+.wahlliste [role="option"]:hover { background: #303949; }
+.wahlliste [aria-selected="true"] { color: white; background: #245641; outline: 1px solid #65cd9e; outline-offset: -1px; }
 .set-row:has(> [data-action="reset"]) { margin-top: 22px; padding-top: 18px; }
 @container (max-width: 593px) {
   .set-row { grid-template-columns: minmax(0, 1fr) min(46%, 190px); column-gap: 10px; }
@@ -1875,7 +1875,7 @@ body:has(.screens.active) .speicher-hinweis { display: none; }
    waren leer, und die gewählte Grafikstufe sah aus wie jede andere (Code-Audit 11 R65-A9, 23.12.2026). Balken behalten
    ihre Farben und bekommen einen Rand, Gewähltes nimmt die Auswahlfarbe des Systems. */
 @media (forced-colors: active) {
-  .jahresliste [aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline-color: HighlightText; }
+  .wahlliste [aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline-color: HighlightText; }
   .load-art { opacity: 0; }
   .load-live, .nomi-orb .eye { border: 1px solid; }
   .load-bar, .battery-bar, .akku-mini-icon, .leftlane-bar, .job-bar, .wertung-bar, .pip { forced-color-adjust: none; }

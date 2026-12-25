@@ -46,7 +46,7 @@ export function xxlStart(title) {
   xxl.towns.kalender = title ? kalender(jetzt, wahl) : game.kalender;
   xxl.towns.aussen = title ? aussenTemp(jetzt, 0, xxl.towns.kalender) : game.aussen;
   if (title) xxl.zustandCfg = null;
-  xxl.towns.uhr = title ? START_MINUTEN : game.clock;
+  xxl.towns.uhr = title ? (m.settings?.startzeit ?? START_MINUTEN) : game.clock;
   xxl.towns.kamera = m.camera;
   xxl.reset(startNode(m.startId), startPlace(m.startId));
   // am Navi-Ziel bleibt der Wagen am Brunnen stehen, bis das Spiel ihn weiterfahren lässt (BrunnenTV)
@@ -140,7 +140,7 @@ export function xxlStep(p, w, dt) {
   // die Welt. Audit 9, Befund ZT7, 16.12.2026: mit simT sprangen die Gehenden nach „Weiter“ an eine andere Stelle ihres
   // Wegs, und eine Pause an der Säule zählte als Stillstand zum Laden)
   const { xxl, traffic, pickups, game, worldT } = m;
-  xxl.towns.uhr = m.state === 'title' ? START_MINUTEN : game.clock;
+  xxl.towns.uhr = m.state === 'title' ? (m.settings?.startzeit ?? START_MINUTEN) : game.clock;
   xxl.towns.spiegel = m.shownInside; // (nur das Cockpit hat einen Rückspiegel)
   xxl.update(p.s, p.x, w, p.speed, worldT);
   xxlNav.update(dt);

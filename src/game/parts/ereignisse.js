@@ -1269,7 +1269,7 @@ export class EreignissePart {
     // (Audit 9, Befund ZA1, 16.12.2026: in Sendezeit wie Pause und Abspann, der Reiseuhr – mit Spielsekunden kam die
     // Rekord-Zeile am ersten Abend nie und am zweiten mit „fehlen nur noch 11 Stunden“ bei Sendezeit 26 h.)
     const air = this.airtime;
-    if (hour !== this.lastHugo && this.t > 5) {
+    if (hour !== this.lastHugo && this.t > 5 && air >= 3600) {
       this.lastHugo = hour;
       if (hour === 21) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
       else if (hour === 22) this.bot('hugo', 'Eigentlich wäre jetzt Sendeschluss. Wir fahren einfach weiter!');
@@ -1278,7 +1278,7 @@ export class EreignissePart {
       // (sonst zu jeder vollen Stunde, sobald eine Stunde gesendet ist, zu jeder zweiten mit dem Rekord von 2021, REKORD_AIR.
       // Code-Audit 11 R79-A1, 24.12.2026: Hier stand noch „ab 19 Uhr“, aus der Zeit, als jeder Stream um 18 Uhr begann. Seit
       // dem Start um 10 Uhr, 21.12.2026, schwieg Hugo damit neun Stunden lang, rund eine Stunde Spielzeit)
-      else if (air >= 3600) {
+      else {
         const h = Math.ceil((REKORD_AIR - air) / 3600);
         const rekord = h > 0 && hour % 2 === 0;
         this.bot('hugo', `Es ist ${hour} Uhr. ` + (rekord ? `Bis zum Rekord von 2021 (14 Stunden 36 Minuten) fehlen nur noch ${h === 1 ? 'eine Stunde' : h + ' Stunden'} 🙂` : 'Sendezeit läuft.'));

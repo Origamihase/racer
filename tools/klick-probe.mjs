@@ -19,6 +19,7 @@
 //   npm run klick -- --docs ../alt/docs   ein anderes gebautes Spiel
 //   KLICK_BILD=k.png     legt bei einem Fehler ein Bildschirmfoto ab
 //   KLICK_AB=zustand     nur die Zustände (zum Entwickeln und für den Stand vor einer Korrektur)
+//   KLICK_AB=startzeit  die beiden Listen im Titel und auf dem Handy in der Pause
 //   KLICK_AB=szenen      nur Kaugummiautomat und Weihnachtsmarkt auf dem Handy (ebenso)
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
@@ -200,6 +201,75 @@ async function durchsuche(tiefe = 0) {
       await ruhe();
     }
   }
+}
+
+// Jahreszeit und Startzeit teilen sich dieselbe Bedienung. Prüfen, dass der aktive Eintrag
+// auch im kleinsten Querformat innerhalb beider Rollbereiche liegt und angetippt werden kann.
+async function startzeitWahl(touch) {
+  const aktiv = async (minuten) => {
+    const sichtbar = await page.evaluate((minuten) => {
+      const o = document.querySelector('#startzeiten [aria-selected="true"]');
+      if (!o || o.dataset.value !== String(minuten)) return false;
+      const r = o.getBoundingClientRect(), l = o.parentNode.getBoundingClientRect();
+      return r.top >= Math.max(0, l.top) && r.bottom <= Math.min(innerHeight, l.bottom) &&
+        o.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    }, minuten);
+    pruefe(sichtbar, 'Startzeit ' + minuten / 60 + ' Uhr nicht erreichbar');
+  };
+  const vorher = await page.evaluate(() => [__MA.game.startzeit, __MA.game.clock]);
+  const waehle = async (minuten) => {
+    const [wert, titel, start, uhr] = await page.evaluate(() =>
+      [__MA.save.settings.startzeit, __MA.welt.towns.uhr, __MA.game.startzeit, __MA.game.clock]);
+    pruefe(wert === minuten && !await page.isVisible('#startzeiten'), 'Startzeit nicht übernommen');
+    if (touch) pruefe(start === vorher[0] && uhr === vorher[1], 'Zeitwahl versetzt die laufende Fahrt');
+    else pruefe(titel === minuten, 'Titel behält die alte Uhrzeit');
+  };
+  // Getrennte Tippstellen. Nach dem Scrollen können beide Knopfmitten auf dasselbe Pixel
+  // fallen – ein Doppeltipp dort wird vom Menü absichtlich nur einmal angenommen.
+  const knopf = async (liste, x) => {
+    const b = page.locator('[aria-controls="' + liste + '"]');
+    const opts = { position: { x, y: 17 }, timeout: 60_000 };
+    if (touch) await b.tap(opts);
+    else await b.click(opts);
+    klicks++;
+    pruefe(await page.isVisible('#' + liste), liste + ' nicht geöffnet');
+  };
+  await knopf('jahreszeiten', 24);
+  await knopf('startzeiten', 88);
+  pruefe(!await page.isVisible('#jahreszeiten'), 'Beide Listen gleichzeitig offen');
+  await aktiv(600);
+  await page.keyboard.press('End');
+  await aktiv(1380);
+  await page.keyboard.press('Enter');
+  await waehle(1380);
+  await knopf('startzeiten', 88);
+  await page.keyboard.press('Home');
+  await aktiv(0);
+  const nullUhr = '#startzeiten [data-value="0"]';
+  if (touch) await page.tap(nullUhr);
+  else await page.click(nullUhr);
+  klicks++;
+  gedrueckt.add('listenwert');
+  await waehle(0);
+  await page.evaluate(() => {
+    __MA.menus.pad(0, true, false);
+    for (let i = 0; i < 10; i++) __MA.menus.pad(1, false, false);
+  });
+  await aktiv(600);
+  await page.evaluate(() => __MA.menus.pad(0, true, false));
+  await waehle(600);
+}
+
+async function startzeitHandy() {
+  const vorher = page.viewportSize();
+  for (const [width, height] of [[360, 560], [667, 325]]) {
+    schritt = 'Startzeit in der Pause ' + width + ' × ' + height;
+    await page.setViewportSize({ width, height });
+    await ruhe();
+    await startzeitWahl(true);
+  }
+  await page.setViewportSize(vorher);
+  await ruhe();
 }
 
 const klick = async (sel, was) => {
@@ -996,6 +1066,19 @@ try {
   // nur zum Entwickeln der Probe: 'fahrt' überspringt Titel und Geld, 'zustand' prüft nur die Zustände, 'szenen' nur die
   // Szenen auf dem Handy
   const ab = process.env.KLICK_AB || '';
+  if (ab === 'startzeit') {
+    await oeffne({ viewport: { width: 800, height: 500 }, hasTouch: true, isMobile: true });
+    await klick('.screen-title [data-action="settings"]', 'Titel: Einstellungen');
+    await startzeitWahl(false);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { __MA.start(); __MA.skipIntro(); });
+    await bisFahrt('Startzeit: keine Fahrt');
+    await page.evaluate(() => __MA.pause());
+    await klick('.screen-pause [data-action="settings"]', 'Pause: Einstellungen');
+    await startzeitHandy();
+    zeit('Startzeit im Titel und in der Pause');
+    throw NUR_EIN_TEIL;
+  }
   if (ab === 'zustand') {
     // (die Zustände laden ihre Seite selbst)
     await zustaende();
@@ -1020,15 +1103,16 @@ try {
     await ruhe();
     pruefe((await wo()).menu === 'title', 'Esc schließt die Update-Frage nicht');
     await klick('.screen-title [data-action="settings"]', 'Titel: Einstellungen');
-    await klick('.jahresknopf', 'Jahreszeiten öffnen');
+    await klick('[aria-controls="jahreszeiten"]', 'Jahreszeiten öffnen');
     await page.keyboard.press('Escape');
     pruefe((await wo()).menu === 'settings' && !await page.isVisible('#jahreszeiten'), 'Esc soll nur die Jahreszeiten schließen');
     for (const wahl of ['fruehling', 'sommer', 'herbst', 'winter', 'datum']) {
-      await klick('.jahresknopf', 'Jahreszeiten öffnen');
-      await klick(`#jahreszeiten [data-jahr="${wahl}"]`, 'Jahreszeit wählen');
+      await klick('[aria-controls="jahreszeiten"]', 'Jahreszeiten öffnen');
+      await klick(`#jahreszeiten [data-value="${wahl}"]`, 'Jahreszeit wählen');
       const passt = await page.evaluate((w) => __MA.save.settings.jahreszeit === w && __MA.welt.towns.kalender.wahl === w, wahl);
       pruefe(passt && !await page.isVisible('#jahreszeiten'), `Jahreszeit ${wahl} am Titel nicht übernommen`);
     }
+    await startzeitWahl(false);
     await page.keyboard.press('Escape');
     await ruhe();
     await durchsuche();
@@ -1276,6 +1360,7 @@ try {
   await page.touchscreen.tap(ziel.x, ziel.y);
   const tipp = await stand();
   pruefe(tipp.wert !== alt.wert && tipp.gespeichert === tipp.wert && tipp.text === Math.round(tipp.wert * 100) + ' %', 'Lautstärke per Tipp nicht übernommen');
+  await startzeitHandy();
   await klick('.screen-settings [data-action="back"]', 'Handy hochkant: Zurück in die Pause');
   await klick('.screen-pause [data-action="resume"]', 'Handy hochkant: Weiter');
   zeit('Handy hochkant: ⏸ gehalten, Pause und Weiter');

@@ -838,7 +838,7 @@ export const CHAT = {
   fensterBald: ['Partypeople, bietet mal! ⏳', 'Wer bietet? Die Uhr läuft ⏳', 'Zehn Sekunden noch, kommt schon 😅',
     'Ich will weiterfahren, bietet jemand?', 'Nicht einschlafen, Chat! Bieten!',
     'Ich würde ja bieten, aber mein Taschengeld 😭', 'Früher gab es noch 300 Sekunden Verlängerung ⏳'],
-  fensterStill: ['…', 'Ist noch jemand da? 👀', 'Hm.', '[spaet] Schon spät heute 🥱', 'Ich glaub, das wars', 'Bietet keiner mehr?'],
+  fensterStill: ['…', 'Ist noch jemand da? 👀', 'Hm.', '[spaet lange] Schon spät heute 🥱', 'Ich glaub, das wars', 'Bietet keiner mehr?'],
   // niemand hat geboten: Der Stream ist vorbei (game.js streamOver)
   streamEnde: ['[spaet] Gute Nacht, Mini Adam! 🌙', 'Danke für den Stream ❤', 'Wir bleiben in Kontakt! 👋',
     'Tschüss, ihr Betrüger! 😂', 'Tschüss Partypeople! 🎉', 'Das war schön ⛲',
@@ -1641,7 +1641,7 @@ export const DURCHSAGEN = [
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
   { voice: 'weronika', text: 'Es ist spät. Bis zum Rekord von damals, vierzehn Stunden sechsunddreißig, ist noch Zeit.', when: 'spaet rekord' },
-  { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet lange' },
   // … zum Moment: geblitzt, Rempler, nach einer Folge, Akku, nach dem Laden (Popcorn!), Laune, große Spende …
   { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Streams!', when: 'geblitzt' },
   { voice: 'kassandra', text: 'Der Bescheid folgt per Post. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'geblitzt' },
