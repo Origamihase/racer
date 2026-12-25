@@ -21,6 +21,17 @@ Grundlage sind die vollständigen [Befunde der zweiten Lesung](../backrooms/wiss
 | [82](../backrooms/wissensarchiv/youtube/befunde/paket-82.md) | vollständig, 14 Videos und Videoabschnitte | 5 | Vorgemerkt für Köln, Leipzig, Nürburg, Gifhorn und Düsseldorf |
 | [83](../backrooms/wissensarchiv/youtube/befunde/paket-83.md) | vollständig, 12 Videos und Videoabschnitte | 6 | Vorgemerkt für Paris, Mainz, Vancouver, Warstein, Hannover und Köln |
 | [84](../backrooms/wissensarchiv/youtube/befunde/paket-84.md) | vollständig, 12 Videos und Videoabschnitte | 5 | Vorgemerkt für Hannover, Köln, Frankfurt am Main, Weeze und Dortmund |
+| [85](../backrooms/wissensarchiv/youtube/befunde/paket-85.md) | vollständig, 9 Videos und Videoabschnitte | 5 | Vorgemerkt für Funchal, Göteborg, Stavanger, Miami und Orlando |
+| [86](../backrooms/wissensarchiv/youtube/befunde/paket-86.md) | vollständig, 11 Videos und Videoabschnitte | 7 | Vorgemerkt für Fulda, Erfurt, New York City, Houston, Brenham, Leipzig und Dassow |
+| [87](../backrooms/wissensarchiv/youtube/befunde/paket-87.md) | vollständig, 13 Videos und Videoabschnitte | 5 | Vorgemerkt für Hamburg, Leipzig, Kiel, Monterrey und München |
+| [88](../backrooms/wissensarchiv/youtube/befunde/paket-88.md) | vollständig, 11 Videos und Videoabschnitte | 6 | Vorgemerkt für Köln, Wacken, Sylt, Berlin, Essen und Königsbrunn |
+| [89](../backrooms/wissensarchiv/youtube/befunde/paket-89.md) | vollständig, 10 Videos und Videoabschnitte | 7 | Vorgemerkt für Köln, Speyer, Düsseldorf, Nürnberg, Hanau und Hamburg |
+| [90](../backrooms/wissensarchiv/youtube/befunde/paket-90.md) | vollständig, 13 Videos und Videoabschnitte | 5 | Vorgemerkt für Hameln, Hamburg, Jerewan, Rotterdam und Kiel |
+| [91](../backrooms/wissensarchiv/youtube/befunde/paket-91.md) | vollständig, 11 Videos und Videoabschnitte | 6 | Vorgemerkt für Basel, Wiesbaden, Hamburg, Wacken, Lampertheim und Bern |
+| [92](../backrooms/wissensarchiv/youtube/befunde/paket-92.md) | vollständig, 11 Videos und Videoabschnitte | 6 | Vorgemerkt für Bern, Hamburg, Bottrop, Essen, Nürnberg und Leipzig |
+| [93](../backrooms/wissensarchiv/youtube/befunde/paket-93.md) | vollständig, 7 Videos und Videoabschnitte | 5 | Vorgemerkt für Königsbrunn, Köln, Wurster Nordseeküste und Gräfenhainichen |
+| [94](../backrooms/wissensarchiv/youtube/befunde/paket-94.md) | vollständig, 1 Video | 2 | Vorgemerkt für Gelbensande |
+| [95](../backrooms/wissensarchiv/youtube/befunde/paket-95.md) | vollständig, 1 Video | 0 | Keine weiteren belegten Ortsmotive |
 
 ## Paket 70
 
@@ -165,6 +176,116 @@ Die Dampfuhr und die beiden Kunstwerke in Vancouver stehen bereits im [Ortschat]
 - **Dortmund, 2. Dezember 2023, [19:26](https://youtu.be/Rk8wBt3yK2A?t=1166).** Beim Verschenken der Tombolagewinne bietet Adam dem Café eine Rentierschüssel an und behält sie dann selbst. Zum Advent könnte eine Schüssel mit Geweih und einem Los darin im Schaufenster stehen.
 
 Die Eismaschine in Düsseldorf und die Kerosinprobe in Weeze kennt der [Ortschat](../src/data-orte-chat.js) schon. Der [Kochtopf](../src/data-modellstadt.js) steht bereits für die vielen Werkzeuge hinter dem Stream. In Hannover ist die Bastlermesse der Schauplatz, auch wenn ein Stand aus Bremen kommt.
+
+## Paket 85
+
+- **Funchal, 31. Dezember 2023, [9:13](https://youtu.be/aW3LTbZewEs?t=553).** Adam würde aus den handgemachten Magneten auf dem Weihnachtsmarkt gern ein Spiel mit Bildpaaren machen. An der Bude könnten sechs Magnete hängen, zwei mit demselben Bild und vier noch umgedreht.
+- **Göteborg, 26. April 2023, [9:02](https://youtu.be/XRwjv__9TuI?t=542).** Die große Kuh im Laden ist unverkäuflich. Als der Laden ihm etwas Kleineres anbietet, kauft Adam Socken. Im Schaufenster könnte die Kuh selbst ein Paar Socken tragen.
+- **Stavanger, 4. Mai 2023, [2:10:35](https://youtu.be/XRwjv__9TuI?t=7835).** In der Werkstatt hat eine Kamera alle halbe Stunde zwanzig Tomatenpflanzen vermessen. Vor einer Messlatte könnten die Pflanzen für ein Gruppenfoto aufgereiht sein. Die Kamera blickt von einem kleinen Stativ aus auf die Pflanzen.
+- **Miami, 20. Januar 2024, [12:08](https://youtu.be/ci4FQHyDId4?t=728).** Für 8,50 Dollar erwartet Adam eine ganze Schale Eis. Es ist eine einzige Kugel. Im Schaufenster der Eisdiele könnte eine winzige Kugel mitten in einem riesigen Eisbecher liegen.
+- **Orlando, 28. Januar 2024, [18:32](https://youtu.be/dguJfcO6Ix0?t=1112).** Der scheinbar sinnlose Becher hat unten Platz für einen Keks. Auf der Ladentheke könnte der Keks halb aus dem Tassenboden schauen.
+
+Die Ortsangaben zur Skandinavienreise stehen direkt an den beiden Stellen im Video, die Tage im Wiki für [Göteborg](../backrooms/wissensarchiv/wiki/befunde/paket-03.md#26042023-skandinavien-tour-göteborg) und [Stavanger](../backrooms/wissensarchiv/wiki/befunde/paket-01.md#04052023-skandinavien-tour-stavanger). Im [Ortschat](../src/data-orte-chat.js) gibt es bereits die bestellte Tür in Helsinki, Axel in Lake Buena Vista und den Reifen, der in Orlando im Greifautomaten steckt. Die beiden Feuerlöscher von Turku kommen auch in den [Durchsagen](../src/data-orte-durchsagen.js) vor.
+
+## Paket 86
+
+- **Fulda, 12. Februar 2024, [27:46](https://youtu.be/SCftwqZKT1U?t=1666).** Beim Rosenmontagszug entdeckt Adam ein ganzes Vogelnest als Kopfschmuck. Zur Fastnacht könnte im Hutladen ein Nest mit drei bunten Eiern auf dem Hutständer liegen.
+- **Erfurt, 4. Februar 2024, [24:11](https://youtu.be/7Gos6aPOktI?t=1451).** Der selbst gemachte Crêpe ist Adam zu schön zum Teilen. In der Auslage könnte ein einzelner Crêpe unter einer gläsernen Kuchenglocke stehen, mit einer kleinen Goldmedaille daneben.
+- **New York City, 28. Februar 2024, [21:58](https://youtu.be/kXc8jkQ2MP0?t=1318).** Am Times Square verdecken die großen Leuchtreklamen eine teure Werbefläche. Hinter zwei riesigen Tafeln könnte nur noch eine Ecke einer dritten hervorleuchten.
+- **Houston, 5. März 2024, [4:13](https://youtu.be/d4tPwPF9q9k?t=253).** Adam erklärt die Raumfahrttechnik zur mobilen Regie für seinen Stream. Eine kleine Rakete könnte in der unteren Etage ein beleuchtetes Mischpult mit Kopfhörern haben.
+- **Brenham, 6. März 2024, [14:07](https://youtu.be/72rvW29AtHM?t=847).** Ein kleiner Biss vom riesigen Gummibären füllt Adam schon den ganzen Mund. Im Schaufenster könnte einem fast türhohen Gummibären ein winziges Stück vom Ohr fehlen.
+- **Leipzig, 7. April 2024, [22:06](https://youtu.be/jKAoJwmRK3o?t=1326).** Am Messestand rätseln sie, was eine Banane ruft, die sich an einem Kaktus sticht. Neben dem Kaktus könnte eine Banane mit einem Pflaster liegen.
+- **Dassow, 26. März 2024, [23:52](https://youtu.be/4Fkmi5RofwM?t=1432).** Insekten hätten in der Miniaturwelt einen unfairen Größenvorteil. In einer Vitrine könnte ein Marienkäfer über die Wipfel eines winzigen Modellwalds schauen.
+
+Beim Roadtrip durch Texas ist die Szene mit dem Bären ausdrücklich in Brenham verortet. Den vorangehenden Gang durch den Supermarkt deshalb nicht dorthin übernehmen. Die geknickten Pommes aus New York stehen schon im [Ortschat](../src/data-orte-chat.js), das Witzebuch aus Leipzig bereits auf einem [Ladenschild](../src/data-aufschriften.js).
+
+## Paket 87
+
+- **Hamburg, 11. Mai 2024, [3:58](https://youtu.be/rLplHgzMCDk?t=238).** Beim Hafengeburtstag fragt sich Adam, ob der winzige Roller zu heiß gewaschen wurde. Vor einem Waschsalon könnte der kleine Roller zwischen zwei großen stehen. Auf der Wäscheleine dahinter hängt ein ebenso kleiner Helm.
+- **Leipzig, 24. März 2024, [15:15](https://youtu.be/m6b4QakM_kM?t=915).** Ein Besucher der Buchmesse hat sein Mikrofon an einem Lineal befestigt. Im Schaufenster der Buchhandlung könnte neben einem Stapel Bücher dieses selbst gebaute Mikrofon aufragen. Die Zentimeterstriche reichen bis zum Windschutz.
+- **Kiel, 20. Mai 2024, [17:02](https://youtu.be/AtOnP6baL8c?t=1022).** Die Mannschaft ist noch da, doch Adam sucht ausgerechnet den abgefahrenen Bus. In der Auslage des Fanladens könnten um den leeren Umriss eines Spielzeugbusses elf kleine Fußballer stehen.
+- **Monterrey, 7. Juni 2024, [4:46](https://youtu.be/qiWidVrKN8c?t=286).** Adam erkennt in den Lampen im Baum einen Birnenbaum. An einem Baum am Platz könnten goldene Birnen mit grünen Blättchen hängen. Erst bei Dunkelheit gehen die Glühbirnen an.
+- **München, 14. Juni 2024, [5:53](https://youtu.be/3H5WEmxqjsU?t=353).** Auf der Fanmeile entdeckt Adam den verkehrten Mengenrabatt an der Torwand. Ein Plakat im Sportgeschäft könnte mit einem Schuss für zwei Euro und zwei Schüssen für fünf Euro werben. Die Torwand bleibt auf dem Plakat.
+
+In Leuna erinnert schon eine [Durchsage](../src/data-orte-durchsagen.js) an die Tiefe des Bällebads. Die Partybahn am Berliner Alexanderplatz steht bereits im [Ortschat](../src/data-orte-chat.js), die Entchen aus Düsseldorf und der bessere Zoom in Paris im [Chat](../src/data-chat.js). Auf der Sturmfahrt durch die USA fehlt an der Stelle mit der umgefallenen Tonne die sichere Zuordnung zu einem Ort.
+
+## Paket 88
+
+- **Köln, 22. August 2024, [1:47](https://youtu.be/gnnqAqx1kZc?t=107).** Ein Streamer sammelt auf der Messe Pfand für einen guten Zweck. Adam bietet die drei Flaschen aus seinem Zimmer an. Neben der Tür eines Hotels könnten drei leere Flaschen mit Geschenkband auf die Abholung warten.
+- **Wacken, 3. August 2024, [6:05](https://youtu.be/DEDUCnEXSjw?t=365).** Mehrere Generationen zelten zusammen und haben eine eigene Dusche gebaut. Zu den Zelten könnten ein Wassersack am Ast, eine Brause und drei verschieden große Paar Gummistiefel gehören.
+- **Sylt, 27. August 2024, [8:59](https://youtu.be/8NhQ1MFGqrM?t=539).** Am Andenkenladen steht vor jedem Produkt der Inselname. In der Auslage könnten vom Strandkorb bis zum winzigen Aufkleber alle Preisschilder groß mit Sylt anfangen. Selbst die Ladenkasse hätte ein eigenes Schild.
+- **Berlin, 8. September 2024, [20:25](https://youtu.be/gK0q0L6rGmc?t=1225).** Am Messestand wiegt die kleine Drohne so viel wie ein halber Apfel. Im Schaufenster könnten zwei Drohnen und ein einziger Apfel eine Balkenwaage im Gleichgewicht halten.
+- **Essen, 6. Oktober 2024, [8:11](https://youtu.be/--P9hE3NgmM?t=491).** Beim Urteil über ein Brettspiel auf der Messe zählen die leckeren Gummibärchen. In der Auslage des Spielzeugladens könnten auf dem Spielbrett Gummibärchen die Spielfiguren ersetzen.
+- **Königsbrunn, 3. November 2024, [10:26](https://youtu.be/Y9PHiBktB7o?t=626).** Beim Kassieren erfährt Adam, dass eine Gurke auf dem Band zwei Einkäufe trennt. Vor der Kasse könnte sie quer zwischen einer Nudelpackung und dem nächsten Einkauf liegen.
+
+Vom winzigen Eisbecher in Chicago erzählt schon eine [Durchsage](../src/data-orte-durchsagen.js). Die Schuhpanne am Strand von Sylt kommt im [Ortschat](../src/data-orte-chat.js) vor. Der verdeckte Spruch am Felgenstand in Essen steht bereits auf einem [Schild](../src/data-aufschriften.js).
+
+## Paket 89
+
+- **Köln, 31. Dezember 2024, [8:33](https://youtu.be/ow8tRU17ptg?t=513).** Bei der Silvesterumfrage steht Sport fürs neue Jahr fest. Die drei Burger gibt es noch im alten. Am Silvesterabend könnten drei Burgerkartons auf der Hantelbank im Schaufenster stehen.
+- **Speyer, 5. Januar 2025, [10:15](https://youtu.be/5UPO34y5bkY?t=615).** Einem Besucher fehlt die Brille. Ausgerechnet im Glückskeks steht, dass er beim nächsten Mal die Lesebrille mitnehmen soll. Ein aufgebrochener Glückskeks könnte in der Auslage des Optikers eine Brille tragen.
+- **Düsseldorf, 9. Januar 2025, [9:11](https://youtu.be/yuyxIz-n-ik?t=551).** Die Sorte Thymian mit Grapefruit bringt Adam auf eine Pflanze aus Gummibärchen. In einem Topf mit Kräuterschild könnten bunte Bärchen zwischen den Blättern wachsen.
+- **Köln, 2. Februar 2025, [12:26](https://youtu.be/eeNhLNjw0gU?t=746).** Ein Bonbon fällt beim Filmen zu Boden. Beim zweiten Versuch bittet Adam darum, es aufzufangen. Im Schaufenster könnte unter dem einzigen Bonbon auf einem hohen Sockel ein Fangnetz gespannt sein.
+- **Nürnberg, 31. Januar bis 1. Februar 2025, [8:54](https://youtu.be/G0QXAtFdkSM?t=534).** Die Roboterkatze auf der Spielwarenmesse ist laut Standpersonal müde. Im Spielzeugladen könnte eine Blechkatze auf einer Ladestation schlafen. Der Stecker am Schwanz baumelt knapp vor der Steckdose.
+- **Hanau, 1. März 2025, [32:39](https://youtu.be/5WrMvEulhHk?t=1959).** Damit Adam in Ruhe essen kann, wechselt das Mikrofon am Wurststand die Hand. Auf dem Imbisstresen könnte ein Mikrofon in einem Brötchen liegen und die Wurst im Mikrofonständer stecken.
+- **Hamburg, 8. März 2025, [15:04](https://youtu.be/zUaG_5Y-IbU?t=904).** Im Boxkeller auf St. Pauli täuscht ein Fenster Tageslicht vor. Unter einem Paar Boxhandschuhe könnte ein Kellerfenster selbst um Mitternacht blauen Himmel zeigen.
+
+Die als Verkehrskegel verkleidete Gruppe aus Bad Godesberg hat bereits den [Spruch zu schiefen Baken](../INSIDER.md) geliefert. Aus der Düsseldorfer Szene steht der Werbespruch schon auf einem [Schild](../src/data-aufschriften.js). Die Pflanze bezieht sich auf den zweiten Einfall an derselben Stelle.
+
+Das Video von der Nürnberger Messe fasst zwei Tage zusammen. Die Minute gehört zum selben Ort, der einzelne Tag bleibt offen. Beim Zusammenschnitt von der LAN fehlt eine sichere Zuordnung. Der Snackautomat aus Bad Godesberg und der Wurf ins Gebüsch in Hanau stehen bereits im [Ortschat](../src/data-orte-chat.js).
+
+## Paket 90
+
+- **Hameln, 9. März 2025, [16:21](https://youtu.be/t0DozIeITSU?t=981).** Am Marktstand erklärt der Händler die viel zu großen Schwerter für Kinder. Die wachsen noch hinein. Neben einer Messlatte im Spielzeugladen könnte ein winziger Ritterhelm unter einem Schwert stehen, das bis unter die Decke reicht.
+- **Hamburg, 16. März 2025, [5:10](https://youtu.be/yVze3D9XdtA?t=310).** Auf der Gastromesse steht ein Eiffelturm aus Madeleines. In der Bäckerei könnte sich der Turm aus den kleinen muschelförmigen Kuchen über die übrige Auslage erheben.
+- **Jerewan, 24. Mai 2025, [14:30](https://youtu.be/scseaZ5VoeQ?t=870).** Adam hält die Fleischspieße auf dem Markt für Gehstöcke. Vor dem Grillstand könnte ein ganzer Ständer mit geschwungenen Griffen stehen. Auf dem längsten Spieß stecken noch Paprika und Zwiebeln.
+- **Rotterdam, 31. Mai 2025, [10:35](https://youtu.be/-aQL1RtnzYk?t=635).** Adam liest fast auf der eigenen Wundertüte nach, was ihn erwartet. Im Schaufenster könnte der Aufdruck schon alle fünf Karten verraten. Ein viel zu kleines Fragezeichen verdeckt nur die letzte.
+- **Kiel, 21. Juni 2025, [13:12](https://youtu.be/N8Bt2GhCdHg?t=792).** Der Chat entdeckt im Steuerstand eines Fahrgeschäfts die Sammlung der nie abgeholten Handys. Im Schaufenster könnten sie auf kleinen Pokalsockeln stehen, jeweils mit Ort und Jahr.
+
+Die Schlange vor dem Hamburger Dönerladen steht schon im [Ortschat](../src/data-orte-chat.js), der Kauf des Warteplatzes im [Stauchat](../src/data-chat.js). Der frisch geladene Fahrradakku aus dem Kurzvideo zur Tour lässt sich weder Hamburg noch Amsterdam sicher zuordnen. Das Pokertraining findet vor der Reise nach Monaco statt.
+
+## Paket 91
+
+- **Basel, 6. bis 8. Juli 2025, [19:26](https://youtu.be/lbItN-BYlKE?t=1166).** Adam fragt, ob Momos typisch schweizerisch sind. Die Antwort am Essensstand führt nach Nepal. Über den gefalteten Teigtaschen könnten auf einer Tafel die beiden Dreiecke der nepalesischen Flagge ein Schweizer Fähnchen überragen.
+- **Wiesbaden, 13. Juli 2025, [18:10](https://youtu.be/3B4N3bsBl7s?t=1090).** Vom Uhrenautomaten am Schiersteiner Hafen nimmt Adam vor allem Flaggenkunde mit. Im Schaufenster könnte unter einer einzigen Armbanduhr eine lange Kette aus bunten Nieten mit Länderflaggen hängen.
+- **Hamburg, 27. Juli 2025, [8:52](https://youtu.be/pgo5rmDcsbI?t=532).** In der Rätselgondel des Riesenrads wird mit jeder Lösung eine Scheibe durchsichtig. Bei einem Modell des Hamburger Doms könnte eine Gondel fast nur milchige Scheiben haben. Nur durch ein einziges klares Fenster sieht man schon den Hafen.
+- **Wacken, 2. August 2025, [24:00](https://youtu.be/iEuybtca6M8?t=1440).** Für ein einziges Bonbon bekommt Adam eine Umarmung. Im Kiosk könnten sich zwei kleine Stoffbären über einer Bonbonschale in den Armen liegen.
+- **Lampertheim, 25. September 2025, [0:29](https://youtu.be/4karUU6gOUI?t=29).** Beim Hofladen wird das Becken mit Maiskörnern als Sofa empfohlen. Über dem Becken könnten zwei Sofakissen lehnen, in der Mitte eine Sitzmulde. Der verlorene Ring aus dem Maisbad kommt schon im [Ortschat](../src/data-orte-chat.js) und in einer [Durchsage](../src/data-orte-durchsagen.js) vor.
+- **Bern, 3. bis 4. Oktober 2025, [5:26](https://youtu.be/jrDdSK-KP8A?t=326).** Nach Adams Versuch an der Drehbank erwähnt der Drechsler höflich, dass sein Werkzeug stumpf ist. In der Werkstatt könnte ein Hocker auf drei kunstvoll gedrechselten Beinen und einem Vierkantholz stehen.
+
+Den Pokal, den das Publikum in Basel für ein Brot hält, kennt schon der [Chat](../src/data-chat.js). Die Gummistiefel in Wacken und das Telefon im Kölner Regieturm haben schon [Aufschriften](../src/data-aufschriften.js). Die Vorwürfe aus dem inszenierten Gerichtsverfahren bleiben aus dem Spiel.
+
+## Paket 92
+
+- **Bern, 3. bis 4. Oktober 2025, [16:24](https://youtu.be/jrDdSK-KP8A?t=984).** Am Burgerstand werden die Bestellungen wie Spielkarten ausgelegt. Adam fragt, ob er auch das Gericht von jemand anderem ziehen darf. Vor der Kasse könnten die Burger auf einem Fächer aus Spielkarten zur Auswahl stehen.
+- **Hamburg, 12. Oktober 2025, [17:37](https://youtu.be/qprz8VpPekI?t=1057).** Auf der Suche nach dem Namen des gedruckten Tyrannosaurus fällt Adam der Orang-Utan ein. Zwischen den Überraschungstüten könnte ein kleiner Dinosaurier unter einem Schild mit einem Affen stehen.
+- **Bottrop, 18. Oktober 2025, [11:00](https://youtu.be/jJMREOaqysk?t=660).** Auf der Achterbahn hat Adam 90 Prozent Spaß, beim freien Fall nur fünf. Auf einer Postkarte vom Freizeitpark könnten die beiden Bahnen nebeneinander stehen. Ein breites und ein winziges Grinsen zeigen die Wertung.
+- **Essen, 2. November 2025, [12:28](https://youtu.be/nhZaoI9wXOE?t=748).** Adam stellt sich vor, wie ein weitergeschenktes Teelicht eine Liebesbotschaft an die falsche Nachbarin überbringt. Zur Marktzeit könnte in einem Fenster ein Herz im Wachs leuchten, daneben ein Paket mit mehreren übereinandergeklebten Adresszetteln.
+- **Nürnberg, 14. Dezember 2025, [2:53](https://youtu.be/Ku4PjFMt8CM?t=173).** Der Baumstamm mit Schubladen sieht aus wie sehr teures Brennholz. Auf dem Weihnachtsmarkt könnte zwischen den Scheiten ein einziger Stamm mit einer halb offenen Schublade liegen.
+- **Leipzig, 7. Februar 2026, [13:07](https://youtu.be/H8FS-SJu4rQ?t=787).** Eine Kundin stellt sich einen Strauß aus Bürsten zusammen. Im Blumenladen könnte man zwischen den Tulpen eine Vase voller bunter Spülbürsten entdecken. Die Bürstenbürste selbst steht schon in der [Sammlung](../src/data-sammlung.js).
+
+Die erste Zeit beim Wettrutschen ist schon im [Ortschat für Scharbeutz](../src/data-orte-chat.js), der verkleinerte Riesenstuhl im [Chat zu den Bauwerken](../src/data-bauwerke-chat.js). Bei der ersten Skistunde ist der genaue Hang aus den drei verknüpften Orten nicht sicher abzuleiten.
+
+## Paket 93
+
+- **Königsbrunn, 23. Februar 2026, [1:36](https://youtu.be/1id6oxNrd5k?t=96).** Wenn immer nachgefüllt wird, wie alt ist dann die unterste Schokokugel? Im Süßigkeitenregal könnte im hohen Glas ganz unten eine einzige Kugel zwischen zwei Spinnweben stecken.
+- **Köln, 19. April 2026, [4:44](https://youtu.be/V0KkmYixWr0?t=284).** Am Polizeistand auf der Fitnessmesse muss Adam seinen Smoothie erst erradeln. Vor dem Sportgeschäft könnte der Antriebsriemen eines Heimtrainers zum Mixer voller Erdbeeren führen.
+- **Wurster Nordseeküste, 18. Juli 2026, [32:47](https://youtu.be/CP-taJM775s?t=1967).** Der Pfandwart des Festivalcamps weiß nicht, wie er den Sack in den Supermarkt bekommen soll. Vor der Schiebetür könnte ein durchsichtiger Sack mit leeren Flaschen stehen, deutlich breiter als der Eingang.
+- **Gräfenhainichen, 8. August 2026, [8:30](https://youtu.be/a385DXrIq7c?t=510).** In der winzigen Sauna muss man beim Wedeln genau zielen. Aus beiden Fenstern einer kleinen Holzhütte könnten die Enden desselben langen Handtuchs hängen.
+- **Köln, 28. bis 30. August 2026, [17:53](https://youtu.be/bRmQVkJgmsk?t=1073).** Die Anzeige beim Messefriseur sieht mit 2040 nach einer Jahreszahl aus. Über dem freien Stuhl könnte die Wartezeit in riesigen Ziffern stehen, die Einheit Minuten ganz klein darunter.
+
+Der extralange Kassenzettel ist bereits im [Chat](../src/data-chat.js), die Bummelhummel auf einer [Heckscheibe](../src/data-aufschriften.js). In Bröllin sind der ausgefallene Fernseher und an der Wurster Nordseeküste der Dinoschutz schon [Durchsagen](../src/data-orte-durchsagen.js).
+
+## Paket 94
+
+- **Gelbensande, 10. August 2017, [35:44](https://youtu.be/dlHhuuqDtjI?t=2144).** Der Tante-Emma-Laden ist so groß, dass aus der Tante eine Großtante wird. Ein zweites Stück Holz mit der Vorsilbe Groß könnte links über das Ende der Ladentafel hinausragen.
+- **Gelbensande, 10. August 2017, [51:50](https://youtu.be/dlHhuuqDtjI?t=3110).** Aus der Besuchermappe im Schloss verschwindet immer wieder die Seite zum Zimmer der Kammerfrau. Bei der aufgeschlagenen Mappe im Schaukasten könnte neben der Zeichnung der [Wendeltreppe](https://youtu.be/dlHhuuqDtjI?t=3196) nur ein ausgefranster Papierstreifen übrig sein.
+
+Der Kronleuchter aus der Sommerresidenz kommt im [Ortschat](../src/data-orte-chat.js) vor, der Weg zu Fuß trotz Mietwagen auf einer [Aufschrift](../src/data-aufschriften.js). Die Schnitzeljagd an der Wasserskianlage spielt in Körkwitz. Auch der Halt am Freilichtmuseum in Klockenhagen gehört weder nach Gelbensande noch nach Rostock.
+
+## Paket 95
+
+Im Nachtrag zur Fahrt nach [Ravensburg am 25. Mai 2017](https://youtu.be/EDj1s8gKIN8?t=6624) erinnert der Chat Adam um 1:50:24 an den vergessenen Brunnen. Das Motiv steht bereits im [Chat](../src/data-chat.js). Welcher Brunnen gemeint war, bleibt an dieser Stelle offen. Der Vorschlag zur Treppe aus derselben Fahrt steht in [Paket 72](#paket-72).
 
 ## Welche Orte zusätzlich zu prüfen sind
 
