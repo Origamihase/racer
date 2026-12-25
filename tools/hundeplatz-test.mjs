@@ -5,7 +5,7 @@ import { installDom } from './lib/fakedom.mjs';
 installDom();
 const THREE = await import('three');
 const { Towns, townPlan } = await import('../src/world/xxl/towns.js');
-const { anfahrt } = await import('./lib/ortsbesuch.mjs');
+const { anfahrt, vorbeifahren } = await import('./lib/ortsbesuch.mjs');
 const { stelleTag } = await import('../src/game/festzeit.js');
 const { marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { STREET } = await import('../src/world/kit/layout.js');
@@ -46,6 +46,7 @@ function besuch(s, erwartet, start = false) {
 
 tag(7, 12);
 const normal = besuch(-300, false, true);
+vorbeifahren(stadt, 'Gifhorn', 5000);
 const mit = besuch(10000, true);
 assert(mit > normal && mit - normal <= 480, 'Zu aufwendige Hundebucht');
 stadt.begin();

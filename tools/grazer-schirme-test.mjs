@@ -5,7 +5,7 @@ import { installDom } from './lib/fakedom.mjs';
 installDom();
 const THREE = await import('three');
 const { Towns, townPlan } = await import('../src/world/xxl/towns.js');
-const { anfahrt } = await import('./lib/ortsbesuch.mjs');
+const { anfahrt, vorbeifahren } = await import('./lib/ortsbesuch.mjs');
 const { stelleTag } = await import('../src/game/festzeit.js');
 const { amStueck } = await import('../src/util.js');
 const { lebenPlanen } = await import('../src/world/kit/stadtleben.js');
@@ -16,6 +16,7 @@ const staender = (plan) => plan.items.filter((it) => it.name === 'schirmstaender
 stelleTag(new Date(2026, 6, 14, 12).getTime());
 assert.equal(staender(anfahrt(stadt, 'Graz', -300, true).plan).length, 0, 'Kein Ständer im Startort');
 assert.equal(staender(anfahrt(stadt, 'Berlin', 1000).plan).length, 0, 'Kein Grazer Schirm in Berlin');
+vorbeifahren(stadt, 'Graz', 5000);
 const { plan, sec } = anfahrt(stadt, 'Graz', 10000);
 assert.equal(staender(plan).length, 1, 'Zwei Schirme in genau einem Ständer in Graz erwartet');
 const paar = staender(plan)[0];

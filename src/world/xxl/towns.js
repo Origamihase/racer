@@ -413,8 +413,8 @@ export class Towns {
     if (sec.start || !squareOf(sec) || heute() === null) return;
     const ort = places[sec.place].key;
     if (ort !== 'Berlin' && ort !== 'Graz' && ort !== 'Gifhorn') return;
-    if (!this.ersteDurchfahrt.has(ort)) this.ersteDurchfahrt.set(ort, key);
-    if (this.ersteDurchfahrt.get(ort) !== key) return;
+    const erste = this.ersteDurchfahrt.get(sec.place);
+    if (erste !== undefined && erste !== key) return;
     const d = new Date(heute());
     const tag = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
     if (ort === 'Berlin' && tag % 2) return 'benchSofa';
@@ -428,6 +428,7 @@ export class Towns {
     const { sec } = it;
     yield* this.brunnenVorab(it);
     const andenken = sec.kind === 'stadt' ? this.andenken(it) : undefined;
+    if (andenken) it.andenkenOffen = true;
     const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, andenken));
     yield;
     const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr });
@@ -548,6 +549,11 @@ export class Towns {
           planning = true;
         }
         if (!this.lay(it, now) || !now) continue;
+      }
+      // Auch Orte an verpassten Ausfahrten werden gebaut. Erst die Einfahrt auf dem eigenen Weg zählt.
+      if (it.andenkenOffen && it.path === cur && d0 <= 0 && s < it.sec.s1) {
+        this.ersteDurchfahrt.set(it.place, it.key);
+        it.andenkenOffen = false;
       }
       const g = it.group;
       const sh = shear.get(it.sec.frame);
