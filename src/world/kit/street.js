@@ -367,6 +367,18 @@ defs.gasse = {
   },
 };
 
+// Kiesweg hinter dem Ladepark. Eine Öffnung im Zaun führt in die Gärten.
+// Wie bei den Häusern ist die Vorderseite dem Wagen zugewandt.
+prop('gartenPfad', 'ground', (b) => {
+  const { F } = b;
+  F.box(0, 0, 0, 20, 0.06, 3, mix(PAL.stone, CITY.sand, 0.6), { skip: 'b' });
+  for (const s of [-1, 1]) {
+    for (let i = 0; i <= 4; i++) F.box(s * (2 + 1.95 * i), 0.06, -1.3, 0.18, 1.1, 0.18, CITY.woodDark, { skip: 'b' });
+    for (const y of [0.36, 0.84]) F.box(s * 5.9, y, -1.16, 8, 0.18, 0.12, CITY.wood);
+  }
+  return { w: 20, d: 3, h: 1.16, centre: true };
+}, { low: 1, fade: 0.4 });
+
 /** Stadttiefe (B9b): geschnittene Gartenhecke, 8 m lang längs x, 0,8 m tief, 1,2 m hoch, runde Kanten. */
 prop('gartenHecke', 'ground', (b) => {
   b.organisch(() => b.F.rbox(0, 0, 0, 8, 1.2, 0.8, 0.25, 0x4f8f42, { seg: 2 }), true);

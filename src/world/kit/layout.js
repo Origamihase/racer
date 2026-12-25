@@ -9,6 +9,7 @@
 // (Bäume, Autos, Buden, Menschen), wird nach dem Planen aus den Sichtlinien geräumt; sightBlockers() prüft das
 // und wird vom Planer und vom Node-Test (tools/citykit-test.mjs) gleichermaßen benutzt.
 
+import { ladeviertel } from './ladeviertel.js';
 import { istZeit } from '../../game/festzeit.js';
 import { planSchmuck } from './weihnachtsschmuck-plan.js';
 import { platzbaum } from './platzzeit.js';
@@ -1330,6 +1331,27 @@ export function* planOrt(place, opts = {}) {
           }
         }
       }
+    }
+    if (plan.charge) {
+      // Der freigehaltene Abschnitt für Pizzaautomat und Buchten endet an der Rückkante des
+      // Ladeparks. Sichtachsen, Flussufer und der Platz vor dem Brunnen bleiben weiter frei.
+      yield* ladeviertel({
+        plan, prof, infoOf, aabb, hund: DOG_AT, size: modell ? 'klein' : size,
+        frei(b) {
+          const [f, h] = dOf(1, b);
+          return f >= lineD + 6 && h <= lineD + T.maxD && -b[3] >= 16 && -b[2] <= len - 16 &&
+            !views.some((v) => v.side === 1 && -b[2] > v.u0 - 2 && -b[3] < v.u1 + 2 && f < (v.tief ?? Infinity)) &&
+            !imBlick(1, b) && !aufPflaster(b) && frei(b);
+        },
+        stellen(...args) {
+          const it = tiefe(add(...args));
+          if (infoOf(it.name).hinter) {
+            neu.push(aabb(it.fp));
+            haeuser.push(it);
+          }
+          return it;
+        },
+      });
     }
     // Regel, nicht Zufall, nach allen Würfen (Häuser und Zufallsfolge bleiben, wie sie waren): Ein Baum, dessen Krone in
     // den Grundriss eines Hauses oder Wahrzeichens reicht, entfällt, und Rasen, Pflaster und Hecken der Höfe, die ganz in
