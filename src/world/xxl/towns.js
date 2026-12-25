@@ -28,7 +28,7 @@ import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
-import { istZeit } from '../../game/festzeit.js';
+import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
 import { ladenWunsch } from '../kit/ladenwahl.js';
 import { vorstadtWunsch } from './vorstadt.js';
@@ -102,7 +102,7 @@ export function townPlan(K, sec, markt = '') {
 }
 
 /** Was der Ortsplaner (K.planTown, K.planOrt) von einer Ortsdurchfahrt wissen muss, siehe townPlan. */
-function ortsWunsch(sec, markt) {
+function ortsWunsch(sec, markt, berlinerSofa = false) {
   const p = places[sec.place];
   const island = islandOf(sec);
   const charge = chargeOf(sec);
@@ -124,7 +124,7 @@ function ortsWunsch(sec, markt) {
   // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
   const imAdvent = marktOf(p) && buchtOf(sec);
   return {
-    len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
+    berlinerSofa, len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
     // die Ladesäule des Orts (charge.js; in Erlensee am Start der Supercharger, an dem jede Fahrt beginnt): Stecker und
     // Kabel bringt der Ort mit (Towns.lay, chargerig.js), auf der Ortsdurchfahrt steht die Popcorn-Maschine auf der Säule
@@ -247,6 +247,7 @@ export class Towns {
     // wenn sein Plan steht (update); bau und stueck: was gerade in Raten entsteht (lay, weiter); brunnen: sein eigener
     // Zielbrunnen, vorab gebaut (brunnenVorab)
     this.items = new Map();
+    this.berlinerSofa = null;
     this.want = new Set();
     /**
      * Das Flussband für den Boden der Welt (ground.js setHoles), im Raum vor der Krümmung wie die Rahmen: on, Punkt
@@ -412,7 +413,13 @@ export class Towns {
     const K = this.kit;
     const { sec } = it;
     yield* this.brunnenVorab(it);
-    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit));
+    // Jeden zweiten Kalendertag in der ersten Berliner Durchfahrt. Derselbe Abschnitt behält das Sofa beim Neuaufbau.
+    if (!this.berlinerSofa && sec.kind === 'stadt' && !sec.start && places[sec.place].key === 'Berlin' && heute() !== null) {
+      const d = new Date(heute());
+      const tag = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+      if (tag % 2) this.berlinerSofa = it.key;
+    }
+    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, this.berlinerSofa === it.key));
     yield;
     const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr });
     this.stelle(it, plan, group);
@@ -489,6 +496,7 @@ export class Towns {
   reset() {
     for (const t of this.items.values()) this.drop(t);
     this.items.clear();
+    this.berlinerSofa = null;
   }
 
   /**

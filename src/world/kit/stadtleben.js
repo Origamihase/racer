@@ -419,7 +419,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
   };
   const SITZT = spaet ? ['mann', 'frau', 'fan'] : ['oma', 'opa', 'frau', 'mann', 'frau2', 'fan'];
   for (const it of plan.items) {
-    if (it.name === 'bench' || it.name === 'benchPark') {
+    if (it.name === 'bench' || it.name === 'benchSofa' || it.name === 'benchPark') {
       if (r() > los.bank * teil) continue;
       const c = Math.cos(it.ry);
       const s = Math.sin(it.ry);
