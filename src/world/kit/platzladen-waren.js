@@ -6,6 +6,7 @@
 // Alles ist auch von hinten zu, denn beim Einkauf blickt eine Kamera an dem Menschen hinter dem Tresen vorbei nach draußen
 // (scenes/marktkauf.js).
 import { PAL, CITY, mix, einheit } from './citycore.js';
+import { verkaufsstand } from './marktware.js';
 import { kissen, strauss } from './blumen.js';
 import { LICHT, leuchtschrift } from './leuchtschrift.js';
 
@@ -204,6 +205,7 @@ const megafon = (b, x, y, z, ry) => b.xf([x, y, z], [0, ry, Math.PI / 2 - 0.12],
 
 /** farben: Markise (und Kacheln, Tür), innen: Wände im Laden, schild: Feld im Atlas und seine Breite, oder lettern: Text, Höhe, Tafel, Schrift. */
 export const ARTEN = {
+  LaFamila: verkaufsstand(TRESEN, REGAL, REGAL_Z, reihe),
   Bakery: {
     farben: [0xd98a3c, WEISS], innen: 0xf6dca6, schild: ['bakery', 2.66],
     waren(b) {

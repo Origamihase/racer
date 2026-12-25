@@ -10,6 +10,7 @@
 // - Die SkylineTV-LIVE-Stadt behält ihre eigenen Schilder (modellstadt.js).
 import { FANSCHILDER, FILME, LAEDEN, PLAKATE } from '../../data-aufschriften.js';
 import { places } from '../../map/graph.js';
+import { FARBEN, nameszug } from '../../models/lafamila.js';
 import { css, dunkel, piktogramm, ton } from '../../models/piktogramme.js';
 import { SCHRIFTEN, setze, umbruch } from '../../schriftsatz.js';
 import { hashString, mulberry32, shuffle } from '../../util.js';
@@ -366,6 +367,13 @@ const PLAETZE = {
   plakat: { w: 128, h: 192, frei: [[1920, 1024, 1, 3], [0, 1664, 12, 2]] },
   fan: { w: 160, h: 96, frei: [[1536, 1664, 3, 4]] },
 };
+// Der Rest unter den drei Plakaten am rechten Rand reicht für den Schriftzug. Kein zweiter Atlas.
+export const MARKT_FELD = ['s:laFamila', 1920, 1600, 128, 32, (ctx, x, y, w, h) => {
+  ctx.fillStyle = css(FARBEN.creme);
+  ctx.fillRect(x, y, w, h);
+  nameszug(ctx, [x + 2, y + 1, w - 4, h - 2]);
+}];
+
 /** Ladenarten mit langem Schild (512 px); die anderen haben ein mittleres (384 px). */
 const LANG = new Set(['inn', 'hotel', 'toys', 'doner', 'travel', 'books', 'driving']);
 

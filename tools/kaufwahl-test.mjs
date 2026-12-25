@@ -149,7 +149,7 @@ for (const [key, { laden, t }] of Object.entries(LADEN_ORTE)) {
     const w = g.markt.wahl.plane(dinge, t, g.gags.fund.laden[laden]);
     const auswahl = w.auswahl.map((e) => e.t);
     assert.ok(auswahl.includes(t[0]));
-    if (t.includes(w.what.t)) siege++;
+    if (w.what.t === t[0]) siege++;
     if (w.frage) {
       assert.notEqual(w.frage, frage);
       frage = w.frage;

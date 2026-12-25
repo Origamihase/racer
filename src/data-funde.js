@@ -159,6 +159,7 @@ export const PAKET_INHALT = [
  */
 export const LAEDEN = {
   shopBakery: ['in der Bäckerei', [2, 5]],
+  laFamila: ['bei La Famila', [1, 5]],
   shopIce: ['in der Eisdiele', [2, 6]],
   shopCafe: ['im Café', [3, 6]],
   shopKiosk: ['am Kiosk', [2, 5]],
@@ -180,6 +181,8 @@ export const LAEDEN = {
  * Streams), und dort kauft Mini Adam nichts anderes. In einem Laden mit ort gibt es das Ding nur in diesem Ort.
  */
 export const EINKAEUFE = [
+  { laden: 'laFamila', ort: 'Gifhorn', t: 'einen kostenfreien Einkaufswagen', preis: 1, c: 'Dabei sind die hier „komplett umsonst“ 🛒😂', q: 'XsAC2aZgJEk?t=3669 hsQVikM5sw8?t=304 hsQVikM5sw8?t=275 XsAC2aZgJEk?t=3593' },
+  { laden: 'laFamila', ort: 'Gifhorn', t: 'eine Guthabenkarte', c: 'Mit so einer wollte Adam in New York bezahlen 💳😂', q: 'kXXd296H_pE?t=275 XsAC2aZgJEk?t=2881' },
   // Er wollte nur wissen, welche die leckersten sind. Dann kam der Preis: „Ich dachte, wir sind nicht in der Schweiz oder so“
   { laden: 'shopBakery', t: 'eine Tüte Kekse', c: '„Der teuerste Mitleidskauf, den wir jetzt in den letzten Tagen hatten“ 🍪', q: 'ynuKJTaPL-g?t=58' },
   { laden: 'shopBakery', t: 'einen Erdbeerkuchen', c: 'Der Chat war sich weitgehend einig 🍓', q: 'DpMZB71JMDM?t=500' },

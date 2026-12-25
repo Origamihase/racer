@@ -178,6 +178,8 @@ export function verforme(geo, fn) {
 export const ton = (farbe, k) => new THREE.Color(farbe).multiplyScalar(k).getHex();
 /** Rechteck in der xy-Ebene um (x, y), für platte. */
 export const eck = (w, h, x = 0, y = 0) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]];
+/** Postkarte in der xy-Ebene, w × h, ihre Mitte bei y = 0. */
+export const karte = (b, w, h, z, farbe, x = 0, y = 0) => b.platte(eck(w, h, x, y), 0.0016, farbe, { at: [0, 0, z], fase: 0 });
 /** Kreis oder Ellipse in der xy-Ebene um (x, y), für platte. */
 export const rund = (r, x = 0, y = 0, sy = 1, n = 22) => Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * TAU) * r, y + Math.sin((i / n) * TAU) * r * sy]);
 
