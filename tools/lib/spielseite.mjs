@@ -105,7 +105,8 @@ function vorab([keim, datum]) {
  * docs/ dieses Repos), hud (false blendet das HUD aus: Seine Animationen laufen nach der echten Uhr und machten jedes
  * Bild anders), fahrt (false: am Titel stehen bleiben), ton (false: stumm), datum (die feste Uhr der Seite in ms, sonst
  * der 29.11.2026, 12 Uhr UTC: ein Sommer-Stream – die Szenen-Probe stellt den Dezember ein, für Frost und Eis), punkte
- * (false: die Probe sucht kaputte Bildpunkte selbst; sonst steht jeder, den bild() findet, unter den Fehlern der Seite).
+ * (false: die Probe sucht kaputte Bildpunkte selbst; sonst steht jeder, den bild() findet, unter den Fehlern der Seite),
+ * beimLaden (zusätzliche Funktion im Browser vor dem ersten Script, etwa für die Grafikgrenzen der Welt-Probe).
  */
 export async function oeffne(opt = {}) {
   const { keim = 1, breite = 640, hoehe = 360, docs = DOCS, hud = false, fahrt = true, datum = Date.UTC(2026, 10, 29, 12), punkte = true } = opt;
@@ -122,6 +123,7 @@ export async function oeffne(opt = {}) {
   });
   await page.addInitScript(vorab, [keim, datum]);
   await page.addInitScript(mitschreiben);
+  if (opt.beimLaden) await page.addInitScript(opt.beimLaden);
   // SPIEL_QUERY: weitere Schalter der Seite, etwa für einen Prototyp hinter ?debug
   // (nur bis die Seite steht: Auf „load“ wartete Playwright höchstens 30 s, in der CI zu kurz – Code-Audit 10, P3)
   await page.goto(pathToFileURL(index).href + '?debug' + (process.env.SPIEL_QUERY || ''), { waitUntil: 'commit', timeout: 90_000 });
