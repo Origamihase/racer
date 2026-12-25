@@ -200,14 +200,15 @@ function platzfenster(g, seite = 1) {
 }
 
 {
-  const { townPlan } = await import('../src/world/xxl/towns.js');
+  const { townPlan, islandOf } = await import('../src/world/xxl/towns.js');
   const { places, townLen } = await import('../src/map/graph.js');
   const { STREET } = await import('../src/world/kit/layout.js');
   const kahl = [];
-  let waende = 0;
+  let waende = 0, linkerRand = 0;
   for (const p of places) {
     const len = townLen(p.pop);
-    const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(0.6 * len) });
+    const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(0.6 * len) };
+    const plan = townPlan(city, sec), insel = islandOf(sec);
     const platz = plan.squares.find((q) => q.kind === 'main');
     const zeile = plan.items.filter((it) => Math.abs(it.x - STREET.curbR - STREET.pave) < 0.1 && it.ry === -Math.PI / 2
       && ['village', 'shop', 'town', 'city'].includes(city.info(it.name).kind) && -it.z > platz.u1).sort((a, b) => b.z - a.z);
@@ -215,10 +216,17 @@ function platzfenster(g, seite = 1) {
     ok(haus, p.name + ' ohne erstes Haus nach dem Platz');
     if (!haus) continue;
     const ufer = plan.platzseite;
-    const links = ufer && plan.items.filter((it) => !it.tiefe && Math.abs(it.x - STREET.curbL + STREET.pave) < 0.1 && it.ry === Math.PI / 2
+    const links = plan.items.filter((it) => !it.tiefe && Math.abs(it.x - STREET.curbL + STREET.pave) < 0.1 && it.ry === Math.PI / 2
       && ['village', 'shop', 'town', 'city'].includes(city.info(it.name).kind)).sort((a, b) => b.z - a.z);
-    const davor = links?.findLast((i) => -i.z < ufer.u - ufer.halb);
-    const danach = links?.find((i) => -i.z > ufer.u + ufer.halb);
+    const davor = ufer && links.findLast((i) => -i.z < insel.u0);
+    const danach = insel && links.find((i) => -i.z > insel.u1);
+    if (danach) {
+      linkerRand++;
+      const nah = platzfenster(city.town.geo(danach.name), -1);
+      const fern = platzfenster(city.town.geo(danach.name, true), -1);
+      if (nah.glas < 4 || fern.glas < 4) kahl.push(p.name + ' links (' + danach.name + ')');
+      ok(nah.an === fern.an, p.name + ': Lichtwechsel links hinter dem Brunnen');
+    }
     for (const it of plan.items) {
       if (it.name.endsWith('-platz')) ok(it === haus || it === davor, p.name + ': Platzwand in der geschlossenen Zeile');
       if (it.name.endsWith('-kai')) ok(it === danach, p.name + ': Kaiwand in der geschlossenen Zeile');
@@ -231,8 +239,9 @@ function platzfenster(g, seite = 1) {
     ok(nah.an === fern.an, p.name + ': Lichtwechsel an der Platzwand');
   }
   ok(waende === places.length, `${waende} von ${places.length} Hauptplätzen geprüft`);
-  ok(!kahl.length, `${kahl.length} von ${waende} freien Seitenwänden ohne Fenster am Hauptplatz, darunter ${kahl.slice(0, 8).join(', ')}`);
-  zeilen.push(`${places.length} Hauptplätze, ${waende} freie Wände`);
+  ok(linkerRand >= 425, `Nur ${linkerRand} linke Wände geprüft`);
+  ok(!kahl.length, `${kahl.length} von ${waende + linkerRand} freien Seitenwänden ohne Fenster am Hauptplatz, darunter ${kahl.slice(0, 8).join(', ')}`);
+  zeilen.push(`${places.length} Hauptplätze, ${waende} rechte und ${linkerRand} linke Wände`);
 }
 
 if (fehler) {
