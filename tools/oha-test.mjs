@@ -20,6 +20,7 @@ mitStimme(({ spricht, takt }) => {
   s.step(s.DT);
   takt();
   assert.ok(log.some(istRuf), 'Keine Antwort auf 20 verschenkte Abos trotz freier Stimme');
+  assert.ok(g.voiceUntil > g.t, 'Das Radio muss auch bei der kurzen Reaktion leiser bleiben');
 });
 assert.equal(aussprache('Oha!'), 'Oha!');
 
@@ -56,6 +57,19 @@ probe((g, zeit, rufe, saetze) => {
   zeit(1);
   assert.ok(saetze[0].ganz);
   assert.equal(rufe().length, 0);
+});
+
+// Auch die reservierte Stille vor und nach einer Durchsage bleibt frei,
+// selbst wenn die Stimme selbst inzwischen nichts sagt.
+probe((g, zeit, rufe) => {
+  g.voiceUntil = g.t + 2.5;
+  geschenke(g, 20);
+  zeit(0.1);
+  zeit(3);
+  assert.equal(rufe().length, 0, 'Oha in der Sprechpause');
+  geschenke(g, 20);
+  zeit(0.1);
+  assert.equal(rufe().length, 1, 'Auch der nächste Anlass blieb stumm');
 });
 
 // Das Studio liest wirklich vor, dann reagiert Mini Adam. Auch Abbrüche lösen in Speech onEnd aus.

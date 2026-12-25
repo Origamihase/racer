@@ -170,6 +170,9 @@ function spiele(name, seed) {
   };
   const t0 = g.t;
   if (!X.start(g)) throw new Error(`${name} beginnt nicht`);
+  // Beim Einparken ersetzen die Stimmen die ersten Kauf-Rufe. Nur die
+  // angekündigten Stimmen dieser Szene zählen, keine beliebigen Chat-Zahlen.
+  const stimmen = g.markt.run?.wahl?.stimmen ?? [];
   let ende = null;
   for (let i = 0; ende === null || g.t < Math.max(ende, E.hoch.t) + NACH; i++) {
     X.tick?.(g, i);
@@ -192,7 +195,7 @@ function spiele(name, seed) {
     leuchtet: E.kurve.filter((k) => k.leuchtet).length * S.DT,
     rand: S.log.toast.filter((x) => x.t >= t0 && x.text.startsWith('📈')).map((x) => ({ t: x.t - ende, text: x.text })),
     jubel: zu(X.jubel),
-    davor: zu(X.davor),
+    davor: chat.filter((c) => X.davor?.has(c.text) || stimmen.includes(c.text)),
     beginn: t0 - H.t,
   });
 }
@@ -226,7 +229,7 @@ for (const [name, laeufeDazu] of Object.entries(laeufe)) {
     const zuSpaet = e.davor.filter((c) => c.danach && !AUTOMATEN_TV.chat.includes(c.text));
     ok(!zuSpaet.length, `${wo}: nach dem Höhepunkt noch „${zuSpaet[0]?.text}“`);
     if (SZENEN[name].davor) {
-      // (vom Beginn des Aussteigens an: Am Weihnachtsmarkt parkt der Wagen erst ein. Wer schneller fertig ist, liest weniger)
+      // (Ab der ersten Zeile, bei der Chatwahl schon während des Einparkens)
       const los = e.davor[0]?.t;
       ok(e.davor.filter((c) => c.t < los + 4.5).length >= (los < -4.5 ? 4 : 1), `${wo}: vorher nur ${e.davor.map(zeile).join(' | ')}`);
       const luecken = [...e.davor.map((c) => c.t), 0].map((t, i, l) => (i ? t - l[i - 1] : 0));

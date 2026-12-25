@@ -442,7 +442,11 @@ export class Marktkauf {
   abstimmen(R, t) {
     const w = R.wahl;
     const n = w.stimmen.length;
-    while (w.i < n && t >= (w.i + 1) * (R.fahrt.ein - 2) / n) {
+    // Eine Sekunde zwischen den Stimmen. Damit bleibt der dichte Auftakt
+    // auch bei langem Vorrollen erhalten. Bei drei Stimmen folgt der vierte
+    // Ruf 0,4 s nach dem Einparken, also 4,4 s nach der ersten Stimme.
+    const erste = R.fahrt.ein - 2 - (n - 1);
+    while (w.i < n && t >= erste + w.i) {
       // Auch zwei aufeinanderfolgende Nummern können denselben Nick ergeben.
       let name = viewerNameAt(this.n++);
       while (w.nicks.has(name.toLowerCase())) name = viewerNameAt(this.n++);

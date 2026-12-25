@@ -99,6 +99,10 @@ function kaufe(key, laden, seed, money = 100) {
     const sieg = log.toast.filter((a) => a.key === 'kaufwahl')[1];
     assert.ok(sieg && sieg.t < tresen);
     assert.ok(stimmen.length >= 3 && stimmen.length <= 4);
+    for (let i = 1; i < stimmen.length; i++) {
+      const abstand = stimmen[i].t - stimmen[i - 1].t;
+      assert.ok(abstand >= 0.89 && abstand <= 1.11, key + ' mit ' + abstand + ' s zwischen zwei Stimmen');
+    }
     const nicks = stimmen.map((a) => a.name.toLowerCase());
     assert.equal(new Set(nicks).size, stimmen.length, 'Zwei Stimmen vom selben Nick in ' + key + ' · ' + nicks.join(', '));
     for (const a of stimmen) {

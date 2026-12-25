@@ -8,7 +8,9 @@ Auf [#487](https://github.com/Origamihase/racer/pull/487) bei `2f1a79c1`. Der Me
 
 [Belege und Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8046119901). `590ba614` lässt Mini Adam gelegentlich auf eine Überraschung mit „Oha!“ oder einem der belegten Sätze reagieren. Bei einer laufenden Ansage bleibt es beim Gesicht. Wenn eine Reaktion nach 0,7 Sekunden nicht mehr passt, entfällt sie. Mindestens vier Minuten Abstand und höchstens acht Rufe in einer gleitenden Stunde. Die eigene Zahlenfolge verschiebt weder Verkehr noch Gebote.
 
-`oha` prüft unter anderem die Kollision mit einer zweiten Überraschung, die Warteschlange und abgebrochene Durchsagen. In vier simulierten Stunden mit Stimmen wurden alle 20 begonnenen Reaktionen zu Ende gesprochen, drei bis sieben je Stunde. Diese Probe misst den Ablauf. Wie die Windows-Stimme klingt, bleibt offen.
+`oha` prüft unter anderem die Kollision mit einer zweiten Überraschung, die Warteschlange und abgebrochene Durchsagen. In vier simulierten Stunden mit Stimmen wurden alle 17 begonnenen Reaktionen zu Ende gesprochen, in den vier Fahrten sechs, fünf, drei und drei. Diese Probe misst den Ablauf. Wie die Windows-Stimme klingt, bleibt offen.
+
+Bei verschobenem Zufall blieb unter einer von elf Adam-Zeilen das Radio laut (`stream-leck`). `Oha` setzt die Zeit für die leisere Wiedergabe jetzt ab dem Sprechbeginn mindestens bis zum Ende der angezeigten Zeile. In `testlauf6` kamen bei um drei Würfe verschobenem Zufall zwei Rufe direkt nach einer Durchsage, einer unmittelbar davor. Die Stimme beachtet beim Anlass und beim Wiedergabestart auch die reservierte Pause. Der Linksverkehrstest hatte den neuen Unfallaufruf nicht nachgebildet. Er prüft jetzt auch, ob der Rempler den Ruf unterbindet.
 
 ### Der Chat stimmt beim Einparken ab
 
@@ -16,7 +18,13 @@ Auf [#487](https://github.com/Origamihase/racer/pull/487) bei `2f1a79c1`. Der Me
 
 `kaufwahl` zählt den sichtbaren Chat nach und vergleicht ihn mit Gewinner, Rechnung und Szene. 52 Abstimmungen, 26 Einkäufe ohne Wahl, kein Zeitaufschlag gegenüber demselben Artikel und derselben Stimme. Mit dem Zähler bei 1702 gab „milchreis_mit_zimt“ in der Testfahrt durch Sinsheim-Reihen zwei Stimmen ab. Wiederkehrende Namen erhalten pro Abstimmung nur eine Stimme.
 
+Der erste CI-Lauf meldete 28 Treffer in `fundstuecke`. Der Prüfstand erwartete bei einem belegten Kauf ausschließlich diesen Artikel. Jetzt prüft er das ganze Sortiment für die Abstimmung anhand der Fundstücke und Szenen. Doppelte und ortsfremde Artikel sind ausgeschlossen, am Andenkenstand verdrängt das örtliche Andenken weiterhin den Magneten. Alle 4.972 Einzelprüfungen bestanden.
+
+Die Rüttel-Probe zeigte außerdem einen zu langsamen Auftakt der Wahl. Der erste Zähler in `chatstimmung` kannte nur die Drängler. Selbst mit den tatsächlichen Stimmen kamen in Berlin in den ersten 4,5 Sekunden zu wenige Zeilen. Der Abstand der Stimmen beträgt jetzt eine Sekunde, unabhängig vom Vorrollen. Bei drei Stimmen folgt der vierte Ruf 0,4 Sekunden nach dem Parken. Die Zahl der Zeilen und die Zeit am Stand bleiben gleich.
+
 ### Hinter dem Ladepark
+
+Der neue Prüfstand verwendet `assert.equal` für die gesammelten Sichtfehler, damit `geaendert` sie auch beim getrennten Prüfen einzelner Abschnitte erkennt.
 
 [Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8045396809). `2141bd7f` plant Häuser, Gehweg und Garten hinter der Ladebucht für Hauptmenü, Ausparken und späteres Laden gemeinsam. Nur Fernformen, keine neuen Shaderprogramme. Der Ortssteckbrief bestimmt Fassaden, Dächer und Bäume. Die neue Gasse ist frei gestaltet. Die Kamera, die Bucht und das Gebiet für die Zufahrt bleiben unverändert.
 

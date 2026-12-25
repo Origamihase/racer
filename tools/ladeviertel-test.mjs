@@ -1,5 +1,6 @@
 // Blick über den Ladepark im Hauptmenü. Die Sichtprüfung verwendet den wirklichen
 // Kamerastand und die fertigen Grundrisse, unabhängig von der Wahl der Parzellen.
+import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { installDom } from './lib/fakedom.mjs';
 import { mulberry32 } from '../src/util.js';
@@ -84,4 +85,4 @@ for (const name of ['London', 'Dublin', 'Tokio']) {
   pruefe(plan.charge.kind.endsWith('_links'), name + ': falsche Bucht');
   pruefeOrt(plan, true);
 }
-if (fehler.length) throw Error(fehler.length + ' Fehler\n' + fehler.slice(0, 12).join('\n'));
+assert.equal(fehler.length, 0, fehler.length + ' Fehler\n' + fehler.slice(0, 12).join('\n'));

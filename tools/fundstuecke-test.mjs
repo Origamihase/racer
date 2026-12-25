@@ -5,8 +5,8 @@
 //      der Box), Anführungszeichen paarweise, der Preis von damals passt zum Laden.
 //   3. Im Spiel: Jedes kommt einmal dran, bevor sich eines wiederholt, nie zweimal hintereinander, in jedem Laden für
 //      sich. Danach sagt jemand etwas zu genau diesem Ding, nie zu einem anderen. Bezahlt wird der Preis von damals.
-//      Auf dem Weihnachtsmarkt und in den Läden kauft Mini Adam dort, wo Adam wirklich etwas gekauft hat, genau das. Auf
-//      den anderen Märkten kauft er irgendeines, in den anderen Läden nichts, was es nur in einem bestimmten Ort gab.
+//      Am Weihnachtsmarkt vor Ort gelten Adams damalige Einkäufe. Am Laden an der Parklücke stehen sie mit zur Wahl.
+//      Was nur zu einem bestimmten Ort gehört, darf in keinem anderen Laden auftauchen.
 //   4. Zufall: Derselbe Keim, dieselbe Reihenfolge, und keine Zahl aus Math.random.
 import { readFileSync } from 'node:fs';
 import { anlaesse, quellenFehler } from './lib/quellen.mjs';
@@ -74,7 +74,7 @@ const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
     // (auf dem Weihnachtsmarkt ist belegt, was es kostete, bis zum Elch für 15 €)
     ok(e.preis === undefined || (e.preis > 0 && e.preis <= (e.ort ? 15 : LAEDEN[e.laden][1][1]) && Number.isInteger(e.preis * 100)), `„${e.t}“ kostet ${e.preis} €`);
     if (e.laden === 'weihnachtsmarkt') ok(MARKT_ORTE[e.ort], `„${e.t}“: In ${e.ort} war Adam auf keinem Weihnachtsmarkt`);
-    // (sonst heißt ort: nur dort. Dann steht dieser Laden auch dort an der Parklücke, und es ist genau das, was er dort kauft)
+    // (sonst heißt ort: nur dort. Dann steht dieser Laden auch dort an der Parklücke, und bietet diesen Artikel an)
     else ok(!e.ort || (LADEN_ORTE[e.ort]?.laden === e.laden && LADEN_ORTE[e.ort].t.includes(e.t)), `„${e.t}“: An der Parklücke in ${e.ort} gibt es das nicht`);
   }
   for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
@@ -231,11 +231,18 @@ try {
     }
     runden(`${laden} in ${ort}`, dinge, kam);
   }
-  // die Läden an der Parklücke, wieder in einer Szene: Wo Adam etwas gekauft hat, gibt es genau das, sonst alles, was nicht
-  // an einen anderen Ort gehört
+  // die Läden an der Parklücke, wieder in einer Szene: Zur Chatwahl kommen die örtlichen Stücke und alle allgemeinen mit
+  // einer Szene. Nur am Andenkenstand ersetzt das örtliche Andenken den allgemeinen Magneten.
   for (const [key, { laden, t }] of Object.entries(LADEN_ORTE)) {
     ok(places.some((p) => p.key === key) && LADEN_ARTEN[laden] && t.length > 0 && t.every((x) => EINKAEUFE.some((e) => e.laden === laden && e.t === x && (!e.ort || e.ort === key)) && LADEN_SZENE[x]), `${key}: ${t} (${laden})`);
-    ok(ladenDinge(laden, key).map((e) => e.t).join() === t.join(), `${key}: Im Laden gibt es ${ladenDinge(laden, key).map((e) => e.t)} statt ${t}`);
+    const soll = new Set(t);
+    if (laden !== 'andenken') {
+      for (const e of EINKAEUFE) if (e.laden === laden && !e.ort && LADEN_SZENE[e.t]) soll.add(e.t);
+    }
+    const da = ladenDinge(laden, key);
+    const namen = new Set(da.map((e) => e.t));
+    ok(da.length === soll.size && [...soll].every((name) => namen.has(name)) && da.every((e) => e.laden === laden && (!e.ort || e.ort === key)),
+      `${key}: Im Laden gibt es ${[...namen].join(', ')} (${da.length} Artikel), erwartet sind ${[...soll].join(', ')}`);
   }
   for (const laden of Object.keys(LADEN_ARTEN)) {
     const dinge = ladenDinge(laden, 'Hanau');

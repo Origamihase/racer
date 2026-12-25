@@ -58,7 +58,7 @@ export class Oha {
 
   belegt() {
     const g = this.g;
-    return g.speech.busy || g.speech.queue.length || g.t < g.dsHold;
+    return g.speech.busy || g.speech.queue.length || g.t < g.dsHold || g.t < g.voiceUntil;
   }
 
   ruf() {
@@ -66,7 +66,7 @@ export class Oha {
     const { art, gilt, bis } = this.offen;
     this.offen = null;
     const g = this.g;
-    const aktuell = () => g.t <= bis && this.passt() && (!gilt || gilt());
+    const aktuell = () => g.t <= bis && g.t >= g.voiceUntil && g.t >= g.dsHold && this.passt() && (!gilt || gilt());
     if (!aktuell()) return;
     if (this.belegt()) {
       g.onMood('startled', 0.75);
@@ -84,6 +84,9 @@ export class Oha {
         if (this.zeiten.length > 8) this.zeiten.shift();
         if (art === 'laden') this.laden = true;
         g.onMood('startled', 1);
+        // Wie bei den anderen kurzen Ansagen erst beim tatsächlichen
+        // Sprechbeginn leiser stellen, für die Dauer der eingeblendeten Zeile.
+        g.voiceUntil = Math.max(g.voiceUntil, g.t + d + 0.8);
         zeile = g.ui.adam(text, d + 0.8);
       },
       onDrop: () => { if (zeile) zeile.t = 0; },
