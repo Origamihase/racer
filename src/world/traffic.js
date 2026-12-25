@@ -361,6 +361,12 @@ function neuerWagen(v, kind, truck, lane, s, speed, v0, f, behavior, careless, b
   };
 }
 
+// Wo der Wagen spätestens halten kann, mit 4 m/s², seiner halben Länge und dem
+// Vorlauf aus einordnen. Das gilt auch für Autos, die schon vor der neuen Baustelle fahren.
+function haltepunkt(c) {
+  return c.s + (c.speed * c.speed) / 8 + c.len / 2 + 10 + c.speed * 1.2;
+}
+
 export class Traffic {
   constructor(scene, rain) {
     this.scene = scene;
@@ -416,6 +422,17 @@ export class Traffic {
   /** Seitlicher Versatz der Fahrbahn bei s durch die Verschwenkung der Baustelle (0 ohne). */
   shiftAt(s) {
     return this.work ? bauShift(s - this.work.s0) : 0;
+  }
+
+  /** Haben alle, die vor der neuen Baustelle nach rechts müssen, noch Platz zum Bremsen?
+   * Auch wer gerade hinein- oder herauswechselt, kann auf der gesperrten Spur stehen bleiben. */
+  platzVorBaustelle(s0) {
+    for (const c of this.cars) {
+      if (c.weg) continue;
+      const links = c.lane < 2 || c.change?.from < 2 || c.change?.to < 2;
+      if (links && haltepunkt(c) >= s0) return false;
+    }
+    return true;
   }
 
   /** Ist die Spur zwischen s und s + ahead von der Baustelle gesperrt (die linken beiden, samt Anlauf davor)? */
@@ -2334,7 +2351,7 @@ export class Traffic {
     // Bremsweg bei den 4 m/s², mit denen ein Fahrzeug vor der Sperrfläche hält (c.closed): er zählt bei jedem Blick
     // voraus mit, sonst wäre der Wagen schon zu nah, wenn er die Verengung bemerkt
     const stop = (v * v) / 8;
-    const zu = left(c.s + stop + c.len / 2 + 10 + v * 1.2);
+    const zu = left(haltepunkt(c));
     if (c.change) {
       // (wer beim Hinüberziehen auf einen neben sich wartet, kommt solange nicht zur Seite, wechseln – und rollt dann
       // auch nicht weiter auf die Sperrung zu)
@@ -2448,7 +2465,11 @@ export class Traffic {
     const W = this.work;
     if (c.lane >= 2 || c.s < W.s0 - WORK.ordnen || c.s > W.s0 + BAU_LEN) return;
     // (wer weiter vorausschaut, als die Baustelle lang ist, sieht noch ihre Gasse: Dahinter wäre die Spur wieder offen)
-    this.einordnen(R, c, (s) => ROAD.laneCenter(c.lane) - c.w / 2 - 0.4 < bauLeftLogical(Math.min(s - W.s0, BAU_LEN - BAU.out)));
+    const zu = (spur, s) => ROAD.laneCenter(spur) - c.w / 2 - 0.4 < bauLeftLogical(Math.min(s - W.s0, BAU_LEN - BAU.out));
+    this.einordnen(R, c, (s) => zu(c.lane, s));
+    // Von ganz links muss er zweimal wechseln. Schon beim ersten Wechsel für das
+    // Ende der Zielspur bremsen, aber im Kriechen weiter zur Seite rollen können.
+    if (c.change?.to === 1 && c.speed > AUS.kriech && zu(1, haltepunkt(c))) c.closed = true;
   }
 
   startChange(c, to) {

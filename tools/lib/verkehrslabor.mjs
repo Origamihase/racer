@@ -804,8 +804,11 @@ export function lauf({ keim = 1, minuten = 20, fahrer = {}, schwierig = null, re
       // auftauchte), endet hinter dem Wagen
       if (baustelle) {
         if (!tr.work && P.s > bauNext) {
-          tr.work = { s0: P.s + BAUSTELLE.ahead };
-          bauNext = P.s + baustelle.ab;
+          const s0 = P.s + BAUSTELLE.ahead;
+          if (tr.platzVorBaustelle(s0)) {
+            tr.work = { s0 };
+            bauNext = P.s + baustelle.ab;
+          } else bauNext = P.s + BAUSTELLE.shift;
         } else if (tr.work && P.s > tr.work.s0 + 1100) tr.work = null;
       }
       // Ende der Autobahn: dahinter beginnt die nächste (neuer Verkehr)
