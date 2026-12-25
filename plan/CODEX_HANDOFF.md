@@ -1,5 +1,43 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 8 am 24.12.2026
+
+Auf [#486](https://github.com/Origamihase/racer/pull/486) bei `7be2ffcb`. Die ausgelieferte Spieldatei aus Lauf 7 ist bytegleich mit dem lokalen Build des Merge-Commits.
+
+### OMIs Korrektur vor Hanau
+
+[Zweiter Rüttellauf von #487](https://github.com/Origamihase/racer/actions/runs/51680239730/job/159753644461), `ansagen`, Saat 12. OMI kündigt bei 985 m die Ausfahrt an. William beginnt bei 775 m den Lava-Countdown. Ein Gebot bei 762 m ändert die Richtung. Nach Countdown, Auflösung und Gong bleiben 243 m. Die Richtigstellung verfällt bei 250 m.
+
+`Lava.ausfahrtOffen()` prüft beim tatsächlichen Start, ob die angesagte Richtung noch wechseln oder eine Richtigstellung fällig sein kann. Eine bereits laufende Runde bleibt unberührt. Ist das Zeitfenster für die Brücke vorbei, fällt das Spiel ohne Zahlung aus. Bei gleicher Fahrt sagt OMI jetzt bei 412 m an, dass wir auf der Straße bleiben. `lava` prüft auch die genaue Gebotsgrenze, eine noch ausstehende Korrektur und die Freigabe nach der Ansage oder bei einer neuen Gabelung.
+
+### Laufende Lava-Runde und Beginn der Sprechprobe
+
+[Erweiterte Rüttel-Probe von #487](https://github.com/Origamihase/racer/actions/runs/51683525421/job/159764609327). Bei Verschiebung 9 startet in Stream 8 die letzte Runde bei 2997,53 s. Nach der Einleitung steht am Ende der 50 Minuten noch die Zehn. Der Prüfstand führt diese Runde zu Ende und verlangt auch hier mindestens fünf streng absteigende Zahlen ab zehn.
+
+Bei Verschiebung 126 kam vor der isolierten Sprechprobe ein Navi-Gebot. Die frische Sprachwarteschlange wird jetzt zum geplanten Sprechbeginn eingesetzt. Der konkurrierende Satz von OMI nach einer Sekunde, alle sieben Sprachfälle und die acht langen Testfahrten bleiben erhalten. Nachstellen mit `RUETTEL=126 node --import ./tools/lib/ruettel.mjs tools/lava-test.mjs` und entsprechend mit 9. Nur die Probe ist geändert.
+
+### Zwölf weitere Fans
+
+[Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8046120200) in `32ddd2b7`. Alle zwölf kommen als VIP, im Abspann, mit eigenem Abo, grünem Herz und den allgemeinen Chatzeilen vor. Sie spenden und verschenken keine Abos. Bei 10.000 Starts kam jeder der 35 Fans in 37,44 bis 39,91 Prozent der Streams vor. In sechs von 20 Plänen fehlten bis zu drei Straßennamen. Nur dort bekommt auch die zweite Ecke einzelner Plätze eine Tafel. Auf einer Seite liegen weiter mindestens 14 m dazwischen. Die Stadt wählt je Durchfahrt bis zu sechs Reaktionen aus den anwesenden Gästen. Sonst schrieb der Chat bei 30 km/h bis zu 29 Zeilen und die letzten drei Namen hatten gar keine Straße.
+
+Build, ESLint, `discordfans`, `modellstadt`, `modellbahn`, `modellstadtchat`, `sprache`, `spendentexte`, `zufall`, `lautschrift`, `mindestbrowser`, `abspannzahlen` und `regeln` sowie die drei Rüttelrunden der geänderten Prüfstände grün. Chat und Abspann in Chromium auch bei 320 und 360 Pixeln Breite und im Querformat geprüft. Die Stimmen bekommen die lesbaren Namen, die Anzeige behält die Schreibweise. Deutsche Lautfolgen mit eSpeak NG verglichen. Die Stimme auf Windows bleibt zum Anhören offen.
+
+### Preise im Shop
+
+[Preistabelle mit Quellen](https://github.com/Origamihase/racer/issues/305#issuecomment-8048226623) in `caad4965`. Der gesamte Ausbau kostet 61.300 statt 22.200 Euro. Sechs Einstiege kosten höchstens 250 Euro. Für die Sammlung gilt weiter der hundertfache damalige Kaufpreis. Ihr Anteil am Gesamtpreis der Upgrades ist deshalb kein Prüfmaß mehr. `sammlung` prüft stattdessen den günstigen Einstieg, die erste spürbare Verbesserung nach zehn gemütlichen Minuten und das Laden einer bereits gekauften Stufe. Die alte Version fiel bei drei Prüfungen durch. Bei der neuen sind Build, ESLint, zwölf Prüfstände einschließlich `minus`, `tabs`, `menues` und `sammlung` sowie drei Rüttelrunden grün.
+
+In Chromium auf dem Stand von #486 die erste Stufe des Fahrwerks für 450 Euro gekauft. Beim Laden in Lauf 8 blieben Stufe und 4.950,55 Euro erhalten. Der Kauf der zweiten Stufe für 4.950 Euro hinterließ auch nach dem Neustart genau 55 Cent und Stufe zwei. Bei sechs Breiten von 320 bis 1050 Pixeln blieben die Preise im Knopf. [Bilder aller drei Änderungen](https://github.com/Origamihase/racer/tree/80f5224e7b985b712ffc5c32129d123872c627ac). Im gemeinsamen Stand sind Build, ESLint und 30 betroffene Prüfstände grün.
+
+### Unabhängige Prüfung des Gegenverkehrs
+
+Alle 427 Plätze, 14 verschiedene Geometrien und acht Fahrzeugarten geprüft. Auf der Spur aus #465 stimmen die Abstände auch mit den interpolierten Bordsteinen aus `buildPiece`, der gedrehten Karosserie und 2,5 cm Schrittweite. Das Wohnmobil bleibt mindestens 9,92 cm vom äußeren Bordstein und 49 cm von der Insel entfernt. Ein längeres Fahrzeug braucht wegen des Hecks eine neue Gegenprobe.
+
+### Wiesenrand
+
+[Meldung am Brett](https://github.com/Origamihase/racer/issues/305#issuecomment-8045920658). Der Zweig baut auf [Lauf 7](https://github.com/Origamihase/racer/pull/486) auf. Von Torfhaus nach Clausthal-Zellerfeld bei 72 km/h mit Keim 23 reichte kurz vor der Kehre ein Dreieck des Wiesenrands quer durch die Kamera. Bei 1212 m verdeckte es in der Gegenprobe 51.192 Bildpunkte am Himmel. Seine Eckpunkte lagen auf verschiedenen Seiten der Falte, daher erfasste die Prüfung an den Ecken allein das Dreieck nicht.
+
+`f5170fcc` prüft auch die Fläche dazwischen und schneidet den Wiesenrand vor dem Auge ab. Nur dieser zusätzliche Boden schreibt anschließend die hinterste Tiefe. So bleibt die Lücke unter den Bäumen geschlossen. `npm run build` und `npm run fangboden` prüfen im Browser bei 1212 m den freien Himmel, bei 1360 m den Waldrand mit und ohne Bewuchs sowie vor den Kehren in Torfhaus und Traben-Trarbach die Fahrbahn. Die erste Gegenprobe mit der Korrektur ergab 0 von 65.554 Himmelspixeln mit Wiese und keine Änderung auf beiden Fahrbahnen. Die Prüfung in Chromium mit SwiftShader ersetzt keine Fahrt auf dem Windows-Notebook des Eigentümers.
+
 ## Gemeinsamer Lauf 7 am 24.12.2026
 
 Ausgangspunkt ist [#483](https://github.com/Origamihase/racer/pull/483) bei `512d72fd`. Die [Auslieferung](https://github.com/Origamihase/racer/actions/runs/51663356504) und die abgerufene Spieldatei stimmen mit dem lokalen Build überein.

@@ -14,6 +14,7 @@
 //      Himmel. Kein Bildpunkt darf das nur wegen des Lochs sein (ohne Loch deckt der Boden ihn zu). An der Mosel lief
 //      bis zum 22.12.2026 am fernen Ufer eine Reihe heller Striche durch die Wiese.
 //   5. Am Waldrand vor der Kehre bei Torfhaus darf der Himmel nicht unter den Bäumen durchscheinen.
+//      Der Wiesenrand darf zugleich kein Dreieck durch das Cockpit in den Himmel spannen.
 //      Vor den Kehren bei Traben-Trarbach und Torfhaus: Der Rasen von hinter der Kurve darf sich nicht über die Fahrbahn spannen.
 //
 //   npm run fangboden                       (braucht docs/game.js: npm run build)
@@ -62,6 +63,7 @@ const ENG = 1 / 170;
 
 /** Größter Unterschied zweier Bilder im Bildpunkt k (0 … 255). */
 const abstand = (a, b, k) => Math.max(Math.abs(a[k] - b[k]), Math.abs(a[k + 1] - b[k + 1]), Math.abs(a[k + 2] - b[k + 2]));
+const magenta = (d, k) => d[k] > 150 && d[k + 2] > 150 && d[k + 1] < 110;
 
 const s = await oeffne({ keim: 23, breite: 640, hoehe: 360, docs: wert('--docs', DOCS) });
 /**
@@ -321,7 +323,6 @@ try {
       // alles magenta, auch zwischen den Bäumen)
       const W = off.width;
       const H2 = off.height;
-      const magenta = (d, k) => d[k] > 150 && d[k + 2] > 150 && d[k + 1] < 110;
       const tint = (d, k) => (d[k] + d[k + 2]) / 2 - d[k + 1] > 30;
       const holes = (d) => {
         const sky = new Uint8Array(W * H2);
@@ -391,6 +392,30 @@ try {
     course.table.commit(renderer);
     welt.fang.update(renderer, p.s, welt.holeList, welt.towns.band);
   }, [start, ziel, meter]);
+
+  // Bei 72 km/h füllt der Wiesenrand nur für wenige Bilder den Himmel (24.12.2026).
+  // Das letzte davon bei genau 1212 m. Gleiche Augenhöhe wie im Cockpit, waagerechter Blick.
+  await anfahrt('Torfhaus', 'Clausthal-Zellerfeld', 1212);
+  {
+    const auge = { cam: [[8.61, 1.2, 0.28], [8.61, 1.2, -30], 58] };
+    ok(await s.ev(() => __MA.welt.fang.rest.visible), 'Torfhaus bei 1212 m ohne aktiven Wiesenrand');
+    const mit = await aufnahme(auge);
+    await s.ev(() => { __MA.welt.fang.rest.visible = false; });
+    const ohne = await aufnahme(auge);
+    // Nur freien Himmel vergleichen. Ein anderer Farbwert auf einem Ast am Bildrand
+    // sagt nichts darüber aus, ob der Wiesenrand den Hintergrund verdeckt.
+    let himmel = 0;
+    let blitz = 0;
+    for (let y = 0; y < mit.height / 3; y++) for (let x = 0; x < mit.width; x++) {
+      const i = (y * mit.width + x) * 4;
+      if (!magenta(ohne.data, i)) continue;
+      himmel++;
+      if (abstand(mit.data, ohne.data, i) > 60) blitz++;
+    }
+    ok(himmel > 30000, `Torfhaus bei 1212 m: nur ${himmel} freie Bildpunkte am Himmel`);
+    console.log(`Torfhaus bei 1212 m, Wiesenrand am Himmel: ${blitz} von ${himmel} Bildpunkten`);
+    ok(blitz === 0, `Torfhaus bei 1212 m: Wiese blitzt am Himmel auf (${blitz} Bildpunkte)`);
+  }
 
   // Rechts hinter dem letzten Baum darf unter dem Waldrand kein Himmel erscheinen. Die ganze
   // Szene zweimal vor verschiedenem Hintergrund zeigt auch kleine Löcher zwischen den Zweigen.

@@ -54,7 +54,18 @@ for (const t of SAMMLUNG_PAAR.chat) ok(!BANNED.test(t) && t.length <= 70, `Kaktu
 ok(SAMMLUNG_PAAR.ids.every((id) => SAMMLUNG.some((s) => s.id === id)), 'Kaktus und Papagei fehlen in der Sammlung');
 const sammel = SHOP.filter((x) => x.sammel).reduce((a, x) => a + x.prices[0], 0);
 const upgrades = SHOP.filter((x) => !x.sammel).reduce((a, x) => a + x.prices.reduce((b, c) => b + c, 0), 0);
-ok(sammel === SAMMLUNG.reduce((a, s) => a + Math.round(s.damals * 100), 0) && sammel > 0.3 * upgrades, `Sammlung ${sammel} € gegen Upgrades ${upgrades} €`);
+// Der Sammlerwert hängt am damaligen Preis. Seit Teile und Einbau realistischere Preise
+// haben, ist der frühere Mindestanteil von 30 % am Ausbau dafür kein Maß mehr (#305).
+ok(sammel === SAMMLUNG.reduce((a, s) => a + Math.round(s.damals * 100), 0), 'Sammlerwert insgesamt ' + sammel);
+ok(upgrades >= 60000 && upgrades <= 90000, 'Gesamter Ausbau außerhalb der Preisspanne für die längere Reise ' + upgrades);
+const einstieg = SHOP.filter((it) => !it.sammel && shopPrice(it, 0) <= 250);
+ok(einstieg.length >= 4, 'Weniger als vier Artikel für höchstens 250 €');
+const beimFahren = ['boost', 'vmax', 'akku', 'reifen', 'fahrwerk', 'bremse'];
+// 3.399 € nach zehn gemütlichen Minuten in der Vergleichsfahrt vom 24.12.2026.
+ok(SHOP.some((it) => beimFahren.includes(it.id) && shopPrice(it, 0) <= 3399), 'Noch keine spürbare erste Stufe nach zehn Minuten');
+for (const [id, preis] of Object.entries({ brause: 171, elsa: 120, weste: 90, konfetti: 200 })) {
+  ok(shopPrice(SHOP.find((it) => it.id === id), 0) === preis, id + ' hat seinen bisherigen Preis verloren');
+}
 const sorted = SAMMLUNG.map((s) => s.damals);
 ok(sorted.every((v, i) => !i || v >= sorted[i - 1]), 'die Sammlung steht nicht vom günstigsten zum teuersten');
 
@@ -95,6 +106,19 @@ const shop = (upgradesHave, wallet) => {
   // die Upgrades stehen weiter oben im gewohnten Raster, ohne Sammelstücke
   const grid = n.find((x) => x.classList.contains('shop-grid') && !x.classList.contains('vitrine'));
   ok(grid && grid.kids.length === SHOP.length - SAMMLUNG.length && !grid.kids.some((c) => c.classList.contains('sammel')), 'Upgrades und Sammlung vermischt');
+}
+
+// Vor der Preisänderung für 450 € gekauft, beim Laden keine Nachzahlung. Der Shop bietet
+// nur Stufe zwei an und zieht die Grenze genau beim neuen Preis, auch auf einen Cent genau.
+{
+  const { parseSave } = await import('../src/save.js');
+  const { fmtEuro } = await import('../src/util.js');
+  const alt = parseSave(JSON.stringify({ wallet: 4949.99, upgrades: { fahrwerk: 1 } }));
+  ok(alt.wallet === 4949.99 && alt.upgrades.fahrwerk === 1, 'Alter Kauf oder Guthaben verändert');
+  for (const geld of [alt.wallet, 4950]) {
+    const kauf = shop(alt.upgrades, geld).find((c) => c.dataset?.id === 'fahrwerk');
+    ok(kauf?.textContent.includes(fmtEuro(4950)) && !!kauf.disabled === (geld < 4950), 'Preis oder Kaufgrenze der zweiten Stufe bei ' + geld);
+  }
 }
 
 // --- Stufen über der Grenze ---------------------------------------------------------------------------------------

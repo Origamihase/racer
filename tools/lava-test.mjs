@@ -11,6 +11,7 @@ import { LAVA, LAVA_TEXTE } from '../src/game/lava.js';
 import { DURCHSAGEN, VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mitStimme } from './lib/stimme.mjs';
+import { J } from '../src/game/trip.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
@@ -35,6 +36,41 @@ ok(LAVA.T === 10, 'Countdown nicht zehn Sekunden wie in der Durchsage');
 const src = readFileSync(new URL('../src/game/lava.js', import.meta.url), 'utf8');
 for (const u of ['https://youtu.be/u8sHNWmPoNY?t=11786', 'https://youtu.be/iFPh4Q1aXaY?t=6913', 'https://youtu.be/CcC1Kzms8r4?t=4820', 'https://youtu.be/w3pM--t_NQc?t=261']) ok(src.includes(u), `Quelle ${u} fehlt`);
 
+// Hanau bei Saat 12, Rüttel 2 (#487). OMI sagt bei 985 m abfahren. Bei 775 m würde der Countdown
+// beginnen. Ein Gebot bei 762 m dreht die Route. Nach null und Auflösung bleibt kein Platz für die Korrektur.
+{
+  const { game: g } = makeStream({ seed: 12 });
+  const tr = g.world.trip();
+  const L = g.lava;
+  let bereit;
+  let bruecke = 20;
+  L.nextBridge = () => bruecke;
+  L.reachable = () => true;
+  L.quiet = () => true;
+  g.navi.driveSecs = () => 180;
+  g.extraDurchsage = (text, stimme, name, opt) => { bereit = opt.ready; };
+  g.t = 1000;
+  L.update();
+  bruecke = L.T;
+  const fork = {};
+  const nx = { fork, kind: 'ausfahrt', plan: 'exit', dist: 775 };
+  tr.nextExit = () => nx;
+  g.exitSaid = fork;
+  g.exitSaidPlan = 'exit';
+  ok(!bereit(), 'Lava blockiert OMIs mögliche Richtigstellung vor Hanau');
+  nx.dist = J.lock;
+  ok(!bereit(), 'An der Grenze darf ein Gebot die Route noch ändern');
+  nx.dist--;
+  ok(bereit(), 'Ist die Ansage verbindlich, darf William zählen');
+  nx.plan = 'stay';
+  ok(!bereit(), 'Die nötige Richtigstellung hat Vorrang, auch wenn der Plan schon feststeht');
+  g.exitSaidPlan = 'stay';
+  ok(bereit(), 'Nach der Richtigstellung darf William zählen');
+  nx.dist = 775;
+  nx.fork = {};
+  ok(bereit(), 'Eine vergangene Gabelung blockiert den Countdown');
+}
+
 // --- Im simulierten Stream ------------------------------------------------------------------------------------------
 // Acht Streams: Ob eine gewollte Durchsage ihre Brücke erwischt, hängt an der Strecke (OMI und die Navi-Ansagen sprechen
 // in ihre Lücke, ein Funkloch beendet sie); im Mittel gelingen gut sieben von zehn, auf ungünstigen Strecken vier. Die
@@ -53,6 +89,9 @@ for (const seed of STREAMS) {
   const donate = g.donate.bind(g);
   g.donate = (name, v, what, o) => (spenden.push({ t: g.t, name, v, what, label: o && o.label }), donate(name, v, what, o));
   for (let t = 0; t < 3000; t += 0.5) sim.step(0.5);
+  // Saat 8, Verschiebung 9: Bei 2997,53 s begann die letzte Durchsage. Nach 2,47 s
+  // steht wegen der Einleitung noch die Zehn. Die laufende Runde ganz prüfen.
+  if (g.lava.on) sim.step(LAVA.T + 1);
   const L = g.lava;
   for (const k in sum) sum[k] += L.stats[k];
   const said = sim.log.say.filter((x) => x.text === LAVA_TEXTE.durchsage);
@@ -70,12 +109,8 @@ for (const seed of STREAMS) {
     ok(x.voice === LAVA.voice, `Saat ${seed}: Lava mit Stimme ${x.voice}`);
     ok(!x.at.tv && !x.at.charging, `Saat ${seed}: Lava in einer Szene`);
     ok(x.at.kmh >= LAVA.kmh - 5, `Saat ${seed}: Lava bei ${x.at.kmh} km/h`);
-    // die Zeile am Rand läuft ab der Durchsage zehn Sekunden herunter (ganz, wenn der Stream so lange noch läuft: Eine
-    // Durchsage in den letzten Sekunden der Probe hat ihren Countdown erst angefangen; dann muss er nur bis dahin stimmen)
     const r = rows.filter((y) => y.t >= x.t - 0.01 && y.t <= x.t + LAVA.T + 1 && y.row && y.row.text === LAVA_TEXTE.zeile);
-    const n = x.t + LAVA.T + 1 <= g.t ? 5 : Math.min(5, Math.floor(g.t - x.t));
-    if (!n && !r.length) continue;
-    ok(r.length >= n && r[0].row.left === LAVA.T && r.every((y, i) => i === 0 || y.row.left < r[i - 1].row.left), `Saat ${seed}: Countdown am Rand fehlt oder springt`);
+    ok(r.length >= 5 && r[0].row.left === LAVA.T && r.every((y, i) => i === 0 || y.row.left < r[i - 1].row.left), `Saat ${seed}: Countdown am Rand fehlt oder springt`);
   }
   // der Käufer zahlt die Durchsage, bei Erfolg den Bonus
   ok(wins.length === L.stats.won, `Saat ${seed}: ${wins.length} Erfolgsmeldungen, ${L.stats.won} geschafft`);
@@ -139,18 +174,21 @@ for (const [tempo, wort, auf, was] of [[1.6, true, true], [1.6, true, false], [1
       const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
       sim.step(30);
       const g = sim.game;
-      const gesagt = spricht(g);
       const [an, still] = [[], []];
       g.ui.wette = (row) => an.push({ t: g.t, left: row && row.text === LAVA_TEXTE.zeile ? row.left : null, bis: row?.bis });
       g.lava.onBridge = () => auf;
       g.lava.next = Infinity;
       const T0 = g.lava.T;
-      // (wie im Spiel gekauft, ohne auf eine Lücke zu warten: Darum geht es oben in den Streams. OMI und was der Stream sonst
-      // gerade sagt, wollen mitten im Countdown reden)
-      g.speech.stopAll();
+      // Hier prüfen wir die Reihenfolge ab dem ersten Wort. Erst zum Sprechbeginn
+      // die Teststimme einsetzen. Sonst konnte schon im Vorlauf ein Navi-Gebot
+      // die Probe verdrängen (Rüttel 126). Konkurrenz während der Fahrt siehe oben.
       g.dsQuiet = () => true;
       g.extraDurchsage(LAVA_TEXTE.durchsage, LAVA.voice, 'Testzuschauer', { goal: false, wait: 60, quiet: 0, dauer: T0, done: (d, satz) => g.lava.start('Testzuschauer', satz) });
-      for (let t = 0; t < 60 && !g.lava.on; t += dt) (sim.step(dt), takt());
+      const beginn = g.queue.pop();
+      sim.step(beginn.at - g.t);
+      const gesagt = spricht(g);
+      beginn.fn();
+      takt();
       const satz = gesagt.find((x) => x.text === LAVA_TEXTE.durchsage);
       ok(satz && g.lava.on, `${wo}: Die Durchsage spricht nicht`);
       if (!satz || !g.lava.on) return;

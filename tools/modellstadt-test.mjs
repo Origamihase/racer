@@ -245,9 +245,11 @@ for (const u of [600, 660, 720, 780, 840]) for (const saeule of [true, false]) f
     ok(!wand.length, `${where}: bei ${v} m verdeckt ${wand.map((h) => h.name).join(', ')} das Gesicht des großen Mini Adam`);
   }
 }
-ok(M.FANS.length === fans.size && fans.size >= 23, `${M.FANS.length} Discord-Fans mit Straße, ${fans.size} im Spiel`);
+ok(M.FANS.length === fans.size && fans.size >= 35, `${M.FANS.length} Discord-Fans mit Straße, ${fans.size} im Spiel`);
 // Wer schon eine Straße hatte, behält sie, und jeder Name ist auf jedem Gerät lesbar (𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 steht dort als „Nocthoris-Straße“)
 ok(M.FANS.slice(0, 15).join() === [...new Set([...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap((a) => [a.name, ...(a.antwort ? [a.antwort.name] : [])])])].join(), 'Ein neuer Fan verschiebt die Straßen der anderen');
+for (const [name, schild] of [['TwisterDX/ Jens', 'TwisterDX-Jens'], ['Earthworm Yoe ॐ 🐛', 'Earthworm-Yoe'], ['🎄 ⭐zinnia⭐ 🎄', 'Zinnia']])
+  ok(M.schildName(name) === schild, name + ' ist auf dem Schild nicht lesbar');
 for (const s of M.strassenNamen(NAMEN)) ok(/^[A-Za-zÄÖÜäöüß0-9-]+$/.test(s) && /^[A-ZÄÖÜ]/.test(s), `Straßenschild „${s}“: Zeichen, die nicht jede Schrift hat`);
 
 // --- Der Weg der Hochbahn: ohne Sprung und ohne Knick, die Richtung stimmt, hoch genug über der Straße -----------------

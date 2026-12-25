@@ -15,6 +15,7 @@
 import { VOICES, viewerNameAt } from '../data.js';
 import { fmtEuro } from '../util.js';
 import { folge } from '../zufall.js';
+import { J } from './trip.js';
 import { DS } from './durchsagen.js';
 import { bridgesOf } from '../world/xxl/bridgeplan.js';
 
@@ -134,6 +135,17 @@ export class Lava {
     return (kind === 'ab' || kind === 'land') && g.player.kmh >= LAVA.kmh;
   }
 
+  // Ein Gebot kann OMIs bereits gesagte Richtung noch ändern. Countdown und Auflösung gehören
+  // zusammen und würden der Korrektur die Zeit nehmen (Hanau in #487). Erst beginnen, wenn die
+  // Ansage verbindlich ist. Wartet William zu lange, ist die Brücke vorbei und es wird nichts bezahlt.
+  ausfahrtOffen() {
+    const g = this.g;
+    if (!g.exitSaidPlan) return false;
+    const nx = g.world.trip().nextExit();
+    if (!nx || nx.fork !== g.exitSaid || nx.kind === 'ende') return false;
+    return nx.dist >= J.lock || (nx.dist >= J.decel && nx.plan !== g.exitSaidPlan);
+  }
+
   /** In wie vielen Sekunden kommt die nächste Brücke, die noch 40 m voraus liegt (beim jetzigen Tempo; Infinity: keine)? */
   nextBridge(within = LAVA.ahead[1] + 5) {
     const g = this.g;
@@ -174,7 +186,7 @@ export class Lava {
       wait,
       hold: wait,
       // (sie spricht, wenn der Wagen die Brücke beim jetzigen Tempo knapp nach null erreicht: Ein bisschen Gas genügt)
-      ready: () => this.nextBridge() <= this.T * LAVA.start && this.reachable(),
+      ready: () => this.nextBridge() <= this.T * LAVA.start && this.reachable() && !this.ausfahrtOffen(),
       // (ihr Moment ist kurz – bei Tempo 140 wenige Sekunden: Nach OMI und den Navi-Ansagen genügt eine kurze Pause)
       quiet: LAVA.quiet,
       // (nach ihrer Länge geschätzt wäre sie nach gut sechs Sekunden fertig, und das Studio redete in den Countdown)

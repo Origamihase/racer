@@ -185,6 +185,12 @@ const HOLE_AT = 'vec4 cwPos = modelMatrix * mvPosition;';
 // nicht wieder über die nahe Straße reichen. Beide Lagen im Weltrahmen, unabhängig von der Kamera.
 const BODEN_AT = 'mvPosition = viewMatrix * cwPos;';
 const BODEN_VARYINGS = 'varying vec2 vRiverXZ;\nvarying vec2 vBodenXZ;\n';
+// Im Kern der Falte senkt cwSink den Boden bereits ganz ab. Ein breites Dreieck mit
+// Ecken beiderseits des Kerns kann dazwischen trotzdem quer durchs Cockpit laufen
+// (Torfhaus, 1212 m). Darum die Grenze auch zwischen den Ecken prüfen.
+const WIESENRAND = /* glsl */ `
+  float kern = ${CURVE_FOLD.lo.toFixed(4)} * vRiverXZ.y;
+  if (dot(vBodenXZ, vBodenXZ) < kern * kern) discard;`;
 const loecher = (rest) => /* glsl */ `vec2 cwPx = dFdx( vRiverXZ );
 vec2 cwPy = dFdy( vRiverXZ );
 if (-vRiverXZ.y > ${CURVE_FOLD.d.toFixed(1)}) {
@@ -192,7 +198,7 @@ if (-vRiverXZ.y > ${CURVE_FOLD.d.toFixed(1)}) {
   // zurückgefaltete Kanten erscheinen bei Lahnstein sonst als einzelne Punkte auf der Spur.
   float nah = ${CURVE_FOLD.hi.toFixed(4)} * vRiverXZ.y;
   float grenze = abs(vRiverXZ.x) > ${CURVE_FOLD.d.toFixed(1)} ? 0.25 * dot(vRiverXZ, vRiverXZ) : nah * nah;
-  if (dot(vBodenXZ, vBodenXZ) ${rest ? '>=' : '<'} grenze) discard;
+  if (dot(vBodenXZ, vBodenXZ) ${rest ? '>=' : '<'} grenze) discard;${rest ? WIESENRAND : ''}
 } ${rest ? 'else discard;' : ''}
 for (int i = 0; i < ${HOLES}; i++) {
   vec4 ha = uHoleA[i];
@@ -244,7 +250,12 @@ export class Ground {
         .replace(BODEN_AT, 'vBodenXZ = cwPos.xz;\n' + BODEN_AT);
       shader.fragmentShader = BODEN_VARYINGS + `uniform vec4 uHoleA[${HOLES}];\nuniform vec4 uHoleB[${HOLES}];\n`
         + shader.fragmentShader.replace('#include <clipping_planes_fragment>', loecher(rest));
-      if (rest) shader.vertexShader = shader.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_Position.z = gl_Position.w;\n#include <logdepthbuf_vertex>');
+      if (rest) {
+        // Erst an der Kamera abschneiden. Mit z = w bereits im Vertex-Shader reichen
+        // auch Dreiecke durch den Augpunkt bis an den oberen Bildrand.
+        shader.vertexShader = shader.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_Position.z = gl_Position.w - 2.0;\n#include <logdepthbuf_vertex>');
+        shader.fragmentShader = shader.fragmentShader.replace('#include <logdepthbuf_fragment>', '#include <logdepthbuf_fragment>\n gl_FragDepth = 1.0;');
+      }
     };
     mat.customProgramCacheKey = () => rest ? 'curved-world|flussloch|rest' : 'curved-world|flussloch';
   }

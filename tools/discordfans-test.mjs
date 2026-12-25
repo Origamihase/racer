@@ -46,9 +46,22 @@ for (const [name, text] of Object.entries(WOERTLICH)) {
 // Anzeigenamen nach den Bildschirmfotos vom 23.12.2026, unabhängig von der Auswahl im Spiel.
 const HERZEN = ['Sash', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'Selinach1999_', 'AmyTess', 'The__Micha__', 'CoiNiki', 'Vivi81', 'Sven', 'kaffee_mit_milc'];
 const DAUMEN = ['OrigamiHase', 'Mainz'];
-const GRUEN = ['Nils', 'XNickHH', 'freilaurer', 'Tigerlady1988'];
+const NEU = [
+  'TwisterDX/ Jens', 'Earthworm Yoe ॐ 🐛', 'Becca', 'Crystal_Soulvoice', '🎄 ⭐zinnia⭐ 🎄', 'Lesliie',
+  'McFly', 'Jeannette', 'Bratwoscht', 'pn68_de', 'Herr_Watzmann', 'xxmanu64xx',
+];
+const GRUEN = ['Nils', 'XNickHH', 'freilaurer', 'Tigerlady1988', ...NEU];
+const vipNamen = thanksGroups({ vips: NEU }).find((g) => g.id === 'vips').names;
+for (const [i, name] of NEU.entries()) {
+  const fan = DISCORD_VIPS.find((f) => f.name === name);
+  ok(fan?.reaktion === '💚' && !fan.wann && !fan.text, name + ' braucht sein grünes Herz und keine eigene Antwort');
+  ok(vipNamen[i]?.name === name && nameBreak(name).replace(/[\u00ad\u200b]/g, '') === name, name + ' im Abspann oder Chat verändert');
+}
 const REAKTIONEN = [['❤', HERZEN], ['👍', DAUMEN], ['💚', GRUEN]];
 const ALLE = new Set([...HERZEN, ...DAUMEN, ...GRUEN, ...Object.keys(WOERTLICH)]);
+// Die Zahl der Gäste passt zur Größe der Liste. Nicht jeden Abend alle und keinen bevorzugen.
+const anteil = (DISCORD_CFG.come[0] + DISCORD_CFG.come[1]) / (2 * ALLE.size);
+ok(anteil > 0.37 && anteil < 0.41, 'Anteil je Fan und Stream ' + anteil);
 const reaktion = (s) => REAKTIONEN.some(([zeichen]) => s.text === zeichen);
 
 function spiel() {
