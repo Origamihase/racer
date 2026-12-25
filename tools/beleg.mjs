@@ -10,6 +10,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { klein, quellenAmOrt } from './lib/beleg-orte.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
@@ -20,7 +21,6 @@ const wahl = (name) => {
 const ort = wahl('--ort');
 const art = wahl('--art');
 const nr = Number(wahl('--nr') ?? 30);
-const klein = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const worte = args.map(klein);
 if (!worte.length && !ort) {
   console.log('node tools/beleg.mjs <Wort …> [--ort <Ort>] [--art Gag] [--nr 30]');
@@ -31,7 +31,7 @@ const { tags, orte, v: quellen, e: eintraege } = JSON.parse(readFileSync(join(RO
 // plan/INHALTE.md, 11. Januar 2018. Die Sperre gilt für den ganzen Stream und die Zusammenfassung.
 const gesperrt = new Set(['fssRLdvwYOA', 'qbkuRuKslQg']);
 const nichtInsSpiel = ([, id, , , keinGag]) => Boolean(keinGag) || gesperrt.has(id);
-const imOrt = ort && new Set(Object.keys(orte).filter((o) => klein(o).includes(klein(ort))).flatMap((o) => orte[o]));
+const imOrt = ort && quellenAmOrt(ort, orte, quellen);
 
 const dateien = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? dateien(join(dir, d.name)) : d.name.endsWith('.js') ? [join(dir, d.name)] : []));
 const kern = (s) => klein(s).replace(/[^a-z0-9ß]+/g, ' ').trim();
