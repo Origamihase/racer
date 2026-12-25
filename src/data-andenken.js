@@ -3,7 +3,7 @@
 export const ANDENKEN = {
   // belegt: sczCF5oOubM (Berlin 21.01.2017) 1:23:38
   Berlin: { name: 'benchSofa', satz: 'Wir haben mit Adam die Bänke gezählt. Zählt das rote Sofa auch? 🛋️' },
-  // belegt: 0HELCCdt_1w (Graz 14.09.2017) 16:40
+  // belegt: 0HELCCdt_1w (Graz 14.09.2017) 7:28 und 12:32 (Bilanz 16:40)
   Graz: { name: 'schirmstaender', satz: 'An einem einzigen Regenabend in Graz gingen Adam gleich zwei Schirme kaputt. ☔' },
   // belegt: hwIbo9D8WAI (Gifhorn 10.05.2018) 25:55
   Gifhorn: { name: 'hundeplatz', satz: 'Vor La Famila gibt es laut Adam sogar „einen Parkplatz für Hunde“ 🐶' },
@@ -17,7 +17,7 @@ export const ANDENKEN = {
   Leipzig: { name: 'kaktusbanane', satz: 'Wisst ihr noch die Frage am Leipziger Messestand? Was ruft eine Banane, wenn sie sich am Kaktus sticht? 🍌' },
   // belegt: rLplHgzMCDk (Hamburg 11.05.2024) 3:58
   Hamburg: { name: 'waschroller', satz: 'So ein winziger Roller beim Hafengeburtstag! Adam hat sich gefragt, ob der zu heiß gewaschen wurde. 🛴' },
-  // belegt: 7jWGNa7FQm0 (Bern 15.10.2022) 10:55
+  // belegt: 7jWGNa7FQm0 (Bern 15.10.2022) 9:15 (Rückgabe 10:55)
   Bern: { name: 'lanwagen', satz: 'Auf der LAN-Party in Bern standen ganze Einkaufswagen voller Getränke. Wer hat noch Durst? 🛒' },
   // belegt: b2M-VPNCCEk (Konstanz 18.05.2017) 7:38
   Konstanz: { name: 'siebenfalter', satz: 'Wie an der Wand bei der Apotheke in Konstanz. Kriegen wir alle sieben Schmetterlingsfarben zusammen? 🦋' },
