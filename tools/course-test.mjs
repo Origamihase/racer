@@ -1036,6 +1036,30 @@ ok(sameAll >= 0.88 * bestAll, `Karten-Treue über alle Fahrten ${pc(sameAll, win
 // curvesigns.js ohne Grafik: Der Bildatlas wird auf eine Leinwand gemalt, die hier alles schluckt
 globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
 const { CurveSigns, gridBusy } = await import('../src/world/kit/curvesigns.js');
+// Im Titel bleiben die Schilder und der Kurs beim Wechsel des Startorts dieselben Objekte.
+// Die neue Strecke kann einen ganz anderen Bogen am selben Meter haben.
+for (const [von, nach] of [['Bad Godesberg', 'Wilhelmshaven'], ['Augsburg', 'Malmö']]) {
+  const c = new Course({ planner: new MapPlanner({ graph: G, shapes, water: sectionWater }) });
+  const alt = new CurveSigns(new Group());
+  const frisch = new CurveSigns(new Group());
+  for (const ort of [von, nach]) {
+    const place = G.findPlace(ort);
+    const trip = new Trip({ start: G.places[place].node, place, rng: () => 0.45 });
+    trip.update(0, 9);
+    c.fill(trip, 0, curveTable, 1 / 30);
+    alt.update(c, 0);
+    if (ort === von) continue;
+    frisch.update(c, 0);
+    const name = `${von} → ${nach}`;
+    ok(alt.n === frisch.n && alt.n > 0, `${name}: Schilder beim Ortswechsel verloren`);
+    for (let i = 0; i < frisch.n; i++) {
+      ok(Math.abs(alt.sAt[i] - frisch.sAt[i]) < 1e-6, `${name}: Schild bei ${fix(alt.sAt[i], 2)} statt ${fix(frisch.sAt[i], 2)} m`);
+    }
+    for (const [liste, n] of [[alt.bsec, alt.bn], [alt.bpath, alt.bn], [alt.sec, alt.n], [alt.path, alt.n]]) {
+      ok(!liste.slice(n).some(Boolean), `${name}: alter Weg oder Abschnitt nach dem Ortswechsel noch gespeichert`);
+    }
+  }
+}
 const signs = new CurveSigns(new Group());
 const SIGNS = { checks: 0, warn: 0, chev: 0, bends: 0, worst: '', kept: 0, withCourse: 0, sheared: 0, prev: null, course: null, ver: -1, s: 0 };
 /** Schilder nahe beim Auto (300 m dahinter bis 600 m voraus) als Liste „s x Art Richtung Tempo“. */
