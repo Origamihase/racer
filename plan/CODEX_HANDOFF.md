@@ -1,5 +1,35 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 16 am 25.12.2026
+
+Auf [#494](https://github.com/Origamihase/racer/pull/494) bei `7c99f0a4`. Drei Korrekturen aus #474, 5.2 und 2.4, zusammen in `85093e2d`.
+
+### Kein Gegenverkehr in der Ladekamera
+
+[Nachstellung](https://github.com/Origamihase/racer/issues/305#issuecomment-8059724243). In der Ortsdurchfahrt lief der Gegenverkehr beim Ausparken weiter. Die Kamera von schräg vorn übernahm den Weg der Startszene und durchquerte die Gegenfahrbahn. Im gebauten Spiel in Aachen fuhr sie so durch einen Transporter mit 45 km/h. Im Ort schwenkt sie jetzt früher ans Fahrerfenster, in der Drohnenansicht über die hintere Tür. Start, Raststätten und die Nachbarbucht im Linksverkehr behalten ihre Einstellungen.
+
+`ladeblick` misst den Abstand zur vollständig belegten Gegenspur und zum eigenen Wagen beim Laden und Ausparken. Zuvor schon in Aachen rot. Bei 824.964 Bildern in beiden Ansichten in 427 Orten mindestens 27 cm in der Fahrt ans Fenster und 52 cm mit der Drohne. Die Bewegung der Fahrzeuge bleibt gleich. Build und ESLint, 13 Prüfstände sowie Rüttel 1/2/3 für `ladeblick`. Browservergleich mit demselben Transporter bei Tag und Nacht in beiden Ansichten.
+
+### Flussnamen ab der Brücke
+
+[Reproduktion](https://github.com/Origamihase/racer/issues/305#issuecomment-8059527668). `lineWater` gab den Index im flachen Feld der Koordinaten als Streckennummer weiter. `waterAlong` verdoppelte ihn erneut. Bei Köln lag der Start für „Rhein“ dadurch 105,53 km daneben. Am Main und an der Elbe fiel die Beschriftung aus.
+
+Der Schnitt gibt jetzt die Streckennummer aus. Die gemeinsame Beschriftung von großer Karte und Navi probiert beide Seiten der Brücke und bei Bedarf etwas mehr Abstand aus. Ortsnamen haben Vorrang. Die Variante mit korrigiertem Index allein überdeckte im Navi „Köln“ und „SkylineTV-LIVE-Stadt“. An der Straße, dem Verlauf der Flüsse und der Nahansicht ändert sich nichts.
+
+`flussnamen` war zuvor an der Trave rot. Jetzt treffen alle 1.309 Flussschnitte die Brücke und beide Richtungen stimmen. Neun Seetreffer bleiben ohne Flusslauf. Köln auf beiden Karten geprüft. In einer Zusatzprobe über 7.696 Ansichten mit unterschiedlicher Neigung, Drehung und Zoom kein Treffer der 6.551 gezeichneten Flussnamen in den freigehaltenen Bereichen des Navis. In 1.145 Ansichten blieb der Name aus. An jedem der 1.227 untersuchten benannten Straßen- und Ortsschnitte war er mindestens einmal zu sehen.
+
+### Fenster des Autozugs
+
+[Reproduktion](https://github.com/Origamihase/racer/issues/305#issuecomment-8060363688). Fenster und Scheinwerfer löschten auch den Hintergrund. Nun bleiben diese Teile beim Füllen der Silhouette frei. Der Prüfstand `zugzeichen` scheiterte zuvor im Abzeichen. Er prüft Abzeichen, Überfahrt und Ansage für alle drei Verkehrsmittel. In Chromium auf gedeckter Fläche verloren zuvor beim Autozug 204, 192 und 100 Pixel Deckung, danach jeweils null. Beim Navi-Banner in heller und dunkler Ansicht 135 → 0.
+
+### Prüfung und offene Punkte
+
+Die [Ladekamera](https://github.com/Origamihase/racer/issues/305#issuecomment-8060072859) steht in `f53b0437`, [Flussnamen und Schriftlage](https://github.com/Origamihase/racer/issues/305#issuecomment-8060484110) in `0f8d5e33`, das Zugsymbol in `690f3e3c`. Der gemeinsame Lauf umfasst Build, ESLint, 34 betroffene Prüfstände und Rüttel 1/2/3 für die drei neuen. Alle Prüfstände und die ganze Rüttel-Probe laufen auf dem PR. Die Zusatzprobe der Schriftlage nutzt vereinfachte Schriftbreiten. Der Browservergleich ergänzt sie in Köln, Hamburg und Frankfurt am Main mit echten Schriften bei Tag und Nacht.
+
+[Bildvergleich](https://github.com/Origamihase/racer/issues/305#issuecomment-8060694088) nach dem Zusammenführen. Ausparken in Aachen, Frankfurt am Main, Köln, Hamburg, Lüneburg, London und Darmstadt vor und nach der Änderung, aus beiden Einstellungen bei Tag und bei Nacht. Alle vier Londoner Bilder sind bytegleich. Die sechs zusätzlichen Halte erzeugten keine neuen Shaderprogramme.
+
+Die [Baustellenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-8060083199) bleibt offen. Der nächste Schritt ist die Prüfung der ganzen Wagenlänge an den Baken. Die Änderung der Kamera greift nicht in die Verkehrsplanung ein. Die weiteren [Modellbefunde](https://github.com/Origamihase/racer/issues/305#issuecomment-8059379654) und das [Straßenband im Navi](https://github.com/Origamihase/racer/issues/305#issuecomment-8059620075) folgen getrennt.
+
 ## Gemeinsamer Lauf 15 am 25.12.2026
 
 Auf [#493](https://github.com/Origamihase/racer/pull/493) bei `e9fdf27b`. Drei Stücke der Durchsicht 2.4 aus #474, zusammen in `5b4ab125`.
