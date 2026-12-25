@@ -1,5 +1,29 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 18 am 25.12.2026
+
+Auf [#496](https://github.com/Origamihase/racer/pull/496) bei `0cedbfd1`. Drei Themen aus dem [Plan vom 25.12.](https://github.com/Origamihase/racer/issues/474#issuecomment-8062647521) in `ef76406d`. [Rückmeldung zur zweiten Durchsicht](https://github.com/Origamihase/racer/issues/305#issuecomment-8063739920).
+
+### Das Sofa hinter dem Berliner Brunnen
+
+Im [Stream vom 21. Januar 2017 bei 1:23:38](https://youtu.be/sczCF5oOubM?t=5018) fragt jemand beim Bänkezählen, ob das Sofa hinten links mitzählt. Am Neptunbrunnen im Spiel steht deshalb jeden zweiten Kalendertag in der ersten Berliner Durchfahrt ein rotes Sofa statt der linken hinteren Bank. Beim Zurückfahren bleibt es dort. Wer in Berlin startet, den Ort im selben Stream ein zweites Mal anfährt oder einen anderen Ort besucht, sieht dort die übliche Bank. Der Platz im Spiel ist eine Anspielung. Die Aufnahme belegt keinen Standort des Sofas am Neptunbrunnen.
+
+Im ersten Entwurf steckten die Unterschenkel im Polster. Sitzfläche und Sockel enden jetzt früher. `berliner-sofa` misst beide Detailstufen und vergleicht Platz, Wege und Sitzplätze. [Vergleichsbilder](https://github.com/Origamihase/racer/tree/5e5ef4691304e9704056ffaef3717c4048f23cd4/sofa) im Juli mit Keim 17 und im Advent mit Keim 29. In Chromium blieben bei Tag und am Abend die Figuren an ihrem Platz. Beim zweiten Durchgang um 13 und 23 Uhr aus dem Wagen und von oben keine neuen Programme oder Seitenfehler.
+
+### Lesung und Auswahl
+
+[Pakete 70 und 71](ARCHIV_LESUNG.md) von 85 gelesen. Alle 59 Ideen in der [Auswahl](../backrooms/wissensarchiv/AUSWAHL.md) mit dem Spiel abgeglichen. [Zehn Vorschläge](https://github.com/Origamihase/racer/issues/305#issuecomment-8063261147) liegen beim Eigentümer. Keine neue Regel, Figur oder Textzeile im Spiel. Die zweite Durchsicht hat bei Nr. 55 den ausgeschlossenen Beleg durch Osthessen ersetzt und bei Nr. 49 den Magneten nachgewiesen. Die Liste enthält jetzt 104 Belege, davon 97 im Index und sieben in den Themenlisten. Für die Ortssuche fehlen noch Hinweise auf Stadtteile, für die Quellensuche die Warnung vor zwei ausgeschlossenen Videos. Beides ist am Brett gemeldet.
+
+### Zwei Blicke auf die ersten zehn Orte
+
+[Ortsvergleich](ORTSNOTEN.md) mit 30 Spielszenen und 30 verlinkten Fotos. Die zweite Wertung lag bei allen Orten höchstens zwei Punkte von der ersten entfernt. Hannover liegt in beiden Durchgängen hinten. Die Ladenzeile hinter der Fontäne lässt die Hecken und Gartenachsen von Herrenhausen vermissen. 417 Orte stehen noch aus.
+
+### Prüfung
+
+Build, ESLint, 25 betroffene Prüfstände einschließlich der 15 aus [INHALTE](INHALTE.md) und die Rüttel-Probe mit 1, 2 und 3 für `berliner-sofa`. Der gemeinsame Stand hat denselben Spielcode und dieselben ausführbaren Prüfstände. Auf ihm nochmals Build, ESLint, sieben Prüfstände und die drei Verschiebungen für das Sofa. Die volle CI läuft auf dem gemeinsamen PR.
+
+Beim Vergleich mit `90e845d3` in Chromium mit SwiftShader blieben die Bildzeiten für Wald, Frankfurt, Nacht und BrunnenTV innerhalb von fünf Prozent. Die erste Marke `ma:frame` schwankte im selben Build um 6,57 Sekunden. In der Zusatzprobe in beiden Reihenfolgen war das erste Bild nach durchschnittlich 39,61 und 39,62 Sekunden auslesbar. Zwei Paare sind eine Stichprobe. Die separate Größenprüfung aus 9.1 ist bereits auf #496 rot und bleibt außerhalb dieses Laufs.
+
 ## Gemeinsamer Lauf 17 am 25.12.2026
 
 Auf [#495](https://github.com/Origamihase/racer/pull/495) bei `90e845d3`. Drei Stücke aus #474, 2.5 und 5.2, zusammen in `22075755`.
