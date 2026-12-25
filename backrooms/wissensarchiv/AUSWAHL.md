@@ -2,7 +2,7 @@
 
 Stand 25. Dezember 2026 · [Abgleich mit dem Spiel](https://github.com/Origamihase/racer/tree/0cedbfd14d1b94962da100a948a150835a5bacf9/src) und [Insider-Verzeichnis](../../INSIDER.md)
 
-Von den 59 Vorschlägen sind 17 im Kern umgesetzt. Bei 35 gibt es bereits Teile oder eine Erwähnung im Spiel. Bei 7 fehlt die vorgeschlagene Funktion. Die Nummern und Belege der ursprünglichen Liste bleiben erhalten. Die kurzen Dateiverweise beim Status beziehen sich auf `src/` und haben die Endung `.js`.
+Von den 59 Vorschlägen sind 17 im Kern umgesetzt. Bei 35 gibt es bereits Teile oder eine Erwähnung im Spiel. Bei 7 fehlt die vorgeschlagene Funktion. Die Nummern der ursprünglichen Liste bleiben erhalten. Bei Nr. 49 ist der Magnet jetzt direkt belegt. Bei Nr. 55 ersetzt ein Beleg aus Osthessen eine nach den [Inhaltsregeln](../../plan/INHALTE.md) ausgeschlossene Quelle. Die kurzen Dateiverweise beim Status beziehen sich auf `src/` und haben die Endung `.js`.
 
 ## Zehn Ideen zur Auswahl
 
@@ -93,7 +93,7 @@ Der Chat stellt an einem Brunnen eine Mutprobe, zum Beispiel „einmal durch den
 
 ### 12. Pappkarton-Sprung
 Am Straßenrand liegt ein Haufen Pappkartons. Wer hineinfährt, bekommt einen kleinen Hüpfer, Konfetti aus Pappe und den Rahmen „Pappkarton“ gratis.
-- **Teilweise vorhanden** – Kartons gibt es als Rahmen und als Haufen in der Modellstadt (world/kit/street). Der Sprung als Fahrmanöver fehlt.
+- **Teilweise vorhanden** – Kartons gibt es als Rahmen, als Haufen in der Modellstadt (world/kit/street) und zum Draufspringen als Mitbringsel (data-funde). Der Sprung als Fahrmanöver fehlt.
 - 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=5846
 - 2019-03-08 · https://youtu.be/wgC-bHSNANk?t=575
 
@@ -152,7 +152,7 @@ Eine Antwort auf Bild-Glitches, Funklöcher und Kratzer.
 
 ### 22. „Erfinder von IRL“
 Ein Bot nennt Mini Adam stolz „Erfinder von IRL“. Ein Lebkuchenherz mit dieser Aufschrift wäre als Rahmen oder Sammelstück denkbar.
-- **Im Kern umgesetzt** – Der Erfinder von IRL kommt in Durchsagen und auf Schildern vor. Das Lebkuchenherz bleibt eine mögliche Variante.
+- **Im Kern umgesetzt** – Der Erfinder von IRL kommt in Durchsagen und auf Schildern vor. Der Ortschat in Bad Hersfeld erwähnt auch das Lebkuchenherz mit der Aufschrift.
 - 2023-12-16 · https://youtu.be/GlUFEMIJ6Hs?t=730
 - 2023-12-16 · https://youtu.be/GlUFEMIJ6Hs?t=867
 
@@ -314,7 +314,8 @@ Eine eigene Münze für den Wunschbrunnen. Wirft man zu viele hinein, sagt OMI: 
 
 ### 49. Souvenir-Magnet und Münzpresse
 Pro Ort ein Magnet oder eine gepresste Münze fürs Album, dazu ein „Stromkasten der Woche“.
-- **Teilweise vorhanden** – Den Kühlschrankmagneten gibt es als Mitbringsel (data-funde). Die Presse taucht im Chat auf, lässt sich aber noch nicht bedienen.
+- **Teilweise vorhanden** – Den Kühlschrankmagneten gibt es als Mitbringsel (data-funde). Der Chat kennt die Münzpresse und den Stromkasten der Woche. Die Presse lässt sich noch nicht bedienen.
+- 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=214
 - 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=7407
 - 2018-09-13 · https://youtu.be/4hRfJtky5UQ?t=444
 
@@ -351,7 +352,7 @@ Eine tiefe Off-Stimme spricht den Abspann wie im Fernsehen.
 ### 55. Moderatorin mit Bannhammer, Parodiename „Tine Hammerschlag“
 Eine Moderatorin im Live-Bereich räumt mit dem Bannhammer auf, wenn der Chat zu wild wird.
 - **Teilweise vorhanden** – Der Chat erwähnt den Bannhammer. Eine neue Moderatorin gibt es dafür nicht.
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=30
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=358
 
 ### 56. Nummerierte Guides („Guide Nummer 17“)
 Ortsführer am Brunnenplatz tragen Nummern, und OMI zählt mit.
