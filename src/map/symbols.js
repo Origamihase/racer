@@ -167,14 +167,13 @@ export function drawTransitShape(ctx, kind, x, y, k, color) {
     ctx.stroke();
   } else if (kind === 'zug') {
     rrect(ctx, -12, -15, 24, 25, 6);
-    ctx.fill();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillRect(-8, -10, 16, 8);
-    ctx.beginPath();
-    ctx.arc(-6, 4, 2.6, 0, Math.PI * 2);
-    ctx.arc(6, 4, 2.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
+    // Fenster und Lampen nur aus der Zugform aussparen. Der Hintergrund gehört der Karte bzw. der Ansage.
+    ctx.rect(-8, -10, 16, 8);
+    for (const lampX of [-6, 6]) {
+      ctx.moveTo(lampX + 2.6, 4);
+      ctx.arc(lampX, 4, 2.6, 0, Math.PI * 2);
+    }
+    ctx.fill('evenodd');
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(-8, 12);
