@@ -93,10 +93,13 @@ const main = ohneKommentare(read('main.js'));
     [/^pickups\.update\(dt, simT, p, camera, false\);$/, 'Abspann (keine Pause)'],
     [/^sky\.update\(frozen \? 0 : dt, camera, s, simT, skyView\);$/, 'Himmel: Windräder und Sonne gehören anderen Threads (Audit 9: für andere Threads)'],
   ];
-  const fremd = main
-    .split('\n')
-    .map((z) => z.trim())
-    .filter((z) => /\bsimT\b/.test(z) && !ERLAUBT.some(([re]) => re.test(z)));
+  const stellen = main.split('\n').map((z) => z.trim()).filter((z) => /\bsimT\b/.test(z));
+  const fremd = stellen.filter((z) => !ERLAUBT.some(([re]) => re.test(z)));
+  // Jede Ausnahme muss mindestens eine Stelle erklären, die ohne sie auffiele.
+  for (const [re, grund] of ERLAUBT) {
+    const noetig = stellen.some((z) => re.test(z) && !ERLAUBT.some(([andere]) => andere !== re && andere.test(z)));
+    ok(noetig, `ERLAUBT: ${re} ohne eigenen Treffer (${grund})`);
+  }
   ok(fremd.length === 0, `main.js: simT an einer Stelle ohne Grund in ERLAUBT (Welt? dann worldT): ${fremd.join(' | ')}`);
 }
 

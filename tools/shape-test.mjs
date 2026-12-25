@@ -101,6 +101,7 @@ let punkte = 0;
 let maxKnick = 0;
 let maxGrob = 0;
 const maxEcke = { ab: 0, land: 0 };
+const offeneEcken = new Set(ECKE_AUSNAHMEN.keys());
 let maxVerh = 0;
 let maxSchleife = 0; // längster Bogen einer Autobahn, der auf weniger als SCHLEIFE_KM.luft zurückkehrt
 const status = [0, 0, 0];
@@ -170,8 +171,10 @@ EDGES.forEach(([a, b, r, km, grob], i) => {
       ok(bogen === 0, `${name}: ${bogen.toFixed(1)} km Verlauf kehren auf weniger als ${SCHLEIFE_KM.luft} km zurück (Schleife)`);
     }
     const schluessel = `${ROADS[r][0]}:${NODES[a][0]}:${NODES[b][0]}`;
-    if (ECKE_AUSNAHMEN.has(schluessel)) ok(ecke > MAX_ECKE[kind], `${name}: Ausnahme für die Ecke ist nicht mehr nötig (${ecke.toFixed(0)}°)`);
-    else {
+    if (ECKE_AUSNAHMEN.has(schluessel)) {
+      offeneEcken.delete(schluessel);
+      ok(ecke > MAX_ECKE[kind], `${name}: Ausnahme für die Ecke ist nicht mehr nötig (${ecke.toFixed(0)}°)`);
+    } else {
       maxEcke[kind] = Math.max(maxEcke[kind], ecke);
       ok(ecke <= MAX_ECKE[kind], `${name}: Ecke ${ecke.toFixed(0)}° bei km ${wo.toFixed(1)} (erlaubt ${MAX_ECKE[kind]}°)`);
     }
@@ -186,6 +189,8 @@ EDGES.forEach(([a, b, r, km, grob], i) => {
     ok(Math.abs(km - L) <= Math.max(0.3, 0.01 * km), `${name}: km ${km} passt nicht zum Verlauf (${L.toFixed(1)} km)`);
   }
 });
+// Auch eine verschwundene oder umbenannte Etappe hinterlässt sonst eine unbemerkte Ausnahme.
+for (const k of offeneEcken) ok(false, `ECKE_AUSNAHMEN: keine geprüfte Etappe für ${k}`);
 
 // --- Lange Tunnel ------------------------------------------------------------------------------------------
 const tunnelText = TUNNEL_HOEHE.map(([strasse, tunnel, [la0, la1, lo0, lo1], grenze]) => {
