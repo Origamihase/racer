@@ -225,9 +225,9 @@ function pruefeNaht(sec, plan, wo) {
   boden.kacheln += hier;
   if (hier) boden.orte++;
 }
-/** Der Bodenbelag eines Orts: Kacheln und Gassen, je das Rechteck entlang der Straße um ihren Grundriss (layout.js footprint). */
+/** Der Bodenbelag eines Orts: Kacheln, Gassen und der Weg hinter dem Ladepark, je das Rechteck entlang der Straße um ihren Grundriss (layout.js footprint). */
 function belagVon(plan) {
-  return plan.items.filter((it) => istKachel(it) || it.name === 'gasse').map(({ name, fp }) => {
+  return plan.items.filter((it) => istKachel(it) || it.name === 'gasse' || it.name === 'gartenPfad').map(({ name, fp }) => {
     const [c, s] = [Math.abs(Math.cos(fp.ang)), Math.abs(Math.sin(fp.ang))];
     return { name, x: fp.cx, z: fp.cz, hx: fp.hw * c + fp.hd * s, hz: fp.hw * s + fp.hd * c };
   });
@@ -257,7 +257,10 @@ function pruefeStand(plan, K, wo) {
     const d = it.x > (STREET.curbL + STREET.curbR) / 2 ? it.x - STREET.curbR : STREET.curbL - it.x;
     if (d < STREET.pave + 0.01) continue;
     boden.stehen++;
-    if (K.some((k) => Math.abs(it.x - k.x) < k.hx + 0.01 && Math.abs(it.z - k.z) < k.hz + 0.01)) continue;
+    // Der sechs Zentimeter hohe Kiesweg trägt auch den angeleinten Hund. Ein Fuß auf
+    // normaler Gehweghöhe würde über diesem Weg schweben, selbst bei passendem Grundriss.
+    if (K.some((k) => Math.abs(it.x - k.x) < k.hx + 0.01 && Math.abs(it.z - k.z) < k.hz + 0.01 &&
+      (k.name !== 'gartenPfad' || Math.abs(it.y - 0.06) <= TOL))) continue;
     if (it.x < STREET.curbL && inseln.some((q) => -it.z > q.u0 && -it.z < q.u1 && d < q.d1)) continue;
     boden.schwebt.push(`${wo}, ${it.name} bei x ${it.x.toFixed(1)}, ${(-it.z).toFixed(0)} m`);
   }

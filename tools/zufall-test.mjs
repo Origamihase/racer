@@ -224,7 +224,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   const NONE = [];
   const noop = () => {};
   const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
-  const SAATEN = ['gags', 'memes', 'stamm', 'wetten', 'lava', 'kaugummi', 'markt', 'bau', 'muster', 'discord', 'five', 'modell'];
+  const SAATEN = ['gags', 'memes', 'stamm', 'wetten', 'lava', 'kaugummi', 'markt', 'bau', 'muster', 'discord', 'five', 'modell', 'oha'];
   // (der Chat der SkylineTV-LIVE-Stadt gehört zu den Running Gags, game/gags.js)
   const teilVon = (g, k) => (k === 'modell' ? g.gags.modell : g[k]);
   const stream = (t, saat, erste) => {
@@ -305,7 +305,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   const still = teile.filter((k) => k !== 'brunnen' && r[k] === a[k]);
   ok(!still.length, `Rüttel-Probe: ${still.join(', ')} ${still.length === 1 ? 'bleibt' : 'bleiben'} gleich, wenn die Probe den Zufall verschiebt (src/zufall.js folge)`);
   ok(JSON.stringify(stream(PRUEF_ZEIT).out) === JSON.stringify(a), 'Rüttel-Probe: Ohne die zwei Würfe mehr würfelt der Stream danach nicht wieder wie vorher');
-  ok(teile.length === 18 && teile.every((k) => a[k] && !/NaN|undefined/.test(a[k])), `Keim je Stream: nicht alles gelesen ${JSON.stringify(a)}`);
+  ok(teile.length === 19 && teile.every((k) => a[k] && !/NaN|undefined/.test(a[k])), `Keim je Stream: nicht alles gelesen ${JSON.stringify(a)}`);
   const gleich = teile.filter((k) => a[k] !== b[k]);
   ok(!gleich.length, `Keim je Stream: dieselbe Uhr, anderer Zufall in ${gleich.join(', ')}`);
   const fest = teile.filter((k) => a[k] === c[k]);

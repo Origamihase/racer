@@ -522,7 +522,7 @@ export class ZielPart {
       // Trier: 2021 zweimal angesteuert, nie erreicht (data-memes.js) – der Chat glaubt nicht daran
       const staunen = { siegen: ['SIEGEN SETZT SICH DURCH?! 😱'], trier: ['TRIER?! Das schaffen wir nie 😂', 'Trier … der dritte Versuch 🍷', 'Ich glaub es erst, wenn wir da sind'] }[t.special];
       if (staunen && !staunen.every((l) => this.eben(l))) this.later(1.4, () => this.chat(this.chatLine(staunen)));
-      this.announceTarget(t);
+      this.announceTarget(t, true, '', plan.increment >= 100);
       // das Ziel steht eine Weile (nicht beim Auftritt eines Großbieters): Einmal je Stream bietet derselbe Bieter gleich noch
       // einmal, einen Cent mehr (memes.js)
       if (plan.kind !== 'bontana') this.memes.bid(bidder, t, next.delay);
@@ -743,7 +743,7 @@ export class ZielPart {
    * (Entscheidung des Eigentümers 19.12.2026: „Ja, mit neuem Bieter und Betrag“; bis dahin merkte sich said nur das
    * Ziel, und die letzte Durchsage nannte den alten Bieter und Betrag. Audit 11 R12, Frage F1).
    */
-  announceTarget(t, betrag = true, rad = '') {
+  announceTarget(t, betrag = true, rad = '', sprung = false) {
     const nv = this.navi;
     const s = this.auction.said;
     if (s && s.t === t && s.wer === nv.bidder && s.gebot === nv.gebot) return;
@@ -767,7 +767,10 @@ export class ZielPart {
     // R32-Antwort-t: zwischenWahl ruft zuschlag und gleich danach zwischenZiel, und die eben bestellte Durchsage
     // entfiel, weil jetzt der Zwischenstopp im Navi stand)
     const wortlaut = () => ((nv.target === t || nv.haupt === t) && this.auction.said === said ? satz : null);
-    this.say(satz, 'happy', { navi: true, wortlaut, gesagt: () => (said.gesagt = true) });
+    this.say(satz, 'happy', {
+      navi: true, wortlaut, gesagt: () => (said.gesagt = true),
+      nachSatz: sprung ? () => this.oha.merke('gebot', wortlaut) : null,
+    });
     this.ui.naviNews();
     // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
     if (t.name === 'München' && !this.herzMuenchen) {

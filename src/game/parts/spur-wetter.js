@@ -148,6 +148,7 @@ export class SpurWetterPart {
       W.front -= dt;
       if (W.front <= 0) {
         W.active = true;
+        this.oha?.merke('regen', () => W.active && W.level > 0);
         W.target = W.next;
         W.dur = rand(28, 70);
         W.announced = false;

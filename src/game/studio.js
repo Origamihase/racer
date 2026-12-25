@@ -14,7 +14,7 @@ import { untag } from './parts/stream.js';
  * die Lücke freihält), die Sprachausgabe, Töne und den Untertitel.
  */
 export const STUDIO_HOST = [
-  't', 'money', 'chat', 'chatLine', 'chatRnd', 'neuerName', 'later', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging',
+  't', 'oha', 'money', 'chat', 'chatLine', 'chatRnd', 'neuerName', 'later', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging',
   'voiceUntil', 'speech', 'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi', 'folgeIn',
 ];
 
@@ -307,7 +307,17 @@ export class Studio {
     // (ebenso die Stichworte. Code-Audit 11 R73-A3, 24.12.2026: „Die wollen die linke Spur sehen.“ kam sechs Sekunden,
     // nachdem sie wieder zu war. Wer dem Satz folgte, fuhr ohne Freischaltung links und zahlte Strafe)
     const wortlaut = () => ((!grundWhy || g.causeTrue(grundWhy)) && roh.every((l) => g.fits(l)) ? text : null);
-    const dur = g.speech.say(text, this.voice(), { wortlaut, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    // Nur wenn genau diese große Spende vorgelesen wurde, erst nach dem letzten Wort. onEnd folgt auch auf onDrop.
+    let antwort = !mood && !cheer && !greet && x?.amount >= 100;
+    const dur = g.speech.say(text, this.voice(), {
+      wortlaut, gong: zweiklang(g.audio),
+      onStart: (d) => (line = g.ui.studio(text, d + 0.8)),
+      onDrop: () => {
+        antwort = false;
+        if (line) line.t = 0;
+      },
+      onEnd: () => { if (antwort) g.oha?.merke('spende'); },
+    });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
   }

@@ -53,7 +53,7 @@ const gleich = (a, b) => a.park === b.park && a.post === b.post;
  * (Akku, empty, sugar) und stats. Nach dem Kontostand fragt der Akku nie: Laden geht immer, auch tief im Minus.
  */
 export const AKKU_HOST = [
-  'player', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'device', 'ui', 'audio', 'eco', 'stats',
+  'player', 'oha', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'device', 'ui', 'audio', 'eco', 'stats',
   'say', 'sayHeld', 'szeneTon', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'kaugummi', 'markt', 'wayHint', 'navi', 'auction',
 ];
 
@@ -114,6 +114,7 @@ export class Akku {
     // geplanten Stopp am Rand, eine Sekunde später lud der Wagen)
     const here = !!o && !o.selbst;
     if (here && (!this.hint || g.t - this.hintT >= WAY.remind)) {
+      if (!this.hint && o.post >= 0) g.oha?.merke('laden', () => this.hint);
       this.hintT = g.t;
       this.amRand = true;
       g.ui.dropKey('ladestopp');

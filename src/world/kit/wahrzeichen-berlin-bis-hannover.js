@@ -7,6 +7,7 @@ import { arch, archWin } from './town.js';
 import { ballTree } from './parts.js';
 import { TAU, chamfer, circle, loft, prism, spire } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
+import { leipzig, leipzigQuader } from './wahrzeichen-leipzig.js';
 import { lancet } from './wahrzeichen-frankfurt-koeln-hamburg.js';
 
 // =============================================================================================================
@@ -249,55 +250,8 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
 });
 
 // =============================================================================================================
-// Leipzig: Völkerschlachtdenkmal (als Bauwerk, ruhig und würdevoll)
-// =============================================================================================================
-landmark('voelkerschlachtdenkmal', { places: ['Leipzig'], slot: 'skyline', title: 'Völkerschlachtdenkmal', strahler: 0 }, (b) => {
-  const { F, G, W } = b;
-  const near = !b.lod;
-  const stone = 0xb9a98f;
-  const dark = 0x8a7a66;
-  const terr = 0xcdbfa6;
-  const arc = 0x6b5546;
-  b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
-    // Wasserbecken vorn, Terrasse mit Stufen, Rasenränder
-    F.box(0, 0, -30, 104, 0.6, 60, 0x86ad5e, { skip: 'b' });
-    F.box(0, 0.6, -30, 92, 0.3, 46, terr);
-    W.poolRect(0, 0.95, -30, 86, 40, 0x7db1c6, { rings: 0.05 });
-    F.box(0, 0, -98, 124, 4, 76, terr, { g: [0.85, 1] });
-    for (let i = 0; i < 3; i++) F.box(0, 0, -57.5 - i, 40, i + 1, 1, terr, { skip: 'b' });
-    // Sockel mit zwei Absätzen und Reliefnische
-    const z0 = -64;
-    F.box(0, 4, z0 - 35, 80, 16, 70, stone, { g: [0.8, 1] });
-    F.box(0, 20, z0 - 35, 74, 3, 64, stone);
-    F.box(0, 23, z0 - 35, 68, 4, 58, stone, { g: [0.95, 1.02] });
-    b.at(0, 0, z0, 0, () => {
-      G.rect(0, 7, 0.02, 56, 12, dark);
-      // Relief: flache, helle Gruppen vor der dunklen Nische
-      if (near) for (let i = 0; i < 7; i++) F.rbox(-24 + i * 8, 8.5, 0.15, 5.2, 8 + (i % 3) * 1.2, 0.6, 1.2, terr, { seg: 2 });
-    });
-    // Würfel mit großen Rundbögen auf allen Seiten
-    const zc = z0 - 35;
-    F.box(0, 27, zc, 56, 25, 56, stone, { g: [0.86, 1.02] });
-    b.at(0, 0, zc + 28, 0, () => b.sides(56, 56, () => {
-      G.extrude(arch(0, 24, 29, 20, near ? 10 : 6), 0, 0.03, arc, { caps: 'f', sides: false });
-      for (const x of [-8, 0, 8]) G.rect(x, 50.5, 0.03, 3, 1.2, arc);
-    }));
-    F.box(0, 52, zc, 50, 2.5, 50, stone);
-    F.box(0, 54.5, zc, 46, 2.5, 46, stone);
-    // Trommel, Kranz der Wächterfiguren, flache Kuppel, kleine Plattform
-    F.lathe(0, 57, zc, [[17, 0], [17, 14], [14, 18], [8, 21]], stone, { seg: near ? 24 : 12, g: [0.9, 1.04] });
-    const n = 12;
-    for (let i = 0; i < n; i++) {
-      const a = ((i + 0.5) / n) * TAU;
-      const x = Math.cos(a) * 17.6;
-      const z = zc + Math.sin(a) * 17.6;
-      F.lathe(x, 66, z, [[1.9, 0], [2.1, 4], [1.8, 9], [1.2, 11.5], [1.4, 12.6], [0.6, 14], [0, 14.4]], 0xc2b399, { seg: near ? 8 : 5, g: [0.9, 1.05], bottom: true });
-    }
-    F.box(0, 78, zc, 8, 3, 8, stone);
-    F.box(0, 81, zc, 9, 0.6, 9, terr);
-  });
-  return { w: 99, d: 109, h: 65.3 };
-});
+// Leipzig. Die Anmeldung bleibt an ihrem Platz in der Reihenfolge der Wahrzeichen.
+landmark('voelkerschlachtdenkmal', { places: ['Leipzig'], slot: 'skyline', title: 'Völkerschlachtdenkmal', strahler: 0, quader: leipzigQuader }, leipzig);
 
 // =============================================================================================================
 // Fulda: Dom St. Salvator (Dientzenhofer, 1704–1712), zwei schlanke Türme mit doppelten Schweifhauben

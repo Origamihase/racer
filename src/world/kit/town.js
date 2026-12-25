@@ -369,6 +369,63 @@ addHinter('hinterStadt1', 'town', tints(0, 2, 4, 7), { w: 8, d: 10, floors: 3, r
 addHinter('hinterStadt2', 'town', tints(3, 0, 8, 5), { w: 7, d: 10, floors: 3, roof: 'front', roofCol: ROOF[1] });
 addHinter('hinterStadt3', 'town', tints(5, 1, 3, 6), { w: 10, d: 10, floors: 4, roof: 'hip', rh: 3.6, roofCol: ROOF[3] });
 addHinter('hinterStadt4', 'town', tints(6, 4, 2, 0), { w: 9, d: 9, floors: 2, roof: 'side', roofCol: ROOF[4], chimney: true });
+// Die regionalen Fassaden zur Gasse am Ladepark. Sie teilen sich mit den normalen
+// Hinterhäusern auch in der Nähe dieselbe schlanke Form, einschließlich der Fenster.
+function hofgiebel(name, kind, p, schmuck) {
+  defs[name] = {
+    kind, tints: tints(5, 0), make(b) {
+      const info = hinterhaus(b, { roof: 'front', roofCol: ROOF[1], cols: 3, seiten: 2, ...p });
+      schmuck(b.F, info.eaves);
+      return info;
+    },
+  };
+}
+
+hofgiebel('hinterGruender', 'town', { w: 8, d: 9, floors: 3, roof: 'hip', rh: 2.6 }, (F, h) => {
+  for (const y of [0.6, 3.14, 6.04, h - 0.21]) F.rect(0, y, 0.03, 8, 0.18, CITY.ivory);
+  for (const x of [-3.8, 3.8]) F.rect(x, 0.6, 0.04, 0.3, h - 0.6, CITY.ivory);
+  for (const x of [-8 / 3, 0, 8 / 3]) for (const y of [4.1, 7]) {
+    F.rect(x, y, 0.03, 1.45, 0.15, CITY.ivory);
+    F.rect(x, y + 1.51, 0.03, 1.48, 0.18, CITY.ivory);
+    if (y < 7) F.tri([x - 0.8, y + 1.69, 0.03], [x + 0.8, y + 1.69, 0.03], [x, y + 2.03, 0.03], CITY.ivory);
+  }
+});
+
+hofgiebel('hinterBalken', 'town', { w: 7, d: 9, floors: 2 }, (F, h) => {
+  const holz = PAL.timber;
+  for (const y of [0.52, 3.06, h - 0.18]) F.rect(0, y, 0.03, 7, 0.18, holz);
+  for (const x of [-3.34, -1.15, 1.15, 3.34]) F.rect(x, 0.6, 0.033, 0.19, h - 0.6, holz);
+  F.rect(0, h, 0.03, 0.2, 3.05, holz);
+  for (const s of [-1, 1]) {
+    const x = s * 1.2;
+    F.rect(x, h, 0.03, 0.17, 1.94, holz);
+    for (const y of [0.66, 3.24, h]) {
+      const x0 = 3.24 * s;
+      const x1 = x0 - 0.88 * s;
+      F.quad([x0 - 0.12, y, 0.036], [x0 + 0.12, y, 0.036], [x1 + 0.12, y + 0.78, 0.036], [x1 - 0.12, y + 0.78, 0.036], holz);
+    }
+  }
+});
+
+hofgiebel('hinterAlm', 'village', { w: 9, d: 8, floors: 2, rh: 2.1, roofCol: ROOF[3] }, (F, h) => {
+  F.tri([-4.4, h, 0.02], [4.4, h, 0.02], [0, h + 2.04, 0.02], CITY.woodDark);
+  F.rect(0, h + 0.27, 0.04, 1, 0.85, CITY.wood);
+  F.rect(0, h + 0.37, 0.05, 0.8, 0.65, CITY.ink);
+  F.box(0, 3, 0.26, 8.6, 0.24, 0.62, CITY.woodDark, { skip: 'kb' });
+  F.rect(0, 3.22, 0.55, 8.5, 0.88, CITY.wood);
+  for (let i = -4; i <= 4; i++) F.rect(i, 3.24, 0.57, 0.13, 0.86, CITY.woodDark);
+  F.rect(0, 4.1, 0.57, 8.6, 0.15, CITY.woodDark);
+});
+
+hofgiebel('hinterBackstein', 'town', { w: 7, d: 9, floors: 3 }, (F, h) => {
+  for (const y of [3.15, 6.05, h - 0.25]) F.rect(0, y, 0.03, 7, 0.15, CITY.sand);
+  for (const x of [-3.28, -1.15, 1.15, 3.28]) F.rect(x, 0.65, 0.035, 0.23, h - 0.65, CITY.brickDark);
+  for (const x of [-1.4, 0, 1.4]) {
+    const hoch = x ? 1.1 : 2.2;
+    F.rect(x, h + 0.08, 0.03, 0.85, hoch, CITY.sand);
+    F.rect(x, h + 0.12, 0.04, 0.57, hoch - 0.17, CITY.ink);
+  }
+});
 addHinter('hinterAlt', 'town', tints(5, 0, 6, 4), { w: 6, d: 10, floors: 3, fh: 2.6, roof: 'front', roofCol: ROOF[1] });
 addHinter('hinterGiebel', 'town', tints(0, 5, 3, 6), { w: 14, d: 10, floors: 3, roof: 'front', rh: 6.2, cols: 5, roofCol: ROOF[0], chimney: true });
 addHinter('hinterBlock', 'city', tints(5, 0, 2, 3, 4), { w: 16, d: 12, floors: 5, fh: 2.8, roof: 'flat', cols: 6 });
