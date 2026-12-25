@@ -1,5 +1,23 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 11 am 25.12.2026
+
+Auf [#489](https://github.com/Origamihase/racer/pull/489) bei `52ebe22b`. Von den drei Stücken ändert nur die Rückkehr aus der Schattenkarte Spielcode.
+
+### Weite Schattenkarte
+
+[Fehler und Gegenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-8053906215) in `93469e81`. Warf das Löschen des Tiefenpuffers eine Ausnahme, blieben Wagen und Hintergrund weg und die Szene behielt das Tiefenmaterial. Auch beim Abbruch der Zeichnung blieb das falsche Ziel aktiv. `FarShadow.render` stellt im `finally` die Szene und das vorherige Ziel samt Würfelseite und Ebene wieder her. Löschen und Zeichnen laufen in derselben Reihenfolge wie bisher. Die ursprüngliche Ausnahme wird weitergegeben. Der nächste Versuch ist möglich. Der Test erzwingt die Abbrüche. Für einen Zusammenhang mit dem alten Flimmern auf Windows ARM gibt es keinen Beleg.
+
+### Messung seit dem 17.12. und Grafikgrenzen
+
+[Zwei Messpaare](https://github.com/Origamihase/racer/issues/305#issuecomment-8053779633) und [Gegenprobe zur Bildfläche](https://github.com/Origamihase/racer/issues/305#issuecomment-8054390312) in `ad5830db` für #474, 2.2. `tools/leistung.mjs` vergleicht zwei gebaute Spielstände an zwölf Stellen und nach 20 Startorten. Die Auswertung weist vertauschte oder unvollständige Messreihen ab. Der Vergleich gilt für Chromium mit SwiftShader auf dem Prüfrechner, `96d450c4` gegen `4e2e6348`. Die Mehrkosten liegen vor allem im Zeichnen der sichtbaren Flächen, beim Start im Vorbereiten der Grafikprogramme. Auf echter Hardware bleibt die Nachmessung offen.
+
+[Grafikgrenzen](https://github.com/Origamihase/racer/issues/305#issuecomment-8054414526) in `71107a9c` für 2.3. Die Welt-Probe erfasst auch freigegebene Programme und den WebGL2-Kontext des Navis. Bei den Varyings zählt ein zweiter Durchgang des Compilers die aktiven Eingänge. Uniforms werden vorsichtig je Zahl oder Vektor, Matrixspalte und Feldelement gezählt. In Chromium eine Kopie des Materials der fernen geparkten Wagen in Erlensee mit einer zusätzlichen Textur gebunden. Die Probe meldete nur dieses Material mit 13 statt 12 Samplern und dem Namen `auditTex`. Bei der kurzen Rundfahrt mit Regen blieben alle 144 Programme einschließlich der zwei Programme für die Bildpunktprobe innerhalb der Grenzen.
+
+### Prüfung vor dem Push
+
+Im gemeinsamen Stand `6d9d5a73` bestanden Build, ESLint, neun Prüfstände und die kurze Welt-Probe mit Erlensee und Regen. In allen drei Rüttel-Runden waren `licht`, `schattenbild`, `schattenraster`, `schattenflimmern`, `grafikgrenzen` und `leistung` grün. Die vollständige Rundfahrt und die übrigen Proben folgen im gemeinsamen Lauf auf GitHub.
+
 ## Gemeinsamer Lauf 10 am 25.12.2026
 
 Auf [#488](https://github.com/Origamihase/racer/pull/488) bei `4e2e6348`. [Vorher und nachher im Spiel](https://github.com/Origamihase/racer/tree/d989c5d60ae8fdd7f2dc1fa998eca806934ccc7b) mit Ansichten der Anfahrt und Details bei Tag und Nacht.
