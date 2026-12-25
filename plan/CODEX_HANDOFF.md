@@ -1,5 +1,35 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 20 am 25.12.2026
+
+Auf [#498](https://github.com/Origamihase/racer/pull/498) bei `53d9e161`. Platzbaum bei `4153e84f`, Lesung bei `f8172c8c`, Ortsbilder bei `c7f80081`, zusammen `6162cae0`. [Rückmeldung an Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8068408423) und [Vorher und nachher im Juli und im Advent](https://github.com/Origamihase/racer/tree/71d3a36086a8225050d6757bd268fc6ecafeb904/dorfplaetze).
+
+### Der Baum am Dorfplatz
+
+Beim Abgleich der Fotos von Lake Buena Vista fiel im Juli ein weiß-blauer Maibaum auf. Seit an jeder Parkbucht ein Laden oder ein Weihnachtsmarkt liegt, reicht ein Eintrag in `opts.markt` nicht mehr zur Unterscheidung aus. `layout.js` fragt jetzt wie `planMarkt` nach `laden`. Am Weihnachtsmarkt weicht der Baum der eigenen Markttanne. Schwangau und Ismaning behalten ihre mehrjährigen Maibäume. Die übrigen Orte folgen wieder der Jahreszeit und dem örtlichen Baumbestand.
+
+Auf `53d9e161` war der bisherige Test grün. Er plante die Orte ohne Laden. Mit `townPlan` und dem Abschnitt aus `tools/lib/parkluecke.mjs` scheitert die Fahrt zuerst in Auerswalde. Im Juli betraf der Fehler 68 Orte, im Mai 22, im Dezember 67, jeweils beim Start und auf der Durchfahrt. Die erste Korrektur allein versetzte beim Start in Wacken einen Schuppen um 5,5 m. Anders als die Linde ist der Maibaum im Bausatz ein Haus. Für die hintere Reihe bleibt sein Grundriss von vier mal vier Metern jetzt auch im Sommer frei. Der erweiterte Prüfstand `platzzeit` vergleicht außerdem die Häuser in allen drei Monaten.
+
+Gegenprobe auf dem Stand von #498 mit 816 Plänen. Jeweils Start und Durchfahrt am 12. Mai, Juli, November und Dezember 2026 für alle 69 Dörfer, Ismaning und alle Orte mit Weihnachtsmarkt. Häuser, Ladenplätze, Laufwege, Brunnen und die Zahl der Tannen sind gleich geblieben. Kein geändertes Stück in einem der 33 Weihnachtsmärkte. Bei 448 geänderten Plänen blieb jedes Stück außerhalb der betroffenen Bäume gleich. In 130 Fällen ohne Weihnachtsmarkt schmückt der Ort im Advent nun den frei gewordenen Platz mit der Tanne. Dafür steht am früheren Standort der Tanne wieder der Sommerbaum. [Befund](https://github.com/Origamihase/racer/issues/305#issuecomment-8067656718) und [Gegenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-8068017547).
+
+Die zweite Durchsicht fand eine Lücke im Prüfstand. Andere Bäume als die Palme schlüpften in Lake Buena Vista noch durch. Bei einer Gegenprobe mit einem Kugelbaum am Laden schlägt `platzzeit` jetzt bei der Julidurchfahrt an. Der Prüfstand sucht in der Platzmitte nach der zum Ort passenden Baumart und auf dem Weihnachtsmarkt nach der Markttanne.
+
+### Lesung und Ortsbilder
+
+[Pakete 80 bis 84](ARCHIV_LESUNG.md#paket-80) mit 71 Videos und Videoabschnitten gelesen. 27 Vorschläge zum Nachprüfen vor Ort. Kein neues Zitat. Für die Pakete 72 bis 84 insgesamt 74 Zeitmarken mit dem Archiv abgeglichen. In Mainz ist die Art des Stuhls erst mit der früheren Stelle um 23:49 belegt. Bei Warstein belegt die folgende Stelle um 28:05 den Ort.
+
+[Gruppen 9 bis 12](ORTSNOTEN.md) mit 120 Spielbildern und 119 Originalfotos verglichen. Nur in Amsterdam lagen die beiden Wertungen mehr als zwei Punkte auseinander. Nach dem erneuten Vergleich aller sechs Bilder stehen beide Wertungen mit ihren Gründen im Protokoll. Die Ortsbilder zeigen noch den Stand vor der Baumkorrektur. Insgesamt liegen 72 von 120 Orten in beiden Wertungen unter sechs Punkten. Bei 36 fehlt beiden die passende Umgebung.
+
+### Prüfung
+
+Build, ESLint und 23 betroffene Prüfstände zum Ortsbau und zu den Spielregeln grün. Auf dem gemeinsamen Stand erneut Build und ESLint, 27 Prüfstände einschließlich der Inhaltsprüfungen und alle drei Verschiebungen der Rüttel-Probe für `platzzeit` grün. Bis auf die Versionsnummer entspricht das gebaute Spiel dem geprüften Stand des Platzbaums.
+
+`tools/leistung.mjs --flaeche` mit der Ortsauswahl aus #474 und dem Ladepark am Anfang. Vergleich gegen `90e845d3` in beiden Reihenfolgen mit SwiftShader. Je vier ganze Bilder pro Stand und Ort, Dreiecke und Zeichenaufrufe an allen Stellen gleich. Die mittlere Bildzeit änderte sich in Frankfurt um −3,71 %, im Wald um −3,74 %, in der Nacht um +2,58 % und bei BrunnenTV um −7,08 %. Am Ladepark erst +5,31 %, in umgekehrter Reihenfolge +0,46 %, zusammen +2,92 %. Die Einzelmessungen streuen deutlich, besonders bei BrunnenTV. Daraus lässt sich kein Geschwindigkeitsgewinn auf Spielergeräten ableiten.
+
+Im gebauten Spiel vor und nach dem Tausch aus dem Cockpit und von oben bei Tag und bei Nacht. Am 12. Juli dieselbe Anfahrt mit Keim 17 ab 300 m vor dem Ort und 60 m vor dem Brunnen. Lake Buena Vista bekommt die Palme, Bröllin die Linde. Für Helgoland ist keine Baumart im Steckbrief eingetragen. Dort verwendet `platzbaum` wie schon beim Plan ohne Laden einen Kugelbaum. Bei der späteren Ortswertung noch einmal mit dem Vorbild abgleichen. Schwangau behält den Maibaum. Die ergänzenden Bilder vom Brunnen zur Straße im Juli und Dezember zeigen den Vergleich mit Lauf 18.
+
+Die volle Rüttel-Probe gehört zum gemeinsamen PR. Als Nächstes die Vergleiche ab Gruppe 13 und die Lesung ab Paket 85. Das unabhängige Audit einschließlich der NPCs folgt nach den fünf Punkten in [#474](https://github.com/Origamihase/racer/issues/474#issuecomment-8062647521).
+
 ## Gemeinsamer Lauf 19 am 25.12.2026
 
 Auf [#497](https://github.com/Origamihase/racer/pull/497) bei `677a5e83`. Archiv und Spiel bei `16ee7725`, Ortsvergleich bei `e1349cab`, zusammen `4a4f204d`. [Rückmeldung an Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8066888181) und [Bilder bei Tag und bei Regen in der Nacht](https://github.com/Origamihase/racer/tree/e42167500062a1f0208995517ba5ffcb10f8ef28/erinnerungen).
