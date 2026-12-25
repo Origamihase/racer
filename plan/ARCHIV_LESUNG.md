@@ -8,6 +8,10 @@ Grundlage sind die vollständigen [Befunde der zweiten Lesung](../backrooms/wiss
 |---|---|---:|---|
 | [70](../backrooms/wissensarchiv/youtube/befunde/paket-70.md) | vollständig, 12 Videos | 3 | Berlin, Sofa hinten links beim Bänkezählen |
 | [71](../backrooms/wissensarchiv/youtube/befunde/paket-71.md) | vollständig, 6 Videos und Videoabschnitte | 4 | Vorgemerkt für die Auswahl in Berlin und Bad Godesberg |
+| [72](../backrooms/wissensarchiv/youtube/befunde/paket-72.md) | vollständig, 4 Videos und Videoabschnitte | 3 | Vorgemerkt für Bad Godesberg, Konstanz und Ravensburg |
+| [73](../backrooms/wissensarchiv/youtube/befunde/paket-73.md) | vollständig, 8 Videos und Videoabschnitte | 3 | Vorgemerkt für Hannover, Landshut und Soltau |
+| [74](../backrooms/wissensarchiv/youtube/befunde/paket-74.md) | vollständig, 5 Videos und Videoabschnitte | 2 | Vorgemerkt für Soltau und Stuttgart |
+| [75](../backrooms/wissensarchiv/youtube/befunde/paket-75.md) | vollständig, 15 Videos und Videoabschnitte | 6 | Zwei Schirme in Graz. Vorgemerkt für Augsburg, Köln, Saarbrücken, Nürnberg und Hamburg |
 
 ## Paket 70
 
@@ -25,6 +29,40 @@ Die einzelne [Berliner Birne](https://youtu.be/sczCF5oOubM?t=1127) gibt es berei
 - **Bad Godesberg, [6:37 im Zusammenschnitt](https://youtu.be/pfyyqdbrRSM?t=397).** Ein offener Karton voller Kleiderbügel bleibt diesmal stehen. Der vorhandene Papphaufen in der Modellstadt hat diesen Inhalt nicht.
 
 Der Sprung in Darmstadt, die zwei Rosen in Erfurt und der Berliner Einkaufswagen kommen bereits im [Ortschat](../src/data-orte-chat.js) vor. Der Witz mit Hupen und Hula-Hoop steht auf einem [Schild](../src/data-aufschriften.js). Die [Bewerbung als Kamerafrau in Berlin](https://youtu.be/LGfQ7_gUVdw?t=10277) passt zu [Vorschlag 57](../backrooms/wissensarchiv/AUSWAHL.md#57-der-kameramann) und bleibt bei der Auswahl des Eigentümers.
+
+## Paket 72
+
+- **Bad Godesberg, 11. Mai 2017, [2:47:03](https://youtu.be/DzLLyDbcqIA?t=10023).** Beim Vorlesen der Frühstückskarte werden aus Eierspeisen plötzlich Eissorten. Eine Tafel vor der Eisdiele könnte neben den üblichen Kugeln ein Spiegelei in der Waffel zeigen. Unter Bonn im Index.
+- **Konstanz, 18. Mai 2017, [7:38](https://youtu.be/b2M-VPNCCEk?t=458).** Das Rätsel zur Quersumme von sieben steht im [Chat](../src/data-chat.js). Die Schmetterlinge in sieben Farben an der Wand bei der Apotheke wären das sichtbare Gegenstück. [Die Aufzeichnung](https://youtu.be/Kj4ybwL1-0Y?t=2109) nennt das Versteck des Zettels und die Aufgabe, [ab 1:06:05](https://youtu.be/Kj4ybwL1-0Y?t=3965) ist das Wandbild Thema.
+- **Ravensburg, 25. Mai 2017, [1:28:02](https://youtu.be/EDj1s8gKIN8?t=5282).** Auf dem Weg zur Veitsburg kommt nach der vermeintlich letzten Treppe wieder dieselbe. Zwei identische Treppenläufe mit dem gleichen auffälligen Detail passen nur dorthin, wo der Anstieg zu sehen ist.
+
+Die zwei Röhrenmonitore und die acht Briefkästen aus Bad Godesberg stehen schon im [Ortschat unter Bonn](../src/data-orte-chat.js). Die Kerzen und der Versprecher an der Basilika gehören zu Weingarten. Dort gibt es bereits die [Durchsage zum Kerzenkauf](../src/data-orte-durchsagen.js), den Basilikum im Chat und das [Lebkuchenherz in der Bäckerei](../src/data-platzladen.js).
+
+## Paket 73
+
+- **Hannover, 22. Juni 2017, [7:37](https://youtu.be/vJo3dHL70u8?t=457).** Adam fallen die vielen Leuchtringe am Opernplatz auf. Das Motiv passt an einen innerstädtischen Platz in der Abenddämmerung. Der Große Garten in Herrenhausen liegt anderswo. Vor einer Umsetzung Form und Aufhängung auf Ortsfotos prüfen.
+- **Landshut, 13. Juli 2017, [8:24](https://youtu.be/zpNCJGnCemE?t=504).** Muss man schon morgens mit einem Handtuch einen Tribünenplatz freihalten? Ein einzelnes Handtuch auf einer freien Bank könnte daran erinnern. Adam hat danach gefragt, selbst reserviert hat er im Ausschnitt keinen Platz.
+- **Soltau, 20. Juli 2017, [2:14:21](https://youtu.be/th6np8QXaNY?t=8061).** Ein Kinderfahrzeug parkt am Billardtisch. Ein kleines Rutschauto vor dem grünen Tisch wäre als Schaufensterszene auch ohne Erklärung verständlich.
+
+Das Spielzeug zum Zebrastreifen gibt es bereits als [Ladenschild](../src/data-aufschriften.js). Der ovale Korb aus Soltau steht im [Ortschat](../src/data-orte-chat.js), das Halteverbot in der leeren Schlange auch in den [Durchsagen](../src/data-orte-durchsagen.js).
+
+## Paket 74
+
+- **Soltau, 20. Juli 2017, [2:50:58](https://youtu.be/th6np8QXaNY?t=10258).** Ein Turm aus bunten Schaumstoffklötzen dient als Mikrofonständer. Das wäre eine zweite Idee für das Schaufenster der Spielhalle. Vorher mit dem Rutschauto aus Paket 73 vergleichen.
+- **Stuttgart, 27. Juli 2017, [3:07:32](https://youtu.be/pybrIitrUk8?t=11252).** Adam nimmt die fliegenden Pizzen beim Wort. Eine Pizza mit Flügeln auf dem Schild einer Pizzeria wäre eine Anspielung auf das Gespräch im Karaokebistro.
+
+Den kleinen Käfertransport aus Stuttgart gibt es als [Aufschrift](../src/data-aufschriften.js), die Bamberger Suche nach einer Ente im [Chat](../src/data-orte-chat.js) und in der [Durchsage](../src/data-orte-durchsagen.js). Die Käsesorten aus dem Rucksack in Wilhelmshaven kommen im [Chat zum Kofferraum](../src/data-chat.js) vor. Der [Transporter mit Flaschen auf dem Dach](https://youtu.be/1Nlgg8Q7lFk?t=868) steht bei der Wasserskianlage. Der Titel der Sendung allein verortet den Parkplatz nicht sicher in Gelbensande.
+
+## Paket 75
+
+- **Graz, 14. September 2017, [16:40](https://youtu.be/0HELCCdt_1w?t=1000).** Zwei Schirme gehen an einem Regenabend kaputt. Jeden zweiten Kalendertag steht im Spiel bei der ersten Durchfahrt ein Schirmständer vor den Geschäften am Brunnen. Ein umgestülptes Dach und eine geknickte Strebe sind die Darstellung im Spiel. Einen kaputten Schirm erwähnt schon der [Ortschat](../src/data-orte-chat.js).
+- **Augsburg, 2. November 2017, [10:15](https://youtu.be/H-UyQWIEqDo?t=615).** Mitten im Ratschlag läuft eine Katze vorbei. [Sieben Sekunden später](https://youtu.be/H-UyQWIEqDo?t=622) wird sie begrüßt. Eine Katze neben der Bank könnte die Spaziergänger ein Stück begleiten.
+- **Köln, 9. November 2017, [2:50](https://youtu.be/98W60YgYYrU?t=170).** An der Hohenzollernbrücke macht Adam bei der Sportgruppe mit. Zwei Figuren, die sich bei der Partnerübung gegenseitig abstützen, passen an einen Fußweg nahe der Brücke.
+- **Saarbrücken, 4. Januar 2018, [5:53](https://youtu.be/NCXEO4sbsfk?t=353).** Die vermeintliche Treppe zum Laden ist ein Plakat. Eine gemalte Treppe mit umgeknickter Papierecke könnte neben einer echten Tür hängen. Vorher klären, an welchem Halt der Laden lag.
+- **Nürnberg, 1. Februar 2018, [10:27](https://youtu.be/yrzbjK958EI?t=627).** Im Kleiderladen trägt die Verkäuferin die gleiche Jacke, die sie anbietet. Ein Schaufenster voller gleicher Jacken und eine Figur im selben Muster davor könnten die Szene nachspielen.
+- **Hamburg, 29. März 2018, [17:14](https://youtu.be/QuPqjF-hmGY?t=1034).** Bei der Modelleisenbahn bleibt ein Zug auf einer Weiche stehen, setzt zurück und nimmt mehr Schwung. Als kleine Szene hinter Glas wäre das auch ohne Ton verständlich.
+
+Der [Einkaufswagen aus Gifhorn](https://youtu.be/hsQVikM5sw8?t=311) ist bereits [als Fundstück](../src/data-funde.js) im Spiel. Das große Sparschwein in Ludwigsburg und den griechischen Fernseher in Potsdam kennt der [Ortschat](../src/data-orte-chat.js). Der Fußweg zum Gate aus dem Film über Kapstadt fand in Frankfurt statt.
 
 ## Welche Orte zusätzlich zu prüfen sind
 
