@@ -24,8 +24,8 @@ const ENTRY = new THREE.Vector3(-0.205, 1.02, -0.13);
 // folgen ihre Punkte dem Kabelende, je näher am Stecker, desto mehr (DRAG), die an der Säule bleiben fast stehen
 const REST = [[XS, 0.8, 0.125], [XS, 0.655, 0.07], [XS, 0.615, -0.04], [XS, 0.7, -0.16], [XS, 0.885, -0.18]].map((p) => new THREE.Vector3(...p));
 const DRAG = [0.85, 0.65, 0.45, 0.25, 0.05];
-// Kabelende in Ruhe (unter der Tülle)
-const END_REST = new THREE.Vector3(XS, HOLD.y - PLUG.h / 2 - 0.03, HOLD.z);
+// Kabelende in Ruhe (in der Tülle)
+const END_REST = new THREE.Vector3(XS, HOLD.y - PLUG.h / 2, HOLD.z);
 const PULL = 0.06; // so weit zieht sich der Stecker gerade aus der Buchse, ehe er schwenkt
 const LIFT = 0.07; // Bogen nach oben auf dem Weg zum Halter
 
@@ -127,12 +127,15 @@ export function buildChargeRig() {
     plug.quaternion.copy(q);
     // Kabelende: unten am Stecker (lokal −y), Richtung nach außen
     axis.set(0, -1, 0).applyQuaternion(q);
-    end.copy(plug.position).addScaledVector(axis, PLUG.h / 2 + 0.03);
-    pts[0].copy(end).addScaledVector(axis, -0.06);
+    // Der erste Ring sitzt tief genug in der Tülle, auch wenn das Kabel schräg herauskommt.
+    end.copy(plug.position).addScaledVector(axis, PLUG.h / 2);
     pts[1].copy(end);
     // wie weit das Kabelende von seiner Ruhelage weg ist: so weit zieht es die Schlaufe mit
     tmp.copy(end).sub(END_REST);
     for (let i = 0; i < 5; i++) pts[2 + i].copy(REST[i]).addScaledVector(tmp, DRAG[i]);
+    // Die Hilfstangente schon in Richtung der Schlaufe neigen. Sonst ist der erste Bogen beim
+    // Herausziehen enger als der Kabelradius und die Innenseite faltet sich über den ersten Ring.
+    pts[0].copy(end).addScaledVector(axis, -0.06).addScaledVector(tmp.subVectors(end, pts[2]), 0.25);
     pts[7].copy(ENTRY);
     pts[8].copy(ENTRY).add(tmp.set(0.06, 0.03, 0));
     sweep();
@@ -150,11 +153,9 @@ export function buildChargeRig() {
       if (i === 0) {
         N.set(0, 0, 1);
         if (Math.abs(N.dot(T)) > 0.9) N.set(1, 0, 0);
-      } else {
-        // Rahmen weiterdrehen: Normale auf die neue Tangente projizieren
-        N.addScaledVector(T, -N.dot(T));
       }
-      N.normalize();
+      // Auch am ersten Ring muss die Normale senkrecht zur Tangente stehen.
+      N.addScaledVector(T, -N.dot(T)).normalize();
       B.crossVectors(T, N);
       for (let j = 0; j <= AROUND; j++) {
         const a = (j / AROUND) * Math.PI * 2;
