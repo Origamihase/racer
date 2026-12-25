@@ -5,6 +5,7 @@
 import { PAL, CITY, mix } from './citycore.js';
 import { arch, archWin, clock } from './town.js';
 import { TAU, chamfer, rrect, ngon, circle, halfDisc, grow, move, loft, prism, spire, bands, fensterband, slots, mast, GLASS, WATER, QUAY } from './wahrzeichen-formen.js';
+import { koelnerDom, domstein } from './wahrzeichen-koeln.js';
 import { landmark } from './wahrzeichen-liste.js';
 
 // =============================================================================================================
@@ -539,10 +540,8 @@ landmark('eisernerSteg', { places: ['Frankfurt am Main'], slot: 'river', title: 
 // =============================================================================================================
 // Köln: Dom und Hohenzollernbrücke
 // =============================================================================================================
-const DOM = { stone: 0x7a6f68, light: 0x958a7f, dark: 0x463d3a, spire: 0x6b615b, pane: 0x3e4854, lead: 0x8a9291, turret: 0x939a99, plaza: 0xaea9a1 };
-
 /** Spitzbogenfenster als dunkle Fläche in der Wandebene (x Mitte, y Fuß), schaut nach +z. */
-export function lancet(b, x, y, w, h, col = DOM.dark) {
+export function lancet(b, x, y, w, h, col = 0x463d3a) {
   b.G.extrude(arch(x, w, y, h, b.lod ? 4 : 6, true), 0, 0.03, col, { caps: 'f', sides: false });
 }
 
@@ -552,141 +551,9 @@ export function pinnacle(b, x, z, y0, y1, s, ph, col) {
   spire(b.F, chamfer(s * 1.15, s * 1.15, 0, x, z), y1, y1 + ph, col, { ax: x, az: z, bottom: true });
 }
 
-/** Ein Westturm des Doms (Mitte bei x = cx, Innenseite bleibt fest): Geschosse, Eckpfeiler, Fenster, Achteck, Helm. */
-function domTower(b, side) {
-  const { F } = b;
-  const near = !b.lod;
-  const stages = [[0, 66, 26.5], [66, 90, 24.5], [90, 97, 22.5]];
-  const zc = -13.25;
-  for (const [y0, y1, w] of stages) {
-    const cx = side * (4.25 + w / 2);
-    prism(F, chamfer(w, w, 0.6, cx, zc), y0, y1, DOM.stone, { g: [0.78, 1.02] });
-    // Gesims am Kopf jedes Geschosses
-    prism(F, chamfer(w + 1.2, w + 1.2, 0.8, cx, zc), y1 - 1.2, y1, DOM.light, { g: [0.95, 1.05], bottom: true });
-    // Eckpfeiler laufen über die Kanten
-    for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-      const x = cx + dx * (w / 2 - 0.4);
-      const z = zc + dz * (w / 2 - 0.4);
-      prism(F, chamfer(2.4, 2.4, 0, x, z), y0, y1 + (y1 === 97 ? 0 : 0.6), DOM.light, { top: y1 !== 97, g: [0.82, 1] });
-      if (y1 === 97) spire(F, chamfer(3, 3, 0, x, z), 97, 109, DOM.spire, { ax: x, az: z, bottom: true });
-    }
-    // Fenster auf allen vier Seiten
-    b.at(cx, 0, zc + w / 2, 0, () => b.sides(w, w, (len, face) => {
-      const rows = y1 === 66 ? [[face === 'f' ? 31 : 10, 17], [face === 'f' ? 50 : 32, 14]] : y1 === 90 ? [[69, 17]] : [];
-      for (const [ry, rh] of rows) {
-        for (const dx of [-0.22, 0.22]) {
-          lancet(b, dx * len, ry, len * 0.2, rh);
-          // spitzer Ziergiebel über jedem Fenster
-          if (near) b.F.extrude([[dx * len - len * 0.13, ry + rh - 1], [dx * len + len * 0.13, ry + rh - 1], [dx * len, ry + rh + 4.5]], 0, 0.45, DOM.light, { crease: 2 });
-        }
-      }
-      if (face === 'f' && y1 === 66) {
-        // Portal mit spitzem Wimperg darüber
-        lancet(b, 0, 0.1, 8, 22, DOM.dark);
-        b.F.extrude([[-6.2, 21], [6.2, 21], [0, 31]], 0, 0.7, DOM.light, { crease: 2 });
-        b.G.extrude([[-4.6, 22], [4.6, 22], [0, 29]], 0.7, 0.72, DOM.dark, { caps: 'f', sides: false });
-      }
-    }));
-  }
-  // Achteck mit hohen Fenstern, dann der durchbrochene Helm mit Krabben und Kreuzblume
-  const cx = side * (4.25 + 11.25);
-  const oct = ngon(8, 10.4, Math.PI / 8, 0, 0, cx, zc);
-  prism(F, oct, 97, 110, DOM.stone, { g: [0.9, 1.02] });
-  if (near) {
-    for (let k = 0; k < 8; k++) {
-      const a = Math.PI / 8 + ((k + 0.5) * TAU) / 8;
-      const r = 10.4 * Math.cos(Math.PI / 8) + 0.02;
-      b.at(cx + Math.cos(a) * r, 0, zc + Math.sin(a) * r, Math.atan2(Math.cos(a), Math.sin(a)), () => lancet(b, 0, 99, 3.4, 9.5));
-    }
-  }
-  const tip = 147.7;
-  spire(F, ngon(8, 7.2, Math.PI / 8, 0, 0, cx, zc), 110, tip, DOM.spire, { ax: cx, az: zc, g: [0.92, 1.05] });
-  // Krabben: kleine Knospen entlang der acht Grate
-  const n = near ? 7 : 3;
-  for (let k = 0; k < 8; k++) {
-    const a = Math.PI / 8 + (k * TAU) / 8;
-    for (let i = 1; i <= n; i++) {
-      const t = i / (n + 1);
-      const r = 7.2 * (1 - t) + 0.5;
-      const y = 110 + (tip - 110) * t;
-      const x = cx + Math.cos(a) * r;
-      const z = zc + Math.sin(a) * r;
-      const ox = Math.cos(a) * 1.4;
-      const oz = Math.sin(a) * 1.4;
-      F.tri([x - oz * 0.4, y - 0.8, z + ox * 0.4], [x + oz * 0.4, y - 0.8, z - ox * 0.4], [x + ox, y + 0.6, z + oz], DOM.spire, { k: 1.08 });
-      F.tri([x + oz * 0.4, y - 0.8, z - ox * 0.4], [x - oz * 0.4, y - 0.8, z + ox * 0.4], [x - ox * 0.2, y + 1.2, z - oz * 0.2], DOM.spire, { k: 0.9 });
-    }
-  }
-  // Kreuzblume: zwei gekreuzte Blattpaare und ein Knauf
-  for (const ry of [0, Math.PI / 2]) {
-    b.at(cx, 0, zc, ry, () => b.F.extrude([[0, tip - 1], [2.3, tip + 3.2], [0.5, tip + 3.6], [0, tip + 8], [-0.5, tip + 3.6], [-2.3, tip + 3.2]], -0.35, 0.35, DOM.spire, { crease: 2 }));
-  }
-  F.ball(cx, tip + 8.6, zc, 0.9, DOM.spire, { ws: 6, hs: 3 });
-}
-
-landmark('koelnerDom', { places: ['Köln'], slot: 'skyline', title: 'Kölner Dom', strahler: 0 }, (b) => {
-  const { F } = b;
-  const near = !b.lod;
-  // Die Domplatte reicht 15 m vor die Westfassade: alles um 12,75 m (15 m im Maßstab 0,85) zurück, damit ihre Vorderkante
-  // auf z = 0 liegt wie bei jedem Baustein
-  b.xf([0, 0, -12.75], [0, 0, 0], 0.85, () => {
-    // Domplatte
-    F.box(0, 0, -60, 100, 0.12, 150, DOM.plaza, { skip: 'b' });
-    domTower(b, -1);
-    domTower(b, 1);
-    // Mittelteil der Westfront zwischen den Türmen: großes Fenster und steiler Giebel
-    F.box(0, 0, -13.25, 8.5, 44, 26.5, DOM.stone, { g: [0.78, 1] });
-    b.at(0, 0, 0, 0, () => {
-      lancet(b, 0, 16, 6.4, 24);
-      F.extrude([[-4.25, 44], [4.25, 44], [0, 60]], -26.5, 0, DOM.stone, { crease: 2 });
-    });
-    // Langhaus: Seitenschiffe, Obergaden mit Bleidach, Querhaus, Chor
-    const zN = -26.5;
-    F.box(0, 0, -73, 45, 20, 93, DOM.stone, { skip: 'f', g: [0.8, 1] });
-    F.box(0, 0, -78, 15, 43, 103, DOM.stone, { skip: 'f', g: [0.8, 1.02] });
-    b.gable(0, 43, -78, 15, 103, 18, DOM.lead, { glatt: true, axis: 'z', oe: 0.6, og: 0.1, ridge: near, vordergiebel: DOM.stone });
-    F.box(0, 0, -96, 86, 43, 16, DOM.stone, { g: [0.8, 1.02] });
-    b.gable(0, 43, -96, 86, 16, 18, DOM.lead, { glatt: true, axis: 'x', oe: 0.6, og: 0.4, ridge: near });
-    for (const s of [-1, 1]) {
-      b.at(s * 43, 0, -96, (s * Math.PI) / 2, () => {
-        lancet(b, 0, 14, 7, 24);
-        F.extrude([[-8, 43], [8, 43], [0, 61]], -0.6, 0.3, DOM.stone, { crease: 2 });
-      });
-    }
-    // Chor: halbes Zehneck mit Bleihaube
-    const apse = [];
-    for (let i = 0; i <= 5; i++) {
-      const a = Math.PI + (i / 5) * Math.PI;
-      apse.push([Math.cos(a) * 15, -129.5 + Math.sin(a) * -15]);
-    }
-    prism(F, apse, 0, 43, DOM.stone, { g: [0.8, 1.02] });
-    spire(F, grow(apse, 0.6), 43, 61, DOM.lead, { ax: 0, az: -129.5 });
-    // Strebewerk: Pfeiler mit Fialen und schräge Bögen zum Obergaden, beidseits und um den Chor
-    const pier = (x, z, ax, az) => {
-      prism(F, chamfer(2.2, 2.2, 0, x, z), 0, 30, DOM.light, { top: false, g: [0.8, 1] });
-      spire(F, chamfer(2.6, 2.6, 0, x, z), 30, 37, DOM.spire, { ax: x, az: z });
-      F.rod([x, 27, z], [ax, 38, az], 0.55, DOM.light, { seg: 4 });
-    };
-    for (const s of [-1, 1]) for (let z = zN - 6; z > -88; z -= 9.5) pier(s * 23, z, s * 7.5, z);
-    for (const s of [-1, 1]) for (let z = -108; z > -126; z -= 9) pier(s * 23, z, s * 7.5, z);
-    for (let i = 1; i < 5; i++) {
-      const a = Math.PI + (i / 5) * Math.PI;
-      pier(Math.cos(a) * 26, -129.5 - Math.sin(a) * 26, Math.cos(a) * 15.2, -129.5 - Math.sin(a) * 15.2);
-    }
-    // Obergadenfenster
-    for (const s of [-1, 1]) {
-      b.at(s * 7.5, 0, -78, (s * Math.PI) / 2, () => {
-        for (let z = -45; z <= 45; z += 9.5) if (Math.abs(z + 18) > 9) lancet(b, z, 24, 3.6, 15);
-      });
-    }
-    // Dachreiter über der Vierung
-    const zx = -96;
-    prism(F, ngon(8, 3.4, Math.PI / 8, 0, 0, 0, zx), 58, 72, DOM.turret, { g: [0.9, 1.05] });
-    spire(F, ngon(8, 3.6, Math.PI / 8, 0, 0, 0, zx), 72, 103, DOM.turret, { ax: 0, az: zx });
-    F.ball(0, 103.5, zx, 0.7, CITY.gold, { ws: 6, hs: 3 });
-  });
-  return { w: 86, d: 128, h: 134 };
-});
+landmark('koelnerDom', {
+  places: ['Köln'], slot: 'skyline', title: 'Kölner Dom', strahler: 0, quader: domstein,
+}, koelnerDom);
 
 // --- Hohenzollernbrücke: drei Stahlbögen über den Rhein, mit Liebesschlössern am Geländer und einer kleinen Bahn ----
 landmark('hohenzollernbruecke', { places: ['Köln'], slot: 'river', title: 'Hohenzollernbrücke' }, (b) => {

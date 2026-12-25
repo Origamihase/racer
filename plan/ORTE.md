@@ -86,6 +86,7 @@ Auch Mauern aus Bruchstein und Quadern sieht man nur, wo das Vorbild unverputzt 
 | Hilpoltstein | Bergfried | [Foto](https://commons.wikimedia.org/wiki/File:Hilpoltstein-Kirchturm-Blick-1.jpg) | Quader |
 | Idstein | Hexenturm | [Foto](https://commons.wikimedia.org/wiki/File:Hexenturm_Idstein_P1150158_0_1_2_3_4_5_6_fused.jpg) | Bruchstein |
 | Kajaanin seutukunta | Burg Kajaani | [Foto](https://commons.wikimedia.org/wiki/File:Kajaanin_linna.jpg) | Bruchstein |
+| Köln | Dom | [Westfassade](https://commons.wikimedia.org/wiki/File:K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968.jpg), [Südportal](https://commons.wikimedia.org/wiki/File:K%C3%B6lner_Dom_-_S%C3%BCdportal_gesamt_-_Domwallfahrt.jpg) | Quader an Türmen, Langhaus, Querhaus und Chor. Maßwerk, Turmhelme und Bleidach bleiben glatt. |
 | Lahnstein | Burg Lahneck | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Lahneck_2010.jpg) | Bruchstein |
 | Luxemburg | Bockfelsen und Adolphe-Brücke | [Foto](https://commons.wikimedia.org/wiki/File:Luxembourg%2C_pont_Adolphe_et_Caisse_Epargne_%281%29.jpg), [Bock](https://commons.wikimedia.org/wiki/File:Luxembourg_City_Bock4_fromCorniche.jpg) | Mauer Bruchstein, Brücke Quader |
 | Lörrach | Burg Rötteln | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_View_-_Burg_R%C3%B6tteln3.jpg) | Bruchstein |
