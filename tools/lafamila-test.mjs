@@ -106,6 +106,29 @@ ok(genannt >= 15, `nur ${genannt} Nennungen gefunden, die Suche sieht nicht rich
 
 // --- 2. Der Ort ------------------------------------------------------------------------------------------------------
 const K = createCityKit(W);
+// Anders als die Hundebucht waren die älteren Markierungen noch flache Klötze 12 mm über
+// dem Asphalt. Die drei Teile der Nadel lagen sogar im Abstand von nur 2 bzw. 4 mm übereinander.
+{
+  const markt = K.compose([{ g: K.kitOf('laFamila').geo('laFamila'), x: 0, y: 0, z: 0, ry: 0 }]);
+  const linien = new Set(), streifen = new Set(), nadel = new Set();
+  for (const m of markt.children) {
+    const { position: pos, normal } = m.geometry.attributes;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), h = pos.getY(i) - K.STREET.top;
+      if (z > -6 || z < -12.1 || h < 0.001 || h > 0.06) continue;
+      // Nur waagerechte Oberseiten, damit die Räder der Einkaufswagen nicht mitzählen.
+      if (normal.getY(i) < 0.999) continue;
+      const art = x > 3 && x < 8 ? streifen : x > 0.3 && x < 2 ? nadel : linien;
+      art.add(Math.round((art === nadel ? h : art === streifen ? z : x) * 1000));
+      ok(h >= 0.03 && m.material.polygonOffset && m.material.polygonOffsetUnits < 0, 'Bodenmarkierung ohne Abstand und Tiefenversatz bei ' + [x, h, z]);
+    }
+  }
+  ok(linien.size === 24 && streifen.size === 12, 'La Famila braucht zwölf Buchtenlinien und sechs Zebrastreifen');
+  ok(nadel.size === 1, 'Die Nadel muss aus aneinanderliegenden Flächen auf einer Höhe bestehen');
+  K.release(markt);
+}
+
+
 const sektion = (p, s0, o = {}) => ({ kind: 'stadt', place: p.i, s0, s1: s0 + townLen(p.pop), spotS: s0 + townLen(p.pop) * 0.6, ...o });
 const S0 = sektion(GIFHORN, 0);
 // … und der Ort, in dem die Fahrt beginnt: Der Wagen steht mitten darin, bei 0 (game/trip.js)

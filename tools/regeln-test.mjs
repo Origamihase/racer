@@ -118,7 +118,7 @@ const REGELN = [
   {
     name: 'Keine echten Marken und keine herausgenommenen Personen',
     warum: 'Eigentümer 24.11./28.11./29.11.: Plüschbrause ohne „Holy“, „Elektronische Bucht“ statt des Markennamens; Jana ist raus',
-    muster: /\beBay\b|\bHoly\b|\bJana\b|Coca-?Cola|Pepsi|McDonald|Burger King|Red Bull|Haribo/i,
+    muster: /\beBay\b|\bHoly\b|\bJana\b|Coca-?Cola|Pepsi|McDonald|Burger King|Red Bull|Haribo|Dream[- ]?Hack/i,
   },
   {
     name: 'Stimmen, Namen und Marken nach den Vorgaben des Eigentümers',

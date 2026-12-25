@@ -244,7 +244,7 @@ const rain = new Rain(scene);
 // (folgt dem weich: Die Tropfen dort trocknen ab bzw. kommen wieder, statt zu verschwinden)
 const daecher = new Daecher();
 // (ein Auftrag für alle Bilder: ohne neue Felder je Bild)
-const dachQuellen = { sections: undefined, anschluesse: undefined, scenery, towns: null, path: null, lo: 0, hi: 0 };
+const dachQuellen = { sections: undefined, anschluesse: undefined, scenery, towns: null, path: null, lo: 0, hi: 0, s: 0, x: 0 };
 let dachCover = 0;
 let seitenRegen = 0;
 const traffic = new Traffic(scene, rain);
@@ -1554,6 +1554,8 @@ function step(dt, { render = true, t } = {}) {
     Q.anschluesse = xxl.anschluesse.list;
     Q.towns = xxl.towns.items;
     Q.path = tr ? tr.cur : null;
+    Q.s = s;
+    Q.x = p.x;
     Q.lo = s - 30;
     Q.hi = s + 70;
     daecher.collect(Q);

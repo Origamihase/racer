@@ -29,6 +29,12 @@ import { amStueck, inHuelle } from '../../util.js';
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
 export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, ownKind, hashKey, isModellstadt };
 
+// Freie Platzseite links der Brunneninsel. Die rechte Seite mit Laden, Markt und Wahrzeichen bleibt stehen.
+const OFFEN = new Set([
+  'Hamburg', 'Rostock', 'Konstanz', 'Kreuzlingen', 'Genf', 'Bergen', 'Stavanger',
+  'Göteborg', 'Oslo', 'Helsinki', 'Hirtshals', 'Hellesylt', 'Binz', 'Hannover',
+]);
+
 export const STREET = {
   lane: 9.0, // eigene Spur
   other: 5.75, // Gegenspur
@@ -1044,9 +1050,8 @@ export function* planOrt(place, opts = {}) {
       add(lamp, sx(1, 0.45), top, -(isl.u + sg * (isl.r * 0.5 + 2)), -Math.PI / 2);
       add(lamp, xb + 2.4, top, -(isl.u + sg * (isl.r + 7)), Math.PI / 2);
       const bank = add('bench', xb + 0.9, top, -(isl.u + sg * 3.4), toRoad(-1));
-      const kuebel = add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
+      add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
       if (sg > 0 && opts.andenken === 'benchSofa') andenken = bank;
-      if (sg > 0 && (opts.andenken === 'schirmstaender' || opts.andenken === 'platzkatze')) andenken = kuebel;
       add(tree(pick(rnd, ['streetTree', 'streetTree2'])), xb + 2.8, top, -(isl.u + sg * (isl.r + 20)), rnd() * 6);
     }
     if (people) {
@@ -1961,6 +1966,17 @@ export function* planOrt(place, opts = {}) {
     }));
   }
 
+  // Erst jetzt die zurückgesetzte Zeile am Platz öffnen. Die Würfe für die Häuser, die anschließenden
+  // Zeilen, die Bänke und das Leben auf dem Platz bleiben gleich. Die Sichtlücke hält auch die hinteren
+  // Reihen, Gassen und Höfe aus dem Wasser bzw. dem Garten (platzseite.js).
+  if (isl && OFFEN.has(place.key)) {
+    const x = isl.kerb(isl.u) - lineD;
+    plan.platzseite = { key: place.key, x, u: isl.u, halb: (isl.u1 - isl.u0) / 2 };
+    plan.items = plan.items.filter((it) => Math.abs(it.x - x) > 0.01 || Math.abs(-it.z - isl.u) > plan.platzseite.halb || !HOUSE_KINDS.has(infoOf(it.name).kind));
+    views.push({ side: -1, u0: isl.u0, u1: isl.u1 });
+    yield;
+  }
+
   // --- 5b. Stadttiefe (Stylized 3D, Paket B9b): zweite und stellenweise dritte Häuserreihe, Lücken hinter Parks und
   // Plätzen geschlossen, Querstraßen-Stummel, Höfe und Gärten (planTiefe unten)
   // (stumm, city.js: Bausteine, die erst die Stadttiefe braucht, ziehen beim Bau nicht aus der Zufallsfolge des Spiels)
@@ -2040,6 +2056,13 @@ export function* planOrt(place, opts = {}) {
     planMarkt(plan, opts.markt, { sq, uc, centre, md, auge: STREET.lane - 0.37, segHitsBox, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei: (it) => nachRegeln(it, infoRest), fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, vorbau: stadt ? 1 : 0, strasse: marktStrasse(), ketten });
   }
   yield;
+  // Die Einkaufskamera schaut aus dem ersten Stand auf den Platz. Die übrigen
+  // Hütten sieht man nur von außen. Ihre Dächer brauchen keinen Platz im Regenfeld.
+  const stand = plan.markt?.huetten[0];
+  if (stand) {
+    const dach = infoRest(stand.name).regendach;
+    if (dach) plan.kaufDach = { ...dach, h: top + dach.h };
+  }
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);
@@ -2050,6 +2073,12 @@ export function* planOrt(place, opts = {}) {
       const [x, z] = [isl.kerb(main.f.u + du) - 0.7, -(main.f.u + du)];
       if (!fest.some((b) => touches(b, [x - 0.4, x + 0.4, z - 0.4, z + 0.4]))) plan.walte.push([x, top, z]);
     }
+  }
+  // Vor dem Platz rechts zum ankommenden Wagen gedreht. Erst nach den Ständen einsetzen,
+  // aber vor den Laufwegen. Die freie Stelle liegt zwischen Ampel und erster Platzlaterne.
+  if (isl && opts.andenken && opts.andenken !== 'benchSofa') {
+    andenken = add(opts.andenken, sx(1, 1.11), top, -(isl.u - 11.7), -0.23);
+    yield;
   }
   yield* planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
   // was das Leben auf den Gehwegen noch wissen muss (stadtleben.js): die linke Bordsteinkante, wo keiner geht (Ladepark, Ufer,
@@ -2071,23 +2100,50 @@ export function* planOrt(place, opts = {}) {
     });
     yield;
   }
-  // Rechts hinter dem Hauptplatz schaut die örtlich rechte Hauswand zum Platz.
-  // Erst nach allen Freihaltungen das erste Haus der Straßenzeile wählen. Hinterhäuser,
-  // freistehende Häuser und Großstadtecken haben keine eigene Platzfassung.
-  if (opts.has) {
-    let erstes;
+  // An einem offenen Platz sieht man die Giebel der nächsten hinteren Häuserreihen.
+  // Nur diese bekommen Seitenfenster, bei unverändertem Grundriss und Farbton.
+  if (plan.platzseite && opts.has) {
+    const { x, u, halb } = plan.platzseite;
     for (const it of plan.items) {
-      if (it.tiefe || it.x !== sx(1, lineD) || it.ry !== toRoad(1) || -it.z <= sq.u1) continue;
-      if ((!erstes || it.z > erstes.z) && HOUSE_KINDS.has(infoRest(it.name).kind)) erstes = it;
-    }
-    if (erstes && opts.has(erstes.name + '-platz') && -erstes.z - infoRest(erstes.name).w / 2 - sq.u1 < 14) {
-      erstes.name += '-platz';
-      stumm(() => infoOf(erstes.name));
+      if (!it.tiefe || it.x >= x) continue;
+      // Hinter der ersten Reihe wird der sichtbare Streifen breiter. Bis zu einem
+      // Blickwinkel von 45 Grad zählt die Entfernung zur hinteren Kante des Hauses.
+      const blick = Math.max(13, x - it.x + 2 * it.fp.hd);
+      if (Math.abs(it.z + u) - it.fp.hw >= halb + blick || !opts.has(it.name + '-ufer')) continue;
+      it.name += '-ufer';
+      stumm(() => infoOf(it.name));
       yield;
     }
   }
-  // Erst nach dem Freiräumen austauschen. So weichen auch die Andenken einem Vorbau mit der Bank oder dem Kübel aus.
-  if (andenken) andenken.name = opts.andenken;
+  // Jeweils die erste freie Wand der Zeile zum Platz. Links hinter dem Wasser
+  // zeigt die örtlich linke Seite zum Fahrer, am Hauptplatz die rechte.
+  if (opts.has) {
+    const stirnwand = (seite, kante, richtung, ende) => {
+      let erstes;
+      let nah = Infinity;
+      for (const it of plan.items) {
+        if (it.tiefe || it.x !== sx(seite, lineD) || it.ry !== toRoad(seite)) continue;
+        const abstand = richtung * (-it.z - kante);
+        if (abstand <= 0 || abstand >= nah || !HOUSE_KINDS.has(infoRest(it.name).kind)) continue;
+        erstes = it;
+        nah = abstand;
+      }
+      if (!erstes || !opts.has(erstes.name + ende) || nah - infoRest(erstes.name).w / 2 >= 14) return;
+      erstes.name += ende;
+      stumm(() => infoOf(erstes.name));
+      return true;
+    };
+    if (stirnwand(1, sq.u1, 1, '-platz')) yield;
+    if (plan.platzseite) {
+      if (stirnwand(-1, isl.u1, 1, '-kai')) yield;
+      if (stirnwand(-1, isl.u0, -1, '-platz')) yield;
+    }
+  }
+  // Erst nach dem Freiräumen die Berliner Bank austauschen. Der Chat setzt das gebaute Stück voraus.
+  if (andenken && plan.items.includes(andenken)) {
+    andenken.name = opts.andenken;
+    plan.andenken = andenken.name;
+  }
   plan.layout = townLayout(plan, infoRest);
   return plan;
 }

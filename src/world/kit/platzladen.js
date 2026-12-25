@@ -227,7 +227,8 @@ function laden(b, bau, art) {
   const { w, h, t } = LADEN;
   const platz = BAUWEISE[bau](b, art);
   const [a, c] = art.farben;
-  b.awning(0, 2.47, w - 0.12, 0.66, 0.2, a, c);
+  const ausladung = 0.66;
+  b.awning(0, 2.47, w - 0.12, ausladung, 0.2, a, c);
   if (art.schild) b.board(0, 2.54, art.schild[1], art.schild[0]);
   else {
     const [text, hoch, tafel, schrift] = art.lettern;
@@ -240,7 +241,9 @@ function laden(b, bau, art) {
   if (platz.vorn && !b.lod) F.box(0, platz.y - 0.05, platz.z - 0.16, 0.86, 0.06, 0.52, holz);
   if (!platz.vorn && !platz.flach) F.box(0, platz.y - 0.2, platz.z, 0.72, 0.2, 0.5, holz, { skip: 'b' });
   b.at(0, platz.y, platz.z, 0, () => art.zeichen(b));
-  return { w: w + 0.7, d: t + 1.26, zeichenZ: platz.z + (t - 0.2) / 2, h: Math.max(platz.first, platz.y + 1.45, h), fleck: [w + 0.5, t + 0.7] };
+  // Beim Einkauf reicht die Markise über den Tresen (gleicher Ursprung wie nach shift).
+  const regendach = { halb: w / 2, hinten: -t / 2 - 0.1, vorn: (t - 0.2) / 2 + ausladung, h };
+  return { regendach, w: w + 0.7, d: t + 1.26, zeichenZ: platz.z + (t - 0.2) / 2, h: Math.max(platz.first, platz.y + 1.45, h), fleck: [w + 0.5, t + 0.7] };
 }
 
 /**

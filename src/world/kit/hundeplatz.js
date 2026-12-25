@@ -15,16 +15,16 @@ function pfote(b, farbe) {
   }
 }
 
-// Im Rahmen des Markts, zwischen Kohlkiste und gestreifter Säule. Der Parkplatz beginnt am Platzrand bei z = 0.
+// Der Mittelpunkt der kleinen Bucht ist der Ursprung, das Schild steht an ihrem hinteren Rand.
 export function hundeplatz(b) {
   const { F, G } = b;
-  b.at(-9.85, 0, -1.65, 0, () => {
+  b.at(0, 0, -0.64, 0, () => {
     F.cyl(0, 0, -0.09, 0.05, 0.05, 1.78, PAL.steel, { seg: 7 });
     F.rbox(0, 1.22, 0, 1.34, 0.71, 0.08, 0.04, PAL.marking, { seg: 2, bottom: true });
     G.sign(-0.31, 1.27, 0.047, 0.61, 'y:park');
     b.xf([0.31, 1.56, 0.047], [0, 0, 0], 1.23, () => pfote(b, PAL.ink));
 
-    // Wie die Markierungen am Rastplatz mit Tiefenversatz auf G, auch aus flachem Blickwinkel frei vom Asphalt.
+    // Wie die Markierungen am Rastplatz mit Tiefenversatz auf G, auch aus flachem Blickwinkel frei vom Pflaster.
     const y = 0.032;
     const linie = (x0, z0, x1, z1) => G.poly([[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]], PAL.marking, { flat: true });
     for (const x of [-0.84, 0.84]) linie(x - 0.04, -0.1, x + 0.04, 1.46);
@@ -35,4 +35,5 @@ export function hundeplatz(b) {
       [PAL.ink, PAL.red, PAL.steel, PAL.steel], { seg: 14, top: false });
     G.disc(-0.5, 0.118, 0.26, 0.16, 0x6bbbe0, { up: true, seg: 14 });
   });
+  return { w: 1.76, d: 1.64, h: 1.94 };
 }

@@ -1,5 +1,47 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 22 am 25.12.2026
+
+Auf [#500](https://github.com/Origamihase/racer/pull/500) bei `758c9802`. [Auftrag zum Platz und zu den Erinnerungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8072010301) und [zum Regenschutz](https://github.com/Origamihase/racer/issues/305#issuecomment-8072476814). [Bilder im Vergleich](https://github.com/Origamihase/racer/tree/ef793661ff19aba5457906b55b2c40a147a3f07a) unter `orte`, `momente` und `regenschutz`.
+
+### Blick über den Brunnen
+
+Das Wasser fehlte an 13 Ufern. In Hannover sah man hinter dem Brunnen nur die geschlossene Häuserzeile. Mit `35d08e22` und `a0a73182` öffnen sich diese Plätze auf der linken Seite. In Hamburg sieht man hinter dem Becken einen grünen Dampfer und die helle Häuserreihe am anderen Ufer. In Binz führt die Seebrücke zwischen den Strandkörben aufs Wasser. In Hannover geht der Blick zwischen den Beeten hindurch zum Schloss.
+
+Die [Ortsnoten](ORTSNOTEN.md) bei `4737333f` umfassen 40 weitere Orte, insgesamt 200 von 427 mit 596 Fotolinks. In Wien verdeckte ein Baum das Riesenrad, deshalb war eine dritte Sichtung nötig. Bei den 14 Umbauten liegen beide Urteile bei mindestens sechs Punkten. In Göteborg und Helsinki weichen die Urteile um zwei Punkte voneinander ab. Die Küste in Hirtshals wirkt noch zu hügelig. [Rückmeldung an Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8074954652).
+
+Für den Bildvergleich am 12. Juli 2026 mit Keim 17 in Erlensee starten. Tagsüber 300 m vor dem Ort und 60 m vor dem Brunnen anhalten, über den Platz und vom Platz aus schauen. Nachts Anfahrt und Platz wiederholen. Bei der Durchsicht war in Hamburg das Fensterlicht auf dem Wasser zu Bögen verzogen. Die zweite Texturachse lief der Achse des Flusses entgegen. Nach dem Öffnen fielen außerdem kahle Wände in den hinteren Häuserreihen und bei der Anfahrt auf, besonders in Helsinki und Genf. `platzseite` prüft die Dreiecksausrichtung, die Spiegelachsen, die tatsächlichen Fensterflächen und die Abfahrt nach Binz. Die Ostsee war im noch nicht gewählten Seitenzweig über der Autobahn sichtbar. Jetzt verschwindet sie dort samt Steg und Strand. Die 14 Plätze haben je zwei oder drei zusätzliche Netze mit zusammen höchstens 5.926 Dreiecken pro Platz. Hinten entfallen Häuser.
+
+### Die erste Begegnung im Stream
+
+Bei `3bdcbf9c` kommen [zehn neue Erinnerungen](../INSIDER.md) dazu. Das rote Sofa in Berlin, die beiden Schirme in Graz, die Pfote in Gifhorn und die Katze in Augsburg waren nur an einzelnen Tagen zu sehen. Jetzt erscheint jedes Stück bei der ersten Durchfahrt im jeweiligen Stream. Die zugehörige Chatzeile kommt bei der Anfahrt und bleibt beim Zurücksetzen aus. Eine verpasste Ausfahrt zählt dabei nicht als Besuch. Am Start ohne Brunneninsel steht kein Stück.
+
+Die Bilder zeigen die Stücke bei 40 und 23 m vor dem Brunnen, von oben und aus der Nähe, nachts erneut aus dem Auto und von oben. Bei 40 m stand der Satz in allen 14 Fällen genau einmal im Chat. In Berlin bleibt das Sofa hinten links. Im Versuch mit Keim 3 am 13. Juli 2026 lag seine Mitte in 402 Kamerabildern von BrunnenTV im Bildausschnitt. Auf den Spielaufnahmen ist das Sofa zu erkennen. Bei der Anfahrt ist es leicht zu übersehen. Die übrigen 13 Stücke stehen rechts vor dem Platz. In Bern fehlten dem Einkaufswagen in der Ferne die Räder. In Konstanz flimmerten die Blätter unter den Schmetterlingen, in Erfurt die Handtücher. In Hamburg hing eine Schaumkugel über der Wanne in der Luft. Der Schaum quillt jetzt zusammenhängend über den Wannenrand. Nach der Korrektur der drei Baufehler waren alle 8.192 Prüfungen in `ortsbau` grün.
+
+[Lesung](ARCHIV_LESUNG.md) bei `6f18270f` bis Paket 105. 156 Zeitstellen geprüft, davon 16 zu den 14 Gegenständen. Aus dem Hannover-Satz ist der Veranstaltungsname nach der zweiten Sichtung herausgefallen. Bei `22b61e3d` meldet die Belegsuche alle 172 Fundstellen der beiden gesperrten Aufzeichnungen als gesperrt. Vorher betraf der Hinweis nur vier Stellen.
+
+### Regen und Parkplatz
+
+Bei `78358228` teilen sich La Famila und der Regen die Maße aus `kit/marktdach.js`. Die Linien des Parkplatzes liegen jetzt mit Tiefenversatz über dem Pflaster. In Gifhorn fiel zuvor beim Start und auf der Durchfahrt an insgesamt 18 Messpunkten Regen unters Dach. Wenn mehr als sechs Dächer in Reichweite sind, zählen die nächsten am Wagen. Drei Gegenproben mit umgekehrter Reihenfolge und der letzten Überführung schlugen zunächst fehl.
+
+In Frankfurt am Main fiel beim Bezahlen am 20. Dezember ein langer Strich links vor dem Tresen auf. Er lag 18 cm innerhalb der Dachkante. Die Regenberechnung berücksichtigt jetzt das Dach des ersten Verkaufsstands. Das weiche Ausblenden beginnt dort 15 cm weiter außen. Der Lack des Wagens und die Nässe der Fahrbahn unter Brücken bleiben unverändert. Am Wartehäuschen in Frankfurt und an den Arkaden in Turin und Bern war vom Wagen aus kein solcher Strich zu erkennen. Dort bleibt der Regen wie bisher.
+
+### Gegenproben
+
+Beim Zusammenführen in `kit/layout.js` stehen die Fenster zum Kai und die Wahl der Erinnerung jetzt direkt nacheinander. Bei `20ce33dd` stimmen alle 43 Dateien mit der lokalen Probe überein. Das gebaute Spiel ist bis auf die Versionsnummer bytegleich.
+
+Der Vergleich umfasst 200 Ortspläne vor und nach dem Umbau, jeweils als Start und auf der Strecke, im Juli und im Advent. An den 24 betroffenen Orten und allen 33 Weihnachtsmärkten blieben Brunnen, Einkauf, Ladesäulen, Ampeln, Festschmuck und Positionen der Wahrzeichen gleich. Bei 15.749 geprüften Fußgängern gab es keinen Zusammenstoß mit den Erinnerungsstücken. Die 24 Orte haben zusammen 2.200 statt 2.160 zusammengefasste Netze mit 23.081.420 statt 23.182.774 Dreiecken.
+
+Beim Zusammenbau verlangte `citykit` noch an allen 427 Orten eine Häuserzeile. Es prüft jetzt an 14 Orten die freie, lückenlos am Gehweg anschließende Platzseite und an allen anderen weiter die Häuser. Die neuen Hafenanstriche und Ufertöne stehen wie die Dorffarben in `palette.js`. Alle Attribute und Indizes der 28 Modelle im Sommer und Advent blieben dabei bytegleich. Der Anteil der Farbwerte außerhalb der Palette sank von 84,00 auf 83,69 Prozent. Die Grenze blieb bei 83,76 Prozent.
+
+Build, ESLint und 53 verschiedene Prüfstände waren im Verlauf des Umbaus nach den Korrekturen grün. Die geänderten Prüfstände liefen lokal mit den Verschiebungen 1 bis 3. Die vollständige Rüttel-Probe gehört zum gemeinsamen PR.
+
+Mit `tools/leistung.mjs --flaeche` gegen `90e845d3`, beide Reihenfolgen, 640 × 360, Keim 17, 15. Oktober 2026. Die mittlere Bildzeit bei voller Fläche sank am Ladepark um 1,25 % und in Frankfurt am Main um 10,08 %. Sie stieg im Wald um 0,67 %, nachts um 2,33 % und bei BrunnenTV um 2,75 %. Je Stand vier volle Bilder in Frankfurt und im Wald, je acht am Ladepark, nachts und in BrunnenTV.
+
+Bei den vier Durchgängen startete erst der alte, dann zweimal der neue und zuletzt wieder der alte Stand. Die Nachtwerte schwankten mit der Reihenfolge (−4,14 %, +9,68 %, +6,49 %, −2,53 %). Bei BrunnenTV lagen die Unterschiede bei +1,17 %, +5,35 %, +2,75 % und +1,70 %. Die beiden Zusatzvergleiche führen vom Ladepark direkt zur Nachtszene. Dreiecke und Zeichenaufrufe stimmten innerhalb jedes Vergleichspaars überein. Das ist eine kurze Vergleichsmessung in Chromium mit Softwaregrafik. Über einzelne Ruckler beim Fahren oder die Bildrate auf dem Laptop sagt sie nichts aus.
+
+Danach gehen der [Kalender und die Auswahl der Jahreszeit](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362) vor. Der Musterbogen mit Bäumen und Schnee braucht die Zustimmung des Eigentümers. Das unabhängige Audit einschließlich der NPCs folgt nach den vereinbarten Arbeiten und beginnt spätestens am 10. Januar 2027.
+
 ## Gemeinsamer Lauf 21 am 25.12.2026
 
 Auf [#499](https://github.com/Origamihase/racer/pull/499) bei `5a884c98`. Katze bei `ebd5f106`, Lesung bei `3c328591`, Ortsbilder bei `ebb09b3c`, zusammen `8024d9f0`. [Rückmeldung an Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8070130742) und [Vorher und nachher bei Sonne und Nachtregen](https://github.com/Origamihase/racer/tree/1d41a5d37b0dd3fa3a1cfaf7fe45f64be3f39ce9/augsburg).

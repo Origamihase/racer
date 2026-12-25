@@ -25,8 +25,8 @@ function addHouse(name, kind, tints, p, extra) {
     kind,
     tints,
     far: true,
-    make: (b, lod, platz) => {
-      const info = house(b, { ...p, roofTint: true, platz });
+    make: (b, lod, platz, platzLinks) => {
+      const info = house(b, { ...p, roofTint: true, platz, platzLinks });
       if (extra) extra(b, info);
       return info;
     },
@@ -359,6 +359,8 @@ addHouse('townHouse4', 'town', tints(6, 4, 2, 0), { ...TH, w: 7.5, floors: 2, ro
 function addHinter(name, kind, ts, p) {
   // (far: false, nah und fern dieselbe Form: ein Bau je Hinterhaus)
   defs[name] = { kind, tints: ts, make: (b) => hinterhaus(b, p) };
+  // Hinterhäuser direkt am offenen Platz zeigen ihre Seiten zum Ufer oder zum Garten.
+  if (!p.seiten && p.floors > 1) defs[name + '-ufer'] = { kind, tints: ts, make: (b) => hinterhaus(b, { ...p, seiten: 3 }) };
 }
 addHinter('hinterDorf1', 'village', [WALLS[0], WALLS[1], WALLS[6], WALLS[4]], { w: 9, d: 8, floors: 1, fh: 2.8, roof: 'side', rh: 3.6, roofCol: ROOF[1], chimney: true });
 addHinter('hinterDorf2', 'village', [WALLS[6], WALLS[3], WALLS[5], WALLS[1]], { w: 8, d: 9, floors: 2, fh: 2.7, roof: 'front', roofCol: ROOF[0] });
@@ -640,7 +642,7 @@ defs.school = {
 
 defs.cinema = {
   kind: 'town', tints: tints(1, 4, 0, 2), far: true,
-  make(b, lod, platz) {
+  make(b, lod, platz, platzLinks) {
     const { T, F, G } = b;
     const near = b.lod === 0;
     const w = 12;
@@ -678,7 +680,7 @@ defs.cinema = {
         }
       }
       for (const y of [1.45, 6.85]) G.rect(0, y, 0.02, d - 0.5, 0.2, CITY.ink);
-    }, 'r');
+    }, platzLinks ? 'l' : 'r');
     // roter Teppich: Oberkante 1 cm über dem Gehweg (STREET.top 0,12). Genau auf Gehweghöhe zeichneten Teppich und
     // Gehweg um die Wette, er flimmerte (Michaels Testfahrt 16.12.2026)
     if (near) F.box(0, 0, 1.2, 5, 0.13, 2.4, PAL.red, { skip: 'b', k: 0.9 });
@@ -1170,8 +1172,8 @@ for (const [name, H0] of Object.entries(HOUSES)) {
       far: true,
       shop: defs[name].shop,
       region,
-      make: (b, lod, platz) => {
-        const info = regionalHouse(b, platz ? { ...p, platz } : p);
+      make: (b, lod, platz, platzLinks) => {
+        const info = regionalHouse(b, platz ? { ...p, platz, platzLinks } : p);
         if (H0.extra && !p.setback) H0.extra(b, info);
         // Baustoff statt Anstrich (Backstein, Schiefer, Sandstein, Holz): der Ort färbt ihn nicht in seine Palette
         return MATERIAL.has(r.tints) ? { ...info, material: true } : info;
@@ -1180,11 +1182,13 @@ for (const [name, H0] of Object.entries(HOUSES)) {
   }
 }
 
-// Erst wenn am Platz gebraucht, baut das Kit die Fassung mit freier rechter Wand.
+// Erst wenn am Platz gebraucht, baut das Kit die Fassung mit freier Stirnwand.
 // „statt“ erhält die Zufallsfolge des ursprünglichen Hauses auch bei früherem Vorbau.
 for (const [name, def] of Object.entries(defs)) {
   if (name !== 'cinema' && !HOUSES[name.split('@')[0]]?.p.terrace) continue;
-  defs[name + '-platz'] = { ...def, statt: name, make: (b, lod) => def.make(b, lod, def.region ?? 'default') };
+  for (const ende of ['-platz', '-kai']) {
+    defs[name + ende] = { ...def, statt: name, make: (b, lod) => def.make(b, lod, def.region ?? 'default', ende === '-kai') };
+  }
 }
 
 // Großstadt: die Stadthäuser an der Straße (stadthaus.js)

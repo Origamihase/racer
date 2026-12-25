@@ -1,0 +1,85 @@
+// Das Andenken steht erst im tatsächlich angefahrenen Ort. Der passende Satz ist an das gebaute Stück gebunden.
+import assert from 'node:assert/strict';
+import { installDom } from './lib/fakedom.mjs';
+import { ANDENKEN } from '../src/data-andenken.js';
+
+installDom();
+const THREE = await import('three');
+const { Towns, townPlan } = await import('../src/world/xxl/towns.js');
+const { anfahrt, vorbeifahren } = await import('./lib/ortsbesuch.mjs');
+const { stelleTag } = await import('../src/game/festzeit.js');
+const { marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { StreamPart } = await import('../src/game/parts/stream.js');
+const { STREET, aabb } = await import('../src/world/kit/layout.js');
+
+const stadt = new Towns(new THREE.Group());
+const K = stadt.kit;
+const namen = new Set(Object.values(ANDENKEN).map((a) => a.name));
+assert.equal(namen.size, 14);
+const funde = (ort) => ort.plan.items.filter((i) => namen.has(i.name));
+const fehler = [];
+for (const [ort, { name, satz }] of Object.entries(ANDENKEN)) {
+  for (const monat of [7, 12]) {
+    const ms = +new Date(2026, monat - 1, monat === 7 ? 13 : 20, 12);
+    stelleTag(ms);
+    stadt.reset();
+    stadt.marktzeit = marktzeit(ms);
+    try {
+      vorbeifahren(stadt, ort, 1000);
+      const an = anfahrt(stadt, ort, 4000);
+      const { sec, plan } = an;
+      const [it] = funde(an);
+      assert.equal(it?.name, name, 'erste Anfahrt');
+      assert.equal(funde(an).length, 1);
+      const alt = townPlan(K, sec, stadt.marktzeit);
+      assert.deepEqual(plan.markt, alt.markt, 'Einkauf und Parkbucht');
+      if (ort !== 'Berlin') {
+        const [links, rechts, hinten, vorn] = aabb(it.fp);
+        assert(links >= STREET.curbR && rechts < STREET.curbR + 2.45 && vorn - hinten < 2.4, 'Abstand zum Bordstein');
+        assert(-it.z < plan.fountains[0].u - 8 && -it.z > plan.fountains[0].u - 15, 'in Fahrtrichtung vor dem Brunnen');
+        for (const j of plan.items) {
+          if (j === it || j.fp.h < 0.15) continue;
+          const [l, r, h, v] = aabb(j.fp);
+          assert(l >= rechts || r <= links || h >= vorn || v <= hinten, 'stößt an ' + j.name);
+        }
+        for (const fern of [false, true]) {
+          const geo = K.street.geo(name, fern);
+          const box = new THREE.Box3();
+          for (const g of Object.values(geo)) if (g?.isBufferGeometry) box.union(new THREE.Box3().setFromBufferAttribute(g.attributes.position));
+          assert(Math.abs(box.min.y) < 0.001 && box.max.y >= 0.9 && box.max.y <= it.fp.h + 0.001, 'Höhe ' + [box.min.y, box.max.y, it.fp.h]);
+          assert(box.min.x >= -it.fp.hw - 0.001 && box.max.x <= it.fp.hw + 0.001 && box.min.z >= -it.fp.hd - 0.001 &&
+            box.max.z <= it.fp.hd + 0.001, 'Grundfläche ' + [box.min.x, box.max.x, box.min.z, box.max.z]);
+        }
+      }
+      const chat = [];
+      const tr = { section: sec };
+      let aktuell;
+      const g = { world: { trip: () => tr, town: () => aktuell }, ortUsed: new Set(), chat: (text, wer) => chat.push({ text, wer }) };
+      const bei = (meter) => {
+        tr.s = sec.spotS - meter;
+        StreamPart.prototype.andenkenChat.call(g);
+      };
+      bei(35);
+      aktuell = { plan: alt };
+      bei(35);
+      aktuell = an;
+      bei(90);
+      bei(-50);
+      assert.equal(chat.length, 0, 'ohne Andenken oder außer Sicht');
+      for (const d of [38, 35, 10, 0, -50, 25]) bei(d);
+      assert.equal(chat.length, 1, 'ein Satz bei Anfahrt, Stehen und Zurücksetzen');
+      assert.equal(chat[0].text, satz);
+      assert(chat[0].wer);
+      stadt.begin();
+      stadt.sweep();
+      assert.equal(funde(anfahrt(stadt, ort, 4000))[0]?.name, name, 'Rückfahrt nach Neuaufbau');
+      assert.equal(funde(anfahrt(stadt, ort, 8000)).length, 0, 'zweiter Besuch');
+    } catch (e) {
+      fehler.push(ort + ' ' + monat + ' ' + e.message.slice(0, 170) + ' ' + e.stack.match(/andenken-test.mjs:\d+/)?.[0]);
+    }
+  }
+}
+stadt.reset();
+stelleTag(null);
+assert.deepEqual(fehler, []);
+console.log('✓', namen.size, 'Orte im Sommer und Advent, Vorbeifahrt, erste Anfahrt, Rückfahrt, Parkbucht, Grundfläche und Chat');

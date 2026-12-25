@@ -477,7 +477,7 @@ function wein(b, x, h, seite) {
 // Platz endet, ändert nur die Lage des Gitters, nicht die Bauarten mit Bewuchs.
 const mitSpalier = (p) => p.terrace && p.roof !== 'flat' && !p.arcade;
 
-/** Nur die freie Stirnwand am Hauptplatz. Alle Teile landen in den vorhandenen Netzen des Hauses.
+/** Nur die freie Stirnwand am Platz. Alle Teile landen in den vorhandenen Netzen des Hauses.
  * Zwei Fensterachsen lassen die Mitte für das Spalier und an manchen Läden die Keramiksonne frei.
  * Die ferne Wand braucht je Stockwerk zwei Scheiben, zwei Fensterbänke und ein Gesims (10 Dreiecke). */
 function platzwand(b, p, base, gh, fh, floors, H) {
@@ -493,7 +493,7 @@ function platzwand(b, p, base, gh, fh, floors, H) {
   const laden = fachwerk || platte ? undefined : p.shutter ?? (platz === 'med' || platz === 'schiefer' ? DOORS[0] : undefined);
   const breite = platte ? 1.94 : platz === 'haussmann' ? 1.36 : 1.16;
   const achsen = [-d * 0.255, d * 0.255];
-  const sonne = p.ground === 'shop' && H > 6 && p.doorLeft && p.roof !== 'flat' && !p.arcade;
+  const sonne = p.ground === 'shop' && H > 6 && !!p.doorLeft !== !!p.platzLinks && p.roof !== 'flat' && !p.arcade;
   b.sides(w, d, () => {
     for (let f = 0; f < floors; f++) {
       const unten = f ? base + gh + (f - 1) * fh : base;
@@ -546,9 +546,9 @@ function platzwand(b, p, base, gh, fh, floors, H) {
       b.bepflanzt = true;
       for (const q of [-0.6, 0.6]) G.rect(q, base + 0.6, 0.02, 0.04, 1.9, CITY.woodDark);
       for (let j = 0; j < 4; j++) G.rect(0, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, CITY.woodDark);
-      if (!b.winter) wein(b, 0, base + 2.6, 1);
+      if (!b.winter) wein(b, 0, base + 2.6, p.platzLinks ? -1 : 1);
     }
-  }, 'r');
+  }, p.platzLinks ? 'l' : 'r');
 }
 
 /**
@@ -666,7 +666,7 @@ export function house(b, p) {
         for (const q of [-0.6, 0.6]) G.rect(tx + q, base + 0.6, 0.02, 0.04, 1.9, holz);
         for (let j = 0; j < 4; j++) G.rect(tx, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, holz);
         wein(b, tx, base + 2.6, side === 'r' ? 1 : -1);
-      }, p.platz ? 'l' : 'rl');
+      }, p.platz ? (p.platzLinks ? 'r' : 'l') : 'rl');
     }
   }
   if (p.platz) platzwand(b, p, base, gh, fh, floors, H);
