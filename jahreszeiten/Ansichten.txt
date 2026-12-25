@@ -1,0 +1,35 @@
+Mini Adam · Erste Entwürfe der Landschaft am 25. Dezember 2026
+
+Alle 14 Einzelbilder zeigen 1280 × 720 Bildpunkte aus dem gebauten Spiel, darunter eine eigene Beschriftung. Grafik Hoch, trockene Witterung, gleicher Standpunkt je Vergleich. Keim 17. „Im Spiel“ und das Sommerbild zeigen den veröffentlichten Stand 351de4a6. Die übrigen Bilder zeigen ein lokales Experiment auf derselben Grundlage, ohne Änderungen am veröffentlichten Spiel.
+
+Fahrt.jpg · Vom Fahrersitz zu vier Terminen, Wald links, Feld rechts.
+Winter.jpg · Links der heutige Spielstand, rechts das Muster mit Schnee.
+Baeume.jpg · Nahansichten am gleichen Feldrand. Links Herbst, rechts Winter.
+
+01  Frühling · Hameln → Hannover · 25. April 2026 · 12:35 Uhr
+02  Sommer · Hameln → Hannover · 15. Juli 2026 · 12:35 Uhr
+03  Herbst · Hameln → Hannover · 20. Oktober 2026 · 12:35 Uhr
+04  Winter · Hameln → Hannover · 20. Januar 2026 · 12:35 Uhr
+05  Wald · im Spiel · Celle → Uelzen · 20. Januar 2026 · 12:35 Uhr
+06  Wald · Entwurf · Celle → Uelzen · 20. Januar 2026 · 12:35 Uhr
+07  Dorf · im Spiel · Dorf an der Strecke Hameln → Hannover · 20. Januar 2026 · 12:35 Uhr
+08  Dorf · Entwurf · Dorf an der Strecke Hameln → Hannover · 20. Januar 2026 · 12:35 Uhr
+09  Brunnen · im Spiel · Schwangau · Brunnenplatz · 20. Januar 2026 · 12:35 Uhr
+10  Brunnen · Entwurf · Schwangau · Brunnenplatz · 20. Januar 2026 · 12:35 Uhr
+11  Rotbuche · Herbst · Feldrand bei Hameln · 20. Oktober 2026 · 12:35 Uhr
+12  Rotbuche · Winter · Feldrand bei Hameln · 20. Januar 2026 · 12:35 Uhr
+13  Hänge-Birke · Herbst · Feldrand bei Hameln · 20. Oktober 2026 · 12:35 Uhr
+14  Hänge-Birke · Winter · Feldrand bei Hameln · 20. Januar 2026 · 12:35 Uhr
+
+Die Baumstudien stehen für die Aufnahme einzeln im Spiel. Das sind keine dokumentierten Einzelbäume am echten Ort. Die Ortschaft am Straßenrand ist wie im Spiel exemplarisch. Der Brunnen ist für den Bildvergleich in beiden Aufnahmen auf „an“ gestellt. Die Vorschau zeigt die Optik bei trockener Witterung, keine abgeschlossene Simulation. Feines Reisig, die Übergänge in der Ferne und der Rechenaufwand bei der Fahrt sind noch zu prüfen. Die Fahrten starten in Erlensee. Nach dem Sprung zur Fotostelle zeigt das Navi noch Erlensee.
+
+Termine im Spiel
+https://github.com/Origamihase/racer/blob/351de4a6168ec3669dd5155350085fdb26e82130/src/world/jahreszeit.js
+
+Vergleich mit der Natur · DWD, Laub und Schneedecke
+https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/wild/historical/
+https://opendata.dwd.de/climate_environment/CDC/grids_germany/multi_annual/snowcover_days/
+https://github.com/Origamihase/racer/blob/351de4a6168ec3669dd5155350085fdb26e82130/plan/GEGENDEN.md#der-tag-der-landschaft
+
+Schwangau · Rathausplatz mit dem mehrjährigen Maibaum
+https://schwangau.de/

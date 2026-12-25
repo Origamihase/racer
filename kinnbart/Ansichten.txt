@@ -1,0 +1,13 @@
+Mini Adams Bart und Mikrofon · Lauf 24
+Oben steht der bisherige Stand 351de4a6, unten der Entwurf 014dbc82.
+Links ist der Mund geschlossen, rechts spricht Mini Adam. Der Öffnungsgrad ist für beide Stände fest vorgegeben.
+
+Front, Halbprofil, Profil und die folgenden drei Tafeln zeigen das Spielmodell mit neutralem Licht.
+Gesicht zeigt Lachen und Schmollmund. Kragen zeigt Nicken und eine gesenkte Sprechpose mit Warnweste.
+Mikrofon zeigt die Standpose von vorn und schräg. Im Spiel bleibt es in allen bisherigen Szenen ausgeblendet.
+
+Facecam und Automat sind Ausschnitte aus dem Spiel bei Borken (Hessen), 6. Juli 2026 um 12.20 Uhr, Keim 17.
+Hier wird nur das Modell verglichen. Die Farbwette bekommt eigene Bilder.
+Vorbild ist die private Plüschfigur des Eigentümers. Das Foto bleibt privat.
+https://github.com/Origamihase/racer/issues/305#issuecomment-8077398709
+https://github.com/Origamihase/racer/issues/305#issuecomment-8077446239

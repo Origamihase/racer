@@ -1,0 +1,22 @@
+Erlensee · Startzeit des Streams
+Titel und Abfahrt aus dem gebauten Spiel, Keim 17, 1136 × 680. Titel nach einer halben Sekunde, Fahrt nach übersprungener Startszene.
+Spielstand am 24.12.2026 mit fester Jahreszeit. Das Licht gilt im Sommer für den 15. Juli und im Winter für den 20. Januar.
+Jede Uhrzeit stammt aus den geladenen Einstellungen. 10 Uhr entspricht der bisherigen Vorgabe in 351de4a6. In beiden Jahreszeiten stimmen die Pixel der Spielfläche und die Zahl der Zufallsaufrufe mit der alten Version überein.
+Die Einstellungen sind am Rechner und per Touch bei 360 × 560 und 667 × 325 zu sehen. Diese Aufnahme zeigt die Auswahl, die anderen zeigen ihren Effekt.
+https://github.com/Origamihase/racer/issues/305#issuecomment-8077675932
+sommer-06-titel.jpg
+sommer-06-fahrt.jpg
+sommer-10-titel.jpg
+sommer-10-fahrt.jpg
+sommer-18-titel.jpg
+sommer-18-fahrt.jpg
+sommer-23-titel.jpg
+sommer-23-fahrt.jpg
+winter-06-titel.jpg
+winter-06-fahrt.jpg
+winter-10-titel.jpg
+winter-10-fahrt.jpg
+winter-18-titel.jpg
+winter-18-fahrt.jpg
+winter-23-titel.jpg
+winter-23-fahrt.jpg

@@ -1,0 +1,5 @@
+Automaten-TV · Borken (Hessen), Dillich · 6. Juli 2026 ab 12.20 Uhr
+Gemeinsamer Stand b5e25621 aus Farbwette, Startzeit und Bart. Keim der Fahrt 17, Keim des Automaten 48.
+Angebot, Ziehung und Auflösung derselben Runde auf zwei Bildschirmen mit 360 × 560 und 1280 × 720 Pixeln. Der Spieler setzt auf Ja. In Zug 2 kommen zwei Kugeln für eine Münze. Die erste rote Kugel fällt im vierten Zug. Der fünfte ist damit überflüssig.
+Vorbild der Fragen ist der Stream vom 24.03.2022. Die Wette mit fünf Zügen auf Rot ist der Wunsch des Eigentümers.
+https://github.com/Origamihase/racer/issues/474#issuecomment-8076578059
