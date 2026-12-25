@@ -280,8 +280,6 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   const matLid = plush(0xffffff, curved, { paint: { logo: logo(), scale: EYE_RADII } });
   const mEye = eyeMaterial(curved);
   const eyeU = mEye.userData.eye;
-  const micParams = { color: FABRIC.micBody, roughness: 0.42, metalness: 0.35 };
-  const mMic = curved ? W.std(micParams) : new THREE.MeshStandardMaterial(micParams);
   const mesh = (geo, parent, name, material = mat) => {
     const o = new THREE.Mesh(geo, material);
     o.name = name;
@@ -332,9 +330,9 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   const mic = new THREE.Group();
   mic.name = 'mic';
   mic.rotation.z = -Math.PI / 2;
+  mic.rotateY(1.95); // das LIVE-Logo zeigt in der Standpose nach vorn
   mic.position.set(0.004, -0.004, 0.01);
   mesh(G.micFoam, mic, 'micFoam');
-  mesh(G.micBody, mic, 'micBody', mMic);
   armR.userData.hand.add(mic);
   // Bananensaft in der Fensterhand (raiseBottle): erst beim ersten Prost gebaut, zu sehen nur, solange die Hand dabei
   // oben ist
@@ -351,6 +349,7 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   const eyesMesh = mesh(G.eyes, head, 'eyes', mEye);
   const stache = mesh(G.stache, head, 'stache');
   const jaw = mesh(G.jaw, head, 'jaw');
+  jaw.position.set(HEAD_C[0] + JAW_C[0], HEAD_C[1] + JAW_C[1], HEAD_C[2] + JAW_C[2]);
   // Lider: je Auge ein gestauchter Augenraum, darin drehen Ober- und Unterlid um die Querachse; dazu je eine Braue
   const lids = [];
   const brows = [];
@@ -441,9 +440,10 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   const eyeFrom = V();
   const invHead = new THREE.Matrix4();
   const applyFace = (f, look) => {
-    head.position.set(NECK[0], NECK[1] + 0.0012 * f.breath, NECK[2]);
-    // Kinn nicht zu tief (der Kinnbart liegt auf der Brust) und nicht über die Schulter
     head.rotation.set(clamp(f.pitch, -0.3, 0.12), clamp(f.yaw, -0.75, 0.75), f.roll);
+    // Beim Nicken über der Schulter etwas Platz für den Kragen der Warnweste lassen.
+    const kragen = 0.18 * Math.max(0, head.rotation.x + 0.03) * smooth(0.08, 0.4, Math.abs(head.rotation.y));
+    head.position.set(NECK[0], NECK[1] + 0.0012 * f.breath + kragen, NECK[2]);
     head.updateMatrix();
     // Atmen: die Brust hebt und weitet sich kaum merklich (die Weste mit)
     torso.scale.set(1 + 0.004 * f.breath, 1, 1 + 0.008 * f.breath);
@@ -477,8 +477,7 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
     const pout = clamp(-f.smile / STACHE_POUT, 0, 1.1);
     stache.morphTargetInfluences[0] = jaw.morphTargetInfluences[0] = smile;
     stache.morphTargetInfluences[1] = jaw.morphTargetInfluences[1] = pout;
-    // Mund auf: der Unterkiefer gleitet nach unten und etwas nach vorn (an der Brust entlang)
-    jaw.position.set(HEAD_C[0] + JAW_C[0], HEAD_C[1] + JAW_C[1] - 0.09 * f.jaw, HEAD_C[2] + JAW_C[2] + 0.045 * f.jaw);
+    jaw.morphTargetInfluences[2] = clamp(f.jaw / 0.26, 0, 1);
   };
 
   const api = {
