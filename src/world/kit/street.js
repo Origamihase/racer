@@ -738,6 +738,30 @@ prop('bench', 'seat', (b) => {
   bench(b, 0, 0, 0, 0);
   return { w: 2.0, d: 0.7, h: 0.95, fleck: [2.3, 1.05] };
 });
+// Beim Bänkezählen in Berlin fragte der Chat nach dem Sofa hinten links (21.01.2017, sczCF5oOubM?t=5018).
+// Sitzhöhe und Grundfläche der Holzbank, zwei Polster und eine geknöpfte Lehne.
+prop('benchSofa', 'seat', (b) => {
+  const { F } = b;
+  const nah = b.lod === 0;
+  const stoff = mix(PAL.red, PAL.marine, 0.24);
+  const kissen = mix(stoff, 0xffbaa1, 0.18);
+  function polsterTeil(x, y, z, w, h, d, r, farbe) {
+    if (!nah) return F.box(x, y, z, w, h, d, farbe);
+    F.rbox(x, y, z, w, h, d, r, farbe, {
+      prof: [[0.035, 0], [0, 0.04], [0, h - 0.045], [0.035, h]], ks: [0.72, 0.92, 1, 1.08], seg: 2, bottom: true,
+    });
+  }
+  // Unter den Knien endet das Polster 15 cm vor der Hüfte. Die Füße haben darunter Platz zum Baumeln.
+  polsterTeil(0, 0.12, -0.11, 1.94, 0.22, 0.46, 0.08, stoff);
+  polsterTeil(0, 0.3, -0.27, 1.86, 0.65, 0.155, 0.07, stoff);
+  for (const s of [-1, 1]) {
+    polsterTeil(s * 0.875, 0.26, -0.064, 0.245, 0.415, 0.48, 0.115, stoff);
+    polsterTeil(s * 0.38, 0.325, -0.025, 0.755, 0.15, 0.35, 0.06, kissen);
+    for (const z of [-0.25, 0.055]) F.box(s * 0.83, 0, z, 0.1, 0.14, 0.1, PAL.walnut);
+    if (nah) for (const x of [0.18, 0.54]) F.ball(s * x, 0.73, -0.19, 0.024, PAL.brass, { ws: 6, hs: 4, sz: 0.4 });
+  }
+  return { w: 2.0, d: 0.7, h: 0.95, fleck: [2.3, 1.05] };
+});
 prop('benchPark', 'seat', (b) => {
   const { F } = b;
   const w = 1.8;
