@@ -1046,7 +1046,7 @@ export function* planOrt(place, opts = {}) {
       const bank = add('bench', xb + 0.9, top, -(isl.u + sg * 3.4), toRoad(-1));
       const kuebel = add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
       if (sg > 0 && opts.andenken === 'benchSofa') andenken = bank;
-      if (sg > 0 && opts.andenken === 'schirmstaender') andenken = kuebel;
+      if (sg > 0 && (opts.andenken === 'schirmstaender' || opts.andenken === 'platzkatze')) andenken = kuebel;
       add(tree(pick(rnd, ['streetTree', 'streetTree2'])), xb + 2.8, top, -(isl.u + sg * (isl.r + 20)), rnd() * 6);
     }
     if (people) {
