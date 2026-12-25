@@ -29,6 +29,12 @@ import { amStueck, inHuelle } from '../../util.js';
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
 export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, ownKind, hashKey, isModellstadt };
 
+// Freie Platzseite links der Brunneninsel. Die rechte Seite mit Laden, Markt und Wahrzeichen bleibt stehen.
+const OFFEN = new Set([
+  'Hamburg', 'Rostock', 'Konstanz', 'Kreuzlingen', 'Genf', 'Bergen', 'Stavanger',
+  'Göteborg', 'Oslo', 'Helsinki', 'Hirtshals', 'Hellesylt', 'Binz', 'Hannover',
+]);
+
 export const STREET = {
   lane: 9.0, // eigene Spur
   other: 5.75, // Gegenspur
@@ -1961,6 +1967,17 @@ export function* planOrt(place, opts = {}) {
     }));
   }
 
+  // Erst jetzt die zurückgesetzte Zeile am Platz öffnen. Die Würfe für die Häuser, die anschließenden
+  // Zeilen, die Bänke und das Leben auf dem Platz bleiben gleich. Die Sichtlücke hält auch die hinteren
+  // Reihen, Gassen und Höfe aus dem Wasser bzw. dem Garten (platzseite.js).
+  if (isl && OFFEN.has(place.key)) {
+    const x = isl.kerb(isl.u) - lineD;
+    plan.platzseite = { key: place.key, x, u: isl.u, halb: (isl.u1 - isl.u0) / 2 };
+    plan.items = plan.items.filter((it) => Math.abs(it.x - x) > 0.01 || Math.abs(-it.z - isl.u) > plan.platzseite.halb || !HOUSE_KINDS.has(infoOf(it.name).kind));
+    views.push({ side: -1, u0: isl.u0, u1: isl.u1 });
+    yield;
+  }
+
   // --- 5b. Stadttiefe (Stylized 3D, Paket B9b): zweite und stellenweise dritte Häuserreihe, Lücken hinter Parks und
   // Plätzen geschlossen, Querstraßen-Stummel, Höfe und Gärten (planTiefe unten)
   // (stumm, city.js: Bausteine, die erst die Stadttiefe braucht, ziehen beim Bau nicht aus der Zufallsfolge des Spiels)
@@ -2071,19 +2088,43 @@ export function* planOrt(place, opts = {}) {
     });
     yield;
   }
-  // Rechts hinter dem Hauptplatz schaut die örtlich rechte Hauswand zum Platz.
-  // Erst nach allen Freihaltungen das erste Haus der Straßenzeile wählen. Hinterhäuser,
-  // freistehende Häuser und Großstadtecken haben keine eigene Platzfassung.
-  if (opts.has) {
-    let erstes;
+  // An einem offenen Platz sieht man die Giebel der nächsten hinteren Häuserreihen.
+  // Nur diese bekommen Seitenfenster, bei unverändertem Grundriss und Farbton.
+  if (plan.platzseite && opts.has) {
+    const { x, u, halb } = plan.platzseite;
     for (const it of plan.items) {
-      if (it.tiefe || it.x !== sx(1, lineD) || it.ry !== toRoad(1) || -it.z <= sq.u1) continue;
-      if ((!erstes || it.z > erstes.z) && HOUSE_KINDS.has(infoRest(it.name).kind)) erstes = it;
-    }
-    if (erstes && opts.has(erstes.name + '-platz') && -erstes.z - infoRest(erstes.name).w / 2 - sq.u1 < 14) {
-      erstes.name += '-platz';
-      stumm(() => infoOf(erstes.name));
+      if (!it.tiefe || it.x >= x) continue;
+      // Hinter der ersten Reihe wird der sichtbare Streifen breiter. Bis zu einem
+      // Blickwinkel von 45 Grad zählt die Entfernung zur hinteren Kante des Hauses.
+      const blick = Math.max(13, x - it.x + 2 * it.fp.hd);
+      if (Math.abs(it.z + u) - it.fp.hw >= halb + blick || !opts.has(it.name + '-ufer')) continue;
+      it.name += '-ufer';
+      stumm(() => infoOf(it.name));
       yield;
+    }
+  }
+  // Jeweils die erste freie Wand der Zeile zum Platz. Links hinter dem Wasser
+  // zeigt die örtlich linke Seite zum Fahrer, am Hauptplatz die rechte.
+  if (opts.has) {
+    const stirnwand = (seite, kante, richtung, ende) => {
+      let erstes;
+      let nah = Infinity;
+      for (const it of plan.items) {
+        if (it.tiefe || it.x !== sx(seite, lineD) || it.ry !== toRoad(seite)) continue;
+        const abstand = richtung * (-it.z - kante);
+        if (abstand <= 0 || abstand >= nah || !HOUSE_KINDS.has(infoRest(it.name).kind)) continue;
+        erstes = it;
+        nah = abstand;
+      }
+      if (!erstes || !opts.has(erstes.name + ende) || nah - infoRest(erstes.name).w / 2 >= 14) return;
+      erstes.name += ende;
+      stumm(() => infoOf(erstes.name));
+      return true;
+    };
+    if (stirnwand(1, sq.u1, 1, '-platz')) yield;
+    if (plan.platzseite) {
+      if (stirnwand(-1, isl.u1, 1, '-kai')) yield;
+      if (stirnwand(-1, isl.u0, -1, '-platz')) yield;
     }
   }
   // Erst nach dem Freiräumen austauschen. So weichen auch die Andenken einem Vorbau mit der Bank oder dem Kübel aus.

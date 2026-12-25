@@ -109,7 +109,7 @@ const city = createCityKit(W);
 // grossstadt-test), die ihrer Vorstädte (siedlung.js und siedlung-haus.js; Budget in vorstadt-test) und die am Flussufer
 // (uferhaus.js, nah und fern dieselbe Form; Budget in stadtufer-test). Für jede freie Platzwand gilt unten
 // ein eigenes Budget gegenüber genau demselben Haus in der geschlossenen Zeile.
-const nachB8 = (name) => name.endsWith('-platz') || /^(hinter|hoch)/.test(name) || /-gross(-eck[rl])?$/.test(name) || name in SIEDLUNG || name in SIEDLUNGSHAEUSER || name in UFERHAEUSER;
+const nachB8 = (name) => /-(platz|kai)$/.test(name) || /^(hinter|hoch)/.test(name) || /-gross(-eck[rl])?$/.test(name) || name in SIEDLUNG || name in SIEDLUNGSHAEUSER || name in UFERHAEUSER;
 const je = {};
 let varianten = 0;
 let maxNah = 0;
@@ -123,8 +123,9 @@ for (const name of city.town.list()) {
   const kante = Math.max(ueberDieKante(nah, city.info(name).w), ueberDieKante(fern, city.info(name).w));
   // (am Wartehäuschen gehört der Mast mit dem Haltestellenschild daneben, am Eckhaus einer Großstadt der Eckturm)
   ok(kante < (/-eck[rl]$/.test(name) ? 0.9 : 0.02) || name === 'busShelter', `${name}: ein Fassadenteil (Fensterladen?) steht ${(kante * 100).toFixed(0)} cm über die Hauskante`);
-  if (name.endsWith('-platz')) {
-    const basis = name.slice(0, -6);
+  if (/-(platz|kai)$/.test(name)) {
+    const basis = name.replace(/-(platz|kai)$/, '');
+    const seite = name.endsWith('-kai') ? -1 : 1;
     const alt = city.town.geo(basis);
     const mehr = tris(nah) - tris(alt);
     const altFern = city.town.geo(basis, true);
@@ -133,8 +134,8 @@ for (const name of city.town.list()) {
     maxNah = Math.max(maxNah, mehr);
     maxFern = Math.max(maxFern, weit);
     for (const k of TEILE) ok((!nah[k] || alt[k]) && (!fern[k] || altFern[k]), `${name}: zusätzliches Netz ${k}`);
-    const a = platzfenster(nah);
-    const b = platzfenster(fern);
+    const a = platzfenster(nah, seite);
+    const b = platzfenster(fern, seite);
     ok(a.glas >= 4 && b.glas >= 4 && a.an === b.an, `${name}: Fenster oder Licht fehlen an der Platzwand`);
     ok(mehr <= 600 && weit <= 60, `${name}: Platzwand kostet ${mehr} nah und ${weit} fern`);
     for (const mass of ['w', 'd', 'h', 'eaves']) ok(alt.info[mass] === nah.info[mass], `${name}: ${mass} hat sich geändert`);
@@ -180,14 +181,14 @@ if (r.ecken) zeilen.push(`Ortsstück aus 60 Bausteinen ${r.ecken[0]} → ${r.eck
 // Vom Hauptplatz aus sieht man die rechte Hausseite des nächsten Hauses der Zeile.
 // Aus den Dreiecken der tatsächlich gewählten Fassung lesen, ob es dort große Scheiben gibt
 // und ob dieselben Fenster auch nach dem Wechsel zur Fernform leuchten.
-function platzfenster(g) {
+function platzfenster(g, seite = 1) {
   const x = g.info.w / 2;
   const P = g.gloss?.attributes.position;
   const U = g.gloss?.attributes.uv;
   const an = [];
   let glas = 0;
   for (let i = 0; i < (P?.count ?? 0); i += 3) {
-    const dx = P.getX(i) - x;
+    const dx = seite * P.getX(i) - x;
     if (dx < 0.005 || dx > 0.15 || Math.abs(P.getX(i + 1) - P.getX(i)) > 1e-4 || Math.abs(P.getX(i + 2) - P.getX(i)) > 1e-4) continue;
     const z = [0, 1, 2].map((j) => P.getZ(i + j));
     const y = [0, 1, 2].map((j) => P.getY(i + j));
@@ -213,7 +214,15 @@ function platzfenster(g) {
     const haus = zeile[0];
     ok(haus, p.name + ' ohne erstes Haus nach dem Platz');
     if (!haus) continue;
-    for (const it of plan.items) if (it.name.endsWith('-platz')) ok(it === haus, p.name + ': Platzwand in der geschlossenen Zeile');
+    const ufer = plan.platzseite;
+    const links = ufer && plan.items.filter((it) => !it.tiefe && Math.abs(it.x - STREET.curbL + STREET.pave) < 0.1 && it.ry === Math.PI / 2
+      && ['village', 'shop', 'town', 'city'].includes(city.info(it.name).kind)).sort((a, b) => b.z - a.z);
+    const davor = links?.findLast((i) => -i.z < ufer.u - ufer.halb);
+    const danach = links?.find((i) => -i.z > ufer.u + ufer.halb);
+    for (const it of plan.items) {
+      if (it.name.endsWith('-platz')) ok(it === haus || it === davor, p.name + ': Platzwand in der geschlossenen Zeile');
+      if (it.name.endsWith('-kai')) ok(it === danach, p.name + ': Kaiwand in der geschlossenen Zeile');
+    }
     // Auch bei freistehenden Häusern und Großstadtecken die tatsächliche Seitenwand prüfen.
     waende++;
     const nah = platzfenster(city.town.geo(haus.name));

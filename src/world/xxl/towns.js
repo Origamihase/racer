@@ -569,6 +569,9 @@ export class Towns {
         g.update(t, -d0, this.kamera && augeIn(g, this.kamera, this.spiegel));
         it.famila?.update(t, -d0);
       }
+      // Auch die offene Platzseite reicht im Nachbarzweig weit über den Ort hinaus,
+      // an der Ostsee 370 m. Ufer und Boot immer gemeinsam ein- und ausblenden.
+      if (g.platzseite) g.platzseite.visible = it.path === cur;
       if (g.river) {
         g.river.visible = it.path === cur;
         if (g.river.visible && g.visible) this.riverBand(g, it.plan.river, d0);

@@ -13,6 +13,7 @@ import { createPeopleKit, FANS, WALTE, filmt } from './people.js';
 import { createLandmarkKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
+import { platzseite } from './platzseite.js';
 import { createTerminalKit, buildTerminalGround } from './terminal.js';
 import { createModellstadtKit } from './modellstadt-bauten.js';
 import { modellstadtLeben } from './modellstadt-leben.js';
@@ -493,6 +494,14 @@ export function createCityKit(F, { bend = null } = {}) {
         farJobs.push(() => {
           root.river = buildRiver(core, plan.river, plan.riverside);
           root.add(root.river);
+        });
+      }
+      if (plan.platzseite) {
+        farJobs.push(function* () {
+          const seite = yield* inHuelle(ohneWurf, platzseite(core, plan.platzseite, winter));
+          padBounds(seite);
+          root.platzseite = seite;
+          root.add(seite);
         });
       }
       const cx = (STREET.curbL + STREET.curbR) / 2;
