@@ -492,7 +492,7 @@ export class Marktkauf {
 
   /**
    * Das Menü für die Tafel am Rand (ui/kauftafel.js), sonst null: vom ersten Meter des Einparkens, bis Mini Adam am Tresen
-   * steht. anteil: Prozente der Stimmen, null: Noch hat niemand abgestimmt. rest: Sekunden, bis die markierte Ware gilt.
+   * steht. stand: Prozente je Ware, null: Noch hat niemand abgestimmt. rest: Sekunden, bis die markierte Ware gilt.
    */
   tafel() {
     const R = this.run;
