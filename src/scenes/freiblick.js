@@ -1,9 +1,16 @@
 // Die Kamera einer Szene mit Tafel am Rand: am Kaugummiautomaten (kaugummi.js) und beim Mitleidskauf (marktkauf.js).
 import * as THREE from 'three';
-import { tafelFrei } from '../ui/sicht.js';
+import { portrait, tafelFrei } from '../ui/sicht.js';
 import { m } from './context.js';
 
 const { RAD2DEG } = THREE.MathUtils;
+
+/** Lässt die Tafel nur ein schmales Feld frei, wie auf dem Handy hochkant (sie steht unten) und quer (sie nimmt das halbe Bild)? */
+export function engesFeld() {
+  const [W, H] = [window.innerWidth, window.innerHeight];
+  const F = tafelFrei(W, H);
+  return portrait(W, H) || F.right - F.left < F.bottom - F.top;
+}
 
 /**
  * Nach camera.lookAt: den Bildwinkel fov (Grad hoch) und quer (so viele Grad mindestens breit) stellen und die Kamera so drehen,

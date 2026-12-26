@@ -30,8 +30,7 @@ import { SPIEGEL } from '../map/linksverkehr.js';
 import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
-import { insFreie } from './freiblick.js';
-import { portrait } from '../ui/sicht.js';
+import { engesFeld, insFreie } from './freiblick.js';
 
 /**
  * Kameras im Rahmen der Hütte (Ursprung: ihre Mitte am Boden, +z von der Front weg zum heranfahrenden Wagen, der Wagen
@@ -52,9 +51,9 @@ export const MK_SHOTS = {
   seite: { pos: [-2.4, 1.7, 5.6], look: [0.35, 1.45, 0.6], fov: 48, quer: 42, hin: [0.25, 0, -0.45] },
   adam: { pos: [0.12, 1.66, 0.38], look: [0, 1.38, 1.62], fov: 44, quer: 42, hin: [-0.05, 0, 0.12] },
   auswahl: { pos: [0.05, 1.94, 0.18], look: [0, 1.33, 1.3], fov: 53, quer: 44, hin: [-0.03, -0.02, 0.05], breiter: 48 },
-  // (hochkant bleibt über dem Menü nur ein Streifen: Von weiter hinten passen Augen und Waren hinein. Die Kamera steht dann
-  // seitlich hinter dem am Stand, gegenschuss)
-  auswahlHoch: { pos: [0.78, 1.95, -0.58], look: [0, 1.33, 1.35], fov: 60, quer: 36, hin: [0, 0, 0.06], breiter: 24 },
+  // (auf dem Handy bleibt neben dem Menü nur ein schmales Feld, engesFeld: Von weiter hinten passen Augen und Waren hinein. Die
+  // Kamera steht dann seitlich hinter dem am Stand, wie bei gegen)
+  auswahlEng: { pos: [0.78, 1.95, -0.58], look: [0, 1.33, 1.35], fov: 60, quer: 40, hin: [0, 0, 0.06], breiter: 30 },
   kasse: { pos: [0.105, 1.86, 0.56], look: [0, 1.275, 1.42], fov: 51, quer: 42, hin: [-0.025, 0, 0.035] },
   stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
   gegen: { pos: [0.8, 1.62, -0.7], look: [0, 1.45, 0], fov: 44, quer: 44, hin: [0, 0, 0.05] },
@@ -254,12 +253,19 @@ function auslegen(r) {
   }
 }
 
+/** Wo die Kamera steht, wenn Mini Adam aussucht (Einstellung s): [x, y, z], x ab ihm. */
+function auswahlVon(r, s) {
+  const wirt = r.wirt - r.adam.root.position.x;
+  const x = s === MK_SHOTS.auswahlEng ? wirt + (wirt < -0.08 ? 1 : -1) * s.pos[0] : r.versatz * MK_AUSLAGE.neben + s.pos[0];
+  return [x, s.pos[1], s.pos[2]];
+}
+
 /** Wohin er beim Aussuchen sieht: beim Fragen in die Kamera, sonst auf die markierte Ware oder auf eine nach der anderen. */
 function musternd(r, tp, fragt) {
   const { x } = r.adam.root.position;
   if (fragt) {
-    const { pos } = MK_SHOTS.auswahl;
-    return schau([-pos[0] - r.versatz * MK_AUSLAGE.neben, pos[1] - MK_STAND.hoch, MK_STAND.z - pos[2]], 0.3);
+    const [px, py, pz] = auswahlVon(r, engesFeld() ? MK_SHOTS.auswahlEng : MK_SHOTS.auswahl);
+    return schau([-px, py - MK_STAND.hoch, MK_STAND.z - pz], 0.3);
   }
   const a = r.auslage[markiert(r.run.wahl) ?? Math.floor(tp / MK_AUSLAGE.blick) % r.auslage.length];
   schau([x - a.x, MK_STAND.tresen + 0.08 - MK_STAND.hoch, MK_STAND.z - a.z], 0.3);
@@ -329,7 +335,7 @@ function kamera(name, dauer) {
     r.shotT = m.game.t;
   }
   const waehlt = name === 'auswahl';
-  const s = MK_SHOTS[name === 'ding' && r.run.szene.ding === 'wuerfel' ? 'wuerfel' : waehlt && portrait(window.innerWidth, window.innerHeight) ? 'auswahlHoch' : name];
+  const s = MK_SHOTS[name === 'ding' && r.run.szene.ding === 'wuerfel' ? 'wuerfel' : waehlt && engesFeld() ? 'auswahlEng' : name];
   const k = smoothstep(0, dauer, m.game.t - r.shotT);
   const x = r.adam.root.position.x;
   r.rahmen.updateWorldMatrix(true, false);
@@ -344,10 +350,10 @@ function kamera(name, dauer) {
     const g = gegenschuss(r.wirt - x, halbeBreite());
     ort(m.camera.position, g.x, s.pos[1], s.pos[2] + heran);
     m.camera.lookAt(ort(L, g.x + 2 * Math.sin(g.blick), s.look[1], s.pos[2] + heran + 2 * Math.cos(g.blick)));
-  } else if (s === MK_SHOTS.auswahlHoch) {
-    const wirt = r.wirt - x;
-    ort(m.camera.position, wirt + (wirt < -0.08 ? 1 : -1) * s.pos[0], s.pos[1], s.pos[2] + s.hin[2] * k);
-    m.camera.lookAt(ort(L, r.versatz * 0.8, s.look[1], s.look[2]));
+  } else if (s === MK_SHOTS.auswahlEng) {
+    const [px, py, pz] = auswahlVon(r, s);
+    ort(m.camera.position, px, py, pz + s.hin[2] * k);
+    m.camera.lookAt(ort(L, r.versatz * 0.95, s.look[1], s.look[2]));
   } else {
     // (liegen die Waren neben ihm, schaut sie auf eine Stelle zwischen ihm und ihnen, und ihr Bild wird breiter)
     const neben = waehlt ? r.versatz * MK_AUSLAGE.neben : 0;

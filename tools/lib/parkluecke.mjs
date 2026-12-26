@@ -2,6 +2,7 @@
 // tools/platzladen-test.mjs (im Laden). Ein Spiel nur für den Einkauf (spiel), die Fahrt in die Lücke und wieder hinaus
 // (rangiert), ein ganzer Einkauf mit der echten Sprachausgabe (einkauf) und das Bild der Szene: was jede Kamera sieht
 // (bilderAm) und was Mini Adam dabei in den Händen hat (bildFuerBild). ok(bedingung, meldung) kommt vom Prüfstand.
+import { readFileSync } from 'node:fs';
 import { installDom } from './fakedom.mjs';
 
 installDom();
@@ -15,6 +16,8 @@ const { Marktkauf, AUSPACKEN, KAUF, KAUF_TEXT, PARK, doppelt } = await import('.
 const { Studio } = await import('../../src/game/studio.js');
 const { StreamGags, MARKT } = await import('../../src/game/gags.js');
 const { LAEDEN, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR } = await import('../../src/data-funde.js');
+const { LADEN_SZENE } = await import('../../src/data-platzladen.js');
+const { MARKT_SZENE } = await import('../../src/data-weihnachtsmarkt.js');
 const { VOICES } = await import('../../src/data.js');
 const { estimateSpeech, Speech } = await import('../../src/speech.js');
 const { ausfuehren, aktion } = await import('../../src/game/aktion.js');
@@ -29,6 +32,8 @@ const { haltVon } = await import('../../src/models/mitbringsel.js');
 const { EYE_C, EYE_R, HEAD_C, STACHE_C } = await import('../../src/models/adamSculpt.js');
 const { flaechen } = await import('./ebenen.mjs');
 const { strahl } = await import('./stehwagen.mjs');
+/** Wie breit jedes Mitbringsel ist (tools/mitbringsel-bilder.mjs): MASS[ding][1], in Millimetern. */
+const MASS = JSON.parse(readFileSync(new URL('./mitbringsel-mass.json', import.meta.url), 'utf8'));
 
 export const city = createCityKit(W);
 /** Die Ortsdurchfahrt durch den Ort p (places[…]), oder der Ort als Startort: Der Wagen steht mitten darin. */
@@ -369,12 +374,19 @@ const wirtIn = (plan) => {
  * Beginnt die Szene in der Bucht von sec (Wagen bei s), mit dem Einkauf was (inhalt: in der Scambetrugstüte) und den Menschen
  * leben (kit/leben.js).
  */
-export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = null } = {}) {
+export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = null, breit = false } = {}) {
   const S = spiel([sec], () => plan);
   const M = S.g.markt;
   S.trip.s = s;
   S.g.player.x = 9;
   if (was) M.angebot = () => [was];
+  if (breit) {
+    // (die drei breitesten Waren, die es hier gibt: Kommen sie frei ins Bild, dann auch alle anderen)
+    const [angebot, szenen] = [M.angebot.bind(M), M.laden(sec) === MARKT ? MARKT_SZENE : LADEN_SZENE];
+    const breite = (e) => MASS[szenen[e.t].ding][1];
+    M.angebot = (q) => angebot(q).sort((a, b) => breite(b) - breite(a)).slice(0, 3);
+    M.wahl.rnd = () => 0.1;
+  }
   if (inhalt) M.tuete.drin = () => inhalt;
   S.step(0.1);
   druck(S);
@@ -463,7 +475,7 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
   // (das Schild hängt über den Dächern)
   const steht = plan.items.filter((it) => it !== wirt && !BODEN.test(it.name) && !it.name.startsWith('xmasSchild') && !(it.x === huette.x && it.z === huette.z) && it.fp.h > STREET.top + 0.3);
   for (const s of plaetze) {
-    const { S, M, gruppe, bild } = beginne(ok, sec, plan, s);
+    const { S, M, gruppe, bild } = beginne(ok, sec, plan, s, { breit: true });
     const zumWirt = new Vector3(wirt.x, STREET.top + 0.13 + 1.42, wirt.z).applyMatrix4(gruppe.matrixWorld);
     const verkauft = gruppe.leben.userData.leute[1];
     /** Steht zwischen der Kamera (auge, Ort) und p (Welt) etwas im Weg? */
