@@ -230,7 +230,7 @@ export function astZiele(list, n = 3, x = 0, z = 0) {
 
 /** Kugelbäumchen: kurzer Stamm, runde Krone aus sieben Büscheln. r = Kronenradius, h = Gesamthöhe. */
 export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {}) {
-  if (new URLSearchParams(location.search).get('muster')==='winter') {
+  if (new URLSearchParams(globalThis.location?.search).get('muster')==='winter') {
     baumStamm(b,x,y,z,h*.62,{r:.15});
     b.organisch(()=>{
       for(let j=0;j<10;j++){

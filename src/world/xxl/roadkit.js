@@ -554,13 +554,14 @@ export class RoadMaterials {
     this.solid = W.std({ vertexColors: true, roughness: 0.6, metalness: 0.1 });
     // Äcker (fieldplan.js): Farbe der Feldfrucht je Ecke, Reihen aus der Textur
     this.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
-    const entwurf=new URLSearchParams(location.search).get('muster');
+    const entwurf=new URLSearchParams(globalThis.location?.search).get('muster');
+    this.schnee = entwurf === 'winter';
     if(entwurf && entwurf!=='sommer'){
       const orig=this.field.onBeforeCompile;
       this.field.onBeforeCompile=(sh,r)=>{
         orig.call(this.field,sh,r);
         sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-          diffuseColor.rgb = ${entwurf==='winter'?'vec3(.62,.76,.96)':entwurf==='herbst'?'vec3(.23,.129,.048)':'vec3(.148,.318,.053)'} * (.81+diffuseColor.g*${entwurf==='winter'?'.45':'1.1'});
+          diffuseColor.rgb = ${entwurf==='winter'?'vec3(.91,1.04,1.23)':entwurf==='herbst'?'vec3(.23,.129,.048)':'vec3(.148,.318,.053)'} * (.95+diffuseColor.g*${entwurf==='winter'?'.45':'1.1'});
         `);
       };
       this.field.customProgramCacheKey=()=> 'musterfelder';
@@ -947,8 +948,15 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [])
         const xm = xi + side * Math.min(VERGE_KEEP, side * (xo - xi) * 0.4);
         const v = (ss[i] - gBase) / 7;
         const f = fade(ss[i]);
-        const row = [[xi, f], [xm, f], [xo, 1]].map(([x, gnd]) => grass.vert(x, 0, Z[i], 0, 1, 0, (x - O[i]) / 7, v, gnd));
-        if (prev3) for (let k = 0; k < 2; k++) upQuad(grass, prev3[k], prev3[k + 1], row[k + 1], row[k]);
+        const schnee = mats.schnee && sec.kind !== 'stadt' && sec.kind !== 'ab';
+        const s = ss[i];
+        const weich = Math.max(0, Math.min(1,(s-sec.s0)/5,(sec.s1-s)/5,...cuts.map(([a,b])=>Math.max(a-s,s-b)/3)));
+        const k = Math.min(1, Math.abs(xm-xi)/1.35);
+        const hebt = (.14+.045*Math.sin(s*.37+side)+.04*Math.sin(s*1.72))*weich*k;
+        const w = (.89+.10*Math.sin(s*.71-side))*k*side;
+        const reihe = schnee ? [[xi,f,0,0],[xi+.21*w,f,.0,-.16],[xi+.45*w,f,hebt*.84,-.59],[xi+.67*w,f,hebt,.06],[xi+.95*w,f,.55*hebt,.31],[xm,f,0,.03],[xo,1,0,0]] : [[xi,f,0,0],[xm,f,0,0],[xo,1,0,0]];
+        const row=reihe.map(([x,gnd,h,slope])=>grass.vert(x,h,Z[i],side*slope*weich,1,0,(x-O[i])/7,v,gnd));
+        if (prev3) for (let randNr = 0; randNr < row.length-1; randNr++) upQuad(grass, prev3[randNr], prev3[randNr + 1], row[randNr + 1], row[randNr]);
         prev3 = row;
       }
     };

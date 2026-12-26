@@ -1159,7 +1159,7 @@ void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometry
 #define RE_Direct RE_Direct_Weich
 `;
 const W_COLOR = '#include <color_fragment>';
-const entwurf = new URLSearchParams(location.search).get('muster');
+const entwurf = new URLSearchParams(globalThis.location?.search).get('muster');
 const WEICH_FUSS = /* glsl */ `
 #ifdef CW_SUN
   // Die Struktur liegt von drei Seiten auf der Form, jede Fläche nimmt die Seite, zu der sie wirklich schaut (aus den
@@ -1208,7 +1208,7 @@ const WEICH_FUSS = /* glsl */ `
       diffuseColor.rgb *= vec3(.64,.62,.86);
       muN = smoothstep(.06,.68,muNy+maserung*.63);
     }
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.79,.96)*(1.+maserung*.12),muN);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,1.01,1.19)*(1.+maserung*.14),muN);
   }
   ` : entwurf==='herbst' ? `
   if (vCw.x>.78 && abs(vCw.x-.97)>.004 && abs(vCw.x-.94)>.004 && diffuseColor.g>diffuseColor.r*1.15 && diffuseColor.g>diffuseColor.b)

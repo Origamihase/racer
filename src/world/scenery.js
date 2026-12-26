@@ -1,3 +1,4 @@
+import { musterGeo } from './xxl/muster.js';
 // Landschaft entlang der Autobahn: Wälder, Felder, Dörfer, Windräder, Brücken mit Fan-Bannern,
 // Schilderbrücken (ihre Tafeln beschriftet die Welt), Kilometerschilder, Blitzer
 // und Wahrzeichen am Rand (Brunnen für BrunnenTV, Elsa).
@@ -349,6 +350,7 @@ export class Scenery {
 
   /** Netz und Vorrat einer Art (PLAETZE je Abschnitt): Plüsch für die Tiere, der Stoff der Dörfer, sonst Wind oder festes Material. */
   artAnlegen(name, geo) {
+    geo = ohneWurf(() => musterGeo(name, geo));
     const mat = TIERE.includes(name) ? tierStoff() : DORF.includes(name) ? dorfStoff() : null;
     const { plant, fest } = this.stoffe;
     const wiegt = PFLANZEN.includes(name);

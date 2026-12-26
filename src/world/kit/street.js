@@ -974,7 +974,7 @@ function grate(b) {
 const LINDE = [[-0.75, 4.1, 0.3, 1.05, 0.8], [0.8, 4.0, -0.3, 1.05, 0.8], [0.05, 4.25, 0.85, 0.95, 0.8], [0.35, 5.25, -0.45, 1.1, 0.8], [-0.45, 5.35, 0.35, 1.0, 0.8], [0.1, 6.3, 0, 0.85, 0.95], [-0.05, 6.95, 0.05, 0.5, 1.1]];
 prop('treeLinde', 'tree', (b) => {
   grate(b);
-  if(new URLSearchParams(location.search).get('muster')==='winter'){ballTree(b,0,0,0,1.91,7.3);return {w:4,d:4,h:7.3,r:1.91}}
+  if(new URLSearchParams(globalThis.location?.search).get('muster')==='winter'){ballTree(b,0,0,0,1.91,7.3);return {w:4,d:4,h:7.3,r:1.91}}
   const near = b.lod === 0;
   baumStamm(b, 0, 0, 0, 4.7, { r: 0.16, schwung: [0.12, 0.08], aeste: near ? astZiele(LINDE, 3) : [], ab: 0.66 });
   polster(b, near ? LINDE : [[0, 5.0, 0, 1.9, 1.3]], TREE_COL.linde);
@@ -984,7 +984,7 @@ prop('treeLinde', 'tree', (b) => {
 const KASTANIE = [[-0.85, 3.65, 0.35, 1.1, 0.75], [0.85, 3.6, -0.3, 1.1, 0.75], [0.15, 3.75, 0.9, 1.0, 0.75], [-0.1, 3.8, -0.9, 1.0, 0.75], [0.3, 4.75, 0.15, 1.3, 0.72], [-0.3, 5.45, -0.1, 0.8, 0.85]];
 prop('treeKastanie', 'tree', (b) => {
   grate(b);
-  if(new URLSearchParams(location.search).get('muster')==='winter'){ballTree(b,0,0,0,2,6.2);return {w:4,d:4,h:6.2,r:2}}
+  if(new URLSearchParams(globalThis.location?.search).get('muster')==='winter'){ballTree(b,0,0,0,2,6.2);return {w:4,d:4,h:6.2,r:2}}
   const near = b.lod === 0;
   baumStamm(b, 0, 0, 0, 4.2, { r: 0.18, schwung: [-0.1, 0.08], aeste: near ? astZiele(KASTANIE, 4) : [], ab: 0.6 });
   const krone = polster(b, near ? KASTANIE : [[0, 4.2, 0, 2.0, 0.95]], TREE_COL.kastanie);
@@ -1013,7 +1013,7 @@ function rinde(b, mitte, th, r, n, y0, dy, w, hh, cols, da) {
 const PLATANE = [[0.35, 4.6, 0.25, 1.35, 0.8], [-0.85, 4.45, -0.45, 1.1, 0.85], [0.95, 5.0, -0.75, 1.0], [-0.25, 5.45, 0.8, 1.05, 0.8], [0.05, 6.0, -0.1, 0.9]];
 prop('treePlatane', 'tree', (b) => {
   grate(b);
-  if(new URLSearchParams(location.search).get('muster')==='winter'){ballTree(b,0,0,0,2,6.6);return {w:4,d:4,h:6.6,r:2}}
+  if(new URLSearchParams(globalThis.location?.search).get('muster')==='winter'){ballTree(b,0,0,0,2,6.6);return {w:4,d:4,h:6.6,r:2}}
   const near = b.lod === 0;
   const bark = 0xc9bfa8;
   const mitte = baumStamm(b, 0, 0, 0, 5.0, { r: 0.17, col: bark, schwung: [0.16, -0.1], aeste: near ? astZiele(PLATANE, 4) : [], ab: 0.66 });
@@ -1025,7 +1025,7 @@ prop('treePlatane', 'tree', (b) => {
 const KUGEL = [[0, 3.35, 0, 1.15, 0.85], [0.45, 3.7, 0.3, 0.75, 0.9], [-0.5, 3.75, -0.25, 0.75, 0.9], [0.05, 4.15, -0.05, 0.8, 0.9]];
 prop('treeKugel', 'tree', (b) => {
   grate(b);
-  if(new URLSearchParams(location.search).get('muster')==='winter'){ballTree(b,0,0,0,1.34,4.78);return {w:4,d:4,h:4.78,r:1.34}}
+  if(new URLSearchParams(globalThis.location?.search).get('muster')==='winter'){ballTree(b,0,0,0,1.34,4.78);return {w:4,d:4,h:4.78,r:1.34}}
   const near = b.lod === 0;
   baumStamm(b, 0, 0, 0, 3.4, { r: 0.12, schwung: [0.05, 0.03], aeste: near ? astZiele(KUGEL, 2) : [], ab: 0.7 });
   polster(b, near ? KUGEL : [[0, 3.55, 0, 1.3]], TREE_COL.kugel);

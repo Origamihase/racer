@@ -649,16 +649,16 @@ function hazed(geo, haze, sunDir) {
  * Ein Punkt der Hügelketten (Sky.fillRidges) an Stelle v: Lage x, y, z, Farbe r, g, b, Dunst und was dort wächst (Wald,
  * Fels, Schnee, je 0 … 1; siehe hang.js) in welcher Höhe t (0 Fuß … 1 Kamm). Gibt v + 1 zurück.
  */
-const stilMuster=new URLSearchParams(location.search).get('muster');
+const stilMuster=new URLSearchParams(globalThis.location?.search).get('muster');
 function ridgePoint(G, v, x, z, y, r, g, b, hz, wald, fels, schnee, t) {
   const i = v * 3;
   G.P[i] = x;
   G.P[i + 1] = y;
   G.P[i + 2] = z;
   if(stilMuster==='winter'){
-    const k=.48+.58*g;
-    r=r*.26+.64*k;
-    g=g*.24+.78*k;
+    const k=wald>2.9?.32+.94*g:.69+.68*g;
+    r=r*.27+.79*k;
+    g=g*.24+.84*k;
     b=b*.25+.95*k;
   }else if(stilMuster==='herbst'){r+=g*.64;g*=.72;b*=.74;}
   G.C[i] = r;

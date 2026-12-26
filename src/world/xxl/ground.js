@@ -46,9 +46,9 @@ const BLEND_U = {
   uGroundMap: { value: null }, uGroundOff: { value: 0 }, uGroundTint: { value: new THREE.Color(1, 1, 1) }, uBoden: { value: new THREE.Matrix3() },
 };
 export const BODEN = BLEND_U.uBoden.value;
-const tone=new URLSearchParams(location.search).get('muster');
+const tone=new URLSearchParams(globalThis.location?.search).get('muster');
 const GEGEND_GLSL = 'diffuseColor.rgb = uBoden * diffuseColor.rgb;' + (tone==='winter' ?
-  'diffuseColor.rgb=vec3(.62,.78,.97)*(.87+diffuseColor.g*.52);' : tone==='herbst'? 'diffuseColor.rgb=vec3(.85,.78,.38)*diffuseColor.g + diffuseColor.rgb*.35;' : tone==='fruehling' ? 'diffuseColor.rgb*=vec3(1.18,1.31,1.12);' : '');
+  'diffuseColor.rgb=vec3(.907,1.05,1.23)*(.982+diffuseColor.g*.64);' : tone==='herbst'? 'diffuseColor.rgb=vec3(.85,.78,.38)*diffuseColor.g + diffuseColor.rgb*.35;' : tone==='fruehling' ? 'diffuseColor.rgb*=vec3(1.18,1.31,1.12);' : '');
 /**
  * Material auf den Boden überblenden: share ist ein GLSL-Ausdruck (0 = eigenes Gras, 1 = genau der Boden), attr: der
  * Anteil kommt je Ecke aus dem Attribut aGround (sonst aus dem Fragment-Code davor, z. B. road.js zonePatch).

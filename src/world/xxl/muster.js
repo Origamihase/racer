@@ -1,11 +1,12 @@
 // Lokale Modellstudie, ausschließlich für den Musterbogen.
 import * as T from 'three';
+import { NEU } from './baumentwurf.js';
 import { mulberry32 } from '../../util.js';
-import { formWert, RINDE, W, weich } from '../../curve.js';
+import { formWert, RINDE, W, weich, weichheit } from '../../curve.js';
 import { formen } from '../kit/shapes.js';
 import { windGeo } from '../wind.js';
 
-const zeit = new URLSearchParams(location.search).get('muster');
+const zeit = new URLSearchParams(globalThis.location?.search).get('muster');
 const winter = zeit === 'winter', frueh = zeit === 'fruehling', herbst=zeit === 'herbst';
 const V=(x,y,z)=>new T.Vector3(x,y,z), radial=(a,r,h)=>V(Math.sin(a)*r,h,Math.cos(a)*r);
 const grau=new T.Color(0x585352), braun=new T.Color(0x514139);
@@ -16,20 +17,20 @@ function probe(art,detail,nah=false){
   const fuss=birke?.305:buche?.354:obst?.26:schmal?.185:nadel?.17:.31;
   const dick=birke?.163:buche?.310:obst?.216:schmal?.195:.333;
   const pos=[],nor=[],col=[],cw=[],ix=[];
-  const vec=V(), u=V(), v=V(), ax=V();
+  const vec=V(), tangente=V(), bitangente=V(), ax=V();
   const rnd=mulberry32(art.length*101+(birke?213:539)), zuf=mulberry32(9827), rand=mulberry32(31986);
   const anzahl=birke?17:obst?9:schmal?15:nadel?17:12;
-  function punkt(p,n,c,k,weich){
-    pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);col.push(c.r*k,c.g*k,c.b*k);cw.push(formWert(2,weich));
+  function punkt(p,n,c,k,grad){
+    pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);col.push(c.r*k,c.g*k,c.b*k);cw.push(formWert(2,grad));
   }
   function rohr(a,b,ra,rb,c,cb=c,N=4,licht=1){
     const an=pos.length/3;
     ax.subVectors(b,a).normalize();
-    u.copy(Math.abs(ax.z)<.92?V(0,0,1):V(1,0,0)).cross(ax).normalize();
-    v.crossVectors(ax,u);
+    tangente.copy(Math.abs(ax.z)<.92?V(0,0,1):V(1,0,0)).cross(ax).normalize();
+    bitangente.crossVectors(ax,tangente);
     for(let i=0;i<N;i++){
       const w=i*2*Math.PI/N,k=licht*(.92+.15*zuf());
-      vec.copy(u).multiplyScalar(Math.cos(w)).addScaledVector(v,Math.sin(w));
+      vec.copy(tangente).multiplyScalar(Math.cos(w)).addScaledVector(bitangente,Math.sin(w));
       const schnee=winter&&vec.y>.26&&ra>.035 ? Math.min(.95,(vec.y-.26)*1.58)*Math.min(1,ra*11):0;
       const hell=new T.Color(0xe8f1ff);
       punkt(a.clone().addScaledVector(ax,-ra*.20).addScaledVector(vec,ra),vec,schnee?c.clone().lerp(hell,schnee):c,k,RINDE);
@@ -152,14 +153,14 @@ function probe(art,detail,nah=false){
               rohr(y,y.clone().add(radial(aa+.86,.18,extr*.31)),.008,.0037,holz,holz,3);
             }else rohr(start2,u,rr2,.009,holz,holz,3);
             if(!winter&&nah){
-              for(let j=0;j<7;j++){
-                const w=u.clone().lerp(y,wurf()).add(radial(aa+wurf()*6.28,.14*wurf(),wurf()*.20-.10));
-                einzel(w,.047+wurf()*.066,Math.floor(wurf()*5),.85+.22*t);
+              for(let punktNr=0;punktNr<7;punktNr++){
+                const lage=u.clone().lerp(y,wurf()).add(radial(aa+wurf()*6.28,.14*wurf(),wurf()*.20-.10));
+                einzel(lage,.047+wurf()*.066,Math.floor(wurf()*5),.85+.22*t);
               }
             }
             if(!winter&&detail>1&&rand()<.87){
-              const k=(nah?.146:.19)+rand()*.239;
-              blatt(y,k,birke?k*1.85:k*.91,aa,.81+.32*t,Math.floor(rand()*5));
+              const skala=(nah?.146:.19)+rand()*.239;
+              blatt(y,skala,birke?skala*1.85:skala*.91,aa,.81+.32*t,Math.floor(rand()*5));
             }
           }
         }
@@ -182,11 +183,35 @@ function probe(art,detail,nah=false){
 }
 const zeige=new Set(['birke','buche','decid','obst','saeule','laerche','weide','kopfweide']),cache=new Map();
 const entfalle=new Set(['halme','bluete','mais','kraut','ballen','fern','heide','blumen','rosen','beet','kohl','heumandl']);
+const vorlage=art=>(winter||herbst)&&!new URLSearchParams(globalThis.location?.search).has('studie')&&NEU[art+(winter?'Winter':'Herbst')];
+// Vergleichsfahrt: dieselben Sommerformen samt Wind und Rinde bei den
+// übrigen Arten. Die aufwendige Nahansicht ist nur für den Musterbogen.
+function faerben(g, art) {
+  const geo = g.clone();
+  const { position: p, color: c, cwForm: w } = geo.attributes;
+  const [licht, schatten] = (frueh ? [0x9fe450, 0x4ca42c] :
+    art === 'laerche' ? [0xe8c24d, 0xa58432] :
+    art === 'obst' ? [0xe99b40, 0x9c4920] :
+    art.includes('weide') ? [0xbaa940, 0x716622] : [0xce952b, 0x845322]).map(hex => new T.Color(hex));
+  const ton = new T.Color();
+  for (let i = 0; i < p.count; i++) {
+    if (weichheit(w.getX(i)) < 0.5 || c.getY(i) < c.getX(i)) continue;
+    const t = Math.sin(2.17 * p.getX(i) + p.getY(i) + 1.41 * p.getZ(i));
+    ton.copy(schatten).lerp(licht, 0.48 + 0.26 * t);
+    ton.multiplyScalar(Math.min(1.13, 0.38 + 2.45 * c.getY(i)));
+    c.setXYZ(i, ton.r, ton.g, ton.b);
+  }
+  return geo;
+}
 export function musterGeo(art,g){
   if(!(winter||herbst||frueh))return g;
   if(cache.has(art))return cache.get(art);
   let geo=g;
-  if(zeige.has(art)){
+  const f=vorlage(art);
+  if(f)geo=windGeo(formen(f(1),f(2),f(3),f(0)));
+  else if (zeige.has(art) && !winter && !new URLSearchParams(globalThis.location?.search).has('studie')) {
+    geo = faerben(g, art);
+  } else if(zeige.has(art)){
     const fern=probe(art,0);
     geo=windGeo(formen(probe(art,1),fern,fern,probe(art,2)));
   }else if((winter||frueh||herbst)&&entfalle.has(art)&&!(frueh&&art==='beet')){
@@ -194,7 +219,8 @@ export function musterGeo(art,g){
   }
   cache.set(art,geo);return geo;
 }
-window.__nah=art=>{
-  const m=new T.Mesh(probe(art,2,true),weich(W.lambert({vertexColors:true})));
+if (typeof window !== 'undefined' && zeit) window.__nah=art=>{
+  const f=vorlage(art);
+  const m=new T.Mesh(f?f(0):probe(art,2,true),weich(W.lambert({vertexColors:true})));
   m.receiveShadow=m.castShadow=true;m.frustumCulled=false;return m;
 };
