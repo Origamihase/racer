@@ -306,6 +306,8 @@ for (const art of ['an', 'aus', 'warm']) {
     const hintergrund = new THREE.Color(0x74a3ce);
     szene.overrideMaterial = material;
     szene.background = hintergrund;
+    const nebel = new THREE.Fog(0xcedbec, 140, 400);
+    szene.fog = nebel;
     const vorher = {};
     let ziel = vorher;
     let seite = 2;
@@ -328,6 +330,7 @@ for (const art of ['an', 'aus', 'warm']) {
       },
       render() {
         gezeichnet++;
+        ok(!szene.fog, fall + ' übersetzt die Tiefenprogramme für die weite Karte mit Nebel ein zweites Mal');
         ok(!wagen.visible && !this.autoClear && !szene.background && szene.overrideMaterial === far.material, fall + ' zeichnet mit falschen Einstellungen');
         if (sturz && abbruch === 'render') throw fehler;
       },
@@ -335,6 +338,7 @@ for (const art of ['an', 'aus', 'warm']) {
     const lauf = () => art === 'warm' ? far.warm(renderer, szene, wagen) : far.render(renderer, szene, wagen);
     const pruefe = () => {
       ok(ziel === vorher && seite === 2 && stufe === 1, fall + ' lässt das falsche Renderziel aktiv');
+      ok(szene.fog === nebel, fall + ' verliert den Nebel für das nächste Bild');
       ok(renderer.autoClear && szene.background === hintergrund && szene.overrideMaterial === material, fall + ' verstellt die Szene');
       ok(wagen.visible === (art !== 'warm') && !wagen.layers.isEnabled(FAR_LAYER) && far.on === (art === 'an'), fall + ' verstellt Wagen oder Schatten');
     };

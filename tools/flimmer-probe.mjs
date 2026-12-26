@@ -10,14 +10,12 @@
 // So wird gemessen: An einigen Stellen der Reise (Ort, Brunnenplatz, Landstraße, Autobahn, Brücke) fährt der Wagen
 // mit Schritttempo (3 m/s), Bild für Bild (1/60 s, also 5 cm je Bild), und die Probe sieht sich je drei aufeinander
 // folgende Bilder an. Ein Bildpunkt flimmert, wenn er von Bild 1 zu Bild 2 deutlich heller (oder dunkler) wird und zu
-// Bild 3 deutlich zurück, fast auf den alten Wert. Was sich nur bewegt (die Welt zieht vorbei, Autos fahren), ändert
-// einen Bildpunkt in eine Richtung, nicht hin und zurück. Der Verkehr steht still und ist ausgeblendet; gezählt wird
-// der Anteil der Bildpunkte, die flimmern, im Mittel über alle Bildtripel einer Stelle.
-// Gegenprobe im Lauf: Eine Fläche in derselben Ebene wie die Fahrbahn, anders gefärbt (Z-Fighting, wie es ein doppelt
-// gebautes Bauteil hätte), muss die Grenze reißen.
+// Bild 3 deutlich zurück, fast auf den alten Wert. Die Kamera blickt von einer festen Stelle der Straße voraus.
+// Der Verkehr steht still und ist ausgeblendet. Gezählt wird der mittlere Anteil über alle Bildtripel einer Stelle.
+// Gegenprobe im Lauf: Zwei fast deckungsgleiche, verschiedenfarbige Wände vor der Kamera müssen flimmern.
 //
 // Dazu die Schatten der Sonne aus dem Blick des Spielers (Testfahrt 23.12.2026: „jede Menge flimmernder Schatten“). In
-// Schritttempo, von einer Kamera, die nur geradeaus gleitet, war davon nichts zu sehen. Gemessen wird der Schatten allein,
+// Schritttempo, vom festen Blickpunkt aus, war davon nichts zu sehen. Gemessen wird der Schatten allein,
 // dasselbe Bild ohne die beiden Schattenkarten minus das Bild:
 // - Fetzen (an jeder Stelle): der Schatten eines Bildpunkts gegen das Mittel aus vier Bildern, die um einen viertel Bildpunkt
 //   versetzt sind. Weicht er ab, fragt der Bildpunkt die Karte nur an einem Fleck, obwohl er in der Ferne viele Texel
@@ -96,41 +94,46 @@ function flimmern(a, b, c) {
 }
 
 /**
- * Wagen langsam fahren lassen, Bild für Bild; der Verkehr steht und ist weg. Die Kamera schwebt 3 m vor dem Wagen in
- * 1,6 m Höhe und gleitet gleichmäßig mit ihm (Lage und Richtung vom ersten Bild an fest): Sie wackelt nicht mit der
- * Federung, sonst zitterte jede Kante im Bild hin und her und sähe aus wie Flimmern.
+ * Der Wagen fährt langsam auf die Kamera zu. Sie schaut voraus und bleibt 1,6 m über derselben Stelle der Straße,
+ * bis der Wagen auf 3 m herangekommen ist. So zählt das Vorbeiziehen dünner Zweige und Gitter nicht als Flimmern.
+ * Die Schattenproben laufen separat mit der bewegten Kamera des Spiels.
  */
-async function fahrt(s, vorher) {
-  await s.ev(() => {
+async function fahrt(s) {
+  await s.ev((abstand) => {
     const T = __MA.THREE;
     const m = __MA.tesla.root.matrixWorld.elements;
-    const fwd = new T.Vector3(m[8], 0, m[10]).normalize();
-    window.__flimmerBahn = { p: new T.Vector3(m[12], m[13], m[14]), fwd, i: 0 };
+    // Der Wagen steht bei z = 0, mit der Nase Richtung −z. Die Straße rückt schon mit jedem Schritt nach.
+    const fwd = new T.Vector3(-m[8], 0, -m[10]).normalize();
+    window.__flimmerBahn = { p: new T.Vector3(m[12], m[13], m[14]), fwd, s: __MA.game.player.s, abstand, licht: __MA.scenery.bakenZeit?.value };
     __MA.camHook = (c) => {
       const B = window.__flimmerBahn;
-      const o = B.p.clone().addScaledVector(B.fwd, 3 + B.i * 0.05);
+      const strecke = __MA.game.player.s - B.s;
+      const o = B.p.clone().addScaledVector(B.fwd, B.abstand - strecke);
       c.position.set(o.x, o.y + 1.6, o.z);
       c.lookAt(o.x + B.fwd.x * 60, o.y + 0.6, o.z + B.fwd.z * 60);
       c.updateMatrixWorld();
+      if (c.getWorldDirection(new T.Vector3()).z >= 0) throw Error('Flimmer-Probe blickt hinter das Auto');
+      if (B.abstand - strecke < 2.95) throw Error('Flimmerkamera zu nah am Wagen');
     };
-  });
+  }, 3 + BILDER_JE_STELLE * TEMPO / 60);
   const bilder = [];
   for (let i = 0; i < BILDER_JE_STELLE; i++) {
-    await s.ev(([v, f, i]) => {
+    await s.ev((v) => {
       const p = __MA.game.player;
       p.speed = v;
-      window.__flimmerBahn.i = i;
-      if (f) new Function(f)();
       window.__UHR.vor(1000 / 60);
       // (ohne Bild: Gezeichnet wird erst gleich, ohne Verkehr und Tropfen)
       __MA.step(1 / 60, 1 / 60, false);
+      // Nur den Takt der Warnleuchten anhalten. Die Baken und alle Bildpunkte daneben bleiben in der Probe.
+      if (__MA.scenery.bakenZeit) __MA.scenery.bakenZeit.value = window.__flimmerBahn.licht;
       __MA.traffic.group.visible = false;
       __MA.scene.getObjectByName('Regen').visible = false;
-    }, [TEMPO, vorher || null, i]);
+    }, TEMPO);
     bilder.push(await s.bild(1));
   }
   await s.ev(() => {
     __MA.camHook = null;
+    window.__flimmerBahn = null;
   });
   return bilder;
 }
@@ -203,12 +206,13 @@ function schattenmesser() {
   };
   /**
    * 1, wo der Bildpunkt eine durchgehende Fläche zeigt (Boden, Fahrbahn, Planken): Dort bleibt er, wie er ist, wenn alles
-   * verschwindet, was in Stücken steht (Bäume, Büsche, Gras, Blumen, Pfosten, Häuser). farbenOhne: dieses Bild ohne Schatten.
+   * verschwindet, was in Stücken steht (Bäume, Büsche, Gras, Blumen, Pfosten, Häuser, Baken). farbenOhne: dieses Bild ohne Schatten.
    */
   const flaeche = (farbenOhne) => {
     const weg = [];
     __MA.scene.traverse((o) => {
-      if (o.isInstancedMesh && o.visible) weg.push(o);
+      // Auch Baken ziehen vor der Fahrbahn vorbei. Nur in diesem Hilfsbild ausblenden.
+      if (o.visible && (o.isInstancedMesh || o.userData.type?.startsWith('baken:'))) weg.push(o);
     });
     for (const o of weg) o.visible = false;
     const leer = ohneSchatten(farben);
@@ -370,19 +374,20 @@ try {
   );
   ok(ergebnis.length >= 7, `nur ${ergebnis.length} Stellen gemessen`);
 
-  // Gegenprobe: zwei gleich große Wände 0,1 mm hintereinander, rot und blau, 40 m voraus schräg zur Fahrt (Z-Fighting,
-  // wie es ein doppelt gebautes Bauteil hätte)
+  // Gegenprobe: zwei gleich große Wände 0,1 mm hintereinander, gelb und blau, rund 40 m voraus schräg zur Fahrt (Z-Fighting,
+  // wie es ein doppelt gebautes Bauteil hätte). Diese Wände stehen im Bezugssystem des Wagens, fahren also
+  // auf die Kamera zu. Nur so ändern sich ihre Tiefenwerte zwischen den Bildern.
   {
     await s.ev(() => {
       const T = __MA.THREE;
       const m = __MA.tesla.root.matrixWorld.elements;
       const p = new T.Vector3(m[12], m[13], m[14]);
-      const fwd = new T.Vector3(m[8], 0, m[10]).normalize();
+      const fwd = new T.Vector3(-m[8], 0, -m[10]).normalize();
       const g = new T.Group();
       g.name = 'Flimmer-Gegenprobe';
-      for (const [farbe, z] of [[0xd02020, 0], [0x2040d0, 0.0001]]) {
-        const w = new T.Mesh(new T.PlaneGeometry(12, 6), new T.MeshBasicMaterial({ color: farbe, side: T.DoubleSide }));
-        w.position.set(0, 3, z);
+      for (const [farbe, z] of [[0xffce40, 0], [0x13245a, 0.0001]]) {
+        const w = new T.Mesh(new T.PlaneGeometry(18, 8), new T.MeshBasicMaterial({ color: farbe, side: T.DoubleSide }));
+        w.position.set(0, 4, z);
         g.add(w);
       }
       const o = p.clone().addScaledVector(fwd, 43);
@@ -397,7 +402,10 @@ try {
     console.log(`Gegenprobe    Z-Fighting: flimmernd im Mittel ${(r.mittel * 100).toFixed(3)} %`);
     ok(r.mittel > GRENZE * 4, `Gegenprobe: Z-Fighting zweier Wände flimmert nur ${(r.mittel * 100).toFixed(3)} % – die Probe sieht kein Flimmern`);
     if (BILDER) writeFileSync(join(BILDER, 'flimmer-gegenprobe.png'), alsPng(markiert(bilder[bilder.length >> 1], r.haeufig)));
-    await s.ev(() => __MA.scene.remove(window.__flimmerGegen));
+    await s.ev(() => {
+      __MA.scene.remove(window.__flimmerGegen);
+      window.__flimmerGegen = null;
+    });
   }
   for (const f of s.fehler) ok(false, f);
 } finally {

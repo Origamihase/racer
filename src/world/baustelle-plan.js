@@ -85,13 +85,17 @@ export function bauBend(u) {
 export function bakenBetween(u0, u1) {
   const out = [];
   const g = { left: 0, right: 0 };
-  let u = 0;
+  // Über alle Stücke zählen. Ein Neubeginn bei 100 m ließe das Lauflicht dort zurückspringen.
+  const anzahl = Math.ceil(BAU.taper / BAU.gap.bend);
+  let u = 0, nr = 0;
   while (u <= BAU_LEN) {
     if (u >= u0 && u < u1) {
       bauGasse(u, g);
-      out.push({ u, x: g.left - 0.18, side: -1 });
-      if (g.right < BAU.roadRight - 0.15) out.push({ u, x: g.right + 0.18, side: 1 });
+      const phase = u < BAU.taper ? nr / anzahl : (nr % 2) / 2;
+      out.push({ u, x: g.left - 0.18, side: -1, phase });
+      if (g.right < BAU.roadRight - 0.15) out.push({ u, x: g.right + 0.18, side: 1, phase });
     }
+    nr++;
     u += bauBend(u) ? BAU.gap.bend : BAU.gap.straight;
   }
   return out;

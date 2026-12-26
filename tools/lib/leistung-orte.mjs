@@ -31,6 +31,11 @@ export function stelle([name, ort]) {
   __MA.rain(name === 'Regen' ? 1 : 0);
   welt.towns.uhr = g.clock;
   welt.reset(orte[i].node, i);
+  // welt.reset legt eine neue Fahrt an. Kurs und Navi kennen sonst noch den alten Startort.
+  // Wie in xxlStart beides vor dem ersten Sprung verbinden. Das Spiel hält die Referenz auf sein Navi.
+  __MA.course.drive(__MA.course.inst, welt.trip, null);
+  const { nav } = __MA.menus.h.dataFor('karte');
+  Object.assign(nav, new nav.constructor(welt.trip));
   welt.arrival.hold = true;
   p.s = 0;
   p.v = p.speed = 0;

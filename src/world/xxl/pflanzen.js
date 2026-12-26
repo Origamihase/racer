@@ -90,9 +90,10 @@ export function pflanzGeo(name) {
       if (name === 'fern') return windGeo(fernGeo(), { weich: true });
       if (JAHRESFORMEN.includes(name)) {
         const f = LAUB[name], mitte = f(2);
-        // Kahle Bäume werfen den Schatten ihrer Hauptäste. Die feinen Spitzen sind kleiner als
-        // ein Bildpunkt der Schattenkarte. Dieselbe Mittelform bleibt über die ganze Fahrt aktiv.
-        const schatten = WINTER[name] ? mitte : f === bucheHerbst ? bucheHerbst(1, true) : null;
+        // Feste Schattenform für alle Entfernungen. In den runden Winterkronen trägt selbst die
+        // Mittelform dünne Seitenzweige. In der Schattenkarte flimmern sie bei der Fahrt.
+        const rund = name === 'decidWinter' || name === 'obstWinter';
+        const schatten = rund ? f(2, true) : WINTER[name] ? mitte : f === bucheHerbst ? bucheHerbst(1, true) : null;
         return windGeo(formen(f(1), mitte, f(3), f(0), schatten));
       }
       if (ARTEN.includes(name)) return windGeo(baumart(name));

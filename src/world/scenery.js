@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { FAR_LAYER } from './farshadow.js';
 import { windMaterials, WIND_TAKT_Z } from './wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { W } from '../curve.js';
+import { W, sunUniforms } from '../curve.js';
 import { BANNER } from '../data-aufschriften.js';
 import {
   ROAD, signTexture, speedSignTexture, roundRect, grassTexture, fitTextCenter, masonryTexture,
@@ -36,6 +36,48 @@ import { dorfStoff } from './kit/dorfstoff.js';
 import { BACK, LAYER, bodenTon, feldSchnee } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
 import { schriftNeu, schriftTextur } from '../schrift.js';
+
+// Eine gemeinsame Uhr für alle Baustellen. Ein Zyklus hat zwei weiche Übergänge von je 0,1 s.
+const BAKEN_TAKT = 1.2;
+function warnlicht(zeit) {
+  const mat = W.basic({ color: 0xffc21a, transparent: true, depthWrite: false });
+  const vorher = mat.onBeforeCompile, key = mat.customProgramCacheKey;
+  mat.onBeforeCompile = (shader, renderer) => {
+    vorher.call(mat, shader, renderer);
+    shader.uniforms.uBakenZeit = zeit;
+    shader.uniforms.uBakenNacht = sunUniforms.uLampe;
+    shader.vertexShader = /* glsl */ `
+      attribute float bakePhase;
+      uniform float uBakenZeit;
+      varying vec3 vBake;
+      float bakenPegel( float phase ) {
+        float d = abs( mod( uBakenZeit - phase + 0.5, 1.0 ) - 0.5 );
+        return 1.0 - smoothstep( 5.0 / 24.0, 7.0 / 24.0, d );
+      }
+    ` + shader.vertexShader.replace('#include <fog_vertex>', /* glsl */ `
+      #include <fog_vertex>
+      vBake.xy = abs( normal.z ) > 0.99 ? uv * 2.0 - 1.0 : vec2( 0.0 );
+      vBake.z = bakenPegel( bakePhase );
+      #ifdef USE_FOG
+        // Das Licht ist im Dunst früher zu sehen als die Tafel. Den Rückblick begrenzt weiter vFogBack.
+        vFogDepth *= mix( 1.0, 0.5, vBake.z );
+      #endif
+    `);
+    shader.fragmentShader = /* glsl */ `
+      uniform float uBakenNacht;
+      varying vec3 vBake;
+      vec4 bakenLicht( vec2 ort, float an ) {
+        float r = length( ort );
+        float linse = 1.0 - smoothstep( 0.38, 0.42, r );
+        float schein = 0.42 * uBakenNacht * an * ( 1.0 - smoothstep( 0.38, 0.95, r ) );
+        vec3 licht = mix( vec3( 0.24, 0.15, 0.20 ), vec3( 1.5, 1.36, 1.0 ), an );
+        return vec4( licht, mix( schein, 1.0, linse ) );
+      }
+    ` + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor *= bakenLicht( vBake.xy, vBake.z );');
+  };
+  mat.customProgramCacheKey = () => key.call(mat) + '|warnlicht';
+  return mat;
+}
 
 export const SEG = 100;
 // Äcker neben der Autobahn (XXL, wo die Karte Ackerland zeigt): Felder in Zellen längs der Strecke (Länge FC.len mit
@@ -275,6 +317,7 @@ export class Scenery {
     this.animated = new Set();
     this.texCache = new Map();
     this.time = 0;
+    this.bakenZeit = { value: 0 };
     this.mats = {
       concrete: W.std({ color: 0xbdb9ae, roughness: 0.92 }),
       concreteDark: W.std({ color: 0x8f8c84, roughness: 0.95 }),
@@ -527,6 +570,7 @@ export class Scenery {
   update(s, dt) {
     this.updating = true;
     this.time += dt;
+    this.bakenZeit.value = (this.time % BAKEN_TAKT) / BAKEN_TAKT;
     this.track.position.z = s;
     if (Math.abs(s - this.ref) > REANCHOR) this.reanchor(Math.round(s / WIND_TAKT_Z) * WIND_TAKT_Z);
     const kNow = Math.floor(s / SEG);
@@ -1733,6 +1777,15 @@ export class Scenery {
     return this.schildPaar(speedSignTexture(limit, art, bau), 1.0, 1.0, 2.5, 2.6, umriss);
   }
 
+  // Eigene kleine Probe zum Laden. Die echte Baustelle baut ihre Stücke und zieht ihre Kennungen
+  // weiter erst auf der Fahrt. Muster und Leuchten teilen dasselbe Programm.
+  warnlichtMuster(geo) {
+    return ohneWurf(() => {
+      geo.setAttribute('bakePhase', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count), 1));
+      return new THREE.Mesh(geo, warnlicht(this.bakenZeit));
+    });
+  }
+
   /**
    * Die Leitbaken des k-ten 100-m-Stücks einer Baustelle: rot-weiß gestreifte Tafeln auf schwarzem Fuß, oben eine
    * gelbe Warnleuchte – alles in drei Meshes (Tafeln, Füße, Leuchten). Die Streifen fallen zur Fahrbahn hin ab.
@@ -1760,7 +1813,7 @@ export class Scenery {
       }, false);
       this.mats.bake = W.std({ map: tex, roughness: 0.45, side: THREE.DoubleSide });
       this.mats.bakeFoot = W.std({ vertexColors: true, roughness: 0.85 });
-      this.mats.bakeLamp = W.basic({ color: 0xffc21a });
+      this.mats.bakeLamp = warnlicht(this.bakenZeit);
     }
     const plates = [];
     const feet = [];
@@ -1772,11 +1825,21 @@ export class Scenery {
     const post = box(0.05, 0.3, 0.05, { col: frei(0x2a2a2c) });
     const lamp = new THREE.CylinderGeometry(0.09, 0.09, 0.07, 10);
     lamp.rotateX(Math.PI / 2);
+    // Nur die beiden Stirnflächen auf 22,5 cm Radius weiten. Die Linse füllt davon 40 % (9 cm).
+    // Das lässt Platz für den Schein, ohne weitere Netze, Lichtquellen oder veränderten Mantel.
+    const { position, normal } = lamp.attributes;
+    for (let i = 0; i < position.count; i++) {
+      if (Math.abs(normal.getZ(i)) > 0.99) position.setXY(i, 2.5 * position.getX(i), 2.5 * position.getY(i));
+    }
+    // move kopiert mit der Leuchte auch deren Phase. Alle Linsen bleiben in einem Netz.
+    const phase = new Float32Array(lamp.attributes.position.count);
+    lamp.setAttribute('bakePhase', new THREE.BufferAttribute(phase, 1));
     for (const b of bakenBetween(k * 100, (k + 1) * 100)) {
       const z = -(b.u - k * 100);
       // (die Streifen fallen nach außen hin ab: links gespiegelt)
       plates.push(move(plate, { at: [b.x, 0, z], s: [b.side < 0 ? -1 : 1, 1, 1] }));
       feet.push(move([foot, post], { at: [b.x, 0, z] }));
+      phase.fill(b.phase);
       lamps.push(move(lamp, { at: [b.x, 1.38, z] }));
     }
     const g = new THREE.Group();
