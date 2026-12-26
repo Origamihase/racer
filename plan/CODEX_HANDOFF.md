@@ -1,5 +1,33 @@
 # Übergabe für Claude Code
 
+## Lauf 26 am 26.12.2026 · Mikrofon, Zeitwahl und Herbstlaub
+
+Stand nach [#504](https://github.com/Origamihase/racer/pull/504), `5a940d92`. [Auftrag zu Sport, Selfie und Startzeit](https://github.com/Origamihase/racer/issues/305#issuecomment-8079716951) und [Freigabe für die beiden Herbstbäume](https://github.com/Origamihase/racer/issues/305#issuecomment-8079765257).
+
+### Draußen mit Mikrofon
+
+Bei Sport und Selfie war das Handmikrofon immer ausgeblendet. Beim Laufen trägt Mini Adam es jetzt aufrecht, beim Winken wendet er sich zur tatsächlichen Kameraposition. Neben dem geparkten Wagen steht die Kamera näher an der Laufbahn. Mit dem festen Winkel verschwand die freie Hand hinter der Kappe. Beim Selfie hält er das Handy mit der freien Hand. Im Auto bleibt das Mikrofon ausgeblendet.
+
+[Spielbilder bei Tag und Nacht](https://github.com/Origamihase/racer/tree/15bc4faa/mikrofon) aus Waldbreitbach und Gifhorn. `brunnenlauf-test` prüft auf der ganzen Runde, wohin das Mikrofon zeigt und wie nah der Schaum dem Kopf kommt, beim Gruß zusätzlich die Lage der freien Hand. Die Prüfungen der Blende aus Lauf 25 bleiben erhalten. `lafamila-test` prüft den Ausschnitt des Selfies und die Richtung des Aufdrucks. Bei der Durchsicht fiel auf, dass `kinnbart-test` die Punkte des Mundes zweimal verwendete. Er prüft in 180 Bildern jetzt auch den Schnurrbart mit seinen eigenen verformten Punkten.
+
+### Startstunde
+
+Beim Öffnen stand der gewählte Eintrag im kleinen Querformat ganz unten. Die Liste rückt ihn in die Mitte, soweit die erste und letzte Stunde das zulassen. Bei 667 × 325 lag 10 Uhr vorher 37 Pixel unter der Mitte, im Spielbild danach einen halben Pixel darüber. Die Klick-Probe misst die Abweichung im Titel und in der Pause. Zum Nachstellen genügt `KLICK_AB=startzeit npm run klick`.
+
+### Rotbuche und Hänge-Birke
+
+[Vorlage](https://github.com/Origamihase/racer/issues/474#issuecomment-8079694774) aus [dem Versuch](https://github.com/Origamihase/racer/blob/3a668a90/src/world/xxl/muster.js). Die Wahl folgt dem Baum, der Gegend, der Höhe und dem Kalendertag. Eukalyptus bleibt grün, obwohl er die Sommerform der Birke benutzt. Ein Anteil des vorhandenen Farbloses verteilt die Färbung, ohne die Standorte oder den nächsten Wurf zu verändern. Das gilt auch für Weiden an Abschnittsgrenzen.
+
+Für beide Arten in allen vier sichtbaren Stufen stimmen Positionen, Normalen, Farben, Formwerte und Indizes mit der Vorlage überein. In der Schattenkarte der Sonne hat die Buche unter derselben Nahkrone einen einfacheren Stamm. Damit kosten Stamm und Krone dort 246 statt 316 Dreiecke. `herbstwald-test` prüft die Krone samt Wind, die gewichteten Kosten je Art, 107 Gegenden und den Wechsel Sommer, Herbst, Sommer in denselben Netzen auf Landstraße und Autobahn. Im Spiel bei Celle und Hameln geprüft, auch von oben und bei Nacht.
+
+Zusätzliche Flimmer-Probe auf dem Baumstand mit festem 20. Oktober in Chromium bei 640 × 360. Alle 22 Kontrollen grün. Vor Bad Salzschlirf lagen 0,034 % der Bildpunkte im falschen Schatten, Grenze 0,050 %. Bei der absichtlich gröberen Abfrage vor Hanau waren es 0,212 %. Der Test misst Bildfehler, keine Bildrate auf dem Laptop.
+
+Kahle Bäume und Schnee bleiben bis zur [Messung von Claude](https://github.com/Origamihase/racer/blob/3a668a90/plan/WALDPROBE.md) auf dem Versuchszweig. Weitere Baumarten und der Feldkalender folgen gesondert.
+
+[Zur Durchsicht bei Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8082034674) liegt die Richtung der einseitigen Blattspitzen in der feinsten Form. Beim Kreuzprodukt der Kanten zeigt ihre Vorderseite jeweils nach innen. Der Versuch mit vertauschten ersten beiden Indizes bleibt getrennt, dieser Stand übernimmt die freigegebene Vorlage unverändert.
+
+Lokal sind Build, ESLint, 29 Prüfstände und die Rüttel-Probe mit Verschiebung 1, 2 und 3 für alle vier geänderten Prüfstände grün. Die Klick-Probe der Startzeit bestand mit 14 Klicks und Tipps. Die vollständige CI und die längere Rüttel-Probe sind vor dem Merge zu prüfen.
+
 ## Lauf 25 am 26.12.2026 · Einparken nach BrunnenTV Sport
 
 [Auftrag und Korrekturvorschlag von Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8080694786) nach der Testfahrt des Eigentümers. Ausgangspunkt [#503](https://github.com/Origamihase/racer/pull/503) bei `8057e707`. Frankfurt am Main, Keim 3, 20. Dezember, Brunnen in Betrieb, ohne Ton. Nach der Sportfolge den Mitleidskauf mit E beginnen. Vorher 111,66 von 255 Helligkeit bei der Fahrt, nur 5,19 bis 5,54 beim Einparken in neun Bildern im Sekundentakt.

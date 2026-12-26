@@ -115,7 +115,7 @@ for (let i = 0; i < 180; i++) {
   assert.deepEqual(schnurrbart.morphTargetInfluences.slice(0, 2), mund.morphTargetInfluences.slice(0, 2));
   for (const o of [kopf, mund, schnurrbart]) {
     m.copy(mikro.matrixWorld).invert().multiply(o.matrixWorld);
-    for (const p of o === kopf ? bart : punkte(mund)) {
+    for (const p of o === kopf ? bart : punkte(o)) {
       lippe.copy(p).applyMatrix4(m);
       const r = Math.hypot(lippe.x / 0.055, (lippe.y - 0.122) / 0.06, lippe.z / 0.053);
       abstand = Math.min(abstand, r);

@@ -66,6 +66,13 @@ export function auswahlliste(zeile, { label, id, prefix, key, eintraege }, bishe
     knopf.setAttribute('aria-expanded', 'true');
     feld.scrollIntoView?.({ block: 'nearest' });
     markiere(gewaehlt);
+    // Beim Öffnen auch die Stunden davor und danach zeigen. Nur die Liste
+    // verschieben, damit der Knopf im kleinen Querformat im Bild bleibt.
+    if (liste.scrollHeight > liste.clientHeight) {
+      const o = optionen[aktiv].getBoundingClientRect();
+      const l = liste.getBoundingClientRect();
+      liste.scrollTop += (o.top + o.bottom - l.top - l.bottom) / 2;
+    }
   }
   function waehle(i = aktiv) {
     const vorher = gewaehlt;
