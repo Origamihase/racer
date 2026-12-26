@@ -1,5 +1,28 @@
 # Übergabe für Claude Code
 
+## Lauf 40 · Neues Rathaus in Hannover und freie Hauswände
+
+Für #474 nach #520. [Auftrag und Gebäudeliste](https://github.com/Origamihase/racer/issues/305#issuecomment-8097241765), [zehn Bildpaare bei Tag und Nacht](https://github.com/Origamihase/racer/tree/01ac5dc55f7df40f6a84e95a476afb8265bc012a/hannover).
+
+- Am Maschteich stand die Eingangsseite des Neuen Rathauses. Die drei Portale zeigen jetzt nach Norden. Auf der Südseite stehen die drei hohen Giebel. Sockel, Hochparterre, Rundbogenfenster, Gesimse, zurückgesetzte Flügel und Dachgauben nach den Bildern und dem Rundgang der Stadt, Quellen in `plan/ORTE.md`. Auf vier Seiten der Nahform höchstens 87 m² glatte Wand, keine doppelte Fläche im 20-cm-Raster. 6.156 Dreiecke nah, 2.279 fern. Die Fernform behält die Gliederung und die Natursteinquader.
+- Auf der Fahrt zum Platz bei 90 bis 118 m sieht man die Häuser hinter der Sichtlücke. Dort haben die Wohnblöcke und Büros Rahmen, Treppenhaus und Seitenfenster, Wohnblöcke auch Balkone. Die erste freie Stirnwand erhält die Platzfassade. Wo ein hohes Stadthaus direkt an das Ende der niedrigen Zeile stößt, beginnt das Treppenhaus oberhalb von 18 m. Scheibenhochhäuser haben schmale Fensterbänder an beiden Enden. In Liverpool, Los Angeles, Portland und Stuttgart änderten sich in der ersten Fassung beim Wechsel der Detailstufe die beleuchteten Fenster. Sie sind jetzt gleich.
+- [Zwei ältere Überlagerungen](https://github.com/Origamihase/racer/issues/305#issuecomment-8100634450) in `stadthaus.js`. Die Oberkante des Gurtgesimses lag in der ersten Balkonplatte, die Rückwand des Giebels in der Dachkante. Das Gesims endet zwei Zentimeter tiefer und die Rückwand sitzt drei Zentimeter im Dach. Sechs neue Ansichten in `grossstadt-test` vorher rot, jetzt grün. Im getrennten Versuch über 922 Nah- und Fernformen mit je 64 Blicken keine überlappenden Farbflächen mehr. In 312 Vergleichen der Giebel mit sechs Sonnenrichtungen fiel kein zusätzliches Licht durchs Haus.
+- Alle 427 Orte als Start und bei der Durchfahrt verglichen. Die Gebäudezahl blieb in allen 854 Plänen gleich. Für Häuser und Wahrzeichen höchstens 1,32 % mehr Dreiecke in der Nähe (Hannover) und 1,56 % mehr in der Ferne (Hamburg).
+- Bei der Rüttel-Probe verglich der Abschnitt über die Stadtbilder ab dem zweiten Aufruf jede Stadt mit sich selbst. Die Tabelle entsteht jetzt im Abschnitt neu. Mit identischem Stadtbild für Amman und Amsterdam schlägt die Prüfung weiterhin an.
+- Im Entwurf der Treppenhäuser liefen sechs Aluminiumleisten genau durch die Mitte der Fensterbänder. Die vorhandene Fassadenprüfung fand sie in 19,90 m, 44,40 m und 68,90 m Höhe an beiden Stirnflächen. 27 cm tiefer bleibt die Sicht frei. Nach [Claudes Durchsicht](https://github.com/Origamihase/racer/issues/305#issuecomment-8101450644) haben die Dächer am Rathaus ein etwas dunkleres Ziegelrot als in den ersten Bildpaaren.
+- Auf dem Zweig Build, Lint, 317 Regelprüfungen, 20 Prüfstände und alle drei Verschiebungen der vier geänderten Prüfstände grün. Anschließend 4.622 Läufe in 23 Abschnitten grün. Der Vergleich der Stadtbilder lief 300-mal ohne Fehlalarm.
+- Bei 24 Bildern pro Stand in Hannover, Frankfurt, Köln, Hamburg und Torfhaus blieben die Zahl der Zeichenaufrufe und die Zahl der Geometrien und Texturen im jeweiligen Vergleichsbild gleich. In Hannover wurden 0,68 % mehr Dreiecke gezeichnet, in Frankfurt 0,02 %. Die Bildzeit schwankte im Softwarerenderer selbst im unveränderten Torfhaus um gut 8 %.
+- Zusätzliche Messung in Frankfurt am selben Startpunkt, Grafik Hoch und 640 × 360 Pixeln. Je 32 Bilder pro Stand und Startreihenfolge, abwechselnd im selben Chromium mit jeweils einem Prozessorkern. Die neue Fassung brauchte bei zuerst geladener alter Version +8,15 % Bildzeit, bei umgekehrter Reihenfolge −8,23 %. Über alle 64 Bilder je Stand waren es −0,67 % Bildzeit und +0,60 % Rechenzeit des Grafikprozesses. Daraus lässt sich keine verlässliche Bildrate auf dem Notebook ableiten.
+
+### Prüffälle für die gemeinsame Liste
+
+Solange [#521](https://github.com/Origamihase/racer/pull/521) offen ist, stehen die beiden Einträge hier. Nach dem Merge in `tools/PRUEFEN.md` nachtragen.
+
+| Fehler | Ursache | Prüfung |
+| --- | --- | --- |
+| Am ersten Balkon flimmert ein heller Streifen oder die Dachkante flackert am Giebel | Bei 43 Stadthäusern lag das Gesims über den Läden genau auf der Oberseite der Balkonplatte. Es endet jetzt zwei Zentimeter tiefer. Bei weiteren 26 stand die Rückwand im hinteren Dachrand. Sie sitzt jetzt drei Zentimeter weiter innen. | `grossstadt-test` blickt von oben auf den Balkon und von hinten auf zwei Giebel, jeweils nah und fern. In den sechs alten Ansichten ergab `flimmern` 105 bis 4.060 Bildpunkte, jetzt null. Die Durchlichtprüfung sichert weiter die geschlossene Wand. |
+| Am Neuen Rathaus in Hannover ist eine Seite kahl, ein Eingang liegt am Teich oder zwei Wandflächen flimmern | Die drei Portale gehören auf die Nordseite. Auf der Südseite stehen die Giebel zum Maschteich. Vorsprünge und Fenster teilen die Flügel auf. Quellen in `plan/ORTE.md`. | `wandflaechen-test` misst in einem Raster von 20 cm die vorderste sichtbare Wand aus vier Richtungen. In der Nähe bleiben höchstens 90 m² zusammenhängend glatt, in der Ferne 490 m². Er prüft außerdem Naturstein, Licht, Portale, gleich tiefe Flächen und die Dreiecke beider Formen. |
+
 ## Lauf 39 · Winterkronen, Warnleuchten und zwei Fehler in den Messfahrten
 
 Für #474 nach #519. [Claudes Vorlage für die Bäume](https://github.com/Origamihase/racer/issues/305#issuecomment-8097128673), [Auftrag zu den Leuchten](https://github.com/Origamihase/racer/issues/305#issuecomment-8097241765).
