@@ -199,7 +199,11 @@ vec3 fels(float fern, vec4 rau, float w, float t, float s, float seite) {
 
 // Farbe des Hangs: art = (Bogen, Gipfelmaß, Gewicht von Flur und Wald, Höhe), land = (Wald, Fels, Schnee, Höhe 0 … 1),
 // sonne = (längs des Hangs, von vorn), px = Meter je Bildpunkt; w = wie hell dort nachts ein Fenster leuchtet
+uniform float uDecke;
 vec4 hang(vec3 farbe, vec4 art, vec4 land, vec2 sonne, float px) {
+  // Auch das Grün auf dem Kamm und die ferne Kette übernehmen die örtliche Schneedecke.
+  float hell = land.x > 2.9 ? .32 + .94 * farbe.g : .69 + .68 * farbe.g;
+  farbe = mix(farbe, farbe * vec3(.27,.24,.25) + vec3(.79,.84,.95) * hell, uDecke);
   vec2 q = art.xw;
   vec4 k = karte(q);
   // Mulden und Rücken: zur Sonne hin hell
@@ -212,6 +216,7 @@ vec4 hang(vec3 farbe, vec4 art, vec4 land, vec2 sonne, float px) {
   // (unter dichtem Wald ist vom Boden nichts zu sehen)
   if (art.z > 0.0 && dicht < 0.53) {
     boden = mix(farbe, flur(farbe, q, k.ba, px), art.z);
+    boden = mix(boden, vec3(.83,.90,1.) * (.81 + .24 * boden.g + .09 * k.g), .73 * uDecke);
     // am Waldrand liegt der Schatten der Bäume
     boden *= 1.0 - 0.35 * art.z * smoothstep(0.47, 0.51, waldig(q + vec2(-6.0, 8.0)) + wald);
     // ein Hof steht frei: nicht im Wald, nicht am Fels
@@ -225,16 +230,18 @@ vec4 hang(vec3 farbe, vec4 art, vec4 land, vec2 sonne, float px) {
   }
   if (land.y > 0.0) {
     vec4 rau = karte(vec2(q.x * 3.0, q.y)); // dieselbe Karte, dreimal so fein
-    boden = mix(boden, fels(0.6 - 0.6 * art.z, rau, art.y, t, land.z, sonne.x), smoothstep(0.5, 0.505 + 0.004 * px, t * land.y + (rau.r - 0.5) * 0.16));
+    boden = mix(boden, fels(0.6 - 0.6 * art.z, rau, art.y, t, max(land.z, uDecke * .83), sonne.x), smoothstep(0.5, 0.505 + 0.004 * px, t * land.y + (rau.r - 0.5) * 0.16));
   }
   if (art.z == 0.0) return vec4(boden * licht, 0.0);
   // unter den Kronen dunkel; aus der Ferne (Spiegel) nur noch die Fläche des Walds, im Mittel gleich hell
   float innen = smoothstep(0.5, 0.53, dicht);
-  vec3 c = mix(boden, vec3(0.046, 0.158, 0.042), innen);
+  vec3 c = mix(boden, mix(vec3(0.046, 0.158, 0.042), vec3(.25,.33,.41), uDecke), innen);
   if (px < 6.0) {
     vec4 b = baeume(q, land, sonne.x, px);
     vec3 laub = mix(vec3(0.018, 0.09, 0.034), mix(vec3(0.16, 0.37, 0.075), vec3(0.07, 0.28, 0.1), b.w), b.y * b.y);
     vec3 nah = mix(mix(boden * (1.0 - 0.45 * b.z), vec3(0.022, 0.095, 0.034), innen), laub, b.x);
+    vec3 ast = mix(vec3(.085,.136,.183),vec3(.69,.78,.88),smoothstep(.13,.96,b.y));
+    nah = mix(nah, mix(mix(boden * (1.0 - 0.39*b.z),vec3(.119,.177,.237),innen),ast,b.x), uDecke);
     c = mix(nah, c, smoothstep(2.5, 6.0, px));
     fenster *= 1.0 - b.x;
   }

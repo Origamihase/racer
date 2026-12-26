@@ -12,7 +12,7 @@ import { cleanSettings } from '../src/save.js';
 import { MARKT as buchten } from '../src/world/xxl/marktbucht.js';
 import { GEGENDEN } from '../src/world/xxl/gegend.js';
 import { JAHRESZEITEN, KLIMA, kalender, natur, luft, schneedecke } from '../src/world/jahreszeit.js';
-import { gradAmOrt, gradUnterwegs } from '../src/world/temperatur.js';
+import { gradAmOrt, gradUnterwegs, schneeEntlang } from '../src/world/temperatur.js';
 import { Trip } from '../src/game/trip.js';
 import { imRegen, zustandFor } from '../src/game/zustand.js';
 import { FACTS } from '../src/game/game.js';
@@ -82,6 +82,45 @@ assert.ok(gradAmOrt(w, ort('Kapstadt')) > gradAmOrt(s, ort('Kapstadt')));
 assert.equal(schneedecke(-2), 1);
 assert.equal(schneedecke(0), 0);
 assert.ok(schneedecke(-1) > 0 && schneedecke(-1) < 1);
+
+// Wetterwechsel an derselben Stelle, hinter dem Auto und weit voraus im selben Bild.
+// Die drei Orte als kurze Abschnitte nebeneinander erzwingen volle, teilweise und fehlende Decke.
+{
+  const { curveTable: t } = await import('../src/curve.js');
+  const stadt = ['Torfhaus', 'Erlensee', 'Kapstadt'].map((key, i) => {
+    const p = ort(key);
+    return { kind: 'stadt', node: p.node, place: p.i, s0: 600 * i, len: 600 };
+  });
+  const cur = { at: (x) => stadt[x >= 1200 ? 2 : x >= 600 ? 1 : 0] };
+  const trip = { section: stadt[1], cur, s: 740, position: Trip.prototype.position };
+  const anteil = (j) => t.data[4 * (t.n + j) + 3];
+  const teil = { ...w, los: -1 - gradAmOrt(w, ort('Erlensee')) };
+  t.flat();
+  t.phase(-402.5);
+  const lage = t.data.slice();
+  for (const k of [teil, s, w, null, teil]) {
+    schneeEntlang(k, trip, trip.s, t);
+    assert.equal(t.d0, -402.5);
+    for (let j = 1; j < t.n; j++) {
+      const meter = trip.s + t.d0 + j * t.ds;
+      const sec = cur.at(meter);
+      const soll = k ? schneedecke(gradAmOrt(k, places[sec.place])) : 0;
+      assert.equal(anteil(j), Math.fround(soll), 'Schnee am Streckenmeter ' + meter);
+      lage[4 * (t.n + j) + 3] = Math.fround(soll);
+    }
+    assert.deepEqual(t.data, lage, 'Die Schneedecke darf die Kurve und die Steigung nicht ändern');
+    assert.equal(trip.section, stadt[1]);
+  }
+  assert.equal(anteil(2), 1);
+  assert.ok(anteil(50) > 0 && anteil(50) < 1);
+  assert.equal(anteil(160), 0);
+  // Wenn der Wagen eine Stützstelle weiter fährt, bleibt die Schneedecke am selben Ort.
+  const vorher = Array.from({ length: t.n }, (_, i) => anteil(i));
+  schneeEntlang(teil, trip, trip.s + t.ds, t);
+  for (let i = 1; i < t.n - 1; i++) assert.equal(anteil(i), vorher[i + 1]);
+  schneeEntlang(null, null, 0, t);
+  t.flat();
+}
 
 // Alle Straßen und Zufahrten in 25-m-Schritten durchfahren, auch an den Grenzen der 100-m-Proben.
 // Die Temperatur am Brunnen bleibt auf der ganzen Ortsdurchfahrt exakt die des Cockpits.

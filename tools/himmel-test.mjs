@@ -12,7 +12,7 @@
 //    hinten liegt und an der fernen Ebene klemmen kann, sagt es der Schablone (ground.js BACK). Der Fangboden darf auch
 //    auf den Himmel.
 import { makeWorld, THREE, G } from './lib/xxlwelt.mjs';
-import { rechner } from './lib/glsl.mjs';
+import { bildVon, rechner } from './lib/glsl.mjs';
 import { skyline } from '../src/map/skyline.js';
 import { installDebug } from '../src/world/xxl/debug.js';
 import { STENCIL_BACK } from '../src/world/xxl/ground.js';
@@ -30,8 +30,76 @@ const ok = (cond, msg) => {
 const RAD = Math.PI / 180;
 
 const W = makeWorld();
+// Tauwetter bei Torfhaus. Echter Shader, echte Maserung. Felder an beiden Straßenarten
+// bekommen denselben Schnee wie das Bankett, erst nach der Farbe der Feldfrüchte.
+{
+  const { ground, mats } = W.xxl;
+  let menge, weg, bild;
+  for (const mat of [ground.mat, mats.field, W.scenery.mats.field]) {
+    const { vertexShader, fragmentShader } = THREE.ShaderLib.lambert;
+    const sh = { uniforms: {}, vertexShader, fragmentShader };
+    mat.onBeforeCompile(sh, {});
+    const auftrag = sh.fragmentShader.indexOf('mix(diffuseColor.rgb, cwWeiss, cwSchneeflecken())');
+    const farbe = sh.fragmentShader.indexOf(mat === ground.mat ? 'uBoden * diffuseColor.rgb' : '#include <color_fragment>');
+    ok(farbe >= 0 && auftrag > farbe, 'Schnee deckt Boden und Feldfrüchte gleichermaßen zu');
+    if (mat === ground.mat) {
+      menge = rechner(sh.fragmentShader, 'cwSchneeflecken');
+      weg = sh.uniforms.uSchneeWeg;
+      bild = bildVon(sh.uniforms.uCloudTex.value);
+    }
+    ok(weg && sh.uniforms.uSchneeWeg === weg, 'Feld und Bankett ziehen gemeinsam am Wagen vorbei');
+  }
+
+  const decke = (d, x, z) => menge({ vCwSchnee: d, vCwGerade: [x, 0, z], uCloudTex: bild, uSchneeWeg: weg.value });
+  const anteile = [0, 0.29, 0.57, 0.91, 1];
+  for (const d of anteile) {
+    ok(decke(d, 1, -175) === d, 'In der Ferne nur der mittlere Schneeanteil');
+    let weiss = 0, frei = 0, summe = 0, n = 0;
+    for (let x = -32; x <= 32; x++) for (let z = -32; z <= 32; z++) {
+      const a = decke(d, x, z);
+      n++;
+      summe += a;
+      if (a > 0.95) weiss++;
+      if (a < 0.05) frei++;
+    }
+    ok(Math.abs(summe / n - d) < (d === 0 || d === 1 ? 1e-8 : 0.1), 'Schneeanteil am Boden bei ' + d);
+    if (d === 0.29 || d === 0.57) ok(weiss > n / 10 && frei > n / 5, 'Weiße und grüne Flecken bei ' + d);
+  }
+
+  // Kachelgrenze nach einem Meter. Auf beiden Seiten ist der Abstand zum
+  // Wagen gleich, auch die Glättung. Eine feste Stelle darf nicht mitwandern.
+  ground.update(127, 0);
+  const vorher = Array.from({ length: 65 }, (_, i) => decke(0.57, i - 32, -1));
+  ok(Math.max(...vorher) - Math.min(...vorher) > 0.5, 'Die Stichprobe enthält eine Schneekante');
+  ground.update(129, 0);
+  ok(vorher.every((a, i) => Math.abs(a - decke(0.57, i - 32, 1)) < 1e-8), 'Flecken haften beim Fahren am Boden');
+  ground.update(0, 0);
+}
+
 Sky.prototype.updateEnv = () => {};
 const sky = new Sky({ getRenderTarget: () => null, setRenderTarget() {}, compile() {}, domElement: { addEventListener() {} } }, W.scene);
+
+// Auch am Horizont schneit es. Fenster und Masten bleiben frei, und die
+// laufende Überblendung der Geländeformen verändert die Schneemenge nicht.
+{
+  const { aHang, color } = sky.detGeo.attributes;
+  let dach = 0, baum = 0, fenster = 0, frei = 0;
+  for (let i = 0; i < color.count; i++) {
+    if (color.getX(i) > 3) fenster++;
+    if (aHang.getX(i) === 0) frei++;
+    else if (aHang.getZ(i) > 0.9) dach++;
+    else baum++;
+    ok(aHang.getY(i) === 0 && aHang.getX(i) >= 0 && aHang.getX(i) <= 1, 'Schneedecke der Dörfer');
+    if (color.getX(i) > 3) ok(!aHang.getX(i), 'Fenster unterm Schnee');
+  }
+  ok(dach && baum && fenster && frei > fenster, 'Dächer, Baumkronen, Fenster und schneefreie Wände');
+  const vorher = color.array.slice();
+  for (const wert of [1, 0.37, 0]) {
+    sky.schneedecke(wert);
+    ok(sky.hillBlendMat.uniforms.uDecke.value === wert, 'Schneemenge am Horizont');
+    ok(color.array.every((x, i) => x === vorher[i]), 'Schnee verändert die Grundfarbe');
+  }
+}
 
 /** Alles, was die Szene deckend oder durchsichtig zeichnet, mit seinem Platz in der Folge von three.js: [Gruppe, renderOrder]. */
 function gezeichnet(wurzel) {

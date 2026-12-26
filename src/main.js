@@ -6,6 +6,7 @@ import { FAR_LAYER } from './world/farshadow.js';
 import { reportError } from './ui/errorbox.js';
 import { bildrate } from './ui/bildrate.js';
 import * as THREE from 'three';
+import { schneeEntlang } from './world/temperatur.js';
 import { curveTable, curveAt, cloudSunAt, regenlicht, sunUniforms } from './curve.js';
 import { SPIEGEL, installSpiegelRender, secLinks, abblende } from './world/spiegel.js';
 import { installSparsam } from './world/sparsam.js';
@@ -1537,6 +1538,8 @@ function step(dt, { render = true, t } = {}) {
       skyView.kappa = st.kappa;
       skyView.xref = st.xref;
     }
+    sky.schneedecke(game.schneeHier());
+    schneeEntlang(game.kalender, courseTrip, s, curveTable);
     curveTable.commit(renderer);
     // Fangboden unter den Falten enger Kurven (xxl/fangboden.js): braucht die Tabelle dieses Bilds
     xxl.fang.update(renderer, s, xxl.holeList, xxl.towns.band);

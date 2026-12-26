@@ -126,7 +126,7 @@ export function grasMaterial(weg = [NAH, FERN], streu = 0.25) {
       .replace('#include <color_vertex>', /* glsl */ `vColor = vec4( aFest < 1.5 ? color * instanceColor.rgb : color, 1.0 );
 vFest = aFest;`);
     sh.fragmentShader = 'uniform float uGrasStreu;\nvarying float vFest;\n' + sh.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n  if ( vFest < 0.5 || vFest > 2.5 ) diffuseColor.rgb *= vGras;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  if ( vFest < 0.5 || vFest > 2.5 ) diffuseColor.rgb *= vGras;\n#ifdef CW_SUN\n  diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss * (.86 + .28 * vGras.g), cwSchneeflecken());\n#endif\n')
       // Am Schattenrand wechseln sich dünne Halme und der Boden dahinter im selben Bildpunkt ab. Sobald die
       // Halme schmal werden, streut ein Viertel des Sonnenlichts am Büschel. Dafür zählt die Mitte zwischen
       // Sonne und Schatten. Das Licht unter Wolken (cwSunK), Laternen und Scheinwerfer bleiben erhalten.
