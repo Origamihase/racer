@@ -942,6 +942,9 @@ Math.random = echt;
     ok(von(naeherVon(g, bus, 60, 0, { nach: 12 }), 'tipp').length === 1, 'eine Viertelstunde nach Gifhorn erkennt ihn auch keiner');
   }
   Math.random = echt;
+  // Bei der Wiederholung soll La Famila wieder frei sein. Zwei Lkw
+  // derselben Firma lässt der Verkehr nicht gleichzeitig auf die Straße.
+  verkehr.reset();
 }
 
 // --- 8. Im echten Spiel -------------------------------------------------------------------------------------------------
