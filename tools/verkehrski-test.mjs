@@ -2652,6 +2652,64 @@ function teil4() {
     }
   }
 
+  // Der Kleinwagen ist zu 90 % auf Spur 3 und setzt zurück. Auf Spur 2 kommt ein Sattelzug.
+  // Bei 30 km/h versetzte das Netz den Kleinwagen um 6,56 m, bei 50 km/h verlor der Sattelzug
+  // in einem Bild 40 km/h. Im Regen auf Spur 3 blieben die Wagen nach drei Minuten noch stehen.
+  for (const [spur, tempo, abstand, regen] of [[2, 30, 23, 0], [2, 50, 44, 0], [3, 30, 36, 1]]) {
+    const P = adam(0, 2.5, 0);
+    const B = buehne({ spieler: P, env: { difficulty: 0, leftOpen: true, rain: regen } });
+    const lkw = B.auto(-20.5, 3, 0, { kind: 'lkw', wunsch: 85 });
+    const pkw = B.auto(-48.3, 2, 0, { wunsch: 123 });
+    lkw.steht = pkw.steht = 30;
+    lkw.decideIn = 0;
+    B.wechsle(pkw, 3, { blinken: 0, dauer: 3.1, k: 0.9 });
+    pkw.lane = 3;
+    const zug = B.auto(-100, spur, tempo, { kind: 'lkw', wunsch: 85 });
+    zug.s = pkw.s - (zug.len + pkw.len) / 2 - abstand;
+    const beob = new Beobachter();
+    const lage = `Sattelzug auf Spur ${spur} mit ${tempo} km/h`;
+    let vorbei = false, luft = Infinity, v = zug.speed, sprung = 0;
+    B.spiele(180, (t, ev) => {
+      beob.bild(B.tr, P, DT, t, ev);
+      sprung = Math.max(sprung, v - zug.speed);
+      v = zug.speed;
+      const laengs = Math.abs(pkw.s - zug.s) - (pkw.len + zug.len) / 2;
+      if (laengs < 0) luft = Math.min(luft, Math.abs(pkw.x - zug.x) - (pkw.w + zug.w) / 2);
+      if (lkw.s > 15 && pkw.s > 15 && zug.s > 15) {
+        vorbei = true;
+        return false;
+      }
+    });
+    ok(luft >= 0 && !beob.m.ruecksetzer, `${lage}: Der Kleinwagen darf weder in den Lkw zurückrollen noch versetzt werden`);
+    ok(sprung <= FAHRER.bNot * DT + 0.02, `${lage}: Der Lkw verliert in einem Bild ${(sprung / KMH).toFixed(2)} km/h`);
+    ok(vorbei, `${lage}: Alle müssen an Mini Adam vorbeikommen`);
+  }
+
+  // Zu streng wäre es, auf der alten Spur auch vor dem Bug stets 30 cm Luft zu verlangen.
+  // Einmal sind nur 26 cm davor frei. Beim zweiten Mal steht der Lkw mit dem Bug 21 cm neben dem
+  // Transporter, mit 16 cm Luft zur Seite. Bevor er den Transporter erreichen könnte, ist sein Bug wieder frei.
+  for (const [keim, spur, lueckeImStau] of [[1, 2.55, 8.9], [88, 2.5, 4.1]]) {
+    const P = adam(0, spur, 0);
+    const B = buehne({ spieler: P, keim });
+    const wagen = [];
+    for (const lane of [3, 2]) {
+      let vor = P;
+      for (let i = 0; i < 4; i++) {
+        const lkw = (lane + i) % 2 === 0;
+        const c = B.auto(-50, lane, 0, { kind: lkw ? 'lkw' : 'transporter', wunsch: lkw ? 85 : 123 });
+        c.s = vor.s - (vor.len + c.len) / 2 - (i ? lueckeImStau : 5);
+        wagen.push(c);
+        vor = c;
+      }
+    }
+    const beob = new Beobachter();
+    B.spiele(240, (t, ev) => {
+      beob.bild(B.tr, P, DT, t, ev);
+      if (wagen.every((c) => c.s > 15)) return false;
+    });
+    ok(wagen.every((c) => c.s > 15) && !beob.m.ruecksetzer && !beob.m.ineinander, 'Mit freiem Rückweg müssen beide Viererreihen ohne Sprünge vorbeikommen');
+  }
+
   // --- Was die Zweite Durchsicht fand ------------------------------------------------------------------------------
   // Eine zweite unabhängige Durchsicht am 17.12.2026 und der Dauerlauf danach fanden Lagen, in denen die Regeln oben
   // nicht reichten. Jede ist hier nachgebaut; ihre Gegenprobe ist die Regel, wie sie bis dahin war (eine Unterklasse
