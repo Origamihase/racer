@@ -1,7 +1,8 @@
 // Lautschrift für die Stimmen (src/lautschrift.js; der Eigentümer, 24.12.2026: „Bei den Durchsagen wird "handmade" zB
 // deutsch ausgesprochen. Könnten wir, ähnlich wie beim Sync-Code am Anfang zwar das richtige Wort schreiben, aber für das
 // TTS eine Lautschrift für Sprachdurchsagen wie diese verwenden?“ und „Bei 5 Jobs wird "200." nicht als zweihundert punkt
-// sondern als zweihunderste ausgesprochen“). Geprüft:
+// sondern als zweihunderste ausgesprochen“; am 26.12.2026: „"Mitleidskäufe" wird leider falsch ausgesprochen. TTS scheitert
+// an äu“ und „"Mitleidskauf" wird richtig ausgesprochen“). Geprüft:
 // 1. Jede Stimme bekommt die Lautschrift, Untertitel und geschätzte Dauer bleiben die des richtig geschriebenen Satzes.
 // 2. Gemeint sind ganze Wörter, groß oder klein, auch vor und nach einem Bindestrich, und ein zweites Mal ändert nichts.
 // 3. Eine Zahl am Ende eines Satzes wird ein Wort; Ordnungszahlen, Daten, Uhrzeiten und Beträge bleiben.
@@ -10,6 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { DURCHSAGEN, VOICES } from '../src/data.js';
 import { LAUTSCHRIFT, lautschrift, zahlAmSatzende, zahlwort } from '../src/lautschrift.js';
+import { PARKS } from '../src/map/parks.js';
 import { Speech, aussprache, estimateSpeech } from '../src/speech.js';
 import { dateien, zeichenketten } from './lib/quelltexte.mjs';
 import { messen } from './sprache-probe.mjs';
@@ -40,6 +42,8 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     [handmade, handmade.replace(/\bhandmade\b/i, 'Händmeht')],
     ['Fahr einmal Tempo 200.', 'Fahr einmal Tempo zweihundert.'],
     ['Danke an DJ_Jonas78. Zum 3. Mal!', 'Danke an Die-Dscheh Jonas achtundsiebzig. Zum 3. Mal!'],
+    ['Ein Stand für Mitleidskäufe.', 'Ein Stand für Mitleids-Käufe.'],
+    ['Zeit für einen Mitleidskauf!', 'Zeit für einen Mitleidskauf!'],
   ];
   try {
     for (const voice of Object.keys(VOICES))
@@ -83,6 +87,20 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     gleich(lautschrift(laut), laut, `Lautschrift von „${wort}“ noch einmal`);
   }
   gleich(lautschrift('Let’s dance! Let\'s go!'), 'Letts dance! Letts go!', 'beide Apostrophe');
+  // „Mitleidskä-ufe“: Vor „-käufe“ und „-läufe“ am Ende eines zusammengesetzten Worts gehört ein Bindestrich, sonst nirgends
+  for (const [satz, soll] of [
+    ['Es gab schon mal schlimmere Mitleidskäufe, finde ich.', 'Es gab schon mal schlimmere Mitleids-Käufe, finde ich.'],
+    ['Mein Bad läuft über. Überall Überläufe!', 'Mein Bad läuft über. Überall Über-Läufe!'],
+    ['„MITLEIDSKÄUFE“', '„MITLEIDS-KÄUFE“'],
+    ['Mitleidskauf, Mitleidskäufen, Käufe, Verkäufer', 'Mitleidskauf, Mitleidskäufen, Käufe, Verkäufer'],
+    ['Einkäufe, Verkäufe, Abläufe, Straßenverläufe', 'Einkäufe, Verkäufe, Abläufe, Straßenverläufe'],
+  ]) {
+    gleich(lautschrift(satz), soll, 'äu');
+    gleich(lautschrift(soll), soll, 'äu, noch einmal');
+  }
+  // ein Eintrag mit Punkt gilt nur vor dem Punkt, und „Ii“ in Finnland ist keine römische Zwei
+  gleich(lautschrift('Das macht er selbst. Von selbst geht es nicht.'), 'Das macht er selpst. Von selbst geht es nicht.', 'am Satzende');
+  gleich(lautschrift('Ladestopp: Ladepark Ii. Ludwig II. grüßt.'), 'Ladestopp: Ladepark Ieh. Ludwig II. grüßt.', 'Ii');
   // vor einem Bindestrich liest eine Stimme „TV“ nicht mehr als „Te-Vau“
   gleich(lautschrift('Willkommen bei BrunnenTV, der BrunnenTV-Folge aus der SkylineTV-LIVE-Stadt!'), 'Willkommen bei BrunnenTV, der Brunnen TV-Folge aus der Skyline TV-LIVE-Stadt!', 'TV mit Bindestrich');
 }
@@ -136,7 +154,10 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     const m = uebrig(text);
     ok(!m, `im Stream liest die Stimme eine Ordnungszahl: „${m?.[0]}“`);
   }
-  ok(gesagt > 200 && mitZahl > 10, `Streams: nur ${gesagt} Sätze, ${mitZahl} mit einer Zahl vor dem Punkt – prüft der Prüfstand noch etwas?`);
+  // (Nur, damit die Regel oben nicht über null Sätze grün ist. Mit 350 Verschiebungen des Zufalls waren es 343 bis 385
+  // Sätze, 6 bis 24 davon mit einer Zahl vor dem Punkt. Bis 26.12.2026 stand hier „mehr als 10“, und die Rüttel-Probe
+  // fiel bei den Verschiebungen 20 und 359 durch, obwohl jeder Satz stimmte)
+  ok(gesagt > 200 && mitZahl > 0, `Streams: nur ${gesagt} Sätze, ${mitZahl} mit einer Zahl vor dem Punkt – prüft der Prüfstand noch etwas?`);
 
   // Und jede Zeile im Quelltext, die mit einer Zahl oder einem Platzhalter vor dem Punkt endet ({kmh}, {n} … gefüllt mit 200)
   const VORLAGE = /(?:\d|\{\w+\}|␣)\.$/;
@@ -152,6 +173,8 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
       ok(!m, `${f}:${zeile}: Am Ende liest die Stimme eine Ordnungszahl: „${m?.[0]}“`);
     }
   ok(vorlagen > 20, `nur ${vorlagen} Zeilen mit einer Zahl oder einem Platzhalter vor dem letzten Punkt gefunden`);
+  // (die Namen der Ladeparks setzt parks.js zusammen: „Rasthof Ii“ wird „Ladepark Ii“)
+  for (const { name } of PARKS) for (const w of kommtVor.keys()) if (name.toLowerCase().includes(w)) kommtVor.set(w, kommtVor.get(w) + 1);
   // (ein Hinweis, kein Fehler: Wer eine Durchsage streicht, muss die Lautschrift nicht suchen)
   const ohne = [...kommtVor].filter(([, n]) => !n).map(([w]) => w);
   console.log(`  ${gesagt} Sätze aus zwei Streams (${mitZahl} mit einer Zahl vor dem Punkt), ${vorlagen} Vorlagen, ${kommtVor.size} Wörter mit Lautschrift${ohne.length ? ` (in keinem Text mehr: ${ohne.join(', ')})` : ''}`);
