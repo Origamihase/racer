@@ -313,7 +313,7 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     // gebucht: einmal, der Preis von damals, in dem Augenblick, in dem das Geld auf dem Tresen liegt
     const [kaeufe, drin] = [/Mitleidskauf /, /Drin: /].map((was) => log.toast.filter((x) => x.key === 'mitleid' && was.test(x.text)));
     const preis = 100 - g.money;
-    ok(kaeufe.length === 1 && log.muenzen === 0 && log.zahlungen === 1 && g.gags.mitleid.n === 1 && Math.abs(g.breakdown['Mitleidskäufe'] + preis) < 1e-9 && (e.preis ? preis === e.preis : preis >= billig && preis <= teuer), `${wo}: ${kaeufe.length} Käufe, ${preis} € (${e.preis ?? `${billig}–${teuer}`})`);
+    ok(kaeufe.length === 1 && log.muenzen === 0 && log.zahlungen === 1 && g.gags.mitleid.n === 1 && Math.abs(g.breakdown['Mitleidskäufe'] + preis) < 1e-9 && (e.preis ? Math.abs(preis - e.preis) < 1e-9 : preis >= billig && preis <= teuer), `${wo}: ${kaeufe.length} Käufe, ${preis} € (${e.preis ?? `${billig}–${teuer}`})`);
     const davor = szene.rede.length + Number(gefragt);
     ok(kauf > log.adam[davor - 1].t + 0.5 && kauf < log.adam[davor].t, `${wo}: gebucht bei ${kauf?.toFixed(1)} s`);
     const zeile = log.chat.find((x) => x.text === (szene.c ?? e.c));

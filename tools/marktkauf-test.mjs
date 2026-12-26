@@ -98,7 +98,8 @@ for (const key of orte) {
     const erlaubt = einkaeufe.filter((e) => e.ort === key);
     // (was im Menü steht; gibt es dort nur eine Sache, steht sie sofort fest)
     const zuKaufen = S.g.markt.run.wahl?.auswahl ?? [S.g.markt.run.what];
-    ok(!erlaubt.length || zuKaufen.every((e) => erlaubt.includes(e)), `${wo}: Zu kaufen gibt es ${zuKaufen.map((e) => e.t)}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
+    // (hat Adam dort mindestens drei Dinge gefunden, gibt es nur die, sonst ist immer eins davon dabei)
+    ok(!erlaubt.length || (erlaubt.length > 2 ? zuKaufen.every((e) => erlaubt.includes(e)) : zuKaufen.length > 1 && zuKaufen.some((e) => erlaubt.includes(e))), `${wo}: Zu kaufen gibt es ${zuKaufen.map((e) => e.t)}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
     for (const [name, s, x, v] of [['in der Lücke', mitte, BUCHT.x, 0], ['Gegenspur', mitte, 5.75, 0], ['davor', b.s0 - 0.1, 9, 0], ['dahinter', b.s1 + 0.1, 9, 0], ['im Rollen', mitte, 9, 1], ['rückwärts', mitte, 9, -1]]) {
       const T = neben(sec, plan, s, x);
       T.g.player.speed = v;
@@ -264,7 +265,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   knapp.step(1);
   knapp.g.money = 0.5;
   ok(druck(knapp) === 'einparken' && !knapp.g.markt.run, 'Szene, obwohl das Geld beim Druck schon weg war');
-  // Mit 8 € reicht es nicht für den Elch (15 €), aber für alles andere dort
+  // Mit 8 € reicht es nicht für den Elch (15 €), aber für die beiden anderen Dinge von dort. Eins davon ist immer dabei
   const was = new Set();
   for (let seed = 1; seed <= 40; seed++) {
     const S = geparkt({ money: 8, seed });
@@ -272,9 +273,10 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     S.step(1);
     druck(S);
     const { wahl, what } = S.g.markt.run;
-    for (const e of wahl?.auswahl ?? [what]) was.add(e.t);
+    for (const e of wahl?.auswahl ?? [what]) was.add(e);
   }
-  ok(!was.has('einen Elch') && !was.has(undefined) && was.size === 2, `mit 8 €: ${[...was]}`);
+  const dort = [...was].filter((e) => e?.ort === 'Rüdesheim');
+  ok(!was.has(undefined) && dort.length === 2 && [...was].every((e) => e.t !== 'einen Elch' && !(e.preis > 8)), `mit 8 €: ${[...was].map((e) => e?.t)}`);
 }
 
 // --- 5. Im Spiel: der echte Stream ---------------------------------------------------------------------------------------

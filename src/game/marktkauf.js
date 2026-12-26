@@ -387,8 +387,10 @@ export class Marktkauf {
     this.done.add(sec);
     const laden = this.laden(sec);
     const ziehe = g.gags.fund.laden[laden];
-    const damals = LADEN_ORTE[places[sec.place].key];
-    const wahl = dinge.length > 1 ? this.wahl.plane(dinge, damals?.laden === laden ? damals.t : null, ziehe, { preis: (e) => this.preis(laden, e), ding: (e) => szeneVon(laden, e).ding }) : null;
+    // (was Adam hier wirklich gefunden hat, steht immer mit zur Wahl)
+    const ort = LADEN_ORTE[places[sec.place].key];
+    const damals = laden === MARKT ? g.gags.hiesig(MARKT, sec.place).map((e) => e.t) : ort?.laden === laden ? ort.t : null;
+    const wahl = dinge.length > 1 ? this.wahl.plane(dinge, damals, ziehe, { preis: (e) => this.preis(laden, e), ding: (e) => szeneVon(laden, e).ding }) : null;
     // (was: was er kauft, null: Das steht erst nach dem Menü fest, entscheide. inhalt: was in der Scambetrugstüte ist, offen: seit
     // wann sie offen ist, gegen: Er nimmt etwas anderes, als der Chat wollte, gefragt: womit er den Chat um seine Meinung gebeten hat)
     this.run = { sec, b, laden, what: null, wahl, szene: null, inhalt: null, gegen: false, preis: null, gefragt: null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0 };

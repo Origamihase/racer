@@ -519,14 +519,21 @@ export class StreamGags {
 
   /**
    * Was es im Laden shop des Orts place für Mini Adam gibt: Hat Adam selbst dort etwas gefunden (e.ort), dann nur das. Sonst
-   * nichts, was es nur anderswo gab; nur am Weihnachtsmarkt, wo jedes Ding von einem anderen Markt stammt, gibt es alle.
+   * nichts, was es nur anderswo gab. Am Weihnachtsmarkt stammt jedes Ding von einem bestimmten Markt: Liegen dort weniger als
+   * drei von hier, kommen die von den anderen Märkten dazu, sonst gäbe es im Menü nichts zu wählen (hiesig: was davon von hier
+   * ist, steht immer mit darin).
    */
   angebot(shop, place) {
     const dinge = GAGS.mitleid.laeden[shop][1];
-    const vonHier = dinge.filter((e) => e.ort === places[place]?.key);
+    const vonHier = this.hiesig(shop, place);
     const ueberall = dinge.filter((e) => !e.ort);
-    const auswahl = vonHier.length ? vonHier : ueberall.length ? ueberall : dinge;
+    const auswahl = shop === MARKT ? (vonHier.length > 2 ? vonHier : dinge) : vonHier.length ? vonHier : ueberall;
     return angebotAmOrt(auswahl, this.g.kalender, places[place]);
+  }
+
+  /** Was Adam im Ort place selbst in so einem Laden gefunden hat. */
+  hiesig(shop, place) {
+    return GAGS.mitleid.laeden[shop][1].filter((e) => e.ort === places[place]?.key);
   }
 
   /** Was es dort höchstens kostet: so viel wie damals, sonst der höchste Preis des Ladens. */

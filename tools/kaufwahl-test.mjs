@@ -87,6 +87,9 @@ function ohneWahl(key, laden, seed, e) {
   });
 }
 
+/** Was Adam in diesem Ort wirklich gefunden hat. */
+const vonHier = (key, laden) => (laden === MARKT ? EINKAEUFE.filter((e) => e.laden === MARKT && e.ort === key).map((e) => e.t) : LADEN_ORTE[key]?.laden === laden ? LADEN_ORTE[key].t : []);
+
 function kaufe(key, laden, seed, money = 100) {
   const art = ARTEN[anzahl % ARTEN.length];
   const wo = `${key}, der Spieler ${art}`;
@@ -144,8 +147,8 @@ function kaufe(key, laden, seed, money = 100) {
     assert.ok([2, 3].includes(namen.length) && new Set(namen).size === namen.length, `${wo}: ${namen}`);
     assert.deepEqual(namen, w.auswahl.map(warenname));
     assert.ok(w.auswahl.every((e, i) => preise.has(e.t) && w.dinge[i].preis > 0 && w.dinge[i].preis <= preise.get(e.t) && reden[e.t].ding === w.dinge[i].ding), `${wo}: ${JSON.stringify(w.dinge)}`);
-    const damals = LADEN_ORTE[key];
-    if (damals?.laden === laden) for (const t of damals.t) if (preise.has(t)) assert.ok(w.auswahl.some((e) => e.t === t));
+    const damals = vonHier(key, laden).filter((t) => preise.has(t));
+    assert.ok(!damals.length || w.auswahl.some((e) => damals.includes(e.t)), `${wo}: ${namen} ohne ${damals}`);
 
     // Wie der Chat abstimmt: Zeile für Zeile, und das Menü zählt mit
     const stimmen = w.stimmen.map((s) => ({ i: s.i, text: s.t, ...log.chat.find((c) => c.text === s.t) }));
@@ -288,21 +291,29 @@ assert.ok(einstiege.size >= 2);
   assert.ok(log.klicks === klicks && run.what === run.wahl.auswahl[n - 1] && (!tafel || tafel.zeiger === n - 1));
 }
 
-// --- 6. Wechsel der Auswahl, Gewinnanteil des örtlichen Artikels und ein eigener Zufall ------------------------------------
+// --- 6. Wechsel der Auswahl, Gewinnanteil der örtlichen Artikel und ein eigener Zufall -------------------------------------
 let orte = 0;
-for (const [key, { laden, t }] of Object.entries(LADEN_ORTE)) {
+for (const [key, laden] of [...Object.entries(LADEN_ORTE).map(([key, o]) => [key, o.laden]), ...Object.keys(MARKT_ORTE).map((key) => [key, MARKT])]) {
+  const t = vonHier(key, laden);
   const { g, sec } = ort(key, laden, 11);
   const dinge = g.markt.angebot(sec);
-  assert.ok(dinge.every((e) => !e.ort || e.ort === key));
-  if (dinge.length < 2) continue;
+  // In einem Laden gibt es nichts, was es nur anderswo gab. Am Weihnachtsmarkt stammt alles von einem Markt: Wo Adam mindestens
+  // drei Dinge gefunden hat, gibt es nur die, sonst auch die von anderen Märkten.
+  const nurHier = laden !== MARKT || t.length > 2;
+  assert.ok(nurHier ? dinge.every((e) => !e.ort || e.ort === key) : dinge.length > 2 + t.length, `${key}: ${dinge.map((e) => e.t)}`);
+  if (dinge.length < 2) {
+    // (nur bei La Famila und an der Scambetrugstüte steht fest, was es gibt)
+    assert.ok(laden === 'scambetrug' || laden === 'laFamila', `${key}: nichts zu wählen`);
+    continue;
+  }
   let vorher = '';
   let siege = 0;
   let frage;
   for (let i = 0; i < 1000; i++) {
     const w = g.markt.wahl.plane(dinge, t, g.gags.fund.laden[laden]);
     const auswahl = w.auswahl.map((e) => e.t);
-    assert.ok(auswahl.includes(t[0]));
-    if (auswahl[w.favorit] === t[0]) siege++;
+    assert.ok(!t.length || auswahl.some((x) => t.includes(x)), `${key}: ${auswahl}`);
+    if (t.includes(auswahl[w.favorit])) siege++;
     if (w.frage) {
       assert.notEqual(w.frage, frage);
       frage = w.frage;
@@ -311,7 +322,8 @@ for (const [key, { laden, t }] of Object.entries(LADEN_ORTE)) {
     assert.notEqual(heute, vorher);
     vorher = heute;
   }
-  assert.ok(siege > 400 && siege < 600, key + ' ' + siege);
+  const alle = !t.length ? 0 : t.length === dinge.length ? 1000 : null;
+  assert.ok(alle === null ? siege > 400 && siege < 600 : siege === alle, key + ' ' + siege);
   orte++;
 }
 console.log(anzahl, 'Abstimmungen,', solo, 'ohne Wahl,', fragen, 'Fragen,', orte, 'Orte mit örtlichem Favoriten. Wer beim Einparken wählt, wartet höchstens', dazu.toFixed(2), 's länger.');

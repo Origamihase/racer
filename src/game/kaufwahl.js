@@ -58,16 +58,17 @@ export class Kaufwahl {
 
   /**
    * Was zur Wahl steht. dinge: was sich Mini Adam dort leisten kann (EINKAEUFE), damals: was Adam an diesem Ort gekauft hat.
-   * Der erste Eintrag davon steht immer dabei und gewinnt beim Chat im Mittel jedes zweite Mal. ziehe: der Stapel des Ladens, er
+   * Etwas davon steht immer dabei und gewinnt beim Chat im Mittel jedes zweite Mal. ziehe: der Stapel des Ladens, er
    * bestimmt den Liebling des Chats innerhalb der passenden Gruppe. preis(e): was e heute kostet, ding(e): sein Mitbringsel,
    * danach richtet sich das Bild.
    */
   plane(dinge, damals, ziehe, { preis = () => 0, ding = () => null } = {}) {
-    const hier = dinge.find((e) => e.t === damals?.[0]);
-    const lokal = hier && this.rnd() < 0.5;
-    const liebling = ziehe((e) => dinge.includes(e) && (!hier || (e === hier) === lokal));
+    const hier = dinge.filter((e) => damals?.includes(e.t));
+    const gemischt = hier.length > 0 && hier.length < dinge.length;
+    const lokal = gemischt && this.rnd() < 0.5;
+    const liebling = ziehe((e) => dinge.includes(e) && (!gemischt || hier.includes(e) === lokal));
     const auswahl = [liebling];
-    if (hier && hier !== liebling) auswahl.push(hier);
+    if (gemischt && !lokal) auswahl.push(hier.length > 1 ? this.mische([...hier])[0] : hier[0]);
     const rest = this.mische(dinge.filter((e) => !auswahl.includes(e)));
     const n = dinge.length > 2 && this.rnd() < 0.6 ? 3 : 2;
     while (auswahl.length < n) auswahl.push(rest.pop());

@@ -83,8 +83,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Nimmst du etwas anderes, als der Chat will, ist er enttäuscht, und die Stimmung sinkt. Wählst du nichts, kauft Mini Adam
   nach acht Sekunden, was der Chat will. Dann steigt er aus und kauft ein, mit Sätzen, die in Adams Streams wirklich fielen.
   Danach parkt der Wagen selbst aus, und du kannst weiterfahren. An der Lücke steht einer von 13 Läden, von der Bäckerei
-  bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, steht es immer mit zur Wahl. Am Scambetrugsstand packt Mini
-  Adam seine Scambetrugstüte gleich aus.
+  bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, steht es immer mit zur Wahl, in Saarbrücken zum Beispiel
+  der Crêpe mit Marzipan für 1,10 €. Am Scambetrugsstand packt Mini Adam seine Scambetrugstüte gleich aus.
 - **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
   <kbd>E</kbd>. Mini Adam zieht zum Beispiel fünf Kaugummis. Ist ein roter dabei? Tippe links für Ja oder rechts für Nein
   (A/D, Pfeiltasten, Steuerkreuz oder direkt auf die Antwort). Der Chat wettet mit Kanalpunkten. Tippst du richtig,
@@ -93,7 +93,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Im Kaugummi-Heft bei den BrunnenTV-Folgen sammelst du sieben Farben.
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
-  Den Mitleidskauf macht Mini Adam dort an der ersten Hütte statt im Laden. Das Sprachstudio kündigt die freie Lücke an und
+  Den Mitleidskauf macht Mini Adam dort an der ersten Hütte statt im Laden. Hat Adam auf einem Markt nur ein oder zwei Dinge
+  gefunden, liegen auch welche von anderen Märkten aus, damit es etwas zu wählen gibt. Das Sprachstudio kündigt die freie Lücke an und
   sagt kurz davor, was zu tun ist.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
