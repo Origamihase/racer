@@ -25,9 +25,10 @@
 //    (world/xxl/lichtkarte.js). Unter den Laternen wird die Straße heller, nirgends dunkler, der Lack des Tesla spiegelt
 //    die Laternen, vor einem fremden Auto liegt weißes Licht auf der Straße, dahinter rotes. Mittags sind beide Bilder
 //    gleich, Punkt für Punkt. (Ob es an den richtigen Stellen liegt, rechnet tools/lichtkarte-test.mjs für alle nach.)
-// 7. Weihnachtsmarkt (20. Dezember, Frankfurt am Main): Der Wagen steht in der Parklücke, und der Mitleidskauf läuft vom
-//    Aussteigen bis zum Einsteigen. Seine Bilder zeigen etwas, und Mini Adam mit seinen Kisten ist in jeder Einstellung zu
+// 7. Weihnachtsmarkt (20. Dezember, Frankfurt am Main): Nach BrunnenTV Sport läuft der Mitleidskauf vom
+//    Einparken bis zum Ausparken. Seine Bilder zeigen etwas, und Mini Adam mit seinen Kisten ist in jeder Einstellung zu
 //    sehen, beim Bezahlen und beim Zeigen groß. Gegenprobe im Lauf: dasselbe Bild ohne ihn. Danach darf der Wagen weiter.
+// In jeder Szene darf das Bild beim Kameraschnitt dunkel werden, höchstens eine Sekunde am Stück.
 // Und überall: Die Seite wirft keinen Fehler.
 //
 // Die Grenzen sind am 14.12.2026 eingemessen (Bühne 384 × 216): kleinster Unterschied eines Zustands 25 Bildpunkte
@@ -139,7 +140,66 @@ function ziel(name) {
 }
 
 /** Die Helfer der Probe in der Seite anlegen (nach oeffne). */
-const einrichten = (s) => s.page.evaluate(`window.__szZiel = ${ziel.toString()}`);
+async function einrichten(s) {
+  await s.page.evaluate(`window.__szZiel = ${ziel.toString()}`);
+  await s.ev(() => {
+    // Noch im selben Schritt das gerade gezeichnete Spielbild lesen, bevor der Browser die Leinwand leert.
+    // Ein kleines Abbild reicht und braucht weder einen weiteren Spielschritt noch ein zweites Zeichnen.
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 36;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    function helligkeit() {
+      ctx.drawImage(__MA.renderer.domElement, 0, 0, c.width, c.height);
+      const p = ctx.getImageData(0, 0, c.width, c.height).data;
+      let summe = 0;
+      for (let i = 0; i < p.length; i += 4) summe += p[i] + p[i + 1] + p[i + 2];
+      return summe / (3 * c.width * c.height);
+    }
+    __MA.redraw();
+    const licht = window.__szLicht = { fahrt: helligkeit(), bilder: [] };
+    const step = __MA.step;
+    __MA.step = (sek, dt, zeichnen = true) => {
+      step(sek, dt, zeichnen);
+      if (!zeichnen || __MA.camHook) return; // eigene Kamera der Brunnenbühne
+      const szene = __MA.markt.on ? __MA.markt.run.phase : __MA.kaugummi.on ? 'Automat' : __MA.stop.on ? 'Ladestopp'
+        : __MA.tvLauf.on ? (__MA.tvLauf.lauf ? 'Sport' : 'BrunnenTV') : null;
+      licht.bilder.push({ szene, sek, hell: szene ? helligkeit() : null });
+    };
+  });
+}
+
+// In den Szenen auch zwischen den Standbildern mindestens einmal pro Sekunde nachsehen.
+async function bisBild(s, rest) {
+  while (rest > 1) {
+    await s.schritt(1);
+    rest--;
+  }
+  if (rest > 0) await s.schritt(rest);
+}
+
+async function blenden(s, erwartet) {
+  const { fahrt, bilder } = await s.ev(() => window.__szLicht);
+  ok(fahrt > 0, 'Kein Vergleichsbild der Fahrt');
+  let dunkel = 0;
+  let lang = 0;
+  let wo = '';
+  for (const { szene, sek, hell } of bilder) {
+    dunkel = szene && hell < fahrt / 10 ? dunkel + sek : 0;
+    if (dunkel > lang) {
+      lang = dunkel;
+      wo = szene;
+    }
+  }
+  ok(lang <= 1, `${wo}: Bild ${lang.toFixed(2)} s lang dunkler als ein Zehntel der Fahrt (${fahrt.toFixed(1)} von 255)`);
+  for (const name of erwartet) {
+    const werte = bilder.filter((b) => b.szene === name).map((b) => b.hell);
+    ok(werte.length, `${name}: kein Bild für die Blendenprobe`);
+    if (werte.length && (name === 'einparken' || name === 'ausparken')) {
+      console.log(`  ${name}: ${werte.length} Bilder, Helligkeit ${Math.min(...werte).toFixed(1)} bis ${Math.max(...werte).toFixed(1)} von 255`);
+    }
+  }
+}
 
 /** Navi-Ziel setzen (auch einen schon besuchten Ort) und bis kurz vor seinen Brunnenplatz springen. */
 function zumZiel([name, davor]) {
@@ -199,7 +259,7 @@ async function folgeUndBuehne(s) {
   let bogen = 0;
   for (const t of [1.2, 3.2, 6, 9, 12]) {
     const jetzt = await s.ev(() => __MA.tv.t);
-    if (t > jetzt) await s.schritt(t - jetzt);
+    await bisBild(s, t - jetzt);
     const tv = await s.ev(() => __MA.tv);
     const b = await s.bild();
     bilder.push(b);
@@ -398,7 +458,7 @@ async function ladestopp(s) {
   const bilder = [];
   for (const t of [3, 6, 9, 12]) {
     const jetzt = await s.ev(() => __MA.game.akku.sceneT());
-    if (t > jetzt) await s.schritt(t - jetzt);
+    await bisBild(s, t - jetzt);
     const b = await s.bild();
     bilder.push(b);
     ok(farben(b) > 20, `Ladestopp bei ${t} s: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
@@ -518,7 +578,7 @@ async function winter() {
     let mehr = 0;
     for (const t of [6, 9, 12]) {
       const jetzt = await s.ev(() => __MA.tv.t);
-      if (t > jetzt) await s.schritt(t - jetzt);
+      await bisBild(s, t - jetzt);
       const mit = await s.bild();
       await s.ev(() => __MA.tvLauf.tv.fountain.object.traverse((o) => {
         if (o.isMesh && o.userData.zustand) o.visible = false;
@@ -531,6 +591,7 @@ async function winter() {
       mehr = Math.max(mehr, eis(mit, ohne));
     }
     ok(mehr >= GRENZE.folgeEis, `Winter: In der Folge am gefrorenen Brunnen ist kein Eis zu sehen (${pct(mehr)}, mindestens ${pct(GRENZE.folgeEis)})`);
+    await blenden(s, ['BrunnenTV']);
     ablegen('winter', bilder);
     ok(!s.fehler.length, `Winter: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
     await programme(s, 'Winter');
@@ -663,12 +724,18 @@ async function markt() {
   const s = await oeffne({ keim: 3, datum: Date.UTC(2026, 11, 20, 12) });
   await einrichten(s);
   try {
+    await s.ev(() => {
+      __MA.game.forceRubrik = 'sport';
+      __MA.xxl.zustand({ force: 'an' });
+    });
     if (!ok((await s.ev(zumZiel, ['Frankfurt am Main', 60])) !== null, 'Weihnachtsmarkt: Der Brunnenplatz von Frankfurt liegt nicht auf dem Weg')) return;
-    // Die Folge BrunnenTV ist schon gelaufen (am Navi-Ziel gibt es die Bucht erst danach), Geld ist da, und der Wagen steht
-    // neben der Lücke. Nur die Aktionstaste startet das Einparken.
+    // Sport endet mit einem schwarzen Bild. Die Fahrt dazwischen zeigt es nicht, die nächste Szene früher schon.
+    await s.setzen();
+    if (!ok((await fahreBis(s, () => __MA.tv.on, 60)) !== null && await s.ev(() => !!__MA.tvLauf.lauf), 'Weihnachtsmarkt: keine Sportfolge in Frankfurt')) return;
+    if (!ok((await fahreBis(s, () => !__MA.tv.on, 40)) !== null, 'Weihnachtsmarkt: Die Sportfolge endet nicht')) return;
+    // Geld ist da und der Wagen steht neben der Lücke. Nur die Aktionstaste startet das Einparken.
     const bucht = await s.ev(() => {
       const sec = __MA.trip.section;
-      sec.spotDone = true;
       const b = __MA.game.markt.bucht(sec);
       if (!b) return null;
       __MA.xxl.auto = false;
@@ -709,6 +776,7 @@ async function markt() {
     for (const [ph, min] of [['aus', GRENZE.marktFern], ['rede', GRENZE.marktFern], ['gabe', GRENZE.marktNah], ['zeigen', GRENZE.marktNah]]) {
       ok(gross[ph] >= min, `Weihnachtsmarkt, ${ph}: Von Mini Adam sind ${pct(gross[ph] ?? 0)} des Bilds zu sehen, mindestens ${pct(min)}`);
     }
+    await blenden(s, ['Sport', 'einparken', 'ausparken']);
     ablegen('markt', bilder);
     ok(!s.fehler.length, `Weihnachtsmarkt: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
     await programme(s, 'Weihnachtsmarkt');
@@ -727,6 +795,11 @@ if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
     if (teil('laden')) await ladestopp(s);
     if (teil('kaugummi')) await kaugummi(s);
     ok(!s.fehler.length, `Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    const erwartet = [];
+    if (teil('folge') || teil('buehne')) erwartet.push('BrunnenTV');
+    if (teil('laden')) erwartet.push('Ladestopp');
+    if (teil('kaugummi')) erwartet.push('Automat');
+    await blenden(s, erwartet);
     await programme(s, 'Folge, Bühne, Laden, Kaugummiautomat');
   } finally {
     await s.zu();

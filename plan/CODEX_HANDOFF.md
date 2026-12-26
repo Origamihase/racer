@@ -1,5 +1,15 @@
 # Übergabe für Claude Code
 
+## Lauf 25 am 26.12.2026 · Einparken nach BrunnenTV Sport
+
+[Auftrag und Korrekturvorschlag von Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8080694786) nach der Testfahrt des Eigentümers. Ausgangspunkt [#503](https://github.com/Origamihase/racer/pull/503) bei `8057e707`. Frankfurt am Main, Keim 3, 20. Dezember, Brunnen in Betrieb, ohne Ton. Nach der Sportfolge den Mitleidskauf mit E beginnen. Vorher 111,66 von 255 Helligkeit bei der Fahrt, nur 5,19 bis 5,54 beim Einparken in neun Bildern im Sekundentakt.
+
+Das letzte Bild der Sportfolge ist schwarz. Die Fahrt übergeht die gemeinsame Blende, die nächste Szene liest sie wieder. `tvStop` setzt sie bei einer laufenden Folge zurück, auch beim Abbruch. Ohne aktive Folge lässt es sie unberührt, denn auch der Start der Welt ruft `tvStop` auf, etwa im Verkehrsprüfstand ohne Bild. Das Ein- und Ausparken setzt selbst die Blende auf null. Das gilt auch beim Einkauf im Laden. Die Schnitte an der Tür bleiben erhalten.
+
+Vor der Korrektur schlagen die Prüfungen unabhängig voneinander beim Ende der Folge und beim ersten Bild in der Parklücke an. `blende` prüft auch Drohne, Start, Ladestopp und Automaten. `szenen-neustart` prüft Titel und Neustart während der Folge. Die Szenen-Probe spielt die Sportfolge wirklich durch und misst die Bilder auch vor und nach dem Auftritt von Mini Adam. Der Grenzwert für Schwarz beträgt ein Zehntel der Fahrt, höchstens eine Sekunde am Stück.
+
+Gegenprobe in Chromium mit derselben Messung an 18 Bildern beim Einparken. Vorher 5,1 bis 5,6 von 255 und 8,7 Sekunden zu dunkel, nachher 104,8 bis 114,3. Beim Ausparken blieben alle elf Bilder zwischen 106,0 und 115,3. Build, ESLint und 18 Prüfstände grün. Vor dem Merge den vollständigen gemeinsamen Lauf abwarten. Die Korrektur ändert weder die Abfolge des Einkaufs noch dessen Ton.
+
 ## Gemeinsamer Lauf 24 am 26.12.2026
 
 Ausgangspunkt ist [#502](https://github.com/Origamihase/racer/pull/502) bei `351de4a6`. Drei Aufträge für diesen Lauf. Die Winterlandschaft bleibt im getrennten Versuch.

@@ -202,7 +202,9 @@ for (const [radius, ort] of inseln) {
     for (let i = 0; i <= 30 * TV.end; i++) {
       t = i / 30;
       m.worldT = 100 + t;
+      if (!i) m.fxState.fade = 0;
       const pose = tvPlace(1 / 30);
+      if (!i) assert.equal(m.fxState.fade, 1, 'Sport beginnt mit einer eigenen Blende');
       const { x, y, z } = ort.fountain.world;
       // Der Arm darf beim Durchschwingen und Anheben nicht um die eigene Achse springen.
       // Bei der ersten Fassung drehte er sich in einem Bild um über 80 Grad.
@@ -237,8 +239,10 @@ for (const [radius, ort] of inseln) {
     assert.equal(fotos, 1);
     assert.equal(tvKamera(TV.cams.mitte - 0.01), 'lauf');
     assert.equal(tvKamera(TV.nomi), 'lauf');
+    assert.equal(m.fxState.fade, 1, 'Das letzte Bild von BrunnenTV Sport ist schwarz');
     game.tv = null;
     tvTick();
+    assert.equal(m.fxState.fade, 0, 'Nach dem Lauf bleibt die Blende schwarz');
     assert.ok(!figur.parent && !tvRun.lauf && !tvRun.on && fahrer.visible);
     renderFrame(false);
   }
@@ -250,10 +254,16 @@ game.tv = { rubrik: SPORT };
 tvBegin({ ...ort, n: 3 });
 const alt = tvRun.lauf;
 assert.ok(!fahrer.visible);
+m.fxState.fade = 1;
 tvStop();
+assert.equal(m.fxState.fade, 0, 'Auch der Abbruch muss die Blende zurücksetzen');
 assert.ok(fahrer.visible);
 game.tv = { rubrik: null };
 tvBegin({ ...ort, n: 4 });
+t = 0;
+m.fxState.fade = 1;
+tvPlace(1 / 30);
+assert.equal(m.fxState.fade, 0, 'Eine normale Folge beginnt hell');
 t = 2;
 tvPlace(1 / 30);
 renderFrame(false);

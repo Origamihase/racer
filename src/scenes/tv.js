@@ -161,6 +161,8 @@ export function tvHorn() {
 export function tvStop() {
   // (die Folge, ihre Kameras und die Kamera im Cockpit auch – wie nach dem Laden; der Plan bleibt: die nächste Folge
   // wählt andere Fahrten als diese, tvPlan. Audit 9, Befund ZS2, 16.12.2026)
+  // Sport endet schwarz. Auch bei einem Abbruch darf die Blende nicht in die nächste Szene reichen.
+  if (tvRun.on) m.fxState.fade = 0;
   if (tvRun.lauf) {
     tvRun.lauf.removeFromParent();
     m.tesla.adam.root.visible = true;
