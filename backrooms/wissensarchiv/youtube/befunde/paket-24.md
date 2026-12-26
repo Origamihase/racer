@@ -8,7 +8,7 @@ Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt
 - [Person] 0:15 – Team: Regie „CF“, Kamera diesmal Dominik (statt Tom, der sonst „um den halben Erdball“ fahren müsste), Schnitt Adam
 - [Person] 0:41 – erster Gast Kevin, arbeitet im Süden Münchens, wohnt bei Augsburg, Pendler mit Zug
 - [Gag] 0:50 – Adam sucht Startplatz: Baustelle – 5 m weiter Straßenbahn – 5 m weiter Alkoholkonsum („wird sympathischer, je weiter man nach vorne geht“)
-- [Gag] 1:39 – Running Gag Chat-Frage „Gibt es in München einen Ringtennisverein?“ (kommt jedes Mal, auch 14:39, 3:14:37 Koblenz)
+- [Gag] 1:39 – Running Gag Chat-Frage „Gibt es in München einen Ringtennisverein?“ (kommt jedes Mal, auch 14:39, 3:14:37 Coburg)
 - [Mechanik] 3:23 – Erklärung: jedes Mal andere Stadt, bis 21 Uhr spenden, wer am meisten spendet, bestimmt die nächste Stadt
 - [Gag] 3:38 – Kevin: „Hast du eine Zigarette?“ – Adam: Nichtraucher, Chat soll eine per Kurier schicken
 - [Fakt] 3:47 – Kamera-Equipment kam per Kurier schon 7:10 Uhr statt 8–12 Uhr, Adam noch im Bett
@@ -95,7 +95,7 @@ Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt
 - [Person] 1:39:41 – Besucher aus Lübeck: „wenige Supermärkte in München“
 - [Fakt] 1:40:55 – „in München benutzt man Stadtsparkassen“
 - [Mechanik] 1:41:12 – an Texler: der wöchentliche Stream „ist auf unendlich gelegt, bis ich keine Kohle mehr habe“, mind. noch 2–3 Mal
-- [Gag] 1:41:53 – Lederhose für 145 €; „falls jemand 145 € schickt (nicht zweckgebunden), zieh ich sie an“; Halstuch 250 €
+- [Gag] 1:41:53 – Lederhose für 145 €; „falls jemand 145 € schickt (nicht zweckgebunden), zieh ich sie an“; Halstuch 2,50 €
 - [Fakt] 1:43:39 – Sushi für 5 €, Adam muss Geld sparen
 - [Gag] 1:45:50 – „Tradition jedes Mal im Livestream, dass wir Gedenksteine finden“ (Brücken usw.)
 - [Person] 1:46:34 – Zuschauer David will mit dem Rad vorbeikommen (ca. 21:30 Ramona „ablösen“)
@@ -164,14 +164,14 @@ Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt
 - [Gag] 3:05:00 – Szene in Reimform an der Eisbachwelle mit David, Gegenstand Dreirad: „ist dieses Dreirad elektrischer Natur? – denn es ist elektrisch pur“ (3:08:38)
 - [Gag] 3:15:17 – Eisbachwelle abgestellt: „ihr habt die Surfmaut nicht gezahlt“
 - [Gag] 3:16:19 – Adam schaltet Hotspot aus „weil SMS vom Hodenarzt kam“ (Quatsch) [kein Gag: Gesundheit]
-- [Person] 3:14:15 – David wohnt seit 18 Jahren in München (Unterhaching/Fasanenpark-Gegend), kennt Steffen K. vom Koblenz-Stream
+- [Person] 3:14:15 – David wohnt seit 18 Jahren in München, kennt Steffen K. vom Coburg-Stream
 - [Gag] 3:16:53 – Chat: „Ramona du Reim-Monster, reime auf Orange“ – Rebecca im Chat: „Branche“; „das gildet“
 - [Fakt] 3:17:53 – Adam ist 13.523 Schritte gelaufen
 - [Mechanik] 3:19:24 – Böller erst bei 100/101 Zuschauern; 95 → „fünf Leute müssen ihrer Großmutter Bescheid sagen“
 - [Gag] 3:21:44 – Böller in Eiswaffel/Eistüte gezündet; Waffel bleibt ganz: „wenn ihr mal im Krieg seid, versteckt euch unter der Eiswaffel“ (3:22:46)
 - [Fakt] 3:23:32 – erstes Mal Böller im Stream (vorher Sprühfeuerwerk in Saarbrücken); für 200 Zuschauer „Pyrotechnik vorbereitet“
 - [Gag] 3:25:15 – Ramona spielt 55-jährigen bayerischen Polizisten: „Böller zünden zu der Uhrzeit, dann kommt der Kerker“
-- [Mechanik] 3:25:56 – Chatter „kcon“ spendet 1,11 €, wenn Adam das Böller-Eis isst – Adam: „ihr müsst das vorher mit mir absprechen“, isst es dann doch
+- [Mechanik] 3:25:56 – Chatter „Capconio“ spendet 1,11 €, wenn Adam das Böller-Eis isst – Adam: „ihr müsst das vorher mit mir absprechen“, isst es dann doch
 - [Ort] 3:27:21 – „verrückter Eismacher“ in München mit Weißwurst-, Bier-Eis; Idee „Böllereis“/„Pyroeis“
 - [Mechanik] 3:30:35 – Smash spendet 1,09 € für das gegessene Eis
 - [Gag] 3:32:01 – Szene Einkaufsstraße: Ehepaar Herbert und Harald, 35 Handtaschen, erfundenes Bibelzitat „Jesaja 15 Vers 3: höret auf, euer Schuhwerk in Massen zu beschaffen“, „Heiden aus Heide in Holstein“

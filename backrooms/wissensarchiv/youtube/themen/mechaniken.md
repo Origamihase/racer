@@ -23,7 +23,9 @@ Das Kernstück des Live-Formats: Zuschauer bieten mit Spenden auf den nächsten 
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=6677 · bieten ohne Ort: 6,66 Euro „für irgendwas mit B“. Adam: „bei mir rattern schon alle Gehirnwindungen“. Das B müsse „irgendwo nur vorkommen“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=3013 · 6,59 Euro auf den Ort „Wünsch dir was“. Adam: „finde ich spannend interessante ortswahl“. Genau dieser Ort gewinnt am Ende
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=10678 · er wirbt absichtlich für die hinteren Plätze: „alles was nicht auf platz eins ist das bewerbe ich sehr stark“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=6245 · Elend, nach dem Krach mit dem Vermieter: „Da entscheidet sich, wo ich nächsten Donnerstag dann in ein Hotelzimmer gehe und dort Ja-Ja sage.“
 - 2018-02-28 (Upload) · https://youtu.be/igKN8Pbw2cg · Beschreibung: „jeden Donnerstag in Full HD, immer da, wo ihr mich hinschickt“
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=10040 · Greifswald, Magdeburg fehlt ein Cent zur Führung: „Ja, aber man muss mindestens 2 Euro spenden und daran scheitert sie.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9650 · unter den Vorschlägen steht auch „Adam vier Stunden lang trollen“: „Ich weiß, was ich da mit euch mache.“
 - 2018-05-10 · https://youtu.be/NBVLj5IbtZ0?t=1851 · Outro: „Orte auf der ganzen Welt“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7579 · Podcast, Rückblick: 205 Euro für Gifhorn, 103 für den Zweitplatzierten. Oft gewannen Orte, „die halt einfach nur vom Namen lustig klangen, und da war da aber gar nicht so viel, aber ich hab's halt durchgezogen“
@@ -43,6 +45,7 @@ Geboten wird bis 21 Uhr. Kommt in den letzten fünf Minuten ein Gebot, verlänge
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6907 · Adam vergleicht die Stadtspenden mit den Gewinnspielen bei ProSieben; Schluss 21 Uhr, bei neuen Geboten fünf Minuten länger
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=6971 · kurz vor Schluss führt das Spaßziel „Adams Sommerresidenz in Schleswig-Holstein“. Adam: „Dann werde ich mir irgendwas Lustiges in Schleswig-Holstein suchen.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12568 · Lüneburg, das nächste Ziel steht fest: „Nächste Woche geht's nach Braunschweig.“ Ein, zwei Minuten kann sich das noch ändern, falls jemand gerade „seine Kreditkartendaten heraussucht“
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=12635 · Greifswald, die Abstimmung ist so knapp, dass er am liebsten nur zusehen würde. „Aber ich muss arbeiten in der Zeit.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12437 · Koblenz, ein anonymer Zuschauer schickt immer neue kleine Beträge: „Er lässt es aufrechterhalten und lässt es spannend werden.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13868 · Ende, wenn fünf Minuten lang kein Gebot und keine Transaktion kommt
 - insgesamt 15 Erwähnungen
@@ -367,6 +370,7 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 - 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=32 · Der Chat wird vorgelesen
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=118 · Full HD und Regie im Ohr
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10765 · Die Regie bannt einen Troll
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=1880 · München, wer nicht zu hören sein will, wird trotzdem befragt: „Ich frage über die Regie, die schickt dir eine Nachricht“
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=7162 · auf dem Rummel stellt er die Regie lauter: „Ich muss dich höher pegeln, sonst höre ich dich gar nicht mehr hier auf dem Rummel.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=309 · Konstanz, warum CF heute fehlt: „Der hat sich gedacht, komm, ist so schönes Wetter. Da sitze ich doch nicht vorm Bildschirm und gebe irgendwelche Chatkommentare wieder.“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10154 · Konstanz, die Stimme im Ohr redet ihm ins Tischgespräch: „Vor allen Dingen sind es voll die Beträge, die da reinkommen. Und ich würdige sie keines Blickes.“
@@ -416,6 +420,7 @@ Der Chat steuert Adams Weg. Auf der Live-Tour 2017 bestimmt er die Richtung („
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=280 · Der Chat bestimmt die Richtung (Frühform des Navis)
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=10536 · „Fernsteuerung“
 - 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=233 · Car2Go fernsteuern
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=9275 · Greifswald, der Chat fragt schon 2018 im geliehenen Auto, „ob in Wirklichkeit nicht CF fährt“. Adam: „Ja, das ist jetzt die Frage.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13716 · Rückblick auf Potsdam, als Julia das Auto fuhr: „hatten wir sowas wie links, rechts und so weiter. Da hat das noch funktioniert.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=2306 · Navi-Befehle werden wörtlich genommen („Kontrastprogramm“)
 - 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=0 · Tesla ferngesteuert über Twitch-Navi
@@ -689,6 +694,7 @@ Im Sommer 2020 kündigt Adam eine Reihe für die Samstagabende an: Alle zwei bis
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=5421 · Jackpot-Spiele: +10 € pro Sieg, „1 Million“
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=462 · Drei Jackpot-Spiele, Geldautomat, „Schwarmintelligenz“
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4231 · Der Spieler kann nichts verlieren, +10 €
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4570 · München, ein Passant will nicht mitspielen, obwohl er nur gewinnen kann. Adam: „Wir sind hier in München, ich will mein Geld loswerden.“
 - 2017-04-06 · https://youtu.be/w1QhkSRIuxc?t=215 · Nach drei gewonnenen Spielen geht der Jackpot in den nächsten Donnerstag
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=1367 · Regeln: drei Spiele pro Sendung, +10 €, bei einer Niederlage ist der Jackpot weg; heute 30 €
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=2426 · Dresden, so lädt er Mitspieler ein: „Kannst 40 Euro gewinnen, kannst nichts verlieren. Außer halt, du hast verloren, aber mein Gott“
@@ -712,6 +718,7 @@ In der Twitch-Ära nennt Adam 5000–6600 Live-Zuschauer („Zuschauerflex“).
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=624 · Feuerwerk bei 100 Zuschauern
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9531 · Feuerwerk gezündet bei 105 Zuschauern
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=8490 · Saarbrücken: „Ja genau, sobald die … dreistellig sind, lieber Rabenpost, gibt es noch Feuerwerk. Also sprengt den Teilen-Button.“
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=12060 · München, 100 Zuschauer sind erreicht: „Keiner geht raus, das ist ganz wichtig. Weil sonst ist es eine Fehlzündung.“
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=2444 · 1000 Abonnenten erreicht
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2290 · Bei 100 Zuschauern Wunderkerzen statt Raketen („Ohr abgeflogen“)
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10545 · Konstanz, 150 Zuschauer: „Da zünde ich normalerweise mal Feuerwerk. Also ich habe auch schon Silvesterkracher gezündet und so. Aber die habe ich heute nicht mit.“
@@ -719,6 +726,7 @@ In der Twitch-Ära nennt Adam 5000–6600 Live-Zuschauer („Zuschauerflex“).
 - 2017-07-27 · https://youtu.be/z7IzBZJT8Yg?t=291 · Stuttgart, die Farbkanone zur Feier des Tages: „Denn jetzt haben wir 2000 Abonnenten.“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13694 · Rekord mit 300 Zuschauern
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13948 · Bad Kreuznach, was Patrick mitgebracht hat: „Konfetti. Zur Feier von 300 Zuschauern.“ – „Das freut mich sehr, dass du schon an diesen Fall gedacht hast.“
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=6305 · Bocholt, 100 Zuschauer auf Twitch, aber kein Böller dabei: „Oh, da muss ich eigentlich noch drei Kugeln kaufen.“ Gemeint ist Eis
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=500 · „Zuschauerflex“: ca. 6600 live
 - insgesamt 16 Erwähnungen
 
@@ -766,6 +774,7 @@ Ein Stream beginnt „traditionell“ am Hauptbahnhof. Ab Folge 2 begleitet ein 
 Die Hymne besteht aus einer Zeile, in die Adam den Ort des Abends einsetzt („Wir sind in Nürnberg und streamen in Full HD“), gesungen wird sie laut Wiki auf die Melodie von „Yellow Submarine“. Der Vorläufer ist „Er hat kein Netz und wir streamen in HD“ vom Landshuter Tribünenfest (13. Juli 2017). „Hymne“ nennt Adam sie zum ersten Mal am 16. November 2017 in einer Gondel in Danzig. Am 20. Januar 2018 singt er sie in Kapstadt vor einer Bühne am Hafen („Ihr müsst mitsingen.“), seit dem 1. Februar 2018 ist sie „offiziell“ und soll jeden Stream eröffnen, mit der Hand auf dem Herzen. Im September 2018 kommt die „Full-HD-Stiftung“ für ein Gemeinschaftsbild dazu.
 - 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=569 · Landshut, der Vorläufer: „Er hat kein Netz und wir streamen in HD. Wir streamen in HD. Wir streamen in HD. Und jetzt alle im Chat.“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=12817 · Stuttgart, 27.7.2017: Schon hier passt für ihn die Melodie der späteren Hymne. Im Karaokebistro hätte er gern „The Beatles, bitte“ bestellt: „Dann hätte ich gesagt, wir sind in HD, wir sind in HD. Keiner hat es gecheckt, aber ich hätte es lustig gefunden.“
+- 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=4535 · Oktoberfest, alle am Eingang haben Empfangsprobleme: „Die haben keinen Empfang und wir streamen in Full HD, streamen in Full HD, streamen in Full HD.“
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=10363 · Danzig, 16.11.2017: „deswegen möchte ich mit euch die hymne anstimmen wir sind in der gondel und wir streamen hd“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11642 · Kapstadt, 20.1.2018, vor einer Bühne am Hafen: Es werde Zeit für „unsere Hymne“, „Ich bin in Kapstadt und wir streamen“ Full HD, „Ihr müsst mitsingen.“ Das passt zu seiner Rechnung vom 15.2.2018, er habe sie „vor drei, vier Wochen angefangen zu singen“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=1209 · Nürnberg, 1.2.2018: Die „offizielle“ Hymne „würde ich gerne jetzt immer am Anfang singen“, alle sollen aufstehen: „Einmal Hand aufs Herz.“
@@ -775,6 +784,8 @@ Die Hymne besteht aus einer Zeile, in die Adam den Ort des Abends einsetzt („W
 - 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=287 · Bielefeld, zweimal hintereinander: „Wir sind in Bielefeld und streamen Full HD“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1354 · Malente, 1.3.2018: „die muss ich tatsächlich kurz singen“
 - 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=1207 · London, 8.3.2018: „Ist ein bisschen sperrig, aber das ist Sinn und Zweck dieser Hymne.“
+- 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=3250 · Prora, trotz löchriger Netzkarten, mit der Hand auf dem Herzen: „Wir sind auf Prora und streamen Full HD.“
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=13530 · Greifswald, die Computerstimme singt „HD“ wie ein Wort: „das heißt HD, nicht Hede oder sowas.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=971 · Koblenz, nach dem Singen heißt es im Chat, jemand solle Adam sagen, „dass er nicht singen kann“. Adam: „weißt du, was ich liebe? Tschüss.“ … „Entschuldigung, ich bin gerade abgerutscht.“
 - 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=1298 · Malta, 7.6.2018: Heißt es „auf offener See“ oder „offenes Meer“? Gesungen wird dann „Wir sind auf offenem Meer und wir streamen Full HD“
 - 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=161 · Gemeinschaftsbild, erst für die „Pendelipub-Stiftung“, dann für die „Full-HD-Stiftung“
@@ -786,6 +797,7 @@ Das Kinderspiel taucht ab 2017 immer wieder auf: Adam darf den Boden nicht berü
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=8318 · Bad Kreuznach, beim Minigolf: „Oh, die Bahn ist Lava.“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=6835 · Bamberg im Regen: „Aber es regnet doch, wie kann denn das sein? … So, ich stehe jetzt hier drauf. Das zählt.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=1937 · Lava
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=2000 · Bocholt, die Gegenvariante als Durchsage: „nichts ist Lava. Nichts ist Lava. 4.3.2.1. nicht verbrannt.“
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=92 · Lava
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3510 · Koblenz, für beide zugleich: „Gilt für beide. Der Boden ist Lava und steigt über 30 cm.“ Der Countdown ist „auch schon längst vorbei“, bevor sie loslaufen
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=607 · Zürich: „Das Riesenrad ist Lava!“ Der Countdown läuft von zehn herunter, dann merkt Adam: „Wenn irgendwas Lava ist, dann muss ich normalerweise irgendwie wegspringen.“
@@ -892,6 +904,7 @@ Schon zur YouTube-Zeit stimmen die Zuschauer ab, welche Rolle Adam bei versteckt
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=3672 · Impro „Ja genau“ aus einer 15-seitigen PDF
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=4478 · Impro „Nur Fragen“
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=10156 · Impro-Spielbuch, der Chat wählt die Nummer
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=11465 · München, Reimszene mit Ramona, Banker dürfen kein Dreirad fahren: „Ich werde hinten dran hängen eine Fahne.“ Darauf steht: „ich bin kein Banker“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=6021 · neues Spiel mit Blick von der Burg: „wir könnten voll so coole Suchspiele machen, ich nenne es einfach Suchsel“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=2419 · Wissensquiz [kein Gag: Politikfragen]
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=202 · Fakten-Challenge 15/15

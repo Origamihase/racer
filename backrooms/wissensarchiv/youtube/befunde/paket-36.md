@@ -168,10 +168,10 @@ https://youtu.be/aNI0JC6-m9M
 Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der dort Jura studiert hat: Bahnhof, Uni-Gebäude und alter Hörsaal, Regen und Hagel, Marktplatz, Freifunk-Turm mit Jörg, Rubenow-Denkmal, Autofahrt zum Fusionsexperiment Wendelstein 7-X, Wieck mit Klappbrücke, Sperrwerk; Abstimmung für nächste Woche gewinnt Magdeburg (Guide Tim).
 - [Gag] 0:12 – Intro: „Halli hallo hallo, hey, ich bin Adam, ich mache so einen Kanal, der nennt sich SkylineTV ... ich besuche immer so lustige Orte, die Buxtehude heißen oder Reihen bei Sinsheim oder Greifswald.“
 - [Fakt] 0:37 – Stream läuft live auf YouTube (und Twitch-artig), auf YouNow derzeit nicht mehr.
-- [Person] 0:53 – Kamera: Chris aus Hamburg ("Christoph's Hamburg"/"Chris MG"), ehrenamtlich; Chatmoderation u. a. "Eisregen"; CF macht Regie/"Sprachstudio" ehrenamtlich ("Ehrenmann CF", 2:27:46).
+- [Person] 0:53 – Kamera: Chris aus Hamburg ("Christoph's Hamburg"/"Chris MG"), ehrenamtlich; Chatmoderation u. a. „Ice Dragon“; CF macht Regie/"Sprachstudio" ehrenamtlich ("Ehrenmann CF", 2:27:46).
 - [Person] 1:40 – Guide Malte (im Chat auch "Walter", 1:50:10/2:08:00): hat die Abstimmung für Greifswald gepusht, 5 Jahre dort gelebt, ab 2012 Jura studiert, 2017 Abschluss, dann nach Augsburg gezogen; eingeschrieben als Promotionsstudent (24:05); trinkt keinen Alkohol mehr (1:28:23); Chat nennt ihn „bestenfalls zweitbester Guide der Welt“ (1:38:41). Heimatstadt Werne (NRW) mit eingleisiger Bahnstrecke, deren Damm seit über 100 Jahren für ein zweites Gleis breit genug ist (3:57:02).
 - [Mechanik] 3:36 – Lautsprecher: Zuschauer tippen auf der Homepage Nachrichten ein, die von verschiedenen Stimmen vorgelesen werden; ab 2 Euro Spende. Stimme "Kassandra"/"Fräulein Kassandra" (2:55:13, 3:45:16). Englische Texte können in Englisch vorgelesen werden, "special Stimmen" geplant (1:45:46).
-- [Mechanik] 1:03:42–1:06:12 – Panne/Hintergrund: Die Bluetooth-Box verschluckte die erste Silbe, darum setzte Adam automatisch "Achtung" vor jede Durchsage; nach Boxwechsel blieb das "Achtung" – deshalb beginnen alle Durchsagen mit „Achtung“.
+- [Mechanik] 1:03:42–1:06:12 – Panne/Hintergrund: Die Bluetooth-Box verschluckte die erste Silbe, darum setzte Adam automatisch "Achtung" vor jede Durchsage; nach Boxwechsel blieb das "Achtung" – deshalb begannen die Durchsagen eine Zeit lang mit „Achtung“. Seit dem nächsten Boxwechsel steht ein kürzeres Wort davor.
 - [Gag] 4:41/44:47/1:41:04/2:16:16 – Running Gag per TTS: „Treffen sich zwei Unterhosen, fragt die eine: Warst du im Urlaub? Du bist so braun.“ Adam: kommt jedes Mal; beim Schnitt von Mainz war es der fünfte/sechste Unterhosenwitz und hat ihm Spaß gemacht (45:10).
 - [Ort] 4:33 – Lokales Fernsehen in Greifswald und Studentenfernsehen "moritz tv" (benannt nach Uni-Namenspatron).
 - [Fakt] 5:09 – Umbenennungsdebatte der Uni (Ernst-Moritz-Arndt) ausführlich von Malte erklärt. [kein Gag] (Politik)
@@ -180,7 +180,7 @@ Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der 
 - [Fakt] 11:20 – „Ich liebe Aldi Nord, Aldi Süd ist voll so ein Ramschladen“ (Markenmeinung, nur Fakt).
 - [Fakt] 12:19 – Nachspiel Mainz-TV-Aktion: Adam hat das Pornomaterial-Video an einen Leserreporter-Dienst einer Boulevardzeitung geschickt, um 250 Euro abzugreifen, bevor er auflöst; Malte diskutiert Anfechtung/arglistige Täuschung („keine Rechtsberatung“).
 - [Gag] 15:23 – Adam: „Warum seid ihr Juristen immer so, ihr fechtet immer alles an?“
-- [Mechanik] 16:50 – Spiel: Zuschauer schicken Grüße per Lautsprecher, um Malte vor Bekannten peinlich zu machen.
+- [Mechanik] 16:50 – Chatspiel: Mitzählen, wie viele Leute Malte im Lauf des Streams grüßt, weil sie ihn kennen. Adam überlegt, ob ihm eine Durchsage vor alten Bekannten noch peinlich wäre.
 - [Mechanik] 18:47 – Spenden für Städte: Deutschland hat kein Minimum (schon 3,45 € möglich), Ausland mit Mindestbeträgen; Debatte Büsingen am Hochrhein (Exklave in der Schweiz) (19:21); Inseln, Kolonien, Überseegebiete ausgeschlossen, nur Kontinentalgebiet; Frage nach Helgoland und Französisch-Guayana (45:57–46:46).
 - [Mechanik] 21:28 – Spende für Reihen bei Sinsheim: Adam würde wieder die Bäckersfrau suchen, die alten Leute zum Kegeln reaktivieren, Papierschiff basteln, nochmal das Jackpot-Spiel (damals 80 € verloren).
 - [Ort] 22:15 – Uni-Gebäude verstreut in der Stadt, alte Augenklinik, alte Frauenklinik (Maltes mündliche Examensprüfung), alte Universitätsbibliothek, Audimax, historischer Hörsaal mit Holzbänken (36:11).
@@ -189,7 +189,7 @@ Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der 
 - [Gag] 41:21 – Adam nimmt im Hörsaal einen Outro-Clip auf: „Wenn euch das Video gefallen hat, abonniert ... und vergesst nicht die Glocke“; „ich habe nur zwölf Abonnenten hoch drei“ (43:59).
 - [Fakt] 48:11 / 1:35:23 – Adams Körpergröße ca. 1,87–1,88 m (Messung am Hörsaal/Limbo-Stange).
 - [Mechanik] 52:22 – Neu: Zuschauer können Werbe-/Guide-Bewerbungsclips einsenden, die im Stream eingespielt werden; Lizenz dafür 99 Dollar pro Monat. Tims Clip für Magdeburg: Johanniskirche, Rathausplatz, Hundertwasserhaus, Dom, abends scharfe Currywurst "wer mehr aushält"; Alternative: Abend bei ihm mit Lego-Star-Wars-Sammlung (53:03–54:06, 3:55:26).
-- [Fakt] 58:43 – Lange Zahlenkolonne per TTS (Chat-Spam).
+- [Fakt] 58:43 – Eine Durchsage liest minutenlang die Nachkommastellen von Pi vor.
 - [Ort] 59:58 – St.-Nikolai-Dom (evangelisch), Erstsemesterbegrüßung; ehemalige Juristische Fakultät, Greifswald war zeitweise schwedisch, Uni zeitweise älteste Schwedens (1:00:54).
 - [Ort] 1:02:07 – Strandbad Eldena (2–3 € Eintritt), schöner Strand bei Lubmin (ehem. AKW).
 - [Ort] 1:04:45 – Historisches Rathaus (rot), Marktplatz mit Stilmix, „sieht ein bisschen aus wie Frankfurt – der Römer“ (1:08:47).
@@ -210,7 +210,7 @@ Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der 
 - [Fakt] 2:07:02 – Döner vs. Kebab: hier heißt es Kebab, 3,15 €, „normal“.
 - [Ort] 2:07:59 – Lost Place: künftiger Ein-Euro-Laden mit schon bestückten Regalen; Bettler-Situation (50-Cent-Stücke).
 - [Gag] 2:09:41 – Hochkant-Werbebildschirm im Dom-Center: verpixelt, Bilder nicht hochkant, Farbverlaufsbalken – Adam lästert über Hochkant-Format.
-- [Brunnen] 2:12:27 – Am Rubenow-Denkmal: „Ist das hier ein Brunnen? Das ist nur Boden ... wo man die Füße ...“ (Bodenfontäne/Bodenplatten).
+- [Brunnen] 2:12:27 – Am Rubenow-Denkmal: „Oh, ist das hier ein Brunnen?“ Offenbar ein kleines Kneippbecken, „wo man die Füße so reinhält“.
 - [Brunnen] 2:14:15 – „Die Leute schreien wieder nach Brunnen“ (Chat will Brunnen sehen).
 - [Ort] 2:12:44 – Rubenow-Denkmal (Heinrich Rubenow, Bürgermeister, gründete die Uni vor ca. 560 Jahren selbst), Ernst Moritz Arndt als Figur darauf.
 - [Ort] 2:15:35 – Oberverwaltungsgericht, Verwaltungsgericht, Landesverfassungsgericht MV in Greifswald; Siegel auf Stasi-Unterlagen zur Wendezeit; bunte Häuser „wie in Kapstadt“ (2:16:57).
@@ -218,7 +218,7 @@ Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der 
 - [Mechanik] 2:25:28 – Spenden für "Adams Island" (Kiwi 50 €, später 2 € und 2,01 €); Witz: Mindestsumme Neuseeland „80 Milliarden Euro“; Adam vermutet Prora/Rügen als "seine Insel".
 - [Mechanik] 2:26:51 – YouTube-Playlist "Making of": erstes Video zur Südafrika-Reise; geplant: Speicherkarten, Technik usw.
 - [Mechanik] 2:27:46 – Making-of-Clip "Sprachstudio": Seit 23. März (2017) lässt sich Adam den Chat über Knopf im Ohr vorlesen; CF übernahm eine Woche später fast ohne Unterbrechung (Vertretung Julian, Thomas); Setup: Titel-Hauptbildschirm, API-Chataufzeichnung (fällt 3–4x pro Sendung aus), Stadtspenden-Tabelle, Opera-Browser für Twitch, YouNow, Periscope, Facebook (Zuschauerzahlen), Weboberfläche der "SkylineTV Streaming Box", OBS; liefert nach jedem Stream eine 4–5-stündige Regie-Datei. Früher manuell: Spenden eintragen, Taxi rufen, Adam „fernsteuern“ (2:31:12). Südkurier-Artikel vom 29.5.2017 zitiert.
-- [Gag] 2:32:17 – Rückblende: Chaos beim "Führerschein-Test" mit Chat-Ansagen links/rechts.
+- [Gag] 2:32:17 – Nach dem Making-of ist er live beim Wenden: „Der große SkylineTV-Führerscheintest.“
 - [Fakt] 2:35:15 – Adam fährt ein geliehenes Auto; „alle zwei Wochen ein anderes Fahrzeug“.
 - [Gag] 2:36:45 – „Wir sitzen in Greifswald im fremden Auto und streamen in Full HD.“
 - [Fakt] 2:38:41 – Netto: in Ostdeutschland der „dänische Netto“ vs. "schwarzer Netto".
@@ -230,11 +230,11 @@ Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der 
 - [Gag] 2:53:01 – Begrüßung „Partypeople“, „193 Partypeople schauen mit viel Fleiß“.
 - [Gag] 2:53:26 – Wortwitz: „Ich war in Greifswald, nicht im Wald“ (Oldenburg in Oldenburg, Halle an der Saale).
 - [Gag] 2:56:01 – „Diesen schönen leuchtenden Rucksack, der schon mit Plutonium versetzt ist.“
-- [Gag] 2:58:25 – Spende "728 Euro" (tatsächlich 7,28 €) beim Fahren vorgelesen; Adam: „Ich muss rechts ranfahren“ bei jeder Spende (Running Gag 3:00:04, 3:01:27).
-- [Mechanik] 3:02:32 – Wette: „Wie lange ist diese Ampel rot? Für zwei Euro verlängert sich die Rotphase“; TTS „Ansage gegen Ampel“.
+- [Gag] 2:58:25 – Spende von 28,11 Euro beim Fahren vorgelesen; Adam: „Ich muss rechts ranfahren“ bei jeder Spende (Running Gag 3:00:04, 3:01:27).
+- [Mechanik] 3:02:32 – Durchsage: „Für jede 2 Euro verlängert sich die Rotphase der Ampel um 5 Minuten.“; TTS „Ansage gegen Ampel“.
 - [Fakt] 3:06:29 – Malte: Fahrradschlauch in Augsburg ständig platt – TTS „Ansage an meinen Fahrradschlauch“.
 - [Ort] 3:08:45 – Wieck: altes Fischerdorf am Fluss Ryck; historische Klappbrücke (Denkmalschutz) mit massivem Stahlpoller aus Italien, gegen den Ortsfremde gefahren sind (3:11:25–3:13:42); Greifswalder Bodden; Fischerfest; Hafenamt "wie Filmrequisite" (3:18:00).
-- [Mechanik] 3:09:16 – Spenden 22 € Magdeburg, Spender gewann 20 € und spendete davon (3:10:13).
+- [Mechanik] 3:09:16 – Spenden 22 € Magdeburg, jemand gewann beim Jackpot-Spiel 70 € und spendet davon 20 € für Reihen bei Sinsheim (3:10:13).
 - [Gag] 3:19:04 – Versprechen: Wenn heute Prora gewinnt, springt Adam nackt am Strand ins Wasser, um zu beweisen, dass er sich nicht erkältet (wie angeblich nach Nürnberg).
 - [Ort] 3:21:40 – Sturmflut-Sperrwerk Greifswald (fertig zwischen 2012 und 2017); Adam liest Führungstext vor „in der Stimme, die ich damals in meiner Schule benutzt habe, um meine Lehrer zu verärgern“ (3:22:13); ruft die Telefonnummer an, Bandansage unverständlich; spielt „Rudolf Scharping von der Werbeagentur“ (3:26:15).
 - [Gag] 3:31:33 – TTS-Callcenter-Parodie: „Wir verstehen garantiert nur drei verschiedene Anliegen, damit Sie möglichst spät durchgestellt werden.“

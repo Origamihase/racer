@@ -49,10 +49,10 @@ Kurzinhalt: Studiosendung (damals mit Livestream/Chat auf skylinetv.com) über P
 - [Gag] 9:07 – Adam träumt nachts von der Bewegung („jede Nacht diese fucking Albträume“, 10:03).
 - [Person] 10:03 – „Mein Homie MC Adam“: Rap-Alter-Ego Adams, schlechter Rapper („mit Hilfe der Technik … in diesem Fall leider nicht passiert“). Rap über die Bewegung: Galileo Galilei verließ die Stadt, „nach ihm benannte man die Sendung Galileo Mystery“ (11:02), Chemtrails, Area 51, Reptiloide (Verschwörungs-Parodie). Refrain „Deine Sekte macht mich schwach … du machst die Leute krank“ (11:26). Adam distanziert sich jeweils von MC Adam.
 - [Gag] 12:09 – „Der MC Adam … ist halt ein Straßenjunge, der sich auch mal Sorgen macht.“
-- [Person] 12:16 – Fake-Expertengespräch mit einem Verschwörungstheorie-Podcast-Paar („Hookilla“/„Hill TV“ im Transkript, Ehepaar mit Frau Alexa) – sie werden in ihrer eigenen Sendung unterbrochen („könnt ihr das mal verschieben, ich hab wichtige Fragen“).
+- [Person] 12:16 – Fake-Expertengespräch mit einem Verschwörungstheorie-Podcast-Paar („Hoaxilla“/„Hoaxilla TV“, Ehepaar mit Frau Alexa) – sie werden in ihrer eigenen Sendung unterbrochen („könnt ihr das mal verschieben, ich hab wichtige Fragen“).
 - [Gag] 14:20 – Adam hat den Winkel zwischen Kopf und Hand ausgemessen: „meist zwischen 90 und 105 Grad“, Quersumme abgeglichen, „noch nichts bei rausgekommen“.
 - [Gag] 14:44 – Theorie: Illuminaten hatten nach Auflösung ihr Hauptquartier in Pisa – „Pisa-Studie, ist ja ganz klar“; Unsichtbare Gegner abwehren; Adam probierte es: „einmal bin ich von der Brücke gefallen, aber das war's“ (15:25).
-- [Gag] 16:39 – Weitere Theorien: Versuch, die Erdrotation zu bremsen; Ley-Linien; Schattenboxen/Tai-Chi; „Demonstration für Armlänge Abstand“. Adam will künftig „aus Frankfurt heraus recherchieren“ (18:11).
+- [Gag] 16:39 – Weitere Theorien: Versuch, die Erdrotation zu bremsen; Ley-Linien; Schattenboxen/Tai-Chi; „Demonstration gegen Armlänge Abstand“. Adam will künftig „aus Frankfurt heraus recherchieren“ (18:11).
 - [Fakt] 18:11 – Adam recherchiert „aus Frankfurt“ (Wohnort/Basis Frankfurt).
 - [Fakt] 18:42 – Adam wird in Pisa erkannt: „Adam Wolke … SkylineTV“.
 - [Person] 18:51 ff. – Alessandro, italienischer Guide in Pisa (Mathematik-Forscher, angewandte Mathematik/Optimierung industrieller Schnittprobleme, 21:27); „im Livechat wird gemunkelt, dass ich den gar nicht zufällig getroffen habe – mysteriös“ (23:37). Er soll in einer weiteren Italien-Folge wieder auftauchen (40:15).

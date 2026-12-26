@@ -477,7 +477,7 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 - [Fakt] 3:01 – Adam ist stark erkältet (Schnupfen, Halsschmerzen): „Es läuft einfach – genau wie dieser Full-HD-Stream“; Nase putzen als Running Gag; „Wundermittel“ Desinfektionsmittel (1:33:45); Apothekerin verkauft ihm ein Erkältungsspray „wie im Teleshopping“ (1:42:06). [Gesundheit – nur als Fakt]
 - [Person] 4:51 – „Christine ist im Chat“: ehrenamtliche Chat-Moderatorin; Dank am Ende an „Sprachstudio“ (Christin im Chat) und den ehrenamtlichen Kameramann (3:49:26).
 - [Fakt] 5:08–10:40 – Lange Drehgenehmigungs-Odyssee: sechs Mal nachgehakt, Formular der Stadt München, Rückrufe blieben aus; Stadt verlangt „dokumentarischen Charakter“, „das Oktoberfest darf nicht zur Kulisse werden“, keine Spiele; ohne Presseausweis gewerblich: halber Tagessatz 375 € (18–22 Uhr). Adam lässt den Chat entscheiden: „mit 375 € drinnen eskalieren oder draußen für nicht 375 € eskalieren – hier ist Panoramarecht“.
-- [Fakt] 8:19 – Ein Kameramann aus Ostberlin half oft, fuhr nachts bis zu 38 Stunden mit; Adams eigener Presseausweis „Druckqualität nicht so gut“.
+- [Fakt] 8:19 – Ein Kameramann aus Ostberlin half oft, machte dafür „häufig einfach durch die Nacht“ oder fuhr nachts um drei los und acht Stunden Zug; Adams eigener Presseausweis „Druckqualität nicht so gut“.
 - [Mechanik] 9:47 – „spendet jetzt für Augsburg-Haunstetten, Dresden-Provinz oder Greifswald-Schönwalde“ – Zuschauer spenden für einen Ort und bestimmen so den nächsten Donnerstag-Stream; „ab einer gewissen Mindestgrenze auch Ausland“ (23:02).
 - [Gag] 11:19 – „Eskalieren“ / „Eskalation“ als Dauer-Catchphrase („bei Eskalationen in meinem Krankheitszustand“, „Disco-Eskalationen“ 3:52:43).
 - [Ort] 12:28 – Oktoberfest-Gelände, Grenze „wo das Banner hängt“; Ausgang mit Sperrschildern; Schwanthalerstraße (40:14); Ganghoferstraße 23 (Lottoannahmestelle, 42:23); Hauptbahnhof.
@@ -491,9 +491,9 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 - [Gag] 32:30 – Idee, den Security-Mann am Eingang mit 50 € zu bestechen – „0 % Erfolgsaussicht“ laut Top-10-Liste.
 - [Ort] 33:01 – Dirndl-Laden „ab 29 Euro“.
 - [Fakt] 34:03 – Adam erzählt vom früheren Verbot der Stadt München für englische Pressefotografen (Oben-ohne-Fotos). [neutral]
-- [Gag] 37:57–41:03 – Car-Sharing-Smart von Zuschauer „Sprachstudio“ fernreserviert (leuchtet gelb), aber für drei Personen zu klein – wieder abgegeben; Display „wie ein Nokia 3330“.
+- [Gag] 37:57–41:03 – Car-Sharing-Smart von CF im Sprachstudio fernreserviert (leuchtet gelb), aber für drei Personen zu klein – wieder abgegeben; Display „wie ein Nokia 3330“.
 - [Brunnen] 41:56 – „Siehst du, jetzt gleich kommt eine richtige Fontäne aus dem Brunnen heraus und das Licht geht an – geht nicht an. Betrug, falsche Bude!“
-- [Fakt] 42:28 – Recherche: die Bamberger Firma aus der Bamberg-Folge sei insolvent. [kein Gag]
+- [Fakt] 42:28 – Recherche: der Fußballverein in Bamberg sei insolvent. [kein Gag]
 - [Gag] 52:13 – Adam glaubt im Laden, der Verkäufer sei derselbe wie vorher. [kein Gag: abwertend]
 - [Fakt] 54:45 – Bundestagswahl 2017 war in der Woche; Adam hatte Briefwahl, erinnert sich an Frankfurter Kommunalwahl mit Panaschieren/Kumulieren. [Politik – kein Gag]
 - [Fakt] 1:03:47 – „Meister Proper“: großer Unterstützer, finanzierte die Fahrt nach Gelbensande (Story mit 1000 € und Missgeschick; Meister Proper schreibt Briefe).
@@ -509,12 +509,12 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 - [Gag] 1:59:01 – Nachtbus-Anekdote: Adam wachte auf, „weil der Bus geblitzt wurde“.
 - [Gag] 2:07:16 – Riesenbratwurst 5,50 € – „Heidewitzka, alter Verwalter“; Lebkuchenherzen-Auswahl („Du bist für mich“, „Meine Zauberfee“, „Kleine Zicke“, „extra scharf“, „Meine kleine Kröte“) – Adam kauft „meine kleine Kröte“ und ein „extra scharf“ (2:09:00–2:11:19).
 - [Mechanik] 2:13:56 – Herz-Challenge: Lebkuchenherz an jemanden verschenken, „dafür muss man sich qualifizieren: mindestens drei Sätze Dialog“.
-- [Person] 2:25:43 – Passant aus München, „Immobilienmakler, verkaufe auch Anzüge, drei Jobs“ – Adam hält ihn für Arte-Reporter. [Privatperson – nicht verspotten]
-- [Person] 2:30:10 – Studententeam der Uni Würzburg macht Wahlumfragen; Adam behauptet „Kooperation mit Arte“.
+- [Person] 2:25:43 – Passant aus München, „Immobilienmakler, verkaufe auch Anzüge, drei Jobs“ – er hält Adam für einen Reporter von Arte, und Adam spielt mit. [Privatperson – nicht verspotten]
+- [Person] 2:30:10 – Adam und Malte geben sich als Studenten der Uni Würzburg aus, die Wahlumfragen machen, in „Kooperation mit Arte“.
 - [Gag] 2:41:04 – „SkylineTV war noch nie so lange an einem Fleck“ (wegen Erkältung).
 - [Mechanik] 2:41:48 – Abstimmung für die nächste Stadt läuft bis zu einer festen Zeit („noch sieben Minuten“); Gewinner-Ort „mit 52,18 ersteigert“ (3:00:32), Postleitzahlgebiet 3 (Niedersachsen) (3:01:38).
-- [Mechanik] 3:06:03 – Chat-Standardfragen „die jedem im Chat gestellt werden“: Hat der Ort einen Tennisverein (Ainring)? Fährt dort eine Straßenbahn? (auch in Graz) – Running Gag.
-- [Mechanik] 3:15:30 – Challenge: in fünf Minuten „eine nüchterne Person, die Hochdeutsch spricht“ finden (fast unmöglich).
+- [Mechanik] 3:06:03 – Chat-Standardfragen „die jedem im Chat gestellt werden“: Hat der Ort einen Ringtennisverein? Fährt dort eine Straßenbahn? (auch in Graz) – Running Gag.
+- [Mechanik] 3:15:30 – Challenge: in fünf Minuten „eine nüchterne Person, die Hochdeutsch spricht“ finden. Er schafft es (3:19:40: „Du hast leider die Challenge gewonnen.“).
 - [Person] 3:37:28 – Passanten bieten „1000 Euro“ an (Scherz); Adam: „Sie werden drei Monate lang Zuschauer des Monats“.
 - [Fakt] 3:38:05 – Adam: „ein YouTube-Kanal, der sich selbst kaum tragen kann … manchmal kommen nur 50 und 80 Euro zusammen“.
 - [Mechanik] 3:40:57 – Zuschauer „Winkel“ spendet 10 €, damit Adam mit Rucksack durch die Security geht; Ergebnis (3:47:19): „Rucksäcke sind strikt verboten, die Security achtet sehr stark darauf.“

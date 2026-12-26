@@ -12,20 +12,20 @@ Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Flo
 - [Person] 2:29 – Ehrenamtliche Moderatoren (u. a. Eisdragon/„Ice Dragons“, Malte), Aufzeichnung/Backups, Christoph; Julia hat die Intro-Buchstaben gerendert, Johannes als Sprecher.
 - [Fakt] 2:59 – Wetter: 70 % Regenwahrscheinlichkeit angekündigt („da habe ich echt Bock drauf“); später nennt er Kachelmann als Quelle (1:36:47).
 - [Mechanik] 3:08 – „Morgen gilt die neue Datenschutzverordnung“ (DSGVO, 25.5.2018) → Adam will heute den Rekord an Interviews aufstellen, notfalls Ein-Frage-„Express-Kurzinterviews“.
-- [Gag] 4:14 – Adam allein ohne Stadtführer: „Hilfe, Hilfe, Hilfe!“
+- [Gag] 4:14 – Durchsage „Alarm, Alarm, Hilfe, das Haus brennt“. Adam: „Das ist immer so eine Ansage, die kommt zwischendurch, die ärgert mich.“
 - [Ort] 4:38 – Anreise mit der Bahn: kürzeste Bahn, die er je gesehen hat (Linie aus Wesel, stündlich), umgestiegen in Oberhausen.
 - [Ort] 5:56 – Donnerstagabend-Markt; in der Einkaufszone gibt es Crêpes mit Spargel.
-- [Gag] 6:24 – Eine Durchsage aus der Box stellt Adam vor der Seniorin bloß: „… ich bin ein Dieb. Glauben Sie mir, kein Wort.“ und „Betrüger, Betrüger, Betrüger, Betrüger.“ später stellt Adam sich selbst vor: „Hallo, ich bin ein Berufsbetrüger … ich klaue jetzt nichts“ (33:17).
+- [Gag] 6:24 – Eine Durchsage aus der Box stellt Adam vor der Seniorin bloß: „… ich bin ein Dieb. Glauben Sie mir, kein Wort.“ und „Betrüger, Betrüger, Betrüger, Betrüger.“ Später noch eine Durchsage: „Hallo, ich bin ein Berufsbetrüger … ich klaue jetzt nichts“ (33:17).
 - [Person] 6:43–31:39 – Lange Unterhaltung mit einer älteren Dame (kommt von der Augenklinik, Bus verpasst); erzählt von Bocholt, Holland-Markt, Reisen an die Costa Blanca/Valencia/Alicante, Fahrt 2500 km im Mercedes, Kriegsgräber/Gedenkstätten in Frankreich (Vogesen) [kein Gag: Krieg, Todesfälle in der Familie]. Adam später: „dreiviertelstündige Konversation mit einer Oma“ – Angst vor Wiederholung (46:14).
 - [Ort] 9:07 – Jede Woche großer niederländischer Markt ca. 8 km entfernt; Deutsche fahren nach Suderwick und Dinxperlo; deutscher Markt am Fischmarkt.
 - [Ort] 10:42 – Laut Seniorin: Altenheim St. Josef, Spezial-Fahrrad mit vier Rädern für Senioren, ehrenamtliche Fahrer.
 - [Gag] 23:16 – Adam: Wenn er später niemanden mehr hat, will er „trotzdem genauso fröhlich wie Sie“ sein.
-- [Gag] 29:13 – Familie im Auto zur redseligen Seniorin: entweder sie hört auf zu reden oder man schluckt „Giftkapseln“ (von ihr selbst erzählt).
-- [Fakt] 30:29 – Die Dame trank letzte Woche Marzipanlikör von Niederegger (später im Chat „Niederegger“ erwähnt, 3:50:06).
+- [Gag] 29:13 – Familie im Auto zur redseligen Seniorin: entweder sie hört auf zu reden oder man schluckt „Giftkapseln“ (eine Durchsage aus der Box, nicht von ihr erzählt).
+- [Fakt] 30:29 – Adam trank offenbar in der Woche davor Marzipanlikör von Niederegger, der Dame ist er zu süß (später im Chat „Niederegger“ erwähnt, 3:50:06).
 - [Gag] 32:14 – Chatfrage von „Drachen Markus“: „Wie groß ist das Kotelett an Adams Backe?“
 - [Fakt] 33:39 – Profilbild des YouTube-Kanals wird „kommenden Dienstag garantiert“ geändert.
 - [Mechanik] 34:53–40:57 – Vorgestellt: neues „SkylineTV-Live-Guthabenkonto“ (statt jedes Mal PayPal): einmal aufladen (PayPal oder Sofortüberweisung), dann Ort-Spenden und Lautsprecherdurchsagen sekundenschnell ohne Zeitverzögerung; Grund: hohe PayPal-Transaktionskosten bei kleinen Beträgen, plus 19 % Umsatzsteuer; Adam „hasst auch PayPal“. Link rechts bei der Zahlungsart.
-- [Gag] 36:14 – Durchsage/Spende: „Wie neben PayPal, erlass mir doch einfach die fucking Gebühren“ – „sinnlose Zwei-Euro-Spende“, von der fast nichts übrig bleibt.
+- [Gag] 36:14 – Adam im Einspieler: „PayPal hat zwei Euro gespendet. Vielen Dank PayPal. Erlass mir doch einfach die fucking Gebühren“ – „sinnlose Zwei-Euro-Spende“, von der fast nichts übrig bleibt.
 - [Gag] 38:25 – Erster Witz über das Guthabenkonto, wird ein Running Gag des Abends: „Treffen sich zwei Unterhosen, fragt die eine: Warst du im Urlaub? Du bist so braun.“ (mehrfach wiederholt, 2:55:01, 2:59:03, auch als holländische Variante „du siehst so gelb aus“ 3:50:31).
 - [Mechanik] 40:06 – Durchsage im Kaufhaus-Stil: „Achtung, Achtung, automatische Durchsage: Der kleine Adam hat geklaut und sollte im Spieleparadies abgeholt werden …“
 - [Idee] 40:06 – Kaufhaus-Durchsage „Der kleine Adam möchte aus dem Spieleparadies abgeholt werden“ als Sprachdurchsage im Spiel (Mini Adam).
@@ -67,7 +67,7 @@ Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Flo
 - [Fakt] 1:37:19 – Adam ärgert sich über Taxis, die mit laufendem Motor warten; belohnt den Fahrer ohne laufenden Motor (1:38:34).
 - [Gag] 1:39:24 – Eisdiele: Sorte „New York“, „Spaghetti Sachertorte“ – er nimmt eine Kugel Sachertorte; fragt nach Drachenfrucht (gibt es nicht).
 - [Gag] 1:43:44 – Bittet die Eisverkäuferin, das Eis „fünf Minuten Freundschaftszeit“ zu halten.
-- [Gag] 1:44:46 – Chat heißt bei Adam inzwischen „Vögelbox“ (verhört), Kameramann wird mit Eis „gefüttert“: „sein Treibstoff ist Sachertorte“.
+- [Gag] 1:44:46 – Chat heißt bei Adam inzwischen „Pöbelbox“, Kameramann wird mit Eis „gefüttert“: „sein Treibstoff ist Sachertorte“.
 - [Fakt] 1:45:20 – Zuschauerrekord: schon mal über 120 (Nürnberg); heute ~100; später „300 Zuschauer bei YouTube“, ~315 Abonnenten (3:40:03).
 - [Gag] 1:46:30 – Chat: „Nun bekommt der Kameramann auch noch Diabetes.“
 - [Mechanik] 1:47:24 – Automatisches Skript identifiziert Fake-Accounts im Chat.
@@ -91,9 +91,9 @@ Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Flo
 - [Ort] 2:19:41 – In NL gibt es Aldi Nord („komplett norddeutsches Aldi“).
 - [Gag] 2:24:13 – „Ich bin es nicht gewohnt, mir nichts dir nichts über eine Grenze zu fahren“; gelbe Kennzeichen, holländischer Kreisverkehr; Chat: Außenspiegel bei Autos einklappen.
 - [Gag] 2:27:10 – Laden „Medikamente an der Grenze“ – „das Erste, was man drin sieht, sind Getränke“.
-- [Gag] 2:28:14 – Hering-Rätsel: „hearings rätsel mich bis heute“ (Hering als Insider im Chat).
-- [Brunnen] 2:29:30 – Marktplatz Dinxperlo, „Brunnen nicht“ (kein Brunnen gesehen/Brunnen wohl aus).
-- [Ort] 2:31:04 – Niederländische Pommesbude/Cafetaria: Adam bestellt „Promis“ (= Pommes) und Frikandel; Pommes mit Erdnusssoße; Chat-Tipp „Kroket“.
+- [Gag] 2:28:14 – Speisekarte mit überklebtem Menü: „Hier übrigens rätsel ich bis heute, was es ist, weil man hat es einfach drüber getapet“.
+- [Brunnen] 2:29:30 – Am Marktplatz in Dinxperlo steht ein Brunnen: „Ja, Brunnen, ich weiß, Leute.“ Später: „Schaut euch diesen Brunnen auch gerne an.“ (3:11:30).
+- [Ort] 2:31:04 – Niederländische Pommesbude/Cafetaria: Adam bestellt „Promis“ (= Pommes) und Frikandel, dann wechselt er zu Bitterballen (2:33:35); Pommes mit Erdnusssoße; Chat-Tipp „Kroket“.
 - [Gag] 2:34:43 – „Nur weil ich letzte Woche im Livestream diese eine Beere vom Boden aufgenommen habe und heute Wasser vom Brunnen getrunken habe …“
 - [Mechanik] 2:36:28 – Abstimmungsphase bis 21 Uhr, Stream in Full HD 18–22 Uhr.
 - [Gag] 2:37:47 – Holländer-Witz-Durchsage (Stimme Weronika): „Was macht ein Holländer, nachdem sein Land die WM gewonnen hat? Er macht die Playstation aus und geht ins Bett.“ Weitere: Holländer mit gelbem Nummernschild/Wohnwagen (2:44:37), „Holland ist Europameister“-Buch (2:41:43), „ich möchte erst sterben, wenn Holland Weltmeister ist“ (2:46:50), „was soll man von einem Land erwarten, das noch nie Weltmeister war“ (2:47:41).
@@ -110,7 +110,7 @@ Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Flo
 - [Gag] 3:00:05 – Frage an Pommesbude: „Haben Sie frittierte Sneakers?“ (Chat-Gag „frittierte Snickers“ als schottische Spezialität verhört).
 - [Gag] 3:04:14 – Jumbo-Supermarkt-Suche: Chat schickt ihn hin und her, „es gibt keinen Jumbo“, „im Jumbo gibt's gratis Kaffee“; Aldi hat 8–20 Uhr; Running Gag „wo ist der Jumbo?“ – „Meister Proper wartet vor dem Jumbo“.
 - [Idee] 3:04:14 – Weltobjekt „Jumbo-Supermarkt, der nie da ist“ / Chat-Navi schickt in die falsche Richtung.
-- [Gag] 3:05:31 – „Ich bin jetzt Film geworden und streng“ – neue Regel: die Brüder aus Lahnstein müssen sich vor der Kamera abwechseln.
+- [Gag] 3:05:31 – „Ich bin jetzt Fame geworden und streng“ – neue Regel: die Brüder aus Lahnstein müssen sich vor der Kamera abwechseln.
 - [Gag] 3:07:11 – Durchsage: „Der Boden ist Lava! Neunter, achter, … erster“ – mehrmals; „Tintenfische sind Außerirdische“.
 - [Gag] 3:06:31 – Poller-Monolog: Adam regt sich über sinnlose Poller, Holzpoller hinter Laternen und eine Schranke ohne Sinn auf.
 - [Mechanik] 3:09:09 – Chat-Umfrage (Mods): zurück nach Bocholt oder weiter erkunden – 51:49, dann 50:50.
@@ -127,7 +127,7 @@ Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Flo
 - [Fakt] 3:46:15 – Alte Box leuchtete schön im Dunkeln, Adam hat sie „fast geschrottet“, geht an Amazon zurück.
 - [Mechanik] 3:46:57 – Zum Schluss „Express-Runde“: jeder Chatkommentar in einem Satz beantwortet.
 - [Brunnen] 3:47:21 – Chat: „BrunnenTV ist leider vorbei, keine Zeit mehr“, Marcel: „BrunnenTV“ – Adam: „das ist doch schon längst durch“.
-- [Fakt] 3:47:46 – Kreis Borken; jemand hat nächste Woche Geburtstag, Adam „schenkt ihm ein Lego“ – „spezialisiert auf gute Geschenke“.
+- [Fakt] 3:47:46 – Kreis Borken; jemand hat nächste Woche Geburtstag, Adam schenkt offenbar „einen Livestream“, sobald dafür abgestimmt wird – „spezialisiert auf gute Geschenke“.
 - [Fakt] 3:48:47 – Kreditkarte als Zahlungsart wird bald implementiert (3:51:11).
 - [Fakt] 3:49:05 – Am Wochenende kommt das Gifhorn-Video inkl. „Polizeigriff“ und Helikopterflug über Gifhorn.
 - [Gag] 3:49:13 – „Bist du ein Echsenmensch?“ – „Das sagt meine Nachbarin öfter.“
@@ -138,9 +138,9 @@ Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Flo
 - [Fakt] 3:52:06 – Adam ist mit ca. 15 von zu Hause ausgezogen („Tradition in meiner Familie, jung auszuziehen“) [kein Gag: Familie].
 - [Fakt] 3:52:30 – Wirst du dir mal eine Glatze schneiden? „Ich glaube nicht, haben diverse Personen was gegen.“ Er sähe dann aus wie ein Kinderclown.
 - [Gag] 3:52:39 – „Was ist das Erfolgsgeheimnis?“ – „Ich habe kein Erfolgsgeheimnis, deswegen sind wir immer noch nur 300 – wir sind ein schmutziger (kleiner) Kreis.“
-- [Gag] 3:53:51 – „Ich bin ein Integrierer, integriere nicht nur Flüchtlinge, sondern euch auch als Guide.“
-- [Brunnen] 3:55:06 – Erklärung BrunnenTV: „Wir hatten vor ein paar Monaten diese Zeit, dass ich einen Brunnen mit einer komischen Krimi-Stimme kommentiere; man sieht dabei nicht mich, sondern nur den Brunnen“; Ausschnitte wurden von Usern auf YouTube in einen eigenen Kanal hochgeladen.
-- [Brunnen] 3:55:40 – Bonus-Versuch BrunnenTV auf Niederländisch mit der Krimi-Stimme scheitert: „Es ist das erste Mal, dass es nicht geklappt hat … ich habe versagt.“
+- [Gag] 3:53:51 – „Ich bin ein Integrator, integriere nicht nur Flüchtlinge, sondern euch auch als Guide.“
+- [Brunnen] 3:55:06 – Erklärung BrunnenTV: „Wir hatten vor ein paar Monaten diese Zeit, dass ich einen Brunnen mit einer komischen creepy Stimme kommentiere; man sieht dabei nicht mich, sondern nur den Brunnen“; Ausschnitte wurden von Usern auf YouTube in einen eigenen Kanal hochgeladen.
+- [Brunnen] 3:55:40 – Bonus-Versuch BrunnenTV auf Niederländisch mit der „creepy Stimme“ scheitert: „Es ist das erste Mal, dass es nicht geklappt hat … ich habe versagt.“
 - [Idee] 3:55:40 – BrunnenTV-Spezialfolge „Herr Schönnbrun versucht Niederländisch“.
 - [Person] 3:56:04 – Dank am Ende: CF („Sprachschule“), Kameramann Ehrenmann Florian, Moderatoren Eisberg(en)/Malte, Hosting der Webseite.
 - [Gag] 3:57:10 – Abschied „DSGVO GmbH & Co KG, macht es gut … Glocke drücken, Leute, Glocke!“

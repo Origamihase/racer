@@ -166,6 +166,7 @@ Adam wuchs auf dem Dorf in Norddeutschland auf. Als Kind zog er etwa alle drei V
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=9285 · Reihen bei Sinsheim: „Ich wohne in Frankfurt, bin eigentlich ein Norddeutscher.“ … „wir waren uns immer im Sommer nicht so sicher, ob wir an die Nord-“ oder die Ostsee fahren sollen
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=8180 · Dorf in Schleswig-Holstein, vorher in Offenbach gewohnt
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=12081 · auf dem Dorf fuhr der Bus „einmal pro Stunde und dann aber nur bis 18 Uhr“: „deswegen liebe ich es, in die Großstadt gezogen zu sein“
+- 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=10550 · Oktoberfest, einer Besucherin aus Dänemark erzählt er auf Englisch, dass er als Kind in Schleswig-Holstein dänisches Fernsehen sah, weil englische Sendungen dort nur untertitelt waren
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=1363 · der Crémant heißt Bouvet, das klingt für Adam wie das Buffet beim mongolischen Grill „in meiner heimatstadt in schleswig-holstein“
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=6180 · Dorf in Norddeutschland, mit 16 zum ersten Mal U-Bahn
 - 2018-06-14 · https://youtu.be/8aEVevIBkFo?t=126 · „ähnlich wie Adams Sommerresidenz in Schleswig-Holstein“
@@ -373,6 +374,7 @@ Auf skylinetv.live zeigte die Homepage Adams GPS-Position live und lief die Orts
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11676 · geschminkt und im Robbenkostüm: „Und ihr wundert euch, dass ich auf der Homepage es noch nicht geschafft habe, alle Streams zu aktualisieren?“
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1138 · Wiki, gepflegt u. a. von Malte
 - 2018-04-19 · https://youtu.be/bXdRRSHD65k · Mailadresse „für exe-Dateien, Feedback und Co“
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=13780 · Greifswald, er pflegt die Technik des Wikis mit: Dort habe er „schon wieder zwei neue schöne Module installiert“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=6005 · „ihr habt mehr Überblick über meine Position als ich selbst“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=7993 · Chat: die Webseite hat noch nicht mal ein Favicon
 - 2019-02-07 · https://youtu.be/w3pM--t_NQc · VIP und Premium mit exklusiven Streams und Making-ofs (Beschreibung vom 14.7.2019)
@@ -1264,6 +1266,7 @@ Adam übernachtet möglichst günstig und fährt lieber nachts zurück. Hotels n
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=11375 · Hotels nur im Notfall
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=2389 · in Rostock bucht er wegen der Preise nur für den Kameramann: „Ich dachte mir, komm, ich selbst brauche da nichts mehr“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=8075 · „Ich achte halt immer darauf, dass ich die Zimmer sauber hinterlasse“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=7160 · Elend, der Vermieter droht mit Rauswurf: „Wenn dieser Stream zu Ende ist, dann sind tatsächlich meine Koffer innerhalb von 10 Minuten gepackt.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=7694 · fährt heim, weil das Ticket fünf Euro günstiger war als die Übernachtung
 - 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=120 · zeigt wie üblich sein Hotelzimmer
 - 2022-12-17 · https://clips.twitch.tv/SucculentCaringPorpoiseFailFish-a32cukV3yd5HGQ1e · Hannover: Bei einer LAN-Party schläft man in der Halle und nicht im Hotel, also verspricht er es für die nächste DreamHack, „Aber es kann sein, dass ich wichtige Termine habe“. Auch im Video: https://youtu.be/y5eaT0EBdb0?t=547
@@ -1796,6 +1799,7 @@ Adam programmiert vieles selbst: den Chat-Replay, die Durchsage-App für Android
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12512 · Lüneburg: „Komplizierter, als es eigentlich ist. Also, nee, es ist kompliziert. Egal. Es ist so kompliziert, wie es ist.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3086 · nach einem Funkloch: „Skype verbindet einfach nicht neu. Aber Discord verbindet noch weniger neu. Also was soll ich tun? Selbst was bauen. Eine Sprachstudio-App baue ich.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9869 · bewusst nicht programmiert: Spendernamen mit Durchsagen verknüpfen
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=2525 · Bocholt, Fehlermeldung aus dem Chat zur Webseite: „Der Rahmen ist D2D2D2 statt 3E4346.“ Adam: „Scheiße.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · Technik zu 60 % selbst gebaut oder programmiert
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12916 · Koblenz, er ändert unterwegs den Preis der Durchsagen und sieht den Mauszeiger nicht: „das sind auch so triste Probleme meines Alltags“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=7122 · laute Stimme in der selbst programmierten Android-App
@@ -1880,6 +1884,7 @@ Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte 
 ### Merch, VIP und Geld
 Ab 2020 gibt es Merch (Cap, Hoodie) im Shop auf skylinetv.live. Dazu kommen der VIP-Bereich und später Werbeverträge. Seine finanzielle Lage beschreibt Adam bescheiden: Er wohnt zur Miete, „spare jedes Jahr weiter“ und sei „nicht so reich, wie er gerade schreibt“. Für 500.000 € würde er nicht aufhören zu streamen.
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14821 · Visitenkarten mit abgerundeten Ecken: „das hat 3,80 Euro extra gekostet“
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=12885 · Greifswald, ein Zuschauer friert und will den Pullover mit dem Logo kaufen. Den gibt es nicht zu kaufen: Malte hat ihn drucken lassen und Adam geschenkt
 - 2019-04-04 · https://youtu.be/Y5QNyLM1Gxg · Merch (Cap, Hoodie) unter skylinetv.live/shop (Beschreibung vom 24.5.2020)
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=1390 · Gamescom 2022, er soll ein T-Shirt unterschreiben: „Ich glaube ja aus lizenzrechtlichen Gründen nicht, weil ich jetzt schon bald eine T-Shirt-Kooperation habe.“ Offenbar nur ein Scherz
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=1088 · für 500.000 € steuerfrei aufhören? Eher nein, Streaming sei seine große Leidenschaft

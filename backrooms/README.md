@@ -4,10 +4,10 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 24.12.2026 umfasst acht Quellen mit zusammen 45.662 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 26.12.2026 umfasst acht Quellen mit zusammen 46.108 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Alle 623 sind vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 31 lange Aufzeichnungen von 2017/18 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
-  Vom 22. bis 24.12.2026 kam die zweite Lesung dazu: 592 Videos noch einmal von der ersten bis zur letzten Minute, 321 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 12.354 neue Einträge (`paket-70.md` bis `paket-154.md`) und 4.869 Berichtigungen. Die übrigen 31 Videos folgen, sobald Whisper mit ihnen fertig ist.
+  Vom 22. bis 26.12.2026 kam die zweite Lesung dazu: 603 Videos noch einmal von der ersten bis zur letzten Minute, 332 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 12.800 neue Einträge (`paket-70.md` bis `paket-161.md`) und 4.936 Berichtigungen. Von den übrigen 20 Videos hat YouTube 19 nicht zum Transkribieren herausgegeben, eines bleibt bewusst außen vor.
 - **Interviews, Gastauftritte und Adams Zweitkanal:** 39 Videos von anderen YouTube-Kanälen, 469 Einträge. Darin stehen die 21 Videos auf Adams Zweitkanal und ein Teststream aus dem ICE (`gast/befunde/paket-01.md`), dazu Interviews und Auftritte von 2016 bis 2025, zum Beispiel HPR und Sprechplanet (`paket-02.md`).
 - **Twitch:** Alle 1.018 Clips und 7 VODs von skylinetvlive (2019 bis 2026), abgetippt mit Whisper, 2.374 Einträge (`twitch/befunde/paket-01.md` bis `paket-05.md`, nach Datum geordnet). Am 23.12.2026 ein zweites Mal gelesen: 707 Notizen berichtigt, alle Zitate mit den Abschriften verglichen. Bei 975 Clips steht jetzt der Stream, aus dem sie stammen, bei 304 dieselbe Stelle im YouTube-Video. Ein VOD (1134958247) ist nur für Abonnenten und fehlt.
 - **BrunnenTV-Kanal:** Alle 94 Videos des Kanals @BrunnenTV (2017 bis 2022), abgetippt mit Whisper, 365 Einträge (`brunnentv/befunde.md`), mit einer Auswertung des Formats am Ende.

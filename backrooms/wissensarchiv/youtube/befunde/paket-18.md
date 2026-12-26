@@ -90,7 +90,7 @@ Kurzinhalt: Adam mit Streamerkollege "Mystery Monster Jam" (Nürnberger) auf dem
 https://youtu.be/GxoBgkmQ68M
 Kurzinhalt: Erkälteter Adam läuft vier Stunden fast menschenleer durch die KdF-Anlage Prora auf Rügen (teils sanierte, teils verfallene Blöcke, Strand, Jugendherberge), mit schwachem LTE trotz gebündelter Provider; Taschentuch-Wette, Cola-Automat, nächtliches "Hörspiel" im Dunkeln, Zug zurück nach Stralsund.
 - [Begrüßung] 0:22 – „Partypeople, herzlich willkommen aus Prora“; Standardsatz „ich bin jeden Donnerstag zwischen 18 und 22 Uhr immer da, wo ich hingeschickt werde“.
-- [Fakt] 0:30 – Prora gilt als der entfernteste Ort, den man mit der Bahn erreichen kann; Hin- und Rückfahrt rund neun Stunden; Frankfurt–Stralsund knapp acht Stunden (3:26:20).
+- [Fakt] 0:30 – Prora gilt als der entfernteste Ort, den man mit der Bahn erreichen kann; der Kameramann aus Hamburg bräuchte für Hin- und Rückfahrt rund neun Stunden, deshalb filmt Adam mit dem Selfie-Stick; Frankfurt–Stralsund knapp acht Stunden (3:26:20).
 - [Fakt] 1:29 – Adam ist erkältet ("Express-Erkältung" seit Samstagabend), spricht leise; Technik so verändert, dass man ihn trotzdem hört.
 - [Mechanik] 1:14 – Ehrenamtliche Chat-Moderatoren; "Regie" im Sprachstudio fasst den Chat zusammen.
 - [Gag] 2:44 – Panne: Neue Lautsprecherbox kam per Paketdienst eine halbe Stunde nach Abfahrt an (Zeitfenster 8:30–15:30), deshalb heute nur ein billiger leiser Ersatz-Mono-Lautsprecher (1:12:36); alte Box ging nach 10–15 Minuten aus und wurde zurückgeschickt.
@@ -111,11 +111,11 @@ Kurzinhalt: Erkälteter Adam läuft vier Stunden fast menschenleer durch die KdF
 - [Gag] 20:08 – Zuschauer-Durchsage singt Lauter Adam-Namen ("Adam, Sam, Sam, Adams …").
 - [Mechanik] 20:32 – Wette/Schätzung: Nach wie vielen Minuten trifft Adam den ersten Menschen? Erste Menschen erst bei ca. 27:12 („da sind Menschen! Menschen!“).
 - [Fakt] 22:08 – Adam liebt seine Wärmebildkamera (in früheren Streams genutzt).
-- [Fakt] 22:36 – Erinnerung an Stream "Rhein bei Sinsheim", wo er auch lange niemandem begegnete.
-- [Gag] 24:06 – Adam muss aufs Klo; trinkt vor dem Stream extra wenig, weil vier Stunden unterwegs.
+- [Fakt] 22:36 – Erinnerung an Stream „Reihen bei Sinsheim“, wo er auch lange niemandem begegnete.
+- [Gag] 24:06 – Der Chat wünscht sich ein Herz in den Sand. Adam: „ich muss noch gar nicht“, er trinkt vor dem Stream extra wenig, weil er vier Stunden unterwegs ist.
 - [Mechanik] 24:56 – Spenden-Durchsage: „Gebt Mecklenburg-Vorpommern eine zweite Chance, spendet für Greifswald am 26. April mit Malte, ich verspreche die totale Eskalation.“
 - [Person] 24:56 – Malte (= Walte im Spiel), Zuschauer/Guide-Kandidat für Greifswald; 42:16 Adam spricht ihn als "Walter" an; 1:05:49 Chat: „Adam ist ohne Guide viel lustiger, außer Malte, der rockt“.
-- [Fakt] 26:07 – Guide-Vorschlag für 26.04. im Kreis Verden mit Aktionen (Interviews mit Betreibern, Lokalpolitik), Alternativvorschlag Bremen/Mittelalterfest.
+- [Fakt] 26:07 – Malte schlägt sich als Guide für Greifswald am 26.04. vor, mit Interviews (veganes Café, Freifunk, Lokalpolitik). Alternative ist Bochum mit dem Mittelaltermarkt (3:27:40).
 - [Gag] 28:05 – „Ich bin ein Wandersmann.“
 - [Fakt] 29:39–30:58 – Zuschauer-Durchsagen mit Hitler-Witzen [kein Gag, Politik]; Adam: „das ist meine Erkältung“.
 - [Gag] 31:47 – „Genauso wenig los wie im veganen Café in Ingolstadt.“
@@ -127,11 +127,11 @@ Kurzinhalt: Erkälteter Adam läuft vier Stunden fast menschenleer durch die KdF
 - [Mechanik] 44:12 – Angebot: „Was würdest du für fünf Euro tun – zur ersten Boje schwimmen?“ Adam: zu kalt, keine Badesachen.
 - [Fakt] 45:00 – Adam hat erst spät schwimmen gelernt.
 - [Gag] 48:17 – Adam hebt eine Muschel auf: „kann man anfordern“.
-- [Fakt] 48:51 – Ca. 46.130 (?) YouTube-Abrufe/Zuschauerzahlen eingeblendet; später 157 Zuschauer (1:29:39), 131 (3:06:12), 130 (3:18:23).
+- [Fakt] 48:51 – Gerade schauen 46 Leute auf Twitch und offenbar rund 130 auf YouTube zu; später 157 Zuschauer (1:29:39), 131 (3:06:12), 130 (3:18:23).
 - [Fakt] 49:28 – Erste Strand-Passanten nach fast einer Stunde; Adam fragt nach Supermärkten.
 - [Fakt] 51:23 – Chat erinnert an Reichsparteitagsgelände Nürnberg, nun Prora.
 - [Mechanik] 57:01 – Spendenregel: Spenden für Orte, die nicht in der Liste stehen, machen Probleme; ein Zuschauer seit Potsdam weg, weil Adam eine Spende anders verwendet hatte.
-- [Mechanik] 58:10 – Ortsspenden: Münster (größtes Volksfest), Rothaargebirge, Mainz, Mallorca (9 Euro, 1:06:04; „wenn das Minimum erreicht wird, fahre ich nach Mallorca“), 100 Euro für Mallorca (1:41:52), Siegen 15 Euro (1:22:40), Innsbruck 93 Euro / 2 Euro, Holzkirchen 50 Euro bzw. 450 Euro (2:31:44), New York (2:27:37).
+- [Mechanik] 58:10 – Ortsspenden: Münster (größtes Volksfest), Rothaargebirge, Mainz, Mallorca (9 Euro, 1:06:04; „wenn das Minimum erreicht wird, fahre ich nach Mallorca“), noch eine Spende für Mallorca (1:41:52), Siegen 15 Euro (1:22:40), Innsbruck 2 Euro, Holzkirchen 50 Euro (2:31:44), Paguera auf Mallorca 2,14 Euro (2:27:37).
 - [Fakt] 1:05:29 – Adam koppelt sechs Provider (drei Netze, Modems im Rucksack), um auf Rügen in Full HD zu streamen; LTE auf Rügen sehr teuer.
 - [Gag] 1:09:03 – „Willst du denen Schwarzarbeit unterstellen? Willst du, dass die Mama traurig ist?“
 - [Mechanik] 1:13:40 – Taschentuch-Spiel: Chat tippt bis 19:45, wie viele Taschentuch-Packungen Adam von Passanten erbitten kann; meistgenannt 0–2; Ergebnis: nichts geworden, nur 8–9 Menschen in vier Stunden gesehen (3:16:36).
@@ -142,13 +142,13 @@ Kurzinhalt: Erkälteter Adam läuft vier Stunden fast menschenleer durch die KdF
 - [Gag] 1:20:34 – Adam isst nebenbei eine ganze Tüte Chips.
 - [Gag] 1:26:20 – Baustelle mit Fernbedienung eines Krans: „nein, ich kann das nicht tun“; Chat: Universalfernbedienung; Adam: „das ist ein WLAN-Repeater, neuestes Modell“ (1:27:44).
 - [Gag] 1:33:05 – Durchsage rezitiert den Erlkönig falsch ("Wettkönig").
-- [Gag] 1:37:13 – Lange Witz-Durchsage über Sohn "Mails", der nach Party vom Vater verprügelt wird.
+- [Gag] 1:37:13 – Lange Witz-Durchsage über Sohn „Nils“, der nach Party vom Vater verprügelt wird.
 - [Gag] 1:45:15 – Zungenbrecher-Durchsage „17 Schnitzer sitzen …“, Adam liest es nach.
 - [Gag] 1:48:23 – „Meine Lieblingsbaracke“ – Adam präsentiert Baracken wie Kandidaten.
 - [Gag] 1:49:34 – Spermien-Witz-Durchsage („ihr seid in der Speiseröhre“).
 - [Mechanik] 1:51:26 – Spenden am besten per Sofortüberweisung.
 - [Gag] 1:54:44 – Durchsage: „Bestellt doch lieber eine Pizza – Baracke Nummer 6 in Prora beim Pizzadienst eingeben.“
-- [Gag] 2:01:38 – Anekdote: "Zu alt" vs. "zu Aldi" verhört.
+- [Gag] 2:01:38 – Verhörer: Aus „zu Aldi“ wird „Was, Aldi hat schon zu?“
 - [Fakt] 2:03:58 – Wohnung 98 qm für ca. 641.000 Euro.
 - [Ort] 2:04:56 – Jugendherberge Prora, einst (bis ca. 2003) größte der Welt/Europas; mit Disco ("einzige Disco auf Rügen, bei der nicht alle besoffen sind", 2:07:17).
 - [Fakt] 2:04:24 – Chat-Nachricht: "Massengeschmack TV wird eingestellt".
