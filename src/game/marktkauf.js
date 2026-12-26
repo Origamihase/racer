@@ -38,7 +38,7 @@ import { DOCK, STOP } from '../world/xxl/charge.js';
 import { istZeit } from './festzeit.js';
 import { Kaufwahl } from './kaufwahl.js';
 import { FRIST } from './frist.js';
-import { MITLEID, MARKT } from './gags.js';
+import { MITLEID, MARKT, angebotAmOrt } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
 import { ANSAGE } from './studio.js';
 
@@ -226,7 +226,8 @@ export class Marktkauf {
   angebot(sec) {
     const { gags } = this.g;
     const laden = this.laden(sec);
-    const dinge = laden === MARKT ? gags.angebot(MARKT, sec.place) : ladenDinge(laden, places[sec.place].key);
+    const ort = places[sec.place];
+    const dinge = laden === MARKT ? gags.angebot(MARKT, sec.place) : angebotAmOrt(ladenDinge(laden, ort.key), this.g.kalender, ort);
     return dinge.filter((e) => gags.kannZahlen(gags.preisHoechstens(laden, e)));
   }
 
