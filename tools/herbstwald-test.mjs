@@ -34,7 +34,9 @@ assert.equal(GEGENDEN.mitte.bunt, undefined);
 for (const name of Object.keys(ART)) {
   const [art, farbe, form] = auswahl({ [name]: 1 }, () => 0, bunt);
   assert.equal(art, ART[name]);
-  assert.equal(farbe, auswahl({ [name]: 1 }, () => 0, gruenOrt)[1]);
+  const imJuli = auswahl({ [name]: 1 }, () => 0, gruenOrt)[1];
+  if (art.t === 'roeschen') assert.notEqual(farbe, imJuli, name);
+  else assert.equal(farbe, imJuli, name);
   const wechsel = ['buche', 'jungbuche', 'birke', 'moorbirke', 'zwergbirke'].includes(name);
   assert.equal(form, wechsel ? art.t + 'Herbst' : art.t, name);
 }

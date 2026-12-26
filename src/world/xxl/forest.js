@@ -103,7 +103,7 @@ function benchGeo() {
 const PLANTS = new Set(PFLANZEN);
 const PLUESCH = new Set(['deer', ...TIERE]);
 const HAUS = new Set(DORF);
-const SPAETER = new Set([...TIERE, ...DORF, ...HERBST]);
+const SPAETER = new Set([...TIERE, ...DORF, ...HERBST, 'rebstock', 'hopfendraht']);
 let shared = null;
 function sharedGeo() {
   if (shared) return shared;
@@ -137,7 +137,7 @@ export function addProp(out, type, x, s, sx, sy, sz, rot, color, y = 0) {
 export function fieldCrops(out, ctx, fields, a, b, gegend) {
   for (const f of fields) {
     if (f.s1 <= a || f.s0 >= b) continue;
-    bestelle(f, bestandVon(f), a, b, (art, d, s, rot, [sx, sy, sz], rgb, y) => {
+    bestelle(f, bestandVon(f, ctx.kalender), a, b, (art, d, s, rot, [sx, sy, sz], rgb, y) => {
       const [cr, cg, cb] = rgb.map((v) => Math.round(v * 255));
       addProp(out, T[art], ctx.edge(s, f.side) + f.side * d, s, sx, sy, sz, rot, (cr << 16) | (cg << 8) | cb, y);
     }, { bunt: f.wiese && gegend?.((f.s0 + f.s1) / 2, f.key).bunt, rand: (s) => f.side * ctx.edge(s, f.side) });

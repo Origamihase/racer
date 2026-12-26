@@ -168,6 +168,7 @@ export class XxlWorld {
     for (const p of this.pieces.values()) this.dropPiece(p);
     this.pieces.clear();
     this.towns.reset();
+    this.scenery.kalender = this.towns.kalender;
     this.bridges.reset();
     this.bands.reset();
     this.trip = new Trip({ start, place });
@@ -529,7 +530,7 @@ export class XxlWorld {
   // --- Stücke ---------------------------------------------------------------------------------------------------
   buildPiece(key, path, sec, prev, next, ch, forest) {
     const doerfer = doerferAn(sec, stubOf(sec, prev, next), [...forest, ...vorstaedteVon(sec, prev, next)], prev);
-    const group = buildPiece(this.mats, sec, prev, next, ch.a, ch.b, ch.curve, doerfer);
+    const group = buildPiece(this.mats, sec, prev, next, ch.a, ch.b, ch.curve, doerfer, this.towns.kalender);
     group.name = 'XXL-Stück ' + sec.kind;
     const props = [];
     const seed = hashString(secSeedKey(sec)) ^ Math.imul(Math.round(ch.a - sec.s0) + 1, 2654435761);
@@ -630,7 +631,7 @@ export class XxlWorld {
     const fields = fieldsOf(sec);
     const wet = bridgesOf(sec);
     const banks = bandsOf(sec);
-    return Object.assign(ctx, { st, fields });
+    return Object.assign(ctx, { st, fields, kalender: this.towns.kalender });
   }
 
   /** Bewuchs eines Stücks planen (Rahmenkoordinaten des Abschnitts); ctx: sein Rand (randVon). */

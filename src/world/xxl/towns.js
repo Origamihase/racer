@@ -30,7 +30,8 @@ import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
 import { ANDENKEN } from '../../data-andenken.js';
 import { gradAmOrt } from '../temperatur.js';
-import { schneedecke } from '../jahreszeit.js';
+import { feldtag, schneedecke } from '../jahreszeit.js';
+import { gegendVon } from './gegend.js';
 import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
 import { ladenWunsch } from '../kit/ladenwahl.js';
@@ -127,7 +128,11 @@ function ortsWunsch(sec, markt, andenken, kalender) {
   if (kalender && wunsch && !wunsch.laden) wunsch.schnee = !wunsch.warm && schneedecke(gradAmOrt(kalender, p)) > 0;
   // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
   const imAdvent = marktOf(p) && buchtOf(sec);
+  // Dieselben Rasenstücke wie im Sommer. Löwenzahn blüht ab Mitte
+  // April, Gänseblümchen noch im Sommer, auf den Inseln auch länger.
+  const tag = kalender && feldtag(kalender, gegendVon(p.cc, p.lat, p.lon));
   return {
+    rasenbluete: tag == null || (tag >= 105 && tag < 244),
     andenken, len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
     // die Ladesäule des Orts (charge.js; in Erlensee am Start der Supercharger, an dem jede Fahrt beginnt): Stecker und

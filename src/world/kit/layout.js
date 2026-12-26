@@ -751,6 +751,7 @@ export function* planOrt(place, opts = {}) {
   const wiese0 = hashKey('Rasen ' + (place.key ?? place.name ?? ''));
   const rasen = (u, d) => {
     const vorn = d < 8;
+    if (opts.rasenbluete === false) return vorn ? 'lawn:r' : 'lawn';
     const muster = '1023010203'[(wiese0 + Math.floor(u / 8 + 0.26) + (vorn ? 0 : 3)) % 10].replace('0', '');
     return 'lawn' + (vorn || muster ? ':' : '') + (vorn ? 'r' : '') + muster;
   };

@@ -121,3 +121,14 @@ export function natur(k, gegend, h, art = 'buche') {
   }
   return { laub, bunt, bluete, gras };
 }
+
+/** Vergleichstag für den Acker im mitteleuropäischen Anbaukalender.
+ * Der Beginn des Austriebs dient als Näherung für die Verschiebung der Arbeiten.
+ * Am Kap liegen die Jahreszeiten ein halbes Jahr versetzt, in den ganzjährig
+ * grünen Gegenden gilt der mitteleuropäische Winter nicht. */
+export function feldtag(k, gegend) {
+  const zone = KLIMA[gegend] ?? 'mitte';
+  if (zone === 'inseln') return null;
+  const versatz = (zone === 'kap' ? 182 : 0) - LAGE[zone][0];
+  return 1 + (k.nr - 1 + versatz + 365) % 365;
+}
