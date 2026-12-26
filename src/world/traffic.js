@@ -1527,8 +1527,21 @@ export class Traffic {
   zuruecksetzbar(R, c, um) {
     if (!this.rueckweg(R, c, um)) return false;
     const ch = c.change;
-    const andere = ch && ch.t >= ch.delay ? (c.lane === ch.to ? ch.from : ch.to) : -1;
-    if (andere >= 0 && laneOverlap(c, andere) && !this.hintenFrei(this.umfeld(R, c, andere, _uD), um)) return false;
+    if (ch && ch.t >= ch.delay) {
+      // Rückwärts rollt er auf die Ausgangsspur zurück. Dort schon vor dem Einschwenken nach hinten
+      // sehen. Ist die Mitte eines Vorbeifahrenden gerade vorbei, kann sein Heck noch neben ihm sein.
+      // Wie beim Zurücklenken zählt nur ein Hindernis auf der Seite, zu der er sich bewegt.
+      const alt = this.umfeld(R, c, ch.from, _uH);
+      if (!this.hintenFrei(alt, um)) return false;
+      if (alt.gVor < 0) {
+        // Beim Zurückrollen ist sein Bug nach -gVor Metern wieder frei. Bis dahin kommt er
+        // höchstens um diesen Bruchteil seines Spurwechsels zurück (querTempo).
+        const bis = this.zurueckBis(R, c, 0);
+        if (bis > 0 && ch.k + alt.gVor / kriechWeg(c, ch.dur) <= bis) return false;
+      }
+      if (c.lane !== ch.to && !laneOverlap(c, ch.to)) return true;
+      return this.hintenFrei(this.umfeld(R, c, ch.to, _uD), um);
+    }
     return this.hintenFrei(this.umfeld(R, c, c.lane, _uH), um);
   }
 
@@ -2265,7 +2278,7 @@ export class Traffic {
    * ihm aufgerückt ist? Mit AUS.luft zwischen beiden wie beim Vorbeiziehen (vorbei); wer noch AUS.rest vor seinem
    * Bug oder hinter seinem Heck ist, zählt schon dazu.
    */
-  zurueckBis(R, c) {
+  zurueckBis(R, c, luft = AUS.luft) {
     const ch = c.change;
     const x0 = ROAD.laneCenter(ch.from);
     const x1 = ROAD.laneCenter(ch.to);
@@ -2273,7 +2286,7 @@ export class Traffic {
     let bis = 0;
     const sehen = (o) => {
       if ((o.x - c.x) * seite >= 0 || Math.abs(o.s - c.s) - (o.len + c.len) / 2 >= AUS.rest) return;
-      const xFrei = o.x + seite * ((c.w + o.w) / 2 + AUS.luft);
+      const xFrei = o.x + seite * ((c.w + o.w) / 2 + luft);
       bis = Math.max(bis, stufeInv(clamp((xFrei - x0) / (x1 - x0), 0, 1)));
     };
     for (const o of R.cars) if (o !== c) sehen(o);

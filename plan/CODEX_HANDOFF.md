@@ -1,5 +1,16 @@
 # Übergabe für Claude Code
 
+## Lauf 37 · Beim Zurücksetzen die Ausgangsspur beobachten
+
+[Nachprüfung von #513](https://github.com/Origamihase/racer/issues/305#issuecomment-8091167731). [Vorher und nachher bei Tag und Nacht](https://github.com/Origamihase/racer/blob/fccbae46d97071d0f8cfa10394997b87ea20e0bb/verkehr/Spurwechsel-im-Stau.jpg).
+
+- Ein Kleinwagen steht nach 90 % seines Wechsels von Spur 2 auf 3 hinter einem Lkw fest. Auf Spur 2 kommt aus 23 m Entfernung mit 30 km/h ein Sattelzug. Beim Zurücksetzen prüfte das Auto die Ausgangsspur erst wieder, wenn es schon hineinragte. Bei Keim 1 überschnitten sich die Fahrzeuge um 19,7 cm, die Kollisionskorrektur versetzte den Kleinwagen um 6,56 m.
+- Vor und während des Zurücksetzens prüft er jetzt, was auf der Ausgangsspur von hinten kommt. Ist der Bug des anderen schon vorbei, zählt auch dessen Heck, solange es seitlich im Rückweg steht. Der nötige Weg hängt wie beim Lenken von Fahrzeuglänge und Dauer des Wechsels ab.
+- Die Gegenprobe in `verkehrski` hält zwei Viererreihen in Bewegung. In einem Fall bleiben nur 26 cm Platz vor dem Bug. Im zweiten steht ein Lkw bereits 21 cm neben einem Transporter, seine 16 cm seitliche Luft reichen beim Zurückrollen. Immer 30 cm zu verlangen würde die Ausfahrt versperren.
+- Bei 50 km/h und 44 m Abstand verlor der anrollende Lkw in einem Bild 40,44 km/h, mit der Korrektur höchstens 0,10 km/h. Im Regen auf Spur 3 stand der Verkehr nach 180 s noch. Jetzt sind alle nach 76,87 s vorbei. Beide Fälle sichern zusätzlich die Obergrenze des Fahrermodells für die Notbremsung und das Weiterkommen.
+- [Vergleich](https://github.com/Origamihase/racer/issues/305#issuecomment-8092976414) mit 1.728 Anfahrten über jeweils bis zu 180 s am gleichen Baustellenstand. Zuvor 16 Überdeckungen und zehn Sprünge, danach keine. Der Nachfolger verzögerte in 43 statt 121 Fällen um mehr als 7 m/s². Alle 43 gehörten auch vorher dazu.
+- Zusätzliche Laborfahrten vor dem Einbau mit je 2.592 Staus aus zwei stehenden Reihen und mit zwei nachrückenden Wagen sowie je 648 Anfahrten von links und von rechts bei 30, 60 und wechselnden Bildraten. In allen Fällen kamen die Wagen an Mini Adam vorbei.
+
 ## Lauf 36 am 26.12.2026 · Hinter den Baken
 
 [Baustellenauftrag](https://github.com/Origamihase/racer/issues/474#issuecomment-8091389481) nach [Lauf 35](https://github.com/Origamihase/racer/pull/515). [Bagger bei Tag, Nacht und Regen](https://github.com/Origamihase/racer/blob/da2019df7fb1817200eeaff58c13ecdc4b024150/baustelle/Baustelle-Bagger.jpg), [die drei Baufelder](https://github.com/Origamihase/racer/blob/da2019df7fb1817200eeaff58c13ecdc4b024150/baustelle/Baustelle-Strecke.jpg) und [Kegel im Linksverkehr und Fässer im Rechtsverkehr](https://github.com/Origamihase/racer/blob/da2019df7fb1817200eeaff58c13ecdc4b024150/baustelle/Baustelle-Laender.jpg).
