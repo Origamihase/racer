@@ -8,6 +8,7 @@ import { townPlan } from '../src/world/xxl/towns.js';
 import { kalender } from '../src/world/jahreszeit.js';
 import { gradAmOrt } from '../src/world/temperatur.js';
 import { fanSpot } from '../src/world/kit/layout.js';
+import { darsteller, lebt } from '../src/world/kit/leben.js';
 import { lebenPlanen } from '../src/world/kit/stadtleben.js';
 
 await loadLandscape();
@@ -21,10 +22,12 @@ function leute(plan, uhr) {
   const leben = lebenPlanen(plan, city.info, { uhr, platz });
   let r;
   do r = leben.next(); while (!r.done);
-  return r.value.leute;
+  const menschen = plan.items.filter((it) => !it.tiefe && lebt(city.info(it.name)));
+  const { leute, leereSitze, unter } = r.value;
+  return darsteller(menschen, leute, city.info, { ort: plan.place.key, leereSitze, unter }).leute;
 }
 for (const [name, wahl, draussen] of [
-  ['Hanau', 'winter', false], ['Erlensee', 'winter', false], ['Erlensee', 'sommer', true],
+  ['Gelnhausen', 'winter', false], ['Hanau', 'winter', false], ['Erlensee', 'winter', false], ['Erlensee', 'sommer', true],
   ['Kapstadt', 'winter', true], ['Kapstadt', 'sommer', false],
   ['Houston', 'datum', false], ['Los Angeles', 'datum', true],
   ['Berlin', 'datum', false], ['Miami', 'datum', true],
@@ -57,7 +60,11 @@ for (const [name, wahl, draussen] of [
     const andere = (liste) => liste.filter((w) => !sitztImCafe(w));
     const jetzt = andere(mittag), vorher = andere(leute(ohne, 780));
     assert.equal(jetzt.length, vorher.length, fall + ' Zahl der Passanten');
-    for (const [i, w] of jetzt.entries()) assert.deepEqual(w, vorher[i], fall + ' Passant ' + i);
+    for (const [i, w] of jetzt.entries()) {
+      assert.equal(w.kleid, vorher[i].kleid, fall + ' andere Kleidung bei Passant ' + i);
+      assert.equal(w.seed, vorher[i].seed, fall + ' andere Bewegung bei Passant ' + i);
+      assert.deepEqual(w, vorher[i], fall + ' Passant ' + i);
+    }
   }
   const haeuser = (a) => a.items.filter((it) => ['village', 'shop', 'town'].includes(city.info(it.name).kind));
   assert.deepEqual(haeuser(plan), haeuser(ohne), fall + ' andere Häuser');
