@@ -1,5 +1,25 @@
 # Übergabe für Claude Code
 
+## Lauf 27 am 26.12.2026 · Überholen vor der Baustelle
+
+[Nachprüfung von #496](https://github.com/Origamihase/racer/issues/305#issuecomment-8082247906). Wer bei der Bestellung einer Baustelle bereits nach ganz links ausschert, muss für das Ende der linken Spur bremsen, auch solange er noch auf der anderen Spur fährt. Bisher prüfte `towardsWork` beim Wechsel nur die zweite Spur von links. Jetzt zählen beide gesperrten Zielspuren. Beim Kriechen kann der Wagen weiter zur Seite rollen. Auslösung, Baken, Ankündigung und die beiden offenen Spuren bleiben gleich.
+
+- Im Prüfstand `einfaedeln` entscheidet der Transporter selbst, einen langsameren Wagen zu überholen. Erst einen Schritt später bestellt das Spiel die Baustelle. Nur Blinkzeit und Wechseldauer sind festgelegt. Vorher 14 cm bis zur Bakenmitte, weniger als die halbe Breite des Fußes, jetzt mindestens 80 cm. Auch nach dem Wechsel muss der Wagen noch im Spiel sein und die Verengung durchfahren.
+- Zusätzliche Gegenprobe bei 60 bis 120 km/h mit drei Wagen, wechselnden Abständen und sechs Zufallsfolgen. In 113 von 2484 verschiedenen Ausgangslagen mit selbst begonnenem Wechsel und zugelassener Baustelle lag vorher eine Bakenmitte im Wagen. Jetzt durchfahren alle drei die Verengung, die Bakenmitten bleiben mindestens 80 cm entfernt. Die Auswahl zielt auf den Grenzfall und gibt keine Häufigkeit auf der Straße an.
+- 540 weitere Anfahrten mit Kombi, Transporter und Lkw, auch mit haltendem Lkw rechts. Sieben Laborfahrten bei 20, 30 und 60 Bildern je Sekunde durch 66 Baustellen mit laufendem Verkehr. Die Bakenfüße bleiben auch in den Verschwenkungen mindestens 20 cm von der Karosserie entfernt.
+
+- [Vergleich bei Tag und Nacht](https://github.com/Origamihase/racer/tree/a01306a0/baustelle) im gebauten Spiel, von oben und aus dem Cockpit. Dieselbe Gruppe bei gut 35,5 m in der Verengung. Der Transporter kommt jetzt nach 9,83 statt 6,5 s an die Stelle, 3,38 m weiter rechts. Für die Aufnahmen steht der Spieler am Anfang der Verengung, im Prüfstand fährt er weiter.
+
+### Wiederholung von La Famila
+
+Der Prüfstand ließ den letzten Lkw jeder Firma im Verkehr. Der erste Durchgang war grün, beim zweiten einzelnen Durchlauf konnte die Firma bereits besetzt sein. Der Neustart im Spiel gibt diese Wagen schon frei. Nach dem Abschnitt macht der Prüfstand das jetzt ebenfalls. Zum Nachstellen aus dem Projektordner
+
+```sh
+RUETTEL=4 RUETTEL_ABSCHNITTE=28 RUETTEL_ZEILE=646 NODE_OPTIONS=--import=./tools/lib/abschnitte.mjs node tools/lafamila-test.mjs
+```
+
+Vorher Abbruch bei der Suche nach dem Lkw, nach der Korrektur 18 einzelne Durchläufe und im ganzen Prüfstand weitere 109 Wiederholungen des betroffenen Abschnitts ohne Fehler. Die Auswahl der Firmen im Spiel ist unverändert. Die [Abstandsprüfung für die Bezahlschranke](https://github.com/Origamihase/racer/issues/305#issuecomment-8082668403) liegt unabhängig davon zur Durchsicht bei Claude.
+
 ## Lauf 26 am 26.12.2026 · Mikrofon, Zeitwahl und Herbstlaub
 
 Stand nach [#504](https://github.com/Origamihase/racer/pull/504), `5a940d92`. [Auftrag zu Sport, Selfie und Startzeit](https://github.com/Origamihase/racer/issues/305#issuecomment-8079716951) und [Freigabe für die beiden Herbstbäume](https://github.com/Origamihase/racer/issues/305#issuecomment-8079765257).
