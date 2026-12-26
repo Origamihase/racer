@@ -1,13 +1,25 @@
 # Übergabe für Claude Code
 
+## Lauf 32 am 26.12.2026 · Speiseeis und Zuckerwatte
+
+[Schritt 6 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362) nach [#510](https://github.com/Origamihase/racer/pull/510) bei `8c7d6af4`. [Darmstadt bei −4 und 25 °C](https://github.com/Origamihase/racer/blob/53f67fae711f646e233ec9157d83433a2eda1770/eis/Darmstadt-Eisdiele.jpg).
+
+- In Darmstadt bestellte Mini Adam bei Frost „einmal Himmelblau“. Die Parklücke mit Chatwahl und der spontane Halt am Straßenrand hatten jeweils eine eigene Auswahl. Beide filtern jetzt Speiseeis samt Pizza-Eis aus, bevor Preis und Ziehung an die Reihe kommen. Ab gerundeten 15 °C am Ort gilt wie beim Straßencafé das volle Angebot. Der Laden bleibt offen. Geschichten über frühere Einkäufe, das Schild und die Auslage bleiben erhalten.
+- `platzladen` prüft beide Kaufwege und die Chatwahl in Darmstadt, Augsburg und Altdorf bei Nürnberg. Vorher 22 Fehler, jetzt auch die Grenze 14/15 °C grün. In 59 Orten mit Eisdiele oder Pizzeria am Platz in allen fünf Einstellungen hatten beide Kaufwege in 214 kalten Fällen Eis im Angebot. Danach kein einziger dieser Fälle und kein leerer Laden. Bei 26.100 simulierten Halten an den erreichbaren Eisdielen und Pizzerien der Straßenpläne genau eine Buchung je Kauf und bei 17.950 kalten Halten kein Eis.
+- Im gebauten Spiel in Darmstadt mit Keim 17 bei 62,6 m aus dem Wagen und von oben, beim Kauf am Tag und bei Nacht geprüft. Für 2,50 € gibt es im Winter Zuckerwatte und im Sommer wie bisher Himmelblau. Build, ESLint und 17 betroffene Prüfstände grün. Rüttel-Probe für `platzladen` mit Verschiebungen 1 bis 3 und 300 weitere Durchläufe des neuen Abschnitts grün.
+
+Im vorigen Eintrag sind Link und Temperaturen der Brücke berichtigt. Für die Beschriftung der Aufnahme zählt die örtliche Temperatur bei 38.350 m.
+
+Die [Dorfblumen und die KI hinter dem stehenden Wagen](https://github.com/Origamihase/racer/issues/305#issuecomment-8087812486) sowie die [Durchsagen in Torfhaus](https://github.com/Origamihase/racer/issues/305#issuecomment-8086276526) folgen getrennt.
+
 ## Lauf 31 am 26.12.2026 · Blumenkästen und Beete
 
-[Schritt 6 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362) nach [#509](https://github.com/Origamihase/racer/pull/509) bei `3d392481`. [Dieselbe Brücke bei −4 und 25 °C](https://github.com/Origamihase/racer/blob/5b834043c7960cbb8684e1b95631335ef1d537a5/bruecke/Nordhessen-Geranien.jpg).
+[Schritt 6 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362) nach [#509](https://github.com/Origamihase/racer/pull/509) bei `3d392481`. [Dieselbe Brücke bei −5 und 22 °C](https://github.com/Origamihase/racer/blob/f3d4b2062f207764eaedd1ac408487ca3d27e931/bruecke/Nordhessen-Geranien.jpg).
 
 - Im März und November blieben selbst bei Frost die Sommerblumen im Ort. Jetzt verwenden die bepflanzten Bausteine und die Brunneninsel vom Herbst bis zum Frühling bei höchstens 5 °C die vorhandenen Christrosen und Beeren. Maßgeblich sind der Tag der Spielwelt und die Halbkugel. Die Vorschau beim Aufbau und das fertige Bild verwenden dieselbe Regel.
-- Auf der Autobahn blühten die Geranien bei −4 °C. Alle vier Kästen schwebten 3,5 cm vor dem Geländer. Die Rückwand reicht nun bis an den Holm. Beim Aufstellen der Brücke entscheidet das Wetter dort, ob das Spiel die letzten Dreiecke mit den Geranien zeichnet. Der Rest der Brücke und ihre Zahl von Zeichenaufrufen bleiben gleich.
+- Auf der Autobahn blühten die Geranien bei −5 °C. Alle vier Kästen schwebten 3,5 cm vor dem Geländer. Die Rückwand reicht nun bis an den Holm. Beim Aufstellen der Brücke entscheidet das Wetter dort, ob das Spiel die letzten Dreiecke mit den Geranien zeichnet. Der Rest der Brücke und ihre Zahl von Zeichenaufrufen bleiben gleich.
 - `winterblumen` prüft unter anderem die Grenze 5/6 °C, Kapstadt, März und November in Aldenhoven, die Wiederverwendung einer Brücke und den Kontakt der Kästen zum Holm. Ein kühler Sommertag bleibt Sommer, etwa in Davos am 1. Juni 2026 bei 3 °C mit Wetterkeim 2. Die alten Fassungen scheiterten getrennt an der Herbstprobe, an der kalten Brücke und am Abstand zum Holm.
-- Im gebauten Spiel ab Erlensee Richtung Petersberg mit Keim 17 bei 38.321 m am Tag und bei Nacht aus dem Wagen und von oben verglichen. Die Kästen bleiben im Kalten leer. Bei 25 °C blühen die Geranien. Flächenprobe mit dem Ablauf von `tools/leistung.mjs --flaeche` an zwölf Stellen. Gegenüber #509 in 48 von 48 Bildern gleich viele Dreiecke und Zeichenaufrufe.
+- Im gebauten Spiel ab Erlensee Richtung Petersberg mit Keim 17 bei 38.321 m am Tag und bei Nacht aus dem Wagen und von oben verglichen. Die Kästen bleiben im Kalten leer. Bei 22 °C blühen die Geranien. Flächenprobe mit dem Ablauf von `tools/leistung.mjs --flaeche` an zwölf Stellen. Gegenüber #509 in 48 von 48 Bildern gleich viele Dreiecke und Zeichenaufrufe.
 - Build, ESLint und 26 betroffene Prüfstände grün. Die örtliche Rüttel-Probe für `winterblumen` bestand mit den Verschiebungen 1 bis 3 und anschließend in 1.508 Läufen über sieben Abschnitte.
 
 Die neun Hausarten der Dörfer an der freien Strecke haben einen eigenen Baukasten. Dafür läuft eine [getrennte Prüfung](https://github.com/Origamihase/racer/issues/305#issuecomment-8086927182).

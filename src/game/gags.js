@@ -12,11 +12,19 @@ import { MARKT_KAUF } from '../data-weihnachtsmarkt.js';
 import { fmtCent, fmtNum, kontoStand } from '../util.js';
 import { folge, stapel, verteilt, zufall } from '../zufall.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
+import { gradAmOrt } from '../world/temperatur.js';
 import { places } from '../map/graph.js';
 import { STREET, isModellstadt } from '../world/kit/layout.js';
 import { ModellstadtChat } from './modellstadtchat.js';
 import { Schilderjagd } from './schilderjagd.js';
 import { LaFamila } from './lafamila.js';
+
+// Beim Halt vor einem Laden und beim Einparken am Platz gilt dieselbe Temperatur
+// wie für das Straßencafé. Vor der Ziehung filtern, damit nichts aus dem Stapel fällt.
+export function angebotAmOrt(dinge, kalender, ort) {
+  if (!kalender || !ort || !dinge.some((e) => e.eis) || Math.round(gradAmOrt(kalender, ort)) >= 15) return dinge;
+  return dinge.filter((e) => !e.eis);
+}
 
 /**
  * Die Bezahlschranke (world/xxl/schranke.js): Erst nach first Sekunden Stream, danach frühestens gap Sekunden nach der
@@ -513,7 +521,8 @@ export class StreamGags {
     const dinge = GAGS.mitleid.laeden[shop][1];
     const vonHier = dinge.filter((e) => e.ort === places[place]?.key);
     const ueberall = dinge.filter((e) => !e.ort);
-    return vonHier.length ? vonHier : ueberall.length ? ueberall : dinge;
+    const auswahl = vonHier.length ? vonHier : ueberall.length ? ueberall : dinge;
+    return angebotAmOrt(auswahl, this.g.kalender, places[place]);
   }
 
   /** Was es dort höchstens kostet: so viel wie damals, sonst der höchste Preis des Ladens. */
