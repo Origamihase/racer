@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { curveTable } from '../../curve.js';
 import { mulberry32 } from '../../util.js';
 import { Bau } from './citycore.js';
+import { BAUFELD } from './palette.js';
 
-const gelb = 0xffb21c, hell = 0xffcf46, stahl = 0x454954, gummi = 0x20232b, silber = 0xb9c4c6;
+const { gelb, hell, stahl, gummi, silber, erde, kies } = BAUFELD;
 
 // Leere Kabine, Ketten und Gegengewicht. Der Oberwagen steht schräg zur Grube.
 // Längsschnitte in Fahrtrichtung machen den geknickten Arm und den Löffel lesbar.
@@ -16,14 +17,14 @@ function bagger(bau) {
   const stift = (x, y, z, b, r, col, seg = 8) =>
     f.rod([x - b / 2, y, z], [x + b / 2, y, z], r, col, { seg, caps: true });
   // Kontakt unter den Ketten. Die Unterseite ist auch im Rückspiegel dunkel.
-  f.poly([[-1.42, 0.056, 1.78], [1.42, 0.056, 1.78], [1.42, 0.056, -1.78], [-1.42, 0.056, -1.78]], 0x393840);
+  f.poly([[-1.42, 0.056, 1.78], [1.42, 0.056, 1.78], [1.42, 0.056, -1.78], [-1.42, 0.056, -1.78]], BAUFELD.boden);
   for (const seite of [-1, 1]) {
     const x = seite * 1.01;
     profil(x, 0.62, [[-1.98, 0.25], [-1.7, 0.065], [1.71, 0.065], [1.98, 0.25], [1.98, 0.58], [1.7, 0.77], [-1.7, 0.77], [-1.98, 0.58]], gummi);
     for (const z of [-1.56, -0.76, 0, 0.76, 1.56]) {
       const r = Math.abs(z) > 1 ? 0.294 : 0.21;
       stift(x + seite * 0.303, 0.12 + r, z, 0.065, r, stahl);
-      stift(x + seite * 0.343, 0.12 + r, z, 0.034, r * 0.48, 0x727581, 6);
+      stift(x + seite * 0.343, 0.12 + r, z, 0.034, r * 0.48, BAUFELD.nabe, 6);
     }
     for (let j = -5; j <= 5; j++) kasten(x, 0.773, j * 0.315, 0.637, 0.06, 0.23, stahl);
   }
@@ -35,22 +36,22 @@ function bagger(bau) {
     kasten(-0.49, 1.52, -0.44, 1.42, 0.8, 1.83, gelb);
     // Wartungsklappe und Lüftung an der Seite zur Gasse.
     bau.at(-1.3, 0, 0, -Math.PI / 2, () => {
-      f.rect(1.33, 1.267, 0, 1.1, 0.59, 0xcd7b0e);
+      f.rect(1.33, 1.267, 0, 1.1, 0.59, BAUFELD.lueftung);
       for (let j = 0; j < 5; j++) f.rect(1.33, 1.32 + j * 0.1, 0.015, 0.94, 0.052, stahl);
-      f.rect(-0.49, 1.2, -0.084, 1.38, 0.64, 0xbc720e);
+      f.rect(-0.49, 1.2, -0.084, 1.38, 0.64, BAUFELD.klappe);
       f.rect(-0.49, 1.22, -0.071, 1.34, 0.6, hell);
       f.rect(-0.25, 1.58, -0.054, 0.27, 0.061, stahl);
     });
     kasten(-1.269, 0.967, -0.34, 0.09, 0.1, 1.93, silber);
     for (const x of [-1, 1]) {
-      kasten(x, 1.5, 2.27, 0.34, 0.125, 0.04, 0xac2d1f);
+      kasten(x, 1.5, 2.27, 0.34, 0.125, 0.04, BAUFELD.ruecklicht);
       kasten(x, 1.78, 2.238, 0.36, 0.07, 0.04, hell);
     }
     for (let j = 0; j < 5; j++) kasten(0, 1.371 + 0.113 * j, 2.267 - 0.011 * j, 1.18, 0.052, 0.036, stahl);
     kasten(-0.91, 2.19, 1.13, 0.13, 0.41, 0.14, gummi);
     // Rückfenster und Seitenfenster, unten das gelbe Türblech.
     kasten(0.744, 1.361, -0.514, 1.066, 0.45, 2.08, gelb);
-    profil(0.744, 1.043, [[-0.46, 1.55], [1.54, 1.55], [1.27, 2.91], [-0.46, 2.91]], 0x416880);
+    profil(0.744, 1.043, [[-0.46, 1.55], [1.54, 1.55], [1.27, 2.91], [-0.46, 2.91]], BAUFELD.glas);
     kasten(0.744, 2.955, -0.48, 1.151, 0.135, 1.96, gummi);
     kasten(0.744, 3.047, -0.48, 1.17, 0.085, 1.98, hell);
     for (const x of [0.24, 1.247]) {
@@ -64,8 +65,8 @@ function bagger(bau) {
     profil(-0.14, 0.5, [[2.52, 3.035], [2.67, 2.47], [4.23, 1.94], [4.47, 2.29]], hell);
     profil(-0.14, 0.351, [[4.05, 2.76], [4.4, 2.7], [5.26, 0.5], [4.98, 0.42]], gelb);
     profil(-0.14, 1.18, [[4.22, 0.095], [5.29, 0.095], [5.54, 0.29], [5.4, 0.74], [5.02, 0.78], [4.76, 0.36]], stahl);
-    f.quad([-0.742, 0.056, -4.11], [0.46, 0.056, -4.11], [0.46, 0.056, -5.31], [-0.742, 0.056, -5.31], 0x383740);
-    for (let j = -2; j <= 2; j++) kasten(-0.14 + 0.242 * j, 0.118, -4.18, 0.137, 0.105, 0.35, 0x817766);
+    f.quad([-0.742, 0.056, -4.11], [0.46, 0.056, -4.11], [0.46, 0.056, -5.31], [-0.742, 0.056, -5.31], BAUFELD.loeffel);
+    for (let j = -2; j <= 2; j++) kasten(-0.14 + 0.242 * j, 0.118, -4.18, 0.137, 0.105, 0.35, BAUFELD.zahn);
     for (const [u, y] of [[0.97, 1.62], [2.6, 2.71], [4.25, 2.19], [5.11, 0.6]]) stift(-0.14, y, -u, 0.596, 0.133, stahl);
     for (const [x, u, y, v, h] of [[0.143, 1.31, 1.23, 2.73, 2.57], [-0.42, 1.31, 1.23, 2.73, 2.57], [-0.14, 2.56, 3.08, 4.27, 2.635], [0.06, 4.48, 2.1, 5.34, 0.616]]) {
       const a = [x, y, -u], b = [x, h, -v], m = [x, y + 0.59 * (h - y), -u - 0.59 * (v - u)];
@@ -75,7 +76,6 @@ function bagger(bau) {
   });
 }
 
-const erde = [0x885538, 0x73442e, 0x996547], kies = [0x99928a, 0x786f65, 0xaba091];
 const boden = 0.065;
 
 // Die Fräskante läuft in kurzen Stücken mit der Fahrbahn. Dunkle Sohle und
@@ -94,7 +94,7 @@ function baustoff(f, k) {
       };
       const reihe = [...rand(-1), ...rand(1).reverse()];
       if (vorher) {
-        const farben = [wahl(kies), wahl(erde), schotter ? wahl(kies) : wahl([0x4f3629, 0x493227, 0x53392b]), wahl(erde), wahl(kies)];
+        const farben = [wahl(kies), wahl(erde), schotter ? wahl(kies) : wahl(BAUFELD.sohle), wahl(erde), wahl(kies)];
         for (let j = 0; j < 5; j++) {
           f.quad(vorher[j], vorher[j + 1], reihe[j + 1], reihe[j], farben[j]);
         }
@@ -104,7 +104,7 @@ function baustoff(f, k) {
         const s = i ? -1 : 1;
         const spitze = [x - 0.09 * breite, boden, z + s * 0.72];
         const e = i ? [...reihe].reverse() : reihe;
-        for (let j = 0; j < 5; j++) f.tri(e[j + 1], e[j], spitze, j % 2 ? 0x71442b : 0x4e3a32);
+        for (let j = 0; j < 5; j++) f.tri(e[j + 1], e[j], spitze, BAUFELD.kante[j % 2]);
       }
       vorher = reihe;
     }
@@ -133,7 +133,7 @@ function baustoff(f, k) {
       const anstieg = x < -2 ? -1 : 1;
       const p = [[-0.44, -0.26], [0.12, -0.46], [0.5, 0.15], [0.33, 0.44], [-0.38, 0.37]];
       const decke = p.map(([a, b]) => [mitte + breite * a, 0.147 + h * (0.5 + anstieg * a), -u - 1.127 * j + laenge * b + 0.46 * a]);
-      f.poly([...decke].reverse(), j % 2 ? 0x464750 : 0x575962);
+      f.poly([...decke].reverse(), BAUFELD.asphalt[j % 2]);
       for (let i = 0; i < p.length; i++) {
         const a = decke[i], b = decke[(i + 1) % p.length];
         f.quad(a, b, [b[0], boden, b[2]], [a[0], boden, a[2]], wahl(kies));
@@ -172,8 +172,8 @@ function baustoff(f, k) {
     for (let j = 0; j < 4; j++) haufen(-2.01, 13 + 4.55 * j, 1.28, 2.56, 0.48 + 0.12 * r(), j === 0 ? kies : erde);
     brocken(-4, 37, 5.87, 22, 38);
     for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) {
-      f.box(-2.46, 0.071 + i * 0.266, -51 - j * 0.47, 1.46, 0.264, 0.43, 0xb7af9e);
-      f.box(-4.82, 0.071 + i * 0.266, -55 - j * 0.47, 1.46, 0.264, 0.43, 0xa39e94);
+      f.box(-2.46, 0.071 + i * 0.266, -51 - j * 0.47, 1.46, 0.264, 0.43, BAUFELD.bordsteine[0]);
+      f.box(-4.82, 0.071 + i * 0.266, -55 - j * 0.47, 1.46, 0.264, 0.43, BAUFELD.bordsteine[1]);
     }
   }
 }

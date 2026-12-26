@@ -228,3 +228,12 @@ export const UFER = {
   kalk: 0xf3ebd9, schwedenrot: 0xaa4334, stein: 0x898675, ziegel: 0xb3432a, schiefer: 0x414043, glas: 0x465b6b,
   kai: 0x948b82, dachrot: 0x9a4935, blech: 0x51525a, fenster: 0x4a6179,
 };
+
+/** Tiefbau. Lack, Kette und Löffel des Baggers, dann der offene Belag und die Schichten im Graben. */
+export const BAUFELD = {
+  gelb: 0xffb21c, hell: 0xffcf46, lueftung: 0xcd7b0e, klappe: 0xbc720e, ruecklicht: 0xac2d1f, glas: 0x416880,
+  stahl: 0x454954, gummi: 0x20232b, silber: 0xb9c4c6, nabe: 0x727581, boden: 0x393840, loeffel: 0x383740, zahn: 0x817766,
+  asphalt: [0x575962, 0x464750], bordsteine: [0xb7af9e, 0xa39e94],
+  erde: [0x885538, 0x73442e, 0x996547], kies: [0x99928a, 0x786f65, 0xaba091],
+  sohle: [0x4f3629, 0x493227, 0x53392b], kante: [0x4e3a32, 0x71442b],
+};
