@@ -24,12 +24,14 @@ function tasten(device) {
   return device === 'gamepad' ? 'Steuerkreuz sucht aus · ' + nimm + ' nimmt' : keyName('ArrowUp') + ' ' + keyName('ArrowDown') + ' sucht aus · ' + nimm + ' nimmt';
 }
 
-/** Der Satz unter den Waren: Wer hat was gewählt, und was hält der Chat davon? */
+/**
+ * Der Satz unter den Waren: Wer hat was gewählt, und was hält der Chat davon? Dass er enttäuscht ist, steht erst da, wenn er es
+ * ist (der Eigentümer, 26.12.2026: „Bitte entferne "Sonst ist er enttäuscht."“).
+ */
 function wort(T) {
   const [meins, favorit] = [T.dinge[T.zeiger]?.name, T.dinge[T.favorit]?.name];
   if (T.entschieden) return T.gegen ? 'Der Chat ist enttäuscht. Er wollte: ' + favorit : meins + ', wie der Chat es wollte!';
-  if (T.gegen) return 'Der Chat will: ' + favorit + '. Sonst ist er enttäuscht.';
-  if (T.fest) return 'Deine Wahl: ' + meins;
+  if (T.fest && !T.gegen) return 'Deine Wahl: ' + meins;
   return favorit ? 'Der Chat will: ' + favorit : 'Der Chat stimmt ab. Das letzte Wort hast du.';
 }
 

@@ -56,6 +56,7 @@ for (const [key, laden, geraet, tut] of LAEUFE) {
   assert.ok(w, `${wo}: kein Menü`);
   const saetze = new Set();
   let geklickt = false;
+  let umgesehen = false;
   let ab = null;
   let vorher = null;
   for (let i = 0; i < 60 * 20 && g.markt.run; i++) {
@@ -88,6 +89,13 @@ for (const [key, laden, geraet, tut] of LAEUFE) {
       const breit = Number(/scaleX\(([\d.e-]+)\)/.exec(tafel.balken.style.transform)[1]);
       assert.ok(breit >= 0 && breit <= 1 && (vorher === null || breit <= vorher), wo);
       vorher = breit;
+    }
+    // Vor der Entscheidung droht das Menü nicht mit der Enttäuschung, auch wenn schon eine andere Ware markiert ist
+    if (!T.entschieden) assert.ok(!/enttäuscht/.test(text) && (T.favorit === null || wort === `Der Chat will: ${T.dinge[T.favorit].name}`), `${wo}: ${text}`);
+    if (tut === 'gegen' && !umgesehen && T.rest !== null) {
+      umgesehen = true;
+      g.markt.waehle({ schritt: 1 });
+      assert.ok(g.markt.tafel().gegen, `${wo}: Der Pfeil markiert keine andere Ware`);
     }
     if (tut && !geklickt && T.rest !== null && T.rest < WAHL.bedenkzeit - 2) {
       geklickt = true;
