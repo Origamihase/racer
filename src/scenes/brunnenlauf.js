@@ -22,6 +22,8 @@ let schatten;
 
 function bauen() {
   adam = buildMiniAdam({ seed: 11 });
+  // Nur beim Bauen drehen. Der Aufdruck zeigt zur mitfahrenden Kamera.
+  adam.mic.rotateY(-0.74);
   // Auch ohne Schattenkarte bleibt er auf dem Pflaster. Wie die Schatten der Leute am Platz.
   const mat = W.basic({ color: 0x000000, map: contactShadowTexture(), transparent: true, opacity: 0.28, depthWrite: false });
   schatten = new Mesh(new PlaneGeometry(0.39, 0.42).rotateX(-Math.PI / 2), mat);
@@ -31,7 +33,6 @@ function bauen() {
 
 export function laufStart() {
   if (!adam) ohneWurf(bauen);
-  adam.mic.visible = false;
   adam.setVest(m.tesla.adam.vest.visible);
   adam.animate(m.worldT);
   adam.setMood('happy', ENDE);
@@ -58,6 +59,16 @@ export function laufBahn(q, t) {
   // Die Schrittlänge wächst mit dem Tempo, ebenso die Schrittfrequenz. Ganze Doppelschritte bis ins Ziel.
   const paare = Math.round(zeit * (1.32 + v * 0.35));
   return { r, a, tempo, phase: winkel * paare, schritt: r / (HIP[1] * paare) };
+}
+
+// Den Stiel aufrecht tragen. Der ganze Arm dreht sich aus der Schulter
+// ein, im Ellbogen bleibt die Beugung in Laufrichtung. Beim Gruß hält
+// Mini Adam das Mikrofon ruhig, nur die freie Hand winkt.
+function mikroArm(arm, schwung, tempo, gruss) {
+  arm.rotation.set(-0.09 + tempo * (0.09 - 0.22 * schwung), -Math.PI / 2, 0.24, 'ZXY');
+  arm.userData.elbow.rotation.set(0, 0, 1.61 + 0.04 * tempo * schwung);
+  // Beim Zuwenden zum Zuschauer dreht sich die Faust ein Stück mit.
+  arm.userData.hand.rotation.set(0.58 * gruss, 0, 0.16, 'ZXY');
 }
 
 // Wie die Beine pendeln die Oberarme aus dem Gelenk. Ein Handziel vor dem Bauch zog die
@@ -89,7 +100,7 @@ export function laufBild(r, t) {
   const spricht = stimme ? stimme === 'adam' : t >= ANTWORT_T && t < TV.nomi && m.game.t < m.game.voiceUntil - 0.6;
   adam.animate(m.worldT, { wave: gruss, talk: spricht ? 1 : 0 });
   laufArm(adam.armL, -1, schwung, tempo, gruss, m.worldT);
-  laufArm(adam.armR, 1, -schwung, tempo, 0, m.worldT);
+  mikroArm(adam.armR, -schwung, tempo, gruss);
   // Die weichen Beine schwingen aus der Hüfte. Beim Abstoß heben sich beide Sohlen, die Kappe wippt mit.
   // Beim Aufsetzen ist die Geschwindigkeit des Fußes relativ zur Hüfte genau das Lauftempo.
   // Erst in der Luft holt das Bein weiter aus.
@@ -103,8 +114,13 @@ export function laufBild(r, t) {
   root.position.set(q.world.x + radius * sn, q.world.y + hub, q.world.z + radius * cs);
   schatten.position.set(0, 0.006 - hub, 0.04);
   schatten.material.opacity = 0.28 - 2 * hub;
-  root.rotation.y = a + Math.PI / 2 - 0.82 * gruss;
   laufKamera(q.world, root.position, a, t);
+  // Neben dem geparkten Wagen steht die Kamera näher an der Laufbahn.
+  // Beim Gruß zu ihr drehen, sonst verschwindet die Hand hinter der Kappe.
+  const dx = m.camera.position.x - root.position.x;
+  const dz = m.camera.position.z - root.position.z;
+  const blick = Math.atan2(dx * sn + dz * cs, dx * cs - dz * sn);
+  root.rotation.y = a + Math.PI / 2 - blick * gruss;
 }
 
 export function laufKamera(welt, pos, a, t) {

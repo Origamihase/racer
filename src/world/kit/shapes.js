@@ -636,6 +636,7 @@ export function* fuseRaten(stuecke) {
  * Entfernung). Die erste Form steht am Anfang, ihre Ecken und ihr Index bleiben, wie sie allein wären. Dieselbe
  * Geometrie zweimal genannt ist ein Bereich für beide Formen (formen(g, g, null): bis zur Mittelform dieselbe, in der
  * Ferne nichts). Als vierte darf eine noch feinere für ganz nah kommen: Ihr Bereich steht in geo.userData.fein.
+ * Die optionale fünfte Form gilt nur in der Schattenkarte der Sonne und dort für alle Entfernungen.
  */
 export function formen(...geos) {
   const list = [...new Set(geos.filter(Boolean))];
@@ -650,6 +651,7 @@ export function formen(...geos) {
   }
   g.userData.formen = geos.slice(0, 3).map((f) => (f ? spans.get(f) : null));
   if (geos[3]) g.userData.fein = spans.get(geos[3]);
+  if (geos[4]) g.userData.schatten = spans.get(geos[4]);
   g.computeBoundingBox();
   g.computeBoundingSphere();
   return g;

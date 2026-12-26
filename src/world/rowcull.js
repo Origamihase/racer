@@ -699,7 +699,9 @@ export function cullByRows(mesh, cull) {
       return;
     }
     _F[0] = geometry.userData.fein || F[0];
-    _F[1] = F[0];
+    // Nur für die Sonne darf das Holz unter der gleichen Krone einfacher sein.
+    // Es bleibt bei einer Form für alle Entfernungen und bei denselben Reihen.
+    _F[1] = camera.userData.rowLod === 'schatten' ? (geometry.userData.schatten ?? F[0]) : F[0];
     _F[2] = F[1];
     _F[3] = F[2];
     // Grenzen der sieben Stücke in den Instanzen (siehe plan: leere Bereiche fallen zusammen)

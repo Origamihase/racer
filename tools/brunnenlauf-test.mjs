@@ -194,6 +194,13 @@ for (const [radius, ort] of inseln) {
       const [arm, ellbogen, hand] = figur.getObjectByName(name).skeleton.bones;
       return { arm, ellbogen, hand, vorher: arm.quaternion.clone() };
     });
+    const mikro = figur.getObjectByName('mic');
+    assert.ok(mikro.visible && mikro.parent === arme[1].hand, 'Mikrofon fehlt in der Hand');
+    const windschutz = new Vector3();
+    const blick = new Vector3();
+    const kopf = figur.getObjectByName('headMesh');
+    const gesicht = new Vector3();
+    const gruss = new Vector3();
     let geschwungen = 0;
     const stand = wagen.position.clone();
     const dreh = wagen.quaternion.clone();
@@ -226,7 +233,21 @@ for (const [radius, ort] of inseln) {
       assert.ok(da >= -1e-8 && da < 0.016, 'Sprung auf der Laufbahn');
       winkel += da;
       kamera.updateMatrixWorld();
-      if (tvKamera(t) === 'lauf') assert.ok(kamera.position.y - y <= 2.5, 'Die Laufkamera schaut von oben herab');
+      mikro.updateWorldMatrix(true, false);
+      const mat = mikro.matrixWorld;
+      windschutz.set(0, 0.122, 0).applyMatrix4(mat);
+      assert.ok(v.set(0, 1, 0).transformDirection(mat).y > 0.77, 'Mikrofon kippt beim Laufen');
+      assert.ok(kopf.getWorldPosition(v).distanceTo(windschutz) > 0.21, 'Mikrofon vor dem Gesicht');
+      if (tvKamera(t) === 'lauf') {
+        assert.ok(kamera.position.y - y <= 2.5, 'Die Laufkamera schaut von oben herab');
+        if (t > TV.nomi + 0.8) {
+          kopf.getWorldPosition(gesicht).project(kamera);
+          arme[0].hand.getWorldPosition(gruss).project(kamera);
+          assert.ok(gruss.x < gesicht.x - 0.08 && gruss.x > -1, 'Winkende Hand hinter dem Kopf oder neben dem Bild');
+        }
+        blick.subVectors(kamera.position, windschutz).normalize();
+        assert.ok(v.set(0, 0, 1).transformDirection(mat).dot(blick) > 0.48, 'LIVE dreht sich aus dem Bild');
+      }
       if (t < TV.cams.mitte || t >= TV.nomi) for (const h of [0, 1]) {
         v.copy(pos).setY(pos.y + h).project(kamera);
         assert.ok(Math.abs(v.x) < 0.94 && Math.abs(v.y) < 0.94 && Math.abs(v.z) < 1, 'Kopf oder Füße außerhalb des Bilds');

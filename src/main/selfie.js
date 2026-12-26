@@ -16,7 +16,7 @@ import { ohneWurf } from '../util.js';
 export const SELFIE = {
   kamera: [15, 1.7, -7], blick: [32, 4, -5], fov: 48,
   mann: [18.7, -7.75],
-  adam: { vor: 1.12, seite: -0.4, hoch: -0.11, dreh: 0.06, hand: [0.24, 0.66, 0.6], seiteHand: 1 },
+  adam: { vor: 1.12, seite: -0.4, hoch: -0.11, dreh: 0.06, hand: [-0.24, 0.66, 0.6], seiteHand: -1 },
 };
 
 const P = new THREE.Vector3();
@@ -24,6 +24,8 @@ const L = new THREE.Vector3();
 const vor = new THREE.Vector3();
 const rechts = new THREE.Vector3();
 const greift = { side: 1, pos: new THREE.Vector3(), k: 1, palm: new THREE.Vector3(0, 0.3, 1).normalize() };
+// In der Fensterhand bleibt das Mikrofon. Die andere hält das Handy.
+const mikrofon = { side: 1, pos: new THREE.Vector3(0.24, 0.6, 0.23), k: 1, palm: new THREE.Vector3(-1, 0, -0.35).normalize() };
 let figur = null;
 
 /**
@@ -34,7 +36,7 @@ function adam() {
   if (figur) return figur;
   figur = ohneWurf(() => buildMiniAdam({ curved: true, seed: 28 }));
   figur.setPose('stand');
-  figur.mic.visible = false;
+  figur.mic.rotateY(-0.63); // LIVE zur Handykamera drehen
   return figur;
 }
 
@@ -59,7 +61,7 @@ export function mitSelfie(cam, famila, fn) {
   A.setMood('joy', 3);
   A.lookAt([0, ADAM_DIM.head, 4], 9);
   A.animate(0);
-  A.animate(0.4, { reach: greift });
+  A.animate(0.4, { reach: greift, reach2: mikrofon });
   group.add(A.root);
   // (die Gruppe steht je Bild woanders, ihre Weltmatrix rechnet three erst beim Zeichnen)
   group.updateWorldMatrix(true, false);

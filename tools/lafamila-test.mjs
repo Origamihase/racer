@@ -213,6 +213,19 @@ const plan = townPlan(K, S0);
   // … und auf dem echten Selfie (main/selfie.js) ist er vom Gürtel bis zur winkenden Hand ganz im Bild, die Hand über dem Kopf
   let rand = null;
   mitSelfie(kamera, F, () => {
+    const adam = F.group.children.at(-1);
+    const mikro = adam.getObjectByName('mic');
+    ok(mikro.visible && mikro.parent === adam.getObjectByName('armR').skeleton.bones[2], 'Selfie ohne Mikrofon in der Hand');
+    mikro.updateWorldMatrix(true, false);
+    const schaum = new Vector3(0, 0.122, 0).applyMatrix4(mikro.matrixWorld);
+    const blick = kamera.position.clone().sub(schaum).normalize();
+    ok(new Vector3(0, 0, 1).transformDirection(mikro.matrixWorld).dot(blick) > 0.8, 'LIVE ist beim Selfie am Rand abgeschnitten');
+    const hand = mikro.parent.getWorldPosition(new Vector3());
+    ok(schaum.y > hand.y + 0.08 && schaum.distanceTo(adam.getObjectByName('headMesh').getWorldPosition(new Vector3())) > 0.24, 'Mikrofon kippt oder trifft den Kopf');
+    for (const p of [hand, schaum]) {
+      p.project(kamera);
+      ok(Math.abs(p.x) < 0.92 && Math.abs(p.y) < 0.92 && Math.abs(p.z) < 1, 'Mikrofon oder Faust abgeschnitten');
+    }
     const P = koerper().geometry.attributes.position;
     mann.updateWorldMatrix(true, false);
     const bild = Array.from({ length: P.count }, (_, e) => new Vector3().fromBufferAttribute(P, e)).filter((q) => q.y > 1).map((q) => ({ hoch: q.y, ...q.applyMatrix4(mann.matrixWorld).project(kamera) }));

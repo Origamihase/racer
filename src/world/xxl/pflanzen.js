@@ -5,6 +5,7 @@
 // Welche Bäume in der Welt stehen, ändert nie, was im Stream geschieht.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { birkeHerbst, bucheHerbst } from './herbstlaub.js';
 import { windGeo } from '../wind.js';
 import { neuePflanze } from '../kit/baeume.js';
 import { ARTEN, baumart } from '../kit/baumarten.js';
@@ -20,9 +21,11 @@ import { colorize } from '../../models/loft.js';
 import { ART, dahinter } from './bestand.js';
 import { ohneWurf } from '../../util.js';
 
+const LAUB = { bucheHerbst, birkeHerbst };
+export const HERBST = Object.keys(LAUB);
 const ALTE = ['conifer', 'decid', 'bush'];
 /** Alles, was sich im Wind wiegt (wind.js); Steine, Stümpfe und Holzstöße nicht. */
-export const PFLANZEN = [...ALTE, 'fern', ...ARTEN, ...WIEGT, ...FLURSACHEN.filter((n) => !STARR.has(n))];
+export const PFLANZEN = [...ALTE, 'fern', ...HERBST, ...ARTEN, ...WIEGT, ...FLURSACHEN.filter((n) => !STARR.has(n))];
 /** Die Herden der Weiden (weide.js); ihr Stoff ist der Plüsch der Menschen und der Rehe (tierStoff). */
 export const TIERE = Object.keys(HERDEN);
 /** Was auf Äckern, Wiesen und Weiden steht und kein Baum ist. */
@@ -30,7 +33,7 @@ export const FLUR = new Set([...FLURSACHEN, ...WEIDESACHEN, ...TIERE]);
 /** Häuser, Scheunen und Kirchen der Dörfer (dorf.js); ihr Stoff ist kit/dorfstoff.js. */
 export const DORF = Object.keys(BAUTEN);
 /** Alle Namen, die pflanzGeo kennt. */
-export const WALD = [...ALTE, 'fern', ...ARTEN, ...SACHEN, ...FLUR, ...DORF];
+export const WALD = [...ALTE, 'fern', ...HERBST, ...ARTEN, ...SACHEN, ...FLUR, ...DORF];
 /**
  * Was so niedrig oder so licht ist, dass man seinen Schatten nicht vermisst. Auch die Zäune aus Draht und Latten: Ihre
  * Schatten wären in der Ferne schmaler als ein Bildpunkt und flimmerten.
@@ -83,6 +86,10 @@ export function pflanzGeo(name) {
     g = ohneWurf(() => {
       if (ALTE.includes(name)) return windGeo(neuePflanze(name));
       if (name === 'fern') return windGeo(fernGeo(), { weich: true });
+      if (HERBST.includes(name)) {
+        const f = LAUB[name];
+        return windGeo(formen(f(1), f(2), f(3), f(0), f === bucheHerbst ? bucheHerbst(1, true) : null));
+      }
       if (ARTEN.includes(name)) return windGeo(baumart(name));
       if (FLURSACHEN.includes(name)) return STARR.has(name) ? flursache(name) : windGeo(flursache(name));
       if (WEIDESACHEN.includes(name)) return weidesache(name);
@@ -103,7 +110,7 @@ export function pflanzGeo(name) {
 // kosten. SICHT sagt, wie oft eine Pflanze in jeder Form gezeichnet wird, im Verhältnis zueinander und gemessen auf
 // echten Fahrten (Autobahn: tools/reihen-test.mjs, von den Pflanzen am Rand 16 % nah, 30 % mittel, 42 % fern und 55 %
 // noch einmal fern in der weiten Schattenkarte, 22 % in der der Sonne; Landstraße: Halte der Welt-Probe). Die
-// Schattenkarte der Sonne zeichnet alles in der nahen Form, auch das hinter dem Wagen (rowcull.js): Ohne sie gerechnet,
+// Schattenkarte der Sonne zeichnet auch hinter dem Wagen die Nahform (bei der Herbstbuche mit einfachem Stamm). Ohne sie
 // kosteten die neuen Wälder ein Viertel mehr als die alten. Die fünfte Zahl ist der Aufschlag der feinsten Form ganz nah,
 // die es vorher nicht gab.
 const SOLL = { land: [38600, 15000, 6100, 37600, 0], autobahn: [30100, 14100, 6600, 30100, 0] };
@@ -120,8 +127,8 @@ export const dreiecke = (name) => pflanzGeo(name).userData.formen.map((f) => (f 
 /** Dieselben, viertens, was sie in die Schattenkarte zeichnet, und fünftens, was ganz nah dazukommt. */
 const mitSchatten = (t) => {
   const d = dreiecke(t);
-  const { fein } = pflanzGeo(t).userData;
-  return [...d, OHNE_SCHATTEN.has(t) ? 0 : d[0], fein ? fein.count / 3 - d[0] : 0];
+  const { fein, schatten } = pflanzGeo(t).userData;
+  return [...d, OHNE_SCHATTEN.has(t) ? 0 : schatten ? schatten.count / 3 : d[0], fein ? fein.count / 3 - d[0] : 0];
 };
 /** n Pflanzen aus arten ({ Art: Gewicht }) zu sum dazuzählen ('*', ein Baum der Gegend, zählt wie ein Laubbaum). */
 function zaehle(sum, arten, n) {

@@ -5,7 +5,8 @@
 // Reine Zahlen, ohne three.js: forest.js (Landstraßen) und scenery.js (Autobahn) pflanzen daraus. Geschrieben ist ein
 // Bestand in Metern ab der Kante der Straße. Quellen: plan/GEGENDEN.md.
 import { STEINFARBEN } from '../kit/waldsachen.js';
-import { waehle } from './gegend.js';
+import { natur } from '../jahreszeit.js';
+import { GEGENDEN, waehle } from './gegend.js';
 
 // --- Arten: welche Form (forest.js TYPES), wie breit und hoch gegen ihre Geometrie, welche Töne ---------------------------
 const GRUEN = [0xffffff, 0xe6f4dc, 0xd2e8c8, 0xf4ffe2, 0xdcefe0, 0xfff6dc];
@@ -224,17 +225,36 @@ const ton = (art, stein, r) => {
   return f[Math.floor(r * f.length)];
 };
 
-/** Eine Pflanze aus gewichte ({ Art: Gewicht }): [Art aus ART, Farbton]. */
-export function auswahl(gewichte, rnd, stein) {
-  const art = ART[waehle(gewichte, rnd())];
-  return [art, ton(art, stein, rnd())];
+/** Wald und freie Flur verwenden denselben Kalender. Die Gegend bleibt über Fahrten hinweg unverändert. */
+export function waldAmTag(k, key, h) {
+  const g = GEGENDEN[key];
+  if (!k) return g;
+  const buche = natur(k, key, h, 'buche').bunt;
+  const birke = natur(k, key, h, 'birke').bunt;
+  return buche || birke ? { ...g, bunt: { buche, birke } } : g;
+}
+
+// Am botanischen Namen entscheiden, da z.B. der Eukalyptus die Form der Birke teilt.
+// Aus dem vorhandenen Farblos einen zweiten Anteil bilden. So ändern sich keine
+// Standorte, und eine ganze Farbgruppe wechselt nicht auf einen Schlag ihr Laub.
+const HERBSTART = { buche: 'buche', jungbuche: 'buche', birke: 'birke', moorbirke: 'birke', zwergbirke: 'birke' };
+function tagesform(name, g, los) {
+  const art = HERBSTART[name];
+  return art && (los * 13) % 1 < g.bunt?.[art] ? art + 'Herbst' : ART[name].t;
+}
+
+/** Eine Pflanze aus gewichte ({ Art: Gewicht }): [Art aus ART, Farbton, Form am Tag der Fahrt]. */
+export function auswahl(gewichte, rnd, g) {
+  const name = waehle(gewichte, rnd());
+  const art = ART[name], los = rnd();
+  return [art, ton(art, g.stein, los), tagesform(name, g, los)];
 }
 const SUEDLICH = ['olive', 'palme', 'pinie', 'kaktus', 'steineiche', 'zypresse'];
 const sued = new Map();
 /** Trockene, südliche Gegend: Macchie statt Hecke, im Garten Ölbaum statt Apfelbaum. */
 export function istSued(g) {
-  let v = sued.get(g);
-  if (v === undefined) sued.set(g, (v = SUEDLICH.some((a) => a in g.frei)));
+  let v = sued.get(g.frei);
+  if (v === undefined) sued.set(g.frei, (v = SUEDLICH.some((a) => a in g.frei)));
   return v;
 }
 /** Sträucher der Flur und Bäume der Gärten einer Gegend. */
@@ -264,7 +284,8 @@ export function pflanze(b, gegend, rnd, s0, s1, tiefe, setze, luft = 1) {
       const h = zwischen(z.h, rnd());
       // (ein Holzstoß liegt längs am Weg, seine Schnittflächen zeigen zur Straße)
       const rot = art.t === 'polter' ? null : rnd() * TAU;
-      setze(art.t, d, s, k * art.b, k * art.h * h, rot, ton(art, gegend.stein, rnd()), PLATZ[art.t] ?? 3);
+      const los = rnd();
+      setze(tagesform(name, gegend, los), d, s, k * art.b, k * art.h * h, rot, ton(art, gegend.stein, los), PLATZ[art.t] ?? 3);
     }
   }
 }

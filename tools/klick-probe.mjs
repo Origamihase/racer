@@ -238,6 +238,12 @@ async function startzeitWahl(touch) {
   await knopf('startzeiten', 88);
   pruefe(!await page.isVisible('#jahreszeiten'), 'Beide Listen gleichzeitig offen');
   await aktiv(600);
+  const versatz = await page.evaluate(() => {
+    const o = document.querySelector('#startzeiten [aria-selected="true"]');
+    const r = o.getBoundingClientRect(), l = o.parentNode.getBoundingClientRect();
+    return Math.abs((r.top + r.bottom - l.top - l.bottom) / 2);
+  });
+  pruefe(versatz <= 1, '10 Uhr beim Öffnen um ' + versatz + ' Pixel aus der Mitte');
   await page.keyboard.press('End');
   await aktiv(1380);
   await page.keyboard.press('Enter');
