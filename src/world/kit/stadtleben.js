@@ -396,8 +396,9 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
   const advent = !!markt && !markt.laden;
   // die freie Parklücke gehört Mini Adam
   if (markt?.bucht) fest.push([STREET.curbR, STREET.curbR + STREET.strip, -markt.bucht.u1, -markt.bucht.u0]);
-  // Kleidung für den Weihnachtsmarkt (Mütze, Schal), wo es kalt genug ist
-  const winter = !!markt && plan.items.some((it) => /^adventwirt/.test(it.name)) && !markt.huetten.some((q) => /Warm$/.test(q.name));
+  // Wie bei den Gästen an den Ständen entscheidet der Ort über Mütze und Schal.
+  // „Warm“ im Namen einer Hütte heißt nur, dass kein Schnee auf ihrem Dach liegt.
+  const winter = advent && !markt.warm;
   yield;
 
   // --- 1. Sitzende: Bänke, Café, Haltestelle. Auf dem Gehweg nur, wo daneben noch zwei aneinander vorbeikommen ---------

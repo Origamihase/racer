@@ -1,5 +1,18 @@
 # Übergabe für Claude Code
 
+## Lauf 30 am 26.12.2026 · Die Gäste auf dem Weihnachtsmarkt
+
+[Schritt 6 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362) auf [#508](https://github.com/Origamihase/racer/pull/508) bei `2ec7129d`. [Berlin vom Wagen und am Stehtisch bei Tag und bei Nacht](https://github.com/Origamihase/racer/blob/3d8f57efebdd0575b6421740a7fb6656487fa3e0/markt/Berlin-Marktgaeste.jpg).
+
+In Berlin bei 1 °C hatten 15 von 39 betroffenen Gästen eine Mütze auf. Sobald Schnee auf den Hüttendächern lag, waren es 36. Der Namenszusatz `Warm` bezeichnet ein schneefreies Dach. `lebenPlanen` deutete ihn als warmes Klima. Nun reicht `planMarkt` das Merkmal `markt.warm` an die Planung des Platzes weiter. Damit gilt dort dieselbe Regel wie am Tresen. In Funchal und Lissabon bleibt die bisherige Auswahl, ebenso in Läden außerhalb des Weihnachtsmarkts.
+
+- `weihnachtsmarkt` vergleicht beim Start und bei der Durchfahrt um 13 Uhr die Marktgäste in Berlin, Funchal und Lissabon mit und ohne das Wintermotiv auf den Hütten. In Berlin erwartet die Prüfung die Adventsrollen, an den beiden anderen Orten keine.
+- Zusätzlich am 24. Dezember 2026 mit Wetterkeim 0 alle 33 Märkte beim Start und bei der Durchfahrt um 13 und 19 Uhr verglichen. In 112 von 132 Plänen bekamen zusammen 3.296 Figuren die Marktrollen. Alle trugen vorher und nachher Jacken oder Mäntel. Hinzu kamen insgesamt 1.136 Mützen und 728 Schals. Die Wege und Positionen aller 57.132 Figuren blieben gleich.
+- Da das Spiel pro Rolle zählt, ändern sich gegenüber dem fehlerhaften Stand bei weiteren 22.094 Figuren die Werte für die Kleidung und bei 22.520 der Bewegungswert oder die Tätigkeit. Das sind teils dieselben Figuren. Gegenprobe mit der bisherigen passenden Dachvariante je Ort und dann mit vertauschtem Dach. Jetzt stimmen in allen 132 Plänen sämtliche Figuren einschließlich Kleidung und Bewegungen mit der bisherigen passenden Variante überein, unabhängig vom Schnee auf den Dächern.
+- Flächenprobe mit dem Ablauf von `tools/leistung.mjs --flaeche` an zwölf Stellen. Gegenüber #508 in allen 48 Bildern gleich viele Dreiecke und Zeichenaufrufe. An den vier Vergleichsstellen Wald, Frankfurt, Nacht und BrunnenTV gegenüber `90e845d3` höchstens 0,34 % mehr Dreiecke und 1,73 % mehr Aufrufe. Im Oktober steht kein Weihnachtsmarkt. Deshalb zusätzlich der Berliner Markt an Heiligabend bei 1 °C aus dem Wagen und am Tisch um 13 und 21 Uhr. In diesen 16 Bildern gegenüber #508 zwischen −0,45 % und +0,74 % Dreiecke, gleich viele oder zwei weniger Zeichenaufrufe. Die Bildrate auf dem Notebook wurde hier nicht gemessen.
+
+Build, ESLint und 26 betroffene Prüfstände grün. Die örtliche Rüttel-Probe für `weihnachtsmarkt` war in den Verschiebungen 1 bis 3 und anschließend bei 2.499 Durchläufen in zwölf Abschnitten grün. Die lokale Prüfung lief auf dem inhaltlich identischen Stand vor dem Umsetzen auf den Merge von #508. Den vollständigen Durchgang einschließlich Safari, Browser, Szenen, Welt und Dauerfahrt übernimmt die CI.
+
 ## Lauf 29 am 26.12.2026 · Straßencafés am Brunnenplatz
 
 [Schritt 6 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362), auf [#507](https://github.com/Origamihase/racer/pull/507) bei `a21e3187`. [Vergleich bei Tag und bei Nacht](https://github.com/Origamihase/racer/blob/f36455a1702b7911025227ea1fc792c98ee6fc3d/cafes/Erlensee-Cafe.jpg) und [Erlensee und Kapstadt](https://github.com/Origamihase/racer/blob/f36455a1702b7911025227ea1fc792c98ee6fc3d/cafes/Cafes-im-Jahreslauf.jpg).
