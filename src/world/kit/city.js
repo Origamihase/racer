@@ -420,7 +420,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const platz = spot ? [[spot.x + FAN_BOX[0] - 0.3, spot.x + FAN_BOX[1] + 0.3, spot.z + FAN_BOX[2] - 0.3, spot.z + FAN_BOX[3] + 0.3]] : [];
       const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : plan.fusswege ? yield* vorstadtLeben(plan, { uhr }) : { leute: [], dinge: [] };
       yield;
-      const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad, spaet: tageszeit(uhr) < 0.5, unter: dazu.unter });
+      const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad, spaet: tageszeit(uhr) < 0.5, unter: dazu.unter, leereSitze: dazu.leereSitze });
       yield;
       // (was sie mitbringen, zieht keine Zahl aus der Zufallsfolge des Spiels: citycore.js stumm)
       const mitgebracht = new Set(dazu.dinge);

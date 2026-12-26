@@ -421,12 +421,23 @@ for (const [wo, weit] of [['land', 1], ['autobahn', 0.6]]) {
 // --- 7. Autobahn -----------------------------------------------------------------------------------------------------------------
 console.log('7. Autobahn');
 {
+  // Die erfundenen Gegenden dürfen bei der nächsten Rüttelrunde nicht als echte Anbaugebiete zählen.
+  const vorher = Object.keys(FLUR);
+  try {
+    // jede Frucht allein auf allen Feldern beider Seiten: So voll wird es höchstens
+    for (const C of CROPS) FLUR[`nur ${C.name}`] = { anteile: { [C.name]: 1 } };
+    pruefeAutobahn();
+  } finally {
+    for (const C of CROPS) delete FLUR[`nur ${C.name}`];
+  }
+  ok(JSON.stringify(Object.keys(FLUR)) === JSON.stringify(vorher), 'nach der Autobahnprobe gibt es wieder genau die echten Anbaugebiete');
+}
+
+function pruefeAutobahn() {
   const sc = new Scenery(new THREE.Group());
   sc.kinds = () => ['feld', 'feld'];
   let key = 'mitte';
   sc.bestand = () => ({ wald: BESTAENDE.mischwald, gegend: GEGENDEN[key] ?? GEGENDEN.mitte, key });
-  // jede Frucht allein auf allen Feldern beider Seiten: So voll wird es höchstens
-  for (const C of CROPS) FLUR[`nur ${C.name}`] = { anteile: { [C.name]: 1 } };
   const M = new THREE.Matrix4();
   const p = new THREE.Vector3();
   /** Was von der Art im Abschnitt k steht: [x, s] je Stück. */

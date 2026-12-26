@@ -77,7 +77,7 @@ const NACHTS = { kind: 'fan', adventkind: 'adventmann' };
  * steht jemand Erwachsenes), unter: Bausteine, über denen kein Platz für einen Regenschirm ist (lebenPlanen). hunde: Hunde, zu
  * denen niemand gehört; tafeln: Baustein → wo das Schild hängt, das er hochhält ({ x, y, z, ry }).
  */
-export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17, spaet = false, unter = null } = {}) {
+export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17, spaet = false, unter = null, leereSitze } = {}) {
   const leute = [];
   const tafeln = new Map();
   const hunde = items.filter((it) => it.name === 'dog');
@@ -108,7 +108,14 @@ export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17
   // Kleidung reihum längs der Straße: So gleichen sich nie zwei, die nah beieinander sind
   const amWeg = (w) => (w.bahn ? w.bahn.P[Math.floor((w.s0 / w.bahn.L) * w.bahn.n) * 2 + 1] : w.weg ? w.weg.u0 : w.u);
   const zahl = new Map();
-  for (const w of leute.map((q, i) => [amWeg(q), i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2])) {
+  const reihe = leute.map((q, i) => [amWeg(q), i, q]);
+  // Die abwesenden Cafégäste zählen nur hier mit. Bei gleichem Abstand stehen sie wie
+  // vorher unmittelbar vor dem nächsten Passanten aus „mehr“. So bleiben Kleidung und Gesten gleich.
+  if (leereSitze) {
+    const anfang = leute.length - mehr.length;
+    for (const { art, u, i } of leereSitze) reihe.push([u, anfang + i - 0.5, { art, tut: 'sitzt' }]);
+  }
+  for (const [, , w] of reihe.sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
     const n = zahl.get(w.art) ?? 0;
     zahl.set(w.art, n + 1);
     w.kleid = hashKey(`${ort}|${w.art}|${n % (VERSCHIEDEN[w.art] ?? 8)}`);

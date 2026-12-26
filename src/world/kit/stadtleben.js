@@ -361,7 +361,7 @@ export function gemeinsam(r, { spaet, gross }) {
 }
 
 /**
- * Das Leben eines Orts: { leute, dinge, unter }. leute: alle Gehenden (auch die des Plans, plan.walkers, bekommen eine Bahn, wo es
+ * Das Leben eines Orts: { leute, dinge, unter, leereSitze }. leute: alle Gehenden (auch die des Plans, plan.walkers, bekommen eine Bahn, wo es
  * eine gibt) und alle, die zu den Menschen des Plans dazukommen, für leben.js: { art, x, y, u, yaw, tut } und je nachdem weg
  * (hin und her, layout.js planWalkers), bahn mit s0, quer und laengs, mit (Gespräch), hand, hund, eile. dinge: was sie
  * mitbringen und was stehen bleibt (Gitarrenkoffer, Rad), Bausteine wie in plan.items. unter: die Menschen des Plans, die dort
@@ -381,7 +381,16 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     leute.push({ art, x, y: top, u, yaw, tut, ...o });
     return leute[leute.length - 1];
   };
-  const fest = [...hindernisse(plan, infoOf), ...platz];
+  // Auch leer bleibt die Terrasse für die Wege reserviert. Die Auswahl der beiden Gäste
+  // verbraucht einen Zufallswert. Ohne ihn ändern sich die übrigen Passanten und ihre Wege.
+  let leereSitze;
+  let sitzplan = plan;
+  if (plan.terrasse) {
+    const items = plan.items.slice();
+    items.splice(plan.terrasse.i, 0, plan.terrasse.tisch);
+    sitzplan = { items, gehweg: plan.gehweg };
+  }
+  const fest = [...hindernisse(sitzplan, infoOf), ...platz];
   const markt = plan.markt ?? null;
   // Weihnachtsmarkt, oder nur ein Laden an der Parklücke (platzladen-plan.js)?
   const advent = !!markt && !markt.laden;
@@ -418,7 +427,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     return true;
   };
   const SITZT = spaet ? ['mann', 'frau', 'fan'] : ['oma', 'opa', 'frau', 'mann', 'frau2', 'fan'];
-  for (const it of plan.items) {
+  for (const it of sitzplan.items) {
     if (it.name === 'bench' || it.name === 'benchSofa' || it.name === 'benchPark') {
       if (r() > los.bank * teil) continue;
       const c = Math.cos(it.ry);
@@ -429,6 +438,11 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       const arten = nimm(r, [['frau', 'frau2'], ['mann', 'frau'], ['opa', 'oma'], ['fan', 'fan2']]);
       for (const [k, sx] of [-1, 1].entries()) {
         const [x, u] = [it.x + sx * 0.68 * Math.cos(it.ry), -it.z + sx * 0.68 * Math.sin(it.ry)];
+        if (it === plan.terrasse?.tisch) {
+          // Nur für die Reihenfolge bei der Kleiderauswahl, keine Figur am leeren Tisch.
+          (leereSitze ??= []).push({ art: arten[k], u, i: leute.length });
+          continue;
+        }
         dazu(arten[k], x, u, it.ry - (sx * Math.PI) / 2, 'sitzt', { y: it.y + 0.025, mit: { gruppe: `cafe${it.z}`, laut: k, blick: 0 } });
       }
     } else if (it.name === 'tramStop') {
@@ -719,7 +733,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
   };
   for (const w of leute) if (!w.bahn && !w.weg && eng(w.x, w.u, w.yaw)) w.unter = true;
   const unter = new Set(plan.items.filter((it) => !it.tiefe && infoOf(it.name).person && eng(it.x, -it.z, it.ry ?? 0)));
-  return { leute, dinge, unter };
+  return { leute, dinge, unter, leereSitze };
 }
 
 /**

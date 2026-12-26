@@ -125,13 +125,16 @@ function ortsWunsch(sec, markt, andenken, kalender) {
   // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
   const river = riverOfSec(sec, places);
   const wunsch = markt === null ? null : marktWunsch(sec, markt);
-  if (kalender && wunsch && !wunsch.laden) wunsch.schnee = !wunsch.warm && schneedecke(gradAmOrt(kalender, p)) > 0;
+  const grad = kalender && gradAmOrt(kalender, p);
+  if (kalender && wunsch && !wunsch.laden) wunsch.schnee = !wunsch.warm && schneedecke(grad) > 0;
   // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
   const imAdvent = marktOf(p) && buchtOf(sec);
   // Dieselben Rasenstücke wie im Sommer. Löwenzahn blüht ab Mitte
   // April, Gänseblümchen noch im Sommer, auf den Inseln auch länger.
   const tag = kalender && feldtag(kalender, gegendVon(p.cc, p.lat, p.lon));
   return {
+    // Wie bei der Kleidung (garderobe.js) endet der kühle Bereich bei gerundeten 14 °C.
+    aussencafe: !kalender || Math.round(grad) > 14,
     rasenbluete: tag == null || (tag >= 105 && tag < 244),
     andenken, len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
