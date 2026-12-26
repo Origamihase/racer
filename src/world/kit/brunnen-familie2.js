@@ -1,6 +1,7 @@
 // Stadt-Baukasten, Teil Brunnen: die zweite Familie (Städte-Schritt, 20.11.): Ziehbrunnen, Froschbrunnen, Gänseliesel, Fischbrunnen,
 // Löwenbrunnen, Wassertisch, Rundbecken mit Strahlen.
 // Aus fountains.js gelöst; dieselben Regeln wie dort (Kopf von fountains.js).
+import { DACH } from '../../curve.js';
 import { PAL, CITY, mix, rng } from './citycore.js';
 import { tub, moss, pigeon, bench, BLOOM } from './parts.js';
 import { seerose } from './blumen.js';
@@ -51,8 +52,10 @@ defs.fountainWell = {
     const roof = PAL.roof[1];
     for (const k of [-1, 1]) {
       b.xf([k * 0.675, 2.675, 0], [0, 0, -k * 0.507], 1, () => {
-        F.rbox(0, -0.04, 0, 1.6, 0.08, 1.7, 0.035, roof, { seg: 2, ks: [0.86, 1.04], bottom: true });
-        if (near) for (let i = 0; i < 4; i++) F.box(-0.6 + i * 0.4, 0.035, 0, 0.03, 0.025, 1.66, mix(roof, CITY.ink, 0.2), { skip: 'b' });
+        b.dach(() => {
+          F.rbox(0, -0.04, 0, 1.6, 0.08, 1.7, 0.035, roof, { seg: 2, ks: [0.86, 1.04], bottom: true });
+          if (near) for (let i = 0; i < 4; i++) F.box(-0.6 + i * 0.4, 0.035, 0, 0.03, 0.025, 1.66, mix(roof, CITY.ink, 0.2), { skip: 'b' });
+        }, DACH);
       });
     }
     F.rod([0, 3.06, -0.9], [0, 3.06, 0.9], 0.06, wood, { seg: 8, caps: true });

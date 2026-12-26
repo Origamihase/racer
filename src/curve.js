@@ -857,7 +857,9 @@ export const QUADER = 0.06;
 export const GROSS = 0.03;
 // Alle Arten von Mauern, die auch rund sein können (rundmauer). Was weicher ist als HART, ist eine organische Form
 const MAUERN = [BACKSTEIN, BRUCHSTEIN, QUADER, BRUCHSTEIN + GROSS, QUADER + GROSS];
-const HART = 0.095;
+// Oberseite einer Marktplane. Bleibt glatt, trägt im Winter aber Schnee.
+export const STOFFDACH = 0.10;
+const HART = 0.105;
 /**
  * Dachziegel und Backsteine, in Metern: breit, hoch (die sichtbare Höhe einer Reihe), jede zweite Reihe um einen halben
  * Stein versetzt. Größer als in Wirklichkeit, wie an einem Modellhaus, sonst sähe man sie nur aus nächster Nähe.
@@ -1229,26 +1231,36 @@ const WEICH_FUSS = /* glsl */ `
   vec2 cwPlatz = vec2( vCw.w, vCwOrt.y * ${f3(1 / KORN)} / sqrt( max( vCw.z * ( 2.0 - vCw.z ), 1e-4 ) ) );
   vec2 cwPlatzX = dFdx( cwPlatz );
   vec2 cwPlatzY = dFdy( cwPlatz );
-  if ( vCw.x > 0.0 && vCw.x < ${HART} && ! cwRinde ) diffuseColor.rgb = cwSteine( diffuseColor.rgb, cwPlatz, sqrt( cwPlatzX * cwPlatzX + cwPlatzY * cwPlatzY ), step( cwA.z, cwA.x ) );
+  if ( vCw.x > 0.0 && vCw.x < ${f3(STOFFDACH - .005)} && ! cwRinde ) diffuseColor.rgb = cwSteine( diffuseColor.rgb, cwPlatz, sqrt( cwPlatzX * cwPlatzX + cwPlatzY * cwPlatzY ), step( cwA.z, cwA.x ) );
   // Nur Dächer und echte Pflanzen. Eine grüne Jacke und die Bronze eines Standbilds sind kein Laub.
   if (vCwSchnee > 0.0) {
-    bool dach = abs(vCw.x - ${DACH}) < .004;
-    bool nadeln = abs(vCw.x - ${NADEL}) < .004;
-    bool wiese = abs(vCw.x - ${WIESE}) < .004;
-    bool pflanze = blatt > .79 && vCw.x <= 1.0;
+    bool dach = abs(vCw.x - ${DACH}) < .004 || abs(vCw.x - ${STOFFDACH}) < .004;
     float ny = cwFlaeche.y / max(1e-12, length(cwFlaeche));
-    // Rasenkacheln haben eine ebene, grüne Fläche mit feiner Maserung.
-    bool rasen = cwRinde && ny > .97 && diffuseColor.g > 1.07 * max(diffuseColor.r, diffuseColor.b);
-    if (dach || nadeln || pflanze || wiese || rasen) {
-      float decke = cwSchneeflecken();
-      float oben = smoothstep(.19,.62,ny+maserung*.4);
-      if (!dach && !rasen && !wiese) {
-        diffuseColor.rgb *= mix(vec3(1.), vec3(.64,.62,.86), decke);
-        oben = nadeln ? smoothstep(.32,.60,ny+maserung*1.5) : smoothstep(.06,.68,ny+maserung*.63);
-        // Tiefer Farn und Hecken am Boden, auch an steilen Flächen.
-        if (!nadeln) oben = max(oben, (1. - smoothstep(.45,1.35,vCwOrt.y * ${f3(1 / KORN)})) * .88);
+    if (dach) {
+      // Die Wiese taut in Flecken ab, auf dem Dach würden dabei rote Inseln stehen bleiben.
+      // Dünner Reif dämpft zuerst die Ziegelfarbe, damit das Dach nicht rosa wird.
+      float decke = smoothstep(.32,.38,vCwSchnee+maserung*.04);
+      float oben = smoothstep(.08,.35,ny);
+      float grau = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(grau), oben * smoothstep(.0,.28,decke));
+      diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss * (1. + maserung * .14), decke * oben);
+    } else {
+      bool nadeln = abs(vCw.x - ${NADEL}) < .004;
+      bool wiese = abs(vCw.x - ${WIESE}) < .004;
+      bool pflanze = blatt > .79 && vCw.x <= 1.0;
+      // Rasenkacheln haben eine ebene, grüne Fläche mit feiner Maserung.
+      bool rasen = cwRinde && ny > .97 && diffuseColor.g > 1.07 * max(diffuseColor.r, diffuseColor.b);
+      if (nadeln || pflanze || wiese || rasen) {
+        float decke = cwSchneeflecken();
+        float oben = 1.;
+        if (!rasen && !wiese) {
+          diffuseColor.rgb *= mix(vec3(1.), vec3(.64,.62,.86), decke);
+          oben = nadeln ? smoothstep(.32,.60,ny+maserung*1.5) : smoothstep(.06,.68,ny+maserung*.63);
+          // Tiefer Farn und Hecken am Boden, auch an steilen Flächen.
+          if (!nadeln) oben = max(oben, (1. - smoothstep(.45,1.35,vCwOrt.y * ${f3(1 / KORN)})) * .88);
+        }
+        diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss * (1. + maserung * .14), decke * oben);
       }
-      diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss * (1. + maserung * .14), decke * (wiese || rasen ? 1. : oben));
     }
   }
 #endif
