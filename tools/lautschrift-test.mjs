@@ -154,7 +154,10 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     const m = uebrig(text);
     ok(!m, `im Stream liest die Stimme eine Ordnungszahl: „${m?.[0]}“`);
   }
-  ok(gesagt > 200 && mitZahl > 10, `Streams: nur ${gesagt} Sätze, ${mitZahl} mit einer Zahl vor dem Punkt – prüft der Prüfstand noch etwas?`);
+  // (Nur, damit die Regel oben nicht über null Sätze grün ist. Mit 350 Verschiebungen des Zufalls waren es 343 bis 385
+  // Sätze, 6 bis 24 davon mit einer Zahl vor dem Punkt. Bis 26.12.2026 stand hier „mehr als 10“, und die Rüttel-Probe
+  // fiel bei den Verschiebungen 20 und 359 durch, obwohl jeder Satz stimmte)
+  ok(gesagt > 200 && mitZahl > 0, `Streams: nur ${gesagt} Sätze, ${mitZahl} mit einer Zahl vor dem Punkt – prüft der Prüfstand noch etwas?`);
 
   // Und jede Zeile im Quelltext, die mit einer Zahl oder einem Platzhalter vor dem Punkt endet ({kmh}, {n} … gefüllt mit 200)
   const VORLAGE = /(?:\d|\{\w+\}|␣)\.$/;
