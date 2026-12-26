@@ -100,7 +100,7 @@ export function kettenStellen({ strasse, bucht, sx, touches, stoert, frei }) {
  *   Brunnen Platz?), infoOf, vorbau (m, so weit ragen Markisen von der Rückwand auf den Platz; ohne: gar nicht), strasse: { u0, u1 (dort weitet sich die Straße zur Insel oder beginnt der Platz), len,
  *   leer ([{ side, u0, u1 }]: dort steht nichts am Bordstein, Einfahrten und Querstraßen) }, ketten ([u]: Stellen für
  *   Lichterketten, die der Ortsplan in der Allee einer Großstadt schon freihält, kettenStellen; fehlt: der Markt sucht sie) }.
- * Ergebnis: plan.markt = { u0, u1 (Platz, längs der Straße), baum, huetten: [{ name, x, z, ry }], schild, boegen: [u],
+ * Ergebnis: plan.markt = { u0, u1 (Platz, längs der Straße), warm, baum, huetten: [{ name, x, z, ry }], schild, boegen: [u],
  *   bucht: { u0, u1, schild, autos: [{ name, u0, u1 }] } oder null }. An der ersten Hütte kauft Mini Adam ein (game/marktkauf.js): Ihre Gäste stehen
  *   an den Seiten, vor dem Tresen ist Platz für ihn und seine Kiste.
  */
@@ -235,6 +235,6 @@ export function planMarkt(plan, markt, h) {
     add('xmasBogen', (mx[0] + mx[1]) / 2, top, -u, 0).fp.thin = mast.fp;
   }
 
-  plan.markt = { u0: sq.u0, u1: sq.u1, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen, bucht: parken };
+  plan.markt = { u0: sq.u0, u1: sq.u1, warm: markt.warm, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen, bucht: parken };
   if (parken && huetten.length) sichtAufLaden(plan, huetten[0], bucht, platz, h);
 }

@@ -36,6 +36,7 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan, Towns } = await import('../src/world/xxl/towns.js');
+const { lebenPlanen } = await import('../src/world/kit/stadtleben.js');
 const { Raten } = await import('../src/world/xxl/raten.js');
 const { fanSpot, FAN_RAUM, sightBlockers, STREET, aabb } = await import('../src/world/kit/layout.js');
 const { chargeOf } = await import('../src/world/xxl/charge.js');
@@ -195,6 +196,13 @@ const abschnitt = (p, start) => {
   const len = townLen(p.pop);
   return start ? { kind: 'stadt', place: p.i, s0: -300, s1: -300 + Math.max(len, 500), start: true, spotS: 0 } : { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
 };
+// Die Gäste, die um den Markt gehen, tragen wie die Gäste am Stand je nach Ort Mützen und Schals.
+function besucher(plan) {
+  const leben = lebenPlanen(plan, city.info, { uhr: 780 });
+  let r;
+  do r = leben.next(); while (!r.done);
+  return r.value.leute.filter((w) => /^advent/.test(w.art)).map((w) => [w.art, w.x, w.u, w.tut]);
+}
 // so viel Höhe bleibt unter den Lichterketten frei: Laster und Busse sind höchstens gut 4 m hoch, die Kamera der
 // Drohnensicht fliegt auf 3,3 m (main/kameras.js)
 const FREI = 4.7;
@@ -262,8 +270,14 @@ for (const key of orte) {
     ok(H.every((it) => it.name.endsWith('Warm') === !!MARKT_ORTE[key].warm), `${wo}: Schnee`);
     // im November derselbe Markt, nur ohne Schnee
     const ohneSchnee = (it) => (HUETTE.test(it.name) ? { ...it, name: it.name.replace(/(Warm)?$/, 'Warm') } : it);
-    const herbst = townPlan(city, sec, 'herbst').items;
+    const november = townPlan(city, sec, 'herbst');
+    const herbst = november.items;
     ok(herbst.length === mit.items.length && mit.items.every((it, i) => gleich(ohneSchnee(it), herbst[i])), `${wo}: im November steht ein anderer Markt`);
+    if (key === 'Berlin' || MARKT_ORTE[key].warm) {
+      const leute = besucher(mit);
+      ok(!!leute.length === !MARKT_ORTE[key].warm, `${wo}: falsche Kleidung auf dem Weihnachtsmarkt`);
+      ok(JSON.stringify(besucher(november)) === JSON.stringify(leute), `${wo}: andere Marktgäste ohne Schnee auf dem Dach`);
+    }
     // das Schild hängt an seinen zwei Masten: Sie stehen gleich hinter der Tafel, keiner daneben
     const tafel = neu.filter((it) => it.name === marktOf(p).schild);
     const pfosten = neu.filter((it) => it.name === 'xmasMast');
