@@ -1,7 +1,7 @@
 // Stadttiefe (Ausbaustufe „Stylized 3D“, Paket B9b, layout.js planTiefe): zweite und stellenweise dritte Häuserreihe
 // aus schlanken Hinterhäusern, Lücken hinter Parks und Plätzen geschlossen, im Dorf Nebengebäude hinter den Lücken der
 // Zeile, in Stadt und Großstadt sparsam Querstraßen-Stummel mit Giebelhaus, Höfe und Gärten. Geprüft:
-//  - die Hinterhäuser (town.js addHinter): höchstens 150 Dreiecke, ohne Rückwand und ohne Boden (keine Wand- oder
+//  - die Hinterhäuser (town.js addHinter): höchstens 150 Dreiecke (offene Großstadthäuser 400), ohne Rückwand und ohne Boden (keine Wand- oder
 //    Fensterfläche schaut nach hinten oder unten), geteilte Ecken;
 //  - für jeden Ort der Karte, so wie die XXL-Welt ihn plant (xxl/towns.js townPlan): die Stadttiefe kommt nur dazu (der
 //    Plan ohne sie, opts.tiefe false, ist Stück für Stück der übrige, Brunnen, Gehende und Plätze ebenso); alles Neue in
@@ -109,9 +109,31 @@ const planOf = (p, an) => {
       ok(hinten === 0, `${name}: ${hinten / 3} Dreiecke (${k}) schauen nach hinten`);
       ok(unten === 0, `${name}: ${unten / 3} Dreiecke (${k}) schauen nach unten`);
     }
-    ok(tris >= 15 && tris <= 150, `${name}: ${tris} Dreiecke (Hinterhaus: höchstens 150)`);
+    const offen = /^hinter(Hoch1|Hoch2|Block|Buero)-ufer$/.test(name);
+    const grenze = offen ? 400 : 150;
+    ok(tris >= 15 && tris <= grenze, `${name}: ${tris} Dreiecke (Hinterhaus: höchstens ${grenze})`);
+    if (offen) {
+      const p = g.gloss.attributes.position;
+      for (const seite of [-1, 1]) {
+        let glas = 0;
+        for (let j = 0; j < p.count; j++) if (seite * p.getX(j) > g.info.w / 2 + 0.005) glas++;
+        ok(glas >= 12, name + ' ohne Seitenfenster');
+      }
+    }
     ok(g.info.kind !== 'city' || g.info.h >= 15, `${name}: Großstadt-Hinterhaus nur ${g.info.h.toFixed(1)} m hoch`);
   }
+}
+// Blick durch die Lücke in Hannover zum Neuen Rathaus, wie bei der Fahrt nach Celle.
+{
+  const p = places.find((p) => p.name === 'Hannover');
+  const sec = { kind: 'stadt', place: p.i, start: true, s0: -300, s1: townLen(p.pop) - 300, frame: 7 };
+  const { items } = townPlan(city, sec, 'winter');
+  const haus = (u, n) => items.find((i) => i.x < 0 && Math.round(-i.z) === u && i.name.startsWith(n))?.name;
+  ok(haus(392, 'hinterBlock') === 'hinterBlock-ufer', 'kahler Wohnblock am Rathaus');
+  ok(haus(410, 'hinterHoch') === 'hinterHoch1-ufer', 'kahles Hochhaus am Rathaus');
+  ok(haus(420, 'hinterHoch') === 'hinterHoch1', 'teure Form auch in der verdeckten Reihe');
+  ok(haus(443, 'shopCafe')?.endsWith('-kai'), 'freie Wand am Café');
+  ok(haus(479, 'office')?.endsWith('-stufe'), 'Treppenhaus über den Dächern fehlt');
 }
 const ohneTiefe = (items) => JSON.stringify(items.filter((it) => !it.tiefe));
 const je = {};

@@ -297,9 +297,25 @@ export const HOCHHAEUSER = {
       const s = chamfer(32, 13, 0, 0, cz);
       prism(b.T, s, 8.5, H, WHITE, { g: [0.92, 1.05] });
       stockwerke(b, s, 10.2, H - 1, 3.5, 1.9, DUNKEL, { smooth: 2 });
-      // Aluminiumleisten zwischen den Achsen und geschlossene Treppenhäuser an beiden Enden
+      // Aluminiumleisten zwischen den Achsen und Treppenhäuser an beiden Enden
       if (!b.lod) seiten(b, s, (L) => { if (L > 20) for (let i = 1; i < 12; i++) b.F.box(-L / 2 + (L * i) / 12, 9, 0.11, 0.16, H - 9, 0.22, ALU, { skip: 'kbt' }); });
-      for (const q of [-1, 1]) b.T.box(q * 16.9, 8.5, cz, 2.2, H - 6, 6, WHITE, { skip: 'b', g: [0.84, 0.98] });
+      for (const q of [-1, 1]) {
+        b.T.box(q * 16.9, 8.5, cz, 2.2, H - 6, 6, WHITE, { skip: 'b', g: [0.84, 0.98] });
+        b.at(q * 18, 0, cz, q * Math.PI / 2, () => {
+          // Drei durchgehende Fensterbänder. Nah gliedern schmale Riegel das Glas auf jeder Etage.
+          // Auch von weitem brennen die Lichter in genau denselben Feldern.
+          for (const [von, bis] of [[0, 6], [6, 14], [14, 20]]) {
+            const licht = b.brennt(111 + q, von);
+            b.G.rect(0, 10.2 + von * 3.5, 0.07, 1.6, (bis - von) * 3.5 - 1.6, DUNKEL, { licht });
+          }
+          if (b.lod) b.F.rect(0, H + 1.85, 0.26, 6, 0.55, ALU);
+          else {
+            for (let i = 0; i < 20; i++) b.F.rect(0, 9.03 + i * 3.5, 0.09, i % 2 ? 1.6 : 6, 0.14, ALU);
+            for (const x of [-1.32, 1.32]) b.F.rect(x, 8.6, 0.03, 0.1, H - 6.2, ALU);
+            b.F.box(0, H + 1.85, 0.13, 6, 0.55, 0.26, ALU, { skip: 'k' });
+          }
+        });
+      }
       dach(b, s, H, [[-6, cz, 12, 3.6, 8], [9, cz, 5, 2.4, 6]]);
       mast(b, 8, H + 3.3, cz, 9, 0.3, 0.1);
       return { w: 36, d: 24, h: H + 14, schilder };

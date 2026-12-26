@@ -356,11 +356,48 @@ addHouse('townHouse4', 'town', tints(6, 4, 2, 0), { ...TH, w: 7.5, floors: 2, ro
 // --- Stadttiefe (B9b, layout.js planTiefe): schlanke Hinterhäuser der hinteren Reihen und das Giebelhaus am Ende eines
 // Querstraßen-Stummels (haus-bau.js hinterhaus). Firstrichtungen und Höhen gemischt, damit die Dachlandschaft hinter der
 // Zeile nicht wie ein Schachbrett wirkt; Farben wie die Häuser vorn (Dorf, Stadt: Farben des Orts; Großstadt eigene)
+// Große Häuser direkt am Rand einer offenen Fläche. Die Fenster stammen aus der schlichten Grundform.
+// Vorn zeichnen die Rahmen den Treppenaufgang nach, auf der Schmalseite gehen die Bänder weiter.
+function amPlatz(b, p) {
+  const { w, d, floors, fh, band } = p;
+  const { F } = b;
+  const info = hinterhaus(b, { ...p, seiten: 3 });
+  const n = band ? 3 : p.cols;
+  const schritt = (band ? w - 1.4 : w) / n;
+  const breite = band ? schritt - 0.08 : (p.winW ?? 1.1), hoch = p.winH ?? Math.min(1.4, fh * 0.48);
+  const x = (i) => (i - (n - 1) / 2) * schritt;
+  const achse = Math.floor(n / 2);
+  const modern = band || p.roof === 'flat';
+  const rahmen = modern ? CITY.ivory : PAL.frame;
+  const sockel = modern ? PAL.stone : CITY.wood;
+  F.rect(x(achse), 0.75, 0.007, schritt - 0.06, floors * fh - 0.35, sockel);
+  for (let f = 0; f < floors; f++) {
+    const y = 0.4 + fh * f;
+    if (f && f % 2 === 0) F.box(0, y, 0.095, w, 0.21, 0.19, rahmen, { skip: 'k' });
+    if (band) F.rect(0, y + 0.3 * fh - 0.12, 0.012, w - 1.1, hoch + 0.24, rahmen);
+    else for (let i = 0; i < n; i++) {
+      if (!f && i === achse) continue;
+      F.rect(x(i), y + 0.3 * fh - 0.14, 0.012, breite + 0.28, hoch + 0.28, rahmen);
+      if (f && f % 2 && i === (modern ? 0 : n - 1)) {
+        F.box(x(i), y + 0.24, 0.26, 2.45, 0.16, 0.52, rahmen, { skip: 'k' });
+        F.box(x(i), y + 0.41, 0.46, 2.45, 0.76, 0.12, sockel, { skip: 'kb' });
+      }
+    }
+  }
+  for (const s of [-1, 1]) b.at(s * w / 2, 0, -d / 2, s * Math.PI / 2, () => {
+    for (let f = 2; f < floors; f += 2) F.rect(0, 0.4 + fh * f, 0.05, d, 0.21, rahmen);
+    F.rect(0, info.eaves - 0.24, 0.05, d, 0.21, rahmen);
+  });
+  return info;
+}
+
 function addHinter(name, kind, ts, p) {
   // (far: false, nah und fern dieselbe Form: ein Bau je Hinterhaus)
   defs[name] = { kind, tints: ts, make: (b) => hinterhaus(b, p) };
   // Hinterhäuser direkt am offenen Platz zeigen ihre Seiten zum Ufer oder zum Garten.
-  if (!p.seiten && p.floors > 1) defs[name + '-ufer'] = { kind, tints: ts, make: (b) => hinterhaus(b, { ...p, seiten: 3 }) };
+  if ((!p.seiten || kind === 'city') && p.floors > 1) {
+    defs[name + '-ufer'] = { kind, tints: ts, make: (b) => kind === 'city' ? amPlatz(b, p) : hinterhaus(b, { ...p, seiten: 3 }) };
+  }
 }
 addHinter('hinterDorf1', 'village', [WALLS[0], WALLS[1], WALLS[6], WALLS[4]], { w: 9, d: 8, floors: 1, fh: 2.8, roof: 'side', rh: 3.6, roofCol: ROOF[1], chimney: true });
 addHinter('hinterDorf2', 'village', [WALLS[6], WALLS[3], WALLS[5], WALLS[1]], { w: 8, d: 9, floors: 2, fh: 2.7, roof: 'front', roofCol: ROOF[0] });

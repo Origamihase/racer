@@ -610,7 +610,7 @@ landmark('muehlenmuseum', {
 // =============================================================================================================
 const HAN = { stone: 0xdccfb6, shade: 0xc2b398, cornice: 0xeae0cc, copper: 0x7fae98, copperDark: 0x5f8f7b, pane: 0x4f5c6c, door: 0x4a3d34, gold: 0xe2b84e, water: 0x86bcd4 };
 
-landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, title: 'Neues Rathaus', strahler: 0 }, (b) => {
+landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, title: 'Neues Rathaus', strahler: 0, quader: [HAN.stone, HAN.shade] }, (b) => {
   const { F, G, W } = b;
   const near = !b.lod;
   const H = HAN;
@@ -622,64 +622,119 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
       F.box(0, 0, -9.5 + s * 6.85, 111.4, 0.45, 0.7, H.cornice);
       F.box(s * 55.35, 0, -9.5, 0.7, 0.45, 13, H.cornice);
     }
-    const z0 = -20; // Vorderkante der Front
-    const zc = z0 - 33.5; // Mitte des Hauses (Kuppel)
-    // Flügel: vorn, hinten, zwei Seiten; Höhe 24, steile Kupferdächer
-    const wing = (cx, cz, w, d, axis) => {
-      F.box(cx, 0, cz, w, 24, d, H.stone, { g: [0.84, 1.02] });
-      F.box(cx, 23.4, cz, w + 0.8, 0.9, d + 0.8, H.cornice);
-      if (axis) b.gable(cx, 24.3, cz, w, d, 7.5, H.copper, { axis, oe: 0.3, og: 0.1, ridge: near, giebel: H.stone });
-    };
-    wing(0, z0 - 8, 93, 16, 'x');
-    wing(0, z0 - 59, 93, 16, 'x');
-    for (const s of [-1, 1]) wing(s * 56.5, zc, 16, 35, 'z');
-    // Eckpavillons: höher, steile Walmdächer mit Laterne
-    for (const sx of [-1, 1]) {
-      for (const sz of [0, 1]) {
-        const px = sx * 55.5;
-        const pz = sz ? z0 - 58 : z0 - 9;
-        F.box(px, 0, pz, 18, 27, 18, H.stone, { g: [0.84, 1.02] });
-        F.box(px, 26.4, pz, 18.8, 1.0, 18.8, H.cornice);
-        b.hip(px, 27.4, pz, 18, 18, 11, H.copper, { oe: 0.3 });
-        F.cyl(px, 37.8, pz, 1.1, 1.0, 2.6, H.cornice, { seg: 6, bottom: true });
-        F.lathe(px, 40.4, pz, [[1.4, 0], [1.0, 0.8], [0.3, 2.4], [0.08, 3.6]], H.copper, { seg: 6, bottom: true });
-      }
+    // Vom Platz im Spiel sieht man die Südseite am Maschteich. Das Portal liegt gegenüber.
+    const zc = -53, ziegel = 0xa34f40;
+    const farbe = (x, y) => ({ licht: b.brennt(x, y), g: [1.08, 0.78] });
+    // Die Nahform hat vorspringende Gesimse, die Fernform ein Band gleicher Breite und Höhe.
+    function band(x, y, w, h, tiefe, col = H.cornice) {
+      if (near) F.box(x, y, tiefe / 2, w, h, tiefe, col, { skip: 'k' });
+      else F.rect(x, y, 0.075, w, h, col);
     }
-    // Mittelrisalit vorn: Portal mit drei Bögen, darüber hohe Fenster und ein Giebel
-    F.box(0, 0, z0 - 8, 32, 30, 16, H.stone, { g: [0.84, 1.02] });
-    F.box(0, 29.4, z0 - 8, 32.8, 1.0, 16.8, H.cornice);
-    b.gable(0, 30.4, z0 - 8, 32, 16, 8, H.copper, { axis: 'z', oe: 0.3, og: 0.5, ridge: near, rueckgiebel: H.stone });
-    b.at(0, 0, z0, 0, () => {
-      F.extrude([[-16, 30.4], [16, 30.4], [0, 38.4]], -0.6, 0.2, H.stone, { crease: 2 });
-      G.disc(0, 33.4, 0.24, 1.8, H.pane, { seg: near ? 12 : 8 });
-      for (const x of [-7, 0, 7]) G.extrude(arch(x, 5, 0.6, 8, near ? 8 : 5), 0.02, 0.03, H.door, { caps: 'f', sides: false });
-      F.box(0, 0, 0.6, 26, 0.6, 1.2, H.cornice, { skip: 'b' });
-      for (const x of [-10.5, -3.5, 3.5, 10.5]) F.box(x, 0.6, 0.2, 1.4, 22, 0.4, H.cornice, { skip: 'b' });
-      for (const x of [-7, 0, 7]) {
-        flatArch(b, x, 11, 3.2, 7.5, H.cornice, H.pane);
-        flatArch(b, x, 21, 2.8, 6.0, H.cornice, H.pane);
-      }
-    });
-    // Fensterreihen der Front (drei Geschosse), Gesimse dazwischen
-    b.at(0, 0, z0, 0, () => {
-      for (const s of [-1, 1]) {
-        for (let x = 19; x < 46; x += 4.2) {
-          for (const [y, h] of [[3.2, 4.4], [10.2, 4.8], [17.2, 4.0]]) {
-            G.rect(s * x, y, 0.03, 2.2, h, H.pane, { licht: b.brennt(s * x, y) });
-            if (near) G.rect(s * x, y - 0.45, 0.025, 2.9, 0.35, H.cornice);
-          }
+    function fenster(x, y, w, h, bogen) {
+      if (bogen && near) {
+        G.extrude(arch(x, w, y, h, 5), 0.01, 0.04, H.pane, { caps: 'f', sides: false, ...farbe(x, y) });
+        G.rect(x, y, 0.08, 0.17, h - 0.07, H.cornice);
+        G.rect(x, y + h - w / 2, 0.085, w, 0.17, H.cornice);
+      } else G.rect(x, y, 0.04, w, h, H.pane, farbe(x, y));
+    }
+    // Drei Fensterachsen je Eckpavillon, dazwischen höhere Rundbogenfenster am Saal.
+    function wand(w, n, h) {
+      band(0, 0, w, 2.4, 0.22, H.shade);
+      band(0, 2.4, w, 0.53, 0.46);
+      band(0, 8.4, w, 0.48, 0.36);
+      band(0, 17.9, w, 0.52, 0.44);
+      const feld = w / n;
+      for (let i = 0; i < n; i++) {
+        const x = (i - (n - 1) / 2) * feld;
+        fenster(x, 3.6, 2.1, 3.6, false);
+        fenster(x, 9.8, 3.1, 6.7, true);
+        fenster(x, 19.1, 2.1, h - 20.6, false);
+        if (near) {
+          F.rect(x, 9.5, 0.02, 3.75, 5.65, H.cornice);
+          F.rect(x, 3.32, 0.02, 2.68, 4.14, H.cornice);
+          F.rect(x, 18.86, 0.02, 2.68, h - 20.12, H.cornice);
+          if (i % 2 === 0) band(x, 9.2, 3.78, 0.35, 0.4);
         }
       }
-      F.box(0, 8.6, 0.0, 93, 0.6, 0.6, H.cornice);
-      F.box(0, 15.6, 0.0, 93, 0.5, 0.6, H.cornice);
-    });
-    // Pavillon-Fenster zur Front
-    for (const sx of [-1, 1]) {
-      b.at(sx * 55.5, 0, z0, 0, () => {
-        for (const x of [-4.5, 0, 4.5]) for (const [y, h] of [[3.2, 4.4], [10.2, 4.8], [17.6, 5.2]]) G.rect(x, y, 0.03, 2.2, h, H.pane, { licht: b.brennt(x, y) });
-      });
-      b.at(sx * 64.5, 0, zc, (sx * Math.PI) / 2, () => {
-        for (let x = -30; x <= 30; x += 6) for (const y of [3.2, 10.2, 17.2]) G.rect(x, y, 0.03, 2.2, 4.4, H.pane, { licht: b.brennt(x, y) });
+      if (near) for (const s of [-1, 1]) band(s * (w / 2 - 0.65), 2.98, 0.82, h - 3.04, 0.28);
+    }
+    function gaube(x, y) {
+      if (!near) return;
+      F.box(x, y, -2.175, 2.8, 3.5, 4.65, H.stone, { skip: 'bkt' });
+      F.tri([x - 1.4, y + 3.5, 0.15], [x + 1.4, y + 3.5, 0.15], [x, y + 5.3, 0.15], H.cornice);
+      for (const s of [-1, 1]) {
+        const a = [x, y + 5.3, 0.15], c = [x, y + 5.3, -5.7];
+        const e = [x + s * 1.4, y + 3.5, 0.15], f = [x + s * 1.4, y + 3.5, -5.7];
+        if (s > 0) F.quad(a, e, f, c, ziegel);
+        else F.quad(e, a, c, f, ziegel);
+      }
+      G.rect(x, y + 0.54, 0.19, 1.5, 2.42, H.pane, farbe(x, y));
+    }
+    // Jeder Flügel endet am Mittelbau. Die Wände und die Stirnen der Pavillons stehen versetzt.
+    function fluegel(w, d, n) {
+      F.box(0, 0, -d / 2, w, 23.4, d, H.stone, { g: [0.83, 1.03], skip: 'b' });
+      F.box(0, 23.4, -d / 2, w, 0.9, d + 0.76, H.cornice);
+      b.gable(0, 24.3, -d / 2, w, d, 8.5, ziegel, { oe: 0.26, og: 0.08, ridge: false, giebel: H.stone });
+      wand(w, n, 23.4);
+      for (const x of [-9, 0, 9]) gaube(x, 24.3);
+    }
+    for (const s of [-1, 1]) {
+      const quer = s * Math.PI / 2, dreh = s > 0 ? 0 : Math.PI;
+      b.at(s * 63, 0, zc, quer, () => fluegel(31, 15, 5));
+      for (const x of [-31.75, 31.75]) b.at(x, 0, zc + s * 32, dreh, () => fluegel(29.5, 15, 5));
+      for (const t of [-1, 1]) {
+        const x = t * 55.5, z = zc + s * 24.5;
+        F.box(x, 0, z, 18, 26.4, 18, H.stone, { g: [0.84, 1.02], skip: 'b' });
+        F.box(x, 26.4, z, 18.84, 1, 18.84, H.cornice);
+        b.hip(x, 27.4, z, 18, 18, 11, ziegel, { oe: 0.3 });
+        F.lathe(x, 37.8, z, [[1.1, 0], [1.1, 2.3], [0.5, 4.5], [0.08, 6.7]], [H.cornice, H.copper, H.copper], { seg: 6 });
+        const ecke = () => { wand(18, 3, 26.4); gaube(0, 27.4); };
+        b.at(x, 0, z + s * 9, dreh, ecke);
+        b.at(x + t * 9, 0, z, t * Math.PI / 2, ecke);
+      }
+    }
+    // Zum Teich drei Giebel über den drei hohen Saalfenstern, zum Trammplatz die Uhr und drei Portale.
+    for (const teich of [true, false]) {
+      b.at(0, 0, zc + (teich ? 33.5 : -33.5), teich ? 0 : Math.PI, () => {
+        F.box(0, 0, -8.5, 34, 27.8, 17, H.stone, { g: [0.86, 1.06], skip: 'b' });
+        F.box(0, 27.8, -8.5, 34.66, 0.9, 17.76, H.cornice);
+        b.gable(0, 28.7, -8.5, 34, 17, 8.6, ziegel, { oe: 0.24, og: 0.1, ridge: false, giebel: H.stone });
+        const giebel = (x, w, h) => {
+          F.extrude([[x - w, 28.45], [x + w, 28.45], [x + w * 0.52, 28.45 + h * 0.46], [x + w * 0.29, 28.45 + h * 0.83], [x, 28.45 + h],
+            [x - w * 0.29, 28.45 + h * 0.83], [x - w * 0.52, 28.45 + h * 0.46]], teich ? -8.1 : -2, 0.55, H.stone, { crease: 2 });
+          if (teich) {
+            G.rect(x, 30, 0.6, 1.45, 2.8, H.shade);
+            G.rect(x, 32.8, 0.62, 2.8, 0.52, H.cornice);
+          } else b.at(0, 0, 0.55, 0, () => goldDial(b, 0, 33.9, 2.3, H.gold, H.pane));
+        };
+        band(0, 0, 34, teich ? 2.5 : 0.55, 0.43, H.shade);
+        band(0, 9.55, 34, 0.72, 0.44);
+        band(0, 21.75, 34, 0.65, 0.47);
+        for (const x of [-10.5, 0, 10.5]) {
+          if (teich) {
+            giebel(x, 4.9, 8.3);
+            fenster(x, 3.2, 4.6, 5.5, true);
+          } else G.extrude(arch(x, 5.2, 0.55, 8, near ? 7 : 4), 0.02, 0.04, H.door, { caps: 'f', sides: false });
+          fenster(x, 11, 6.7, 9.8, true);
+          if (near) {
+            G.rect(x, 10.47, 0.14, 7.7, 0.38, H.cornice);
+            for (const s of [-1, 1]) G.rect(x + s * 1.64, 11, 0.08, 0.23, 6.45, H.cornice);
+          }
+          for (const d of [-2.4, 0, 2.4]) fenster(x + d, 23.2, 1.8, 3.6, false);
+        }
+        if (near) for (const x of [-15.75, -5.25, 5.25, 15.75]) {
+          band(x, 10.35, 1.23, 17.4, 0.33);
+          band(x, 0.7, 1.4, 8.75, 0.4);
+        }
+        if (!teich) {
+          giebel(0, 10.7, 15);
+          for (const s of [-1, 1]) {
+            const x = 15.8 * s, seg = near ? 12 : 8;
+            F.cyl(x, 0, -2.35, 3.26, 3.26, 27.4, H.stone, { seg, top: false });
+            F.lathe(x, 27.4, -2.35, [[3.5, 0], [3.7, 0.9], [2.4, 2], [1.4, 5.8], [0.3, 10]], [H.cornice, H.copper, H.copper, H.copper], { seg: near ? 8 : 6 });
+            if (near) for (const y of [8.6, 17.8]) F.cyl(x, y, -2.35, 3.47, 3.47, 0.63, H.cornice, { seg });
+          }
+        }
       });
     }
     // Kuppel: quadratischer Unterbau mit Ecktürmchen, Tambour mit Fenstern, hohe Kupferkuppel, Laterne mit Umgang
