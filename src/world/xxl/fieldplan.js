@@ -66,7 +66,7 @@ export function fieldsOf(sec) {
         let s = base.s0 + r0 + 4 + rnd() * 6;
         const end = base.s0 + r1 - 3;
         while (s < end - 20) {
-          const { key } = gegendBei(base, s + 30 - base.s0);
+          const { key, h } = gegendBei(base, s + 30 - base.s0);
           const weite = schlag(key);
           const len = Math.min(end - s, (FIELD.len[0] + rnd() * (FIELD.len[1] - FIELD.len[0])) * weite);
           if (len < 20) break;
@@ -79,7 +79,7 @@ export function fieldsOf(sec) {
           const deep = FIELD.depth[0] + rnd() * (FIELD.depth[1] - FIELD.depth[0]);
           const acker = (von, bis, hinten) => {
             const crop = frucht(key, rnd());
-            list.push({ side, s0: s, s1: s + len, d0: von, d1: bis, key, crop, along: rnd() >= CROPS[crop].quer, hinten });
+            list.push({ side, s0: s, s1: s + len, d0: von, d1: bis, key, hoehe: h, crop, along: rnd() >= CROPS[crop].quer, hinten });
           };
           if (rnd() < 0.35) {
             const cut = d0 + deep * (0.35 + rnd() * 0.3);

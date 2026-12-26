@@ -5,7 +5,7 @@
 // Reine Zahlen, ohne three.js: forest.js (Landstraßen) und scenery.js (Autobahn) pflanzen daraus. Geschrieben ist ein
 // Bestand in Metern ab der Kante der Straße. Quellen: plan/GEGENDEN.md.
 import { STEINFARBEN } from '../kit/waldsachen.js';
-import { feldtag, natur } from '../jahreszeit.js';
+import { feldtag, laubart, natur } from '../jahreszeit.js';
 import { unterwuchs } from './feldjahr.js';
 import { GEGENDEN, waehle } from './gegend.js';
 
@@ -229,26 +229,36 @@ const ton = (art, g, r) => {
 };
 
 /** Wald und freie Flur verwenden denselben Kalender. Die Gegend bleibt über Fahrten hinweg unverändert. */
-export function waldAmTag(k, key, h) {
-  const g = GEGENDEN[key];
+export function waldAmTag(k, key, h, g = GEGENDEN[key]) {
   if (!k) return g;
-  const buche = natur(k, key, h, 'buche').bunt;
-  const birke = natur(k, key, h, 'birke').bunt;
-  const bunt = buche || birke ? { buche, birke } : undefined;
+  const laub = {};
+  for (const art of KALENDER) laub[art] = natur(k, key, h, art);
   // Alpenrose und Weidenröschen blühen von Juni bis August. Hier gilt
   // wie am Straßenrand der Monat vor Ort, auch in kühlen Lagen.
   let farben = unterwuchs(feldtag(k, key));
   if (k.nr < 152 || k.nr >= 244) farben = { ...farben, roeschen: 0x7bff57 };
-  return bunt || farben ? { ...g, bunt, unterwuchs: farben } : g;
+  return { ...g, laub, unterwuchs: farben };
 }
 
 // Am botanischen Namen entscheiden, da z.B. der Eukalyptus die Form der Birke teilt.
 // Aus dem vorhandenen Farblos einen zweiten Anteil bilden. So ändern sich keine
 // Standorte, und eine ganze Farbgruppe wechselt nicht auf einen Schlag ihr Laub.
-const HERBSTART = { buche: 'buche', jungbuche: 'buche', birke: 'birke', moorbirke: 'birke', zwergbirke: 'birke' };
-function tagesform(name, g, los) {
-  const art = HERBSTART[name];
-  return art && (los * 13) % 1 < g.bunt?.[art] ? art + 'Herbst' : ART[name].t;
+const BAUMJAHR = {};
+const HERBST = new Set(['buche', 'jungbuche', 'birke', 'moorbirke', 'zwergbirke']);
+for (const [name, art] of Object.entries(ART)) {
+  const artjahr = laubart(name);
+  if (artjahr && ['buche', 'birke', 'decid', 'weide', 'kopfweide', 'saeule', 'obst', 'laerche'].includes(art.t)) {
+    BAUMJAHR[name] = artjahr;
+  }
+}
+const KALENDER = new Set(Object.values(BAUMJAHR));
+export function tagesform(name, g, los) {
+  const typ = ART[name].t;
+  const jahr = g.laub?.[BAUMJAHR[name]];
+  if (!jahr) return typ;
+  const wert = (los * 13) % 1;
+  if (wert >= jahr.laub) return typ + 'Winter';
+  return wert < jahr.bunt && HERBST.has(name) ? typ + 'Herbst' : typ;
 }
 
 /** Eine Pflanze aus gewichte ({ Art: Gewicht }): [Art aus ART, Farbton, Form am Tag der Fahrt]. */

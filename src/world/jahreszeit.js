@@ -95,6 +95,13 @@ const LAUB = {
 };
 const GRUEN = /kiefer$|fichte$|tanne$|palme$|^(conifer|douglasie|christbaum|pinie|zypresse|eukalyptus|wacholder|steineiche|olive|kaktus|macchie)$/;
 
+// Für Arten mit gleichem Laubkalender genügt im Wald ein Wert je Standort.
+export function laubart(art) {
+  if (GRUEN.test(art)) return null;
+  const name = art.replace(/^(jung|moor|zwerg)/, '');
+  return LAUB[name] ? name : 'buche';
+}
+
 /** Anteile von 0 bis 1. art ist der botanische Name aus bestand.js, vor der Zuordnung zu den gemeinsamen Formen.
  * So verliert eine Pappel ihre Blätter und die gleich geformte Zypresse behält ihre Nadeln. */
 export function natur(k, gegend, h, art = 'buche') {
@@ -103,9 +110,10 @@ export function natur(k, gegend, h, art = 'buche') {
   const d = 1 + (k.nr - 1 + (zone === 'kap' ? 182 : 0)) % 365;
   const [frueh, spaet] = LAGE[zone];
   const berg = clamp((h - 100) / 650, 0, 2.5);
-  const [a, b, c, da, db, dc] = LAUB[art.replace(/^(jung|moor|zwerg)/, '')] ?? LAUB.buche;
+  const jahr = laubart(art);
+  const [a, b, c, da, db, dc] = LAUB[jahr ?? 'buche'];
   const start = a + frueh + berg * da, farbe = b + spaet + berg * db, fall = c + spaet + berg * dc;
-  const gruen = GRUEN.test(art) || zone === 'inseln';
+  const gruen = !jahr || zone === 'inseln';
   const laub = gruen ? 1 : smoothstep(start - 12, start + 15, d) * (1 - smoothstep(fall - 8, fall + 19, d));
   const bunt = gruen ? 0 : laub * smoothstep(farbe - 12, farbe + 8, d);
   const apfel = d - frueh - 9 * berg;

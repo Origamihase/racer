@@ -6,7 +6,8 @@
 // Zielbrunnens (plan.js squareOf): der Plan des Orts kennt sie und stellt keinen zweiten Hauptbrunnen daneben.
 import { W, curvePoint, LICHTKARTE, sunUniforms } from '../../curve.js';
 import { JE_BILD, quellenImOrt } from './lichtkarte.js';
-import { places, nodes, deRoad } from '../../map/graph.js';
+import { heightAt } from '../../map/landscape.js';
+import { places, nodes, deRoad, project } from '../../map/graph.js';
 import { createCityKit } from '../kit/city.js';
 import { winterbeet } from '../kit/winterblumen.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
@@ -31,7 +32,7 @@ import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
 import { ANDENKEN } from '../../data-andenken.js';
 import { gradAmOrt } from '../temperatur.js';
-import { feldtag, schneedecke } from '../jahreszeit.js';
+import { feldtag, natur, schneedecke } from '../jahreszeit.js';
 import { gegendVon } from './gegend.js';
 import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
@@ -283,6 +284,14 @@ export class Towns {
     this.spiegel = true;
   }
 
+  laubAmOrt(p) {
+    if (!p || !this.kalender) return null;
+    const { x, y } = project(p.lat, p.lon);
+    const h = heightAt(x, y), key = gegendVon(p.cc, p.lat, p.lon, h);
+    const blatt = (art) => natur(this.kalender, key, h, art).laub;
+    return { buche: blatt('buche'), birke: blatt('birke'), obst: blatt('obst') };
+  }
+
   /** Temperatur (°C) im Ort p, nach der sich die Menschen kleiden. */
   gradAn(p) {
     if (this.kalender && p) return Math.round(gradAmOrt(this.kalender, p));
@@ -410,7 +419,7 @@ export class Towns {
     const K = this.kit;
     const plan = yield* K.vorstadtRaten(vorstadtWunsch(it.sec));
     yield;
-    this.stelle(it, plan, yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[it.sec.place]), uhr: this.uhr }));
+    this.stelle(it, plan, yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[it.sec.place]), uhr: this.uhr, laub: this.laubAmOrt(places[it.sec.place]) }));
     it.sec.zufahrten = plan.zufahrten;
   }
 
@@ -440,7 +449,7 @@ export class Towns {
     if (andenken) it.andenkenOffen = true;
     const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, andenken, this.kalender));
     yield;
-    const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr });
+    const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr, laub: this.laubAmOrt(places[sec.place]) });
     this.stelle(it, plan, group);
     // an jeder Ladesäule (Startort, Orte auf dem Weg, Ladeparks): Stecker und Kabel an der Heldensäule (die Startszene
     // zieht sie aus dem Wagen, der Ladestopp steckt sie hinein und wieder zurück)

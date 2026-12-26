@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { cityCore, compose, composeRaten, geoRaten, huelle, release, Bau, stumm, vorrechnen } from './citycore.js';
 import { beetzeit, winterbeet } from './winterblumen.js';
 import { createTownKit } from './town.js';
-import { createStreetKit } from './street.js';
+import { createStreetKit, ortsbaum } from './street.js';
 import { createFountainKit } from './fountains.js';
 import { createPeopleKit, FANS, WALTE, filmt } from './people.js';
 import { createLandmarkKit, landmarkFor } from './landmarks.js';
@@ -385,7 +385,7 @@ export function createCityKit(F, { bend = null } = {}) {
       }
     },
     /** Der Ort zu plan in root (buildTown), in Teilen. */
-    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17, uhr = 840 } = {}) {
+    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17, uhr = 840, laub } = {}) {
       root.name = 'Ort ' + plan.place.name;
       const winter = winterbeet(grad, plan.place.lat);
       // je Stück ein Auftrag; was in Teilen geht, gibt einen Generator zurück (root.stueck)
@@ -420,7 +420,11 @@ export function createCityKit(F, { bend = null } = {}) {
       yield;
       // (was sie mitbringen, zieht keine Zahl aus der Zufallsfolge des Spiels: citycore.js stumm)
       const mitgebracht = new Set(dazu.dinge);
-      const form = (it, far) => (mitgebracht.has(it) ? stumm(() => kitOf(it.name).geo(it.name, far, winter)) : kitOf(it.name).geo(it.name, far, winter));
+      const form = (it, far) => {
+        const bausatz = kitOf(it.name);
+        const g = mitgebracht.has(it) ? stumm(() => bausatz.geo(it.name, far, winter)) : bausatz.geo(it.name, far, winter);
+        return ortsbaum(g, it, far, laub);
+      };
       const raus = new Set(menschen.filter((it) => !hunde.includes(it)));
       // die Fahrzeuge, die zu den Bausteinen gehören (info.wagen), im Rahmen des Orts; gezeichnet in standwagen.js
       const wagen = [];
@@ -529,7 +533,7 @@ export function createCityKit(F, { bend = null } = {}) {
         let tiefFleck = [];
         if (hinten.length) {
           farJobs.push(function* () {
-            tiefFleck = hinten.map((it) => setz(it, stumm(() => kitOf(it.name).geo(it.name, true, winter))));
+            tiefFleck = hinten.map((it) => setz(it, stumm(() => form(it, true))));
             yield;
             // (die vorab verschmolzenen Geometrien gibt es ohne Stadttiefe nicht: ihre Kennungen ohne Wurf)
             const v = yield* inHuelle(ohneWurf, geoRaten(tiefFleck));

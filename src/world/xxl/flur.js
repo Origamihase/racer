@@ -8,6 +8,7 @@
 // ist). Anderswo stehen Anteile nach den Quellen in plan/GEGENDEN.md. Rein rechnerisch, läuft auch unter Node.
 //
 // Auf dem Grünland liegen Weiden und Wiesen aus demselben Plan (weide.js).
+import { natur } from '../jahreszeit.js';
 import { imFeldjahr } from './feldjahr.js';
 import { WIESEN, beweide } from './weide.js';
 
@@ -69,7 +70,14 @@ export const crop = (name) => {
 /** Was auf der Fläche f (fieldplan.js, scenery.js planFields) wächst: ihre Feldfrucht, auf Grünland die Art der Wiese (weide.js). */
 export function bestandVon(f, kalender) {
   const C = f.wiese ? WIESEN[f.wiese] : CROPS[f.crop];
-  return kalender ? imFeldjahr(C, f.key, kalender) : C;
+  if (!kalender) return C;
+  // Im Obstbau stehen die ersten Reihen einzeln, die hinteren bilden eine geschlossene
+  // Laubfläche. Beide folgen demselben örtlichen Kalender. Zitrus und Oliven bleiben grün.
+  if (C.name === 'obst') {
+    const { laub } = natur(kalender, f.key ?? 'mitte', f.hoehe ?? 100, 'obst');
+    if (laub < 1) return { ...C, laub, h: C.h * laub };
+  }
+  return imFeldjahr(C, f.key, kalender);
 }
 
 /** Länge eines Stücks in der Reihe (kit/flursachen.js), Meter. */
@@ -300,7 +308,7 @@ export function bestelle(f, C, a, b, put, o = {}) {
     if (C.ballen) ballen(f, a, b, put);
     return;
   }
-  if (f.hinten && (C.h || !C.baum)) return;
+  if (f.hinten && (C.h || !C.baum || C.name === 'obst')) return;
   const ZUR_STRASSE = f.side < 0 ? 0 : Math.PI;
   const ENTGEGEN = -Math.PI / 2;
   const L = LAENGE[art];
@@ -327,7 +335,8 @@ export function bestelle(f, C, a, b, put, o = {}) {
         if (s < a || s >= b) continue;
         const w = wurf(s, d);
         const g = C.sy * (0.88 + 0.24 * w);
-        put(art, d + (w - 0.5) * 0.5, s, w * 6.3, [g, g * (0.94 + 0.12 * wurf(d, s)), g], farbe, 0);
+        const form = w >= (C.laub ?? 1) ? 'obstWinter' : art;
+        put(form, d + (w - 0.5) * 0.5, s, w * 6.3, [g, g * (0.94 + 0.12 * wurf(d, s)), g], farbe, 0);
       }
     }
   } else if (!C.vorn) {
