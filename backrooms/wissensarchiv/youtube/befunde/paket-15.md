@@ -136,7 +136,7 @@ Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Flo
 - [Gag] 3:50:00 – „Adam, ich will ein Kind von dir“ – „Dann musst du über die Grenze fahren.“
 - [Fakt] 3:51:43 – Adam spielt momentan keine Computerspiele; isst bei Imbissen zuerst die vegetarischen Sachen.
 - [Fakt] 3:52:06 – Adam ist mit ca. 15 von zu Hause ausgezogen („Tradition in meiner Familie, jung auszuziehen“) [kein Gag: Familie].
-- [Fakt] 3:52:30 – Wirst du dir mal eine Glatze schneiden? „Ich glaube nicht, haben diverse Personen was gegen.“ Er sähe dann aus wie ein Kinderclown.
+- [Fakt] 3:52:30 – Wirst du dir mal eine Glatze schneiden? „Ich glaube nicht, haben diverse Personen was gegen.“ Gleich danach wird aus dem Chat vorgelesen: „Hinter dir ist ein Kinderclown. Siehst du ihn?“
 - [Gag] 3:52:39 – „Was ist das Erfolgsgeheimnis?“ – „Ich habe kein Erfolgsgeheimnis, deswegen sind wir immer noch nur 300 – wir sind ein schmutziger (kleiner) Kreis.“
 - [Gag] 3:53:51 – „Ich bin ein Integrator, integriere nicht nur Flüchtlinge, sondern euch auch als Guide.“
 - [Brunnen] 3:55:06 – Erklärung BrunnenTV: „Wir hatten vor ein paar Monaten diese Zeit, dass ich einen Brunnen mit einer komischen creepy Stimme kommentiere; man sieht dabei nicht mich, sondern nur den Brunnen“; Ausschnitte wurden von Usern auf YouTube in einen eigenen Kanal hochgeladen.

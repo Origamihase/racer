@@ -270,12 +270,12 @@ Bei den Körpermaßen widersprechen sich die Quellen. 2017 sagt Adam „1 Meter 
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1186 · über Hagrid, laut Buch 3,51 Meter groß: „Er ist doch einen kleinen Ticken größer als ich.“
 
 ### Haare, Cap, Bart und blaue Augen
-Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht, weil er dann aussehe „wie ein Kinderclown“. Ab etwa 2023 trägt er fast immer eine Cap, die auch sein Erkennungszeichen ist. Den Bart lässt er mal stehen und mal nicht. Gern betont er seine „strahlend blauen Augen“.
+Seit 2015 verliert Adam Haare („meine drei Haare“). Eine Glatze will er nicht, denn „da haben diverse Personen was gegen“. Ab etwa 2023 trägt er fast immer eine Cap, die auch sein Erkennungszeichen ist. Den Bart lässt er mal stehen und mal nicht. Gern betont er seine „strahlend blauen Augen“.
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2854 · frisch rasiert, damit er „nicht ganz wie ein Urmensch“ aussieht
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5006 · offenbar Adam über seinen Bartwuchs: „wenn ich mir ein Vollbart wachsen lassen würde wie Tino, da würde hier immer sowas fehlen“ (Tino ist der Kameramann in Erfurt)
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=8608 · verliert seit zwei Jahren Haare: „meine drei Haare“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=9979 · Kapstadt, Sturmfrisur: „ich werde so am montag in deutschland landen“, und als der Chat weiter lästert: „die Frisur ist doch in Ordnung, was willst du denn? Es ist halt Sturm“ (2:59:00)
-- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=13950 · keine Glatze: „ich sehe dann aus wie ein Kinderclown“
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=13950 · ob er sich mal eine Glatze schneidet: „Ich glaub nicht. Da haben diverse Personen was gegen.“
 - 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=876 · Zuschauerin schaut „zu 90 Prozent wegen Adams Augen“
 - 2022-11-06 · https://youtu.be/v5Zmh-mwekU?t=157 · „der Einzige mit blauen Augen im Umkreis von 3 Kilometern“
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1038 · Friseur wegen „dem Paar Haaren“, trägt Cap
@@ -748,7 +748,7 @@ Das ist die durchgängigste Aussage über Adam: Er trinkt (fast) keinen Alkohol,
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=14959 · Ausnahme zum Ausklang in Gifhorn: „Cola mit Sprite, mit Feigling“, Urteil: „schmeckt das lecker“
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=9371 · zur Einladung auf ein polnisches Bier: „Ich bin ja nicht so ein Biertrinker, aber vielleicht finden wir das.“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=6918 · alle wollen, dass er in Polen Wodka trinkt **[nicht fürs Spiel: Stream aus Oświęcim]**
-- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=3063 · „ich interessiere mich nicht für Alkohol“, lieber Erste-Klasse-Zugtickets
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=3063 · kauft keinen Alkohol und fährt dafür erster Klasse: „Ich investiere immer das Alkoholgeld in Zugtickets.“
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=718 · höchstens „ein Fruchtbier mit Flavor“, in Zürich deshalb etwas mit Erdbeere
 - 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1055 · Nikotinbeutel: „noch nie etwas so sehr abgelehnt“
 - 2023-04-11 · https://youtu.be/7egdG4gxRYs?t=2341 · „ich muss wirklich nicht trinken oder kiffen, um in diese Stimmung reinzukommen“

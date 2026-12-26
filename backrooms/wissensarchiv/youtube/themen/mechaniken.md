@@ -1203,7 +1203,7 @@ Adam baut die Werbung gern in Gags ein (Gedankenlese-Trick, „Holy-Booster eing
 - **Adams Island:** eine Insel in Neuseeland für „80 Milliarden“ · 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=8728
 - **Spendenhochtreiber:** 50 € für Ravensburg · 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9889
 - **Keine Stunts nach Alkohol:** aus Versicherungsgründen · 2017-05-25 · https://youtu.be/-G9wmvZePkU?t=757
-- **Ampel-Wette:** Rotphase für 2 € · 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=10952
+- **Durchsage an der Ampel:** „Für jede 2 Euro verlängert sich die Rotphase der Ampel um 5 Minuten.“ · 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=10952
 - **Anonymitäts-Trick:** Spender 1/2 · 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=9638
 - **Fake-5000:** angebliche Riesenspende · 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=11255
 - **Arrestzelle Gifhorn:** Spenden aus der Zelle · 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3109

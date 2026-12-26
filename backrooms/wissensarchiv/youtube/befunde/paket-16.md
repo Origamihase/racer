@@ -330,7 +330,7 @@ Kurzinhalt: Ungeschnittener Abend-Spaziergang (Teil des „Trollstreams“, in d
 - [Fakt] 34:48–49:32 – Lange Gespräche über Politik, Rechts/Links, Medien, Anschläge, Twitter-Blocks. [kein Gag: Politik]
 - [Fakt] 40:35 – Adam moderierte die Sendung „Netzprediger“ auf Massengeschmack (die Untertitel hören „netz träger“); eine Doku stellte zwei seiner Gäste in falsches Licht, Bekannte schrieben ihn deshalb an. [kein Gag]
 - [Ort] 49:37 – Kiosk (vermutlich „HashtagKiosk“-artig): Getränkeregal-Beschreibung „für die, die den Tab woanders haben“: Durstlöscher (Banane 8 %, Kirsche 4 %), Krombacher, Herrenhäuser, Jever, Monster; Adam ist von Durstlöscher „angefixt“.
-- [Fakt] 51:03 – Adam: „ich interessiere mich nicht für Alkohol“; Geld lieber für Erste-Klasse-Zugtickets; im Club in Frankfurt verzichtet er auf das 8-Euro-Getränk.
+- [Fakt] 51:03 – Adam: „Ich investiere immer das Alkoholgeld in Zugtickets. Das ist immer so meine Rechtfertigung für teure Erste-Klasse-Fahrten im Zug.“ Im Club in Frankfurt verzichtet er auf das 8-Euro-Getränk.
 - [Gag] 52:29 – Keine Quittung am Kiosk; „ich schreibe meine eigene Quittung … wenn das Finanzamt Frankfurt fragt, zeige ich den Videoausschnitt“ (53:31).
 - [Fakt] 55:10 – Trollstream-Konzept: 20–25 Einzelsachen vorab gedreht, „alle heute eingeblendet“, und behauptet, es sei live; „500 Kilometer gefahren für zehn Sekunden“.
 - [Gag] 55:56 – Schild „Schule ohne Rassismus“-Anekdote aus seinen Touren. [kein Gag]
