@@ -1,7 +1,7 @@
 // Mehr Chat aus dem Wissensarchiv (der Besitzer, 08.12.2026: „Sorge für noch mehr Zeilen, die der Chat schreiben kann.
 // Es sollten ungefähr 5000 werden. Achte natürlich nicht nur auf die Quantität, sondern auch auf die Qualität!“).
 // Jede Zeile hängt an einem belegten Moment von SkylineTV LIVE (YouTube, Twitch-Clips, Wiki) und wurde einzeln gegen
-// ihre Quelle geprüft; die Quelle jeder Zeile steht im Wissensarchiv unter pruefung/chat-5000/quellen.md. Mini Adam
+// ihre Quelle geprüft. Die Belege für die nach der zweiten Lesung berichtigten Sätze stehen direkt dabei. Mini Adam
 // schreibt nie im Chat: Was Adam gesagt hat, zitiert ein Zuschauer in „…“.
 //
 // CHAT_MEHR kommt zu den Töpfen gleichen Namens in data.js CHAT dazu (dort angehängt). Stichworte am Anfang einer
@@ -246,7 +246,7 @@ export const CHAT_MEHR = {
     'Bungee-Sprung? Adam 2023: „… ich drück mich auch, deswegen suche ich andere Leute dafür.“ 😅',
     'Adam liebt Schneekugeln. Nehmen nur leider so viel Platz weg ❄️',
     'Die SkylineTV-LIVE-Münze hat den Wert 0 Cent. Also unbezahlbar 🪙',
-    'Musicals sind nichts für Adam, „weil ich nicht will, dass sie singen“ 🎭',
+    'Warum keine Oper, Adam? „weil ich nicht will, dass die singen“ 🎭', // belegt: xno3XUE_zvc (Hannover 12.07.2018) 30:20
     'Fußball? Eine Stunde drüber reden, danach fußballfreie Zone ⚽',
     'Wie Adam sagt: „ich mag eher einmal alleine eskalieren“ 🕺',
     '[ort] Adam-Fakt: „Ich liebe Glücksräder.“ 🎡',
@@ -260,7 +260,7 @@ export const CHAT_MEHR = {
     '[laden] Ladepause = Snackpause. „300 Kilogramm Gummibärchen ist eigentlich meine Tagesdosis.“ 😂',
     '„ich könnte jederzeit aufhören – oh nein, versehentlich zwei genommen“ 🍬',
     'Himbeere und Zimt. Wann kommt die SkylineTV-Live-Eisdiele? 🍦',
-    'Jeden Tag eine andere Variante von Mülltüten-Knoten. Adam hat Hobbys 😂',
+    'Adam, deine Schnürsenkel! „Ich mache übrigens einen sehr günstigen Knoten“ 👟', // belegt: yrzjiFv1ucU (Elend 28.12.2017) 56:50
     'Adam verliert angeblich immer ungefähr 10 % seines Geldes. Fliegt einfach weg 💸',
     'Wie heißt Adams Zweitkanal heute? Naschkatze 3000? 😂',
     '„Wo Licht ist, ist auch ein Energiekonzern.“ Adam, der Philosoph 💡',
@@ -308,7 +308,7 @@ export const CHAT_MEHR = {
     '„Ich frage mich wirklich, wann sind meine Zuschauer so jung geworden“ 👶',
     '[netz] 280 € im Monat zahlt Adam fürs Datenvolumen. Das stabile Bild ist bezahlt 😅',
     '[laden] Lange Ladepause? Perfekt für Adams Idee: All you can eat im Stream 🍽️',
-    'Adam liebt es ja, wenn „der Fokus von mir weg gelenkt wird“. Bitte, Mini Adam 😏',
+    'Adam als Kameramann? „da bin ich immer für zu haben.“ 🎥', // belegt: yrzjiFv1ucU (Elend 28.12.2017) 7:41
     '„Je hässlicher, desto lustiger, auch für den Chat“ 😂',
     '„412 Euro für einen Gag ist der teuerste, aber ist auch der lustigste.“',
     'Große Hunde sind Adams Ding: „ich mag doch große Hunde“ 🐕',
@@ -1287,7 +1287,7 @@ export const CHAT_MEHR = {
     '[durchsage] Der Boden ist Lava! Und bitte mit Countdown: „sonst gildet das nicht“ 🔥',
     '[studio] Sprachstudio stottert? „Jedes Ähm ist individuell, ich habe da nichts gedoppelt“ 😂',
     '[durchsage] Warum jede Durchsage mit „Achtung“ beginnt? Die alte Box verschluckte die erste Silbe 🔊',
-    '[steht] Ampelwette wie 2018: für zwei Euro verlängert sich die Rotphase 🚦',
+    '[steht] „Für jede 2 Euro verlängert sich die Rotphase der Ampel um 5 Minuten.“ 🚦', // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 3:02:32
     '[ziel] „Die Leute schreien wieder nach Brunnen“ – Greifswald 2018, gilt bis heute ⛲',
     '[durchsage] „Diesen Satz habe ich nie so eingesprochen, er wurde synthetisch erzeugt“ 🤖',
     '[offen] Bieten wie 2017, im Bemerkungsfeld: „Stadt, Leerzeichen und dann irgendeine Stadt nach der Wahl“ 😅',
@@ -2075,7 +2075,7 @@ export const CHAT_MEHR = {
     '„Wenn bei der Handfläche der Daumen rechts ist, ist die Hand links.“ Erklärt einiges 🤔',
     '„Komplett auf falschen Spuren, aber es hat keiner gemerkt“. Diesmal schon 😅',
     'Für die falsche Seite gibt\'s keine Blitzer. Dafür Gegenverkehr 😬',
-    'Führerschein-Test mit Chat-Ansagen links/rechts. Merkt man 😂',
+    '„Der große SkylineTV-Führerscheintest.“ Heute mit Gegenverkehr 😬', // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:32:17
     '„Ich bin bekannt für lustige Geschichten, bei denen keiner lacht.“ Wie diese hier 😬',
     'Frontal! „Das ist doch zum Spaß. Warum rammt ihr mich so?“ 💥',
   ],
@@ -2602,7 +2602,7 @@ export const CHAT_MEHR = {
     'Angekommen! Alles „reinste Recherche, das mache ich nicht zum Vergnügen“ 😎',
     '„Diesen Moment möchte ich historisch festhalten.“ 📸',
     'Wir sind da! Adams Satz, abgeschaut bei einem alten Kumpel nach langer Nacht 😄',
-    'Ist das hier ein Brunnen? Greifswald 2018: „Das ist nur Boden“ 😅',
+    '„Oh, ist das hier ein Brunnen?“ Wie in Greifswald 2018 ⛲', // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:12:27
     'Ziel erreicht! „Ist ja gut, ist ja gut, wir machen den Brunnen.“ ⛲',
     'Gleich kommt die BrunnenTV-Stimme. „Das gehört dazu“ 😂',
     'Megafon raus und die Ankunft verkünden! 📢',
@@ -3164,7 +3164,7 @@ export const CHAT_MEHR = {
     '„Ich versteh gar nicht, was die meinen“ … doch, tun wir 😂',
     'Ravensburg-Rekord: eine Stunde zu spät. Wollen wir das toppen? 😴',
     '„Nur 5 km/h, wenn wir Kameramann dabei haben“? Der ist doch gar nicht da 😂',
-    'Wer 70 € gezahlt hat, darf meckern, sagt Adam. Ich mecker auch so 😤',
+    '„Sagt jemand, der 70 Euro für eine Kutschfahrt gezahlt hat“ 🐴 War die schneller?', // belegt: yrzjiFv1ucU (Elend 28.12.2017) 7:49
     '[faehrt] Schilder gelten pro Person. Mini Adam plus Chat, also doppelt so schnell 🏎️',
     '„Nicht hupen, ich überlege noch.“ Wir hupen trotzdem 📯',
     '„Es ist immer die doppelte Fahrzeit.“ Muss aber nicht 😤',
@@ -3483,7 +3483,7 @@ export const CHAT_MEHR = {
     'Held des Tages! 🦸',
     'Danke! Bei Chris rief das Sprachstudio „Alter!“ in Adams Ohr, „von der hintersten Studio-Ecke“ 😂',
     '[rechtsverkehr] „Ich muss rechts ranfahren.“ Bei jeder Spende, wie immer 😂',
-    'Bloß nicht wie 2018 vorlesen: „728 Euro“, dabei waren\'s 7,28 € 😂',
+    'Danke! Bei 28,11 Euro muss ich immer an Greifswald denken 🚗', // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:58:25
     'James, schreib mit! 📒',
     '„Oh Gott oh Gott oh Gott“, so klang Adam bei 1000 € 😂',
     '„1500 € – oder wie man in der Schweiz sagt: halber Tageslohn.“ 😂',

@@ -81,6 +81,27 @@ const sek = (t) => (t ? String(t).split(':').reduce((a, x) => a * 60 + +x, 0) : 
 // YouTube: Ort und Streamtag je Video; ein Video über eine Reise nennt sie je Abschnitt (stream_teile: ab Sekunde, Tag, Orte)
 const videos = JSON.parse(lies('youtube/videos.json'));
 const { videos: mehr, eintraege } = JSON.parse(lies('youtube/eintraege.json'));
+// Zweite Lesung des Archivs. Auch kurze Zitate und Zahlen mit der angegebenen Stelle abgleichen.
+// Bei einer späteren Berichtigung kann gerade das alte Zitat ganz aus der allgemeinen Suche fallen.
+{
+  const chat = readFileSync(new URL('../src/data-chat.js', import.meta.url), 'utf8');
+  const belege = chat.split('\n').filter((s) => s.includes('// belegt: '));
+  ok(belege.length >= 8, 'die Belege der zweiten Lesung fehlen');
+  for (const zeile of belege) {
+    const m = /'(.+)', \/\/ belegt: ([\w-]{11}) \((.+) (\d\d)\.(\d\d)\.(\d{4})\) ([\d:]+)$/.exec(zeile);
+    ok(m, 'unlesbarer Beleg ' + zeile);
+    if (!m) continue;
+    const [, text, id, ort, tag, monat, jahr, zeit] = m;
+    const v = videos[id];
+    const quelle = eintraege.find((e) => e.id === id && sek(e.t) === sek(zeit) && !e.kein_gag);
+    ok(v?.stream === [jahr, monat, tag].join('-') && v.ort?.includes(ort) && quelle, 'Beleg prüfen ' + zeile);
+    if (!quelle) continue;
+    const stellen = [...text.matchAll(/„([^“]+)“|(\d+(?:,\d+)? Euro)/g)];
+    ok(stellen.length > 0, 'Zitat oder Betrag fehlt ' + zeile);
+    for (const [, zitat, betrag] of stellen) ok(quelle.text.includes(zitat || betrag), 'Wortlaut oder Betrag prüfen ' + zeile);
+  }
+}
+
 const orte = new Set();
 for (const e of eintraege) {
   const v = videos[e.id];

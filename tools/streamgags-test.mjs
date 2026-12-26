@@ -215,6 +215,28 @@ function fakeGame(secs, { gate = true } = {}) {
 // --- 2. Bezahlschranke: sie hält niemanden auf, ist selten, und der Chat zahlt -------------------------------------
 {
   const town = (s0) => ({ kind: 'stadt', place: 165, s0, s1: s0 + 500 });
+  // Wenn die Sperrfrist erst kurz vor einem Ort endet, ist ein Mitfahrer womöglich schon unter dem Arm.
+  // Entfernungen der Lkw-Front aus der Fahrt nach Wolfsburg (mitverkehr, Keim 3, 95 m Vorsprung, Wunsch 90).
+  for (const [luft, kmh, los, zu] of [[4.15, 50.2, true, false], [-5.63, 49.8, true, false], [27.95, 55.3, true, false],
+    [60.68, 61.6, true, true], [-19.44, 50, true, true], [4.15, 50.2, false, false], [60.68, 61.6, false, false]]) {
+    const sec = town(1000);
+    const s = schrankeOf(sec).s;
+    const g = fakeGame([sec]);
+    const lkw = { weg: true, s: s - luft - 16.5 / 2, len: 16.5, speed: kmh / 3.6, f: { s0: 3 } };
+    g.traffic = { cars: [lkw] };
+    g.t = g.gags.gateT;
+    g.player.s = s - 236;
+    g.player.speed = 63 / 3.6;
+    let lose = 0;
+    g.gags.rnd = () => { lose++; return los ? GATE.play - Number.EPSILON : GATE.play; };
+    g.gags.updateGate();
+    const fall = `Lkw ${luft} m vor dem Arm bei ${kmh} km/h, Los ${los}`;
+    ok((g.gates.get(sec) === 0) === zu && !!g.gags.gate === zu, `${fall}: Schranke soll ${zu ? 'schließen' : 'offen bleiben'}`);
+    // Der Lkw ist durch. Am selben Ort kein zweiter Versuch und nach ausgelassenem Gag keine neue Sperrfrist.
+    g.traffic.cars.length = 0;
+    g.gags.updateGate();
+    ok(lose === 1 && g.gags.gatesSeen.size === 1 && !!g.gags.gate === zu && g.gags.gateT === g.t + (zu ? GATE.gap : 0), `${fall}: Los, Sperrfrist oder Wiederholung falsch`);
+  }
   let played = 0;
   let worst = Infinity;
   for (const [v0, acc] of [[3, 0], [8, 0], [14, 0], [25, 0], [40, 0], [75, 0], [4, 6], [10, 9], [0, 4]]) {
@@ -222,6 +244,10 @@ function fakeGame(secs, { gate = true } = {}) {
       const sec = town(3000);
       const g = fakeGame([sec]);
       g.gags.reset(seed);
+      // Für jedes Tempo alle zwölf Lose gleichmäßig verteilen. Verschobene Zufallsfolgen ließen
+      // teilweise nur 57 von 108 Anfahrten übrig. Die Fahrt durch 40 Orte unten lost frei aus.
+      const chance = g.gags.chance.bind(g.gags);
+      g.gags.chance = (p) => p === GATE.play ? (seed - 1) / 12 < p : chance(p);
       g.t = 60;
       g.player.speed = v0;
       g.player.s = sec.s0 + SCHRANKE.u - 2000;
@@ -238,6 +264,7 @@ function fakeGame(secs, { gate = true } = {}) {
           tAt = g.t;
         }
       }
+      ok(g.gates.has(sec) === (seed <= 9), `Tempo ${v0} m/s, Saat ${seed}: falsche Auslosung`);
       if (!g.gates.has(sec)) continue;
       played++;
       ok(kAt === 1, `Tempo ${v0} m/s (+${acc} m/s²), Saat ${seed}: Schranke bei der Ankunft ${kAt.toFixed(2)} offen`);
@@ -250,7 +277,7 @@ function fakeGame(secs, { gate = true } = {}) {
       ok(/Bezahlschranke – Schranke auf!/.test(g.donations[0].line) && g.donations[0].line.includes(g.donations[0].name), `James: ${g.donations[0].line}`);
     }
   }
-  ok(played > 60, `Schranke nur ${played}× gespielt`);
+  ok(played === 81, `Schranke ${played}× statt 81× gespielt`);
   ok(worst > 2.5, `Schranke ist nur ${worst.toFixed(2)} s vor dem Wagen ganz offen`);
   // selten: höchstens eine je GATE.gap Sekunden, nie in den ersten GATE.first Sekunden; ohne world.gate gibt es keine
   {
