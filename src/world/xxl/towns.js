@@ -430,6 +430,7 @@ export class Towns {
     this.root.add(group);
     it.plan = plan;
     it.group = group;
+    this.raten.netze?.vormerken(group, it.sec.s0);
   }
 
   /** Je Ort nur einmal im Stream. Beim Neuaufbau derselben Strecke bleibt das Stück am Platz. */
