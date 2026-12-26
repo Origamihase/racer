@@ -16,7 +16,9 @@
 //    Und einmal, ohne dass je Zeit zum Bauen bleibt: Auch dann steht es rechtzeitig da.
 // 3. Dasselbe Bauwerk noch einmal, am Stück und in Raten: Es zieht gleich oft Zufall, die Folge des Spiels verschiebt sich
 //    nicht. Wer mitten im Bau abräumt, räumt alles ab, und gebaut wird daran nichts mehr.
-import { makeWorld, ziele } from './lib/xxlwelt.mjs';
+import { leereForm } from '../src/world/kit/shapes.js';
+import { Fernnetze } from '../src/world/xxl/fernnetze.js';
+import { makeWorld, ziele, THREE } from './lib/xxlwelt.mjs';
 import { Raten, NAH, RATE_MS } from '../src/world/xxl/raten.js';
 
 let checks = 0;
@@ -26,6 +28,141 @@ const ok = (c, msg) => {
   if (c) return;
   if (++fails <= 20) console.error('FEHLER: ' + msg);
 };
+
+// Der erste Blick auf die Ausfahrt bei Erlensee lud 18 Geometrien in einem Bild. Auf dem Weg nach Uelzen
+// kamen beide Arten Pflaster im selben Bild wie die Ortstafel. Den Strom der Netze mit echten Schichten prüfen.
+{
+  const f = new Fernnetze();
+  const szene = new THREE.Group();
+  const geladen = [];
+  const renderer = { initTexture: (t) => geladen.push(t) };
+  const bild = (s = 0, fest = false) => f.bild(renderer, s, fest);
+  const baue = () => {
+    const g = new THREE.Group();
+    szene.add(g);
+    const geo = leereForm();
+    for (let i = 0; i < 13; i++) {
+      const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: i < 2 ? new THREE.Texture() : null }));
+      o.layers.enable(2);
+      g.add(o);
+    }
+    const aus = new THREE.Mesh(geo, new THREE.MeshBasicMaterial());
+    aus.visible = false;
+    g.add(aus);
+    return g;
+  };
+  const alle = (g) => g.children.filter((o) => o.layers.mask === 5).length;
+  const start = baue();
+  f.vormerken(start, 1800);
+  bild();
+  ok(alle(start) === 13, 'beim Start fehlt die Ferne');
+  const a = baue(), b = baue();
+  b.visible = false;
+  // Zwei Beläge aus verschiedenen Orten teilen sich die Textur. Eine im Spiel ausgeblendete
+  // Schicht darf durch das Freigeben der anderen Netze nicht sichtbar werden.
+  b.children[1].material.map = a.children[0].material.map;
+  const gesperrt = new THREE.Mesh(leereForm(), new THREE.MeshBasicMaterial());
+  gesperrt.layers.disableAll();
+  a.children[3].add(gesperrt);
+  f.vormerken(a, NAH + 250);
+  f.vormerken(b, NAH + 200);
+  let gezeigt = 0;
+  for (let k = 0; k < 15; k++) {
+    const n = geladen.length;
+    bild(k);
+    const z = alle(a) + alle(b);
+    ok(z >= gezeigt && z - gezeigt <= 3 && geladen.length - n <= 1, 'zu viel auf einmal in Bild ' + k);
+    ok(!gesperrt.layers.mask, 'Gesperrte Schicht freigegeben');
+    if (!k) ok(z === 0 && !geladen.length, 'im Bild der Ortstafel kommen auch die neuen Netze');
+    for (const g of [a, b]) {
+      ok(!g.children.at(-1).visible && g.children.at(-1).layers.mask === 1 && g.visible === (g === a), 'Sichtbarkeit verändert');
+      for (const o of g.children.slice(0, 2)) ok(!o.layers.mask || geladen.includes(o.material.map), 'Pflaster ohne Textur');
+    }
+    gezeigt = z;
+  }
+  ok(gezeigt === 26 && geladen.length === 3 && new Set(geladen).size === 3, 'Ort nicht ganz da oder Textur doppelt geladen');
+  // Die 300-m-Bake erreicht die Grenze, während der Knoten noch in der Schlange steht.
+  // Auch wenn das Bild seine drei Plätze schon verbraucht hat, darf sie jetzt nicht mehr fehlen.
+  f.reset();
+  bild();
+  const knoten = baue();
+  knoten.children[0].material.map = knoten.children[1].material.map = null;
+  const bake = knoten.children[11];
+  bake.userData.netzAb = NAH + 2;
+  f.vormerken(knoten, NAH + 302);
+  bild(1);
+  ok(!bake.layers.mask, 'Die noch ferne Bake wartet nicht');
+  bild(2);
+  ok(bake.layers.mask === 5 && !knoten.children[10].layers.mask, 'Die vorderste Bake wartet im Nahbereich auf den Knoten');
+  f.reset();
+  ok(alle(knoten) === 13, 'Die übrigen Netze des Knotens kommen beim Reset nicht zurück');
+  for (const fall of ['nah', 'Sprung', 'fest', 'Abbau', 'Reset']) {
+    f.reset();
+    bild();
+    const c = baue();
+    f.vormerken(c, fall === 'nah' ? NAH + 3 : NAH + 220);
+    bild(1);
+    ok(!alle(c), fall + ' beginnt nicht verteilt');
+    if (fall === 'Abbau') szene.remove(c);
+    if (fall === 'Reset') f.reset();
+    bild(fall === 'Sprung' ? 100 : 4, fall === 'fest');
+    ok(alle(c) === 13 && geladen.length === 3, fall + ' lässt ein Netz aus oder lädt noch eine Textur');
+  }
+}
+
+// Eine zunächst ferne Art taucht noch im selben oder erst im nächsten Bild
+// auch am Straßenrand auf. Den Nahbereich einschließlich Schatten sofort zeigen.
+{
+  const { PROP, PropSet, addProp } = await import('../src/world/xxl/forest.js');
+  const baum = (s) => {
+    const liste = [];
+    addProp(liste, PROP.bucheWinter, 6, s, 1, 1, 1, 0, 0xffffff);
+    return liste;
+  };
+  for (const naechstes of [false, true]) {
+    const f = new Fernnetze();
+    const szene = new THREE.Group();
+    const p = new PropSet(szene);
+    f.bild(null, 0, false);
+    const davor = new THREE.Group();
+    szene.add(davor);
+    for (let n = 0; n < 6; n++) davor.add(new THREE.Mesh(leereForm(), new THREE.MeshBasicMaterial()));
+    f.vormerken(davor, NAH + 100);
+    p.fill([baum(NAH + 350)], 0, f);
+    const m = p.meshes[PROP.bucheWinter];
+    const maske = m.layers.mask;
+    if (naechstes) f.bild(null, 0, false);
+    ok(f.wartet(m) && (!naechstes || !m.layers.mask), 'Die ferne Buche wartet nicht');
+    p.fill([baum(NAH + 350), baum(21)], 0, f);
+    f.bild(null, 0, false);
+    ok(m.layers.mask === maske && maske && !f.wartet(m), 'Die nahe Buche oder ihr Schatten fehlt');
+  }
+}
+
+// Auch am Autobahnrand kann dasselbe Haus im nächsten Abschnitt ein zweites Mal
+// stehen. Die Plätze werden beim Bauen einzeln belegt und erst danach zusammengelegt.
+{
+  const { Scenery, SEG } = await import('../src/world/scenery.js');
+  const fern = Math.ceil(NAH / SEG) + 4;
+  for (const naechstes of [false, true]) {
+    const szene = new THREE.Group();
+    const rand = new Scenery(szene);
+    const f = rand.netze = new Fernnetze();
+    f.bild(null, 0, false);
+    rand.planFields = () => [];
+    rand.dorfAuf = (k) => k === fern || k === 0;
+    rand.baueDorf = (k, seite, br, rnd, put) => put('fachwerkhof', seite * 32, 0, -k * SEG - 20, 1, 0, 0xffffff);
+    rand.buildSlot(0, fern);
+    const haus = rand.inst.fachwerkhof.mesh;
+    const maske = haus.layers.mask;
+    if (naechstes) f.bild(null, 0, false);
+    ok(f.wartet(haus) && (!naechstes || !haus.layers.mask), 'Fachwerkhof in der Ferne wartet nicht');
+    rand.buildSlot(1, 0);
+    rand.pack();
+    f.bild(null, 0, false);
+    ok(haus.count === 4 && haus.layers.mask === maske && maske && !f.wartet(haus), 'Fachwerkhof oder Schatten am Straßenrand fehlt');
+  }
+}
 
 // --- 1. Raten mit gestellter Uhr -------------------------------------------------------------------------------------
 {
@@ -191,11 +328,22 @@ const KEIM = 12;
 const KM = 40;
 /** Zählt auf einer Fahrt, was nicht sein darf. */
 function mitzaehlen() {
-  const n = { bilder: 0, teile: 0, amOrt: 0, eilig: 0, wartend: 0, mehrere: 0, zuSehen: 0, loch: 0, naheOffen: 0, mitLoch: 0 };
+  const n = { bilder: 0, teile: 0, amOrt: 0, eilig: 0, wartend: 0, mehrere: 0, zuSehen: 0, loch: 0, naheOffen: 0, mitLoch: 0, baken: 0, fehlt: 0 };
   const nahe = new Set();
+  const renderer = { initTexture() {} };
   const jeBild = (W, arten, teile, amOrt) => {
     n.bilder++;
     const { s } = W.p;
+    // Die erste Bake steht 300 m vor der Gabelung und kommt schon vor ihr in den Nahbereich.
+    W.xxl.raten.netze.bild(renderer, s, false);
+    for (const it of W.xxl.junctions.items.values()) {
+      if (it.type !== 'exit') continue;
+      for (const m of it.group.children) {
+        if (!m.userData.shared || it.link.s - m.position.z - s > NAH) continue;
+        n.baken++;
+        if (!m.layers.mask) n.fehlt++;
+      }
+    }
     const loecher = new Set([...arten.Flussbrücke.holes, ...arten.Uferfluss.holes].map((h) => h.it));
     let eilig = false;
     for (const quelle of Object.values(arten)) {
@@ -252,6 +400,7 @@ ok(!n.mehrere, `${n.mehrere} Bilder bauten mehr als einen Teil, obwohl die Zeit 
 // (am Anfang der Fahrt steht einiges schon nah; unterwegs muss die Ferne reichen, sonst stockt es eben dort, wo es eilt)
 ok(n.eilig < n.teile / 3, `${n.eilig} von ${n.teile} Teilen kamen erst, als es eilte: In der Ferne wird zu wenig gebaut`);
 for (const [wie, m] of [['mit einem Teil je Bild', n], ['ohne Zeit zum Bauen', nie.n]]) {
+  ok(m.baken > 0 && !m.fehlt, `${wie}: ${m.fehlt} von ${m.baken} nahen Ausfahrtbaken fehlen`);
   ok(!m.zuSehen, `${wie}: ${m.zuSehen}-mal war ein halb gebautes Bauwerk zu sehen`);
   ok(!m.loch, `${wie}: ${m.loch}-mal hatte der Boden schon ein Loch, bevor der Fluss darin stand`);
   ok(!m.naheOffen, `${wie}: ${m.naheOffen}-mal stand ein Bauwerk näher als ${NAH} m noch nicht ganz da`);

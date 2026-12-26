@@ -420,12 +420,15 @@ export class Junctions {
         const n = 3 - i;
         const m = new THREE.Mesh(beaconGeo(n), this.beaconMats[n - 1]);
         m.userData.shared = true;
+        m.userData.netzAb = link.s - d; // bis zu 300 m vor dem Rest des Knotens
         m.position.set(BEACON_X, 0, d);
         m.frustumCulled = false;
         m.castShadow = true;
         g.add(m);
       });
     }
+    // Beim Einfädeln liegt auch die Planke mit ihrem Endpfosten vor der Spitze.
+    this.world.raten?.netze?.vormerken(g, type === 'merge' ? link.s - RAIL_U - 1 : link.s);
     return { frame, group: g, link, type };
   }
 

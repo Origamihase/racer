@@ -259,6 +259,9 @@ function spiegelnDerStrasse(cockpitOn) {
 export function renderFrame(cockpitOn) {
   const { renderer, scene, camera } = m;
   frameNo++;
+  // Nur die laufende Welt hat einen Bauplan. Ein Bild kann auch ohne Landschaft entstehen.
+  const raten = m.xxl?.raten;
+  raten?.netze.bild(renderer, m.xxl.s, raten.ms === Infinity);
   // neue Bilder von Mittelbildschirm und OMI auf die Grafikkarte, bevor der erste Durchgang beginnt
   flushLiveCanvases(renderer);
   // Verkehr: weit vom Auge des Bilds die Fernform (models/fernform.js), für alle Durchgänge dieses Bilds dieselbe

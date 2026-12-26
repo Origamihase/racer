@@ -41,6 +41,7 @@ import { bautenRaten } from '../kit/dorfbauten.js';
 import { Junctions, SPERRE, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
 import { Raten } from './raten.js';
+import { Fernnetze } from './fernnetze.js';
 import { onAnschluss } from './anschlussplan.js';
 import { Signs } from './signs.js';
 import { tableAt, tableS } from './signplan.js';
@@ -102,6 +103,7 @@ export class XxlWorld {
     this.mats = new RoadMaterials();
     // was weit vor dem Wagen entsteht, baut in Raten (Anschlussstellen, Flussbrücken, Flüsse neben der Straße, Orte)
     this.raten = new Raten();
+    this.scenery.netze = this.raten.netze = new Fernnetze();
     // Gegend und Dorf, deren Tiere und Häuser zuletzt gebaut wurden (baueVoraus)
     this.vorausGegend = null;
     this.vorausDorf = null;
@@ -165,6 +167,7 @@ export class XxlWorld {
 
   /** Neue Fahrt ab dem Ort des Knotens start (Standard: Erlensee). */
   reset(start, place) {
+    this.raten.netze.reset();
     for (const p of this.pieces.values()) this.dropPiece(p);
     this.pieces.clear();
     this.towns.reset();
@@ -228,6 +231,7 @@ export class XxlWorld {
    */
   update(s, x, wet, speed = Infinity, time = 0) {
     const T = this.trip;
+    if (!Number.isFinite(speed)) this.raten.netze.reset();
     this.s = s;
     const ev = T.update(s, x, Number.isFinite(speed) ? speed : 0);
     this.events = ev;
@@ -504,7 +508,7 @@ export class XxlWorld {
       // beim Wechsel der Autobahn), bekommen alle übrigen Bäume bitgleich dieselben Matrizen wie vorher. Ein neuer
       // Bezugspunkt verschiebt sie um Rundungsreste der float32-Matrizen (einzelne Pixel an Kanten flackern).
       if (fv.propRef === null || Math.abs(s - fv.propRef) > PROP_REANCHOR) fv.propRef = Math.round(s);
-      fv.props.fill(liste.map((p) => p.props), fv.propRef);
+      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze);
     }
     this.frames.releaseExcept(keep);
   }
@@ -545,6 +549,7 @@ export class XxlWorld {
       fountain.rotation.y = sq.heading;
       group.add(fountain);
     }
+    this.raten.netze.vormerken(group, ch.a);
     return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, fountain };
   }
 
