@@ -71,18 +71,23 @@ material.onBeforeCompile(shader, null);
 const text = shader.fragmentShader;
 const von = text.indexOf('vec3 cwFlaeche = ');
 const muster = rechner(`vec3 k( vec3 diffuseColor ) { ${text.slice(von, text.indexOf('#endif', von)).replaceAll('diffuseColor.rgb', 'diffuseColor')} return diffuseColor; }`, 'k');
+const flecken = rechner(text, 'cwSchneeflecken');
+const weiss = text.match(/const vec3 cwWeiss = vec3\(([^)]+)\)/)[1].split(',').map(Number);
 const ORT = [3.21, 1.13, 7.45];
 /**
  * Ein Bildpunkt auf einer Fläche mit der Normalen n: { farbe, orte: wo er die Karte liest }. karte: ihre vier Kanäle.
  * grad: das Kennzeichen (curve.js formWert), ton: Farbe der Fläche, ort: Ort im Modell mal KORN.
  */
-const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, karte = [0.5, 0.5, 0.5, 0.5] } = {}) => {
+const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, karte = [0.5, 0.5, 0.5, 0.5] } = {}) => {
   const a = normalize(cross(n, Math.abs(n[1]) < 0.9 * Math.hypot(...n) ? [0, 1, 0] : [1, 0, 0]));
   const b = normalize(cross(n, a));
   const orte = [];
   const steht = grad !== FIGUR; // (Menschen und Tiere haben keinen Ort, curve.js WEICH_BEGIN)
   const farbe = muster({
     vCw: [weichheit(formWert(3, grad)), 3, 1, 0],
+    vCwSchnee: schnee,
+    cwWeiss: weiss,
+    cwSchneeflecken: () => flecken({ vCwSchnee: schnee, vCwGerade: ort, uSchneeWeg: 0, uCloudTex: () => karte }),
     cwSteine: (f) => f, // (Ziegel und Backsteine: steine-test)
     vCwOrt: steht ? ort : [0, 0, 0],
     dFdx: () => a.map((v) => (steht ? v * 1e-3 : 0)),
@@ -119,6 +124,15 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
     ['Standbild aus Bronze', STANDBILD, gruen, '1'], ['Mensch in Grün', FIGUR, gruen, '']]) {
     const ist = kanaele(grad, o);
     ok(ist === soll, `${was}: Man sieht darauf die Kanäle „${ist}“ der Karte statt „${soll}“ (1 Korn, 2 Blätter, 3 Zweige)`);
+  }
+  // Bei neutraler Maserung trägt eine Oberseite die volle Schneefarbe.
+  // Nur die Pflanze darf weiß werden, auch wenn eine Jacke denselben Grünton hat.
+  for (const [was, grad, o, bedeckt] of [['Laub', true, {}, true], ['Fichte', NADEL, {}, true],
+    ['Stamm', RINDE, holz, false], ['Bronze', STANDBILD, gruen, false], ['Jacke', FIGUR, gruen, false]]) {
+    const oben = [0, 1, 0];
+    const soll = bedeckt ? weiss : punkt(grad, oben, o).farbe;
+    const ist = punkt(grad, oben, { ...o, schnee: 1 }).farbe;
+    ok(ist.every((v, i) => Math.abs(v - soll[i]) < 1e-6), `${was}: bei Schneedecke ${ist} statt ${soll}`);
   }
   // Jede Fläche von Laub und Nadelbäumen liest die Karte an einem einzigen Ort, das Muster hängt nach unten und ist wenig gezogen
   const D = 1e-3;
