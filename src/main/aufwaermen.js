@@ -139,6 +139,9 @@ export function warmPrograms() {
     m.sky.far.warm(renderer, scene, tesla.root);
     // die Tafeln des Fangbodens (xxl/fangboden.js) rechnen eigene Programme in eigene Ziele
     xxl.fang.warm(renderer);
+    // Die drei kleinen Baken vor der ersten Ausfahrt stehen beim Bau oft schon im Nahbereich.
+    // Die drei Bilder der Streifen (64 × 192) vorab laden, damit sie dann nicht zur Ortstafel dazukommen.
+    for (const mat of xxl.junctions.beaconMats) renderer.initTexture(mat.map);
     renderer.setRenderTarget(m.worldRT);
     renderer.compile(scene, camera);
     // das Rechteck, das Mittelbildschirm und OMI vor jedem Bild in ihre Texturen kopiert (cockpit/livecanvas.js)

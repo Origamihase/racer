@@ -635,8 +635,10 @@ export class Scenery {
     };
     // (feld: gehört auf den Acker; wo der hoch stehen darf, ist schon entschieden)
     const put = (name, x, y, z, scale, rotY, color, sx, sy, sz, feld = false) => {
+      const neu = !this.inst[name];
       const def = this.art(name);
       const n = counts[name] ?? 0;
+      if (neu || (!n && this.netze?.wartet(def.mesh))) this.netze?.vormerken(def.mesh, s0);
       if (n >= def.cap) return false;
       if (!feld && this.keepOut && this.keepOut(x, -z)) return false;
       if (!feld && fields.length && inFields(x, z, 2.5)) return false;
