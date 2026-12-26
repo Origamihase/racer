@@ -15,7 +15,8 @@ import { installDom } from './lib/fakedom.mjs';
 import { rechner, GLSL } from './lib/glsl.mjs';
 
 installDom();
-const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE } = await import('../src/curve.js');
+const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE, DACH, WIESE, STOFFDACH } = await import('../src/curve.js');
+const { Bau } = await import('../src/world/kit/citycore.js');
 const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { createStreetKit } = await import('../src/world/kit/street.js');
 const { createTownKit } = await import('../src/world/kit/town.js');
@@ -134,6 +135,26 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
     const ist = punkt(grad, oben, { ...o, schnee: 1 }).farbe;
     ok(ist.every((v, i) => Math.abs(v - soll[i]) < 1e-6), `${was}: bei Schneedecke ${ist} statt ${soll}`);
   }
+  // Auf dem Dach darf die Taukarte keine roten Löcher hinterlassen. Die Wiese
+  // darunter behält ihre Inseln. Je ein heller und dunkler Punkt derselben Kachel.
+  for (const art of [DACH, STOFFDACH]) {
+    const n = [0.6, 0.8, 0];
+    for (const ton of [[0.59, 0.12, 0.05], [0.24, 0.12, 0.06], [0.11, 0.11, 0.12]]) {
+      const reif = punkt(art, n, { ton, schnee: 0.35, karte: [0.5, 0.5, 0.5, 0.5] }).farbe;
+      ok(reif[0] <= reif[1] && reif[1] <= reif[2], 'Dünne Schneeschicht auf dem Dach ist rosa');
+      for (const g of [0.08, 0.92]) {
+        const farbe = (schnee) => punkt(art, n, { ton, schnee, karte: [0.5, g, 0.5, 0.5] }).farbe;
+        for (const anteil of [0.2, 0.4, 0.6, 0.9, 1]) {
+          const ist = farbe(anteil);
+          const soll = farbe(anteil < 0.3 ? 0 : 1);
+          ok(ist.every((v, i) => Math.abs(v - soll[i]) < 1e-5), `Dach ${art} mit Flecken bei ${anteil * 100} % Schnee`);
+          if (anteil === 1) ok(ist[2] > 1, 'Bei voller Schneedecke bleibt das Dach frei');
+        }
+      }
+    }
+  }
+  const wiese = (g) => punkt(WIESE, [0, 1, 0], { schnee: 0.6, karte: [0.5, g, 0.5, 0.5] }).farbe[2];
+  ok(wiese(0.08) > 1 && wiese(0.92) < 0.5, 'Auf dem Rasen fehlen die Schneeflecken');
   // Jede Fläche von Laub und Nadelbäumen liest die Karte an einem einzigen Ort, das Muster hängt nach unten und ist wenig gezogen
   const D = 1e-3;
   const zeile = [];
@@ -194,6 +215,27 @@ const stueck = (kit, name) => {
   const g = kit.geo(name);
   return ['tint', 'fixed'].flatMap((k) => (g?.[k] ? [...dreiecke(g[k])] : []));
 };
+// Auch die Schindeln am kleinen Ziehbrunnen und beide Streifen der Marktdächer
+// müssen das Signal tragen. Ware, Tuch am Rand und Unterseite bleiben trocken.
+for (const fern of [false, true]) {
+  const b = new Bau({ lod: fern ? 1 : 0 });
+  b.awning(0, 2.5, 3, 1, 0.4, 0xb64c2f);
+  const markise = [...dreiecke(b.F.geometry())];
+  // Der Saum der Markise hat unten eine Rolle. Oben auf den vier Stangen
+  // des Marktstands liegen waagerechte Kappen. Beides gehört nicht zur Plane.
+  const plane = (d, traufe, first) => d.n[1] > 0.8 && d.p.some(p => Math.abs(p[1] - traufe) < 1e-4) && d.p.some(p => Math.abs(p[1] - first) < 1e-4);
+  ok(markise.some(d => plane(d, 2.1, 2.5)) && markise.every(d => plane(d, 2.1, 2.5) === (d.w === STOFFDACH)), 'Markise nur von oben weiß');
+  for (const name of ['fountainWell', 'stallFruit', 'stallFlowers', 'stallBakery']) {
+    const holz = name === 'fountainWell';
+    const g = (holz ? brunnen : strasse).geo(name, fern);
+    const art = holz ? DACH : STOFFDACH;
+    const oben = ['fixed', 'tint'].flatMap(k => g[k] ? [...dreiecke(g[k])] : []);
+    const dach = oben.filter(d => holz ? d.n[1] > 0.8 && d.p.every(p => p[1] >= 2.2) : plane(d, 2.35, 2.75));
+    const markiert = d => Math.abs(d.w - art) < 1e-5;
+    ok(dach.filter(markiert).length >= (holz ? 4 : fern ? 12 : 28), name + ': Dach trägt keinen Schnee');
+    if (!holz) ok(oben.every(d => markiert(d) === dach.includes(d)), name + ': nur die obere Plane darf Schnee tragen');
+  }
+}
 const laubig = (d) => gruenlich(d.c) && (d.w === 1 || Math.abs(d.w - NADEL) < 1e-6);
 {
   const von = [['decid', nah('decid')], ['conifer', nah('conifer')], ['bush', nah('bush')]];

@@ -19,7 +19,7 @@ import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES, COLORS } from '../../models/vehicles.js';
 import { WINTER } from '../xxl/herbstlaub.js';
 import { ohneWurf } from '../../util.js';
-import { NADEL, RINDE } from '../../curve.js';
+import { NADEL, RINDE, STOFFDACH } from '../../curve.js';
 import { schriftFeld } from '../../schrift.js';
 
 const TAU = Math.PI * 2;
@@ -1184,8 +1184,10 @@ function stall(b, goods) {
     const x1 = -w / 2 - 0.15 + ((w + 0.3) * (i + 1)) / n;
     const part = i % 2 ? b.F : T;
     const c = i % 2 ? PAL.frame : 0xffffff;
-    part.quad([x0, 2.35, d / 2 + 0.2], [x1, 2.35, d / 2 + 0.2], [x1, 2.75, 0], [x0, 2.75, 0], c);
-    part.quad([x0, 2.75, 0], [x1, 2.75, 0], [x1, 2.35, -d / 2 - 0.2], [x0, 2.35, -d / 2 - 0.2], c, { k: 0.9 });
+    b.dach(() => {
+      part.quad([x0, 2.35, d / 2 + 0.2], [x1, 2.35, d / 2 + 0.2], [x1, 2.75, 0], [x0, 2.75, 0], c);
+      part.quad([x0, 2.75, 0], [x1, 2.75, 0], [x1, 2.35, -d / 2 - 0.2], [x0, 2.35, -d / 2 - 0.2], c, { k: 0.9 });
+    }, STOFFDACH);
     part.quad([x0, 2.12, d / 2 + 0.2], [x1, 2.12, d / 2 + 0.2], [x1, 2.35, d / 2 + 0.2], [x0, 2.35, d / 2 + 0.2], c, { k: 0.95, beide: true });
   }
   // Untersicht und Giebel

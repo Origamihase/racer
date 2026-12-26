@@ -15,7 +15,7 @@ import { PAL, BACKSTEINE, REET } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, MARKT_FELD, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, STOFFDACH, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { pflanze } from './winterblumen.js';
@@ -2563,7 +2563,7 @@ export class Bau {
       const x0 = x - w / 2 + i * sw;
       const x1 = x0 + sw;
       const c = i % 2 ? colB : colA;
-      F.quad([x0, y - drop, depth], [x1, y - drop, depth], [x1, y, 0.02], [x0, y, 0.02], c);
+      this.dach(() => F.quad([x0, y - drop, depth], [x1, y - drop, depth], [x1, y, 0.02], [x0, y, 0.02], c), STOFFDACH);
       F.quad([x0, y - drop - val, depth], [x1, y - drop - val, depth], [x1, y - drop, depth], [x0, y - drop, depth], c, { g: [0.83, 1.2] });
     }
     // Unterseite und Wangen

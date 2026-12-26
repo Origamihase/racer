@@ -83,20 +83,37 @@ const boden = 0.065;
 function baustoff(f, k) {
   const r = mulberry32(38171 + k);
   const wahl = (farben) => farben[Math.floor(r() * farben.length)];
-  const streifen = (x, a, b, breite, schotter = false) => {
-    const n = Math.ceil((b - a) / 1.65);
-    let vorher;
+  // Eigener Wurf für die Bruchkanten. Lage und Form der Erdhaufen bleiben gleich.
+  const bruch = mulberry32(9211 + k);
+  const streifen = (x, von, bis, breite, schotter = false) => {
+    const n = Math.ceil((bis - von) / 1.65);
+    let vorher, mitte;
     for (let i = 0; i <= n; i++) {
-      const z = -a - (b - a) * i / n;
+      const z = -von - (bis - von) * i / n;
+      const schraeg = (bruch() < 0.5 ? 1 : -1) * (0.12 + 0.22 * bruch());
       const rand = (seite) => {
         const d = seite * breite * (0.37 + 0.125 * r());
-        return [[x + d, boden, z + 0.37 * r()], [x + 0.86 * d, 0.147 + r() * 0.084, z], [x + 0.68 * d, 0.08, z]];
+        const u = z + seite * schraeg;
+        return [[x + d, boden, u + 0.37 * r() - 0.19], [x + 0.86 * d, 0.147 + r() * 0.084, u], [x + 0.68 * d, 0.08, u]];
       };
       const reihe = [...rand(-1), ...rand(1).reverse()];
+      // Jede zweite Reihe hat einen Zwischenpunkt, leicht seitlich versetzt.
+      // Beide Nachbarn benutzen ihn, damit zwischen den Steinen kein Spalt bleibt.
+      const innen = schotter && i % 2 ? [x + (bruch() - 0.5) * 0.84, 0.08, z + (bruch() - 0.5) * 0.58] : null;
       if (vorher) {
         const farben = [wahl(kies), wahl(erde), schotter ? wahl(kies) : wahl(BAUFELD.sohle), wahl(erde), wahl(kies)];
         for (let j = 0; j < 5; j++) {
-          f.quad(vorher[j], vorher[j + 1], reihe[j + 1], reihe[j], farben[j]);
+          if (schotter && j === 2) {
+            const [a, b, c, d] = [vorher[2], vorher[3], reihe[3], reihe[2]];
+            const e = innen ?? mitte;
+            const kiesel = (p, q) => f.tri(p, q, e, kies[0], { k: 0.83 + 0.28 * bruch() });
+            kiesel(d, a);
+            kiesel(b, c);
+            if (innen) kiesel(a, b);
+            else kiesel(c, d);
+          } else {
+            f.quad(vorher[j], vorher[j + 1], reihe[j + 1], reihe[j], farben[j]);
+          }
         }
       }
       if (i === 0 || i === n) {
@@ -107,6 +124,7 @@ function baustoff(f, k) {
         for (let j = 0; j < 5; j++) f.tri(e[j + 1], e[j], spitze, BAUFELD.kante[j % 2]);
       }
       vorher = reihe;
+      mitte = innen;
     }
   };
   // Zwei gegeneinander versetzte Ringe und eine unregelmäßige Krone.
@@ -140,12 +158,12 @@ function baustoff(f, k) {
       }
     }
   };
-  const brocken = (x, u, b, l, n) => {
+  const brocken = (x, u, b, l, n, schotter = false) => {
     for (let j = 0; j < n; j++) {
       const a = x + (r() - 0.5) * b, z = -u + (r() - 0.5) * l, d = 0.048 + r() * 0.124;
       const spitze = [a, boden + 0.8 * d, z];
       const rand = [[a - d, boden, z], [a, boden, z + d], [a + d, boden, z - d * 0.71]];
-      const col = wahl(j % 3 ? erde : kies);
+      const col = wahl(schotter || j % 3 === 0 ? kies : erde);
       for (let i = 0; i < 3; i++) f.tri(rand[i], rand[(i + 1) % 3], spitze, col);
     }
   };
@@ -170,7 +188,8 @@ function baustoff(f, k) {
   } else {
     streifen(-4.07, 6, 42, 4.02, true);
     for (let j = 0; j < 4; j++) haufen(-2.01, 13 + 4.55 * j, 1.28, 2.56, 0.48 + 0.12 * r(), j === 0 ? kies : erde);
-    brocken(-4, 37, 5.87, 22, 38);
+    brocken(-4, 40, 5.87, 14, 14);
+    brocken(-4.07, 24, 1.66, 34, 24, true);
     for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) {
       f.box(-2.46, 0.071 + i * 0.266, -51 - j * 0.47, 1.46, 0.264, 0.43, BAUFELD.bordsteine[0]);
       f.box(-4.82, 0.071 + i * 0.266, -55 - j * 0.47, 1.46, 0.264, 0.43, BAUFELD.bordsteine[1]);

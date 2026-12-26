@@ -24,7 +24,7 @@ const leinwand = new Proxy({}, {
   set: (t, k, v) => ((t[k] = v), true),
 });
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => leinwand, style: {} }) };
-const { W, FIGUR, STANDBILD, formWert, istWeich, weichheit } = await import('../src/curve.js');
+const { W, FIGUR, STANDBILD, STOFFDACH, formWert, istWeich, weichheit } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau, CITY, PAL } = await import('../src/world/kit/citycore.js');
 const { buchs, krone, seerose, strauss, wiese } = await import('../src/world/kit/blumen.js');
@@ -242,10 +242,13 @@ function pruefeBlueten(wo, { blueten }, g) {
 }
 /** Weich beleuchtete grüne Ecken: wie viele die Struktur der Blätter bekommen (laub) und wie viele nicht (kahl). */
 function blattwerk({ fixed: { attributes: { color: c, cwForm: f } } }) {
-  const n = { laub: 0, kahl: 0 };
+  const n = { laub: 0, kahl: 0, stoff: 0 };
   for (let i = 0; i < f.count; i++) {
-    const w = weichheit(f.array[i]);
-    if (w > 0 && c.getY(i) > 1.02 * c.getX(i) && c.getY(i) > 1.5 * c.getZ(i)) n[w === 1 ? 'laub' : 'kahl']++;
+    if (c.getY(i) <= 1.02 * c.getX(i) || c.getY(i) <= 1.5 * c.getZ(i)) continue;
+    // Auch grüne Markisen haben eine positive Kennung. Wie der Shader nur weiche Formen als Laub prüfen.
+    const v = f.array[i];
+    if (istWeich(v)) n[weichheit(v) === 1 ? 'laub' : 'kahl']++;
+    else if (weichheit(v) === STOFFDACH) n.stoff++;
   }
   return n;
 }
@@ -259,7 +262,10 @@ for (const [name, mindestens] of [['flowerTub', 8], ['flowerTubSquare', 6], ['fl
   ok(B.blueten.length >= mindestens, `${name}: nur ${B.blueten.length} Blüten`);
   ok(new Set(B.blueten.map((f) => f.col)).size >= 2, `${name}: alle Blüten in einer Farbe`);
   pruefeBlueten(name, B, B.g);
-  const { laub, kahl } = blattwerk(B.g);
+  const { laub, kahl, stoff } = blattwerk(B.g);
+  if (name === 'shopFlowers') {
+    ok(stoff === 7 * 6 && laub >= 300, `${name}: ${stoff} grüne Ecken auf sieben Stoffstreifen und ${laub} am Laub`);
+  }
   ok(laub > 100 && !kahl, `${name}: ${kahl} von ${laub + kahl} Ecken des Laubs sind glatt, ohne die Struktur der Blätter`);
 }
 // Kübel stehen in jedem Ort zu Dutzenden: nicht mehr Dreiecke als mit den sieben Kugeln davor (je 48) auf demselben Topf

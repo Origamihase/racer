@@ -5,6 +5,7 @@ import { strict as assert } from 'node:assert';
 import { makeWorld } from './lib/xxlwelt.mjs';
 import { keinWuerfel } from '../src/util.js';
 import { curveTable } from '../src/curve.js';
+import { BAUFELD } from '../src/world/kit/palette.js';
 import { bauGasse } from '../src/world/baustelle-plan.js';
 import { Baustelle } from '../src/game/baustelle.js';
 
@@ -49,6 +50,37 @@ function lage(k, geo, versatz = 0) {
   return abstand;
 }
 
+// Das Kiesbett in Feld C hatte einen durchgehenden, rechteckigen Streifen je Meterstück.
+// An der ebenen Sohle die Breite und den Versatz der seitlichen Kanten messen.
+function kiesbett(geo) {
+  const pos = geo.attributes.position;
+  const rand = new Set();
+  const farben = new Set();
+  let flaeche = 0;
+  for (let i = 0; i < (geo.index?.count ?? pos.count); i += 3) {
+    const e = [i, i + 1, i + 2].map(j => geo.index?.getX(j) ?? j);
+    if (!e.every(j => Math.abs(pos.getY(j) - 0.08) < 1e-5)) continue;
+    const x = e.map(j => pos.getX(j));
+    const z = e.map(j => pos.getZ(j));
+    const teil = ((x[2] - x[0]) * (z[1] - z[0]) - (x[1] - x[0]) * (z[2] - z[0])) / 2;
+    assert.ok(teil > 0, 'Dreieck im Kiesbett umgeschlagen');
+    flaeche += teil;
+    for (let k = 0; k < 3; k++) {
+      const l = (k + 1) % 3;
+      if (Math.abs(x[k] - x[l]) > 1.8 && Math.abs(z[k] - z[l]) < 0.04) rand.add(z[k]);
+    }
+    farben.add(Math.round(1000 * geo.attributes.color.getX(e[0])));
+  }
+  assert.ok(flaeche > 75 && flaeche < 100, 'Über die ganze Länge liegt Schotter');
+  assert.ok(rand.size < 4, 'Durchgehende Querlinien im Kiesbett: ' + rand.size);
+  assert.ok(farben.size >= 6, 'Zu grobe Farbstufen im Schotter');
+}
+for (const c of [...BAUFELD.erde, ...BAUFELD.sohle, ...BAUFELD.kante]) {
+  const rot = c >> 16;
+  const gruen = (c >> 8) & 255;
+  assert.ok(rot <= 128 && rot - gruen <= 24, 'Aushub leuchtet ziegelrot');
+}
+
 for (const [land, art] of [['DE', 'bake'], ['GB', 'kegel'], ['US', 'fass']]) {
   sc.reset();
   gebaut = 0;
@@ -74,6 +106,7 @@ for (const [land, art] of [['DE', 'bake'], ['GB', 'kegel'], ['US', 'fass']]) {
     assert.equal(m.material, sc.mats.bakeFoot);
     assert.equal(m.position.z, -s0 - 100 * k);
     const geo = m.geometry;
+    if (k === 6) kiesbett(geo);
     dreiecke += (geo.index ?? geo.attributes.position).count / 3;
     abstand = Math.min(abstand, lage(k, geo));
     geo.addEventListener('dispose', () => frei.add(k));
