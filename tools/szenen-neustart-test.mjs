@@ -80,8 +80,9 @@ const xxl = loose({
   town: () => null,
   limitsFor: (o) => o,
 });
+const fxState = { fade: 0 };
 setSceneContext({
-  xxl, traffic: loose(), gegen: loose(), pickups: loose(), popStand: loose(), scenery: loose(), tesla,
+  fxState, xxl, traffic: loose(), gegen: loose(), pickups: loose(), popStand: loose(), scenery: loose(), tesla,
   game: { player: loose({ s: 0, x: 0, speed: 0, setLimits: noop }) }, startId: 'Erlensee', DEBUG: false,
 });
 // nach dem Laden: main.js zeigt den Titel (xxlStart(true)) – das ist der Stand, mit dem jeder Stream beginnen soll
@@ -136,7 +137,9 @@ for (const title of [false, true]) {
     mitten(name, alterOrt);
     const vorher = { ...RUNS[name] };
     const { fans, karte, leser, licht } = mkRun;
+    fxState.fade = 1;
     xxlStart(title);
+    if (name === 'tvRun') ok(fxState.fade === 0, `${wo} mitten in BrunnenTV: Die Blende bleibt schwarz`);
     const r = RUNS[name];
     for (const k of Object.keys(r)) {
       if (Object.hasOwn(BLEIBT[name], k)) {

@@ -314,6 +314,8 @@ export function mkPlace(dt) {
   const tp = g.t - R.phaseT;
   if (R.phase === 'einparken' || R.phase === 'ausparken') {
     r.rahmen.visible = false;
+    // Beim Rangieren läuft aussteigen noch nicht oder nicht mehr. Die Fahrkamera braucht freie Sicht.
+    m.fxState.fade = 0;
     r.inside = playerCam(dt);
     return { inside: r.inside };
   }
