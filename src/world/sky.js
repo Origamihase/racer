@@ -528,6 +528,7 @@ attribute float aY0;
 attribute vec3 aCol0;
 attribute float aHaze0;
 uniform float uMix;
+uniform float uDecke;
 // Muster der Hänge (hang.js), nur an den Ketten: aHang = (Bogen, Gipfelmaß ab 1, Gewicht von Flur und Wald, Maß der
 // Höhe), aLand = (Wald, Fels, Schnee der Gegend, Höhe 0 … 1)
 attribute vec4 aHang;
@@ -555,6 +556,11 @@ void main() {
       vHaze = mix(aHaze0, aHaze, uMix);
       vLand = mix(aLand0, aLand, uMix);
       p.y = mix(aY0, position.y, uMix);
+    }
+    // Ferne Dörfer haben kein Hangmuster. Ihre Dächer und Bäume tragen
+    // im ersten Feld die Schneemenge und im dritten die Helligkeit.
+    if (aHang.y == 0.0 && aHang.x > 0.0) {
+      vColor = mix(vColor, vec3(.79,.87,.98) * aHang.z, aHang.x * uDecke);
     }
     vHang = vec4(aHang.xyz, p.y * aHang.w);
     vSonne = vec2(dot(vec2(-p.z, p.x), uSonne), -dot(p.xz, uSonne)) / length(p.xz);
@@ -952,7 +958,7 @@ export class Sky {
     // (Gemini-Prüfung O1, 02.12.2026); jetzt nur einmal je neuem Horizont (alle 2,5 km).
     this.hillBlend = { s: 1, t: 0, moving: false, job: -1 };
     this.hillBlendMat = new THREE.ShaderMaterial({
-      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 }, uSonne: { value: new THREE.Vector2(this.sunDirMap.x, this.sunDirMap.z) }, uKarte: { value: hangKarte() } },
+      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 }, uSonne: { value: new THREE.Vector2(this.sunDirMap.x, this.sunDirMap.z) }, uKarte: { value: hangKarte() }, uDecke: { value: 0 } },
       vertexShader: HILL_VERT,
       fragmentShader: HILL_FRAG,
       vertexColors: true,
@@ -960,7 +966,7 @@ export class Sky {
       fog: false,
       defines: { HILL_BLEND: '' },
     });
-    // die Ferndetails tragen kein Muster (hang.js), ihnen fehlen diese Merkmale
+    // Die Ferndetails brauchen die Landkarte des Hangs nicht.
     Object.assign(this.hillBlendMat.defaultAttributeValues, { aHang: [0, 0, 0, 0], aLand: [0, 0, 0, 0], aLand0: [0, 0, 0, 0] });
     // Drei Ketten hintereinander: ferne blaue Berge, mittlere blaugrüne Höhen, nahe grüne Kuppen mit Wald. Ihre Höhen
     // kommen aus dem Horizont der Gegend (map/skyline.js, setSkyline); ohne ihn (Titel, keine Daten) aus erfundenen
@@ -1399,9 +1405,20 @@ export class Sky {
       g.attributes.color.array.fill(9);
       return g;
     };
+    // Der Schnee gehört nur auf die Oberseiten. Baumkronen bleiben auch
+    // unter einer geschlossenen Decke dunkler als ein Hausdach.
+    const beschneit = (g, baum = false) => {
+      const n = g.attributes.normal;
+      const a = new THREE.BufferAttribute(new Float32Array(4 * n.count), 4);
+      for (let i = 0; i < n.count; i++) {
+        const y = Math.max(0, n.getY(i));
+        a.setXYZW(i, baum ? .48 + .45 * y : Math.min(1, y * 1.65), 0, baum ? .34 + .53 * y : .94, 0);
+      }
+      return g.setAttribute('aHang', a);
+    };
     const house = (w, h, d, wall, roof) => [
       box(w, h, d, { col: wall, ao: 0.2 }),
-      prism([[-w * 0.56, h], [w * 0.56, h], [0, h + w * 0.55]], d * 1.08, { col: roof, ao: 0 }),
+      beschneit(prism([[-w * 0.56, h], [w * 0.56, h], [0, h + w * 0.55]], d * 1.08, { col: roof, ao: 0 })),
     ];
     const village = (a0, seed, tower) => {
       const rnd = mulberry32(seed);
@@ -1422,26 +1439,29 @@ export class Sky {
         ...move(house(20, 20, 34, PAL.wall[6], PAL.roof[1]), { rot: [0, Math.PI / 2, 0], at: [14, 0, 0] }),
         box(15, 44, 15, { at: [-10, 0, 0], col: PAL.wall[6], ao: 0.2 }),
         ...(tower === 'zwiebel'
-          ? [ball(10.5, { at: [-10, 50, 0], s: [1, 1.05, 1], d: 2, col: PAL.roof[3], ao: 0.2 }), cone(4.2, 15, { at: [-10, 58, 0], seg: 8, col: PAL.roof[3], ao: 0 })]
-          : [cone(11.5, 30, { at: [-10, 44, 0], seg: 4, rot: [0, Math.PI / 4, 0], col: PAL.roof[3], ao: 0 })]),
+          ? [beschneit(ball(10.5, { at: [-10, 50, 0], s: [1, 1.05, 1], d: 2, col: PAL.roof[3], ao: 0.2 })), beschneit(cone(4.2, 15, { at: [-10, 58, 0], seg: 8, col: PAL.roof[3], ao: 0 }))]
+          : [beschneit(cone(11.5, 30, { at: [-10, 44, 0], seg: 4, rot: [0, Math.PI / 4, 0], col: PAL.roof[3], ao: 0 }))]),
       ];
       put(church, a0 + 0.004, -3, R - 30);
       // Bäume davor: sie verdecken, wo die Häuser am Hang aufsitzen
       for (let i = 0; i < 12; i++) {
         const r = 5 + rnd() * 3.5;
         const a = a0 + (i - 5.5) * 0.0098 + (rnd() - 0.5) * 0.006;
-        ohneWurf(() => put(ball(r, { s: [1.15, 0.9, 1], d: 1, col: LAUB[i % LAUB.length], ao: 0.4 }), a, -3 + r * 0.35, R - 48));
+        ohneWurf(() => put(beschneit(ball(r, { s: [1.15, 0.9, 1], d: 1, col: LAUB[i % LAUB.length], ao: 0.4 }), true), a, -3 + r * 0.35, R - 48));
       }
     };
     village(DOERFER[0], 5, 'zwiebel');
     village(DOERFER[1], 9, 'spitz');
     village(DOERFER[2], 12, 'spitz');
     // Aussichtsturm auf einer Kuppe
-    put([rod(7, 5, 46, { seg: 8, col: PAL.stone, ao: 0.25 }), rod(8.5, 8.5, 6, { at: [0, 44, 0], seg: 8, caps: true, col: PAL.wall[0], ao: 0 }), cone(10.5, 12, { at: [0, 50, 0], seg: 8, col: PAL.roof[0], ao: 0 })], -0.52, -2);
+    put([rod(7, 5, 46, { seg: 8, col: PAL.stone, ao: 0.25 }), rod(8.5, 8.5, 6, { at: [0, 44, 0], seg: 8, caps: true, col: PAL.wall[0], ao: 0 }), beschneit(cone(10.5, 12, { at: [0, 50, 0], seg: 8, col: PAL.roof[0], ao: 0 }))], -0.52, -2);
     // Windräder: Türme hier, Rotoren als Instanzen (drehen sich)
     const mills = [-0.25, -0.215, -0.185, 0.47, 0.5, 2.2, 2.24, 2.275, -2.1, -2.06];
     const hub = 88;
     for (const a of mills) put([rod(3.2, 1.7, hub, { seg: 8, col: 0xf4f5f7, ao: 0.12 }), ball(4, { at: [0, hub, 2], s: [1, 1, 1.9], d: 1, col: 0xf4f5f7, ao: 0 })], a, -2, R - 14);
+    for (const g of parts.flat()) {
+      if (!g.hasAttribute('aHang')) g.setAttribute('aHang', new THREE.BufferAttribute(new Float32Array(4 * g.attributes.position.count), 4));
+    }
     const details = nearFirst(hazed(fuse(parts), 0.1, this.sunDir), (x, y, z) => Math.hypot(x, z));
     details.deleteAttribute('normal');
 
@@ -1505,6 +1525,11 @@ export class Sky {
   shadowAxes() {
     this.eU.crossVectors(FORWARD, this.sunDir).normalize();
     this.eV.crossVectors(this.sunDir, this.eU);
+  }
+
+  /** Die drei Ketten zeigen die Gegend des Wagens. Ihr Farbwechsel braucht keine neuen Geometrien. */
+  schneedecke(anteil) {
+    this.hillBlendMat.uniforms.uDecke.value = anteil;
   }
 
   /**

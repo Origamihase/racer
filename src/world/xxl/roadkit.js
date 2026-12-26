@@ -14,7 +14,7 @@ import { J, BETA, R as rampR, taperLen } from '../../game/trip.js';
 import { GRASS_RGB, ROAD, asphaltBase, guardrailTexture } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
 import { ASPHALT, RAIL, asphaltKorn, pfuetzen, wetAsphalt, wetRail } from '../road.js';
-import { LAYER, blendGround, meadowTexture } from './ground.js';
+import { LAYER, blendGround, feldSchnee, meadowTexture } from './ground.js';
 import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
 import { TROCKEN_MAX } from '../dach.js';
@@ -554,6 +554,7 @@ export class RoadMaterials {
     this.solid = W.std({ vertexColors: true, roughness: 0.6, metalness: 0.1 });
     // Äcker (fieldplan.js): Farbe der Feldfrucht je Ecke, Reihen aus der Textur
     this.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
+    feldSchnee(this.field);
     this.wet = 0;
     // trocken unter großen Dächern (trockenPatch, setTrocken): Asphalt und Markierung, die beiden einzigen Flächen
     // der Fahrbahn, die im Regen glänzen (Gehweg und Pflaster der Terminals sind matt)

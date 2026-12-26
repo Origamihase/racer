@@ -225,7 +225,7 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
     const { x: sx, z: sz } = sky.sunDirMap;
     return { mass: aHang[3], vColor, vHaze, vLand, vUp: y, vBack: 0, vHang: [aHang[0], aHang[1], aHang[2], y * aHang[3]], vSonne: [Math.cos(a) * sx + Math.sin(a) * sz, Math.cos(a) * sz - Math.sin(a) * sx] };
   };
-  const TAG = { uTimeSky: [0, 0], uFog: [0, 0, 0], uOvercast: 0 };
+  const TAG = { uDecke: 0, uTimeSky: [0, 0], uFog: [0, 0, 0], uOvercast: 0 };
   /** Farbe dort; meter = Meter je Bildpunkt (gut 1 in der Fahrt, im Rückspiegel ein Vielfaches). */
   const farbe = (L, a, y, { meter = 1.2, ...werte } = {}) => {
     const p = punkt(L, a, y);
@@ -259,6 +259,17 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
     ok(imWald.length > 15 && unruhig < 0.15, `Kette ${L.key}: im Spiegel flimmert der Wald, an ${Math.round(100 * unruhig)} % der Stellen springt die Helligkeit von Bildpunkt zu Bildpunkt`);
     const [nah, fern] = [1.2, 12].map((meter) => imWald.reduce((summe, [a, y]) => summe + hell(farbe(L, a, y, { meter })), 0));
     ok(Math.abs(fern / nah - 1) < 0.12, `Kette ${L.key}: im Spiegel ist der Wald ${Math.round((100 * fern) / nah)} % so hell wie voraus`);
+  }
+
+  // Schnee vor dem Horizont setzt sich an den Hängen fort. Auch bei einer halben Decke
+  // und mit den größeren Bildpunkten im Spiegel bleibt die Abstufung erkennbar.
+  for (const L of sky.hillLayers) {
+    const winkel = rundum(120).filter((a) => hoehe(L, a) > 40);
+    for (const meter of [1.2, 12]) {
+      const mittel = [0, 0.5, 1].map((uDecke) => winkel.reduce((summe, a) =>
+        summe + hell(farbe(L, a, 0.72 * hoehe(L, a), { uDecke, meter })), 0) / winkel.length);
+      ok(winkel.length > 10 && mittel[0] < mittel[1] && mittel[1] < mittel[2], `Kette ${L.key} bei ${meter} m je Bildpunkt, ohne, mit halber und ganzer Decke ${mittel.join(', ')}`);
+    }
   }
 
   // keine Naht bei Norden: erste und letzte Spalte gleich, und die Zählung der Gipfel beginnt und endet in einer Scharte

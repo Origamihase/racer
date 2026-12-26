@@ -6,7 +6,7 @@
 // (riverbands.js, drei Löcher je Fluss), hat er ein Loch: ein Band, das der Shader ausspart (setHoles, bis zu HOLES
 // zugleich, verteilt von world.js mergeHoles) – Wasser, Ufer und Kaimauern liegen tiefer als er.
 import * as THREE from 'three';
-import { CURVE_FOLD, W } from '../../curve.js';
+import { CURVE_FOLD, W, sunUniforms } from '../../curve.js';
 import { farbfeld } from '../oberflaeche.js';
 import { GRASS_RGB } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
@@ -46,7 +46,23 @@ const BLEND_U = {
   uGroundMap: { value: null }, uGroundOff: { value: 0 }, uGroundTint: { value: new THREE.Color(1, 1, 1) }, uBoden: { value: new THREE.Matrix3() },
 };
 export const BODEN = BLEND_U.uBoden.value;
-const GEGEND_GLSL = 'diffuseColor.rgb = uBoden * diffuseColor.rgb;';
+const SCHNEE = `
+#ifdef CW_SUN
+  diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss, cwSchneeflecken());
+#endif
+`;
+const GEGEND_GLSL = `diffuseColor.rgb = uBoden * diffuseColor.rgb;${SCHNEE}`;
+
+// Erst nach den Farben der Feldfrüchte auftragen. Unter der geschlossenen Decke haben
+// Feld, Bankett und Wiese dieselbe Farbe, auch an der Autobahn.
+export function feldSchnee(material) {
+  const vorher = material.onBeforeCompile;
+  material.onBeforeCompile = (sh, renderer) => {
+    vorher(sh, renderer);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + SCHNEE);
+  };
+  material.customProgramCacheKey = () => 'curved-world-field';
+}
 /**
  * Material auf den Boden überblenden: share ist ein GLSL-Ausdruck (0 = eigenes Gras, 1 = genau der Boden), attr: der
  * Anteil kommt je Ecke aus dem Attribut aGround (sonst aus dem Fragment-Code davor, z. B. road.js zonePatch).
@@ -281,6 +297,7 @@ export class Ground {
   update(s, wet) {
     this.tex.offset.y = (s / TILE) % 1;
     BLEND_U.uGroundOff.value = this.tex.offset.y;
+    sunUniforms.uSchneeWeg.value = s % 128;
     this.mat.color.setScalar(1 - wet * 0.27);
   }
 

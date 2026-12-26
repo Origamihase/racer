@@ -176,6 +176,7 @@ export const sunUniforms = {
   uFarM: { value: new THREE.Matrix4() },
   uFar: { value: new THREE.Vector4(0, 0, 1, 1) },
   uCloudTex: { value: CLOUD_TEX },
+  uSchneeWeg: { value: 0 },
   uCloudM: { value: new THREE.Vector4(Math.cos(CLOUD.turn) / CLOUD.tile, -Math.sin(CLOUD.turn) / CLOUD.tile, Math.sin(CLOUD.turn) / CLOUD.tile, Math.cos(CLOUD.turn) / CLOUD.tile) },
   uCloud: { value: new THREE.Vector3(0, 0, 0) },
   uLichtTex: { value: LICHT_TEX },
@@ -242,6 +243,10 @@ export const curveTable = {
   phase(d0) {
     DATA[D0_AT] = d0;
   },
+  // Zeile 1, vierte Komponente ab Stützstelle 1. In der ersten steht d0.
+  schnee(j, anteil) {
+    DATA[(CURVE_N + j) * 4 + 3] = anteil;
+  },
   set(j, qx, qz, th, y, k, xr, g) {
     const a = j * 4;
     const b = (CURVE_N + j) * 4;
@@ -306,6 +311,7 @@ const DEFS = `#define CW_N ${CURVE_N}
  * dorthin: p, Kurs th, Höhe Y und Steigung g der Bahn dort, la: so viel Platz längs ist an dieser Stelle.
  */
 export const CURVE_GLSL = DEFS + /* glsl */ `
+float cwSchnee = 0.0;
 uniform sampler2D uCurve;
 void cwSample(float d, out vec2 Q, out float th, out float Y, out float k, out float dk, out float xr, out float g) {
   float u = (d - texelFetch(uCurve, ivec2(0, 1), 0).w) / CW_DS;
@@ -317,6 +323,7 @@ void cwSample(float d, out vec2 Q, out float th, out float Y, out float k, out f
   vec4 b0 = texelFetch(uCurve, ia + ivec2(1, 0), 0);
   vec4 a1 = texelFetch(uCurve, ia + ivec2(0, 1), 0);
   vec4 b1 = texelFetch(uCurve, ia + ivec2(1, 1), 0);
+  cwSchnee = mix(j == 0.0 ? b1.w : a1.w, b1.w, tc);
   float t2 = tc * tc;
   float t3 = t2 * tc;
   float h00 = 2.0 * t3 - 3.0 * t2 + 1.0;
@@ -486,6 +493,12 @@ vec4 cwPos = modelMatrix * mvPosition;
   cwPos = curveWorld( cwPos );
 #endif
 #ifdef CW_SUN
+  #ifdef CW_FANG
+    float jSchnee = clamp((-vCwGerade.z - texelFetch(uCurve, ivec2(0, 1), 0).w) / CW_DS, 1.0, float(CW_N - 1));
+    int aSchnee = min(int(jSchnee), CW_N - 2);
+    cwSchnee = mix(texelFetch(uCurve, ivec2(aSchnee, 1), 0).w, texelFetch(uCurve, ivec2(aSchnee + 1, 1), 0).w, jSchnee - float(aSchnee));
+  #endif
+  vCwSchnee = cwSchnee;
   vCwFar = ( uFarM * cwPos ).xyz;
 #endif
 mvPosition = viewMatrix * cwPos;
@@ -573,6 +586,7 @@ const SUN_LIGHT = 'getDirectionalLightInfo( directionalLight, directLight );';
 // Pflanzen und matte Ortsflächen bekommen dazu den Ort der Struktur im Modellraum (vCwOrt, WEICH_BEGIN).
 const SONNEN_UV = /* glsl */ `
 varying vec3 vCwGerade;
+varying float vCwSchnee;
 #ifdef CW_WEICH
 varying vec3 vCwOrt;
 #endif
@@ -677,6 +691,26 @@ uniform highp sampler2DShadow uFarMap;
 uniform vec4 uFar;
 ${SONNEN_UV}
 varying vec3 vCwFar;
+const vec3 cwWeiss = vec3(.96, 1.12, 1.38);
+uniform float uSchneeWeg;
+// Beim Tauen schauen die Wiesen stellenweise hervor. Gleiche Kachel für Feld, Büschel und Boden,
+// fest an der Straße und unabhängig vom Wind. In der Ferne nur der mittlere Anteil gegen Flimmern.
+float cwSchneeflecken() {
+  float d = vCwSchnee;
+  if (d <= 0. || d >= 1.) return d;
+  float abstand = length(vCwGerade.xz);
+  float nah = 1. - smoothstep(41., 112., abstand);
+  if (nah <= 0.) return d;
+  vec2 p = (vCwGerade.xz - vec2(0., uSchneeWeg)) / 128.;
+  // Im grünen Kanal steckt die Maserung. Die kleinen Ausläufer der Flecken
+  // verschwinden früher als die großen Inseln, damit die Ränder ruhig bleiben.
+  float fern = smoothstep(9., 32., abstand);
+  float gross = textureLod(uCloudTex, p, 2.4 + .45 * fern).g;
+  float klein = textureLod(uCloudTex, p * 4., 1.7 + 1.9 * fern).g;
+  float grenze = .08 + .84 * smoothstep(.29, .72, mix(gross, klein, .23 * (1. - fern)));
+  float rand = .08 + .065 * fern;
+  return mix(d, smoothstep(grenze - rand, grenze + rand, d), nah);
+}
 float cwFarLit = 1.0;
 float cwSunAt() {
   vec2 q = ( vec2( dot( uCloudM.xy, vCwGerade.xz ), dot( uCloudM.zw, vCwGerade.xz ) ) + uCloud.xy ) * ${CLOUD.n}.0 + 0.5;
@@ -1196,6 +1230,27 @@ const WEICH_FUSS = /* glsl */ `
   vec2 cwPlatzX = dFdx( cwPlatz );
   vec2 cwPlatzY = dFdy( cwPlatz );
   if ( vCw.x > 0.0 && vCw.x < ${HART} && ! cwRinde ) diffuseColor.rgb = cwSteine( diffuseColor.rgb, cwPlatz, sqrt( cwPlatzX * cwPlatzX + cwPlatzY * cwPlatzY ), step( cwA.z, cwA.x ) );
+  // Nur Dächer und echte Pflanzen. Eine grüne Jacke und die Bronze eines Standbilds sind kein Laub.
+  if (vCwSchnee > 0.0) {
+    bool dach = abs(vCw.x - ${DACH}) < .004;
+    bool nadeln = abs(vCw.x - ${NADEL}) < .004;
+    bool wiese = abs(vCw.x - ${WIESE}) < .004;
+    bool pflanze = blatt > .79 && vCw.x <= 1.0;
+    float ny = cwFlaeche.y / max(1e-12, length(cwFlaeche));
+    // Rasenkacheln haben eine ebene, grüne Fläche mit feiner Maserung.
+    bool rasen = cwRinde && ny > .97 && diffuseColor.g > 1.07 * max(diffuseColor.r, diffuseColor.b);
+    if (dach || nadeln || pflanze || wiese || rasen) {
+      float decke = cwSchneeflecken();
+      float oben = smoothstep(.19,.62,ny+maserung*.4);
+      if (!dach && !rasen && !wiese) {
+        diffuseColor.rgb *= mix(vec3(1.), vec3(.64,.62,.86), decke);
+        oben = nadeln ? smoothstep(.32,.60,ny+maserung*1.5) : smoothstep(.06,.68,ny+maserung*.63);
+        // Tiefer Farn und Hecken am Boden, auch an steilen Flächen.
+        if (!nadeln) oben = max(oben, (1. - smoothstep(.45,1.35,vCwOrt.y * ${f3(1 / KORN)})) * .88);
+      }
+      diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss * (1. + maserung * .14), decke * (wiese || rasen ? 1. : oben));
+    }
+  }
 #endif
 float cwFuss = vCw.y > 500.0 ? vCw.y - 1000.0 : vCw.y;
 if ( cwFuss < 1.0 ) {

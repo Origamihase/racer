@@ -32,7 +32,7 @@ import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, grundform, 
 import { ABSTAND, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
 import { KIRCHEN } from './kit/dorfkirchen.js';
 import { dorfStoff } from './kit/dorfstoff.js';
-import { BACK, LAYER, bodenTon } from './xxl/ground.js';
+import { BACK, LAYER, bodenTon, feldSchnee } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
 import { schriftNeu, schriftTextur } from '../schrift.js';
 
@@ -292,6 +292,7 @@ export class Scenery {
     };
     this.mats.grass.color = GRASS_TINT;
     this.mats.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.feld });
+    feldSchnee(this.mats.field);
     // Gebiete anderer Straßen (Keil an Knotenpunkten, vor dem Anfang und hinter dem Ende der Autobahn) bleiben frei
     // (setzt die Welt). keepOut(x, s, fahrbahn) → true: dort steht nichts (fahrbahn: ein Stück auf der Fahrbahn, es
     // braucht nur sie) · noCross(s0, s1) → true: keine Brücken, Schilderbrücken und Lärmschutzwände in diesem Stück.
