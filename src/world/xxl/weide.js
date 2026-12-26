@@ -303,10 +303,10 @@ const STREUOBST = { obst: 9, laub: 1 };
  * rand(s): so weit liegt der Rand der Straße an der Stelle s von ihrer Mitte weg (der Zaun folgt ihm) · weit: Anteil der
  * Tiefe, in der Kleines liegt (Autobahn: weniger) · wuchs: Maßstab der Bäume · tor: ein Gatter zur Straße
  */
-export function beweide(f, C, a, b, put, { weit = 1, rand = () => 0, wuchs = 1, tor = true } = {}) {
+export function beweide(f, C, a, b, put, { weit = 1, rand = () => 0, wuchs = 1, tor = true, bunt } = {}) {
   if (C.leer) return;
   const { side, d0, d1, s0, s1 } = f;
-  const g = GEGENDEN[f.key];
+  const g = bunt ? { ...GEGENDEN[f.key], bunt } : GEGENDEN[f.key];
   const rnd = mulberry32((f.nr + Math.round((s0 - (f.saat ?? s0)) * 7)) >>> 0);
   const [L, T] = [s1 - s0, d1 - d0];
   const ZUR_STRASSE = side < 0 ? 0 : Math.PI;
@@ -370,9 +370,9 @@ export function beweide(f, C, a, b, put, { weit = 1, rand = () => 0, wuchs = 1, 
 
   // --- Bäume ---
   const baum = (arten, d, s, k0, k1) => {
-    const [art, farbe] = auswahl(arten, rnd, g.stein);
+    const [art, farbe, form] = auswahl(arten, rnd, g);
     const k = Math.min(k0 + rnd() * (k1 - k0), art.max) * wuchs;
-    stelle(art.t, d, s, rnd() * TAU, [k * art.b, k * art.h * (0.92 + rnd() * 0.2), k * art.b], farbe);
+    stelle(form, d, s, rnd() * TAU, [k * art.b, k * art.h * (0.92 + rnd() * 0.2), k * art.b], farbe);
   };
   if (C.raster) {
     const arten = C.art ?? (istSued(g) ? g.frei : STREUOBST);
@@ -449,10 +449,10 @@ export function beweide(f, C, a, b, put, { weit = 1, rand = () => 0, wuchs = 1, 
   if (C.streu) {
     gitter(10 / Math.sqrt(C.dicht), Math.min(i1 - i0, (C.vorn || 60) * weit), (d, s) => {
       const name = waehle(C.streu, rnd());
-      const [art, farbe] = auswahl({ [name]: 1 }, rnd, g.stein);
+      const [art, farbe, form] = auswahl({ [name]: 1 }, rnd, g);
       const k = von(KLEIN[name], rnd());
       const [hoch, rot] = [0.88 + rnd() * 0.24, rnd() * TAU];
-      if (frei(d, s, name === 'heidekraut' ? 0.5 : 0.9)) stelle(art.t, d, s, rot, [k * art.b, k * art.h * hoch, k * art.b], farbe);
+      if (frei(d, s, name === 'heidekraut' ? 0.5 : 0.9)) stelle(form, d, s, rot, [k * art.b, k * art.h * hoch, k * art.b], farbe);
     });
   }
   if (C.blumen) {

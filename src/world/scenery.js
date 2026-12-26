@@ -61,7 +61,7 @@ const SUB = Math.round(SEG / ROW);
 // So viele Pflanzen einer Art haben in einem Abschnitt Platz, beide Seiten zusammen; was darüber hinausginge, wächst nicht
 // (tools/gegenden-test.mjs zählt über alle Autobahnen der Karte nach)
 const PLAETZE = {
-  conifer: 400, kiefer: 260, buche: 260, birke: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 220, obst: 160, kopfweide: 40,
+  conifer: 400, kiefer: 260, buche: 260, birke: 260, bucheHerbst: 260, birkeHerbst: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 220, obst: 160, kopfweide: 40,
   bush: 180, fern: 160, heide: 160, schilf: 120, roeschen: 130, stumpf: 90, fels: 80, felsturm: 14, polter: 12,
   halme: 90, bluete: 90, mais: 110, sonnenblume: 110, rebe: 260, hopfen: 170, kraut: 220, kohl: 220, lavendel: 200, tulpe: 250, damm: 270, kuerbis: 220, ballen: 90,
   // Weiden: Zäune, Heu, Blumen und Tiere (jede Herde ein paar Tiere)
@@ -617,10 +617,10 @@ export class Scenery {
     // so gepflanzt ist, in Bäumen des alten Mischwalds (pflanzen.js schwer)
     let wiegt = 0;
     const setze = (g, arten, x, z, k0, k1, hoch = 1) => {
-      const [art, farbe] = auswahl(arten, rnd, g.stein);
+      const [art, farbe, form] = auswahl(arten, rnd, g);
       wiegt += schwer(art.t);
       const kk = Math.min(k0 + rnd() * (k1 - k0), art.max);
-      return put(art.t, x, 0, z, 1, rnd() * 6.3, farbe, kk * art.b, kk * art.h * hoch * (0.92 + rnd() * 0.2), kk * art.b);
+      return put(form, x, 0, z, 1, rnd() * 6.3, farbe, kk * art.b, kk * art.h * hoch * (0.92 + rnd() * 0.2), kk * art.b);
     };
 
     // Charakter des Abschnitts
@@ -954,7 +954,7 @@ export class Scenery {
           q++;
         });
         // (Weiden: ohne Gatter, zur Autobahn führt keins, und mit Bäumen so groß wie im Wald daneben)
-        bestelle(f, C, a, b, (art, d, s, rot, mass, rgb, y) => put(art, f.side * d, s, rot, mass, rgb, y), { weit: FC.weit, wuchs: WUCHS, tor: false });
+        bestelle(f, C, a, b, (art, d, s, rot, mass, rgb, y) => put(art, f.side * d, s, rot, mass, rgb, y), { weit: FC.weit, wuchs: WUCHS, tor: false, bunt: f.wiese && this.umgebung((f.s0 + f.s1) / 2, f.side).gegend.bunt });
       }
     }
     geo.setDrawRange(0, q * 6);

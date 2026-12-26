@@ -17,13 +17,13 @@ import { REH, tierGeometrie } from '../kit/tiere.js';
 import { auswahl, garten, pflanze, straeucher } from './bestand.js';
 import { mass } from './dorf.js';
 import { bestandVon, bestelle } from './flur.js';
-import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
+import { DORF, FLUR, HERBST, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
 import { ohneWurf } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
 
 // (hinten die Baumarten der Gegenden und was zwischen ihnen liegt: Welche wo steht, sagen gegend.js und bestand.js; was auf
 // den Äckern und Weiden steht: flur.js, weide.js; und die Häuser und Kirchen der Dörfer: dorf.js)
-export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'deer', 'hide', 'bench', ...ARTEN, ...SACHEN, ...FLUR, ...DORF];
+export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'deer', 'hide', 'bench', ...ARTEN, ...SACHEN, ...FLUR, ...DORF, ...HERBST];
 const T = Object.fromEntries(TYPES.map((t, i) => [t, i]));
 export { T as PROP };
 
@@ -103,7 +103,7 @@ function benchGeo() {
 const PLANTS = new Set(PFLANZEN);
 const PLUESCH = new Set(['deer', ...TIERE]);
 const HAUS = new Set(DORF);
-const SPAETER = new Set([...TIERE, ...DORF]);
+const SPAETER = new Set([...TIERE, ...DORF, ...HERBST]);
 let shared = null;
 function sharedGeo() {
   if (shared) return shared;
@@ -134,13 +134,13 @@ export function addProp(out, type, x, s, sx, sy, sz, rot, color, y = 0) {
 }
 
 /** Was zwischen den Stellen a und b auf den Äckern und Weiden steht (flur.js bestelle), auf die Flächen aus feldbau.js. */
-export function fieldCrops(out, ctx, fields, a, b) {
+export function fieldCrops(out, ctx, fields, a, b, gegend) {
   for (const f of fields) {
     if (f.s1 <= a || f.s0 >= b) continue;
     bestelle(f, bestandVon(f), a, b, (art, d, s, rot, [sx, sy, sz], rgb, y) => {
       const [cr, cg, cb] = rgb.map((v) => Math.round(v * 255));
       addProp(out, T[art], ctx.edge(s, f.side) + f.side * d, s, sx, sy, sz, rot, (cr << 16) | (cg << 8) | cb, y);
-    }, { rand: (s) => f.side * ctx.edge(s, f.side) });
+    }, { bunt: f.wiese && gegend?.((f.s0 + f.s1) / 2, f.key).bunt, rand: (s) => f.side * ctx.edge(s, f.side) });
   }
 }
 
@@ -276,14 +276,14 @@ function spotSpan(ctx, s, len, side, dist) {
 
 /** Ein Baum der Flur an (x, s), Maßstab zwischen k0 und k1; arten: { Art: Gewicht } (bestand.js ART), sonst die der Gegend g. */
 function baum(out, rnd, g, x, s, k0, k1, arten = g.frei) {
-  const [art, farbe] = auswahl(arten, rnd, g.stein);
+  const [art, farbe, form] = auswahl(arten, rnd, g);
   const k = Math.min(k0 + rnd() * (k1 - k0), art.max);
-  addProp(out, T[art.t], x, s, k * art.b, k * art.h * (0.92 + rnd() * 0.2), k * art.b, rnd() * 6.3, farbe);
+  addProp(out, T[form], x, s, k * art.b, k * art.h * (0.92 + rnd() * 0.2), k * art.b, rnd() * 6.3, farbe);
 }
 /** Ein Strauch der Flur an (x, s), breit k, um hoch gestreckt. */
 function strauch(out, rnd, g, x, s, k, hoch = 1) {
-  const [art, farbe] = auswahl(straeucher(g), rnd, g.stein);
-  addProp(out, T[art.t], x, s, k * art.b, k * art.h * hoch, k * art.b, rnd() * 6.3, farbe);
+  const [art, farbe, form] = auswahl(straeucher(g), rnd, g);
+  addProp(out, T[form], x, s, k * art.b, k * art.h * hoch, k * art.b, rnd() * 6.3, farbe);
 }
 
 /** Wald auf einer Seite: der Bestand b (bestand.js BESTAENDE oder vorhang) der Gegend g, depth Meter tief. */

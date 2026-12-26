@@ -28,8 +28,8 @@ import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
 import { Fangboden } from './fangboden.js';
 import { PropSet, PROP, addProp, fieldCrops, baum, strauch, forestSide, openSide, fieldSide, dorfSeite, meadowSide } from './forest.js';
-import { BESTAENDE, vorhang } from './bestand.js';
-import { GEGENDEN, alleeVon, bestaende, bestandBei, gegendBei } from './gegend.js';
+import { BESTAENDE, vorhang, waldAmTag } from './bestand.js';
+import { alleeVon, bestaende, bestandBei, gegendBei } from './gegend.js';
 import { Saum } from './saum.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
@@ -650,7 +650,10 @@ export class XxlWorld {
     const kit = kitTown(sec);
     // Gegend an der Stelle s (gegend.js): welche Bäume auf der Flur stehen; im Wald sagt es der Bestand
     const base = sec.orig || sec;
-    const gegend = (s) => GEGENDEN[gegendBei(base, s - base.s0).key];
+    const gegend = (s, key) => {
+      const ort = gegendBei(base, s - base.s0);
+      return waldAmTag(this.towns?.kalender, key ?? ort.key, ort.h);
+    };
     // Stummel: Bäume an seinen Rändern, an seinem Ende ein dichter Busch- und Baumtupfen, hinter dem er verschwindet
     if (st && st.s >= ch.a && st.s < ch.b) {
       const { x1, s: sc, w } = st;
@@ -694,10 +697,10 @@ export class XxlWorld {
         if (rb <= ra) return;
         // (hinter den Häusern einer Vorstadt sieht man nur die vorderen Reihen; links verdeckt der Vorhang auch dort die Autobahn)
         const tief = ctx.vorstadt((ra + rb) / 2, side) > VORSTADT.schmal && !(dicht && side < 0) ? 10 : 22;
-        forestSide(out, rnd, ctx, ra, rb, side, tief, dicht ? vorhang(name) : BESTAENDE[name], GEGENDEN[key]);
+        forestSide(out, rnd, ctx, ra, rb, side, tief, dicht ? vorhang(name) : BESTAENDE[name], gegend((ra + rb) / 2, key));
       });
     };
-    fieldCrops(out, ctx, fields, ch.a, ch.b);
+    fieldCrops(out, ctx, fields, ch.a, ch.b, gegend);
     for (const [a, b, wood] of kit ? [] : segs) {
       for (const side of [-1, 1]) {
         if (wood) wald(a, b, side, true);
@@ -790,7 +793,7 @@ export class XxlWorld {
       if (s < c.s0 || s >= c.s1) continue;
       const base = c.orig || c;
       const [, , wald, gegend] = bestandBei(base, s - base.s0, side);
-      return { wald: BESTAENDE[wald], gegend: GEGENDEN[gegend], key: gegend };
+      return { wald: BESTAENDE[wald], gegend: waldAmTag(this.towns?.kalender, gegend, gegendBei(base, s - base.s0).h), key: gegend };
     }
     return null;
   }
