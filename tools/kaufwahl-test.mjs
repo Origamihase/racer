@@ -154,7 +154,7 @@ function kaufe(key, laden, seed, money = 100) {
 
     // Bis Mini Adam am Tresen steht, verrät niemand, was es gibt
     const verrat = [...log.chat, ...log.studio, ...log.toast].filter((z) => (z.t ?? z.ab) < wann.wahl && w.auswahl.some((e, i) => z.text.includes(namen[i]) || z.text.includes(e.t)));
-    assert.ok(wann.wahl >= wann.aus + KAUF.aus - 1e-9 && !verrat.length, `${wo}: vor dem Tresen schon „${verrat[0]?.text}“`);
+    assert.ok(wann.wahl >= wann.aus + KAUF.aus + KAUF.totale - 1e-9 && !verrat.length, `${wo}: vor dem Tresen schon „${verrat[0]?.text}“`);
 
     // Wie der Chat abstimmt: Zeile für Zeile, und das Menü zählt mit
     const stimmen = w.stimmen.map((s) => ({ i: s.i, text: s.t, ...log.chat.find((c) => c.text === s.t) }));

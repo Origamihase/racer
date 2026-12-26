@@ -48,12 +48,12 @@ import { KG_TEXT } from './kaugummi.js';
 import { ANSAGE } from './studio.js';
 
 /**
- * Takt der Szene (Sekunden): aus – Mini Adam steigt aus (schnitt: so lange blendet das Bild ab), pause – zwischen zwei
- * Sätzen, stumm – redet da noch jemand anders, kommt ein Satz spätestens dann als Untertitel ohne Stimme, laenger – so viel
+ * Takt der Szene (Sekunden): aus – Mini Adam steigt aus (schnitt: so lange blendet das Bild ab), totale – so lange ist er danach
+ * noch ganz im Bild, erst dann geht die Kamera an den Tresen und das Menü kommt, pause – zwischen zwei Sätzen, stumm – redet da noch jemand anders, kommt ein Satz spätestens dann als Untertitel ohne Stimme, laenger – so viel
  * langsamer als geschätzt darf eine echte Stimme sein, gabe – mit Karte zahlen, dann die Ware nehmen (zahlt: der
  * Augenblick, in dem gebucht wird), zeigen – so lange hält er es nach seinem Satz noch hoch, ein – er steigt wieder ein.
  */
-export const KAUF = { aus: 1.3, schnitt: 0.42, pause: 0.3, stumm: 4, laenger: 2.5, gabe: 1.9, zahlt: 0.95, zeigen: 0.9, ein: 1.1 };
+export const KAUF = { aus: 1.3, schnitt: 0.42, totale: 0.7, pause: 0.3, stumm: 4, laenger: 2.5, gabe: 1.9, zahlt: 0.95, zeigen: 0.9, ein: 1.1 };
 
 /**
  * Das Unboxing der Scambetrugstüte (der Besitzer am 24.12.2026: „Zu der Scambetrugstüte gehört aber auch das Unboxing“):
@@ -638,7 +638,8 @@ export class Marktkauf {
     const t = g.t - R.phaseT;
     if (R.phase === 'einparken' || R.phase === 'ausparken') this.rangieren(R, t);
     else if (R.phase === 'aus') {
-      if (vorbei(t, KAUF.aus)) this.phase(R.wahl ? 'wahl' : 'rede');
+      // (redet er gleich, bleibt die Kamera nur so lange weg: scenes/marktkauf.js)
+      if (vorbei(t, KAUF.aus + (R.wahl ? KAUF.totale : 0))) this.phase(R.wahl ? 'wahl' : 'rede');
     } else if (R.phase === 'wahl') {
       if (!R.wahl.fertig) this.abstimmen(R, t);
       if (R.what) {

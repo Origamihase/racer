@@ -306,8 +306,8 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     ok(reihe.join() === `einparken,aus,${wahl ? 'wahl,' : ''}rede,gabe,zeigen,${inhalt ? 'auspacken,' : ''}ein,ausparken`, `${wo}: ${reihe}`);
     // Nur die Zeit am Stand, ohne die beiden auf volle Bilder gerundeten Fahrten.
     // Mit Menü kommt dazu, bis der Chat abgestimmt hat und es entschieden ist.
-    const abstimmung = wahl ? beginn.rede - beginn.wahl : 0;
-    ok(!wahl || Math.abs(abstimmung - (WAHL.vorlauf + WAHL.takt * (wahl.stimmen.length - 1) + WAHL.ergebnis + WAHL.zeigt)) < 0.2, `${wo}: ${abstimmung.toFixed(1)} s am Menü`);
+    const abstimmung = wahl ? beginn.rede - beginn.aus - KAUF.aus : 0;
+    ok(!wahl || Math.abs(abstimmung - (KAUF.totale + WAHL.vorlauf + WAHL.takt * (wahl.stimmen.length - 1) + WAHL.ergebnis + WAHL.zeigt)) < 0.2, `${wo}: ${abstimmung.toFixed(1)} s am Menü`);
     const dauerS = beginn.ausparken - beginn.aus - abstimmung;
     if (!tempo && !vorher) dauer = dauerS;
     ok(dunkel - t0 < 0.8 && dauerS <= bisS + mehr + 1e-9 && dauerS >= 8, `${wo}: ${dauerS?.toFixed(1)} s`);
@@ -511,28 +511,31 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
       // Das Menü steht am Rand. Daneben, in der Mitte dessen, was es frei lässt: Mini Adams Augen und jede Ware zur Wahl, davor
       // und darin nichts von der Hütte, und er sieht dorthin, wo die markierte liegt
       const w = M.run.wahl;
-      S.step(0.4);
-      ok(M.run.phase === 'wahl' && !M.run.what && mkRun.auslage.length === w.dinge.length, `${ort}: Am Tresen liegen ${mkRun.auslage.length} von ${w.dinge.length} Waren (${M.run.phase})`);
+      const imFreien = (wo, auge) => {
+        const { innerWidth: B, innerHeight: H } = globalThis.window;
+        const F = tafelFrei(B, H);
+        const [x0, x1, y0, y1] = [(2 * F.left) / B - 1, (2 * F.right) / B - 1, 1 - (2 * F.bottom) / H, 1 - (2 * F.top) / H];
+        const frei = (p, rand = 0) => p && p[0] > x0 - rand && p[0] < x1 + rand && p[1] > y0 - rand && p[1] < y1 + rand;
+        const mitte = (o) => new Box3().setFromObject(o).getCenter(new Vector3());
+        const orte = mkRun.auslage.map((q) => imBild(mitte(q.ding)));
+        ok(gesicht().slice(0, 2).every((p) => frei(imBild(p))) && !davor(auge, kopf()).length && !gesicht().some((p) => ware(auge, p)), `${ort}, er sucht aus ${wo}: Seine Augen liegen bei ${gesicht().slice(0, 2).map(imBild)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}, davor ${davor(auge, kopf())}`);
+        // (links endet das Info-Feld über ihnen, rechts reicht das Menü bis dorthin; die Ecken liegen etwas außerhalb der Ware)
+        const seiten = mkRun.auslage.flatMap((q) => eckenVon(q.ding).map((p) => imBild(p)[0]));
+        ok(orte.every((p) => frei(p, 0.06)) && Math.min(...seiten) > x0 - 0.15 && Math.max(...seiten) < x1 + 0.06 && orte.every((p, k) => !k || p[0] > orte[k - 1][0] + 0.05), `${ort}, er sucht aus ${wo}: Die Waren liegen bei ${orte.map((p) => p?.map((q) => q.toFixed(2)))}, von ${Math.min(...seiten).toFixed(2)} bis ${Math.max(...seiten).toFixed(2)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}`);
+        const verdeckt = mkRun.auslage.findIndex((q) => ware(auge, mitte(q.ding)));
+        ok(verdeckt < 0, `${ort}, er sucht aus ${wo}: Vor „${w.dinge[verdeckt]?.name}“ liegt etwas von der Hütte`);
+      };
+      for (let k = 0; k < 40 && !M.tafel(); k++) S.step(0.05);
+      ok(M.run.phase === 'wahl' && !M.run.what, `${ort}: Am Tresen kommt kein Menü (${M.run.phase})`);
+      zeige('Das erste Bild mit Menü', imFreien);
+      ok(mkRun.auslage.length === w.dinge.length, `${ort}: Am Tresen liegen ${mkRun.auslage.length} von ${w.dinge.length} Waren`);
       for (const [i, a] of mkRun.auslage.entries()) {
         Object.assign(w, { zeiger: i, fest: false });
         for (let k = 0; k < 24; k++) {
           S.step(0.05);
           bild();
         }
-        zeige('Die Auswahl', (wo, auge) => {
-          const { innerWidth: B, innerHeight: H } = globalThis.window;
-          const F = tafelFrei(B, H);
-          const [x0, x1, y0, y1] = [(2 * F.left) / B - 1, (2 * F.right) / B - 1, 1 - (2 * F.bottom) / H, 1 - (2 * F.top) / H];
-          const frei = (p, rand = 0) => p && p[0] > x0 - rand && p[0] < x1 + rand && p[1] > y0 - rand && p[1] < y1 + rand;
-          const mitte = (o) => new Box3().setFromObject(o).getCenter(new Vector3());
-          const orte = mkRun.auslage.map((q) => imBild(mitte(q.ding)));
-          ok(gesicht().slice(0, 2).every((p) => frei(imBild(p))) && !davor(auge, kopf()).length && !gesicht().some((p) => ware(auge, p)), `${ort}, er sucht aus ${wo}: Seine Augen liegen bei ${gesicht().slice(0, 2).map(imBild)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}, davor ${davor(auge, kopf())}`);
-          // (links endet das Info-Feld über ihnen, rechts reicht das Menü bis dorthin; die Ecken liegen etwas außerhalb der Ware)
-          const seiten = mkRun.auslage.flatMap((q) => eckenVon(q.ding).map((p) => imBild(p)[0]));
-          ok(orte.every((p) => frei(p, 0.06)) && Math.min(...seiten) > x0 - 0.15 && Math.max(...seiten) < x1 + 0.06 && orte.every((p, k) => !k || p[0] > orte[k - 1][0] + 0.05), `${ort}, er sucht aus ${wo}: Die Waren liegen bei ${orte.map((p) => p?.map((q) => q.toFixed(2)))}, von ${Math.min(...seiten).toFixed(2)} bis ${Math.max(...seiten).toFixed(2)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}`);
-          const verdeckt = mkRun.auslage.findIndex((q) => ware(auge, mitte(q.ding)));
-          ok(verdeckt < 0, `${ort}, er sucht aus ${wo}: Vor „${w.dinge[verdeckt]?.name}“ liegt etwas von der Hütte`);
-        });
+        zeige('Die Auswahl', imFreien);
         ok(vorbei(a.ding.getWorldPosition(new Vector3())) < 4, `${ort}, er sucht aus: Sein Blick geht ${vorbei(a.ding.getWorldPosition(new Vector3())).toFixed(0)}° an „${w.dinge[i].name}“ vorbei`);
         const huelle = new Box3().setFromObject(a.ding);
         ok(Math.abs(huelle.min.y - STREET.top - MK_STAND.tresen) < 0.004, `${ort}: „${w.dinge[i].name}“ steht ${(huelle.min.y - STREET.top - MK_STAND.tresen).toFixed(3)} m über dem Tresen`);

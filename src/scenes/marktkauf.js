@@ -93,8 +93,6 @@ export const MK_TUETE = { raus: 0.6, fall: 0.2, z: 0.44 };
  * viel wächst sie.
  */
 export const MK_AUSLAGE = { hinten: 1.07, markt: 0.95, von: { xmasGluehwein: -0.66 }, bis: { xmasMandeln: 0.6 }, luecke: 0.045, neben: 0.87, blick: 0.9, hoch: 0.07, sprung: 0.38, gross: 0.12 };
-/** So lange (Sekunden) steht die Totale noch, wenn das Bild nach dem Aussteigen schon wieder hell ist und jemand spricht. */
-const TOTALE = 0.7;
 /** Die Totale dreht sich bis zu so viele Grad nach links, wenn dann der geparkte Wagen mit rand Grad Abstand im Bild ist. */
 export const MK_WAGEN = { grad: 16, rand: 9 };
 
@@ -520,10 +518,11 @@ export function mkPlace(dt) {
   if (R.phase === 'wahl') musternd(r, tp, spricht);
   // (Weltuhr wie Mini Adam im Wagen: Nach einer Pause rechnet seine Mimik keinen Schritt über die ganze Pause)
   adam.animate(m.worldT, { reach: links, reach2: rechts, talk: spricht && S.wer === 'adam' ? 1 : 0 });
-  // Kamera: Die Totale bleibt noch kurz stehen, wenn er schon am Tresen fragt oder redet
+  // Kamera: Die Totale bleibt noch kurz stehen, wenn er schon redet. Mit Menü ist sie vorbei, bevor es kommt: Sonst verdeckte es
+  // im ersten Augenblick ihn und die Waren (Codex, 26.12.2026)
   if (zeigt) kamera('ding', 3.5);
   else if (R.phase === 'gabe') kamera('kasse', KAUF.gabe);
-  else if (R.phase === 'aus' || (tp < TOTALE && (R.phase === 'wahl' || (R.phase === 'rede' && !R.wahl)))) kamera(r.erste, 3);
+  else if (R.phase === 'aus' || (tp < KAUF.totale && R.phase === 'rede' && !R.wahl)) kamera(r.erste, 3);
   else if (R.phase === 'wahl') kamera('auswahl', 5);
   else kamera(S.wer === 'stand' ? 'stand' : S.zu === 'chat' ? 'adam' : 'gegen', 3);
   return { inside: false };

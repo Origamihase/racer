@@ -24,7 +24,7 @@ export const STIMMZETTEL = ['{n}!', '{n}!!! 🙋', 'Ich bin für {t} 🗳️', '
  * der Spieler bis dahin nichts genommen, wartet Mini Adam noch so lange. Dann gilt, was gerade markiert ist. zeigt – so lange
  * steht danach noch im Menü, was es wurde.
  */
-export const WAHL = { vorlauf: 0.9, takt: 0.7, ergebnis: 0.6, bedenkzeit: 6, zeigt: 1.1 };
+export const WAHL = { vorlauf: 0.7, takt: 0.7, ergebnis: 0.6, bedenkzeit: 6, zeigt: 1.1 };
 
 /** So viele Zeilen schreibt der Chat, je nachdem, wie viel zur Wahl steht: erst für den Gewinner, dann für die anderen. */
 const STIMMEN = { 2: [3, 2], 3: [3, 2, 1] };
