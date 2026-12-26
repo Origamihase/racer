@@ -106,11 +106,9 @@ const januar = garten(1, 'obst', 'altesland'), juli = garten(7, 'obst', 'altesla
 assert.ok(juli.h > 0 && juli.a.length);
 assert.equal(januar.h, 0, 'Grüne Wand hinter kahlen Obstbäumen');
 assert.equal(garten(1, 'obst', 'altesland', true).a.length, 0);
-for (let i = 0; i < januar.a.length; i += 9) {
-  assert.equal(januar.a[i], PROP.obstWinter);
-  januar.a[i] = PROP.obst;
-}
-assert.deepEqual(januar.a, juli.a);
+for (let i = 0; i < januar.a.length; i += 9) assert.equal(januar.a[i], PROP.obstWinter);
+// Nur für den Vergleich umbenennen. Bei der nächsten Wiederholung muss der Januar noch kahl sein.
+assert.deepEqual(januar.a.map((v, i) => (i % 9 === 0 ? PROP.obst : v)), juli.a);
 for (const [frucht, key] of [['olive', 'toskana'], ['zitrus', 'sueditalien']]) {
   assert.deepEqual(garten(1, frucht, key), garten(7, frucht, key));
 }
