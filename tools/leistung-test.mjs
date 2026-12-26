@@ -1,7 +1,51 @@
 // Die Messung selbst läuft mit zwei gebauten Spielen. Diese Probe braucht dafür keine Grafik und keine Uhr.
 import assert from 'node:assert/strict';
-import { HALTE, LETZTER_ORT } from './lib/leistung-orte.mjs';
+import { HALTE, LETZTER_ORT, stelle } from './lib/leistung-orte.mjs';
 import { auswerten } from './lib/leistung-tabelle.mjs';
+
+// Ein neuer Ort setzt die Fahrt neu auf. Bevor die Welt zum Start springt, muss
+// der Kurs auf genau dieser Fahrt liegen, sonst gehört die Kurve noch zum vorigen Ort.
+{
+  const orte = HALTE.filter(h => h.ort).map(({ ort }, node) => ({ name: ort, node }));
+  let fahrt = {};
+  const inst = {};
+  const welt = {
+    towns: {}, arrival: {},
+    reset(node, i) {
+      assert.equal(node, orte[i].node);
+      this.trip = { section: { kind: 'stadt', place: i } };
+    },
+  };
+  const course = {
+    inst,
+    drive(c, t, tick) {
+      assert.equal(c, inst);
+      assert.equal(tick, null);
+      fahrt = t;
+    },
+  };
+  class Navi {
+    constructor(trip) {
+      this.trip = trip;
+      this.cache = new Map();
+    }
+  }
+  const nav = new Navi(fahrt);
+  const menus = { h: { dataFor: (k) => (k === 'karte' ? { nav } : {}) } };
+  const game = { player: {}, bau: { reset() {} }, traffic: {}, T: {} };
+  const xxl = {
+    warp() {
+      assert.equal(fahrt, welt.trip, 'Die Kurve gehört noch zur vorigen Fahrt');
+      assert.equal(nav.trip, welt.trip, 'Das Navi zeigt noch den vorigen Ort');
+      assert.equal(nav.cache.size, 0, 'Das Navi hat noch Abschnitte des vorigen Ortes gespeichert');
+      nav.cache.set(0, welt.trip);
+    },
+  };
+  const ma = { game, welt, xxl, orte, course, menus, rain() {}, step() {}, state: 'drive', tv: {}, save: { settings: {} } };
+  // Wie im Prüfbrowser hat die Funktion nur __MA und die Uhr als Umgebung.
+  const halte = new Function('__MA', 'window', 'return (' + stelle.toString() + ')')(ma, { __UHR: { vor() {} } });
+  for (const { name } of orte) halte([name, name]);
+}
 
 const daten = [];
 for (const runde of [1, 2]) for (const stand of ['alt', 'neu']) {

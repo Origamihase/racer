@@ -106,11 +106,9 @@ const januar = garten(1, 'obst', 'altesland'), juli = garten(7, 'obst', 'altesla
 assert.ok(juli.h > 0 && juli.a.length);
 assert.equal(januar.h, 0, 'Grüne Wand hinter kahlen Obstbäumen');
 assert.equal(garten(1, 'obst', 'altesland', true).a.length, 0);
-for (let i = 0; i < januar.a.length; i += 9) {
-  assert.equal(januar.a[i], PROP.obstWinter);
-  januar.a[i] = PROP.obst;
-}
-assert.deepEqual(januar.a, juli.a);
+for (let i = 0; i < januar.a.length; i += 9) assert.equal(januar.a[i], PROP.obstWinter);
+// Nur für den Vergleich umbenennen. Bei der nächsten Wiederholung muss der Januar noch kahl sein.
+assert.deepEqual(januar.a.map((v, i) => (i % 9 === 0 ? PROP.obst : v)), juli.a);
 for (const [frucht, key] of [['olive', 'toskana'], ['zitrus', 'sueditalien']]) {
   assert.deepEqual(garten(1, frucht, key), garten(7, frucht, key));
 }
@@ -128,10 +126,51 @@ for (const name of new Set(laubholz.map((n) => ART[n].t))) {
   assert.equal(FUSS[name + 'Winter'], FUSS[name], 'Grasrand am Stamm von ' + name);
   const geo = pflanzGeo(name + 'Winter');
   assert.ok(geo.userData.fein && geo.userData.formen.every((f) => f.count && f.count % 3 === 0));
-  assert.equal(geo.userData.schatten, geo.userData.formen[1], name);
+  const { formen, schatten } = geo.userData;
+  if (name === 'decid' || name === 'obst') {
+    // Stamm und Leitäste sind geschlossene Kegel mit je drei Dreiecken an derselben Spitze.
+    // Die dünnen, beidseitigen Reiser dazwischen dürfen keine Schattenstriche werfen.
+    const { position: p } = geo.attributes;
+    const spitzen = (form) => {
+      const anzahl = new Map();
+      for (let i = form.start + 2; i < form.start + form.count; i += 3) {
+        const j = geo.index.getX(i);
+        anzahl.set(j, (anzahl.get(j) ?? 0) + 1);
+      }
+      return [...anzahl].filter(([, n]) => n === 3).map(([j]) => [p.getX(j), p.getY(j), p.getZ(j)]);
+    };
+    assert.equal(schatten.count / 3, name === 'decid' ? 36 : 27, name);
+    assert.deepEqual(spitzen(schatten), spitzen(formen[1]), name + ' wirft Schatten aller Hauptäste');
+  } else assert.equal(schatten, formen[1], name);
   for (const wo of ['land', 'autobahn']) {
     const preis = (t) => stueckKosten({ [t]: 100 }, wo);
     assert.ok(preis(name + 'Winter') <= preis(name), name + ' im Winter zu viele Dreiecke auf ' + wo);
+  }
+}
+
+// Ast und Reis enden in einer Spitze. Im Dreiecksnetz stehen nur diese Ecken immer an dritter Stelle.
+function astspitzen(g) {
+  const idx = g.index.array, p = g.attributes.position;
+  const spitzen = new Set(idx);
+  for (let i = 0; i < idx.length; i += 3) {
+    spitzen.delete(idx[i]);
+    spitzen.delete(idx[i + 1]);
+  }
+  return [...spitzen].map(i => [p.getX(i), p.getY(i), p.getZ(i)]);
+}
+const { WINTER } = await import('../src/world/xxl/herbstlaub.js');
+for (const [art, fuss, hoehe] of [['decidWinter', 2.4, 8], ['obstWinter', 1.26, 4.15]]) {
+  let nah;
+  for (let stufe = 0; stufe <= 3; stufe++) {
+    const g = WINTER[art](stufe);
+    const spitzen = astspitzen(g), ort = art + ' Stufe ' + stufe;
+    const unten = spitzen.filter(([, y]) => y < (fuss + hoehe) / 2);
+    assert.ok(unten.length && unten.length * 5 >= spitzen.length, ort + ': nur ' + unten.length + ' von ' + spitzen.length + ' Spitzen in der unteren Hälfte');
+    const weit = (oben) => Math.max(0, ...spitzen.map(([x, y, z]) => (y >= fuss + (hoehe - fuss) * 2 / 3) === oben ? Math.hypot(x, z) : 0));
+    assert.ok(weit(false) > weit(true), ort + ': oben am breitesten');
+    if (nah) assert.ok(spitzen.every(p => nah.has(p.join())), ort + ': Astspitzen springen beim Wechsel der Entfernung');
+    nah = new Set(spitzen.map(p => p.join()));
+    g.dispose();
   }
 }
 

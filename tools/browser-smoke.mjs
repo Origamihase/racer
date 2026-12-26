@@ -540,9 +540,12 @@ try {
       const r = e && e.getBoundingClientRect();
       return r && { text: e.textContent, links: r.left, oben: r.top, rechts: innerWidth - r.right, unten: innerHeight - r.bottom, b: innerWidth, h: innerHeight };
     });
-  // (der erste Zwischenstand gleich nach dem Losfahren macht den Spielstand länger: Er passt nicht mehr hinein)
+  // Der erste Zwischenstand nach einer Spielsekunde passt nicht mehr hinein. Bei langsamer Softwaregrafik
+  // genügten 20 s Wanduhr dafür nicht immer (Lauf 51990527622). Wie bei Touch zwei Spielsekunden ohne Bild
+  // rechnen. Der echte Schreibversuch, die Warnung und das Nachschreiben nach dem Freiräumen bleiben in der Probe.
+  await page.evaluate(() => __MA.step(2, 1 / 30, false));
   await page.waitForFunction(() => document.querySelector('.speicher-hinweis'), null, { timeout: 20_000 }).catch(async () => {
-    throw new Error(`Speicher voll: kein Hinweis – im Speicher ${JSON.stringify(await page.evaluate(() => ({ pending: !!JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending, schluessel: Object.keys(localStorage).length })))}`);
+    throw new Error(`Speicher voll: kein Hinweis – im Speicher ${JSON.stringify(await page.evaluate(() => ({ pending: !!JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending, schluessel: Object.keys(localStorage).length, zwischenstand: !!__MA.save.pending })))}`);
   });
   const voll = await hinweis();
   const platte = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).startNext);

@@ -128,7 +128,7 @@ export class FarShadow {
     const { on } = this;
     const shown = car.visible;
     const { autoClear } = renderer;
-    const { background } = scene;
+    const { background, fog } = scene;
     const override = scene.overrideMaterial;
     try {
       renderer.setRenderTarget(this.rt);
@@ -137,6 +137,9 @@ export class FarShadow {
         scene.overrideMaterial = this.material;
         // Nur die Tiefe löschen, ohne Hintergrund. Auch das Löschen selbst kann schon scheitern.
         scene.background = null;
+        // Die feine Karte zeichnet three.js ohne Nebel. Die weite braucht ihn ebenso wenig.
+        // Sonst übersetzt three.js drei identische Tiefenprogramme unter anderen Schlüsseln.
+        scene.fog = null;
         renderer.autoClear = false;
         renderer.clear(false, true, false);
         renderer.render(scene, this.camera);
@@ -146,6 +149,7 @@ export class FarShadow {
       if (on) {
         renderer.autoClear = autoClear;
         scene.background = background;
+        scene.fog = fog;
         scene.overrideMaterial = override;
         car.visible = shown;
       }
