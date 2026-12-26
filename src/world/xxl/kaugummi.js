@@ -21,6 +21,7 @@
 // Ortskoordinaten wie im Stadtbaukasten (kit/layout.js): u = Meter ab Ortsbeginn, x seitlich (eigene Spur 9,0,
 // Bordstein rechts 11,0, Streifen bis 13,2, Häuserflucht 16,0). Der Automat hängt an einem verzinkten Pfosten hinten im
 // Streifen, die Front zum heranfahrenden Wagen; wer ihn benutzt, steht im Streifen vor ihm.
+import { VORRAT } from '../../game/kaugummivorrat.js';
 import { places } from '../../map/graph.js';
 import { hashKey } from '../kit/layout.js';
 import { POST_ZONE, squareOf } from './plan.js';
@@ -48,15 +49,15 @@ export const AUTOMAT = {
 };
 
 /**
- * Die Kammerarten: Name auf dem Schild, Preis je Ziehung (Euro) und was herauskommt (Farben mit Gewicht). Wann statt dessen
- * nichts kommt, steht bei den Wetten (game/kaugummiwetten.js, die leeren Fächer der Scheibe).
+ * Die Kammerarten: Name auf dem Schild, Preis je Ziehung (Euro) und was herauskommt (Farben mit Gewicht). Der Vorrat der
+ * bunten Kammer liegt auch hinter dem Glas und bestimmt die Chancen der Farbwetten.
  */
 export const KAMMER = {
   bunt: {
     name: 'Bunte Kaugummis',
     preis: 0.1,
     ding: 'Kaugummi',
-    farben: { rot: 0.24, weiss: 0.2, gelb: 0.15, gruen: 0.14, blau: 0.11, orange: 0.1, rosa: 0.06 },
+    farben: Object.fromEntries(Object.entries(VORRAT).map(([f, n]) => [f, n / 45])),
   },
   glibber: {
     name: 'Glibber-Spielzeug',

@@ -6,7 +6,6 @@
 // Farben, Flausch, Florrichtung, Nähte und Aufdrucke stehen je Ecke in der Geometrie (plushMaterial.js).
 // Gebaut wird nur einmal je Seite: alle Mini Adams (Auto, Facecam) teilen sich die Geometrie.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ell, sell, cone, smin, smax, rayMesh, rayBall, spacing, gridMesh, tubeMesh, toGeometry, addMorphs } from './softMesh.js';
 
 const TAU = Math.PI * 2;
@@ -32,8 +31,6 @@ export const FABRIC = {
   vest: 0xd2f02e,
   vestEdge: 0xb5cf26,
   vestStripe: 0xc9ccd2,
-  micFoam: 0xe2232f,
-  micBody: 0x222226,
   tag: 0xf3efe6,
   heart: 0xe2232f,
 };
@@ -49,7 +46,7 @@ export const EYE_R = [0.04, 0.045, 0.035];
 export const BROW_C = [0.056, 0.083, 0.13];
 /**
  * Schnurrbart: Drehpunkt der Hälften (unter der Nase) und Drehwinkel der beiden Morph-Ziele „Lächeln“ und
- * „Schmollmund“; Ursprung des Unterkiefers, der beim Sprechen nach unten gleitet (Kopfmitte-Koordinaten)
+ * „Schmollmund“; Ursprung der Mundbewegung (Kopfmitte-Koordinaten)
  */
 export const STACHE_C = [0, -0.066, 0.165];
 export const STACHE_SMILE = 0.3;
@@ -714,7 +711,7 @@ let cache = null;
 
 /**
  * Baut (einmal) alle Geometrien. Rückgabe: { head, eyes, lidUpper, lidLower, browL, browR, stache, jaw,
- * body, vest, legL, legR, armL, armR, micFoam, micBody } – siehe miniAdam.js für die Gelenke.
+ * body, vest, legL, legR, armL, armR, micFoam } – siehe miniAdam.js für die Gelenke.
  */
 export function buildAdamGeometry() {
   if (cache) return cache;
@@ -751,7 +748,7 @@ export function buildAdamGeometry() {
   });
   hair.flat(C.hair, 1.35).nap(combDown(0.4, 1));
 
-  // Seitenbart: von den Koteletten an den Wangen hinunter bis unters Kinn (dort sitzt der Kinnbart am Unterkiefer)
+  // Seitenbart: von den Koteletten an den Wangen hinunter bis unters Kinn
   // (als anliegendes Polster, an den Wangen breit bis an die Haare – kein Streifen Haut dazwischen)
   const beardPts = [
     [-0.155, 0.05, 0.006], [-0.153, -0.004, 0.026], [-0.143, -0.06, 0.054], [-0.112, -0.112, 0.085], [-0.06, -0.15, 0.1], [0, -0.16, 0.104],
@@ -773,6 +770,15 @@ export function buildAdamGeometry() {
     return [beardW(u) * r, 0.016 * r, (beardW(u) + beardBack(u)) * r];
   });
   sideBeard.part.flat(C.hair, 1.4).nap(combDown(0.3, 1));
+
+  // Der kurze Kranz der Plüschfigur folgt dem Kieferbogen und taucht seitlich in den
+  // Wangenbart ein. Beide sitzen fest am Kopf, auch wenn Mini Adam spricht.
+  const kinnBand = surfaceBand(faceSdf, beardPts.slice(2, -2), (u) => {
+    const k = sstep(1, 0.35, Math.abs(u - 0.5) * 2);
+    const r = roundEnds(u, 0.06);
+    return [(0.03 + 0.007 * k) * r, (0.009 + 0.017 * k) * r];
+  }, { nu: 16, nv: 36 });
+  kinnBand.part.flat(C.hair, 1.4).nap(combDown(0.15, 1));
 
   // Strahlen von der Kronenmitte entlang der Cap-Achse: so liegt das Schweißband rundum auf einer Reihe
   const capC = new THREE.Vector3(0, 0.06, CAP.cz).applyMatrix4(capFrame);
@@ -813,7 +819,8 @@ export function buildAdamGeometry() {
   // Gesicht unter Cap und Haaren ist nie zu sehen
   face.trim((x, y, z) => capSdf(x, y, z) > -0.004 && hairSdf(x, y, z) > -0.006);
   hair.trim((x, y, z) => capSdf(x, y, z) > -0.004);
-  const headParts = [face, nose, hair, sideBeard.part, cap, brim];
+  kinnBand.part.occlude(headAll, 0.4, [0.005, 0.014]);
+  const headParts = [face, nose, hair, sideBeard.part, kinnBand.part, cap, brim];
   for (const p of headParts) p.transform(HC_TO_HEAD);
   const head = toGeometry(headParts);
 
@@ -873,38 +880,41 @@ export function buildAdamGeometry() {
     o[2] = 0.1;
   });
   stacheRest.occlude((x, y, z) => headAll(x - HEAD_C[0], y - HEAD_C[1], z - HEAD_C[2]), 0.35, [0.005, 0.012]);
-  const stache = addMorphs(toGeometry([stacheRest]), [toGeometry([stacheTube(STACHE_SMILE)]), toGeometry([stacheTube(-STACHE_POUT)])]);
+  // Mund und Schnurrbart teilen ein Shaderprogramm für drei Ziele. Das Öffnen
+  // des Mundes lässt den Schnurrbart in Ruhe. Getrennte Geometrien halten beide
+  // Texturfelder klein (zwei Pixel je Ecke für Position und Normale).
+  const ruhe = toGeometry([stacheRest]);
+  const stache = addMorphs(ruhe, [toGeometry([stacheTube(STACHE_SMILE)]), toGeometry([stacheTube(-STACHE_POUT)]), ruhe]);
 
-  // ---------------- Unterkiefer: Unterlippe, Zunge und Kinnbart -----------------
-  // Er gleitet beim Sprechen nach unten (miniAdam.js), statt zu klappen: so wandert der lange Kinnbart an der Brust
-  // hinunter, anstatt hineinzuschwenken. Die Lippe hat dieselben Morph-Ziele wie der Schnurrbart (Mundwinkel hoch bzw.
-  // herunter); Zunge und Kinnbart bleiben dabei, wie sie sind.
+  // ---------------- Unterkiefer: Unterlippe und Zunge -----------------
+  // Nur die Lippe hat dieselben Morph-Ziele wie der Schnurrbart.
   // in Ruhe liegt die Lippe direkt unter dem Schnurrbart (Mund zu) und lächelt ein wenig: die Winkel stehen höher
   const LIP_PTS = [[-0.06, -0.082, 0.147], [-0.033, -0.0905, 0.158], [0, -0.0985, 0.162], [0.033, -0.0905, 0.158], [0.06, -0.082, 0.147]];
-  const lipTube = (k) => surfaceTube(faceBase, LIP_PTS.map(([x, y, z], i) => {
+  const lipTube = (k, offen = false) => surfaceTube(faceBase, LIP_PTS.map(([x, y, z], i) => {
     const e = Math.abs(i - 2) / 2; // 0 Mitte … 1 Mundwinkel
-    return [x * (1 + 0.07 * k * e), y + 0.017 * k * e * e, z];
+    // Beim Sprechen bleiben die Mundwinkel nah an den Wangen. Auch die
+    // geöffnete Lippe liegt auf dem runden Gesicht, bis hinunter zum Kinn.
+    const auf = offen ? 1 - 0.52 * e * e : 0;
+    return [x * (1 + 0.07 * k * e), y + 0.017 * k * e * e - 0.023 * auf, z - 0.014 * auf];
   }), () => 0.0065, (u) => {
     const r = roundEnds(u, 0.16);
     return [0.0152 * r, 0.0095 * r];
   }, { nu: 26, nv: 14 });
   const lip = lipTube(0);
   lip.part.flat(C.lip, 0.8);
-  const goateeSdf = (x, y, z) => {
-    let d = ell(x, y, z, 0, -0.152, 0.118, 0.05, 0.045, 0.042);
-    d = smin(d, cone(x, y, z, 0, -0.15, 0.116, 0, -0.226, 0.1, 0.04, 0.02), 0.03);
-    return smax(d, -lip.dist(x, y, z) - 0.002, 0.004);
-  };
-  const goatee = rayBall(goateeSdf, [0, -0.17, 0.11], { thetas: spacing(0, Math.PI, 22), phis: spacing(-Math.PI, Math.PI, 30, [], true), rmax: 0.15 });
-  goatee.flat(C.beard, 1.45).nap(combDown(0.15, 1));
-  const tongue = rayBall((x, y, z) => ell(x, y, z, 0, -0.116, 0.13, 0.03, 0.009, 0.02), [0, -0.116, 0.13], { thetas: spacing(0, Math.PI, 10), phis: spacing(-Math.PI, Math.PI, 18, [], true), rmax: 0.06 });
-  tongue.flat(C.tongue, 0.5);
-  const jawAll = (x, y, z) => Math.min(headAll(x, y, z), goateeSdf(x, y, z), lip.dist(x, y, z));
-  for (const p of [lip.part, goatee]) p.occlude(jawAll, 0.4, [0.005, 0.014]);
+  // Geschlossen liegt die Zunge hinter dem Gesicht, offen in der Mundhöhle.
+  const spitze = (y, z) => rayBall((a, b, c) => ell(a, b, c, 0, y, z, 0.03, 0.008, 0.02), [0, y, z], { thetas: spacing(0, Math.PI, 10), phis: spacing(-Math.PI, Math.PI, 18, [], true), rmax: 0.06 });
+  const tongue = spitze(-0.109, 0.112).flat(C.tongue, 0.5);
+  const jawAll = (x, y, z) => Math.min(headAll(x, y, z), kinnBand.dist(x, y, z), lip.dist(x, y, z));
+  lip.part.occlude(jawAll, 0.4, [0.005, 0.014]);
   const jawM = new THREE.Matrix4().makeTranslation(-JAW_C[0], -JAW_C[1], -JAW_C[2]);
-  for (const p of [tongue, goatee]) p.transform(jawM);
-  const jawGeo = (lipPart) => toGeometry([tongue, lipPart.transform(jawM), goatee]);
-  const jaw = addMorphs(jawGeo(lip.part), [jawGeo(lipTube(1).part), jawGeo(lipTube(-0.8).part)]);
+  tongue.transform(jawM);
+  const jawGeo = (lipPart, zunge = tongue) => toGeometry([zunge, lipPart.transform(jawM)]);
+  const jaw = addMorphs(jawGeo(lip.part), [
+    jawGeo(lipTube(1).part),
+    jawGeo(lipTube(-0.8).part),
+    jawGeo(lipTube(0, true).part, spitze(-0.108, 0.124).transform(jawM)),
+  ]);
 
   // ---------------- Körper -----------------
   const shirt = rayMesh(shirtSdf, [0, 0.25, 0], [0, 0.6, 0], { segs: spacing(-Math.PI, Math.PI, 72, [], true), ts: spacing(0, 1, 34).reverse(), caps: 10, rmax: 0.4 });
@@ -1038,13 +1048,21 @@ export function buildAdamGeometry() {
   }
 
   // ---------------- Mikrofon (in Hand-Koordinaten der Fensterhand) -----------------
-  const foam = rayBall((x, y, z) => ell(x, y, z, 0, 0.098, 0, 0.031, 0.034, 0.031), [0, 0.098, 0], { thetas: spacing(0, Math.PI, 16), phis: spacing(-Math.PI, Math.PI, 24, [], true), rmax: 0.08 });
-  foam.flat(C.micFoam, 1.1).tint(C.tag, (x, y) => sstep(0.006, 0.003, Math.abs(y - 0.07)));
+  // Griff und Kopf bilden ein einziges schwarzes Plüschteil mit weißem LIVE-Aufdruck.
+  const micSdf = (x, y, z) => smin(
+    ell(x, y, z, 0, 0.122, 0, 0.055, 0.06, 0.053),
+    cone(x, y, z, 0, 0.07, 0, 0, -0.06, 0, 0.021, 0.0135),
+    0.012,
+  );
+  // Mehr Ringe am Übergang vom Griff in die Kugel, auf dem geraden Griff reichen zwei.
+  const foam = rayMesh(micSdf, [0, -0.055, 0], [0, 0.122, 0], {
+    segs: 20, ts: [0.92, 0.84, 0.77, 0.73, 0.70, 0.68, 0.65, 0.60, 0.36, 0.08], caps: 6, rmax: 0.09,
+  });
+  foam.flat(C.cap, 0.7).set('logo', (x, y, z, nx, ny, nz, o) => {
+    o[0] = (x + 0.05) / 0.1;
+    o[1] = (y - 0.078) / 0.1;
+  });
   const micFoam = toGeometry([foam]);
-  const micBody = new THREE.CylinderGeometry(0.0125, 0.0095, 0.14, 16, 1);
-  micBody.translate(0, 0.012, 0);
-  const micRing = new THREE.CylinderGeometry(0.015, 0.0135, 0.016, 16, 1);
-  micRing.translate(0, 0.074, 0);
 
   cache = {
     head,
@@ -1065,7 +1083,6 @@ export function buildAdamGeometry() {
     armOpenR: armsOpen[1],
     armBottle,
     micFoam,
-    micBody: mergeGeometries([micBody, micRing]),
   };
   return cache;
 }

@@ -62,7 +62,7 @@ export class TouchControls {
     this.base = el('div', 'tc-base', this.zone);
     this.knob = el('div', 'tc-knob', this.zone);
     this.hint = el('div', 'tc-hint', this.zone, TOUCH_LABELS.drag);
-    // Am Kaugummiautomaten ist das ganze Bild die Taste (szene): Wer im richtigen Moment tippen soll, sucht keinen Knopf
+    // Erst beim Ziehen beschleunigt ein Tipp ins Bild. Vorher sind nur Ja und Nein auf der Tafel aktiv.
     this.tipp = el('div', 'tc-tipp');
     root.insertBefore(this.tipp, root.firstChild);
     input.bindTouch(this.tipp, 'kaugummi');

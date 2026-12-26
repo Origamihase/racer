@@ -1,38 +1,46 @@
 // Dropdown der Einstellungen. Der Fokus bleibt auf dem Knopf. Die Pfeile bewegen nur die Markierung,
 // erst ein Klick, Enter oder A übernimmt sie. So erreicht auch das Gamepad die eingeklappte Zeile wie jede andere.
-const EINTRAEGE = [
-  ['datum', 'Nach dem Datum'], ['fruehling', 'Frühling'], ['sommer', 'Sommer'], ['herbst', 'Herbst'], ['winter', 'Winter'],
-];
+import { fmtClock } from '../util.js';
 
-export function jahreswahl(zeile, wert, uebernehmen) {
+export const JAHRESWAHL = { label: 'Jahreszeit', id: 'jahreszeiten', prefix: 'wahl-', key: 'jahr', eintraege: [
+  ['datum', 'Nach dem Datum'], ['fruehling', 'Frühling'], ['sommer', 'Sommer'], ['herbst', 'Herbst'], ['winter', 'Winter'],
+] };
+export const ZEITWAHL = {
+  label: 'Startzeit', id: 'startzeiten', prefix: 'zeit-', key: 'zeit',
+  eintraege: Array.from({ length: 24 }, (_, h) => [h * 60, fmtClock(h * 60) + ' Uhr']),
+};
+
+export function auswahlliste(zeile, { label, id, prefix, key, eintraege }, bisher, uebernehmen) {
   const feld = document.createElement('div');
-  feld.className = 'jahreswahl';
+  feld.className = 'listenwahl';
   zeile.appendChild(feld);
   const knopf = document.createElement('button');
-  knopf.className = 'btn jahresknopf';
+  knopf.className = 'btn listenknopf';
   knopf.type = 'button';
-  knopf.dataset.action = 'jahreswahl';
+  knopf.dataset.action = 'liste';
+  knopf.dataset.liste = key;
   knopf.setAttribute('role', 'combobox');
   knopf.setAttribute('aria-haspopup', 'listbox');
-  knopf.setAttribute('aria-controls', 'jahreszeiten');
+  knopf.setAttribute('aria-controls', id);
   feld.appendChild(knopf);
   const liste = document.createElement('div');
-  liste.id = 'jahreszeiten';
-  liste.className = 'jahresliste';
+  liste.id = id;
+  liste.className = 'wahlliste';
   liste.setAttribute('role', 'listbox');
-  liste.setAttribute('aria-label', 'Jahreszeit');
+  liste.setAttribute('aria-label', label);
   feld.appendChild(liste);
-  const optionen = EINTRAEGE.map(([key, name]) => {
+  const optionen = eintraege.map(([wert, name]) => {
     const o = document.createElement('div');
-    o.id = 'wahl-' + key;
+    o.id = prefix + wert;
     o.textContent = name;
-    o.dataset.action = 'jahreswert';
-    o.dataset.jahr = key;
+    o.dataset.action = 'listenwert';
+    o.dataset.liste = key;
+    o.dataset.value = String(wert);
     o.setAttribute('role', 'option');
     liste.appendChild(o);
     return o;
   });
-  let gewaehlt = Math.max(0, EINTRAEGE.findIndex(([k]) => k === wert));
+  let gewaehlt = Math.max(0, eintraege.findIndex(([k]) => k === bisher));
   let aktiv = gewaehlt;
 
   function markiere(i) {
@@ -47,8 +55,8 @@ export function jahreswahl(zeile, wert, uebernehmen) {
   function schliesse(fokus = true) {
     liste.hidden = true;
     knopf.setAttribute('aria-expanded', 'false');
-    knopf.textContent = EINTRAEGE[gewaehlt][1];
-    knopf.setAttribute('aria-label', 'Jahreszeit, ' + knopf.textContent);
+    knopf.textContent = eintraege[gewaehlt][1];
+    knopf.setAttribute('aria-label', label + ', ' + knopf.textContent);
     markiere(gewaehlt);
     if (fokus) knopf.focus();
   }
@@ -63,13 +71,14 @@ export function jahreswahl(zeile, wert, uebernehmen) {
     const vorher = gewaehlt;
     gewaehlt = i;
     schliesse();
-    if (i !== vorher) uebernehmen(EINTRAEGE[i][0]);
+    if (i !== vorher) uebernehmen(eintraege[i][0]);
   }
   schliesse(false);
 
   return {
     get offen() { return !liste.hidden; },
     schliesse,
+    key,
     klick(b) {
       if (b === knopf) {
         if (liste.hidden) oeffne();

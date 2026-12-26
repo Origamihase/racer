@@ -1,4 +1,5 @@
 // Spielstand im Browser (localStorage). Alles in try/catch, falls Speicher gesperrt ist.
+import { START_MINUTEN } from './game/tageszeit.js';
 import { JAHRESZEITEN } from './world/jahreszeit.js';
 import { cleanStamm } from './game/stamm.js';
 import { cleanHeft } from './game/kaugummiheft.js';
@@ -31,7 +32,7 @@ export const DEFAULT_SAVE = {
   upgrades: {},
   best: { earned: 0, viewers: 0, reise: 0 }, // reise: Rekord der Strecke eines Streams in Reisemetern
   stats: { runs: 0, naviReached: 0, crashes: 0, reiseKm: 0 },
-  settings: { sound: true, speech: true, chat: true, facecam: true, quality: 'auto', jahreszeit: 'datum', volume: 0.8, radioVolume: 0.5, speechVolume: 1, effectsVolume: 1 },
+  settings: { sound: true, speech: true, chat: true, facecam: true, quality: 'auto', jahreszeit: 'datum', startzeit: START_MINUTEN, volume: 0.8, radioVolume: 0.5, speechVolume: 1, effectsVolume: 1 },
   // besuchte Orte der großen Karte: Wiki-Name → Zahl der Besuche
   visits: {},
   // Orte, auf die je geboten wurde: Schlüssel des Orts → Zahl der Gebote, über alle Streams (game/gluecksrad.js: Aus ihnen
@@ -136,6 +137,7 @@ const SETTING_OK = {
   chat: (v) => typeof v === 'boolean',
   facecam: (v) => typeof v === 'boolean',
   jahreszeit: (v) => JAHRESZEITEN.includes(v),
+  startzeit: (v) => Number.isInteger(v) && v >= 0 && v < 1440 && v % 60 === 0,
   quality: (v) => ['auto', 'hoch', 'mittel', 'niedrig'].includes(v),
   volume: (v) => Number.isFinite(v) && v >= 0 && v <= 1,
   radioVolume: (v) => Number.isFinite(v) && v >= 0 && v <= 1,

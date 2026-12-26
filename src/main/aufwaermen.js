@@ -57,7 +57,7 @@ export function warmPrograms() {
   // die Schattenwerfer der Orte (Audit 4, Befund 5): Ihre Tiefen-Programme entstanden erst im ersten Ort, je eins für
   // Mini Adams Arme (Skinning), die weichen Figuren mit Morph-Zielen, Instanzen und Ausgestanztes (Textur mit
   // Alphatest) – vier Ruckler in den ersten Minuten. Je ein winziges Muster wirft hier schon beim Laden Schatten.
-  const schatten = schattenMuster();
+  const schatten = schattenMuster(tesla.adam.jaw.geometry.morphAttributes);
   warmGroup.add(schatten.group);
   // die Scheibe des geschlossenen Fahrerfensters (oben öffnet setWindow es für sein eigenes Programm einen Spalt)
   const scheibe = new THREE.Mesh(scheibenForm, tesla.glass);
@@ -273,11 +273,11 @@ function sortenMuster(scene) {
 }
 
 /**
- * Je ein winziges Stück jeder Art von Schattenwerfer, die erst unterwegs dazukommt: mit Skinning, mit zwei Morph-Zielen
+ * Je ein winziges Stück jeder Art von Schattenwerfer, die erst unterwegs dazukommt: mit Skinning, mit Morph-Zielen
  * (Position und Normale, wie softMesh.js addMorphs), als Instanz, ausgestanzt (Textur mit Alphatest) und mit Schatten
  * von der Vorderseite. three.js baut für jede Art ein eigenes Tiefen-Programm; mit ihnen beim Laden übersetzt es alle vorab.
  */
-function schattenMuster() {
+function schattenMuster(mund) {
   const group = new THREE.Group();
   const geos = [];
   const mats = [];
@@ -302,11 +302,11 @@ function schattenMuster() {
   const skinned = new THREE.SkinnedMesh(skin, mat());
   skinned.add(bone);
   skinned.bind(new THREE.Skeleton([bone]));
-  // zwei Morph-Ziele mit Normalen
+  // So viele Ziele wie am echten Mund. Die alte feste Zahl erzeugte eigene Programme nur für das Muster.
   const morph = tri();
   const zero = () => new THREE.Float32BufferAttribute(new Float32Array(9), 3);
-  morph.morphAttributes.position = [zero(), zero()];
-  morph.morphAttributes.normal = [zero(), zero()];
+  morph.morphAttributes.position = mund.position.map(zero);
+  morph.morphAttributes.normal = mund.normal.map(zero);
   morph.morphTargetsRelative = true;
   const morphed = new THREE.Mesh(morph, mat());
   morphed.updateMorphTargets();

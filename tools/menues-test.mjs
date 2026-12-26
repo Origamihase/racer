@@ -150,6 +150,16 @@ for (const device of ['keyboard', 'gamepad']) {
   input.poll((t += 16));
   ok(input.throttle === 1, 'RT gibt keinen Strom');
   buttons[PAD_DRIVE.gas[0]].value = 0;
+  // Die Farbwette verwertet genau eine frische Kante, nie das Halten einer Richtung.
+  for (const dir of ['left', 'right']) {
+    buttons[PAD_DRIVE[dir]].pressed = true;
+    input.poll((t += 16));
+    ok(input.take(dir), 'Steuerkreuz ' + dir + ' fehlt beim Tipp');
+    input.poll((t += 16));
+    ok(!input.take(dir), 'Steuerkreuz ' + dir + ' löst beim Halten noch einmal aus');
+    buttons[PAD_DRIVE[dir]].pressed = false;
+    input.poll((t += 16));
+  }
   // Steuerkreuz gehalten, dann das Pad getrennt: die Lenkung lässt los (es kommt kein Loslassen mehr vom Pad)
   buttons[PAD_DRIVE.left].pressed = true;
   input.poll((t += 16));
@@ -1468,7 +1478,7 @@ let credits;
       ok(save.settings[k] === v && auswahl(k, v), `${k}: ${v} fehlt im Spielstand oder hat den Fokus verloren`);
     }
     const vorherigeWahl = save.settings.jahreszeit;
-    const jahr = knoepfe('settings').find((b) => b.dataset.action === 'jahreswahl');
+    const jahr = knoepfe('settings').find((b) => b.dataset.action === 'liste' && b.dataset.liste === 'jahr');
     const offen = () => jahr.getAttribute('aria-expanded') === 'true';
     const wahl = () => jahr.getAttribute('aria-activedescendant');
     taste('ArrowDown');
@@ -1492,7 +1502,7 @@ let credits;
     taste('Enter');
     ok(save.settings.jahreszeit === 'sommer' && !offen(), 'Enter übernimmt den Sommer nicht');
     jahr.click();
-    knoepfe('settings').find((x) => x.dataset.jahr === 'herbst').click();
+    knoepfe('settings').find((x) => x.dataset.value === 'herbst').click();
     ok(save.settings.jahreszeit === 'herbst' && !offen(), 'Ein Klick übernimmt den Herbst nicht');
     jahr.click();
     taste('End');
@@ -1500,6 +1510,30 @@ let credits;
     ok(save.settings.jahreszeit === 'winter' && !offen(), 'Leertaste übernimmt den Winter nicht');
     taste('ArrowUp');
     ok(auswahl('quality', 'hoch'), 'Nach dem Einklappen führt ↑ nicht zurück zur Grafik');
+    const zeit = knoepfe('settings').find((b) => b.dataset.liste === 'zeit' && b.dataset.action === 'liste');
+    const auf = () => zeit.getAttribute('aria-expanded') === 'true';
+    taste('ArrowDown');
+    taste('ArrowDown');
+    ok(fokus() === zeit && zeit.textContent === '10:00 Uhr' && !auf(), 'Startzeit direkt nach der Jahreszeit, anfangs 10 Uhr');
+    m.pad(0, true, false);
+    for (let i = 0; i < 15; i++) m.pad(1, false, false);
+    ok(auf() && zeit.getAttribute('aria-activedescendant') === 'zeit-1380', 'Ende der Liste am Gamepad unerreichbar');
+    m.pad(0, true, false);
+    ok(!auf() && save.settings.startzeit === 1380 && zeit.textContent === '23:00 Uhr', 'Gamepad übernimmt 23 Uhr nicht');
+    zeit.click();
+    taste('Home');
+    taste('Enter');
+    ok(!auf() && save.settings.startzeit === 0 && zeit.textContent === '00:00 Uhr', 'Mitternacht nicht auswählbar');
+    zeit.click();
+    jahr.click();
+    ok(offen() && !auf(), 'Beide Listen gleichzeitig offen');
+    zeit.click();
+    ok(!offen() && auf(), 'Erneuter Wechsel öffnet beide Listen');
+    taste('Escape');
+    ok(!auf() && m.current === 'settings' && save.settings.startzeit === 0, 'Abbrechen verwirft Mitternacht');
+    zeit.click();
+    knoepfe('settings').find((b) => b.dataset.liste === 'zeit' && b.dataset.value === '600').click();
+    ok(!auf() && save.settings.startzeit === 600, 'Start per Klick auf zehn zurücksetzen');
     m.hide();
     m.show('title', save);
     tat.length = 0;

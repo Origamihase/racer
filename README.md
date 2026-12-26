@@ -46,13 +46,14 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 
 ## Worum geht's?
 
-- **Tag und Nacht** folgen der Reiseuhr. Jeder Stream beginnt um 10 Uhr. Von 18 bis 20 Uhr dämmert es,
-  nachts leuchten Scheinwerfer, Laternen und Fenster und erhellen Straße, Häuser und Brunnen um sich herum.
+- **Tag und Nacht** folgen der Reiseuhr. Unter **Einstellungen → Bild & Stream** wählst du die Jahreszeit und die
+  Startzeit des nächsten Streams. Jede volle Stunde ist möglich, voreingestellt ist 10 Uhr. Im Titel siehst du
+  gleich, wie hell es wird. Während der Fahrt läuft die Uhr auch nach einer Änderung in der Pause normal weiter.
+  Wann es dämmert, hängt von der Jahreszeit und der geografischen Breite ab. Nachts leuchten Scheinwerfer, Laternen und Fenster und erhellen Straße, Häuser und Brunnen um sich herum.
   Burgen und Dome stehen dann im Licht von Strahlern, und darüber stehen Mond und Sterne so, wie man sie an Heiligabend
   2026 um 18:30 Uhr über Erlensee sieht.
   Im Regen stehen Pfützen auf der Straße, in denen sich Himmel, Autos und Laternen spiegeln, und in den Fenstern der Orte
   spiegeln sich am Tag die Wolken und die Häuser gegenüber.
-  Ab 5 Uhr wird es heller, um 7 Uhr ist wieder Tag.
   Der Bildschirm schaltet automatisch auf das dunkle Farbschema.
 - **BrunnenTV XXL:** Jedes Navi-Ziel ist der Hauptbrunnen eines Orts, und das Navi nennt ihn
   („Frankoniabrunnen, Würzburg“). Am Ziel hält Mini Adam neben dem Brunnen, kurbelt das Fahrerfenster herunter und
@@ -82,11 +83,11 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, gibt es genau das. Am Scambetrugsstand packt Mini
   Adam seine Scambetrugstüte gleich aus.
 - **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
-  <kbd>E</kbd>, dann hält der Chat eine der sechs Wetten dagegen, die am 24.03.2022 in Dillich liefen. Im Automaten dreht
-  sich eine Scheibe, und bei jedem Druck fällt heraus, was gerade über dem Loch liegt. Jede Wette hat ihren eigenen
-  Kniff: den richtigen Moment treffen, leere Fächer auslassen oder sie sich merken, immer schneller werden, im Takt
-  bleiben, vorausdenken. Eine Tafel daneben macht es vor und zeigt, wie es steht. Was schon geschafft ist, steht im
-  Kaugummi-Heft bei den BrunnenTV-Folgen.
+  <kbd>E</kbd>. Mini Adam zieht zum Beispiel fünf Kaugummis. Ist ein roter dabei? Tippe links für Ja oder rechts für Nein
+  (A/D, Pfeiltasten, Steuerkreuz oder direkt auf die Antwort). Der Chat wettet mit Kanalpunkten. Tippst du richtig,
+  spendet ein Zuschauer. Dich kosten nur die Münzen etwas. Ohne Tipp spielt der Chat allein.
+  Ein Druck auf die Aktionstaste oder ein Tipp ins Bild beschleunigt die Kurbel, die Kugeln stehen schon vorher fest.
+  Im Kaugummi-Heft bei den BrunnenTV-Folgen sammelst du sieben Farben.
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
   Den Mitleidskauf macht Mini Adam dort an der ersten Hütte statt im Laden. Das Sprachstudio kündigt die freie Lücke an und
@@ -119,8 +120,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **Das Sprachstudio** (🎧) sagt Mini Adam etwa einmal pro Minute ins Ohr, wie der Chat gerade drauf ist,
   und bei einer richtig großen Spende ruft es „Alter!“. Eine Anzeige für die Chat-Stimmung gibt es mit
   Absicht nicht – man muss hinhören und den Chat lesen.
-  Kurz nach dem Start liest es die fünf Jobs des Streams vor. Am Kaugummiautomaten erklärt es, was zu tun ist und wann
-  man drückt, gibt Tipps und sagt den Ausgang an.
+  Kurz nach dem Start liest es die fünf Jobs des Streams vor. Am Kaugummiautomaten liest es die Frage vor,
+  erklärt die Wette und sagt den Ausgang an.
 - **Sync-Code:** Gleich nach „Partypeople!“ und nach jedem Funkloch (höchstens drei je Stunde) sagt Mini Adam
   „Gebt mir eine 3482.“ – mit dem Delay des Streams schreiben viele Zuschauer die Zahl zurück, ein paar Trolle eine
   andere. Damit ließ sich früher die Aufnahme mit dem Chat abgleichen.

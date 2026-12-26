@@ -111,6 +111,7 @@ function mitten(name, alterOrt) {
   if (name === 'stopRun') r.pop = { update: noop, group: alterOrt.add(new THREE.Group()).children.at(-1) };
   if (name === 'tvRun') r.prop = { visible: true };
   if (name === 'kgRun') {
+    r.kugeln = [1, 2].map(() => alterOrt.add(new THREE.Group()).children.at(-1));
     r.adam = { root: alterOrt.add(new THREE.Group()).children.at(-1) };
     r.karton = alterOrt.add(new THREE.Group()).children.at(-1);
   }

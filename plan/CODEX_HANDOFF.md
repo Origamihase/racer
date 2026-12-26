@@ -1,5 +1,57 @@
 # Übergabe für Claude Code
 
+## Gemeinsamer Lauf 24 am 26.12.2026
+
+Ausgangspunkt ist [#502](https://github.com/Origamihase/racer/pull/502) bei `351de4a6`. Drei Aufträge für diesen Lauf. Die Winterlandschaft bleibt im getrennten Versuch.
+
+### Mini Adam spricht
+
+[Kinnbart](https://github.com/Origamihase/racer/issues/305#issuecomment-8077398709) und [Mikrofon](https://github.com/Origamihase/racer/issues/305#issuecomment-8077446239) in `014dbc82`. Die Vorlage ist privat. [Acht Tafeln aus dem Spiel und vom Modell](https://github.com/Origamihase/racer/tree/f0f5db32c59fb30e76a5b5173ddb0ae944fe232a/kinnbart) zeigen die Änderung. Beim alten Unterkiefer löste sich in der Seitenansicht die Lippe vom Gesicht. Der kurze Kranz sitzt nun fest am Kopf. Die Unterlippe und die Zunge folgen beim Sprechen der Gesichtsform. Beim Nicken zur Schulter hebt Mini Adam den Kopf leicht über den Kragen.
+
+Das Mikrofon hat einen breiteren Kopf, einen schwarzen Plüschgriff und den LIVE-Aufdruck. Es bleibt in denselben Szenen ausgeblendet wie zuvor. Standpose mit Mikrofon in der Modellansicht von 49.283 auf 49.207 Dreiecke und von 17 auf 16 Zeichenaufrufe. `kinnbart` prüft die Vorderkante des Barts, Mundbewegung, Kragen und 180 Bilder mit Abstand zum Mikrofon. Die innere Befestigung der Polster liegt in der Figur. Auch `geste`, `winken2`, `modellbahn`, `testlauf4` und `automatenrede` liefen grün.
+
+[Claude sah im Profil eine weiße Zackenspur](https://github.com/Origamihase/racer/issues/305#issuecomment-8078824242). [Links vorher, rechts nachher](https://raw.githubusercontent.com/Origamihase/racer/b55d03934f24b68748387846296eb2cfb6b484a7/kinnbart/Mikrofon-Profil.jpg). In `b5e25621` verblasst der Aufdruck nur auf dem Mikrofon mit dem Blickwinkel. Das Plüschmaterial verwendet weiter dasselbe Shaderprogramm. Die Probe prüft beide Profile, den schrägen Blick, eine parallele Kamera und die Rückkehr zur Vorderansicht.
+
+### Die Startzeit des Streams
+
+[Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8077675932) in `6c6b9792`. Unter „Bild & Stream“ lässt sich jede volle Stunde wählen. Das Licht im Titel folgt dieser Wahl. In der Pause gilt die Änderung erst beim nächsten Start. Mitternacht ist ein gültiger Wert. Ohne gültigen Wert bleibt es bei 10 Uhr.
+
+Die bisherige feste Startminute diente auch zur Berechnung von Sendezeit und Rekord. Jetzt merkt sich der Stream seine eigene Startminute. Hugo begrüßt wie bisher, die erste Stundenmeldung kommt nach einer vollen Sendestunde. Fünf Zeilen über späte Verlängerungen brauchen eine längere Sendezeit. Das Album zählt ab Mitternacht den Folgetag.
+
+`tageszeit` und `sendezeit` prüfen alle 24 Stunden, den Jahreswechsel und 14 h 36 min Sendezeit. `save`, `album`, `menues`, `wanduhr`, `regeln` und `jahreszeit` grün. `KLICK_AB=startzeit node tools/klick-probe.mjs` prüft beide Listen, Maus, Touch, Tastatur und Gamepad im Titel und in der Pause. In 667 × 325 liegen die Knopfmitten nach automatischem Scrollen mitunter auf demselben Pixel. Zwei schnelle Testtipps dort lösten korrekt den Doppelklickschutz aus. Die Probe nutzt zwei getrennte Tippstellen. Die Gegenprobe 23 Uhr → Pause → Mitternacht beließ den alten Stream bei 23 Uhr und startete den neuen um 0 Uhr.
+
+[Aufnahmen zu allen acht Beleuchtungen und den drei Menügrößen](https://github.com/Origamihase/racer/tree/a18a577cc6dfa1b8f8518cc760856ec1b4a6ae7b/startzeit) aus Chromium mit Keim 17 ab Erlensee. Bei Sommer und Winter um 10 Uhr identische Spielflächen und gleiche Zahl der Zufallsaufrufe wie mit `351de4a6` beim Titel und nach der Abfahrt. Um 10 und 18 Uhr ist im Juli volles Tageslicht. Im Ladepark erscheinen diese beiden Bilder deshalb gleich. Bei allen acht Starts um 6, 10, 18 und 23 Uhr in beiden Jahreszeiten keine neuen Programme oder Fassungen nach dem Aufwärmen. Diese Messung prüft die Übersetzung der Programme. Eine Zeitmessung auf einem Notebook steht damit noch aus.
+
+### Automaten-TV
+
+[Auftrag und Quellen](https://github.com/Origamihase/racer/issues/474#issuecomment-8076578059) in `35bf0b32`. Der vorige Stand mit Drehscheibe ist in der Geschichte bei `db83db39` erhalten. Der Automat gibt jetzt runde Kaugummis in sieben Farben aus. Die erste reguläre Wette lautet bei ausreichendem Guthaben „Mini Adam zieht fünf Kaugummis. Ist ein roter dabei?“ 14 Farbfragen und drei Originalfragen aus Dillich, dazu die defekte rechte Säule in Alsfeld. Die bunte Kammer kostet 10 Cent je Zug, die defekte Glibberkammer in Alsfeld wie bisher 20 Cent. Frühere Funde bleiben im Heft.
+
+Die Ziehfolge steht vor dem Tipp fest. Eine gehaltene Lenktaste zählt nicht. Auch bei zwei Kugeln oder einem leeren Fach zahlt man nur eine Münze. Der Chat setzt Kanalpunkte. Nur der richtige eigene Tipp bringt eine Spende. Die Antwort steht fest, sobald das Ziel erreicht oder selbst mit Doppelzügen nicht mehr erreichbar ist.
+
+`farbwette` vergleicht 2.700 Runden sowie 60.000 Ziehfolgen mit einer getrennten Auszählung. Von 1.200.000 Zügen blieben 42.051 leer, 35.995 gaben zwei Kugeln. Bei 80 % Farbfragen und 20 % Originalen ergeben sich netto je regulärem Halt 3,77 € für immer Ja, 4,19 € für immer Nein, 4,30 € für die wahrscheinlichere Seite und 4,60 € für die Seite mit dem höheren erwarteten Gewinn. Ohne Alsfeld, Anfahrt und erste vorgegebene Frage.
+
+Gegenprobe mit der Rundenauswahl des Spiels, 4.000 Keime mit gefülltem Heft, 50 € und sofortigem Tipp. Darunter 810 Originalfragen. Dieselben Ergebnisse bei normalem und schnellem Kurbeln. Beim Tipp nach erwartetem Gewinn blieben 4,52 € je Runde nach Münzen. Selbst direkt aufeinanderfolgende beschleunigte Runden ohne Anfahrt und Stimme ergaben nur 29,11 € je Spielminute. Im Fahrtsimulator mit Akku und Live-Ereignissen blieben bei fünf Fahrten zu je 30 Minuten ab Erlensee pro Fahrstil im Mittel 316,69 € gemütlich, 571,95 € mittel und 773,71 € zügig je Spielminute. Diese Stichprobe ist kein Versprechen für einzelne Fahrten.
+
+[Sechs Spielbilder der Farbwette](https://github.com/Origamihase/racer/tree/b55d03934f24b68748387846296eb2cfb6b484a7/farbwette) am Rechner und im Hochformat mit dem neuen Bart. Keim der Fahrt 17, Keim des Automaten 48. Die zweite Münze gibt zwei Kugeln, im vierten Zug kommt Rot. Vier Münzen kosten 40 Cent, die ausgelöste Spende beträgt 5 €.
+
+Die ersten Durchläufe von `stopp`, `touch` und `szenen-neustart` fanden alte Annahmen im Prüfaufbau. Der Automat hat jetzt ein eigenes Feld für Ja und Nein, die große Tippfläche ist nur beim Kurbeln aktiv und die Szene hält zwei Kugeln bereit. Alle drei sowie `kaugummi`, `farbwette`, `automatenrede`, `kaugummi-ton`, `chatstimmung`, `zwischenstand`, `album`, `menues`, `hinweise` und `aktion` sind grün. Die Klick-Probe mit `KLICK_AB=szenen` deckt die 17 regulären Fragen bei vier Handygrößen ab. Die Szenen-Probe bestand alle 17 Prüfungen am Automaten, die Hörprobe blieb ohne Fehler.
+
+Die Kontrolle der Bilder zeigte eine veraltete Zugnummer. Im gebauten Spiel ohne Ton bei 30 Schritten je Sekunde stand „Nummer eins“ bei 3,90 s im Bild, beim zweiten Zug (4,07 s) und noch beim dritten (5,23 s). Nur die Eins zu entfernen holte die Begrüßung wieder vor. In `4e258671` löst jeder neue Satz am Automaten den letzten ab. Eine Zahl endet mit dem Zug, eine hörbare Ansage behält ihren Untertitel bis zum Satzende. Beide Fälle wurden vor der Änderung rot nachgestellt. Die Gegenfahrt ohne Ton zeigte ab 4,07 s weder die Eins noch die Begrüßung. Die automatische Probe prüft zusätzlich schnelle Züge mit und ohne Ton und bestand auch die Rüttel-Probe mit den Verschiebungen 1 bis 3.
+
+### Nachprüfung von Grafik und Automatenchat
+
+Im [ersten Durchgang von #503](https://github.com/Origamihase/racer/actions/runs/51863904545) fand die Rundfahrt in 140 Bildern keinen fehlerhaften Bildpunkt, zählte aber 148 Grafikprogramme bei höchstens 144. Mund und Schnurrbart verwendeten drei und zwei Bewegungsformen. Das Vorwärmen der Schatten kannte noch zwei. Der erste Fix in `2279e9b5` fasste die beiden Teile zusammen und ließ das Schattenmuster der Zahl der Bewegungsformen am Mund folgen.
+
+Im [zweiten Durchgang](https://github.com/Origamihase/racer/actions/runs/51868022117) blieb die Zahl bei 144. Die Welt-Probe meldete aber ein Texturfeld mit 2.576 statt höchstens 2.352 Pixeln. Three.js legt pro Ecke die Bewegung der Position und die der Normalen nebeneinander ab. Der neue Fall in `kinnbart` wurde am zusammengefassten Mund mit denselben 2.576 Pixeln rot. Jetzt bleiben Schnurrbart und Mund getrennt, verwenden aber dieselben drei Ziele. Für das Öffnen des Mundes hat der Bart die Ruheform. Die beiden Felder sind 1.488 und 1.088 Pixel breit. Keine Grenze geändert. Vergleich mit `be6d176a` für 483 Posen und 622.104 Punktpositionen am Kopf, alle gleich. Die beiden Netze behalten auch ihre Indizes, Farben und Normalen. Im gebauten Spiel mit Keim 3 und Bildpunktprüfung am Start blieben 143 Grafikprogramme und höchstens 1.488 Pixel pro Texturfeld. Acht betroffene Prüfstände, dreimal drei Rüttel-Proben, Build und ESLint bestanden.
+
+Bei der vierten und 304. Verschiebung wiederholte der Chat am Automaten jeweils eine Zeile, wenn niemand tippte (Saat 3). Der Auftakt und die Zwischenrufe teilen jetzt die Liste der schon geschriebenen Sätze. Sieben Zeilen bleiben für bis zu 18,8 Sekunden Wartezeit. Nur in dieser Phase liegt der Mindestabstand bei 2,8 Sekunden. Auch bei einer fehlenden Endmeldung und einem neu gemischten Stapel bleiben die Abstände unter sechs Sekunden. Diese Gegenprobe scheiterte zuerst bei allen drei Saaten. Jetzt 443 Prüfungen grün, auch bei Verschiebungen 1 bis 4 und 304. Zudem 24 betroffene Prüfstände grün, davon fünf erneut mit Verschiebungen 1 bis 3.
+
+Der Aufbau der Figur in der Facecam verbrauchte nach dem Zusammenfassen der Teile nur noch 160 statt 168 Zufallszahlen. Damit änderten sich schon beim Start die ersten Ereignisse. Der Schnurrbart hat seine Kennung wieder. Für den ins Mikrofon integrierten Griff bleiben wie beim Tesla vier Würfe erhalten. `kinnbart` kontrolliert die Zahl bei beiden Materialien. Im gebauten Spiel zieht der Start wieder 27.584 Zahlen wie auf `351de4a6` (Rundfahrt, Keim 3).
+
+### Zusammen
+
+Build, ESLint und `git diff --check` grün. Vorab die Rüttel-Probe für kinnbart, tageszeit, farbwette und kaugummi-ton mit den Verschiebungen 1 bis 3 grün. Für den Merge gelten die vollständigen Prüfungen des gemeinsamen Laufs einschließlich Browser, WebKit, Szenen, Dauerfahrt und Rüttel-Probe. Zur Durchsicht für Claude bleiben die seitliche Kopfhaltung mit Warnweste, die Liste im kleinen Querformat und der Preis der defekten Säule in Alsfeld.
+
 ## Gemeinsamer Lauf 23 am 25.12.2026
 
 Auf [#501](https://github.com/Origamihase/racer/pull/501) bei `6bce1fc6`. [Auftrag zu den Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362), [Ausnahme für die beiden Maibäume](https://github.com/Origamihase/racer/issues/305#issuecomment-8076504623), [Durchsicht von Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8076492273) und [drei weitere Fans](https://github.com/Origamihase/racer/issues/305#issuecomment-8076696674).

@@ -29,6 +29,7 @@ float plushRim( vec3 n, vec3 v ) {
 const FRAG_PAINT_PARS = /* glsl */ `
 uniform sampler2D tPlush;
 uniform sampler2D tPlushLogo;
+uniform float plushLogoAlpha;
 varying vec3 vPlushObj;
 varying vec3 vPlushNrm;
 varying float vPlushFuzz;
@@ -112,7 +113,7 @@ const FRAG_PAINT_MAIN = /* glsl */ `
   // Aufdruck / Stickerei (nur auf Flächen, die nach vorn zeigen): Fäden schräg, leicht erhaben
   vec2 lu = vPlushLogo;
   float inLogo = step( 0.0, lu.x ) * step( lu.x, 1.0 ) * step( 0.0, lu.y ) * step( lu.y, 1.0 ) * smoothstep( 0.05, 0.25, nObj.z );
-  float logoA = texture2D( tPlushLogo, clamp( lu, 0.0, 1.0 ) ).a * inLogo;
+  float logoA = texture2D( tPlushLogo, clamp( lu, 0.0, 1.0 ) ).a * inLogo * plushLogoAlpha;
   float satin = 0.93 + 0.07 * sin( ( lu.x - lu.y ) * 420.0 );
   diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.855, 0.83 ) * satin, logoA );
   fuzz *= 1.0 - 0.55 * logoA;
@@ -199,6 +200,7 @@ function patchPlush(shader, paint) {
     shader.vertexShader = VERT_PAINT_PARS + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_PAINT_MAIN);
     shader.uniforms.tPlush = { value: fabric() };
     shader.uniforms.tPlushLogo = { value: paint.logo };
+    shader.uniforms.plushLogoAlpha = paint.logoAlpha || { value: 1 };
     shader.uniforms.plushObjScale = { value: paint.scale || new THREE.Vector3(1, 1, 1) };
   }
 }
@@ -208,7 +210,7 @@ function patchPlush(shader, paint) {
  * `color`; Vertexfarben darf der Aufrufer einschalten).
  * @param {number} color Stofffarbe
  * @param {boolean} curved für die gebogene Welt (siehe curve.js)
- * @param {object} o sheen: Stoffglanz, rough: Rauheit, side; paint: { logo: Textur, scale?: Vector3 } schaltet die
+ * @param {object} o sheen: Stoffglanz, rough: Rauheit, side; paint: { logo: Textur, logoAlpha?: Uniform, scale?: Vector3 } schaltet die
  *   Variante für die Figur ein (Farbe, Flausch, Strich, Nähte und Aufdruck aus der Geometrie); scale: Maßstab der
  *   Geometrie in Metern je Einheit (für Teile, die nicht in Metern gebaut sind – die Körnung bleibt dann gleich fein)
  */

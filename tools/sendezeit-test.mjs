@@ -41,7 +41,7 @@ const ok = (cond, msg) => {
 };
 // der Rekord von damals (06.02.2021, „Tesla-Navi ferngesteuert“): 14 Stunden 36 Minuten Sendezeit
 const REKORD = (14 * 60 + 36) * 60;
-const START = 10 * 60; // die Uhr der Reise beginnt jeden Stream um 10 Uhr
+const START = 10 * 60; // Voreinstellung der langen Fahrt unten
 const uhr = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`;
 const std = (s) => (s / 3600).toFixed(2) + ' h';
 
@@ -81,6 +81,30 @@ const tagOf = new Map();
 const REKORD_SATZ = /\b14 Stunden 36\b|\bvierzehn Stunden (und )?sechsunddreißig\b/;
 
 // --- Der Stream --------------------------------------------------------------------------------------------------------
+// Auch bei Starts kurz vor Mitternacht und in der Nacht zählt die Sendezeit ab null.
+{
+  const { game } = makeStream({ seed: 7 });
+  const meldungen = [];
+  game.bot = (wer, text) => { if (wer === 'hugo') meldungen.push(text); };
+  for (let h = 0; h < 24; h++) {
+    meldungen.length = 0;
+    game.start({ settings: { startzeit: h * 60 }, wallet: 0, upgrades: {}, best: {} });
+    // Die einmalige Begrüßung gehört zum Start. Sie ist keine Stundenmeldung.
+    ok(meldungen.length === 1 && meldungen[0] === 'Der Stream läuft! Viel Spaß beim Zuschauen.', 'Falsche Begrüßung um ' + h);
+    meldungen.length = 0;
+    game.t = 10;
+    game.updateEvents(0);
+    ok(game.airtime === 0 && !meldungen.length, 'Hugo ruft die Startstunde aus ' + h);
+    game.clock += 60;
+    game.updateEvents(0);
+    game.updateEvents(0);
+    ok(game.airtime === 3600 && meldungen.length === 1 && game.lastHugo === (h + 1) % 24, 'Nach Start um ' + h + ' meldet sich Hugo falsch');
+    game.clock = h * 60 + REKORD / 60 - 1;
+    ok(FACTS.rekord(game), 'Rekord zu früh bei Start um ' + h);
+    game.clock++;
+    ok(game.airtime === REKORD && !FACTS.rekord(game), 'Rekord verpasst bei Start um ' + h);
+  }
+}
 const S = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });
 const g = S.game;
 // („Der Boden ist Lava“ wartet, solange eine Wette angeboten wird, und hält den Stream an; hier geht es um die Zeit)
