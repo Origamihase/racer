@@ -176,6 +176,7 @@ export const LAEDEN = {
 };
 
 /**
+ * eis: Speiseeis, wie die Terrasse nur ab 15 °C am Ort. Die Erinnerungen daran bleiben das ganze Jahr.
  * Was er dort kauft: „Mitleidskauf in der Bäckerei: einen Erdbeerkuchen“. ort (places[].key): Auf dem Weihnachtsmarkt
  * dort hat Adam es wirklich gekauft (Schneekugel und Rettich-Mandeln nur bewundert, der Waffel-Crêpe ist der Titel des
  * Streams), und dort kauft Mini Adam nichts anderes. In einem Laden mit ort gibt es das Ding nur in diesem Ort.
@@ -191,11 +192,11 @@ export const EINKAEUFE = [
   { laden: 'shopBakery', t: 'einen Tortenboden', preis: 4.5, c: 'Adam: „Kann man den so pur essen?“ 😂', q: 'DpMZB71JMDM?t=510' },
   { laden: 'shopBakery', t: 'ein Lebkuchenherz', c: 'Da steht drauf: „Ich bin eigentlich blond“ 😂', q: '-G9wmvZePkU?t=364' },
   { laden: 'shopBakery', t: 'eine Riesenbrezel', c: 'Adam: „Die ist wirklich trocken“ 🥨', q: '0yXq7OvClrE?t=1650' },
-  { laden: 'shopIce', t: 'einmal Himmelblau', c: '„Habe ich Himmelblau bestellt?“ – „Du kannst es ja reklamieren.“ 😂', q: 'Sjnbu_zuts4?t=2148' },
-  { laden: 'shopIce', t: 'ein Marzipaneis', c: 'Schnell, bevor an der Eisbude eine Durchsage kommt 😂', q: 'SrPchdojOIc?t=378' },
+  { laden: 'shopIce', t: 'einmal Himmelblau', eis: true, c: '„Habe ich Himmelblau bestellt?“ – „Du kannst es ja reklamieren.“ 😂', q: 'Sjnbu_zuts4?t=2148' },
+  { laden: 'shopIce', t: 'ein Marzipaneis', eis: true, c: 'Schnell, bevor an der Eisbude eine Durchsage kommt 😂', q: 'SrPchdojOIc?t=378' },
   { laden: 'shopIce', t: 'eine Zuckerwatte', c: 'Adam: „Ich brauche dringend eine kleine Zuckerwatte“ 😋', q: 'EX5z_mABKS4?t=14066' },
   // „Vielleicht haben Sie irgendwas voll Ekliges.“ Es wurden Karottenkuchen und Kaffee, und Kaffee mag er nicht mal als Getränk
-  { laden: 'shopIce', t: 'zwei Kugeln Eis', c: 'Gefragt hat er eigentlich nach „so Mayo-Eis oder so“ 😂🍨', q: 'RfkZOFol_3Q?t=1108' },
+  { laden: 'shopIce', t: 'zwei Kugeln Eis', eis: true, c: 'Gefragt hat er eigentlich nach „so Mayo-Eis oder so“ 😂🍨', q: 'RfkZOFol_3Q?t=1108' },
   { laden: 'shopCafe', t: 'eine Menge Bananensaft', c: '„Haben Sie Bananensaft?“ – „Eine Menge.“ – „Dann würde ich gerne eine Menge bekommen.“ 🍌', q: 'xiTq20NvYaM?t=11045' },
   { laden: 'shopCafe', t: 'einen Kakao', c: 'Adam: „Kaffee trinke ich halt nicht“ ☕', q: '8JEVx0MEb7U?t=2' },
   // auf einer Stadtrundfahrt in Amerika: „Baumstöcke“, durch eine Art Schredder gedreht. Wie es wirklich heißt, wusste niemand
@@ -251,7 +252,7 @@ export const EINKAEUFE = [
   // zur Karnevalszeit, für zwei Leute, die ihn darum gebeten hatten. Danach wollte er schon weiter: „Ach ja, die Currywurst. Sorry.“
   { laden: 'shopDoner', ort: 'Fulda', t: 'eine Currywurst', c: 'Adam: „Mit Fleisch gebe ich immer gerne auch aus“ 🌭', q: 'SCftwqZKT1U?t=825' },
   // „Das ist gemacht wie Eis, aber es ist aus Eis“
-  { laden: 'shopPizza', t: 'ein Pizza-Eis', c: 'Adam: „Eis ist ja auch ein interessantes Abendessen“ 😂', q: 'xiTq20NvYaM?t=11989' },
+  { laden: 'shopPizza', t: 'ein Pizza-Eis', eis: true, c: 'Adam: „Eis ist ja auch ein interessantes Abendessen“ 😂', q: 'xiTq20NvYaM?t=11989' },
   { laden: 'shopPizza', t: 'eine 99-Cent-Pizza', preis: 1.5, c: 'Adam: „Jetzt steht hier nichts mehr von 99 Cent“ 😂', q: 'kXc8jkQ2MP0?t=179' },
   { laden: 'shopPizza', t: 'eine Pizza Funghi', c: 'Adam: „Auf der Funghi ist ein bisschen Salami, oder?“ 🍕', q: '3B4N3bsBl7s?t=1000' },
   // „Zum Glück haben wir das ja gar nicht mehr“: Vorher flackerte das Bild grün

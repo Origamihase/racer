@@ -309,5 +309,40 @@ const tuete = imLaden.find((e) => LADEN_SZENE[e.t].auspacken);
 }
 ok(KAUF.stumm > 0, 'ohne Stimme gäbe es keine Pause');
 
+// --- 5. Speiseeis auf beiden Kaufwegen ------------------------------------------------------------------------
+{
+  const { kalender } = await import('../src/world/jahreszeit.js');
+  const { gradAmOrt } = await import('../src/world/temperatur.js');
+  const { loadLandscape } = await import('../src/map/landscape.js');
+  await loadLandscape();
+  const tag = Date.UTC(2026, 11, 24, 12);
+  const eis = (e) => ['einmal Himmelblau', 'ein Marzipaneis', 'zwei Kugeln Eis', 'ein Pizza-Eis'].includes(e.t);
+  for (const [key, kalt, warm] of [['Darmstadt', 0, 1], ['Augsburg', 1, 46], ['Altdorf bei Nürnberg', 1, 46]]) {
+    const { sec, plan } = ort(key);
+    const laden = plan.markt.laden;
+    for (const [wahl, keim, grenze] of [['winter', 0], ['fruehling', kalt, 14], ['fruehling', warm, 15], ['sommer', 0]]) {
+      const k = kalender(tag, wahl, keim);
+      const grad = Math.round(gradAmOrt(k, places[sec.place]));
+      const fall = key + ' bei ' + grad + ' °C';
+      if (grenze) ok(grad === grenze, fall + ' statt ' + grenze);
+      const S = spiel([sec], () => plan);
+      const { g, trip } = S;
+      const auswahl = () => [g.markt.angebot(sec), g.gags.angebot(laden, sec.place)];
+      const vorher = auswahl();
+      g.kalender = k;
+      for (const [i, dinge] of auswahl().entries()) {
+        const erwartet = vorher[i].filter((e) => grad >= 15 || !eis(e));
+        ok(vorher[i].some(eis) && dinge.length && dinge.length === erwartet.length && dinge.every((e, j) => e === erwartet[j]), fall + ' Angebot ' + i);
+      }
+      const b = buchtOf(sec);
+      trip.s = b.s0 + 12;
+      g.player.x = 9;
+      const run = g.markt.start({ sec, b });
+      ok(run && (grad >= 15 || ![run.what, ...(run.wahl?.auswahl ?? [])].some(eis)), fall + ' Eis im Kauf oder in der Abstimmung');
+      if (laden === 'shopIce' && grad < 15) ok(!run.wahl && run.what.t === 'eine Zuckerwatte', fall + ' die Zuckerwatte bleibt');
+    }
+  }
+}
+
 console.log(`${geprueft} Punkte geprüft, ${fehler} Fehler`);
 if (fehler) process.exit(1);
