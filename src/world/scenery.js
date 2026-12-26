@@ -14,6 +14,7 @@ import {
 import { buildElsa, animateElsa } from '../models/elsa.js';
 import { mulberry32, fbm1, ohneWurf, smoothstep } from '../util.js';
 import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
+import { bauFeld } from './kit/baufeld.js';
 import { neuePflanze } from './kit/baeume.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend, leereForm } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
@@ -1325,6 +1326,19 @@ export class Scenery {
       case 'baken':
         obj = this.acquire(`baken:${r.data.k}:${r.data.geraet || 'bake'}`, () => this.makeBaken(r.data.k, r.data.geraet));
         obj.position.set(0, 0, z);
+        // Mit den Baken einsetzen. Eine eigene Bestellung würde für die Kennung
+        // würfeln und den Zeitpunkt der Bereinigung alter Bestellungen ändern.
+        if ([1, 3, 4, 6].includes(r.data.k)) {
+          const k = r.data.k;
+          const feld = this.acquire('bauFeld:' + k, () => ohneWurf(() => bauFeld(k, this.mats.bakeFoot)));
+          feld.position.set(0, 0, z);
+          feld.userData.fahrbahn = true;
+          feld.userData.onRelease = () => this.forget(feld);
+          feld.userData.animate = () => feld.userData.wetter(r.s - this.track.position.z, this.nass);
+          feld.userData.animate();
+          this.animated.add(feld);
+          slot.items.push(feld);
+        }
         break;
       // die Markierung des Stücks (Randlinien, Leitlinie, abgedeckte alte Linien): hängt vom Land ab (data.stil,
       // world/baustelle-plan.js, bauStil) und davon, wo im weißen Strichmuster die Baustelle beginnt (data.phase)
