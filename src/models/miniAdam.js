@@ -7,7 +7,7 @@ import { W } from '../curve.js';
 import { bananaLabel } from '../cockpit/cabinTextures.js';
 import { liveLogoTexture } from '../textures.js';
 import { plush, eyeMaterial } from './plushMaterial.js';
-import { buildAdamGeometry, BOTTLE_BASE, BOTTLE_ROTATION, FABRIC, NECK, HEAD_C, EYE_C, EYE_R, BROW_C, JAW_C, STACHE_SMILE, STACHE_POUT, SHOULDER, UPPER_ARM, FORE_ARM, HIP } from './adamSculpt.js';
+import { buildAdamGeometry, BOTTLE_BASE, BOTTLE_ROTATION, FABRIC, NECK, HEAD_C, EYE_C, EYE_R, BROW_C, STACHE_SMILE, STACHE_POUT, SHOULDER, UPPER_ARM, FORE_ARM, HIP } from './adamSculpt.js';
 import { Mimic, GESTURES, GAZE } from './adamMimic.js';
 
 export { plush };
@@ -360,9 +360,10 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   body.add(head);
   const headMesh = mesh(G.head, head, 'headMesh');
   const eyesMesh = mesh(G.eyes, head, 'eyes', mEye);
-  const stache = mesh(G.stache, head, 'stache');
   const jaw = mesh(G.jaw, head, 'jaw');
-  jaw.position.set(HEAD_C[0] + JAW_C[0], HEAD_C[1] + JAW_C[1], HEAD_C[2] + JAW_C[2]);
+  // Wie beim Tesla den Zufall der Fahrt erhalten. Für die Kennungen der beiden
+  // eingesparten Netze (Griff und Schnurrbart) zog three.js je vier Zahlen.
+  for (let i = 0; i < 2 * 4; i++) Math.random();
   // Lider: je Auge ein gestauchter Augenraum, darin drehen Ober- und Unterlid um die Querachse; dazu je eine Braue
   const lids = [];
   const brows = [];
@@ -488,8 +489,8 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
     eyeU.uEyePupil.value = f.pupil;
     const smile = clamp(f.smile / STACHE_SMILE, 0, 1.1);
     const pout = clamp(-f.smile / STACHE_POUT, 0, 1.1);
-    stache.morphTargetInfluences[0] = jaw.morphTargetInfluences[0] = smile;
-    stache.morphTargetInfluences[1] = jaw.morphTargetInfluences[1] = pout;
+    jaw.morphTargetInfluences[0] = smile;
+    jaw.morphTargetInfluences[1] = pout;
     jaw.morphTargetInfluences[2] = clamp(f.jaw / 0.26, 0, 1);
   };
 
@@ -497,6 +498,7 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
     root,
     body,
     head,
+    jaw,
     armL,
     armR,
     legL,

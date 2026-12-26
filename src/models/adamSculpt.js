@@ -46,12 +46,11 @@ export const EYE_R = [0.04, 0.045, 0.035];
 export const BROW_C = [0.056, 0.083, 0.13];
 /**
  * Schnurrbart: Drehpunkt der Hälften (unter der Nase) und Drehwinkel der beiden Morph-Ziele „Lächeln“ und
- * „Schmollmund“; Ursprung der Mundbewegung (Kopfmitte-Koordinaten)
+ * „Schmollmund“ (Kopfmitte-Koordinaten)
  */
 export const STACHE_C = [0, -0.066, 0.165];
 export const STACHE_SMILE = 0.3;
 export const STACHE_POUT = 0.16;
-export const JAW_C = [0, -0.12, 0.12];
 export const SHOULDER = [0.172, 0.5, 0.0];
 export const UPPER_ARM = 0.14;
 export const FORE_ARM = 0.135;
@@ -710,7 +709,7 @@ function armWeights(x, y, z, nx, ny, nz, o) {
 let cache = null;
 
 /**
- * Baut (einmal) alle Geometrien. Rückgabe: { head, eyes, lidUpper, lidLower, browL, browR, stache, jaw,
+ * Baut (einmal) alle Geometrien. Rückgabe: { head, eyes, lidUpper, lidLower, browL, browR, jaw,
  * body, vest, legL, legR, armL, armR, micFoam } – siehe miniAdam.js für die Gelenke.
  */
 export function buildAdamGeometry() {
@@ -880,10 +879,9 @@ export function buildAdamGeometry() {
     o[2] = 0.1;
   });
   stacheRest.occlude((x, y, z) => headAll(x - HEAD_C[0], y - HEAD_C[1], z - HEAD_C[2]), 0.35, [0.005, 0.012]);
-  const stache = addMorphs(toGeometry([stacheRest]), [toGeometry([stacheTube(STACHE_SMILE)]), toGeometry([stacheTube(-STACHE_POUT)])]);
 
-  // ---------------- Unterkiefer: Unterlippe und Zunge -----------------
-  // Nur die Lippe hat dieselben Morph-Ziele wie der Schnurrbart.
+  // Der Schnurrbart teilt sich die drei Morph-Ziele mit der Unterlippe. Zwei getrennte
+  // Netze mit zwei und drei Zielen brauchten in der Welt-Probe eigene Shader-Varianten.
   // in Ruhe liegt die Lippe direkt unter dem Schnurrbart (Mund zu) und lächelt ein wenig: die Winkel stehen höher
   const LIP_PTS = [[-0.06, -0.082, 0.147], [-0.033, -0.0905, 0.158], [0, -0.0985, 0.162], [0.033, -0.0905, 0.158], [0.06, -0.082, 0.147]];
   const lipTube = (k, offen = false) => surfaceTube(faceBase, LIP_PTS.map(([x, y, z], i) => {
@@ -903,13 +901,13 @@ export function buildAdamGeometry() {
   const tongue = spitze(-0.109, 0.112).flat(C.tongue, 0.5);
   const jawAll = (x, y, z) => Math.min(headAll(x, y, z), kinnBand.dist(x, y, z), lip.dist(x, y, z));
   lip.part.occlude(jawAll, 0.4, [0.005, 0.014]);
-  const jawM = new THREE.Matrix4().makeTranslation(-JAW_C[0], -JAW_C[1], -JAW_C[2]);
-  tongue.transform(jawM);
-  const jawGeo = (lipPart, zunge = tongue) => toGeometry([zunge, lipPart.transform(jawM)]);
-  const jaw = addMorphs(jawGeo(lip.part), [
-    jawGeo(lipTube(1).part),
-    jawGeo(lipTube(-0.8).part),
-    jawGeo(lipTube(0, true).part, spitze(-0.108, 0.124).transform(jawM)),
+  tongue.transform(HC_TO_HEAD);
+  const mund = (bart, lippe, zunge = tongue) => toGeometry([bart, zunge, lippe.transform(HC_TO_HEAD)]);
+  const jaw = addMorphs(mund(stacheRest, lip.part), [
+    mund(stacheTube(STACHE_SMILE), lipTube(1).part),
+    mund(stacheTube(-STACHE_POUT), lipTube(-0.8).part),
+    // Beim Sprechen bewegen sich nur Lippe und Zunge.
+    mund(stacheRest, lipTube(0, true).part, spitze(-0.108, 0.124).transform(HC_TO_HEAD)),
   ]);
 
   // ---------------- Körper -----------------
@@ -1067,7 +1065,6 @@ export function buildAdamGeometry() {
     lidLower: toGeometry([lidL]),
     browL: browPart(-1),
     browR: browPart(1),
-    stache,
     jaw,
     body,
     vest,

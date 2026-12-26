@@ -3,11 +3,26 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { node } from './lib/fakedom.mjs';
+import { keinWuerfel } from '../src/util.js';
 import { buildMiniAdam } from '../src/models/miniAdam.js';
 import { FABRIC, HEAD_C, faceSdf } from '../src/models/adamSculpt.js';
 
 globalThis.document = { createElement: node };
 const a = buildMiniAdam({ curved: false });
+// Die erste Figur baut die gemeinsamen Geometrien und Texturen im Tesla. Danach
+// verbrauchte eine Figur in 351de4a6 für die Kennungen ihrer Teile 168 Zahlen.
+const wurf = Math.random;
+let anzahl = 0;
+try {
+  Math.random = keinWuerfel(() => { anzahl++; return wurf(); });
+  for (const curved of [true, false]) {
+    anzahl = 0;
+    buildMiniAdam({ curved });
+    assert.equal(anzahl, 168, 'Figur verschiebt den Zufall der Fahrt');
+  }
+} finally {
+  Math.random = wurf;
+}
 a.setPose('stand');
 a.animate(0);
 a.root.updateMatrixWorld(true);
@@ -22,6 +37,20 @@ const tief = (ps) => Math.min(...ps.map((p) => p.y)) - mitte.y;
 const kinn = tief(bart.filter((p) => Math.abs(p.x) < 0.02));
 const seite = tief(bart.filter((p) => Math.abs(p.x) > 0.025));
 assert.ok(kinn < -0.16 && kinn >= -0.215 && kinn >= seite - 0.015, 'Kinnbart hängt vom Kiefer herunter');
+// Unterschiedliche Anzahlen der Morph-Ziele erzeugten zusätzliche WebGL-Programme.
+const formen = [];
+a.head.traverse((o) => {
+  if (o.morphTargetInfluences?.length) formen.push(o.name);
+});
+assert.deepEqual(formen, ['jaw'], 'Mund und Schnurrbart getrennt gezeichnet');
+const haare = punkte(mund).flatMap((p, i) => Math.abs(flor(mund, i) - 1.45) < 0.001 ? [i] : []);
+assert.ok(haare.length > 0, 'Schnurrbart fehlt');
+for (const i of haare) {
+  const pos = mund.geometry.morphAttributes.position;
+  assert.equal(pos[2].getZ(i), 0);
+  assert.equal(pos[2].getY(i), 0);
+  assert.equal(pos[2].getX(i), 0);
+}
 assert.equal(mund.morphTargetInfluences.length, 3, 'Die Unterlippe braucht eine eigene Form für den offenen Mund');
 for (const laecheln of [-1, 0, 1]) for (const auf of [0, 0.3, 0.7, 1]) {
   mund.morphTargetInfluences.splice(0, 3, Math.max(0, laecheln), Math.max(0, -laecheln), auf);
