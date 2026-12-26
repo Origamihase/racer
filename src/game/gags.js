@@ -593,23 +593,25 @@ export class StreamGags {
   /**
    * Mini Adam bezahlt what im Laden shop der Ortsdurchfahrt sec aus der Kasse des Streams (eine Zeile der Abrechnung, bei
    * den Abzügen), Stimmung und Zuschauer steigen wie bei einer Folge BrunnenTV, der Rand nennt Ding und Preis. Gibt den
-   * Preis zurück: was es damals gekostet hat, sonst gewürfelt.
+   * Preis zurück: was im Menü stand (preis), sonst was es damals gekostet hat oder gewürfelt. gegen: Der Chat hatte etwas
+   * anderes gewählt (marktkauf.js), dann sinkt die Stimmung.
    */
-  kaufe(shop, what, sec) {
+  kaufe(shop, what, sec, { preis = null, gegen = false } = {}) {
     const g = this.g;
     const M = this.mitleid;
     const [where, , [lo, hi]] = GAGS.mitleid.laeden[shop];
-    const amount = what.preis || Math.round(this.between(lo, hi) * 10) / 10;
+    const amount = preis || what.preis || Math.round(this.between(lo, hi) * 10) / 10;
     M.towns.add(ortKey(sec));
     g.money -= amount;
     g.breakdown['Mitleidskäufe'] = (g.breakdown['Mitleidskäufe'] || 0) - amount;
     M.n++;
     M.sum += amount;
     g.ui.money(-amount, 'Mitleidskauf');
-    g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what.kurz ?? what.t} · −${fmtCent(amount)}`, 'good', 'mitleid');
+    g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what.kurz ?? what.t} · −${fmtCent(amount)}`, gegen ? 'info' : 'good', 'mitleid');
     g.audio.kasse();
-    g.eco.cheer('mitleid');
-    g.hoehepunkt?.();
+    g.eco.cheer(gegen ? 'mitleidGegen' : 'mitleid');
+    if (gegen) g.zufrieden?.enttaeuscht();
+    else g.hoehepunkt?.();
     return amount;
   }
 

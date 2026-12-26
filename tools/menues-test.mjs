@@ -75,10 +75,10 @@ ok(rowOf('gas')[0].touch.includes(TOUCH_LABELS.gas) && rowOf('brake')[0].touch.i
 
 // nichts, was nirgends belegt ist: jede Kappe ist eine Taste der Tabelle, ein Knopf der Tabelle oder ein Touch-Knopf
 const realKeys = new Set([...Object.keys(ACTIONS), FULLSCREEN_KEY].map(keyName));
-const realPad = new Set([...Object.keys(PAD_BUTTONS).map((i) => padName(+i)), ...PAD_DRIVE.gas.map(padName), ...PAD_DRIVE.brake.map(padName), '✚', '←', '→']);
+const realPad = new Set([...Object.keys(PAD_BUTTONS).map((i) => padName(+i)), ...PAD_DRIVE.gas.map(padName), ...PAD_DRIVE.brake.map(padName), '✚', '←', '→', '↑', '↓']);
 if (PAD_DRIVE.stick === 0 || PAD_DRIVE.stick === 2) realPad.add(PAD_DRIVE.stick === 0 ? 'Linker Stick' : 'Rechter Stick');
 // Touch: die Knöpfe der Liste, Lenken und Pedale und Dinge, die es im Spiel wirklich gibt (Quelle geprüft)
-const realTouch = new Set([...TOUCH_BUTTONS.map((t) => touchOf(t.action)), ...Object.keys(AKTIONEN).map(touchOf), ...Object.values(TOUCH_LABELS), '⛶ im Menü', '✕ am Tipp', '📻 im Menü']);
+const realTouch = new Set([...TOUCH_BUTTONS.map((t) => touchOf(t.action)), ...Object.keys(AKTIONEN).map(touchOf), ...Object.values(TOUCH_LABELS), '⛶ im Menü', '✕ am Tipp', '📻 im Menü', 'Ware antippen']);
 ok(/radioLabel\(\), 'radio'/.test(src('src/ui/menus.js')), 'Radio-Knopf 📻 in der Pause fehlt');
 ok(/radioKnopf\(menu\)/.test(src('src/ui/menus.js')), 'Radio-Knopf 📻 im Titel fehlt');
 // fullscreenchange schreibt nur die Vollbild-Knöpfe um, nicht das Radio daneben (sonst zweimal „Vollbild beenden“, 27.11.)

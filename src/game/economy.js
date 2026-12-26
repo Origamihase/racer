@@ -62,6 +62,9 @@ export const CHEER = {
   brunnenTV: [...HOEHEPUNKT, 'brunnen'], // eine Folge BrunnenTV, beim Ruf „Schöner Brunnen!“ (am Ziel und unterwegs)
   kaugummi: [...HOEHEPUNKT, 'automat'], // eine Runde Automaten-TV, wenn sie entschieden ist (game/kaugummi.js)
   mitleid: [...HOEHEPUNKT, 'einkauf'], // ein Mitleidskauf, im kleinen Laden wie auf dem Weihnachtsmarkt (gags.js kaufe)
+  // … aber etwas anderes, als der Chat gewählt hat (game/kaufwahl.js; der Eigentümer, 26.12.2026: „wird aber der Chat
+  // enttäuscht und die Stimmung sinkt“): schlimmer als ein verpasstes Ziel, harmloser als ein Rempler
+  mitleidGegen: [-0.1, 0, 'einkauf'],
   greet: [0.05, 60, 'gruss'], // Brunnen oder Elsa angehupt
   banana: [0.012, 8], // Bananensaft
   blitzerClean: [0.015, 10, 'sauber'], // brav am Blitzer vorbei
@@ -309,6 +312,9 @@ export class Economy {
       // (und niemand lobt die saubere Fahrt von eben: „Kein Kratzer, das fällt ihnen auf.“, Game.causeTrue)
       this.causes.up.sauber = 0;
     }
+    // Nach einem Kauf gegen den Chat schwärmt niemand mehr vom vorigen, und ein neuer nach Wunsch macht ihn wieder gut
+    if (kind === 'mitleidGegen') this.causes.up.einkauf = 0;
+    if (kind === 'mitleid') this.causes.down.einkauf = 0;
   }
 
   /** Geld ist eingegangen (Spende, Aktion, Abo …): Das spricht sich herum und zieht Zuschauer an. */
@@ -486,7 +492,7 @@ export class Economy {
    * Woran liegt die Laune gerade? Das Stichwort eines Anlasses, der die Stimmung zuletzt spürbar gehoben ('up') oder
    * gedrückt ('down') hat – gewürfelt nach Gewicht, damit bei mehreren Anlässen nicht immer derselbe genannt wird.
    * Stichworte nach oben: manoever, tempo, ziel, nah, gruss, sauber, blitzer, spur, gebot, spass, regen, rekord, job,
-   * brunnen, automat, einkauf · nach unten: blech, langsam, stau, spur, funkloch, verpasst, strafe, troedel.
+   * brunnen, automat, einkauf · nach unten: blech, langsam, stau, spur, funkloch, verpasst, einkauf, strafe, troedel.
    * @param {'up'|'down'} dir
    * @param {string} [avoid] zuletzt genanntes Stichwort (kommt nur dran, wenn es das einzige ist)
    * @param {(k:string)=>boolean} [ok] stimmt der Anlass noch? (Game.causeTrue: „gleich sind wir da“ nur kurz davor)

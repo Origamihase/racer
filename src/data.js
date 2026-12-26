@@ -1486,6 +1486,8 @@ export const STUDIO = {
       funkloch: ['Das Funkloch hat Nerven gekostet.', 'Sie hatten kurz kein Bild und sehr viele Fragen.',
         'Beim Funkloch haben alle F geschrieben, das wirkt noch nach.'],
       verpasst: ['Dem verpassten Ziel winken sie noch hinterher.', 'Die Ausfahrt von eben lässt sie nicht los.'],
+      // belegt: EDj1s8gKIN8 (Weingarten 25.05.2017) 41:33 „der Chat ist enttäuscht wegen des falschen Herzes“
+      einkauf: ['Beim Mitleidskauf wollten sie etwas anderes.', 'Abgestimmt haben sie, gekauft wurde etwas anderes.', 'Der letzte Mitleidskauf war nicht ihre Wahl.'],
       strafe: ['Das Verwarngeld fanden sie nicht so lustig.', 'Die Polizei Gifhorn war ihnen einmal zu oft zu Besuch.'],
       troedel: ['Im Chat heißt er gerade Trödeladam.', 'Der Chat hat einen neuen Spitznamen verteilt: Trödeladam.', 'Trödeladam, sagen sie. Liebevoll, aber deutlich.',
         'Im Chat heißt er gerade Trödel Mini Adam.'],

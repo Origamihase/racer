@@ -338,7 +338,7 @@ ok(KAUF.stumm > 0, 'ohne Stimme gäbe es keine Pause');
       trip.s = b.s0 + 12;
       g.player.x = 9;
       const run = g.markt.start({ sec, b });
-      ok(run && (grad >= 15 || ![run.what, ...(run.wahl?.auswahl ?? [])].some(eis)), fall + ' Eis im Kauf oder in der Abstimmung');
+      ok(run && (grad >= 15 || !(run.wahl?.auswahl ?? [run.what]).some(eis)), fall + ' Eis im Kauf oder in der Abstimmung');
       if (laden === 'shopIce' && grad < 15) ok(!run.wahl && run.what.t === 'eine Zuckerwatte', fall + ' die Zuckerwatte bleibt');
     }
   }

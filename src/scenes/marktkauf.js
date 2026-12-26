@@ -4,6 +4,8 @@
 // (scenes/context.js); Hütte und Laden, wer darin steht und die Gäste gehören zum Ort (world/kit/weihnachtsmarkt-plan.js,
 // platzladen-plan.js), Figur, Kisten und Mitbringsel (models/mitbringsel.js) bringt sie mit.
 //
+// Solange der Wagen einparkt und der Spieler im Menü aussucht (Phase 'wahl', ui/kauftafel.js), bleibt es bei der Kamera der Fahrt.
+//
 // Kameras: erst die Totale vom Platz (Hütte, Mini Adam auf seinen Kisten, der Wagen in der Bucht), dann im Wechsel, wer
 // gerade spricht – die Leute hinter dem Tresen über Mini Adams Schulter, Mini Adam über ihre –, beim Bezahlen über den Tresen,
 // und zum Schluss von vorn, was er gekauft hat. Eine Scambetrugstüte packt er dort noch aus: Sie wackelt, das Ding springt
@@ -78,7 +80,7 @@ export const MK_WAGEN = { grad: 16, rand: 9 };
 // on: Szene läuft, run: game.automat, inside: Kamera im Cockpit, tuer: Tür auf/zu geklungen, shot/shotT: Einstellung und
 // seit wann, wirt: wo hinter dem Tresen jemand steht (x), mensch: wer das ist (kit/leben.js), miene: für welchen Augenblick die
 // Miene schon gesetzt ist, erste: ihre erste Einstellung, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, karte, leser, licht: bei der
-// ersten Szene gebaut, ding: das Mitbringsel dieser Szene, inhalt: was in ihm steckt (Scambetrugstüte), sp: −1, wenn Mini Adam
+// ersten Szene gebaut, ding: das Mitbringsel dieser Szene (ab dem Schnitt, waren), inhalt: was in ihm steckt (Scambetrugstüte), sp: −1, wenn Mini Adam
 // zurückgespiegelt ist (Linksverkehr)
 export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
 const L = new THREE.Vector3();
@@ -152,16 +154,9 @@ export function mkBegin(run) {
   r.karton.rotation.y = -0.1;
   r.adam.root.position.set(x, MK_STAND.hoch, MK_STAND.z);
   r.adam.root.rotation.y = Math.PI;
-  r.ding = buildMitbringsel(run.szene.ding);
-  r.inhalt = run.inhalt && buildMitbringsel(run.inhalt.ding);
   // Im Linksverkehr zeigt das Bild die Welt seitenverkehrt (world/spiegel.js): Mini Adam und seine Kisten kommen
   // zurückgespiegelt hinein, sonst stünde das „LIVE“ auf seinem T-Shirt verkehrt herum da. Was er hält, hängt an ihm
   for (const o of [r.adam.root, r.kiste, r.karton]) o.scale.x = r.sp;
-  for (const ding of [r.ding, r.inhalt]) {
-    if (!ding) continue;
-    ding.visible = false;
-    r.adam.body.add(ding);
-  }
   r.karte.visible = r.rahmen.visible = false;
   ort.group.add(r.rahmen);
   for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = new THREE.Vector3();
@@ -172,6 +167,21 @@ export function mkBegin(run) {
     r.fans = fans;
   }
   return true;
+}
+
+/**
+ * Was er kauft, bekommt er in die Hände. Beim Einparken steht das noch nicht fest (game/marktkauf.js entscheide), also erst im
+ * ersten Bild nach dem Schnitt: Da ist es noch dunkel, und niemand sieht, dass es etwas länger dauert.
+ */
+function waren(r) {
+  const R = r.run;
+  r.ding = buildMitbringsel(R.szene.ding);
+  r.inhalt = R.inhalt && buildMitbringsel(R.inhalt.ding);
+  for (const ding of [r.ding, r.inhalt]) {
+    if (!ding) continue;
+    ding.visible = false;
+    r.adam.body.add(ding);
+  }
 }
 
 /** Nach game.update: Ist der Einkauf vorbei, ist auch die Szene vorbei (Figur zurück ins Auto). */
@@ -312,7 +322,7 @@ export function mkPlace(dt) {
   const R = r.run;
   const g = m.game;
   const tp = g.t - R.phaseT;
-  if (R.phase === 'einparken' || R.phase === 'ausparken') {
+  if (R.phase === 'einparken' || R.phase === 'wahl' || R.phase === 'ausparken') {
     r.rahmen.visible = false;
     // Beim Rangieren läuft aussteigen noch nicht oder nicht mehr. Die Fahrkamera braucht freie Sicht.
     m.fxState.fade = 0;
@@ -328,6 +338,7 @@ export function mkPlace(dt) {
   }
   r.inside = false;
   m.drone.init = false;
+  if (!r.ding) waren(r);
   const { adam, ding, karte } = r;
   const S = R.satz;
   const spricht = !!S && S.von !== null && g.t < S.von + S.dur;

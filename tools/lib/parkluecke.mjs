@@ -11,7 +11,7 @@ const { places, townLen } = await import('../../src/map/graph.js');
 const { buchtOf, limitsFor } = await import('../../src/world/xxl/plan.js');
 const { BUCHT, buchtTiefe } = await import('../../src/world/xxl/marktbucht.js');
 const { STREET, aabb, segHitsBox, fanSpot } = await import('../../src/world/kit/layout.js');
-const { Marktkauf, AUSPACKEN, KAUF, PARK, doppelt } = await import('../../src/game/marktkauf.js');
+const { Marktkauf, AUSPACKEN, KAUF, KAUF_TEXT, PARK, doppelt } = await import('../../src/game/marktkauf.js');
 const { Studio } = await import('../../src/game/studio.js');
 const { StreamGags, MARKT } = await import('../../src/game/gags.js');
 const { LAEDEN, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR } = await import('../../src/data-funde.js');
@@ -40,11 +40,11 @@ export const abschnitt = (p, start) => {
  */
 export function spiel(secs, plan, { money = 100, wallet = 0, target = -1, speech = null, seed = 7 } = {}) {
   const wartet = [];
-  const log = { toast: [], chat: [], adam: [], welt: [], geld: [], muenzen: 0, zahlungen: 0, weg: [], studio: [] };
+  const log = { toast: [], chat: [], adam: [], welt: [], geld: [], muenzen: 0, zahlungen: 0, klicks: 0, laune: [], weg: [], studio: [] };
   const trip = { s: secs[0].s0, target, cur: { sections: secs }, get section() { return secs.find((c) => trip.s >= c.s0 && trip.s < c.s1) ?? secs[secs.length - 1]; } };
   const g = {
     t: 0, running: true, over: null, money, save: { wallet }, breakdown: {}, tv: null, charging: null, halt: null, funkloch: 0, viewers: 1000, voiceUntil: 0,
-    navi: { target: null, stopping: null }, eco: { cheer: (k) => log.weg.push(k) }, audio: { coin: () => log.muenzen++, kasse: () => log.zahlungen++, pling() {} }, fits: () => true, speech,
+    navi: { target: null, stopping: null }, eco: { cheer: (k) => log.laune.push(k) }, zufrieden: { enttaeuscht: () => log.laune.push('enttaeuscht') }, audio: { coin: () => log.muenzen++, kasse: () => log.zahlungen++, pling() {}, click: () => log.klicks++ }, fits: () => true, speech,
     player: { x: 9, speed: 0, get s() { return trip.s; }, set s(s) { trip.s = s; }, get kmh() { return g.player.speed * 3.6; } },
     later: (s, f) => wartet.push({ t: g.t + s, f }),
     chat: (text, name) => log.chat.push({ t: g.t, text, name }),
@@ -105,6 +105,12 @@ export function druck(S) {
   return art;
 }
 
+
+/** Der Spieler nimmt im Menü, was der Chat will (gegen: etwas anderes). Gibt es keins, ändert das nichts. */
+export function nimm(g, gegen = false) {
+  const w = g.markt.run?.wahl;
+  if (w) g.markt.waehle({ ding: gegen ? (w.favorit + 1) % w.auswahl.length : w.favorit });
+}
 
 /** Der Wagen steht in sec bei s auf x, das Spiel (o: siehe spiel) hat noch nicht begonnen. */
 export function neben(sec, plan, s, x, o) {
@@ -265,8 +271,11 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     let ende = null;
     let schnittX = NaN;
     S.step(0.05, uhr);
+    // (wie das Menü geht, sagt das Studio nur beim ersten Mal, danach fragt Mini Adam den Chat)
+    g.markt.erklaert = !!tempo;
     druck(S);
-    const frage = g.markt.run?.wahl?.frage;
+    const { wahl } = g.markt.run;
+    nimm(g);
     const beginn = {};
     const t0 = g.t;
     S.step(60, (q) => {
@@ -294,8 +303,10 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     ok(dunkel - t0 < 0.8 && dauerS <= bisS + mehr + 1e-9 && dauerS >= 8, `${wo}: ${dauerS?.toFixed(1)} s`);
     // Untertitel: jeder Satz einmal, der Reihe nach, mit dem Namen, und keiner beginnt, bevor der davor gesagt ist
     const gefragt = log.adam[0]?.t < beginn.aus;
-    if (gefragt) ok(frage && log.adam[0].text === frage && !vorher, wo + ': Frage beim Einparken überlappt oder passt nicht');
-    const soll = [...(gefragt ? [['adam', frage]] : []), ...szene.rede, ['adam', szene.dazu], ...(inhalt ? [['adam', inhalt.satz]] : [])];
+    if (gefragt) ok(tempo && wahl?.frage && log.adam[0].text === wahl.frage && !vorher, wo + ': Frage beim Einparken überlappt oder passt nicht');
+    const erklaert = log.studio.filter((x) => x.text === KAUF_TEXT.menue);
+    ok(erklaert.length === Number(!!wahl && !tempo && !vorher) && erklaert.every((x) => x.ab < beginn.aus), `${wo}: Das Studio erklärt das Menü ${erklaert.length} mal`);
+    const soll = [...(gefragt ? [['adam', wahl.frage]] : []), ...szene.rede, ['adam', szene.dazu], ...(inhalt ? [['adam', inhalt.satz]] : [])];
     ok(log.adam.map((x) => x.text).join('|') === soll.map(([, t]) => t).join('|') && log.adam.every((x, i) => x.name === { adam: 'Mini Adam', stand: verkauft }[soll[i][0]]), `${wo}: ${log.adam.map((x) => `${x.name}: ${x.text}`)}`);
     ok(log.adam.every((x, i) => !i || x.t >= log.adam[i - 1].t + log.adam[i - 1].dur - 0.06), `${wo}: Zwei Untertitel überlappen sich`);
     ok(!omi || (omi.von !== null && omi.von >= ende - 0.06), `${wo}: OMI spricht in die Szene hinein (${omi?.von?.toFixed(1)} von ${ende?.toFixed(1)} s)`);
@@ -357,6 +368,7 @@ export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = n
   if (inhalt) M.tuete.drin = () => inhalt;
   S.step(0.1);
   druck(S);
+  nimm(S.g);
   S.step(M.run.fahrt.ein);
   const gruppe = new Group();
   gruppe.position.z = S.trip.s - sec.s0;
@@ -553,16 +565,6 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     wo + ' Griff und Arm brauchen dasselbe vorgewärmte Stoffmaterial');
   const stern = was.t === 'einen kleinen Stern';
   const griff = [];
-  if (stern) {
-    // Drei Fotos des Besitzers: ein dicker Stern, nur vorn schwarzer Druck, kein Band.
-    const gold = mkRun.ding.getObjectByName('glanz')?.geometry;
-    const druck = mkRun.ding.getObjectByName('matt')?.geometry;
-    gold?.computeBoundingBox();
-    druck?.computeBoundingBox();
-    const groesse = gold?.boundingBox.getSize(new Vector3());
-    ok(groesse && groesse.z > 0.4 * groesse.x && groesse.z < 0.55 * groesse.x, 'Stressstern: Die beiden gewölbten Hälften fehlen');
-    ok(druck && druck.boundingBox.min.z > 0.035 && druck.boundingBox.min.x < -0.04 && druck.boundingBox.max.x > 0.04, 'Stressstern: das Lächeln gehört auf die Vorderseite');
-  }
   ton.length = 0;
   const gesehen = { karte: 0, bezahlt: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
   let weg = 0;
@@ -570,6 +572,22 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
   const handWeg = (o) => {
     const mitte = o.getWorldPosition(new Vector3());
     return Math.max(...[mkRun.adam.armL, mkRun.adam.armR].map((arm) => arm.userData.hand.getWorldPosition(new Vector3()).distanceTo(mitte)));
+  };
+  /** Das Mitbringsel kommt erst nach dem Schnitt in die Szene (vorher steht nicht fest, was der Spieler nimmt), und nur einmal. */
+  let da = null;
+  const kommt = () => {
+    if (da) return void ok(mkRun.ding === da, `${wo}: Das Mitbringsel wird in der Szene noch einmal gebaut`);
+    da = mkRun.ding;
+    if (stern) {
+      // Drei Fotos des Besitzers: ein dicker Stern, nur vorn schwarzer Druck, kein Band.
+      const gold = mkRun.ding.getObjectByName('glanz')?.geometry;
+      const druck = mkRun.ding.getObjectByName('matt')?.geometry;
+      gold?.computeBoundingBox();
+      druck?.computeBoundingBox();
+      const groesse = gold?.boundingBox.getSize(new Vector3());
+      ok(groesse && groesse.z > 0.4 * groesse.x && groesse.z < 0.55 * groesse.x, 'Stressstern: Die beiden gewölbten Hälften fehlen');
+      ok(druck && druck.boundingBox.min.z > 0.035 && druck.boundingBox.min.x < -0.04 && druck.boundingBox.max.x > 0.04, 'Stressstern: das Lächeln gehört auf die Vorderseite');
+    }
   };
   let ausgepackt = 0;
   for (let i = 0; i < 1200 && M.run; i++) {
@@ -580,6 +598,7 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     gesehen[inside ? 'innen' : 'aussen']++;
     ok(wagen.adam.root.visible === inside && mkRun.rahmen.visible === !inside, `„${was.t}“: Mini Adam ist zweimal oder gar nicht da`);
     if (inside) continue;
+    kommt();
     // (gleich nach dem Schnitt, im Dunkeln, zeichnet die Grafikkarte beides einmal mit, damit es später nicht ruckelt)
     if (M.run.phase === 'aus') {
       ok(mkRun.ding.visible === kontext.fxState.fade > 0.8 && mkRun.karte?.visible === mkRun.ding.visible && (!inhalt || mkRun.inhalt.visible === mkRun.ding.visible), `${wo}: beim Aussteigen ist es bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.ding.visible ? 'da' : 'nicht da'}`);

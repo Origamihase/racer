@@ -1,0 +1,132 @@
+// Das Menü beim Mitleidskauf (game/kaufwahl.js, game/marktkauf.js tafel): was es hier gibt, mit Namen, Bild und Preis, wie viel
+// Prozent des Chats was wollen, und welche Ware der Spieler gerade markiert hat. Es steht dort, wo am Kaugummiautomaten die
+// Wette steht (automatentafel.js, sicht.js tafelMasse), denn beide gibt es nie zugleich: Hier fährt oder steht der Wagen noch
+// neben dem Laden, in der Mitte bleibt das Bild frei.
+//
+// Der Eigentümer, 26.12.2026: „Man sieht gar nicht, was zur Auswahl steht. Gut wäre, ähnlich wie beim Kaugummiautomaten, ein
+// Menü.“ Und: „nenn es bitte nicht im Spiel so, sondern beim Namen“. Darum steht nirgends A, B oder C.
+import { WAHL } from '../game/kaufwahl.js';
+import { fmtCent } from '../util.js';
+import { hinweisTaste, keyName } from './controls.js';
+import { bildLage } from './kaufbilder.js';
+
+const el = (tag, cls, parent) => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  parent.appendChild(e);
+  return e;
+};
+
+/** Wie man aussucht und nimmt, je nach Gerät. */
+function tasten(device) {
+  if (device === 'touch') return 'Tippe an, was es werden soll';
+  const nimm = hinweisTaste('aktion', device, true);
+  return device === 'gamepad' ? 'Steuerkreuz sucht aus · ' + nimm + ' nimmt' : keyName('ArrowUp') + ' ' + keyName('ArrowDown') + ' sucht aus · ' + nimm + ' nimmt';
+}
+
+/** Der Satz unter den Waren: Wer hat was gewählt, und was hält der Chat davon? */
+function wort(T) {
+  const [meins, favorit] = [T.dinge[T.zeiger]?.name, T.dinge[T.favorit]?.name];
+  if (T.entschieden) return T.gegen ? 'Der Chat ist enttäuscht. Er wollte: ' + favorit : meins + ', wie der Chat es wollte!';
+  if (T.gegen) return 'Der Chat will: ' + favorit + '. Sonst ist er enttäuscht.';
+  if (T.fest) return 'Deine Wahl: ' + meins;
+  return favorit ? 'Der Chat will: ' + favorit : 'Der Chat stimmt ab. Das letzte Wort hast du.';
+}
+
+/** Der Streifen ganz unten: wie es geht und wie lange noch. */
+function hinweis(T) {
+  if (T.entschieden) return 'Mini Adam steigt aus';
+  if (T.fest) return 'Bis der Wagen steht, kannst du noch wechseln';
+  if (T.rest === null) return tasten(T.device);
+  return 'Noch ' + Math.ceil(T.rest) + ' s · ' + tasten(T.device);
+}
+
+export class KaufTafel {
+  constructor(hud) {
+    this.hud = hud;
+    this.el = el('section', 'kg-tafel kauf-tafel hidden', hud);
+    const kopf = el('div', 'kg-kopf', this.el);
+    el('span', 'kg-was', kopf).textContent = 'Mitleidskauf';
+    this.laden = el('span', '', kopf);
+    this.frage = el('div', 'kg-ziel', this.el);
+    this.frage.textContent = 'Was soll es werden?';
+    const waren = el('div', 'kauf-waren', this.el);
+    this.waren = [0, 1, 2].map((i) => {
+      const b = el('button', 'kauf-ware', waren);
+      b.type = 'button';
+      const w = { b, bild: el('i', 'kauf-bild', b), name: el('b', '', b), preis: el('span', 'kauf-preis', b), balken: el('i', '', el('span', 'kauf-balken', b)) };
+      const stand = el('small', '', b);
+      // (wo wenig Platz ist, steht nur die Zahl neben dem Balken, style.css)
+      w.stand = el('span', '', stand);
+      w.zusatz = el('span', 'kauf-zusatz', stand);
+      b.addEventListener('click', () => {
+        if (this.T && !this.T.entschieden && i < this.T.dinge.length) this.onTipp?.(i);
+        // (sonst nähme die Leertaste danach noch einmal diese Ware statt der markierten)
+        b.blur?.();
+      });
+      return w;
+    });
+    this.wort = el('div', 'kauf-wort', this.el);
+    this.los = el('div', 'kg-los', this.el);
+    this.balken = el('i', '', this.los);
+    this.losText = el('span', '', this.los);
+    this.T = null;
+  }
+
+  reset() {
+    this.update(null);
+  }
+
+  update(T) {
+    const alt = this.T;
+    this.T = T;
+    if (!!T !== !!alt) {
+      this.el.classList.toggle('hidden', !T);
+      this.hud.classList.toggle('kg-an', !!T);
+    }
+    if (!T) return;
+    if (T.wahl !== alt?.wahl) this.auslage(T);
+    if (T.wahl !== alt?.wahl || T.stimmen !== alt.stimmen || T.zeiger !== alt.zeiger || T.fest !== alt.fest || T.favorit !== alt.favorit || T.phase !== alt.phase || T.device !== alt.device) this.stand(T);
+    if (T.rest !== null) {
+      this.balken.style.transform = 'scaleX(' + T.rest / WAHL.bedenkzeit + ')';
+      if (Math.ceil(T.rest) !== Math.ceil(alt?.rest ?? 0)) this.losText.textContent = hinweis(T);
+    }
+  }
+
+  /** Neue Waren: Name, Bild und Preis. */
+  auslage(T) {
+    this.laden.textContent = T.laden;
+    this.el.style.setProperty('--waren', T.dinge.length);
+    this.el.classList.toggle('drei', T.dinge.length > 2);
+    for (const [i, w] of this.waren.entries()) {
+      const d = T.dinge[i];
+      w.b.hidden = !d;
+      if (!d) continue;
+      w.name.textContent = d.name;
+      w.preis.textContent = fmtCent(d.preis);
+      const lage = bildLage(d.ding);
+      w.bild.hidden = !lage;
+      if (lage) Object.assign(w.bild.style, lage);
+    }
+  }
+
+  stand(T) {
+    this.el.classList.toggle('gegen', T.gegen);
+    this.el.classList.toggle('fest', T.fest);
+    this.el.classList.toggle('wartet', T.rest !== null);
+    this.el.classList.toggle('entschieden', T.entschieden);
+    for (const [i, w] of this.waren.entries()) {
+      if (!T.dinge[i]) continue;
+      const p = T.stand?.[i] ?? 0;
+      const [markiert, liebling] = [i === T.zeiger, i === T.favorit];
+      w.b.classList.toggle('zeiger', markiert);
+      w.b.classList.toggle('liebling', liebling);
+      w.b.setAttribute('aria-pressed', String(markiert && T.fest));
+      w.balken.style.transform = 'scaleX(' + p / 100 + ')';
+      w.stand.textContent = T.stand ? p + ' %' : '';
+      w.zusatz.textContent = !T.stand ? 'Noch keine Stimme' : liebling ? ' · Wunsch des Chats' : ' vom Chat';
+    }
+    this.wort.textContent = wort(T);
+    this.losText.textContent = hinweis(T);
+  }
+}

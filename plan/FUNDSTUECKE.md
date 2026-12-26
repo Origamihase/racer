@@ -228,6 +228,40 @@ Der Chat feiert einen Mitleidskauf wie den Ruf „Schöner Brunnen!“: Zuerst s
 | Warum beim kleinen Händler? „Individuelle Betreuung, kommt sofort dran, keine Schlange.“ 😄 |  | [Bücher = die krasseren Schmuddelfilme?!😅Buchmesse gar nicht so Unschuldig wie man denkt! 😂, 24:44](https://youtu.be/m6b4QakM_kM?t=1484) |
 | Adam wollte nicht mehr drauf hören, wenn wir „Mitleidskauf“ schreiben. Hat super geklappt 😂 | Texas, März 2024: „Das ist jetzt der Grund, warum ich nicht mehr drauf hören werde, wenn ihr Mitleidskauf in den Chat schreibt.“ Ein Jahr später hieß ein Video „ALLES auf ARMENISCHEM MARKT GEKAUFT“. | [ENDLOSE GÄNGE! 😂 MEGA Walmart & URIGE Kleinstadt 🤗 Texas ROADTRIP Tag 1, 18:16](https://youtu.be/72rvW29AtHM?t=1096) |
 
+## Der Chat, wenn der Spieler etwas anderes nimmt (14)
+
+Beim Mitleidskauf stimmt der Chat ab, das letzte Wort hat der Spieler. Nimmt er etwas anderes, ist der Chat enttäuscht, wie 2017 in Weingarten „wegen des falschen Herzes“, und die Stimmung sinkt. {t} ist, was der Chat wollte, {n} dasselbe beim Namen, {d}, was es geworden ist.
+
+| Im Spiel | Geschichte | Quelle |
+| --- | --- | --- |
+| „Wie bitte, der Chat ist enttäuscht wegen des falschen Herzes?“ Ich kenne das Gefühl 💔 | Ravensburg und Weingarten 2017: Der Chat wollte ein Lebkuchenherz mit einem ganz anderen Spruch. | [LIVE-Aufzeichnung \| Ravensburg und Weingarten \| 25.5.17, 41:33](https://youtu.be/EDj1s8gKIN8?t=2493) |
+| Adam: „Ich glaube, es ist egal, was man kauft, die Leute interpretieren alles hinein“ 😂 |  | [LIVE-Aufzeichnung \| Ravensburg und Weingarten \| 25.5.17, 42:05](https://youtu.be/EDj1s8gKIN8?t=2525) |
+| „Das passiert, wenn IHR bestimmt“, hieß mal ein Video. Und jetzt? Nix passiert 😤🗳️ | Zwei Titel: New York 2019, wo der Chat über Adams Bart bestimmte, und eine Messe in Leipzig 2023. | [Das passiert, wenn IHR bestimmt 😭 Demokratie funktioniert NICHT 😭 (Stream aus New York City), 3:21](https://youtu.be/SbzzvDXGKXI?t=201) |
+| „Der Chat entscheidet was ich kaufe“, stand mal über einem Video. Lang ist’s her 😢 |  | [Ich nehme einmal alles! 😅 Der Chat entscheidet was ich kaufe 😵‍💫, 0:00](https://youtu.be/11-kviu62hQ?t=0) |
+| Wie damals in Kiel: „Wir wollten den Bus sehen und nicht die Spieler“ 😢 | Schrieb jemand im Chat, als in Kiel statt des Busses nur die Mannschaft kam. | [Ich GEHE UNTER die 'ULTRAS'! 😁⚽ 1. Bundesliga AUFSTIEGSFEIER Holstein Kiel, 15:34](https://youtu.be/AtOnP6baL8c?t=934) |
+| Wir wollten doch {t} 😢 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Und ich hatte mich so auf {t} gefreut 😭 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Und wofür haben wir jetzt abgestimmt? 🗳️😤 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Team {n} ist raus 💔 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Gewählt hatten wir was anderes 😤🗳️ |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Nächstes Mal bitte {t} 🙏 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| {d}?! Dafür hatten wir nicht gestimmt 😂😭 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Ich zähle nochmal nach. Doch, {t} hatten wir gewählt 🗳️😢 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Schade Schokolade, Mini Adam 🍫😢 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+
+## Der Chat, wenn er bekommt, was er wollte (6)
+
+Das schreibt einer, sobald feststeht, dass Mini Adam beim Mitleidskauf nimmt, was der Chat gewählt hat.
+
+| Im Spiel | Geschichte | Quelle |
+| --- | --- | --- |
+| „… und lassen jetzt euch mal wieder entscheiden.“ Und er macht es wirklich ❤🗳️ | Seattle 2021 und das Hero Fest in Bern 2022. | [Ich streue Salz im Schnee-Chaos von Seattle - US-Westküstentour (Tag 1), 9:07](https://youtu.be/5ByMA-cwhyk?t=547) |
+| „Ich lasse den Chat mal entscheiden. Das ist immer die beste Idee.“ 🗳️😎 |  | [160€ Mystery Box geöffnet! 😱 Tag 2 auf dem Hero Fest 2022 😂, 6:49](https://youtu.be/kGGewwvJBLs?t=409) |
+| Er hört auf uns! 🥳🗳️ |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Der Chat hat gesprochen 🗳️😎 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| {n}! Genau so haben wir gewählt ❤ |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| Es gibt wirklich {t}! 🥳 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+
 ## In der Scambetrugstüte (16)
 
 Kauft Mini Adam eine Scambetrugstüte, packt er sie gleich am Stand aus. Was drin war, steht am Rand oben, und er hält es in die Kamera. In den Tüten ist nur, was auch in Adams Tüten war.

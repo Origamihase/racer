@@ -118,6 +118,7 @@ export function controlRows() {
     one('horn', 'Hupen', 'Brunnen und Elsa grüßen.'),
     one('megafon', 'Megafon', 'Eine Durchsage – wer vor dir fährt, macht Platz.'),
     { ...one('aktion', 'Aktion', 'Laden, BrunnenTV, Kaugummi oder Einparken. Neben der freien Parklücke im Ort anhalten und drücken. Der Wagen parkt selbst ein und aus.'), touch: [touchOf('einparken')] },
+    { id: 'kaufwahl', text: 'Mitleidskauf: Ware aussuchen', keys: pair('gas', 'brake'), pad: ['✚ ' + DPAD[PAD_DRIVE.gas[1]] + ' ' + DPAD[PAD_DRIVE.brake[1]]], touch: ['Ware antippen'], note: 'Im Menü beim Einparken stimmt der Chat ab, das letzte Wort hast du. Die Aktionstaste nimmt die markierte Ware, der Wagen wartet kurz auf dich.' },
     vorOrt('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen auf dem Weg anhalten und die Aktionstaste drücken.'),
     vorOrt('kaugummi', 'Kaugummiautomat', `Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann diese Taste. Links für Ja, rechts für Nein. Danach kurbelst du mit dieser Taste schneller.`),
     { ...vorOrt('ladestopp', 'Laden', 'Neben einer Ladesäule oder Bucht: gleich hier laden. Bei niedrigem Akku einen Stopp einplanen. Die eigene Ladetaste plant auch bei vollem Akku.'), touch: [touchOf('ladestopp'), touchOf('laden')] },

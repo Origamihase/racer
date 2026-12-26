@@ -13,7 +13,9 @@ export function aktion(g) {
 // Der Druck gehört der angezeigten Aktion. Auch bei mehreren Tasten im selben Bild, beim
 // Verlassen der Zone oder bei fehlendem Geld nie eine andere Aktion als Ersatz auslösen.
 export function ausfuehren(g, ctl) {
-  if (g.tv || g.charging || g.markt.run || g.over) return;
+  if (g.tv || g.charging || g.over) return;
+  // An der Parklücke gehört jede Taste dem Menü (kaufwahl.js)
+  if (g.markt.run) return void g.markt.waehle(ctl.kaufwahl);
   if (g.kaugummi.on) {
     if (ctl.farbtipp) g.kaugummi.tippe(ctl.farbtipp);
     else if (ctl.kaugummi || ctl.brunnen || ctl.aktion === 'kaugummi') g.kaugummi.press();

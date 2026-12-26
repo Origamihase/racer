@@ -409,6 +409,11 @@ export class Input {
           } else this.sk.release(id, pt);
         }
       }
+      // Steuerkreuz hinauf und hinunter: hält Strom und Bremse wie bisher, und jeder neue Druck zählt wie der auf W oder S (im
+      // Menü beim Mitleidskauf geht es damit durch die Waren)
+      for (const [i, was] of [[PAD_DRIVE.gas[1], 'gas'], [PAD_DRIVE.brake[1], 'brake']]) {
+        if (p.buttons[i]?.pressed && !this.padPrev[p.index + ':' + i]) this.pressed.add(was);
+      }
       // Knöpfe: jeder neue Druck zählt als Taste (überspringt eine Szene wie an der Tastatur), die belegten lösen ihre
       // Aktion aus – pro Gamepad gemerkt, sonst löst ein zweites Pad den Knopf in jedem Bild neu aus
       p.buttons.forEach((b, i) => {

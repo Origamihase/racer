@@ -749,6 +749,26 @@ async function markt() {
     await s.page.keyboard.press('e');
     await s.schritt(0.2);
     if (!ok(await s.ev(() => __MA.markt.on), 'Weihnachtsmarkt: In der Parklücke beginnt keine Szene (2 s)')) return;
+    // Das Menü (ui/kauftafel.js): Der Chat stimmt beim Einparken ab, im Stand wartet der Wagen auf den Spieler. Pfeil
+    // hinunter markiert eine andere Ware, die Aktionstaste nimmt sie
+    const menue = () => s.ev(() => {
+      const R = __MA.game.markt.run;
+      const w = R?.wahl;
+      const an = !document.querySelector('.kauf-tafel').classList.contains('hidden');
+      return w && { an, ph: R.phase, n: w.auswahl.length, stimmen: w.i, favorit: w.favorit, zeiger: w.zeiger, fest: w.fest, was: R.what?.t, dinge: w.auswahl.map((e) => e.t) };
+    });
+    await s.schritt(3);
+    const vorher = await menue();
+    if (!ok(vorher?.an && vorher.ph === 'einparken' && vorher.stimmen > 0 && !vorher.was, `Weihnachtsmarkt: Beim Einparken fehlt das Menü (${JSON.stringify(vorher)})`)) return;
+    for (let i = 0; i < 20 && (await menue()).ph === 'einparken'; i++) await s.schritt(0.5);
+    await s.page.keyboard.press('ArrowDown');
+    await s.schritt(0.1);
+    const markiert = await menue();
+    await s.page.keyboard.press('e');
+    await s.schritt(0.2);
+    const genommen = await menue();
+    const soll = (vorher.favorit + 1) % vorher.n;
+    ok(markiert.ph === 'wahl' && markiert.zeiger === soll && !markiert.fest && genommen.ph === 'aus' && genommen.was === vorher.dinge[soll], `Weihnachtsmarkt: Pfeil und Aktionstaste nehmen nicht „${vorher.dinge[soll]}“ (${JSON.stringify([markiert, genommen])})`);
     const bilder = [];
     const gross = {};
     let was = '';
@@ -756,7 +776,7 @@ async function markt() {
     for (let i = 0; i < 100 && (await s.ev(() => __MA.markt.on)); i++) {
       const R = await s.ev(() => {
         const r = __MA.game.automat;
-        return r && { ph: r.phase, was: r.what.t, offen: __MA.markt.rahmen.visible };
+        return r && { ph: r.phase, was: r.what?.t, offen: __MA.markt.rahmen.visible };
       });
       // (beim Aus- und Einsteigen liegt das Bild ein paar Zehntelsekunden im Dunkeln: dann zählt das nächste)
       if (R?.offen && !(R.ph in gross)) {
