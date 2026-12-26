@@ -516,7 +516,7 @@ Kurzinhalt: Adam und Knossi (Jens) werden bei der Traumatica im Europa-Park Rust
 - [Gag] 49:24 – Kettensäge geht aus: „Problemmotor, Problemmotor … Benzin leer“.
 - [Fakt] 51:02 – Fazit: Ein Erschrecker schlug ihm mit dem Funkenschlag-Gerät auf den Fuß, er sprang vor Schmerz; Lieblingsbereich Labyrinth; Taktik „ich lenke ab, du erschreckst“; „das ist wirklich Sport“.
 - [Gag] 53:27 – Abschminken mit eiskaltem Wasser: „seit wann kann Wasser so kalt sein“.
-- [Fakt] 53:51 – Dank an Jan und Thomas; nächste Woche „große Schweiz-Tour“ u. a. im Eispalast.
+- [Fakt] 53:51 – Dank an Jan und Thomas; übernächste Woche „große Schweiz-Tour“ u. a. im Eispalast.
 - [Idee] Mechanik „Ich lenke ab, du erschreckst“ als Koop-Manöver; Durchsage-Ritual „Adam, Jens, Max!“ (mit Parodienamen); Weltobjekt Kettensäge mit „Problemmotor – Benzin leer“.
 
 ## Bastler zeigen Roboter, Fernsehtechnik der 90er & vieles mehr! | MAKER FAIRE Folge 2/2 (_XBW3Q8vrkQ, Stream 2023-08-20, hochgeladen 2023-10-10, video)

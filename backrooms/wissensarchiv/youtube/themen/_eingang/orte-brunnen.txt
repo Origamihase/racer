@@ -670,7 +670,7 @@ aNI0JC6-m9M|2018-04-26|1:02:07|Ort|Strandbad Eldena (2–3 € Eintritt), schön
 aNI0JC6-m9M|2018-04-26|1:04:45|Ort|Historisches Rathaus (rot), Marktplatz mit Stilmix, „sieht ein bisschen aus wie Frankfurt – der Römer“ (1:08:47).
 aNI0JC6-m9M|2018-04-26|1:30:47|Ort|Live-Sonnenuntergang vom Turm des Technischen Rathauses „in Full HD“; Schmetterling oben im Turm (1:48:24).
 aNI0JC6-m9M|2018-04-26|2:07:59|Ort|Lost Place: künftiger Ein-Euro-Laden mit schon bestückten Regalen; Bettler-Situation (50-Cent-Stücke).
-aNI0JC6-m9M|2018-04-26|2:12:27|Brunnen|Am Rubenow-Denkmal: „Ist das hier ein Brunnen? Das ist nur Boden ... wo man die Füße ...“ (Bodenfontäne/Bodenplatten).
+aNI0JC6-m9M|2018-04-26|2:12:27|Brunnen|Am Rubenow-Denkmal: „Oh, ist das hier ein Brunnen?“ Offenbar ein kleines Kneippbecken, „wo man die Füße so reinhält“.
 aNI0JC6-m9M|2018-04-26|2:14:15|Brunnen|„Die Leute schreien wieder nach Brunnen“ (Chat will Brunnen sehen).
 aNI0JC6-m9M|2018-04-26|2:12:44|Ort|Rubenow-Denkmal (Heinrich Rubenow, Bürgermeister, gründete die Uni vor ca. 560 Jahren selbst), Ernst Moritz Arndt als Figur darauf.
 aNI0JC6-m9M|2018-04-26|2:15:35|Ort|Oberverwaltungsgericht, Verwaltungsgericht, Landesverfassungsgericht MV in Greifswald; Siegel auf Stasi-Unterlagen zur Wendezeit; bunte Häuser „wie in Kapstadt“ (2:16:57).
@@ -763,12 +763,12 @@ i18ttNga9wE|2018-05-24|1:55:37|Brunnen|Adam trinkt aus einem Brunnen in Bocholt 
 i18ttNga9wE|2018-05-24|1:56:35|Ort|„Falsche Budenstraße“ – lauter leere/geschlossene Buden.
 i18ttNga9wE|2018-05-24|2:18:26|Ort|Grenzstraße Dinxperlo/Suderwick: links Deutschland, rechts Niederlande.
 i18ttNga9wE|2018-05-24|2:19:41|Ort|In NL gibt es Aldi Nord („komplett norddeutsches Aldi“).
-i18ttNga9wE|2018-05-24|2:29:30|Brunnen|Marktplatz Dinxperlo, „Brunnen nicht“ (kein Brunnen gesehen/Brunnen wohl aus).
-i18ttNga9wE|2018-05-24|2:31:04|Ort|Niederländische Pommesbude/Cafetaria: Adam bestellt „Promis“ (= Pommes) und Frikandel; Pommes mit Erdnusssoße; Chat-Tipp „Kroket“.
+i18ttNga9wE|2018-05-24|2:29:30|Brunnen|Am Marktplatz in Dinxperlo steht ein Brunnen: „Ja, Brunnen, ich weiß, Leute.“ Später: „Schaut euch diesen Brunnen auch gerne an.“ (3:11:30).
+i18ttNga9wE|2018-05-24|2:31:04|Ort|Niederländische Pommesbude/Cafetaria: Adam bestellt „Promis“ (= Pommes) und Frikandel, dann wechselt er zu Bitterballen (2:33:35); Pommes mit Erdnusssoße; Chat-Tipp „Kroket“.
 i18ttNga9wE|2018-05-24|3:01:07|Ort|In NL/NRW Unterflur-Mülleimer im Boden.
 i18ttNga9wE|2018-05-24|3:47:21|Brunnen|Chat: „BrunnenTV ist leider vorbei, keine Zeit mehr“, Marcel: „BrunnenTV“ – Adam: „das ist doch schon längst durch“.
-i18ttNga9wE|2018-05-24|3:55:06|Brunnen|Erklärung BrunnenTV: „Wir hatten vor ein paar Monaten diese Zeit, dass ich einen Brunnen mit einer komischen Krimi-Stimme kommentiere; man sieht dabei nicht mich, sondern nur den Brunnen“; Ausschnitte wurden von Usern auf YouTube in einen eigenen Kanal hochgeladen.
-i18ttNga9wE|2018-05-24|3:55:40|Brunnen|Bonus-Versuch BrunnenTV auf Niederländisch mit der Krimi-Stimme scheitert: „Es ist das erste Mal, dass es nicht geklappt hat … ich habe versagt.“
+i18ttNga9wE|2018-05-24|3:55:06|Brunnen|Erklärung BrunnenTV: „Wir hatten vor ein paar Monaten diese Zeit, dass ich einen Brunnen mit einer komischen creepy Stimme kommentiere; man sieht dabei nicht mich, sondern nur den Brunnen“; Ausschnitte wurden von Usern auf YouTube in einen eigenen Kanal hochgeladen.
+i18ttNga9wE|2018-05-24|3:55:40|Brunnen|Bonus-Versuch BrunnenTV auf Niederländisch mit der „creepy Stimme“ scheitert: „Es ist das erste Mal, dass es nicht geklappt hat … ich habe versagt.“
 SrPchdojOIc|2018-05-31|0:21|Ort|Seilbahn Koblenz, eigentlich nur für die Bundesgartenschau 2011 gebaut und sollte wieder abgerissen werden; Ticket 10 € hin und zurück.
 SrPchdojOIc|2018-05-31|1:17|Ort|Hügel oben auf dem Plateau: „Teletubbie-Land, da haben die Teletubbies gedreht“, „UFO-Landeplatz“.
 SrPchdojOIc|2018-05-31|4:10|Ort|Zusammenfluss von Rhein und Mosel (Deutsches Eck); Festung konnte nicht besucht werden (schon zu).
@@ -838,8 +838,8 @@ RGbLlH2SLKc|2018-07-05|9:03|Ort|Adams Hotelzimmer (Apartmenthotel) – Bubble Te
 RGbLlH2SLKc|2018-07-05|10:48|Ort|Weinfest, Park; am Chipsstand lässt Adam die Zuschauer die Sorte wählen („Chat, Paprika?“ – „alle Paprika“), „Schnäppchen für 5 Euro“.
 xno3XUE_zvc|2018-07-12|1:48|Ort|Hannover: Landtag (noch nicht saniert), Innen- und Justizministerium, Leine (fließt bis Neustadt am Rübenberge), Metronom-Zug; Sprengel Museum (Ausstellung zu Robert Enke/Stiftung gegen Depressionen erwähnt, [kein Gag]).
 xno3XUE_zvc|2018-07-12|6:14|Ort|Rotlichtbereich der Stadt; ein „roter Strich“/roter Faden auf dem Pflaster als Stadtführung (Hannovers Roter Faden).
-xno3XUE_zvc|2018-07-12|11:25|Brunnen|Ente in der Mitte eines Brunnens; „das ist die Brunnen-Musik“ (12:02), „ich bin extra in der Mitte, so ein bisschen Entenmutter“; Taube und Ente: „was würde passieren, wenn eine Ente und eine Taube gemeinsam ein Kind zeugen?“ (12:21).
-xno3XUE_zvc|2018-07-12|30:36|Brunnen|„guckt doch mal, da ist ein wunderschöner …“ – Erwähnung „Stadt der Brunnen“ (Hörtext „braunschweigs stadt der brunnen“, unklar).
+xno3XUE_zvc|2018-07-12|11:25|Brunnen|Ente in der Mitte eines Brunnens; „das ist die Brunnen-Musik“ (12:02), „ich bin extra in der Mitte, so ein bisschen Entenfutter“; Taube und Ente: „was würde passieren, wenn eine Ente und eine Taube gemeinsam ein Kind zeugen?“ (12:21).
+xno3XUE_zvc|2018-07-12|30:36|Brunnen|„guckt doch mal, da ist ein wunderschöner …“ – Erwähnung „Stadt der Brunnen“ („Braunschweig, Stadt der Brunnen“; gemeint ist Hannover, das sie den ganzen Abend so nennen).
 xno3XUE_zvc|2018-07-12|49:37|Ort|Kiosk (vermutlich „HashtagKiosk“-artig): Getränkeregal-Beschreibung „für die, die den Tab woanders haben“: Durstlöscher (Banane 8 %, Kirsche 4 %), Krombacher, Herrenhäuser, Jever, Monster; Adam ist von Durstlöscher „angefixt“.
 __8IG2GAO64|2018-07-19|1:21|Ort|Bootsverleih am Chiemsee, Adam fährt selbst („die ziehen schon an mir vorbei, ich muss Vollgas geben“); später 60 Euro bezahlt (11:15).
 __8IG2GAO64|2018-07-19|3:19|Ort|Herreninsel (meiste Einwohner), Krautinsel (unbewohnt, nur Schafe, die im Winter weggefahren werden): „hallo Nachbarn“.

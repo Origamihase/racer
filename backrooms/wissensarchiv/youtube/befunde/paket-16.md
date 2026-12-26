@@ -299,7 +299,7 @@ https://youtu.be/xno3XUE_zvc
 Kurzinhalt: Ungeschnittener Abend-Spaziergang (Teil des „Trollstreams“, in dem Adam mehrere dem Stream bekannte Leute besuchte) mit dem YouTuber „imp“ durch Hannover (Landtag, Leine, Rotlichtviertel, roter Faden auf dem Boden, Kiosk). Viel Gespräch über YouTube-Szene, Internet-Mobbing, Politik.
 - [Fakt] Beschreibung: Der ganze Stream bestand aus Besuchen bei mehreren dem Stream bekannten „Leutchen“; hier exklusiv der Spaziergang mit imp in voller Länge.
 - [Gag] 0:00 – „ich habe es jetzt wirklich schon 10.000 Mal gesagt, aber wir sind wirklich live“ (Running Gag des Trollstreams: vorher aufgezeichnete Einspieler als „live“ ausgegeben, vgl. 55:10 und 55:33 „habe heute immer behauptet, dass ich live bin“).
-- [Person] 0:15 – Special Guest „imp“ (YouTuber, kennt Adam aus Netz-Kritik-Kontext/„Netzprediger“), hat die letzte Nacht in einem Laden/bei Kraft (?) geschlafen. Heute ist kein Kameramann gekommen; Kamera ist heute „am Safestick“ (4K-Kamera nur mit Kameramann, 0:57).
+- [Person] 0:15 – Special Guest „imp“ (YouTuber, kennt Adam aus Netz-Kritik-Kontext/„Netzprediger“), hat die letzte Nacht angeblich im Schließfach am Bahnhof geschlafen. Heute ist kein Kameramann gekommen; Kamera ist heute „am Safestick“ (4K-Kamera nur mit Kameramann, 0:57).
 - [Person] 3:58 – „Juli“ ist heute „am Ohr“ und sagt, was im Chat los ist.
 - [Ort] 1:48 – Hannover: Landtag (noch nicht saniert), Innen- und Justizministerium, Leine (fließt bis Neustadt am Rübenberge), Metronom-Zug; Sprengel Museum (Ausstellung zu Robert Enke/Stiftung gegen Depressionen erwähnt, [kein Gag]).
 - [Fakt] 4:32 – Adam hat einen Presseausweis: „dann darf man Sachen, die man sonst nicht darf“.
@@ -310,15 +310,15 @@ Kurzinhalt: Ungeschnittener Abend-Spaziergang (Teil des „Trollstreams“, in d
 - [Gag] 8:06 – Adam merkt, dass er wie beim Hund immer stehen bleibt, damit der Begleiter (Kameramann) wieder bei Fuß läuft.
 - [Gag] 7:43 – Chemtrail-Witz: Hubschrauber über uns macht schlechtes Wetter („Wettersteuerung wie in Russland“).
 - [Fakt] 9:52 – Anekdote Frankfurt: Netto in der Taunusstraße wurde geschlossen, weil zu viele Pendler durch den Laden brüllten; Adam kaufte dort immer Mittagessen und war „der einzige Normale“ ohne Bier.
-- [Fakt] 10:51 – Vergleich: in Braunschweig kann man vom Hauptbahnhof weit unterirdisch gehen.
-- [Brunnen] 11:25 – Ente in der Mitte eines Brunnens; „das ist die Brunnen-Musik“ (12:02), „ich bin extra in der Mitte, so ein bisschen Entenmutter“; Taube und Ente: „was würde passieren, wenn eine Ente und eine Taube gemeinsam ein Kind zeugen?“ (12:21).
-- [Brunnen] 30:36 – „guckt doch mal, da ist ein wunderschöner …“ – Erwähnung „Stadt der Brunnen“ (Hörtext „braunschweigs stadt der brunnen“, unklar).
+- [Fakt] 10:51 – Vom Hauptbahnhof kann man weit unterirdisch gehen. Den ganzen Abend nennen sie Hannover zum Spaß „Braunschweig“.
+- [Brunnen] 11:25 – Ente in der Mitte eines Brunnens; „das ist die Brunnen-Musik“ (12:02), „ich bin extra in der Mitte, so ein bisschen Entenfutter“; Taube und Ente: „was würde passieren, wenn eine Ente und eine Taube gemeinsam ein Kind zeugen?“ (12:21).
+- [Brunnen] 30:36 – „guckt doch mal, da ist ein wunderschöner …“ – Erwähnung „Stadt der Brunnen“ („Braunschweig, Stadt der Brunnen“; gemeint ist Hannover, das sie den ganzen Abend so nennen).
 - [Fakt] 13:55 – Adam ist kein YouTube-Partner: „ich habe die Einladung abgelehnt, weil ich dachte, was habe ich davon“, hat sich dann doch beworben.
 - [Gag] 15:37 – Gedankenspiel: was wäre das christliche Symbol, wenn Jesus anders gestorben wäre (Galgen, Felsbrocken …); Adam wollte „seit einigen Jahren leidenschaftlich gerne eine Sekte gründen“ (16:11). [kein Gag: Religion heikel]
 - [Gag] 17:00 – „was haltet ihr von der aktuellen Uhrzeit, schreibt es in die Kommentare“ (Trollstream-Fake-Live).
 - [Fakt] 17:59 – Adam ist „verwöhnt“, was späte Ladenöffnungszeiten angeht.
 - [Gag] 20:02 – Auspuff an der Wand / Stange zum Tanzen; „man kann sich dort nackt draufsetzen“.
-- [Fakt] 20:42 – Eine Tante sagte: „du hast doch in G. Stress mit der Polizei gehabt“ – Adam: „da kann ich wirklich eine Karriere abrunden“.
+- [Fakt] 20:42 – Eine Tante sagte: „du hast doch in Gifhorn Stress mit der Polizei gehabt“ – Adam: „da kann ich wirklich eine Karriere abrunden“.
 - [Gag] 21:06 – Spielplatz-Drehgerät: „ich liebe es, wenn mir schwindelig wird“.
 - [Mechanik] 22:41 – Kassandra hat Fragen vorbereitet (z. B. Chancen beim „VW T1“).
 - [Gag] 25:51 – Frage an imp: „was spielst du lieber, Fortnite oder Solitär?“ – Adam würde „ungelogen Solitär“ sagen; schwankt zu Minesweeper.
@@ -326,11 +326,11 @@ Kurzinhalt: Ungeschnittener Abend-Spaziergang (Teil des „Trollstreams“, in d
 - [Fakt] 28:27 – Moderatorin löscht Beleidigungen gegen andere, lässt aber alles gegen Adam durch, „weil mich das nicht interessiert“.
 - [Person] 28:58 – Holger (Massengeschmack/„Netzprediger“-Kontext) erwähnt; YouTuber-Szene-Talk (Bibi, Dagi, Kuchen-TV, Kollegah/Farid Bang/Echo) – [kein Gag: echte Personen].
 - [Fakt] 29:24 – Adam mag auf YouTube am meisten Troll-Anrufe/„Domian“-artige Formate (Marcus …).
-- [Fakt] 30:20 – Adam mag Musicals/Theater nicht, „weil ich nicht will, dass sie singen“.
+- [Fakt] 30:20 – Adam mag keine Oper, „weil ich nicht will, dass die singen“.
 - [Fakt] 34:48–49:32 – Lange Gespräche über Politik, Rechts/Links, Medien, Anschläge, Twitter-Blocks. [kein Gag: Politik]
 - [Fakt] 40:35 – Adam moderierte die Sendung „Netzprediger“ auf Massengeschmack (die Untertitel hören „netz träger“); eine Doku stellte zwei seiner Gäste in falsches Licht, Bekannte schrieben ihn deshalb an. [kein Gag]
 - [Ort] 49:37 – Kiosk (vermutlich „HashtagKiosk“-artig): Getränkeregal-Beschreibung „für die, die den Tab woanders haben“: Durstlöscher (Banane 8 %, Kirsche 4 %), Krombacher, Herrenhäuser, Jever, Monster; Adam ist von Durstlöscher „angefixt“.
-- [Fakt] 51:03 – Adam: „ich interessiere mich nicht für Alkohol“; Geld lieber für Erste-Klasse-Zugtickets; im Club in Frankfurt verzichtet er auf das 8-Euro-Getränk.
+- [Fakt] 51:03 – Adam: „Ich investiere immer das Alkoholgeld in Zugtickets. Das ist immer so meine Rechtfertigung für teure Erste-Klasse-Fahrten im Zug.“ Im Club in Frankfurt verzichtet er auf das 8-Euro-Getränk.
 - [Gag] 52:29 – Keine Quittung am Kiosk; „ich schreibe meine eigene Quittung … wenn das Finanzamt Frankfurt fragt, zeige ich den Videoausschnitt“ (53:31).
 - [Fakt] 55:10 – Trollstream-Konzept: 20–25 Einzelsachen vorab gedreht, „alle heute eingeblendet“, und behauptet, es sei live; „500 Kilometer gefahren für zehn Sekunden“.
 - [Gag] 55:56 – Schild „Schule ohne Rassismus“-Anekdote aus seinen Touren. [kein Gag]

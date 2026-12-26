@@ -416,7 +416,7 @@ Sjnbu_zuts4|2017-04-20|1:24:38|Fakt|Bei einer früheren Tour war Adam „leicht 
 Sjnbu_zuts4|2017-04-20|1:30:35|Fakt|„mein Lieblingssatz hier: Adam, wenn du scharfe Currywurst essen willst …“ (Chat-Empfehlung)
 Sjnbu_zuts4|2017-04-20|1:52:23|Fakt|10 € entsprechen ca. 20 Minuten Stream (Datenkosten, abhängig von Full HD)
 Sjnbu_zuts4|2017-04-20|1:59:15|Fakt|Sonnenuntergang in Darmstadt 20:27 Uhr (laut Chatter „Patrick“)
-Sjnbu_zuts4|2017-04-20|2:22:44|Fakt|Adresse: skylinetv.com/live (alte Homepage); Stream am Donnerstag um 18 Uhr
+Sjnbu_zuts4|2017-04-20|2:22:44|Fakt|Adresse: skylinetv.com/tour (alte Homepage); Stream am Donnerstag um 18 Uhr
 Sjnbu_zuts4|2017-04-20|2:39:55|Fakt|Adams Hotspot heißt „Zugverspätung_ist_okay“ (Passwort im Stream genannt); zu Hause heißt sein WLAN „Starbucks Kassel“; im Regionalexpress fand er „Murat 12 cm“; Hashtag-Idee #WLANHotspotNamen
 Sjnbu_zuts4|2017-04-20|2:41:23|Fakt|Adam hat „ein Terabyte LTE-Datenvolumen“; Domains: Mailadresse bei skylinetv.com, „scar.tv“ war nicht verfügbar
 Sjnbu_zuts4|2017-04-20|3:22:25|Fakt|Kanal zeigt jetzt „Skyline TV 1000 Abonnenten“
@@ -893,10 +893,10 @@ Hy8dqfKvJkU|2017-09-14||Fakt|Beschreibung – Version mit mitlaufendem Chat auf 
 tsrvTDiWvLI|2017-09-21|0:30|Fakt|Adam trägt Tracht, „von einem guten Stylisten“: die Tracht stellte Zuschauer Chris86/87 (lieh ihm Trachtenteile, holte ihn an der Station ab, half beim Anziehen, Schuhe in unterschiedlichen Größen) (2:01:41–2:02:30).
 tsrvTDiWvLI|2017-09-21|3:01|Fakt|Adam ist stark erkältet (Schnupfen, Halsschmerzen): „Es läuft einfach – genau wie dieser Full-HD-Stream“; Nase putzen als Running Gag; „Wundermittel“ Desinfektionsmittel (1:33:45); Apothekerin verkauft ihm ein Erkältungsspray „wie im Teleshopping“ (1:42:06). [Gesundheit – nur als Fakt]
 tsrvTDiWvLI|2017-09-21|5:08|Fakt|Lange Drehgenehmigungs-Odyssee: sechs Mal nachgehakt, Formular der Stadt München, Rückrufe blieben aus; Stadt verlangt „dokumentarischen Charakter“, „das Oktoberfest darf nicht zur Kulisse werden“, keine Spiele; ohne Presseausweis gewerblich: halber Tagessatz 375 € (18–22 Uhr). Adam lässt den Chat entscheiden: „mit 375 € drinnen eskalieren oder draußen für nicht 375 € eskalieren – hier ist Panoramarecht“.
-tsrvTDiWvLI|2017-09-21|8:19|Fakt|Ein Kameramann aus Ostberlin half oft, fuhr nachts bis zu 38 Stunden mit; Adams eigener Presseausweis „Druckqualität nicht so gut“.
+tsrvTDiWvLI|2017-09-21|8:19|Fakt|Ein Kameramann aus Ostberlin half oft, machte dafür „häufig einfach durch die Nacht“ oder fuhr nachts um drei los und acht Stunden Zug; Adams eigener Presseausweis „Druckqualität nicht so gut“.
 tsrvTDiWvLI|2017-09-21|13:01|Fakt|Maß Bier „10,80 € für eine Maß, in der nur 0,9 drin sind“; Durchschnittspreis ca. 11 € (1:27:45).
 tsrvTDiWvLI|2017-09-21|34:03|Fakt|Adam erzählt vom früheren Verbot der Stadt München für englische Pressefotografen (Oben-ohne-Fotos). [neutral]
-tsrvTDiWvLI|2017-09-21|42:28|Fakt|Recherche: die Bamberger Firma aus der Bamberg-Folge sei insolvent. [kein Gag]
+tsrvTDiWvLI|2017-09-21|42:28|Fakt|Recherche: der Fußballverein in Bamberg sei insolvent. [kein Gag]
 tsrvTDiWvLI|2017-09-21|54:45|Fakt|Bundestagswahl 2017 war in der Woche; Adam hatte Briefwahl, erinnert sich an Frankfurter Kommunalwahl mit Panaschieren/Kumulieren. [Politik – kein Gag]
 tsrvTDiWvLI|2017-09-21|1:03:47|Fakt|„Meister Proper“: großer Unterstützer, finanzierte die Fahrt nach Gelbensande (Story mit 1000 € und Missgeschick; Meister Proper schreibt Briefe).
 tsrvTDiWvLI|2017-09-21|1:05:15|Fakt|Zugticket günstig über Bahn-Gutscheinkarten (29 €/50 € Guthaben); Heimfahrt am selben Abend nach Frankfurt (kein Zimmer, ICE gegen 23 Uhr, 3:04:32).
@@ -1008,7 +1008,7 @@ yrzjiFv1ucU|2017-12-28|20:01|Fakt|Elend liegt ca. 506 Meter über dem Meer (Adam
 yrzjiFv1ucU|2017-12-28|20:32|Fakt|Etwa 170 Zuschauer live.
 yrzjiFv1ucU|2017-12-28|27:01|Fakt|Zimmerpreis-Ärger: auf der Webseite 75 Euro, bei der Buchungsplattform 90 Euro (Tourismusabgabe? "zwischen den Jahren"); Adam ruft an, Vermieter: "wenn 90 steht, dann 90"; Chat-"Hobbyjuristen" sollen urteilen.
 yrzjiFv1ucU|2017-12-28|40:25|Fakt|Handynetz in Elend schlecht ("nur Notrufe, zwei Striche"), trotzdem "in Full HD".
-yrzjiFv1ucU|2017-12-28|56:50|Fakt|„Ich mache übrigens jeden Tag eine andere Variante von Mülltüten-Knoten.“
+yrzjiFv1ucU|2017-12-28|56:50|Fakt|„Ich mache übrigens einen sehr günstigen Knoten“: Er bindet die Schnürsenkel jeden Tag nach einer anderen Variante.
 yrzjiFv1ucU|2017-12-28|1:02:46|Fakt|Adam erwähnt Rücksicht auf Tiere/Hunde beim Feuerwerk.
 yrzjiFv1ucU|2017-12-28|1:23:49|Fakt|Temperatur in Elend: minus 13 Grad.
 yrzjiFv1ucU|2017-12-28|1:57:16|Fakt|Check-in sogar schon 10:30 Uhr erlaubt – "nicht alles schlecht in dieser netten Pension".
@@ -1022,7 +1022,7 @@ yrzjiFv1ucU|2017-12-28|2:22:25|Fakt|Gespräch mit Mag über Paketzustellung; ehe
 yrzjiFv1ucU|2017-12-28|2:25:05|Fakt|Mags Familie/Glaubensgeschichte (Zeugen Jehovas) erzählt. [kein Gag – private Details Dritter]
 yrzjiFv1ucU|2017-12-28|2:28:07|Fakt|Adams Eigen-Zusammenfassung: „Ich bin normalerweise jeden Donnerstag zwischen 18 und 22 Uhr in einer anderen Stadt ... es ist immer woanders, wir bauen immer so Scheiße.“
 yrzjiFv1ucU|2017-12-28|2:37:19|Fakt|Rechnung kommt mit 7 Prozent Umsatzsteuer; Adam lässt Tür offen und legt den Schlüssel auf den Tisch.
-yrzjiFv1ucU|2017-12-28|2:39:17|Fakt|Brocken-Wanderung: zwei Stunden hoch, rund vier Stunden hin und zurück; Schmalspurbahn hoch und runter "konstant 60 Euro".
+yrzjiFv1ucU|2017-12-28|2:39:17|Fakt|Brocken-Wanderung: zwei Stunden hoch, rund vier Stunden hin und zurück; Schmalspurbahn hoch und runter „das kostet mich dann 60 Euro“.
 yrzjiFv1ucU|2017-12-28|2:39:46|Fakt|Adam liebäugelt mit einem 20.000–25.000-Euro-Gerät, das zehn SIM-Karten bündelt ("in Deutschland drei bis vier SIM-Karten mit unterschiedlichen Verträgen"), um z. B. im Harz wandern zu können.
 yrzjiFv1ucU|2017-12-28|2:41:08|Fakt|Vorsatz: „Nächstes Mal nicht mehr so viel Eskalation – das Konzept ist irgendwann ausgereizt, ständig irgendwas anzuzünden“; nächste Woche "ganz hochkultureller Content" mit Smash und Sissi in Saarbrücken (ironisch).
 yrzjiFv1ucU|2017-12-28|2:42:03|Fakt|Ausblick 2018: mehr Zeit für Vorbereitung und schnelleren Schnitt, alte Wartungsverträge von 1998 werden beendet (Adam macht nebenbei IT-Support/Programmierung; hatte mal ein Xing-Profil als Programmierer, 1:46:45); Mitte Januar evtl. Südafrika; Polen bis Mitte Februar streambar; Konzepte mit Online-/Multiplayer-Spielen.
@@ -1370,18 +1370,18 @@ DpMPMoUFoVY|2018-04-05|17:14|Fakt|Bäckerei auf dem Volksfest backt frisch; Adam
 DpMPMoUFoVY|2018-04-05|18:13|Fakt|Freifallturm 80 m.
 DpMPMoUFoVY|2018-04-05|20:26|Fakt|Adam wird wie in jeder Folge von Instagram-"Jünglingen" angesprochen, die für ihre Kanäle werben wollen.
 DpMPMoUFoVY|2018-04-05|24:46|Fakt|Abmoderation: „bis nächsten Donnerstag“; "selbst aus der Pampa in Full HD".
-GxoBgkmQ68M|2018-04-12|0:30|Fakt|Prora gilt als der entfernteste Ort, den man mit der Bahn erreichen kann; Hin- und Rückfahrt rund neun Stunden; Frankfurt–Stralsund knapp acht Stunden (3:26:20).
+GxoBgkmQ68M|2018-04-12|0:30|Fakt|Prora gilt als der entfernteste Ort, den man mit der Bahn erreichen kann; der Kameramann aus Hamburg bräuchte für Hin- und Rückfahrt rund neun Stunden, deshalb filmt Adam mit dem Selfie-Stick; Frankfurt–Stralsund knapp acht Stunden (3:26:20).
 GxoBgkmQ68M|2018-04-12|1:29|Fakt|Adam ist erkältet ("Express-Erkältung" seit Samstagabend), spricht leise; Technik so verändert, dass man ihn trotzdem hört.
 GxoBgkmQ68M|2018-04-12|9:55|Fakt|Zuschauer-Durchsage im Namen einer Partei [kein Gag, Politik]; Adam distanziert sich.
 GxoBgkmQ68M|2018-04-12|19:20|Fakt|Adam verpasste am Vortag die letzte Verbindung nach Rügen, übernachtete in Stralsund (Hotel am Hauptbahnhof); er hatte sie „in der letzten Minute“ verpasst.
 GxoBgkmQ68M|2018-04-12|22:08|Fakt|Adam liebt seine Wärmebildkamera (in früheren Streams genutzt).
-GxoBgkmQ68M|2018-04-12|22:36|Fakt|Erinnerung an Stream "Rhein bei Sinsheim", wo er auch lange niemandem begegnete.
-GxoBgkmQ68M|2018-04-12|26:07|Fakt|Guide-Vorschlag für 26.04. im Kreis Verden mit Aktionen (Interviews mit Betreibern, Lokalpolitik), Alternativvorschlag Bremen/Mittelalterfest.
+GxoBgkmQ68M|2018-04-12|22:36|Fakt|Erinnerung an Stream „Reihen bei Sinsheim“, wo er auch lange niemandem begegnete.
+GxoBgkmQ68M|2018-04-12|26:07|Fakt|Malte schlägt sich als Guide für Greifswald am 26.04. vor, mit Interviews (veganes Café, Freifunk, Lokalpolitik). Alternative ist Bochum mit dem Mittelaltermarkt (3:27:40).
 GxoBgkmQ68M|2018-04-12|29:39|Fakt|Zuschauer-Durchsagen mit Hitler-Witzen [kein Gag, Politik]; Adam: „das ist meine Erkältung“.
 GxoBgkmQ68M|2018-04-12|32:11|Fakt|Bahn-Durchsage: Zug nach Frankfurt Hbf 22:50 fällt ersatzlos aus; Adam muss unbedingt den letzten Zug 22:10 nach Stralsund nehmen, sonst „bin ich komplett am Arsch … dann wird das Projekt eingestellt“ (33:05).
 GxoBgkmQ68M|2018-04-12|37:24|Fakt|Denkmalschutz: Balkone an den Blöcken erst auf Drängen der Investoren erlaubt; früher Einheitszimmer mit zwei Betten, Verbindungstüren für Familien.
 GxoBgkmQ68M|2018-04-12|45:00|Fakt|Adam hat erst spät schwimmen gelernt.
-GxoBgkmQ68M|2018-04-12|48:51|Fakt|Ca. 46.130 (?) YouTube-Abrufe/Zuschauerzahlen eingeblendet; später 157 Zuschauer (1:29:39), 131 (3:06:12), 130 (3:18:23).
+GxoBgkmQ68M|2018-04-12|48:51|Fakt|Gerade schauen 46 Leute auf Twitch und offenbar rund 130 auf YouTube zu; später 157 Zuschauer (1:29:39), 131 (3:06:12), 130 (3:18:23).
 GxoBgkmQ68M|2018-04-12|49:28|Fakt|Erste Strand-Passanten nach fast einer Stunde; Adam fragt nach Supermärkten.
 GxoBgkmQ68M|2018-04-12|51:23|Fakt|Chat erinnert an Reichsparteitagsgelände Nürnberg, nun Prora.
 GxoBgkmQ68M|2018-04-12|1:05:29|Fakt|Adam koppelt sechs Provider (drei Netze, Modems im Rucksack), um auf Rügen in Full HD zu streamen; LTE auf Rügen sehr teuer.
@@ -1431,7 +1431,7 @@ aNI0JC6-m9M|2018-04-26|11:20|Fakt|„Ich liebe Aldi Nord, Aldi Süd ist voll so 
 aNI0JC6-m9M|2018-04-26|12:19|Fakt|Nachspiel Mainz-TV-Aktion: Adam hat das Pornomaterial-Video an einen Leserreporter-Dienst einer Boulevardzeitung geschickt, um 250 Euro abzugreifen, bevor er auflöst; Malte diskutiert Anfechtung/arglistige Täuschung („keine Rechtsberatung“).
 aNI0JC6-m9M|2018-04-26|34:39|Fakt|Adam: Er macht Umwege von bis zu 1,3 km, um über Spielplatz-Fallschutzboden zu gehen, „die Kinder denken, ich versuche rhythmisch Andeutungen zu machen“.
 aNI0JC6-m9M|2018-04-26||Fakt|48:11 / 1:35:23 – Adams Körpergröße ca. 1,87–1,88 m (Messung am Hörsaal/Limbo-Stange).
-aNI0JC6-m9M|2018-04-26|58:43|Fakt|Lange Zahlenkolonne per TTS (Chat-Spam).
+aNI0JC6-m9M|2018-04-26|58:43|Fakt|Eine Durchsage liest minutenlang die Nachkommastellen von Pi vor.
 aNI0JC6-m9M|2018-04-26|1:13:08|Fakt|Greifswald hat nur drei Stadtbuslinien (nach der Wende 13), "Fahrradhauptstadt" (1:43:20).
 aNI0JC6-m9M|2018-04-26|1:19:12|Fakt|Adams Idee: WLAN-Antenne auf Frankfurter Dach, um ein ganzes Viertel zu bestrahlen; inspiriert von einem witzigen WLAN-Namen (1:20:36).
 aNI0JC6-m9M|2018-04-26|1:56:38|Fakt|Lange Diskussion DSGVO (ab Mai 2018): Sorge, Passanten nicht mehr ohne schriftliche Einwilligung filmen zu dürfen; Frage, ob SkylineTV als Presse gilt („Stefan Raab macht ja auch viel Blödsinn“).
@@ -1548,7 +1548,7 @@ dETFBlka8cc|2018-05-24|18:10|Fakt|Erneute Anekdote über Adams ehemalige Lehreri
 dETFBlka8cc|2018-05-24|20:02|Fakt|Unterschied DE/NL: laut einem Pizzeria-Wirt könnte in Deutschland direkt neben ihm ein anderer „auch eine Pizzeria“ eröffnen, „Aber in Holland ist das verboten.“ Zum angebotenen Ouzo sagt Adam: „Ich bin nicht so der große Trinker.“
 i18ttNga9wE|2018-05-24|2:22|Fakt|Adam hat einen Hund (sagt unterwegs „Fass“ zu ihm).
 i18ttNga9wE|2018-05-24|2:59|Fakt|Wetter: 70 % Regenwahrscheinlichkeit angekündigt („da habe ich echt Bock drauf“); später nennt er Kachelmann als Quelle (1:36:47).
-i18ttNga9wE|2018-05-24|30:29|Fakt|Die Dame trank letzte Woche Marzipanlikör von Niederegger (später im Chat „Niederegger“ erwähnt, 3:50:06).
+i18ttNga9wE|2018-05-24|30:29|Fakt|Adam trank offenbar in der Woche davor Marzipanlikör von Niederegger, der Dame ist er zu süß (später im Chat „Niederegger“ erwähnt, 3:50:06).
 i18ttNga9wE|2018-05-24|33:39|Fakt|Profilbild des YouTube-Kanals wird „kommenden Dienstag garantiert“ geändert.
 i18ttNga9wE|2018-05-24|43:53|Fakt|Chat-Tipp: „schärfste Currywurst von Bocholt“; Currywurst-Stand später schon zu (54:02).
 i18ttNga9wE|2018-05-24|50:47|Fakt|Lautsprecherbox ist noch nicht bezahlt; Spenden finanzieren sie.
@@ -1573,7 +1573,7 @@ i18ttNga9wE|2018-05-24|3:02:37|Fakt|Adam hatte damals (Schulzeit) volles, zu lan
 i18ttNga9wE|2018-05-24|3:27:22|Fakt|Zuschauer haben schon zusammengelegt, damit Adam nach Kapstadt fliegt; über 55 Sendungen in Deutschland.
 i18ttNga9wE|2018-05-24|3:41:49|Fakt|Verpixeln ist lästig, YouTube-Filter unzuverlässig.
 i18ttNga9wE|2018-05-24|3:46:15|Fakt|Alte Box leuchtete schön im Dunkeln, Adam hat sie „fast geschrottet“, geht an Amazon zurück.
-i18ttNga9wE|2018-05-24|3:47:46|Fakt|Kreis Borken; jemand hat nächste Woche Geburtstag, Adam „schenkt ihm ein Lego“ – „spezialisiert auf gute Geschenke“.
+i18ttNga9wE|2018-05-24|3:47:46|Fakt|Kreis Borken; jemand hat nächste Woche Geburtstag, Adam schenkt offenbar „einen Livestream“, sobald dafür abgestimmt wird – „spezialisiert auf gute Geschenke“.
 i18ttNga9wE|2018-05-24|3:48:47|Fakt|Kreditkarte als Zahlungsart wird bald implementiert (3:51:11).
 i18ttNga9wE|2018-05-24|3:49:05|Fakt|Am Wochenende kommt das Gifhorn-Video inkl. „Polizeigriff“ und Helikopterflug über Gifhorn.
 i18ttNga9wE|2018-05-24|3:49:37|Fakt|Guide-Anfragen per E-Mail an adam@skylinetv.com, man wird als Guide auf der Seite eingetragen.
@@ -1726,14 +1726,14 @@ xno3XUE_zvc|2018-07-12||Fakt|Beschreibung: Der ganze Stream bestand aus Besuchen
 xno3XUE_zvc|2018-07-12|4:32|Fakt|Adam hat einen Presseausweis: „dann darf man Sachen, die man sonst nicht darf“.
 xno3XUE_zvc|2018-07-12|5:26|Fakt|Kassandra soll mit erster Durchsage getestet werden; Lautsprecherbox muss neu connected werden; Durchsagen kommen heute generell schlecht an (22:33).
 xno3XUE_zvc|2018-07-12|9:52|Fakt|Anekdote Frankfurt: Netto in der Taunusstraße wurde geschlossen, weil zu viele Pendler durch den Laden brüllten; Adam kaufte dort immer Mittagessen und war „der einzige Normale“ ohne Bier.
-xno3XUE_zvc|2018-07-12|10:51|Fakt|Vergleich: in Braunschweig kann man vom Hauptbahnhof weit unterirdisch gehen.
+xno3XUE_zvc|2018-07-12|10:51|Fakt|Vom Hauptbahnhof kann man weit unterirdisch gehen. Den ganzen Abend nennen sie Hannover zum Spaß „Braunschweig“.
 xno3XUE_zvc|2018-07-12|13:55|Fakt|Adam ist kein YouTube-Partner: „ich habe die Einladung abgelehnt, weil ich dachte, was habe ich davon“, hat sich dann doch beworben.
 xno3XUE_zvc|2018-07-12|17:59|Fakt|Adam ist „verwöhnt“, was späte Ladenöffnungszeiten angeht.
-xno3XUE_zvc|2018-07-12|20:42|Fakt|Eine Tante sagte: „du hast doch in G. Stress mit der Polizei gehabt“ – Adam: „da kann ich wirklich eine Karriere abrunden“.
+xno3XUE_zvc|2018-07-12|20:42|Fakt|Eine Tante sagte: „du hast doch in Gifhorn Stress mit der Polizei gehabt“ – Adam: „da kann ich wirklich eine Karriere abrunden“.
 xno3XUE_zvc|2018-07-12|26:31|Fakt|Fortnite: „30 GB runterladen“; YouTube zeigt ihm nur Zwölfjährige.
 xno3XUE_zvc|2018-07-12|28:27|Fakt|Moderatorin löscht Beleidigungen gegen andere, lässt aber alles gegen Adam durch, „weil mich das nicht interessiert“.
 xno3XUE_zvc|2018-07-12|29:24|Fakt|Adam mag auf YouTube am meisten Troll-Anrufe/„Domian“-artige Formate (Marcus …).
-xno3XUE_zvc|2018-07-12|30:20|Fakt|Adam mag Musicals/Theater nicht, „weil ich nicht will, dass sie singen“.
+xno3XUE_zvc|2018-07-12|30:20|Fakt|Adam mag keine Oper, „weil ich nicht will, dass die singen“.
 xno3XUE_zvc|2018-07-12|34:48|Fakt|Lange Gespräche über Politik, Rechts/Links, Medien, Anschläge, Twitter-Blocks. [kein Gag: Politik]
 xno3XUE_zvc|2018-07-12|40:35|Fakt|Adam moderierte die Sendung „Netzprediger“ auf Massengeschmack (die Untertitel hören „netz träger“); eine Doku stellte zwei seiner Gäste in falsches Licht, Bekannte schrieben ihn deshalb an. [kein Gag]
 xno3XUE_zvc|2018-07-12|51:03|Fakt|Adam: „ich interessiere mich nicht für Alkohol“; Geld lieber für Erste-Klasse-Zugtickets; im Club in Frankfurt verzichtet er auf das 8-Euro-Getränk.
@@ -2703,7 +2703,7 @@ Bzil1ecri0A|2023-09-30|11:14|Fakt|Adams Stimme „ist eh schon angeschlagen“.
 Bzil1ecri0A|2023-09-30|16:30|Fakt|Produktion: Rotlicht-Equipment, damit Zuschauer mehr sehen; Kameramänner stoßen im Dunkeln an; Kameramann Thomas.
 Bzil1ecri0A|2023-09-30|35:47|Fakt|„es ist mir so scheißegal, wie ich aussehe und wie sehr man über mich lacht, ich genieße den Abend wirklich sehr“.
 Bzil1ecri0A|2023-09-30|51:02|Fakt|Fazit: Ein Erschrecker schlug ihm mit dem Funkenschlag-Gerät auf den Fuß, er sprang vor Schmerz; Lieblingsbereich Labyrinth; Taktik „ich lenke ab, du erschreckst“; „das ist wirklich Sport“.
-Bzil1ecri0A|2023-09-30|53:51|Fakt|Dank an Jan und Thomas; nächste Woche „große Schweiz-Tour“ u. a. im Eispalast.
+Bzil1ecri0A|2023-09-30|53:51|Fakt|Dank an Jan und Thomas; übernächste Woche „große Schweiz-Tour“ u. a. im Eispalast.
 jTt2PVBPp4w|2023-09-30||Fakt|Beschreibung: zweiter Kanal @AdamsZweitkanal.
 VxQD0s4hQmw|2023-10-07|0:39|Fakt|„ich liebe Erdbeermarmelade“; schmiert Schokocreme „volle Pulle … da möchte ich keine Kompromisse machen“ (1:03).
 VxQD0s4hQmw|2023-10-07|3:02|Fakt|Croissants mit Schokoriegel-Marken, Yes-Törtchen-Geschichte (Hersteller übernahm Marke) [kein Gag, Marken]; Adam: „alleine um das für 50 € auf eBay zu verkaufen“ (4:24).

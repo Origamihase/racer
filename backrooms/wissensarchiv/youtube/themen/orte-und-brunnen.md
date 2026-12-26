@@ -1255,6 +1255,7 @@ Stream am 7.6.18 mit Fähre, Mdina und Nationalfeiertag in Valletta.
 Dinxperlo 2018 als Grenzort zu Bocholt. Amsterdam kam 2022 mit Knossi („Knossis 2. Heimat“). Rotterdam 2024 zur TwitchCon.
 - 2018-05-24 · https://youtu.be/dETFBlka8cc?t=972 · Dinxperlo: Aldi Nord direkt an der Grenze
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=8306 · Grenzstraße: links Deutschland, rechts Niederlande
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=8894 · Dinxperlo, auf der Speisekarte ist ein Menü überklebt: „Hier übrigens rätsel ich bis heute, was es ist, weil man hat es einfach drüber getapet.“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=9064 · „Promis“ und Frikandel
 - 2018-12-13 · https://youtu.be/f5Xm8FcgHcM?t=583 · zwei Damen wollen „das Amsterdam-Lied singen“: „Das ist unser Urlaubsziel für nächstes Jahr.“
 - 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk?t=158 · Amsterdam: Coffeeshop Greenhouse, Automatenrestaurant
@@ -1731,7 +1732,7 @@ Wenige, aber typische Stellen: Autobahnanschlüsse als Ortsmerkmal, Autofahren i
 
 ## 6. Brunnen
 
-BrunnenTV ist der wichtigste Running Gag rund um Orte. Adam kommentiert einen Brunnen mit verstellter „Krimi-Stimme“, ist selbst nicht im Bild, und Zuschauer schneiden die Sequenz aus und laden sie auf einen eigenen YouTube-Kanal „BrunnenTV“. Die Figur hinter der Stimme heißt Herr Schönbrunn (auch Schönbrun, Schönnbrun geschrieben). Ihr Lieblingssatz ist „Schöner Brunnen“. Nach einem großen Finale 2018 erklärt Adam das Format für beendet. Es kommt aber immer wieder zurück, bis zur „Special-Grüne-Woche-Edition“ 2026.
+BrunnenTV ist der wichtigste Running Gag rund um Orte. Adam kommentiert einen Brunnen mit einer verstellten, „creepy“ Stimme, ist selbst nicht im Bild, und Zuschauer schneiden die Sequenz aus und laden sie auf einen eigenen YouTube-Kanal „BrunnenTV“. Die Figur hinter der Stimme heißt Herr Schönbrunn (auch Schönbrun, Schönnbrun geschrieben). Ihr Lieblingssatz ist „Schöner Brunnen“. Nach einem großen Finale 2018 erklärt Adam das Format für beendet. Es kommt aber immer wieder zurück, bis zur „Special-Grüne-Woche-Edition“ 2026.
 
 ### BrunnenTV – Entstehung und Prinzip
 Erste Vorläufer gibt es schon 2015 in Montpellier und im Mai 2017 in Augsburg („Schöner Brunnen, spritzt hoch, spritzt hoch.“). In Bad Godesberg (Stream 11.5.17) sagt Adam ausdrücklich, er habe gehofft, jemand lade den Brunnen-Ausschnitt auf einen Kanal „BrunnenTV“ hoch, „aber es hat keiner gemacht“. Deshalb ruft er das „zweite Video zu BrunnenTV“ aus. Konstanz zählt er als dritte Folge, Ravensburg als „ich glaube fünfte“. Das Prinzip erklärt er danach in fast jedem Stream neu: Brunnen ansagen, komische Stimme, nur der Brunnen im Bild, „findige Zuschauer“ schneiden aus. **Widerspruch in der Zählung:** In Landshut nennt der Befund den Take an der Mühleninsel „ersten BrunnenTV-Take“, gemeint ist wohl der erste in diesem Stream.
@@ -1955,7 +1956,7 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=947 · Graz: Lampenfieber, „Ich hätte mich gar nicht auf diesen Brunnen vorbereitet. Es kommt alles so früh.“
 - 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=1014 · Graz: nach dem langgezogenen „Schön“: „Mir ist ein bisschen schwindelig geworden gerade.“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=4593 · Graz (Stadtpark): „Ich drehe die Kamera, damit ich die Leute filme, die nicht gefilmt werden möchten.“
-- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=7947 · Greifswald: Bodenfontäne am Rubenow-Denkmal
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=7947 · Greifswald, am Rubenow-Denkmal fragt Adam: „Oh, ist das hier ein Brunnen?“ Offenbar ist es ein Kneippbecken
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=8055 · Greifswald: „Die Leute schreien wieder nach Brunnen“
 - 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=1441 · Grüne Woche 2026: Münzwurf, Brunnen versehentlich ausgeschaltet
 - 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=1389 · Grüne Woche 2026: Special-Edition mit Herr-Schönnbrun-Stimme
@@ -1966,7 +1967,7 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2025-03-09 · https://youtu.be/t0DozIeITSU?t=1044 · Hameln: inaktiver Brunnen, „brunnaktive Zeit“
 - 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=32 · Hannover (2024): Erinnerung an das „BrunnenTV-Feuerwerk bei 100 Zuschauern“
 - 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=685 · Hannover (2018): Ente im Brunnen, „die Brunnen-Musik“
-- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=1836 · Hannover: „Stadt der Brunnen“ (Hörtext unklar)
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=1836 · Hannover: „Braunschweig, Stadt der Brunnen“. So nennen sie Hannover den ganzen Abend
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=2401 · Heide-Park: kurzer Brunnen am „Weißen Haus“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=9089 · Heide-Park: CF kündigt etwas für BrunnenTV an
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=13078 · Heide-Park: geplanter BrunnenTV-Bonusstream
@@ -2080,7 +2081,7 @@ Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember
 - 2017-09-07 · https://youtu.be/myxxHMXZPEg?t=578 · Wilhelmshaven: bunter Brunnen, Achseln
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=8412 · Wilhelmshaven (Vollaufzeichnung): „BrunnenTV, erster Take Staffel 17, Ausgabe 573.“
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=370 · Zürich: Brunnen werden mit Rosen gefüllt
-- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=8970 · Dinxperlo (NL): „Brunnen nicht“
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=8970 · Dinxperlo (NL), Marktplatz: „Ja, Brunnen, ich weiß, Leute.“
 
 ---
 

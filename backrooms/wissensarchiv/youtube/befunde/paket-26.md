@@ -6,7 +6,7 @@ Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Math
 - [Gag] 0:02 – Begrüßung: „hallo Party People willkommen heute in Darmstadt“ (Standard-Eröffnung, Highlights hören es als „hallo war die bibel“)
 - [Fakt] 0:10 – Adam erinnert an letztes Mal: zwei Stunden geschlafen, Stream trotzdem gelobt; heute sehr gestresst, „muss erstmal mental reinkommen“
 - [Gag] 0:27 – „hey hast du Lust geil zu sein“ – „natürlich“ (Begrüßung der Gäste)
-- [Mechanik] 0:50 – Städtegebot: 35 € für Darmstadt war billiger als 25 € für Dresden(?); Adam freut sich, wenn sich Leute „gegenseitig triezen“
+- [Mechanik] 0:50 – Städtegebot: 35 € für Darmstadt war billiger als Dresden (offenbar 255 €); Adam freut sich, wenn sich Leute „gegenseitig triezen“
 - [Mechanik] 0:58 – 1-€-Gebote (z. B. für Bochum, Goslar, Hannover); Gebote bis 21 Uhr; man kann „immer um einen Cent erhöhen“
 - [Person] 1:08 – „Herbert G.“ (Zuschauer, spendet öfter „aus Spaß“ für Orte, in denen er gar nicht wohnt; 10:12)
 - [Mechanik] 1:16 – Letzter Stream, in dem nur PayPal geht; ab nächster Woche auch Sofortüberweisung über neue Homepage
@@ -17,7 +17,7 @@ Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Math
 - [Fakt] 5:09 – Bei 1-€-Geboten kommen nach PayPal-Gebühren nur ca. 40 Cent an („ist keine Beschwerde“)
 - [Gag] 5:24 – Frankfurt 22 Uhr: „du berührst einen noch nicht mal und der dann immer: kein Stress, kein Stress“
 - [Person] 5:48 – Team: Regie CF (am Telefon/Skype), Kamera Tom, Schnitt: Wasted Time Factory, Sprecher Johannes Lemon
-- [Person] 6:25 – Zuschauer „videomx“ (Darmstädter, heute in Berlin); 1:47:07 erneut
+- [Person] 6:25 – Zuschauer „Videomax“ (Darmstädter, heute in Berlin); 1:47:07 erneut
 - [Gag] 7:38 – Adams „Kundin“, die bei TeamViewer-Installation im Windows-Dialog auf „Nein“ klickt
 - [Gag] 8:03 – Gerücht, Adam stelle SkylineTV hinter eine Paywall – „da ist nichts dran“
 - [Mechanik] 8:29 – Gebot von „bittersweet“ (bitter Suet) für „Reihen bei Sinsheim“ – es wird geprüft, ob das eine echte Gegend ist
@@ -88,7 +88,7 @@ Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Math
 - [Fakt] 1:30:35 – „mein Lieblingssatz hier: Adam, wenn du scharfe Currywurst essen willst …“ (Chat-Empfehlung)
 - [Ort] 1:31:14 – Böllenfalltor („Böllerfalltor – haben sie aktuell umbenannt“), Galeria Kaufhof
 - [Ort] 1:32:26 – „Blue Velvet“ (Club/Laden) vor der Zeitarbeitsfirma: Papp-Karton-Haufen auf dem Gehweg; Adam leiht sich Pappe für ein Schild, will Jenga mit den Kartons spielen (1:33:09, Highlights: „der weltgrößte Jengaturm“)
-- [Mechanik] 1:34:05 – Gebot 5 € (später +15 €, dann 10 €), wenn Katrin das Schild bis Sendeende um den Hals trägt; Adam: „ich beteilige dich mit 3,33 €“ – „interner Verrechnungssatz“; Katrin lehnt ab; Patrick trägt es am Ende (3:51:44)
+- [Mechanik] 1:34:05 – Gebot 5 € (später +15 €, dann 10 €), wenn Katrin das Schild bis Sendeende um den Hals trägt; Adam: „ich beteilige dich mit 3,33 €“ – „interner Verrechnungsschlüssel“; Katrin lehnt ab; Patrick trägt es am Ende (3:51:44)
 - [Gag] 1:35:54 – „wir sind über 100 Zuschauer, dann gelten andere Regeln“
 - [Gag] 1:37:26 – Adam springt in den Pappkarton-Haufen; Ladenbesitzer kommt raus: „ich find's wirklich keinen Spaß hier, machen Sie bitte ordentlich“; Adam: „da bin ich Meister drin“ (1:39:40); Paranoia, Polizei werde gerufen, „wegen Sky TV ist mein Ruf in jeder deutschen Stadt ruiniert“ (1:42:01)
 - [Gag] 1:41:47 – Adam fragt den Chat nach Rechtslage: gehört Müll auf der Straße noch dem Eigentümer? „keine Rechtsabteilung“
@@ -113,7 +113,7 @@ Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Math
 - [Mechanik] 2:08:01 – Jackpot-Spiele: Adam hat die vorbereitete Tüte vergessen; ein Spiel (Kicker) wird gespielt, Jackpot steht bei 70 € (3:48:31)
 - [Ort] 2:12:42 – Uni-Gebäude mit Klavier im ersten Stock; Patrick spielt Klavier (u. a. Ludovico Einaudi, „Pirates“); Tanzgruppe im Raum wird kurz „vertrieben“; Stream geht offline („Ruhe bewahren, keine Panik“, 2:26:24)
 - [Gag] 2:13:16 – „Ramsamsam auf dem Klavier“, „vierhändig, achthändig“
-- [Fakt] 2:22:44 – Adresse: skylinetv.com/live (alte Homepage); Stream am Donnerstag um 18 Uhr
+- [Fakt] 2:22:44 – Adresse: skylinetv.com/tour (alte Homepage); Stream am Donnerstag um 18 Uhr
 - [Gag] 2:25:05 – Trick: Adam sammelt von Katrin Infos über Patrick (Narbe am Knie: „Sportunfall ohne Sport zu machen“)
 - [Gag] 2:30:06 – „das veröffentlichen wir in Skyline TV plus“
 - [Gag] 2:33:38 – Erste Rakete aus einem Mülleimer-Aschenbecher; Adam zählt auf, was alles verboten ist („erstens Knaller außerhalb von Silvester, zweitens auf Privatgrundstück, drittens aus einem Mülleimer, viertens – das war's“); danach Flucht: „oh das ist laut, wir müssen weg, das gibt Ärger … das war Satire“ (2:36:19)

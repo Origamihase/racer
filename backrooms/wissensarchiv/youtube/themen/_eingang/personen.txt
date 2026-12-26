@@ -19,7 +19,7 @@ sm9oJbms3vQ|2015-09-16 (Upload)|15:29|Person|JGA aus Fürth/bei Nürnberg (wollt
 sm9oJbms3vQ|2015-09-16 (Upload)|17:11|Person|Braut „Linda“ (Hochzeit in einer Woche), JGA mit Frau aus Breslau.
 peGnaMZoMy4|2015-12-21 (Upload)||Person|Leandra, Mitarbeiterin der Hotline (Privatperson, nicht verspotten).
 YZihvspMOrk|2016-05-28 (Upload)|10:03|Person|„Mein Homie MC Adam“: Rap-Alter-Ego Adams, schlechter Rapper („mit Hilfe der Technik … in diesem Fall leider nicht passiert“). Rap über die Bewegung: Galileo Galilei verließ die Stadt, „nach ihm benannte man die Sendung Galileo Mystery“ (11:02), Chemtrails, Area 51, Reptiloide (Verschwörungs-Parodie). Refrain „Deine Sekte macht mich schwach … du machst die Leute krank“ (11:26). Adam distanziert sich jeweils von MC Adam.
-YZihvspMOrk|2016-05-28 (Upload)|12:16|Person|Fake-Expertengespräch mit einem Verschwörungstheorie-Podcast-Paar („Hookilla“/„Hill TV“ im Transkript, Ehepaar mit Frau Alexa) – sie werden in ihrer eigenen Sendung unterbrochen („könnt ihr das mal verschieben, ich hab wichtige Fragen“).
+YZihvspMOrk|2016-05-28 (Upload)|12:16|Person|Fake-Expertengespräch mit einem Verschwörungstheorie-Podcast-Paar („Hoaxilla“/„Hoaxilla TV“, Ehepaar mit Frau Alexa) – sie werden in ihrer eigenen Sendung unterbrochen („könnt ihr das mal verschieben, ich hab wichtige Fragen“).
 YZihvspMOrk|2016-05-28 (Upload)||Person|18:51 ff. – Alessandro, italienischer Guide in Pisa (Mathematik-Forscher, angewandte Mathematik/Optimierung industrieller Schnittprobleme, 21:27); „im Livechat wird gemunkelt, dass ich den gar nicht zufällig getroffen habe – mysteriös“ (23:37). Er soll in einer weiteren Italien-Folge wieder auftauchen (40:15).
 sczCF5oOubM|2017-01-21|3:44|Person|Parallel-Sendung „MG Interaktiv“ (Massengeschmack-TV, wo Adam „ab und zu arbeitet“) startet nicht wegen Technik („Mac“), wird später abgebrochen (10:15); Adam hat Mitleid mit „CF“ (Massengeschmack-Macher), ursprünglich sollte Adam mit CF moderieren, weil „Thomas“ nicht da ist. Holger als Massengeschmack-Person erwähnt.
 sczCF5oOubM|2017-01-21||Person|Tom – Kameramann/Partner, kennt sich in Berlin aus.
@@ -88,7 +88,7 @@ jxYlIGuXPlo|2017-03-30|1:46:34|Person|Zuschauer David will mit dem Rad vorbeikom
 jxYlIGuXPlo|2017-03-30|1:49:38|Person|Ramona vom Improvisationstheater; letzte Woche Spiele mit einem Lars gespielt
 jxYlIGuXPlo|2017-03-30|2:09:26|Person|Ramonas Gruppe „Kaipiranhas“, Auftritt am nächsten Abend 20 Uhr in der Disco im Olympiadorf; Proben jeden Dienstag 19 Uhr; München „die Impro-Stadt“
 jxYlIGuXPlo|2017-03-30|2:37:27|Person|Zuschauer „Siss“ schaut aus Prag
-jxYlIGuXPlo|2017-03-30|3:14:15|Person|David wohnt seit 18 Jahren in München (Unterhaching/Fasanenpark-Gegend), kennt Steffen K. vom Koblenz-Stream
+jxYlIGuXPlo|2017-03-30|3:14:15|Person|David wohnt seit 18 Jahren in München, kennt Steffen K. vom Coburg-Stream
 jxYlIGuXPlo|2017-03-30|3:43:59|Person|Dank: Dominik an der Kamera, Tom fürs geliehene Equipment, CF Regie („muss nicht immer durchscrollen“)
 3NLWznkppoM|2017-03-30|0:07|Person|Adam trifft zu Beginn den Zuschauer Kevin.
 3NLWznkppoM|2017-03-30|1:10|Person|Gast Shirley („Chirley“): findet faszinierend, dass Adam wieder eine Regie für den Kopfhörer organisiert hat; zeigt ihre neuen Ohrlöcher; bewundert die Technik.
@@ -120,7 +120,7 @@ raFqj8-ygZ0|2017-04-13|3:41:11|Person|Mädchen mit 3D-Brillen aus dem Kino (Boss
 -1asxZvU3zA|2017-04-13|10:18|Person|Off: Um das Würfelspiel loszuwerden, „spricht Adam ein paar völlig unvorbereitete Kinder an“ („Hallo, ihr Floorballmeisterinnen“); danach „schamlos bei den Eltern Werbung“ (Privatpersonen, kein Spott).
 Sjnbu_zuts4|2017-04-20|1:08|Person|„Herbert G.“ (Zuschauer, spendet öfter „aus Spaß“ für Orte, in denen er gar nicht wohnt; 10:12)
 Sjnbu_zuts4|2017-04-20|5:48|Person|Team: Regie CF (am Telefon/Skype), Kamera Tom, Schnitt: Wasted Time Factory, Sprecher Johannes Lemon
-Sjnbu_zuts4|2017-04-20|6:25|Person|Zuschauer „videomx“ (Darmstädter, heute in Berlin); 1:47:07 erneut
+Sjnbu_zuts4|2017-04-20|6:25|Person|Zuschauer „Videomax“ (Darmstädter, heute in Berlin); 1:47:07 erneut
 Sjnbu_zuts4|2017-04-20|9:49|Person|„Holga K. Grünemeier“: 26 € für Bad Kreuznach; später gewinnt Katrin mit 38 € für Bad Kreuznach (2:26:00)
 Sjnbu_zuts4|2017-04-20|11:21|Person|Stammzuschauer „Elten“ (Ostergeld); 1:24:29 warnt, Adam werde sonst krank
 Sjnbu_zuts4|2017-04-20|45:18|Person|„Tim“, der in Bochum Essen wegwarf → Shitstorm im Chat und auf Twitter
@@ -248,8 +248,8 @@ tsrvTDiWvLI|2017-09-21|13:17|Person|Spender „Chris 86/87“ („nach jahrelang
 tsrvTDiWvLI|2017-09-21|1:12:52|Person|Zuschauerin, die Adam „seit Monaten“ verfolgt (mit zwei Kindern), aus Landshut, trifft ihn vor Ort.
 tsrvTDiWvLI|2017-09-21|1:22:40|Person|Passantin aus Bayern erklärt Tracht: Dirndl bis zum Knie, Volksfeste in Niederbayern, „Power-Blasmusik“.
 tsrvTDiWvLI|2017-09-21|1:51:43|Person|Rettungswagen-Fans/Fahrzeug-Spotter („Lieblingsrettungswagen aus Hamburg“), „Einsatzkräfte in Uniform haben keine Persönlichkeitsrechte“ (Missverständnis); einer fuhr nachts mit Flixbus, „schläft am Bahnhof“; Diskussion Flixbus vs. BahnCard 100 (1:56:36).
-tsrvTDiWvLI|2017-09-21|2:25:43|Person|Passant aus München, „Immobilienmakler, verkaufe auch Anzüge, drei Jobs“ – Adam hält ihn für Arte-Reporter. [Privatperson – nicht verspotten]
-tsrvTDiWvLI|2017-09-21|2:30:10|Person|Studententeam der Uni Würzburg macht Wahlumfragen; Adam behauptet „Kooperation mit Arte“.
+tsrvTDiWvLI|2017-09-21|2:25:43|Person|Passant aus München, „Immobilienmakler, verkaufe auch Anzüge, drei Jobs“ – er hält Adam für einen Reporter von Arte, und Adam spielt mit. [Privatperson – nicht verspotten]
+tsrvTDiWvLI|2017-09-21|2:30:10|Person|Adam und Malte geben sich als Studenten der Uni Würzburg aus, die Wahlumfragen machen, in „Kooperation mit Arte“.
 tsrvTDiWvLI|2017-09-21|3:37:28|Person|Passanten bieten „1000 Euro“ an (Scherz); Adam: „Sie werden drei Monate lang Zuschauer des Monats“.
 uo8agJSjyG4|2017-09-21||Person|Beschreibung – „Ice Dragon“ (Kamera) und „!CF“ als „Sprachstudio in meinem Kopfhörer“: fasst Adam aus der Ferne den Chat ins Ohr zusammen (4:11); aktivierte auch per eigenem Abo das Car-Sharing-Auto.
 uo8agJSjyG4|2017-09-21|0:31|Person|„Hier ist Malte, und Junior“ (Malte = Jurist).
@@ -279,7 +279,7 @@ noKPMVtPuT0|2017-12-07|6:27|Person|Schlafzimmer von "Kamera-Chris" mit Pay-TV-Ka
 noKPMVtPuT0|2017-12-07|9:20|Person|Zuschauer Julius aus Braunschweig bringt Einkäufe: Harzer Roller (Käse), Barilla-Nudeln, Fünf-Minuten-Terrine, Cocktails in Flaschen, mit Kassenbon.
 yrzjiFv1ucU|2017-12-28|0:42|Person|Mag (Zuschauer aus der Region, "täglicher Zuschauer", schaut jeden Tag SkylineTV LIVE) ist Begleiter; arbeitet bei der Post im "Verbund" (Zustellung).
 yrzjiFv1ucU|2017-12-28|2:20|Person|Kameramann "Christoph" (Kamera-Chris).
-yrzjiFv1ucU|2017-12-28|3:09|Person|Im Chat moderiert Christina; "auch Malte wurde schon gesichtet".
+yrzjiFv1ucU|2017-12-28|3:09|Person|Im Chat moderiert Christine; "auch Malte wurde schon gesichtet".
 yrzjiFv1ucU|2017-12-28|26:45|Person|Herr Hunger (heißt wirklich so): Wirt der "Freibadschenke" neben dem maroden Freibad, das Highlight der Ortspersönlichkeiten; erzählt viel über lokale Skandale ("als säße ich jemandem vom Bund der Steuerzahler gegenüber"). Als Adam zu spät kommt (18:30 verabredet, wegen Bahn erst ~19:50), hat er schon zu und ist losgefahren – Adam ärgert sich: „Ich hab ihm so ein großes Trinkgeld gegeben“.
 yrzjiFv1ucU|2017-12-28|58:15|Person|Meister Proper (Spender/Zuschauer) wohnt in der Nähe; ein Treffen kam wegen einer "tragischen Kette an Umständen" (Torfhaus) bisher nicht zustande.
 jlebPSIgQMI|2017-12-28|1:54|Person|Begleiter Marc packt aus: China-Böller „soweit das Auge reicht“, eine „Kinderbox voller Superfontänen“, Capri-Sonne, „Echter Harzer Käse“ und selbst gebackene Kekse. Adam hat dagegen „jede Menge Kabel“ mitgebracht (2:10).
@@ -362,7 +362,7 @@ RaxZ46YXOaU|2018-04-19|1:50|Person|50 / 3:52:26 – Paket von Andi mit Kühlungs
 aYZgTYqSG70|2018-04-19|7:05|Person|Kein Mensch, sondern die Computerstimme „Veronika“ sagt Adam auf Nachfrage Zuschauerzahlen und Chat durch; „du arbeitest ja für mich jetzt auf jeden Fall“ – „Das ist keine Arbeit.“
 3Bz2WAeyeXI|2018-04-26|0:07|Person|Malte kommt aus Greifswald und führt Adam mit den Zuschauern herum (Vorbild für "Walte").
 3Bz2WAeyeXI|2018-04-26|5:36|Person|Jörg vom Freifunk Greifswald wird vorgestellt: „Chat, das ist Jörg. Jörg, das ist der Chat.“ Der Chat glaubt nicht, dass Greifswald nur drei Buslinien hat („Du wirst der Lüge bezichtigt“). Jörg sitzt zufällig im Aufsichtsrat: „Ich kann sagen, es sind drei Buslinien.“
-aNI0JC6-m9M|2018-04-26|0:53|Person|Kamera: Chris aus Hamburg ("Christoph's Hamburg"/"Chris MG"), ehrenamtlich; Chatmoderation u. a. "Eisregen"; CF macht Regie/"Sprachstudio" ehrenamtlich ("Ehrenmann CF", 2:27:46).
+aNI0JC6-m9M|2018-04-26|0:53|Person|Kamera: Chris aus Hamburg ("Christoph's Hamburg"/"Chris MG"), ehrenamtlich; Chatmoderation u. a. „Ice Dragon“; CF macht Regie/"Sprachstudio" ehrenamtlich ("Ehrenmann CF", 2:27:46).
 aNI0JC6-m9M|2018-04-26|1:40|Person|Guide Malte (im Chat auch "Walter", 1:50:10/2:08:00): hat die Abstimmung für Greifswald gepusht, 5 Jahre dort gelebt, ab 2012 Jura studiert, 2017 Abschluss, dann nach Augsburg gezogen; eingeschrieben als Promotionsstudent (24:05); trinkt keinen Alkohol mehr (1:28:23); Chat nennt ihn „bestenfalls zweitbester Guide der Welt“ (1:38:41). Heimatstadt Werne (NRW) mit eingleisiger Bahnstrecke, deren Damm seit über 100 Jahren für ein zweites Gleis breit genug ist (3:57:02).
 aNI0JC6-m9M|2018-04-26|1:14:22|Person|Jörg vom Freifunk Greifswald, alter Bekannter von Malte; ca. 100 Hotspots; Antenne auf dem Technischen Rathaus (ehem. Post, Kosten ca. 16 Mio., "Greifswalder BER", 1:21:43); Funkstörung mit Amateurfunkern am Dom (1:26:05).
 TaCnWAZNG8k|2018-04-26|0:08|Person|Vertretungen im Sprachstudio: einmal Julian/Michael (Hörfehler "julian michael setzen"), einmal Thomas (als der Erzähler selbst mit Adam vor der Kamera war).
@@ -426,7 +426,7 @@ FrbtZZxtuB4|2018-06-28|18:20|Person|Zuschauer aus Frankfurt (Berger Straße) am 
 RGbLlH2SLKc|2018-07-05||Person|Shirley – Begleiterin/Bekannte (Streamerin?), mixt Bubble Tea.
 RGbLlH2SLKc|2018-07-05|1:15|Person|Spontaner Zuschauerbesuch aus Lüneburg; Freilos – „Freilos ist das Geilste, was es gibt“.
 RGbLlH2SLKc|2018-07-05|2:12|Person|Stadtführerin Christiane: Stader Hafen, Stapelrecht, Wikingerüberfälle, Grafenfamilie Harsefeld, Schwedenspeicher, Heinrich der Löwe.
-xno3XUE_zvc|2018-07-12|0:15|Person|Special Guest „imp“ (YouTuber, kennt Adam aus Netz-Kritik-Kontext/„Netzprediger“), hat die letzte Nacht in einem Laden/bei Kraft (?) geschlafen. Heute ist kein Kameramann gekommen; Kamera ist heute „am Safestick“ (4K-Kamera nur mit Kameramann, 0:57).
+xno3XUE_zvc|2018-07-12|0:15|Person|Special Guest „imp“ (YouTuber, kennt Adam aus Netz-Kritik-Kontext/„Netzprediger“), hat die letzte Nacht angeblich im Schließfach am Bahnhof geschlafen. Heute ist kein Kameramann gekommen; Kamera ist heute „am Safestick“ (4K-Kamera nur mit Kameramann, 0:57).
 xno3XUE_zvc|2018-07-12|3:58|Person|„Juli“ ist heute „am Ohr“ und sagt, was im Chat los ist.
 xno3XUE_zvc|2018-07-12|28:58|Person|Holger (Massengeschmack/„Netzprediger“-Kontext) erwähnt; YouTuber-Szene-Talk (Bibi, Dagi, Kuchen-TV, Kollegah/Farid Bang/Echo) – [kein Gag: echte Personen].
 __8IG2GAO64|2018-07-19|0:13|Person|Zufällig vor Streambeginn: Alex, fasziniert von Dampfloks, erklärt die Chiemsee-Bahn; „die Zuschauer wollen mich immer nur laufen sehen“.

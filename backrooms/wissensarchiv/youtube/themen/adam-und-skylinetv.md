@@ -166,6 +166,7 @@ Adam wuchs auf dem Dorf in Norddeutschland auf. Als Kind zog er etwa alle drei V
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=9285 · Reihen bei Sinsheim: „Ich wohne in Frankfurt, bin eigentlich ein Norddeutscher.“ … „wir waren uns immer im Sommer nicht so sicher, ob wir an die Nord-“ oder die Ostsee fahren sollen
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=8180 · Dorf in Schleswig-Holstein, vorher in Offenbach gewohnt
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=12081 · auf dem Dorf fuhr der Bus „einmal pro Stunde und dann aber nur bis 18 Uhr“: „deswegen liebe ich es, in die Großstadt gezogen zu sein“
+- 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=10550 · Oktoberfest, einer Besucherin aus Dänemark erzählt er auf Englisch, dass er als Kind in Schleswig-Holstein dänisches Fernsehen sah, weil englische Sendungen dort nur untertitelt waren
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=1363 · der Crémant heißt Bouvet, das klingt für Adam wie das Buffet beim mongolischen Grill „in meiner heimatstadt in schleswig-holstein“
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=6180 · Dorf in Norddeutschland, mit 16 zum ersten Mal U-Bahn
 - 2018-06-14 · https://youtu.be/8aEVevIBkFo?t=126 · „ähnlich wie Adams Sommerresidenz in Schleswig-Holstein“
@@ -269,12 +270,12 @@ Bei den Körpermaßen widersprechen sich die Quellen. 2017 sagt Adam „1 Meter 
 - 2024-12-12 (Upload) · https://youtu.be/VGor_yKgVxs?t=1186 · über Hagrid, laut Buch 3,51 Meter groß: „Er ist doch einen kleinen Ticken größer als ich.“
 
 ### Haare, Cap, Bart und blaue Augen
-Seit 2015 verliert Adam Haare („meine drei Haare“). Die Glatze will er nicht, weil er dann aussehe „wie ein Kinderclown“. Ab etwa 2023 trägt er fast immer eine Cap, die auch sein Erkennungszeichen ist. Den Bart lässt er mal stehen und mal nicht. Gern betont er seine „strahlend blauen Augen“.
+Seit 2015 verliert Adam Haare („meine drei Haare“). Eine Glatze will er nicht, denn „da haben diverse Personen was gegen“. Ab etwa 2023 trägt er fast immer eine Cap, die auch sein Erkennungszeichen ist. Den Bart lässt er mal stehen und mal nicht. Gern betont er seine „strahlend blauen Augen“.
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2854 · frisch rasiert, damit er „nicht ganz wie ein Urmensch“ aussieht
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5006 · offenbar Adam über seinen Bartwuchs: „wenn ich mir ein Vollbart wachsen lassen würde wie Tino, da würde hier immer sowas fehlen“ (Tino ist der Kameramann in Erfurt)
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=8608 · verliert seit zwei Jahren Haare: „meine drei Haare“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=9979 · Kapstadt, Sturmfrisur: „ich werde so am montag in deutschland landen“, und als der Chat weiter lästert: „die Frisur ist doch in Ordnung, was willst du denn? Es ist halt Sturm“ (2:59:00)
-- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=13950 · keine Glatze: „ich sehe dann aus wie ein Kinderclown“
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=13950 · ob er sich mal eine Glatze schneidet: „Ich glaub nicht. Da haben diverse Personen was gegen.“
 - 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=876 · Zuschauerin schaut „zu 90 Prozent wegen Adams Augen“
 - 2022-11-06 · https://youtu.be/v5Zmh-mwekU?t=157 · „der Einzige mit blauen Augen im Umkreis von 3 Kilometern“
 - 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=1038 · Friseur wegen „dem Paar Haaren“, trägt Cap
@@ -373,6 +374,7 @@ Auf skylinetv.live zeigte die Homepage Adams GPS-Position live und lief die Orts
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=11676 · geschminkt und im Robbenkostüm: „Und ihr wundert euch, dass ich auf der Homepage es noch nicht geschafft habe, alle Streams zu aktualisieren?“
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1138 · Wiki, gepflegt u. a. von Malte
 - 2018-04-19 · https://youtu.be/bXdRRSHD65k · Mailadresse „für exe-Dateien, Feedback und Co“
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=13780 · Greifswald, er pflegt die Technik des Wikis mit: Dort habe er „schon wieder zwei neue schöne Module installiert“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=6005 · „ihr habt mehr Überblick über meine Position als ich selbst“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=7993 · Chat: die Webseite hat noch nicht mal ein Favicon
 - 2019-02-07 · https://youtu.be/w3pM--t_NQc · VIP und Premium mit exklusiven Streams und Making-ofs (Beschreibung vom 14.7.2019)
@@ -746,7 +748,7 @@ Das ist die durchgängigste Aussage über Adam: Er trinkt (fast) keinen Alkohol,
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=14959 · Ausnahme zum Ausklang in Gifhorn: „Cola mit Sprite, mit Feigling“, Urteil: „schmeckt das lecker“
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=9371 · zur Einladung auf ein polnisches Bier: „Ich bin ja nicht so ein Biertrinker, aber vielleicht finden wir das.“
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=6918 · alle wollen, dass er in Polen Wodka trinkt **[nicht fürs Spiel: Stream aus Oświęcim]**
-- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=3063 · „ich interessiere mich nicht für Alkohol“, lieber Erste-Klasse-Zugtickets
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=3063 · kauft keinen Alkohol und fährt dafür erster Klasse: „Ich investiere immer das Alkoholgeld in Zugtickets.“
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=718 · höchstens „ein Fruchtbier mit Flavor“, in Zürich deshalb etwas mit Erdbeere
 - 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1055 · Nikotinbeutel: „noch nie etwas so sehr abgelehnt“
 - 2023-04-11 · https://youtu.be/7egdG4gxRYs?t=2341 · „ich muss wirklich nicht trinken oder kiffen, um in diese Stimmung reinzukommen“
@@ -1009,7 +1011,7 @@ Zu Hause wartet jahrelang eine angefangene Murmelbahn „für Erwachsene“ auf 
 - 2026-01-31 · https://youtu.be/HZXryfBKSO8?t=52 · Nürnberg, Spielwarenmesse 2026: „Wenn ihr Bits donatet, könnte ich anfangen, dass dann immer eine Murmel rollt.“
 
 ### Musik: Deutschrap
-Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Rapmusik mit Beleidigungen“ wegen des festen Takts. Als Jugendlicher hörte er Sido „rauf und runter“. Später chillte er mit Sido auf einer Kreuzfahrt, und Sido sagte, er schaue Adams Streams. Musicals mag er nicht, „weil ich nicht will, dass sie singen“.
+Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Rapmusik mit Beleidigungen“ wegen des festen Takts. Als Jugendlicher hörte er Sido „rauf und runter“. Später chillte er mit Sido auf einer Kreuzfahrt, und Sido sagte, er schaue Adams Streams. Theater mag er, Opern nicht, „weil ich nicht will, dass die singen“.
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1556 · New York 2014, auf Englisch: Deutschland habe auch einen Jay-Z, und zwar „Kollegah der Boss“ **[kein Gag]**
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=1800 · kennt von Rapper Kollegah schon „seine ersten Zuhältertapes“. Lars zieht ihn auf: „Das weißt du doch auch nur von Juliens Blog.“ **[kein Gag]**
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=12099 · was er von Braunschweig hält: „Viel! In Braunschweig hab ich das Tonstudio für MC Adam.“
@@ -1017,7 +1019,7 @@ Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Ra
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5642 · Deutschrap
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=199 · Hamburger Hip-Hop, aggressiver Rap
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7792 · hat wegen eines Songs mit Testo vom Rap-Duo Zugezogen Maskulin geschrieben, ob das Video in der Gegend von Gelbensande entstand: „Wurde aber nicht in der Nähe gedreht.“
-- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=1820 · keine Musicals: „weil ich nicht will, dass sie singen“
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=1820 · keine Oper, „weil ich nicht will, dass die singen. Die sollen spielen, aber die sollen keine Lieder einbauen.“
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=93 · „Ich höre ja immer sehr asoziale Deutschrap-Musik.“
 - 2024-05-30 (Upload) · https://youtu.be/TDqd2fxMuJs?t=89 · Sido als Jugendlicher gehört, Sido schaut Adams Content
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8362 · Podcast: „Ich bin absolut unmusikalisch.“
@@ -1264,6 +1266,7 @@ Adam übernachtet möglichst günstig und fährt lieber nachts zurück. Hotels n
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=11375 · Hotels nur im Notfall
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=2389 · in Rostock bucht er wegen der Preise nur für den Kameramann: „Ich dachte mir, komm, ich selbst brauche da nichts mehr“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=8075 · „Ich achte halt immer darauf, dass ich die Zimmer sauber hinterlasse“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=7160 · Elend, der Vermieter droht mit Rauswurf: „Wenn dieser Stream zu Ende ist, dann sind tatsächlich meine Koffer innerhalb von 10 Minuten gepackt.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=7694 · fährt heim, weil das Ticket fünf Euro günstiger war als die Übernachtung
 - 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=120 · zeigt wie üblich sein Hotelzimmer
 - 2022-12-17 · https://clips.twitch.tv/SucculentCaringPorpoiseFailFish-a32cukV3yd5HGQ1e · Hannover: Bei einer LAN-Party schläft man in der Halle und nicht im Hotel, also verspricht er es für die nächste DreamHack, „Aber es kann sein, dass ich wichtige Termine habe“. Auch im Video: https://youtu.be/y5eaT0EBdb0?t=547
@@ -1393,7 +1396,7 @@ Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will e
 - 2026-07-27 (Upload) · https://youtu.be/uYOelLINoSQ?t=19 · ein selbst gebautes Spiel, so eingestellt, „dass es knapp werden kann, aber möglich ist zu gewinnen“
 
 ### Kleine Ticks
-Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „privat und im Stream“, desinfiziert sich gern die Hände („polnischer Trick von meiner Mutter“) und verliert „immer ungefähr 10 % meines Geldes“. Er verwechselt links und rechts und erkennt Gesichter schlecht. Er schaut Videos in 1,5- bis 2-facher Geschwindigkeit und trägt überall SIM-Karten-Nadeln bei sich.
+Adam bindet seine Schnürsenkel jeden Tag mit einem anderen Knoten. Er trennt Müll „privat und im Stream“, desinfiziert sich gern die Hände („polnischer Trick von meiner Mutter“) und verliert „immer ungefähr 10 % meines Geldes“. Er verwechselt links und rechts und erkennt Gesichter schlecht. Er schaut Videos in 1,5- bis 2-facher Geschwindigkeit und trägt überall SIM-Karten-Nadeln bei sich.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=7850 · „ich stehe dann vor dem laden und google das erstmal“, erst danach geht er ins Restaurant
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=6310 · Saarbrücken: „Ich glaube, Adam ist der Einzige, der jeden beim Vorbeigehen begrüßt.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10172 · „Ich nerve immer meine Familie, indem ich jedes Mal einfach nach dem Trinken … mache. Und zwar konsequent“, seit 20 Jahren
@@ -1403,7 +1406,7 @@ Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „p
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=3704 · „ich finde immer viele Sachen lustig, oder ich sage immer lustig, obwohl ich es eher kurios finde“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4470 · schaut Videos in 1,5- bis 2-facher Geschwindigkeit
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=8854 · Selbstbedienungskassen: In Deutschland sei man da „am rückschrittlichsten“, am Flughafen in London weigerte er sich trotzdem und ging lieber hinaus
-- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3410 · „jeden Tag eine andere Variante von Mülltüten-Knoten“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3410 · Elend, beim Gehen im Schnee: „Ich mache übrigens einen sehr günstigen Knoten“, und zwar an den Schnürsenkeln, „jeden Tag eine andere Variante“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=7588 · Mülltrennung: „rechts Plastik, links Restmüll“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=3762 · seine Masche an Buden, die gerade zumachen: „Ich hätte gerade was hier gekauft. Schade, dass Sie gerade zumachen“, „mache ich dann immer so“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=12906 · „erstmal generell hasse ich das, wenn andere Leute einem die Tür nicht aufhalten“ (offenbar Adam)
@@ -1796,6 +1799,7 @@ Adam programmiert vieles selbst: den Chat-Replay, die Durchsage-App für Android
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=12512 · Lüneburg: „Komplizierter, als es eigentlich ist. Also, nee, es ist kompliziert. Egal. Es ist so kompliziert, wie es ist.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=3086 · nach einem Funkloch: „Skype verbindet einfach nicht neu. Aber Discord verbindet noch weniger neu. Also was soll ich tun? Selbst was bauen. Eine Sprachstudio-App baue ich.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9869 · bewusst nicht programmiert: Spendernamen mit Durchsagen verknüpfen
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=2525 · Bocholt, Fehlermeldung aus dem Chat zur Webseite: „Der Rahmen ist D2D2D2 statt 3E4346.“ Adam: „Scheiße.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · Technik zu 60 % selbst gebaut oder programmiert
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=12916 · Koblenz, er ändert unterwegs den Preis der Durchsagen und sieht den Mauszeiger nicht: „das sind auch so triste Probleme meines Alltags“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=7122 · laute Stimme in der selbst programmierten Android-App
@@ -1880,6 +1884,7 @@ Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte 
 ### Merch, VIP und Geld
 Ab 2020 gibt es Merch (Cap, Hoodie) im Shop auf skylinetv.live. Dazu kommen der VIP-Bereich und später Werbeverträge. Seine finanzielle Lage beschreibt Adam bescheiden: Er wohnt zur Miete, „spare jedes Jahr weiter“ und sei „nicht so reich, wie er gerade schreibt“. Für 500.000 € würde er nicht aufhören zu streamen.
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14821 · Visitenkarten mit abgerundeten Ecken: „das hat 3,80 Euro extra gekostet“
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=12885 · Greifswald, ein Zuschauer friert und will den Pullover mit dem Logo kaufen. Den gibt es nicht zu kaufen: Malte hat ihn drucken lassen und Adam geschenkt
 - 2019-04-04 · https://youtu.be/Y5QNyLM1Gxg · Merch (Cap, Hoodie) unter skylinetv.live/shop (Beschreibung vom 24.5.2020)
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=1390 · Gamescom 2022, er soll ein T-Shirt unterschreiben: „Ich glaube ja aus lizenzrechtlichen Gründen nicht, weil ich jetzt schon bald eine T-Shirt-Kooperation habe.“ Offenbar nur ein Scherz
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=1088 · für 500.000 € steuerfrei aufhören? Eher nein, Streaming sei seine große Leidenschaft

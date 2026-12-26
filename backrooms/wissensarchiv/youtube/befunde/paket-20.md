@@ -350,21 +350,21 @@ Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mi
 - [Gag] 1:31 – Werbe-Parodie: „Falls ihr zu Hause sitzt und denkt an Spree und Freeland, dann ... wir geben euch heute Elend.“
 - [Person] 2:20 – Kameramann "Christoph" (Kamera-Chris).
 - [Gag] 2:30 – CF, sonst als Helferin im Ohr, hat Urlaub – Adam bastelt ein kurzes Lied: „Tut mir leid, CF hat keine Zeit, denn sie hat heute mal Urlaub“ – „technische Probleme sind heute vorprogrammiert“.
-- [Person] 3:09 – Im Chat moderiert Christina; "auch Malte wurde schon gesichtet".
+- [Person] 3:09 – Im Chat moderiert Christine; "auch Malte wurde schon gesichtet".
 - [Mechanik] 3:25 – Spenden für nächste Orte: "Hohe Lagune" 2 Euro für Cottbus ("Stadt der Energie"); Running Gag: es geht "jedes Mal ein kleines Stückchen weiter in den Osten".
 - [Fakt] 4:06 – „Unser original silbernes SkylineTV-LIVE-Tape-Band“ (Klebeband als Markenzeichen).
-- [Gag] 4:12 – Mag kam ohne Navi: „kein Navi hat mich geführt“.
+- [Gag] 4:12 – Mag über die Anfahrt: „Mein Navi hat mich geführt“.
 - [Ort] 5:08 – Elend hat ca. 465–500 Einwohner (Adam später: ca. 470 und genauso viele Touristen); kleinste Holzkirche Deutschlands – „diesen Fakt habe ich heute schon fünfmal gehört“.
-- [Mechanik] 5:47 – "Meister Proper" spendet für Saarbrücken (Neujahrsempfang); später 800(?) Euro – der China-Feuertopf wird zu Ehren in "Meister-Proper-Feuertopf" umbenannt (59:10).
+- [Mechanik] 5:47 – "Meister Proper" spendet für Saarbrücken (Neujahrsempfang); später noch einmal 100 Euro – der China-Feuertopf wird zu Ehren in "Meister-Proper-Feuertopf" umbenannt (59:10).
 - [Ort] 6:19 – Harzer Schmalspurbahn (HSB) mit Dampflok; Bahnhof Elend; Fahrplan-Suche (19:35 Uhr).
-- [Gag] 7:41 – „Ich liebe die Sachen, wenn beim Stream der Fokus von mir weg gelenkt wird.“
-- [Gag] 7:49 – Stream fängt angeblich nie pünktlich um 18 Uhr an – "jemand, der 70 Euro gezahlt hat" darf meckern.
+- [Gag] 7:41 – Jemand spendet 5 Euro für einen Stream mit CF, Julia, Julian und Smash und Adam als Kameramann: „Ich liebe die Sachen. Wenn es beim Stream den Fokus von mir weglenkt, da bin ich immer für zu haben.“
+- [Gag] 7:49 – Der Chat kontert: „Sagt jemand, der 70 Euro für eine Kutschfahrt gezahlt hat“. Adam: „Ja, okay, du hast gewonnen.“
 - [Ort] 8:14 – Friseur und Café im Ort zu/abgesagt; Tante-Emma-Laden nur bis 16 Uhr.
 - [Gag] 8:48 – Nachbarort heißt "Sorge": „Von Sorge nach Elend“ – „Hier ist Elend, da sorgen sie sich“; Haus "zu verkaufen" – „das werden sie auch nicht los“.
-- [Mechanik] 9:13 – Spender "Elendige" 10 Euro für Schulze/Gemeinde Kürten; Umlaut-Probleme bei Ortsnamen ("Umlaute korrigieren" auf Adams To-do-Liste, 52:08).
+- [Mechanik] 9:13 – Spender "Elendige" 10 Euro für Sülze, Gemeinde Kürten; Umlaut-Probleme bei Ortsnamen ("Umlaute korrigieren" auf Adams To-do-Liste, 52:08).
 - [Gag] 10:30 – „Wirklich eine gefährliche Trasse – hier sterben regelmäßig Leute, weil die Dampflok mit ihren 2 km/h vorbeifährt.“
 - [Gag] 11:09 – Fahrplan-Chaos: „Was zum Teufel ist das hier, ist das hier Frankfurt oder wie viele Pläne sind das?“
-- [Gag] 12:11 – „Heute gibt es Quellcode-Inception.“
+- [Gag] 12:11 – „Heute gibt es QR-Code-Inception.“
 - [Mechanik] 12:54 – Ansage-Box: Adam hat sich eine Box programmiert, auf die Passanten drücken können und die Durchsagen abspielt („hab ich programmiert, als mir mal langweilig war“, 21:47); auch bei Bahn-Infotaste: "könnte meinen, sie wäre eine künstliche Sprecherin, die da drin sitzt – sollen wir sie befreien?" (19:25).
 - [Fakt] 13:50 – Mag bringt mit: China-Böller, Kinderbox mit Superfontänen, römische Lichter, Wunderkerzen, Capri-Sonne, kleine Feiglinge, echten Harzer Käse, Haribo, selbstgemachte Kekse; Adam bringt Kabel und HDMI-Kabel.
 - [Gag] 14:41 – „In Polen habe ich leider nichts besorgen können – der Grund ist banal: Ich war gar nicht dort.“
@@ -390,7 +390,7 @@ Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mi
 - [Gag] 49:15 – Weggeworfenes Brötchen mit Gurke im Schnee – „Chat, habt ihr noch Hunger?“ / "die Leute heißen Herr Hunger und schmeißen so was an den Rand".
 - [Mechanik] 51:22 – „Zuverlässiges Live-Stalking: Unsere Position ist GPS-gesteuert“ (GPS-Position auf der Webseite).
 - [Gag] 55:06 – Bahnsteigschild "Gleis 1" – „du denkst, du bist in dem Ort mit dem Namen Gleis 1“.
-- [Fakt] 56:50 – „Ich mache übrigens jeden Tag eine andere Variante von Mülltüten-Knoten.“
+- [Fakt] 56:50 – „Ich mache übrigens einen sehr günstigen Knoten“: Er bindet die Schnürsenkel jeden Tag nach einer anderen Variante.
 - [Gag] 57:33 – „Das ist das Torfhaus-Phänomen – typischer Torfhauser Schnee, richtig hart.“
 - [Mechanik] 57:47 – Spende 2 Euro für Ascheberg-Herbern – Adam liebt den Ortsnamen.
 - [Person] 58:15 – Meister Proper (Spender/Zuschauer) wohnt in der Nähe; ein Treffen kam wegen einer "tragischen Kette an Umständen" (Torfhaus) bisher nicht zustande.
@@ -420,7 +420,7 @@ Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mi
 - [Gag] 1:56:43 – „Ich frage für einen Freund“ (wegen 75 vs. 90 Euro).
 - [Fakt] 1:57:16 – Check-in sogar schon 10:30 Uhr erlaubt – "nicht alles schlecht in dieser netten Pension".
 - [Gag] 1:57:38 – Rudi fragt: „Warum kauft er sich kein Wohnmobil?“
-- [Gag] 2:00:20 – Chat: „Jetzt wackelt die Bude – ich spendiere das Hotel“ – „und spendierst du auch die Rechtskosten?“
+- [Gag] 2:00:20 – Malte: „Jetzt fackel die Bude ab, ich spendiere das Hotel“. Adam: „spendierst du auch die Rechtskosten“
 - [Mechanik] 2:04:08 – Nächster Ort per Abstimmung/Spende: Neujahrsempfang in Saarbrücken mit Smash und Sissi (Spender "für mein Zuhause").
 - [Gag] 2:05:52 – „Aus Beweisgründen einmal komplett abfilmen, dass wir wissen, dass ich hier nichts gemacht habe.“
 - [Fakt] 2:06:28 – Mülltrennung: „So läuft das bei mir privat und im Stream: rechts Plastik, links Restmüll“; in Polen packt man Papier und Plastik zusammen.
@@ -439,7 +439,7 @@ Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mi
 - [Gag] 2:35:24 – „Klopf klopf, GSG 9“ (Chat).
 - [Gag] 2:36:46 – Chat: „Warum seid ihr so leise? – Gegen den Vermieter, ich rufe die Polizei.“ / „Adam hat seinen Hut vergessen.“
 - [Fakt] 2:37:19 – Rechnung kommt mit 7 Prozent Umsatzsteuer; Adam lässt Tür offen und legt den Schlüssel auf den Tisch.
-- [Fakt] 2:39:17 – Brocken-Wanderung: zwei Stunden hoch, rund vier Stunden hin und zurück; Schmalspurbahn hoch und runter "konstant 60 Euro".
+- [Fakt] 2:39:17 – Brocken-Wanderung: zwei Stunden hoch, rund vier Stunden hin und zurück; Schmalspurbahn hoch und runter „das kostet mich dann 60 Euro“.
 - [Fakt] 2:39:46 – Adam liebäugelt mit einem 20.000–25.000-Euro-Gerät, das zehn SIM-Karten bündelt ("in Deutschland drei bis vier SIM-Karten mit unterschiedlichen Verträgen"), um z. B. im Harz wandern zu können.
 - [Fakt] 2:41:08 – Vorsatz: „Nächstes Mal nicht mehr so viel Eskalation – das Konzept ist irgendwann ausgereizt, ständig irgendwas anzuzünden“; nächste Woche "ganz hochkultureller Content" mit Smash und Sissi in Saarbrücken (ironisch).
 - [Fakt] 2:42:03 – Ausblick 2018: mehr Zeit für Vorbereitung und schnelleren Schnitt, alte Wartungsverträge von 1998 werden beendet (Adam macht nebenbei IT-Support/Programmierung; hatte mal ein Xing-Profil als Programmierer, 1:46:45); Mitte Januar evtl. Südafrika; Polen bis Mitte Februar streambar; Konzepte mit Online-/Multiplayer-Spielen.
