@@ -110,11 +110,22 @@ const masse = JSON.parse(readFileSync(new URL('./lib/mitbringsel-mass.json', imp
 const dinge = menueDinge();
 const NEU = 'node tools/mitbringsel-bilder.mjs zeichnet die Bilder neu';
 const orte = new Set();
+/** Das Modell, wie das Spiel es baut: Pommes und Blumen liegen nach einer eigenen, festen Folge (zufall.js folge), jedes Mal
+    gleich. Nur die Rüttel-Probe verschiebt auch sie, dann läge jede Pommes anders als auf dem Bild. */
+const wieImSpiel = (ding) => {
+  const vor = globalThis.__RUETTEL;
+  delete globalThis.__RUETTEL;
+  try {
+    return buildMitbringsel(ding);
+  } finally {
+    if (vor !== undefined) globalThis.__RUETTEL = vor;
+  }
+};
 for (const ding of dinge) {
   const lage = bildLage(ding);
   assert.ok(lage, `„${ding}“ hat kein Bild im Menü: ${NEU}`);
   orte.add(lage.backgroundPosition);
-  const heute = mass(buildMitbringsel(ding));
+  const heute = mass(wieImSpiel(ding));
   assert.ok(gleich(heute, masse[ding] ?? []), `„${ding}“ sieht anders aus als auf seinem Bild (${heute} statt ${masse[ding]}): ${NEU}`);
 }
 assert.equal(orte.size, dinge.length, 'Zwei Dinge zeigen dasselbe Bild');
