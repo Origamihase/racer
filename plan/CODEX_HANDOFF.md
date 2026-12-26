@@ -1,5 +1,36 @@
 # Übergabe für Claude Code
 
+## Lauf 29 am 26.12.2026 · Straßencafés am Brunnenplatz
+
+[Schritt 6 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362), auf [#507](https://github.com/Origamihase/racer/pull/507) bei `a21e3187`. [Vergleich bei Tag und bei Nacht](https://github.com/Origamihase/racer/blob/f36455a1702b7911025227ea1fc792c98ee6fc3d/cafes/Erlensee-Cafe.jpg) und [Erlensee und Kapstadt](https://github.com/Origamihase/racer/blob/f36455a1702b7911025227ea1fc792c98ee6fc3d/cafes/Cafes-im-Jahreslauf.jpg).
+
+Bei Winterwahl saßen mittags 622 Gäste in 311 Orten bei 0 °C oder weniger unter Sonnenschirmen. Der Tisch mit Schirm und Stühlen kommt jetzt ab gerundeten 15 °C heraus. Das ist die Grenze für kühles Wetter in `garderobe.js`. Es zählt die Temperatur am Ort vor dem Schauer, dieselbe wie für die Kleidung. Damit bleibt die Terrasse in Kapstadt im Januar bei 17 °C geöffnet. Am 15. Juli bei 14 °C blieb sie dort leer, bei 15 °C kamen zwei Gäste. Der Weihnachtsmarkt hat weiterhin Vorrang, die beiden mehrjährigen Maibäume bleiben. Für Ortspläne ohne Kalender gilt der bisherige Zustand.
+
+### Gegenproben
+
+- Am 24. Dezember 2026 um 12 Uhr mit Wetterkeim 0 und jeder der fünf Einstellungen alle 427 Ortsdurchfahrten geplant. 2.135 Vergleiche mit `a21e3187`. Die vorhandenen Brunnen, Läden, Märkte und alle anderen Bauteile blieben an ihren Stellen. Zur Mittagszeit saßen an jedem aufgebauten Tisch zwei Leute und auf keiner leeren Terrasse jemand. Bei Winterwahl blieben fünf von 358 Tischen draußen, bei Sommerwahl 356.
+- Der erste Versuch entfernte den Tisch. Damit entfiel auch die Auswahl der Gäste und in Hanau waren plötzlich 313 statt 303 weitere Figuren unterwegs. Die Wege und die Auswahl der Sitzplätze berücksichtigen die reservierte Fläche jetzt auch bei Kälte. Die beiden Gäste bleiben dann zu Hause.
+- Auf dem ersten Bild aus dem Spiel rückten die Fans in Erlensee fünf Meter auf die Terrasse, von (18,2 / −315,676) nach (21,2 / −319,676). Auch die Fans lassen diese Fläche nun frei. `aussencafe` prüft ihren Platz mit derselben Ausdehnung wie das Spiel und vergleicht die übrigen Passanten und ihre Wege. Dazu die Temperaturgrenze in Houston und Los Angeles, Gäste am Tag und nach Mitternacht sowie der Markt in Berlin.
+- In Gelnhausen wechselten elf weitere Passanten ihre Kleidung oder ihre Bewegung. Beim Sortieren für die Kleidung zählen die beiden Plätze deshalb weiter mit. Gegenprobe in allen 427 Orten im Januar mit reserviertem Platz für die Fans. 115.720 andere Figuren bei der Durchfahrt um 13 Uhr und 74.754 beim Start abwechselnd um 13 und 0.30 Uhr behielten ihre Wege, Gruppen, Kleidung und Gesten. Auch die Stellung der Fans war überall gleich.
+- Im gebauten Spiel den Platz vom Wagen und von oben bei Tag und bei Nacht verglichen. Dazu der Juli in Erlensee und zwei Wetterlagen in Kapstadt. Leistung mit `tools/leistung.mjs --flaeche` an zwölf Stellen. Gegenüber #507 blieben in allen 48 Bildern die Zeichenaufrufe gleich. 40 Bilder zeichnen gleich viele Dreiecke und sechs weniger. Bei BrunnenTV in Gelnhausen sind es in zwei Bildern mehr (+1.584 und +1.578, höchstens 0,21 %), in den folgenden weniger (−2.166 und −1.354). Über alle zwölf Stellen zusammen sind es 3.622 weniger. Gegen #506 hat kein Bild mehr Dreiecke oder Aufrufe. Die Bildrate auf dem Notebook wurde hier nicht gemessen.
+- Einzelprobe mit dem Wechsel vom Ladepark direkt nach Gelnhausen. Der Abschnitt mit der Terrasse verliert je 554 Dreiecke im Bild und in beiden Schattenkarten. Der restliche Unterschied entfällt auf die Netze für die Passanten und ihre Bodenschatten. Bei dieser kürzeren Anfahrt liegen alle vier Bilder unter #507. Die genaue Zuordnung für die längere Fahrt prüfe ich zusätzlich.
+
+Build, ESLint und 33 betroffene Prüfstände grün. Die örtliche Rüttel-Probe mit `npm run ruettel -- --geaendert origin/main` war in allen drei Verschiebungen und anschließend bei 2.281 Durchläufen in 15 Abschnitten grün. Den vollständigen Durchgang einschließlich Browser, Safari, Szenen, Welt und Dauerfahrt übernimmt die CI.
+
+Offen bleiben weitere Teile von Schritt 6, darunter die Bepflanzung am Haus und auf den Brücken. Die in `kit/rest.js` entworfene Terrasse am Rasthof kommt in der laufenden Fahrt nicht vor. Die Fahrt nutzt `planPark`. Die monatlichen Bodenfarben und der Test des Winterwaldes gehören zu eigenen Schritten.
+
+### Wiederholung der Autobahnprobe
+
+[Nachprüfung des Feldkalenders](https://github.com/Origamihase/racer/issues/305#issuecomment-8084095246). Der Prüfstand `flur` führte die künstlichen Felder für die Messung der größten Belegung weiter als echte Anbaugebiete. In einem einzelnen Lauf fiel das nicht auf. Bei einer Wiederholung im selben Prozess meldete der Abschnitt „Vorbild“ etwa Hopfen im Gebiet „nur hopfen“. Der Abschnitt „Namen“ fand zu den 30 zusätzlichen Gebieten keinen Eintrag in der Karte und brach ab. Beide Fehler ließen sich sowohl vor dem Feldkalender bei `8d000c72` als auch bei `fe639722` mit Verschiebung 5, 6 und 7 auslösen.
+
+Ein `finally` entfernt die zusätzlichen Einträge direkt nach dem Autobahntest. Die Liste der Gebiete muss davor und danach gleich sein. Das Spiel erzeugt diese Einträge selbst nie. Zum Nachstellen
+
+```sh
+RUETTEL=4 RUETTEL_HOECHSTENS=6 RUETTEL_ABSCHNITTE=148 RUETTEL_GEAENDERT='[[54,55],[100,101],[423,424]]' node --import ./tools/lib/abschnitte.mjs tools/flur-test.mjs
+```
+
+Der vollständige Prüfstand lief ohne Verschiebung und mit Verschiebung 5, 6 und 7 fehlerfrei. Bei der abschließenden Rüttel-Probe liefen „Namen“ 300-mal, „Vorbild“ 300-mal und „Autobahn“ 101-mal ohne Befund.
+
 ## Lauf 28 am 26.12.2026 · Felder, Weiden und der Straßenrand
 
 Stand nach [#506](https://github.com/Origamihase/racer/pull/506), `8d000c72`. Teil von [Schritt 3 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362). [Anforderungen und vier Termine](https://github.com/Origamihase/racer/issues/474#issuecomment-8033043850), [Kalender und Quellen](GEGENDEN.md#der-jahreslauf-auf-äckern-und-wiesen).
