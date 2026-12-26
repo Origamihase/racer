@@ -78,10 +78,11 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Wunsch und jede Runde Automaten-TV am Kaugummiautomaten so begeistert wie eine Folge BrunnenTV, und neue Zuschauer kommen dazu.
 - **Mitleidskauf in jedem Ort:** Rechts hinter dem Brunnen ist eine Parklücke mit einem weißen P frei, das ganze Jahr.
   Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy „Einparken“. Der Wagen setzt
-  rückwärts in die Lücke. Dabei steht am Rand ein Menü mit zwei oder drei Dingen, mit Bild und Preis. Der Chat stimmt ab,
-  das letzte Wort hast du: Pfeil hinauf und hinunter suchen aus, <kbd>E</kbd> nimmt, auf dem Handy tippst du die Ware an.
-  Nimmst du etwas anderes, als der Chat will, ist er enttäuscht, und die Stimmung sinkt. Wählst du nichts, kauft Mini Adam
-  nach acht Sekunden, was der Chat will. Dann steigt er aus und kauft ein, mit Sätzen, die in Adams Streams wirklich fielen.
+  rückwärts in die Lücke, und Mini Adam steigt aus. Am Tresen liegen zwei oder drei Dinge vor ihm, und am Rand steht ein
+  Menü mit ihrem Namen, Bild und Preis. Der Chat stimmt ab, das letzte Wort hast du: Pfeil hinauf und hinunter suchen aus,
+  <kbd>E</kbd> nimmt, auf dem Handy tippst du die Ware an. Nimmst du etwas anderes, als der Chat will, ist er enttäuscht, und
+  die Stimmung sinkt. Wählst du nichts, kauft Mini Adam sechs Sekunden nach der Abstimmung, was der Chat will. Dabei fallen
+  Sätze, die Adam und die Leute in seinen Streams wirklich gesagt haben.
   Danach parkt der Wagen selbst aus, und du kannst weiterfahren. An der Lücke steht einer von 13 Läden, von der Bäckerei
   bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, steht es immer mit zur Wahl, in Saarbrücken zum Beispiel
   der Crêpe mit Marzipan für 1,10 €. Am Scambetrugsstand packt Mini Adam seine Scambetrugstüte gleich aus.

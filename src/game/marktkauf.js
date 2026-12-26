@@ -13,12 +13,13 @@
 //    Wird der Wagen vor der Lücke langsam, sagt es, wo er anhalten und was man drücken muss.
 // 2. Erst neben der freien Lücke anhalten und die Aktionstaste drücken. Der Wagen parkt wie an
 //    der Ladesäule rückwärts ein, dann steigt Mini Adam an der ersten Hütte oder am Laden aus.
-// 3. Beim Einparken steht am Rand das Menü (tafel, ui/kauftafel.js): Der Chat stimmt ab, das letzte Wort hat der Spieler
-//    (kaufwahl.js). Hat er bis zum Stillstand nichts genommen, wartet der Wagen WAHL.bedenkzeit Sekunden auf ihn (Phase
-//    'wahl'). Gibt es nur eine Sache, die er bezahlen kann, gibt es auch kein Menü.
+// 3. Steht er am Tresen und liegen die Waren vor ihm, kommt am Rand das Menü (Phase 'wahl', tafel, ui/kauftafel.js): Der Chat
+//    stimmt ab, das letzte Wort hat der Spieler (kaufwahl.js), WAHL.bedenkzeit Sekunden lang. Vorher verrät niemand, was es
+//    gibt, auch der Chat nicht (der Eigentümer, 26.12.2026: „Bitte zeig die Auswahl erst, wenn wir den Laden erreicht haben
+//    und Mini Adam die Waren auch sehen kann“). Gibt es nur eine Sache, die er bezahlen kann, gibt es auch kein Menü.
 // 4. Er bezahlt aus der Kasse des Streams (gags.js kaufe: Abrechnung, Stimmung, Hinweis am Rand), hält das Mitbringsel in
-//    die Kamera und steigt wieder ein. Neun bis sechzehn Sekunden, je Durchfahrt einmal. Nur die Scambetrugstüte dauert ein
-//    paar Sekunden länger, denn die packt er noch aus (AUSPACKEN).
+//    die Kamera und steigt wieder ein. Neun bis sechzehn Sekunden, je Durchfahrt einmal. Mit Menü kommen etwa fünf dazu, wenn
+//    der Spieler gleich etwas nimmt. Die Scambetrugstüte dauert auch ein paar länger, denn die packt er noch aus (AUSPACKEN).
 // 5. Der Chat ist dabei so begeistert wie bei BrunnenTV (der Eigentümer, 24.12.2026: „muss die Stimmung des Chats genauso
 //    hoch wie bei Brunnen TV“): Er drängt auf den Mitleidskauf (DRAENGELN) und feiert ihn dann (gags.js jubel).
 //    Nimmt Mini Adam etwas anderes, als der Chat gewählt hat, ist der enttäuscht, und die Stimmung sinkt (ENTTAEUSCHT).
@@ -392,10 +393,11 @@ export class Marktkauf {
     const damals = laden === MARKT ? g.gags.hiesig(MARKT, sec.place).map((e) => e.t) : ort?.laden === laden ? ort.t : null;
     const wahl = dinge.length > 1 ? this.wahl.plane(dinge, damals, ziehe, { preis: (e) => this.preis(laden, e), ding: (e) => szeneVon(laden, e).ding }) : null;
     // (was: was er kauft, null: Das steht erst nach dem Menü fest, entscheide. inhalt: was in der Scambetrugstüte ist, offen: seit
-    // wann sie offen ist, gegen: Er nimmt etwas anderes, als der Chat wollte, gefragt: womit er den Chat um seine Meinung gebeten hat)
-    this.run = { sec, b, laden, what: null, wahl, szene: null, inhalt: null, gegen: false, preis: null, gefragt: null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0 };
+    // wann sie offen ist, gegen: Er nimmt etwas anderes, als der Chat wollte, gefragt: womit er den Chat um seine Meinung gebeten hat,
+    // seit: wann der Wunsch des Chats feststand, dann: wann er sich entschieden hat)
+    this.run = { sec, b, laden, what: null, wahl, szene: null, inhalt: null, gegen: false, preis: null, gefragt: null, seit: 0, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0 };
     if (!wahl) this.nimm(ziehe((e) => e === dinge[0]));
-    // (solange er aussucht, passt keine Zeile, die gleich jemand am Tresen sagt)
+    // (bis er sich entschieden hat, passt keine Zeile, die danach jemand am Tresen sagt)
     else this.run.vor = wahl.auswahl.reduce((liste, e) => this.danach(szeneVon(laden, e), liste), GAGS.mitleid.vor);
     this.bereit = this.nebenLuecke = false;
     this.tipped.add(sec);
@@ -414,16 +416,22 @@ export class Marktkauf {
     // Nur diesen Satz samt Untertitel zurücknehmen, alle anderen reden aus.
     if (this.ansageText) g.speech?.withdraw?.(this.ansageText);
     g.onMood?.('happy', 0.4);
-    // Nur in einer freien Lücke reden. Die Stimmen im Chat warten nicht auf eine Ansage. Beim ersten Mal erklärt das Studio das
-    // Menü, danach fragt Mini Adam den Chat.
-    if (wahl && g.speech && !g.speech.busy && !g.speech.queue?.length) {
-      if (!this.erklaert && g.ui.studio) this.erklaere();
-      else if (wahl.frage) {
-        this.sag('adam', wahl.frage, 'chat');
-        this.run.gefragt = wahl.frage;
-      }
-    }
     return this.run;
+  }
+
+  /**
+   * Mini Adam steht vor den Waren. Beim ersten Mal erklärt das Studio das Menü, danach fragt er den Chat. Beides nur, wenn gerade
+   * niemand spricht: Die Stimmen im Chat warten nicht darauf.
+   */
+  frage() {
+    const g = this.g;
+    const { frage } = this.run.wahl;
+    if (!g.speech || g.speech.busy || g.speech.queue?.length) return;
+    if (!this.erklaert && g.ui.studio) this.erklaere();
+    else if (frage) {
+      this.sag('adam', frage, 'chat');
+      this.run.gefragt = frage;
+    }
   }
 
   /** Was e in diesem Laden heute kostet: so viel wie damals, sonst gewürfelt. */
@@ -457,21 +465,22 @@ export class Marktkauf {
   }
 
   /**
-   * Der Spieler im Menü ({ schritt, nimm, ding }: kaufwahl.js waehle). Bis zum Stillstand darf er es sich anders überlegen,
-   * danach gilt, was er nimmt, sofort.
+   * Der Spieler im Menü ({ schritt, nimm, ding }: kaufwahl.js waehle). Solange der Chat abstimmt, darf er es sich anders
+   * überlegen, danach gilt, was er nimmt, sofort.
    */
   waehle(was) {
     const R = this.run;
-    if (!R?.wahl || R.what || !was) return;
+    if (R?.phase !== 'wahl' || R.what || !was) return;
     if (waehle(R.wahl, was)) this.g.audio.click?.();
   }
 
-  /** Der Wagen steht, und es ist entschieden: Mini Adam nimmt die markierte Ware. Der Chat hat dazu eine Meinung. */
+  /** Es ist entschieden: Mini Adam nimmt die markierte Ware. Der Chat hat dazu eine Meinung. */
   entscheide() {
     const R = this.run;
     const w = R.wahl;
     const i = markiert(w) ?? w.favorit;
     this.nimm(w.auswahl[i]);
+    R.seit = this.g.t;
     w.zeiger = i;
     w.fest = true;
     R.preis = w.dinge[i].preis;
@@ -496,18 +505,19 @@ export class Marktkauf {
   }
 
   /**
-   * Das Menü für die Tafel am Rand (ui/kauftafel.js), sonst null: vom ersten Meter des Einparkens, bis Mini Adam am Tresen
-   * steht. stand: Prozente je Ware, null: Noch hat niemand abgestimmt. rest: Sekunden, bis die markierte Ware gilt.
+   * Das Menü für die Tafel am Rand (ui/kauftafel.js), sonst null: solange Mini Adam vor den Waren steht und aussucht, und
+   * danach noch WAHL.zeigt Sekunden, was es wurde und was der Chat davon hält. stand: Prozente je Ware, null: Noch hat niemand
+   * abgestimmt. rest: Sekunden, bis die markierte Ware gilt.
    */
   tafel() {
     const R = this.run;
     const w = R?.wahl;
-    if (!w || !['einparken', 'wahl', 'aus'].includes(R.phase)) return null;
+    if (R?.phase !== 'wahl') return null;
     const g = this.g;
     return {
-      wahl: w, laden: nameVon(R.laden), phase: R.phase, dinge: w.dinge, stand: w.stand[w.i], stimmen: w.i, favorit: w.fertig ? w.favorit : null,
+      wahl: w, laden: nameVon(R.laden), dinge: w.dinge, stand: w.stand[w.i], stimmen: w.i, favorit: w.fertig ? w.favorit : null,
       zeiger: markiert(w), fest: w.fest, entschieden: !!R.what, gegen: w.fertig && markiert(w) !== w.favorit,
-      rest: R.phase === 'wahl' ? Math.max(0, WAHL.bedenkzeit - (g.t - R.phaseT)) : null, device: g.touchUI ? 'touch' : g.device,
+      rest: w.fertig && !R.what ? Math.max(0, R.seit + WAHL.bedenkzeit - g.t) : null, device: g.touchUI ? 'touch' : g.device,
     };
   }
 
@@ -516,7 +526,12 @@ export class Marktkauf {
     R.phase = p;
     R.phaseT = this.g.t;
     R.satz = null;
-    if (p === 'rede') this.sag(...R.szene.rede[(R.i = 0)]);
+    if (p === 'wahl') this.frage();
+    else if (p === 'rede') {
+      // (die Frage an den Chat ist beantwortet: Hängt eine stumme Stimme noch an ihr, wartet am Tresen niemand mehr darauf)
+      if (R.gefragt) this.g.speech?.withdraw?.(R.gefragt);
+      this.sag(...R.szene.rede[(R.i = 0)]);
+    }
     else if (p === 'zeigen') {
       this.sag('adam', R.szene.dazu, 'chat');
       if (R.inhalt) this.rufe(AUSPACKEN.rufe, () => this.tuete.davor().t);
@@ -556,22 +571,26 @@ export class Marktkauf {
     return rest <= -KAUF.laenger || (rest <= 0 && !g.speech?.pending?.(S.text));
   }
 
-  // Die Stimmen ersetzen die ersten Drängler, höchstens eine je Sekunde. Die letzte fällt vor dem Stillstand, das Ergebnis steht
-  // fest, bevor der Spieler sich entscheiden muss.
+  /**
+   * Der Chat stimmt ab, t Sekunden nachdem Mini Adam am Tresen steht: Zeile für Zeile, danach steht sein Wunsch fest. Die Stimmen
+   * ersetzen die ersten Drängler.
+   */
   abstimmen(R, t) {
+    const g = this.g;
     const w = R.wahl;
     const n = w.stimmen.length;
-    const letzte = R.fahrt.ein - WAHL.letzte;
-    const erste = Math.max(WAHL.vorlauf, letzte - (n - 1) * WAHL.takt);
-    while (w.i < n && t >= erste + ((letzte - erste) * w.i) / (n - 1)) {
+    while (w.i < n && vorbei(t, WAHL.vorlauf + WAHL.takt * w.i)) {
       // Auch zwei aufeinanderfolgende Nummern können denselben Nick ergeben.
       let name = viewerNameAt(this.n++);
       while (w.nicks.has(name.toLowerCase())) name = viewerNameAt(this.n++);
       w.nicks.add(name.toLowerCase());
-      this.g.chat(w.stimmen[w.i++].t, name);
+      g.chat(w.stimmen[w.i++].t, name);
       R.zeilen++;
     }
-    if (t >= R.fahrt.ein - WAHL.ergebnis) w.fertig = true;
+    if (!vorbei(t, WAHL.vorlauf + WAHL.takt * (n - 1) + WAHL.ergebnis)) return;
+    w.fertig = true;
+    R.seit = g.t;
+    R.chatT = g.t + DRAENGELN.alle[0];
   }
 
   /** Wie an der Säule folgen Tacho, Räder, Rückfahrlicht und Kamera dem Wagen der Szene. */
@@ -579,7 +598,6 @@ export class Marktkauf {
     const g = this.g;
     const p = g.player;
     const rein = R.phase === 'einparken';
-    if (rein && R.wahl) this.abstimmen(R, t);
     const f = R.fahrt;
     const q = rein ? f.rein(t, R.pose) : f.raus(t, R.pose);
     const gear = rein && t >= f.vor && t < f.ein ? 'R' : 'D';
@@ -593,17 +611,14 @@ export class Marktkauf {
     p.braking = (rein && t > f.vor - 0.5 && t < f.vor + STOP.shift) || t > (rein ? f.ein : f.aus) - DOCK.down ? 1 : 0;
     if (rein && t >= f.ein) {
       R.geparkt = true;
-      R.chatT = g.t + (R.zeilen < DRAENGELN.auftakt ? DRAENGELN.ab : DRAENGELN.alle[0]);
-      // (hat er noch nichts genommen, wartet der Wagen auf ihn)
-      if (R.wahl && !R.wahl.fest) return void this.phase('wahl');
+      // (gibt es etwas auszusuchen, stimmt der Chat erst ab)
+      if (!R.wahl) R.chatT = g.t + DRAENGELN.ab;
       this.steigtAus();
     } else if (!rein && t >= f.aus) this.finish();
   }
 
-  /** Es steht fest, was er kauft: Mini Adam steigt aus. */
   steigtAus() {
     const g = this.g;
-    if (!this.run.what) this.entscheide();
     this.phase('aus');
     // Einmal je Stream fällt dem Chat der Karton auf, am Kaugummiautomaten oder hier.
     if (g.kaugummi && !g.kaugummi.kartonSaid) {
@@ -622,10 +637,13 @@ export class Marktkauf {
     }
     const t = g.t - R.phaseT;
     if (R.phase === 'einparken' || R.phase === 'ausparken') this.rangieren(R, t);
-    else if (R.phase === 'wahl') {
-      if (R.wahl.fest || vorbei(t, WAHL.bedenkzeit)) this.steigtAus();
-    } else if (R.phase === 'aus') {
-      if (vorbei(t, KAUF.aus)) this.phase('rede');
+    else if (R.phase === 'aus') {
+      if (vorbei(t, KAUF.aus)) this.phase(R.wahl ? 'wahl' : 'rede');
+    } else if (R.phase === 'wahl') {
+      if (!R.wahl.fertig) this.abstimmen(R, t);
+      if (R.what) {
+        if (vorbei(g.t - R.seit, WAHL.zeigt)) this.phase('rede');
+      } else if (R.wahl.fertig && (R.wahl.fest || vorbei(g.t - R.seit, WAHL.bedenkzeit))) this.entscheide();
     } else if (R.phase === 'rede') {
       if (!this.gesagt()) R.stille = g.t;
       else if (vorbei(g.t - R.stille, KAUF.pause)) {

@@ -1,7 +1,7 @@
 // Das Menü beim Mitleidskauf (game/kaufwahl.js, game/marktkauf.js tafel): was es hier gibt, mit Namen, Bild und Preis, wie viel
 // Prozent des Chats was wollen, und welche Ware der Spieler gerade markiert hat. Es steht dort, wo am Kaugummiautomaten die
-// Wette steht (automatentafel.js, sicht.js tafelMasse), denn beide gibt es nie zugleich: Hier fährt oder steht der Wagen noch
-// neben dem Laden, in der Mitte bleibt das Bild frei.
+// Wette steht (automatentafel.js, sicht.js tafelMasse), denn beide gibt es nie zugleich. In der Mitte bleibt das Bild frei:
+// Dort steht Mini Adam am Tresen, und vor ihm liegen dieselben Waren (scenes/marktkauf.js).
 //
 // Der Eigentümer, 26.12.2026: „Man sieht gar nicht, was zur Auswahl steht. Gut wäre, ähnlich wie beim Kaugummiautomaten, ein
 // Menü.“ Und: „nenn es bitte nicht im Spiel so, sondern beim Namen“. Darum steht nirgends A, B oder C.
@@ -35,8 +35,8 @@ function wort(T) {
 
 /** Der Streifen ganz unten: wie es geht und wie lange noch. */
 function hinweis(T) {
-  if (T.entschieden) return 'Mini Adam steigt aus';
-  if (T.fest) return 'Bis der Wagen steht, kannst du noch wechseln';
+  if (T.entschieden) return 'Mini Adam kauft: ' + T.dinge[T.zeiger].name;
+  if (T.fest) return 'Solange der Chat abstimmt, kannst du noch wechseln';
   if (T.rest === null) return tasten(T.device);
   return 'Noch ' + Math.ceil(T.rest) + ' s · ' + tasten(T.device);
 }
@@ -86,7 +86,7 @@ export class KaufTafel {
     }
     if (!T) return;
     if (T.wahl !== alt?.wahl) this.auslage(T);
-    if (T.wahl !== alt?.wahl || T.stimmen !== alt.stimmen || T.zeiger !== alt.zeiger || T.fest !== alt.fest || T.favorit !== alt.favorit || T.phase !== alt.phase || T.device !== alt.device) this.stand(T);
+    if (T.wahl !== alt?.wahl || T.stimmen !== alt.stimmen || T.zeiger !== alt.zeiger || T.fest !== alt.fest || T.favorit !== alt.favorit || T.entschieden !== alt.entschieden || T.device !== alt.device) this.stand(T);
     if (T.rest !== null) {
       this.balken.style.transform = 'scaleX(' + T.rest / WAHL.bedenkzeit + ')';
       if (Math.ceil(T.rest) !== Math.ceil(alt?.rest ?? 0)) this.losText.textContent = hinweis(T);

@@ -477,7 +477,7 @@ async function mitbringselAmHandy() {
 /**
  * Das Menü beim Mitleidskauf (ui/kauftafel.js, 26.12.2026) auf jedem kleinen Handy, mit den drei längsten Namen: Bild, Name,
  * Preis und Stimmen jeder Ware liegen ganz in ihrer Zeile, auch in der breiten Schrift der CI, nichts liegt auf dem Menü, und
- * ein Tipp auf eine Ware nimmt genau sie. Der Wagen steht neben der Lücke und danach wieder so da.
+ * ein Tipp auf eine Ware nimmt genau sie. Mini Adam steht dafür gleich am Tresen, der Wagen danach wieder neben der Lücke.
  */
 async function menueAmHandy() {
   const schlecht = [];
@@ -500,6 +500,8 @@ async function menueAmHandy() {
       M.wahl.rnd = rnd;
       const w = M.run.wahl;
       Object.assign(w, { i: w.stimmen.length, fertig: true });
+      M.run.geparkt = true;
+      M.run.seit = g.t;
       M.phase('wahl');
       __MA.step(0.1, 1 / 30, false);
       const tafel = document.querySelector('.kauf-tafel');
@@ -536,7 +538,7 @@ async function menueAmHandy() {
       __MA.step(0.1, 1 / 30, false);
       return da;
     });
-    if (genommen[0] !== 'aus' || !genommen[1]) lage.aus.push(`der Tipp auf die letzte Ware zählt nicht (${genommen})`);
+    if (genommen[0] !== 'wahl' || !genommen[1]) lage.aus.push(`der Tipp auf die letzte Ware zählt nicht (${genommen})`);
     if (lage.aus.length) schlecht.push(`${width} × ${height}: ${lage.aus.join(', ')}`);
   }
   pruefe(!schlecht.length, `Handy: Menü beim Mitleidskauf: ${schlecht.join(' · ')}`);
@@ -773,17 +775,24 @@ async function szenenAmHandy() {
   klicks++;
   await fahre(4);
   pruefe(await page.evaluate(() => __MA.markt.on), 'Handy: Einparken startet nicht');
-  // Beim Einparken steht das Menü da. Ein Tipp auf eine andere Ware, als der Chat will, und genau sie wird gekauft
+  // Das Menü kommt erst, wenn Mini Adam am Tresen steht. Ein Tipp auf eine andere Ware, als der Chat will, und genau sie wird gekauft
   const ware = await page.evaluate(() => {
     const M = __MA.game.markt;
-    for (let k = 0; k < 200 && M.run?.phase === 'einparken'; k++) __MA.step(0.1, 1 / 30, false);
+    const an = () => !document.querySelector('.kauf-tafel').classList.contains('hidden');
+    let frueh = an();
+    for (let k = 0; k < 250 && M.run && M.run.phase !== 'wahl'; k++) {
+      __MA.step(0.1, 1 / 30, false);
+      frueh ||= an() && M.run?.phase !== 'wahl';
+    }
     const w = M.run?.wahl;
-    if (!w || M.run.phase !== 'wahl') return null;
+    if (!w) return null;
+    for (let k = 0; k < 80 && !w.fertig; k++) __MA.step(0.1, 1 / 30, false);
+    if (frueh || !an() || M.run.phase !== 'wahl') return null;
     const i = (w.favorit + 1) % w.auswahl.length;
     const q = document.querySelectorAll('.kauf-ware')[i].getBoundingClientRect();
     return { x: q.left + q.width / 2, y: q.top + q.height / 2, was: w.auswahl[i].t };
   });
-  pruefe(ware, 'Handy: Beim Mitleidskauf steht kein Menü da');
+  pruefe(ware, 'Handy: Beim Mitleidskauf steht am Tresen kein Menü da, oder es kommt schon vorher');
   await page.touchscreen.tap(ware.x, ware.y);
   klicks++;
   // bis er das Mitbringsel in die Kamera hält: Kein Knopf und kein Hinweis liegt darauf

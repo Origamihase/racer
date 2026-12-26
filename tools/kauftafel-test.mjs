@@ -16,6 +16,7 @@ import { places } from '../src/map/graph.js';
 import { buchtOf } from '../src/world/xxl/plan.js';
 import { buildMitbringsel } from '../src/models/mitbringsel.js';
 import { MARKT } from '../src/game/gags.js';
+import { WAHL } from '../src/game/kaufwahl.js';
 import { fmtCent } from '../src/util.js';
 import { bildLage } from '../src/ui/kaufbilder.js';
 
@@ -29,7 +30,7 @@ const { UI } = await import('../src/ui/ui.js');
 
 // --- 1. und 2. In der Szene -----------------------------------------------------------------------------------------------
 const LAEUFE = [
-  // [Ort, Laden, Gerät, was der Spieler tut: 'gegen' und 'fuer' klicken im Stand, null wartet]
+  // [Ort, Laden, Gerät, was der Spieler tut: 'gegen' und 'fuer' klicken, wenn der Chat abgestimmt hat, null wartet]
   ['Berlin', 'shopVeg', { device: 'keyboard' }, 'gegen'],
   ['Berlin', MARKT, { device: 'keyboard' }, 'fuer'],
   ['Frankfurt am Main', MARKT, { device: 'gamepad' }, null],
@@ -55,6 +56,7 @@ for (const [key, laden, geraet, tut] of LAEUFE) {
   assert.ok(w, `${wo}: kein Menü`);
   const saetze = new Set();
   let geklickt = false;
+  let ab = null;
   let vorher = null;
   for (let i = 0; i < 60 * 20 && g.markt.run; i++) {
     S.step(0.05);
@@ -63,6 +65,7 @@ for (const [key, laden, geraet, tut] of LAEUFE) {
     assert.equal(an(), !!T, `${wo}: Menü ${an() ? 'steht noch' : 'fehlt'} in der Phase ${g.markt.run?.phase}`);
     assert.equal(tafel.hud.classList.contains('kg-an'), !!T);
     if (!T) continue;
+    ab ??= g.markt.run.phase;
     bilder++;
     const text = tafel.el.textContent;
     assert.ok(!/undefined|NaN|null|Produkt|Artikel \d|\b[ABC]\b/.test(text), `${wo}: ${text}`);
@@ -86,7 +89,7 @@ for (const [key, laden, geraet, tut] of LAEUFE) {
       assert.ok(breit >= 0 && breit <= 1 && (vorher === null || breit <= vorher), wo);
       vorher = breit;
     }
-    if (tut && !geklickt && T.phase === 'wahl' && T.rest < 6) {
+    if (tut && !geklickt && T.rest !== null && T.rest < WAHL.bedenkzeit - 2) {
       geklickt = true;
       const k = tut === 'fuer' ? w.favorit : (w.favorit + 1) % w.auswahl.length;
       klick(zeilen[k].b);
@@ -101,6 +104,7 @@ for (const [key, laden, geraet, tut] of LAEUFE) {
     }
   }
   assert.ok(!g.markt.run && !an() && fahrt && saetze.size >= 3, `${wo}: ${[...saetze]}`);
+  assert.equal(ab, 'wahl', `${wo}: Das Menü kommt schon in der Phase ${ab}`);
   hud.reset?.();
   assert.ok(!an());
 }

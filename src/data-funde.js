@@ -204,8 +204,8 @@ export const EINKAEUFE = [
   { laden: 'shopIce', t: 'zwei Kugeln Eis', eis: true, c: 'Gefragt hat er eigentlich nach „so Mayo-Eis oder so“ 😂🍨', q: 'RfkZOFol_3Q?t=1108' },
   { laden: 'shopCafe', t: 'eine Menge Bananensaft', name: 'Eine Menge Bananensaft', c: '„Haben Sie Bananensaft?“ – „Eine Menge.“ – „Dann würde ich gerne eine Menge bekommen.“ 🍌', q: 'xiTq20NvYaM?t=11045' },
   { laden: 'shopCafe', t: 'einen Kakao', c: 'Adam: „Kaffee trinke ich halt nicht“ ☕', q: '8JEVx0MEb7U?t=2' },
-  // auf einer Stadtrundfahrt in Amerika: „Baumstöcke“, durch eine Art Schredder gedreht. Wie es wirklich heißt, wusste niemand
-  { laden: 'shopCafe', t: 'ein Baumgetränk', c: 'Adam: „Sehr erfrischend, schmeckt nach Ast“ 😂', q: 'ci4FQHyDId4?t=1147' },
+  // auf einer Stadtrundfahrt am 20.01.2024: „Baumstöcke“, durch eine Art Schredder gedreht. Wie es wirklich heißt, wusste niemand
+  { laden: 'shopCafe', ort: 'Miami', t: 'ein Baumgetränk', c: 'Adam: „Sehr erfrischend, schmeckt nach Ast“ 😂', q: 'ci4FQHyDId4?t=1147' },
   // Wunsch des Eigentümers (26.12.2026): „oder Crêpe“. In Saarbrücken gab es ihn am Stand, der Vorschlag Marzipan kam aus dem Chat
   { laden: 'shopCafe', t: 'einen Crêpe mit Marzipan', name: 'Crêpe mit Marzipan', preis: 1.1, c: 'Adam: „Wie ist der Crêpe-Index hier in Saarbrücken?“ 🥞📈', q: 'UOBSMzpMcIM?t=8761 UOBSMzpMcIM?t=9290' },
   // aus einem Automaten in Freiburg, gegessen mit dem Löffel vom Eis

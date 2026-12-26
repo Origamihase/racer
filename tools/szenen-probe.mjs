@@ -749,18 +749,50 @@ async function markt() {
     await s.page.keyboard.press('e');
     await s.schritt(0.2);
     if (!ok(await s.ev(() => __MA.markt.on), 'Weihnachtsmarkt: In der Parklücke beginnt keine Szene (2 s)')) return;
-    // Das Menü (ui/kauftafel.js): Der Chat stimmt beim Einparken ab, im Stand wartet der Wagen auf den Spieler. Pfeil
-    // hinunter markiert eine andere Ware, die Aktionstaste nimmt sie
+    // Das Menü (ui/kauftafel.js): Beim Einparken und Aussteigen ist es noch nicht da (der Eigentümer, 26.12.2026: „Das Menü
+    // beim Einparken möchte ich nicht“), am Tresen stimmt der Chat ab. Pfeil hinunter markiert eine andere Ware, die
+    // Aktionstaste nimmt sie
     const menue = () => s.ev(() => {
       const R = __MA.game.markt.run;
       const w = R?.wahl;
       const an = !document.querySelector('.kauf-tafel').classList.contains('hidden');
-      return w && { an, ph: R.phase, n: w.auswahl.length, stimmen: w.i, favorit: w.favorit, zeiger: w.zeiger, fest: w.fest, was: R.what?.t, dinge: w.auswahl.map((e) => e.t) };
+      return w && { an, ph: R.phase, n: w.auswahl.length, stimmen: w.i, alle: w.stimmen.length, favorit: w.favorit, zeiger: w.zeiger, fest: w.fest, was: R.what?.t, dinge: w.auswahl.map((e) => e.t) };
     });
-    await s.schritt(3);
-    const vorher = await menue();
-    if (!ok(vorher?.an && vorher.ph === 'einparken' && vorher.stimmen > 0 && !vorher.was, `Weihnachtsmarkt: Beim Einparken fehlt das Menü (${JSON.stringify(vorher)})`)) return;
-    for (let i = 0; i < 20 && (await menue()).ph === 'einparken'; i++) await s.schritt(0.5);
+    const bilder = [];
+    const gross = {};
+    let was = '';
+    let leer = null;
+    const messen = async () => {
+      const R = await s.ev(() => {
+        const r = __MA.game.automat;
+        return r && { ph: r.phase, was: r.what?.t, offen: __MA.markt.rahmen.visible };
+      });
+      // (beim Aus- und Einsteigen liegt das Bild ein paar Zehntelsekunden im Dunkeln: dann zählt das nächste)
+      if (!R?.offen || R.ph in gross) return;
+      was = R.was;
+      const mit = await s.bild(1);
+      if (farben(mit) > 20) {
+        await s.ev(() => (__MA.markt.rahmen.visible = false));
+        gross[R.ph] = anders(mit, await s.bild(1));
+        await s.ev(() => (__MA.markt.rahmen.visible = true));
+        bilder.push(mit);
+      } else leer = R.ph;
+    };
+    let vorher = await menue();
+    for (let i = 0; i < 40 && vorher && vorher.ph !== 'wahl'; i++) {
+      if (!ok(!vorher.an && !vorher.stimmen, `Weihnachtsmarkt: Das Menü steht schon vor dem Tresen da (${JSON.stringify(vorher)})`)) return;
+      await messen();
+      await s.schritt(0.5);
+      vorher = await menue();
+    }
+    // (bis der Wunsch des Chats feststeht)
+    for (let i = 0; i < 20 && vorher && vorher.stimmen < vorher.alle; i++) {
+      await messen();
+      await s.schritt(0.3);
+      vorher = await menue();
+    }
+    await s.schritt(0.7);
+    if (!ok(vorher?.an && vorher.ph === 'wahl' && !vorher.was, `Weihnachtsmarkt: Am Tresen fehlt das Menü (${JSON.stringify(vorher)})`)) return;
     await s.page.keyboard.press('ArrowDown');
     await s.schritt(0.1);
     const markiert = await menue();
@@ -768,32 +800,14 @@ async function markt() {
     await s.schritt(0.2);
     const genommen = await menue();
     const soll = (vorher.favorit + 1) % vorher.n;
-    ok(markiert.ph === 'wahl' && markiert.zeiger === soll && !markiert.fest && genommen.ph === 'aus' && genommen.was === vorher.dinge[soll], `Weihnachtsmarkt: Pfeil und Aktionstaste nehmen nicht „${vorher.dinge[soll]}“ (${JSON.stringify([markiert, genommen])})`);
-    const bilder = [];
-    const gross = {};
-    let was = '';
-    let leer = null;
+    ok(markiert.ph === 'wahl' && markiert.zeiger === soll && !markiert.fest && genommen.ph === 'wahl' && genommen.was === vorher.dinge[soll], `Weihnachtsmarkt: Pfeil und Aktionstaste nehmen nicht „${vorher.dinge[soll]}“ (${JSON.stringify([markiert, genommen])})`);
     for (let i = 0; i < 100 && (await s.ev(() => __MA.markt.on)); i++) {
-      const R = await s.ev(() => {
-        const r = __MA.game.automat;
-        return r && { ph: r.phase, was: r.what?.t, offen: __MA.markt.rahmen.visible };
-      });
-      // (beim Aus- und Einsteigen liegt das Bild ein paar Zehntelsekunden im Dunkeln: dann zählt das nächste)
-      if (R?.offen && !(R.ph in gross)) {
-        was = R.was;
-        const mit = await s.bild(1);
-        if (farben(mit) > 20) {
-          await s.ev(() => (__MA.markt.rahmen.visible = false));
-          gross[R.ph] = anders(mit, await s.bild(1));
-          await s.ev(() => (__MA.markt.rahmen.visible = true));
-          bilder.push(mit);
-        } else leer = R.ph;
-      }
+      await messen();
       await s.schritt(0.5);
     }
     ok(!(await s.ev(() => __MA.markt.on)), 'Weihnachtsmarkt: Der Einkauf endet nicht (50 s)');
     ok(!leer || leer in gross, `Weihnachtsmarkt, ${leer}: Das Bild wirkt leer`);
-    for (const [ph, min] of [['aus', GRENZE.marktFern], ['rede', GRENZE.marktFern], ['gabe', GRENZE.marktNah], ['zeigen', GRENZE.marktNah]]) {
+    for (const [ph, min] of [['aus', GRENZE.marktFern], ['wahl', GRENZE.marktFern], ['rede', GRENZE.marktFern], ['gabe', GRENZE.marktNah], ['zeigen', GRENZE.marktNah]]) {
       ok(gross[ph] >= min, `Weihnachtsmarkt, ${ph}: Von Mini Adam sind ${pct(gross[ph] ?? 0)} des Bilds zu sehen, mindestens ${pct(min)}`);
     }
     await blenden(s, ['Sport', 'einparken', 'ausparken']);

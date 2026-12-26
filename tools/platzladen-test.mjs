@@ -12,7 +12,7 @@
 //      dem Tresen steht, sieht ihn an.
 //   4. Das Sprachstudio sagt einen Laden immer an, wo Adam selbst etwas gekauft hat, sonst höchstens alle LAUT.pause
 //      Sekunden einen, und es nennt den richtigen. Wer dort langsam wird, sieht die Lücke am Rand trotzdem.
-import { LAGEN, abschnitt, beginne, bildFuerBild, city, einkauf, kopf, mitUhr, saetzeTaugen, spiel, vorlesbar } from './lib/parkluecke.mjs';
+import { LAGEN, abschnitt, beginne, bildFuerBild, city, einkauf, entschieden, kopf, mitUhr, saetzeTaugen, spiel, vorlesbar } from './lib/parkluecke.mjs';
 import { flaechen } from './lib/ebenen.mjs';
 import { leuteIn } from './lib/figuren.mjs';
 
@@ -213,6 +213,7 @@ const tuete = imLaden.find((e) => LADEN_SZENE[e.t].auspacken);
     const sec = abschnitt(places.find((q) => q.name === name), false);
     const { M, gruppe, bild } = beginne(ok, sec, O.plan, buchtOf(sec).s0 + 12, { leben: O.gruppe });
     ok(mkRun.mensch, `${name}: Hinter dem Tresen steht niemand`);
+    entschieden(M);
     M.phase('rede');
     bild();
     const adam = kopf().applyMatrix4(new THREE.Matrix4().copy(gruppe.matrixWorld).invert());

@@ -1,5 +1,5 @@
-// Das Menü beim Mitleidskauf. Seit dem 24.12.2026 entscheidet der Chat beim Einparken (#305, Kommentar 8046119576), seit dem
-// 26.12.2026 sieht man auch, was zur Wahl steht, und das letzte Wort hat der Spieler. Der Eigentümer: „Gut wäre, ähnlich wie
+// Das Menü beim Mitleidskauf. Seit dem 24.12.2026 entscheidet der Chat, was Mini Adam kauft (#305, Kommentar 8046119576), seit
+// dem 26.12.2026 sieht man auch, was zur Wahl steht, und das letzte Wort hat der Spieler. Der Eigentümer: „Gut wäre, ähnlich wie
 // beim Kaugummiautomaten, ein Menü. … Man sieht für welches Produkt der Chat abstimmt, aber die letzte Wahl liegt beim
 // Spieler. Wenn man etwas anderes wählt, als der Chat, wird aber der Chat enttäuscht und die Stimmung sinkt.“ Und: „nenn es
 // bitte nicht im Spiel so, sondern beim Namen“. Also steht nirgends eine Nummer oder ein Buchstabe, auch nicht im Chat.
@@ -19,12 +19,12 @@ const FRAGEN = [
 export const STIMMZETTEL = ['{n}!', '{n}!!! 🙋', 'Ich bin für {t} 🗳️', 'Nimm {t}! 🛍️', '{n} bitte 🙏', 'Meine Stimme: {n} 🗳️', 'Kauf {t}! 😍', 'Auf jeden Fall {t} 👍', '{n}, ganz klar 😎', 'Ich stimme für {t} ✋'];
 
 /**
- * Takt der Abstimmung (Sekunden): takt – höchstens so weit liegen zwei Stimmen auseinander, vorlauf – die erste kommt nicht
- * vorher, letzte – so lange vor dem Stillstand ist die letzte da, ergebnis – so lange davor steht der Wunsch des Chats fest.
- * bedenkzeit: Steht der Wagen und hat der Spieler noch nichts genommen, wartet die Szene so lange auf ihn, wie der Automat
- * auf einen Tipp (kaugummi.js KG.angebot). Dann gilt, was gerade markiert ist.
+ * Takt der Abstimmung (Sekunden, ab dem Augenblick, in dem Mini Adam am Tresen steht): vorlauf – dann kommt die erste Stimme,
+ * takt – so weit liegen zwei auseinander, ergebnis – so lange nach der letzten steht der Wunsch des Chats fest. bedenkzeit: Hat
+ * der Spieler bis dahin nichts genommen, wartet Mini Adam noch so lange. Dann gilt, was gerade markiert ist. zeigt – so lange
+ * steht danach noch im Menü, was es wurde.
  */
-export const WAHL = { takt: 1, vorlauf: 0.4, letzte: 2, ergebnis: 1, bedenkzeit: 8 };
+export const WAHL = { vorlauf: 0.9, takt: 0.7, ergebnis: 0.6, bedenkzeit: 6, zeigt: 1.1 };
 
 /** So viele Zeilen schreibt der Chat, je nachdem, wie viel zur Wahl steht: erst für den Gewinner, dann für die anderen. */
 const STIMMEN = { 2: [3, 2], 3: [3, 2, 1] };
@@ -125,7 +125,7 @@ export const markiert = (w) => w.zeiger ?? (w.fertig ? w.favorit : null);
 
 /**
  * Der Spieler sucht aus. schritt: −1 hinauf, +1 hinunter, nimm: die markierte Ware nehmen, ding: diese Ware nehmen (Klick
- * oder Tipp auf sie). Bis der Wagen steht, darf er es sich anders überlegen. Gibt zurück, ob sich etwas geändert hat.
+ * oder Tipp auf sie). Solange der Chat abstimmt, darf er es sich anders überlegen. Gibt zurück, ob sich etwas geändert hat.
  */
 export function waehle(w, { schritt = 0, nimm = false, ding = null }) {
   const n = w.auswahl.length;

@@ -8,11 +8,13 @@
 //   1. Jede Ware hat einen Namen, wie er auf einem Schild stünde, im ersten Fall und ohne Artikel.
 //   2. An jedem Ort mit eigenem Einkauf und an jedem Weihnachtsmarkt: Das Menü zeigt zwei oder drei bezahlbare Waren mit dem
 //      Preis, der dann auch gebucht wird. Der Chat stimmt mit ihren Namen ab, jeder höchstens einmal, und die Prozente
-//      passen zu seinen Zeilen. Vor dem Stillstand steht sein Wunsch fest.
-//   3. Gekauft wird, was der Spieler nimmt. Nimmt er nichts, wartet der Wagen WAHL.bedenkzeit, dann gilt die markierte Ware.
-//      Wer beim Einparken wählt, wartet keine Sekunde länger als ohne Menü.
+//      passen zu seinen Zeilen. Das alles beginnt erst, wenn Mini Adam am Tresen steht: Vorher nennt niemand eine Ware (der
+//      Eigentümer, 26.12.2026: „Bitte zeig die Auswahl erst, wenn wir den Laden erreicht haben und Mini Adam die Waren auch
+//      sehen kann“).
+//   3. Gekauft wird, was der Spieler nimmt. Nimmt er nichts, wartet Mini Adam WAHL.bedenkzeit, dann gilt die markierte Ware.
+//      Wer gleich wählt, wartet nur, bis der Chat abgestimmt hat, alles andere dauert so lange wie ohne Menü.
 //   4. Bekommt der Chat seinen Wunsch, zählt der Kauf wie BrunnenTV. Sonst sinkt die Stimmung, und er sagt, was er wollte.
-//   5. Tasten und Tippen: hinauf, hinunter, nehmen, es sich anders überlegen, bis der Wagen steht.
+//   5. Tasten und Tippen: hinauf, hinunter, nehmen, es sich anders überlegen, bis der Chat abgestimmt hat. Auf dem Weg zum Tresen zählt noch nichts.
 //   6. Das Studio erklärt das Menü einmal je Stream. Die Zusammenstellung wechselt, das örtliche Stück ist immer dabei.
 import assert from 'node:assert/strict';
 import { abschnitt, druck, HALTE, neben } from './lib/parkluecke.mjs';
@@ -22,7 +24,7 @@ import { EINKAEUFE, MITLEID_FUER, MITLEID_GEGEN, warenname } from '../src/data-f
 import { LADEN_ORTE, LADEN_SZENE } from '../src/data-platzladen.js';
 import { MARKT_ORTE, MARKT_SZENE } from '../src/data-weihnachtsmarkt.js';
 import { MARKT } from '../src/game/gags.js';
-import { KAUF_TEXT, doppelt } from '../src/game/marktkauf.js';
+import { KAUF, KAUF_TEXT, doppelt } from '../src/game/marktkauf.js';
 import { STIMMZETTEL, WAHL, markiert, prozente, waehle } from '../src/game/kaufwahl.js';
 import { mitStimme } from './lib/stimme.mjs';
 
@@ -50,16 +52,16 @@ const schablone = (liste) => {
 };
 const [gegen, fuer] = [schablone(MITLEID_GEGEN.map((e) => e.t)), schablone(MITLEID_FUER.map((e) => e.t))];
 
-/** Was der Spieler tut: gleich beim Einparken (rein), erst im Stand (steht) oder gar nichts. */
+/** Was der Spieler tut: gleich, noch während der Chat abstimmt, erst danach (spaeter) oder gar nichts. */
 const SPIELER = {
-  'nimmt gleich den Wunsch des Chats': { wann: 'rein', ding: (w) => w.favorit },
-  'nimmt gleich etwas anderes': { wann: 'rein', ding: (w) => (w.favorit + 1) % w.auswahl.length },
-  'nimmt im Stand den Wunsch des Chats': { wann: 'steht', ding: (w) => w.favorit },
-  'nimmt im Stand etwas anderes': { wann: 'steht', ding: (w) => (w.favorit + w.auswahl.length - 1) % w.auswahl.length },
+  'nimmt gleich den Wunsch des Chats': { wann: 'gleich', ding: (w) => w.favorit },
+  'nimmt gleich etwas anderes': { wann: 'gleich', ding: (w) => (w.favorit + 1) % w.auswahl.length },
+  'nimmt später den Wunsch des Chats': { wann: 'spaeter', ding: (w) => w.favorit },
+  'nimmt später etwas anderes': { wann: 'spaeter', ding: (w) => (w.favorit + w.auswahl.length - 1) % w.auswahl.length },
   'wählt nicht': { wann: null, ding: (w) => w.favorit },
 };
 const ARTEN = Object.keys(SPIELER);
-const STAND = 2; // so lange überlegt er im Stand (Sekunden)
+const SPAETER = 2; // so lange überlegt er danach noch (Sekunden)
 
 let anzahl = 0;
 let solo = 0;
@@ -123,10 +125,10 @@ function kaufe(key, laden, seed, money = 100) {
       if (!R) return;
       wann[R.phase] ??= R.phaseT;
       const T = g.markt.tafel();
-      assert.equal(!!T, !!w && ['einparken', 'wahl', 'aus'].includes(R.phase), `${wo}: Menü in der Phase ${R.phase}`);
+      assert.equal(!!T, !!w && R.phase === 'wahl', `${wo}: Menü in der Phase ${R.phase}`);
       if (T) tafeln.push({ ...T, t: g.t, chat: log.chat.length });
       if (!w || gewaehlt || !spieler.wann) return;
-      if (spieler.wann === 'rein' ? g.t - r.t0 > 1 : R.phase === 'wahl' && g.t - R.phaseT > STAND) {
+      if (R.phase === 'wahl' && (spieler.wann === 'gleich' ? g.t - R.phaseT > 1 : T.rest < WAHL.bedenkzeit - SPAETER + 0.05 && T.rest !== null)) {
         gewaehlt = true;
         g.markt.waehle({ ding: spieler.ding(w) });
       }
@@ -134,7 +136,7 @@ function kaufe(key, laden, seed, money = 100) {
     assert.ok(wann.rede && wann.ausparken && wann.aus && !g.markt.run && !g.markt.tafel(), wo);
     assert.ok(g.money >= 0 && log.zahlungen === 1, wo);
     assert.ok(log.chat.every((a) => a.name !== 'Mini Adam'));
-    const einladung = saetze.filter((s) => s.voice === 'adam' && s.von < wann.aus);
+    const einladung = saetze.filter((s) => s.voice === 'adam' && s.von < wann.rede);
     const erklaert = log.studio.filter((z) => z.text === KAUF_TEXT.menue);
     if (!w) {
       solo++;
@@ -149,6 +151,10 @@ function kaufe(key, laden, seed, money = 100) {
     assert.ok(w.auswahl.every((e, i) => preise.has(e.t) && w.dinge[i].preis > 0 && w.dinge[i].preis <= preise.get(e.t) && reden[e.t].ding === w.dinge[i].ding), `${wo}: ${JSON.stringify(w.dinge)}`);
     const damals = vonHier(key, laden).filter((t) => preise.has(t));
     assert.ok(!damals.length || w.auswahl.some((e) => damals.includes(e.t)), `${wo}: ${namen} ohne ${damals}`);
+
+    // Bis Mini Adam am Tresen steht, verrät niemand, was es gibt
+    const verrat = [...log.chat, ...log.studio, ...log.toast].filter((z) => (z.t ?? z.ab) < wann.wahl && w.auswahl.some((e, i) => z.text.includes(namen[i]) || z.text.includes(e.t)));
+    assert.ok(wann.wahl >= wann.aus + KAUF.aus - 1e-9 && !verrat.length, `${wo}: vor dem Tresen schon „${verrat[0]?.text}“`);
 
     // Wie der Chat abstimmt: Zeile für Zeile, und das Menü zählt mit
     const stimmen = w.stimmen.map((s) => ({ i: s.i, text: s.t, ...log.chat.find((c) => c.text === s.t) }));
@@ -173,7 +179,8 @@ function kaufe(key, laden, seed, money = 100) {
     const ende = tafeln.at(-1);
     for (const [i, p] of ende.stand.entries()) if (i !== w.favorit) assert.ok(zahl[w.favorit] > zahl[i] && ende.stand[w.favorit] >= p + 5, `${wo}: ${ende.stand} aus ${zahl}`);
     const fest = tafeln.find((T) => T.favorit !== null);
-    assert.ok(fest.t <= r.t0 + r.fahrt.ein - WAHL.ergebnis + 0.1 && fest.t > stimmen.at(-1).t, `${wo}: Der Wunsch steht bei ${fest.t - r.t0} von ${r.fahrt.ein} s fest`);
+    const abstimmung = WAHL.vorlauf + WAHL.takt * (stimmen.length - 1) + WAHL.ergebnis;
+    assert.ok(Math.abs(fest.t - wann.wahl - abstimmung) < 0.11 && fest.t > stimmen.at(-1).t && stimmen[0].t >= wann.wahl + WAHL.vorlauf - 1e-9, `${wo}: Der Wunsch steht nach ${fest.t - wann.wahl} s fest, nicht nach ${abstimmung}`);
 
     // Gekauft wird, was der Spieler nimmt, zum Preis aus dem Menü
     const i = spieler.ding(w);
@@ -182,11 +189,11 @@ function kaufe(key, laden, seed, money = 100) {
     assert.ok(log.toast.some((a) => a.key === 'mitleid' && a.text.includes(': ' + (r.what.kurz ?? r.what.t) + ' ·')));
     assert.ok(ende.fest && ende.entschieden && ende.zeiger === i && ende.gegen === (i !== w.favorit) && ende.rest === null, wo);
     assert.equal(log.klicks, spieler.wann ? 1 : 0, wo);
-    const stand = (wann.aus - (wann.wahl ?? wann.aus));
-    const soll = { rein: 0, steht: STAND, null: WAHL.bedenkzeit }[spieler.wann];
-    assert.ok(Math.abs(stand - soll) < 0.16, `${wo}: Der Wagen wartet ${stand.toFixed(2)} s auf die Wahl, nicht ${soll}`);
-    if (wann.wahl) {
-      const reste = tafeln.filter((T) => T.phase === 'wahl');
+    const dauer = wann.rede - wann.wahl;
+    const soll = abstimmung + { gleich: 0, spaeter: SPAETER, null: WAHL.bedenkzeit }[spieler.wann] + WAHL.zeigt;
+    assert.ok(Math.abs(dauer - soll) < 0.26, `${wo}: Ausgesucht wird ${dauer.toFixed(2)} s lang, nicht ${soll}`);
+    const reste = tafeln.filter((T) => T.rest !== null);
+    if (spieler.wann !== 'gleich') {
       assert.ok(reste.every((T, k) => T.zeiger !== null && T.rest <= WAHL.bedenkzeit && T.rest >= 0 && (!k || T.rest <= reste[k - 1].rest)) && Math.abs(reste[0].rest - WAHL.bedenkzeit) < 0.11);
     }
 
@@ -194,24 +201,24 @@ function kaufe(key, laden, seed, money = 100) {
     const enttaeuscht = i !== w.favorit;
     assert.deepEqual(log.laune, enttaeuscht ? ['mitleidGegen', 'enttaeuscht'] : ['mitleid'], wo);
     const [boese, froh] = [gegen, fuer].map((f) => log.chat.filter((c) => f(c.text)));
-    assert.ok(enttaeuscht ? boese.length >= 6 && !froh.length && boese.every((c) => c.t > wann.aus) : !boese.length && froh.length === 1, `${wo}: ${[...boese, ...froh].map((c) => c.text)}`);
+    assert.ok(enttaeuscht ? boese.length >= 6 && !froh.length && boese.every((c) => c.t > fest.t) : !boese.length && froh.length === 1, `${wo}: ${[...boese, ...froh].map((c) => c.text)}`);
     assert.ok(log.chat.every((c) => !/[{}]|undefined/.test(c.text)), wo);
     const wunsch = w.auswahl[w.favorit];
     const rand = log.toast.filter((a) => a.text.startsWith('💔'));
     assert.deepEqual(rand.map((a) => a.text), enttaeuscht ? ['💔 Der Chat wollte ' + (wunsch.kurz ?? wunsch.t)] : [], wo);
     assert.ok(rand.every((a) => [...a.text].length <= 62));
 
-    // Gesprochen wird beim Einparken höchstens eins: wie das Menü geht, oder später Mini Adams Frage
+    // Gesprochen wird beim Aussuchen höchstens eins: wie das Menü geht, oder später Mini Adams Frage
     assert.equal(erklaert.length, anzahl % 2 ? 0 : 1, wo);
     assert.ok(einladung.length <= (anzahl % 2 ? 1 : 0), wo);
     assert.ok(!log.chat.some((c) => doppelt(c.text, einladung.map((s) => s.text))), `${wo}: Der Chat schreibt, was Mini Adam eben gesagt hat`);
     if (einladung.length) {
       fragen++;
       einstiege.add(einladung[0].text);
-      assert.ok(einladung[0].ganz && einladung[0].bis < wann.rede);
+      assert.ok(einladung[0].von >= wann.wahl && einladung[0].ganz && einladung[0].bis < wann.rede + 1, `${wo}: gefragt von ${einladung[0].von} bis ${einladung[0].bis}, am Tresen ab ${wann.wahl}, weiter ab ${wann.rede}`);
     }
     anzahl++;
-    return { ende: wann.ausparken - soll, artikel: r.what };
+    return { ende: wann.ausparken - dauer, artikel: r.what };
   });
   if (mit) {
     const delta = mit.ende - ohneWahl(key, laden, seed, mit.artikel);
@@ -271,7 +278,7 @@ assert.ok(einstiege.size >= 2);
     assert.equal(g.markt.urteil((gilt) => [zitat, jubel].find(gilt)), soll.t);
   }
 }
-// Bis der Wagen steht, darf er wechseln. Danach steigt Mini Adam aus, und kein Druck ändert noch etwas
+// Auf dem Weg zum Tresen zählt noch nichts. Solange der Chat abstimmt, darf er wechseln. Danach ändert kein Druck noch etwas
 {
   const { g, log, step } = ort('Berlin', 'shopVeg', 2);
   g.markt.hinweis();
@@ -280,10 +287,16 @@ assert.ok(einstiege.size >= 2);
   const n = run.wahl.auswahl.length;
   step(1);
   g.markt.waehle({ ding: 0 });
+  step(run.fahrt.ein);
+  assert.equal(run.phase, 'aus');
+  g.markt.waehle({ ding: 0 });
+  assert.ok(!run.wahl.fest && run.wahl.zeiger === null && !log.klicks && !g.markt.tafel(), 'Beim Einparken oder Aussteigen zählt schon ein Druck');
+  step(KAUF.aus);
+  g.markt.waehle({ ding: 0 });
   assert.ok(!run.what && g.markt.tafel().fest);
   step(1);
   g.markt.waehle({ ding: n - 1 });
-  step(run.fahrt.ein);
+  step(4.5);
   assert.equal(run.what, run.wahl.auswahl[n - 1]);
   const [klicks, tafel] = [log.klicks, g.markt.tafel()];
   g.markt.waehle({ ding: 0 });
@@ -326,4 +339,4 @@ for (const [key, laden] of [...Object.entries(LADEN_ORTE).map(([key, o]) => [key
   assert.ok(alle === null ? siege > 400 && siege < 600 : siege === alle, key + ' ' + siege);
   orte++;
 }
-console.log(anzahl, 'Abstimmungen,', solo, 'ohne Wahl,', fragen, 'Fragen,', orte, 'Orte mit örtlichem Favoriten. Wer beim Einparken wählt, wartet höchstens', dazu.toFixed(2), 's länger.');
+console.log(anzahl, 'Abstimmungen,', solo, 'ohne Wahl,', fragen, 'Fragen,', orte, 'Orte mit örtlichem Favoriten. Neben der Zeit im Menü dauert ein Einkauf höchstens', dazu.toFixed(2), 's länger.');

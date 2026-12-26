@@ -255,7 +255,7 @@ for (const [name, laeufeDazu] of Object.entries(laeufe)) {
     const zuSpaet = e.davor.filter((c) => c.danach && !AUTOMATEN_TV.chat.includes(c.text));
     ok(!zuSpaet.length, `${wo}: nach dem Höhepunkt noch „${zuSpaet[0]?.text}“`);
     if (SZENEN[name].davor) {
-      // (Ab der ersten Zeile, bei der Chatwahl schon während des Einparkens)
+      // (ab der ersten Zeile, das ist beim Mitleidskauf meist die erste Stimme)
       const los = e.davor[0]?.t;
       ok(e.davor.filter((c) => c.t < los + 4.5).length >= (los < -4.5 ? 4 : 1), `${wo}: vorher nur ${e.davor.map(zeile).join(' | ')}`);
       const luecken = [...e.davor.map((c) => c.t), 0].map((t, i, l) => (i ? t - l[i - 1] : 0));
@@ -268,11 +268,11 @@ for (const [name, laeufeDazu] of Object.entries(laeufe)) {
 // Wo nur einmal gezogen wird, dreht niemand weiter
 ok(laeufe['Automaten-TV, eine einzige Ziehung'].every((e) => !e.davor.some((c) => KG_TEXT.weiter.includes(c.text))), 'Automaten-TV mit einer Ziehung: Der Chat ruft „weiter“');
 
-// --- 2b. Gegen den Chat: Beim Einparken oder erst im Stand nimmt der Spieler etwas anderes
-for (const [wann, phase] of [['beim Einparken', 'einparken'], ['im Stand', 'wahl']]) {
+// --- 2b. Gegen den Chat: Noch während der Chat abstimmt oder erst danach nimmt der Spieler etwas anderes
+for (const [wann, danach] of [['noch in der Abstimmung', false], ['danach', true]]) {
   for (const seed of [1, 2, 3]) {
     const wo = `Mitleidskauf gegen den Chat, ${wann} (Saat ${seed})`;
-    const nimmt = (g) => g.markt.run?.phase === phase && !g.markt.run.wahl.fest && g.markt.waehle({ ding: (g.markt.run.wahl.favorit + 1) % g.markt.run.wahl.auswahl.length });
+    const nimmt = (g) => g.markt.run?.phase === 'wahl' && g.markt.run.wahl.fertig === danach && !g.markt.run.wahl.fest && g.markt.waehle({ ding: (g.markt.run.wahl.favorit + 1) % g.markt.run.wahl.auswahl.length });
     const e = spiele(wo, seed, { ...markt(nimmt), anlass: 'mitleidGegen' });
     const boese = e.chat.filter((c) => gegen(c.text));
     if (zeig) console.log(`  ${wo}: gewählt bei ${e.gewaehlt.toFixed(1)} s, Zufriedenheit ${e.zufrieden.toFixed(1)}\n` + boese.map((c) => `    ${zeile(c)}`).join('\n'));

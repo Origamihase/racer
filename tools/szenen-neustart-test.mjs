@@ -123,6 +123,7 @@ function mitten(name, alterOrt) {
     r.karte.visible = true;
     r.licht.material.color.setHex(0x36ff86);
     r.fans = { visible: false };
+    r.auslage = [1, 2].map(() => ({ ding: alterOrt.add(new THREE.Group()).children.at(-1) }));
     tesla.cabinLight.userData.woanders = tesla.cabinLight.target.userData.woanders = new THREE.Vector3();
   }
 }

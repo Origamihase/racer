@@ -13,10 +13,11 @@
 import * as THREE from 'three';
 import { buildMiniAdam } from '../models/miniAdam.js';
 import { buildKarton, KARTON, TEIL } from '../models/kaugummiautomat.js';
-import { portrait, tafelFrei } from '../ui/sicht.js';
+import { portrait } from '../ui/sicht.js';
 import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
+import { insFreie } from './freiblick.js';
 import { kgTon, tonNeu, play } from './kaugummi-ton.js';
 
 /**
@@ -26,7 +27,7 @@ import { kgTon, tonNeu, play } from './kaugummi-ton.js';
  * schräg von vorn. rede: Mini Adam von vorn, neben ihm die Kammer der Wette, kammer: dasselbe näher, wenn er auf sie zeigt,
  * ziehen: er dreht am Griff.
  * look liegt nicht in der Mitte des Fensters, sondern in der Mitte dessen, was Info-Feld, Chat und die Tafel frei lassen
- * (stelleKamera, sicht.js tafelFrei). Hochkant ist das nur ein Streifen: Dort schaut sie ihm immer in die Augen (AUGEN).
+ * (freiblick.js). Hochkant ist das nur ein Streifen: Dort schaut sie ihm immer in die Augen (AUGEN).
  */
 export const KG_SHOTS = {
   totale: { pos: [1.6, 1.3, 1.25], look: [0.1, 0.85, 0.05], fov: 48, quer: 86 },
@@ -64,7 +65,6 @@ const leer = () => ({ inside: false, shown: false, zog: false, c: null, rest: 0,
 export const kgRun = { on: false, run: null, A: null, adam: null, karton: null, kugeln: [], ...leer() };
 // die Kamera dieses Bilds im Rahmen des Automaten (shot): pos, look, fov, quer
 const kam = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 48, quer: 86 };
-const { RAD2DEG } = THREE.MathUtils;
 const M = new THREE.Matrix4();
 const P = new THREE.Vector3();
 const L = new THREE.Vector3();
@@ -146,14 +146,8 @@ function shot(s, dx = 0, k = 1) {
   kam.quer += (s.quer - kam.quer) * k;
 }
 
-/**
- * Die Kamera (kam) in die Welt stellen, um so viel gedreht, dass ihr Ziel in der Mitte der freien Fläche neben der Tafel
- * liegt. quer gilt darum für diese Fläche: Sie ist schmaler als das Fenster.
- */
+/** Die Kamera (kam) in die Welt stellen, ihr Ziel in die Mitte der freien Fläche neben der Tafel (freiblick.js). */
 function stelleKamera() {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const F = tafelFrei(W, H);
   const { camera } = m;
   const g = kgRun.A.group;
   g.updateWorldMatrix(true, false);
@@ -161,13 +155,9 @@ function stelleKamera() {
   camera.position.copy(kam.pos).applyMatrix4(M);
   // Auch beim Drehen des Handys mitten in einer Ziehung das Ziel sofort anpassen.
   L.copy(kam.look);
-  if (portrait(W, H)) L.y = AUGEN;
+  if (portrait(window.innerWidth, window.innerHeight)) L.y = AUGEN;
   camera.lookAt(L.applyMatrix4(M));
-  m.setFov(kam.fov, 2 * RAD2DEG * Math.atan((Math.tan(kam.quer / 2 / RAD2DEG) * W) / (F.right - F.left)));
-  // Bildpunkte je Tangens-Einheit
-  const S = H / 2 / Math.tan(camera.fov / 2 / RAD2DEG);
-  camera.rotateY(Math.atan(((F.left + F.right - W) / 2) / S));
-  camera.rotateX(Math.atan(((F.top + F.bottom - H) / 2) / S));
+  insFreie(kam.fov, kam.quer);
 }
 
 /** Mini Adam und sein Karton: vor der Kammer (er zieht) oder daneben, zu den Partypeople gedreht. */
