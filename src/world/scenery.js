@@ -25,6 +25,8 @@ import { CROPS, bestandVon, bestelle, frucht } from './xxl/flur.js';
 import { WIESEN, wiesenplan } from './xxl/weide.js';
 import { feldFlaechen } from './xxl/feldbau.js';
 import { BESTAENDE, auswahl, dahinter, garten, pflanze, straeucher } from './xxl/bestand.js';
+import { winterbeet } from './kit/winterblumen.js';
+import { luft as temperatur } from './jahreszeit.js';
 import { GEGENDEN, waehle } from './xxl/gegend.js';
 import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
 import { ABSTAND, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
@@ -725,7 +727,7 @@ export class Scenery {
       slot.items.push(g);
     } else if (bridge) {
       const b = this.acquire('bridge', () => this.makeBridge());
-      this.labelBridge(b, rnd);
+      this.labelBridge(b, rnd, -zb);
       b.position.set(0, 0, zb);
       slot.items.push(b);
       slot.overpass = -zb;
@@ -1553,21 +1555,32 @@ export class Scenery {
     // Transparent hängen kann (x −16,5 … 12,5): Terrakottakasten mit hellem Rand, Blattpolster, rote und rosa
     // Geranien, vorn hängt etwas Grün über
     const BLOOM = [PAL.red, 0xf6a3bd, PAL.red, 0xfdfbf5, 0xf6a3bd, PAL.red, 0xf6a3bd];
-    const flowerBox = [
+    const kasten = [
       box(1.4, 0.3, 0.3, { round: 0.04, at: [0, -0.3, 0], col: [tone(PAL.brick, 0.85), PAL.brick], ao: 0 }),
       box(1.46, 0.05, 0.36, { at: [0, -0.04, 0], col: tone(PAL.brick, 1.18), ao: 0 }),
     ];
+    const flowerBox = [];
     for (let i = 0; i < 3; i++) flowerBox.push(ball(0.3, { flat: 0.6, s: [1, 0.55, 0.7], at: [-0.45 + i * 0.45, 0.02, 0], col: [tone(PAL.crown[2], 0.9), PAL.crown[1]], ao: 0 }));
     BLOOM.forEach((col, i) => {
       const u = -0.6 + (i * 1.2) / (BLOOM.length - 1);
       flowerBox.push(ball(0.085, { at: [u, 0.17 + 0.03 * Math.cos(i * 2.1), 0.05 * Math.sin(i * 2.7)], col, ao: 0 }));
     });
     for (const u of [-0.42, 0.05, 0.5]) flowerBox.push(ball(0.1, { s: [1.4, 1, 0.6], at: [u, -0.06, 0.17], col: [tone(PAL.crown[0], 0.8), PAL.crown[0]], ao: 0 }));
-    for (const x of [18, 25.5, -37, -44.5]) parts.push(move(flowerBox, { at: [x, 7.55, 5.62] }));
+    const blueten = [];
+    for (const x of [18, 25.5, -37, -44.5]) {
+      // Rückwand bei z = 5,42 am Knieholm (Mitte 5,40, Radius 3,5 cm).
+      const stelle = { at: [x, 7.55, 5.57] };
+      parts.push(move(kasten, stelle));
+      blueten.push(...move(flowerBox, stelle));
+    }
     // Widerlager: Sandsteinwand zur Autobahn, dahinter ein Damm mit Grasböschungen und der Fahrbahn darauf
     const ends = [this.makeAbutment(x1, 1), this.makeAbutment(x0, -1)];
     for (const e of ends) parts.push(e[2]);
-    const body = new THREE.Mesh(fuse(parts), this.mats.bridge);
+    // Die Geranien kommen im selben Zeichenaufruf ganz ans Ende. Beim nächsten
+    // Aufstellen der Brücke lässt sich der Bewuchs wieder ein- und ausblenden.
+    const body = new THREE.Mesh(fuse(parts, blueten), this.mats.bridge);
+    const bewuchs = blueten.reduce((sum, geo) => sum + (geo.index ?? geo.attributes.position).count, 0);
+    g.userData.kasten = { geo: body.geometry, ohne: body.geometry.index.count - bewuchs };
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
@@ -1592,7 +1605,11 @@ export class Scenery {
   }
 
   /** Spruch der Fans auf das Tuch einer Brücke malen (Texte mit Quelle: data-aufschriften.js BANNER). */
-  labelBridge(b, rnd) {
+  labelBridge(b, rnd, s) {
+    const { geo, ohne } = b.userData.kasten;
+    const ort = this.kalender && s != null && this.umgebung(s, 1).ort;
+    const kalt = ort && winterbeet(Math.round(temperatur(this.kalender, ort.lat, ort.lon, ort.h)), ort.lat, this.kalender.datum);
+    geo.setDrawRange(0, kalt ? ohne : geo.index.count);
     const { banner, tuch } = b.userData;
     zeichneBanner(tuch, tuch.canvas.width, tuch.canvas.height, BANNER[Math.floor(rnd() * BANNER.length)].t);
     schriftNeu(banner.material.map);

@@ -46,9 +46,25 @@ for (const lod of [0, 1]) {
 // In derselben Fahrt teilen sich kalte und warme Orte einen Baukasten. Die Winterfassung
 // entsteht einmal, nur bei Bepflanzung, und verbraucht keinen Wurf der Spiel-Zufallsfolge.
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { winterbeet } = await import('../src/world/kit/winterblumen.js');
 const { W } = await import('../src/curve.js');
 const { stelleTag } = await import('../src/game/festzeit.js');
-const { places } = await import('../src/map/graph.js');
+const { places, project } = await import('../src/map/graph.js');
+// Maßgeblich sind der Tag der Welt und der Ort. Bei Kälte im Herbst und im
+// Frühjahr bleiben die Sommerblumen zu Hause, auch bei manueller Wahl.
+const tag = +new Date(2027, 6, 10, 12);
+const kapstadt = places.find((p) => p.name === 'Kapstadt');
+for (const wahl of ['herbst', 'winter', 'fruehling']) {
+  stelleTag(tag, wahl);
+  assert.ok(winterbeet(5, 51), wahl);
+  assert.ok(!winterbeet(6, 51), wahl);
+  assert.equal(winterbeet(5, kapstadt.lat), wahl !== 'winter');
+}
+stelleTag(tag, 'sommer');
+assert.ok(!winterbeet(5, 51));
+assert.ok(winterbeet(5, kapstadt.lat));
+stelleTag(null);
+assert.ok(!winterbeet(-2, 51));
 const kit = createCityKit(W);
 for (const name of ['flowerTub', 'stallFlowers', 'treeObst', 'treeObstWiese', 'treeLinde', 'bench']) {
   for (const fern of [false, true]) {
@@ -81,7 +97,7 @@ tubKit.geo = function (name, fern = false, winter) {
   if (name === 'flowerTub' && winter !== undefined) beobachtet.add([fern, winter].join('/'));
   return geo.call(this, name, fern, winter);
 };
-for (const [monat, grad, kalt] of [[11, -2, true], [11, 12, false], [6, 2, false], [0, 5, true]]) {
+for (const [monat, grad, kalt] of [[11, -2, true], [11, 12, false], [6, 2, false], [0, 5, true], [2, -2, true], [3, 5, true], [8, 6, false], [10, 0, true]]) {
   stelleTag(+new Date(2027, monat, 10, 12));
   beobachtet.clear();
   kit.release(kit.buildTown(plan, { grad }));
@@ -103,7 +119,7 @@ F.geo = function (name, fern, winter) {
   if (name.startsWith('Garten:') && winter !== undefined) gaerten.push([g, winter]);
   return g;
 };
-for (const [monat, temperatur, kalt] of [[11, -2, true], [11, 12, false], [6, -2, false], [0, 5, true]]) {
+for (const [monat, temperatur, kalt] of [[11, -2, true], [11, 12, false], [6, -2, false], [0, 5, true], [2, -2, true], [3, 5, true], [8, 6, false], [10, 0, true]]) {
   stelleTag(+new Date(2027, monat, 10, 12));
   ort.aussen = temperatur;
   const place = places.find((p) => p.key === 'Aldenhoven').i;
@@ -121,3 +137,65 @@ for (const [monat, temperatur, kalt] of [[11, -2, true], [11, 12, false], [6, -2
 }
 F.geo = alt;
 stelleTag(null);
+
+// Dieselbe Brücke wird an anderer Stelle neu aufgestellt. Das Banner, die vier
+// Blumenkästen und der Rest der Brücke bleiben, nur der Bewuchs geht im Kalten.
+const { Scenery } = await import('../src/world/scenery.js');
+const { Scene } = await import('three');
+const { kalender, luft } = await import('../src/world/jahreszeit.js');
+const sc = new Scenery(new Scene());
+const bruecke = sc.makeBridge();
+const platte = bruecke.children[0].geometry;
+const anzahl = bruecke.children.length;
+const ende = () => Math.min(platte.index.count, platte.drawRange.count);
+const sommer = ende();
+const winter = kalender(tag, 'winter');
+const frankfurt = { lat: 50.11, lon: 8.68, h: 112 };
+const kap = { lat: kapstadt.lat, lon: kapstadt.lon, h: 25 };
+// Im Gebirge kann auch ein Sommertag frisch sein. Dieselben Kästen im Ort
+// und an der Überführung behalten dann die Sommerpflanzung.
+const { heightAt, loadLandscape } = await import('../src/map/landscape.js');
+await loadLandscape();
+const { lat, lon } = places.find((p) => p.name === 'Davos');
+const { x: ost, y: nord } = project(lat, lon);
+const davos = { lat, lon, h: heightAt(ost, nord) };
+const juni = kalender(+new Date(2026, 5, 1, 12), 'datum', 2);
+const frisch = Math.round(luft(juni, lat, lon, davos.h));
+assert.ok(frisch > 0 && frisch <= 5, 'kühler Sommertag in Davos');
+stelleTag(juni.datum);
+assert.equal(winterbeet(frisch, lat), false);
+stelleTag(null);
+sc.bestand = (s) => ({ ort: s === 350 ? davos : s < 200 ? frankfurt : kap });
+for (const [k, s, gruen] of [[winter, 150, false], [juni, 350, true], [winter, 250, true], [winter, 150, false], [null, 150, true], [kalender(tag, 'sommer'), 150, true]]) {
+  sc.kalender = k;
+  sc.labelBridge(bruecke, () => 0.1, s);
+  assert.equal(ende() === sommer, gruen, 'Geranien am Brückengeländer bei ' + s);
+  assert.equal(bruecke.children.length, anzahl);
+  assert.equal(bruecke.children[0].geometry, platte);
+  assert.equal(ende() % 3, 0);
+  const x = platte.attributes.position;
+  const kaesten = [18, 25.5, -37, -44.5];
+  const rand = new Set();
+  for (let j = 0; j < sommer; j++) {
+    const i = platte.index.getX(j);
+    const topf = kaesten.find((q) => Math.abs(x.getX(i) - q) < 0.8);
+    const amKasten = topf !== undefined && Math.abs(x.getZ(i) - 5.57) < 0.4;
+    if (j >= ende()) assert.ok(amKasten && x.getY(i) > 7.3, 'mehr als nur den Bewuchs weggenommen');
+    else if (amKasten && Math.abs(x.getY(i) - 7.56) < 0.001) rand.add(topf);
+  }
+  assert.equal(rand.size, 4);
+}
+
+// Vom Fahrbahnrand der Brücke nach außen durch den unteren Holm und den
+// Kasten. Seine Rückwand muss bis an die Außenseite des Holms reichen.
+const { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } = await import('three');
+const schnitt = new Mesh(platte, new MeshBasicMaterial({ side: DoubleSide }));
+for (const x of [18, 25.5, -37, -44.5]) {
+  const strahl = new Raycaster(new Vector3(x, 7.45, 5.3), new Vector3(0, 0, 1), 0, 0.6);
+  const treff = strahl.intersectObject(schnitt, false);
+  const holm = treff.find((t) => t.face.normal.z > 0 && t.point.z < 5.45);
+  const wand = treff.find((t) => t.face.normal.z < 0 && t.point.z >= 5.4);
+  assert.ok(holm && wand, 'Holm und Kasten bei ' + x);
+  assert.ok(wand.point.z <= holm.point.z, 'Kasten bei ' + x + ' schwebt um ' + (wand.point.z - holm.point.z) + ' m');
+}
+schnitt.material.dispose();
