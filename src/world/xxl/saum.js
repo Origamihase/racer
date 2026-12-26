@@ -21,6 +21,7 @@ import { SEG } from '../scenery.js';
 import { WIND_TAKT_Z } from '../wind.js';
 import { RowCull, cullByRows } from '../rowcull.js';
 import { VERGE } from './querschnitt.js';
+import { JAHRESFORMEN, grundform } from './pflanzen.js';
 import { PROP, STRIDE } from './forest.js';
 import { Bodenfarbe } from './bodenfarbe.js';
 import { wiesenflor } from './wiesenflor.js';
@@ -51,6 +52,7 @@ export const FUSS = {
   fels: 0.9,
   stumpf: 0.5,
 };
+for (const name of JAHRESFORMEN) FUSS[name] = FUSS[grundform(name)];
 const FUSS_ART = Object.fromEntries(Object.entries(FUSS).map(([t, r]) => [PROP[t], r]));
 
 // Was hier wächst, in der Reihenfolge der Netze: das Gras (form null), dann die Blumen nach ihrer Form

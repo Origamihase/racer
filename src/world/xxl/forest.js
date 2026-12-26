@@ -17,13 +17,13 @@ import { REH, tierGeometrie } from '../kit/tiere.js';
 import { auswahl, garten, pflanze, straeucher } from './bestand.js';
 import { mass } from './dorf.js';
 import { bestandVon, bestelle } from './flur.js';
-import { DORF, FLUR, HERBST, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
+import { DORF, FLUR, JAHRESFORMEN, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
 import { ohneWurf } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
 
 // (hinten die Baumarten der Gegenden und was zwischen ihnen liegt: Welche wo steht, sagen gegend.js und bestand.js; was auf
 // den Äckern und Weiden steht: flur.js, weide.js; und die Häuser und Kirchen der Dörfer: dorf.js)
-export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'deer', 'hide', 'bench', ...ARTEN, ...SACHEN, ...FLUR, ...DORF, ...HERBST];
+export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'deer', 'hide', 'bench', ...ARTEN, ...SACHEN, ...FLUR, ...DORF, ...JAHRESFORMEN];
 const T = Object.fromEntries(TYPES.map((t, i) => [t, i]));
 export { T as PROP };
 
@@ -103,7 +103,7 @@ function benchGeo() {
 const PLANTS = new Set(PFLANZEN);
 const PLUESCH = new Set(['deer', ...TIERE]);
 const HAUS = new Set(DORF);
-const SPAETER = new Set([...TIERE, ...DORF, ...HERBST, 'rebstock', 'hopfendraht']);
+const SPAETER = new Set([...TIERE, ...DORF, ...JAHRESFORMEN, 'rebstock', 'hopfendraht']);
 let shared = null;
 function sharedGeo() {
   if (shared) return shared;
@@ -140,7 +140,7 @@ export function fieldCrops(out, ctx, fields, a, b, gegend) {
     bestelle(f, bestandVon(f, ctx.kalender), a, b, (art, d, s, rot, [sx, sy, sz], rgb, y) => {
       const [cr, cg, cb] = rgb.map((v) => Math.round(v * 255));
       addProp(out, T[art], ctx.edge(s, f.side) + f.side * d, s, sx, sy, sz, rot, (cr << 16) | (cg << 8) | cb, y);
-    }, { bunt: f.wiese && gegend?.((f.s0 + f.s1) / 2, f.key).bunt, rand: (s) => f.side * ctx.edge(s, f.side) });
+    }, { laub: f.wiese && gegend?.((f.s0 + f.s1) / 2, f.key).laub, rand: (s) => f.side * ctx.edge(s, f.side) });
   }
 }
 

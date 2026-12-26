@@ -17,6 +17,8 @@ import { frei } from './stil.js';
 import { weihnachtsschmuck } from './weihnachtsschmuck.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES, COLORS } from '../../models/vehicles.js';
+import { WINTER } from '../xxl/herbstlaub.js';
+import { ohneWurf } from '../../util.js';
 import { NADEL, RINDE } from '../../curve.js';
 import { schriftFeld } from '../../schrift.js';
 
@@ -938,12 +940,9 @@ prop('flowerBed', 'green', (b) => {
 });
 /** Straßenbaum mit Baumscheibe (Gitter neben dem Stamm) und 7 cm dicken Schutzbügeln; die Krone aus gestuften Laubpolstern (parts.js polster). */
 function streetTree(b, crown, tall) {
-  const { F } = b;
   const near = b.lod === 0;
   grate(b);
-  // (die Bügel stehen quer vor und hinter dem Stamm, beide Enden im Boden. Bis zum 22.12.2026 lagen sie um 90° gekippt:
-  // ein Ende unter der Straße, das andere offen in der Luft – Code-Audit 11, R62-L4)
-  if (near && !b.wiese) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [0, Math.PI / 2, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
+  buegel(b);
   if (tall) {
     // Säulenbaum: schlanke, hohe Krone aus vier gegeneinander versetzten Polstern, der Stamm läuft bis hinein
     baumStamm(b, 0, 0, 0, 4.4, { r: 0.13, schwung: [0.06, 0.04] });
@@ -1119,6 +1118,53 @@ for (const name of ['treeLinde', 'treeKastanie', 'treePlatane', 'treeKugel', 'tr
     b.wiese = true;
     return { ...make(b), fleck: [1.5, 1.5] };
   }, { tints });
+}
+
+function buegel(b) {
+  // (die Bügel stehen quer vor und hinter dem Stamm, beide Enden im Boden. Bis zum 22.12.2026 lagen sie um 90° gekippt:
+  // ein Ende unter der Straße, das andere offen in der Luft – Code-Audit 11, R62-L4)
+  if (!b.lod && !b.wiese) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [0, Math.PI / 2, Math.PI / 2], 1, () => b.F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
+}
+
+// Der Standort und die Baumscheibe gehören zum Ortsplan. Nur das Holz
+// oberhalb davon wechselt. Immergrüne Bäume behalten ihre normale Form.
+const ORTSBAUM = {
+  treeLinde: 'buche', treeKastanie: 'decid', treePlatane: 'decid', treeKugel: 'obst',
+  treeBirke: 'birke', treeObst: 'obst', streetTree: 'decid', streetTree2: 'buche',
+  streetTreeTall: 'saeule', parkTree: 'buche', parkTree2: 'decid',
+};
+const kahl = new WeakMap();
+export function ortsbaum(g, it, far, laub) {
+  if (!laub || g?.info?.kind !== 'tree') return g;
+  const name = it.name.replace(/Wiese$/, '');
+  const art = ORTSBAUM[name];
+  if (!art) return g;
+  const anteil = name === 'treeObst' ? laub.obst : name === 'treeBirke' ? laub.birke : laub.buche;
+  // Ein festes Los aus der Position vermeidet zusätzliche Würfe im Stream.
+  const wert = it.x * 0.3767 + it.z * 0.2414;
+  if (wert - Math.floor(wert) < anteil) return g;
+  if (!kahl.has(g)) kahl.set(g, ohneWurf(() => {
+    const b = new Bau({ lod: far ? 1 : 0, fade: 1.2, low: 0.82 });
+    b.wiese = name !== it.name || name.startsWith('park');
+    grate(b);
+    if (name.startsWith('streetTree')) buegel(b);
+    // Auf die im Plan reservierte Breite und Höhe beschränken, auch bei gedrehten Bäumen.
+    const holz = WINTER[art + 'Winter'](far ? 3 : 1);
+    const { position: p, color } = holz.attributes;
+    let r = 0, h = 0;
+    for (let i = 0; i < p.count; i++) {
+      r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)));
+      h = Math.max(h, p.getY(i));
+    }
+    const sk = g.info.r / r;
+    holz.scale(sk, g.info.h / h, sk);
+    const birke = art === 'birke';
+    const licht = Array.from({ length: p.count }, (_, i) => color.getY(i) / (birke ? 0.65 : 0.1));
+    b.organisch(() => b.F.mesh(p.array, holz.attributes.normal.array, holz.index.array,
+      birke ? PAL.birch : mix(PAL.timber, PAL.rindeTot[0], 0.25), null, null, licht), RINDE);
+    return b.done(g.info);
+  }));
+  return kahl.get(g);
 }
 
 // --- Markt ---------------------------------------------------------------------------------------------------------

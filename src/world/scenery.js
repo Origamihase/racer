@@ -28,7 +28,7 @@ import { BESTAENDE, auswahl, dahinter, garten, pflanze, straeucher } from './xxl
 import { winterbeet } from './kit/winterblumen.js';
 import { luft as temperatur } from './jahreszeit.js';
 import { GEGENDEN, waehle } from './xxl/gegend.js';
-import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
+import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, grundform, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
 import { ABSTAND, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
 import { KIRCHEN } from './kit/dorfkirchen.js';
 import { dorfStoff } from './kit/dorfstoff.js';
@@ -67,7 +67,7 @@ const SUB = Math.round(SEG / ROW);
 // So viele Pflanzen einer Art haben in einem Abschnitt Platz, beide Seiten zusammen; was darüber hinausginge, wächst nicht
 // (tools/gegenden-test.mjs zählt über alle Autobahnen der Karte nach)
 const PLAETZE = {
-  conifer: 400, kiefer: 260, buche: 260, birke: 260, bucheHerbst: 260, birkeHerbst: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 220, obst: 160, kopfweide: 40,
+  conifer: 400, kiefer: 260, buche: 260, birke: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 220, obst: 160, kopfweide: 40,
   bush: 180, fern: 160, heide: 160, schilf: 120, roeschen: 130, stumpf: 90, fels: 80, felsturm: 14, polter: 12,
   halme: 90, bluete: 90, mais: 110, sonnenblume: 110, rebe: 260, rebstock: 260, hopfen: 170, hopfendraht: 170, kraut: 220, kohl: 220, lavendel: 200, tulpe: 250, damm: 270, kuerbis: 220, ballen: 90,
   // Weiden: Zäune, Heu, Blumen und Tiere (jede Herde ein paar Tiere)
@@ -358,7 +358,7 @@ export class Scenery {
     const mat = TIERE.includes(name) ? tierStoff() : DORF.includes(name) ? dorfStoff() : null;
     const { plant, fest } = this.stoffe;
     const wiegt = PFLANZEN.includes(name);
-    const cap = PLAETZE[name];
+    const cap = PLAETZE[grundform(name)];
     const mesh = cullByRows(new THREE.InstancedMesh(geo, mat || (wiegt ? plant.mat : fest), cap * NSLOTS), this.cull);
     if (wiegt) mesh.customDepthMaterial = plant.depth;
     mesh.name = 'Rand:' + name;
@@ -827,9 +827,9 @@ export class Scenery {
         if (b <= s0 || a >= s1) continue;
         for (let q = k; q * SEG > a; q--) if (this.flurArt(q - 1, side) !== art) a = q * SEG;
         for (let q = k + 1; q * SEG < b; q++) if (this.flurArt(q, side) !== art) b = q * SEG;
-        const { key } = this.umgebung((a + b) / 2, side);
+        const { key, ort } = this.umgebung((a + b) / 2, side);
         const x0 = FC.x0[side > 0 ? 1 : 0] + fhash(i, sd * 11) * 4;
-        for (const feld of art === 'feld' ? this.ackerzelle(i, sd, x0, key) : this.weidezelle(i, sd, x0, key, a, b)) {
+        for (const feld of art === 'feld' ? this.ackerzelle(i, sd, x0, key, ort?.h) : this.weidezelle(i, sd, x0, key, a, b)) {
           const xa = Math.min(side * feld.d0, side * feld.d1);
           const xb = Math.max(side * feld.d0, side * feld.d1);
           for (const [p, q] of this.dry(xa, xb, a, b)) {
@@ -843,14 +843,14 @@ export class Scenery {
   }
 
   /** Die ein, zwei Äcker hintereinander in der Zelle i ab x0; sd: Samen der Seite, key: Gegend. */
-  ackerzelle(i, sd, x0, key) {
+  ackerzelle(i, sd, x0, key, hoehe) {
     const d1 = FC.depth[0] + fhash(i, sd * 13) * (FC.depth[1] - FC.depth[0]);
     const d2 = FC.depth[0] + fhash(i, sd * 17) * (FC.depth[1] - FC.depth[0]);
     const rows = [[x0, x0 + d1, 19, 23]];
     if (fhash(i, sd * 29) < 0.75) rows.push([x0 + d1 + FC.rain, x0 + d1 + FC.rain + d2, 31, 37]);
     return rows.map(([n0, n1, r0, r1]) => {
       const crop = frucht(key, fhash(i, sd * r0));
-      return { d0: n0, d1: n1, key, crop, along: fhash(i, sd * r1) >= CROPS[crop].quer, hinten: n0 > x0 };
+      return { d0: n0, d1: n1, key, hoehe, crop, along: fhash(i, sd * r1) >= CROPS[crop].quer, hinten: n0 > x0 };
     });
   }
 
@@ -960,7 +960,7 @@ export class Scenery {
           q++;
         });
         // (Weiden: ohne Gatter, zur Autobahn führt keins, und mit Bäumen so groß wie im Wald daneben)
-        bestelle(f, C, a, b, (art, d, s, rot, mass, rgb, y) => put(art, f.side * d, s, rot, mass, rgb, y), { weit: FC.weit, wuchs: WUCHS, tor: false, bunt: f.wiese && this.umgebung((f.s0 + f.s1) / 2, f.side).gegend.bunt });
+        bestelle(f, C, a, b, (art, d, s, rot, mass, rgb, y) => put(art, f.side * d, s, rot, mass, rgb, y), { weit: FC.weit, wuchs: WUCHS, tor: false, laub: f.wiese && this.umgebung((f.s0 + f.s1) / 2, f.side).gegend.laub });
       }
     }
     geo.setDrawRange(0, q * 6);

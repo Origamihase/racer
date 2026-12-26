@@ -5,7 +5,7 @@
 // Welche Bäume in der Welt stehen, ändert nie, was im Stream geschieht.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { birkeHerbst, bucheHerbst } from './herbstlaub.js';
+import { birkeHerbst, bucheHerbst, WINTER } from './herbstlaub.js';
 import { windGeo } from '../wind.js';
 import { neuePflanze } from '../kit/baeume.js';
 import { ARTEN, baumart } from '../kit/baumarten.js';
@@ -21,11 +21,13 @@ import { colorize } from '../../models/loft.js';
 import { ART, dahinter } from './bestand.js';
 import { ohneWurf } from '../../util.js';
 
-const LAUB = { bucheHerbst, birkeHerbst };
-export const HERBST = Object.keys(LAUB);
+const LAUB = { bucheHerbst, birkeHerbst, ...WINTER };
+export const JAHRESFORMEN = Object.keys(LAUB);
+// Stammfuß und Zahl der Plätze ändern sich beim Laubwechsel nicht.
+export const grundform = (name) => name.replace(/(Herbst|Winter)$/, '');
 const ALTE = ['conifer', 'decid', 'bush'];
 /** Alles, was sich im Wind wiegt (wind.js); Steine, Stümpfe und Holzstöße nicht. */
-export const PFLANZEN = [...ALTE, 'fern', ...HERBST, ...ARTEN, ...WIEGT, ...FLURSACHEN.filter((n) => !STARR.has(n))];
+export const PFLANZEN = [...ALTE, 'fern', ...JAHRESFORMEN, ...ARTEN, ...WIEGT, ...FLURSACHEN.filter((n) => !STARR.has(n))];
 /** Die Herden der Weiden (weide.js); ihr Stoff ist der Plüsch der Menschen und der Rehe (tierStoff). */
 export const TIERE = Object.keys(HERDEN);
 /** Was auf Äckern, Wiesen und Weiden steht und kein Baum ist. */
@@ -33,7 +35,7 @@ export const FLUR = new Set([...FLURSACHEN, ...WEIDESACHEN, ...TIERE]);
 /** Häuser, Scheunen und Kirchen der Dörfer (dorf.js); ihr Stoff ist kit/dorfstoff.js. */
 export const DORF = Object.keys(BAUTEN);
 /** Alle Namen, die pflanzGeo kennt. */
-export const WALD = [...ALTE, 'fern', ...HERBST, ...ARTEN, ...SACHEN, ...FLUR, ...DORF];
+export const WALD = [...ALTE, 'fern', ...JAHRESFORMEN, ...ARTEN, ...SACHEN, ...FLUR, ...DORF];
 /**
  * Was so niedrig oder so licht ist, dass man seinen Schatten nicht vermisst. Auch die Zäune aus Draht und Latten: Ihre
  * Schatten wären in der Ferne schmaler als ein Bildpunkt und flimmerten.
@@ -86,9 +88,12 @@ export function pflanzGeo(name) {
     g = ohneWurf(() => {
       if (ALTE.includes(name)) return windGeo(neuePflanze(name));
       if (name === 'fern') return windGeo(fernGeo(), { weich: true });
-      if (HERBST.includes(name)) {
-        const f = LAUB[name];
-        return windGeo(formen(f(1), f(2), f(3), f(0), f === bucheHerbst ? bucheHerbst(1, true) : null));
+      if (JAHRESFORMEN.includes(name)) {
+        const f = LAUB[name], mitte = f(2);
+        // Kahle Bäume werfen den Schatten ihrer Hauptäste. Die feinen Spitzen sind kleiner als
+        // ein Bildpunkt der Schattenkarte. Dieselbe Mittelform bleibt über die ganze Fahrt aktiv.
+        const schatten = WINTER[name] ? mitte : f === bucheHerbst ? bucheHerbst(1, true) : null;
+        return windGeo(formen(f(1), mitte, f(3), f(0), schatten));
       }
       if (ARTEN.includes(name)) return windGeo(baumart(name));
       if (FLURSACHEN.includes(name)) return STARR.has(name) ? flursache(name) : windGeo(flursache(name));
@@ -110,7 +115,7 @@ export function pflanzGeo(name) {
 // kosten. SICHT sagt, wie oft eine Pflanze in jeder Form gezeichnet wird, im Verhältnis zueinander und gemessen auf
 // echten Fahrten (Autobahn: tools/reihen-test.mjs, von den Pflanzen am Rand 16 % nah, 30 % mittel, 42 % fern und 55 %
 // noch einmal fern in der weiten Schattenkarte, 22 % in der der Sonne; Landstraße: Halte der Welt-Probe). Die
-// Schattenkarte der Sonne zeichnet auch hinter dem Wagen die Nahform (bei der Herbstbuche mit einfachem Stamm). Ohne sie
+// Schattenkarte der Sonne zeichnet auch hinter dem Wagen die Nahform (im Winter die Mittelform, im Winter die Mittelform, bei der Herbstbuche mit einfachem Stamm). Ohne sie
 // kosteten die neuen Wälder ein Viertel mehr als die alten. Die fünfte Zahl ist der Aufschlag der feinsten Form ganz nah,
 // die es vorher nicht gab.
 const SOLL = { land: [38600, 15000, 6100, 37600, 0], autobahn: [30100, 14100, 6600, 30100, 0] };

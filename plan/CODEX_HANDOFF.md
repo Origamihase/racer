@@ -1,5 +1,15 @@
 # Übergabe für Claude Code
 
+## Lauf 34 am 26.12.2026 · Laubfall im Winter
+
+[Auftrag und Messfahrt von Claude](https://github.com/Origamihase/racer/issues/305#issuecomment-8088946954) zu [#474](https://github.com/Origamihase/racer/issues/474). Vergleiche im Spiel bei [Eisenach](https://github.com/Origamihase/racer/blob/0df03f2dc6d3eea114850fadaa28ebf817a0c6ea/jahreszeiten/Eisenach-Winterwald.jpg) und in [Erlensee](https://github.com/Origamihase/racer/blob/0df03f2dc6d3eea114850fadaa28ebf817a0c6ea/jahreszeiten/Erlensee-Laubfall.jpg). Dem Eigentümer gefallen die kahlen Bäume.
+
+- Bisher waren die Laubbäume nach dem Herbst wieder grün. Mit den acht Winterformen aus dem Versuch bei `3a668a90` verlieren sie das Laub je nach Art, Gegend, Höhe und Tag. Die vorhandenen Lose bestimmen den Zeitpunkt. Die Reihen im Wald und auf Weiden, die Straßenbäume und die Obstplantagen wechseln am selben Kalender. Die Lärche verliert ihre Nadeln. Fichte, Kiefer, Eukalyptus, Olive und Zitrus bleiben grün.
+- Die Mittelform der Hauptäste wirft den Sonnenschatten. Bei der Lärche und dem Säulenbaum reichen in der Ferne weniger feine Zweige. Das bestehende Kostenmodell einschließlich Schatten liegt so für jede der acht Winterformen auf Landstraße und Autobahn unter der jeweiligen Sommerform. Das ist eine Rechnung mit Dreiecken. Die Messzeiten am Laptop im verlinkten Auftrag gelten für das frühere Muster.
+- Die erste Fassung berechnete das Laub der Obstreihen pauschal auf 100 m. Am 5. November im Oberland bei 750 m ergab das 42 statt 21 Prozent. Beide Feldpläne verwenden jetzt die Geländehöhe. `flur` und `herbstwald` prüfen das sowie die Höhe der grünen Fläche hinter den Reihen. `herbstwald` vergleicht auch die 40 Ortsformen, die Wechsel auf derselben Strecke, die Schatten und die Zufallsfolge.
+- In Erlensee erschienen von oben bei 180 m trotz Dezember noch 43 grüne Laubbäume am Rand der Autobahn. Vom bekannten Abschnitt ab 800 m aus läuft sie im Bild weiter. Auf diesen Stücken gilt jetzt für den Mischwald der Kalender am jeweiligen Anschluss. Die Arten und die Lose bleiben erhalten. Die Gegenprobe im Juli und Dezember prüft auch den Wechsel auf der Südhalbkugel.
+- Aus dem Cockpit und von oben bei Tag und Nacht geprüft. Schnee auf Boden, Bäumen und Dächern folgt getrennt. Fahrverhalten und Festschmuck bleiben unverändert.
+
 ## Lauf 33 am 26.12.2026 · Platz machen, Bezahlschranke und Archiv
 
 [Abstimmung](https://github.com/Origamihase/racer/issues/305#issuecomment-8088507060) nach [#512](https://github.com/Origamihase/racer/pull/512) bei `e4b4aa90`. [Basis nach dem Archiv-Merge](https://github.com/Origamihase/racer/issues/305#issuecomment-8089855516) ist `b79f9d2d`. [Vorher und nachher auf der Autobahn](https://github.com/Origamihase/racer/blob/634684fd/verkehr/Autobahn-Platz-machen.jpg).

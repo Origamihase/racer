@@ -28,8 +28,8 @@ import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
 import { Fangboden } from './fangboden.js';
 import { PropSet, PROP, addProp, fieldCrops, baum, strauch, forestSide, openSide, fieldSide, dorfSeite, meadowSide } from './forest.js';
-import { BESTAENDE, vorhang, waldAmTag } from './bestand.js';
-import { alleeVon, bestaende, bestandBei, gegendBei } from './gegend.js';
+import { BESTAENDE, tagesform, vorhang, waldAmTag } from './bestand.js';
+import { GEGENDEN, alleeVon, bestaende, bestandBei, gegendBei } from './gegend.js';
 import { Saum } from './saum.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
@@ -680,8 +680,10 @@ export class XxlWorld {
         const X = {};
         crossSection(sec, prev, next, s1, X);
         const x = X.aL - KERB.w - 1.6;
-        if (kind === 'tree') addProp(out, PROP.decid, x, s1, 1.15, 1.2, 1.15, rnd() * 6.3, 0xffffff);
-        else addProp(out, PROP.bench, x - 0.3, s1, 1, 1, 1, -Math.PI / 2, 0xffffff);
+        if (kind === 'tree') {
+          const los = rnd();
+          addProp(out, PROP[tagesform('laub', gegend(s1), los)], x, s1, 1.15, 1.2, 1.15, los * 6.3, 0xffffff);
+        } else addProp(out, PROP.bench, x - 0.3, s1, 1, 1, 1, -Math.PI / 2, 0xffffff);
       }
     }
     // Landschaft der Karte neben der Straße (landcover.js): Wald, Dorf, Acker, Wiese je Seite, wie das Navi sie zeigt
@@ -786,7 +788,7 @@ export class XxlWorld {
     }
     return undefined;
   }
-  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend, key, ort } (bestand.js, gegend.js), null: noch nicht geplant. */
+  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend, key, ort } (bestand.js, gegend.js), null: ohne Ansicht oder Standort. */
   sceneryBestand(s, side) {
     const v = this.view;
     if (!v) return null;
@@ -797,7 +799,16 @@ export class XxlWorld {
       const ort = gegendBei(base, s - base.s0);
       return { wald: BESTAENDE[wald], gegend: waldAmTag(this.towns?.kalender, gegend, ort.h), key: gegend, ort };
     }
-    return null;
+    // Vor der ersten Auffahrt und hinter der letzten Ausfahrt läuft die Autobahn
+    // im Bild weiter. Der Mischwald dort behält seine Arten und die Lose, bekommt
+    // aber Höhe und Jahreszeit vom Ende der Strecke, das man gerade sieht.
+    if (!v.secs.length || !this.towns?.kalender) return null;
+    const davor = s < v.secs[0].s0;
+    const ende = davor ? v.secs[0] : v.secs[v.secs.length - 1];
+    const base = ende.orig || ende;
+    const ort = gegendBei(base, (davor ? ende.s0 : ende.s1) - base.s0);
+    const gegend = waldAmTag(this.towns.kalender, ort.key, ort.h, GEGENDEN.mitte);
+    return { wald: BESTAENDE.mischwald, gegend, key: 'mitte', ort };
   }
 
   /** Das Dorf neben der gezeichneten Autobahn bei s (dorf.js): { key, form, wand, kirchen: Stellen der Fahrt } oder null. */

@@ -164,7 +164,7 @@ console.log('3. Strecken');
   const ist = new Map();
   const fremd = [];
   const folge = { gleich: 0, n: 0 };
-  let felderZahl = 0;
+  let felderZahl = 0, hoehenfehler = 0;
   let anders = 0;
   for (const sec of strecken) {
     const F = fieldsOf(sec).filter((f) => !f.wiese); // (die Wiesen dazwischen: weide-test)
@@ -183,7 +183,8 @@ console.log('3. Strecken');
     }
     for (const f of F) {
       felderZahl++;
-      const { key } = gegendBei(sec, f.s0 + 30 - sec.s0);
+      const { key, h } = gegendBei(sec, f.s0 + 30 - sec.s0);
+      if (f.hoehe !== h) hoehenfehler++;
       const A = felder(key);
       const n = CROPS[f.crop].name;
       if (!A[n]) fremd.push(`${n} in ${key}`);
@@ -191,6 +192,7 @@ console.log('3. Strecken');
       for (const m in A) soll.set(m, (soll.get(m) || 0) + A[m]);
     }
   }
+  ok(felderZahl && !hoehenfehler, `Höhe der Felder aus dem Geländeraster für die Obstreihen (abweichend: ${hoehenfehler})`);
   ok(!fremd.length && !anders, `${strecken.length} Landstraßen mit ${felderZahl} Feldern, auf jedem wächst etwas aus seiner Gegend, in jeder Fahrt dasselbe (falsch: ${kurz(fremd)}; ${anders} Abweichungen)`);
   // Streuung einer Zählung: höchstens dreimal ihre Wurzel daneben (und ein Feld)
   const weg = [...soll].filter(([n, v]) => Math.abs((ist.get(n) || 0) - v) > 3 * Math.sqrt(v) + 1).map(([n, v]) => `${n} ${ist.get(n) || 0} statt ${v.toFixed(0)}`);
@@ -436,6 +438,9 @@ console.log('7. Autobahn');
 function pruefeAutobahn() {
   const sc = new Scenery(new THREE.Group());
   sc.kinds = () => ['feld', 'feld'];
+  sc.bestand = () => ({ key: 'oberland', ort: { h: 750 } });
+  const acker = sc.planFields(7);
+  ok(acker.length && acker.every(([, , , , f]) => f.hoehe === 750), 'Auch am Autobahnrand erreicht die Höhe den Feldplan');
   let key = 'mitte';
   sc.bestand = () => ({ wald: BESTAENDE.mischwald, gegend: GEGENDEN[key] ?? GEGENDEN.mitte, key });
   const M = new THREE.Matrix4();

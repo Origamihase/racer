@@ -306,10 +306,10 @@ const STREUOBST = { obst: 9, laub: 1 };
  * rand(s): so weit liegt der Rand der Straße an der Stelle s von ihrer Mitte weg (der Zaun folgt ihm) · weit: Anteil der
  * Tiefe, in der Kleines liegt (Autobahn: weniger) · wuchs: Maßstab der Bäume · tor: ein Gatter zur Straße
  */
-export function beweide(f, C, a, b, put, { weit = 1, rand = () => 0, wuchs = 1, tor = true, bunt } = {}) {
+export function beweide(f, C, a, b, put, { weit = 1, rand = () => 0, wuchs = 1, tor = true, laub } = {}) {
   if (C.leer) return;
   const { side, d0, d1, s0, s1 } = f;
-  const g = bunt ? { ...GEGENDEN[f.key], bunt } : GEGENDEN[f.key];
+  const g = laub ? { ...GEGENDEN[f.key], laub } : GEGENDEN[f.key];
   const rnd = mulberry32((f.nr + Math.round((s0 - (f.saat ?? s0)) * 7)) >>> 0);
   const [L, T] = [s1 - s0, d1 - d0];
   const ZUR_STRASSE = side < 0 ? 0 : Math.PI;
