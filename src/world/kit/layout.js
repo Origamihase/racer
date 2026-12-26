@@ -465,6 +465,8 @@ export function fanSpot(plan, ext) {
   // (gesucht wird nur auf dem Platz: Was nicht dorthin reicht, steht nie im Weg)
   const hof = [x0, STREET.curbR + sq.d1, -sq.u1, -sq.u0];
   const solid = plan.items.filter((it) => it.fp && it.fp.h > FAN_CLEAR && !/^(pavement|plaza)/.test(it.name)).map((it) => aabb(it.fp)).filter((a) => touches(a, hof));
+  // Die Fanreihe bleibt auch dann am selben Platz, wenn das Café die Terrasse räumt.
+  if (plan.terrasse) solid.push(aabb(plan.terrasse.tisch.fp));
   const home = [x0 + 2.2, sq.u1 - 4.5];
   let best = null;
   let bestD = Infinity;
@@ -2145,6 +2147,11 @@ export function* planOrt(place, opts = {}) {
   if (andenken && plan.items.includes(andenken)) {
     andenken.name = opts.andenken;
     plan.andenken = andenken.name;
+  }
+  // Erst nach der Platzplanung einräumen, damit Laden, Parklücke und Nachbarhäuser bleiben.
+  if (opts.aussencafe === false) {
+    const i = plan.items.findIndex((it) => it.name === 'cafeSet');
+    if (i >= 0) plan.terrasse = { i, tisch: plan.items.splice(i, 1)[0] };
   }
   plan.layout = townLayout(plan, infoRest);
   return plan;

@@ -381,7 +381,15 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     leute.push({ art, x, y: top, u, yaw, tut, ...o });
     return leute[leute.length - 1];
   };
-  const fest = [...hindernisse(plan, infoOf), ...platz];
+  // Auch leer bleibt die Terrasse für die Wege reserviert. Die Auswahl der beiden Gäste
+  // verbraucht einen Zufallswert. Ohne ihn ändern sich die übrigen Passanten und ihre Wege.
+  let sitzplan = plan;
+  if (plan.terrasse) {
+    const items = plan.items.slice();
+    items.splice(plan.terrasse.i, 0, plan.terrasse.tisch);
+    sitzplan = { items, gehweg: plan.gehweg };
+  }
+  const fest = [...hindernisse(sitzplan, infoOf), ...platz];
   const markt = plan.markt ?? null;
   // Weihnachtsmarkt, oder nur ein Laden an der Parklücke (platzladen-plan.js)?
   const advent = !!markt && !markt.laden;
@@ -418,7 +426,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     return true;
   };
   const SITZT = spaet ? ['mann', 'frau', 'fan'] : ['oma', 'opa', 'frau', 'mann', 'frau2', 'fan'];
-  for (const it of plan.items) {
+  for (const it of sitzplan.items) {
     if (it.name === 'bench' || it.name === 'benchSofa' || it.name === 'benchPark') {
       if (r() > los.bank * teil) continue;
       const c = Math.cos(it.ry);
@@ -427,6 +435,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       for (const q of zwei ? [-0.42, 0.42] : [r() < 0.5 ? -0.4 : 0.4]) setzen(it.x + q * c, -it.z + q * s, it.ry, SITZT, it.y + 0.03);
     } else if (it.name === 'cafeSet' && !spaet) {
       const arten = nimm(r, [['frau', 'frau2'], ['mann', 'frau'], ['opa', 'oma'], ['fan', 'fan2']]);
+      if (it === plan.terrasse?.tisch) continue;
       for (const [k, sx] of [-1, 1].entries()) {
         const [x, u] = [it.x + sx * 0.68 * Math.cos(it.ry), -it.z + sx * 0.68 * Math.sin(it.ry)];
         dazu(arten[k], x, u, it.ry - (sx * Math.PI) / 2, 'sitzt', { y: it.y + 0.025, mit: { gruppe: `cafe${it.z}`, laut: k, blick: 0 } });

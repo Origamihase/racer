@@ -231,7 +231,8 @@ const BLUEMCHEN = new Map(); // Stück → Orte seiner Blüten [x, z]
     const frueh = plan('fruehling');
     const blumen = (items) => items.filter((it) => /^lawn:r?[123]$/.test(it.name)).length;
     ok(blumen(frueh) > 0, name + ' ohne Rasenblüte im Frühjahr');
-    const lage = (items) => items.map(({ name, x, y, z, ry }) => [name.replace(/^lawn(:r)?:?[123]$/, 'lawn$1'), x, y, z, ry]);
+    // Der Cafétisch wird bei Kälte abgeräumt. Seinen Platz und seine Gäste prüft aussencafe.
+    const lage = (items) => items.filter((it) => it.name !== 'cafeSet').map(({ name, x, y, z, ry }) => [name.replace(/^lawn(:r)?:?[123]$/, 'lawn$1'), x, y, z, ry]);
     for (const wahl of ['datum', 'winter', 'sommer', 'herbst']) {
       const dann = plan(wahl);
       const mitBlumen = immergruen || wahl === 'sommer';
