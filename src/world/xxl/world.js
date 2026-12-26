@@ -786,7 +786,7 @@ export class XxlWorld {
     }
     return undefined;
   }
-  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend, key } (bestand.js, gegend.js), null: noch nicht geplant. */
+  /** Waldbestand und Gegend neben der gezeichneten Autobahn: { wald, gegend, key, ort } (bestand.js, gegend.js), null: noch nicht geplant. */
   sceneryBestand(s, side) {
     const v = this.view;
     if (!v) return null;
@@ -794,7 +794,8 @@ export class XxlWorld {
       if (s < c.s0 || s >= c.s1) continue;
       const base = c.orig || c;
       const [, , wald, gegend] = bestandBei(base, s - base.s0, side);
-      return { wald: BESTAENDE[wald], gegend: waldAmTag(this.towns?.kalender, gegend, gegendBei(base, s - base.s0).h), key: gegend };
+      const ort = gegendBei(base, s - base.s0);
+      return { wald: BESTAENDE[wald], gegend: waldAmTag(this.towns?.kalender, gegend, ort.h), key: gegend, ort };
     }
     return null;
   }

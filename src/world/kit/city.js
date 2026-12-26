@@ -4,8 +4,7 @@
 // buildRest() eine ganze Rastanlage.
 import * as THREE from 'three';
 import { cityCore, compose, composeRaten, geoRaten, huelle, release, Bau, stumm, vorrechnen } from './citycore.js';
-import { heute } from '../../game/festzeit.js';
-import { isWinter } from '../../game/zustand.js';
+import { beetzeit, winterbeet } from './winterblumen.js';
 import { createTownKit } from './town.js';
 import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
@@ -33,9 +32,6 @@ const FEHLT = new Error('Baustein fehlt noch');
 
 // Ein Ort wird in Stücke von 100 m Straße verschmolzen: wenige Draw Calls, und was hinter der Kamera liegt, fällt weg
 const CHUNK = 100;
-const wintertag = () => heute() !== null && isWinter(heute());
-// Auch für die eigene Verkehrsinsel des Brunnens (xxl/towns.js).
-export const winterbeet = (grad) => grad <= 5 && wintertag();
 // Ab dieser Entfernung zeigt ein Stück die sparsamen Fernfassungen
 const FAR_AT = 260;
 // Bausteine, deren Schild bleibt, wie es ist: An der Zuckerwatte-Bude hängt das Schild eines Cafés, sie ist aber keines
@@ -176,7 +172,7 @@ export function createCityKit(F, { bend = null } = {}) {
    * Zu einem Baustein, dessen nahe Fassung ein Plan eben gebaut hat, gleich das Übrige, in Teilen: die Fernfassung (stumm,
    * ihre Würfe zieht der erste Abruf im Ortsstück nach) und was beide zum Verschmelzen brauchen (citycore.js vorrechnen).
    */
-  function* vorrat(name) {
+  function* vorrat(name, lat) {
     const k = kitOf(name);
     yield;
     const nah = stumm(() => k.geo(name));
@@ -184,7 +180,7 @@ export function createCityKit(F, { bend = null } = {}) {
     const fern = stumm(() => k.geo(name, true));
     yield;
     yield* vorrechnen(fern);
-    if (wintertag()) {
+    if (beetzeit(lat)) {
       if (nah.bepflanzt) {
         yield;
         yield* vorrechnen(stumm(() => k.geo(name, false, true)));
@@ -350,7 +346,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const gen = planOrt(place, { formOf, ...opts, infoOf, stumm, has: (n) => owner.has(n), landmarks: opts.landmarks ?? landmarkFor(place) });
       for (;;) {
         const r = gen.next();
-        while (neu.length) yield* vorrat(neu.shift());
+        while (neu.length) yield* vorrat(neu.shift(), place.lat);
         if (r.done) return r.value;
         yield;
       }
@@ -391,7 +387,7 @@ export function createCityKit(F, { bend = null } = {}) {
     /** Der Ort zu plan in root (buildTown), in Teilen. */
     *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17, uhr = 840 } = {}) {
       root.name = 'Ort ' + plan.place.name;
-      const winter = winterbeet(grad);
+      const winter = winterbeet(grad, plan.place.lat);
       // je Stück ein Auftrag; was in Teilen geht, gibt einen Generator zurück (root.stueck)
       const farJobs = [];
       const nearJobs = [];

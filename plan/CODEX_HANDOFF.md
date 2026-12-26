@@ -1,5 +1,17 @@
 # Übergabe für Claude Code
 
+## Lauf 31 am 26.12.2026 · Blumenkästen und Beete
+
+[Schritt 6 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362) nach [#509](https://github.com/Origamihase/racer/pull/509) bei `3d392481`. [Dieselbe Brücke bei −4 und 25 °C](https://github.com/Origamihase/racer/blob/5b834043c7960cbb8684e1b95631335ef1d537a5/bruecke/Nordhessen-Geranien.jpg).
+
+- Im März und November blieben selbst bei Frost die Sommerblumen im Ort. Jetzt verwenden die bepflanzten Bausteine und die Brunneninsel vom Herbst bis zum Frühling bei höchstens 5 °C die vorhandenen Christrosen und Beeren. Maßgeblich sind der Tag der Spielwelt und die Halbkugel. Die Vorschau beim Aufbau und das fertige Bild verwenden dieselbe Regel.
+- Auf der Autobahn blühten die Geranien bei −4 °C. Alle vier Kästen schwebten 3,5 cm vor dem Geländer. Die Rückwand reicht nun bis an den Holm. Beim Aufstellen der Brücke entscheidet das Wetter dort, ob das Spiel die letzten Dreiecke mit den Geranien zeichnet. Der Rest der Brücke und ihre Zahl von Zeichenaufrufen bleiben gleich.
+- `winterblumen` prüft unter anderem die Grenze 5/6 °C, Kapstadt, März und November in Aldenhoven, die Wiederverwendung einer Brücke und den Kontakt der Kästen zum Holm. Ein kühler Sommertag bleibt Sommer, etwa in Davos am 1. Juni 2026 bei 3 °C mit Wetterkeim 2. Die alten Fassungen scheiterten getrennt an der Herbstprobe, an der kalten Brücke und am Abstand zum Holm.
+- Im gebauten Spiel ab Erlensee Richtung Petersberg mit Keim 17 bei 38.321 m am Tag und bei Nacht aus dem Wagen und von oben verglichen. Die Kästen bleiben im Kalten leer. Bei 25 °C blühen die Geranien. Flächenprobe mit dem Ablauf von `tools/leistung.mjs --flaeche` an zwölf Stellen. Gegenüber #509 in 48 von 48 Bildern gleich viele Dreiecke und Zeichenaufrufe.
+- Build, ESLint und 26 betroffene Prüfstände grün. Die örtliche Rüttel-Probe für `winterblumen` bestand mit den Verschiebungen 1 bis 3 und anschließend in 1.508 Läufen über sieben Abschnitte.
+
+Die neun Hausarten der Dörfer an der freien Strecke haben einen eigenen Baukasten. Dafür läuft eine [getrennte Prüfung](https://github.com/Origamihase/racer/issues/305#issuecomment-8086927182).
+
 ## Lauf 30 am 26.12.2026 · Die Gäste auf dem Weihnachtsmarkt
 
 [Schritt 6 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362) auf [#508](https://github.com/Origamihase/racer/pull/508) bei `2ec7129d`. [Berlin vom Wagen und am Stehtisch bei Tag und bei Nacht](https://github.com/Origamihase/racer/blob/3d8f57efebdd0575b6421740a7fb6656487fa3e0/markt/Berlin-Marktgaeste.jpg).

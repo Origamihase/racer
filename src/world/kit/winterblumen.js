@@ -1,6 +1,14 @@
 // Pflanzungen am Straßenrand und an den Häusern. Für den kalten Ort entsteht ein eigener Baustein.
 // Blattform, Lage und Größe stammen aus der Sommerfassung, ohne zusätzliche Würfe.
 
+import { heute } from '../../game/festzeit.js';
+import { jahreszeit } from '../jahreszeit.js';
+
+// Auch im kalten Frühjahr und Herbst. Auf der Südhalbkugel ist im Januar Sommer.
+// Die Überführungen bringen ihren eigenen Kalender mit.
+export const beetzeit = (lat, datum = heute()) => datum != null && jahreszeit(datum, lat) !== 'sommer';
+export const winterbeet = (grad, lat, datum) => grad <= 5 && beetzeit(lat, datum);
+
 const CHRISTROSE = 0xfffcf1;
 const BEERE = 0xc32232;
 
