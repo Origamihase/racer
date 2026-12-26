@@ -80,10 +80,17 @@ const ortsplan = (sec) => townPlan(city, sec, 'winter');
 
 const wette = (nr) => KG_WETTEN.find((w) => w.nr === nr);
 // (drueckt: startet und zieht jede halbe Sekunde einmal; eilig: … vom ersten Bild an fünfmal in der Sekunde)
-const kaugummi = (w, { drueckt = false, eilig = false, gewinnt = null } = {}) => ({
+const kaugummi = (w, { drueckt = false, eilig = false, gewinnt = null, lang = false } = {}) => ({
   start: (g) => {
     g.money = 100;
     g.kaugummi.wettenFor = () => [w];
+    if (lang) {
+      // Wie in einer späteren Runde: noch fünf Karten vom ersten Stapel. Schnellster Chat,
+      // keine Endmeldung der Stimme, niemand tippt. Der Chat muss die ganze Frist überbrücken.
+      g.kaugummi.chatRnd = () => 0;
+      for (let i = 0; i < KG_TEXT.los.length - 5; i++) g.kaugummi.pick(KG_TEXT.los);
+      g.kaugummi.rede.angebotDurch = () => false;
+    }
     const R = g.kaugummi.start(automat);
     if (gewinnt !== null) R.folge = Array.from({ length: 20 }, (_, i) => [gewinnt && i % 2 === 0 ? 'weiss' : 'blau']);
     return R;
@@ -108,6 +115,7 @@ const SZENEN = {
   'Automaten-TV, Wette gewonnen': kaugummi(wette(4), { drueckt: true, gewinnt: true }),
   'Automaten-TV, Wette verloren': kaugummi(wette(4), { drueckt: true, gewinnt: false }),
   'Automaten-TV, niemand drückt': kaugummi(wette(4)),
+  'Automaten-TV, volle Frist mit angebrochenem Stapel': kaugummi(wette(4), { lang: true, gewinnt: false }),
   'Automaten-TV, eine einzige Ziehung': kaugummi(wette(1)),
   // (Codex, 24.12.2026: Nach gut zwei Sekunden war alles entschieden, und danach kam noch „Ganz schnell Automatenrunde!“)
   'Automaten-TV, eine Ziehung, so schnell es geht': kaugummi(wette(1), { eilig: true }),

@@ -34,8 +34,10 @@ export const KG = {
 /**
  * So fiebert der Chat in der Runde mit (Sekunden): ab – nach dem Auftakt die erste Zeile, alle – so oft kommt eine bis zum
  * Ausgang, weiter – so oft eine aus KG_TEXT.weiter, wenn um mehr als eine Ziehung gewettet wird.
+ * Vor der ersten Ziehung bleiben nach vier Auftaktzeilen sieben weitere für bis zu 18,8 s
+ * (KG.aus + KG.angebotMax − ab). Mit mindestens 2,8 s Abstand reichen sie auch ohne Antwort.
  */
-export const MITFIEBERN = { ab: 4.5, alle: [2, 3.4], weiter: 0.35 };
+export const MITFIEBERN = { ab: 4.5, angebot: [2.8, 3.4], alle: [2, 3.4], weiter: 0.35 };
 
 /**
  * Automaten-TV (der Besitzer, 08.12.2026, Idee 14 aus dem Wissensarchiv): In Graz am 14.09.2017 steht Adam vor einem
@@ -397,7 +399,7 @@ export class Kaugummi {
     // zum Ausgang: Wer sehr schnell zieht, ist nach gut zwei Sekunden fertig)
     const offen = () => this.run === R && !R.ergebnis;
     if (!tv) this.jubel(KG_TEXT.ruf, 1, 0.4, 0.7, offen);
-    this.jubel(KG_TEXT.los, tv ? 3 : 4, 0.8, 3.8, offen);
+    R.beitraege = this.jubel(KG_TEXT.los, tv ? 3 : 4, 0.8, 3.8, offen);
     this.rede.beginnt(R, tv);
     // (die Tafel sagt, wie die Wette steht; eine Spontan-Wette in der Jobliste ruht so lange)
     g.ui.wette(null);
@@ -563,10 +565,18 @@ export class Kaugummi {
     const R = this.run;
     const g = this.g;
     if (!R || g.t < R.chatT || (R.phase !== 'angebot' && R.phase !== 'ziehen')) return;
-    const [von, bis] = MITFIEBERN.alle;
+    const wartet = R.phase === 'angebot';
+    const [von, bis] = wartet ? MITFIEBERN.angebot : MITFIEBERN.alle;
     R.chatT = g.t + von + (bis - von) * this.chatRnd();
-    const weiter = R.w.n - R.z.n > 1 && this.chatRnd() < MITFIEBERN.weiter;
-    this.say(this.pick(R.phase === 'angebot' ? KG_TEXT.los : weiter ? KG_TEXT.weiter : KG_TEXT.zieht));
+    // Ein Stapel kann mitten in der Runde neu gemischt werden. Auch dann die Zeilen
+    // vom Auftakt und die bisherigen Zwischenrufe dieser Runde überspringen.
+    const neu = (text) => !R.beitraege.has(text);
+    const weiter = !wartet && R.w.n - R.z.n > 1 && this.chatRnd() < MITFIEBERN.weiter;
+    const text = (weiter && this.pick(KG_TEXT.weiter, neu)) || this.pick(wartet ? KG_TEXT.los : KG_TEXT.zieht, neu);
+    if (text) {
+      R.beitraege.add(text);
+      this.say(text);
+    }
   }
 
   /**
@@ -574,12 +584,13 @@ export class Kaugummi {
    * gilt(): Passt die Zeile noch, wenn sie dran ist? Sonst schreibt sie niemand.
    */
   jubel(liste, n, von, bis, gilt = () => true) {
-    const zeilen = [];
+    const zeilen = new Set();
     for (const t of verteilt(this.chatRnd, n, von, bis)) {
-      const text = this.pick(liste, (l) => !zeilen.includes(l));
-      zeilen.push(text);
+      const text = this.pick(liste, (l) => !zeilen.has(l));
+      zeilen.add(text);
       this.g.later(t, () => gilt() && this.say(text));
     }
+    return zeilen;
   }
 
   /** Mini Adam ist wieder eingestiegen: Der Wagen darf weiter. */
