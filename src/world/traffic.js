@@ -2467,9 +2467,11 @@ export class Traffic {
     // (wer weiter vorausschaut, als die Baustelle lang ist, sieht noch ihre Gasse: Dahinter wäre die Spur wieder offen)
     const zu = (spur, s) => ROAD.laneCenter(spur) - c.w / 2 - 0.4 < bauLeftLogical(Math.min(s - W.s0, BAU_LEN - BAU.out));
     this.einordnen(R, c, (s) => zu(c.lane, s));
-    // Von ganz links muss er zweimal wechseln. Schon beim ersten Wechsel für das
-    // Ende der Zielspur bremsen, aber im Kriechen weiter zur Seite rollen können.
-    if (c.change?.to === 1 && c.speed > AUS.kriech && zu(1, haltepunkt(c))) c.closed = true;
+    // Beide linken Spuren enden. Auch wer beim Aufbau gerade zum Überholen
+    // ausschert, muss schon für das Ende seiner Zielspur bremsen. Im Kriechen
+    // darf er weiter zur Seite rollen.
+    const ziel = c.change?.to;
+    if (ziel < 2 && c.speed > AUS.kriech && zu(ziel, haltepunkt(c))) c.closed = true;
   }
 
   startChange(c, to) {
