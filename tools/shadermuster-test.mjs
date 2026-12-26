@@ -135,6 +135,7 @@ const { makeWorld } = await import('./lib/xxlwelt.mjs');
 const welt = makeWorld();
 welt.start();
 welt.step(200, 30);
+welt.scenery.makeBaken(0); // Die Warnleuchte entsteht erst an der ersten Baustelle.
 const { CurveSigns } = await import('../src/world/kit/curvesigns.js');
 new CurveSigns(new THREE.Group());
 const { buildTesla } = await import('../src/models/tesla.js');

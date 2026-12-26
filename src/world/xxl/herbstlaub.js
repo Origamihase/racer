@@ -404,11 +404,10 @@ const HOLZ = {
 function winterholz(art, stufe) {
   const [basis, h, r, dick, n, haut] = HOLZ[art];
   const nadel = art === 'laerche', schmal = art === 'saeule', kopf = art === 'kopfweide', hang = art === 'weide';
-  const rund = !kopf && !schmal && !nadel;
   const S = sammler(), k = lin(PAL.rindePalme[0]);
   const aussen = mix(haut, k, [0.2, 0.32, 0.45, 0.6][stufe]);
-  const rinde = (y, t) => art === 'obst' && y < 0.89 ? lin(PAL.birch) : mix(haut, k, t * 0.34);
-  const ebenen = kopf ? [0, 0.46, 0.82, 0.91, 1] : rund ? [0, 0.19, 0.41, 0.65, 0.82, 1] : [0, 0.34, 0.64, 1];
+  const rinde = (_, t) => mix(haut, k, t * 0.34);
+  const ebenen = kopf ? [0, 0.46, 0.82, 0.91, 1] : hang ? [0, 0.19, 0.41, 0.65, 0.82, 1] : [0, 0.34, 0.64, 1];
   const sp = (stufe >= 2 && !kopf ? [0, 1] : ebenen).map(t =>
     V((kopf ? -0.05 : Math.sin(t * 7) * 0.09) * t, t ? t * (kopf ? basis + 0.28 : h) : -FOOT, 0.04 * t));
   const breite = sp.map((p, i) => kopf ? dick * [1, 0.74, 0.92, 1.22, 0][i] :
@@ -461,5 +460,62 @@ function winterholz(art, stufe) {
   }
   return S.geo();
 }
+/**
+ * Runde Winterkrone (Laubbaum und Obst): Die Spitzen der Leitäste und je zweier Seitenäste verteilen sich gleichmäßig über
+ * die Kuppel K, vom flachen untersten Ast bis zur Mitte oben.
+ */
+function rundholz(art, stufe, schatten = false) {
+  const [basis, h, r, dick, n, haut] = HOLZ[art];
+  const H = h - basis, S = sammler(), k = lin(PAL.rindePalme[0]), rand = mulberry32(2317 + n);
+  const K = { m: V(0.03, basis + H * 0.44, 0.04), R: V(r, H * 0.56, r) };
+  const aussen = mix(haut, k, [0.2, 0.32, 0.45, 0.6][stufe]);
+  const rinde = (y, t) => (art === 'obst' && y < 0.89 ? lin(PAL.birch) : mix(haut, k, t * 0.34));
+  const sp = (stufe >= 2 ? [0, 1] : [0, 0.19, 0.41, 0.65, 0.82, 1]).map((t) => V(Math.sin(t * 7) * 0.1 * t, t ? t * h * 0.94 : -FOOT, 0.05 * t));
+  ast(S, sp, sp.map((p, i) => (i === sp.length - 1 ? 0 : dick * (1 - (i ? p.y / h : 0)) * (i ? 1 : 1.14))), [7, 5, 3, 3][stufe], rinde);
+  const breit = [0.036, 0.075, 0.11, 0.15][stufe];
+  // Punkt auf der Kuppel: Richtung rundum, Sinus der Höhe, Anteil des Radius
+  const kuppel = (dreh, hoch, anteil) => {
+    const y = Math.min(0.98, hoch), w = Math.sqrt(1 - y * y);
+    return inK(K, Math.cos(dreh) * w, y, Math.sin(dreh) * w, anteil);
+  };
+  // feine Reiser am äußeren Teil eines Astes, nach allen Seiten, zur Spitze hin mehr
+  const reiser = (von, bis, zuf) => {
+    const zug = bis.clone().sub(von).normalize();
+    // Aus der Entfernung bleibt das mittlere Reis an derselben Stelle.
+    for (const j of [2, 0, 1, 3, 4]) {
+      const an = von.clone().lerp(bis, 0.42 + 0.55 * ((j + 0.7 * zuf()) / 5)), aus = nachAussen(K, an);
+      const d = zug.clone().multiplyScalar(0.75).addScaledVector(aus, 0.25).add(V(zuf() - 0.5, zuf() * 0.8 - 0.25, zuf() - 0.5).multiplyScalar(1.25)).normalize();
+      reis(S, an, an.clone().addScaledVector(d, r * (0.15 + 0.13 * zuf())), breit, aus.setY(aus.y + 0.3).normalize(), haut, aussen, 0.74 * j, RINDE);
+      if (stufe === 1) break;
+    }
+  };
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, dreh = GOLD * i + 0.3 * rand();
+    // Die Seitenäste behalten in allen Entfernungen ihre Spitzen, auch wenn feine Reiser entfallen.
+    const zuf = mulberry32(248 + i), fein = mulberry32(721 + i);
+    // (gleich viel Kuppel je Ast: Der Sinus der Höhe steigt gleichmäßig)
+    const hoch = -0.46 + 1.38 * t + 0.1 * (rand() - 0.5), quer = V(-Math.sin(dreh), 0, Math.cos(dreh));
+    const p = ansatz(sp, basis + H * 0.52 * t), q = kuppel(dreh, hoch, 0.9 + 0.12 * rand());
+    const m = p.clone().lerp(q, 0.5).addScaledVector(quer, (rand() - 0.5) * 0.2 * r);
+    m.y += (0.11 - 0.16 * t) * r; // unten erst hinauf, dann hinaus, oben umgekehrt
+    const a = dick * 0.37 * (1 - 0.5 * t), holz = stufe < 2 ? [p, m, q] : [p, q];
+    ast(S, holz, stufe < 2 ? [a, a * 0.62, 0] : [a * 1.45, 0], 3, rinde);
+    if (schatten) continue;
+    if (stufe < 2) reiser(m, q, fein);
+    for (const seite of [-1, 1]) {
+      const winkel = (0.5 + 0.25 * zuf()) / Math.max(0.55, Math.sqrt(1 - hoch * hoch));
+      const bis = kuppel(dreh + seite * winkel, hoch + 0.1 + 0.26 * zuf(), 0.86 + 0.12 * zuf());
+      if (stufe === 3 && (i % 2 || seite < 0)) continue;
+      const an = aufAst(holz, 0.44 + 0.09 * seite);
+      if (stufe === 0) { ast(S, [an, bis], [a * 0.5, 0], 3, rinde); reiser(an, bis, fein); }
+      else reis(S, an, bis, breit * 1.15, nachAussen(K, bis).setY(0.4).normalize(), haut, aussen, 0.5 * seite, RINDE);
+    }
+  }
+  return S.geo();
+}
 export const WINTER = { birkeWinter, bucheWinter };
-for (const name in HOLZ) WINTER[name + 'Winter'] = stufe => winterholz(name, stufe);
+for (const name in HOLZ) {
+  WINTER[name + 'Winter'] = name === 'decid' || name === 'obst'
+    ? (stufe, schatten) => rundholz(name, stufe, schatten)
+    : (stufe) => winterholz(name, stufe);
+}

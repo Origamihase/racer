@@ -4,9 +4,11 @@
 import { strict as assert } from 'node:assert';
 import { makeWorld } from './lib/xxlwelt.mjs';
 import { keinWuerfel } from '../src/util.js';
-import { curveTable } from '../src/curve.js';
+import { curveTable, sunUniforms } from '../src/curve.js';
 import { BAUFELD } from '../src/world/kit/palette.js';
-import { bauGasse } from '../src/world/baustelle-plan.js';
+import * as THREE from 'three';
+import { rechner } from './lib/glsl.mjs';
+import { BAU, bakenBetween, bauGasse } from '../src/world/baustelle-plan.js';
 import { Baustelle } from '../src/game/baustelle.js';
 
 const sc = makeWorld({ traffic: false, gegen: false }).scenery;
@@ -81,6 +83,88 @@ for (const c of [...BAUFELD.erde, ...BAUFELD.sohle, ...BAUFELD.kante]) {
   assert.ok(rot <= 128 && rot - gruen <= 24, 'Aushub leuchtet ziegelrot');
 }
 
+// Vom echten Netz über das Phasenattribut bis zur im Spiel verwendeten Farbrechnung.
+function warnleuchten(art) {
+  const links = [];
+  for (let k = 0; k < 8; k++) {
+    const gruppe = sc.pools.get('baken:' + k + ':' + art)[0];
+    const lichter = [];
+    gruppe.traverse(o => { if (o.isMesh && o.material === sc.mats.bakeLamp) lichter.push(o); });
+    assert.equal(lichter.length, art === 'bake' ? 1 : 0, 'nur Baken tragen Leuchten, ein Netz pro Stück');
+    if (!lichter.length) continue;
+    assert.equal(gruppe.children.length, 3);
+    const { bakePhase, position, normal, uv } = lichter[0].geometry.attributes;
+    assert.ok(bakePhase && bakePhase.count === position.count, 'Leuchten ohne Blinkphase');
+    const stellen = bakenBetween(k * 100, (k + 1) * 100);
+    const n = position.count / stellen.length;
+    assert.ok(Number.isInteger(n) && n > 0);
+    for (const [j, b] of stellen.entries()) {
+      const phase = bakePhase.getX(j * n);
+      for (let i = j * n; i < (j + 1) * n; i++) {
+        assert.equal(bakePhase.getX(i), phase);
+        const r = Math.hypot(position.getX(i) - b.x, position.getY(i) - 1.38);
+        const breite = Math.abs(normal.getZ(i)) > 0.99 ? 0.225 * Math.hypot(2 * uv.getX(i) - 1, 2 * uv.getY(i) - 1) : 0.09;
+        assert.ok(Math.abs(r - breite) < 1e-5, 'Platz für den Schein bei gleich großer Linse');
+        assert.ok(Math.abs(k * 100 - position.getZ(i) - b.u) < 0.1);
+      }
+      if (b.side < 0) links.push({ u: b.u, phase });
+      else assert.equal(phase, links.at(-1).phase, 'gegenüberliegende Baken');
+    }
+  }
+  if (art !== 'bake') return;
+  const anfang = links.filter(b => b.u < BAU.taper);
+  assert.ok(anfang.at(-1).u > 100 && anfang.at(-1).u < 200);
+  for (const [i, b] of links.entries()) {
+    if (b.u < BAU.taper) assert.ok(Math.abs(b.phase - i / anfang.length) < 1e-6, 'Lauflicht bei ' + b.u);
+    else if (i > anfang.length) assert.equal(Math.abs(b.phase - links[i - 1].phase), 0.5, 'Wechsel bei ' + b.u);
+  }
+  const muster = sc.warnlichtMuster(new THREE.PlaneGeometry(0.01, 0.01));
+  assert.equal(muster.material.customProgramCacheKey(), sc.mats.bakeLamp.customProgramCacheKey(), 'Programm schon beim Laden');
+  assert.equal(muster.geometry.attributes.bakePhase.count, muster.geometry.attributes.position.count);
+  const shader = { ...THREE.ShaderLib.basic, uniforms: {} };
+  sc.mats.bakeLamp.onBeforeCompile(shader);
+  assert.ok(shader.uniforms.uCurve && shader.uniforms.uBakenZeit && shader.vertexShader.includes('bakenPegel( bakePhase )'));
+  assert.ok(shader.vertexShader.includes('vFogDepth *= mix( 1.0, 0.5, vBake.z )'));
+  assert.equal(shader.uniforms.uBakenNacht, sunUniforms.uLampe);
+  assert.ok(shader.fragmentShader.includes('diffuseColor *= bakenLicht( vBake.xy, vBake.z )'));
+  assert.ok(sc.mats.bakeLamp.transparent && !sc.mats.bakeLamp.depthWrite);
+  const pegel = rechner(shader.vertexShader, 'bakenPegel');
+  const licht = rechner(shader.fragmentShader, 'bakenLicht');
+  const alpha = (r, an, nacht) => licht({ uBakenNacht: nacht }, [r, 0], an)[3];
+  for (const an of [0, 1]) for (const nacht of [0, 1]) {
+    assert.equal(alpha(0.37, an, nacht), 1);
+    assert.equal(alpha(0.96, an, nacht), 0);
+    if (an && nacht) {
+      const verlauf = [0.43, 0.57, 0.72, 0.85].map(r => alpha(r, an, nacht));
+      assert.ok(verlauf.every((a, i) => a > 0 && a < (i ? verlauf[i - 1] : 0.5)));
+    } else assert.equal(alpha(0.43, an, nacht), 0);
+  }
+  const farbe = (phase) => licht({ uBakenNacht: 0 }, [0, 0], pegel({ uBakenZeit: shader.uniforms.uBakenZeit.value }, phase));
+  const stufe = () => farbe(links[0].phase);
+  for (const hz of [20, 30, 60]) {
+    const folge = [], dauer = 1.2 * hz;
+    for (let i = 0; i < 2 * dauer; i++) {
+      const wert = stufe();
+      folge.push(wert[0]);
+      const nachbar = farbe(links[anfang.length + 1].phase);
+      assert.ok(Math.abs(wert[0] + nachbar[0] - 1.74) < 1e-6, 'gegenläufiges Blinken');
+      sc.update(s0, 0);
+      assert.deepEqual(stufe(), wert, 'im Stand ohne Zeitschritt');
+      sc.update(s0, 1 / hz);
+    }
+    const hell = Math.max(...folge), dunkel = Math.min(...folge);
+    assert.ok(hell >= 1 && dunkel > 0 && dunkel < 0.3 * hell);
+    let wechsel = 0;
+    for (let i = 0; i < folge.length; i++) {
+      const jetzt = folge[i], vorher = folge.at(i - 1);
+      assert.ok(Math.abs(jetzt - folge[(i + dauer) % folge.length]) < 1e-6);
+      if ((jetzt > 0.87) !== (vorher > 0.87)) wechsel++;
+      assert.ok(Math.abs(jetzt - vorher) <= 1.5 * (hell - dunkel) / (0.1 * hz) + 1e-6, 'zu schneller Wechsel bei ' + hz + ' Hz');
+    }
+    assert.equal(wechsel, 4, 'zwei Takte bei ' + hz + ' Hz');
+  }
+}
+
 for (const [land, art] of [['DE', 'bake'], ['GB', 'kegel'], ['US', 'fass']]) {
   sc.reset();
   gebaut = 0;
@@ -97,6 +181,7 @@ for (const [land, art] of [['DE', 'bake'], ['GB', 'kegel'], ['US', 'fass']]) {
   assert.equal(wuerfe, 0);
   assert.equal(sc.requests.filter((r) => r.blocked).length, 0);
   assert.equal([...sc.pools.keys()].filter((t) => t.startsWith('bauFeld:')).length, teile.length);
+  warnleuchten(art);
   let dreiecke = 0, abstand = Infinity;
   const frei = new Set();
   const felder = teile.map(feld);
