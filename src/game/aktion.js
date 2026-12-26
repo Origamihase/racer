@@ -14,8 +14,8 @@ export function aktion(g) {
 // Verlassen der Zone oder bei fehlendem Geld nie eine andere Aktion als Ersatz auslösen.
 export function ausfuehren(g, ctl) {
   if (g.tv || g.charging || g.over) return;
-  // An der Parklücke gehört jede Taste dem Menü (kaufwahl.js)
-  if (g.markt.run) return void g.markt.waehle(ctl.kaufwahl);
+  // An der Parklücke gehört jede Taste dem Menü (game.js, vor markt.update)
+  if (g.markt.run) return;
   if (g.kaugummi.on) {
     if (ctl.farbtipp) g.kaugummi.tippe(ctl.farbtipp);
     else if (ctl.kaugummi || ctl.brunnen || ctl.aktion === 'kaugummi') g.kaugummi.press();

@@ -22,8 +22,7 @@ import { EINKAEUFE, MITLEID_FUER, MITLEID_GEGEN, warenname } from '../src/data-f
 import { LADEN_ORTE, LADEN_SZENE } from '../src/data-platzladen.js';
 import { MARKT_ORTE, MARKT_SZENE } from '../src/data-weihnachtsmarkt.js';
 import { MARKT } from '../src/game/gags.js';
-import { ausfuehren } from '../src/game/aktion.js';
-import { KAUF_TEXT } from '../src/game/marktkauf.js';
+import { KAUF_TEXT, doppelt } from '../src/game/marktkauf.js';
 import { STIMMZETTEL, WAHL, markiert, prozente, waehle } from '../src/game/kaufwahl.js';
 import { mitStimme } from './lib/stimme.mjs';
 
@@ -126,7 +125,7 @@ function kaufe(key, laden, seed, money = 100) {
       if (!w || gewaehlt || !spieler.wann) return;
       if (spieler.wann === 'rein' ? g.t - r.t0 > 1 : R.phase === 'wahl' && g.t - R.phaseT > STAND) {
         gewaehlt = true;
-        ausfuehren(g, { kaufwahl: { ding: spieler.ding(w) } });
+        g.markt.waehle({ ding: spieler.ding(w) });
       }
     });
     assert.ok(wann.rede && wann.ausparken && wann.aus && !g.markt.run && !g.markt.tafel(), wo);
@@ -202,6 +201,7 @@ function kaufe(key, laden, seed, money = 100) {
     // Gesprochen wird beim Einparken höchstens eins: wie das Menü geht, oder später Mini Adams Frage
     assert.equal(erklaert.length, anzahl % 2 ? 0 : 1, wo);
     assert.ok(einladung.length <= (anzahl % 2 ? 1 : 0), wo);
+    assert.ok(!log.chat.some((c) => doppelt(c.text, einladung.map((s) => s.text))), `${wo}: Der Chat schreibt, was Mini Adam eben gesagt hat`);
     if (einladung.length) {
       fragen++;
       einstiege.add(einladung[0].text);
@@ -251,6 +251,22 @@ assert.ok(einstiege.size >= 2);
   tut({ schritt: 1 }, 2, false);
   Object.assign(w, { zeiger: null, fest: false });
   tut({ nimm: true }, 1, true);
+}
+// Hat Mini Adam den Chat gefragt, zitiert ihn danach niemand mit denselben Worten (Rüttel-Probe, 26.12.2026: erst sagte er
+// „Ich lasse den Chat mal entscheiden.“, dann stand genau das noch einmal im Chat)
+{
+  const { g } = ort('Berlin', 'shopVeg', 2);
+  g.markt.erklaert = true;
+  g.markt.hinweis();
+  druck({ g });
+  const { run } = g.markt;
+  const zitat = MITLEID_FUER.find((l) => l.t.includes('Ich lasse den Chat mal entscheiden.'));
+  const jubel = MITLEID_FUER.find((l) => l.t.startsWith('Er hört auf uns'));
+  g.markt.nimm(run.wahl.auswahl[run.wahl.favorit]);
+  for (const [frage, soll] of [[null, zitat], ['Ich lasse den Chat mal entscheiden.', jubel]]) {
+    run.gefragt = frage;
+    assert.equal(g.markt.urteil((gilt) => [zitat, jubel].find(gilt)), soll.t);
+  }
 }
 // Bis der Wagen steht, darf er wechseln. Danach steigt Mini Adam aus, und kein Druck ändert noch etwas
 {

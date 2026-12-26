@@ -390,8 +390,8 @@ export class Marktkauf {
     const damals = LADEN_ORTE[places[sec.place].key];
     const wahl = dinge.length > 1 ? this.wahl.plane(dinge, damals?.laden === laden ? damals.t : null, ziehe, { preis: (e) => this.preis(laden, e), ding: (e) => szeneVon(laden, e).ding }) : null;
     // (was: was er kauft, null: Das steht erst nach dem Menü fest, entscheide. inhalt: was in der Scambetrugstüte ist, offen: seit
-    // wann sie offen ist, gegen: Er nimmt etwas anderes, als der Chat wollte)
-    this.run = { sec, b, laden, what: null, wahl, szene: null, inhalt: null, gegen: false, preis: null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0 };
+    // wann sie offen ist, gegen: Er nimmt etwas anderes, als der Chat wollte, gefragt: womit er den Chat um seine Meinung gebeten hat)
+    this.run = { sec, b, laden, what: null, wahl, szene: null, inhalt: null, gegen: false, preis: null, gefragt: null, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0 };
     if (!wahl) this.nimm(ziehe((e) => e === dinge[0]));
     // (solange er aussucht, passt keine Zeile, die gleich jemand am Tresen sagt)
     else this.run.vor = wahl.auswahl.reduce((liste, e) => this.danach(szeneVon(laden, e), liste), GAGS.mitleid.vor);
@@ -416,7 +416,10 @@ export class Marktkauf {
     // Menü, danach fragt Mini Adam den Chat.
     if (wahl && g.speech && !g.speech.busy && !g.speech.queue?.length) {
       if (!this.erklaert && g.ui.studio) this.erklaere();
-      else if (wahl.frage) this.sag('adam', wahl.frage, 'chat');
+      else if (wahl.frage) {
+        this.sag('adam', wahl.frage, 'chat');
+        this.run.gefragt = wahl.frage;
+      }
     }
     return this.run;
   }
@@ -480,12 +483,12 @@ export class Marktkauf {
     this.rufe(ENTTAEUSCHT.davor, () => this.urteil(this.gegen));
   }
 
-  /** Eine Zeile aus stapel (MITLEID_GEGEN, MITLEID_FUER) zu dieser Entscheidung, die am Tresen niemand sagt. */
+  /** Eine Zeile aus stapel (MITLEID_GEGEN, MITLEID_FUER) zu dieser Entscheidung, die weder am Tresen jemand sagt noch Mini Adam eben gefragt hat. */
   urteil(ziehe) {
     const R = this.run;
     const w = R.wahl;
     const wunsch = w.auswahl[w.favorit];
-    const saetze = redeVon(R.szene);
+    const saetze = redeVon(R.szene).concat(R.gefragt ?? []);
     const { t: d } = R.what;
     return fillTemplate(ziehe((l) => !doppelt(l.t, saetze)).t, { t: wunsch.kurz ?? wunsch.t, n: warenname(wunsch), d: d[0].toUpperCase() + d.slice(1) });
   }

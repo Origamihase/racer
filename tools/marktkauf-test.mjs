@@ -330,6 +330,43 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     g.start({ upgrades: {}, best: {}, wallet: 0 });
     ok(!g.automat && !g.markt.done.has(sec), `${wann}: Der nächste Stream beginnt mitten in der Szene`);
   }
+  // Der letzte Tipp zählt (Codex, 26.12.2026): Solange das Menü im Bild ist, bekommt der Spieler, was er antippt, auch im letzten
+  // Bild, bevor die Bedenkzeit abläuft oder der Wagen steht. Erst einmal zählen, in welchem Schritt es sich entscheidet, dann
+  // genau dort tippen
+  const kaufe = (tipps) => {
+    const S = makeStream({ seed: 2 });
+    const g = S.game;
+    S.step(20);
+    g.world.town = (s) => (s === sec ? { plan } : null);
+    g.world.hold = () => {};
+    g.money = 60;
+    Object.assign(g.player, { x: 9, s: (b.s0 + b.s1) / 2, speed: 0 });
+    const run = g.markt.start({ sec, b });
+    const { favorit, auswahl } = run.wahl;
+    const anderes = (favorit + 1) % auswahl.length;
+    const update = g.update.bind(g);
+    let n = 0;
+    let bild = null;
+    g.update = (dt, ctl, kamera) => {
+      if (!run.what) {
+        n++;
+        bild = g.markt.tafel();
+      }
+      const tipp = run.what ? undefined : tipps[n];
+      update(dt, tipp ? { ...ctl, kaufwahl: { ding: tipp === 'wunsch' ? favorit : anderes } } : ctl, kamera);
+    };
+    for (let i = 0; i < 40 / S.DT && !run.what; i++) S.step(S.DT);
+    return { n, bild, was: run.what, gegen: run.gegen, wunsch: auswahl[favorit], anderes: auswahl[anderes] };
+  };
+  for (const [wann, vorher] of [['die Bedenkzeit abläuft', {}], ['der Wagen steht', { 1: 'wunsch' }]]) {
+    const ohne = kaufe(vorher);
+    const phase = vorher[1] ? 'einparken' : 'wahl';
+    ok(ohne.was === ohne.wunsch && !ohne.gegen && ohne.bild?.phase === phase, `ohne letzten Tipp: ${ohne.was?.t} in der Phase ${ohne.bild?.phase}`);
+    for (const frueher of [0, 1]) {
+      const mit = kaufe({ ...vorher, [ohne.n - frueher]: 'anderes' });
+      ok(mit.was === mit.anderes && mit.gegen, `${frueher ? 'Ein Bild früher, als' : 'Im letzten Bild, bevor'} ${wann}, auf „${mit.anderes.t}“ getippt, gekauft ${mit.was?.t}`);
+    }
+  }
 }
 
 // --- 6. Das Bild: Kameras, Mini Adam und sein Einkauf -----------------------------------------------------------------------
