@@ -37,21 +37,28 @@ const tief = (ps) => Math.min(...ps.map((p) => p.y)) - mitte.y;
 const kinn = tief(bart.filter((p) => Math.abs(p.x) < 0.02));
 const seite = tief(bart.filter((p) => Math.abs(p.x) > 0.025));
 assert.ok(kinn < -0.16 && kinn >= -0.215 && kinn >= seite - 0.015, 'Kinnbart hängt vom Kiefer herunter');
-// Unterschiedliche Anzahlen der Morph-Ziele erzeugten zusätzliche WebGL-Programme.
+// WebGLMorphtargets legt je Ecke zwei Pixel (Position und Normale) nebeneinander.
+// Die Welt-Probe begrenzt die Breite, jede weitere Zahl von Zielen kostet eigene Programme.
 const formen = [];
 a.head.traverse((o) => {
-  if (o.morphTargetInfluences?.length) formen.push(o.name);
+  if (!o.morphTargetInfluences?.length) return;
+  formen.push(o.name);
+  const g = o.geometry;
+  const pixel = g.attributes.position.count * 2;
+  assert.ok(pixel <= 2352, o.name + ': Texturfeld ' + pixel + ' px, Grenze 2352 px');
+  assert.equal(o.morphTargetInfluences.length, 3, 'Abweichende Zahl der Bewegungsformen bei ' + o.name);
+  for (const art of ['position', 'normal']) {
+    assert.equal(g.morphAttributes[art].length, 3);
+    for (const ziel of g.morphAttributes[art]) assert.equal(ziel.count, g.attributes.position.count);
+  }
 });
-assert.deepEqual(formen, ['jaw'], 'Mund und Schnurrbart getrennt gezeichnet');
-const haare = punkte(mund).flatMap((p, i) => Math.abs(flor(mund, i) - 1.45) < 0.001 ? [i] : []);
-assert.ok(haare.length > 0, 'Schnurrbart fehlt');
-for (const i of haare) {
-  const pos = mund.geometry.morphAttributes.position;
-  assert.equal(pos[2].getZ(i), 0);
-  assert.equal(pos[2].getY(i), 0);
-  assert.equal(pos[2].getX(i), 0);
+assert.deepEqual(formen.sort(), ['jaw', 'stache']);
+const schnurrbart = mesh('stache');
+for (const art of ['position', 'normal']) {
+  const ziele = schnurrbart.geometry.morphAttributes[art];
+  assert.ok(ziele[0].array.some(Boolean) && ziele[1].array.some(Boolean), 'Lächeln oder Schmollen fehlt');
+  assert.ok(ziele[2].array.every((v) => v === 0), 'Beim Sprechen bewegt sich der Schnurrbart mit');
 }
-assert.equal(mund.morphTargetInfluences.length, 3, 'Die Unterlippe braucht eine eigene Form für den offenen Mund');
 for (const laecheln of [-1, 0, 1]) for (const auf of [0, 0.3, 0.7, 1]) {
   mund.morphTargetInfluences.splice(0, 3, Math.max(0, laecheln), Math.max(0, -laecheln), auf);
   const lippe = punkte(mund).map((p) => p.add(mund.position).sub(mitte));
@@ -105,7 +112,8 @@ for (let i = 0; i < 180; i++) {
   if (i % 60 === 0) a.setMood(['happy', 'ouch', 'joy'][i / 60], 2);
   a.animate(i / 30, { talk: 1, look: Math.sin(i / 23) });
   a.root.updateMatrixWorld(true);
-  for (const o of [kopf, mund]) {
+  assert.deepEqual(schnurrbart.morphTargetInfluences.slice(0, 2), mund.morphTargetInfluences.slice(0, 2));
+  for (const o of [kopf, mund, schnurrbart]) {
     m.copy(mikro.matrixWorld).invert().multiply(o.matrixWorld);
     for (const p of o === kopf ? bart : punkte(mund)) {
       lippe.copy(p).applyMatrix4(m);

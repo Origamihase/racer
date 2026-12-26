@@ -304,7 +304,7 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
   }
   ok(bauart.size >= 5, `nur ${bauart.size} Bauarten`);
   const ray = new THREE.Raycaster();
-  const KOERPER = new Set(['headMesh', 'eyes', 'jaw', 'torso', 'vest']);
+  const KOERPER = new Set(['headMesh', 'eyes', 'stache', 'jaw', 'torso', 'vest']);
   const rede = { liestWette: false, mund: false };
   const g = { t: 0, automat: null, over: null, kaugummi: { rede } };
   for (const [name, { a, col }] of bauart) {
