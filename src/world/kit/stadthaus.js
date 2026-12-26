@@ -201,7 +201,9 @@ function giebel(b, m, { x = 0, w, h, art = 'schweif', n = 1, tief = 3.4, vor = 0
   const y = ganz ? m.H + 0.07 : m.H - 0.05;
   b.gable(x, y, -0.3 - tief / 2, breit, tief, hoch, WHITE, { axis: 'z', oe: ganz ? 0 : 0.05, og: 0, t: 0.14, ridge: false, part: b.R });
   // Rückwand: Ohne sie schiene die Sonne unter dem Dach hindurch, und der Schatten auf der Straße hätte Löcher
-  T.tri([x + breit / 2, m.H - 0.05, -0.3 - tief], [x - breit / 2, m.H - 0.05, -0.3 - tief], [x, y + hoch, -0.3 - tief], WHITE, { k: 0.8 });
+  // Drei Zentimeter im Dach. Genau an der Dachkante flimmerte die ganze schräge Fuge von hinten.
+  const hinten = -0.3 - tief + 0.03;
+  T.tri([x + breit / 2, m.H - 0.05, hinten], [x - breit / 2, m.H - 0.05, hinten], [x, y + hoch, hinten], WHITE, { k: 0.8 });
   m.h = Math.max(m.h, m.H + h * 1.05);
 }
 
@@ -514,7 +516,8 @@ export function stadthaus(b, p) {
       leiste(b, m.x(mitte), 2.3, SCHWELLE + 3.25, 0.2, gang ? 0.2 : 0.55, p.gesims);
     }
   });
-  if (p.gurt !== false) leiste(b, 0, gang ? w - 0.02 : w, y1 - 0.34, 0.32, 0.34, p.gesims);
+  // Oberkante 2 cm unter der ersten Balkonplatte. Sonst liegen oben zwei Farben in derselben Ebene.
+  if (p.gurt !== false) leiste(b, 0, gang ? w - 0.02 : w, y1 - 0.34, 0.3, 0.34, p.gesims);
 
   if (p.zier) p.zier(b, m);
   // Fenster der Obergeschosse: im ersten mit tiefer Fasche, Sprossen und Bank, darüber bündig
@@ -549,6 +552,26 @@ export function stadthaus(b, p) {
       if (p.plakat) wandplakat(b, m, p.plakat);
     }, p.eck > 0 ? 'r' : 'l');
   }
+  // Nach der niedrigen Altstadt ragt oft die obere Hälfte der Seitenwand frei über die Nachbardächer.
+  // Unten bleibt die Brandwand geschlossen. Oben sieht man das Treppenhaus und die Fugen der Geschosse.
+  if (p.stufe) b.sides(w, d, () => {
+    const einzeln = m.boden(floors - 2) < 18;
+    for (let f = 1; f < floors; f++) {
+      const y = m.boden(f);
+      if (y < 18) continue;
+      const h = Math.min(2.28, fh - 1);
+      F.rect(0, y, 0.045, d, 0.18, FASSADE.kiesel);
+      if (einzeln) {
+        F.rect(0, y + 0.5, 0.012, 1.87, h + 0.24, m.rahmen);
+        b.G.rect(0, y + 0.62, 0.022, 1.65, h, FENSTER.glas, { licht: b.brennt(0, y + 0.62) });
+      } else {
+        fenster(b, 0, y + 0.62, 1.65, h, { frame: m.rahmen, flat: true });
+        if (near) for (const x of [-d / 4, d / 4]) F.rect(x, y + 0.18, 0.034, 0.1, fh - 0.18, FASSADE.kiesel);
+      }
+    }
+    if (!near || einzeln) F.rect(0, m.H - 0.22, 0.17, d - 0.08, 0.22, m.gesims);
+    else leiste(b, 0, d - 0.08, m.H - 0.22, 0.22, 0.17, m.gesims);
+  }, 'l');
   p.dach(b, m);
   if (m.turmX !== null) eckturm(b, m, p.turm);
   return { w, d, h: m.h + 0.1, eaves: H, over: m.vor, rh: m.h - H, schilder: m.schilder, roofCol: p.dachfarbe ?? SCHIEFER, ...(p.backstein !== undefined ? { backstein: p.backstein } : {}), ...(p.material ? { material: true } : {}) };
@@ -1565,14 +1588,19 @@ for (const [look, kleid] of Object.entries(KLEID)) {
   (neu ?? NAMEN.map((name, nr) => [name, LAEDEN[nr]])).forEach(([name, laeden], nr) => {
     for (const eck of ECKNAMEN.includes(name) ? [0, 1, -1] : [0]) {
       const p = kleid(nr, eck);
-      STADTHAEUSER[`${name}@${look}-gross${eck ? (eck > 0 ? '-eckr' : '-eckl') : ''}`] = {
+      const key = `${name}@${look}-gross${eck ? (eck > 0 ? '-eckr' : '-eckl') : ''}`;
+      const haus = { d: neu ? 15 : 13, laeden, w: p.n * p.achse, ...p, eck };
+      STADTHAEUSER[key] = {
         kind: neu ? 'city' : laeden ? 'shop' : 'town',
         tints: p.tints ?? [FASSADE.sand, FASSADE.sandstein, FASSADE.kalk, FASSADE.duene, FASSADE.travertin, FASSADE.creme],
         far: true,
         shop: laeden?.[0],
         region: look,
-        make: (b) => stadthaus(b, { d: neu ? 15 : 13, laeden, w: p.n * p.achse, ...p, eck }),
+        make: (b) => stadthaus(b, haus),
       };
+      if (!eck && SCHWELLE + p.gh + (p.floors - 2) * p.fh >= 18) {
+        STADTHAEUSER[key + '-stufe'] = { ...STADTHAEUSER[key], statt: key, make: (b) => stadthaus(b, { ...haus, stufe: true }) };
+      }
     }
   });
 }

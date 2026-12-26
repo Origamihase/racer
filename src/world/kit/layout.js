@@ -2118,10 +2118,20 @@ export function* planOrt(place, opts = {}) {
       yield;
     }
   }
+  // Durch die Lücke vor dem Wahrzeichen ist auch die nächste Häuserreihe zu sehen.
+  // Nur die zur Straße gewandten Großstadthäuser an dieser Öffnung erhalten die Uferform.
+  const luecken = views.filter((v) => v.blick && v.side === -1);
+  if (opts.has && luecken.length) for (const it of plan.items) {
+    if (!it.tiefe || it.ry !== toRoad(-1) || !opts.has(it.name + '-ufer') || infoRest(it.name).kind !== 'city') continue;
+    if (!luecken.some(v => it.x > STREET.curbL - v.tief - 2 * it.fp.hd && -it.z + it.fp.hw > v.u0 && -it.z - it.fp.hw < v.u1 + 12)) continue;
+    it.name += '-ufer';
+    stumm(() => infoOf(it.name));
+    yield;
+  }
   // An jeder Brunneninsel sieht man auch den linken Giebel hinter dem Brunnen.
   // Am offenen Ufer ist zusätzlich die Wand vor der Insel von der Gegenseite zu sehen.
   if (opts.has) {
-    const stirnwand = (seite, kante, richtung, ende) => {
+    const stirnwand = (seite, kante, richtung, ende, frei = Infinity) => {
       let erstes;
       let nah = Infinity;
       for (const it of plan.items) {
@@ -2132,16 +2142,32 @@ export function* planOrt(place, opts = {}) {
         nah = abstand;
       }
       if (!erstes || !opts.has(erstes.name + ende)) return;
-      // Links endet die freie Sicht erst am ersten Haus, auch wenn zwischen Insel und
+      // An der Brunneninsel endet die freie Sicht erst am ersten Haus, auch wenn zwischen Insel und
       // Haus eine Querstraße oder ein breiter Platz liegt (z. B. in Erfurt).
-      if (seite === 1 && nah - infoRest(erstes.name).w / 2 >= 14) return;
+      if (nah - infoRest(erstes.name).w / 2 >= frei) return;
       erstes.name += ende;
       stumm(() => infoOf(erstes.name));
       return true;
     };
-    if (stirnwand(1, sq.u1, 1, '-platz')) yield;
+    if (stirnwand(1, sq.u1, 1, '-platz', 14)) yield;
     if (isl && stirnwand(-1, isl.u1, 1, '-kai')) yield;
     if (plan.platzseite && stirnwand(-1, isl.u0, -1, '-platz')) yield;
+    for (const v of luecken) {
+      if (stirnwand(-1, v.u1, 1, '-kai', 14)) yield;
+      // Ende der niedrigen Altstadt nach der Sichtlücke, z. B. das erste Bürohaus in Hannover.
+      if (size !== 'gross') continue;
+      const reihe = plan.items.filter((it) => !it.tiefe && it.x === sx(-1, lineD) && it.ry === toRoad(-1) &&
+        -it.z > v.u1 && -it.z < v.u1 + 60 && HOUSE_KINDS.has(infoRest(it.name).kind)).sort((a, b) => b.z - a.z);
+      for (let i = 1; i < reihe.length; i++) {
+        const it = reihe[i], davor = reihe[i - 1];
+        if (!opts.has(it.name + '-stufe') || infoRest(davor.name).h > 18) continue;
+        if (davor.z - it.z > davor.fp.hw + it.fp.hw + 2) continue;
+        it.name += '-stufe';
+        stumm(() => infoOf(it.name));
+        yield;
+        break;
+      }
+    }
   }
   // Erst nach dem Freiräumen die Berliner Bank austauschen. Der Chat setzt das gebaute Stück voraus.
   if (andenken && plan.items.includes(andenken)) {

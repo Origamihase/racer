@@ -22,6 +22,7 @@
 //   6. In den Orten darunter und in der SkylineTV-LIVE-Stadt steht nichts davon.
 // node tools/grossstadt-test.mjs [Ort,Ort]      ZEIGE=1 nennt die Zahlen jeder Stadt
 import { installDom } from './lib/fakedom.mjs';
+import { flaechen, flimmern } from './lib/ebenen.mjs';
 import { TEILE, durchschein, tris } from './lib/durchschein.mjs';
 
 installDom();
@@ -72,12 +73,14 @@ for (const p of gross) {
   ok(zahl <= (h.keins ? 0 : h.flach ?? h.echt), `${p.name}: ${zahl} Hochhäuser im Spiel, in Wirklichkeit sind es ${h.echt ?? 0}`);
 }
 // keine Stadt ist von einer anderen abgeschrieben (Bauweisen, Hausarten, Farben und Allee)
-const wieSie = new Map();
-for (const p of gross) {
-  const { bau, art, farben, baum } = stadtbild(p.key);
-  const k = JSON.stringify([bau, art, farben, baum]);
-  ok(!wieSie.has(k), `${p.name} und ${wieSie.get(k)} haben dasselbe Stadtbild`);
-  wieSie.set(k, p.name);
+{
+  const wieSie = new Map();
+  for (const p of gross) {
+    const { bau, art, farben, baum } = stadtbild(p.key);
+    const k = JSON.stringify([bau, art, farben, baum]);
+    ok(!wieSie.has(k), `${p.name} und ${wieSie.get(k)} haben dasselbe Stadtbild`);
+    wieSie.set(k, p.name);
+  }
 }
 
 // --- 2. Die Maße, mit denen der Plan rechnet ------------------------------------------------------------------------
@@ -99,7 +102,7 @@ const BUDGET = {
   Eckhaus: [2600, 3600, 880, 1600, 20],
   Hochhaus: [2000, 4200, 780, 1100, 60],
 };
-const artVon = (name) => (HOCHHAUS_MASSE[name] ? 'Hochhaus' : /-gross-eck[rl]$/.test(name) ? 'Eckhaus' : /-gross$/.test(name) ? 'Stadthaus' : null);
+const artVon = (name) => (HOCHHAUS_MASSE[name] ? 'Hochhaus' : /-gross-eck[rl]$/.test(name) ? 'Eckhaus' : /-gross(-stufe)?$/.test(name) ? 'Stadthaus' : null);
 const SCHIRM = 2.5; // so hoch reicht die Spitze eines offenen Schirms
 /** Wie weit etwas tiefer als SCHIRM vor die Wand ragt, ohne dass das Profil des Hauses es kennt (Meter). */
 function ueberSchirmen(g, vor) {
@@ -116,6 +119,19 @@ function ueberSchirmen(g, vor) {
   }
   return weit;
 }
+// Blick von oben auf den ersten Balkon und von hinten auf hohe und niedrige Giebel. Von der Straße
+// vor dem Haus sieht man weder die Oberseite der Balkonplatte noch das hintere Ende des Dachs.
+for (const [name, auge] of [
+  ['townHouse2@kolonial-gross', [0, 37, 11]],
+  ['townHouse2@dutch-gross', [0, 11, -23]],
+  ['shopIce@nordic-gross', [0, 39, -23]],
+]) {
+  for (const fern of [false, true]) {
+    const { px, wo } = flimmern(flaechen(city.town.geo(name, fern)), [auge]);
+    ok(px < 1, `${name} ${fern ? 'fern' : 'nah'}: ${Math.round(px)} flimmernde Bildpunkte bei ${wo}`);
+  }
+}
+
 const arten = {};
 let hellste = 0;
 let streift = 0;
@@ -124,6 +140,15 @@ for (const name of city.town.list()) {
   const art = artVon(name);
   if (!art) continue;
   const v = [tris(city.town.geo(name, false)), tris(city.town.geo(name, true))];
+  if (name === 'hochScheibe') {
+    // Die Läden unten allein reichen nicht. Auch die beiden Treppenhäuser über dem Sockel brauchen Glas.
+    for (const seite of [-1, 1]) for (const fern of [false, true]) {
+      const p = city.town.geo(name, fern).gloss.attributes.position;
+      let glas = 0;
+      for (let i = 0; i < p.count; i++) if (seite * p.getX(i) > 18 && p.getY(i) > 9) glas++;
+      ok(glas >= 18, name + ' ohne Treppenhausfenster an Seite ' + seite);
+    }
+  }
   const B = BUDGET[art];
   ok(v[0] <= B[1] && v[1] <= B[3], `${name}: ${v[0]} Dreiecke nah, ${v[1]} fern (höchstens ${B[1]} und ${B[3]})`);
   ok(city.info(name).h >= B[4], `${name}: nur ${city.info(name).h.toFixed(1)} m hoch`);
@@ -183,7 +208,7 @@ function fingerabdruck(plan) {
   let summe = 0;
   for (const it of plan.items) {
     if (it.tiefe || !(artVon(it.name) || (city.info(it.name).kind === 'tree'))) continue;
-    const k = `${it.name.replace(/-eck[rl]$/, '')}|${it.tint ?? ''}`;
+    const k = `${it.name.replace(/-(eck[rl]|stufe)$/, '')}|${it.tint ?? ''}`;
     const w = artVon(it.name) ? city.info(it.name).w : 6;
     out[k] = (out[k] ?? 0) + w;
     summe += w;

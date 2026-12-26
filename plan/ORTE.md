@@ -8,6 +8,15 @@ Die [Ortsbilder](../src/world/kit/ortsbilder.js) ergänzen die großen Einzelmod
 
 Die Modelle sind für den Blick beim Vorbeifahren vereinfacht. Proportionen und Nachbarschaften folgen dem Platz im Spiel. Manche Motive zeigen eine typische Szene aus dem Ort, etwa Segel am See oder einen Fachwerkhof. Die Lage zum Brunnen ist frei gewählt. Gemeinsame Hintergründe wie die Alpen bleiben an mehreren Orten sichtbar.
 
+### Hannover · Neues Rathaus
+
+Vom Platz im Spiel blickt man über den Maschteich auf die [Südseite](https://www.hannover.de/Kultur-Freizeit/Geschichte-Geschichten/Echt-hann%C3%B6versch/Das-Neue-Rathaus-im-Detail/Rundgang-um-und-in-das-Neue-Rathaus/Das-Rathaus-von-Au%C3%9Fen-S%C3%BCd) mit ihren drei Giebeln.
+Auf der [Nordseite](https://www.hannover.de/Kultur-Freizeit/Geschichte-Geschichten/Echt-hann%C3%B6versch/Das-Neue-Rathaus-im-Detail/Rundgang-um-und-in-das-Neue-Rathaus/Das-Rathaus-von-Au%C3%9Fen-Nord) liegt das Portal. Sockel, Hochparterre mit Rundbögen, Gesimse und die zurückgesetzten
+Flügel folgen dem Rundgang der Stadt Hannover. Für die Schmalseiten, Dachgauben, Ziegeldächer und die
+Kupferkuppel dienten das [Luftbild](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_Luftbild.JPG)
+und die [Abendansicht](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_abends.jpg) als Vorlagen.
+Im Spiel ist die Natursteinfassade mit Quadern belegt. Die Zahl der Fenster und Gauben ist vereinfacht.
+
 ## Einen Ort ergänzen
 
 1. Einen Schlüssel aus der Karte wählen. Bei einem neuen Platz in `ortsbilder.js` die Teile von links nach rechts anordnen. In [ortsbild-bau.js](../src/world/kit/ortsbild-bau.js) stehen die Bauformen, in [ortsbild-motive.js](../src/world/kit/ortsbild-motive.js) die Spezialmodelle. Bei Häusern ist die Höhe die Traufe, bei Türmen die Spitze. Die Vorderseite zeigt nach +z.
