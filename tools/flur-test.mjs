@@ -21,7 +21,8 @@ const THREE = await import('three');
 const { deFrom, deTo, nodes, edges, edgeLen, places, zubLen } = await import('../src/map/graph.js');
 const { loadLandscape } = await import('../src/map/landscape.js');
 const { GEGENDEN, gegendBei } = await import('../src/world/xxl/gegend.js');
-const { CROPS, FLUR, LAENGE, LAND, bestelle, blockAb, crop, felder } = await import('../src/world/xxl/flur.js');
+const { kalender } = await import('../src/world/jahreszeit.js');
+const { CROPS, FLUR, LAENGE, LAND, bestandVon, bestelle, blockAb, crop, felder } = await import('../src/world/xxl/flur.js');
 const { FELD_QUER, FELD_Y, feldFlaechen } = await import('../src/world/xxl/feldbau.js');
 const { VORSTADT, fieldsOf } = await import('../src/world/xxl/fieldplan.js');
 const { streifen } = await import('../src/world/xxl/fieldtex.js');
@@ -73,6 +74,13 @@ console.log(`1. ${Object.keys(FLUR).length} Gegenden, ${CROPS.length} Feldfrüch
   }
   ok(!falsch.length, `jeder Name ist gebaut (falsch: ${kurz(falsch)})`);
   const arten = new Set(CROPS.flatMap((C) => [C.art, C.ballen && 'ballen']));
+  for (let monat = 0; monat < 12; monat++) {
+    const tag = kalender(new Date(2026, monat, 15, 12).getTime());
+    for (const key of Object.keys(FLUR)) for (const name of Object.keys(felder(key))) {
+      const C = bestandVon({ key, crop: crop(name) }, tag);
+      if (C.art) arten.add(C.art);
+    }
+  }
   const tot = [...CROPS.map((C) => C.name).filter((n) => !waechst.has(n)), ...FLURSACHEN.filter((a) => a !== 'blumen' && !arten.has(a))]; // (die Blumen stehen auf den Wiesen: weide-test)
   ok(!tot.length, `alles, was gebaut ist, wächst irgendwo (übrig: ${kurz(tot)})`);
 

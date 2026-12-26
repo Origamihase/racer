@@ -33,7 +33,7 @@ export const WIESEN = {
   obstwiese: W([0.57, 0.75, 0.37], 17, 'rasen', { tiere: 0.45, raster: 9.5, tief: [28, 46] }),
   blumenwiese: W([0.62, 0.78, 0.4], 17, 'rasen', { wolken: 0.1, blumen: true, tief: [30, 52] }),
   // blühendes Heidekraut mit Wacholder und Birken, die Schnucken ohne Zaun
-  heideland: W([0.63, 0.5, 0.62], 17, 'rasen', { wolken: 0.12, gras: null, tiere: 0.6, zaun: false, kahl: true, baeume: [1, 3], streu: { heidekraut: 30, wacholder: 2, strauch: 0.5 }, dicht: 5, vorn: 22, tief: [40, 74] }),
+  heideland: W([0.63, 0.5, 0.62], 17, 'rasen', { ohneFlor: [0.46, 0.5, 0.31], wolken: 0.12, gras: null, tiere: 0.6, zaun: false, kahl: true, baeume: [1, 3], streu: { heidekraut: 30, wacholder: 2, strauch: 0.5 }, dicht: 5, vorn: 22, tief: [40, 74] }),
   // kurzer Rasen auf Kalk, Wacholder wie Säulen, eine Schafherde zieht durch
   wacholder: W([0.75, 0.78, 0.46], 17, 'rasen', { wolken: 0.1, tiere: 0.6, zaun: false, baeume: [0, 2], streu: { wacholder: 5, fels: 2, strauch: 1 }, dicht: 0.9, tief: [36, 66] }),
   // Süden: trockenes Gras zwischen Steinen und Büschen
@@ -106,6 +106,9 @@ export const RASSEN = {
   haflinger: R('haflinger', [0xffffff, 0xf2dfc8], { platz: 1000, mehr: 3, zaun: { latten: 2, litze: 1 } }),
   gans: R('gans', [0xffffff], { platz: 90, mehr: 7 }),
 };
+// Für Hochlandrinder, Steppenrinder und Longhorns ist die Weidesaison länger.
+// Die drei haben eigene Modelle, die übrigen einfarbigen Rinder teilen sich eines.
+const STALL = new Set(['schwarzbunt', 'rotbunt', 'fleckvieh', 'braunvieh', 'rind']);
 /** Halber Platzbedarf einer Gruppe (m), nach kit/weidetiere.js. */
 export const GRUPPE = { schaf: 2.85, schwarzkopf: 2.85, schnucke: 2.85, ziege: 2.85, pferd: 3.6, haflinger: 3.6, gans: 2.2 };
 const groesse = (stueck) => GRUPPE[stueck] ?? 4.9;
@@ -312,6 +315,11 @@ export function beweide(f, C, a, b, put, { weit = 1, rand = () => 0, wuchs = 1, 
   const ZUR_STRASSE = side < 0 ? 0 : Math.PI;
   const stelle = (art, d, s, rot, mass, farbe, y = 0) => {
     if (s < a || s >= b) return;
+    // Erst hier auslassen. Die Plätze der Gruppe sind bereits ausgelost,
+    // damit Tor, Bäume und Sträucher an ihren alten Stellen bleiben.
+    if (C.stall && STALL.has(art)) return;
+    if (C.ungeschnitten && (art === 'ballen' || art === 'schober' || art === 'heuwand' || art === 'heumandl')) return;
+    if (C.farbeAmTag && (art === 'heide' || art === 'schilf')) farbe = C.farbeAmTag;
     put(art, d, s, rot, typeof mass === 'number' ? [mass, mass, mass] : mass, [(farbe >> 16) / 255, ((farbe >> 8) & 255) / 255, (farbe & 255) / 255], y);
   };
   // was schon steht: [d, s, Halbmesser]

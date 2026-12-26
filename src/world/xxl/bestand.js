@@ -5,7 +5,8 @@
 // Reine Zahlen, ohne three.js: forest.js (Landstraßen) und scenery.js (Autobahn) pflanzen daraus. Geschrieben ist ein
 // Bestand in Metern ab der Kante der Straße. Quellen: plan/GEGENDEN.md.
 import { STEINFARBEN } from '../kit/waldsachen.js';
-import { natur } from '../jahreszeit.js';
+import { feldtag, natur } from '../jahreszeit.js';
+import { unterwuchs } from './feldjahr.js';
 import { GEGENDEN, waehle } from './gegend.js';
 
 // --- Arten: welche Form (forest.js TYPES), wie breit und hoch gegen ihre Geometrie, welche Töne ---------------------------
@@ -220,8 +221,10 @@ export function dahinter(b) {
 const TAU = Math.PI * 2;
 const zwischen = (p, r) => p[0] + (p[1] - p[0]) * r;
 /** Ein Ton der Art; Steine haben den der Gegend (stein: Name aus STEINFARBEN). */
-const ton = (art, stein, r) => {
-  const f = art.farben || STEINFARBEN[stein] || STEINFARBEN.granit;
+const ton = (art, g, r) => {
+  const farbe = g.unterwuchs?.[art.t];
+  if (farbe) return farbe;
+  const f = art.farben || STEINFARBEN[g.stein] || STEINFARBEN.granit;
   return f[Math.floor(r * f.length)];
 };
 
@@ -231,7 +234,12 @@ export function waldAmTag(k, key, h) {
   if (!k) return g;
   const buche = natur(k, key, h, 'buche').bunt;
   const birke = natur(k, key, h, 'birke').bunt;
-  return buche || birke ? { ...g, bunt: { buche, birke } } : g;
+  const bunt = buche || birke ? { buche, birke } : undefined;
+  // Alpenrose und Weidenröschen blühen von Juni bis August. Hier gilt
+  // wie am Straßenrand der Monat vor Ort, auch in kühlen Lagen.
+  let farben = unterwuchs(feldtag(k, key));
+  if (k.nr < 152 || k.nr >= 244) farben = { ...farben, roeschen: 0x7bff57 };
+  return bunt || farben ? { ...g, bunt, unterwuchs: farben } : g;
 }
 
 // Am botanischen Namen entscheiden, da z.B. der Eukalyptus die Form der Birke teilt.
@@ -247,7 +255,7 @@ function tagesform(name, g, los) {
 export function auswahl(gewichte, rnd, g) {
   const name = waehle(gewichte, rnd());
   const art = ART[name], los = rnd();
-  return [art, ton(art, g.stein, los), tagesform(name, g, los)];
+  return [art, ton(art, g, los), tagesform(name, g, los)];
 }
 const SUEDLICH = ['olive', 'palme', 'pinie', 'kaktus', 'steineiche', 'zypresse'];
 const sued = new Map();
@@ -285,7 +293,7 @@ export function pflanze(b, gegend, rnd, s0, s1, tiefe, setze, luft = 1) {
       // (ein Holzstoß liegt längs am Weg, seine Schnittflächen zeigen zur Straße)
       const rot = art.t === 'polter' ? null : rnd() * TAU;
       const los = rnd();
-      setze(tagesform(name, gegend, los), d, s, k * art.b, k * art.h * h, rot, ton(art, gegend.stein, los), PLATZ[art.t] ?? 3);
+      setze(tagesform(name, gegend, los), d, s, k * art.b, k * art.h * h, rot, ton(art, gegend, los), PLATZ[art.t] ?? 3);
     }
   }
 }

@@ -269,26 +269,37 @@ function laubzug(ringe, n, stehend, wackel, rnd) {
   return g;
 }
 
-/** Rebzeile, 5 m: alle 1,25 m ein Stock, am Ende ein Pfahl, darüber die Laubwand von 0,65 bis 1,95 m; blaue Trauben. */
-function rebeAus(stufe, m, n) {
+function draht(y, z, x = 0) {
+  return face([[x, y, -z], [x, y, z], [x, y + 0.05, z], [x, y + 0.05, -z]], [1, 0, 0], { col: PAL.steel, ao: 0, both: true });
+}
+
+/** Rebzeile, 5 m: alle 1,25 m ein Stock, am Ende ein Pfahl. Im Winter sieht man die Spanndrähte. */
+function rebeAus(stufe, m, n, kahl = false) {
   const rnd = mulberry32(61);
-  const ringe = [];
-  for (let j = 0; j < m; j++) {
-    const k = stufe === 2 ? 0 : 1;
-    const y = 1.31 + (rnd() - 0.5) * 0.12 * k;
-    ringe.push([[(rnd() - 0.5) * 0.08 * k, y, (j / (m - 1) - 0.5) * 5.1], 0.27 + (rnd() - 0.5) * 0.09 * k, 0.6 + (rnd() - 0.5) * 0.16 * k]);
+  const teile = [];
+  if (kahl) {
+    teile.push(draht(0.86, 2.5), draht(1.64, 2.5));
+  } else {
+    const ringe = [];
+    for (let j = 0; j < m; j++) {
+      const k = stufe === 2 ? 0 : 1;
+      const y = 1.31 + (rnd() - 0.5) * 0.12 * k;
+      ringe.push([[(rnd() - 0.5) * 0.08 * k, y, (j / (m - 1) - 0.5) * 5.1], 0.27 + (rnd() - 0.5) * 0.09 * k, 0.6 + (rnd() - 0.5) * 0.16 * k]);
+    }
+    const zug = laub(laubzug(ringe, n, false, stufe > 1 ? 0 : 0.3, rnd), { col: PAL.reben, y0: 0.65, y1: 1.95, c: [0, 1.2, 0], R: [0.6, 1.1, 6], ...BLATT, innen: 0.2 });
+    teile.push(zug);
   }
-  const zug = laub(laubzug(ringe, n, false, stufe > 1 ? 0 : 0.3, rnd), { col: PAL.reben, y0: 0.65, y1: 1.95, c: [0, 1.2, 0], R: [0.6, 1.1, 6], ...BLATT, innen: 0.2 });
-  const teile = [zug];
   const holz = [tone(PAL.trunk, 0.72), tone(PAL.trunk, 0.95)];
-  if (stufe < 2) teile.push(rod(0.055, 0.045, 1.95, { at: [0.02, -0.1, -2.46], seg: stufe < 0 ? 6 : 3, col: PAL.wood, ao: 0.2, weich: RINDE }));
+  if (kahl || stufe < 2) teile.push(rod(0.055, 0.045, 1.95, { at: [0.02, -0.1, -2.46], seg: stufe < 0 ? 6 : 3, col: PAL.wood, ao: 0.2, weich: RINDE }));
   if (stufe < 1) {
     for (const [i, z] of [-1.85, -0.62, 0.62, 1.85].entries()) {
       const s = i % 2 ? 1 : -1;
       teile.push(tube([[0.04 * s, -0.1, z], [-0.05 * s, 0.42, z + 0.06], [0.02 * s, 0.9, z - 0.03]], 0.042, { r1: 0.03, seg: stufe < 0 ? 5 : 3, steps: stufe < 0 ? 3 : 1, col: holz, ao: 0, weich: RINDE }));
     }
   }
-  if (stufe < 0) {
+  if (kahl && stufe < 1) {
+    for (const z of [-1.85, -0.62, 0.62, 1.85]) teile.push(tube([[0, 0.86, z], [0.05, 0.97, z + 0.14], [0, 0.91, z + 0.52]], 0.031, { r1: 0.012, seg: 3, steps: 2, col: holz, ao: 0, weich: RINDE }));
+  } else if (stufe < 0) {
     for (const s of [-1, 1]) for (const z of reihe(6, 4.6, 0.2, rnd)) teile.push(paint(new THREE.ConeGeometry(0.075, 0.24, 5, 1, true).rotateX(Math.PI).translate(s * (0.19 + rnd() * 0.05), 0.72 + rnd() * 0.12, z), [tone(PAL.trauben, 0.8), tone(PAL.trauben, 1.15)], { ao: 0, weich: true }));
     // junge Triebe über der Laubwand
     for (const z of reihe(14, 4.9, 0.1, rnd)) teile.push(blatt([(rnd() - 0.5) * 0.3, 1.8, z], rnd() * TAU, 0.16, 0.42, 0.12, 0.06, [PAL.reben[1], tone(PAL.reben[1], 1.12)], 1, { y0: 1.8, y1: 2.2, ao: 0 }));
@@ -301,10 +312,10 @@ const rebe = { nah: () => rebeAus(0, 8, 6), mitte: () => rebeAus(1, 4, 4), fern:
  * Hopfenreihe, 6 m: ein Mast von 7,4 m, oben ein Draht, daran vier Ranken, unten schlank, oben so breit, dass sie sich
  * berühren. Steht in der Hallertau alle gut drei Meter.
  */
-function hopfenAus(stufe, m, n) {
+function hopfenAus(stufe, m, n, kahl = false) {
   const rnd = mulberry32(67);
   const teile = [];
-  for (const z of stufe > 1 ? [-1.5, 1.5] : [-2.25, -0.75, 0.75, 2.25]) {
+  for (const z of kahl ? [] : stufe > 1 ? [-1.5, 1.5] : [-2.25, -0.75, 0.75, 2.25]) {
     const ringe = [];
     const breit = stufe > 1 ? 1.8 : 1;
     for (let j = 0; j < m; j++) {
@@ -315,9 +326,9 @@ function hopfenAus(stufe, m, n) {
     }
     teile.push(laub(laubzug(ringe, n, true, stufe > 1 ? 0.12 : 0.3, rnd), { col: PAL.hopfen, y0: 0.3, y1: 6.9, c: [0, 3.4, 0], R: [1.2, 4.4, 4], ...BLATT, innen: 0.25 }));
   }
-  if (stufe < 2) {
+  if (kahl || stufe < 2) {
     teile.push(rod(0.1, 0.075, 7.6, { at: [0, -0.2, -2.95], seg: stufe < 0 ? 6 : 3, col: [tone(PAL.wood, 0.8), PAL.wood], ao: 0.1, weich: RINDE }));
-    for (const x of stufe < 0 ? [-0.32, 0.32] : [0]) teile.push(face([[x, 6.92, -3], [x, 6.92, 3], [x, 6.97, 3], [x, 6.97, -3]], [1, 0, 0], { col: PAL.steel, ao: 0, both: true }));
+    for (const x of stufe < 0 ? [-0.32, 0.32] : [0]) teile.push(draht(6.92, 3, x));
   }
   return fuse(teile);
 }
@@ -508,10 +519,14 @@ function ballenAus(seg, ringe) {
 }
 const ballen = { nah: () => ballenAus(10, 2), mitte: () => ballenAus(7, 1), fern: () => ballenAus(5, 1), fein: () => ballenAus(16, 5) };
 
-const BAU = { halme, mais, sonnenblume, rebe, hopfen, kraut, kohl, lavendel, tulpe, damm: { nah: damm, mitte: damm, fern: null }, kuerbis, ballen, bluete, blumen };
+const ohneLaub = (baue) => ({
+  nah: () => baue(0, 0, 0, true), mitte: () => baue(1, 0, 0, true),
+  fern: () => baue(2, 0, 0, true), fein: () => baue(-1, 0, 0, true),
+});
+const BAU = { halme, mais, sonnenblume, rebe, hopfen, kraut, kohl, lavendel, tulpe, damm: { nah: damm, mitte: damm, fern: null }, kuerbis, ballen, bluete, blumen, rebstock: ohneLaub(rebeAus), hopfendraht: ohneLaub(hopfenAus) };
 /** Alles aus diesem Modul, in fester Reihenfolge; STARR: was sich nicht im Wind bewegt. */
 export const FLURSACHEN = Object.keys(BAU);
-export const STARR = new Set(['damm', 'ballen']);
+export const STARR = new Set(['damm', 'ballen', 'rebstock', 'hopfendraht']);
 
 const CACHE = new Map();
 /** Die Sache name als eine Geometrie mit drei Bereichen (userData.formen) und der feinsten (userData.fein), noch ohne Wind. */

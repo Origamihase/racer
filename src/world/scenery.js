@@ -43,9 +43,13 @@ export const SEG = 100;
 // die Zelle mindestens weideLen lang
 const FC = { len: 140, jit: 0.4, rain: 3, x0: [37, 19], depth: [55, 130], weide: [45, 75], weideLen: 45, quads: 900, weit: 0.6, schritt: 10, quer: 20, probe: 10, tafeln: 23 };
 // Wo nichts hoch stehen darf (fremdes Gebiet, Überführung, Rasthof), liegt der Acker flach wie eine Saat, die Weide leer
-const FLACH = CROPS.map((C) => ({ ...C, h: 0, vorn: 0, art: null, ballen: false }));
-const LEER = Object.fromEntries(Object.entries(WIESEN).map(([name, C]) => [name, { ...C, leer: true }]));
-const flachVon = (f) => (f.wiese ? LEER[f.wiese] : FLACH[f.crop]);
+const FLACH = new WeakMap();
+function flachVon(C) {
+  // Auch unter der Brücke bleiben Farbe und Muster der heutigen Wiese
+  // oder des geernteten Felds erhalten.
+  if (!FLACH.has(C)) FLACH.set(C, C.wiese ? { ...C, leer: true } : { ...C, h: 0, vorn: 0, art: null, ballen: false });
+  return FLACH.get(C);
+}
 const fhash = (i, j) => {
   let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(j + 0x632be5ab, 0xc2b2ae35);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
@@ -63,7 +67,7 @@ const SUB = Math.round(SEG / ROW);
 const PLAETZE = {
   conifer: 400, kiefer: 260, buche: 260, birke: 260, bucheHerbst: 260, birkeHerbst: 260, decid: 230, laerche: 220, pinie: 210, palme: 210, totholz: 200, weide: 120, saeule: 70, kaktus: 60, olive: 220, obst: 160, kopfweide: 40,
   bush: 180, fern: 160, heide: 160, schilf: 120, roeschen: 130, stumpf: 90, fels: 80, felsturm: 14, polter: 12,
-  halme: 90, bluete: 90, mais: 110, sonnenblume: 110, rebe: 260, hopfen: 170, kraut: 220, kohl: 220, lavendel: 200, tulpe: 250, damm: 270, kuerbis: 220, ballen: 90,
+  halme: 90, bluete: 90, mais: 110, sonnenblume: 110, rebe: 260, rebstock: 260, hopfen: 170, hopfendraht: 170, kraut: 220, kohl: 220, lavendel: 200, tulpe: 250, damm: 270, kuerbis: 220, ballen: 90,
   // Weiden: Zäune, Heu, Blumen und Tiere (jede Herde ein paar Tiere)
   blumen: 135, latten: 150, draht: 120, litze: 120, bretter: 160, stangen: 210, zickzack: 160, mauer: 210, heumandl: 100, heuwand: 100, schober: 20, heustadel: 4,
   ...Object.fromEntries(TIERE.map((n) => [n, n === 'storch' ? 4 : 18])),
@@ -844,7 +848,7 @@ export class Scenery {
     if (fhash(i, sd * 29) < 0.75) rows.push([x0 + d1 + FC.rain, x0 + d1 + FC.rain + d2, 31, 37]);
     return rows.map(([n0, n1, r0, r1]) => {
       const crop = frucht(key, fhash(i, sd * r0));
-      return { d0: n0, d1: n1, crop, along: fhash(i, sd * r1) >= CROPS[crop].quer, hinten: n0 > x0 };
+      return { d0: n0, d1: n1, key, crop, along: fhash(i, sd * r1) >= CROPS[crop].quer, hinten: n0 > x0 };
     });
   }
 
@@ -886,7 +890,7 @@ export class Scenery {
    * Nachbarn über jede Grenze einig, und eine Rampe mitten im Acker fällt nicht durch (samt Abstand ist sie über 25 m breit).
    */
   feldStuecke(f, a, b, hoch) {
-    const C = bestandVon(f);
+    const C = bestandVon(f, this.kalender);
     if (!C.h && !C.art && !C.ballen && !C.wiese) return [[a, b, f, C]];
     const von = Math.max(f.d0, FC.tafeln);
     const n = Math.max(1, Math.ceil((f.d1 - von) / FC.quer));
@@ -906,7 +910,7 @@ export class Scenery {
       else out.push({ a: l ? l.b : f.s0, b: (i + 1) * FC.probe, darf });
     }
     out[out.length - 1].b = f.s1;
-    return out.filter((r) => r.b > a && r.a < b).map((r) => [Math.max(a, r.a), Math.min(b, r.b), { ...f, s0: r.a, s1: r.b, saat: f.s0 }, r.darf ? C : flachVon(f)]);
+    return out.filter((r) => r.b > a && r.a < b).map((r) => [Math.max(a, r.a), Math.min(b, r.b), { ...f, s0: r.a, s1: r.b, saat: f.s0 }, r.darf ? C : flachVon(C)]);
   }
 
   /**

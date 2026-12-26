@@ -1,5 +1,31 @@
 # Übergabe für Claude Code
 
+## Lauf 28 am 26.12.2026 · Felder, Weiden und der Straßenrand
+
+Stand nach [#506](https://github.com/Origamihase/racer/pull/506), `8d000c72`. Teil von [Schritt 3 der Jahreszeiten](https://github.com/Origamihase/racer/issues/474#issuecomment-8073780362). [Anforderungen und vier Termine](https://github.com/Origamihase/racer/issues/474#issuecomment-8033043850), [Kalender und Quellen](GEGENDEN.md#der-jahreslauf-auf-äckern-und-wiesen).
+
+Bisher stand unabhängig vom Datum die Sommerfrucht auf dem Feld. Der Straßenplan wählt die Kultur und die Richtung der Reihen weiterhin selbst. Erst danach erhält jede Parzelle ihre Form für diesen Tag. Auf beiden Straßenarten verwenden Boden und Pflanzen dieselbe Wahl. Wo eine Brücke den Bewuchs unterbricht, bleiben Muster und Farbe des jeweiligen Feldes oder der Wiese erhalten. Die leeren Hopfendrähte und die unbelaubten Rebstöcke stehen an den alten Stellen. Es bleibt bei 32 Texturstreifen.
+
+Die Milchviehgruppen verschwinden außerhalb der Weidezeit erst beim Aufstellen. So verändern sie weder Zaun noch Gatter. Schafe und robuste Rassen dürfen draußen bleiben. Am Straßenrand kommt außerhalb der Blüte ein Grasbüschel an den Platz der Blume. Auf Stadtrasen gibt es bereits passende Stücke ohne Löwenzahn. Der Wald bekommt denselben Wechsel für Schilf und Heide wie die Weide, die rosa Spitzen der Waldblumen sind im Sommer zu sehen.
+
+### Gegenproben
+
+- Am 24. Dezember waren in der Börde alle fünf Arten am Straßenrand in Blüte. In Erlensee und Hanau zeigte der Rasen noch Löwenzahn. Auf der abgeernteten Wiese erschienen bei der ersten Korrektur nur unter der Brücke wieder Schwaden. `wiesenflor`, `rasen` und `feldjahr` stellen diese Fälle nach.
+- `feldjahr` vergleicht jeden Monat und alle angebotenen Kulturen je Gegend. Ergänzend habe ich alle 30 Einträge auf beiden Seiten, längs und quer, vorn und hinten, bei vier Tiefen und zwei Sichtweiten geprüft. In 23.040 Vergleichen sind weder mehr Pflanzen noch mehr Vierecke entstanden. In 896 Vergleichen der Gerüste stimmen die Orte und Winkel mit der belaubten Form überein.
+- `wiesenflor` prüft alle 107 Gegenden über zwölf Monate, dazu den gebauten Straßenrand auf Landstraße und Autobahn. Im Harz waren 168 Gruppen Weidenröschen und im Lärchenwald 133 Gruppen Alpenrosen auch im Dezember rosa. Jetzt wechseln sie zum 1. Juni und 1. September den Ton. Die Probe vergleicht auch die Einzelauswahl, die Lage und den nächsten Zufallswert.
+- [Vorher und nachher in der Börde](https://github.com/Origamihase/racer/blob/d95d0cef/feldjahr/Feldkalender-Boerde.jpg) aus dem Wagen und von oben bei Tag und Nacht. [Vier Termine an denselben Stellen](https://github.com/Origamihase/racer/blob/d95d0cef/feldjahr/Feldkalender-Jahreslauf.jpg). Die Kapstädter Strecke zum Flughafen hat keine Felder. Unter diesem Stadtbild zeigt eine eigene Testreihe denselben Weinberg wie an der Weinstraße mit dem Kalender fürs Kap. Die Zuordnung für diese vier Testbilder ist nur im Aufnahmeprogramm geändert.
+- Die roten Beeren am Pflanzkübel sind bereits an Ortstemperatur und Winter gebunden. Ich habe dazu alle 427 Orte an zwölf Monatsterminen mit Datum und allen vier Vorgaben verglichen. Keine Abweichung bei der Auswahl der Winterbeete. Daran ändert dieser Lauf nichts.
+
+### Prüfstand vor der Übergabe
+
+Build, ESLint und 26 Prüfstände im gemeinsamen Zweig grün. Die örtlichen Wiederholungen laufen mit `npm run ruettel -- --geaendert origin/main`. Die vollständige Rüttel-Probe und der Bildervergleich mit `main` gehören zur CI dieses Zweigs.
+
+Die erste Flächenmessung mit dem Kalender am 15. Oktober, vor dem Farbwechsel der Waldblumen und noch auf der Grundlage von Lauf 26, ergab im Vergleich zu Lauf 27 bei „Felder“ 122.694 Dreiecke und acht Zeichenaufrufe weniger, bei „Wald“ 7.784 und zwei weniger. In allen vier Bildern am jeweiligen Halt war der Unterschied gleich. Das ist eine Zählung der Geometrie, keine Messung der Bildrate am Notebook.
+
+### Offen
+
+Die Termine nähern die Saison je Klimagruppe an. Die Obstbaumreihen, der Abgleich der Bodenfarben mit weiteren Satellitenbildern, die kahlen Bäume und der Schnee folgen getrennt. Für die kahlen Bäume bleibt [die Messung am Laptop](https://github.com/Origamihase/racer/issues/305#issuecomment-8079765257) abzuwarten.
+
 ## Lauf 27 am 26.12.2026 · Überholen vor der Baustelle
 
 [Nachprüfung von #496](https://github.com/Origamihase/racer/issues/305#issuecomment-8082247906). Wer bei der Bestellung einer Baustelle bereits nach ganz links ausschert, muss für das Ende der linken Spur bremsen, auch solange er noch auf der anderen Spur fährt. Bisher prüfte `towardsWork` beim Wechsel nur die zweite Spur von links. Jetzt zählen beide gesperrten Zielspuren. Beim Kriechen kann der Wagen weiter zur Seite rollen. Auslösung, Baken, Ankündigung und die beiden offenen Spuren bleiben gleich.

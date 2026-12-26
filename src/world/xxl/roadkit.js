@@ -716,7 +716,7 @@ const DORFWEG = { h: 0.07, kante: 0.12, fuss: 0.04 };
  * inCurve: das Stück ist der Bogen eines Knotenpunkts (Versatz curveShift, Grenzen zur Autobahn). Es steht bei z = −sa.
  * doerfer: die Dörfer am Rand der Landstraße (dorfplan.js doerferAn), deren Gehwege, Wege und Einfahrten dazugehören.
  */
-export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = []) {
+export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [], kalender) {
   const sRef = sa;
   const link = sec.link;
   const uOf = (s) => (link.type === 'exit' ? s - link.s : link.s - s);
@@ -1103,7 +1103,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [])
       const a = Math.max(f.s0, sa);
       const b = Math.min(f.s1, sb);
       if (b <= a) continue; // (auch ein schmaler Rest gehört dazu: In ihm liegt die Wand am Ende des Felds)
-      feldFlaechen(f, bestandVon(f), a, b, { bezug: sRef, schritt: inCurve ? 3 : 8 }, (ecken, farben, us, v, nn) => {
+      feldFlaechen(f, bestandVon(f, kalender), a, b, { bezug: sRef, schritt: inCurve ? 3 : 8 }, (ecken, farben, us, v, nn) => {
         const e = ecken.map(([d, s, y], i) => {
           const k = fieldBuf.vert(rand(s, f.side) + f.side * d, y, -(s - sRef), ...nn, us[i], v);
           farbe.setRGB(...farben[i], THREE.SRGBColorSpace);

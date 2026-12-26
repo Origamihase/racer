@@ -179,7 +179,7 @@ export function grasRand(rnd, s0, s1, side, asphalt, rand, flor, setze) {
       const w = rnd() * 6.3;
       const r = i === 0 ? 0 : (0.2 + rnd() * 0.3) * k;
       const s2 = Math.min(s1, Math.max(s0, s + Math.cos(w) * r));
-      eine(rnd, setze, x + Math.sin(w) * r, s2, i === 0 ? k : k * (0.5 + rnd() * 0.35), art && rnd() < 0.5 ? art : null);
+      eine(rnd, setze, x + Math.sin(w) * r, s2, i === 0 ? k : k * (0.5 + rnd() * 0.35), art && rnd() < 0.5 && !art.ruht ? art : null);
     }
   }
 }

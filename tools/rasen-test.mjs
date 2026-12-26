@@ -23,6 +23,8 @@ const { createFountainKit } = await import('../src/world/kit/fountains.js');
 const { createRestKit } = await import('../src/world/kit/rest.js');
 const { createTerminalKit } = await import('../src/world/kit/terminal.js');
 const { createModellstadtKit } = await import('../src/world/kit/modellstadt-bauten.js');
+const { kalender } = await import('../src/world/jahreszeit.js');
+const { townPlan } = await import('../src/world/xxl/towns.js');
 const { places, townLen, spotIn } = await import('../src/map/graph.js');
 
 let checks = 0;
@@ -216,6 +218,27 @@ const BLUEMCHEN = new Map(); // Stück → Orte seiner Blüten [x, z]
   ok(!gedreht.length, `Das längere Gras steht nicht am Gehweg: ${gedreht.slice(0, 6).join('; ')}`);
   ok(!imBeet.length, `Blümchen stecken in einem Beet: ${[...new Set(imBeet)].slice(0, 6).join('; ')}`);
   ok(!gleich.length, `Zweimal hintereinander dasselbe Muster (${gleich.length} Mal): ${gleich.slice(0, 6).join('; ')}`);
+}
+
+// --- 4b. Im Frühjahr und an Heiligabend auf denselben Rasenstücken ------------------------------------------------------------
+{
+  const city = createCityKit(W);
+  for (const [name, immergruen] of [['Erlensee', false], ['Hanau', false], ['São Vicente (Kap Verde)', true]]) {
+    const p = places.find((ort) => ort.name === name);
+    const len = townLen(p.pop);
+    const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
+    const plan = (wahl) => townPlan(city, sec, '', kalender(new Date(2026, 11, 24, 12).getTime(), wahl)).items;
+    const frueh = plan('fruehling');
+    const blumen = (items) => items.filter((it) => /^lawn:r?[123]$/.test(it.name)).length;
+    ok(blumen(frueh) > 0, name + ' ohne Rasenblüte im Frühjahr');
+    const lage = (items) => items.map(({ name, x, y, z, ry }) => [name.replace(/^lawn(:r)?:?[123]$/, 'lawn$1'), x, y, z, ry]);
+    for (const wahl of ['datum', 'winter', 'sommer', 'herbst']) {
+      const dann = plan(wahl);
+      const mitBlumen = immergruen || wahl === 'sommer';
+      ok(blumen(dann) === (mitBlumen ? blumen(frueh) : 0), name + ' falsche Blüte im Rasen bei ' + wahl);
+      ok(JSON.stringify(lage(dann)) === JSON.stringify(lage(frueh)), name + ' verschoben bei ' + wahl);
+    }
+  }
 }
 
 // --- 5. Die Zufallsfolge ----------------------------------------------------------------------------------------------------

@@ -90,18 +90,43 @@ export const FLOR = {
   mexiko: 'cosmea sonnenblume wuestengold', karibik: 'wandelroeschen', jordanien: '', armenien: 'mohn koenigskerze wegwarte moehre', kap: 'kapringelblume', japan: 'cosmea ballonblume weidenroeschen',
 };
 
+// Erster und letzter Blühmonat vor Ort, einschließlich. Die Kapringelblume
+// hat hier bereits den südafrikanischen Frühling. Belege in plan/GEGENDEN.md.
+const BLUETE = {
+  margerite: [5, 9], strauchmargerite: [1, 12], hahnenfuss: [5, 10], wuestengold: [4, 10],
+  lichtnelke: [5, 6], wegwarte: [6, 10], arnika: [5, 8], aster: [8, 10],
+  goldmohn: [3, 7], cosmea: [7, 10], ballonblume: [7, 8], maedchenauge: [4, 8],
+  mohn: [5, 7], kornblume: [6, 9], flockenblume: [6, 10], rudbeckia: [7, 9],
+  sonnenblume: [7, 9], sonnenhut: [6, 8], kokardenblume: [5, 9], kapringelblume: [8, 10],
+  lupine: [5, 8], fingerhut: [6, 8], weidenroeschen: [6, 8], natternkopf: [5, 9],
+  taginaste: [5, 7], koenigskerze: [6, 8], enzian: [6, 8], glockenblume: [6, 9],
+  lavendel: [6, 8], prachtscharte: [7, 9], kastilleja: [5, 8], montbretie: [7, 10],
+  moehre: [5, 9], kerbel: [4, 7], schafgarbe: [5, 9], rainfarn: [6, 9],
+  greiskraut: [7, 7], goldrute: [7, 10], fenchel: [6, 9], strohblume: [5, 8],
+  phlox: [3, 7], wandelroeschen: [1, 12],
+};
+
 const wiesen = new Map();
 /**
- * Was in der Gegend key am Rand wächst: { arten: [{ form, farben, gross }], ab: wie selten es blüht (gras.js grasRand), halme:
+ * Was in der Gegend key am Rand wächst: { arten: [{ form, farben, gross, ruht }], ab: wie selten es blüht (gras.js grasRand), halme:
  * Anteil der Grasbüschel, die auf ihrem Boden Platz finden }.
  */
-export function wiesenflor(key) {
-  let w = wiesen.get(key);
+export function wiesenflor(key, kalender) {
+  const monat = kalender ? new Date(kalender.datum).getMonth() + 1 : 0;
+  if (!wiesen.has(key)) wiesen.set(key, []);
+  const monate = wiesen.get(key);
+  let w = monate[monat];
   if (!w) {
     const { gruen } = BODEN[key] ?? BODEN.mitte;
-    const arten = (FLOR[key] ?? FLOR.mitte).split(' ').filter(Boolean).map((n) => ({ form: ARTEN[n][0], farben: ARTEN[n][1].map((f) => BLUMEN[f]), gross: ARTEN[n][2] ?? 1 }));
+    // Die Reihenfolge bleibt fest, sonst kämen die Blumen jeden Monat woanders heraus.
+    const arten = (FLOR[key] ?? FLOR.mitte).split(' ').filter(Boolean).map((n) => {
+      const [form, farben, gross = 1] = ARTEN[n];
+      const [von, bis] = BLUETE[n];
+      return { form, farben: farben.map((f) => BLUMEN[f]), gross, ruht: monat > 0 && (monat < von || monat > bis) };
+    });
     // (auf nackter Erde steht nur hier und da ein Büschel, und noch seltener blüht eins)
-    wiesen.set(key, (w = { arten, ab: arten.length ? 0.02 + 0.4 * (1 - gruen) : Infinity, halme: 0.35 + 0.65 * gruen }));
+    w = { arten, ab: arten.length ? 0.02 + 0.4 * (1 - gruen) : Infinity, halme: 0.35 + 0.65 * gruen };
+    monate[monat] = w;
   }
   return w;
 }

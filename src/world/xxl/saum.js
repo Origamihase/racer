@@ -302,7 +302,7 @@ export class Saum {
     const s1 = Math.min(p.b, (r + 1) * BEET);
     const { asphalt, edge, limit, blocked, gepflegt } = p.rand;
     const rnd = mulberry32(hashString(`saum${p.sec.s0}|${r}`));
-    const flor = wiesenflor(Bodenfarbe.gegend([p.sec], (s0 + s1) / 2));
+    const flor = wiesenflor(Bodenfarbe.gegend([p.sec], (s0 + s1) / 2), this.world.towns?.kalender);
     const setze = (side) => (form, x, s, k, hoch, rot, farbe) => {
       const lim = limit(s, side);
       if ((side < 0 ? x < lim : x > lim) || blocked(x, s, 0.3) || !steht(x, s, flor.halme)) return;
@@ -338,7 +338,7 @@ export class Saum {
     const frei = sc.grasFrei(k);
     if (!frei) return null;
     const rnd = mulberry32(r * 7919 + 5077);
-    const flor = wiesenflor(Bodenfarbe.gegend(v.secs, (s0 + s1) / 2));
+    const flor = wiesenflor(Bodenfarbe.gegend(v.secs, (s0 + s1) / 2), this.world.towns?.kalender);
     const setze = (form, x, s, b, hoch, rot, farbe) => {
       if (frei(x, s) && steht(x, s, flor.halme)) beet.setze(form, x, s, b, hoch, rot, farbe);
     };

@@ -8,6 +8,7 @@
 // ist). Anderswo stehen Anteile nach den Quellen in plan/GEGENDEN.md. Rein rechnerisch, läuft auch unter Node.
 //
 // Auf dem Grünland liegen Weiden und Wiesen aus demselben Plan (weide.js).
+import { imFeldjahr } from './feldjahr.js';
 import { WIESEN, beweide } from './weide.js';
 
 /**
@@ -66,10 +67,13 @@ export const crop = (name) => {
 };
 
 /** Was auf der Fläche f (fieldplan.js, scenery.js planFields) wächst: ihre Feldfrucht, auf Grünland die Art der Wiese (weide.js). */
-export const bestandVon = (f) => (f.wiese ? WIESEN[f.wiese] : CROPS[f.crop]);
+export function bestandVon(f, kalender) {
+  const C = f.wiese ? WIESEN[f.wiese] : CROPS[f.crop];
+  return kalender ? imFeldjahr(C, f.key, kalender) : C;
+}
 
 /** Länge eines Stücks in der Reihe (kit/flursachen.js), Meter. */
-export const LAENGE = { halme: 4, bluete: 4, mais: 3, sonnenblume: 3, rebe: 5, hopfen: 6, kraut: 4, kohl: 4, lavendel: 4, tulpe: 4, damm: 5, kuerbis: 4 };
+export const LAENGE = { halme: 4, bluete: 4, mais: 3, sonnenblume: 3, rebe: 5, rebstock: 5, hopfen: 6, hopfendraht: 6, kraut: 4, kohl: 4, lavendel: 4, tulpe: 4, damm: 5, kuerbis: 4 };
 
 /**
  * Anbauflächen 2022 in 1000 ha (Statistisches Bundesamt, Fachserie 3 Reihe 3.1.2, vorläufig): Weizen mit Triticale,

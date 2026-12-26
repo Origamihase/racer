@@ -79,7 +79,7 @@ export function fieldsOf(sec) {
           const deep = FIELD.depth[0] + rnd() * (FIELD.depth[1] - FIELD.depth[0]);
           const acker = (von, bis, hinten) => {
             const crop = frucht(key, rnd());
-            list.push({ side, s0: s, s1: s + len, d0: von, d1: bis, crop, along: rnd() >= CROPS[crop].quer, hinten });
+            list.push({ side, s0: s, s1: s + len, d0: von, d1: bis, key, crop, along: rnd() >= CROPS[crop].quer, hinten });
           };
           if (rnd() < 0.35) {
             const cut = d0 + deep * (0.35 + rnd() * 0.3);
