@@ -1496,7 +1496,7 @@ Guide Thomas sammelt monatelang Läden und Produkte, die „Lüne“ im Namen tr
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=5486 · Köln, über Spezialitäten mit Stadtnamen: „In Lüneburg gab es die Pralüne. Ich finde sowas immer so albern.“ Er selbst hat gerade eine aus Berchtesgaden dabei
 
 ### Siegen, Hering, Rettich und andere Chat-Insider
-Kleine Insider, die der Chat immer wieder einbringt: ein Siegen-Witz (seit Januar 2017), das „Hering“-Rätsel (2018), Rettich (seit Herbst 2017) und die „Helgoland-Karte“.
+Kleine Insider, die der Chat immer wieder einbringt: ein Siegen-Witz (seit Januar 2017), Fragen von „Hering“ (2018), Rettich (seit Herbst 2017) und die „Helgoland-Karte“.
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=6042 · Coburg, die erste Siegen-Frage: „Siegen ist das Hessen? Nee, in Niedersachsen?“
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9387 · Graz, Frage nach Rettich oder Gurke: „Oh, die Frage hab ich noch nie gehört im Chat.“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=7722 · Sushi-Wettessen: „Aber lustig, dass es der Hering schrieb.“
@@ -1505,7 +1505,6 @@ Kleine Insider, die der Chat immer wieder einbringt: ein Siegen-Witz (seit Janua
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=9450 · Ortsabstimmung: „Frage, welche Stadt führt?“ – „Führt?“ … „Und welche Stadt siegt?“ – „Siegt?“
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=14090 · „Hering fragt, ob man bei diesen Autos auch gut die Beifahrerscheiben einschlagen kann.“ – „Müsste man ausprobieren. Ich habe da keine Erfahrung damit.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=14305 · Greifswald, „Dachs grüßt Efeu“ kommt seit Mainz jede Woche: „Das habe ich noch nie vorher gehört. Deswegen habe ich es gegoogelt.“
-- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=8894 · „Herings Rätsel mich bis heute“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=10323 · Bocholt, Durchsage: „stimmt es eigentlich dass du die stadt siegen nicht magst“ … „frage für einen freund“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=11265 · Bocholt und Dinxperlo, wieder eine Durchsage: „Und ganz wichtig, Dachs grüßt Efeu.“ Adam: „Wie konnte ich das noch vergessen?“
 - 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=1822 · Spender „Auf keinen Fall nach Siegen“ gibt „zwei Euro für Siegen“
@@ -3426,7 +3425,7 @@ Spenden (Trinkgeld, Bits) kommen 2017 mit Aufträgen: Adam soll Kindern etwas ka
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=708 · Dresden: „Oh, der Chat liebt Kinderspenden.“ … „Wem spendest du denn das Kind?“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=4752 · Landshut: „das Schweinchen das muss ich an Kinder wegschenken“ … „wir sind auf kindersuche kann man sagen“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=11775 · Bad Kreuznach, ein Wunsch aus der Runde: Adam soll die gekauften Trinkpäckchen an Kinder verteilen. „An sich gerne. Wo finden wir noch Kinder?“ Um halb zehn abends findet sich keins mehr
-- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=10705 · Greifswald: „728 euro gespendet links abbiegen“ … „aber ich muss rechts ranfahren“
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=10705 · Greifswald, eine Spende von 28,11 € kommt mitten in der Fahrt: „Ich muss rechts ranfahren.“
 
 ### Kanalpunkte-Wetten
 Ab der Twitch-Zeit wettet der Chat mit Kanalpunkten auf Adams Erfolg, meist zu Unrecht.

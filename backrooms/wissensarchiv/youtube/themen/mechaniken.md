@@ -747,7 +747,7 @@ Ab 2023 kommen die „Umfragefrage des Tages“ und die Frage nach der Toiletten
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=2344 · Sparkassenfarben als Running Gag
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5851 · Konstanz, was der Chat immer wissen will: „wie alt seid ihr? … Oder welche Farbe die Busse haben und so weiter.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=977 · Busse, Ringtennis, „Ist das Licht dabei?“
-- 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=11163 · Tennisverein, Straßenbahn
+- 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=11163 · Oktoberfest, die Standardfragen aus dem Chat: Gibt es hier einen Ringtennisverein, fährt eine Straßenbahn?
 - 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=249 · Siegen, Frage aus dem Chat: „Werden die Einwohner von Siegen Sieger genannt?“
 - 2023-06-30 · https://youtu.be/zjr7m1sXgDo?t=245 · „Magst du gerne Äpfel?“ stammt aus der KiKA-Serie „Schloss Einstein“: „Das habe ich konsequent übernommen.“
 - insgesamt 14 Erwähnungen

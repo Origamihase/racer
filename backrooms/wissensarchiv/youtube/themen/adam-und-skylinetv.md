@@ -1011,7 +1011,7 @@ Zu Hause wartet jahrelang eine angefangene Murmelbahn „für Erwachsene“ auf 
 - 2026-01-31 · https://youtu.be/HZXryfBKSO8?t=52 · Nürnberg, Spielwarenmesse 2026: „Wenn ihr Bits donatet, könnte ich anfangen, dass dann immer eine Murmel rollt.“
 
 ### Musik: Deutschrap
-Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Rapmusik mit Beleidigungen“ wegen des festen Takts. Als Jugendlicher hörte er Sido „rauf und runter“. Später chillte er mit Sido auf einer Kreuzfahrt, und Sido sagte, er schaue Adams Streams. Musicals mag er nicht, „weil ich nicht will, dass sie singen“.
+Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Rapmusik mit Beleidigungen“ wegen des festen Takts. Als Jugendlicher hörte er Sido „rauf und runter“. Später chillte er mit Sido auf einer Kreuzfahrt, und Sido sagte, er schaue Adams Streams. Theater mag er, Opern nicht, „weil ich nicht will, dass die singen“.
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1556 · New York 2014, auf Englisch: Deutschland habe auch einen Jay-Z, und zwar „Kollegah der Boss“ **[kein Gag]**
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=1800 · kennt von Rapper Kollegah schon „seine ersten Zuhältertapes“. Lars zieht ihn auf: „Das weißt du doch auch nur von Juliens Blog.“ **[kein Gag]**
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=12099 · was er von Braunschweig hält: „Viel! In Braunschweig hab ich das Tonstudio für MC Adam.“
@@ -1019,7 +1019,7 @@ Adam hört Deutschrap und Hamburger Hip-Hop, gern auch „deutsche aggressive Ra
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5642 · Deutschrap
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=199 · Hamburger Hip-Hop, aggressiver Rap
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=7792 · hat wegen eines Songs mit Testo vom Rap-Duo Zugezogen Maskulin geschrieben, ob das Video in der Gegend von Gelbensande entstand: „Wurde aber nicht in der Nähe gedreht.“
-- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=1820 · keine Musicals: „weil ich nicht will, dass sie singen“
+- 2018-07-12 · https://youtu.be/xno3XUE_zvc?t=1820 · keine Oper, „weil ich nicht will, dass die singen. Die sollen spielen, aber die sollen keine Lieder einbauen.“
 - 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=93 · „Ich höre ja immer sehr asoziale Deutschrap-Musik.“
 - 2024-05-30 (Upload) · https://youtu.be/TDqd2fxMuJs?t=89 · Sido als Jugendlicher gehört, Sido schaut Adams Content
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8362 · Podcast: „Ich bin absolut unmusikalisch.“
@@ -1396,7 +1396,7 @@ Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will e
 - 2026-07-27 (Upload) · https://youtu.be/uYOelLINoSQ?t=19 · ein selbst gebautes Spiel, so eingestellt, „dass es knapp werden kann, aber möglich ist zu gewinnen“
 
 ### Kleine Ticks
-Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „privat und im Stream“, desinfiziert sich gern die Hände („polnischer Trick von meiner Mutter“) und verliert „immer ungefähr 10 % meines Geldes“. Er verwechselt links und rechts und erkennt Gesichter schlecht. Er schaut Videos in 1,5- bis 2-facher Geschwindigkeit und trägt überall SIM-Karten-Nadeln bei sich.
+Adam bindet seine Schnürsenkel jeden Tag mit einem anderen Knoten. Er trennt Müll „privat und im Stream“, desinfiziert sich gern die Hände („polnischer Trick von meiner Mutter“) und verliert „immer ungefähr 10 % meines Geldes“. Er verwechselt links und rechts und erkennt Gesichter schlecht. Er schaut Videos in 1,5- bis 2-facher Geschwindigkeit und trägt überall SIM-Karten-Nadeln bei sich.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=7850 · „ich stehe dann vor dem laden und google das erstmal“, erst danach geht er ins Restaurant
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=6310 · Saarbrücken: „Ich glaube, Adam ist der Einzige, der jeden beim Vorbeigehen begrüßt.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10172 · „Ich nerve immer meine Familie, indem ich jedes Mal einfach nach dem Trinken … mache. Und zwar konsequent“, seit 20 Jahren
@@ -1406,7 +1406,7 @@ Adam bindet Mülltüten jeden Tag mit einem anderen Knoten. Er trennt Müll „p
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=3704 · „ich finde immer viele Sachen lustig, oder ich sage immer lustig, obwohl ich es eher kurios finde“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4470 · schaut Videos in 1,5- bis 2-facher Geschwindigkeit
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=8854 · Selbstbedienungskassen: In Deutschland sei man da „am rückschrittlichsten“, am Flughafen in London weigerte er sich trotzdem und ging lieber hinaus
-- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3410 · „jeden Tag eine andere Variante von Mülltüten-Knoten“
+- 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3410 · Elend, beim Gehen im Schnee: „Ich mache übrigens einen sehr günstigen Knoten“, und zwar an den Schnürsenkeln, „jeden Tag eine andere Variante“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=7588 · Mülltrennung: „rechts Plastik, links Restmüll“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=3762 · seine Masche an Buden, die gerade zumachen: „Ich hätte gerade was hier gekauft. Schade, dass Sie gerade zumachen“, „mache ich dann immer so“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=12906 · „erstmal generell hasse ich das, wenn andere Leute einem die Tür nicht aufhalten“ (offenbar Adam)
