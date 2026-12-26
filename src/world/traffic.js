@@ -1390,7 +1390,13 @@ export class Traffic {
     c.rueckWunsch = 0;
     if (c.steht <= AUS.stand || c.zurueck > 0 || c.vz > 0 || c.change.wartet || c.change.rueck || c.halt) return;
     const fehlt = this.wechselFehlt(c, V);
-    if (fehlt <= 0) return;
+    if (fehlt <= 0) {
+      // Nur der Vordermann auf der Zielspur braucht mehr Platz. Für ihn zählt c schon als Hintermann
+      // (umfeld), auch wenn er noch kaum hinübergezogen ist. Solange er nicht hilft, warten beide aufeinander.
+      const o = V.lead;
+      if (o?.rueckWunsch > 0) this.platzMachen(R, c, { vor: o, gVor: V.dLead - (o.len + c.len) / 2 });
+      return;
+    }
     const um = c.change.k * kriechWeg(c, c.change.dur) + fehlt + ZURUECK.mehr;
     if (this.zuruecksetzbar(R, c, um)) c.zurueck = um;
     else if (this.rueckweg(R, c, um)) c.rueckWunsch = um;

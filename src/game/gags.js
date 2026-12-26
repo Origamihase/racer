@@ -299,6 +299,10 @@ export class StreamGags {
       if (this.gatesSeen.has(key) || sc.s - s < near + GATE.room) continue;
       this.gatesSeen.add(key);
       if (!this.chance(GATE.play)) continue;
+      // Die Sperrfrist kann enden, während ein Mitfahrer schon an der Schranke ist. Nach dem Los auslassen,
+      // wenn einer noch unter dem Arm ist oder nicht mehr mit 4 m/s², 1 s Vorlauf und seiner Standlücke hält.
+      if (g.traffic?.cars?.some((c) => c.weg && c.s - c.len / 2 <= sc.s &&
+        sc.s - c.s - c.len / 2 <= c.speed * c.speed / 8 + c.speed + c.f.s0)) continue;
       this.gate = { sec, s: sc.s, paid: false, openAt: Infinity };
       this.gateT = g.t + GATE.gap;
       g.world.gate(sec, 0);

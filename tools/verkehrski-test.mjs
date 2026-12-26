@@ -2608,6 +2608,50 @@ function teil4() {
     for (const [wie, n] of gegen) ok(n > 0, `Mitten im Wechsel festgefahren, Gegenprobe (${wie}): Alle kommen in allen Lagen vorbei – die Lage braucht die Regel nicht`);
   }
 
+  // Hinter Mini Adam blieb in zwei stehenden Reihen der erste Lkw mit einem Kleinwagen übrig (Keim 1, Regen).
+  // Der Kleinwagen ist ein Fünftel des Weges nach rechts gekommen. Ihm selbst reicht der Platz, aber der Lkw dort
+  // braucht knapp 21 m zum Zurücksetzen. Ohne Hilfe aus dem laufenden Wechsel warten beide auch nach 20 Minuten.
+  {
+    class HilftNurGeradeaus extends LaborVerkehr {
+      platzMachen(R, c, hier) {
+        if (!c.change) super.platzMachen(R, c, hier);
+      }
+    }
+    const stau = (Verkehr, hinten = null) => {
+      const P = adam(0, 2.5, 0);
+      const B = buehne({ Verkehr, spieler: P });
+      const lkw = B.auto(-20.5, 3, 0, { kind: 'lkw', wunsch: 85 });
+      const pkw = B.auto(-48.3, 2, 0, { wunsch: 123 });
+      lkw.steht = pkw.steht = 30;
+      lkw.decideIn = 0;
+      // Für die Prüfung des Rückwegs genau zwischen beiden Spuren stehen, eine davon dicht hinter ihm besetzt.
+      B.wechsle(pkw, 3, { blinken: 0, k: hinten === null ? 0.2 : 0.5 });
+      if (hinten !== null) B.auto(pkw.s - 7, hinten, 0).halt = true;
+      const beob = new Beobachter();
+      let vorbei = false, antwort = false, rueckwaerts = false, rempler = 0;
+      B.spiele(hinten === null ? 120 : 4, (t, ev) => {
+        beob.bild(B.tr, P, DT, t, ev);
+        if (ev.some((e) => e.type === 'crash')) rempler++;
+        if (pkw.vz > 0) rueckwaerts = true;
+        if (lkw.rueckWunsch > 0 && pkw.change && (pkw.vz > 0 || pkw.rueckWunsch > 0)) antwort = true;
+        if (lkw.s > 15 && pkw.s > 15) {
+          vorbei = true;
+          return false;
+        }
+      });
+      return { vorbei, antwort, rueckwaerts, rempler, m: beob.m };
+    };
+    const neu = stau(LaborVerkehr);
+    ok(neu.antwort && neu.rueckwaerts && neu.vorbei, 'Der Kleinwagen im Spurwechsel muss dem Lkw Platz machen und beide müssen an Mini Adam vorbeikommen');
+    ok(!neu.rempler && !neu.m.ineinander && !neu.m.ruecksetzer, 'Platz machen im Spurwechsel ohne Rempler, Überdeckung oder Versetzen');
+    const alt = stau(HilftNurGeradeaus);
+    ok(!alt.vorbei && !alt.rueckwaerts, 'Gegenprobe: Die beiden kommen auch ohne Platzmachen im Spurwechsel frei');
+    for (const spur of [2, 3]) {
+      const r = stau(LaborVerkehr, spur);
+      ok(r.antwort && !r.rueckwaerts, `Ist hinter dem Kleinwagen Spur ${spur} besetzt, muss er seinen Wunsch anzeigen und stehen bleiben`);
+    }
+  }
+
   // --- Was die Zweite Durchsicht fand ------------------------------------------------------------------------------
   // Eine zweite unabhängige Durchsicht am 17.12.2026 und der Dauerlauf danach fanden Lagen, in denen die Regeln oben
   // nicht reichten. Jede ist hier nachgebaut; ihre Gegenprobe ist die Regel, wie sie bis dahin war (eine Unterklasse
