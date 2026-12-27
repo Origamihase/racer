@@ -1,5 +1,23 @@
 # Übergabe für Claude Code
 
+## Lauf 47 · Kahle Bäume wachsen einzeln, Paare lassen sich in Kurven Platz
+
+Codex hat beide Teile gebaut, [#558](https://github.com/Origamihase/racer/pull/558) und [#550](https://github.com/Origamihase/racer/pull/550). Seine Cloud startete am 27.12. nicht mehr. Deshalb hat Claude sie zusammengeführt, auf dem Laptop des Eigentümers gemessen und durch die CI gebracht.
+
+### Kahle Bäume ([#551](https://github.com/Origamihase/racer/issues/551))
+
+- Michael am 27.12.2026: „Viele kahle Bäume poppen aber recht unsanft auf, wenn sie in den Nahbereich kommen“. Rückte die nächste Reihe in den Nahbereich, kamen alle dünnen Zweige gleichzeitig dazu. Bei der kahlen Buche verdoppelte sich die gedeckte Fläche im oberen Drittel.
+- Die Feinform beginnt jetzt mit der Gestalt der nächsten Stufe (`cwZweig` in `wind.js`). Die Zweige wachsen je Baum zwischen 95 und 60 Prozent der Entfernung, bei der die Form wechselt. Der Schatten kommt immer aus derselben Form.
+- Aus sechs Richtungen gemessen decken alle Stufen am Wechsel gleich viele Bildpunkte, auf höchstens 3,1 Prozent genau. In den Orten sind es höchstens 4,2 Prozent bei 260 m.
+- Im Spiel auf der Autobahn beim Wechsel einer Reihe: Zwei Halte sprangen vorher auf 6.510 und 5.402 Bildpunkten, zusammen deutlich dunkler. Jetzt sind es 3.033 und 1.833, und die Helligkeit bleibt bis auf ein Achtzehntel des früheren Sprungs gleich. Bäume mit Laub liegen bei rund 2.000.
+- Laptop des Eigentümers (Adreno X1-85, 1920 × 1080, Stufe hoch, Winter), je Stand drei Läufe im Wechsel über drei Strecken: Median 12,1 / 12,0 / 11,2 ms vorher, 12,2 / 12,0 / 11,3 ms jetzt. Längstes Bild 29,6 ms vorher, 28,0 ms jetzt, an derselben Stelle.
+- Die Flimmer-Probe bleibt auf dem Novembertag. Ihre Gegenprobe erkennt im Januar auch auf dem unveränderten Stand zu wenig und braucht dafür eine eigene Eichung.
+
+### Paare auf dem Gehweg ([#541](https://github.com/Origamihase/racer/issues/541))
+
+- Links an der Zürcher Brunneninsel kamen sich zwei Paare bis auf 22,2 cm nahe. Der Gehweg knickt dort ab, quer zur Gehrichtung ist weniger Platz als entlang der Straße. `stadtleben.js` rechnet die Schräge jetzt auch bei der Breite der Gruppen mit. Engste Stelle in 40 Orten jetzt 35,4 cm.
+- Die übrigen Punkte in #541 bleiben offen.
+
 ## Lauf 46 · Fünf Wahrzeichen und der Gegenverkehr am Ortsschild
 
 [Auftrag und Befunde](https://github.com/Origamihase/racer/issues/305#issuecomment-8119184407) · [Fotos der Vorbilder](ORTE.md#hannover--neues-rathaus) · [Spielbilder vor und nach der Änderung](https://github.com/Origamihase/racer/tree/4ba198e9b9793889131787498ae2ee1a4d325214/wahrzeichen)
