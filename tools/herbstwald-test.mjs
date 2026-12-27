@@ -1,6 +1,8 @@
 // Zwei Arten bekommen ihre eigenen Herbstkronen. Selber Streckenkeim, selber Standort, andere Kronen.
 // Auch wo die Form geteilt wird, bleibt der Eukalyptus im Oktober grün.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { formbild } from './lib/formbild.mjs';
 import { mulberry32 } from '../src/util.js';
 import { kalender, natur } from '../src/world/jahreszeit.js';
 import { ART, BESTAENDE, auswahl, pflanze, waldAmTag } from '../src/world/xxl/bestand.js';
@@ -67,7 +69,7 @@ console.log('Laub und Keim stimmen in', Object.keys(GEGENDEN).length, 'Gegenden.
 
 installDom();
 const THREE = await import('three');
-const { pflanzGeo, stueckKosten } = await import('../src/world/xxl/pflanzen.js');
+const { pflanzGeo, stueckKosten, JAHRESFORMEN } = await import('../src/world/xxl/pflanzen.js');
 const { Scenery } = await import('../src/world/scenery.js');
 const { PROP, PropSet, fieldCrops, forestSide } = await import('../src/world/xxl/forest.js');
 const ctx = { edge: () => 0, limit: () => 100, blocked: () => false };
@@ -121,6 +123,110 @@ for (const hoehe of [20, 750, 1200]) {
   assert.equal(C.laub, baum.laub, 'Laub der Obstreihen in ' + hoehe + ' m Höhe');
   assert.equal(C.h, bestandVon(feld, null).h * baum.laub);
 }
+// #551. Den ganzen Baum aus sechs Richtungen in der Größe am Formwechsel
+// vergleichen. Je 4 × 4 Proben pro Bildpunkt zählen auch die dünnen Reiser.
+// Oben extra zählen: Dort geht ein Sprung in der Fläche des Stamms sonst unter.
+function deckung(g, a, b, d) {
+  const box = g.boundingBox;
+  const r = Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z) + 0.2;
+  const ss = 4;
+  const ppm = ss * 540 / (d * Math.tan(29 * Math.PI / 180));
+  let links = 0, rechts = 0, obenL = 0, obenR = 0, anders = 0;
+  for (let blick = 15; blick < 360; blick += 60) {
+    const opt = { blick, hoch: 2, sonne: 120, box: [-r, 0, r, box.max.y + 0.2], ppm };
+    const A = formbild(g, a, opt), B = formbild(g, b, opt);
+    const h = Math.floor(A.h / ss), w = Math.floor(A.w / ss);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let l = 0, r = 0;
+      for (let v = 0; v < ss; v++) for (let u = 0; u < ss; u++) {
+        const i = (ss * y + v) * A.w + ss * x + u;
+        if (A.tief[i] < Infinity) l++;
+        if (B.tief[i] < Infinity) r++;
+      }
+      links += l;
+      rechts += r;
+      anders += Math.abs(l - r);
+      if (y * 3 >= 2 * h) { obenL += l; obenR += r; }
+    }
+  }
+  return { ganz: links / rechts, oben: obenL / obenR, anders: anders / links };
+}
+
+// Hauptbild der Nahaufnahme und Sonnenschatten vom Stand 5181309c. Im Index
+// nachschlagen, damit die Länge der davor liegenden Formen sich ändern darf.
+function pruefwert(g, f) {
+  const h = createHash('sha256');
+  const ii = g.index.array.subarray(f.start, f.start + f.count);
+  for (const k of ['position', 'normal', 'color', 'cwForm', 'cwWind']) {
+    const a = g.attributes[k];
+    const v = new Float32Array(ii.length * a.itemSize);
+    for (let j = 0; j < ii.length; j++)
+      for (let k = 0; k < a.itemSize; k++)
+        v[j * a.itemSize + k] = a.array[ii[j] * a.itemSize + k];
+    h.update(v);
+  }
+  return h.digest('hex').slice(0, 20);
+}
+const wieBisher = {
+  bucheHerbst: ['6d0c7d4ec054ca505a06', '38106a69f66d0b9e8e1f'],
+  birkeHerbst: ['0b69a71b424664ec5bb8', '6e220a9b7c8cf02fcc9f'],
+  birkeWinter: ['6dd634ebaa19bf23858a', 'cc09f25bd65fcecb017d'],
+  bucheWinter: ['aec1920822c8c56cc0d6', 'a67ea16312c556a4f354'],
+  decidWinter: ['8fea3dd46aa34afd02f2', 'da58a42e98ee6d1e790b'],
+  saeuleWinter: ['4b4cdf99e2adc76719c0', '9362d5de972d43a47fef'],
+  obstWinter: ['6d64504de3921883c08b', 'c6bd64322eb598e2c16d'],
+  weideWinter: ['9956a489b2f878e19f7c', 'edadad1024725bae9516'],
+  kopfweideWinter: ['4d9bf182cbf1f782d1db', '747b25814bda5b14c3c9'],
+  laercheWinter: ['75b6c85051a4bd77f2cc', '9ebaa678401eb1477de3'],
+};
+// Pro Form höchstens der Sommerbaum. Einzelne Stufen liegen schon seit
+// 5181309c darüber. Dort ist der bisherige Wert die Obergrenze.
+const bestand = {
+  bucheWinter: [335, 92, 41], birkeWinter: [437, 105, 51], saeuleWinter: [220, 68, 52],
+  kopfweideWinter: [215, 105, 69], laercheWinter: [177, 78, 60], weideWinter: [210, 80, 48],
+  bucheHerbst: [316, 76, 26],
+};
+for (const name of JAHRESFORMEN) {
+  const g = pflanzGeo(name);
+  const { fein, formen, schatten } = g.userData;
+  const { cwZweig: von } = g.attributes;
+  const feineEcken = new Set(g.index.array.subarray(fein.start, fein.start + fein.count));
+  if (name === 'laercheWinter') {
+    // Der Leitast der Lärche trägt seine Seitenzweige auch hinter dem Knick.
+    // Seine Spitze darf beim Zusammenlegen nicht bis zum Knick zurückrutschen.
+    const { position: p } = g.attributes;
+    const zaehler = new Map(), nah = new Set();
+    const punkt = (at, i) => [at.getX(i), at.getY(i), at.getZ(i)].join();
+    for (let i = formen[0].start; i < formen[0].start + formen[0].count; i++) nah.add(punkt(p, g.index.getX(i)));
+    for (let i = fein.start + 2; i < fein.start + fein.count; i += 3) {
+      const j = g.index.getX(i);
+      zaehler.set(j, (zaehler.get(j) ?? 0) + 1);
+    }
+    const spitzen = [...zaehler].filter(([i, n]) => n === 3 && nah.has(punkt(p, i)));
+    assert.ok(spitzen.length > 10);
+    for (const [i] of spitzen) assert.equal(punkt(von, i), punkt(p, i), 'Lärche verliert das Ende ihres Leitasts');
+  }
+  assert.deepEqual([pruefwert(g, fein), pruefwert(g, schatten ?? formen[0])], wieBisher[name], name + ' ganz nah und in der Sonne');
+  const sommer = pflanzGeo(name.replace(/Herbst$|Winter$/, '')).userData.formen;
+  const start = g.clone();
+  for (let i = 0; i < von.count; i++) {
+    assert.equal(von.getW(i) >= 1, feineEcken.has(i), name + ' Startlage nur an der feinsten Form');
+    if (!feineEcken.has(i)) continue;
+    assert.ok(von.getW(i) <= 2 && Number.isFinite(von.getX(i) + von.getY(i) + von.getZ(i)), name);
+    start.attributes.position.setXYZ(i, von.getX(i), von.getY(i), von.getZ(i));
+  }
+  for (const [i, d] of [40, 120, 300].entries()) {
+    const budget = Math.max(sommer[i].count / 3, bestand[name]?.[i] ?? 0);
+    assert.ok(formen[i].count / 3 <= budget, name + ' zu viele Dreiecke bei ' + d + ' m');
+    const { ganz, oben, anders } = deckung(start, i ? formen[i - 1] : fein, formen[i], d);
+    const wo = name + ' bei ' + d + ' m';
+    assert.ok(Math.abs(ganz - 1) <= (i ? 0.05 : 0.04), wo + ' Flächenverhältnis ' + ganz);
+    assert.ok(Math.abs(oben - 1) <= (i ? 0.15 : 0.10), wo + ' oberes Drittel ' + oben);
+    if (!i) assert.ok(anders <= 0.10, wo + ' verschiedene Deckung ' + anders);
+  }
+  start.dispose();
+}
+
 for (const name of new Set(laubholz.map((n) => ART[n].t))) {
   assert.ok(Number.isInteger(PROP[name + 'Winter']));
   assert.equal(FUSS[name + 'Winter'], FUSS[name], 'Grasrand am Stamm von ' + name);
@@ -140,8 +246,16 @@ for (const name of new Set(laubholz.map((n) => ART[n].t))) {
       return [...anzahl].filter(([, n]) => n === 3).map(([j]) => [p.getX(j), p.getY(j), p.getZ(j)]);
     };
     assert.equal(schatten.count / 3, name === 'decid' ? 36 : 27, name);
-    assert.deepEqual(spitzen(schatten), spitzen(formen[1]), name + ' wirft Schatten aller Hauptäste');
-  } else assert.equal(schatten, formen[1], name);
+    const aeste = spitzen(schatten);
+    assert.equal(aeste.length, schatten.count / 9);
+    const mittel = formen[1];
+    const sichtbar = new Set();
+    for (let i = mittel.start + 2; i < mittel.start + mittel.count; i += 3) {
+      const j = geo.index.getX(i);
+      sichtbar.add([p.getX(j), p.getY(j), p.getZ(j)].join());
+    }
+    for (const a of aeste) assert.ok(sichtbar.has(a.join()), name + ' wirft Schatten aller Hauptäste');
+  } else assert.notEqual(schatten, formen[1], name + ' hat weiter die feste Schattenform');
   for (const wo of ['land', 'autobahn']) {
     const preis = (t) => stueckKosten({ [t]: 100 }, wo);
     assert.ok(preis(name + 'Winter') <= preis(name), name + ' im Winter zu viele Dreiecke auf ' + wo);
@@ -173,6 +287,21 @@ for (const [art, fuss, hoehe] of [['decidWinter', 2.4, 8], ['obstWinter', 1.26, 
     g.dispose();
   }
 }
+
+// Auch im wirklichen Bildprogramm muss die Lage vor dem Wind und vor der
+// Straßenbiegung ankommen. Die Sonne verwendet nur die feste Schattenform.
+const { windMaterials } = await import('../src/world/wind.js');
+const { mat, depth } = windMaterials();
+function vertex(material, typ) {
+  const { vertexShader, fragmentShader } = THREE.ShaderLib[typ];
+  const shader = { vertexShader, fragmentShader, uniforms: {} };
+  material.onBeforeCompile(shader);
+  return shader.vertexShader;
+}
+const bild = vertex(mat, 'lambert');
+assert.match(bild, /curveWorld\( modelMatrix \* instanceMatrix\[ 3 \] \)/);
+assert.match(bild, /projectionMatrix\[ 1 \]\[ 1 \][\s\S]*distance\( fuss.xz, cameraPosition.xz \)[\s\S]*cwZweig.xyz[\s\S]*cwAusschlag \* cwS/);
+assert.ok(!vertex(depth, 'depth').includes('cwZweig'));
 
 const landschaft = new PropSet(new THREE.Group());
 const sc = new Scenery(new THREE.Group());
@@ -257,6 +386,7 @@ assert.deepEqual(voll, { buche: 1, birke: 1, obst: 1 });
 assert.deepEqual(zustand(tag(12, 24), 'Kapstadt'), voll);
 let arten = 0;
 for (const name of strasse.list('tree')) {
+  const bilder = [0, 0];
   const immergruen = /^(spruce|treePalme|treeKiefer)/.test(name);
   for (const far of [false, true]) {
     const g = strasse.geo(name, far);
@@ -275,6 +405,15 @@ for (const name of strasse.list('tree')) {
       assert.ok(r <= g.info.r + 0.001 || pos.getY(i) < 0.1, name);
       assert.ok(pos.getY(i) < g.info.h + 0.001, name);
     }
+    // Am fertig gebauten Ortsbaum prüfen, einschließlich der Rückseiten der
+    // Reiser. Der Stadtbaukasten richtete beide Seiten nach derselben Normalen aus.
+    const baum = kahl.fixed.clone();
+    if (!baum.index) baum.setIndex(Array.from({ length: pos.count }, (_, i) => i));
+    for (let blick = 15; blick < 360; blick += 60) {
+      const opt = { blick, hoch: 2, sonne: 120, box: [-3, 0.35, 3, g.info.h + 0.2], ppm: 8 * 540 / (Math.tan(29 * Math.PI / 180) * 260) };
+      bilder[+far] += formbild(baum, { start: 0, count: baum.index.count }, opt).n;
+    }
+    baum.dispose();
     const halb = { buche: 0.5, birke: 0.5, obst: 0.5 };
     const flag = (weit) => {
       const geo = strasse.geo(name, weit);
@@ -282,6 +421,7 @@ for (const name of strasse.list('tree')) {
     };
     assert.equal(flag(true), flag(false));
   }
+  if (!immergruen) assert.ok(Math.abs(bilder[0] / bilder[1] - 1) <= 0.05, name + ' bei 260 m: ' + bilder.join('/'));
 }
 assert.equal(arten, 40);
 console.log('Herbstkronen, kahle Bäume, Sommerwechsel und Schatten entlang der Strecke und in Orten stimmen.');

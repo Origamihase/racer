@@ -118,7 +118,8 @@ for (const name of Object.keys(GEO)) {
   for (let i = 0; i < near.count; i++) nv = Math.max(nv, g.index.getX(i) + 1);
   const h = createHash('sha1');
   h.update(Buffer.from(new Uint32Array(Array.from({ length: near.count }, (_, i) => g.index.getX(i))).buffer));
-  const keys = Object.keys(g.attributes).filter((k) => k !== 'cwForm').sort();
+  check(g.attributes.cwZweig.itemSize === 4 && g.attributes.cwZweig.array.every(x => x === 0), 'Keine wachsenden Zweige bei ' + name);
+  const keys = Object.keys(g.attributes).filter((k) => k !== 'cwForm' && k !== 'cwZweig').sort();
   for (const k of keys) {
     const a = g.attributes[k];
     h.update(k);
