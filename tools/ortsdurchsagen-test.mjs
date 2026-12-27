@@ -16,7 +16,7 @@
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { ORT_CHAT } from '../src/data-orte-chat.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
-import { Durchsagen, DS, ALL, STAPEL, kern, gleicheGeschichte } from '../src/game/durchsagen.js';
+import { Durchsagen, DS, ALL, STAPEL, FERN, kern, gleicheGeschichte } from '../src/game/durchsagen.js';
 import { untag } from '../src/game/parts/stream.js';
 import { places } from '../src/map/graph.js';
 import { LINKS, seitenTausch } from '../src/map/linksverkehr.js';
@@ -188,7 +188,7 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
     ok(!a.ort || a.ort === voll, `am Ort ${voll} kam eine Durchsage von ${a.ort}`);
     const Z = new Durchsagen(g);
     Z.reset(seed);
-    if (STAPEL[Z.draw(passt(zwei), '', zwei)].ort) aufWeg++;
+    if (STAPEL[Z.draw(passt(zwei), '', zwei)].ort === zwei) aufWeg++;
   }
   ok(Math.abs(amOrt / N - DS.ort.hier) < 0.08, `am Ort nur in ${amOrt} von ${N} Fällen eine eigene (soll ${DS.ort.hier})`);
   ok(Math.abs(aufWeg / N - DS.ort.ziel) < 0.1, `zum Ziel in ${aufWeg} von ${N} Fällen eine eigene (soll ${DS.ort.ziel})`);
@@ -206,7 +206,7 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
     ok(da.filter((d) => d.ort === ort).length === 1, `${ort}: bei der Ankunft kam die letzte eigene nicht genau einmal`);
     // … und im zweiten Durchgang der allgemeinen kommt keine eigene noch einmal
     let nochmal = 0;
-    for (let k = 0; k < 2 * ALL.length; k++) if (STAPEL[D.draw(passt(ort), ort, ort)].ort) nochmal++;
+    for (let k = 0; k < 2 * ALL.length; k++) if (STAPEL[D.draw(passt(ort), ort, ort)].ort === ort) nochmal++;
     ok(!nochmal, `${ort}: ${nochmal} eigene Durchsagen ein zweites Mal`);
   }
 
@@ -214,7 +214,7 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   for (let seed = 1; seed <= 20; seed++) {
     const D = new Durchsagen(g);
     D.reset(seed);
-    const zieh = (hier, n) => Array.from({ length: n }, () => STAPEL[D.draw(passt(eine), hier, eine)]).filter((d) => d.ort).length;
+    const zieh = (hier, n) => Array.from({ length: n }, () => STAPEL[D.draw(passt(eine), hier, eine)]).filter((d) => d.ort === eine).length;
     const [weg, da] = [zieh('', 30), zieh(eine, 30)];
     ok(weg === 0 && da === 1, `${eine}: ${weg} auf dem Weg und ${da} am Ort, obwohl alle dieselbe Geschichte erzählen (soll 0 und 1)`);
   }
@@ -468,7 +468,8 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
       const tg = tagsOf(d);
       if (tg.includes('drin')) ok(r.hier === d.ort, `${drv} ${seed}: [drin] ${d.ort} außerhalb (in ${r.hier || '–'}): „${r.text}“`);
       else if (tg.includes('unterwegs')) ok(r.ziel === d.ort && r.hier !== d.ort, `${drv} ${seed}: [unterwegs] ${d.ort} nicht auf dem Weg: „${r.text}“`);
-      else ok(r.hier === d.ort || r.ziel === d.ort || eben, `${drv} ${seed}: ${d.ort} weder hier noch Ziel noch eben verlassen (hier ${r.hier || '–'}, Ziel ${r.ziel || '–'}): „${r.text}“`);
+      // (aus der Ferne, wenn es zur Lage passt: durchsagen.js FERN, Prüfstand durchsagenruhe-test)
+      else ok(r.hier === d.ort || r.ziel === d.ort || eben || FERN.includes(STAPEL.indexOf(d)), `${drv} ${seed}: ${d.ort} weder hier noch Ziel noch eben verlassen (hier ${r.hier || '–'}, Ziel ${r.ziel || '–'}): „${r.text}“`);
     }
     ok(new Set(eigene.map((r) => r.text)).size === eigene.length, `${drv} ${seed}: eine eigene Durchsage kam zweimal`);
     // was eine Durchsage über den Ort erzählt hat, erzählt danach keine zweite und auch der Chat nicht

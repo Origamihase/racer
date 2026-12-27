@@ -50,7 +50,7 @@ Eine Zeile, die nur manchmal stimmt, braucht ein Stichwort. Die ganze Liste steh
 | Gebote, Siegen im Navi | `offen`, `siegen`, `nichtsiegen` |
 | Glühwein, Weihnachten | `winter`; alles Festliche über `istZeit(…)` aus `src/game/festzeit.js` |
 
-Durchsagen laufen nur während der Fahrt. `laden`, `tv`, `amziel` und `folge2` hört dort nie jemand, dafür gibt es `geladen` und `folge`. Während der Fahrt erscheint nichts in der Bildschirmmitte.
+Eine Durchsage zu einem Ort gehört an den Ort. Anderswo kommt sie nur, wenn sie zur Situation passt: Dann steht das Stichwort dafür in `anderswo` (`{ …, anderswo: 'geblitzt' }` beim Strafzettel von Laboe). Sie nennt ihren Ort, sagt nichts über hier und jetzt und ist ohne Vorwissen zu verstehen. Durchsagen laufen nur während der Fahrt. `laden`, `tv`, `amziel` und `folge2` hört dort nie jemand, dafür gibt es `geladen` und `folge`. Während der Fahrt erscheint nichts in der Bildschirmmitte.
 
 ## Wohin damit
 

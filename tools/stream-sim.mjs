@@ -40,11 +40,12 @@ export const DRIVERS = {
  * leert sich wirklich, und der Fahrer plant bei jeder Warnung OMIs den Ladestopp, den sie nennt – wie der Lader der
  * journey-test; sonst steht der Akku nach jedem Bild wieder auf 100), live (die Live-Memes an, wie im Spiel: Glücksrad,
  * Streamabbruch, Knöllchen, Wischwasser, Übertragungswagen).
+ * gehoert: was in früheren Streams an Durchsagen zu hören war (save.gehoert; nachher steht es in game.save.gehoert).
  * Liefert { game, trip, p, log, step(secs), state() }; log.chat/log.say/log.toast: [{ t, text, name|voice, at }],
  * at = state() im Moment der Meldung (t Spielsekunden, air Sendezeit in s und clock Reiseuhr in min wie Game.airtime
  * und Game.clock); Chatzeilen der Running Gags (gags.js) tragen gag: true.
  */
-export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = true, start, place, wallet = 0, charge = false, live = false, album = null } = {}) {
+export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = true, start, place, wallet = 0, charge = false, live = false, album = null, gehoert = null } = {}) {
   Math.random = mulberry32(seed);
   const trip = new Trip({ rng: Math.random, start, place });
   const arrival = new Arrival();
@@ -136,7 +137,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   // Übertragungswagen), wie im Spiel selbst (main.js setzt memes.live)
   game.memes.live = live;
   game.stammSeed = seed; // (Stammgäste: wie die Gags mit der Saat)
-  game.start({ upgrades, best: {}, wallet, ...(album ? { album: { n: album.length, list: album.map((e) => ({ ...e })) } } : {}) });
+  game.start({ upgrades, best: {}, wallet, ...(gehoert ? { gehoert } : {}), ...(album ? { album: { n: album.length, list: album.map((e) => ({ ...e })) } } : {}) });
   game.gags.reset(seed); // (im Spiel würfeln die Gags je Stream neu – hier mit der Saat, damit jeder Lauf gleich ist)
   game.memes.reset(seed); // (ebenso die Memes: sonst säte sie die Uhrzeit, und kein Lauf glich dem anderen)
   const p = game.player;

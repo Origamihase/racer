@@ -22,8 +22,8 @@ export const LAEUFE = [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['tro
 
 /**
  * Misst die Streams laeufe ([Fahrer, Saat]) zu je min Minuten. Ergebnis: { sum: Map(Art → { n, ok, cut, drop, rej,
- * wait[] }), cuts: Map('Art ← von wem' → Anzahl), saetze: [{ k, text, t0, started, wait, stale, cutBy, cutByText (der Satz,
- * der dabei eingereiht wurde), dropped }] }. Navi-Durchsagen tragen dazu die Nummer ihres Auftrags (auftrag) und, wenn sie
+ * wait[] }), cuts: Map('Art ← von wem' → Anzahl), saetze: [{ k, text, t0, started, wait, frist (davon zählt für stale),
+ * stale, cutBy, cutByText (der Satz, der dabei eingereiht wurde), dropped }] }. Navi-Durchsagen tragen dazu die Nummer ihres Auftrags (auftrag) und, wenn sie
  * deshalb entfielen, die des neueren (ersetztDurch) – oder noch einmal ihre eigene: Dann sprang das Ziel in einem laufenden
  * Rennen weiter, und angesagt wird erst dessen Gewinner. Jeder ihrer Gongs merkt sich, ob sie da noch galt (galt).
  */
@@ -96,6 +96,15 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
       mit(sp, 'episode', 'Beginn BrunnenTV');
       // (OMI nimmt ihre Ansage einer Ausfahrt zurück, die nicht mehr stimmt, wenn keine Richtigstellung mehr geht: Audit 9, N2)
       mit(game, 'exitUnsay', 'OMI nimmt die Ausfahrt zurück');
+      // Wartete ein Satz schon vor einer Folge, weil er nicht mehr fertig geworden wäre, zählt seine Frist erst ab ihrem Ende
+      // (speech.js episode, again): opts → Messung, für diesen Neubeginn. (Bis 27.12.2026 zählte die Probe vom Sagen an, und
+      // OMIs „Regen erkannt“ vier Sekunden vor einer Folge galt als verspätet: RUETTEL=4, trödelnd/13)
+      const messung = new WeakMap();
+      const folge = sp.episode;
+      sp.episode = (on) => {
+        if (!on && sp.inEpisode) for (const q of sp.queue) if (q.again && messung.has(q.opts)) messung.get(q.opts).ab = game.t;
+        return folge(on);
+      };
       const say = sp.say.bind(sp);
       // Beginnt im Navi-Gong ein Ladestopp, merkt sich Game.say die Durchsage in heldSay. sayHeld
       // reiht sie nach der Szene mit neuem Gong wieder ein. Sie ist noch derselbe Auftrag: announceTarget
@@ -132,6 +141,7 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
           saetze.push(rec);
         }
         const o = { ...opts };
+        messung.set(o, rec);
         // Wurde das Ziel vor OMIs Gong überboten? Nur den tatsächlichen Aufruf von wortlaut beobachten.
         if (k === 'Navi-Durchsage' && opts.wortlaut) {
           if (!alt) {
@@ -183,6 +193,7 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
           if (rec.started === null) {
             rec.started = game.t;
             rec.wait = game.t - rec.t0;
+            rec.frist = game.t - (rec.ab ?? rec.t0);
           }
           opts.onStart?.(d);
         };
