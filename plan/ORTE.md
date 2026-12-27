@@ -16,22 +16,31 @@ Flügel folgen dem Rundgang der Stadt Hannover. Für die Schmalseiten, Dachgaube
 Kupferkuppel dienten das [Luftbild](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_Luftbild.JPG)
 und die [Abendansicht](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_abends.jpg) als Vorlagen.
 Im Spiel ist die Natursteinfassade mit Quadern belegt. Die Zahl der Fenster und Gauben ist vereinfacht.
+Am Maschteich geben die drei Balkone und die Uhr unter der Kuppel der Südseite ihr Gesicht. Auf der vom Weg
+abgewandten Nordseite bleiben die Türme und der hohe Giebel. Die drei Portale sieht man vom Platz aus nicht.
 
 ### Fulda · Dom St. Salvator
 
 Die [Front](https://commons.wikimedia.org/wiki/File:140519_Dom_Fulda_Frontansicht.jpg) behält ihre beiden Türme. Für die Wände am Langhaus und am Querhaus zeigen die
 [Südseite](https://commons.wikimedia.org/wiki/File:Fulda_cathedral_southside.jpg) und die [Nordseite](https://commons.wikimedia.org/wiki/File:Fuldaer_Dom%2C_Nordfassade-Eduard-Schick-Platz.jpg) die Aufteilung zwischen Sockel und Dach.
 Die Fenster sitzen zwischen vorspringenden Wandstreifen. Die hellen Steine sind im Spiel als Quader dargestellt.
+An der Front stehen je zwei Figuren neben dem großen Fenster und in den Nischen unter den Türmen.
+Unter jeder Uhr sitzen drei kleine Öffnungen übereinander. Im Spiel heben helle Einfassungen sie von der Wand ab.
+Die Säulen rahmen das Portal mit geradem Sturz und angedeutetem Wappen ein.
 
 ### Wiesbaden · Kurhaus
 
 Über den Stufen stehen die sechs Säulen der [Eingangsfront](https://commons.wikimedia.org/wiki/File:Kurhaus%28Wiesbaden%29.jpg). Das [Luftbild](https://commons.wikimedia.org/wiki/File:Wiesbaden_Luftbild_Kurhaus_Spielbank_links_die_Kolonnaden_Bowling_Green_vorne_Hessische_Staatstheater_Foto_Wolfgang_Pehlemann_Wiesbaden_IMG_0218.jpg) zeigt,
 wie die seitlichen Flügel am Mittelbau ansetzen. Auf der Rückseite sieht man den
 [Eingang vom Park](https://commons.wikimedia.org/wiki/File:Kurhaus_Wiesbaden%2C_entrance_from_park.jpg) und die Fenster der [Gartenseite](https://commons.wikimedia.org/wiki/File:Kurhaus_Parkseite_100Jahr_0212.jpg).
+Im Spiel bleibt diese Wand geschlossen und schlicht. An der Platzseite sind die Stufen vor den Säulen,
+die Kapitelle und die schrägen Laibungen der hohen Fenster hervorgehoben.
 
 ### Bremen · Rathaus
 
 Im Spiel schaut man vom Weihnachtsmarkt auf die [Laube und die drei Giebel](https://commons.wikimedia.org/wiki/File:RathausBremen-02.jpg).
+Auf der [Marktseite](https://commons.wikimedia.org/wiki/File:Rathaus_Bremen-msu-2021-8714-3.jpg) stehen acht Figuren
+zwischen den Fenstern und an ihren äußeren Rändern. Über den Fenstern wechseln sich Bögen und Spitzen ab.
 An den Schmalseiten des alten Rathauses sind die hohen Fenster und das Portal der
 [Nordwestfassade](https://commons.wikimedia.org/wiki/File:Bremer_Rathaus_Nordwestfassaden.jpg) vereinfacht wiedergegeben. Der Dachfirst endet jetzt vor den Schmalseiten.
 
@@ -40,6 +49,8 @@ An den Schmalseiten des alten Rathauses sind die hohen Fenster und das Portal de
 Das [Luftbild](https://commons.wikimedia.org/wiki/File:2013-06-08_Projekt_Hei%C3%9Fluftballon_DSCF0798.jpg) zeigt den Turm am Ende des Kirchenschiffs. Die hohen Bogenfenster
 und hellen Wandstreifen folgen der [Nordseite](https://commons.wikimedia.org/wiki/File:Hamburg_St._Michaelis_-_North.jpg). Am Turm sitzen über dem
 [Portal](https://commons.wikimedia.org/wiki/File:Hamburg_Hauptkirche_St._Michaelis_%28Portal%29.jpg) die Fenster des [Backsteinschafts](https://commons.wikimedia.org/wiki/File:Sankt-Michaelis-Kirche_Hamburg.jpg). Auch aus der Ferne bleiben die hellen Streifen sichtbar.
+In der Nähe sieht man am Westportal die Flügel und den Kreuzstab des Erzengels. Am Querhaus zeigt die
+zweiflügelige Tür mit verglastem Bogen zur Straße. Die Fensterbänke folgen den einzelnen Fensterachsen.
 
 ### Magdeburg · Dom St. Mauritius und Katharina
 

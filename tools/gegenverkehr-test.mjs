@@ -470,6 +470,48 @@ let orte;
     ok(g.cars.includes(c) && c.s < schild && c.speed <= 50 * KMH + 1e-6, `${name}: bei ${f1(c.s - schild)} m noch ${f1(c.speed / KMH)} km/h`);
     ok(brems <= GEGEN.ease + 0.1, `${name}: bremst mit ${f1(brems)} m/s²`);
   }
+
+  // Spurwechsel am Ortsschild. Die Vorschau zum Bremsen darf den Wagen nicht
+  // seitlich versetzen, besonders wenn er dicht vor dem Ort anhält.
+  const stadt = oncomingX(T.cur.sections.find((s) => s.start));
+  const land = oncomingX(T.cur.sections.find((s) => s.s0 === schild));
+  const neigung = (land - stadt) / GEGEN.taper;
+  for (const hz of [30, 60, 120]) for (const warten of [false, true]) {
+    const p = { s: schild - (warten ? 6.6 : 34), x: warten ? 5.5 : 9, speed: 0, v: 0, len: 4.69, w: 1.85 };
+    T.update(p.s, p.x);
+    const g = new Gegenverkehr(null, { make, rnd: () => 0.71 });
+    const sh = T.shears();
+    const c = g.spawn(T.cur, schild + 60, g.allowed(T.cur, schild + 60));
+    g.next = Infinity;
+    let versatz = 0, rempler = 0;
+    for (let i = 0; i < 12 * hz && c.speed > 0 && c.s > schild - 5; i++) {
+      rempler += g.update(1 / hz, T, p, sh, i / hz).length;
+      if (Math.abs(c.s - schild) > 2) continue;
+      const mitte = (stadt + land) / 2 + (c.s - schild) * neigung;
+      versatz = Math.max(versatz, Math.abs(c.x - mitte), Math.abs(c.x - g.fuerKamera(T.cur)[0].querIn(0)));
+    }
+    const name = `Teplice (${hz} Hz, ${warten ? 'anhalten' : 'durchfahren'})`;
+    ok(!rempler && (warten ? !c.speed && Math.abs(c.s - schild) < 2 : c.s < schild), `${name}: Ortseinfahrt verfehlt`);
+    ok(versatz < 1e-6, `${name}: versetzt um ${f1(1000 * versatz, 2)} mm`);
+  }
+
+  // Der Spieler steht über der Grenze. Die engste Stelle beim Vorbeifahren
+  // kann auf der anderen Seite des Schilds liegen als seine Fahrzeugmitte.
+  for (const ds of [-0.2, 0.2]) for (const zugabe of [-0.015, 0.032]) {
+    const p = { s: schild + ds, x: 9, speed: 0, v: 0, len: 4.69, w: 1.85 };
+    const g = new Gegenverkehr(null, { make, rnd: () => 0.71 });
+    const c = g.spawn(T.cur, p.s + 60, g.allowed(T.cur, p.s + 60));
+    g.next = Infinity;
+    const halb = (c.len + p.len) / 2;
+    const spur = (stadt + land) / 2 + ds * neigung + halb * Math.abs(neigung);
+    p.x = spur + (c.w + p.w) / 2 + GEGEN.clear + zugabe;
+    T.update(p.s, p.x);
+    const sh = T.shears();
+    let rempler = 0;
+    for (let i = 0; i < 12 * 60 && c.speed > 0 && c.s > p.s - halb; i++) rempler += g.update(1 / 60, T, p, sh, i / 60).length;
+    ok(!rempler && (zugabe < 0 ? !c.speed && c.s > p.s + halb : c.s <= p.s - halb),
+      `Teplice bei ${f1(ds)} m und ${f1(100 * (GEGEN.clear + zugabe))} cm Luft: muss ${zugabe < 0 ? 'anhalten' : 'vorbeifahren'}`);
+  }
 }
 
 if (fails) {

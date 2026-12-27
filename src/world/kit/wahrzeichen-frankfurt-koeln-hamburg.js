@@ -664,6 +664,36 @@ export function dial(b, x, y, r, base = MICHEL.slate) {
   hand(Math.PI / 3, r * 0.85, r * 0.07, 0.37);
 }
 
+/** Der Erzengel über dem Westportal. Die Flügel und der Kreuzstab zeichnen
+ * sich vor der hellen Rahmung des Turmfensters ab (Foto in plan/ORTE.md). */
+function michelPortal(b) {
+  const { F } = b;
+  const M = MICHEL;
+  for (const s of [-1, 1]) {
+    const x = s * 3.84;
+    F.cyl(x, 0, 0.62, 0.55, 0.47, 8.82, M.cream, { seg: 8, top: false });
+    F.box(x, 8.82, 0.69, 1.48, 0.6, 1.38, M.cream);
+  }
+  F.box(0, 9.42, 0.92, 9.36, 0.72, 1.84, M.cream, { skip: 'k' });
+  F.frust(0, 10.14, 1.25, 3.4, 2.5, 2.4, 2.1, 0.74, M.col, { skip: 'b' });
+  b.organisch(() => {
+    const bronze = M.green;
+    for (const s of [-1, 1]) {
+      const fluegel = [[0.24, 13.12], [1.32, 13.31], [2.83, 14.11], [2.43, 14.14],
+        [3.42, 14.95], [3.12, 14.96], [3.82, 15.88], [1.33, 15.09], [0.34, 14.15]];
+      F.extrude(fluegel.map(([x, y]) => [s * x, y]), 1.14, 1.42, bronze, { crease: 2 });
+      F.rod([s * 0.32, 12.57, 1.54], [s * 0.53, 10.8, 1.38], 0.29, bronze, { r1: 0.21, seg: 5 });
+    }
+    F.lathe(0, 12, 1.57, [[0.92, 0], [0.54, 1.04], [0.78, 1.93], [0.24, 2.17]], bronze, { seg: 7, bottom: true });
+    F.ball(0, 14.53, 1.61, 0.5, bronze, { ws: 7, hs: 5 });
+    F.torus(0, 14.89, 1.63, 0.76, 0.06, CITY.gold, { seg: 10, tube: 4 });
+    F.rod([0.6, 13.9, 1.79], [1.26, 12.28, 1.94], 0.19, bronze, { seg: 5, caps: true });
+    F.rod([-0.56, 13.77, 1.76], [-1.34, 14.87, 2.05], 0.21, bronze, { seg: 5, caps: true });
+    F.cyl(-1.34, 10.78, 2.05, 0.09, 0.09, 5.94, bronze, { seg: 5 });
+    F.rod([-2.03, 16, 2.05], [-0.65, 16, 2.05], 0.085, bronze, { seg: 5, caps: true });
+  });
+}
+
 /** Michel, vom Turm zum Chor. Nord- und Südportal zwischen den hohen Fenstern,
  * paarweise Bögen am Chor. Fotos vom Boden und aus dem Ballon in plan/ORTE.md. */
 function michelSeiten(b) {
@@ -676,8 +706,9 @@ function michelSeiten(b) {
   const bogen = (x, y, w, h) => {
     archWin(b, x, y, w, h, { frame: M.cream, pane: GLASS, fw: 0.22, cross: 0 });
     if (!b.lod) {
-      G.rect(x, y, 0.03, 0.11, h - 0.12, M.shaft);
-      for (let i = 1; i < 4; i++) G.rect(x, y + h * i / 4, 0.045, w, 0.12, M.shaft);
+      for (const s of [-1, 0, 1]) G.rect(x + s * w / 4, y, 0.03, 0.1, h - (s ? w * 0.08 : 0.1), M.shaft);
+      for (let i = 1; i < 6; i++) G.rect(x, y + (h - w / 2) * i / 5, 0.046, w, 0.12, M.shaft);
+      band(x, y - 0.58, w + 0.5, 0.35, 0.42, M.cream);
     }
   };
   const feld = (x, w) => {
@@ -696,28 +727,44 @@ function michelSeiten(b) {
       const px = x + s * (breite / 2 + 0.28);
       bogen(px, 7.3, breite, 14.2);
       G.rect(px, 1.86, 0.03, breite * 0.73, 2.8, M.shaft);
+      if (!b.lod) {
+        G.rect(px, 1.86, 0.06, 0.14, 2.8, M.cream);
+        G.rect(px, 3.64, 0.08, breite * 0.73, 0.15, M.cream);
+        band(px, 1.56, breite * 0.73 + 0.46, 0.3, 0.33, M.cream);
+      }
     }
   };
-  for (const s of [-1, 1]) {
-    const ry = s === 1 ? 0 : Math.PI;
-    b.at(10, 0, -25 + s * 25, ry, () => {
-      F.extrude([[-11, 25], [11, 25], [0, 31]], -0.6, 0.5, M.cream, { crease: 2 });
-      G.extrude(halfDisc(2.4, b.lod ? 6 : 12, 0, 26.1, 1), 0.51, 0.54, GLASS, { caps: 'f', sides: false });
-      for (const x of [-8, 8]) {
-        feld(x, 8);
-        bogen(x, 7.3, 3.32, 14.2);
-        G.rect(x, 1.86, 0.03, 2.1, 2.8, M.shaft);
+  // Beide Giebel prägen den Umriss, die Fenster der Rückwand sieht man vom Weg aus nie.
+  for (const seite of [-1, 1]) b.at(10, 0, -25 + seite * 25, seite > 0 ? 0 : Math.PI, () => {
+    F.extrude([[-11, 25], [11, 25], [0, 31]], -0.6, 0.5, M.cream, { crease: 2 });
+    if (seite < 0) return;
+    G.extrude(halfDisc(2.4, b.lod ? 6 : 12, 0, 26.1, 1), 0.51, 0.54, GLASS, { caps: 'f', sides: false });
+    for (const x of [-8, 8]) {
+      feld(x, 8);
+      bogen(x, 7.3, 3.32, 14.2);
+      G.rect(x, 1.86, 0.03, 2.1, 2.8, M.shaft);
+    }
+    archWin(b, 0, 0.6, 4.32, 7.23, { frame: M.cream, fw: 0.58, pane: 0x5b4036, cross: 0 });
+    bogen(0, 10.1, 3.2, 9.16);
+    for (const x of [-3.1, 3.1]) band(x, 0, 0.72, 9.1, 0.44, M.cream);
+    band(0, 9.1, 7.32, 0.62, 0.46, M.cream);
+    if (!b.lod) {
+      // Zweiflügelige Tür unter dem verglasten Rundbogen.
+      G.extrude(halfDisc(2.15, 10, 0, 5.67, 1), 0.023, 0.04, GLASS, { caps: 'f', sides: false });
+      for (const i of [-1, 0, 1]) G.rect(i, 5.67, 0.06, 0.11, i ? 1.85 : 2.13, M.cream);
+      G.rect(0, 5.52, 0.08, 4.32, 0.21, M.cream);
+      G.rect(0, 0.6, 0.05, 0.085, 4.92, M.pil);
+      for (const s of [-1, 1]) {
+        band(s * 3.1, 8.52, 1.08, 0.58, 0.63, M.cream);
+        for (const y of [1.12, 3.42]) G.rect(s * 1.08, y, 0.04, 1.48, 1.66, M.shaft);
+        for (const i of [-1, 1]) G.rect(s * 8 + i * 0.36, 1.86, 0.06, 0.12, 2.8, M.cream);
       }
-      archWin(b, 0, 0.6, 4.32, 7.23, { frame: M.cream, fw: 0.58, pane: 0x5b4036, cross: 0 });
-      bogen(0, 10.1, 3.2, 9.16);
-      for (const x of [-3.1, 3.1]) band(x, 0, 0.72, 9.1, 0.44, M.cream);
-      band(0, 9.1, 7.32, 0.62, 0.46, M.cream);
-    });
-    b.at(0, 0, -25 + s * 22, ry, () => {
-      paar(-6.25 * s, 8.5);
-      paar(29 * s, 14);
-    });
-  }
+    }
+  });
+  b.at(0, 0, -3, 0, () => {
+    paar(-6.25, 8.5);
+    paar(29, 14);
+  });
   b.at(36, 0, -25, Math.PI / 2, () => {
     for (const x of [-14.6, 0, 14.6]) paar(x, 14.6);
   });
@@ -744,9 +791,11 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', stra
     // Die großen Felder am Turmfuß sind durch Lisenen und helle Bänder geteilt.
     // Der Haupteingang zeigt nach Westen, vom Chor weg.
     for (const winkel of [0, Math.PI, -Math.PI / 2]) {
-      const westen = winkel < 0;
+      const westen = winkel < 0, hinten = winkel === Math.PI;
       b.at(tx + Math.sin(winkel) * 12.75, 0, tz + Math.cos(winkel) * 12.75, winkel, () => {
-        for (const x of [-10.8, -5.7, 5.7, 10.8]) {
+        // Vom Turm sieht man auch die Enden und die Unterseiten der umlaufenden Bänder.
+        if (hinten && !near) return;
+        if (!hinten) for (const x of [-10.8, -5.7, 5.7, 10.8]) {
           if (near) F.box(x, 0, 0.195, 1.3, 25, 0.39, M.pil, { skip: 'kb' });
           else G.rect(x, 0, 0.086, 1.3, 25, M.pil);
         }
@@ -760,14 +809,15 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', stra
         }
         if (westen) {
           archWin(b, 0, 0.6, 5.6, 8.5, { frame: M.cream, pane: 0x5b4036, fw: 0.4, cross: 0 });
-          archWin(b, 0, 11.6, 4.12, 5.8, { frame: M.cream, fw: 0.36, cross: 0 });
+          archWin(b, 0, 11.6, 4.12, 5.8, { frame: M.cream, fw: 0.36 });
+          // Das Relief ragt höchstens 1,92 m aus der Turmwand. Die Teile bleiben auf ihrem Sockel.
+          if (near) b.xf([0, 0, 0], [0, 0, 0], [1, 1, 0.9], () => michelPortal(b));
         }
-        b.win(0, 28, 2.4, 4.5, { frame: M.cream, flat: true });
+        if (!hinten) b.win(0, 28, 2.4, 4.5, { frame: M.cream, flat: true });
       });
     }
     prism(F, chamfer(18.6, 18.6, 2.5, tx, tz), 40, 70, M.shaft, { g: [0.88, 1.05] });
-    for (let i = 0; i < 4; i++) {
-      const winkel = i * Math.PI / 2;
+    for (const winkel of [0, Math.PI / 2, -Math.PI / 2]) {
       b.at(tx + Math.sin(winkel) * 9.3, 0, tz + Math.cos(winkel) * 9.3, winkel, () => {
         archWin(b, 0, 46, 3, 6.5, { frame: M.col, cross: 0 });
         b.win(0, 56, 2.4, 3.8, { frame: M.col, flat: true });
@@ -780,8 +830,9 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', stra
     }
     F.box(tx, 69.7, tz, 21, 2.5, 21, M.cream);
     F.box(tx, 72.2, tz, 15, 13, 15, M.cream, { g: [0.94, 1.02] });
-    // Uhr auf allen vier Seiten (sides arbeitet von der Mitte der Vorderkante aus)
-    b.at(tx, 0, tz + 7.5, 0, () => b.sides(15, 15, () => dial(b, 0, 79, 4.0)));
+    b.at(tx, 0, tz + 7.5, 0, () => b.sides(15, 15, (w, side) => {
+      if (side !== 'k') dial(b, 0, 79, 4.0);
+    }));
     F.box(tx, 85.2, tz, 15.6, 1.5, 15.6, M.cream);
     const n = near ? 8 : 6;
     for (let i = 0; i < n; i++) {

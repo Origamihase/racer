@@ -82,6 +82,27 @@ for (const lod of [0, 1]) {
   assert.equal(gleich, 0, 'Am Turmkreuz liegen die Balken in derselben Ebene');
 }
 
+// Zwischen dem Turmschaft und dem etwas größeren Gesims darf man von unten
+// nicht durchsehen. Je ein Strahl in die Mitte jeder Seite, knapp unter dem Ring.
+function unterseite(t, bau, x, y, z, r, seg, faktor) {
+  const unten = t.filter(({ n }) => n[1] < -0.9999);
+  const radius = r * Math.cos(Math.PI / seg);
+  for (let i = 0; i < seg; i++) {
+    const a = 2 * (i + 0.5) * Math.PI / seg;
+    const o = [x + radius * Math.sin(a), y - 0.02, z + radius * Math.cos(a)].map((q) => q * faktor);
+    assert.ok(strahl(unten, o, [0, 1, 0]) < 0.025, bau + ' offen unter dem Gesims bei ' + [x, y, z] + ', Seite ' + i);
+  }
+}
+
+// Jede Figur muss vom Sockel bis zum Kopf zusammenhängen. Die alten Spalten
+// zwischen den Teilen waren 2,7 bis 9 cm breit.
+function standbild(t, bau, x, fuss, kopf, z, faktor) {
+  for (let y = fuss; y < kopf; y += 0.02) {
+    const von = [x * faktor, y * faktor, (z + 1) * faktor];
+    assert.ok(strahl(t, von, [0, 0, -1]) < faktor, bau + ' Figur fehlt oder unterbrochen bei ' + [x, y, z]);
+  }
+}
+
 for (const fern of [false, true]) {
   const geo = kit.geo('neuesRathaus', fern), t = flaechen(geo);
   const form = fern ? 'fern' : 'nah';
@@ -91,16 +112,15 @@ for (const fern of [false, true]) {
     if (weichheit(f.getX(i)) === QUADER + GROSS && istAngestrahlt(f.getX(i))) stein++;
   }
   assert.ok(stein > 900, form + ' ohne angestrahltes Quadermauerwerk');
-  // Vom Teich sah man früher die Eingänge. Alle drei Portale gehören auf die Nordseite.
-  const glas = geo.gloss.attributes.position;
-  const portale = new Set();
-  for (let i = 0; i < glas.count; i++) {
-    const x = glas.getX(i) / 0.72;
-    if (Math.abs(x) > 15 || glas.getY(i) > 1) continue;
-    assert.ok(glas.getZ(i) < -53 * 0.72, form + ' hat ein Portal am Teich');
-    portale.add(Math.round(x / 10.5));
+  // Die drei Portale am Trammplatz liegen auf der verdeckten Nordseite.
+  // Weder dort noch auf der Teichseite sollen Türen im Erdgeschoss auftauchen.
+  for (const { p, g } of t) if (g) for (const [x, y] of p) {
+    assert.ok(Math.abs(x) > 15 * 0.72 || y > 1, form + ' hat ein Portal am Mittelbau');
   }
-  assert.deepEqual(portale, new Set([-1, 0, 1]), form + ' ohne drei Portale');
+  pruefeRueckseite(t, form + ' Neues Rathaus', fern ? 92 : 305);
+  for (const x of [-13.2, 13.2]) for (const z of [-66.2, -39.8]) {
+    unterseite(t, form + ' Neues Rathaus', x, 45, z, 2.4, fern ? 6 : 8, 0.72);
+  }
   // Die Hauptachse liegt bei -53 m, das Gebäude ist im Baukasten auf 72 % verkleinert.
   const mitte = gesetzt(t, { z: 53 * 0.72 });
   for (const [seite, ry] of [['Teich', 0], ['Nord', Math.PI], ['West', -Math.PI / 2], ['Ost', Math.PI / 2]]) {
@@ -109,29 +129,33 @@ for (const fern of [false, true]) {
     console.log(wo, gesamt, 'm² Wand, größte glatte Fläche', frei, 'm², doppelt', gleich, 'm²');
     assert.ok(gesamt > 650, wo + ' fehlt');
     assert.equal(gleich, 0, wo + ' hat übereinanderliegende Flächen');
-    // In der Ferne nur die Farbe der Gesimse. Hier bleiben die großen Vorsprünge der Flügel.
-    assert.ok(frei <= (fern ? 490 : 90), wo + ' ist zu glatt');
+    // Die geschlossene Nordseite ist vom Platz aus verdeckt. In der Ferne bleiben die Vorsprünge der Flügel.
+    if (seite !== 'Nord') assert.ok(frei <= (fern ? 490 : 90), wo + ' ist zu glatt');
   }
-  assert.ok(t.length <= (fern ? 2500 : 6500), form + ' hat ' + t.length + ' Dreiecke');
+  assert.ok(t.length <= (fern ? 2279 : 6156), form + ' hat ' + t.length + ' Dreiecke');
 }
 
-// Blick entlang der vier Hauptachsen. Nur die beiden Stirnseiten in Bremen sind neu.
-// Die lange Rückwand zum Neuen Rathaus bleibt in der vereinfachten Form geschlossen.
 // Die Straße liegt vor dem Modell. Gerade nach hinten gerichtete Scheiben an
 // den folgenden Bauten sind selbst im seitlichen Blick der Drohne verdeckt.
 // Schräge Chorfenster können dagegen in der Anfahrt sichtbar werden.
 // Maximal so viele kleine Dreiecke (< 1,5 m²) hinten in der Nah- und Fernform.
 const rueckseite = {
+  fuldaerDom: [42, 0], kurhaus: [40, 20], bremerRathaus: [96, 0], michel: [54, 0],
   magdeburgerDom: [68, 20], freiburgerMuenster: [72, 24], mainzerDom: [60, 26],
   frauenkirche: [56, 10], schloss: [0, 0],
 };
-function pruefeRueckseite(t, bau, grenze) {
+function pruefeRueckseite(t, bau, grenze, rahmen = 0) {
   const tiefe = t.map(({ p }) => (p[0][2] + p[1][2] + p[2][2]) / 3);
   const hinten = Math.min(...tiefe) * 0.65 + Math.max(...tiefe) * 0.35;
   let klein = 0;
   for (const [i, { n, p, g }] of t.entries()) {
     if (n[2] >= -0.7) continue;
-    assert.ok(!g || n[2] > -0.9999, bau + ' mit Glas auf der verdeckten Rückwand');
+    if (g && n[2] <= -0.9999) {
+      // Die Schmalkanten der seitlichen Bogenfenster in Bremen und Hamburg
+      // sind bis zu sieben Zentimeter tief und bleiben erhalten.
+      const x = p.map((v) => v[0]);
+      assert.ok(Math.max(...x) - Math.min(...x) < rahmen, bau + ' mit Glas auf der verdeckten Rückwand');
+    }
     if (tiefe[i] >= hinten) continue;
     const [a, b, c] = p;
     // Halber Betrag des Kreuzprodukts. n ist die Einheitsnormale der Fläche.
@@ -145,10 +169,10 @@ function pruefeRueckseite(t, bau, grenze) {
 // Messwert einen Rückfall am Langhaus. Höhen und Flächen im Maßstab des Spiels.
 const bauten = [
   // Name, Mauerwerk, Mindestfläche pro Ansicht, größte glatte Fläche vorn, seitlich, hinten, Dreiecke
-  ['fuldaerDom', QUADER, 1000, [75, 90, 285], [150, 240, 285], [5900, 3300]],
-  ['kurhaus', QUADER, 250, [120, 70, 170], [260, 190, 400], [2700, 980]],
-  ['bremerRathaus', BACKSTEIN, 270, [185, 75, 620], [185, 135, 620], [3000, 1350]],
-  ['michel', BACKSTEIN, 1400, [210, 210, 210], [210, 210, 210], [5700, 1800]],
+  ['fuldaerDom', QUADER, 1000, [60, 90, 285], [150, 240, 285], [5722, 3116]],
+  ['kurhaus', QUADER, 250, [65, 70, null], [260, 190, null], [2601, 909]],
+  ['bremerRathaus', BACKSTEIN, 270, [160, 75, 620], [185, 135, 620], [2902, 1259]],
+  ['michel', BACKSTEIN, 1400, [210, 210, null], [210, 210, null], [5556, 1682]],
   ['magdeburgerDom', QUADER + GROSS, 480, [155, 245, 140], [155, 245, 140], [2700, 1250]],
   ['freiburgerMuenster', QUADER + GROSS, 510, [125, 185, 100], [125, 190, 100], [3700, 1200]],
   ['mainzerDom', QUADER + GROSS, 440, [220, 180, null], [220, 180, null], [3000, 1550]],
@@ -158,7 +182,8 @@ const bauten = [
 for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const fern of [false, true]) {
   const geo = kit.geo(name, fern), t = flaechen(geo);
   const bau = name + (fern ? ' fern' : ' nah');
-  if (rueckseite[name]) pruefeRueckseite(t, bau, rueckseite[name][fern ? 1 : 0]);
+  const rahmen = name === 'michel' || name === 'bremerRathaus' ? 0.071 : 0;
+  pruefeRueckseite(t, bau, rueckseite[name][fern ? 1 : 0], rahmen);
   // Das gemeinsame Schlossmodell hat Putz statt offenem Mauerwerk.
   if (material !== null) {
     const f = geo.fixed.attributes.cwForm;
@@ -169,7 +194,42 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
     assert.ok(stein > 0, bau + ' ohne angestrahltes Mauerwerk');
   }
   assert.ok(t.length <= budget[fern ? 1 : 0], bau + ' hat ' + t.length + ' Dreiecke');
+  if (name === 'bremerRathaus' && !fern) {
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+      standbild(t, bau, s * (8.95 + 3.78 * i), 6.81, 10.1, -11.57, 1);
+    }
+  }
+  if (name === 'kurhaus') {
+    // Alle fünf Auftritte bis zum Podest. Früher ragte das Podest 1,83 m über die letzte Stufe hinaus.
+    for (const x of [-12, 0, 12]) {
+      let vorher;
+      for (let i = 0; i <= 5; i++) {
+        const d = strahl(t, [x * 0.62, (i + 0.5) * 2.35 / 6 * 0.62, 0], [0, 0, -1]);
+        assert.ok(Number.isFinite(d) && (!i || d - vorher > 0.24 && d - vorher < 0.29), bau + ' Freitreppe bei ' + [x, i]);
+        vorher = d;
+      }
+    }
+    // In der Fernform ersetzt eine geschlossene Brüstung die Stützen.
+    for (const s of [-1, 1]) for (let i = 0; i < 12; i++) {
+      const o = [(s * 36 - 13 + 2.2 * i) * 0.62, 16.9 * 0.62, -8 * 0.62];
+      assert.ok(strahl(t, o, [0, 0, -1]) < 1.3, bau + ' schwebende Brüstung bei ' + [s, i]);
+    }
+  }
   if (name === 'fuldaerDom') {
+    // Unter jeder Uhr drei kleine Öffnungen. Die helle Einfassung muss rundum vor der Wand liegen.
+    const hell = t.filter((q) => q.g === 1 && q.c[0] > 0.5);
+    const dunkel = t.filter((q) => q.g === 1 && q.c[0] < 0.3);
+    for (const x of [-10.4, 10.4]) for (const y of [13.65, 16.4, 19.15]) {
+      const trifft = (teile, dx, dy) => strahl(teile, [(x + dx) * 0.9, (y + dy) * 0.9, 0], [0, 0, -1]) < 0.72;
+      assert.ok(trifft(dunkel, 0, 0), bau + ' Öffnung fehlt bei ' + [x, y]);
+      for (const s of [-1, 1]) {
+        assert.ok(trifft(hell, s * 0.5, 0) && trifft(hell, 0, s * 0.54), bau + ' Einfassung fehlt bei ' + [x, y, s]);
+      }
+    }
+    unterseite(t, bau, 0, 33.6, -50, 8.9, fern ? 10 : 16, 0.9);
+    unterseite(t, bau, 0, 46.2, -50, 2.2, fern ? 6 : 8, 0.9);
+    standbild(t, bau, 0, 33.49, 36, -1.1, 0.9);
+    if (!fern) for (const x of [-3.7, 3.7]) standbild(t, bau, x, 13.39, 17.1, -0.51, 0.9);
     // Am hinteren Giebel ragte die Wand 9 cm aus dem Dach. Vom Chor aus
     // müssen wir die Dachkante vor der darunterliegenden Wand treffen.
     for (const x of [-14, -11, 11, 14]) {
@@ -223,7 +283,7 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
       assert.equal(kern, 0, bau + ' mit offenem Chordach');
     }
   }
-  if (['magdeburgerDom', 'freiburgerMuenster', 'mainzerDom'].includes(name)) {
+  if (['magdeburgerDom', 'freiburgerMuenster', 'mainzerDom', 'michel', 'bremerRathaus', 'kurhaus', 'fuldaerDom'].includes(name)) {
     const ring = (r, h, z) => Array.from({ length: 12 }, (_, i) => [r * Math.cos(i * Math.PI / 6), h, z + r * Math.sin(i * Math.PI / 6)]);
     const { px, wo } = flimmern(t, [...ring(76, 2, -44), ...ring(95, 40, -44), ...ring(53, 110, -32), ...ring(24, 56, -6)]);
     assert.equal(px, 0, bau + ' flimmert bei ' + wo);
@@ -243,7 +303,7 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
     assert.equal(gleich, 0, wo + ' hat übereinanderliegende Flächen');
     // null: Die verdeckte Wand bleibt geschlossen und frei von Schmuck.
     if (grenze !== null) assert.ok(frei <= grenze, wo + ' hat ' + frei + ' m² glatte Wand');
-    if (name === 'michel') assert.ok(unten <= 170, wo + ' bis zur Traufe ' + unten + ' m² glatte Wand');
+    if (name === 'michel' && grenze !== null) assert.ok(unten <= 170, wo + ' bis zur Traufe ' + unten + ' m² glatte Wand');
   }
 }
 
