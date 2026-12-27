@@ -96,8 +96,7 @@ for (const key of orte) {
     ok(!S.g.markt.run && druck(S) === 'einparken' && S.g.automat, `${wo}: Nur die Taste soll das Einparken starten`);
     ok(!druck(S) && S.g.markt.run.phase === 'einparken', `${wo}: zweiter Tastendruck während des Einparkens`);
     const erlaubt = einkaeufe.filter((e) => e.ort === key);
-    // (was im Menü steht; gibt es dort nur eine Sache, steht sie sofort fest)
-    const zuKaufen = S.g.markt.run.wahl?.auswahl ?? [S.g.markt.run.what];
+    const zuKaufen = S.g.markt.run.wahl.auswahl;
     // (hat Adam dort mindestens drei Dinge gefunden, gibt es nur die, sonst ist immer eins davon dabei)
     ok(!erlaubt.length || (erlaubt.length > 2 ? zuKaufen.every((e) => erlaubt.includes(e)) : zuKaufen.length > 1 && zuKaufen.some((e) => erlaubt.includes(e))), `${wo}: Zu kaufen gibt es ${zuKaufen.map((e) => e.t)}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
     for (const [name, s, x, v] of [['in der Lücke', mitte, BUCHT.x, 0], ['Gegenspur', mitte, 5.75, 0], ['davor', b.s0 - 0.1, 9, 0], ['dahinter', b.s1 + 0.1, 9, 0], ['im Rollen', mitte, 9, 1], ['rückwärts', mitte, 9, -1]]) {

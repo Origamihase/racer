@@ -6,8 +6,8 @@
 //
 // Solange der Wagen einparkt, bleibt es bei der Kamera der Fahrt.
 //
-// Kameras: erst die Totale vom Platz (Hütte, Mini Adam auf seinen Kisten, der Wagen in der Bucht). Gibt es etwas auszusuchen
-// (Phase 'wahl', das Menü am Rand macht ui/kauftafel.js), liegen die Waren vor ihm auf dem Tresen (auslage), er sieht sie sich an, und
+// Kameras: erst die Totale vom Platz (Hütte, Mini Adam auf seinen Kisten, der Wagen in der Bucht). Beim Aussuchen
+// (Phase 'wahl', das Menü am Rand macht ui/kauftafel.js) liegen die Waren vor ihm auf dem Tresen (auslage), er sieht sie sich an, und
 // was der Spieler markiert, hüpft einmal hoch. Dann im Wechsel, wer
 // gerade spricht – die Leute hinter dem Tresen über Mini Adams Schulter, Mini Adam über ihre –, beim Bezahlen über den Tresen,
 // und zum Schluss von vorn, was er gekauft hat. Eine Scambetrugstüte packt er dort noch aus: Sie wackelt, das Ding springt
@@ -98,7 +98,7 @@ export const MK_WAGEN = { grad: 16, rand: 9 };
 // on: Szene läuft, run: game.automat, inside: Kamera im Cockpit, tuer: Tür auf/zu geklungen, shot/shotT: Einstellung und
 // seit wann, wirt: wo hinter dem Tresen jemand steht (x), mensch: wer das ist (kit/leben.js), miene: für welchen Augenblick die
 // Miene schon gesetzt ist, erste: ihre erste Einstellung, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, karte, leser, licht: bei der
-// ersten Szene gebaut, ding: das Mitbringsel dieser Szene (ab dem Schnitt, waren; mit Menü ab der Entscheidung, nimm), inhalt: was in ihm steckt (Scambetrugstüte), auslage: die
+// ersten Szene gebaut, ding: das Mitbringsel dieser Szene (ab der Entscheidung, nimm), inhalt: was in ihm steckt (Scambetrugstüte), auslage: die
 // Waren zur Wahl auf dem Tresen ({ ding, x, y, z, seit }), versatz: so weit liegt ihre Mitte neben ihm, tiefe: Zuschlag für tiefe Waren von 0 bis 1, da: Sind die Waren gebaut? sp: −1, wenn Mini Adam
 // zurückgespiegelt ist (Linksverkehr)
 export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, da: false, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
@@ -190,14 +190,13 @@ export function mkBegin(run) {
 }
 
 /**
- * Was er kauft, bekommt er in die Hände. Gibt es ein Menü, steht das noch nicht fest (game/marktkauf.js entscheide): Dann liegt
+ * Was er kauft, bekommt er in die Hände. Das steht erst nach dem Menü fest (game/marktkauf.js entscheide): Bis dahin liegt
  * alles, was zur Wahl steht, auf dem Tresen. Gebaut wird im ersten Bild nach dem Schnitt: Da ist es noch dunkel, und niemand
  * sieht, dass es etwas länger dauert.
  */
 function waren(r) {
   const R = r.run;
   r.da = true;
-  if (R.szene) return nimm(r, buildMitbringsel(R.szene.ding));
   const { luecke, mitte } = MK_AUSLAGE;
   const hinten = R.laden === MARKT ? MK_AUSLAGE.markt : MK_AUSLAGE.hinten;
   r.auslage = R.wahl.dinge.map(({ ding: name }) => {
@@ -222,20 +221,17 @@ function waren(r) {
     rand -= a.b;
     r.rahmen.add(a.ding);
   }
+  if (!R.inhalt) return;
+  r.inhalt = buildMitbringsel(R.inhalt.ding);
+  r.adam.body.add(r.inhalt);
 }
 
 /** Es steht fest: ding bekommt er nachher gereicht, der Rest vom Tresen kommt weg. */
 function nimm(r, ding) {
-  const { inhalt } = r.run;
   r.ding = ding;
-  r.inhalt = inhalt && buildMitbringsel(inhalt.ding);
   for (const a of r.auslage) a.ding.visible = false;
-  for (const o of [r.ding, r.inhalt]) {
-    if (!o) continue;
-    o.visible = false;
-    o.scale.setScalar(1);
-    r.adam.body.add(o);
-  }
+  ding.scale.setScalar(1);
+  r.adam.body.add(ding);
 }
 
 /** Die Waren auf dem Tresen: Die markierte hüpft hoch, wird etwas größer und dreht sich hin und her. */
@@ -445,7 +441,7 @@ export function mkPlace(dt) {
   const { szene } = R;
   // (bis zum ersten Satz liegen die Waren zur Wahl noch da, ohne Kauf bis zum Schluss)
   const leer = R.phase === 'nichts' || (R.phase === 'ein' && !szene);
-  const liegt = leer || (!!R.wahl && (R.phase === 'aus' || R.phase === 'wahl'));
+  const liegt = leer || R.phase === 'aus' || R.phase === 'wahl';
   if (!liegt && !r.ding) nimm(r, r.auslage[R.wahl.zeiger].ding);
   const { adam, ding, karte } = r;
   const S = R.satz;
@@ -455,7 +451,7 @@ export function mkPlace(dt) {
   const offen = R.offen ? g.t - R.offen : 0;
   const raus = smoothstep(0.1, 0.45, offen);
   const halt = { ...haltVon(szene?.ding) };
-  const drin = r.inhalt && haltVon(R.inhalt.ding);
+  const drin = R.inhalt && haltVon(R.inhalt.ding);
   // Hände: Am Tresen liegt die eine, die andere redet mit und hält die Karte ans Gerät; danach hält er das Ding mit beiden vor
   // der Brust
   const tisch = MK_STAND.tresen + 0.045 - MK_STAND.hoch;
@@ -497,13 +493,13 @@ export function mkPlace(dt) {
     // was zwei Seiten hat, dreht er einmal um
     if (szene.ding === 'wende' && zeigt) ding.rotation.y = Math.PI * smoothstep(0.9, 1.3, R.phase === 'ein' ? 9 : tp);
   }
-  if (r.inhalt) auspacken(r, R, tp, offen, y - drin.tief, z + 0.015);
+  if (r.inhalt) r.inhalt.visible = false;
+  if (drin) auspacken(r, R, tp, offen, y - drin.tief, z + 0.015);
   // Einmal im Dunkeln mitzeichnen, gleich nach dem Schnitt: Sonst ruckelt das Bild, wenn die Grafikkarte sie zum ersten Mal
   // sieht – mitten im Bezahlen
   if (liegt) auslegen(r);
   if (R.phase === 'aus' && m.fxState.fade > 0.8) {
     karte.visible = true;
-    if (ding) ding.visible = true;
     if (r.inhalt) r.inhalt.visible = true;
   }
   // Blick und Miene: zu dem, mit dem er redet, beim Zeigen erst aufs Ding, dann in die Kamera
@@ -533,11 +529,10 @@ export function mkPlace(dt) {
   if (R.phase === 'wahl') musternd(r, tp, spricht);
   // (Weltuhr wie Mini Adam im Wagen: Nach einer Pause rechnet seine Mimik keinen Schritt über die ganze Pause)
   adam.animate(m.worldT, { reach: links, reach2: rechts, talk: spricht && S.wer === 'adam' ? 1 : 0 });
-  // Kamera: Die Totale bleibt noch kurz stehen, wenn er schon redet. Mit Menü ist sie vorbei, bevor es kommt: Sonst verdeckte es
-  // im ersten Augenblick ihn und die Waren (Codex, 26.12.2026)
+  // Kamera: Die Totale ist vorbei, bevor das Menü kommt, sonst verdeckte es im ersten Augenblick ihn und die Waren (Codex, 26.12.2026)
   if (zeigt) kamera('ding', 3.5);
   else if (R.phase === 'gabe') kamera('kasse', KAUF.gabe);
-  else if (R.phase === 'aus' || (tp < KAUF.totale && R.phase === 'rede' && !R.wahl)) kamera(r.erste, 3);
+  else if (R.phase === 'aus') kamera(r.erste, 3);
   else if (R.phase === 'wahl') kamera('auswahl', 5);
   else if (leer) kamera('adam', 3);
   else kamera(S.wer === 'stand' ? 'stand' : S.zu === 'chat' ? 'adam' : 'gegen', 3);

@@ -78,7 +78,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Wunsch und jede Runde Automaten-TV am Kaugummiautomaten so begeistert wie eine Folge BrunnenTV, und neue Zuschauer kommen dazu.
 - **Mitleidskauf in jedem Ort:** Rechts hinter dem Brunnen ist eine Parklücke mit einem weißen P frei, das ganze Jahr.
   Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy „Einparken“. Der Wagen setzt
-  rückwärts in die Lücke, und Mini Adam steigt aus. Am Tresen liegen zwei oder drei Dinge vor ihm, und am Rand steht ein
+  rückwärts in die Lücke, und Mini Adam steigt aus. Am Tresen liegen meist zwei oder drei Dinge vor ihm, und am Rand steht ein
   Menü mit ihrem Namen, Bild und Preis. Der Chat stimmt ab, das letzte Wort hast du: Pfeil hinauf und hinunter suchen aus,
   <kbd>E</kbd> nimmt, auf dem Handy tippst du die Ware an. Nimmst du etwas anderes, als der Chat will, ist er enttäuscht, und
   die Stimmung sinkt. Von selbst wird nichts gewählt: Nimmst du 20 Sekunden lang nichts, kann sich Mini Adam nicht

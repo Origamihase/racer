@@ -17,11 +17,15 @@ const el = (tag, cls, parent) => {
   return e;
 };
 
+/** Gibt es nur eine Sache? Dann stimmt niemand ab (kaufwahl.js einzeln). */
+const allein = (T) => T.dinge.length === 1;
+
 /** Wie man aussucht und nimmt, je nach Gerät. kurz: Neben den Sekunden passt es sonst nicht in eine Zeile. */
-function tasten(device, kurz = false) {
-  if (device === 'touch') return kurz ? 'Tippe eine Ware an' : 'Tippe an, was es werden soll';
-  const nimm = hinweisTaste('aktion', device, true);
-  return device === 'gamepad' ? (kurz ? '✚' : 'Steuerkreuz') + ' sucht aus · ' + nimm + ' nimmt' : keyName('ArrowUp') + ' ' + keyName('ArrowDown') + ' sucht aus · ' + nimm + ' nimmt';
+function tasten(T, kurz = false) {
+  const { device } = T;
+  if (device === 'touch') return allein(T) ? 'Tippe die Ware an' : kurz ? 'Tippe eine Ware an' : 'Tippe an, was es werden soll';
+  const pfeil = device === 'gamepad' ? (kurz ? '✚' : 'Steuerkreuz') : allein(T) ? keyName('ArrowDown') : keyName('ArrowUp') + ' ' + keyName('ArrowDown');
+  return pfeil + (allein(T) ? ' markiert' : ' sucht aus') + ' · ' + hinweisTaste('aktion', device, true) + ' nimmt';
 }
 
 /**
@@ -30,6 +34,7 @@ function tasten(device, kurz = false) {
  */
 function wort(T) {
   const [meins, favorit] = [T.dinge[T.zeiger]?.name, T.dinge[T.favorit]?.name];
+  if (allein(T)) return T.fest ? 'Deine Wahl: ' + meins : T.wahl.knapp ? 'Für mehr reicht das Geld gerade nicht.' : 'Etwas anderes gibt es hier nicht.';
   if (T.entschieden) return T.gegen ? 'Der Chat ist enttäuscht. Er wollte: ' + favorit : meins + ', wie der Chat es wollte!';
   if (T.fest && !T.gegen) return 'Deine Wahl: ' + meins;
   return favorit ? 'Der Chat will: ' + favorit : 'Der Chat stimmt ab. Das letzte Wort hast du.';
@@ -38,10 +43,10 @@ function wort(T) {
 /** Der Streifen ganz unten: wie es geht, wie lange noch, und zum Schluss, was ohne eine Wahl geschieht. */
 function hinweis(T) {
   if (T.entschieden) return 'Mini Adam kauft: ' + T.dinge[T.zeiger].name;
-  if (T.fest) return 'Solange der Chat abstimmt, kannst du noch wechseln';
-  if (T.rest === null) return tasten(T.device);
+  if (T.fest && !allein(T)) return 'Solange der Chat abstimmt, kannst du noch wechseln';
+  if (T.rest === null) return tasten(T);
   const noch = 'Noch ' + Math.ceil(T.rest) + ' s';
-  if (T.rest > WAHL.knapp) return noch + ' · ' + tasten(T.device, true);
+  if (T.rest > WAHL.knapp) return noch + ' · ' + tasten(T, true);
   return T.zeiger === null || T.device === 'touch' ? noch + ', sonst kauft er nichts' : noch + ' · ' + hinweisTaste('aktion', T.device, true) + ' nimmt, sonst nichts';
 }
 
@@ -53,7 +58,6 @@ export class KaufTafel {
     el('span', 'kg-was', kopf).textContent = 'Mitleidskauf';
     this.laden = el('span', '', kopf);
     this.frage = el('div', 'kg-ziel', this.el);
-    this.frage.textContent = 'Was soll es werden?';
     const waren = el('div', 'kauf-waren', this.el);
     this.waren = [0, 1, 2].map((i) => {
       const b = el('button', 'kauf-ware', waren);
@@ -90,7 +94,7 @@ export class KaufTafel {
     }
     if (!T) return;
     if (T.wahl !== alt?.wahl) this.auslage(T);
-    if (T.wahl !== alt?.wahl || T.stimmen !== alt.stimmen || T.zeiger !== alt.zeiger || T.fest !== alt.fest || T.favorit !== alt.favorit || T.entschieden !== alt.entschieden || T.device !== alt.device) this.stand(T);
+    if (T.wahl !== alt?.wahl || T.stimmen !== alt.stimmen || T.zeiger !== alt.zeiger || T.fest !== alt.fest || T.favorit !== alt.favorit || T.entschieden !== alt.entschieden || (T.rest === null) !== (alt.rest === null) || T.device !== alt.device) this.stand(T);
     if (T.rest !== null) {
       this.balken.style.transform = 'scaleX(' + T.rest / WAHL.bedenkzeit + ')';
       if (Math.ceil(T.rest) !== Math.ceil(alt?.rest ?? 0)) this.losText.textContent = hinweis(T);
@@ -100,6 +104,8 @@ export class KaufTafel {
   /** Neue Waren: Name, Bild und Preis. */
   auslage(T) {
     this.laden.textContent = T.laden;
+    this.frage.textContent = allein(T) ? 'Soll er das kaufen?' : 'Was soll es werden?';
+    this.el.classList.toggle('allein', allein(T));
     this.el.style.setProperty('--waren', T.dinge.length);
     this.el.classList.toggle('drei', T.dinge.length > 2);
     for (const [i, w] of this.waren.entries()) {
@@ -128,7 +134,7 @@ export class KaufTafel {
       w.b.setAttribute('aria-pressed', String(markiert && T.fest));
       w.balken.style.transform = 'scaleX(' + p / 100 + ')';
       w.stand.textContent = T.stand ? p + ' %' : '';
-      w.zusatz.textContent = !T.stand ? 'Noch keine Stimme' : liebling ? ' · Wunsch des Chats' : ' vom Chat';
+      w.zusatz.textContent = allein(T) ? '' : !T.stand ? 'Noch keine Stimme' : liebling ? ' · Wunsch des Chats' : ' vom Chat';
     }
     this.wort.textContent = wort(T);
     this.losText.textContent = hinweis(T);

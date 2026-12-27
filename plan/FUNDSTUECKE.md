@@ -285,7 +285,7 @@ Nimmt der Spieler am Tresen nichts, kauft Mini Adam auch nichts. Er konnte sich 
 | Jetzt weiß ich gar nicht, was ich nehmen soll. | Augsburg 2017: Ein Zuschauer hatte ihm 15 Euro fürs Essen geschickt. | [LIVE-Aufzeichnung \| Augsburg \| 4.5.17 \| Regen und Donner, 10:49](https://youtu.be/EX5z_mABKS4?t=649) |
 | Ich bin ja komplett überfordert. Das ist zu viel Auswahl. | New York 2024, an der Theke mit den Donuts. | [Ich wurde noch NIE SO GESCAMMED?! 😂 New York Tag 3 \| USA Tour, 12:06](https://youtu.be/Ww0mdnYFp9E?t=726) |
 
-## Der Chat, wenn der Spieler nichts nimmt (8)
+## Der Chat, wenn der Spieler nichts nimmt (9)
 
 Das schreibt der Chat, wenn Mini Adam am Tresen nichts gekauft hat.
 
@@ -297,6 +297,7 @@ Das schreibt der Chat, wenn Mini Adam am Tresen nichts gekauft hat.
 | Wir hätten schon gewusst, was 😂🗳️ |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
 | Und dafür haben wir extra abgestimmt 😂🗳️ |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
 | Alles genau angeschaut und dann nichts gekauft. Auch schön 😄 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
+| So nah dran am Mitleidskauf 😅🛍️ |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
 | Am Tresen haben sie sich schon so gefreut 🥲 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
 | Vielleicht klappt es beim nächsten Mal 🛍️😄 |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
 

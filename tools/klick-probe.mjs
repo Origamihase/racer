@@ -436,17 +436,17 @@ async function mitbringselAmHandy() {
     const zu = await page.evaluate(() => {
       const { game: g, markt } = __MA;
       const M = g.markt;
-      const { laden } = g.gags.fund;
-      const vorher = laden.weihnachtsmarkt;
+      const { angebot } = M;
       const sec = __MA.trip.section;
       const b = M.bucht(sec);
       g.money = 1000;
       const dinge = new Map(M.angebot(sec).map((e) => [e.t, e]));
       const aus = dinge.size < 20 ? [`nur ${dinge.size} Mitbringsel`] : [];
       for (const [t, e] of dinge) {
-        laden.weihnachtsmarkt = () => e;
+        M.angebot = () => [e];
         M.start({ sec, b });
-        M.nimm(e);
+        M.run.wahl.zeiger = 0;
+        M.entscheide();
         __MA.step(0.1, 1 / 30, false);
         M.run.geparkt = true;
         M.phase('zeigen');
@@ -465,7 +465,7 @@ async function mitbringselAmHandy() {
         M.done = new WeakSet();
         __MA.step(0.1, 1 / 30, false);
       }
-      laden.weihnachtsmarkt = vorher;
+      M.angebot = angebot;
       return aus;
     });
     if (zu.length) schlecht.push(`${width} × ${height}: ${zu.join(', ')}`);

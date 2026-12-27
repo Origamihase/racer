@@ -86,8 +86,22 @@ export class Kaufwahl {
     const favorit = auswahl.indexOf(liebling);
     const frage = this.fragen ? FRAGEN[this.frage++ % FRAGEN.length] : '';
     this.fragen = !this.fragen;
+    return this.menue(auswahl, favorit, frage, this.abstimmung(auswahl, favorit), preis, ding);
+  }
+
+  /**
+   * Nur eine Sache ist zu haben, etwa weil das Geld für mehr nicht reicht: Abzustimmen gibt es nichts (favorit: null), aber ob Mini
+   * Adam sie kauft, entscheidet auch dann der Spieler (Codex, 27.12.2026: Bis dahin kaufte er sie von selbst). knapp: Es gäbe
+   * mehr, wenn mehr Geld da wäre.
+   */
+  einzeln(e, { preis = () => 0, ding = () => null, knapp = false } = {}) {
+    return { ...this.menue([e], null, '', { stimmen: [], stand: [null] }, preis, ding), knapp };
+  }
+
+  /** Das Menü zu dieser Auswahl, bevor jemand abgestimmt oder etwas ausgesucht hat. */
+  menue(auswahl, favorit, frage, abstimmung, preis, ding) {
     return {
-      auswahl, favorit, frage, ...this.abstimmung(auswahl, favorit),
+      auswahl, favorit, frage, ...abstimmung,
       dinge: auswahl.map((e) => ({ name: warenname(e), preis: preis(e), ding: ding(e) })),
       nicks: new Set(), i: 0, fertig: false,
       // was der Spieler ausgesucht hat: zeiger – die markierte Ware (null: noch keine), fest – er nimmt sie, ab – seit wann seine

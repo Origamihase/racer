@@ -14,7 +14,7 @@
 //   3. Gekauft wird, was der Spieler nimmt, und nur das. Von selbst ist nichts markiert (der Eigentümer, 27.12.2026: „Beim
 //      Mitleidskauf sollte die Wahl nicht automatisch auf das getroffen werden, was der Chat will“), und nimmt er bis zum Ende der
 //      Bedenkzeit nichts, kauft Mini Adam nichts und steigt wieder ein. Wer gleich wählt, wartet nur, bis der Chat abgestimmt
-//      hat, alles andere dauert so lange wie ohne Menü.
+//      hat, alles andere dauert gleich lang. Bleibt nur eine Sache übrig, stimmt niemand ab, sonst gilt dasselbe.
 //   4. Bekommt der Chat seinen Wunsch, zählt der Kauf wie BrunnenTV. Sonst sinkt die Stimmung, und er sagt, was er wollte.
 //   5. Tasten und Tippen: hinauf, hinunter, nehmen, es sich anders überlegen, bis der Chat abgestimmt hat. Auf dem Weg zum Tresen zählt noch nichts.
 //   6. Das Studio erklärt das Menü einmal je Stream. Die Zusammenstellung wechselt, das örtliche Stück ist immer dabei.
@@ -73,22 +73,24 @@ const einstiege = new Set();
 let dazu = -Infinity;
 
 // Dieselbe Szene, dasselbe Sprechtempo und derselbe Haltepunkt. Die Dauer hängt auch vom
-// Vorlesen von Zahlen ab (etwa bei der Currywurst), deshalb je Artikel mit und ohne Wahl.
-function ohneWahl(key, laden, seed, e) {
+// Vorlesen von Zahlen ab (etwa bei der Currywurst), deshalb je Artikel mit und ohne Auswahl daneben.
+function allein(key, laden, seed, e) {
   const { g, step } = ort(key, laden, seed);
   return mitStimme(({ spricht, takt }) => {
     spricht(g);
     g.markt.angebot = () => [e];
     g.markt.hinweis();
     assert.equal(druck({ g }), 'einparken');
-    assert.equal(g.markt.tafel(), null, 'Ein Menü mit einer einzigen Ware');
-    let aus;
+    const { run } = g.markt;
+    assert.ok(run.wahl.auswahl.length === 1 && run.wahl.favorit === null && !run.what, 'Die einzige Ware ist schon gekauft');
+    const wann = {};
     step(60, () => {
       takt();
-      if (g.markt.run?.phase === 'ausparken') aus ??= g.t;
+      if (g.markt.run) wann[run.phase] ??= run.phaseT;
+      if (run.phase === 'wahl') g.markt.waehle({ ding: 0 });
     });
-    assert.ok(aus);
-    return aus;
+    assert.ok(wann.ausparken && run.what === e);
+    return wann.ausparken - (wann.rede - wann.wahl);
   });
 }
 
@@ -118,7 +120,7 @@ function kaufe(key, laden, seed, money = 100) {
     const r = g.markt.run;
     const w = r.wahl;
     // Bei 1703 und 1704 begegnet derselbe Nick zweimal hintereinander.
-    if (!anzahl && w) g.markt.n = 1702;
+    if (!anzahl) g.markt.n = 1702;
     const wann = {};
     const tafeln = [];
     let gewaehlt = false;
@@ -129,10 +131,10 @@ function kaufe(key, laden, seed, money = 100) {
       if (!R) return;
       wann[R.phase] ??= R.phaseT;
       const T = g.markt.tafel();
-      assert.equal(!!T, !!w && R.phase === 'wahl', `${wo}: Menü in der Phase ${R.phase}`);
+      assert.equal(!!T, R.phase === 'wahl', `${wo}: Menü in der Phase ${R.phase}`);
       if (T) tafeln.push({ ...T, t: g.t, chat: log.chat.length });
-      if (!w || gewaehlt || R.phase !== 'wahl') return;
-      if (T.favorit !== null) fertig ??= g.t;
+      if (gewaehlt || R.phase !== 'wahl') return;
+      if (w.fertig) fertig ??= g.t;
       // Bis er etwas aussucht, ist nichts markiert, und die Aktionstaste nimmt nichts, auch nicht den Wunsch des Chats
       g.markt.waehle({ nimm: true });
       const jetzt = g.markt.tafel();
@@ -142,7 +144,7 @@ function kaufe(key, laden, seed, money = 100) {
         if (spieler.pfeil) {
           g.markt.waehle({ schritt: -1 });
           g.markt.waehle({ nimm: true });
-        } else g.markt.waehle({ ding: spieler.ding(w) });
+        } else g.markt.waehle({ ding: spieler.ding(w) ?? 0 });
       }
     });
     assert.ok(wann.rede && wann.ausparken && wann.aus && !g.markt.run && !g.markt.tafel(), wo);
@@ -150,9 +152,15 @@ function kaufe(key, laden, seed, money = 100) {
     assert.ok(log.chat.every((a) => a.name !== 'Mini Adam'));
     const einladung = saetze.filter((s) => s.voice === 'adam' && s.von < wann.rede);
     const erklaert = log.studio.filter((z) => z.text === KAUF_TEXT.menue);
-    if (!w) {
+    if (w.favorit === null) {
+      // Nur eine Sache ist zu haben: Niemand stimmt ab, niemand fragt oder erklärt etwas, und niemand ist enttäuscht. Auch sie kauft
+      // Mini Adam erst, wenn der Spieler sie nimmt
       solo++;
-      assert.ok(angebot.length === 1 && !einladung.length && !erklaert.length && !log.klicks && !wann.wahl);
+      const [d] = w.dinge;
+      assert.ok(angebot.length === 1 && w.auswahl[0] === angebot[0] && r.what === angebot[0] && !w.stimmen.length && !einladung.length && !erklaert.length, wo);
+      assert.ok(d.name === warenname(r.what) && Math.abs(money - g.money - d.preis) < 1e-9 && log.klicks === (spieler.pfeil ? 2 : 1), `${wo}: ${money - g.money} statt ${d.preis} €`);
+      assert.ok(tafeln.every((T) => T.stand === null && T.favorit === null && !T.gegen) && String(log.laune) === 'mitleid' && !log.chat.some((c) => fuer(c.text) || gegen(c.text)), `${wo}: ${log.laune}`);
+      assert.ok(Math.abs(wann.rede - wann.wahl - WAHL.zeigt - Math.max(spieler.wann === 'gleich' ? 1 : spieler.wann + 0.6, 0.6)) < 0.26, `${wo}: ${wann.rede - wann.wahl} s am Menü`);
       return;
     }
 
@@ -230,7 +238,7 @@ function kaufe(key, laden, seed, money = 100) {
     return { ende: wann.ausparken - dauer, artikel: r.what };
   });
   if (mit) {
-    const delta = mit.ende - ohneWahl(key, laden, seed, mit.artikel);
+    const delta = mit.ende - allein(key, laden, seed, mit.artikel);
     assert.ok(delta <= 1 + 1e-9, `${wo}: dauert ${delta} s länger`);
     dazu = Math.max(dazu, delta);
   }
@@ -276,18 +284,24 @@ assert.ok(einstiege.size >= 2);
 // Nimmt der Spieler nichts, wird auch nichts gekauft, auch nicht, was er gerade markiert hat (der Eigentümer, 27.12.2026: „Wenn beim
 // Mitleidskauf nichts gewählt wird, wird auch nichts gekauft (statt einer automatischen Auswahl)“). Die Bedenkzeit steht im Menü.
 // Danach sagt Mini Adam, dass er sich nicht entscheiden konnte („Ok, er konnte sich dann nicht entscheiden“), und steigt wieder ein:
-// Nichts ist gebucht, niemand ist enttäuscht, niemand jubelt, und niemand drängt noch. Die Lücke darf er danach noch einmal nehmen
+// Nichts ist gebucht, niemand ist enttäuscht, niemand jubelt, und niemand drängt noch. Die Lücke darf er danach noch einmal nehmen.
+// Dasselbe mit 2 € in der Kasse, wenn nur eine Sache übrig bleibt (Codex, 27.12.2026: Die kaufte Mini Adam noch von selbst)
 {
-  const NICHTS = [NICHTS_SATZ, NICHTS_CHAT].map((L) => new Set(L.map((e) => e.t)));
   const drang = new Set(GAGS.mitleid.vor);
   for (const [was, pfeile] of [['nichts markiert', []], ['markiert, aber nicht genommen', [2]], ['immer wieder etwas anderes markiert', [5, 18, 37, 55]]]) {
-    for (let seed = 1; seed <= 4; seed++) {
-      const wo = `${was}, Stream ${seed}`;
-      const { g, log, sec, step } = ort(seed % 2 ? 'Berlin' : 'Innsbruck', seed % 2 ? 'shopVeg' : MARKT, seed, 100, true);
+    for (let seed = 1; seed <= 8; seed++) {
+      const geld = seed > 4 ? 2 : 100;
+      const wo = `${was}, Stream ${seed}, ${geld} €`;
+      const { g, log, sec, step } = ort(seed % 2 ? 'Berlin' : 'Innsbruck', seed % 2 ? 'shopVeg' : MARKT, seed, geld, true);
       g.markt.hinweis();
       assert.equal(druck({ g }), 'einparken');
       const { run } = g.markt;
-      const offen = [...pfeile];
+      const einzeln = run.wahl.auswahl.length === 1;
+      assert.ok(einzeln === (geld === 2) && !run.what && g.markt.waren(sec).length > 2, `${wo}: ${run.wahl.dinge.map((d) => d.name)}`);
+      const NICHTS = [NICHTS_SATZ, NICHTS_CHAT].map((L) => new Set(L.filter((e) => !einzeln || !e.mehrere).map((e) => e.t)));
+      // (die einzige Ware ist nach dem ersten Druck markiert, der nächste ändert nichts mehr)
+      const offen = einzeln ? pfeile.slice(0, 1) : [...pfeile];
+      const letzter = offen.at(-1) ?? 0;
       let ab = null;
       let zu = null;
       let rest = Infinity;
@@ -310,10 +324,10 @@ assert.ok(einstiege.size >= 2);
         g.markt.waehle({ schritt: 1 });
         rest = Infinity;
       });
-      const gewartet = zu - ab - (pfeile.at(-1) ?? 0);
+      const gewartet = zu - ab - letzter;
       assert.ok(Math.abs(gewartet - WAHL.bedenkzeit) < 0.11, `${wo}: Das Menü schließt ${gewartet.toFixed(2)} s nach dem letzten Druck`);
       assert.deepEqual(phasen, ['einparken', 'aus', 'wahl', 'nichts', 'ein', 'ausparken'], wo);
-      assert.ok(!g.markt.run && !run.what && g.money === 100 && !log.zahlungen && !log.geld.length && !Object.keys(g.breakdown).length && !log.laune.length, `${wo}: Trotzdem gekauft: ${run.what?.t}, ${g.money} €, ${log.laune}`);
+      assert.ok(!g.markt.run && !run.what && g.money === geld && !log.zahlungen && !log.geld.length && !Object.keys(g.breakdown).length && !log.laune.length, `${wo}: Trotzdem gekauft: ${run.what?.t}, ${g.money} €, ${log.laune}`);
       const satz = log.adam.filter((z) => z.t >= zu);
       assert.ok(satz.length === 1 && satz[0].name === 'Mini Adam' && NICHTS[0].has(satz[0].text), `${wo}: ${satz.map((z) => z.text)}`);
       const danach = log.chat.filter((z) => z.t >= zu).map((z) => z.text);
@@ -328,7 +342,7 @@ assert.ok(einstiege.size >= 2);
       g.markt.hinweis();
       assert.equal(druck({ g }), 'einparken', `${wo}: kein zweiter Versuch`);
       step(60, () => g.markt.run?.wahl.fertig && nimm(g));
-      assert.ok(!g.markt.run && log.zahlungen === 1 && g.save.kenntKaufmenue && g.markt.done.has(sec), `${wo}: Beim zweiten Versuch kein Einkauf`);
+      assert.ok(!g.markt.run && log.zahlungen === 1 && !!g.save.kenntKaufmenue === !einzeln && g.markt.done.has(sec), `${wo}: Beim zweiten Versuch kein Einkauf`);
     }
   }
   // (kommt es öfter vor, sagt er jedes Mal etwas anderes)

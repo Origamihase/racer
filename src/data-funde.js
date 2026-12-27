@@ -467,7 +467,7 @@ export const MITLEID_FUER = [
 /**
  * Hat der Spieler nichts genommen, kauft Mini Adam nichts (der Eigentümer, 27.12.2026: „Wenn beim Mitleidskauf nichts gewählt
  * wird, wird auch nichts gekauft“). Er konnte sich dann nicht entscheiden, und genau das sagt er den Zuschauern, bevor er wieder
- * einsteigt …
+ * einsteigt … (mehrere: passt nur, wenn es mehr als eine Sache gab)
  */
 export const NICHTS_SATZ = [
   // Berlin 2023, Beratung am Stand für Airbrush: „Lieber so Badass oder lieber Flower Power?“
@@ -475,21 +475,22 @@ export const NICHTS_SATZ = [
   // Berchtesgaden 2017: In der Abstimmung über das nächste Ziel lagen eine Kneipentour und Köln vorn, und er wäre auch gern in Krakau geblieben
   { t: 'Ich kann mich nicht entscheiden, das ist so schwierig.', q: 'jn-wmgW15JA?t=6308' },
   // Augsburg 2017: Ein Zuschauer hatte ihm 15 Euro fürs Essen geschickt
-  { t: 'Jetzt weiß ich gar nicht, was ich nehmen soll.', q: 'EX5z_mABKS4?t=649' },
+  { t: 'Jetzt weiß ich gar nicht, was ich nehmen soll.', q: 'EX5z_mABKS4?t=649', mehrere: true },
   // New York 2024, an der Theke mit den Donuts
-  { t: 'Ich bin ja komplett überfordert. Das ist zu viel Auswahl.', q: 'Ww0mdnYFp9E?t=726' },
+  { t: 'Ich bin ja komplett überfordert. Das ist zu viel Auswahl.', q: 'Ww0mdnYFp9E?t=726', mehrere: true },
 ];
 /** … und das schreibt der Chat dazu. Enttäuscht ist er nicht, er hat ja auch nichts Falsches bekommen. */
 export const NICHTS_CHAT = [
   // Münster 2018, die Frage kam aus dem Chat. Weiter ging es so: „Die beantworte ich nicht. Ich kann mich nicht entscheiden.“
-  { t: 'Kennen wir! „Bananensaft oder Tic Tacs?“ – „Das ist eine sehr schwierige Frage.“ 😂', q: 'v7vaRUgBeNw?t=887' },
+  { t: 'Kennen wir! „Bananensaft oder Tic Tacs?“ – „Das ist eine sehr schwierige Frage.“ 😂', q: 'v7vaRUgBeNw?t=887', mehrere: true },
   // Wolfsburg 2018, nach einem Rundgang durchs Outlet: „… dadurch, dass wir jetzt hier nichts gekauft haben.“
   { t: 'Nichts gekauft? „Da haben wir schon eine Menge Geld gespart“ 💸😄', q: '6d8w-vcrk18?t=3539' },
   // die Donuts in New York: Wer zu viel Auswahl hat, sagt seltener Ja, „als wenn man nur so zwei oder drei Sachen hat“
-  { t: 'Zu viel Auswahl? Adam: „Es gibt ein psychologisches Phänomen dafür.“ 🤓😂', q: 'Ww0mdnYFp9E?t=728' },
-  { t: 'Wir hätten schon gewusst, was 😂🗳️', q: 'spiel' },
-  { t: 'Und dafür haben wir extra abgestimmt 😂🗳️', q: 'spiel' },
-  { t: 'Alles genau angeschaut und dann nichts gekauft. Auch schön 😄', q: 'spiel' },
+  { t: 'Zu viel Auswahl? Adam: „Es gibt ein psychologisches Phänomen dafür.“ 🤓😂', q: 'Ww0mdnYFp9E?t=728', mehrere: true },
+  { t: 'Wir hätten schon gewusst, was 😂🗳️', q: 'spiel', mehrere: true },
+  { t: 'Und dafür haben wir extra abgestimmt 😂🗳️', q: 'spiel', mehrere: true },
+  { t: 'Alles genau angeschaut und dann nichts gekauft. Auch schön 😄', q: 'spiel', mehrere: true },
+  { t: 'So nah dran am Mitleidskauf 😅🛍️', q: 'spiel' },
   { t: 'Am Tresen haben sie sich schon so gefreut 🥲', q: 'spiel' },
   { t: 'Vielleicht klappt es beim nächsten Mal 🛍️😄', q: 'spiel' },
 ];
