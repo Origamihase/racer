@@ -246,8 +246,17 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     nv.overbid(S.trip.s, 'Prüfstand', 10, nv.targets[name(nach)]);
     const gebote = [];
     const overbid = nv.overbid.bind(nv);
+    // (Im Bieterfenster nach der Folge ruht kein Gebot, sonst endete der Stream: ziel.js updateNavi. Auf Helgoland ist der
+    // Wagen dann manchmal schon wieder auf dem Weg zum Anleger. changeNavi stellt gleich auf „offen“, darum vorher merken)
+    let fenster = false;
+    const changeNavi = g.changeNavi.bind(g);
+    g.changeNavi = (...a) => {
+      fenster = g.auction.phase === 'fenster';
+      changeNavi(...a);
+      fenster = false;
+    };
     nv.overbid = (...a) => {
-      gebote.push({ t: g.t, gesperrt: !!nv.crossingLocked, wo: S.trip.section.kind, ziel: a[3].name });
+      gebote.push({ t: g.t, gesperrt: !!nv.crossingLocked && !fenster, wo: S.trip.section.kind, ziel: a[3].name });
       return overbid(...a);
     };
     let gesperrt = 0;
@@ -256,9 +265,17 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
       const sec = S.trip.section;
       if (nv.crossingLocked) {
         gesperrt++;
-        // ein Gebot stünde jetzt an
+        // ein Gebot stünde jetzt an (und der Zuschlag ist noch nicht gefallen: Sonst ruhten die Gebote schon seinetwegen,
+        // und die Sperre selbst wäre nicht geprüft)
+        if (drueben < 0) {
+          g.zuschlag = () => {};
+          if (g.auction.phase === 'fest') g.auction.phase = 'offen';
+        }
         if (g.auction.phase === 'offen') g.T.bid = 0;
-      } else if (drueben < 0) g.T.bid = Math.max(g.T.bid, 99); // bis dahin bleibt das Ziel
+      } else {
+        delete g.zuschlag;
+        if (drueben < 0) g.T.bid = Math.max(g.T.bid, 99); // bis dahin bleibt das Ziel
+      }
       if (drueben < 0 && sec.kind === 'term' && sec.arrival) {
         drueben = gebote.length;
         g.T.bid = 0;

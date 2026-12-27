@@ -303,6 +303,9 @@ console.log('BontanaBack und Scarbex (Reise):');
       const wer = GROSSBIETER[(1 - (r.runs % 2) + k) % 2];
       auftritte[wer.name]++;
       if (!escalation(x, where, wer.name)) continue;
+      // (sein Schlusswort und der Chat danach brauchen noch 4 s: Rüttel-Probe, 27.12.2026, letztes Gebot 0,3 s vor dem
+      // Ende der Simulation)
+      if (r.game.t < x[x.length - 1].t + 4) continue;
       complete++;
       tops.push(x[x.length - 1].bid);
       // am Rand: Auftritt und Endstand; im Chat: er selbst und der Chat außer sich
