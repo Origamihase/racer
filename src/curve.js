@@ -842,6 +842,8 @@ export const WIESE_FERN = 80;
  * schauen, sind es die Halme von Reet und Rasen.
  */
 export const RINDE = 0.02;
+/** Reet trägt dieselben Halme wie RINDE. Das Vorzeichen trennt ein verschneites Dach von einem Baumstamm. */
+export const REETDACH = -RINDE;
 /** Weichheit der Dächer aus Ziegeln oder Schiefer und der Wände aus Backstein: hart, der Shader legt Steine darauf (STEINE). */
 export const DACH = 0.01;
 export const BACKSTEIN = 0.03;
@@ -857,8 +859,10 @@ export const QUADER = 0.06;
 export const GROSS = 0.03;
 // Alle Arten von Mauern, die auch rund sein können (rundmauer). Was weicher ist als HART, ist eine organische Form
 const MAUERN = [BACKSTEIN, BRUCHSTEIN, QUADER, BRUCHSTEIN + GROSS, QUADER + GROSS];
-// Oberseite einer Marktplane. Bleibt glatt, trägt im Winter aber Schnee.
+// Glattes Dach aus Metall oder Stoff. Bleibt glatt, trägt im Winter aber Schnee.
 export const STOFFDACH = 0.10;
+// Eine Kuppel bleibt an der Flanke frei und trägt auch oben weniger Schnee als ein Satteldach.
+export const KUPPEL = -STOFFDACH;
 const HART = 0.105;
 /**
  * Dachziegel und Backsteine, in Metern: breit, hoch (die sichtbare Höhe einer Reihe), jede zweite Reihe um einen halben
@@ -905,10 +909,10 @@ export const rundmauer = (r, art = BACKSTEIN) =>
 const ANGESTRAHLT = 400;
 /**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
- * (true: 1, organische Form; false: hart), in Hundertsteln, sonst FIGUR oder rundmauer(r, art); strahler: nachts angestrahlt.
+ * (true: 1, organische Form; false: hart), in Hundertsteln, sonst FIGUR oder rundmauer(r, art) oder REETDACH oder KUPPEL; strahler: nachts angestrahlt.
  */
 export function formWert(h, grad, strahler = false) {
-  const n = grad === FIGUR ? 101 : Math.round((grad > RUND ? grad : Math.min(Math.max(Number(grad) || 0, 0), 1)) * 100);
+  const n = grad === FIGUR ? 101 : Math.round((grad === REETDACH || grad === KUPPEL || grad > RUND ? grad : Math.min(Math.max(Number(grad) || 0, 0), 1)) * 100);
   return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * (strahler ? n + ANGESTRAHLT : n);
 }
 const tausender = (v) => Math.floor((v + 500) / 1000);
@@ -916,7 +920,7 @@ const tausender = (v) => Math.floor((v + 500) / 1000);
 export const istAngestrahlt = (v) => tausender(v) > ANGESTRAHLT - 50;
 // (Hundertstel: erst die Weichheit, über RUND die runden Mauern)
 const hundertstel = (v) => (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v));
-/** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. Eine runde Mauer hat die ihrer Art (MAUERN), wie eine gerade. */
+/** Weichheit (0 … 1, bei FIGUR 1,01, bei REETDACH −0,02 und KUPPEL −0,10) eines Werts cwForm. Eine runde Mauer hat die ihrer Art (MAUERN), wie eine gerade. */
 export const weichheit = (v) => {
   const n = hundertstel(v);
   return n > 100 * RUND ? MAUERN[Math.floor((n - 100 * RUND - 0.5) / VIERTEL)] : n / 100;
@@ -1208,7 +1212,7 @@ const WEICH_FUSS = /* glsl */ `
   float cwS = cwA.x + cwA.y + cwA.z;
   float blatt = cwS > 0.0 && vCw.x > ${HART} ? vCw.x * step(0.0075, abs(vCw.x - ${((STANDBILD + WIESE) / 2).toFixed(4)})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
   // An Stämmen ist sie in die Höhe gezogen, das sind die Furchen der Rinde
-  bool cwRinde = abs( vCw.x - ${RINDE} ) < 0.005;
+  bool cwRinde = abs( abs(vCw.x) - ${RINDE} ) < 0.005;
   vec3 cwOrt = cwRinde ? vCwOrt * vec3( 1.4, 0.2, 1.4 ) : vCwOrt;
   vec2 cwU = cwOrt.zy;
   vec2 cwV = cwOrt.xz + 0.37;
@@ -1234,13 +1238,14 @@ const WEICH_FUSS = /* glsl */ `
   if ( vCw.x > 0.0 && vCw.x < ${f3(STOFFDACH - .005)} && ! cwRinde ) diffuseColor.rgb = cwSteine( diffuseColor.rgb, cwPlatz, sqrt( cwPlatzX * cwPlatzX + cwPlatzY * cwPlatzY ), step( cwA.z, cwA.x ) );
   // Nur Dächer und echte Pflanzen. Eine grüne Jacke und die Bronze eines Standbilds sind kein Laub.
   if (vCwSchnee > 0.0) {
-    bool dach = abs(vCw.x - ${DACH}) < .004 || abs(vCw.x - ${STOFFDACH}) < .004;
+    bool kuppel = abs(vCw.x - ${KUPPEL}) < .004;
+    bool dach = kuppel || abs(vCw.x - ${DACH}) < .004 || abs(vCw.x - ${STOFFDACH}) < .004 || (cwRinde && vCw.x < 0.0);
     float ny = cwFlaeche.y / max(1e-12, length(cwFlaeche));
     if (dach) {
       // Die Wiese taut in Flecken ab, auf dem Dach würden dabei rote Inseln stehen bleiben.
       // Dünner Reif dämpft zuerst die Ziegelfarbe, damit das Dach nicht rosa wird.
       float decke = smoothstep(.32,.38,vCwSchnee+maserung*.04);
-      float oben = smoothstep(.08,.35,ny);
+      float oben = kuppel ? .82 * smoothstep(.26,.77,ny) : smoothstep(.08,.35,ny);
       float grau = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(grau), oben * smoothstep(.0,.28,decke));
       diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss * (1. + maserung * .14), decke * oben);

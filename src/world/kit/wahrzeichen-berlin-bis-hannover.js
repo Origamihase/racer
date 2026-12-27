@@ -213,7 +213,7 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       });
     }
     for (const s of [-1, 1]) {
-      F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], -101, -5, tile);
+      b.dach(() => F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], -101, -5, tile));
     }
     // Zwischen den beiden Pultdächern bis zum durchlaufenden Gesims.
     F.box(0, 30, -53, 32, 6, 96, brick, { skip: 'lrtb' });
@@ -242,7 +242,7 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
     const unten = reihe(17.5, 36, tiefe), rand = reihe(17.5, 37.07, tiefe);
     const dach = reihe(18.5, 35.47, 8.7);
     for (let i = 0; i < 4; i++) {
-      F.quad(saum[i], oben[i], oben[i + 1], saum[i + 1], tile, { beide: true });
+      b.dach(() => F.quad(saum[i], oben[i], oben[i + 1], saum[i + 1], tile, { beide: true }));
       F.quad(oben[i], unten[i], unten[i + 1], oben[i + 1], tuff);
       F.quad(unten[i], rand[i], rand[i + 1], unten[i + 1], tuff);
       // Die Traufe hat mit dem Gesims eine gemeinsame Kante. Sonst
@@ -305,7 +305,7 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
         });
       }
       const prof = [[6.5, 0], [7.3, 2.8], [7.45, 5.2], [6.3, 9.6], [3.9, 12.8], [0.44, 14]];
-      F.lathe(x, 75.7, -7.25, prof, dome, { seg, g: [0.92, 1.06] });
+      F.kuppel(x, 75.7, -7.25, prof, dome, { seg, g: [0.92, 1.06] });
       // Eine durchgehende Rippe je Bogen. Einzelne Stäbe überlappten sich an den Knicken.
       if (near) for (let k = 0; k < 8; k++) {
         const a = (k / 8) * TAU;
@@ -357,7 +357,7 @@ export function baroqueHelm(b, x, y, z, s, c) {
   const near = !b.lod;
   const P = (pts) => pts.map(([r, h]) => [r * s, h * s]);
   const oct = { seg: 8, a0: Math.PI / 8, bottom: true, g: [0.9, 1.1] };
-  F.lathe(x, y, z, P([[4.6, 0], [5.0, 0.9], [4.85, 1.9], [4.15, 2.9], [3.0, 4.0], [2.2, 4.8]]), c.roof, oct);
+  F.kuppel(x, y, z, P([[4.6, 0], [5.0, 0.9], [4.85, 1.9], [4.15, 2.9], [3.0, 4.0], [2.2, 4.8]]), c.roof, oct);
   // offene Laterne: dunkler Kern, helle Pfosten (fern ein heller Ring)
   if (near) {
     F.cyl(x, y + 4.8 * s, z, 1.4 * s, 1.4 * s, 2.5 * s, c.deep, { seg: 8, top: false });
@@ -366,11 +366,11 @@ export function baroqueHelm(b, x, y, z, s, c) {
       F.box(x + Math.sin(a) * 1.85 * s, y + 4.8 * s, z + Math.cos(a) * 1.85 * s, 0.42 * s, 2.5 * s, 0.42 * s, c.light, { skip: 'b' });
     }
   } else F.cyl(x, y + 4.8 * s, z, 1.9 * s, 1.9 * s, 2.5 * s, mix(c.light, c.deep, 0.45), { seg: 6, top: false });
-  F.lathe(x, y + 7.3 * s, z, P([[2.5, 0], [2.85, 0.7], [2.7, 1.6], [2.1, 2.6], [1.3, 3.6], [1.0, 4.5]]), c.roof, oct);
+  F.kuppel(x, y + 7.3 * s, z, P([[2.5, 0], [2.85, 0.7], [2.7, 1.6], [2.1, 2.6], [1.3, 3.6], [1.0, 4.5]]), c.roof, oct);
   // kleine Laterne mit hellem Band, Nadel, Knauf und Kreuz
   F.cyl(x, y + 11.8 * s, z, 0.95 * s, 0.9 * s, 2.5 * s, c.roof, { seg: near ? 8 : 6, top: false });
   if (near) F.cyl(x, y + 12.4 * s, z, 0.99 * s, 0.97 * s, 1.0 * s, c.light, { seg: 8, top: false });
-  F.lathe(x, y + 14.3 * s, z, P([[0.8, 0], [0.6, 0.5], [0.36, 3.0], [0.2, 3.5]]), c.roof, { seg: near ? 8 : 5 });
+  F.kuppel(x, y + 14.3 * s, z, P([[0.8, 0], [0.6, 0.5], [0.36, 3.0], [0.2, 3.5]]), c.roof, { seg: near ? 8 : 5 });
   F.ball(x, y + 18.3 * s, z, 0.8 * s, c.gold, { ws: near ? 8 : 6, hs: near ? 5 : 3 });
   F.box(x, y + 19.0 * s, z, 0.24 * s, 3.3 * s, 0.24 * s, c.gold);
   F.box(x, y + 21.0 * s, z, 1.5 * s, 0.24 * s, 0.18 * s, c.gold);
@@ -573,9 +573,9 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
     const ds = near ? 16 : 10;
     F.cyl(0, 24, dz, 8.6, 8.6, 10, D.stone, { seg: ds, top: false, g: [0.9, 1.04] });
     F.cyl(0, 33.6, dz, 9.2, 9.2, 0.8, D.light, { seg: ds, bottom: true });
-    F.lathe(0, 34.4, dz, [[9.0, 0], [8.8, 2.2], [7.9, 4.4], [6.2, 6.4], [4.0, 7.8], [2.3, 8.4]], D.roof, { seg: ds, g: [0.88, 1.08] });
+    F.kuppel(0, 34.4, dz, [[9.0, 0], [8.8, 2.2], [7.9, 4.4], [6.2, 6.4], [4.0, 7.8], [2.3, 8.4]], D.roof, { seg: ds, g: [0.88, 1.08] });
     F.cyl(0, 42.8, dz, 2.0, 1.9, 3.4, D.light, { seg: near ? 8 : 6, top: false });
-    F.lathe(0, 46.2, dz, [[2.4, 0], [2.0, 0.9], [0.9, 2.0], [0.25, 3.2]], D.roof, { seg: near ? 8 : 6, bottom: true });
+    F.kuppel(0, 46.2, dz, [[2.4, 0], [2.0, 0.9], [0.9, 2.0], [0.25, 3.2]], D.roof, { seg: near ? 8 : 6, bottom: true });
     F.ball(0, 49.9, dz, 0.55, D.gold, { ws: 6, hs: 4 });
     F.box(0, 50.3, dz, 0.2, 2.2, 0.2, D.gold);
     F.box(0, 51.7, dz, 1.0, 0.2, 0.15, D.gold);
@@ -594,9 +594,9 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
       F.box(cx, 11.3, cz, 11.8, 0.8, 11.8, D.light);
       F.box(cx, 0, cz, 11.6, 0.9, 11.6, D.light, { skip: 'b' });
       F.cyl(cx, 12.1, cz, 4.3, 4.3, 1.6, D.stone, { seg: near ? 12 : 8, top: false });
-      F.lathe(cx, 13.7, cz, [[4.75, 0], [4.6, 1.5], [4.0, 2.9], [2.9, 4.0], [1.4, 4.7], [0.8, 4.8]], D.roof, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
+      F.kuppel(cx, 13.7, cz, [[4.75, 0], [4.6, 1.5], [4.0, 2.9], [2.9, 4.0], [1.4, 4.7], [0.8, 4.8]], D.roof, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
       F.cyl(cx, 18.4, cz, 0.85, 0.8, 1.4, D.light, { seg: 6, top: false });
-      F.lathe(cx, 19.8, cz, [[1.05, 0], [0.8, 0.6], [0.2, 1.4]], D.roof, { seg: 6, bottom: true });
+      F.kuppel(cx, 19.8, cz, [[1.05, 0], [0.8, 0.6], [0.2, 1.4]], D.roof, { seg: 6, bottom: true });
       F.ball(cx, 21.4, cz, 0.3, D.gold, { ws: 6, hs: 3 });
       F.box(cx, 21.6, cz, 0.14, 1.3, 0.14, D.gold);
       F.box(cx, 22.4, cz, 0.7, 0.14, 0.1, D.gold);
@@ -868,12 +868,16 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
         }
       });
       // Kupferdach mit ausgestelltem Fuß, darüber die Laterne und ihre Spitze.
-      F.frust(x, 49.4, z, 8.5, 8.5, 6.6, 6.6, 2.1, H.copper, { skip: 't' });
-      F.frust(x, 51.5, z, 6.6, 6.6, 4.3, 4.3, 6.3, H.copper, { skip: 'bt' });
+      b.dach(() => {
+        F.frust(x, 49.4, z, 8.5, 8.5, 6.6, 6.6, 2.1, H.copper, { skip: 't' });
+        F.frust(x, 51.5, z, 6.6, 6.6, 4.3, 4.3, 6.3, H.copper, { skip: 'bt' });
+      });
       F.box(x, 57.8, z, 4.3, 0.9, 4.3, H.cornice, { skip: 'b' });
       F.box(x, 58.7, z, 3.4, 4.2, 3.4, H.stone, { skip: 'bt' });
-      F.frust(x, 62.9, z, 4.2, 4.2, 0.55, 0.55, 3.5, H.copper, { skip: 't' });
-      F.frust(x, 66.4, z, 0.55, 0.55, 0.09, 0.09, 5.4, H.copperDark, { skip: 'b' });
+      b.dach(() => {
+        F.frust(x, 62.9, z, 4.2, 4.2, 0.55, 0.55, 3.5, H.copper, { skip: 't' });
+        F.frust(x, 66.4, z, 0.55, 0.55, 0.09, 0.09, 5.4, H.copperDark, { skip: 'b' });
+      });
       if (near) b.at(x, 0, z + 3.8, 0, () => b.sides(7.6, 7.6, () => {
         for (const i of [-1, 1]) fenster(i * 0.82, 44.1, 1.22, 3.4, true);
         F.extrude([[-1.95, 49.32], [1.95, 49.32], [0, 52.32]], -1.05, 0.48, H.stone, { crease: 2 });
@@ -914,7 +918,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
           });
         } else {
           b.hip(x, 27.4, z, 18, 18, 11, ziegel, { oe: 0.3 });
-          F.lathe(x, 37.8, z, [[1.1, 0], [1.1, 2.3], [0.5, 4.5], [0.08, 6.7]], [H.cornice, H.copper, H.copper], { seg: 4 });
+          F.kuppel(x, 37.8, z, [[1.1, 0], [1.1, 2.3], [0.5, 4.5], [0.08, 6.7]], [H.cornice, H.copper, H.copper], { seg: 4 });
         }
         const ecke = (hinten, rechts) => {
           if (!hinten) wand(18, 3, 26.4, rechts);
@@ -945,7 +949,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
             // Die beiden Türme am Trammplatz stehen vom Teich aus hinter der Kuppel.
             const x = 15.8 * s;
             F.cyl(x, 0, -2.35, 3.26, 3.26, 27.4, H.stone, { seg: 8, top: false });
-            F.lathe(x, 27.4, -2.35, [[3.5, 0], [3.7, 0.9], [2.4, 2], [1.4, 5.8], [0.3, 10]], [H.cornice, H.copper, H.copper, H.copper], { seg: 6 });
+            F.kuppel(x, 27.4, -2.35, [[3.5, 0], [3.7, 0.9], [2.4, 2], [1.4, 5.8], [0.3, 10]], [H.cornice, H.copper, H.copper, H.copper], { seg: 6 });
           }
           return;
         }
@@ -989,7 +993,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
         const tz = zc + sz * 13.2;
         F.cyl(tx, 36, tz, 2.3, 2.2, 9, H.stone, { seg: near ? 8 : 6, top: false });
         F.cyl(tx, 45, tz, 2.6, 2.6, 0.6, H.cornice, { seg: near ? 8 : 6, bottom: true });
-        F.lathe(tx, 45.6, tz, [[2.4, 0], [2.3, 1.2], [1.5, 2.8], [0.5, 4.0], [0.12, 5.6]], H.copper, { seg: near && sz > 0 ? 8 : 6 });
+        F.kuppel(tx, 45.6, tz, [[2.4, 0], [2.3, 1.2], [1.5, 2.8], [0.5, 4.0], [0.12, 5.6]], H.copper, { seg: near && sz > 0 ? 8 : 6 });
       }
     }
     const ds = near ? 20 : 12;
@@ -1009,7 +1013,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
       goldDial(b, 0, 49.4, 3.68, H.pane, H.gold);
       if (near) for (const x of [-2.4, 0, 2.4]) fenster(x, 38.2, 1.76, 5.7, true);
     });
-    F.lathe(0, 54.6, zc, [[11.4, 0], [11.3, 3], [10.8, 8], [9.6, 13], [7.8, 18.5], [5.4, 23.5], [3.4, 27], [2.6, 28.4]], H.copper, { seg: ds, g: [0.86, 1.1] });
+    F.kuppel(0, 54.6, zc, [[11.4, 0], [11.3, 3], [10.8, 8], [9.6, 13], [7.8, 18.5], [5.4, 23.5], [3.4, 27], [2.6, 28.4]], H.copper, { seg: ds, g: [0.86, 1.1] });
     if (near) {
       // Rippen auf der Kuppel
       const prof = [[11.45, 0], [11.35, 3], [10.85, 8], [9.65, 13], [7.85, 18.5], [5.45, 23.5], [3.45, 27]];
@@ -1031,7 +1035,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
     }
     F.cyl(0, 88.8, zc, 3.2, 3.2, 0.5, H.cornice, { seg: near ? 12 : 6, bottom: true });
     if (near) F.torus(0, 89.9, zc, 3.1, 0.07, H.cornice, { seg: 12, tube: 3 });
-    F.lathe(0, 89.3, zc, [[2.3, 0], [2.1, 1.4], [1.3, 3.0], [0.5, 4.2], [0.2, 7.0]], H.copper, { seg: near ? 10 : 6 });
+    F.kuppel(0, 89.3, zc, [[2.3, 0], [2.1, 1.4], [1.3, 3.0], [0.5, 4.2], [0.2, 7.0]], H.copper, { seg: near ? 10 : 6 });
     F.ball(0, 96.7, zc, 0.5, H.gold, { ws: 6, hs: 4 });
   });
   return { w: 97.2, d: 63, h: 70.4 };

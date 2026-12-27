@@ -16,7 +16,7 @@ import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, MARKT_FELD, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
 import { css } from '../../models/piktogramme.js';
-import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, STOFFDACH, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, STOFFDACH, REETDACH, KUPPEL, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { pflanze } from './winterblumen.js';
@@ -65,6 +65,14 @@ export function dachart(hex) {
   const ziegel = hell - Math.min(r, g, b) < 0.3 * hell ? hell < 180 && !(g > b && g > 1.1 * r) : r > g && g < 0.72 * r;
   return ziegel ? DACH : 0;
 }
+
+/** Erst beim Bauen oder Einfärben steht fest, dass die Farbe zu einem Dach gehört.
+ * Auch glattes Blech trägt Schnee. Die Halme auf Reet behalten ihre Maserung. */
+export function dachbelag(hex, glatt = false) {
+  const art = glatt ? 0 : dachart(hex);
+  return art === RINDE ? REETDACH : art || STOFFDACH;
+}
+
 const RASENTON = new Map();
 /** Ist das ein Grasgrün, wie Rasen es hat (PAL.grass und seine Nachbarn, auch etwas trocken)? Laub ist dunkler oder kälter. */
 export function rasenton(hex) {
@@ -1187,7 +1195,8 @@ class Part {
     // Glas (o.glas: welche Scheibe; false: keins; sonst sagt es die Farbe)
     const glas = L.uv && !L.fl && !UV && o?.glas !== false && (o?.glas !== undefined || GLAS.has(col)) ? glasV(o?.glas ?? Math.round((P[0] + e[12]) * 3.7) + Math.round((P[1] + e[13]) * 2.3)) : WHITE_V;
     const noShade = !!(o && o.flat);
-    const mauer = L.f && !B.weich && B.steine?.get(c);
+    // An gemauerten Giebeln gehören die senkrechten Stirnflächen zum Mauerwerk.
+    const mauer = L.f && (!B.weich || B.weich === STOFFDACH) && B.steine?.get(c);
     const rasen = L.f && !N && !B.weich && typeof c === 'number' && rasenton(c);
     let r = 0;
     let ecke = this.ecken;
@@ -1573,6 +1582,12 @@ class Part {
     };
     if (o.top !== false) cap(prof.length - 1, true);
     if (o.bottom) cap(0, false);
+    return this;
+  }
+
+  /** Kuppel oder Turmhaube mit glatter Dachhaut. Pfosten und Verzierungen bleiben eigene Bauteile. */
+  kuppel(x, y, z, prof, col, o) {
+    this.bau.dach(() => this.lathe(x, y, z, prof, col, o), KUPPEL);
     return this;
   }
 
@@ -2236,9 +2251,11 @@ export class Bau {
     return this;
   }
 
-  /** fn baut ein Dach, art: was darauf liegt (dachart; 0 nichts). */
-  dach(fn, art) {
-    if (art) return this.organisch(fn, art);
+  /** fn baut ein Dach. Ohne Belag bleibt es glatt, mit 0 entscheidet später die Ortsfarbe. */
+  dach(fn, art = STOFFDACH) {
+    // Auch ein glattes Satteldach kann von außen schon gedeckt sein.
+    // So bleiben die Ziegel der Turmgiebel und das Gras auf dem Stabbur erhalten.
+    if (art && !(art === STOFFDACH && this.weich)) return this.organisch(fn, art);
     fn();
     return this;
   }
@@ -2633,7 +2650,7 @@ export class Bau {
     const prof = [[-span - oe, ye], [0, yr], [span + oe, ye], [span + oe, ye - t], [0, yr - t * 1.1], [-span - oe, ye - t]];
     // o.part: Teil, in das die Dachfläche kommt (b.R: Farbe erst beim Verschmelzen, col ist dann Weiß)
     const P = o.part ?? this.F;
-    const art = o.glatt || P === this.R ? 0 : dachart(col);
+    const art = P === this.R ? 0 : dachbelag(col, o.glatt);
     this.at(x, 0, z, alongX ? Math.PI / 2 : 0, () => {
       // Die Wand endet unter der Dachhaut. Der Überstand bleibt frei.
       for (const s of [-1, 1]) {
@@ -2641,7 +2658,7 @@ export class Bau {
         if (wand != null) this.F.tri([-s * span, y, s * len], [s * span, y, s * len], [0, y + rh, s * len], wand);
       }
       this.dach(() => P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F }), art);
-      if (this.lod === 0 && o.ridge !== false) P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 });
+      if (neu) this.dach(() => P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 }), P === this.R ? 0 : STOFFDACH);
       if (neu) {
         // Traufbrett vor der Stirn beider Traufen, dunkles Holz
         for (const sg of [-1, 1]) {
@@ -2649,17 +2666,19 @@ export class Bau {
           this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, CITY.woodDark ?? PAL.timber, { skip: 'tb', g: [0.9, 1.02] });
         }
         // glatt: drei leichte Helligkeitsbänder je Dachseite, knapp über der Fläche
-        for (const sg of art || P === this.R ? [] : [-1, 1]) {
-          for (const f of [0.25, 0.5, 0.75]) {
-            const x0 = sg * (span + oe) * (1 - f);
-            const x1 = sg * (span + oe) * (1 - f - 0.05);
-            const y0 = ye + (yr - ye) * f + 0.012;
-            const y1 = ye + (yr - ye) * (f + 0.05) + 0.012;
-            const a = [x0, y0, -len - og], bb = [x0, y0, len + og], c = [x1, y1, len + og], d2 = [x1, y1, -len - og];
-            if (sg < 0) P.quad(a, bb, c, d2, col, { k: 0.93 });
-            else P.quad(bb, a, d2, c, col, { k: 0.93 });
+        if (art === STOFFDACH) this.dach(() => {
+          for (const sg of [-1, 1]) {
+            for (const f of [0.25, 0.5, 0.75]) {
+              const x0 = sg * (span + oe) * (1 - f);
+              const x1 = sg * (span + oe) * (1 - f - 0.05);
+              const y0 = ye + (yr - ye) * f + 0.012;
+              const y1 = ye + (yr - ye) * (f + 0.05) + 0.012;
+              const a = [x0, y0, -len - og], bb = [x0, y0, len + og], c = [x1, y1, len + og], d2 = [x1, y1, -len - og];
+              if (sg < 0) P.quad(a, bb, c, d2, col, { k: 0.93 });
+              else P.quad(bb, a, d2, c, col, { k: 0.93 });
+            }
           }
-        }
+        }, STOFFDACH);
       }
     });
     return this;
@@ -2691,7 +2710,7 @@ export class Bau {
       F.quad(B, C, R3, R2, col, g);
       F.quad(C, D, R4, R3, col, g);
       F.quad(D, A, R1, R4, col, g);
-    }, o.glatt || F === this.R ? 0 : dachart(col));
+    }, F === this.R ? 0 : dachbelag(col, o.glatt));
     // Traufbrett rundum und Untersicht
     const lo = (p) => [p[0], p[1] - t, p[2]];
     F.quad(lo(A), lo(B), B, A, col, { k: 0.8 });
@@ -2991,7 +3010,7 @@ export function* geoRaten(items, { teilen = true } = {}) {
     put(M, it.g.tint, it, lin(stil(wand, BAUTEN.has(info.kind))), gemauert(info, wand) ? BACKSTEIN : 0);
     put(M, it.g.fixed, it, ONE);
     // (info.glatt: kein Dach, sondern die bunten Balkone eines flachen Hauses, siedlung.js)
-    put(M, it.g.roof, it, lin(stil(dach)), info.glatt ? 0 : dachart(dach));
+    put(M, it.g.roof, it, lin(stil(dach)), info.glatt ? 0 : dachbelag(dach));
     put(G, it.g.gloss, it, ONE);
     put(Wt, it.g.water, it, ONE);
     put(L, it.g.light, it, ONE);

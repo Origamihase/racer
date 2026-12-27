@@ -150,7 +150,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
       F.cyl(tx, 0, tz, 4.0, 3.8, H0 + 9, s % 2 ? D.sand : mix(D.sand, D.mid, 0.35), { seg: near ? 12 : 8, top: false, g: [0.86, 1.02] });
       F.cyl(tx, H0 + 9, tz, 4.3, 4.3, 0.8, D.light, { seg: near ? 12 : 8, bottom: true });
       F.cyl(tx, H0 + 9.8, tz, 2.8, 2.6, 8.5, D.sand, { seg: near ? 10 : 6, top: false });
-      F.lathe(tx, H0 + 18.3, tz, [[3.2, 0], [3.0, 1.2], [2.0, 3.0], [0.8, 4.8], [0.35, 5.6]], D.sand, { seg: near ? 10 : 6, bottom: true });
+      F.kuppel(tx, H0 + 18.3, tz, [[3.2, 0], [3.0, 1.2], [2.0, 3.0], [0.8, 4.8], [0.35, 5.6]], D.sand, { seg: near ? 10 : 6, bottom: true });
       F.cyl(tx, H0 + 23.9, tz, 0.45, 0.35, 2.4, D.light, { seg: 5 });
       F.ball(tx, H0 + 26.6, tz, 0.4, D.gold, { ws: 6, hs: 3 });
       if (near) for (let k = 0; k < 3; k++) {
@@ -173,7 +173,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     }
     const yb = y1 + 10.4;
     const bell = [[16.4, 0], [14.6, 1.0], [13.4, 2.6], [12.9, 5], [13.1, 8.5], [12.9, 12], [11.9, 16.5], [9.8, 20.6], [6.9, 24.2], [4.6, 26.4]];
-    F.lathe(0, yb, zc, bell, [D.mid, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand], { seg: ds, g: [0.86, 1.08], bottom: true });
+    F.kuppel(0, yb, zc, bell, [D.mid, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand], { seg: ds, g: [0.86, 1.08], bottom: true });
     // Laterne: Säulenkranz, kleine Haube, Spitze, goldene Kugel und Kreuz
     const ly = yb + 26.4;
     // (Ringe und Hauben, die über ihren Unterbau ragen, mit Untersicht: Man schaut zu ihnen hinauf – Code-Audit 6)
@@ -184,7 +184,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
       F.cyl(Math.sin(a) * 3.9, ly + 0.6, zc + Math.cos(a) * 3.9, 0.4, 0.36, 7.4, D.light, { seg: 6, top: false });
     }
     F.cyl(0, ly + 8, zc, 4.7, 4.7, 0.8, D.light, { seg: near ? 12 : 8, bottom: true });
-    F.lathe(0, ly + 8.8, zc, [[4.0, 0], [3.6, 1.6], [2.4, 3.4], [1.0, 4.8], [0.6, 5.4], [0.5, 9.4], [0.25, 11.6]], D.sand, { seg: near ? 12 : 8 });
+    F.kuppel(0, ly + 8.8, zc, [[4.0, 0], [3.6, 1.6], [2.4, 3.4], [1.0, 4.8], [0.6, 5.4], [0.5, 9.4], [0.25, 11.6]], D.sand, { seg: near ? 12 : 8 });
     F.ball(0, ly + 12.6, zc, 0.85, D.gold, { ws: 8, hs: 5 });
     F.box(0, ly + 13.2, zc, 0.24, 3.4, 0.24, D.gold);
     F.box(0, ly + 15.3, zc, 1.5, 0.24, 0.24, D.gold);
@@ -246,7 +246,7 @@ landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, titl
     b.at(-56, 0, -21.5, 0, () => { G.rect(0, 30, 0.03, 1.4, 2.6, C.pane); G.rect(0, 36, 0.03, 1.4, 2.4, C.pane); });
     F.cyl(-36, 19, -34, 7.2, 6.6, 26, C.sandLight, { seg: near ? 14 : 8, top: false, g: [0.86, 1.04] });
     F.cyl(-36, 45, -34, 7.4, 7.4, 1.0, C.sand, { seg: near ? 14 : 8, bottom: true });
-    F.lathe(-36, 46, -34, [[7.0, 0], [5.2, 6], [2.2, 13], [0.3, 18]], C.roof, { seg: near ? 14 : 8, g: [0.86, 1.06] });
+    b.dach(() => F.lathe(-36, 46, -34, [[7.0, 0], [5.2, 6], [2.2, 13], [0.3, 18]], C.roof, { seg: near ? 14 : 8, g: [0.86, 1.06] }));
     F.ball(-36, 64.4, -34, 0.6, CITY.gold, { ws: 6, hs: 3 });
     if (near) for (let i = 0; i < 4; i++) {
       const a = (i / 4) * TAU + 0.4;
@@ -273,7 +273,7 @@ landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, titl
     b.hip(90, 46, -30, 10, 10, 9, C.roof, { oe: 0.5 });
     for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
       F.cyl(90 + sx * 5.2, 42, -30 + sz * 5.2, 1.1, 1.1, 4, C.sandLight, { seg: 6 });
-      F.lathe(90 + sx * 5.2, 46, -30 + sz * 5.2, [[1.3, 0], [0.1, 3.5]], C.roof, { seg: 6 });
+      b.dach(() => F.lathe(90 + sx * 5.2, 46, -30 + sz * 5.2, [[1.3, 0], [0.1, 3.5]], C.roof, { seg: 6 }));
     }
     b.at(90, 0, -25, 0, () => { G.rect(0, 30, 0.03, 1.4, 2.4, C.pane); G.rect(0, 37, 0.03, 1.4, 2.4, C.pane); });
   });
@@ -437,7 +437,7 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
   F.box(rx, 1.6, rz - 0.9, 1.2, 9.2, 0.7, C.roland, { g: [0.9, 1.05] });
   rolandFigure(b, rx, 1.6, rz - 0.2, 5.5, C.roland, C.shield);
   F.box(rx, 7.4, rz - 0.4, 1.9, 0.3, 1.6, C.roland);
-  F.lathe(rx, 7.7, rz - 0.4, [[1.1, 0], [0.7, 1.4], [0.15, 2.5]], C.copper, { seg: 4, a0: Math.PI / 4 });
+  b.dach(() => F.lathe(rx, 7.7, rz - 0.4, [[1.1, 0], [0.7, 1.4], [0.15, 2.5]], C.copper, { seg: 4, a0: Math.PI / 4 }));
   // Tierstapel (Andeutung, keine Nachbildung): Esel, Hund, Katze, Hahn übereinander, warme Bronze
   const mx = 17;
   const mz = -5;
@@ -578,11 +578,11 @@ landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: tru
     // Bergfried (rund, mit Haube) und die Marienkirche (Rundbau mit Kuppel) im Hof
     F.cyl(-12, y0 + 6, zc + 4, 6.5, 6.2, 34, C.wall, { seg: near ? 14 : 8, top: false, g: [0.86, 1.04] });
     F.cyl(-12, y0 + 40, zc + 4, 7.0, 7.0, 1.0, C.stone, { seg: near ? 14 : 8, bottom: true });
-    F.lathe(-12, y0 + 41, zc + 4, [[6.4, 0], [6.2, 2.2], [4.6, 4.6], [2.0, 6.6], [0.9, 7.4], [0.9, 9.4], [0.2, 11.4]], C.copper, { seg: near ? 14 : 8, g: [0.88, 1.08] });
+    F.kuppel(-12, y0 + 41, zc + 4, [[6.4, 0], [6.2, 2.2], [4.6, 4.6], [2.0, 6.6], [0.9, 7.4], [0.9, 9.4], [0.2, 11.4]], C.copper, { seg: near ? 14 : 8, g: [0.88, 1.08] });
     F.cyl(14, y0 + 6, zc - 2, 9, 9, 18, C.wall, { seg: near ? 16 : 10, top: false, g: [0.86, 1.04] });
-    F.lathe(14, y0 + 24, zc - 2, [[9.4, 0], [8.6, 3], [6.4, 6], [3.2, 8.2], [1.4, 9]], C.copper, { seg: near ? 16 : 10, g: [0.88, 1.08] });
+    F.kuppel(14, y0 + 24, zc - 2, [[9.4, 0], [8.6, 3], [6.4, 6], [3.2, 8.2], [1.4, 9]], C.copper, { seg: near ? 16 : 10, g: [0.88, 1.08] });
     F.cyl(14, y0 + 33, zc - 2, 1.4, 1.3, 3, C.wall, { seg: 6 });
-    F.lathe(14, y0 + 36, zc - 2, [[1.7, 0], [0.2, 3.5]], C.copper, { seg: 6 });
+    b.dach(() => F.lathe(14, y0 + 36, zc - 2, [[1.7, 0], [0.2, 3.5]], C.copper, { seg: 6 }));
   });
   return { w: 186, d: 180, h: 70 };
 });
@@ -650,7 +650,7 @@ landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: 
     // Glockenturm: unten viereckig, oben achteckig mit dunklem Helm
     F.box(-56, y0, -66, 11, 30, 11, C.red, { g: [0.84, 1.03] });
     prism(F, ngon(8, 5.4, Math.PI / 8, 0, 0, -56, -66), y0 + 30, y0 + 40, C.redLight);
-    F.lathe(-56, y0 + 40, -66, [[5.6, 0], [4.0, 3], [1.4, 6], [1.0, 8], [0.2, 11]], C.roof, { seg: 8, a0: Math.PI / 8, bottom: true });
+    F.kuppel(-56, y0 + 40, -66, [[5.6, 0], [4.0, 3], [1.4, 6], [1.0, 8], [0.2, 11]], C.roof, { seg: 8, a0: Math.PI / 8, bottom: true });
     // Gesprengter Turm: halber Rundturm, das abgesprengte Stück liegt im Graben
     ruinTower(b, 48, y0 - 16, -60, 10, 34, 3.2, C.red, -0.375 * Math.PI, 0.875 * Math.PI);
     b.xf([56, y0 - 18, -46], [0.5, 0.3, 0.9], 1, () => F.box(0, 0, 0, 9, 7, 5, C.redDark, { g: [0.8, 1] }));
@@ -676,7 +676,7 @@ function stairTower(b, x, z, r, y1, ch, col, roof) {
   const seg = b.lod ? 8 : 12;
   F.cyl(x, 0, z, r, r * 0.96, y1, col, { seg, top: false, g: [0.86, 1.03] });
   F.cyl(x, y1, z, r + 0.35, r + 0.35, 0.6, MZ.redLight, { seg, bottom: true });
-  F.lathe(x, y1 + 0.6, z, [[r + 0.25, 0], [0.12, ch]], roof, { seg });
+  b.dach(() => F.lathe(x, y1 + 0.6, z, [[r + 0.25, 0], [0.12, ch]], roof, { seg }));
 }
 
 landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Martin', strahler: 0, quader: [MZ.red, MZ.redLight] }, (b) => {
@@ -737,7 +737,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     F.box(wx, 45.6, zc, 18, 0.9, 18, C.redLight);
     prism(F, ngon(8, 9.4, Math.PI / 8, 0, 0, wx, zc), 46.5, 56, C.redLight, { g: [0.9, 1.04] });
     if (near) b.at(wx, 0, zc + 8.5, 0, () => b.sides(17, 17, () => { for (const x of [-4.5, 0, 4.5]) flatArch(b, x, 36, 2.2, 6.5, C.redLight, C.pane, 0.2); }, 'frl'));
-    F.lathe(wx, 56, zc, [[9.6, 0], [8.4, 2.4], [6.8, 3.4], [6.2, 5.4], [5.0, 7.2], [3.8, 7.6], [3.4, 9.6], [2.2, 11.4], [1.4, 12.2], [1.2, 15], [0.5, 20], [0.15, 24]], [C.roof, C.roof, C.roof, C.roofDark, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof], { seg: 8, a0: Math.PI / 8, crease: 0.4, g: [0.88, 1.08], bottom: true });
+    F.kuppel(wx, 56, zc, [[9.6, 0], [8.4, 2.4], [6.8, 3.4], [6.2, 5.4], [5.0, 7.2], [3.8, 7.6], [3.4, 9.6], [2.2, 11.4], [1.4, 12.2], [1.2, 15], [0.5, 20], [0.15, 24]], [C.roof, C.roof, C.roof, C.roofDark, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof], { seg: 8, a0: Math.PI / 8, crease: 0.4, g: [0.88, 1.08], bottom: true });
     F.ball(wx, 80.4, zc, 0.6, C.gold, { ws: 6, hs: 4 });
     // Osten (rechts): Apsis, achteckiger Vierungsturm mit Spitzhelm
     const ex = 36;
@@ -868,7 +868,7 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', s
       }
     }
     F.box(0, 18.3, zf + 3.6, 33, 2.4, 7.8, C.stone);
-    F.extrude([[-16.5, 20.7], [16.5, 20.7], [0, 27.4]], zf - 0.4, zf + 7.5, C.stone, { crease: 2 });
+    b.dach(() => F.extrude([[-16.5, 20.7], [16.5, 20.7], [0, 27.4]], zf - 0.4, zf + 7.5, C.stone, { crease: 2 }));
     if (near) {
       for (const y of [18.3, 20.44]) F.box(0, y, zf + 7.69, 33, 0.26, 0.38, C.column, { skip: 'k' });
       G.rect(0, 18.73, zf + 7.54, 22, 1.55, C.shade, { uv: atlasUV('s:kurhaus') });
@@ -884,9 +884,9 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', s
     F.box(0, 23.4, zf - 16, 44.8, 1.0, 32.8, C.shade);
     kurhausFront(b, zf);
     F.cyl(0, 24.4, zf - 18, 11, 11, 4, C.stone, { seg: near ? 20 : 10, top: false });
-    F.lathe(0, 28.4, zf - 18, [[11.6, 0], [11.0, 2.2], [9.2, 4.6], [6.2, 6.8], [3.0, 8.0], [2.0, 8.3]], C.copper, { seg: near ? 20 : 10, g: [0.88, 1.08], bottom: true });
+    F.kuppel(0, 28.4, zf - 18, [[11.6, 0], [11.0, 2.2], [9.2, 4.6], [6.2, 6.8], [3.0, 8.0], [2.0, 8.3]], C.copper, { seg: near ? 20 : 10, g: [0.88, 1.08], bottom: true });
     F.cyl(0, 36.7, zf - 18, 1.8, 1.7, 2.4, C.column, { seg: 8 });
-    F.lathe(0, 39.1, zf - 18, [[2.2, 0], [1.4, 1.2], [0.2, 2.6]], C.copper, { seg: 8, bottom: true });
+    F.kuppel(0, 39.1, zf - 18, [[2.2, 0], [1.4, 1.2], [0.2, 2.6]], C.copper, { seg: 8, bottom: true });
     F.ball(0, 41.9, zf - 18, 0.4, C.gold, { ws: 6, hs: 3 });
     // Die Flügel enden bei ±50 direkt an den Eckpavillons.
     for (const s of [-1, 1]) {

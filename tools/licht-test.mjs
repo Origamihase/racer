@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, FIGUR, STANDBILD, NADEL, RINDE, STOFFDACH, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, rundmauer, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, FIGUR, STANDBILD, NADEL, RINDE, REETDACH, KUPPEL, STOFFDACH, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, rundmauer, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
 import { rechner } from './lib/glsl.mjs';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
@@ -537,7 +537,7 @@ for (const art of ['an', 'aus', 'warm']) {
     // (eine runde Mauer, rundmauer, ist im Licht eine Wand wie jede andere)
     const mauern = [BACKSTEIN, BRUCHSTEIN, QUADER, BRUCHSTEIN + GROSS, QUADER + GROSS];
     const rund = new Map(mauern.flatMap((m) => [0.1, 6.6, 40].map((r) => [rundmauer(r, m), m])));
-    for (const art of [0, 0.01, RINDE, STOFFDACH, 0.11, ...mauern, BRUCHSTEIN + ECKE, ...rund.keys(), 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
+    for (const art of [0, 0.01, RINDE, REETDACH, KUPPEL, STOFFDACH, 0.11, ...mauern, BRUCHSTEIN + ECKE, ...rund.keys(), 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
       const v = Math.fround(formWert(h, art, an));
       const [n, hoch, grad] = lies({ cwForm: v });
       const soll = art === FIGUR ? 101 : Math.round(Number(rund.get(art) ?? art) * 100);

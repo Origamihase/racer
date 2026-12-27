@@ -12,7 +12,7 @@
 //
 // Ein Haus steht mit der Mitte seines Grundrisses im Ursprung und schaut mit der Front nach +z.
 import * as THREE from 'three';
-import { Bau, PAL, CITY, mix, dachart, glasV } from './citycore.js';
+import { Bau, PAL, CITY, mix, dachbelag, glasV } from './citycore.js';
 import { BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, REET, STEIN } from './palette.js';
 import { stil } from './stil.js';
 import { fuse, formen } from './shapes.js';
@@ -310,7 +310,7 @@ export function oeffnungen(b, len, y0, h, muster, { fen = {}, tuer = {}, tore = 
 
 // --- Dächer -------------------------------------------------------------------------------------------------------------
 /** Teil und Farbe einer Dachfläche: Das Hauptdach (col undefined) färbt das Haus (dach in dorfhaeuser.js), anderes ist fest. */
-const deckung = (b, col) => (col === undefined ? [b.R, HELL, 0] : [b.F, col, dachart(col)]);
+const deckung = (b, col) => (col === undefined ? [b.R, HELL, 0] : [b.F, col, dachbelag(col)]);
 
 /**
  * Dach mit First längs z über dem Rechteck w × d um (0, z), Traufe bei H, rh hoch, an den Enden (o.enden: 'f' vorn, 'k' hinten)
@@ -677,7 +677,7 @@ export function veranda(b, x0, x1, y, { tief = 2.2, h = 2.7, col = HOLZ.weiss, d
   const [x, w] = [(x0 + x1) / 2, x1 - x0];
   if (boden) F.box(x, 0, tief / 2, w, y, tief, mix(col, PAL.stone, 0.4), { skip: 'b', g: [0.75, 1] });
   const [yw, yv] = [y + h + 0.5, y + h];
-  b.dach(() => F.quad([x0 - 0.2, yv, tief + 0.3], [x1 + 0.2, yv, tief + 0.3], [x1 + 0.2, yw, 0], [x0 - 0.2, yw, 0], dach), dachart(dach));
+  b.dach(() => F.quad([x0 - 0.2, yv, tief + 0.3], [x1 + 0.2, yv, tief + 0.3], [x1 + 0.2, yw, 0], [x0 - 0.2, yw, 0], dach), dachbelag(dach));
   F.quad([x0 - 0.2, yv - 0.12, tief + 0.3], [x1 + 0.2, yv - 0.12, tief + 0.3], [x1 + 0.2, yv, tief + 0.3], [x0 - 0.2, yv, tief + 0.3], col);
   if (b.weit) return;
   F.quad([x0 - 0.2, yw - 0.12, 0], [x1 + 0.2, yw - 0.12, 0], [x1 + 0.2, yv - 0.12, tief + 0.3], [x0 - 0.2, yv - 0.12, tief + 0.3], SOFFIT);
@@ -733,7 +733,7 @@ export function backe(baue, dach, stufe) {
     for (const [von, zu, nr] of scheiben) for (let i = von; i < zu; i++) if (V[i * 2 + 1] > GLAS_AB_V) N[i] = nr;
     glanz.deleteAttribute('uv');
   }
-  return fuse([stoff(g.tint, null, WAND), stoff(g.roof, linear(dach), DACHTON, dachart(dach)), stoff(g.fixed, null, 0), glanz].filter(Boolean));
+  return fuse([stoff(g.tint, null, WAND), stoff(g.roof, linear(dach), DACHTON, dachbelag(dach)), stoff(g.fixed, null, 0), glanz].filter(Boolean));
 }
 
 /**
