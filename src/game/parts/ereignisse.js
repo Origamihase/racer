@@ -701,6 +701,7 @@ export class EreignissePart {
     D.wasOrt = ort;
     if (ort) {
       D.ort = ort;
+      D.orte.add(ort);
       D.ortT = this.t;
     }
     // (hält eine Durchsage außer der Reihe die Lücke frei, dsHold – der Boden ist Lava –, wartet der Stapel; ebenso,
@@ -720,15 +721,17 @@ export class EreignissePart {
         // (OMI, Megafon), schiebt voiceUntil über hold hinaus, und sie wartet, bis er DS.quiet Sekunden fertig ist
         const before = this.voiceUntil;
         this.voiceUntil = Math.max(this.voiceUntil, this.t + DS.speak);
-        D.pending = { i, name, neu, at: this.t + DS.speak, hold: this.voiceUntil, before };
+        D.pending = { i, fern: D.fern, name, neu, at: this.t + DS.speak, hold: this.voiceUntil, before };
       }
     }
     const P = D.pending;
     if (!P || this.t < P.at || !this.dsQuiet(this.voiceUntil > P.hold ? this.voiceUntil : P.before)) return;
     let d = STAPEL[P.i];
-    if (!this.dsFits(d)) {
+    // (eine aus der Ferne, durchsagen.js ausDerFerne, stimmt überall)
+    if (!P.fern && !this.dsFits(d)) {
       D.putBack(P.i);
       P.i = this.dsDraw();
+      P.fern = D.fern;
       d = STAPEL[P.i];
     }
     D.pending = null;
@@ -750,6 +753,7 @@ export class EreignissePart {
       onDrop: () => line && (line.t = 0),
     });
     if (!dur) return;
+    D.merke(P.i);
     this.said = { t: this.t, voice: d.voice, end: this.t + dur };
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
     // (eine Durchsage, auf die der Chat mit Adams Antwort von damals reagiert: Meister Pünktlich hat Frau Eber getroffen)

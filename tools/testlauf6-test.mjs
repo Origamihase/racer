@@ -227,6 +227,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   const g = { t: 0, world: { trip: () => null }, gags: { nextTown: () => ({ name: 'Langen' }) }, navi: { target: { name: 'Dreieich', goal: 'Bärenbrunnen, Dreieich' } } };
   const D = new Durchsagen(g);
   D.reset(7);
+  D.ferne = () => []; // (nur die allgemeinen; die aus der Ferne prüft durchsagenruhe-test)
   D.klassikerT = 0; // (der Klassiker hat seine eigene Uhr, siehe unten: Hier ist er gleich fällig)
   const general = ALL.filter((d) => !d.when).length;
   const seen = new Set();

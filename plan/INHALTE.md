@@ -50,7 +50,7 @@ Eine Zeile, die nur manchmal stimmt, braucht ein Stichwort. Die ganze Liste steh
 | Gebote, Siegen im Navi | `offen`, `siegen`, `nichtsiegen` |
 | Glühwein, Weihnachten | `winter`; alles Festliche über `istZeit(…)` aus `src/game/festzeit.js` |
 
-Durchsagen laufen nur während der Fahrt. `laden`, `tv`, `amziel` und `folge2` hört dort nie jemand, dafür gibt es `geladen` und `folge`. Während der Fahrt erscheint nichts in der Bildschirmmitte.
+Durchsagen zu einem Ort, die ihn nennen und nichts über hier und jetzt sagen, sind auch anderswo zu hören (`ausDerFerne` in `src/game/durchsagen.js`). Durchsagen laufen nur während der Fahrt. `laden`, `tv`, `amziel` und `folge2` hört dort nie jemand, dafür gibt es `geladen` und `folge`. Während der Fahrt erscheint nichts in der Bildschirmmitte.
 
 ## Wohin damit
 

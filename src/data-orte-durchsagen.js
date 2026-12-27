@@ -6,7 +6,8 @@
 // adam: Darauf antwortet ein Zuschauer mit Adams Worten von damals (data-memes.js DURCHSAGE_ANTWORT).
 //
 // Schlüssel: places[].key (map/data.js), wie in data-orte-chat.js. Eine Durchsage kommt nur, wenn Mini Adam gerade durch
-// den Ort fährt oder der Ort sein Navi-Ziel ist, und jede höchstens einmal je Stream (game/durchsagen.js draw). voice und
+// den Ort fährt oder der Ort sein Navi-Ziel ist, und jede höchstens einmal je Stream (game/durchsagen.js draw).
+// Nennt sie den Ort und sagt nichts über hier und jetzt, ist sie auch anderswo zu hören (ausDerFerne). voice und
 // when wie bei DURCHSAGEN in data.js; dazu when 'drin' (nur im Ort) und 'unterwegs' (nur auf dem Weg dorthin). Ohne
 // Stichwort muss der Satz in beiden Fällen stimmen: Er sagt nicht „hier“ und behauptet nichts über Wetter, Tempo oder
 // Uhrzeit, nichts über den Weg, den das Navi gerade fährt, und nicht, dass der Brunnen des Orts läuft, aus oder leer
