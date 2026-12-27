@@ -1,5 +1,12 @@
 # Übergabe für Claude Code
 
+## Lauf 48 · Baustellenwarnung und Megafon ([#541](https://github.com/Origamihase/racer/issues/541))
+
+- **Baustelle.** Hinter einer Navi-Ansage blieben bei 261 km/h noch 656 m. Beim bisherigen Wortlaut war die Durchsage zu spät fertig. OMI prüft vor und nach dem Gong, wie viel Zeit bis zur Verengung bleibt. Der lange Satz hat Vorrang, bei wenig Zeit folgt „Baustelle! Rechts einordnen.“ Im Linksverkehr wechselt die Seite. Reicht das auch mit der kurzen Fassung nicht, warnt der Rand. Die vorige Stimme spricht zu Ende.
+- **Megafon.** Der Ruf konnte ein Auto vor der letzten Ausfahrt in die Sperrfläche lenken, Begleitung und Tieflader trennen und in der Baustellengasse einen Spurwechsel auslösen. Jetzt gelten dort die Regeln der normalen Fahrt. Am Brunnenplatz zählt beim Ausweichen auch die ausschwenkende Ecke. Auf der Auffahrt baut sich der Versatz bis zum Beschleunigungsstreifen ab. Bei Lübeck sprang der Kombi dort vorher 57 cm zur Seite.
+- **Gegenproben.** `einfaedeln-test` prüft 300 Kombinationen aus Tempo und Wartezeit samt drei Sekunden zum Einordnen. `verkehrski-test` misst Sperrfläche, Zusammenhalt des Gespanns vor und nach der Ausfahrt, Baustellengasse und freie Fahrt danach. `mitverkehr-test` verfolgt die Ecken des Lkw in Wolfsburg und den Übergang in Lübeck. Der Chat darf nur für einen erfolgreichen Ruf danken.
+- **Offen in #541.** Die Ansagen am Kaugummiautomaten und die Haltestellen folgen getrennt.
+
 ## Lauf 47 · Kahle Bäume wachsen einzeln, Paare lassen sich in Kurven Platz
 
 Codex hat beide Teile gebaut, [#558](https://github.com/Origamihase/racer/pull/558) und [#550](https://github.com/Origamihase/racer/pull/550). Seine Cloud startete am 27.12. nicht mehr. Deshalb hat Claude sie zusammengeführt, auf dem Laptop des Eigentümers gemessen und durch die CI gebracht.

@@ -1534,6 +1534,70 @@ function teil4() {
     ok(raeumt(0) === Infinity, 'Platz machen, Gegenprobe (Fahrer ohne Rücksicht): Er räumte die Spur trotzdem');
   }
 
+  // Der Ruf darf die Fahrt zur letzten Ausfahrt nicht umkehren. Auf f8a4fb92 zieht der Wagen in die
+  // Sperrfläche, selbst wenn die Spur beim Ruf noch offen ist. Gemessen an seiner linken Seite auf halber Länge.
+  {
+    const ruf = (kmh, vor, spur, ziel, offen) => {
+      const s = Math.min(650, 1000 - vor);
+      const B = buehne({ keim: 17, spieler: adam(s - 45, spur, kmh) });
+      const { tr, P } = B;
+      tr.end = autobahnEnde(1000);
+      const c = B.auto(s, spur, kmh);
+      B.spiele((1000 - vor - s) / (kmh * KMH));
+      const lage = `Megafon ${vor} m vor der Ausfahrt bei ${kmh} km/h`;
+      ok(!c.change && c.lane === spur && Math.abs(1000 - c.s - vor) < 0.1 && tr.laneOpen(2, c.s) === offen, `${lage}: Ausgangslage verfehlt`);
+      const n = tr.megafon(P);
+      ok(ziel === null ? n === 0 && !c.change : n === 1 && c.change?.to === ziel, `${lage}: ${n} Reaktionen, Ziel ${c.change?.to}`);
+      let frei = Infinity;
+      B.spiele(5, () => {
+        frei = Math.min(frei, c.x - c.w / 2 - tr.end.openLeft(c.s));
+      });
+      ok(tr.cars.includes(c) && frei >= 0, `${lage}: kleinster Abstand zur Sperrfläche ${f1(frei, 3)} m`);
+    };
+    ruf(30, 140, 3, null, false);
+    ruf(40, 155, 3, null, true);
+    ruf(40, 300, 2, 3, true); // nach rechts ist Platz
+    ruf(60, 800, 3, 2, true); // noch keine Verengung
+  }
+  // Bei 145 m liegt nur das Begleitfahrzeug innerhalb der 160 m. Auf f8a4fb92 verlässt es den
+  // Tieflader, zieht links an ihm vorbei und kehrt nicht mehr auf seine Spur zurück.
+  {
+    const B = buehne({ keim: 17, spieler: adam(0, 3, 110) });
+    const [zug, hinten] = B.tr.schwertransport(0);
+    B.spiele(45, () => hinten.s - B.P.s > 145);
+    ok(hinten.s - B.P.s > 144 && hinten.s - B.P.s <= 145 && zug.s - B.P.s > 160, 'Megafon: Nur der Begleitwagen soll in Reichweite sein');
+    const n = B.tr.megafon(B.P);
+    B.P.schritt = (dt) => {
+      B.P.v = B.P.speed = Math.max(60 * KMH, B.P.speed - 3 * dt);
+      B.P.s += B.P.speed * dt;
+    };
+    B.spiele(4);
+    ok(!n && hinten.lane === zug.lane && hinten.s < zug.s, 'Megafon: Der Begleitwagen verlässt den Schwertransport');
+  }
+  // Nach der letzten Ausfahrt läuft der Ruf über einen eigenen Weg (platzBis). Das Gespann
+  // behält beide Rollen. Weder der Tieflader noch der Begleitwagen dürfen als Erfolg zählen.
+  {
+    const B = buehne({ keim: 17, spieler: adam(0, 3, 100) });
+    const [zug, hinten] = B.tr.schwertransport(0);
+    B.tr.end = autobahnEnde(1400);
+    B.spiele(70, () => !hinten.weg || !zug.weg);
+    const beide = [zug, hinten].every((c) => c.weg && B.tr.cars.includes(c) && c.s > B.P.s && c.s < B.P.s + 160);
+    ok(beide, 'Megafon: Beide Teile des Schwertransports sollen nach der Ausfahrt in Reichweite sein');
+    const n = B.tr.megafon(B.P);
+    ok(!n && !zug.platzBis && !hinten.platzBis, 'Megafon: Gespann reagiert auf der Landstraße');
+  }
+  // Auf f8a4fb92 wechselt der Wagen mitten in der Verschwenkung die Spur. Nach der Gasse darf er Platz machen.
+  {
+    for (const u of [300, BAU_LEN + 30]) {
+      const B = buehne({ spieler: adam(1000 + u - 45, 3, 60) });
+      B.tr.work = { s0: 1000 };
+      B.P.x += B.tr.shiftAt(B.P.s);
+      const c = B.auto(1000 + u, 3, 60);
+      const n = B.tr.megafon(B.P);
+      ok(u === 300 ? n === 0 && !c.change : n === 1 && c.change?.to === 2, `Megafon: Spurwechsel bei ${u} m ab Baustellenbeginn`);
+    }
+  }
+
   // Früh einordnen: Vor einer Baustelle, die seine Spur sperrt, zieht einer schon acht Sekunden Fahrt vorher nach
   // rechts, wenn es passt. Gegenprobe: Wer wie früher erst im letzten Augenblick einordnet (vier Sekunden), beginnt
   // 120 m später (4 s bei 108 km/h).

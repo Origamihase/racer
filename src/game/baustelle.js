@@ -4,7 +4,8 @@
 // und einmal nach links hinüber und zurück (world/baustelle-plan.js). Die Baken sind die Grenze des Wagens: Wer sie
 // streift (oder sich von der Verengung schieben lässt), schrammt wie an der Leitplanke, und der Chat lacht. Wer ohne
 // eine einzige Berührung durchkommt, wird gefeiert – das Sprachstudio lobt, und manchmal spendet jemand.
-import { BAUSTELLE_LINES, fillTemplate } from '../data.js';
+import { BAUSTELLE_LINES, fillTemplate, VOICES } from '../data.js';
+import { estimateSpeech, GONG } from '../speech.js';
 import { tempoArt, tempoZahl } from '../world/tempo-land.js';
 import { BAU_LEN, bauGasse, bauShift, bauShiftRate, gelbPhase, bauStilName, bauGeraet, bauSchildArt } from '../world/baustelle-plan.js';
 import { folge } from '../zufall.js';
@@ -184,13 +185,28 @@ export class Baustelle {
     // 757 Metern davor)
     const Z = this.zone;
     const weg = () => (this.zone === Z ? s0 - g.player.s : 0);
-    const satz = () => (weg() > BAUSTELLE.nah ? fillTemplate(BAUSTELLE_LINES.omi, { d: strecke(weg()) }) : null);
+    // Auch nach einer Navi-Durchsage müssen noch drei Sekunden zum Einordnen bleiben. Die Stimme kann
+    // wie bei der Ausfahrt (ziel.js) bis zu 35 % länger brauchen. Vor und nach dem Gong zählt der aktuelle Weg.
+    const kurz = BAUSTELLE_LINES.omiKurz;
+    const zeit = (text) => GONG.omi + 1.35 * estimateSpeech(text, VOICES.board.rate) + 3;
+    const satz = () => {
+      const meter = weg();
+      if (meter <= BAUSTELLE.nah) return null;
+      const frei = meter / Math.max(1, p.speed ?? 0);
+      const lang = fillTemplate(BAUSTELLE_LINES.omi, { d: strecke(meter) });
+      if (frei > zeit(lang)) return lang;
+      return frei > zeit(kurz) ? kurz : null;
+    };
+    // Auch bei Vollgas darf der kurze Satz während des Gongs nicht verfallen. Für die zweite Prüfung
+    // die Zeit des Gongs und ein langsames Bild zusätzlich freihalten. Beim Verfall übernimmt der Rand.
+    const vmax = Math.max(1, p.speed ?? 0, p.vmax ?? 0);
+    const stale = Math.min(12, BAUSTELLE.ahead / vmax - zeit(kurz) - GONG.omi - 0.1);
     let laut = false; // sie hat es gesagt
     const rand = () => {
       if (!laut && g.running && weg() > 0) g.ui.toast(`🚧 Baustelle in ${fmtRoad(weg())} · linke Spuren gesperrt`, 'warn', 'baustelle');
     };
     const gesagt = () => (laut = true);
-    if (!g.sayFrisch(satz(), 'worried', { priority: false, vorn: true, stale: 12, wortlaut: satz, onStart: gesagt, onDrop: rand }, BAUSTELLE_LINES.omi)) rand();
+    if (!g.sayFrisch(satz(), 'worried', { priority: false, vorn: true, stale, wortlaut: satz, onStart: gesagt, onDrop: rand }, BAUSTELLE_LINES.omi)) rand();
     g.later(2.5, () => g.burst(BAUSTELLE_LINES.chatSign, 2, 2.5));
   }
 

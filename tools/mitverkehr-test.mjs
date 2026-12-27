@@ -22,7 +22,7 @@ const { Verkehrsmuster } = await import('../src/game/muster.js');
 const { CenterScreen } = await import('../src/cockpit/screen.js');
 const { StreamPart } = await import('../src/game/parts/stream.js');
 const { Traffic, WEG } = await import('../src/world/traffic.js');
-const { UNSERE } = await import('../src/world/xxl/mitverkehr.js');
+const { UNSERE, UnsereStrasse } = await import('../src/world/xxl/mitverkehr.js');
 const { autoTarget } = await import('../src/world/xxl/world.js');
 const { J, PROFILES } = await import('../src/game/trip.js');
 const { squareOf } = await import('../src/world/xxl/plan.js');
@@ -45,6 +45,59 @@ const ORT = (name) => G.places.findIndex((p) => p.name === name);
 
 // --- die Fahrt -------------------------------------------------------------------------------------------------------
 const W = makeWorld({ traffic: false, gegen: false });
+
+{
+  // Der lange Lkw macht kurz vor dem Brunnen Platz. Dort rückt auch die Spur nach rechts.
+  // Es müssen beim Einscheren die vordere und beim Zurücklenken die hintere Ecke auf der Straße bleiben.
+  const sec = { kind: 'stadt', place: ORT('Wolfsburg'), spotS: 200 };
+  const q = squareOf(sec);
+  const tr = new Traffic(W.scene, null);
+  tr.strasse = new UnsereStrasse();
+  tr.strasse.abschnitt = () => sec;
+  for (const hz of [30, 120]) for (const dauer of WEG.platz.dauer) {
+    const weg = 40 * KMH / hz;
+    const c = { s: q.s - 125, w: 2.55, len: 16.5, quer: 0, x: J.L0, platzBis: dauer };
+    let aussen = 0, rechts = 0, innen = Infinity, frei = 0;
+    for (tr.t = 0; c.s < q.s + 90; tr.t += 1 / hz) {
+      c.s += weg;
+      tr.lenken(c, weg);
+      const winkel = Math.atan(c.steig);
+      const breit = c.w / 2 * Math.cos(winkel) + c.len / 2 * Math.abs(Math.sin(winkel));
+      aussen = Math.max(aussen, c.x + breit);
+      rechts = Math.max(rechts, c.x + c.w / 2);
+      if (Math.abs(c.s - q.s) <= q.r + c.len / 2) innen = Math.min(innen, c.x - breit - q.x - q.r);
+      frei = Math.max(frei, c.quer);
+    }
+    ok(rechts <= WEG.platz.rand + 1e-6 && aussen < STREET.curbR && innen > 0 && frei > 0.4 && c.quer < 0.1,
+      `Megafon am Brunnen bei ${hz} Hz, ${dauer} s: rechte Seite ${f1(rechts, 3)}, Ecke ${f1(aussen, 3)}, links ${f1(innen, 3)} m Luft, Versatz ${f1(frei, 2)} m, zuletzt ${f1(c.quer, 2)} m`);
+  }
+}
+
+{
+  // Am Ende der Auffahrt darf unterwegsZu den Wagen nicht seitlich versetzen.
+  // Auf dem Weg nach Lübeck sprang der Kombi nach dem Megafonruf in einem Bild 57 cm nach links.
+  const auf = { kind: 'auf', s0: -J.auf, s1: 0 };
+  const ab = { kind: 'ab', s0: 0, s1: J.accel };
+  const tr = new Traffic(W.scene, null);
+  tr.strasse = new UnsereStrasse();
+  tr.strasse.abschnitt = (s) => s < 0 ? auf : ab;
+  for (const [w, len] of [[2.55, 16.5], [1.94, 5]]) for (const hz of [30, 120]) {
+    const weg = 80 * KMH / hz;
+    const c = { s: -95, x: J.L0, w, len, weg: true, quer: 0, platzBis: WEG.platz.dauer[0] };
+    let versatz = 0, seitlich = 0;
+    for (tr.t = 0; c.s < weg; tr.t += 1 / hz) {
+      const x = c.x;
+      tr.unterwegsZu(c);
+      c.s += weg;
+      if (c.weg) tr.lenken(c, weg);
+      versatz = Math.max(versatz, c.quer);
+      seitlich = Math.max(seitlich, Math.abs(x - c.x) / weg);
+    }
+    tr.unterwegsZu(c);
+    ok(versatz > 0.25 && seitlich < 0.05 && !c.weg && c.auf === J.accel && c.x === ROAD.laneCenter(4),
+      `Auffahrt nach dem Megafonruf bei ${hz} Hz, ${len} m lang: bis ${f1(versatz, 2)} m rechts, ${f1(seitlich, 3)} m seitlich pro Meter`);
+  }
+}
 const { xxl } = W;
 const nichts = () => {};
 // (vom Wagen braucht xxlStart nur, was eine laufende Szene an ihm verstellt hätte)

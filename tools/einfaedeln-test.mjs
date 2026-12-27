@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict';
 import { buehne, LANE } from './lib/verkehrslabor.mjs';
 import { BAUSTELLE, Baustelle } from '../src/game/baustelle.js';
+import { seitenTausch } from '../src/map/linksverkehr.js';
+import { estimateSpeech, GONG } from '../src/speech.js';
+import { VOICES } from '../src/data.js';
 import { BAU, bakenBetween } from '../src/world/baustelle-plan.js';
 
 // Echte Bestellung mit Platz für alle Schilder, gerade Autobahn ohne Gabelung.
@@ -15,18 +18,19 @@ function aufbau(spur, ziel = null) {
 
 function bestellen(B) {
   const schilder = [];
-  const omi = [];
+  const omi = [], rand = [];
   const g = {
     player: B.P, traffic: B.tr, S: { blitzer: 0, landmark: 0, elefant: 0 },
     world: { trip: () => ({ section: { kind: 'ab' }, cur: { sections: [{ s1: 10000 }] } }) },
     scenery: { request: (art, s) => schilder.push([art, s]) },
-    sayFrisch: (satz, stimmung, opt) => omi.push(opt.wortlaut), later() {},
+    running: true, ui: { toast: (t) => rand.push(t) },
+    sayFrisch: (satz, stimmung, opt) => omi.push(opt), later() {},
   };
   B.tr.passive = false;
   const bau = new Baustelle(g);
   bau.next = B.P.s;
   bau.maybeStart();
-  return { bau, schilder, omi };
+  return { bau, schilder, omi, rand };
 }
 
 for (const [spur, ziel] of [[0, null], [1, null], [1, 2], [2, 1]]) {
@@ -43,14 +47,61 @@ for (const [spur, ziel] of [[0, null], [1, null], [1, 2], [2, 1]]) {
   assert.equal(bau.zone.s0, s0);
   assert.deepEqual(schilder.filter(([art]) => art === 'bauSchild'), [['bauSchild', s0 - BAUSTELLE.sign]]);
   assert.equal(omi.length, 1);
-  assert.match(omi[0](), /Baustelle in 1300 Metern/);
+  assert.match(omi[0].wortlaut(), /Baustelle in 1300 Metern/);
   B.P.s = s0 - 975;
-  assert.match(omi[0](), /Baustelle in einem Kilometer/);
+  assert.match(omi[0].wortlaut(), /Baustelle in einem Kilometer/);
   B.P.s = s0 - 150;
-  assert.equal(omi[0](), null);
+  assert.equal(omi[0].wortlaut(), null);
 }
 for (const spur of [2, 3]) assert(aufbau(spur).bau.zone, `Offene Spur ${spur} verschiebt die Baustelle`);
 console.log('✓ Erst bei Platz auf beiden linken Spuren aufstellen und ansagen, auch während eines Wechsels');
+
+// Nach einer Navi-Ansage bei 261 km/h gab es die Warnung erst 656 m vor der Verengung. Der lange
+// Satz ließ keine drei Sekunden zum Einordnen mehr. Die Schlange fragt vor und nach dem Gong nach.
+{
+  const B = buehne();
+  B.P.vmax = 261 * 1.08 / 3.6;
+  B.P.speed = 261 / 3.6;
+  const { bau, omi, rand } = bestellen(B);
+  const [ruf] = omi;
+  const bei = (meter) => {
+    B.P.s = bau.zone.s0 - meter;
+    return ruf.wortlaut();
+  };
+  assert.match(bei(1300), /Baustelle in 1300 Metern/);
+  const kurz = bei(656);
+  assert.equal(kurz, 'Baustelle! Rechts einordnen.');
+  assert.equal(seitenTausch(kurz), 'Baustelle! Links einordnen.');
+  assert.equal(bei(656 - GONG.omi * B.P.speed), kurz);
+  B.P.speed = 100 / 3.6;
+  assert.match(bei(656), /Baustelle in 700 Metern/);
+  B.P.speed = B.P.vmax;
+  // Wer bis zum Ablauf der Wartefrist dran ist, hat auch nach dem Gong noch einen Satz.
+  assert(ruf.stale > 9 && ruf.stale <= 12);
+  for (const extra of [0, GONG.omi + 0.05]) {
+    const rest = BAUSTELLE.ahead - (ruf.stale + extra) * B.P.speed;
+    const satz = bei(rest);
+    assert.equal(satz, kurz);
+    assert(rest / B.P.speed > 1.35 * estimateSpeech(satz, VOICES.board.rate) + 3);
+  }
+  // Verschiedene Wartezeiten hinter der vorigen Stimme. Auch beim Nachzählen am Satzende
+  // bleiben drei Sekunden, und kein Gong kündigt einen schon verfallenen Satz an.
+  for (const kmh of [80, 100, 130, 160, 180, 200, 215, 233, 261, 261 * 1.08]) {
+    B.P.speed = kmh / 3.6;
+    for (let i = 0; i < 30; i++) {
+      const meter = BAUSTELLE.ahead - B.P.speed * ruf.stale * i / 30;
+      const nachGong = meter - B.P.speed * GONG.omi;
+      const satz = bei(nachGong);
+      assert(bei(meter) && satz, `${kmh} km/h, ${meter} m: Gong ohne Satz`);
+      const sek = 1.35 * estimateSpeech(satz, VOICES.board.rate);
+      assert(nachGong / B.P.speed - sek >= 3, `${kmh} km/h, ${meter} m: zu spät für „${satz}“`);
+    }
+  }
+  assert.equal(bei(400), null);
+  ruf.onDrop();
+  assert.equal(rand.length, 1);
+  assert.match(rand[0], /Baustelle in 400/);
+}
 
 // Alle Baken der Verengung gegen die Ausrichtung und die volle Länge des Wagens prüfen.
 const baken = bakenBetween(0, BAU.taper);

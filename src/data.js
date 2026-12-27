@@ -198,6 +198,7 @@ export const MUSTER_LINES = {
 // pruefung/chat-5000/quellen.md, wie bei data-chat.js).
 export const BAUSTELLE_LINES = {
   omi: 'Achtung, Baustelle in {d}. Die linken Spuren sind gesperrt, bitte rechts einordnen.',
+  omiKurz: 'Baustelle! Rechts einordnen.',
   chatSign: ['Baustelle 🚧', 'Oh nein, eine Baustelle 😩', 'Jetzt wird es eng 😬', 'Baken-Slalom! 🚧🚧🚧', 'Rechts rüber, Mini Adam!',
     'Baustelle! „Hey, Chat, wirklich! Ich liebe Pylonen.“ 🚧😍',
     'Baustelle? „Das ist ein Filmset. Ihr habt gedacht, hier sind Bauarbeiten, ne?“ 🎬',
