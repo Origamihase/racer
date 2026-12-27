@@ -241,7 +241,7 @@ Kurzinhalt: Zusammenfassung der drei Kapstadt-Streams (Hauptstream am Donnerstag
 - [Mechanik] 20:15 – Zuschauer bekommen den ersehnten Tanz zur Live-Band (Adam tanzt).
 - [Fakt] 21:02 – Begleiterin hat dual in Villingen-Schwenningen studiert.
 - [Ort] 21:27 – "Deutschland erholt sich von Aufbauarbeiten des schweren Sturms" – in Kapstadt wieder sehr heiß; Bo-Kaap mit bunten Häusern (viele Bewohner muslimisch).
-- [Fakt] 21:44 – Tauchen mit Weißen Haien hält Adam für eine schlechte Idee (Anfüttern mit Fleisch).
+- [Fakt] 21:44 – Der Chat schlägt vor, mit Weißen Haien zu tauchen. Offenbar Cynthia rät davon ab, weil die Tiere mit Fleisch angelockt werden (ausführlich im Stream vom 20.1.2018, 9:01).
 - [Fakt] 28:02 – Typischer einheimischer Sammelbus (Minibus-Taxi): Fahrer ruft raus, man steigt im Fahren ein.
 - [Ort] 25:31 – Hafen/Waterfront: Fähre zur Insel, auf der Nelson Mandela gefangen war (Robben Island); Denkmal für portugiesischen Seefahrer (Kap der Guten Hoffnung).
 - [Ort] 26:19 – Long Street: bunte, nicht zueinander passende Gebäude, Cocktailbars.
