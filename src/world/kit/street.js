@@ -1134,6 +1134,24 @@ const ORTSBAUM = {
   streetTreeTall: 'saeule', parkTree: 'buche', parkTree2: 'decid',
 };
 const kahl = new WeakMap();
+const winterholz = new Map();
+// Nah und fern derselbe Maßstab. Sonst zieht ein einzelner fehlender Zweig
+// die ganze Fernform in die Breite (bei der Birke um 15 Prozent).
+function baumpaar(art) {
+  if (winterholz.has(art)) return winterholz.get(art);
+  const baum = WINTER[art + 'Winter'];
+  const nah = baum(1), fern = baum(3);
+  let r = 0, h = 0;
+  for (const { attributes: { position: p } } of [nah, fern]) {
+    for (let i = 0; i < p.count; i++) {
+      r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)));
+      h = Math.max(h, p.getY(i));
+    }
+  }
+  const paar = { nah, fern, r, h };
+  winterholz.set(art, paar);
+  return paar;
+}
 export function ortsbaum(g, it, far, laub) {
   if (!laub || g?.info?.kind !== 'tree') return g;
   const name = it.name.replace(/Wiese$/, '');
@@ -1149,19 +1167,17 @@ export function ortsbaum(g, it, far, laub) {
     grate(b);
     if (name.startsWith('streetTree')) buegel(b);
     // Auf die im Plan reservierte Breite und Höhe beschränken, auch bei gedrehten Bäumen.
-    const holz = WINTER[art + 'Winter'](far ? 3 : 1);
+    const { nah, fern, r, h } = baumpaar(art);
+    const holz = (far ? fern : nah).clone();
     const { position: p, color } = holz.attributes;
-    let r = 0, h = 0;
-    for (let i = 0; i < p.count; i++) {
-      r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)));
-      h = Math.max(h, p.getY(i));
-    }
     const sk = g.info.r / r;
     holz.scale(sk, g.info.h / h, sk);
     const birke = art === 'birke';
     const licht = Array.from({ length: p.count }, (_, i) => color.getY(i) / (birke ? 0.65 : 0.1));
+    // Die dünnen Reiser liegen zweimal mit entgegengesetztem Umlauf vor.
+    // Richtet der Bau beide nach der Beleuchtungsnormalen aus, fehlt die Rückseite.
     b.organisch(() => b.F.mesh(p.array, holz.attributes.normal.array, holz.index.array,
-      birke ? PAL.birch : mix(PAL.timber, PAL.rindeTot[0], 0.25), null, null, licht), RINDE);
+      birke ? PAL.birch : mix(PAL.timber, PAL.rindeTot[0], 0.25), { umlauf: true }, null, licht), RINDE);
     return b.done(g.info);
   }));
   return kahl.get(g);
