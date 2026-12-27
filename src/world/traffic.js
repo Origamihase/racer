@@ -1936,7 +1936,7 @@ export class Traffic {
     const W = R.ours ? this.work : null;
     if (W && c.lane < 2 && c.s > W.s0 - WORK.ordnen && c.s < W.s0 + BAU_LEN) return; // vor der Baustelle ebenso (towardsWork)
     // in der Gasse der Baustelle bleibt jeder auf seiner Spur (zwei schmale Spuren, in der Mitte verschwenkt)
-    if (W && c.s > W.s0 - WORK.gasse && c.s < W.s0 + BAU_LEN - BAU.out) return;
+    if (inBaugasse(W, c.s)) return;
     const L = c.lane;
     const k = f.a / 1.6; // (träge Fahrzeuge rechnen im Verhältnis ihrer Beschleunigung: Sonst wechselte ein Lkw nie)
     const hier = this.umfeld(R, c, L, _u0);
@@ -2534,10 +2534,10 @@ export class Traffic {
   /** Megafon-Durchsage: Autos vor dem Spieler machen Platz. */
   megafon(player) {
     let n = 0;
-    // auf unserer Straße (weg) rückt jeder nach rechts und lässt ihn überholen
+    // Auf unserer Straße (weg) rückt der übrige Verkehr nach rechts.
     for (const c of this.cars) {
       const ds = c.s - player.s;
-      if (!c.weg || c.halt || !(ds > 0 && ds < WEG.platz.weit)) continue;
+      if (!c.weg || c.halt || vomRufAusgenommen(c) || !(ds > 0 && ds < WEG.platz.weit)) continue;
       c.platzBis = this.t + rand(...WEG.platz.dauer);
       n++;
     }
@@ -2548,9 +2548,13 @@ export class Traffic {
     const P = (R.P = this.lage(player));
     for (const c of this.cars) {
       const ds = c.s - player.s;
-      if (ds > 0 && ds < 160 && Math.abs(c.x - P.x) < 2.6 && !c.change && c.lane <= 3 && !c.halt && c.behavior !== 'elefant') {
+      if (ds > 0 && ds < 160 && Math.abs(c.x - P.x) < 2.6 && !c.change && c.lane <= 3 && !c.halt) {
+        if (vomRufAusgenommen(c) || inBaugasse(this.work, c.s)) continue;
+        // Vor der letzten Ausfahrt wie in decide: nur noch nach rechts. Links endet die Spur womöglich während des Wechsels.
+        const ende = this.end && c.s > this.end.fs - END_ROOM;
         // nur auf freie Nachbarspuren ausweichen; bei Gleichstand lieber nach rechts
-        const opts = [c.lane + 1, c.lane - 1].filter((l) => l >= (c.truck ? 2 : 0) && l <= 3 && !this.workClosed(l, c.s, WORK.look) && this.ausscherbar(R, c, l) && this.passt(R, c, l, 'schlampig'));
+        const nachbarn = ende ? [c.lane + 1] : [c.lane + 1, c.lane - 1];
+        const opts = nachbarn.filter((l) => l >= (c.truck ? 2 : 0) && l <= 3 && !this.workClosed(l, c.s, WORK.look) && this.ausscherbar(R, c, l) && this.passt(R, c, l, 'schlampig'));
         const to = opts.sort((a, b) => Math.abs(ROAD.laneCenter(b) - player.x) - Math.abs(ROAD.laneCenter(a) - player.x))[0];
         if (to !== undefined) {
           c.will = null;
@@ -2707,6 +2711,16 @@ export class Traffic {
 // (look + lead = ordnen: Wo das Einordnen beginnt, zieht auch niemand mehr nach links – bis zum Zweiten Blick am
 // 17.12.2026 blieben mit look 400 dazwischen 50 m, in denen einer noch auf eine Spur zog, die er gleich räumen musste)
 const WORK = { lead: 250, look: 450, v: 80 * KMH, dec: 1.0, ordnen: 700, gasse: 30 };
+
+/** Das Gespann bleibt auch nach der letzten Ausfahrt zusammen. */
+function vomRufAusgenommen(c) {
+  return c.behavior === 'elefant' || c.behavior === 'begleit' || c.behavior === 'schwer';
+}
+
+/** In der schmalen Gasse bleibt jeder auf seiner Spur, auch wenn Mini Adam ruft. */
+function inBaugasse(W, s) {
+  return W && s > W.s0 - WORK.gasse && s < W.s0 + BAU_LEN - BAU.out;
+}
 
 /** Höchsttempo vor und in der Baustelle: sanft herunter auf WORK.v, dahinter wieder frei. */
 function workSpeed(c, W) {
