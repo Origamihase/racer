@@ -488,11 +488,15 @@ function platzwand(b, p, base, gh, fh, floors, H, seite) {
   const platte = style === 'panel' || platz === 'nachkrieg';
   const holz = style === 'siding' || platz === 'alpine' || platz === 'schwarzwald';
   const stein = platz === 'sandstein' ? CITY.redStone : platz === 'barock' ? CITY.sandDark : p.band ?? p.cornice ?? PAL.frame;
-  const leiste = fachwerk ? PAL.timber : holz ? p.corners || CITY.woodDark : stein;
+  const japan = platz === 'japanese';
+  const leiste = japan ? p.lowerCol : fachwerk ? PAL.timber : holz ? p.corners || CITY.woodDark : stein;
   const frame = p.frame ?? PAL.frame;
   const laden = fachwerk || platte ? undefined : p.shutter ?? (platz === 'med' || platz === 'schiefer' ? DOORS[0] : undefined);
   const breite = platte ? 1.94 : platz === 'haussmann' ? 1.36 : 1.16;
-  const achsen = [-d * 0.255, d * 0.255];
+  // Am japanischen Reihenhaus steht oft ein Straßenbaum vor dem hinteren Fenster.
+  // Auf dem langen Giebel beide Achsen etwas näher zur Mitte, der Wein bleibt dazwischen.
+  const abstand = japan ? Math.min(d * 0.255, Math.max(2.15, d * 0.2)) : d * 0.255;
+  const achsen = [-abstand, abstand];
   const sonne = p.ground === 'shop' && H > 6 && !!p.doorLeft === (seite === 'r') && p.roof !== 'flat' && !p.arcade;
   b.sides(w, d, () => {
     for (let f = 0; f < floors; f++) {
@@ -504,7 +508,7 @@ function platzwand(b, p, base, gh, fh, floors, H, seite) {
       const y = unten + (oben - unten - h) / 2 + (f === floors - 1 ? -0.07 : 0.1);
       const balken = fachwerk && f >= (p.timberFrom ?? 1);
       if (nah && balken) timber(b, d, unten, oben, achsen.map((x) => [x, breite]));
-      else G.rect(0, oben - 0.23, 0.013, d - 2 * R, 0.12, leiste);
+      else if (!japan || f > 0) G.rect(0, oben - 0.23, 0.013, d - 2 * R, 0.12, leiste);
       if (nah && holz && (f || p.lowerCol === undefined)) {
         // Schattenfugen der Bretter. In den Alpen und im Schiefer kleinere, versetzte Schindeln.
         const klein = platz === 'alpine' || platz === 'schiefer' || platz === 'schwarzwald';

@@ -317,6 +317,40 @@ function platzfenster(g, seite = 1) {
   zeilen.push(`${places.length} Hauptplätze, ${waende} rechte und ${linkerRand} linke Wände und ${luecken} Seiten an Sichtlücken, ${gassen} Seiten an Gassen`);
 }
 
+// Die Sichtprobe in Tokio, Chicago und Portland. Die Breite und Lage jeder
+// Scheibe und der Ware werden am fertigen Netz gemessen, auch auf der linken Seite.
+{
+  function seitenwand(name, seite = 1) {
+    const g = city.town.geo(name);
+    const scheiben = new Set(), ware = new Set(), baender = new Set();
+    let hell = false;
+    for (const netz of [g.gloss, g.fixed]) {
+      const { position: P, color: C } = netz.attributes;
+      for (let i = 0; i < P.count; i += 3) {
+        const tiefe = seite * P.getX(i) - g.info.w / 2;
+        if (tiefe < 0.005 || tiefe > 0.03 || [1, 2].some(j => Math.abs(P.getX(i + j) - P.getX(i)) > 1e-4)) continue;
+        const z = [0, 1, 2].map(j => P.getZ(i + j));
+        const y = [0, 1, 2].map(j => P.getY(i + j));
+        const w = Math.max(...z) - Math.min(...z), h = Math.max(...y) - Math.min(...y);
+        if (netz === g.gloss && Math.min(...y) < 2 && w > 0.85 && h > 1) scheiben.add(Math.min(...z));
+        if (Math.min(...y) > 0.3 && w > g.info.d * 0.8 && h > 0.08) baender.add(Math.min(...y));
+        if (Math.abs(tiefe - 0.017) < 1e-4 && w > 0.1 && Math.min(...y) < 2) ware.add(w.toFixed(2));
+        if (h > 4 && w < 0.3 && C.getY(i) > 0.3) hell = true;
+      }
+    }
+    return { scheiben, ware, baender: [...baender], hell };
+  }
+  const tokio = seitenwand('townHouse1@japanese-platz');
+  ok(!tokio.hell && tokio.baender.every(y => y > 3), 'Tokio: helle Eckpfosten oder Querleiste auf dem Holzsockel');
+  const pizza = seitenwand('shopPizza@american-gross-kai', -1);
+  const brot = seitenwand('shopBakery@american-gross-kai', -1);
+  const friseur = seitenwand('shopBakery@american-gross-platz');
+  const modern = seitenwand('apartment@modern-gross-platz');
+  ok(pizza.scheiben.size === 2 && brot.scheiben.size === 1, 'Chicago und Portland: immer dieselben Schaufenster');
+  ok(pizza.baender.length === 1 && Math.abs(pizza.baender[0] - 4.71) < 0.01 && !modern.baender.length, 'Das seitliche Gesims passt nicht zur Vorderseite');
+  ok(brot.ware.has('0.52') && friseur.ware.has('0.16') && pizza.ware.has('0.58'), 'Die Auslage passt nicht zum vorderen Laden an dieser Ecke');
+}
+
 if (fehler) {
   console.error(`haeuser-test: ${fehler} Fehler`);
   process.exit(1);

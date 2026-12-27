@@ -2405,10 +2405,13 @@ export class Bau {
       // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
       G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5), { glas: wahl });
       const n = Math.max(2, Math.round(w / 0.9));
+      const ware = o.auslage;
       for (let i = 0; i < n; i++) {
         const sx = x - w / 2 + ((i + 0.5) / n) * w;
-        const sh = 0.18 + ((wahl + i * 3) % 4) * 0.07;
-        G.rect(sx, y + 0.47, 0.017, 0.32, sh, mix(PAL.awning[(i + wahl) % 4], CITY.woodDark, 0.38), { g: [0.58, 1.3], glas: wahl });
+        const k = (wahl + i * 3) % 4;
+        const sh = ware ? ware[1] * (0.85 + k * 0.1) : 0.18 + k * 0.07;
+        const farbe = ware ? mix(ware[2], CITY.woodDark, 0.12 + k * 0.1) : mix(PAL.awning[(i + wahl) % 4], CITY.woodDark, 0.38);
+        G.rect(sx, y + 0.47, 0.017, ware ? ware[0] : 0.32, sh, farbe, { g: [0.58, 1.3], glas: wahl });
       }
       const k = Math.max(1, Math.round(w / 1.2));
       for (let i = 1; i < k; i++) G.rect(x - w / 2 + (i / k) * w, y, 0.04, 0.06, h, fc);
