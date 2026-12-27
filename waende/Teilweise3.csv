@@ -1,0 +1,1090 @@
+﻿Rang,Modell,Art,Form,Seite,Dreiecke,Gruppen,Glanzflächen,Bildpixel,Beispielort,Orte gesamt,Vorkommen,Hinterhäuser
+4901,shopCafe@gruenderzeit,Laden,nah,vorn,6,3,0,115168,Hannover,7,32,0
+4902,shopBooks@gruenderzeit,Laden,nah,links,6,3,6,33352,Hannover,7,23,0
+4903,shopBank@brick-gross-eckr,Laden,nah,rechts,6,3,2,52236,Hannover,3,7,0
+4904,shopBank@gruenderzeit-gross,Laden,nah,links,6,3,0,50183,Hannover,8,69,0
+4905,shopBank@gruenderzeit-gross,Laden,nah,rechts,6,3,0,45609,Hannover,8,69,0
+4906,shopCafe@nachkrieg-gross-eckl,Laden,fern,links,6,3,4,373,Hannover,5,9,0
+4907,shopCafe@nachkrieg-gross-eckl,Laden,nah,vorn,6,3,0,195999,Hannover,5,9,0
+4908,shopCafe@nachkrieg-gross,Laden,nah,vorn,6,3,0,192028,Hannover,4,7,0
+4909,shopPharmacy@nachkrieg-gross-eckr,Laden,fern,links,6,3,0,25,Hannover,3,6,0
+4910,shopDoner@brick-gross,Laden,fern,links,6,3,0,5,Hannover,3,11,0
+4911,shopDoner@brick-gross,Laden,fern,rechts,6,3,0,14,Hannover,3,11,0
+4912,shopCafe@gruenderzeit-gross-eckr,Laden,fern,hinten,6,3,0,18,Hannover,6,26,0
+4913,shopCafe@brick-gross-eckl,Laden,fern,rechts,6,3,0,7,Hannover,3,4,0
+4914,shopCafe@brick-gross-eckl,Laden,fern,hinten,6,3,0,20,Hannover,3,4,0
+4915,cinema@kino-gross,Großstadt,nah,vorn,6,3,6,198269,Hannover,15,27,0
+4916,cinema@kino-gross,Großstadt,nah,rechts,6,3,2,6819,Hannover,15,27,0
+4917,shopPharmacy@gruenderzeit-gross-eckl,Laden,fern,hinten,6,3,0,20,Hannover,5,19,0
+4918,shopPharmacy@gruenderzeit-gross-eckr,Laden,fern,hinten,6,3,0,17,Hannover,7,18,0
+4919,shopTravel@nachkrieg-gross,Laden,fern,rechts,6,3,0,24,Hannover,5,19,0
+4920,shopTravel@nachkrieg-gross,Laden,nah,vorn,6,3,0,184664,Hannover,5,19,0
+4921,shopPharmacy@gruenderzeit-gross,Laden,nah,links,6,3,0,56258,Hannover,8,21,0
+4922,shopPharmacy@brick-gross-eckr,Laden,fern,hinten,6,3,0,22,Hannover,3,19,0
+4923,shopToys@brick-gross,Laden,fern,links,6,3,0,14,Hannover,3,16,0
+4924,shopToys@brick-gross,Laden,fern,rechts,6,3,0,8,Hannover,3,16,0
+4925,shopBank@gruenderzeit-gross-eckl,Laden,fern,hinten,6,3,0,19,Hannover,8,28,0
+4926,shopBank@gruenderzeit-gross-eckl,Laden,nah,vorn,6,3,2,177538,Hannover,8,28,0
+4927,shopBank@gruenderzeit-gross-eckl,Laden,nah,links,6,3,0,50099,Hannover,8,28,0
+4928,shopBakery@gruenderzeit-gross-eckr,Laden,fern,links,6,3,0,14,Hannover,6,13,0
+4929,shopBakery@gruenderzeit-gross-eckr,Laden,fern,hinten,6,3,0,18,Hannover,6,13,0
+4930,hotel@neubau-gross,Großstadt,fern,rechts,6,3,0,66,Hannover,14,32,0
+4931,shopCafe@gruenderzeit-gross-eckl,Laden,fern,hinten,6,3,0,18,Hannover,5,24,0
+4932,shopCafe@gruenderzeit-gross,Laden,nah,vorn,6,3,0,150488,Hannover,8,44,0
+4933,oldTown1@gruenderzeit,Stadthaus,nah,rechts,6,3,6,40243,Hannover,4,9,0
+4934,shopBakery@gruenderzeit,Laden,nah,links,6,3,6,46192,Hannover,8,19,0
+4935,shopBakery@gruenderzeit,Laden,nah,rechts,6,3,6,35251,Hannover,8,19,0
+4936,shopBakery@brick-gross,Laden,fern,links,6,3,0,19,Hannover,3,11,0
+4937,shopCafe@nachkrieg-gross-eckr,Laden,nah,vorn,6,3,0,196596,Hannover,4,8,0
+4938,shopPharmacy@nachkrieg-gross-eckl,Laden,fern,rechts,6,3,0,42,Hannover,4,6,0
+4939,shopBank@gruenderzeit-gross-eckr,Laden,nah,rechts,6,3,0,48866,Hannover,8,14,0
+4940,shopPharmacy@brick-gross-eckl,Laden,fern,hinten,6,3,0,21,Hannover,3,9,0
+4941,shopBakery@gruenderzeit-gross,Laden,fern,rechts,6,3,0,24,Leipzig,7,53,0
+4942,shopBakery@gruenderzeit-gross,Laden,nah,rechts,6,3,0,44006,Leipzig,7,53,0
+4943,shopTravel@barock-gross,Laden,nah,vorn,6,3,0,174769,Leipzig,2,11,0
+4944,shopBank@barock-gross,Laden,nah,vorn,6,2,0,187423,Leipzig,2,12,0
+4945,shopPizza@barock-gross,Laden,fern,rechts,6,3,0,22,Leipzig,2,9,0
+4946,shopDoner@barock-gross,Laden,fern,rechts,6,3,0,14,Leipzig,2,10,0
+4947,shopBakery@barock-gross,Laden,fern,links,6,3,0,12,Leipzig,2,9,0
+4948,oldTown3@gruenderzeit-kai,Stadthaus,nah,links,6,3,6,47881,Leipzig,1,1,0
+4949,oldTown3@gruenderzeit-kai,Stadthaus,nah,rechts,6,3,6,37169,Leipzig,1,1,0
+4950,oldTown5@barock-kai,Stadthaus,nah,links,6,3,6,32385,Leipzig,1,1,0
+4951,shopToys@barock-gross,Laden,fern,links,6,3,0,13,Leipzig,2,9,0
+4952,shopBakery@gruenderzeit-gross-eckl,Laden,fern,rechts,6,3,0,12,Leipzig,5,16,0
+4953,shopBakery@gruenderzeit-gross-eckl,Laden,fern,hinten,6,3,0,17,Leipzig,5,16,0
+4954,shopPharmacy@barock-gross-eckr,Laden,fern,hinten,6,3,0,23,Leipzig,2,6,0
+4955,townHouse2@barock-gross,Stadthaus,nah,vorn,6,2,2,190877,Leipzig,2,6,0
+4956,shopCafe@barock-gross-eckr,Laden,fern,hinten,6,3,0,17,Leipzig,2,9,0
+4957,shopCafe@barock-gross,Laden,nah,vorn,6,3,0,157814,Leipzig,2,12,0
+4958,shopElectro@barock-gross,Laden,fern,rechts,6,3,0,7,Leipzig,2,3,0
+4959,oldTown4@gruenderzeit,Stadthaus,nah,vorn,6,3,0,100823,Leipzig,7,21,0
+4960,shopBakery@barock,Laden,nah,links,6,3,6,28547,Leipzig,5,14,0
+4961,shopBooks@gruenderzeit-kai,Laden,nah,links,6,3,6,47545,Leipzig,2,2,0
+4962,shopBakery@barock-gross-eckl,Laden,nah,vorn,6,3,4,176304,Leipzig,2,7,0
+4963,shopBank@barock-gross-eckl,Laden,nah,links,6,3,0,48197,Leipzig,2,3,0
+4964,shopTravel@gruenderzeit,Laden,fern,vorn,6,3,0,12,Wiesbaden,2,17,0
+4965,shopTravel@gruenderzeit,Laden,nah,links,6,3,6,49775,Wiesbaden,2,17,0
+4966,shopTravel@gruenderzeit,Laden,nah,rechts,6,3,6,42278,Wiesbaden,2,17,0
+4967,townHouse2@gruenderzeit,Stadthaus,nah,links,6,3,6,49173,Wiesbaden,3,37,0
+4968,shopIce@gruenderzeit,Laden,nah,rechts,6,3,6,38247,Wiesbaden,5,22,0
+4969,shopVeg@gruenderzeit,Laden,nah,links,6,3,6,38018,Wiesbaden,3,20,0
+4970,townHouse4@gruenderzeit,Stadthaus,nah,links,6,3,6,40286,Wiesbaden,4,26,0
+4971,townHouse4@gruenderzeit,Stadthaus,nah,rechts,6,3,6,27918,Wiesbaden,4,26,0
+4972,shopKiosk@gruenderzeit,Laden,nah,links,6,3,6,28930,Wiesbaden,3,23,0
+4973,shopKiosk@gruenderzeit,Laden,nah,rechts,6,3,6,41368,Wiesbaden,3,23,0
+4974,shopElectro@gruenderzeit,Laden,fern,links,6,3,0,186,Wiesbaden,3,11,0
+4975,shopElectro@gruenderzeit,Laden,nah,links,6,3,6,45280,Wiesbaden,3,11,0
+4976,townHouse1@kurort,Stadthaus,fern,rechts,6,3,0,139,Wiesbaden,1,9,0
+4977,townHouse1@kurort,Stadthaus,nah,links,6,3,6,26740,Wiesbaden,1,9,0
+4978,townHouse1@kurort,Stadthaus,nah,rechts,6,3,6,29186,Wiesbaden,1,9,0
+4979,shopKiosk@kurort,Laden,nah,rechts,6,3,6,31362,Wiesbaden,1,7,0
+4980,townHouse4@kurort,Stadthaus,fern,vorn,6,3,4,6,Wiesbaden,1,7,0
+4981,shopPizza@gruenderzeit,Laden,nah,links,6,3,6,34664,Wiesbaden,3,12,0
+4982,shopTravel@kurort,Laden,nah,links,6,3,6,44908,Wiesbaden,1,1,0
+4983,shopDriving@gruenderzeit-platz,Laden,nah,rechts,6,3,6,43927,Wiesbaden,1,1,0
+4984,shopDoner@gruenderzeit,Laden,nah,links,6,3,6,50602,Wiesbaden,3,9,0
+4985,shopDoner@gruenderzeit,Laden,nah,rechts,6,3,6,33705,Wiesbaden,3,9,0
+4986,shopDriving@gruenderzeit,Laden,nah,links,6,3,6,33728,Wiesbaden,3,15,0
+4987,shopDriving@gruenderzeit,Laden,nah,rechts,6,3,6,38287,Wiesbaden,3,15,0
+4988,townHouse3@gruenderzeit,Stadthaus,nah,links,6,3,6,45732,Wiesbaden,4,20,0
+4989,townHouse3@gruenderzeit,Stadthaus,nah,rechts,6,3,6,48438,Wiesbaden,4,20,0
+4990,shopElectro@kurort,Laden,nah,rechts,6,3,6,34566,Wiesbaden,1,7,0
+4991,shopToys@gruenderzeit,Laden,nah,links,6,3,6,7717,Wiesbaden,3,11,0
+4992,oldTown5@kurort,Stadthaus,nah,rechts,6,3,6,35769,Wiesbaden,1,5,0
+4993,oldTown5@gruenderzeit-platz,Stadthaus,nah,rechts,6,3,6,33147,Wiesbaden,1,1,0
+4994,shopPizza@sandstein,Laden,nah,links,6,3,6,35666,Mainz,1,8,0
+4995,shopPizza@sandstein,Laden,nah,rechts,6,3,6,37638,Mainz,1,8,0
+4996,oldTown5@sandstein,Stadthaus,nah,links,6,3,6,44485,Mainz,1,9,0
+4997,oldTown5@sandstein,Stadthaus,nah,rechts,6,3,6,21147,Mainz,1,9,0
+4998,townHouse4@sandstein,Stadthaus,nah,links,6,3,6,32870,Mainz,1,17,0
+4999,townHouse2@sandstein,Stadthaus,fern,vorn,6,3,6,11,Mainz,1,16,0
+5000,townHouse2@sandstein,Stadthaus,nah,links,6,3,6,35200,Mainz,1,16,0
+5001,townHouse2@sandstein,Stadthaus,nah,rechts,6,3,6,46434,Mainz,1,16,0
+5002,townHouse3@sandstein,Stadthaus,nah,rechts,6,3,6,42998,Mainz,1,8,0
+5003,shopElectro@sandstein,Laden,nah,links,6,3,6,46708,Mainz,1,5,0
+5004,shopBooks@sandstein,Laden,nah,rechts,6,3,6,35752,Mainz,1,11,0
+5005,shopIce@sandstein,Laden,nah,vorn,6,3,0,90203,Mainz,1,5,0
+5006,shopToys@gruenderzeit-platz,Laden,nah,rechts,6,3,6,38794,Mainz,1,1,0
+5007,shopToys@sandstein,Laden,nah,links,6,3,6,29325,Mainz,1,8,0
+5008,oldTown1@sandstein-kai,Stadthaus,nah,links,6,3,6,24233,Mainz,1,1,0
+5009,oldTown3@sandstein,Stadthaus,nah,vorn,6,3,0,59411,Mainz,2,5,0
+5010,oldTown1@barock,Stadthaus,nah,rechts,6,3,6,31386,Mainz,4,8,0
+5011,oldTown2@barock,Stadthaus,nah,links,6,3,6,37792,Mainz,3,7,0
+5012,oldTown2@barock,Stadthaus,nah,rechts,6,3,6,45015,Mainz,3,7,0
+5013,shopIce@barock-kai,Laden,nah,links,6,3,6,34913,Mainz,2,2,0
+5014,shopIce@barock-kai,Laden,nah,vorn,6,3,0,80528,Mainz,2,2,0
+5015,oldTown2@sandstein,Stadthaus,nah,vorn,6,3,0,89903,Mainz,1,1,0
+5016,oldTown3@sandstein-kai,Stadthaus,nah,links,6,3,6,37246,Mannheim,1,1,0
+5017,oldTown2@nachkrieg,Stadthaus,nah,rechts,6,3,6,40607,Mannheim,3,8,0
+5018,oldTown2@gruenderzeit-kai,Stadthaus,nah,links,6,3,6,32112,Mannheim,1,1,0
+5019,hochKisten,Großstadt,nah,links,6,3,2,54551,Mannheim,8,23,0
+5020,hochKisten,Großstadt,nah,rechts,6,3,2,55793,Mannheim,8,23,0
+5021,hochKisten,Großstadt,nah,vorn,6,3,2,186113,Mannheim,8,23,0
+5022,shopBank@nachkrieg-gross-eckl,Laden,fern,rechts,6,3,0,66,Mannheim,3,10,0
+5023,shopBank@nachkrieg-gross-eckl,Laden,nah,links,6,3,0,56312,Mannheim,3,10,0
+5024,shopBakery@nachkrieg-gross-stufe,Laden,fern,links,6,3,0,115,Mannheim,2,3,0
+5025,shopBakery@nachkrieg-gross-stufe,Laden,fern,rechts,6,3,0,19,Mannheim,2,3,0
+5026,oldTown2@nachkrieg-kai,Stadthaus,nah,links,6,3,6,37349,Mannheim,1,1,0
+5027,oldTown5@gruenderzeit-kai,Stadthaus,nah,links,6,3,6,32298,München,1,1,0
+5028,oldTown5@nachkrieg,Stadthaus,nah,rechts,6,3,6,43413,München,3,6,0
+5029,shopIce@nachkrieg-gross-stufe,Laden,nah,links,6,3,0,13219,München,1,1,0
+5030,shopIce@nachkrieg-gross-stufe,Laden,nah,vorn,6,3,2,138783,München,1,1,0
+5031,shopBakery@barock-gross-eckr,Laden,nah,vorn,6,3,4,137318,München,1,1,0
+5032,townHouse4@schiefer,Stadthaus,nah,vorn,6,3,0,43941,Koblenz,1,2,0
+5033,shopIce@schiefer,Laden,nah,rechts,6,3,6,29293,Koblenz,1,5,0
+5034,shopDoner@barock-platz,Laden,nah,rechts,6,3,6,35666,Koblenz,1,1,0
+5035,shopBank@schiefer,Laden,nah,vorn,6,3,2,95836,Koblenz,1,3,0
+5036,townHouse1@schiefer,Stadthaus,nah,rechts,6,3,6,25121,Koblenz,1,6,0
+5037,townHouse1@schiefer,Stadthaus,nah,links,6,3,6,26665,Koblenz,1,6,0
+5038,oldTown5@schiefer,Stadthaus,nah,vorn,6,3,0,77314,Koblenz,1,2,0
+5039,oldTown5@schiefer-kai,Stadthaus,nah,vorn,6,3,0,74083,Koblenz,1,1,0
+5040,shopBooks@schiefer,Laden,nah,vorn,6,3,0,71739,Koblenz,1,1,0
+5041,oldTown1@schiefer,Stadthaus,nah,rechts,6,3,6,34683,Koblenz,1,1,0
+5042,timberHouse1@alpine,Dorfhaus,fern,rechts,6,3,4,51,Schwangau,2,23,0
+5043,oldTown1@alpine,Stadthaus,nah,links,6,3,6,29865,Berchtesgaden,1,4,0
+5044,townHouse1@alpine,Stadthaus,nah,links,6,3,6,34844,Berchtesgaden,1,21,0
+5045,townHouse1@alpine,Stadthaus,nah,rechts,6,3,6,25231,Berchtesgaden,1,21,0
+5046,townHouse3@alpine,Stadthaus,nah,links,6,3,6,31282,Berchtesgaden,1,9,0
+5047,townHouse3@alpine,Stadthaus,nah,rechts,6,3,6,35039,Berchtesgaden,1,9,0
+5048,oldTown3@alpine,Stadthaus,fern,rechts,6,3,0,16,Berchtesgaden,1,11,0
+5049,oldTown3@alpine,Stadthaus,nah,links,6,3,6,32127,Berchtesgaden,1,11,0
+5050,townHouse2@alpine,Stadthaus,nah,links,6,3,6,30047,Berchtesgaden,1,12,0
+5051,townHouse2@alpine,Stadthaus,nah,rechts,6,3,6,40365,Berchtesgaden,1,12,0
+5052,oldTown2@alpine,Stadthaus,nah,rechts,6,3,6,33156,Berchtesgaden,1,6,0
+5053,shopKiosk@alpine,Laden,nah,rechts,6,3,6,20138,Berchtesgaden,1,8,0
+5054,shopHair@alpine,Laden,nah,rechts,6,3,6,25007,Berchtesgaden,1,6,0
+5055,goldenesDachl,Wahrzeichen,fern,hinten,6,2,0,2,Innsbruck,1,2,0
+5056,shopDriving@laube,Laden,nah,rechts,6,3,0,27936,Innsbruck,2,7,0
+5057,shopDriving@laube,Laden,nah,links,6,3,0,5435,Innsbruck,2,7,0
+5058,townHouse2@laube,Stadthaus,nah,rechts,6,3,0,29388,Innsbruck,2,19,0
+5059,shopPizza@laube,Laden,nah,links,6,3,0,31445,Innsbruck,2,11,0
+5060,shopPharmacy@laube,Laden,nah,rechts,6,3,0,28905,Innsbruck,2,11,0
+5061,shopIce@laube,Laden,nah,rechts,6,3,0,25410,Innsbruck,2,14,0
+5062,shopKiosk@laube,Laden,fern,rechts,6,3,0,123,Innsbruck,2,15,0
+5063,shopKiosk@laube,Laden,nah,links,6,3,0,23238,Innsbruck,2,15,0
+5064,shopKiosk@laube,Laden,nah,rechts,6,3,0,20836,Innsbruck,2,15,0
+5065,shopElectro@laube,Laden,nah,rechts,6,3,0,28085,Innsbruck,2,14,0
+5066,townHouse3@laube,Stadthaus,fern,rechts,6,3,0,148,Innsbruck,2,25,0
+5067,townHouse3@laube,Stadthaus,nah,links,6,3,0,30739,Innsbruck,2,25,0
+5068,townHouse3@laube,Stadthaus,nah,hinten,6,3,0,100,Innsbruck,2,25,0
+5069,townHouse3@laube,Stadthaus,nah,rechts,6,3,0,28332,Innsbruck,2,25,0
+5070,townHouse1@laube,Stadthaus,nah,links,6,3,0,26309,Innsbruck,2,25,0
+5071,townHouse1@laube,Stadthaus,nah,rechts,6,3,0,26537,Innsbruck,2,25,0
+5072,townHouse4@laube,Stadthaus,nah,links,6,3,0,26252,Innsbruck,2,13,0
+5073,townHouse4@laube,Stadthaus,nah,rechts,6,3,0,19776,Innsbruck,2,13,0
+5074,shopToys@laube,Laden,nah,links,6,3,0,22601,Innsbruck,2,7,0
+5075,shopTravel@laube,Laden,nah,links,6,3,0,29389,Innsbruck,2,6,0
+5076,shopVeg@laube,Laden,nah,links,6,3,0,28043,Innsbruck,2,13,0
+5077,oldTown4@laube,Stadthaus,nah,vorn,6,3,0,65359,Innsbruck,2,16,0
+5078,shopBakery@laube-platz,Laden,nah,rechts,6,3,0,25795,Innsbruck,1,1,0
+5079,shopBakery@laube,Laden,nah,links,6,3,0,22605,Innsbruck,2,14,0
+5080,shopCafe@laube-kai,Laden,nah,vorn,6,3,0,68160,Innsbruck,1,1,0
+5081,shopPharmacy@laube-kai,Laden,nah,links,6,3,0,29604,Innsbruck,1,1,0
+5082,oldTown2@laube,Stadthaus,nah,rechts,6,3,0,22682,Innsbruck,1,7,0
+5083,shopCafe@laube,Laden,nah,vorn,6,3,0,72246,Innsbruck,2,10,0
+5084,shopCafe@laube-platz,Laden,nah,vorn,6,3,0,68971,Innsbruck,1,1,0
+5085,shopBakery@haussmann-gross,Laden,nah,links,6,3,0,46166,Zürich,2,19,0
+5086,townHouse2@haussmann-gross,Stadthaus,fern,links,6,3,0,6,Zürich,3,9,0
+5087,shopElectro@haussmann-gross,Laden,nah,links,6,3,0,8394,Zürich,3,35,0
+5088,shopElectro@haussmann-gross,Laden,nah,rechts,6,3,0,44962,Zürich,3,35,0
+5089,townHouse1@gruenderzeit-kai,Stadthaus,nah,links,6,3,6,32976,Zürich,1,1,0
+5090,shopCafe@altstadt,Laden,nah,vorn,6,3,0,107529,Zürich,1,3,0
+5091,shopCafe@altstadt,Laden,nah,rechts,6,3,0,30337,Zürich,1,3,0
+5092,shopBank@haussmann-gross-eckl,Laden,fern,rechts,6,3,0,10,Zürich,3,9,0
+5093,shopBakery@altstadt-gross,Laden,fern,rechts,6,3,0,14,Zürich,2,5,0
+5094,shopBakery@altstadt-gross,Laden,nah,vorn,6,2,0,138549,Zürich,2,5,0
+5095,shopToys@haussmann-gross,Laden,fern,rechts,6,3,0,3,Zürich,2,19,0
+5096,shopToys@haussmann-gross,Laden,nah,links,6,3,0,42572,Zürich,2,19,0
+5097,shopPharmacy@haussmann-gross-eckr,Laden,nah,rechts,6,3,0,50611,Zürich,3,9,0
+5098,shopBakery@haussmann-gross-eckl,Laden,nah,links,6,3,0,42627,Zürich,3,5,0
+5099,shopDoner@haussmann-gross,Laden,nah,rechts,6,3,0,54720,Zürich,3,37,0
+5100,shopCafe@haussmann-gross-eckl,Laden,fern,rechts,6,3,0,19,Zürich,3,10,0
+5101,shopPharmacy@haussmann-gross,Laden,fern,rechts,6,3,0,8,Zürich,3,8,0
+5102,shopPizza@haussmann-gross,Laden,nah,links,6,3,0,46251,Zürich,2,15,0
+5103,shopPizza@haussmann-gross,Laden,nah,rechts,6,3,0,39702,Zürich,2,15,0
+5104,shopCafe@altstadt-gross,Laden,fern,links,6,3,0,12,Zürich,2,4,0
+5105,shopCafe@altstadt-gross-eckr,Laden,fern,links,6,3,0,25,Zürich,2,3,0
+5106,shopPharmacy@haussmann-gross-eckl,Laden,nah,links,6,3,0,50978,Zürich,3,6,0
+5107,shopBakery@haussmann-gross-eckr,Laden,nah,rechts,6,3,0,47229,Zürich,3,3,0
+5108,shopPharmacy@altstadt-gross,Laden,nah,vorn,6,3,6,137733,Zürich,2,4,0
+5109,timberHouse1@american,Dorfhaus,nah,vorn,6,3,0,39370,Volente (Texas),2,23,0
+5110,cottage2@american,Dorfhaus,nah,vorn,6,3,0,39086,Volente (Texas),2,19,0
+5111,cottage1@american,Dorfhaus,nah,vorn,6,3,0,23609,Volente (Texas),2,15,0
+5112,texasFarm,Wahrzeichen,nah,rechts,6,3,0,1648,Volente (Texas),1,2,0
+5113,timberHouse2@american,Dorfhaus,nah,vorn,6,3,0,52096,Volente (Texas),1,11,0
+5114,cottage3@american,Dorfhaus,nah,vorn,6,3,0,24385,Volente (Texas),1,7,0
+5115,platz-Key West,Wahrzeichen,nah,vorn,6,3,0,13932,Key West,1,2,0
+5116,shopCafe@american,Laden,nah,rechts,6,3,0,24562,Key West,3,14,0
+5117,shopCafe@american,Laden,nah,vorn,6,3,0,104842,Key West,3,14,0
+5118,shopCafe@american,Laden,nah,links,6,3,0,34708,Key West,3,14,0
+5119,townHouse2@american,Stadthaus,nah,hinten,6,3,0,81,Key West,2,32,0
+5120,townHouse1@kolonial,Stadthaus,nah,rechts,6,1,0,27694,Key West,2,10,0
+5121,cottage2@kolonial,Dorfhaus,fern,vorn,6,3,2,4,Key West,1,4,0
+5122,townHouse4@kolonial,Stadthaus,fern,vorn,6,3,4,9,Key West,2,12,0
+5123,shopCafe@kolonial,Laden,nah,links,6,3,0,24486,Key West,2,6,0
+5124,platz-Santa Monica,Wahrzeichen,nah,vorn,6,3,0,8489,Santa Monica,1,2,0
+5125,shopBank@american,Laden,nah,rechts,6,3,0,10494,Santa Monica,1,9,0
+5126,shopCafe@american-platz,Laden,nah,vorn,6,3,0,105034,Santa Monica,1,1,0
+5127,shopTravel@american-gross,Laden,nah,rechts,6,3,0,45270,Miami,2,17,0
+5128,shopCafe@kolonial-gross-eckl,Laden,fern,links,6,3,0,301,Miami,1,3,0
+5129,shopCafe@kolonial-gross-eckl,Laden,fern,hinten,6,3,0,20,Miami,1,3,0
+5130,shopBakery@kolonial-gross-eckr,Laden,fern,hinten,6,3,0,15,Miami,1,7,0
+5131,shopCafe@kolonial-gross,Laden,fern,links,6,3,2,42,Miami,1,3,0
+5132,shopCafe@kolonial-gross,Laden,fern,rechts,6,3,0,26,Miami,1,3,0
+5133,shopDoner@kolonial-gross,Laden,fern,links,6,3,0,4,Miami,1,7,0
+5134,shopPharmacy@american-gross-eckl,Laden,nah,rechts,6,1,0,3546,Miami,2,8,0
+5135,shopToys@american-gross,Laden,nah,vorn,6,3,2,162004,Miami,2,6,0
+5136,shopCafe@american-gross,Laden,nah,vorn,6,3,0,186196,Miami,2,7,0
+5137,nycSkyline,Wahrzeichen,fern,links,6,2,0,7305,New York City,1,2,0
+5138,hochBank,Großstadt,nah,rechts,6,3,2,43781,New York City,2,8,0
+5139,hochStein,Großstadt,nah,rechts,6,3,2,15735,New York City,2,6,0
+5140,shopBank@american-gross-eckl,Laden,nah,links,6,3,0,42466,New York City,1,1,0
+5141,cottage3@brick,Dorfhaus,fern,links,6,3,4,25,Büsum,1,6,0
+5142,timberHouse2@baeder,Dorfhaus,nah,links,6,3,2,8290,Büsum,1,2,0
+5143,cottage2@baeder,Dorfhaus,nah,links,6,3,0,10380,Büsum,1,2,0
+5144,cottage2@baeder,Dorfhaus,nah,rechts,6,3,0,10886,Büsum,1,2,0
+5145,townHouse1@brick,Stadthaus,fern,vorn,6,2,2,13,Buxtehude,3,15,0
+5146,townHouse1@brick,Stadthaus,nah,rechts,6,3,6,30602,Buxtehude,3,15,0
+5147,townHouse1@brick,Stadthaus,nah,links,6,3,6,30012,Buxtehude,3,15,0
+5148,townHouse3@brick,Stadthaus,nah,links,6,3,6,26144,Buxtehude,2,13,0
+5149,shopBakery@brick,Laden,nah,rechts,6,3,6,24473,Buxtehude,3,12,0
+5150,shopBakery@brick,Laden,nah,vorn,6,1,0,107396,Buxtehude,3,12,0
+5151,shopBakery@brick,Laden,nah,links,6,3,6,22489,Buxtehude,3,12,0
+5152,shopHair@brick,Laden,nah,links,6,3,6,30829,Buxtehude,1,2,0
+5153,shopIce@brick,Laden,nah,rechts,6,3,6,33179,Buxtehude,3,11,0
+5154,shopBooks@brick,Laden,nah,vorn,6,1,0,98682,Buxtehude,3,12,0
+5155,shopBooks@brick,Laden,nah,rechts,6,3,6,22967,Buxtehude,3,12,0
+5156,oldTown2@brick,Stadthaus,nah,rechts,6,3,6,30299,Buxtehude,1,3,0
+5157,shopPharmacy@brick,Laden,nah,links,6,3,6,21197,Buxtehude,2,10,0
+5158,shopPharmacy@brick,Laden,nah,vorn,6,1,0,105161,Buxtehude,2,10,0
+5159,shopKiosk@brick,Laden,nah,rechts,6,3,6,25078,Buxtehude,2,14,0
+5160,shopKiosk@brick,Laden,nah,vorn,6,1,0,68889,Buxtehude,2,14,0
+5161,shopPizza@brick,Laden,nah,links,6,3,6,31539,Lübeck,1,12,0
+5162,shopPizza@brick,Laden,nah,rechts,6,3,6,31074,Lübeck,1,12,0
+5163,shopPizza@brick,Laden,nah,vorn,6,1,0,98645,Lübeck,1,12,0
+5164,shopVeg@brick,Laden,nah,vorn,6,1,0,101016,Lübeck,1,15,0
+5165,shopVeg@brick,Laden,nah,links,6,3,6,26946,Lübeck,1,15,0
+5166,shopVeg@brick,Laden,nah,rechts,6,3,6,23906,Lübeck,1,15,0
+5167,shopElectro@brick,Laden,nah,vorn,6,1,0,122327,Lübeck,1,10,0
+5168,shopElectro@brick,Laden,nah,rechts,6,3,6,26794,Lübeck,1,10,0
+5169,shopDriving@brick,Laden,nah,links,6,3,6,30690,Lübeck,1,14,0
+5170,shopDriving@brick,Laden,nah,rechts,6,3,6,22698,Lübeck,1,14,0
+5171,shopDriving@brick,Laden,nah,vorn,6,1,0,97853,Lübeck,1,14,0
+5172,shopTravel@brick,Laden,fern,links,6,1,0,104,Lübeck,1,4,0
+5173,shopTravel@brick,Laden,nah,links,6,3,6,29439,Lübeck,1,4,0
+5174,shopBakery@brick-platz,Laden,fern,rechts,6,1,0,114,Lübeck,1,1,0
+5175,townHouse4@brick,Stadthaus,nah,links,6,3,6,19909,Lübeck,1,11,0
+5176,townHouse4@brick,Stadthaus,nah,rechts,6,3,6,16584,Lübeck,1,11,0
+5177,cinema-kai,Stadthaus,nah,links,6,2,4,34654,Lübeck,1,1,0
+5178,shopDriving@brick-platz,Laden,nah,rechts,6,3,6,25218,Lübeck,1,1,0
+5179,containerCrane,Wahrzeichen,fern,rechts,6,3,0,172,Bremen,2,5,0
+5180,shopBakery@altstadt-gross-eckl,Laden,fern,rechts,6,3,2,25,Bremen,1,3,0
+5181,shopBakery@altstadt-gross-eckl,Laden,fern,hinten,6,3,0,17,Bremen,1,3,0
+5182,shopTravel@brick-gross,Laden,nah,vorn,6,3,0,182214,Bremen,2,4,0
+5183,shopBakery@brick-kai,Laden,nah,links,6,3,6,29768,Hamburg,1,1,0
+5184,shopIce@nachkrieg-kai,Laden,nah,links,6,3,6,33769,Hamburg,1,1,0
+5185,shopIce@nachkrieg-kai,Laden,nah,vorn,6,3,0,92377,Hamburg,1,1,0
+5186,shopElectro@nachkrieg-gross-stufe,Laden,nah,vorn,6,3,6,182231,Hamburg,1,1,0
+5187,msAngler,Regionalbau,fern,hinten,6,3,0,6,SkylineTV-LIVE-Stadt,1,2,0
+5188,oldTown5,Stadthaus,nah,links,6,3,6,31096,SkylineTV-LIVE-Stadt,1,3,0
+5189,oldTown5,Stadthaus,nah,rechts,6,3,6,32772,SkylineTV-LIVE-Stadt,1,3,0
+5190,shopFlowers@british,Laden,nah,rechts,6,3,6,19471,Perth (Schottland),1,6,0
+5191,oldTown3@british,Stadthaus,nah,vorn,6,3,0,42304,Perth (Schottland),1,4,0
+5192,shopIce@british,Laden,nah,links,6,3,6,36093,Perth (Schottland),1,4,0
+5193,shopKiosk@british,Laden,nah,vorn,6,3,0,51714,Perth (Schottland),1,3,0
+5194,shopHair@british-kai,Laden,nah,links,6,3,6,37397,Perth (Schottland),1,1,0
+5195,townHouse2@british-gross,Stadthaus,fern,links,6,3,0,1,London,1,3,0
+5196,shopCafe@british-gross,Laden,fern,rechts,6,3,0,11,London,1,4,0
+5197,shopToys@british-gross,Laden,fern,links,6,3,0,2,London,1,7,0
+5198,shopPizza@british-gross,Laden,fern,links,6,3,0,29,London,1,2,0
+5199,shopIce@british-gross,Laden,fern,rechts,6,3,0,15,London,1,3,0
+5200,shopCafe@british-gross-eckl,Laden,fern,hinten,6,3,0,17,London,1,3,0
+5201,shopElectro@british-gross,Laden,fern,links,6,3,0,17,London,1,2,0
+5202,shopBakery@british-gross-eckl,Laden,fern,hinten,6,3,0,17,London,1,1,0
+5203,shopPharmacy@british-gross-eckl,Laden,fern,hinten,6,3,0,15,London,1,1,0
+5204,shopIce@dutch,Laden,nah,links,6,3,6,20822,Dinxperlo,2,15,0
+5205,shopIce@dutch,Laden,nah,rechts,6,3,6,22993,Dinxperlo,2,15,0
+5206,shopBooks@dutch,Laden,nah,vorn,6,1,0,97889,Dinxperlo,2,12,0
+5207,shopBooks@dutch,Laden,nah,links,6,3,6,22133,Dinxperlo,2,12,0
+5208,townHouse2@dutch,Stadthaus,nah,links,6,3,6,40052,Dinxperlo,2,39,0
+5209,townHouse2@dutch,Stadthaus,nah,rechts,6,3,6,37985,Dinxperlo,2,39,0
+5210,townHouse1@dutch,Stadthaus,fern,vorn,6,2,2,18,Dinxperlo,2,41,0
+5211,townHouse1@dutch,Stadthaus,nah,links,6,3,6,42089,Dinxperlo,2,41,0
+5212,townHouse1@dutch,Stadthaus,nah,rechts,6,3,6,41525,Dinxperlo,2,41,0
+5213,townHouse3@dutch,Stadthaus,nah,rechts,6,3,6,35884,Dinxperlo,2,23,0
+5214,townHouse3@dutch,Stadthaus,nah,links,6,3,6,36109,Dinxperlo,2,23,0
+5215,shopKiosk@dutch,Laden,nah,vorn,6,1,0,85080,Dinxperlo,2,19,0
+5216,shopKiosk@dutch,Laden,nah,links,6,3,6,27721,Dinxperlo,2,19,0
+5217,shopKiosk@dutch,Laden,nah,rechts,6,3,6,27738,Dinxperlo,2,19,0
+5218,townHouse4@dutch,Stadthaus,nah,rechts,6,3,6,29971,Dinxperlo,2,24,0
+5219,shopHair@dutch,Laden,nah,rechts,6,3,6,23016,Dinxperlo,1,8,0
+5220,shopBakery@dutch,Laden,nah,links,6,3,6,22682,Dinxperlo,2,13,0
+5221,shopBakery@dutch,Laden,nah,vorn,6,1,0,104480,Dinxperlo,2,13,0
+5222,shopBakery@dutch,Laden,nah,rechts,6,3,6,32852,Dinxperlo,2,13,0
+5223,shopPharmacy@dutch-kai,Laden,nah,vorn,6,1,0,102479,Dinxperlo,1,2,0
+5224,shopPharmacy@dutch-kai,Laden,nah,links,6,3,6,21838,Dinxperlo,1,2,0
+5225,shopIce@dutch-platz,Laden,nah,rechts,6,3,6,34875,Dinxperlo,1,1,0
+5226,shopDriving@dutch,Laden,nah,rechts,6,3,6,31718,Arnhem,1,8,0
+5227,shopToys@dutch,Laden,nah,links,6,3,6,23305,Arnhem,1,5,0
+5228,townHouse1@nachkrieg,Stadthaus,fern,vorn,6,3,2,10,Arnhem,2,8,0
+5229,townHouse1@nachkrieg,Stadthaus,nah,rechts,6,3,6,37422,Arnhem,2,8,0
+5230,shopElectro@dutch,Laden,nah,vorn,6,1,0,122047,Arnhem,1,19,0
+5231,shopElectro@dutch,Laden,nah,links,6,3,6,38826,Arnhem,1,19,0
+5232,townHouse3@nachkrieg,Stadthaus,fern,vorn,6,3,4,11,Arnhem,2,7,0
+5233,shopVeg@dutch,Laden,nah,vorn,6,1,0,102296,Arnhem,1,6,0
+5234,shopVeg@dutch,Laden,nah,links,6,3,6,35100,Arnhem,1,6,0
+5235,shopTravel@nachkrieg,Laden,nah,rechts,6,3,6,33213,Arnhem,2,8,0
+5236,shopToys@nachkrieg,Laden,nah,rechts,6,3,6,23922,Arnhem,2,8,0
+5237,shopVeg@nachkrieg,Laden,nah,rechts,6,3,6,28553,Arnhem,2,4,0
+5238,shopDoner@nachkrieg,Laden,nah,links,6,3,6,26811,Arnhem,2,7,0
+5239,shopDoner@nachkrieg-kai,Laden,nah,links,6,3,6,42994,Arnhem,1,1,0
+5240,shopBank@nachkrieg,Laden,nah,vorn,6,3,2,139828,Arnhem,1,3,0
+5241,shopBank@dutch-gross-eckr,Laden,fern,links,6,3,0,14,Amsterdam,1,12,0
+5242,shopBakery@dutch-gross-eckr,Laden,fern,links,6,3,0,20,Amsterdam,1,9,0
+5243,shopTravel@dutch-gross,Laden,nah,vorn,6,3,0,182082,Amsterdam,1,16,0
+5244,shopCafe@dutch-gross,Laden,nah,vorn,6,3,0,171476,Amsterdam,1,18,0
+5245,shopCafe@dutch-gross-eckr,Laden,fern,links,6,3,0,16,Amsterdam,1,8,0
+5246,shopCafe@dutch-gross-eckr,Laden,nah,vorn,6,3,0,173863,Amsterdam,1,8,0
+5247,shopBakery@dutch-gross-eckl,Laden,fern,rechts,6,3,0,15,Amsterdam,1,7,0
+5248,shopCafe@dutch-gross-eckl,Laden,nah,vorn,6,3,0,146436,Amsterdam,1,5,0
+5249,shopBank@dutch-gross-eckl,Laden,nah,links,6,3,0,46257,Amsterdam,1,8,0
+5250,oldTown3@japanese,Stadthaus,nah,vorn,6,3,0,4494,Tokio,1,1,0
+5251,oldTown3@japanese,Stadthaus,nah,links,6,3,6,5996,Tokio,1,1,0
+5252,oldTown5@japanese,Stadthaus,nah,vorn,6,3,0,4937,Tokio,1,2,0
+5253,oldTown2@japanese,Stadthaus,nah,vorn,6,3,0,61179,Tokio,1,1,0
+5254,townHouse1@japanese,Stadthaus,nah,rechts,6,3,6,22401,Tokio,1,1,0
+5255,shopDoner@japanese-gross,Laden,nah,hinten,6,3,0,96,Tokio,2,9,0
+5256,shopBank@japanese-gross-eckl,Laden,nah,links,6,3,0,55119,Tokio,2,6,0
+5257,shopBank@japanese-gross-eckl,Laden,nah,rechts,6,3,0,21134,Tokio,2,6,0
+5258,shopTravel@japanese-gross,Laden,nah,vorn,6,3,0,158945,Tokio,2,11,0
+5259,shopTravel@japanese-gross,Laden,nah,rechts,6,3,0,41178,Tokio,2,11,0
+5260,shopCafe@japanese-gross,Laden,nah,vorn,6,3,0,161307,Tokio,2,12,0
+5261,shopBank@japanese-gross-eckr,Laden,fern,links,6,3,0,36,Osaka,1,2,0
+5262,shopBank@japanese-gross-eckr,Laden,nah,vorn,6,3,0,158908,Osaka,1,2,0
+5263,cottage3@med,Dorfhaus,fern,vorn,6,3,4,3,Èze,1,3,0
+5264,shopIce@med,Laden,nah,rechts,6,3,6,28567,Sirmione,2,14,0
+5265,oldTown2@med,Stadthaus,nah,rechts,6,3,6,31665,Sirmione,1,7,0
+5266,oldTown1@med,Stadthaus,nah,links,6,3,6,19205,Sirmione,1,6,0
+5267,townHouse3@med,Stadthaus,nah,links,6,3,6,24065,Sirmione,2,29,0
+5268,townHouse3@med,Stadthaus,nah,rechts,6,3,6,25721,Sirmione,2,29,0
+5269,shopBakery@med,Laden,fern,rechts,6,3,0,121,Sirmione,2,18,0
+5270,shopPharmacy@med,Laden,nah,links,6,3,6,13457,Sirmione,2,13,0
+5271,townHouse1@med,Stadthaus,nah,rechts,6,3,6,28881,Sirmione,2,26,0
+5272,townHouse1@med,Stadthaus,nah,links,6,3,6,31699,Sirmione,2,26,0
+5273,townHouse4@med,Stadthaus,nah,links,6,3,6,25142,Sirmione,2,17,0
+5274,townHouse4@med,Stadthaus,nah,rechts,6,3,6,17135,Sirmione,2,17,0
+5275,shopKiosk@med,Laden,nah,links,6,3,6,27316,Sirmione,2,24,0
+5276,townHouse4@med-kai,Stadthaus,nah,links,6,3,6,23980,Sirmione,1,1,0
+5277,oldTown1@med-platz,Stadthaus,nah,rechts,6,3,6,23667,Sirmione,1,1,0
+5278,shopVeg@med,Laden,nah,rechts,6,3,6,24252,Arles,1,9,0
+5279,shopToys@med,Laden,nah,links,6,3,6,27460,Arles,1,13,0
+5280,shopToys@med,Laden,nah,rechts,6,3,6,26664,Arles,1,13,0
+5281,shopBooks@med-platz,Laden,nah,rechts,6,3,6,33439,Arles,1,1,0
+5282,shopDoner@med,Laden,nah,rechts,6,3,6,25514,Arles,1,5,0
+5283,shopBank@med-gross,Laden,fern,links,6,3,0,7,Barcelona,1,8,0
+5284,shopToys@med-gross,Laden,nah,rechts,6,3,0,41958,Barcelona,1,7,0
+5285,cottage3@nordic,Dorfhaus,nah,vorn,6,3,2,29239,Hellesylt,1,2,0
+5286,cottage1@nordic,Dorfhaus,nah,vorn,6,3,2,34958,Hellesylt,2,17,0
+5287,cottage1@nordic,Dorfhaus,nah,rechts,6,1,0,15458,Hellesylt,2,17,0
+5288,townHouse1@nordic,Stadthaus,fern,rechts,6,1,0,22,Hirtshals,3,31,0
+5289,townHouse1@nordic,Stadthaus,nah,links,6,3,6,29103,Hirtshals,3,31,0
+5290,townHouse1@nordic,Stadthaus,nah,rechts,6,3,6,27936,Hirtshals,3,31,0
+5291,townHouse3@nordic,Stadthaus,fern,vorn,6,3,4,9,Hirtshals,2,18,0
+5292,townHouse3@nordic,Stadthaus,nah,links,6,3,6,32750,Hirtshals,2,18,0
+5293,townHouse2@nordic,Stadthaus,fern,links,6,1,0,153,Hirtshals,2,29,0
+5294,townHouse2@nordic,Stadthaus,nah,links,6,3,6,38999,Hirtshals,2,29,0
+5295,townHouse2@nordic,Stadthaus,nah,rechts,6,3,6,33302,Hirtshals,2,29,0
+5296,shopKiosk@nordic-platz,Laden,nah,rechts,6,3,6,21129,Hirtshals,1,1,0
+5297,shopBooks@nordic,Laden,nah,rechts,6,3,6,43335,Hirtshals,3,17,0
+5298,shopBooks@nordic,Laden,nah,links,6,3,6,34750,Hirtshals,3,17,0
+5299,shopPharmacy@nordic,Laden,fern,links,6,3,0,136,Hirtshals,2,20,0
+5300,shopPharmacy@nordic,Laden,nah,rechts,6,3,6,34394,Hirtshals,2,20,0
+5301,shopPharmacy@nordic,Laden,nah,links,6,3,6,30814,Hirtshals,2,20,0
+5302,shopHair@nordic,Laden,nah,rechts,6,3,6,37253,Hirtshals,1,4,0
+5303,oldTown3@nordic,Stadthaus,nah,vorn,6,3,0,58355,Hirtshals,1,5,0
+5304,oldTown1@nordic,Stadthaus,nah,rechts,6,3,6,25764,Hirtshals,2,6,0
+5305,shopBakery@nordic,Laden,nah,rechts,6,3,6,38055,Hirtshals,3,11,0
+5306,shopKiosk@nordic,Laden,fern,links,6,3,0,104,Hirtshals,2,17,0
+5307,shopKiosk@nordic,Laden,nah,links,6,3,6,23241,Hirtshals,2,17,0
+5308,shopFlowers@nordic,Laden,nah,vorn,6,3,0,56409,Hirtshals,1,10,0
+5309,oldTown1@nordic-platz,Stadthaus,nah,rechts,6,3,6,26089,Hirtshals,1,1,0
+5310,oldTown2@nordic-kai,Stadthaus,nah,links,6,3,6,33954,Hirtshals,1,1,0
+5311,townHouse4@nordic,Stadthaus,nah,links,6,3,6,24413,Hirtshals,2,14,0
+5312,townHouse4@nordic,Stadthaus,nah,rechts,6,3,6,21802,Hirtshals,2,14,0
+5313,oldTown3@nordic-platz,Stadthaus,nah,rechts,6,3,6,37623,Hirtshals,1,1,0
+5314,shopCafe@nordic,Laden,nah,vorn,6,3,0,87207,Hirtshals,2,10,0
+5315,polarkreis,Wahrzeichen,nah,vorn,6,3,4,1916,Rovaniemi,1,2,0
+5316,polarkreis,Wahrzeichen,nah,rechts,6,3,0,915,Rovaniemi,1,2,0
+5317,shopDriving@nordic,Laden,nah,links,6,3,6,29428,Rovaniemi,1,12,0
+5318,shopElectro@nordic,Laden,nah,rechts,6,3,6,42192,Rovaniemi,1,8,0
+5319,oldTown4@nachkrieg,Stadthaus,nah,vorn,6,3,0,98517,Rovaniemi,1,4,0
+5320,shopBank@nordic,Laden,nah,vorn,6,3,2,123581,Rovaniemi,1,7,0
+5321,shopPizza@nordic,Laden,nah,rechts,6,3,6,41285,Rovaniemi,1,10,0
+5322,shopPizza@nordic,Laden,nah,links,6,3,6,33430,Rovaniemi,1,10,0
+5323,shopDoner@nordic,Laden,nah,vorn,6,3,0,80966,Rovaniemi,1,6,0
+5324,shopVeg@nordic,Laden,nah,rechts,6,3,6,33898,Rovaniemi,1,6,0
+5325,oldTown5@nordic,Stadthaus,nah,rechts,6,3,6,30344,Rovaniemi,2,5,0
+5326,shopToys@nordic-kai,Laden,nah,links,6,3,6,31184,Rovaniemi,1,1,0
+5327,shopBank@nordic-gross,Laden,nah,vorn,6,3,4,168087,Stockholm,1,5,0
+5328,shopCafe@nordic-gross,Laden,fern,links,6,3,0,16,Stockholm,1,6,0
+5329,shopBooks@nordic-kai,Laden,nah,links,6,3,6,35512,Stockholm,1,2,0
+5330,shopPharmacy@nordic-gross-eckl,Laden,fern,rechts,6,3,0,8,Stockholm,1,5,0
+5331,shopBank@nordic-gross-eckr,Laden,nah,rechts,6,3,0,50945,Stockholm,1,4,0
+5332,shopTravel@nordic-gross,Laden,fern,links,6,3,2,14,Stockholm,1,7,0
+5333,shopBakery@nordic-gross-eckr,Laden,fern,hinten,6,3,0,1,Stockholm,1,3,0
+5334,shopBank@nordic-gross-eckl,Laden,nah,links,6,3,0,45503,Stockholm,1,5,0
+5335,shopBakery@nordic-gross-eckl,Laden,nah,vorn,6,3,4,103783,Stockholm,1,1,0
+5336,timberHouse2@fachwerk,Dorfhaus,nah,vorn,5,3,3,128122,St. Goar,2,10,0
+5337,oldTown2,Stadthaus,nah,vorn,5,3,1,89307,Erlensee,1,3,0
+5338,oldTown1@laube,Stadthaus,nah,vorn,5,3,1,47261,Innsbruck,1,5,0
+5339,platz-St. Goar,Wahrzeichen,nah,vorn,4,2,4,24667,St. Goar,1,2,0
+5340,timberHouse1@fachwerk,Dorfhaus,nah,vorn,4,2,2,92222,St. Goar,4,24,0
+5341,cottage2@schiefer,Dorfhaus,nah,vorn,4,2,0,56801,St. Goar,1,3,0
+5342,cottage1@fachwerk,Dorfhaus,nah,vorn,4,2,2,81075,St. Goar,4,23,0
+5343,timberHouse1,Dorfhaus,nah,vorn,4,2,2,91382,Erlensee,2,9,0
+5344,oldTown1-platz,Stadthaus,fern,rechts,4,2,2,82,Erlensee,1,1,0
+5345,shopFlowers,Laden,nah,vorn,4,2,0,60738,Erlensee,1,2,0
+5346,oldTown3,Stadthaus,nah,vorn,4,2,0,68334,Erlensee,1,8,0
+5347,shopIce@fachwerk,Laden,nah,vorn,4,2,0,100235,Erlensee,4,16,0
+5348,townHouse4,Stadthaus,nah,vorn,4,2,0,60525,Erlensee,2,6,0
+5349,shopIce,Laden,nah,vorn,4,2,0,95227,Erlensee,1,3,0
+5350,shopDoner@fachwerk,Laden,nah,vorn,4,2,0,99257,Fulda,1,2,0
+5351,townHouse3@barock,Stadthaus,fern,vorn,4,2,4,10,Fulda,4,26,0
+5352,apartment,Großstadt,fern,links,4,2,4,260,Fulda,10,114,0
+5353,cinema,Stadthaus,nah,links,4,1,4,35210,Fulda,10,82,0
+5354,cinema,Stadthaus,nah,rechts,4,1,4,36225,Fulda,10,82,0
+5355,oldTown5@fachwerk,Stadthaus,nah,vorn,4,3,2,84480,Fulda,2,5,0
+5356,shopBank@barock,Laden,nah,vorn,4,2,2,134961,Fulda,3,10,0
+5357,shopIce@barock,Laden,nah,vorn,4,2,0,87745,Fulda,3,13,0
+5358,shopBank@brick-gross,Laden,fern,links,4,2,0,49,Hannover,3,19,0
+5359,shopPizza@nachkrieg-gross,Laden,fern,rechts,4,2,0,80,Hannover,4,19,0
+5360,shopPizza@nachkrieg-gross,Laden,nah,vorn,4,2,0,183879,Hannover,4,19,0
+5361,shopIce@gruenderzeit-kai,Laden,nah,vorn,4,2,0,93180,Hannover,2,2,0
+5362,shopBank@brick-gross-eckr,Laden,fern,rechts,4,2,0,411,Hannover,3,7,0
+5363,shopBank@nachkrieg-gross,Laden,nah,rechts,4,2,0,52259,Hannover,5,31,0
+5364,shopElectro@brick-gross,Laden,nah,vorn,4,1,0,191259,Hannover,3,11,0
+5365,shopCafe@brick-gross,Laden,fern,links,4,2,0,9,Hannover,3,15,0
+5366,shopIce@nachkrieg-gross,Laden,fern,rechts,4,2,0,16,Hannover,5,24,0
+5367,shopIce@nachkrieg-gross,Laden,nah,vorn,4,2,0,196478,Hannover,5,24,0
+5368,shopToys@gruenderzeit-gross,Laden,nah,vorn,4,2,0,174905,Hannover,8,42,0
+5369,shopToys@gruenderzeit-gross,Laden,nah,hinten,4,2,0,57,Hannover,8,42,0
+5370,shopDoner@brick-gross,Laden,nah,vorn,4,2,4,167531,Hannover,3,11,0
+5371,shopPharmacy@brick-gross,Laden,fern,rechts,4,2,0,83,Hannover,3,20,0
+5372,hotel@modern-gross,Großstadt,fern,rechts,4,2,0,77,Hannover,14,22,0
+5373,hotel@modern-gross,Großstadt,nah,rechts,4,2,0,16110,Hannover,14,22,0
+5374,shopBank@nachkrieg-gross-eckr,Laden,nah,rechts,4,2,0,53625,Hannover,3,9,0
+5375,hochScheibe,Großstadt,nah,vorn,4,2,0,193392,Hannover,10,24,0
+5376,shopPharmacy@gruenderzeit-gross-eckl,Laden,nah,links,4,2,0,49092,Hannover,5,19,0
+5377,shopPharmacy@gruenderzeit-gross-eckr,Laden,nah,vorn,4,2,2,177835,Hannover,7,18,0
+5378,shopPharmacy@gruenderzeit-gross-eckr,Laden,nah,rechts,4,2,0,50156,Hannover,7,18,0
+5379,shopPharmacy@gruenderzeit-gross,Laden,nah,vorn,4,2,0,178446,Hannover,8,21,0
+5380,shopToys@brick-gross,Laden,nah,vorn,4,2,0,194420,Hannover,3,16,0
+5381,shopBank@gruenderzeit-gross-eckl,Laden,fern,rechts,4,2,0,18,Hannover,8,28,0
+5382,office@modern-gross-eckr,Großstadt,fern,links,4,2,0,68,Hannover,14,31,0
+5383,office@modern-gross-eckr,Großstadt,fern,rechts,4,2,2,562,Hannover,14,31,0
+5384,shopBakery@gruenderzeit-gross-eckr,Laden,nah,vorn,4,2,2,155056,Hannover,6,13,0
+5385,hotel@neubau-gross,Großstadt,fern,links,4,2,0,110,Hannover,14,32,0
+5386,shopCafe@gruenderzeit-gross-eckl,Laden,fern,rechts,4,2,0,20,Hannover,5,24,0
+5387,shopCafe@gruenderzeit-gross-eckl,Laden,fern,links,4,2,0,295,Hannover,5,24,0
+5388,shopTravel@gruenderzeit-gross,Laden,fern,links,4,2,0,32,Hannover,7,33,0
+5389,shopIce@gruenderzeit-gross,Laden,nah,vorn,4,2,0,163385,Hannover,8,45,0
+5390,deptStore@neubau-gross,Großstadt,fern,links,4,2,0,47,Hannover,9,10,0
+5391,shopDoner@gruenderzeit-gross,Laden,nah,hinten,4,2,0,57,Hannover,8,56,0
+5392,shopPharmacy@nachkrieg-gross-eckl,Laden,fern,links,4,2,0,412,Hannover,4,6,0
+5393,shopBakery@gruenderzeit-gross,Laden,nah,vorn,4,1,0,161469,Leipzig,7,53,0
+5394,shopTravel@barock-gross,Laden,fern,rechts,4,2,0,22,Leipzig,2,11,0
+5395,shopIce@barock-gross,Laden,fern,links,4,2,0,75,Leipzig,2,17,0
+5396,shopIce@barock-gross,Laden,fern,rechts,4,2,0,49,Leipzig,2,17,0
+5397,shopIce@barock-gross,Laden,nah,links,4,2,2,47861,Leipzig,2,17,0
+5398,shopIce@barock-gross,Laden,nah,rechts,4,2,2,45255,Leipzig,2,17,0
+5399,shopPizza@barock-gross,Laden,nah,vorn,4,1,0,163876,Leipzig,2,9,0
+5400,shopDoner@barock-gross,Laden,fern,links,4,2,0,23,Leipzig,2,10,0
+5401,shopToys@barock-gross,Laden,fern,rechts,4,2,0,13,Leipzig,2,9,0
+5402,shopToys@barock-gross,Laden,nah,vorn,4,2,0,180536,Leipzig,2,9,0
+5403,shopPharmacy@barock-gross-eckr,Laden,fern,links,4,2,0,26,Leipzig,2,6,0
+5404,hochSchraeg,Großstadt,nah,links,4,2,0,42201,Leipzig,6,21,0
+5405,hochSchraeg,Großstadt,nah,rechts,4,2,0,50794,Leipzig,6,21,0
+5406,hochSchraeg,Großstadt,nah,vorn,4,2,0,183697,Leipzig,6,21,0
+5407,shopBakery@barock,Laden,fern,vorn,4,2,4,11,Leipzig,5,14,0
+5408,shopIce@gruenderzeit,Laden,fern,vorn,4,2,4,12,Wiesbaden,5,22,0
+5409,shopIce@gruenderzeit,Laden,nah,vorn,4,2,0,99348,Wiesbaden,5,22,0
+5410,shopVeg@gruenderzeit,Laden,fern,vorn,4,2,2,12,Wiesbaden,3,20,0
+5411,shopPharmacy@gruenderzeit,Laden,fern,vorn,4,2,2,12,Wiesbaden,3,12,0
+5412,townHouse4@sandstein,Stadthaus,nah,vorn,4,2,0,68625,Mainz,1,17,0
+5413,townHouse1@sandstein,Stadthaus,fern,links,4,2,0,27,Mainz,1,15,0
+5414,shopKiosk@sandstein,Laden,nah,vorn,4,2,0,59804,Mainz,1,8,0
+5415,shopDoner@sandstein,Laden,nah,vorn,4,2,0,90138,Mainz,1,5,0
+5416,shopDriving@sandstein,Laden,nah,vorn,4,2,0,80109,Mainz,1,2,0
+5417,shopToys@sandstein,Laden,nah,vorn,4,2,0,74923,Mainz,1,8,0
+5418,shopBank@sandstein-kai,Laden,nah,vorn,4,2,0,116320,Mainz,1,1,0
+5419,oldTown1@sandstein-kai,Stadthaus,nah,vorn,4,2,0,63024,Mainz,1,1,0
+5420,oldTown1@sandstein,Stadthaus,nah,vorn,4,2,0,64038,Mainz,1,4,0
+5421,oldTown1@barock,Stadthaus,fern,vorn,4,2,4,9,Mainz,4,8,0
+5422,oldTown3@sandstein-kai,Stadthaus,nah,vorn,4,2,0,59245,Mannheim,1,1,0
+5423,oldTown2@gruenderzeit-kai,Stadthaus,nah,vorn,4,2,0,85201,Mannheim,1,1,0
+5424,hochBunt,Großstadt,nah,vorn,4,2,0,173123,Mannheim,4,9,0
+5425,shopBakery@nachkrieg-gross-stufe,Laden,nah,links,4,2,0,15093,Mannheim,2,3,0
+5426,oldTown2@nachkrieg-kai,Stadthaus,nah,vorn,4,2,0,87912,Mannheim,1,1,0
+5427,shopIce@sandstein-gross,Laden,nah,rechts,4,2,0,13440,Mannheim,1,1,0
+5428,hochRund,Großstadt,nah,links,4,2,0,49622,München,6,19,0
+5429,hochRund,Großstadt,nah,rechts,4,2,0,50006,München,6,19,0
+5430,shopElectro@schiefer,Laden,nah,vorn,4,2,0,101260,Koblenz,1,5,0
+5431,shopIce@schiefer,Laden,nah,vorn,4,2,0,72580,Koblenz,1,5,0
+5432,townHouse2@schiefer,Stadthaus,nah,vorn,4,2,0,113794,Koblenz,1,4,0
+5433,townHouse1@schiefer,Stadthaus,nah,vorn,4,2,0,71560,Koblenz,1,6,0
+5434,cinema-platz,Stadthaus,nah,rechts,4,1,4,26031,Koblenz,2,2,0
+5435,oldTown1@schiefer,Stadthaus,nah,vorn,4,2,0,55649,Koblenz,1,1,0
+5436,maypole,Dorfhaus,fern,hinten,4,2,0,3,Schwangau,1,2,0
+5437,cottage2@alpine,Dorfhaus,fern,links,4,2,4,47,Schwangau,2,27,0
+5438,townHouse1@alpine,Stadthaus,fern,vorn,4,2,4,8,Berchtesgaden,1,21,0
+5439,townHouse2@alpine,Stadthaus,fern,vorn,4,2,0,12,Berchtesgaden,1,12,0
+5440,townHouse2@alpine,Stadthaus,nah,vorn,4,3,2,111897,Berchtesgaden,1,12,0
+5441,shopKiosk@alpine-kai,Laden,nah,vorn,4,2,0,47872,Berchtesgaden,1,1,0
+5442,goldenesDachl,Wahrzeichen,nah,vorn,4,2,0,29896,Innsbruck,1,2,0
+5443,townHouse2@laube,Stadthaus,fern,rechts,4,2,0,148,Innsbruck,2,19,0
+5444,shopIce@laube,Laden,nah,vorn,4,2,0,68966,Innsbruck,2,14,0
+5445,townHouse4@laube,Stadthaus,nah,vorn,4,2,0,53477,Innsbruck,2,13,0
+5446,oldTown5@laube,Stadthaus,nah,rechts,4,2,0,22082,Innsbruck,2,13,0
+5447,oldTown3@barock,Stadthaus,nah,vorn,4,2,0,59296,Innsbruck,1,3,0
+5448,oldTown3@laube,Stadthaus,nah,links,4,2,0,24808,Innsbruck,1,5,0
+5449,grossmuenster,Wahrzeichen,fern,hinten,4,1,0,5,Zürich,1,2,0
+5450,shopBakery@haussmann-gross,Laden,fern,rechts,4,2,0,6,Zürich,2,19,0
+5451,shopIce@haussmann-gross,Laden,fern,links,4,2,0,32,Zürich,2,20,0
+5452,shopCafe@haussmann-gross,Laden,fern,links,4,2,0,25,Zürich,3,24,0
+5453,shopCafe@haussmann-gross,Laden,fern,rechts,4,2,0,39,Zürich,3,24,0
+5454,townHouse2@haussmann-gross,Stadthaus,fern,rechts,4,2,0,13,Zürich,3,9,0
+5455,shopDoner@altstadt-gross,Laden,nah,vorn,4,1,0,167463,Zürich,2,13,0
+5456,shopElectro@haussmann-gross,Laden,fern,links,4,2,0,6,Zürich,3,35,0
+5457,townHouse1@gruenderzeit-kai,Stadthaus,nah,vorn,4,2,0,77583,Zürich,1,1,0
+5458,shopBank@haussmann-gross-eckl,Laden,fern,hinten,4,2,0,19,Zürich,3,9,0
+5459,shopPharmacy@haussmann-gross-eckr,Laden,fern,hinten,4,2,0,20,Zürich,3,9,0
+5460,shopBank@haussmann-gross-eckr,Laden,fern,hinten,4,2,0,15,Zürich,2,11,0
+5461,shopDoner@haussmann-gross,Laden,nah,links,4,2,0,20698,Zürich,3,37,0
+5462,shopCafe@haussmann-gross-eckl,Laden,fern,hinten,4,2,0,10,Zürich,3,10,0
+5463,shopPharmacy@haussmann-gross,Laden,fern,links,4,2,0,3,Zürich,3,8,0
+5464,shopPizza@haussmann-gross,Laden,fern,rechts,4,2,0,5,Zürich,2,15,0
+5465,shopTravel@altstadt-gross,Laden,fern,links,4,2,0,12,Zürich,2,5,0
+5466,shopCafe@haussmann-gross-eckr,Laden,fern,hinten,4,2,0,19,Zürich,3,8,0
+5467,shopElectro@altstadt-gross,Laden,fern,links,4,2,0,18,Zürich,2,13,0
+5468,shopElectro@altstadt-gross,Laden,fern,rechts,4,2,0,15,Zürich,2,13,0
+5469,shopElectro@altstadt-gross,Laden,nah,vorn,4,1,0,188452,Zürich,2,13,0
+5470,shopPharmacy@haussmann-gross-eckl,Laden,fern,hinten,4,2,0,7,Zürich,3,6,0
+5471,platz-Volente (Texas),Wahrzeichen,fern,hinten,4,1,0,1,Volente (Texas),1,2,0
+5472,texasFarm,Wahrzeichen,fern,links,4,2,0,49,Volente (Texas),1,2,0
+5473,texasFarm,Wahrzeichen,fern,hinten,4,1,0,3,Volente (Texas),1,2,0
+5474,shopBakery@american,Laden,fern,links,4,2,0,33,Key West,3,17,0
+5475,shopIce@american,Laden,nah,vorn,4,2,0,92384,Key West,3,11,0
+5476,shopHair@american,Laden,nah,rechts,4,2,0,20237,Key West,1,4,0
+5477,shopKiosk@american,Laden,fern,rechts,4,2,0,89,Key West,2,17,0
+5478,oldTown3@american-kai,Stadthaus,nah,vorn,4,2,0,37593,Key West,1,1,0
+5479,shopBank@american,Laden,nah,vorn,4,2,2,126009,Santa Monica,1,9,0
+5480,shopDriving@american,Laden,fern,vorn,4,2,4,10,Santa Monica,1,11,0
+5481,shopElectro@kolonial,Laden,fern,vorn,4,2,2,8,Santa Monica,1,5,0
+5482,shopBank@kolonial,Laden,nah,vorn,4,2,2,107295,Santa Monica,1,2,0
+5483,shopDoner@american-gross,Laden,fern,hinten,4,2,0,3,Miami,2,18,0
+5484,shopDoner@american-gross,Laden,nah,hinten,4,2,0,127,Miami,2,18,0
+5485,shopBank@kolonial-gross-eckr,Laden,fern,hinten,4,2,0,21,Miami,1,5,0
+5486,shopToys@kolonial-gross,Laden,nah,vorn,4,2,0,168052,Miami,1,8,0
+5487,shopIce@american-gross,Laden,nah,vorn,4,2,0,186170,Miami,2,16,0
+5488,shopIce@american-gross,Laden,nah,hinten,4,2,0,119,Miami,2,16,0
+5489,shopPharmacy@kolonial-gross-eckr,Laden,fern,links,4,2,0,20,Miami,1,4,0
+5490,shopTravel@kolonial-gross,Laden,fern,rechts,4,2,0,5,Miami,1,7,0
+5491,shopPharmacy@american-gross-eckl,Laden,nah,vorn,4,2,0,174796,Miami,2,8,0
+5492,townHouse2@american-gross,Stadthaus,fern,hinten,4,2,0,4,Miami,2,9,0
+5493,townHouse2@american-gross,Stadthaus,fern,rechts,4,2,0,204,Miami,2,9,0
+5494,townHouse2@american-gross,Stadthaus,nah,vorn,4,2,4,175847,Miami,2,9,0
+5495,shopToys@american-gross,Laden,fern,hinten,4,2,0,3,Miami,2,6,0
+5496,shopCafe@american-gross,Laden,fern,rechts,4,2,0,103,Miami,2,7,0
+5497,shopBank@american-gross,Laden,nah,links,4,2,0,39571,New York City,1,14,0
+5498,shopBank@american-gross,Laden,nah,rechts,4,2,0,18237,New York City,1,14,0
+5499,hochBank,Großstadt,nah,vorn,4,2,0,191273,New York City,2,8,0
+5500,shopBank@american-gross-eckr,Laden,fern,links,4,2,0,35,New York City,1,6,0
+5501,shopBank@american-gross-eckr,Laden,nah,rechts,4,2,0,53482,New York City,1,6,0
+5502,hochKupfer,Großstadt,nah,rechts,4,2,4,43570,New York City,1,4,0
+5503,hochStahl,Großstadt,nah,links,4,2,0,43967,New York City,4,10,0
+5504,hochStahl,Großstadt,nah,rechts,4,2,0,39643,New York City,4,10,0
+5505,shopPizza@american-gross,Laden,fern,links,4,2,0,51,New York City,1,2,0
+5506,shopPizza@american-gross,Laden,nah,vorn,4,2,0,188766,New York City,1,2,0
+5507,platz-Büsum,Wahrzeichen,fern,hinten,4,1,0,1,Büsum,1,2,0
+5508,timberHouse1@brick,Dorfhaus,nah,vorn,4,2,2,91456,Büsum,2,17,0
+5509,timberHouse1@baeder,Dorfhaus,nah,links,4,2,0,9777,Büsum,1,4,0
+5510,cottage1@brick,Dorfhaus,fern,links,4,2,4,25,Büsum,2,13,0
+5511,cottage1@brick,Dorfhaus,nah,rechts,4,2,4,6315,Büsum,2,13,0
+5512,cottage3@brick,Dorfhaus,nah,links,4,2,4,6452,Büsum,1,6,0
+5513,cottage1@baeder,Dorfhaus,nah,links,4,2,0,9916,Büsum,1,3,0
+5514,townHouse1@brick,Stadthaus,fern,links,4,2,0,93,Buxtehude,3,15,0
+5515,oldTown3@brick,Stadthaus,nah,vorn,4,2,0,32344,Buxtehude,2,2,0
+5516,shopElectro@brick,Laden,fern,rechts,4,2,0,137,Lübeck,1,10,0
+5517,containerCrane,Wahrzeichen,fern,links,4,2,0,559,Bremen,2,5,0
+5518,containerCrane,Wahrzeichen,nah,links,4,2,0,7863,Bremen,2,5,0
+5519,containerCrane,Wahrzeichen,nah,rechts,4,2,0,6901,Bremen,2,5,0
+5520,shopTravel@brick-gross,Laden,fern,links,4,2,0,32,Bremen,2,4,0
+5521,shopBank@altstadt-gross-eckl,Laden,fern,hinten,4,2,0,18,Bremen,1,3,0
+5522,shopBakery@brick-gross-eckr,Laden,nah,rechts,4,2,2,58122,Bremen,2,2,0
+5523,uferElbe2-frei,Stadthaus,fern,vorn,4,2,4,41923,Hamburg,1,6,6
+5524,shopElectro@nachkrieg-gross-stufe,Laden,nah,links,4,2,0,9403,Hamburg,1,1,0
+5525,msAngler,Regionalbau,nah,rechts,4,2,0,8812,SkylineTV-LIVE-Stadt,1,2,0
+5526,msBuden,Regionalbau,nah,links,4,2,0,5407,SkylineTV-LIVE-Stadt,1,2,0
+5527,msBuden,Regionalbau,nah,hinten,4,2,0,96,SkylineTV-LIVE-Stadt,1,2,0
+5528,msBuch,Regionalbau,nah,vorn,4,2,0,77331,SkylineTV-LIVE-Stadt,1,2,0
+5529,msAnbau,Regionalbau,nah,vorn,4,2,0,24315,SkylineTV-LIVE-Stadt,1,2,0
+5530,townHouse2@fachwerk-platz,Stadthaus,nah,vorn,4,3,2,110896,SkylineTV-LIVE-Stadt,1,1,0
+5531,shopBakery@british,Laden,nah,vorn,4,2,0,79315,Perth (Schottland),1,2,0
+5532,shopIce@british,Laden,nah,vorn,4,2,0,74413,Perth (Schottland),1,4,0
+5533,townHouse3@british,Stadthaus,nah,vorn,4,2,2,52870,Perth (Schottland),1,8,0
+5534,cottage2@british,Dorfhaus,nah,vorn,4,2,0,57997,Perth (Schottland),1,6,0
+5535,timberHouse1@british,Dorfhaus,nah,rechts,4,2,4,27456,Perth (Schottland),1,5,0
+5536,timberHouse1@british,Dorfhaus,nah,vorn,4,2,0,64345,Perth (Schottland),1,5,0
+5537,oldTown3@british-platz,Stadthaus,nah,vorn,4,2,0,42591,Perth (Schottland),1,1,0
+5538,oldTown2@british,Stadthaus,nah,vorn,4,2,2,65041,Perth (Schottland),1,2,0
+5539,oldTown1@british,Stadthaus,nah,vorn,4,2,0,45244,Perth (Schottland),1,4,0
+5540,shopDoner@british-gross,Laden,fern,links,4,2,0,14,London,1,9,0
+5541,shopDoner@british-gross,Laden,nah,rechts,4,2,0,39862,London,1,9,0
+5542,shopToys@british-gross,Laden,fern,rechts,4,2,0,22,London,1,7,0
+5543,shopIce@british-gross,Laden,fern,links,4,2,0,42,London,1,3,0
+5544,timberHouse1@dutch,Dorfhaus,nah,rechts,4,2,4,19248,Dinxperlo,1,13,0
+5545,shopKiosk@dutch,Laden,fern,rechts,4,2,0,113,Dinxperlo,2,19,0
+5546,shopElectro@dutch,Laden,fern,vorn,4,1,0,18,Arnhem,1,19,0
+5547,shopBooks@nachkrieg,Laden,fern,rechts,4,2,0,5,Arnhem,2,6,0
+5548,shopPharmacy@nachkrieg,Laden,nah,vorn,4,2,0,104919,Arnhem,2,5,0
+5549,townHouse2@dutch-gross,Stadthaus,fern,links,4,2,0,19,Amsterdam,1,5,0
+5550,shopBakery@dutch-gross,Laden,fern,links,4,2,0,17,Amsterdam,1,17,0
+5551,shopToys@dutch-gross,Laden,fern,links,4,2,0,20,Amsterdam,1,26,0
+5552,shopToys@dutch-gross,Laden,fern,rechts,4,2,0,21,Amsterdam,1,26,0
+5553,shopToys@dutch-gross,Laden,nah,vorn,4,2,0,182596,Amsterdam,1,26,0
+5554,shopPizza@dutch-gross,Laden,fern,links,4,2,0,22,Amsterdam,1,10,0
+5555,shopCafe@dutch-gross,Laden,fern,links,4,2,0,24,Amsterdam,1,18,0
+5556,shopIce@dutch-gross,Laden,nah,vorn,4,2,0,173437,Amsterdam,1,6,0
+5557,shopIce@japanese-gross,Laden,nah,vorn,4,2,0,167059,Tokio,2,15,0
+5558,tokioTurm,Wahrzeichen,fern,links,4,2,0,1687,Tokio,1,1,0
+5559,shopIce@japanese,Laden,nah,vorn,4,2,0,69115,Tokio,1,2,0
+5560,oldTown1@japanese,Stadthaus,nah,vorn,4,2,0,45266,Tokio,1,3,0
+5561,shopBakery@japanese,Laden,nah,vorn,4,2,0,6953,Tokio,1,1,0
+5562,shopPharmacy@japanese-gross-eckr,Laden,fern,rechts,4,2,4,409,Tokio,2,8,0
+5563,hochTokio,Großstadt,nah,links,4,2,4,36316,Tokio,2,9,0
+5564,hochTokio,Großstadt,nah,rechts,4,2,4,42444,Tokio,2,9,0
+5565,hochTokio,Großstadt,nah,vorn,4,2,0,187839,Tokio,2,9,0
+5566,shopBank@japanese-gross-eckl,Laden,fern,rechts,4,2,0,49,Tokio,2,6,0
+5567,shopTravel@japanese-gross,Laden,fern,links,4,2,0,46,Tokio,2,11,0
+5568,shopBank@japanese-gross,Laden,fern,links,4,2,0,77,Tokio,2,9,0
+5569,shopBank@japanese-gross,Laden,nah,rechts,4,2,0,24037,Tokio,2,9,0
+5570,timberHouse2@med,Dorfhaus,nah,links,4,2,4,18359,Èze,1,12,0
+5571,cottage2@med,Dorfhaus,fern,rechts,4,2,4,60,Èze,2,19,0
+5572,cottage2@med,Dorfhaus,fern,links,4,2,4,55,Èze,2,19,0
+5573,shopHair@med,Laden,nah,rechts,4,2,0,13715,Sirmione,1,4,0
+5574,townHouse3@med,Stadthaus,fern,rechts,4,2,0,106,Sirmione,2,29,0
+5575,townHouse3@med,Stadthaus,fern,links,4,2,0,108,Sirmione,2,29,0
+5576,platz-Arles,Wahrzeichen,nah,vorn,4,2,2,17308,Arles,1,2,0
+5577,shopToys@med,Laden,fern,vorn,4,2,4,7,Arles,1,13,0
+5578,shopBank@med-gross,Laden,nah,vorn,4,2,0,189906,Barcelona,1,8,0
+5579,shopPizza@med-gross,Laden,nah,vorn,4,2,0,162754,Barcelona,1,2,0
+5580,shopBakery@med-gross-eckr,Laden,fern,hinten,4,2,0,1,Barcelona,1,1,0
+5581,shopBakery@med-gross-eckr,Laden,nah,rechts,4,2,0,42865,Barcelona,1,1,0
+5582,shopToys@med-gross,Laden,nah,vorn,4,2,0,160171,Barcelona,1,7,0
+5583,shopBakery@med-gross-eckl,Laden,fern,hinten,4,2,0,19,Barcelona,1,3,0
+5584,shopBakery@med-gross-eckl,Laden,nah,links,4,2,0,47851,Barcelona,1,3,0
+5585,shopPharmacy@med-gross-eckr,Laden,fern,hinten,4,2,0,17,Barcelona,1,2,0
+5586,shopPharmacy@med-gross-eckr,Laden,nah,vorn,4,2,0,155427,Barcelona,1,2,0
+5587,shopBank@med-gross-eckl,Laden,fern,hinten,4,2,0,20,Barcelona,1,4,0
+5588,platz-Hellesylt,Wahrzeichen,nah,vorn,4,2,4,26139,Hellesylt,1,2,0
+5589,townHouse1@nordic,Stadthaus,fern,vorn,4,2,4,10,Hirtshals,3,31,0
+5590,shopPharmacy@nordic,Laden,fern,vorn,4,2,4,12,Hirtshals,2,20,0
+5591,shopHair@nordic,Laden,fern,rechts,4,2,0,139,Hirtshals,1,4,0
+5592,shopIce@nordic,Laden,nah,vorn,4,2,0,80988,Hirtshals,2,12,0
+5593,oldTown2@nordic,Stadthaus,nah,vorn,4,2,0,85311,Hirtshals,1,7,0
+5594,townHouse4@nordic,Stadthaus,nah,vorn,4,2,0,60164,Hirtshals,2,14,0
+5595,hinterStadt2-ufer,Stadthaus,fern,rechts,4,2,4,791,Hirtshals,1,1,1
+5596,shopToys@nordic-kai,Laden,nah,vorn,4,2,0,59278,Rovaniemi,1,1,0
+5597,shopPharmacy@nordic-gross-eckl,Laden,nah,vorn,4,2,4,184119,Stockholm,1,5,0
+5598,shopPharmacy@nordic-gross-eckl,Laden,nah,links,4,2,0,46878,Stockholm,1,5,0
+5599,shopElectro@nordic-gross,Laden,fern,links,4,2,0,20,Stockholm,1,10,0
+5600,shopElectro@nordic-gross,Laden,fern,rechts,4,2,0,342,Stockholm,1,10,0
+5601,shopElectro@nordic-gross,Laden,nah,vorn,4,1,0,181077,Stockholm,1,10,0
+5602,shopIce@nordic-gross,Laden,fern,links,4,2,0,15,Stockholm,1,4,0
+5603,shopBank@nordic-gross-eckr,Laden,fern,hinten,4,2,0,1,Stockholm,1,4,0
+5604,shopBakery@nordic-gross-eckr,Laden,nah,vorn,4,2,4,151332,Stockholm,1,3,0
+5605,shopBank@nordic-gross-eckl,Laden,fern,hinten,4,2,0,20,Stockholm,1,5,0
+5606,oldTown1-platz,Stadthaus,nah,vorn,3,2,1,77372,Erlensee,1,1,0
+5607,oldTown1,Stadthaus,nah,vorn,3,2,1,70716,Erlensee,2,4,0
+5608,oldTown1@fachwerk,Stadthaus,nah,vorn,3,2,1,80832,Erlensee,3,14,0
+5609,office@neubau-gross,Großstadt,fern,links,3,3,0,42,Hannover,8,28,0
+5610,hochKisten,Großstadt,fern,rechts,3,3,0,1889,Mannheim,8,23,0
+5611,oldTown1@alpine,Stadthaus,nah,vorn,3,2,1,57454,Berchtesgaden,1,4,0
+5612,shopIce@kolonial,Laden,nah,rechts,3,2,0,18443,Key West,2,3,0
+5613,nycSkyline,Wahrzeichen,fern,vorn,3,1,0,11533,New York City,1,2,0
+5614,shopHair@fachwerk-platz,Laden,nah,vorn,3,2,1,97893,Buxtehude,1,1,0
+5615,timberHouse2@med,Dorfhaus,nah,rechts,3,2,3,17369,Èze,1,12,0
+5616,timberHouse2@med,Dorfhaus,nah,vorn,3,2,1,79479,Èze,1,12,0
+5617,timberHouse2@schiefer,Dorfhaus,nah,vorn,2,1,0,108561,St. Goar,1,5,0
+5618,inn,Dorfhaus,fern,links,2,1,0,106,St. Goar,6,51,0
+5619,inn,Dorfhaus,nah,links,2,1,2,28379,St. Goar,6,51,0
+5620,cottage1@schiefer,Dorfhaus,nah,vorn,2,1,0,69187,St. Goar,1,4,0
+5621,townHouse2@fachwerk,Stadthaus,nah,vorn,2,1,0,124877,Erlensee,4,17,0
+5622,townHouse1,Stadthaus,fern,rechts,2,1,0,45,Erlensee,2,21,0
+5623,townHouse1,Stadthaus,nah,vorn,2,1,0,81072,Erlensee,2,21,0
+5624,townHouse2,Stadthaus,fern,links,2,1,0,88,Erlensee,2,9,0
+5625,townHouse2,Stadthaus,nah,vorn,2,1,0,115631,Erlensee,2,9,0
+5626,oldTown2@fachwerk,Stadthaus,nah,vorn,2,1,0,99136,Erlensee,3,11,0
+5627,townHouse3@fachwerk,Stadthaus,fern,rechts,2,1,0,96,Erlensee,4,14,0
+5628,townHouse3@fachwerk,Stadthaus,nah,vorn,2,1,0,94925,Erlensee,4,14,0
+5629,townHouse1@fachwerk,Stadthaus,nah,vorn,2,1,0,103303,Erlensee,4,23,0
+5630,cottage2,Dorfhaus,nah,vorn,2,1,0,87499,Erlensee,1,12,0
+5631,townHouse3,Stadthaus,nah,vorn,2,1,0,80820,Erlensee,1,8,0
+5632,shopKiosk@fachwerk,Laden,fern,links,2,1,0,67,Erlensee,3,16,0
+5633,shopKiosk@fachwerk,Laden,fern,rechts,2,1,0,69,Erlensee,3,16,0
+5634,oldTown3@fachwerk,Stadthaus,nah,vorn,2,1,0,74585,Erlensee,3,10,0
+5635,shopIce@fachwerk,Laden,fern,links,2,1,0,106,Erlensee,4,16,0
+5636,shopBakery@fachwerk,Laden,nah,vorn,2,1,0,99511,Erlensee,3,7,0
+5637,shopBakery@fachwerk-kai,Laden,nah,vorn,2,1,0,99935,Erlensee,1,1,0
+5638,townHouse4@fachwerk,Stadthaus,nah,vorn,2,1,0,92400,Erlensee,4,14,0
+5639,townHouse2@barock,Stadthaus,nah,vorn,2,1,0,121800,Fulda,4,39,0
+5640,shopToys@barock,Laden,nah,vorn,2,1,0,94154,Fulda,4,10,0
+5641,townHouse4@barock,Stadthaus,fern,rechts,2,1,0,130,Fulda,4,19,0
+5642,townHouse4@barock,Stadthaus,nah,vorn,2,1,0,95461,Fulda,4,19,0
+5643,shopElectro@barock,Laden,fern,rechts,2,1,0,177,Fulda,4,20,0
+5644,townHouse1@barock,Stadthaus,nah,vorn,2,1,0,88913,Fulda,5,17,0
+5645,townHouse3@barock,Stadthaus,nah,vorn,2,1,0,83396,Fulda,4,26,0
+5646,apartment,Großstadt,fern,hinten,2,1,0,20,Fulda,10,114,0
+5647,apartment,Großstadt,nah,vorn,2,1,0,192883,Fulda,10,114,0
+5648,shopToys@fachwerk,Laden,fern,rechts,2,1,0,20,Fulda,2,6,0
+5649,shopDriving@fachwerk,Laden,fern,links,2,1,0,74,Fulda,1,4,0
+5650,shopDriving@fachwerk,Laden,nah,vorn,2,1,0,98434,Fulda,1,4,0
+5651,shopPizza@barock,Laden,nah,vorn,2,1,0,87923,Fulda,4,12,0
+5652,oldTown5@barock,Stadthaus,nah,vorn,2,1,0,86052,Fulda,3,11,0
+5653,shopVeg@barock,Laden,nah,vorn,2,1,0,90424,Fulda,3,13,0
+5654,oldTown4@fachwerk,Stadthaus,fern,rechts,2,1,0,45,Fulda,2,4,0
+5655,oldTown4@fachwerk,Stadthaus,fern,links,2,1,0,88,Fulda,2,4,0
+5656,shopToys@barock-platz,Laden,nah,vorn,2,1,0,94274,Fulda,1,1,0
+5657,shopPharmacy@nachkrieg-gross,Laden,fern,links,2,1,0,29,Hannover,5,18,0
+5658,office@neubau-gross,Großstadt,fern,rechts,2,2,0,495,Hannover,8,28,0
+5659,shopBank@brick-gross,Laden,fern,rechts,2,1,0,442,Hannover,3,19,0
+5660,shopBank@brick-gross,Laden,nah,vorn,2,1,0,191212,Hannover,3,19,0
+5661,townHouse2@brick-gross,Stadthaus,fern,rechts,2,1,0,425,Hannover,3,22,0
+5662,shopPizza@nachkrieg-gross,Laden,fern,links,2,1,0,45,Hannover,4,19,0
+5663,townHouse1@gruenderzeit,Stadthaus,nah,vorn,2,1,0,105104,Hannover,9,41,0
+5664,shopBank@brick-gross-eckr,Laden,nah,vorn,2,1,0,191130,Hannover,3,7,0
+5665,shopBank@nachkrieg-gross,Laden,fern,links,2,1,0,26,Hannover,5,31,0
+5666,shopBank@nachkrieg-gross,Laden,fern,rechts,2,1,0,65,Hannover,5,31,0
+5667,shopBank@nachkrieg-gross,Laden,nah,vorn,2,1,0,184514,Hannover,5,31,0
+5668,shopElectro@gruenderzeit-gross,Laden,fern,links,2,1,0,58,Hannover,8,53,0
+5669,shopBank@gruenderzeit-gross,Laden,fern,links,2,1,0,99,Hannover,8,69,0
+5670,shopBank@gruenderzeit-gross,Laden,fern,rechts,2,1,0,374,Hannover,8,69,0
+5671,shopCafe@nachkrieg-gross-eckl,Laden,fern,vorn,2,1,0,25,Hannover,5,9,0
+5672,shopCafe@brick-gross,Laden,fern,rechts,2,1,0,47,Hannover,3,15,0
+5673,shopIce@nachkrieg-gross,Laden,fern,links,2,1,0,8,Hannover,5,24,0
+5674,shopBakery@nachkrieg-gross-eckr,Laden,fern,links,2,1,0,21,Hannover,5,10,0
+5675,apartment@modern-gross,Großstadt,nah,hinten,2,1,0,76,Hannover,15,73,0
+5676,apartment@neubau-gross,Großstadt,nah,hinten,2,1,0,45,Hannover,15,87,0
+5677,shopPharmacy@nachkrieg-gross-eckr,Laden,nah,vorn,2,1,2,178448,Hannover,3,6,0
+5678,hotel@modern-gross,Großstadt,fern,hinten,2,1,0,4,Hannover,14,22,0
+5679,shopElectro@nachkrieg-gross,Laden,fern,links,2,1,0,384,Hannover,5,30,0
+5680,shopElectro@nachkrieg-gross,Laden,fern,rechts,2,1,0,386,Hannover,5,30,0
+5681,shopElectro@nachkrieg-gross,Laden,nah,hinten,2,1,0,72,Hannover,5,30,0
+5682,shopBakery@nachkrieg-gross,Laden,nah,hinten,2,1,0,72,Hannover,5,40,0
+5683,shopBank@nachkrieg-gross-eckr,Laden,nah,vorn,2,1,0,184166,Hannover,3,9,0
+5684,cinema@kino-gross,Großstadt,fern,hinten,2,1,0,1,Hannover,15,27,0
+5685,shopPharmacy@gruenderzeit-gross-eckl,Laden,nah,vorn,2,1,0,172364,Hannover,5,19,0
+5686,shopTravel@nachkrieg-gross,Laden,fern,links,2,1,0,401,Hannover,5,19,0
+5687,shopPharmacy@gruenderzeit-gross,Laden,fern,links,2,1,0,9,Hannover,8,21,0
+5688,townHouse2@gruenderzeit-gross,Stadthaus,fern,rechts,2,1,0,32,Hannover,8,23,0
+5689,townHouse2@gruenderzeit-gross,Stadthaus,nah,vorn,2,1,0,187080,Hannover,8,23,0
+5690,office@neubau-gross-eckr,Großstadt,fern,hinten,2,1,0,1,Hannover,6,12,0
+5691,shopBakery@brick-gross-eckl,Laden,fern,links,2,1,0,447,Hannover,3,9,0
+5692,shopBakery@brick-gross-eckl,Laden,nah,links,2,1,2,58427,Hannover,3,9,0
+5693,office@modern-gross-eckl,Großstadt,fern,rechts,2,1,0,209,Hannover,13,32,0
+5694,deptStore@modern-gross,Großstadt,fern,links,2,1,0,71,Hannover,13,17,0
+5695,deptStore@modern-gross,Großstadt,fern,rechts,2,1,0,44,Hannover,13,17,0
+5696,shopBakery@gruenderzeit-gross-eckr,Laden,nah,rechts,2,1,0,49341,Hannover,6,13,0
+5697,hotel@neubau-gross,Großstadt,fern,hinten,2,1,0,5,Hannover,14,32,0
+5698,hotel@neubau-gross,Großstadt,nah,links,2,1,0,20529,Hannover,14,32,0
+5699,hotel@neubau-gross,Großstadt,nah,hinten,2,1,0,139,Hannover,14,32,0
+5700,hotel@neubau-gross,Großstadt,nah,rechts,2,1,0,21884,Hannover,14,32,0
+5701,shopTravel@gruenderzeit-gross,Laden,fern,rechts,2,1,0,319,Hannover,7,33,0
+5702,deptStore@neubau-gross,Großstadt,fern,rechts,2,1,0,26,Hannover,9,10,0
+5703,shopBank@brick-gross-eckl,Laden,nah,vorn,2,1,0,171792,Hannover,3,8,0
+5704,office@neubau-gross-eckl,Großstadt,fern,hinten,2,1,0,1,Hannover,6,10,0
+5705,shopCafe@nachkrieg-gross-eckr,Laden,fern,vorn,2,1,0,23,Hannover,4,8,0
+5706,shopDoner@gruenderzeit-gross,Laden,fern,vorn,2,1,0,19,Hannover,8,56,0
+5707,shopIce@brick-gross,Laden,nah,links,2,1,0,50513,Hannover,3,8,0
+5708,shopBakery@gruenderzeit-gross,Laden,fern,links,2,1,0,323,Leipzig,7,53,0
+5709,shopBakery@gruenderzeit-gross,Laden,nah,links,2,1,0,47146,Leipzig,7,53,0
+5710,shopTravel@barock-gross,Laden,fern,links,2,1,0,22,Leipzig,2,11,0
+5711,shopPharmacy@barock-gross,Laden,fern,rechts,2,1,0,21,Leipzig,2,4,0
+5712,shopPharmacy@barock-gross,Laden,nah,rechts,2,1,2,51798,Leipzig,2,4,0
+5713,shopDoner@barock-gross,Laden,nah,links,2,1,2,48928,Leipzig,2,10,0
+5714,shopBakery@barock-gross,Laden,fern,rechts,2,1,0,60,Leipzig,2,9,0
+5715,oldTown5@barock-kai,Stadthaus,nah,vorn,2,1,0,78979,Leipzig,1,1,0
+5716,oldTown2@gruenderzeit,Stadthaus,nah,vorn,2,1,0,85790,Leipzig,4,11,0
+5717,shopBakery@gruenderzeit-gross-eckl,Laden,nah,vorn,2,1,0,160559,Leipzig,5,16,0
+5718,shopBakery@gruenderzeit-gross-eckl,Laden,nah,links,2,1,0,50120,Leipzig,5,16,0
+5719,shopPharmacy@barock-gross-eckr,Laden,nah,vorn,2,1,0,169481,Leipzig,2,6,0
+5720,shopPharmacy@barock-gross-eckr,Laden,nah,rechts,2,1,0,47717,Leipzig,2,6,0
+5721,shopCafe@barock-gross,Laden,fern,rechts,2,1,0,27,Leipzig,2,12,0
+5722,shopPharmacy@barock-gross-eckl,Laden,nah,vorn,2,1,0,176721,Leipzig,2,3,0
+5723,shopPharmacy@barock-gross-eckl,Laden,nah,links,2,1,0,43742,Leipzig,2,3,0
+5724,shopElectro@barock-gross,Laden,nah,vorn,2,1,2,191009,Leipzig,2,3,0
+5725,shopBakery@barock-gross-eckl,Laden,nah,links,2,1,0,44334,Leipzig,2,7,0
+5726,kurhaus,Wahrzeichen,nah,vorn,2,1,0,38179,Wiesbaden,1,2,0
+5727,kurhaus,Wahrzeichen,nah,rechts,2,1,0,4842,Wiesbaden,1,2,0
+5728,shopKiosk@gruenderzeit,Laden,fern,vorn,2,1,2,10,Wiesbaden,3,23,0
+5729,shopPizza@gruenderzeit,Laden,fern,vorn,2,1,0,11,Wiesbaden,3,12,0
+5730,shopDriving@gruenderzeit-platz,Laden,nah,vorn,2,1,0,98283,Wiesbaden,1,1,0
+5731,townHouse3@gruenderzeit,Stadthaus,fern,rechts,2,1,0,44,Wiesbaden,4,20,0
+5732,townHouse3@gruenderzeit,Stadthaus,nah,vorn,2,1,0,97677,Wiesbaden,4,20,0
+5733,shopToys@gruenderzeit,Laden,fern,vorn,2,1,2,10,Wiesbaden,3,11,0
+5734,shopToys@gruenderzeit,Laden,nah,vorn,2,1,0,90536,Wiesbaden,3,11,0
+5735,shopPharmacy@sandstein,Laden,nah,vorn,2,1,0,102253,Mainz,1,3,0
+5736,oldTown5@sandstein,Stadthaus,nah,vorn,2,1,0,88619,Mainz,1,9,0
+5737,townHouse4@sandstein,Stadthaus,fern,links,2,1,0,109,Mainz,1,17,0
+5738,townHouse2@sandstein,Stadthaus,fern,links,2,1,0,16,Mainz,1,16,0
+5739,townHouse2@sandstein,Stadthaus,nah,vorn,2,1,0,122111,Mainz,1,16,0
+5740,townHouse1@sandstein,Stadthaus,nah,vorn,2,1,0,89097,Mainz,1,15,0
+5741,townHouse3@sandstein,Stadthaus,nah,vorn,2,1,0,82909,Mainz,1,8,0
+5742,shopBank@sandstein,Laden,nah,vorn,2,1,0,134950,Mainz,1,6,0
+5743,shopTravel@sandstein,Laden,nah,vorn,2,1,0,101253,Mainz,1,7,0
+5744,shopToys@gruenderzeit-platz,Laden,nah,vorn,2,1,0,89455,Mainz,1,1,0
+5745,oldTown1@barock,Stadthaus,nah,vorn,2,1,0,63956,Mainz,4,8,0
+5746,oldTown2@barock,Stadthaus,nah,vorn,2,1,0,86538,Mainz,3,7,0
+5747,oldTown2@nachkrieg,Stadthaus,nah,vorn,2,1,0,88288,Mannheim,3,8,0
+5748,shopPizza@sandstein-gross,Laden,nah,links,2,1,0,47830,Mannheim,1,2,0
+5749,hochKisten,Großstadt,fern,links,2,2,0,2321,Mannheim,8,23,0
+5750,shopBank@nachkrieg-gross-eckl,Laden,fern,links,2,1,0,369,Mannheim,3,10,0
+5751,shopBank@nachkrieg-gross-eckl,Laden,nah,vorn,2,1,0,181496,Mannheim,3,10,0
+5752,shopBakery@nachkrieg-gross-stufe,Laden,nah,vorn,2,1,2,181166,Mannheim,2,3,0
+5753,oldTown5@nachkrieg,Stadthaus,nah,vorn,2,1,0,81513,München,3,6,0
+5754,shopBakery@barock-gross-eckr,Laden,nah,rechts,2,1,0,48197,München,1,1,0
+5755,shopDriving@schiefer,Laden,nah,vorn,2,1,0,86168,Koblenz,1,2,0
+5756,shopVeg@schiefer,Laden,nah,vorn,2,1,0,81501,Koblenz,1,3,0
+5757,shopBakery@schiefer,Laden,nah,vorn,2,1,0,94915,Koblenz,1,4,0
+5758,shopPizza@schiefer,Laden,nah,vorn,2,1,0,84502,Koblenz,1,1,0
+5759,alpenGipfel,Wahrzeichen,fern,rechts,2,1,0,36,Schwangau,2,4,0
+5760,shopPharmacy@alpine,Laden,nah,vorn,2,1,0,84773,Berchtesgaden,1,7,0
+5761,townHouse1@alpine,Stadthaus,fern,rechts,2,1,0,109,Berchtesgaden,1,21,0
+5762,townHouse1@alpine,Stadthaus,nah,vorn,2,1,0,80754,Berchtesgaden,1,21,0
+5763,shopFlowers@alpine,Laden,nah,vorn,2,1,0,56660,Berchtesgaden,1,10,0
+5764,shopBakery@alpine,Laden,nah,vorn,2,1,0,87061,Berchtesgaden,1,3,0
+5765,townHouse3@alpine,Stadthaus,nah,vorn,2,1,0,74949,Berchtesgaden,1,9,0
+5766,shopFlowers@alpine-platz,Laden,nah,vorn,2,1,0,56233,Berchtesgaden,1,2,0
+5767,oldTown3@alpine,Stadthaus,nah,vorn,2,1,0,58466,Berchtesgaden,1,11,0
+5768,townHouse2@alpine,Stadthaus,fern,rechts,2,1,0,139,Berchtesgaden,1,12,0
+5769,oldTown2@alpine,Stadthaus,nah,vorn,2,1,0,92499,Berchtesgaden,1,6,0
+5770,shopKiosk@alpine,Laden,nah,vorn,2,1,0,52570,Berchtesgaden,1,8,0
+5771,shopDriving@laube,Laden,nah,vorn,2,1,0,65005,Innsbruck,2,7,0
+5772,townHouse2@laube,Stadthaus,nah,vorn,2,1,0,73315,Innsbruck,2,19,0
+5773,shopPizza@laube,Laden,fern,links,2,1,0,118,Innsbruck,2,11,0
+5774,shopKiosk@laube,Laden,nah,vorn,2,1,0,48008,Innsbruck,2,15,0
+5775,townHouse3@laube,Stadthaus,fern,links,2,1,0,148,Innsbruck,2,25,0
+5776,townHouse3@laube,Stadthaus,nah,vorn,2,1,0,60332,Innsbruck,2,25,0
+5777,townHouse1@laube,Stadthaus,nah,vorn,2,1,0,64619,Innsbruck,2,25,0
+5778,shopToys@laube,Laden,fern,links,2,1,0,99,Innsbruck,2,7,0
+5779,shopToys@laube,Laden,nah,vorn,2,1,0,58111,Innsbruck,2,7,0
+5780,shopBank@laube,Laden,nah,vorn,2,1,0,97259,Innsbruck,2,10,0
+5781,oldTown5@laube,Stadthaus,fern,rechts,2,1,0,133,Innsbruck,2,13,0
+5782,oldTown5@laube,Stadthaus,nah,vorn,2,1,0,52095,Innsbruck,2,13,0
+5783,shopPharmacy@laube-kai,Laden,nah,vorn,2,1,0,71208,Innsbruck,1,1,0
+5784,oldTown2@laube,Stadthaus,nah,vorn,2,1,0,53221,Innsbruck,1,7,0
+5785,oldTown3@laube,Stadthaus,nah,vorn,2,1,0,44047,Innsbruck,1,5,0
+5786,shopBakery@haussmann-gross,Laden,fern,links,2,1,0,9,Zürich,2,19,0
+5787,shopBank@haussmann-gross,Laden,fern,links,2,1,0,21,Zürich,3,29,0
+5788,shopBank@haussmann-gross,Laden,fern,rechts,2,1,0,24,Zürich,3,29,0
+5789,shopToys@haussmann-gross,Laden,fern,links,2,1,0,10,Zürich,2,19,0
+5790,shopDoner@haussmann-gross,Laden,nah,hinten,2,1,0,58,Zürich,3,37,0
+5791,shopPizza@haussmann-gross,Laden,fern,links,2,1,0,356,Zürich,2,15,0
+5792,shopElectro@altstadt-gross,Laden,nah,rechts,2,1,0,40105,Zürich,2,13,0
+5793,texasFarm,Wahrzeichen,nah,vorn,2,1,0,4942,Volente (Texas),1,2,0
+5794,shopBakery@american,Laden,nah,rechts,2,1,0,20134,Key West,3,17,0
+5795,shopCafe@american,Laden,fern,links,2,1,0,90,Key West,3,14,0
+5796,oldTown3@american,Stadthaus,nah,vorn,2,1,0,39588,Key West,2,6,0
+5797,shopBooks@american,Laden,nah,links,2,1,0,15571,Key West,3,9,0
+5798,townHouse2@american,Stadthaus,nah,vorn,2,1,0,76703,Key West,2,32,0
+5799,townHouse1@american,Stadthaus,nah,vorn,2,1,0,54422,Key West,2,32,0
+5800,townHouse1@american,Stadthaus,nah,hinten,2,1,0,63,Key West,2,32,0
+5801,oldTown2@american,Stadthaus,nah,vorn,2,1,0,58812,Key West,2,6,0
+5802,shopBakery@american-platz,Laden,fern,rechts,2,1,0,110,Key West,1,2,0
+5803,townHouse4@american,Stadthaus,nah,vorn,2,1,0,45161,Key West,2,25,0
+5804,shopPharmacy@american,Laden,nah,rechts,2,1,0,15885,Key West,2,10,0
+5805,oldTown1@american,Stadthaus,nah,vorn,2,1,0,42831,Key West,1,6,0
+5806,cottage2@kolonial,Dorfhaus,nah,rechts,2,1,0,10365,Key West,1,4,0
+5807,cottage2@kolonial,Dorfhaus,nah,vorn,2,1,0,51687,Key West,1,4,0
+5808,townHouse3@american,Stadthaus,nah,vorn,2,1,0,50470,Key West,2,30,0
+5809,cottage1@kolonial,Dorfhaus,nah,vorn,2,1,0,52518,Key West,1,2,0
+5810,townHouse4@kolonial,Stadthaus,fern,rechts,2,1,0,88,Key West,2,12,0
+5811,townHouse4@kolonial,Stadthaus,nah,vorn,2,1,0,78767,Key West,2,12,0
+5812,townHouse2@kolonial,Stadthaus,nah,vorn,2,1,0,83944,Key West,2,11,0
+5813,oldTown1@kolonial,Stadthaus,nah,vorn,2,1,0,53267,Key West,1,2,0
+5814,platz-Santa Monica,Wahrzeichen,nah,links,2,1,0,961,Santa Monica,1,2,0
+5815,platz-Santa Monica,Wahrzeichen,nah,rechts,2,1,0,1222,Santa Monica,1,2,0
+5816,shopToys@american,Laden,fern,vorn,2,1,2,8,Santa Monica,1,5,0
+5817,shopVeg@american,Laden,nah,links,2,1,0,4413,Santa Monica,1,5,0
+5818,shopElectro@american,Laden,fern,links,2,1,0,57,Santa Monica,1,12,0
+5819,shopElectro@american,Laden,fern,rechts,2,1,0,31,Santa Monica,1,12,0
+5820,shopElectro@american,Laden,nah,links,2,1,0,32058,Santa Monica,1,12,0
+5821,oldTown5@american,Stadthaus,nah,vorn,2,1,0,53599,Santa Monica,1,6,0
+5822,oldTown5@american-platz,Stadthaus,nah,vorn,2,1,0,53634,Santa Monica,1,1,0
+5823,shopTravel@american,Laden,nah,links,2,1,0,12411,Santa Monica,1,4,0
+5824,miamiDeco,Wahrzeichen,nah,vorn,2,1,0,25922,Miami,1,2,0
+5825,shopDoner@american-gross,Laden,fern,links,2,1,0,199,Miami,2,18,0
+5826,shopBakery@kolonial-gross,Laden,fern,links,2,1,0,20,Miami,1,8,0
+5827,shopBakery@kolonial-gross,Laden,fern,rechts,2,1,0,73,Miami,1,8,0
+5828,shopToys@kolonial-gross,Laden,fern,rechts,2,1,0,70,Miami,1,8,0
+5829,shopPharmacy@american-gross,Laden,fern,rechts,2,1,0,58,Miami,2,23,0
+5830,shopPharmacy@american-gross,Laden,nah,links,2,1,0,46278,Miami,2,23,0
+5831,shopPharmacy@american-gross,Laden,nah,hinten,2,1,0,109,Miami,2,23,0
+5832,hochWohn,Großstadt,fern,links,2,1,2,1599,Miami,5,18,0
+5833,hochWohn,Großstadt,fern,rechts,2,1,2,1295,Miami,5,18,0
+5834,shopIce@american-gross,Laden,fern,links,2,1,0,597,Miami,2,16,0
+5835,shopIce@american-gross,Laden,fern,rechts,2,1,0,586,Miami,2,16,0
+5836,shopIce@american-gross,Laden,nah,rechts,2,1,0,46369,Miami,2,16,0
+5837,hochHotel,Großstadt,fern,rechts,2,1,2,618,Miami,2,10,0
+5838,shopBakery@kolonial-gross-eckr,Laden,fern,links,2,1,0,40,Miami,1,7,0
+5839,shopPharmacy@american-gross-eckr,Laden,fern,links,2,1,0,138,Miami,2,6,0
+5840,shopPharmacy@american-gross-eckr,Laden,nah,vorn,2,1,0,187645,Miami,2,6,0
+5841,shopPharmacy@american-gross-eckr,Laden,nah,links,2,1,0,19410,Miami,2,6,0
+5842,shopDoner@kolonial-gross,Laden,fern,rechts,2,1,0,31,Miami,1,7,0
+5843,shopDoner@kolonial-gross,Laden,nah,vorn,2,1,2,132277,Miami,1,7,0
+5844,shopPharmacy@american-gross-eckl,Laden,fern,rechts,2,1,0,20,Miami,2,8,0
+5845,shopElectro@kolonial-gross,Laden,fern,links,2,1,0,29,Miami,1,3,0
+5846,shopElectro@kolonial-gross,Laden,fern,rechts,2,1,0,15,Miami,1,3,0
+5847,shopBank@american-gross,Laden,fern,rechts,2,1,0,47,New York City,1,14,0
+5848,shopBank@american-gross,Laden,nah,vorn,2,1,0,153829,New York City,1,14,0
+5849,nycSkyline,Wahrzeichen,fern,hinten,2,1,2,42,New York City,1,2,0
+5850,hochBank,Großstadt,fern,links,2,1,2,2128,New York City,2,8,0
+5851,hochBank,Großstadt,fern,rechts,2,1,2,2374,New York City,2,8,0
+5852,hochNadel,Großstadt,fern,links,2,1,2,1841,New York City,1,4,0
+5853,hochNadel,Großstadt,fern,rechts,2,1,2,2129,New York City,1,4,0
+5854,shopBank@american-gross-eckr,Laden,nah,vorn,2,1,0,173442,New York City,1,6,0
+5855,hochStein,Großstadt,fern,links,2,1,2,330,New York City,2,6,0
+5856,shopBank@american-gross-eckl,Laden,nah,vorn,2,1,0,119653,New York City,1,1,0
+5857,shopPizza@american-gross,Laden,nah,links,2,1,0,17534,New York City,1,2,0
+5858,platz-Büsum,Wahrzeichen,nah,links,2,1,2,2324,Büsum,1,2,0
+5859,cottage1@brick,Dorfhaus,nah,vorn,2,1,0,78498,Büsum,2,13,0
+5860,cottage3@brick,Dorfhaus,nah,vorn,2,1,0,85958,Büsum,1,6,0
+5861,townHouse2@brick,Stadthaus,nah,vorn,2,1,0,56972,Buxtehude,2,20,0
+5862,shopHair@fachwerk-platz,Laden,fern,rechts,2,1,0,103,Buxtehude,1,1,0
+5863,oldTown3@brick-kai,Stadthaus,nah,vorn,2,1,0,32165,Buxtehude,1,1,0
+5864,shopKiosk@fachwerk-platz,Laden,nah,vorn,2,1,0,69140,Buxtehude,1,1,0
+5865,speicher1,Großstadt,fern,links,2,1,0,66,Lübeck,4,33,0
+5866,bremerRathaus,Wahrzeichen,nah,rechts,2,1,2,2615,Bremen,1,2,0
+5867,shopElectro@nachkrieg-gross-stufe,Laden,fern,vorn,2,1,2,28,Hamburg,1,1,0
+5868,msAngler,Regionalbau,nah,links,2,1,0,4480,SkylineTV-LIVE-Stadt,1,2,0
+5869,msAngler,Regionalbau,nah,hinten,2,1,0,49,SkylineTV-LIVE-Stadt,1,2,0
+5870,msBaeckerei,Regionalbau,nah,vorn,2,1,0,73700,SkylineTV-LIVE-Stadt,1,2,0
+5871,oldTown5,Stadthaus,fern,links,2,1,0,122,SkylineTV-LIVE-Stadt,1,3,0
+5872,oldTown5,Stadthaus,nah,vorn,2,1,0,84379,SkylineTV-LIVE-Stadt,1,3,0
+5873,cottage2@gruenderzeit,Dorfhaus,nah,vorn,2,1,0,45877,SkylineTV-LIVE-Stadt,1,1,0
+5874,townHouse1@british,Stadthaus,nah,vorn,2,1,0,57016,Perth (Schottland),1,13,0
+5875,shopPharmacy@british,Laden,nah,vorn,2,1,0,92720,Perth (Schottland),1,6,0
+5876,shopFlowers@british,Laden,nah,vorn,2,1,0,56349,Perth (Schottland),1,6,0
+5877,shopHair@british,Laden,nah,vorn,2,1,0,74780,Perth (Schottland),1,3,0
+5878,shopBooks@british,Laden,nah,vorn,2,1,0,81696,Perth (Schottland),1,4,0
+5879,cottage1@british,Dorfhaus,nah,links,2,1,0,11310,Perth (Schottland),1,1,0
+5880,townHouse2@british,Stadthaus,nah,vorn,2,1,0,77235,Perth (Schottland),1,2,0
+5881,shopHair@british-kai,Laden,nah,vorn,2,1,0,74284,Perth (Schottland),1,1,0
+5882,bigBen,Wahrzeichen,nah,rechts,2,1,0,12498,London,1,1,0
+5883,shopDoner@british-gross,Laden,fern,rechts,2,1,0,5,London,1,9,0
+5884,shopCafe@british-gross-eckl,Laden,fern,rechts,2,1,0,15,London,1,3,0
+5885,townHouse2@dutch,Stadthaus,fern,rechts,2,1,0,158,Dinxperlo,2,39,0
+5886,townHouse3@dutch,Stadthaus,fern,links,2,1,0,126,Dinxperlo,2,23,0
+5887,cottage1@dutch,Dorfhaus,nah,vorn,2,1,0,76050,Dinxperlo,1,11,0
+5888,shopKiosk@dutch,Laden,fern,links,2,1,0,102,Dinxperlo,2,19,0
+5889,townHouse4@dutch,Stadthaus,fern,rechts,2,1,0,125,Dinxperlo,2,24,0
+5890,shopElectro@nachkrieg,Laden,fern,links,2,1,0,191,Arnhem,2,10,0
+5891,townHouse1@nachkrieg,Stadthaus,nah,vorn,2,1,0,104360,Arnhem,2,8,0
+5892,townHouse4@nachkrieg,Stadthaus,nah,vorn,2,1,0,78240,Arnhem,2,6,0
+5893,townHouse3@nachkrieg,Stadthaus,nah,vorn,2,1,0,96630,Arnhem,2,7,0
+5894,shopVeg@dutch,Laden,fern,links,2,1,0,80,Arnhem,1,6,0
+5895,shopTravel@nachkrieg,Laden,fern,rechts,2,1,0,19,Arnhem,2,8,0
+5896,shopDoner@nachkrieg,Laden,nah,vorn,2,1,0,99221,Arnhem,2,7,0
+5897,shopDoner@nachkrieg-kai,Laden,nah,vorn,2,1,0,92349,Arnhem,1,1,0
+5898,townHouse2@dutch-gross,Stadthaus,nah,links,2,1,0,54551,Amsterdam,1,5,0
+5899,shopBakery@dutch-gross,Laden,fern,rechts,2,1,0,257,Amsterdam,1,17,0
+5900,shopBakery@dutch-gross,Laden,nah,rechts,2,1,0,39371,Amsterdam,1,17,0
+5901,shopToys@dutch-gross,Laden,nah,links,2,1,0,13659,Amsterdam,1,26,0
+5902,shopElectro@dutch-gross,Laden,fern,links,2,1,0,296,Amsterdam,1,36,0
+5903,shopElectro@dutch-gross,Laden,fern,rechts,2,1,0,27,Amsterdam,1,36,0
+5904,shopElectro@dutch-gross,Laden,nah,links,2,1,0,54257,Amsterdam,1,36,0
+5905,shopElectro@dutch-gross,Laden,nah,rechts,2,1,0,39778,Amsterdam,1,36,0
+5906,shopDoner@dutch-gross,Laden,fern,links,2,1,0,23,Amsterdam,1,17,0
+5907,shopDoner@dutch-gross,Laden,nah,links,2,1,0,52260,Amsterdam,1,17,0
+5908,shopDoner@dutch-gross,Laden,nah,rechts,2,1,0,39693,Amsterdam,1,17,0
+5909,shopBank@dutch-gross-eckr,Laden,nah,vorn,2,1,0,181034,Amsterdam,1,12,0
+5910,shopBakery@dutch-gross-eckr,Laden,nah,rechts,2,1,0,56464,Amsterdam,1,9,0
+5911,shopPharmacy@dutch-gross,Laden,nah,links,2,1,0,51786,Amsterdam,1,6,0
+5912,shopPharmacy@dutch-gross-eckl,Laden,nah,links,2,1,0,52786,Amsterdam,1,2,0
+5913,shopPharmacy@dutch-gross-eckr,Laden,nah,rechts,2,1,0,53546,Amsterdam,1,3,0
+5914,shopBank@dutch-gross,Laden,nah,vorn,2,1,0,166729,Amsterdam,1,11,0
+5915,shopBakery@dutch-gross-eckl,Laden,nah,links,2,1,0,50156,Amsterdam,1,7,0
+5916,shopBank@dutch-gross-eckl,Laden,nah,vorn,2,1,0,173422,Amsterdam,1,8,0
+5917,shopElectro@japanese-gross,Laden,nah,links,2,1,0,51433,Tokio,2,14,0
+5918,shopBakery@japanese-gross,Laden,fern,rechts,2,1,0,105,Tokio,2,13,0
+5919,shopPharmacy@japanese-gross,Laden,fern,links,2,1,0,439,Tokio,2,19,0
+5920,shopPharmacy@japanese-gross,Laden,fern,rechts,2,1,0,37,Tokio,2,19,0
+5921,shopPharmacy@japanese-gross,Laden,nah,links,2,1,0,47838,Tokio,2,19,0
+5922,shopPizza@japanese-gross,Laden,fern,links,2,1,0,69,Tokio,2,14,0
+5923,shopPizza@japanese-gross,Laden,nah,links,2,1,0,17647,Tokio,2,14,0
+5924,townHouse1@japanese,Stadthaus,nah,vorn,2,1,0,53897,Tokio,1,1,0
+5925,shopPharmacy@japanese-gross-eckl,Laden,nah,links,2,1,0,47838,Tokio,2,5,0
+5926,hochTokio,Großstadt,fern,links,2,1,2,839,Tokio,2,9,0
+5927,hochTokio,Großstadt,fern,rechts,2,1,2,1004,Tokio,2,9,0
+5928,shopBank@japanese-gross-eckl,Laden,fern,links,2,1,0,514,Tokio,2,6,0
+5929,shopBank@japanese-gross-eckl,Laden,nah,vorn,2,1,0,155640,Tokio,2,6,0
+5930,shopBakery@japanese-gross-eckl,Laden,fern,links,2,1,0,452,Tokio,2,10,0
+5931,shopBakery@japanese-gross-eckl,Laden,nah,links,2,1,0,57367,Tokio,2,10,0
+5932,shopBakery@japanese-gross-eckl,Laden,nah,vorn,2,1,0,157567,Tokio,2,10,0
+5933,shopBank@japanese-gross,Laden,fern,rechts,2,1,0,332,Tokio,2,9,0
+5934,shopBank@japanese-gross,Laden,nah,vorn,2,1,0,147913,Tokio,2,9,0
+5935,shopBakery@japanese-gross-eckr,Laden,nah,vorn,2,1,0,147654,Osaka,1,3,0
+5936,shopBakery@japanese-gross-eckr,Laden,nah,rechts,2,1,2,52236,Osaka,1,3,0
+5937,cottage1@med,Dorfhaus,fern,vorn,2,1,2,3,Èze,2,28,0
+5938,cottage1@med,Dorfhaus,fern,links,2,1,0,24,Èze,2,28,0
+5939,cottage1@med,Dorfhaus,nah,vorn,2,1,0,39965,Èze,2,28,0
+5940,timberHouse1@med,Dorfhaus,nah,vorn,2,1,0,62678,Èze,2,20,0
+5941,cottage2@med,Dorfhaus,fern,vorn,2,1,2,6,Èze,2,19,0
+5942,cottage2@med,Dorfhaus,nah,vorn,2,1,0,63318,Èze,2,19,0
+5943,cottage3@med,Dorfhaus,nah,rechts,2,1,2,6993,Èze,1,3,0
+5944,platz-Sirmione,Wahrzeichen,nah,vorn,2,1,2,44641,Sirmione,1,2,0
+5945,townHouse2@med,Stadthaus,nah,rechts,2,1,0,22943,Sirmione,2,38,0
+5946,townHouse1@med,Stadthaus,fern,vorn,2,1,0,8,Sirmione,2,26,0
+5947,townHouse4@med,Stadthaus,fern,rechts,2,1,0,84,Sirmione,2,17,0
+5948,townHouse4@med,Stadthaus,fern,links,2,1,0,78,Sirmione,2,17,0
+5949,shopKiosk@med,Laden,fern,vorn,2,1,2,7,Sirmione,2,24,0
+5950,shopElectro@med,Laden,nah,links,2,1,0,18946,Arles,1,5,0
+5951,shopElectro@med,Laden,nah,rechts,2,1,0,22307,Arles,1,5,0
+5952,shopPharmacy@med-gross,Laden,fern,hinten,2,1,0,1,Barcelona,1,8,0
+5953,shopPharmacy@med-gross-eckl,Laden,nah,vorn,2,1,0,168971,Barcelona,1,6,0
+5954,shopDoner@med-gross,Laden,nah,vorn,2,1,0,135694,Barcelona,1,3,0
+5955,shopBakery@med-gross,Laden,nah,vorn,2,1,0,174326,Barcelona,1,2,0
+5956,shopBank@med-gross-eckl,Laden,nah,vorn,2,1,0,183486,Barcelona,1,4,0
+5957,townHouse2@med-gross,Stadthaus,nah,vorn,2,1,0,156277,Barcelona,1,8,0
+5958,shopBank@med-gross-eckr,Laden,nah,vorn,2,1,0,164132,Barcelona,1,4,0
+5959,cottage2@nordic,Dorfhaus,nah,vorn,2,1,0,91391,Hellesylt,2,28,0
+5960,timberHouse1@nordic,Dorfhaus,nah,vorn,2,1,0,91290,Hellesylt,2,23,0
+5961,townHouse1@nordic,Stadthaus,fern,links,2,1,0,22,Hirtshals,3,31,0
+5962,townHouse1@nordic,Stadthaus,nah,vorn,2,1,0,80098,Hirtshals,3,31,0
+5963,townHouse3@nordic,Stadthaus,fern,links,2,1,0,131,Hirtshals,2,18,0
+5964,townHouse3@nordic,Stadthaus,nah,vorn,2,1,0,74136,Hirtshals,2,18,0
+5965,townHouse2@nordic,Stadthaus,fern,rechts,2,1,0,161,Hirtshals,2,29,0
+5966,townHouse2@nordic,Stadthaus,fern,vorn,2,1,2,11,Hirtshals,2,29,0
+5967,townHouse2@nordic,Stadthaus,nah,vorn,2,1,0,120931,Hirtshals,2,29,0
+5968,shopKiosk@nordic-platz,Laden,nah,vorn,2,1,0,52201,Hirtshals,1,1,0
+5969,shopBooks@nordic,Laden,fern,rechts,2,1,0,24,Hirtshals,3,17,0
+5970,oldTown1@nordic,Stadthaus,nah,vorn,2,1,0,63055,Hirtshals,2,6,0
+5971,shopKiosk@nordic,Laden,nah,vorn,2,1,0,52890,Hirtshals,2,17,0
+5972,oldTown1@nordic-platz,Stadthaus,nah,vorn,2,1,0,47929,Hirtshals,1,1,0
+5973,oldTown2@nordic-kai,Stadthaus,nah,vorn,2,1,0,83988,Hirtshals,1,1,0
+5974,oldTown3@nordic-platz,Stadthaus,nah,vorn,2,1,0,58109,Hirtshals,1,1,0
+5975,shopElectro@nordic,Laden,nah,vorn,2,1,0,115279,Rovaniemi,1,8,0
+5976,shopDoner@nordic-platz,Laden,nah,vorn,2,1,0,79273,Rovaniemi,1,1,0
+5977,shopVeg@nordic,Laden,nah,vorn,2,1,0,83136,Rovaniemi,1,6,0
+5978,oldTown5@nordic,Stadthaus,nah,vorn,2,1,0,85339,Rovaniemi,2,5,0
+5979,shopTravel@nordic,Laden,nah,vorn,2,1,0,100191,Rovaniemi,1,5,0
+5980,stadshuset,Wahrzeichen,fern,rechts,2,1,0,132,Stockholm,1,2,0
+5981,shopBooks@nordic-kai,Laden,nah,vorn,2,1,0,73723,Stockholm,1,2,0
+5982,shopElectro@nordic-gross,Laden,nah,links,2,1,0,47187,Stockholm,1,10,0
+5983,shopElectro@nordic-gross,Laden,nah,rechts,2,1,0,45364,Stockholm,1,10,0
+5984,shopIce@nordic-gross,Laden,nah,links,2,1,0,48590,Stockholm,1,4,0
+5985,shopBakery@nordic-gross-eckr,Laden,nah,rechts,2,1,0,45812,Stockholm,1,3,0
+5986,shopBakery@nordic-gross-eckl,Laden,nah,links,2,1,0,40243,Stockholm,1,1,0
+5987,shopElectro@fachwerk,Laden,nah,vorn,1,1,1,98558,Fulda,1,3,0
+5988,shopHair@alpine-kai,Laden,nah,vorn,1,1,1,74364,Berchtesgaden,1,1,0
+5989,shopVeg@american,Laden,nah,rechts,1,1,0,30195,Santa Monica,1,5,0
