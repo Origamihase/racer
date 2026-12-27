@@ -1680,7 +1680,7 @@ export const ORT_CHAT = {
   Kapstadt: [
     'Wasser sparen in Kapstadt: Adam fing 2018 sein Duschwasser im Eimer auf 🚿',
     'Bo-Kaap: Laut Adam wird jede Hausfarbe beim Skatabend ausgewürfelt 🎲',
-    'Zweimal auf dem Tafelberg, nie einen Affen gesehen. Nur „springbockartige Tiere“ 🦌',
+    'Affen auf dem Tafelberg? Adams Begleiterin war 2018 schon zweimal oben: nur „springbockartige Tiere“ 🦌',
     '[drin] Signal Hill: „weil man da ein wunderbares Signal hat“. Ganz oben dann keins 😂',
     'Hymne! „Ich bin in Kapstadt und wir streamen Full HD“ 🎶',
     '[drin] Das Riesenrad an der Waterfront war 2018 „arschteuer“ 🎡',
@@ -2128,7 +2128,7 @@ export const ORT_CHAT = {
     'Fantreffen in Lügde: „Mein Name ist Wadam Olke und ich habe Ähnlichkeit zu Adam Wolke.“ 😂',
   ],
   'Lüneburg': [
-    'Lüneburg, wo alles „Lüne“ heißt: 2017 hatte Adam eine Liste mit rund 17 Lüne-Sachen 📋',
+    'Lüneburg, wo alles „Lüne“ heißt: 2017 hatte Adams Guide eine Liste mit rund 17 Lüne-Sachen 📋',
     'Lüneburg 2017: mit 10 € vorgeschlagen, mit 1.115 € gewonnen. Spendeneskalation 💸',
     'Lüneburg 2017: Geburtsort des Klassikers „Rezeption!“ 🛎️',
     'Lüneburg 2017: „Eskalation in 3, 2, 1“ … und der Farbbeutel trifft Adams eigene Hose 😂',
@@ -3881,6 +3881,6 @@ export const LAND_CHAT = {
     'Südafrika: Ins Minibus-Taxi steigt man im Fahren ein, der Fahrer ruft raus 🚐',
     'Südafrika! Da ist alles „lekker“, das Wort passt laut Adam für alles 😋',
     'Rand durch 14 teilen! Adam hat sich 2018 kräftig verrechnet 🧮',
-    'Haitauchen mit Anfüttern? Nicht mit Adam: „so was möchte ich nicht unterstützen“ 🦈',
+    'Haitauchen mit Anfüttern? Adams Begleiterin in Kapstadt: „Deswegen möchte ich sowas nicht unterstützen“ 🦈',
   ],
 };

@@ -1705,7 +1705,7 @@ Adams Technik-Markenzeichen ist das Bündeln vieler Mobilfunkverbindungen. 2017 
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=7364 · Reihen bei Sinsheim, im Funkloch wechselt er das Gerät: „So, einfach nur damit ihr mal seht, wie viele Handys ich in der Tasche habe. Das sind zwei von zehn.“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=9772 · Bad Kreuznach: „momentan drei SIM-Karten, eigentlich mit zwei stabilen Netzen“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=3540 · telefonieren kann er im Stream nicht: Im Handy steckt nur ein Datentarif, die Telefon-SIM-Karten „sind eingebaut“ in „den ganzen gerätschaften hier“
-- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=79 · gebündelt: Orange, Play, Plus, Vodafone, Telekom **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=79 · gebündelt: Orange, Play, T-Mobile Polska und Vodafone, dazu Telekom für den Knopf im Ohr **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU · Hotspots „SkylineTV_1“ und „SkylineTV_2“, Rucksack „glüht“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=5976 · nach seinem LTE-Tarif gefragt: „Das sind Tausende.“ Darunter eine geliehene Karte seiner Schwester
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · „am Ende habe ich mir alle Anbieter gekauft und die packe ich alle zusammen“

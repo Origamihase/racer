@@ -21,7 +21,7 @@ Das Wissensarchiv liegt in [`backrooms/wissensarchiv/`](../backrooms/wissensarch
 
 - Alles mit `[kein Gag]`: Adams Tod und Trauer, „Zukunftsadam“, Politik, Gesundheit echter Menschen, Privates Dritter, Streit.
 - **Ein trauriger Doppelsinn.** Lies jede Zeile einmal so, wie sie jemand liest, der Adam vermisst: „nicht mehr viel Zeit“, „am Ende“, „Adam würde jetzt …“, Krankheit, Einsamkeit, Vorwürfe. Was wehtun kann, fällt weg.
-- Nichts aus den Videos `fssRLdvwYOA` und `qbkuRuKslQg`: Dort war er in einer Gedenkstätte und bat selbst darum, keine Witze zu machen.
+- Nichts aus den Videos `fssRLdvwYOA` und `qbkuRuKslQg`: Dort war er in der Stadt Oświęcim (Auschwitz), zeigte ihr heutiges Leben und bat selbst darum, keine Witze über den Ort zu machen.
 - Echte Marken, Liedtexte, Unglücke, Einzelheiten über Privatpersonen. Rohe Abschriften und lange Zitate gehören nicht in dieses öffentliche Repository, ein kurzer Satz genügt.
 - Echte Personen nur unter den Namen, die schon im Spiel stehen (`CREW` und `CREW_LINES` in `src/data.js`), immer freundlich und ohne ihnen etwas in den Mund zu legen. Für jede neue Person vorher den Eigentümer fragen.
 
