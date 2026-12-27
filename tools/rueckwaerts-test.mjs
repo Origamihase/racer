@@ -17,7 +17,7 @@ import { Player, REVERSE } from '../src/game/player.js';
 import { Game } from '../src/game/game.js';
 import { Trip } from '../src/game/trip.js';
 import { NavModel } from '../src/map/navroute.js';
-import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
+import { limitsFor, Arrival, AUTO, autoTarget } from '../src/world/xxl/plan.js';
 
 const DT = 1 / 30;
 let fails = 0;
@@ -346,27 +346,65 @@ function back(g, sec, each) {
 }
 
 {
-  // während BrunnenTV läuft (tv): kein R, auch wenn der Spieler die Bremse hält; auf dem Weg zum Halt am Brunnen
-  // (halt) dagegen schon – wer zu weit gerollt ist, setzt zurück (Game.update gibt reverse wie hier)
-  for (const key of ['halt', 'tv']) {
-    const g = stream(41);
-    const { game, p } = g;
-    play(g, 2, { throttle: 1 });
-    play(g, 8, { brake: 1 });
-    game.money = 100;
-    const g2 = stream(41);
-    play(g2, 2, { throttle: 1 });
-    g2.game[key] = key === 'halt' ? { sec: null, still: 0 } : { n: 1, place: 0, t0: g2.game.t, until: g2.game.t + 999, busy: true };
-    if (key === 'halt') g2.game.navi.stopping = false;
-    let r = false;
-    const n = Math.round(6 / DT);
-    for (let i = 0; i < n; i++) {
-      g2.p.battery = 100;
-      g2.p.update(DT, { steer: 0, throttle: 0, brake: 1 }, { reverse: !g2.game.tv });
-      if (g2.p.gear === 'R') r = true;
+  // Wie im normalen Spiel hält der Fahrer die Bremse über den Stand hinaus.
+  const g = stream(41);
+  play(g, 2, { throttle: 1 });
+  play(g, 8, { brake: 1 });
+  ok(g.p.gear === 'R', 'Im normalen Spiel legt die gehaltene Bremse kein R ein');
+}
+
+{
+  // Am echten Brunnen zu weit rollen, auf die Bremse treten, zurück ins Fenster
+  // und mit Strom anhalten. Dieselbe Bremse darf den Wagen in der Folge nicht mehr bewegen.
+  const { makeStream } = await import('./stream-sim.mjs');
+  const { findPlace } = await import('../src/map/graph.js');
+  const { game: g, trip, p, arrival } = makeStream({ seed: 1 });
+  // Abkürzen bis kurz vor den Platz, dann mit den Eingaben des Spielers fahren.
+  const ziel = findPlace('Hanau');
+  trip.setTarget(ziel);
+  g.navi.target = g.navi.targets[ziel];
+  g.T.bid = 90;
+  for (let i = 0; i < 20000; i++) {
+    const sec = trip.section;
+    if (sec.kind === 'stadt' && sec.place === ziel && !sec.start && sec.spotS - trip.s < 20) break;
+    trip.update(trip.s + 5, autoTarget(trip));
+  }
+  p.s = p.sFar = trip.s;
+  p.x = trip.x;
+  p.speed = 6;
+  p.lawful = false;
+  const lim = {};
+  const schritt = (throttle, brake) => {
+    limitsFor(trip, lim, arrival.stop(trip));
+    p.setLimits(lim);
+    g.update(DT, { steer: 0, throttle, brake, reverse: true }, null);
+    const evs = trip.update(p.s, p.x, p.speed);
+    for (const e of evs) g.onTrip(e);
+    const rest = arrival.update(trip, evs, p.speed);
+    if (rest) g.onTrip(rest);
+  };
+  for (let i = 0; i < 150 && !g.halt; i++) schritt(0.25, 0);
+  if (!g.halt || g.halt.sec !== trip.section || g.halt.sec.place !== ziel || !arrival.pending) throw Error('Hanau verfehlt');
+  const ende = arrival.fenster(arrival.pending).b;
+  for (let i = 0; i < 90 && p.s < ende + 2; i++) schritt(0.25, 0);
+  ok(p.s > ende && g.halt, 'Wagen nicht am Brunnen vorbeigerollt');
+  let rueckwaerts = false;
+  for (let i = 0; i < 180 && g.halt && p.s > ende - 1.6; i++) {
+    schritt(0, 1);
+    rueckwaerts ||= p.gear === 'R';
+  }
+  const zurueck = rueckwaerts && p.s < ende;
+  ok(zurueck, 'Kein R auf dem Weg zum Halt am Brunnen');
+  if (zurueck) {
+    for (let i = 0; i < 30 && !g.tv; i++) schritt(1, 0);
+    const folge = g.tv, stand = p.s;
+    let inFolgeR = false;
+    for (let i = 0; i < 90; i++) {
+      schritt(0, 1);
+      inFolgeR ||= p.gear === 'R';
     }
-    ok(r === (key === 'halt'), key === 'halt' ? 'Kein R auf dem Weg zum Halt am Brunnen' : `R während ${key}`);
-    ok(p.gear === 'R', 'Im normalen Spiel legt die gehaltene Bremse kein R ein');
+    ok(folge?.place === ziel && folge === g.tv, 'Nach dem Zurücksetzen fehlt die Folge am Ziel');
+    ok(!inFolgeR && Math.abs(p.s - stand) < 0.01, 'R oder Bewegung während BrunnenTV');
   }
 }
 
