@@ -127,11 +127,13 @@ const ohneWort = (d) => !d.when && !d.ort;
     if (wo === 'ort') section = { ...trip.section, kind: 'stadt', place: da, node: places[da].node };
     g.navi.driveSecs = () => 600; // (die gestellte Strecke kennt keinen Weg zum Ziel)
     if (wo === 'ziel') g.navi.target = { ...g.navi.targets[0], place: places.findIndex((p) => p.key === d.ort) };
-    g.voiceUntil = Math.min(g.voiceUntil, g.ds.pending.hold);
+    // (Ruhe, gleich was der Zufall vorher sprechen ließ: Geprüft wird nur, ob die Durchsage noch passt)
+    g.dsQuiet = () => true;
+    g.folgeIn = () => Infinity;
     g.t = g.ds.pending.at + 0.01;
     g.updateDurchsagen();
     const mal = log.say.filter((s) => s.text === d.text).length;
-    return { mal, gemerkt: g.save.gehoert.includes(merkmal(d)), fern: log.say.some((s) => FERN.some((i) => STAPEL[i].text === s.text && STAPEL[i].ort !== 'Bielefeld')) };
+    return { mal, gemerkt: g.ds.gehoert.includes(merkmal(d)), fern: log.say.some((s) => FERN.some((i) => STAPEL[i].text === s.text && STAPEL[i].ort !== 'Bielefeld')) };
   };
   const [frei, ort, ziel] = [probe('frei'), probe('ort'), probe('ziel')];
   ok(frei.mal === 1 && frei.gemerkt, `auf freier Strecke kam die gekaufte aus der Ferne ${frei.mal}-mal (soll 1)`);
