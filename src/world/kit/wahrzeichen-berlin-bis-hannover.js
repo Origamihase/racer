@@ -458,12 +458,19 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
     F.extrude([[-6.25, 27.3], [6.25, 27.3], [0, 33.5]], zf - 5.4, zf, D.stone, { crease: 2 });
     for (const sx of [-1, 1]) F.rod([sx * 6.7, 27.1, zf + 0.25], [0, 33.9, zf + 0.25], 0.34, D.light, { seg: 4 });
     // Segnende Figur auf dem Giebel (schlicht, hell)
-    F.cyl(0, 33.6, zf - 0.3, 0.45, 0.32, 1.9, D.light, { seg: near ? 6 : 4 });
+    F.cyl(0, 33.2, zf - 0.3, 0.45, 0.32, 2.3, D.light, { seg: near ? 6 : 4, bottom: true });
     F.ball(0, 35.8, zf - 0.3, 0.36, D.light, { ws: 6, hs: 4 });
     b.at(0, 0, zf, 0, () => {
       G.disc(0, 29.7, 0.04, 1.0, D.pane, { seg: near ? 12 : 8 });
-      // Portal: dunkle Bogentür zwischen vier Säulen, Gebälk, Segmentgiebel
-      G.extrude(arch(0, 3.4, 0.9, 6.0, near ? 10 : 6), 0.02, 0.03, D.door, { caps: 'f', sides: false });
+      // Portal zwischen vier Säulen, mit geradem Sturz und dem Wappen darüber.
+      G.rect(0, 0.9, 0.03, 3.24, 5.26, D.door);
+      for (const x of [-1.77, 1.77]) G.rect(x, 0.9, 0.09, 0.3, 5.26, D.light);
+      G.rect(0, 6.16, 0.1, 4.12, 0.37, D.light);
+      if (near) {
+        G.rect(0, 0.9, 0.06, 0.1, 5.26, D.deep);
+        G.disc(0, 7.83, 0.13, 1.2, D.light, { seg: 10 });
+        G.disc(0, 7.83, 0.15, 0.87, D.stone, { seg: 8 });
+      }
       for (const x of [-4.5, -2.8, 2.8, 4.5]) F.cyl(x, 0.9, 0.2, 0.5, 0.46, 8.3, D.light, { seg: near ? 8 : 5, top: false });
       F.box(0, 9.2, 0.0, 11.6, 1.0, 1.2, D.light);
       const R = 8.75;
@@ -475,13 +482,16 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
         seg.push([Math.cos(a) * R, yc + Math.sin(a) * R]);
       }
       F.extrude(seg, -0.4, 0.55, D.light, { crease: 2 });
-      // großes Fenster mit zwei Figuren daneben
+      // In den Nischen stehen Figuren auf Sockeln, oben neben dem Fenster,
+      // unten unter den Türmen. Am Hals schließt das Gewand direkt an.
+      const figur = (x, y, h) => b.organisch(() => F.lathe(x, y, 0.29,
+        [[0.45, 0], [0.39, h - 0.8], [0.17, h - 0.52], [0.3, h - 0.23], [0.19, h]],
+        D.light, { seg: 4, g: [0.86, 1.06] }));
       archWin(b, 0, 13.4, 4.4, 6.6, { frame: D.light, pane: D.pane, fw: 0.3 });
       if (near) {
         for (const x of [-3.7, 3.7]) {
           F.box(x, 12.9, 0.3, 1.3, 0.5, 0.8, D.light);
-          F.cyl(x, 13.4, 0.3, 0.42, 0.33, 2.0, D.light, { seg: 6 });
-          F.ball(x, 15.75, 0.3, 0.32, D.light, { ws: 6, hs: 4 });
+          figur(x, 13.4, 3.74);
         }
       }
       // Vorlagen am Portal und an den Turmkanten, auch aus der Ferne erkennbar.
@@ -498,10 +508,19 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
         pilaster(s * 13.85, 21.4, 5.1, 0.76);
         pilaster(s * 13.85, 27.1, 8.5, 0.76);
       }
-      // Fenster unter den Türmen
       for (const x of [-10.4, 10.4]) {
-        flatArch(b, x, 3.4, 2.3, 4.8, D.light, D.pane);
-        flatArch(b, x, 13.6, 2.4, 5.2, D.light, D.pane);
+        flatArch(b, x, 3.4, 2.3, 4.8, D.light, D.deep);
+        if (near) {
+          F.box(x, 3.12, 0.35, 1.77, 0.47, 0.78, D.light, { skip: 'k' });
+          figur(x, 3.59, 3.65);
+        }
+        // Drei kleine Öffnungen unter jeder Uhr, mit heller Einfassung und vorstehender Sohlbank.
+        for (const y of [13.2, 15.95, 18.7]) {
+          G.rect(x, y, 0.08, 0.8, 0.9, D.deep);
+          for (const s of [-1, 1]) G.rect(x + s * 0.5, y, 0.08, 0.2, 0.9, D.light);
+          G.rect(x, y + 0.9, 0.08, 1.2, 0.2, D.light);
+          G.rect(x, y - 0.22, 0.08, 1.44, 0.22, D.light);
+        }
       }
     });
 
@@ -516,8 +535,8 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
       prism(F, chamfer(9.4, 9.4, 1.5, tx, tz), 42.2, 42.75, D.light, { bottom: true });
       b.at(tx, 0, zf, 0, () => b.sides(8.3, 8.3, (w, side) => {
         const inner = (side === 'r' && s < 0) || (side === 'l' && s > 0);
-        const back = side === 'k';
-        if (!inner && !back) flatArch(b, 0, 22.0, 1.9, 3.6, D.light, D.pane);
+        if (side === 'k') return;
+        if (!inner) flatArch(b, 0, 22.0, 1.9, 3.6, D.light, D.pane);
         if (side === 'f') goldDial(b, 0, 31.2, 1.15, D.gold, D.deep);
         else flatArch(b, 0, 28.6, 1.9, 4.2, D.light, D.pane);
         flatArch(b, 0, 37.1, 2.0, 4.2, D.light, D.deep, 0.22);
@@ -529,10 +548,10 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
     const dz = -50;
     const ds = near ? 16 : 10;
     F.cyl(0, 24, dz, 8.6, 8.6, 10, D.stone, { seg: ds, top: false, g: [0.9, 1.04] });
-    F.cyl(0, 33.6, dz, 9.2, 9.2, 0.8, D.light, { seg: ds });
+    F.cyl(0, 33.6, dz, 9.2, 9.2, 0.8, D.light, { seg: ds, bottom: true });
     F.lathe(0, 34.4, dz, [[9.0, 0], [8.8, 2.2], [7.9, 4.4], [6.2, 6.4], [4.0, 7.8], [2.3, 8.4]], D.roof, { seg: ds, g: [0.88, 1.08] });
     F.cyl(0, 42.8, dz, 2.0, 1.9, 3.4, D.light, { seg: near ? 8 : 6, top: false });
-    F.lathe(0, 46.2, dz, [[2.4, 0], [2.0, 0.9], [0.9, 2.0], [0.25, 3.2]], D.roof, { seg: near ? 8 : 6 });
+    F.lathe(0, 46.2, dz, [[2.4, 0], [2.0, 0.9], [0.9, 2.0], [0.25, 3.2]], D.roof, { seg: near ? 8 : 6, bottom: true });
     F.ball(0, 49.9, dz, 0.55, D.gold, { ws: 6, hs: 4 });
     F.box(0, 50.3, dz, 0.2, 2.2, 0.2, D.gold);
     F.box(0, 51.7, dz, 1.0, 0.2, 0.15, D.gold);
@@ -733,7 +752,7 @@ landmark('muehlenmuseum', {
 // =============================================================================================================
 // Hannover: Neues Rathaus (Eggert, 1901–1913) am Maschteich – lange helle Front, Eckpavillons, Kuppel 97,7 m
 // =============================================================================================================
-const HAN = { stone: 0xdccfb6, shade: 0xc2b398, cornice: 0xeae0cc, copper: 0x7fae98, copperDark: 0x5f8f7b, pane: 0x4f5c6c, door: 0x4a3d34, gold: 0xe2b84e, water: 0x86bcd4 };
+const HAN = { stone: 0xdccfb6, shade: 0xc2b398, cornice: 0xeae0cc, copper: 0x7fae98, copperDark: 0x5f8f7b, pane: 0x4f5c6c, gold: 0xe2b84e, water: 0x86bcd4 };
 
 landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, title: 'Neues Rathaus', strahler: 0, quader: [HAN.stone, HAN.shade] }, (b) => {
   const { F, G, W } = b;
@@ -763,7 +782,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
       } else G.rect(x, y, 0.04, w, h, H.pane, farbe(x, y));
     }
     // Drei Fensterachsen je Eckpavillon, dazwischen höhere Rundbogenfenster am Saal.
-    function wand(w, n, h) {
+    function wand(w, n, h, rechts = false) {
       band(0, 0, w, 2.4, 0.22, H.shade);
       band(0, 2.4, w, 0.53, 0.46);
       band(0, 8.4, w, 0.48, 0.36);
@@ -772,18 +791,26 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
       for (let i = 0; i < n; i++) {
         const x = (i - (n - 1) / 2) * feld;
         fenster(x, 3.6, 2.1, 3.6, false);
-        fenster(x, 9.8, 3.1, 6.7, true);
+        // An der rechten Stirn sieht man die Fenster nur in der Fernform.
+        fenster(x, 9.8, 3.1, 6.7, !rechts);
         fenster(x, 19.1, 2.1, h - 20.6, false);
-        if (near) {
+        if (near && !rechts) {
+          // Die Fensterbank wirft einen Schatten auf die Quader darunter.
+          band(x, 3, 2.92, 0.32, 0.38);
+          G.rect(x, 3.6, 0.065, 0.16, 3.6, H.cornice);
+          G.rect(x, 5.93, 0.08, 2.1, 0.17, H.cornice);
+          G.rect(x, 12.35, 0.095, 3.1, 0.15, H.cornice);
+          G.rect(x, 19.1, 0.065, 0.16, h - 20.6, H.cornice);
           F.rect(x, 9.5, 0.02, 3.75, 5.65, H.cornice);
           F.rect(x, 3.32, 0.02, 2.68, 4.14, H.cornice);
           F.rect(x, 18.86, 0.02, 2.68, h - 20.12, H.cornice);
-          if (i % 2 === 0) band(x, 9.2, 3.78, 0.35, 0.4);
+          band(x, 9.2, 3.78, 0.35, 0.4);
         }
+        if (near && (n === 5 || rechts) && i + 1 < n) band(x + feld / 2, 8.95, 0.56, 8.92, 0.3, H.shade);
       }
       if (near) for (const s of [-1, 1]) band(s * (w / 2 - 0.65), 2.98, 0.82, h - 3.04, 0.28);
     }
-    function gaube(x, y) {
+    function gaube(x, y, hinten) {
       if (!near) return;
       F.box(x, y, -2.175, 2.8, 3.5, 4.65, H.stone, { skip: 'bkt' });
       F.tri([x - 1.4, y + 3.5, 0.15], [x + 1.4, y + 3.5, 0.15], [x, y + 5.3, 0.15], H.cornice);
@@ -793,32 +820,36 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
         if (s > 0) F.quad(a, e, f, c, ziegel);
         else F.quad(e, a, c, f, ziegel);
       }
-      G.rect(x, y + 0.54, 0.19, 1.5, 2.42, H.pane, farbe(x, y));
+      if (!hinten) G.rect(x, y + 0.54, 0.19, 1.5, 2.42, H.pane, farbe(x, y));
     }
     // Jeder Flügel endet am Mittelbau. Die Wände und die Stirnen der Pavillons stehen versetzt.
-    function fluegel(w, d, n) {
+    function fluegel(w, d, hinten, rechts) {
       F.box(0, 0, -d / 2, w, 23.4, d, H.stone, { g: [0.83, 1.03], skip: 'b' });
       F.box(0, 23.4, -d / 2, w, 0.9, d + 0.76, H.cornice);
       b.gable(0, 24.3, -d / 2, w, d, 8.5, ziegel, { oe: 0.26, og: 0.08, ridge: false, giebel: H.stone });
-      wand(w, n, 23.4);
-      for (const x of [-9, 0, 9]) gaube(x, 24.3);
+      if (!hinten) wand(w, 5, 23.4, rechts);
+      for (const x of [-9, 0, 9]) gaube(x, 24.3, hinten);
     }
     for (const s of [-1, 1]) {
       const quer = s * Math.PI / 2, dreh = s > 0 ? 0 : Math.PI;
-      b.at(s * 63, 0, zc, quer, () => fluegel(31, 15, 5));
-      for (const x of [-31.75, 31.75]) b.at(x, 0, zc + s * 32, dreh, () => fluegel(29.5, 15, 5));
+      b.at(s * 63, 0, zc, quer, () => fluegel(31, 15, false, s > 0));
+      for (const x of [-31.75, 31.75]) b.at(x, 0, zc + s * 32, dreh, () => fluegel(29.5, 15, s < 0, false));
       for (const t of [-1, 1]) {
         const x = t * 55.5, z = zc + s * 24.5;
         F.box(x, 0, z, 18, 26.4, 18, H.stone, { g: [0.84, 1.02], skip: 'b' });
         F.box(x, 26.4, z, 18.84, 1, 18.84, H.cornice);
         b.hip(x, 27.4, z, 18, 18, 11, ziegel, { oe: 0.3 });
         F.lathe(x, 37.8, z, [[1.1, 0], [1.1, 2.3], [0.5, 4.5], [0.08, 6.7]], [H.cornice, H.copper, H.copper], { seg: 6 });
-        const ecke = () => { wand(18, 3, 26.4); gaube(0, 27.4); };
-        b.at(x, 0, z + s * 9, dreh, ecke);
-        b.at(x + t * 9, 0, z, t * Math.PI / 2, ecke);
+        const ecke = (hinten, rechts) => {
+          if (!hinten) wand(18, 3, 26.4, rechts);
+          else if (near) band(0, 17.9, 18, 0.52, 0.44); // seitlich sichtbares Ende des Saalgesimses
+          gaube(0, 27.4, hinten);
+        };
+        b.at(x, 0, z + s * 9, dreh, () => ecke(s < 0, false));
+        b.at(x + t * 9, 0, z, t * Math.PI / 2, () => ecke(false, t > 0));
       }
     }
-    // Zum Teich drei Giebel über den drei hohen Saalfenstern, zum Trammplatz die Uhr und drei Portale.
+    // Zum Teich drei Giebel über den Saalfenstern. Hinten bleiben der große Giebel und die Türme.
     for (const teich of [true, false]) {
       b.at(0, 0, zc + (teich ? 33.5 : -33.5), teich ? 0 : Math.PI, () => {
         F.box(0, 0, -8.5, 34, 27.8, 17, H.stone, { g: [0.86, 1.06], skip: 'b' });
@@ -830,35 +861,45 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
           if (teich) {
             G.rect(x, 30, 0.6, 1.45, 2.8, H.shade);
             G.rect(x, 32.8, 0.62, 2.8, 0.52, H.cornice);
-          } else b.at(0, 0, 0.55, 0, () => goldDial(b, 0, 33.9, 2.3, H.gold, H.pane));
-        };
-        band(0, 0, 34, teich ? 2.5 : 0.55, 0.43, H.shade);
-        band(0, 9.55, 34, 0.72, 0.44);
-        band(0, 21.75, 34, 0.65, 0.47);
-        for (const x of [-10.5, 0, 10.5]) {
-          if (teich) {
-            giebel(x, 4.9, 8.3);
-            fenster(x, 3.2, 4.6, 5.5, true);
-          } else G.extrude(arch(x, 5.2, 0.55, 8, near ? 7 : 4), 0.02, 0.04, H.door, { caps: 'f', sides: false });
-          fenster(x, 11, 6.7, 9.8, true);
-          if (near) {
-            G.rect(x, 10.47, 0.14, 7.7, 0.38, H.cornice);
-            for (const s of [-1, 1]) G.rect(x + s * 1.64, 11, 0.08, 0.23, 6.45, H.cornice);
           }
-          for (const d of [-2.4, 0, 2.4]) fenster(x + d, 23.2, 1.8, 3.6, false);
-        }
-        if (near) for (const x of [-15.75, -5.25, 5.25, 15.75]) {
-          band(x, 10.35, 1.23, 17.4, 0.33);
-          band(x, 0.7, 1.4, 8.75, 0.4);
-        }
+        };
         if (!teich) {
           giebel(0, 10.7, 15);
           for (const s of [-1, 1]) {
             const x = 15.8 * s, seg = near ? 12 : 8;
             F.cyl(x, 0, -2.35, 3.26, 3.26, 27.4, H.stone, { seg, top: false });
             F.lathe(x, 27.4, -2.35, [[3.5, 0], [3.7, 0.9], [2.4, 2], [1.4, 5.8], [0.3, 10]], [H.cornice, H.copper, H.copper, H.copper], { seg: near ? 8 : 6 });
-            if (near) for (const y of [8.6, 17.8]) F.cyl(x, y, -2.35, 3.47, 3.47, 0.63, H.cornice, { seg });
           }
+          return;
+        }
+        band(0, 0, 34, 2.5, 0.43, H.shade);
+        band(0, 9.55, 34, 0.72, 0.44);
+        band(0, 21.75, 34, 0.65, 0.47);
+        for (const x of [-10.5, 0, 10.5]) {
+          giebel(x, 4.9, 8.3);
+          fenster(x, 3.2, 4.6, 5.5, true);
+          fenster(x, 11, 6.7, 9.8, true);
+          if (near) {
+            // Drei kleine Balkone vor den Bogenfenstern der Südseite.
+            F.box(x, 10.36, 0.86, 7.7, 0.56, 1.72, H.cornice, { skip: 'k' });
+            F.box(x, 12.11, 1.54, 7.7, 0.27, 0.36, H.cornice);
+            for (let i = -3; i <= 3; i++) F.cyl(x + i * 1.21, 10.92, 1.54, 0.21, 0.16, 1.19, H.cornice, { seg: 4, top: false });
+            for (const s of [-1, 1]) {
+              G.rect(x + s * 1.64, 11, 0.08, 0.23, 6.45, H.cornice);
+              F.box(x + s * 3.6, 12.11, 0.68, 0.34, 0.27, 1.36, H.cornice, { skip: 'kf' });
+              F.box(x + s * 2.6, 9.98, 0.55, 0.76, 0.38, 1.1, H.shade, { skip: 'kt' });
+              G.rect(x + s * 1.08, 3.2, 0.095, 0.16, 3.2, H.cornice);
+            }
+            G.rect(x, 14.15, 0.11, 6.7, 0.2, H.cornice);
+          } else {
+            G.rect(x, 10.4, 0.1, 7.7, 1.8, H.cornice);
+            G.rect(x, 11, 0.12, 0.38, 9.8, H.cornice);
+          }
+          for (const d of [-2.4, 0, 2.4]) fenster(x + d, 23.2, 1.8, 3.6, false);
+        }
+        if (near) for (const x of [-15.75, -5.25, 5.25, 15.75]) {
+          band(x, 10.35, 1.23, 17.4, 0.33);
+          band(x, 0.7, 1.4, 8.75, 0.4);
         }
       });
     }
@@ -870,7 +911,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
         const tx = sx * 13.2;
         const tz = zc + sz * 13.2;
         F.cyl(tx, 36, tz, 2.3, 2.2, 9, H.stone, { seg: near ? 8 : 6, top: false });
-        F.cyl(tx, 45, tz, 2.6, 2.6, 0.6, H.cornice, { seg: near ? 8 : 6 });
+        F.cyl(tx, 45, tz, 2.6, 2.6, 0.6, H.cornice, { seg: near ? 8 : 6, bottom: true });
         F.lathe(tx, 45.6, tz, [[2.4, 0], [2.3, 1.2], [1.5, 2.8], [0.5, 4.0], [0.12, 5.6]], H.copper, { seg: near ? 8 : 6 });
       }
     }
@@ -883,6 +924,14 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
         b.at(Math.sin(a) * 11.45, 0, zc + Math.cos(a) * 11.45, a, () => flatArch(b, 0, 40, 2.4, 9.5, H.cornice, H.pane, 0.3));
       }
     }
+    // Die Uhr am Maschteich sitzt hoch am Unterbau der Kuppel.
+    b.at(0, 0, zc + 12.55, 0, () => {
+      F.box(0, 36.4, -1.7, 10, 18.3, 3.4, H.stone, { skip: 'b' });
+      F.extrude([[-5.4, 54.7], [5.4, 54.7], [0, 58.2]], -3.4, 0.1, H.cornice, { crease: 2 });
+      G.disc(0, 49.4, 0.02, 4.26, H.cornice, { seg: near ? 16 : 10 });
+      goldDial(b, 0, 49.4, 3.68, H.pane, H.gold);
+      if (near) for (const x of [-2.4, 0, 2.4]) fenster(x, 38.2, 1.76, 5.7, true);
+    });
     F.lathe(0, 54.6, zc, [[11.4, 0], [11.3, 3], [10.8, 8], [9.6, 13], [7.8, 18.5], [5.4, 23.5], [3.4, 27], [2.6, 28.4]], H.copper, { seg: ds, g: [0.86, 1.1] });
     if (near) {
       // Rippen auf der Kuppel

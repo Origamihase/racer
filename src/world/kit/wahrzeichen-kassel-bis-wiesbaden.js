@@ -352,6 +352,26 @@ function bremerSeite(b) {
   }
 }
 
+/** Marktseite nach der Frontalansicht in plan/ORTE.md. Zwischen den hohen
+ * Fenstern stehen acht Figuren, über den Fenstern wechseln Bögen und Spitzen. */
+function bremerSaal(b) {
+  const { F, G } = b;
+  const C = BRE;
+  for (const seite of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const x = seite * (7.06 + i * 3.78);
+    G.rect(x, 7.7, 0.02, 2.8, 6.3, C.light);
+    G.rect(x, 8, 0.04, 2.2, 5.6, C.pane, { licht: b.brennt(x, 8) });
+    if (b.lod) continue;
+    for (const d of [-0.38, 0.38]) G.rect(x + d, 8, 0.065, 0.09, 5.6, C.light);
+    G.rect(x, 9.56, 0.085, 2.2, 0.14, C.light);
+    if (i % 2) F.tri([x - 1.4, 14, 0.02], [x + 1.4, 14, 0.02], [x, 14.76, 0.02], C.stone);
+    else F.poly([[-1.4, 0], [1.4, 0], [0.8, 0.52], [0, 0.7], [-0.8, 0.52]].map(([u, v]) => [x + u, 14 + v, 0.02]), C.stone);
+    // Gewand, Schultern und Kopf aus einem Stück. Der Fuß steht auf der Laube.
+    b.organisch(() => F.lathe(x + seite * 1.89, 6.8, 0.43,
+      [[0.45, 0], [0.33, 1.63], [0.44, 2.53], [0.17, 2.84], [0.29, 3.36]], C.stone, { seg: 4, g: [0.76, 1.12] }));
+  }
+}
+
 landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus und Roland', strahler: 0, backstein: [BRE.brick] }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
@@ -361,7 +381,7 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
   F.box(0, 0, zf - 8.5, 41.5, 15, 17, C.brick, { g: [0.84, 1.02] });
   b.hip(0, 15, zf - 8.5, 41.5, 17, 10, C.copper, { oe: 0.3 });
   for (const s of [-1, 1]) b.at(s * 20.75, 0, zf - 8.5, s * Math.PI / 2, () => bremerSeite(b));
-  // Renaissance-Schauseite: Laube mit elf Bögen, Balustrade mit Figuren, hohe Fenster, drei Giebel
+  // Renaissance-Schauseite: Laube mit elf Bögen, hohe Fenster, drei Giebel
   b.at(0, 0, zf, 0, () => {
     F.box(0, 0, 1.5, 41.5, 6.2, 3.0, C.stone, { g: [0.88, 1.02] });
     for (let i = 0; i < 11; i++) {
@@ -369,21 +389,19 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
       G.extrude(arch(x, 2.6, 0, 5.0, near ? 8 : 5), 3.0, 3.02, 0x5b5248, { caps: 'f', sides: false });
     }
     F.box(0, 6.2, 1.6, 41.9, 0.6, 3.2, C.light);
-    if (near) for (let i = 0; i <= 11; i++) {
-      const x = -20.8 + i * 3.78;
-      F.cyl(x, 6.8, 2.9, 0.22, 0.2, 1.0, C.light, { seg: 5 });
-      F.ball(x, 8.1, 2.9, 0.26, C.light, { ws: 5, hs: 3 });
+    if (near) for (let i = -5; i <= 5; i++) {
+      const x = i * 3.78;
+      G.rect(x, 5.32, 3.04, 3.33, 0.53, C.bronze);
+      G.quad([x, 5.22, 3.06], [x + 0.43, 5.58, 3.06], [x, 5.94, 3.06], [x - 0.43, 5.58, 3.06], C.light);
     }
-    for (let i = 0; i < 10; i++) {
-      const x = -17 + i * 3.78;
-      if (Math.abs(x) < 5) continue;
-      G.rect(x, 7.7, 0.02, 2.8, 6.3, C.light);
-      G.rect(x, 8.0, 0.03, 2.2, 5.6, C.pane, { licht: b.brennt(x, 8) });
-    }
+    bremerSaal(b);
     // Mittelrisalit mit großem Erkerfenster und hohem Volutengiebel
     F.box(0, 6.8, 0.4, 10, 8.2, 0.8, C.stone);
     G.rect(0, 7.6, 0.85, 7.6, 6.4, C.pane);
-    if (near) for (const x of [-2.5, 0, 2.5]) G.rect(x, 7.6, 0.87, 0.18, 6.4, C.light);
+    if (near) {
+      for (let i = -4; i <= 4; i++) G.rect(i * 0.82, 7.6, 0.87, Math.abs(i) === 2 ? 0.25 : 0.1, 6.4, C.light);
+      for (const y of [8.6, 10.64, 12.02]) G.rect(0, y, 0.9, 7.6, y === 10.64 ? 0.35 : 0.1, C.light);
+    }
     b.at(0, 0, 0.8, 0, () => voluteGable(b, 10, 15, 10, 4, C.stone));
     G.rect(0, 16.5, 0.84, 3.2, 3.6, C.pane);
     F.ball(0, 26.6, 0.3, 0.45, C.gold, { ws: 6, hs: 4 });
@@ -750,11 +768,20 @@ function kurhausFront(b, zf) {
     if (b.lod) G.rect(x, y, 0.075, w, h, farbe);
     else F.box(x, y, tiefe / 2, w, h, tiefe, farbe, { skip: y === 0 ? 'kb' : 'k' });
   };
-  const fenster = (x, y, w, h, licht) => {
+  const fenster = (x, y, w, h, licht, laibung = false) => {
     G.rect(x, y, 0.035, w, h, WI.pane, { licht });
     band(x, y + h, w + 0.8, 0.28, 0.35, WI.shade);
     if (!b.lod) {
       band(x, y - 0.26, w + 0.56, 0.26, 0.25, WI.shade);
+      // Schräge Laibungen zwischen Scheibe, Fensterbank und Sturz.
+      if (laibung) for (const s of [-1, 1]) {
+        const a = x + s * w / 2, c = a + s * 0.26;
+        const innen = [a, y, 0.035], aussen = [c, y, 0.25];
+        const [l, r] = s < 0 ? [aussen, innen] : [innen, aussen];
+        F.quad(l, r, [r[0], y + h, r[2]], [l[0], y + h, l[2]], WI.column);
+        const k = s < 0 ? 0 : 0.25, v = 0.25 - k;
+        F.quad([c, y, k], [c, y, v], [c, y + h, v], [c, y + h, k], WI.shade);
+      }
       G.rect(x, y, 0.07, 0.13, h, WI.door);
       if (h > 4) G.rect(x, y + h * 0.62, 0.09, w, 0.16, WI.door);
     }
@@ -774,7 +801,7 @@ function kurhausFront(b, zf) {
     for (const s of [-1, 1]) {
       for (let i = 0; i < 7; i++) {
         const x = s * (19.2 + i * 5.6);
-        fenster(x, 1.4, 2.7, 6.25, true);
+        fenster(x, 1.4, 2.7, 6.25, true, true);
         fenster(x, 10, 2.22, 3.22, b.brennt(x, 10));
       }
       band(s * 38.25, 0, 43.5, 0.82, 0.42, WI.shade);
@@ -794,24 +821,8 @@ function kurhausFront(b, zf) {
       for (const i of [-1, 0, 1]) G.rect(x + i * 1.2, 15.74, 0.04, 0.88, 1.42, WI.pane);
     }
   });
-  // Parkeingang mit farbigem Glas unter der Kuppel.
-  b.at(0, 0, zf - 32, Math.PI, () => {
-    band(0, 21.8, 44, 0.5, 0.38, WI.shade);
-    band(0, 8.12, 27.4, 0.84, 0.4, WI.column);
-    for (const x of [-8, 0, 8]) {
-      G.rect(x, 0.5, 0.03, 4.2, 6.7, WI.door);
-      G.extrude(arch(x, 3.55, 0.52, 5.8), 0.04, 0.07, WI.pane, { caps: 'f', sides: false, licht: true });
-    }
-    for (const x of [-12, -4, 4, 12]) band(x, 0, 0.84, 8.12, 0.27, WI.column);
-    for (const x of [-16.5, 16.5]) fenster(x, 10.5, 1.92, 4.3, b.brennt(x, 10.5));
-    G.extrude(halfDisc(10.2, b.lod ? 8 : 16, 0, 10, 1), 0.01, 0.03, WI.gold, { caps: 'f', sides: false, licht: true });
-    if (!b.lod) {
-      for (let i = -5; i <= 5; i++) G.rect(i * 1.8, 10, 0.07, 0.18, Math.sqrt(10.2 ** 2 - (i * 1.8) ** 2), WI.door);
-      for (const y of [2.4, 5, 7.6]) G.rect(0, 10 + y, 0.09, 2 * Math.sqrt(10.2 ** 2 - y ** 2), 0.18, WI.door);
-      G.disc(0, 14.5, 0.045, 3.26, WI.copper, { seg: 16 });
-      G.disc(0, 14.5, 0.052, 2.45, WI.gold, { seg: 16, licht: true });
-    }
-  });
+  // Der obere Sims ragt seitlich über die verdeckte Parkfront hinaus.
+  if (!b.lod) b.at(0, 0, zf - 32, Math.PI, () => band(0, 21.8, 44, 0.5, 0.38, WI.shade));
 }
 
 landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', strahler: 0, quader: [WI.stone] }, (b) => {
@@ -821,16 +832,27 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', s
   b.xf([0, 0, 0], [0, 0, 0], 0.62, () => {
     const zf = -10;
     // Freitreppe, Portikus mit sechs Säulen und Giebel
-    for (let i = 0; i < 5; i++) F.box(0, 0, zf + 8 - i * 1.0, 34 - i * 0.6, 0.35 * (i + 1), 1.1, C.shade, { skip: 'b' });
-    F.box(0, 1.75, zf + 3.5, 32, 0.6, 8, C.shade);
+    // Fünf Stufen vor dem Podest. Die oberste Kante lag früher über der zweiten Stufe.
+    const podest = zf + 7.8, tritt = 0.42;
+    for (let i = 0; i < 5; i++) {
+      F.box(0, 0, podest + (4.5 - i) * tritt, 34 - i * 0.4, 2.35 * (i + 1) / 6, tritt + 0.012, C.shade, { skip: 'b' });
+    }
+    F.box(0, 0, zf + 3.9, 32, 2.35, 7.8, C.shade, { skip: 'b' });
     for (let i = 0; i < 6; i++) {
       const x = -13.5 + i * 5.4;
       F.cyl(x, 2.35, zf + 6.4, 1.15, 1.0, 15.2, C.column, { seg: near ? 12 : 6, top: false, g: [0.9, 1.04] });
       F.box(x, 17.4, zf + 6.4, 2.8, 0.9, 2.8, C.column);
+      if (near) {
+        F.box(x, 2.35, zf + 6.4, 2.66, 0.76, 2.66, C.column, { skip: 'b' });
+        for (const s of [-1, 1]) G.disc(x + s * 1.1, 17.57, zf + 7.83, 0.42, C.shade, { seg: 8 });
+      }
     }
     F.box(0, 18.3, zf + 3.6, 33, 2.4, 7.8, C.stone);
     F.extrude([[-16.5, 20.7], [16.5, 20.7], [0, 27.4]], zf - 0.4, zf + 7.5, C.stone, { crease: 2 });
-    if (near) G.rect(0, 19.1, zf + 7.52, 22, 1.0, C.shade);
+    if (near) {
+      for (const y of [18.3, 20.44]) F.box(0, y, zf + 7.69, 33, 0.26, 0.38, C.column, { skip: 'k' });
+      G.rect(0, 19.1, zf + 7.52, 22, 1.0, C.shade);
+    }
     // Haupthaus hinter dem Portikus, Kuppel mit Laterne
     F.box(0, 0, zf - 16, 44, 24, 32, C.stone, { g: [0.86, 1.02] });
     F.box(0, 23.4, zf - 16, 44.8, 1.0, 32.8, C.shade);
@@ -844,8 +866,10 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', s
     for (const s of [-1, 1]) {
       F.box(s * 36, 0, zf - 12, 28, 16, 24, C.stone, { g: [0.86, 1.02] });
       F.box(s * 36, 15.5, zf - 12, 28.6, 0.9, 24.6, C.shade);
-      if (near) for (let x = -13; x <= 13; x += 2.2) F.cyl(s * 36 + x, 16.4, zf + 0.1, 0.25, 0.22, 1.1, C.column, { seg: 5 });
-      F.box(s * 36, 17.5, zf + 0.1, 28, 0.3, 0.5, C.column);
+      if (near) {
+        for (let x = -13; x <= 13; x += 2.2) F.cyl(s * 36 + x, 16.4, zf + 0.1, 0.25, 0.22, 1.1, C.column, { seg: 5, top: false });
+        F.box(s * 36, 17.5, zf + 0.1, 28, 0.3, 0.5, C.column);
+      } else F.box(s * 36, 16.4, zf + 0.1, 28, 1.4, 0.5, C.column, { skip: 'b' });
       F.box(s * 55, 0, zf - 13, 10, 19, 26, C.stone, { g: [0.86, 1.02] });
       b.hip(s * 55, 19, zf - 13, 10, 26, 4, C.copper, { oe: 0.4 });
     }

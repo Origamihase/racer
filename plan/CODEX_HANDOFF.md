@@ -1,5 +1,37 @@
 # Übergabe für Claude Code
 
+## Lauf 46 · Fünf Wahrzeichen und der Gegenverkehr am Ortsschild
+
+[Auftrag und Befunde](https://github.com/Origamihase/racer/issues/305#issuecomment-8119184407) · [Fotos der Vorbilder](ORTE.md#hannover--neues-rathaus) · [Spielbilder vor und nach der Änderung](https://github.com/Origamihase/racer/tree/4ba198e9b9793889131787498ae2ee1a4d325214/wahrzeichen)
+
+### Die fünf Bauten aus [#531](https://github.com/Origamihase/racer/issues/531)
+
+- Beim Ankommen und Losfahren schaut man auch auf schräge Fenster und die kurzen Enden von Gesimsen. Nach dem ersten Vereinfachen fehlten 14 Dreiecke an den Enden. Mit diesen Kanten blieben beim Rückbau sämtliche 13.527 zuvor von den Kameras getroffenen Dreiecke erhalten. Erst danach wurden die Vorderseiten und Seiten umgebaut.
+- Hannover zeigt am Maschteich die Balkone der drei Saalfenster und die Uhr unter der Kuppel. Die Portale am Trammplatz liegen auf der verdeckten Seite. Rechts blieb im ersten Entwurf eine glatte Fläche von 137,28 m². Pfeiler zwischen den Fenstern teilen sie auf. Mit 79,04 m² hält der Flügel die Grenze von 90 m² wieder ein.
+- In Fulda sind die Figuren über und neben dem Eingang mit ihren Sockeln verbunden. Bei der Durchsicht sind die kleinen Öffnungen unter den Uhren aufgefallen. Das Foto zeigt je drei. Sie haben jetzt eine helle Einfassung und eine breitere Sohlbank. Der erste Entwurf mit zwei Öffnungen pro Turm fiel durch die neue Prüfung. In beiden Formen treffen jetzt zusammen 60 Strahlen auf die dunklen Mitten und die vier Kanten. Unter den Gesimsen in Fulda und Hannover schließen die Ringe jetzt auch von unten. In Bremen stehen acht Figuren vor der Marktseite, die Köpfe sitzen auf den Schultern. Die hohen Fenster tragen Sprossen, über den Arkaden läuft ein Fries.
+- Am Hamburger Michel hat das Seitenportal zwei Türflügel und ein Oberlicht. Hinter dem Haupteingang im Westen liegt der Turm. Die Figur darüber hat Flügel und Kreuzstab. Beim ersten Entwurf ragte der Sockel 12,5 cm über die Grenze des Baukastens. Der Vorsprung ist um ein Zehntel gekürzt. In Wiesbaden liegen fünf Stufen vor dem Podest. Das Geländer behält auch aus der Ferne eine Stütze.
+- Gegenüber `8ecd8b19` sparen die fünf Bauten zusammen 685 Dreiecke in der Nähe und 584 in der Ferne. Die Obergrenzen gelten einzeln für jedes Gebäude und jede der beiden Formen. Die Maße im Ortsplan bleiben gleich.
+
+| Bauwerk | Nah vorher | Nah jetzt | Fern vorher | Fern jetzt |
+| --- | ---: | ---: | ---: | ---: |
+| Neues Rathaus Hannover | 6.156 | 6.156 | 2.279 | 2.170 |
+| Hamburger Michel | 5.556 | 4.936 | 1.682 | 1.324 |
+| Dom in Fulda | 5.722 | 5.699 | 3.116 | 3.065 |
+| Rathaus in Bremen | 2.902 | 2.896 | 1.259 | 1.259 |
+| Kurhaus Wiesbaden | 2.601 | 2.565 | 909 | 843 |
+
+- Die neuen Messungen in `wandflaechen` schlugen am alten Stand an. 56 Strahlen in Hannover und 40 in Fulda liefen von unten ins Leere. In Wiesbaden verfehlten alle 30 Messungen der Stufentiefe und alle 24 Messungen an der Brüstung der Fernform das Ziel. Die Stufen sind nun im Spiel rund 26 cm tief. Die Prüfung kontrolliert auch die Figuren und den Schmuck auf der verdeckten Wand.
+- 30 Bildpaare aus dem Spiel, je Ort Cockpit, Drohne und Kamerafahrt im Abspann am 26. Juli um 12 und 22 Uhr. Der Kamerastand stimmt je Paar überein. In Hannover sind in der Nahansicht zwei der drei Balkone zu sehen. Am Michel zeigt die Nahansicht das Querhaus. Bei der Anfahrt sieht man den Erzengel links über dem Westportal. Bei der zusätzlichen Messung aus 640 Blickrichtungen gab es keine neue Öffnung. Ein Blick von hinten trifft wie bisher die Rückseite der flachen Fahne am Michel. Ohne die beiden Dreiecke der Fahne verschwindet dieser Messwert.
+- Build, ESLint, unveränderte Maße aller 486 Wahrzeichen und die Rüttel-Probe mit drei Verschiebungen und 1.061 zusätzlichen Läufen für `wandflaechen` sind grün. Dazu kommen die Prüfstände für den Baukasten und die Ortsbilder. Die Rüttel-Probe für das gesamte Spiel läuft im gemeinsamen PR.
+
+### [#546](https://github.com/Origamihase/racer/pull/546) · Gegenverkehr in [#541](https://github.com/Origamihase/racer/issues/541)
+
+- Ein Wagen bremst weiter vorausschauend, bestimmt seine Spur aber am erreichten Standort. Vor und hinter dem Spieler zählt das dortige Straßenprofil. So wartet er bei 8,5 cm Luft und fährt bei 13,2 cm vorbei. Er braucht 10 cm.
+- Sieben Fehler in der Gegenprobe. Mit der Änderung sind alle 125 Prüfungen in `gegenverkehr` grün, auch beim Anhalten am Ortsschild in Teplice mit 30, 60 und 120 Bildern je Sekunde. Bei 2.005 Fahrversuchen über 401 Startorte sank die Zahl der seitlichen Abweichungen von 1.604 auf null und die der falschen Halteentscheidungen von 401 auf null. Keine Zusammenstöße.
+- Build, ESLint, 14 Prüfstände sowie die Rüttel-Probe mit drei Verschiebungen und 915 zusätzlichen Läufen sind grün. Im gemeinsamen Stand blieb das Ergebnis der 2.005 Fahrversuche gleich. Die Fußgänger an schrägen Bordsteinen bekommen danach eine eigene Korrektur. Die übrigen Punkte in #541 bleiben offen.
+
+Danach kommen vor weiteren Umbauten die beiden [Listen der sichtbaren und verdeckten Wände](https://github.com/Origamihase/racer/issues/532). Die Schneedecke auf Kupfer- und Blechdächern wird getrennt geprüft.
+
 ## Lauf 45 · Fünf historische Bauten und die Elbphilharmonie
 
 [Auftrag und Durchsicht](https://github.com/Origamihase/racer/issues/305#issuecomment-8115465584) · [Fotos der Vorbilder](ORTE.md#magdeburg--dom-st-mauritius-und-katharina) · [Spielbilder vor und nach der Änderung](https://github.com/Origamihase/racer/tree/b4065b0b8c22b5606ede56d51f9b731c17bb3509/wahrzeichen)
