@@ -796,8 +796,75 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', stra
 });
 
 const ELPHI_ZIEGEL = 0x94503f;
+/** Vorderseite, Ostseite, schräge Rückwand und schmale Westspitze.
+ * Die Krone springt gegenüber dem Speicher zurück. Beide Grundrisse liefern
+ * ihre eigenen vier Wandlängen und die Richtung nach außen. */
+function elbSeiten(b, vorn, hinten, bauen) {
+  const seite = ([x0, z0], [x1, z1], name) => {
+    const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+    const w = Math.hypot(x1 - x0, z1 - z0);
+    b.at(x, 0, z, Math.atan2(z0 - z1, x1 - x0), () => bauen(name, w, x, (x1 - x0) / w));
+  };
+  seite(vorn[0], vorn.at(-1), 'vorn');
+  seite(vorn.at(-1), hinten[0], 'ost');
+  seite(hinten[0], hinten.at(-1), 'hinten');
+  seite(hinten.at(-1), vorn[0], 'west');
+}
+
+function speicherLuken(b, vorn, hinten) {
+  const { G } = b;
+  elbSeiten(b, vorn, hinten, (name, w) => {
+    if (name === 'hinten') return;
+    const west = name === 'west';
+    const spalten = Math.max(3, Math.round(w / (b.lod ? 11 : 4.5)));
+    const loch = b.lod ? 2.2 : 1.35;
+    for (const y of b.lod ? [12, 27] : [8, 14, 20, 26, 33]) {
+      // Unmittelbar unter der Plaza stehen die kleinen Luken dichter.
+      const n = y === 33 ? 2 * spalten : spalten;
+      for (let i = 0; i < n; i++) {
+        const x = ((i + 0.5) / n - 0.5) * w;
+        if (west && y > 22 && y < 32 && Math.abs(x) < 5) continue;
+        G.rect(x, y, 0.07, loch, loch, 0x423738, { licht: b.brennt(i, y) });
+      }
+    }
+    if (west) G.rect(0, 23, 0.09, 8, 6, 0x372f33);
+  });
+}
+
+function glaskrone(b, vorn, hinten, roof) {
+  const { G } = b;
+  elbSeiten(b, vorn, hinten, (name, w, mitte, richtung) => {
+    const breite = w - 2;
+    // Ganz außen sieht man die schräge Rückseite über den Häusern.
+    // Dort reicht auch in der Nähe die große Teilung.
+    const grob = b.lod || name === 'hinten';
+    const n = Math.max(3, Math.round(breite / (grob ? 8.6 : 3.25)));
+    const schritt = breite / n;
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * schritt - breite / 2;
+      // Am gewellten Dach zählt die niedrigere der beiden Feldkanten.
+      const links = mitte + richtung * (x - schritt / 2);
+      const rechts = mitte + richtung * (x + schritt / 2);
+      const oben = Math.min(roof(links), roof(rechts)) - 1.5;
+      const zeile = grob ? 9.6 : 3.2;
+      for (let y = 40, r = 0; y + 0.5 < oben; y += zeile, r++) {
+        const h = Math.min(zeile - 0.24, oben - y);
+        const ton = (i * 7 + r * 3) % 5 < 2 ? 0xdce6ee : 0xb7cbdb;
+        G.rect(x, y, 0.1, schritt - 0.25, h, ton, { g: [0.95, 1.08], licht: b.brennt(i, r) });
+      }
+    }
+    if (name === 'vorn') {
+      // Die große gewölbte Öffnung über der Plaza.
+      G.extrude(halfDisc(8.6, b.lod ? 6 : 12, 0, 38.6, 1), 0.13, 0.2, 0x8faabc, { caps: 'f', sides: false, licht: true });
+    }
+    if (!b.lod && name === 'vorn') {
+      for (const [x, y] of [[-40, 66], [-26, 58], [-8, 50], [6, 62], [20, 54], [34, 47], [48, 58]]) G.disc(x, y, 0.16, 1.9, 0x8ea7ba, { seg: 12 });
+    }
+  });
+}
+
 landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbphilharmonie', backstein: [ELPHI_ZIEGEL] }, (b) => {
-  const { F, G } = b;
+  const { F } = b;
   const near = !b.lod;
   b.xf([0, 0, 0], [0, 0, 0], 0.85, () => {
     // Keil aus Backstein (Westspitze schmal, Ostende tief) mit kleinen dunklen Fenstern
@@ -815,7 +882,7 @@ landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbp
     };
     const [f0, b0] = edge(0);
     prism(F, [...f0, ...b0], 0, 37, ELPHI_ZIEGEL, { g: [0.8, 1.02] });
-    for (let r = 0; r < (near ? 3 : 1); r++) for (let i = 0; i < (near ? 28 : 10); i++) G.rect(-58 + (i + 0.5) * (116 / (near ? 28 : 10)), 9 + r * 9, 0.04, near ? 1.4 : 3, near ? 1.4 : 1.6, 0x4a3c3a, { licht: b.brennt(i, r) });
+    speicherLuken(b, f0, b0);
     // Plaza: helle Fuge
     const [f1, b1] = edge(1.5);
     prism(F, [...f1, ...b1], 37, 38.5, 0xe8dccb);
@@ -837,18 +904,7 @@ landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbp
       if (i < n) idx.push(2 * i, 2 * i + 1, 2 * i + 3, 2 * i, 2 * i + 3, 2 * i + 2);
     }
     F.mesh(P, P.map((_, k) => (k % 3 === 1 ? 1 : 0)), idx, 0xe2e9ea);
-    // glitzernde Scheiben: helle Felder und runde Öffnungen in der Krone
-    // Glasfelder in zwei nahen Tönen (glitzert, ohne ein Raster zu zeigen) und die gewölbten Fensterbuchten
-    const cols = near ? 40 : 14;
-    for (let i = 0; i < cols; i++) {
-      const x = -56 + (i + 0.5) * (112 / cols);
-      const top = roof(x) - 3;
-      for (let y = 40, r = 0; y < top; y += near ? 3.2 : 9.6, r++) {
-        const h = Math.min(near ? 3 : 9.2, top - y);
-        G.rect(x, y, -3.9, 112 / cols - 0.25, h, (i * 7 + r * 3) % 5 < 2 ? 0xdce6ee : 0xc2d2de, { g: [0.95, 1.08], licht: b.brennt(i, r) });
-      }
-    }
-    if (near) for (const [x, y] of [[-40, 66], [-26, 58], [-8, 50], [6, 62], [20, 54], [34, 47], [48, 58]]) G.disc(x, y, -3.85, 1.9, 0x8ea7ba, { seg: 12 });
+    glaskrone(b, f2, b2, roof);
   });
   return { w: 105.4, d: 72.3, h: 95.6 };
 });

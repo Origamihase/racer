@@ -5,7 +5,7 @@
 import { PAL, mix, dachart } from './citycore.js';
 import { arch, archWin } from './town.js';
 import { ballTree } from './parts.js';
-import { TAU, chamfer, circle, loft, prism, spire } from './wahrzeichen-formen.js';
+import { TAU, chamfer, circle, loft, ngon, prism } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { leipzig, leipzigQuader } from './wahrzeichen-leipzig.js';
 import { lancet } from './wahrzeichen-frankfurt-koeln-hamburg.js';
@@ -177,7 +177,7 @@ landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brand
 // =============================================================================================================
 const FK_ZIEGEL = 0xd08b67;
 landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauenkirche', strahler: 0, backstein: [FK_ZIEGEL] }, (b) => {
-  const { F } = b;
+  const { F, G } = b;
   const near = !b.lod;
   const brick = FK_ZIEGEL;
   const tuff = 0xeaddbf;
@@ -192,24 +192,70 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       const a = Math.PI + (i / 4) * Math.PI;
       choir.push([Math.cos(a) * 20, -101 + Math.sin(a) * 8]);
     }
-    prism(F, choir.map(([x, z]) => [x, z]), 0, 30, brick, { g: [0.85, 1.02] });
+    prism(F, choir, 0, 30, brick, { g: [0.85, 1.02] });
+    const fenster = (x) => {
+      lancet(b, x, 4.5, 3.5, 22.5, 0x5e6c86);
+      if (near) {
+        G.rect(x, 4.5, 0.075, 0.26, 21.8, tuff);
+        for (const y of [11, 18]) G.rect(x, y, 0.105, 3.5, 0.22, tuff);
+      }
+    };
+    // Auch am runden Ende reicht das hohe Fensterband um den Chor.
+    for (let i = 0; i < 4; i++) {
+      const [x, z] = choir[i];
+      const [x2, z2] = choir[i + 1];
+      const breite = Math.hypot(x2 - x, z2 - z);
+      b.at((x + x2) / 2, 0, (z + z2) / 2, Math.atan2(z2 - z, x - x2), () => {
+        if (breite > 10) for (const dx of [-3.6, 3.6]) fenster(dx);
+        else fenster(0);
+        F.box(0, 1.35, 0.13, breite, 0.7, 0.26, tuff, { skip: 'klr' });
+        F.box(0, 28, 0.16, breite, 0.65, 0.32, tuff, { skip: 'klr' });
+      });
+    }
     for (const s of [-1, 1]) {
       F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], -101, -5, tile);
     }
     // Zwischen den beiden Pultdächern bis zum durchlaufenden Gesims.
     F.box(0, 30, -53, 32, 6, 96, brick, { skip: 'lrtb' });
-    F.box(0, 36, -53, 33, 1, 96, tuff);
+    // Das Gesims reicht bis zum Ansatz des Satteldachs. Ein schmaleres Band
+    // ließ von schräg unten einen Spalt zwischen der Traufe und der Halle.
+    F.box(0, 36, -53, 35, 1, 96, tuff);
     b.gable(0, 37, -53, 35, 96, 28, tile, { axis: 'z', oe: 1, og: 0.1, ridge: near, giebel: brick });
-    spire(F, chamfer(35, 16, 0, 0, -103), 37, 62, tile, { ax: 0, az: -98 });
-    // Hauptportal zwischen den Türmen
-    b.at(0, 0, -4.98, 0, () => lancet(b, 0, 0.5, 4.2, 10, 0x5b4036));
-    // Fenster der Halle: hohe Lanzetten zwischen Strebepfeilern
+    // Der Dachabschluss folgt den vier Seiten des Chors und schließt am First an.
+    const reihe = (x, y, d) => choir.map(([u, v]) => [u * x / 20, y, -101 + (v + 101) * d / 8]);
+    const saum = reihe(20.3, 30, 8.3), oben = reihe(16, 36, 7.6);
+    // Der obere Rand folgt dem Dachquerschnitt. Vom First aus gemessen
+    // liegt die Wand bei 17,5 m, die Außenkante der Ziegel bei 18,5 m.
+    const tiefe = 8.7 * 17.5 / 18.5;
+    const unten = reihe(17.5, 36, tiefe), rand = reihe(17.5, 37.07, tiefe);
+    const dach = reihe(18.5, 35.47, 8.7);
+    for (let i = 0; i < 4; i++) {
+      F.quad(saum[i], oben[i], oben[i + 1], saum[i + 1], tile, { beide: true });
+      F.quad(oben[i], unten[i], unten[i + 1], oben[i + 1], tuff);
+      F.quad(unten[i], rand[i], rand[i + 1], unten[i + 1], tuff);
+      // Die Traufe hat mit dem Gesims eine gemeinsame Kante. Sonst
+      // endet die Wand mitten in der Dachfläche und flimmert von oben.
+      b.dach(() => {
+        F.quad(dach[i], rand[i], rand[i + 1], dach[i + 1], tile, { beide: true });
+        F.tri(rand[i], [0, 65.07, -101], rand[i + 1], tile, { beide: true });
+      }, dachart(tile));
+    }
+    // Das Portal liegt vor dem hellen Sockel, darüber das hohe Westfenster.
+    b.at(0, 0, -5, 0, () => {
+      b.at(0, 0, 0.24, 0, () => {
+        lancet(b, 0, 0.12, 4.6, 10.1, 0x5b4036);
+        if (near) G.rect(0, 0.15, 0.07, 0.22, 8.6, tuff);
+      });
+      lancet(b, 0, 14, 5.2, 16, 0x5e6c86);
+      for (const y of [12, 31, 42]) F.box(0, y, 0.15, 11.6, 0.62, 0.3, tuff, { skip: 'k' });
+      if (near) for (const x of [-1.25, 0, 1.25]) G.rect(x, 14, 0.09, 0.2, x ? 13 : 15, tuff);
+    });
+    // Fenster der Halle und Strebepfeiler auf beiden Seiten im gleichen Abstand.
     for (const s of [-1, 1]) {
       b.at(s * 20, 0, -53, (s * Math.PI) / 2, () => {
-        for (let z = -40; z <= 40; z += 10) {
-          lancet(b, z, 6, 2.4, 20, 0x5e6c86);
-          F.box(z + 5, 0, 0.4, 1.4, 28, 0.8, brick);
-        }
+        for (let z = -40; z <= 40; z += 10) fenster(z);
+        for (let z = -45; z <= 45; z += 10) F.box(z, 0, 0.4, 1.4, 28, 0.8, brick, { skip: 'kb' });
+        F.box(0, 28.1, 0.16, 96, 0.65, 0.32, tuff, { skip: 'k' });
       });
     }
     // Türme: Stumpf mit Gesimsbändern, Lanzetten oben, grüne Hauben mit Laterne, Kugel und Kreuz
@@ -226,24 +272,30 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       const half = (y) => 7.25 - y / 66 + 0.05;
       for (const ry of [0, Math.PI / 2, -Math.PI / 2]) {
         b.at(x, 0, -7.25, ry, () => {
-          for (const [y, w, h] of [[44, 1.6, 8], [56, 1.6, 7.5], [16, 0.7, 6], [31, 0.7, 6]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));
+          for (const [y, w, h] of [[56, 1.6, 7.5], [16, 0.7, 6], [31, 0.7, 6]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));
+          if (ry === 0 || Math.sign(ry) === s) {
+            b.at(0, 0, half(45.5), 0, () => {
+              G.disc(0, 48, 0.01, 2.78, tuff, { seg: near ? 16 : 10 });
+              goldDial(b, 0, 48, 2.45, 0x37302d, tuff);
+            });
+          } else b.at(0, 0, half(48), 0, () => lancet(b, 0, 44, 1.6, 8, 0x5e6c86));
         });
       }
       // welsche Haube: dicke Zwiebel, Rippen, Laterne
-      F.lathe(x, 66, -7.25, [[6.2, 0], [7.2, 3], [7.4, 6.5], [6.6, 10], [4.6, 13.5], [2.2, 16], [1.4, 17]], dome, { seg: near ? 16 : 10, g: [0.92, 1.06] });
-      if (near) {
-        // Rippen über die Haube
-        const prof = [[6.2, 0], [7.2, 3], [7.4, 6.5], [6.6, 10], [4.6, 13.5], [2.2, 16], [1.4, 17]];
-        for (let k = 0; k < 8; k++) {
-          const a = (k / 8) * TAU;
-          const pt = ([r, y]) => [x + Math.cos(a) * (r + 0.08), 66 + y, -7.25 + Math.sin(a) * (r + 0.08)];
-          for (let i = 0; i + 1 < prof.length; i++) F.rod(pt(prof[i]), pt(prof[i + 1]), 0.2, 0x5f9a84, { seg: 4 });
-        }
+      const prof = [[6.2, 0], [7.2, 3], [7.4, 6.5], [6.6, 10], [4.6, 13.5], [2.2, 16], [1.4, 17]];
+      F.lathe(x, 66, -7.25, prof, dome, { seg: near ? 16 : 10, g: [0.92, 1.06] });
+      // Eine durchgehende Rippe je Bogen. Einzelne Stäbe überlappten sich an den Knicken.
+      if (near) for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * TAU;
+        const rippe = prof.map(([r, y]) => [
+          ngon(4, 0.2, a, 0, 0, x + Math.cos(a) * (r + 0.08), -7.25 + Math.sin(a) * (r + 0.08)), 66.06 + y,
+        ]);
+        loft(F, rippe, 0x5f9a84);
       }
       F.lathe(x, 83, -7.25, [[1.4, 0], [1.4, 2.6], [1.9, 3], [0.6, 5.2]], 0x5f9a84, { seg: 8 });
       F.ball(x, 88.6, -7.25, 0.75, 0xf1cb62, { ws: 8, hs: 4 });
       F.box(x, 89.2, -7.25, 0.22, 3.4, 0.22, 0xf1cb62);
-      F.box(x, 91.3, -7.25, 1.6, 0.22, 0.22, 0xf1cb62);
+      F.box(x, 91.3, -7.25, 1.6, 0.22, 0.2, 0xf1cb62);
     }
   });
   return { w: 37.5, d: 100, h: 83.4 };
