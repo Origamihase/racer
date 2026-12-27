@@ -451,7 +451,10 @@ export class Gegenverkehr {
   netz(c, lead) {
     const minD = (c.len + lead.len) / 2 + 0.5;
     if (c.s - lead.s < minD) {
-      c.s = lead.s + minD;
+      // Die Räder rollen nur den verbleibenden Weg. In der Kurve zählt die Neigung aus demselben Schritt.
+      const s = lead.s + minD;
+      c.rad += (s - c.s) * Math.hypot(1, c.m);
+      c.s = s;
       c.speed = Math.min(c.speed, lead.speed);
     }
   }
@@ -472,7 +475,7 @@ export class Gegenverkehr {
 
   /** Form nach dem Abstand zum Auge und Räder nach der Stelle, wie der Verkehr der Autobahn (traffic.js formen). */
   formen(ex, ez, zoom) {
-    for (const c of this.cars) c.v.formNach?.(augenAbstand(c.v, ex, ez), zoom, c.rad);
+    for (const c of this.cars) c.v.formNach?.(augenAbstand(c.v, ex, ez), zoom, -c.rad);
   }
 
   /** Setzen wie der Verkehr: Rahmen des Abschnitts (im Bogen eines Knotens der der Autobahn), dazu dessen Scherung. */

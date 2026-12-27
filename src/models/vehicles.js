@@ -18,7 +18,7 @@ import { begleitNetz, pkwNetz, lkwNetz } from './autobau.js';
 import { TRUCK_L } from './sattelzug.js';
 import { SCHWER_W, tiefladerGeometry } from './tieflader.js';
 import { balkenLicht } from './dachbalken.js';
-import { pick, weightedPick, ohneWurf } from '../util.js';
+import { clamp, pick, weightedPick, ohneWurf } from '../util.js';
 
 export { CAR_TYPES, SCHWER_W };
 
@@ -562,7 +562,7 @@ export class Vehicle {
   /**
    * Form nach dem Abstand d (m) zum Auge wählen (MITTE, FERN), zoom: Faktor der Schwelle (fernZoom). Ein frisch
    * eingesetztes Fahrzeug (formNeu, vom Verkehr gesetzt) nimmt die Form seiner Seite der Schwelle, danach gilt das Band.
-   * weg: seine Stelle auf der Straße (m), nach der die Räder rollen.
+   * weg: seine Stelle in eigener Fahrtrichtung (m). Beim Vorfahren nimmt sie auch im Gegenverkehr zu.
    */
   formNach(d, zoom = 1, weg = null) {
     const neu = this.formNeu;
@@ -572,7 +572,9 @@ export class Vehicle {
     const mitte = weit(MITTE) ?? this.stufe > 0;
     if (mitte !== this.stufe > 0) this.setStufe(mitte ? 1 : 0);
     if (neu) this.weg = null;
-    if (weg !== null && !mitte) this.rolle(weg);
+    // In der Ferne nur die Position merken. Sonst rollt beim Einholen sogar ein stehendes Rad weiter.
+    if (mitte) this.weg = weg;
+    else if (weg !== null) this.rolle(weg);
     if (!this.fern) return;
     if (this.kleber) this.kleber.visible = this.beklebt && d < KLEBER.weit * zoom;
     const fern = weit(FERN);
@@ -585,7 +587,10 @@ export class Vehicle {
     this.weg = weg;
     if (alt === null || !this.rad) return;
     const { r, teilung } = this.rad;
-    this.radWinkel = (this.radWinkel + Math.min(Math.abs(weg - alt) / r, RAD_SCHRITT * teilung)) % teilung;
+    // Beim Zurückfedern laufen die Räder rückwärts. Den Winkel im Bereich einer Speiche halten.
+    const max = RAD_SCHRITT * teilung;
+    const winkel = this.radWinkel + clamp((weg - alt) / r, -max, max);
+    this.radWinkel = (winkel < 0 ? winkel + teilung : winkel) % teilung;
     // (fernform.js RAD_MASS: Der Winkel reist in der Breite des Netzes mit)
     this.koerper.scale.x = 1 + RAD_MASS * this.radWinkel;
   }

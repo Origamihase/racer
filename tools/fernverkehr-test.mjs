@@ -1031,7 +1031,7 @@ console.log('Im Verkehr: Traffic.formen und Gegenverkehr.formen');
   // Räder: Wer nah ist, rollt den Weg, den er seit dem letzten Bild gefahren ist
   const nahe = [...tr.cars, ...tr.oncoming].filter((c) => formVon(c.v) === 'nah' && c.v.rad);
   const standen = nahe.map((c) => c.v.radWinkel);
-  for (const c of nahe) c.s += 0.04;
+  for (const c of nahe) c.s += tr.oncoming.includes(c) ? -0.04 : 0.04;
   tr.formen(0, 0, 2);
   check(nahe.length >= 1 && nahe.every((c, k) => Math.abs(((c.v.radWinkel - standen[k] + c.v.rad.teilung) % c.v.rad.teilung) - 0.04 / c.v.rad.r) < 1e-6), `die Räder der ${nahe.length} Wagen in der nahen Form rollen mit ihrer Stelle auf der Straße`);
   // Vorrat: Ein Fahrzeug, das in der Fernform ausgemustert wurde, kommt beim nächsten Einsatz frisch (formNeu)
@@ -1046,6 +1046,47 @@ console.log('Im Verkehr: Traffic.formen und Gegenverkehr.formen');
   const neu = wieder.formNeu;
   wieder.formNach(augenAbstand(wieder, 0, 0), 1);
   check(warFern && wieder === weit && neu === true && formVon(wieder) === 'mittel', 'ein Fahrzeug aus dem Vorrat nimmt beim Einsetzen sofort die Form seines neuen Platzes (195 m: mittel), auch wenn es zuletzt die ferne zeigte');
+  // Nach einem Frontalunfall federt der Wagen zurück. Die Räder müssen die Richtung wechseln,
+  // auch beim Durchgang durch null. In beiden Gegenverkehren wird die Streckenposition beim Vorfahren kleiner.
+  for (const kind of ['kompakt', 'lkw']) {
+    const v = bau(kind, 0x2f5fa8);
+    const { r, teilung } = v.rad;
+    const schritte = [...Array(15).fill(0.04), ...Array(10).fill(0), ...Array(15).fill(-0.04), 1, -1, 0.01, -0.01, 0, 0];
+    // Ein Wagen hat sich entfernt und steht jetzt am Stauende. Wird er wieder groß im Bild, darf
+    // sich sein Rad nicht um den ganzen Weg seit dem letzten Nahbild drehen. Auch die erste
+    // Bewegung während des Wechsels zählt, z. B. vier Zentimeter zurück.
+    const zurueck = [0, -0.04, 0.04].every((weg) => {
+      v.formNeu = true;
+      v.formNach(25, 1, 1000);
+      const alt = v.radWinkel;
+      v.formNach(50, 1, 1020);
+      v.formNach(37, 1, 1030);
+      if (!v.stufe || v.radWinkel !== alt) return false;
+      v.formNach(36.7, 1, 1030 + weg);
+      const delta = ((v.radWinkel - alt + 1.5 * teilung) % teilung) - teilung / 2;
+      return !v.stufe && Math.abs(delta - weg / r) < 1e-7;
+    });
+    check(zurueck, `${kind}: beim Einholen zählt nur der Weg seit dem vorigen Bild`);
+    for (const richtung of ['mit', 'entgegen', 'Landstraße']) {
+      const c = { v, s: 100, rad: 100 };
+      const ort = richtung === 'entgegen' ? { cars: [], oncoming: [c] } : { cars: [c], oncoming: [] };
+      const formen = richtung === 'Landstraße' ? Gegenverkehr.prototype.formen : Traffic.prototype.formen;
+      v.formNeu = true;
+      v.radWinkel = 0;
+      formen.call(ort, 0, 0, 1);
+      const stimmt = schritte.every((weg) => {
+        const alt = v.radWinkel;
+        c.s += richtung === 'mit' ? weg : -weg;
+        c.rad -= weg;
+        formen.call(ort, 0, 0, 1);
+        const drehung = ((v.radWinkel - alt + 1.5 * teilung) % teilung) - teilung / 2;
+        const soll = Math.sign(weg) * Math.min(Math.abs(weg) / r, 0.3 * teilung);
+        return Math.abs(drehung - soll) < 1e-7 && v.radWinkel >= 0 && v.radWinkel < teilung
+          && Math.abs(v.koerper.scale.x - 1 - RAD_MASS * v.radWinkel) < 1e-12;
+      });
+      check(stimmt, `${kind} (${richtung}): Räder rollen vor, stehen und drehen beim Zurückfedern um`);
+    }
+  }
   // Gegenverkehr der Landstraße: derselbe Weg
   const G = new Gegenverkehr(null, { rnd: mulberry32(3) });
   const abstaende = [30, 42, 150, 195, 205, 260, 420];
