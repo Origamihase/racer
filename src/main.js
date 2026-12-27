@@ -429,9 +429,12 @@ for (const t of TOUCH_BUTTONS) {
 const aktionBtn = touchBtn.aktion;
 // Steuerung in der Runde am Kaugummiautomaten: eine Taste zum Ziehen, die Hupe tut dasselbe (der Wagen steht). Auch ein Klick
 // auf die Tafel neben Mini Adam zählt (auf Touch ist das ganze Bild die Taste: ui/touch.js tipp).
-const KG_CTL = { ...STOP_CTL, kaugummi: false, farbtipp: null };
+const KG_CTL = { ...STOP_CTL, kaugummi: false, farbtipp: null, kaufwahl: null };
 ui.automatentafel.onTipp = (antwort) => input.pressed.add(antwort === 'ja' ? 'left' : 'right');
 ui.automatentafel.onDruck = () => input.pressed.add('kaugummi');
+// Im Menü beim Mitleidskauf (ui/kauftafel.js) nimmt ein Klick oder Tipp auf eine Ware genau sie (bis zum nächsten Bild gemerkt)
+let kaufTipp = null;
+ui.kauftafel.onTipp = (i) => (kaufTipp = i);
 app.appendChild(touchEl);
 const touch = new TouchControls(touchEl, input);
 const jolt = new Jolt();
@@ -1327,7 +1330,7 @@ function step(dt, { render = true, t } = {}) {
       if (game.automat || kgRun.on || mkRun.on) {
         // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; die Aktionstaste und
         // die Hupe starten das Spiel und ziehen. Kamera und Figur stellt kgPlace nach der Welt. Ebenso der Einkauf an
-        // der Parklücke (game/marktkauf.js, scenes/marktkauf.js), dort gibt es nichts zu drücken
+        // der Parklücke (game/marktkauf.js, scenes/marktkauf.js), dort sucht man im Menü aus, was Mini Adam kauft
         if (!kgRun.on && !mkRun.on && game.automat) {
           // (ein Tipp zum Fahren räumt seine Karte: In der Szene liefe seine Zeit nicht ab, er stünde bis zum Ende da – auf
           // dem Handy auf dem Chat, und die Wette rutschte darunter auf Mini Adams Augen)
@@ -1338,8 +1341,14 @@ function step(dt, { render = true, t } = {}) {
         const ja = input.take('left'), nein = input.take('right');
         KG_CTL.farbtipp = game.kaugummi.run?.phase === 'angebot' && ja !== nein ? (ja ? 'ja' : 'nein') : null;
         KG_CTL.device = input.lastDevice;
-        KG_CTL.horn = input.take('horn') && !game.markt.run;
-        KG_CTL.kaugummi = [input.take('kaugummi'), input.take('brunnen'), input.take('aktion')].some(Boolean) && !game.markt.run;
+        const hupe = input.take('horn');
+        const taste = [input.take('kaugummi'), input.take('brunnen'), input.take('aktion')].some(Boolean);
+        KG_CTL.horn = hupe && !game.markt.run;
+        KG_CTL.kaugummi = taste && !game.markt.run;
+        // Im Menü geht es mit den Pfeilen (oder W, A, S, D) hinauf und hinunter, die Aktionstaste, die Hupe und Enter nehmen
+        const rauf = input.take('gas') || ja, runter = input.take('brake') || nein, enter = input.take('confirm');
+        KG_CTL.kaufwahl = game.markt.run && { schritt: Number(runter) - Number(rauf), nimm: hupe || taste || enter, ding: kaufTipp };
+        kaufTipp = null;
         p.speed = 0;
         p.cruiseSet = null;
         game.update(dt, KG_CTL, camera);

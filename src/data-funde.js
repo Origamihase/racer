@@ -158,7 +158,7 @@ export const PAKET_INHALT = [
  * Marktzeit (data-weihnachtsmarkt.js).
  */
 export const LAEDEN = {
-  shopBakery: ['in der Bäckerei', [2, 5]],
+  shopBakery: ['in der Bäckerei', [2, 6]],
   laFamila: ['bei La Famila', [1, 5]],
   shopIce: ['in der Eisdiele', [2, 6]],
   shopCafe: ['im Café', [3, 6]],
@@ -179,11 +179,12 @@ export const LAEDEN = {
  * eis: Speiseeis, wie die Terrasse nur ab 15 °C am Ort. Die Erinnerungen daran bleiben das ganze Jahr.
  * Was er dort kauft: „Mitleidskauf in der Bäckerei: einen Erdbeerkuchen“. ort (places[].key): Auf dem Weihnachtsmarkt
  * dort hat Adam es wirklich gekauft (Schneekugel und Rettich-Mandeln nur bewundert, der Waffel-Crêpe ist der Titel des
- * Streams), und dort kauft Mini Adam nichts anderes. In einem Laden mit ort gibt es das Ding nur in diesem Ort.
+ * Streams), und dort steht es immer mit zur Wahl. Auf kleinen Märkten kommt dazu, was er auf anderen gefunden hat (gags.js
+ * angebot). In einem Laden mit ort gibt es das Ding nur in diesem Ort.
  */
 export const EINKAEUFE = [
   // Am Rand steht nur der Artikel. Dass der Wagen eigentlich gratis ist, verrät der Chat.
-  { laden: 'laFamila', ort: 'Gifhorn', t: 'einen kostenfreien Einkaufswagen', kurz: 'einen Einkaufswagen', preis: 1, c: 'Dabei sind die hier „komplett umsonst“ 🛒😂', q: 'XsAC2aZgJEk?t=3669 hsQVikM5sw8?t=304 hsQVikM5sw8?t=275 XsAC2aZgJEk?t=3593' },
+  { laden: 'laFamila', ort: 'Gifhorn', t: 'einen kostenfreien Einkaufswagen', kurz: 'einen Einkaufswagen', name: 'Einkaufswagen', preis: 1, c: 'Dabei sind die hier „komplett umsonst“ 🛒😂', q: 'XsAC2aZgJEk?t=3669 hsQVikM5sw8?t=304 hsQVikM5sw8?t=275 XsAC2aZgJEk?t=3593' },
   { laden: 'laFamila', ort: 'Gifhorn', t: 'eine Guthabenkarte', c: 'Mit so einer wollte Adam in New York bezahlen 💳😂', q: 'kXXd296H_pE?t=275 XsAC2aZgJEk?t=2881' },
   // Er wollte nur wissen, welche die leckersten sind. Dann kam der Preis: „Ich dachte, wir sind nicht in der Schweiz oder so“
   { laden: 'shopBakery', t: 'eine Tüte Kekse', c: '„Der teuerste Mitleidskauf, den wir jetzt in den letzten Tagen hatten“ 🍪', q: 'ynuKJTaPL-g?t=58' },
@@ -192,15 +193,23 @@ export const EINKAEUFE = [
   { laden: 'shopBakery', t: 'einen Tortenboden', preis: 4.5, c: 'Adam: „Kann man den so pur essen?“ 😂', q: 'DpMZB71JMDM?t=510' },
   { laden: 'shopBakery', t: 'ein Lebkuchenherz', c: 'Da steht drauf: „Ich bin eigentlich blond“ 😂', q: '-G9wmvZePkU?t=364' },
   { laden: 'shopBakery', t: 'eine Riesenbrezel', c: 'Adam: „Die ist wirklich trocken“ 🥨', q: '0yXq7OvClrE?t=1650' },
+  // Auf dem Oktoberfest stimmte der Chat ab: „Süßer Sunnyboy, meine kleine Kröte oder ich finde dich treu“
+  { laden: 'shopBakery', t: 'ein Herz mit der Kröte', kurz: 'ein Krötenherz', name: 'Herz mit der Kröte', preis: 6, c: '„Süßer Sunnyboy, meine kleine Kröte oder ich finde dich treu“? Es wurde die Kröte 🐸❤️', q: 'tsrvTDiWvLI?t=7790 tsrvTDiWvLI?t=7848' },
   { laden: 'shopIce', t: 'einmal Himmelblau', eis: true, c: '„Habe ich Himmelblau bestellt?“ – „Du kannst es ja reklamieren.“ 😂', q: 'Sjnbu_zuts4?t=2148' },
   { laden: 'shopIce', t: 'ein Marzipaneis', eis: true, c: 'Schnell, bevor an der Eisbude eine Durchsage kommt 😂', q: 'SrPchdojOIc?t=378' },
+  // In Bad Godesberg wollte er nur die Tüten. Das Eis dazu nahm er im Becher
+  { laden: 'shopIce', t: 'zwei leere Waffeln', name: 'Zwei leere Waffeln', preis: 0.2, c: 'Eis ist keins drin. Adam: „Also die kann man ja kaufen, oder?“ 😂', q: 'DzLLyDbcqIA?t=5980' },
   { laden: 'shopIce', t: 'eine Zuckerwatte', c: 'Adam: „Ich brauche dringend eine kleine Zuckerwatte“ 😋', q: 'EX5z_mABKS4?t=14066' },
   // „Vielleicht haben Sie irgendwas voll Ekliges.“ Es wurden Karottenkuchen und Kaffee, und Kaffee mag er nicht mal als Getränk
   { laden: 'shopIce', t: 'zwei Kugeln Eis', eis: true, c: 'Gefragt hat er eigentlich nach „so Mayo-Eis oder so“ 😂🍨', q: 'RfkZOFol_3Q?t=1108' },
-  { laden: 'shopCafe', t: 'eine Menge Bananensaft', c: '„Haben Sie Bananensaft?“ – „Eine Menge.“ – „Dann würde ich gerne eine Menge bekommen.“ 🍌', q: 'xiTq20NvYaM?t=11045' },
+  { laden: 'shopCafe', t: 'eine Menge Bananensaft', name: 'Eine Menge Bananensaft', c: '„Haben Sie Bananensaft?“ – „Eine Menge.“ – „Dann würde ich gerne eine Menge bekommen.“ 🍌', q: 'xiTq20NvYaM?t=11045' },
   { laden: 'shopCafe', t: 'einen Kakao', c: 'Adam: „Kaffee trinke ich halt nicht“ ☕', q: '8JEVx0MEb7U?t=2' },
-  // auf einer Stadtrundfahrt in Amerika: „Baumstöcke“, durch eine Art Schredder gedreht. Wie es wirklich heißt, wusste niemand
-  { laden: 'shopCafe', t: 'ein Baumgetränk', c: 'Adam: „Sehr erfrischend, schmeckt nach Ast“ 😂', q: 'ci4FQHyDId4?t=1147' },
+  // auf einer Stadtrundfahrt am 20.01.2024: „Baumstöcke“, durch eine Art Schredder gedreht. Wie es wirklich heißt, wusste niemand
+  { laden: 'shopCafe', ort: 'Miami', t: 'ein Baumgetränk', c: 'Adam: „Sehr erfrischend, schmeckt nach Ast“ 😂', q: 'ci4FQHyDId4?t=1147' },
+  // Wunsch des Eigentümers (26.12.2026): „oder Crêpe“. In Saarbrücken gab es ihn am Stand, der Vorschlag Marzipan kam aus dem Chat
+  { laden: 'shopCafe', t: 'einen Crêpe mit Marzipan', name: 'Crêpe mit Marzipan', preis: 1.1, c: 'Adam: „Wie ist der Crêpe-Index hier in Saarbrücken?“ 🥞📈', q: 'UOBSMzpMcIM?t=8761 UOBSMzpMcIM?t=9290' },
+  // aus einem Automaten in Freiburg, gegessen mit dem Löffel vom Eis
+  { laden: 'shopCafe', t: 'ein Stück Käsekuchen', name: 'Stück Käsekuchen', c: '„Schmeckt richtig normal nach Käsekuchen“, und der kam aus dem Automaten 🍰', q: 'tuHA0o8rMTY?t=629' },
   { laden: 'shopKiosk', t: 'sieben Gummipilze', c: 'Ungefähr sieben wollte er, genau sieben hat er gekriegt 🍄', q: 'Sjnbu_zuts4?t=10675' },
   // „Ich sehe den sogenannten Mitleidskauf bei uns: Lose ohne Nieten“
   { laden: 'shopKiosk', t: 'ein Los ohne Nieten', preis: 1.5, c: '„Postkarte, Postkarte, Postkarte, Poster, Sticker, Sticker, Poster“ 🎟️', q: 'wRWwTjtKUaw?t=34' },
@@ -209,11 +218,14 @@ export const EINKAEUFE = [
   { laden: 'shopKiosk', t: 'ein warmes Trinkpäckchen', c: 'Adam: „Ich koche ja innerlich sowieso“ 🥵', q: 'JSuTsiSuUBg?t=1651' },
   // Der Chat rief zu, was hinein soll: zwei Frösche, eine Schlange, „fünf mal die 18“
   { laden: 'shopKiosk', t: 'eine gemischte Tüte', c: 'Adam: „Wer hat jetzt mitgerechnet?“ 🍬', q: 'ul7OBS7nqoM?t=7311' },
+  { laden: 'shopKiosk', ort: 'Zürich', t: 'eine teure Schokolade', name: 'Teure Schokolade', preis: 9, c: 'Geschätzt hat er 7,50 Franken, dann 8, dann 9 🍫😂', q: 'O5l2BqdxN4k?t=493' },
   { laden: 'shopBooks', t: 'eine Frosch-Postkarte', c: '„Etwas, was ich nicht vermutet hätte als Einkauf bei der Leipziger Buchmesse“ 🐸', q: 'm6b4QakM_kM?t=795' },
   // eine Geschäftsidee von der Buchmesse, weil ein Freund seine Bücher nur für den Schrank kauft
   { laden: 'shopBooks', t: 'ein Buch, innen leer', c: '„Bücher, die innen leer sind, aber einfach eine schöne, schöne Bücherwand haben“ 📚', q: 'm6b4QakM_kM?t=604' },
   // auf der Buchmesse in Frankfurt, nach den ersten Seiten: „Weil wenn das so weitergeht, dann ist ja irre lustig“
-  { laden: 'shopBooks', t: 'einen lustigen Krimi', c: '„Guckt doch her, ich lese, ich lese“ 📚😂', q: 'er_-avMUSic?t=923' },
+  { laden: 'shopBooks', t: 'einen lustigen Krimi', name: 'Lustiger Krimi', c: '„Guckt doch her, ich lese, ich lese“ 📚😂', q: 'er_-avMUSic?t=923' },
+  // am Bahnhof in Montpellier. „… was ja keinen Unterschied macht, weil ich ja dann entsprechend das in die andere Richtung lesen kann“
+  { laden: 'shopBooks', t: 'ein kleines Wörterbuch', name: 'Kleines Wörterbuch', c: 'Es ist eigentlich für Franzosen. Adam liest es einfach andersherum 📖😂', q: '5LuiPJK5fo4?t=1388' },
   // 3,76 € sollte es kosten, Adam rundete auf. Am Ende des Streams las er ein Gedicht daraus vor
   { laden: 'shopBooks', t: 'ein altes Gedichtbuch', preis: 4, c: 'Adam über Adam: „großer Poetist“ 📖', q: 'wiki:13.03.2022_Auf_dem_Flohmarkt' },
   { laden: 'shopFlowers', t: 'eine Blume ohne Topf', preis: 5, c: 'Adam: „Super, vielen Dank, ich empfehle euch weiter“ 🌼', q: '-G9wmvZePkU?t=786' },
@@ -232,6 +244,8 @@ export const EINKAEUFE = [
   // am selben Tag. Am Ende standen 95,22 € auf der Quittung: „Ich weiß auch nicht, wie ich jetzt auf einmal auf so viel Geld komme“
   { laden: 'shopToys', t: 'Seifenblasen', preis: 1, c: 'Adam: „Rot und Gelb. Das sind super Farben“ 🫧', q: 'xiTq20NvYaM?t=1159 xiTq20NvYaM?t=1336' },
   { laden: 'shopToys', t: 'zwei Sammelkarten', c: 'Adam: „Ich habe jetzt zwei Karten und fühle mich wie der King“ 👑', q: 'kGGewwvJBLs?t=745' },
+  // auf dem Hero Fest in Bern. Der Musiker spielte damit auf Zuruf, was er wollte
+  { laden: 'shopToys', t: 'eine Okarina', c: '„Dann kann ich 3 Franken Trinkgeld geben und du spielst noch Pippi Langstrumpf“ 🎶', q: 'jrDdSK-KP8A?t=536' },
   // in einer Messehalle in Hannover: „Der kann natürlich richtig rollen, weil der ist wie ein Golfball oder so“
   { laden: 'shopToys', t: 'den 100er-Würfel', c: '„Hi, ich bin Adam, und wir würfeln jetzt mit einem hundertseitigen Würfel“ 🎲😂', q: 'gZIZq9Ia09I?t=1140' },
   // ein Geburtstagsgeschenk, nach einer Liste der Zuschauer
@@ -239,6 +253,9 @@ export const EINKAEUFE = [
   { laden: 'shopVeg', t: 'eine Pfeffergurke', preis: 2, c: 'Adam: „Das ist mal eine Gurke“ 🥒', q: 'pgo5rmDcsbI?t=1767' },
   // So heißen Apfelsorten wirklich, gelernt an einem Messestand
   { laden: 'shopVeg', t: 'einen Apfel', c: 'Geflammter Kardinal oder Graue Herbstrenette? 🍎', q: '7EESxS1l9fA?t=882' },
+  // Am Obststand in Berlin riet der Chat durcheinander: „Ananas, schält sich easy“, „drei Melonen“. Gekauft hat er am Ende die Birne
+  { laden: 'shopVeg', t: 'eine Ananas', c: 'Ein Rat aus dem Chat in Berlin: „Ananas, schält sich easy“ 🍍', q: 'sczCF5oOubM?t=1117' },
+  { laden: 'shopVeg', t: 'eine Melone', c: 'In Berlin wollte der Chat, dass er gleich „drei Melonen“ kauft 🍉😂', q: 'sczCF5oOubM?t=1079 sczCF5oOubM?t=1122' },
   // „Kann man eine Birne mit Schale essen? Kann man.“ Die Quittung brauchte er für die Steuer
   { laden: 'shopVeg', ort: 'Berlin', t: 'eine Berliner Birne', c: 'Da sind 7 % Umsatzsteuer drauf. Adam nimmt die Quittung mit 🍐🧾', q: 'sczCF5oOubM?t=1138' },
   // Die Wette: bestellen, ohne dass jemand etwas nachfragt. Es klappte mit einer kleinen Portion mit Ketchup
@@ -255,16 +272,21 @@ export const EINKAEUFE = [
   { laden: 'shopPizza', t: 'ein Pizza-Eis', eis: true, c: 'Adam: „Eis ist ja auch ein interessantes Abendessen“ 😂', q: 'xiTq20NvYaM?t=11989' },
   { laden: 'shopPizza', t: 'eine 99-Cent-Pizza', preis: 1.5, c: 'Adam: „Jetzt steht hier nichts mehr von 99 Cent“ 😂', q: 'kXc8jkQ2MP0?t=179' },
   { laden: 'shopPizza', t: 'eine Pizza Funghi', c: 'Adam: „Auf der Funghi ist ein bisschen Salami, oder?“ 🍕', q: '3B4N3bsBl7s?t=1000' },
+  // in Kroatien. Auf dem Weg nach draußen ließ er es „mal ganz kurz versehentlich“ stehen
+  { laden: 'shopPizza', t: 'Pizza-Popcorn', c: 'Adam: „Das ist ein Traumpopcorn“ 🍿🍕', q: 'NB2QUngc59o?t=1170' },
   // „Zum Glück haben wir das ja gar nicht mehr“: Vorher flackerte das Bild grün
   { laden: 'shopElectro', t: 'HDMI-Kabel Nummer 6', c: 'Adam: „… weil das sechste Kabel, das ich gekauft habe, ein richtig gutes ist“ 😂', q: 'u8sHNWmPoNY?t=3637' },
   // eine für alle Geräte, um in fremden Schaufenstern die Werbung wegzuschalten
   { laden: 'shopElectro', t: 'eine Fernbedienung', c: '„Hast du auch Batterien?“ – „Ach, Adam.“ 😂', q: 'iFPh4Q1aXaY?t=9694' },
   { laden: 'shopElectro', t: 'Megafon-Batterien', c: 'Adam: „Ich habe genau das gleiche Megafon im Auto, aber ohne Batterien“ 📣', q: 'ioMFRR0NN_8?t=430' },
+  { laden: 'shopElectro', t: 'USB-Kabel Nummer 10', c: 'Zu Hause warten schon „neun andere Kabel“ 🔌😂', q: 'dEbgyKT-xbo?t=14436' },
   // die Zugangssoftware für Modems, 2022 auf dem Flohmarkt
   { laden: 'shopElectro', t: 'Internet auf CD-ROM', preis: 1, c: 'Adam: „Irgendjemand muss den Müll ja kaufen!“ 💿', q: 'wiki:13.03.2022_Auf_dem_Flohmarkt' },
   // --- am Andenkenstand ---
   // In Basel erzählte er einer Dame von seiner Sammlung, in Timmendorfer Strand kostete ihn 2018 einer 4,95 €
   { laden: 'andenken', t: 'einen Magneten', c: 'Sein Problem: „… die haben zu viel Platz benötigt. Dann habe ich sie in eine Kiste gepackt.“ 🧲📦😂', q: 'lbItN-BYlKE?t=231 wiki:20.12.2018_Timmendorfer_Strand' },
+  // von einer Messe, erzählt vor einem Stand mit Socken in Bludenz
+  { laden: 'andenken', t: 'bunte Socken', name: 'Bunte Socken', c: 'Mit Zitronen und Kirschen. Die braucht man „als junger Mann“, sagt Adam 🍋🍒🧦', q: 'ynuKJTaPL-g?t=293' },
   // eine Überraschung von seinem Mitreisenden: „Aber da kann ja niemand Nein sagen“
   { laden: 'andenken', ort: 'Funchal', t: 'eine Madeira-Mütze', preis: 7, c: '„Und ich gebe jetzt 7 Euro unnötig aus.“ So kam Adam zu seiner Mütze 🧢😂', q: 'Sj7YzOXpNjc?t=470' },
   // im Touristenladen, als Deko für eine Sendung. Einpacken wollte die Verkäuferin ihn auf jeden Fall
@@ -274,7 +296,7 @@ export const EINKAEUFE = [
   { laden: 'scambetrug', t: 'eine Scambetrugstüte', preis: 20, c: '„Die 20er-Tüte geht eigentlich über 30 los“ 🛍️😂', q: 'qprz8VpPekI?t=1364 H8FS-SJu4rQ?t=20' },
   // --- auf dem Weihnachtsmarkt ---
   // „Ein Stand für Mitleidskäufe“, und er brauchte „dringend für meinen Chat einen Stern“. Die kleinen gab es für 3 €
-  { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen kleinen Stern', preis: 3, c: 'Adam: „Habt ihr den Stern von Bethlehem zufällig?“ ⭐', q: 'rJJsTw6PGz8?t=257' },
+  { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen kleinen Stern', name: 'Kleiner Stern', preis: 3, c: 'Adam: „Habt ihr den Stern von Bethlehem zufällig?“ ⭐', q: 'rJJsTw6PGz8?t=257' },
   { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen Kinderpunsch', c: 'Wort für Wort wie am Stand in Berlin 🧃😂', q: 'rJJsTw6PGz8?t=353' },
   // „Verfügen Sie über sogenannte Ladenhüter? Irgendwas, was Sie nicht verkaufen?“ Nur lange halten sollte es
   { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'eine Schokobanane', c: 'Bestellt hat er, „was am längsten schon hier rumliegt“ 🍌😂', q: 'rJJsTw6PGz8?t=630' },
@@ -298,7 +320,7 @@ export const EINKAEUFE = [
   { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'einen Weihnachtsmann', c: 'Gehäkelt! Adam: „Ich glaube, da ist man auch zufrieden, wenn das wegkommt“ 🎅😂', q: 'aW3LTbZewEs?t=557 aW3LTbZewEs?t=670' },
   // Spendiert hatte sie jemand aus dem Chat. Auch diese Spende musste Adam versteuern, also wollte er eine Quittung
   { laden: 'weihnachtsmarkt', ort: 'Bochum', t: 'gebrannte Mandeln', preis: 5, c: 'Auf der Quittung steht wirklich: „Fünf Euro erhalten für Mandeln“ 🧾😂', q: 'iuLY_5R3ZRc?t=97' },
-  { laden: 'weihnachtsmarkt', ort: 'Timmendorfer Strand', t: 'eine Handvoll Lose', c: 'Adam: „Da ist eine Losbude, ich muss Lose kaufen“ 🎟️', q: 'wgC-bHSNANk?t=923' },
+  { laden: 'weihnachtsmarkt', ort: 'Timmendorfer Strand', t: 'eine Handvoll Lose', name: 'Eine Handvoll Lose', c: 'Adam: „Da ist eine Losbude, ich muss Lose kaufen“ 🎟️', q: 'wgC-bHSNANk?t=923' },
   // Mehr hatte die Bude nicht mehr. Der Preis ist mit Trinkgeld
   { laden: 'weihnachtsmarkt', ort: 'Gifhorn', t: 'drei Würste', preis: 7, c: 'Adam: „Ich verschenke Wurst, weil der Typ da hinten hat eine Bude mit drei Würsten“ 🌭😂', q: 'wiki:29.11.2018_Gifhorn QFg1HIviH9Q?t=355' },
   // Am Fotoautomaten knipste er Passanten: „Und dann versuche ich, das ganz schnell zu kaufen und denen zu schenken“
@@ -406,6 +428,44 @@ export const MITLEID_CHAT = [
   // Texas, März 2024: „Das ist jetzt der Grund, warum ich nicht mehr drauf hören werde, wenn ihr Mitleidskauf in den Chat schreibt.“ Ein Jahr später hieß ein Video „ALLES auf ARMENISCHEM MARKT GEKAUFT“
   { t: 'Adam wollte nicht mehr drauf hören, wenn wir „Mitleidskauf“ schreiben. Hat super geklappt 😂', q: '72rvW29AtHM?t=1096' },
 ];
+
+/**
+ * Beim Mitleidskauf hat der Chat abgestimmt (game/kaufwahl.js), und Mini Adam hat etwas anderes genommen: So enttäuscht ist er
+ * dann (der Eigentümer, 26.12.2026: „Wenn man etwas anderes wählt, als der Chat, wird aber der Chat enttäuscht“). {t} und {n}
+ * sind, was der Chat wollte („eine Zuckerwatte“, „Zuckerwatte“), {d} ist, was es stattdessen gab („Eine Pizza Funghi“).
+ */
+export const MITLEID_GEGEN = [
+  // Ravensburg und Weingarten 2017: Der Chat wollte ein Lebkuchenherz mit einem ganz anderen Spruch
+  { t: '„Wie bitte, der Chat ist enttäuscht wegen des falschen Herzes?“ Ich kenne das Gefühl 💔', q: 'EDj1s8gKIN8?t=2493' },
+  { t: 'Adam: „Ich glaube, es ist egal, was man kauft, die Leute interpretieren alles hinein“ 😂', q: 'EDj1s8gKIN8?t=2525' },
+  // zwei Titel: New York 2019, wo der Chat über Adams Bart bestimmte, und eine Messe in Leipzig 2023
+  { t: '„Das passiert, wenn IHR bestimmt“, hieß mal ein Video. Und jetzt? Nix passiert 😤🗳️', q: 'SbzzvDXGKXI?t=201' },
+  { t: '„Der Chat entscheidet was ich kaufe“, stand mal über einem Video. Lang ist’s her 😢', q: '11-kviu62hQ?t=0' },
+  // schrieb jemand im Chat, als in Kiel statt des Busses nur die Mannschaft kam
+  { t: 'Wie damals in Kiel: „Wir wollten den Bus sehen und nicht die Spieler“ 😢', q: 'AtOnP6baL8c?t=934' },
+  { t: 'Wir wollten doch {t} 😢', q: 'spiel' },
+  { t: 'Und ich hatte mich so auf {t} gefreut 😭', q: 'spiel' },
+  { t: 'Und wofür haben wir jetzt abgestimmt? 🗳️😤', q: 'spiel' },
+  { t: 'Team {n} ist raus 💔', q: 'spiel' },
+  { t: 'Gewählt hatten wir was anderes 😤🗳️', q: 'spiel' },
+  { t: 'Nächstes Mal bitte {t} 🙏', q: 'spiel' },
+  { t: '{d}?! Dafür hatten wir nicht gestimmt 😂😭', q: 'spiel' },
+  { t: 'Ich zähle nochmal nach. Doch, {t} hatten wir gewählt 🗳️😢', q: 'spiel' },
+  { t: 'Schade Schokolade, Mini Adam 🍫😢', q: 'spiel' },
+];
+/** … und so freut er sich, wenn Mini Adam nimmt, was er wollte: eine Zeile gleich nach der Entscheidung. */
+export const MITLEID_FUER = [
+  // Seattle 2021 und das Hero Fest in Bern 2022
+  { t: '„… und lassen jetzt euch mal wieder entscheiden.“ Und er macht es wirklich ❤🗳️', q: '5ByMA-cwhyk?t=547' },
+  { t: '„Ich lasse den Chat mal entscheiden. Das ist immer die beste Idee.“ 🗳️😎', q: 'kGGewwvJBLs?t=409' },
+  { t: 'Er hört auf uns! 🥳🗳️', q: 'spiel' },
+  { t: 'Der Chat hat gesprochen 🗳️😎', q: 'spiel' },
+  { t: '{n}! Genau so haben wir gewählt ❤', q: 'spiel' },
+  { t: 'Es gibt wirklich {t}! 🥳', q: 'spiel' },
+];
+
+/** Der Name der Ware e, wie er auf einem Schild stünde: „Zuckerwatte“, nicht „eine Zuckerwatte“ (name, wo das nicht reicht). */
+export const warenname = (e) => e.name ?? e.t.replace(/^(einen|einem|eine|ein|einmal|den|die|das) /, '').replace(/^./, (c) => c.toUpperCase());
 
 /** Was Mini Adam auf Wunsch eines Zuschauers durchs Megafon ruft (gekaufte Aktion). */
 export const MEGAFON = [

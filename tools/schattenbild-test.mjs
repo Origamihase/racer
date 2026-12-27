@@ -63,6 +63,18 @@ pruefe(() => renderFrame(true), 'Fern Senden Karte R Welt');
 pruefe(() => renderFrame(true), 'Fern Senden Karte Spiegel R Welt');
 pruefe(() => redraw(true), 'Fern Senden Karte Spiegel R Welt');
 pruefe(() => renderFrame(false), 'Fern Senden Karte Welt');
+// Einmal vor dem ersten Durchgang, auch bei mehreren Kameras. Ein erneuter Blick
+// ist ein neues Bild. Ohne Raten (oben und im Regen) kann die Kamera weiter zeichnen.
+const raten = { ms: 4, netze: { bild(r, s, fest) {
+  assert.equal(r, renderer);
+  assert.equal(s, 1950);
+  log.push(fest ? 'Sofort' : 'Raten');
+} } };
+kontext.xxl = { s: 1950, raten };
+pruefe(() => redraw(true), 'Raten Fern Senden Karte Spiegel R Welt');
+raten.ms = Infinity;
+pruefe(() => redraw(true), 'Sofort Fern Senden Karte Spiegel R Welt');
+kontext.xxl = null;
 quality.shadows = false;
 pruefe(() => redraw(true), 'Fern Spiegel R Welt');
 // auch wenn ein Durchgang scheitert, stehen die Lagen danach nicht still
@@ -76,13 +88,16 @@ pruefe(() => redraw(true), 'Fern Spiegel R Welt');
   kontext.sky.far.render = render;
 }
 
+// Die Szene behält ihr Netz der Spiegelbilder. Auch bei einer Wiederholung gehört die Liste deshalb
+// zur Szene und bleibt beim Wetterwechsel dieselbe.
+const netze = [];
+scene.add = (o) => netze.push(o);
+
 // Nasse Straße (fx/spiegelung.js): Die Spiegelbilder der Autos und der Laternen kommen mit dem Regen ins Bild und gehen mit
 // ihm. Trocken fasst das Bild dafür nichts an: Oben gibt es weder Autos noch Laternen, und es läuft trotzdem.
 {
   const wagen = new THREE.Group();
   wagen.position.set(3.75, 0, -30);
-  const netze = [];
-  scene.add = (o) => netze.push(o);
   Object.assign(verkehr, { group: { visible: true }, cars: [{ v: { group: wagen, length: 4.5, width: 1.8, height: 1.4, brake: false } }], oncoming: [] });
   kontext.xxl = { mats: {}, licht: { laternen: (ziel) => (Object.assign(ziel[0], { x: 5, y: 6, d: 30, kraft: 10 }), 1) } };
   sunUniforms.uLampe.value = 1;
@@ -93,7 +108,8 @@ pruefe(() => redraw(true), 'Fern Spiegel R Welt');
   };
   assert.deepEqual(bild(0), [0, 0], 'trocken spiegelt sich etwas');
   assert.deepEqual(bild(1), [1, 1], 'im Regen spiegelt sich nichts');
+  assert.equal(netze.length, 1, 'Im Regen muss genau ein Netz an der Szene hängen');
   kontext.xxl = null;
   assert.deepEqual(bild(0), [0, 0], 'nach dem Regen bleiben Spiegelbilder stehen');
 }
-console.log('Schattenbild: Versand zwischen den Karten, sieben Kamerafolgen mit den Lagen der Szene und die Spiegelbilder bei Regen und danach geprüft.');
+console.log('Schattenbild: Versand zwischen den Karten, neun Kamerafolgen mit den Lagen der Szene und die Spiegelbilder bei Regen und danach geprüft.');

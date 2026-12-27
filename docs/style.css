@@ -460,6 +460,48 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
 .hud:is(.tafel-ecke,.tafel-streifen) .kg-text b { font-size: 13px; }
 .hud:is(.tafel-ecke,.tafel-streifen) .kg-text span, .hud:is(.tafel-ecke,.tafel-streifen) .kg-los span { font-size: 12px; }
 .hud:is(.tafel-ecke,.tafel-streifen) .kg-los { min-height: 19px; }
+/* Das Menü beim Mitleidskauf (ui/kauftafel.js), an derselben Stelle: eine Schiefertafel im Holzrahmen, wie sie vor dem Laden
+   steht. Je Ware eine Zeile mit Bild, Name, Preis und den Stimmen des Chats, die markierte liegt auf hellem Papier. */
+.kauf-tafel { grid-template-rows: auto auto minmax(0, 1fr) auto auto; color: #fbf4e4; background: linear-gradient(160deg,#33443f 0%,#22302c 55%,#1a2522 100%);
+  border: 5px solid #b98350; border-radius: 16px; box-shadow: 0 8px 26px #0d08036e, inset 0 0 0 1px #0004, inset 0 2px 10px #0007; }
+.kauf-tafel .kg-kopf { color: #ffd98a; }
+.kauf-tafel .kg-kopf > :last-child { text-align: right; }
+.kauf-waren { display: grid; grid-template-rows: repeat(var(--waren, 3), minmax(0, 116px)); align-content: center; gap: 8px; min-height: 0; }
+.kauf-ware { --hoch: 64px; display: grid; grid-template: "bild name preis" auto "bild balken balken" auto "bild stand stand" auto / var(--hoch) minmax(0, 1fr) auto;
+  align-content: center; align-items: center; gap: 3px 10px; min-height: 0; padding: 5px 11px 5px 7px; text-align: left; font-family: inherit; color: inherit; cursor: pointer;
+  background: #ffffff14; border: 2px solid #ffffff2e; border-radius: 13px; touch-action: manipulation; transition: background-color 0.15s, border-color 0.15s; }
+.kauf-ware[hidden] { display: none; }
+.kauf-ware:hover { border-color: #ffd98a; }
+.kauf-ware:focus-visible { outline: 3px solid #ffdb91; outline-offset: 2px; }
+.kauf-ware.zeiger { color: #2c2016; background: #fff1d2; border-color: #ffb52e; box-shadow: 0 0 0 2px #ffb52e; }
+.fest .kauf-ware.zeiger { background: #ddf7d9; border-color: #4fb863; box-shadow: 0 0 0 2px #4fb863; }
+.kauf-bild { grid-area: bild; width: var(--hoch); height: var(--hoch); background-repeat: no-repeat; }
+.kauf-ware b { grid-area: name; font-size: clamp(16px, var(--kg-b) * 0.05, 19px); font-weight: 850; line-height: 1.12; text-wrap: balance; hyphens: auto; }
+.kauf-preis { grid-area: preis; font-size: 15px; font-weight: 750; white-space: nowrap; }
+.kauf-balken { grid-area: balken; height: 8px; border-radius: 4px; overflow: hidden; background: #0004; }
+.kauf-balken > i { display: block; height: 100%; border-radius: 4px; background: #ffb52e; transform: scaleX(0); transform-origin: left; transition: transform 0.45s ease-out; }
+.kauf-ware.zeiger .kauf-balken { background: #0002; }
+.kauf-ware.liebling .kauf-balken > i { background: #ff5f7e; }
+.kauf-ware small { grid-area: stand; font-size: 13px; font-weight: 650; line-height: 1.15; }
+.kauf-wort { padding: 7px 8px; border-radius: 11px; background: #0003; font-size: 15.5px; font-weight: 750; line-height: 1.2; text-align: center; text-wrap: balance; }
+.kauf-tafel.gegen .kauf-wort { color: #ffb3bf; }
+.kauf-tafel .kg-los { background: #0005; }
+.kauf-tafel .kg-los i { background: #9a6a35; }
+.kauf-tafel.wartet .kg-los i { display: block; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-tafel { gap: 4px; padding: 5px 7px; border-width: 3px; border-radius: 12px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-waren { grid-template-rows: repeat(var(--waren, 3), minmax(0, 78px)); gap: 4px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-ware { --hoch: clamp(32px, var(--kg-h) * 0.17, 60px); grid-template: "bild name preis" auto "bild balken stand" auto / var(--hoch) minmax(0, 1fr) auto;
+  gap: 3px 8px; padding: 2px 8px 2px 5px; border-radius: 10px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-ware b { font-size: 15px; line-height: 1.05; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-ware small { font-size: 12px; line-height: 1; text-align: right; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-zusatz { display: none; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-preis { font-size: 13px; text-align: right; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-balken { height: 7px; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-wort { padding: 3px 6px; font-size: 13px; line-height: 1.12; }
+.hud.tafel-ecke .kauf-tafel.entschieden .kg-los { display: none; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-tafel.drei { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.hud:is(.tafel-ecke,.tafel-streifen) .kauf-tafel.drei .kg-ziel { display: none; }
+.hud.tafel-ecke .kauf-tafel.drei .kauf-ware b { font-size: 14px; line-height: 1; text-wrap: wrap; }
 /* der Streifen der Untertitel steht so lange links neben ihr, hochkant über ihr, und der Hinweis eines Rahmens wartet */
 .hud.kg-an .bottom-strip { left: var(--kg-links, 14px); right: calc(var(--kg-rechts) + 10px); max-width: none; }
 .hud.kg-an.tafel-streifen .bottom-strip { right: 12px; bottom: calc(var(--kg-unten) + 8px); }
@@ -906,7 +948,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
                   zwischen ihnen, quer der Streifen daneben
    szene-automat  Kaugummiautomat: Das ganze Bild ist die Taste (.tc-tipp), dazu die Pause unten in der Ecke, hochkant über
                   der Tafel neben dem Untertitel
-   szene-halt     Ladestopp und Weihnachtsmarkt: die Pause, unten in der Ecke */
+   szene-halt     Ladestopp und Mitleidskauf: die Pause, unten in der Ecke, hochkant über dem Menü */
 body.folge .touch > :not(.t-pause, .t-horn),
 body.szene-automat .touch > :not(.t-pause, .tc-tipp),
 body.szene-halt .touch > :not(.t-pause) { display: none; }
@@ -917,7 +959,8 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 @media (pointer: coarse) {
   :is(body.folge, body.szene-automat, body.szene-halt) { --touch-top: 78px; }
   .hud.kg-an { --kg-links: 84px; }
-  body.szene-automat .hud.tafel-streifen ~ .touch .t-pause { bottom: calc(var(--kg-unten) + 8px); }
+  body.szene-automat .hud.tafel-streifen ~ .touch .t-pause,
+  body.szene-halt .hud.kg-an.tafel-streifen ~ .touch .t-pause { bottom: calc(var(--kg-unten) + 8px); }
 }
 @media (pointer: coarse) and (orientation: portrait) {
   /* (der Untertitel steht neben der Pause: Darüber hält Mini Adam in kurzen Fenstern, was er gekauft hat) */

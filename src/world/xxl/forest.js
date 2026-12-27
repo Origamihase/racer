@@ -158,7 +158,8 @@ export class PropSet {
   }
 
   /** lists: Pläne (siehe addProp); sRef: Bezugspunkt (die Instanzen stehen relativ dazu, kleine Zahlen). */
-  fill(lists, sRef) {
+  fill(lists, sRef, netze) {
+    const pruefen = [];
     const S = sharedGeo();
     const counts = new Array(TYPES.length).fill(0);
     // Reihen: ROW Meter Strecke je Reihe, die erste dort, wo das hinterste Stück beginnt
@@ -194,7 +195,8 @@ export class PropSet {
         m.name = 'XXL-' + TYPES[t];
         m.setColorAt(0, _c.setRGB(1, 1, 1));
         this.group.add(m);
-      }
+        if (netze) pruefen.push(m);
+      } else if (m && counts[t] && netze?.wartet(m)) pruefen.push(m);
       if (!m) continue;
       // (Arten einer anderen Gegend stehen auf null: Sie sollen auch keinen leeren Zeichenaufruf kosten)
       m.visible = counts[t] > 0;
@@ -203,6 +205,11 @@ export class PropSet {
       m.userData.rowStart = new Uint32Array(rows + 1);
     }
     for (const L of lists) for (let i = 0; i < L.length; i += STRIDE) this.meshes[L[i]].userData.rowStart[Math.floor(L[i + 3] / ROW) - row0 + 1]++;
+    // Neue oder noch wartende Netze nur zurückstellen, wenn selbst die erste Reihe weit genug weg ist.
+    for (const m of pruefen) {
+      const row = m.userData.rowStart.findIndex((n) => n > 0) - 1;
+      netze.vormerken(m, (row0 + row) * ROW);
+    }
     const next = this.meshes.map((m) => {
       if (!m) return null;
       const st = m.userData.rowStart;

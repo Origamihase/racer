@@ -69,10 +69,10 @@ const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
   // „Drin: ein Kaktus“, aber „Mitleidskauf im Café: einen Kakao“
   for (const e of [...MYSTERYBOX, ...PAKET_INHALT, ...SCAMTUETE]) ok(!/^(einen|den) /.test(e.t), `„Drin: ${e.t}“`);
   for (const e of EINKAEUFE) {
-    ok(!/^(ein|der) (\S+ )?\S*(kuchen|boden|topf|kaktus|hund|flummi|kakao|apfel|stern|punsch|halter|elch|mann|crêpe)$/i.test(e.t), `„Mitleidskauf …: ${e.t}“`);
+    ok(!/^(ein|der) (?!Stück )(\S+ )?\S*(kuchen|boden|topf|kaktus|hund|flummi|kakao|apfel|stern|punsch|halter|elch|mann|crêpe)$/i.test(e.t), `„Mitleidskauf …: ${e.t}“`);
     ok(LAEDEN[e.laden], `„${e.t}“: Den Laden ${e.laden} gibt es nicht`);
     // (auf dem Weihnachtsmarkt ist belegt, was es kostete, bis zum Elch für 15 €)
-    ok(e.preis === undefined || (e.preis > 0 && e.preis <= (e.ort ? 15 : LAEDEN[e.laden][1][1]) && Number.isInteger(e.preis * 100)), `„${e.t}“ kostet ${e.preis} €`);
+    ok(e.preis === undefined || (e.preis > 0 && e.preis <= (e.ort ? 15 : LAEDEN[e.laden][1][1]) && Math.abs(e.preis * 100 - Math.round(e.preis * 100)) < 1e-9), `„${e.t}“ kostet ${e.preis} €`);
     if (e.laden === 'weihnachtsmarkt') ok(MARKT_ORTE[e.ort], `„${e.t}“: In ${e.ort} war Adam auf keinem Weihnachtsmarkt`);
     // (sonst heißt ort: nur dort. Dann steht dieser Laden auch dort an der Parklücke, und bietet diesen Artikel an)
     else ok(!e.ort || (LADEN_ORTE[e.ort]?.laden === e.laden && LADEN_ORTE[e.ort].t.includes(e.t)), `„${e.t}“: An der Parklücke in ${e.ort} gibt es das nicht`);
@@ -207,14 +207,16 @@ try {
   }
 
   // die Läden: jeder mit seinem eigenen Stapel. Auf dem Weihnachtsmarkt einmal in Köln, wo Adam nichts gekauft hat (dort
-  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das). Dort kauft Mini Adam nicht nebenbei,
+  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (sind es mindestens drei Dinge, kommt nur das). Dort kauft Mini Adam nicht nebenbei,
   // sondern in einer Szene (game/marktkauf.js; was der Chat dazu sagt, prüft tools/marktkauf-test.mjs)
   const vonDort = [...new Set(EINKAEUFE.filter((e) => e.laden === 'weihnachtsmarkt').map((e) => e.ort))];
   ok(vonDort.length === 13 && !vonDort.includes('Köln'), `Einkäufe von ${vonDort.length} Weihnachtsmärkten: ${vonDort}`);
   for (const ort of ['Köln', ...vonDort]) {
     const laden = 'weihnachtsmarkt';
     const [wo] = LAEDEN[laden];
-    const dinge = EINKAEUFE.filter((e) => e.laden === laden && (!vonDort.includes(ort) || e.ort === ort));
+    const alle = EINKAEUFE.filter((e) => e.laden === laden);
+    const hiesig = alle.filter((e) => e.ort === ort);
+    const dinge = hiesig.length > 2 ? hiesig : alle;
     const g = spiel(null, places.findIndex((p) => p.key === ort));
     const kam = [];
     for (let i = 0; i < 3 * dinge.length; i++) {
@@ -231,13 +233,11 @@ try {
     runden(`${laden} in ${ort}`, dinge, kam);
   }
   // die Läden an der Parklücke, wieder in einer Szene: Zur Chatwahl kommen die örtlichen Stücke und alle allgemeinen mit
-  // einer Szene. Nur am Andenkenstand ersetzt das örtliche Andenken den allgemeinen Magneten.
+  // einer Szene.
   for (const [key, { laden, t }] of Object.entries(LADEN_ORTE)) {
     ok(places.some((p) => p.key === key) && LADEN_ARTEN[laden] && t.length > 0 && t.every((x) => EINKAEUFE.some((e) => e.laden === laden && e.t === x && (!e.ort || e.ort === key)) && LADEN_SZENE[x]), `${key}: ${t} (${laden})`);
     const soll = new Set(t);
-    if (laden !== 'andenken') {
-      for (const e of EINKAEUFE) if (e.laden === laden && !e.ort && LADEN_SZENE[e.t]) soll.add(e.t);
-    }
+    for (const e of EINKAEUFE) if (e.laden === laden && !e.ort && LADEN_SZENE[e.t]) soll.add(e.t);
     const da = ladenDinge(laden, key);
     const namen = new Set(da.map((e) => e.t));
     ok(da.length === soll.size && [...soll].every((name) => namen.has(name)) && da.every((e) => e.laden === laden && (!e.ort || e.ort === key)),

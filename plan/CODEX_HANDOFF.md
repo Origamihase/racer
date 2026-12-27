@@ -1,5 +1,29 @@
 # Übergabe für Claude Code
 
+## Lauf 41 · Ferne Geometrien in mehreren Bildern laden
+
+[Erste Messung](https://github.com/Origamihase/racer/issues/305#issuecomment-8088870560) und [Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8091389719).
+
+- Das Spiel verteilt den Aufbau der Landschaft auf mehrere Schritte. Beim ersten Zeichnen musste der Renderer trotzdem viele neue Geometrien gleichzeitig übernehmen. Jetzt dürfen Netze in mehr als 1.500 m Entfernung kurz warten. Die Ortstafel erscheint sofort. Ab dem nächsten Bild kommen aus der Warteschlange bis zu drei Netze und eine Textur pro Bild dazu. Spiegel, Schatten und mehrere Rechenschritte im selben Bild zählen dafür zusammen nur einmal.
+- [Die drei Ausfahrtbaken](https://github.com/Origamihase/racer/issues/305#issuecomment-8100903238) stehen bis zu 300 m vor der Ausfahrt. Mit dem Abstand zur Ausfahrt fehlte im Versuch die vorderste Bake im Nahbereich. Jetzt zählt ihr eigener Abstand. Die drei Streifenbilder werden bereits beim Start geladen. Bei der Einfahrt zählt der Anfang der Leitplanke.
+- Ein nahes Vorkommen derselben Art hat sofort Vorrang. Beim Start, bei Sprüngen und in festen Prüfbildern steht die ganze Welt bereit. Beim Abbau und Zurücksetzen kommen alle Sicht- und Schattenschichten zurück.
+- Im Labor auf der Strecke Eisenach–Erfurt von 1.790 bis 2.061 m, Keim 17, 26. Dezember mittags, Grafik Hoch, 1.920 × 1.080, 130 km/h und je 449 Bilder nach dem Startbild. Der höchste Zugang an Geometrien je Bild fällt von 23 auf 4. Bei 1.950,04 m kommen drei Geometrien und eine Textur, weitere 25 Netze folgen über die nächsten 5,41 m. Zum Schluss in beiden Fällen 305 Geometrien und 105 Texturen. Gemessen wurden die Anmeldungen beim Renderer mit abgeschalteter Zeichnung. Die Bildrate auf dem Notebook bleibt zu prüfen.
+- In einem getrennten Bildvergleich mit Zeichnung bei 1.950,31 m alle 25 wartenden Netze ein- und ausgeblendet. In 960 × 540 vorn zwei verschiedene Pixel am linken Waldrand. Rückblick und Spiegel blieben gleich. Sechs Fahrten zu je 12,5 km mit Prüfung der Gruppen bis zu den äußersten Punkten, der nächste wartende Punkt lag 1.576 m entfernt. Weitere 18 Fahrten mit 8, 17 und 24 m Fortschritt pro Bild ergaben bei 31.334 geprüften Instanzen mindestens 1.507,84 m.
+- [Mit Hannover und allen Stadthäusern](https://github.com/Origamihase/racer/issues/305#issuecomment-8104128250) auf dem Stand von [#522](https://github.com/Origamihase/racer/pull/522) denselben Sichtvergleich bei 1.950,31 m in 1.920 × 1.080 um 10 und 22 Uhr wiederholt. Vorn jeweils genau zwei verschiedene Pixel (x = 49 und 51, y = 412). Beim Blick zurück waren alle Pixel gleich. Auch die Wiederholung im selben Zustand war jeweils bildgleich.
+- Dieselbe Ausfahrt mit vollständiger Zeichnung in Chromium bei 640 × 360 und Grafik Hoch, je 30 gleich positionierte Bilder von 1.943,69 m bis 1.961,14 m. Nach dem ersten Bild kamen bei 1.950,31 m bisher in einem Bild 24 Geometrien und vier Texturen hinzu, jetzt vier und eine. Bei 1.955,72 m war die Warteschlange leer. Jeweils 287 Geometrien und 105 Texturen am Ende, kein WebGL-Fehler.
+- Zusätzlich dieselben sechs Strecken je 25 km in Schritten von 16, 22, 24 und 25 m. Bei 31.600 Prüfungen der wartenden Teile von Gruppen (ohne die getrennt geprüften Instanzen am Rand) lag der nächste Punkt auf der Rampe bei Celle in 1.504,965 m Entfernung.
+- `raten` prüft die Freigabe mit geteilten Texturen, verdeckten Gruppen, nahen und fernen Instanzen derselben Art, Abbau, Sprüngen und Baken. `schattenbild` prüft die Reihenfolge vor allen Kameras.
+- Bei Wiederholungen der Regenprobe blieb das Netz für die Spiegelungen an der Szene. Die Prüfung verlor aber ihre Liste. Sie behält die Liste nun für dieselbe Szene und prüft, dass beim Regen genau ein Netz da ist. Mit den Verschiebungen 5, 6 und 7 war die Probe zuvor rot. Danach liefen beide Abschnitte je 300-mal fehlerfrei.
+- Auf dem Zweig Build, Lint, 317 Regelprüfungen, 16 fachliche und fünf übergreifende Prüfstände grün. Beide geänderten Prüfstände liefen auch mit allen drei Verschiebungen und den 2.743 zusätzlichen Läufen über 12 Abschnitte fehlerfrei.
+
+### Prüffall für die gemeinsame Liste
+
+Solange [#521](https://github.com/Origamihase/racer/pull/521) offen ist, steht der Eintrag hier. Zusammen mit den beiden aus Lauf 40 nach dem Merge in `tools/PRUEFEN.md` nachtragen.
+
+| Fehler | Ursache und Änderung | Prüfung |
+| --- | --- | --- |
+| Vor der Ausfahrt fehlt die erste Bake oder bei der Ortstafel laden viele Geometrien zugleich | Die Baken stehen bis zu 300 m vor der Ausfahrt. Für den Abstand gilt die Position der Bake. Die Bilder der Streifen werden beim Start geladen. Die Ortstafel erscheint gleich, die übrigen Geometrien in der Ferne folgen über mehrere Bilder. | `raten` prüft die erste nahe Bake, die Obergrenze für die Freigaben pro Bild, Vorrang naher Vorkommen und die Sicht- und Schattenschichten nach Abbau, Sprung und Reset. `schattenbild` prüft, dass alle Kameras dasselbe Ergebnis sehen. |
+
 ## Lauf 40 · Neues Rathaus in Hannover und freie Hauswände
 
 Für #474 nach #520. [Auftrag und Gebäudeliste](https://github.com/Origamihase/racer/issues/305#issuecomment-8097241765), [zehn Bildpaare bei Tag und Nacht](https://github.com/Origamihase/racer/tree/01ac5dc55f7df40f6a84e95a476afb8265bc012a/hannover).

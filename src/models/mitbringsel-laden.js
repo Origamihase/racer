@@ -14,7 +14,7 @@ const BLECH = 0xcfd3d6;
 
 // --- Kleine Formen ---------------------------------------------------------------------------------------------------
 /** Lage für Schalen und Teller: zur Kamera gekippt, damit man hineinsieht. */
-const gekippt = (y = 0.05, um = 0.75) => ({ at: [0, y, 0.01], rot: [um, 0, 0] });
+export const gekippt = (y = 0.05, um = 0.75) => ({ at: [0, y, 0.01], rot: [um, 0, 0] });
 /** Zwei Formen aus demselben Umriss: der Rand und, etwas davor, die Fläche. */
 const schildchen = (b, umriss, innen, rand, farbe, o) => {
   const g = new Bau();
@@ -33,7 +33,7 @@ function keks(b, r, o, saat = 1) {
   return b.dazu(g, o);
 }
 /** Waffeltüte mit Rautenmuster, die Spitze bei y = 0, oben r weit. */
-function waffeltuete(b, r, h, o) {
+export function waffeltuete(b, r, h, o) {
   const g = new Bau();
   g.dreh([[0.002, 0], [r * 0.97, h * 0.96], [r * 1.05, h * 0.97], [r * 1.05, h], [r * 0.9, h], [0.004, h * 0.1]], F.waffel, { fein: 24 });
   const auf = (t, w) => [Math.sin(w) * (0.0026 + r * t), h * t * 0.99, Math.cos(w) * (0.0026 + r * t)];
@@ -91,7 +91,7 @@ function wurstschale(stufe) {
 /** Eine Chilischote. */
 const chili = (b, o) => b.dazu(new Bau().strang([[0, 0], [0.003, -0.012], [0.001, -0.026], [-0.007, -0.038]], (t) => 0.0068 * (1 - t) ** 0.7 + 0.0008, 0xd3261a, { stuecke: 10, fein: 8, art: 'glanz' }).strang([[0, 0.002], [-0.002, 0.011]], () => 0.0018, LAUB, { stuecke: 2, fein: 6 }), o);
 /** Pommes: ein Stäbchen, l lang, unten bei y = 0. */
-const pommes = (b, l, o) => b.kasten(0.0105, l, 0.0105, (x, y) => (Math.abs(y) > l * 0.46 ? 0xd9942c : 0xf6cf5a), { rund: 0.0024, ...o, at: [o.at[0], o.at[1] + l / 2, o.at[2]] });
+export const pommes = (b, l, o) => b.kasten(0.0105, l, 0.0105, (x, y) => (Math.abs(y) > l * 0.46 ? 0xd9942c : 0xf6cf5a), { rund: 0.0024, ...o, at: [o.at[0], o.at[1] + l / 2, o.at[2]] });
 /** Ein Stück Pizza: Spitze bei (0, 0), der Rand oben, r lang, w sein halber Winkel; liegt in der xy-Ebene. */
 function pizzastueck(b, r, w, o, { kaese = 0xf2c14e, rand = 0xc98a45, sosse = 0xc4391f } = {}) {
   const bogen = (q, n = 9) => Array.from({ length: n }, (_, i) => [Math.sin(w - (2 * w * i) / (n - 1)) * q, Math.cos(w - (2 * w * i) / (n - 1)) * q]);
@@ -138,11 +138,11 @@ function offenesBuch(b, w, h, einband) {
 }
 
 /** Drehkörper mit weichem Umriss durch die Punkte des Profils (von unten nach oben). */
-const frucht = (b, profil, farbe, o) => b.dreh(new THREE.SplineCurve(profil.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(34).map((q) => [Math.max(0, q.x), q.y]), farbe, { fein: 48, art: 'glanz', ...o });
-const stiel = (b, y, h, x = 0.006) => b.strang([[0, y], [x * 0.3, y + h * 0.5], [x, y + h]], (t) => 0.0028 + t * 0.0012, 0x6b4a2a, { stuecke: 5, fein: 7 });
+export const frucht = (b, profil, farbe, o) => b.dreh(new THREE.SplineCurve(profil.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(34).map((q) => [Math.max(0, q.x), q.y]), farbe, { fein: 48, art: 'glanz', ...o });
+export const stiel = (b, y, h, x = 0.006) => b.strang([[0, y], [x * 0.3, y + h * 0.5], [x, y + h]], (t) => 0.0028 + t * 0.0012, 0x6b4a2a, { stuecke: 5, fein: 7 });
 
 /** Froschkopf mit Augen und Mund, flach in der xy-Ebene. */
-function froschkopf(b, s, z) {
+export function froschkopf(b, s, z) {
   const g = new Bau();
   g.platte(rund(0.5, 0, 0, 0.78, 26).map(([x, y]) => [x * s, y * s]), 0.003, 0x63b244, { at: [0, 0, z], fase: 0 });
   for (const q of [-1, 1]) {

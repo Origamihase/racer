@@ -13,7 +13,9 @@
 //      zweimal, und jede passt zu ihrem Moment: Gedrängt wird nur, solange nicht bezahlt ist.
 //   3. Beim nächsten Mal klingt es anders: Eine Zeile kommt erst wieder, wenn der Vorrat durch ist.
 //   4. Fragt jemand, warum die Stimmung so gut ist, hat das Sprachstudio zu jedem Anlass einen Satz.
-//   5. Kleine Läden gibt es in fast jedem Ort, auch im echten Lageplan, und Mini Adam erkennt sie.
+//   5. Nimmt der Spieler beim Mitleidskauf etwas anderes, als der Chat gewählt hat, ist der enttäuscht, und die Stimmung
+//      sinkt (der Eigentümer, 26.12.2026). Dann jubelt auch niemand.
+//   6. Kleine Läden gibt es in fast jedem Ort, auch im echten Lageplan, und Mini Adam erkennt sie.
 import { installDom } from './lib/fakedom.mjs';
 installDom();
 const { W } = await import('../src/curve.js');
@@ -29,7 +31,7 @@ const { untag } = await import('../src/game/parts/stream.js');
 const { ZUFRIEDEN } = await import('../src/game/satisfaction.js');
 const { Trip } = await import('../src/game/trip.js');
 const { CHAT, GAGS, SCHOENER_BRUNNEN, STUDIO } = await import('../src/data.js');
-const { EINKAEUFE } = await import('../src/data-funde.js');
+const { EINKAEUFE, MITLEID_FUER, MITLEID_GEGEN } = await import('../src/data-funde.js');
 const { MARKT_KAUF } = await import('../src/data-weihnachtsmarkt.js');
 const { makeStream, mulberry32, DRIVERS } = await import('./stream-sim.mjs');
 
@@ -55,6 +57,12 @@ const DAVOR = {
   automat: [...KG_TEXT.ruf, ...KG_TEXT.los, ...AUTOMATEN_TV.chat, ...KG_TEXT.zieht, ...KG_TEXT.weiter],
   markt: M.vor,
 };
+/** Ist text eine Zeile aus liste ({t}, {n} und {d} sind Waren)? */
+const ausListe = (liste) => {
+  const muster = liste.map((e) => new RegExp('^' + e.t.split(/\{[tnd]\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+') + '$', 'u'));
+  return (text) => muster.some((m) => m.test(text));
+};
+const [fuer, gegen] = [ausListe(MITLEID_FUER), ausListe(MITLEID_GEGEN)];
 for (const l of [JUBEL, DAVOR]) for (const k in l) l[k] = new Set(l[k].map(untag));
 
 /** Der erste Automat auf dem Weg in einen kleinen Ort: { sec, a }. */
@@ -103,6 +111,20 @@ const kaugummi = (w, { drueckt = false, eilig = false, gewinnt = null, lang = fa
   laeuft: (g) => g.kaugummi.run,
   anlass: 'kaugummi', rand: 'Automaten-TV', jubel: JUBEL.automat, davor: DAVOR.automat,
 });
+const markt = (tick) => ({
+  start: (g) => {
+    const sec = durchfahrt(places[findPlace('Berlin')]);
+    const plan = ortsplan(sec);
+    const b = buchtOf(sec);
+    g.world.town = (s) => (s === sec ? { plan } : null);
+    g.money = 60;
+    Object.assign(g.player, { x: 9, s: (b.s0 + b.s1) / 2 });
+    return g.markt.start({ sec, b });
+  },
+  tick,
+  laeuft: (g) => g.markt.run,
+  anlass: 'mitleid', rand: 'Mitleidskauf', jubel: JUBEL.einkauf, davor: DAVOR.markt,
+});
 // Jede Szene: so beginnt sie, so lange läuft sie, daran erkennt man den Höhepunkt (CHEER) und die Zeile am Rand, das
 // schreibt der Chat danach und davor
 const SZENEN = {
@@ -120,19 +142,9 @@ const SZENEN = {
   // (Codex, 24.12.2026: Nach gut zwei Sekunden war alles entschieden, und danach kam noch „Ganz schnell Automatenrunde!“)
   'Automaten-TV, eine Ziehung, so schnell es geht': kaugummi(wette(1), { eilig: true }),
   'Automaten-TV, zwanzig Ziehungen, so schnell es geht': kaugummi(wette(4), { eilig: true }),
-  'Mitleidskauf auf dem Weihnachtsmarkt': {
-    start: (g) => {
-      const sec = durchfahrt(places[findPlace('Berlin')]);
-      const plan = ortsplan(sec);
-      const b = buchtOf(sec);
-      g.world.town = (s) => (s === sec ? { plan } : null);
-      g.money = 60;
-      Object.assign(g.player, { x: 9, s: (b.s0 + b.s1) / 2 });
-      return g.markt.start({ sec, b });
-    },
-    laeuft: (g) => g.markt.run,
-    anlass: 'mitleid', rand: 'Mitleidskauf', jubel: JUBEL.einkauf, davor: DAVOR.markt,
-  },
+  // (der Spieler nimmt, was der Chat will, sobald der Wagen steht; nimmt er nichts, gilt nach acht Sekunden dasselbe)
+  'Mitleidskauf auf dem Weihnachtsmarkt': markt((g) => g.markt.run?.phase === 'wahl' && g.markt.waehle({ nimm: true })),
+  'Mitleidskauf auf dem Weihnachtsmarkt, niemand wählt': markt(),
   'Mitleidskauf im kleinen Laden': {
     // (erst einmal mitten in den nächsten Ort, bis vor einen Laden seines Lageplans)
     hin: (g) => {
@@ -157,8 +169,7 @@ const SZENEN = {
 
 /** Eine Szene am stehenden Wagen, bis NACH Sekunden nach ihrem Ende: was der Höhepunkt bewegt und was der Chat schreibt. */
 const NACH = 9;
-function spiele(name, seed) {
-  const X = SZENEN[name];
+function spiele(name, seed, X = SZENEN[name]) {
   const S = makeStream({ seed, driver: { ...DRIVERS.mittel } });
   const g = S.game;
   g.crewT.raid = Infinity; // (ein Raid brächte eigene Zuschauer mit)
@@ -183,11 +194,13 @@ function spiele(name, seed) {
   if (!X.start(g)) throw new Error(`${name} beginnt nicht`);
   // Beim Einparken ersetzen die Stimmen die ersten Kauf-Rufe. Nur die
   // angekündigten Stimmen dieser Szene zählen, keine beliebigen Chat-Zahlen.
-  const stimmen = g.markt.run?.wahl?.stimmen ?? [];
+  const stimmen = (g.markt.run?.wahl?.stimmen ?? []).map((x) => x.t);
   let ende = null;
+  let gewaehlt = null;
   for (let i = 0; ende === null || g.t < Math.max(ende, E.hoch.t) + NACH; i++) {
     X.tick?.(g, i);
     S.step(S.DT);
+    if (gewaehlt === null && g.markt.run?.what) gewaehlt = g.t;
     if (ende === null && !X.laeuft(g)) ende = g.t;
     if (E.hoch) E.kurve.push({ t: g.t - E.hoch.t, zuschauer: g.viewers, zufrieden: g.zufrieden.value, leuchtet: g.viewersUpT > g.t });
     if (g.t - t0 > 120) throw new Error(`${name} endet nicht`);
@@ -199,6 +212,7 @@ function spiele(name, seed) {
   const H = E.hoch;
   return Object.assign(E, {
     dauer: ende - t0,
+    vorher: { mood: H.mood, hype: H.hype }, nach: H.nach,
     stimmung: (H.nach.mood - H.mood) / (1 - H.mood),
     hype: H.nach.hype - H.hype,
     zufrieden: bei(0).zufrieden - H.zufrieden,
@@ -206,8 +220,9 @@ function spiele(name, seed) {
     leuchtet: E.kurve.filter((k) => k.leuchtet).length * S.DT,
     rand: S.log.toast.filter((x) => x.t >= t0 && x.text.startsWith('📈')).map((x) => ({ t: x.t - ende, text: x.text })),
     jubel: zu(X.jubel),
-    davor: chat.filter((c) => X.davor?.has(c.text) || stimmen.includes(c.text)),
+    davor: chat.filter((c) => X.davor?.has(c.text) || stimmen.includes(c.text) || fuer(c.text)),
     beginn: t0 - H.t,
+    chat, gewaehlt: gewaehlt - H.t, warum: { gut: g.eco.causes.up.einkauf || 0, schlecht: g.eco.causes.down.einkauf || 0 }, toasts: S.log.toast.filter((x) => x.t >= t0).map((x) => x.text),
   });
 }
 const zeile = (c) => `${c.t.toFixed(1)} s: ${c.text}`;
@@ -240,7 +255,7 @@ for (const [name, laeufeDazu] of Object.entries(laeufe)) {
     const zuSpaet = e.davor.filter((c) => c.danach && !AUTOMATEN_TV.chat.includes(c.text));
     ok(!zuSpaet.length, `${wo}: nach dem Höhepunkt noch „${zuSpaet[0]?.text}“`);
     if (SZENEN[name].davor) {
-      // (Ab der ersten Zeile, bei der Chatwahl schon während des Einparkens)
+      // (ab der ersten Zeile, das ist beim Mitleidskauf meist die erste Stimme)
       const los = e.davor[0]?.t;
       ok(e.davor.filter((c) => c.t < los + 4.5).length >= (los < -4.5 ? 4 : 1), `${wo}: vorher nur ${e.davor.map(zeile).join(' | ')}`);
       const luecken = [...e.davor.map((c) => c.t), 0].map((t, i, l) => (i ? t - l[i - 1] : 0));
@@ -252,6 +267,28 @@ for (const [name, laeufeDazu] of Object.entries(laeufe)) {
 }
 // Wo nur einmal gezogen wird, dreht niemand weiter
 ok(laeufe['Automaten-TV, eine einzige Ziehung'].every((e) => !e.davor.some((c) => KG_TEXT.weiter.includes(c.text))), 'Automaten-TV mit einer Ziehung: Der Chat ruft „weiter“');
+
+// --- 2b. Gegen den Chat: Noch während der Chat abstimmt oder erst danach nimmt der Spieler etwas anderes
+for (const [wann, danach] of [['noch in der Abstimmung', false], ['danach', true]]) {
+  for (const seed of [1, 2, 3]) {
+    const wo = `Mitleidskauf gegen den Chat, ${wann} (Saat ${seed})`;
+    const nimmt = (g) => g.markt.run?.phase === 'wahl' && g.markt.run.wahl.fertig === danach && !g.markt.run.wahl.fest && g.markt.waehle({ ding: (g.markt.run.wahl.favorit + 1) % g.markt.run.wahl.auswahl.length });
+    const e = spiele(wo, seed, { ...markt(nimmt), anlass: 'mitleidGegen' });
+    const boese = e.chat.filter((c) => gegen(c.text));
+    if (zeig) console.log(`  ${wo}: gewählt bei ${e.gewaehlt.toFixed(1)} s, Zufriedenheit ${e.zufrieden.toFixed(1)}\n` + boese.map((c) => `    ${zeile(c)}`).join('\n'));
+    ok(e.nach.mood < e.vorher.mood - 0.05 && e.nach.hype <= e.vorher.hype, `${wo}: Die Stimmung geht von ${e.vorher.mood.toFixed(2)} auf ${e.nach.mood.toFixed(2)}`);
+    ok(Math.abs(e.zufrieden - ZUFRIEDEN.gegen) < 0.3, `${wo}: Zufriedenheit ${e.zufrieden.toFixed(2)} statt ${ZUFRIEDEN.gegen}`);
+    ok(e.warum.schlecht > 0 && !e.warum.gut, `${wo}: Das Sprachstudio weiß nicht, woran es liegt (${JSON.stringify(e.warum)})`);
+    ok(!e.anlaesse.includes('mitleid'), `${wo}: Der Kauf zählt trotzdem als Höhepunkt`);
+    ok(boese.length >= 6 && boese[0].t - e.gewaehlt < 1.5 && boese.every((c) => c.t >= e.gewaehlt), `${wo}: enttäuscht ist der Chat ${boese.map(zeile).join(' | ')}`);
+    ok(new Set(boese.map((c) => c.text)).size === boese.length, `${wo}: eine Zeile kommt zweimal`);
+    const froh = e.chat.filter((c) => c.t >= e.gewaehlt && (JUBEL.einkauf.has(c.text) || DAVOR.markt.has(c.text) || fuer(c.text)) && !EINKAEUFE.some((x) => x.c && untag(x.c) === c.text));
+    // (zum Ding selbst sagt einer etwas, was er nimmt, sieht man ja)
+    ok(!froh.length, `${wo}: danach jubelt oder drängelt noch jemand: ${froh.map(zeile).join(' | ')}`);
+    ok(!e.rand.length && e.toasts.some((t) => /^💔 Der Chat wollte /.test(t)), `${wo}: Am Rand steht ${e.toasts}`);
+    ok(!e.chat.some((c) => /Produkt|\b[ABC]\b|\{/.test(c.text) && (gegen(c.text) || fuer(c.text))), `${wo}: Eine Ware hat keinen Namen`);
+  }
+}
 
 // --- 3. Vier Runden Automaten-TV und drei Mitleidskäufe hintereinander: Jede Zeile kommt nur einmal
 {
@@ -278,7 +315,7 @@ for (const [k, [stimmung, , anlass]] of Object.entries(CHEER)) {
 }
 ok(['brunnenTV', 'kaugummi', 'mitleid'].map((k) => CHEER[k][2]).join() === 'brunnen,automat,einkauf', 'Das Sprachstudio nennt BrunnenTV, Automaten-TV und den Mitleidskauf nicht beim Namen');
 
-// --- 5. Der Mitleidskauf im echten Lageplan jedes fünften Orts: Steht der Wagen irgendwo in einem Ort, ist oft ein Laden
+// --- 6. Der Mitleidskauf im echten Lageplan jedes fünften Orts: Steht der Wagen irgendwo in einem Ort, ist oft ein Laden
 // daneben. (24.12.2026: Seit die Häuser nach Bauweise heißen, „shopBakery@barock“, erkannte er in 303 von 427 Orten keinen)
 {
   const { gags } = makeStream({ seed: 1, driver: { ...DRIVERS.mittel } }).game;

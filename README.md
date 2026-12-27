@@ -74,14 +74,18 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   niemand. Aber wer flott, knapp und sauber fährt, hat einen gut gelaunten Chat, und der gibt gern.
 - **Fundstücke:** Zuschauer schenken Mini Adam Mysteryboxen, in der Packstation wartet ein Paket, und wer in einem Ort
   vor einem kleinen Laden hält oder hinter dem Brunnen einparkt, macht einen Mitleidskauf. Alles davon kam in
-  Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)). Der Chat feiert jeden Mitleidskauf und jede
-  Runde Automaten-TV am Kaugummiautomaten so begeistert wie eine Folge BrunnenTV, und neue Zuschauer kommen dazu.
+  Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)). Der Chat feiert einen Mitleidskauf nach seinem
+  Wunsch und jede Runde Automaten-TV am Kaugummiautomaten so begeistert wie eine Folge BrunnenTV, und neue Zuschauer kommen dazu.
 - **Mitleidskauf in jedem Ort:** Rechts hinter dem Brunnen ist eine Parklücke mit einem weißen P frei, das ganze Jahr.
   Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy „Einparken“. Der Wagen setzt
-  rückwärts in die Lücke. Erst dann steigt Mini Adam aus und kauft etwas, mit Sätzen, die in Adams Streams wirklich fielen.
+  rückwärts in die Lücke, und Mini Adam steigt aus. Am Tresen liegen zwei oder drei Dinge vor ihm, und am Rand steht ein
+  Menü mit ihrem Namen, Bild und Preis. Der Chat stimmt ab, das letzte Wort hast du: Pfeil hinauf und hinunter suchen aus,
+  <kbd>E</kbd> nimmt, auf dem Handy tippst du die Ware an. Nimmst du etwas anderes, als der Chat will, ist er enttäuscht, und
+  die Stimmung sinkt. Wählst du nichts, kauft Mini Adam sechs Sekunden nach der Abstimmung, was der Chat will. Dabei fallen
+  Sätze, die Adam und die Leute in seinen Streams wirklich gesagt haben.
   Danach parkt der Wagen selbst aus, und du kannst weiterfahren. An der Lücke steht einer von 13 Läden, von der Bäckerei
-  bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, gibt es genau das. Am Scambetrugsstand packt Mini
-  Adam seine Scambetrugstüte gleich aus.
+  bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, steht es immer mit zur Wahl, in Saarbrücken zum Beispiel
+  der Crêpe mit Marzipan für 1,10 €. Am Scambetrugsstand packt Mini Adam seine Scambetrugstüte gleich aus.
 - **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
   <kbd>E</kbd>. Mini Adam zieht zum Beispiel fünf Kaugummis. Ist ein roter dabei? Tippe links für Ja oder rechts für Nein
   (A/D, Pfeiltasten, Steuerkreuz oder direkt auf die Antwort). Der Chat wettet mit Kanalpunkten. Tippst du richtig,
@@ -90,7 +94,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Im Kaugummi-Heft bei den BrunnenTV-Folgen sammelst du sieben Farben.
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
-  Den Mitleidskauf macht Mini Adam dort an der ersten Hütte statt im Laden. Das Sprachstudio kündigt die freie Lücke an und
+  Den Mitleidskauf macht Mini Adam dort an der ersten Hütte statt im Laden. Hat Adam auf einem Markt nur ein oder zwei Dinge
+  gefunden, liegen auch welche von anderen Märkten aus, damit es etwas zu wählen gibt. Das Sprachstudio kündigt die freie Lücke an und
   sagt kurz davor, was zu tun ist.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
@@ -178,6 +183,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen |
 | BrunnenTV unterwegs (neben einem Brunnen anhalten) | E oder B | RB | ⛲ BrunnenTV hier |
 | Kaugummiautomat | E oder K | RB | 🍬 Kaugummi ziehen |
+| Mitleidskauf: Ware aussuchen (die Aktionstaste nimmt sie) | ↑ ↓ oder W S | Steuerkreuz ↑ ↓ | Ware antippen |
 | Kamera (Cockpit / Drohne) | V | B | 🎥 |
 | Chat ein/aus | C | – | – |
 | Geräusche an/aus (ohne die Stimmen) | M | – | – |

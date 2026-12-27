@@ -519,14 +519,21 @@ export class StreamGags {
 
   /**
    * Was es im Laden shop des Orts place für Mini Adam gibt: Hat Adam selbst dort etwas gefunden (e.ort), dann nur das. Sonst
-   * nichts, was es nur anderswo gab; nur am Weihnachtsmarkt, wo jedes Ding von einem anderen Markt stammt, gibt es alle.
+   * nichts, was es nur anderswo gab. Am Weihnachtsmarkt stammt jedes Ding von einem bestimmten Markt: Liegen dort weniger als
+   * drei von hier, kommen die von den anderen Märkten dazu, sonst gäbe es im Menü nichts zu wählen (hiesig: was davon von hier
+   * ist, steht immer mit darin).
    */
   angebot(shop, place) {
     const dinge = GAGS.mitleid.laeden[shop][1];
-    const vonHier = dinge.filter((e) => e.ort === places[place]?.key);
+    const vonHier = this.hiesig(shop, place);
     const ueberall = dinge.filter((e) => !e.ort);
-    const auswahl = vonHier.length ? vonHier : ueberall.length ? ueberall : dinge;
+    const auswahl = shop === MARKT ? (vonHier.length > 2 ? vonHier : dinge) : vonHier.length ? vonHier : ueberall;
     return angebotAmOrt(auswahl, this.g.kalender, places[place]);
+  }
+
+  /** Was Adam im Ort place selbst in so einem Laden gefunden hat. */
+  hiesig(shop, place) {
+    return GAGS.mitleid.laeden[shop][1].filter((e) => e.ort === places[place]?.key);
   }
 
   /** Was es dort höchstens kostet: so viel wie damals, sonst der höchste Preis des Ladens. */
@@ -593,23 +600,25 @@ export class StreamGags {
   /**
    * Mini Adam bezahlt what im Laden shop der Ortsdurchfahrt sec aus der Kasse des Streams (eine Zeile der Abrechnung, bei
    * den Abzügen), Stimmung und Zuschauer steigen wie bei einer Folge BrunnenTV, der Rand nennt Ding und Preis. Gibt den
-   * Preis zurück: was es damals gekostet hat, sonst gewürfelt.
+   * Preis zurück: was im Menü stand (preis), sonst was es damals gekostet hat oder gewürfelt. gegen: Der Chat hatte etwas
+   * anderes gewählt (marktkauf.js), dann sinkt die Stimmung.
    */
-  kaufe(shop, what, sec) {
+  kaufe(shop, what, sec, { preis = null, gegen = false } = {}) {
     const g = this.g;
     const M = this.mitleid;
     const [where, , [lo, hi]] = GAGS.mitleid.laeden[shop];
-    const amount = what.preis || Math.round(this.between(lo, hi) * 10) / 10;
+    const amount = preis || what.preis || Math.round(this.between(lo, hi) * 10) / 10;
     M.towns.add(ortKey(sec));
     g.money -= amount;
     g.breakdown['Mitleidskäufe'] = (g.breakdown['Mitleidskäufe'] || 0) - amount;
     M.n++;
     M.sum += amount;
     g.ui.money(-amount, 'Mitleidskauf');
-    g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what.kurz ?? what.t} · −${fmtCent(amount)}`, 'good', 'mitleid');
+    g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what.kurz ?? what.t} · −${fmtCent(amount)}`, gegen ? 'info' : 'good', 'mitleid');
     g.audio.kasse();
-    g.eco.cheer('mitleid');
-    g.hoehepunkt?.();
+    g.eco.cheer(gegen ? 'mitleidGegen' : 'mitleid');
+    if (gegen) g.zufrieden?.enttaeuscht();
+    else g.hoehepunkt?.();
     return amount;
   }
 

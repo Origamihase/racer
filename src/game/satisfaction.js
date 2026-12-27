@@ -33,6 +33,8 @@ export const ZUFRIEDEN = {
   // der Höhepunkt einer Szene (der Ruf bei BrunnenTV, der Ausgang am Kaugummiautomaten, ein Mitleidskauf): Der Chat ist
   // glücklich, auch wenn die Runde nicht die schnellste war
   tv: 5,
+  // ein Mitleidskauf gegen die Wahl des Chats (game/marktkauf.js): so ärgerlich wie eine falsche Ausfahrt
+  gegen: -4,
   // Wirkung: Geld (Uhren) und Zuschauer, je bei S = 0 und S = 100
   gain: [0.6, 1.4], audience: [0.85, 1.15],
   // Ton des Chats: ab happy klingt er zu share fröhlich-flott, bis grumpy zu share ungeduldig
@@ -106,6 +108,11 @@ export class Satisfaction {
     const before = this.value;
     this.value = clamp(this.value + ZUFRIEDEN.tv, 0, 100);
     return this.value - before;
+  }
+
+  /** Mini Adam hat etwas anderes gekauft, als der Chat gewählt hat (Game.enttaeuscht). */
+  enttaeuscht() {
+    this.value = clamp(this.value + ZUFRIEDEN.gegen, 0, 100);
   }
 
   /** Ziel erreicht: Die Runde zählt als Ganzes (q), dann beginnt die nächste. Gibt die Änderung zurück. */

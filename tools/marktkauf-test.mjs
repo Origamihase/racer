@@ -20,7 +20,7 @@
 //      auch wenn noch jemand spricht. Wer dort langsam wird, hört danach noch einmal, wo er anhalten und welche Taste er
 //      drücken soll. Kein Satz beginnt, der nicht mehr stimmt, und keiner kommt zu oft.
 //   (Dasselbe für die Läden, die sonst dort stehen: tools/platzladen-test.mjs. Womit beide prüfen: tools/lib/parkluecke.mjs.)
-import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, kopf, mitUhr, neben, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
+import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, neben, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
 
 const { LADEN_SZENE } = await import('../src/data-platzladen.js');
 const { places } = await import('../src/map/graph.js');
@@ -96,7 +96,10 @@ for (const key of orte) {
     ok(!S.g.markt.run && druck(S) === 'einparken' && S.g.automat, `${wo}: Nur die Taste soll das Einparken starten`);
     ok(!druck(S) && S.g.markt.run.phase === 'einparken', `${wo}: zweiter Tastendruck während des Einparkens`);
     const erlaubt = einkaeufe.filter((e) => e.ort === key);
-    ok(!erlaubt.length || erlaubt.includes(S.g.markt.run?.what), `${wo}: Er kauft ${S.g.markt.run?.what.t}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
+    // (was im Menü steht; gibt es dort nur eine Sache, steht sie sofort fest)
+    const zuKaufen = S.g.markt.run.wahl?.auswahl ?? [S.g.markt.run.what];
+    // (hat Adam dort mindestens drei Dinge gefunden, gibt es nur die, sonst ist immer eins davon dabei)
+    ok(!erlaubt.length || (erlaubt.length > 2 ? zuKaufen.every((e) => erlaubt.includes(e)) : zuKaufen.length > 1 && zuKaufen.some((e) => erlaubt.includes(e))), `${wo}: Zu kaufen gibt es ${zuKaufen.map((e) => e.t)}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
     for (const [name, s, x, v] of [['in der Lücke', mitte, BUCHT.x, 0], ['Gegenspur', mitte, 5.75, 0], ['davor', b.s0 - 0.1, 9, 0], ['dahinter', b.s1 + 0.1, 9, 0], ['im Rollen', mitte, 9, 1], ['rückwärts', mitte, 9, -1]]) {
       const T = neben(sec, plan, s, x);
       T.g.player.speed = v;
@@ -262,16 +265,18 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   knapp.step(1);
   knapp.g.money = 0.5;
   ok(druck(knapp) === 'einparken' && !knapp.g.markt.run, 'Szene, obwohl das Geld beim Druck schon weg war');
-  // Mit 8 € reicht es nicht für den Elch (15 €), aber für alles andere dort
+  // Mit 8 € reicht es nicht für den Elch (15 €), aber für die beiden anderen Dinge von dort. Eins davon ist immer dabei
   const was = new Set();
   for (let seed = 1; seed <= 40; seed++) {
     const S = geparkt({ money: 8, seed });
     S.g.gags.reset(seed);
     S.step(1);
     druck(S);
-    was.add(S.g.markt.run?.what.t);
+    const { wahl, what } = S.g.markt.run;
+    for (const e of wahl?.auswahl ?? [what]) was.add(e);
   }
-  ok(!was.has('einen Elch') && !was.has(undefined) && was.size === 2, `mit 8 €: ${[...was]}`);
+  const dort = [...was].filter((e) => e?.ort === 'Rüdesheim');
+  ok(!was.has(undefined) && dort.length === 2 && [...was].every((e) => e.t !== 'einen Elch' && !(e.preis > 8)), `mit 8 €: ${[...was].map((e) => e?.t)}`);
 }
 
 // --- 5. Im Spiel: der echte Stream ---------------------------------------------------------------------------------------
@@ -301,7 +306,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     g.end('quit');
     ok(!g.markt.run && p.x === 9 && p.gear === 'D' && !p.speed && !p.yaw && !p.yaw1 && !p.wheel && !g.breakdown['Mitleidskäufe'], 'Abbruch beim Einparken: Wagen steht quer oder Einkauf gebucht');
   }
-  for (const [wann, bis] of [['vor dem Bezahlen', 'rede'], ['nach dem Bezahlen', 'zeigen'], ['ganz', null]]) {
+  for (const [wann, bis] of [['im Menü', 'wahl'], ['vor dem Bezahlen', 'rede'], ['nach dem Bezahlen', 'zeigen'], ['ganz', null]]) {
     const S = makeStream({ seed: 3 });
     const g = S.game;
     S.step(20);
@@ -314,18 +319,56 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     ok(g.markt.start({ sec, b }) && g.automat === g.markt.run, 'Game.automat: der laufende Einkauf');
     ok(!g.wetten.quiet() && !g.akku.chargeOffer() && !g.kaugummi.offer() && !g.kaugummi.press(), 'im Einkauf: keine Spontan-Wette, kein Ladeangebot, kein Kaugummi');
     g.honk();
+    // (einparken, zwölf Sekunden am Menü, weil hier niemand etwas nimmt, einkaufen, ausparken)
     let t = 0;
-    while (g.automat && g.automat.phase !== bis && t < 40) {
+    while (g.automat && g.automat.phase !== bis && t < 55) {
       S.step(0.1);
       t += 0.1;
     }
     if (bis) g.end('quit');
     ok(!g.automat && !g.markt.run, `${wann}: Die Szene hängt`);
     const weg = vorher - (g.breakdown['Mitleidskäufe'] || 0);
-    ok(bis === 'rede' ? weg === 0 : weg >= 2, `${wann}: gebucht ${weg} €`);
+    ok(['wahl', 'rede'].includes(bis) ? weg === 0 : weg >= 2, `${wann}: gebucht ${weg} €`);
     // der nächste Stream beginnt ohne sie
     g.start({ upgrades: {}, best: {}, wallet: 0 });
     ok(!g.automat && !g.markt.done.has(sec), `${wann}: Der nächste Stream beginnt mitten in der Szene`);
+  }
+  // Der letzte Tipp zählt (Codex, 26.12.2026): Solange das Menü im Bild ist, bekommt der Spieler, was er antippt, auch im letzten
+  // Bild, bevor die Bedenkzeit abläuft oder der Chat abgestimmt hat. Erst einmal zählen, in welchem Schritt es sich entscheidet, dann
+  // genau dort tippen
+  const kaufe = (tipps) => {
+    const S = makeStream({ seed: 2 });
+    const g = S.game;
+    S.step(20);
+    g.world.town = (s) => (s === sec ? { plan } : null);
+    g.world.hold = () => {};
+    g.money = 60;
+    Object.assign(g.player, { x: 9, s: (b.s0 + b.s1) / 2, speed: 0 });
+    const run = g.markt.start({ sec, b });
+    const { favorit, auswahl } = run.wahl;
+    const anderes = (favorit + 1) % auswahl.length;
+    const update = g.update.bind(g);
+    let n = 0;
+    let bild = null;
+    g.update = (dt, ctl, kamera) => {
+      // (die Bilder zählen ab dem Augenblick, in dem das Menü dasteht)
+      if (!run.what && run.phase === 'wahl') {
+        n++;
+        bild = g.markt.tafel();
+      }
+      const tipp = run.what ? undefined : tipps[n];
+      update(dt, tipp ? { ...ctl, kaufwahl: { ding: tipp === 'wunsch' ? favorit : anderes } } : ctl, kamera);
+    };
+    for (let i = 0; i < 40 / S.DT && !run.what; i++) S.step(S.DT);
+    return { n, bild, was: run.what, gegen: run.gegen, wunsch: auswahl[favorit], anderes: auswahl[anderes] };
+  };
+  for (const [wann, vorher] of [['die Bedenkzeit abläuft', {}], ['der Chat abgestimmt hat', { 1: 'wunsch' }]]) {
+    const ohne = kaufe(vorher);
+    ok(ohne.was === ohne.wunsch && !ohne.gegen && ohne.bild && ohne.bild.fest === !!vorher[1], `ohne letzten Tipp: ${ohne.was?.t} bei ${JSON.stringify(ohne.bild?.rest)}`);
+    for (const frueher of [0, 1]) {
+      const mit = kaufe({ ...vorher, [ohne.n - frueher]: 'anderes' });
+      ok(mit.was === mit.anderes && mit.gegen, `${frueher ? 'Ein Bild früher, als' : 'Im letzten Bild, bevor'} ${wann}, auf „${mit.anderes.t}“ getippt, gekauft ${mit.was?.t}`);
+    }
   }
 }
 
@@ -365,6 +408,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       }
       return [daneben, oben];
     };
+    entschieden(M);
     M.phase('rede');
     for (const laut of [0, 1]) {
       Object.assign(M.run.satz, { wer: laut ? 'stand' : 'adam', von: S.g.t - 1, dur: 9 });
@@ -429,6 +473,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     const { taste, ...eingabe } = GERAETE[geraet];
     let S;
     let szene = null;
+    let tresen = null;
     let steht = null;
     setKeyLayout(taste ? new Map([['KeyE', taste]]) : null);
     mitUhr(({ lauf }) => {
@@ -448,6 +493,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
         }
         if (plaudert && !g.studio.stumm()) g.studio.until = g.t + 0.8 + speech.say('Ein paar Neue sind im Chat, und alle sind gut drauf. Herzlich willkommen!', 'sprachstudio');
         if (dann && trip.s >= b.s0 - 60) dann = void dann(g);
+        if (g.automat?.phase === 'wahl') tresen ??= g.t;
         if (g.automat) return void (szene ??= g.t);
         if (szene !== null) return;
         const rest = (b.s0 + b.s1) / 2 - trip.s;
@@ -461,7 +507,10 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       speech.stopAll();
     });
     setKeyLayout(null);
-    return { b, S, szene, steht, drueckt, geraet, ruhig: !!MARKT_ORTE[key].ruhig, saetze: S.log.studio.map((z) => ({ ...z, ...SAETZE.get(z.text) })) };
+    // Am Tresen erklärt es noch das Menü (tools/kaufwahl-test.mjs), das zählt hier nicht zu den Ansagen
+    const menue = S.log.studio.filter((z) => z.text === KAUF_TEXT.menue);
+    ok(menue.length <= 1 && menue.every((z) => tresen !== null && z.ab >= tresen - 0.06 && z.ab < tresen + 1), `${key}: Das Menü erklärt es bei ${menue.map((z) => z.ab.toFixed(1))} s, am Tresen steht Mini Adam ab ${tresen?.toFixed(1)} s`);
+    return { b, S, szene, steht, drueckt, geraet, ruhig: !!MARKT_ORTE[key].ruhig, saetze: S.log.studio.filter((z) => !menue.includes(z)).map((z) => ({ ...z, ...SAETZE.get(z.text) })) };
   };
   /**
    * Was für jede Fahrt gilt, wann auch immer ein Satz kommt: zuerst die Ansage, auch ihr letztes Wort fällt noch vor der
@@ -641,7 +690,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     A.step(0.5, (g) => lauf(g.t));
     ok(A.g.markt.wartet && druck(A) === 'einparken', 'während der wartenden Ansage kein Einparken möglich');
     A.step(55, (g) => lauf(g.t));
-    ok(!A.log.studio.length && !A.g.markt.wartet && !A.g.markt.run, 'nach Tastendruck noch eine Ansage zur freien Lücke');
+    ok(!A.log.studio.some((z) => z.text !== KAUF_TEXT.menue) && !A.g.markt.wartet && !A.g.markt.run, 'nach Tastendruck noch eine Ansage zur freien Lücke');
     speech.stopAll();
   });
   // Nimmt der Spieler ein anderes Gerät, während der Satz noch auf jemanden wartet, nennt er die Taste von dann, und der
