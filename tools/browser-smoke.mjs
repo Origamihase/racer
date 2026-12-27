@@ -555,8 +555,10 @@ try {
   // in der Pause: nicht am Rand, sondern als Zeile in der Karte, mit ⓘ, das die Erklärung öffnet; Esc schließt sie, die
   // Pause bleibt (Code-Audit 11, Runde 2, Befund V2; der Eigentümer, 19.12.2026: „Menüs fest, Fahrt kurz als Toast“ und
   // „Stelle in den Menüs auch ein kleines Infosymbol hinter der Meldung“; tools/lib/speicherzeile.mjs)
+  // (Esc wirkt erst im nächsten Bild der Fahrt, und davon braucht die Software-Grafik einige: 3,6 s auf einem schnellen
+  // Rechner, auf einem langsamen der CI über 10 s, Lauf 52040838933. Darum hier und beim Weiterfahren bis 60 s)
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => __MA.menus.current === 'pause', null, { timeout: 10_000 });
+  await page.waitForFunction(() => __MA.menus.current === 'pause', null, { timeout: 60_000 });
   await page.waitForTimeout(400);
   const imMenu = await page.evaluate(zeileMessen, false);
   pruefe(!imMenu.probleme.length, `Speicher voll, Pause: ${imMenu.probleme.join(' · ')}`);
@@ -569,7 +571,7 @@ try {
   const zu = await page.evaluate(() => ({ menu: __MA.menus.current, offen: !!document.querySelector('.speicher-erklaerung') }));
   pruefe(zu.menu === 'pause' && !zu.offen, `Speicher voll, Pause: Esc schließt die Erklärung nicht (${JSON.stringify(zu)})`);
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => __MA.menus.current === null && __MA.state === 'drive', null, { timeout: 10_000 });
+  await page.waitForFunction(() => __MA.menus.current === null && __MA.state === 'drive', null, { timeout: 60_000 });
   await page.evaluate(() => {
     for (const k of Object.keys(localStorage)) if (k.startsWith('smoke-fremd-')) localStorage.removeItem(k);
     // (der nächste Zwischenstand: 15 s Spielzeit)

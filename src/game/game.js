@@ -24,6 +24,7 @@ import { WaveRule, WAVE, chatGap } from './wave.js';
 import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Oha } from './oha.js';
+import { Freund } from './freund.js';
 import { Stammgaeste } from './stamm.js';
 import { DiscordFans } from './discordfans.js';
 import { Grosse } from './grosse.js';
@@ -209,6 +210,7 @@ export class Game {
     // was Zuschauer zu ihrer Spende schreiben (spendentexte.js): eigener Zufall
     this.spendentexte = new Spendentexte();
     this.oha = new Oha(this);
+    this.freund = new Freund(this);
     this.wetten = new Wetten(this);
     // „Der Boden ist Lava“ (lava.js): mit eigenem Zufall
     this.lava = new Lava(this);
@@ -366,6 +368,7 @@ export class Game {
     this.discord.reset((this.stammSeed ?? this.streamT) ^ 0xd15c);
     this.spendentexte.reset();
     this.oha.reset(this.stammSeed ?? this.streamT);
+    this.freund.reset(this.stammSeed ?? this.streamT);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
     this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);
@@ -1375,6 +1378,7 @@ export class Game {
     this.akku.watch();
     if (p.empty && p.speed < 1.5 && !this.akku.chargeOffer()) this.end('akku');
     this.oha.ruf();
+    this.freund.update();
   }
 
   // --- Tasten ---------------------------------------------------------------------------
