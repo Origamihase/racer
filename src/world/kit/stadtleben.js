@@ -186,7 +186,11 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
   const eins = (x) => Math.min(1, Math.max(0, x));
   for (let i = 0; i < N; i++) {
     if (!ok[i]) continue;
-    const m = eins((h[i] - c[i] - 0.74) / 0.3);
+    // In der Kurve reichen 74 cm auf gleicher Höhe entlang der Straße allein nicht.
+    // Quer zur Laufrichtung brauchen Paare zusätzlich 5 cm Spielraum über dem Spurabstand.
+    const platz = h[i] - c[i];
+    const abstand = platz * vorbei / quer[i];
+    const m = eins(Math.min(platz - 0.74, abstand - (vorbei + 0.05)) / 0.3);
     bc[i] = Math.min(m, eins((c[i] - G[0][i]) / 0.27), eins((G[1][i] - c[i]) / 0.27));
     bh[i] = Math.min(m, eins((G[3][i] - h[i]) / 0.27), eins((h[i] - G[2][i]) / 0.27));
   }
