@@ -17,6 +17,30 @@ Kupferkuppel dienten das [Luftbild](https://commons.wikimedia.org/wiki/File:Neue
 und die [Abendansicht](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_abends.jpg) als Vorlagen.
 Im Spiel ist die Natursteinfassade mit Quadern belegt. Die Zahl der Fenster und Gauben ist vereinfacht.
 
+### Fulda · Dom St. Salvator
+
+Die [Front](https://commons.wikimedia.org/wiki/File:140519_Dom_Fulda_Frontansicht.jpg) behält ihre beiden Türme. Für die Wände am Langhaus und am Querhaus zeigen die
+[Südseite](https://commons.wikimedia.org/wiki/File:Fulda_cathedral_southside.jpg) und die [Nordseite](https://commons.wikimedia.org/wiki/File:Fuldaer_Dom%2C_Nordfassade-Eduard-Schick-Platz.jpg) die Aufteilung zwischen Sockel und Dach.
+Die Fenster sitzen zwischen vorspringenden Wandstreifen. Die hellen Steine sind im Spiel als Quader dargestellt.
+
+### Wiesbaden · Kurhaus
+
+Über den Stufen stehen die sechs Säulen der [Eingangsfront](https://commons.wikimedia.org/wiki/File:Kurhaus%28Wiesbaden%29.jpg). Das [Luftbild](https://commons.wikimedia.org/wiki/File:Wiesbaden_Luftbild_Kurhaus_Spielbank_links_die_Kolonnaden_Bowling_Green_vorne_Hessische_Staatstheater_Foto_Wolfgang_Pehlemann_Wiesbaden_IMG_0218.jpg) zeigt,
+wie die seitlichen Flügel am Mittelbau ansetzen. Auf der Rückseite sieht man den
+[Eingang vom Park](https://commons.wikimedia.org/wiki/File:Kurhaus_Wiesbaden%2C_entrance_from_park.jpg) und die Fenster der [Gartenseite](https://commons.wikimedia.org/wiki/File:Kurhaus_Parkseite_100Jahr_0212.jpg).
+
+### Bremen · Rathaus
+
+Im Spiel schaut man vom Weihnachtsmarkt auf die [Laube und die drei Giebel](https://commons.wikimedia.org/wiki/File:RathausBremen-02.jpg).
+An den Schmalseiten des alten Rathauses sind die hohen Fenster und das Portal der
+[Nordwestfassade](https://commons.wikimedia.org/wiki/File:Bremer_Rathaus_Nordwestfassaden.jpg) vereinfacht wiedergegeben. Der Dachfirst endet jetzt vor den Schmalseiten.
+
+### Hamburg · St. Michaelis
+
+Das [Luftbild](https://commons.wikimedia.org/wiki/File:2013-06-08_Projekt_Hei%C3%9Fluftballon_DSCF0798.jpg) zeigt den Turm am Ende des Kirchenschiffs. Die hohen Bogenfenster
+und hellen Wandstreifen folgen der [Nordseite](https://commons.wikimedia.org/wiki/File:Hamburg_St._Michaelis_-_North.jpg). Am Turm sitzen über dem
+[Portal](https://commons.wikimedia.org/wiki/File:Hamburg_Hauptkirche_St._Michaelis_%28Portal%29.jpg) die Fenster des [Backsteinschafts](https://commons.wikimedia.org/wiki/File:Sankt-Michaelis-Kirche_Hamburg.jpg). Auch aus der Ferne bleiben die hellen Streifen sichtbar.
+
 ## Einen Ort ergänzen
 
 1. Einen Schlüssel aus der Karte wählen. Bei einem neuen Platz in `ortsbilder.js` die Teile von links nach rechts anordnen. In [ortsbild-bau.js](../src/world/kit/ortsbild-bau.js) stehen die Bauformen, in [ortsbild-motive.js](../src/world/kit/ortsbild-motive.js) die Spezialmodelle. Bei Häusern ist die Höhe die Traufe, bei Türmen die Spitze. Die Vorderseite zeigt nach +z.

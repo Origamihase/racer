@@ -1,5 +1,20 @@
 # Übergabe für Claude Code
 
+## Lauf 44 · Dom in Fulda, Kurhaus Wiesbaden, Bremer Rathaus und Hamburger Michel
+
+[Auftrag und Reihenfolge](https://github.com/Origamihase/racer/issues/305#issuecomment-8101450644) · [Fotos der Vorbilder](ORTE.md#fulda--dom-st-salvator) · [Spielbilder vor und nach der Änderung](https://github.com/Origamihase/racer/tree/49a32af3ef5cf57380139e2a41bcc5a353efb9d2/wahrzeichen)
+
+- Am Fuldaer Dom waren die Seitenwände fast leer. Am Langhaus liegen die Fenster jetzt zwischen vorspringenden Wandstreifen, am Querhaus zwei Bogenfenster übereinander. Die größte glatte Fläche an der Seite schrumpft in der Nahansicht von 445,44 auf 88,32 m².
+- Das Kurhaus zeigt die große Rundung hinter den sechs Säulen, den Eingang zum Park mit farbigem Glas und das Fensterband an den Seiten. Die Flügel enden vor den Eckpavillons. Zuvor lagen die Steinflächen dort übereinander.
+- An den Schmalseiten des Bremer Rathauses sitzen Spitzbogenfenster über dem Portal. Das Dach fällt an den Enden ab. Die Rückwand zum Neuen Rathaus bleibt geschlossen. Am Michel gliedern helle Wandstreifen und Bogenfenster das Kirchenschiff. Am Turm sind jetzt Eingang und Fenster zu sehen.
+- Wo sich Sprossen, Zeiger oder die Balken der Kreuze schneiden, lag jeweils eine Fläche genau über einer anderen. Die Einzelproben in `wandflaechen` melden vorher bei den Sprossen 49 cm² und bei den Uhrzeigern 44 cm², am Turmkreuz in beiden Formen je 625 cm². Jetzt ist jede dieser Flächen null. Die Probe erfasst auch identische Farben.
+- Je vier Blickrichtungen ergeben 40 Ansichten von fünf Gebäuden in Nah- und Fernform einschließlich Hannover. Keine doppelte sichtbare Fläche im Messraster. Die Probe begrenzt die größte ungegliederte Wand und prüft beim Michel das Langhaus zusätzlich ohne den Turm oberhalb der Traufe. Alle 486 Angaben in `landmark-dims.js` stimmen nach dem Neubau überein.
+- Die gemeinsamen Bauteile erscheinen auch an anderen Häusern. Von 6.552 weiteren Formen verschieben sich bei 255 einzelne Punkte um höchstens 1,08 cm. Die übrigen Attribute und die Anzahl der Punkte stimmen überein.
+- Zeit pro Bild im Labor mit Chromium und SwiftShader bei sonst gleichem Spiel. Je Ort und Fassung 16 Bilder paarweise in wechselnder Reihenfolge. Fulda −1,85 %, Wiesbaden −1,48 %, Bremen −0,58 %, Hamburg +1,33 %. Die Streuung ist jeweils größer als der Unterschied. Das ist keine Messung auf dem Windows-Notebook des Eigentümers. Gleiche Anzahl geladener Geometrien und Texturen, höchstens 0,30 % mehr Dreiecke und keine zusätzlichen Zeichenaufrufe.
+- Auf dem Zweig Build, Lint, Regeln, CI-Ablauf, 19 fachliche und fünf übergreifende Prüfstände grün. `wandflaechen` lief mit allen drei Verschiebungen und in 1.273 weiteren Durchläufen fehlerfrei.
+- Zusätzlich 16 Bildpaare im Juli mit denselben Ortsdaten und Kamerapositionen geprüft, je Ort aus dem Wagen und von oben bei Tag und bei Nacht. In `flimmern` aus `tools/lib/ebenen.mjs` mit jeweils zwölf Richtungen auf vier Höhen meldet Fulda vorher bis zu 2.204,6 rechnerische Bildpunkte pro Ansicht. Jetzt sind es bei allen acht Formen null.
+- Für den nächsten Lauf bleiben die weiteren Dome und `schloss` aus dem Auftrag offen.
+
 ## Lauf 43 · Räder bei einem Frontalunfall und am Stauende
 
 [Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8101450644) zur unabhängigen Prüfung der Verkehrs-KI.

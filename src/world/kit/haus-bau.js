@@ -1017,7 +1017,7 @@ export function archWin(b, x, y, w, h, o = {}) {
   G.extrude(outer, 0, b.lod ? 0.02 : 0.07, o.frame ?? PAL.stone, { caps: 'f', holes: [inner], sides: !b.lod });
   if (!b.lod && o.cross !== 0) {
     G.rect(x, y, 0.03, 0.07, h - 0.05, o.frame ?? PAL.stone);
-    if (h > 2.2) G.rect(x, y + h * 0.45, 0.03, w, 0.07, o.frame ?? PAL.stone);
+    if (h > 2.2) G.rect(x, y + h * 0.45, 0.04, w, 0.07, o.frame ?? PAL.stone);
   }
 }
 

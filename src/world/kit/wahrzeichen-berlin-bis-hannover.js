@@ -2,7 +2,7 @@
 // Frauenkirche, das Völkerschlachtdenkmal, der Fuldaer Dom, das Mühlenmuseum Gifhorn und das Neue Rathaus Hannover.
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
-import { PAL, mix } from './citycore.js';
+import { PAL, mix, dachart } from './citycore.js';
 import { arch, archWin } from './town.js';
 import { ballTree } from './parts.js';
 import { TAU, chamfer, circle, loft, prism, spire } from './wahrzeichen-formen.js';
@@ -271,9 +271,9 @@ export function goldDial(b, x, y, r, gold, ink) {
   const { G } = b;
   G.disc(x, y, 0.04, r, gold, { seg: b.lod ? 10 : 16 });
   if (b.lod) return;
-  const hand = (a, len, t) => G.quad([x - Math.cos(a) * t, y + Math.sin(a) * t, 0.07], [x + Math.cos(a) * t, y - Math.sin(a) * t, 0.07], [x + Math.sin(a) * len, y + Math.cos(a) * len, 0.07], [x + Math.sin(a) * len, y + Math.cos(a) * len, 0.07], ink);
-  hand(-Math.PI / 3, r * 0.55, r * 0.09);
-  hand(Math.PI / 3, r * 0.8, r * 0.07);
+  const hand = (a, len, t, z) => G.quad([x - Math.cos(a) * t, y + Math.sin(a) * t, z], [x + Math.cos(a) * t, y - Math.sin(a) * t, z], [x + Math.sin(a) * len, y + Math.cos(a) * len, z], [x + Math.sin(a) * len, y + Math.cos(a) * len, z], ink);
+  hand(-Math.PI / 3, r * 0.55, r * 0.09, 0.07);
+  hand(Math.PI / 3, r * 0.8, r * 0.07, 0.08);
 }
 
 /**
@@ -301,51 +301,101 @@ export function baroqueHelm(b, x, y, z, s, c) {
   F.lathe(x, y + 14.3 * s, z, P([[0.8, 0], [0.6, 0.5], [0.36, 3.0], [0.2, 3.5]]), c.roof, { seg: near ? 8 : 5 });
   F.ball(x, y + 18.3 * s, z, 0.8 * s, c.gold, { ws: near ? 8 : 6, hs: near ? 5 : 3 });
   F.box(x, y + 19.0 * s, z, 0.24 * s, 3.3 * s, 0.24 * s, c.gold);
-  F.box(x, y + 21.0 * s, z, 1.5 * s, 0.24 * s, 0.24 * s, c.gold);
+  F.box(x, y + 21.0 * s, z, 1.5 * s, 0.24 * s, 0.18 * s, c.gold);
 }
 
-landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salvator', strahler: 0 }, (b) => {
+/** Fulda, Nord- und Südseite nach den Fotos in plan/ORTE.md. Unter dem Pultdach wechseln sich hohe und halbrunde
+ * Fenster ab. An den Stirnseiten des Querhauses stehen die Halbkreise übereinander. */
+function domSeite(b, s) {
+  const { F, G } = b;
+  const D = FULDA;
+  // Im Fernmodell bleiben die Gliederung und die Farben erhalten.
+  const band = (x, y, w, h, tiefe) => {
+    if (b.lod) G.rect(x, y, 0.052 + 0.18 * tiefe, w, h, D.light);
+    else F.box(x, y, tiefe / 2, w, h, tiefe, D.light, { skip: y === 0 ? 'kb' : 'k' });
+  };
+  const bogen = (x, y, w, h) => {
+    flatArch(b, x, y, w, h, b.lod ? null : D.light, D.pane, 0.19);
+    if (!b.lod) {
+      // Die senkrechten Sprossen folgen dem Rundbogen.
+      for (const i of [-1, 0, 1]) G.rect(x + i * w / 4, y, 0.067, 0.095, h - Math.abs(i) * w * 0.075, D.deep);
+      G.rect(x, y + h * 0.38, 0.082, w * 0.94, 0.11, D.deep);
+    }
+  };
+  const winkel = s * Math.PI / 2;
+  b.at(s * 16, 0, -24.9, winkel, () => {
+    F.box(0, 0, 3.9, 26.2, 10.7, 7.8, D.stone, { skip: 'kb', g: [0.85, 1.02] });
+    b.dach(() => F.quad([-13.15, 11.02, 8.38], [13.15, 11.02, 8.38], [13.15, 15.55, -0.05], [-13.15, 15.55, -0.05], D.roof), dachart(D.roof));
+    F.box(0, 10.55, 4.12, 26.2, 0.55, 8.24, D.light, { skip: 'k' });
+    // Das Dach reicht über die Kuppelkapellen hinaus. Das Dreieck darunter schließt die Stirnseite.
+    const stirn = -s * 13.1;
+    F.tri([stirn, 11.1, 0], [stirn, 15.52, 0], [stirn, 11.1, 8.23], D.stone, { beide: true });
+    b.at(0, 0, 7.8, 0, () => {
+      band(0, 0, 26.2, 0.82, 0.35);
+      for (const x of [-12.65, -5.3, 0.5, 7.3, 12.65]) {
+        band(s * x, 0.82, 0.72, 9.23, 0.22);
+        if (!b.lod) band(s * x, 9.6, 1.06, 0.6, 0.32);
+      }
+      for (const x of [-8.98, 3.9]) bogen(s * x, 5.3, 5.35, 3.1);
+      for (const x of [-2.4, 10]) flatArch(b, s * x, 2.6, 2.35, 5.75, D.light, D.pane);
+    });
+    for (const x of [-9.75, -3.25, 3.25, 9.75]) flatArch(b, x, 15.75, 2.55, 4.55, b.lod ? null : D.light, D.pane, 0.2);
+    for (const x of [-12.55, -6.5, 0, 6.5, 12.55]) band(x, 15.34, 0.84, 5.96, 0.21);
+  });
+  b.at(s * 26, 0, -50, winkel, () => {
+    band(0, 0, 24, 0.85, 0.34);
+    band(0, 10.45, 24, 0.58, 0.38);
+    for (const x of [-11.2, -5.85, 5.85, 11.2]) {
+      band(x, 0.85, 1.15, 9.6, 0.25);
+      band(x, 11.03, 1.15, 10.27, 0.25);
+    }
+    bogen(0, 4.65, 8.35, 4.66);
+    bogen(0, 14.2, 8.35, 4.46);
+  });
+  b.at(s * 16, 0, -68.5, winkel, () => {
+    band(0, 0, 13, 0.86, 0.35);
+    band(0, 10.42, 13, 0.61, 0.36);
+    for (const x of [-5.48, 5.48]) {
+      band(x, 0.86, 0.86, 9.56, 0.21);
+      band(x, 11.03, 0.86, 10.27, 0.21);
+    }
+    flatArch(b, 0, 12.9, 2.8, 6.8, D.light, D.pane);
+    flatArch(b, 0, 3, 2.2, 3.8, b.lod ? null : D.light, D.pane);
+  });
+  b.at(s * 9, 0, -87, winkel, () => {
+    band(0, 0, 24, 0.86, 0.35);
+    for (const x of [-7.8, 0, 7.8]) {
+      flatArch(b, x, 7, 2.6, 8, D.light, D.pane);
+      if (!b.lod) band(x, 6.46, 3.42, 0.36, 0.24);
+    }
+    for (const x of [-11.4, -3.9, 3.9, 11.4]) band(x, 0.86, 0.86, 18.44, 0.21);
+  });
+}
+
+landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salvator', strahler: 0, quader: [FULDA.stone] }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const D = FULDA;
   const zf = -0.8; // Wandebene der Front; Gesimse, Säulen und Giebel stehen bis z = 0 vor
   b.xf([0, 0, 0], [0, 0, 0], 0.9, () => {
     // --- Langhaus, Querhaus und Chor nach hinten, dunkle Dächer, helle Traufgesimse --------------------------------
-    F.box(0, 0, -40.5, 32, 22, 69, D.stone, { skip: 'f', g: [0.84, 1.02] });
-    F.box(0, 21.3, -40.5, 32.8, 0.7, 69, D.light, { skip: 'fb' });
+    F.box(0, 0, -40.6, 32, 22, 68.8, D.stone, { skip: 'f', g: [0.84, 1.02] });
+    F.box(0, 21.3, -40.625, 32.8, 0.7, 69.25, D.light, { skip: 'fb' });
     b.gable(0, 22, -40.5, 32, 69, 11, D.roof, { axis: 'z', oe: 0.5, og: 0.1, ridge: near, vordergiebel: D.stone });
     F.extrude([[-16, 22], [16, 22], [0, 33]], -75.2, -74.8, D.stone);
     F.box(0, 0, -50, 52, 22, 24, D.stone, { g: [0.84, 1.02] });
     F.box(0, 21.3, -50, 52.8, 0.7, 24.8, D.light, { skip: 'b' });
-    b.gable(0, 22, -50, 52, 24, 9, D.roof, { axis: 'x', oe: 0.5, og: 0.3, ridge: near });
-    for (const s of [-1, 1]) {
-      b.at(s * 26, 0, -50, (s * Math.PI) / 2, () => {
-        F.extrude([[-12, 22], [12, 22], [0, 31]], -0.4, 0, D.stone, { crease: 2 });
-        flatArch(b, 0, 7, 4.2, 10, D.light, D.pane, 0.4);
-        G.disc(0, 25.6, 0.04, 1.3, D.pane, { seg: near ? 12 : 8 });
-      });
-    }
+    b.hip(0, 22, -50, 52, 24, 9, D.roof, { oe: 0.5 });
     F.box(0, 0, -87, 18, 20, 24, D.stone, { skip: 'f', g: [0.84, 1.02] });
     F.box(0, 19.3, -87, 18.8, 0.7, 24.8, D.light, { skip: 'b' });
     b.hip(0, 20, -87, 18, 24, 7, D.roof, { oe: 0.5 });
-    // Flankenfenster: oben hohe Rundbögen, unten (nah) kleine
-    for (const s of [-1, 1]) {
-      b.at(s * 16, 0, 0, (s * Math.PI) / 2, () => {
-        for (const zw of [-11, -17.5, -24, -30.5, -68.5]) {
-          flatArch(b, -s * zw, 11, 2.8, 7.5, D.light, D.pane);
-          if (near) flatArch(b, -s * zw, 3, 2.2, 3.8, null, D.pane);
-        }
-      });
-      b.at(s * 9, 0, 0, (s * Math.PI) / 2, () => {
-        for (const zw of [-81, -87, -93]) flatArch(b, -s * zw, 7, 2.6, 8, D.light, D.pane);
-      });
-    }
+    for (const s of [-1, 1]) domSeite(b, s);
 
     // --- Front: Block zwischen den Kapellen mit Portal, großem Fenster und Giebel -----------------------------------
     F.box(0, 0, zf - 2.7, 32, 21, 5.4, D.stone, { g: [0.84, 1.02] });
     F.box(0, 11.4, zf - 2.4, 33, 0.8, 6.0, D.light);
     F.box(0, 20.5, zf - 2.4, 33.2, 0.9, 6.0, D.light);
-    F.box(0, 0, zf - 2.4, 33, 0.9, 6.0, D.light, { skip: 'b' });
+    F.box(0, 0, zf - 2.4, 31.4, 0.9, 6.0, D.light, { skip: 'b' });
     F.box(0, 21, zf - 2.7, 12.5, 6, 5.4, D.stone, { g: [0.95, 1.02] });
     F.box(0, 26.6, zf - 2.5, 13.3, 0.7, 5.6, D.light);
     F.extrude([[-6.25, 27.3], [6.25, 27.3], [0, 33.5]], zf - 5.4, zf, D.stone, { crease: 2 });
@@ -376,9 +426,20 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
           F.cyl(x, 13.4, 0.3, 0.42, 0.33, 2.0, D.light, { seg: 6 });
           F.ball(x, 15.75, 0.3, 0.32, D.light, { ws: 6, hs: 4 });
         }
-        // Lisenen
-        for (const x of [-15.5, -6.6, 6.6, 15.5]) F.box(x, 0.9, 0.12, 0.9, 10.5, 0.24, D.light, { skip: 'b' });
-        for (const x of [-15.5, -6.6, 6.6, 15.5]) F.box(x, 12.2, 0.12, 0.9, 8.3, 0.24, D.light, { skip: 'b' });
+      }
+      // Vorlagen am Portal und an den Turmkanten, auch aus der Ferne erkennbar.
+      const pilaster = (x, y, h, w) => {
+        if (near) F.box(x, y, 0.12, w, h, 0.24, D.light, { skip: 'b' });
+        else G.rect(x, y, 0.09, w, h, D.light);
+      };
+      for (const x of [-15.5, -6.6, 6.6, 15.5]) {
+        pilaster(x, 0.9, 10.5, 0.9);
+        pilaster(x, 12.2, 8.3, 0.9);
+      }
+      for (const s of [-1, 1]) {
+        pilaster(s * 5.5, 21.4, 5.2, 0.9);
+        pilaster(s * 13.85, 21.4, 5.1, 0.76);
+        pilaster(s * 13.85, 27.1, 8.5, 0.76);
       }
       // Fenster unter den Türmen
       for (const x of [-10.4, 10.4]) {
@@ -417,7 +478,7 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
     F.lathe(0, 46.2, dz, [[2.4, 0], [2.0, 0.9], [0.9, 2.0], [0.25, 3.2]], D.roof, { seg: near ? 8 : 6 });
     F.ball(0, 49.9, dz, 0.55, D.gold, { ws: 6, hs: 4 });
     F.box(0, 50.3, dz, 0.2, 2.2, 0.2, D.gold);
-    F.box(0, 51.7, dz, 1.0, 0.2, 0.2, D.gold);
+    F.box(0, 51.7, dz, 1.0, 0.2, 0.15, D.gold);
     if (near) {
       for (let i = 0; i < 8; i++) {
         const a = ((2 * i + 0.5) / 16) * TAU;
@@ -438,9 +499,16 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
       F.lathe(cx, 19.8, cz, [[1.05, 0], [0.8, 0.6], [0.2, 1.4]], D.roof, { seg: 6, bottom: true });
       F.ball(cx, 21.4, cz, 0.3, D.gold, { ws: 6, hs: 3 });
       F.box(cx, 21.6, cz, 0.14, 1.3, 0.14, D.gold);
-      F.box(cx, 22.4, cz, 0.7, 0.14, 0.14, D.gold);
-      b.at(cx, 0, zf, 0, () => flatArch(b, 0, 3.8, 2.4, 5, D.light, D.pane));
-      b.at(cx + s * 5.5, 0, cz, (s * Math.PI) / 2, () => flatArch(b, 0, 3.8, 2.4, 5, D.light, D.pane));
+      F.box(cx, 22.4, cz, 0.7, 0.14, 0.1, D.gold);
+      const kapelle = () => {
+        flatArch(b, 0, 3.8, 2.4, 5, D.light, D.pane);
+        for (const x of [-3.6, 3.6]) {
+          if (near) F.box(x, 0.9, 0.12, 0.85, 10.4, 0.24, D.light, { skip: 'b' });
+          else G.rect(x, 0.9, 0.09, 0.85, 10.4, D.light);
+        }
+      };
+      b.at(cx, 0, zf, 0, kapelle);
+      b.at(cx + s * 5.5, 0, cz, (s * Math.PI) / 2, kapelle);
     }
   });
   return { w: 48.6, d: 89.6, h: 58.5 };

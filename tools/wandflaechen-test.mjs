@@ -5,13 +5,13 @@ import { installDom } from './lib/fakedom.mjs';
 import { flaechen, gesetzt } from './lib/ebenen.mjs';
 
 installDom();
-const { W, QUADER, GROSS, weichheit, istAngestrahlt } = await import('../src/curve.js');
+const { W, QUADER, GROSS, BACKSTEIN, weichheit, istAngestrahlt } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const kit = createCityKit(W).landmarks;
 
 // Orthogonal von jeder Seite, alle 20 cm. Der kleine Versatz vermeidet die Kanten auf ganzen Metern.
-function sichtbar(tris) {
-  const d = 5, w = 600, h = 400;
+function sichtbar(tris, bis = Infinity, d = 5) {
+  const w = 600, h = 600;
   const tiefe = new Float64Array(w * h).fill(-Infinity);
   const wand = new Uint8Array(w * h), doppelt = new Uint8Array(w * h);
   for (const { p, n } of tris) {
@@ -37,7 +37,7 @@ function sichtbar(tris) {
   // Größtes Rechteck ohne nennenswerten Vorsprung. Für jede rechte obere Ecke die
   // gleich tiefen Spalten nach links ablaufen. Die kürzeste Säule bestimmt die Höhe.
   const spalten = new Int32Array(w);
-  let groesste = 0, gleich = 0, gesamt = 0;
+  let groesste = 0, unten = 0, gleich = 0, gesamt = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x;
     if (!wand[i]) {
@@ -52,8 +52,33 @@ function sichtbar(tris) {
       hoehe = Math.min(hoehe, spalten[j]);
       groesste = Math.max(groesste, hoehe * (x - j + 1));
     }
+    if (y + 0.431 < bis * d) unten = groesste;
   }
-  return { frei: groesste / (d * d), gleich: gleich / (d * d), gesamt: gesamt / (d * d) };
+  return { unten: unten / (d * d), frei: groesste / (d * d), gleich: gleich / (d * d), gesamt: gesamt / (d * d) };
+}
+
+// Kleine Kreuzungen gehen im 20-cm-Raster unter. Die Bauteile hier einzeln prüfen,
+// auch wenn beide Flächen dieselbe Farbe haben und man das Flimmern kaum sieht.
+const { Bau } = await import('../src/world/kit/citycore.js');
+const { archWin } = await import('../src/world/kit/haus-bau.js');
+const { goldDial, baroqueHelm } = await import('../src/world/kit/wahrzeichen-berlin-bis-hannover.js');
+for (const [name, bauen] of [
+  ['Fenstersprossen', (b) => archWin(b, 0, 0.5, 2.4, 3.6)],
+  ['Uhrzeiger', (b) => goldDial(b, 0, 2, 1.15, 0xcaa840, 0x120f08)],
+]) {
+  const b = new Bau({ lod: 0 });
+  bauen(b);
+  const { gleich, gesamt } = sichtbar(flaechen({ gloss: b.G.geometry() }), Infinity, 100);
+  assert.ok(gesamt > 1, name + ' fehlen');
+  assert.equal(gleich, 0, name + ' liegen übereinander');
+}
+for (const lod of [0, 1]) {
+  const b = new Bau({ lod });
+  baroqueHelm(b, 0, 0, 0, 1, { roof: 0x524842, gold: 0xcaa840, deep: 0x120f08, light: 0xd9c699 });
+  const kreuz = flaechen({ fixed: b.F.geometry() }).filter((t) => t.p.every((p) => p[1] > 18.9));
+  const { gleich, gesamt } = sichtbar(kreuz, Infinity, 20);
+  assert.ok(gesamt > 0.5, 'Turmkreuz fehlt');
+  assert.equal(gleich, 0, 'Am Turmkreuz liegen die Balken in derselben Ebene');
 }
 
 for (const fern of [false, true]) {
@@ -87,4 +112,43 @@ for (const fern of [false, true]) {
     assert.ok(frei <= (fern ? 490 : 90), wo + ' ist zu glatt');
   }
   assert.ok(t.length <= (fern ? 2500 : 6500), form + ' hat ' + t.length + ' Dreiecke');
+}
+
+// Blick entlang der vier Hauptachsen. Nur die beiden Stirnseiten in Bremen sind neu.
+// Die lange Rückwand zum Neuen Rathaus bleibt in der vereinfachten Form geschlossen.
+// Am Michel zusätzlich bis zur Traufe messen. Der hohe Turm verdeckt sonst im
+// Messwert einen Rückfall am Langhaus. Höhen und Flächen im Maßstab des Spiels.
+const bauten = [
+  // Name, Mauerwerk, Mindestfläche pro Ansicht, größte glatte Fläche vorn, seitlich, hinten, Dreiecke
+  ['fuldaerDom', QUADER, 1000, [75, 90, 285], [150, 240, 285], [5900, 3300]],
+  ['kurhaus', QUADER, 250, [120, 70, 170], [260, 190, 400], [2700, 980]],
+  ['bremerRathaus', BACKSTEIN, 270, [185, 75, 620], [185, 135, 620], [3000, 1350]],
+  ['michel', BACKSTEIN, 1400, [210, 210, 210], [210, 210, 210], [5700, 1800]],
+];
+for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const fern of [false, true]) {
+  const geo = kit.geo(name, fern), t = flaechen(geo);
+  const bau = name + (fern ? ' fern' : ' nah');
+  const f = geo.fixed.attributes.cwForm;
+  let stein = 0;
+  for (let i = 0; i < f.count; i++) {
+    if (weichheit(f.getX(i)) === material && istAngestrahlt(f.getX(i))) stein++;
+  }
+  assert.ok(stein > 0, bau + ' ohne angestrahltes Mauerwerk');
+  assert.ok(t.length <= budget[fern ? 1 : 0], bau + ' hat ' + t.length + ' Dreiecke');
+  let min = Infinity, max = -Infinity;
+  for (const { p } of t) for (const v of p) {
+    min = Math.min(min, v[2]);
+    max = Math.max(max, v[2]);
+  }
+  const mitte = gesetzt(t, { z: -(min + max) / 2 });
+  const [vorn, seite, hinten] = fern ? weit : nah;
+  for (const [i, grenze] of [vorn, seite, hinten, seite].entries()) {
+    const wo = bau + ', Blick auf ' + ['+Z', '-X', '-Z', '+X'][i];
+    const { frei, unten, gleich, gesamt } = sichtbar(gesetzt(mitte, { ry: i * Math.PI / 2 }), 25 * 0.85);
+    console.log(wo, gesamt, 'm² Wand, größte glatte Fläche', frei, 'm², doppelt', gleich, 'm²');
+    assert.ok(gesamt >= mindestens, wo + ' fehlt');
+    assert.equal(gleich, 0, wo + ' hat übereinanderliegende Flächen');
+    assert.ok(frei <= grenze, wo + ' hat ' + frei + ' m² glatte Wand');
+    if (name === 'michel') assert.ok(unten <= 170, wo + ' bis zur Traufe ' + unten + ' m² glatte Wand');
+  }
 }

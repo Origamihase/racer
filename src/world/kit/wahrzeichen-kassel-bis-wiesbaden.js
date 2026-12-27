@@ -4,7 +4,7 @@
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { CITY, mix } from './citycore.js';
 import { bewalde, gelaende, linien, rausch, reben, schlossfelsen, verkleinert } from './berge.js';
-import { arch } from './town.js';
+import { arch, archWin } from './town.js';
 import { TAU, chamfer, ngon, halfDisc, grow, loft, prism, spire } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { domberg, domstein } from './wahrzeichen-erfurt.js';
@@ -323,6 +323,35 @@ function rolandFigure(b, x, y, z, h, col, shield) {
   });
 }
 
+/** Altes Rathaus, vom Domshof und vom Liebfrauenkirchhof gesehen.
+ * Über dem Portal sitzt das größere der drei Spitzbogenfenster. */
+function bremerSeite(b) {
+  const { F, G } = b;
+  const C = BRE;
+  const band = (x, y, w, h, tiefe) => {
+    if (b.lod) G.rect(x, y, 0.075, w, h, C.stone);
+    else F.box(x, y, tiefe / 2, w, h, tiefe, C.stone, { skip: y ? 'k' : 'kb' });
+  };
+  band(0, 6.08, 12.4, 0.26, 0.33);
+  band(0, 14.28, 17.12, 0.35, 0.4);
+  for (const x of [-5, 5]) {
+    band(x, 0, 7, 0.38, 0.28);
+    band(x, 1.59, 2.85, 0.24, 0.32);
+    G.rect(x, 1.83, 0.03, 2.28, 3.2, C.pane, { licht: b.brennt(x, 1.83) });
+    G.extrude([[x - 1.32, 5.03], [x + 1.32, 5.03], [x, 5.64]], 0.02, 0.1, C.stone, { caps: 'f', sides: false });
+    if (!b.lod) for (const i of [-1, 1]) G.rect(x + i * 0.39, 1.83, 0.06, 0.09, 3.2, C.stone);
+  }
+  archWin(b, 0, 0.28, 3.42, 5.32, { pointed: true, fw: 0.28, frame: C.stone, pane: 0x44332e, cross: 0 });
+  for (const x of [-5, 0, 5]) {
+    const w = x ? 2.16 : 3.04, h = x ? 5.86 : 6.72;
+    archWin(b, x, 6.7, w, h, { pointed: true, fw: 0.15, frame: C.stone, pane: C.pane, licht: b.brennt(x, 6.7), cross: 0 });
+    if (!b.lod) {
+      for (const i of x ? [0] : [-0.5, 0.5]) G.rect(x + i, 6.7, 0.042, 0.11, h - 1.3, C.stone);
+      for (const y of [8.44, 10.36]) G.rect(x, y, 0.058, w, 0.09, C.stone);
+    }
+  }
+}
+
 landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus und Roland', strahler: 0, backstein: [BRE.brick] }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
@@ -330,8 +359,8 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
   const zf = -12; // Schauseite des Rathauses; davor Roland und Tierstapel
   // Halle: Backstein, steiles Kupferdach längs x
   F.box(0, 0, zf - 8.5, 41.5, 15, 17, C.brick, { g: [0.84, 1.02] });
-  b.gable(0, 15, zf - 8.5, 41.5, 17, 10, C.copper, { axis: 'x', oe: 0.3, og: 0.3, ridge: near });
-  for (const s of [-1, 1]) b.at(s * 20.75, 0, zf - 8.5, (s * Math.PI) / 2, () => F.extrude([[-8.5, 15], [8.5, 15], [0, 25]], -0.3, 0, C.brick));
+  b.hip(0, 15, zf - 8.5, 41.5, 17, 10, C.copper, { oe: 0.3 });
+  for (const s of [-1, 1]) b.at(s * 20.75, 0, zf - 8.5, s * Math.PI / 2, () => bremerSeite(b));
   // Renaissance-Schauseite: Laube mit elf Bögen, Balustrade mit Figuren, hohe Fenster, drei Giebel
   b.at(0, 0, zf, 0, () => {
     F.box(0, 0, 1.5, 41.5, 6.2, 3.0, C.stone, { g: [0.88, 1.02] });
@@ -670,11 +699,83 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
 });
 
 // =============================================================================================================
-// Wiesbaden: Kurhaus – Säulenportikus mit Giebel, flache Kuppel, Flügel mit Bogenfenstern
+// Wiesbaden: Kurhaus – Säulenportikus mit Giebel, flache Kuppel, Rundbogen über dem Eingang
 // =============================================================================================================
 const WI = { stone: 0xeee5d2, shade: 0xd9cdb5, column: 0xf6f1e6, copper: 0x7aa892, pane: 0x4d5868, door: 0x5a4a3c, gold: 0xdcb354 };
 
-landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', strahler: 0 }, (b) => {
+/** Kurhaus nach der Platzansicht in plan/ORTE.md. Unter dem einzigen großen Bogen
+ * liegen drei Türen, seitlich hohe gerade Fenster mit Sturz und Fensterbank. */
+function kurhausFront(b, zf) {
+  const { F, G } = b;
+  const band = (x, y, w, h, tiefe, farbe) => {
+    if (b.lod) G.rect(x, y, 0.075, w, h, farbe);
+    else F.box(x, y, tiefe / 2, w, h, tiefe, farbe, { skip: y === 0 ? 'kb' : 'k' });
+  };
+  const fenster = (x, y, w, h, licht) => {
+    G.rect(x, y, 0.035, w, h, WI.pane, { licht });
+    band(x, y + h, w + 0.8, 0.28, 0.35, WI.shade);
+    if (!b.lod) {
+      band(x, y - 0.26, w + 0.56, 0.26, 0.25, WI.shade);
+      G.rect(x, y, 0.07, 0.13, h, WI.door);
+      if (h > 4) G.rect(x, y + h * 0.62, 0.09, w, 0.16, WI.door);
+    }
+  };
+  b.at(0, 0, zf, 0, () => {
+    for (const x of [-10.8, 10.8]) fenster(x, 3.2, 2.45, 4.55, false);
+    for (const x of [-5.4, 0, 5.4]) {
+      G.rect(x, 2.35, 0.035, 3.28, 5.6, WI.door);
+      if (!b.lod) for (const s of [-1, 1]) G.rect(x + s * 0.75, 2.65, 0.064, 1.28, 4.45, WI.pane, { licht: true });
+    }
+    band(0, 8.25, 16, 0.56, 0.48, WI.shade);
+    G.extrude(halfDisc(6.6, b.lod ? 8 : 16, 0, 10, 1), 0.01, 0.035, WI.pane, { caps: 'f', sides: false, licht: true });
+    if (!b.lod) {
+      for (let i = -4; i <= 4; i++) G.rect(i * 1.35, 10, 0.062, 0.14, Math.sqrt(6.6 ** 2 - (i * 1.35) ** 2), WI.door);
+      for (const y of [2, 4]) G.rect(0, 10 + y, 0.082, 2 * Math.sqrt(6.6 ** 2 - y ** 2), 0.14, WI.door);
+    }
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 7; i++) {
+        const x = s * (19.2 + i * 5.6);
+        fenster(x, 1.4, 2.7, 6.25, true);
+        fenster(x, 10, 2.22, 3.22, b.brennt(x, 10));
+      }
+      band(s * 38.25, 0, 43.5, 0.82, 0.42, WI.shade);
+      band(s * 38.25, 14.8, 43.5, 0.36, 0.33, WI.column);
+    }
+  });
+  for (const s of [-1, 1]) b.at(s * 60, 0, zf - 13, s * Math.PI / 2, () => {
+    band(0, 0, 26, 0.82, 0.42, WI.shade);
+    band(0, 14.8, 26, 0.36, 0.33, WI.column);
+    // Von der Seite sind die schmalen Eckfenster und über dem niedrigeren Dach
+    // das Fensterband des Saals zu sehen (Luftbild vom Bowling Green).
+    fenster(-9.25 * s, 2.8, 2.04, 5.2, false);
+    fenster(-9.25 * s, 10.1, 1.94, 2.2, b.brennt(0, 10));
+    band(0, 17.72, 26, 0.46, 0.32, WI.shade);
+    for (const x of [-4.6, 0, 4.6]) {
+      fenster(x, 2.1, 3.42, 8.44, b.brennt(x, 2.1));
+      for (const i of [-1, 0, 1]) G.rect(x + i * 1.2, 15.74, 0.04, 0.88, 1.42, WI.pane);
+    }
+  });
+  // Parkeingang mit farbigem Glas unter der Kuppel.
+  b.at(0, 0, zf - 32, Math.PI, () => {
+    band(0, 21.8, 44, 0.5, 0.38, WI.shade);
+    band(0, 8.12, 27.4, 0.84, 0.4, WI.column);
+    for (const x of [-8, 0, 8]) {
+      G.rect(x, 0.5, 0.03, 4.2, 6.7, WI.door);
+      G.extrude(arch(x, 3.55, 0.52, 5.8), 0.04, 0.07, WI.pane, { caps: 'f', sides: false, licht: true });
+    }
+    for (const x of [-12, -4, 4, 12]) band(x, 0, 0.84, 8.12, 0.27, WI.column);
+    for (const x of [-16.5, 16.5]) fenster(x, 10.5, 1.92, 4.3, b.brennt(x, 10.5));
+    G.extrude(halfDisc(10.2, b.lod ? 8 : 16, 0, 10, 1), 0.01, 0.03, WI.gold, { caps: 'f', sides: false, licht: true });
+    if (!b.lod) {
+      for (let i = -5; i <= 5; i++) G.rect(i * 1.8, 10, 0.07, 0.18, Math.sqrt(10.2 ** 2 - (i * 1.8) ** 2), WI.door);
+      for (const y of [2.4, 5, 7.6]) G.rect(0, 10 + y, 0.09, 2 * Math.sqrt(10.2 ** 2 - y ** 2), 0.18, WI.door);
+      G.disc(0, 14.5, 0.045, 3.26, WI.copper, { seg: 16 });
+      G.disc(0, 14.5, 0.052, 2.45, WI.gold, { seg: 16, licht: true });
+    }
+  });
+}
+
+landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', strahler: 0, quader: [WI.stone] }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const C = WI;
@@ -694,31 +795,20 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', s
     // Haupthaus hinter dem Portikus, Kuppel mit Laterne
     F.box(0, 0, zf - 16, 44, 24, 32, C.stone, { g: [0.86, 1.02] });
     F.box(0, 23.4, zf - 16, 44.8, 1.0, 32.8, C.shade);
-    b.at(0, 0, zf, 0, () => {
-      G.extrude(arch(0, 5.4, 2.35, 9.5, near ? 8 : 5), 0.02, 0.03, C.door, { caps: 'f', sides: false });
-      for (const x of [-10.8, 10.8]) G.extrude(arch(x, 4, 2.35, 8, near ? 8 : 5), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
-    });
+    kurhausFront(b, zf);
     F.cyl(0, 24.4, zf - 18, 11, 11, 4, C.stone, { seg: near ? 20 : 10, top: false });
     F.lathe(0, 28.4, zf - 18, [[11.6, 0], [11.0, 2.2], [9.2, 4.6], [6.2, 6.8], [3.0, 8.0], [2.0, 8.3]], C.copper, { seg: near ? 20 : 10, g: [0.88, 1.08], bottom: true });
     F.cyl(0, 36.7, zf - 18, 1.8, 1.7, 2.4, C.column, { seg: 8 });
     F.lathe(0, 39.1, zf - 18, [[2.2, 0], [1.4, 1.2], [0.2, 2.6]], C.copper, { seg: 8, bottom: true });
     F.ball(0, 41.9, zf - 18, 0.4, C.gold, { ws: 6, hs: 3 });
-    // Flügel mit Bogenfenstern und Balustrade, Eckpavillons
+    // Die Flügel enden bei ±50 direkt an den Eckpavillons.
     for (const s of [-1, 1]) {
-      F.box(s * 37, 0, zf - 12, 30, 16, 24, C.stone, { g: [0.86, 1.02] });
-      F.box(s * 37, 15.5, zf - 12, 30.6, 0.9, 24.6, C.shade);
-      if (near) for (let x = -13; x <= 13; x += 2.2) F.cyl(s * 37 + x, 16.4, zf + 0.1, 0.25, 0.22, 1.1, C.column, { seg: 5 });
-      F.box(s * 37, 17.5, zf + 0.1, 30, 0.3, 0.5, C.column);
+      F.box(s * 36, 0, zf - 12, 28, 16, 24, C.stone, { g: [0.86, 1.02] });
+      F.box(s * 36, 15.5, zf - 12, 28.6, 0.9, 24.6, C.shade);
+      if (near) for (let x = -13; x <= 13; x += 2.2) F.cyl(s * 36 + x, 16.4, zf + 0.1, 0.25, 0.22, 1.1, C.column, { seg: 5 });
+      F.box(s * 36, 17.5, zf + 0.1, 28, 0.3, 0.5, C.column);
       F.box(s * 55, 0, zf - 13, 10, 19, 26, C.stone, { g: [0.86, 1.02] });
       b.hip(s * 55, 19, zf - 13, 10, 26, 4, C.copper, { oe: 0.4 });
-      b.at(s * 37, 0, zf, 0, () => {
-        for (let i = 0; i < 5; i++) {
-          const x = -12 + i * 6;
-          G.extrude(arch(x, 3.4, 1.4, 7.6, near ? 8 : 5), 0.02, 0.03, C.pane, { caps: 'f', sides: false, licht: true }); // (Spielbank)
-          G.rect(x, 10.4, 0.03, 2.6, 3.6, C.pane, { licht: b.brennt(x, 10.4) });
-        }
-      });
-      b.at(s * 55, 0, zf, 0, () => { G.rect(0, 2, 0.03, 3, 6, C.pane); G.rect(0, 10.6, 0.03, 3, 5, C.pane); });
     }
   });
   return { w: 74.4, d: 26, h: 26 };
