@@ -148,9 +148,9 @@ Kurzinhalt: Donnerstagsstream in Danzig (Polen): Adam zeigt Passanten ein skurri
 - [Brunnen] 14:11 – Zuschauer sind nicht einverstanden, dass Adam den Brunnen ignoriert hat, und fordern "ihre frische Portion BrunnenTV" – diesmal in einer Sprache ihrer Wahl.
 - [Gag] 16:16 – Dankeschön-Sketch für die Spenden: „Ich bin ein Star ... egal wo ich erscheine, gibt es eine Menge Zoff“ (Spenden-Dank).
 - [Mechanik] 16:25 – Spender schicken Adam nach Emskirchen "in des Drachens Heim" (Ortswahl per Spende).
-- [Gag] 16:34 – „Wisst ihr, was 'Put' auf Polnisch ist?“ / „Ist das nicht geil?“
+- [Gag] 16:34 – „Wissen Sie, was Puppe auf Polnisch heißt? Lalka. Ist das nicht geil?“
 - [Ort] 16:44 – Elektroclub, "Great places to dance".
-- [Gag] 18:30 – Adam stellt ein mögliches Album über den polnischen Namen von Danzig (Gdańsk) vor.
+- [Gag] 18:30 – Adam denkt sich ein Album über Danzig aus, offenbar mit dem Wortspiel „Gdansking Queen“.
 - [Gag] 19:18 – Größte Kirche, aber Witz über die "Anzahl der Steckdosen".
 - [Mechanik] 19:36 – Chat stimmt ab, welche Pierogi Adam essen soll; Bier mit Karamellnote.
 - [Fakt] 20:19 – Pierogi als typisch polnische Nationalspeise.
@@ -554,7 +554,7 @@ Kurzinhalt: Adam besucht als erster Streamer ein Dorf-Festival in Bayern (Landkr
 - [Fakt] 24:52 – Adam bringt immer Sonnenmilch mit, aber keine Getränke; hat immer seine angetrunkene Flasche dabei.
 - [Ort] 25:52 – Brauchtumswagen (normalerweise im Fasching im Einsatz) des Gemeinschaftsvereins "Hütte ... e. V." aus dem Landkreis Günzburg: Grill-Wagen mit Kurbel, Werkstatt, Klimaanlage für die Anlage, Zapfanlage, DJ; Bier in ihrer Hütte für 1 Euro, Stammtisch jeden Dienstag; Regionales Bier. (Politik-Aussage des Vereins: [kein Gag])
 - [Gag] 27:23 – Saufmaschine/Trichter "Volle Hüsen!"; Adam: „Während der gute Mann das ext, möchte ich euch nur sagen: Geht verantwortungsvoll mit eurem Alkohol um.“
-- [Gag] 27:50 – Spruch der Gruppe: „Zeuge, der Vater macht den Stall“ – Bedeutung: „Du fährst saufen und am nächsten Tag ausschlafen – den Stall macht ja eh der Vater.“
+- [Gag] 27:50 – Spruch der Gruppe: offenbar „Heut wird zogen, der Vater macht den Stall“ – Bedeutung: „Du fährst saufen und am nächsten Tag ausschlafen – den Stall macht ja eh der Vater.“
 - [Gag] 31:47 – Lebensmotto eines Besuchers: „Einer ist immer der Arsch, aber der ist am Ende der Geilste.“
 - [Gag] 32:00 – „Gegendarstellung: In den ersten drei Streamstunden habe ich behauptet, es wäre ein Festival ohne Bands. Die Aussage ist nicht richtig. Es gibt eine Band ... ich distanziere mich von der Band – aber macht gute Musik.“
 - [Ort] 32:16 – Karibisches Piratenschiff (gebaut vom "Bauwagen ... e. V."), mit Bar, Laser, Bug-Plattform; „das klingt wie Clickbait-Headline von YouTube“; hatten morgens Stress mit der Polizei, weil zu breit für die Straße.

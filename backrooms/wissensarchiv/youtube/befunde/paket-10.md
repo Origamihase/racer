@@ -106,7 +106,7 @@ Kurzinhalt: Osaka: Adam war (ohne Stream) im Universal-Park, fährt mit dem Taxi
 - [Ort] 0:00 – Universal(-Studios-)Park (Adam verortet ihn versehentlich in „Tokio“, liegt in Osaka); er hatte nicht gecheckt, ob man drin streamen darf.
 - [Fakt] 0:31 – Pommes + kleiner Salat im Park für 1800 Yen (ca. 15 €): „noch nie so wenig Pommes als Portion erlebt … gezählt 15 Stück“.
 - [Gag] 0:46 – Essen muss in Japan mit beiden Händen angenommen werden, „alles nur runterschlucken aus Höflichkeit“.
-- [Ort] 1:25 – Riesenrad (Osaka), Taxifahrt nach „Tsutenkaku“ (Tinker Kuh = Hörfehler), „nostalgisch wirkendes Viertel“.
+- [Ort] 1:25 – Riesenrad (Osaka), Taxifahrt zum Tsutenkaku, „nostalgisch wirkendes Viertel“.
 - [Fakt] 2:08 – Adam ist erkältet, Stimme rau: „klinge ich nicht ein bisschen sexy?“; mag bei Frauen leicht raue Stimmen. Sub mit Hinweis „hör auf“.
 - [Gag] 2:41 – „genug Material, dass ich eine Reportage machen kann, wo ich mit einem Reisekoffer durch die Welt gehe: morgen Getränkeautomat“.
 - [Mechanik] 2:49 – Kapsel-/Gacha-Automat 400 Yen (≈3 €) mit Mini-Dönerspieß; „ganz wichtig, möglichst viel Müll in meinen Koffer zu laden“; „ich nenne es Müll, weil ich es zu Müll mache“.
@@ -124,7 +124,7 @@ Kurzinhalt: Osaka: Adam war (ohne Stream) im Universal-Park, fährt mit dem Taxi
 - [Fakt] 11:49 – „bitte mal kurz bedanken, dass ich hier 50 Euro gelassen habe“; Running Gag „ich kann ja jederzeit aufhören“.
 - [Gag] 11:58 – „wer sind wir und wo gehen wir hin?“ – Orientierung verloren.
 - [Gag] 12:15 – „Eldorado-Ecke der Getränkeautomaten“: Café Olé, Energy Rock, Fanta Johannisbeere, Royal Milky, Dr Pepper, „12.000 Sorten“, heiße Maissuppe für 130 Yen.
-- [Fakt] 13:04 – Chat erwähnt „der alte Adam“ – Adam: „ich will diesen Alter-Adam-Vergleich wirklich nicht fördern“.
+- [Fakt] 13:04 – Chat: „Der alte Adam hätte die Maissuppe geext.“ – Adam: „ich will diesen Alter-Adam-Vergleich wirklich nicht fördern“.
 - [Gag] 13:21 – Maissuppe: „riecht, als hättest du Maiskolben zu lange auf die Heizung gelegt“.
 - [Mechanik] 13:50 – Aufforderung: Wer in Japan ist, soll an diesem Automaten die Maissuppe ziehen und Adam eine Story schicken.
 - [Fakt] 13:57 – Stream endet wegen Akku.
@@ -294,13 +294,13 @@ Kurzinhalt: Essen Motor Show: Adam, nach eigener Aussage kein Autoexperte, schau
 - [Gag] 0:44 – „überall Autos, und da stellt sich mir die Frage: wie sind die alle hier reingekommen?“
 - [Ort] 1:25 – Carrera-Bahn: Adam hat zuletzt in den 90ern Carrera gespielt; Kinder-Controller, die nichts steuern („wir verarschen die Kinder, aber sie haben Spaß“).
 - [Gag] 2:40 – Journalismus-Student: Adam parodiert Möchtegern-Journalisten mit Knax-Heft-Ausweis und „Samsung Galaxy S19“.
-- [Gag] 3:06 – „Der Joghurt? Nein, der YouTuber bin ich.“
+- [Gag] 3:06 – Verwechslung um den Namen Monte: „Du meinst vom Joghurt.“ – „Nein, der YouTuber.“ – „Nein, vom Joghurt bin ich.“ … „Verwirrung liegt im Raum.“
 - [Fakt] 3:21 – H-Kennzeichen faszinieren ihn (Autos aus seiner Kindheit).
 - [Gag] 3:37 – „jeder Martini-Wagen sollte auch eine Martini-Flasche im Handschuhfach haben“.
 - [Ort] 3:44 – Porsche-964-Backdate, 300.000 €, getönte Seitenscheiben vorn – „handelt es sich um ein illegales Auto?“
 - [Ort] 4:48 – Retro-Halle, Mercedes 300D von 1987 (H-Kennzeichen) – „nur deswegen holen, um Nachbarstreits anzuzetteln“.
 - [Gag] 5:28 – will einen Straßenteppich und beleuchtete Modellautos: „ich fühle mich schon halb im Miniatur Wunderland“.
-- [Mechanik] 5:54 – „freche Fragen“ an Besucher: „ein Jahr aufs Auto verzichten oder ein Jahr auf Sex?“ – Antwort: auf Sex; „Fanfrage, 25 Cent Abgabe“; „10.000-€-Auto annehmen, wenn du drei Wochen nur eine Hand benutzen darfst?“; „drei Wochen aufs Auto verzichten oder jeden Morgen bei der Nachbarin den Biber-Butzemann vortanzen?“
+- [Mechanik] 5:54 – „freche Fragen“ an Besucher: „ein Jahr aufs Auto verzichten oder ein Jahr auf Sex?“ – Antwort: auf Sex; „Eine Pfandfrage. 25 Cent bei Abgabe.“; „10.000-€-Auto annehmen, wenn du drei Wochen nur eine Hand benutzen darfst?“; „drei Wochen aufs Auto verzichten oder jeden Morgen bei der Nachbarin den Biber-Butzemann vortanzen?“
 - [Gag] 6:29 – „Ist das ein Waldorf Astoria? Oh nein, das ist ein Ford.“
 - [Person] 7:20 – JP-Performance-Stand (Tuning-YouTuber) – Adam überlegt „demonstrativ vorbei“ zu gehen, „Abgase schnüffeln wie beim Kleber?“
 - [Gag] 8:16 – Handdesinfektion: „viel zu viel, junge“.

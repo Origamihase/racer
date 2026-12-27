@@ -287,13 +287,13 @@ Kurzinhalt: 15-minütige Zusammenfassung des Malente-Streams (siehe komplette Au
 - [Mechanik] 2:22 – Full-HD-Hymne „Wir sind in Bad Malente-Gremsmühlen …“.
 - [Gag] 3:05 – „Normalerweise kommen die Restaurants zu uns und bieten uns 250 Euro, damit wir zu ihnen gehen.“
 - [Mechanik] 3:21 – Erstes Gespräch mit der „selbst programmierten Sprachassistentin, die mich dann eines Tages ersetzen soll“: „Bitte nenne mir die Zuschauerzahl.“
-- [Gag] 3:54 – „Ich sehe nicht ganz seriös aus … unrasiert sehe ich aus wie 17 – eigentlich bin ich erst [zwölf].“
+- [Gag] 3:54 – „Ich sehe nicht ganz seriös aus … und dann bin ich auch unrasiert, ich sehe zehn Jahre älter aus, als ich eigentlich bin.“
 - [Mechanik] 4:36 – Name der Stimme: „Die heißt inzwischen Frau Cassandra.“
 - [Ort] 6:46 – Fußweg zur 1,3 km entfernten Sporthalle, Taxi nur auf Vorbestellung, alle Taxen ausgebucht.
 - [Gag] 7:37 – Sperrmüll; Plakat „Gute Idee: Strom“ – „eine gute Idee, auch mal Strom zu haben“.
 - [Fakt] 8:26 – Luftballon hochhalten „habe ich früher in meiner Kindheit immer gespielt“.
 - [Gag] 8:41 – Fake-Überraschungsei enthält Spülmaschinentabs-artigen Inhalt; Mädchen-Ü-Ei mit „Power Girls“-Figur und Gewinncode.
-- [Mechanik] 9:40 – Fletball mit fünf Punkten Vorsprung für den Gegner; Ballon „dient zusätzlicher Irritation“.
+- [Mechanik] 9:40 – Fletball mit Vorsprung für den Gegner, am Ende sind es sieben Punkte: „Sechs Punkte, weil du so groß bist.“ – „Sieben.“ Der Ballon „dient zusätzlicher Irritation“.
 - [Fakt] 10:20 – Rekord-Einzelspende: 500 Euro von Zuschauer Tim „Wawambo“ (Transkript „Tim Wu Hongbo“) ermöglichen den Stream in London, wo er eine Woche später der Guide ist.
 - [Gag] 10:54 – Weil Adam Tim nicht vor Ort umarmen kann, „stellt er sich den Ball als Tim vor“.
 - [Gag] 11:42 – Chat: „Warum steht im dunklen Bereich der Halle ein kleines Mädchen im weißen Kleid?“

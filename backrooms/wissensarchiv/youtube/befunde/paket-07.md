@@ -95,19 +95,19 @@ Kurzinhalt: Adam auf der TwitchCon 2025 in Rotterdam: Twitch-News, Merch-Shop mi
 ## Wie viel ARBEIT steckt in DIESEN COSPLAYS – DOKOMI 2025 (UTriIJ2nwDo, Stream 2025-06-07/08, hochgeladen 2025-06-18, video)
 https://youtu.be/UTriIJ2nwDo
 Kurzinhalt: Adam auf der Anime-Messe DoKomi 2025 in Düsseldorf: Cosplays, VTuber-Stand, veganes Creator-Catering, Streamer-Bereich, Retro-Games-Verein, Pokémon-Karten-Händler.
-- [Gag] 0:00 – Cosplay-Requisite: „Das hier war meine Salatschüssel.“
+- [Gag] 0:00 – Cosplay-Requisite: „Das hier war mal ’ne Salatschüssel.“
 - [Person] 0:18 – Fan im „Dönerkebab-Cosplay“.
 - [Fakt] 0:44 – Jemand schätzt Adam auf 28: „Ist das nicht geil, wie jung ich geschätzt werde?“ – weil er nicht zu viel säuft, nicht raucht, sich einigermaßen fit hält „und jeden Abend Süßigkeiten schreddert“.
 - [Fakt] 0:59 – Anime aus der Kindheit: Dragon Ball, Pokémon, Mila Superstar (RTL2), Ninja Turtles; erstes Handy mit Jamba-Sparpaket (Klingeltöne): „deutsche Wirtschaft wäre weiter gewesen, wenn es Jamba nicht gegeben hätte“.
 - [Gag] 2:09 – VTuber-Stand: „Die haben mich ins Gesicht gefilmt. Das dürfen sie nicht.“ – Twitch erklärt als „wie das ZDF nur für jüngere Leute“, „wie 3sat, nur ohne Anspruch“.
 - [Gag] 2:35 – Adams Kameramann: „Ich stehe wie immer professionell außerhalb des Bildes.“
 - [Fakt] 3:11 – Erklärung VTubing (Gesichtserkennung, iPhone, Blender, 2D-Modelle).
-- [Person] 4:33 – Japanischer Fan/YouTuber („Giveall“?), macht Tanz-, Koch- und Kultur-Videos; „Also ich liebe deinen Kanal, du bist immer lustig“ – Adam: „Weil wenn ich nicht lustig bin, dann gehe ich offline immer.“
+- [Person] 4:33 – Fan mit eigenem Kanal („Geisha Live“), macht Tanz-, Koch- und Kultur-Videos; „Also ich liebe deinen Kanal, du bist immer lustig“ – Adam: „Weil wenn ich nicht lustig bin, dann gehe ich offline immer.“
 - [Person] 6:10 – Caterer („Kollege vom Catering“): ganze Speisekarte vegan, kostenlos nur für Creator; doppelt so viel verkauft wie letztes Jahr; Erdnusssoße-Rezept. „Kostenloses Essen, ich komme vorbei.“
 - [Person] 8:02 – Kanal „Pausenapfel“: Adam hat ihn schon dreimal verwechselt.
 - [Ort] 8:24 – Streamer-Bereich mit kostenlosem Streaming-Setup und Slot-Buchung; Adam schaut auf den Stream-Key: „resetted vorbildlicherweise“.
 - [Person] 10:02 – Synchronsprecherin (Nicole …, One Piece, Urusei Yatsura); Fotos gegen Geld; Adam fragt, ob Content Creator auch 15 € pro Foto nehmen sollten – „ich gucke erst, ob der Shitstorm eintritt“.
-- [Mechanik] 10:10 – Adams Mini-Interview-Format: Bubble Tea 8 €, „Bewerten Sie auf einer Skala von 1 bis 10“ (6), Wartezeit in Minuten.
+- [Mechanik] 10:10 – Adams Mini-Interview-Format: Bubble Tea 8 €, „Bewerten Sie auf einer Skala von 1 bis 10“ (6 bis 7), Wartezeit in Minuten.
 - [Ort] 11:08 – Fans aus Schleswig-Holstein (kleines Dorf, Angeln, nahe Flensburg/Schleswig): „Da ist die soziale Batterie dann aber auch schnell leer.“
 - [Person] 12:02 – Adam-Cosplayer: „Sehr guter Adam“; Adam: viel Arbeit, blaue Kontaktlinsen und die Cap, „die ja sowieso nicht mehr existiert“.
 - [Fakt] 12:17 – Adam trägt „nur noch Werbemerchandise, weil ich denke, ist doch schade zum Wegwerfen“; sein Outfit sei ca. 30 € wert.
@@ -117,7 +117,7 @@ Kurzinhalt: Adam auf der Anime-Messe DoKomi 2025 in Düsseldorf: Cosplays, VTube
 - [Ort] 15:52 – Retro-Games-Verein (ehrenamtlich): SimCity-artiges Spiel auf Gamecube/N64 – Stadt Essen gebaut, „Essen ist das Pendant zu Düsseldorf – ne, Köln natürlich“; Kernkraftwerk neben Wohngebiet; Professor mit grünen Haaren gab Tipps; Adam: „locker paar Monate Lebenszeit damit verbracht“.
 - [Person] 18:11 – Pokémon-Professor-Cosplay mit 3D-gedruckten Starter-Pokémon.
 - [Fakt] 19:17 – Mario-Kart-Stand; Adam: „Ich finde Bananen immer schrecklich“ – „hüte dich vor Bananen auf der Rennstrecke“.
-- [Ort] 20:22 – Pokémon-Karten-Händler: Pikachu-Poncho-Karte ca. 6500 €; Adam-Witz: Scan-App „auf Scanbetrugsbasis“; „Ich frage für eine Kreditunwürdigkeit: kann ich mit drei Kreditkarten nacheinander zahlen?“; „Doppelvitrine“.
+- [Ort] 20:22 – Pokémon-Karten-Händler: Pikachu-Poncho-Karte ca. 6500 €; Adam-Witz: Scan-App „auf Scambetrugsbasis“; „Ich frage für eine Kreditunwürdigkeit: kann ich mit drei Kreditkarten nacheinander zahlen?“; „Doppelvitrine“.
 - [Gag] 22:46 – Frage an Kostüm mit Flügeln/Helm: „Wie machst du das, wenn du auf Toilette gehen möchtest?“
 - [Person] 23:26 – Verabschiedung: „Danke schön Eisi bei mir im Sprachstudio. Bis morgen. Ciao.“
 - [Mechanik] 23:31 – VIP-Outro.

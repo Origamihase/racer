@@ -20,20 +20,20 @@ Kurzinhalt: USA-Tour 2024, Orlando (Florida). Adam spielt mit Flatrate-Karte in 
 - [Gag] 17:13 – Fotoautomat: Adam will das Foto platzieren, „um kleinen Kindern Angst zu machen“.
 - [Gag] 20:33 – „Jetzt hab ich echt das Gefühl, ich könnte das System austricksen“ (Glücksspiel-Denken).
 - [Ort] 21:05 – Süßwarenladen „Sugar Planet“: riecht schon 1 m vor dem Eingang nach Zucker.
-- [Person] 21:12 – Begrüßt Figur/Animatronic im Laden als „Wilhelm“: „der spricht ja nur amerikanisch“.
+- [Person] 21:12 – Den grünen Preis aus der Spielhalle (250 Tickets) nennt er Wilhelm: „Scheiße, du sprichst ja nur Amerikanisch.“
 - [Fakt] 22:17 – Haribo-Tüte für 5 $; Süßigkeiten in Deutschland extrem günstig im Vergleich.
 - [Fakt] 24:45–25:10 – Adam ist (weitgehend) Vegetarier, kommt aber „im Jahr auf zwei, dreimaligen Mini-Fleischkonsum“; isst Reste mit Fleisch auf; Gelatine-Thema.
 - [Gag] 24:45 – „Was ich nicht weiß, macht mich nicht heiß“ – sein Vegetarier-Motto.
 - [Mechanik] 22:01 – Einkauf finanziert durch Spenden: „ihr habt ja anscheinend, weil ihr so viel gespendet habt …“.
 - [Fakt] 25:33 – Gibt 20 % Trinkgeld, weil er mit Kamera reinkommt; Preise am Regal sind ohne Steuer (Haribo 5 $ → ca. 5,50 $).
-- [Fakt] 26:24 – Hat am Streamtag nichts gegessen, um bei McDonald's „zu fressen“; isst 3 Schokoriegel in 3 Minuten („Ich bin Adam und ich habe gerade innerhalb von 3 Minuten gegessen“, 27:19).
+- [Fakt] 26:24 – Hat am Streamtag nichts gegessen, um bei McDonald's „zu fressen“; isst 3 Schokoriegel in 3 Minuten („Ich bin Adam und ich habe gerade 10 Dollar innerhalb von 3 Minuten gegessen“, 27:19).
 - [Fakt] 26:49 – Klagt, in Deutschland gebe es seit Jahren nur dieselben Kinder-Schokoprodukte (Duplo usw.), limitierte Sorten verschwinden wieder.
 - [Gag] 27:29–28:02 – Die Wasserflasche, die niemand öffnen kann: Adam hat Blutergüsse an der Hand vom Versuch, mit T-Shirt und Bettdecke probiert; wettet, kein Passant in Amerika kann sie öffnen.
 - [Ort] 26:07 – „Alles 2,99“-Store; kauft Adapter (vorher anderswo für 20 $ „runtergehandelt“), Stecker, Typ-C-Kabel, Kopfhörer als Notfall.
 - [Gag] 30:40 – „Steuerberater, bye bye“ – Equipment-Kauf wird absetzbar.
 - [Fakt] 29:50 – Hätte Lust, wieder Sticker zu sammeln wie in der Kindheit.
 - [Fakt] 31:37 – [kein Gag] T-Shirt-Laden mit politischen Shirts (Trump/Anti-Trump), Adam kommentiert neutral.
-- [Gag] 32:43 – Idee eines Gegen-Banners: „Es kommt nicht auf die Größe an – weltkleinster Burger King“.
+- [Gag] 32:43 – Idee von Malte für ein Gegen-Banner: „Es kommt nicht auf die Größe an – weltkleinster Burger King“.
 - [Ort] 33:16 – Hulk-Hogan-Wrestling-Shop: Gürtel-Foto für 20 $; „no public restrooms“.
 - [Gag] 34:17 – „Ich bin wie so ein Lottomillionär, der sich innerhalb kurzer Zeit stark verschuldet.“
 - [Fakt] 34:52 – Adam war früher (YouTube-Video) beim ältesten McDonald's der Welt.
@@ -46,7 +46,7 @@ Kurzinhalt: USA-Tour 2024, Orlando (Florida). Adam spielt mit Flatrate-Karte in 
 - [Fakt] 39:22 – 23 $ für zwei Mahlzeiten (Pizza + Linguine), plus Steuern.
 - [Gag] 41:08 – Kippt beinahe das komplette Tablett um; Pasta kommt mit Haube „als wär ich in einem Restaurant“.
 - [Fakt] 42:06 – Erkannt von einer Familie, „vier Follower mehr“; Vorteil, „mit der Cap“ rumzulaufen (Cap = Erkennungszeichen).
-- [Gag] 42:33 – „Ich hab mir mal mit 15 Nudeln gemacht und es hat genauso geschmeckt – nein Spaß.“
+- [Gag] 42:33 – „Ich habe mir mal mit 15 Jahren auch Nudeln gemacht und es hat genauso geschmeckt – nein Spaß.“
 - [Mechanik] 45:24 – McDonald's-Spielhalle: 10 $ = wenige Token, „Arsch teuer“; Automat zieht Credits ab ohne Spiel → „was für ein Scam“.
 - [Gag] 49:21 – Aquarium im McDonald's: „Die Eingesperrten Fische kämpfen.“
 - [Gag] 49:52 – Frozen Fanta Blue probiert, weil jemand im Chat schrieb „nimm das nicht“ – schmeckt nicht.

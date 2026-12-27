@@ -409,8 +409,8 @@ Kurzinhalt: Adam streamt mit Knossi („Jens aus Rastatt“) von der Fitnessmess
 - [Fakt] 1:12 – Häufigstes Tattoo-Motiv auf der FIBO: eine Hantel.
 - [Gag] 1:49 – Nasenpflaster-Stand; Knossi hatte bei einem Kampf/Stare-down ein pinkes Nasenpflaster auf; Adam probiert eins 20 Sekunden; Standmitarbeiter: „ich hatte neulich Nasen-OP“.
 - [Gag] 2:40 – Bodybuilding-Medaillen „angepasst an die großen Körper – alles andere würde in der Muskelspalte zwischen den Brustmuskeln verschwinden“; Adam und Knossi gratulieren Siegern, „als hätten wir hier was zu sagen“.
-- [Fakt] 3:37 – Ein Darsteller kündigt den Kinofilm (Montes Umfeld; Start 4.12.) an, spielt „sich selbst“; Adam: „du könntest so gut sein Sohn sein“.
-- [Gag] 4:23 – „Ein Hund im Büro … ich glaube, mein Hamster pooft“.
+- [Fakt] 3:37 – Ein Darsteller stellt sich „von der Capitol-Versicherung“ vor und kündigt den Stromberg-Kinofilm an (Start 4.12.): „Ich spiele mich quasi selber.“ Adam: „Du könntest so gut sein Sohn sein.“ – „Sein unehelicher Sohn.“
+- [Gag] 4:23 – Bitte um einen Rollenspruch: „Ein Hund im Büro …“ – „Ich glaub, mein Hamster …“.
 - [Fakt] 4:38 – Protein-Chips: „endlich mit gutem Gewissen drei Tüten wegschreddern“.
 - [Mechanik] 5:13 – Adam und Knossi werfen auf einer Standbühne Kisten/Giveaways „auf den Drop“ in die Menge.
 - [Gag] 6:24 – Fan will Foto mit Knossi, Adam als Alternative: „Ich möchte an deiner ersten Stelle stehen. Ich bin kein Mann als Zweitwahl“.

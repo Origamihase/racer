@@ -9,7 +9,7 @@ Kurzinhalt: Adam ist am zweiten Karnevalstag (Rosenmontag) in Mainz unterwegs, n
 - [Gag] 1:08 – Ein Fan sagt, er schaut nur die YouTube-Highlights; Adam: alles, was da nicht auftaucht, ist „eigentlich totaler Schrott“ – „ich würde mir meine eigenen Livestreams auch nicht geben“.
 - [Ort] 1:14 – Es ist 11:11 Uhr, aber „keine Stimmung“.
 - [Fakt] 1:40 – Kreppel-Frage („Berliner heißen ja auch nicht Berliner“); Gesprächspartner liebt Johannisbeer- oder Erdbeerfüllung.
-- [Gag] 2:56 – Eine „leicht stümperhaft, aber mit sehr viel Sorgfalt angeklebte ZDF-Luke“ am Mikro eines anderen: Adam vermutet eine Fälschung.
+- [Gag] 2:56 – Eine „leicht stümperhaft, aber mit sehr viel Sorgfalt angeklebte“ ZDF-Kennung am Mikro eines anderen: Adam vermutet eine Fälschung.
 - [Gag] 3:48 – Gruppe als Teletubbies (Po, Tinky Winky, Lala, Dipsy) plus Krümelmonster: „ihr habt einen Crossover gemacht“.
 - [Mechanik] 4:19 – Adam fragt Dinge, die er dem Chat versprochen hat („weil ich den versprochen habe, dass ich das frage“) – Chat-Fragen-Ritual bei Interviews.
 - [Gag] 5:15 – Chat-Zuschauer „Käse“ schreibt „Stimmung wie auf meiner Beerdigung“.
@@ -20,7 +20,7 @@ Kurzinhalt: Adam ist am zweiten Karnevalstag (Rosenmontag) in Mainz unterwegs, n
 - [Ort] 9:14 – Briefkästen in der Stadt zugeklebt (Karnevalsschutz).
 - [Fakt] 9:46 – Adam: sein Gesichtsausdruck ist immer neutral, beim Friseur wurde er früher gefragt, ob er traurig sei („Resting Bitch Face“-Gespräch).
 - [Gag] 11:41 – Jemand hat „Adam, wir lieben dich“ auf etwas geschrieben: „das ist mal wirklich Ehre“.
-- [Gag] 12:36 – „du bist der … ich darf nicht sagen“ – „Adam SkylineTV“.
+- [Gag] 12:36 – „Du bist der, ich darf es nicht sagen, du weißt wer. Ich nenne dich Adam SkylineTV.“
 - [Fakt] 12:43 – Adam macht gern Referenzen auf Frankfurt; kurz davor gab es Spritzen „aus Wodka und Grütze“.
 - [Gag] 12:58 – „falls jemand noch heiraten möchte, bitte heiraten geht immer“.
 - [Gag] 13:33 – Ein Fan hat 30 € bezahlt, damit dieses Video entsteht; später (31:20) noch ein Video für 30 € bzw. „50 €“ gekauft – „Ehre“.
@@ -31,31 +31,31 @@ Kurzinhalt: Adam ist am zweiten Karnevalstag (Rosenmontag) in Mainz unterwegs, n
 - [Fakt] 15:40 – Kamelle-Teile gibt es für 23 Cent beim Supermarkt.
 - [Gag] 16:05 – Kostüm-Highlights laut Passanten: „aufgeblasener Schwanz“, albanischer Adler.
 - [Gag] 16:48 – Astronauten-Gruppe ohne Helm: „wir kriegen trotzdem genug Luft“.
-- [Fakt] 17:13 – Toilette kostet 50 Cent.
+- [Fakt] 17:13 – Die Toilette kostet 50 Cent; der Tipp ist, in der Kneipe lieber etwas zu trinken zu bestellen.
 - [Gag] 17:23 – Zug-Gag: Adam sucht einen Bahnsteig, an dem der Zug 5 Minuten hält, „gehe dann da und dann steige ich wieder aus“ (Toilettentrick).
-- [Person] 17:32 / 18:57 – Adam wird mit Knossi in Verbindung gebracht („ist da den Affen Knossi dran“, „bist du der Typ von Knossi? aber nein du bist Adam SkylineTV Live“).
+- [Person] 17:32 / 18:57 – Adam wird mit Knossi in Verbindung gebracht (am Mikrofon offenbar „Ist da der Atem von Knossi dran?“, „bist du der Typ von Knossi? aber nein du bist Adam SkylineTV Live“).
 - [Person] 17:50 – Grüße aus Dinslaken von einer Brieffreundin: „oh Gott, wann habe ich das erzählt? vor Jahren“.
 - [Mechanik] 18:12 – Geisterjäger-Kostüm mit Konfetti-Kanone.
 - [Gag] 18:26 – Spontanes Ständchen „Happy Birthday lieber Tommy“.
-- [Person] 18:51 – Kumpel Moritz schaut zu und hat sich hergeschafft.
-- [Gag] 20:08 – „Mama hat einfach einen Stapel für benutzte Pizzakartons“.
+- [Person] 18:51 – Der Kumpel eines Fans schaut zu und hat es selbst nicht nach Mainz geschafft: „Kumpel, es tut mir leid, dass du auf der Strecke geblieben bist.“
+- [Gag] 20:08 – „Man macht einfach einen Stapel für benutzte Pizzakartons“.
 - [Fakt] 20:16 – Er zeigt „alle 10 Sekunden ein bisschen vom Umzug“, damit der Titel stimmt; 6.500 Zuschauer live – „man könnte meinen, ich hätte Glück“.
 - [Fakt] 20:40 [kein Gag] – Wagen „Freedom for Women in Iran“; Passantin findet politische Botschaften beim Karneval wichtig.
 - [Gag] 21:23 – „Blaue Karte – wofür? Ausschluss“.
 - [Gag] 22:23 – Frage an Passanten zur Schokobons-Nachahmung beim Discounter: „ich werde immer das Original kaufen“.
 - [Gag] 22:43 – Leute auf einem Dach: „die meisten Unfälle passieren beim Runterkommen“.
 - [Gag] 23:10 – „ein sogenannter Mikrofonesser“; „warum haben betrunkene Menschen immer das Bedürfnis, ein Mikro in den Mund zu nehmen“.
-- [Gag] 23:55 – Er erweitert die „Reihe der ungebundenen Süßigkeiten“: ein englisches Karamell-Produkt.
+- [Gag] 23:55 – Er erweitert die „Reihe der ungewohnten Süßigkeiten“: ein englisches Karamell-Produkt.
 - [Gag] 24:28 – „man muss immer bei mir rechnen, dass man am Ende eingebunden wird“.
-- [Gag] 25:43 – „unangenehme Lautstärke am Ende – das werde ich heute Abend bitterlich bereuen“.
+- [Gag] 25:43 – „dieses unangenehme Lautwerden am Ende … das werde ich heute Abend bitterlich bereuen“.
 - [Gag] 25:50 – Letzter Wagen: Kollege mit einer Gießkanne auf dem Kopf.
 - [Gag] 26:07 – Zwei Jugendliche: „wir sind keine Absturzkinder, wir wollten nur noch ein Bild“.
 - [Fakt] 27:46 – Adam über sich: „auf Twitch kennt man mich ab und zu, aber ansonsten bin ich ein sogenannter Unbekannter, ich kann mich noch frei bewegen“.
 - [Fakt] 28:39 – Am nächsten Tag geht Adam zum Friseur.
 - [Gag] 28:55 – Wiederkehrender Spruch an „Twitch Administration“ (wenn etwas zweideutig klang).
 - [Gag] 29:32 – „man merkt, die Leute sind besoffen, sonst würden sie den Mark Forster nicht hören – kleiner Spaß“.
-- [Mechanik] 29:40 – Letzte Frage des Tages zur „Toilettensituation“ (Standardfrage); Anwohner vermieten Toilette, „big business“, am Bahnhof zahlen Leute 1 € im Sekundentakt.
-- [Person] 32:09 – Kameramann „Jakuna“ (Hörfehler möglich) bedankt.
+- [Mechanik] 29:40 – Letzte Frage des Tages zur „Toilettensituation“ (Standardfrage); Adam schlägt einer Anwohnerin vor, ihre Toilette zu vermieten, „big business“, am Bahnhof zahlen Leute 1 € im Sekundentakt.
+- [Person] 32:09 – Kameramann Yakuno bedankt; „bei mir im Öhrchen war Nils“.
 - [Gag] 32:18 – Verabschiedung: „vielen vielen Dank, dass Sie mit dabei seid … mach's gut, bis dann, tschüss“.
 - [Idee] Kamelle-Fangspiel als Minispiel (frisch gefangene Süßigkeiten, ganze Haribo-Tüten fliegen, „schlechter Tausch“).
 - [Idee] Durchsage: „Chat, es gibt jetzt gleich eine Sekunde, in der wir uns sehen“ beim Funkloch.
@@ -101,7 +101,7 @@ Kurzinhalt: Adam besucht den Mathaisemarkt in Schriesheim (Bergstraße) mit Guid
 - [Gag] 0:07 – „drei oder vier Meter vor der Veranstaltung habe ich die Veranstaltung bereits grundlegend nicht kapiert“.
 - [Person] Beschreibung – Guide Mecore (Twitch-Streamer) führt herum.
 - [Fakt] 1:10 – Erklärt als „Kerwe“ (große Kerbe) wie das Wurstfest in Bad Dürkheim, Handwerks-/Jahrmarkt; früher zwei Wochen; Schüler durften freitags früher nach Hause.
-- [Gag] 1:28 – Mecore: „ich habe von dir die Woche geredet mit meinen 17 Zuschauern“.
+- [Gag] 1:28 – Mecore: „Ich habe dich vor einer Woche geraidet. Mit meinen 17 Zuschauern.“
 - [Ort] 2:20 – Viele inhabergeführte Läden, nicht von Großkonzernen übernommen.
 - [Gag] 2:48 – Adam hätte gefeiert, wenn es noch einen Plus-SIM-Karten-Laden gäbe; Empfangstechnik.
 - [Gag] 3:44 – Passanten: „ich will ins Fernsehen“ – absichtlich langsam vorbeigehen.
@@ -113,8 +113,8 @@ Kurzinhalt: Adam besucht den Mathaisemarkt in Schriesheim (Bergstraße) mit Guid
 - [Gag] 10:21 – „Twitch Administration, das war jetzt nicht so gemeint“.
 - [Gag] 10:31 – Weinkönigin Annalena: „ich bin sehr großer Fan seit 5 Sekunden“.
 - [Gag] 11:27 – Christliche Jugendgruppe als Bierflaschen mit Brauerei-Logo; Adam dachte erst, es sei Absicht.
-- [Gag] 13:53 – Standardfrage „warum habt ihr keinen Wagen?“; „ich habe jetzt wahrscheinlich genug Kohle für einen eigenen Wagen, was machen wir als Thema?“
-- [Gag] 14:43 – Leute mit/ohne Unterstrich gefolgt; Passant: „ich bin drauf, ich habe es geschafft“ (ins Video kommen).
+- [Gag] 13:53 – Standardfrage „warum habt ihr keinen Wagen?“; Adam selbst hat „nicht genug Kohle für einen eigenen Wagen. Was machen wir als Thema?“
+- [Gag] 14:43 – Ein Gast wollte auf einen Umzugswagen: „Ich bin nicht hochgekommen, also du kannst auf den Wagen gehen, aber es ist nur sehr laute Musik an.“ Danach geht es um seinen Kanalnamen, mit oder ohne Unterstrich.
 - [Ort] 16:55 – Krasse Holzbrücke, Rathaus.
 - [Gag] 17:43 – Motto war „Werbung“ – Adam hatte die ganze Zeit „das ist aber ganz schön nah an Werbung dran“ gesagt: „aber das ist das Motto, verdammte Scheiße“.
 - [Gag] 18:05 – Verabschiedung: „Dankeschön an die Mods, Dankeschön an euch alle, liebe Party People, bis nächste Woche … bis dann, tschüss“.

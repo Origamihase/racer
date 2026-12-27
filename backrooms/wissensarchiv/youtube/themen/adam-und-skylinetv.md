@@ -1861,7 +1861,7 @@ Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte 
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=1860 · in seiner Rechnung fehlt die Ausrüstung, dafür müsste er „eigentlich jetzt pauschal 4.500 Euro abziehen“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=6159 · Lüneburg, zum Hotelzimmer nach den Farbbeuteln: „alles, was hier passiert, bezahle ich aus eigener Tasche. Es ist nicht so, dass ich jetzt irgendwie verschwenderisch damit umgehe oder so.“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=13085 · manche Tage nur 50–80 €
-- 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=11470 · Kapstadt: 100 € draufgelegt, Kassenzettel offen
+- 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=11470 · Kapstadt: nach eigener Aussage Geld draufgelegt, Kassenzettel offen
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=4610 · Pause zur Zeitumstellung erwogen, im Schnitt ca. 500 € für Hardware
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=5018 · womit er sich 2018 die Reisen verdient: „Ja, zur Hälfte mit Unterstützung. Zur Hälfte mache ich Überstunden.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=10247 · 10 Euro Spende: „Das haut die Ticketkosten der letzten zwei Wochen auch wieder raus.“

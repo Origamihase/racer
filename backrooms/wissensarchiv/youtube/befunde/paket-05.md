@@ -233,7 +233,7 @@ Kurzinhalt: Adam „frisst sich“ über die Grüne Woche in Berlin (Messe Berli
 - [Gag] 8:05 – Adam setzt sich auf Plätze vor der Shanty-Bühne und will „bares Geld machen“ – „aber Sie stellen mir eine Quittung aus? Betriebsausgabe“.
 - [Person] 9:08 – Cutter/Mod Matthias schreibt im Chat (alkoholfreies Bier-Tipp Störtebeker).
 - [Gag] 10:55 – „Wie schlimm ist der Bierbart?“ – „ich dachte, da züchte ich gerade eine eigene Hefebrauerei“.
-- [Gag] 11:21 – „Da wir jetzt in Baden-Württemberg sind, begrüße ich euch zur dänischen …“ (Verwechslung).
+- [Gag] 11:21 – „Da wir jetzt in Baden-Württemberg sind, begrüße ich euch zur dänischen Softeis-Spezialität.“
 - [Fakt] 11:43 – Adam mag süße Getränke, Stout „sehr schokoladig“, ihm passt alles, was „nichts mehr mit Bier zu tun hat“ (41:07).
 - [Gag] 12:55 – Fan: „Ich habe noch nie einen YouTuber getroffen“ – Adam: „Es gibt einen Zoo von uns, da kann man sich die alle angucken, Berlin Mitte … kannst du 20 Euro zahlen“, dann sieht man alle, „die gerade irgendwie nicht genug Reichweite haben“.
 - [Gag] 13:18 – Honigwein aus dem Horn: „schmeckt nicht gut“.
