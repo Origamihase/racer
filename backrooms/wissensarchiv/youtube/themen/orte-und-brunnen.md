@@ -1297,7 +1297,7 @@ Graz am 14.9.17 mit Shakegirl und Georg, Wien am 25.10.18 (Naschmarkt-Abzocke, P
 ## 2.19 Polen
 
 ### Krakau, Breslau, Danzig, Oświęcim und Zakopane
-Krakau-Bonusstream Ende 2017 („teuerste Kutschfahrt ever“), Danzig am 16.11.17, Zugfahrt in der Holzklasse und Oświęcim am 11.1.18. In Oświęcim macht Adam BrunnenTV „auf dem leeren Parkplatz“, und „der Brunnenverein“ spendet 10 €.
+Krakau-Bonusstream Ende 2017 („teuerste Kutschfahrt ever“), Danzig am 16.11.17, Zugfahrt in der Holzklasse und Oświęcim am 11.1.18. In Oświęcim macht Adam BrunnenTV „auf dem leeren Marktplatz“, und „der Brunnenverein“ spendet 10 €.
 - 2017-11-16 · https://youtu.be/M3eXZ3FXdUs?t=672 · Danzig: Neptunbrunnen, Adam geht vorbei
 - 2017-11-16 · https://youtu.be/M3eXZ3FXdUs?t=851 · Zuschauer fordern „ihre frische Portion BrunnenTV“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=77 · Krakau: der Chat fragt nach Betonklötzen und Polizisten mit Sturmgewehren am Weihnachtsmarkt, Adam findet später nur Poller **[kein Gag]**
@@ -1312,6 +1312,21 @@ Krakau-Bonusstream Ende 2017 („teuerste Kutschfahrt ever“), Danzig am 16.11.
 - 2018-01-12 · https://youtu.be/RcP7Pqr78vY · Bahnstrecke Oświęcim–Krakau in der Holzklasse
 - 2023-09-16 · https://clips.twitch.tv/FreezingDistinctGiraffeCclamChamp-op-0Gj-4y-du8ACt · Krakau: Eine Durchsage spricht mit Adams Stimme Polnisch, „So spreche ich Polnisch ohne Akzent?“
 - insgesamt 34 Erwähnungen
+
+### Oświęcim ist mehr als seine Vergangenheit
+Am 11.1.2018 wünschten sich die Zuschauer Oświęcim (Auschwitz). Adam wollte zeigen, „dass es eine ganz normale Stadt ist“: Er fuhr mit dem Kameramann Jarek an Schloss, Kulturhaus, Eishalle und Bibliothek vorbei, sprach mit Bewohnern Polnisch und saß am Abend mit einer Runde junger Leute in einer Bar. In die Gedenkstätte ging er mit der Kamera bewusst nicht. Alles aus diesem Stream ist nur zum Nachlesen da und kommt nicht ins Spiel.
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=2520 · Warum er dort streamt: „Und deswegen ist es natürlich eine sehr, sehr schöne Idee, hier überhaupt mal die Stadt zu zeigen.“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=2595 · Der Vorsatz des Abends: „Ja, aber das kriegen wir schon hin, zu zeigen, dass es eine ganz normale Stadt ist.“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=2120 · Rücksicht auf die Bewohner: „Ich weiß, dass das hier ein Ort mit Geschichte ist.“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=2895 · Die Gedenkstätte bleibt außen vor: „so einen schnellen emotionalen Wechsel traue ich euch natürlich zu. Aber mir nicht.“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=3640 · Die Eishockeymannschaft war mehrmals polnischer Meister: „Aber daran denkt ihr natürlich nicht, wenn wir über Auschwitz reden, selbst die Polen nicht.“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=4295 · Die Stadtbibliothek hat „sehr viele verschiedene internationale Preise gewonnen“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=6260 · BrunnenTV am Marktplatz: „Auschwitz hat mehr zu bieten.“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=8640 · Adam erklärt einer Runde junger Leute, dass die Stadt normale Leute hat „und nicht nur einfach Konzentrationslager“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=11455 · Lob aus dem Chat: „Endlich hat Adam seinen Teil dazu beigetragen, das Negativ-Image von Auschwitz wegzubekommen.“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=13325 · Sein Fazit: „aber ich glaube, wir haben trotzdem ein paar Leute gut kennenlernen können“ **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-06-17 (Upload) · https://youtu.be/HOW1rdb3EsQ?t=38 · Im Kanaltrailer blickt er zurück: „Ihr wolltet Auschwitz und ich habe gezeigt, dass dort nette Leute wohnen“ **[kein Gag]**
+- insgesamt 11 Erwähnungen
 
 ## 2.20 Portugal
 

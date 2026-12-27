@@ -122,7 +122,7 @@ Tom kommt aus Berlin, war laut Adam lange bei RTL und war 2017 der feste Kameram
 Ab Mitte 2017 wechselt die Kamera fast jede Folge. Oft sind es Zuschauer aus der Gegend, die Adam „Ehrenmann“ nennt. Daraus wird ein feststehender Ausdruck („Ehrenamtsfrauen, Ehrenamtsmänner“, „Ehrenkameramannfraumann“). Manche sind Profis von Fernsehsendern, die extra gebucht wurden. Adam lobt den neuen Ehrenmann 2018 als besser als bezahlte Kameraleute. Die erste Kamerafrau war Julia (Hennigsdorf 2017), beim Bonusstream in Kapstadt wechselte sich Cynthia mit Adam ab.
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=4370 · Chris aus Ravensburg; seine Freundin fuhr mehrmals, um ein Ersatz-HDMI-Kabel zu bringen
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8607 · Kameramann Peter, über 2 m groß, 20 Jahre San Francisco
-- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=62 · Jurek, polnischer TV-Kameramann, fährt auch das Auto **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=62 · Jarek, polnischer TV-Kameramann, fährt auch das Auto **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=62 · Kapstadt: Marnus, extra gebucht, filmt sonst für große südafrikanische Fernsehsender
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=14026 · Kapstadt, für Marnus ist pünktlich um 23 Uhr Schluss: „Samstag sind wir sowieso wieder da“. In der Verabschiedung bekommt er seinen Dank (3:55:33)
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=99 · Chat fragt nach der „ersten Kamerafrau“; Adam: Julia war das schon in Hennigsdorf
@@ -207,7 +207,7 @@ Christine ist ab Juli 2017 ehrenamtliche Chat-Moderatorin und bis 2018 fast imme
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=14171 · Dank an Christine, die „für schöne angenehme Atmosphäre gesorgt hat“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10228 · Bad Kreuznach, ein Minigolfball ist in den Sträuchern verschwunden: „Christine sagt, das ist doch kein Golfplatz, Katrin.“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=291 · „Christine ist im Chat“, ehrenamtlich
-- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=30 · Christina „schwingt den Bannhammer“ **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=30 · Christine „schwingt den Bannhammer“ **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=46 · Malte und Christine: „Ehrenamtsfrauen, Ehrenamtsmänner“
 
 ### Weitere Mods: Eisdragon, Delta, Nils und andere

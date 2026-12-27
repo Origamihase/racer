@@ -445,7 +445,7 @@ Kurzinhalt: Zweiminütiger Kanal-Trailer: Adam erklärt das Konzept von SkylineT
 - [Gag] 0:00 – „Hey, das bin ich, Adam, und ich mache seit Frühjahr 2017 ohne Ausnahme jeden Donnerstag woanders einen Livestream.“
 - [Gag] 0:07 – „… weil ich das mit gefühlten 15.000 SIM-Karten gleichzeitig mache, sind wir für euch überall in Full HD“ – Full-HD-Running-Gag (auch "Display mit Full HD").
 - [Ort] 0:23 – „Ihr bestimmt – von Südafrika bis hin zu Emskirchen“; 430-Seelen-Dörfer, Schlosspark-Komplex.
-- [Fakt] 0:38 – Zuschauer schickten Adam auch an einen schwer belasteten Ort (Hörfehler "Auschwitz"?, unklar), "und ich habe gezeigt, dass dort nette Leute wohnen" [kein Gag].
+- [Fakt] 0:38 – Adam im Kanaltrailer über den Stream vom 11.1.2018: „Ihr wolltet Auschwitz und ich habe gezeigt, dass dort nette Leute wohnen“. [kein Gag]
 - [Mechanik] 0:54 – Interaktion: „Ihr könnt in unzähligen Stimmen sofort Texte über Lautsprecher vorlesen lassen.“
 - [Gag] 1:04 – Einspieler-Fetzen: „Polizei – einmal bitte anhalten“ (Gifhorn-Zitat).
 - [Fakt] 1:22 – Immer donnerstags 18–22 Uhr; Glocke drücken; von jedem Stream "in stundenlanger Arbeit" eine Zusammenfassung; „bald komme ich auch in dein Dorf“.

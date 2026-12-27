@@ -103,7 +103,7 @@ Belege:
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=646 · Polnische Grenze auf ca. 240 € gesenkt (FAQ)
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8638 · San Francisco könnte er sich ab einer Gesamtspende von etwa 3.000 Euro vorstellen
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=1771 · ISS 75.000 €, Nordkorea achtstellig
-- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=699 · Südafrika ca. 1000 €, mit PayPal-Käuferschutz; Kapstadt vorher gesenkt (2018-01-11 · https://youtu.be/fssRLdvwYOA?t=101) **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=699 · Südafrika etwa 1.100 €, mit PayPal-Käuferschutz; Kapstadt vorher gesenkt (2018-01-11 · https://youtu.be/fssRLdvwYOA?t=101) **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=941 · Für mindestens 400 Euro kann man ihn „willkürlich ins Ausland schicken“
 - insgesamt 20 Erwähnungen (dazu 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=2744 London 500 €, 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2045 Malta 500 €, 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=12399 „Minimum überschritten – Südafrika!“; der letzte Beleg ist nicht fürs Spiel: Stream aus Oświęcim)
 
@@ -201,7 +201,7 @@ Anfang 2018 nennt er etwa 280 € pro Monat für vier Provider; die Verträge li
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=13394 · 1,23 € = 13 Sekunden
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9526 · 2,14 €: „Das ist 2 Sekunden Datenvolumen in der Schweiz.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8819 · 25 € für 4,5–5 GB
-- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=4828 · 10 € = 40 Minuten Stream **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=4828 · 10 € vom User „100 Gramm WiFi“, „das entspricht ungefähr 40 Minuten“ **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-18 · https://youtu.be/2jat3eDIIN8?t=602 · Kapstadt, rund 250 Euro für SIM-Karten: „Ich habe die Kontrolle verloren. Weil ich dachte halt, der Mann, der will geben.“
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=985 · Kapstadt, offenbar vier Karten von drei Anbietern gebündelt, 280 Euro für Datenvolumen: „Ich hoffe, sie stecken das in die LTE-Masten, die dann dafür aufgebaut werden.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=370 · 1 GB = 27 Minuten Full HD bei 5 Mbit
