@@ -1636,7 +1636,7 @@ export const CHAT_MEHR = {
     'Geblitzt. „Das gibt Ärger“ 📸',
     'Geblitzt? Adam 2017 an der roten Ampel: „Ich hoffe, keiner petzt das“ 🤫',
     'Geblitzt? „Ich hab bald in der ganzen Stadt überall verschissen.“ 😅',
-    'Geblitzt? Einspruch! „Ich habe 240 Zeugen“ 🧑‍⚖️',
+    'Geblitzt? Einspruch! „Aber ich habe 242 Zeugen.“ 🧑‍⚖️',
     'Bestimmt so eine „lange Säule, die ab und zu funkelt“ 📸',
     '„Vorsicht, fester Blitzer“ … kam leider zu spät 😂',
     'Blitzerwarner? „In Deutschland nicht zulässig“ 😅',
