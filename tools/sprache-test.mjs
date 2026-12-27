@@ -1485,8 +1485,9 @@ const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
 const selbst = (s) => ANSAGE.test(s.text) && (s.cutBy === 'OMI nimmt die Ausfahrt zurück' || (/^OMI/.test(s.cutBy) && ANSAGE.test(s.cutByText || '')));
 for (const s of saetze.filter((x) => x.cutBy)) ok(s.cutBy === 'Beginn BrunnenTV' || s.cutBy === 'Ladestopp beginnt' || selbst(s), `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) nach ${s.cutAfter.toFixed(1)} s abgebrochen von ${s.cutBy}`);
 // (die Frist zählt bis zu OMIs Gong, der Satz beginnt GONG danach: gongSec, R32-Antwort-s – vom Sagen bis zum Satz wie
-// vorher, als der Gong beim Sagen klang und der Satz sich erst danach anstellte)
-for (const s of saetze.filter((x) => x.started !== null)) ok(s.wait <= s.stale + (s.gongSec ?? 0) + DT + 0.3, `${s.lauf}: „${s.text.slice(0, 50)}“ (${s.k}) begann erst nach ${s.wait.toFixed(1)} s (Frist ${s.stale} s)`);
+// vorher, als der Gong beim Sagen klang und der Satz sich erst danach anstellte; wer schon vor einer Folge wartete, dessen
+// Frist beginnt nach ihr neu: sprache-probe.mjs frist)
+for (const s of saetze.filter((x) => x.started !== null)) ok(s.frist <= s.stale + (s.gongSec ?? 0) + DT + 0.3, `${s.lauf}: „${s.text.slice(0, 50)}“ (${s.k}) begann erst nach ${s.frist.toFixed(1)} s (Frist ${s.stale} s)`);
 // OMIs Gong kommt direkt vor ihrem Satz (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s): Er klingt
 // erst, wenn ihr Satz dran ist – dann spricht niemand sonst –, und GONG Sekunden später beginnt genau dieser Satz.
 // Ein Gong ohne Satz darf nur bleiben, wo eine Szene in dieser kurzen Zeit begann (dann kommt er nach ihr mit neuem
