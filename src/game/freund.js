@@ -113,12 +113,12 @@ export class Freund {
     return a + (b - a) * this.rnd();
   }
 
-  /** Zieht eine Zeile, die in diesem Durchgang noch nicht dran war. */
-  zieh(liste) {
+  /** Zieht eine Zeile, die in diesem Durchgang noch nicht dran war, und auch beim Auffüllen nie die aus `schon` (derselben Frage). */
+  zieh(liste, schon) {
     let frei = liste.filter((l) => !this.gesagt.has(l));
     if (!frei.length) {
       for (const l of liste) this.gesagt.delete(l);
-      frei = liste;
+      frei = liste.filter((l) => !schon.includes(l));
     }
     const l = frei[Math.floor(this.rnd() * frei.length)];
     this.gesagt.add(l);
@@ -149,6 +149,7 @@ export class Freund {
     const g = this.g;
     let zeile = null;
     let weg = false;
+    const antworten = [];
     g.speech.say(f.frage, 'adam', {
       // (die Lücke ist jetzt da: Wer sich vordrängt, lässt die Frage verfallen, und sie kommt ein andermal)
       stale: 1,
@@ -160,16 +161,20 @@ export class Freund {
         zeile = g.ui.adam(f.frage, d + 0.8);
         // zwei Antworten auf die Frage, dazwischen eine auf den Freund, jede von jemand anderem
         const name = Math.floor(this.rnd() * 997);
-        let t = d;
+        let t = 0;
         [f.chat, FREUND_CHAT, f.chat].forEach((liste, i) => {
-          const text = this.zieh(liste);
+          const text = this.zieh(liste, antworten.map((a) => a.text));
           t += this.zwischen([0.8, 1.8]);
-          g.later(t, () => weg || g.chat(text, viewerNameAt((name + i * 101) % 997)));
+          antworten.push({ t, text, name: viewerNameAt((name + i * 101) % 997) });
         });
       },
       onDrop: () => {
         weg = true;
         if (zeile) zeile.t = 0;
+      },
+      // Erst nach dem letzten Wort: d ist nur geschätzt, und onEnd folgt auch auf onDrop.
+      onEnd: () => {
+        if (!weg) for (const a of antworten) g.later(a.t, () => g.chat(a.text, a.name));
       },
     });
   }

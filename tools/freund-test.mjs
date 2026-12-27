@@ -1,6 +1,6 @@
 // „Ich frage für einen Freund“ (src/game/freund.js) mit der echten Satzwarteschlange. node tools/freund-test.mjs
 import assert from 'node:assert/strict';
-import { FREUND, FREUND_FRAGEN, FREUND_CHAT } from '../src/game/freund.js';
+import { Freund, FREUND, FREUND_FRAGEN, FREUND_CHAT } from '../src/game/freund.js';
 import { FACTS } from '../src/game/parts/ereignisse.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { mitStimme } from './lib/stimme.mjs';
@@ -18,7 +18,7 @@ const zeilen = [...FREUND_FRAGEN.flatMap((f) => f.chat), ...FREUND_CHAT];
 assert.equal(new Set(zeilen).size, zeilen.length, 'eine Antwort steht doppelt');
 for (const z of zeilen) assert.ok(z.length <= 92, `Chatzeile zu lang: ${z}`);
 
-function probe(teste) {
+function probe(teste, stimme) {
   mitStimme(({ spricht, takt }) => {
     const { game: g } = makeStream({ seed: 17 });
     const saetze = spricht(g);
@@ -36,7 +36,7 @@ function probe(teste) {
       g.freund.update();
     };
     teste(g, bild, fragen, chat, saetze);
-  });
+  }, stimme);
 }
 
 // Der Anlass geht vor, und jeder Anlass bekommt seine eigene Frage.
@@ -91,22 +91,55 @@ for (const [fall, los] of Object.entries(STOERT)) probe((g, bild, fragen) => {
   assert.deepEqual(fragen(), [], fall);
 });
 
-// Drei Antworten von drei Leuten: zwei auf die Frage, dazwischen eine auf den Freund. Bricht die Frage ab, antwortet keiner.
-for (const abbruch of [false, true]) probe((g, bild, fragen, chat) => {
-  g.ds.moment('blitz');
-  const spaeter = [];
-  g.later = (dt, fn) => spaeter.push({ dt, fn });
-  bild();
-  if (abbruch) g.speech.cancelCurrent(true);
-  for (const s of spaeter) s.fn();
-  assert.equal(chat.length, abbruch ? 0 : 3);
-  if (abbruch) return;
-  const f = FREUND_FRAGEN.find((x) => x.id === 'recht');
-  assert.ok(f.chat.includes(chat[0].text) && FREUND_CHAT.includes(chat[1].text) && f.chat.includes(chat[2].text));
-  assert.notEqual(chat[0].text, chat[2].text);
-  assert.equal(new Set(chat.map((c) => c.name)).size, 3);
-  assert.ok(spaeter.every((s, i) => s.dt > (i ? spaeter[i - 1].dt : 2)), 'die Antwort kommt vor dem Ende der Frage');
-});
+// Drei Antworten von drei Leuten: zwei auf die Frage, dazwischen eine auf den Freund, alle erst nach dem letzten Wort,
+// auch wenn die Stimme langsamer spricht als geschätzt. Bricht die Frage kurz vor Schluss ab, antwortet keiner.
+for (const tempo of [1, 1.5, 2]) for (const f of FREUND_FRAGEN) {
+  let dauer = 0;
+  for (const abbruch of [false, true]) probe((g, bild, fragen, chat, saetze) => {
+    const spaeter = [];
+    g.later = (dt, fn) => spaeter.push({ t: g.t + dt, fn });
+    const los = g.t;
+    g.freund.stelle(f);
+    const satz = saetze.at(-1);
+    assert.equal(satz.text, f.frage);
+    let ende = null;
+    while (g.t < los + 40) {
+      bild(1 / 30);
+      if (abbruch && ende === null && g.t - los > dauer - 0.2) {
+        assert.equal(satz.bis, null, 'der Abbruch kam zu spät für diese Probe');
+        g.speech.cancelCurrent(true);
+      }
+      if (ende === null && satz.bis !== null) ende = g.t;
+      for (const s of spaeter.splice(0)) {
+        if (s.t > g.t) spaeter.push(s);
+        else s.fn();
+      }
+      if (ende === null) assert.equal(chat.length, 0, `${f.id}, Tempo ${tempo}: die Antwort kommt vor dem Ende der Frage`);
+    }
+    assert.ok(ende !== null, 'die Frage endet nie');
+    assert.equal(chat.length, abbruch ? 0 : 3, `${f.id}, Tempo ${tempo}`);
+    if (abbruch) return;
+    dauer = ende - los;
+    assert.ok(f.chat.includes(chat[0].text) && FREUND_CHAT.includes(chat[1].text) && f.chat.includes(chat[2].text));
+    assert.equal(new Set(chat.map((c) => c.name)).size, 3);
+  }, { tempo });
+}
+
+// Auch wenn der Vorrat mitten in einer Frage leer wird, sagen nie zwei Leute dasselbe.
+for (let seed = 1; seed <= 200; seed++) {
+  const chat = [];
+  const g = {
+    t: 0, voiceUntil: 0, ui: { adam: () => ({}) }, later: (dt, fn) => fn(), chat: (text) => chat.push(text),
+    speech: { say: (text, wer, o) => { o.onStart(6); o.onEnd(); } },
+  };
+  const freund = new Freund(g);
+  freund.reset(seed);
+  for (const f of [...FREUND_FRAGEN, ...FREUND_FRAGEN, ...FREUND_FRAGEN]) {
+    chat.length = 0;
+    freund.stelle(f);
+    assert.equal(new Set(chat).size, 3, `Keim ${seed}, ${f.id}: ${chat.join(' | ')}`);
+  }
+}
 
 // Anderthalb Stunden Stream: Jede Frage stimmt, wenn sie beginnt, keine redet jemandem hinein, keine kommt zweimal.
 mitStimme(({ spricht, takt }) => {
