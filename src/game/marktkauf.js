@@ -14,9 +14,11 @@
 // 2. Erst neben der freien Lücke anhalten und die Aktionstaste drücken. Der Wagen parkt wie an
 //    der Ladesäule rückwärts ein, dann steigt Mini Adam an der ersten Hütte oder am Laden aus.
 // 3. Steht er am Tresen und liegen die Waren vor ihm, kommt am Rand das Menü (Phase 'wahl', tafel, ui/kauftafel.js): Der Chat
-//    stimmt ab, das letzte Wort hat der Spieler (kaufwahl.js), WAHL.bedenkzeit Sekunden lang. Vorher verrät niemand, was es
+//    stimmt ab, die Wahl trifft der Spieler (kaufwahl.js). Nimmt er WAHL.bedenkzeit Sekunden lang nichts, kauft Mini Adam auch
+//    nichts: Er kann sich nicht entscheiden, sagt das und steigt wieder ein (Phase 'nichts'). Vorher verrät niemand, was es
 //    gibt, auch der Chat nicht (der Eigentümer, 26.12.2026: „Bitte zeig die Auswahl erst, wenn wir den Laden erreicht haben
-//    und Mini Adam die Waren auch sehen kann“). Gibt es nur eine Sache, die er bezahlen kann, gibt es auch kein Menü.
+//    und Mini Adam die Waren auch sehen kann“). Gibt es nur eine Sache, die er bezahlen kann, stimmt niemand ab, aber auch
+//    die nimmt der Spieler oder lässt es.
 // 4. Er bezahlt aus der Kasse des Streams (gags.js kaufe: Abrechnung, Stimmung, Hinweis am Rand), hält das Mitbringsel in
 //    die Kamera und steigt wieder ein. Neun bis sechzehn Sekunden, je Durchfahrt einmal. Mit Menü kommen etwa fünf dazu, wenn
 //    der Spieler gleich etwas nimmt. Die Scambetrugstüte dauert auch ein paar länger, denn die packt er noch aus (AUSPACKEN).
@@ -30,7 +32,7 @@
 // tools/marktkauf-test.mjs), die Szene dazu baut scenes/marktkauf.js.
 import { places } from '../map/graph.js';
 import { fillTemplate, viewerNameAt, shopLocked, GAGS, VOICES } from '../data.js';
-import { LAEDEN, MITLEID_FUER, MITLEID_GEGEN, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR, warenname } from '../data-funde.js';
+import { LAEDEN, MITLEID_FUER, MITLEID_GEGEN, NICHTS_CHAT, NICHTS_SATZ, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR, warenname } from '../data-funde.js';
 import { LADEN_ARTEN, LADEN_ORTE, LADEN_STUDIO, LADEN_SZENE, ladenDinge } from '../data-platzladen.js';
 import { MARKT_KAUF, MARKT_ORTE, MARKT_STUDIO, MARKT_SZENE } from '../data-weihnachtsmarkt.js';
 import { clamp, kontoStand } from '../util.js';
@@ -41,7 +43,7 @@ import { parkfahrt } from '../world/xxl/parkfahrt.js';
 import { hinweisTaste, tasteGesprochen } from '../ui/controls.js';
 import { DOCK, STOP } from '../world/xxl/charge.js';
 import { istZeit } from './festzeit.js';
-import { Kaufwahl, WAHL, markiert, waehle } from './kaufwahl.js';
+import { Kaufwahl, WAHL, waehle } from './kaufwahl.js';
 import { FRIST } from './frist.js';
 import { MITLEID, MARKT, angebotAmOrt } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
@@ -85,6 +87,9 @@ export const DRAENGELN = { ab: 0.4, auftakt: 4, dicht: [0.6, 1.2], alle: [2.4, 3
  */
 export const ENTTAEUSCHT = { davor: [0.5, 1.3, 2.3, 4], danach: [1.9, 3, 4.3, 5.8], studio: 20 };
 
+/** Hat der Spieler nichts genommen: Zu diesen Zeiten (Sekunden ab dann) schreibt der Chat je eine Zeile aus NICHTS_CHAT. */
+export const NICHTS = [1.1, 2.4, 4.2];
+
 /**
  * Nur im Stand neben der Lücke auf der eigenen Spur. Der Wagen muss mit dem Heck noch auf
  * der Fahrbahn stehen können, wenn er vor dem Rückwärtsfahren gerade zieht (parkfahrt.js).
@@ -100,7 +105,8 @@ export const PARK = { kmh: 0.36, links: 8.45, rechts: 9.9, vor: 150, nah: 25, la
 export const STIMME = { sek: 16, ab: 200, bis: 400, reicht: 6, warten: 10 };
 
 /**
- * Danach lotst das Studio hinein, auch das je Durchfahrt einmal: Unter v m/s kommt der Satz sek Sekunden und nah Meter vor
+ * Danach lotst das Studio hinein, einmal je Stream und nur, wer noch nie eingeparkt hat (der Eigentümer, 27.12.2026: „Das
+ * Sprachstudio muss nicht jedes Mal den Mitleidskauf erklären“). Die Taste steht immer am Rand. Unter v m/s kommt der Satz sek Sekunden und nah Meter vor
  * der Bucht, wenn der Wagen nach den ersten worten (Sekunden) mit brems m/s² noch neben ihr zum Stehen kommt. Wer am
  * Brunnen davor steht, hört ihn noch nicht: Dort gehört die Taste BrunnenTV. Steht er schon neben der Bucht und drückt
  * steht Sekunden lang niemand, sagt es nur noch, welche Taste es ist. Schon frei Sekunden vor der Bucht plaudert es nicht
@@ -118,7 +124,8 @@ export const KAUF_TEXT = {
   drin: '🛍️ Drin: {t}',
   // (der Chat wollte {t})
   gegen: '💔 Der Chat wollte {t}',
-  // wie das Menü geht: nur beim ersten Mal im Stream, und nur, wenn gerade niemand spricht
+  nichts: '🛍️ Mini Adam konnte sich nicht entscheiden und kauft nichts',
+  // wie das Menü geht: bis der Spieler dort zum ersten Mal etwas ausgesucht hat, und nur, wenn gerade niemand spricht
   menue: 'Der Chat stimmt ab, was Mini Adam kauft. Das letzte Wort hast du.',
   // danach, vom Sprachstudio. Belegt: EDj1s8gKIN8 (Weingarten 25.05.2017) 41:33 „der Chat ist enttäuscht wegen des falschen Herzes“
   studioGegen: ['Der Chat ist enttäuscht. Er wollte {t}.', 'Der Chat ist enttäuscht. Abgestimmt hatten sie für {t}.'],
@@ -161,7 +168,10 @@ export class Marktkauf {
     const urteil = wuerfel(folge((seed ^ 0x4c0b) >>> 0));
     this.gegen = stapel(urteil, MITLEID_GEGEN);
     this.fuer = stapel(urteil, MITLEID_FUER);
-    this.erklaert = false; // Das Studio hat das Menü schon erklärt
+    // … und was dazu gesagt wird, dass es nichts wurde (eigener Zufall)
+    const leer = wuerfel(folge((seed ^ 0x35d9) >>> 0));
+    this.nichts = { satz: stapel(leer, NICHTS_SATZ), chat: stapel(leer, NICHTS_CHAT) };
+    this.erklaert = false; // Das Studio hat das Menü in diesem Stream schon erklärt
     // was in den Scambetrugstüten steckt und was der Chat dazu ruft (eigener Zufall, wie oben)
     const tuete = wuerfel(folge((seed ^ 0x2b6d) >>> 0));
     this.tuete = { drin: stapel(tuete, SCAMTUETE), davor: stapel(tuete, SCAM_DAVOR), danach: stapel(tuete, SCAM_DANACH) };
@@ -172,7 +182,7 @@ export class Marktkauf {
     this.lautT = -Infinity; // wann es zuletzt eine war
     this.arm = new WeakSet(); // … in deren Bucht das Geld nicht reichte (einmal gesagt)
     this.gesprochen = new WeakSet(); // … deren Lücke das Studio schon angesagt hat
-    this.gelotst = new WeakSet(); // … in denen es schon gesagt hat, wie man einparkt
+    this.gelotst = false; // Das Studio hat in diesem Stream schon gesagt, wie man einparkt
     this.ansageText = null;
     this.wartet = false; // Gerade wartet eine Ansage, bis die anderen ausgeredet haben
     this.zuletzt = new Map(); // wann jeder Satz des Studios zuletzt dran war
@@ -249,13 +259,18 @@ export class Marktkauf {
     return null;
   }
 
-  /** Was sich Mini Adam dort leisten kann (data-funde.js EINKAEUFE; ohne Preis zählt der höchste des Ladens). */
+  /** Was es dort heute gibt (data-funde.js EINKAEUFE). */
+  waren(sec) {
+    const laden = this.laden(sec);
+    const ort = places[sec.place];
+    return laden === MARKT ? this.g.gags.angebot(MARKT, sec.place) : angebotAmOrt(ladenDinge(laden, ort.key), this.g.kalender, ort);
+  }
+
+  /** … und was sich Mini Adam davon leisten kann (ohne Preis zählt der höchste des Ladens). */
   angebot(sec) {
     const { gags } = this.g;
     const laden = this.laden(sec);
-    const ort = places[sec.place];
-    const dinge = laden === MARKT ? gags.angebot(MARKT, sec.place) : angebotAmOrt(ladenDinge(laden, ort.key), this.g.kalender, ort);
-    return dinge.filter((e) => gags.kannZahlen(gags.preisHoechstens(laden, e)));
+    return this.waren(sec).filter((e) => gags.kannZahlen(gags.preisHoechstens(laden, e)));
   }
 
   /** Der Hinweis zur Taste gilt nur im Stand. Beim Weiterfahren verschwindet er wieder. */
@@ -303,14 +318,16 @@ export class Marktkauf {
 
   /**
    * Wozu das Studio nach der Ansage lotsen kann (LOTSE): { sec, was } mit was = 'rein' vor der Lücke, 'steht' neben ihr
-   * (MARKT_STUDIO) oder 'gleich', solange der Augenblick dafür erst noch kommt. Sonst null.
+   * (MARKT_STUDIO) oder 'gleich', solange der Augenblick dafür erst noch kommt. Sonst null, auch für den, der schon weiß,
+   * wie es geht.
    */
   lotse() {
-    const { player } = this.g;
+    const { player, save } = this.g;
+    if (this.gelotst || save?.kannEinparken) return null;
     const v = Math.abs(player.speed);
     const inSpur = player.x >= PARK.links && player.x <= PARK.rechts;
     const o = this.free() && inSpur ? this.ahead(v * LOTSE.frei + LOTSE.nah) : null;
-    if (!o || !this.gesprochen.has(o.sec) || this.gelotst.has(o.sec) || !this.angebot(o.sec).length) return null;
+    if (!o || !this.gesprochen.has(o.sec) || !this.angebot(o.sec).length) return null;
     if (this.bereit) return { sec: o.sec, was: this.g.t - this.seit >= LOTSE.steht ? 'steht' : 'gleich' };
     const nah = v < LOTSE.v && o.d > 0 && o.d <= v * LOTSE.sek + LOTSE.nah;
     const haelt = player.s + v * LOTSE.worte + v ** 2 / (2 * LOTSE.brems) <= o.b.s1;
@@ -359,7 +376,6 @@ export class Marktkauf {
     const g = this.g;
     const vorn = was === 'vorn';
     const frisch = this.saetze(sec, was).filter((l) => this.frisch(l));
-    if (!vorn && !frisch.length) this.gelotst.add(sec);
     if (!frisch.length) return;
     const vorlage = this.pick(frisch);
     const { ein } = LADEN_ARTEN[this.laden(sec)] ?? {};
@@ -372,7 +388,8 @@ export class Marktkauf {
     const los = (text) => {
       weg();
       this.ansageText = text;
-      (vorn ? this.gesprochen : this.gelotst).add(sec);
+      if (vorn) this.gesprochen.add(sec);
+      else this.gelotst = true;
       this.zuletzt.set(vorlage, g.t);
     };
     this.ansageText = satz();
@@ -386,19 +403,22 @@ export class Marktkauf {
     const dinge = this.angebot(sec);
     if (!dinge.length) return null;
     this.done.add(sec);
+    if (g.save) g.save.kannEinparken = true;
     const laden = this.laden(sec);
     const ziehe = g.gags.fund.laden[laden];
     // (was Adam hier wirklich gefunden hat, steht immer mit zur Wahl)
     const ort = LADEN_ORTE[places[sec.place].key];
     const damals = laden === MARKT ? g.gags.hiesig(MARKT, sec.place).map((e) => e.t) : ort?.laden === laden ? ort.t : null;
-    const wahl = dinge.length > 1 ? this.wahl.plane(dinge, damals, ziehe, { preis: (e) => this.preis(laden, e), ding: (e) => szeneVon(laden, e).ding }) : null;
-    // (was: was er kauft, null: Das steht erst nach dem Menü fest, entscheide. inhalt: was in der Scambetrugstüte ist, offen: seit
+    const ware = { preis: (e) => this.preis(laden, e), ding: (e) => szeneVon(laden, e).ding };
+    const wahl = dinge.length > 1 ? this.wahl.plane(dinge, damals, ziehe, ware) : this.wahl.einzeln(ziehe((e) => e === dinge[0]), { ...ware, knapp: this.waren(sec).length > 1 });
+    // (das steht schon jetzt fest, damit die Szene es im Dunkeln bauen kann, solange niemand das Ruckeln sieht)
+    const inhalt = wahl.auswahl.some((e) => szeneVon(laden, e).auspacken) ? this.tuete.drin((e) => istZeit(e.zeit)) : null;
+    // (what: was er kauft, null: Das steht erst nach dem Menü fest, entscheide. inhalt: was in der Scambetrugstüte ist, offen: seit
     // wann sie offen ist, gegen: Er nimmt etwas anderes, als der Chat wollte, gefragt: womit er den Chat um seine Meinung gebeten hat,
-    // seit: wann der Wunsch des Chats feststand, dann: wann er sich entschieden hat)
-    this.run = { sec, b, laden, what: null, wahl, szene: null, inhalt: null, gegen: false, preis: null, gefragt: null, seit: 0, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0 };
-    if (!wahl) this.nimm(ziehe((e) => e === dinge[0]));
+    // seit: wann der Spieler sich entschieden hat)
+    this.run = { sec, b, laden, what: null, wahl, szene: null, inhalt, gegen: false, preis: null, gefragt: null, seit: 0, offen: 0, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0 };
     // (bis er sich entschieden hat, passt keine Zeile, die danach jemand am Tresen sagt)
-    else this.run.vor = wahl.auswahl.reduce((liste, e) => this.danach(szeneVon(laden, e), liste), GAGS.mitleid.vor);
+    this.run.vor = wahl.auswahl.reduce((liste, e) => this.danach(szeneVon(laden, e), liste), GAGS.mitleid.vor);
     this.bereit = this.nebenLuecke = false;
     this.tipped.add(sec);
     const p = g.player;
@@ -420,14 +440,14 @@ export class Marktkauf {
   }
 
   /**
-   * Mini Adam steht vor den Waren. Beim ersten Mal erklärt das Studio das Menü, danach fragt er den Chat. Beides nur, wenn gerade
-   * niemand spricht: Die Stimmen im Chat warten nicht darauf.
+   * Mini Adam steht vor den Waren. Wer es noch nicht kennt, dem erklärt das Studio das Menü, sonst fragt er den Chat. Beides nur, wenn
+   * es etwas abzustimmen gibt und gerade niemand spricht: Die Stimmen im Chat warten nicht darauf.
    */
   frage() {
     const g = this.g;
-    const { frage } = this.run.wahl;
-    if (!g.speech || g.speech.busy || g.speech.queue?.length) return;
-    if (!this.erklaert && g.ui.studio) this.erklaere();
+    const { frage, favorit } = this.run.wahl;
+    if (favorit === null || !g.speech || g.speech.busy || g.speech.queue?.length) return;
+    if (!this.erklaert && !g.save?.kenntKaufmenue && g.ui.studio) this.erklaere();
     else if (frage) {
       this.sag('adam', frage, 'chat');
       this.run.gefragt = frage;
@@ -445,11 +465,11 @@ export class Marktkauf {
     const R = this.run;
     R.what = what;
     R.szene = szeneVon(R.laden, what);
-    R.inhalt = R.szene.auspacken ? this.tuete.drin((e) => istZeit(e.zeit)) : null;
+    if (!R.szene.auspacken) R.inhalt = null;
     R.vor = this.danach(R.szene, R.vor ?? GAGS.mitleid.vor);
   }
 
-  /** Das Studio erklärt das Menü, einmal je Stream. Sucht der Spieler schon aus, bevor es zu Wort kommt, weiß er Bescheid. */
+  /** Das Studio erklärt das Menü, höchstens einmal je Stream. Sucht der Spieler schon aus, bevor es zu Wort kommt, weiß er Bescheid. */
   erklaere() {
     const g = this.g;
     const R = this.run;
@@ -466,24 +486,49 @@ export class Marktkauf {
 
   /**
    * Der Spieler im Menü ({ schritt, nimm, ding }: kaufwahl.js waehle). Solange der Chat abstimmt, darf er es sich anders
-   * überlegen, danach gilt, was er nimmt, sofort.
+   * überlegen, danach gilt, was er nimmt, sofort. Wer etwas anderes markiert, sucht noch aus: Seine Bedenkzeit beginnt neu.
    */
   waehle(was) {
     const R = this.run;
-    if (R?.phase !== 'wahl' || R.what || !was) return;
-    if (waehle(R.wahl, was)) this.g.audio.click?.();
+    if (R?.phase !== 'wahl' || R.what || !was || !waehle(R.wahl, was)) return;
+    R.wahl.ab = this.g.t;
+    this.g.audio.click?.();
   }
 
-  /** Es ist entschieden: Mini Adam nimmt die markierte Ware. Der Chat hat dazu eine Meinung. */
+  /** So viele Sekunden hat der Spieler noch, um etwas zu nehmen; null: Der Chat stimmt noch ab, oder es ist entschieden. */
+  rest() {
+    const { wahl: w, what } = this.run;
+    return w.fertig && !w.fest && !what ? Math.max(0, w.ab + WAHL.bedenkzeit - this.g.t) : null;
+  }
+
+  /** Passt die Zeile l (NICHTS_SATZ, NICHTS_CHAT)? Manche setzen voraus, dass es mehreres gab (mehrere). */
+  passt(l) {
+    return !l.mehrere || this.run.wahl.auswahl.length > 1;
+  }
+
+  /** Die Zeit ist um, und der Spieler hat nichts genommen: Also kauft Mini Adam nichts, auch nicht, was gerade markiert war. */
+  ohneKauf() {
+    const g = this.g;
+    const R = this.run;
+    R.wahl.zeiger = null;
+    R.chatT = Infinity; // Jetzt drängt niemand mehr auf den Kauf
+    g.gags.verzichtet(R.sec);
+    this.phase('nichts');
+    g.ui.toast(KAUF_TEXT.nichts, 'info', 'mitleid', null, FRIST.jetzt);
+    const gesagt = [R.satz.text];
+    this.rufe(NICHTS, () => this.nichts.chat((l) => this.passt(l) && !doppelt(l.t, gesagt)).t);
+  }
+
+  /** Der Spieler hat sich entschieden: Mini Adam nimmt die markierte Ware. Der Chat hat dazu eine Meinung. */
   entscheide() {
     const R = this.run;
     const w = R.wahl;
-    const i = markiert(w) ?? w.favorit;
+    const i = w.zeiger;
     this.nimm(w.auswahl[i]);
     R.seit = this.g.t;
-    w.zeiger = i;
-    w.fest = true;
     R.preis = w.dinge[i].preis;
+    if (w.favorit === null) return;
+    if (this.g.save) this.g.save.kenntKaufmenue = true;
     R.gegen = i !== w.favorit;
     if (!R.gegen) {
       this.rufe([0.3], () => this.urteil(this.fuer));
@@ -507,7 +552,7 @@ export class Marktkauf {
   /**
    * Das Menü für die Tafel am Rand (ui/kauftafel.js), sonst null: solange Mini Adam vor den Waren steht und aussucht, und
    * danach noch WAHL.zeigt Sekunden, was es wurde und was der Chat davon hält. stand: Prozente je Ware, null: Noch hat niemand
-   * abgestimmt. rest: Sekunden, bis die markierte Ware gilt.
+   * abgestimmt. zeiger: was der Spieler markiert hat, null: noch nichts. rest: seine Bedenkzeit in Sekunden (rest).
    */
   tafel() {
     const R = this.run;
@@ -516,8 +561,8 @@ export class Marktkauf {
     const g = this.g;
     return {
       wahl: w, laden: nameVon(R.laden), dinge: w.dinge, stand: w.stand[w.i], stimmen: w.i, favorit: w.fertig ? w.favorit : null,
-      zeiger: markiert(w), fest: w.fest, entschieden: !!R.what, gegen: w.fertig && markiert(w) !== w.favorit,
-      rest: w.fertig && !R.what ? Math.max(0, R.seit + WAHL.bedenkzeit - g.t) : null, device: g.touchUI ? 'touch' : g.device,
+      zeiger: w.zeiger, fest: w.fest, entschieden: !!R.what, gegen: w.fertig && w.zeiger !== null && w.favorit !== null && w.zeiger !== w.favorit,
+      rest: this.rest(), device: g.touchUI ? 'touch' : g.device,
     };
   }
 
@@ -526,12 +571,11 @@ export class Marktkauf {
     R.phase = p;
     R.phaseT = this.g.t;
     R.satz = null;
+    // (die Frage an den Chat ist beantwortet: Hängt eine stumme Stimme noch an ihr, wartet am Tresen niemand mehr darauf)
+    if ((p === 'rede' || p === 'nichts') && R.gefragt) this.g.speech?.withdraw?.(R.gefragt);
     if (p === 'wahl') this.frage();
-    else if (p === 'rede') {
-      // (die Frage an den Chat ist beantwortet: Hängt eine stumme Stimme noch an ihr, wartet am Tresen niemand mehr darauf)
-      if (R.gefragt) this.g.speech?.withdraw?.(R.gefragt);
-      this.sag(...R.szene.rede[(R.i = 0)]);
-    }
+    else if (p === 'rede') this.sag(...R.szene.rede[(R.i = 0)]);
+    else if (p === 'nichts') this.sag('adam', this.nichts.satz((l) => this.passt(l)).t, 'chat');
     else if (p === 'zeigen') {
       this.sag('adam', R.szene.dazu, 'chat');
       if (R.inhalt) this.rufe(AUSPACKEN.rufe, () => this.tuete.davor().t);
@@ -589,8 +633,8 @@ export class Marktkauf {
     }
     if (!vorbei(t, WAHL.vorlauf + WAHL.takt * (n - 1) + WAHL.ergebnis)) return;
     w.fertig = true;
-    R.seit = g.t;
-    R.chatT = g.t + DRAENGELN.alle[0];
+    w.ab = g.t;
+    if (n) R.chatT = g.t + DRAENGELN.alle[0];
   }
 
   /** Wie an der Säule folgen Tacho, Räder, Rückfahrlicht und Kamera dem Wagen der Szene. */
@@ -612,7 +656,7 @@ export class Marktkauf {
     if (rein && t >= f.ein) {
       R.geparkt = true;
       // (gibt es etwas auszusuchen, stimmt der Chat erst ab)
-      if (!R.wahl) R.chatT = g.t + DRAENGELN.ab;
+      if (R.wahl.favorit === null) R.chatT = g.t + DRAENGELN.ab;
       this.steigtAus();
     } else if (!rein && t >= f.aus) this.finish();
   }
@@ -638,13 +682,16 @@ export class Marktkauf {
     const t = g.t - R.phaseT;
     if (R.phase === 'einparken' || R.phase === 'ausparken') this.rangieren(R, t);
     else if (R.phase === 'aus') {
-      // (redet er gleich, bleibt die Kamera nur so lange weg: scenes/marktkauf.js)
-      if (vorbei(t, KAUF.aus + (R.wahl ? KAUF.totale : 0))) this.phase(R.wahl ? 'wahl' : 'rede');
+      if (vorbei(t, KAUF.aus + KAUF.totale)) this.phase('wahl');
     } else if (R.phase === 'wahl') {
       if (!R.wahl.fertig) this.abstimmen(R, t);
       if (R.what) {
         if (vorbei(g.t - R.seit, WAHL.zeigt)) this.phase('rede');
-      } else if (R.wahl.fertig && (R.wahl.fest || vorbei(g.t - R.seit, WAHL.bedenkzeit))) this.entscheide();
+      } else if (R.wahl.fertig && R.wahl.fest) this.entscheide();
+      else if (this.rest() === 0) this.ohneKauf();
+    } else if (R.phase === 'nichts') {
+      if (!this.gesagt()) R.stille = g.t;
+      else if (vorbei(g.t - R.stille, KAUF.pause)) this.phase('ein');
     } else if (R.phase === 'rede') {
       if (!this.gesagt()) R.stille = g.t;
       else if (vorbei(g.t - R.stille, KAUF.pause)) {
@@ -736,7 +783,9 @@ export class Marktkauf {
       const t = wunsch.kurz ?? wunsch.t;
       g.ui.toast(fillTemplate(KAUF_TEXT.gegen, { t }), 'bad', 'zuschauer');
       g.studio?.remember(fillTemplate(this.pick(KAUF_TEXT.studioGegen), { t }), ENTTAEUSCHT.studio);
-    } else g.zuwachs?.('Mitleidskauf', R.zuschauer);
+    } else if (R.what) g.zuwachs?.('Mitleidskauf', R.zuschauer);
+    // Ohne Kauf ist die Lücke wieder frei: Wer die Zeit verpasst hat, darf noch einmal einparken
+    else this.done.delete(R.sec);
     this.run = null;
     g.world.release();
     g.szeneTon?.();

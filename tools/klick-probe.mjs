@@ -436,17 +436,17 @@ async function mitbringselAmHandy() {
     const zu = await page.evaluate(() => {
       const { game: g, markt } = __MA;
       const M = g.markt;
-      const { laden } = g.gags.fund;
-      const vorher = laden.weihnachtsmarkt;
+      const { angebot } = M;
       const sec = __MA.trip.section;
       const b = M.bucht(sec);
       g.money = 1000;
       const dinge = new Map(M.angebot(sec).map((e) => [e.t, e]));
       const aus = dinge.size < 20 ? [`nur ${dinge.size} Mitbringsel`] : [];
       for (const [t, e] of dinge) {
-        laden.weihnachtsmarkt = () => e;
+        M.angebot = () => [e];
         M.start({ sec, b });
-        M.nimm(e);
+        M.run.wahl.zeiger = 0;
+        M.entscheide();
         __MA.step(0.1, 1 / 30, false);
         M.run.geparkt = true;
         M.phase('zeigen');
@@ -465,7 +465,7 @@ async function mitbringselAmHandy() {
         M.done = new WeakSet();
         __MA.step(0.1, 1 / 30, false);
       }
-      laden.weihnachtsmarkt = vorher;
+      M.angebot = angebot;
       return aus;
     });
     if (zu.length) schlecht.push(`${width} × ${height}: ${zu.join(', ')}`);
@@ -499,9 +499,8 @@ async function menueAmHandy() {
       M.angebot = angebot;
       M.wahl.rnd = rnd;
       const w = M.run.wahl;
-      Object.assign(w, { i: w.stimmen.length, fertig: true });
+      Object.assign(w, { i: w.stimmen.length, fertig: true, ab: g.t });
       M.run.geparkt = true;
-      M.run.seit = g.t;
       M.phase('wahl');
       __MA.step(0.1, 1 / 30, false);
       const tafel = document.querySelector('.kauf-tafel');
@@ -530,6 +529,8 @@ async function menueAmHandy() {
         const k = R(e);
         if (k.width && k.left < T.right - 1 && k.right > T.left + 1 && k.top < T.bottom - 1 && k.bottom > T.top + 1) aus.push(`${e.className} liegt auf dem Menü`);
       }
+      const los = tafel.querySelector('.kg-los > span');
+      if (!/^Noch \d+ s · Tippe/.test(los.textContent) || R(los).height > 1.6 * parseFloat(getComputedStyle(los).fontSize)) aus.push(`unten steht „${los.textContent}“, ${Math.round(R(los).height)} Punkte hoch`);
       const letzte = R(zeilen.at(-1));
       return { aus, x: letzte.left + letzte.width / 2, y: letzte.top + letzte.height / 2 };
     });

@@ -158,6 +158,19 @@ for (const [what, raw] of [
     ok(loadSave().jubelOffen === false, `jubelOffen ${JSON.stringify(v)}: geladen ${JSON.stringify(loadSave().jubelOffen)}`);
   }
 }
+// Was der Spieler beim Mitleidskauf schon kann (kannEinparken, kenntKaufmenue: game/marktkauf.js, 27.12.2026): Ältere Stände kennen
+// es nicht, dann erklärt es das Studio noch einmal; true übersteht Laden und Speichern, alles andere heißt: noch nicht
+for (const k of ['kannEinparken', 'kenntKaufmenue']) {
+  put(MAIN);
+  ok(loadSave()[k] === false, `Stand ohne ${k}: geladen ${loadSave()[k]}`);
+  put({ ...MAIN, [k]: true });
+  const s = loadSave();
+  ok(s[k] === true && storeSave(s) && loadSave()[k] === true, `${k} übersteht Laden und Speichern nicht`);
+  for (const v of ['ja', 1, null, {}]) {
+    put({ ...MAIN, [k]: v });
+    ok(loadSave()[k] === false, `${k} ${JSON.stringify(v)}: geladen ${JSON.stringify(loadSave()[k])}`);
+  }
+}
 // der Beginn des letzten Streams (save.letzterStream, gedaechtnis.js; Audit 11 R5-K1, 19.12.2026): Ältere Stände kennen
 // ihn nicht – unbekannt (null; das Studio nennt dann keine Folgen „vom letzten Mal“); eine Zahl übersteht Laden und
 // Speichern, alles andere heißt: unbekannt. Zwei Tabs: Wer ihn geändert hat, dessen gilt – auch über saveDelta.

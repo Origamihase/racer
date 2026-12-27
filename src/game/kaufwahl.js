@@ -20,11 +20,13 @@ export const STIMMZETTEL = ['{n}!', '{n}!!! 🙋', 'Ich bin für {t} 🗳️', '
 
 /**
  * Takt der Abstimmung (Sekunden, ab dem Augenblick, in dem Mini Adam am Tresen steht): vorlauf – dann kommt die erste Stimme,
- * takt – so weit liegen zwei auseinander, ergebnis – so lange nach der letzten steht der Wunsch des Chats fest. bedenkzeit: Hat
- * der Spieler bis dahin nichts genommen, wartet Mini Adam noch so lange. Dann gilt, was gerade markiert ist. zeigt – so lange
- * steht danach noch im Menü, was es wurde.
+ * takt – so weit liegen zwei auseinander, ergebnis – so lange nach der letzten steht der Wunsch des Chats fest. Markiert ist dann
+ * trotzdem nichts (der Eigentümer, 27.12.2026: „Beim Mitleidskauf sollte die Wahl nicht automatisch auf das getroffen werden, was
+ * der Chat will“). bedenkzeit – so lange wartet Mini Adam ab da auf den Spieler, und von vorn, sooft er etwas anderes markiert.
+ * Nimmt er nichts, kauft Mini Adam nichts („Wenn beim Mitleidskauf nichts gewählt wird, wird auch nichts gekauft“). knapp – in den
+ * letzten Sekunden sagt das auch das Menü. zeigt – so lange steht nach einer Wahl noch da, was es wurde.
  */
-export const WAHL = { vorlauf: 0.7, takt: 0.7, ergebnis: 0.6, bedenkzeit: 6, zeigt: 1.1 };
+export const WAHL = { vorlauf: 0.7, takt: 0.7, ergebnis: 0.6, bedenkzeit: 20, knapp: 8, zeigt: 1.1 };
 
 /** So viele Zeilen schreibt der Chat, je nachdem, wie viel zur Wahl steht: erst für den Gewinner, dann für die anderen. */
 const STIMMEN = { 2: [3, 2], 3: [3, 2, 1] };
@@ -84,12 +86,27 @@ export class Kaufwahl {
     const favorit = auswahl.indexOf(liebling);
     const frage = this.fragen ? FRAGEN[this.frage++ % FRAGEN.length] : '';
     this.fragen = !this.fragen;
+    return this.menue(auswahl, favorit, frage, this.abstimmung(auswahl, favorit), preis, ding);
+  }
+
+  /**
+   * Nur eine Sache ist zu haben, etwa weil das Geld für mehr nicht reicht: Abzustimmen gibt es nichts (favorit: null), aber ob Mini
+   * Adam sie kauft, entscheidet auch dann der Spieler (Codex, 27.12.2026: Bis dahin kaufte er sie von selbst). knapp: Es gäbe
+   * mehr, wenn mehr Geld da wäre.
+   */
+  einzeln(e, { preis = () => 0, ding = () => null, knapp = false } = {}) {
+    return { ...this.menue([e], null, '', { stimmen: [], stand: [null] }, preis, ding), knapp };
+  }
+
+  /** Das Menü zu dieser Auswahl, bevor jemand abgestimmt oder etwas ausgesucht hat. */
+  menue(auswahl, favorit, frage, abstimmung, preis, ding) {
     return {
-      auswahl, favorit, frage, ...this.abstimmung(auswahl, favorit),
+      auswahl, favorit, frage, ...abstimmung,
       dinge: auswahl.map((e) => ({ name: warenname(e), preis: preis(e), ding: ding(e) })),
       nicks: new Set(), i: 0, fertig: false,
-      // was der Spieler ausgesucht hat: zeiger – die markierte Ware (null: noch keine), fest – er nimmt sie
-      zeiger: null, fest: false,
+      // was der Spieler ausgesucht hat: zeiger – die markierte Ware (null: noch keine), fest – er nimmt sie, ab – seit wann seine
+      // Bedenkzeit läuft
+      zeiger: null, fest: false, ab: 0,
     };
   }
 
@@ -120,23 +137,18 @@ export class Kaufwahl {
   }
 }
 
-/** Die Ware, die gerade gilt: die markierte, sonst, sobald er feststeht, der Wunsch des Chats. */
-export const markiert = (w) => w.zeiger ?? (w.fertig ? w.favorit : null);
-
 /**
  * Der Spieler sucht aus. schritt: −1 hinauf, +1 hinunter, nimm: die markierte Ware nehmen, ding: diese Ware nehmen (Klick
- * oder Tipp auf sie). Solange der Chat abstimmt, darf er es sich anders überlegen. Gibt zurück, ob sich etwas geändert hat.
+ * oder Tipp auf sie). Ist noch nichts markiert, nimmt nimm auch nichts. Solange der Chat abstimmt, darf er es sich anders
+ * überlegen. Gibt zurück, ob sich etwas geändert hat.
  */
 export function waehle(w, { schritt = 0, nimm = false, ding = null }) {
   const n = w.auswahl.length;
   const [alt, altFest] = [w.zeiger, w.fest];
   if (ding !== null && ding >= 0 && ding < n) [w.zeiger, w.fest] = [ding, true];
   else {
-    if (schritt) {
-      const von = markiert(w);
-      [w.zeiger, w.fest] = [von === null ? (schritt > 0 ? 0 : n - 1) : (von + schritt + n) % n, false];
-    }
-    if (nimm && markiert(w) !== null) [w.zeiger, w.fest] = [markiert(w), true];
+    if (schritt) [w.zeiger, w.fest] = [alt === null ? (schritt > 0 ? 0 : n - 1) : (alt + schritt + n) % n, false];
+    if (nimm && w.zeiger !== null) w.fest = true;
   }
   return w.zeiger !== alt || w.fest !== altFest;
 }

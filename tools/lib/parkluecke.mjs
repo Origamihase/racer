@@ -113,15 +113,17 @@ export function druck(S) {
 }
 
 
-/** Der Spieler nimmt im Menü, was der Chat will (gegen: etwas anderes), sobald der abgestimmt hat. Gibt es keins, ändert das nichts. */
+/** Der Spieler nimmt im Menü, was der Chat will (gegen: etwas anderes), sobald der abgestimmt hat, oder das Einzige, was es gibt. */
 export function nimm(g, gegen = false) {
   const w = g.markt.run?.wahl;
-  if (w) waehle(w, { ding: gegen ? (w.favorit + 1) % w.auswahl.length : w.favorit });
+  if (w) waehle(w, { ding: gegen ? (w.favorit + 1) % w.auswahl.length : w.favorit ?? 0 });
 }
 
-/** Hat der Einkauf M ein Menü, ist es jetzt entschieden: Mini Adam nimmt, was der Spieler markiert hat, sonst den Wunsch des Chats. */
+/** Im Menü des Einkaufs M ist es jetzt entschieden: Der Spieler nimmt, was er markiert hat, sonst den Wunsch des Chats. */
 export function entschieden(M) {
-  if (M.run.wahl && !M.run.what) M.entscheide();
+  if (M.run.what) return;
+  if (M.run.wahl.zeiger === null) nimm(M.g);
+  M.entscheide();
 }
 
 /** Der Wagen steht in sec bei s auf x, das Spiel (o: siehe spiel) hat noch nicht begonnen. */
@@ -148,6 +150,7 @@ export function rangiert(ok, wo, sec, plan, lagen, enge) {
     T.step(0.1);
     const p = T.g.player;
     druck(T);
+    nimm(T.g);
     let bord = Infinity;
     let spiegel = Infinity;
     let links = Infinity;
@@ -308,19 +311,19 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
       }
       if (dunkel !== null && !R && ende === null) ende = q.t;
     });
-    ok(reihe.join() === `einparken,aus,${wahl ? 'wahl,' : ''}rede,gabe,zeigen,${inhalt ? 'auspacken,' : ''}ein,ausparken`, `${wo}: ${reihe}`);
+    ok(reihe.join() === `einparken,aus,wahl,rede,gabe,zeigen,${inhalt ? 'auspacken,' : ''}ein,ausparken`, `${wo}: ${reihe}`);
     // Nur die Zeit am Stand, ohne die beiden auf volle Bilder gerundeten Fahrten.
-    // Mit Menü kommt dazu, bis der Chat abgestimmt hat und es entschieden ist.
-    const abstimmung = wahl ? beginn.rede - beginn.aus - KAUF.aus : 0;
-    ok(!wahl || Math.abs(abstimmung - (KAUF.totale + WAHL.vorlauf + WAHL.takt * (wahl.stimmen.length - 1) + WAHL.ergebnis + WAHL.zeigt)) < 0.2, `${wo}: ${abstimmung.toFixed(1)} s am Menü`);
+    // Dazu kommt, bis der Chat abgestimmt hat und es entschieden ist.
+    const abstimmung = beginn.rede - beginn.aus - KAUF.aus;
+    ok(Math.abs(abstimmung - (KAUF.totale + WAHL.vorlauf + WAHL.takt * (wahl.stimmen.length - 1) + WAHL.ergebnis + WAHL.zeigt)) < 0.2, `${wo}: ${abstimmung.toFixed(1)} s am Menü`);
     const dauerS = beginn.ausparken - beginn.aus - abstimmung;
     if (!tempo && !vorher) dauer = dauerS;
     ok(dunkel - t0 < 0.8 && dauerS <= bisS + mehr + 1e-9 && dauerS >= 8, `${wo}: ${dauerS?.toFixed(1)} s`);
     // Untertitel: jeder Satz einmal, der Reihe nach, mit dem Namen, und keiner beginnt, bevor der davor gesagt ist
     const gefragt = log.adam[0]?.t < beginn.rede;
-    if (gefragt) ok(tempo && wahl?.frage && log.adam[0].text === wahl.frage && log.adam[0].t >= beginn.wahl, wo + ': Frage beim Aussuchen überlappt oder passt nicht');
+    if (gefragt) ok(tempo && wahl.frage && log.adam[0].text === wahl.frage && log.adam[0].t >= beginn.wahl, wo + ': Frage beim Aussuchen überlappt oder passt nicht');
     const erklaert = log.studio.filter((x) => x.text === KAUF_TEXT.menue);
-    ok(erklaert.length === Number(!!wahl && !tempo) && erklaert.every((x) => x.ab >= beginn.wahl && x.ab < beginn.rede), `${wo}: Das Studio erklärt das Menü ${erklaert.length} mal`);
+    ok(erklaert.length === Number(wahl.stimmen.length > 0 && !tempo) && erklaert.every((x) => x.ab >= beginn.wahl && x.ab < beginn.rede), `${wo}: Das Studio erklärt das Menü ${erklaert.length} mal`);
     const soll = [...(gefragt ? [['adam', wahl.frage]] : []), ...szene.rede, ['adam', szene.dazu], ...(inhalt ? [['adam', inhalt.satz]] : [])];
     ok(log.adam.map((x) => x.text).join('|') === soll.map(([, t]) => t).join('|') && log.adam.every((x, i) => x.name === { adam: 'Mini Adam', stand: verkauft }[soll[i][0]]), `${wo}: ${log.adam.map((x) => `${x.name}: ${x.text}`)}`);
     ok(log.adam.every((x, i) => !i || x.t >= log.adam[i - 1].t + log.adam[i - 1].dur - 0.06), `${wo}: Zwei Untertitel überlappen sich`);
@@ -533,7 +536,7 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
       const nah = huetteVon(huette).filter((t) => weg.intersectsBox(t.box));
       return strahl(nah, von, r.clone().normalize().toArray()) < r.length();
     };
-    if (M.run.wahl) {
+    {
       // Das Menü steht am Rand. Daneben, in der Mitte dessen, was es frei lässt: Mini Adams Augen und jede Ware zur Wahl, davor
       // und darin nichts von der Hütte, und er sieht dorthin, wo die markierte liegt
       const w = M.run.wahl;
@@ -681,15 +684,16 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     const mitte = o.getWorldPosition(new Vector3());
     return Math.max(...[mkRun.adam.armL, mkRun.adam.armR].map((arm) => arm.userData.hand.getWorldPosition(new Vector3()).distanceTo(mitte)));
   };
-  /** Das Mitbringsel kommt erst nach dem Schnitt in die Szene (vorher steht nicht fest, was der Spieler nimmt), und nur einmal. */
+  /** Das Mitbringsel kommt nach dem Schnitt auf den Tresen, und genau das bekommt er nachher in die Hände. */
   let da = null;
   const kommt = () => {
-    if (da) return void ok(mkRun.ding === da, `${wo}: Das Mitbringsel wird in der Szene noch einmal gebaut`);
-    da = mkRun.ding;
+    if (da) return void ok(!mkRun.ding || mkRun.ding === da, `${wo}: Das Mitbringsel wird in der Szene noch einmal gebaut`);
+    da = mkRun.auslage[0].ding;
+    ok(mkRun.auslage.length === 1, `${wo}: Auf dem Tresen liegen ${mkRun.auslage.length} Dinge`);
     if (stern) {
       // Drei Fotos des Besitzers: ein dicker Stern, nur vorn schwarzer Druck, kein Band.
-      const gold = mkRun.ding.getObjectByName('glanz')?.geometry;
-      const druck = mkRun.ding.getObjectByName('matt')?.geometry;
+      const gold = da.getObjectByName('glanz')?.geometry;
+      const druck = da.getObjectByName('matt')?.geometry;
       gold?.computeBoundingBox();
       druck?.computeBoundingBox();
       const groesse = gold?.boundingBox.getSize(new Vector3());
@@ -707,10 +711,12 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     ok(wagen.adam.root.visible === inside && mkRun.rahmen.visible === !inside, `„${was.t}“: Mini Adam ist zweimal oder gar nicht da`);
     if (inside) continue;
     kommt();
-    // (gleich nach dem Schnitt, im Dunkeln, zeichnet die Grafikkarte beides einmal mit, damit es später nicht ruckelt)
-    if (M.run.phase === 'aus') {
-      ok(mkRun.ding.visible === kontext.fxState.fade > 0.8 && mkRun.karte?.visible === mkRun.ding.visible && (!inhalt || mkRun.inhalt.visible === mkRun.ding.visible), `${wo}: beim Aussteigen ist es bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.ding.visible ? 'da' : 'nicht da'}`);
-      gesehen.dunkel = gesehen.dunkel || mkRun.ding.visible;
+    // (gleich nach dem Schnitt, im Dunkeln, zeichnet die Grafikkarte alles einmal mit, damit es später nicht ruckelt)
+    if (M.run.phase === 'aus' || M.run.phase === 'wahl') {
+      const dunkel = M.run.phase === 'aus' && kontext.fxState.fade > 0.8;
+      ok(da.visible && da.parent === mkRun.rahmen && !mkRun.ding, `${wo}: Vor der Wahl liegt es nicht auf dem Tresen`);
+      ok(mkRun.karte.visible === dunkel && (!inhalt || mkRun.inhalt.visible === dunkel), `${wo}: Karte oder Inhalt bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.karte.visible ? 'da' : 'nicht da'}`);
+      gesehen.dunkel = gesehen.dunkel || dunkel;
       continue;
     }
     gesehen.karte += mkRun.karte?.visible ? 1 : 0;

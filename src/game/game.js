@@ -1286,7 +1286,7 @@ export class Game {
     this.kaugummi.update();
     if (!amAutomaten && this.kaugummi.hint) this.ui.dropKey('ladestopp');
     // Mitleidskauf: Was der Spieler im Menü tippt, gilt noch für das Bild, das er dabei sieht, also bevor in diesem Schritt die
-    // Bedenkzeit abläuft oder der Wagen steht (Codex am 26.12.2026: sonst bekam er im letzten Bild den Wunsch des Chats)
+    // Abstimmung endet und zählt, was er bis dahin genommen hat (Codex am 26.12.2026: sonst zählte sein letzter Tipp nicht mehr)
     this.markt.waehle(ctl.kaufwahl);
     // Weihnachtsmarkt: der Hinweis auf die Parklücke, der laufende Einkauf
     this.markt.update(dt);
