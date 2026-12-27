@@ -2,16 +2,18 @@
 // schon recht oft“, „Die Raabstory zB“). Bis dahin begann jeder Stream mit vollem Stapel, ohne zu wissen, was im letzten zu
 // hören war. Gemessen in 14 Streams zu 45 Minuten: 42 % der Durchsagen kamen schon im Stream davor, 71 % in einem der drei
 // davor, „Da vorn steht vielleicht ein Ü-Wagen“ in jedem einzelnen. Seither merkt sich der Spielstand, was zu hören war
-// (save.gehoert), und viele Durchsagen der Orte kommen auch anderswo (durchsagen.js ausDerFerne): 3 % und 24 %.
+// (save.gehoert): 1 % und 63 %, jede kommt also frühestens nach rund zwei Streams wieder. Eine Durchsage zu einem Ort kommt anderswo nur, wenn sie zu dem passt, was gerade geschieht
+// (durchsagen.js FERN; Besitzer, 27.12.2026: „es ist kein No Go, wenn es zur Situation passt - wie beim Strafzettel“).
 //   1. Das Gedächtnis: Spielstand laden und speichern, ältere und kaputte Stände, Länge, eindeutige Merkmale.
-//   2. Aus der Ferne: Jede nennt ihren Ort und behauptet nichts, was nur dort oder nur jetzt stimmt.
+//   2. Aus der Ferne: Jede nennt ihren Ort, hat einen Anlass und behauptet nichts, was nur dort oder nur jetzt stimmt.
 //   3. Die Wahl: Was eben zu hören war, hat keinen Vorrang mehr; zwei zum selben Running Gag kommen nicht bald nacheinander;
 //      einem Ort bleibt für den Besuch immer etwas Eigenes.
 //   4. Fünf Streams hintereinander mit demselben Spielstand.
 //   node tools/durchsagenruhe-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { Durchsagen, ALL, STAPEL, FERN, THEMEN, ausDerFerne, merkmal, zurLage } from '../src/game/durchsagen.js';
+import { Durchsagen, ALL, STAPEL, FERN, THEMEN, merkmal, zurLage } from '../src/game/durchsagen.js';
 import { places } from '../src/map/graph.js';
+import { FACTS } from '../src/game/parts/ereignisse.js';
 import { DEFAULT_SAVE, GEHOERT_MAX, parseSave } from '../src/save.js';
 
 let fails = 0;
@@ -44,15 +46,18 @@ const ohneWort = (d) => !d.when && !d.ort;
 
 // --- 2. aus der Ferne -------------------------------------------------------------------------------------------------
 {
-  ok(FERN.length > 400, `nur ${FERN.length} Durchsagen aus der Ferne`);
+  ok(FERN.length >= 30 && FERN.length < 100, `${FERN.length} Durchsagen aus der Ferne (soll 30 bis 100: ausgesucht, kein Füllstoff)`);
+  // (Stichworte, die fast immer gelten, sind kein Anlass)
+  const IMMER = ['netz', 'trocken', 'faehrt', 'nichtsiegen', 'sonstwo', 'rechtsverkehr', 'europa', 'ziel', 'hell'];
   for (const i of FERN) {
     const d = STAPEL[i];
+    const keys = d.anderswo.split(' ');
+    const name = places.find((p) => p.key === d.ort).name;
     ok(d.ort && !d.when && !d.adam, `aus der Ferne trotz Stichwort oder Antwort: „${d.text}“`);
-    ok(!/\b(hier|heute|jetzt|gleich|links|rechts|Ziel|Navi)\b/i.test(d.text) && !/^(Hallo|Moin)\b/.test(d.text), `passt nur am Ort: „${d.text}“`);
+    ok(keys.every((k) => FACTS[k]) && keys.some((k) => !IMMER.includes(k)), `aus der Ferne ohne Anlass (${d.anderswo}): „${d.text}“`);
+    ok(!/\b(hier|heute|jetzt|gleich|links|rechts|Ziel)\b/i.test(d.text) && !/^(Hallo|Moin)\b/.test(d.text), `passt nur am Ort: „${d.text}“`);
+    ok(name.split(/[ -]/).some((n) => n.length > 3 && d.text.includes(n)), `nennt ihren Ort nicht (${name}): „${d.text}“`);
   }
-  const fern = (text, ort = 'Kiel', mehr = {}) => ausDerFerne({ text, ort, ...mehr });
-  ok(fern('In Kiel ruft man Filmerei.') && fern('Grüße nach Kiel!'), 'ein Satz über Kiel gilt nicht aus der Ferne');
-  ok(!fern('Hallo Kiel! Einmal Waffel, bitte.') && !fern('In Kiel regnet es heute.') && !fern('Hier spricht der Hafen von Kiel.') && !fern('Einmal Waffel, bitte.') && !fern('In Kiel gibt es Waffeln.', 'Kiel', { when: 'drin' }), 'ein Satz, der nur in Kiel stimmt, gilt auch aus der Ferne');
 }
 
 // --- 3. die Wahl ------------------------------------------------------------------------------------------------------
@@ -83,28 +88,49 @@ const ohneWort = (d) => !d.when && !d.ort;
     D.reset(seed);
     const i = D.draw(ohneWort);
     if (i === raab[1]) zweimal++;
-    if (!D.fern && reihe.indexOf(i) > reihe.length / 2) jung++;
+    if (reihe.indexOf(i) > reihe.length / 2) jung++;
   }
   ok(!zweimal, `gleich nach der einen Raab-Story kam in ${zweimal} von 300 Fällen die andere`);
   ok(!jung, `in ${jung} von 300 Fällen kam eine aus der jüngeren Hälfte des Gedächtnisses`);
   ok(THEMEN.every((re) => STAPEL.some((d) => re.test(d.text))), 'ein Running Gag ohne Durchsage (THEMEN)');
 
-  // ein ganzer Stream aus der Ferne: keine doppelt, und jeder Ort behält etwas für den Besuch
+  // aus der Ferne nur mit Anlass, dann aber vor dem Geplauder; keine doppelt, und jeder Ort behält etwas für den Besuch
+  const laboe = STAPEL.findIndex((d) => /Strafzettel/.test(d.text));
+  const nach = (...wahr) => (d) => !d.ort && (!d.when || d.when.split(' ').every((k) => wahr.includes(k)));
+  let ohneAnlass = 0;
+  const geblitzt = new Set();
+  const regen = new Set();
+  for (let seed = 1; seed <= 200; seed++) {
+    const zug = (...wahr) => {
+      const D = new Durchsagen(spiel());
+      D.reset(seed);
+      return [D.draw(nach(...wahr)), D.fern];
+    };
+    if (zug('ab', 'faehrt', 'ziel')[1]) ohneAnlass++;
+    const [b, bf] = zug('geblitzt');
+    if (bf) geblitzt.add(b);
+    const [r, rf] = zug('regen');
+    if (rf) regen.add(r);
+  }
+  ok(!ohneAnlass, `ohne Anlass kam in ${ohneAnlass} von 200 Zügen eine aus der Ferne`);
+  ok(FERN.includes(laboe) && geblitzt.has(laboe) && [...geblitzt].every((i) => STAPEL[i].anderswo === 'geblitzt'), 'nach einem Blitzer kommt der Strafzettel von Laboe nie, oder etwas, das nicht dazu passt');
+  ok(regen.size > 2 && [...regen].every((i) => STAPEL[i].anderswo === 'regen'), `bei Regen kamen ${regen.size} aus der Ferne, oder etwas, das nicht dazu passt`);
   const D = new Durchsagen(spiel());
   D.reset(4);
+  const alles = (d) => !d.ort;
   const gesagt = [];
   for (let k = 0; k < 400; k++) {
-    const i = D.draw(ohneWort);
+    const i = D.draw(alles);
     D.merke(i);
     if (D.fern) gesagt.push(i);
   }
-  ok(gesagt.length > 150 && new Set(gesagt).size === gesagt.length && gesagt.every((i) => FERN.includes(i)), `aus der Ferne: ${gesagt.length} Züge, ${new Set(gesagt).size} verschiedene`);
-  for (const ort of new Set(gesagt.map((i) => STAPEL[i].ort))) ok(D.eigene((d) => !d.when, ort, '', []).length || Array.from({ length: 40 }, () => D.eigene((d) => !d.when || d.when === 'drin', ort, '', []).length).some(Boolean), `${ort} hat beim Besuch nichts Eigenes mehr zu sagen`);
+  ok(gesagt.length > 20 && new Set(gesagt).size === gesagt.length && gesagt.every((i) => FERN.includes(i)), `aus der Ferne: ${gesagt.length} Züge, ${new Set(gesagt).size} verschiedene`);
+  for (const ort of new Set(gesagt.map((i) => STAPEL[i].ort))) ok(Array.from({ length: 40 }, () => D.eigene((d) => !d.when || d.when === 'drin', ort, '', []).length).some(Boolean), `${ort} hat beim Besuch nichts Eigenes mehr zu sagen`);
   const E = new Durchsagen(spiel());
-  const zu = (hier, ziel, ort) => E.ferne(hier, ziel).filter((i) => STAPEL[i].ort === ort).length;
-  ok(zu('', '', 'Kiel') && zu('', '', 'Köln') && !zu('', 'Köln', 'Köln') && !E.ferne('Kiel', '').length, 'aus der Ferne kommt eine zum Ziel oder mitten in einem Ort, oder zu Kiel und Köln nie eine');
-  E.orte.add('Kiel');
-  ok(!zu('', '', 'Kiel') && zu('', '', 'Köln'), 'aus der Ferne kommt eine zu einem Ort, durch den der Wagen schon fuhr');
+  const zu = (hier, ziel, ort) => E.ferne(alles, hier, ziel).filter((i) => STAPEL[i].ort === ort).length;
+  ok(zu('', '', 'Laboe') && zu('', '', 'Augsburg') && !zu('', 'Laboe', 'Laboe') && !E.ferne(alles, 'Laboe', '').length, 'aus der Ferne kommt eine zum Ziel oder mitten in einem Ort, oder zu Laboe und Augsburg nie eine');
+  E.orte.add('Laboe');
+  ok(!zu('', '', 'Laboe') && zu('', '', 'Augsburg'), 'aus der Ferne kommt eine zu einem Ort, durch den der Wagen schon fuhr');
 }
 
 // --- im Spiel: gekauft auf freier Strecke, gesprochen erst hinter dem Ortsschild (gefunden von Codex, 27.12.2026) ----------
@@ -118,6 +144,7 @@ const ohneWort = (d) => !d.when && !d.ort;
     g.t = 100;
     g.navi.target = null;
     g.updateDurchsagen();
+    g.dsMoment('blitz');
     for (let k = 0; k < 50 && !g.ds.pending?.fern; k++) {
       g.ds.pending = null;
       g.T.durchsage = 0;
@@ -130,15 +157,16 @@ const ohneWort = (d) => !d.when && !d.ort;
     // (Ruhe, gleich was der Zufall vorher sprechen ließ: Geprüft wird nur, ob die Durchsage noch passt)
     g.dsQuiet = () => true;
     g.folgeIn = () => Infinity;
-    g.t = g.ds.pending.at + 0.01;
+    g.t = g.ds.pending.at + (wo === 'vorbei' ? 60 : 0.01);
     g.updateDurchsagen();
     const mal = log.say.filter((s) => s.text === d.text).length;
     return { mal, gemerkt: g.ds.gehoert.includes(merkmal(d)), fern: log.say.some((s) => FERN.some((i) => STAPEL[i].text === s.text && STAPEL[i].ort !== 'Bielefeld')) };
   };
-  const [frei, ort, ziel] = [probe('frei'), probe('ort'), probe('ziel')];
+  const [frei, ort, ziel, vorbei] = ['frei', 'ort', 'ziel', 'vorbei'].map(probe);
   ok(frei.mal === 1 && frei.gemerkt, `auf freier Strecke kam die gekaufte aus der Ferne ${frei.mal}-mal (soll 1)`);
   ok(ort.mal === 0 && !ort.gemerkt && !ort.fern, 'erst hinter dem Ortsschild gesprochen, kam trotzdem eine aus der Ferne');
   ok(ziel.mal === 0 && !ziel.gemerkt, 'ihr Ort wurde nach dem Kauf das Ziel, und sie kam trotzdem ungeprüft');
+  ok(vorbei.mal === 0 && !vorbei.gemerkt, 'eine Minute nach dem Blitzer kam die gekaufte aus der Ferne noch, obwohl ihr Anlass vorbei war');
 }
 
 // --- 4. fünf Streams mit demselben Spielstand ---------------------------------------------------------------------------

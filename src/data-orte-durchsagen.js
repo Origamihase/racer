@@ -7,8 +7,8 @@
 //
 // Schlüssel: places[].key (map/data.js), wie in data-orte-chat.js. Eine Durchsage kommt nur, wenn Mini Adam gerade durch
 // den Ort fährt oder der Ort sein Navi-Ziel ist, und jede höchstens einmal je Stream (game/durchsagen.js draw).
-// Nennt sie den Ort und sagt nichts über hier und jetzt, ist sie auch anderswo zu hören (ausDerFerne). voice und
-// when wie bei DURCHSAGEN in data.js; dazu when 'drin' (nur im Ort) und 'unterwegs' (nur auf dem Weg dorthin). Ohne
+// Passt sie auch anderswo, sobald etwas Bestimmtes geschieht (der Strafzettel von Laboe nach einem Blitzer), steht das
+// Stichwort dafür in anderswo. Sie nennt dann ihren Ort und sagt nichts über hier und jetzt. voice und when wie bei DURCHSAGEN in data.js; dazu when 'drin' (nur im Ort) und 'unterwegs' (nur auf dem Weg dorthin). Ohne
 // Stichwort muss der Satz in beiden Fällen stimmen: Er sagt nicht „hier“ und behauptet nichts über Wetter, Tempo oder
 // Uhrzeit, nichts über den Weg, den das Navi gerade fährt, und nicht, dass der Brunnen des Orts läuft, aus oder leer
 // ist (das würfelt jede Durchfahrt neu, game/zustand.js) – was damals so war, steht in der Vergangenheit („Ab Bruchsal
@@ -91,7 +91,7 @@ export const ORT_DURCHSAGEN = {
   Augsburg: [
     { voice: 'kassandra', text: 'Hier spricht Augsburg. Bitte stellen Sie den Poller wieder zurück.' },
     { voice: 'weronika', text: 'In Augsburg fing BrunnenTV an. Der Brunnen erzählt es jedem, ob man will oder nicht.' },
-    { voice: 'karla', text: 'Umfrage in Augsburg: Einhundert von einhundert Leuten haben einen Schirm. Nur Mini Adam nicht.' },
+    { voice: 'karla', text: 'Umfrage in Augsburg: Einhundert von einhundert Leuten haben einen Schirm. Nur Mini Adam nicht.', anderswo: 'regen' },
     { voice: 'william', text: 'Zoom! Und noch ein Zoom! Willkommen in Augsburg, der Kameramann hat Spaß!', when: 'drin' },
   ],
   Bacharach: [
@@ -149,11 +149,11 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Noch fünfzig Zentimeter! Noch vierzig! Noch dreißig! Gelandet in Bad Sassendorf!', when: 'drin' },
   ],
   'Bad Soden-Salmünster': [
-    { voice: 'karla', text: 'Die Ladesäule in Bad Soden-Salmünster ist gesaugt. Fehlt nur noch der Abwasch.' },
+    { voice: 'karla', text: 'Die Ladesäule in Bad Soden-Salmünster ist gesaugt. Fehlt nur noch der Abwasch.', anderswo: 'geladen' },
     { voice: 'kassandra', text: 'Bekanntmachung: In Bad Soden wird an der Ladesäule gekocht. Bitte Löffel mitbringen.' },
   ],
   'Bad Vilbel': [
-    { voice: 'kevin', text: 'In Bad Vilbel kam der Brunnen mal von oben! Ach so, das war ein Unwetter?' },
+    { voice: 'kevin', text: 'In Bad Vilbel kam der Brunnen mal von oben! Ach so, das war ein Unwetter?', anderswo: 'regen' },
     { voice: 'karla', text: 'Bad Vilbel, diesmal bitte ohne Unwetter. Nass wird es am Brunnen von allein.' },
   ],
   'Bad Windsheim': [
@@ -234,7 +234,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Falls uns in Bielefeld jemand hört: Bitte melden. Wir brauchen den Beweis.' },
   ],
   Bilbao: [
-    { voice: 'kassandra', text: 'Der Wetterbericht: In Bilbao bitte den Schirm nicht vergessen. Fragen Sie nicht, warum.' },
+    { voice: 'kassandra', text: 'Der Wetterbericht: In Bilbao bitte den Schirm nicht vergessen. Fragen Sie nicht, warum.', anderswo: 'regen' },
     { voice: 'karla', text: 'Hola Bilbao! Mein Spanisch ist so gut wie eure Infotafel. Bitte nicht korrigieren.' },
     { voice: 'william', text: 'Bilbao! Der Brunnen-Fanclub ist da! Erste Liga! Schöner Brunnen!' },
   ],
@@ -260,7 +260,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'In Bispingen liegt Schnee in der Halle und Sizilien im Navi. Und kein Mensch versteht es.' },
   ],
   'Bitterfeld-Wolfen': [
-    { voice: 'kassandra', text: 'Servicehinweis: Bitte Wischwasser nachfüllen. Bitterfeld-Wolfen erinnert sich noch gut.' },
+    { voice: 'kassandra', text: 'Servicehinweis: Bitte Wischwasser nachfüllen. Bitterfeld-Wolfen erinnert sich noch gut.', anderswo: 'regen' },
     { voice: 'weronika', text: 'Hier spricht das Wischwasser aus Bitterfeld. Adam und ich, das war etwas Besonderes.' },
   ],
   Bludenz: [
@@ -406,13 +406,13 @@ export const ORT_DURCHSAGEN = {
   'Clausthal-Zellerfeld': [
     { voice: 'kassandra', text: 'Kurze Durchsage: Die Stadtführung in Torfhaus ist beendet. Es waren fünf Häuser.' },
     { voice: 'weronika', text: 'Gruselgeschichte aus Torfhaus im Harz: Du rufst durchs leere Haus. Und jemand antwortet.' },
-    { voice: 'karla', text: 'In Clausthal-Zellerfeld war Adam im Pyjama live. Der Harz ist das gewohnt.' },
+    { voice: 'karla', text: 'In Clausthal-Zellerfeld war Adam im Pyjama live. Der Harz ist das gewohnt.', anderswo: 'spaet' },
     { voice: 'william', text: 'Clausthal-Zellerfeld! Bei Glatteis gegenseitig festhalten! Auch die Kamera!' },
   ],
   Coburg: [
-    { voice: 'kassandra', text: 'Der Wetterbericht: In Coburg lief mal ein Mann in kurzer Hose. Bei minus zwölf Grad.' },
+    { voice: 'kassandra', text: 'Der Wetterbericht: In Coburg lief mal ein Mann in kurzer Hose. Bei minus zwölf Grad.', anderswo: 'schnee' },
     { voice: 'karla', text: 'Die S-Bahn nach Coburg fällt heute aus. Es gab auch nie eine.' },
-    { voice: 'william', text: 'Nachts ist kälter als draußen! Das gilt in Coburg sogar am Tag!' },
+    { voice: 'william', text: 'Nachts ist kälter als draußen! Das gilt in Coburg sogar am Tag!', anderswo: 'spaet' },
     { voice: 'weronika', text: 'Hier spricht der Zitteraal von Coburg. Mir ist immer noch kalt.' },
     { voice: 'william', text: 'Blaue Handschuhe! Sieben Leute auf einmal! Davon ein Kevin! Grüße nach Coburg!' },
   ],
@@ -454,7 +454,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Drei Stunden im Eiscafé von Dautphetal. Das war bestimmt alles Recherche.' },
   ],
   Davos: [
-    { voice: 'kassandra', text: 'Achtung, Achtung. In Davos kommt ein Fahrrad auf Skiern. Es kann nicht bremsen.' },
+    { voice: 'kassandra', text: 'Achtung, Achtung. In Davos kommt ein Fahrrad auf Skiern. Es kann nicht bremsen.', anderswo: 'rempler' },
     { voice: 'karla', text: 'Grüezi Davos! Hundert Franken für die Bergbahn. Runter geht es umsonst, aber schneller.' },
     { voice: 'william', text: 'Davos! Aus dem Weg! Ich habe Skier, aber keine Bremse!' },
   ],
@@ -494,7 +494,7 @@ export const ORT_DURCHSAGEN = {
   Dreieich: [
     { voice: 'kassandra', text: 'Verkehrsmeldung: Die Schranke in Dreieich ist zu. Sie steht nicht zur Verfügung.' },
     { voice: 'karla', text: 'Die Situation am Bahnübergang in Dreieich ist angespannt. Popcorn hilft.' },
-    { voice: 'weronika', text: 'Psst. Der Schneckenbrunnen in Dreieich ist schneller als die Schranke.' },
+    { voice: 'weronika', text: 'Psst. Der Schneckenbrunnen in Dreieich ist schneller als die Schranke.', anderswo: 'troedelt' },
   ],
   Dresden: [
     { voice: 'kassandra', text: 'Achtung, Achtung. Dresden, Currywurst Stufe sieben. Bitte sechs Packungen Milch bereitstellen.' },
@@ -573,7 +573,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Grüße nach Erlangen! Bei euch fing das Streamen aus dem Auto an. Das habt ihr nun davon.' },
   ],
   Erlensee: [
-    { voice: 'kassandra', text: 'Bekanntmachung: In Erlensee wurde das Navi an den Chat verliehen. Rückgabe nicht geplant.' },
+    { voice: 'kassandra', text: 'Bekanntmachung: In Erlensee wurde das Navi an den Chat verliehen. Rückgabe nicht geplant.', anderswo: 'offen' },
     { voice: 'karla', text: 'Grüße nach Erlensee! An dieser Ladesäule fing der ganze Quatsch an. Danke dafür.' },
     { voice: 'weronika', text: 'Hier spricht die Ladesäule Erlensee. Ich war Zeugin. Der Chat hat zuerst gelenkt.' },
   ],
@@ -585,7 +585,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Aus der Regie: In Essen crasht jemand eine Schalte. Der Mann mit der Kamera war es.' },
     { voice: 'karla', text: 'Grüße nach Essen von Adams Mama! Alles Gute zum Geburtstag, Nussstulle.' },
     { voice: 'william', text: 'Essen! Rauf auf die Bodenplatte! Richtig stampfen, dann kommt der Jingle!' },
-    { voice: 'kevin', text: 'In Essen kauft Adam Popcorn, geht wieder raus und hat gar keinen Film gesehen!' },
+    { voice: 'kevin', text: 'In Essen kauft Adam Popcorn, geht wieder raus und hat gar keinen Film gesehen!', anderswo: 'geladen' },
     { voice: 'weronika', text: 'In Essen steht ein Leerzeichen zu viel auf dem Schild. Adam hat es gesehen.' },
   ],
   'Èze': [
@@ -680,7 +680,7 @@ export const ORT_DURCHSAGEN = {
   Funchal: [
     { voice: 'kassandra', text: 'Der Wetterbericht: In Funchal fährt der Schlitten ohne Schnee. Der Winterdienst hat frei.' },
     { voice: 'weronika', text: 'Das Taxi in Funchal hat keinen Taxameter. Aber ein ganz spezielles Preisgefühl.' },
-    { voice: 'william', text: 'Korbschlitten in Funchal! Lenkrad gibt es keins, Anarchie dafür reichlich!' },
+    { voice: 'william', text: 'Korbschlitten in Funchal! Lenkrad gibt es keins, Anarchie dafür reichlich!', anderswo: 'rempler' },
   ],
   Geiselwind: [
     { voice: 'kassandra', text: 'Geiselwind sucht Erschrecker. Einzige Voraussetzung: ein bisschen bekloppt. Der Chat ist gemeint.' },
@@ -728,7 +728,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'In Görlitz ist die Grenze ganz nah. Ein großer Schritt ist schon eine Auslandsreise.' },
   ],
   Göteborg: [
-    { voice: 'kassandra', text: 'Verkehrsmeldung: In Göteborg gilt Tempo dreißig pro Tim. Bitte alle Tims im Auto zählen.' },
+    { voice: 'kassandra', text: 'Verkehrsmeldung: In Göteborg gilt Tempo dreißig pro Tim. Bitte alle Tims im Auto zählen.', anderswo: 'geblitzt' },
     { voice: 'karla', text: 'Im Hundecafé von Göteborg sind die Tische extra flach. Die Leute reden nur mit den Hunden.' },
   ],
   Gräfenhainichen: [
@@ -764,7 +764,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Gründau: [
     { voice: 'kassandra', text: 'Verbrauchertipp: Auf dem Flohmarkt in Gründau gilt die Kundenkarte nicht. Adam hat gefragt.' },
-    { voice: 'kevin', text: 'In Gründau gab es ein Rutschauto ohne TÜV! Meins hat auch keinen, fährt aber!' },
+    { voice: 'kevin', text: 'In Gründau gab es ein Rutschauto ohne TÜV! Meins hat auch keinen, fährt aber!', anderswo: 'rempler' },
     { voice: 'karla', text: 'Der Papagei vom Flohmarkt in Gründau ist verkauft. Er redet trotzdem weiter.' },
   ],
   Hagen: [
@@ -793,7 +793,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Hier spricht die Polizei Hamburg. Die Kollegen aus Gifhorn sind informiert.' },
     { voice: 'karla', text: 'Hallihallo, Hamburg! Ich wollte nur kurz sagen: Der Boden ist Lava.' },
     { voice: 'weronika', text: 'Psst. Die Alsterfontäne in Hamburg ist eine Idee aus Genf. Nicht weitersagen.' },
-    { voice: 'kevin', text: 'In Hamburg durfte man Adam für zwanzig Cent fernsteuern! So viel Taschengeld hab ich noch!' },
+    { voice: 'kevin', text: 'In Hamburg durfte man Adam für zwanzig Cent fernsteuern! So viel Taschengeld hab ich noch!', anderswo: 'offen' },
     { voice: 'william', text: 'Hamburg! Fünf Euro, wenn du ein Boot aus Pappe baust und damit die Elbe überquerst!', adam: 'pappboot' },
     { voice: 'kevin', text: 'Hamburg! Zehn Lose, bitte! Aber kein Riesenferkel, das müssen wir sonst tragen!' },
   ],
@@ -803,7 +803,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Adam hat sich in Hameln ein echtes Schwert gekauft! Ich darf nur mit der Poolnudel!' },
   ],
   Hammersbach: [
-    { voice: 'kassandra', text: 'Der Verkehrsbericht: In Hammersbach hat der Chat das Navi übernommen. Über neun Stunden lang.' },
+    { voice: 'kassandra', text: 'Der Verkehrsbericht: In Hammersbach hat der Chat das Navi übernommen. Über neun Stunden lang.', anderswo: 'offen' },
     { voice: 'karla', text: 'Der Brunnen bei Hammersbach hat einen Zaun. Das wird an den vielen Fans liegen.' },
     { voice: 'kassandra', text: 'Hinweis für die Burg bei Hammersbach: Das Schild mit dem Wort Geschlossen meint geschlossen.' },
   ],
@@ -868,7 +868,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Hilpoltstein: [
     { voice: 'karla', text: 'Der Brunnen in Hilpoltstein bekommt zu Ostern eine Krone. König Knolli weiß Bescheid.' },
-    { voice: 'kassandra', text: 'Zur Erinnerung: In Hilpoltstein endete der erste Autostream an der Ladesäule. Das blieb so.' },
+    { voice: 'kassandra', text: 'Zur Erinnerung: In Hilpoltstein endete der erste Autostream an der Ladesäule. Das blieb so.', anderswo: 'akku' },
   ],
   Hirtshals: [
     { voice: 'kassandra', text: 'Amtliche Mitteilung: In Hirtshals wurde über den Springbrunnen beraten. Herr Schönnbrun sagt Ja.' },
@@ -922,7 +922,7 @@ export const ORT_DURCHSAGEN = {
   ],
   'Jämsän seutukunta': [
     { voice: 'kassandra', text: 'Kurze Durchsage: Mini Adam möchte in der Skischule von Jämsä abgeholt werden.' },
-    { voice: 'karla', text: 'In Jämsä hat Adam Skifahren gelernt. Am besten lief das Abholen.' },
+    { voice: 'karla', text: 'In Jämsä hat Adam Skifahren gelernt. Am besten lief das Abholen.', anderswo: 'schnee' },
     { voice: 'kevin', text: 'Kann man in Jämsä mit dem Skilift auch wieder runterfahren? Ich frage für Adam!' },
   ],
   Jerewan: [
@@ -979,7 +979,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Filmerei! Filmerei! Filmerei! So ruft man in Kiel, wenn eine Kamera kommt!' },
     { voice: 'william', text: 'Bus kommt! Abbruch, Abbruch! Ach nein, falscher Alarm. Moin, Kiel!' },
     { voice: 'karla', text: 'Hallo Kiel! Einmal Waffel in den Crêpe rein, bitte. Zum Hieressen.' },
-    { voice: 'weronika', text: 'Fremdsprachenkunde aus Kiel. Das Gegenteil von Destroyer ist ein Streuwagen.' },
+    { voice: 'weronika', text: 'Fremdsprachenkunde aus Kiel. Das Gegenteil von Destroyer ist ein Streuwagen.', anderswo: 'schnee' },
   ],
   Kirchheim: [
     { voice: 'kassandra', text: 'Hinweis: Der Brunnen in Kirchheim hat eine Lüftung. Bitte nicht davor parken.' },
@@ -1062,12 +1062,12 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Hallo Kuopio! Heute bringen euch die Weihnachtselfen durch den Tag.', when: 'advent' },
   ],
   Laboe: [
-    { voice: 'kassandra', text: 'Fundbüro: In Laboe liegt ein Strafzettel. Jemand hat darauf gewettet und gewonnen.' },
+    { voice: 'kassandra', text: 'Fundbüro: In Laboe liegt ein Strafzettel. Jemand hat darauf gewettet und gewonnen.', anderswo: 'geblitzt' },
     { voice: 'william', text: 'Dreihunderteinundvierzig Stufen in Laboe! Und ich bin erst bei der zwölften!' },
     { voice: 'karla', text: 'In Laboe kostet das Fischbrötchen zwei Euro zwanzig. Die Bude hat leider zu.' },
   ],
   Lahnau: [
-    { voice: 'kassandra', text: 'Kurze Durchsage: In Lahnau wird ein Kameramann ins Bett gebracht. Bitte leise tippen.' },
+    { voice: 'kassandra', text: 'Kurze Durchsage: In Lahnau wird ein Kameramann ins Bett gebracht. Bitte leise tippen.', anderswo: 'spaet' },
     { voice: 'weronika', text: 'Psst. In Lahnau lag ein goldener Pferdekopf im Brunnen. Mehr sage ich nicht.' },
   ],
   Lahnstein: [
@@ -1106,7 +1106,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Lappland: [
     { voice: 'kevin', text: 'Adam hat den Weihnachtsmann getroffen! In Lappland! Und die Hotelkarte war aus echtem Holz!' },
-    { voice: 'kassandra', text: 'Der Wetterbericht: In Lappland waren es beim Feuermachen minus zwanzig Grad. Bitte Socken an.' },
+    { voice: 'kassandra', text: 'Der Wetterbericht: In Lappland waren es beim Feuermachen minus zwanzig Grad. Bitte Socken an.', anderswo: 'schnee' },
   ],
   Lauterbrunnen: [
     { voice: 'william', text: 'Spiel stopp! Spiel stopp! Lauterbrunnen! Lauter Brunnen! Wo soll ich anfangen?' },
@@ -1116,7 +1116,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'william', text: 'Hausbürsten! Gartenbürsten! Freizeitbürsten! Leipzig, alles muss gebürstet werden!' },
     { voice: 'karla', text: 'Der Whirlpool in Leipzig kostet achttausend Euro. Warmes Wasser kostet extra.' },
     { voice: 'weronika', text: 'Grüße nach Leipzig vom Käsefan Dreitausend. Der Zweitkanal ist geheim.' },
-    { voice: 'kassandra', text: 'Zur Erinnerung: Für Leipzig hat Adam fünfzehn SIM-Karten gebraucht. Alle Tarife grüßen.' },
+    { voice: 'kassandra', text: 'Zur Erinnerung: Für Leipzig hat Adam fünfzehn SIM-Karten gebraucht. Alle Tarife grüßen.', anderswo: 'land' },
   ],
   Leuna: [
     { voice: 'kassandra', text: 'Achtung, Achtung. Mini Adam möchte in Leuna aus dem Bällebad abgeholt werden.' },
@@ -1249,7 +1249,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'william', text: 'Achtung, Fähre nach Mellieha! Die Tropfen in der Scheibe sind eingebaut! Bitte nicht wischen!' },
   ],
   Meschede: [
-    { voice: 'kassandra', text: 'Wetterbericht für Meschede: Bitte den Schirm einpacken. Der Hennesee spricht aus Erfahrung.' },
+    { voice: 'kassandra', text: 'Wetterbericht für Meschede: Bitte den Schirm einpacken. Der Hennesee spricht aus Erfahrung.', anderswo: 'regen' },
     { voice: 'karla', text: 'Grüße nach Meschede! Regen am Hennesee. Der Streamtitel ist schon fertig.', when: 'regen' },
     { voice: 'kevin', text: 'In Meschede steht ein Kleines Welttheater! Für das große war kein Platz!' },
   ],
@@ -1389,7 +1389,7 @@ export const ORT_DURCHSAGEN = {
   Orlando: [
     { voice: 'kassandra', text: 'Fahrplanauskunft: Der Zug in Orlando fährt nicht. Das ist normal in Deutschland.' },
     { voice: 'william', text: 'Orlando! Jetzt ist der Automat heiß! Aufhören? Niemals!' },
-    { voice: 'karla', text: 'In der Schlange in Orlando ist man immer fast da. Aber man ist nie da.' },
+    { voice: 'karla', text: 'In der Schlange in Orlando ist man immer fast da. Aber man ist nie da.', anderswo: 'stau' },
   ],
   Osaka: [
     { voice: 'kevin', text: 'Sei der Kran, Adam! Sei der Kran! Osaka, gleiches Spiel nochmal!' },
@@ -1448,7 +1448,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'In Petra gilt keine Bonpflicht. In Frankfurt wäre das ein Skandal.' },
   ],
   Pfronten: [
-    { voice: 'kassandra', text: 'Verkehrsmeldung aus Pfronten: Die Rinder haben Vorfahrt. Alle sechshundert.' },
+    { voice: 'kassandra', text: 'Verkehrsmeldung aus Pfronten: Die Rinder haben Vorfahrt. Alle sechshundert.', anderswo: 'land' },
     { voice: 'karla', text: 'In Pfronten war Adam Influencer. Keine Sorge, das war nicht ansteckend.' },
   ],
   Pfungstadt: [
@@ -1469,7 +1469,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Potsdam: [
     { voice: 'weronika', text: 'Hallo Potsdam. Hast du mich auch lustig programmiert? Dann mache ich Arbeit jetzt.' },
-    { voice: 'kassandra', text: 'Fundbüro: In Potsdam wurde Eskalationspotenzial gefunden. Bitte bei Adam abgeben.' },
+    { voice: 'kassandra', text: 'Fundbüro: In Potsdam wurde Eskalationspotenzial gefunden. Bitte bei Adam abgeben.', anderswo: 'mau' },
     { voice: 'kevin', text: 'Hilfe! Ich werde in einem Lautsprecher gefangen gehalten! Irgendwo in Potsdam!', adam: 'sos' },
     { voice: 'karla', text: 'In Potsdam stand Adam mitten auf der Kreuzung, und nichts passierte. Es war die Fußgängerzone.' },
     { voice: 'kevin', text: 'Potsdam! Da liegt ein Schlüssel! Wem gehört der? Wir fragen für einen Freund!' },
@@ -1480,8 +1480,8 @@ export const ORT_DURCHSAGEN = {
   ],
   'Prien am Chiemsee': [
     { voice: 'kassandra', text: 'Achtung, Chiemsee. Hier spricht Frau Eber. Ich beobachte dich. Steig sofort aus.' },
-    { voice: 'karla', text: 'Auf dem See bei Prien hat Adam sich verfahren. Schuld waren die Bäume.' },
-    { voice: 'william', text: 'Zwölf Komma acht auf dem Chiemsee! Schneller, Pferdchen, schneller!' },
+    { voice: 'karla', text: 'Auf dem See bei Prien hat Adam sich verfahren. Schuld waren die Bäume.', anderswo: 'wende' },
+    { voice: 'william', text: 'Zwölf Komma acht auf dem Chiemsee! Schneller, Pferdchen, schneller!', anderswo: 'troedelt' },
     { voice: 'kevin', text: 'Ich möchte etwas Aufregenderes als Bootsverleih eins erleben! Grüße nach Prien!' },
   ],
   Prora: [
@@ -1566,7 +1566,7 @@ export const ORT_DURCHSAGEN = {
   'Rüdersdorf bei Berlin': [
     { voice: 'kassandra', text: 'Einladung nach Rüdersdorf: Dresscode Pyjama. Das Wischwasser bringt Mini Adam mit.' },
     { voice: 'weronika', text: 'Psst, Rüdersdorf. Der Pyjama-Stream war geheim. Also bitte nur flüstern.' },
-    { voice: 'karla', text: 'In Rüdersdorf hat Adam das Wischwasser kennengelernt. Große Liebe.' },
+    { voice: 'karla', text: 'In Rüdersdorf hat Adam das Wischwasser kennengelernt. Große Liebe.', anderswo: 'regen' },
   ],
   Rüdesheim: [
     { voice: 'kassandra', text: 'Liebe Fahrgäste: Der Kinderzug in Rüdesheim hat eine Betriebsstörung. Bitte Geduld.' },
@@ -1581,7 +1581,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'william', text: 'Diese Kurven! Immer diese Kurven! Bitte nicht nochmal runter! Grüße nach Rust!' },
     { voice: 'kassandra', text: 'Achtung, Achtung. Rust. Bitte nicht erschrecken. Das sind nur Adam und König Knolli.' },
     { voice: 'karla', text: 'Erst Achterbahn, dann Pizzaautomat. So sah Rust bei Adam aus.' },
-    { voice: 'kevin', text: 'Problemmotor! Problemmotor! Die Kettensäge hat kein Benzin mehr! Grusel in Rust!' },
+    { voice: 'kevin', text: 'Problemmotor! Problemmotor! Die Kettensäge hat kein Benzin mehr! Grusel in Rust!', anderswo: 'akku' },
   ],
   Saarbrücken: [
     { voice: 'kassandra', text: 'Programmhinweis: Saarbrücken. Thema der Sendung: Brücken. Eine sinnvolle Investition?' },
@@ -1654,7 +1654,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Hallo Schwetzingen! Adam ist bei euch losgefahren, und alle schauten zu. Fünf Stunden.' },
   ],
   Seattle: [
-    { voice: 'kassandra', text: 'Kleinanzeige aus Seattle: Mini Adam hat zu viel Streusalz. Abholung am Parkplatz.' },
+    { voice: 'kassandra', text: 'Kleinanzeige aus Seattle: Mini Adam hat zu viel Streusalz. Abholung am Parkplatz.', anderswo: 'schnee' },
     { voice: 'karla', text: 'Hello Seattle! Adam war kein Dieb. Adam war Tester. Die Schokolade wurde abgebucht.' },
     { voice: 'william', text: 'Hey Schatz! Ja, ich bin in Seattle! Nein, da ist keiner dran! Gegen die Stille!' },
     { voice: 'weronika', text: 'Regieanweisung für Seattle: Auf der Bühne bitte nicht rumhampeln. Ja, genau du, Mini Adam.' },
@@ -1668,7 +1668,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Hallo Seesen! Von Hamburg bis zu euch war Adam live. Auch Rückfahrten sind Fernsehen.' },
   ],
   Siegen: [
-    { voice: 'kassandra', text: 'Stimmt es, dass Adam Spender bezahlt, nicht für Siegen zu spenden? Frage für einen Freund.' },
+    { voice: 'kassandra', text: 'Stimmt es, dass Adam Spender bezahlt, nicht für Siegen zu spenden? Frage für einen Freund.', anderswo: 'offen nichtsiegen' },
     { voice: 'weronika', text: 'Psst. Siegen hat das kleinste Beatles-Museum der Welt. Bitte ganz leise mitsingen.' },
     { voice: 'karla', text: 'In Siegen war nur ein Guide erlaubt. Dem zweiten hat Adam den Schuh zugebunden.' },
     { voice: 'kevin', text: 'Was ist schlimmer als verlieren? Siegen! Ich kann nicht mehr! Siegen!' },
@@ -1745,7 +1745,7 @@ export const ORT_DURCHSAGEN = {
   Stade: [
     { voice: 'karla', text: 'Bitte entschuldigen Sie die Störung. Stade, Sie sind äußerst adrett gekleidet.' },
     { voice: 'kassandra', text: 'Achtung, Achtung. In Stade gibt es einen Trickbetrüger. Kleiner Spaß. Es ist nur Adam.' },
-    { voice: 'kevin', text: 'Polizei, Polizei, Polizei! Kleiner Spaß! Grüße nach Stade!' },
+    { voice: 'kevin', text: 'Polizei, Polizei, Polizei! Kleiner Spaß! Grüße nach Stade!', anderswo: 'geblitzt' },
   ],
   'Staufen im Breisgau': [
     { voice: 'kassandra', text: 'Fundbüro: Auf dem Weg zur Burg Staufen ist ein Handy gefallen. Wessen Handy war das?' },
@@ -1821,7 +1821,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Torfhaus: [
     { voice: 'kassandra', text: 'Volkszählung: Torfhaus hat neun Einwohner. Vielleicht auch acht. Bitte einmal durchzählen.' },
-    { voice: 'weronika', text: 'Hausordnung für Torfhaus: Im Schnee wird gerollt. Wer unten ankommt, darf noch mal hoch.' },
+    { voice: 'weronika', text: 'Hausordnung für Torfhaus: Im Schnee wird gerollt. Wer unten ankommt, darf noch mal hoch.', anderswo: 'schnee' },
     { voice: 'karla', text: 'Fünfzig Cent für die Toilette in Torfhaus? Bei Adam waren es nur vierzig.' },
     { voice: 'kevin', text: 'In Torfhaus kann man rutschen! Einfach so auf dem Boden! Umsonst!' },
     { voice: 'william', text: 'Rezeption! Rezeption! Ich war das nicht! Ich komme von extern! Grüße nach Torfhaus!' },
@@ -1864,7 +1864,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Ulrichstein: [
     { voice: 'kassandra', text: 'Flugsicherung Ulrichstein: Bitte den Luftraum über dem Parkplatz freihalten.' },
-    { voice: 'karla', text: 'Drei Stunden auf einem Parkplatz in Ulrichstein. Und es war kein Stau.' },
+    { voice: 'karla', text: 'Drei Stunden auf einem Parkplatz in Ulrichstein. Und es war kein Stau.', anderswo: 'stau' },
   ],
   Vaduz: [
     { voice: 'kassandra', text: 'Achtung, Achtung. Vaduz. Bitte nicht blinzeln. Sonst ist Liechtenstein schon vorbei.' },
@@ -1916,8 +1916,8 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Hallo Volkmarsen! Von euch ging es spontan und live bis nach Werl. Einfach so.' },
   ],
   Wächtersbach: [
-    { voice: 'kassandra', text: 'Servicehinweis für Wächtersbach: Die Popcornmaschine ist nur für den Hausgebrauch. Eigentlich.' },
-    { voice: 'william', text: 'Popcorn geht! Staubsaugen geht! Alles an der Ladesäule! Grüße nach Wächtersbach!' },
+    { voice: 'kassandra', text: 'Servicehinweis für Wächtersbach: Die Popcornmaschine ist nur für den Hausgebrauch. Eigentlich.', anderswo: 'geladen' },
+    { voice: 'william', text: 'Popcorn geht! Staubsaugen geht! Alles an der Ladesäule! Grüße nach Wächtersbach!', anderswo: 'geladen' },
   ],
   Wacken: [
     { voice: 'william', text: 'Wacken! Wacken! Wacken! Das funktioniert ja wirklich!' },
@@ -2028,13 +2028,13 @@ export const ORT_DURCHSAGEN = {
     { voice: 'william', text: 'Stuttgart! Wuppertal! Berlin! Hamburg! Grüße an die Fans in Mexiko!' },
   ],
   'Wurster Nordseeküste': [
-    { voice: 'kassandra', text: 'Verkehrsmeldung: An der Wurster Nordseeküste gilt nachts Dinoschutz. Bitte leise fahren.' },
+    { voice: 'kassandra', text: 'Verkehrsmeldung: An der Wurster Nordseeküste gilt nachts Dinoschutz. Bitte leise fahren.', anderswo: 'spaet' },
     { voice: 'william', text: 'Sie ist die einzige Kandidatin! Sie ist weiter! Ruft trotzdem an! Grüße an die Nordsee!' },
     { voice: 'karla', text: 'Moin Wurster Nordseeküste! Fischer, Fischer, wie tief ist das Wasser? Adam hat es gelernt.' },
     { voice: 'kevin', text: 'Wie viele H hat Kuh? Eins! Das war am Deich die Prüfungsfrage! Ich hab bestanden!' },
   ],
   Würzburg: [
-    { voice: 'kassandra', text: 'Verkehrsmeldung aus Würzburg: Am Steuer ist ein Pyjama erlaubt. Adam hat das geprüft.' },
+    { voice: 'kassandra', text: 'Verkehrsmeldung aus Würzburg: Am Steuer ist ein Pyjama erlaubt. Adam hat das geprüft.', anderswo: 'spaet' },
     { voice: 'karla', text: 'Adam bekam eine Tasche aus Würzburg geschenkt. Mit Bürste. Eine sehr schöne Bürste.' },
   ],
   Wurzen: [
@@ -2064,7 +2064,7 @@ export const ORT_DURCHSAGEN = {
   ],
   'Zinnwald-Georgenfeld': [
     { voice: 'weronika', text: 'Das Satelliten-Internet in Zinnwald-Georgenfeld machte damals Geräusche. Ich war das nicht.' },
-    { voice: 'karla', text: 'In Zinnwald-Georgenfeld holte Adam sich das Internet aus dem Weltall.' },
+    { voice: 'karla', text: 'In Zinnwald-Georgenfeld holte Adam sich das Internet aus dem Weltall.', anderswo: 'starlink netz' },
   ],
   Zürich: [
     { voice: 'kassandra', text: 'Amtliche Mitteilung an Zürich: Wir entschuldigen uns in aller Ausführlichkeit als Deutsche.' },

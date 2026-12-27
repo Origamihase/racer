@@ -468,7 +468,7 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
       const tg = tagsOf(d);
       if (tg.includes('drin')) ok(r.hier === d.ort, `${drv} ${seed}: [drin] ${d.ort} außerhalb (in ${r.hier || '–'}): „${r.text}“`);
       else if (tg.includes('unterwegs')) ok(r.ziel === d.ort && r.hier !== d.ort, `${drv} ${seed}: [unterwegs] ${d.ort} nicht auf dem Weg: „${r.text}“`);
-      // (aus der Ferne: durchsagen.js ausDerFerne, Prüfstand durchsagenruhe-test)
+      // (aus der Ferne, wenn es zur Lage passt: durchsagen.js FERN, Prüfstand durchsagenruhe-test)
       else ok(r.hier === d.ort || r.ziel === d.ort || eben || FERN.includes(STAPEL.indexOf(d)), `${drv} ${seed}: ${d.ort} weder hier noch Ziel noch eben verlassen (hier ${r.hier || '–'}, Ziel ${r.ziel || '–'}): „${r.text}“`);
     }
     ok(new Set(eigene.map((r) => r.text)).size === eigene.length, `${drv} ${seed}: eine eigene Durchsage kam zweimal`);
@@ -491,7 +491,7 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   const anteil = sum.eigene / sum.ds;
   // (gemessen am 22.12.2026 in 24 Streams zu 40 Minuten: 8 bis 22 je Stream, im Schnitt 16 % der Durchsagen; vorher kam
   // in diesem Takt keine einzige)
-  ok(anteil >= 0.2 && anteil <= 0.65, `${sum.eigene} von ${sum.ds} Durchsagen sind eigene der Orte (${(anteil * 100).toFixed(0)} %)`);
+  ok(anteil >= 0.06 && anteil <= 0.45, `${sum.eigene} von ${sum.ds} Durchsagen sind eigene der Orte (${(anteil * 100).toFixed(0)} %)`);
   ok(sum.orte >= 6 && sum.gegruesst >= 0.6 * sum.orte, `nur ${sum.gegruesst} von ${sum.orte} durchfahrenen Orten bekamen eine eigene Durchsage`);
   // (gemessen in denselben 24 Streams: 17 bis 50 je Stream, im Schnitt 31)
   ok(sum.chat >= 40, `nur ${sum.chat} eigene Chatzeilen der Orte in drei Streams`);

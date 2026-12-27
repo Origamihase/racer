@@ -8,7 +8,9 @@
 // Navi-Ziel ist, jede höchstens einmal je Stream, und keine erzählt, was eine andere dort schon erzählt hat (kern).
 // Und der Spielstand merkt sich über die Streams hinweg, was zuletzt zu hören war (Besitzer, 27.12.2026: „Manche
 // Durchsagen wiederholen sich schon recht oft“, „Die Raabstory zB“; save.gehoert, merke, frisch): Es kommt, was am
-// längsten nicht dran war, und viele Durchsagen der Orte sind auch anderswo zu hören (ausDerFerne).
+// längsten nicht dran war. Eine Durchsage zu einem Ort gehört an den Ort. Anderswo kommt sie nur, wenn sie zu dem passt,
+// was gerade geschieht (anderswo, FERN; Besitzer, 27.12.2026: „Am Ort selbst passt es besser, aber es ist kein No Go, wenn
+// es zur Situation passt - wie beim Strafzettel.“).
 // Eigener Zufall je Stream (mulberry32, wie die Gags): Abstände, Stapel, Käufer und Platzhalter ziehen nie aus
 // Math.random. Gesprochen wird nur in einer ruhigen Lücke (game/parts/ereignisse.js updateDurchsagen).
 import { DURCHSAGEN, DURCHSAGEN_REGEN, CHAT_CITIES, viewerNameAt } from '../data.js';
@@ -27,12 +29,11 @@ import { places } from '../map/graph.js';
  * goal: so kurz vor dem Brunnen beginnt keine mehr (gleich kommt die Folge) · speak: so lange nach der Spende spricht
  * sie frühestens · lage: Anteil der Züge, in denen eine Durchsage zur Lage vor den allgemeinen kommt · ort: Anteil der
  * Züge, in denen ein Ort zuerst seine eigene bekommt (hier: der Wagen fährt durch ihn oder eben aus ihm hinaus; folge:
- * ebenso, und die Folge BrunnenTV dort ist eben vorbei; ziel: er ist das Navi-Ziel) · fern: Anteil der übrigen Züge, in
- * denen eine Durchsage zu einem Ort kommt, der gerade nicht dran ist (ausDerFerne) · ruhe: Erst nach so vielen anderen
+ * ebenso, und die Folge BrunnenTV dort ist eben vorbei; ziel: er ist das Navi-Ziel) · ruhe: Erst nach so vielen anderen
  * Durchsagen (rund zwei Streams von einer Dreiviertelstunde) hat eine wieder Vorrang, weil sie zum Moment oder zur Lage
  * passt. Vorher kam „Da vorn steht vielleicht ein Ü-Wagen“ in jedem Stream, denn auf der Autobahn passt sie immer.
  */
-export const DS = { gap: [27, 45], eager: [0.85, 1.3], after: [4, 9], soon: 25, min: 18, big: 100, moment: 45, quiet: 2.5, studio: 4, goal: 25, speak: 1.2, lage: 0.6, ort: { hier: 0.9, folge: 0.6, ziel: 0.65 }, fern: 0.6, ruhe: 200 };
+export const DS = { gap: [27, 45], eager: [0.85, 1.3], after: [4, 9], soon: 25, min: 18, big: 100, moment: 45, quiet: 2.5, studio: 4, goal: 25, speak: 1.2, lage: 0.6, ort: { hier: 0.9, folge: 0.6, ziel: 0.65 }, ruhe: 200 };
 /**
  * Momente, die eine Durchsage auslösen können (Game.dsMoment), und das Stichwort (when), das zu ihnen passt. Dazu das
  * Ortsschild ('schild', ohne Stichwort): Fährt der Wagen in einen Ort, kommt bald dessen eigene (Durchsagen.eigene).
@@ -113,23 +114,14 @@ const kernVon = (i) => {
   return KERNE.get(i);
 };
 /**
- * Durchsagen eines Orts, die auch passen, wenn Mini Adam ganz woanders fährt: Sie nennen ihn („In Erfurt klemmte mal eine
- * Klorolle an der Ladentür.“) und reden ihn nicht an, als wäre der Wagen dort („Hallo Kiel!“), sagen nichts über den Weg,
- * das Ziel oder diesen Stream und keine Seite (im Linksverkehr tauscht sie). Mit Stichwort oder Antwort im Chat (when,
- * adam) bleiben sie an ihrem Ort. Ergebnis: ihre Plätze in STAPEL. (Vorher waren von den gut 1.200 Durchsagen der Orte je
- * Stream rund 15 zu hören, die 183 allgemeinen teilten sich den Rest)
+ * Durchsagen eines Orts, die auch anderswo kommen dürfen, sobald eins der Dinge geschieht, von denen sie handeln: anderswo
+ * nennt die Stichworte (wie when: FACTS), die dafür alle stimmen müssen – der Strafzettel von Laboe nach einem Blitzer, der
+ * Schirm von Augsburg im Regen. Ergebnis: ihre Plätze in STAPEL. Es sind ausgesuchte Sätze, die ihren Ort nennen und ohne
+ * Vorwissen zu verstehen sind. Als Füllstoff kommt keine.
  */
-const VERHAELTNIS = 'in|aus|bei|beim|am|an|nach|von|vom|auf|im|zu|zum|zur|für';
-const NUR_NAH =
-  /^(moin|hallo|cześć|dzień)|\b(jetzt|gleich|heute|diesmal|dies(er|e|es|em|en)|hier|ihr|euch|eure?[rsnm]?|links|rechts|unterwegs|weg|wir|uns|unser[a-z]*|da|navi|ziel|fahren sie|ziehen sie|bekommt|willkommen|stream|fähre|auf geht|auf der anderen)\b|schöner brunnen!/i;
-export const ausDerFerne = (d) => {
-  if (!d.ort || d.when || d.adam || NUR_NAH.test(d.text)) return false;
-  const p = places.find((q) => q.key === d.ort);
-  // (ohne den letzten Buchstaben: Bremen, Bremer)
-  const namen = ((d.ort + ' ' + (p ? p.name : '')).match(/[A-Za-zÀ-ɏ'-]{4,}/g) || []).map((n) => n.slice(0, Math.max(4, n.length - 1)));
-  return namen.some((n) => new RegExp(`(^|[^A-Za-zÀ-ɏ])(${VERHAELTNIS}) (\\S+ )?${n}`, 'i').test(d.text));
-};
-export const FERN = STAPEL.map((d, i) => (ausDerFerne(d) ? i : -1)).filter((i) => i >= 0);
+export const FERN = STAPEL.flatMap((d, i) => (d.anderswo ? [i] : []));
+/** Die Stichworte, wegen denen die Durchsage an Platz i gerade passt: die allgemeinen when, die aus der Ferne anderswo. */
+const anlass = (i) => keysOf(STAPEL[i].anderswo ? { when: STAPEL[i].anderswo } : STAPEL[i]);
 
 /** So merkt sich der Spielstand eine Durchsage (save.gehoert): kurz, und auch dann richtig, wenn neue dazukommen. */
 export const merkmal = (d) => hashString(d.text).toString(36);
@@ -260,16 +252,22 @@ export class Durchsagen {
   }
 
   /**
-   * Durchsagen aus der Ferne (FERN), die jetzt kommen können: keine, während der Wagen durch einen Ort fährt (da geht es
-   * um diesen), nicht die des Navi-Ziels (die sind bei eigene dran) und keine zu einem Ort, durch den er in diesem Stream
-   * schon fuhr („Grüße nach Kapstadt“ gleich nach dem Flug von dort, R61-I7), keine zweimal im Stream und keine, nach der ihr Ort bei einem Besuch
-   * nichts Eigenes mehr zu sagen hätte.
+   * Passt die Durchsage d eines anderen Orts jetzt (anderswo)? Nie, während der Wagen durch einen Ort fährt (da geht es um
+   * diesen), nicht die des Navi-Ziels (die sind bei eigene dran) und keine zu einem Ort, durch den er in diesem Stream schon
+   * fuhr („Grüße nach Kapstadt“ gleich nach dem Flug von dort, R61-I7).
    */
-  ferne(hier, ziel) {
-    if (hier) return [];
+  passtFern(d, fits, hier, ziel) {
+    return !hier && d.ort !== ziel && !this.orte.has(d.ort) && fits({ when: d.anderswo });
+  }
+
+  /**
+   * Durchsagen aus der Ferne (FERN), die jetzt kommen können (passtFern): keine zweimal im Stream und keine, nach der ihr Ort
+   * bei einem Besuch nichts Eigenes mehr zu sagen hätte.
+   */
+  ferne(fits, hier, ziel) {
     return FERN.filter((i) => {
       const ort = STAPEL[i].ort;
-      if (ort === ziel || this.orte.has(ort) || this.used.has(i) || this.erzaehlt(ort, kernVon(i))) return false;
+      if (!this.passtFern(STAPEL[i], fits, hier, ziel) || this.used.has(i) || this.erzaehlt(ort, kernVon(i))) return false;
       return PLAETZE.get(ort).some((k) => k !== i && !this.used.has(k) && keysOf(STAPEL[k]).every((w) => w === 'drin') && !this.erzaehlt(ort, kernVon(k)) && !gleicheGeschichte(kernVon(k), kernVon(i)));
     });
   }
@@ -290,7 +288,7 @@ export class Durchsagen {
    * eben passiert ist, geht vor; nur die Folge BrunnenTV teilt sich den Platz mit dem Ort, in dem sie lief.
    */
   eigene(fits, hier, ziel, moment) {
-    if (moment.some((i) => !keysOf(STAPEL[i]).includes(MOMENTS.folge))) return [];
+    if (moment.some((i) => !anlass(i).includes(MOMENTS.folge))) return [];
     const O = DS.ort;
     const neu = (ort) => (PLAETZE.get(ort) || []).filter((i) => !this.used.has(i) && !this.erzaehlt(ort, kernVon(i)));
     const frei = (ort) => neu(ort).filter((i) => fits(STAPEL[i]));
@@ -308,8 +306,8 @@ export class Durchsagen {
    * Die nächste Durchsage vom Stapel, die jetzt passt (fits(d): stimmt jedes Stichwort). Zuerst eine zum Moment, dann
    * gern eine des Orts, durch den der Wagen fährt, oder des Navi-Ziels (hier, ziel: siehe eigene), sonst mit DS.lage eine
    * zur Lage, sonst irgendeine. Der Klassiker (KLASSIKER) kommt nur, wenn er fällig ist, dann vor denen zur Lage; ist jede passende schon gesagt, beginnt ein neuer Durchgang (ohne die zuletzt gesagte;
-   * die der Orte kommen in keinem zweiten). Vorrang für Moment und Lage hat nur, was DS.ruhe andere lang nicht zu hören
-   * war; statt einer allgemeinen kommt mit DS.fern eine aus der Ferne (this.fern). Aus dem, was so zur Wahl steht, kommt
+   * die der Orte kommen in keinem zweiten). Zum Moment und zur Lage zählen auch die aus der Ferne (this.fern: So eine
+   * wurde gezogen). Vorrang hat dabei nur, was DS.ruhe andere lang nicht zu hören war. Aus dem, was so zur Wahl steht, kommt
    * eine aus dem Drittel, das am längsten nicht zu hören war, auch in früheren Streams nicht (alter), möglichst nicht zum
    * Running Gag von eben und von einer anderen Stimme als zuletzt. Ergebnis: Index in STAPEL oder −1.
    */
@@ -325,17 +323,13 @@ export class Durchsagen {
     if (!free.length) return -1;
     const alter = this.alter();
     const frisch = (i) => alter.von(i) >= DS.ruhe && alter.thema(i);
-    const now = free.filter((i) => keysOf(ALL[i]).some((k) => MOMENT_KEYS.has(k)) && frisch(i));
-    const lage = free.filter((i) => zurLage(ALL[i]) && frisch(i));
+    const ferne = this.ferne(fits, hier, ziel);
+    const passend = [...free, ...ferne].filter(frisch);
+    const now = passend.filter((i) => anlass(i).some((k) => MOMENT_KEYS.has(k)));
+    const lage = passend.filter((i) => ferne.includes(i) || zurLage(ALL[i]));
     const ort = this.eigene(fits, hier, ziel, now);
     const witz = this.g.t >= this.klassikerT && fits(ALL[KLASSIKER]) ? [KLASSIKER] : [];
-    let list = ort.length ? ort : now.length ? now : witz.length ? witz : lage.length && this.rnd() < DS.lage ? lage : null;
-    this.fern = false;
-    if (!list) {
-      const ferne = this.rnd() < DS.fern ? this.ferne(hier, ziel) : [];
-      this.fern = ferne.length > 0;
-      list = this.fern ? ferne : free;
-    }
+    let list = ort.length ? ort : now.length ? now : witz.length ? witz : lage.length && this.rnd() < DS.lage ? lage : free;
     const neuerGag = list.filter(alter.thema);
     if (neuerGag.length) list = neuerGag;
     // (das Drittel, das am längsten her ist, mindestens drei; was gleich lange her ist, zählt ganz dazu)
@@ -347,6 +341,7 @@ export class Durchsagen {
     // (der Klassiker zählt nicht zum Durchgang, für ihn gilt nur seine Uhr)
     if (i === KLASSIKER) this.stelleKlassiker(this.g.t, KLASSIKER_UHR.wieder);
     else this.used.add(i);
+    this.fern = ferne.includes(i);
     this.last = i;
     this.count++;
     return i;

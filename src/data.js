@@ -1799,6 +1799,167 @@ export const DURCHSAGEN = [
   // (https://youtu.be/XuR-yL3Ily0?t=6964), wörtlich (gekürzt um „Achtung, Achtung!“ und „Fahren Sie sofort links ran.“,
   // damit sie auf die Karte passt); nur, wo links gefahren wird (game/linksfahrt.js)
   { voice: 'kassandra', text: 'Hier spricht das Bundesamt für Güterverkehr. Sie sind linksseitig überladen.', when: 'linksverkehr', adam: 'rucksack' },
+  // … und der dritte Schwung aus Streams, die im Dezember 2026 noch einmal gelesen wurden (der Eigentümer, 27.12.2026: „Das
+  // Wissensarchiv hat mehr Einträge bekommen. Vielleicht findest du noch was passendes, dass man verständlich verwenden
+  // kann.“). Zuerst, was zum Moment passt: geblitzt, ein Rempler, eine Spende, Akku, geladen, Stau, Wenden, Gebote …
+  // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 2:38:50 „Wir machen 25 Bilder pro Sekunde.“
+  { voice: 'kevin', text: 'Nur ein Blitzerfoto? Mini Adam macht fünfundzwanzig Bilder pro Sekunde!', when: 'geblitzt' },
+  // belegt: 7EESxS1l9fA (Grüne Woche 25.01.2025) 29:15 „Ich hab's getan für die Statistik.“
+  { voice: 'weronika', text: 'Geblitzt? Keine Sorge. Das hat Mini Adam nur für die Statistik getan.', when: 'geblitzt' },
+  // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 1:59:01, er wachte auf, „weil der Bus geblitzt wurde“
+  { voice: 'karla', text: 'Adam ist mal im Nachtbus aufgewacht, weil der Bus geblitzt wurde. Das kann jedem passieren.', when: 'geblitzt' },
+  // belegt: puFlEtgZFv4 (Braunschweig 24.08.2017) 0:29:11 „wir dürfen nur 5 km/h laufen, wenn wir Kameramann dabei haben“
+  { voice: 'kassandra', text: 'Zu Fuß durfte Adam mit Kameramann nur fünf Kilometer pro Stunde laufen. Da blitzt nichts.', when: 'geblitzt' },
+  // belegt: UTriIJ2nwDo (Dokomi 07.06.2025) 9:45 „Ich würde sagen, überall wird gefilmt.“
+  { voice: 'kassandra', text: 'Hinweis: In diesem Bereich wird gefilmt. Und laut Adam auch sonst überall.', when: 'geblitzt' },
+  // belegt: io-wpwIsVnQ (Carrera Racing Night 02.11.2024) 28:26 „Aber ist nichts passiert, ein kleiner Kratzer nur … Rekord! So nah war
+  // noch keiner dran heute.“
+  { voice: 'william', text: 'Rekord! So nah war heute noch keiner dran! So feiert man das beim Autorennen!', when: 'rempler' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:33:45 „Ich kann auch Auto fahren. Also, ja, können nicht, aber ich darf.“
+  { voice: 'kevin', text: 'Adam sagte mal übers Autofahren: Können nicht, aber ich darf!', when: 'rempler' },
+  // belegt: 7EESxS1l9fA (Grüne Woche 25.01.2025) 29:15, wie oben
+  { voice: 'weronika', text: 'Rums! Der alte Mini Adam würde sagen: Ich habe es für die Statistik getan.', when: 'rempler' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:58:25, 3:01:20 „Ich muss rechts ranfahren, weil er 10 Euro gespendet hat.“
+  { voice: 'kassandra', text: 'Eine große Spende! Der alte Mini Adam würde dafür sofort rechts ranfahren.', when: 'spende rechtsverkehr' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:37:25 „Das hilft, die nächsten zehn Kilometer zu finanzieren.“
+  { voice: 'karla', text: 'Danke an {spender}! Damit sind die nächsten zehn Kilometer finanziert.', when: 'spende' },
+  // belegt: mfL9SKugyqo (Düsseldorf 25.01.2018) 56:05 „Wie können denn Spenden Blödsinn sein? … Spende ist doch Spende.“
+  { voice: 'weronika', text: 'Wie können denn Spenden Blödsinn sein? Spende ist doch Spende, sagt Adam. Danke!', when: 'spende' },
+  // belegt: XPobwL75B_Q (Landshut 13.07.2017) 3:19:50 „Die blinkt die ganze Zeit, dass sie 0% Akku hat. … was blinkst du dann“
+  { voice: 'kevin', text: 'Meine Powerbank ist leer und blinkt! Wenn du leer bist, was blinkst du dann, du Trottel?', when: 'akku' },
+  // belegt: nLK-0cZH8kM (Chemnitz 14.08.2025) 3:05, an den Tischen wie ein Kellner: „Schmeckt es? Alles gut bei Ihnen?“
+  { voice: 'karla', text: 'Schmeckt das Popcorn? Alles gut bei Ihnen? Dann komme ich später noch mal vorbei.', when: 'geladen' },
+  // belegt: UTriIJ2nwDo (Dokomi 07.06.2025) 10:10 „Bewerten Sie auf einer Skala von 1 bis 10“
+  { voice: 'kassandra', text: 'Umfrage: Bitte bewerten Sie diesen Brunnen auf einer Skala von eins bis zehn.', when: 'folge' },
+  // belegt: QoFLi-yrFFI (Hamburg 09.08.2018, in der Limousine) 16:55 „Halten wir schon oder sind wir da oder fahren Sie noch?“
+  { voice: 'weronika', text: 'Kurze Frage von hinten: Halten wir schon, sind wir da, oder fahren Sie noch?', when: 'stau' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:32:15 „Herzlich willkommen beim großen Verkehrschaos.“
+  { voice: 'kassandra', text: 'Herzlich willkommen beim großen Verkehrschaos. Mini Adam versucht jetzt zu wenden.', when: 'wende' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:22:15 „Wir sind im Kreis gelaufen.“ – „Nein, der Kreis ist um dich gelaufen.“
+  { voice: 'karla', text: 'Mini Adam fährt nicht im Kreis. Der Kreis fährt um ihn herum.', when: 'wende' },
+  // belegt: yrzjiFv1ucU (Elend 28.12.2017) 48:00 „und dann müsst ihr aber wieder zurück, weil ihr euch verfahren habt“
+  { voice: 'weronika', text: 'Routenhinweis: Ihr müsst jetzt wieder zurück, weil ihr euch verfahren habt.', when: 'wende' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:17:55, aus dem Chat: „Fahr nach San Francisco zum Big Ben.“
+  { voice: 'kevin', text: 'Mini Adam, fahr nach San Francisco! Zum Big Ben! Ach so, der ist da gar nicht?', when: 'offen' },
+  // belegt: 7EESxS1l9fA (Grüne Woche 25.01.2025) 27:30 „Wie komme ich jetzt nach Bayern? … auch gerne Kuba, Fidschi.“
+  { voice: 'karla', text: 'Wir hätten gern Bayern als nächstes Ziel. Oder auch gerne Kuba. Oder Fidschi.', when: 'offen' },
+  // belegt: yrzjiFv1ucU (Elend 28.12.2017) 1:23:35, im Spendenrennen führt „bei mir zu Hause“, von mehreren Leuten
+  { voice: 'william', text: 'Bieterfrage! Zählt bei mir zu Hause auch als Ort? Der Kuchen ist fertig!', when: 'offen' },
+  // belegt: kwp76Ua5Ajw (Motor Show Essen 04.12.2022) 14:25 „Wie viel, Chat, würdet ihr … bieten, … wenn ihr das kostenlos
+  // erhalten wollt?“
+  { voice: 'kassandra', text: 'Umfrage: Wie viel bietet ihr, wenn ihr das nächste Ziel kostenlos haben wollt?', when: 'offen' },
+  // belegt: i18ttNga9wE (Bocholt 24.05.2018) 57:50 „Ich weiß gar nicht, warum ich hergeschickt wurde.“
+  { voice: 'weronika', text: 'Warum schickt ihr Mini Adam nach {ziel}? Er weiß es nicht. Das kennt er schon.', when: 'ziel' },
+  // belegt: i18ttNga9wE (Bocholt 24.05.2018) 55:55 „Ja, cool, das war Bocholt. … dann müssen wir noch weitermachen.“
+  { voice: 'karla', text: 'Ja, cool, das war {ort}. Und jetzt? Weitermachen!', when: 'ort faehrt durchfahrt' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 1:06:55, Durchsage: „bleibt zu Hause. Es laufen zwei Verrückte in der Stadt
+  // herum.“, unterschrieben mit „Der Bürgermeister.“
+  { voice: 'kassandra', text: 'Bitte bleibt zu Hause. Es sind Verrückte in der Stadt unterwegs. Der Bürgermeister.', when: 'ort' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 3:14:20, aus dem Chat: „wir befinden uns in einer Spielstraße“
+  { voice: 'weronika', text: 'Augen auf, Mini Adam. Vielleicht befinden wir uns in einer Spielstraße.', when: 'ort faehrt' },
+  // belegt: 9Wi3KmwuPUA (Vilnius 14.02.2019) 10:00 „Aber hier ist ja Licht, also kann es sich nur um einen seriösen Ort“
+  { voice: 'karla', text: 'Hier ist ja Licht. Also kann es sich nur um einen seriösen Ort handeln.', when: 'ort spaet' },
+  // belegt: ioMFRR0NN_8 (Festival 28.05.2026) 30:35 „Grüße gehen raus an die Nachbarn.“
+  { voice: 'william', text: 'Es ist spät, und ich höre den Stream auf voller Lautstärke! Grüße gehen raus an die Nachbarn!', when: 'spaet' },
+  // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 1:15:35 „streamen in Full HD, streamen in Full HD, streamen in Full HD“
+  { voice: 'william', text: 'Wir streamen in Full HD! In Full HD! Ich wiederhole: in Full HD!', when: 'netz' },
+  // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 1:26:45 „Ich habe fünf Provider aneinander gebunden. Es gibt in Deutschland
+  // nur drei, aber egal.“
+  { voice: 'kassandra', text: 'Adam hat mal fünf Mobilfunknetze gebündelt. In Deutschland gibt es nur drei, aber egal.', when: 'netz' },
+  // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 39:15 „ich glaube, wir können es fahren, aber ich glaube, wir dürfen es nicht“
+  { voice: 'karla', text: 'Die linke Spur? Ich glaube, wir können sie fahren. Aber wir dürfen sie nicht fahren.', when: 'ab linkszu' },
+  // belegt: Vayg1c8GCdo (Schriesheim 05.03.2023) 10:50 „Ich gebe Ihnen 5 Cent, wenn Sie Autopilot anmachen.“
+  { voice: 'kevin', text: 'Mini Adam, ich gebe dir fünf Cent, wenn du den Autopiloten anmachst!', when: 'ab faehrt' },
+  // belegt: yrzjiFv1ucU (Elend 28.12.2017) 1:56:15 „Aus rechtlichen Gründen kann ich keine Zusammenfassung geben.“
+  { voice: 'kassandra', text: 'Neu dabei? Aus rechtlichen Gründen gibt es leider keine Zusammenfassung.', when: 'lange' },
+  // belegt: 7EESxS1l9fA (Grüne Woche 25.01.2025) 38:55 „Wer nach kurz fragt, der bekommt lang.“
+  { voice: 'weronika', text: 'Ich wollte eigentlich nur kurz reinschauen. Aber wer nach kurz fragt, der bekommt lang.', when: 'lange' },
+  // belegt: yrzjiFv1ucU (Elend 28.12.2017) 1:36:00 „Die Weihnachtsfeier, die war 80% seriös. Zumindest der Teil, wo ich weg war.“
+  { voice: 'karla', text: 'Die Weihnachtsfeier war zu achtzig Prozent seriös. Die restlichen zwanzig waren Adam.', when: 'advent' },
+  // … dann echte Durchsagen und Wünsche aus dem Chat von damals, leicht gekürzt. Bocholt, 24.05.2018 (i18ttNga9wE): 3:07:45,
+  // 33:20, 40:22, 38:17, 2:21:25, 3:48:25, 3:48:50, 3:54:10, 1:13:20 (der Guide, „der sich vor 20 Minuten angekündigt hat,
+  // dass er in 15 Minuten kommt“)
+  { voice: 'weronika', text: 'Tintenfische sind Außerirdische. Und ganz wichtig: Dachs grüßt Efeu.' },
+  { voice: 'kevin', text: 'Nichts ist Lava! Nichts ist Lava! Vier, drei, zwei, eins! Nicht verbrannt!' },
+  { voice: 'kassandra', text: 'Frau Schloppen, bitte an Kasse drei. Ich wiederhole. Frau Schloppen, Kasse drei.' },
+  { voice: 'karla', text: 'Werbung: Jetzt noch schneller völlig unwitzige Unterhosenwitze einsenden!' },
+  { voice: 'kassandra', text: 'Fahrgastinformation: Rauchen und Furzen sind im Wagen verboten. Vielen Dank.' },
+  { voice: 'weronika', text: 'Unterhosen verhalten sich zu Boxershorts wie Lauch zu Porree. Denkt mal darüber nach.' },
+  { voice: 'kevin', text: 'Zwei plus zwei mal zwei sind sechs! Punkt vor Strich, du kleiner Horst!' },
+  { voice: 'kevin', text: 'Mini Adam, mach mal einen Kopfstand auf einem Bein!' },
+  { voice: 'weronika', text: 'Der Guide kommt in fünfzehn Minuten. Das hat er vor zwanzig Minuten gesagt.' },
+  // … Greifswald, 26.04.2018 (aNI0JC6-m9M): 3:16:35, 3:43:20, 1:45:30, 3:31:20 („Der Witz ist schon 177 Jahre alt.“), 3:02:00
+  // („Ich habe als Kind immer Autos nachgemacht.“), 59:35 (eine Durchsage las nur Nachkommastellen vor: „alles, was wir
+  // hören, ist Pi“)
+  { voice: 'kassandra', text: 'Eine wichtige Mitteilung aus dem Chat: Ich esse gerade ein Käsebrot.' },
+  { voice: 'weronika', text: 'Ich möchte bitte im Chat verpixelt werden. Danke.' },
+  { voice: 'karla', text: 'Kann diese Durchsage auch Klingonisch? Ich frage für einen Freund vom Raumschiff.' },
+  { voice: 'kassandra', text: 'Laut Adam ist der Unterhosenwitz hundertsiebenundsiebzig Jahre alt. Er hält sich gut.' },
+  { voice: 'kevin', text: 'Adam hat als Kind immer Autos nachgemacht! Brumm! Und jetzt der nächste Gang! Brumm!' },
+  { voice: 'kassandra', text: 'Drei Komma eins vier eins fünf neun zwei sechs. Das war Pi. Gute Fahrt noch.' },
+  // … Valencia, 14.06.2018 (j_mqexUfTEM) 14:44, wörtlich eine Durchsage
+  { voice: 'karla', text: 'Kennt ihr das? Ihr habt eine Brotdose und wollt sie unbedingt aufhängen.' },
+  // … Düsseldorf, 25.01.2018 (mfL9SKugyqo): 18:05 („Ihr könnt alle Fragen der Welt stellen. Ich werde sie nicht beantworten“), 1:16:40 (Parodie
+  // auf eine Anrufsendung), 3:04:20 („nennen das einfach Sonstiges TV“), 3:43:20 (zwei Kameraleute nebeneinander)
+  { voice: 'kassandra', text: 'Fragestunde: Ihr könnt alle Fragen der Welt stellen. Beantwortet wird keine.' },
+  { voice: 'william', text: 'Welche Tiere haben die Endung I? Hundi und Katzi sind leider falsch!' },
+  { voice: 'william', text: 'Hier ist Sonstiges TV! Wir machen dies und das!' },
+  { voice: 'karla', text: 'Technik-Tipp: zwei Kameraleute nebeneinander, und der Stream läuft in Drei D.' },
+  // … Oktoberfest München, 21.09.2017 (tsrvTDiWvLI): 2:04:50 („weil im September ist das Wetter besser. Das ist der ganze
+  // Grund.“), 9:55 („keine Absage heißt auch... Zusage“)
+  { voice: 'karla', text: 'Warum ist das Oktoberfest im September? Weil da das Wetter besser ist. Das ist alles.' },
+  { voice: 'weronika', text: 'Ich habe gefragt, ob ich mitfahren darf. Keine Absage heißt auch Zusage.' },
+  // … München, 30.03.2017 (jxYlIGuXPlo): 2:37:55 („Warum sind eigentlich immer mehrere Leitungen offen, wenn eh nur einer
+  // drankommen kann?“), 1:02:50 („weil ich innerhalb von drei Tagen 15 Kopfhörer verschlampt habe“)
+  { voice: 'weronika', text: 'Warum sind immer mehrere Leitungen offen, wenn eh nur einer drankommen kann?' },
+  { voice: 'kassandra', text: 'Fundbüro: Abzugeben sind fünfzehn Kopfhörer. Adam hat sie in drei Tagen verschlampt.' },
+  // … und einzelne: Elend 28.12.2017 (yrzjiFv1ucU) 35:10, aus dem Chat: „ein paar schöne Keksbäume“ · DreamHack 17.12.2022
+  // (fw54o7C78Q4) 3:15 „jemanden finden, der Cookies akzeptiert“, 10:55 „Hast du Haustiere?“ – „Nein, ein Hund.“ · USA
+  // 25.01.2024 (55LaX28PTu4) 48:50 „Denn ein weiser Mann meinte mal, Eis geht immer.“ · Folge 7, Pisa (YZihvspMOrk) 3:12, die
+  // Beleidigungshotline: Mit der Taste 1 schaltet man in den „Freundlichkeitsmodus“
+  { voice: 'weronika', text: 'Wer Kekse fallen lässt, bekommt Keksbäume. Bitte regelmäßig mit Milch gießen.' },
+  { voice: 'kevin', text: 'Ich habe einen Keks übrig! Akzeptiert hier jemand Cookies?' },
+  { voice: 'kevin', text: 'Hast du Haustiere? Nein, nur einen Hund!' },
+  { voice: 'william', text: 'Ein weiser Mann sagte mal: Eis geht immer!' },
+  { voice: 'kassandra', text: 'Beleidigungshotline, guten Tag. Für den Freundlichkeitsmodus drücken Sie bitte die Eins.' },
+  // … Praktikum im Supermarkt, 19.03.2026 (1id6oxNrd5k), Adam am Mikrofon: 17:20 „Meine Damen und Herren, willkommen im IC. … das war falsch“, 18:55 „Liebe
+  // Kundschaft, auch Kasse zwei hat nun geschlossen. Bedanken Sie sich nicht bei uns“ · im Supermarkt, 03.11.2024 (Y9PHiBktB7o):
+  // 12:50 „interne Powerbank bitte an Kasse eins für Streaming-Equipment, danke schön“, 19:05 „alle Mitarbeitenden kommen
+  // jetzt in den Pausenraum, wir werden … Schokolade probieren“
+  { voice: 'karla', text: 'Meine Damen und Herren, willkommen im IC! Oh. Das war falsch.' },
+  { voice: 'kassandra', text: 'Liebe Kundschaft, auch Kasse zwei hat nun geschlossen. Bedanken Sie sich nicht bei uns.', when: 'spaet' },
+  { voice: 'kassandra', text: 'Interne Powerbank bitte an Kasse eins. Für Streaming-Equipment. Danke schön.', when: 'akku' },
+  { voice: 'karla', text: 'Alle Mitarbeitenden bitte in den Pausenraum! Wir probieren jetzt Schokolade!' },
+  // … Gifhorn, 10.05.2018 (hwIbo9D8WAI), wörtlich oder fast wörtlich Durchsagen: 1:01:22 („habe mich leider verfahren, bin falsch
+  // abgebogen und befinde mich nun in Braunschweig, soll ich noch kommen?“), 1:30:51 (zehn Kniebeugen), 2:42:09 („Ich suche gerade
+  // meine Brille“)
+  { voice: 'william', text: 'Bin falsch abgebogen und befinde mich nun in Braunschweig! Soll ich noch kommen?' },
+  { voice: 'kevin', text: 'Sportdurchsage! Alle, die zuschauen: zehn Kniebeugen! Mini Adam darf sitzen bleiben!' },
+  { voice: 'weronika', text: 'Ich suche gerade meine Brille. Hat jemand meine Brille gesehen? Ich ja nicht.' },
+  // … Magdeburg, 03.05.2018 (CcC1Kzms8r4), wörtlich oder fast wörtlich Durchsagen: 1:33:11 („hier ist ein Rap für dich: Adam W.,
+  // voll okay.“ Mehr kam nicht), 2:20:00 (die heruntergefallene Box: „es tut immer noch so weh. Au, au, au, au“), 3:22:18 („Bitte
+  // Eskalieren nicht vergessen“), 3:51:16 („Milch ist Gift. … Darauf erst mal eine Sojamilch“), dazu
+  // die Entschuldigung im Pressesprecher-Ton („Es wurden umfangreiche Maßnahmen eingeleitet. Ich habe umfangreiche Kabel gekauft.“)
+  { voice: 'kevin', text: 'Hier ist ein Rap für dich! Mini Adam, voll okay! Das war der Rap!' },
+  { voice: 'kassandra', text: 'Hier spricht die Lautsprecherbox. Es tut immer noch so weh. Au, au, au, au.', when: 'rempler' },
+  { voice: 'karla', text: 'Bitte eskalieren nicht vergessen. Vielen Dank für Ihre Aufmerksamkeit.' },
+  { voice: 'william', text: 'Milch ist Gift! Darauf erst mal eine Sojamilch!' },
+  { voice: 'kassandra', text: 'Es folgt eine Entschuldigung des Sprachstudios. Wir haben umfangreiche Kabel gekauft.' },
+  // … und einzelne: Hamburg 29.03.2018 (s-PawEX72hw) 1:12:48, wörtlich eine Durchsage · Mainz 19.04.2018 (bXdRRSHD65k) 3:05, ebenso ·
+  // QhYdlDH7rKw (08.07.2023) 7:42 „dies ist ein Mustertext, ich rede gerade nur, damit
+  // es so aussieht, als wenn ich gerade streame“ · LhYVjRg3ysY (06.12.2022) 1:29 „Moin kann man den ganzen Tag über sagen“, „moinsen,
+  // dann hat man Bock auf einen Schnack“ · p7tEgGT_PJ0 (06.05.2024) 1:12 „obligatorischer Obstkorb zur Förderung der
+  // Mitarbeitermotivation“ · H8FS-SJu4rQ (07.02.2026) 23:18, ein Marktschreier: „wer im Sommer Kappes klaut, der hat im Winter
+  // Sauerkraut“ · tuHA0o8rMTY (14.04.2022) 3:45 „Ich brauche dringend ein Deo“, vor einer Reihe Automaten · -SP8k8BW9YI (die KI
+  // Kassandra) 1:19 „dein Zeugnis ist mittelmäßig ausgefallen. Das tut mir leid“, 2:04 „Vielleicht musst du mehr lernen“
+  { voice: 'kassandra', text: 'Sprachstudio ist wieder einsatzbereit. Dies ist kein Fake. Verifizierungscode: Cocktails.' },
+  { voice: 'william', text: 'Achtung, hier spricht das Museumspersonal! Weg von dem Fernseher!' },
+  { voice: 'karla', text: 'Dies ist ein Mustertext. Ich rede nur, damit es so aussieht, als ob ich arbeite.' },
+  { voice: 'weronika', text: 'Moin kann man den ganzen Tag sagen. Moinsen heißt: Bock auf einen Schnack.' },
+  { voice: 'karla', text: 'Im Sprachstudio steht jetzt ein Obstkorb. Zur Förderung der Mitarbeitermotivation.' },
+  { voice: 'william', text: 'Wer im Sommer Kappes klaut, der hat im Winter Sauerkraut!' },
+  { voice: 'kevin', text: 'Wichtige Suchmeldung! Gesucht wird ein Deo-Automat! Es ist dringend!' },
+  { voice: 'kassandra', text: 'Dein Fahrzeugnis ist mittelmäßig ausgefallen. Das tut mir leid. Vielleicht musst du mehr üben.', when: 'geblitzt' },
 ];
 
 /**
@@ -1829,6 +1990,15 @@ export const DURCHSAGEN_REGEN = [
   // (Testfahrt 25.11.2026: noch zwei fürs Wetter; game/durchsagen.js nimmt die Regenliste mit dem Stichwort regen)
   { voice: 'kassandra', text: 'Der Wetterbericht: Es regnet. Hoffentlich hält die Satellitenschüssel dicht.', when: 'starlink' },
   { voice: 'weronika', text: 'Mini Adam, bei diesem Regen ist jeder Brunnen ein schöner Brunnen.' },
+  // (aus Streams, die im Dezember 2026 noch einmal gelesen wurden: Bocholt 24.05.2018, i18ttNga9wE 2:27:55 „Das ist der
+  // Regen, der eigentlich für Bocholt bestellt war.“ · Greifswald 26.04.2018, aNI0JC6-m9M 1:05:20 „Da haben wir wahnsinnig guten
+  // Content, wenn's regnet.“, 1:10:40 „Oh, meine Socke ist nass. Komisch, wieso das denn?“ · Düsseldorf 25.01.2018, mfL9SKugyqo 1:11:15 „Und
+  // deswegen putze ich jetzt euren Monitor.“, 1:45:00 „Was gibt's Schöneres im Regen als leuchtende Bänke?“)
+  { voice: 'kassandra', text: 'Das ist der Regen, der eigentlich für Bocholt bestellt war. Bitte nachsenden.' },
+  { voice: 'william', text: 'Regen! Wahnsinnig guter Content! Das hat Adam selbst gesagt!' },
+  { voice: 'kevin', text: 'Oh, meine Socke ist nass! Komisch, wieso das denn? Ich schaue doch nur zu!' },
+  { voice: 'weronika', text: 'Bei Regen wischte Adam mal die Kamera ab. Er sagte: Ich putze jetzt euren Monitor.' },
+  { voice: 'karla', text: 'Was gibt es Schöneres im Regen als leuchtende Bänke? Farbe: hell.' },
 ];
 
 // ---------------------------------------------------------------------------
