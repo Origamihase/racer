@@ -14,6 +14,7 @@ import { css } from './piktogramme.js';
 import { folge } from '../zufall.js';
 import { Bau, F, TAU, gesicht, herz, ringe, schale, stern } from './mitbringsel-bau.js';
 import { LADEN_DINGE, LADEN_HALT } from './mitbringsel-laden.js';
+import { MEHR_DINGE, MEHR_HALT } from './mitbringsel-mehr.js';
 import { SCAM_DINGE, SCAM_HALT } from './mitbringsel-scam.js';
 
 // --- Die Mitbringsel --------------------------------------------------------------------------------------------------
@@ -126,6 +127,7 @@ function stressstern(b) {
 
 const DINGE = {
   ...LADEN_DINGE,
+  ...MEHR_DINGE,
   ...SCAM_DINGE,
   stern: stressstern,
 
@@ -362,7 +364,7 @@ export const MITBRINGSEL = Object.keys(DINGE);
  * Wie er es hält: halb – so weit sind seine Hände von der Mitte entfernt, tief – so weit liegt der Ursprung des Dings
  * unter ihnen (Schalen und Figuren stehen auf den Händen, was einen Stiel hat, hält er daran).
  */
-const HALT = { ...LADEN_HALT, ...SCAM_HALT, sonst: { halb: 0.07, tief: 0 }, punsch: { halb: 0.066, tief: 0.05 }, schokobanane: { halb: 0.03, tief: 0.06 }, schokobananen: { halb: 0.035, tief: 0 }, schild: { halb: 0.15, tief: 0.05 }, zimtsterne: { halb: 0.12, tief: 0.04 }, teekerze: { halb: 0.095, tief: 0.03 }, elch: { halb: 0.075, tief: 0.03 }, herz: { halb: 0.1, tief: 0.05 }, wende: { halb: 0.1, tief: 0.06 }, schaf: { halb: 0.07, tief: 0.02 }, kopfhoerer: { halb: 0.112, tief: 0.04 }, croissant: { halb: 0.12, tief: 0.03 }, haekel: { halb: 0.08, tief: 0.04 }, mandeln: { halb: 0.05, tief: 0.03 }, rettich: { halb: 0.05, tief: 0.03 }, lose: { halb: 0.035, tief: 0 }, wuerste: { halb: 0.12, tief: 0.04 }, postkarte: { halb: 0.125, tief: 0.05 }, schneekugel: { halb: 0.085, tief: 0.03 }, waffel: { halb: 0.105, tief: 0.04 }, crepe: { halb: 0.05, tief: 0.02 }, stern: { halb: 0.07, tief: 0.02 } };
+const HALT = { ...LADEN_HALT, ...MEHR_HALT, ...SCAM_HALT, sonst: { halb: 0.07, tief: 0 }, punsch: { halb: 0.066, tief: 0.05 }, schokobanane: { halb: 0.03, tief: 0.06 }, schokobananen: { halb: 0.035, tief: 0 }, schild: { halb: 0.15, tief: 0.05 }, zimtsterne: { halb: 0.12, tief: 0.04 }, teekerze: { halb: 0.095, tief: 0.03 }, elch: { halb: 0.075, tief: 0.03 }, herz: { halb: 0.1, tief: 0.05 }, wende: { halb: 0.1, tief: 0.06 }, schaf: { halb: 0.07, tief: 0.02 }, kopfhoerer: { halb: 0.112, tief: 0.04 }, croissant: { halb: 0.12, tief: 0.03 }, haekel: { halb: 0.08, tief: 0.04 }, mandeln: { halb: 0.05, tief: 0.03 }, rettich: { halb: 0.05, tief: 0.03 }, lose: { halb: 0.035, tief: 0 }, wuerste: { halb: 0.12, tief: 0.04 }, postkarte: { halb: 0.125, tief: 0.05 }, schneekugel: { halb: 0.085, tief: 0.03 }, waffel: { halb: 0.105, tief: 0.04 }, crepe: { halb: 0.05, tief: 0.02 }, stern: { halb: 0.07, tief: 0.02 } };
 export const haltVon = (ding) => HALT[ding] ?? HALT.sonst;
 
 // Erst beim ersten Kauf des Würfels. Ein gemeinsames Blatt für alle hundert Seiten.

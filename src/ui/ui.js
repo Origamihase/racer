@@ -12,6 +12,7 @@ import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud,
 import { DroneHud } from './drone-hud.js';
 import { Gluecksrad } from './gluecksrad.js';
 import { AutomatenTafel } from './automatentafel.js';
+import { KaufTafel } from './kauftafel.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { zufall } from '../zufall.js';
 import { vorOrt } from '../ortsform.js';
@@ -219,6 +220,8 @@ export class UI {
     this.gluecksrad = new Gluecksrad(this.hud);
     // die Tafel am Kaugummiautomaten: Frage, Tipp, Schale und Ausgang (ui/automatentafel.js)
     this.automatentafel = new AutomatenTafel(this.hud);
+    // … und an derselben Stelle das Menü beim Mitleidskauf: was es gibt und was der Chat will (ui/kauftafel.js)
+    this.kauftafel = new KaufTafel(this.hud);
 
     // Funkloch: Der Stream ist weg – das steht dort, wo er fehlt, im Chat-Feld an Stelle der Nachrichten
     this.funklochEl = el('div', 'funkloch hidden', this.chatEl);
@@ -768,6 +771,7 @@ export class UI {
     // der Stream mitten in der Folge, stand sie im nächsten am Rand, bis dessen erste Folge vorbei war)
     this.wertung(null);
     this.automatentafel.reset();
+    this.kauftafel.reset();
     this.photoEl.classList.add('hidden');
     this.hintEl.classList.add('hidden');
     // Funkloch-Anzeige samt „● LIVE“-Schild zurück (eine Fahrt kann mitten im Funkloch enden)
@@ -1385,6 +1389,7 @@ export class UI {
     if (this.rahmenList.length && (this.rahmenFreiT -= dt) <= 0) this.rahmenFrei();
     this.tickRad(dt, g);
     this.automatentafel.update(g?.kaugummi?.tafel() ?? null);
+    this.kauftafel.update(g?.markt?.tafel() ?? null);
 
     // Die Uhr der Reise neben LIVE: dieselbe wie auf dem Mittelbildschirm (Game.clock) – an ihr hängen die Ankunftszeit und „Sendezeit … (bis … Uhr)“ am Ende. Sie springt in jedem Bild
     // mit um, nicht erst mit den übrigen Zahlen: Auf geraffter Straße läuft sie schnell, und zwei Uhren, die eine

@@ -446,6 +446,7 @@ async function mitbringselAmHandy() {
       for (const [t, e] of dinge) {
         laden.weihnachtsmarkt = () => e;
         M.start({ sec, b });
+        M.nimm(e);
         __MA.step(0.1, 1 / 30, false);
         M.run.geparkt = true;
         M.phase('zeigen');
@@ -470,6 +471,77 @@ async function mitbringselAmHandy() {
     if (zu.length) schlecht.push(`${width} × ${height}: ${zu.join(', ')}`);
   }
   pruefe(!schlecht.length, `Handy: Am Weihnachtsmarkt deckt der Untertitel das Mitbringsel zu (${schlecht.join(' · ')})`);
+  await fahre();
+}
+
+/**
+ * Das Menü beim Mitleidskauf (ui/kauftafel.js, 26.12.2026) auf jedem kleinen Handy, mit den drei längsten Namen: Bild, Name,
+ * Preis und Stimmen jeder Ware liegen ganz in ihrer Zeile, auch in der breiten Schrift der CI, nichts liegt auf dem Menü, und
+ * ein Tipp auf eine Ware nimmt genau sie. Mini Adam steht dafür gleich am Tresen, der Wagen danach wieder neben der Lücke.
+ */
+async function menueAmHandy() {
+  const schlecht = [];
+  for (const [width, height] of [[667, 325], [844, 340], [360, 560], [375, 553]]) {
+    await page.setViewportSize({ width, height });
+    await ruhe();
+    const lage = await page.evaluate(() => {
+      const g = __MA.game;
+      const M = g.markt;
+      const sec = __MA.trip.section;
+      const { angebot } = M;
+      const { rnd } = M.wahl;
+      g.money = 1000;
+      const lang = M.angebot(sec).sort((a, b) => (b.name ?? b.t).length - (a.name ?? a.t).length).slice(0, 3);
+      M.angebot = () => lang;
+      M.wahl.rnd = () => 0.1; // (drei Waren, nicht zwei, auch wenn dieselben schon davor dran waren)
+      M.wahl.vorher = [];
+      M.start({ sec, b: M.bucht(sec) });
+      M.angebot = angebot;
+      M.wahl.rnd = rnd;
+      const w = M.run.wahl;
+      Object.assign(w, { i: w.stimmen.length, fertig: true });
+      M.run.geparkt = true;
+      M.run.seit = g.t;
+      M.phase('wahl');
+      __MA.step(0.1, 1 / 30, false);
+      const tafel = document.querySelector('.kauf-tafel');
+      const R = (e) => e.getBoundingClientRect();
+      const T = R(tafel);
+      const aus = [];
+      if (!T.width || T.left < 0 || T.top < 0 || T.right > innerWidth || T.bottom > innerHeight) aus.push(`das Menü ragt aus dem Bild (${[T.left, T.top, T.right, T.bottom].map(Math.round)})`);
+      const zeilen = [...tafel.querySelectorAll('.kauf-ware')].filter((e) => !e.hidden);
+      if (zeilen.length !== 3) aus.push(`${zeilen.length} Waren`);
+      for (const z of zeilen) {
+        const q = R(z);
+        for (const e of z.children) {
+          const k = R(e);
+          if (k.top < q.top - 1 || k.bottom > q.bottom + 1 || k.right > q.right || e.scrollWidth > e.clientWidth + 1) aus.push(`${z.textContent}: ${e.className || e.tagName} ragt ${Math.max(q.top - k.top, k.bottom - q.bottom, k.right - q.right).toFixed(1)} Punkte aus der Zeile`);
+        }
+      }
+      for (const e of document.querySelectorAll('.touch button, .notice > *, .chat, .sub-bar, .hud-info')) {
+        const k = R(e);
+        if (k.width && k.left < T.right - 1 && k.right > T.left + 1 && k.top < T.bottom - 1 && k.bottom > T.top + 1) aus.push(`${e.className} liegt auf dem Menü`);
+      }
+      const letzte = R(zeilen.at(-1));
+      return { aus, x: letzte.left + letzte.width / 2, y: letzte.top + letzte.height / 2 };
+    });
+    await page.touchscreen.tap(lage.x, lage.y);
+    klicks++;
+    const genommen = await page.evaluate(() => {
+      __MA.step(0.1, 1 / 30, false);
+      const { game: g } = __MA;
+      const R = g.markt.run;
+      const da = [R?.phase, R?.what && R.what === R.wahl.auswahl[2]];
+      g.markt.cutShort();
+      g.world.release();
+      g.markt.done = new WeakSet();
+      __MA.step(0.1, 1 / 30, false);
+      return da;
+    });
+    if (genommen[0] !== 'wahl' || !genommen[1]) lage.aus.push(`der Tipp auf die letzte Ware zählt nicht (${genommen})`);
+    if (lage.aus.length) schlecht.push(`${width} × ${height}: ${lage.aus.join(', ')}`);
+  }
+  pruefe(!schlecht.length, `Handy: Menü beim Mitleidskauf: ${schlecht.join(' · ')}`);
   await fahre();
 }
 
@@ -696,12 +768,33 @@ async function szenenAmHandy() {
   });
   pruefe(bucht && !bucht.on && bucht.taste === 'Einparken', `Handy: kein Einparken in Frankfurt (${JSON.stringify(bucht)})`);
   await mitbringselAmHandy();
+  await menueAmHandy();
   const park = await taste('einparken');
   pruefe(park.x === kg.x && park.y === kg.y, 'Handy: Die Aktionstaste springt beim Wechsel zum Weihnachtsmarkt');
   await page.touchscreen.tap(kg.x, kg.y);
   klicks++;
   await fahre(4);
   pruefe(await page.evaluate(() => __MA.markt.on), 'Handy: Einparken startet nicht');
+  // Das Menü kommt erst, wenn Mini Adam am Tresen steht. Ein Tipp auf eine andere Ware, als der Chat will, und genau sie wird gekauft
+  const ware = await page.evaluate(() => {
+    const M = __MA.game.markt;
+    const an = () => !document.querySelector('.kauf-tafel').classList.contains('hidden');
+    let frueh = an();
+    for (let k = 0; k < 250 && M.run && M.run.phase !== 'wahl'; k++) {
+      __MA.step(0.1, 1 / 30, false);
+      frueh ||= an() && M.run?.phase !== 'wahl';
+    }
+    const w = M.run?.wahl;
+    if (!w) return null;
+    for (let k = 0; k < 80 && !w.fertig; k++) __MA.step(0.1, 1 / 30, false);
+    if (frueh || !an() || M.run.phase !== 'wahl') return null;
+    const i = (w.favorit + 1) % w.auswahl.length;
+    const q = document.querySelectorAll('.kauf-ware')[i].getBoundingClientRect();
+    return { x: q.left + q.width / 2, y: q.top + q.height / 2, was: w.auswahl[i].t };
+  });
+  pruefe(ware, 'Handy: Beim Mitleidskauf steht am Tresen kein Menü da, oder es kommt schon vorher');
+  await page.touchscreen.tap(ware.x, ware.y);
+  klicks++;
   // bis er das Mitbringsel in die Kamera hält: Kein Knopf und kein Hinweis liegt darauf
   const ding = await page.evaluate(() => {
     const M = __MA.game.markt;
@@ -716,6 +809,7 @@ async function szenenAmHandy() {
     return { was: M.run.what.t, breit: Math.round(r.r - r.l), hoch: Math.round(r.u - r.o), drauf: drauf.map((e) => e.className) };
   });
   pruefe(ding && ding.breit > 20 && ding.hoch > 20, `Handy: am Weihnachtsmarkt ist kein Mitbringsel im Bild (${JSON.stringify(ding)})`);
+  pruefe(ding.was === ware.was, `Handy: getippt auf „${ware.was}“, gekauft „${ding.was}“`);
   pruefe(!ding.drauf.length && (await touchKnoepfe()) === 't-pause', `Handy: am Weihnachtsmarkt liegen auf „${ding.was}“: ${ding.drauf.join(', ') || 'nichts'}; zu sehen sind die Knöpfe „${await touchKnoepfe()}“ statt nur der Pause`);
   const markt = await inDerSzene('markt');
   pruefe(markt.da === 't-pause' && !(await page.evaluate(() => __MA.markt.on)), `Handy: am Weihnachtsmarkt bis zum Ende „${markt.da}“, danach läuft die Szene noch`);

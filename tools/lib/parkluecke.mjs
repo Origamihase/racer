@@ -2,6 +2,7 @@
 // tools/platzladen-test.mjs (im Laden). Ein Spiel nur für den Einkauf (spiel), die Fahrt in die Lücke und wieder hinaus
 // (rangiert), ein ganzer Einkauf mit der echten Sprachausgabe (einkauf) und das Bild der Szene: was jede Kamera sieht
 // (bilderAm) und was Mini Adam dabei in den Händen hat (bildFuerBild). ok(bedingung, meldung) kommt vom Prüfstand.
+import { readFileSync } from 'node:fs';
 import { installDom } from './fakedom.mjs';
 
 installDom();
@@ -11,13 +12,17 @@ const { places, townLen } = await import('../../src/map/graph.js');
 const { buchtOf, limitsFor } = await import('../../src/world/xxl/plan.js');
 const { BUCHT, buchtTiefe } = await import('../../src/world/xxl/marktbucht.js');
 const { STREET, aabb, segHitsBox, fanSpot } = await import('../../src/world/kit/layout.js');
-const { Marktkauf, AUSPACKEN, KAUF, PARK, doppelt } = await import('../../src/game/marktkauf.js');
+const { Marktkauf, AUSPACKEN, KAUF, KAUF_TEXT, PARK, doppelt } = await import('../../src/game/marktkauf.js');
 const { Studio } = await import('../../src/game/studio.js');
 const { StreamGags, MARKT } = await import('../../src/game/gags.js');
 const { LAEDEN, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR } = await import('../../src/data-funde.js');
+const { LADEN_SZENE } = await import('../../src/data-platzladen.js');
+const { MARKT_SZENE } = await import('../../src/data-weihnachtsmarkt.js');
 const { VOICES } = await import('../../src/data.js');
 const { estimateSpeech, Speech } = await import('../../src/speech.js');
 const { ausfuehren, aktion } = await import('../../src/game/aktion.js');
+const { WAHL, waehle } = await import('../../src/game/kaufwahl.js');
+const { tafelFrei } = await import('../../src/ui/sicht.js');
 const { PROFILES } = await import('../../src/game/trip.js');
 const { PerspectiveCamera, Group, Vector3, Matrix4, Box3 } = await import('three');
 const { setSceneContext } = await import('../../src/scenes/context.js');
@@ -27,6 +32,8 @@ const { haltVon } = await import('../../src/models/mitbringsel.js');
 const { EYE_C, EYE_R, HEAD_C, STACHE_C } = await import('../../src/models/adamSculpt.js');
 const { flaechen } = await import('./ebenen.mjs');
 const { strahl } = await import('./stehwagen.mjs');
+/** Wie breit jedes Mitbringsel ist (tools/mitbringsel-bilder.mjs): MASS[ding][1], in Millimetern. */
+const MASS = JSON.parse(readFileSync(new URL('./mitbringsel-mass.json', import.meta.url), 'utf8'));
 
 export const city = createCityKit(W);
 /** Die Ortsdurchfahrt durch den Ort p (places[…]), oder der Ort als Startort: Der Wagen steht mitten darin. */
@@ -40,11 +47,11 @@ export const abschnitt = (p, start) => {
  */
 export function spiel(secs, plan, { money = 100, wallet = 0, target = -1, speech = null, seed = 7 } = {}) {
   const wartet = [];
-  const log = { toast: [], chat: [], adam: [], welt: [], geld: [], muenzen: 0, zahlungen: 0, weg: [], studio: [] };
+  const log = { toast: [], chat: [], adam: [], welt: [], geld: [], muenzen: 0, zahlungen: 0, klicks: 0, laune: [], weg: [], studio: [] };
   const trip = { s: secs[0].s0, target, cur: { sections: secs }, get section() { return secs.find((c) => trip.s >= c.s0 && trip.s < c.s1) ?? secs[secs.length - 1]; } };
   const g = {
     t: 0, running: true, over: null, money, save: { wallet }, breakdown: {}, tv: null, charging: null, halt: null, funkloch: 0, viewers: 1000, voiceUntil: 0,
-    navi: { target: null, stopping: null }, eco: { cheer: (k) => log.weg.push(k) }, audio: { coin: () => log.muenzen++, kasse: () => log.zahlungen++, pling() {} }, fits: () => true, speech,
+    navi: { target: null, stopping: null }, eco: { cheer: (k) => log.laune.push(k) }, zufrieden: { enttaeuscht: () => log.laune.push('enttaeuscht') }, audio: { coin: () => log.muenzen++, kasse: () => log.zahlungen++, pling() {}, click: () => log.klicks++ }, fits: () => true, speech,
     player: { x: 9, speed: 0, get s() { return trip.s; }, set s(s) { trip.s = s; }, get kmh() { return g.player.speed * 3.6; } },
     later: (s, f) => wartet.push({ t: g.t + s, f }),
     chat: (text, name) => log.chat.push({ t: g.t, text, name }),
@@ -105,6 +112,17 @@ export function druck(S) {
   return art;
 }
 
+
+/** Der Spieler nimmt im Menü, was der Chat will (gegen: etwas anderes), sobald der abgestimmt hat. Gibt es keins, ändert das nichts. */
+export function nimm(g, gegen = false) {
+  const w = g.markt.run?.wahl;
+  if (w) waehle(w, { ding: gegen ? (w.favorit + 1) % w.auswahl.length : w.favorit });
+}
+
+/** Hat der Einkauf M ein Menü, ist es jetzt entschieden: Mini Adam nimmt, was der Spieler markiert hat, sonst den Wunsch des Chats. */
+export function entschieden(M) {
+  if (M.run.wahl && !M.run.what) M.entscheide();
+}
 
 /** Der Wagen steht in sec bei s auf x, das Spiel (o: siehe spiel) hat noch nicht begonnen. */
 export function neben(sec, plan, s, x, o) {
@@ -265,8 +283,11 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
     let ende = null;
     let schnittX = NaN;
     S.step(0.05, uhr);
+    // (wie das Menü geht, sagt das Studio nur beim ersten Mal, danach fragt Mini Adam den Chat)
+    g.markt.erklaert = !!tempo;
     druck(S);
-    const frage = g.markt.run?.wahl?.frage;
+    const { wahl } = g.markt.run;
+    nimm(g);
     const beginn = {};
     const t0 = g.t;
     S.step(60, (q) => {
@@ -287,22 +308,27 @@ export function einkauf(ok, [lage, tempo, stumm, vorher, bisS], { e, szene, sec,
       }
       if (dunkel !== null && !R && ende === null) ende = q.t;
     });
-    ok(reihe.join() === `einparken,aus,rede,gabe,zeigen,${inhalt ? 'auspacken,' : ''}ein,ausparken`, `${wo}: ${reihe}`);
+    ok(reihe.join() === `einparken,aus,${wahl ? 'wahl,' : ''}rede,gabe,zeigen,${inhalt ? 'auspacken,' : ''}ein,ausparken`, `${wo}: ${reihe}`);
     // Nur die Zeit am Stand, ohne die beiden auf volle Bilder gerundeten Fahrten.
-    const dauerS = beginn.ausparken - beginn.aus;
+    // Mit Menü kommt dazu, bis der Chat abgestimmt hat und es entschieden ist.
+    const abstimmung = wahl ? beginn.rede - beginn.aus - KAUF.aus : 0;
+    ok(!wahl || Math.abs(abstimmung - (KAUF.totale + WAHL.vorlauf + WAHL.takt * (wahl.stimmen.length - 1) + WAHL.ergebnis + WAHL.zeigt)) < 0.2, `${wo}: ${abstimmung.toFixed(1)} s am Menü`);
+    const dauerS = beginn.ausparken - beginn.aus - abstimmung;
     if (!tempo && !vorher) dauer = dauerS;
     ok(dunkel - t0 < 0.8 && dauerS <= bisS + mehr + 1e-9 && dauerS >= 8, `${wo}: ${dauerS?.toFixed(1)} s`);
     // Untertitel: jeder Satz einmal, der Reihe nach, mit dem Namen, und keiner beginnt, bevor der davor gesagt ist
-    const gefragt = log.adam[0]?.t < beginn.aus;
-    if (gefragt) ok(frage && log.adam[0].text === frage && !vorher, wo + ': Frage beim Einparken überlappt oder passt nicht');
-    const soll = [...(gefragt ? [['adam', frage]] : []), ...szene.rede, ['adam', szene.dazu], ...(inhalt ? [['adam', inhalt.satz]] : [])];
+    const gefragt = log.adam[0]?.t < beginn.rede;
+    if (gefragt) ok(tempo && wahl?.frage && log.adam[0].text === wahl.frage && log.adam[0].t >= beginn.wahl, wo + ': Frage beim Aussuchen überlappt oder passt nicht');
+    const erklaert = log.studio.filter((x) => x.text === KAUF_TEXT.menue);
+    ok(erklaert.length === Number(!!wahl && !tempo) && erklaert.every((x) => x.ab >= beginn.wahl && x.ab < beginn.rede), `${wo}: Das Studio erklärt das Menü ${erklaert.length} mal`);
+    const soll = [...(gefragt ? [['adam', wahl.frage]] : []), ...szene.rede, ['adam', szene.dazu], ...(inhalt ? [['adam', inhalt.satz]] : [])];
     ok(log.adam.map((x) => x.text).join('|') === soll.map(([, t]) => t).join('|') && log.adam.every((x, i) => x.name === { adam: 'Mini Adam', stand: verkauft }[soll[i][0]]), `${wo}: ${log.adam.map((x) => `${x.name}: ${x.text}`)}`);
     ok(log.adam.every((x, i) => !i || x.t >= log.adam[i - 1].t + log.adam[i - 1].dur - 0.06), `${wo}: Zwei Untertitel überlappen sich`);
     ok(!omi || (omi.von !== null && omi.von >= ende - 0.06), `${wo}: OMI spricht in die Szene hinein (${omi?.von?.toFixed(1)} von ${ende?.toFixed(1)} s)`);
     // gebucht: einmal, der Preis von damals, in dem Augenblick, in dem das Geld auf dem Tresen liegt
     const [kaeufe, drin] = [/Mitleidskauf /, /Drin: /].map((was) => log.toast.filter((x) => x.key === 'mitleid' && was.test(x.text)));
     const preis = 100 - g.money;
-    ok(kaeufe.length === 1 && log.muenzen === 0 && log.zahlungen === 1 && g.gags.mitleid.n === 1 && Math.abs(g.breakdown['Mitleidskäufe'] + preis) < 1e-9 && (e.preis ? preis === e.preis : preis >= billig && preis <= teuer), `${wo}: ${kaeufe.length} Käufe, ${preis} € (${e.preis ?? `${billig}–${teuer}`})`);
+    ok(kaeufe.length === 1 && log.muenzen === 0 && log.zahlungen === 1 && g.gags.mitleid.n === 1 && Math.abs(g.breakdown['Mitleidskäufe'] + preis) < 1e-9 && (e.preis ? Math.abs(preis - e.preis) < 1e-9 : preis >= billig && preis <= teuer), `${wo}: ${kaeufe.length} Käufe, ${preis} € (${e.preis ?? `${billig}–${teuer}`})`);
     const davor = szene.rede.length + Number(gefragt);
     ok(kauf > log.adam[davor - 1].t + 0.5 && kauf < log.adam[davor].t, `${wo}: gebucht bei ${kauf?.toFixed(1)} s`);
     const zeile = log.chat.find((x) => x.text === (szene.c ?? e.c));
@@ -348,15 +374,23 @@ const wirtIn = (plan) => {
  * Beginnt die Szene in der Bucht von sec (Wagen bei s), mit dem Einkauf was (inhalt: in der Scambetrugstüte) und den Menschen
  * leben (kit/leben.js).
  */
-export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = null } = {}) {
+export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = null, breit = false } = {}) {
   const S = spiel([sec], () => plan);
   const M = S.g.markt;
   S.trip.s = s;
   S.g.player.x = 9;
   if (was) M.angebot = () => [was];
+  if (breit) {
+    // (die drei breitesten Waren, die es hier gibt: Kommen sie frei ins Bild, dann auch alle anderen)
+    const [angebot, szenen] = [M.angebot.bind(M), M.laden(sec) === MARKT ? MARKT_SZENE : LADEN_SZENE];
+    const breite = (e) => MASS[szenen[e.t].ding][1];
+    M.angebot = (q) => angebot(q).sort((a, b) => breite(b) - breite(a)).slice(0, 3);
+    M.wahl.rnd = () => 0.1;
+  }
   if (inhalt) M.tuete.drin = () => inhalt;
   S.step(0.1);
   druck(S);
+  nimm(S.g);
   S.step(M.run.fahrt.ein);
   const gruppe = new Group();
   gruppe.position.z = S.trip.s - sec.s0;
@@ -441,7 +475,7 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
   // (das Schild hängt über den Dächern)
   const steht = plan.items.filter((it) => it !== wirt && !BODEN.test(it.name) && !it.name.startsWith('xmasSchild') && !(it.x === huette.x && it.z === huette.z) && it.fp.h > STREET.top + 0.3);
   for (const s of plaetze) {
-    const { S, M, gruppe, bild } = beginne(ok, sec, plan, s);
+    const { S, M, gruppe, bild } = beginne(ok, sec, plan, s, { breit: true });
     const zumWirt = new Vector3(wirt.x, STREET.top + 0.13 + 1.42, wirt.z).applyMatrix4(gruppe.matrixWorld);
     const verkauft = gruppe.leben.userData.leute[1];
     /** Steht zwischen der Kamera (auge, Ort) und p (Welt) etwas im Weg? */
@@ -485,10 +519,44 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
       const r = p.clone().sub(camera.position);
       return strahl(huetteVon(huette), von, r.clone().normalize().toArray()) < r.length();
     };
+    if (M.run.wahl) {
+      // Das Menü steht am Rand. Daneben, in der Mitte dessen, was es frei lässt: Mini Adams Augen und jede Ware zur Wahl, davor
+      // und darin nichts von der Hütte, und er sieht dorthin, wo die markierte liegt
+      const w = M.run.wahl;
+      const imFreien = (wo, auge) => {
+        const { innerWidth: B, innerHeight: H } = globalThis.window;
+        const F = tafelFrei(B, H);
+        const [x0, x1, y0, y1] = [(2 * F.left) / B - 1, (2 * F.right) / B - 1, 1 - (2 * F.bottom) / H, 1 - (2 * F.top) / H];
+        const frei = (p, rand = 0) => p && p[0] > x0 - rand && p[0] < x1 + rand && p[1] > y0 - rand && p[1] < y1 + rand;
+        const mitte = (o) => new Box3().setFromObject(o).getCenter(new Vector3());
+        const orte = mkRun.auslage.map((q) => imBild(mitte(q.ding)));
+        ok(gesicht().slice(0, 2).every((p) => frei(imBild(p))) && !davor(auge, kopf()).length && !gesicht().some((p) => ware(auge, p)), `${ort}, er sucht aus ${wo}: Seine Augen liegen bei ${gesicht().slice(0, 2).map(imBild)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}, davor ${davor(auge, kopf())}`);
+        // (links endet das Info-Feld über ihnen, rechts reicht das Menü bis dorthin; die Ecken liegen etwas außerhalb der Ware)
+        const seiten = mkRun.auslage.flatMap((q) => eckenVon(q.ding).map((p) => imBild(p)[0]));
+        ok(orte.every((p) => frei(p, 0.06)) && Math.min(...seiten) > x0 - 0.15 && Math.max(...seiten) < x1 + 0.06 && orte.every((p, k) => !k || p[0] > orte[k - 1][0] + 0.05), `${ort}, er sucht aus ${wo}: Die Waren liegen bei ${orte.map((p) => p?.map((q) => q.toFixed(2)))}, von ${Math.min(...seiten).toFixed(2)} bis ${Math.max(...seiten).toFixed(2)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}`);
+        const verdeckt = mkRun.auslage.findIndex((q) => ware(auge, mitte(q.ding)));
+        ok(verdeckt < 0, `${ort}, er sucht aus ${wo}: Vor „${w.dinge[verdeckt]?.name}“ liegt etwas von der Hütte`);
+      };
+      for (let k = 0; k < 40 && !M.tafel(); k++) S.step(0.05);
+      ok(M.run.phase === 'wahl' && !M.run.what, `${ort}: Am Tresen kommt kein Menü (${M.run.phase})`);
+      zeige('Das erste Bild mit Menü', imFreien);
+      ok(mkRun.auslage.length === w.dinge.length, `${ort}: Am Tresen liegen ${mkRun.auslage.length} von ${w.dinge.length} Waren`);
+      for (const [i, a] of mkRun.auslage.entries()) {
+        Object.assign(w, { zeiger: i, fest: false });
+        for (let k = 0; k < 24; k++) {
+          S.step(0.05);
+          bild();
+        }
+        zeige('Die Auswahl', imFreien);
+        ok(vorbei(a.ding.getWorldPosition(new Vector3())) < 4, `${ort}, er sucht aus: Sein Blick geht ${vorbei(a.ding.getWorldPosition(new Vector3())).toFixed(0)}° an „${w.dinge[i].name}“ vorbei`);
+        const huelle = new Box3().setFromObject(a.ding);
+        ok(Math.abs(huelle.min.y - STREET.top - MK_STAND.tresen) < 0.004, `${ort}: „${w.dinge[i].name}“ steht ${(huelle.min.y - STREET.top - MK_STAND.tresen).toFixed(3)} m über dem Tresen`);
+      }
+      entschieden(M);
+    }
     // Mini Adam spricht zu den Zuschauern: in die Kamera, sie steht zwischen ihm und den Leuten am Stand
     M.phase('rede');
     M.run.satz.los(9);
-    M.run.t0 = -9;
     spricht('adam', 'chat');
     zeige('Mini Adam spricht zu den Zuschauern', (wo, auge, hoch) => {
       const a = imBild(kopf());
@@ -553,16 +621,6 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     wo + ' Griff und Arm brauchen dasselbe vorgewärmte Stoffmaterial');
   const stern = was.t === 'einen kleinen Stern';
   const griff = [];
-  if (stern) {
-    // Drei Fotos des Besitzers: ein dicker Stern, nur vorn schwarzer Druck, kein Band.
-    const gold = mkRun.ding.getObjectByName('glanz')?.geometry;
-    const druck = mkRun.ding.getObjectByName('matt')?.geometry;
-    gold?.computeBoundingBox();
-    druck?.computeBoundingBox();
-    const groesse = gold?.boundingBox.getSize(new Vector3());
-    ok(groesse && groesse.z > 0.4 * groesse.x && groesse.z < 0.55 * groesse.x, 'Stressstern: Die beiden gewölbten Hälften fehlen');
-    ok(druck && druck.boundingBox.min.z > 0.035 && druck.boundingBox.min.x < -0.04 && druck.boundingBox.max.x > 0.04, 'Stressstern: das Lächeln gehört auf die Vorderseite');
-  }
   ton.length = 0;
   const gesehen = { karte: 0, bezahlt: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
   let weg = 0;
@@ -570,6 +628,22 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
   const handWeg = (o) => {
     const mitte = o.getWorldPosition(new Vector3());
     return Math.max(...[mkRun.adam.armL, mkRun.adam.armR].map((arm) => arm.userData.hand.getWorldPosition(new Vector3()).distanceTo(mitte)));
+  };
+  /** Das Mitbringsel kommt erst nach dem Schnitt in die Szene (vorher steht nicht fest, was der Spieler nimmt), und nur einmal. */
+  let da = null;
+  const kommt = () => {
+    if (da) return void ok(mkRun.ding === da, `${wo}: Das Mitbringsel wird in der Szene noch einmal gebaut`);
+    da = mkRun.ding;
+    if (stern) {
+      // Drei Fotos des Besitzers: ein dicker Stern, nur vorn schwarzer Druck, kein Band.
+      const gold = mkRun.ding.getObjectByName('glanz')?.geometry;
+      const druck = mkRun.ding.getObjectByName('matt')?.geometry;
+      gold?.computeBoundingBox();
+      druck?.computeBoundingBox();
+      const groesse = gold?.boundingBox.getSize(new Vector3());
+      ok(groesse && groesse.z > 0.4 * groesse.x && groesse.z < 0.55 * groesse.x, 'Stressstern: Die beiden gewölbten Hälften fehlen');
+      ok(druck && druck.boundingBox.min.z > 0.035 && druck.boundingBox.min.x < -0.04 && druck.boundingBox.max.x > 0.04, 'Stressstern: das Lächeln gehört auf die Vorderseite');
+    }
   };
   let ausgepackt = 0;
   for (let i = 0; i < 1200 && M.run; i++) {
@@ -580,6 +654,7 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     gesehen[inside ? 'innen' : 'aussen']++;
     ok(wagen.adam.root.visible === inside && mkRun.rahmen.visible === !inside, `„${was.t}“: Mini Adam ist zweimal oder gar nicht da`);
     if (inside) continue;
+    kommt();
     // (gleich nach dem Schnitt, im Dunkeln, zeichnet die Grafikkarte beides einmal mit, damit es später nicht ruckelt)
     if (M.run.phase === 'aus') {
       ok(mkRun.ding.visible === kontext.fxState.fade > 0.8 && mkRun.karte?.visible === mkRun.ding.visible && (!inhalt || mkRun.inhalt.visible === mkRun.ding.visible), `${wo}: beim Aussteigen ist es bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.ding.visible ? 'da' : 'nicht da'}`);

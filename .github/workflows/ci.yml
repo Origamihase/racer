@@ -385,8 +385,9 @@ jobs:
     name: Klick-Probe
     runs-on: ubuntu-latest
     # braucht je nach Rechner 7 bis 13 Minuten (22./23.12.2026), mit den Wetten am Automaten in vier Fenstern noch zwei
-    # mehr; hängt sie, soll sie den Pull Request nicht eine Stunde lang festhalten
-    timeout-minutes: 45
+    # mehr, dazu die Flimmer-Probe. Auf einem langsamen Rechner sind es 22 und 16 (27.12.2026); hängt sie, soll sie den
+    # Pull Request nicht eine Stunde lang festhalten
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v6
 
@@ -407,9 +408,10 @@ jobs:
       - name: Jeden Knopf drücken
         run: KLICK_BILD=klick-probe.png npm run klick
 
+      # (sonst 6 bis 13 Minuten; am 27.12.2026 riss sie auf zwei langsamen Rechnern die Grenze von 15, mit denselben Messwerten)
       - name: Flimmern in Schritttempo
         if: ${{ !cancelled() }}
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: npm run flimmer -- --bilder flimmern
 
       - name: Bilder der Flimmer-Probe

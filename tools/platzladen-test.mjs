@@ -12,7 +12,7 @@
 //      dem Tresen steht, sieht ihn an.
 //   4. Das Sprachstudio sagt einen Laden immer an, wo Adam selbst etwas gekauft hat, sonst höchstens alle LAUT.pause
 //      Sekunden einen, und es nennt den richtigen. Wer dort langsam wird, sieht die Lücke am Rand trotzdem.
-import { LAGEN, abschnitt, beginne, bildFuerBild, city, einkauf, kopf, mitUhr, saetzeTaugen, spiel, vorlesbar } from './lib/parkluecke.mjs';
+import { LAGEN, abschnitt, beginne, bildFuerBild, city, einkauf, entschieden, kopf, mitUhr, saetzeTaugen, spiel, vorlesbar } from './lib/parkluecke.mjs';
 import { flaechen } from './lib/ebenen.mjs';
 import { leuteIn } from './lib/figuren.mjs';
 
@@ -213,6 +213,7 @@ const tuete = imLaden.find((e) => LADEN_SZENE[e.t].auspacken);
     const sec = abschnitt(places.find((q) => q.name === name), false);
     const { M, gruppe, bild } = beginne(ok, sec, O.plan, buchtOf(sec).s0 + 12, { leben: O.gruppe });
     ok(mkRun.mensch, `${name}: Hinter dem Tresen steht niemand`);
+    entschieden(M);
     M.phase('rede');
     bild();
     const adam = kopf().applyMatrix4(new THREE.Matrix4().copy(gruppe.matrixWorld).invert());
@@ -338,8 +339,9 @@ ok(KAUF.stumm > 0, 'ohne Stimme gäbe es keine Pause');
       trip.s = b.s0 + 12;
       g.player.x = 9;
       const run = g.markt.start({ sec, b });
-      ok(run && (grad >= 15 || ![run.what, ...(run.wahl?.auswahl ?? [])].some(eis)), fall + ' Eis im Kauf oder in der Abstimmung');
-      if (laden === 'shopIce' && grad < 15) ok(!run.wahl && run.what.t === 'eine Zuckerwatte', fall + ' die Zuckerwatte bleibt');
+      ok(run && (grad >= 15 || !(run.wahl?.auswahl ?? [run.what]).some(eis)), fall + ' Eis im Kauf oder in der Abstimmung');
+      // (ohne Eis bleibt der Eisdiele, was nicht schmilzt)
+      if (laden === 'shopIce' && grad < 15) ok(run.wahl?.auswahl.map((e) => e.t).sort().join() === 'eine Zuckerwatte,zwei leere Waffeln', fall + ' Zuckerwatte und leere Waffeln bleiben');
     }
   }
 }

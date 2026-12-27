@@ -46,4 +46,5 @@ export const MEDIA = [
   { file: 'audio/bananensaft-boost.mp3', what: 'Radio, „Bananensaft Boost“', by: 'Lied von Origamihase' },
   { file: 'audio/push-dont-blush.mp3', what: 'Radio, „Push Don’t Blush“', by: 'Lied von Origamihase' },
   { file: 'audio/wololo.mp3', what: 'Chat-Aktion „Wololo“', by: 'Ruf bereitgestellt von Origamihase' },
+  { file: 'mitbringsel.webp', what: 'Bilder im Menü beim Mitleidskauf', by: 'gerendert aus den Modellen des Spiels' },
 ];

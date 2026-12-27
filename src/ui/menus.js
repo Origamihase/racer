@@ -1507,8 +1507,8 @@ export class Menus {
     p('Fast alle Witze stammen aus dem SkylineTV LIVE Wiki, den Videos des Kanals und dem Podcast: die freigeschaltete linke Spur, das Navi-Bieten, BrunnenTV mit Herrn Schönnbrun, Elsa, die Polizei Gifhorn, Meister Pünktlich (kommt gleich), Walte, die Farbe der Bank, Rahmen aus dem Live-Bereich, Sprachdurchsagen von Fräulein Kassandra und Brüll-William, das Sprachstudio in Mini Adams Ohr, Bananensaft statt Koriander, „You had 5 Jobs“ und die erlogenen Berufsbezeichnungen im Abspann.');
     p('Geld gibt es wie im echten Stream nur vom Publikum: Spenden, Ortsspenden, Abos, VIPs und Navi-Gebote. Wie der Chat gerade gelaunt ist, steht nirgends – das Sprachstudio sagt es Mini Adam ins Ohr.');
     // (Code-Audit 11, Befund D2: hier stand „… ohne Bilder- oder Tondateien“, ausgeliefert werden aber MP3-Dateien;
-    // welche, sagt die Liste MEDIA unter „Musik und Töne“, die tools/auslieferung-test.mjs gegen docs/ prüft)
-    p('OMI ist der Boardcomputer auf dem Armaturenbrett. Alle Grafiken, die Stimmen und die meisten Geräusche entstehen direkt im Browser, ohne Bilddateien; welche Tondateien dazukommen, steht unten unter „Musik und Töne“.');
+    // welche, sagt die Liste MEDIA unter „Bilder, Musik und Töne“, die tools/auslieferung-test.mjs gegen docs/ prüft)
+    p('OMI ist der Boardcomputer auf dem Armaturenbrett. Fast alle Grafiken, die Stimmen und die meisten Geräusche entstehen direkt im Browser; welche Bild- und Tondateien dazukommen, steht unten unter „Bilder, Musik und Töne“.');
     ext(card, 'SkylineTV LIVE Wiki öffnen', 'https://skylinetv.live/wiki/index.php?title=Hauptseite');
     // die Lizenz des Spiels selbst (src/ui/nachweise.js, LICENSE.md)
     const lizenz = el('div', 'credits', card);
@@ -1545,7 +1545,7 @@ export class Menus {
     for (const n of TERRAIN_NOTICES) el('li', '', notices, n.text);
     // Ton- und Bilddateien in docs/ und von wem sie sind (src/ui/nachweise.js; Code-Audit 11, D2)
     const media = el('div', 'credits', card);
-    el('h3', '', media, 'Musik und Töne');
+    el('h3', '', media, 'Bilder, Musik und Töne');
     for (const m of MEDIA) el('p', '', media, `${m.what}: ${m.by}`);
     // Programmbibliotheken im Spiel, mit Copyright und Lizenztext im Wortlaut (src/ui/nachweise.js; Code-Audit 11, D1)
     const libs = el('div', 'credits', card);

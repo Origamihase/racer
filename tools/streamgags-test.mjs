@@ -686,10 +686,10 @@ function fakeGame(secs, { gate = true } = {}) {
     ok(g.gags.mitleid.n === 1, 'Kein Mitleidskauf vor der Bäckerei');
     const m = g.gags.mitleid;
     const toast = g.toasts[0] || '';
-    const [where, things] = GAGS.mitleid.laeden.shopBakery;
-    const kauf = things.find((w) => new RegExp(`^🛍️ Mitleidskauf ${where}: ${w.t} · −\\d+,\\d0\\s€$`).test(toast));
+    const [where, things, [lo, hi]] = GAGS.mitleid.laeden.shopBakery;
+    const kauf = things.find((w) => new RegExp(`^🛍️ Mitleidskauf ${where}: ${w.kurz ?? w.t} · −\\d+,\\d0\\s€$`).test(toast));
     ok(where === 'in der Bäckerei' && kauf, `Mitleidskauf: ${toast}`);
-    ok(m.sum >= 2 && m.sum <= 5 && Math.abs(g.money - (100 - m.sum)) < 1e-9 && Math.abs(g.breakdown['Mitleidskäufe'] + m.sum) < 1e-9 && g.pops[0].v === -m.sum && g.eco.n === 1, `Mitleidskauf: ${m.sum} €, Kasse ${g.money}, Abrechnung ${g.breakdown['Mitleidskäufe']}`);
+    ok((kauf?.preis ? m.sum === kauf.preis : m.sum >= lo && m.sum <= hi) && Math.abs(g.money - (100 - m.sum)) < 1e-9 && Math.abs(g.breakdown['Mitleidskäufe'] + m.sum) < 1e-9 && g.pops[0].v === -m.sum && g.eco.n === 1, `Mitleidskauf: ${m.sum} €, Kasse ${g.money}, Abrechnung ${g.breakdown['Mitleidskäufe']}`);
     standAt(g, town.s0 + 207, 7);
     const feier = gefeiert(g, kauf);
     ok(feier.gut, `Mitleidskauf: Der Chat schreibt ${feier.text}`);
@@ -765,7 +765,7 @@ function fakeGame(secs, { gate = true } = {}) {
     standAt(g, town.s0 + u, 9);
     const toast = g.toasts[0] ?? '';
     ok(soll ? toast.startsWith(`🛍️ Mitleidskauf ${soll}: `) : !g.toasts.length, `Mitleidskauf ${wann} bei ${u}: „${toast}“ statt ${soll ? `„… ${soll}“` : 'keinem'}`);
-    const kauf = Object.values(GAGS.mitleid.laeden).find(([wo]) => wo === soll)?.[1].find((e) => toast.includes(`: ${e.t} ·`));
+    const kauf = Object.values(GAGS.mitleid.laeden).find(([wo]) => wo === soll)?.[1].find((e) => toast.includes(`: ${e.kurz ?? e.t} ·`));
     const feier = gefeiert(g, kauf);
     ok(soll ? feier.gut : !feier.text, `Mitleidskauf ${soll}: Der Chat schreibt ${feier.text}`);
   }
@@ -814,8 +814,8 @@ function fakeGame(secs, { gate = true } = {}) {
       const bezahlt = kasse.gags.kaufe(laden, ding, ort);
       const text = kasse.toasts.pop();
       ok(text && chars(text) <= chars(LONGEST_NOTICE), `Mitleidskauf: „${text}“ übersteigt den Platz für „${LONGEST_NOTICE}“`);
-      // Der Wagen ist eigentlich gratis. Für den Gag kauft Adam ihn jemandem für einen Euro ab.
-      const was = ding.t === 'einen kostenfreien Einkaufswagen' ? 'einen Einkaufswagen' : ding.t;
+      // Der Wagen ist eigentlich gratis. Für den Gag kauft Adam ihn jemandem für einen Euro ab. Zwei Namen sind am Rand zu lang
+      const was = { 'einen kostenfreien Einkaufswagen': 'einen Einkaufswagen', 'ein Herz mit der Kröte': 'ein Krötenherz' }[ding.t] ?? ding.t;
       ok(bezahlt === (ding.preis ?? hi) && text === `🛍️ Mitleidskauf ${wo}: ${was} · −${fmtCent(bezahlt)}`, `Mitleidskauf: falscher Beleg „${text}“`);
     }
   }
