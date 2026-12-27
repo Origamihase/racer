@@ -117,3 +117,13 @@ export function landmarkFor(place) {
 export function createLandmarkKit(F) {
   return makeKit(F, defs);
 }
+
+// Mehrere Schlösser können gleichzeitig in Sicht sein. Im Plan und bei der
+// Platzwahl heißen alle „schloss“. Die beiden Geometrien gehören aber dem Ort.
+export function createSchlossKit(F, ort) {
+  const def = defs.schloss;
+  return makeKit(F, { schloss: { ...def, make(b, lod) {
+    b.ort = ort;
+    return def.make(b, lod);
+  } } });
+}

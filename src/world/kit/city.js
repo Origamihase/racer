@@ -9,7 +9,7 @@ import { createTownKit } from './town.js';
 import { createStreetKit, ortsbaum } from './street.js';
 import { createFountainKit } from './fountains.js';
 import { createPeopleKit, FANS, WALTE, filmt } from './people.js';
-import { createLandmarkKit, landmarkFor } from './landmarks.js';
+import { createLandmarkKit, createSchlossKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
 import { platzseite } from './platzseite.js';
@@ -213,16 +213,16 @@ export function createCityKit(F, { bend = null } = {}) {
     }
   }
   /** Ein Wahrzeichen (landmarks.build) in Teilen: erst seine Geometrie (ein Berg selbst in Teilen; hold: bis es dasteht, bleibt sie im Cache), dann es selbst. */
-  function* wahrzeichenRaten(name, far) {
-    landmarks.hold(name);
+  function* wahrzeichenRaten(bausatz, name, far) {
+    bausatz.hold(name);
     try {
-      yield* landmarks.vorbauen(name, far);
-      const g = stumm(() => landmarks.geo(name, far));
+      yield* bausatz.vorbauen(name, far);
+      const g = stumm(() => bausatz.geo(name, far));
       yield;
       if (g) yield* vorrechnen(g);
-      return landmarks.build(name, { far });
+      return bausatz.build(name, { far });
     } finally {
-      landmarks.unref(name);
+      bausatz.unref(name);
     }
   }
 
@@ -619,8 +619,9 @@ export function createCityKit(F, { bend = null } = {}) {
         const moving = (obj) => {
           if (obj.userData.update) anim.push(obj);
         };
+        const bausatz = it.name === 'schloss' ? createSchlossKit(F, plan.place.key ?? plan.place.name) : landmarks;
         const steht = function* (far, at) {
-          moving(level(lod, yield* wahrzeichenRaten(it.name, far), at));
+          moving(level(lod, yield* wahrzeichenRaten(bausatz, it.name, far), at));
         };
         farJobs.push(() => steht(true, farAt));
         nearJobs.push(() => steht(false, 0));

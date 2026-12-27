@@ -165,6 +165,25 @@ export function registerAuslandSammel(T) {
   // Sammelsätze: Schloss mit Garten, Stadion, Autozug-Verladung, Grenzposten, Passhütte, Zoo-Eingang
   // ===========================================================================================================
   const SCH = { wall: 0xf0dfc7, stein: 0xc98e77, white: 0xf6f2e8, roof: 0x6f7c8a, roofDark: 0x5c6876, hedge: 0x5f9a4a, hedge2: 0x6faa56, gravel: 0xe6dcc4, lawn: 0x92c066, water: 0x7cc8ec, pane: 0x56677a, gold: 0xe6c25a, dark: 0x5a5048 };
+  // Wand, Einfassungen und Dach nach den Ansichten in plan/ORTE.md.
+  // Hanau, Darmstadt und Mannheim teilen sich den hellen Putz mit rotem Stein.
+  const schlossfarben = new Map();
+  function fassung(orte, wall, stein, roof = SCH.roof) {
+    const farben = { ...SCH, wall, stein, roof, roofDark: mix(roof, 0x000000, 0.16) };
+    for (const ort of orte) schlossfarben.set(ort, farben);
+  }
+  fassung(['Karlsruhe', 'Bonn'], 0xf3cb73, 0xfff1d6, 0x494b51);
+  fassung(['Osnabrück'], 0xf4c654, 0xfff1d6, 0xab5e44);
+  fassung(['Potsdam'], 0xf4da91, 0xfff1d6, 0x638d82);
+  fassung(['Ludwigsburg'], 0xf4dc9e, 0xfff2db, 0x99564a);
+  fassung(['Celle'], 0xf9f6ec, 0xddd8c9, 0xb35e47);
+  fassung(['Saarbrücken', 'Wolfsburg'], 0xf9f6ec, 0xd8d2c7, 0x4b505b);
+  fassung(['Braunschweig', 'Erlangen', 'Bayreuth'], 0xd9c7aa, 0xb7a58d, 0x535863);
+  fassung(['Münster'], 0xae5341, 0xf3e2be, 0x48484e);
+  fassung(['Schwetzingen'], 0xe7a799, 0xf7e4c9, 0x616268);
+  fassung(['Weimar'], 0xf4ead8, 0xcbbcaa, 0xb26449);
+  fassung(['Prien am Chiemsee'], 0xe2dbcc, 0xc1b59e, 0x535a5f);
+
   /** Mansarddach über w × d um (x, z) ab y: steiler unterer Teil, flacher oberer. */
   function mansard(b, x, y, z, w, d, col) {
     loft(b.F, [[chamfer(w + 0.6, d + 0.6, 0, x, z), y], [chamfer(w - 2.4, d - 2.4, 0, x, z), y + 3.2], [chamfer(w - 6, d - 6, 0, x, z), y + 4.4]], [col, mix(col, 0x000000, 0.12)], { g: [0.9, 1.06], bottom: true });
@@ -172,7 +191,8 @@ export function registerAuslandSammel(T) {
   landmark('schloss', { places: ['Mannheim', 'Hanau', 'Darmstadt'], slot: 'skyline', far: true, title: 'Schloss mit Garten', strahler: 0 }, (b) => {
     const { F, G, W } = b;
     const near = !b.lod;
-    const C = SCH;
+    const ort = b.ort ?? 'Mannheim';
+    const C = schlossfarben.get(ort) ?? SCH;
     F.box(0, 0, -36, 130, 0.1, 72, C.gravel, { skip: 'b' });
     // Garten: Rasenparterre mit Hecken und Kugelbäumchen, Wasserbecken mit Fontäne in der Mitte
     for (const s of [-1, 1]) {
@@ -229,11 +249,9 @@ export function registerAuslandSammel(T) {
       }
     }
     // Das Motiv für die gemeinsame Mitte ist die Front zum Ehrenhof in Mannheim.
-    // Flacher Abschluss mit Uhr, die mittlere Tür etwas höher.
+    // Flacher Abschluss, die mittlere Tür etwas höher.
     F.box(0, 0.1, fz + 0.6, 14.6, 17.9, 1.2, C.wall, { skip: 'kb' });
     F.box(0, 18, fz - 1.45, 14.6, 0.45, 5.3, C.stein);
-    F.box(0, 18.45, fz - 2, 13.2, 5.3, 5.4, C.wall, { skip: 'b' });
-    F.box(0, 23.75, fz - 2, 13.6, 0.44, 5.8, C.stein);
     b.at(0, 0, fz + 1.2, 0, () => {
       for (const x of [-4, 0, 4]) {
         darkArch(b, x, 0.12, x ? 2.25 : 2.8, x ? 4.1 : 4.8, C.dark);
@@ -245,10 +263,15 @@ export function registerAuslandSammel(T) {
       for (const x of [-6.6, -2, 2, 6.6]) G.rect(x, 5.4, 0.03, 0.55, 11.9, C.stein);
       for (const y of [5, 17.4]) F.box(0, y, 0.11, 14.6, 0.4, 0.22, C.stein, { skip: 'k' });
     });
-    b.at(0, 0, fz + 0.7, 0, () => {
-      for (const x of [-5, -2.7, 2.7, 5]) G.rect(x, 19.2, 0.03, 1.37, 3.6, C.pane);
-      goldDial(b, 0, 21.1, 1.85, C.dark, C.gold);
-    });
+    // Das Mansarddach läuft auch hinter dem Mannheimer Aufsatz durch.
+    if (ort === 'Mannheim') {
+      F.box(0, 18.45, fz - 2, 13.2, 5.3, 5.4, C.wall, { skip: 'b' });
+      F.box(0, 23.75, fz - 2, 13.6, 0.44, 5.8, C.stein);
+      b.at(0, 0, fz + 0.7, 0, () => {
+        for (const x of [-5, -2.7, 2.7, 5]) G.rect(x, 19.2, 0.03, 1.37, 3.6, C.pane);
+        goldDial(b, 0, 21.1, 1.85, C.dark, C.gold);
+      });
+    }
     return { w: 130, d: 72, h: 27 };
   });
 

@@ -542,10 +542,13 @@ const ATLAS_FIXED = [
     ctx.fillStyle = '#fff';
     ctx.fillRect(x - PAD, y - PAD, w + 2 * PAD, h + 2 * PAD);
     ctx.fillStyle = css(PAL.walnut);
-    ctx.font = 'bold 19px serif';
+    ctx.save();
+    ctx.font = '19px sans-serif';
+    ctx.letterSpacing = '4px';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('AQUIS MATTIACIS', x + w / 2, y + h / 2, w - 4);
+    ctx.restore();
   }],
   ['s:markthalle', 0, 960, 256, 64, S('MARKTHALLE', '#fff3d6', '#b5523b')],
   ['s:zoo', 256, 960, 128, 64, S('ZOO', '#4fae6a', '#fdfbf5')],

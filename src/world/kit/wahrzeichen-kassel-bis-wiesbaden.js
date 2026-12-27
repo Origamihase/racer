@@ -818,7 +818,7 @@ function kurhausFront(b, zf) {
           F.rect(x, 9.7, 0.025, 2.8, 3.82, WI.shade);
           G.rect(x, 10, 0.05, 2.22, 3.22, WI.pane, { licht: b.brennt(x, 10) });
           G.rect(x, 10, 0.08, 0.13, 3.22, WI.door);
-          if (i < 6) {
+          if (i > 0 && i < 6) {
             F.disc(x + s * 2.8, 12, 0.12, 1.14, WI.shade, { seg: 8 });
             F.disc(x + s * 2.8, 12, 0.16, 0.93, WI.column, { seg: 8 });
           }
@@ -871,13 +871,19 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', s
     b.dach(() => F.extrude([[-16.5, 20.7], [16.5, 20.7], [0, 27.4]], zf - 0.4, zf + 7.5, C.stone, { crease: 2 }));
     if (near) {
       for (const y of [18.3, 20.44]) F.box(0, y, zf + 7.69, 33, 0.26, 0.38, C.column, { skip: 'k' });
-      G.rect(0, 18.73, zf + 7.54, 22, 1.55, C.shade, { uv: atlasUV('s:kurhaus') });
-      // Oval des Wappens und die beiden Stützen. Die Gravur bleibt in diesem Maßstab weg.
-      F.disc(0, 23.16, zf + 7.66, 2.03, C.shade, { seg: 14 });
-      F.disc(0, 23.16, zf + 7.76, 1.67, C.column, { seg: 12 });
-      for (const s of [-1, 1]) {
-        F.rod([s * 2.74, 21.01, zf + 7.63], [s * 1.96, 24.31, zf + 7.63], 0.49, C.shade, { seg: 5, caps: true });
-      }
+      // Die ganze Stirn des Frieses spiegelt gleich. Die Schrift nutzt die volle Auflösung
+      // ihres Atlasfelds, die beiden Seiten setzen denselben Stein bis zur Kante fort.
+      const fries = mix(C.shade, C.door, 0.26);
+      G.rect(0, 18.53, zf + 7.54, 19, 1.95, fries, { uv: atlasUV('s:kurhaus') });
+      for (const s of [-1, 1]) G.rect(s * 13, 18.53, zf + 7.54, 7, 1.95, fries);
+      // Kartusche mit geschwungenem Rand. Kleine Voluten statt der einzelnen Gravuren.
+      b.xf([0, 23.29, zf + 7.63], [0, 0, 0], [0.82, 1, 1], () => {
+        F.disc(0, 0, 0, 2.34, C.shade, { seg: 16 });
+        for (const s of [-1, 1]) for (const y of [-1.25, 0, 1.25]) {
+          F.disc(s * (y ? 2 : 2.36), y, 0.03, 0.66, C.shade, { seg: 6 });
+        }
+        F.disc(0, 0, 0.09, 1.82, C.column, { seg: 14 });
+      });
     }
     // Haupthaus hinter dem Portikus, Kuppel mit Laterne
     F.box(0, 0, zf - 16, 44, 24, 32, C.stone, { g: [0.86, 1.02] });
