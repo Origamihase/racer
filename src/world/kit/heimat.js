@@ -448,7 +448,13 @@ export function registerHeimat(T) {
     F.rod([x, y1, z], [x, y1 + 2.6, z], 0.25, col, { seg: 4 });
   }
 
-  landmark('freiburgerMuenster', { places: ['Freiburg im Breisgau'], slot: 'skyline', title: 'Münster', strahler: 0 }, (b) => {
+  // Vorlagen am Chor und an den Querhäusern. Aus der Ferne bleibt der Farbwechsel.
+  function vorlage(b, x, y, w, h, tiefe, farbe) {
+    if (b.lod) b.G.rect(x, y, 0.09 + 0.22 * tiefe, w, h, farbe);
+    else b.F.box(x, y, tiefe / 2, w, h, tiefe, farbe, { skip: y ? 'k' : 'kb' });
+  }
+
+  landmark('freiburgerMuenster', { places: ['Freiburg im Breisgau'], slot: 'skyline', title: 'Münster', strahler: 0, quader: [FR.stone, FR.light] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = FR;
@@ -456,12 +462,14 @@ export function registerHeimat(T) {
       const S = 13.5; // Unterbau des Turms
       const tz = -S / 2 - 1;
       // --- Unterbau mit Strebepfeilern, Portalhalle und Fenstern ------------------------------------------------
-      F.box(0, 0, tz, S, 46, S, C.stone, { g: [0.84, 1.03] });
+      F.box(0, 0, tz, S, 46, S, C.stone, { skip: 't', g: [0.84, 1.03] });
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        loft(F, [[chamfer(2.6, 2.6, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 0], [chamfer(1.8, 1.8, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 46]], C.light, { g: [0.84, 1.03] });
+        loft(F, [[chamfer(2.6, 2.6, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 0], [chamfer(1.8, 1.8, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 46]], C.light, { top: false, g: [0.84, 1.03] });
         if (near) spire(F, chamfer(1.9, 1.9, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 46, 51, C.light, { ax: sx * (S / 2 - 0.6), az: tz + sz * (S / 2 - 0.6), bottom: true });
       }
-      for (const y of [14, 30, 45.2]) F.box(0, y, tz, S + 0.6, 0.8, S + 0.6, C.light);
+      for (const y of [14, 30]) F.box(0, y, tz, S + 0.6, 0.8, S + 0.6, C.light);
+      // Das oberste Gesims schließt den Turm und die vier Eckpfeiler nach oben ab.
+      F.box(0, 45.2, tz, S + 0.8, 0.8, S + 0.8, C.light);
       b.at(0, 0, tz + S / 2, 0, () => b.sides(S, S, (len, face) => {
         if (face === 'f') {
           G.extrude(arch(0, 5.4, 0.3, 11, near ? 10 : 6, true), 0.02, 0.03, C.gate, { caps: 'f', sides: false });
@@ -479,14 +487,14 @@ export function registerHeimat(T) {
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * TAU;
         const r = R8 * Math.cos(Math.PI / 8) + 0.02;
-        if (near) b.at(Math.sin(a) * r, 0, tz + Math.cos(a) * r, a, () => lancet(b, 0, 50, 2.6, 18, C.pane));
+        if (near && k !== 4) b.at(Math.sin(a) * r, 0, tz + Math.cos(a) * r, a, () => lancet(b, 0, 50, 2.6, 18, C.pane));
         // Fialen auf den Ecken des Achtecks
         const ca = Math.PI / 8 + (k / 8) * TAU;
         const px = Math.cos(ca) * (R8 + 0.3);
         const pz = tz + Math.sin(ca) * (R8 + 0.3);
         if (near) spire(F, chamfer(0.9, 0.9, 0, px, pz), 72.4, 77, C.light, { ax: px, az: pz, bottom: true });
       }
-      if (!near) for (let k = 0; k < 8; k += 2) {
+      if (!near) for (const k of [0, 2, 6]) {
         const a = (k / 8) * TAU;
         const r = R8 * Math.cos(Math.PI / 8) + 0.02;
         b.at(Math.sin(a) * r, 0, tz + Math.cos(a) * r, a, () => lancet(b, 0, 50, 2.6, 18, C.pane));
@@ -496,7 +504,7 @@ export function registerHeimat(T) {
       const nz0 = tz - S / 2;
       const NL = 52;
       F.box(0, 0, nz0 - NL / 2, 15, 25, NL, C.stone, { g: [0.84, 1.02] });
-      b.gable(0, 25, nz0 - NL / 2, 15, NL, 13, C.slate, { axis: 'z', oe: 0.4, og: 0, ridge: near });
+      b.gable(0, 25, nz0 - NL / 2, 15, NL, 13, C.slate, { axis: 'z', oe: 0.4, og: 0.1, ridge: near, giebel: C.stone });
       for (const sx of [-1, 1]) {
         F.box(sx * 11, 0, nz0 - NL / 2, 7, 13, NL, C.stone, { g: [0.84, 1.02] });
         F.extrude([[sx * 7.4, 13], [sx * 14.6, 13], [sx * 7.4, 19.5]], nz0 - NL, nz0 - 0.05, C.slate); // geschlossen: durch die offene Stirn sah man den Himmel
@@ -507,7 +515,7 @@ export function registerHeimat(T) {
           }
         });
         b.at(sx * 7.5, 0, nz0 - NL / 2, (sx * Math.PI) / 2, () => {
-          if (near) for (let i = -2; i <= 2; i++) lancet(b, i * 9.5, 15.5, 2.4, 7, C.pane);
+          for (let i = -2; i <= 2; i++) lancet(b, i * 9.5, 19.8, 2.5, 4.6, C.pane);
         });
       }
       // Querhaus und Chor, höher, mit polygonalem Abschluss
@@ -516,9 +524,22 @@ export function registerHeimat(T) {
       b.gable(0, 25, cz - 6, 36, 12, 8, C.slate, { axis: 'x', oe: 0.4, og: 0.3, ridge: near });
       for (const sx of [-1, 1]) b.at(sx * 18, 0, cz - 6, (sx * Math.PI) / 2, () => {
         F.extrude([[-6, 25], [6, 25], [0, 33]], -0.3, 0, C.stone, { crease: 2 });
-        lancet(b, 0, 6, 4.2, 14, C.pane);
+        // Bogenreihe und Rose im Querhaus. Die Fassung sitzt hinter dem Glas.
+        for (const x of [-5, 5]) vorlage(b, x, 0, 1, 24.5, 0.34, C.light);
+        for (const x of [-3, 0, 3]) flatArch(b, x, 0.2, 2.2, 6, C.light, C.gate, 0.2);
+        vorlage(b, 0, 6.8, 8.9, 0.55, 0.28, C.light);
+        for (const x of [-2.7, 0, 2.7]) lancet(b, x, 8, 1.65, 4.4, C.pane);
+        G.disc(0, 18, 0.09, 4.2, C.light, { seg: near ? 16 : 10 });
+        G.disc(0, 18, 0.13, 3.5, C.pane, { seg: near ? 16 : 10 });
+        if (near) {
+          for (let k = 0; k < 8; k++) {
+            const a = k * TAU / 8;
+            G.disc(2.1 * Math.cos(a), 18 + 2.1 * Math.sin(a), 0.15, 0.84, C.dark, { seg: 6 });
+          }
+          G.disc(0, 18, 0.15, 0.85, C.light, { seg: 8 });
+        }
+        vorlage(b, 0, 23, 8.9, 0.6, 0.28, C.light);
       });
-      for (const z of [nz0, nz0 - NL + 0.4]) b.at(0, 0, z, 0, () => F.extrude([[-7.5, 25], [7.5, 25], [0, 38]], -0.4, 0, C.stone, { crease: 2 }));
       const choir = [[-11, cz - 12], [11, cz - 12], [11, cz - 40], [7, cz - 47], [0, cz - 50], [-7, cz - 47], [-11, cz - 40]];
       prism(F, choir, 0, 29, C.stone, { g: [0.84, 1.02], top: false });
       // hohe Chorfenster auf jeder Seite des Vielecks (Wand schaut nach außen)
@@ -530,7 +551,18 @@ export function registerHeimat(T) {
         const n = Math.max(1, Math.round(L / 9));
         for (let k = 0; k < n; k++) {
           const t = (k + 0.5) / n;
-          b.at(ax + (qx - ax) * t, 0, az + (qz - az) * t, ry, () => lancet(b, 0, 6, Math.min(3.4, L / n - 2), 17, C.pane));
+          b.at(ax + (qx - ax) * t, 0, az + (qz - az) * t, ry, () => {
+            const feld = L / n;
+            const breite = Math.min(4.2, feld - 2.5);
+            lancet(b, 0, 6, breite, 19, C.pane);
+            if (near) {
+              G.rect(0, 6, 0.06, 0.24, 18, C.light);
+              G.rect(0, 13, 0.08, breite, 0.24, C.light);
+            }
+            vorlage(b, 0, 4.5, feld - 1.5, 0.6, 0.23, C.light);
+            vorlage(b, 0, 26.4, feld - 1.5, 0.65, 0.27, C.light);
+            vorlage(b, -feld / 2 + 0.65, 0, 1.15, 28.5, 0.4, C.light);
+          });
         }
       }
       loft(F, [[choir, 29], [[[-1, cz - 12], [1, cz - 12], [1, cz - 40], [0.6, cz - 41], [0, cz - 41.5], [-0.6, cz - 41], [-1, cz - 40]], 45]], C.slate, { g: [0.88, 1.06] });
@@ -539,8 +571,12 @@ export function registerHeimat(T) {
         const hx = sx * 13.5;
         const hz = cz - 14;
         F.box(hx, 0, hz, 5.2, 40, 5.2, C.stone, { g: [0.86, 1.04] });
-        prism(F, ngon(8, 2.9, Math.PI / 8, 0, 0, hx, hz), 40, 48, C.light);
-        spire(F, ngon(8, 3.0, Math.PI / 8, 0, 0, hx, hz), 48, 62, C.stone, { ax: hx, az: hz, g: [0.9, 1.06] });
+        for (const y of [14, 28, 38.6]) F.box(hx, y, hz, 5.7, 0.55, 5.7, C.light);
+        b.at(hx, 0, hz + 2.6, 0, () => b.sides(5.2, 5.2, () => lancet(b, 0, 30, 1.8, 6.8, C.pane), 'frl'));
+        // Der Helm steht etwas über. Die gemeinsame Abschlussfläche sitzt
+        // am größeren Achteck, damit seine Unterseite bis zur Kante reicht.
+        prism(F, ngon(8, 2.9, Math.PI / 8, 0, 0, hx, hz), 40, 48, C.light, { top: false });
+        spire(F, ngon(8, 3.0, Math.PI / 8, 0, 0, hx, hz), 48, 62, C.stone, { ax: hx, az: hz, bottom: true, g: [0.9, 1.06] });
       }
     });
     return { w: 31.2, d: 99, h: 100.8 };
@@ -554,7 +590,7 @@ export function registerHeimat(T) {
   // Westfront mit Portal und großem Fenster, dahinter das lange Langhaus und der Chor mit Umgang.
   const MD = { stone: 0xc8bc9f, light: 0xdcd2bb, dark: 0x9f9478, slate: 0x5a5f66, pane: 0x3f4752, gate: 0x3b322c };
 
-  landmark('magdeburgerDom', { places: ['Magdeburg'], slot: 'skyline', title: 'Dom', strahler: 0 }, (b) => {
+  landmark('magdeburgerDom', { places: ['Magdeburg'], slot: 'skyline', title: 'Dom', strahler: 0, quader: [MD.stone, MD.light] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = MD;
@@ -564,19 +600,20 @@ export function registerHeimat(T) {
       const tz = -TW / 2;
       for (const sx of [-1, 1]) {
         const x = sx * (gap / 2 + TW / 2);
-        F.box(x, 0, tz, TW, 44, TW, C.stone, { g: [0.84, 1.03] });
+        F.box(x, 0, tz, TW, 44, TW, C.stone, { skip: 't', g: [0.84, 1.03] });
         for (const y of [12, 26, 43.2]) F.box(x, y, tz, TW + 0.5, 0.8, TW + 0.5, C.light);
         b.at(x, 0, 0, 0, () => b.sides(TW, TW, () => {
           lancet(b, 0, 16, 2.2, 8, C.pane);
           lancet(b, 0, 30, 2.6, 11, C.pane);
-        }, 'frkl'));
+        }, 'frl'));
         // zwei Achteckgeschosse, Wimperge, Helm
         const R = 5.4;
         prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), 44, 58, C.stone, { g: [0.88, 1.03] });
         prism(F, ngon(8, R + 0.4, Math.PI / 8, 0, 0, x, tz), 57.4, 58.4, C.light, { bottom: true });
         prism(F, ngon(8, R - 0.4, Math.PI / 8, 0, 0, x, tz), 58.4, 70, C.stone, { g: [0.88, 1.03] });
         prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), 69.4, 70.4, C.light, { bottom: true });
-        for (let k = 0; k < 8; k++) {
+        // Die gerade Rückseite der Türme ist von der Straße aus verdeckt.
+        for (const k of [0, 1, 2, 3, 5, 6, 7]) {
           const a = (k / 8) * TAU;
           for (const [r, y, h, w] of [[R, 46.5, 9, 2.2], [R - 0.4, 60, 8.5, 1.9]]) {
             if (!near && y > 50) continue;
@@ -611,12 +648,20 @@ export function registerHeimat(T) {
         F.rod([x, 99, tz], [x, 101.4, tz], 0.18, C.dark, { seg: 4 });
       }
       // Westfront zwischen den Türmen
-      F.box(0, 0, tz - 0.5, gap + 0.4, 34, TW - 1, C.stone, { g: [0.84, 1.03] });
+      F.box(0, 0, tz - 0.5, gap, 34, TW - 1, C.stone, { g: [0.84, 1.03] });
       F.extrude([[-gap / 2 - 0.2, 34], [gap / 2 + 0.2, 34], [0, 44]], tz - 0.2, tz + TW / 2 - 1, C.stone, { crease: 2 });
+      // Die Steinbänder beginnen direkt an der Wand. Die Scheiben und das
+      // Tor stehen davor, damit sie sich beim Zeichnen nicht überlagern.
+      b.at(0, 0, tz + TW / 2 - 1, 0, () => {
+        for (const y of [12, 31]) vorlage(b, 0, y, 9.8, 0.65, 0.37, C.light);
+      });
       b.at(0, 0, tz + TW / 2 - 0.98, 0, () => {
         G.extrude(arch(0, 4.6, 0.2, 9.5, near ? 10 : 6, true), 0.01, 0.02, C.gate, { caps: 'f', sides: false });
         F.extrude(arch(0, 6.2, 0, 10.6, near ? 10 : 6, true), 0, 0.5, C.light, { holes: [arch(0, 4.6, 0.2, 9.5, near ? 10 : 6, true)] });
         lancet(b, 0, 13, 5.8, 16, C.pane);
+        if (near) {
+          for (const x of [-1.4, 0, 1.4]) G.rect(x, 13, 0.08, 0.22, x ? 13 : 15, C.light);
+        }
         if (near) G.disc(0, 38.5, 0.04, 1.6, C.pane, { seg: 12 });
       });
       // Langhaus mit Seitenschiffen, Querhaus, Chor
@@ -633,8 +678,8 @@ export function registerHeimat(T) {
             F.box(i * 8.6 + 4.3, 0, 0.5, 1.3, 18, 1, C.light);
           }
         });
-        if (near) b.at(sx * 7, 0, nz0 - NL / 2, (sx * Math.PI) / 2, () => {
-          for (let i = -3; i <= 3; i++) lancet(b, i * 8.6, 21, 2.4, 7, C.pane);
+        b.at(sx * 7, 0, nz0 - NL / 2, (sx * Math.PI) / 2, () => {
+          for (let i = -3; i <= 3; i++) lancet(b, i * 8.6, 24.4, 2.9, 5, C.pane);
         });
       }
       const cz = nz0 - NL;
@@ -642,7 +687,14 @@ export function registerHeimat(T) {
       b.gable(0, 30, cz - 7, 40, 14, 9, C.slate, { axis: 'x', oe: 0.4, og: 0.3, ridge: near });
       for (const sx of [-1, 1]) b.at(sx * 20, 0, cz - 7, (sx * Math.PI) / 2, () => {
         F.extrude([[-7, 30], [7, 30], [0, 39]], -0.3, 0, C.stone, { crease: 2 });
-        lancet(b, 0, 6, 4.6, 18, C.pane);
+        for (const x of [-6.1, 6.1]) vorlage(b, x, 0, 1.25, 29.5, 0.4, C.light);
+        vorlage(b, 0, 4.2, 10.8, 0.65, 0.24, C.light);
+        vorlage(b, 0, 28.4, 10.8, 0.7, 0.32, C.light);
+        lancet(b, 0, 5.3, 7.3, 22.4, C.pane);
+        if (near) {
+          for (const x of [-2.2, 0, 2.2]) G.rect(x, 5.3, 0.07, 0.23, x ? 19 : 21.5, C.light);
+          for (const y of [11, 17, 21]) G.rect(0, y, 0.09, 7.3, 0.2, C.light);
+        }
       });
       const chFull = [[-14, cz - 14], [14, cz - 14], [14, cz - 26]];
       for (let i = 1; i < 6; i++) {
@@ -652,11 +704,20 @@ export function registerHeimat(T) {
       chFull.push([-14, cz - 26]);
       prism(F, chFull, 0, 28, C.stone, { g: [0.84, 1.02], top: false });
       loft(F, [[chFull, 28], [chFull.map(([x, z]) => [x * 0.08, cz - 14 + (z - (cz - 14)) * 0.55]), 40]], C.slate, { g: [0.88, 1.06] });
-      for (let i = 2; i < chFull.length; i++) {
+      // Auch die gerade Chorseite rechts hat ein Fenster. Nur der Anschluss
+      // ans Querhaus zwischen Punkt 0 und 1 bleibt geschlossen.
+      for (let i = 1; i < chFull.length; i++) {
         const [ax, az] = chFull[i];
         const [qx, qz] = chFull[(i + 1) % chFull.length];
         if (Math.hypot(qx - ax, qz - az) < 3) continue;
-        b.at((ax + qx) / 2, 0, (az + qz) / 2, Math.atan2(qz - az, -(qx - ax)) + Math.PI, () => lancet(b, 0, 6, 2.8, 15, C.pane));
+        b.at((ax + qx) / 2, 0, (az + qz) / 2, Math.atan2(qz - az, -(qx - ax)) + Math.PI, () => {
+          const feld = Math.hypot(qx - ax, qz - az);
+          lancet(b, 0, 6, 2.8, 15, C.pane);
+          vorlage(b, 0, 4.5, feld - 0.16, 0.7, 0.22, C.light);
+          vorlage(b, 0, 22.8, feld - 0.16, 0.6, 0.24, C.light);
+          if (near) G.rect(0, 6, 0.07, 0.24, 14.5, C.light);
+          if (feld > 10) for (const x of [-4.6, 4.6]) vorlage(b, x, 0, 1.05, 27, 0.38, C.light);
+        });
       }
     });
     return { w: 34.6, d: 95.2, h: 86.2 };

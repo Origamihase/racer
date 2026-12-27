@@ -41,6 +41,47 @@ Das [Luftbild](https://commons.wikimedia.org/wiki/File:2013-06-08_Projekt_Hei%C3
 und hellen Wandstreifen folgen der [Nordseite](https://commons.wikimedia.org/wiki/File:Hamburg_St._Michaelis_-_North.jpg). Am Turm sitzen über dem
 [Portal](https://commons.wikimedia.org/wiki/File:Hamburg_Hauptkirche_St._Michaelis_%28Portal%29.jpg) die Fenster des [Backsteinschafts](https://commons.wikimedia.org/wiki/File:Sankt-Michaelis-Kirche_Hamburg.jpg). Auch aus der Ferne bleiben die hellen Streifen sichtbar.
 
+### Magdeburg · Dom St. Mauritius und Katharina
+
+Die beiden Türme flankieren das [Westportal](https://commons.wikimedia.org/wiki/File:Fassade_Magdeburger_Dom.jpg). Über den Seitenschiffen sieht man im
+[Luftbild](https://commons.wikimedia.org/wiki/File:Magdeburger_Dom_Luftbild.jpg) die zweite Fensterreihe. Am [Querhaus](https://commons.wikimedia.org/wiki/File:MD_Dom986Querhaus_u_Chorturm_v._Kreuzgang-edit.jpg) sitzt das hohe Spitzbogenfenster zwischen
+zwei vorspringenden Pfeilern. Die [Ansicht vom Domplatz](https://commons.wikimedia.org/wiki/File:Magdeburger_Dom_Cathedral_%2840705658233%29.jpg) zeigt den Anschluss des Chors.
+
+### Freiburg im Breisgau · Münster
+
+Die [Nordseite](https://commons.wikimedia.org/wiki/File:M%C3%BCnster_Nordseite_mit_Fischbrunnen.jpg) zeigt die Fensterreihen über den Seitenschiffen. Die Bogenreihe und das runde Fenster
+am [südlichen Querhaus](https://commons.wikimedia.org/wiki/File:Freiburger_M%C3%BCnster_Querhaus1.jpeg) stehen im Spiel vereinfacht für die beiden Stirnseiten. Zwischen den
+Strebepfeilern des [Chors](https://commons.wikimedia.org/wiki/File:Freiburg-Muenster-28-Chor-2007-gje.jpg) liegen hohe Fenster. Die [Seitenansicht](https://commons.wikimedia.org/wiki/File:Freiburg-Muenster-20-Suedseite-2007-gje.jpg) zeigt die beiden schmalen
+Türme am Übergang zum Chor.
+
+### Mainz · Dom St. Martin
+
+Im [Luftbild vom Leichhof](https://commons.wikimedia.org/wiki/File:Mainz_Luftbild_-_Dom_%26_Leichhof_2008.jpg) schließen die Dächer der Seitenschiffe an das westliche Querhaus an.
+An der [Ostseite](https://commons.wikimedia.org/wiki/File:Mainzer_Dom_Ostfassade.jpg) ziehen sich Bögen um die Rundung des Chors. An der
+[Westseite](https://commons.wikimedia.org/wiki/File:Cathedral_%28Mainz%29_2.jpg) rahmen helle Bänder die Fenster. Die Fensterzahl ist vereinfacht.
+
+### München · Frauenkirche
+
+Auf der [Westseite](https://commons.wikimedia.org/wiki/File:Frauenkirche_M%C3%BCnchen.jpg) liegt das große Fenster zwischen den Türmen. Die
+[Ansicht vom Alten Peter](https://commons.wikimedia.org/wiki/File:Frauenkirche_Munich_-_View_from_Peterskirche_Tower.jpg) zeigt die Uhren unter den Hauben und die hohen Fenster bis in die Rundung
+des Chors. Das [Luftbild](https://commons.wikimedia.org/wiki/File:Luftbild_M%C3%BCnchen_Dom_zu_Unserer_Lieben_Frau_Frauenkirche_Liebfrauendom_Foto_April_2009_Wolfgang_Pehlemann_Wiesbaden_IMG_1336.jpg) zeigt den Dachabschluss über dem Chor.
+
+### Schloss mit Garten
+
+Mehrere Orte teilen sich im Spiel dasselbe vereinfachte Schloss. Der Wechsel zwischen den
+[Fensterreihen und hellen Wandstreifen in Mannheim](https://commons.wikimedia.org/wiki/File:Barockschloss_Mannheim.jpg), die [Eckpavillons in Hanau](https://commons.wikimedia.org/wiki/File:Schloss_Philippsruhe_%28Ansicht_von_Ostnordost%29_II.jpg)
+und die [Geschossbänder in Darmstadt](https://commons.wikimedia.org/wiki/File:Darmstadt_Residenzschloss_asv2024-09_img1.jpg) sind die Vorbilder für die Gliederung.
+Die Fenster laufen wie am [Schloss Philippsruhe](https://commons.wikimedia.org/wiki/File:Schloss_Philippsruhe%2C_Ehrenhof%2C_von_Westen_Hanau_20220821_0001.jpg) um die Ecke.
+Die vom Fahrweg abgewandte Wand bleibt im Spiel geschlossen und schlicht.
+
+### Hamburg · Elbphilharmonie
+
+An der [Ostseite](https://commons.wikimedia.org/wiki/File:Elphi_Ansicht_Ostseite.jpg) sitzen im Backstein des Kaispeichers kleine Luken, dicht unter der Plaza eine engere Reihe.
+Die [Westspitze](https://commons.wikimedia.org/wiki/File:Elbphilharmonie_2025.jpg) hat eine größere dunkle Öffnung. Über dem Speicher folgen die Glasfelder dem gewellten Dach.
+Für die beiden langen Seiten zeigen die [Ansicht von der Elbe](https://commons.wikimedia.org/wiki/File:Elbphilharmonie%2C_Hamburg.jpg) und der [Blick über den Hafen](https://commons.wikimedia.org/wiki/File:Elbphilharmonie_Eastside_View_With_Harbor_Cranes_2022-06-04_15-25.jpg)
+die Gliederung der Fassade. Hinten ist vom Fahrweg aus nur ein Teil der Glaskrone zu sehen. Dafür genügen große Felder. Wie auf dem
+[Nachtfoto](https://commons.wikimedia.org/wiki/File:Elbphilharmonie.P1105317.jpg) leuchtet nur ein Teil der Scheiben.
+
 ## Einen Ort ergänzen
 
 1. Einen Schlüssel aus der Karte wählen. Bei einem neuen Platz in `ortsbilder.js` die Teile von links nach rechts anordnen. In [ortsbild-bau.js](../src/world/kit/ortsbild-bau.js) stehen die Bauformen, in [ortsbild-motive.js](../src/world/kit/ortsbild-motive.js) die Spezialmodelle. Bei Häusern ist die Höhe die Traufe, bei Türmen die Spitze. Die Vorderseite zeigt nach +z.

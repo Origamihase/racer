@@ -197,22 +197,35 @@ export function registerAuslandSammel(T) {
       // Fensterachsen, auf dem Dach Gauben über jeder Achse
       const nw = Math.max(1, Math.round(w / 4.9));
       const rows = Math.floor((h - 1.0) / 4.2);
-      b.at(0, 0, fz + dz, 0, () => {
-        for (let i = 0; i < nw; i++) {
-          const x = x0 + (w * (i + 0.5)) / nw;
-          if (Math.abs(x) < 7) continue;
+      const seite = (breite, n, vorn) => {
+        // Das helle Band trennt das Erdgeschoss vom Hauptgeschoss.
+        if (near) F.box(0, 4.65, 0.12, breite, 0.52, 0.24, C.white, { skip: 'k' });
+        else G.rect(0, 4.65, 0.13, breite, 0.52, C.white);
+        for (const x of [-(breite / 2 - 0.54), breite / 2 - 0.54]) {
+          if (near) F.box(x, 0, 0.17, 0.78, h - 0.54, 0.34, C.white, { skip: 'kb' });
+          else G.rect(x, 0, 0.28, 0.78, h - 0.54, C.white);
+        }
+        for (let i = 0; i < n; i++) {
+          const x = -breite / 2 + (breite * (i + 0.5)) / n;
+          if (vorn && cx === 0 && Math.abs(x) < 7) continue;
           for (let r = 0; r < rows; r++) {
             const y = 1.4 + r * 4.2;
             if (near) G.rect(x, y - 0.12, 0.02, 1.64, 2.84, C.white);
-            G.rect(x, y, 0.04, 1.4, 2.6, C.pane, { g: [1.12, 0.72], licht: b.brennt(x, y) });
+            G.rect(x, y, 0.04, 1.4, 2.6, C.pane, { g: [1.12, 0.72], licht: b.brennt(cx + x, y) });
           }
-          if (near) {
+          if (near && vorn) {
             F.box(x, h + 0.5, -0.7, 1.3, 1.7, 1.5, C.white);
             F.box(x, h + 2.2, -0.75, 1.7, 0.25, 1.7, roof);
             G.rect(x, h + 0.75, 0.07, 0.9, 1.2, C.pane);
           }
         }
-      });
+      };
+      b.at(cx, 0, fz + dz, 0, () => seite(w, nw, true));
+      // Nur an den Eckpavillons liegt die ganze Schmalseite im Freien.
+      if (Math.abs(cx) === 54) {
+        const s = Math.sign(cx);
+        b.at(cx + s * w / 2, 0, cz, s * Math.PI / 2, () => seite(d, 3, false));
+      }
     }
     b.at(0, 0, fz, 0, () => {
       portico(b, 0.6, 14, 12, 6, 3.2, C.white);
