@@ -40,7 +40,7 @@ wie die seitlichen Flügel am Mittelbau ansetzen. Auf der Rückseite sieht man d
 [Eingang vom Park](https://commons.wikimedia.org/wiki/File:Kurhaus_Wiesbaden%2C_entrance_from_park.jpg) und die Fenster der [Gartenseite](https://commons.wikimedia.org/wiki/File:Kurhaus_Parkseite_100Jahr_0212.jpg).
 Im Spiel bleibt diese Wand geschlossen und schlicht. An der Platzseite sind die Stufen vor den Säulen,
 die Kapitelle und die flachen Steinrahmen mit Fensterbänken der hohen Fenster zu sehen.
-Im Giebel ist der Umriss des Wappens angedeutet, darunter steht „AQUIS MATTIACIS“.
+Im Giebel umgeben kleine Voluten das ovale Wappen. Darunter steht „AQUIS MATTIACIS“ auf dem durchgehenden Fries.
 Zwischen den oberen Fenstern bleiben die runden Umrisse der Reliefs. Die Figuren darin sind zu klein.
 
 ### Bremen · Rathaus
@@ -78,7 +78,8 @@ zwei vorspringenden Pfeilern. Die [Ansicht vom Domplatz](https://commons.wikimed
 
 Die [Nordseite](https://commons.wikimedia.org/wiki/File:M%C3%BCnster_Nordseite_mit_Fischbrunnen.jpg) zeigt die Fensterreihen über den Seitenschiffen und den einzelnen Spitzbogen am Querhaus. Die drei Bögen
 und die Fensterrose mit Speichen
-am [südlichen Querhaus](https://commons.wikimedia.org/wiki/File:Freiburger_M%C3%BCnster_Querhaus1.jpeg) sind im Spiel vereinfacht. Die Vorhalle mit drei Bögen gibt es nur im Süden. Zwischen den
+am [südlichen Querhaus](https://commons.wikimedia.org/wiki/File:Freiburger_M%C3%BCnster_Querhaus1.jpeg) sind im Spiel vereinfacht. Unter der Rose sitzen im Norden drei Fenster.
+Im Süden sind es zwei mit einer Figur dazwischen. Über den drei Bögen der Vorhalle verläuft dort ein Geländer. Zwischen den
 Strebepfeilern des [Chors](https://commons.wikimedia.org/wiki/File:Freiburg-Muenster-28-Chor-2007-gje.jpg) liegen hohe Fenster. Die [Seitenansicht](https://commons.wikimedia.org/wiki/File:Freiburg-Muenster-20-Suedseite-2007-gje.jpg) zeigt die beiden schmalen
 Türme am Übergang zum Chor.
 
@@ -100,11 +101,28 @@ des Chors. Das [Luftbild](https://commons.wikimedia.org/wiki/File:Luftbild_M%C3%
 Mehrere Orte teilen sich im Spiel dasselbe vereinfachte Schloss. Der Wechsel zwischen den
 [Fensterreihen und Wandstreifen in Mannheim](https://commons.wikimedia.org/wiki/File:Barockschloss_Mannheim.jpg), die [Eckpavillons in Hanau](https://commons.wikimedia.org/wiki/File:Schloss_Philippsruhe_%28Ansicht_von_Ostnordost%29_II.jpg)
 und die [Geschossbänder in Darmstadt](https://commons.wikimedia.org/wiki/File:Darmstadt_Residenzschloss_asv2024-09_img1.jpg) sind die Vorbilder für die Gliederung.
-Die Fensterachsen des vorspringenden Mittelbaus mit Uhr sind gegenüber Mannheim vereinfacht.
+Nur in Mannheim sitzt auf dem Mittelbau die Uhr. In den anderen Orten läuft das Dach über der Mitte durch.
 Der helle Putz mit rötlichem Sandstein folgt Hanau und Darmstadt. Rasen und Fontäne sind dem Garten von Philippsruhe entlehnt.
 Das gemeinsame Modell fasst diese Motive für 18 Orte zusammen.
 Die Fenster laufen wie am [Schloss Philippsruhe](https://commons.wikimedia.org/wiki/File:Schloss_Philippsruhe%2C_Ehrenhof%2C_von_Westen_Hanau_20220821_0001.jpg) um die Ecke.
 Die vom Fahrweg abgewandte Wand bleibt im Spiel geschlossen und schlicht.
+
+Die übrigen 15 Orte unterscheiden sich in Wand, Einfassung und Dach. Die Farbtöne sind für die Spielwelt vereinfacht.
+Die unterschiedlichen Grundrisse, Dachformen und Anbauten der Vorbilder bildet das gemeinsame Modell nicht ab.
+
+| Ort und Foto | Farben im Spiel |
+| --- | --- |
+| [Karlsruhe](https://commons.wikimedia.org/wiki/File:Karlsruhe_asv2022-10_img07_Schloss_Karlsruhe.jpg) · [Bonn](https://commons.wikimedia.org/wiki/File:Universit%C3%A4t_Bonn.jpg) | Gelbe Wände mit hellen Einfassungen und dunklem Dach |
+| [Osnabrück](https://commons.wikimedia.org/wiki/File:OSSchlossOsnabr%C3%BCckvomGarten2008.JPG) | Kräftiges Gelb, helle Einfassungen und rotes Ziegeldach |
+| [Potsdam · Sanssouci](https://commons.wikimedia.org/wiki/File:SchlossSansSouci.jpg) | Blasses Gelb und heller Stein, das Kupfergrün der Kuppel als Dachfarbe |
+| [Ludwigsburg](https://commons.wikimedia.org/wiki/File:Residenzschloss_Ludwigsburg_2019-04-22v.jpg) | Hellgelber Putz, helle Fensterrahmen und rötliches Dach |
+| [Celle](https://commons.wikimedia.org/wiki/File:Celler_Schloss_April_2010.jpg) | Weißer Putz mit rotem Dach |
+| [Saarbrücken](https://commons.wikimedia.org/wiki/File:Saarbruecken_Schloss_1.jpg) · [Wolfsburg](https://commons.wikimedia.org/wiki/File:Aerial_image_of_Wolfsburg_Castle_%28view_from_the_south%29.jpg) | Weiße Flügel mit dunklem Dach |
+| [Braunschweig](https://commons.wikimedia.org/wiki/File:Residenzschloss_Braunschweig_01.jpg) · [Erlangen](https://commons.wikimedia.org/wiki/File:Erlangen_Schloss_006.JPG) · [Bayreuth](https://commons.wikimedia.org/wiki/File:Bayreuth_Neues_Schloss_P1020844.jpg) | Sandsteinfarbene Wände und Einfassungen mit dunklem Dach |
+| [Münster](https://commons.wikimedia.org/wiki/File:M%C3%BCnster%2C_F%C3%BCrstbisch%C3%B6fliches_Schloss_--_2018_--_1925-27-28.jpg) | Backsteinrot mit hellen Einfassungen und dunklem Dach |
+| [Schwetzingen](https://commons.wikimedia.org/wiki/File:Schwetzingen_BW_2014-07-22_16-43-37.jpg) | Rosa Putz, heller Stein und graues Dach |
+| [Weimar](https://commons.wikimedia.org/wiki/File:Weimar%2C_Stadtschloss%2C_2019-09_CN-09.jpg) | Cremefarbener Putz mit warmrotem Dach |
+| [Prien am Chiemsee · Herrenchiemsee](https://commons.wikimedia.org/wiki/File:Herrenchiemsee_Neues_Schloss_Ost_Auffahrtsallee.jpg) | Heller Stein mit dunklem Dachrand |
 
 ### Hamburg · Elbphilharmonie
 

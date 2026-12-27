@@ -60,7 +60,39 @@ function sichtbar(tris, bis = Infinity, d = 5) {
 
 // Kleine Kreuzungen gehen im 20-cm-Raster unter. Die Bauteile hier einzeln prüfen,
 // auch wenn beide Flächen dieselbe Farbe haben und man das Flimmern kaum sieht.
-const { Bau, atlasUV } = await import('../src/world/kit/citycore.js');
+const { createSchlossKit, landmarkFor } = await import('../src/world/kit/landmarks.js');
+const { places } = await import('../src/map/graph.js');
+const { Bau, atlasUV, release } = await import('../src/world/kit/citycore.js');
+
+// Dasselbe Modell in mehreren Orten. Fenster und Dach prüfen, bevor der Ort beide Fassungen freigibt.
+const waende = new Map();
+for (const ort of places.filter((p) => landmarkFor(p).some((it) => it.name === 'schloss'))) {
+  const name = ort.key ?? ort.name;
+  const bausatz = createSchlossKit(W, name);
+  const stuecke = [];
+  for (const far of [false, true]) {
+    const bau = name + (far ? ' fern' : ' nah');
+    stuecke.push(bausatz.build('schloss', { far }));
+    const t = flaechen(bausatz.geo('schloss', far));
+    const uhr = strahl(t, [0, 21.1, -20], [0, 0, -1]);
+    const dach = strahl(t, [0, 26, -32], [0, -1, 0]);
+    const wand = t.find(({ p, n }) => n[2] > 0.99 && p.every((v) => Math.abs(v[2] + 26) < 0.001 && Math.abs(v[0]) === 15));
+    assert.equal(uhr < 6, name === 'Mannheim', bau + ' Uhrenaufsatz');
+    assert.ok(dach < 5, bau + ' offenes Dach über dem Mittelbau');
+    assert.ok(wand, bau + ' Wand fehlt');
+    const farbe = [...wand.c.slice(0, 3)];
+    if (far) assert.deepEqual(farbe, waende.get(name), bau + ' wechselt die Farbe');
+    else waende.set(name, farbe);
+  }
+  for (const teil of stuecke) release(teil);
+  for (const far of [false, true]) assert.ok(!bausatz.built('schloss', far), name + ' bleibt im Cache');
+}
+for (const [name, farbe] of waende) {
+  if (!['Mannheim', 'Hanau', 'Darmstadt'].includes(name)) assert.notDeepEqual(farbe, waende.get('Mannheim'), name + ' trägt noch Mannheimer Putz');
+}
+assert.ok(waende.get('Münster')[0] > 3 * waende.get('Münster')[1], 'Münster braucht roten Backstein');
+assert.ok(waende.get('Celle').every((c) => c > 0.5), 'Celle braucht weißen Putz');
+
 const { archWin } = await import('../src/world/kit/haus-bau.js');
 const { goldDial, baroqueHelm } = await import('../src/world/kit/wahrzeichen-berlin-bis-hannover.js');
 for (const [name, bauen] of [
@@ -237,8 +269,17 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
         if (uv.getX(i) >= u0 && uv.getX(i) <= u1 && uv.getY(i) >= v0 && uv.getY(i) <= v1) schrift++;
       }
       assert.equal(schrift, 6, bau + ' Inschrift am Portikus');
+      // Die Tafel soll sich nicht durch eine andere Farbe oder ein anderes Material abzeichnen.
+      const fries = t.filter(({ g, p }) => g && p.every(([, y, z]) => Math.abs(z + 2.46 * 0.62) < 0.001 && y > 18.5 * 0.62 && y < 20.5 * 0.62));
+      for (const x of [-15, 0, 15]) {
+        assert.ok(strahl(fries, [x * 0.62, 19.5 * 0.62, 0], [0, 0, -1]) < 1.53, bau + ' Fries endet vor ' + x);
+      }
+      for (const f of fries) assert.deepEqual(f.c, fries[0].c, bau + ' Farbwechsel hinter der Inschrift');
       assert.ok(strahl(t, [0, 23 * 0.62, 0], [0, 0, -1]) < 1.5, bau + ' Wappen im Giebel');
-      for (const s of [-1, 1]) for (let i = 0; i < 6; i++) {
+      for (const s of [-1, 1]) {
+        assert.ok(strahl(t, [s * 22 * 0.62, 12 * 0.62, 0], [0, 0, -1]) > 6.17, bau + ' Relief auf der Gebäudekante');
+      }
+      for (const s of [-1, 1]) for (let i = 1; i < 6; i++) {
         const x = s * (22 + i * 5.6);
         assert.ok(strahl(t, [x * 0.62, 12 * 0.62, 0], [0, 0, -1]) < 6.14, bau + ' rundes Relief bei ' + x);
       }
@@ -322,6 +363,13 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
       const o = [s * 20, 2.5 * 0.85, (-72.5 + x) * 0.85];
       const tor = strahl(t.filter((v) => v.g), o, [-s, 0, 0]);
       assert.equal(tor < 20 - 18 * 0.85, s === 1 || x === 0, bau + ' falsche Toröffnung ' + [s, x]);
+    }
+    for (const s of [-1, 1]) for (const x of [-2.7, 0, 2.7]) {
+      const o = [s * 20, 10 * 0.85, (-72.5 + x) * 0.85];
+      const scheibe = strahl(t.filter((v) => v.g), o, [-s, 0, 0]);
+      const wand = strahl(t.filter((v) => !v.g), o, [-s, 0, 0]);
+      assert.equal(scheibe < wand, s < 0 || x !== 0, bau + ' Fenster unter der Rose ' + [s, x]);
+      if (s > 0 && x === 0) assert.ok(wand < 20 - 18.1 * 0.85, bau + ' Figur fehlt');
     }
     // Von unten zwischen den Kanten des Turms und des etwas breiteren Helms.
     // Ohne Abschluss trifft der Strahl erst weit oben die Dachschräge.

@@ -530,11 +530,21 @@ export function registerHeimat(T) {
           // Die offene Vorhalle mit drei Bögen steht am südlichen Querhaus.
           for (const x of [-3, 0, 3]) flatArch(b, x, 0.2, 2.2, 6, C.light, C.gate, 0.2);
           vorlage(b, 0, 6.8, 8.9, 0.55, 0.28, C.light);
+          // Brüstung über der Vorhalle, zwei Fenster und dazwischen die Figur.
+          if (near) {
+            for (let i = -7; i <= 7; i++) F.rect(i * 0.6, 7.35, 0.23, 0.17, 0.78, C.light);
+            F.rect(0, 8.13, 0.24, 8.9, 0.2, C.light);
+          } else G.rect(0, 7.35, 0.14, 8.9, 0.98, C.dark);
+          for (const x of [-2.7, 2.7]) lancet(b, x, 8.36, 1.65, 4.04, C.pane);
+          const figur = 0xe9b587;
+          F.rect(0, 8.34, 0.19, 1.18, 0.36, C.light);
+          F.quad([-0.51, 8.7, 0.2], [0.51, 8.7, 0.2], [0.31, 11.03, 0.2], [-0.31, 11.03, 0.2], figur);
+          F.disc(0, 11.33, 0.22, 0.34, figur, { seg: 6 });
         } else {
           lancet(b, 0, 0.2, 3.8, 6.2, C.gate);
           vorlage(b, 0, 6.8, 4.7, 0.55, 0.4, C.light);
+          for (const x of [-2.7, 0, 2.7]) lancet(b, x, 8, 1.65, 4.4, C.pane);
         }
-        for (const x of [-2.7, 0, 2.7]) lancet(b, x, 8, 1.65, 4.4, C.pane);
         G.disc(0, 18, 0.09, 4.2, C.light, { seg: near ? 16 : 10 });
         G.disc(0, 18, 0.13, 3.5, C.pane, { seg: near ? 16 : 10 });
         if (near) {
