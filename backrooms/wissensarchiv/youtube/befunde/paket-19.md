@@ -297,7 +297,7 @@ Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woc
 - [Mechanik] 56:47 – Konzepterklärung: jeden Donnerstag dort, wohin die Spender ihn schicken, auch ins Ausland, wenn das Minimum erreicht ist; alles live auf der Homepage.
 - [Mechanik] 59:15 – Spenden: je 3,33 € für einen Ort "irgendwas mit Holger K." ("3,33 Cent pro Minute"), 2,50 € für "das Gekaufte zusammenbauen in FFM", Idee "großer Lego-Abend".
 - [Mechanik] 1:00:19 – "Alter-Spende": Spenden, bei denen Adam "Alter!" sagen muss – Definition wird diskutiert („manchmal sind zwei Euro viel“); 3:03:37 er sieht nur "alter alter alter alter".
-- [Mechanik] 1:01:21 – Hugo spendet 15 €; Spenden für "Nürnberg mit Mister Monster Jam" (4 €, 11,11 €, 2,22 € von Mabuse …) – wird zum Siegerort.
+- [Mechanik] 1:01:21 – Gugu spendet 15 € für Gifhorn; Spenden für "Nürnberg mit Mister Monster Jam" (4 €, 11,11 €, 2,22 € von Mabuse …) – wird zum Siegerort.
 - [Fakt] 1:03:58 – In Saarbrücken wurde eine Excel-Tabelle (Spendenliste) gemacht; Einblendungen kommen beim Schnitt dazu.
 - [Gag] 1:06:38 – „wenn wir über Los ziehen, spendet er 2000 Euro“ (Monopoly-Gag).
 - [Gag] 1:07:10 – Hebt eine verlorene Hotelkarte auf, statt sie liegen zu lassen ("Umweltverschmutzung").
@@ -319,7 +319,7 @@ Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woc
 - [Ort] 1:45:05 – Leuchtende Bänke (wechseln die Farbe).
 - [Ort] 1:47:26 – Palmen bei Peek & Cloppenburg – „da kann ich so tun, als wäre ich in Kapstadt“.
 - [Ort] 1:48:48 – Neben dem Apple Store ist ein Tesla-Store: Adam wusste nicht, dass Tesla eigene Läden hat; Idee, ins Auto zu setzen und zu filmen, Laden schließt aber um 20 Uhr (1:51:58).
-- [Gag] 1:52:40 – Idee "versteckte Kamera" im Apple Store – verworfen, Store schließt.
+- [Gag] 1:52:40 – Idee "versteckte Kamera" im Apple Store – er geht zur Tür und hört nur: „Wir haben leider geschlossen.“ (1:53:33)
 - [Gag] 1:54:08 – „hier kann man mit der Polizei noch Deutsch reden und muss nicht 200 Rand aushandeln“ (Rückbezug Kapstadt).
 - [Ort] 1:54:15 – Galeria Kaufhof an der Kö, Steigenberger-Hotel; 1:58:40 Ratinger Straße (Kneipenmeile).
 - [Fakt] 2:03:11 – Adam mag Kneipen und Discos nicht: zu laut, zu voll, zu teuer, zu verraucht; Anekdote Frankfurter Disco/Hochhaus mit drei Stunden Wartezeit.
@@ -332,7 +332,7 @@ Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woc
 - [Gag] 2:17:03 – Regenschirm nicht benutzt: „ich will halt lieber rumheulen, dass es regnet“.
 - [Gag] 2:19:13 – „es gibt nichts gegen trockene Party People“.
 - [Fakt] 2:19:35 – Musik in der Kneipe (Country) – YouTube-Algorithmus/GEMA würde den Stream sperren, deshalb draußen am Tisch.
-- [Gag] 2:20:14 – Zahlt mit Rand-Schein mit Nelson Mandela: „ich arbeite ja bei der Bundesbank, was viele nicht wissen“.
+- [Gag] 2:20:14 – Will zum Scherz mit einem Rand-Schein zahlen, mit Nelson Mandela: „ich arbeite ja bei der Bundesbank, was viele nicht wissen“.
 - [Mechanik] 2:29:27 – Fernseher in der Kneipe (ZDF-HD-Krimi) als "Vorgeschmack" auf die Option "vier Stunden polnisches Fernsehen" (Adam würde dann in Polen bleiben).
 - [Gag] 2:31:16 – Chat-Vorschlag: jeden Neuen mit einem Bananen-Getränk begrüßen, nicht mit Stress.
 - [Fakt] 2:32:48 – Das geschenkte wasserabweisende T-Shirt: in Afrika wäre Wasserverbrauch das Problem gewesen.
@@ -349,11 +349,11 @@ Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woc
 - [Mechanik] 3:05:41 – 100-€-Spenden; 3:07:35 Andi versucht Fake-Spende über 5000 € ("netter Versuch").
 - [Fakt] 3:06:06 – Adams "Lieblingsrolle momentan": der Bauer (Paul-Panzer-mäßig), er braucht noch Hosenträger.
 - [Gag] 3:09:38 – Zungenbrecher "Nürnberg mit Mister Monster Jam" – „jeder denkt, es ist einfach, aber probiert es mal aus“.
-- [Fakt] 3:11:10 – Kapstadt war teurer als das Minimum: Adam hat 100 € draufgelegt (Datenvolumen, Fahrten am Samstag); legt Kassenzettel als Ausgabennachweis offen.
+- [Fakt] 3:11:10 – Kapstadt war teurer als das Minimum: Adam hat nach eigener Aussage draufgelegt (Whisper hört „paar hundert Euro“, YouTube „100 Euro“; Datenvolumen, Fahrten am Samstag); legt Kassenzettel als Ausgabennachweis offen.
 - [Fakt] 3:15:10 – Bestellt Apfelkorn: „ich bin so mädchenmäßig unterwegs“.
 - [Fakt] 3:15:53 – Kosten Internet: mehrere Handyverträge (u. a. Vodafone 20 GB); für Auslandsstreams kauft er lokale SIM-Karten (z. B. Österreich) und führt eine Excel-Tabelle.
 - [Gag] 3:18:51 – In Krakau fanden die Modems zwei Netze nicht – eine Woche später schickte Vodafone die Umfrage „Wie bewerten Sie Ihr Roaming-Erlebnis?“.
-- [Mechanik] 3:20:06 – Christa spendet 30 € mit Präfix "finanziert Japan-Viertel-Torte".
+- [Mechanik] 3:20:06 – Christa spendet 30 €; im Spendenformular steht als Präfix „finanziert Japan-Viertel-Torte“. Adam: „So ein Scheiß habe ich geschrieben als Präfix für die Stadtspende heute.“
 - [Ort] 3:24:21 – Die Stress-Kneipe wird oft als "Mutprobe"/typisch Düsseldorf empfohlen, war aber fast leer.
 - [Person] 3:27:05 – Passant probiert das übrige Asia-Gerstengetränk, findet es gut („wie Cornflakes“), erzählt von seiner Musik.
 - [Fakt] 3:46:35 – In Buxtehude haben sie eine Sportart kennengelernt (Bälle aus dem Wasser holen), Chat findet sie super.

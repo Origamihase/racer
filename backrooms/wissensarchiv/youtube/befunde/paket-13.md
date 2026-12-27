@@ -830,7 +830,7 @@ Kurzinhalt: Highlights eines vierstündigen Abend-Streams in Mailand (mit Untert
 ## Düsteres Baltikum – Frau observiert mich (Vilnius im Dunkeln Stream-Highlights) (9Wi3KmwuPUA, Stream 2019-02-14, hochgeladen 2020-01-08, video)
 https://youtu.be/9Wi3KmwuPUA
 Kurzinhalt: Highlights eines Abend-Streams in Vilnius (Litauen): Begegnung mit einem anderen Streamer, Magnete kaufen, Vorbereitungen zum Unabhängigkeitstag, Pub-Tipp mit Sirup-Bier und ein Paar beim ersten Date.
-- [Person] 0:22 – Passant mit Shirt seines eigenen Kanals – Adam: „Ich habe auch eins mit meinem Kanal.“
+- [Person] 0:22 – Eine Mitarbeiterin des Museums streamt selbst auf Twitch und trägt ein Shirt mit ihrem eigenen Kanal. Adam: „Ich habe auch eins mit meinem Kanal.“
 - [Mechanik] 2:19 – Magnet-Sammelritual: Magnete von Vilnius und Riga gekauft.
 - [Fakt] 3:11 – Adam fragt auch in Vilnius nach Kebap („Woher kennen Sie Kebap, wenn es hier keinen gibt?“).
 - [Ort] 3:49 – Aufbau zum Unabhängigkeitstag (16.); Turm wird gelb-grün-rot beleuchtet wie die litauische Flagge; Adam fragt nach Helene Fischer und nach Licht für seine Kamera (nur zur Miete, „sehr teuer“).

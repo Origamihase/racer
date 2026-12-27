@@ -52,7 +52,7 @@ Kurzinhalt: Zusammenfassung des Malta-Streams: Fährfahrt zwischen den Inseln zu
 ## Valencia | 14.6.18 | Zusammenfassung (j_mqexUfTEM, Stream 2018-06-14, hochgeladen 2018-07-01, video)
 https://youtu.be/j_mqexUfTEM
 Kurzinhalt: Adam in Valencia mit spanischer SIM-Karte: Sightseeing-Bus-Tour, Stadt, Strand, Einspieler vom Vortagesausflug nach Montanejos (warme Flussbäder), abends Containern mit Obdachlosen und das Spiel „Pendelipub“.
-- [Gag] 0:04 – Begrüßung „Herzlich willkommen, es ist SkylineTV live aus Valencia“; Handy mit spanischer SIM, sogar die Lautsprecherdurchsagen laufen auf Spanisch; „jetzt hering das problem“ (Hering-Erwähnung, sinngemäß unklar).
+- [Gag] 0:04 – Begrüßung „Herzlich willkommen, es ist SkylineTV live aus Valencia“; Handy mit spanischer SIM, sogar die Lautsprecherdurchsagen laufen auf Spanisch; danach Dank an einen Zuschauer namens Hering und: „Das Problem ist, Leute, ich sehe jetzt echt nicht, was ich hier auf dem Display habe.“
 - [Fakt] 0:24 – Adams Filmregel: keine Gesichter von Unbeteiligten, „von hinten ist in Ordnung“.
 - [Ort] 0:39 – Breiter Strand erinnert ihn an Sankt Peter-Ording.
 - [Gag] 0:46 – Adam findet das Menü zum Sprachwechsel nicht und fragt mexikanische Touristen, die auf einen Sightseeing-Bus warten.
@@ -81,7 +81,7 @@ Kurzinhalt: Adam in Valencia mit spanischer SIM-Karte: Sightseeing-Bus-Tour, Sta
 - [Gag] Running Gag der Einblendungen: „oder wie die Spanier sagen würden …“ (Fußbad → Fußbad, Slalom → „Islam“, 13:42).
 - [Fakt] 14:00 – In Deutschland ist die Standard-Balkondeko die Satellitenschüssel, in Valencia die Klimaanlagenbox.
 - [Gag] 14:30 – Einblendung: „damit die Geschlechterquote erfüllt ist, hier ein ebenfalls halbnackter Mann aus dem Haus gegenüber“.
-- [Gag] 14:44 – „Brotdose“-Durchsage/Chat; Adams Handy sogar mit deutscher SIM auf Spanisch.
+- [Gag] 14:44 – Durchsage: „Kennt ihr das, dass ihr eine Brotdose habt und ihr wollt diese Brotdose unbedingt aufhängen?“ Adams Handy sogar mit deutscher SIM auf Spanisch.
 - [Fakt] 15:46 – Erwähnt: „Hamburg nächste Woche“.
 - [Person] 16:14 – Obdachlose zeigen Adam das Containern: Läden stellen Müll raus, original verpackte Lebensmittel, frisch gepresster Orangensaft; Reste gehen an Caritas. Adam: „das ist Müll, der sich gewaschen hat“ (16:44); „ich fliege morgen, ich würde diesen Salat nicht essen“ (16:51). [kein Gag: Privatpersonen]
 - [Mechanik] 17:45 – Zuschauer spendet/schickt Geld für den Obdachlosen (Betrag „75 Euro“ unklar); Diskussion im Chat, ob man Geld geben soll.
@@ -502,18 +502,18 @@ https://youtu.be/QoFLi-yrFFI
 Kurzinhalt: Stream in Hamburg mit Begleiterin Vivi („WW“): Handstand-Übungen, Planten un Blomen, Fleetspiel (Ballspiel) bis zum Gewitter, gemietete Limousine, in die spontan Passanten einsteigen und gefahren werden.
 - [Person] 0:05 – Vivi (Viviane, im Transkript auch „WW“), Adams Begleitung, hat kommende Monate weniger Zeit und ist deshalb heute eingeplant.
 - [Mechanik] 0:35 – Zuschauer können Aufgaben stellen (z. B. T-Shirts tauschen); Handstand-Tipps in die Kommentare.
-- [Gag] 0:50 – „heute findet er endlich seinen Traum – ich bin auf der Suche nach ein paar süßen Bauchnabeln“ (sinngemäß, Durchsage).
+- [Gag] 0:50 – Im getauschten T-Shirt: „Hey, ich bin Adam Wolke und ich bin auf der Suche nach ein paar süßen Bauchnabeln.“
 - [Ort] 1:11 – Park Planten un Blomen; rutschiger Untergrund („das ist rutschig“).
 - [Mechanik] 2:03 – Einblendung: „ob es eine gute Idee ist, dass Zuschauer auf der Homepage sogar in Kinderstimmen Texte vorlesen lassen können“ – Kinderstimme fragt „ist da nur ein Kind drin?“ (2:22).
 - [Gag] 2:58 – Durchsage „du alte Ratte“.
 - [Ort] 3:10 – Fleetspiel (Ballspiel am Wasser): Adam erweitert seine „Fleetball-Herausfisch-Kompetenz“; Gewitter beendet das Spiel, Adam macht in letzter Sekunde den entscheidenden Treffer (4:15).
-- [Gag] 4:36 – „ich hätte vorher eine Menge Himmels-Zeichen sehen können“; Leute schreien wegen Wetter, „hier ist keine Party“; Vivi bastelt Regenschutzkleidung.
+- [Gag] 4:36 – Adam bekommt vor jedem Stream „eine Menge von E-Mails“, auch mit Gewitterwarnungen; Leute schreien wegen Wetter, „hier ist keine Bahn mehr aktiv“; Vivi bastelt Regenschutzkleidung.
 - [Mechanik] 5:22 – Abstimmung bis 21 Uhr möglich.
 - [Gag] 5:40 – Adam hat eine Limousine gebucht, springt drei Minuten vor Ankunft noch unter die Dusche; Vivi macht ein „Socken-Tutorial“.
 - [Mechanik] 7:45 – Limousinen-Aktion: Vivi hat eine Minute, Leute zum Einsteigen zu überreden; „wir fahren Sie dahin, wo Sie hinwollen, es gibt Getränke und Schokolade“; Codewort zum Aussteigen; „viel Spaß mit den öffentlichen Verkehrsmitteln“.
 - [Fakt] 8:52 – Die U-Bahn ist „abgesoffen“ (Gewitter) – deshalb steigen Leute ein.
 - [Gag] 9:11 – „weil dann habe ich zwei Abonnenten“; der anfangs kamerascheue Limousinenfahrer hilft unaufgefordert beim Überreden (9:20).
-- [Person] 10:41 – Mitfahrer, ca. 70, war Statist bei der Schwarzwaldklinik; Lebensweisheit: „nicht zu viel nachdenken, einfach leben – Humor auch in den schlimmsten Lebenslagen“.
+- [Person] 10:41 – Mitfahrerin, ca. 70, früher Chefarztsekretärin, war Statistin bei der Schwarzwaldklinik; Lebensweisheit: „nicht zu viel nachdenken, einfach leben – Humor auch in den schlimmsten Lebenslagen“.
 - [Gag] 12:05 – Chat: „du hast Limousine vergessen“; „ich glaube nicht, dass die Limousine alleine zieht“.
 - [Person] 13:02 – Sabine (aus Wuppertal) und Nick steigen ein, Nick will ein Bier.
 - [Gag] 14:40 – Frage, ob man sich Logos tätowieren darf: „herzlich willkommen bei: vier Amateure geben ihre Einschätzung zu einer Frage, die überhaupt nicht ihr Spezialgebiet ist“; später nachgeguckt: Tattoo ist i. d. R. keine markenmäßige Benutzung (16:28).

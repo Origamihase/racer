@@ -1688,7 +1688,7 @@ Vom Landshuter Tribünenfest 2017 über Oktoberfest und Hamburger Dom bis zu Kar
 - 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=554 · Adams eigener Weihnachtsmarkt in Gifhorn: „Minutenlang streamt Adam, wie er seinen Weihnachtsmarktstand aufbaut, bis er irgendwann ‚sofort fertig‘ ist.“
 - 2019-04-11 · https://youtu.be/227lNZ6fpMk?t=163 · Hamburger Dom mit Holger Kreymeier
 - 2021-12-02 · https://youtu.be/QmZOviWJh8k?t=0 · 2021: Rauswurf vom Weihnachtsmarkt Fulda
-- 2023-02-20 · https://youtu.be/OuXA1ciZGTQ?t=74 · 2023: „Es ist 11:11 Uhr, aber keine Stimmung“
+- 2023-02-20 · https://youtu.be/OuXA1ciZGTQ?t=74 · 2023: „Es ist hier 11:11 Uhr und man sieht, es ist keine Stimmung“
 - 2025-02-15 · https://youtu.be/iELgQN57kLc?t=839 · Breakdancer: „ich wusste schon, warum ich das privat nicht besuche“
 - 2025-07-27 · https://youtu.be/pgo5rmDcsbI?t=1001 · Hamburger Dom 2025: „Dom-Dancer“
 - 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=714 · Nürnberg 2025: Glühwein-Test
