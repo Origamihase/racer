@@ -622,6 +622,11 @@ export class StreamGags {
     return amount;
   }
 
+  /** In der Ortsdurchfahrt sec hat der Spieler am Tresen nichts genommen: Dann kauft Mini Adam dort auch im Vorbeifahren nichts. */
+  verzichtet(sec) {
+    this.mitleid.towns.add(ortKey(sec));
+  }
+
   // --- 9. Mysterybox -------------------------------------------------------------------------------------------------
   updateMystery() {
     const g = this.g;

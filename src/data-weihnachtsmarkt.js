@@ -213,7 +213,7 @@ export const MARKT_CHAT_ALLE = [
 export const MARKT_KAUF = [
   'Mitleidskauf auf dem Weihnachtsmarkt! 🛍️🎄',
   'Adam: „Ein Stand für Mitleidskäufe“ 🛍️', // rJJsTw6PGz8 4:09
-  'Adam: „Machen wir bei jedem Zehner voll?“ 😂', // aW3LTbZewEs 8:35
+  'Adam rundet am Stand gern auf: „Machen wir bei jedem Zehner voll?“ 😂', // aW3LTbZewEs 8:35
   'Adam: „Noch mal ein bisschen Basteleien unterstützen, Chat“ ❤️', // aW3LTbZewEs 8:42
   '„Ich habe gemerkt, in meinem Koffer ist noch Platz.“ Im Kofferraum auch 🧳😂', // aW3LTbZewEs 7:32
   'Die Hütte freut sich 😊🎄',

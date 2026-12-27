@@ -19,6 +19,8 @@ export const LISTEN = [
   ['MITLEID_CHAT', 'Der Chat zum Mitleidskauf', 'Der Chat feiert einen Mitleidskauf wie den Ruf „Schöner Brunnen!“: Zuerst sagt jemand etwas zum Ding selbst (Tabelle oben), dann rufen zwei „Mitleidskauf!“, und fünf jubeln. Dabei zitiert er, was Adam zu Mitleidskäufen gesagt hat. „Davor“ kommt nur an der Parklücke, solange Mini Adam noch aussucht.'],
   ['MITLEID_GEGEN', 'Der Chat, wenn der Spieler etwas anderes nimmt', 'Beim Mitleidskauf stimmt der Chat ab, das letzte Wort hat der Spieler. Nimmt er etwas anderes, ist der Chat enttäuscht, wie 2017 in Weingarten „wegen des falschen Herzes“, und die Stimmung sinkt. {t} ist, was der Chat wollte, {n} dasselbe beim Namen, {d}, was es geworden ist.'],
   ['MITLEID_FUER', 'Der Chat, wenn er bekommt, was er wollte', 'Das schreibt einer, sobald feststeht, dass Mini Adam beim Mitleidskauf nimmt, was der Chat gewählt hat.'],
+  ['NICHTS_SATZ', 'Wenn der Spieler nichts nimmt', 'Nimmt der Spieler am Tresen nichts, kauft Mini Adam auch nichts. Er konnte sich nicht entscheiden, und einen dieser Sätze sagt er noch, bevor er wieder einsteigt.'],
+  ['NICHTS_CHAT', 'Der Chat, wenn der Spieler nichts nimmt', 'Das schreibt der Chat, wenn Mini Adam am Tresen nichts gekauft hat.'],
   ['SCAMTUETE', 'In der Scambetrugstüte', 'Kauft Mini Adam eine Scambetrugstüte, packt er sie gleich am Stand aus. Was drin war, steht am Rand oben, und er hält es in die Kamera. In den Tüten ist nur, was auch in Adams Tüten war.'],
   ['SCAM_DAVOR', 'Vor dem Auspacken der Scambetrugstüte', 'Das ruft der Chat, solange die Tüte noch zu ist.'],
   ['SCAM_DANACH', 'Nach dem Auspacken der Scambetrugstüte', 'Das sagt jemand im Chat zu jeder Tüte, gleich was drin war.'],

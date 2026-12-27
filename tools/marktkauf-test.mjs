@@ -20,7 +20,7 @@
 //      auch wenn noch jemand spricht. Wer dort langsam wird, hört danach noch einmal, wo er anhalten und welche Taste er
 //      drücken soll. Kein Satz beginnt, der nicht mehr stimmt, und keiner kommt zu oft.
 //   (Dasselbe für die Läden, die sonst dort stehen: tools/platzladen-test.mjs. Womit beide prüfen: tools/lib/parkluecke.mjs.)
-import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, neben, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
+import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
 
 const { LADEN_SZENE } = await import('../src/data-platzladen.js');
 const { places } = await import('../src/map/graph.js');
@@ -96,8 +96,7 @@ for (const key of orte) {
     ok(!S.g.markt.run && druck(S) === 'einparken' && S.g.automat, `${wo}: Nur die Taste soll das Einparken starten`);
     ok(!druck(S) && S.g.markt.run.phase === 'einparken', `${wo}: zweiter Tastendruck während des Einparkens`);
     const erlaubt = einkaeufe.filter((e) => e.ort === key);
-    // (was im Menü steht; gibt es dort nur eine Sache, steht sie sofort fest)
-    const zuKaufen = S.g.markt.run.wahl?.auswahl ?? [S.g.markt.run.what];
+    const zuKaufen = S.g.markt.run.wahl.auswahl;
     // (hat Adam dort mindestens drei Dinge gefunden, gibt es nur die, sonst ist immer eins davon dabei)
     ok(!erlaubt.length || (erlaubt.length > 2 ? zuKaufen.every((e) => erlaubt.includes(e)) : zuKaufen.length > 1 && zuKaufen.some((e) => erlaubt.includes(e))), `${wo}: Zu kaufen gibt es ${zuKaufen.map((e) => e.t)}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
     for (const [name, s, x, v] of [['in der Lücke', mitte, BUCHT.x, 0], ['Gegenspur', mitte, 5.75, 0], ['davor', b.s0 - 0.1, 9, 0], ['dahinter', b.s1 + 0.1, 9, 0], ['im Rollen', mitte, 9, 1], ['rückwärts', mitte, 9, -1]]) {
@@ -319,9 +318,10 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     ok(g.markt.start({ sec, b }) && g.automat === g.markt.run, 'Game.automat: der laufende Einkauf');
     ok(!g.wetten.quiet() && !g.akku.chargeOffer() && !g.kaugummi.offer() && !g.kaugummi.press(), 'im Einkauf: keine Spontan-Wette, kein Ladeangebot, kein Kaugummi');
     g.honk();
-    // (einparken, zwölf Sekunden am Menü, weil hier niemand etwas nimmt, einkaufen, ausparken)
+    // (einparken, am Menü nimmt er, sobald der Chat abgestimmt hat, seinen Wunsch, einkaufen, ausparken)
     let t = 0;
     while (g.automat && g.automat.phase !== bis && t < 55) {
+      if (g.automat.phase === 'wahl' && g.automat.wahl.fertig) nimmtWunsch(g);
       S.step(0.1);
       t += 0.1;
     }
@@ -333,9 +333,8 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     g.start({ upgrades: {}, best: {}, wallet: 0 });
     ok(!g.automat && !g.markt.done.has(sec), `${wann}: Der nächste Stream beginnt mitten in der Szene`);
   }
-  // Der letzte Tipp zählt (Codex, 26.12.2026): Solange das Menü im Bild ist, bekommt der Spieler, was er antippt, auch im letzten
-  // Bild, bevor die Bedenkzeit abläuft oder der Chat abgestimmt hat. Erst einmal zählen, in welchem Schritt es sich entscheidet, dann
-  // genau dort tippen
+  // Der letzte Tipp zählt (Codex, 26.12.2026): Hat der Spieler schon während der Abstimmung etwas genommen, darf er bis zu ihrem
+  // letzten Bild noch wechseln. Erst einmal zählen, in welchem Schritt es sich entscheidet, dann genau dort tippen
   const kaufe = (tipps) => {
     const S = makeStream({ seed: 2 });
     const g = S.game;
@@ -359,16 +358,22 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       const tipp = run.what ? undefined : tipps[n];
       update(dt, tipp ? { ...ctl, kaufwahl: { ding: tipp === 'wunsch' ? favorit : anderes } } : ctl, kamera);
     };
-    for (let i = 0; i < 40 / S.DT && !run.what; i++) S.step(S.DT);
-    return { n, bild, was: run.what, gegen: run.gegen, wunsch: auswahl[favorit], anderes: auswahl[anderes] };
+    for (let i = 0; i < 60 / S.DT && !run.what && g.automat; i++) S.step(S.DT);
+    return { n, bild, lief: g.automat === run, gebucht: g.breakdown['Mitleidskäufe'] || 0, was: run.what, gegen: run.gegen, wunsch: auswahl[favorit], anderes: auswahl[anderes] };
   };
-  for (const [wann, vorher] of [['die Bedenkzeit abläuft', {}], ['der Chat abgestimmt hat', { 1: 'wunsch' }]]) {
-    const ohne = kaufe(vorher);
-    ok(ohne.was === ohne.wunsch && !ohne.gegen && ohne.bild && ohne.bild.fest === !!vorher[1], `ohne letzten Tipp: ${ohne.was?.t} bei ${JSON.stringify(ohne.bild?.rest)}`);
-    for (const frueher of [0, 1]) {
-      const mit = kaufe({ ...vorher, [ohne.n - frueher]: 'anderes' });
-      ok(mit.was === mit.anderes && mit.gegen, `${frueher ? 'Ein Bild früher, als' : 'Im letzten Bild, bevor'} ${wann}, auf „${mit.anderes.t}“ getippt, gekauft ${mit.was?.t}`);
-    }
+  const ohne = kaufe({ 1: 'wunsch' });
+  ok(ohne.was === ohne.wunsch && !ohne.gegen && ohne.bild?.fest, `ohne letzten Tipp: ${ohne.was?.t}`);
+  for (const frueher of [0, 1]) {
+    const mit = kaufe({ 1: 'wunsch', [ohne.n - frueher]: 'anderes' });
+    ok(mit.was === mit.anderes && mit.gegen, `${frueher ? 'Ein Bild früher, als' : 'Im letzten Bild, bevor'} der Chat abgestimmt hat, auf „${mit.anderes.t}“ getippt, gekauft ${mit.was?.t}`);
+  }
+  // Ohne Tipp läuft auch im echten Spiel die Bedenkzeit ab, Mini Adam kauft nichts und parkt wieder aus. Ein Tipp gilt bis zum
+  // letzten Bild, in dem das Menü dasteht
+  const nie = kaufe({});
+  ok(!nie.was && !nie.lief && !nie.gebucht && nie.bild?.favorit !== null && nie.bild?.zeiger === null && nie.bild?.rest < 0.1, `Ohne Tipp gekauft: ${nie.was?.t} für ${nie.gebucht} € (${JSON.stringify([nie.lief, nie.bild?.zeiger, nie.bild?.rest])})`);
+  for (const frueher of [0, 5]) {
+    const spaet = kaufe({ [nie.n - frueher]: 'wunsch' });
+    ok(spaet.was === spaet.wunsch && spaet.n === nie.n - frueher, `${frueher} Bilder vor Ablauf der Bedenkzeit getippt, gekauft: ${spaet.was?.t}`);
   }
 }
 
@@ -602,10 +607,10 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   const nie = [...SAETZE.keys()].filter((text) => !gehoert.has(text));
   ok(!nie.length, `nie zu hören: ${nie}`);
   // Auf der linken Spur kann er nicht einparken: Dort sagt es nur, was es gibt. Ebenso, wenn nach der Ansage etwas
-  // dazwischenkommt oder jeder Satz eben erst dran war. Dann hält es auch die anderen nicht länger auf
+  // dazwischenkommt oder er schon weiß, wie es geht. Dann hält es auch die anderen nicht länger auf
   for (const [name, o] of [
     ['auf der linken Spur', { lage: (g) => (g.player.x = 7) }], ['alles ausgegeben', { dann: (g) => (g.money = 0) }], ['ein Halt', { dann: (g) => (g.halt = {}) }], ['ein Funkloch', { dann: (g) => (g.funkloch = 5) }],
-    ['alles eben erst gesagt', { lage: (g) => vorlagen.forEach((v) => v.was !== 'vorn' && g.markt.zuletzt.set(v.l, g.t)) }],
+    ['in diesem Stream schon erklärt', { lage: (g) => (g.markt.gelotst = true) }], ['schon einmal eingeparkt', { lage: (g) => (g.save.kannEinparken = true) }],
   ]) {
     const T = tour('Fulda', 30, { parkt: true, drueckt: 99, dauer: 100, ...o });
     passt(name, T);
@@ -689,6 +694,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     speech.say(FREMD, 'kassandra', {});
     A.step(0.5, (g) => lauf(g.t));
     ok(A.g.markt.wartet && druck(A) === 'einparken', 'während der wartenden Ansage kein Einparken möglich');
+    nimmtWunsch(A.g);
     A.step(55, (g) => lauf(g.t));
     ok(!A.log.studio.some((z) => z.text !== KAUF_TEXT.menue) && !A.g.markt.wartet && !A.g.markt.run, 'nach Tastendruck noch eine Ansage zur freien Lücke');
     speech.stopAll();
@@ -764,8 +770,9 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     ok(!T.saetze.length, `${name}: ${T.saetze.map((z) => z.text)}`);
   }
   // Kein Satz kommt zu oft: Lauter Märkte im Abstand von 1500 m, und nach fünf verschiedenen Ansagen schweigt das Studio, bis
-  // die erste wieder frisch ist. Wer an jedem langsam wird, hört auch den Satz danach nicht immer wieder
-  for (const [kmh, arten] of [[50, ['vorn']], [30, ['vorn', 'rein']]]) {
+  // die erste wieder frisch ist. Wer an jedem langsam wird, hört nur am ersten, wie man einparkt, und wer es einmal getan hat, auch
+  // im nächsten Stream nicht mehr (der Eigentümer, 27.12.2026: „Das Sprachstudio muss nicht jedes Mal den Mitleidskauf erklären“)
+  for (const [kmh, rein, kann] of [[50, 0], [30, 1], [30, 0, true]]) {
     mitUhr(({ lauf }) => {
       const viele = ['Bochum', 'Essen', 'Köln', 'Fulda', 'Weimar', 'Kiel', 'Bremen', 'Speyer', 'Hannover', 'Hamburg'].map((key, i) => {
         const { sec, plan } = plaene.get(key);
@@ -774,6 +781,13 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       });
       const speech = new Speech();
       const S = spiel(viele, (sec) => sec.plan, { speech });
+      if (kann) {
+        const vorher = spiel(viele, (sec) => sec.plan);
+        vorher.trip.s = buchtOf(viele[0]).s0 + 1;
+        vorher.step(0.1);
+        ok(druck(vorher) === 'einparken', 'im Stream davor nicht eingeparkt');
+        S.g.save = vorher.g.save;
+      }
       S.trip.s = -700;
       S.g.player.speed = kmh / 3.6;
       S.step((viele.length * 1500) / S.g.player.speed, (g) => {
@@ -782,13 +796,11 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       });
       speech.stopAll();
       const alle = S.log.studio;
-      ok(alle.every((z) => arten.includes(SAETZE.get(z.text).was)), `lauter Märkte mit ${kmh} km/h: ${alle.map((z) => z.text)}`);
-      for (const was of arten) {
-        const L = alle.filter((z) => SAETZE.get(z.text).was === was);
-        const zuFrueh = L.filter((z, i) => L.slice(0, i).some((q) => q.text === z.text && z.ab - q.ab < ANSAGE.sperre));
-        const n = MARKT_STUDIO[was].length;
-        ok(!zuFrueh.length && new Set(L.slice(0, n).map((z) => z.text)).size === n && L.length > n, `lauter Märkte mit ${kmh} km/h: ${L.map((z) => `${z.ab.toFixed(0)} s ${z.text}`)}`);
-      }
+      const L = alle.filter((z) => SAETZE.get(z.text).was === 'vorn');
+      ok(alle.length - L.length === rein && alle.every((z) => ['vorn', 'rein'].includes(SAETZE.get(z.text).was)), `lauter Märkte mit ${kmh} km/h${kann ? ', schon einmal eingeparkt' : ''}: ${alle.map((z) => z.text)}`);
+      const zuFrueh = L.filter((z, i) => L.slice(0, i).some((q) => q.text === z.text && z.ab - q.ab < ANSAGE.sperre));
+      const n = MARKT_STUDIO.vorn.length;
+      ok(!zuFrueh.length && new Set(L.slice(0, n).map((z) => z.text)).size === n && L.length > n, `lauter Märkte mit ${kmh} km/h: ${L.map((z) => `${z.ab.toFixed(0)} s ${z.text}`)}`);
     });
   }
   console.log(`Sprachstudio: Die Ansage endet frühestens ${knapp.toFixed(1)} s vor der Lücke, die Taste ist spätestens ${rechtzeitig.toFixed(1)} s vor dem Stillstand gesagt`);

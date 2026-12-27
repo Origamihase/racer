@@ -111,6 +111,15 @@ const kaugummi = (w, { drueckt = false, eilig = false, gewinnt = null, lang = fa
   laeuft: (g) => g.kaugummi.run,
   anlass: 'kaugummi', rand: 'Automaten-TV', jubel: JUBEL.automat, davor: DAVOR.automat,
 });
+/** Der Spieler nimmt den Wunsch des Chats, sek Sekunden nachdem der feststeht. */
+const wunsch = (sek) => {
+  let ab = null;
+  return (g) => {
+    const R = g.markt.run;
+    if (R?.phase !== 'wahl' || !R.wahl.fertig) ab = null;
+    else if (!R.wahl.fest && g.t - (ab ??= g.t) >= sek) g.markt.waehle({ ding: R.wahl.favorit });
+  };
+};
 const markt = (tick) => ({
   start: (g) => {
     const sec = durchfahrt(places[findPlace('Berlin')]);
@@ -142,9 +151,9 @@ const SZENEN = {
   // (Codex, 24.12.2026: Nach gut zwei Sekunden war alles entschieden, und danach kam noch „Ganz schnell Automatenrunde!“)
   'Automaten-TV, eine Ziehung, so schnell es geht': kaugummi(wette(1), { eilig: true }),
   'Automaten-TV, zwanzig Ziehungen, so schnell es geht': kaugummi(wette(4), { eilig: true }),
-  // (der Spieler nimmt, was der Chat will, sobald der Wagen steht; nimmt er nichts, gilt nach acht Sekunden dasselbe)
-  'Mitleidskauf auf dem Weihnachtsmarkt': markt((g) => g.markt.run?.phase === 'wahl' && g.markt.waehle({ nimm: true })),
-  'Mitleidskauf auf dem Weihnachtsmarkt, niemand wählt': markt(),
+  // (der Spieler nimmt, was der Chat will, sobald der abgestimmt hat, oder überlegt noch acht Sekunden)
+  'Mitleidskauf auf dem Weihnachtsmarkt': markt(wunsch(0)),
+  'Mitleidskauf auf dem Weihnachtsmarkt, er überlegt noch': markt(wunsch(8)),
   'Mitleidskauf im kleinen Laden': {
     // (erst einmal mitten in den nächsten Ort, bis vor einen Laden seines Lageplans)
     hin: (g) => {
