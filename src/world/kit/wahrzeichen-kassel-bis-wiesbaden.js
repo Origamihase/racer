@@ -644,23 +644,37 @@ function stairTower(b, x, z, r, y1, ch, col, roof) {
   F.lathe(x, y1 + 0.6, z, [[r + 0.25, 0], [0.12, ch]], roof, { seg });
 }
 
-landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Martin', strahler: 0 }, (b) => {
-  const { F } = b;
+landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Martin', strahler: 0, quader: [MZ.red, MZ.redLight] }, (b) => {
+  const { F, G } = b;
   const near = !b.lod;
   const C = MZ;
   b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
     const zc = -25.5;
     // Langhaus längs x: Seitenschiffe, Obergaden mit Satteldach, Rundbogenfenster
-    F.box(0, 0, zc, 62, 16, 40, C.red, { g: [0.84, 1.02] });
-    F.box(0, 15.4, zc, 62.6, 0.8, 40.8, C.redLight);
-    b.gable(0, 16, zc, 62, 40, 4, C.roof, { axis: 'x', oe: 0.3, og: 0, ridge: false });
-    F.box(0, 16, zc, 62, 14, 16, C.red, { g: [0.88, 1.03] });
-    b.gable(0, 30, zc, 62, 16, 9, C.roof, { axis: 'x', oe: 0.3, og: 0.1, ridge: near, giebel: C.red });
+    // Das westliche Querhaus beginnt bei x = −32. Bis dort müssen Wände und Dach durchlaufen.
+    F.box(-0.5, 0, zc, 63, 16, 40, C.red, { g: [0.84, 1.02] });
+    F.box(-0.5, 15.4, zc, 63.6, 0.8, 40.8, C.redLight);
+    b.gable(-0.5, 16, zc, 63, 40, 4, C.roof, { axis: 'x', oe: 0.3, og: 0.1, ridge: false });
+    F.box(-0.5, 16, zc, 63, 14, 16, C.red, { g: [0.88, 1.03] });
+    b.gable(-0.5, 30, zc, 63, 16, 9, C.roof, { axis: 'x', oe: 0.3, og: 0.1, ridge: near, giebel: C.red });
+    // Die Straße führt an einer Langseite entlang. Fenster und Wandstreifen
+    // sitzen auf dieser Seite und an den beiden sichtbaren Stirnseiten.
+    const streifen = (x, y, w, h, tiefe) => {
+      if (near) F.box(x, y, tiefe / 2, w, h, tiefe, C.redLight, { skip: y ? 'k' : 'kb' });
+      else G.rect(x, y, tiefe * 0.6, w, h, C.redLight);
+    };
     b.at(0, 0, zc + 20, 0, () => {
-      for (let i = 0; i < 9; i++) flatArch(b, -28 + i * 7, 5, 2.2, 6, C.redLight, C.pane, 0.25);
+      for (let x = -24.5; x <= 24.5; x += 7) streifen(x, 0, 1, 15.35, 0.38);
+      for (let x = -21; x <= 28; x += 7) {
+        flatArch(b, x, 3.8, 3.5, 9.5, C.redLight, C.pane, 0.35);
+        if (near) G.rect(x, 3.8, 0.07, 0.22, 9, C.redLight);
+      }
+      streifen(0, 2.6, 55, 0.6, 0.24);
     });
     b.at(0, 0, zc + 8, 0, () => {
       for (let i = 0; i < 9; i++) flatArch(b, -28 + i * 7, 20, 2.0, 5.5, C.redLight, C.pane, 0.25);
+      streifen(0, 27, 60, 0.55, 0.28);
+      for (let x = -17.5; x <= 17.5; x += 7) streifen(x, 18.6, 0.7, 8.4, 0.21);
     });
     // Westen (links): Querhaus, Kleeblattchor, großer Vierungsturm mit gestufter Haube
     const wx = -40;
@@ -668,13 +682,26 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     b.gable(wx, 30, zc, 16, 50, 8, C.roof, { axis: 'z', oe: 0.3, og: 0.3, ridge: near });
     for (const s of [-1, 1]) b.at(wx, 0, zc + s * 25, s > 0 ? 0 : Math.PI, () => {
       F.extrude([[-8, 30], [8, 30], [0, 38]], -0.3, 0, C.red);
+      if (s < 0) return; // Auch der rückwärtige Giebel schließt das Dach.
       flatArch(b, 0, 12, 4, 11, C.redLight, C.pane, 0.35);
+      for (const x of [-6.6, 6.6]) streifen(x, 0, 1.12, 29.8, 0.38);
+      for (const y of [9.5, 25.8]) streifen(0, y, 12, 0.7, 0.25);
+      if (near) G.rect(0, 12, 0.08, 0.25, 10.6, C.redLight);
+      G.disc(0, 30, 0.09, 1.55, C.redLight, { seg: near ? 12 : 8 });
+      G.disc(0, 30, 0.12, 1.12, C.pane, { seg: near ? 12 : 8 });
     });
     prism(F, halfDisc(9, near ? 8 : 5, wx - 8, zc, 1).map(([x, z]) => [wx - 8 - (z - zc), x - (wx - 8) + zc]), 0, 26, C.red, { g: [0.84, 1.02] });
+    b.at(wx - 8, 0, zc, -Math.PI / 2, () => {
+      for (const side of [-1, 1]) {
+        for (const x of [13, 21]) streifen(side * x, 0, 1.1, 29, 0.37);
+        flatArch(b, side * 17, 13, 3.5, 10, C.redLight, C.pane, 0.35);
+        for (const y of [10, 25.8]) streifen(side * 17, y, 13.8, 0.7, 0.24);
+      }
+    });
     F.box(wx, 30, zc, 17, 16, 17, C.red, { g: [0.88, 1.04] });
     F.box(wx, 45.6, zc, 18, 0.9, 18, C.redLight);
     prism(F, ngon(8, 9.4, Math.PI / 8, 0, 0, wx, zc), 46.5, 56, C.redLight, { g: [0.9, 1.04] });
-    if (near) b.at(wx, 0, zc + 8.5, 0, () => b.sides(17, 17, () => { for (const x of [-4.5, 0, 4.5]) flatArch(b, x, 36, 2.2, 6.5, C.redLight, C.pane, 0.2); }));
+    if (near) b.at(wx, 0, zc + 8.5, 0, () => b.sides(17, 17, () => { for (const x of [-4.5, 0, 4.5]) flatArch(b, x, 36, 2.2, 6.5, C.redLight, C.pane, 0.2); }, 'frl'));
     F.lathe(wx, 56, zc, [[9.6, 0], [8.4, 2.4], [6.8, 3.4], [6.2, 5.4], [5.0, 7.2], [3.8, 7.6], [3.4, 9.6], [2.2, 11.4], [1.4, 12.2], [1.2, 15], [0.5, 20], [0.15, 24]], [C.roof, C.roof, C.roof, C.roofDark, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof], { seg: 8, a0: Math.PI / 8, crease: 0.4, g: [0.88, 1.08], bottom: true });
     F.ball(wx, 80.4, zc, 0.6, C.gold, { ws: 6, hs: 4 });
     // Osten (rechts): Apsis, achteckiger Vierungsturm mit Spitzhelm
@@ -682,13 +709,25 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     F.box(ex, 0, zc, 12, 30, 34, C.red, { g: [0.84, 1.03] });
     b.gable(ex, 30, zc, 12, 34, 7, C.roof, { axis: 'z', oe: 0.3, og: 0.3, ridge: near, giebel: C.red });
     prism(F, ngon(8, 8.2, Math.PI / 8, 0, 0, ex, zc), 30, 46, C.red, { g: [0.88, 1.04] });
-    if (near) for (let i = 0; i < 8; i++) {
+    if (near) for (const i of [0, 1, 2, 3, 5, 6, 7]) {
       const a = (i / 8) * TAU;
       b.at(ex + Math.sin(a) * 7.55, 0, zc + Math.cos(a) * 7.55, a, () => flatArch(b, 0, 38, 1.6, 4.4, C.redLight, C.pane, 0.2));
     }
     spire(F, ngon(8, 8.6, Math.PI / 8, 0, 0, ex, zc), 46, 62, C.roof, { ax: ex, az: zc, g: [0.88, 1.08], bottom: true });
     F.ball(ex, 62.4, zc, 0.5, C.gold, { ws: 6, hs: 3 });
-    prism(F, halfDisc(8, near ? 8 : 5, ex + 6, zc, 1).map(([x, z]) => [ex + 6 + (z - zc), -(x - (ex + 6)) + zc]), 0, 24, C.red, { g: [0.84, 1.02] });
+    // Die Vorlagen und Rundbogenfenster am Ostchor sitzen auf den gleichen
+    // Flächen wie die Apsis. Die Teilung bleibt auch im Fernmodell erhalten.
+    const chor = halfDisc(8, 8, ex + 6, zc, 1).map(([x, z]) => [ex + 6 + (z - zc), -(x - (ex + 6)) + zc]);
+    prism(F, chor, 0, 24, C.red, { g: [0.84, 1.02] });
+    for (let i = 0; i < chor.length - 1; i++) {
+      const [x, z] = chor[i];
+      const [x2, z2] = chor[i + 1];
+      b.at((x + x2) / 2, 0, (z + z2) / 2, Math.atan2(z2 - z, x - x2), () => {
+        if (i > 0 && i < 7) flatArch(b, 0, 7, 1.38, 9.5, C.redLight, C.pane, 0.18);
+        for (const y of [5, 18.5, 22.4]) streifen(0, y, 3.08, 0.52, 0.22);
+        if (near) G.rect(0, 19.5, 0.04, 0.84, 2.48, C.pane);
+      });
+    }
     // Vier Treppentürme an den Enden
     for (const s of [-1, 1]) {
       stairTower(b, wx + 9, zc + s * 18, 3.2, 40, 9, C.redLight, C.roof);
