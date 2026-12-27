@@ -526,17 +526,25 @@ export function registerHeimat(T) {
         F.extrude([[-6, 25], [6, 25], [0, 33]], -0.3, 0, C.stone, { crease: 2 });
         // Bogenreihe und Rose im Querhaus. Die Fassung sitzt hinter dem Glas.
         for (const x of [-5, 5]) vorlage(b, x, 0, 1, 24.5, 0.34, C.light);
-        for (const x of [-3, 0, 3]) flatArch(b, x, 0.2, 2.2, 6, C.light, C.gate, 0.2);
-        vorlage(b, 0, 6.8, 8.9, 0.55, 0.28, C.light);
+        if (sx > 0) {
+          // Die offene Vorhalle mit drei Bögen steht am südlichen Querhaus.
+          for (const x of [-3, 0, 3]) flatArch(b, x, 0.2, 2.2, 6, C.light, C.gate, 0.2);
+          vorlage(b, 0, 6.8, 8.9, 0.55, 0.28, C.light);
+        } else {
+          lancet(b, 0, 0.2, 3.8, 6.2, C.gate);
+          vorlage(b, 0, 6.8, 4.7, 0.55, 0.4, C.light);
+        }
         for (const x of [-2.7, 0, 2.7]) lancet(b, x, 8, 1.65, 4.4, C.pane);
         G.disc(0, 18, 0.09, 4.2, C.light, { seg: near ? 16 : 10 });
         G.disc(0, 18, 0.13, 3.5, C.pane, { seg: near ? 16 : 10 });
         if (near) {
+          // Speichen des runden Fensters, am Rand hinter der Fassung endend.
           for (let k = 0; k < 8; k++) {
             const a = k * TAU / 8;
-            G.disc(2.1 * Math.cos(a), 18 + 2.1 * Math.sin(a), 0.15, 0.84, C.dark, { seg: 6 });
+            const p = (r, s) => [r * Math.cos(a) - s * Math.sin(a), 18 + r * Math.sin(a) + s * Math.cos(a), 0.15];
+            G.quad(p(0.54, -0.11), p(3.43, -0.11), p(3.43, 0.11), p(0.54, 0.11), C.dark);
           }
-          G.disc(0, 18, 0.15, 0.85, C.light, { seg: 8 });
+          G.disc(0, 18, 0.17, 0.59, C.dark, { seg: 8 });
         }
         vorlage(b, 0, 23, 8.9, 0.6, 0.28, C.light);
       });
@@ -585,8 +593,8 @@ export function registerHeimat(T) {
   // ===========================================================================================================
   // Magdeburg: Dom St. Mauritius und Katharina über der Elbe
   // ===========================================================================================================
-  // Die beiden Westtürme (rund 100 m) aus hellem Sandstein: quadratisch bis zur Höhe des Langhauses, darüber zwei
-  // achteckige Glockengeschosse mit Spitzbogenfenstern und die steinernen Achteckhelme mit Kreuzblumen. Dazwischen die
+  // Die beiden Westtürme aus hellem Sandstein bleiben bis über den First quadratisch. Darüber liegen
+  // das achteckige Glockengeschoss mit Spitzbogenfenstern und der steinerne Helm. Dazwischen die
   // Westfront mit Portal und großem Fenster, dahinter das lange Langhaus und der Chor mit Umgang.
   const MD = { stone: 0xc8bc9f, light: 0xdcd2bb, dark: 0x9f9478, slate: 0x5a5f66, pane: 0x3f4752, gate: 0x3b322c };
 
@@ -600,46 +608,43 @@ export function registerHeimat(T) {
       const tz = -TW / 2;
       for (const sx of [-1, 1]) {
         const x = sx * (gap / 2 + TW / 2);
-        F.box(x, 0, tz, TW, 44, TW, C.stone, { skip: 't', g: [0.84, 1.03] });
-        for (const y of [12, 26, 43.2]) F.box(x, y, tz, TW + 0.5, 0.8, TW + 0.5, C.light);
+        // Vom Domplatz aus endet der eckige Schaft bei rund zwei Dritteln
+        // der Turmhöhe, der steinerne Helm beginnt beim letzten Fünftel.
+        const absatz = 68.2, helm = 80.4;
+        F.box(x, 0, tz, TW, 68, TW, C.stone, { skip: 't', g: [0.84, 1.03] });
+        for (const y of [16, 33, 50, absatz - 1.2]) F.box(x, y, tz, TW + 0.5, 1.2, TW + 0.5, C.light);
         b.at(x, 0, 0, 0, () => b.sides(TW, TW, () => {
-          lancet(b, 0, 16, 2.2, 8, C.pane);
-          lancet(b, 0, 30, 2.6, 11, C.pane);
+          lancet(b, 0, 19, 2.2, 9.5, C.pane);
+          lancet(b, 0, 35, 2.6, 12, C.pane);
+          lancet(b, 0, 52.2, 2.6, 12, C.pane);
         }, 'frl'));
-        // zwei Achteckgeschosse, Wimperge, Helm
+        // Je eine Uhr an den Außenseiten. An der Westseite sitzt die Uhr im Giebel.
+        if (near) b.at(x + sx * (TW / 2 + 0.04), 0, tz, sx * Math.PI / 2, () => goldDial(b, 0, 58, 1.65, 0x292d38, C.light));
         const R = 5.4;
-        prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), 44, 58, C.stone, { g: [0.88, 1.03] });
-        prism(F, ngon(8, R + 0.4, Math.PI / 8, 0, 0, x, tz), 57.4, 58.4, C.light, { bottom: true });
-        prism(F, ngon(8, R - 0.4, Math.PI / 8, 0, 0, x, tz), 58.4, 70, C.stone, { g: [0.88, 1.03] });
-        prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), 69.4, 70.4, C.light, { bottom: true });
+        prism(F, ngon(8, R - 0.4, Math.PI / 8, 0, 0, x, tz), absatz, helm - 0.4, C.stone, { g: [0.88, 1.03] });
+        prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), helm - 1, helm, C.light, { bottom: true });
         // Die gerade Rückseite der Türme ist von der Straße aus verdeckt.
         for (const k of [0, 1, 2, 3, 5, 6, 7]) {
           const a = (k / 8) * TAU;
-          for (const [r, y, h, w] of [[R, 46.5, 9, 2.2], [R - 0.4, 60, 8.5, 1.9]]) {
-            if (!near && y > 50) continue;
-            const rr = r * Math.cos(Math.PI / 8) + 0.02;
-            b.at(x + Math.sin(a) * rr, 0, tz + Math.cos(a) * rr, a, () => {
-              lancet(b, 0, y, w, h, C.pane);
-              if (near) F.extrude([[-1.6, y + h - 0.5], [1.6, y + h - 0.5], [0, y + h + 3]], 0, 0.35, C.light, { crease: 2 });
-            });
-          }
+          const rr = (R - 0.4) * Math.cos(Math.PI / 8) + 0.02;
+          b.at(x + Math.sin(a) * rr, 0, tz + Math.cos(a) * rr, a, () => lancet(b, 0, absatz + 1.8, 1.9, 8.5, C.pane));
         }
         // Ecktürmchen am Übergang zum Achteck
         if (near) for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
           const px = x + ex * (TW / 2 - 0.8);
           const pz = tz + ez * (TW / 2 - 0.8);
-          prism(F, chamfer(1.4, 1.4, 0, px, pz), 44, 48, C.light);
-          spire(F, chamfer(1.5, 1.5, 0, px, pz), 48, 52, C.light, { ax: px, az: pz, bottom: true });
+          prism(F, chamfer(1.4, 1.4, 0, px, pz), absatz, absatz + 1.2, C.light);
+          spire(F, chamfer(1.5, 1.5, 0, px, pz), absatz + 1.2, absatz + 3, C.light, { ax: px, az: pz, bottom: true });
         }
         // steinerner Helm mit Krabben (nah) und Kreuzblume
-        spire(F, ngon(8, R - 0.2, Math.PI / 8, 0, 0, x, tz), 70.4, 99, C.dark, { ax: x, az: tz, g: [0.88, 1.08] });
+        spire(F, ngon(8, R - 0.2, Math.PI / 8, 0, 0, x, tz), helm, 99, C.dark, { ax: x, az: tz, g: [0.88, 1.08] });
         if (near) {
           for (let k = 0; k < 8; k++) {
             const a = Math.PI / 8 + (k / 8) * TAU;
             for (let i = 1; i < 6; i++) {
               const t = i / 6.5;
               const r = (R - 0.2) * (1 - t);
-              const p = [x + Math.cos(a) * r, 70.4 + 28.6 * t, tz + Math.sin(a) * r];
+              const p = [x + Math.cos(a) * r, helm + (99 - helm) * t, tz + Math.sin(a) * r];
               F.rod(p, [p[0] + Math.cos(a) * 0.7, p[1] + 0.5, p[2] + Math.sin(a) * 0.7], 0.2, C.dark, { seg: 3 });
             }
           }
@@ -662,7 +667,7 @@ export function registerHeimat(T) {
         if (near) {
           for (const x of [-1.4, 0, 1.4]) G.rect(x, 13, 0.08, 0.22, x ? 13 : 15, C.light);
         }
-        if (near) G.disc(0, 38.5, 0.04, 1.6, C.pane, { seg: 12 });
+        goldDial(b, 0, 38.5, 1.6, C.light, C.pane);
       });
       // Langhaus mit Seitenschiffen, Querhaus, Chor
       const nz0 = tz - TW / 2;

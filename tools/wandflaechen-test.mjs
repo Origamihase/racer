@@ -60,7 +60,7 @@ function sichtbar(tris, bis = Infinity, d = 5) {
 
 // Kleine Kreuzungen gehen im 20-cm-Raster unter. Die Bauteile hier einzeln prüfen,
 // auch wenn beide Flächen dieselbe Farbe haben und man das Flimmern kaum sieht.
-const { Bau } = await import('../src/world/kit/citycore.js');
+const { Bau, atlasUV } = await import('../src/world/kit/citycore.js');
 const { archWin } = await import('../src/world/kit/haus-bau.js');
 const { goldDial, baroqueHelm } = await import('../src/world/kit/wahrzeichen-berlin-bis-hannover.js');
 for (const [name, bauen] of [
@@ -120,6 +120,16 @@ for (const fern of [false, true]) {
   pruefeRueckseite(t, form + ' Neues Rathaus', fern ? 92 : 305);
   for (const x of [-13.2, 13.2]) for (const z of [-66.2, -39.8]) {
     unterseite(t, form + ' Neues Rathaus', x, 45, z, 2.4, fern ? 6 : 8, 0.72);
+  }
+  // Südansicht vom Maschteich. Neben dem Saal je ein quadratischer Turm,
+  // darüber verjüngt sich das Kupferdach bis zur Laterne. Der äußere Giebel liegt tiefer.
+  for (const s of [-1, 1]) {
+    const tiefe = (x, y) => strahl(t, [s * x * 0.72, y * 0.72, 0], [0, 0, -1]) / 0.72;
+    const spitze = strahl(t, [s * 42 * 0.72, 80 * 0.72, -24 * 0.72], [0, -1, 0]) / 0.72;
+    assert.ok(spitze > 5 && spitze < 12, form + ' Höhe des Südturms ' + s);
+    for (const dx of [-4, 4]) assert.ok(tiefe(42 + dx, 38) < 21, form + ' schmaler Turmschaft ' + [s, dx]);
+    assert.ok(tiefe(42, 51) < tiefe(42, 58) && tiefe(42, 61) < 25, form + ' Dach und Laterne am Südturm ' + s);
+    assert.ok(tiefe(55.5, 33) < 22 && tiefe(55.5, 41) > 40, form + ' Giebel neben dem Turm ' + s);
   }
   // Die Hauptachse liegt bei -53 m, das Gebäude ist im Baukasten auf 72 % verkleinert.
   const mitte = gesetzt(t, { z: 53 * 0.72 });
@@ -194,12 +204,55 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
     assert.ok(stein > 0, bau + ' ohne angestrahltes Mauerwerk');
   }
   assert.ok(t.length <= budget[fern ? 1 : 0], bau + ' hat ' + t.length + ' Dreiecke');
+  if (name === 'bremerRathaus') {
+    // Auf dem Foto von 2026 ist nur der schmale First grün, die Dachhaut dunkel.
+    const dach = t.filter(({ p, n }) => n[1] > 0.5 && p.every(([, y, z]) => y >= 15 && z < -11) && p.some(([, y]) => y >= 24) && p.some(([, y]) => y < 16));
+    assert.ok(dach.length >= 4 && dach.every(({ c }) => c[0] > c[1] && c[1] < 0.25), bau + ' Dachfarbe');
+    if (!fern) {
+      const first = t.filter(({ c }) => c[1] > c[0]);
+      for (const s of [-1, 1]) {
+        assert.ok(strahl(first, [s * 9, 26, -20.5], [0, -1, 0]) < 1, bau + ' grüner First fehlt');
+        assert.ok(strahl(t, [s * 8, 16.25, -10], [0, 0, -1]) < 2, bau + ' Geländer am Dach fehlt');
+      }
+    }
+  }
   if (name === 'bremerRathaus' && !fern) {
+    // Durchgehendes Steinband mit elf Reliefs, ohne aufgesetzte Rauten.
+    // Vom Rand der Laube aus messen, damit der Roland den Blick nicht verstellt.
+    for (let i = -5; i <= 5; i++) {
+      const weg = (dx) => strahl(t, [i * 3.78 + dx, 5.58, -8.7], [0, 0, -1]);
+      const mitte = weg(0);
+      assert.ok(mitte < weg(1.81) && weg(1.81) < 0.29 && Math.abs(mitte - weg(1)) < 0.001, bau + ' Steinband über Bogen ' + (i + 6));
+    }
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
       standbild(t, bau, s * (8.95 + 3.78 * i), 6.81, 10.1, -11.57, 1);
     }
   }
   if (name === 'kurhaus') {
+    if (!fern) {
+      const [u0, v0, u1, v1] = atlasUV('s:kurhaus');
+      const { uv } = geo.gloss.attributes;
+      let schrift = 0;
+      for (let i = 0; i < uv.count; i++) {
+        if (uv.getX(i) >= u0 && uv.getX(i) <= u1 && uv.getY(i) >= v0 && uv.getY(i) <= v1) schrift++;
+      }
+      assert.equal(schrift, 6, bau + ' Inschrift am Portikus');
+      assert.ok(strahl(t, [0, 23 * 0.62, 0], [0, 0, -1]) < 1.5, bau + ' Wappen im Giebel');
+      for (const s of [-1, 1]) for (let i = 0; i < 6; i++) {
+        const x = s * (22 + i * 5.6);
+        assert.ok(strahl(t, [x * 0.62, 12 * 0.62, 0], [0, 0, -1]) < 6.14, bau + ' rundes Relief bei ' + x);
+      }
+    }
+    // Die seitlichen Rahmen der hohen Fenster liegen in einer Ebene vor der Wand.
+    if (!fern) for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
+      const x = s * (19.2 + i * 5.6);
+      const weg = (dx, y) => strahl(t, [(x + dx) * 0.62, y * 0.62, 0], [0, 0, -1]);
+      for (const seite of [-1, 1]) {
+        const rand = weg(seite * 1.41, 3.2);
+        assert.ok(rand < weg(seite, 3.2) && Math.abs(rand - weg(seite * 1.55, 3.2)) < 0.001, bau + ' schräger oder fehlender Rahmen bei ' + [x, seite]);
+        assert.ok(weg(seite, 1.28) < rand, bau + ' Gesims fehlt bei ' + x);
+      }
+    }
     // Alle fünf Auftritte bis zum Podest. Früher ragte das Podest 1,83 m über die letzte Stufe hinaus.
     for (const x of [-12, 0, 12]) {
       let vorher;
@@ -216,14 +269,18 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
     }
   }
   if (name === 'fuldaerDom') {
-    // Unter jeder Uhr drei kleine Öffnungen. Die helle Einfassung muss rundum vor der Wand liegen.
-    const hell = t.filter((q) => q.g === 1 && q.c[0] > 0.5);
     const dunkel = t.filter((q) => q.g === 1 && q.c[0] < 0.3);
+    for (const x of [-13.55, 13.55]) for (const y of [2.4, 7.1]) {
+      const von = [x * 0.9, y * 0.9, 0];
+      assert.ok(strahl(dunkel, von, [0, 0, -1]) < 0.72, bau + ' Seitentür oder Rundfenster fehlt bei ' + [x, y]);
+    }
+    // Wie auf der Frontaufnahme liegen die drei Öffnungen jeder Seite direkt im Stein.
     for (const x of [-10.4, 10.4]) for (const y of [13.65, 16.4, 19.15]) {
-      const trifft = (teile, dx, dy) => strahl(teile, [(x + dx) * 0.9, (y + dy) * 0.9, 0], [0, 0, -1]) < 0.72;
-      assert.ok(trifft(dunkel, 0, 0), bau + ' Öffnung fehlt bei ' + [x, y]);
+      const weg = (teile, dx, dy) => strahl(teile, [(x + dx) * 0.9, (y + dy) * 0.9, 0], [0, 0, -1]);
+      const loch = weg(dunkel, 0, 0);
+      assert.ok(loch < 0.72 && loch === weg(t, 0, 0), bau + ' Öffnung fehlt bei ' + [x, y]);
       for (const s of [-1, 1]) {
-        assert.ok(trifft(hell, s * 0.5, 0) && trifft(hell, 0, s * 0.54), bau + ' Einfassung fehlt bei ' + [x, y, s]);
+        assert.ok(Math.abs(weg(t, s * 0.5, 0) - 0.72) < 0.001 && Math.abs(weg(t, 0, s * 0.54) - 0.72) < 0.001, bau + ' Rahmen bei ' + [x, y, s]);
       }
     }
     unterseite(t, bau, 0, 33.6, -50, 8.9, fern ? 10 : 16, 0.9);
@@ -239,7 +296,33 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
       assert.ok(Number.isFinite(wand) && dach < wand - 0.05, bau + ' ohne Dachüberstand am Giebel bei x = ' + x);
     }
   }
+  if (name === 'michel' && !fern) {
+    // Die Fahne über der Kugel verschwand beim Blick von hinten.
+    for (const s of [-1, 1]) {
+      const o = [-22.45 * 0.85, 129.76 * 0.85, -25 * 0.85 + s];
+      const weg = strahl(t.filter((v) => s * v.n[2] > 0.99), o, [0, 0, -s]);
+      assert.ok(Math.abs(weg - 1) < 0.05, bau + ' Wetterfahne fehlt auf Seite ' + s);
+    }
+    // Von Westen auf die Figur zu Füßen des Engels. Der rechte Flügel ragt über die liegende Figur hinaus.
+    const bronze = t.filter(({ c }) => c[1] > c[0] * 1.4 && c[1] > c[2]);
+    for (const [x, y] of [[-0.58, 10.74], [1.32, 11.48]]) {
+      const abstand = strahl(bronze, [-34, y * 0.85, (-25 + x) * 0.85], [1, 0, 0]);
+      assert.ok(abstand < 2.45, bau + ' Figur auf dem Sockel fehlt bei ' + [x, y]);
+    }
+    // Kopf und beide Unterarme müssen VOR der Sockelkante sichtbar sein.
+    for (const [x, y] of [[-0.58, 10.56], [-1.17, 10.38], [1.17, 10.38]]) {
+      const o = [-34, y * 0.85, (-25 + x) * 0.85];
+      const vorn = strahl(bronze, o, [1, 0, 0]);
+      assert.ok(vorn < 1.86 && vorn === strahl(t, o, [1, 0, 0]), bau + ' Figur im Sockel bei ' + [x, y]);
+    }
+  }
   if (name === 'freiburgerMuenster') {
+    // Nur im Süden gibt es drei offene Bögen. Im Norden steht ein einzelnes Portal.
+    for (const s of [-1, 1]) for (const x of [-3, 0, 3]) {
+      const o = [s * 20, 2.5 * 0.85, (-72.5 + x) * 0.85];
+      const tor = strahl(t.filter((v) => v.g), o, [-s, 0, 0]);
+      assert.equal(tor < 20 - 18 * 0.85, s === 1 || x === 0, bau + ' falsche Toröffnung ' + [s, x]);
+    }
     // Von unten zwischen den Kanten des Turms und des etwas breiteren Helms.
     // Ohne Abschluss trifft der Strahl erst weit oben die Dachschräge.
     const unten = t.filter(({ n }) => n[1] < -0.9999);
@@ -251,6 +334,23 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
     }
   }
   if (name === 'magdeburgerDom') {
+    // Die Westtürme sind bis unter das Glockengeschoss viereckig.
+    for (const s of [-1, 1]) {
+      const o = [s * 15 * 0.85, 64 * 0.85, 1];
+      assert.ok(strahl(t, o, [0, 0, -1]) < 1.01, bau + ' Turm ' + s + ' zu früh achteckig');
+      // Ein 17 cm hoher Spalt zwischen Gesims und Achteck lässt sich in
+      // der Gesamtansicht übersehen. Entlang der Turmmitte die Wand abtasten.
+      const stein = t.filter((v) => !v.g && v.n[2] > 0.7 && v.p.some(([x, y]) => s * x > 4 && y >= 47));
+      for (let i = 0; i < 250; i++) {
+        const y = (5605 + i * 10) / 100;
+        const abstand = strahl(stein, [s * 11 * 0.85, y * 0.85, 1], [0, 0, -1]);
+        assert.ok(abstand < 4, bau + ' Spalt im Turm ' + s + ' auf Höhe ' + y);
+      }
+    }
+    if (!fern) {
+      const zeiger = t.filter(({ g, p }) => g && p.every(([x, y, z]) => Math.abs(x) < 1.3 && y > 31 && y < 34 && z > -0.79));
+      assert.ok(zeiger.length >= 2, bau + ' Westgiebel ohne Uhrzeiger');
+    }
     // Knapp vor der Wand muss der seitliche Strahl die Schmalseite des
     // Steinbands treffen. In der Ferne bleibt nur die aufgemalte Linie.
     if (!fern) for (const s of [-1, 1]) for (const y of [12.35, 31.35]) {
@@ -266,12 +366,34 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
     }
   }
   if (name === 'mainzerDom') {
+    // Der achteckige Ostturm steht über den Rand des Querhauses hinaus.
+    // Knapp neben der Traufe von unten auf die beiden überstehenden Ecken.
+    for (const z of [-29, -22]) {
+      const o = [43 * 0.8, 29 * 0.8, z * 0.8];
+      const decke = strahl(t.filter((v) => v.n[1] < -0.99), o, [0, 1, 0]);
+      assert.ok(Math.abs(decke - 0.8) < 0.001, bau + ' Ostturm unten offen bei z = ' + z);
+    }
+    // Zum Leichhof hat das Querhaus kleine Bogenfenster im Giebel.
+    for (const x of [-2.4, 0, 2.4]) {
+      const o = [(-40 + x) * 0.8, 31.7 * 0.8, 1];
+      assert.ok(strahl(t.filter((v) => v.g), o, [0, 0, -1]) < 1.4, bau + ' Giebelfenster bei ' + x);
+    }
     // Von oben konnte man zwischen Langhaus und westlichem Querhaus bis zum Boden sehen.
     for (const x of [-31.8, -31.5, -31.2]) for (const z of [-38.3, -36, -32, -26, -20, -15, -12]) {
       assert.ok(strahl(t, [x * 0.8, 100, z * 0.8], [0, -1, 0]) < 90, bau + ' offen bei ' + [x, z]);
     }
   }
   if (name === 'frauenkirche') {
+    // Zwischen den Türmen ist das Westdach abgewalmt. Am First liegt
+    // die Dachfläche weiter zurück als über dem großen Fenster.
+    const west = (y) => strahl(t, [0.2, y * 0.9, 0], [0, 0, -1]);
+    assert.ok(west(56) > west(42) + 6 && west(56) < 19, bau + ' Westdach ohne Walm');
+    // Die Hauben sind breiter als hoch. Auch über der Galerie muss die
+    // Rundung noch bis dicht unter die beiden goldenen Kugeln reichen.
+    for (const s of [-1, 1]) {
+      const o = [s * 12.75 * 0.9, 86 * 0.9, 3];
+      assert.ok(strahl(t, o, [0, 0, -1]) < 5.3, bau + ' Turmhaube zu spitz auf Seite ' + s);
+    }
     // Hinter dem Chor sah man von unten in das Dach. Von beiden Seiten schräg hinaufsehen.
     for (const s of [-1, 1]) {
       // Unter der Traufe hindurch bis zum Gesims. Bei nur 33 m Breite
@@ -281,6 +403,22 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
       const d = 105 / Math.SQRT2;
       const { kern } = blick(t, [s * d, 2, -46 - d], [0, 34, -46], 67, 384);
       assert.equal(kern, 0, bau + ' mit offenem Chordach');
+    }
+  }
+  if (name === 'schloss') {
+    // Die erste Fensterachse neben dem Vorbau war pro Scheibe rund einen halben
+    // Meter verdeckt. Beide Außenkanten müssen von vorn frei sein.
+    const scheiben = t.filter((v) => v.g && v.n[2] > 0.99);
+    for (const s of [-1, 1]) for (const y of [2.7, 7.8, 13.4]) for (const dx of [-0.66, 0.66]) {
+      const o = [s * 8.57 + dx, y, -20];
+      const fenster = strahl(scheiben, o, [0, 0, -1]);
+      assert.ok(fenster < 6 && fenster === strahl(t, o, [0, 0, -1]), bau + ' Fenster neben dem Vorbau verdeckt bei ' + o);
+    }
+    // Im Mittelbau liegen über den Eingängen zwei Fensterreihen.
+    for (const x of [-4, 0, 4]) for (const y of [8, 13]) {
+      const o = [x, y, -20];
+      const glas = strahl(t.filter((v) => v.g), o, [0, 0, -1]);
+      assert.ok(glas < strahl(t.filter((v) => !v.g), o, [0, 0, -1]), bau + ' Fenster im Mittelbau fehlt bei ' + [x, y]);
     }
   }
   if (['magdeburgerDom', 'freiburgerMuenster', 'mainzerDom', 'michel', 'bremerRathaus', 'kurhaus', 'fuldaerDom'].includes(name)) {
@@ -330,6 +468,9 @@ for (const fern of [false, true]) {
     assert.ok(hell > 0 && dunkel > 0, wo + ' ohne hell und dunkel gemischte Glasfelder');
   }
   const t = flaechen(geo);
+  // Die Ostkante der Glaskrone hat zwei Senken, getrennt durch eine Spitze.
+  const kante = (z) => 100 - strahl(t, [57.9 * 0.85, 100, z * 0.85], [0, -1, 0]);
+  for (const z of [-22.75, -60.25]) assert.ok(kante(z) + 2 < kante(-41.5), bau + ' Ostkante gerade bei ' + z);
   pruefeRueckseite(t, bau, 0);
   assert.ok(t.length <= (fern ? 760 : 3250), bau + ' zu viele Dreiecke');
 }

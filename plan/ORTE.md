@@ -11,6 +11,10 @@ Die Modelle sind für den Blick beim Vorbeifahren vereinfacht. Proportionen und 
 ### Hannover · Neues Rathaus
 
 Vom Platz im Spiel blickt man über den Maschteich auf die [Südseite](https://www.hannover.de/Kultur-Freizeit/Geschichte-Geschichten/Echt-hann%C3%B6versch/Das-Neue-Rathaus-im-Detail/Rundgang-um-und-in-das-Neue-Rathaus/Das-Rathaus-von-Au%C3%9Fen-S%C3%BCd) mit ihren drei Giebeln.
+Das [Foto vom Maschteich](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_Maschteich.jpg)
+zeigt zwischen jedem Saalflügel und dem äußeren Giebel einen viereckigen Turm mit steilem Kupferdach.
+Die beiden Turmachsen liegen rund zwei Drittel einer halben Hausbreite seitlich der Mitte.
+Im Foto reichen die Spitzen bis etwa drei Viertel der Kuppelhöhe. Im Modell sind die Laternen vereinfacht.
 Auf der [Nordseite](https://www.hannover.de/Kultur-Freizeit/Geschichte-Geschichten/Echt-hann%C3%B6versch/Das-Neue-Rathaus-im-Detail/Rundgang-um-und-in-das-Neue-Rathaus/Das-Rathaus-von-Au%C3%9Fen-Nord) liegt das Portal. Sockel, Hochparterre mit Rundbögen, Gesimse und die zurückgesetzten
 Flügel folgen dem Rundgang der Stadt Hannover. Für die Schmalseiten, Dachgauben, Ziegeldächer und die
 Kupferkuppel dienten das [Luftbild](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_Luftbild.JPG)
@@ -25,8 +29,9 @@ Die [Front](https://commons.wikimedia.org/wiki/File:140519_Dom_Fulda_Frontansich
 [Südseite](https://commons.wikimedia.org/wiki/File:Fulda_cathedral_southside.jpg) und die [Nordseite](https://commons.wikimedia.org/wiki/File:Fuldaer_Dom%2C_Nordfassade-Eduard-Schick-Platz.jpg) die Aufteilung zwischen Sockel und Dach.
 Die Fenster sitzen zwischen vorspringenden Wandstreifen. Die hellen Steine sind im Spiel als Quader dargestellt.
 An der Front stehen je zwei Figuren neben dem großen Fenster und in den Nischen unter den Türmen.
-Unter jeder Uhr sitzen drei kleine Öffnungen übereinander. Im Spiel heben helle Einfassungen sie von der Wand ab.
-Die Säulen rahmen das Portal mit geradem Sturz und angedeutetem Wappen ein.
+Unter jeder Uhr sitzen drei kleine Öffnungen übereinander. Sie sitzen ohne Rahmen direkt im Stein.
+Die Säulen rahmen das Portal mit geradem Sturz und angedeutetem Wappen ein. Zwischen den unteren
+Figuren und den Kuppelkapellen liegen die beiden kleinen Seitentüren, darüber je ein Rundfenster.
 
 ### Wiesbaden · Kurhaus
 
@@ -34,60 +39,77 @@ Die Säulen rahmen das Portal mit geradem Sturz und angedeutetem Wappen ein.
 wie die seitlichen Flügel am Mittelbau ansetzen. Auf der Rückseite sieht man den
 [Eingang vom Park](https://commons.wikimedia.org/wiki/File:Kurhaus_Wiesbaden%2C_entrance_from_park.jpg) und die Fenster der [Gartenseite](https://commons.wikimedia.org/wiki/File:Kurhaus_Parkseite_100Jahr_0212.jpg).
 Im Spiel bleibt diese Wand geschlossen und schlicht. An der Platzseite sind die Stufen vor den Säulen,
-die Kapitelle und die schrägen Laibungen der hohen Fenster hervorgehoben.
+die Kapitelle und die flachen Steinrahmen mit Fensterbänken der hohen Fenster zu sehen.
+Im Giebel ist der Umriss des Wappens angedeutet, darunter steht „AQUIS MATTIACIS“.
+Zwischen den oberen Fenstern bleiben die runden Umrisse der Reliefs. Die Figuren darin sind zu klein.
 
 ### Bremen · Rathaus
 
 Im Spiel schaut man vom Weihnachtsmarkt auf die [Laube und die drei Giebel](https://commons.wikimedia.org/wiki/File:RathausBremen-02.jpg).
 Auf der [Marktseite](https://commons.wikimedia.org/wiki/File:Rathaus_Bremen-msu-2021-8714-3.jpg) stehen acht Figuren
 zwischen den Fenstern und an ihren äußeren Rändern. Über den Fenstern wechseln sich Bögen und Spitzen ab.
+Über den elf Bögen der Laube sind das Band aus Steinreliefs und die vier mittleren Wappenschilde vereinfacht angedeutet.
 An den Schmalseiten des alten Rathauses sind die hohen Fenster und das Portal der
-[Nordwestfassade](https://commons.wikimedia.org/wiki/File:Bremer_Rathaus_Nordwestfassaden.jpg) vereinfacht wiedergegeben. Der Dachfirst endet jetzt vor den Schmalseiten.
+[Nordwestfassade](https://commons.wikimedia.org/wiki/File:Bremer_Rathaus_Nordwestfassaden.jpg) vereinfacht wiedergegeben. Die [Aufnahme vom 1. Februar 2026](https://commons.wikimedia.org/wiki/File:Bremer_Rathaus_2026-02-01_05.jpg)
+zeigt das dunkle Dach mit dem schmalen grünen First. Für das Geländer davor genügen im Spiel
+zwei waagerechte Steine und vereinfachte Stützen.
 
 ### Hamburg · St. Michaelis
 
 Das [Luftbild](https://commons.wikimedia.org/wiki/File:2013-06-08_Projekt_Hei%C3%9Fluftballon_DSCF0798.jpg) zeigt den Turm am Ende des Kirchenschiffs. Die hohen Bogenfenster
 und hellen Wandstreifen folgen der [Nordseite](https://commons.wikimedia.org/wiki/File:Hamburg_St._Michaelis_-_North.jpg). Am Turm sitzen über dem
 [Portal](https://commons.wikimedia.org/wiki/File:Hamburg_Hauptkirche_St._Michaelis_%28Portal%29.jpg) die Fenster des [Backsteinschafts](https://commons.wikimedia.org/wiki/File:Sankt-Michaelis-Kirche_Hamburg.jpg). Auch aus der Ferne bleiben die hellen Streifen sichtbar.
-In der Nähe sieht man am Westportal die Flügel und den Kreuzstab des Erzengels. Am Querhaus zeigt die
-zweiflügelige Tür mit verglastem Bogen zur Straße. Die Fensterbänke folgen den einzelnen Fensterachsen.
+Auf der Kugel sitzt wie auf demselben Foto eine kleine, am Ende eingeschnittene Wetterfahne mit einem Kreuz darüber.
+In der Nähe sieht man am Westportal die Flügel und den Kreuzstab des Erzengels.
+Unter seinen Füßen liegt der Teufel, als kleine Bronzefigur mit angewinkelten Armen und gezacktem Flügel.
+Am Querhaus zeigt die [zweiflügelige Tür mit verglastem Bogen](https://commons.wikimedia.org/wiki/File:Hamburg,_St._Michaelis,_S%C3%BCdportal_--_2025_--_2857.jpg)
+zur Straße. Die Fensterbänke folgen den einzelnen Fensterachsen.
 
 ### Magdeburg · Dom St. Mauritius und Katharina
 
-Die beiden Türme flankieren das [Westportal](https://commons.wikimedia.org/wiki/File:Fassade_Magdeburger_Dom.jpg). Über den Seitenschiffen sieht man im
+Die Türme mit viereckigem Schaft und achteckigem Aufsatz flankieren das [Westportal](https://commons.wikimedia.org/wiki/File:Fassade_Magdeburger_Dom.jpg). Im Spiel sind die Uhr im Giebel und die Uhren an den Türmen vereinfacht.
+Wie vom Domplatz aus zu sehen, nimmt der viereckige Schaft rund zwei Drittel der Höhe ein.
+Darüber folgen der achteckige Aufbau und im letzten Fünftel der steinerne Helm.
+Über den Seitenschiffen sieht man im
 [Luftbild](https://commons.wikimedia.org/wiki/File:Magdeburger_Dom_Luftbild.jpg) die zweite Fensterreihe. Am [Querhaus](https://commons.wikimedia.org/wiki/File:MD_Dom986Querhaus_u_Chorturm_v._Kreuzgang-edit.jpg) sitzt das hohe Spitzbogenfenster zwischen
 zwei vorspringenden Pfeilern. Die [Ansicht vom Domplatz](https://commons.wikimedia.org/wiki/File:Magdeburger_Dom_Cathedral_%2840705658233%29.jpg) zeigt den Anschluss des Chors.
 
 ### Freiburg im Breisgau · Münster
 
-Die [Nordseite](https://commons.wikimedia.org/wiki/File:M%C3%BCnster_Nordseite_mit_Fischbrunnen.jpg) zeigt die Fensterreihen über den Seitenschiffen. Die Bogenreihe und das runde Fenster
-am [südlichen Querhaus](https://commons.wikimedia.org/wiki/File:Freiburger_M%C3%BCnster_Querhaus1.jpeg) stehen im Spiel vereinfacht für die beiden Stirnseiten. Zwischen den
+Die [Nordseite](https://commons.wikimedia.org/wiki/File:M%C3%BCnster_Nordseite_mit_Fischbrunnen.jpg) zeigt die Fensterreihen über den Seitenschiffen und den einzelnen Spitzbogen am Querhaus. Die drei Bögen
+und die Fensterrose mit Speichen
+am [südlichen Querhaus](https://commons.wikimedia.org/wiki/File:Freiburger_M%C3%BCnster_Querhaus1.jpeg) sind im Spiel vereinfacht. Die Vorhalle mit drei Bögen gibt es nur im Süden. Zwischen den
 Strebepfeilern des [Chors](https://commons.wikimedia.org/wiki/File:Freiburg-Muenster-28-Chor-2007-gje.jpg) liegen hohe Fenster. Die [Seitenansicht](https://commons.wikimedia.org/wiki/File:Freiburg-Muenster-20-Suedseite-2007-gje.jpg) zeigt die beiden schmalen
 Türme am Übergang zum Chor.
 
 ### Mainz · Dom St. Martin
 
 Im [Luftbild vom Leichhof](https://commons.wikimedia.org/wiki/File:Mainz_Luftbild_-_Dom_%26_Leichhof_2008.jpg) schließen die Dächer der Seitenschiffe an das westliche Querhaus an.
+Die großen Dächer sind dunkel, das Seitendach grün. Die Fenstergruppe im Giebel zum Leichhof ist auf drei Bögen reduziert.
 An der [Ostseite](https://commons.wikimedia.org/wiki/File:Mainzer_Dom_Ostfassade.jpg) ziehen sich Bögen um die Rundung des Chors. An der
 [Westseite](https://commons.wikimedia.org/wiki/File:Cathedral_%28Mainz%29_2.jpg) rahmen helle Bänder die Fenster. Die Fensterzahl ist vereinfacht.
 
 ### München · Frauenkirche
 
 Auf der [Westseite](https://commons.wikimedia.org/wiki/File:Frauenkirche_M%C3%BCnchen.jpg) liegt das große Fenster zwischen den Türmen. Die
-[Ansicht vom Alten Peter](https://commons.wikimedia.org/wiki/File:Frauenkirche_Munich_-_View_from_Peterskirche_Tower.jpg) zeigt die Uhren unter den Hauben und die hohen Fenster bis in die Rundung
+[Ansicht vom Alten Peter](https://commons.wikimedia.org/wiki/File:Frauenkirche_Munich_-_View_from_Peterskirche_Tower.jpg) zeigt die flachen Hauben mit Kugel, die Bogenreihe darunter, die Uhren und die hohen Fenster bis in die Rundung
 des Chors. Das [Luftbild](https://commons.wikimedia.org/wiki/File:Luftbild_M%C3%BCnchen_Dom_zu_Unserer_Lieben_Frau_Frauenkirche_Liebfrauendom_Foto_April_2009_Wolfgang_Pehlemann_Wiesbaden_IMG_1336.jpg) zeigt den Dachabschluss über dem Chor.
 
 ### Schloss mit Garten
 
 Mehrere Orte teilen sich im Spiel dasselbe vereinfachte Schloss. Der Wechsel zwischen den
-[Fensterreihen und hellen Wandstreifen in Mannheim](https://commons.wikimedia.org/wiki/File:Barockschloss_Mannheim.jpg), die [Eckpavillons in Hanau](https://commons.wikimedia.org/wiki/File:Schloss_Philippsruhe_%28Ansicht_von_Ostnordost%29_II.jpg)
+[Fensterreihen und Wandstreifen in Mannheim](https://commons.wikimedia.org/wiki/File:Barockschloss_Mannheim.jpg), die [Eckpavillons in Hanau](https://commons.wikimedia.org/wiki/File:Schloss_Philippsruhe_%28Ansicht_von_Ostnordost%29_II.jpg)
 und die [Geschossbänder in Darmstadt](https://commons.wikimedia.org/wiki/File:Darmstadt_Residenzschloss_asv2024-09_img1.jpg) sind die Vorbilder für die Gliederung.
+Die Fensterachsen des vorspringenden Mittelbaus mit Uhr sind gegenüber Mannheim vereinfacht.
+Der helle Putz mit rötlichem Sandstein folgt Hanau und Darmstadt. Rasen und Fontäne sind dem Garten von Philippsruhe entlehnt.
+Das gemeinsame Modell fasst diese Motive für 18 Orte zusammen.
 Die Fenster laufen wie am [Schloss Philippsruhe](https://commons.wikimedia.org/wiki/File:Schloss_Philippsruhe%2C_Ehrenhof%2C_von_Westen_Hanau_20220821_0001.jpg) um die Ecke.
 Die vom Fahrweg abgewandte Wand bleibt im Spiel geschlossen und schlicht.
 
 ### Hamburg · Elbphilharmonie
 
 An der [Ostseite](https://commons.wikimedia.org/wiki/File:Elphi_Ansicht_Ostseite.jpg) sitzen im Backstein des Kaispeichers kleine Luken, dicht unter der Plaza eine engere Reihe.
+Darüber fällt die Glaskante in zwei Bögen ab. Diese Bögen bestehen im Spiel aus vier oder acht geraden Abschnitten.
 Die [Westspitze](https://commons.wikimedia.org/wiki/File:Elbphilharmonie_2025.jpg) hat eine größere dunkle Öffnung. Über dem Speicher folgen die Glasfelder dem gewellten Dach.
 Für die beiden langen Seiten zeigen die [Ansicht von der Elbe](https://commons.wikimedia.org/wiki/File:Elbphilharmonie%2C_Hamburg.jpg) und der [Blick über den Hafen](https://commons.wikimedia.org/wiki/File:Elbphilharmonie_Eastside_View_With_Harbor_Cranes_2022-06-04_15-25.jpg)
 die Gliederung der Fassade. Hinten ist vom Fahrweg aus nur ein Teil der Glaskrone zu sehen. Dafür genügen große Felder. Wie auf dem

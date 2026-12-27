@@ -15,6 +15,7 @@ import { PAL, BACKSTEINE, REET } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, MARKT_FELD, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
+import { css } from '../../models/piktogramme.js';
 import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, STOFFDACH, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
@@ -528,6 +529,16 @@ const ATLAS_FIXED = [
   ['f:danke', 544, 768, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Danke Adam', '♥', '#fdfbf5', '#3a3f47'])],
   ['f:ehre', 384, 864, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Ehrenmensch!', '', '#ffd23f', '#3a3f47'])],
   ['f:live', 544, 864, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['LIVE', '♥', '#3a3f47', '#fdfbf5'])],
+  // Unter dem Schriftzug von La Famila nutzt die Inschrift die letzten 128 × 32 Pixel.
+  ['s:kurhaus', 1920, 1632, 128, 32, (ctx, x, y, w, h) => {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x - PAD, y - PAD, w + 2 * PAD, h + 2 * PAD);
+    ctx.fillStyle = css(PAL.walnut);
+    ctx.font = 'bold 19px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('AQUIS MATTIACIS', x + w / 2, y + h / 2, w - 4);
+  }],
   ['s:markthalle', 0, 960, 256, 64, S('MARKTHALLE', '#fff3d6', '#b5523b')],
   ['s:zoo', 256, 960, 128, 64, S('ZOO', '#4fae6a', '#fdfbf5')],
   ['s:hafen', 384, 960, 256, 64, S('HAFEN', '#34466b', '#fdfbf5')],

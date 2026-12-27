@@ -34,7 +34,7 @@ export { terrainEdges } from './wahrzeichen-formen.js';
 // Wahrzeichen im Ausland und weitere Sammelsätze stehen in abroad.js und nutzen dieselben Werkzeuge
 registerAbroad({
   landmark, loft, prism, spire, bands, slots, chamfer, rrect, ngon, circle, grow, move, river, truss,
-  antenna, dial, galleryMill, millSails, gothicSpire, pinnacle, lancet, merlons, castleHouse, roundTower, containers, crane,
+  antenna, dial, goldDial, galleryMill, millSails, gothicSpire, pinnacle, lancet, merlons, castleHouse, roundTower, containers, crane,
   cargoPlane, strandkorb, wheelStand, wheelRotor, robedFigure,
 });
 // die zweite Runde für Orte in Deutschland steht in heimat.js
