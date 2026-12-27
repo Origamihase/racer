@@ -13,6 +13,7 @@ später anders entschieden hat, steht das dabei.
 | [REISE.md](REISE.md) | A5: Akku, Ladeparks, Ladesäulen, Bananensaft | akku.js, parks.js, ereignisse.js, stopp-test |
 | [STIL.md](STIL.md) | Der Look „Stylized 3D“: Tonwerte, Palette und ihre Sperrklinke, Material, Licht, Formen und Detailgrad, feste Ausnahmen, Budget | palette.js, stil.js, curve.js, tonwerte.js, rowcull.js, regeln-test, welt-probe |
 | [GEGENDEN.md](GEGENDEN.md) | Welcher Wald, welche Feldfrucht, welche Tiere und welche Dörfer in welcher Gegend stehen, wie es dort in echt ist und woher das bekannt ist | gegend.js, bestand.js, flur.js, weide.js, dorf.js, vorgarten.js, gegenden-test, flur-test, weide-test, dorf-test |
+| [BAUREGELN.md](BAUREGELN.md) | Was beim Weiterbauen immer gilt: Stichworte für Texte, Ansagen, Käufe, Shader, Wasser, Brunnen, Mauerwerk, Menschen und Verkehr, je mit dem Prüfstand dazu | AGENTS.md |
 | [INHALTE.md](INHALTE.md) | Inhalte aus SkylineTV LIVE: Beleg im Wissensarchiv finden, was nie ins Spiel kommt, Ton, Stichworte zur Lage, Dateien und Prüfstände | AGENTS.md, tools/beleg.mjs |
 | [SICHT.md](SICHT.md) | Freie Sicht: was wo auf dem Bildschirm stehen darf, die Ausnahmen und die geprüften Formate (4) | ui/sicht.js, sicht-test, sicht-check |
 
