@@ -699,7 +699,7 @@ export class Traffic {
    */
   formen(ex, ez, zoom) {
     for (const c of this.cars) c.v.formNach(augenAbstand(c.v, ex, ez), zoom, c.s);
-    for (const o of this.oncoming) o.v.formNach(augenAbstand(o.v, ex, ez), zoom, o.s);
+    for (const o of this.oncoming) o.v.formNach(augenAbstand(o.v, ex, ez), zoom, -o.s);
   }
 
   /** Lage und Tempo des Spielers für die Fahrer (ohne seine Beschleunigung: die schätzt spieler). */

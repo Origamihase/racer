@@ -1,5 +1,19 @@
 # Übergabe für Claude Code
 
+## Lauf 43 · Räder bei einem Frontalunfall und am Stauende
+
+[Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8101450644) zur unabhängigen Prüfung der Verkehrs-KI.
+
+- [Radweg des zweiten Wagens](https://github.com/Origamihase/racer/issues/305#issuecomment-8100424499). Bei einem Frontalunfall stand der nächste Wagen nach der Abstandskorrektur schon richtig. Seine Räder zählten noch die verhinderte Fahrt. `Gegenverkehr.netz` berichtigt den Weg um dieselbe Strecke mit der Neigung aus dem laufenden Schritt. Bei 60 Hz zuvor bis 15,27 cm Unterschied in Lage F, jetzt unter 0,00000001 m. In 60 Fahrten mit drei Fahrzeugen änderten sich Ort, Tempo und Beschleunigung des dritten Wagens in keinem Bild. `c.acc`, Abstand, Spurwahl und Bremsen bleiben unverändert.
+- [Rückfedern](https://github.com/Origamihase/racer/issues/305#issuecomment-8101250006). Die nahe Form erhält ihre Position in eigener Fahrtrichtung. Die Winkelbegrenzung gilt in beiden Richtungen. In zwölf Anfahrten mit 30, 60 und 120 Hz vorher 215 falsche Drehungen in 215 Bildern beim Zurückfedern, jetzt null. Dazu 3.541 Bilder vorwärts und 4.648 im Stand. Je 46 Schritte mit Kompaktem und Lkw bei eigener Richtung, Gegenverkehr auf der Autobahn und Gegenverkehr auf der Landstraße. Die Winkel bleiben im Bereich zwischen zwei Speichen.
+- [Nachprüfung am Stauende](https://github.com/Origamihase/racer/issues/305#issuecomment-8101821736). Bei der Rückkehr zur Nahform holten die Räder den Weg seit dem letzten Nahbild nach. Beim Einholen eines stehenden Wagens waren das beim Kompakten 21,6°, beim Lkw 10,8°. Die anderen Formen merken sich jetzt die Position. Alle zwölf Anfahrten mit 36 km/h und zwei Brennweiten ohne Sprung. Zusätzlich 96 Wechsel bei Stillstand und vier Zentimetern Fahrt vorwärts und rückwärts.
+- Zusätzlich alle zwölf Fahrzeugtypen mit ihren richtigen Fahrzeugnetzen über beide Entfernungsstufen und zurück geführt. Jeweils Mitverkehr, Gegenverkehr auf Autobahn und Landstraße, drei Zoomstufen, drei Streckenpositionen, erster Einsatz nah und fern, dann Stillstand und Vorwärts- und Rückwärtsfahrt. In den 156.168 gezielten Prüfschritten (davon 47.304 im Stand) vorher 23.652 abweichende Drehungen, nachher keine.
+- Im Labor 576 Frontalunfälle mit je drei Wagen über je zwölf Sekunden bei 20, 30, 60 und 120 Hz sowie mit zwei wechselnden Schrittfolgen. 418 Abweichungen zwischen Reifenweg und Fahrtstrecke von bis zu 37,02 cm vor der Änderung, danach keine über 0,00000001 m. Die verglichenen Fahrwerte blieben in allen 1.126.944 Fahrzeugzuständen gleich, ebenso die Unfallereignisse. Kleinster Abstand zwischen den Fahrzeugen des Gegenverkehrs 50 cm.
+- An acht Brunnenplätzen 4.032 Anfahrten mit je drei Wagen bei 20, 30, 60 und 120 Hz. Kein Wagen berührte den stehenden Tesla, alle Kolonnen kamen nach dem Freigeben der Spur vorbei. In 1.120 zusätzlichen Bremsversuchen mit engem Abstand lagen 12.893 der 13.841 falschen Radwege in der Schräge des Bogens. Danach keine Abweichung über 0,00000001 m. Die verglichenen Endpositionen und Geschwindigkeiten blieben in beiden Versuchen gleich.
+- Die Prüffälle aus den Läufen 40 bis 43 stehen jetzt zusammen in [der gemeinsamen Liste](../tools/PRUEFEN.md#fehlerarten-und-ihre-prüfung).
+- Nach #525 in Eisenach, Hannover und Erlensee je zweimal 48 Sekunden gefahren (Startwerte 17 und 71, 30 Hz, Zoom 1 und 1,55). In 208.610 Fahrzeugzuständen stimmten Positionen, Geschwindigkeiten, Fahrentscheidungen und Ereignisse vor und nach der Änderung überein. Alle drei Versuche mit Fahrzeugkolonnen und der Wechsel der Entfernungsstufen lieferten auf diesem Stand dieselben Ergebnisse wie im Labor.
+- Auf dem Zweig Build, Lint, 317 Regelprüfungen, 195 Prüfungen des CI-Ablaufs, zwölf fachliche und fünf übergreifende Prüfstände grün. `fernverkehr` und `verkehrski` liefen auch mit allen drei Verschiebungen und den 2.231 zusätzlichen Läufen über 13 Abschnitte fehlerfrei.
+
 ## Lauf 42 · Beim Aussuchen am Tresen
 
 [Auftrag nach #521](https://github.com/Origamihase/racer/issues/305#issuecomment-8106512857), [Bildpaare aus Bochum und Miami](https://github.com/Origamihase/racer/tree/4d6d524016b8e910e8807afc8cb54ec12790f153/tresen) und [Durchsicht](https://github.com/Origamihase/racer/issues/305#issuecomment-8108325423).
@@ -12,16 +26,7 @@
 - Beim ersten Lauf der Rüttel-Probe schlugen zwei einzelne Abschnitte von `jahreszeit` bei den Verschiebungen 5, 6 und 7 an. Im vollständigen Prüfstand waren sie grün. Jetzt beginnen die Vergleiche der fünf Einstellungen und der Hüttendächer jeweils mit einem frischen Ausgangszustand. Beide Abschnitte auch einzeln mit 4 bis 7 grün.
 - Build, Lint, 317 Regelprüfungen, 195 Prüfungen des CI-Ablaufs sowie neun betroffene und zehn weitere Prüfstände grün. Nach der Korrektur des Jahreszeitentests die Rüttel-Probe für alle neun wiederholt. Drei Runden und 9.175 weitere Läufe über 49 Abschnitte ohne Fehlalarm.
 
-### Prüffälle für die gemeinsame Liste
-
-Solange [#523](https://github.com/Origamihase/racer/pull/523) offen ist, stehen die Einträge hier. Zusammen mit denen aus Lauf 40 und 41 nach dem Merge in `tools/PRUEFEN.md` nachtragen.
-
-| Fehler | Ursache und Änderung | Prüfung |
-| --- | --- | --- |
-| Beim Aussuchen stehen Waren zu eng oder verschwinden hinter Tafel oder Pause | Neben dem Abstand der Ränder zählt der Abstand der Mitten. Die Kamera berücksichtigt die Tiefe der Ware und die freie Fläche über oder neben der Tafel. | `marktkauf` und `platzladen-orte` prüfen drei Auslagen pro Parkplatz in 14 Größen. Sie verfolgen die Waren beim Drehen bis zum Rand der runden Pausentaste und prüfen den Blick auf Mini Adams Augen. |
-| Auf kurzen Handys ragt „Guthaben“ in den Chat und das Navi verdeckt das Gesicht | Ein langer Betrag braucht eine eigene Zeile. Bei der niedrigen Ansicht mit dem Menü unten pausiert das Navi, bis die Auswahl beendet ist. | `klick-probe` öffnet mit 208.871,29 € die Tafel, misst das Infofeld, tippt eine Ware an und prüft, dass das Navi wieder sichtbar ist. |
-| Der neue Umbruch schiebt dreizeilige Wettmeldungen vor Mini Adams Augen | Auf dem kurzen Handy gelten die kompakten Abstände auch für den Kaugummiautomaten. | `klick-probe` stellt vor jeder Wette 208.871,29 € ein und prüft das Angebot, das Ziehen und das Ergebnis samt dreizeiliger Meldung mit der breiten Schrift. |
-| Nur bei Wiederholungen von `jahreszeit` unterscheiden sich die Zufallszahlen oder fehlen die Hütten in Lissabon | Der erste Wurf gehörte noch zum vorigen Durchlauf. Das Marktdatum war zurückgesetzt und der Zähler lief weiter. Jeweils die Vorbereitung und die ganze Prüfung in denselben Abschnitt gelegt. | Die beiden Abschnitte ab der Verschiebung 4 je viermal ausführen. In jeder Wiederholung müssen alle fünf Einstellungen denselben Wurf erhalten und an mindestens einem der 33 Orte nur bei einem der beiden Lose Schnee auf den Hütten liegen. |
+Die Prüffälle stehen seit Lauf 43 in [der gemeinsamen Liste](../tools/PRUEFEN.md#fehlerarten-und-ihre-prüfung).
 
 ## Lauf 41 · Ferne Geometrien in mehreren Bildern laden
 
@@ -39,13 +44,7 @@ Solange [#523](https://github.com/Origamihase/racer/pull/523) offen ist, stehen 
 - Bei Wiederholungen der Regenprobe blieb das Netz für die Spiegelungen an der Szene. Die Prüfung verlor aber ihre Liste. Sie behält die Liste nun für dieselbe Szene und prüft, dass beim Regen genau ein Netz da ist. Mit den Verschiebungen 5, 6 und 7 war die Probe zuvor rot. Danach liefen beide Abschnitte je 300-mal fehlerfrei.
 - Auf dem Zweig Build, Lint, 317 Regelprüfungen, 16 fachliche und fünf übergreifende Prüfstände grün. Beide geänderten Prüfstände liefen auch mit allen drei Verschiebungen und den 2.743 zusätzlichen Läufen über 12 Abschnitte fehlerfrei.
 
-### Prüffall für die gemeinsame Liste
-
-Solange [#521](https://github.com/Origamihase/racer/pull/521) offen ist, steht der Eintrag hier. Zusammen mit den beiden aus Lauf 40 nach dem Merge in `tools/PRUEFEN.md` nachtragen.
-
-| Fehler | Ursache und Änderung | Prüfung |
-| --- | --- | --- |
-| Vor der Ausfahrt fehlt die erste Bake oder bei der Ortstafel laden viele Geometrien zugleich | Die Baken stehen bis zu 300 m vor der Ausfahrt. Für den Abstand gilt die Position der Bake. Die Bilder der Streifen werden beim Start geladen. Die Ortstafel erscheint gleich, die übrigen Geometrien in der Ferne folgen über mehrere Bilder. | `raten` prüft die erste nahe Bake, die Obergrenze für die Freigaben pro Bild, Vorrang naher Vorkommen und die Sicht- und Schattenschichten nach Abbau, Sprung und Reset. `schattenbild` prüft, dass alle Kameras dasselbe Ergebnis sehen. |
+Die Prüffälle stehen seit Lauf 43 in [der gemeinsamen Liste](../tools/PRUEFEN.md#fehlerarten-und-ihre-prüfung).
 
 ## Lauf 40 · Neues Rathaus in Hannover und freie Hauswände
 
@@ -61,14 +60,7 @@ Für #474 nach #520. [Auftrag und Gebäudeliste](https://github.com/Origamihase/
 - Bei 24 Bildern pro Stand in Hannover, Frankfurt, Köln, Hamburg und Torfhaus blieben die Zahl der Zeichenaufrufe und die Zahl der Geometrien und Texturen im jeweiligen Vergleichsbild gleich. In Hannover wurden 0,68 % mehr Dreiecke gezeichnet, in Frankfurt 0,02 %. Die Bildzeit schwankte im Softwarerenderer selbst im unveränderten Torfhaus um gut 8 %.
 - Zusätzliche Messung in Frankfurt am selben Startpunkt, Grafik Hoch und 640 × 360 Pixeln. Je 32 Bilder pro Stand und Startreihenfolge, abwechselnd im selben Chromium mit jeweils einem Prozessorkern. Die neue Fassung brauchte bei zuerst geladener alter Version +8,15 % Bildzeit, bei umgekehrter Reihenfolge −8,23 %. Über alle 64 Bilder je Stand waren es −0,67 % Bildzeit und +0,60 % Rechenzeit des Grafikprozesses. Daraus lässt sich keine verlässliche Bildrate auf dem Notebook ableiten.
 
-### Prüffälle für die gemeinsame Liste
-
-Solange [#521](https://github.com/Origamihase/racer/pull/521) offen ist, stehen die beiden Einträge hier. Nach dem Merge in `tools/PRUEFEN.md` nachtragen.
-
-| Fehler | Ursache | Prüfung |
-| --- | --- | --- |
-| Am ersten Balkon flimmert ein heller Streifen oder die Dachkante flackert am Giebel | Bei 43 Stadthäusern lag das Gesims über den Läden genau auf der Oberseite der Balkonplatte. Es endet jetzt zwei Zentimeter tiefer. Bei weiteren 26 stand die Rückwand im hinteren Dachrand. Sie sitzt jetzt drei Zentimeter weiter innen. | `grossstadt-test` blickt von oben auf den Balkon und von hinten auf zwei Giebel, jeweils nah und fern. In den sechs alten Ansichten ergab `flimmern` 105 bis 4.060 Bildpunkte, jetzt null. Die Durchlichtprüfung sichert weiter die geschlossene Wand. |
-| Am Neuen Rathaus in Hannover ist eine Seite kahl, ein Eingang liegt am Teich oder zwei Wandflächen flimmern | Die drei Portale gehören auf die Nordseite. Auf der Südseite stehen die Giebel zum Maschteich. Vorsprünge und Fenster teilen die Flügel auf. Quellen in `plan/ORTE.md`. | `wandflaechen-test` misst in einem Raster von 20 cm die vorderste sichtbare Wand aus vier Richtungen. In der Nähe bleiben höchstens 90 m² zusammenhängend glatt, in der Ferne 490 m². Er prüft außerdem Naturstein, Licht, Portale, gleich tiefe Flächen und die Dreiecke beider Formen. |
+Die Prüffälle stehen seit Lauf 43 in [der gemeinsamen Liste](../tools/PRUEFEN.md#fehlerarten-und-ihre-prüfung).
 
 ## Lauf 39 · Winterkronen, Warnleuchten und zwei Fehler in den Messfahrten
 

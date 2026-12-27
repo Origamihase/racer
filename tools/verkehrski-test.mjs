@@ -1109,16 +1109,28 @@ if (!TEIL || TEIL === 3) {
       const b = D.spawn(trip.cur, a.s + a.len / 2 + 4.5 / 2 + 3 + folge * vC * KMH, sec);
       b.speed = vC * KMH;
       b.pace = 1;
-      const r = { rempler: 0, ueber: 0 };
+      const r = { rempler: 0, ueber: 0, radFehler: 0 };
       for (let t = 0; t < 12; t += DT) {
+        const { s, rad, m } = b;
         p.update(DT, { steer: 0, throttle: r.rempler ? 0 : 0.3, brake: r.rempler ? 1 : 0 }, { reverse: true });
         for (const e of bild(D, p, t)) if (e.type === 'crash' && p.collide(e)) r.rempler++;
+        // Die zurückgelegte Strecke zählt auch dann, wenn der Abstand zum Ersten berichtigt wurde.
+        // Auf einer schrägen Bahn ist der Weg länger als seine Projektion auf die Straße.
+        if (D.cars.includes(b)) r.radFehler = Math.max(r.radFehler, Math.abs(b.rad - rad - (b.s - s) * Math.hypot(1, m)));
         if (D.cars.includes(a) && D.cars.includes(b)) r.ueber = Math.max(r.ueber, (a.len + b.len) / 2 - (b.s - a.s));
       }
       return r;
     };
     const lagenF = [[50, 80, 1], [50, 80, 1.4], [30, 60, 1.2], [80, 90, 1.2]];
     const F1 = lagenF.map(([vP, vC, folge]) => lageF(Gegenverkehr, vP, vC, folge));
+    ok(F1.every((r) => r.radFehler < 1e-8), `Frontalunfall: Der Radweg des Hintermanns weicht um bis zu ${f1(100 * Math.max(...F1.map((r) => r.radFehler)), 2)} cm ab`);
+    // Am Brunnenplatz fährt er schräg. Werden 12 cm längs der Straße und 5 cm quer zurückgenommen,
+    // muss der Radweg um 13 cm berichtigt werden, auf beiden Seiten des Bogens.
+    for (const m of [-5 / 12, 5 / 12]) {
+      const hinten = { s: 104.88, rad: 200, len: 4.5, speed: 2, m };
+      G.netz(hinten, { s: 100, len: 4.5, speed: 0 });
+      ok(hinten.s === 105 && Math.abs(hinten.rad - 200.13) < 1e-8, `Brunnenplatz: Bei Neigung ${m} zählt das Rad ${f1(100 * (hinten.rad - 200))} statt 13 cm`);
+    }
     const F0 = lagenF.map(([vP, vC, folge]) => lageF(OhneNetz, vP, vC, folge));
     zeige(`Lage F (frontal in den Ersten von zweien): Rempler ${F1.map((r) => r.rempler).join('/')}, die beiden stecken höchstens ${f1(Math.max(...F1.map((r) => r.ueber)), 2)} m ineinander (ohne Netz ${f1(Math.max(...F0.map((r) => r.ueber)), 2)} m)`);
     ok(F1.every((r) => r.rempler >= 1 && r.ueber <= 0), `Frontal in den Ersten von zweien: Der Hintermann steckt bis zu ${f1(Math.max(...F1.map((r) => r.ueber)), 2)} m im Verunfallten (Rempler ${F1.map((r) => r.rempler).join('/')})`);
