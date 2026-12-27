@@ -325,7 +325,12 @@ function domSeite(b, s) {
   const winkel = s * Math.PI / 2;
   b.at(s * 16, 0, -24.9, winkel, () => {
     F.box(0, 0, 3.9, 26.2, 10.7, 7.8, D.stone, { skip: 'kb', g: [0.85, 1.02] });
-    b.dach(() => F.quad([-13.15, 11.02, 8.38], [13.15, 11.02, 8.38], [13.15, 15.55, -0.05], [-13.15, 15.55, -0.05], D.roof), dachart(D.roof));
+    // Die Oberkante des Gesimses und der schräge Abschluss der Stirnwand
+    // reichen in die Dachplatte hinein. Auf der Dachhaut würden sie flimmern.
+    b.at(0, 0, 0, -Math.PI / 2, () => {
+      const platte = [[-0.05, 15.47], [8.38, 10.94], [8.38, 11.1], [-0.05, 15.63]];
+      b.dach(() => F.extrude(platte, -13.15, 13.15, D.roof), dachart(D.roof));
+    });
     F.box(0, 10.55, 4.12, 26.2, 0.55, 8.24, D.light, { skip: 'k' });
     // Das Dach reicht über die Kuppelkapellen hinaus. Das Dreieck darunter schließt die Stirnseite.
     const stirn = -s * 13.1;
@@ -381,8 +386,8 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
     // --- Langhaus, Querhaus und Chor nach hinten, dunkle Dächer, helle Traufgesimse --------------------------------
     F.box(0, 0, -40.6, 32, 22, 68.8, D.stone, { skip: 'f', g: [0.84, 1.02] });
     F.box(0, 21.3, -40.625, 32.8, 0.7, 69.25, D.light, { skip: 'fb' });
-    b.gable(0, 22, -40.5, 32, 69, 11, D.roof, { axis: 'z', oe: 0.5, og: 0.1, ridge: near, vordergiebel: D.stone });
-    F.extrude([[-16, 22], [16, 22], [0, 33]], -75.2, -74.8, D.stone);
+    // Beide Giebel sitzen bündig auf der Wand, der Ortgang ragt über sie hinaus.
+    b.gable(0, 22, -40.5, 32, 69, 11, D.roof, { axis: 'z', oe: 0.5, og: 0.1, ridge: near, giebel: D.stone });
     F.box(0, 0, -50, 52, 22, 24, D.stone, { g: [0.84, 1.02] });
     F.box(0, 21.3, -50, 52.8, 0.7, 24.8, D.light, { skip: 'b' });
     b.hip(0, 22, -50, 52, 24, 9, D.roof, { oe: 0.5 });

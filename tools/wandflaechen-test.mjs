@@ -5,6 +5,7 @@ import { installDom } from './lib/fakedom.mjs';
 import { flaechen, gesetzt } from './lib/ebenen.mjs';
 
 installDom();
+const { strahl } = await import('./lib/stehwagen.mjs');
 const { W, QUADER, GROSS, BACKSTEIN, weichheit, istAngestrahlt } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const kit = createCityKit(W).landmarks;
@@ -135,6 +136,16 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
   }
   assert.ok(stein > 0, bau + ' ohne angestrahltes Mauerwerk');
   assert.ok(t.length <= budget[fern ? 1 : 0], bau + ' hat ' + t.length + ' Dreiecke');
+  if (name === 'fuldaerDom') {
+    // Am hinteren Giebel ragte die Wand 9 cm aus dem Dach. Vom Chor aus
+    // müssen wir die Dachkante vor der darunterliegenden Wand treffen.
+    for (const x of [-14, -11, 11, 14]) {
+      const y = 33 - 11 * Math.abs(x) / 16;
+      const weg = (h) => strahl(t, [x * 0.9, h * 0.9, -100], [0, 0, 1]);
+      const wand = weg(y - 1), dach = weg(y + 0.04);
+      assert.ok(Number.isFinite(wand) && dach < wand - 0.05, bau + ' ohne Dachüberstand am Giebel bei x = ' + x);
+    }
+  }
   let min = Infinity, max = -Infinity;
   for (const { p } of t) for (const v of p) {
     min = Math.min(min, v[2]);
