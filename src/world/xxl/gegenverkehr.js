@@ -238,6 +238,12 @@ export class Gegenverkehr {
     return sec && s >= sec.s0 && s <= sec.s1 && twoWay(sec) ? sec : null;
   }
 
+  /** Nur beim Überqueren der Grenze neu suchen. Wo die Gegenspur an einer
+   * Rampe endet, gilt am Rand weiter der letzte Abschnitt mit Gegenverkehr. */
+  abschnittBei(path, sec, s) {
+    return s >= sec.s0 && s < sec.s1 ? sec : this.allowed(path, s) || sec;
+  }
+
   /** Kann auf der ganzen Strecke von a bis b (a < b) Gegenverkehr fahren? */
   clearPath(path, a, b) {
     for (let s = a; s < b; s += 8) if (!this.allowed(path, s)) return false;
@@ -333,7 +339,6 @@ export class Gegenverkehr {
       const c = this.cars[i];
       c.age += dt;
       const sec = this.allowed(path, c.s - 1) || c.sec;
-      c.sec = sec;
       let vmax = streckenTempo(path, sec, c.s, c.pace);
       // vor Kurven und Brunneninseln gemütlich: so schnell, wie der Bogen es hergibt
       const vk = this.bogenTempo(sec, c.s, sP);
@@ -353,7 +358,15 @@ export class Gegenverkehr {
       // sind; negativ: Der Spieler ragt in seine Spur. Wer um eine Insel kommt, ist noch weit links von ihm: Es zählt,
       // wie weit rechts seine Bahn dort läuft)
       const halb = (c.len + player.len) / 2;
-      const spur = secP ? Math.max(this.bahn(path, secP, sP - halb, _bahn).x, this.bahn(path, secP, sP + halb, _bahn).x) : c.x;
+      let spur = c.x;
+      if (secP) {
+        // Steht der Spieler am Ortsschild, kann eine der beiden Stellen
+        // bereits auf der anderen Seite der Grenze liegen.
+        const a = sP - halb, b = sP + halb;
+        const xA = this.bahn(path, this.abschnittBei(path, secP, a), a, _bahn).x;
+        const xB = this.bahn(path, this.abschnittBei(path, secP, b), b, _bahn).x;
+        spur = Math.max(xA, xB);
+      }
       const luft = player.x - player.w / 2 - (spur + c.w / 2);
       const inLane = luft < GEGEN.clear;
       if (inLane && ds > 0 && ds < GEGEN.look) {
@@ -390,7 +403,10 @@ export class Gegenverkehr {
       if (c.back > 0) c.back = Math.max(0, c.back - GEGEN.crash.decel * dt);
       // das Netz unter dem Seil (wie Traffic.netz): nie in den Vordermann hinein
       if (lead) this.netz(c, lead);
-      this.bahn(path, sec, c.s, _bahn);
+      // Für das Tempo schaut er einen Meter voraus. Die Spurmitte und die
+      // Darstellung richten sich nach seiner Stelle nach dem Schritt.
+      c.sec = this.abschnittBei(path, sec, c.s);
+      this.bahn(path, c.sec, c.s, _bahn);
       c.x = _bahn.x;
       c.m = _bahn.m;
       c.v.setBrake?.(brakeLight(c, c.acc, dt));
