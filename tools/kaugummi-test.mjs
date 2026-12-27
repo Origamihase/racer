@@ -23,7 +23,7 @@ import { KG_KAPUTT, FARBWETTEN, DILLICH } from '../src/game/kaugummiwetten.js';
 import { REDE } from '../src/game/automatenrede.js';
 import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
-import { FINES, WETTEN_LINES } from '../src/data.js';
+import { FINES, WETTEN_LINES, viewerNameAt, fillTemplate, VOICES } from '../src/data.js';
 import { fmtEuro } from '../src/util.js';
 import { CHEER } from '../src/game/economy.js';
 import { WETTEN } from '../src/game/wetten.js';
@@ -31,7 +31,7 @@ import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
 import { keyName, padName, setKeyLayout } from '../src/ui/controls.js';
 import { AKTIONEN, TOUCH_BUTTONS } from '../src/ui/touch.js';
 import { mulberry32, makeStream } from './stream-sim.mjs';
-import { Speech } from '../src/speech.js';
+import { Speech, estimateSpeech, SATZ_PAUSE } from '../src/speech.js';
 import { installDom, node, all } from './lib/fakedom.mjs';
 import { automatIn, host, runde } from './lib/kaugummirunde.mjs';
 
@@ -591,6 +591,42 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
   ok(!A.kg.on && A.kg.stats.runden === 0 && A.trip.s > A.stopS + 10, 'ohne eigenes Anhalten fährt der Wagen vorbei');
   ok(!A.kg.press(), 'hinter dem Automaten: K tut nichts');
   ok(A.log.studio.length === 1, 'nur ein Tipp je Automat');
+}
+{
+  // Gifhorn: Nach dem Funkloch kam der lange Tipp so spät, dass der Wagen schon vorbei war.
+  // Dieselbe Zeile ziehen, auch wenn am Ende nur Chat und Rand zu sehen sind.
+  const A = anfahrt({ name: 'Gifhorn', d0: TIPP.at, v: 50 / 3.6 });
+  const name = viewerNameAt(A.kg.n);
+  const [lang, kurz] = KG_TEXT.studio.map((text) => fillTemplate(text, { name }));
+  const zeit = (text) => 1.35 * estimateSpeech(text, VOICES.sprachstudio.rate) + 3 + SATZ_PAUSE;
+  const tempo = 40 / 3.6;
+  for (const [v, rest, gesagt] of [
+    [tempo, 149, lang],
+    [tempo, (zeit(lang) + zeit(kurz)) * tempo / 2, kurz],
+    [50 / 3.6, 109.72, zeit(kurz) * 50 / 3.6 < 109.72 ? kurz : null],
+    [90 / 3.6, 149, null],
+    [tempo, 29, null],
+  ]) {
+    const H = anfahrt({ name: 'Gifhorn', d0: TIPP.at, v });
+    H.kg.n = A.kg.n;
+    let gezogen = 0;
+    const pick = H.kg.pick.bind(H.kg);
+    H.kg.pick = (list) => {
+      if (list !== KG_TEXT.studio) return pick(list);
+      gezogen++;
+      return list[0];
+    };
+    H.g.funkloch = 3;
+    H.kg.tickTipp();
+    H.trip.s = H.stopS - rest;
+    H.g.funkloch = 0;
+    H.kg.tickTipp();
+    H.kg.tickTipp();
+    const wo = 'Gifhorn bei ' + (v * 3.6).toFixed(0) + ' km/h und ' + rest.toFixed(1) + ' m';
+    ok(gezogen === 1 && H.log.chat.length === 1 && H.log.chat[0].who === name, wo + ': ein Tipp mit demselben Namen');
+    ok(H.log.studio.length === Number(!!gesagt) && (H.log.studio[0] ?? null) === gesagt, wo + ': falscher oder zu später Studio-Tipp');
+    ok(H.log.toast.length === 1 && H.log.toast[0].text.includes('in ' + Math.round(rest / 10) * 10 + ' m'), wo + ': gerundeter Abstand am Rand');
+  }
 }
 {
   // selbst gebremst, daneben stehen geblieben: K beginnt die Runde

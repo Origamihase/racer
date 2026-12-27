@@ -12,7 +12,8 @@
 // Eigener Zufall (je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn. Was der Chat
 // schreibt und was aus dem Automaten kommt, zieht aus eigenen Folgen: Neue Zeilen ändern an den Wetten nichts.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
-import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES } from '../data.js';
+import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES, VOICES } from '../data.js';
+import { estimateSpeech, SATZ_PAUSE } from '../speech.js';
 import { fmtEuro, kontoStand } from '../util.js';
 import { folge, stapel, verteilt, wuerfel } from '../zufall.js';
 import { places } from '../map/graph.js';
@@ -327,12 +328,21 @@ export class Kaugummi {
     // ohne Kleingeld für die billigste Wette hier kein Tipp (die Runde ginge ohnehin nicht los)
     const billig = Math.min(...this.wettenFor(o.a).map((w) => Kaugummi.kosten(w)));
     if (!canBuy(kontoStand(g.save?.wallet, g.money), billig)) return;
-    const m = Math.max(50, Math.round(o.d / 10) * 10);
+    const m = Math.round(o.d / 10) * 10;
     g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi', null, FRIST.weg);
     const name = viewerNameAt(this.n++);
     const echt = o.a.echt && KG_TEXT.tippEcht[o.a.echt];
     this.say(echt || this.pick(KG_TEXT.tipp), name);
-    g.studio?.tipp?.(fillTemplate(this.pick(KG_TEXT.studio), { name }));
+    if (!g.studio?.tipp) return;
+    // Nach dem Funkloch bleibt manchmal nur Zeit für den kurzen Satz oder den Chat.
+    // Wie bei der Ausfahrt 35 % längere Sprechzeit einplanen, danach noch drei Sekunden zum Reagieren.
+    const satz = fillTemplate(this.pick(KG_TEXT.studio), { name });
+    const passt = (text) => o.d > Math.max(0, g.player.speed) * (SATZ_PAUSE + 1.35 * estimateSpeech(text, VOICES.sprachstudio.rate) + 3);
+    if (passt(satz)) g.studio.tipp(satz);
+    else {
+      const kurz = fillTemplate(KG_TEXT.studio[1], { name });
+      if (passt(kurz)) g.studio.tipp(kurz);
+    }
   }
 
   start({ a, sec }) {
