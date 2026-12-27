@@ -180,9 +180,17 @@ if (teil(2)) {
   let haende = 0;
   let paare = 0;
   let schnell = 0;
-  for (const { name, ws } of ORTE) {
+  // Zürich: Am schrägen Bordstein der großen Brunneninsel kamen sich zwei Paare bis auf 22 cm nahe.
+  const unterwegs = [...ORTE, leuteIn(city, 'Zürich', { grad: 22, uhr: 720 })];
+  for (const { name, ws } of unterwegs) {
     const gehend = ws.filter((w) => w.bahn || w.weg);
     ok(gehend.length > ws.length * 0.35, `${name}: nur ${gehend.length} von ${ws.length} Leuten sind unterwegs`);
+    // Nur an der Engstelle hintereinander. Auf jeder Runde muss das Paar auch wieder
+    // nebeneinander Platz haben. Kinder an der Hand nutzen die schmalere Spur.
+    for (const w of gehend) if (w.bahn && w.quer > 0.1) {
+      const breite = w.hand ? w.bahn.H : w.bahn.E;
+      ok(breite.some((b) => b >= 0.85), `${name}: Paar bleibt die ganze Runde hintereinander`);
+    }
     // beide Richtungen auf jeder Straßenseite
     for (const seite of [1, -1]) {
       const richtung = [0, 0];
@@ -255,7 +263,7 @@ if (teil(2)) {
     }
   }
   ok(paare > 100, `nur ${paare} Paare Hand in Hand angesehen`);
-  console.log(`Unterwegs in ${ORTE.map(({ name, ws }) => `${name} (${ws.length})`).join(', ')}: am engsten ${eng[0].toFixed(2)} m (${eng[1]}), höchstens ${schnell.toFixed(2)}-mal so schnell wie im Schritt, Hände höchstens ${(haende * 100).toFixed(0)} cm auseinander (${paare}-mal angesehen), Pfoten von ${pfoten.length} Hunden rutschen über ${((100 * pfoten.reduce((a, b) => a + b, 0)) / pfoten.length).toFixed(1)} % des Wegs`);
+  console.log(`Unterwegs in ${unterwegs.map(({ name, ws }) => `${name} (${ws.length})`).join(', ')}: am engsten ${eng[0].toFixed(2)} m (${eng[1]}), höchstens ${schnell.toFixed(2)}-mal so schnell wie im Schritt, Hände höchstens ${(haende * 100).toFixed(0)} cm auseinander (${paare}-mal angesehen), Pfoten von ${pfoten.length} Hunden rutschen über ${((100 * pfoten.reduce((a, b) => a + b, 0)) / pfoten.length).toFixed(1)} % des Wegs`);
 }
 
 // --- 3. Nichts ruckt, 4. Der Wagen kommt --------------------------------------------------------------------------------
