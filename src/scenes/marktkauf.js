@@ -50,7 +50,7 @@ export const MK_SHOTS = {
   laden: { pos: [1.75, 1.5, 8.4], look: [-0.7, 2.5, 0.6], fov: 48, quer: 42, hin: [-0.3, 0.05, -0.6] },
   seite: { pos: [-2.4, 1.7, 5.6], look: [0.35, 1.45, 0.6], fov: 48, quer: 42, hin: [0.25, 0, -0.45] },
   adam: { pos: [0.12, 1.66, 0.38], look: [0, 1.38, 1.62], fov: 44, quer: 42, hin: [-0.05, 0, 0.12] },
-  auswahl: { pos: [0.05, 1.94, 0.18], look: [0, 1.33, 1.3], fov: 53, quer: 44, hin: [-0.03, -0.02, 0.05], breiter: 48 },
+  auswahl: { pos: [0.05, 1.94, 0.18], look: [0, 1.33, 1.3], fov: 58, quer: 56, hin: [-0.03, -0.02, 0.05], breiter: 48 },
   // (auf dem Handy bleibt neben dem Menü nur ein schmales Feld, engesFeld: Von weiter hinten passen Augen und Waren hinein. Die
   // Kamera steht dann seitlich hinter dem am Stand, wie bei gegen)
   auswahlEng: { pos: [0.78, 1.95, -0.58], look: [0, 1.33, 1.35], fov: 60, quer: 40, hin: [0, 0, 0.06], breiter: 30 },
@@ -86,12 +86,12 @@ export const MK_TUETE = { raus: 0.6, fall: 0.2, z: 0.44 };
 /**
  * Die Waren zur Wahl liegen vor Mini Adam nebeneinander auf dem Tresen, hinter dem Kartenleser: hinten – bis dorthin (z) reichen
  * sie im Laden und (markt) an der Hütte, dann kommt, was dort schon steht, von und bis – so weit links und rechts (x) dürfen sie
- * liegen, wo auch ein Kessel oder eine Pfanne daneben steht, luecke: so weit liegen sie auseinander.
+ * liegen, wo auch ein Kessel oder eine Pfanne daneben steht, luecke: Abstand der Ränder, mitte: Mindestabstand der Mitten.
  * neben: Liegt ihre Mitte dann neben ihm, geht die Kamera um diesen Teil mit. blick: So viele Sekunden
  * sieht er jede an, solange noch nichts markiert ist. hoch und gross: So hoch hüpft eine markierte in sprung Sekunden, und um so
  * viel wächst sie.
  */
-export const MK_AUSLAGE = { hinten: 1.07, markt: 0.95, von: { xmasGluehwein: -0.66 }, bis: { xmasMandeln: 0.6 }, luecke: 0.045, neben: 0.87, blick: 0.9, hoch: 0.07, sprung: 0.38, gross: 0.12 };
+export const MK_AUSLAGE = { hinten: 1.07, markt: 0.95, von: { xmasGluehwein: -0.66 }, bis: { xmasMandeln: 0.6 }, luecke: 0.045, mitte: 0.2, neben: 0.87, blick: 0.9, hoch: 0.07, sprung: 0.38, gross: 0.12 };
 /** Die Totale dreht sich bis zu so viele Grad nach links, wenn dann der geparkte Wagen mit rand Grad Abstand im Bild ist. */
 export const MK_WAGEN = { grad: 16, rand: 9 };
 
@@ -99,9 +99,9 @@ export const MK_WAGEN = { grad: 16, rand: 9 };
 // seit wann, wirt: wo hinter dem Tresen jemand steht (x), mensch: wer das ist (kit/leben.js), miene: für welchen Augenblick die
 // Miene schon gesetzt ist, erste: ihre erste Einstellung, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, karte, leser, licht: bei der
 // ersten Szene gebaut, ding: das Mitbringsel dieser Szene (ab dem Schnitt, waren; mit Menü ab der Entscheidung, nimm), inhalt: was in ihm steckt (Scambetrugstüte), auslage: die
-// Waren zur Wahl auf dem Tresen ({ ding, x, y, z, seit }), versatz: so weit liegt ihre Mitte neben ihm, da: Sind die Waren gebaut? sp: −1, wenn Mini Adam
+// Waren zur Wahl auf dem Tresen ({ ding, x, y, z, seit }), versatz: so weit liegt ihre Mitte neben ihm, tiefe: Zuschlag für tiefe Waren von 0 bis 1, da: Sind die Waren gebaut? sp: −1, wenn Mini Adam
 // zurückgespiegelt ist (Linksverkehr)
-export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, da: false, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
+export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, da: false, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
 const L = new THREE.Vector3();
 const P = new THREE.Vector3();
 const INV = new THREE.Matrix4();
@@ -198,23 +198,28 @@ function waren(r) {
   const R = r.run;
   r.da = true;
   if (R.szene) return nimm(r, buildMitbringsel(R.szene.ding));
-  const { luecke } = MK_AUSLAGE;
+  const { luecke, mitte } = MK_AUSLAGE;
   const hinten = R.laden === MARKT ? MK_AUSLAGE.markt : MK_AUSLAGE.hinten;
   r.auslage = R.wahl.dinge.map(({ ding: name }) => {
     const ding = buildMitbringsel(name);
     const box = BOX.setFromObject(ding);
     const [b, t] = [box.max.x - box.min.x, box.max.z - box.min.z];
     // (mit der Vorderseite zur Kamera im Laden)
-    return { ding, b, mx: (box.min.x + box.max.x) / 2, x: 0, y: MK_STAND.tresen - box.min.y, z: hinten - t / 2 + (box.min.z + box.max.z) / 2, seit: null };
+    return { ding, b, t, mx: (box.min.x + box.max.x) / 2, x: 0, y: MK_STAND.tresen - box.min.y, z: hinten - t / 2 + (box.min.z + box.max.z) / 2, seit: null };
   });
+  // Tiefe Schalen reichen weiter in Richtung Kamera, besonders wenn sie sich drehen. Zwischen 8 und 14 cm gibt die Kamera nach.
+  r.tiefe = R.laden === MARKT ? smoothstep(0.08, 0.14, Math.max(...r.auslage.map((a) => a.t))) : 0;
   // Was im Menü oben steht, liegt im Bild links. Von innen gesehen ist das +x, im Linksverkehr zeigt das Bild alles gespiegelt.
-  let rand = (r.auslage.reduce((summe, a) => summe + a.b, 0) + luecke * (r.auslage.length - 1)) / 2;
+  // Schmale Waren brauchen mehr Platz dazwischen, sonst fallen sie im Bild zusammen.
+  const abstand = r.auslage.map((a, i, alle) => i ? Math.max(luecke, mitte - (alle[i - 1].b + a.b) / 2) : 0);
+  let rand = r.auslage.reduce((summe, a, i) => summe + a.b + abstand[i], 0) / 2;
   const { x } = r.adam.root.position;
   const huette = R.huette.name.replace('Warm', '');
   r.versatz = Math.max(MK_AUSLAGE.von[huette] + rand || -9, Math.min(MK_AUSLAGE.bis[huette] - rand || 9, x)) - x;
-  for (const a of r.auslage) {
+  for (const [i, a] of r.auslage.entries()) {
+    rand -= abstand[i];
     a.x = x + r.versatz + r.sp * (rand - a.b / 2 + a.mx);
-    rand -= a.b + luecke;
+    rand -= a.b;
     r.rahmen.add(a.ding);
   }
 }
@@ -290,7 +295,7 @@ export function mkStop() {
   if (r.karte) r.karte.visible = false;
   if (r.licht) r.licht.material.color.setHex(0xffad37);
   for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = null;
-  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, da: false, sp: 1 });
+  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, da: false, sp: 1 });
   m.tesla.adam.root.visible = true;
 }
 
@@ -360,8 +365,11 @@ function kamera(name, dauer) {
     ort(m.camera.position, neben + s.pos[0] + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] - (stand ? standNah(x, r.wirt) : 0) + heran);
     m.camera.lookAt(ort(L, stand ? r.wirt - x : neben + s.look[0] * quer, s.look[1], s.look[2]));
   }
-  if (waehlt) insFreie(s.fov, s.quer + s.breiter * Math.abs(r.versatz));
-  else m.camera.rotateX((1 - quer) * (s.neigung ?? 0.13));
+  if (waehlt) {
+    // Beim Heranfahren brauchen die Schokobananen am rechten Ende des Tresens bis zu vier Grad mehr Platz.
+    const drehung = s === MK_SHOTS.auswahl && r.run.laden === MARKT ? 4 * smoothstep(0.16, 1, k) : 0;
+    insFreie(s.fov + (s === MK_SHOTS.auswahl ? 3 * r.tiefe : 0), s.quer + s.breiter * Math.abs(r.versatz) + drehung, r.tiefe);
+  } else m.camera.rotateX((1 - quer) * (s.neigung ?? 0.13));
   // nachts leuchtet die Lampe aus dem Wagen (main.js cabinLight): vom Tresen her, beim Zeigen von vorn
   const l = MK_LICHT[name] || MK_LICHT.tresen;
   ort(m.tesla.cabinLight.userData.woanders, ...l.von);

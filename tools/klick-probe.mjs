@@ -481,7 +481,7 @@ async function mitbringselAmHandy() {
  */
 async function menueAmHandy() {
   const schlecht = [];
-  for (const [width, height] of [[667, 325], [844, 340], [360, 560], [375, 553]]) {
+  for (const [width, height] of [[667, 325], [844, 340], [320, 568], [360, 560], [375, 553], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await ruhe();
     const lage = await page.evaluate(() => {
@@ -490,7 +490,7 @@ async function menueAmHandy() {
       const sec = __MA.trip.section;
       const { angebot } = M;
       const { rnd } = M.wahl;
-      g.money = 1000;
+      g.money = 208871.29; // Ein längerer Betrag schob „Guthaben“ unter den Chat.
       const lang = M.angebot(sec).sort((a, b) => (b.name ?? b.t).length - (a.name ?? a.t).length).slice(0, 3);
       M.angebot = () => lang;
       M.wahl.rnd = () => 0.1; // (drei Waren, nicht zwei, auch wenn dieselben schon davor dran waren)
@@ -508,6 +508,14 @@ async function menueAmHandy() {
       const R = (e) => e.getBoundingClientRect();
       const T = R(tafel);
       const aus = [];
+      const navi = R(document.querySelector('.navi-line'));
+      const kurz = innerHeight >= innerWidth && innerHeight <= 700;
+      const info = R(document.querySelector('.hud-info'));
+      const label = R(document.querySelector('.money-slot .stat-label'));
+      if (!label.width || label.right > info.right + 1) aus.push('„Guthaben“ ragt aus dem Infofeld');
+      if (kurz && innerWidth <= 480 && info.bottom > 175) aus.push('Das Infofeld ragt bis vor die Augen');
+      if (kurz && navi.height) aus.push('Das Navi liegt vor dem Tresen');
+      if (innerHeight > 700 && !navi.height) aus.push('Das Navi fehlt auf dem großen Handy');
       if (!T.width || T.left < 0 || T.top < 0 || T.right > innerWidth || T.bottom > innerHeight) aus.push(`das Menü ragt aus dem Bild (${[T.left, T.top, T.right, T.bottom].map(Math.round)})`);
       const zeilen = [...tafel.querySelectorAll('.kauf-ware')].filter((e) => !e.hidden);
       if (zeilen.length !== 3) aus.push(`${zeilen.length} Waren`);
@@ -536,9 +544,11 @@ async function menueAmHandy() {
       g.world.release();
       g.markt.done = new WeakSet();
       __MA.step(0.1, 1 / 30, false);
+      da.push(document.querySelector('.navi-line').offsetHeight);
       return da;
     });
     if (genommen[0] !== 'wahl' || !genommen[1]) lage.aus.push(`der Tipp auf die letzte Ware zählt nicht (${genommen})`);
+    if (!genommen[2]) lage.aus.push('Nach der Auswahl fehlt das Navi');
     if (lage.aus.length) schlecht.push(`${width} × ${height}: ${lage.aus.join(', ')}`);
   }
   pruefe(!schlecht.length, `Handy: Menü beim Mitleidskauf: ${schlecht.join(' · ')}`);
@@ -555,7 +565,8 @@ async function menueAmHandy() {
  */
 async function szenenAmHandy() {
   schritt = 'Handy hochkant: Losfahren (Szenen)';
-  await oeffne({ viewport: { width: 375, height: 553 }, hasTouch: true, isMobile: true });
+  const handy = { width: 375, height: 553 };
+  await oeffne({ viewport: handy, hasTouch: true, isMobile: true });
   await page.evaluate(() => (__MA.xxl.world.towns.marktzeit = 'winter'));
   await page.evaluate(AUTOMAT_SCHAU);
   await page.tap('.screen-title [data-action="start"]');
@@ -698,10 +709,10 @@ async function szenenAmHandy() {
     await page.setViewportSize({ width, height });
     await ruhe();
     for (const nr of await page.evaluate(() => window.__kgFragen)) {
-      const aus = await page.evaluate((nr) => {
+      const aus = await page.evaluate(async (nr) => {
         const g = __MA.game;
         const kg = g.kaugummi;
-        g.money = Math.max(g.money, 50);
+        g.money = 208871.29; // Das Guthaben braucht eine zweite Zeile, die Wette trotzdem Platz über den Augen.
         kg.done = new kg.done.constructor();
         kg.probe = nr;
         if (!kg.press()) return ['die Runde beginnt nicht'];
@@ -710,6 +721,10 @@ async function szenenAmHandy() {
         for (let i = 0; i < 60 && kg.run && kg.run.phase !== 'ein'; i++) {
           __MA.step(0.5, 1 / 30, false);
           const phase = kg.run?.phase;
+          // Die Spielschleife steht. Beim Öffnen der Tafel ändert sich die Höhe des Infofelds.
+          // Wie im Spiel den ResizeObserver vor dem Messen laufen lassen, sonst hat der Hinweis
+          // die Position aus der Fahrt vor dem ersten Tipp.
+          if (phase === 'angebot' && !gesehen.angebot) await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
           const schau = window.__kpAutomat();
           if (!schau || !(phase in gesehen)) continue;
           gesehen[phase]++;
@@ -742,7 +757,7 @@ async function szenenAmHandy() {
   }
   pruefe(!schlecht.length, `Handy: Am Kaugummiautomaten passt nicht alles ins Bild (${schlecht.join(' · ')})`);
   await page.evaluate(() => document.documentElement.style.removeProperty('--font'));
-  await page.setViewportSize({ width: 375, height: 553 });
+  await page.setViewportSize(handy);
 
   schritt = 'Handy hochkant: Weihnachtsmarkt';
   const bucht = await page.evaluate(() => {
@@ -769,6 +784,10 @@ async function szenenAmHandy() {
   pruefe(bucht && !bucht.on && bucht.taste === 'Einparken', `Handy: kein Einparken in Frankfurt (${JSON.stringify(bucht)})`);
   await mitbringselAmHandy();
   await menueAmHandy();
+  // Die beiden Proben wechseln die Fenstergröße. Für den Vergleich mit der Taste
+  // am Automaten wieder dasselbe Handy nehmen, unabhängig von der letzten Größe.
+  await page.setViewportSize(handy);
+  await ruhe();
   const park = await taste('einparken');
   pruefe(park.x === kg.x && park.y === kg.y, 'Handy: Die Aktionstaste springt beim Wechsel zum Weihnachtsmarkt');
   await page.touchscreen.tap(kg.x, kg.y);

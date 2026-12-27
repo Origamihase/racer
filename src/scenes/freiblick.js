@@ -15,13 +15,35 @@ export function engesFeld() {
 /**
  * Nach camera.lookAt: den Bildwinkel fov (Grad hoch) und quer (so viele Grad mindestens breit) stellen und die Kamera so drehen,
  * dass ihr Ziel in der Mitte der freien Fläche neben der Tafel liegt (sicht.js tafelFrei). quer gilt darum für diese Fläche: Sie
- * ist schmaler als das Fenster.
+ * ist schmaler als das Fenster. Am Tresen gibt tiefe (0 bis 1) den Platzbedarf der längsten Ware an.
+ * Beim Kaugummiautomaten (null) bleibt der Ausschnitt unverändert.
  */
-export function insFreie(fov, quer) {
+export function insFreie(fov, quer, tiefe = null) {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const F = tafelFrei(W, H);
   const { camera } = m;
+  if (tiefe !== null && portrait(W, H)) {
+    const anteil = (F.bottom - F.top) / H;
+    // Auf kurzen Handys ist das Navi ausgeblendet. Der Blick rückt bis zu dreizehn Pixel höher.
+    const kurz = 1 - THREE.MathUtils.smoothstep(H, 570, 700);
+    // Bei fast quadratischen Fenstern bleibt über der Tafel sehr wenig Höhe. Auf sehr langen Handys beschränkt die Breite den Platz.
+    let zurueck = Math.max(0, (545 - H) / 180, H / W - 2.165);
+    F.top -= 26 * kurz;
+    if (W <= 480) {
+      fov = Math.max(fov, Math.min(78, 76 + (2 + 5 * tiefe) * kurz));
+      // Auf 320 px Breite braucht die erste Ware Platz neben Pause. Für tiefe Schalen gilt das bis knapp 390 px.
+      const eng = 1 - THREE.MathUtils.smoothstep(W, 320, 375);
+      F.left += 16 * eng + 14 * tiefe * (1 - THREE.MathUtils.smoothstep(W, 375, 390));
+      zurueck = Math.max(zurueck, 0.05 * kurz + eng * (0.28 - 0.21 * kurz));
+    } else {
+      // Auf Tablets reicht die Tafel weit ins Bild, selbst wenn Mini Adam viel Platz über dem Kopf hat.
+      zurueck += 0.15 * kurz;
+      fov = Math.max(fov + 3 * tiefe, 2 * RAD2DEG * Math.atan((0.23 + 0.025 * tiefe) / Math.max(0.23, anteil)));
+    }
+    // Geht sie noch weiter zurück, ragt in Innsbruck ein Teil der Hütte vor die Lose.
+    camera.translateZ(Math.min(0.28, zurueck));
+  }
   m.setFov(fov, 2 * RAD2DEG * Math.atan((Math.tan(quer / 2 / RAD2DEG) * W) / (F.right - F.left)));
   // Bildpunkte je Tangens-Einheit
   const S = H / 2 / Math.tan(camera.fov / 2 / RAD2DEG);

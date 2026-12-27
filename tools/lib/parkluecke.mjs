@@ -22,7 +22,7 @@ const { VOICES } = await import('../../src/data.js');
 const { estimateSpeech, Speech } = await import('../../src/speech.js');
 const { ausfuehren, aktion } = await import('../../src/game/aktion.js');
 const { WAHL, waehle } = await import('../../src/game/kaufwahl.js');
-const { tafelFrei } = await import('../../src/ui/sicht.js');
+const { tafelFrei, tafelMasse } = await import('../../src/ui/sicht.js');
 const { PROFILES } = await import('../../src/game/trip.js');
 const { PerspectiveCamera, Group, Vector3, Matrix4, Box3 } = await import('three');
 const { setSceneContext } = await import('../../src/scenes/context.js');
@@ -362,7 +362,9 @@ const kontext = {
   simT: 0, worldT: 0, drone: { init: true }, fxState: { fade: 0 }, audio: { kgAussteigen: () => ton.push('aus'), kgEinsteigen: () => ton.push('ein') }, cockpit: { placeCamera() {} }, placeDrone() {}, game: null, xxl: null,
 };
 setSceneContext(kontext);
-const FENSTER = [['im Fenster', 1920, 1080], ['auf dem Handy', 390, 844], ['auf dem Handy quer', 844, 390]];
+const FENSTER = [['im Fenster', 1920, 1080], ['ab 1280', 1280, 720], ['ab 1366', 1366, 768], ['auf dem Handy', 390, 844], ['auf dem Handy quer', 844, 390]];
+const RICHTUNGEN = Array.from({ length: 32 }, (_, i) => [Math.cos(i * Math.PI / 16), Math.sin(i * Math.PI / 16)]);
+const AM_TRESEN = [...FENSTER, ['klein hochkant', 320, 568], ['kurz hochkant', 375, 553], ['kleines Tablet', 481, 553], ['langes Handy', 390, 920], ['Tablet', 768, 1024], ['hohes Tablet', 820, 1180], ['mittel hochkant', 375, 812], ['schmal hochkant', 320, 750], ['Notebook', 1600, 900]];
 const BODEN = /^(pavement|plaza|lawn)/;
 const v = new Vector3();
 /** Wer an der ersten Hütte oder im Laden verkauft (plan.items). */
@@ -374,17 +376,18 @@ const wirtIn = (plan) => {
  * Beginnt die Szene in der Bucht von sec (Wagen bei s), mit dem Einkauf was (inhalt: in der Scambetrugstüte) und den Menschen
  * leben (kit/leben.js).
  */
-export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = null, breit = false } = {}) {
+export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = null, auswahl = null } = {}) {
   const S = spiel([sec], () => plan);
   const M = S.g.markt;
   S.trip.s = s;
   S.g.player.x = 9;
   if (was) M.angebot = () => [was];
-  if (breit) {
-    // (die drei breitesten Waren, die es hier gibt: Kommen sie frei ins Bild, dann auch alle anderen)
+  if (auswahl) {
+    // Große Waren reichen bis ans Menü. Kleine liegen leicht zu eng nebeneinander.
     const [angebot, szenen] = [M.angebot.bind(M), M.laden(sec) === MARKT ? MARKT_SZENE : LADEN_SZENE];
     const breite = (e) => MASS[szenen[e.t].ding][1];
-    M.angebot = (q) => angebot(q).sort((a, b) => breite(b) - breite(a)).slice(0, 3);
+    const richtung = auswahl === 'breit' ? 1 : -1;
+    M.angebot = (q) => angebot(q).sort((a, b) => richtung * (breite(b) - breite(a))).slice(0, 3);
     M.wahl.rnd = () => 0.1;
   }
   if (inhalt) M.tuete.drin = () => inhalt;
@@ -427,7 +430,7 @@ const eckenVon = (o) => {
   const heim = new Matrix4().copy(o.matrixWorld).invert();
   o.traverse((q) => {
     if (!q.geometry) return;
-    q.geometry.computeBoundingBox();
+    if (!q.geometry.boundingBox) q.geometry.computeBoundingBox();
     box.union(q.geometry.boundingBox.clone().applyMatrix4(new Matrix4().multiplyMatrices(heim, q.matrixWorld)));
   });
   return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(o.matrixWorld));
@@ -452,8 +455,14 @@ const vorbei = (p) => {
   return Math.abs((Math.atan2(Math.sin(d), Math.cos(d)) * 180) / Math.PI);
 };
 const HUETTEN = new Map();
-/** Dreiecke der Hütte h, um ihren Ursprung. */
-const huetteVon = (h) => HUETTEN.get(h.name) ?? HUETTEN.set(h.name, flaechen(city.street.geo(h.name))).get(h.name);
+/** Dreiecke der Hütte h und ihre Hüllen für die vielen Sichtlinien beim Aussuchen. */
+function huetteVon(h) {
+  if (!HUETTEN.has(h.name)) {
+    const teile = flaechen(city.street.geo(h.name)).map(({ p }) => ({ p, box: new Box3().setFromPoints(p.map((q) => new Vector3(...q))) }));
+    HUETTEN.set(h.name, teile);
+  }
+  return HUETTEN.get(h.name);
+}
 /** Grundfläche der Fangruppe, die bei p steht. */
 const fanBox = (p) => {
   const [x0, x1, z0, z1] = city.fanExt();
@@ -474,8 +483,9 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
   const wirt = wirtIn(plan);
   // (das Schild hängt über den Dächern)
   const steht = plan.items.filter((it) => it !== wirt && !BODEN.test(it.name) && !it.name.startsWith('xmasSchild') && !(it.x === huette.x && it.z === huette.z) && it.fp.h > STREET.top + 0.3);
-  for (const s of plaetze) {
-    const { S, M, gruppe, bild } = beginne(ok, sec, plan, s, { breit: true });
+  for (const s of plaetze) for (const auswahl of ['breit', 'schmal', null]) {
+    const { S, M, gruppe, bild } = beginne(ok, sec, plan, s, { auswahl });
+    const fall = auswahl ?? 'ausgelost';
     const zumWirt = new Vector3(wirt.x, STREET.top + 0.13 + 1.42, wirt.z).applyMatrix4(gruppe.matrixWorld);
     const verkauft = gruppe.leben.userData.leute[1];
     /** Steht zwischen der Kamera (auge, Ort) und p (Welt) etwas im Weg? */
@@ -484,8 +494,8 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
       const fans = gruppe.fans?.visible && segHitsBox(auge.x, auge.z, z.x, z.z, fanBox(gruppe.fans.position), 0.05) ? ['Fangruppe'] : [];
       return fans.concat(steht.filter((it) => it.fp.h > Math.min(auge.y, z.y) && segHitsBox(auge.x, auge.z, z.x, z.z, it.fp.thin ?? it.fp, 0.05)).map((it) => it.name));
     };
-    const zeige = (name, treffer) => {
-      for (const [wo, B, H] of FENSTER) {
+    const zeige = (name, treffer, fenster = FENSTER) => {
+      for (const [wo, B, H] of fenster) {
         globalThis.window = { innerWidth: B, innerHeight: H };
         const { inside, auge } = bild();
         const im = steht.filter((it) => it.fp.h > auge.y && Math.hypot(it.x - auge.x, it.z - auge.z) < 0.45).map((it) => it.name);
@@ -494,7 +504,7 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
       }
     };
     S.step(KAUF.aus - 0.3);
-    zeige('Totale', (wo, auge) => {
+    if (auswahl === 'breit') zeige('Totale', (wo, auge) => {
       const [a, f] = [imBild(kopf()), imBild(mkRun.kiste.getWorldPosition(new Vector3()))];
       ok(a && f && Math.max(...[a, f].flat().map(Math.abs)) < 0.85 && !davor(auge, kopf()).length, `${ort}, Totale ${wo}: Mini Adam bei ${a}, die Kiste bei ${f}, davor ${davor(auge, kopf())}`);
     });
@@ -517,7 +527,11 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
     const ware = (auge, p) => {
       const von = [auge.x - huette.x, auge.y - STREET.top, auge.z - huette.z];
       const r = p.clone().sub(camera.position);
-      return strahl(huetteVon(huette), von, r.clone().normalize().toArray()) < r.length();
+      // Nur Dreiecke, deren Hülle bis zur Sichtlinie reichen kann, brauchen den genauen Schnitt.
+      const start = new Vector3(...von);
+      const weg = new Box3().setFromPoints([start, start.clone().add(r)]).expandByScalar(1e-6);
+      const nah = huetteVon(huette).filter((t) => weg.intersectsBox(t.box));
+      return strahl(nah, von, r.clone().normalize().toArray()) < r.length();
     };
     if (M.run.wahl) {
       // Das Menü steht am Rand. Daneben, in der Mitte dessen, was es frei lässt: Mini Adams Augen und jede Ware zur Wahl, davor
@@ -530,29 +544,67 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
         const frei = (p, rand = 0) => p && p[0] > x0 - rand && p[0] < x1 + rand && p[1] > y0 - rand && p[1] < y1 + rand;
         const mitte = (o) => new Box3().setFromObject(o).getCenter(new Vector3());
         const orte = mkRun.auslage.map((q) => imBild(mitte(q.ding)));
-        ok(gesicht().slice(0, 2).every((p) => frei(imBild(p))) && !davor(auge, kopf()).length && !gesicht().some((p) => ware(auge, p)), `${ort}, er sucht aus ${wo}: Seine Augen liegen bei ${gesicht().slice(0, 2).map(imBild)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}, davor ${davor(auge, kopf())}`);
+        ok(gesicht().slice(0, 2).every((p) => frei(imBild(p))) && !davor(auge, kopf()).length && !gesicht().some((p) => ware(auge, p)), `${ort}, er sucht aus ${wo} (${fall}): Seine Augen liegen bei ${gesicht().slice(0, 2).map(imBild)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}, davor ${davor(auge, kopf())}`);
         // (links endet das Info-Feld über ihnen, rechts reicht das Menü bis dorthin; die Ecken liegen etwas außerhalb der Ware)
-        const seiten = mkRun.auslage.flatMap((q) => eckenVon(q.ding).map((p) => imBild(p)[0]));
-        ok(orte.every((p) => frei(p, 0.06)) && Math.min(...seiten) > x0 - 0.15 && Math.max(...seiten) < x1 + 0.06 && orte.every((p, k) => !k || p[0] > orte[k - 1][0] + 0.05), `${ort}, er sucht aus ${wo}: Die Waren liegen bei ${orte.map((p) => p?.map((q) => q.toFixed(2)))}, von ${Math.min(...seiten).toFixed(2)} bis ${Math.max(...seiten).toFixed(2)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}`);
+        const ecken = mkRun.auslage.map((q) => eckenVon(q.ding).map(imBild));
+        const seiten = ecken.flat().map((p) => p[0]);
+        const tafel = tafelMasse(B, H);
+        // Auch am Ende der Kamerafahrt und beim Drehen der markierten Ware darf nichts ins Menü oder aus dem Bild ragen.
+        // Bei schrägen Dingen (Schokobananen, Schild) reichen die Ecken der Hülle weiter. Nur dann jeden Punkt messen.
+        const passt = (punkte) => {
+          if (tafel.platz !== 'streifen') return punkte.every(([u, v]) => (1 + u) * B / 2 < tafel.left && v > -1);
+          const radius = B <= 480 ? 22 : 27;
+          const links = B <= 480 ? 12 : 18;
+          const x = links + radius;
+          const y = tafel.top - 8 - radius;
+          if (!punkte.every(([, v]) => (1 - v) * H / 2 < tafel.top)) return false;
+          // Pause ist rund. Trennt eine Tangente alle Punkte von ihr, bleiben auch die Dreiecke frei.
+          return RICHTUNGEN.some(([dx, dy]) => punkte.every(([u, v]) => ((1 + u) * B / 2 - x) * dx + ((1 - v) * H / 2 - y) * dy > radius));
+        };
+        for (const [k, h] of ecken.entries()) {
+          let sichtbar = passt(h);
+          if (!sichtbar) {
+            const punkt = new Vector3();
+            const punkte = [];
+            mkRun.auslage[k].ding.traverseVisible((teil) => {
+              const pos = teil.geometry?.attributes.position;
+              if (!pos) return;
+              for (let j = 0; j < pos.count; j++) punkte.push(imBild(punkt.fromBufferAttribute(pos, j).applyMatrix4(teil.matrixWorld)));
+            });
+            sichtbar = passt(punkte);
+          }
+          ok(sichtbar, `${ort}, er sucht aus ${wo} (${fall}): „${w.dinge[k].name}“ ragt über den freien Rand`);
+        }
+        ok(orte.every((p) => frei(p, 0.06)) && Math.min(...seiten) > x0 - 0.15 && Math.max(...seiten) < x1 + 0.06 && orte.every((p, k) => !k || p[0] > orte[k - 1][0] + 0.05), `${ort}, er sucht aus ${wo} (${fall}): Die Waren liegen bei ${orte.map((p) => p?.map((q) => q.toFixed(2)))}, von ${Math.min(...seiten).toFixed(2)} bis ${Math.max(...seiten).toFixed(2)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}`);
         const verdeckt = mkRun.auslage.findIndex((q) => ware(auge, mitte(q.ding)));
-        ok(verdeckt < 0, `${ort}, er sucht aus ${wo}: Vor „${w.dinge[verdeckt]?.name}“ liegt etwas von der Hütte`);
+        ok(verdeckt < 0, `${ort}, er sucht aus ${wo} (${fall}): Vor „${w.dinge[verdeckt]?.name}“ liegt etwas von der Hütte`);
       };
       for (let k = 0; k < 40 && !M.tafel(); k++) S.step(0.05);
       ok(M.run.phase === 'wahl' && !M.run.what, `${ort}: Am Tresen kommt kein Menü (${M.run.phase})`);
-      zeige('Das erste Bild mit Menü', imFreien);
+      zeige('Das erste Bild mit Menü', imFreien, AM_TRESEN);
       ok(mkRun.auslage.length === w.dinge.length, `${ort}: Am Tresen liegen ${mkRun.auslage.length} von ${w.dinge.length} Waren`);
+      const mitten = mkRun.auslage.map((a) => a.x - mkRun.sp * a.mx);
+      ok(mitten.every((x, i) => !i || Math.abs(x - mitten[i - 1]) >= 0.2 - 1e-8), `${ort}: Die Waren liegen zu eng bei ${mitten}`);
       for (const [i, a] of mkRun.auslage.entries()) {
         Object.assign(w, { zeiger: i, fest: false });
-        for (let k = 0; k < 24; k++) {
+        // Kurz vor den beiden Umkehrpunkten der Drehung, nach 1,15 und 2,6 s mit derselben Markierung.
+        for (let k = 0; k < 53; k++) {
           S.step(0.05);
+          if (k === 23) zeige('Die Auswahl', imFreien, AM_TRESEN);
           bild();
         }
-        zeige('Die Auswahl', imFreien);
+        zeige('Die Auswahl am Ende', imFreien, AM_TRESEN);
         ok(vorbei(a.ding.getWorldPosition(new Vector3())) < 4, `${ort}, er sucht aus: Sein Blick geht ${vorbei(a.ding.getWorldPosition(new Vector3())).toFixed(0)}° an „${w.dinge[i].name}“ vorbei`);
         const huelle = new Box3().setFromObject(a.ding);
         ok(Math.abs(huelle.min.y - STREET.top - MK_STAND.tresen) < 0.004, `${ort}: „${w.dinge[i].name}“ steht ${(huelle.min.y - STREET.top - MK_STAND.tresen).toFixed(3)} m über dem Tresen`);
       }
       entschieden(M);
+    }
+    // Die übrigen Einstellungen wie bisher einmal pro Parkplatz mit der breitesten Auswahl.
+    if (auswahl !== 'breit') {
+      M.finish();
+      mkTick();
+      continue;
     }
     // Mini Adam spricht zu den Zuschauern: in die Kamera, sie steht zwischen ihm und den Leuten am Stand
     M.phase('rede');
