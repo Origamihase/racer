@@ -179,7 +179,24 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
       assert.ok(Number.isFinite(wand) && dach < wand - 0.05, bau + ' ohne Dachüberstand am Giebel bei x = ' + x);
     }
   }
+  if (name === 'freiburgerMuenster') {
+    // Von unten zwischen den Kanten des Turms und des etwas breiteren Helms.
+    // Ohne Abschluss trifft der Strahl erst weit oben die Dachschräge.
+    const unten = t.filter(({ n }) => n[1] < -0.9999);
+    const r = 2.95 * Math.cos(Math.PI / 8);
+    for (const s of [-1, 1]) for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4;
+      const o = [(s * 13.5 + r * Math.sin(a)) * 0.85, 47.9 * 0.85, (-80.5 + r * Math.cos(a)) * 0.85];
+      assert.ok(strahl(unten, o, [0, 1, 0]) < 0.09, bau + ' offen unter Turmhelm ' + s + ' an Seite ' + k);
+    }
+  }
   if (name === 'magdeburgerDom') {
+    // Knapp vor der Wand muss der seitliche Strahl die Schmalseite des
+    // Steinbands treffen. In der Ferne bleibt nur die aufgemalte Linie.
+    if (!fern) for (const s of [-1, 1]) for (const y of [12.35, 31.35]) {
+      const o = [s * 4.95 * 0.85, y * 0.85, -0.99 * 0.85];
+      assert.ok(strahl(t, o, [-s, 0, 0]) < 0.05, bau + ' mit abgesetztem Steinband auf Höhe ' + y);
+    }
     // In der geraden Chorwand zwischen Querhaus und Rundung fehlte rechts das
     // Fenster. Neben der mittleren Sprosse muss auf beiden Seiten Glas liegen.
     for (const s of [-1, 1]) {

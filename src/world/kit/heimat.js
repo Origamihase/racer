@@ -573,8 +573,10 @@ export function registerHeimat(T) {
         F.box(hx, 0, hz, 5.2, 40, 5.2, C.stone, { g: [0.86, 1.04] });
         for (const y of [14, 28, 38.6]) F.box(hx, y, hz, 5.7, 0.55, 5.7, C.light);
         b.at(hx, 0, hz + 2.6, 0, () => b.sides(5.2, 5.2, () => lancet(b, 0, 30, 1.8, 6.8, C.pane), 'frl'));
-        prism(F, ngon(8, 2.9, Math.PI / 8, 0, 0, hx, hz), 40, 48, C.light);
-        spire(F, ngon(8, 3.0, Math.PI / 8, 0, 0, hx, hz), 48, 62, C.stone, { ax: hx, az: hz, g: [0.9, 1.06] });
+        // Der Helm steht etwas über. Die gemeinsame Abschlussfläche sitzt
+        // am größeren Achteck, damit seine Unterseite bis zur Kante reicht.
+        prism(F, ngon(8, 2.9, Math.PI / 8, 0, 0, hx, hz), 40, 48, C.light, { top: false });
+        spire(F, ngon(8, 3.0, Math.PI / 8, 0, 0, hx, hz), 48, 62, C.stone, { ax: hx, az: hz, bottom: true, g: [0.9, 1.06] });
       }
     });
     return { w: 31.2, d: 99, h: 100.8 };
@@ -648,11 +650,15 @@ export function registerHeimat(T) {
       // Westfront zwischen den Türmen
       F.box(0, 0, tz - 0.5, gap, 34, TW - 1, C.stone, { g: [0.84, 1.03] });
       F.extrude([[-gap / 2 - 0.2, 34], [gap / 2 + 0.2, 34], [0, 44]], tz - 0.2, tz + TW / 2 - 1, C.stone, { crease: 2 });
+      // Die Steinbänder beginnen direkt an der Wand. Die Scheiben und das
+      // Tor stehen davor, damit sie sich beim Zeichnen nicht überlagern.
+      b.at(0, 0, tz + TW / 2 - 1, 0, () => {
+        for (const y of [12, 31]) vorlage(b, 0, y, 9.8, 0.65, 0.37, C.light);
+      });
       b.at(0, 0, tz + TW / 2 - 0.98, 0, () => {
         G.extrude(arch(0, 4.6, 0.2, 9.5, near ? 10 : 6, true), 0.01, 0.02, C.gate, { caps: 'f', sides: false });
         F.extrude(arch(0, 6.2, 0, 10.6, near ? 10 : 6, true), 0, 0.5, C.light, { holes: [arch(0, 4.6, 0.2, 9.5, near ? 10 : 6, true)] });
         lancet(b, 0, 13, 5.8, 16, C.pane);
-        for (const y of [12, 31]) vorlage(b, 0, y, 9.8, 0.65, 0.35, C.light);
         if (near) {
           for (const x of [-1.4, 0, 1.4]) G.rect(x, 13, 0.08, 0.22, x ? 13 : 15, C.light);
         }
