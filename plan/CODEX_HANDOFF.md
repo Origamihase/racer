@@ -1,5 +1,28 @@
 # Übergabe für Claude Code
 
+## Lauf 42 · Beim Aussuchen am Tresen
+
+[Auftrag nach #521](https://github.com/Origamihase/racer/issues/305#issuecomment-8106512857), [Bildpaare aus Bochum und Miami](https://github.com/Origamihase/racer/tree/4d6d524016b8e910e8807afc8cb54ec12790f153/tresen) und [Durchsicht](https://github.com/Origamihase/racer/issues/305#issuecomment-8108325423).
+
+- Bei 1.280 × 720 fehlte ein Teil der Auslage. Auf kurzen Handys standen Navi und Pause vor Gesicht oder Ware. Die Kamera zeigt im Querformat einen größeren Ausschnitt. Hochkant berücksichtigt sie auch die Tiefe der Ware und geht höchstens 28 cm zurück. Weiter hinten gerät in Innsbruck die Hütte vor die Lose. Die Mitten schmaler Waren liegen jetzt mindestens 20 cm auseinander.
+- Auf kurzen Geräten mit der Tafel unten verschwindet das Navi während der Auswahl. Die Meldung bleibt. Die Kamera am Kaugummiautomaten bleibt unverändert. Bei einem langen Betrag bricht „Guthaben“ im Infofeld um. Auf 320 × 553 und 320 × 568 ragte es bei 208.871,29 € vorher in den Chat.
+- Beim Kaugummiautomaten drückte der neue Umbruch eine dreizeilige Wettmeldung im ersten Entwurf in 103 von 272 Ergebnisbildern vor Mini Adams Augen. Die kürzeren Abstände und die 14 Pixel großen Zahlen gelten auf schmalen Geräten bis 480 × 750 beim Automaten und beim Einkauf mit der Tafel unten. Im angehaltenen Spiel muss der Klicktest nach dem Öffnen das erste Bild mit der neuen Höhe abwarten. Sonst misst er noch die Position aus der Fahrt. Ohne manuelles Ausrichten durch den Test blieben bei 208.871,29 € alle 272 Bilder frei (17 Wetten in vier Größen mit jeweils vier Ergebnisbildern).
+- `marktkauf` und `platzladen-orte` prüfen an jedem Parkplatz die drei breitesten, die drei schmalsten und drei vom Spiel ausgeloste Waren in 14 Fenstergrößen. Sie prüfen das erste Bild, dann jede Markierung bei beiden Drehrichtungen. Der längere Marktprüfstand läuft in der Liste früher an. Die Liste enthält dieselben Prüfstände wie vorher.
+- Zusätzlich in 401.544 Ansichten über 78 Formate keinen Kontakt der Ware mit Tafel oder Pause gefunden. Bei 1.776 Vergleichen waren die Kameramatrizen in den unveränderten Ansichten und den freigegebenen Bildern gleich. In Chromium auf 17 Größen die richtige Ware angetippt und die Rückkehr des Navis geprüft. In Bochum kostete das Schild einmal 4,20 €, in Miami das Baumgetränk einmal 4,50 €. Den Umbruch auch in Firefox und WebKit mit wechselnden Beträgen und Gutschriften geprüft.
+- Beim ersten Lauf der Rüttel-Probe schlugen zwei einzelne Abschnitte von `jahreszeit` bei den Verschiebungen 5, 6 und 7 an. Im vollständigen Prüfstand waren sie grün. Jetzt beginnen die Vergleiche der fünf Einstellungen und der Hüttendächer jeweils mit einem frischen Ausgangszustand. Beide Abschnitte auch einzeln mit 4 bis 7 grün.
+- Build, Lint, 317 Regelprüfungen, 195 Prüfungen des CI-Ablaufs sowie neun betroffene und zehn weitere Prüfstände grün. Nach der Korrektur des Jahreszeitentests die Rüttel-Probe für alle neun wiederholt. Drei Runden und 9.175 weitere Läufe über 49 Abschnitte ohne Fehlalarm.
+
+### Prüffälle für die gemeinsame Liste
+
+Solange [#523](https://github.com/Origamihase/racer/pull/523) offen ist, stehen die Einträge hier. Zusammen mit denen aus Lauf 40 und 41 nach dem Merge in `tools/PRUEFEN.md` nachtragen.
+
+| Fehler | Ursache und Änderung | Prüfung |
+| --- | --- | --- |
+| Beim Aussuchen stehen Waren zu eng oder verschwinden hinter Tafel oder Pause | Neben dem Abstand der Ränder zählt der Abstand der Mitten. Die Kamera berücksichtigt die Tiefe der Ware und die freie Fläche über oder neben der Tafel. | `marktkauf` und `platzladen-orte` prüfen drei Auslagen pro Parkplatz in 14 Größen. Sie verfolgen die Waren beim Drehen bis zum Rand der runden Pausentaste und prüfen den Blick auf Mini Adams Augen. |
+| Auf kurzen Handys ragt „Guthaben“ in den Chat und das Navi verdeckt das Gesicht | Ein langer Betrag braucht eine eigene Zeile. Bei der niedrigen Ansicht mit dem Menü unten pausiert das Navi, bis die Auswahl beendet ist. | `klick-probe` öffnet mit 208.871,29 € die Tafel, misst das Infofeld, tippt eine Ware an und prüft, dass das Navi wieder sichtbar ist. |
+| Der neue Umbruch schiebt dreizeilige Wettmeldungen vor Mini Adams Augen | Auf dem kurzen Handy gelten die kompakten Abstände auch für den Kaugummiautomaten. | `klick-probe` stellt vor jeder Wette 208.871,29 € ein und prüft das Angebot, das Ziehen und das Ergebnis samt dreizeiliger Meldung mit der breiten Schrift. |
+| Nur bei Wiederholungen von `jahreszeit` unterscheiden sich die Zufallszahlen oder fehlen die Hütten in Lissabon | Der erste Wurf gehörte noch zum vorigen Durchlauf. Das Marktdatum war zurückgesetzt und der Zähler lief weiter. Jeweils die Vorbereitung und die ganze Prüfung in denselben Abschnitt gelegt. | Die beiden Abschnitte ab der Verschiebung 4 je viermal ausführen. In jeder Wiederholung müssen alle fünf Einstellungen denselben Wurf erhalten und an mindestens einem der 33 Orte nur bei einem der beiden Lose Schnee auf den Hütten liegen. |
+
 ## Lauf 41 · Ferne Geometrien in mehreren Bildern laden
 
 [Erste Messung](https://github.com/Origamihase/racer/issues/305#issuecomment-8088870560) und [Auftrag](https://github.com/Origamihase/racer/issues/305#issuecomment-8091389719).

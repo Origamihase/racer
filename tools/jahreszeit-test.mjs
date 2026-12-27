@@ -153,49 +153,52 @@ for (const k of [f, s, h, w]) {
 }
 console.log('Vier Fahrten über alle Straßen, Cockpit und Brunnenzustand am Ort.');
 
-stelleBreite(51);
-let wurf;
-for (const wahl of wahlen) {
-  const echt = wahl === 'datum';
-  for (const [fest, t] of [['ostern', +ostersonntag(2026)], ['mai', tag(5, 1)], ['advent', heiligabend], ['halloween', tag(10, 31)], ['ostern', tag(4, 25, 2028)]]) {
-    stelleTag(t, wahl);
-    assert.equal(istZeit(fest), echt, fest + ' ' + wahl);
-    assert.equal(istZeitAm(fest, t, wahl), echt);
-    assert.equal(FACTS.advent({ streamT: t, jahreszeit: wahl }), echt && fest === 'advent');
+// Jede Wiederholung vergleicht die fünf Einstellungen mit ihrem eigenen ersten Wurf.
+{
+  stelleBreite(51);
+  let wurf;
+  for (const wahl of wahlen) {
+    const echt = wahl === 'datum';
+    for (const [fest, t] of [['ostern', +ostersonntag(2026)], ['mai', tag(5, 1)], ['advent', heiligabend], ['halloween', tag(10, 31)], ['ostern', tag(4, 25, 2028)]]) {
+      stelleTag(t, wahl);
+      assert.equal(istZeit(fest), echt, fest + ' ' + wahl);
+      assert.equal(istZeitAm(fest, t, wahl), echt);
+      assert.equal(FACTS.advent({ streamT: t, jahreszeit: wahl }), echt && fest === 'advent');
+    }
+    assert.equal(passtZumTag('Frohe Ostern!', +ostersonntag(2026), wahl), echt);
+    assert.equal(passtZumTag('Frohen Advent!', heiligabend, wahl), echt);
+    assert.equal(passtZumTag('Brunnen mittwochs aus', tag(12, 23), wahl), false);
+    const { game: g, trip } = makeStream({ seed: 17 });
+    g.uhr = () => heiligabend;
+    const settings = cleanSettings({ jahreszeit: wahl });
+    let cfg;
+    g.world.setZustand = (q) => { cfg = q; };
+    g.start({ settings, upgrades: {}, best: {}, wallet: 0 });
+    assert.equal(g.streamT, heiligabend);
+    assert.equal(g.save.letzterStream, heiligabend);
+    assert.equal(g.weltT, tage[wahl]);
+    assert.equal(g.kalender, cfg.kalender);
+    assert.equal(FACTS.donnerstag(g), true);
+    assert.equal(FACTS.advent(g), echt);
+    assert.deepEqual(wahlen.slice(1).filter((a) => FACTS[a](g)), [echt ? 'winter' : wahl]);
+    assert.equal(g.aussenHier(), Math.round(gradUnterwegs(cfg.kalender, trip)));
+    const zahl = g.chatRnd();
+    wurf ??= zahl;
+    assert.equal(zahl, wurf);
+    stelleTag(tage[wahl]);
+    const licht = tageslicht(19 * 60);
+    stelleTag(g.streamT, g.jahreszeit);
+    assert.equal(heute(), g.weltT);
+    assert.deepEqual(tageslicht(19 * 60), licht);
+    settings.jahreszeit = wahl === 'winter' ? 'herbst' : 'winter';
+    assert.equal(g.jahreszeit, wahl);
+    assert.equal(g.weltT, tage[wahl]);
+    const platz = places.indexOf(ort('Gelnhausen'));
+    g.startBrunnenTV({ place: platz, name: 'Gelnhausen' }, abschnitt(places[platz]));
+    assert.equal(g.save.album.list[0].t, heiligabend);
+    const stadt = { kalender: g.kalender };
+    for (const p of places) assert.equal(Towns.prototype.gradAn.call(stadt, p), Math.round(gradAmOrt(g.kalender, p)));
   }
-  assert.equal(passtZumTag('Frohe Ostern!', +ostersonntag(2026), wahl), echt);
-  assert.equal(passtZumTag('Frohen Advent!', heiligabend, wahl), echt);
-  assert.equal(passtZumTag('Brunnen mittwochs aus', tag(12, 23), wahl), false);
-  const { game: g, trip } = makeStream({ seed: 17 });
-  g.uhr = () => heiligabend;
-  const settings = cleanSettings({ jahreszeit: wahl });
-  let cfg;
-  g.world.setZustand = (q) => { cfg = q; };
-  g.start({ settings, upgrades: {}, best: {}, wallet: 0 });
-  assert.equal(g.streamT, heiligabend);
-  assert.equal(g.save.letzterStream, heiligabend);
-  assert.equal(g.weltT, tage[wahl]);
-  assert.equal(g.kalender, cfg.kalender);
-  assert.equal(FACTS.donnerstag(g), true);
-  assert.equal(FACTS.advent(g), echt);
-  assert.deepEqual(wahlen.slice(1).filter((a) => FACTS[a](g)), [echt ? 'winter' : wahl]);
-  assert.equal(g.aussenHier(), Math.round(gradUnterwegs(cfg.kalender, trip)));
-  const zahl = g.chatRnd();
-  wurf ??= zahl;
-  assert.equal(zahl, wurf);
-  stelleTag(tage[wahl]);
-  const licht = tageslicht(19 * 60);
-  stelleTag(g.streamT, g.jahreszeit);
-  assert.equal(heute(), g.weltT);
-  assert.deepEqual(tageslicht(19 * 60), licht);
-  settings.jahreszeit = wahl === 'winter' ? 'herbst' : 'winter';
-  assert.equal(g.jahreszeit, wahl);
-  assert.equal(g.weltT, tage[wahl]);
-  const platz = places.indexOf(ort('Gelnhausen'));
-  g.startBrunnenTV({ place: platz, name: 'Gelnhausen' }, abschnitt(places[platz]));
-  assert.equal(g.save.album.list[0].t, heiligabend);
-  const stadt = { kalender: g.kalender };
-  for (const p of places) assert.equal(Towns.prototype.gradAn.call(stadt, p), Math.round(gradAmOrt(g.kalender, p)));
 }
 assert.equal(istZeitAm('halloween', tag(10, 23)), false);
 assert.equal(istZeitAm('halloween', tag(10, 24)), true);
@@ -220,19 +223,22 @@ for (const [t, wahl] of [[heiligabend, 'datum'], [tag(7, 15), 'datum'], [heiliga
   console.log(new Date(t).toDateString(), wahl, markt ? '33 Weihnachtsmärkte' : '33 normale Läden', 'mit Einkauf');
 }
 // Bei demselben Fest gibt es schneefreie und verschneite Hütten, auch im selben Ort.
-stelleTag(heiligabend);
-buchten.zeit = marktzeit(heiligabend);
-const daecher = new Map();
-for (const los of [0, 9]) {
-  const k = { ...kalender(heiligabend), los };
-  for (const key of Object.keys(MARKT_ORTE)) {
-    const p = ort(key), plan = townPlan(city, abschnitt(p), buchten.zeit, k);
-    const kalt = schneedecke(gradAmOrt(k, p)) > 0;
-    for (const huette of plan.markt.huetten) assert.equal(!huette.name.endsWith('Warm'), kalt, key);
-    daecher.set(key, (daecher.get(key) ?? 0) + Number(kalt));
+// Datum, Markt und Zählung gehören zur selben Probe, auch bei einer Wiederholung.
+{
+  stelleTag(heiligabend);
+  buchten.zeit = marktzeit(heiligabend);
+  const daecher = new Map();
+  for (const los of [0, 9]) {
+    const k = { ...kalender(heiligabend), los };
+    for (const key of Object.keys(MARKT_ORTE)) {
+      const p = ort(key), plan = townPlan(city, abschnitt(p), buchten.zeit, k);
+      const kalt = schneedecke(gradAmOrt(k, p)) > 0;
+      for (const huette of plan.markt.huetten) assert.equal(!huette.name.endsWith('Warm'), kalt, key);
+      daecher.set(key, (daecher.get(key) ?? 0) + Number(kalt));
+    }
   }
+  assert.ok([...daecher.values()].includes(1));
 }
-assert.ok([...daecher.values()].includes(1));
 // Die beiden mehrjährigen Maibäume sind Wahrzeichen, auch bei einer Handwahl. Der saisonale
 // Maibaum darf dagegen nur beim passenden echten Termin und in der Vorauswahl erscheinen.
 for (const key of ['Schwangau', 'Ismaning', 'Wacken']) {

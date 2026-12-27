@@ -132,7 +132,12 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
 .cruise-badge.hidden { display: none; }
 .stat-val:has(+ .stat-label) { min-width: 0; }
 .stat-val.minus { color: #ff8a80; }
-.money-slot { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; align-self: stretch; }
+/* Ist das Guthaben lang, rückt die Gutschrift in die nächste Zeile direkt unter den Betrag.
+   27 px sind das Symbol und der Spaltenabstand. */
+.stat:has(.money-slot) { padding-left: 27px; }
+.stat:has(.money-slot) .stat-icon { margin-left: -27px; }
+.money-slot { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; align-self: stretch; }
+.money-slot:has(.money-pop) { flex-basis: 72px; }
 .money-slot .stat-label { transition: opacity 0.3s; }
 .money-slot.popping .stat-label { opacity: 0; transition: none; }
 .money-pops { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; pointer-events: none; }
@@ -506,6 +511,18 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
 .hud.kg-an .bottom-strip { left: var(--kg-links, 14px); right: calc(var(--kg-rechts) + 10px); max-width: none; }
 .hud.kg-an.tafel-streifen .bottom-strip { right: 12px; bottom: calc(var(--kg-unten) + 8px); }
 .hud.kg-an .rahmen-caption { visibility: hidden; }
+/* Beim Aussuchen am Tresen liegt die Navi-Zeile auf kurzen Handys über Mini Adams Augen.
+   Die Meldung darüber bleibt sichtbar. Sobald das Menü zugeht, ist auch das Navi zurück. */
+@media (max-height: 700px) {
+  .hud.kg-an.tafel-streifen:has(.kauf-tafel:not(.hidden)) .top-strip > :not(.notice) { display: none; }
+}
+/* Dieselben Zeilenabstände wie im niedrigen Querformat. Auch nach einem Rekord bleibt Platz für die Kappe. */
+@media (max-width: 480px) and (max-height: 750px) {
+  .hud.kg-an.tafel-streifen .hud-info { padding-block: 6px; line-height: 1.15; }
+  .hud.kg-an.tafel-streifen .stat-rows { gap: 1px; }
+  .hud.kg-an.tafel-streifen .stat-val { font-size: 14px; }
+  .hud.kg-an.tafel-streifen .live-row { margin-bottom: 2px; }
+}
 /* (steht der Streifen oben unter den Feldern, endet er quer vor der Tafel) */
 .hud.kg-an.hud-narrow.tafel-ecke .top-strip { width: auto; right: calc(var(--kg-rechts) + 8px); }
 /* Startszene der Reise (ui.show(false, true)): vom HUD nur der Untertitel */
