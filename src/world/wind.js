@@ -8,6 +8,7 @@
 //
 // Höchstens WIND.max Meter: Die Hüllen der Reihen (curveBound) haben 0,25 m Luft, mehr darf sich nichts bewegen.
 import * as THREE from 'three';
+import { FORMEN } from './rowcull.js';
 import { W, CLOUD, weich, formWert, weichheit } from '../curve.js';
 
 const len = Math.hypot(CLOUD.wind[0], CLOUD.wind[1]);
@@ -58,6 +59,8 @@ export function windGeo(geo, { weich: alles = false } = {}) {
     a[i] = s * s * k;
   }
   geo.setAttribute('cwWind', new THREE.BufferAttribute(a, 1));
+  // Gemeinsames Material, auch für die Pflanzen ohne nachwachsende Zweige.
+  geo.setAttribute('cwZweig', new THREE.Uint8BufferAttribute(new Uint8Array(p.count * 4), 4));
   return geo;
 }
 
@@ -87,13 +90,31 @@ export const WIND_GLSL = /* glsl */ `
 const MARK = '  // CW_WIND\n';
 const PREFIX = '#define CW_WIND\nuniform vec2 uWind;\nattribute float cwWind;\n';
 
-export function addWind(material, key) {
+// Nur die feinsten Winter- und Herbstformen tragen eine Startlage. Der Abstand zählt
+// am gebogenen Fuß des einzelnen Baums, mit demselben Maß und Zoom wie in RowCull.
+// Auch wenn mehrere Reihen gemeinsam umschalten, wächst jeder Baum für sich.
+const ZWEIGE = /* glsl */ `
+  float cwAusschlag = cwWind;
+  if ( cwZweig.w > 0.5 ) {
+    vec4 fuss = curveWorld( modelMatrix * instanceMatrix[ 3 ] );
+    float mass = max( length( instanceMatrix[ 0 ].xyz ), max( length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) ) );
+    float zoom = max( 1.0, projectionMatrix[ 1 ][ 1 ] * ${Math.tan(29 * Math.PI / 180)} );
+    float grenze = ${FORMEN.bild[2].toFixed(1)} * zoom * max( 1.0, mass );
+    float t = smoothstep( 0.60, 0.95, distance( fuss.xz, cameraPosition.xz ) / grenze );
+    mvPosition = mix( mvPosition, instanceMatrix * vec4( cwZweig.xyz, 1.0 ), t );
+    cwAusschlag = mix( cwWind, cwZweig.w - 1.0, t );
+  }
+`;
+
+export function addWind(material, key, zweige = false) {
   const before = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     if (before) before.call(material, shader, renderer);
     shader.uniforms.uWind = windUniforms.uWind;
     if (!shader.vertexShader.includes(MARK)) throw new Error('wind.js: Stelle für den Wind fehlt (curve.js, PROJECT)');
-    shader.vertexShader = PREFIX + shader.vertexShader.replace(MARK, WIND_GLSL);
+    const prefix = zweige ? PREFIX + 'attribute vec4 cwZweig;\n' : PREFIX;
+    const wind = zweige ? ZWEIGE + WIND_GLSL.replace('cwWind', 'cwAusschlag') : WIND_GLSL;
+    shader.vertexShader = prefix + shader.vertexShader.replace(MARK, wind);
   };
   material.customProgramCacheKey = () => key;
   return material;
@@ -105,7 +126,7 @@ export function addWind(material, key) {
  * InstancedMesh damit, sonst stünden die Schatten still.
  */
 export function windMaterials() {
-  const mat = weich(addWind(W.lambert({ vertexColors: true }), 'curved-world-wind'));
+  const mat = weich(addWind(W.lambert({ vertexColors: true }), 'curved-world-wind', true));
   // Tiefen-Material wie das von three.js für die Sonne (RGBA gepackt); dessen Shader ist schon gebogen (curve.js)
   const depth = addWind(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'depth-wind');
   return { mat, depth };

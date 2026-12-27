@@ -5,7 +5,7 @@
 // Welche Bäume in der Welt stehen, ändert nie, was im Stream geschieht.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { birkeHerbst, bucheHerbst, WINTER } from './herbstlaub.js';
+import { birkeHerbst, bucheHerbst, WINTER, zweigStart } from './herbstlaub.js';
 import { windGeo } from '../wind.js';
 import { neuePflanze } from '../kit/baeume.js';
 import { ARTEN, baumart } from '../kit/baumarten.js';
@@ -92,9 +92,9 @@ export function pflanzGeo(name) {
         const f = LAUB[name], mitte = f(2);
         // Feste Schattenform für alle Entfernungen. In den runden Winterkronen trägt selbst die
         // Mittelform dünne Seitenzweige. In der Schattenkarte flimmern sie bei der Fahrt.
-        const rund = name === 'decidWinter' || name === 'obstWinter';
-        const schatten = rund ? f(2, true) : WINTER[name] ? mitte : f === bucheHerbst ? bucheHerbst(1, true) : null;
-        return windGeo(formen(f(1), mitte, f(3), f(0), schatten));
+        const schatten = WINTER[name] ? f(2, true) : f === bucheHerbst ? bucheHerbst(1, true) : null;
+        const nah = f(1), fein = f(0);
+        return zweigStart(windGeo(formen(nah, mitte, f(3), fein, schatten)), nah, fein);
       }
       if (ARTEN.includes(name)) return windGeo(baumart(name));
       if (FLURSACHEN.includes(name)) return STARR.has(name) ? flursache(name) : windGeo(flursache(name));
