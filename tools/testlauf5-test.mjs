@@ -564,7 +564,7 @@ console.log('5. Ortsbilder:');
     for (const it of houses) if (/-(platz|kai)$/.test(it.name)) {
       ok(vorlagen.has(it.name.replace(/-(platz|kai)$/, '')), `${p.name}: Hausvorlage für ${it.name} fehlt`);
     }
-    const bauweise = (it) => it.name.split('@')[1]?.replace(/-(platz|kai)$/, '').replace(/-gross.*/, '-gross');
+    const bauweise = (it) => it.name.split('@')[1]?.replace(/-(kai-platz|platz|kai)$/, '').replace(/-gross.*/, '-gross');
     const haupt = bild ? bild.bau[0][0] + '-gross' : look;
     const dressed = houses.filter((it) => bauweise(it) === haupt).length;
     // ein gekleidetes Haus trägt eine Bauweise seines Steckbriefs (Rathaus, Kirche, Gasthof bleiben, wie sie sind)

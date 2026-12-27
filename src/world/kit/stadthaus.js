@@ -552,6 +552,24 @@ export function stadthaus(b, p) {
       if (p.plakat) wandplakat(b, m, p.plakat);
     }, p.eck > 0 ? 'r' : 'l');
   }
+  // Freie Seite eines normalen Hauses an einer Gasse. Schaufenster zur Straße, darüber
+  // die Fenster der Wohnungen oder Büros. In der Ferne bleibt nur das Glas mit demselben Licht.
+  if (p.seitenwand) b.sides(w, d, () => {
+    for (let f = 0; f < floors; f++) {
+      const unten = f === 0;
+      const y = unten ? SCHWELLE + 0.65 : m.boden(f) + brust;
+      const h = unten ? 2.1 : wh;
+      const breite = unten ? 3.4 : Math.min(ww, 2.7);
+      const achsen = unten || floors > 10 ? 2 : 3;
+      for (let i = 0; i < achsen; i++) {
+        const x = d * ((i + 0.5) / achsen - 0.5);
+        if (unten && gang && d / 2 + (p.seitenwand === 'r' ? x : -x) < gang + breite / 2 + 0.2) continue;
+        if (near) fenster(b, x, y, breite, h, { frame: p.rahmen, shop: unten, flat: true, sprossen: unten ? 0 : sprossen });
+        else b.G.rect(x, y, 0.015, breite, h, FENSTER.glas, { g: [1.12, 0.7], licht: unten || b.brennt(x, y), glas: b.fensterWahl(x, y) });
+      }
+      if (near && f) b.G.rect(0, m.boden(f) - 0.3, 0.016, d - 0.4, 0.18, p.gesims);
+    }
+  }, p.seitenwand);
   // Nach der niedrigen Altstadt ragt oft die obere Hälfte der Seitenwand frei über die Nachbardächer.
   // Unten bleibt die Brandwand geschlossen. Oben sieht man das Treppenhaus und die Fugen der Geschosse.
   if (p.stufe) b.sides(w, d, () => {
@@ -1598,6 +1616,10 @@ for (const [look, kleid] of Object.entries(KLEID)) {
         region: look,
         make: (b) => stadthaus(b, haus),
       };
+      for (const [ende, seitenwand] of [['-platz', 'r'], ['-kai', 'l']]) {
+        if (eck && (ende === '-kai' || eck > 0)) continue;
+        STADTHAEUSER[key + ende] = { ...STADTHAEUSER[key], statt: key, make: b => stadthaus(b, { ...haus, seitenwand }) };
+      }
       if (!eck && SCHWELLE + p.gh + (p.floors - 2) * p.fh >= 18) {
         STADTHAEUSER[key + '-stufe'] = { ...STADTHAEUSER[key], statt: key, make: (b) => stadthaus(b, { ...haus, stufe: true }) };
       }

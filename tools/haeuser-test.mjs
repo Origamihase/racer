@@ -122,7 +122,7 @@ for (const name of city.town.list()) {
   ok(kaputt(nah) + kaputt(fern) === 0, `${name}: ungültige Lagen`);
   const kante = Math.max(ueberDieKante(nah, city.info(name).w), ueberDieKante(fern, city.info(name).w));
   // (am Wartehäuschen gehört der Mast mit dem Haltestellenschild daneben, am Eckhaus einer Großstadt der Eckturm)
-  ok(kante < (/-eck[rl]$/.test(name) ? 0.9 : 0.02) || name === 'busShelter', `${name}: ein Fassadenteil (Fensterladen?) steht ${(kante * 100).toFixed(0)} cm über die Hauskante`);
+  ok(kante < (/-eck[rl](-platz)?$/.test(name) ? 0.9 : 0.02) || name === 'busShelter', `${name}: ein Fassadenteil (Fensterladen?) steht ${(kante * 100).toFixed(0)} cm über die Hauskante`);
   if (/-(platz|kai)$/.test(name)) {
     const basis = name.replace(/-(platz|kai)$/, '');
     const seite = name.endsWith('-kai') ? -1 : 1;
@@ -137,6 +137,10 @@ for (const name of city.town.list()) {
     const a = platzfenster(nah, seite);
     const b = platzfenster(fern, seite);
     ok(a.glas >= 4 && b.glas >= 4 && a.an === b.an, `${name}: Fenster oder Licht fehlen an der Platzwand`);
+    if (name.endsWith('-kai-platz')) for (const [vor, nach] of [[alt, nah], [altFern, fern]]) {
+      const vorher = platzfenster(vor, -1), danach = platzfenster(nach, -1);
+      ok(vorher.glas === danach.glas && vorher.an === danach.an, name + ': Die Fenster am Kai haben sich geändert');
+    }
     ok(mehr <= 600 && weit <= 60, `${name}: Platzwand kostet ${mehr} nah und ${weit} fern`);
     for (const mass of ['w', 'd', 'h', 'eaves']) ok(alt.info[mass] === nah.info[mass], `${name}: ${mass} hat sich geändert`);
   }
@@ -222,7 +226,18 @@ function platzfenster(g, seite = 1) {
   const { places, townLen } = await import('../src/map/graph.js');
   const { STREET } = await import('../src/world/kit/layout.js');
   const kahl = [];
-  let waende = 0, linkerRand = 0, luecken = 0;
+  const reihe = (plan, side) => {
+    const x = side < 0 ? STREET.curbL - STREET.pave : STREET.curbR + STREET.pave;
+    return plan.items.filter(it => !it.tiefe && Math.abs(it.x - x) < 0.1 && it.ry === -side * Math.PI / 2
+      && ['village', 'shop', 'town', 'city'].includes(city.info(it.name).kind)).sort((a, b) => b.z - a.z);
+  };
+  const offen = (it, seite, stelle) => {
+    const nah = platzfenster(city.town.geo(it.name), seite);
+    const fern = platzfenster(city.town.geo(it.name, true), seite);
+    if (nah.glas < 4 || fern.glas < 4) kahl.push(stelle + ' (' + it.name + ')');
+    ok(nah.an === fern.an, stelle + ' Lichtwechsel an ' + it.name);
+  };
+  let waende = 0, linkerRand = 0, luecken = 0, gassen = 0;
   for (const p of places) {
     const len = townLen(p.pop);
     const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(0.6 * len) };
@@ -234,8 +249,7 @@ function platzfenster(g, seite = 1) {
     ok(haus, p.name + ' ohne erstes Haus nach dem Platz');
     if (!haus) continue;
     const ufer = plan.platzseite;
-    const links = plan.items.filter((it) => !it.tiefe && Math.abs(it.x - STREET.curbL + STREET.pave) < 0.1 && it.ry === Math.PI / 2
-      && ['village', 'shop', 'town', 'city'].includes(city.info(it.name).kind)).sort((a, b) => b.z - a.z);
+    const links = reihe(plan, -1);
     const davor = ufer && links.findLast((i) => -i.z < insel.u0);
     const danach = insel && links.find((i) => -i.z > insel.u1);
     if (danach) {
@@ -246,20 +260,39 @@ function platzfenster(g, seite = 1) {
       ok(nah.an === fern.an, p.name + ': Lichtwechsel links hinter dem Brunnen');
     }
     const linksOffen = new Set([danach]);
+    const rechtsOffen = new Set([haus, davor]);
     for (const v of plan.tiefe.sicht) {
       if (v.side !== -1 || v.tief === null) continue;
-      const rand = links.find((it) => -it.z > v.u1);
-      if (!rand || -rand.z - rand.fp.hw >= v.u1 + 14) continue;
-      linksOffen.add(rand);
-      const nah = platzfenster(city.town.geo(rand.name), -1);
-      const fern = platzfenster(city.town.geo(rand.name, true), -1);
-      if (nah.glas < 4 || fern.glas < 4) kahl.push(p.name + ' Sichtlücke (' + rand.name + ')');
-      ok(nah.an === fern.an, p.name + ' Lichtwechsel an der Sichtlücke');
-      luecken++;
+      const vor = links.findLast(it => -it.z < v.u0);
+      const nach = links.find(it => -it.z > v.u1);
+      for (const [rand, seite] of [[vor, 1], [nach, -1]]) {
+        if (!rand) continue;
+        const abstand = seite === 1 ? v.u0 + rand.z : -rand.z - v.u1;
+        if (abstand - city.info(rand.name).w / 2 >= 14) continue;
+        (seite === 1 ? rechtsOffen : linksOffen).add(rand);
+        offen(rand, seite, p.name + (seite === 1 ? ' vor' : ' nach') + ' der Sichtlücke');
+        luecken++;
+      }
+    }
+    // Gassen sind nicht unbedingt als Sichtlücke geplant. In Hannover blickt man aus
+    // dem Abspann zwischen dem Bürohaus und dem Eckcafé genau auf das Neue Rathaus.
+    if (p.pop >= 300000) for (const side of [-1, 1]) {
+      const anDerStrasse = side < 0 ? links : reihe(plan, 1);
+      for (let i = 1; i < anDerStrasse.length; i++) {
+        const a = anDerStrasse[i - 1], b = anDerStrasse[i];
+        const abstand = a.z - b.z - a.fp.hw - b.fp.hw;
+        if (Math.abs(abstand - 12) >= 0.7) continue;
+        for (const [it, seite] of [[a, -side], [b, side]]) {
+          if (!it.name.includes('-gross')) continue;
+          (seite === 1 ? rechtsOffen : linksOffen).add(it);
+          offen(it, seite, p.name + ' neben der Gasse');
+          gassen++;
+        }
+      }
     }
     for (const it of plan.items) {
-      if (it.name.endsWith('-platz')) ok(it === haus || it === davor, p.name + ': Platzwand in der geschlossenen Zeile');
-      if (it.name.endsWith('-kai')) ok(linksOffen.has(it), p.name + ': Kaiwand in der geschlossenen Zeile');
+      if (it.name.endsWith('-platz')) ok(rechtsOffen.has(it), p.name + ': Platzwand in der geschlossenen Zeile');
+      if (/-kai(-platz)?$/.test(it.name)) ok(linksOffen.has(it), p.name + ': Kaiwand in der geschlossenen Zeile');
     }
     // Auch bei freistehenden Häusern und Großstadtecken die tatsächliche Seitenwand prüfen.
     waende++;
@@ -268,11 +301,20 @@ function platzfenster(g, seite = 1) {
     if (nah.glas < 4 || fern.glas < 4) kahl.push(p.name);
     ok(nah.an === fern.an, p.name + ': Lichtwechsel an der Platzwand');
   }
+  // Auch das Haus hinter der Gasse kann eine einfache Stirnwand haben, etwa am Start in Chicago.
+  const chicago = places.find(p => p.name === 'Chicago');
+  const len = townLen(chicago.pop);
+  const start = townPlan(city, { kind: 'stadt', start: true, place: chicago.i, s0: -300, s1: len - 300, spotS: 0 });
+  const links = reihe(start, -1);
+  const pizza = links.find(it => it.name.startsWith('shopPizza@') && Math.abs(it.z + 531) < 1);
+  ok(pizza, 'Chicago: Pizzeria hinter der Gasse nicht gefunden');
+  if (pizza) offen(pizza, -1, 'Chicago am Start');
+  ok(gassen > 1000, gassen + ' Seiten an Querstraßen geprüft');
   ok(luecken >= 30, luecken + ' Sichtlücken geprüft');
   ok(waende === places.length, `${waende} von ${places.length} Hauptplätzen geprüft`);
   ok(linkerRand >= 425, `Nur ${linkerRand} linke Wände geprüft`);
-  ok(!kahl.length, `${kahl.length} von ${waende + linkerRand + luecken} freien Seitenwänden ohne Fenster, darunter ${kahl.slice(0, 8).join(', ')}`);
-  zeilen.push(`${places.length} Hauptplätze, ${waende} rechte und ${linkerRand} linke Wände und ${luecken} Sichtlücken`);
+  ok(!kahl.length, `${kahl.length} von ${waende + linkerRand + luecken + gassen} freien Seitenwänden ohne Fenster, darunter ${kahl.slice(0, 8).join(', ')}`);
+  zeilen.push(`${places.length} Hauptplätze, ${waende} rechte und ${linkerRand} linke Wände und ${luecken} Seiten an Sichtlücken, ${gassen} Seiten an Gassen`);
 }
 
 if (fehler) {

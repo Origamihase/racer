@@ -2152,7 +2152,16 @@ export function* planOrt(place, opts = {}) {
     if (stirnwand(1, sq.u1, 1, '-platz', 14)) yield;
     if (isl && stirnwand(-1, isl.u1, 1, '-kai')) yield;
     if (plan.platzseite && stirnwand(-1, isl.u0, -1, '-platz')) yield;
+    // Auch vor dem Wahrzeichen selbst kann eine Querstraße liegen (Hannover, Neues Rathaus).
+    // Das Haus vor der Gasse ist nur manchmal ein Eckhaus. Sonst hat es eine kahle Brandwand.
+    if (stadt) for (const g of gaps) {
+      if (!g.stummel) continue;
+      if (stirnwand(g.side, g.u, -1, g.side === -1 ? '-platz' : '-kai', 1)) yield;
+      if (stirnwand(g.side, g.u + g.breit, 1, g.side === -1 ? '-kai' : '-platz', 1)) yield;
+    }
     for (const v of luecken) {
+      // Durch die Lücke sieht man beide Giebel, beim Ankommen und beim Zurückschauen.
+      if (stirnwand(-1, v.u0, -1, '-platz', 14)) yield;
       if (stirnwand(-1, v.u1, 1, '-kai', 14)) yield;
       // Ende der niedrigen Altstadt nach der Sichtlücke, z. B. das erste Bürohaus in Hannover.
       if (size !== 'gross') continue;
