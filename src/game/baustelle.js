@@ -187,7 +187,7 @@ export class Baustelle {
     const weg = () => (this.zone === Z ? s0 - g.player.s : 0);
     // Auch nach einer Navi-Durchsage müssen noch drei Sekunden zum Einordnen bleiben. Die Stimme kann
     // wie bei der Ausfahrt (ziel.js) bis zu 35 % länger brauchen. Vor und nach dem Gong zählt der aktuelle Weg.
-    const kurz = 'Baustelle! Rechts einordnen.';
+    const kurz = BAUSTELLE_LINES.omiKurz;
     const zeit = (text) => GONG.omi + 1.35 * estimateSpeech(text, VOICES.board.rate) + 3;
     const satz = () => {
       const meter = weg();
