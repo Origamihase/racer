@@ -9,6 +9,7 @@ import { BREIT, TIEF, BUCHT_AUTOS, buchtPlan, sichtAufLaden, davor, kleidung, pl
 
 /** Baustein des Ladens (platzladen.js): seine Art und die Bauweise des Orts, etwa „platzBakery@holz“. */
 export const ladenBaustein = (laden, bau) => `platz${laden.replace(/^shop/, '').replace(/^./, (c) => c.toUpperCase())}@${bau}`;
+export const parkschildVon = (laden) => (laden === 'diner' ? 'platzParkenDiner' : 'platzParken');
 // Wer dort verkauft und wer zuschaut (Kleidung nach der Temperatur: garderobe.js)
 const WIRTE = ['markt_stand', 'markt_stand', 'markt_wave'];
 const KUNDEN = ['frau_stand', 'mann_stand', 'oma_stand', 'opa_stand', 'frau2_stand', 'kind_stand'];
@@ -18,7 +19,7 @@ const DAVOR = { halb: 1.9, von: 1.4, bis: 5.4 };
 const RUECKT = 0.4;
 
 /** Die Bausteine, nach deren Maßen planLaden fragt (weihnachtsmarkt-plan.js marktBausteine). */
-export const ladenBausteine = ({ laden, bau }) => [ladenBaustein(laden, bau), 'platzParken', ...WIRTE, ...KUNDEN, ...BUCHT_AUTOS];
+export const ladenBausteine = ({ laden, bau }) => [ladenBaustein(laden, bau), parkschildVon(laden), ...WIRTE, ...KUNDEN, ...BUCHT_AUTOS];
 
 /**
  * Stellt den Laden auf den Hauptplatz. markt: { laden (Art), bau (Bauweise), wand, dach (Farben des Orts), bucht ({ u0, u1,
@@ -65,7 +66,7 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
   const unten = plan.items.filter((it) => platz.fest(it)).map(platz.huelle);
   plan.markt = {
     laden, u0: sq.u0, u1: sq.u1, baum: null, huetten, schild: null, boegen: [],
-    bucht: buchtPlan(plan, bucht, { platz, h, schild: 'platzParken', kleid, unten, gehalten: h.vorbau ? [] : null }),
+    bucht: buchtPlan(plan, bucht, { platz, h, schild: parkschildVon(laden), kleid, unten, gehalten: h.vorbau ? [] : null }),
   };
   if (haus) sichtAufLaden(plan, haus, bucht, platz, h);
 }

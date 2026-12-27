@@ -357,6 +357,8 @@ export class Marktkauf {
     const { key } = places[sec.place];
     if (was !== 'vorn') return (MARKT_ORTE[key]?.ruhig ? MARKT_STUDIO.ruhig : MARKT_STUDIO)[was];
     if (this.laden(sec) === MARKT) return MARKT_STUDIO.vorn;
+    const ansage = LADEN_ORTE[key]?.ansage;
+    if (ansage && this.frisch(ansage)) return [ansage];
     // (kamen die Sätze für die Orte mit Adams eigenem Einkauf gerade erst, tut es auch einer für alle)
     const { hier, vorn } = LADEN_STUDIO;
     return LADEN_ORTE[key] && !LADEN_ORTE[key].erdacht && hier.some((l) => this.frisch(l)) ? hier : vorn;

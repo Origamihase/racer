@@ -30,7 +30,8 @@ function alleWaehlen() {
   // Ein örtlicher Ersatz wie La Famila zählt in der Verteilung noch wie der alte Laden.
   // Sonst wählen auch Orte weit hinter Gifhorn wegen der veränderten Häufigkeit neu.
   const fest = places.map((p) => LADEN_ORTE[p.key]);
-  const w = fest.map((ort) => ort?.ersetzt ?? ort?.laden ?? null);
+  // ersetzt: null lässt einen bisher freien Ort wie Chicago bei der Wahl mitmachen.
+  const w = fest.map((ort) => (ort && 'ersetzt' in ort ? ort.ersetzt : ort?.laden ?? null));
   const arten = Object.entries(LADEN_ARTEN).filter(([, a]) => a.teil > 0);
   // je Art: wie viele Orte sie haben, und wie viele sie nach ihrem Anteil hätten
   const hat = Object.fromEntries(arten.map(([art]) => [art, 0]));

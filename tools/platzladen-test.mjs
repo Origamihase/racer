@@ -89,7 +89,8 @@ const ort = (key) => {
 const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
 {
   const arten = Object.keys(LADEN_ARTEN);
-  ok(arten.every((art) => LAEDEN[art] && ladenDinge(art, art === 'laFamila' ? 'Gifhorn' : '').length) && imLaden.every((e) => arten.includes(e.laden)) && new Set(imLaden.map((e) => e.t)).size === Object.keys(LADEN_SZENE).length,
+  const beispiel = (art) => LADEN_ARTEN[art].teil ? '' : Object.keys(LADEN_ORTE).find((key) => LADEN_ORTE[key].laden === art);
+  ok(arten.every((art) => LAEDEN[art] && ladenDinge(art, beispiel(art)).length) && imLaden.every((e) => arten.includes(e.laden)) && new Set(imLaden.map((e) => e.t)).size === Object.keys(LADEN_SZENE).length,
     `${imLaden.length} Einkäufe in ${arten.length} Läden, ${Object.keys(LADEN_SZENE).length} Szenen`);
   for (const e of imLaden) {
     const szene = LADEN_SZENE[e.t];
@@ -269,6 +270,12 @@ const tuete = imLaden.find((e) => LADEN_SZENE[e.t].auspacken);
     });
     ok(S.log.toast.filter((x) => x.key === 'marktkauf').length === keys.length, `Orte mit eigenem Einkauf: am Rand ${S.log.toast.map((x) => x.text)}`);
   }
+  {
+    const { S } = reise(['Chicago'], 90);
+    const [satz] = S.log.studio;
+    ok(satz?.text === LADEN_ORTE.Chicago.ansage && satz.text.includes('mit Absicht unfreundlich'), 'Chicago: ' + satz?.text);
+    ok(S.log.toast.some((x) => x.key === 'marktkauf' && x.text.includes('Zum Unfreundlichen')), 'Chicago: Diner fehlt am Rand');
+  }
   // In allen übrigen höchstens alle LAUT.pause Sekunden: Sonst spräche es in jedem Ort davon
   {
     const keys = leise.slice(40, 52);
@@ -317,8 +324,8 @@ ok(KAUF.stumm > 0, 'ohne Stimme gäbe es keine Pause');
   const { loadLandscape } = await import('../src/map/landscape.js');
   await loadLandscape();
   const tag = Date.UTC(2026, 11, 24, 12);
-  const eis = (e) => ['einmal Himmelblau', 'ein Marzipaneis', 'zwei Kugeln Eis', 'ein Pizza-Eis'].includes(e.t);
-  for (const [key, kalt, warm] of [['Darmstadt', 0, 1], ['Augsburg', 1, 46], ['Altdorf bei Nürnberg', 1, 46]]) {
+  const eis = (e) => ['einmal Himmelblau', 'ein Marzipaneis', 'zwei Kugeln Eis', 'ein Pizza-Eis', 'den kleinsten Eisbecher der Welt'].includes(e.t);
+  for (const [key, kalt, warm] of [['Chicago', 1, 46], ['Darmstadt', 0, 1], ['Augsburg', 1, 46], ['Altdorf bei Nürnberg', 1, 46]]) {
     const { sec, plan } = ort(key);
     const laden = plan.markt.laden;
     for (const [wahl, keim, grenze] of [['winter', 0], ['fruehling', kalt, 14], ['fruehling', warm, 15], ['sommer', 0]]) {

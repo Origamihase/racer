@@ -59,14 +59,14 @@ for (const [i, p] of places.entries()) {
   for (const [j, gewicht] of nachbarn[i]) if (gewicht === 1024 && j > i) ok(ladenOf(places[j]) !== laden || (fest && LADEN_ORTE[places[j].key]), `${p.key} und ${places[j].key} haben beide ${art.ein}`);
 }
 // (am Meer liegen nur gut dreißig Orte, dort teilt sich der Andenkenstand mit allen anderen)
-ok(places.length === 427 && Object.entries(zahl).every(([art, n]) => art === 'laFamila' ? n === 1 : n >= (LADEN_ARTEN[art].kueste ? 5 : 25)), `${places.length} Orte: ${JSON.stringify(zahl)}`);
+ok(places.length === 427 && Object.entries(zahl).every(([art, n]) => LADEN_ARTEN[art].teil === 0 ? n === 1 : n >= (LADEN_ARTEN[art].kueste ? 5 : 25)), `${places.length} Orte: ${JSON.stringify(zahl)}`);
 
 // --- 2. bis 4. jeder Ort ---------------------------------------------------------------------------------------------
 const enge = { hinein: Infinity, hinaus: Infinity };
 const bauweisen = new Set();
 let plaene = 0;
 let paare = 0;
-for (const [i, p] of places.entries()) for (const start of i % 4 ? [false] : [false, true]) {
+for (const [i, p] of places.entries()) for (const start of i % 4 && p.key !== 'Chicago' ? [false] : [false, true]) {
   if (TEIL && (i >> 2) % 4 !== TEIL - 1) continue;
   const wo = `${p.key}${start ? ' (Startort)' : ''}`;
   const sec = abschnitt(p, start);
@@ -96,7 +96,10 @@ for (const [i, p] of places.entries()) for (const start of i % 4 ? [false] : [fa
   if (einfahrt) gassen.push([einfahrt.s0 - sec.s0, einfahrt.s1 - sec.s0]);
   ok(!gassen.some(([a, q]) => a < B.u1 && q > B.u0), `${wo}: Die Parklücke liegt vor einer Gasse oder Einfahrt`);
   // das Parkschild davor (am Start der SkylineTV-LIVE-Stadt ist dafür kein Platz: Dort steht der Papphaufen)
-  const parken = plan.items.filter((it) => it.name === 'platzParken');
+  const diner = p.key === 'Chicago';
+  if (diner) ok(M.laden === 'diner' && h.name === 'platzDiner@flach', wo + ': Diner fehlt');
+  const parken = plan.items.filter((it) => it.name.startsWith('platzParken'));
+  if (parken.length) ok(parken[0].name === (diner ? 'platzParkenDiner' : 'platzParken'), wo + ': falsches Zusatzschild');
   const anfang = Math.min(B.u0, ...B.autos.map((a) => a.u0));
   const ohneSchild = start && p.key === 'SkylineTV-LIVE-Stadt';
   ok(parken.length === (ohneSchild ? 0 : 1) && (ohneSchild || (parken[0].x === B.schild.x && anfang + parken[0].z > 0.3 && anfang + parken[0].z < 2.6)), `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (anfang + it.z).toFixed(1))} m vor dem ersten Auto`);

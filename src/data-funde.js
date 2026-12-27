@@ -160,6 +160,7 @@ export const PAKET_INHALT = [
 export const LAEDEN = {
   shopBakery: ['in der Bäckerei', [2, 6]],
   laFamila: ['bei La Famila', [1, 5]],
+  diner: ['im Diner', [4, 8]],
   shopIce: ['in der Eisdiele', [2, 6]],
   shopCafe: ['im Café', [3, 6]],
   shopKiosk: ['am Kiosk', [2, 5]],
@@ -186,6 +187,10 @@ export const EINKAEUFE = [
   // Am Rand steht nur der Artikel. Dass der Wagen eigentlich gratis ist, verrät der Chat.
   { laden: 'laFamila', ort: 'Gifhorn', t: 'einen kostenfreien Einkaufswagen', kurz: 'einen Einkaufswagen', name: 'Einkaufswagen', preis: 1, c: 'Dabei sind die hier „komplett umsonst“ 🛒😂', q: 'XsAC2aZgJEk?t=3669 hsQVikM5sw8?t=304 hsQVikM5sw8?t=275 XsAC2aZgJEk?t=3593' },
   { laden: 'laFamila', ort: 'Gifhorn', t: 'eine Guthabenkarte', c: 'Mit so einer wollte Adam in New York bezahlen 💳😂', q: 'kXXd296H_pE?t=275 XsAC2aZgJEk?t=2881' },
+  // Im Diner mit der absichtlich unfreundlichen Bedienung in Chicago am 17.07.2024.
+  { laden: 'diner', ort: 'Chicago', t: 'einen Riesen-Brownie', c: 'Die Box mit dem Rest hat Adam damals vergessen. Also noch mal rein ins Diner 😂', q: 'MZrSvK8ITH8?t=669 MZrSvK8ITH8?t=1081 MZrSvK8ITH8?t=1152' },
+  { laden: 'diner', ort: 'Chicago', t: 'einen Unmöglich-Burger', c: 'Vegetarisch und mit „drei Gurkenscheiben an einem Platz“ 🍔', q: 'MZrSvK8ITH8?t=82 MZrSvK8ITH8?t=176 MZrSvK8ITH8?t=303' },
+  { laden: 'diner', ort: 'Chicago', t: 'den kleinsten Eisbecher der Welt', name: 'Mini-Eisbecher', eis: true, c: 'Und der war Adam noch „wirklich enttäuschend groß“ 🍨😂', q: 'MZrSvK8ITH8?t=482 MZrSvK8ITH8?t=660' },
   // Er wollte nur wissen, welche die leckersten sind. Dann kam der Preis: „Ich dachte, wir sind nicht in der Schweiz oder so“
   { laden: 'shopBakery', t: 'eine Tüte Kekse', c: 'Teure Kekse! Adam: „Der teuerste Mitleidskauf, den wir jetzt in den letzten Tagen hatten“ 🍪💸', q: 'ynuKJTaPL-g?t=58' },
   { laden: 'shopBakery', t: 'einen Erdbeerkuchen', c: 'Der Chat war sich weitgehend einig 🍓', q: 'DpMZB71JMDM?t=500' },

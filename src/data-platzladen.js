@@ -17,6 +17,7 @@ import { GESCHAEFT, SCHLIMMER } from './data-weihnachtsmarkt.js';
  */
 export const LADEN_ARTEN = {
   laFamila: { ein: 'La Famila', name: 'La Famila', teil: 0 },
+  diner: { ein: 'das freche Diner', name: 'Zum Unfreundlichen', teil: 0, lettern: true },
   shopBakery: { ein: 'eine Bäckerei', name: 'Bäckerei', teil: 3 },
   shopIce: { ein: 'eine Eisdiele', name: 'Eisdiele', teil: 2 },
   shopCafe: { ein: 'ein Café', name: 'Café', teil: 2 },
@@ -68,6 +69,9 @@ export const LADEN_ORTE = {
   Dresden: { laden: 'shopDoner', t: ['Currywurst, Stufe 2'] },
   Fulda: { laden: 'shopDoner', t: ['eine Currywurst'] },
   Osaka: { laden: 'shopDoner', t: ['genau 15 Pommes'] },
+  // Chicago, 17.07.2024 (MZrSvK8ITH8). Vorher wurde der Laden hier unter allen Arten ausgewählt.
+  Chicago: { laden: 'diner', ersetzt: null, t: ['einen Riesen-Brownie', 'einen Unmöglich-Burger', 'den kleinsten Eisbecher der Welt'],
+    ansage: 'Im Diner ist die Bedienung mit Absicht unfreundlich. Rechts am Brunnen ist noch eine Parklücke frei.' },
   'New York City': { laden: 'shopPizza', t: ['eine 99-Cent-Pizza'] },
   Wiesbaden: { laden: 'shopPizza', t: ['eine Pizza Funghi'] },
   Ingolstadt: { laden: 'shopElectro', t: ['eine Fernbedienung'] },
@@ -106,6 +110,19 @@ export const LADEN_SZENE = {
   'eine Guthabenkarte': {
     ding: 'guthabenkarte', rede: [['adam', 'Kann ich mit … Guthabenkarte bezahlen?'], ['adam', 'Ich nehme die Kreditkarte.']],
     dazu: 'Also alles, was man braucht, um irgendwas zu kaufen.', q: 'kXXd296H_pE?t=275 XsAC2aZgJEk?t=2881',
+  },
+  // Chicago, 17.07.2024 (MZrSvK8ITH8, Pakete 04 und 88). Die Frechheiten sind dort Teil der Vorstellung.
+  'einen Riesen-Brownie': {
+    ding: 'brownie', rede: [['stand', 'USA! USA! Alles ist groß hier!'], ['adam', 'Sie werden langsam ganz schön freundlich, das gefällt mir nicht.']],
+    dazu: 'Die hat gelächelt, die gehört nicht in den Laden hier.', q: 'MZrSvK8ITH8?t=669 MZrSvK8ITH8?t=677 MZrSvK8ITH8?t=853',
+  },
+  'einen Unmöglich-Burger': {
+    ding: 'burger', rede: [['stand', 'Hier ist Ihr Unmöglich-Burger. Genauso unmöglich wie Sie sind.']],
+    dazu: 'Mit solchen Leuten kann ich im Stream arbeiten.', q: 'MZrSvK8ITH8?t=176 MZrSvK8ITH8?t=154',
+  },
+  'den kleinsten Eisbecher der Welt': {
+    ding: 'sundae', rede: [['adam', 'Gebe ich mehr Trinkgeld, wenn Sie unfreundlich sind?'], ['stand', 'Unfreundlich.']],
+    dazu: '… ich freue mich darauf, die Pommes in das Eis zu dippen.', q: 'MZrSvK8ITH8?t=130 MZrSvK8ITH8?t=575',
   },
   // --- Bäckerei
   'einen Tortenboden': {

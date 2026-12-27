@@ -1,5 +1,7 @@
 // Blick vom Fahrer zur Parklücke. Gedrehte Grundrisse samt Höhe, in den Koordinaten
 // des Ortsplans. Die Messung kennt keine fahrenden Wagen und keine Kameraschwenks.
+import { parkschildVon } from '../../src/world/kit/platzladen-plan.js';
+
 export function treffer(von, bis, fp, unten, oben) {
   const c = Math.cos(fp.ang), s = Math.sin(fp.ang);
   const x = von[0] - fp.cx, z = von[2] - fp.cz;
@@ -41,7 +43,7 @@ export function tafeln(plan) {
   function finde(p) {
     return p && plan.items.find((it) => it.name === p.name && it.x === p.x && it.z === p.z);
   }
-  const parken = finde({ ...bucht.schild, name: plan.markt.laden ? 'platzParken' : 'xmasParken' });
+  const parken = finde({ ...bucht.schild, name: plan.markt.laden ? parkschildVon(plan.markt.laden) : 'xmasParken' });
   const p = parken ? raster(parken, [3.28, 0.32, 0.32, 0.05]) : null;
   const dach = finde(huetten[0]);
   if (plan.markt.laden) {
@@ -100,7 +102,7 @@ export async function messeLaeden() {
   const { ARTEN, TAFEL } = await import('../../src/world/kit/platzladen-waren.js');
   const { platzladen } = await import('../../src/world/kit/platzladen.js');
   platzladen((name, typ, bauen, opt) => {
-    if (name === 'platzParken') return;
+    if (name.startsWith('platzParken')) return;
     const art = ARTEN[name.slice(5, name.indexOf('@'))];
     const b = new Bau();
     const [w, h] = art.schild ? [art.schild[1], art.schild[1] / atlasAspect(art.schild[0])] : [TAFEL.w, 0.42];

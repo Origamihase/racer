@@ -206,6 +206,38 @@ const megafon = (b, x, y, z, ry) => b.xf([x, y, z], [0, ry, Math.PI / 2 - 0.12],
 /** farben: Markise (und Kacheln, Tür), innen: Wände im Laden, schild: Feld im Atlas und seine Breite, oder lettern: Text, Höhe, Tafel, Schrift. */
 export const ARTEN = {
   LaFamila: verkaufsstand(TRESEN, REGAL, REGAL_Z, reihe),
+  // „Zum Unfreundlichen“, Chicago. Neon und Rauten wie am Tresen auf eddebevics.com/about/,
+  // am Platz als kleiner Verkauf mit eigenem Schriftzug. MZrSvK8ITH8, 17.07.2024, 1:22 und 11:09.
+  Diner: {
+    farben: [0xcc2638, WEISS], innen: 0xbfeae0, lettern: ['ZUM UNFREUNDLICHEN', 0.172, 0x10374a, WEISS],
+    waren(b) {
+      const { F } = b;
+      // Milchgläser, Kaffeetassen und das Rautenmuster an der Rückwand
+      reihe(9, 2.84, (x, i) => {
+        F.extrude([[x, 1.8], [x + 0.15, 2.06], [x, 2.32], [x - 0.15, 2.06]], -2.08, -2.07, i % 2 ? 0x26878b : WEISS, { caps: 'f', sides: false });
+        tasse(b, x, REGAL[0], REGAL_Z, i % 2 ? PAL.red : WEISS);
+        F.lathe(x, REGAL[1], REGAL_Z, [[0.065, 0], [0.026, 0.025], [0.042, 0.08], [0.08, 0.25]], [PAL.steel, PAL.steel, i % 2 ? 0xf099ac : WEISS], { seg: 8 });
+        F.ball(x, REGAL[1] + 0.25, REGAL_Z, 0.074, WEISS, { ws: 7, hs: 4, sy: 0.8 });
+        F.rod([x, REGAL[1] + 0.26, REGAL_Z], [x + 0.055, REGAL[1] + 0.39, REGAL_Z], 0.011, PAL.red, { seg: 5 });
+      });
+      // Die Mitte bleibt für die Abstimmung frei. Senf und Ketchup links, rechts der Burger.
+      for (const [i, farbe] of [PAL.red, CITY.gold].entries()) flasche(b, -1.19 + i * 0.22, TRESEN, 0.11, farbe, WEISS, 0.32, 0.08);
+      F.lathe(1.09, TRESEN, 0.12, [[0.23, 0], [0.26, 0.035], [0.18, 0.04], [0.19, 0.1], [0.21, 0.12], [0.19, 0.14], [0.2, 0.21], [0.18, 0.24], [0.19, 0.27], [0.14, 0.33], [0, 0.35]],
+        [WEISS, WEISS, TEIG[0], 0x81b236, 0x81b236, 0x693121, PAL.red, TEIG[0], TEIG[0], TEIG[0]], { seg: 12 });
+    },
+    zeichen(b) {
+      const { F, L } = b;
+      // Aufgeständerte Leuchtreklame, an beiden Seiten auch vom Gehweg aus lesbar.
+      for (const x of [-0.74, 0.74]) F.box(x, 0, 0, 0.085, 0.51, 0.09, PAL.steel);
+      for (const s of [-1, 1]) for (let j = 0; j < 3; j++) F.box(s * (1.21 - j * 0.07), 0.89 - 0.15 * j, 0, 0.65, 0.095, 0.1, 0x21a4ab);
+      F.extrude([[-1.28, 1.37], [0, 1.18], [1.28, 1.37], [1.07, 0.32], [0, 0.15], [-1.07, 0.32]], -0.09, 0.09, 0x0d3347);
+      for (const ry of [0, Math.PI]) b.at(0, 0, 0, ry, () => {
+        F.extrude([[-1.19, 1.28], [0, 1.11], [1.19, 1.28], [1, 0.39], [0, 0.23], [-1, 0.39]], 0.09, 0.115, 0xc4223d);
+        leuchtschrift(b, 'DINER', 0, 0.51, 0.126, 0.47, LICHT.warm);
+        if (!b.lod) for (const x of [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75]) L.ball(x, 0.32 + Math.abs(x) * 0.135, 0.12, 0.027, LICHT.stern, { ws: 6, hs: 4 });
+      });
+    },
+  },
   Bakery: {
     farben: [0xd98a3c, WEISS], innen: 0xf6dca6, schild: ['bakery', 2.66],
     waren(b) {

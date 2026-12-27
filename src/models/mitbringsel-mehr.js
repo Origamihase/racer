@@ -30,6 +30,55 @@ function kirschen(b, s, x, y, z) {
 }
 
 export const MEHR_DINGE = {
+  // Chicago (MZrSvK8ITH8, 17.07.2024). Die Portionen sollen schon auf dem Tresen den Witz erzählen.
+  brownie: (b) => {
+    const g = teller(new Bau(), 0.146, 0x9de7e2);
+    // Ein dickes Stück mit gebrochener Kruste, Schokostücken und glänzenden Fäden aus Schokosoße.
+    const rnd = folge(669);
+    g.kasten(0.209, 0.082, 0.157, 0x592817, { at: [0, 0.049, 0], rund: 0.012 });
+    for (let i = 0; i < 24; i++) {
+      const x = (i % 6 - 2.5) * 0.033, z = (Math.floor(i / 6) - 1.5) * 0.037;
+      g.kasten(0.034, 0.011, 0.038, i % 3 ? 0x914726 : 0x7d3a25, { at: [x, 0.089, z], rot: [rnd() * 0.12, rnd() * 0.25, 0], rund: 0.002 });
+      g.kugel(0.0065, F.schoko, { at: [x + rnd() * 0.018 - 0.009, 0.095, z], fein: 7 });
+    }
+    for (let i = -2; i <= 2; i++) {
+      const x = i * 0.035;
+      g.schnur([[x - 0.021, 0.086, -0.077], [x - 0.014, 0.097, -0.048], [x, 0.098, 0], [x + 0.013, 0.098, 0.06], [x + 0.017, 0.087, 0.078], [x + 0.017, 0.048 + rnd() * 0.03, 0.08]], 0.0045, 0x351611, { art: 'glanz' });
+    }
+    return b.dazu(g, { at: [0, 0.046, 0], rot: [0.34, -0.34, 0] });
+  },
+  burger: (b) => {
+    // Vegetarisch. Die drei Gurkenscheiben hat Adam alle auf einem Fleck gefunden (5:03).
+    const r = 0.083;
+    b.dreh([[0, 0], [0.065, 0], [r, 0.01], [r, 0.029], [0, 0.03]], F.teig);
+    for (let i = 0; i < 11; i++) {
+      const a = i * TAU / 11;
+      b.kugel(0.031, i % 2 ? 0x8ebe30 : 0x5b9429, { at: [0.064 * Math.sin(a), 0.033, 0.064 * Math.cos(a)], s: [1, 0.33, 1], rot: [0.22, a, i % 2 * 0.3], fein: 10 });
+    }
+    b.dreh([[0, 0.037], [0.081, 0.037], [0.089, 0.045], [0.086, 0.061], [0.08, 0.066], [0, 0.066]], 0x6a2c15);
+    b.rolle(0.084, 0.081, 0.014, 0xe53624, { at: [0, 0.066, 0] });
+    for (let i = 0; i < 3; i++) b.rolle(0.028, 0.028, 0.007, 0x87a22a, { at: [-0.025 + i * 0.011, 0.079 + i * 0.006, 0.068], fein: 14 });
+    b.dreh([[0, 0.088], [0.082, 0.088], [0.087, 0.098], [0.084, 0.114], [0.07, 0.13], [0.046, 0.141], [0.025, 0.145], [0, 0.146]], (x, y) => y < 0.101 ? 0xffc674 : 0xd78130);
+    for (let i = 0; i < 36; i++) {
+      const q = Math.sqrt((i + 1) / 36), a = i * 2.4;
+      b.kugel(0.0045, 0xffe6a3, { at: [0.078 * q * Math.sin(a), 0.147 - 0.023 * q ** 2.65, 0.078 * q * Math.cos(a)], rot: [0.4 * q, a, 0], s: [0.54, 0.4, 1], fein: 6 });
+    }
+    return b;
+  },
+  sundae: (b) => {
+    // Kleiner Fußbecher mit Schokosoße, Sahne und Kirsche (eddebevics.com/eds-menu-desserts-1/).
+    b.dreh([[0, 0], [0.036, 0], [0.035, 0.005], [0.012, 0.012], [0.01, 0.023], [0.03, 0.036], [0.041, 0.066], [0.041, 0.077], [0, 0.077]], (x, y) => y < 0.036 || y > 0.066 ? 0x9dd8ea : F.weiss, { art: 'glanz' });
+    b.kugel(0.039, 0xffe9bd, { at: [0, 0.075, 0], s: [1, 0.85, 1] });
+    b.kugel(0.032, F.schoko, { at: [0, 0.096, 0], s: [1, 0.48, 1], art: 'glanz' });
+    b.schnur([[0, 0.097, 0.018], [-0.007, 0.091, 0.036], [-0.006, 0.07, 0.041], [0.001, 0.05, 0.037], [0.002, 0.037, 0.029]], 0.005, F.schoko, { art: 'glanz' });
+    const sahne = Array.from({ length: 28 }, (_, i) => {
+      const r = 0.028 - i * 0.001;
+      return [r * Math.sin(i * 0.6), 0.101 + i * 0.0017, r * Math.cos(i * 0.6)];
+    });
+    b.schnur(sahne, 0.011, F.weiss, { stuecke: 52 });
+    return b.kugel(0.016, 0xce112d, { at: [0.009, 0.145, 0.006], art: 'glanz' });
+  },
+
   // --- Bäckerei
   // ein Stück vom Blech: Biskuit, Creme, Erdbeeren unter Tortenguss, ein Klecks Sahne
   erdbeerkuchen: (b) => {
@@ -293,6 +342,7 @@ export const MEHR_DINGE = {
 
 /** Wie er sie hält (siehe mitbringsel.js HALT). */
 export const MEHR_HALT = {
+  brownie: { halb: 0.134, tief: 0.045 }, burger: { halb: 0.087, tief: 0.066 }, sundae: { halb: 0.043, tief: 0.042 },
   erdbeerkuchen: { halb: 0.102, tief: 0.03 }, kroetenherz: { halb: 0.1, tief: 0.04 }, leerewaffeln: { halb: 0.05, tief: 0.02 },
   crepemarzipan: { halb: 0.112, tief: 0.04 }, kaesekuchen: { halb: 0.102, tief: 0.03 }, schokolade: { halb: 0.068, tief: 0.04 },
   woerterbuch: { halb: 0.08, tief: 0.05 }, plapperkaktus: { halb: 0.062, tief: 0.03 }, okarina: { halb: 0.108, tief: 0.06 },
