@@ -727,8 +727,10 @@ export class EreignissePart {
     const P = D.pending;
     if (!P || this.t < P.at || !this.dsQuiet(this.voiceUntil > P.hold ? this.voiceUntil : P.before)) return;
     let d = STAPEL[P.i];
-    // (eine aus der Ferne, durchsagen.js ausDerFerne, stimmt überall)
-    if (!P.fern && !this.dsFits(d)) {
+    // (eine aus der Ferne, durchsagen.js ferne, kommt auch dann nicht mitten in einem Ort, wenn der Wagen erst nach dem Kauf
+    // hineinfuhr, und nicht mehr, wenn ihr Ort inzwischen das Ziel ist: gefunden von Codex, 27.12.2026)
+    const vorbei = P.fern ? this.dsHier() || D.orte.has(d.ort) || placeKey(this.navi.target?.place ?? -1) === d.ort : !this.dsFits(d);
+    if (vorbei) {
       D.putBack(P.i);
       P.i = this.dsDraw();
       P.fern = D.fern;

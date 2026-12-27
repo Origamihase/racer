@@ -11,6 +11,7 @@
 //   node tools/durchsagenruhe-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Durchsagen, ALL, STAPEL, FERN, THEMEN, ausDerFerne, merkmal, zurLage } from '../src/game/durchsagen.js';
+import { places } from '../src/map/graph.js';
 import { DEFAULT_SAVE, GEHOERT_MAX, parseSave } from '../src/save.js';
 
 let fails = 0;
@@ -104,6 +105,38 @@ const ohneWort = (d) => !d.when && !d.ort;
   ok(zu('', '', 'Kiel') && zu('', '', 'Köln') && !zu('', 'Köln', 'Köln') && !E.ferne('Kiel', '').length, 'aus der Ferne kommt eine zum Ziel oder mitten in einem Ort, oder zu Kiel und Köln nie eine');
   E.orte.add('Kiel');
   ok(!zu('', '', 'Kiel') && zu('', '', 'Köln'), 'aus der Ferne kommt eine zu einem Ort, durch den der Wagen schon fuhr');
+}
+
+// --- im Spiel: gekauft auf freier Strecke, gesprochen erst hinter dem Ortsschild (gefunden von Codex, 27.12.2026) ----------
+{
+  const da = places.findIndex((p) => p.key === 'Bielefeld');
+  // wo der Wagen ist, wenn sie sprechen soll, und ob sie dann kommt
+  const probe = (wo) => {
+    const { game: g, trip, log } = makeStream({ driver: DRIVERS.mittel, seed: 6 });
+    let section = { kind: 'ab' };
+    g.world.trip = () => Object.defineProperty(Object.create(trip), 'section', { get: () => section });
+    g.t = 100;
+    g.navi.target = null;
+    g.updateDurchsagen();
+    for (let k = 0; k < 50 && !g.ds.pending?.fern; k++) {
+      g.ds.pending = null;
+      g.T.durchsage = 0;
+      g.updateDurchsagen();
+    }
+    const d = STAPEL[g.ds.pending.i];
+    if (wo === 'ort') section = { ...trip.section, kind: 'stadt', place: da, node: places[da].node };
+    g.navi.driveSecs = () => 600; // (die gestellte Strecke kennt keinen Weg zum Ziel)
+    if (wo === 'ziel') g.navi.target = { ...g.navi.targets[0], place: places.findIndex((p) => p.key === d.ort) };
+    g.voiceUntil = Math.min(g.voiceUntil, g.ds.pending.hold);
+    g.t = g.ds.pending.at + 0.01;
+    g.updateDurchsagen();
+    const mal = log.say.filter((s) => s.text === d.text).length;
+    return { mal, gemerkt: g.save.gehoert.includes(merkmal(d)), fern: log.say.some((s) => FERN.some((i) => STAPEL[i].text === s.text && STAPEL[i].ort !== 'Bielefeld')) };
+  };
+  const [frei, ort, ziel] = [probe('frei'), probe('ort'), probe('ziel')];
+  ok(frei.mal === 1 && frei.gemerkt, `auf freier Strecke kam die gekaufte aus der Ferne ${frei.mal}-mal (soll 1)`);
+  ok(ort.mal === 0 && !ort.gemerkt && !ort.fern, 'erst hinter dem Ortsschild gesprochen, kam trotzdem eine aus der Ferne');
+  ok(ziel.mal === 0 && !ziel.gemerkt, 'ihr Ort wurde nach dem Kauf das Ziel, und sie kam trotzdem ungeprüft');
 }
 
 // --- 4. fünf Streams mit demselben Spielstand ---------------------------------------------------------------------------
