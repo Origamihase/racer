@@ -373,11 +373,18 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
   // Auf dem Rathaus und den beiden Eckpavillons lag im Winter kein Schnee.
   // Nur die geneigten großen Flächen messen, ohne Schmuck und Laterne.
   for (const fern of [false, true]) {
-    const pruefe = (name, teil, passt, min, art = STOFFDACH) => {
-      const flaechen = [...dreiecke(kit.geo(name, fern).fixed)].filter(d => schraeg(d) && d.fl > 1 && passt(d.p));
+    const pruefe = (name, teil, passt, min, art = STOFFDACH, neigung = schraeg) => {
+      const flaechen = [...dreiecke(kit.geo(name, fern).fixed)].filter(d => neigung(d) && d.fl > 1 && passt(d.p));
       const m2 = flaechen.reduce((summe, d) => summe + d.fl, 0);
       ok(m2 > min && flaechen.every(d => d.f.every(f => weichheit(f) === art)), name + (fern ? ' fern' : ' nah') + ': ' + teil + ' ohne Schneefläche');
     };
+    pruefe('schloss', 'Mansarddächer', p => p.every(([, y]) => y >= 14), 1980);
+    // Die 22 Gauben (je 1,70 m im Quadrat) stehen nur in der Nahansicht auf dem Schloss.
+    if (!fern) pruefe('schloss', 'Gaubendächer', p => p.every(([, y]) => y > 16), 63, STOFFDACH,
+      d => d.N[1] > 0.99 && Math.abs(d.fl - 1.7 * 1.7 / 2) < 0.0001);
+    // Das Dach des Stadions steigt auf 18 m nur 2,4 m an. Die Oberseite liegt über
+    // der normalen Grenze für Dachschrägen. Unterseite und Ränge bleiben frei.
+    pruefe('stadion', 'Dachring', p => p.some(([, y]) => y === 25) && p.some(([, y]) => y > 27.39), 7200, STOFFDACH, d => d.N[1] > 0.98);
     // Die Zickzackmuster in Wien und Basel werden Feld für Feld gezeichnet.
     // Auch frei geformte Dächer aus Dreiecken oder Prismen brauchen die Schneeschicht.
     // In Wien stehen auch die Spitzen der beiden Heidentürme in diesem Bereich.
