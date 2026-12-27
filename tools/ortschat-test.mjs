@@ -185,9 +185,13 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
 // lang: Hier behält jeder den gewürfelten.
 // Wie lange sich der Gruß an einen Neuen Zeit lässt, würfelt der Chat, 3,5 bis 7 Sekunden – studio.js GRUSS_ZURUECK. Kam
 // der Neue kurz vor Schluss, stand sein Gruß im einen Stream schon da und stand im anderen noch aus: 1544 statt 1543
-// Zeilen in der Rüttel-Probe mit 3 (23.12.2026). Die Grüße zählen deshalb für sich, und nur der letzte darf fehlen)
+// Zeilen in der Rüttel-Probe mit 3 (23.12.2026). Die Grüße zählen deshalb für sich, und nur der letzte darf fehlen.
+// Aus demselben Grund gilt hier jeder Käufer einer Durchsage als neu: „Ich bin gerade erst reingekommen“ sagt nur, von wem
+// noch nichts kam (FACTS neuling). Hatte der gewürfelte Käufer nur im einen Stream schon geschrieben, sprang dort eine andere
+// Durchsage ein – Keim 5 in der Rüttel-Probe mit 2, 27.12.2026)
 const gewuerfelt = (g) => {
   g.neuerName = (name = viewerName()) => name;
+  g.bekannte = () => [];
   g.gruesse = 0;
   const echt = g.chatLine;
   g.chatLine = function (topf, ...rest) {
