@@ -66,6 +66,20 @@ const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
     // (mit dem Namen davor vier Zeilen im Chat)
     ok(zeichen(t) <= 105, `„${t}“ ist mit ${zeichen(t)} Zeichen zu lang für den Chat`);
   }
+  // Verstehen muss es auch, wer den Stream nicht kennt (der Eigentümer, 27.12.2026: „Warum ist ein Krimi ein Brillenersatz?“): Diese
+  // Wörter kennen nur Fans. Steht eines in einer Szene oder im Chat dazu, steht in derselben Szene auch, was gemeint ist
+  const ERKLAERT = {
+    Brillenersatz: /statt Brille/, Matschbrötchen: /Schaumküsse/, 'falsche Bude|richtige Bude': /Pommes schon bestellt/, 'Frosch“': /grün/, Bonscher: /Bonbon/, 'von der Kaktus': /Messe/, 'In Reihen': /Sinsheim/,
+    Baumgetränk: /Schredder/, 'falschen Herzes': /Lebkuchenherz/, 'Bus sehen': /nur die Mannschaft/, 'bei jedem Zehner voll': /2 €|rundet/, 'null Euro': /Schein/,
+  };
+  const erzaehlt = [
+    ...EINKAEUFE.map((e) => [e.t, e, (e.laden === 'weihnachtsmarkt' ? MARKT_SZENE : LADEN_SZENE)[e.t]]).filter(([, , s]) => s).map(([t, e, s]) => [t, ...s.rede.map(([, text]) => text), s.dazu, s.c ?? e.c]),
+    ...SCAMTUETE.map((e) => [e.t, e.satz, e.c]), ...[...daten.MITLEID_CHAT, ...daten.MITLEID_GEGEN, ...daten.MITLEID_FUER, ...SCAM_DAVOR, ...SCAM_DANACH].map((e) => [e.t]), ...MARKT_KAUF.map((t) => [t]),
+  ].map((worte) => worte.join(' · '));
+  for (const [wort, sinn] of Object.entries(ERKLAERT)) {
+    const da = erzaehlt.filter((t) => new RegExp(wort).test(t));
+    ok(da.every((t) => sinn.test(t)), `„${wort}“ versteht nur, wer den Stream kennt: ${da.filter((t) => !sinn.test(t))}`);
+  }
   // „Drin: ein Kaktus“, aber „Mitleidskauf im Café: einen Kakao“
   for (const e of [...MYSTERYBOX, ...PAKET_INHALT, ...SCAMTUETE]) ok(!/^(einen|den) /.test(e.t), `„Drin: ${e.t}“`);
   for (const e of EINKAEUFE) {

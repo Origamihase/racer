@@ -11,14 +11,14 @@
 // was der Spieler markiert, hüpft einmal hoch. Dann im Wechsel, wer
 // gerade spricht – die Leute hinter dem Tresen über Mini Adams Schulter, Mini Adam über ihre –, beim Bezahlen über den Tresen,
 // und zum Schluss von vorn, was er gekauft hat. Eine Scambetrugstüte packt er dort noch aus: Sie wackelt, das Ding springt
-// oben heraus in seine Hände, und die leere Tüte fällt vor ihm auf den Boden. Der Wagen steht so lange (world.hold).
+// oben heraus in seine Hände, und die leere Tüte fällt vor ihm auf den Boden. Der Wagen steht so lange (world.hold). Hat der
+// Spieler nichts genommen (Phase 'nichts'), sagt Mini Adam das den Zuschauern und steigt ein; die Waren bleiben auf dem Tresen.
 //
 // In die Kamera schaut er nur, wenn er mit den Zuschauern redet (data-weihnachtsmarkt.js 'chat'). Redet er mit den Leuten am
 // Stand, sind sie mit im Bild, und er sieht sie an (der Eigentümer, 24.12.2026, zu einem „Ihnen“ in die Kamera: „Wenn ein
 // Passant gemeint war, fehlte der Passant“).
 import * as THREE from 'three';
 import { AUSPACKEN, KAUF } from '../game/marktkauf.js';
-import { markiert } from '../game/kaufwahl.js';
 import { MARKT } from '../game/gags.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
 import { buildKarton, KARTON } from '../models/kaugummiautomat.js';
@@ -243,7 +243,7 @@ function auslegen(r) {
   const { hoch, sprung, gross } = MK_AUSLAGE;
   const { t } = m.game;
   const { run } = r;
-  const i = markiert(run.wahl);
+  const i = run.wahl.zeiger;
   for (const [k, a] of r.auslage.entries()) {
     if (k !== i) a.seit = null;
     else a.seit ??= t;
@@ -272,7 +272,7 @@ function musternd(r, tp, fragt) {
     const [px, py, pz] = auswahlVon(r, engesFeld() ? MK_SHOTS.auswahlEng : MK_SHOTS.auswahl);
     return schau([-px, py - MK_STAND.hoch, MK_STAND.z - pz], 0.3);
   }
-  const a = r.auslage[markiert(r.run.wahl) ?? Math.floor(tp / MK_AUSLAGE.blick) % r.auslage.length];
+  const a = r.auslage[r.run.wahl.zeiger ?? Math.floor(tp / MK_AUSLAGE.blick) % r.auslage.length];
   schau([x - a.x, MK_STAND.tresen + 0.08 - MK_STAND.hoch, MK_STAND.z - a.z], 0.3);
 }
 
@@ -443,13 +443,14 @@ export function mkPlace(dt) {
   m.drone.init = false;
   if (!r.da) waren(r);
   const { szene } = R;
-  // (bis zum ersten Satz liegen die Waren zur Wahl noch da)
-  const liegt = !!R.wahl && (R.phase === 'aus' || R.phase === 'wahl');
+  // (bis zum ersten Satz liegen die Waren zur Wahl noch da, ohne Kauf bis zum Schluss)
+  const leer = R.phase === 'nichts' || (R.phase === 'ein' && !szene);
+  const liegt = leer || (!!R.wahl && (R.phase === 'aus' || R.phase === 'wahl'));
   if (!liegt && !r.ding) nimm(r, r.auslage[R.wahl.zeiger].ding);
   const { adam, ding, karte } = r;
   const S = R.satz;
   const spricht = !!S && S.von !== null && g.t < S.von + S.dur;
-  const zeigt = R.phase === 'zeigen' || R.phase === 'auspacken' || R.phase === 'ein';
+  const zeigt = !leer && (R.phase === 'zeigen' || R.phase === 'auspacken' || R.phase === 'ein');
   // seit wann die Scambetrugstüte offen ist (Sekunden), und wie weit er schon hält, was darin war (0 … 1)
   const offen = R.offen ? g.t - R.offen : 0;
   const raus = smoothstep(0.1, 0.45, offen);
@@ -510,7 +511,7 @@ export function mkPlace(dt) {
   const miene = R.phase === 'rede' ? `${R.i}` : R.phase + (R.offen ? ' offen' : '') + (liegt && szene ? ' entschieden' : '');
   if (r.miene !== miene) {
     r.miene = miene;
-    if (R.phase === 'rede') {
+    if (R.phase === 'rede' || R.phase === 'nichts') {
       adam.setMood('happy', 2.4, S?.wer === 'stand' ? 0.4 : 1);
       schau(S?.zu === 'chat' ? KAMERA : [adam.root.position.x - r.wirt, KAMERA[1], MK_STAND.z - MK_STAND.wirt], 14);
     } else if (R.phase === 'wahl') adam.setMood(...(szene ? ['nod'] : ['happy', 2.4, 0.6]));
@@ -538,6 +539,7 @@ export function mkPlace(dt) {
   else if (R.phase === 'gabe') kamera('kasse', KAUF.gabe);
   else if (R.phase === 'aus' || (tp < KAUF.totale && R.phase === 'rede' && !R.wahl)) kamera(r.erste, 3);
   else if (R.phase === 'wahl') kamera('auswahl', 5);
+  else if (leer) kamera('adam', 3);
   else kamera(S.wer === 'stand' ? 'stand' : S.zu === 'chat' ? 'adam' : 'gegen', 3);
   return { inside: false };
 }

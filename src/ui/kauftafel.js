@@ -17,11 +17,11 @@ const el = (tag, cls, parent) => {
   return e;
 };
 
-/** Wie man aussucht und nimmt, je nach Gerät. */
-function tasten(device) {
-  if (device === 'touch') return 'Tippe an, was es werden soll';
+/** Wie man aussucht und nimmt, je nach Gerät. kurz: Neben den Sekunden passt es sonst nicht in eine Zeile. */
+function tasten(device, kurz = false) {
+  if (device === 'touch') return kurz ? 'Tippe eine Ware an' : 'Tippe an, was es werden soll';
   const nimm = hinweisTaste('aktion', device, true);
-  return device === 'gamepad' ? 'Steuerkreuz sucht aus · ' + nimm + ' nimmt' : keyName('ArrowUp') + ' ' + keyName('ArrowDown') + ' sucht aus · ' + nimm + ' nimmt';
+  return device === 'gamepad' ? (kurz ? '✚' : 'Steuerkreuz') + ' sucht aus · ' + nimm + ' nimmt' : keyName('ArrowUp') + ' ' + keyName('ArrowDown') + ' sucht aus · ' + nimm + ' nimmt';
 }
 
 /**
@@ -35,12 +35,14 @@ function wort(T) {
   return favorit ? 'Der Chat will: ' + favorit : 'Der Chat stimmt ab. Das letzte Wort hast du.';
 }
 
-/** Der Streifen ganz unten: wie es geht und wie lange noch. */
+/** Der Streifen ganz unten: wie es geht, wie lange noch, und zum Schluss, was ohne eine Wahl geschieht. */
 function hinweis(T) {
   if (T.entschieden) return 'Mini Adam kauft: ' + T.dinge[T.zeiger].name;
   if (T.fest) return 'Solange der Chat abstimmt, kannst du noch wechseln';
   if (T.rest === null) return tasten(T.device);
-  return 'Noch ' + Math.ceil(T.rest) + ' s · ' + tasten(T.device);
+  const noch = 'Noch ' + Math.ceil(T.rest) + ' s';
+  if (T.rest > WAHL.knapp) return noch + ' · ' + tasten(T.device, true);
+  return T.zeiger === null || T.device === 'touch' ? noch + ', sonst kauft er nichts' : noch + ' · ' + hinweisTaste('aktion', T.device, true) + ' nimmt, sonst nichts';
 }
 
 export class KaufTafel {
@@ -115,8 +117,8 @@ export class KaufTafel {
   stand(T) {
     this.el.classList.toggle('gegen', T.gegen);
     this.el.classList.toggle('fest', T.fest);
-    this.el.classList.toggle('wartet', T.rest !== null);
     this.el.classList.toggle('entschieden', T.entschieden);
+    this.el.classList.toggle('wartet', T.rest !== null);
     for (const [i, w] of this.waren.entries()) {
       if (!T.dinge[i]) continue;
       const p = T.stand?.[i] ?? 0;

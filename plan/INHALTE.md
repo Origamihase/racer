@@ -15,7 +15,7 @@ Das Wissensarchiv liegt in [`backrooms/wissensarchiv/`](../backrooms/wissensarch
 - **Quelle dazu:** im Code als Kommentar neben der Zeile, mit Video, Tag und Stelle (`// belegt: EDj1s8gKIN8 (Ravensburg 25.05.2017) 41:33 „der Chat ist enttäuscht“`), dazu im Text des PRs. Ein neuer Insider bekommt eine Zeile in `INSIDER.md`.
 - **„…“ nur für Sätze, die wirklich so gefallen sind.** Die Abschriften sind automatisch entstanden und haben Hörfehler. Ist ein Satz im Archiv unklar oder der Sprecher nicht sicher, schreib ihn ohne Anführungszeichen und ohne Namen, oder lass ihn weg.
 - **Das Datum ist der Tag des Streams,** nicht der des Hochladens. „(Upload)“ heißt: Der Tag des Streams ist nicht bekannt, dann kein Jahr nennen.
-- **Verstehen muss es auch, wer den Stream nicht kennt.** Ein kleiner Zusatz genügt oft: „Magdeburg 2018, im Wasser: „Oh, das ist kalt““.
+- **Verstehen muss es auch, wer den Stream nicht kennt.** Ein kleiner Zusatz genügt oft: „Magdeburg 2018, im Wasser: „Oh, das ist kalt““. Hör dir dafür auch die Sätze davor und danach an: Zu einem gekauften Krimi stand im Spiel nur „Das ist so ein bisschen mein Brillenersatz“, und der Eigentümer fragte zu Recht: „Warum ist ein Krimi ein Brillenersatz?“ (27.12.2026). Der nächste Satz hätte es erklärt: „Ich fühle mich intellektuell mit diesem Stapel Bücher“.
 
 ## Was nie ins Spiel kommt
 

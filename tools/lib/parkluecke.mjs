@@ -119,9 +119,11 @@ export function nimm(g, gegen = false) {
   if (w) waehle(w, { ding: gegen ? (w.favorit + 1) % w.auswahl.length : w.favorit });
 }
 
-/** Hat der Einkauf M ein Menü, ist es jetzt entschieden: Mini Adam nimmt, was der Spieler markiert hat, sonst den Wunsch des Chats. */
+/** Hat der Einkauf M ein Menü, ist es jetzt entschieden: Der Spieler nimmt, was er markiert hat, sonst den Wunsch des Chats. */
 export function entschieden(M) {
-  if (M.run.wahl && !M.run.what) M.entscheide();
+  if (!M.run.wahl || M.run.what) return;
+  if (M.run.wahl.zeiger === null) nimm(M.g);
+  M.entscheide();
 }
 
 /** Der Wagen steht in sec bei s auf x, das Spiel (o: siehe spiel) hat noch nicht begonnen. */
@@ -148,6 +150,7 @@ export function rangiert(ok, wo, sec, plan, lagen, enge) {
     T.step(0.1);
     const p = T.g.player;
     druck(T);
+    nimm(T.g);
     let bord = Infinity;
     let spiegel = Infinity;
     let links = Infinity;

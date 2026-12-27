@@ -81,11 +81,12 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   rückwärts in die Lücke, und Mini Adam steigt aus. Am Tresen liegen zwei oder drei Dinge vor ihm, und am Rand steht ein
   Menü mit ihrem Namen, Bild und Preis. Der Chat stimmt ab, das letzte Wort hast du: Pfeil hinauf und hinunter suchen aus,
   <kbd>E</kbd> nimmt, auf dem Handy tippst du die Ware an. Nimmst du etwas anderes, als der Chat will, ist er enttäuscht, und
-  die Stimmung sinkt. Wählst du nichts, kauft Mini Adam sechs Sekunden nach der Abstimmung, was der Chat will. Dabei fallen
-  Sätze, die Adam und die Leute in seinen Streams wirklich gesagt haben.
-  Danach parkt der Wagen selbst aus, und du kannst weiterfahren. An der Lücke steht einer von 13 Läden, von der Bäckerei
-  bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, steht es immer mit zur Wahl, in Saarbrücken zum Beispiel
-  der Crêpe mit Marzipan für 1,10 €. Am Scambetrugsstand packt Mini Adam seine Scambetrugstüte gleich aus.
+  die Stimmung sinkt. Von selbst wird nichts gewählt: Nimmst du 20 Sekunden lang nichts, kann sich Mini Adam nicht
+  entscheiden, kauft nichts und steigt wieder ein. Dabei fallen Sätze, die Adam und die Leute in seinen Streams wirklich
+  gesagt haben. Danach parkt der Wagen selbst aus, und du kannst weiterfahren. An der Lücke steht einer von 13 Läden,
+  von der Bäckerei bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, steht es immer mit zur Wahl, in
+  Saarbrücken zum Beispiel der Crêpe mit Marzipan für 1,10 €. Am Scambetrugsstand packt Mini Adam seine
+  Scambetrugstüte gleich aus.
 - **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
   <kbd>E</kbd>. Mini Adam zieht zum Beispiel fünf Kaugummis. Ist ein roter dabei? Tippe links für Ja oder rechts für Nein
   (A/D, Pfeiltasten, Steuerkreuz oder direkt auf die Antwort). Der Chat wettet mit Kanalpunkten. Tippst du richtig,
@@ -96,7 +97,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
   Den Mitleidskauf macht Mini Adam dort an der ersten Hütte statt im Laden. Hat Adam auf einem Markt nur ein oder zwei Dinge
   gefunden, liegen auch welche von anderen Märkten aus, damit es etwas zu wählen gibt. Das Sprachstudio kündigt die freie Lücke an und
-  sagt kurz davor, was zu tun ist.
+  sagt kurz davor, was zu tun ist, bis du zum ersten Mal eingeparkt hast.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
   eine Minute lang ganz links fahren. Geld bringt das keins – aber wer die Spur nutzt, macht den Chat
