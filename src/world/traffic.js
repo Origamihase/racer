@@ -2471,7 +2471,18 @@ export class Traffic {
     const mitte = this.wegSpur(c.s);
     const ziel = this.t < c.platzBis ? clamp(WEG.platz.rand - c.w / 2 - mitte, 0, WEG.platz.quer) : 0;
     c.quer = ziel + (c.quer - ziel) * Math.exp(-weg / WEG.lenkt);
-    const x = mitte + c.quer;
+    if (c.quer > 0 && this.strasse) c.quer = Math.min(c.quer, WEG.platz.quer * this.strasse.platzAnteil(c.s));
+    let x = mitte + c.quer;
+    if (c.quer > 0) {
+      // Am Brunnen rückt die Spur nach rechts. Der noch vorhandene Versatz
+      // darf den Wagen nicht über den Bordstein tragen. Beim Eindrehen
+      // schwenkt auch die vordere oder hintere Ecke um bis zu eine halbe
+      // Wagenlänge mal die Neigung aus. Dafür bleibt 10 cm Luft zum Schwenken.
+      const grenze = WEG.platz.rand - c.w / 2;
+      const schritt = Math.max(0, grenze + 0.10 - c.x) * weg / (c.len / 2 + weg);
+      x = Math.max(mitte, Math.min(grenze, clamp(x, c.x - schritt, c.x + schritt)));
+      c.quer = x - mitte;
+    }
     c.steig = (x - c.x) / weg;
     c.x = x;
   }
