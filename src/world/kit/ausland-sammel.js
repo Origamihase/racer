@@ -180,7 +180,7 @@ export function registerAuslandSammel(T) {
   fassung(['Saarbrücken', 'Wolfsburg'], 0xf9f6ec, 0xd8d2c7, 0x4b505b);
   fassung(['Braunschweig', 'Erlangen', 'Bayreuth'], 0xd9c7aa, 0xb7a58d, 0x535863);
   fassung(['Münster'], 0xae5341, 0xf3e2be, 0x48484e);
-  fassung(['Schwetzingen'], 0xe7a799, 0xf7e4c9, 0x616268);
+  fassung(['Schwetzingen'], 0xeeb2a4, 0xf7e4c9, 0x616268);
   fassung(['Weimar'], 0xf4ead8, 0xcbbcaa, 0xb26449);
   fassung(['Prien am Chiemsee'], 0xe2dbcc, 0xc1b59e, 0x535a5f);
 
