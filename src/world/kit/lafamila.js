@@ -283,8 +283,7 @@ landmark('laFamila', {
       }),
       tafel('kinderauto', 1.7, 0.9, 512, KINDERAUTO.x, STREET.top + 1.85, -1.42, 0, (ctx, w, h) => {
         rahmen(ctx, w, h, PAL.signYellow, PAL.red, h * 0.05);
-        setze(ctx, '1 €', [w * 0.05, h * 0.06, w * 0.9, h * 0.58], { schrift: SCHRIFTEN.fett, farbe: css(PAL.red), max: h * 0.58 });
-        setze(ctx, 'Auch für Erwachsene', [w * 0.05, h * 0.64, w * 0.9, h * 0.28], { schrift: SCHRIFTEN.rund, farbe: css(PAL.ink), max: h * 0.26 });
+        setze(ctx, '1 €', [w * 0.05, h * 0.1, w * 0.9, h * 0.8], { schrift: SCHRIFTEN.fett, farbe: css(PAL.red), max: h * 0.78 });
       }),
     ];
   },

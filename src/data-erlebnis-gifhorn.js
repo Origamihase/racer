@@ -81,7 +81,6 @@ const akte = {
       { bild: 'nah', tut: 'aus', dauer: 0.9, ton: ['stopMusik'] },
     ],
     chat: [
-      { t: 'Auch für Erwachsene! Steht extra dran 😂', q: V17 + 3531 },
       { t: 'Puh, er fährt noch 😂🚗', q: V17 + 3380 },
       { t: 'Bis Ladenschluss sitzen bleiben! 🛒', q: V17 + 3451 },
     ],
@@ -189,7 +188,7 @@ export const GIFHORN = {
     ['karten', 'weiter', 'nochein', { wahl: 'euro' }, 'komisch'],
   ],
   studio: [
-    'Rechts ist eine Parklücke frei. Dahinter steht ein Kinderauto, auch für Erwachsene.', // XsAC2aZgJEk 58:51
+    'Rechts ist eine Parklücke frei. Dahinter steht ein Kinderauto.', // XsAC2aZgJEk 54:34
     'Parklücke frei bei der Großfamilie! Da gibt es ein Kinderauto für einen Euro.', // XsAC2aZgJEk 54:34
   ],
 };
