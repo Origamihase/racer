@@ -106,6 +106,15 @@ export function warmPrograms() {
   fest.frustumCulled = false;
   fest.position.set(0, -50, 0);
   warmGroup.add(fest);
+  // und glänzende Teile, jedes in seiner eigenen Farbe: die Bälle in Leuna (xxl/baellebad.js). Sonst entstünde ihr
+  // Programm erst, wenn der Ort in Sicht kommt oder der Besuch beginnt (Szenen-Probe, 28.12.2026)
+  const glanz = new THREE.InstancedMesh(haus.geometry, cityKit().core.glossy, 1);
+  glanz.setMatrixAt(0, new THREE.Matrix4());
+  glanz.setColorAt(0, new THREE.Color(1, 1, 1));
+  glanz.receiveShadow = true;
+  glanz.frustumCulled = false;
+  glanz.position.set(0, -50, 0);
+  warmGroup.add(glanz);
   // der Regenbogen einer Folge BrunnenTV (Audit 9, Befund LF3, 16.12.2026): Jede Folge baut ihn mit eigenem Material
   // und gibt es an ihrem Ende frei, three.js mit ihm sein Programm – es entstand in jeder Folge mit Regenbogen neu,
   // mitten in der Kamerafahrt. Das Material dieses Musters bleibt (wie das ausgestanzte der Schattenwerfer): So behält
@@ -137,6 +146,8 @@ export function warmPrograms() {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
     // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt
     m.sky.far.warm(renderer, scene, tesla.root);
+    // das Schilderblatt für Orte, in denen kein Deutsch gesprochen wird (kit/schilder-sprachen.js)
+    cityKit().core.blaetter.vorwaermen(renderer);
     // die Tafeln des Fangbodens (xxl/fangboden.js) rechnen eigene Programme in eigene Ziele
     xxl.fang.warm(renderer);
     // Die drei kleinen Baken vor der ersten Ausfahrt stehen beim Bau oft schon im Nahbereich.
@@ -188,6 +199,7 @@ export function warmPrograms() {
   haus.geometry.dispose();
   haus.dispose();
   fest.dispose();
+  glanz.dispose();
   schatten.dispose();
   scenery.warmDone(warmScenery);
   pickups.warmDone(warmPickup);

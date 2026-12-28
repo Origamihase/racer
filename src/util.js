@@ -137,15 +137,20 @@ export function amStueck(gen) {
 
 /**
  * Den Generator gen Teil für Teil weiterreichen, jeden Teil in huelle(fn) gerechnet (stumm, ohneWurf): Was die Hülle
- * umstellt, gilt nur, solange er rechnet, nicht für das Bild dazwischen.
+ * umstellt, gilt nur, solange er rechnet, nicht für das Bild dazwischen. Bricht der Bau ab (raten.js lass), bricht auch gen
+ * ab und räumt auf: Sonst blieb das Schilderblatt einer verworfenen Vorstadt für immer belegt (#600).
  */
 export function* inHuelle(huelle, gen) {
   let r = huelle(() => gen.next());
-  while (!r.done) {
-    yield;
-    r = huelle(() => gen.next());
+  try {
+    while (!r.done) {
+      yield;
+      r = huelle(() => gen.next());
+    }
+    return r.value;
+  } finally {
+    if (!r.done) huelle(() => gen.return?.());
   }
-  return r.value;
 }
 
 export function hashString(str) {

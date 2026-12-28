@@ -304,12 +304,12 @@ export const EINKAEUFE = [
   { laden: 'weihnachtsmarkt', ort: 'Feldkirch', t: 'einen Teekerzenhalter', preis: 2.5, c: 'Ein Kerzenhalter aus Korken! „Das ist so mit Korken.“ – „Ja, das ist mit Korken.“ 🍾😂', q: 'ynuKJTaPL-g?t=448' },
   { laden: 'weihnachtsmarkt', ort: 'Feldkirch', t: 'drei Schokobananen', c: 'Adam: „Wir kommen eigentlich in der Schokobananen-Mission“ 🍌', q: 'ynuKJTaPL-g?t=548 ynuKJTaPL-g?t=653' },
   // Wer sein Quiz gewann, durfte sich etwas aussuchen. „49 €, das geht auch, oder?“
-  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'einen Elch', preis: 15, c: 'Hübscher als der Pinguin für 49 €, meint er 🫎😂', q: 'KFcfbK3_UnU?t=888' },
-  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'ein Lebkuchenherz', c: '„Ein kleines Lebkuchenherz reicht mir auch“, hieß es in Rüdesheim am Stand ❤️', q: 'KFcfbK3_UnU?t=996' },
+  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'einen Elch', preis: 15, c: 'Daneben stand ein Pinguin für 49 €. Adam: „Ich finde den Elch halt hübscher“ 🫎😂', q: 'KFcfbK3_UnU?t=888' },
+  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'ein Lebkuchenherz', c: 'Kleine Menschen brauchen also große Herzen? Mini Adam, das ist für dich ❤️😂', q: 'KFcfbK3_UnU?t=996' },
   // „Hier ist auf einer Seite wirklich schön, die andere Seite …“
-  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'etwas zum Umklappen', c: 'Adam: „Da kannst du immer deine Stimmung visualisieren, damit jeder Bescheid weiß“ 😊😡', q: 'KFcfbK3_UnU?t=1077' },
+  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'etwas zum Umklappen', c: 'Einmal umklappen, schon ist die Laune eine andere 😊😡', q: 'KFcfbK3_UnU?t=1077' },
   // Bei 8 € fragte er den Chat: „Machen wir bei jedem Zehner voll?“ Es wurde „das schwarze Schaf der Familie“
-  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'ein schwarzes Schaf', preis: 2, c: 'Adam: „Lass uns auf Krampf noch irgendwas kaufen, was 2 € kostet“ 🐑😂', q: 'aW3LTbZewEs?t=515' },
+  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'ein schwarzes Schaf', preis: 2, c: 'Erst für 8 € eingekauft, dann noch ein Schaf für 2 €. Macht genau einen Zehner 🐑😂', q: 'aW3LTbZewEs?t=515' },
   { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'Kopfhörer aus Wachs', preis: 5, c: 'Kopfhörer aus Wachs: kabellos, und der Akku hält ewig 🎧😂', q: 'aW3LTbZewEs?t=500' },
   { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'Croissant-Ohrringe', preis: 7, c: 'Ohrringe mit Croissants dran, gefunden auf dem Weihnachtsmarkt in Funchal 🥐😂', q: 'aW3LTbZewEs?t=541' },
   // „Das ist wirklich einer der schönsten Weihnachtsmänner, die ich jemals …“ Später verschenkte er ihn
@@ -363,7 +363,7 @@ export const SCAMTUETE = [
   // von der CAGGTUS in Leipzig, auf der Adam im Jahr davor schon Tüten verkauft hatte (gesprochen: Kaktus)
   { t: 'ein fröhlicher Kaktus', ding: 'kaktus', satz: '… einen fröhlichen Kaktus von der Kaktus. Von der Messe Kaktus.', c: 'Der lacht, weil er weiß, was die Tüte gekostet hat 🌵😂', q: 'qprz8VpPekI?t=849' },
   // „Boah, geil, Alter“, sagte der Käufer
-  { t: 'ein einziges Bonbon', ding: 'bonscher', satz: 'Aber Scambetrug muss Scambetrug sein. Deswegen ist hier einmal ein Bonscher.', c: 'Ein Bonscher, das ist ein Bonbon. Also genau eins, für 20 € 🍬😂', q: 'qprz8VpPekI?t=1369' },
+  { t: 'ein einziges Bonbon', ding: 'bonscher', satz: '… Scambetrug muss Scambetrug sein. Deswegen ist hier einmal ein Bonscher.', c: 'Ein Bonscher, das ist ein Bonbon. Also genau eins, für 20 € 🍬😂', q: 'qprz8VpPekI?t=1369' },
 ];
 
 /** Was der Chat ruft, bevor die Scambetrugstüte aufgeht. */
@@ -433,12 +433,11 @@ export const MITLEID_CHAT = [
 export const MITLEID_GEGEN = [
   // Ravensburg und Weingarten 2017: Der Chat wollte ein Lebkuchenherz mit einem ganz anderen Spruch
   { t: '2017 war es ein Lebkuchenherz: „Wie bitte, der Chat ist enttäuscht wegen des falschen Herzes?“ 💔', q: 'EDj1s8gKIN8?t=2493' },
-  { t: 'Adam: „Ich glaube, es ist egal, was man kauft, die Leute interpretieren alles hinein“ 😂', q: 'EDj1s8gKIN8?t=2525' },
   // zwei Titel: New York 2019, wo der Chat über Adams Bart bestimmte, und eine Messe in Leipzig 2023
   { t: '„Das passiert, wenn IHR bestimmt“, hieß mal ein Video. Jetzt bestimmen wir, und nix passiert 😤🗳️', q: 'SbzzvDXGKXI?t=201' },
   { t: '„Der Chat entscheidet was ich kaufe“, stand mal über einem Video. Lang ist’s her 😢', q: '11-kviu62hQ?t=0' },
   // schrieb jemand im Chat, als bei der Aufstiegsfeier in Kiel statt des Busses nur die Mannschaft kam
-  { t: 'So enttäuscht war der Chat, als in Kiel nur die Mannschaft kam: „Wir wollten den Bus sehen“ 😢', q: 'AtOnP6baL8c?t=934' },
+  { t: 'Bei der Aufstiegsfeier in Kiel wollte der Chat den Bus sehen, und nur die Mannschaft kam. So wie jetzt 😢', q: 'AtOnP6baL8c?t=934' },
   { t: 'Wir wollten doch {t} 😢', q: 'spiel' },
   { t: 'Und ich hatte mich so auf {t} gefreut 😭', q: 'spiel' },
   { t: 'Und wofür haben wir jetzt abgestimmt? 🗳️😤', q: 'spiel' },

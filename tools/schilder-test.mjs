@@ -62,12 +62,9 @@ const feldVon = new Map(SCHILD_FELDER.map(([key, x, y, w, h]) => [key, [x, y, w,
 /** Der Eintrag zu einem Feld: 'laden:3' → LAEDEN[3] */
 const EINTRAEGE = { laden: LAEDEN, film: FILME, plakat: PLAKATE, fan: FANSCHILDER };
 const eintrag = (key) => {
-  const [art, i, en] = key.split(':');
-  const f = EINTRAEGE[art]?.[+i] ?? null;
-  return f && en ? { ...f, t: f.en } : f;
+  const [art, i] = key.split(':');
+  return EINTRAEGE[art]?.[+i] ?? null;
 };
-/** Dasselbe Schild auf Deutsch: 'fan:1:en' → 'fan:1' */
-const deutsch = (key) => key.replace(/:en$/, '');
 const ORTE = places.filter((p) => !isModellstadt(p));
 const GRUPPEN = [...new Set([...GRUNDFELDER.map((g) => schildGruppe(g)), 'film'])];
 
@@ -75,7 +72,7 @@ const GRUPPEN = [...new Set([...GRUNDFELDER.map((g) => schildGruppe(g)), 'film']
 const kern = cityCore(W);
 const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.image.width >= 1024).map.image;
 {
-  ok(SCHILD_FELDER.length === LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length + FANSCHILDER.filter((f) => f.en).length && feldVon.size === SCHILD_FELDER.length, `${feldVon.size} Felder für ${LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length} Aufschriften`);
+  ok(SCHILD_FELDER.length === LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length && feldVon.size === SCHILD_FELDER.length, `${feldVon.size} Felder für ${LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length} Aufschriften`);
   ok(blatt.width === blatt.height && blatt.width <= 2048, `das Blatt misst ${blatt.width} × ${blatt.height}: Mehr als 2.048 kann nicht jedes Gerät`);
   // alle Felder, auch die von Hand gesetzten (citycore.js ATLAS_FIXED)
   const kaesten = atlasFelder().map(([key, x, y, w, h]) => [key, [x, y, x + w, y + h]]);
@@ -133,13 +130,19 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
   const abstand = (a, b) => (b.lat - a.lat) ** 2 + ((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180)) ** 2;
   const naechster = ORTE.map((a, i) => ORTE.reduce((best, b, j) => (j !== i && (best < 0 || abstand(a, b) < abstand(a, ORTE[best])) ? j : best), -1));
   for (const gruppe of GRUPPEN) {
-    const reihen = ORTE.map((p) => schildReihe(p, gruppe).map(deutsch));
+    const reihen = ORTE.map((p) => schildReihe(p, gruppe));
     const alle = [...new Set(reihen.flat())];
     ok(alle.length >= 4, `Gruppe ${gruppe}: nur ${alle.length} Aufschriften`);
-    reihen.forEach((r, i) => ok(r.length === alle.length && new Set(r).size === r.length, `${ORTE[i].key}, ${gruppe}: nicht jede Aufschrift genau einmal`));
+    // (was nur auf Deutsch ein Witz ist, etwa ein falscher Apostroph, hängt nur dort, wo Schilder deutsch sind)
+    const ueberall = alle.filter((k) => !eintrag(k)?.nurDeutsch);
+    ok(ueberall.length >= 3, `Gruppe ${gruppe}: im Ausland nur ${ueberall.length} Aufschriften`);
+    reihen.forEach((r, i) => {
+      const soll = aufDeutsch(ORTE[i]) ? alle : ueberall;
+      ok(r.length === soll.length && new Set(r).size === r.length && soll.every((k) => r.includes(k)), `${ORTE[i].key}, ${gruppe}: nicht jede Aufschrift genau einmal`);
+    });
     // das Fundstück des Orts zuerst (mehrere: alle vor den anderen)
     ORTE.forEach((p, i) => {
-      const eigene = alle.filter((k) => eintrag(k)?.ort === p.key);
+      const eigene = alle.filter((k) => eintrag(k)?.ort === p.key && (aufDeutsch(p) || !eintrag(k).nurDeutsch));
       ok(eigene.every((k) => reihen[i].indexOf(k) < eigene.length), `${p.key}: das Fundstück (${eigene.map((k) => eintrag(k).n)}) hängt nicht vorn`);
     });
     const gleich = ORTE.filter((p, i) => reihen[i][0] === reihen[naechster[i]][0]);
@@ -149,21 +152,11 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
       ok(n >= (0.4 * ORTE.length) / alle.length, `Gruppe ${gruppe}: ${k} hängt nur in ${n} Orten vorn`);
     }
   }
-  // (Wunsch des Eigentümers, 28.12.2026: „1st League“ statt „1. Liga“, Deutsch „nur in Österreich, Deutschland, Südtirol, Liechtenstein und
-  // der Schweiz“, „im Zweifel lieber englisch“)
+  // (Wunsch des Eigentümers, 28.12.2026: Deutsch „nur in Österreich, Deutschland, Südtirol, Liechtenstein und der Schweiz“. Was
+  // anderswo auf den Schildern steht, liest tools/landessprache-test.mjs.)
   const deutscheLaender = new Set(ORTE.filter(aufDeutsch).map((p) => p.cc));
   ok([...deutscheLaender].sort().join() === 'AT,CH,DE,LI', `Deutsch steht da in ${[...deutscheLaender]}`);
   ok(ORTE.filter((p) => ['DE', 'AT', 'CH', 'LI'].includes(p.cc)).every(aufDeutsch) && aufDeutsch({ key: 'Bozen', cc: 'IT' }) && !aufDeutsch({ key: 'Rom', cc: 'IT' }), 'Der deutsche Sprachraum hat ein Loch, oder Südtirol fehlt');
-  FANSCHILDER.forEach((f, i) => {
-    if (!f.en) return;
-    ok(f.en !== f.t, `„${f.t}“: auf Englisch steht dasselbe da`);
-    for (const p of ORTE) {
-      const soll = 'fan:' + i + (aufDeutsch(p) ? '' : ':en');
-      const da = schildReihe(p, 'fan').filter((k) => deutsch(k) === 'fan:' + i);
-      ok(da.join() === soll, `${p.key} (${p.cc}): dort steht „${da.map((k) => eintrag(k).t)}“`);
-    }
-  });
-  ok(FANSCHILDER.find((f) => f.t === '1. Liga,|SkylineTV!')?.en === '1st League,|SkylineTV!', '„1. Liga, SkylineTV!“ hat keine englische Fassung');
   const koeln = places.find((p) => p.key === 'Köln');
   const [a, b] = [schildwahl(koeln), schildwahl({ key: koeln.key, name: koeln.name })];
   const haeuser = Array.from({ length: 30 }, () => ({}));
@@ -226,12 +219,14 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
 
 // --- 5. Orte ------------------------------------------------------------------------------------------------------
 {
+  // (im Ausland das Blatt der Landessprache, mit denselben Feldern an denselben Stellen: schilder-sprachen.js)
+  const istBlatt = (bild) => bild === blatt || !!(bild && [...kern.blaetter.alle].some((b) => b.tex.image === bild));
   // Ecken je Feld in einer Stufe eines Ortsstücks
   const felderIn = (obj) => {
     const n = new Map();
     obj.traverse((m) => {
       const uv = m.geometry?.attributes.uv?.array;
-      if (!uv || m.material?.map?.image !== blatt) return;
+      if (!uv || !istBlatt(m.material?.map?.image)) return;
       for (let i = 0; i < uv.length; i += 2) {
         const k = feldBei(uv[i], uv[i + 1]);
         if (k) n.set(k, (n.get(k) ?? 0) + 1);

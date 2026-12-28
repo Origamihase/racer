@@ -121,6 +121,7 @@ const durchsagen = [...D.DURCHSAGEN, ...D.DURCHSAGEN_REGEN, ...Object.values(ORT
  * die SkylineTV-LIVE-Stadt nennt durchweg solche Zitate, ihre Tafeln vergleicht serverfarm-test.)
  */
 const ERZAEHLT = new Set([
+  'ICH VERSAGE beim BULLENREITEN!', // die Überschrift des Videos aus Fort Worth
   'Der Schöne Brunnen in Nürnberg', 'Viele waren aus, viele waren an. Ein paar waren kaputt, andere hatten einen Zaun.',
   'So ein bisschen ist ihm das noch suspekt, ne?', 'Versuch alles zu verwenden.', 'Zieländerung von Bulgarien zu Bulgarien',
   'Ja, das war nur ein Spaß', 'Dein Superstream', 'Ab und zu mal, aber halt 10 Viewer maximal.', 'Aber irgendwann werden 12 draus.',

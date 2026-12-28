@@ -131,11 +131,13 @@ export function deckel(b, farbe) {
 
 /** Wo die Düsen am Bogen sitzen (Winkel) und wie er über der Liege steht. */
 export const DUESEN = [-1.02, -0.68, -0.34, 0, 0.34, 0.68, 1.02];
+/** So lang sind sie: Außen am Bogen steht die Folie höher, da sind sie kürzer und bleiben über ihr. */
+const duese = (a) => (Math.abs(a) > 1 ? 0.03 : 0.05);
 export const BOGEN = { halb: M.b / 2 - 0.085, hoch: M.deckel - 0.075 };
 
 /** Je Düse, wo ihr Strahl beginnt [y, z], und wohin er zielt: zur Mitte des Rückens (Einheitsvektor). */
 export const STRAHLEN = DUESEN.map((a) => {
-  const von = bogenPunkt(a, BOGEN.halb - 0.05, BOGEN.hoch - 0.05);
+  const von = bogenPunkt(a, BOGEN.halb - duese(a), BOGEN.hoch - duese(a));
   const hin = [0.2 - von[0], -von[1] * 0.8];
   return { von, hin: hin.map((v) => v / Math.hypot(...hin)) };
 });
@@ -147,10 +149,9 @@ export function duesenbogen(b, farbe) {
   const p = (i) => bogenPunkt(-1.38 + (i / n) * 2.76, BOGEN.halb, BOGEN.hoch);
   for (let i = 0; i < n; i++) F.rod([0, ...p(i)], [0, ...p(i + 1)], 0.02, farbe, { seg: 8, caps: i === 0 || i === n - 1 });
   for (let i = 1; i < n; i++) F.ball(0, ...p(i), 0.02, farbe, { ws: 8, hs: 5 });
-  for (const a of DUESEN) {
+  for (const [i, a] of DUESEN.entries()) {
     const [y, z] = bogenPunkt(a, BOGEN.halb, BOGEN.hoch);
-    const [ny, nz] = [Math.cos(a), Math.sin(a)];
-    F.rod([0, y - 0.004 * ny, z - 0.004 * nz], [0, y - 0.05 * ny, z - 0.05 * nz], 0.015, C.chrom, { seg: 7, caps: true });
+    F.rod([0, y - 0.004 * Math.cos(a), z - 0.004 * Math.sin(a)], [0, ...STRAHLEN[i].von], 0.015, C.chrom, { seg: 7, caps: true });
   }
   for (const s of [-1, 1]) F.box(0, bogenPunkt(1.38, 1, BOGEN.hoch)[0] - 0.05, s * (BOGEN.halb * Math.sin(1.38) + 0.03), 0.1, 0.06, 0.04, PAL.darkMetal);
 }

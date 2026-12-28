@@ -16,6 +16,7 @@ Das Wissensarchiv liegt in [`backrooms/wissensarchiv/`](../backrooms/wissensarch
 - **„…“ nur für Sätze, die wirklich so gefallen sind.** Die Abschriften sind automatisch entstanden und haben Hörfehler. Ist ein Satz im Archiv unklar oder der Sprecher nicht sicher, schreib ihn ohne Anführungszeichen und ohne Namen, oder lass ihn weg.
 - **Das Datum ist der Tag des Streams,** nicht der des Hochladens. „(Upload)“ heißt: Der Tag des Streams ist nicht bekannt, dann kein Jahr nennen.
 - **Verstehen muss es auch, wer den Stream nicht kennt.** Ein kleiner Zusatz genügt oft: „Magdeburg 2018, im Wasser: „Oh, das ist kalt““. Hör dir dafür auch die Sätze davor und danach an: Zu einem gekauften Krimi stand im Spiel nur „Das ist so ein bisschen mein Brillenersatz“, und der Eigentümer fragte zu Recht: „Warum ist ein Krimi ein Brillenersatz?“ (27.12.2026). Der nächste Satz hätte es erklärt: „Ich fühle mich intellektuell mit diesem Stapel Bücher“.
+- **Lies jeden Satz einzeln, ohne das Gespräch davor.** Beim Mitleidskauf hielt Mini Adam nach dem Bezahlen ein Lebkuchenherz hoch: „Ich dachte, das wäre genau andersrum.“ Die Frage dazu („Kleine Menschen brauchen kleine Lebkuchenherzen?“) war da schon vorbei, und der Eigentümer fragte: „Was dachte er, dass es anders rum wäre?“ (28.12.2026). Ein Witz, der ein Gespräch braucht, bleibt am Stück. Was danach kommt, steht für sich.
 
 ## Was nie ins Spiel kommt
 

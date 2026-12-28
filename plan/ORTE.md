@@ -169,6 +169,22 @@ Der Stand an der Parklücke zeigt die Massagemaschine vom Pier, in der Adam am 0
 
 Ausgedacht sind der Pavillon aus Holz mit blauem Dach, das Schild WATER MASSAGE, das Parkschild und die Mitarbeiterin.
 
+### Königsbrunn · Kasse 2
+
+Der Supermarkt an der Parklücke ist ausgedacht, mit eigenen Farben und dem Schild SUPERMARKT: Adam saß dort am [03.11.2024](https://youtu.be/Y9PHiBktB7o) und am [23.02.2026](https://youtu.be/1id6oxNrd5k) in einem echten Markt an der Kasse, dessen Namen das Spiel nicht nennt. Aus den Videos stammen das Schild „Kasse 2“, das Laufband, der Scanner, der doppelt piept (Flasche und Pfand), die Warentrenner in ihrer Schiene, das Mikrofon für die Durchsagen und was auf dem Band liegt: Pomelo, Gurke, Makrelenfilet, Wein und ein Kasten mit 24 Flaschen. Regal, Getränkewand, Milch, Brot, Nudeln und der Kunde sind ausgedacht.
+
+### Leuna · Bällebad
+
+Der Stand an der Parklücke ist ausgedacht, auch das Schild BÄLLEBAD: Adams [Bällebad](https://youtu.be/0V_p1Y-0-hQ) lag vom 30.03. bis zum 04.04.2023 in einem Einkaufszentrum, dessen Namen das Spiel nicht nennt. Aus dem Video stammen das große und das kleine Becken „für Nichtschwimmer“ (0:00), der Rand aus riesigen Bausteinen, an denen er sich stößt (1:02, 11:37 und 20:52), der Dschungel mit Rosen (14:53 und 20:27), Mini Adams Kasse (10:00), der Bällemeister (8:38) und dass die Bälle „mehr verschiedene Farben als Ecken“ haben (14:50). Wie viele Bälle es waren und wie groß die Becken, sagt das Video nicht. Kleidung des Bällemeisters, Rettungsring, Gast und die Bälle auf dem Dach sind ausgedacht.
+
+### München · Katzencafé
+
+Das Café an der Parklücke ist ausgedacht, auch Name, Farben und das Dach mit den zwei Ohren: Adam war in München in einem Café, in dem sechs Katzen wohnen ([Video vom 28.03.2019](https://youtu.be/QNVpx1TMaTo)). Dessen Namen und die der Katzen nennt das Spiel nicht. Aus dem Video stammen die sechs Katzen aus dem Tierschutz (1:50), der dunkle Boden (3:45), die Regale für die Katzen (6:20), die Dose mit den Leckerli (4:14), der grüne Kokoskuchen (5:40), die heiße Schokolade (5:35), die Gurke (8:13) und der Kinderwagen (7:08). Wie die Katzen und der Inhaber aussehen, ist ausgedacht.
+
+### Fort Worth · Der Bulle
+
+Der Stand an der Parklücke ist ausgedacht, auch das Tor mit dem Schild BULL RIDING, der Ring, der Cowboy und sein Hebel: Adam ritt am 08.03.2024 in den Stockyards auf einem mechanischen Bullen ([Video](https://youtu.be/oCXGwkaOkxw?t=725)). Aus dem Video stammen der Hut mit ganz viel Amerika (6:47) und der neutrale daneben (6:38), der Haftungsausschuss (12:45), der Griff ohne Leine (12:55) und die Tiere aus Luftballons (14:17). Wie der Bulle und die Hüte genau aussehen, ist ausgedacht.
+
 ### Gifhorn · Kinderauto
 
 Das Kinderauto und die Einkaufswagen stehen bei der [Großfamilie](../src/world/kit/lafamila.js) am Brunnenplatz. Das Vorbild ist das Video vom [28.09.2017](https://youtu.be/XsAC2aZgJEk?t=3274), Form und Farben sind ausgedacht, ein Automat mit Münzkasten für einen Euro.

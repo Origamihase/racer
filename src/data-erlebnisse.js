@@ -24,20 +24,24 @@
 import { ED_DEBBIES } from './data-eddebevics.js';
 import { GIFHORN } from './data-erlebnis-gifhorn.js';
 import { MASSAGE_BESUCH } from './data-erlebnis-massage.js';
+import { KASSE_BESUCH } from './data-erlebnis-kasse.js';
+import { BAELLEBAD_BESUCH } from './data-erlebnis-baellebad.js';
+import { KATZENCAFE_BESUCH } from './data-erlebnis-katzencafe.js';
+import { BULLE_BESUCH } from './data-erlebnis-bulle.js';
 
-export const ERLEBNISSE = { edDebevics: ED_DEBBIES, kinderauto: GIFHORN, wassermassage: MASSAGE_BESUCH };
+export const ERLEBNISSE = { edDebevics: ED_DEBBIES, kinderauto: GIFHORN, wassermassage: MASSAGE_BESUCH, kasse2: KASSE_BESUCH, baellebad: BAELLEBAD_BESUCH, katzencafe: KATZENCAFE_BESUCH, bulle: BULLE_BESUCH };
 
 /**
  * Wo es welches gibt (Schlüssel: places[].key), das ganze Jahr: Steht in so einem Ort gerade der Weihnachtsmarkt an der Lücke, ist er
  * dort Kulisse. In der Verteilung der Läden (ladenwahl.js) zählen die Orte weiter wie vorher, sonst wählten andere Orte neu.
  */
-export const ERLEBNIS_ORTE = { Chicago: 'edDebevics', Gifhorn: 'kinderauto', 'San Francisco': 'wassermassage' };
+export const ERLEBNIS_ORTE = { Chicago: 'edDebevics', Gifhorn: 'kinderauto', 'San Francisco': 'wassermassage', Königsbrunn: 'kasse2', Leuna: 'baellebad', München: 'katzencafe', 'Fort Worth': 'bulle' };
 
 /**
- * Meist gehört dem Erlebnis das Haus an der Lücke. Hier steht dort etwas anderes, nur zum Anschauen: laden – was
- * (kit/platzladen-waren.js ARTEN), ersetzt – als was es in der Verteilung zählt.
+ * Meist gehört dem Erlebnis das Haus an der Lücke. laden: Hier steht dort etwas anderes, nur zum Anschauen (kit/platzladen-waren.js
+ * ARTEN). ersetzt: als was der Ort in der Verteilung zählt, wenn dort vorher ein bestimmter Laden stand (München: ein Kiosk).
  */
-export const KULISSE = { Gifhorn: { laden: 'laFamila', ersetzt: 'shopIce' } };
+export const KULISSE = { Gifhorn: { laden: 'laFamila', ersetzt: 'shopIce' }, München: { ersetzt: 'shopKiosk' } };
 
 /**
  * Hier gibt es überhaupt keinen Mitleidskauf, auch nicht still am Straßenrand (gags.js updateMitleid). Der Eigentümer, 28.12.2026:

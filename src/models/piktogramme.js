@@ -2,6 +2,7 @@
 // (world/kit/schilder.js): der Mülleimer mit drei Öffnungen, die Toilette mit Fenster, der Burrito … Jedes zeichnet sich
 // in einem Kasten der Kantenlänge 1 um den Ursprung (y nach unten) aus wenigen flachen Formen, passend zur stilisierten
 // Welt.
+import { wort } from '../aufschriften/sprachen.js';
 import { PAL } from '../world/kit/palette.js';
 
 const TAU = Math.PI * 2;
@@ -62,11 +63,17 @@ function zeichen(c, farbe, text, x, y, hoch, schrift = '900 1px "Arial Black", A
   c.save();
   c.translate(x, y);
   c.scale(hoch / 100, hoch / 100);
+  const dort = wort(text);
   c.fillStyle = farbe;
   c.font = schrift.replace('1px', '100px');
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(text, 0, 0);
+  // (in einer anderen Sprache ist das Wort oft länger: Dann wird es kleiner, bis es in dieselbe Tür passt)
+  if (dort !== text) {
+    const k = Math.min(1, (1.35 * c.measureText(text).width) / c.measureText(dort).width);
+    c.scale(k, k);
+  }
+  c.fillText(dort, 0, 0);
   c.restore();
 }
 

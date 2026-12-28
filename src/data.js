@@ -1167,6 +1167,14 @@ export const VOICES = {
   partypeople2: { label: 'Partypeople', pitch: 1.0, rate: 1.14 },
   // die Mitarbeiterin an der Massagemaschine in San Francisco (data-erlebnis-massage.js)
   mitarbeiterin: { label: 'Mitarbeiterin', pitch: 1.04, rate: 1.06 },
+  // der Kunde an Kasse 2 in Königsbrunn (data-erlebnis-kasse.js): geduldig
+  kunde: { label: 'Kunde', pitch: 0.92, rate: 1.04 },
+  // der Bällemeister in Leuna (data-erlebnis-baellebad.js): streng wie ein Bademeister
+  baellemeister: { label: 'Bällemeister', pitch: 0.8, rate: 0.98 },
+  // der Inhaber des Katzencafés in München (data-erlebnis-katzencafe.js): die Ruhe selbst
+  katzenwirt: { label: 'Inhaber', pitch: 0.95, rate: 1.0 },
+  // der Cowboy am Hebel in Fort Worth (data-erlebnis-bulle.js): tief und langsam
+  cowboy: { label: 'Cowboy', pitch: 0.62, rate: 0.9 },
   // der Hausmeister der Großfamilie (data-lafamila.js): laut und in Fahrt
   hausmeister: { label: 'Der Hausmeister der Großfamilie', pitch: 0.7, rate: 1.2 },
 };

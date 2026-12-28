@@ -27,6 +27,7 @@ const { EINKAEUFE, LAEDEN, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR } = await import('
 const { LADEN_ARTEN, LADEN_ORTE, LADEN_STUDIO, LADEN_SZENE, ladenDinge } = await import('../src/data-platzladen.js');
 const { MARKT_ORTE, MARKT_SZENE } = await import('../src/data-weihnachtsmarkt.js');
 const { ARTEN, TAFEL } = await import('../src/world/kit/platzladen-waren.js');
+const { LETTERN } = await import('../src/world/kit/ladenlettern.js');
 const { zeilenbreite } = await import('../src/world/kit/leuchtschrift.js');
 const { buildMitbringsel, MITBRINGSEL } = await import('../src/models/mitbringsel.js');
 const { MK_SHOTS, mkRun, mkTick } = await import('../src/scenes/marktkauf.js');
@@ -114,11 +115,10 @@ const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
   const gebaut = [...MITBRINGSEL];
   ok(gebaut.every((q) => gebraucht.has(q)) && [...gebraucht].every((q) => gebaut.includes(q)), `Mitbringsel ohne Einkauf: ${gebaut.filter((q) => !gebraucht.has(q))}, Einkäufe ohne Mitbringsel: ${[...gebraucht].filter((q) => !gebaut.includes(q))}`);
   // Der Schriftzug steht auf seiner Tafel (in Erlensee ragten das S und das N von „SCAMBETRUGSTÜTEN“ über ihren Rand)
-  for (const [art, { lettern }] of Object.entries(ARTEN)) {
-    if (!lettern) continue;
-    const [text, hoch] = lettern;
+  ok(Object.keys(ARTEN).filter((art) => ARTEN[art].lettern).map((art) => art.toLowerCase()).sort().join() === Object.keys(LETTERN).sort().join(), `Läden mit Buchstaben auf der Tafel: ${Object.keys(LETTERN)}`);
+  for (const [art, sprachen] of Object.entries(LETTERN)) for (const [lang, [text, hoch]] of Object.entries(sprachen)) {
     const rand = (TAFEL.w - zeilenbreite(text, hoch)) / 2 - hoch * TAFEL.dick;
-    ok(rand >= 0.08, `${art}: „${text}“ hat links und rechts ${rand.toFixed(3)} m Rand auf der Tafel`);
+    ok(rand >= 0.08, `${art} (${lang}): „${text}“ hat links und rechts ${rand.toFixed(3)} m Rand auf der Tafel`);
   }
   // Das Studio: Auf jeden Laden passt jeder Satz, und wo Adam etwas gekauft hat, passt das Ding hinein
   const sagt = (vorlage, { ein }, t = '') => {
@@ -175,7 +175,9 @@ const tuete = imLaden.find((e) => LADEN_SZENE[e.t].auspacken);
   const p = new THREE.Vector3();
   const [mitte, RAD] = [THREE.MathUtils.smoothstep, Math.PI / 180];
   // (dazu der Stand der Großfamilie in Gifhorn, dort nur Kulisse)
-  ok(namen.length === 6 * Object.keys(ARTEN).length, `${namen.length} Läden mit Bauweise`);
+  // (wo der Name aus Buchstaben dasteht, gibt es den Laden einmal je Sprache: world/kit/ladenlettern.js)
+  const fassungen = Object.keys(ARTEN).reduce((a, art) => a + Object.keys(LETTERN[art.toLowerCase()] ?? { de: 1 }).length, 0);
+  ok(namen.length === 6 * fassungen, `${namen.length} Läden mit Bauweise`);
   const hoch = new Map(namen.map((n) => [n, flaechen(city.street.geo(n)).flatMap((t) => t.p).filter((q) => q[1] > 2.9)]));
   for (const [wo, B, H] of [['im Fenster', 1920, 1080], ['auf dem Handy quer', 844, 390], ['auf dem Handy', 390, 844], ['auf dem Tablet', 1024, 768]]) {
     camera.aspect = B / H;

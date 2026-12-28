@@ -203,7 +203,7 @@ const megafon = (b, x, y, z, ry) => b.xf([x, y, z], [0, ry, Math.PI / 2 - 0.12],
   b.F.lathe(0, 0, 0, [[0.05, -0.12], [0.06, 0.02], [0.08, 0.06], [0.15, 0.24], [0.17, 0.25], [0.12, 0.2], [0.03, 0.1]], [WEISS, PAL.red, WEISS, WEISS, PAL.red, 0x8a4a2a], { seg: 12, bottom: true, top: false });
 });
 
-/** farben: Markise (und Kacheln, Tür), innen: Wände im Laden, schild: Feld im Atlas und seine Breite, oder lettern: Text, Höhe, Tafel, Schrift. */
+/** farben: Markise (und Kacheln, Tür), innen: Wände im Laden, schild: Feld im Atlas und seine Breite, oder lettern: Farben von Tafel und Schrift (Text: ladenlettern.js). */
 export const ARTEN = {
   LaFamila: verkaufsstand(TRESEN, REGAL, REGAL_Z, reihe),
   Bakery: {
@@ -712,7 +712,7 @@ export const ARTEN = {
     },
   },
   Andenken: {
-    farben: [0x2f6f9f, WEISS], innen: 0xd6ecf4, lettern: ['ANDENKEN', 0.27, 0x244773, 0xffdc8c],
+    farben: [0x2f6f9f, WEISS], innen: 0xd6ecf4, lettern: [0x244773, 0xffdc8c],
     waren(b) {
       const { F, G } = b;
       // Schneekugeln und Leuchttürme, ein Drehständer mit Postkarten, Mützen an der Stange
@@ -778,7 +778,7 @@ export const ARTEN = {
     },
   },
   Scambetrug: {
-    farben: [0xf2b632, 0x4a4f57], innen: 0xf3ddb0, lettern: ['SCAMBETRUGSTÜTEN', 0.18, 0x3a3f47, 0xffd23f],
+    farben: [0xf2b632, 0x4a4f57], innen: 0xf3ddb0, lettern: [0x3a3f47, 0xffd23f],
     waren(b) {
       const [BRAUN, HELL] = [0xc89a66, 0xf1e8d6];
       const art = [[BRAUN, PAL.red], [HELL, 0x3f6fa8], [0xf2b632, CITY.ink], [BRAUN, CITY.ink], [HELL, PAL.red]];

@@ -981,6 +981,179 @@ export class Audio {
     this.tone(330, 0.16, 'sine', 0.07, 0.62, 140);
   }
 
+  // --- Kasse 2 in Königsbrunn (data-erlebnis-kasse.js) ---
+  /** Der Scanner piept, n-mal hintereinander. */
+  scanner(n = 1) {
+    if (!this.ready) return;
+    for (let i = 0; i < n; i++) {
+      this.tone(1960, 0.09, 'square', 0.028, i * 0.3);
+      this.tone(3920, 0.07, 'sine', 0.012, i * 0.3);
+    }
+  }
+
+  /** Das Laufband ruckt an, surrt und hält wieder. */
+  laufband() {
+    if (!this.ready) return;
+    this.tone(70, 1.5, 'sawtooth', 0.018, 0.02, 92);
+    this.tone(141, 1.5, 'triangle', 0.02, 0.02, 184);
+    this.noiseBurst(1.5, 0.02, { type: 'bandpass', freq: 640, slideTo: 820, q: 0.9 });
+    this.noiseBurst(0.09, 0.07, { type: 'lowpass', freq: 380 });
+    this.noiseBurst(0.1, 0.06, { type: 'lowpass', freq: 320, when: 1.5 });
+  }
+
+  /** Der Gong vor der Durchsage: drei Töne nach unten. */
+  gong() {
+    if (!this.ready) return;
+    for (const [i, hz] of [784, 659, 523].entries()) {
+      this.tone(hz, 0.75, 'sine', 0.075, i * 0.26);
+      this.tone(hz * 2.01, 0.4, 'sine', 0.018, i * 0.26);
+    }
+  }
+
+  /** Der Drucker rattert, der Kassenbon wird lang. */
+  bondrucker() {
+    if (!this.ready) return;
+    const noten = [];
+    for (let i = 0; i < 46; i++) {
+      // (nach jeder Zeile rückt das Papier weiter)
+      if (i % 8 === 7) continue;
+      const versatz = OPTIK.random();
+      noten.push([i * 0.075, (when, out) => this.noiseBurst(0.055, i % 2 ? 0.045 : 0.032, { type: 'bandpass', freq: 2300 + 500 * (i % 3), q: 2.4, when, out, versatz })]);
+    }
+    this.musik(noten);
+  }
+
+  /** Eine Handvoll Kleingeld prasselt auf den Tresen. */
+  muenzen() {
+    if (!this.ready) return;
+    const noten = [];
+    for (let i = 0; i < 40; i++) {
+      const hz = 3100 + 2300 * OPTIK.random();
+      const t = 0.15 + 2.3 * (i / 40) + 0.05 * OPTIK.random();
+      noten.push([t, (when, out) => {
+        this.tone(hz, 0.09, 'triangle', 0.02, when, null, out);
+        this.tone(hz * 1.51, 0.06, 'sine', 0.012, when, null, out);
+      }]);
+    }
+    this.musik(noten);
+  }
+
+  // --- Das Katzencafé in München (data-erlebnis-katzencafe.js) ---
+  /** 0: eine Katze miaut, 1: sie schnurrt, 2: jemand kippt weich um; ab: so viele Sekunden später. */
+  katze(was = 0, ab = 0) {
+    if (!this.ready) return;
+    if (was === 2) {
+      this.noiseBurst(0.22, 0.12, { type: 'lowpass', freq: 420, slideTo: 120, when: ab });
+      this.tone(150, 0.18, 'sine', 0.09, ab, 70);
+      return;
+    }
+    if (was === 0) {
+      // „Mi“ steigt, „au“ fällt: Grundton und zwei Obertöne, die Näselnde dazwischen lauter
+      for (const [k, laut, art] of [[1, 0.035, 'triangle'], [2, 0.022, 'sawtooth'], [3, 0.012, 'triangle']]) {
+        this.tone(520 * k, 0.17, art, laut, ab, 760 * k);
+        this.tone(760 * k, 0.42, art, laut * 0.9, ab + 0.14, 430 * k);
+      }
+      return;
+    }
+    // Schnurren: 25 kleine Stöße in der Sekunde, beim Einatmen etwas heller
+    const noten = [];
+    for (let i = 0; i < 60; i++) {
+      const t = ab + i * 0.04;
+      const ein = Math.sin((i / 30) * Math.PI * 2) > 0;
+      const laut = Math.min(1, (i + 1) / 6, (60 - i) / 8);
+      const versatz = (i * 0.37) % 1;
+      noten.push([t, (when, out) => {
+        this.noiseBurst(0.032, 0.16 * laut, { type: 'lowpass', freq: ein ? 300 : 210, when, out, versatz });
+        this.tone(ein ? 58 : 50, 0.034, 'triangle', 0.07 * laut, when, 40, out);
+      }]);
+    }
+    this.musik(noten);
+  }
+
+  // --- Der Bulle in Fort Worth (data-erlebnis-bulle.js) ---
+  /**
+   * 0: Der Ritt beginnt, ein eigener schneller Hoedown in G, darunter surrt der Motor des Bullen, bis er vorbei ist (höchstens eine
+   * halbe Minute). 1: Er ist vorbei: Die Musik bricht ab, jemand fliegt durch die Luft und plumpst auf die Matte. 2: Blättern und
+   * Kritzeln. 3: Der Bulle muht.
+   */
+  bulle(was = 0) {
+    if (!this.ready) return;
+    if (was === 1) {
+      this.stopMusik();
+      this.tone(310, 0.95, 'triangle', 0.05, 0.05, 900);
+      this.tone(900, 0.4, 'triangle', 0.03, 0.75, 240);
+      for (const [ab, laut] of [[1.13, 1], [1.55, 0.4], [1.85, 0.18]]) {
+        this.noiseBurst(0.26, 0.2 * laut, { type: 'lowpass', freq: 500, slideTo: 110, when: ab });
+        this.tone(120, 0.22, 'sine', 0.16 * laut, ab, 52);
+      }
+      return;
+    }
+    if (was === 2) {
+      for (let i = 0; i < 9; i++) this.noiseBurst(0.09, 0.05 + 0.02 * (i % 3), { type: 'bandpass', freq: 2600 + 500 * (i % 4), slideTo: 5200, when: 0.1 + i * 0.16 });
+      return;
+    }
+    if (was === 3) {
+      // „Mmm“ mit geschlossenem Maul, dann öffnet es sich: Die Obertöne kommen dazu und der Ton fällt
+      for (const [k, laut] of [[1, 0.075], [2, 0.05], [3, 0.032], [4, 0.018]]) {
+        this.tone(104 * k, 0.4, 'triangle', laut * (k > 1 ? 0.4 : 1), 0.05, 128 * k);
+        this.tone(128 * k, 0.95, k > 1 ? 'sawtooth' : 'triangle', laut * (k > 1 ? 0.45 : 1), 0.38, 92 * k);
+      }
+      return;
+    }
+    const schlag = 60 / 126;
+    const hz = (n) => 196 * 2 ** (n / 12); // Halbtöne über dem g
+    // die Fiedel: je Takt acht Achtel; darunter Bass und Nachschlag, dazu klatscht jemand
+    const melodie = [
+      [12, 14, 16, 12, 19, 16, 14, 12], [16, 19, 21, 19, 16, 14, 12, 14], [17, 16, 17, 21, 24, 21, 17, 16], [14, 16, 14, 11, 7, 9, 11, 14],
+      [12, 14, 16, 19, 24, 19, 16, 19], [21, 24, 21, 19, 16, 19, 16, 14], [14, 18, 21, 18, 14, 16, 18, 21], [19, 16, 14, 11, 12, null, 12, null],
+    ];
+    const stufe = [0, 0, 5, 7, 0, 0, 7, 0];
+    const noten = [];
+    for (let takt = 0; takt < 8 * 3; takt++) {
+      const t0 = takt * 2 * schlag;
+      const b = stufe[takt % 8];
+      for (let i = 0; i < 8; i++) {
+        const n = melodie[takt % 8][i];
+        const t = t0 + (i * schlag) / 4;
+        if (n !== null) {
+          noten.push(this.musikTon(t, hz(n + 12), schlag * 0.27, 'sawtooth', i % 4 ? 0.013 : 0.02));
+          if (i % 4 === 0) noten.push(this.musikTon(t, hz(b + 7), schlag * 0.3, 'sawtooth', 0.008));
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        const t = t0 + i * schlag;
+        noten.push(this.musikTon(t, hz(b - 12 - (i ? 5 : 0)), schlag * 0.45, 'triangle', 0.075));
+        for (const n of [4, 7, 12]) noten.push(this.musikTon(t + schlag / 2, hz(b + n), schlag * 0.18, 'square', 0.006));
+        noten.push(this.musikRauschen(t + schlag / 2, 0.07, 0.05, 1500));
+      }
+      // der Motor surrt auf und ab
+      for (let i = 0; i < 4; i++) noten.push(this.musikTon(t0 + (i * schlag) / 2, 62 + 16 * Math.sin((takt * 4 + i) * 0.9), schlag * 0.55, 'sawtooth', 0.012));
+    }
+    this.musik(noten);
+  }
+
+  // --- Das Bällebad in Leuna (data-erlebnis-baellebad.js) ---
+  /** Plastikbälle klackern aneinander. sprung 0: jemand wühlt darin, 1: jemand springt hinein; ab: so viele Sekunden später. */
+  baelle(sprung = 0, ab = 0) {
+    if (!this.ready) return;
+    const noten = [];
+    const [n, lang] = sprung ? [58, 1.7] : [22, 1.5];
+    for (let i = 0; i < n; i++) {
+      // (beim Sprung erst ein Schwall, dann fallen die letzten zurück)
+      const t = ab + lang * (i / n) ** (sprung ? 2.1 : 1) + 0.04 * OPTIK.random();
+      const hz = 420 + 520 * OPTIK.random();
+      const laut = sprung ? 1 - 0.75 * (i / n) : 0.45 + 0.3 * Math.sin(i * 0.9);
+      const versatz = OPTIK.random();
+      noten.push([t, (when, out) => {
+        this.tone(hz, 0.05, 'triangle', 0.03 * laut, when, hz * 0.8, out);
+        this.noiseBurst(0.035, 0.055 * laut, { type: 'bandpass', freq: hz * 3.4, q: 3, when, out, versatz });
+      }]);
+    }
+    if (sprung) noten.push([ab, (when, out) => this.noiseBurst(0.35, 0.1, { type: 'lowpass', freq: 520, slideTo: 180, when, out, versatz: 0.3 })]);
+    noten.sort((x, y) => x[0] - y[0]);
+    this.musik(noten);
+  }
+
   // --- Musik (MUSIK) ---------------------------------------------------------------------------
   /** Eine Note eines Stücks: zur Sekunde t ein Ton (wie tone). */
   musikTon(t, freq, dur, type, vol) {

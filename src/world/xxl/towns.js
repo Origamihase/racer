@@ -38,6 +38,7 @@ import { gegendVon } from './gegend.js';
 import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
 import { ERLEBNIS_ORTE } from '../../data-erlebnisse.js';
+import { landOf } from './landessprache.js';
 import { ladenWunsch } from '../kit/ladenwahl.js';
 import { vorstadtWunsch } from './vorstadt.js';
 import { inHuelle, ohneWurf } from '../../util.js';
@@ -421,7 +422,7 @@ export class Towns {
     const K = this.kit;
     const plan = yield* K.vorstadtRaten(vorstadtWunsch(it.sec));
     yield;
-    this.stelle(it, plan, yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[it.sec.place]), uhr: this.uhr, laub: this.laubAmOrt(places[it.sec.place]) }));
+    this.stelle(it, plan, yield* K.ortsBau(plan, { lazy: true, land: places[it.sec.place], grad: this.gradAn(places[it.sec.place]), uhr: this.uhr, laub: this.laubAmOrt(places[it.sec.place]) }));
     it.sec.zufahrten = plan.zufahrten;
   }
 
@@ -452,7 +453,7 @@ export class Towns {
     if (andenken) it.andenkenOffen = true;
     const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, andenken, this.kalender));
     yield;
-    const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr, laub: this.laubAmOrt(places[sec.place]) });
+    const group = yield* K.ortsBau(plan, { lazy: true, land: landOf(sec), grad: this.gradAn(places[sec.place]), uhr: this.uhr, laub: this.laubAmOrt(places[sec.place]) });
     this.stelle(it, plan, group);
     // an jeder Ladesäule (Startort, Orte auf dem Weg, Ladeparks): Stecker und Kabel an der Heldensäule (die Startszene
     // zieht sie aus dem Wagen, der Ladestopp steckt sie hinein und wieder zurück)

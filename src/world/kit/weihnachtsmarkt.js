@@ -460,7 +460,7 @@ function schild(b, zeilen, y) {
  * heranfahrenden Wagen; Ursprung in der Mitte am Boden.
  */
 const PARKEN = { y: 2.86, s: 0.84, tafel: 2.42, w: 1.16, mast: 0.055 };
-function parkschild(b) {
+function parkschild(b, text = 'MARKT', gross = 0.2) {
   const { F, G, L } = b;
   const near = b.lod === 0;
   const { y, s, tafel, w, mast } = PARKEN;
@@ -469,7 +469,7 @@ function parkschild(b) {
   F.rbox(0, y - 0.05, 0, s + 0.1, s + 0.1, 0.09, 0.03, PAL.frame, { bottom: true, seg: near ? 2 : 1, prof: [[0, 0], [0, s + 0.1]] });
   G.sign(0, y, 0.05, s, 'y:park');
   F.box(0, tafel, 0, w, 0.34, 0.09, TANNE);
-  leuchtschrift(b, 'MARKT', 0, tafel + 0.07, 0.052, 0.2);
+  leuchtschrift(b, text, 0, tafel + 0.17 - gross / 2, 0.052, gross);
   b.at(0, hoch + 0.2, 0.01, 0, () => L.extrude(stern(0.23, 0.1), -0.03, 0.03, LICHT.stern, { flat: true }));
   if (near) {
     for (const q of [-1, 1]) {
@@ -490,6 +490,9 @@ export const HUETTEN = { xmasGluehwein: [true, gluehwein, riesenbecher], xmasLeb
 const SCHILDER = {
   xmasSchild: [[['WEIHNACHTSMARKT', 0.62]], 5.3],
   xmasSchildNuernberg: [[['CHRISTKINDLESMARKT', 0.58]], 5.3],
+  // in Portugal und Polen (Lissabon, Funchal, Krakau, Katowice) in der Landessprache (#589)
+  xmasSchildPortugal: [[['MERCADO DE NATAL', 0.58]], 5.3],
+  xmasSchildPolen: [[['JARMARK', 0.5], ['ŚWIĄTECZNY', 0.5]], 4.9],
   xmasSchildGifhorn: [[['KLEINSTER', 0.34], ['WEIHNACHTSMARKT', 0.5], ['DEUTSCHLANDS', 0.34]], 4.9],
 };
 
@@ -509,7 +512,9 @@ export function weihnachtsmarkt(prop) {
   for (const [name, [zeilen, y]] of Object.entries(SCHILDER)) prop(name, 'market', (b) => schild(b, zeilen, y));
   prop('xmasBogen', 'market', lichterbogen);
   prop('xmasLichtmast', 'market', lichtmast);
-  prop('xmasParken', 'market', parkschild);
+  prop('xmasParken', 'market', (b) => parkschild(b));
+  prop('xmasParkenPortugal', 'market', (b) => parkschild(b, 'MERCADO', 0.155));
+  prop('xmasParkenPolen', 'market', (b) => parkschild(b, 'JARMARK', 0.155));
   // außerhalb der Marktzeit und in allen anderen Orten: ein Laden am selben Platz
   platzladen(prop);
 }

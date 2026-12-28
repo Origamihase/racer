@@ -23,6 +23,25 @@ export function insMittelfeld(fov, quer) {
   m.camera.rotateY(Math.atan(((left + right - W) / H) * Math.tan(m.camera.fov / 2 / RAD2DEG)));
 }
 
+/** Ist das freie Feld neben der Tafel niedriger als das (Bildpunkte), passt auch von weitem kein Kopf hinein: Die Kamera bleibt nah. */
+export const ZU_NIEDRIG = 30;
+const NIEDRIGSTES = 48;
+/**
+ * Vor insFreie und setFov: Auf einem Handy mit 390 × 844 Punkten sind beim größten Bildwinkel (78°, main/kameras.js) 41° quer zu sehen.
+ * Ist das Feld F noch schmaler oder so niedrig, dass halb Meter über und unter dem Ziel nicht hineinpassen, geht die Kamera so weit zurück,
+ * bis dort genauso viel zu sehen ist, am weitesten bei NIEDRIGSTES Bildpunkten Höhe; bis ZU_NIEDRIG (geteiltes Browserfenster) lässt das
+ * nach. d: so weit ist das Ziel weg. Ergebnis: der Bildwinkel fov, wenn nötig größer.
+ */
+export function gehZurueck(F, fov, quer, d, halb = 0) {
+  const H = window.innerHeight;
+  const breit = (Math.tan(Math.min(quer, 41) / 2 / RAD2DEG) * H) / (F.right - F.left);
+  const hoehe = F.bottom - F.top;
+  const hoch = (((halb * THREE.MathUtils.smoothstep(hoehe, ZU_NIEDRIG, NIEDRIGSTES)) / d) * H) / Math.max(NIEDRIGSTES, hoehe);
+  const weit = Math.max(breit, hoch) / Math.tan(39 / RAD2DEG);
+  if (weit > 1) m.camera.translateZ(d * (weit - 1));
+  return Math.min(78, Math.max(fov, 2 * RAD2DEG * Math.atan(hoch)));
+}
+
 /**
  * Nach camera.lookAt: den Bildwinkel fov (Grad hoch) und quer (so viele Grad mindestens breit) stellen und die Kamera so drehen,
  * dass ihr Ziel in der Mitte der freien Fläche neben der Tafel liegt (sicht.js tafelFrei). quer gilt darum für diese Fläche: Sie

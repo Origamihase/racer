@@ -16,6 +16,8 @@ import { PAL } from './palette.js';
 
 const FREI = new Set([0xffffff, 0x000000]);
 const MERK = new Map();
+/** Farben, die beim Bauen erst frei wurden, als andere Bausteine sie schon gefiltert trugen (tools/bausteine-test.mjs: keine). */
+export const spaetFrei = new Set();
 
 // Werte der Palette bis zum 09.12.2026 → neue Werte. Kopien im Code (etwa 0x7ab648 für eine Hecke) folgen damit der
 // Palette, statt eigens gefiltert zu werden. 0x75bd56 war der Grundton der Wiese (textures.js GRASS_RGB).
@@ -37,6 +39,7 @@ export const UMZUG = new Map([
  */
 export function frei(werte) {
   if (typeof werte === 'number') {
+    if ((MERK.get(werte) ?? werte) !== werte) spaetFrei.add(werte);
     FREI.add(werte);
     MERK.delete(werte);
     MERK.delete(werte + 0x1000000);

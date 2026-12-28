@@ -22,23 +22,45 @@ function spiegelLeinwand(src, zellen, alt) {
   const felder = zellen || [[0, 0, src.width, src.height]];
   if (c === alt) ctx.clearRect(0, 0, src.width, src.height);
   ctx.drawImage(src, 0, 0);
-  for (const [x, y, w, h] of felder) {
-    const x0 = Math.max(0, Math.floor(x));
-    const x1 = Math.min(src.width, Math.ceil(x + w));
-    const y0 = Math.max(0, Math.floor(y));
-    const y1 = Math.min(src.height, Math.ceil(y + h));
-    if (x1 <= x0 || y1 <= y0) continue;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x0, y0, x1 - x0, y1 - y0);
-    ctx.clip();
-    ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
-    ctx.translate(x0 + x1, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(src, 0, 0);
-    ctx.restore();
-  }
+  for (const feld of felder) spiegelFeld(ctx, src, feld);
   return c;
+}
+
+/** Das Feld [x, y, w, h] der Leinwand src seitenverkehrt an dieselbe Stelle von ctx. */
+function spiegelFeld(ctx, src, [x, y, w, h]) {
+  const x0 = Math.max(0, Math.floor(x));
+  const x1 = Math.min(src.width, Math.ceil(x + w));
+  const y0 = Math.max(0, Math.floor(y));
+  const y1 = Math.min(src.height, Math.ceil(y + h));
+  if (x1 <= x0 || y1 <= y0) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x0, y0, x1 - x0, y1 - y0);
+  ctx.clip();
+  ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.translate(x0 + x1, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(src, 0, 0);
+  ctx.restore();
+}
+
+/**
+ * Wie spiegelFeld, für ein einzelnes Feld in der Fahrt: über seine Bildpunkte. drawImage hielte die ganze Leinwand fest, und
+ * der nächste Strich auf ihr legte erst eine Kopie davon an (2048 × 2048: 10 bis 14 ms je Feld vor einem Ort in England,
+ * so sind es 1 bis 2).
+ */
+function spiegelZelle(ctx, src, [x, y, w, h]) {
+  const von = src.getContext('2d');
+  if (!von.getImageData || !ctx.putImageData) return spiegelFeld(ctx, src, [x, y, w, h]);
+  const x0 = Math.max(0, Math.floor(x));
+  const y0 = Math.max(0, Math.floor(y));
+  const breit = Math.min(src.width, Math.ceil(x + w)) - x0;
+  const hoch = Math.min(src.height, Math.ceil(y + h)) - y0;
+  if (breit <= 0 || hoch <= 0) return;
+  const bild = von.getImageData(x0, y0, breit, hoch);
+  const punkte = new Uint32Array(bild.data.buffer);
+  for (let z = 0; z < hoch; z++) punkte.subarray(z * breit, (z + 1) * breit).reverse();
+  ctx.putImageData(bild, x0, y0);
 }
 
 function zeige(e, on) {
@@ -82,6 +104,22 @@ export function schriftNeu(tex) {
     for (const b of e.blicke) b.needsUpdate = true;
   }
   tex.needsUpdate = true;
+}
+
+/**
+ * Nur das Feld [x, y, w, h] der angemeldeten Leinwand wurde neu beschrieben: Es kommt in die gespiegelte Kopie, wenn
+ * gerade gespiegelt wird. Hochladen muss es, wer es beschrieben hat (world/kit/schilder-sprachen.js: ein Blatt mit fast
+ * zweihundert Feldern, das während der Fahrt Feld für Feld entsteht).
+ */
+export function schriftZelle(tex, feld) {
+  for (const e of SCHRIFT) {
+    if (e.tex !== tex) continue;
+    if (!schriftAn) {
+      if (e.mir) e.alt = e.mir;
+      e.mir = null;
+    } else if (e.mir) spiegelZelle(e.mir.getContext('2d'), e.orig, feld);
+    else zeige(e, true);
+  }
 }
 
 /**

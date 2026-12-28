@@ -70,7 +70,7 @@ const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
   // Wörter kennen nur Fans. Steht eines in einer Szene oder im Chat dazu, steht in derselben Szene auch, was gemeint ist
   const ERKLAERT = {
     Brillenersatz: /statt Brille/, Matschbrötchen: /Schaumküsse/, 'falsche Bude|richtige Bude': /Pommes schon bestellt/, 'Frosch“': /grün/, Bonscher: /Bonbon/, 'von der Kaktus': /Messe/, 'In Reihen': /Sinsheim/,
-    Baumgetränk: /Schredder/, 'falschen Herzes': /Lebkuchenherz/, 'Bus sehen': /nur die Mannschaft/, 'bei jedem Zehner voll': /2 €|rundet/, 'null Euro': /Schein/,
+    Baumgetränk: /Schredder/, 'falschen Herzes': /Lebkuchenherz/, 'bei jedem Zehner voll': /2 €|rundet/, 'null Euro': /Schein/,
   };
   const erzaehlt = [
     ...EINKAEUFE.map((e) => [e.t, e, (e.laden === 'weihnachtsmarkt' ? MARKT_SZENE : LADEN_SZENE)[e.t]]).filter(([, , s]) => s).map(([t, e, s]) => [t, ...s.rede.map(([, text]) => text), s.dazu, s.c ?? e.c]),
@@ -80,6 +80,13 @@ const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
     const da = erzaehlt.filter((t) => new RegExp(wort).test(t));
     ok(da.every((t) => sinn.test(t)), `„${wort}“ versteht nur, wer den Stream kennt: ${da.filter((t) => !sinn.test(t))}`);
   }
+  // Was er sagt, wenn er seinen Einkauf in die Kamera hält, versteht man allein: Das Gespräch am Tresen ist da vorbei (der
+  // Eigentümer, 28.12.2026, zu „Ich dachte, das wäre genau andersrum“: „Ich versteh den Spruch ohne Kontext nicht“). Daran erkennt
+  // man, dass ein Satz antwortet, vergleicht oder erst noch bestellt. Alles andere hört nur, wer ihn einzeln liest.
+  // Ein Auszug beginnt mit „… “, auch dann zählt sein erstes Wort (gefunden von Codex)
+  const HAENGT = /^(?:… )?(Ja|Nein|Nee|Ach|Ah|Okay, (dann|kein)|Aber|Doch|Genau)\b|\b(anders?(he)?rum|umgekehrt|in Wirklichkeit)\b|\bdann (nehme|nehmen|machen|würde)\b|\b(hübsch|schön|bess|teur|günstig|größ|klein)er(?!\w)(?!.*\bals\b)[^ ]*$/i;
+  for (const t of ['Ich dachte, das wäre genau andersrum.', 'Ach so, das heißt der Kinderpunsch.', 'Okay, dann nehmen wir den.', 'Ich finde den Elch halt hübscher.', 'Ja, das weiß ich gar nicht, ehrlich gesagt.', '… Ach so, das heißt der Kinderpunsch.']) ok(HAENGT.test(t), `„${t}“ fällt nicht auf`);
+  for (const t of [...szenen.map((s) => s.dazu), ...SCAMTUETE.map((e) => e.satz)]) ok(!HAENGT.test(t), `„${t}“ versteht nur, wer das Gespräch davor gehört hat`);
   // „Drin: ein Kaktus“, aber „Mitleidskauf im Café: einen Kakao“
   for (const e of [...MYSTERYBOX, ...PAKET_INHALT, ...SCAMTUETE]) ok(!/^(einen|den) /.test(e.t), `„Drin: ${e.t}“`);
   for (const e of EINKAEUFE) {

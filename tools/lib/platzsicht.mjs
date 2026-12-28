@@ -1,5 +1,7 @@
 // Blick vom Fahrer zur Parklücke. Gedrehte Grundrisse samt Höhe, in den Koordinaten
 // des Ortsplans. Die Messung kennt keine fahrenden Wagen und keine Kameraschwenks.
+import { LOKALE } from '../../src/world/kit/platzladen-plan.js';
+
 export function treffer(von, bis, fp, unten, oben) {
   const c = Math.cos(fp.ang), s = Math.sin(fp.ang);
   const x = von[0] - fp.cx, z = von[2] - fp.cz;
@@ -41,7 +43,8 @@ export function tafeln(plan) {
   function finde(p) {
     return p && plan.items.find((it) => it.name === p.name && it.x === p.x && it.z === p.z);
   }
-  const parken = [plan.markt.laden ? 'platzParken' : 'xmasParken', 'platzParkenEd', 'platzParkenMassage'].map((name) => finde({ ...bucht.schild, name })).find(Boolean);
+  const schilder = plan.markt.laden ? [LOKALE[plan.markt.laden]?.schild ?? 'platzParken'] : ['xmasParken', 'xmasParkenPortugal', 'xmasParkenPolen'];
+  const parken = schilder.map((name) => finde({ ...bucht.schild, name })).find(Boolean);
   const p = parken ? raster(parken, [parken.name === 'platzParkenEd' ? 3.44 : 3.28, 0.32, 0.32, 0.05]) : null;
   const dach = finde(huetten[0]);
   if (plan.markt.laden) {
@@ -53,10 +56,11 @@ export function tafeln(plan) {
     };
   }
   const tafel = finde(schild);
-  const gifhorn = tafel?.name === 'xmasSchildGifhorn';
+  // (Mitte und halber Abstand der Zeilen: „WEIHNACHTSMARKT“ hat eine, Gifhorn drei, der Markt in Polen zwei)
+  const [mitte, zeile] = { xmasSchildGifhorn: [5.97, 0.72], xmasSchildPolen: [5.76, 0.55] }[tafel?.name] ?? [5.85, 0.23];
   return {
     parken: p,
-    tafel: tafel && raster(tafel, [gifhorn ? 5.97 : 5.85, tafel.fp.hw * 0.8, gifhorn ? 0.72 : 0.23, 0.068]),
+    tafel: tafel && raster(tafel, [mitte, tafel.fp.hw * 0.8, zeile, 0.068]),
     dach: raster(dach, ZEICHEN[dach.name.replace(/Warm$/, '')]),
   };
 }
@@ -66,7 +70,7 @@ export function koerper(plan, info) {
     const { name, fp, y } = it;
     const art = info(name).kind;
     // Ein Lichterbogen ist kein Brett bis zum Asphalt. Seine beiden Masten stehen im Plan.
-    const boden = name === 'xmasBogen' ? 4.7 : name === 'xmasSchildGifhorn' ? 4.9 : name.startsWith('xmasSchild') ? 5.3 : 0;
+    const boden = name === 'xmasBogen' ? 4.7 : /^xmasSchild(Gifhorn|Polen)$/.test(name) ? 4.9 : name.startsWith('xmasSchild') ? 5.3 : 0;
     return { it, fp: art === 'lamp' ? fp.thin ?? fp : fp, unten: y + boden, oben: y + fp.h };
   });
 }
@@ -110,8 +114,24 @@ export async function messeLaeden() {
   const { MASSAGE } = await import('../../src/world/kit/wassermassage.js');
   const blende = [MASSAGE.h + 0.22, 2.05, 0.1, MASSAGE.d / 2 + 0.1];
   ladenTafeln.set('platzMassage', { tafel: blende, dach: blende });
+  // Königsbrunn: ebenso SUPERMARKT
+  const { KASSE } = await import('../../src/world/kit/kasse.js');
+  const name = [KASSE.h + 0.33, 1.9, 0.18, KASSE.d / 2 + 0.05];
+  ladenTafeln.set('platzKasse', { tafel: name, dach: name });
+  // Leuna: ebenso BÄLLEBAD
+  const { BAD } = await import('../../src/world/kit/baellebad.js');
+  const bunt = [BAD.h + 0.32, 1.9, 0.18, BAD.d / 2 + 0.05];
+  ladenTafeln.set('platzBaellebad', { tafel: bunt, dach: bunt });
+  // München: ebenso KATZENCAFÉ
+  const { CAFE } = await import('../../src/world/kit/katzencafe.js');
+  const katze = [CAFE.h + 0.31, 1.8, 0.17, CAFE.d / 2 + 0.05];
+  ladenTafeln.set('platzKatzencafe', { tafel: katze, dach: katze });
+  // Fort Worth: BULL RIDING über dem Tor
+  const { RING } = await import('../../src/world/kit/bullenring.js');
+  const tor = [RING.h + 0.34, 2.0, 0.17, RING.d / 2 - 0.02];
+  ladenTafeln.set('platzBullenring', { tafel: tor, dach: tor });
   platzladen((name, typ, bauen, opt) => {
-    if (/^platz(Parken|EdDebevics|Massage)/.test(name)) return;
+    if (/^platz(Parken|EdDebevics|Massage|Kasse|Baellebad|Katzencafe|Bullenring)/.test(name)) return;
     const art = ARTEN[name.slice(5, name.indexOf('@'))];
     const b = new Bau();
     const [w, h] = art.schild ? [art.schild[1], art.schild[1] / atlasAspect(art.schild[0])] : [TAFEL.w, 0.42];

@@ -28,6 +28,7 @@ import { steleOf } from './charge.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf } from './kaugummi.js';
 import { bridgesOf, DECK } from './bridgeplan.js';
+import { landKnoten } from './landessprache.js';
 
 /**
  * Steht eine Tafel am Rand der Autobahn bei s auf einer Brücke (bridgeplan.js), stehen ihre Pfosten auf der Kappe
@@ -243,7 +244,7 @@ function sectionSigns0(trip, secs, sec, out, opts) {
   const fr = sec.frame;
   const push = (kind, s, x, side, texts, extra = {}) => {
     const deck = sec.kind === 'ab' && x >= AB_SIGN_X - 1e-6 ? onDeck(secs, s) : null;
-    out.push({ key: kind + '|' + (extra.keyPart ?? sec.id) + '|' + Math.round(s * 10), kind, s, x, side, frame: fr, texts, ...extra, ...(deck ? { deck } : {}) });
+    out.push({ key: kind + '|' + (extra.keyPart ?? sec.id) + '|' + Math.round(s * 10), kind, s, x, side, frame: fr, texts, land: landKnoten(sec, s), ...extra, ...(deck ? { deck } : {}) });
   };
   if (sec.kind === 'ab') {
     const f = sec.fork;
@@ -266,14 +267,14 @@ function sectionSigns0(trip, secs, sec, out, opts) {
     if (opts.tables !== false) {
       const s = tableS(sec);
       const rows = tableAt(secs, s);
-      if (rows.length) push('tafel', s, AB_SIGN_X, 1, tableTexts(rows), { keyPart: 'a' + sec.de + '@' + Math.round(sec.s0), rows });
+      if (rows.length) push('tafel', s, AB_SIGN_X, 1, tableTexts(rows), { keyPart: 'a' + sec.de + '@' + Math.round(sec.s0), node: sec.node, rows });
     }
     return out;
   }
   if (sec.kind === 'auf' && sec.de >= 0) {
     const road = deRoad(sec.de).label;
     const towards = deTowards(sec.de).name;
-    push('auffahrt', sec.s0 + AUF_SIGN_IN, AUF_SIGN_X, 1, [road, towards], { keyPart: 'u' + sec.de + '@' + sec.node, road, towards });
+    push('auffahrt', sec.s0 + AUF_SIGN_IN, AUF_SIGN_X, 1, [road, towards], { keyPart: 'u' + sec.de + '@' + sec.node, node: sec.node, road, towards });
   }
   if (sec.kind === 'stadt' && sec.place >= 0) {
     const name = places[sec.place].name;
