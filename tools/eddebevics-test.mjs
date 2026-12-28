@@ -11,6 +11,7 @@
 //   4. Bild: Wer spricht, ist zu sehen, im Fenster wie auf dem Handy, und nichts steht davor. Was auf den Tisch kommt, liegt im
 //      Bild, und beim Trinkgeld verdeckt die Rechnung am Rand keinen der beiden.
 // node tools/eddebevics-test.mjs
+import { pruefeAugen } from './lib/augenhoehe.mjs';
 import { HALTE, LAGEN, abschnitt, city, druck, mitUhr, neben, rangiert, spiel, vorlesbar } from './lib/parkluecke.mjs';
 
 const THREE = await import('three');
@@ -225,9 +226,15 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
 {
   const FENSTER = [
     ['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180],
-    ['langes Handy', 390, 920], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['Handy quer mit Leiste', 667, 375],
+    ['langes Handy', 390, 920], ['Handy mit Leiste', 400, 700], ['schmales Handy', 360, 800], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['Handy quer mit Leiste', 667, 375],
     ['Fenster der Szenen-Probe', 640, 360],
+    ['kleines Handy quer', 568, 320], ['Tablet quer', 1024, 768], ['breiter Bildschirm', 3840, 1080],
+    ['fast ein Quadrat', 513, 512], ['mit Jobs', 570, 565], ['kleines Tablet', 700, 660],
+    ['vor dem Wechsel der Feldgröße', 760, 741], ['danach', 768, 700], ['knapp quer', 800, 770],
   ];
+  // Im geteilten Fenster bleibt neben der Rechnung teils gar kein Platz. Mini Adams Kopf
+  // bleibt auch dann im Kamerabild, wenn die Anzeigen davor liegen.
+  const TRINKGELD = [...FENSTER, ...[[321, 320], [356, 280], [430, 289], [529, 240]].map(([B, H]) => [`${B} × ${H}`, B, H, true])];
   const plan = PLAN.get(FAHRT);
   const [haus] = plan.markt.huetten;
   const gruppe = new THREE.Group();
@@ -305,7 +312,7 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
       }
       geschaut = wann;
       const s = R.phase === 'besuch' || R.phase === 'danach' ? R.schritt : null;
-      for (const [wo, B, H] of FENSTER) {
+      for (const [wo, B, H, geteilt] of R.phase === 'wahl' ? TRINKGELD : FENSTER) {
         window.innerWidth = B;
         window.innerHeight = H;
         m.camera.aspect = B / H;
@@ -317,7 +324,7 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
         schoten++;
         const was = `Besuch ${n + 1}, ${R.phase} ${s ? `${R.akt} „${s.t ?? s.tut}“ (${s.bild})` : ''} nach ${seit.toFixed(1)} s, ${wo}`;
         ok(!inside, `${was}: Die Kamera sitzt im Wagen`);
-        const F = R.phase === 'wahl' ? tafelFrei(B, H) : { left: 0, right: B, top: 0, bottom: H };
+        const F = R.phase === 'wahl' && !geteilt ? tafelFrei(B, H) : { left: 0, right: B, top: 0, bottom: H };
         const sie = ed.leute.kellnerin.group;
         const punkte = {
           adam: adam().localToWorld(new THREE.Vector3(0, 0.82, 0.06)),
@@ -329,10 +336,15 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
           ok(!verdeckt(p), `${was}: Vor ${name} steht etwas`);
           gesehen.add(name);
         };
+        if (geteilt) {
+          zeigt('adam', punkte.adam, 0);
+          continue;
+        }
         const totale = s?.bild === 'aussen' || R.phase === 'aus';
         const lupe = s?.tut === 'sundae' && seit > 1.3;
         if (s?.w && !totale && !lupe) zeigt(s.w, punkte[s.w]);
         if (R.phase === 'wahl') for (const w of ['adam', 'kellnerin']) zeigt(w, punkte[w]);
+        if (s?.w === 'adam') pruefeAugen(ok, was, kopfA, m.camera, B, H);
         if (R.phase === 'zahlt') zeigt('adam', punkte.adam);
         // sind beide im Bild, verdecken Info-Feld und Chat keinen von ihnen
         if (['zwei', 'tisch', 'klaut'].includes(s?.bild) && !lupe && B > H) {

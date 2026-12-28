@@ -1,5 +1,15 @@
 # Übergabe für Claude Code
 
+## Stadtszenen · Kamera beim Bezahlen und bei zweizeiligen Geboten
+
+[#576](https://github.com/Origamihase/racer/issues/576) · [Chicago und schmale Spalten](https://github.com/Origamihase/racer/pull/599#issuecomment-8163195702) · [Hochformat](https://github.com/Origamihase/racer/pull/599#issuecomment-8163575694) · [Chicago vorher und nachher, 640 × 360](https://github.com/Origamihase/racer/tree/2a67157eff9551bfef306962180c0ee5323fc36e/chicago)
+
+- In Chicago blieb neben den Anzeigen zu wenig Platz für beide Köpfe. Vom Nachbartisch kam die Kugellampe vor den Papphut. In engen Fenstern schaut die Kamera jetzt durchs Eckfenster. Auf besonders breiten Monitoren rückt sie näher heran.
+- Bei 529 × 240 reicht die Rechnung genau bis zum Info-Feld. Die Kamera teilte durch null und das Spiel dahinter wurde schwarz. Für den Abstand und den Bildwinkel zählt die Spalte jetzt mit mindestens 48 Pixeln. In der Szenenprobe bei 640 × 360 füllen Mini Adam und seine Sachen 1,66 % des Bilds. Die Mindestfläche liegt wieder bei 0,6 %.
+- In Königsbrunn reichte ein zweizeiliges Gebot auf einem Handy mit 390 × 844 Pixeln bis y = 304. Die Kamera rückt die Gesichter auf hohen Handys tiefer ins Bild. Die erste Neigung schnitt im Münchner Katzencafé die rote Katze an. Mit der kleineren Neigung bleibt auch sie im Bild.
+- Die ergänzten Fenster ergaben vor der Kamerakorrektur 483 Fehler in Chicago und 192 in den übrigen Szenen. Für das Hochformat projizieren beide Prüfstände beim Sprechen die Augen des 3D-Modells ins Bild. Die 43 und 582 Verstöße sind behoben. Sichtkontrolle in Chromium mit Rechnung und Gebotsmeldung.
+- [Offen im Querformat](https://github.com/Origamihase/racer/issues/576#issuecomment-8163901894) bleiben enge Preiszeilen und Meldungen vor der Szene auf sehr kleinen Bildschirmen. Die Anzeige selbst bleibt unverändert.
+
 ## Lauf 51 · Ansagen, Verkehr und Seesen
 
 [Aufteilung und Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Grenzen für Studio und Anzeige](https://github.com/Origamihase/racer/issues/541#issuecomment-8143130902)
