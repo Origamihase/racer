@@ -23,15 +23,17 @@ export function insMittelfeld(fov, quer) {
   m.camera.rotateY(Math.atan(((left + right - W) / H) * Math.tan(m.camera.fov / 2 / RAD2DEG)));
 }
 
+const NIEDRIGSTES = 48;
 /**
  * Vor insFreie und setFov: Auf einem Handy mit 390 × 844 Punkten sind beim größten Bildwinkel (78°, main/kameras.js) 41° quer zu sehen.
  * Ist das Feld F noch schmaler oder so niedrig, dass halb Meter über und unter dem Ziel nicht hineinpassen, geht die Kamera so weit zurück,
- * bis dort genauso viel zu sehen ist. d: so weit ist das Ziel weg. Ergebnis: der Bildwinkel fov, wenn nötig größer.
+ * bis dort genauso viel zu sehen ist (höchstens wie bei NIEDRIGSTES Bildpunkten Höhe: Im geteilten Browserfenster bleibt manchmal gar
+ * keine). d: so weit ist das Ziel weg. Ergebnis: der Bildwinkel fov, wenn nötig größer.
  */
 export function gehZurueck(F, fov, quer, d, halb = 0) {
   const H = window.innerHeight;
   const breit = (Math.tan(Math.min(quer, 41) / 2 / RAD2DEG) * H) / (F.right - F.left);
-  const hoch = ((halb / d) * H) / (F.bottom - F.top);
+  const hoch = ((halb / d) * H) / Math.max(NIEDRIGSTES, F.bottom - F.top);
   const weit = Math.max(breit, hoch) / Math.tan(39 / RAD2DEG);
   if (weit > 1) m.camera.translateZ(d * (weit - 1));
   return Math.min(78, Math.max(fov, 2 * RAD2DEG * Math.atan(hoch)));

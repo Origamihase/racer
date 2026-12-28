@@ -546,8 +546,10 @@ function ueberlappt(a, b) {
 }
 const FENSTER = [
   ['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180],
-  ['langes Handy', 390, 920], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['kleines Handy quer', 568, 320], ['Tablet quer', 1024, 768],
+  ['langes Handy', 390, 920], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['kleines Handy quer', 568, 320], ['Tablet quer', 1024, 768], ['fast ein Quadrat', 513, 512],
 ];
+/** Fenster, in denen neben der Tafel gar nichts frei bleibt (geteilter Bildschirm): Die Kamera steht trotzdem in der Nähe. */
+const ZU_KLEIN = [[390, 463], [390, 464], [390, 465], [390, 480], [320, 400]];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};
@@ -686,6 +688,15 @@ for (const [key, E] of NEUE) {
           ok(o?.visible, `${was}: ${o?.name ?? 'Das Ding'} fehlt`);
           if (o) zeigt(o.name, new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()), 4);
         }
+      }
+      for (const [B, H] of R.phase === 'wahl' ? ZU_KLEIN : []) {
+        Object.assign(window, { innerWidth: B, innerHeight: H });
+        m.camera.aspect = B / H;
+        mkPlace(0);
+        m.camera.updateMatrixWorld(true);
+        gruppe.updateMatrixWorld(true);
+        const weit = auge.setFromMatrixPosition(m.camera.matrixWorld).distanceTo(kopfAdam.getWorldPosition(new THREE.Vector3()));
+        ok(weit < 9, `${key}, Besuch ${lauf + 1}, wahl nach ${seit.toFixed(1)} s, ${B} × ${H}: Die Kamera steht ${weit} m weit weg`);
       }
     }
     mkStop();

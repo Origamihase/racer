@@ -51,7 +51,7 @@ export const KATZENCAFE_SHOTS = {
   spiegel: { pos: [1.12, 1.14, 0.74], look: [-0.2, 0.9, -0.08], fov: 42, quer: 42, hin: [-0.05, 0, -0.03] },
   vorn: { pos: [-0.35, 1.25, 3.55], look: [-0.36, 0.95, 1.1], fov: 42, felder: 44, hin: [0.04, 0, -0.14], licht: VOR_DEM_CAFE },
   egal: { pos: [-0.75, 0.82, 2.95], look: [-0.85, 0.62, 1.2], fov: 40, felder: 40, hin: [0.03, 0, -0.12], licht: VOR_DEM_CAFE },
-  gebueckt: { pos: [-1.72, 1.08, 2.2], look: [-0.66, 0.66, 1.12], fov: 40, quer: 40, hin: [0.06, 0, -0.06], licht: VOR_DEM_CAFE, hoch: { look: [-0.58, 0.66, 1.2] } },
+  gebueckt: { pos: [-1.72, 1.08, 2.2], look: [-0.58, 0.66, 1.2], fov: 40, quer: 40, hin: [0.06, 0, -0.06], licht: VOR_DEM_CAFE },
   aufrecht: { pos: [-0.42, 0.95, 2.5], look: [-0.62, 0.76, 1.14], fov: 36, quer: 34, hin: [-0.03, 0.02, -0.12], licht: VOR_DEM_CAFE },
   yoga: { pos: [-0.2, 1.0, 3.35], look: [-0.06, 0.86, 1.0], fov: 42, felder: 44, hin: [0.05, 0, -0.14], licht: VOR_DEM_CAFE },
   gurke: { pos: [-0.38, 1.14, 1.34], look: [-0.19, 0.82, 0.0], fov: 40, quer: 40, hin: [0.03, -0.02, -0.08] },
