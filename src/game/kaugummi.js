@@ -12,7 +12,8 @@
 // Eigener Zufall (je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn. Was der Chat
 // schreibt und was aus dem Automaten kommt, zieht aus eigenen Folgen: Neue Zeilen ändern an den Wetten nichts.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
-import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES } from '../data.js';
+import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES, VOICES } from '../data.js';
+import { estimateSpeech, SATZ_PAUSE, aussprache } from '../speech.js';
 import { fmtEuro, kontoStand } from '../util.js';
 import { folge, stapel, verteilt, wuerfel } from '../zufall.js';
 import { places } from '../map/graph.js';
@@ -60,7 +61,7 @@ export const AUTOMATEN_TV = {
  * einen Automaten (Besitzer, 14.12.2026: „Am Kaugummi-Automaten soll nicht automatisch gebremst werden.“); erst wer
  * daneben steht, startet die Runde mit K.
  */
-export const TIPP = { at: 150 };
+export const TIPP = { at: 150, mindestens: 25 };
 
 /** Hinweise vor und am Automaten, dazu die Reaktionen im Chat. */
 export const KG_TEXT = {
@@ -213,6 +214,7 @@ export class Kaugummi {
     this.done = new WeakSet(); // Ortsdurchfahrten, deren Automat in diesem Stream schon dran war
     this.hint = false;
     this.hintT = -99;
+    this.entfernung = null;
     this.tipped = new WeakSet(); // Ortsdurchfahrten, deren Automat schon vorweg angesagt ist
     this.kartonSaid = false;
     this.atv = false; // Automaten-TV war in diesem Stream schon dran (oder ist entfallen)
@@ -320,19 +322,56 @@ export class Kaugummi {
    */
   tickTipp() {
     const g = this.g;
-    if (!this.free()) return;
-    const o = this.ahead(TIPP.at);
-    if (!o || o.d < 25 || this.tipped.has(o.sec)) return;
+    const o = this.free() ? this.ahead(TIPP.at) : null;
+    // Der Hinweis kann noch hinter einer Verwarnung warten. Nur diesen einen zurücknehmen,
+    // damit die Taste am Automaten und „Kein Kleingeld“ mit demselben Schlüssel stehen bleiben.
+    if (this.entfernung) {
+      const { hinweis, sec } = this.entfernung;
+      if (!hinweis.gone && (o?.sec !== sec || o.d <= 0)) hinweis.drop();
+      if (hinweis.gone) this.entfernung = null;
+    }
+    if (!o || o.d < TIPP.mindestens || this.tipped.has(o.sec)) return;
     this.tipped.add(o.sec);
     // ohne Kleingeld für die billigste Wette hier kein Tipp (die Runde ginge ohnehin nicht los)
     const billig = Math.min(...this.wettenFor(o.a).map((w) => Kaugummi.kosten(w)));
-    if (!canBuy(kontoStand(g.save?.wallet, g.money), billig)) return;
-    const m = Math.max(50, Math.round(o.d / 10) * 10);
-    g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi', null, FRIST.weg);
+    const bezahlbar = () => canBuy(kontoStand(g.save?.wallet, g.money), billig);
+    if (!bezahlbar()) return;
+    const hinweisText = (d) => fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m: Math.round(d / 10) * 10, k: hinweisTaste('kaugummi', g.device, true) });
+    // Nach einer Verwarnung kann der Automat schon viel näher sein. Die Zahl beim
+    // Einblenden einmal neu holen, dann bleibt sie zum Lesen stehen.
+    const wortlaut = () => {
+      const jetzt = this.free() && bezahlbar() ? this.ahead(TIPP.at) : null;
+      return jetzt?.sec === o.sec && jetzt.d >= TIPP.mindestens ? hinweisText(jetzt.d) : null;
+    };
+    // Nach der Mysterybox kann die drei Sekunden alte Zahl schon falsch sein, der Tipp aber noch passen.
+    // Nur mit neu gemessener Entfernung darf er so lange warten wie der Hinweis auf eine Taste.
+    const hinweis = g.ui.toast(hinweisText(o.d), 'info', 'kaugummi', null, { ...FRIST.jetzt, sofort: true, wortlaut });
+    if (hinweis?.drop) this.entfernung = { hinweis, sec: o.sec };
     const name = viewerNameAt(this.n++);
     const echt = o.a.echt && KG_TEXT.tippEcht[o.a.echt];
     this.say(echt || this.pick(KG_TEXT.tipp), name);
-    g.studio?.tipp?.(fillTemplate(this.pick(KG_TEXT.studio), { name }));
+    if (!g.studio?.tipp) return;
+    // Nach dem Funkloch bleibt manchmal nur Zeit für den kurzen Satz oder den Chat.
+    // Wie bei der Ausfahrt 35 % längere Sprechzeit einplanen, danach noch drei Sekunden zum Reagieren.
+    const satz = fillTemplate(this.pick(KG_TEXT.studio), { name });
+    const kurz = fillTemplate(KG_TEXT.studio[1], { name });
+    // Auch beim zweiten Blick die Viertelsekunde Spielraum lassen. Das Satzende fällt
+    // zwischen zwei Spielschritte, und das Tempo kann beim Gasgeben etwas schwanken.
+    const passend = (text, meter) => {
+      const v = Math.max(0, g.player.speed);
+      const reicht = (t) => meter > v * (SATZ_PAUSE + 1.35 * estimateSpeech(aussprache(t), VOICES.sprachstudio.rate) + 3);
+      return reicht(text) ? text : reicht(kurz) ? kurz : null;
+    };
+    const vorab = passend(satz, o.d);
+    if (!vorab) return;
+    // In der Satzpause kann z. B. das Megafon vorziehen. Direkt vor dem Gong noch einmal
+    // nach demselben Automaten sehen. Der Name bleibt derselbe.
+    g.studio.tipp(vorab, () => {
+      if (!this.free() || !bezahlbar()) return null;
+      const jetzt = this.ahead(TIPP.at);
+      if (jetzt?.sec !== o.sec || jetzt.d < TIPP.mindestens) return null;
+      return passend(vorab, jetzt.d);
+    });
   }
 
   start({ a, sec }) {

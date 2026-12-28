@@ -1,5 +1,52 @@
 # Übergabe für Claude Code
 
+## Lauf 51 · Ansagen, Verkehr und Seesen
+
+[Aufteilung und Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Grenzen für Studio und Anzeige](https://github.com/Origamihase/racer/issues/541#issuecomment-8143130902)
+
+### [#592](https://github.com/Origamihase/racer/pull/592) · Das letzte Wort vor der Gabelung
+
+- Ein spätes Gebot drehte die bereits angesagte Richtung. Als OMI am Kreuz Feuchtwangen/Crailsheim mit der Berichtigung fertig war, lag die Gabelung 42 m hinter dem Wagen.
+- Nach dem Gong bestimmt OMI Entfernung und Richtung neu. Passt der ganze Satz nicht mehr, lässt sie bei der Berichtigung den bereits bekannten Namen und die Entfernung weg. Für die Dauer zählt die ausgesprochene Straßennummer. Bei Bedarf reicht „Geradeaus, A67.“ auch auf derselben Autobahn. Der erste Satz bleibt vollständig.
+- Mit Verschiebung 5 kam in 36 Streams keine Rücknahme eines noch laufenden falschen Satzes vor. Der Prüfstand führt diese Lage jetzt mit Uhr und Warteschlange gezielt herbei. Bleibt die Route gleich, muss OMI ausreden. Ändert sie sich im Verzögerungsstreifen, müssen Stimme und Untertitel verschwinden. Der Prüfstand hat alle vier absichtlich eingebauten Fehler erkannt.
+
+### [#593](https://github.com/Origamihase/racer/pull/593) · Zeit für OMIs Berichtigung
+
+- Ein Stimmungsbericht konnte genau die Pause belegen, die OMI nach einem späten Gebot zum Berichtigen brauchte. Das Studio verschiebt nur den fälligen Bericht und wählt seinen Text erst später. Einen laufenden Dank lässt es ausreden.
+- Das gilt bei offener Auktion, während der Wagen vorwärts fährt und sich die schon angesagte Richtung noch ändern kann, ab acht Sekunden vor der Grenze für die Umplanung. Auch eine ausstehende Berichtigung hat noch Vorrang. „Der Boden ist Lava“ und der Stimmungsbericht prüfen jetzt in der Zielsteuerung dieselbe Gabelung. Der Countdown wartet weiterhin unabhängig von der Auktion und ohne die Acht-Sekunden-Grenze.
+- Sechs von 19 gezielten Prüfungen schlugen zuvor fehl. `ansagen` stellt unter anderem den exakten Grenzfall, den Stand, Rückwärtsfahrt, Zuschlag und die vorige Ausfahrt nach. Nach der Entscheidung muss der fällige Satz tatsächlich kommen. `lava` prüft den Countdown vor Hanau.
+- Zweimal 300 besonders späte Gebote. Bei der geschätzten Sprechzeit kamen 599 Berichtigungen mit mindestens 3,83 s Rest an. In Łódź lief bei 233 km/h noch der Dank für 111,11 €. Bei einer simulierten Stimme mit 35 % längerer Sprechzeit kamen 598 Berichtigungen an. In 13 Fällen blieben weniger als drei Sekunden. Auch in Lake City war es bei 261 km/h nach der ersten Ansage zu spät für die Korrektur. Keine Messung einer Windows-Stimme.
+
+### [#594](https://github.com/Origamihase/racer/pull/594) · Automatentipp im Studio und am Rand
+
+- In Gifhorn endete der Tipp nach einer Durchsage mit dem Megafon bei 50 km/h erst 20,38 m hinter dem Automaten. Die Rechnung berücksichtigt nun die Aussprache, auch die des Namens. Sie lässt 35 % Zeitreserve und drei Sekunden zum Reagieren. Das Studio schaut vor dem Gong erneut nach. Wenn es knapp wird, kommt die kurze Fassung. Reicht die Zeit auch dafür nicht, entfällt nur die Sprachausgabe samt Gong und Untertitel.
+- Wer nach einem Gebot oder einer Verwarnung die Entfernung las, sah noch den Wert vom Einreihen. Bei 612 Anfahrten in Gifhorn, Alsfeld und Borken (Hessen) lagen 348 erste Anzeigen um mehr als fünf Meter daneben. In der neuen Fassung stimmten alle 510 angezeigten Werte auf fünf Meter genau. 42 verspätete Anzeigen entfielen zusätzlich. Bei 30, 40 und 50 km/h kamen weiterhin alle 270 Tipps.
+- Beim Einblenden wird die Entfernung einmal neu bestimmt. Unter 25 m entfällt der wartende Tipp. Ein verworfener Tipp verkürzt keine andere Meldung. Beim Vorbeifahren verschwindet nur die Entfernungsangabe. „Taste E“ und „Kein Kleingeld“ haben denselben Schlüssel und müssen stehen bleiben.
+- Die erweiterte Rüttel-Probe auf #594 fand zwei Ausfälle nach dem Ladestopp und während einer Mysterybox. Bei Verschiebung 68 wartete das Hupkonzert hinter einer Abstimmung und einem Strafzettel. Es bekommt jetzt Vorrang vor der Abstimmung. Beim dritten Hupen steht der Absender da, die Verwarnung bleibt vorrangig und die Abstimmung lesbar.
+- Bei Verschiebung 69 verfiel die Zahl nach drei Sekunden. Eine Mysterybox braucht vier Sekunden. Der Automatentipp darf dank der neuen Messung bis zu sechs Sekunden warten. Dieselbe Grenze von 25 m gilt auch dann. Bei 204 zusätzlichen Anfahrten mit Box waren alle 90 Tipps bei 30 bis 50 km/h da. Die beiden Situationen sind in `hinweise` fest nachgestellt.
+- Geprüft in `kaugummi` und `hinweise`, auch im Linksverkehr und bei einer laufenden Wette. Im Browser acht Anfahrten mit und ohne Verwarnung und ein Halt in Borken. Die Angabe bleibt während ihrer Lesezeit stehen. Gasgeben nach Beginn der Sprachausgabe kann die Schätzung nicht vorwegnehmen.
+
+### [#595](https://github.com/Origamihase/racer/pull/595) · Spurwechsel am Baustellenende
+
+[#541](https://github.com/Origamihase/racer/issues/541). Bei 670 Metern öffnet sich die Baustelle links. Ein Lkw durfte schon nach rechts wechseln, sobald seine Mitte dort war. Auf der rechten Spur konnte ihn das Megafon zum Wechsel nach links bewegen, obwohl dort noch bis Meter 712 Baken stehen. Beim Ausschwenken ragt das Heck durch eine der Tafeln. Das war auch bei 10 km/h noch zu sehen, wenn die Mitte des Lkw bereits zwei Meter hinter der letzten rechten Bake lag.
+
+Die Verkehrs-KI liest die letzte rechte Bake einmal aus dem Plan der Szenerie. Sobald das Heck auch den Fuß passiert hat, dürfen die Fahrer wieder von sich aus die Spur wechseln oder einem Megafonruf folgen. Ein früherer Ruf zählt niemanden mit, der in der Gasse bleiben muss. Er löst später auch keinen Wechsel aus. Die Einfahrt, die Baken und der Platz für Mini Adam bleiben gleich.
+
+Die erweiterte Prüfung `bakenabstand` meldete auf 9bae117c beim selbständigen Rechtswechsel 46 cm Überdeckung zwischen Fahrzeugrechteck und Bakenfuß. Sie prüft nun vier Fahrten samt vollständigem Wechsel auf die Nachbarspur nach der Engstelle. Separat im Labor traf in acht von 21 Fällen das 3D-Modell eines Fahrzeugs die senkrechte Tafel, mit der Korrektur in keinem. Diese Messung gilt für die ebene Gerade und die untersuchten Fahrzeuge.
+
+### [#596](https://github.com/Origamihase/racer/pull/596) · Stauwarnung ([#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8146414829))
+
+- Bildete sich hinter einem rollenden Pkw bereits ein neues Stauende, hielt sich der bisher Letzte weiter für den Schlusswagen. In der Lage „quer“ von `verkehrski` mit Verschiebung 11 blieb der Warnblinker in der Mitte in beiden Fahrten zusammen 20,57 Sekunden an.
+- `letzter` folgt der zusammenhängenden Schlange auf derselben Spur, bis ein Wagen steht oder mit Warnblinker herankriecht. Auch Mini Adam kann der bisherige oder der neue Schlusswagen sein. Die drei Sekunden Nachlauf und alle Grenzwerte bleiben erhalten.
+- Der Test in Teil 4 stellt die Übergabe in beiden Richtungen nach. Ein stehender Wagen auf der Nachbarspur oder jenseits einer größeren Lücke löst sie nicht aus. Auf beiden ursprünglichen Fahrten blieb der Zähler für das Blinken in der Mitte bei null, ebenso der für ein dunkles Stauende. Die 370 Prüfungen mit Verschiebung 11 bestanden.
+- Eine zusätzliche Probe mit einem bis drei rollenden Wagen dazwischen ergab in 243 Fällen drei Sekunden Nachlauf. Auf dem alten Stand blinkte der frühere Schlusswagen bei allen 243 Fällen über die vollen sechs Sekunden. Die eigene Grenze für Überschneidungen der Fahrzeuge gehört zu einem separaten Schritt.
+
+### Mit Claude geprüft
+
+- [#588](https://github.com/Origamihase/racer/pull/588) bringt die Trinksäule und den Fußball in Seesen. Ich habe an allen 32 Nähten jeweils ein Dreieck entfernt, verdoppelt oder umgedreht. Die neue Prüfung erkannte alle 96 Fehler. Beide Detailstufen des unveränderten Balls sind geschlossen.
+- [#591](https://github.com/Origamihase/racer/pull/591) enthält die Aussprache von „Tieflader“, Namen und Jahreszahlen. Mit der neuen Lautschrift bestehen auch die 47 gezielten Prüfungen der Berichtigung vor einer Ausfahrt. Die Sprechzeiten in diesen Messungen sind Schätzungen. Die Windows-Stimme selbst hat Claude gemessen. Nach meinem Hinweis auf „unser 1103. Stream“ hat Claude auch die Ordnungszahlen und zwei verzierte Namen im selben Satz korrigiert. Alle 267 betroffenen Begrüßungen und alle 800 Jahreszahlen am Satzende zwischen 1100 und 1899 bestehen die Gegenprobe.
+- Der strengere Grenzwert im Verkehrslabor und der [Fahrversuch mit dem ausscherenden Lkw](https://github.com/Origamihase/racer/issues/541#issuecomment-8155326590) bleiben getrennt von diesem Lauf.
+
 ## Lauf 52 · Winter in den Bergen und auf den Dächern
 
 [Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Vier Bildpaare aus dem Cockpit](https://github.com/Origamihase/racer/tree/42b15d1a7e7567223f02b635a958b85622a9e376/bergschnee)

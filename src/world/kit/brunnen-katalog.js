@@ -177,7 +177,7 @@ export const ORTSBRUNNEN = {
   'Schlüchtern': { name: 'Distelrasen-Brunnen', kinds: ['fountainTrough'], fig: 'rohr', stone: 'rot', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'wand', motiv: 'quader' } },
   'Schriesheim': { name: 'Weinlese', kinds: ['fountainMarket'], fig: 'winzer', stone: 'rot', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'lese' } },
   'Schwangau': { name: 'Schwan im Grünen', kinds: ['fountainGoose'], fig: 'schwan', stone: 'muschel', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'schwan' } },
-  'Seesen': { name: 'Euro-Trinkbrunnen', kinds: ['fountainPump'], fig: 'fussball', stone: 'grau', mat: 'bunt', extra: 'ortsmodell', stoff: 'Edelstahl', bau: { typ: 'trink', ball: true } },
+  'Seesen': { name: 'Euro-Trinkbrunnen', kinds: ['fountainPump'], fig: 'fussball', stone: 'grau', mat: 'bunt', extra: 'ortsmodell', stoff: 'Edelstahl', bau: { typ: 'edelstahl', ball: true } },
   'Siegen': { name: 'Rubensbrunnen', kinds: ['fountainMarket'], fig: 'mutter', stone: 'weiss', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'rubens' } },
   'Singen (Hohentwiel)': { name: 'Narrenbrunnen', kinds: ['fountainMarket'], fig: 'narr', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'narren' } },
   'Sinsheim - Reihen': { name: 'Lindenbrunnen', kinds: ['fountainTrough'], fig: 'blatt', stone: 'gelb', mat: 'bunt', extra: 'ortsmodell', bau: { typ: 'stock', r: 2.01, e: 6, h: 1.68, f: 0.32, n: 2, rund: true } },

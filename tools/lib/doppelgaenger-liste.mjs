@@ -29,7 +29,6 @@ export const DOPPELGAENGER = [
   ['Lüneburg', 'Warstein'],
   ['Comunità montana della Valtellina di Sondrio', 'Céret'],
   ['Bad Salzig', 'Gersfeld'],
-  ['Bad Salzig', 'Seesen'],
   ['Hannover', 'Mannheim'],
   ['Mittweida', 'Nossen'],
   ['Landsberg am Lech', 'Leuna'],
