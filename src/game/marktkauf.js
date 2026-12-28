@@ -608,8 +608,9 @@ export class Marktkauf {
   /**
    * wer ('adam' oder 'stand', wer dort verkauft, 'kellnerin' bei Ed Debbie’s; auch die Stimme heißt so, data.js VOICES) sagt text, mit Untertitel, zu: den Leuten am Stand oder den Zuschauern ('chat'), danach richten sich Blick und
    * Kamera. Reden noch andere aus, wartet der Satz auf sie (gesagt: höchstens KAUF.stumm).
+   * beimStart läuft einmal mit dem Untertitel, auch wenn gesagt für eine stumme Stimme einspringt.
    */
-  sag(wer, text, zu = 'stand') {
+  sag(wer, text, zu = 'stand', beimStart = null) {
     const g = this.g;
     const R = this.run;
     const S = { wer, text, zu, at: g.t, von: null, dur: 0 };
@@ -618,6 +619,7 @@ export class Marktkauf {
       S.von = g.t;
       S.dur = dur;
       g.ui.adam(text, dur + KAUF.pause, wer === 'adam' ? MINI_ADAM : verkauft(R.laden));
+      beimStart?.();
     };
     R.satz = S;
     g.speech?.say?.(text, wer, { scene: true, wortlaut: () => (this.run === R && R.satz === S && S.von === null ? text : null), onStart: S.los });

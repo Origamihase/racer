@@ -84,13 +84,17 @@ export class EdBesuch {
     R.akt = danach ? 'danach' : s.akt;
     R.seit = R.stille = g.t;
     R.satz = null;
-    if (s.t) markt.sag(s.w, s.t, s.zu ?? 'sie');
+    // Wenn die Stimme noch wartet, darf der Chat den Satz nicht vorwegnehmen.
+    const reaktion = () => {
+      if (!s.chat) return;
+      const { chat } = danach ? R.gibt : ED_AKTE[s.akt];
+      markt.rufe(ED_TAKT.chat.slice(0, chat.length), (k) => chat[k].t);
+    };
+    if (s.t) markt.sag(s.w, s.t, s.zu ?? 'sie', reaktion);
+    else reaktion();
     if (s.tut === 'kommt') g.audio.diner?.(0);
     if (s.tut === 'party') g.audio.diner?.(1);
     if (s.akt && s.bild === 'adam' && R.schritte[i - 1]?.tut === 'party') g.audio.diner?.(0.4);
-    if (!s.chat) return;
-    const { chat } = danach ? R.gibt : ED_AKTE[s.akt];
-    markt.rufe(ED_TAKT.chat.slice(0, chat.length), (k) => chat[k].t);
   }
 
   update(R, t) {

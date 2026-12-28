@@ -164,6 +164,17 @@ function besuch([lage, tempo, stumm, vorher], { sec = FAHRT, n = 0, nimmt = null
     const chat = [...akte, ende].flatMap((a) => a.chat.map((c) => c.t));
     ok(chat.every((t) => log.chat.filter((x) => x.text === t).length === 1) && log.chat.length === chat.length, `${wo}: Es fehlt ${chat.filter((t) => !log.chat.some((x) => x.text === t))}, zu viel ist ${log.chat.filter((x) => !chat.includes(x.text)).map((x) => x.text)}`);
     ok(!log.studio.some((x) => x.text === KAUF_TEXT.menue), `${wo}: Das Studio erklärt das Menü des Mitleidskaufs`);
+    // Die Stimme kann auch auf den vorigen Satz warten. Erst mit dem Untertitel beginnt die Zeit für die Reaktion.
+    // Der Prüfstand holt die fälligen Zeilen alle 50 ms ab (spiel in lib/parkluecke.mjs).
+    for (const akt of [...akte, ende]) {
+      const anlass = (akt.schritte ?? akt.danach).find((s) => s.chat);
+      if (!anlass?.t) continue;
+      const ab = log.adam.find((x) => x.text === anlass.t)?.t;
+      akt.chat.forEach(({ t }, k) => {
+        const zeit = log.chat.find((x) => x.text === t)?.t;
+        ok(zeit >= ab + ED_TAKT.chat[k] - 1e-6 && zeit <= ab + ED_TAKT.chat[k] + 0.051, `${wo}: Reaktion auf „${anlass.t}“ um ${zeit?.toFixed(2)}, erwartet ${(ab + ED_TAKT.chat[k]).toFixed(2)} s`);
+      });
+    }
     // die Kasse: einmal, Rechnung und Trinkgeld zusammen
     const summe = ED_RECHNUNG + ende.euro;
     ok(Math.abs(100 - g.money - summe) < 1e-9 && g.breakdown[ED_POSTEN] === -summe && !g.breakdown.Mitleidskäufe && !g.gags.mitleid.n && log.zahlungen === 1 && g.save.edBesuche === n + 1, `${wo}: ${100 - g.money} € statt ${summe}, Abrechnung ${JSON.stringify(g.breakdown)}, ${log.zahlungen} Zahlungen, ${g.save.edBesuche} Besuche`);
