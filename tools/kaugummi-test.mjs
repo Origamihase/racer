@@ -31,9 +31,11 @@ import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
 import { keyName, padName, setKeyLayout } from '../src/ui/controls.js';
 import { AKTIONEN, TOUCH_BUTTONS } from '../src/ui/touch.js';
 import { mulberry32, makeStream } from './stream-sim.mjs';
-import { Speech, estimateSpeech, SATZ_PAUSE } from '../src/speech.js';
+import { Speech, estimateSpeech, SATZ_PAUSE, aussprache } from '../src/speech.js';
 import { installDom, node, all } from './lib/fakedom.mjs';
 import { automatIn, host, runde } from './lib/kaugummirunde.mjs';
+import { mitStimme } from './lib/stimme.mjs';
+import { Studio } from '../src/game/studio.js';
 
 let fails = 0;
 let checks = 0;
@@ -627,6 +629,61 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
     ok(H.log.studio.length === Number(!!gesagt) && (H.log.studio[0] ?? null) === gesagt, wo + ': falscher oder zu später Studio-Tipp');
     ok(H.log.toast.length === 1 && H.log.toast[0].text.includes('in ' + Math.round(rest / 10) * 10 + ' m'), wo + ': gerundeter Abstand am Rand');
   }
+}
+{
+  // „Pommes“ in einem Namen spricht die Stimme als „Pomm-es“. Auch dieser kleine
+  // Unterschied zählt, wenn nach der Satzpause gerade noch drei Sekunden bleiben sollen.
+  const A = anfahrt({ name: 'Gifhorn', v: 50 / 3.6 });
+  A.kg.n = 730; // xX_Pommes_Xx
+  const kurz = fillTemplate(KG_TEXT.studio[1], { name: viewerNameAt(A.kg.n) });
+  const sek = 1.35 * estimateSpeech(aussprache(kurz), VOICES.sprachstudio.rate) + 3 + SATZ_PAUSE;
+  A.trip.s = A.stopS - (sek - 0.05) * A.g.player.speed;
+  A.kg.tickTipp();
+  ok(A.log.chat.length === 1 && !A.log.studio.length, 'Tipp am Automaten: den Namen so lang rechnen, wie er gesprochen wird');
+}
+// In die kurze Pause vor dem Tipp passt noch eine Ansage mit Vorrang. Das Studio entscheidet erst
+// nach ihr, ob es noch für den ganzen Satz, die Kurzfassung oder nur den Chat reicht.
+for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld']) {
+  mitStimme(({ spricht, takt }) => {
+    const { g, kg, trip, log } = anfahrt({ name: 'Gifhorn', d0: 149, wallet: 200 });
+    const saetze = spricht(g);
+    const zeilen = [];
+    let toene = 0;
+    g.audio.tone = () => toene++;
+    g.ui.studio = (text) => zeilen.push(text);
+    g.voiceUntil = 0;
+    g.studio = new Studio(g);
+    g.studio.reset(20, 40);
+    g.t = 100;
+    const name = viewerNameAt(kg.n);
+    const [lang, kurz] = KG_TEXT.studio.map((text) => fillTemplate(text, { name }));
+    const pick = kg.pick.bind(kg);
+    kg.pick = (list) => list === KG_TEXT.studio ? list[0] : pick(list);
+    // Bei drei Sekunden Reaktion passen noch 1,4 s Wartezeit vor den langen Satz.
+    const v = 149 / (1.35 * estimateSpeech(lang, VOICES.sprachstudio.rate) + 3 + 1.4);
+    g.player.speed = v;
+    g.speech.say('Wir sind live.', 'adam');
+    g.t += 2;
+    takt();
+    kg.tickTipp();
+    ok(g.speech.satzPause && g.speech.queue.length === 1, lage + ': Tipp wartet in der Satzpause');
+    if (lage === 'kurz') g.speech.say('Akku voll.', 'board', { priority: true });
+    if (lage === 'Megafon') g.speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { priority: true });
+    if (lage === 'Funkloch') g.funkloch = 2;
+    if (lage === 'vorbei') trip.s += 160;
+    if (lage === 'kein Geld') g.money = -500;
+    for (let i = 0; i < 20 * 60; i++) {
+      g.t += 1 / 60;
+      trip.s += v / 60;
+      takt();
+    }
+    const will = lage === 'Pause' ? lang : lage === 'kurz' ? kurz : null;
+    const tipps = saetze.filter((s) => s.voice.startsWith('sprachstudio'));
+    ok(log.chat.length === 1 && log.chat[0].who === name && log.toast.length === 1, lage + ': Chat und Rand genau einmal');
+    ok(tipps.length === Number(!!will) && (tipps[0]?.text ?? null) === will && (!will || tipps[0].ganz), lage + ': falscher oder verspäteter Tipp');
+    ok(zeilen.length === tipps.length && (zeilen[0] ?? null) === will && toene === 2 * tipps.length, lage + ': Untertitel und Gong passen nicht zur Stimme');
+    ok(saetze.every((s) => s.ganz) && !g.speech.queue.length && !g.speech.busy, lage + ': ein Satz unterbrochen oder noch nicht fertig');
+  }, { tempo: 1.35 });
 }
 {
   // selbst gebremst, daneben stehen geblieben: K beginnt die Runde

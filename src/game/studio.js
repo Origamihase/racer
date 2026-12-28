@@ -422,9 +422,10 @@ export class Studio {
    * den Chat-Tipp vorlesen“ – der Kaugummiautomat vorn, game/kaugummi.js tickTipp). Er gilt nur kurz: Spricht gerade
    * jemand, wäre der Wagen vorbei, bis er dran ist – dann bleibt er im Chat; wartet er doch einmal (eine Stimme setzt
    * gleichzeitig ein), entfällt er nach TIPP_STALE Sekunden. In einer Szene (Folge, Ladestopp, Runde am Automaten) und
-   * im Funkloch schweigt das Studio.
+   * im Funkloch schweigt das Studio. wortlaut prüft unmittelbar vor dem Gong, ob der Tipp noch stimmt
+   * und wie viel vom Satz noch hineinpasst.
    */
-  tipp(text) {
+  tipp(text, wortlaut) {
     const g = this.g;
     if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
     // spricht gerade jemand (OMI, eine Durchsage, das Studio selbst), käme der Tipp zu spät: dann steht er nur im Chat
@@ -433,10 +434,12 @@ export class Studio {
     // auf, er passt nur in eine Lücke
     if (this.due < 10 || this.cheer || this.greet || this.extra) return 0;
     let line = null;
-    const dur = g.speech.say(text, this.voice(), { stale: TIPP_STALE, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
-    this.last = g.t;
-    this.until = g.t + dur + 0.8;
-    return dur;
+    const onStart = (d, satz = text) => {
+      this.last = g.t;
+      this.until = g.t + d + 0.8;
+      line = g.ui.studio(satz, d + 0.8);
+    };
+    return g.speech.say(text, this.voice(), { stale: TIPP_STALE, wortlaut, gong: zweiklang(g.audio), onStart, onDrop: () => line && (line.t = 0) });
   }
 
   /**

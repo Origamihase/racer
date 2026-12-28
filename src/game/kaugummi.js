@@ -13,7 +13,7 @@
 // schreibt und was aus dem Automaten kommt, zieht aus eigenen Folgen: Neue Zeilen ändern an den Wetten nichts.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
 import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES, VOICES } from '../data.js';
-import { estimateSpeech, SATZ_PAUSE } from '../speech.js';
+import { estimateSpeech, SATZ_PAUSE, aussprache } from '../speech.js';
 import { fmtEuro, kontoStand } from '../util.js';
 import { folge, stapel, verteilt, wuerfel } from '../zufall.js';
 import { places } from '../map/graph.js';
@@ -61,7 +61,7 @@ export const AUTOMATEN_TV = {
  * einen Automaten (Besitzer, 14.12.2026: „Am Kaugummi-Automaten soll nicht automatisch gebremst werden.“); erst wer
  * daneben steht, startet die Runde mit K.
  */
-export const TIPP = { at: 150 };
+export const TIPP = { at: 150, mindestens: 25 };
 
 /** Hinweise vor und am Automaten, dazu die Reaktionen im Chat. */
 export const KG_TEXT = {
@@ -323,11 +323,12 @@ export class Kaugummi {
     const g = this.g;
     if (!this.free()) return;
     const o = this.ahead(TIPP.at);
-    if (!o || o.d < 25 || this.tipped.has(o.sec)) return;
+    if (!o || o.d < TIPP.mindestens || this.tipped.has(o.sec)) return;
     this.tipped.add(o.sec);
     // ohne Kleingeld für die billigste Wette hier kein Tipp (die Runde ginge ohnehin nicht los)
     const billig = Math.min(...this.wettenFor(o.a).map((w) => Kaugummi.kosten(w)));
-    if (!canBuy(kontoStand(g.save?.wallet, g.money), billig)) return;
+    const bezahlbar = () => canBuy(kontoStand(g.save?.wallet, g.money), billig);
+    if (!bezahlbar()) return;
     const m = Math.round(o.d / 10) * 10;
     g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi', null, FRIST.weg);
     const name = viewerNameAt(this.n++);
@@ -337,12 +338,22 @@ export class Kaugummi {
     // Nach dem Funkloch bleibt manchmal nur Zeit für den kurzen Satz oder den Chat.
     // Wie bei der Ausfahrt 35 % längere Sprechzeit einplanen, danach noch drei Sekunden zum Reagieren.
     const satz = fillTemplate(this.pick(KG_TEXT.studio), { name });
-    const passt = (text) => o.d > Math.max(0, g.player.speed) * (SATZ_PAUSE + 1.35 * estimateSpeech(text, VOICES.sprachstudio.rate) + 3);
-    if (passt(satz)) g.studio.tipp(satz);
-    else {
-      const kurz = fillTemplate(KG_TEXT.studio[1], { name });
-      if (passt(kurz)) g.studio.tipp(kurz);
-    }
+    const kurz = fillTemplate(KG_TEXT.studio[1], { name });
+    const passend = (text, meter, pause) => {
+      const v = Math.max(0, g.player.speed);
+      const reicht = (t) => meter > v * (pause + 1.35 * estimateSpeech(aussprache(t), VOICES.sprachstudio.rate) + 3);
+      return reicht(text) ? text : reicht(kurz) ? kurz : null;
+    };
+    const vorab = passend(satz, o.d, SATZ_PAUSE);
+    if (!vorab) return;
+    // In der Satzpause kann z. B. das Megafon vorziehen. Direkt vor dem Gong noch einmal
+    // nach demselben Automaten sehen. Die Pause ist jetzt vorbei, der Name bleibt derselbe.
+    g.studio.tipp(vorab, () => {
+      if (!this.free() || !bezahlbar()) return null;
+      const jetzt = this.ahead(TIPP.at);
+      if (jetzt?.sec !== o.sec || jetzt.d < TIPP.mindestens) return null;
+      return passend(vorab, jetzt.d, 0);
+    });
   }
 
   start({ a, sec }) {
