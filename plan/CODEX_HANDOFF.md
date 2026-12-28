@@ -1,5 +1,32 @@
 # Übergabe für Claude Code
 
+## Lauf 50 · Dachschnee, Markierungen, BrunnenTV und Auffahrt
+
+[Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8143130902) auf dem Stand von #570. Die Lücke in Chicago gehört weiter zu Ed Debbie’s. Die getrennten Versuche zum Spurwechsel am Baustellenende und zum Warnblinker am Stauende bleiben im Labor.
+
+### [#571](https://github.com/Origamihase/racer/pull/571) · Dächer im Schnee ([#533](https://github.com/Origamihase/racer/issues/533#issuecomment-8132358258))
+
+- Reet und Baumrinde teilten sich dieselbe Kennung. Einige Dächer blieben frei, andere trugen Schnee auf der Unterseite. Die Dachformen kennzeichnen jetzt ihre Oberseite. Auf Kuppeln bleibt nur eine dünne Schicht oben, die steilen Flanken bleiben frei.
+- Nach dem Abgleich mit den 18 Schlossfassungen aus #548 haben auch die Mansarden und alle 22 Gauben die Dachkennung. Der flache Stadionring in Mailand hat eine eigene Messung für beide Entfernungen.
+- `steine`, `laub` und `licht` prüfen Flächen, Neigung und Beleuchtung. Bei drei Aufnahmen in Potsdam, Mailand und Wiesbaden blieben die Sommerbilder pixelgleich. Der Vergleich prüft diese Ansichten, weitere Orte sind im Geometrietest abgedeckt.
+
+### [#572](https://github.com/Origamihase/racer/pull/572) · Gelbe Mittellinien ([#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8134900711))
+
+- Die gelbe Markierung an Anschlussstellen verwendete ein eigenes Material ohne Dachmaske und reagierte auf Regen anders als die weiße Linie. Beim Ortswechsel übersetzte die Grafikkarte dafür ein weiteres Programm.
+- Beide Farben kommen aus `RoadMaterials`. `anschluss`, `dach` und `nachtlicht` prüfen die durchgezogene Doppellinie und die gestrichelte Markierung.
+- Von Erlensee nach Fort Worth meldete Chromium für Weiß und Gelb dieselbe Programmnummer 25, zuvor 25 und 139. Bei voller Nässe fällt die Rauheit beider Markierungen von 0,62 auf 0,22. Die Messung belegt das eingesparte Programm. Die Zeitersparnis hängt vom Gerät ab.
+
+### [#573](https://github.com/Origamihase/racer/pull/573) · BrunnenTV beim Zielwechsel ([#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8135056256))
+
+- Wählte ein Gebot den Ort des Halts als neues Ziel, zeigte das Spiel ein Bild zu lange die Tasten E und B an. Ein Druck gilt weiterhin dem gesehenen Bild. Erst nach Geboten und Ereignissen entsteht der nächste Hinweis.
+- `brunnen` stellt den Wechsel in Teplice nach. Auf 300 Halten in 115 Orten blieben zuvor zwei Hinweise zu lange stehen, in Stralsund und Teplice. Nach der Änderung starteten alle 198 gewählten Folgen, bei den 102 Rücknahmen blieb kein falscher Hinweis. Auch bei einem im selben Schritt fälligen Gebot gewannen E und B.
+
+### [#574](https://github.com/Origamihase/racer/pull/574) · Auffahrt im Stau ([#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8142792402))
+
+- Am Ende des Zubringers verlor der Wagen die Blinkrichtung, bevor die Logik des Beschleunigungsstreifens griff. Auf Spur 4 bleibt der Blinker bis zum Wechsel gesetzt. Wer am Stauende warnt, darf das weiterhin tun.
+- Beim Anfahren schwenkte ein Sattelzug durch die Planke. Die Lkw halten vor dem Stau früher an und planen beim Wechsel die ausschwenkende Ecke ein. `mitverkehr` prüft beide Lkw-Typen und das Blinksignal über den Übergang hinweg.
+- Auf acht Fahrten nach Lübeck fielen vorher 71 von 71 Signalen aus, danach keines. Auf ebener Strecke fädelten 1.088 Lkw nach Auflösen des Staus vollständig ein. In weiteren 768 Fällen mit wieder geschlossener Lücke warteten sie und kamen später ohne Rempler hinüber. Auf den letzten Metern künstlich zu schnell eingesetzte Wagen sind davon ausgenommen.
+
 ## Lauf 49 · Wahrzeichen und Prüfstände
 
 [Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8143130902) mit [#565](https://github.com/Origamihase/racer/pull/565), [#566](https://github.com/Origamihase/racer/pull/566) und [#567](https://github.com/Origamihase/racer/pull/567). Die beiden Änderungen aus #541 betreffen nur die Prüfstände.
