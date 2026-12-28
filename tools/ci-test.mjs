@@ -67,11 +67,12 @@ const VOLL = "needs.vorab.result != 'success' || needs.vorab.outputs.geprueft !=
 const GRUPPEN = ['eins', 'zwei', 'drei'];
 const BAU = [...GRUPPEN, 'facecam'];
 const RUNDEN = ['aktuell', 'basis'];
+const SZENEN = ['buehnen', 'besuche'];
 const BEREIT = 'github.event.pull_request.draft != true';
 const GEMEINSAM = "github.event_name == 'pull_request' && " + BEREIT + " && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-'))";
 const NACH_VORAB = {
   pruefen: '${{ !cancelled() && ' + BEREIT + ' }}',
-  ...Object.fromEntries([...PROBEN, 'safari', ...BAU, 'aktuell'].map((name) => [name, '${{ !cancelled() && (' + VOLL + ') && ' + BEREIT + ' }}'])),
+  ...Object.fromEntries([...PROBEN, 'safari', ...BAU, ...SZENEN, 'aktuell'].map((name) => [name, '${{ !cancelled() && (' + VOLL + ') && ' + BEREIT + ' }}'])),
   pages: "github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled() && needs.pruefen.result == 'success'"
     + PROBEN.map((n) => ' && needs.' + n + '.result == needs.pruefen.outputs.proben').join(''),
 };
@@ -279,7 +280,7 @@ function pruefe(dateien) {
   }
   const ausgang = "proben: ${{ needs.vorab.result == 'success' && needs.vorab.outputs.geprueft == 'ja' && 'skipped' || 'success' }}";
   if (!dateien['ci.yml'].includes(ausgang)) fehler.push('ci.yml: Nur ein erfolgreicher Vergleich erlaubt ausgelassene Proben');
-  for (const name of ['pruefen', ...PROBEN, 'safari', ...BAU, 'aktuell']) {
+  for (const name of ['pruefen', ...PROBEN, 'safari', ...BAU, ...SZENEN, 'aktuell']) {
     const j = ci.find((x) => x.name === name);
     if (!j) {
       fehler.push('ci.yml: fehlender Job ' + name);
@@ -307,7 +308,8 @@ function pruefe(dateien) {
   sammeln(bau, BAU, VOLL, BAU.map(abfrage).join('\n'));
   sammeln(bau, ['gesamt'], GEMEINSAM, abfrage('gesamt'));
   sammeln(welt, RUNDEN, '', abfrage('aktuell') + `\ntest "\${{ needs.basis.result }}" = "\${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}"`);
-  for (const [pflicht, teile] of [['pruefen', BAU], ['welt', RUNDEN]]) {
+  sammeln(ci.find((j) => j.name === 'szenen'), SZENEN, '', SZENEN.map(abfrage).join('\n'));
+  for (const [pflicht, teile] of [['pruefen', BAU], ['welt', RUNDEN], ['szenen', SZENEN]]) {
     if (teile.map((n) => jobs[n]?.name).join() !== TEILE[jobs[pflicht]?.name]?.join()) fehler.push('ci.yml: Namen der Teilprüfungen stimmen nicht mit vorgeprueft überein');
   }
   if (!cli.includes('types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]')) fehler.push('ci.yml: Auslöser beim Freigeben eines Entwurfs fehlt');
@@ -318,6 +320,7 @@ function pruefe(dateien) {
   const runde = (id, aufruf) => ci.find((j) => j.name === id)?.steps.filter((s) => !s.if && s.run === aufruf).length === 1;
   if (!runde('aktuell', 'npm run welt -- --bilder bilder/neu') || !runde('basis', 'node tools/welt-probe.mjs --nur-bilder --docs ../basis/docs --bilder bilder/main')
     || ci.find((j) => j.name === 'basis')?.if !== "github.event_name == 'pull_request' && " + BEREIT) fehler.push('ci.yml: beide Rundfahrten müssen alle Halte mitnehmen');
+  if (!runde('buehnen', 'npm run szenen -- --nur szenen --bilder szenen-probe') || !runde('besuche', 'npm run szenen -- --nur erlebnisse --bilder szenen-probe')) fehler.push('ci.yml: Die Szenen-Probe lässt eine Hälfte aus');
   const rue = dateien['ruettel.yml'];
   const schritte = (job) => job?.text.split('    steps:')[1]?.replace(/^ *#.*$/gm, '').trim();
   if (ci.find((j) => j.name === 'gesamt')?.if !== GEMEINSAM || !jobs.gesamt?.text.includes('k: [1, 2, 3]\n        teil: [1/2, 2/2]')
@@ -384,6 +387,8 @@ const GEGEN = [
   ['zweimal dieselbe Gruppe', (t) => t.replace('PRUEF_TEIL: 2/3', 'PRUEF_TEIL: 1/3'), /Aufteilung fehlerhaft/],
   ['Ready läuft nicht', (t) => t.replace('ready_for_review, ', ''), /Freigeben eines Entwurfs/],
   ['abgekürzte Rundfahrt', (t) => t.replace('welt -- --bilder', 'welt -- --halte 8 --bilder'), /alle Halte/],
+  ['Erlebnisse nicht mehr angesehen', (t) => t.replace('--nur erlebnisse', '--nur ed'), /lässt eine Hälfte aus/],
+  ['rote Hälfte der Szenen-Probe', (t) => t.replace('test "${{ needs.besuche.result }}" = success', ''), /Teilprüfung fehlt/],
   ['keine Rüttel-Probe mehr', (t) => t.replace('k: [1, 2, 3]', 'k: [1, 2]'), /Rüttel-Probe unvollständig/],
   ['Pages trotz roter Probe', (t) => t.replace('&& needs.welt.result == needs.pruefen.outputs.proben', ''), /Pages muss rote/],
   ['Pages ohne das Ja zum PR', (t) => t.replace("needs.vorab.outputs.geprueft == 'ja'", 'true'), /Nur ein erfolgreicher/],

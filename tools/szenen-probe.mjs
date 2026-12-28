@@ -6,7 +6,7 @@
 //   npm run szenen                       (braucht docs/game.js: npm run build)
 //   npm run szenen -- --bilder ORDNER    legt die Bilder ab (Kontaktbögen je Szene und je Brunnenart)
 //   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht, markt, ed, gifhorn, massage (mit
-//                                        Komma mehrere)
+//                                        Komma mehrere); szenen: alles bis markt, erlebnisse: die Besuche danach
 //
 // Geprüft wird, im echten Spiel (Licht, Schatten, Shader, Kameras der Szenen):
 // 1. BrunnenTV am Ziel (Gelnhausen, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
@@ -48,7 +48,8 @@ const arg = (name) => {
 };
 const BILDER = arg('bilder') || process.env.SZENEN_BILD || null;
 const NUR = arg('nur') ? new Set(arg('nur').split(',')) : null;
-const teil = (n) => !NUR || NUR.has(n);
+// (die beiden Hälften, in der CI je ein Job: „erlebnisse“ sind alle Besuche an der Parklücke, „szenen“ ist alles andere)
+const teil = (n) => !NUR || NUR.has(n) || NUR.has(n in BESUCHE ? 'erlebnisse' : 'szenen');
 if (BILDER) mkdirSync(BILDER, { recursive: true });
 
 // Grenzen (Anteile des Bilds, siehe oben)
