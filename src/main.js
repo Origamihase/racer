@@ -473,8 +473,9 @@ const uiFacade = {
   reset: () => ui.reset(),
   chat: (m) => ui.chat(m && typeof m.text === 'string' ? { ...m, text: seiten(m.text) } : m),
   // parts: eine Zeile in Teilen ([Text, Klasse]), etwa die Zeile der Runde mit Einnahmen grün und Reparatur rot
-  // gilt: Er gilt nur jetzt (game/frist.js FRIST)
-  toast: (t, k, key, parts, gilt) => ui.toast(seiten(t), k, key, parts, gilt),
+  // gilt: Er gilt nur jetzt (game/frist.js FRIST). Auch der erst bei der Anzeige
+  // bestimmte Wortlaut nennt die Seite so, wie sie im Bild liegt.
+  toast: (t, k, key, parts, gilt) => ui.toast(seiten(t), k, key, parts, gilt?.wortlaut ? { ...gilt, wortlaut: () => seiten(gilt.wortlaut()) } : gilt),
   dropKey: (key) => ui.dropKey(key),
   noticeBusy: () => ui.noticeBusy(),
   naviNews: () => ui.naviNews(),
