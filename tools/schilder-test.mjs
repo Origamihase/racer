@@ -47,7 +47,7 @@ Math.random = () => {
   return saat();
 };
 
-const { BANNER, ENGLISCH, FANSCHILDER, FILME, LAEDEN, PLAKATE } = await import('../src/data-aufschriften.js');
+const { BANNER, FANSCHILDER, FILME, LAEDEN, PLAKATE, aufDeutsch } = await import('../src/data-aufschriften.js');
 const { GRUNDFELDER, PLAKAT_ARTEN, SCHILD_ARTEN, SCHILD_FELDER, schildGruppe, schildReihe, schildwahl, zeichneBanner } = await import('../src/world/kit/schilder.js');
 const { atlasFelder, atlasUV, cityCore, composeGeo } = await import('../src/world/kit/citycore.js');
 const { isModellstadt, MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
@@ -149,18 +149,21 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
       ok(n >= (0.4 * ORTE.length) / alle.length, `Gruppe ${gruppe}: ${k} hängt nur in ${n} Orten vorn`);
     }
   }
-  // (Wunsch des Eigentümers, 28.12.2026: „1st League“ statt „1. Liga“, aber nur im englischsprachigen Raum)
+  // (Wunsch des Eigentümers, 28.12.2026: „1st League“ statt „1. Liga“, Deutsch „nur in Österreich, Deutschland, Südtirol, Liechtenstein und
+  // der Schweiz“, „im Zweifel lieber englisch“)
+  const deutscheLaender = new Set(ORTE.filter(aufDeutsch).map((p) => p.cc));
+  ok([...deutscheLaender].sort().join() === 'AT,CH,DE,LI', `Deutsch steht da in ${[...deutscheLaender]}`);
+  ok(ORTE.filter((p) => ['DE', 'AT', 'CH', 'LI'].includes(p.cc)).every(aufDeutsch) && aufDeutsch({ key: 'Bozen', cc: 'IT' }) && !aufDeutsch({ key: 'Rom', cc: 'IT' }), 'Der deutsche Sprachraum hat ein Loch, oder Südtirol fehlt');
   FANSCHILDER.forEach((f, i) => {
     if (!f.en) return;
     ok(f.en !== f.t, `„${f.t}“: auf Englisch steht dasselbe da`);
     for (const p of ORTE) {
-      const soll = 'fan:' + i + (ENGLISCH.has(p.cc) ? ':en' : '');
+      const soll = 'fan:' + i + (aufDeutsch(p) ? '' : ':en');
       const da = schildReihe(p, 'fan').filter((k) => deutsch(k) === 'fan:' + i);
       ok(da.join() === soll, `${p.key} (${p.cc}): dort steht „${da.map((k) => eintrag(k).t)}“`);
     }
   });
   ok(FANSCHILDER.find((f) => f.t === '1. Liga,|SkylineTV!')?.en === '1st League,|SkylineTV!', '„1. Liga, SkylineTV!“ hat keine englische Fassung');
-  for (const cc of ENGLISCH) ok(ORTE.some((p) => p.cc === cc), `ENGLISCH: Im Land ${cc} liegt kein Ort`);
   const koeln = places.find((p) => p.key === 'Köln');
   const [a, b] = [schildwahl(koeln), schildwahl({ key: koeln.key, name: koeln.name })];
   const haeuser = Array.from({ length: 30 }, () => ({}));

@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { STREET } from '../kit/layout.js';
 import { Bau, PAL, compose, textPanel } from '../kit/citycore.js';
-import { MASSAGE as M, MASSAGE_FARBEN as C, PULT, STRAHLEN, deckel, duesenbogen, gischt, spritzer, strahl } from '../kit/wassermassage.js';
+import { DOPPELT, MASSAGE as M, MASSAGE_FARBEN as C, PULT, STRAHLEN, deckel, duesenbogen, gischt, spritzer, strahl } from '../kit/wassermassage.js';
 import { einzelnerRaten } from '../kit/leben.js';
 import { kleide } from '../kit/garderobe.js';
 import { koerper } from '../kit/figur.js';
@@ -109,14 +109,23 @@ function folienNetz(material) {
     g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true;
     g.computeVertexNormals();
   };
+  /** So hoch liegt sie gerade bei x, z (wie bei folieHoch, aber zwischen den Ecken des Netzes gerade, wie man es sieht). */
+  netz.userData.hoch = (x, z) => {
+    const [i, k] = [clamp(((x - M.x0 - 0.02) / l) * NX, 0, NX - 1e-6), clamp((z / b + 0.5) * NZ, 0, NZ - 1e-6)];
+    const o = Math.floor(i) * (NZ + 1) + Math.floor(k);
+    const [u, v] = [i % 1, k % 1];
+    const y = (q) => P[(o + q) * 3 + 1];
+    const [a, d] = [y(0), y(NZ + 2)];
+    return (1 - Math.max(u, v)) * a + Math.min(u, v) * d + (u > v ? (u - v) * y(NZ + 1) : (v - u) * y(1));
+  };
   return netz;
 }
 
 const OBEN = new THREE.Vector3(0, 1, 0);
 const V = new THREE.Vector3();
 /**
- * Das Wasser eines Bogens (Ursprung auf der Liege unter seiner Mitte). userData.trifft(x des Bogens, p wie bei folieHoch): Jeder Strahl
- * endet genau dort, wo er auf die Folie trifft, und spritzt von ihr weg.
+ * Das Wasser eines Bogens (Ursprung auf der Liege unter seiner Mitte). userData.trifft(x des Bogens, hoch – so hoch liegt die Folie bei x, z):
+ * Jeder Strahl endet genau dort, wo er auf die Folie trifft, und spritzt von ihr weg.
  */
 function wasser(teil, stark, keim) {
   const alle = new THREE.Group();
@@ -125,32 +134,36 @@ function wasser(teil, stark, keim) {
   const muster = teil('Strahl', (b) => strahl(b, stark));
   const ring = teil('Gischt', (b) => gischt(b, stark));
   const [flach, steil] = [false, true].map((schraeg) => teil('Spritzer', (b) => spritzer(b, stark, schraeg, folge(keim))));
-  const duesen = STRAHLEN.filter((_, k) => stark || k % 2 === 0).map(({ von, hin }, k) => {
-    const neu = (g) => (k ? g.clone() : g);
-    const am = { von, hin, strahl: neu(muster), ring: neu(ring), spritzt: (Math.abs(von[1]) > 0.05 ? steil : flach).clone() };
+  // (stark: zwei aus jeder Düse, seit: so weit neben ihr. Der Rücken fällt dort verschieden steil ab, also hat jeder seine eigene Länge)
+  const duesen = STRAHLEN.filter((_, k) => stark || k % 2 === 0).flatMap(({ von, hin }, k) => (stark ? [-DOPPELT, DOPPELT] : [0]).map((seit, i) => {
+    const neu = (g) => (k || i ? g.clone() : g);
+    const am = { von, hin, seit, strahl: neu(muster), ring: neu(ring), spritzt: i ? null : (Math.abs(von[1]) > 0.05 ? steil : flach).clone() };
     am.strahl.quaternion.setFromUnitVectors(OBEN, V.set(0, -hin[0], -hin[1]));
-    alle.add(am.strahl, am.ring, am.spritzt);
+    alle.add(am.strahl, am.ring);
+    if (am.spritzt) alle.add(am.spritzt);
     return am;
-  });
-  alle.userData.trifft = (x, p) => {
-    for (const { von, hin, strahl: s, ring: r, spritzt } of duesen) {
-      const drueber = (l) => von[0] + hin[0] * l - folieHoch(x, von[1] + hin[1] * l, p);
+  }));
+  alle.userData.trifft = (bogen, hoch) => {
+    for (const { von, hin, seit, strahl: s, ring: r, spritzt } of duesen) {
+      const x = bogen + seit;
+      const drueber = (l) => von[0] + hin[0] * l - hoch(x, von[1] + hin[1] * l);
       // erst in Schritten bis unter die Folie, dann genau
       let [a, b] = [0, 0.02];
       while (b < 0.8 && drueber(b) > 0) [a, b] = [b, b + 0.02];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 8; i++) {
         const mitte = (a + b) / 2;
         if (drueber(mitte) > 0) a = mitte;
         else b = mitte;
       }
       const [y, z] = [von[0] + hin[0] * a, von[1] + hin[1] * a];
-      s.position.set(0, y, z);
+      s.position.set(seit, y, z);
       s.scale.y = Math.max(0.01, a);
       const d = 0.02;
-      const h = (dx, dz) => folieHoch(x + dx, z + dz, p);
-      r.position.set(0, y, z);
+      const h = (dx, dz) => hoch(x + dx, z + dz);
+      r.position.set(seit, y, z);
       r.quaternion.setFromUnitVectors(OBEN, V.set(h(-d, 0) - h(d, 0), 2 * d, h(0, -d) - h(0, d)).normalize());
-      spritzt.position.set(0, y, z);
+      if (!spritzt) continue;
+      spritzt.position.set(seit, y, z);
       // (die Tropfen fliegen den Hang hinunter, auch den daneben; oben auf dem Rücken ist keiner, dort nach außen)
       const e = 0.09;
       spritzt.rotation.y = Math.atan2(h(-e, 0) - h(e, 0), h(0, -e) - h(0, e) + 0.03 * Math.sign(z || 1));
@@ -245,6 +258,7 @@ function bauen(core, haus, look, fig) {
   const maschine = ({ zu, da, t, boegen: B, kitzelt = 0, rot = false }) => {
     haube.rotation.x = -OFFEN * (1 - zu);
     const lage = { da: da * smoothstep(0.55, 1, zu), t, boegen: B, kitzelt };
+    folie.userData.stelle(lage);
     deckelBlau.visible = !rot;
     deckelRot.visible = rot;
     for (const [i, { g, sanft, stark }] of boegen.entries()) {
@@ -253,9 +267,8 @@ function bauen(core, haus, look, fig) {
       g.position.x = b ? b[0] : M.x1 - 0.16;
       sanft.visible = !!b && b[1] > 0 && b[1] < 0.75;
       stark.visible = !!b && b[1] >= 0.75;
-      for (const w of [sanft, stark]) if (w.visible) w.userData.trifft(g.position.x, lage);
+      for (const w of [sanft, stark]) if (w.visible) w.userData.trifft(g.position.x, folie.userData.hoch);
     }
-    folie.userData.stelle(lage);
   };
   /** Alles auf einmal zeigen (scenes/erlebnis.js probe). */
   const probe = () => {

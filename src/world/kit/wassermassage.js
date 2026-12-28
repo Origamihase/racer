@@ -158,18 +158,19 @@ export function duesenbogen(b, farbe) {
 /**
  * Das Wasser einer Düse in drei Teilen. Wie weit der Strahl reicht, weiß erst xxl/wassermassage.js: Er endet auf der Folie, und die
  * liegt in jedem Bild anders. (Der Eigentümer, 28.12.2026: „Das Wasser bei der Massage sollte übrigens nicht durch die Folie, sondern
- * nur darauf.“) strahl: von (0, 1, 0) gerade hinunter in den Ursprung, einen Meter lang und dort auf seine Länge gestaucht. stark: zwei
- * dicke statt eines dünnen.
+ * nur darauf.“) strahl: von (0, 1, 0) gerade hinunter in den Ursprung, einen Meter lang und dort auf seine Länge gestaucht. stark: dick
+ * statt dünn, und aus jeder Düse kommen zwei nebeneinander (DOPPELT: so weit vor und hinter ihr).
  */
+export const DOPPELT = 0.032;
 export function strahl(b, stark) {
-  for (const x of stark ? [-0.032, 0.032] : [0]) b.W.jet([x, 1, 0], [0, -60, 0], 0, stark ? 0.017 : 0.011, JET, { n: 4, seg: 7, r1: stark ? 0.027 : 0.016, speed: stark ? 5 : 3.4, pulse: 0 });
+  b.W.jet([0, 1, 0], [0, -60, 0], 0, stark ? 0.017 : 0.011, JET, { n: 4, seg: 7, r1: stark ? 0.027 : 0.016, speed: stark ? 5 : 3.4, pulse: 0 });
   // (die Gischt am Ende kommt mit dem Aufprall, sonst stauchte er sie mit)
   b.gischt.length = 0;
 }
 /** Wo er auftrifft: +y steht senkrecht auf der Folie. Gischt, und das Wasser läuft in Ringen auseinander. */
 export function gischt(b, stark) {
   const r = stark ? 0.062 : 0.034;
-  for (const x of stark ? [-0.032, 0.032] : [0]) b.W.kugel(x, 0.001, 0, r, r * 0.6, JET, { flat: true, kind: 4, flow: [0, 0, 0, x * 30] }, 0);
+  b.W.kugel(0, 0.001, 0, r, r * 0.6, JET, { flat: true, kind: 4, flow: [0, 0, 0, stark ? 1 : 0] }, 0);
   for (const ph of stark ? [0, 0.33, 0.66] : [0, 0.5]) b.W.splash(0, 0.006, 0, 0.02, stark ? 0.085 : 0.055, JET, { w: 0.007, T: 0.55, ph });
 }
 /** Und was davon wegspritzt: +y ist oben, die Folie fällt nach +z ab. steil: Die Tropfen fliegen weiter von ihr weg. */

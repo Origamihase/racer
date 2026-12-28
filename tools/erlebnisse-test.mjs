@@ -223,7 +223,7 @@ const BILD = {
 /**
  * Unter der Folie bleibt er trocken: Nichts von ihm schaut hindurch, auch wenn der Strahl sie eindrückt oder die Füße strampeln, und kein
  * Bogen fährt aus der Maschine heraus oder steht mit den Füßen in der Folie. Das Wasser bleibt oben: Jeder Strahl endet auf der Folie
- * (nicht darunter und nicht darüber), und die Tropfen spritzen von ihr weg.
+ * (nicht darunter und nicht darüber, auch jeder der doppelten bei voller Stärke), und die Tropfen spritzen von ihr weg.
  */
 function folieDicht(ort, adam, tut, was) {
   const folie = ort.group.getObjectByName('Folie');
@@ -272,6 +272,7 @@ function folieDicht(ort, adam, tut, was) {
     }
     return p.y - wie(...h);
   };
+  const kraeftig = boegen.some((o) => o.children.some((w) => w.name === 'Wasser stark' && w.visible));
   let enden = 0;
   let [drunter, drueber] = [9, -9];
   const tropfen = { alle: 0, tief: 0 };
@@ -301,7 +302,7 @@ function folieDicht(ort, adam, tut, was) {
       }
     }
   }
-  ok(enden >= 4 && drunter > -0.004 && drueber < 0.02, `${was}: ${enden} Strahlen enden ${(-drunter * 100).toFixed(1)} cm unter bis ${(drueber * 100).toFixed(1)} cm über der Folie`);
+  ok(enden >= (kraeftig ? 14 : 4) && drunter > -0.004 && drueber < 0.02, `${was}: ${enden} Strahlen enden ${(-drunter * 100).toFixed(1)} cm unter bis ${(drueber * 100).toFixed(1)} cm über der Folie`);
   // (fliegt einer gegen den Buckel daneben, ist er dahinter nicht zu sehen: Das darf nur selten sein)
   ok(tropfen.alle > 0 && tropfen.tief < tropfen.alle * 0.12, `${was}: ${tropfen.tief} von ${tropfen.alle} Tropfen fliegen unter die Folie`);
 }

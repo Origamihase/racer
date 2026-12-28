@@ -246,7 +246,7 @@ export function parseSave(raw) {
       kannEinparken: data.kannEinparken === true,
       kenntKaufmenue: data.kenntKaufmenue === true,
       // (edBesuche: So hieß der Zähler für Ed Debbie’s am 28.12.2026)
-      erlebnisse: cleanZahlen({ ...(data.edBesuche > 0 && { edDebevics: data.edBesuche }), ...part(data.erlebnisse) }, {}, true),
+      erlebnisse: cleanZahlen({ ...(Number.isInteger(data.edBesuche) && data.edBesuche > 0 && { edDebevics: data.edBesuche }), ...part(data.erlebnisse) }, {}, true),
       // (ältere Stände kennen sie nicht: Noch keine war zu hören)
       gehoert: Array.isArray(data.gehoert) ? data.gehoert.filter((k) => typeof k === 'string' && k.length <= 8).slice(-GEHOERT_MAX) : [],
       // (ältere Stände kennen ihn nicht, ebenso alles außer einer Zahl: unbekannt)
