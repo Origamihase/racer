@@ -209,18 +209,26 @@ if (!nur || 'carVanSurf'.includes(nur)) {
 // (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet sind, und Wagenkästen ohne Boden, 5 cm über ihren
 // Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
 const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post', 'xmasBogen', 'xmasSchild', 'xmasSchildNuernberg', 'xmasSchildGifhorn', 'stromleitung']);
-const FREI = new Set(['supermarket', 'frachthalle', 'verladehalle_ab', 'verladehalle_an', 'shuttle_wagen', 'lok', 'shuttle_lok']);
+// Auch diese Teile mitmessen, damit eine neue Lücke nicht unbegrenzt groß werden kann.
+// Größte freie Ausdehnung in Metern im 12,5-cm-Raster von schwebt.
+const FREI = new Map([
+  ['supermarket', 2.5], ['frachthalle', 3.125], ['verladehalle_ab', 3.125], ['verladehalle_an', 3.125],
+  ['shuttle_wagen', 26], ['lok', 18.5], ['shuttle_lok', 19.625],
+]);
+const unbenutzt = new Set([...FREI.keys()].filter((n) => !nur || n.includes(nur)));
 const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
 let stuecke = 0;
 for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].list()) {
-  if ((nur && !n.includes(nur)) || TEIL.has(n) || FREI.has(n) || city[k].info(n).h < 0.5) continue;
+  if ((nur && !n.includes(nur)) || TEIL.has(n) || city[k].info(n).h < 0.5) continue;
   if (!city[k].geo(n, false)) continue; // elf Bausteine gibt es nur als fertige Gruppe (bausteine-test)
   const tris = mitWagen(city[k], n);
   if (SCHIENE.has(n)) tris.push(...flaechen(city.terminal.geo('gleis', false)));
   const s = schwebt(tris, 0.125);
   stuecke++;
-  ok(s.gross <= 0.65, `${n}: ein Teil von ${s.gross.toFixed(1)} m hängt in der Luft bei ${s.wo}`);
+  if (s.gross > 0.65) unbenutzt.delete(n);
+  ok(s.gross <= (FREI.get(n) ?? 0.65), `${n}: ein Teil von ${s.gross.toFixed(1)} m hängt in der Luft bei ${s.wo}`);
 }
+for (const n of unbenutzt) ok(false, `FREI: ${n} fehlt oder braucht keine Ausnahme mehr`);
 // Dasselbe für Kleinteile, enger gesucht (ein Sonnenschirm hing 19 cm über seiner Stange). HAENGT: die Brezeln am Rand der
 // Markise (ihr Faden ist nicht gezeichnet).
 const HAENGT = new Set(['stallBakery']);

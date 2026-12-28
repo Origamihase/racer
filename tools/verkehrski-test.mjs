@@ -367,6 +367,14 @@ const GRENZEN = {
   stauMitteAn: 20,
 };
 
+// Nur die Messung zählt. In der Fehlermeldung steht der Wert auch, wenn der Vergleich entfällt.
+// Bei --teil laufen nur einzelne Lagen, z. B. gierFehler ausschließlich in Teil 4.
+const ungemessen = new Set(Object.keys(GRENZEN));
+function grenze(name) {
+  ungemessen.delete(name);
+  return GRENZEN[name];
+}
+
 const LAGEN = {
   tempomat: { fahrer: { kmh: 130, lane: 2 } },
   zuegig: { fahrer: { kmh: 160, lane: 1 }, schwierig: 1 },
@@ -445,24 +453,24 @@ function teil2() {
   const summe = (z, f) => z.reduce((s, q) => s + f(q), 0);
 
   // niemand muss notbremsen (alt: rot)
-  for (const [name, r] of alle) ok(r.bremsNot <= GRENZEN.notbremsung, `${name}: ${f1(r.bremsNot, 2)} Notbremsungen je 100 Auto-Kilometer (Grenze ${GRENZEN.notbremsung})`);
+  for (const [name, r] of alle) ok(r.bremsNot <= grenze('notbremsung'), `${name}: ${f1(r.bremsNot, 2)} Notbremsungen je 100 Auto-Kilometer (Grenze ${GRENZEN.notbremsung})`);
   // und niemand muss versetzt werden, weil er sonst in einem anderen steckte: Den Abstand hält der Fahrer, nicht das
   // Netz (alt: rot)
   {
     const n = alle.reduce((q, [, r]) => q + r.roh.ruecksetzer, 0);
     const km = alle.reduce((q, [, r]) => q + r.roh.autoKm, 0);
     zeige(`in unserer Richtung versetzte der Verkehr ${n}-mal einen Wagen (${f1(km, 0)} Auto-Kilometer): ${alle.filter(([, r]) => r.roh.ruecksetzer).map(([name, r]) => `${name} ${r.roh.ruecksetzer}`).join(', ') || 'nirgends'}`);
-    ok(n <= GRENZEN.ruecksetzer, `Der Verkehr musste ${n}-mal einen Wagen versetzen, weil er sonst in einem anderen gesteckt hätte (Grenze ${GRENZEN.ruecksetzer}): ${alle.filter(([, r]) => r.roh.ruecksetzer).map(([name, r]) => `${name} ${r.roh.ruecksetzer}`).join(', ')}`);
+    ok(n <= grenze('ruecksetzer'), `Der Verkehr musste ${n}-mal einen Wagen versetzen, weil er sonst in einem anderen gesteckt hätte (Grenze ${GRENZEN.ruecksetzer}): ${alle.filter(([, r]) => r.roh.ruecksetzer).map(([name, r]) => `${name} ${r.roh.ruecksetzer}`).join(', ')}`);
   }
   // kein Pendeln zwischen den Spuren (alt: rot)
-  for (const [name, r] of alle) ok(r.pingpongAchtsamPct <= GRENZEN.pendeln, `${name}: ${f1(r.pingpongAchtsamPct)} % der Spurwechsel achtsamer Fahrer führen gleich wieder zurück (Grenze ${GRENZEN.pendeln} %)`);
+  for (const [name, r] of alle) ok(r.pingpongAchtsamPct <= grenze('pendeln'), `${name}: ${f1(r.pingpongAchtsamPct)} % der Spurwechsel achtsamer Fahrer führen gleich wieder zurück (Grenze ${GRENZEN.pendeln} %)`);
   // die Gegenfahrbahn fährt nicht durcheinander hindurch (alt: rot)
   for (const [name, r] of alle) ok(r.roh.geister === 0, `${name}: auf der Gegenfahrbahn steckten ${r.roh.geister}-mal zwei Wagen ineinander`);
   // und in unserer Richtung auch nicht (am alten Stand nicht rot: Dort trennte das Netz sie – siehe GRENZEN)
   {
     const n = alle.reduce((q, [, r]) => q + r.roh.ineinander, 0);
     zeige(`in unserer Richtung steckten ${n}-mal zwei Wagen ineinander`);
-    ok(n <= GRENZEN.ineinander, `in unserer Richtung steckten ${n}-mal zwei Wagen ineinander (Grenze ${GRENZEN.ineinander}): ${alle.filter(([, r]) => r.roh.ineinander).map(([name, r]) => `${name} ${r.roh.ineinander}`).join(', ')}`);
+    ok(n <= grenze('ineinander'), `in unserer Richtung steckten ${n}-mal zwei Wagen ineinander (Grenze ${GRENZEN.ineinander}): ${alle.filter(([, r]) => r.roh.ineinander).map(([name, r]) => `${name} ${r.roh.ineinander}`).join(', ')}`);
   }
   // die Rampe am Ende der Autobahn, als gebaute Lage: ein Lkw mit 40 km/h kurz hinter der Gabelung, 100 m dahinter ein
   // Pkw mit 80. Er bleibt hinter ihm (alt: rot – hinter der Gabelung trug x den Versatz der Rampe, der mit jedem Meter
@@ -505,19 +513,19 @@ function teil2() {
     }
   }
   // nichts fährt sich fest (für „quer“ gilt unten seine eigene Grenze)
-  for (const [name, r] of alle) if (r !== erg.quer) ok(r.stehMax <= GRENZEN.stehen, `${name}: Ein Wagen stand ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehen} s)`);
+  for (const [name, r] of alle) if (r !== erg.quer) ok(r.stehMax <= grenze('stehen'), `${name}: Ein Wagen stand ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehen} s)`);
   // auch nicht hinter Mini Adam, wo er sonst nie steht: ganz links kommen alle rechts an ihm vorbei (vor dem Zweiten
   // Blick: rot), und es rumst nicht
   {
     const r = erg.links;
-    ok(r.stehMax <= GRENZEN.stehenLinks, `Mini Adam steht ganz links: Hinter ihm stand einer ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehenLinks} s)`);
+    ok(r.stehMax <= grenze('stehenLinks'), `Mini Adam steht ganz links: Hinter ihm stand einer ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehenLinks} s)`);
     ok(r.roh.rempler === 0 && r.roh.ruecksetzerSpieler === 0, `Mini Adam steht ganz links: ${r.roh.rempler} Rempler, ${r.roh.ruecksetzerSpieler}-mal wurde ein Wagen hinter ihm zurückgesetzt`);
   }
   // und quer über den beiden rechten Spuren löst sich die Schlange auf: Wer vorn steht, blinkt, die Spur daneben
   // lässt ihn hinein, die Lkw dürfen um ihn herum (vor dem Zweiten Blick: rot)
   {
     const r = erg.quer;
-    ok(r.stehMax <= GRENZEN.stehenQuer, `Mini Adam steht quer über zwei Spuren: Hinter ihm stand einer ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehenQuer} s)`);
+    ok(r.stehMax <= grenze('stehenQuer'), `Mini Adam steht quer über zwei Spuren: Hinter ihm stand einer ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehenQuer} s)`);
     ok(r.roh.rempler === 0 && r.roh.ruecksetzerSpieler === 0, `Mini Adam steht quer über zwei Spuren: ${r.roh.rempler} Rempler, ${r.roh.ruecksetzerSpieler}-mal wurde ein Wagen hinter ihm zurückgesetzt`);
     // Gegenprobe: Dürfen die Lkw nicht um ihn herum, steht einer bis zum Ende des Laufs. (Die übrigen Regeln dieser
     // Lage – der Wunsch bleibt, Vortritt, die Spur daneben richtig bewerten, und seit dem 17.12.2026 auch „die Spur
@@ -554,10 +562,10 @@ function teil2() {
     zeige(`gezeichnet neben dem Weg (Grad, höchstens): ${je((r) => r.gierFehler)}`);
     zeige(`quer zur eigenen Nase gerutscht (m am Stück, höchstens): ${je((r) => r.rutscht, 2)}`);
     zeige(`kürzester Spurwechsel (eigene Längen): ${je((r) => r.wechselWegMin, 2)}`);
-    ok(alle.every(([, r]) => r.gleitet <= GRENZEN.gleitet), `Wagen kamen weiter zur Seite, als sie rollten (m; Grenze ${GRENZEN.gleitet}): ${faellt((r) => r.gleitet > GRENZEN.gleitet, (r) => r.gleitet, 3)}`);
-    ok(alle.every(([, r]) => r.drehtImStand <= GRENZEN.drehtImStand), `Wagen drehten sich im Stand (Grad; Grenze ${GRENZEN.drehtImStand}): ${faellt((r) => r.drehtImStand > GRENZEN.drehtImStand, (r) => r.drehtImStand, 2)}`);
-    ok(alle.every(([, r]) => r.rutscht <= GRENZEN.rutscht), `Ein Wagen rutschte quer zu seiner Nase (m am Stück; Grenze ${GRENZEN.rutscht}): ${faellt((r) => r.rutscht > GRENZEN.rutscht, (r) => r.rutscht, 2)}`);
-    ok(alle.every(([, r]) => r.roh.wechselGanz > 0 && r.wechselWegMin >= GRENZEN.wechselWeg), `Ein Wagen wechselte die Spur auf weniger als ${GRENZEN.wechselWeg} eigenen Längen: ${faellt((r) => !(r.roh.wechselGanz > 0 && r.wechselWegMin >= GRENZEN.wechselWeg), (r) => r.wechselWegMin, 2)}`);
+    ok(alle.every(([, r]) => r.gleitet <= grenze('gleitet')), `Wagen kamen weiter zur Seite, als sie rollten (m; Grenze ${GRENZEN.gleitet}): ${faellt((r) => r.gleitet > GRENZEN.gleitet, (r) => r.gleitet, 3)}`);
+    ok(alle.every(([, r]) => r.drehtImStand <= grenze('drehtImStand')), `Wagen drehten sich im Stand (Grad; Grenze ${GRENZEN.drehtImStand}): ${faellt((r) => r.drehtImStand > GRENZEN.drehtImStand, (r) => r.drehtImStand, 2)}`);
+    ok(alle.every(([, r]) => r.rutscht <= grenze('rutscht')), `Ein Wagen rutschte quer zu seiner Nase (m am Stück; Grenze ${GRENZEN.rutscht}): ${faellt((r) => r.rutscht > GRENZEN.rutscht, (r) => r.rutscht, 2)}`);
+    ok(alle.every(([, r]) => r.roh.wechselGanz > 0 && r.wechselWegMin >= grenze('wechselWeg')), `Ein Wagen wechselte die Spur auf weniger als ${GRENZEN.wechselWeg} eigenen Längen: ${faellt((r) => !(r.roh.wechselGanz > 0 && r.wechselWegMin >= GRENZEN.wechselWeg), (r) => r.wechselWegMin, 2)}`);
   }
   // Am Stauende warnt der letzte Wagen, und nur er (der Eigentümer, 23.12.2026; bis dahin rot in vier Lagen)
   {
@@ -567,8 +575,8 @@ function teil2() {
     // (sonst prüfte das Labor hier nichts: In 20 Spielminuten je Lage stehen hinter Mini Adam immer einige)
     ok(summe('stauEnde') > 60 && summe('stauMitte') > 60, `Stauende: Im Labor staute es sich kaum (der Letzte stand ${f1(summe('stauEnde'), 0)} s, die anderen ${f1(summe('stauMitte'), 0)} s) – die Prüfung hat nichts zu prüfen`);
     for (const [name, r] of alle) {
-      ok(r.roh.stauDunkel <= GRENZEN.stauDunkel, `${name}: Der letzte Wagen im Stau stand ${f1(r.roh.stauDunkel)} s von ${f1(r.roh.stauEnde)} s ohne Warnblinker (Grenze ${GRENZEN.stauDunkel} s)`);
-      ok(r.roh.stauMitteWarnt <= GRENZEN.stauMitte && r.roh.stauMitteAn <= GRENZEN.stauMitteAn, `${name}: Mitten in der Schlange warnblinkte einer ${f1(r.roh.stauMitteWarnt)} s von ${f1(r.roh.stauMitte)} s, und ${r.roh.stauMitteAn}-mal schaltete dort einer den Warnblinker ein (Grenzen ${GRENZEN.stauMitte} s und ${GRENZEN.stauMitteAn}-mal)`);
+      ok(r.roh.stauDunkel <= grenze('stauDunkel'), `${name}: Der letzte Wagen im Stau stand ${f1(r.roh.stauDunkel)} s von ${f1(r.roh.stauEnde)} s ohne Warnblinker (Grenze ${GRENZEN.stauDunkel} s)`);
+      ok(r.roh.stauMitteWarnt <= grenze('stauMitte') && r.roh.stauMitteAn <= grenze('stauMitteAn'), `${name}: Mitten in der Schlange warnblinkte einer ${f1(r.roh.stauMitteWarnt)} s von ${f1(r.roh.stauMitte)} s, und ${r.roh.stauMitteAn}-mal schaltete dort einer den Warnblinker ein (Grenzen ${GRENZEN.stauMitte} s und ${GRENZEN.stauMitteAn}-mal)`);
     }
   }
   // hinter einem Bummler ganz links hängt niemand lange: Wer schneller will, fährt rechts an Mini Adam vorbei (vor dem
@@ -577,7 +585,7 @@ function teil2() {
     const z = erg.bummelt.z;
     const laengstens = Math.max(...z.map((q) => q.haengt));
     zeige(`Bummler ganz links: ${summe(z, (q) => q.haenger)} Wagen hingen hinter ihm, längstens ${f1(laengstens)} s; rechts an ihm vorbei ${f1(erg.bummelt.rechtsAmSpieler ?? NaN, 0)}/h`);
-    ok(laengstens <= GRENZEN.bummelt, `Mini Adam bummelt ganz links: Hinter ihm hing einer ${f1(laengstens)} s (Grenze ${GRENZEN.bummelt} s)`);
+    ok(laengstens <= grenze('bummelt'), `Mini Adam bummelt ganz links: Hinter ihm hing einer ${f1(laengstens)} s (Grenze ${GRENZEN.bummelt} s)`);
   }
   // Lkw bleiben auf den beiden rechten Spuren – außer vor dem quer stehenden Mini Adam, wo sie sonst für immer
   // stünden: Dort fahren sie links um ihn herum, und der Zähler sieht es (das ist seine Gegenprobe; die der Regel
@@ -593,7 +601,7 @@ function teil2() {
   {
     const v = (schnell(erg.tempomat) + schnell(erg.kilometer)) / 2;
     zeige(`Schnelle (Wunsch ab 160 km/h) fahren im Mittel ${f1(v)} km/h (Tempomat ${f1(schnell(erg.tempomat))}, Kilometer ${f1(schnell(erg.kilometer))})`);
-    ok(v >= GRENZEN.schnelle, `Wer 160 km/h und mehr fahren möchte, fährt im Mittel nur ${f1(v)} km/h (Grenze ${GRENZEN.schnelle})`);
+    ok(v >= grenze('schnelle'), `Wer 160 km/h und mehr fahren möchte, fährt im Mittel nur ${f1(v)} km/h (Grenze ${GRENZEN.schnelle})`);
   }
   // links ist schneller als rechts: jede Spur im Mittel deutlich schneller als die rechts daneben (alt: rot – die
   // beiden linken Spuren fuhren gleich schnell)
@@ -601,7 +609,7 @@ function teil2() {
     const v = erg.tempomat.spurKmh;
     const stufen = [v[0] - v[1], v[1] - v[2], v[2] - v[3]];
     zeige(`Spuren: jede um ${stufen.map((x) => f1(x)).join(' / ')} km/h schneller als die rechts daneben`);
-    ok(Math.min(...stufen) >= GRENZEN.spuren, `Spuren nicht nach Tempo gestuft: ${v.slice(0, 4).map((x) => f1(x, 0)).join(' / ')} km/h (jede soll mindestens ${GRENZEN.spuren} km/h schneller sein als die rechts daneben)`);
+    ok(Math.min(...stufen) >= grenze('spuren'), `Spuren nicht nach Tempo gestuft: ${v.slice(0, 4).map((x) => f1(x, 0)).join(' / ')} km/h (jede soll mindestens ${GRENZEN.spuren} km/h schneller sein als die rechts daneben)`);
   }
   // Regen bremst den Verkehr (alt: rot – dort änderte Regen am Fahren nichts). Gemessen an den Schnellen: Das Mittel
   // über alle schwankt von Lauf zu Lauf mehr, als der Regen ausmacht (ein Pulk hinter zwei Lkw genügt).
@@ -612,14 +620,14 @@ function teil2() {
     const n = schnell(erg.regen);
     zeige(`Schnelle trocken ${f1(t)} km/h, im Regen ${f1(n)} km/h (aller Verkehr: ${f1(kmh(erg.kilometer))} und ${f1(kmh(erg.regen))} km/h)`);
     zeige(`schnellster Pkw gemessen an seinem Wunschtempo: trocken ${f1(100 * amWunsch(erg.kilometer))} %, im Regen ${f1(100 * amWunsch(erg.regen))} %`);
-    ok(n <= t * (1 - GRENZEN.regen), `Regen: Die Schnellen fahren ${f1(n)} km/h, trocken ${f1(t)} km/h`);
-    ok(amWunsch(erg.regen) <= GRENZEN.regenWunsch, `Regen: Ein Pkw fuhr ${f1(100 * amWunsch(erg.regen))} % seines Wunschtempos (Grenze ${100 * GRENZEN.regenWunsch} %)`);
+    ok(n <= t * (1 - grenze('regen')), `Regen: Die Schnellen fahren ${f1(n)} km/h, trocken ${f1(t)} km/h`);
+    ok(amWunsch(erg.regen) <= grenze('regenWunsch'), `Regen: Ein Pkw fuhr ${f1(100 * amWunsch(erg.regen))} % seines Wunschtempos (Grenze ${100 * GRENZEN.regenWunsch} %)`);
   }
   // Wohnmobile rasen nicht (alt: rot)
   {
     const v = Math.max(...alle.map(([, r]) => Math.max(...r.z.map((q) => q.wohnmobil))));
     zeige(`schnellstes Wohnmobil ${f1(v)} km/h`);
-    ok(v <= GRENZEN.wohnmobil, `Ein Wohnmobil fuhr ${f1(v)} km/h (Grenze ${GRENZEN.wohnmobil})`);
+    ok(v <= grenze('wohnmobil'), `Ein Wohnmobil fuhr ${f1(v)} km/h (Grenze ${GRENZEN.wohnmobil})`);
   }
   // der stehende Mini Adam: Niemand fährt in ihn hinein oder muss hinter ihm zurückgesetzt werden (alt: rot)
   {
@@ -649,7 +657,7 @@ function teil2() {
     const ra = (60 * a.wechsel) / Math.max(1e-9, a.zeit);
     const ru = (60 * u.wechsel) / Math.max(1e-9, u.zeit);
     zeige(`Wechsel je Minute in Mini Adams Nähe: Unachtsame ${f1(ru, 2)} (${u.wechsel} Wechsel, Blinker ${f1(u.blink / Math.max(1, u.wechsel), 2)} s), Achtsame ${f1(ra, 2)} (${a.wechsel}, ${f1(a.blink / Math.max(1, a.wechsel), 2)} s)`);
-    ok(u.wechsel >= 20 && ru >= GRENZEN.lebhaft * ra, `Unachtsame wechseln in Mini Adams Nähe ${f1(ru, 2)}-mal je Minute, Achtsame ${f1(ra, 2)}-mal (${u.wechsel} und ${a.wechsel} Wechsel)`);
+    ok(u.wechsel >= 20 && ru >= grenze('lebhaft') * ra, `Unachtsame wechseln in Mini Adams Nähe ${f1(ru, 2)}-mal je Minute, Achtsame ${f1(ra, 2)}-mal (${u.wechsel} und ${a.wechsel} Wechsel)`);
     ok(u.blink / Math.max(1, u.wechsel) < 0.6 && a.blink / Math.max(1, a.wechsel) > 0.8, `Blinker vor dem Wechsel: Unachtsame ${f1(u.blink / Math.max(1, u.wechsel), 2)} s, Achtsame ${f1(a.blink / Math.max(1, a.wechsel), 2)} s`);
   }
 
@@ -2216,7 +2224,7 @@ function teil4() {
     };
     /** Was der Beobachter über die Lage sagt. */
     const gemessen = (beob) => ({ gleitet: beob.m.gleitet, dreht: beob.m.drehtImStand, gier: beob.m.gierFehler, rutscht: beob.m.rutscht, wechsel: beob.m.wechselGanz, weg: beob.m.wechselWegMin });
-    const sauber = (r) => r.gleitet <= GRENZEN.gleitet && r.dreht <= GRENZEN.drehtImStand && r.gier <= GRENZEN.gierFehler && r.rutscht <= GRENZEN.rutscht && r.weg >= GRENZEN.wechselWeg;
+    const sauber = (r) => r.gleitet <= grenze('gleitet') && r.dreht <= grenze('drehtImStand') && r.gier <= grenze('gierFehler') && r.rutscht <= grenze('rutscht') && r.weg >= grenze('wechselWeg');
     const zahlen = (r) => `${f1(r.gleitet, 3)} m zur Seite, ohne zu rollen, ${f1(r.dreht, 2)}° im Stand gedreht, ${f1(r.gier)}° neben seinem Weg gezeichnet, ${f1(r.rutscht, 2)} m quer gerutscht${r.wechsel ? `, Spurwechsel auf ${f1(r.weg, 2)} Längen` : ''}`;
 
     const ausDemStand = (Verkehr, kind) => {
@@ -3897,5 +3905,6 @@ function teil4() {
 ok(!!F || (TEIL && TEIL !== 4), 'src/world/fahrer.js fehlt (Stand vor der Überarbeitung): Teil 4 entfällt');
 if (F && (!TEIL || TEIL === 4)) teil4();
 
+if (!TEIL) ok(!ungemessen.size, `GRENZEN ohne Messung: ${[...ungemessen].join(', ')}`);
 console.log(fails ? `${fails} von ${checks} Prüfungen fehlgeschlagen` : `alles in Ordnung (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);
