@@ -77,9 +77,15 @@ for (const p of FR) {
       schilder += L.length;
       ok(L.some((q) => q.art === 'bus'), `${wo}: kein „SAUF BUS“`);
       ok(plan.len < 400 || L.some((q) => q.art === 'riverains'), `${wo}: kein „SAUF RIVERAINS“`);
-      const halte = plan.items.filter((it) => /^(bus|tram)Stop$/.test(it.name) && it.x > STREET.curbR).map((it) => -it.z);
+      const halte = plan.items.filter((it) => /^(bus|cityBus|tram)Stop$/.test(it.name) && it.x > STREET.curbR).map((it) => -it.z);
       if (halte.length) {
         vorHalt++;
+        // Beide großen Wartehäuschen sind gleich breit. Nur die Tafel unter dem H unterscheidet sie.
+        if (plan.items.some((it) => it.name === 'tramStop' && it.x > STREET.curbR)) {
+          const items = plan.items.map((it) => it.name === 'tramStop' ? { ...it, name: 'cityBusStop' } : it);
+          const bus = saufStellen({ ...plan, items }, stadt.info);
+          ok(JSON.stringify(bus) === JSON.stringify(saufStellen(plan, stadt.info)), `${wo}: andere Schildplätze vor dem gleichen Häuschen ohne Tramzeichen`);
+        }
         ok(L.some((q) => q.art === 'bus' && halte.some((h) => h - q.u >= SAUF.halt[0] && h - q.u <= SAUF.halt[1])), `${wo}: „SAUF BUS“ steht nicht vor der Haltestelle (${halte.map(Math.round)})`);
       }
       const { leute } = amStueck(lebenPlanen(plan, stadt.info, { uhr: 840, platz: L.map((q) => [q.x - 0.3, q.x + 0.3, q.z - 0.3, q.z + 0.3]) }));
