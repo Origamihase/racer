@@ -14,7 +14,7 @@ import { installDom } from './lib/fakedom.mjs';
 import { rechner } from './lib/glsl.mjs';
 
 installDom();
-const { W, weich, weichheit, formWert, RINDE, WIESE, WIESE_NAH, WIESE_FERN } = await import('../src/curve.js');
+const { W, weich, weichheit, formWert, RINDE, HANG, WIESE, WIESE_NAH, WIESE_FERN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { createTownKit } = await import('../src/world/kit/town.js');
 const { createStreetKit } = await import('../src/world/kit/street.js');
@@ -81,8 +81,8 @@ const eben = (d) => d.n.every((n) => n[0] * d.N[0] + n[1] * d.N[1] + n[2] * d.N[
           if (d.art === RINDE) {
             if (gras(farbe(d), 0.55)) halme += d.fl;
             else if (farbe(d)[0] < 1.05 * farbe(d)[1]) sonst += d.fl; // (Reet und Holz sind rötlicher)
-          } else if (gras(farbe(d)) && d.art === 0) {
-            // (ein Berg ist rund: Seine Wiesen haben weiche Normalen und laufen in den Hang)
+          } else if (gras(farbe(d)) && (d.art === 0 || d.art === HANG)) {
+            // Ein Berg hat auch mit Schneekennung weiche Normalen. Ebene Platten weiterhin melden.
             if (eben(d)) ohne += d.fl;
             else huegel += d.fl;
           }

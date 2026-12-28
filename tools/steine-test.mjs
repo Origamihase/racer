@@ -27,6 +27,9 @@ const { Bau, composeGeo, dachart, PAL, CITY } = await import('../src/world/kit/c
 const { backe } = await import('../src/world/kit/dorfbau.js');
 const { BAUTEN } = await import('../src/world/kit/dorfbauten.js');
 const { WALLS, ROOFS } = await import('../src/world/kit/steckbrief.js');
+const { createFountainKit } = await import('../src/world/kit/fountains.js');
+const { passOf } = await import('../src/world/kit/brunnenpass.js');
+const { places } = await import('../src/map/graph.js');
 const { createTownKit } = await import('../src/world/kit/town.js');
 const { createLandmarkKit } = await import('../src/world/kit/landmarks.js');
 
@@ -465,6 +468,57 @@ for (const [name, ab, soll] of [
   b.mauerwerk([PAL.roof[0]], () => b.gable(0, 3, 0, 8, 6, 3, PAL.roof[0]));
   const stirn = [...dreiecke(b.F.geometry())].filter((d) => steht(d) && d.p.every(([, y]) => y > 5.9));
   ok(stirn.length > 0 && stirn.every((d) => d.art === BACKSTEIN), 'Der gemauerte Giebel verliert die Backsteine am First');
+}
+
+// Kleine Türme und Brunnendächer (#533). Die Farbe einiger Ecktürme steht
+// erst beim Zusammenfügen fest. Deshalb am fertigen Haus messen.
+{
+  const k = createFountainKit(W);
+  const pruefe = (name, geo, art, min, ort, neigung = schraeg) => {
+    const stuecke = [...dreiecke(geo)].filter(d => neigung(d) && d.p.every(ort));
+    const a = stuecke.reduce((summe, d) => summe + d.fl, 0);
+    ok(a > min && stuecke.every(d => d.f.every(f => weichheit(f) === art)), name + ' ohne passenden Dachbelag (' + a.toFixed(2) + ' m²)');
+  };
+  for (const fern of [false, true]) {
+    const stufe = fern ? ' fern' : ' nah';
+    const haus = (name, roof = ROOFS.ziegel) => composeGeo([{ g: town.geo(name, fern), roof }]).matte;
+    const turm = (name, x, y, art, roof) => pruefe(name + stufe, haus(name, roof), art, 8,
+      ([u, v, w]) => v >= y - 0.001 && Math.hypot(u - x, w + 1.085) < 2.1, d => schraeg(d) && d.fl > 0.08);
+    for (const [farbe, art] of [[ROOFS.ziegel, DACH], [ROOFS.kupfer, STOFFDACH], [ROOFS.reet, REETDACH]]) {
+      turm('shopBakery@gruenderzeit-gross-eckr', 4.715, 21.12, art, farbe);
+    }
+    turm('shopPharmacy@brick-gross-eckr', 5.515, 23.77, STOFFDACH);
+    turm('shopBakery@haussmann-gross-eckr', 4.565, 23.37, KUPPEL);
+    turm('shopPharmacy@gruenderzeit-gross-eckr', 5.875, 21.12, KUPPEL);
+    pruefe('Wassertank' + stufe, haus('shopBakery@american-gross'), STOFFDACH, 9, ([, y]) => y > 41.3);
+    pruefe('Apsis' + stufe, haus('townChurch'), STOFFDACH, 32, ([, y, z]) => z < -29.79 && y > 9.39);
+    pruefe('Rathaus' + stufe, haus('townHall'), KUPPEL, 7, ([, y]) => y >= 17.29 && y < 19.91, d => schraeg(d) && d.fl > 0.02);
+    pruefe('Speicherturm' + stufe, haus('speicher1'), STOFFDACH, 5, ([x, y, z]) => Math.hypot(x - 7.2, z + 0.8) < 1 && y > 22.39 && y < 24.49);
+    pruefe('Stadttor' + stufe, haus('cityGate'), STOFFDACH, 32, ([x, y]) => Math.abs(x) > 4.8 && y >= 14.29 && y < 16.91);
+    pruefe('Konchen' + stufe, haus('uferMartin'), STOFFDACH, 300, ([, y]) => y >= 17 && y <= 22.41, d => schraeg(d) && d.p.some(([, y]) => y === 17));
+    pruefe('Martinskirche' + stufe, haus('uferMartin'), STOFFDACH, 510, ([, y]) => y > 47.69 && y < 75.21, d => schraeg(d) && d.fl > 2);
+    pruefe('Domturm' + stufe, haus('uferDomturm'), KUPPEL, 300, ([, y]) => y >= 67.5 && y <= 82.71);
+    pruefe('Laterne' + stufe, haus('uferDomturm'), STOFFDACH, 35, ([, y]) => y > 88.19 && y < 94.76);
+    for (const [name, unten, oben, art] of [
+      ['Bad Vilbel', 3.9, 4.33, KUPPEL], ['Bad Homburg vor der Höhe', 3.35, 4.24, KUPPEL],
+      ['Worms', 3.35, 4.24, KUPPEL], ['Bad Godesberg', 2.86, 3.07, STOFFDACH],
+      ['Horn-Bad Meinberg', 2.86, 4.02, STOFFDACH], ['Wiesbaden', 3.36, 4.59, KUPPEL],
+    ]) {
+      const gruppe = k.forPlace(passOf(places.find(p => p.key === name)), name, 0);
+      const geo = k.geo(gruppe.userData.info.def, fern).fixed;
+      if (name === 'Wiesbaden') {
+        // Beide Ellipsoide ohne die dünnen Rippen und die Figur darüber.
+        for (const [y0, r, sy, min] of [[unten, 2.05, 0.6, 15], [4.89, 0.27, 0.7, 0.24]]) {
+          pruefe(name + stufe, geo, art, min, ([x, y, z]) => y >= y0 - 0.0001 && Math.abs(Math.hypot(x, (y - y0) / sy, z) - r) < 0.0001, d => d.N[1] > 0.26);
+        }
+      } else {
+        pruefe(name + stufe, geo, art, 2.5, ([, y]) => y >= unten - 0.001 && y <= oben + 0.001, d => d.N[1] > 0.26 && d.p.some(([, y]) => Math.abs(y - unten) < 0.001 || Math.abs(y - oben) < 0.001));
+      }
+      gruppe.userData.unref();
+    }
+  }
+  const { baue, dach } = BAUTEN.redbarn;
+  for (const stufe of [0, 1, 2]) pruefe('Silo ' + stufe, backe(baue, dach, stufe), KUPPEL, 12, ([, y]) => y >= 13.5);
 }
 
 // Dorfhäuser bekommen ihre endgültige Dachfarbe erst beim Zusammenfügen in backe().

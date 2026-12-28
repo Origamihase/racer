@@ -127,3 +127,17 @@ export function createSchlossKit(F, ort) {
     return def.make(b, lod);
   } } });
 }
+
+// Der Blattfall im Mischwald folgt den Buchen am Ort. Die kahlen Bäume brauchen
+// ihren eigenen Baukasten, sonst bekäme ein zweiter Ort die Form des ersten.
+// Mediterranes Buschwerk und Fichten bleiben immergrün.
+const MISCHWALD = new Set(['burgBerg', 'neuschwanstein', 'kaiserburg', 'herkules', 'festungMarienberg', 'heidelbergerSchloss', 'pragerBurg']);
+export function ortsWahrzeichen(F, gemeinsam, name, ort, laub) {
+  if (name === 'schloss') return createSchlossKit(F, ort.key ?? ort.name);
+  if (!laub || laub.buche >= 1 || !(name.startsWith('burg-') || MISCHWALD.has(name))) return gemeinsam;
+  const def = defs[name];
+  return makeKit(F, { [name]: { ...def, make(b, lod) {
+    b.berglaub = laub.buche;
+    return def.make(b, lod);
+  } } });
+}

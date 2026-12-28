@@ -9,7 +9,7 @@ import { BAHN, SCHILD } from './modellstadt-plan.js';
 import { schriftAspekt, brett } from './modellstadt-schrift.js';
 import { SZENEN_BAU } from './modellstadt-szenen.js';
 import { SERVERFARM_BAU } from './modellstadt-serverfarm.js';
-import { NADEL } from '../../curve.js';
+import { NADEL, HANG } from '../../curve.js';
 
 // Anstrich der Hochbahn (blaugrün wie die alten Hamburger Viadukte), ihr Schotter, das helle Holz des Modellbaus
 const STAHL = mix(PAL.petrol, PAL.water, 0.32);
@@ -437,7 +437,9 @@ function berg(b, offen) {
   const xs = Array.from({ length: nah ? 19 : 11 }, (_, i) => (i / (nah ? 18 : 10)) * breit);
   const zs = Array.from({ length: nah ? 15 : 9 }, (_, i) => vorn + (i / (nah ? 14 : 8)) * (hinten - vorn));
   const gras = [PAL.grass[1], PAL.grass[0], mix(PAL.grass[1], PAL.grass[2], 0.6)];
-  terrain(b, xs, zs, berghoehe, (x, z) => gras[Math.floor(Math.abs(Math.sin(x * 1.7 + z * 2.3) * 2.99))], (x, z) => 0.97 + 0.06 * Math.sin(x * 0.4 + z * 0.3), { closed: ['front', 'left'] });
+  b.organisch(() => terrain(b, xs, zs, berghoehe,
+    (x, z) => gras[Math.floor(Math.abs(Math.sin(x * 1.7 + z * 2.3) * 2.99))],
+    (x, z) => 0.97 + 0.06 * Math.sin(x * 0.4 + z * 0.3), { closed: ['front', 'left'] }), HANG);
   // Tannen und Büsche auf dem Berg
   const rnd = rng(offen ? 41 : 43);
   for (const [x, z, s] of [[33, -6, 1], [29, -14, 0.8], [20, -15, 0.9], [8, -13, 0.75], [35, 3, 0.7], [24, 2, 0.85], [6, 3, 0.7], [14, -3, 0.95]]) {

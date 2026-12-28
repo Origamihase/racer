@@ -189,7 +189,7 @@ function garten(b, pass) {
     bogen(b, [x * 0.93, 1.19, z * 0.93], [-0.73 * x, 0.51, -0.73 * z], wy);
   }, Math.PI);
   b.F.lathe(0, 2.84, 0, [[r + 0.29, 0], [r + 0.31, 0.24], [r + 0.19, 0.31], [r + 0.27, 0.42], [r + 0.26, 0.52]], STONE, { seg: wurm ? 7 : 40, bottom: true });
-  b.F.lathe(0, 3.35, 0, [[r + 0.2, 0], [r - 0.07, 0.35], [r * 0.59, 0.69], [0.26, 0.89]], wurm ? STONE : PATINA, { seg: wurm ? 7 : 32 });
+  b.F.kuppel(0, 3.35, 0, [[r + 0.2, 0], [r - 0.07, 0.35], [r * 0.59, 0.69], [0.26, 0.89]], wurm ? STONE : PATINA, { seg: wurm ? 7 : 32 });
   if (wurm) {
     b.F.cyl(0, 4.15, 0, 0.44, 0.39, 0.27, STONE);
     figureAt(b, 0, 4.42, 0, 0, 1.34);

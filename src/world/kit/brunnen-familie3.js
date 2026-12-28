@@ -1,6 +1,7 @@
 // Stadt-Baukasten, Teil Brunnen: die dritte Familie (27.11.2026): Gotischer Brunnen, Schwengelpumpe, Kugelbrunnen, Wassertreppe,
 // Obeliskbrunnen, Pilzbrunnen, Holzbrunnen, Brunnentempel, Wallace-Brunnen, Delfinbrunnen, Sternbrunnen, Bambusbrunnen.
 // Aus fountains.js gelöst; dieselben Regeln wie dort (Kopf von fountains.js).
+import { KUPPEL } from '../../curve.js';
 import { PAL, CITY, mix, rng } from './citycore.js';
 import { tub, moss, pigeon, blossom, bench, BLOOM } from './parts.js';
 import { buchs } from './blumen.js';
@@ -569,7 +570,7 @@ defs.fountainTempel = {
     // Kuppel mit Rippen und Laterne
     const RD = 2.05;
     const SY = 0.6;
-    F.ball(0, ye + 0.42, 0, RD, copper, { lat: [0, Math.PI / 2], sy: SY, ws: near ? 40 : 16, hs: near ? 12 : 6 });
+    b.dach(() => F.ball(0, ye + 0.42, 0, RD, copper, { lat: [0, Math.PI / 2], sy: SY, ws: near ? 40 : 16, hs: near ? 12 : 6 }), KUPPEL);
     if (near) for (let i = 0; i < 8; i++) {
       const a = (i / 8) * TAU;
       b.at(0, ye + 0.42, 0, a, () => {
@@ -583,7 +584,7 @@ defs.fountainTempel = {
     }
     const yl = ye + 0.42 + RD * SY - 0.06;
     F.cyl(0, yl, 0, 0.26, 0.24, 0.36, marble, { seg: near ? 12 : 6 });
-    F.ball(0, yl + 0.36, 0, 0.27, copper, { lat: [0, Math.PI / 2], sy: 0.7, ws: near ? 14 : 8, hs: 5 });
+    b.dach(() => F.ball(0, yl + 0.36, 0, 0.27, copper, { lat: [0, Math.PI / 2], sy: 0.7, ws: near ? 14 : 8, hs: 5 }), KUPPEL);
     topFig(b, 0, yl + 0.57, 0, 0.8, () => F.ball(0, yl + 0.6, 0, 0.08, CITY.gold, { ws: near ? 10 : 6, hs: 5 }));
     // Quellschale
     const rw = basin(b, 0, yp, 0, 0.92, 0.55, { col: trim, t: 0.13, depth: 0.32, lip: 0.04 });
