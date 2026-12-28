@@ -167,8 +167,8 @@ export function registerTuermeLondonAmsterdam(T) {
           const h2 = ridge[k];
           const d2 = ridge[(k + 1) % 4];
           const hm = [(h2[0] + d2[0]) / 2, yt, (h2[2] + d2[2]) / 2];
-          F.quad(mid, a, h2, hm, C.roof, { g: [0.85, 1.05] });
-          F.quad(c2, mid, hm, d2, C.roof, { g: [0.85, 1.05] });
+          b.dach(() => F.quad(mid, a, h2, hm, C.roof, { g: [0.85, 1.05] }));
+          b.dach(() => F.quad(c2, mid, hm, d2, C.roof, { g: [0.85, 1.05] }));
           F.quad(low(mid), low(a), a, mid, mix(C.roof, 0x000000, 0.15));
           F.quad(low(c2), low(mid), mid, c2, mix(C.roof, 0x000000, 0.15));
           // Untersicht: von der Wandkrone zur Unterkante der Traufe, schaut nach unten

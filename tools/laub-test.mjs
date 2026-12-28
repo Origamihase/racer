@@ -15,7 +15,7 @@ import { installDom } from './lib/fakedom.mjs';
 import { rechner, GLSL } from './lib/glsl.mjs';
 
 installDom();
-const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE, DACH, WIESE, STOFFDACH } = await import('../src/curve.js');
+const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE, REETDACH, DACH, WIESE, KUPPEL, STOFFDACH } = await import('../src/curve.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { createStreetKit } = await import('../src/world/kit/street.js');
@@ -137,7 +137,12 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
   }
   // Auf dem Dach darf die Taukarte keine roten Löcher hinterlassen. Die Wiese
   // darunter behält ihre Inseln. Je ein heller und dunkler Punkt derselben Kachel.
-  for (const art of [DACH, STOFFDACH]) {
+  for (const art of [DACH, STOFFDACH, REETDACH]) {
+    const ton = [0.12, 0.26, 0.19];
+    for (const norm of [[0, -1, 0], [1, 0, 0]]) {
+      const frei = punkt(art, norm, { ton }).farbe, winter = punkt(art, norm, { ton, schnee: 1 }).farbe;
+      ok(winter.every((v, i) => v === frei[i]), 'Schnee unter dem Dach oder auf senkrechtem Blech');
+    }
     const n = [0.6, 0.8, 0];
     for (const ton of [[0.59, 0.12, 0.05], [0.24, 0.12, 0.06], [0.11, 0.11, 0.12]]) {
       const reif = punkt(art, n, { ton, schnee: 0.35, karte: [0.5, 0.5, 0.5, 0.5] }).farbe;
@@ -152,6 +157,19 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
         }
       }
     }
+  }
+  // Oben eine dünne Schicht, steile Flanke und Unterseite bleiben frei.
+  for (const y of [-1, 0, 0.2, 0.5, 0.9, 1]) {
+    const n = [Math.sqrt(1 - y * y), y, 0], ton = [0.16, 0.27, 0.21];
+    const wert = (art, schnee) => punkt(art, n, { ton, schnee }).farbe[2];
+    const eis = wert(KUPPEL, 1), frei = wert(KUPPEL, 0);
+    ok(y < 0.26 ? eis === frei : eis > frei && eis < wert(STOFFDACH, 1), 'Schnee auf der Kuppel bei Neigung ' + y);
+  }
+  // Im Sommer behält Reet die Halme. Eine grüne Metallfläche bleibt glatt.
+  for (const [art, vorher] of [[REETDACH, RINDE], [STOFFDACH, 0], [KUPPEL, 0]]) {
+    const n = [0.6, 0.8, 0], o = { ton: [0.14, 0.27, 0.21] };
+    const alt = punkt(vorher, n, o), neu = punkt(art, n, o);
+    ok(alt.farbe.every((v, i) => v === neu.farbe[i]) && JSON.stringify(alt.orte) === JSON.stringify(neu.orte), 'Sommerbelag verändert');
   }
   const wiese = (g) => punkt(WIESE, [0, 1, 0], { schnee: 0.6, karte: [0.5, g, 0.5, 0.5] }).farbe[2];
   ok(wiese(0.08) > 1 && wiese(0.92) < 0.5, 'Auf dem Rasen fehlen die Schneeflecken');

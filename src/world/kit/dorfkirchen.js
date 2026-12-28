@@ -9,7 +9,7 @@ import {
   hof, teil, schmuckgiebel, geschoss, gemauert, eimer, bretter, veranda, arch, clock, onion, weathercock,
   BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, STEIN, PAL, CITY, HELL, mix,
 } from './dorfbau.js';
-import { dachart } from './citycore.js';
+import { dachbelag } from './citycore.js';
 
 const { PI } = Math;
 const LICHT = 41; // Nummer aller Kirchenfenster
@@ -144,7 +144,7 @@ function turm(b, x, z, { w, d = w, h, wand = {}, uhr, luke, sims = [], simsCol =
 }
 
 // --- Turmhelme: (b, w, y, d) => …, Turm w × d, Mauerkrone bei y --------------------------------------------------------------
-const gedeckt = (b, col, fn) => b.dach(fn, dachart(col));
+const gedeckt = (b, col, fn) => b.dach(fn, dachbelag(col));
 /** Vierseitige Pyramide. */
 const pyramide = (hh, col, { oe = 0.35, kreuze = true, hahn = false } = {}) => (b, w, y, d) => {
   gedeckt(b, col, () => b.F.frust(0, y, 0, w + 2 * oe, d + 2 * oe, 0.14, 0.14, hh, col, { skip: b.lod ? 'b' : '', g: [0.84, 1.06] }));

@@ -455,8 +455,8 @@ float mkSchraffur(float f, float w, float weiss) {
   return mix(clamp(anteil / b, 0.0, 1.0), weiss, smoothstep(0.35, 0.7, w));
 }
 `;
-export function markMaterial(layer) {
-  const m = W.std({ color: 0xf2f0e8, roughness: 0.62, transparent: true, depthWrite: false, ...layer });
+function markMaterial(layer, trocken, color = 0xf2f0e8) {
+  const m = W.std({ color, roughness: 0.62, transparent: true, depthWrite: false, ...layer });
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
     base(sh);
@@ -465,8 +465,7 @@ export function markMaterial(layer) {
     sh.fragmentShader = 'varying vec4 vMark;\nvarying vec2 vMark2;\n' + SCHRAFFUR_GLSL
       + sh.fragmentShader.replace('#include <alphatest_fragment>', MARK_GLSL + '#include <alphatest_fragment>');
   };
-  m.customProgramCacheKey = () => 'curved-world-xxl-mark';
-  return m;
+  return trockenPatch(m, trocken, 'curved-world-xxl-mark');
 }
 
 /**
@@ -536,8 +535,14 @@ export class RoadMaterials {
     this.asphalt = pfuetzen(asphaltKorn(W.std({ map: this.asphaltTex, ...ASPHALT }), 7));
     // Asphalt, der unter dem der Autobahn liegen darf (Überlappung am Keil)
     this.asphaltUnder = pfuetzen(asphaltKorn(W.std({ map: this.asphaltTex, ...ASPHALT, ...LAYER.under }), 7));
-    this.mark = markMaterial(LAYER.mark);
-    this.mark2 = markMaterial(LAYER.mark2);
+    // trocken unter großen Dächern (trockenPatch, setTrocken): Asphalt und Markierung, die beiden einzigen Flächen
+    // der Fahrbahn, die im Regen glänzen (Gehweg und Pflaster der Terminals sind matt)
+    this.trockenU = { uTrocken: { value: Array.from({ length: TROCKEN_MAX }, () => new THREE.Vector4(1e5, 1e5, 0, 0)) } };
+    // Die gelbe Mittellinie der Querstraßen teilt sich das Programm der weißen. Ohne den Regenschutz
+    // übersetzte die Grafikkarte erst an der ersten gelben Linie ein weiteres Programm (Fort Worth, #541).
+    this.mark = markMaterial(LAYER.mark, this.trockenU);
+    this.mark2 = markMaterial(LAYER.mark2, this.trockenU);
+    this.yellow = markMaterial(LAYER.mark, this.trockenU, 0xf2c230);
     // Bankette der XXL-Straßen: die Wiese des Bodens, eine Spur dunkler
     this.grassTex = meadowTexture(GRASS_RGB.map((c) => Math.round(c * 0.93)), 9);
     // am Außenrand und an den Enden geht es in den Boden über (aGround, siehe buildPiece)
@@ -556,13 +561,8 @@ export class RoadMaterials {
     this.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
     feldSchnee(this.field);
     this.wet = 0;
-    // trocken unter großen Dächern (trockenPatch, setTrocken): Asphalt und Markierung, die beiden einzigen Flächen
-    // der Fahrbahn, die im Regen glänzen (Gehweg und Pflaster der Terminals sind matt)
-    this.trockenU = { uTrocken: { value: Array.from({ length: TROCKEN_MAX }, () => new THREE.Vector4(1e5, 1e5, 0, 0)) } };
     trockenPatch(this.asphalt, this.trockenU, 'curved-world-asphalt');
     trockenPatch(this.asphaltUnder, this.trockenU, 'curved-world-asphalt');
-    trockenPatch(this.mark, this.trockenU, 'curved-world-xxl-mark');
-    trockenPatch(this.mark2, this.trockenU, 'curved-world-xxl-mark');
   }
 
   /**
@@ -603,7 +603,7 @@ export class RoadMaterials {
     wetRail(this.rail, w);
     this.grass.color.setScalar(1 - w * 0.25);
     this.field.color.setScalar(1 - w * 0.3);
-    this.mark.roughness = this.mark2.roughness = 0.62 - w * 0.4;
+    this.mark.roughness = this.mark2.roughness = this.yellow.roughness = 0.62 - w * 0.4;
     // die trockenen Werte unter großen Dächern (trockenPatch): Rauheit und Farbe wie bei Nässe 0
     wetAsphalt(NASS, w);
     wetAsphalt(TROCKEN, 0);
@@ -611,6 +611,7 @@ export class RoadMaterials {
     this.asphaltUnder.userData.trocken.value.copy(this.asphalt.userData.trocken.value);
     this.mark.userData.trocken.value.set(0.62, 1);
     this.mark2.userData.trocken.value.set(0.62, 1);
+    this.yellow.userData.trocken.value.set(0.62, 1);
   }
 }
 

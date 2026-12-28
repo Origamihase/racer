@@ -1302,16 +1302,6 @@ export class Game {
     if (ctl.wiper) this.manualWiper();
     if (ctl.megafon) this.useMegafon();
     ausfuehren(this, ctl);
-    // BrunnenTV unterwegs: steht der Wagen neben einem Brunnen auf dem Weg, sagt es der Rand oben (Aktionstaste; auf dem
-    // Handy steht dazu der Knopf „BrunnenTV hier“ bei den kleinen Knöpfen, main.js)
-    // (ein Hinweis steht nur kurz da: wer länger steht, bekommt ihn alle WAY.remind Sekunden wieder)
-    const offer = !!this.wayOffer();
-    if (offer && (!this.wayHint || this.t - this.wayNoteT >= WAY.remind)) {
-      this.wayNoteT = this.t;
-      this.ui.dropKey('ladestopp');
-      this.ui.toast('⛲ BrunnenTV hier: ' + (this.touchUI ? 'Knopf unten' : hinweisTaste('brunnen', this.device)), 'info', 'brunnenHier', null, FRIST.jetzt);
-    } else if (!offer && this.wayHint) this.ui.dropKey('brunnenHier');
-    this.wayHint = offer;
     // Laden ohne Plan: neben einer Ladesäule oder Bucht bietet es der Rand oben an (Aktionstaste, Knopf „Jetzt laden“)
     this.akku.offerHint();
 
@@ -1371,6 +1361,19 @@ export class Game {
       this.callPolice('STANDSTREIFEN? NEIN!');
     }
     if (p.shoulderTime <= 0) this.shoulderWarned = false;
+
+    // Erst nach den Geboten und Ereignissen: Wird der Ort selbst zum Ziel, entfällt die Folge
+    // unterwegs noch im selben Bild (Teplice, #541). Ein Tastendruck oben galt dem Bild davor.
+    // BrunnenTV unterwegs: steht der Wagen neben einem Brunnen auf dem Weg, sagt es der Rand oben (Aktionstaste; auf dem
+    // Handy steht dazu der Knopf „BrunnenTV hier“ bei den kleinen Knöpfen, main.js)
+    // (ein Hinweis steht nur kurz da: wer länger steht, bekommt ihn alle WAY.remind Sekunden wieder)
+    const offer = !!this.wayOffer();
+    if (offer && (!this.wayHint || this.t - this.wayNoteT >= WAY.remind)) {
+      this.wayNoteT = this.t;
+      this.ui.dropKey('ladestopp');
+      this.ui.toast('⛲ BrunnenTV hier: ' + (this.touchUI ? 'Knopf unten' : hinweisTaste('brunnen', this.device)), 'info', 'brunnenHier', null, FRIST.jetzt);
+    } else if (!offer && this.wayHint) this.ui.dropKey('brunnenHier');
+    this.wayHint = offer;
 
     // Akku: OMI nennt den nächsten Ladepark, der Mittelbildschirm zeigt die Akku-Karte (akku.js watch);
     // leer hält der Tempomat nichts mehr (Player.longStep): Der Wagen rollt aus, im Stand ist die Fahrt zu Ende – außer

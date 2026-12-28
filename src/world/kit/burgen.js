@@ -61,7 +61,7 @@ export const BURGEN = {
 export function roundTower(b, x, y, z, r, h, wall, roof) {
   const { F } = b;
   F.cyl(x, y, z, r, r * 0.96, h, wall, { seg: b.lod ? 8 : 12, top: false, g: [0.86, 1.04] });
-  F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12, bottom: true });
+  b.dach(() => F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12, bottom: true }));
 }
 
 /**
@@ -147,13 +147,13 @@ function* burg(b, C, offen) {
     return { w: 200, d: 170, h: 77 };
   }
   // spitzer Helm und Erkertürmchen auf Konsolen
-  F.lathe(12, y0 + 30, cz + 2, [[6.8, 0], [0.2, 12]], C.helm, { seg: 4, a0: Math.PI / 4, facet: true, bottom: true });
+  b.dach(() => F.lathe(12, y0 + 30, cz + 2, [[6.8, 0], [0.2, 12]], C.helm, { seg: 4, a0: Math.PI / 4, facet: true, bottom: true }));
   for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
     if (!near && sz < 0) continue;
     const [x, z] = [12 + sx * 4.5, cz + 2 + sz * 4.5];
     F.lathe(x, y0 + 25.2, z, [[0.12, 0], [1.1, 1.8]], C.turm, { seg: 8, top: false });
     F.cyl(x, y0 + 27, z, 1.1, 1.1, 4, C.turm, { seg: 8, top: false });
-    F.lathe(x, y0 + 31, z, [[1.4, 0], [0.1, 3.4]], C.helm, { seg: 8, bottom: true });
+    b.dach(() => F.lathe(x, y0 + 31, z, [[1.4, 0], [0.1, 3.4]], C.helm, { seg: 8, bottom: true }));
   }
   F.ball(12, y0 + 42.4, cz + 2, 0.4, CITY.gold, { ws: 6, hs: 3 });
   return { w: 200, d: 170, h: 88 };

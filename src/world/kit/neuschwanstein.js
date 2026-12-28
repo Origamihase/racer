@@ -42,7 +42,7 @@ function erker(b, y) {
   b.at(0, 0, 1.94, 0, () => {
     for (const h of [1.32, 7.32]) for (const x of [-2.7, 0, 2.7]) fenster(b, x, y + h, 1.74, 3.3, true);
   });
-  F.frust(0, y + 12, 0.97, 9.5, 2.56, 6.4, 0.3, 1.1, C.schiefer, { skip: 'k' });
+  b.dach(() => F.frust(0, y + 12, 0.97, 9.5, 2.56, 6.4, 0.3, 1.1, C.schiefer, { skip: 'k' }));
 }
 
 function palas(b, y) {
@@ -127,7 +127,7 @@ function rundturm(b, x, y, z, r, h) {
     });
   }
   const spitze = r * 2.88;
-  F.lathe(x, y + h, z, [[r + 0.84, 0], [r + 0.31, 0.82], [0.09, spitze]], C.schiefer, { seg, a0: a, bottom: true });
+  b.dach(() => F.lathe(x, y + h, z, [[r + 0.84, 0], [r + 0.31, 0.82], [0.09, spitze]], C.schiefer, { seg, a0: a, bottom: true }));
   F.ball(x, y + h + spitze + 0.12, z, 0.29, C.gold, { ws: 6, hs: 3 });
 }
 

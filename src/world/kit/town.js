@@ -144,11 +144,11 @@ function church(b, p) {
   let top = th + 0.3;
   if (p.spire === 'onion') {
     F.lathe(0, top, -tw / 2, [[tw * 0.44, 0], [tw * 0.44, 1.2]], WHITE, { seg: 8, top: false });
-    F.lathe(0, top + 1.2, -tw / 2, onion(tw * 0.46, 4.6), p.spireCol ?? CITY.copper, { seg: 10, g: [0.86, 1.05] });
+    F.kuppel(0, top + 1.2, -tw / 2, onion(tw * 0.46, 4.6), p.spireCol ?? CITY.copper, { seg: 10, g: [0.86, 1.05] });
     top += 5.8;
   } else {
     const sh = p.sh ?? 8.5;
-    F.frust(0, top, -tw / 2, tw + 0.5, tw + 0.5, 0.12, 0.12, sh, p.spireCol ?? roofCol, { skip: near ? '' : 'b', g: [0.84, 1.06] });
+    b.dach(() => F.frust(0, top, -tw / 2, tw + 0.5, tw + 0.5, 0.12, 0.12, sh, p.spireCol ?? roofCol, { skip: near ? '' : 'b', g: [0.84, 1.06] }));
     top += sh - 0.1;
   }
   weathercock(b, 0, top - 0.1, -tw / 2);
