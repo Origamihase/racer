@@ -8,7 +8,7 @@
 //   sonst eines, das in den Nachbarorten nicht vorn hängt; danach kommen alle anderen der Reihe nach, bevor sich eines
 //   wiederholt.
 // - Die SkylineTV-LIVE-Stadt behält ihre eigenen Schilder (modellstadt.js).
-import { ENGLISCH, FANSCHILDER, FILME, LAEDEN, PLAKATE } from '../../data-aufschriften.js';
+import { FANSCHILDER, FILME, LAEDEN, PLAKATE, aufDeutsch } from '../../data-aufschriften.js';
 import { places } from '../../map/graph.js';
 import { FARBEN, nameszug } from '../../models/lafamila.js';
 import { css, dunkel, piktogramm, ton } from '../../models/piktogramme.js';
@@ -386,8 +386,8 @@ export const GRUNDFELDER = [...new Set(LAEDEN.map((f) => f.an)), ...ALTE_PLAKATE
 /** [Schlüssel, x, y, w, h, Zeichenfunktion (c, x, y, w, h, symbole)] je Aufschrift. */
 export const SCHILD_FELDER = [];
 /**
- * Je Gruppe (Ladenart, 'plakat', 'film', 'fan') die Felder, die sich dort abwechseln: { key, ort, en }. en: das Feld, das im
- * englischsprachigen Raum an die Stelle von key tritt.
+ * Je Gruppe (Ladenart, 'plakat', 'film', 'fan') die Felder, die sich dort abwechseln: { key, ort, en }. en: das Feld, das
+ * außerhalb des deutschen Sprachraums an die Stelle von key tritt.
  */
 const GRUPPEN = new Map();
 {
@@ -499,8 +499,8 @@ function vorneJeOrt() {
 }
 
 /**
- * Reihenfolge der Schilder einer Gruppe an einem Ort: die Fundstücke des Orts, das vordere, dann alle anderen. Im
- * englischsprachigen Raum steht ein Fanschild auf Englisch da, wenn es das gibt.
+ * Reihenfolge der Schilder einer Gruppe an einem Ort: die Fundstücke des Orts, das vordere, dann alle anderen.
+ * Außerhalb des deutschen Sprachraums steht ein Fanschild auf Englisch da, wenn es das gibt.
  */
 export function schildReihe(place, gruppe) {
   const felder = GRUPPEN.get(gruppe);
@@ -509,7 +509,7 @@ export function schildReihe(place, gruppe) {
   const rest = shuffle([...felder], mulberry32(hashString(`Schilder ${gruppe} ${key}`)));
   const zuerst = felder.filter((f) => f.ort && f.ort === key);
   if (!zuerst.length && i >= 0) zuerst.push(felder[vorneJeOrt().get(gruppe)[i]]);
-  return [...zuerst, ...rest.filter((f) => !zuerst.includes(f))].map((f) => (f.en && ENGLISCH.has(place.cc) ? f.en : f.key));
+  return [...zuerst, ...rest.filter((f) => !zuerst.includes(f))].map((f) => (f.en && !aufDeutsch(place) ? f.en : f.key));
 }
 
 /**
