@@ -1662,21 +1662,47 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   const stopping = g.world.stopping;
   for (const kind of ['ab', 'ramp', 'conn', 'auf', 'zub', 'land', 'stadt', 'park', 'term']) {
     for (const inline of [false, true]) {
-      for (const halt of [null, { sec: null }]) {
-        const sec = { kind, inline, park: kind === 'park' ? 3 : -1, place: -1 };
-        g.world.trip = () => ({ section: sec, stop: -1, post: -1 });
-        g.world.stopping = () => true;
-        g.halt = halt;
-        g.player.battery = 40;
-        const da = !!halt && !(kind === 'park' && !inline);
-        if (g.akku.stopOffer() !== da) falsch.push(`${kind}${inline ? ' (inline)' : ''}, Halt ${halt ? 'am Brunnen' : 'an Säule oder Bucht'}: Knopf ${da ? 'fehlt' : 'da'}`);
-      }
+      const sec = { kind, inline, park: kind === 'park' ? 3 : -1, place: -1 };
+      g.world.trip = () => ({ section: sec, stop: -1, post: -1 });
+      g.world.stopping = () => true;
+      g.player.battery = 40;
+      if (g.akku.stopOffer()) falsch.push(`${kind}${inline ? ' (inline)' : ''}, Halt an Säule oder Bucht: Knopf da`);
     }
   }
-  g.halt = null;
   g.world.stopping = stopping;
   g.world.trip = () => real;
   ok(!falsch.length, `Touch-Knopf „Ladestopp einplanen“ mit 40 % ohne Plan: ${falsch.join(', ')}`);
+}
+
+// Anders am Brunnen: Taste L und Touch planen die Säule hinter dem Platz ein. Der Wagen hält trotzdem am Brunnen.
+for (const [art, taste] of [['L', { ladestopp: true }], ['Touch', { aktion: 'ladestopp' }]]) {
+  const { amBrunnen } = await import('./lib/brunnenhalt.mjs');
+  const { game: g, trip, sec, schritt, p } = amBrunnen();
+  p.battery = 40;
+  ok(g.akku.stopOffer(), 'Am Brunnen fehlt mit 40 % der Knopf „Ladestopp einplanen“');
+  schritt(0, 0, taste);
+  ok(trip.post === sec.place && g.halt?.sec === sec && !g.akku.stopOffer(), `${art} am Brunnen plant die Säule im Ort nicht ein oder verliert den Halt`);
+  for (let i = 0; i < 60 && !g.tv; i++) schritt(0, 1);
+  ok(g.tv?.place === sec.place && trip.post === sec.place, `BrunnenTV oder Ladestopp nach ${art} am Brunnen verloren`);
+}
+
+// Ohne L: Die Warnung wartet während der Anfahrt und kommt nach dem Vorbeirollen mit Angebot und Chat.
+{
+  const { amBrunnen } = await import('./lib/brunnenhalt.mjs');
+  const { game: g, schritt, log, p, arrival } = amBrunnen();
+  p.battery = 22;
+  const { pass } = arrival.fenster(arrival.pending);
+  const warnungen = () => log.say.filter((x) => x.text.startsWith('Akku '));
+  const angebote = () => log.toast.filter((x) => x.key === 'ladestopp');
+  g.akku.meter.next = 0;
+  g.akku.journeyBattery();
+  ok(g.akku.stopOffer(), 'Am Brunnen fehlt bei 22 % der Knopf „Ladestopp einplanen“');
+  for (let i = 0; i < 150 && p.s <= pass; i++) schritt(0.25, 0);
+  ok(p.s > pass && !arrival.pending && !g.akku.warned && !warnungen().length && !angebote().length, 'Vor dem Vorbeifahren kam die Akkuwarnung oder das Angebot');
+  for (let i = 0; i < 90; i++) schritt(0.25, 0);
+  const satz = warnungen()[0];
+  ok(!g.halt && !g.tv && g.akku.stopOffer() && warnungen().length === 1 && satz.text.startsWith('Akku 22 Prozent') && !satz.at.stopping, `Nach dem Vorbeifahren fehlt OMIs Warnung oder der Knopf: ${satz?.text}`);
+  ok(satz && angebote().length === 1 && angebote()[0].t === satz.t && log.chat.some((x) => x.t === satz.t), 'Angebot und Chat kommen nicht mit OMIs Warnung nach dem Vorbeifahren');
 }
 
 // --- BrunnenTV hat Vorrang vor dem Angebot „Ladestopp einplanen“ ----------------------------------------------------
@@ -1700,7 +1726,6 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   const offers = () => sim.log.toast.filter((x) => x.key === 'ladestopp').length;
   const seen = () => [sim.log.say.length, offers(), sim.log.chat.length];
   for (const [what, set, unset] of [
-    ['Halt am Brunnen', () => (g.halt = { sec: null }), () => (g.halt = null)],
     ['Folge BrunnenTV', () => (g.tv = { n: 1 }), () => (g.tv = null)],
     ['Kaugummiautomat', () => (g.kaugummi.run = { n: 1 }), () => (g.kaugummi.run = null)],
   ]) {
@@ -1712,15 +1737,14 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     g.akku.meter.next = 0;
     g.akku.journeyBattery();
     // (was in der Lage verzögert kommt, läuft bis zum Ende, bevor „nichts“ gilt: OMI spricht nach Gong und Augenblick über
-    // game.later – ohne das prüfte der Halt am Brunnen nichts, Audit 10, Befund P1)
+    // game.later, Audit 10, Befund P1)
     g.t += 1;
     for (const q of g.queue.splice(0)) q.fn();
     const during = seen();
     ok(during.every((v, i) => v === before[i]) && !g.heldSay.length && !g.queue.length, `${what}: OMIs Akku-Warnung samt Angebot kam mitten hinein (Sätze, Angebote, Chat ${before} → ${during})`);
     // der Touch-Knopf „Ladestopp einplanen“ (stopOffer) nur, wo das Spiel die Taste L annimmt: im Halt am Brunnen ja
-    // (planStop), in der Folge und am Automaten nicht – dort gibt main.js dem Spiel STOP_CTL bzw. KG_CTL ohne L (Audit 11
-    // R8-C2: der Knopf stand die ganze Folge da, ein Tipp tat nichts)
-    ok(g.akku.stopOffer() === (what === 'Halt am Brunnen'), `${what}: Knopf „Ladestopp einplanen“ ${g.akku.stopOffer() ? 'zu sehen' : 'fehlt'} (Akku 22 %, kein Stopp geplant)`);
+    // (planStop), in der Folge und am Automaten nicht (Audit 11 R8-C2: der Knopf stand die ganze Folge da, ein Tipp tat nichts)
+    ok(!g.akku.stopOffer(), `${what}: Knopf „Ladestopp einplanen“ ${g.akku.stopOffer() ? 'zu sehen' : 'fehlt'} (Akku 22 %, kein Stopp geplant)`);
     unset();
     ok(g.akku.stopOffer(), `${what}: danach fehlt der Knopf „Ladestopp einplanen“ (Akku 22 %)`);
     g.akku.meter.next = 0;
