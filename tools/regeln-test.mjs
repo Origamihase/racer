@@ -161,7 +161,7 @@ const REGELN = [
     name: 'Das Lokal in Chicago heißt Ed Debbie’s',
     warum: 'Eigentümer 28.12.: „Den originalen Namen würde ich hier nicht verwenden. Nimm etwas, nah am Original, dass man leichter aussprechen kann.“',
     // (Bausteine und Dateien heißen weiter edDebevics, und die Quelle in der Wikipedia trägt ihren Namen)
-    muster: /Debevic(?![s%])|DEBEVIC/,
+    muster: /\bDebevics?\b/i,
   },
 ];
 
@@ -334,7 +334,7 @@ const FALSCHES_JAHR = [
   'Abo! Dortmund 2019: Mitten im Abo-Aufruf klingelt schon wieder das Telefon ☎️',
   'Großes Gebot! Ab 400 € hieß es 2017: „Ihr könnt mich auch … einfach willkürlich ins Ausland schicken“ 😂',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, ['„Schade, dass niemand gespendet hat – aber ihr müsst ja nicht spenden.“', 'Danke! „Oh, meine Mutter hat gespendet!“ 😳😂'], DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet'], ['Die Fletball-WM', 'Fahrt nach Bern zum Herofest', '„Der größte Button war 25%.“', 'mit dem 1000 Euro Mikrofon', '„1000 Euro-Mikrofon, das geht immer gut“', '„Keiner weiß, wer dahinter steckt“'], 'Passt im Kofferraum ein Riesen-Backgammon? Adam wollte’s als Sperrgepäck aufgeben 😂', ['Willkommen bei Ed Debevic’s!', 'DEBEVIC’S', 'The Legend of|Ed Debevic']];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, ['„Schade, dass niemand gespendet hat – aber ihr müsst ja nicht spenden.“', 'Danke! „Oh, meine Mutter hat gespendet!“ 😳😂'], DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet'], ['Die Fletball-WM', 'Fahrt nach Bern zum Herofest', '„Der größte Button war 25%.“', 'mit dem 1000 Euro Mikrofon', '„1000 Euro-Mikrofon, das geht immer gut“', '„Keiner weiß, wer dahinter steckt“'], 'Passt im Kofferraum ein Riesen-Backgammon? Adam wollte’s als Sperrgepäck aufgeben 😂', ['Willkommen bei Ed Debevic’s!', 'DEBEVIC’S', 'The Legend of|Ed Debevic', 'Parklücke bei Ed Debevics!', 'ed debevic’s']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

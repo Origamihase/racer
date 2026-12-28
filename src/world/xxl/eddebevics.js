@@ -91,7 +91,7 @@ function malen(ctx) {
     let y = 46 + zeile / 2;
     for (const c of s) {
       if (c === ' ') y -= zeile * 0.55;
-      // (das Auslassungszeichen steht neben dem C, nicht in einer eigenen Zeile)
+      // (das Auslassungszeichen steht neben dem E, nicht in einer eigenen Zeile)
       else if (c === '’') {
         ctx.fillText(c, w * 0.8, y - zeile + zeile * 0.12);
         y -= zeile;
