@@ -517,19 +517,18 @@ const ATLAS_ITEMS = [
   ['electro', 384, 64, S('Elektro Funkloch', '#3f6fa8', '#fdfbf5', 'plug')],
   ['pizza', 384, 64, S('Pizzeria Bella Navi', '#fff3d6', '#e5483a')],
   ['s:feuerwehr', 256, 64, S('FEUERWEHR', '#e5483a', '#fdfbf5')],
-  // kurze Schriftzüge für große Häuser
-  ['s:kaufhaus', 256, 64, S('KAUFHAUS', '#fdfbf5', '#e5483a')],
-  ['s:parkhaus', 256, 64, S('PARKHAUS', '#1f5fae', '#fdfbf5')],
-  ['s:messe', 256, 64, S('MESSE', '#fdfbf5', '#3f6fa8')],
-  ['s:ladepark', 256, 64, S('LADEPARK', '#2f8f4e', '#fdfbf5', 'plug')],
-  ['s:diner', 256, 64, S('DINER', '#e5483a', '#fdfbf5', 'star')],
-  ['s:pub', 256, 64, S('THE PUB', '#2f5f43', '#f0c04a')],
-  ['s:ramen', 256, 64, S('RAMEN', '#fdfbf5', '#e5483a')],
-  ['s:cafe', 256, 64, S('CAFÉ', '#fff3d6', '#8a5a3c', 'cup')],
 ];
-// Unterer Teil des Atlas (ab y = 768) von Hand gesetzt: drei Plakate, vier Fan-Schilder, dazwischen die Zeichen.
+// Unterer Teil des Atlas (ab y = 640) von Hand gesetzt: kurze Schriftzüge, drei Plakate, vier Fan-Schilder, dazwischen die
+// Zeichen.
 const SYMBOLS = ['white', 'bus', 'park', 'charge', 'mail', 'info', 'live', 'heart', 'euro', 'tram', 'taxi', 'glass', 'paper', 'ticket', 'open', '30', '50', 'phone', 'phoneRed'];
 const ATLAS_FIXED = [
+  // kurze Schriftzüge für große Häuser; rechts daneben (ab x = 768) liegt ein Fan-Schild (schilder.js PLAETZE)
+  ['s:kaufhaus', 0, 640, 256, 64, S('KAUFHAUS', '#fdfbf5', '#e5483a')],
+  ['s:parkhaus', 256, 640, 256, 64, S('PARKHAUS', '#1f5fae', '#fdfbf5')],
+  ['s:messe', 512, 640, 256, 64, S('MESSE', '#fdfbf5', '#3f6fa8')],
+  ['s:ladepark', 0, 704, 256, 64, S('LADEPARK', '#2f8f4e', '#fdfbf5', 'plug')],
+  ['s:ramen', 256, 704, 256, 64, S('RAMEN', '#fdfbf5', '#e5483a')],
+  ['s:cafe', 512, 704, 256, 64, S('CAFÉ', '#fff3d6', '#8a5a3c', 'cup')],
   ['p:fest', 0, 768, 128, 192, (c, x, y, w, h) => drawPoster(c, x, y, w, h, 'fest')],
   ['p:floh', 128, 768, 128, 192, (c, x, y, w, h) => drawPoster(c, x, y, w, h, 'floh')],
   ['p:live', 256, 768, 128, 192, (c, x, y, w, h) => drawPoster(c, x, y, w, h, 'live')],
@@ -613,6 +612,8 @@ const drawers = new Map();
   }
 }
 
+/** Alle Felder des Atlas: [Schlüssel, x, y, w, h] in Pixeln, samt dem Rand um jedes. */
+export const atlasFelder = () => [...cells].map(([key, c]) => [key, c.x - PAD, c.y - PAD, c.w + 2 * PAD, c.h + 2 * PAD]);
 /** UV-Rechteck [u0, v0, u1, v1] eines Atlas-Felds (v0 = Unterkante). */
 export function atlasUV(key) {
   const c = cells.get(key);
