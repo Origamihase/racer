@@ -84,6 +84,14 @@ export const LADEN_ORTE = {
   'SkylineTV-LIVE-Stadt': { laden: 'scambetrug', t: ['eine Scambetrugstüte'], erdacht: true },
 };
 
+/**
+ * Kein Laden, sondern ein ganzes Lokal an der Parklücke: Dort kauft niemand etwas über den Tresen, dort wird man besucht
+ * (data-eddebevics.js, game/eddebevics.js). „In Chicago muss der Parkplatz für Ed Debevic’s sein“ (der Eigentümer, 28.12.2026).
+ * In der Verteilung der Läden (ladenwahl.js) zählt der Ort weiter wie vorher, sonst wählten andere Orte neu.
+ */
+export const LOKALE = { edDebevics: { name: 'Ed Debevic’s' } };
+export const LOKAL_ORTE = { Chicago: 'edDebevics' };
+
 // Sätze, die Adam zu Mitleidskäufen gesagt hat und die in jeden Laden passen (GESCHAEFT, SCHLIMMER: data-weihnachtsmarkt.js)
 const SCHREIEN = 'Hier schreien einige Sachen wirklich nach ein paar Mitleidskäufen.'; // qB0bojQho3Y 10:31
 const UEBERLEGT = 'Ja, ich habe auch gerade überlegt, ob wir einen Mitleidskauf machen.'; // hhPOoKabqu0 24:54

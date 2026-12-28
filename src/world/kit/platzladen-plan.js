@@ -17,14 +17,24 @@ const DAVOR = { halb: 1.9, von: 1.4, bis: 5.4 };
 /** Steht am Platz des Ladens eine Laterne, rückt er weiter vom Gehweg weg, in diesen Schritten. */
 const RUECKT = 0.4;
 
+// Ed Debevic’s in Chicago (eddebevics.js) ist ein ganzes Lokal: Es hat eigene Maße (info.steht: breit, tief, rand – so weit
+// hinter dem Rand des Platzes beginnt es), sein Personal kommt aus world/xxl/eddebevics.js, und das Parkschild nennt es.
+const LOKALE = { edDebevics: { name: 'platzEdDebevics', schild: 'platzParkenEd' } };
+
+/** So viele Meter vor seiner Fensterfront steht nichts, auch nicht die Fangruppe (layout.js fanSpot). */
+const VOR_FENSTER = 4.5;
+
 /** Die Bausteine, nach deren Maßen planLaden fragt (weihnachtsmarkt-plan.js marktBausteine). */
-export const ladenBausteine = ({ laden, bau }) => [ladenBaustein(laden, bau), 'platzParken', ...WIRTE, ...KUNDEN, ...BUCHT_AUTOS];
+export const ladenBausteine = ({ laden, bau }) => {
+  const lokal = LOKALE[laden];
+  return lokal ? [lokal.name, lokal.schild, ...BUCHT_AUTOS] : [ladenBaustein(laden, bau), 'platzParken', ...WIRTE, ...KUNDEN, ...BUCHT_AUTOS];
+};
 
 /**
  * Stellt den Laden auf den Hauptplatz. markt: { laden (Art), bau (Bauweise), wand, dach (Farben des Orts), bucht ({ u0, u1,
  * rand, sicht }) }, h: siehe planMarkt.
- * Ergebnis: plan.markt = { laden, u0, u1, baum: null, huetten: [{ name, x, z, ry }], schild: null, boegen: [], bucht }, gebaut
- * wie das des Weihnachtsmarkts; ohne Platz bleibt huetten leer.
+ * Ergebnis: plan.markt = { laden, u0, u1, baum: null, huetten: [{ name, x, z, ry }], schild: null, boegen: [], bucht } (bei einem Lokal
+ * dazu fenster: die Fläche davor, in der niemand steht), gebaut wie das des Weihnachtsmarkts; ohne Platz bleibt huetten leer.
  */
 export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
   const { sq, rnd, add, sx, top, infoOf } = h;
@@ -33,18 +43,23 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
   const { istBaum, stelle } = platz;
   // Ein Brunnen, ein Wahrzeichen und eine Laterne bleiben, alles andere darf gehen
   const lose = (it) => it.fountain === undefined && !/^fountain/.test(it.name) && infoOf(it.name).kind !== 'landmark' && (istBaum(it) || !it.fp.thin);
-  const name = ladenBaustein(laden, bau);
-  const z = -(sq.u1 - TIEF / 2 - 0.25);
+  const lokal = LOKALE[laden];
+  const name = lokal?.name ?? ladenBaustein(laden, bau);
+  const { breit, tief, rand } = lokal ? infoOf(name).steht : { breit: BREIT, tief: TIEF, rand: 0.9 };
+  const z = -(sq.u1 - tief / 2 - 0.25);
   let haus = null;
-  for (let d = sq.d0 + 0.9 + BREIT / 2; !haus && d + BREIT / 2 <= sq.d1 - 0.2; d += RUECKT) {
+  for (let d = sq.d0 + rand + breit / 2; !haus && d + breit / 2 <= sq.d1 - 0.2; d += RUECKT) {
     const x = sx(1, d);
-    platz.weicht(x, z, BREIT, TIEF, lose);
-    haus = stelle(name, x, z, 0, { tint: wand, roof: dach });
+    platz.weicht(x, z, breit, tief, lose);
+    haus = stelle(name, x, z, 0, lokal ? {} : { tint: wand, roof: dach });
   }
   const huetten = [];
   const kleid = kleidung(infoOf, rnd);
-  if (haus) {
-    huetten.push({ name, x: haus.x, z: haus.z, ry: haus.ry });
+  if (haus) huetten.push({ name, x: haus.x, z: haus.z, ry: haus.ry });
+  // Vor den Fenstern bleibt frei: Man soll vom Wagen aus hineinsehen
+  const fenster = haus && lokal ? [haus.x - breit / 2, haus.x + breit / 2, haus.z + tief / 2, haus.z + tief / 2 + VOR_FENSTER] : null;
+  if (fenster) platz.weicht(haus.x, haus.z + (tief + VOR_FENSTER) / 2, breit, VOR_FENSTER, (it) => it !== haus && lose(it));
+  if (haus && !lokal) {
     const [vx, vz] = davor(haus, 0, (DAVOR.von + DAVOR.bis) / 2);
     // (sein eigener Tresen ragt in diese Fläche)
     platz.weicht(vx, vz, DAVOR.halb * 2, DAVOR.bis - DAVOR.von, (it) => it !== haus && lose(it));
@@ -64,8 +79,8 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
   }
   const unten = plan.items.filter((it) => platz.fest(it)).map(platz.huelle);
   plan.markt = {
-    laden, u0: sq.u0, u1: sq.u1, baum: null, huetten, schild: null, boegen: [],
-    bucht: buchtPlan(plan, bucht, { platz, h, schild: 'platzParken', kleid, unten, gehalten: h.vorbau ? [] : null }),
+    laden, u0: sq.u0, u1: sq.u1, baum: null, huetten, schild: null, boegen: [], ...(fenster ? { fenster } : {}),
+    bucht: buchtPlan(plan, bucht, { platz, h, schild: lokal?.schild ?? 'platzParken', kleid, unten, gehalten: h.vorbau ? [] : null }),
   };
   if (haus) sichtAufLaden(plan, haus, bucht, platz, h);
 }
