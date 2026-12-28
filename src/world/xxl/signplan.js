@@ -28,6 +28,7 @@ import { steleOf } from './charge.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf } from './kaugummi.js';
 import { bridgesOf, DECK } from './bridgeplan.js';
+import { landKnoten } from './landessprache.js';
 
 /**
  * Steht eine Tafel am Rand der Autobahn bei s auf einer Brücke (bridgeplan.js), stehen ihre Pfosten auf der Kappe
@@ -243,7 +244,7 @@ function sectionSigns0(trip, secs, sec, out, opts) {
   const fr = sec.frame;
   const push = (kind, s, x, side, texts, extra = {}) => {
     const deck = sec.kind === 'ab' && x >= AB_SIGN_X - 1e-6 ? onDeck(secs, s) : null;
-    out.push({ key: kind + '|' + (extra.keyPart ?? sec.id) + '|' + Math.round(s * 10), kind, s, x, side, frame: fr, texts, ...extra, ...(deck ? { deck } : {}) });
+    out.push({ key: kind + '|' + (extra.keyPart ?? sec.id) + '|' + Math.round(s * 10), kind, s, x, side, frame: fr, texts, land: landKnoten(sec, s), ...extra, ...(deck ? { deck } : {}) });
   };
   if (sec.kind === 'ab') {
     const f = sec.fork;

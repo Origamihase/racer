@@ -47,8 +47,10 @@ const { parkPlan, townPlan } = await import('../src/world/xxl/towns.js');
 const { COST, deRoad, deTo, deTowards, edges, nodes, places, townLen } = await import('../src/map/graph.js');
 const { PARKS } = await import('../src/map/parks.js');
 const { tafelBild } = await import('../src/world/xxl/signs.js');
-const { boardOf } = await import('../src/world/xxl/signplan.js');
+const { boardOf, sectionSigns } = await import('../src/world/xxl/signplan.js');
 const { spracheBei } = await import('../src/world/xxl/landessprache.js');
+const { XxlWorld } = await import('../src/world/xxl/world.js');
+const { Trip } = await import('../src/game/trip.js');
 const { AUTOMAT, KAMMER } = await import('../src/world/xxl/kaugummi.js');
 const { buildAutomat } = await import('../src/models/kaugummiautomat.js');
 const { MARKT_ORTE } = await import('../src/data-weihnachtsmarkt.js');
@@ -247,6 +249,33 @@ function liesBild(bild, lang, wo) {
   ok(auf('ort', 'Straßburg') === 'Strasbourg' && auf('ort', 'Krakau') === 'Kraków' && auf('ort', 'Köln') === 'Köln', 'Auf den Ortstafeln stehen die falschen Namen');
   // Südtirol: Brixen steht als Knoten auf der Karte
   ok(spracheBei({ node: nodes.find((n) => n.name === 'Brixen').i }) === 'de' && spracheBei({ node: nodes.find((n) => n.name === 'Verona').i }) === 'it', 'Brixen in Südtirol gilt nicht als deutschsprachig');
+
+  // Landesgrenze auf der Autobahn (Durchsicht von #600): Bis zur Grenze stehen die Tafeln und Brückenbanner in der Sprache des
+  // Lands davor, auch wenn sie zu einer Ausfahrt dahinter führen. Vor Saarbrücken stand schon in Frankreich „Ladepark“.
+  const texte = new Map();
+  let grenzen = 0;
+  for (const e of edges) for (const d of [0, 1]) {
+    const de = e.i * 2 + d;
+    if (e.kind !== 'ab' || nodes[deTo(de)].cc === nodes[deTo(de ^ 1)].cc) continue;
+    grenzen++;
+    const trip = new Trip({ rng: mulberry32(7) });
+    const sec = trip.addAb(trip.cur, de);
+    const davor = nodes[deTo(de ^ 1)];
+    const danach = nodes[deTo(de)];
+    const soll = (s) => spracheVon(s < sec.borderS ? davor : danach);
+    const wo = `${davor.name} → ${danach.name}`;
+    for (const s of [sec.s0, sec.borderS - 1, sec.borderS, sec.s1 - 1]) {
+      const ist = XxlWorld.prototype.schildSprache.call({ view: { secs: [sec] } }, s);
+      ok(ist === soll(s), `${wo}: Banner bei ${s - sec.s0} m auf ${ist}, die Grenze liegt bei ${sec.borderS - sec.s0} m`);
+    }
+    for (const t of sectionSigns(trip, trip.cur.sections, sec, [])) {
+      ok(spracheBei(t) === soll(t.s), `${wo}: Tafel „${t.kind}“ bei ${Math.round(t.s - sec.s0)} m auf ${spracheBei(t)}, die Grenze liegt bei ${sec.borderS - sec.s0} m`);
+      // („ende“ und „anfang“ stehen nur im Plan, signs.js baut sie nicht)
+      if (['vorweg', 'tafel', 'ladepark', 'ausfahrt'].includes(t.kind)) texte.set([davor.name, danach.name, t.kind].join(), tafel(t, wo).join(' '));
+    }
+  }
+  ok(grenzen > 80, `nur ${grenzen} Abschnitte mit Landesgrenze`);
+  ok(texte.get('Metz,Saarbrücken,ladepark')?.startsWith('Recharge'), `Vor Saarbrücken steht noch in Frankreich „${texte.get('Metz,Saarbrücken,ladepark')}“`);
 
   // Ladeparks und die Häfen, Bahnhöfe und Flughäfen der Überfahrten
   for (const k of PARKS) {

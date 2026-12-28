@@ -849,7 +849,7 @@ export class XxlWorld {
   /** Sprache der Schilder an der Autobahn der Ansicht bei s. */
   schildSprache(s) {
     const sec = this.view?.secs.find((c) => s >= c.s0 && s < c.s1);
-    return sec ? spracheBei(sec) : 'de';
+    return sec ? spracheBei(sec, s) : 'de';
   }
 
   /**

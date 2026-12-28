@@ -675,7 +675,7 @@ export class Bridges {
     if (b.name) {
       const L = b.sc - b.c0;
       signSpots(X, L).forEach(([x, z], i) => {
-        const m = inSprache(spracheBei(it.sec), () => textPanel(core, 'gewaesser:' + b.name, SIGN.w, SIGN.h, 512, (ctx, w, h) => drawWaterSign(ctx, w, h, gewaesser(b.name))));
+        const m = inSprache(spracheBei(it.sec, b.sc - z), () => textPanel(core, 'gewaesser:' + b.name, SIGN.w, SIGN.h, 512, (ctx, w, h) => drawWaterSign(ctx, w, h, gewaesser(b.name))));
         m.position.set(x, SIGN.y, z + (i ? -0.06 : 0.06));
         m.rotation.y = i ? Math.PI : 0;
         group.add(m);
