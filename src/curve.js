@@ -863,6 +863,10 @@ const MAUERN = [BACKSTEIN, BRUCHSTEIN, QUADER, BRUCHSTEIN + GROSS, QUADER + GROS
 export const STOFFDACH = 0.10;
 // Eine Kuppel bleibt an der Flanke frei und trägt auch oben weniger Schnee als ein Satteldach.
 export const KUPPEL = -STOFFDACH;
+// Beide bleiben im Sommer glatt. Der Hang taut wie die Wiese im Tal,
+// die geschnittene Hecke trägt Schnee auf der Oberseite.
+export const HANG = -0.03;
+export const HECKE = -0.04;
 const HART = 0.105;
 /**
  * Dachziegel und Backsteine, in Metern: breit, hoch (die sichtbare Höhe einer Reihe), jede zweite Reihe um einen halben
@@ -909,10 +913,10 @@ export const rundmauer = (r, art = BACKSTEIN) =>
 const ANGESTRAHLT = 400;
 /**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
- * (true: 1, organische Form; false: hart), in Hundertsteln, sonst FIGUR oder rundmauer(r, art) oder REETDACH oder KUPPEL; strahler: nachts angestrahlt.
+ * (true: 1, organische Form; false: hart), in Hundertsteln, sonst FIGUR oder rundmauer(r, art) oder ein negatives Materialkennzeichen; strahler: nachts angestrahlt.
  */
 export function formWert(h, grad, strahler = false) {
-  const n = grad === FIGUR ? 101 : Math.round((grad === REETDACH || grad === KUPPEL || grad > RUND ? grad : Math.min(Math.max(Number(grad) || 0, 0), 1)) * 100);
+  const n = grad === FIGUR ? 101 : Math.round((grad === REETDACH || grad === KUPPEL || grad === HANG || grad === HECKE || grad > RUND ? grad : Math.min(Math.max(Number(grad) || 0, 0), 1)) * 100);
   return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * (strahler ? n + ANGESTRAHLT : n);
 }
 const tausender = (v) => Math.floor((v + 500) / 1000);
@@ -920,7 +924,7 @@ const tausender = (v) => Math.floor((v + 500) / 1000);
 export const istAngestrahlt = (v) => tausender(v) > ANGESTRAHLT - 50;
 // (Hundertstel: erst die Weichheit, über RUND die runden Mauern)
 const hundertstel = (v) => (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v));
-/** Weichheit (0 … 1, bei FIGUR 1,01, bei REETDACH −0,02 und KUPPEL −0,10) eines Werts cwForm. Eine runde Mauer hat die ihrer Art (MAUERN), wie eine gerade. */
+/** Weichheit (0 … 1, bei FIGUR 1,01, negativ für REETDACH, KUPPEL, HANG und HECKE) eines Werts cwForm. Eine runde Mauer hat die ihrer Art (MAUERN), wie eine gerade. */
 export const weichheit = (v) => {
   const n = hundertstel(v);
   return n > 100 * RUND ? MAUERN[Math.floor((n - 100 * RUND - 0.5) / VIERTEL)] : n / 100;
@@ -1236,12 +1240,17 @@ const WEICH_FUSS = /* glsl */ `
   vec2 cwPlatzX = dFdx( cwPlatz );
   vec2 cwPlatzY = dFdy( cwPlatz );
   if ( vCw.x > 0.0 && vCw.x < ${f3(STOFFDACH - .005)} && ! cwRinde ) diffuseColor.rgb = cwSteine( diffuseColor.rgb, cwPlatz, sqrt( cwPlatzX * cwPlatzX + cwPlatzY * cwPlatzY ), step( cwA.z, cwA.x ) );
-  // Nur Dächer und echte Pflanzen. Eine grüne Jacke und die Bronze eines Standbilds sind kein Laub.
+  // Nur Dächer, Gelände und echte Pflanzen. Eine grüne Jacke und die Bronze eines Standbilds sind kein Laub.
   if (vCwSchnee > 0.0) {
     bool kuppel = abs(vCw.x - ${KUPPEL}) < .004;
     bool dach = kuppel || abs(vCw.x - ${DACH}) < .004 || abs(vCw.x - ${STOFFDACH}) < .004 || (cwRinde && vCw.x < 0.0);
     float ny = cwFlaeche.y / max(1e-12, length(cwFlaeche));
-    if (dach) {
+    if (abs(vCw.x - ${HANG}) < .004) {
+      // Bis an den Fuß dieselbe Decke wie in ground.js, ohne die Halme in der Ferne zu versenken.
+      diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss, cwSchneeflecken());
+    } else if (abs(vCw.x - ${HECKE}) < .004) {
+      diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss * (1. + maserung * .14), cwSchneeflecken() * smoothstep(.04, .48, ny));
+    } else if (dach) {
       // Die Wiese taut in Flecken ab, auf dem Dach würden dabei rote Inseln stehen bleiben.
       // Dünner Reif dämpft zuerst die Ziegelfarbe, damit das Dach nicht rosa wird.
       float decke = smoothstep(.32,.38,vCwSchnee+maserung*.04);
@@ -1253,8 +1262,8 @@ const WEICH_FUSS = /* glsl */ `
       bool nadeln = abs(vCw.x - ${NADEL}) < .004;
       bool wiese = abs(vCw.x - ${WIESE}) < .004;
       bool pflanze = blatt > .79 && vCw.x <= 1.0;
-      // Rasenkacheln haben eine ebene, grüne Fläche mit feiner Maserung.
-      bool rasen = cwRinde && ny > .97 && diffuseColor.g > 1.07 * max(diffuseColor.r, diffuseColor.b);
+      // Grüne Halme auch an der Böschung des Tunnelportals, nie auf der Unterseite.
+      bool rasen = cwRinde && ny > .08 && diffuseColor.g > 1.07 * max(diffuseColor.r, diffuseColor.b);
       if (nadeln || pflanze || wiese || rasen) {
         float decke = cwSchneeflecken();
         float oben = 1.;

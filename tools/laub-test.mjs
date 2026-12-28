@@ -15,7 +15,7 @@ import { installDom } from './lib/fakedom.mjs';
 import { rechner, GLSL } from './lib/glsl.mjs';
 
 installDom();
-const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE, REETDACH, DACH, WIESE, KUPPEL, STOFFDACH } = await import('../src/curve.js');
+const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE, REETDACH, DACH, WIESE, KUPPEL, STOFFDACH, HANG, HECKE } = await import('../src/curve.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { createStreetKit } = await import('../src/world/kit/street.js');
@@ -166,13 +166,37 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
     ok(y < 0.26 ? eis === frei : eis > frei && eis < wert(STOFFDACH, 1), 'Schnee auf der Kuppel bei Neigung ' + y);
   }
   // Im Sommer behält Reet die Halme. Eine grüne Metallfläche bleibt glatt.
-  for (const [art, vorher] of [[REETDACH, RINDE], [STOFFDACH, 0], [KUPPEL, 0]]) {
+  for (const [art, vorher] of [[REETDACH, RINDE], [STOFFDACH, 0], [KUPPEL, 0], [HANG, 0], [HECKE, 0]]) {
     const n = [0.6, 0.8, 0], o = { ton: [0.14, 0.27, 0.21] };
     const alt = punkt(vorher, n, o), neu = punkt(art, n, o);
     ok(alt.farbe.every((v, i) => v === neu.farbe[i]) && JSON.stringify(alt.orte) === JSON.stringify(neu.orte), 'Sommerbelag verändert');
   }
   const wiese = (g) => punkt(WIESE, [0, 1, 0], { schnee: 0.6, karte: [0.5, g, 0.5, 0.5] }).farbe[2];
   ok(wiese(0.08) > 1 && wiese(0.92) < 0.5, 'Auf dem Rasen fehlen die Schneeflecken');
+  for (const art of [HANG, HECKE]) {
+    ok(weichheit(formWert(3, art, true)) === art, 'Strahlerlicht ändert die Schneekennung');
+  }
+  // Schräge Portalböschung im Vergleich zu Stamm, Wand und Unterseite.
+  const hang = [0.8, 0.6, 0];
+  for (const [n, ton, liegt] of [[hang, LAUB_FARBE, true], [hang, RINDE_FARBE, false],
+    [[1, 0, 0], LAUB_FARBE, false], [[0, -1, 0], LAUB_FARBE, false]]) {
+    const soll = liegt ? weiss : punkt(RINDE, n, { ton }).farbe;
+    ok(punkt(RINDE, n, { ton, schnee: 1 }).farbe.every((v, i) => Math.abs(v - soll[i]) < 1e-6), 'Schnee am Tunnelportal oder Stamm');
+  }
+  // Bis ins Tal dieselben Flecken wie auf dem Feld, auch am steilen Hang.
+  for (const ort of [ORT, [45, 0, 0], [130, 0, 0]]) for (const wert of [0.08, 0.92]) {
+    const n = [0.96, 0.28, 0], karte = [0.5, wert, 0.5, 0.5];
+    const boden = punkt(HANG, n, { karte, ort }).farbe;
+    for (const schnee of [0.35, 0.6, 1]) {
+      const anteil = flecken({ vCwSchnee: schnee, vCwGerade: ort, uSchneeWeg: 0, uCloudTex: () => karte });
+      const ist = punkt(HANG, n, { schnee, karte, ort }).farbe;
+      ok(ist.every((v, i) => Math.abs(v - boden[i] - (weiss[i] - boden[i]) * anteil) < 1e-6), 'Am Hang taut die Decke anders als im Tal');
+    }
+  }
+  for (const n of [[0, 1, 0], [1, 0, 0], [0, -1, 0]]) {
+    const soll = n[1] > 0 ? weiss : punkt(HECKE, n).farbe;
+    ok(punkt(HECKE, n, { schnee: 1 }).farbe.every((v, i) => Math.abs(v - soll[i]) < 1e-6), 'Schnee auf der Hecke bei Neigung ' + n[1]);
+  }
   // Jede Fläche von Laub und Nadelbäumen liest die Karte an einem einzigen Ort, das Muster hängt nach unten und ist wenig gezogen
   const D = 1e-3;
   const zeile = [];

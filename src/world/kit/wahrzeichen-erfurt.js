@@ -1,5 +1,6 @@
 // Vom Domplatz aus steht links der hohe Chor auf den Kavaten, rechts
 // die geschlossene Turmfront von St. Severi. Ansichten in plan/ORTE.md.
+import { HANG } from '../../curve.js';
 import { arch } from './town.js';
 import { around, chamfer, loft, prism, spire } from './wahrzeichen-formen.js';
 
@@ -25,8 +26,8 @@ function fenster(b, x, y, w, h) {
 
 function berg(b) {
   const { F } = b;
-  loft(F, [[chamfer(132, 96, 10, 0, -50), 0], [chamfer(116, 78, 8, 0, -54), 16]], [0x82985a],
-    { g: [0.82, 1.02], capCol: 0xcfc1a6 });
+  b.organisch(() => loft(F, [[chamfer(132, 96, 10, 0, -50), 0], [chamfer(116, 78, 8, 0, -54), 16]], [0x82985a],
+    { g: [0.82, 1.02], capCol: 0xcfc1a6 }), HANG);
   // Die Bogenöffnungen haben eine echte Laibung. Der Hang läuft dahinter weiter.
   const loecher = [-43, -33, -23, -13].map((x) => arch(x, 7.8, 0.2, 13.4, b.lod ? 6 : 12));
   F.extrude([[-49, 0], [-7, 0], [-7, 16], [-49, 16]], -15.3, -2.3, stein, { holes: loecher, ...wand });

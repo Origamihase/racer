@@ -7,7 +7,7 @@ import { bewalde, gelaende, linien, rausch } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
 import { TAU, ss, querschnitt } from './wahrzeichen-formen.js';
-import { NADEL } from '../../curve.js';
+import { NADEL, HANG, HECKE } from '../../curve.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer), gibt die Helfer zurück, die spätere Teile brauchen. */
 export function registerWienRomAmerika(T) {
@@ -234,7 +234,7 @@ export function registerWienRomAmerika(T) {
     // Pinien und Rasen vorn
     if (near) for (const [x, z] of [[-58, -4], [-46, -6], [52, -5], [60, -10]]) {
       F.cyl(x, 0, z, 0.35, 0.25, 7, PAL.trunk, { seg: 5, top: false });
-      F.ball(x, 7.8, z, 3.4, C.pine, { sy: 0.45, ws: 9, hs: 4 });
+      b.organisch(() => F.ball(x, 7.8, z, 3.4, C.pine, { sy: 0.45, ws: 9, hs: 4 }), HECKE);
     }
     return { w: 132, d: 108, h: 33 };
   });
@@ -401,7 +401,10 @@ export function registerWienRomAmerika(T) {
     F.box(0, 0, -150, 300, 1.2, 120, C.granite, { g: [0.85, 1] });
     const ix = -90;
     const iz = -38;
-    F.lathe(ix, 0, iz, [[22, 0], [21, 1.4], [19, 1.8]], C.lawn, { seg: near ? 24 : 12 });
+    // Nur die Böschung ist glatt. Auf dem Plateau bleiben die Grashalme.
+    const seg = near ? 24 : 12;
+    b.organisch(() => F.lathe(ix, 0, iz, [[22, 0], [21, 1.4], [19, 1.8]], C.lawn, { seg, top: false }), HANG);
+    F.lathe(ix, 0, iz, [[19, 1.8]], C.lawn, { seg });
     const star = [];
     for (let i = 0; i < 22; i++) {
       const a = (i / 22) * TAU;
