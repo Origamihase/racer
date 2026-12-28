@@ -18,6 +18,8 @@
 
 Alle sechs absichtlich eingesetzten Fehler fielen erst mit der Korrektur auf. Darunter waren ein gesperrter Rückwärtsgang auf der Anfahrt und eine wirkungslose Ladetaste am Brunnen. Ohne Eingriff waren alle zehn Prüfstände und die Rüttel-Probe mit 1, 2, 3 und 9.356 weiteren Läufen grün. Die Fahrt vor Hanau ist für diese Prüfung abgekürzt.
 
+Beim [Entwurf zu Hanau](https://github.com/Origamihase/racer/pull/566#issuecomment-8144676235) fiel mit Verschiebung 8 der Regenwunsch durch, ebenso auf `9bae117c`. Der fünfte Schauer kam beim Laden von selbst. Als der Wunsch bestätigt wurde, verlangte der Prüfstand Platz für einen weiteren. Jetzt zählt der beobachtete Beginn nach dem Wunsch bis zur Antwort. Blieb es trocken, braucht es weiter einen freien Platz und Regen binnen 20 Sekunden. Mit 8 bestehen alle 9.742 Prüfungen. Die Gegenproben mit verspätetem oder fehlendem Regen, falscher Absage und sechstem Schauer schlagen an. Das Spiel blieb dabei unverändert.
+
 ### Ausnahmen in den Prüfständen
 
 [Sechs offene Listen aus Lauf 17](https://github.com/Origamihase/racer/issues/305#issuecomment-8060996645) zu [#541](https://github.com/Origamihase/racer/issues/541). Der Dauerlauf ließ jede wachsende Liste unter den Stammzuschauern durch. Das Fahrtenbuch und die Zuschauer des Abspanns suchte er noch unter alten Namen. Nun gibt es nur zwölf einzelne, wirklich gelesene Pfade. Die sechs Vorräte zu den Spendenbeträgen haben zusammen 54 Sätze. Die Tabelle dafür kann die Grenze von 400 im Spiel gar nicht erreichen. Eine eingesetzte Liste mit 1.200 Einträgen fällt jetzt auch dort auf. Ziel, Ladepark und Abstecher zur Säule kommen auch in einem kurzen Lauf vor der Schlussprüfung dran.
