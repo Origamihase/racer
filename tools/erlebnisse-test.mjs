@@ -203,7 +203,8 @@ for (const [wer, s] of dauern) ok(s > 35 && s < (/geschätzte/.test(wer) ? 95 : 
 // --- 3. Bild ---------------------------------------------------------------------------------------------------------
 /**
  * Was die Prüfung von einer Szene wissen muss: festes(plan) – was im Weg stehen kann, als [Baustein, Matrix], koepfe(ort) – je Stimme
- * der Kopf (Gruppe und Punkt darin), dinge(suche) – je tut, was dabei zu sehen sein muss, dazu(ort, adam, tut, was) – was nur hier gilt.
+ * der Kopf (Gruppe und Punkt darin), dinge(suche) – je tut, was dabei zu sehen sein muss, dazu(ort, adam, tut, was) – was nur hier gilt (immer: dasselbe
+ * in jedem Zwanzigstel einer Sekunde).
  */
 const BILD = {
   kinderauto: {
@@ -222,6 +223,7 @@ const BILD = {
     koepfe: (ort) => ({ mitarbeiterin: [ort.sie.fig, 1.45] }),
     dinge: (suche) => ({ karte: suche('LIVE-Kreditkarte'), empoert: suche('Zerknülltes Papier') }),
     dazu: folieDicht,
+    immer: strahlenEnden,
     bleibt: ['mitarbeiterin'],
   },
   kasse2: {
@@ -329,20 +331,11 @@ function folieDicht(ort, adam, tut, was) {
     }
     return p.y - wie(...h);
   };
-  const kraeftig = boegen.some((o) => o.children.some((w) => w.name === 'Wasser stark' && w.visible));
-  let enden = 0;
-  let [drunter, drueber] = [9, -9];
   const tropfen = { alle: 0, tief: 0 };
   for (const bogen of boegen) {
     for (const w of bogen.children.filter((o) => /^Wasser/.test(o.name) && o.visible)) {
       for (const o of w.children) {
-        if (o.name === 'Strahl') {
-          enden++;
-          p.set(0, 0, 0);
-          drunter = Math.min(drunter, ueber(o, Math.min));
-          p.set(0, 0, 0);
-          drueber = Math.max(drueber, ueber(o, Math.max));
-        } else if (o.name === 'Spritzer') {
+        if (o.name === 'Spritzer') {
           o.traverse((q) => {
             const { position, aFlow, uv } = q.geometry?.attributes ?? {};
             for (let i = 0; i < (position?.count ?? 0); i += 6) {
@@ -359,9 +352,44 @@ function folieDicht(ort, adam, tut, was) {
       }
     }
   }
-  ok(enden >= (kraeftig ? 14 : 4) && drunter > -0.004 && drueber < 0.02, `${was}: ${enden} Strahlen enden ${(-drunter * 100).toFixed(1)} cm unter bis ${(drueber * 100).toFixed(1)} cm über der Folie`);
+  strahlenEnden(ort, was);
   // (fliegt einer gegen den Buckel daneben, ist er dahinter nicht zu sehen: Das darf nur selten sein)
   ok(tropfen.alle > 0 && tropfen.tief < tropfen.alle * 0.12, `${was}: ${tropfen.tief} von ${tropfen.alle} Tropfen fliegen unter die Folie`);
+}
+/**
+ * Jeder einzelne Strahl endet auf der Folie, höchstens 1 mm darunter und 3 mm darüber, gemessen am Dreieck, das man dort sieht. (28.12.2026:
+ * Bei voller Stärke waren es zwei je Düse, gemessen wurde dazwischen, und die äußersten Düsen steckten selbst in der Folie.)
+ */
+function strahlenEnden(ort, was) {
+  const folie = ort.group.getObjectByName('Folie');
+  const { array } = folie.geometry.attributes.position;
+  const ecken = folie.geometry.index.array;
+  const wasser = ort.group.children.flatMap((g) => g.children).filter((o) => o.name === 'Düsen' && o.visible).flatMap((o) => o.children.filter((w) => /^Wasser/.test(w.name) && w.visible));
+  if (!wasser.length) return;
+  const p = new THREE.Vector3();
+  let [drunter, drueber] = [9, -9];
+  for (const w of wasser) {
+    const strahlen = w.children.filter((o) => o.name === 'Strahl');
+    ok(strahlen.length === (w.name === 'Wasser stark' ? 14 : 4), `${was}: ${strahlen.length} Strahlen am Bogen`);
+    for (const s of strahlen) {
+      folie.worldToLocal(s.localToWorld(p.set(0, 0, 0)));
+      let hoch = -9;
+      for (let i = 0; i < ecken.length; i += 3) {
+        const a = ecken[i] * 3;
+        if (Math.abs(array[a] - p.x) > 0.2 || Math.abs(array[a + 2] - p.z) > 0.2) continue;
+        const [b, c] = [ecken[i + 1] * 3, ecken[i + 2] * 3];
+        const [ax, az, bx, bz, cx, cz] = [array[a], array[a + 2], array[b], array[b + 2], array[c], array[c + 2]];
+        const n = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+        if (!n) continue;
+        const u = ((bz - cz) * (p.x - cx) + (cx - bx) * (p.z - cz)) / n;
+        const v = ((cz - az) * (p.x - cx) + (ax - cx) * (p.z - cz)) / n;
+        if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) hoch = Math.max(hoch, u * array[a + 1] + v * array[b + 1] + (1 - u - v) * array[c + 1]);
+      }
+      drunter = Math.min(drunter, p.y - hoch);
+      drueber = Math.max(drueber, p.y - hoch);
+    }
+  }
+  ok(drunter > -0.001 && drueber < 0.003, `${was}: Strahlen enden ${(-drunter * 100).toFixed(1)} cm unter bis ${(drueber * 100).toFixed(1)} cm über der Folie`);
 }
 /**
  * An der Kasse liegt alles, wie es liegen kann: Keine Ware steckt im Tresen, in der Kasse oder in einer anderen, sobald sie zur Ruhe
@@ -610,6 +638,10 @@ for (const [key, E] of NEUE) {
         Object.assign(window, { innerWidth: 1920, innerHeight: 1080 });
         m.camera.aspect = 16 / 9;
         mkPlace(0.05);
+        if (B0.immer && erzaehlt) {
+          ort.group.updateMatrixWorld(true);
+          B0.immer(ort, `${key}, Besuch ${lauf + 1}, „${R.schritt.t ?? R.schritt.tut}“ nach ${seit.toFixed(2)} s`);
+        }
         continue;
       }
       geschaut = wann;
