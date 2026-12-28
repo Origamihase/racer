@@ -576,12 +576,14 @@ const KAEUFE = new RegExp(`([${BUCHSTABE}]{2,})([kl])(äufe)(?![${BUCHSTABE}])`,
 // Namen aus dem Chat, die mehrere Wörter ohne Abstand schreiben (data-nicks.js): „TanteKrümel“ buchstabiert eine Stimme zur
 // Hälfte, und aus „xX_Blinker_Xx“ macht sie „zwanzig Blinker zwanzig“, eine römische Zahl. („kWh“ bleibt ganz, „TV“ am Ende
 // und „YouTube“ auch: Die liest sie richtig. Die Unterstriche hat aussprache schon ersetzt)
-const SCHNOERKEL = new RegExp(`(^|[^${BUCHSTABE}])(?:xX ([${BUCHSTABE} ]+) Xx|x([A-ZÄÖÜ][a-zäöüß]+)x)(?![${BUCHSTABE}])`, 'g');
+const SCHNOERKEL = new RegExp(`(^|[^${BUCHSTABE}])(?:xX ([${BUCHSTABE} ]+?) Xx|x([A-ZÄÖÜ][a-zäöüß]+)x)(?![${BUCHSTABE}])`, 'g');
 const NAHT = new RegExp(`([${BUCHSTABE}][a-zäöüß])(?!Tube)(?=[A-ZÄÖÜ](?:[a-zäöüß][${BUCHSTABE}]|(?![${BUCHSTABE}])))`, 'g');
 const WORT = new RegExp(`[${BUCHSTABE}]+`, 'g');
 const abstand = (wort) => (LAUTSCHRIFT[wort.toLowerCase()] ? wort : (NICK_NAHT.get(wort) ?? wort).replace(NAHT, '$1 '));
-// Ein Jahr mitten im Satz: „wurde 1776 vollendet“ liest sie als „eintausendsiebenhundertsechsundsiebzig“, erst ab 1900 stimmt es
-const JAHR = new RegExp(`(^|[^${BUCHSTABE}\\d.,:/_-])(1[1-8]\\d\\d)(?!\\d|[.,:/]\\d)`, 'g');
+// Ein Jahr mitten im Satz: „wurde 1776 vollendet“ liest sie als „eintausendsiebenhundertsechsundsiebzig“, erst ab 1900 stimmt
+// es. (Mit einem Punkt dahinter ist es hier immer eine Ordnungszahl, „unser 1103. Stream“: Am Ende eines Satzes hat
+// zahlAmSatzende schon ein Wort daraus gemacht)
+const JAHR = new RegExp(`(^|[^${BUCHSTABE}\\d.,:/_-])(1[1-8]\\d\\d)(?![.\\d]|[,:/]\\d)`, 'g');
 
 /**
  * Der Satz, wie eine Stimme ihn lesen soll. Gemeint sind ganze Wörter, groß oder klein, auch in Wörtern mit Bindestrich
