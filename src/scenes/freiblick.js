@@ -25,6 +25,8 @@ export function insMittelfeld(fov, quer) {
 
 /** Ist das freie Feld neben der Tafel niedriger als das (Bildpunkte), passt auch von weitem kein Kopf hinein: Die Kamera bleibt nah. */
 export const ZU_NIEDRIG = 30;
+// Im geteilten Fenster kann die Rechnung direkt bis ans Info-Feld reichen. Für Abstand und Bildwinkel
+// trotzdem mit mindestens 48 Pixeln rechnen, sonst steht die Kamera bis zu unendlich weit weg.
 const NIEDRIGSTES = 48;
 /**
  * Vor insFreie und setFov: Auf einem Handy mit 390 × 844 Punkten sind beim größten Bildwinkel (78°, main/kameras.js) 41° quer zu sehen.
@@ -34,7 +36,7 @@ const NIEDRIGSTES = 48;
  */
 export function gehZurueck(F, fov, quer, d, halb = 0) {
   const H = window.innerHeight;
-  const breit = (Math.tan(Math.min(quer, 41) / 2 / RAD2DEG) * H) / (F.right - F.left);
+  const breit = (Math.tan(Math.min(quer, 41) / 2 / RAD2DEG) * H) / Math.max(NIEDRIGSTES, F.right - F.left);
   const hoehe = F.bottom - F.top;
   const hoch = (((halb * THREE.MathUtils.smoothstep(hoehe, ZU_NIEDRIG, NIEDRIGSTES)) / d) * H) / Math.max(NIEDRIGSTES, hoehe);
   const weit = Math.max(breit, hoch) / Math.tan(39 / RAD2DEG);
@@ -77,7 +79,7 @@ export function insFreie(fov, quer, tiefe = null, breit = 0) {
     // Geht sie noch weiter zurück, ragt in Innsbruck ein Teil der Hütte vor die Lose.
     camera.translateZ(Math.min(0.28, zurueck));
   }
-  m.setFov(fov, 2 * RAD2DEG * Math.atan((Math.tan(quer / 2 / RAD2DEG) * W) / (F.right - F.left)));
+  m.setFov(fov, 2 * RAD2DEG * Math.atan((Math.tan(quer / 2 / RAD2DEG) * W) / Math.max(NIEDRIGSTES, F.right - F.left)));
   // Bildpunkte je Tangens-Einheit
   const S = H / 2 / Math.tan(camera.fov / 2 / RAD2DEG);
   camera.rotateY(Math.atan(((F.left + F.right - W) / 2) / S));

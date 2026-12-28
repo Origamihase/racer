@@ -29,6 +29,7 @@ import { cityKit, naviLayout } from './world/xxl/towns.js';
 import { PopStand, POP_STAND } from './world/xxl/popstand.js';
 import { BUCHT } from './world/xxl/charge.js';
 import { Traffic } from './world/traffic.js';
+import { fremdeFolien } from './models/aufschriften.js';
 import { prewarmVehicles, setVehicleGround } from './models/vehicles.js';
 import { buildTesla } from './models/tesla.js';
 import { Cockpit } from './cockpit/cockpit.js';
@@ -574,6 +575,7 @@ function setSpiegel(on) {
   sky.mirror = on;
   schriftSpiegeln(on);
   cityKit().core.blaetter.hochladen();
+  fremdeFolien().hochladen();
 }
 function spiegelTick() {
   const tr = xxl.trip;

@@ -6,12 +6,12 @@ import * as THREE from 'three';
 import { STREET } from '../kit/layout.js';
 import { Bau, PAL, compose, mix } from '../kit/citycore.js';
 import { BAUM, CAFE, CAFE_FARBEN as C, KISSEN, REGALE, REGAL_Z, STUEHLE, THEKE, TISCH } from '../kit/katzencafe.js';
-import { baueKatze } from '../kit/katze.js';
+import { KATZENAUGEN, katzeRaten } from '../kit/katze.js';
 import { einzelnerRaten } from '../kit/leben.js';
 import { kleide } from '../kit/garderobe.js';
 import { koerper } from '../kit/figur.js';
 import * as HA from '../kit/haltung.js';
-import { clamp, ohneWurf, smoothstep } from '../../util.js';
+import { clamp, inHuelle, ohneWurf, smoothstep } from '../../util.js';
 
 /**
  * Sechs Katzen, wie im Video (1:50). Dort haben sie Namen, hier nicht, und ihre Farben sind ausgedacht. Die rote legt sich Mini Adam auf
@@ -20,11 +20,12 @@ import { clamp, ohneWurf, smoothstep } from '../../util.js';
 const FARBEN = {
   rot: { fell: mix(PAL.orange, PAL.chalk, 0.18), streif: mix(PAL.orange, PAL.brick, 0.6), hell: PAL.chalk, auge: PAL.crown[3] },
   grau: { fell: mix(PAL.steel, PAL.darkMetal, 0.45), streif: PAL.darkMetal, hell: PAL.frame, auge: PAL.brass },
-  schwarz: { fell: mix(PAL.ink, PAL.darkMetal, 0.35), dunkel: true, auge: PAL.signYellow },
+  schwarz: { fell: mix(PAL.ink, PAL.darkMetal, 0.35), auge: PAL.signYellow, faden: mix(PAL.steel, PAL.darkMetal, 0.4), backen: 0.25 },
   creme: { fell: PAL.wall[6], spitze: PAL.timber, auge: PAL.skyTop },
   bunt: {
-    fell: PAL.frame, hell: PAL.frame, spitze: PAL.orange, auge: PAL.crown[3],
-    fleck: (t, a) => (Math.abs(a) > 1.7 ? null : Math.sin(t * 13 + a * 1.3) > 0.45 ? PAL.orange : Math.sin(t * 9 - a * 1.7 + 2) > 0.62 ? PAL.walnut : null),
+    fell: PAL.frame, hell: PAL.frame, spitze: PAL.orange, ohren: [PAL.orange, PAL.walnut], auge: PAL.crown[3],
+    flecken: [[-0.3, -0.75, 0.42, 0.75, PAL.orange], [0.42, 0.7, 0.36, 0.7, PAL.walnut], [-0.72, 0.85, 0.24, 0.5, PAL.orange]],
+    kopfflecken: [[0.62, 0.42, 0.44, 0.56, PAL.orange], [-0.78, 0.72, 0.36, 0.36, PAL.walnut]],
   },
   tiger: { fell: mix(PAL.wood, PAL.stone, 0.4), streif: PAL.timber, hell: PAL.birch, auge: PAL.crown[3] },
 };
@@ -38,7 +39,7 @@ export const PLATZ = {
   stuhl2: [S1.x, S1.y, S1.z, 1.0, 'sitzt'],
   tisch: [TISCH.x + 0.25, TISCH.y, TISCH.z + 0.02, -1.9, 'sitzt'],
   tischAb: [TISCH.x + 0.25, TISCH.y, TISCH.z + 0.02, 1.0, 'sitzt'],
-  tischLiegt: [TISCH.x + 0.13, TISCH.y, TISCH.z + 0.08, -0.45, 'liegt'],
+  tischLiegt: [TISCH.x + 0.16, TISCH.y, TISCH.z - 0.02, -0.45, 'liegt'],
   tischLinks: [TISCH.x - 0.27, TISCH.y, TISCH.z + 0.03, 1.5, 'sitzt'],
   regal0: regal(0, 0.04, 0.75, 'liegt'),
   regal1: regal(1, 0.02, 0.15, 'sitzt'),
@@ -64,7 +65,7 @@ export const WIRT_VORN = { x: 0.2, z: 1.06, ry: -1.32 };
 export const DOSE = [TISCH.x - 0.12, TISCH.y, TISCH.z - 0.17];
 export const TASSE = [TISCH.x - 0.02, TISCH.y, TISCH.z - 0.2];
 export const TELLER = [TISCH.x - 0.24, TISCH.y, TISCH.z + 0.1];
-export const GURKE = [TISCH.x + 0.02, TISCH.y, TISCH.z + 0.24];
+export const GURKE = [TISCH.x, TISCH.y, TISCH.z + 0.315];
 
 const SACHEN = {
   // Leckerlidose: ein Fisch darauf
@@ -157,10 +158,7 @@ export function* katzencafeRaten(kit, haus) {
   Object.assign(look.farben, { oben: PAL.chalk, zweit: PAL.chalk, schuerze: C.petrol, hose: PAL.darkMetal });
   const fig = yield* einzelnerRaten(core, look);
   const katzen = {};
-  for (const name of KATZEN) {
-    katzen[name] = ohneWurf(() => baueKatze(core, FARBEN[name], 'Katze ' + name));
-    yield;
-  }
+  for (const name of KATZEN) katzen[name] = yield* inHuelle(ohneWurf, katzeRaten(core, FARBEN[name], 'Katze ' + name));
   return ohneWurf(() => bauen(core, haus, look, fig, katzen));
 }
 
@@ -217,7 +215,7 @@ function bauen(core, haus, look, fig, katzen) {
     teller.position.set(...TELLER);
     teller.rotation.y = 0.9;
     gurke.position.set(...GURKE);
-    gurke.rotation.y = 0.35;
+    gurke.rotation.y = 0.12;
     wirt.wo(WIRT);
     wirt.spiele(null);
   };
@@ -232,11 +230,10 @@ function bauen(core, haus, look, fig, katzen) {
     let schau = [0.35 * Math.sin(t * 0.33 + i * 1.7), 0.05];
     if (ziel) {
       V.set(...ziel).sub(k.root.position);
-      const wie = { steht: 0.32, sitzt: 0.42, liegt: 0.22 }[k.wie];
       const weit = Math.hypot(V.x, V.z);
       let quer = Math.atan2(V.x, V.z) - k.root.rotation.y;
       quer = Math.atan2(Math.sin(quer), Math.cos(quer));
-      schau = [quer, Math.atan2(V.y - wie, Math.max(0.15, weit))];
+      schau = [quer, Math.atan2(V.y - KATZENAUGEN[k.wie], Math.max(0.15, weit))];
     }
     k.stelle({ schau, zu: blinzelt, schwanz: Math.sin(t * 1.3 + i * 1.9) * smoothstep(0.1, 0.9, Math.sin(t * 0.37 + i)), atmet: Math.sin(t * 2.4 + i), ...o });
   };

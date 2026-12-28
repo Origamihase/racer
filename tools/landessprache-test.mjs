@@ -10,7 +10,9 @@
 //      braucht seine Übersetzung. In Deutschland ändert sich nichts.
 //   4. Straße: Ortstafeln, Vorwegweiser, Entfernungen, Ausfahrten und Ladesäulen, Ladeparks und Überfahrten, Kaugummiautomaten,
 //      Banner und Schilder an Brücken ebenso.
-//   5. Ruckeln: Ein Blatt entsteht beim Laden und wird in kleinen Teilen beschrieben. Unterwegs entsteht keine neue Leinwand.
+//   5. Verkehr: Jeder Wagen, der dazukommt, ist in der Sprache des Lands beschriftet, in dem er steht: vor und hinter jeder Grenze,
+//      von hinten, voraus und auf der Gegenfahrbahn. Wer schon fährt, behält seine Aufschrift.
+//   6. Ruckeln: Ein Blatt entsteht beim Laden und wird in kleinen Teilen beschrieben. Unterwegs entsteht keine neue Leinwand.
 import { messleinwand, schriftpruefer } from './lib/messleinwand.mjs';
 import { mulberry32 } from '../src/util.js';
 
@@ -33,7 +35,7 @@ globalThis.document = {
 const saat = mulberry32(2812);
 Math.random = () => saat();
 
-const { BANNER, FANSCHILDER, FILME, LAEDEN, PLAKATE } = await import('../src/data-aufschriften.js');
+const { BANNER, FANSCHILDER, FILME, LAEDEN, PLAKATE, SPEDITIONEN } = await import('../src/data-aufschriften.js');
 const { TEXTE } = await import('../src/aufschriften/texte.js');
 const { GEWAESSER } = await import('../src/aufschriften/strasse.js');
 const { WOERTER, centWort, eintragWort, gewaesser, inSprache, spracheVon, uebersetzt } = await import('../src/aufschriften/sprachen.js');
@@ -42,7 +44,9 @@ const { schriftSpiegeln } = await import('../src/schrift.js');
 const { atlasFelder, cityCore } = await import('../src/world/kit/citycore.js');
 const { LETTERN } = await import('../src/world/kit/ladenlettern.js');
 const { ladenWunsch } = await import('../src/world/kit/ladenwahl.js');
+const { folien, fremdeFolien } = await import('../src/models/aufschriften.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { SAUF } = await import('../src/world/kit/sauf.js');
 const { parkPlan, townPlan } = await import('../src/world/xxl/towns.js');
 const { COST, deRoad, deTo, deTowards, edges, nodes, places, townLen } = await import('../src/map/graph.js');
 const { PARKS } = await import('../src/map/parks.js');
@@ -50,6 +54,12 @@ const { tafelBild } = await import('../src/world/xxl/signs.js');
 const { boardOf, sectionSigns } = await import('../src/world/xxl/signplan.js');
 const { spracheBei } = await import('../src/world/xxl/landessprache.js');
 const { XxlWorld } = await import('../src/world/xxl/world.js');
+const { WagenSprache } = await import('../src/world/xxl/wagensprache.js');
+const { Raten } = await import('../src/world/xxl/raten.js');
+const { planenZeichnen } = await import('../src/models/vehicles.js');
+const { Traffic } = await import('../src/world/traffic.js');
+const { Gegenverkehr } = await import('../src/world/xxl/gegenverkehr.js');
+const { zufallKeim } = await import('../src/zufall.js');
 const { Trip } = await import('../src/game/trip.js');
 const { AUTOMAT, KAMMER } = await import('../src/world/xxl/kaugummi.js');
 const { buildAutomat } = await import('../src/models/kaugummiautomat.js');
@@ -76,7 +86,7 @@ const EINTRAEGE = { laden: LAEDEN, film: FILME, plakat: PLAKATE, fan: FANSCHILDE
     for (const [l, u] of Object.entries(s)) ok(u.split('|').length <= Math.max(2, t.split('|').length), `„${t}“ auf ${l}: ${u.split('|').length} Zeilen`);
   }
   // Umlaute und ß sind im Englischen und Französischen ein vergessenes Wort (Namen aus dem Archiv bleiben)
-  const NAMEN = /BrunnenTV|Walte|Siegen|döner/i;
+  const NAMEN = /BrunnenTV|Walte|Siegen|döner|Schönnbrun/i;
   for (const [t, s] of Object.entries(WOERTER)) for (const l of ['en', 'fr']) if (s[l] && !NAMEN.test(s[l])) ok(!/[äöüßÄÖÜ]/.test(s[l]), `„${t}“ auf ${l}: „${s[l]}“`);
   for (const p of FREMD) ok(SPRACHEN.includes(spracheVon(p)), `${p.key}: Sprache ${spracheVon(p)}`);
   ok(spracheVon({ cc: 'BE', name: 'Antwerpen' }) === 'nl' && spracheVon({ cc: 'BE', key: 'Brüssel' }) === 'fr', 'In Flandern gilt nicht Niederländisch');
@@ -94,6 +104,8 @@ function darf(lang) {
       .concat(edges.filter((e) => COST.transit[e.kind]).flatMap((e) => [e.a, e.b].map((n) => `${deRoad(e.i * 2).label} nach ${nodes[n].name}`)));
     const alle = [...Object.keys(WOERTER), ...namen].map((t) => uebersetzt(t, lang));
     for (const [, n] of Object.entries(KAMMER)) alle.push(inSprache(lang, () => centWort(Math.round(n.preis * 100))));
+    // („SAUF BUS“ steht nur in Frankreich: tools/sauf-test.mjs)
+    if (lang === 'fr') alle.push(...Object.values(SAUF.zeilen).flat());
     erlaubt.set(lang, [...alle, ...UEBERALL].join('\n').replaceAll('|', ' ').replaceAll('\u00a0', ' ').toLowerCase());
   }
   return erlaubt.get(lang);
@@ -156,17 +168,20 @@ const stadt = createCityKit(W);
 function bilderAn(obj) {
   const da = new Set();
   obj.traverse((o) => {
-    // (die Aufschriften der Lieferwagen fahren mit dem Wagen durch alle Länder und bleiben deutsch: models/aufschriften.js)
-    for (const m of [].concat(o.material ?? [])) if (m?.map?.image?.texte && !(m.map.image.width === 2048 && m.map.image.height < 2048)) da.add(m.map.image);
+    for (const m of [].concat(o.material ?? [])) if (m?.map?.image?.texte) da.add(m.map.image);
   });
   return da;
 }
 const gelesen = new Set();
-/** Liest jede Schrift an obj, außer auf den Schilderblättern: Die sind in 2. gelesen, hier zählt ihre Sprache. */
+/**
+ * Liest jede Schrift an obj, außer auf den Schilderblättern (in 2. gelesen) und denen der Fahrzeuge (tools/aufschriften-test.mjs):
+ * Dort zählt ihre Sprache.
+ */
 function lies(obj, lang, wo) {
   for (const bild of bilderAn(obj)) {
-    const blatt = blaetter.alle.find((b) => b.tex.image === bild);
+    const blatt = [...blaetter.alle, ...fremdeFolien().alle].find((b) => b.tex.image === bild);
     if (bild === kern.glossy.map.image) ok(lang === 'de', `${wo}: Dort hängt das deutsche Schilderblatt`);
+    else if (bild === folien().tex.image) ok(lang === 'de', `${wo}: Dort stehen Wagen mit deutschen Aufschriften`);
     else if (blatt) ok(blatt.sprache === lang, `${wo}: Dort hängt das Blatt für ${blatt.sprache}, gesprochen wird ${lang}`);
     else liesBild(bild, lang, wo);
   }
@@ -323,7 +338,152 @@ function liesBild(bild, lang, wo) {
   for (const [l, namen] of Object.entries(GEWAESSER)) for (const [deutsch, dort] of Object.entries(namen)) ok(inSprache(l, () => gewaesser(deutsch)) === dort && gewaesser(deutsch) === deutsch, `${deutsch} heißt auf ${l} nicht ${dort}`);
 }
 
-// --- 5. Ruckeln ----------------------------------------------------------------------------------------------------
+// --- 5. Verkehr -----------------------------------------------------------------------------------------------------
+{
+  // Durchsicht von #607: Bis dahin galt für alle neuen Wagen die Sprache 600 m voraus. Bei 155 km/h kam 44 m hinter der Grenze
+  // noch ein deutscher Transporter dazu, bei 60 km/h 464 m davor schon ein französischer.
+  zufallKeim(4);
+  const A = fremdeFolien();
+  const welt = { trip: { cur: { sections: [] } }, raten: new Raten() };
+  const wagen = new WagenSprache(welt);
+  const T = new Traffic({ add() {} });
+  const G = new Gegenverkehr(null);
+  T.spracheBei = G.spracheBei = (s) => wagen.bei(s);
+  /** Die Sprache der Tafel oder des Aufklebers von v, so wie sie zu sehen ist; null: Er hat keine. */
+  const schriftVon = (v) => {
+    const o = [v.tafel, v.kleber].find((x) => x?.visible);
+    if (!o) return null;
+    const bild = o.material.map.image;
+    return bild === folien().tex.image ? 'de' : A.alle.find((b) => b.tex.image === bild && b.fertig === folien().liste.length)?.sprache;
+  };
+  const fertig = () => {
+    while (welt.raten.offen.length) welt.raten.takt();
+  };
+  const zahl = { hinten: 0, vorn: 0, gegen: 0, land: 0, lkw: 0 };
+  let gesehen = new WeakSet();
+  /** Jeder Wagen, der seit dem letzten Mal dazukam: Er steht noch dort, wo er auf die Straße kam (auf einen Meter genau). */
+  const neue = (sP, sec, soll, wo) => {
+    for (const [c, art] of [...T.cars.map((x) => [x, x.s < sP ? 'hinten' : 'vorn']), ...T.oncoming.map((x) => [x, 'gegen']), ...G.cars.map((x) => [x, 'land'])]) {
+      if (gesehen.has(c)) continue;
+      gesehen.add(c);
+      if (c.s < sec.s0 || c.s >= sec.s1 || Math.abs(c.s - sec.borderS) < 3) continue;
+      const lang = soll(c.s);
+      const was = `${wo}: ein ${c.v.kind} ${Math.round(c.s - sec.borderS)} m hinter der Grenze, ${Math.round(c.s - sP)} m voraus (${art}),`;
+      const ist = schriftVon(c.v);
+      if (ist !== null) {
+        ok(ist === lang, `${was} ist auf ${ist} beschriftet, dort gilt ${lang}`);
+        zahl[art]++;
+      }
+      if (c.v.trailer && typeof c.v.platz === 'number') lkw.set(c.v, [lang, was]);
+    }
+  };
+  // (Planen entstehen eine je Bild: gelesen, wenn alle gezeichnet sind)
+  const lkw = new Map();
+  const planen = () => {
+    for (let i = 0; i < 40; i++) planenZeichnen();
+    for (const [v, [lang, was]] of lkw) {
+      const f = SPEDITIONEN.find((x) => x.n === v.company);
+      const da = v.trailer.material[0].map.image.texte.map((t) => t.text).join('').replace(/[ \u00a0]/g, '');
+      ok(da.includes(uebersetzt(f.s, lang).replace(/[ \u00a0]/g, '')), `${was} trägt den Spruch von „${f.n}“ nicht auf ${lang}`);
+      zahl.lkw++;
+    }
+    lkw.clear();
+  };
+  const spieler = (s, kmh) => ({ s, x: 5.55, speed: kmh / 3.6, len: 4.7, w: 1.9 });
+  const leer = () => {
+    T.reset();
+    G.reset();
+    gesehen = new WeakSet();
+  };
+  let grenzen = 0;
+  for (const e of edges) for (const d of [0, 1]) {
+    const de = e.i * 2 + d;
+    const [davor, danach] = [nodes[deTo(de ^ 1)], nodes[deTo(de)]];
+    if (!['ab', 'land'].includes(e.kind) || davor.cc === danach.cc || spracheVon(davor) === spracheVon(danach)) continue;
+    grenzen++;
+    const trip = new Trip({ rng: mulberry32(7) });
+    const n = trip.cur.sections.length;
+    if (e.kind === 'ab') trip.addAb(trip.cur, de);
+    else trip.addLand(trip.cur, de);
+    const sec = trip.cur.sections[n];
+    const soll = (s) => spracheVon(s < sec.borderS ? davor : danach);
+    const wo = `${davor.name} → ${danach.name}`;
+    welt.trip.cur.sections = [sec];
+    T.begin = sec.s0;
+    wagen.reset();
+    for (const [vor, kmh] of [[1250, 130], [700, 155], [300, 60], [50, 200], [-120, 155], [-170, 60]]) {
+      const s = sec.borderS - vor;
+      if (s < sec.s0 || s > sec.s1) continue;
+      leer();
+      wagen.update(s);
+      fertig();
+      if (e.kind === 'land') {
+        // (auf einer Landstraße gibt es nur Gegenverkehr, bis zu 580 m voraus)
+        for (let i = 0; i < 60; i++) if (s + i * 10 < sec.s1) G.spawn(trip.cur, s + i * 10, sec);
+        neue(s, sec, soll, wo);
+        continue;
+      }
+      T.populate(s, kmh / 3.6);
+      neue(s, sec, soll, wo);
+      planen();
+      // dazu der Nachschub: von hinten, wer schneller ist als der Spieler, sonst weit voraus
+      T.reset();
+      for (let i = 0; i < 40; i++) {
+        T.update(1 / 60, 1, spieler(s, kmh), { difficulty: 0, leftOpen: false, rain: 0 });
+        neue(s, sec, soll, wo);
+      }
+      planen();
+    }
+  }
+  ok(grenzen > 50 && Object.values(zahl).every((n) => n > 40), `an ${grenzen} Grenzen zu wenige Wagen gelesen: ${JSON.stringify(zahl)}`);
+
+  // Eine Fahrt über die Grenze mit 250 km/h, je Bild ein Teil des Blatts: Es steht da, ehe der erste Wagen drüben dazukommt.
+  // Auf der Straße ändert sich keine Schrift, und dahinter wird das Blatt wieder frei
+  welt.raten.ms = 1e-9;
+  for (const [von, nach] of [['Saarbrücken', 'Metz'], ['Metz', 'Saarbrücken'], ['Le Boulou', 'La Jonquera']]) {
+    const de = edges.flatMap((e) => [e.i * 2, e.i * 2 + 1]).find((x) => nodes[deTo(x ^ 1)].name === von && nodes[deTo(x)].name === nach);
+    ok(de !== undefined, `${von} → ${nach} gibt es nicht`);
+    if (de === undefined) continue;
+    const trip = new Trip({ rng: mulberry32(7) });
+    const ab = trip.addAb(trip.cur, de);
+    const [hier, dort] = [de ^ 1, de].map((x) => spracheVon(nodes[deTo(x)]));
+    const soll = (s) => (s < ab.borderS ? hier : dort);
+    welt.trip.cur.sections = [ab];
+    T.begin = ab.s0;
+    leer();
+    wagen.reset();
+    let s = Math.max(ab.s0, ab.borderS - 2600);
+    let amStart = -1;
+    const traegt = new Map();
+    for (let i = 0; s < Math.min(ab.s1, ab.borderS + 700); i++) {
+      s += 250 / 3.6 / 60;
+      welt.raten.takt();
+      wagen.update(s);
+      if (!i) {
+        amStart = welt.raten.offen.length;
+        T.populate(s, 250 / 3.6);
+      }
+      T.update(1 / 60, 1, spieler(s, 250), { difficulty: 0, leftOpen: false, rain: 0 });
+      neue(s, ab, soll, `Fahrt ${von} → ${nach}`);
+      for (const c of [...T.cars, ...T.oncoming]) {
+        const m = (c.v.tafel ?? c.v.kleber)?.material;
+        if (traegt.has(c)) ok(traegt.get(c) === m, `Fahrt ${von} → ${nach}: Die Schrift eines fahrenden Wagens ändert sich`);
+        else traegt.set(c, m);
+      }
+    }
+    lkw.clear();
+    ok(amStart === 0, `Fahrt ${von} → ${nach}: Am Start fehlt noch ein Blatt`);
+    const nutzer = A.alle.filter((b) => b.nutzer).map((b) => b.sprache).join();
+    ok(nutzer === (dort === 'de' ? '' : dort), `Fahrt ${von} → ${nach}: Hinter der Grenze sind noch Blätter belegt (${nutzer})`);
+  }
+  leer();
+  welt.trip.cur.sections = [];
+  wagen.update(0);
+  ok(A.alle.every((b) => !b.nutzer), 'Nach der Fahrt ist noch ein Blatt der Wagen belegt');
+  console.log(`Verkehr: ${grenzen} Grenzen, ${JSON.stringify(zahl)}, ${A.alle.length} Blätter`);
+}
+
+// --- 6. Ruckeln ----------------------------------------------------------------------------------------------------
 {
   // Der Ort mit dem Blatt einer neuen Sprache läuft in vielen kleinen Teilen an, und es entsteht keine große Leinwand
   const [blatt] = blaetter.alle;
@@ -395,11 +555,23 @@ function liesBild(bild, lang, wo) {
   male('fr');
   document.createElement = vorher;
   blaetter.renderer = null;
+
+  // Zwei fremde Sprachen zugleich: Unterwegs entsteht ein zweites Blatt. Seine leere Leinwand geht nicht mit auf die
+  // Grafikkarte (gemessen ein Bild von 54 ms beim ersten Stück), malen bringt sie danach in Stücken
+  const angelegt = [];
+  const A = fremdeFolien();
+  A.alle.length = 0;
+  A.renderer = { copyTextureToTexture: () => {}, initTexture: (t) => angelegt.push([t, t.source.dataReady]) };
+  const [eins, zwei] = [A.nimm('fr'), A.nimm('es')];
+  ok(eins !== zwei && angelegt.some(([t, voll]) => t === zwei.tex && voll === false) && zwei.tex.source.dataReady, `Das zweite Blatt der Wagen geht am Stück auf die Grafikkarte (${angelegt.map((a) => a[1])})`);
+  A.lass(eins);
+  A.lass(zwei);
+  A.renderer = null;
   ok(hoch === 16 && folge.length === 32 && folge.every((n, i) => n === (i % 2 ? 'drawImage' : 'clearRect')), `${hoch} Stücke hochgeladen: ${folge.slice(0, 4)}`);
   ok(felder.every(([, ...f]) => flaechen.some((q) => q.join() === f.join())), 'Unter einem Feld fehlt der Grund: Sein Rand mischt sich aus der Ferne dunkel');
 }
 
-// --- 6. Abbruch ----------------------------------------------------------------------------------------------------
+// --- 7. Abbruch ----------------------------------------------------------------------------------------------------
 {
   // Verschwindet eine Vorstadt aus der Sicht, ehe sie steht, gibt sie ihr Blatt zurück (Durchsicht von #600: Es blieb belegt,
   // und nach sieben Städten lagen fünf Blätter auf der Grafikkarte). Ein zweiter Ort derselben Sprache behält seines.

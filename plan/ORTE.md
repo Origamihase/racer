@@ -179,7 +179,7 @@ Der Stand an der Parklücke ist ausgedacht, auch das Schild BÄLLEBAD: Adams [B�
 
 ### München · Katzencafé
 
-Das Café an der Parklücke ist ausgedacht, auch Name, Farben und das Dach mit den zwei Ohren: Adam war in München in einem Café, in dem sechs Katzen wohnen ([Video vom 28.03.2019](https://youtu.be/QNVpx1TMaTo)). Dessen Namen und die der Katzen nennt das Spiel nicht. Aus dem Video stammen die sechs Katzen aus dem Tierschutz (1:50), der dunkle Boden (3:45), die Regale für die Katzen (6:20), die Dose mit den Leckerli (4:14), der grüne Kokoskuchen (5:40), die heiße Schokolade (5:35), die Gurke (8:13) und der Kinderwagen (7:08). Wie die Katzen und der Inhaber aussehen, ist ausgedacht.
+Das Café an der Parklücke ist ausgedacht, auch Name, Farben und das Dach mit den zwei Ohren: Adam war in München in einem Café, in dem sechs Katzen wohnen ([Video vom 28.03.2019](https://youtu.be/QNVpx1TMaTo)). Dessen Namen und die der Katzen nennt das Spiel nicht. Aus dem Video stammen die sechs Katzen aus dem Tierschutz (1:50), der dunkle Boden (3:45), die Regale für die Katzen (6:20), die Dose mit den Leckerli (4:14), der grüne Kokoskuchen (5:40), die heiße Schokolade (5:35), die Gurke (8:13) und der Kinderwagen (7:08). Wie die Katzen und der Inhaber aussehen, ist ausgedacht. Die Katzen sind genäht wie Kuscheltiere, mit Knopfaugen, Ballen aus Filz und aufgenähten Flecken (Wunsch des Eigentümers, 28.12.2026: „wirklich süße Stoffkatzen“).
 
 ### Fort Worth · Der Bulle
 

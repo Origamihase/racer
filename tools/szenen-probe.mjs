@@ -862,11 +862,9 @@ async function markt() {
  * er und seine Sachen füllen, lang – so lange steht ein Bild vorher (sonst eine Sekunde).
  */
 const BESUCHE = {
-  // (wahl: Zwischen Info-Feld und Rechnung sind hier 111 Bildpunkte frei, und beide sollen ganz zu sehen sein. Bis zum 28.12.2026 war er
-  // größer, aber halb hinter dem Info-Feld)
   ed: {
     name: 'Ed Debbie’s', ort: 'Chicago', laden: 'edDebevics', rahmen: 'Besuch bei Ed Debbie’s', tasten: 3, posten: 'Ed Debbie’s', euro: -48,
-    folge: 'einparken,aus,besuch,wahl,zahlt,danach,ein,ausparken', groesse: { hut: 0.12, burger: 0.018, party: 0.012, zeigt: 0.12, wahl: 0.005 }, lang: { party: 3 },
+    folge: 'einparken,aus,besuch,wahl,zahlt,danach,ein,ausparken', groesse: { hut: 0.12, burger: 0.018, party: 0.012, zeigt: 0.12, wahl: 0.006 }, lang: { party: 3 },
   },
   gifhorn: {
     name: 'Kinderauto', ort: 'Gifhorn', laden: 'kinderauto', rahmen: 'Bei der Großfamilie: Besuch', tasten: 1, posten: 'Kinderauto', euro: -2,

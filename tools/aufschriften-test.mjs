@@ -14,6 +14,9 @@
 //      Geometrien; zwölf Lkw tragen zwölf Firmen, je Schritt wird höchstens eine Plane gezeichnet, Aufkleber passen zum
 //      Wagen, Polizei und Schwertransport behalten ihre Kennzeichen. Dach und Stirnwand der Sattelzüge haben in der Ferne
 //      die Farbe ihrer Plane, auch im Linksverkehr.
+//   6. Ausland (#603, „ja, bitte“, der Eigentümer, 28.12.2026): Jeder Text hat seine Übersetzung in zehn Sprachen und steht in 3.
+//      auch damit lesbar in seinem Feld. Neue Wagen tragen die Sprache des Lands, fahrende behalten ihre, auch wenn zwei fremde
+//      Sprachen aufeinander folgen. Was nur auf Deutsch ein Witz ist, fährt dort nicht mit.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { bildpruefer, messleinwand, rgb, schriftpruefer, ueber } from './lib/messleinwand.mjs';
@@ -49,9 +52,12 @@ Math.random = () => {
 
 const daten = await import('../src/data-aufschriften.js');
 const { SPEDITIONEN, HECKZEILEN, TRANSPORTER, WOHNMOBILE, AUFKLEBER, KENNZEICHEN } = daten;
-const { FELDER, folie, folien, HECK_PX, PLANE_PX, PLANEN_ARTEN, zeichneHeck, zeichnePlane } = await import('../src/models/aufschriften.js');
+const { FELDER, folie, folien, FREMDE_WAGEN, fremdeFolien, HECK_PX, PLANE_PX, PLANEN_ARTEN, zeichneHeck, zeichnePlane } = await import('../src/models/aufschriften.js');
 const { PIKTOGRAMME } = await import('../src/models/piktogramme.js');
-const { schriftZahl } = await import('../src/schrift.js');
+const { schriftSpiegeln, schriftZahl } = await import('../src/schrift.js');
+const { inSprache, uebersetzt, WOERTER } = await import('../src/aufschriften/sprachen.js');
+const { FAHRZEUGE } = await import('../src/aufschriften/fahrzeuge.js');
+const SPRACHEN = ['en', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'da', 'sv', 'no'];
 const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
 const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
 
@@ -100,22 +106,26 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
 {
   const pruefe = schriftpruefer(ok);
   const bilder = bildpruefer(ok, PIKTOGRAMME);
-  // Planen und Heckportale: 256 und 384 px für 2,75 m, 26 px Schrift sind 28 und 19 cm hoch
-  for (const f of SPEDITIONEN) {
+  // Planen und Heckportale: 256 und 384 px für 2,75 m, 26 px Schrift sind 28 und 19 cm hoch. lang: im Ausland (#603)
+  const plane = (f, lang) => {
     const c = messleinwand();
     [c.width, c.height] = [PLANE_PX.w, PLANE_PX.h];
-    zeichnePlane(c.getContext('2d'), f);
-    pruefe(c, `Plane „${f.n}“`, [[f.n, 45], [f.s, 26]], [0, 0, PLANE_PX.w, PLANE_PX.h]);
-  }
+    inSprache(lang, () => zeichnePlane(c.getContext('2d'), f));
+    pruefe(c, `Plane „${f.n}“ (${lang})`, [[uebersetzt(f.n, lang), 45], [uebersetzt(f.s, lang), 26]], [0, 0, PLANE_PX.w, PLANE_PX.h]);
+  };
   // Heckportale: jede Zeile auf jeder Farbe einer Firma, jede Firma darunter
-  const heck = (f, z) => {
+  const heck = (f, z, lang) => {
     const c = messleinwand();
     [c.width, c.height] = [HECK_PX.w, HECK_PX.h];
-    zeichneHeck(c.getContext('2d'), f, z);
-    pruefe(c, `Heck „${z}“ / „${f.n}“`, [[z, 26], [f.n, 20]], [0, 0, HECK_PX.w, HECK_PX.h]);
+    inSprache(lang, () => zeichneHeck(c.getContext('2d'), f, z));
+    pruefe(c, `Heck „${z}“ / „${f.n}“ (${lang})`, [[uebersetzt(z, lang), 26], [uebersetzt(f.n, lang), 20]], [0, 0, HECK_PX.w, HECK_PX.h]);
   };
-  SPEDITIONEN.forEach((f, i) => heck(f, HECKZEILEN[i % HECKZEILEN.length].t));
-  HECKZEILEN.forEach((z, i) => heck(SPEDITIONEN[(i * 5 + 3) % SPEDITIONEN.length], z.t));
+  for (const lang of ['de', ...SPRACHEN]) {
+    const faehrt = SPEDITIONEN.filter((f) => lang === 'de' || !f.nurDeutsch);
+    for (const f of faehrt) plane(f, lang);
+    faehrt.forEach((f, i) => heck(f, HECKZEILEN[i % HECKZEILEN.length].t, lang));
+    HECKZEILEN.forEach((z, i) => heck(faehrt[(i * 5 + 3) % faehrt.length], z.t, lang));
+  }
 
   // das Blatt der Folien
   const vorher = schriftZahl();
@@ -130,17 +140,30 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   });
   ok(c.width <= 2048 && c.height <= 2048, `das Blatt misst ${c.width} × ${c.height}: Mehr als 2.048 kann nicht jedes Gerät`);
   const zelle = (f, [x, y, w, h]) => [f.x + x, f.y + y, f.x + x + w, f.y + y + h];
-  for (const f of TRANSPORTER) {
-    const p = felder.get('t:' + f.n);
-    pruefe(c, `Transporter „${f.n}“`, [[f.n, 21], [f.s, 13]], zelle(p, FELDER.transporter.seite));
-    pruefe(c, `Transporter „${f.n}“ (Heck)`, [[f.n, 15]], zelle(p, FELDER.transporter.heck));
+  const lesbar = (bild, lang) => {
+    const t = (text) => uebersetzt(text, lang);
+    for (const f of TRANSPORTER) {
+      const p = felder.get('t:' + f.n);
+      pruefe(bild, `Transporter „${f.n}“ (${lang})`, [[t(f.n), 21], [t(f.s), 13]], zelle(p, FELDER.transporter.seite));
+      pruefe(bild, `Transporter „${f.n}“ (Heck, ${lang})`, [[t(f.n), 15]], zelle(p, FELDER.transporter.heck));
+    }
+    for (const f of WOHNMOBILE) {
+      const p = felder.get('w:' + f.t);
+      pruefe(bild, `Wohnmobil „${f.t}“ (${lang})`, [[t(f.t), 20]], zelle(p, FELDER.wohnmobil.seite));
+      pruefe(bild, `Wohnmobil „${f.t}“ (Heck, ${lang})`, [[t(f.t), 14]], zelle(p, FELDER.wohnmobil.heck));
+    }
+    for (const f of AUFKLEBER) if (lang === 'de' || !f.nurDeutsch) pruefe(bild, `Aufkleber „${f.t}“ (${lang})`, [[t(f.t), 20]], zelle(felder.get('a:' + f.t), [0, 0, FELDER.aufkleber.w, FELDER.aufkleber.h]));
+  };
+  lesbar(c, 'de');
+  // die Blätter für das Ausland
+  const blaetter = fremdeFolien();
+  for (const lang of SPRACHEN) {
+    const b = blaetter.nimm(lang);
+    for (const _ of blaetter.malen(b)); // eslint-disable-line no-unused-vars
+    lesbar(b.tex.image, lang);
+    blaetter.lass(b);
+    blaetter.alle.length = 0; // (die nächste Sprache auf eine frische Leinwand: Diese merkt sich auch, was übermalt ist)
   }
-  for (const f of WOHNMOBILE) {
-    const p = felder.get('w:' + f.t);
-    pruefe(c, `Wohnmobil „${f.t}“`, [[f.t, 20]], zelle(p, FELDER.wohnmobil.seite));
-    pruefe(c, `Wohnmobil „${f.t}“ (Heck)`, [[f.t, 14]], zelle(p, FELDER.wohnmobil.heck));
-  }
-  for (const f of AUFKLEBER) pruefe(c, `Aufkleber „${f.t}“`, [[f.t, 20]], zelle(felder.get('a:' + f.t), [0, 0, FELDER.aufkleber.w, FELDER.aufkleber.h]));
   for (const f of KENNZEICHEN) pruefe(c, `Kennzeichen ${f.t}`, [[f.t, 30]], zelle(felder.get('k:' + f.t), [0, 0, FELDER.kennzeichen.w, FELDER.kennzeichen.h]));
   // die kleinen Bilder an ihrem wirklichen Platz (Code-Audit 11 R60-D3: Der Läufer von „Laufband TV“ hatte keine Beine,
   // das Schild von „Rentdemonstrant“ keine Tafel – Weiß auf der weißen Scheibe)
@@ -210,7 +233,7 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
 
 // --- 5. Verkehr ---------------------------------------------------------------------------------------------------
 {
-  const { CAR_TYPES, COLORS, planenZeichnen, prewarmVehicles, Vehicle } = await import('../src/models/vehicles.js');
+  const { blattHolen, blattLassen, CAR_TYPES, COLORS, planenZeichnen, prewarmVehicles, Vehicle } = await import('../src/models/vehicles.js');
   for (const f of TRANSPORTER) ok(COLORS.some(([c]) => c === f.lack), `Transporter „${f.n}“: Farbe 0x${f.lack.toString(16)} fährt sonst niemand`);
   prewarmVehicles(0);
   zufallKeim(2212);
@@ -315,6 +338,102 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   // Polizei, Begleitfahrzeug und Schwertransport behalten ihre
   for (const v of sonder) v.neuBeschriften();
   ok(sonder.every((v, i) => v.plate.material === schilder[i] && !v.tafel && !v.kleber), 'ein Sonderfahrzeug wurde neu beschriftet');
+
+  // --- 6. Ausland ---
+  const deutsch = [...SPEDITIONEN, ...HECKZEILEN, ...TRANSPORTER, ...WOHNMOBILE, ...AUFKLEBER];
+  // (der Name der Großfamilie steht als Schriftzug auf ihrem Markt, models/lafamila.js)
+  const texte = deutsch.filter((f) => !f.nurDeutsch).flatMap((f) => [f.n, f.s, f.t]).filter((t) => t && t !== 'Die Großfamilie');
+  for (const t of texte) for (const l of SPRACHEN) ok(WOERTER[t]?.[l]?.trim(), `„${t}“ fehlt auf ${l} (src/aufschriften/fahrzeuge.js)`);
+  for (const t of Object.keys(FAHRZEUGE)) ok(texte.includes(t), `„${t}“ steht auf keinem Fahrzeug mehr (src/aufschriften/fahrzeuge.js)`);
+  ok(deutsch.filter((f) => f.nurDeutsch).length < 5, 'zu viele Aufschriften fahren im Ausland nicht mit');
+  const blaetter = fremdeFolien();
+  for (const b of [blaetter.neu(), blaetter.neu()]) ok(b.stoff.stoff.size === TRANSPORTER.length + WOHNMOBILE.length + AUFKLEBER.length, `${b.stoff.stoff.size} Materialien auf einem fremden Blatt`);
+  blaetter.alle.pop();
+  const s2 = stand();
+  const [w1, l1] = [wuerfe, leinwaende];
+  const alleWagen = [...wagen, ...lkw];
+  // (welche Blätter bereitliegen und welcher Wagen welche Sprache bekommt: tools/landessprache-test.mjs)
+  let land = 'de';
+  const los = (v, lang = land) => {
+    v.inUse = true;
+    v.neuBeschriften(lang);
+  };
+  const lauf = (g) => {
+    for (const _ of g); // eslint-disable-line no-unused-vars
+  };
+  /** Weiter in ein anderes Land: Das Blatt seiner Sprache kommt dazu, das vorige wird frei. */
+  const reise = (lang) => {
+    if (lang !== 'de') lauf(blattHolen(lang));
+    if (land !== 'de') blattLassen(land);
+    land = lang;
+  };
+  /** Was an v steht: { blatt, material } der Tafel oder des Aufklebers, vom Lkw die Sprache seiner Plane. */
+  const schriftVon = (v) => {
+    const m = (v.tafel ?? v.kleber)?.material;
+    return blaetter.alle.find((b) => [...b.stoff.stoff.values()].includes(m))?.sprache ?? 'de';
+  };
+  const planeIn = (v, lang) => {
+    const f = SPEDITIONEN.find((x) => x.n === v.company);
+    const da = v.trailer.material[0].map.image.texte.map((t) => t.text).join('').replace(/[ \u00a0]/g, '');
+    return da.includes(uebersetzt(f.s, lang).replace(/[ \u00a0]/g, ''));
+  };
+  for (const v of alleWagen) v.inUse = false;
+  const warten = blattHolen('fr');
+  warten.next();
+  los(wagen[0], 'fr');
+  ok(schriftVon(wagen[0]) === 'de', 'Das französische Blatt ist noch nicht fertig, und schon fährt ein Wagen damit');
+  lauf(warten);
+  land = 'fr';
+  const bunt = wagen.filter((v) => v.tafel);
+  const fuer = (lang) => {
+    for (let i = 0; i < 60; i++) {
+      for (const v of alleWagen) v.inUse = false;
+      for (const v of alleWagen) los(v);
+      for (const v of wagen) if (v.tafel || v.beklebt) ok(schriftVon(v) === lang, `${lang}: ein ${v.kind} ist auf ${schriftVon(v)} beschriftet`);
+      ok(!alleWagen.some((v) => deutsch.some((f) => f.nurDeutsch && f.n && v.company === f.n)), `${lang}: Ein Witz, den es nur auf Deutsch gibt, ist unterwegs`);
+      const kleber = wagen.filter((v) => v.beklebt).map((v) => v.kleber.material);
+      ok(!deutsch.some((f) => f.nurDeutsch && f.t && kleber.includes(folie('a', f.t, v0(lang)))), `${lang}: Ein deutscher Aufkleber klebt auf einem Pkw`);
+    }
+    for (let i = 0; i < 14; i++) planenZeichnen();
+    for (const v of lkw) ok(planeIn(v, lang), `${lang}: Auf der Plane von „${v.company}“ steht der Spruch nicht in dieser Sprache`);
+  };
+  const v0 = (lang) => blaetter.alle.find((b) => b.sprache === lang);
+  fuer('fr');
+  ok(blaetter.alle.length === 1 && leinwaende === l1, `Frankreich braucht ${blaetter.alle.length} Blätter und ${leinwaende - l1} neue Leinwände`);
+  const gewuerfelt = wuerfe - w1;
+  const s3 = stand();
+  ok(!gewuerfelt && s3.every((v, i) => v - s2[i] === leer[i]), `beim Beschriften im Ausland entstand etwas Neues (${s3.map((v, i) => v - s2[i] - leer[i])}) oder zog eine Zahl aus Math.random (${gewuerfelt})`);
+  // über die Grenze nach Spanien: Wer schon fährt, bleibt französisch, bis er aus dem Verkehr ist
+  const vorher = bunt.map((v) => [v.tafel.material, v.tafel.material.map.image.texte.length]);
+  reise('es');
+  ok(blaetter.alle.length === 2 && bunt.every((v, i) => v.tafel.material === vorher[i][0] && v.tafel.material.map.image.texte.length === vorher[i][1]), 'An der Grenze ändert sich die Schrift eines fahrenden Wagens');
+  fuer('es');
+  // … und das Blatt, das niemand mehr braucht, ist wieder frei: Zwei reichen für jede Reise
+  for (const lang of ['pt', 'es', 'fr', 'nl', 'de', 'en']) {
+    reise(lang);
+    if (lang !== 'de') fuer(lang);
+    else for (const v of wagen) los(v);
+  }
+  ok(blaetter.alle.length === 2, `${blaetter.alle.length} fremde Blätter nach acht Ländern`);
+  ok(FREMDE_WAGEN.size === wagen.length, `${FREMDE_WAGEN.size} von ${wagen.length} Wagen tragen ein fremdes Blatt`);
+  // ein Abbruch gibt das Blatt zurück
+  const halb = blattHolen('it');
+  halb.next();
+  halb.return();
+  ok(blaetter.alle.reduce((n, b) => n + b.nutzer, 0) === 1, 'Ein abgebrochener Wechsel behält sein Blatt');
+  // Linksverkehr: Jede Fläche kommt für sich seitenverkehrt an, Seite und Heck einer Tafel vertauschen sich nicht
+  schriftSpiegeln(true);
+  const g = blaetter.nimm('da');
+  g.ctx.getImageData = (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+  const zellen = [];
+  g.tex.image.getContext('2d').putImageData = (b, x, y) => zellen.push([x, y, b.width, b.height].join());
+  lauf(blaetter.malen(g));
+  const soll = folien().liste.flatMap((f) => f.zellen.map(([x, y, w, h]) => [f.x + x, f.y + y, w, h].join()));
+  ok(zellen.length === soll.length && soll.every((z) => zellen.includes(z)), `Linksverkehr: ${zellen.length} von ${soll.length} Flächen gespiegelt`);
+  blaetter.lass(g);
+  schriftSpiegeln(false);
+  reise('de');
+
   // eine bestimmte Firma (Prüfbilder) bleibt
   const fest = new Vehicle('lkw', { company: 5 });
   fest.neuBeschriften();

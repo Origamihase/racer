@@ -10,6 +10,7 @@
 //      worum es geht, auch, und beim Aussuchen verdeckt die Tafel am Rand ihn nicht.
 // Ed Debbie’s in Chicago prüft eddebevics-test genauer, hier zählen davon nur die Texte.
 // node tools/erlebnisse-test.mjs [Schlüssel]   (ohne: alle)
+import { pruefeAugen } from './lib/augenhoehe.mjs';
 import { LAGEN, abschnitt, city, druck, mitUhr, neben, spiel, vorlesbar } from './lib/parkluecke.mjs';
 
 const THREE = await import('three');
@@ -436,11 +437,61 @@ function warenOrdnung(ort, adam, tut, was) {
   }
   ok(!innen && unten > KASSE.boden, `${was}: Der Kassenbon führt durch den Tresen (${innen} Ecken) oder den Boden (${unten.toFixed(2)} m)`);
 }
+const genaeht = new WeakSet();
+/**
+ * Die Katzen in München sind Stoffkatzen (Eigentümer, 28.12.2026: „Sie sollten wirklich süße Stoffkatzen werden.“): jedes Stück aus dem Plüsch
+ * der Menschen mit Flor und Nähten, ein großer Kopf auf einem kleinen Körper, in jeder Haltung mit den Pfoten am Boden, und sitzend heben
+ * sie eine Pfote.
+ */
+function stoffkatzen(ort) {
+  if (genaeht.has(ort)) return;
+  genaeht.add(ort);
+  const v = new THREE.Vector3();
+  for (const [name, k] of Object.entries(ort.katzen)) {
+    const vorher = k.wie;
+    /** Von wo bis wo (Höhe über ihrem Boden) alles reicht, was zu sehen ist; nur: der Kopf, sonst alles, ohne: ohne ihn. */
+    const hoehe = (nur) => {
+      let [lo, hi] = [Infinity, -Infinity];
+      k.root.updateWorldMatrix(true, true);
+      const heim = k.root.matrixWorld.clone().invert();
+      const geh = (o, amKopf) => {
+        if (!o.visible) return;
+        const kopf = amKopf || o === k.kopf;
+        const p = o.isMesh && (nur === undefined || nur === kopf) ? o.geometry.attributes.position : null;
+        for (let i = 0; p && i < p.count; i++) {
+          v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).applyMatrix4(heim);
+          [lo, hi] = [Math.min(lo, v.y), Math.max(hi, v.y)];
+        }
+        for (const c of o.children) geh(c, kopf);
+      };
+      geh(k.root, false);
+      return [lo, hi];
+    };
+    k.root.traverse((o) => {
+      if (o.isMesh) ok(o.material === ort.core.pluesch && o.geometry.attributes.cwStoff && o.geometry.attributes.cwNaht, `Katzencafé: An der Katze ${name} ist etwas nicht aus Plüsch`);
+    });
+    for (const wie of ['sitzt', 'liegt', 'steht']) {
+      k.haltung(wie);
+      k.stelle();
+      const [lo] = hoehe();
+      ok(Math.abs(lo) < 0.012, `Katzencafé: Die Katze ${name} ${wie} ${(lo * 100).toFixed(1)} cm über dem Boden`);
+    }
+    k.haltung('sitzt');
+    k.stelle();
+    const [ganz, kopf, ohne] = [hoehe(), hoehe(true), hoehe(false)];
+    ok(kopf[1] - kopf[0] > 0.5 * ganz[1], `Katzencafé: Der Kopf der Katze ${name} ist nur ${(((kopf[1] - kopf[0]) / ganz[1]) * 100).toFixed(0)} % so hoch wie sie`);
+    k.stelle({ pfote: 1 });
+    ok(hoehe(false)[1] > ohne[1] + 0.02, `Katzencafé: Die Katze ${name} hebt ihre Pfote nicht`);
+    k.haltung(vorher);
+    k.stelle();
+  }
+}
 /**
  * Im Katzencafé steht jede Katze auf etwas (außer sie springt, wird getragen oder liegt im Kinderwagen), keine steckt in einer anderen
  * oder in Mini Adam, und auf seiner Schulter liegt sie an ihm.
  */
 function katzenOrdnung(ort, adam, tut, was) {
+  stoffkatzen(ort);
   const da = Object.entries(ort.katzen).filter(([, k]) => k.root.visible).map(([name, k]) => ({ name, wie: k.wie, p: k.root.position }));
   const flaechen = [CAFE.boden, TISCH.y, THEKE.y, KISSEN.y, BAUM.y, STUEHLE[0].y, ...REGALE.map((r) => r.y)];
   const getragen = ['uebergabe', 'gebueckt', 'beruhigt', 'fragtNach', 'richtetAuf', 'strahlt'].includes(tut) ? 'rot' : /^wagen/.test(tut) ? 'tiger' : null;
@@ -457,6 +508,9 @@ function katzenOrdnung(ort, adam, tut, was) {
     ort.group.worldToLocal(hals);
     const weit = hals.distanceTo(ort.katzen.rot.root.position);
     ok(weit > 0.12 && weit < 0.32, `${was}: Die Katze liegt ${(weit * 100).toFixed(0)} cm neben seinem Hals`);
+    // (ihr Kopf ist groß: Er liegt neben seinem, nicht darin)
+    const [seiner, ihrer] = [adam.getObjectByName('head').localToWorld(new THREE.Vector3(0, 0.12, 0)), ort.katzen.rot.kopf.localToWorld(new THREE.Vector3(0, 0.06, 0.02))];
+    ok(seiner.distanceTo(ihrer) > 0.27, `${was}: Der Kopf der Katze steckt in seinem (${(seiner.distanceTo(ihrer) * 100).toFixed(0)} cm)`);
   }
 }
 /**
@@ -546,11 +600,15 @@ function ueberlappt(a, b) {
 }
 const FENSTER = [
   ['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180],
-  ['langes Handy', 390, 920], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['kleines Handy quer', 568, 320], ['Tablet quer', 1024, 768], ['fast ein Quadrat', 513, 512],
+  ['langes Handy', 390, 920], ['Handy mit Leiste', 400, 700], ['schmales Handy', 360, 800], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['kleines Handy quer', 568, 320], ['Tablet quer', 1024, 768], ['fast ein Quadrat', 513, 512],
   ['Handy quer mit Leiste', 667, 375], ['Fenster der Szenen-Probe', 640, 360],
 ];
 /** Fenster, in denen neben der Tafel gar nichts frei bleibt (geteilter Bildschirm): Die Kamera steht trotzdem in der Nähe. */
-const ZU_KLEIN = [[390, 463], [390, 464], [390, 465], [390, 480], [320, 400]];
+const ZU_KLEIN = [
+  [390, 463], [390, 464], [390, 465], [390, 480], [320, 400],
+  // Bei 529 × 240 reicht die Rechnung genau bis zum Info-Feld. Daneben bleibt ein Pixel oder gar keiner.
+  [528, 240], [529, 240], [529, 242], [530, 240], [535, 248], [321, 320],
+];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};
@@ -681,6 +739,7 @@ for (const [key, E] of NEUE) {
           zeigt(s.w, k, Math.max(8, (0.12 / k.distanceTo(m.camera.position)) * (H / 2) * m.camera.projectionMatrix.elements[5]));
           ok(s.w === 'adam' || koepfe[s.w][0].visible, `${was}: ${s.w} ist nicht da`);
         }
+        if (s?.w === 'adam') pruefeAugen(ok, was, kopfAdam, m.camera, B, H);
         if (R.phase === 'wahl') zeigt('adam', kopf('adam'));
         if (R.phase === 'wahl' || s?.w === 'adam') ok(gesicht(kopfAdam), `${was}: Mini Adams Gesicht ist verdeckt`);
         const ding = dinge[s?.tut ?? R.phase];

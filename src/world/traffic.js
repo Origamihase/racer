@@ -394,6 +394,8 @@ export class Traffic {
     // unsere Straße hinter dem Ende der Autobahn (xxl/mitverkehr.js UnsereStrasse, gesetzt von main/fahrt.js). null:
     // Niemand weiß, wohin die Rampe führt (Prüfstände ohne Fahrt) – dann ist jeder 160 m hinter der Ausfahrt weg
     this.strasse = null;
+    // XXL (main/fahrt.js): (s) => Sprache des Lands an dieser Stelle, für die Aufschriften neuer Wagen; null: deutsch
+    this.spracheBei = null;
     // gerade ist keine Autobahn zu sehen (main/fahrt.js): Es fährt nur, wer auf unserer Straße unterwegs ist
     this.verdeckt = false;
     this.growing = true; // neue Fahrzeuge wachsen aus der Straße (APPEAR), außer beim ersten Füllen (populate)
@@ -441,7 +443,8 @@ export class Traffic {
     return !!W && lane < 2 && s + ahead > W.s0 - WORK.lead && s < W.s0 + BAU_LEN;
   }
 
-  acquire(kind) {
+  /** Ein Fahrzeug aus dem Vorrat, das bei s auf die Straße kommt. */
+  acquire(kind, s) {
     const list = this.pool.get(kind) || [];
     this.pool.set(kind, list);
     let v = list.find((x) => !x.inUse);
@@ -455,7 +458,7 @@ export class Traffic {
     v.setBrake(false);
     v.setBlink(0);
     v.formNeu = true; // (Fernform: nimmt beim nächsten Bild die Form seiner Seite der Schwelle, Vehicle.formNach)
-    v.neuBeschriften(); // (Plane, Tafel, Aufkleber, Kennzeichen; würfelt im eigenen Bereich)
+    v.neuBeschriften(this.spracheBei?.(s)); // (Plane, Tafel, Aufkleber, Kennzeichen; würfelt im eigenen Bereich)
     return v;
   }
 
@@ -541,7 +544,7 @@ export class Traffic {
     const k = kind || randomKind(lane >= 2, lane === 3 ? 0.3 : 0.22);
     const truck = k === 'lkw' || k === 'schwer';
     if (truck && lane < 2) lane = 2 + Math.round(VERKEHR.random());
-    const v = this.acquire(k);
+    const v = this.acquire(k, s);
     const wunsch = v0 ?? speed ?? this.laneSpeed(lane, truck, k);
     const los = careless ?? (behavior === 'normal' && chance(UNACHTSAM.anteil + this.difficulty * UNACHTSAM.anteilMehr));
     const car = neuerWagen(v, k, truck, lane, s, speed ?? wunsch, wunsch, f || fahrerFuer(k, WURF, los), behavior, los, this.growing ? this.t : -Infinity);
@@ -568,7 +571,7 @@ export class Traffic {
     for (const o of this.oncoming) {
       if (Math.abs(o.s - s) < GEGEN.frei + o.len && (laneOverlap(o, lane) || (o.change && o.change.to === lane))) return false;
     }
-    const v = this.acquire(k);
+    const v = this.acquire(k, s);
     v.group.rotation.y = Math.PI;
     const f = fahrerFuer(k, WURF, false);
     // (so schnell, wie es hinter dem Nächsten voraus passt – wie der Nachschub unserer Richtung, einsetzTempo)
@@ -2822,8 +2825,8 @@ function pickLane() {
 // (eingehängt um jeden Weg, auf dem der Verkehr würfelt, auch über rand/chance aus util.js und beim Bau)
 {
   const f = Traffic.prototype.acquire;
-  Traffic.prototype.acquire = function (kind) {
-    return mitZufall(BAU_ZUFALL, () => f.call(this, kind));
+  Traffic.prototype.acquire = function (...args) {
+    return mitZufall(BAU_ZUFALL, () => f.apply(this, args));
   };
 }
 for (const name of ['spawn', 'spawnOncoming', 'populate', 'update', 'megafon', 'elefantenrennen', 'kolonne', 'draengler', 'schwertransport', 'police']) {

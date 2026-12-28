@@ -26,6 +26,7 @@ import { schildwahl } from './schilder.js';
 import { inSprache, spracheVon } from '../../aufschriften/sprachen.js';
 import { planVorstadt } from './vorstadt-plan.js';
 import { amStueck, inHuelle, ohneWurf } from '../../util.js';
+import { saufSchilder, saufStellen } from './sauf.js';
 import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
 
 // (nachMassen: Ein Plan fragt nach einem Baustein, den es noch nicht gibt)
@@ -348,7 +349,12 @@ export function createCityKit(F, { bend = null } = {}) {
       for (;;) {
         const r = gen.next();
         while (neu.length) yield* vorrat(neu.shift(), place.lat);
-        if (r.done) return r.value;
+        if (r.done) {
+          // Halteverbote mit „SAUF BUS“, nur in Frankreich (sauf.js): in den fertigen Plan, der sich dadurch nicht ändert
+          const sauf = saufStellen(r.value, info, opts.poles);
+          if (sauf.length) r.value.sauf = sauf;
+          return r.value;
+        }
         yield;
       }
     },
@@ -431,6 +437,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const menschen = plan.items.filter((it) => kitOf(it.name) === people && (it.name === 'dog' || lebt(info(it.name))));
       // Dazu kommen die vielen, die nur unterwegs sind (stadtleben.js); wo die Fans stehen, geht keiner durch
       const platz = spot ? [[spot.x + FAN_BOX[0] - 0.3, spot.x + FAN_BOX[1] + 0.3, spot.z + FAN_BOX[2] - 0.3, spot.z + FAN_BOX[3] + 0.3]] : [];
+      for (const q of plan.sauf ?? []) platz.push([q.x - 0.3, q.x + 0.3, q.z - 0.3, q.z + 0.3]);
       const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : plan.fusswege ? yield* vorstadtLeben(plan, { uhr }) : { leute: [], dinge: [] };
       yield;
       const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad, spaet: tageszeit(uhr) < 0.5, unter: dazu.unter, leereSitze: dazu.leereSitze });
@@ -643,6 +650,14 @@ export function createCityKit(F, { bend = null } = {}) {
         farJobs.push(() => steht(true, farAt));
         nearJobs.push(() => steht(false, 0));
       }
+      // Halteverbote mit „SAUF BUS“ (sauf.js); ihre Kennungen ziehen keine Zahl aus der Zufallsfolge des Spiels
+      if (plan.sauf) {
+        nearJobs.unshift(() => {
+          root.sauf = ohneWurf(() => saufSchilder(core, plan.sauf));
+          padBounds(root.sauf);
+          root.add(root.sauf);
+        });
+      }
       // alle Menschen des Orts (leben.js): ein eigenes, bewegtes Stück, das erste der nahen
       if (leute.length) {
         nearJobs.unshift(function* () {
@@ -665,7 +680,7 @@ export function createCityKit(F, { bend = null } = {}) {
       }
       // alle stehenden Fahrzeuge (standwagen.js): eigene Netze, je Bild nach dem Abstand in der Form des Verkehrs
       if (wagen.length) {
-        const g = standwagen(wagen, { pad: BEND_PAD, ort: plan.place.key ?? plan.place.name, carU: lazy ? -Infinity : null });
+        const g = standwagen(wagen, { pad: BEND_PAD, ort: plan.place.key ?? plan.place.name, sprache, carU: lazy ? -Infinity : null });
         farJobs.push(function* () {
           yield* g.fern();
           root.add(g.group);
