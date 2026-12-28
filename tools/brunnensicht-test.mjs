@@ -823,6 +823,8 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
     zeichne(b);
     const { p, c } = b.F;
     const felder = { schwarz: [], weiss: [] };
+    // jede Kante je Richtung: Der Ball ist dicht, wenn jede einmal hin und einmal zurück läuft, auch an den Nähten
+    const wege = new Map();
     let [raum, innen, aussen] = [0, Infinity, 0];
     const [u, v, w] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     for (let i = 0; i < p.length; i += 9) {
@@ -831,9 +833,14 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
       // Raumwinkel des Dreiecks von der Mitte aus (van Oosterom und Strackee), nach außen gewickelt zählt er positiv
       const [a, d, e] = [u.length(), v.length(), w.length()];
       raum += 2 * Math.atan2(u.dot(v.clone().cross(w)), a * d * e + u.dot(v) * e + u.dot(w) * d + v.dot(w) * a);
+      const ecken = [u, v, w].map((q) => q.toArray().map((x) => Math.round(x * 1e6)).join());
+      ecken.forEach((e, k) => {
+        const weg = `${e}|${ecken[(k + 1) % 3]}`;
+        wege.set(weg, (wege.get(weg) ?? 0) + 1);
+      });
       const hell = c[i];
       const liste = hell < 0.05 ? felder.schwarz : hell > 0.5 ? felder.weiss : null;
-      liste?.push([u, v, w].map((q) => q.toArray().map((x) => Math.round(x * 1e4)).join()));
+      liste?.push(ecken);
     }
     // zusammenhängende Stücke einer Farbe, je Stück die Zahl seiner Randkanten: Fünf- und Sechseck
     const stuecke = (dreiecke) => {
@@ -856,6 +863,8 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
       return [...rand.values()];
     };
     const fehlt = [];
+    const offen = [...wege].filter(([weg, n]) => n !== 1 || !wege.has(weg.split('|').reverse().join('|'))).length;
+    if (offen) fehlt.push(`${offen} offene Kanten`);
     if (aussen > r * 1.001 || innen < r * 0.96) fehlt.push(`Punkte von ${(innen / r).toFixed(2)} bis ${(aussen / r).toFixed(2)} Halbmessern um die Mitte`);
     if (Math.abs(raum - 4 * Math.PI) > 0.01) fehlt.push(`deckt ${(raum / 4 / Math.PI).toFixed(2)} der Kugel`);
     if (lod === 0) {
@@ -879,6 +888,13 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
   ok(alt.length === 3, `Fußball: Die Prüfung erkennt die Kugel mit Noppen nicht (${alt.join('; ')})`);
   const halb = maengel(({ F }) => F.ball(0, 0.25, 0, 0.25, 0xf4f1ea, { ws: 14, hs: 8, lat: [0, Math.PI / 2] }), 0.25, 1);
   ok(halb.some((m) => m.startsWith('deckt 0.5')), `Fußball: Die Prüfung merkt nicht, dass eine Hälfte fehlt (${halb.join('; ')})`);
+  // und der neue Ball, dem ein einziges Dreieck einer Naht fehlt (Gegenprobe von Codex, 28.12.2026)
+  let naht = 0;
+  const loch = maengel(({ F, lod }) => {
+    const mesh = (P, N, idx, farbe) => F.mesh(P, N, farbe === 0x8d9096 && !naht++ ? idx.slice(3) : idx, farbe);
+    SKULPTUREN.fussball.draw({ F: { mesh }, lod });
+  }, 0.25, 0);
+  ok(naht === 32 && loch.join() === '3 offene Kanten', `Fußball: Die Prüfung merkt nicht, dass ein Stück Naht fehlt (${naht} Nähte, ${loch.join('; ')})`);
   ok(ORTSBRUNNEN.Seesen.fig === 'fussball' && ORTSBRUNNEN.Seesen.bau.ball, 'Seesen: Auf dem Euro-Trinkbrunnen liegt kein Fußball mehr');
 }
 
