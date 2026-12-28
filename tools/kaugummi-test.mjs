@@ -23,7 +23,7 @@ import { KG_KAPUTT, FARBWETTEN, DILLICH } from '../src/game/kaugummiwetten.js';
 import { REDE } from '../src/game/automatenrede.js';
 import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
-import { FINES, WETTEN_LINES } from '../src/data.js';
+import { FINES, WETTEN_LINES, viewerNameAt, fillTemplate, VOICES } from '../src/data.js';
 import { fmtEuro } from '../src/util.js';
 import { CHEER } from '../src/game/economy.js';
 import { WETTEN } from '../src/game/wetten.js';
@@ -31,9 +31,11 @@ import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
 import { keyName, padName, setKeyLayout } from '../src/ui/controls.js';
 import { AKTIONEN, TOUCH_BUTTONS } from '../src/ui/touch.js';
 import { mulberry32, makeStream } from './stream-sim.mjs';
-import { Speech } from '../src/speech.js';
+import { Speech, estimateSpeech, SATZ_PAUSE, aussprache } from '../src/speech.js';
 import { installDom, node, all } from './lib/fakedom.mjs';
 import { automatIn, host, runde } from './lib/kaugummirunde.mjs';
+import { mitStimme } from './lib/stimme.mjs';
+import { Studio } from '../src/game/studio.js';
 
 let fails = 0;
 let checks = 0;
@@ -593,6 +595,104 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
   ok(A.log.studio.length === 1, 'nur ein Tipp je Automat');
 }
 {
+  // Gifhorn: Nach dem Funkloch kam der lange Tipp so spät, dass der Wagen schon vorbei war.
+  // Dieselbe Zeile ziehen, auch wenn am Ende nur Chat und Rand zu sehen sind.
+  const A = anfahrt({ name: 'Gifhorn', d0: TIPP.at, v: 50 / 3.6 });
+  const name = viewerNameAt(A.kg.n);
+  const [lang, kurz] = KG_TEXT.studio.map((text) => fillTemplate(text, { name }));
+  const zeit = (text) => 1.35 * estimateSpeech(text, VOICES.sprachstudio.rate) + 3 + SATZ_PAUSE;
+  const tempo = 40 / 3.6;
+  for (const [v, rest, gesagt] of [
+    [tempo, 149, lang],
+    [tempo, (zeit(lang) + zeit(kurz)) * tempo / 2, kurz],
+    [50 / 3.6, 109.72, zeit(kurz) * 50 / 3.6 < 109.72 ? kurz : null],
+    [90 / 3.6, 149, null],
+    [tempo, 29, null],
+  ]) {
+    const H = anfahrt({ name: 'Gifhorn', d0: TIPP.at, v });
+    H.kg.n = A.kg.n;
+    let gezogen = 0;
+    const pick = H.kg.pick.bind(H.kg);
+    H.kg.pick = (list) => {
+      if (list !== KG_TEXT.studio) return pick(list);
+      gezogen++;
+      return list[0];
+    };
+    H.g.funkloch = 3;
+    H.kg.tickTipp();
+    H.trip.s = H.stopS - rest;
+    H.g.funkloch = 0;
+    H.kg.tickTipp();
+    H.kg.tickTipp();
+    const wo = 'Gifhorn bei ' + (v * 3.6).toFixed(0) + ' km/h und ' + rest.toFixed(1) + ' m';
+    ok(gezogen === 1 && H.log.chat.length === 1 && H.log.chat[0].who === name, wo + ': ein Tipp mit demselben Namen');
+    ok(H.log.studio.length === Number(!!gesagt) && (H.log.studio[0] ?? null) === gesagt, wo + ': falscher oder zu später Studio-Tipp');
+    ok(H.log.toast.length === 1 && H.log.toast[0].text.includes('in ' + Math.round(rest / 10) * 10 + ' m'), wo + ': gerundeter Abstand am Rand');
+  }
+}
+{
+  // „Pommes“ in einem Namen spricht die Stimme als „Pomm-es“. Auch dieser kleine
+  // Unterschied zählt, wenn nach der Satzpause gerade noch drei Sekunden bleiben sollen.
+  const A = anfahrt({ name: 'Gifhorn', v: 50 / 3.6 });
+  A.kg.n = 730; // xX_Pommes_Xx
+  const kurz = fillTemplate(KG_TEXT.studio[1], { name: viewerNameAt(A.kg.n) });
+  const sek = 1.35 * estimateSpeech(aussprache(kurz), VOICES.sprachstudio.rate) + 3 + SATZ_PAUSE;
+  A.trip.s = A.stopS - (sek - 0.05) * A.g.player.speed;
+  A.kg.tickTipp();
+  ok(A.log.chat.length === 1 && !A.log.studio.length, 'Tipp am Automaten: den Namen so lang rechnen, wie er gesprochen wird');
+}
+// In die kurze Pause vor dem Tipp passt noch eine Ansage mit Vorrang. Das Studio entscheidet erst
+// nach ihr, ob es noch für den ganzen Satz, die Kurzfassung oder nur den Chat reicht.
+for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld', 'knapp', 'reicht']) {
+  mitStimme(({ spricht, takt }) => {
+    // Bei 50 km/h und 131,4 m reicht die Schätzung gerade so. Im Takt von 60 Bildern
+    // bleiben nach dem letzten Wort aber nur 2,994 s. Mit 136 m geht der kurze Satz noch.
+    const grenze = lage === 'knapp' || lage === 'reicht';
+    const d0 = lage === 'knapp' ? 131.4 : lage === 'reicht' ? 136 : 149;
+    const { g, kg, trip, log } = anfahrt({ name: 'Gifhorn', d0, wallet: 200 });
+    if (grenze) kg.n = 734; // Frieda1983
+    const saetze = spricht(g);
+    const zeilen = [];
+    let toene = 0;
+    g.audio.tone = () => toene++;
+    g.ui.studio = (text) => zeilen.push(text);
+    g.voiceUntil = 0;
+    g.studio = new Studio(g);
+    g.studio.reset(20, 40);
+    g.t = 100;
+    const name = viewerNameAt(kg.n);
+    const [lang, kurz] = KG_TEXT.studio.map((text) => fillTemplate(text, { name }));
+    const pick = kg.pick.bind(kg);
+    kg.pick = (list) => list === KG_TEXT.studio ? list[0] : pick(list);
+    // Bei drei Sekunden Reaktion passen noch 1,4 s Wartezeit vor den langen Satz.
+    const v = grenze ? 50 / 3.6 : d0 / (1.35 * estimateSpeech(lang, VOICES.sprachstudio.rate) + 3 + 1.4);
+    g.player.speed = v;
+    g.speech.say('Wir sind live.', 'adam');
+    g.t += 2;
+    takt();
+    const amAutomaten = g.t + d0 / v;
+    kg.tickTipp();
+    ok(g.speech.satzPause && g.speech.queue.length === 1, lage + ': Tipp wartet in der Satzpause');
+    if (lage === 'kurz') g.speech.say('Akku voll.', 'board', { priority: true });
+    if (lage === 'Megafon') g.speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { priority: true });
+    if (lage === 'Funkloch') g.funkloch = 2;
+    if (lage === 'vorbei') trip.s += 160;
+    if (lage === 'kein Geld') g.money = -500;
+    for (let i = 0; i < 20 * 60; i++) {
+      g.t += 1 / 60;
+      trip.s += v / 60;
+      takt();
+    }
+    const will = lage === 'Pause' ? lang : lage === 'kurz' || lage === 'reicht' ? kurz : null;
+    const tipps = saetze.filter((s) => s.voice.startsWith('sprachstudio'));
+    ok(tipps.every((t) => t.bis !== null && t.bis + 3 < amAutomaten), lage + ': keine drei Sekunden mehr zum Reagieren');
+    ok(log.chat.length === 1 && log.chat[0].who === name && log.toast.length === 1, lage + ': Chat und Rand genau einmal');
+    ok(tipps.length === Number(!!will) && (tipps[0]?.text ?? null) === will && (!will || tipps[0].ganz), lage + ': falscher oder verspäteter Tipp');
+    ok(zeilen.length === tipps.length && (zeilen[0] ?? null) === will && toene === 2 * tipps.length, lage + ': Untertitel und Gong passen nicht zur Stimme');
+    ok(saetze.every((s) => s.ganz) && !g.speech.queue.length && !g.speech.busy, lage + ': ein Satz unterbrochen oder noch nicht fertig');
+  }, { tempo: 1.35 });
+}
+{
   // selbst gebremst, daneben stehen geblieben: K beginnt die Runde
   const A = anfahrt();
   A.fahr(30, (t, trip) => A.g.player.speed === 0 && A.stopS - trip.s < AUTOMAT.stop.back, (t, trip) => A.stopS - trip.s < 60);
@@ -675,6 +775,23 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
   const { installHud } = await import('./lib/fakedom.mjs');
   installHud();
   const { UI } = await import('../src/ui/ui.js');
+  // Nach dem Funkloch bleiben bei 100 km/h noch 61 m. Hinter einer Verwarnung kam der
+  // Hinweis erst, als der Automat schon hinter dem Wagen lag. Ohne sie blieb er dort stehen.
+  for (const warnung of [false, true]) {
+    const A = anfahrt({ name: 'Gifhorn', d0: 61, v: 100 / 3.6 });
+    const hud = new UI(document.createElement('div'));
+    A.g.ui = hud;
+    if (warnung) hud.toast('🚓 Verwarngeld', 'bad');
+    A.kg.update();
+    ok((warnung ? hud.notices[0] : hud.notice)?.key === 'kaugummi', 'Gifhorn: Tipp vor dem Automaten fehlt');
+    let vorbei = 0;
+    for (let i = 0; i < 180; i++) {
+      A.fahr(1 / 30);
+      hud.tickNotices(1 / 30);
+      if (A.trip.s >= A.stopS && hud.notice?.key === 'kaugummi') vorbei++;
+    }
+    ok(vorbei === 0, 'Gifhorn: Entfernung ' + (warnung ? 'nach Verwarnung ' : '') + 'noch ' + vorbei + ' Bilder hinter dem Automaten');
+  }
   for (const w of KG_WETTEN) {
     for (const [druck, wallet, money] of [[false, 0, 50], [true, 0, 50], [false, 0, 0.05], [false, -5, 0]]) {
       const H = runde(w.nr, { wallet, money });
