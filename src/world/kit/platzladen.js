@@ -19,6 +19,7 @@ import { baellebad, badZeichen } from './baellebad.js';
 import { katzencafe, katzenZeichen } from './katzencafe.js';
 import { bullenZeichen, bullenring } from './bullenring.js';
 import { ballonZeichen, ballonwiese } from './ballon.js';
+import { keksZeichen, keksstand } from './kekse.js';
 import { ARTEN, LADEN, REGAL, REGAL_Z, TAFEL, rund } from './platzladen-waren.js';
 
 const TAU = Math.PI * 2;
@@ -310,6 +311,7 @@ export function platzladen(prop) {
   prop('platzParkenKatze', 'market', (b) => parkschild(b, katzenZeichen));
   prop('platzParkenBulle', 'market', (b) => parkschild(b, bullenZeichen));
   prop('platzParkenBallon', 'market', (b) => parkschild(b, ballonZeichen));
+  prop('platzParkenKeks', 'market', (b) => parkschild(b, keksZeichen));
   edDebevics(prop);
   wassermassage(prop);
   kasse2(prop);
@@ -317,4 +319,5 @@ export function platzladen(prop) {
   katzencafe(prop);
   bullenring(prop);
   ballonwiese(prop);
+  keksstand(prop);
 }

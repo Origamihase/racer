@@ -1177,6 +1177,10 @@ export const VOICES = {
   cowboy: { label: 'Cowboy', pitch: 0.62, rate: 0.9 },
   // der Pilot des Heißluftballons in Warstein (data-erlebnis-ballon.js): ein freundlicher Westfale, den nichts aus der Ruhe bringt
   pilot: { label: 'Pilot', pitch: 0.86, rate: 1.05 },
+  // am Stand mit den Glückskeksen in Speyer (data-erlebnis-kekse.js): ein junger Fan, ein älterer Herr ohne Brille, eine Frau mit Hund
+  keksfan: { label: 'Fan', pitch: 1.14, rate: 1.12 },
+  keksherr: { label: 'Passant', pitch: 0.76, rate: 0.96 },
+  keksfrau: { label: 'Passantin', pitch: 1.08, rate: 1.06 },
   // der Hausmeister der Großfamilie (data-lafamila.js): laut und in Fahrt
   hausmeister: { label: 'Der Hausmeister der Großfamilie', pitch: 0.7, rate: 1.2 },
 };

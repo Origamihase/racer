@@ -249,10 +249,10 @@ const berlin = ort('Berlin', 'shopVeg', 1);
 const amStand = berlin.g.markt.angebot(berlin.sec);
 assert.ok(amStand.length > 1 && amStand.some((e) => e.t === 'eine Berliner Birne'), 'In Berlin gibt es keine Auswahl neben der Birne');
 
-// Alle Orte mit festem Kauf und alle Weihnachtsmärkte, auf denen er etwas kauft (in Gifhorn gibt es stattdessen das Kinderauto,
-// erlebnisse-test), auch bei kleinem Budget.
+// Alle Orte mit festem Kauf und alle Weihnachtsmärkte, auf denen er etwas kauft (in Gifhorn gibt es stattdessen das Kinderauto
+// und in Speyer die Glückskekse, erlebnisse-test), auch bei kleinem Budget.
 const MAERKTE = Object.keys(MARKT_ORTE).filter((key) => !ERLEBNIS_ORTE[key]);
-assert.equal(MAERKTE.length, 32);
+assert.equal(MAERKTE.length, 31);
 for (const [key, { laden }] of Object.entries(LADEN_ORTE)) {
   kaufe(key, laden, anzahl + solo);
   kaufe(key, laden, anzahl + solo, 3);

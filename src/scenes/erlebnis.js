@@ -33,9 +33,10 @@ import { BAELLEBAD_SZENE } from './baellebad.js';
 import { KATZENCAFE_SZENE } from './katzencafe.js';
 import { BULLE_SZENE } from './bulle.js';
 import { BALLON_SZENE } from './ballon.js';
+import { KEKSE_SZENE } from './kekse.js';
 
 /** Je Erlebnis (data-erlebnisse.js) seine Szene. */
-export const SZENEN = { edDebevics: ED_SZENE, kinderauto: GIFHORN_SZENE, wassermassage: MASSAGE_SZENE, kasse2: KASSE_SZENE, baellebad: BAELLEBAD_SZENE, katzencafe: KATZENCAFE_SZENE, bulle: BULLE_SZENE, ballon: BALLON_SZENE };
+export const SZENEN = { edDebevics: ED_SZENE, kinderauto: GIFHORN_SZENE, wassermassage: MASSAGE_SZENE, kasse2: KASSE_SZENE, baellebad: BAELLEBAD_SZENE, katzencafe: KATZENCAFE_SZENE, bulle: BULLE_SZENE, ballon: BALLON_SZENE, glueckskekse: KEKSE_SZENE };
 
 // szene: die laufende, rahmen: je Szene ihr Rahmen, ort: was towns.js gebaut hat, schritt: der zuletzt begonnene, warm: Im Dunkeln war
 // schon alles zu sehen, shot, shotT: Einstellung und seit wann, leuchte: wie weit und breit die des Wagens sonst scheint

@@ -1180,6 +1180,38 @@ export class Audio {
     this.musik(noten);
   }
 
+  // --- Der Stand mit den Glückskeksen in Speyer (data-erlebnis-kekse.js) ---
+  /**
+   * Zu hören ist jedes, wenn es im Bild geschieht (scenes/kekse.js). 0: Ein Keks bricht. 1: Das Telefon macht ein Foto. 2: Dreimal springt
+   * jemand auf einen Karton. 3: Pappe fliegt in die Tonne. 4: Ein Hund schnappt zu und kaut.
+   */
+  kekse(was = 0) {
+    if (!this.ready) return;
+    if (was === 0) {
+      for (const [ab, laut] of [[0.38, 1], [0.41, 0.6], [0.5, 0.35], [0.57, 0.25]]) this.noiseBurst(0.045, 0.2 * laut, { type: 'bandpass', freq: 2300 - 500 * laut, slideTo: 1200, q: 1.2, when: ab });
+      this.tone(520, 0.04, 'triangle', 0.06, 0.38, 240);
+      // der Zettel raschelt
+      for (let i = 0; i < 4; i++) this.noiseBurst(0.07, 0.022, { type: 'highpass', freq: 4200 + 600 * (i % 2), when: 0.66 + i * 0.07 });
+    } else if (was === 1) {
+      this.noiseBurst(0.03, 0.12, { type: 'highpass', freq: 3600, when: 1.3 });
+      this.noiseBurst(0.05, 0.1, { type: 'bandpass', freq: 1900, slideTo: 900, when: 1.38 });
+      this.tone(1760, 0.09, 'sine', 0.03, 1.3, 1320);
+    } else if (was === 2) {
+      for (const [ab, tief] of [[1.35, 170], [2.15, 140], [2.95, 105]]) {
+        this.noiseBurst(0.2, 0.2, { type: 'lowpass', freq: 900, slideTo: 160, when: ab });
+        this.tone(tief, 0.16, 'sine', 0.14, ab, tief * 0.5);
+        for (let i = 0; i < 3; i++) this.noiseBurst(0.05, 0.05, { type: 'bandpass', freq: 1300 + 300 * i, when: ab + 0.05 + i * 0.05 });
+      }
+    } else if (was === 3) {
+      this.noiseBurst(0.5, 0.05, { type: 'bandpass', freq: 700, slideTo: 1500, q: 0.7, when: 1.12 });
+      this.noiseBurst(0.24, 0.18, { type: 'lowpass', freq: 700, slideTo: 140, when: 1.78 });
+      this.tone(98, 0.3, 'triangle', 0.13, 1.78, 70);
+    } else {
+      this.noiseBurst(0.05, 0.12, { type: 'bandpass', freq: 1500, slideTo: 700, when: 0.9 });
+      for (let i = 0; i < 6; i++) this.noiseBurst(0.06, 0.07 - 0.007 * i, { type: 'bandpass', freq: 1900 - 250 * (i % 2), slideTo: 1100, q: 1.1, when: 1.12 + i * 0.21 });
+    }
+  }
+
   // --- Das Bällebad in Leuna (data-erlebnis-baellebad.js) ---
   /** Plastikbälle klackern aneinander. sprung 0: jemand wühlt darin, 1: jemand springt hinein; ab: so viele Sekunden später. */
   baelle(sprung = 0, ab = 0) {

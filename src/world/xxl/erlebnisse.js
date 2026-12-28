@@ -11,6 +11,7 @@ import { baellebadRaten } from './baellebad.js';
 import { katzencafeRaten } from './katzencafe.js';
 import { bullenringRaten } from './bullenring.js';
 import { ballonRaten } from './ballon.js';
+import { keksstandRaten } from './kekse.js';
 
 export const ERLEBNIS_BAU = {
   edDebevics: (kit, plan) => edDebevicsRaten(kit, plan.markt.huetten[0]),
@@ -21,4 +22,5 @@ export const ERLEBNIS_BAU = {
   katzencafe: (kit, plan) => katzencafeRaten(kit, plan.markt.huetten[0]),
   bulle: (kit, plan) => bullenringRaten(kit, plan.markt.huetten[0]),
   ballon: (kit, plan) => ballonRaten(kit, plan.markt.huetten[0]),
+  glueckskekse: (kit, plan) => keksstandRaten(kit, plan.markt.huetten[0]),
 };

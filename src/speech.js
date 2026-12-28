@@ -204,6 +204,10 @@ export class Speech {
       baellemeister: [/Conrad/i, /Killian/i, /Christoph/i, ...MALE, /Google Deutsch/i],
       cowboy: [/Bernd/i, /Ralf/i, /Conrad/i, /Killian/i, ...MALE, /Google Deutsch/i],
       pilot: [/Christoph/i, /Yannick/i, /Killian/i, ...MALE, /Google Deutsch/i],
+      // (am Stand mit den Glückskeksen in Speyer: drei Gäste, jeder mit einer anderen Stimme, wo das Gerät genug hat)
+      keksfan: [/Yannick/i, /Florian/i, /Killian/i, ...MALE, /Google Deutsch/i],
+      keksherr: [/Klaus/i, /Ralf/i, /Bernd/i, /Conrad/i, ...MALE, /Google Deutsch/i],
+      keksfrau: [/Vicki/i, /Marlene/i, /Hedda/i, /Petra/i, ...FEMALE],
       katzenwirt: [/Florian/i, /Jonas/i, /Christoph/i, ...MALE, /Google Deutsch/i],
       kunde: [/Killian/i, /Christoph/i, /Yannick/i, /Conrad/i, ...MALE, /Google Deutsch/i],
       // der Hausmeister der Großfamilie: auch ein Mann, wo das Gerät mehrere hat, nicht derselbe

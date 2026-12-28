@@ -80,7 +80,7 @@ ok(doppelt('Adam: „Ein Stand für Mitleidskäufe“ 🛍️', ['Ein Stand für
 // --- 2. Parklücke: jeder Ort ------------------------------------------------------------------------------------------
 ok(!/kleingeld/i.test(JSON.stringify([KAUF_TEXT, MARKT_SZENE, LADEN_SZENE])), 'Bei Kartenzahlung ist noch von Kleingeld die Rede');
 const orte = Object.keys(MARKT_ORTE);
-/** … ohne Gifhorn: Dort kauft er nichts, das Studio sagt das Erlebnis an (erlebnisse-test). */
+/** … ohne Gifhorn und Speyer: Dort kauft er nichts, das Studio sagt das Erlebnis an (erlebnisse-test). */
 const kaufOrte = orte.filter((key) => !ERLEBNIS_ORTE[key]);
 const plaene = new Map();
 const enge = { hinein: Infinity, hinaus: Infinity }; // so nah kommt er den parkenden Autos dabei höchstens
@@ -99,7 +99,7 @@ for (const key of orte) {
     ok(!S.g.markt.run && druck(S) === 'einparken' && S.g.automat, `${wo}: Nur die Taste soll das Einparken starten`);
     ok(!druck(S) && S.g.markt.run.phase === 'einparken', `${wo}: zweiter Tastendruck während des Einparkens`);
     const erlaubt = einkaeufe.filter((e) => e.ort === key);
-    // (in Gifhorn kauft er nichts, dort beginnt das Erlebnis: gifhorn-test, erlebnisse-test)
+    // (in Gifhorn und Speyer kauft er nichts, dort beginnt das Erlebnis: gifhorn-test, erlebnisse-test)
     const erlebt = ERLEBNIS_ORTE[key];
     const zuKaufen = erlebt ? [] : S.g.markt.run.wahl.auswahl;
     // (hat Adam dort mindestens drei Dinge gefunden, gibt es nur die, sonst ist immer eins davon dabei)
@@ -415,7 +415,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   // an, nicht den Wagen, und winkt nicht. Danach geht es weiter wie vorher
   globalThis.window = { innerWidth: 1920, innerHeight: 1080 };
   let winkte = 0;
-  for (const name of ['Innsbruck', 'Speyer', 'Bremen', 'Timmendorfer Strand']) {
+  for (const name of ['Innsbruck', 'Weimar', 'Bremen', 'Timmendorfer Strand']) {
     const O = leuteIn(city, name, { grad: 2, winter: 'winter' });
     const sec = abschnitt(places.find((q) => q.name === name), false);
     const { S, M, gruppe, bild } = beginne(ok, sec, O.plan, buchtOf(sec).s0 + 12, { leben: O.gruppe });
@@ -454,7 +454,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   ok(winkte > 0, 'Kein Verkäufer winkt dem Wagen, dann prüft das hier nichts');
 
   // Zu jedem Einkauf ein Mitbringsel, Bild für Bild
-  const { sec, plan } = plaene.get('Speyer');
+  const { sec, plan } = plaene.get('Weimar');
   for (const was of einkaeufe) bildFuerBild(ok, sec, plan, was, MARKT_SZENE[was.t].ding);
 
   // Die Totale dreht sich zum Wagen, wenn er dann ins Bild passt, sonst nicht
@@ -798,7 +798,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   // im nächsten Stream nicht mehr (der Eigentümer, 27.12.2026: „Das Sprachstudio muss nicht jedes Mal den Mitleidskauf erklären“)
   for (const [kmh, rein, kann] of [[50, 0], [30, 1], [30, 0, true]]) {
     mitUhr(({ lauf }) => {
-      const viele = ['Bochum', 'Essen', 'Köln', 'Fulda', 'Weimar', 'Kiel', 'Bremen', 'Speyer', 'Hannover', 'Hamburg'].map((key, i) => {
+      const viele = ['Bochum', 'Essen', 'Köln', 'Fulda', 'Weimar', 'Kiel', 'Bremen', 'Leipzig', 'Hannover', 'Hamburg'].map((key, i) => {
         const { sec, plan } = plaene.get(key);
         const ab = i * 1500 - sec.spotS;
         return { ...sec, s0: sec.s0 + ab, s1: sec.s1 + ab, spotS: i * 1500, plan };

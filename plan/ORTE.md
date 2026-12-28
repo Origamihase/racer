@@ -189,6 +189,10 @@ Der Stand an der Parklücke ist ausgedacht, auch das Tor mit dem Schild BULL RID
 
 Die Wiese an der Parklücke ist ausgedacht, auch das Schild BALLONFAHRT und die Farben der Hülle: Adam fuhr am 09.09.2023 bei der Montgolfiade in Warstein mit ([Video](https://youtu.be/vjdKsrctiBo)). Aus dem Video stammen der enge Korb (6:17), die falsche Tasche (0:30), die Zuckerdose, die an Höhe verliert (8:19), der Schraubendreher am Himmel (9:52), die Landung in mehreren Hüpfern (15:34) und die Taufe mit Feuer, Bier und Erde (24:36). Im Spiel wird mit Wasser getauft. Wie die Ballons genau aussehen, wie der Pilot aussieht und die Kiste, auf der Mini Adam steht, ist ausgedacht.
 
+### Speyer · Die Glückskekse
+
+Der Stand an der Parklücke ist ausgedacht, auch das Schild GLÜCKSKEKSE, der große Keks auf dem Dach und die Kreidetafel: Adam trug seine Kekse in einer Kiste über den Weihnachtsmarkt ([Video vom 05.01.2025](https://youtu.be/5UPO34y5bkY)). Aus dem Video stammen der Spickzettel (0:12), „ein paar Gewinne und viele, viele Verluste“ (4:15), die Kiste (14:03), die platt getretene Pappe (13:13) und der breite Mülleimer (13:19). Was auf den Zetteln steht, stand dort auch darauf. So groß wie im Spiel waren sie nicht, sonst könnte sie hier niemand lesen. Wie die drei Gäste und der Hund aussehen, ist ausgedacht.
+
 ### Gifhorn · Kinderauto
 
 Das Kinderauto und die Einkaufswagen stehen bei der [Großfamilie](../src/world/kit/lafamila.js) am Brunnenplatz. Das Vorbild ist das Video vom [28.09.2017](https://youtu.be/XsAC2aZgJEk?t=3274), Form und Farben sind ausgedacht, ein Automat mit Münzkasten für einen Euro.

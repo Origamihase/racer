@@ -37,6 +37,9 @@ const { BAD } = await import('../src/world/kit/baellebad.js');
 const { BALLEN, RING } = await import('../src/world/kit/bullenring.js');
 const { KORB, WIESE } = await import('../src/world/kit/ballon.js');
 const { KISTE } = await import('../src/world/xxl/ballon.js');
+const { ZETTEL } = await import('../src/data-erlebnis-kekse.js');
+const { THEKE: KEKSTHEKE, TONNE } = await import('../src/world/kit/kekse.js');
+const { KARTON } = await import('../src/world/xxl/kekse.js');
 const { BAUM, CAFE, KISSEN, REGALE, STUEHLE, THEKE, TISCH } = await import('../src/world/kit/katzencafe.js');
 
 let fehler = 0;
@@ -301,6 +304,23 @@ const BILD = {
     // (Rand, Riemen und Gestell des Korbs dürfen vor seinem Bauch sein, aber nicht vor den Augen)
     davor: (ort) => [ort.fahrt],
     bleibt: ['pilot'],
+  },
+  glueckskekse: {
+    festes: (plan) => {
+      const { x, z, ry } = plan.markt.huetten[0];
+      return [['platzKekse', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
+    },
+    koepfe: (ort) => ({ keksfan: [ort.leute.keksfan.fig, 1.46], keksherr: [ort.leute.keksherr.fig, 1.39], keksfrau: [ort.leute.keksfrau.fig, 1.42] }),
+    dinge: (suche) => {
+      const zettel = () => Object.keys(ZETTEL).map((n) => suche(`Zettel: ${n}`)()).find((o) => o.visible);
+      return {
+        zeigtKeks: suche('keks'), zeigtZettel: suche('brett'), sucht: suche('brett'), wahl: suche('brett'), fragtBild: suche('handy'), foto: suche('handy'), liest: zettel, haeltWeg: zettel, liestVor: zettel, liestSelbst: zettel,
+        nimmtLetzten: suche('keks'), gibtHund: suche('knochen'), traegtKarton: suche('karton'), platt: suche('karton'), liebtTonne: suche('karton'),
+      };
+    },
+    dazu: keksOrdnung,
+    immer: pappeUnterDenFuessen,
+    bleibt: ['keksfan', 'keksherr', 'keksfrau'],
   },
 };
 /**
@@ -615,6 +635,50 @@ function ballonOrdnung(ort, adam, tut, was) {
     if (!wann.includes(tut)) continue;
     const d = adam.worldToLocal(ort.sachen[n].getWorldPosition(new THREE.Vector3()));
     ok(ort.sachen[n].visible && d.length() < 0.85 && d.z > 0.15, `${was}: ${n} ist nicht in seiner Hand (${d.toArray().map((x) => x.toFixed(2))})`);
+  }
+}
+/** Er tritt die Pappe wirklich platt: Seine Füße sind auf ihr oder darüber, nie darin, und höher wird sie nicht mehr. */
+function pappeUnterDenFuessen(ort, was) {
+  if (!was.includes('trete ich natürlich vorher die Pappe platt')) return;
+  const { karton } = ort.sachen;
+  const adam = ort.group.children.find((o) => o.name === SZENEN.glueckskekse.name).children[0];
+  const oben = karton.scale.y * KARTON.h;
+  if (Math.hypot(adam.position.x - karton.position.x, adam.position.z - karton.position.z) < 0.25) ok(adam.position.y > oben - 0.02, `${was}: Mini Adam steckt ${((oben - adam.position.y) * 100).toFixed(0)} cm im Karton`);
+  ok(zuletzt.was !== was.replace(/ nach .*/, '') || oben < zuletzt.hoch + 1e-6, `${was}: Der Karton wird wieder höher`);
+  Object.assign(zuletzt, { ort, was: was.replace(/ nach .*/, ''), hoch: oben });
+}
+/**
+ * In Speyer steht auf dem Zettel genau das, was vorgelesen wird, und er schaut in die Kamera. Es gibt immer nur einen davon und höchstens
+ * einen ganzen Keks. Niemand steckt in der Theke, in der Tonne oder in jemand anderem, und wer liest, hat den Zettel zwischen den Händen.
+ */
+function keksOrdnung(ort, adam, tut, was) {
+  const { sachen: D, leute } = ort;
+  const p = new THREE.Vector3();
+  const seit = +/nach ([\d.]+) s/.exec(was)[1];
+  const da = Object.entries(D.zettel).filter(([, o]) => o.visible);
+  ok(da.length < 2, `${was}: ${da.length} Zettel auf einmal`);
+  ok(!(D.keks.visible && D.haelfte1.visible), `${was}: Der Keks ist ganz und zerbrochen`);
+  if (['liest', 'liestVor', 'liestSelbst'].includes(tut) && seit > 1) {
+    const [name, o] = da[0] ?? [];
+    const satz = was.match(/„(.*)“/)[1];
+    ok(name && ZETTEL[name].join(' ') === satz.toUpperCase(), `${was}: Auf dem Zettel steht „${name && ZETTEL[name].join(' ')}“`);
+    if (o) {
+      const n = new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld);
+      const zu = p.setFromMatrixPosition(m.camera.matrixWorld).sub(o.getWorldPosition(new THREE.Vector3())).normalize();
+      ok(Math.abs(n.dot(zu)) > 0.8, `${was}: Der Zettel schaut an der Kamera vorbei (${n.dot(zu).toFixed(2)})`);
+      ok(D.haelfte1.visible && D.haelfte2.visible, `${was}: Die Hälften des Kekses fehlen`);
+      const wer = tut === 'liestSelbst' ? adam : Object.values(leute).filter((L) => L.fig.visible).map((L) => L.fig).sort((a, b) => a.position.distanceTo(o.position) - b.position.distanceTo(o.position))[0];
+      const d = wer.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+      ok(d.z > 0.2 && d.z < 0.62 && Math.abs(d.x) < 0.3, `${was}: Der Zettel ist nicht vor dem, der ihn hält (${d.toArray().map((x) => x.toFixed(2))})`);
+    }
+  }
+  const wer = [['Mini Adam', adam, 0.15], ...Object.entries(leute).filter(([, L]) => L.fig.visible).map(([n, L]) => [n, L.fig, 0.16])];
+  for (const [i, [n, o, r]] of wer.entries()) {
+    for (const [ding, { x, z, w, d }] of [['Theke', KEKSTHEKE], ['Tonne', TONNE]]) {
+      const [dx, dz] = [Math.abs(o.position.x - x) - w / 2, Math.abs(o.position.z - z) - d / 2];
+      ok(Math.max(dx, dz) > r - 0.02, `${was}: ${n} steckt in der ${ding} (${dx.toFixed(2)}, ${dz.toFixed(2)})`);
+    }
+    for (const [n2, o2] of wer.slice(i + 1)) ok(Math.hypot(o.position.x - o2.position.x, o.position.z - o2.position.z) > 0.42, `${was}: ${n} und ${n2} stecken ineinander`);
   }
 }
 /**
