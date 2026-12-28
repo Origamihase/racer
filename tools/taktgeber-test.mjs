@@ -314,11 +314,12 @@ console.log('7. Regen auf Wunsch:');
     // ob er noch zählt, und fragt nicht)
     const unklar = starts.some((t) => Math.abs(g.t - t - 3600) < 3);
     const voll = starts.filter((t) => g.t - t < 3600).length;
-    // (der Wunsch ist sofort fällig; wunschTick wartet nur eine Folge, ein Laden oder ein Funkloch ab. Es zählt, wie viele
-    // Schauer es waren, als er an der Reihe war)
+    // Beim Laden kann der Regen von selbst einsetzen, während die Antwort noch wartet.
+    // Der Schauer erfüllt den Wunsch schon und zählt bei der Antwort bereits zur Stunde.
     const w = wuensche.at(-1);
     if (w && !w.t && !g.wunschOffen) {
       Object.assign(w, { t: g.t, voll, unklar });
+      w.schon = starts.at(-1) > w.gestellt;
       w.erfuellt = (g.stats.wuensche?.regen || 0) > w.regen;
       w.zeile = S.log.chat.slice(w.n).some((m) => m.name === w.name && WUNSCH.nicht.some((l) => m.text.startsWith(l.split('{')[0])));
       w.frei = w.voll < REGEN.stunde;
@@ -344,9 +345,9 @@ console.log('7. Regen auf Wunsch:');
   const fertig = wuensche.filter((w) => w.t && !w.unklar);
   const ja = fertig.filter((w) => w.erfuellt);
   const nein = fertig.filter((w) => !w.erfuellt);
-  // erfüllt heißt: Es fängt binnen 20 s an – und nur, solange noch ein Schauer frei war; sonst sagt es der Wünschende
-  for (const w of ja) ok(w.frei && starts.some((t) => t >= w.t - 1 && t <= w.t + 20), `Wunsch um ${w.gestellt.toFixed(0)} s: „erfüllt“ nach ${w.voll} Schauern in dieser Stunde, Beginne ${starts.map((t) => t.toFixed(0)).join(', ')} s`);
-  for (const w of nein) ok(!w.frei && w.zeile, `Wunsch um ${w.gestellt.toFixed(0)} s: nicht erfüllt nach ${w.voll} Schauern in dieser Stunde, Zeile des Wünschenden ${w.zeile}`);
+  // Blieb es bis zur Antwort trocken, braucht es noch einen freien Schauer und Regen binnen 20 s.
+  for (const w of ja) ok(w.schon || (w.frei && starts.some((t) => t > w.t && t <= w.t + 20)), `Wunsch um ${w.gestellt.toFixed(0)} s: „erfüllt“ nach ${w.voll} Schauern in dieser Stunde, Beginne ${starts.map((t) => t.toFixed(0)).join(', ')} s`);
+  for (const w of nein) ok(!w.schon && !w.frei && w.zeile, `Wunsch um ${w.gestellt.toFixed(0)} s: nicht erfüllt nach ${w.voll} Schauern in dieser Stunde, Zeile des Wünschenden ${w.zeile}`);
   ok(ja.length >= 5 && nein.length >= 20, `${ja.length} erfüllte und ${nein.length} unerfüllte Wünsche (der Fall prüft nichts)`);
   ok(gefragt.frei >= 40 && angeboten.frei >= 5, `Regen angeboten, solange noch einer frei ist: ${angeboten.frei} von ${gefragt.frei} (der Fall prüft nichts)`);
   ok(gefragt.voll >= 200 && angeboten.voll === 0, `Regen angeboten, obwohl es schon ${REGEN.stunde}-mal geregnet hat: ${angeboten.voll} von ${gefragt.voll}`);
