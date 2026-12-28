@@ -673,7 +673,9 @@ for (const [key, E] of NEUE) {
         };
         const kopf = (w) => (w === 'adam' ? kopfAdam.localToWorld(new THREE.Vector3(0, 0.2, 0.08)) : koepfe[w][0].localToWorld(new THREE.Vector3(0, koepfe[w][1], 0.08)));
         if (s?.t) {
-          zeigt(s.w, kopf(s.w));
+          // (der ganze Kopf, von der Seite gut 24 cm breit, nicht nur seine Mitte)
+          const k = kopf(s.w);
+          zeigt(s.w, k, Math.max(8, (0.12 / k.distanceTo(m.camera.position)) * (H / 2) * m.camera.projectionMatrix.elements[5]));
           ok(s.w === 'adam' || koepfe[s.w][0].visible, `${was}: ${s.w} ist nicht da`);
         }
         if (R.phase === 'wahl') zeigt('adam', kopf('adam'));
