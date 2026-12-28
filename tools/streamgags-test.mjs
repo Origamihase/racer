@@ -1244,9 +1244,10 @@ function kofferraum(st, spin) {
   // (… und sonst gibt es nirgends Konfetti im Bild: Code-Audit 11 R27-G-Antwort-e, 19.12.2026 – bei klemmender
   // Kofferraumklappe (Heck Stufe 3) rieselte es aus dem Spalt, auch ohne Kanone, damage-fx.js ConfettiTrail. Im Code
   // (ohne Kommentare) steht „confetti“ nur in der Scheibe der Kanone, ihrem Klang, ihrem Auslöser und dem Leeren beim
-  // Start; ausgelöst wird es nur über cockpit.addConfetti, und das nur in ziel.js)
+  // Start; ausgelöst wird es nur über cockpit.addConfetti, und das nur in ziel.js. In aufschriften/fahrzeuge.js steht es als
+  // Wort: Die Spedition „Konfetti-Transporte“ heißt in Frankreich „Transports Confetti“, #603)
   {
-    const ERLAUBT = ['src/cockpit/cockpit.js', 'src/audio.js', 'src/game/parts/ziel.js', 'src/game/game.js'];
+    const ERLAUBT = ['src/cockpit/cockpit.js', 'src/audio.js', 'src/game/parts/ziel.js', 'src/game/game.js', 'src/aufschriften/fahrzeuge.js'];
     const alle = [];
     const walk = (dir) => {
       for (const e of readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true })) {
