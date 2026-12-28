@@ -79,13 +79,13 @@ const ORT = [3.21, 1.13, 7.45];
  * Ein Bildpunkt auf einer Fläche mit der Normalen n: { farbe, orte: wo er die Karte liest }. karte: ihre vier Kanäle.
  * grad: das Kennzeichen (curve.js formWert), ton: Farbe der Fläche, ort: Ort im Modell mal KORN.
  */
-const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, karte = [0.5, 0.5, 0.5, 0.5] } = {}) => {
+const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, oben = n[1], karte = [0.5, 0.5, 0.5, 0.5] } = {}) => {
   const a = normalize(cross(n, Math.abs(n[1]) < 0.9 * Math.hypot(...n) ? [0, 1, 0] : [1, 0, 0]));
   const b = normalize(cross(n, a));
   const orte = [];
   const steht = grad !== FIGUR; // (Menschen und Tiere haben keinen Ort, curve.js WEICH_BEGIN)
   const farbe = muster({
-    vCw: [weichheit(formWert(3, grad)), 3, 1, 0],
+    vCw: [weichheit(formWert(3, grad)), 3, 1 - Math.max(oben, 0), 0],
     vCwSchnee: schnee,
     cwWeiss: weiss,
     cwSchneeflecken: () => flecken({ vCwSchnee: schnee, vCwGerade: ort, uSchneeWeg: 0, uCloudTex: () => karte }),
@@ -165,6 +165,11 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
     const eis = wert(KUPPEL, 1), frei = wert(KUPPEL, 0);
     ok(y < 0.26 ? eis === frei : eis > frei && eis < wert(STOFFDACH, 1), 'Schnee auf der Kuppel bei Neigung ' + y);
   }
+  // Zwei benachbarte Dreiecke an derselben Kante einer runden Haube
+  // (Schwetzingen). Die geglättete Normale ist dort auf beiden Seiten gleich.
+  const rand = (art, y) => punkt(art, [Math.sqrt(1 - y * y), y, 0], { oben: 0.53, schnee: 1 }).farbe[2];
+  ok(rand(KUPPEL, 0.15) === rand(KUPPEL, 0.8), 'Schneestufe an der Kuppel');
+  ok(rand(STOFFDACH, 0.15) < rand(STOFFDACH, 0.8), 'Die Dachkante wurde mit geglättet');
   // Im Sommer behält Reet die Halme. Eine grüne Metallfläche bleibt glatt.
   for (const [art, vorher] of [[REETDACH, RINDE], [STOFFDACH, 0], [KUPPEL, 0], [HANG, 0], [HECKE, 0]]) {
     const n = [0.6, 0.8, 0], o = { ton: [0.14, 0.27, 0.21] };

@@ -1254,7 +1254,9 @@ const WEICH_FUSS = /* glsl */ `
       // Die Wiese taut in Flecken ab, auf dem Dach würden dabei rote Inseln stehen bleiben.
       // Dünner Reif dämpft zuerst die Ziegelfarbe, damit das Dach nicht rosa wird.
       float decke = smoothstep(.32,.38,vCwSchnee+maserung*.04);
-      float oben = kuppel ? .82 * smoothstep(.26,.77,ny) : smoothstep(.08,.35,ny);
+      // An der Kuppel die interpolierte Neigung. Sonst hat jeder Ring
+      // zwischen zwei Profilpunkten eine eigene scharf begrenzte Schneestufe.
+      float oben = kuppel ? .82 * smoothstep(.26,.77,1. - vCw.z) : smoothstep(.08,.35,ny);
       float grau = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(grau), oben * smoothstep(.0,.28,decke));
       diffuseColor.rgb = mix(diffuseColor.rgb, cwWeiss * (1. + maserung * .14), decke * oben);

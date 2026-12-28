@@ -343,8 +343,8 @@ function domturm(b) {
   F.lathe(0, 42.9, z, [[r, 0], [r, 23.1], [r + 0.7, 23.5], [r + 0.7, 24.6]], ROT, { seg: 8, facet: true, a0: Math.PI / 8 });
   const ap = r * Math.cos(Math.PI / 8);
   for (let k = 0; k < 8; k++) b.at(0, 0, z, (k * Math.PI) / 4, () => b.at(0, 0, ap, 0, () => bogenfenster(b, 0, 46, 2.5, 17)));
-  F.lathe(0, 67.5, z, [[r - 0.6, 0], [r - 0.7, 3], [r - 1.5, 8], [r - 3, 12.4], [1.7, 15.2]], mix(ROT, FASSADE.schiefer, 0.35), { seg: 8, facet: true, a0: Math.PI / 8, bottom: true });
-  F.lathe(0, 82.6, z, [[1.75, 0], [1.6, 5.2], [2.1, 5.6], [0, 12.15]], ROT, { seg: 8, facet: true, a0: Math.PI / 8 });
+  F.kuppel(0, 67.5, z, [[r - 0.6, 0], [r - 0.7, 3], [r - 1.5, 8], [r - 3, 12.4], [1.7, 15.2]], mix(ROT, FASSADE.schiefer, 0.35), { seg: 8, facet: true, a0: Math.PI / 8, bottom: true });
+  b.dach(() => F.lathe(0, 82.6, z, [[1.75, 0], [1.6, 5.2], [2.1, 5.6], [0, 12.15]], ROT, { seg: 8, facet: true, a0: Math.PI / 8 }));
   // Langhaus und Querhaus: Dächer aus Schiefer (First und Traufe geschätzt nach den Fotos)
   F.box(0, 0, -a - 24, 21, 21, 48, ROT, { skip: 'btf', g: [0.88, 1.03] });
   F.box(0, 0, -a - 28, 64, 21, 13, ROT, { skip: 'bt', g: [0.88, 1.03] });
@@ -367,9 +367,11 @@ function martinsturm(b) {
   for (const dreh of [0, Math.PI / 2, -Math.PI / 2]) b.at(0, 0, mz, dreh, () => {
     F.box(0, 0, a / 2 + 1, 12.4, 17, 2, TUFF, { skip: 'btkf', g: [0.88, 1.03] });
     F.lathe(0, 0, a / 2 + 2, [[6.2, 0], [6.2, 12.2], [5.9, 12.4], [5.9, 14.6], [6.5, 14.9], [6.5, 17]], [TUFF, hell, FASSADE.anthrazit, hell, TUFF], { seg: 9, a0: -Math.PI / 2, a1: Math.PI / 2, top: false, g: [0.9, 1.03] });
-    F.lathe(0, 17, a / 2 + 2, [[6.9, 0], [0, 5.4]], SCHIEFER, { seg: 9, a0: -Math.PI / 2, a1: Math.PI / 2, bottom: true });
-    F.quad([-6.9, 17, a / 2 + 2], [0, 22.4, a / 2 + 2], [0, 22.4, a / 2 - 0.1], [-6.9, 17, a / 2 - 0.1], SCHIEFER);
-    F.quad([0, 22.4, a / 2 + 2], [6.9, 17, a / 2 + 2], [6.9, 17, a / 2 - 0.1], [0, 22.4, a / 2 - 0.1], SCHIEFER);
+    b.dach(() => {
+      F.lathe(0, 17, a / 2 + 2, [[6.9, 0], [0, 5.4]], SCHIEFER, { seg: 9, a0: -Math.PI / 2, a1: Math.PI / 2, bottom: true });
+      F.quad([-6.9, 17, a / 2 + 2], [0, 22.4, a / 2 + 2], [0, 22.4, a / 2 - 0.1], [-6.9, 17, a / 2 - 0.1], SCHIEFER);
+      F.quad([0, 22.4, a / 2 + 2], [6.9, 17, a / 2 + 2], [6.9, 17, a / 2 - 0.1], [0, 22.4, a / 2 - 0.1], SCHIEFER);
+    });
   });
   // Vierungsturm: zwei Geschosse mit gekuppelten Bogenfenstern
   F.box(0, 0, mz, a, 47, a, TUFF, { skip: 'bt', g: [0.88, 1.04] });
@@ -382,10 +384,10 @@ function martinsturm(b) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const [px, pz] = [sx * (a / 2 + 0.3), mz + sz * (a / 2 + 0.3)];
     F.lathe(px, 0, pz, [[2.1, 0], [2.1, 50], [2.45, 50.4], [2.45, 51]], hell, { seg: 8, facet: true, a0: Math.PI / 8, top: false, g: [0.84, 1.05] });
-    F.lathe(px, 51, pz, [[2.55, 0], [0, 10.4]], SCHIEFER, { seg: 8, facet: true, a0: Math.PI / 8, bottom: true });
+    b.dach(() => F.lathe(px, 51, pz, [[2.55, 0], [0, 10.4]], SCHIEFER, { seg: 8, facet: true, a0: Math.PI / 8, bottom: true }));
   }
   // der steile Helm, oben die goldene Spitze
-  F.lathe(0, 47.7, mz, [[7.2, 0], [5.4, 5], [0, 27.5]], SCHIEFER, { seg: 8, facet: true, a0: Math.PI / 8, bottom: true });
+  b.dach(() => F.lathe(0, 47.7, mz, [[7.2, 0], [5.4, 5], [0, 27.5]], SCHIEFER, { seg: 8, facet: true, a0: Math.PI / 8, bottom: true }));
   F.lathe(0, 74.4, mz, [[0.45, 0], [0.5, 0.6], [0, 3]], 0xe0b04a, { seg: 5, bottom: true });
   // Langhaus
   F.box(0, 0, mz - a / 2 - 14.5, 12.6, 21.1, 29, TUFF, { skip: 'btf', g: [0.88, 1.03] });

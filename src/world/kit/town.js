@@ -112,7 +112,7 @@ function church(b, p) {
   b.gable(0, nh, z0 - nl / 2, nw, nl, rh, roofCol, { axis: 'z', oe: 0.35, og: 0.25 });
   const ar = nw * 0.36;
   T.lathe(0, 0, z0 - nl, [[ar, 0], [ar, nh - 0.6]], WHITE, { seg: 8, a0: Math.PI / 2, a1: Math.PI * 1.5, top: false, ks: [0.88, 1] });
-  F.lathe(0, nh - 0.6, z0 - nl, [[ar + 0.3, 0], [ar * 0.6, rh * 0.42], [0, rh * 0.62]], roofCol, { seg: 8, a0: Math.PI / 2, a1: Math.PI * 1.5, g: [0.86, 1.04], bottom: near });
+  b.dach(() => F.lathe(0, nh - 0.6, z0 - nl, [[ar + 0.3, 0], [ar * 0.6, rh * 0.42], [0, rh * 0.62]], roofCol, { seg: 8, a0: Math.PI / 2, a1: Math.PI * 1.5, g: [0.86, 1.04], bottom: near }));
   // Bogenfenster an den Längsseiten
   const nWin = p.wins ?? 3;
   for (const s of [-1, 1]) {
@@ -550,7 +550,7 @@ defs.townHall = {
     if (near) b.at(0, 0, (tw - d) / 2, 0, () => {
       b.sides(tw, tw, () => archWin(b, 0, ty + 0.7, 0.7, 1.4, { cross: 0, fw: 0.08 }), 'frl');
     });
-    F.lathe(0, ty + 2.4, -d / 2, onion(1.05, 2.6), CITY.copper, { seg: 8, g: [0.86, 1.05] });
+    F.kuppel(0, ty + 2.4, -d / 2, onion(1.05, 2.6), CITY.copper, { seg: 8, g: [0.86, 1.05] });
     weathercock(b, 0, ty + 4.9, -d / 2);
     if (near) for (const s of [-1, 1]) b.xf([s * 1.5, 0.3 + gh + 0.7, 0.85], [0.5, 0, 0], 1, () => flag(b, 0, 0, 0, 2.6, s > 0 ? FLAG.pink : FLAG.mint, 1.2));
     return { w, d, h: ty + 6.6, over: 1 };
@@ -1114,7 +1114,7 @@ function copperTurret(b, x, y, z, r, h, near) {
   const { T, F, G } = b;
   const seg = near ? 12 : 6;
   T.lathe(x, y, z, [[r, 0], [r, h]], 0xffffff, { seg, top: false, ks: [0.9, 1] });
-  F.lathe(x, y + h, z, [[r + 0.15, 0], [r + 0.15, 0.2], [0.05, 0.2 + r * 2.6]], COPPER, { seg, bottom: true, g: [0.86, 1.08] });
+  b.dach(() => F.lathe(x, y + h, z, [[r + 0.15, 0], [r + 0.15, 0.2], [0.05, 0.2 + r * 2.6]], COPPER, { seg, bottom: true, g: [0.86, 1.08] }));
   F.ball(x, y + h + 0.25 + r * 2.6, z, 0.12, PAL.signYellow, { ws: 6, hs: 4 });
   if (near) for (const a of [0.5, -0.5]) b.at(x + Math.sin(a) * r, 0, z + Math.cos(a) * r, a, () => G.rect(0, y + h * 0.35, 0.01, 0.35, 0.8, mix(PAL.glass, PAL.glassDark, 0.3)));
 }
@@ -1189,7 +1189,7 @@ defs.cityGate = {
     for (const sx of [-1, 1]) {
       for (const z of [0, -d]) {
         F.lathe((sx * w) / 2, 9.4, z, [[0.2, 0], [0.95, 1.1], [0.95, 4.9]], PAL.wall[6], { seg: 8, top: false, bottom: true, ks: [0.75, 0.95, 1] });
-        F.lathe((sx * w) / 2, 14.3, z, [[1.15, 0], [0, 2.6]], ROOF[1], { seg: 8, bottom: true, g: [0.86, 1.05] });
+        b.dach(() => F.lathe((sx * w) / 2, 14.3, z, [[1.15, 0], [0, 2.6]], ROOF[1], { seg: 8, bottom: true, g: [0.86, 1.05] }));
       }
     }
     weathercock(b, 0, h + 5.1, -d / 2);
