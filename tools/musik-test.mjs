@@ -10,7 +10,7 @@
 //    nichts aus der Folge klingt danach weiter; und wo eine Folge endet (this.tv = null), endet auch ihre Musik.
 // node tools/musik-test.mjs
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { KEINE_GERAEUSCHE } from './lib/hoerprobe.mjs';
+import { KEINE_GERAEUSCHE, ohneLage } from './lib/hoerprobe.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -170,6 +170,9 @@ const ARGS = { tick: [2000, 0.02], clip: [3], crash: ['front', 10], squeal: [1],
 const T = 100;
 {
   const namen = Object.getOwnPropertyNames(Audio.prototype).filter((k) => !KEINE_GERAEUSCHE.has(k) && typeof Audio.prototype[k] === 'function');
+  // (gemessen wird im Browser, in der Klick-Probe: Dort fiel ein neues Geräusch ohne Lage erst nach 40 Minuten auf)
+  const ohne = ohneLage(namen);
+  ok(!ohne.length, `Audio.${ohne.join(', Audio.')}: Wo muss man es hören? In GERAEUSCHE eintragen (tools/lib/hoerprobe.mjs)`);
   const lang = [];
   let laengstes = { m: '', s: 0 };
   for (const m of namen) {
