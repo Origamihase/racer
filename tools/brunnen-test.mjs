@@ -18,6 +18,9 @@
 //   Bäume, Laternen; der Plan wie towns.js townPlan) verstellt einer Kamera die Sicht auf Fenster und Brunnen.
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
+import { makeStream } from './stream-sim.mjs';
+import { startNode, startPlace } from '../src/game/starts.js';
+import { aktion } from '../src/game/aktion.js';
 import { places, townLen } from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
 import { Game, AUKTION, WAY } from '../src/game/game.js';
@@ -653,6 +656,58 @@ const way = { offers: 0, place: '', gifts: [], arrive: 0, wayMean: 0 };
     way.wayMean += sum(eb.wayGifts()) / 300;
   }
   ok(way.wayMean < 0.5 * way.arrive, `unterwegs: Brunnenspenden ${way.wayMean.toFixed(2)} € gegen Ortsspenden ${way.arrive.toFixed(2)} € je Folge`);
+}
+
+// --- BrunnenTV hier: Gilt der Hinweis nach drei Sekunden noch? (#541) -----------------------------------------------
+// Zinnwald-Georgenfeld, Gebot für Dresden, über die Grenze bis zum Brunnen in Teplice. Nach dem Passieren
+// steht Teplice wieder zur Wahl. Bietet jemand auf den Ort selbst, ist er Ziel einer neuen Anfahrt, und die
+// Folge unterwegs entfällt noch im Bild des Gebots. Sonst starten E und B die Folge genau an dieser Insel.
+for (const fall of ['E', 'B', 'Gebot', 'Weiterfahrt']) {
+  const start = 'Zinnwald-Georgenfeld';
+  const { game: g, trip, p, log, arrival } = makeStream({ seed: 664, start: startNode(start), place: startPlace(start) });
+  const ziel = (name) => g.navi.targets.find((t) => t.name === name);
+  g.bidTargets = () => [ziel('Dresden')];
+  g.changeNavi(false);
+  g.T.bid = 30;
+  const ort = ziel('Teplice');
+  for (let i = 0; i < 10000 && trip.section.place !== ort.place; i++) trip.update(trip.s + 8, autoTarget(trip, 'exit'));
+  const sec = trip.section;
+  const q = squareOf(sec);
+  if (sec.place !== ort.place || !q) throw Error('Teplice nicht erreicht');
+  g.world.square = (k) => k === sec ? { ...q, stop: { s: q.stop, x: J.L0 } } : null;
+  g.world.hold = (k) => (arrival.held = { s: trip.s + 0.3, sec: k, park: -1, place: k.place });
+  p.s = p.sFar = q.stop;
+  p.x = J.L0;
+  p.speed = 0;
+  g.offAutobahn = true;
+  for (const e of trip.update(p.s, p.x, 0)) g.onTrip(e);
+  const weg = [];
+  g.ui.dropKey = (key) => { if (key === 'brunnenHier') weg.push(g.t); };
+  const bild = (taste) => {
+    g.update(DT, { steer: 0, throttle: 0, brake: 0, ...taste }, null);
+    for (const e of trip.update(p.s, p.x, p.speed)) g.onTrip(e);
+  };
+  bild();
+  ok(aktion(g) === 'brunnen' && log.toast.some((x) => x.key === 'brunnenHier'), fall + ': Hinweis in Teplice fehlt');
+  for (let i = 0; i < 3 / DT; i++) bild({ throttle: fall === 'Weiterfahrt' ? 1 : 0 });
+  if (fall === 'Gebot') {
+    ok(g.navi.candidates().some((t) => t.place === ort.place), 'Teplice steht nicht zur Wahl');
+    g.bidTargets = () => [ort];
+    g.bidPlan.kind = 'step';
+    g.T.bid = 0;
+    bild();
+    ok(trip.target === ort.place && !g.wayOffer(), 'Gebot für Teplice fehlt');
+  }
+  if (fall === 'Gebot' || fall === 'Weiterfahrt') {
+    ok(aktion(g) !== 'brunnen' && !g.wayHint && weg.length === 1, fall + ': Hinweis auf BrunnenTV steht noch am Rand');
+    bild({ aktion: 'brunnen' });
+    bild({ brunnen: true });
+    ok(!g.tv && !arrival.held, fall + ': Folge ohne Angebot begonnen');
+  } else {
+    ok(aktion(g) === 'brunnen' && !weg.length, fall + ': Hinweis nach drei Sekunden fort');
+    bild(fall === 'E' ? { aktion: 'brunnen' } : { brunnen: true });
+    ok(g.tv?.way && g.tv.place === ort.place && arrival.held?.sec === sec, fall + ': falsche oder keine Folge');
+  }
 }
 
 // --- Megafon als Ausstattung ----------------------------------------------------------------------------------------
