@@ -496,6 +496,10 @@ const zahl6 = { richtungen: 0 };
   document.createElement = ce;
   mats.setWet(1);
   const nassAsphalt = mats.asphalt.roughness;
+  // Die erste gelbe Mittellinie unterwegs (Fort Worth, #541) braucht dasselbe Programm wie die weiße beim Start.
+  ok(mats.yellow.customProgramCacheKey() === mats.mark.customProgramCacheKey(), 'Gelbe Mittellinie braucht ein eigenes Programm');
+  ok(mats.yellow.color.getHex() === 0xf2c230 && mats.mark.color.getHex() === 0xf2f0e8, 'Farbe der gelben oder weißen Markierung verloren');
+  ok(mats.yellow.roughness === mats.mark.roughness && mats.yellow.roughness < mats.yellow.userData.trocken.value.x, 'Gelbe Mittellinie wird bei Regen nicht wie die weiße nass');
   // die trockenen Werte: wie road.js wetAsphalt bei Nässe 0 (Rauheit, Farbe relativ zu nass)
   const tr = { roughness: 0, envMapIntensity: 0, color: new THREE.Color() };
   wetAsphalt(tr, 0);
@@ -503,7 +507,7 @@ const zahl6 = { richtungen: 0 };
   ok(Math.abs(u.x - tr.roughness) < 1e-6 && Math.abs(u.y * mats.asphalt.color.r - tr.color.r) < 1e-6, `trockene Werte des Asphalts ${u.toArray()} statt Rauheit ${tr.roughness}, Farbe ${tr.color.r}`);
   ok(nassAsphalt < ASPHALT.roughness - 0.3, `nasser Asphalt nicht glatter (${nassAsphalt})`);
   // der Shader: Kästen und trockene Werte kommen an, Rauheit und Farbe werden gemischt (three.js-Bausteine da)
-  for (const [name, m] of [['Asphalt', mats.asphalt], ['Asphalt darunter', mats.asphaltUnder], ['Markierung', mats.mark], ['Markierung 2', mats.mark2]]) {
+  for (const [name, m] of [['Asphalt', mats.asphalt], ['Asphalt darunter', mats.asphaltUnder], ['Markierung', mats.mark], ['Markierung 2', mats.mark2], ['Gelbe Mittellinie', mats.yellow]]) {
     const lib = THREE.ShaderLib.standard;
     const sh = { uniforms: THREE.UniformsUtils.clone(lib.uniforms), vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader };
     m.onBeforeCompile(sh, null);
@@ -582,7 +586,7 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
   const { rechner } = await import('./lib/glsl.mjs');
   // die Brücken der Anschlussstellen, wie die Welt sie baut (Bezug: ihre Mitte)
   const eins = new THREE.MeshBasicMaterial();
-  const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: eins, asphaltUnder: eins, grass: eins, mark: eins, rail: eins } });
+  const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: eins, asphaltUnder: eins, grass: eins, mark: eins, yellow: eins, rail: eins } });
   for (const a of anschlussPlaene) {
     const g = bau.build(a).group;
     g.position.z = 0;

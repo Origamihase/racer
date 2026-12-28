@@ -64,8 +64,10 @@ function gebaeude(art, w, h, wand, dach) {
     if (flach) {
       F.box(0, h, -d / 2, w + 0.5, 0.6, d + 0.6, dach);
       if (art === 'werk') {
-        for (let i = 0; i < 3; i++) F.extrude([[-r + i * w / 3, h + 0.6], [-r + (i + 1) * w / 3, h + 0.6 + 2.2],
-          [-r + (i + 1) * w / 3, h + 0.6]], -d, 0, P.steel);
+        b.dach(() => {
+          for (let i = 0; i < 3; i++) F.extrude([[-r + i * w / 3, h + 0.6], [-r + (i + 1) * w / 3, h + 0.6 + 2.2],
+            [-r + (i + 1) * w / 3, h + 0.6]], -d, 0, P.steel);
+        });
       }
     } else if (giebel) {
       F.extrude([[-r, h], [r, h], [0, h + rh]], -d, 0, wand);
@@ -82,7 +84,7 @@ function gebaeude(art, w, h, wand, dach) {
         if (fach) for (const s of [-1, 1]) F.rod([s * r * 0.88, 0, 0.06], [s * 0.8, rh * 0.52, 0.06], 0.15, P.timber);
       });
     } else {
-      F.frust(0, h, -d / 2, w + 0.66, d + 0.96, Math.max(w - 6, 1), 0.45, rh, dach, { g: [0.76, 1.12] });
+      b.dach(() => F.frust(0, h, -d / 2, w + 0.66, d + 0.96, Math.max(w - 6, 1), 0.45, rh, dach, { g: [0.76, 1.12] }));
       if (art === 'palais') {
         F.extrude([[-w * 0.33, h], [w * 0.33, h], [0, h + 3.3]], -2.6, 0.6, wand);
         F.box(0, h - 0.3, 0.1, w * 0.72, 0.45, 1.4, P.chalk);
@@ -165,7 +167,7 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
       kranz(y, 0.46, P.darkMetal, 0.98);
       F.cyl(0, y + 0.46, 0, r * 0.76, r * 0.76, 2.85, P.petrol, oct);
       G.cyl(0, y + 0.8, 0, r * 0.8, r * 0.8, 1.93, P.brass, { ...oct, licht: true });
-      F.cyl(0, y + 3.3, 0, r * 0.96, 0.1, 1.7, dach, oct);
+      b.dach(() => F.cyl(0, y + 3.3, 0, r * 0.96, 0.1, 1.7, dach, oct));
       return;
     }
     const uhr = ['uhr', 'tor', 'zwiebel', 'krone'].includes(art);
@@ -195,15 +197,15 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
     } else if (art === 'flach') {
       kranz(y, h - y, wand, 0.12);
     } else if (art === 'krone') {
-      F.frust(0, y, 0, w + 0.6, w + 0.6, r, r, r, dach);
+      b.dach(() => F.frust(0, y, 0, w + 0.6, w + 0.6, r, r, r, dach));
       G.lathe(0, y + r, 0, [[r * 0.6, 0], [r, r * 0.7], [r * 0.82, r * 0.78]], P.gold, oct);
       for (let i = 0; i < 8; i++) G.ball(Math.cos(i * Math.PI / 4) * r * 0.9, y + r * 1.745 + 0.3, Math.sin(i * Math.PI / 4) * r * 0.9, 0.42, P.gold);
     } else {
       if (art === 'zwiebel' || art === 'haube' || art === 'kuppel') {
         const prof = art === 'kuppel' ? dome(r + 0.2, h - y - 0.35) : onion(r * 0.88, h - y - 0.35);
-        F.lathe(0, y, 0, prof, dach, { seg: b.lod ? 8 : 16, bottom: true });
-      } else if (rund) F.cyl(0, y, 0, r + 0.45, 0.12, h - y - 0.35, dach, oct);
-      else F.frust(0, y, 0, w + 0.72, w + 0.72, 0.22, 0.22, h - y - 0.35, dach, { g: [0.8, 1.14] });
+        F.kuppel(0, y, 0, prof, dach, { seg: b.lod ? 8 : 16, bottom: true });
+      } else if (rund) b.dach(() => F.cyl(0, y, 0, r + 0.45, 0.12, h - y - 0.35, dach, oct));
+      else b.dach(() => F.frust(0, y, 0, w + 0.72, w + 0.72, 0.22, 0.22, h - y - 0.35, dach, { g: [0.8, 1.14] }));
       G.ball(0, h - 0.32, 0, 0.36, P.gold, { ws: 8, hs: 4 });
     }
   }), wand);

@@ -186,7 +186,7 @@ export function registerAuslandSammel(T) {
 
   /** Mansarddach über w × d um (x, z) ab y: steiler unterer Teil, flacher oberer. */
   function mansard(b, x, y, z, w, d, col) {
-    loft(b.F, [[chamfer(w + 0.6, d + 0.6, 0, x, z), y], [chamfer(w - 2.4, d - 2.4, 0, x, z), y + 3.2], [chamfer(w - 6, d - 6, 0, x, z), y + 4.4]], [col, mix(col, 0x000000, 0.12)], { g: [0.9, 1.06], bottom: true });
+    b.dach(() => loft(b.F, [[chamfer(w + 0.6, d + 0.6, 0, x, z), y], [chamfer(w - 2.4, d - 2.4, 0, x, z), y + 3.2], [chamfer(w - 6, d - 6, 0, x, z), y + 4.4]], [col, mix(col, 0x000000, 0.12)], { g: [0.9, 1.06], bottom: true }));
   }
   landmark('schloss', { places: ['Mannheim', 'Hanau', 'Darmstadt'], slot: 'skyline', far: true, title: 'Schloss mit Garten', strahler: 0 }, (b) => {
     const { F, G, W } = b;
@@ -236,7 +236,7 @@ export function registerAuslandSammel(T) {
           }
           if (near && vorn) {
             F.box(x, h + 0.5, -0.7, 1.3, 1.7, 1.5, C.stein);
-            F.box(x, h + 2.2, -0.75, 1.7, 0.25, 1.7, roof);
+            b.dach(() => F.box(x, h + 2.2, -0.75, 1.7, 0.25, 1.7, roof));
             G.rect(x, h + 0.75, 0.07, 0.9, 1.2, C.pane);
           }
         }
@@ -289,7 +289,7 @@ export function registerAuslandSammel(T) {
     const ring = [[R(150, 116, 36), 0], [R(150, 116, 36), 4.4], [R(148, 114, 35), 21], [R(146, 112, 34), 25]];
     const top = ring[3][0];
     loft(F, ring, [C.shellDark, C.shell, C.shell], { top: false, smooth: 0.9, g: [0.86, 1.04] });
-    loft(F, [[top, 25], [R(110, 76, 18), 27.4], [R(110, 76, 18), 26.7], [top, 25]], [C.roof, C.roofEdge, C.under], { top: false, smooth: 0.9 });
+    b.dach(() => loft(F, [[top, 25], [R(110, 76, 18), 27.4], [R(110, 76, 18), 26.7], [top, 25]], [C.roof, C.roofEdge, C.under], { top: false, smooth: 0.9 }));
     loft(F, [[top, 25], [top, 20], [R(126, 94, 26), 11], [R(123, 91, 25), 10.4], [R(102, 72, 14), 1.6], [R(102, 72, 14), 0.1]], [C.under, C.seatA, C.walk, C.seatB, C.wall], { top: false, smooth: 0.9 });
     // Spielfeld in Streifen, Linien, Tore
     F.box(0, 0.1, cz, 101, 0.04, 71, C.apron, { skip: 'b' });

@@ -452,7 +452,7 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
     if (near) for (let i = 0; i < 6; i++) F.box(-4 + i * 1.6, 3.95, 0.45, 0.3, 0.6, 0.5, R.coping, { skip: 't' });
     // Dachreiter mit Laterne hinter dem Giebel
     F.box(0, 17.5, -4.5, 1.6, 4.2, 1.6, R.slate);
-    F.lathe(0, 21.7, -4.5, [[1.15, 0], [0.9, 0.7], [0.55, 1.6], [0.12, 2.6], [0, 3.1]], R.slate, { seg: near ? 8 : 6, bottom: true });
+    F.kuppel(0, 21.7, -4.5, [[1.15, 0], [0.9, 0.7], [0.55, 1.6], [0.12, 2.6], [0, 3.1]], R.slate, { seg: near ? 8 : 6, bottom: true });
     F.ball(0, 24.9, -4.5, 0.18, R.gold, { ws: 6, hs: 4 });
   });
   b.at(7.8, 0, 0, 0, () => roemerHouse(b, 12.2, 19.0, { portals: 3, cols: 5, plaster: 0xf3dccf }));
@@ -467,7 +467,7 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
     for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3 + i * 3, 5.2 + f * 3.1, 1, 1.9, { frame: R.coping, pane: R.pane, cross: near ? 2 : 0 });
     archWin(b, -2.4, 0.02, 2.2, 3.2, { frame: R.coping, pane: R.door, cross: 0, fw: 0.18 });
     F.lathe(-w / 2 + 0.4, 6, -0.2, [[0.2, 0], [1.2, 1.4], [1.2, 6]], wand, { seg: near ? 10 : 6, top: false });
-    F.lathe(-w / 2 + 0.4, 12, -0.2, [[1.35, 0], [1.5, 0.6], [1.0, 1.6], [0.45, 2.4], [0.7, 2.9], [0.3, 3.6], [0, 4.3]], R.copper, { seg: near ? 10 : 6, bottom: true });
+    F.kuppel(-w / 2 + 0.4, 12, -0.2, [[1.35, 0], [1.5, 0.6], [1.0, 1.6], [0.45, 2.4], [0.7, 2.9], [0.3, 3.6], [0, 4.3]], R.copper, { seg: near ? 10 : 6, bottom: true });
     F.ball(-w / 2 + 0.4, 16.4, -0.2, 0.16, R.gold, { ws: 6, hs: 4 });
   });
   if (near) {
@@ -852,7 +852,7 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', stra
       const a = ((i + 0.5) / n) * TAU;
       F.cyl(tx + Math.cos(a) * 5.4, 86.7, tz + Math.sin(a) * 5.4, 0.65, 0.6, 11.1, M.col, { seg: 6, top: false });
     }
-    F.lathe(tx, 0, tz, [[6.3, 97.8], [7.45, 98.6], [7.45, 99.4], [6.4, 101.1], [6.3, 101.1], [6.1, 102.2], [5.5, 104.3], [4.6, 106.4], [3.4, 108.3], [2.4, 109.9], [2.3, 109.9], [2.3, 112.4], [1.3, 112.7], [0.9, 116.7], [0.6, 121], [0.15, 127]], M.green, { seg: near ? 12 : 8, bottom: true, g: [0.9, 1.08] });
+    F.kuppel(tx, 0, tz, [[6.3, 97.8], [7.45, 98.6], [7.45, 99.4], [6.4, 101.1], [6.3, 101.1], [6.1, 102.2], [5.5, 104.3], [4.6, 106.4], [3.4, 108.3], [2.4, 109.9], [2.3, 109.9], [2.3, 112.4], [1.3, 112.7], [0.9, 116.7], [0.6, 121], [0.15, 127]], M.green, { seg: near ? 12 : 8, bottom: true, g: [0.9, 1.08] });
     F.ball(tx, 127.5, tz, 0.8, CITY.gold, { ws: 8, hs: 4 });
     if (near) {
       // Wetterfahne mit eingeschnittenem Ende, darüber das kleine Kreuz.
@@ -997,7 +997,7 @@ landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbp
       von = bis;
     }
     idx.push(rechts - 2, rechts + 1, von);
-    F.mesh(P, P.map((_, k) => (k % 3 === 1 ? 1 : 0)), idx, 0xe2e9ea);
+    b.dach(() => F.mesh(P, P.map((_, k) => (k % 3 === 1 ? 1 : 0)), idx, 0xe2e9ea));
     glaskrone(b, f2, b2, roof, ost);
   });
   return { w: 105.4, d: 72.3, h: 95.6 };

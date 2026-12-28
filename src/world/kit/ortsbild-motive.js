@@ -26,10 +26,10 @@ export function speicher(art, w, h, farbe) {
     const opt = { bottom: true, seg: b.lod ? 10 : 20 };
     if (wasser) {
       F.lathe(0, 0, z, [[r * 0.64, 0], [r * 0.53, y], [r, y + 2], [r, h - 2]], farbe, opt);
-      F.cyl(0, h - 2, z, r + 0.4, r * 0.12, 2, P.darkMetal, opt);
+      b.dach(() => F.cyl(0, h - 2, z, r + 0.4, r * 0.12, 2, P.darkMetal, opt));
     } else if (tank) {
       F.cyl(0, 0, z, r, r, h - 1.5, farbe, opt);
-      F.cyl(0, h - 1.5, z, r + 0.16, 0.4, 1.5, P.steel, opt);
+      b.dach(() => F.cyl(0, h - 1.5, z, r + 0.16, 0.4, 1.5, P.steel, opt));
     } else {
       F.cyl(0, 0, z, r, r, h, P.glassDark, opt);
       for (let j = 0; j < 12; j++) F.cyl(0, j * h / 12, z, r + 0.1, r + 0.1, 0.23, farbe, opt);
@@ -182,9 +182,10 @@ export function halle(w, h, farbe) {
 }
 
 export function gradierwerk(w, h) {
-  return teil(w, 9, h, ({ F, lod }) => {
+  return teil(w, 9, h, b => {
+    const { F, lod } = b;
     F.box(0, 0, -4, w, h - 1.5, 5, P.walnut);
-    F.frust(0, h - 1.5, -4, w + 0.6, 8, w - 2, 1, 1.5, P.darkMetal);
+    b.dach(() => F.frust(0, h - 1.5, -4, w + 0.6, 8, w - 2, 1, 1.5, P.darkMetal));
     const n = Math.round(w / 3);
     for (let i = 0; i <= n; i++) {
       const x = w * (i / n - 0.5);
@@ -247,7 +248,7 @@ export const tetraeder = teil(25, 21, 24, ({ F, lod }) => {
 export const wasserburg = teil(16, 13, 16, b => {
   const { F } = b;
   prism(F, chamfer(15, 11, 1.65, 0, -6.5), 0, 10.3, P.chalk);
-  F.frust(0, 10.3, -6.5, 16, 12, 6, 0.6, 5.6, P.roof[4]);
+  b.dach(() => F.frust(0, 10.3, -6.5, 16, 12, 6, 0.6, 5.6, P.roof[4]));
   b.at(0, 0, -1, 0, () => b.sides(15, 11, (w, seite) => {
     w -= 3.3;
     F.box(0, 10, 0.04, w, 0.32, 0.32, P.rust);
@@ -292,7 +293,7 @@ export const burgOsaka = teil(30, 21, 33, b => {
     // Wände beginnen im Dach darunter, die Goldkanten 10 cm tiefer (sonst flimmerten die beiden Unterseiten)
     F.box(0, y - 0.3, -10.5, w, 4, d, P.chalk);
     for (let i = -2; i <= 2; i++) G.box(i * w * 0.16, y + 0.7, -10.5, w * 0.105, 1.95, d + 0.14, P.petrol, { licht: b.brennt(i, j) });
-    F.frust(0, y + 3.15, -10.5, w + 4, d + 4, w - 4, d - 4, j === 4 ? 3.7 : 1.62, P.patina);
+    b.dach(() => F.frust(0, y + 3.15, -10.5, w + 4, d + 4, w - 4, d - 4, j === 4 ? 3.7 : 1.62, P.patina));
     for (const s of [-1, 1]) {
       F.box(s * (w / 2 + 1.7), y + 3, -10.5, 0.46, 0.8, d + 4, P.gold);
       F.box(s * (w / 2 - 0.31), y - 0.4, -10.5, 0.47, 3.8, d + 0.25, P.gold);
@@ -343,13 +344,13 @@ export const grazerUhr = teil(15, 15, 24, b => {
   const { F } = b;
   F.box(0, 0, -7.5, 11, 15, 11, P.chalk);
   F.box(0, 14.5, -7.5, 14, 2.8, 14, P.timber);
-  F.frust(0, 17.3, -7.5, 15, 15, 2, 2, 6.7, P.darkMetal);
+  b.dach(() => F.frust(0, 17.3, -7.5, 15, 15, 2, 2, 6.7, P.darkMetal));
   b.at(0, 0, -2, 0, () => b.sides(11, 11, () => {
     // Holzscheibe als Körper vor der Wand: Ein Zifferblatt 1 cm vor einer flachen Scheibe flimmerte ab 205 m
     b.xf([0, 10.1, 0], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 4, 4, 0.25, P.walnut, { seg: b.lod ? 12 : 24 }));
     b.at(0, 0, 0.25, 0, () => clock(b, 0, 10.1, 3.65));
     for (let i = -3; i <= 3; i++) F.box(i * 1.8, 15.1, 1.5, 1.17, 1.48, 0.2, P.petrol);
-    F.frust(0, 16.8, 1.1, 6, 3, 0.7, 0.7, 3.45, P.darkMetal);
+    b.dach(() => F.frust(0, 16.8, 1.1, 6, 3, 0.7, 0.7, 3.45, P.darkMetal));
   }));
 });
 
@@ -483,7 +484,7 @@ export const rathausStralsund = klinker(teil(33, 11, 25, b => {
   // (so tief wie das Obergeschoss, das sonst hinten 5 m in der Luft hing)
   boegen(6, 33, 6, P.rust, teil(33, 10.5, 0, () => {})).bau(b);
   F.box(0, 6, -5.7, 33, 9.5, 10.4, P.brick);
-  F.frust(0, 15.5, -6.3, 32, 8.8, 29, 0.5, 3.5, P.roof[1]);
+  b.dach(() => F.frust(0, 15.5, -6.3, 32, 8.8, 29, 0.5, 3.5, P.roof[1]));
   for (let i = 0; i < 6; i++) {
     const x = (i - 2.5) * 5.5;
     b.at(x, 0, -0.5, 0, () => {
@@ -547,8 +548,8 @@ export const mole = teil(18, 17, 47, b => {
   for (const y of [5.6, 11.5, 15]) F.box(0, y, -8.5, 18, 0.66, 17, P.chalk);
   F.box(0, 12, -8.5, 15, 3, 14, P.petrol);
   for (let i = -4; i <= 4; i++) F.box(i * 1.82, 12, -8.5, 0.52, 3, 14.5, P.wall[0]);
-  F.frust(0, 15.6, -8.5, 17, 16, 12, 11, 5, P.roof[3]);
-  F.frust(0, 20.6, -8.5, 12, 11, 5, 5, 6, P.roof[3]);
+  b.dach(() => F.frust(0, 15.6, -8.5, 17, 16, 12, 11, 5, P.roof[3]));
+  b.dach(() => F.frust(0, 20.6, -8.5, 12, 11, 5, 5, 6, P.roof[3]));
   F.box(0, 26.6, -8.5, 5, 4, 5, P.wall[0]);
   F.lathe(0, 30.6, -8.5, [[3.5, 0], [1.7, 1.1], [1, 6.4], [1.4, 7], [0.2, 15.8]], P.darkMetal, { seg: 8, bottom: true });
   G.ball(0, 46.5, -8.5, 0.54, P.gold);
@@ -588,7 +589,7 @@ export const palastWarschau = teil(36, 16, 49, b => {
       }
     }));
   }
-  F.frust(0, 39, -8, 10.4, 10.4, 3.5, 3.5, 4, P.roof[3]);
+  b.dach(() => F.frust(0, 39, -8, 10.4, 10.4, 3.5, 3.5, 4, P.roof[3]));
   F.cyl(0, 43, -8, 0.7, 0.18, 6, P.steel);
 });
 

@@ -4,8 +4,7 @@
 // geht mit ihr; der Bezugspunkt einer Anlage ist die Mitte der Brücke (z = −(s − sc)).
 import * as THREE from 'three';
 import { W, LICHTKARTE } from '../../curve.js';
-import { GeoBuf, ASPHALT_TILE, markMaterial } from './roadkit.js';
-import { LAYER } from './ground.js';
+import { GeoBuf, ASPHALT_TILE } from './roadkit.js';
 import { sweep, box, rod, bar, move, fuseRaten, tone, blend } from '../kit/shapes.js';
 import { makeKit } from '../kit/citycore.js';
 import { frei } from '../kit/stil.js';
@@ -472,8 +471,6 @@ export class Anschluesse {
     this.world = world;
     this.items = new Map();
     this.mat = W.std({ vertexColors: true, roughness: 0.82, metalness: 0.05 });
-    this.yellow = markMaterial(LAYER.mark);
-    this.yellow.color.setHex(0xf2c230);
     this.list = []; // Anlagen der gezeichneten Autobahn (für Szenerie, Lücken der Planke)
   }
 
@@ -614,7 +611,7 @@ export class Anschluesse {
     }
     for (const [buf, mat, cast] of [
       [B.asph, mats.asphalt, false], [B.under, mats.asphaltUnder, false], [B.grass, mats.grass, false], [B.marks, mats.mark, false],
-      [B.yellow, this.yellow, false], [B.rails, mats.rail, false], [B.deck, this.mat, true],
+      [B.yellow, mats.yellow, false], [B.rails, mats.rail, false], [B.deck, this.mat, true],
     ]) {
       this.addMesh(g, buf.build(), mat, cast);
       yield;
