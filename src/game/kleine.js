@@ -45,7 +45,7 @@ export class KleineStreamer {
 
   /**
    * Passt ein kleiner Raid gerade? Nicht in einer Folge BrunnenTV und nicht kurz davor, nicht am Automaten oder beim
-   * Einkauf, nicht beim Hausmeister von La Famila und nicht dicht vor oder nach einem großen Raid.
+   * Einkauf, nicht beim Hausmeister der Großfamilie und nicht dicht vor oder nach einem großen Raid.
    */
   passt() {
     const g = this.g;

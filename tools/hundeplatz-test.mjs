@@ -1,4 +1,4 @@
-// Gifhorn, 10.05.2018, hwIbo9D8WAI?t=1555. Die Hundebucht vor La Famila steht neben der Anfahrt.
+// Gifhorn, 10.05.2018, hwIbo9D8WAI?t=1555. Die Hundebucht vor der Großfamilie steht neben der Anfahrt.
 import assert from 'node:assert/strict';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -18,7 +18,7 @@ function tag(monat, datum) {
   stadt.marktzeit = marktzeit(ms);
 }
 
-// Das Parkschild mit der Pfote steht rechts vor La Famila. Im gebauten Ort den Standort und
+// Das Parkschild mit der Pfote steht rechts vor der Großfamilie. Im gebauten Ort den Standort und
 // an den Dreiecken aller Detailstufen die Bucht und ihren Abstand vom Pflaster prüfen.
 function besuch(s, erwartet, start = false) {
   const { plan, sec, famila } = anfahrt(stadt, 'Gifhorn', s, start);
@@ -29,7 +29,7 @@ function besuch(s, erwartet, start = false) {
   assert(plan.items.some((i) => i.name === 'laFamila'));
   assert.deepEqual(plan.items.filter((i) => i !== bucht), townPlan(K, sec, stadt.marktzeit).items, 'Übriger Ortsplan verändert');
   const netze = famila.group.children.filter((m) => m.material === K.core.matte || m.material === K.core.glossy);
-  assert.equal(netze.length, 2, 'Zusätzliches Netz vor La Famila');
+  assert.equal(netze.length, 2, 'Zusätzliches Netz vor der Großfamilie');
   if (!erwartet) return;
   const [links, rechts, hinten] = aabb(bucht.fp);
   assert(links >= STREET.curbR && rechts <= STREET.curbR + 2.3, 'Hundebucht steht neben dem Pflaster');

@@ -1,4 +1,4 @@
-// Vor La Famila in Gifhorn (kit/lafamila.js): der Pylon an der Straße und der Hausmeister (Wunsch des Eigentümers,
+// Vor der Großfamilie in Gifhorn (kit/lafamila.js): der Pylon an der Straße und der Hausmeister (Wunsch des Eigentümers,
 // 22.12.2026). Beide stehen hier und nicht im Ortsplan, weil sie zum Fahrer gehören: Der Markt liegt rechts hinter dem
 // Brunnenplatz, und genau dort sitzen im Cockpit der Innenspiegel und das Tablet. Vom Fahrersitz ausgemessen (1280 × 720):
 // Den Pylon am Anfang des Platzes liest man von 60 bis 25 m Entfernung über dem Tablet. Der Hausmeister steht hinter dem
@@ -125,7 +125,7 @@ const weich = (x) => x * x * (3 - 2 * x);
 /** Baut den Hausmeister, in Teilen: { group, haltung(name), update(t, dx, dz) – Zeit und Lage des Wagens von ihm aus }. */
 function* hausmeister({ core }) {
   const group = yield* einzelnerRaten(core, HAUSMEISTER);
-  group.name = 'Hausmeister von La Famila';
+  group.name = 'Hausmeister der Großfamilie';
   const h = HA.neueHaltung();
   // wie weit er in jeder Haltung ist (geht weich in die neue über)
   const ist = { wild: 0, nett: 0 };
@@ -169,7 +169,7 @@ function* hausmeister({ core }) {
 /**
  * Baut Pylon, Verbotsschild und Hausmeister in Ortskoordinaten (x wie die Straße, z = −u) für die Durchfahrt mit dem Platz
  * bei lage.mitte (laFamilaOf), in Teilen (raten.js): { group, hausmeister(haltung), update(t, u des Wagens) }. Alles entsteht
- * in ohneWurf (util.js): Der Verkehr würfelt in Gifhorn weiter wie ohne La Famila.
+ * in ohneWurf (util.js): Der Verkehr würfelt in Gifhorn weiter wie ohne die Großfamilie.
  */
 export function* laFamilaRaten(kit, lage) {
   const mann = yield* hausmeister(kit);
@@ -189,7 +189,7 @@ function vorLaFamila(kit, lage, mann) {
     { g: T.verbot, x: L.schild.x, y: top, z: -(lage.mitte + L.schild.nach) },
   ];
   const group = compose(core, stuecke);
-  group.name = 'Vor La Famila';
+  group.name = 'Vor der Großfamilie';
   // die Tafeln des Pylons, vorn und hinten gleich
   const tafel = (key, w, h, px, y, dz, malen) => {
     for (const s of [1, -1]) {

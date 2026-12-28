@@ -1,6 +1,6 @@
-// Name und Farben von „La Famila“, dem Supermarkt von Gifhorn, so wie sie am Markt (world/kit/lafamila.js), auf dem Pylon
+// Name und Farben der „Großfamilie“, des Supermarkts von Gifhorn, so wie sie am Markt (world/kit/lafamila.js), auf dem Pylon
 // davor (world/xxl/lafamila.js) und auf seinem Lkw (aufschriften.js PLANEN_ARTEN.laFamila) stehen. Eine Parodie, kein
-// Nachbau: der Name wie über einem italienischen Familienlokal, grün, creme und terrakotta, kein Logo und keine Farben
+// Nachbau: der Name wie über einem alten Familienbetrieb, grün, creme und terrakotta, kein Logo und keine Farben
 // einer echten Kette.
 import { SCHRIFTEN, setze, umbruch } from '../schriftsatz.js';
 import { PAL } from '../world/kit/palette.js';
@@ -8,13 +8,13 @@ import { css } from './piktogramme.js';
 
 /** Farben der Tafeln. */
 export const FARBEN = { creme: PAL.chalk, gruen: PAL.fir, ton: PAL.roof[1], blau: PAL.signBlue };
-/** Der Schriftzug, schräg und mit Serifen wie über einem Familienlokal. */
+/** Der Schriftzug, schräg und mit Serifen wie über einem alten Familienbetrieb. */
 const kursiv = (px) => `italic bold ${px}px Georgia, "Times New Roman", serif`;
 
 /** Der Name, darunter ein Strich und der Spruch. [x, y, w, h]: das Feld auf der Leinwand. */
 export function nameszug(ctx, [x, y, w, h], spruch) {
   const oben = spruch ? 0.7 : 1;
-  setze(ctx, 'La Famila', [x, y, w, h * oben], { schrift: kursiv, farbe: css(FARBEN.gruen), max: h * oben });
+  setze(ctx, 'Die Großfamilie', [x, y, w, h * oben], { schrift: kursiv, farbe: css(FARBEN.gruen), max: h * oben });
   if (!spruch) return;
   ctx.fillStyle = css(FARBEN.ton);
   ctx.fillRect(x + w * 0.2, y + h * 0.73, w * 0.6, Math.max(2, h * 0.022));

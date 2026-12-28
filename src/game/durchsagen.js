@@ -131,7 +131,7 @@ const PLATZ = new Map(STAPEL.map((d, i) => [merkmal(d), i]));
  * doch mal die Raab-Story!“ und „die Raab-Story bitte noch mal“), sondern so weit auseinander, wie es bei gleichmäßiger
  * Verteilung wäre: Zur Raab-Story gibt es zwei, von Meister Pünktlich neun.
  */
-export const THEMEN = [/Raab/, /Elsa/, /bürst/i, /scam|betrüger/i, /Pünktlich/, /Ringtennis/, /Bimmel|hupen/i, /Dachs/, /Fischbrötchen/, /Holger/, /alte Mini Adam/, /Mama/, /Gesetz/, /Tralala|Tra-ley/, /Plüschbrause/, /Bananensaft/, /Fleetball/, /die Bank in/i, /Kaugummi/, /Pizzaautomat/, /La Famila/, /Kassandra/, /Schönnbrun/, /Treffen sich/, /Fundbüro/, /für einen Freund/];
+export const THEMEN = [/Raab/, /Elsa/, /bürst/i, /scam|betrüger/i, /Pünktlich/, /Ringtennis/, /Bimmel|hupen/i, /Dachs/, /Fischbrötchen/, /Holger/, /alte Mini Adam/, /Mama/, /Gesetz/, /Tralala|Tra-ley/, /Plüschbrause/, /Bananensaft/, /Fleetball/, /die Bank in/i, /Kaugummi/, /Pizzaautomat/, /Großfamilie/, /Kassandra/, /Schönnbrun/, /Treffen sich/, /Fundbüro/, /für einen Freund/];
 const THEMA_VON = STAPEL.map((d) => THEMEN.flatMap((re, k) => (re.test(d.text) ? [k] : [])));
 const THEMA_RUHE = THEMEN.map((re) => Math.floor(ALL.length / Math.max(2, ALL.filter((d) => re.test(d.text)).length)));
 

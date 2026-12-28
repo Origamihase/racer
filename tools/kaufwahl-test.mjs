@@ -403,7 +403,7 @@ for (const [key, laden] of [...Object.entries(LADEN_ORTE).map(([key, o]) => [key
   const nurHier = laden !== MARKT || t.length > 2;
   assert.ok(nurHier ? dinge.every((e) => !e.ort || e.ort === key) : dinge.length > 2 + t.length, `${key}: ${dinge.map((e) => e.t)}`);
   if (dinge.length < 2) {
-    // (nur bei La Famila und an der Scambetrugstüte steht fest, was es gibt)
+    // (nur bei der Großfamilie und an der Scambetrugstüte steht fest, was es gibt)
     assert.ok(laden === 'scambetrug' || laden === 'laFamila', `${key}: nichts zu wählen`);
     continue;
   }

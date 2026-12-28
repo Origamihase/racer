@@ -1341,7 +1341,7 @@ export class UI {
     this.polaroid(this.beweise, { url, alt: titel, ort }, '📸 ' + titel, wo.length > 31 ? ort : wo);
   }
 
-  /** Das Selfie vor La Famila (main/selfie.js): titel und eine Zeile darunter. */
+  /** Das Selfie vor der Großfamilie (main/selfie.js): titel und eine Zeile darunter. */
   selfie(url, titel, zeile, ort) {
     this.polaroid(this.selfies, { url, alt: titel, ort }, '🤳 ' + titel, zeile);
   }

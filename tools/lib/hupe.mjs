@@ -2,7 +2,7 @@
 // ein Brunnen oder Elsa am Straßenrand, der Brunnen auf dem Tieflader, der Übertragungswagen, der Hausmeister von La
 // Famila oder ein Ladenschild, das der Chat gerufen hat. Wer davon gerade da ist, entscheidet im Stream der Zufall.
 // Ein Prüfstand, der eine Wette anbietet und gleich hupt, war deshalb nur mit Glück grün: Mit der Verschiebung 28 kam in
-// tools/spielspass-test.mjs der Transporter von La Famila vorbei, und die Hupe galt zu Recht ihm (23.12.2026).
+// tools/spielspass-test.mjs der Transporter der Großfamilie vorbei, und die Hupe galt zu Recht ihm (23.12.2026).
 
 /**
  * Baut die Lage: In diesem Bild wartet niemand mehr auf die Hupe. Danach gleich hupen, im nächsten Bild kann wieder jemand

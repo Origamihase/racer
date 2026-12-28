@@ -27,7 +27,7 @@ const SELTEN = 0.4;
 let wahl = null; // je Ort (Nummer in places) der Schlüssel seines Ladens
 function alleWaehlen() {
   const { nachbarn, folge } = nachbarschaft();
-  // Ein örtlicher Ersatz wie La Famila zählt in der Verteilung noch wie der alte Laden.
+  // Ein örtlicher Ersatz wie die Großfamilie zählt in der Verteilung noch wie der alte Laden.
   // Sonst wählen auch Orte weit hinter Gifhorn wegen der veränderten Häufigkeit neu.
   const fest = places.map((p) => LADEN_ORTE[p.key]);
   const w = fest.map((ort) => ort?.ersetzt ?? ort?.laden ?? null);

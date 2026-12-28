@@ -586,7 +586,7 @@ if (teil(6)) {
   ok(ohneFarbe > 0.12 * wagen && ohneFarbe < 0.35 * wagen, `${((100 * ohneFarbe) / wagen).toFixed(0)} % der geparkten Wagen sind weiß, silbern, grau oder schwarz`);
   ok(dicht <= STAND.plaetze, `bis zu ${dicht} Wagen stehen näher als ${STAND.nah} m vor dem Auge, Plätze gibt es ${STAND.plaetze}`);
   ok(lacke.size + 20 < STAND_MAX, `${lacke.size} Farben stehender Wagen, die Palette fasst ${STAND_MAX}`);
-  // Im gebauten Ort steht jeder Wagen des Plans, auch der eines Wahrzeichens (La Famila)
+  // Im gebauten Ort steht jeder Wagen des Plans, auch der eines Wahrzeichens (die Großfamilie)
   for (const name of ['Gifhorn', 'Hanau']) {
     const plan = planVon(name);
     const soll = wagenVon(plan);

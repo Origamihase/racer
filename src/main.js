@@ -496,7 +496,7 @@ const uiFacade = {
   wette: (row) => ui.wette(row),
   photo: (kmh, clock, limit) => requestPhoto({ kmh, clock, limit }),
   beweisfoto: (schild) => requestPhoto({ schild }),
-  // das Selfie vor La Famila (game/lafamila.js): aufgenommen, solange das Bild rauscht (fertig bekommt es), gezeigt danach
+  // das Selfie vor der Großfamilie (game/lafamila.js): aufgenommen, solange das Bild rauscht (fertig bekommt es), gezeigt danach
   selfie: (sec, fertig) => requestPhoto({ selfie: sec, fertig }),
   foto: (url, titel, zeile, ort) => ui.selfie(url, titel, zeile, ort),
   // (logo: der Name der Sendung in einer Sprachversion, „FountainTV“ – Code-Audit 11 R37-B1: Die Fassade reichte ihn
@@ -525,7 +525,7 @@ const gameWorld = {
   charge: (v) => xxl.arrival.charge(xxl.trip, v),
   // die Bezahlschranke eines Orts (gags.js, world/xxl/schranke.js): 0 zu … 1 offen
   gate: (sec, k) => xxl.towns.gate(sec, k),
-  // der Hausmeister von La Famila in Gifhorn (game/lafamila.js, world/xxl/lafamila.js): 'ruhe', 'wild' oder 'nett'
+  // der Hausmeister der Großfamilie in Gifhorn (game/lafamila.js, world/xxl/lafamila.js): 'ruhe', 'wild' oder 'nett'
   hausmeister: (sec, haltung) => xxl.towns.hausmeister(sec, haltung),
   // Blitz an den Blitzern im Ort und auf der Landstraße (world/xxl/blitzer.js, gebaut von signs.js)
   flashCamera: (on) => xxl.signs.flashCameras(on),
@@ -1672,7 +1672,7 @@ function step(dt, { render = true, t } = {}) {
   tesla.setLicht(Math.max(phase.lampen, regenlicht(sunUniforms.uNass.value)));
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
   // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
-  // stumm ohne Ton und solange der Hausmeister von La Famila alle Frequenzen löscht: game.radioStumm; in der Pause spielt
+  // stumm ohne Ton und solange der Hausmeister der Großfamilie alle Frequenzen löscht: game.radioStumm; in der Pause spielt
   // es weiter, ein Lied, das noch vor der Pause auf seine Ansage wartete, wartet mit ihr: radio.js update – eins, das in
   // der Pause gewählt wird, beginnt gleich: radioCycle)
   radio.cueNext = (game.running && !paused) || imAbspann();

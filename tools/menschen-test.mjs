@@ -29,7 +29,7 @@
 // 12. Ärmel, Hosenbeine und Hände: Jeder Ärmel ist unten zu, ebenso jedes Hosenbein, ein langes aus der Nähe (neben der Hand und
 //     über dem Fuß, den jemand beim Gehen hebt, sah man hindurch). Wer sitzt, dessen Hände liegen vor der Jacke auf den Knien
 //     statt halb in ihrem Saum, und wer Gitarre spielt, greift um ihren Hals (24.12.2026).
-// Walte und den Hausmeister von La Famila zeichnet das Spiel für sich: einzelne-test.
+// Walte und den Hausmeister der Großfamilie zeichnet das Spiel für sich: einzelne-test.
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -553,7 +553,7 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
     ok(vek(a, b).reduce((u, v) => u + Math.abs(v), 0) >= 90, `${art} (${grad} °C, ${seed}): Schürze (${a}) und Oberteil (${b}) haben fast dieselbe Farbe`);
   }
   {
-    // … und der Hausmeister von La Famila
+    // … und der Hausmeister der Großfamilie
     const figur = { w: { look: HAUSMEISTER, art: 'hausmeister' }, B: HA.neueGelenke() };
     HA.gelenke(koerper(HAUSMEISTER), HA.stehen(HA.neueHaltung(), 1.3), figur.B);
     leute.set('hausmeister', figur);

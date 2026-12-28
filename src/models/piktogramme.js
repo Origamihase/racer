@@ -711,7 +711,7 @@ export const PIKTOGRAMME = {
     rund(c, F.rot, -0.07, -0.17, 0.095);
     eck(c, F.rot, [[-0.165, -0.17], [0.025, -0.17], [0.02, -0.08], [-0.05, 0.03], [-0.13, 0.1], [-0.08, -0.06]]);
   },
-  // der Hausmeister von La Famila: Sendemast und Funkwellen verboten, wie auf dem Schild neben ihm (world/xxl/lafamila.js)
+  // der Hausmeister der Großfamilie: Sendemast und Funkwellen verboten, wie auf dem Schild neben ihm (world/xxl/lafamila.js)
   funk(c) {
     rund(c, F.rot, 0, 0, 0.5);
     rund(c, F.weiss, 0, 0, 0.39);

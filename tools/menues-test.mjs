@@ -1065,7 +1065,7 @@ let credits;
   ok(wo('Sylt') === 'Gefunden auf Sylt' && wo('Vatikanstadt') === 'Gefunden in der Vatikanstadt' && wo('Köln') === 'Gefunden in Köln', `Beweisfoto: „${wo('Sylt')}“, „${wo('Vatikanstadt')}“, „${wo('Köln')}“`);
   u.beweisfoto(null, 'Deppenleerzeichen', 'Bremen');
   ok(u.beweise.length === 3 && texte.at(-1) === 'Gefunden in Bremen', 'Beweisfoto: Ohne Bild gehört nichts in den Abspann');
-  // das Selfie vor La Famila (main/selfie.js) hat ebenfalls seine eigene Reihe, und seine Zeilen passen auf die Karte
+  // das Selfie vor der Großfamilie (main/selfie.js) hat ebenfalls seine eigene Reihe, und seine Zeilen passen auf die Karte
   texte.length = 0;
   u.selfie('data:image/jpeg;base64,1', LAFAMILA_TEXT.selfie.titel, LAFAMILA_TEXT.selfie.zeile, 'Gifhorn');
   ok(u.selfies.length === 1 && u.selfies[0].ort === 'Gifhorn' && u.beweise.length === 3 && u.photos.length === 3, `Selfie: ${u.selfies.length} aufgehoben`);

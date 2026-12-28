@@ -11,7 +11,7 @@
 //    beendet, nimmt niemandem den Platz. Der Abspann nennt beide mit ihren Gästen und Geboten.
 // 4. Der Wunschbrunnen: Einen Raid bringt der, von dem er gewünscht war; ist inzwischen jemand anderes dran, regnet es
 //    Geld.
-// 5. Der Hausmeister von La Famila (game/lafamila.js): In seinem Auftritt ist der Chat knapp drei Sekunden weg. Raid,
+// 5. Der Hausmeister der Großfamilie (game/lafamila.js): In seinem Auftritt ist der Chat knapp drei Sekunden weg. Raid,
 //    Wunsch und Großgebot warten, bis er fertig ist, auch mitten im Auftritt eines Großbieters, und kommen gleich danach.
 // (Wie oft sie kommen und dass es im gewöhnlichen Stream so läuft: tools/geld-test.mjs)
 //   node tools/grosse-test.mjs
@@ -310,7 +310,7 @@ for (const erster of [0, 1]) {
   }
   for (const [name, worte] of Object.entries(ganz)) ok(worte.length >= 2 && worte[0] !== worte[1], `${W}: ${name} mit ${worte.length} ganzen Auftritten, Schlussworte ${worte.join(' | ')}`);
 
-  // --- der Hausmeister von La Famila -------------------------------------------------------------------------------
+  // --- der Hausmeister der Großfamilie -------------------------------------------------------------------------------
   // (sein Auftritt ist hier gestellt: gags.famila.laeuft gilt bis redet; ob er selbst so lange dauert, prüft lafamila-test)
   // (und in der nächsten Dreiviertelminute kommt keine Folge und kein Funkloch: Darauf wartet im Spiel alles, was hier
   // gleich nach dem Auftritt kommen soll. Rüttel-Probe, 23.12.2026: Mit den Verschiebungen 403 und 415 fuhr der Wagen in
@@ -326,7 +326,7 @@ for (const erster of [0, 1]) {
     g.gags.famila.redet = 0;
   };
   {
-    const V = `${W}, La Famila`;
+    const V = `${W}, Großfamilie`;
     // das Großgebot, sein erstes und eins mittendrin (ohne eine Abstimmung über einen Zwischenstopp: Sie hielte es auf;
     // und ohne den Zuschlag an der Ausfahrt zum Ziel: Er beendet das Rennen richtig, und mit der Verschiebung 1712 nahm
     // der Wagen sie genau zwischen den beiden Geboten)
@@ -390,7 +390,7 @@ for (const erster of [0, 1]) {
     const sim = neuerStream();
     const { game: g, log } = sim;
     ok(bis(sim, () => g.t >= CREW.raid.first[0] * 60, 900, 1), `${W}: kein Zeitpunkt für einen Raid`);
-    const V = `${W}, La Famila`;
+    const V = `${W}, Großfamilie`;
     // der Raid
     let vorher = g.raidT;
     const zaehlt = () => {

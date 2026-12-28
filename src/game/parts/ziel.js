@@ -339,7 +339,7 @@ export class ZielPart {
       this.memes.radT = Math.max(this.memes.radT, this.t + this.T.bid);
     }
     this.crossWas = !!nv.crossingLocked;
-    // (hat der Hausmeister von La Famila seinen Auftritt, lafamila.js, wartet der Großbieter: Mittendrin ist der Chat knapp
+    // (hat der Hausmeister der Großfamilie seinen Auftritt, lafamila.js, wartet der Großbieter: Mittendrin ist der Chat knapp
     // drei Sekunden weg, und sein Gebot ginge unter)
     if (this.bidPlan.kind === 'bontana' && this.gags.famila.laeuft) this.T.bid = Math.max(this.T.bid, 1);
     if (this.T.bid <= 0) {
@@ -1212,7 +1212,7 @@ export class ZielPart {
     // (ein Wunsch wartet noch auf die nächste Runde: Bis er sich zeigt, wirft niemand die nächste Münze)
     if (rubrik === WUNSCHBRUNNEN && this.wunschOffen) rubrik = null;
     // (das Finale hat sein eigenes Format; an einem Brunnen, der nicht an ist, spricht die Folge über seinen Zustand, und in
-    // Gifhorn hat der Hausmeister von La Famila das letzte Wort, lafamila.js: Eine Rubrik bräuchte OMIs Satz)
+    // Gifhorn hat der Hausmeister der Großfamilie das letzte Wort, lafamila.js: Eine Rubrik bräuchte OMIs Satz)
     if (finale) rubrik = FINALE;
     else if (zustand !== 'an' || this.gags.famila.dran(TV.nomi)) rubrik = null;
     this.tvLastRubrik = rubrik;
@@ -1455,7 +1455,7 @@ export class ZielPart {
       [TV.call + LACHEN_NACH, () => tv.finale && this.finaleLachen()],
       [ANTWORT_T, () => (tv.rubrik === INTERVIEW ? this.brunnenAntwort(tv) : tv.rubrik === SPORT ? this.sportAntwort(tv) : tv.wunsch && this.wunschMuenze(tv))],
       [TV.nomi, () => {
-        // (in Gifhorn hat der Hausmeister von La Famila das letzte Wort, lafamila.js; eine Rubrik hat die Folge dann nicht)
+        // (in Gifhorn hat der Hausmeister der Großfamilie das letzte Wort, lafamila.js; eine Rubrik hat die Folge dann nicht)
         if (!tv.rubrik && this.gags.famila.nachRuf()) return;
         this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : tv.reporter ? this.sportOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true });
       }],
@@ -1779,7 +1779,7 @@ export class ZielPart {
   /**
    * Der offene Wunsch (aus der letzten Folge Wunschbrunnen) ist fällig: Er erfüllt sich wirklich im Spiel – ein Schauer
    * zieht auf (updateWeather), König Knolli oder Scarbex raidet (updateCrew), Geld regnet in die Kasse –, oder der Chat
-   * merkt, dass nichts kam. Nie während einer Folge, beim Laden, im Funkloch oder beim Hausmeister von La Famila: dann
+   * merkt, dass nichts kam. Nie während einer Folge, beim Laden, im Funkloch oder beim Hausmeister der Großfamilie: dann
    * etwas später.
    *
    * Kommt das Gewünschte vorher von selbst, hat sich der Wunsch damit erfüllt, was auch immer das Los sagt. (Code-Audit 11

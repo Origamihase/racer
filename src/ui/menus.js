@@ -1058,7 +1058,7 @@ export class Menus {
     // die Running Gags (game/gags.js); der Verein steht weder hier noch im Abspann (Eigentümer, 24.11.2026)
     if (o.gags?.mitleid.n) line('Mitleidskäufe', fmtNum(o.gags.mitleid.n) + ' · ' + fmtCent(o.gags.mitleid.sum));
     if (o.gags?.deppen?.n) line('Deppenapostrophe gefunden', `${o.gags.deppen.n} von ${o.gags.deppen.alle}`);
-    // (der Hausmeister von La Famila: „Sie löschen jetzt alle Frequenzen!“)
+    // (der Hausmeister der Großfamilie: „Sie löschen jetzt alle Frequenzen!“)
     const weg = o.gags?.frequenzen?.n;
     if (weg) line('Gelöschte Frequenzen', weg === 1 ? 'alle' : `alle, ${fmtNum(weg)}-mal`);
     line('Wischer: gezuckt / gewischt', fmtNum(st.twitches) + ' / ' + fmtNum(st.wipes));
@@ -1076,7 +1076,7 @@ export class Menus {
     el('div', 'beruf-v', beruf, 'Mini Adam, ' + o.beruf.job);
     el('div', 'beruf-src', beruf, '(aus dem Stream vom ' + o.beruf.src + ')');
     // die Polaroids des Streams (ui.js polaroid): vom Blitzer, von den gefundenen Schildern (game/schilderjagd.js) und das
-    // Selfie vor La Famila (game/lafamila.js)
+    // Selfie vor der Großfamilie (game/lafamila.js)
     const polaroids = (titel, fotos, unter) => {
       if (!fotos?.length) return;
       el('h3', '', right, titel);

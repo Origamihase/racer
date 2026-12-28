@@ -210,7 +210,7 @@ export const PLANEN_ARTEN = {
     setze(ctx, f.n, [150, 56, B - 300, 86], { schrift: SCHRIFTEN.schmal, farbe: TINTE, max: 86 });
     setze(ctx, f.s, [150, 150, B - 300, 52], { schrift: SCHRIFTEN.klar, farbe: ton(f.bg, -0.25), max: 38 });
   },
-  // La Famila (lafamila.js): der Schriftzug des Markts in Gifhorn, darunter die Zeile zum Parkplatz wie auf dessen Vordach
+  // Die Großfamilie (lafamila.js): der Schriftzug des Markts in Gifhorn, darunter die Zeile zum Parkplatz wie auf dessen Vordach
   laFamila(ctx, f) {
     const B = PLANE_B;
     ctx.fillStyle = f.fg;

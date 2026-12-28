@@ -107,7 +107,7 @@ export class StreamGags {
     this.modell = new ModellstadtChat(game);
     // die Jagd nach dem Deppenapostroph auf den Ladenschildern (eigene Folge)
     this.jagd = new Schilderjagd(game);
-    // La Famila in Gifhorn und sein Hausmeister, in den anderen Orten die Frage danach (eigene Folge)
+    // Die Großfamilie in Gifhorn und ihr Hausmeister, in den anderen Orten die Frage danach (eigene Folge)
     this.famila = new LaFamila(game);
     this.fund = {
       box: stapel(FUNDE, GAGS.mystery.inhalt),
@@ -166,7 +166,7 @@ export class StreamGags {
   update(dt) {
     if (!this.on) return;
     if (this.g.world.gate) this.updateGate();
-    // (hat der Hausmeister von La Famila seinen Auftritt, warten die anderen, lafamila.js)
+    // (hat der Hausmeister der Großfamilie seinen Auftritt, warten die anderen, lafamila.js)
     if (!this.famila.laeuft) {
       this.updateVerein();
       this.updateCode();
@@ -183,12 +183,12 @@ export class StreamGags {
     }
   }
 
-  /** Mini Adam hupt: Galt es dem Hausmeister von La Famila (lafamila.js) oder einem falschen Ladenschild (schilderjagd.js)? */
+  /** Mini Adam hupt: Galt es dem Hausmeister der Großfamilie (lafamila.js) oder einem falschen Ladenschild (schilderjagd.js)? */
   honk() {
     return this.on && (this.famila.honk() || this.jagd.honk());
   }
 
-  /** Einer aus dem Chat hupt per Fernsteuerung: Das stört höchstens den Hausmeister von La Famila in seinem Transporter. */
+  /** Einer aus dem Chat hupt per Fernsteuerung: Das stört höchstens den Hausmeister der Großfamilie in seinem Transporter. */
   fernHupe() {
     return this.on && this.famila.stoert(true);
   }

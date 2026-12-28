@@ -110,7 +110,7 @@ export const UEBERSEE = new Set(['US', 'CA', 'MX', 'DO', 'CV', 'ZA', 'JO', 'AM',
  */
 export const REKORD_AIR = 14.6 * 3600;
 
-// (FREQUENZEN LÖSCHEN: der Hausmeister von La Famila in Gifhorn, data-lafamila.js)
+// (FREQUENZEN LÖSCHEN: der Hausmeister der Großfamilie in Gifhorn, data-lafamila.js)
 const POLICE_TEXTS = ['POLIZEI GIFHORN', 'GUTE FAHRT, ADAM!', 'GIFHORN GRÜSST', 'BITTE LÄCHELN', 'FREQUENZEN LÖSCHEN!'];
 /** Zu einem Rahmen schreibt der Chat mit diesem Anteil etwas, das nur zu genau diesem passt (rahmenSpruch). */
 const RAHMEN_EIGEN = 0.6;

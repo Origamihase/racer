@@ -7,7 +7,7 @@
 // Überfahrten (kit/terminalplan.js terminalDaecher: Abfertigungsdach, Autodeck, Frachthalle, Verladedach, Röhre im
 // Portal), die Brücken der Anschlussstellen (xxl/anschlussplan.js plan.bridge), die Überführungen der Szenerie
 // (scenery.js overpasses, OVERPASS) und die Ladedächer der Ladeparks (plan.charge der gebauten Orte, rest.js LADEDACH:
-// dort steht der Wagen beim Ladestopp) sowie das Vordach von La Famila und der Verkaufsstand am Platz.
+// dort steht der Wagen beim Ladestopp) sowie das Vordach der Großfamilie und der Verkaufsstand am Platz.
 // Ein Dach ist ein Kasten { s0, s1 (Meter der Fahrt), x0, x1 (seitlich wie der
 // Spieler), y (Höhe darüber) }. Das nächste spiegelt sich auch im Lack des Tesla (naechstes, models/teslaStoff.js): Dafür
 // steht dabei, wie dick es ist, ob es unten hell ist, wo Leuchten hängen (kit/terminalplan.js LEUCHTEN) und ob an den Seiten

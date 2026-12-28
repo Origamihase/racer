@@ -1,4 +1,4 @@
-// Die gleichen Wagen und Kohlköpfe am großen Markt und am Stand von La Famila.
+// Die gleichen Wagen und Kohlköpfe am großen Markt und am Stand der Großfamilie.
 import { FARBEN } from '../../models/lafamila.js';
 import { PAL, CITY, mix } from './citycore.js';
 

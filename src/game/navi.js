@@ -49,7 +49,7 @@ import { episodesByPlace } from './album.js';
  * - Vorlieben (vorliebe, der Schlüssel ist special aus INSIDER_ORTE): Siegen (oft geboten, setzt sich fast nie durch)
  *   und Trier (2021 zweimal angesteuert, nie erreicht) kommen selten. Nach Gifhorn will der Chat unbedingt, bis dort eine
  *   Folge im Album steht: Am 03.05.2018 bekam „Gifhorn … Die Revanche“ bei den Ortsspenden 1.302,01 €, darunter die bis
- *   dahin höchste Einzelspende (Wiki „03.05.2018 Magdeburg“). Nur dort stehen La Famila und der Hausmeister (Wünsche des
+ *   dahin höchste Einzelspende (Wiki „03.05.2018 Magdeburg“). Nur dort stehen die Großfamilie und der Hausmeister (Wünsche des
  *   Eigentümers, 22.12.2026), und ohne diese Vorliebe kam kaum jemand hin: In fünf Streams zu 45 Minuten, der erste ab
  *   Erlensee, waren es 2 von 32 Spielern, mit ihr sind es 11 von 32. Von allen Geboten gelten ihm dann 2 %.
  * Nie zur Wahl steht das aktuelle Ziel (economy.pickTarget). Gemessen mit tools/zielwahl-test.mjs (simulierte Streams,

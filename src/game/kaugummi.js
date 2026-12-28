@@ -80,7 +80,7 @@ export const KG_TEXT = {
     'Rechts! Ein Kaugummiautomat! Anhalten, Mini Adam 🍬',
   ],
   tippEcht: {
-    gifhorn: 'Gleich kommt der Kaugummiautomat bei La Famila, wie am 06.02.2022 in Gifhorn! 🍬',
+    gifhorn: 'Gleich kommt der Kaugummiautomat bei der Großfamilie, wie am 06.02.2022 in Gifhorn! 🍬',
     alsfeld: 'Da vorne ist der Automat aus Alsfeld, der mit der kaputten rechten Säule! 🍬',
     dillich: 'Gleich rechts: DER Siebenfach-Automat aus Dillich! 🤩',
   },
@@ -102,7 +102,7 @@ export const KG_TEXT = {
   ],
   karton: ['Ist das der Karton aus Alsfeld? 📦', 'Der Karton aus Alsfeld kommt wieder zum Einsatz 📦'],
   echt: {
-    gifhorn: ['Gifhorn, La Famila, Kaugummiautomat: genau wie am 06.02.2022 😄', 'So endete der Tesla-Stream nach Gifhorn auch 🍬'],
+    gifhorn: ['Gifhorn, Großfamilie, Kaugummiautomat: genau wie am 06.02.2022 😄', 'So endete der Tesla-Stream nach Gifhorn auch 🍬'],
     alsfeld: ['Vorsicht, die rechte Säule ist kaputt! Wie 2022 😅', 'Der Automat aus Alsfeld! Rechts kommt nichts raus'],
     dillich: ['DER Siebenfach-Automat! 🤩', 'Sieben Kammern, wie in Dillich 😍'],
   },

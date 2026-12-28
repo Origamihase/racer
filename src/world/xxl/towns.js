@@ -160,7 +160,7 @@ function ortsWunsch(sec, markt, andenken, kalender) {
 /**
  * Was am Brunnenplatz des Orts von sec an der Parklücke steht, für den Ortsplaner: zur Weihnachtsmarktzeit zeit der Markt
  * (marktOf), sonst ein Laden (ladenWunsch), dazu die Parklücke (plan.js buchtOf) in Ortskoordinaten. sicht: Vor ihr parkt
- * kein Auto, es verdeckte den Hausmeister von La Famila.
+ * kein Auto, es verdeckte den Hausmeister der Großfamilie.
  */
 function marktWunsch(sec, zeit) {
   const b = buchtOf(sec);
@@ -467,7 +467,7 @@ export class Towns {
       it.gate.group.position.set(SCHRANKE.x, STREET.top, -gate.u);
       group.add(it.gate.group);
     }
-    // vor La Famila in Gifhorn (lafamila.js): der Pylon an der Straße und der Hausmeister
+    // vor der Großfamilie in Gifhorn (lafamila.js): der Pylon an der Straße und der Hausmeister
     const famila = laFamilaOf(sec);
     if (famila) {
       it.famila = yield* laFamilaRaten(K, famila);
@@ -499,12 +499,12 @@ export class Towns {
     for (const t of this.items.values()) if (t.sec === sec && t.gate) t.gate.set(k);
   }
 
-  /** Der Hausmeister von La Famila in der Ortsdurchfahrt sec (lafamila.js): 'ruhe', 'wild' oder 'nett' (ohne gebauten Ort: nichts). */
+  /** Der Hausmeister der Großfamilie in der Ortsdurchfahrt sec (lafamila.js): 'ruhe', 'wild' oder 'nett' (ohne gebauten Ort: nichts). */
   hausmeister(sec, haltung) {
     this.famila(sec)?.hausmeister(haltung);
   }
 
-  /** Was vor La Famila steht (lafamila.js laFamilaRaten), wenn die Ortsdurchfahrt sec gebaut ist. */
+  /** Was vor der Großfamilie steht (lafamila.js laFamilaRaten), wenn die Ortsdurchfahrt sec gebaut ist. */
   famila(sec) {
     for (const t of this.items.values()) if (t.sec === sec && t.group && t.famila) return t.famila;
     return null;

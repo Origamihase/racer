@@ -92,7 +92,7 @@ const BAUKASTEN = Object.keys(LAEDEN).filter((l) => l.startsWith('shop'));
     else ok(!e.ort || (LADEN_ORTE[e.ort]?.laden === e.laden && LADEN_ORTE[e.ort].t.includes(e.t)), `„${e.t}“: An der Parklücke in ${e.ort} gibt es das nicht`);
   }
   for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
-    // Bei La Famila in Gifhorn und auf dem Weihnachtsmarkt kann das ganze Sortiment ortsgebunden sein.
+    // Bei der Großfamilie in Gifhorn und auf dem Weihnachtsmarkt kann das ganze Sortiment ortsgebunden sein.
     const n = EINKAEUFE.filter((e) => e.laden === laden && (laden === 'weihnachtsmarkt' || laden === 'laFamila' || !e.ort)).length;
     ok(n >= (BAUKASTEN.includes(laden) ? 3 : 1) && lo > 0 && hi > lo && /^(im|in|am|an|beim|bei) /.test(wo), `${laden}: ${n} Dinge ${wo} für ${lo} bis ${hi} €`);
   }
