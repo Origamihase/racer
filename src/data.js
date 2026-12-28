@@ -198,6 +198,7 @@ export const MUSTER_LINES = {
 // pruefung/chat-5000/quellen.md, wie bei data-chat.js).
 export const BAUSTELLE_LINES = {
   omi: 'Achtung, Baustelle in {d}. Die linken Spuren sind gesperrt, bitte rechts einordnen.',
+  omiKurz: 'Baustelle! Rechts einordnen.',
   chatSign: ['Baustelle 🚧', 'Oh nein, eine Baustelle 😩', 'Jetzt wird es eng 😬', 'Baken-Slalom! 🚧🚧🚧', 'Rechts rüber, Mini Adam!',
     'Baustelle! „Hey, Chat, wirklich! Ich liebe Pylonen.“ 🚧😍',
     'Baustelle? „Das ist ein Filmset. Ihr habt gedacht, hier sind Bauarbeiten, ne?“ 🎬',
@@ -340,7 +341,7 @@ export const INCOME = {
   Wetten: 'Wette',
 };
 // Abzüge stehen in der Abrechnung ganz unten
-export const FINES = ['Bußgeld', 'Verwarngeld', 'Strafe Polizei Gifhorn', 'Schäden', 'Ladestrom', 'Mitleidskäufe', 'Kaugummiautomat'];
+export const FINES = ['Bußgeld', 'Verwarngeld', 'Strafe Polizei Gifhorn', 'Schäden', 'Ladestrom', 'Mitleidskäufe', 'Ed Debevic’s', 'Kaugummiautomat'];
 
 /**
  * Reise: An jedem erreichten Ziel kommt die Werkstatt-Rechnung der Runde (game.js settleRound). bump: Euro je
@@ -1158,6 +1159,8 @@ export const VOICES = {
   // die Leute hinter dem Tresen: an den Hütten der Weihnachtsmärkte (data-weihnachtsmarkt.js MARKT_SZENE) und in den Läden an
   // den Parklücken (data-platzladen.js LADEN_SZENE)
   stand: { label: 'Am Stand', pitch: 1.0, rate: 1.16 },
+  // die Kellnerin bei Ed Debevic’s in Chicago (data-eddebevics.js): schnell und genervt
+  kellnerin: { label: 'Kellnerin', pitch: 1.06, rate: 1.14 },
   // der Hausmeister von La Famila (data-lafamila.js): laut und in Fahrt
   hausmeister: { label: 'Der Hausmeister von La Famila', pitch: 0.7, rate: 1.2 },
 };

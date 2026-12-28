@@ -1,7 +1,7 @@
 // Welcher Laden an der Parklücke eines Orts steht und in welcher Bauweise: je Ort fest, ohne Würfel des Spiels. Zuerst der
 // Laden, in dem Adam dort wirklich etwas gekauft hat (data-platzladen.js LADEN_ORTE). Alle anderen Orte wählen der Reihe
 // nach, jeder nach seinem nächsten Nachbarn: So steht im nächsten Ort auf dem Weg ein anderer.
-import { LADEN_ARTEN, LADEN_ORTE } from '../../data-platzladen.js';
+import { LADEN_ARTEN, LADEN_ORTE, LOKAL_ORTE } from '../../data-platzladen.js';
 import { places } from '../../map/graph.js';
 import { linksIn } from '../../map/linksverkehr.js';
 import { hashString, mulberry32 } from '../../util.js';
@@ -48,10 +48,10 @@ function alleWaehlen() {
     hat[w[i]]++;
     for (const [art, a] of geht) soll[art] += a.teil / teile;
   }
-  return w.map((art, i) => fest[i]?.laden ?? art);
+  return w.map((art, i) => LOKAL_ORTE[places[i].key] ?? fest[i]?.laden ?? art);
 }
 
-/** Der Laden an der Parklücke des Orts place (places[…]): Schlüssel aus LADEN_ARTEN. */
+/** Der Laden an der Parklücke des Orts place (places[…]): Schlüssel aus LADEN_ARTEN, in Chicago das Lokal (LOKALE). */
 export function ladenOf(place) {
   wahl ??= alleWaehlen();
   return wahl[place.i];

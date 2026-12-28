@@ -494,6 +494,8 @@ export class EreignissePart {
    * erste Zeile wartet auf keine Pause: Nach einer Viertelminute liegt es hinter ihm.
    */
   ortChat() {
+    // (sitzt Mini Adam gerade bei Ed Debevic’s, erlebt er in Chicago, woran sich der Chat sonst erinnert: eddebevics.js)
+    if (this.markt.run?.besuch) return '';
     const O = ORTSGEDAECHTNIS;
     const markt = marktHier(this);
     const bau = bauwerkHier(this);

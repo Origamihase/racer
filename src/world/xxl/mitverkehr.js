@@ -83,6 +83,14 @@ export class UnsereStrasse {
     return q ? x + UNSERE.insel * (1 - smoothstep(q.r, q.r + UNSERE.inselWeg, Math.abs(s - q.s))) : x;
   }
 
+  /** Platz fürs Megafon: Auf den letzten Metern der Auffahrt führt die Spur zum Beschleunigungsstreifen.
+   * Wenn er beginnt, muss der Wagen bereits in seiner Mitte rollen. */
+  platzAnteil(s) {
+    const sec = this.abschnitt(s);
+    if (sec?.kind === 'ab') return 0;
+    return sec?.kind === 'auf' ? smoothstep(0, UNSERE.wechsel, sec.s1 - s) : 1;
+  }
+
   /**
    * So schnell (m/s) fährt einer bei s höchstens, der die Tempolimits (trip.js PROFILES) mit eile malnimmt: Vor dem
    * Ortseingang bremst er so früh, dass dec (m/s²) genügt, und erst hinter dem Ortsausgang gibt er wieder Gas. Infinity:

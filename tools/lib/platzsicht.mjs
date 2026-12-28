@@ -41,8 +41,8 @@ export function tafeln(plan) {
   function finde(p) {
     return p && plan.items.find((it) => it.name === p.name && it.x === p.x && it.z === p.z);
   }
-  const parken = finde({ ...bucht.schild, name: plan.markt.laden ? 'platzParken' : 'xmasParken' });
-  const p = parken ? raster(parken, [3.28, 0.32, 0.32, 0.05]) : null;
+  const parken = finde({ ...bucht.schild, name: plan.markt.laden ? 'platzParken' : 'xmasParken' }) ?? finde({ ...bucht.schild, name: 'platzParkenEd' });
+  const p = parken ? raster(parken, [parken.name === 'platzParkenEd' ? 3.44 : 3.28, 0.32, 0.32, 0.05]) : null;
   const dach = finde(huetten[0]);
   if (plan.markt.laden) {
     const masse = ladenTafeln.get(dach.name);
@@ -99,8 +99,15 @@ export async function messeLaeden() {
   const { Bau, atlasAspect } = await import('../../src/world/kit/citycore.js');
   const { ARTEN, TAFEL } = await import('../../src/world/kit/platzladen-waren.js');
   const { platzladen } = await import('../../src/world/kit/platzladen.js');
+  // Ed Debevic’s in Chicago: Dort ist das Dachzeichen die hohe rote Fahne, die Tafel der Name auf der Blende
+  const { ED } = await import('../../src/world/kit/eddebevics.js');
+  const { x, z, w, y0, y1, dick } = ED.fahne;
+  ladenTafeln.set('platzEdDebevics', {
+    tafel: [(ED.band + ED.dach) / 2, ED.w * 0.3, 0.3, ED.d / 2 + 0.1],
+    dach: [(y0 + y1) / 2, w * 0.35, (y1 - y0) * 0.35, z + dick / 2, x],
+  });
   platzladen((name, typ, bauen, opt) => {
-    if (name === 'platzParken') return;
+    if (/^platz(Parken|EdDebevics)/.test(name)) return;
     const art = ARTEN[name.slice(5, name.indexOf('@'))];
     const b = new Bau();
     const [w, h] = art.schild ? [art.schild[1], art.schild[1] / atlasAspect(art.schild[0])] : [TAFEL.w, 0.42];

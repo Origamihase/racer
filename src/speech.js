@@ -193,6 +193,8 @@ export class Speech {
       kevin: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
       // am Stand auf dem Weihnachtsmarkt und im Laden antwortet eine Frau, wo das Gerät eine freie hat (Mini Adam daneben spricht tief)
       stand: [/Seraphina/i, /Amala/i, /Marlene/i, /Vicki/i, ...FEMALE],
+      // (die Kellnerin bei Ed Debevic’s ebenso: nie dieselbe Stimme wie das Sprachstudio daneben, wo es mehrere gibt)
+      kellnerin: [/Amala/i, /Marlene/i, /Vicki/i, /Petra/i, /Seraphina/i, ...FEMALE],
       // der Hausmeister von La Famila: auch ein Mann, wo das Gerät mehrere hat, nicht derselbe
       hausmeister: [/Ralf/i, /Bernd/i, /Klaus/i, /Stefan/i, /Kasper/i, ...MALE, /Google Deutsch/i],
       // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt –

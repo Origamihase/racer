@@ -362,8 +362,9 @@ REGELN.forEach((r, i) => {
   };
   ok(zitate.length > 300, `nur ${zitate.length} Zitate in „…“ gefunden: liest die Prüfung noch richtig?`);
   // (was in der Szene an der Parklücke gesprochen wird: mit seiner Stimme und als Untertitel, nicht im Chat)
-  const [{ LADEN_SZENE }, { MARKT_SZENE }, { SCAMTUETE }] = await Promise.all(['../src/data-platzladen.js', '../src/data-weihnachtsmarkt.js', '../src/data-funde.js'].map((d) => import(d)));
-  const gesprochen = new Set([...Object.values(LADEN_SZENE), ...Object.values(MARKT_SZENE)].flatMap((s) => [...s.rede.map(([, text]) => text), s.dazu]).concat(SCAMTUETE.map((e) => e.satz)));
+  const [{ LADEN_SZENE }, { MARKT_SZENE }, { SCAMTUETE }, ED] = await Promise.all(['../src/data-platzladen.js', '../src/data-weihnachtsmarkt.js', '../src/data-funde.js', '../src/data-eddebevics.js'].map((d) => import(d)));
+  const besuch = [...Object.values(ED.ED_AKTE).flatMap((a) => a.schritte), ...[...ED.ED_TRINKGELD, ED.ED_OHNE].flatMap((e) => e.danach)].map((s) => s.t);
+  const gesprochen = new Set([...Object.values(LADEN_SZENE), ...Object.values(MARKT_SZENE)].flatMap((s) => [...s.rede.map(([, text]) => text), s.dazu]).concat(SCAMTUETE.map((e) => e.satz), besuch));
   const treffer = sprech.filter((t) => !ICH_DARF[t.text] && !gesprochen.has(t.text)).map((t) => [t, ungequotet(t.text)]).filter(([, z]) => z);
   ok(!treffer.length, `Mini Adam schreibt nie im Chat – seine Sätze nur in „…“ (Eigentümer 08.12.):\n${treffer.slice(0, 12).map(([t, z]) => `    ${t.datei}:${t.zeile}  „${t.text.slice(0, 100)}“  ← Zitat ${z.wo} „${z.q.slice(0, 60)}“`).join('\n')}`);
   for (const x of Object.keys(ICH_DARF)) ok(sprech.some((t) => t.text === x), `ICH_DARF: „${x}“ gibt es nicht mehr – Ausnahme streichen`);

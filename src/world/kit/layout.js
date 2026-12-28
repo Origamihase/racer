@@ -467,6 +467,8 @@ export function fanSpot(plan, ext) {
   const solid = plan.items.filter((it) => it.fp && it.fp.h > FAN_CLEAR && !/^(pavement|plaza)/.test(it.name)).map((it) => aabb(it.fp)).filter((a) => touches(a, hof));
   // Die Fanreihe bleibt auch dann am selben Platz, wenn das Café die Terrasse räumt.
   if (plan.terrasse) solid.push(aabb(plan.terrasse.tisch.fp));
+  // Vor den Fenstern eines Lokals an der Parklücke steht niemand: Man soll vom Wagen aus hineinsehen (platzladen-plan.js)
+  if (plan.markt?.fenster) solid.push(plan.markt.fenster);
   const home = [x0 + 2.2, sq.u1 - 4.5];
   let best = null;
   let bestD = Infinity;
