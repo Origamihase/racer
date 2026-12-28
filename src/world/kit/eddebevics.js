@@ -1,6 +1,6 @@
-// Ed Debevic’s, das Lokal an der Parklücke von Chicago (Wunsch des Eigentümers, 28.12.2026: „In Chicago muss der Parkplatz für
+// Ed Debbie’s, das Lokal an der Parklücke von Chicago (Wunsch des Eigentümers, 28.12.2026: „In Chicago muss der Parkplatz für
 // Ed Debevic’s sein. … Es wird kein Mitleidskauf, sonder ein Besuch der besonderen Art.“). Am 17.07.2024 war Adam dort
-// (youtu.be/MZrSvK8ITH8), das Personal ist mit Absicht unfreundlich. Was dort passiert, spielt game/eddebevics.js.
+// (youtu.be/MZrSvK8ITH8). Den Namen hier haben wir uns ausgedacht (siehe data-eddebevics.js), das Personal ist mit Absicht unfreundlich. Was dort passiert, spielt game/eddebevics.js.
 //
 // Vorbild ist das Lokal, in dem er saß: 159 E Ohio Street, das Erdgeschoss eines höheren Hauses (offen seit 2021), nicht der
 // alte Bau in der Wells Street. Im Ort steht es vor dem Bürohaus, neben der Parklücke. Was woher kommt, steht in
@@ -407,7 +407,7 @@ function parkschild(b) {
   G.sign(0, y, 0.05, s, 'y:park');
   F.rbox(0, 2.34, 0, w, 0.6, 0.09, 0.03, C.rot, { bottom: true, seg: near ? 2 : 1 });
   leuchtschrift(b, 'ED', 0, 2.665, 0.052, 0.2, C.weiss, { teil: F, dick: 0.09 });
-  leuchtschrift(b, 'DEBEVIC’S', 0, 2.405, 0.052, 0.18, C.weiss, { teil: F, dick: 0.09 });
+  leuchtschrift(b, 'DEBBIE’S', 0, 2.405, 0.052, 0.18, C.weiss, { teil: F, dick: 0.09 });
   return { w: w + 0.04, d: 0.42, h: y + s + 0.05 };
 }
 

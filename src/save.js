@@ -79,7 +79,7 @@ export const DEFAULT_SAVE = {
   // das Sprachstudio beides nicht mehr (der Eigentümer, 27.12.2026)
   kannEinparken: false,
   kenntKaufmenue: false,
-  // Besuche bei Ed Debevic’s in Chicago (game/eddebevics.js): Beim nächsten geschieht etwas anderes
+  // Besuche bei Ed Debbie’s in Chicago (game/eddebevics.js): Beim nächsten geschieht etwas anderes
   edBesuche: 0,
   // Beginn des zuletzt begonnenen Streams (ms, Game.streamT; gedaechtnis.js stempelStream) – wie album.js addEpisode ihn
   // an jede seiner Folgen schreibt: So weiß das Sprachstudio beim nächsten Start, welche Folgen der letzte Stream hatte

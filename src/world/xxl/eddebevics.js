@@ -1,4 +1,4 @@
-// Ed Debevic’s in Chicago (kit/eddebevics.js): was drinnen steht und leuchtet, die Schrift und das Personal. Wunsch des
+// Ed Debbie’s in Chicago (kit/eddebevics.js): was drinnen steht und leuchtet, die Schrift und das Personal. Wunsch des
 // Eigentümers, 28.12.2026. Alles hier gehört nur zu diesem einen Lokal und lebt: Die Kellnerin wartet an der Tür und schüttelt
 // den Kopf, eine Kollegin tanzt auf der Theke (das tut das Personal dort wirklich), die Discokugel dreht sich. Beim Besuch
 // (scenes/eddebevics.js) spielen dieselben Leute mit.
@@ -82,7 +82,7 @@ function malen(ctx) {
     ctx.strokeStyle = css(C.weiss);
     ctx.lineWidth = 7;
     ctx.strokeRect(13, 13, w - 26, h - 26);
-    const s = [...'ED DEBEVIC’S'];
+    const s = [...'ED DEBBIE’S'];
     const zeile = (h - 92) / (s.length - 1.45);
     ctx.fillStyle = css(C.weiss);
     ctx.textAlign = 'center';
@@ -91,7 +91,7 @@ function malen(ctx) {
     let y = 46 + zeile / 2;
     for (const c of s) {
       if (c === ' ') y -= zeile * 0.55;
-      // (das Auslassungszeichen steht neben dem C, nicht in einer eigenen Zeile)
+      // (das Auslassungszeichen steht neben dem E, nicht in einer eigenen Zeile)
       else if (c === '’') {
         ctx.fillText(c, w * 0.8, y - zeile + zeile * 0.12);
         y -= zeile;
@@ -123,7 +123,7 @@ function malen(ctx) {
     ctx.strokeStyle = css(C.rot);
     ctx.lineWidth = 6;
     ctx.strokeRect(8, 8, w - 16, h - 16);
-    setze(ctx, 'The Legend of|Ed Debevic', [20, 22, w - 40, 84], { schrift: SCHRIFTEN.rund, farbe: css(C.rot), max: 40, zeilen: 2 });
+    setze(ctx, 'The Legend of|Ed Debbie', [20, 22, w - 40, 84], { schrift: SCHRIFTEN.rund, farbe: css(C.rot), max: 40, zeilen: 2 });
     ctx.fillStyle = css(C.schwarz);
     for (let i = 0; i < 15; i++) ctx.fillRect(24, 124 + i * 16, (w - 48) * (i % 5 === 4 ? 0.55 : 0.92 + 0.08 * ((i * 7) % 3) / 2), 5);
   });
@@ -132,7 +132,7 @@ function malen(ctx) {
     ctx.fillStyle = css(C.rot);
     ctx.fillRect(0, h - 19, w, 9);
     ctx.fillRect(0, 7, w, 4);
-    setze(ctx, 'Ed Debevic’s', [88, 16, w - 176, h - 40], { schrift: SCHRIFTEN.comic, farbe: css(C.rot), max: 80 });
+    setze(ctx, 'Ed Debbie’s', [88, 16, w - 176, h - 40], { schrift: SCHRIFTEN.comic, farbe: css(C.rot), max: 80 });
   });
   // die Lichtflecken der Discokugel, je Farbe einer, mit weichem Rand auf Schwarz: Gezeichnet wird, was sie heller machen
   feld('licht', 0x000000, (w, h) => {
@@ -164,7 +164,7 @@ function malen(ctx) {
     ctx.shadowBlur = 24;
     linie(fliege, css(C.neonTuerkis), 7);
     ctx.restore();
-    neon('Ed Debevic’s', [48, m - 84, w - 96, 112], C.neonRot, SCHRIFTEN.comic);
+    neon('Ed Debbie’s', [48, m - 84, w - 96, 112], C.neonRot, SCHRIFTEN.comic);
     neon('Famous since 1984', [130, m + 34, w - 260, 44], C.neonGelb, SCHRIFTEN.comic);
   });
   feld('raus', C.tuerkis, (w, h) => {
@@ -410,7 +410,7 @@ export function* edDebevicsRaten(kit, haus, y = STREET.top) {
   const leute = {};
   for (const [name, look] of Object.entries(PERSONAL)) {
     leute[name] = yield* einzelnerRaten(core, look);
-    leute[name].name = 'Ed Debevic’s: ' + name;
+    leute[name].name = 'Ed Debbie’s: ' + name;
   }
   return yield* ohneWurfRaten(bauen(core, haus, y, leute));
 }
@@ -453,7 +453,7 @@ function* bauen(core, haus, y, figuren) {
   const kugel = eigen(bau(discokugel));
   kugel.position.set(...ED.kugel);
   const group = new THREE.Group();
-  group.name = 'Ed Debevic’s';
+  group.name = 'Ed Debbie’s';
   group.position.set(haus.x, y, haus.z);
   group.rotation.y = haus.ry;
   const aussen = tafeln(AUSSEN, schild);

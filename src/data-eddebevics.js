@@ -1,5 +1,7 @@
-// Ed Debevic’s in Chicago: was beim Besuch gesprochen wird. Der Eigentümer, 28.12.2026: „In Chicago muss der Parkplatz für Ed
+// Ed Debbie’s in Chicago: was beim Besuch gesprochen wird. Der Eigentümer, 28.12.2026: „In Chicago muss der Parkplatz für Ed
 // Debevic’s sein. … Es wird kein Mitleidskauf, sonder ein Besuch der besonderen Art.“ Und: „Die Unfreundlichkeit ist Absicht :)“
+// Der Name ist ausgedacht: „Den originalen Namen würde ich hier nicht verwenden. Nimm etwas, nah am Original, dass man leichter
+// aussprechen kann.“ (der Eigentümer am selben Tag). Den echten tragen nur noch die Quellen.
 //
 // Adam war am 17.07.2024 im Stream dort (youtu.be/MZrSvK8ITH8). Jeder Satz hier ist in diesem Video gefallen, auf Deutsch: Die
 // Kellnerin sprach es. Gekürzt ist mancher, erfunden keiner. Sie heißt hier nur „Kellnerin“ und ist nicht ihr Abbild.
@@ -18,7 +20,7 @@ export const ED_AKTE = {
   loser: {
     schritte: [
       { w: ADAM, t: 'Ich bin hungrig und dachte, ich kann hier was essen.', bild: 'aussen', tut: 'wartet', q: V + 22 },
-      { w: SIE, t: 'Was ist los, Loser? Willkommen bei Ed Debevic’s!', bild: 'kommt', tut: 'kommt', chat: true, q: V + 55 },
+      { w: SIE, t: 'Was ist los, Loser? Willkommen bei Ed Debbie’s!', bild: 'kommt', tut: 'kommt', chat: true, q: V + 55 },
       { bild: 'adam', tut: 'staunt', dauer: 0.9 },
     ],
     chat: [
@@ -220,17 +222,17 @@ export const ED_OHNE = {
 
 /** Das Sprachstudio, wenn der Wagen auf die Lücke zufährt: Wer den Stream nicht kennt, soll wissen, worauf er sich einlässt. */
 export const ED_STUDIO = [
-  'Hunger? Rechts vor Ed Debevic’s ist eine Parklücke frei. Unfreundlich sind die da mit Absicht.', // 1:54, 2:13
-  'Parklücke frei bei Ed Debevic’s! Das ist nichts für Gäste, die keinen Spaß verstehen.', // das Warnschild an der Tür, 0:00
+  'Hunger? Rechts vor Ed Debbie’s ist eine Parklücke frei. Unfreundlich sind die da mit Absicht.', // 1:54, 2:13
+  'Parklücke frei bei Ed Debbie’s! Das ist nichts für Gäste, die keinen Spaß verstehen.', // das Warnschild an der Tür, 0:00
 ];
 
 export const ED_TEXT = {
-  name: 'Ed Debevic’s',
+  name: 'Ed Debbie’s',
   sie: 'Kellnerin',
   // (am Rand, wenn er bezahlt hat: {t} das Trinkgeld)
-  bezahlt: '🍔 Ed Debevic’s: Rechnung und {t} Trinkgeld',
-  ohne: '🍔 Ed Debevic’s: Rechnung bezahlt, kein Trinkgeld',
-  arm: '🍔 Für Ed Debevic’s reicht die Streamkasse nicht',
+  bezahlt: '🍔 Ed Debbie’s: Rechnung und {t} Trinkgeld',
+  ohne: '🍔 Ed Debbie’s: Rechnung bezahlt, kein Trinkgeld',
+  arm: '🍔 Für Ed Debbie’s reicht die Streamkasse nicht',
   frage: 'Wie viel Trinkgeld?',
   regel: 'Hier gilt: je unfreundlicher, desto mehr!',
   gibt: 'Mini Adam gibt {t} Trinkgeld',

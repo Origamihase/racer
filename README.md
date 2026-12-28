@@ -87,7 +87,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   von der Bäckerei bis zum Elektroladen, und wo Adam selbst einmal etwas gekauft hat, steht es immer mit zur Wahl, in
   Saarbrücken zum Beispiel der Crêpe mit Marzipan für 1,10 €. Am Scambetrugsstand packt Mini Adam seine
   Scambetrugstüte gleich aus.
-- **Ed Debevic’s in Chicago:** Dort gehört die Parklücke einem Lokal, in dem Adam am 17.07.2024 saß und dessen Personal mit
+- **Ed Debbie’s in Chicago:** Dort gehört die Parklücke einem Lokal, in dem Adam am 17.07.2024 saß und dessen Personal mit
   Absicht unfreundlich ist. Mini Adam setzt sich ans Fenster und bekommt einen Papierhut, einen Burger und viele
   Beleidigungen. Am Schluss suchst du auf der Rechnung sein Trinkgeld aus, und dort gilt: je unfreundlicher, desto mehr. Die
   ersten drei Besuche sind verschieden, und was am Tisch gesprochen wird, stammt aus Adams Besuch.

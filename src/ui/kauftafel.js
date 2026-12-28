@@ -6,7 +6,7 @@
 // Der Eigentümer, 26.12.2026: „Man sieht gar nicht, was zur Auswahl steht. Gut wäre, ähnlich wie beim Kaugummiautomaten, ein
 // Menü.“ Und: „nenn es bitte nicht im Spiel so, sondern beim Namen“. Darum steht nirgends A, B oder C.
 //
-// Bei Ed Debevic’s (game/eddebevics.js tafel, art 'rechnung') ist es ein Kassenzettel: Dort sucht der Spieler das Trinkgeld aus,
+// Bei Ed Debbie’s (game/eddebevics.js tafel, art 'rechnung') ist es ein Kassenzettel: Dort sucht der Spieler das Trinkgeld aus,
 // und darüber stimmt niemand ab.
 import { WAHL } from '../game/kaufwahl.js';
 import { ED_TEXT } from '../data-eddebevics.js';
@@ -24,7 +24,7 @@ const el = (tag, cls, parent) => {
 
 /** Gibt es nur eine Sache? Dann stimmt niemand ab (kaufwahl.js einzeln). */
 const allein = (T) => T.dinge.length === 1;
-/** Ist es die Rechnung bei Ed Debevic’s? */
+/** Ist es die Rechnung bei Ed Debbie’s? */
 const zettel = (T) => T.art === 'rechnung';
 
 /** Wie man aussucht und nimmt, je nach Gerät. kurz: Neben den Sekunden passt es sonst nicht in eine Zeile. */

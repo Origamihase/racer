@@ -133,11 +133,11 @@ Für die beiden langen Seiten zeigen die [Ansicht von der Elbe](https://commons.
 die Gliederung der Fassade. Hinten ist vom Fahrweg aus nur ein Teil der Glaskrone zu sehen. Dafür genügen große Felder. Wie auf dem
 [Nachtfoto](https://commons.wikimedia.org/wiki/File:Elbphilharmonie.P1105317.jpg) leuchtet nur ein Teil der Scheiben.
 
-### Chicago · Ed Debevic’s
+### Chicago · Ed Debbie’s
 
 Das Lokal an der Parklücke ist das, in dem Adam am 17.07.2024 saß: 159 E Ohio Street, das Erdgeschoss eines höheren Hauses, offen seit 2021. Angesehen wurden das [Video](https://youtu.be/MZrSvK8ITH8), die Bilder
 der [Homepage](https://www.eddebevics.com/), das Bild in der [Wikipedia](https://en.wikipedia.org/wiki/Ed_Debevic%27s) und die [Aufnahmen auf Commons](https://commons.wikimedia.org/w/index.php?search=%22Ed+Debevic%27s%22&title=Special:MediaSearch&type=image)
-(dort auch das ältere Lokal in der Wells Street, das kein Vorbild war).
+(dort auch das ältere Lokal in der Wells Street, das kein Vorbild war). Der echte Name steht nirgends im Spiel. „Ed Debbie’s“ ist ausgedacht und leichter auszusprechen (Wunsch des Eigentümers, 28.12.2026).
 
 | Teil | Woher | Wie vereinfacht |
 | --- | --- | --- |

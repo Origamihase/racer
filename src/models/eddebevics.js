@@ -1,4 +1,4 @@
-// Was beim Besuch bei Ed Debevic’s auf den Tisch und auf Mini Adams Kopf kommt (scenes/eddebevics.js). Nach dem Video vom
+// Was beim Besuch bei Ed Debbie’s auf den Tisch und auf Mini Adams Kopf kommt (scenes/eddebevics.js). Nach dem Video vom
 // 17.07.2024 (youtu.be/MZrSvK8ITH8) und der Karte des Lokals: der Burger im roten Korb mit Pommes, Eistee mit blauem Halm, der
 // weltweit kleinste Eisbecher, der riesige Brownie, die zerknüllte Rechnung und der Papierhut. Marken stehen nirgends darauf.
 //
@@ -172,7 +172,7 @@ export function hell(k) {
 export function buildEdDing(name) {
   const b = new Bau();
   DINGE[name](b);
-  return netze('Ed Debevic’s: ' + name, b, stoff());
+  return netze('Ed Debbie’s: ' + name, b, stoff());
 }
 
 /** Papierhut, so weit, dass er über seine Cap passt: ein Schiffchen, vorn und hinten die Schrift (karte: die Leinwand des Lokals, feld: [u0, v0, u1, v1]). Ursprung: Mitte des Rands. */

@@ -1,4 +1,4 @@
-// Der Besuch bei Ed Debevic’s in Chicago: was dort statt des Mitleidskaufs geschieht (der Eigentümer, 28.12.2026: „Es wird
+// Der Besuch bei Ed Debbie’s in Chicago: was dort statt des Mitleidskaufs geschieht (der Eigentümer, 28.12.2026: „Es wird
 // kein Mitleidskauf, sonder ein Besuch der besonderen Art.“). Ansage, freie Lücke und Einparken sind dieselben wie an jeder
 // Parklücke (marktkauf.js), dann sitzt Mini Adam am Tisch, und die Kellnerin ist mit Absicht unfreundlich:
 //
@@ -27,7 +27,7 @@ export const ED_TAKT = { aus: 1.1, pause: 0.22, bedenkzeit: 16, zeigt: 1.0, kart
 /** Was ein Besuch höchstens kostet: So viel muss die Kasse hergeben. */
 export const ED_HOECHSTENS = ED_RECHNUNG + Math.max(...ED_TRINKGELD.map((t) => t.euro));
 /** So heißt der Posten in der Abrechnung (data.js FINES). */
-export const ED_POSTEN = 'Ed Debevic’s';
+export const ED_POSTEN = 'Ed Debbie’s';
 
 const vorbei = (dauer, soll) => dauer + 1e-9 >= soll;
 /** Die Schritte eines Besuchs, jeder mit seinem Akt. */

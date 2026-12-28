@@ -89,7 +89,7 @@ export const LADEN_ORTE = {
  * (data-eddebevics.js, game/eddebevics.js). „In Chicago muss der Parkplatz für Ed Debevic’s sein“ (der Eigentümer, 28.12.2026).
  * In der Verteilung der Läden (ladenwahl.js) zählt der Ort weiter wie vorher, sonst wählten andere Orte neu.
  */
-export const LOKALE = { edDebevics: { name: 'Ed Debevic’s' } };
+export const LOKALE = { edDebevics: { name: 'Ed Debbie’s' } };
 export const LOKAL_ORTE = { Chicago: 'edDebevics' };
 
 // Sätze, die Adam zu Mitleidskäufen gesagt hat und die in jeden Laden passen (GESCHAEFT, SCHLIMMER: data-weihnachtsmarkt.js)

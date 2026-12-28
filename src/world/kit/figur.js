@@ -1122,7 +1122,7 @@ function kopf(N, K, nah) {
     for (let i = 0; i < lat.length - 1; i++) N.vier(e[i][j], e[i][j1], e[i + 1][j1], e[i + 1][j]);
   }
   K.fein = nah === 2;
-  // look.portraet: Dieses Gesicht füllt auch einmal das ganze Bild (die Kellnerin bei Ed Debevic’s, xxl/eddebevics.js). Augen und
+  // look.portraet: Dieses Gesicht füllt auch einmal das ganze Bild (die Kellnerin bei Ed Debbie’s, xxl/eddebevics.js). Augen und
   // Nase sind dann wirklich rund, sonst zählt man ihre Ecken.
   K.portraet = K.fein && !!look.portraet;
   if (nah) N.kleinteile(() => gesicht(N, K));

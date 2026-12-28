@@ -273,7 +273,7 @@ export class Game {
 
   /**
    * … und schweigt es gerade ganz? Der Hausmeister von La Famila löscht auch die Frequenz des Radios (lafamila.js), und bei Ed
-   * Debevic’s spielt das Lokal seine eigene Musik (eddebevics.js).
+   * Debbie’s spielt das Lokal seine eigene Musik (eddebevics.js).
    */
   get radioStumm() {
     return this.running && ((this.funkloch > 0 && this.funklochStumm) || this.markt.besuch.drin);

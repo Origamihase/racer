@@ -99,7 +99,7 @@ export async function messeLaeden() {
   const { Bau, atlasAspect } = await import('../../src/world/kit/citycore.js');
   const { ARTEN, TAFEL } = await import('../../src/world/kit/platzladen-waren.js');
   const { platzladen } = await import('../../src/world/kit/platzladen.js');
-  // Ed Debevic’s in Chicago: Dort ist das Dachzeichen die hohe rote Fahne, die Tafel der Name auf der Blende
+  // Ed Debbie’s in Chicago: Dort ist das Dachzeichen die hohe rote Fahne, die Tafel der Name auf der Blende
   const { ED } = await import('../../src/world/kit/eddebevics.js');
   const { x, z, w, y0, y1, dick } = ED.fahne;
   ladenTafeln.set('platzEdDebevics', {

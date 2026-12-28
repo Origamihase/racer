@@ -172,7 +172,7 @@ export function sichtAufLaden(plan, haus, bucht, platz, h) {
   const schild = plan.markt.bucht.schild;
   // EYE im Cockpit sitzt 37 cm links der Spurmitte und 27 cm hinter der Wagenmitte.
   const von = 30.27 - bucht.u0;
-  // (bei Ed Debevic’s ist es die hohe rote Fahne an der Ecke, bei allen anderen sitzt es in der Mitte)
+  // (bei Ed Debbie’s ist es die hohe rote Fahne an der Ecke, bei allen anderen sitzt es in der Mitte)
   const { zeichenZ: offset, zeichenX: quer = 0 } = infoOf(haus.name);
   const [sin, cos] = [Math.sin(haus.ry), Math.cos(haus.ry)];
   const x = haus.x + sin * offset + cos * quer;
