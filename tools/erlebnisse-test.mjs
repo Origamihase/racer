@@ -10,6 +10,7 @@
 //      worum es geht, auch, und beim Aussuchen verdeckt die Tafel am Rand ihn nicht.
 // Ed Debbie’s in Chicago prüft eddebevics-test genauer, hier zählen davon nur die Texte.
 // node tools/erlebnisse-test.mjs [Schlüssel]   (ohne: alle)
+import { pruefeAugen } from './lib/augenhoehe.mjs';
 import { LAGEN, abschnitt, city, druck, mitUhr, neben, spiel, vorlesbar } from './lib/parkluecke.mjs';
 
 const THREE = await import('three');
@@ -546,11 +547,15 @@ function ueberlappt(a, b) {
 }
 const FENSTER = [
   ['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180],
-  ['langes Handy', 390, 920], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['kleines Handy quer', 568, 320], ['Tablet quer', 1024, 768], ['fast ein Quadrat', 513, 512],
+  ['langes Handy', 390, 920], ['Handy mit Leiste', 400, 700], ['schmales Handy', 360, 800], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['kleines Handy quer', 568, 320], ['Tablet quer', 1024, 768], ['fast ein Quadrat', 513, 512],
   ['Handy quer mit Leiste', 667, 375], ['Fenster der Szenen-Probe', 640, 360],
 ];
 /** Fenster, in denen neben der Tafel gar nichts frei bleibt (geteilter Bildschirm): Die Kamera steht trotzdem in der Nähe. */
-const ZU_KLEIN = [[390, 463], [390, 464], [390, 465], [390, 480], [320, 400]];
+const ZU_KLEIN = [
+  [390, 463], [390, 464], [390, 465], [390, 480], [320, 400],
+  // Bei 529 × 240 reicht die Rechnung genau bis zum Info-Feld. Daneben bleibt ein Pixel oder gar keiner.
+  [528, 240], [529, 240], [529, 242], [530, 240], [535, 248], [321, 320],
+];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};
@@ -681,6 +686,7 @@ for (const [key, E] of NEUE) {
           zeigt(s.w, k, Math.max(8, (0.12 / k.distanceTo(m.camera.position)) * (H / 2) * m.camera.projectionMatrix.elements[5]));
           ok(s.w === 'adam' || koepfe[s.w][0].visible, `${was}: ${s.w} ist nicht da`);
         }
+        if (s?.w === 'adam') pruefeAugen(ok, was, kopfAdam, m.camera, B, H);
         if (R.phase === 'wahl') zeigt('adam', kopf('adam'));
         if (R.phase === 'wahl' || s?.w === 'adam') ok(gesicht(kopfAdam), `${was}: Mini Adams Gesicht ist verdeckt`);
         const ding = dinge[s?.tut ?? R.phase];

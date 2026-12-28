@@ -11,7 +11,8 @@
 // fürs Hochformat), felder (stattdessen, wo zwei zu sehen sind: so breit ist es zwischen den Feldern am Rand), hin: dorthin gleitet
 // die Kamera, solange die Einstellung steht, blick: und so weit ihr Ziel, dauer: in so vielen Sekunden. hoch: Im Hochformat steht sie
 // woanders. tafel: Rechts steht die Tafel, das Ziel kommt in die freie Fläche daneben. bei: Alle Orte zählen ab einem Punkt, der sich
-// bewegt (szene.bei(name)).
+// bewegt (szene.bei(name)). imQuerformat(Feld, Höhe) kann je nach Platz neben der Tafel oder zwischen Info-Feld und Chat
+// einen anderen Blick wählen. Ohne eigene Wahl gilt weiter hoch oder die normale Einstellung.
 // licht: für diese Einstellung ein anderes als sonst in der Szene.
 // frei (an der Szene): [x, z, Radius] im Rahmen des Orts. Dort ist in dieser Zeit keiner von den Leuten der Stadt zu sehen: Sie liefen
 // sonst zwischen Kamera und Mini Adam durch.
@@ -20,7 +21,7 @@
 import * as THREE from 'three';
 import { curvePoint } from '../curve.js';
 import { smoothstep } from '../util.js';
-import { portrait, tafelFrei } from '../ui/sicht.js';
+import { portrait, tafelFrei, zwischenFeldern } from '../ui/sicht.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
 import { ZU_NIEDRIG, engesFeld, gehZurueck, insFreie, insMittelfeld } from './freiblick.js';
@@ -97,7 +98,9 @@ function kamera(name) {
   const F = tafelFrei(W, H);
   const hoehe = F.bottom - F.top;
   const schmal = portrait(W, H) || (s0.tafel && (engesFeld() || (hoehe > ZU_NIEDRIG && hoehe < NIEDRIG)));
-  const s = schmal ? { ...s0, ...s0.hoch } : s0;
+  const querformat = W > H && s0.imQuerformat?.(s0.tafel ? F : zwischenFeldern(W, H), H);
+  const variante = querformat || (schmal && s0.hoch);
+  const s = variante ? { ...s0, ...variante } : s0;
   if (E.shot !== name) {
     E.shot = name;
     E.shotT = m.game.t;
@@ -119,8 +122,11 @@ function kamera(name) {
   else {
     gehZurueck({ left: 0, right: W, top: 0, bottom: H }, s.fov, s.quer ?? 41, weg);
     m.setFov(s.fov, s.quer);
-    // (im Hochformat liegen oben die Hinweise und unten der Untertitel: Die Gesichter rücken ein Stück höher)
-    m.camera.rotateX(-0.05 * (1 - smoothstep(0.7, 1.4, m.camera.aspect)));
+    // Auf hohen Handys reicht ein zweizeiliges Gebot bis über Mini Adams Augen. Bei 390 × 844
+    // rücken die Augen rund 75 Pixel tiefer. In breiteren und niedrigeren Fenstern braucht der Untertitel den Platz.
+    const schmalerStreifen = 1 - smoothstep(0.58, 1, m.camera.aspect);
+    const platzUnten = smoothstep(500, 700, H);
+    m.camera.rotateX(0.13 * schmalerStreifen * platzUnten - 0.05 * (1 - smoothstep(0.7, 1.4, m.camera.aspect)));
   }
   const licht = s.licht ?? szene.licht;
   m.tesla.cabinLight.distance = licht.weit ?? E.leuchte[0];

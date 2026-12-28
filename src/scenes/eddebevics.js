@@ -25,6 +25,26 @@ const mix = THREE.MathUtils.lerp;
 /** Hochkant sieht man die beiden vom Nachbartisch aus: Von dort stehen sie dicht nebeneinander. */
 const NACHBAR = { pos: [-3.3, 1.78, 2.66], look: [-5.85, 1.12, 1.84], quer: 38 };
 
+// Im schmalen Streifen zwischen den Anzeigen durch das Eckfenster schauen. Weiter hinten im Lokal
+// käme die Kugellampe über dem Nachbartisch vor Adams Kopf. Auf sehr breiten Monitoren näher heran.
+const AM_FENSTER = { pos: [-5.65, 1.84, 4.85], look: [-5.87, 1.64, 1.9], felder: 35 };
+const WEITER_WEG = { ...AM_FENSTER, pos: [-6.15, 1.84, 5.7] };
+const NAH = { fov: 40 };
+function zusammen(F, hoehe) {
+  const breite = F.right - F.left;
+  if (breite > 2.65 * hoehe) return NAH;
+  if (hoehe > 3.5 * breite) return WEITER_WEG;
+  return hoehe > 1.8 * breite ? AM_FENSTER : null;
+}
+
+// Die Rechnung lässt entweder links unter dem Info-Feld Platz oder eine schmale Spalte daneben.
+const UNTER_INFO = { pos: [-6.55, 1.79, 4.85], look: [-6.28, 1.43, 1.9], quer: 38, breit: 0.72 };
+const PROFIL = { pos: [-5.65, 1.79, 4.77], look: [-5.87, 1.28, 1.9], quer: 38, breit: 0.72 };
+function trinkgeld(F, hoehe) {
+  if (F.left === 0) return UNTER_INFO;
+  return hoehe > 2.75 * (F.right - F.left) ? PROFIL : null;
+}
+
 /** Mini Adams Platz: Füße seines Körpers auf der Sitzerhöhung, er schaut nach +x über den Tisch. Die Hände liegen auf der Tischkante. */
 const SITZ = [ED.tische[0] - 0.6, ED.boden + 0.42, 2.42];
 const TISCH = ED.boden + ED.tisch.h;
@@ -44,19 +64,19 @@ export const ED_SHOTS = {
   // (ein Wort, trocken: ganz nah)
   trocken: { pos: [-5.62, 1.45, 2.5], look: [-5.35, 1.47, 1.14], fov: 34, quer: 30, hin: [0.03, 0, -0.16], dauer: 1.6 },
   adam: { pos: [-4.96, 1.4, 2.32], look: [-6.24, 1.2, 2.44], fov: 38, quer: 34, hin: [-0.1, -0.01, 0] },
-  zwei: { pos: [-4.36, 1.52, 3.04], look: [-5.9, 1.2, 1.78], fov: 46, felder: 51, hin: [-0.08, 0, -0.04], hoch: NACHBAR },
+  zwei: { pos: [-4.36, 1.52, 3.04], look: [-5.9, 1.2, 1.78], fov: 46, felder: 51, hin: [-0.08, 0, -0.04], hoch: NACHBAR, imQuerformat: zusammen },
   hut: { pos: [-5.0, 1.62, 2.72], look: [-6.05, 1.34, 2.2], fov: 42, quer: 38, hin: [-0.08, -0.02, 0] },
-  tisch: { pos: [-4.42, 1.64, 3.06], look: [-5.85, 1.1, 1.84], fov: 49, felder: 51, hin: [-0.12, -0.04, -0.03], hoch: NACHBAR },
+  tisch: { pos: [-4.42, 1.64, 3.06], look: [-5.85, 1.1, 1.84], fov: 49, felder: 51, hin: [-0.12, -0.04, -0.03], hoch: NACHBAR, imQuerformat: zusammen },
   // (den kleinsten Eisbecher der Welt sieht man sonst nicht)
   lupe: { pos: [-5.2, 1.22, 2.66], look: [-5.62, 0.9, 2.31], fov: 30, quer: 30, hin: [-0.09, -0.05, -0.08], dauer: 1.8 },
   ruft: { pos: [-3.5, 1.56, 0.3], look: [-5.5, 1.36, 1.42], fov: 42, quer: 36, hin: [-0.14, 0, 0.06] },
   party: { pos: [-0.9, 1.5, 1.2], look: [3.7, 1.85, -1.75], fov: 54, quer: 46, hin: [0.9, 0.08, 0.1], dauer: 3 },
   party2: { pos: [-4.0, 1.78, 3.02], look: [-5.85, 1.22, 1.8], fov: 50, felder: 51, hin: [-0.3, -0.06, 0], dauer: 3, hoch: { ...NACHBAR, hin: [-0.2, 0, 0] } },
-  klaut: { pos: [-4.42, 1.54, 3.04], look: [-5.86, 1.2, 1.84], fov: 46, felder: 51, hin: [-0.1, 0, -0.04], hoch: NACHBAR },
+  klaut: { pos: [-4.42, 1.54, 3.04], look: [-5.86, 1.2, 1.84], fov: 46, felder: 51, hin: [-0.1, 0, -0.04], hoch: NACHBAR, imQuerformat: zusammen },
   usa: { pos: [-5.52, 1.14, 3.0], look: [-5.28, 1.56, 1.14], fov: 48, quer: 38, hin: [0.02, 0.02, -0.14] },
   rechnung: { pos: [-5.06, 1.36, 2.38], look: [-6.2, 1.2, 2.43], fov: 43, quer: 36, hin: [-0.1, -0.02, 0] },
   // (links steht das Info-Feld, rechts die Rechnung: Dazwischen müssen beide Platz haben)
-  wartet: { pos: [-4.3, 1.58, 3.05], look: [-5.96, 1.18, 1.86], fov: 50, quer: 54, tafel: true, hin: [-0.06, 0, 0], hoch: { ...NACHBAR, pos: [-3.3, 1.95, 3.0], look: [-5.85, 1.36, 1.84], breit: 0.86 } },
+  wartet: { pos: [-4.3, 1.58, 3.05], look: [-5.96, 1.18, 1.86], fov: 50, quer: 54, tafel: true, hin: [-0.06, 0, 0], hoch: { ...NACHBAR, pos: [-3.3, 1.95, 3.0], look: [-5.85, 1.36, 1.84], breit: 0.86 }, imQuerformat: trinkgeld },
   kasse: { pos: [-4.95, 1.52, 2.86], look: [-5.98, 1.02, 2.28], fov: 42, quer: 38, hin: [-0.06, -0.02, 0] },
 };
 /** Die Leuchte hängt über dem Tisch. */
