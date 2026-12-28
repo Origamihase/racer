@@ -23,7 +23,7 @@ import { smoothstep } from '../util.js';
 import { portrait, tafelFrei } from '../ui/sicht.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
-import { engesFeld, gehZurueck, insFreie, insMittelfeld } from './freiblick.js';
+import { ZU_NIEDRIG, engesFeld, gehZurueck, insFreie, insMittelfeld } from './freiblick.js';
 import { ED_SZENE } from './eddebevics.js';
 import { GIFHORN_SZENE } from './gifhorn.js';
 import { MASSAGE_SZENE } from './massage.js';
@@ -95,7 +95,8 @@ function kamera(name) {
   const s0 = szene.shots[name];
   const [W, H] = [window.innerWidth, window.innerHeight];
   const F = tafelFrei(W, H);
-  const schmal = portrait(W, H) || (s0.tafel && (engesFeld() || F.bottom - F.top < NIEDRIG));
+  const hoehe = F.bottom - F.top;
+  const schmal = portrait(W, H) || (s0.tafel && (engesFeld() || (hoehe > ZU_NIEDRIG && hoehe < NIEDRIG)));
   const s = schmal ? { ...s0, ...s0.hoch } : s0;
   if (E.shot !== name) {
     E.shot = name;
@@ -109,7 +110,11 @@ function kamera(name) {
   ort(m.camera.position, s.pos.map((v, i) => v + s.hin[i] * k));
   m.camera.lookAt(ort(L, s.blick ? s.look.map((v, i) => v + s.blick[i] * k) : s.look));
   const weg = m.camera.position.distanceTo(L);
-  if (s.tafel) insFreie(gehZurueck(F, s.fov, s.quer, weg, KOPF), s.quer);
+  if (s.tafel) {
+    // (quer muss neben der Tafel nicht die ganze Einstellung hineinpassen, nur wer zu sehen sein soll: s.breit, Meter nach jeder Seite)
+    const quer = portrait(W, H) ? s.quer : 2 * THREE.MathUtils.RAD2DEG * Math.atan((s.breit ?? KOPF) / weg);
+    insFreie(gehZurueck(F, s.fov, quer, weg, KOPF), s.quer);
+  }
   else if (s.felder && !schmal) insMittelfeld(s.fov, s.felder);
   else {
     gehZurueck({ left: 0, right: W, top: 0, bottom: H }, s.fov, s.quer ?? 41, weg);

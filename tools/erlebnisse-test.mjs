@@ -547,6 +547,7 @@ function ueberlappt(a, b) {
 const FENSTER = [
   ['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180],
   ['langes Handy', 390, 920], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512], ['kleines Handy quer', 568, 320], ['Tablet quer', 1024, 768], ['fast ein Quadrat', 513, 512],
+  ['Handy quer mit Leiste', 667, 375], ['Fenster der Szenen-Probe', 640, 360],
 ];
 /** Fenster, in denen neben der Tafel gar nichts frei bleibt (geteilter Bildschirm): Die Kamera steht trotzdem in der Nähe. */
 const ZU_KLEIN = [[390, 463], [390, 464], [390, 465], [390, 480], [320, 400]];

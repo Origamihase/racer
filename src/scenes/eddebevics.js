@@ -56,7 +56,7 @@ export const ED_SHOTS = {
   usa: { pos: [-5.52, 1.14, 3.0], look: [-5.28, 1.56, 1.14], fov: 48, quer: 38, hin: [0.02, 0.02, -0.14] },
   rechnung: { pos: [-5.06, 1.36, 2.38], look: [-6.2, 1.2, 2.43], fov: 43, quer: 36, hin: [-0.1, -0.02, 0] },
   // (links steht das Info-Feld, rechts die Rechnung: Dazwischen müssen beide Platz haben)
-  wartet: { pos: [-4.3, 1.58, 3.05], look: [-5.96, 1.18, 1.86], fov: 50, quer: 54, tafel: true, hin: [-0.06, 0, 0], hoch: { ...NACHBAR, pos: [-3.3, 1.95, 3.0], look: [-5.85, 1.36, 1.84] } },
+  wartet: { pos: [-4.3, 1.58, 3.05], look: [-5.96, 1.18, 1.86], fov: 50, quer: 54, tafel: true, hin: [-0.06, 0, 0], hoch: { ...NACHBAR, pos: [-3.3, 1.95, 3.0], look: [-5.85, 1.36, 1.84], breit: 0.86 } },
   kasse: { pos: [-4.95, 1.52, 2.86], look: [-5.98, 1.02, 2.28], fov: 42, quer: 38, hin: [-0.06, -0.02, 0] },
 };
 /** Die Leuchte hängt über dem Tisch. */
