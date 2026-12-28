@@ -220,7 +220,19 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
     // Das Gesims reicht bis zum Ansatz des Satteldachs. Ein schmaleres Band
     // ließ von schräg unten einen Spalt zwischen der Traufe und der Halle.
     F.box(0, 36, -53, 35, 1, 96, tuff);
-    b.gable(0, 37, -53, 35, 96, 28, tile, { axis: 'z', oe: 1, og: 0.1, ridge: near, giebel: brick });
+    // Im Westen fällt das Dach zwischen den Türmen zum großen Fenster ab.
+    // 1,60 m Steigung pro Meter, wie das Satteldach. Die unteren Streifen
+    // führen von den Wänden bis zur Traufe, so wie am Chor.
+    b.gable(0, 37, -61.8, 35, 78.4, 28, tile, { axis: 'z', oe: 1, og: 0.1, ridge: near, giebel: brick });
+    const first = [0, 65.07, -22.5];
+    const traufe = [[-18.5, 35.47, -22.5], [-18.5, 35.47, -4], [18.5, 35.47, -4], [18.5, 35.47, -22.5]];
+    const kante = [[-17.5, 37.07, -22.5], [-17.5, 37.07, -5], [17.5, 37.07, -5], [17.5, 37.07, -22.5]];
+    b.dach(() => {
+      for (let i = 0; i < 3; i++) {
+        F.quad(traufe[i], traufe[i + 1], kante[i + 1], kante[i], tile, { beide: true });
+        F.tri(kante[i], kante[i + 1], first, tile, { beide: true });
+      }
+    }, dachart(tile));
     // Der Dachabschluss folgt den vier Seiten des Chors und schließt am First an.
     const reihe = (x, y, d) => choir.map(([u, v]) => [u * x / 20, y, -101 + (v + 101) * d / 8]);
     const saum = reihe(20.3, 30, 8.3), oben = reihe(16, 36, 7.6);
@@ -247,7 +259,7 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
         if (near) G.rect(0, 0.15, 0.07, 0.22, 8.6, tuff);
       });
       lancet(b, 0, 14, 5.2, 16, 0x5e6c86);
-      for (const y of [12, 31, 42]) F.box(0, y, 0.15, 11.6, 0.62, 0.3, tuff, { skip: 'k' });
+      for (const y of [12, 31]) F.box(0, y, 0.15, 11.6, 0.62, 0.3, tuff, { skip: 'k' });
       if (near) for (const x of [-1.25, 0, 1.25]) G.rect(x, 14, 0.09, 0.2, x ? 13 : 15, tuff);
     });
     // Fenster der Halle und Strebepfeiler auf beiden Seiten im gleichen Abstand.
@@ -258,21 +270,21 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
         F.box(0, 28.1, 0.16, 96, 0.65, 0.32, tuff, { skip: 'k' });
       });
     }
-    // Türme: Stumpf mit Gesimsbändern, Lanzetten oben, grüne Hauben mit Laterne, Kugel und Kreuz
+    // Türme: Stumpf mit Gesimsbändern, Lanzetten oben, Rundbogenreihe, niedrige grüne Hauben mit Kugel
     for (const s of [-1, 1]) {
       const x = s * 12.75;
-      loft(F, [[chamfer(14.5, 14.5, 0.5, x, -7.25), 0], [chamfer(12.5, 12.5, 0.5, x, -7.25), 66]], brick, { g: [0.85, 1.04] });
+      loft(F, [[chamfer(14.5, 14.5, 0.5, x, -7.25), 0], [chamfer(12.5, 12.5, 0.5, x, -7.25), 70]], brick, { g: [0.85, 1.04] });
       for (const y of [12, 27, 42, 55]) {
-        const w = 14.5 - (2 * y) / 66 + 0.5;
+        const w = 14.5 - (2 * y) / 70 + 0.5;
         F.box(x, y, -7.25, w, 0.7, w, tuff);
       }
-      F.box(x, 65.3, -7.25, 13.4, 0.9, 13.4, tuff);
+      F.box(x, 69.3, -7.25, 13.4, 0.9, 13.4, tuff);
       // Halbbreite des Turms in der Höhe y (verjüngt sich von 7,25 auf 6,25 m)
       // (5 cm davor: Bei 3 cm lag die Unterkante der hohen Fenster genau in der schrägen Wand)
-      const half = (y) => 7.25 - y / 66 + 0.05;
+      const half = (y) => 7.25 - y / 70 + 0.05;
       for (const ry of [0, Math.PI / 2, -Math.PI / 2]) {
         b.at(x, 0, -7.25, ry, () => {
-          for (const [y, w, h] of [[56, 1.6, 7.5], [16, 0.7, 6], [31, 0.7, 6]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));
+          for (const [y, w, h] of [[57, 2.2, 9.5], [16, 0.7, 4], [31, 0.7, 4]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));
           if (ry === 0 || Math.sign(ry) === s) {
             b.at(0, 0, half(45.5), 0, () => {
               G.disc(0, 48, 0.01, 2.78, tuff, { seg: near ? 16 : 10 });
@@ -281,21 +293,29 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
           } else b.at(0, 0, half(48), 0, () => lancet(b, 0, 44, 1.6, 8, 0x5e6c86));
         });
       }
-      // welsche Haube: dicke Zwiebel, Rippen, Laterne
-      const prof = [[6.2, 0], [7.2, 3], [7.4, 6.5], [6.6, 10], [4.6, 13.5], [2.2, 16], [1.4, 17]];
-      F.lathe(x, 66, -7.25, prof, dome, { seg: near ? 16 : 10, g: [0.92, 1.06] });
+      // Unter jeder Haube liegt ein Kranz aus kleinen Rundbögen.
+      const seg = near ? 16 : 10;
+      F.cyl(x, 70.2, -7.25, 6.22, 6.22, 5, brick, { seg });
+      F.cyl(x, 75.2, -7.25, 6.58, 6.58, 0.5, tuff, { seg });
+      if (near) for (let k = -5; k < 5; k++) {
+        const a = (k + 0.5) * TAU / seg;
+        const r = 6.22 * Math.cos(Math.PI / seg);
+        b.at(x + Math.sin(a) * r, 0, -7.25 + Math.cos(a) * r, a, () => {
+          G.extrude(arch(0, 1.25, 70.8, 3.65, 3), 0, 0.03, 0x493932, { caps: 'f', sides: false });
+        });
+      }
+      const prof = [[6.5, 0], [7.3, 2.8], [7.45, 5.2], [6.3, 9.6], [3.9, 12.8], [0.44, 14]];
+      F.lathe(x, 75.7, -7.25, prof, dome, { seg, g: [0.92, 1.06] });
       // Eine durchgehende Rippe je Bogen. Einzelne Stäbe überlappten sich an den Knicken.
       if (near) for (let k = 0; k < 8; k++) {
         const a = (k / 8) * TAU;
         const rippe = prof.map(([r, y]) => [
-          ngon(4, 0.2, a, 0, 0, x + Math.cos(a) * (r + 0.08), -7.25 + Math.sin(a) * (r + 0.08)), 66.06 + y,
+          ngon(4, 0.2, a, 0, 0, x + Math.cos(a) * (r + 0.08), -7.25 + Math.sin(a) * (r + 0.08)), 75.76 + y,
         ]);
         loft(F, rippe, 0x5f9a84);
       }
-      F.lathe(x, 83, -7.25, [[1.4, 0], [1.4, 2.6], [1.9, 3], [0.6, 5.2]], 0x5f9a84, { seg: 8 });
-      F.ball(x, 88.6, -7.25, 0.75, 0xf1cb62, { ws: 8, hs: 4 });
-      F.box(x, 89.2, -7.25, 0.22, 3.4, 0.22, 0xf1cb62);
-      F.box(x, 91.3, -7.25, 1.6, 0.22, 0.2, 0xf1cb62);
+      F.cyl(x, 89.7, -7.25, 0.24, 0.16, 1.52, 0x5f9a84, { seg: 6 });
+      F.ball(x, 91.8, -7.25, 0.8, 0xf1cb62, { ws: 8, hs: 4 });
     }
   });
   return { w: 37.5, d: 100, h: 83.4 };
@@ -494,6 +514,15 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
           figur(x, 13.4, 3.74);
         }
       }
+      // Seitentür und Rundfenster zwischen Nische und Kuppelkapelle.
+      for (const x of [-13.55, 13.55]) {
+        G.rect(x, 0.9, 0.04, 1.62, 3.35, D.door);
+        G.disc(x, 7.1, 0.04, 0.84, D.pane, { seg: near ? 12 : 8 });
+        if (near) {
+          G.rect(x, 4.25, 0.05, 2.12, 0.22, D.stone);
+          G.rect(x, 0.9, 0.065, 0.09, 3.35, D.deep);
+        }
+      }
       // Vorlagen am Portal und an den Turmkanten, auch aus der Ferne erkennbar.
       const pilaster = (x, y, h, w) => {
         if (near) F.box(x, y, 0.12, w, h, 0.24, D.light, { skip: 'b' });
@@ -514,13 +543,8 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
           F.box(x, 3.12, 0.35, 1.77, 0.47, 0.78, D.light, { skip: 'k' });
           figur(x, 3.59, 3.65);
         }
-        // Drei kleine Öffnungen unter jeder Uhr, mit heller Einfassung und vorstehender Sohlbank.
-        for (const y of [13.2, 15.95, 18.7]) {
-          G.rect(x, y, 0.08, 0.8, 0.9, D.deep);
-          for (const s of [-1, 1]) G.rect(x + s * 0.5, y, 0.08, 0.2, 0.9, D.light);
-          G.rect(x, y + 0.9, 0.08, 1.2, 0.2, D.light);
-          G.rect(x, y - 0.22, 0.08, 1.44, 0.22, D.light);
-        }
+        // Je drei dunkle Öffnungen direkt im Sandstein, ohne vorspringende Rahmen.
+        for (const y of [13.2, 15.95, 18.7]) G.rect(x, y, 0.08, 0.8, 0.9, D.deep);
       }
     });
 
@@ -750,7 +774,7 @@ landmark('muehlenmuseum', {
 });
 
 // =============================================================================================================
-// Hannover: Neues Rathaus (Eggert, 1901–1913) am Maschteich – lange helle Front, Eckpavillons, Kuppel 97,7 m
+// Hannover: Neues Rathaus (Eggert, 1901–1913) am Maschteich – lange helle Front, zwei Türme am See, Kuppel 97,7 m
 // =============================================================================================================
 const HAN = { stone: 0xdccfb6, shade: 0xc2b398, cornice: 0xeae0cc, copper: 0x7fae98, copperDark: 0x5f8f7b, pane: 0x4f5c6c, gold: 0xe2b84e, water: 0x86bcd4 };
 
@@ -822,28 +846,80 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
       }
       if (!hinten) G.rect(x, y + 0.54, 0.19, 1.5, 2.42, H.pane, farbe(x, y));
     }
-    // Jeder Flügel endet am Mittelbau. Die Wände und die Stirnen der Pavillons stehen versetzt.
-    function fluegel(w, d, hinten, rechts) {
-      F.box(0, 0, -d / 2, w, 23.4, d, H.stone, { g: [0.83, 1.03], skip: 'b' });
-      F.box(0, 23.4, -d / 2, w, 0.9, d + 0.76, H.cornice);
+    // Die beiden quadratischen Türme vom Maschteich aus. Zwischen den drei
+    // Fensterachsen des Saals und dem Außengiebel, an der Vorderkante des Flügels.
+    function suedturm(s) {
+      const x = s * 42, z = zc + 29;
+      F.box(x, 0, z, 9, 42, 9, H.stone, { skip: 'bt', g: [0.85, 1.04] });
+      F.box(x, 42, z, 9.8, 1.4, 9.8, H.cornice);
+      F.box(x, 43.4, z, 7.6, 6, 7.6, H.stone, { skip: 'bt' });
+      b.at(x, 0, z + 4.5, 0, () => {
+        band(0, 0, 9, 2.4, 0.22, H.shade);
+        band(0, 8.4, 9, 0.48, 0.36);
+        band(0, 23.4, 9, 0.9, 0.38);
+        fenster(0, 3.6, 2.1, 3.6, false);
+        fenster(0, 9.8, 3.1, 6.7, true);
+        for (const i of [-1, 0, 1]) fenster(i * 1.45, 19.1, 1.02, 2.8, false);
+        for (const y of [26.2, 31.3]) G.rect(0, y, 0.045, 0.42, 1.9, H.shade);
+        fenster(0, 36, 2.2, 2.2, false);
+        if (near) {
+          G.rect(0, 36, 0.08, 0.15, 2.2, H.cornice);
+          F.tri([-1.55, 38.3, 0.04], [1.55, 38.3, 0.04], [0, 39.4, 0.04], H.cornice);
+        }
+      });
+      // Kupferdach mit ausgestelltem Fuß, darüber die Laterne und ihre Spitze.
+      F.frust(x, 49.4, z, 8.5, 8.5, 6.6, 6.6, 2.1, H.copper, { skip: 't' });
+      F.frust(x, 51.5, z, 6.6, 6.6, 4.3, 4.3, 6.3, H.copper, { skip: 'bt' });
+      F.box(x, 57.8, z, 4.3, 0.9, 4.3, H.cornice, { skip: 'b' });
+      F.box(x, 58.7, z, 3.4, 4.2, 3.4, H.stone, { skip: 'bt' });
+      F.frust(x, 62.9, z, 4.2, 4.2, 0.55, 0.55, 3.5, H.copper, { skip: 't' });
+      F.frust(x, 66.4, z, 0.55, 0.55, 0.09, 0.09, 5.4, H.copperDark, { skip: 'b' });
+      if (near) b.at(x, 0, z + 3.8, 0, () => b.sides(7.6, 7.6, () => {
+        for (const i of [-1, 1]) fenster(i * 0.82, 44.1, 1.22, 3.4, true);
+        F.extrude([[-1.95, 49.32], [1.95, 49.32], [0, 52.32]], -1.05, 0.48, H.stone, { crease: 2 });
+        G.disc(0, 49.99, 0.51, 0.78, H.pane, { seg: 8 });
+        G.rect(0, 59.4, -2.05, 1.45, 2.8, H.pane);
+      }, 'frl'));
+    }
+    // Der Flügel läuft hinter dem Turm weiter. Davor sind drei Fensterachsen frei.
+    function fluegel(w, d, hinten, rechts, turm = 0) {
+      // Die Enden liegen vollständig an den höheren Nachbarbauten an, auch am Gesims.
+      F.box(0, 0, -d / 2, w, 23.4, d, H.stone, { g: [0.83, 1.03], skip: 'btlr' });
+      F.box(0, 23.4, -d / 2, w, 0.9, d + 0.76, H.cornice, { skip: 'lr' });
       b.gable(0, 24.3, -d / 2, w, d, 8.5, ziegel, { oe: 0.26, og: 0.08, ridge: false, giebel: H.stone });
-      if (!hinten) wand(w, 5, 23.4, rechts);
-      for (const x of [-9, 0, 9]) gaube(x, 24.3, hinten);
+      if (turm) b.at(-turm * 4.5, 0, 0, 0, () => {
+        wand(w - 9, 3, 23.4);
+        for (const x of [-6.6, 0, 6.6]) gaube(x, 24.3, false);
+      });
+      else {
+        if (!hinten) wand(w, 5, 23.4, rechts);
+        for (const x of [-9, 0, 9]) gaube(x, 24.3, hinten);
+      }
     }
     for (const s of [-1, 1]) {
       const quer = s * Math.PI / 2, dreh = s > 0 ? 0 : Math.PI;
       b.at(s * 63, 0, zc, quer, () => fluegel(31, 15, false, s > 0));
-      for (const x of [-31.75, 31.75]) b.at(x, 0, zc + s * 32, dreh, () => fluegel(29.5, 15, s < 0, false));
       for (const t of [-1, 1]) {
+        b.at(t * 31.75, 0, zc + s * 32, dreh, () => fluegel(29.5, 15, s < 0, false, s > 0 ? t : 0));
+        if (s > 0) suedturm(t);
         const x = t * 55.5, z = zc + s * 24.5;
-        F.box(x, 0, z, 18, 26.4, 18, H.stone, { g: [0.84, 1.02], skip: 'b' });
+        F.box(x, 0, z, 18, 26.4, 18, H.stone, { g: [0.84, 1.02], skip: 'bt' });
         F.box(x, 26.4, z, 18.84, 1, 18.84, H.cornice);
-        b.hip(x, 27.4, z, 18, 18, 11, ziegel, { oe: 0.3 });
-        F.lathe(x, 37.8, z, [[1.1, 0], [1.1, 2.3], [0.5, 4.5], [0.08, 6.7]], [H.cornice, H.copper, H.copper], { seg: 6 });
+        if (s > 0) {
+          b.gable(x, 27.4, z, 18, 18, 9.4, ziegel, { axis: 'z', oe: 0.26, og: 0.08, ridge: false, giebel: H.stone });
+          b.at(x, 0, z + 9, 0, () => {
+            F.extrude([[-6, 27], [6, 27], [3.2, 30], [1.6, 34.9], [0, 37.7], [-1.6, 34.9], [-3.2, 30]],
+              -0.5, 0.52, H.stone, { crease: 2 });
+            G.rect(0, 28.1, 0.56, 1.92, 3.1, H.pane, farbe(x, 28.1));
+          });
+        } else {
+          b.hip(x, 27.4, z, 18, 18, 11, ziegel, { oe: 0.3 });
+          F.lathe(x, 37.8, z, [[1.1, 0], [1.1, 2.3], [0.5, 4.5], [0.08, 6.7]], [H.cornice, H.copper, H.copper], { seg: 4 });
+        }
         const ecke = (hinten, rechts) => {
           if (!hinten) wand(18, 3, 26.4, rechts);
           else if (near) band(0, 17.9, 18, 0.52, 0.44); // seitlich sichtbares Ende des Saalgesimses
-          gaube(0, 27.4, hinten);
+          if (s < 0) gaube(0, 27.4, hinten);
         };
         b.at(x, 0, z + s * 9, dreh, () => ecke(s < 0, false));
         b.at(x + t * 9, 0, z, t * Math.PI / 2, () => ecke(false, t > 0));
@@ -852,7 +928,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
     // Zum Teich drei Giebel über den Saalfenstern. Hinten bleiben der große Giebel und die Türme.
     for (const teich of [true, false]) {
       b.at(0, 0, zc + (teich ? 33.5 : -33.5), teich ? 0 : Math.PI, () => {
-        F.box(0, 0, -8.5, 34, 27.8, 17, H.stone, { g: [0.86, 1.06], skip: 'b' });
+        F.box(0, 0, -8.5, 34, 27.8, 17, H.stone, { g: [0.86, 1.06], skip: 'bt' });
         F.box(0, 27.8, -8.5, 34.66, 0.9, 17.76, H.cornice);
         b.gable(0, 28.7, -8.5, 34, 17, 8.6, ziegel, { oe: 0.24, og: 0.1, ridge: false, giebel: H.stone });
         const giebel = (x, w, h) => {
@@ -866,9 +942,10 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
         if (!teich) {
           giebel(0, 10.7, 15);
           for (const s of [-1, 1]) {
-            const x = 15.8 * s, seg = near ? 12 : 8;
-            F.cyl(x, 0, -2.35, 3.26, 3.26, 27.4, H.stone, { seg, top: false });
-            F.lathe(x, 27.4, -2.35, [[3.5, 0], [3.7, 0.9], [2.4, 2], [1.4, 5.8], [0.3, 10]], [H.cornice, H.copper, H.copper, H.copper], { seg: near ? 8 : 6 });
+            // Die beiden Türme am Trammplatz stehen vom Teich aus hinter der Kuppel.
+            const x = 15.8 * s;
+            F.cyl(x, 0, -2.35, 3.26, 3.26, 27.4, H.stone, { seg: 8, top: false });
+            F.lathe(x, 27.4, -2.35, [[3.5, 0], [3.7, 0.9], [2.4, 2], [1.4, 5.8], [0.3, 10]], [H.cornice, H.copper, H.copper, H.copper], { seg: 6 });
           }
           return;
         }
@@ -912,7 +989,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
         const tz = zc + sz * 13.2;
         F.cyl(tx, 36, tz, 2.3, 2.2, 9, H.stone, { seg: near ? 8 : 6, top: false });
         F.cyl(tx, 45, tz, 2.6, 2.6, 0.6, H.cornice, { seg: near ? 8 : 6, bottom: true });
-        F.lathe(tx, 45.6, tz, [[2.4, 0], [2.3, 1.2], [1.5, 2.8], [0.5, 4.0], [0.12, 5.6]], H.copper, { seg: near ? 8 : 6 });
+        F.lathe(tx, 45.6, tz, [[2.4, 0], [2.3, 1.2], [1.5, 2.8], [0.5, 4.0], [0.12, 5.6]], H.copper, { seg: near && sz > 0 ? 8 : 6 });
       }
     }
     const ds = near ? 20 : 12;

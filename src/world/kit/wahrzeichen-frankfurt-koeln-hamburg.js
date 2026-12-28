@@ -675,7 +675,8 @@ function michelPortal(b) {
     F.box(x, 8.82, 0.69, 1.48, 0.6, 1.38, M.cream);
   }
   F.box(0, 9.42, 0.92, 9.36, 0.72, 1.84, M.cream, { skip: 'k' });
-  F.frust(0, 10.14, 1.25, 3.4, 2.5, 2.4, 2.1, 0.74, M.col, { skip: 'b' });
+  // Die Vorderkante endet hinter Kopf und Armen der liegenden Figur.
+  F.frust(0, 10.14, 0.94, 3.4, 1.78, 2.86, 1.6, 0.31, M.col, { skip: 'b' });
   b.organisch(() => {
     const bronze = M.green;
     for (const s of [-1, 1]) {
@@ -684,12 +685,24 @@ function michelPortal(b) {
       F.extrude(fluegel.map(([x, y]) => [s * x, y]), 1.14, 1.42, bronze, { crease: 2 });
       F.rod([s * 0.32, 12.57, 1.54], [s * 0.53, 10.8, 1.38], 0.29, bronze, { r1: 0.21, seg: 5 });
     }
+    // Die zweite Bronzefigur liegt quer über dem Sockel. Kopf unter Michaels
+    // Fuß, rechts der gezackte Flügel und der angewinkelte Arm über dem Rand.
+    F.ball(-0.57, 10.72, 1.98, 0.45, bronze, { ws: 7, hs: 4 });
+    F.rod([-0.32, 10.66, 1.74], [1.32, 10.72, 1.53], 0.38, bronze, { r1: 0.46, seg: 7, caps: true });
+    F.extrude([[0.55, 10.82], [0.83, 11.84], [1.9, 12.63], [1.56, 11.89], [2.08, 11.82],
+      [1.5, 11.48], [2.04, 11.08], [1.18, 11.19], [1.47, 10.83]], 1.24, 1.49, bronze, { crease: 2 });
+    for (const s of [-1, 1]) {
+      F.rod([s * 0.52, 10.72, 1.74], [s * 1.56, 10.94, 1.98], 0.23, bronze, { seg: 5 });
+      F.rod([s * 1.56, 10.94, 1.98], [s * 1.07, 10.23, 2.24], 0.22, bronze, { r1: 0.15, seg: 5, caps: true });
+      F.ball(s * 1.56, 10.94, 1.98, 0.24, bronze, { ws: 5, hs: 3 });
+      F.ball(s * 1.07, 10.23, 2.24, 0.19, bronze, { ws: 5, hs: 3 });
+    }
     F.lathe(0, 12, 1.57, [[0.92, 0], [0.54, 1.04], [0.78, 1.93], [0.24, 2.17]], bronze, { seg: 7, bottom: true });
     F.ball(0, 14.53, 1.61, 0.5, bronze, { ws: 7, hs: 5 });
     F.torus(0, 14.89, 1.63, 0.76, 0.06, CITY.gold, { seg: 10, tube: 4 });
     F.rod([0.6, 13.9, 1.79], [1.26, 12.28, 1.94], 0.19, bronze, { seg: 5, caps: true });
     F.rod([-0.56, 13.77, 1.76], [-1.34, 14.87, 2.05], 0.21, bronze, { seg: 5, caps: true });
-    F.cyl(-1.34, 10.78, 2.05, 0.09, 0.09, 5.94, bronze, { seg: 5 });
+    F.cyl(-1.34, 11.46, 2.05, 0.09, 0.09, 5.26, bronze, { seg: 5 });
     F.rod([-2.03, 16, 2.05], [-0.65, 16, 2.05], 0.085, bronze, { seg: 5, caps: true });
   });
 }
@@ -841,7 +854,13 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', stra
     }
     F.lathe(tx, 0, tz, [[6.3, 97.8], [7.45, 98.6], [7.45, 99.4], [6.4, 101.1], [6.3, 101.1], [6.1, 102.2], [5.5, 104.3], [4.6, 106.4], [3.4, 108.3], [2.4, 109.9], [2.3, 109.9], [2.3, 112.4], [1.3, 112.7], [0.9, 116.7], [0.6, 121], [0.15, 127]], M.green, { seg: near ? 12 : 8, bottom: true, g: [0.9, 1.08] });
     F.ball(tx, 127.5, tz, 0.8, CITY.gold, { ws: 8, hs: 4 });
-    if (near) G.rect(tx + 1.6, 128.2, tz, 3.2, 1.6, CITY.gold);
+    if (near) {
+      // Wetterfahne mit eingeschnittenem Ende, darüber das kleine Kreuz.
+      F.box(tx, 128, tz, 0.16, 4.2, 0.16, CITY.gold, { skip: 'b' });
+      F.box(tx, 131.58, tz, 0.96, 0.14, 0.14, CITY.gold);
+      F.poly([[tx + 1.5, 129.76, tz], [tx + 1.85, 129.1, tz], [tx, 129.1, tz],
+        [tx, 130.42, tz], [tx + 1.85, 130.42, tz]], CITY.gold, { beide: true });
+    }
   });
   return { w: 61.2, d: 44, h: 112.5 };
 });
@@ -882,7 +901,7 @@ function speicherLuken(b, vorn, hinten) {
   });
 }
 
-function glaskrone(b, vorn, hinten, roof) {
+function glaskrone(b, vorn, hinten, roof, ost) {
   const { G } = b;
   elbSeiten(b, vorn, hinten, (name, w, mitte, richtung) => {
     const breite = w - 2;
@@ -896,7 +915,9 @@ function glaskrone(b, vorn, hinten, roof) {
       // Am gewellten Dach zählt die niedrigere der beiden Feldkanten.
       const links = mitte + richtung * (x - schritt / 2);
       const rechts = mitte + richtung * (x + schritt / 2);
-      const oben = Math.min(roof(links), roof(rechts)) - 1.5;
+      const oben = (name === 'ost'
+        ? Math.min(ost((x - schritt / 2) / w + 0.5), ost((x + schritt / 2) / w + 0.5))
+        : Math.min(roof(links), roof(rechts))) - 1.5;
       const zeile = grob ? 9.6 : 3.2;
       for (let y = 40, r = 0; y + 0.5 < oben; y += zeile, r++) {
         const h = Math.min(zeile - 0.24, oben - y);
@@ -944,18 +965,40 @@ landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbp
       const s = 1 - t;
       return Math.max(72, 80 + 30 * s * s * (3 - 2 * s) + 4 * Math.sin(TAU * 1.5 * t));
     };
-    const ring = [...f2, ...b2];
-    loft(F, [[ring, 38.5], [ring, (x) => roof(x)]], 0xcbd8e0, { top: false, g: [0.92, 1.12] });
+    // Die Ostseite hat zwei Senken. In der Ferne genügen vier Abschnitte,
+    // aus der Nähe folgen acht der Rundung. Das Glas endet an derselben Kante.
+    const teile = near ? 8 : 4;
+    const punkt = (i) => 80 - 5 * Math.abs(Math.sin(i * TAU / teile));
+    const ost = (t) => {
+      const k = Math.floor(t * teile);
+      return punkt(k) + (punkt(k + 1) - punkt(k)) * (t * teile - k);
+    };
+    const [ex, vorn] = f2[n];
+    const tief = b2[0][1] - vorn;
+    const kante = Array.from({ length: teile - 1 }, (_, i) => [ex, vorn + tief * (i + 1) / teile]);
+    const ring = [...f2, ...kante, ...b2];
+    loft(F, [[ring, 38.5], [ring, (x, z) => x === ex ? ost((z - vorn) / tief) : roof(x)]], 0xcbd8e0, { top: false, g: [0.92, 1.12] });
     const P = [];
     const idx = [];
     for (let i = 0; i <= n; i++) {
       const [x, z0] = f2[i];
       const z1 = b2[n - i][1];
       P.push(x, roof(x), z0, x, roof(x), z1);
-      if (i < n) idx.push(2 * i, 2 * i + 1, 2 * i + 3, 2 * i, 2 * i + 3, 2 * i + 2);
+      if (i < n - 1) idx.push(2 * i, 2 * i + 1, 2 * i + 3, 2 * i, 2 * i + 3, 2 * i + 2);
     }
+    // Das letzte Feld schließt an alle Punkte der östlichen Dachkante an.
+    const rechts = 2 * n;
+    idx.push(rechts - 2, rechts - 1, rechts + 1);
+    let von = rechts;
+    for (const [x, z] of kante) {
+      const bis = P.length / 3;
+      P.push(x, ost((z - vorn) / tief), z);
+      idx.push(rechts - 2, bis, von);
+      von = bis;
+    }
+    idx.push(rechts - 2, rechts + 1, von);
     F.mesh(P, P.map((_, k) => (k % 3 === 1 ? 1 : 0)), idx, 0xe2e9ea);
-    glaskrone(b, f2, b2, roof);
+    glaskrone(b, f2, b2, roof, ost);
   });
   return { w: 105.4, d: 72.3, h: 95.6 };
 });

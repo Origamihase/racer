@@ -9,7 +9,7 @@ import { ss, around } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer). */
 export function registerAuslandSammel(T) {
-  const { landmark, loft, spire, chamfer, rrect, circle, palm, houseRow, waterFront, darkArch, pond, woodBoat, portico } = T;
+  const { landmark, loft, spire, chamfer, rrect, circle, palm, houseRow, waterFront, darkArch, pond, woodBoat, goldDial } = T;
   // Sammelstücke für Länder ohne eigenes Wahrzeichen: Bryggen (Norwegen), Dorf am Mittelmeer, Sauna am See (Finnland)
   // ===========================================================================================================
   const BRY = { water: 0x5f9fba, bed: 0x3f7f9a, quay: 0x8a7a68, plank: 0xb08a62, pile: 0x6b5442, white: 0xf4efe4, pane: 0x4c5562, roofDark: 0x5a4a44, roofRed: 0xa8473a };
@@ -164,7 +164,26 @@ export function registerAuslandSammel(T) {
   // ===========================================================================================================
   // Sammelsätze: Schloss mit Garten, Stadion, Autozug-Verladung, Grenzposten, Passhütte, Zoo-Eingang
   // ===========================================================================================================
-  const SCH = { wall: 0xf2d27a, wallLight: 0xf8e6b0, white: 0xf6f2e8, roof: 0x6f7c8a, roofDark: 0x5c6876, hedge: 0x5f9a4a, hedge2: 0x6faa56, gravel: 0xe6dcc4, lawn: 0x92c066, water: 0x7cc8ec, pane: 0x56677a, gold: 0xe6c25a, dark: 0x5a5048 };
+  const SCH = { wall: 0xf0dfc7, stein: 0xc98e77, white: 0xf6f2e8, roof: 0x6f7c8a, roofDark: 0x5c6876, hedge: 0x5f9a4a, hedge2: 0x6faa56, gravel: 0xe6dcc4, lawn: 0x92c066, water: 0x7cc8ec, pane: 0x56677a, gold: 0xe6c25a, dark: 0x5a5048 };
+  // Wand, Einfassungen und Dach nach den Ansichten in plan/ORTE.md.
+  // Hanau, Darmstadt und Mannheim teilen sich den hellen Putz mit rotem Stein.
+  const schlossfarben = new Map();
+  function fassung(orte, wall, stein, roof = SCH.roof) {
+    const farben = { ...SCH, wall, stein, roof, roofDark: mix(roof, 0x000000, 0.16) };
+    for (const ort of orte) schlossfarben.set(ort, farben);
+  }
+  fassung(['Karlsruhe', 'Bonn'], 0xf3cb73, 0xfff1d6, 0x494b51);
+  fassung(['Osnabrück'], 0xf4c654, 0xfff1d6, 0xab5e44);
+  fassung(['Potsdam'], 0xf4da91, 0xfff1d6, 0x638d82);
+  fassung(['Ludwigsburg'], 0xf4dc9e, 0xfff2db, 0x99564a);
+  fassung(['Celle'], 0xf9f6ec, 0xddd8c9, 0xb35e47);
+  fassung(['Saarbrücken', 'Wolfsburg'], 0xf9f6ec, 0xd8d2c7, 0x4b505b);
+  fassung(['Braunschweig', 'Erlangen', 'Bayreuth'], 0xd9c7aa, 0xb7a58d, 0x535863);
+  fassung(['Münster'], 0xae5341, 0xf3e2be, 0x48484e);
+  fassung(['Schwetzingen'], 0xe7a799, 0xf7e4c9, 0x616268);
+  fassung(['Weimar'], 0xf4ead8, 0xcbbcaa, 0xb26449);
+  fassung(['Prien am Chiemsee'], 0xe2dbcc, 0xc1b59e, 0x535a5f);
+
   /** Mansarddach über w × d um (x, z) ab y: steiler unterer Teil, flacher oberer. */
   function mansard(b, x, y, z, w, d, col) {
     loft(b.F, [[chamfer(w + 0.6, d + 0.6, 0, x, z), y], [chamfer(w - 2.4, d - 2.4, 0, x, z), y + 3.2], [chamfer(w - 6, d - 6, 0, x, z), y + 4.4]], [col, mix(col, 0x000000, 0.12)], { g: [0.9, 1.06], bottom: true });
@@ -172,7 +191,8 @@ export function registerAuslandSammel(T) {
   landmark('schloss', { places: ['Mannheim', 'Hanau', 'Darmstadt'], slot: 'skyline', far: true, title: 'Schloss mit Garten', strahler: 0 }, (b) => {
     const { F, G, W } = b;
     const near = !b.lod;
-    const C = SCH;
+    const ort = b.ort ?? 'Mannheim';
+    const C = schlossfarben.get(ort) ?? SCH;
     F.box(0, 0, -36, 130, 0.1, 72, C.gravel, { skip: 'b' });
     // Garten: Rasenparterre mit Hecken und Kugelbäumchen, Wasserbecken mit Fontäne in der Mitte
     for (const s of [-1, 1]) {
@@ -184,37 +204,38 @@ export function registerAuslandSammel(T) {
     }
     pond(b, 0, -12, 8, 8, 0.1, C.water, C.white);
     W.jet([0, 0.3, -12], [0, 7, 0], 0.32, 0.14, 0xe2f3ff, { apex: true, n: near ? 8 : 3, seg: near ? 7 : 4, r1: 0.17, ph: 1.3, pulse: 0.35 });
-    // Mittelbau mit Säulenvorbau und Giebel, zwei lange Flügel, vortretende Eckpavillons
+    // Mittelbau mit Uhr und drei Eingängen, zwei lange Flügel, vortretende Eckpavillons
     const fz = -26;
-    const secs = [[-15, 15, 18, 18, 0, C.wall, C.roof], [15, 49, 14, 14, 0, C.wall, C.roof], [-49, -15, 14, 14, 0, C.wall, C.roof], [49, 59, 16, 16, 0.6, C.wallLight, C.roofDark], [-59, -49, 16, 16, 0.6, C.wallLight, C.roofDark]];
+    const secs = [[-15, 15, 18, 18, 0, C.wall, C.roof], [15, 49, 14, 14, 0, C.wall, C.roof], [-49, -15, 14, 14, 0, C.wall, C.roof], [49, 59, 16, 16, 0.6, C.wall, C.roofDark], [-59, -49, 16, 16, 0.6, C.wall, C.roofDark]];
     for (const [x0, x1, h, d, dz, wall, roof] of secs) {
       const w = x1 - x0;
       const cx = (x0 + x1) / 2;
       const cz = fz + dz - d / 2;
       F.box(cx, 0, cz, w, h, d, wall, { g: [0.86, 1.04], skip: 'tb' });
       mansard(b, cx, h, cz, w, d, roof);
-      F.box(cx, h - 0.5, cz, w + 0.4, 0.5, d + 0.4, C.white);
+      F.box(cx, h - 0.5, cz, w + 0.4, 0.5, d + 0.4, C.stein);
       // Fensterachsen, auf dem Dach Gauben über jeder Achse
-      const nw = Math.max(1, Math.round(w / 4.9));
-      const rows = Math.floor((h - 1.0) / 4.2);
+      // Am Mittelbau sitzen drei Achsen auf dem Vorbau und je zwei daneben.
+      // Bei sechs statt sieben Achsen schneidet er in die ersten Scheiben.
+      const nw = cx === 0 ? 7 : Math.round(w / 4.9);
+      const reihen = cx === 0 ? [1.4, 6.8, 12.4] : [1.4, 5.6, 9.8];
       const seite = (breite, n, vorn) => {
-        // Das helle Band trennt das Erdgeschoss vom Hauptgeschoss.
-        if (near) F.box(0, 4.65, 0.12, breite, 0.52, 0.24, C.white, { skip: 'k' });
-        else G.rect(0, 4.65, 0.13, breite, 0.52, C.white);
+        // Das Sandsteinband trennt das Erdgeschoss vom Hauptgeschoss.
+        if (near) F.box(0, 4.65, 0.12, breite, 0.52, 0.24, C.stein, { skip: 'k' });
+        else G.rect(0, 4.65, 0.13, breite, 0.52, C.stein);
         for (const x of [-(breite / 2 - 0.54), breite / 2 - 0.54]) {
-          if (near) F.box(x, 0, 0.17, 0.78, h - 0.54, 0.34, C.white, { skip: 'kb' });
-          else G.rect(x, 0, 0.28, 0.78, h - 0.54, C.white);
+          if (near) F.box(x, 0, 0.17, 0.78, h - 0.54, 0.34, C.stein, { skip: 'kb' });
+          else G.rect(x, 0, 0.28, 0.78, h - 0.54, C.stein);
         }
         for (let i = 0; i < n; i++) {
           const x = -breite / 2 + (breite * (i + 0.5)) / n;
-          if (vorn && cx === 0 && Math.abs(x) < 7) continue;
-          for (let r = 0; r < rows; r++) {
-            const y = 1.4 + r * 4.2;
-            if (near) G.rect(x, y - 0.12, 0.02, 1.64, 2.84, C.white);
+          if (vorn && cx === 0 && Math.abs(x) < 7.3) continue;
+          for (const y of reihen) {
+            if (near) G.rect(x, y - 0.12, 0.02, 1.64, 2.84, C.stein);
             G.rect(x, y, 0.04, 1.4, 2.6, C.pane, { g: [1.12, 0.72], licht: b.brennt(cx + x, y) });
           }
           if (near && vorn) {
-            F.box(x, h + 0.5, -0.7, 1.3, 1.7, 1.5, C.white);
+            F.box(x, h + 0.5, -0.7, 1.3, 1.7, 1.5, C.stein);
             F.box(x, h + 2.2, -0.75, 1.7, 0.25, 1.7, roof);
             G.rect(x, h + 0.75, 0.07, 0.9, 1.2, C.pane);
           }
@@ -227,15 +248,30 @@ export function registerAuslandSammel(T) {
         b.at(cx + s * w / 2, 0, cz, s * Math.PI / 2, () => seite(d, 3, false));
       }
     }
-    b.at(0, 0, fz, 0, () => {
-      portico(b, 0.6, 14, 12, 6, 3.2, C.white);
-      darkArch(b, 0, 0.6, 2.6, 4.2, C.dark);
+    // Das Motiv für die gemeinsame Mitte ist die Front zum Ehrenhof in Mannheim.
+    // Flacher Abschluss, die mittlere Tür etwas höher.
+    F.box(0, 0.1, fz + 0.6, 14.6, 17.9, 1.2, C.wall, { skip: 'kb' });
+    F.box(0, 18, fz - 1.45, 14.6, 0.45, 5.3, C.stein);
+    b.at(0, 0, fz + 1.2, 0, () => {
+      for (const x of [-4, 0, 4]) {
+        darkArch(b, x, 0.12, x ? 2.25 : 2.8, x ? 4.1 : 4.8, C.dark);
+        for (const y of [6.3, 11.9]) {
+          if (near) G.rect(x, y - 0.12, 0.02, 2.4, 3.84, C.stein);
+          G.rect(x, y, 0.04, 2.16, 3.6, C.pane, { licht: b.brennt(x, y) });
+        }
+      }
+      for (const x of [-6.6, -2, 2, 6.6]) G.rect(x, 5.4, 0.03, 0.55, 11.9, C.stein);
+      for (const y of [5, 17.4]) F.box(0, y, 0.11, 14.6, 0.4, 0.22, C.stein, { skip: 'k' });
     });
-    // Laterne mit Kuppel auf dem Mittelbau
-    const lz = fz - 9;
-    F.cyl(0, 22.4, lz, 1.7, 1.7, 1.6, C.white, { seg: near ? 12 : 8, top: false });
-    F.lathe(0, 24.0, lz, [[1.9, 0], [1.9, 0.25], [1.6, 0.6], [1.0, 1.4], [0.3, 1.9], [0.08, 2.1]], C.roof, { seg: near ? 12 : 8, bottom: true });
-    F.ball(0, 26.3, lz, 0.25, C.gold, { ws: 6, hs: 4 });
+    // Das Mansarddach läuft auch hinter dem Mannheimer Aufsatz durch.
+    if (ort === 'Mannheim') {
+      F.box(0, 18.45, fz - 2, 13.2, 5.3, 5.4, C.wall, { skip: 'b' });
+      F.box(0, 23.75, fz - 2, 13.6, 0.44, 5.8, C.stein);
+      b.at(0, 0, fz + 0.7, 0, () => {
+        for (const x of [-5, -2.7, 2.7, 5]) G.rect(x, 19.2, 0.03, 1.37, 3.6, C.pane);
+        goldDial(b, 0, 21.1, 1.85, C.dark, C.gold);
+      });
+    }
     return { w: 130, d: 72, h: 27 };
   });
 
