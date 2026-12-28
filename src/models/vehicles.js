@@ -19,6 +19,8 @@ import { begleitNetz, pkwNetz, lkwNetz } from './autobau.js';
 import { TRUCK_L } from './sattelzug.js';
 import { SCHWER_W, tiefladerGeometry } from './tieflader.js';
 import { balkenLicht } from './dachbalken.js';
+import { css } from './piktogramme.js';
+import { PAL } from '../world/kit/palette.js';
 import { clamp, pick, weightedPick, ohneWurf } from '../util.js';
 
 export { CAR_TYPES, SCHWER_W };
@@ -36,6 +38,8 @@ export const COLORS = [
 
 /** Plätze für Planen: So viele verschiedene Sattelzüge sind zugleich zu sehen (je zwei Leinwände, planeAuf). */
 const PLANEN = 12;
+/** Platz der weißen Plane ohne Aufschrift: für den, der keinen eigenen Platz findet und keine Plane in seiner Sprache. */
+const WEISS = -1;
 // Beim Bau eines Wagens: eines der ersten 16 Kennzeichen (so viele gab es bis zum 22.12.2026; der Bau zieht weiter Zahl
 // für Zahl wie damals, siehe BISHER). Im Verkehr bekommt er gleich darauf seine Aufschriften (neuBeschriften).
 const KENNZEICHEN_BAU = KENNZEICHEN.slice(0, 16).map((k) => k.t);
@@ -345,10 +349,18 @@ function planeFernGeometry() {
  * Die Plane auf einem Platz (0 … PLANEN − 1), beim ersten Mal mit der Firma dieser Nummer: { seite, heck (Leinwände),
  * mats (Materialien in der Reihenfolge der Gruppen der Plane, truckGeometry: Seiten, einfarbige Flächen, Heckportal),
  * fern (für die Fernform, planeFern: Seiten, Heckportal samt Dach und Stirnwand), firma, nutzer (Lkw mit dieser Plane) }.
+ * Auf dem Platz WEISS steht nichts, sie hat keine Leinwand und keine Firma.
  * Mit 'fest:' + Nummer (Prüfbilder und Prüfstände: new Vehicle('lkw', { company })) bleibt die Firma dieselbe.
  */
 function planeAuf(platz) {
   const m = mats();
+  if (platz === WEISS) {
+    if (!m.weiss) {
+      const weiss = W.std({ color: css(PAL.chalk), roughness: 0.75 });
+      m.weiss = { mats: [weiss, weiss, weiss], fern: [weiss, weiss], firma: { n: null }, sprache: null, nutzer: new Set() };
+    }
+    return m.weiss;
+  }
   if (!m.planen.has(platz)) {
     const nr = typeof platz === 'number' ? platz : +platz.slice(5);
     const firma = SPEDITIONEN[nr];
@@ -670,26 +682,22 @@ export class Vehicle {
   /**
    * Plane und Heckportal des Sattelzugs neu beschreiben, mit der nächsten Firma und einer Heckzeile (gezeichnet in den
    * nächsten Bildern, planenZeichnen). Trägt noch ein anderer Lkw im Verkehr seine Plane, zieht er auf einen freien Platz
-   * um; ist keiner frei (mehr als PLANEN Lkw zugleich), behält er sie.
+   * um. Ist keiner frei (mehr als PLANEN Lkw zugleich), teilt er sich eine Plane in seiner Sprache, am liebsten die, die er
+   * schon hat. Gibt es auch die nicht, weil alle anderen auf der anderen Seite der Grenze dazukamen, ist seine weiß.
    */
   neuePlane(lang) {
     if (typeof this.platz !== 'number') return;
-    const frei = (k) => ![...planeAuf(k).nutzer].some((v) => v !== this && v.inUse);
-    let platz = this.platz;
-    if (!frei(platz)) platz = Array.from({ length: PLANEN }, (_, k) => k).find(frei) ?? -1;
-    if (platz < 0) {
+    const alle = Array.from({ length: PLANEN }, (_, k) => k);
+    const frei = (k) => k !== WEISS && ![...planeAuf(k).nutzer].some((v) => v !== this && v.inUse);
+    const platz = [this.platz, ...alle].find(frei);
+    if (platz === undefined) {
+      this.aufPlatz([this.platz, ...alle].find((k) => planeAuf(k).sprache === lang) ?? WEISS);
       // (auf der geteilten Plane steht inzwischen womöglich die Firma des anderen)
       this.company = planeAuf(this.platz).firma.n;
       return;
     }
+    this.aufPlatz(platz);
     const p = planeAuf(platz);
-    if (platz !== this.platz) {
-      planeAuf(this.platz).nutzer.delete(this);
-      p.nutzer.add(this);
-      this.platz = platz;
-      this.trailer.material = p.mats;
-      this.fern[1].material = p.fern;
-    }
     // (nie eine Firma, die gerade auf einem anderen Lkw unterwegs ist, und der allerletzte Weihnachtsbaum nur im Advent)
     const unterwegs = new Set([...mats().planen.values()].filter((q) => q !== p && [...q.nutzer].some((v) => v.inUse)).map((q) => q.firma));
     p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f) && istZeit(f.zeit) && passtInsLand(f, lang));
@@ -697,6 +705,17 @@ export class Vehicle {
     p.sprache = lang;
     this.company = p.firma.n;
     if (!wartend.includes(p)) wartend.push(p);
+  }
+
+  /** Die Plane auf diesem Platz (planeAuf) nehmen, nah und fern. */
+  aufPlatz(platz) {
+    if (platz === this.platz) return;
+    planeAuf(this.platz).nutzer.delete(this);
+    const p = planeAuf(platz);
+    p.nutzer.add(this);
+    this.platz = platz;
+    this.trailer.material = p.mats;
+    this.fern[1].material = p.fern;
   }
 
   /** Andere Lackfarbe (0xrrggbb): Die Transporter fahren in der Farbe ihrer Firma. */
@@ -798,6 +817,7 @@ function* vorab() {
   for (const k of Object.keys(CAR_TYPES)) bisherEinmal('auto:' + k, BISHER.auto[k]);
   bisherEinmal('lkw', BISHER.lkw);
   for (let i = 0; i < PLANEN; i++) planeAuf(i);
+  ohneWurf(() => planeAuf(WEISS));
   bisherEinmal('polizeiLack', BISHER.polizeiLack);
   bisherEinmal('polizeiFolie', BISHER.polizeiFolie);
   for (const k of [...Object.keys(CAR_TYPES), 'lkw', 'schwer', 'polizei', 'begleit']) {
