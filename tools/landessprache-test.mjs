@@ -370,5 +370,40 @@ function liesBild(bild, lang, wo) {
   ok(felder.every(([, ...f]) => flaechen.some((q) => q.join() === f.join())), 'Unter einem Feld fehlt der Grund: Sein Rand mischt sich aus der Ferne dunkel');
 }
 
+// --- 6. Abbruch ----------------------------------------------------------------------------------------------------
+{
+  // Verschwindet eine Vorstadt aus der Sicht, ehe sie steht, gibt sie ihr Blatt zurück (Durchsicht von #600: Es blieb belegt,
+  // und nach sieben Städten lagen fünf Blätter auf der Grafikkarte). Ein zweiter Ort derselben Sprache behält seines.
+  const { Towns } = await import('../src/world/xxl/towns.js');
+  const { vorstaedteVon } = await import('../src/world/xxl/vorstadt.js');
+  const { Group } = await import('three');
+  const T = new Towns(new Group());
+  T.raten.ms = 0;
+  const belegt = () => blaetter.alle.reduce((n, b) => n + b.nutzer, 0);
+  const alt = belegt();
+  const zahl = blaetter.alle.length;
+  const abbruch = (key) => {
+    const p = places.find((q) => q.key === key);
+    const [z] = vorstaedteVon({ kind: 'zub', place: p.i, s0: 5000, s1: 5450, back: false, from: -1, len: 450, node: p.node }, { kind: 'ramp' }, { kind: 'stadt', place: p.i });
+    const vorher = belegt();
+    T.begin();
+    T.need(z, null);
+    const [it] = T.items.values();
+    T.lay(it, false);
+    while (it.bau.offen && belegt() === vorher) T.raten.miss(it.bau);
+    ok(!it.group && belegt() === vorher + 1, `${key}: Die Vorstadt ist nicht mitten im Bau`);
+    T.begin();
+    T.sweep();
+    ok(!T.items.size && belegt() === vorher, `${key}: Die verworfene Vorstadt behält ihr Schilderblatt`);
+  };
+  for (const key of ['Paris', 'London', 'Barcelona', 'Krakau', 'Paris']) abbruch(key);
+  ok(blaetter.alle.length === zahl, `${blaetter.alle.length} Blätter nach fünf Abbrüchen, vorher ${zahl}`);
+  const zweiter = blaetter.nimm('fr');
+  abbruch('Paris');
+  ok(zweiter.sprache === 'fr' && zweiter.nutzer === 1, 'Der Abbruch nimmt einem zweiten Ort in Frankreich das Blatt weg');
+  blaetter.lass(zweiter);
+  ok(belegt() === alt, `${belegt()} Blätter belegt, vorher ${alt}`);
+}
+
 console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schilder im Ausland: ${checks} Prüfungen bestanden (${FREMD.length} Orte, ${SPRACHEN.length} Sprachen, ${gelesen.size} verschiedene Texte gelesen)`);
 process.exit(fails ? 1 : 0);
