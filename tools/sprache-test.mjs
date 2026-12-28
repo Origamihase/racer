@@ -608,8 +608,9 @@ function ok(cond, msg) {
     ['Hallo TwisterDX/ Jens!', 'Hallo Twister De Iks Jens!'],
     ['pn68_depot und xxmanu64xxl', 'pn68 depot und xxmanu64xxl'],
     ['pn68_de, xxmanu64xx und Crystal_Soulvoice', 'Pe Enn achtundsechzig De E, Iks Iks Manu vierundsechzig Iks Iks und Kristel Sohl-Voice'],
+    ['Danke an TanteKrümel, OtterImPyjamaTV und xX_Blinker_Xx!', 'Danke an Tante Krümel, Otter Im PyjamaTV und Blinker!'],
     ['Danke an 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 für 50,00 €.', 'Danke an Nocthoris für 50,00 €.'],
-    ...['Die Wette gilt: Trier in unter 62½ Minuten.', 'Willkommen in Süüüd! Ach nein, Mińsk Mazowiecki … −5 °C.', '„Schöner Brunnen“ – 1.503 € · 7,5 km/h'].map((s) => [s, s]),
+    ...['Die Wette gilt: Trier in unter 62½ Minuten.', 'Willkommen im Süden! Ach nein, Mińsk Mazowiecki … −5 °C.', '„Schöner Brunnen“ – 1.503 € · 7,5 km/h'].map((s) => [s, s]),
   ];
   const alt = { window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
   const stimme = [];
