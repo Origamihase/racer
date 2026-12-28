@@ -139,7 +139,7 @@ function huelle(b) {
       pfeil(b, 5.85, 2.2);
     });
   }
-  return { w, d, h: ED.fahne.y1 + 0.2, zeichenZ: T, steht: { breit: w, tief: d, rand: 0.6 }, regendach: { halb: H, hinten: -T, vorn: T, h: ED.dach }, fleck: [w + 0.4, d + 0.4] };
+  return { w, d, h: ED.fahne.y1 + 0.2, zeichenX: ED.fahne.x, zeichenZ: ED.fahne.z + ED.fahne.dick / 2, steht: { breit: w, tief: d, rand: 0.6 }, regendach: { halb: H, hinten: -T, vorn: T, h: ED.dach }, fleck: [w + 0.4, d + 0.4] };
 }
 
 /** Der gelbe Pfeil mit Glühbirnen im Fenster rechts: Er zeigt zur Tür. */
@@ -326,12 +326,12 @@ export function drinnen(b) {
   sockel(z0, z1, (fn) => b.at(x1 - 0.02, 0, 0, -Math.PI / 2, fn));
   // die Rückseite der geschlossenen Felder in der Front und das Stück Straßenseite hinten
   b.at(0, 0, z1 - 0.012, Math.PI, () => {
-    F.rect(-(FRONT[3] + FRONT[4]) / 2, y, 0, FRONT[4] - FRONT[3], ED.fenster, C.tuerkis);
-    F.rect(-(FRONT[5] + FRONT[6]) / 2, y, 0, FRONT[6] - FRONT[5], ED.fenster, C.tuerkis);
+    F.rect(-(FRONT[3] + FRONT[4]) / 2, y, 0, FRONT[4] - FRONT[3], ED.fenster - y, C.tuerkis);
+    F.rect(-(FRONT[5] + FRONT[6]) / 2, y, 0, FRONT[6] - FRONT[5], ED.fenster - y, C.tuerkis);
     F.rect(0, ED.fenster, 0, x1 - x0, ED.decke - ED.fenster, C.rosa, { k: 0.93 });
   });
   b.at(x0 + 0.012, 0, 0, Math.PI / 2, () => {
-    F.rect(-(SEITE[2] + z0) / 2, y, 0, SEITE[2] - z0, ED.fenster, C.tuerkis);
+    F.rect(-(SEITE[2] + z0) / 2, y, 0, SEITE[2] - z0, ED.fenster - y, C.tuerkis);
     F.rect(0, ED.fenster, 0, z1 - z0, ED.decke - ED.fenster, C.rosa, { k: 0.93 });
   });
   // rosa Decke, in der Mitte ein tieferes rotes Feld mit Lichtleiste und spiegelnden Streifen

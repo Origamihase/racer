@@ -78,7 +78,7 @@ import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, 
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
 import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
 import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
-import { mkRun, mkBegin, mkTick, mkPlace, MK_LICHT } from './scenes/marktkauf.js';
+import { mkRun, mkBegin, mkTick, mkPlace, mkLicht } from './scenes/marktkauf.js';
 import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
 import { restartTips, tipsTick } from './main/tipps.js';
@@ -1612,7 +1612,7 @@ function step(dt, { render = true, t } = {}) {
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || (mkRun.on && !mkRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     // (nachts gedimmt: Dann ist sie das einzige Licht im Wagen, und Mini Adams Nase war weiß)
     // (beim Einkauf leuchtet sie Mini Adam an, scenes/marktkauf.js)
-    tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? MK_LICHT.nacht * phase.nacht : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
+    tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? mkLicht(phase.nacht) : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
     sky.cloudShade = showcase ? 0 : 1;
     // Der weiche Schatten unter den Autos ist kräftiger, wo die Sonne keinen wirft: unter Wolken, bei Regen, nachts und auf der
     // niedrigen Grafikstufe (nachts und dort schwebten sie)

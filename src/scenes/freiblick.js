@@ -1,6 +1,6 @@
 // Die Kamera einer Szene mit Tafel am Rand: am Kaugummiautomaten (kaugummi.js) und beim Mitleidskauf (marktkauf.js).
 import * as THREE from 'three';
-import { portrait, tafelFrei } from '../ui/sicht.js';
+import { portrait, tafelFrei, zwischenFeldern } from '../ui/sicht.js';
 import { m } from './context.js';
 
 const { RAD2DEG } = THREE.MathUtils;
@@ -10,6 +10,17 @@ export function engesFeld() {
   const [W, H] = [window.innerWidth, window.innerHeight];
   const F = tafelFrei(W, H);
   return portrait(W, H) || F.right - F.left < F.bottom - F.top;
+}
+
+/**
+ * Dasselbe ohne Tafel: Das Ziel der Kamera kommt in die Mitte zwischen Info-Feld und Chat, und quer gilt für diesen Streifen. So
+ * stehen zwei Menschen nebeneinander, ohne dass eines der Felder einen von ihnen verdeckt.
+ */
+export function insMittelfeld(fov, quer) {
+  const [W, H] = [window.innerWidth, window.innerHeight];
+  const { left, right } = zwischenFeldern(W, H);
+  m.setFov(fov, 2 * RAD2DEG * Math.atan((Math.tan(quer / 2 / RAD2DEG) * W) / (right - left)));
+  m.camera.rotateY(Math.atan(((left + right - W) / H) * Math.tan(m.camera.fov / 2 / RAD2DEG)));
 }
 
 /**

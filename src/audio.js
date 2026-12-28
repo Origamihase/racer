@@ -878,6 +878,44 @@ export class Audio {
     this.musik(noten);
   }
 
+  /**
+   * Die Musik bei Ed Debevic’s (game/eddebevics.js), ein eigener Boogie in C über zwölf Takte: laufender Bass, Schlagzeug, ein
+   * paar Töne Melodie. laut: 0 leise nebenbei … 1 aufgedreht, dann kommen Melodie und Becken dazu. Läuft er schon, ändert
+   * sich nur, wie laut er ist: Jede Note fragt erst, wenn sie an der Reihe ist. stopMusik beendet ihn.
+   */
+  diner(laut = 0) {
+    this.dinerLaut = laut;
+    if (!this.ready || this.stuecke.includes(this.dinerStueck)) return;
+    const schlag = 60 / 164;
+    const hz = (n) => 65.406 * 2 ** (n / 12); // Halbtöne über dem großen C
+    const L = (leise, voll) => leise + (voll - leise) * this.dinerLaut;
+    const noten = [];
+    const ton = (t, n, dur, type, leise, voll) => noten.push([t, (when, out) => this.tone(hz(n), dur, type, L(leise, voll), when, null, out)]);
+    const rausch = (t, dur, freq, leise, voll) => {
+      const versatz = OPTIK.random();
+      noten.push([t, (when, out) => this.noiseBurst(dur, L(leise, voll), { type: 'highpass', freq, when, out, versatz })]);
+    };
+    const stufen = [0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7];
+    const bass = [0, 4, 7, 9, 10, 9, 7, 4];
+    const saetze = [[12, null, 16, 19, null, 21, 19, null], [null, 24, null, 21, 19, null, 16, null], [15, 16, null, 19, null, 21, null, 24], [24, 24, null, 22, 21, null, 19, null]];
+    for (let takt = 0; takt < 12 * 7; takt++) {
+      const t0 = takt * 4 * schlag;
+      const s = stufen[takt % 12];
+      const satz = saetze[(takt * 3 + Math.floor(takt / 12)) % 4];
+      for (let i = 0; i < 8; i++) {
+        // (jede zweite Achtel kommt etwas später: Swing)
+        const t = t0 + (i + (i % 2 ? 0.24 : 0)) * schlag * 0.5;
+        ton(t, s + bass[i], schlag * 0.46, 'triangle', 0.028, 0.075);
+        if (i % 2) for (const n of [28, 31, 34]) ton(t, s + n, 0.09, 'sawtooth', 0.003, 0.009);
+        if (satz[i] !== null) ton(t, s + satz[i] + 24, schlag * 0.42, 'square', 0.004, 0.019);
+        rausch(t, 0.04, 7500, 0.005, 0.022);
+        if (i === 2 || i === 6) rausch(t, 0.12, 1800, 0.012, 0.055);
+      }
+    }
+    this.musik(noten);
+    this.dinerStueck = this.stuecke.at(-1);
+  }
+
   // --- Musik (MUSIK) ---------------------------------------------------------------------------
   /** Eine Note eines Stücks: zur Sekunde t ein Ton (wie tone). */
   musikTon(t, freq, dur, type, vol) {

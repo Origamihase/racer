@@ -611,7 +611,7 @@ const MASSE = ['s', 'statur', 'art', 'bauch'];
 const TEILE = {
   beine: { bau: beine, von: [...MASSE, 'oben', 'unten', 'schuh', 'rockLang', 'eng', 'weit'] },
   rumpf: { bau: (N, K, nah) => (rumpf(N, K, nah), arme(N, K, nah)), von: [...MASSE, 'oben', 'unten', 'aermel', 'handschuh', 'rockLang', 'eng'] },
-  kopf: { bau: kopf, von: ['s', 'haar', 'hut', 'bart', 'brille', 'braue', 'bommel'] },
+  kopf: { bau: kopf, von: ['s', 'haar', 'hut', 'bart', 'brille', 'braue', 'mund', 'bommel'] },
   zubehoer: { bau: zubehoer, von: [...MASSE, 'schal', 'rucksack', 'umhaenge', 'tasche', 'stock', 'schirm', 'telefon', 'gitarre', 'ballon'] },
   riemen: { bau: riemen, von: [...MASSE, 'oben', 'unten', 'rucksack', 'umhaenge', 'guertel', 'stern'], nur: ['rucksack', 'umhaenge', 'guertel', 'stern'] },
   schuerze: { bau: schuerze, von: [...MASSE, 'schuerze', 'oben', 'unten', 'schal'], nur: ['schuerze'] },
@@ -1083,7 +1083,7 @@ const LAT_FERN = [-46, -6, 36];
 const LAT_RUND = [-66, -40, -13, 14, 41, 66];
 // Volle Wangen, zum Kinn schmaler
 const wange = (la) => 1 + 0.045 * Math.exp(-(((la + 22) / 22) ** 2)) - 0.05 * Math.max(0, (-la - 40) / 50);
-function amKopf(K, az, la, auf = 1) {
+export function amKopf(K, az, la, auf = 1) {
   const a = la * D;
   const c = Math.cos(a);
   const y = Math.sin(a);
@@ -1219,7 +1219,7 @@ function gesicht(N, K) {
   // Näschen: ein kleiner gestopfter Ball
   const n = amKopf(K, 0, -8, fein ? 1.03 : 0.99);
   N.kugel(J.kopf, n.p, [K.hr * 0.135, K.hr * 0.115, K.hr * 0.13], F.nase, { ws: fein ? 7 : 5, hs: fein ? 3 : 2, lat: [fein ? -75 : -45, 90] });
-  if (look.bart !== 'voll') auflage(N, K, 0, -28, 0.995, F.mund, sichel(kind ? 0.18 : 0.2, 0.08, 0.055, fein ? 8 : 4), { band: true });
+  if (look.bart !== 'voll' && look.mund !== false) auflage(N, K, 0, -28, 0.995, F.mund, sichel(kind ? 0.18 : 0.2, 0.08, 0.055, fein ? 8 : 4), { band: true });
   if (look.brille) {
     // Brille: zwei runde Gläser in einem dunklen Rand, ein Steg
     for (const sx of [-1, 1]) {
