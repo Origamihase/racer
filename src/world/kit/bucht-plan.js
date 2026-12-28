@@ -172,9 +172,11 @@ export function sichtAufLaden(plan, haus, bucht, platz, h) {
   const schild = plan.markt.bucht.schild;
   // EYE im Cockpit sitzt 37 cm links der Spurmitte und 27 cm hinter der Wagenmitte.
   const von = 30.27 - bucht.u0;
-  const offset = infoOf(haus.name).zeichenZ;
-  const x = haus.x + Math.sin(haus.ry) * offset;
-  const dach = haus.z + Math.cos(haus.ry) * offset;
+  // (bei Ed Debevic’s ist es die hohe rote Fahne an der Ecke, bei allen anderen sitzt es in der Mitte)
+  const { zeichenZ: offset, zeichenX: quer = 0 } = infoOf(haus.name);
+  const [sin, cos] = [Math.sin(haus.ry), Math.cos(haus.ry)];
+  const x = haus.x + sin * offset + cos * quer;
+  const dach = haus.z + cos * offset - sin * quer;
   // Das Dachzeichen hat Tiefe. Zum Mittelpunkt des Modells etwas Spiel lassen.
   const vorP = (fp, z) => schild && segHitsBox(auge, z, schild.x, schild.z + 0.05, fp);
   const verdeckt = (fp) => segHitsBox(auge, von, x, dach, fp, 0.1) || vorP(fp, von);

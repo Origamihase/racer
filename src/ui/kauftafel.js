@@ -5,8 +5,13 @@
 //
 // Der Eigentümer, 26.12.2026: „Man sieht gar nicht, was zur Auswahl steht. Gut wäre, ähnlich wie beim Kaugummiautomaten, ein
 // Menü.“ Und: „nenn es bitte nicht im Spiel so, sondern beim Namen“. Darum steht nirgends A, B oder C.
+//
+// Bei Ed Debevic’s (game/eddebevics.js tafel, art 'rechnung') ist es ein Kassenzettel: Dort sucht der Spieler das Trinkgeld aus,
+// und darüber stimmt niemand ab.
 import { WAHL } from '../game/kaufwahl.js';
-import { fmtCent } from '../util.js';
+import { ED_TEXT } from '../data-eddebevics.js';
+import { fillTemplate } from '../data.js';
+import { fmtCent, fmtEuro } from '../util.js';
 import { hinweisTaste, keyName } from './controls.js';
 import { bildLage } from './kaufbilder.js';
 
@@ -19,13 +24,15 @@ const el = (tag, cls, parent) => {
 
 /** Gibt es nur eine Sache? Dann stimmt niemand ab (kaufwahl.js einzeln). */
 const allein = (T) => T.dinge.length === 1;
+/** Ist es die Rechnung bei Ed Debevic’s? */
+const zettel = (T) => T.art === 'rechnung';
 
 /** Wie man aussucht und nimmt, je nach Gerät. kurz: Neben den Sekunden passt es sonst nicht in eine Zeile. */
 function tasten(T, kurz = false) {
   const { device } = T;
-  if (device === 'touch') return allein(T) ? 'Tippe die Ware an' : kurz ? 'Tippe eine Ware an' : 'Tippe an, was es werden soll';
+  if (device === 'touch') return zettel(T) ? 'Tippe das Trinkgeld an' : allein(T) ? 'Tippe die Ware an' : kurz ? 'Tippe eine Ware an' : 'Tippe an, was es werden soll';
   const pfeil = device === 'gamepad' ? (kurz ? '✚' : 'Steuerkreuz') : allein(T) ? keyName('ArrowDown') : keyName('ArrowUp') + ' ' + keyName('ArrowDown');
-  return pfeil + (allein(T) ? ' markiert' : ' sucht aus') + ' · ' + hinweisTaste('aktion', device, true) + ' nimmt';
+  return pfeil + (allein(T) ? ' markiert' : ' sucht aus') + ' · ' + hinweisTaste('aktion', device, true) + (zettel(T) ? ' gibt' : ' nimmt');
 }
 
 /**
@@ -33,6 +40,7 @@ function tasten(T, kurz = false) {
  * ist (der Eigentümer, 26.12.2026: „Bitte entferne "Sonst ist er enttäuscht."“).
  */
 function wort(T) {
+  if (zettel(T)) return ED_TEXT.regel;
   const [meins, favorit] = [T.dinge[T.zeiger]?.name, T.dinge[T.favorit]?.name];
   if (allein(T)) return T.fest ? 'Deine Wahl: ' + meins : T.wahl.knapp ? 'Für mehr reicht das Geld gerade nicht.' : 'Etwas anderes gibt es hier nicht.';
   if (T.entschieden) return T.gegen ? 'Der Chat ist enttäuscht. Er wollte: ' + favorit : meins + ', wie der Chat es wollte!';
@@ -42,11 +50,13 @@ function wort(T) {
 
 /** Der Streifen ganz unten: wie es geht, wie lange noch, und zum Schluss, was ohne eine Wahl geschieht. */
 function hinweis(T) {
+  if (zettel(T) && T.entschieden) return fillTemplate(ED_TEXT.gibt, { t: T.zeiger === null ? 'kein' : fmtEuro(T.dinge[T.zeiger].preis) });
   if (T.entschieden) return 'Mini Adam kauft: ' + T.dinge[T.zeiger].name;
   if (T.fest && !allein(T)) return 'Solange der Chat abstimmt, kannst du noch wechseln';
   if (T.rest === null) return tasten(T);
   const noch = 'Noch ' + Math.ceil(T.rest) + ' s';
   if (T.rest > WAHL.knapp) return noch + ' · ' + tasten(T, true);
+  if (zettel(T)) return noch + ', ' + ED_TEXT.sonst;
   return T.zeiger === null || T.device === 'touch' ? noch + ', sonst kauft er nichts' : noch + ' · ' + hinweisTaste('aktion', T.device, true) + ' nimmt, sonst nichts';
 }
 
@@ -55,7 +65,7 @@ export class KaufTafel {
     this.hud = hud;
     this.el = el('section', 'kg-tafel kauf-tafel hidden', hud);
     const kopf = el('div', 'kg-kopf', this.el);
-    el('span', 'kg-was', kopf).textContent = 'Mitleidskauf';
+    this.was = el('span', 'kg-was', kopf);
     this.laden = el('span', '', kopf);
     this.frage = el('div', 'kg-ziel', this.el);
     const waren = el('div', 'kauf-waren', this.el);
@@ -96,16 +106,18 @@ export class KaufTafel {
     if (T.wahl !== alt?.wahl) this.auslage(T);
     if (T.wahl !== alt?.wahl || T.stimmen !== alt.stimmen || T.zeiger !== alt.zeiger || T.fest !== alt.fest || T.favorit !== alt.favorit || T.entschieden !== alt.entschieden || (T.rest === null) !== (alt.rest === null) || T.device !== alt.device) this.stand(T);
     if (T.rest !== null) {
-      this.balken.style.transform = 'scaleX(' + T.rest / WAHL.bedenkzeit + ')';
+      this.balken.style.transform = 'scaleX(' + T.rest / (T.dauer ?? WAHL.bedenkzeit) + ')';
       if (Math.ceil(T.rest) !== Math.ceil(alt?.rest ?? 0)) this.losText.textContent = hinweis(T);
     }
   }
 
   /** Neue Waren: Name, Bild und Preis. */
   auslage(T) {
-    this.laden.textContent = T.laden;
-    this.frage.textContent = allein(T) ? 'Soll er das kaufen?' : 'Was soll es werden?';
-    this.el.classList.toggle('allein', allein(T));
+    this.was.textContent = zettel(T) ? T.laden : 'Mitleidskauf';
+    this.laden.textContent = zettel(T) ? 'Rechnung: ' + fmtEuro(T.rechnung) : T.laden;
+    this.frage.textContent = zettel(T) ? ED_TEXT.frage : allein(T) ? 'Soll er das kaufen?' : 'Was soll es werden?';
+    this.el.classList.toggle('rechnung', zettel(T));
+    this.el.classList.toggle('allein', allein(T) || zettel(T));
     this.el.style.setProperty('--waren', T.dinge.length);
     this.el.classList.toggle('drei', T.dinge.length > 2);
     for (const [i, w] of this.waren.entries()) {
@@ -113,8 +125,8 @@ export class KaufTafel {
       w.b.hidden = !d;
       if (!d) continue;
       w.name.textContent = d.name;
-      w.preis.textContent = fmtCent(d.preis);
-      const lage = bildLage(d.ding);
+      w.preis.textContent = zettel(T) ? fmtEuro(d.preis) : fmtCent(d.preis);
+      const lage = d.ding && bildLage(d.ding);
       w.bild.hidden = !lage;
       if (lage) Object.assign(w.bild.style, lage);
     }
